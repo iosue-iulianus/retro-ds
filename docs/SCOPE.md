@@ -119,9 +119,7 @@ get a decompilation, let alone a port.
 | **Super Mario World** | SNES | [snesrev/smw](https://github.com/snesrev/smw) (C reimplementation, MIT; a single-screen PC port) | The overworld with the exits found; the reserve item; lives, coins, Dragon Coins | Drop the reserve item (what Select does) |
 | **Metal Gear Solid** | PSX | [FoxdieTeam/mgs_reversing](https://github.com/FoxdieTeam/mgs_reversing) (no licence: reference only), for the Japanese *Integral*, not the US disc | The Soliton radar; life and grip; the equipped weapon and item | Weapon and item select (what the quick-select writes) |
 
-Not yet, for want of a source: Chrono Trigger (a RAM map only; the DS version
-already has two screens and is the design reference), Vagrant Story, Legend of
-Mana.
+Not yet, for want of a source: Vagrant Story, Legend of Mana.
 
 ## 5. What RetroDS leaves to others
 
@@ -135,6 +133,9 @@ Mana.
   needs GPU rendering too.
 - **Xbox**: a separate project (hakuX), not RetroDS.
 - **Silent Hill**: TheYellowBee's dual-screen build already does it.
+- **Chrono Trigger**: already on dual screens, more than once (the DS
+  version, and builds of it for dual-screen devices). It stays the design
+  reference for FF6's battle pages.
 - **Ports, recompilations and ROM hacks inside RetroDS**: never (section 2).
 - **A system for its own sake.** No system comes in without a game.
 
