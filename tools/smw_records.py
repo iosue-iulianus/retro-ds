@@ -10,7 +10,8 @@ the way the game reads it.
     smw_records.py ROM                    the ROM's levels (no save)
     smw_records.py ROM SAVE.srm [FILE]    with file 1 to 3 of a battery save
     smw_records.py ROM DUMP.ram           with a work RAM dump (128 KB)
-    ... --all       list levels not entered too
+    ... --all       list levels not entered too (only levels with an exit to
+                    record are ever listed)
     ... --strip     each level's rooms: size, midway, goal (the progress strip)
     ... --json      machine-readable
 
@@ -24,7 +25,8 @@ Where the game keeps it (USA; SMWDisX's names):
                     ($FF none); the secret exit sets the next one.
   LevelNames        $04:A0FC  translevel -> 2 bytes naming three pieces of
                     LevelNameStrings ($04:9AC5) through the tables at
-                    $04:9C91, $04:9CCF, $04:9CED; layer 3 tile numbers, the
+                    $04:9C91, $04:9CCF, $04:9CED; layer 3 tile numbers (the
+                    border draws them from its second page, + $100), the
                     last of a piece with bit 7 set.
   submap views      $04:9A0C  layer 1 scroll (x, y) of submaps 1 to 6.
   Layer1Ptrs        $05:E000  3 bytes a level (512); sprites $05:EC00 (bank 7)
@@ -141,7 +143,7 @@ def parse_level(rom, level):
     room = {"level": level, "screens": screens, "mode": mode, "vertical": vertical,
             "coins": [], "moon": [], "checkpoints": [], "midway": [], "goal_posts": [],
             "exits": {}, "secondary": False, "goal_tape": [], "secret_tape": [],
-            "keyhole": [], "sphere": []}
+            "keyhole": [], "sphere": [], "boss": [], "switch": []}
     a = ptr + 5
     screen = 0
     while rom.b(a) != 0xFF:
@@ -174,6 +176,8 @@ def parse_level(rom, level):
                 room["checkpoints"].append((x, y))
             elif b3 == 0x46:
                 room["midway"].append((x, y))
+            elif 0x8A <= b3 <= 0x8D:        # a switch palace's switch
+                room["switch"].append((x, y))
     # sprites: a header byte, then 3 bytes each, $FF ends
     s = 0x070000 | rom.w(SPRITE_PTRS + level * 2)
     s += 1
@@ -194,6 +198,8 @@ def parse_level(rom, level):
             room["keyhole"].append((x, y))
         elif num == 0x4A:
             room["sphere"].append((x, y))
+        elif num in (0x29, 0xA9):           # a Koopaling, Reznor
+            room["boss"].append((x, y))
     return room
 
 
@@ -246,6 +252,11 @@ def levels(rom):
         l["moon"] = any(r["moon"] for r in rooms)
         l["checkpoints"] = any(len(r["checkpoints"]) >= 4 for r in rooms)
         l["midway"] = any(r["midway"] for r in rooms)
+        # an exit to record: an event, and something in its rooms that ends it
+        # (Yoshi's House and Bowser's doors have an event but no ending)
+        l["has_exit"] = l["event"] != 0xFF and any(
+            r["goal_tape"] or r["secret_tape"] or r["keyhole"] or r["sphere"]
+            or r["boss"] or r["switch"] for r in rooms)
     return out
 
 
@@ -278,9 +289,9 @@ def record(l, saved, unsaved):
         r["all_coins"] = bit(unsaved["coins"], l["translevel"])
         r["moon"] = bit(unsaved["moon"], l["translevel"])
         r["checkpoints"] = bit(unsaved["checkpoints"], l["translevel"])
-    # what the game's own records say about having been there
-    r["entered"] = (r["beaten"] or r["midway"] or r["exit"] or r["secret_exit"]
-                    or bool(unsaved and (r["all_coins"] or r["moon"] or r["checkpoints"])))
+    # what the game's own saved records say about having been there (the
+    # collection page uses nothing else of the game's: SMW-3)
+    r["entered"] = r["beaten"] or r["midway"] or r["exit"] or r["secret_exit"]
     return r
 
 
@@ -310,7 +321,7 @@ def main():
                   saved[0x8C], sw[0], sw[1], sw[2], sw[3], saved[0x6F],
                   saved[0x75] | saved[0x76] << 8, saved[0x77] | saved[0x78] << 8))
     for m in range(7):
-        rows = [l for l in ls if l["map"] == m and not l["warp"]]
+        rows = [l for l in ls if l["map"] == m and l["has_exit"]]
         if saved and "--all" not in flags:
             rows = [l for l in rows if l["record"]["entered"]]
         if not rows:

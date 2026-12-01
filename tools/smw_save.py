@@ -56,13 +56,8 @@ def main():
         elif key == "all":
             for l in levels.values():
                 # exits the game can't give (Yoshi's House, Bowser's doors)
-                # are left alone: only levels with a goal in their data
-                ends = any(r["goal_tape"] or r["secret_tape"] or r["keyhole"]
-                           or r["sphere"] for r in l["rooms"])
-                if l["warp"] or l["event"] == 0xFF:
-                    continue
-                if not ends and not ("CASTLE" in l["name"] or "FORTRESS" in l["name"]
-                                     or "SWITCH" in l["name"]):
+                # are left alone
+                if not l["has_exit"]:
                     continue
                 block[l["translevel"]] = (block[l["translevel"]] | 0x80) & ~0x40
                 set_event(block, l["event"])
