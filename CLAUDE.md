@@ -49,6 +49,12 @@ Symphony of the Night** (SCOPE.md step 1): the handoff beside the repo,
 owner's decisions and the questions to settle first. Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
 ALTTP-17, retired).
+**Super Mario World** (branch `smw`, `docs/games/super-mario-world.md`,
+the handoff beside the repo, `handoff-smw.md`): the collection page on
+the overworld is built (`src/smw.c`, `game_smw.c`: every level entered
+and its exits, in the game's overworld border, read from the ROM with no
+table of the game's levels; `check-games.sh --smw`); the level page
+(SMW-8 to 12, 16 to 19) is rules only.
 Parked: the 120 Hz map judder (the bottom screen's present
 blocks 6 to 8 ms at 120 Hz). Both games' checks run with
 `scripts/check-games.sh`. Much of `src/` is

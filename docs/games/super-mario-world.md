@@ -4,10 +4,10 @@
 |---|---|
 | Releases | USA (this page). Japan, Europe 1.0 and 1.1 are other ROMs with other addresses: not handled yet (IsoFrieze/SMWDisX assembles all of them, for when they are) |
 | Dumps | `B19ED489` "Super Mario World (USA)" (512 KB, no copier header; the ROM SMWDisX's `SMW_U` assembles to) |
-| Profile | none yet (step 2) |
-| Code | none yet. The Python references: `tools/smw_records.py` (every level's record from the ROM and a save or RAM dump), `tools/smw_save.py` (test saves) |
-| Tests | by hand: the harness with the files in `test-data/super-mario-world/` (`harness-*`, made in the harness, Dec 1, 2026) |
-| Status | Step 1: rules drafted and the game measured (Dec 1, 2026), revised the same day with the owner's answers and four new level-page rules (SMW-16 to 19). Nothing built. Waiting for the owner's review of the layouts: see "Decisions for the owner" |
+| Profile | `src/profiles.c`: the `B19ED489` entry (the logo; the page is `src/game_smw.c`'s) |
+| Code | `src/smw.c` (the levels, their order and exits from the ROM, their records from the game's memory, the page's drawing), `src/game_smw.c` (the second screen in a play session, the entered record). The Python references: `tools/smw_records.py` (every level's record from the ROM and a save or RAM dump), `tools/smw_save.py` (test saves) |
+| Tests | `scripts/check-games.sh --smw ROM` (`smwlevels`, `smwrows`, `smwborder`: 12 checks) with the files in `test-data/super-mario-world/` (`harness-*`, made in the harness, Dec 1, 2026); the harness's `smw levels`, `smw list NAME [W H]`, `smw enter TL` |
+| Status | The collection page (SMW-1 to 7, 13, 15) is built and checked on the host (Dec 1, 2026): not yet on the Duo. The level page (SMW-8 to 12, 16 to 19) is rules only: in a level the second screen shows the logo for now |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -37,11 +37,11 @@ The game keeps no "entered" mark of its own, so a level entered on a real consol
 
 Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game doesn't save those (on a console they're gone at power off), so they aren't records. *(The owner, Dec 1, 2026.)*
 
-**SMW-5. Groups and order.** The list is grouped by the game's own seven maps, read from the ROM: the main map and the six submaps. No headings (the ROM has no names for its maps, and the level names say where they are); a rule drawn from the frame's own edge separates one group from the next. A map with nothing listed isn't shown. Maps, and the levels on each, come in the order the overworld's own paths reach them from Yoshi's House, by distance along the paths in the ROM. Star Road warps count as the long way round, so Star World and the Special World come after the maps the paths lead through. Never by event number. *(If the paths can't place every level, the levels they can't reach are placed by their position on the map: see "Order by the paths".)*
+**SMW-5. Groups and order.** The list is grouped by the game's own seven maps, read from the ROM: the main map and the six submaps. No headings (the ROM has no names for its maps, and the level names say where they are); a rule drawn from the frame's own edge separates one group from the next. A map with nothing listed isn't shown. Maps come in the order the overworld's own paths reach them from Yoshi's House (Star Road warps count as the long way round, so Star World and the Special World come last; a level only a pipe leads to doesn't bring its whole map forward). On a map, the list starts at the level the paths reach first and always goes on to the nearest level not yet listed, along the paths: so a ring like Star World runs round, 1 to 5. Never by event number. Every level is placed by the paths in the USA game; one the paths couldn't reach would go after the others on its map, by its place on the map. *(The owner, Dec 1, 2026.)*
 
-**SMW-6. Totals.** Above the list: the exits found out of 96 (the number the file select shows, with its star at 96), and the four switch palaces as the game's ! blocks in their colours (an outline until pressed).
+**SMW-6. Totals.** Above the list: the goal tape and the exits found out of 96, written `12 OF 96` in the border's font (the font has no slash; the file select's star before the number at 96), and the four switch palaces as the ! blocks their own message draws, in their colours (the dotted outline until pressed), in the order the game keeps them: green, yellow, blue, red.
 
-**SMW-7. The list follows Mario.** On the overworld the list scrolls to the map Mario is on and highlights the level he's standing on, the one the top bar names. A drag scrolls the whole list freely, at the screen's refresh rate; it glides back when Mario moves to another level. In a level (SMW-8) it's scrolled to the level being played, highlighted. A tap on a row does nothing.
+**SMW-7. The list follows Mario.** On the overworld the list scrolls to the map Mario is on and highlights the level he's standing on, the one the top bar names. The highlight is the title menu's own red cursor at the row's left, blinking. A drag scrolls the whole list freely, at the screen's refresh rate; it glides back when Mario moves to another level. In a level (SMW-8) it's scrolled to the level being played, highlighted. A tap on a row does nothing.
 
 **SMW-8. The level page.** In a level, the second screen shows what the status bar shows, laid out for the second screen in the game's own status bar tiles and font: the level's name, lives, the Dragon Coins collected this visit (as the status bar counts them), bonus stars, the time, coins, the score, and the reserve item box with its item. With it: the four switch palaces' ! blocks, the secret exit's mark (SMW-16), the run meter (SMW-17), Yoshi (SMW-18), a boss's hits (SMW-19) and the progress strip (SMW-10). Beside it, the collection list (SMW-7). It stays through pipes, doors, castle rooms and boss rooms.
 
@@ -53,7 +53,7 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 **SMW-12. The game screen is the game's.** Nothing on it is covered, hidden or moved: the status bar, the reserve box and message boxes stay where the game draws them. The same numbers are on both screens.
 
-**SMW-13. The logo.** At the title screen, the file select, the intro ("Welcome! This is Dinosaur Land..."), castle destruction scenes, the game over and time up screens, the credits and the ending, the second screen shows the game's logo: SUPER MARIO WORLD from its title screen, without the wooden frame.
+**SMW-13. The logo.** At the title screen, the file select, the intro ("Welcome! This is Dinosaur Land..."), castle destruction scenes, the game over and time up screens, the credits and the ending, the second screen shows the game's logo: SUPER MARIO WORLD from its title screen, without the wooden frame. *(The title's sky and clouds are behind the letters for now: the game sets the title's layers straight on the hardware, so the logo's can't be shown alone the way Super Metroid's are.)*
 
 **SMW-14. One player.** The pages show the player whose turn it is. A two-player game isn't designed for: nothing shows both.
 
@@ -90,20 +90,26 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 4. Yoshi's House and the Top Secret Area are never listed: only levels with an exit to record (SMW-3).
 5. The wide frame, two columns on the overworld, the list beside the level page in levels; layout proposed before building (below).
 
+## Decided by the owner (Dec 1, 2026, on the layouts)
+
+1. The two layouts: OK to build.
+2. Order: only the levels the paths can't reach fall back to map position (in the end the paths place every level, with the game's hard-coded paths read too).
+3. Star World: 1 to 5 going round.
+4. Boss hits' art: the status bar's star, one for each hit left (Morton, Roy, Ludwig, Reznor and Bowser are one rotating background picture, not sprites: there's no small copy of them to draw). Pictures before it's final.
+5. The Big Boo: included.
+6. Test states at the bosses, riding each Yoshi colour with a shell, and with the cape: the owner will make them.
+
 ## Decisions for the owner
 
-1. **The layouts below**, before anything is built.
-2. **The order (SMW-5):** the paths place 5 of the 7 maps as played; the last stretch of the main map and the Valley of Bowser are only reached through a star so far (probably the game's hard-coded paths, to add in step 2). If that doesn't come out clean: those two by map position, or the whole list by map position?
-3. **Star World** is a ring of five levels round five stars: there's no first. Proposed: in their numbers' order as the paths meet them from Star World 1 (1, 2, 3, 4, 5 going round), not nearest-first (which gives 1, 5, 2, 4, 3).
-4. **Boss hits' art (SMW-19):** a small copy of the boss per hit left, or one of the status bar's own tiles (its star) per hit? Pictures of both in step 3 if you'd rather choose then.
-5. **The Big Boo** (Donut Secret House's secret exit) has a readable count too: include him?
-6. **Test states at bosses:** one each at Morton, Roy, Ludwig, Lemmy, Wendy, a Reznor, the Big Boo and Bowser would let step 3 check the counters against real fights. I can make some in the harness (a full save, Mario placed on the castle), but getting through a castle to its boss door by script is slow; your own states are better.
+1. **The page's size on the Duo.** With the game at 4:3 (filling its screen, 5 screen pixels to one of the game's) the page would be 384 x 216 of the game's pixels: one column, 8 rows. So the page drops to 4 to one there, the size two columns need (58 tiles across), and its pixels are a little smaller than the game screen's. At Pixel Perfect (4 to one) both screens match. Fine, or one column at the game's exact size?
+2. **`12 OF 96`**: the wording for the exits' total (SMW-6). The font has no slash. Or just the number, as the file select shows it?
+3. **The logo's sky** (SMW-13): acceptable for now?
 
-## Layout (proposed)
+## Layout
 
 Sizes in the game's pixels. On the Duo the second screen is the top one, 1920 x 1080: at the game screen's 4x that's 480 x 270 game pixels, 60 x 33 tiles. Other screens get the same pieces at their own whole-pixel scale: the frames keep their sizes and the pattern fills what's left.
 
-**The collection page (overworld).** The pattern over the whole screen. One frame from the game's frame tiles (corners `$92`, edges `$93` and `$94`, the shadow down its right and bottom as in the game), 56 tiles wide and 26 high, centred, where the game's is 28 x 21:
+**The collection page (overworld), as built.** The page is laid on the game's own lines (the game shows layer 3 from its second line, so the frame's top is line 39 as on the game screen). The pattern over the whole screen: each quarter of the page takes that quarter of the game's own pattern, so its edges are the game's. One frame from the game's frame tiles (corners `$92`, edges `$93` and `$94`, the shadow down its right and bottom as in the game), 56 tiles wide and 26 high, centred, where the game's is 28 x 21:
 
 ```
  pattern ......................................................
@@ -124,7 +130,7 @@ Sizes in the game's pixels. On the Duo the second screen is the top one, 1920 x 
 - The list runs down the left column and carries on at the top of the right, and scrolls up and down as one. A group's rule takes a row.
 - The highlighted row: the title menu's cursor triangle at its left, blinking as the game's cursor does.
 
-**The level page.** The pattern over the whole screen, two frames side by side, the same height as the overworld's:
+**The level page (proposed, not built).** The pattern over the whole screen, two frames side by side, the same height as the overworld's:
 
 ```
  +-- status, 26 tiles ------+  +-- list, 28 tiles -----------+
@@ -230,13 +236,25 @@ The collection page no longer uses the Dragon Coins, moon and checkpoints (the o
 
 ### Order by the paths (SMW-5)
 
-A prototype, in Python (not in the repo yet): the overworld as a graph. Nodes are layer 1 tiles `$01` to `$86` (path tiles are below `$56`, level tiles `$56` to `$80`, `$81` and `$82` the destroyed castle and pipes; higher tiles are scenery). Edges join tiles side by side, and the ROM's own links: the 14 places where Mario walks from one map onto another (`$04:9964`, 5 bytes each: y, x, map; where to at `$04:99AA`) and the 27 pipes and stars (`$04:8431` x and map, `$04:8467` y; where to `$04:849D`, `$04:84D3`). Stars (tiles `$5A`, `$5F`) cost 1000 steps so they're the last way anywhere. Distance from Yoshi's House:
+`set_order` in `src/smw.c` and `tools/smw_records.py` (the same list from both: `smwlevels`). The overworld as a graph: nodes are layer 1 tiles `$01` to `$86` (path tiles are below `$56`, level tiles `$56` to `$80`, `$81` and `$82` the destroyed castle and pipes; higher tiles are scenery). Ways between them:
 
-- **Comes out as played:** Yoshi's Island (1, 2, 3, 4, Iggy), the main map from the Yellow Switch Palace through Donut Plains, the Vanilla Secrets, the bridges, Cookie Mountain, to Forest Fortress, Roy's castle and Chocolate Island 1 to 3; Vanilla Dome; Forest of Illusion; the Special World (Gnarly to Funky).
-- **Doesn't yet:** Chocolate Fortress, Chocolate Island 4 and 5, Wendy's castle, the Sunken Ghost Ship and the whole Valley of Bowser are only reached through a star, so they come last and the Valley runs backwards. The way there isn't in the tiles side by side. Not yet looked into: most likely one of the game's hard-coded paths (`HardCodedOWPaths`, `$04:9078` on), which the prototype doesn't read. Finding it is step 2's first job.
-- **Rough edges:** tiles side by side are joined even where the game's path doesn't turn that way, so a distance can be a few steps short. Good enough to order by; the proper way is each path tile's own directions.
-- **Star World** is a ring: nearest-first gives 1, 5, 2, 4, 3 (a question for the owner).
-- **Cost:** a few thousand tiles, once, when the ROM is opened. Affordable.
+- tiles side by side;
+- the 14 places where Mario walks from one map onto another (`$04:9964`, 5 bytes each: y, x, map; where to at `$04:99AA`);
+- the 27 pipes and stars (`$04:8431` x and map, `$04:8467` y; where to `$04:849D`, `$04:84D3`). A star (tiles `$5A`, `$5F`) costs more than any walk, so it's the last way anywhere;
+- **the game's hard-coded paths** (`HardCodedOWPaths`, `$04:9078`: five pairs of translevels the game walks Mario between by its own list of steps). Chocolate Island 3 and its fortress are one pair: there's no path tile between them, even with every event done, which is why a first try without this table left the end of the main map and the Valley of Bowser reachable only by star.
+
+Maps are ordered by the nearest of their levels from Yoshi's House, not counting a pocket (a level joined to no other on its map by plain paths: Donut Secret 2 and Chocolate Secret sit on the Valley of Bowser's map and would bring it forward). On a map the list starts there and goes on to the nearest level not yet listed. In the USA game that gives: Yoshi's Island 1 to 4 and Iggy; the main map from Donut Plains 1 through the Vanilla Secrets, the bridges, Forest Fortress, Chocolate Island to the Sunken Ghost Ship (the Yellow Switch Palace last: it's a pocket); Vanilla Dome; Forest of Illusion; the Valley of Bowser from 1 (its two pockets last); Star World 1 to 5; Gnarly to Funky.
+
+Rough edge: tiles side by side are joined even where the game's path doesn't turn that way, so a distance can be a few steps short. It costs a few thousand tiles, once, when the ROM is opened.
+
+### The marks' art
+
+- **The goal tape:** sprite tiles `$D4`, `$D5`, `$D5` (24 x 8) of graphics file 01, sprite palette 1, as the game's goal sprite draws its tape (`$01:C12D`).
+- **The keyhole:** tiles `$EB` over `$FB`, palette 0 (`$01:E23A`). **The key:** the 16 x 16 at tile `$EC`, palette 0.
+- **The ! blocks:** as the switch palace's message draws them (`$05:B29B`): tiles `$A7` / `$B7` of graphics file 14, mirrored, for a pressed one; the dotted outline `$AD` (yellow, red) or `$BD` (blue, green) four ways for one not pressed; sprite palettes 2 to 5 (yellow, blue, red, green).
+- **Graphics files** are the game's own compression (LC_LZ2); their addresses are three tables at `$00:B992`, `$00:B9C4`, `$00:B9F6` (low, high, bank), 3 bits a pixel.
+- **Colours:** the overworld's layer 3 colours `$08`-`$0F` and `$18`-`$1F` at `$00:B5EC` (16 words); sprite palettes 0 to 5, colours 2 to 7 each, at `$00:B280` (colour 1 is white); the title cursor's outline and fill at `$00:B636`. Mario's own ten colours (`$86` on) aren't in the game's palette copy: the game sends them from the ROM each frame, from where `$7E0D82` points.
+- **Not found yet:** a mark is drawn at a quarter of its brightness.
 
 ### The overworld border
 
@@ -264,9 +282,18 @@ Nothing is built for hacks. What step 1 did to keep the door open: every table a
 ## The plan
 
 1. **Step 1 (this page):** rules, measurements, the Python reference and test saves. Stop for the owner.
-2. **The collection page:** `src/smw.c` (the levels, their order and exits from the ROM and RAM, as the tool), the page drawn from the border's stripe and tiles, the profile, the harness's `smw list`, `check-games.sh --smw` against the tool for each test save. Its own test build.
+2. **The collection page:** built Dec 1, 2026 (`src/smw.c`, `src/game_smw.c`, the profile, the harness's `smw` commands, `check-games.sh --smw`). Its own test build.
 3. **The level page,** each part its own test build, in this order (the owner, Dec 1, 2026): the status and the reserve tap (`smw_keys`, `smw level`, `smw drop`) with SMW-16's mark; the strip; the run meter; Yoshi; bosses.
 4. **Stretch:** the item falling across the gap.
+
+### On the device (what to check, the collection page)
+
+- The page comes up on the overworld on the second screen, the logo everywhere else (title, file select, in a level).
+- Its top bar is the game's: Mario walking, the lives, the name changing as Mario arrives on a level.
+- Levels appear once entered (go into one and come back out by dying or Start and Select), with the tape dark until beaten; the key only on levels with a secret exit.
+- The list follows Mario from map to map; a drag scrolls it and it stays until he moves to another level.
+- The size of the page's pixels beside the game's (question 1).
+- A save state made on the overworld and loaded again keeps the list.
 
 ## Test files
 
@@ -283,4 +310,6 @@ Still wanted from the owner's own play: the main map partway through, a submap, 
 - Sub-rooms (how the room number is told after a pipe), vertical rooms, castles, ghost houses, boss rooms, Bowser, the credits, a game over: read in the code, not played in the harness.
 - Whether loading another file without switching the console off clears the three collection tables.
 - The 1-up checkpoint table and three of the four switch palace bytes are from the code only.
+- The entered record across the game's three files, and a file erased or started anew (the record of a file the game shows as empty is cleared at the file select): written, not yet tried.
+- Dragging the list: not scriptable on the host, to try on the Duo.
 - Level names are checked for four levels against video memory (Yoshi's House, Yoshi's Island 2, Yellow Switch Palace, Forest of Illusion 1), not all 79.
