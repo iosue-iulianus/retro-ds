@@ -3321,6 +3321,7 @@ static void* screen_blob(size_t* n) {
 	}
 	if (snapProf && mapShownIdx >= 0) blob_section(&b, "SNAP", snapShown, sizeof(snapShown));
 	alt_state_block(&b);
+	mw_state_block(&b);
 	*n = b.n;
 	return b.p;
 }
@@ -3415,6 +3416,7 @@ static void screen_restore_apply(void) {
 		mapShownIdx = 0;
 	}
 	if ((d = blob_find(b, n, "ALTP", &sz))) alt_state_restore(d, sz);
+	if ((d = blob_find(b, n, "SMWE", &sz))) mw_state_restore(d, sz);
 	if (debug) fprintf(stderr, "load state: the second screen from it (%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
 	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "");
 }
@@ -4722,6 +4724,7 @@ static int map_touch(const Pointer* p) {
 	if (nat) return native_touch(p);
 	if (alt) return alt_touch(p);
 	if (sot) return sot_touch(p);
+	if (mw && mw_shown()) return mw_touch(p);
 	const MapProfile* tp = touch_prof();
 	if (!tp || (p->screen == game_screen() && !(mapDrag && p->kind != 1))) return 0;
 	if (p->kind == 1) {
@@ -5062,6 +5065,11 @@ static void draw_game(void) {
 		} else if (sot && sot_screen_shown()) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 			draw_sot(s);
+		} else if (mw && mw_shown()) {
+			/* SMW-2: round the page, the pattern's own plain colour */
+			uint32_t c = smw_backdrop(mw);
+			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF, 255 });
+			draw_mw(s);
 		} else if (mapShownIdx >= 0 && !logoForced) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, mapW, mapH, cfg->mapScale, SHADER_ON);
@@ -5449,6 +5457,7 @@ static void ss_setup(const char* rom, const char* code) {
 		const MapProfile* lp = profile_find(code);
 		native_open(rom, lp);
 		sot_open(rom);
+		mw_open(rom);
 		mc = nat || alt ? NULL : mapcap_create(rom, code, true);
 		if (nat) mapW = SMMAP_W, mapH = SMMAP_H;
 		if (alt) mapW = ALTTP_W, mapH = ALTTP_H;
@@ -5479,6 +5488,7 @@ static void ss_textures(void) {
 	native_textures();
 	alt_textures();
 	sot_textures();
+	mw_textures();
 }
 
 /* After the device sleeps (or the renderer is reset), the GPU's copies of
@@ -6815,6 +6825,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (nat) native_tick();
 		if (alt) alt_tick();
 		if (sot) sot_tick();
+		if (mw) mw_tick();
 		if (snapProf) update_snapshot();
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
@@ -6986,6 +6997,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	native_free();
 	alt_free(); /* (saves what each file has seen) */
 	sot_free();
+	mw_free(); /* (saves which levels were entered) */
 	emu_rewind_deinit();
 	emu_close(&emu); /* flushes the battery save */
 	for (int i = 0; i < MAP_MAX_FRAMES; ++i) {

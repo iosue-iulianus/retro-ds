@@ -35,6 +35,7 @@ static const uint32_t NAME_PARTS[3] = { 0x049C91, 0x049CCF, 0x049CED };
 #define BORDER_STRIPE 0x04A400 /* OWBorderStripe */
 #define OW_L3_COLOURS 0x00B5EC /* the overworld's colours $08-$0F, then $18-$1F */
 #define SPRITE_COLOURS 0x00B280 /* sprite palettes 0 to 5, colours 2 to 7 each */
+#define TITLE_CURSOR_COLOURS 0x00B636 /* the title menu's cursor: its outline, its fill */
 #define GFX_LOW 0x00B992      /* the graphics files' addresses */
 #define GFX_HIGH 0x00B9C4
 #define GFX_BANK 0x00B9F6
@@ -540,6 +541,10 @@ void smw_free(Smw* s) {
 	free(s);
 }
 
+uint32_t smw_backdrop(const Smw* s) {
+	return s->backdrop;
+}
+
 int smw_levels(const Smw* s, const SmwLevel** out) {
 	if (out) *out = s->levels;
 	return s->n;
@@ -744,9 +749,12 @@ void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_
 		for (int ty = 0; ty < 32; ++ty) {
 			for (int tx = -32; tx < 64; ++tx) {
 				uint16_t word = tx >= 0 && tx < 32 ? s->stripe[ty * 32 + tx] : 0;
-				int t = word & 0x1FF;
-				if (t != 0x95 && t != 0x96 && t != 0x97) word = W6(T_PLAIN);
-				l3_word(s, q, ox + tx * 8, oy + ty * 8, word);
+				int t = word & 0x1FF, X = ox + tx * 8, Y = oy + ty * 8;
+				/* (a star, flower or mushroom only whole: none cut where two
+				 * quarters meet) */
+				bool whole = (quarter & 1 ? X >= q.x0 : X + 8 <= q.x1) && (quarter & 2 ? Y >= q.y0 : Y + 8 <= q.y1);
+				if ((t != 0x95 && t != 0x96 && t != 0x97) || !whole) word = W6(T_PLAIN);
+				l3_word(s, q, X, Y, word);
 			}
 		}
 	}
@@ -840,7 +848,7 @@ void smw_draw_rows(const Smw* s, const SmwRow* rows, int n, uint32_t* px) {
 }
 
 void smw_draw_cursor(const Smw* s, uint32_t* px) {
-	Pic p = pic(px, 8, 8);
-	memset(px, 0, 64 * 4);
-	l3_word(s, p, 0, 0, W6(T_CURSOR));
+	/* the title menu's triangle in the title's own colours (black round red) */
+	uint32_t col[4] = { 0, colour(rw(s, TITLE_CURSOR_COLOURS)), colour(rw(s, TITLE_CURSOR_COLOURS + 2)), 0 };
+	for (int i = 0; i < 64; ++i) px[i] = col[s->l3[T_CURSOR][i] & 3];
 }

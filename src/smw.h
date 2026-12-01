@@ -57,6 +57,8 @@ bool smw_is(const char* gameCode);
 Smw* smw_new(const uint8_t* rom, size_t size);
 void smw_free(Smw* s);
 int smw_levels(const Smw* s, const SmwLevel** out);
+/* the pattern's plain colour (ABGR8888), for what the page doesn't cover */
+uint32_t smw_backdrop(const Smw* s);
 
 void smw_state(const Smw* s, const uint8_t* wram, SmwState* out);
 /* The list (SMW-3 to 5): levels with an exit to record that the game's

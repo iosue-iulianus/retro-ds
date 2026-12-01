@@ -101,6 +101,17 @@ static const MapProfile profiles[] = {
 		           * sprites beside it left out) */
 		          .dropPokeAddr = 0x7E001C, .dropPokeVal = 0x10, .dropRects = { { 48, 62, 96, 78 }, { 64, 38, 80, 166 } } },
 	},
+	/* Super Mario World (docs/games/super-mario-world.md): the collection
+	 * page drawn by RetroDS (src/smw.c, game_smw.c) on the overworld; the
+	 * logo elsewhere (SMW-13): SUPER MARIO WORLD from the title screen
+	 * (frame 600 from power-on), inside the wooden frame, the title's sky
+	 * behind it (its layers can't be told apart from the game's memory) */
+	{
+		.codes = { "B19ED489" }, /* USA */
+		.title = "Super Mario World",
+		.logoOnly = true,
+		.logo = { .wait = 600, .minX = 22, .minY = 37, .maxX = 233, .maxY = 106, .rev = 1 },
+	},
 };
 
 const MapProfile* profile_find(const char* gameCode) {

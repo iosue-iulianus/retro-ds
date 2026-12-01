@@ -10,6 +10,7 @@
 #include "paths.h"
 #include "profiles.h"
 #include "smmap.h"
+#include "smw.h"
 #include "ui.h"
 #include <SDL.h>
 #include <stdbool.h>
@@ -89,5 +90,17 @@ bool sot_frozen(void);       /* SOTN-6: the game stopped for the menu page */
 bool sot_cover_game(void);   /* SOTN-6: the game screen shows the logo */
 int sot_touch(const Pointer* p); /* SOTN-5: tap and pinch zoom, drag */
 void draw_logo_in(int s, SDL_Rect area); /* the game's logo filling area (game.c) */
+
+/* ---- Super Mario World (game_smw.c; src/smw.c, SMW-1 to 7) */
+extern Smw* mw;
+void mw_open(const char* rom);
+void mw_free(void);
+void mw_textures(void);
+void mw_tick(void);
+bool mw_shown(void);  /* the collection page is up (else the logo, SMW-13) */
+void draw_mw(int s);
+int mw_touch(const Pointer* p); /* SMW-7: a drag scrolls the list */
+void mw_state_block(Blob* b);
+void mw_state_restore(const uint8_t* d, uint32_t n);
 
 #endif
