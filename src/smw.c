@@ -96,6 +96,7 @@ struct Smw {
 	uint8_t l3[512][64];      /* layer 3 tiles from video memory, 0 to 3 */
 	uint32_t l3col[8][4];     /* the overworld's layer 3 palettes */
 	uint32_t backdrop;
+	uint32_t inner;           /* the inside of the frame: the pattern's beige, a little brighter */
 	uint8_t spr[128][64], blk[128][64]; /* graphics files 01 and 14, 0 to 7 */
 	uint8_t items[128][64];   /* graphics file 00 */
 	uint32_t sprcol[6][8];    /* sprite palettes 0 to 5 */
@@ -525,6 +526,14 @@ Smw* smw_new(const uint8_t* rom, size_t size) {
 		s->l3col[6 + (i >> 2)][i & 3] = colour(rw(s, OW_L3_COLOURS + 16 + (uint32_t) i * 2));
 	}
 	s->backdrop = s->l3col[6][1]; /* (the plain tile's colour) */
+	/* SMW-2: inside the frame, the beige two fifths of the way to white, as
+	 * a colour the console can show (the owner's pick, Dec 1, 2026) */
+	s->inner = 0xFF000000u;
+	for (int sh = 0; sh < 24; sh += 8) {
+		uint32_t c = (s->backdrop >> sh) & 0xFF;
+		c = (c + ((255 - c) * 2 + 2) / 5) >> 3;
+		s->inner |= (c << 3 | c >> 2) << sh;
+	}
 	for (int p = 0; p < 6; ++p) {
 		s->sprcol[p][0] = 0, s->sprcol[p][1] = colour(0x7FFF);
 		for (int c = 2; c < 8; ++c) s->sprcol[p][c] = colour(rw(s, SPRITE_COLOURS + (uint32_t) (p * 12 + (c - 2) * 2)));
@@ -650,6 +659,20 @@ static void l3_word(const Smw* s, Pic p, int x0, int y0, uint16_t word) {
 		}
 	}
 }
+/* the font inside the frame: its tiles carry the pattern's beige behind
+ * each letter (colour 1), left out here so the frame's own colour shows */
+static void l3_text(const Smw* s, Pic p, int x0, int y0, int tile) {
+	const uint8_t* t = s->l3[tile & 0x1FF];
+	const uint32_t* col = s->l3col[6];
+	for (int y = 0; y < 8; ++y) {
+		int Y = y0 + y;
+		if (Y < p.y0 || Y >= p.y1) continue;
+		for (int x = 0; x < 8; ++x) {
+			int X = x0 + x, c = t[y * 8 + x];
+			if (c > 1 && X >= p.x0 && X < p.x1) p.px[Y * p.w + X] = col[c];
+		}
+	}
+}
 /* text and the frame use palette 7 or 6 as the game does: these make the words */
 #define W6(tile) ((uint16_t) (0x3800 | (tile)))
 #define W7(tile) ((uint16_t) (0x3C00 | (tile)))
@@ -708,12 +731,16 @@ static void draw_block(const Smw* s, Pic p, int x, int y, int which, bool presse
 	}
 }
 
-static int draw_number(const Smw* s, Pic p, int x, int y, int v) {
+static int draw_number(const Smw* s, Pic p, int x, int y, int v, bool inFrame) {
 	char buf[8];
 	int n = 0;
 	do buf[n++] = (char) (v % 10), v /= 10;
 	while (v && n < 8);
-	while (n--) l3_word(s, p, x, y, (uint16_t) (0x3800 | (T_DIGIT + buf[n]))), x += 8;
+	while (n--) {
+		if (inFrame) l3_text(s, p, x, y, T_DIGIT + buf[n]);
+		else l3_word(s, p, x, y, (uint16_t) (0x3800 | (T_DIGIT + buf[n])));
+		x += 8;
+	}
 	return x;
 }
 
@@ -766,11 +793,8 @@ void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_
 	}
 	/* the frame, from the game's frame tiles, and its shadow */
 	int fx = l->frameX, fy = l->frameY, fw = l->frameW / 8, fh = l->frameH / 8;
-	for (int ty = 1; ty < fh - 1; ++ty) {
-		for (int tx = 1; tx < fw - 1; ++tx) {
-			for (int i = 0; i < 64; ++i) px[(fy + ty * 8 + i / 8) * l->w + fx + tx * 8 + i % 8] = s->backdrop;
-			l3_word(s, p, fx + tx * 8, fy + ty * 8, W6(T_PLAIN));
-		}
+	for (int y = fy; y < fy + fh * 8 && y < l->h; ++y) { /* (up to the frame's line, its tiles' outermost pixels) */
+		for (int x = fx; x < fx + fw * 8 && x < l->w; ++x) px[y * l->w + x] = s->inner;
 	}
 	for (int tx = 1; tx < fw - 1; ++tx) {
 		l3_word(s, p, fx + tx * 8, fy, W7(T_FRAME_EDGE));
@@ -794,7 +818,7 @@ void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_
 	/* (at the game's own columns, wherever the frame's left edge is) */
 	int by = fy - 8, bx = 2 * 8;
 	l3_word(s, p, bx + 5 * 8, by, W6(T_TIMES));
-	draw_number(s, p, bx + 6 * 8, by, st->lives);
+	draw_number(s, p, bx + 6 * 8, by, st->lives, false);
 	const SmwLevel* cur = by_translevel(s, st->translevel);
 	for (int i = 0; cur && i < cur->nameLen; ++i) l3_word(s, p, bx + (9 + i) * 8, by, (uint16_t) (0x3800 | (T_LETTER + cur->name[i])));
 	/* the totals: the exits' star, exits found of 96 (the file select's
@@ -803,13 +827,13 @@ void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_
 	draw_star(s, p, tx, ty, false);
 	tx += 24;
 	if (st->exits >= TOTAL_EXITS) {
-		l3_word(s, p, tx, ty + 4, W6(T_STAR_L));
+		l3_text(s, p, tx, ty + 4, T_STAR_L);
 		tx += 8;
 	}
-	tx = draw_number(s, p, tx, ty + 4, st->exits) + 8;
-	l3_word(s, p, tx, ty + 4, (uint16_t) (0x3800 | (T_LETTER + 14))); /* O */
-	l3_word(s, p, tx + 8, ty + 4, (uint16_t) (0x3800 | (T_LETTER + 5))); /* F */
-	draw_number(s, p, tx + 24, ty + 4, TOTAL_EXITS);
+	tx = draw_number(s, p, tx, ty + 4, st->exits, true) + 8;
+	l3_text(s, p, tx, ty + 4, T_LETTER + 14); /* O */
+	l3_text(s, p, tx + 8, ty + 4, T_LETTER + 5); /* F */
+	draw_number(s, p, tx + 24, ty + 4, TOTAL_EXITS, true);
 	for (int i = 0; i < 4; ++i) draw_block(s, p, l->listX[0] + 116 + i * 20, ty, i, st->switches[i]);
 }
 
@@ -849,7 +873,7 @@ void smw_draw_rows(const Smw* s, const SmwRow* rows, int n, uint32_t* px) {
 			continue;
 		}
 		const SmwLevel* l = &s->levels[rows[r].level];
-		for (int i = 0; i < l->nameLen; ++i) l3_word(s, p, 8 + i * 8, y + 4, (uint16_t) (0x3800 | (T_LETTER + l->name[i])));
+		for (int i = 0; i < l->nameLen; ++i) l3_text(s, p, 8 + i * 8, y + 4, T_LETTER + l->name[i]);
 		draw_star(s, p, 160, y, !rows[r].exit);
 		if (l->secret) draw_key(s, p, 176, y, !rows[r].secret);
 	}

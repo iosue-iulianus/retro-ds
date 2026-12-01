@@ -69,7 +69,7 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 ## Exceptions
 
-- SMW-2: a screen the game never had (the collection list), made only from the game's art and records.
+- SMW-2: a screen the game never had (the collection list), made only from the game's art and records. One colour on it isn't the game's: the inside of the frame is the pattern's beige two fifths of the way to white (a cream), so the list stands off the pattern (the owner's pick, Dec 1, 2026, from pictures of darker and brighter ones; the game's own palette had only a darker tone, the shadow's).
 - SMW-3: the "entered" record is RetroDS's own, not the game's. It decides only which rows are listed; every mark on a row is the game's.
 - SMW-9: touch that plays the game (a button press), for one thing the player would otherwise take a thumb off the pad for.
 - SMW-10: the progress strip. What it can't do, by what the ROM's level data says (211 rooms reached from 79 levels):
@@ -101,9 +101,8 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 ## Decisions for the owner
 
-1. **The inside of the frame:** the pattern's beige as now, or another of the game's colours (pictures in `ui-mockups/smw-inner-colours.png` beside the repo: the overworld palette's pale blue, white, or black with the names turned white)?
-2. **`12 OF 96`**: the wording for the exits' total (SMW-6). The font has no slash. Or just the number, as the file select shows it?
-3. **The logo's sky** (SMW-13): acceptable for now?
+1. **`12 OF 96`**: the wording for the exits' total (SMW-6). The font has no slash. Or just the number, as the file select shows it?
+2. **The logo's sky** (SMW-13): acceptable for now?
 
 ## Layout
 
