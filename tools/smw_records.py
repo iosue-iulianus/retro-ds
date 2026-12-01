@@ -257,7 +257,147 @@ def levels(rom):
         l["has_exit"] = l["event"] != 0xFF and any(
             r["goal_tape"] or r["secret_tape"] or r["keyhole"] or r["sphere"]
             or r["boss"] or r["switch"] for r in rooms)
+    set_order(rom, out)
     return out
+
+
+# ---- the list's order (SMW-5): along the overworld's own paths
+
+WALK_FROM, WALK_TO = 0x049964, 0x0499AA      # 14 x (y, x, map): maps' edges
+WARP_FROM_X, WARP_FROM_Y = 0x048431, 0x048467  # 27 pipes and stars
+WARP_TO_X, WARP_TO_Y = 0x04849D, 0x0484D3
+HARD_PATHS = 0x049078   # 5 pairs of translevels the game walks Mario between
+FAR = (9, 9999)         # by its own list of steps, with no path tiles ($FF: a pipe)
+
+
+def tile_index(half, x, y):
+    return half * 0x400 + (x & 15) + ((y & 15) << 4) + ((x >> 4) << 8) + ((y >> 4) << 9)
+
+
+def path_graph(rom):
+    """The overworld as a graph of layer 1 tiles. An edge's cost is (stars,
+    steps), compared in that order: a Star Road warp is the last way
+    anywhere."""
+    tiles = rom.bytes(L1_TILES, 0x800)
+
+    def node(i):
+        return 0 < tiles[i] < 0x87
+
+    def near(half, x, y):
+        best = None
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                if 0 <= x + dx < 32 and 0 <= y + dy < 32 and node(tile_index(half, x + dx, y + dy)):
+                    d = abs(dx) + abs(dy)
+                    if best is None or d < best[0]:
+                        best = (d, tile_index(half, x + dx, y + dy))
+        return best[1] if best else None
+
+    edges = {}
+
+    def link(a, b, cost, both=True, kind="path"):
+        if a is None or b is None:
+            return
+        edges.setdefault(a, []).append((b, cost, kind))
+        if both:
+            edges.setdefault(b, []).append((a, cost, kind))
+
+    for half in (0, 1):
+        for y in range(32):
+            for x in range(32):
+                i = tile_index(half, x, y)
+                if not node(i):
+                    continue
+                for dx, dy in ((1, 0), (0, 1)):
+                    if x + dx > 31 or y + dy > 31:
+                        continue
+                    j = tile_index(half, x + dx, y + dy)
+                    if node(j):
+                        link(i, j, (0, 1))
+    for k in range(14):
+        s, d = rom.bytes(WALK_FROM + k * 5, 5), rom.bytes(WALK_TO + k * 5, 5)
+        link(near(1 if s[4] else 0, (s[2] | s[3] << 8) >> 4, (s[0] | s[1] << 8) >> 4),
+             near(1 if d[4] else 0, (d[2] | d[3] << 8) >> 4, (d[0] | d[1] << 8) >> 4),
+             (0, 1), kind="walk")
+    for k in range(27):
+        sx, sy = rom.w(WARP_FROM_X + k * 2), rom.w(WARP_FROM_Y + k * 2)
+        dx, dy = rom.w(WARP_TO_X + k * 2), rom.w(WARP_TO_Y + k * 2)
+        a = near(1 if sx >> 8 else 0, sx & 0xFF, sy)
+        b = near(1 if dx >> 9 else 0, (dx & 0x1FF) >> 4, dy >> 4)
+        if a is None or b is None:
+            continue
+        star = tiles[a] in (0x5A, 0x5F) or tiles[b] in (0x5A, 0x5F)
+        link(a, b, (1, 1) if star else (0, 1), both=False, kind="star" if star else "pipe")
+    # the hard-coded paths (Chocolate Island 3 to its fortress has no path
+    # tiles between them, even with every event done)
+    where, n = {}, 1
+    for i, t in enumerate(tiles):
+        if 0x56 <= t < 0x81:
+            where[n] = i
+            n += 1
+    for k in range(0, 10, 2):
+        a, b = rom.b(HARD_PATHS + k), rom.b(HARD_PATHS + k + 1)
+        if a in where and b in where:
+            link(where[a], where[b], (0, 4))
+    return edges
+
+
+def distances(edges, start, kinds=None):
+    import heapq
+    dist, heap = {}, [((0, 0), start)]
+    while heap:
+        d, i = heapq.heappop(heap)
+        if i in dist:
+            continue
+        dist[i] = d
+        for j, c, kind in edges.get(i, ()):
+            if j not in dist and (kinds is None or kind in kinds):
+                heapq.heappush(heap, (tuple(a + b for a, b in zip(d, c)), j))
+    return dist
+
+
+def set_order(rom, ls):
+    """Gives every level with an exit its place: l["order"] = (map's place,
+    place on the map). Maps come as the paths from Yoshi's House reach
+    them, not counting a pocket (a level joined to no other on its map by
+    plain paths: only a pipe leads there), so a pocket doesn't bring its
+    whole map forward. On a map, the list starts at the nearest level that
+    isn't a pocket and always goes on to the nearest level not yet listed,
+    along the paths without stars; ties and levels no path reaches go by
+    the paths' distance from Yoshi's House, then by place on the map."""
+    edges = path_graph(rom)
+    place = {l["translevel"]: tile_index(1 if l["map"] else 0, l["x"], l["y"]) for l in ls}
+    home_tl = next(l["translevel"] for l in ls if l["event"] == 0)
+    home = distances(edges, place[home_tl])
+
+    def key_home(l):
+        return (home.get(place[l["translevel"]], FAR), l["y"], l["x"])
+
+    order = []
+    for m in range(7):
+        rows = [l for l in ls if l["map"] == m and l["has_exit"]]
+        if not rows:
+            continue
+        left, main = list(rows), []
+        while left:
+            d = distances(edges, place[left[0]["translevel"]], kinds=("path",))
+            g = [l for l in left if place[l["translevel"]] in d]
+            if len(g) > 1:
+                main += g
+            left = [l for l in left if l not in g]
+        chain = [min(main or rows, key=key_home)]
+        left = [l for l in rows if l is not chain[0]]
+        while left:
+            d = distances(edges, place[chain[-1]["translevel"]], kinds=("path", "walk", "pipe"))
+            left.sort(key=lambda l: (d.get(place[l["translevel"]], FAR), key_home(l)))
+            chain.append(left.pop(0))
+        order.append((key_home(chain[0]), m, chain))
+    order.sort(key=lambda o: o[0])
+    for mi, (_, m, chain) in enumerate(order):
+        for li, l in enumerate(chain):
+            l["order"] = (mi, li)
+    for l in ls:
+        l.setdefault("order", (99, l["translevel"]))
 
 
 def load_progress(path, file_no):
@@ -320,14 +460,14 @@ def main():
               "submap %d, at %d, %d" % (
                   saved[0x8C], sw[0], sw[1], sw[2], sw[3], saved[0x6F],
                   saved[0x75] | saved[0x76] << 8, saved[0x77] | saved[0x78] << 8))
-    for m in range(7):
+    for m in sorted(range(7), key=lambda m: min([l["order"] for l in ls if l["map"] == m])):
         rows = [l for l in ls if l["map"] == m and l["has_exit"]]
         if saved and "--all" not in flags:
             rows = [l for l in rows if l["record"]["entered"]]
         if not rows:
             continue
         print("== %s" % MAP_NAMES[m])
-        for l in sorted(rows, key=lambda l: l["event"]):
+        for l in sorted(rows, key=lambda l: l["order"]):
             has = "%s%s%s%s" % ("S" if l["secret"] else "-",
                                 "C" if l["coins"] >= 5 else "-",
                                 "M" if l["moon"] else "-",
