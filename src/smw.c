@@ -39,7 +39,8 @@ static const uint32_t NAME_PARTS[3] = { 0x049C91, 0x049CCF, 0x049CED };
 #define GFX_LOW 0x00B992      /* the graphics files' addresses */
 #define GFX_HIGH 0x00B9C4
 #define GFX_BANK 0x00B9F6
-#define GFX_SPRITES 0x01      /* the goal tape, the keyhole and the key */
+#define GFX_SPRITES 0x01      /* the keyhole and the key */
+#define GFX_ITEMS 0x00        /* the power-up star */
 #define GFX_BLOCKS 0x14       /* the ! blocks, as the switch palace's message draws them */
 #define TOTAL_EXITS 96
 
@@ -96,6 +97,7 @@ struct Smw {
 	uint32_t l3col[8][4];     /* the overworld's layer 3 palettes */
 	uint32_t backdrop;
 	uint8_t spr[128][64], blk[128][64]; /* graphics files 01 and 14, 0 to 7 */
+	uint8_t items[128][64];   /* graphics file 00 */
 	uint32_t sprcol[6][8];    /* sprite palettes 0 to 5 */
 	uint16_t stripe[32 * 32]; /* the border as the game lays it out (0: nothing) */
 };
@@ -527,7 +529,7 @@ Smw* smw_new(const uint8_t* rom, size_t size) {
 		s->sprcol[p][0] = 0, s->sprcol[p][1] = colour(0x7FFF);
 		for (int c = 2; c < 8; ++c) s->sprcol[p][c] = colour(rw(s, SPRITE_COLOURS + (uint32_t) (p * 12 + (c - 2) * 2)));
 	}
-	if (!load_gfx(s, GFX_SPRITES, s->spr) || !load_gfx(s, GFX_BLOCKS, s->blk) || !s->nListable) {
+	if (!load_gfx(s, GFX_SPRITES, s->spr) || !load_gfx(s, GFX_ITEMS, s->items) || !load_gfx(s, GFX_BLOCKS, s->blk) || !s->nListable) {
 		smw_free(s);
 		return NULL;
 	}
@@ -667,11 +669,14 @@ static void gfx_tile(Pic p, const uint8_t tile[64], const uint32_t* col, int x0,
 		}
 	}
 }
-/* the goal tape as the game draws it: tiles D4, D5, D5 (24 x 8), sprite palette 1 */
-static void draw_tape(const Smw* s, Pic p, int x, int y, bool dim) {
-	gfx_tile(p, s->spr[0x54], s->sprcol[1], x, y, false, false, dim);
-	gfx_tile(p, s->spr[0x55], s->sprcol[1], x + 8, y, false, false, dim);
-	gfx_tile(p, s->spr[0x55], s->sprcol[1], x + 16, y, false, false, dim);
+/* the normal exit's mark (SMW-4): the power-up star, the 16 x 16 at sprite
+ * tile 48 of graphics file 00, in the yellow of the palettes it flashes
+ * through (sprite palette 2) */
+static void draw_star(const Smw* s, Pic p, int x, int y, bool dim) {
+	gfx_tile(p, s->items[0x48], s->sprcol[2], x, y, false, false, dim);
+	gfx_tile(p, s->items[0x49], s->sprcol[2], x + 8, y, false, false, dim);
+	gfx_tile(p, s->items[0x58], s->sprcol[2], x, y + 8, false, false, dim);
+	gfx_tile(p, s->items[0x59], s->sprcol[2], x + 8, y + 8, false, false, dim);
 }
 /* the keyhole (tiles EB over FB) and the key (EC: 16 x 16), sprite palette 0: 24 x 16 */
 static void draw_key(const Smw* s, Pic p, int x, int y, bool dim) {
@@ -790,10 +795,11 @@ void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_
 	draw_number(s, p, fx + 6 * 8, by, st->lives);
 	const SmwLevel* cur = by_translevel(s, st->translevel);
 	for (int i = 0; cur && i < cur->nameLen; ++i) l3_word(s, p, fx + (9 + i) * 8, by, (uint16_t) (0x3800 | (T_LETTER + cur->name[i])));
-	/* the totals: exits found of 96 (the file select's star at 96), the ! blocks */
+	/* the totals: the exits' star, exits found of 96 (the file select's
+	 * small star before the number at 96), the ! blocks */
 	int tx = l->listX[0] + 8, ty = fy + 8;
-	draw_tape(s, p, tx, ty + 4, false);
-	tx += 32;
+	draw_star(s, p, tx, ty, false);
+	tx += 24;
 	if (st->exits >= TOTAL_EXITS) {
 		l3_word(s, p, tx, ty + 4, W6(T_STAR_L));
 		tx += 8;
@@ -842,7 +848,7 @@ void smw_draw_rows(const Smw* s, const SmwRow* rows, int n, uint32_t* px) {
 		}
 		const SmwLevel* l = &s->levels[rows[r].level];
 		for (int i = 0; i < l->nameLen; ++i) l3_word(s, p, 8 + i * 8, y + 4, (uint16_t) (0x3800 | (T_LETTER + l->name[i])));
-		draw_tape(s, p, 164, y + 4, !rows[r].exit);
+		draw_star(s, p, 168, y, !rows[r].exit);
 		if (l->secret) draw_key(s, p, 192, y, !rows[r].secret);
 	}
 }

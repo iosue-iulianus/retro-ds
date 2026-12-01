@@ -32,14 +32,14 @@ The game keeps no "entered" mark of its own, so a level entered on a real consol
 
 **SMW-4. A level's row.** Its name in the border's font, exactly as the border writes it on the game screen (the same tiles, cut at 19 like the game's). Then its exits, each mark the game's own sprite:
 
-- the goal tape: the normal exit, found or not yet;
-- the key and keyhole: the secret exit, only for levels that have one, found or not yet. Not found, it shows dark, not hidden. Which levels have one comes from the ROM's level and event data, not from the red dot on the map.
+- the power-up star: the normal exit, found or not yet. *(The owner, Dec 1, 2026, on the Duo: the goal tape, tried first, was a white bar nobody could read; the goal's two posts with the tape were stubs at a row's height; of the game's three stars only this one shows found from not found at a glance. It also suits castles and switch palaces, which have no goal.)*
+- the key and keyhole: the secret exit, only for levels that have one, found or not yet. Not found, it shows dark, not hidden (so does the star). Which levels have one comes from the ROM's level and event data, not from the red dot on the map.
 
 Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game doesn't save those (on a console they're gone at power off), so they aren't records. *(The owner, Dec 1, 2026.)*
 
 **SMW-5. Groups and order.** The list is grouped by the game's own seven maps, read from the ROM: the main map and the six submaps. No headings (the ROM has no names for its maps, and the level names say where they are); a rule drawn from the frame's own edge separates one group from the next. A map with nothing listed isn't shown. Maps come in the order the overworld's own paths reach them from Yoshi's House (Star Road warps count as the long way round, so Star World and the Special World come last; a level only a pipe leads to doesn't bring its whole map forward). On a map, the list starts at the level the paths reach first and always goes on to the nearest level not yet listed, along the paths: so a ring like Star World runs round, 1 to 5. Never by event number. Every level is placed by the paths in the USA game; one the paths couldn't reach would go after the others on its map, by its place on the map. *(The owner, Dec 1, 2026.)*
 
-**SMW-6. Totals.** Above the list: the goal tape and the exits found out of 96, written `12 OF 96` in the border's font (the font has no slash; the file select's star before the number at 96), and the four switch palaces as the ! blocks their own message draws, in their colours (the dotted outline until pressed), in the order the game keeps them: green, yellow, blue, red.
+**SMW-6. Totals.** Above the list: the star and the exits found out of 96, written `12 OF 96` in the border's font (the font has no slash; the file select's star before the number at 96), and the four switch palaces as the ! blocks their own message draws, in their colours (the dotted outline until pressed), in the order the game keeps them: green, yellow, blue, red.
 
 **SMW-7. The list follows Mario.** On the overworld the list scrolls to the map Mario is on and highlights the level he's standing on, the one the top bar names. The highlight is the title menu's own red cursor at the row's left, blinking. A drag scrolls the whole list freely, at the screen's refresh rate; it glides back when Mario moves to another level. In a level (SMW-8) it's scrolled to the level being played, highlighted. A tap on a row does nothing.
 
@@ -116,9 +116,9 @@ Sizes in the game's pixels. On the Duo the second screen is the top one, 1920 x 
  [Mario]  x 5   YOSHI'S ISLAND 2                               .
  +----------------------------------------------------------+ .
  | 12 / 96            [!] [!] [!] [!]                       | .
- | YOSHI'S ISLAND 1   tape         DONUT PLAINS 1  tape key | .
- | YOSHI'S ISLAND 2   tape         DONUT PLAINS 2  tape key | .
- | YOSHI'S ISLAND 3   tape         DONUT GHOST HOU tape key | .
+ | YOSHI'S ISLAND 1   star         DONUT PLAINS 1  star key | .
+ | YOSHI'S ISLAND 2   star         DONUT PLAINS 2  star key | .
+ | YOSHI'S ISLAND 3   star         DONUT GHOST HOU star key | .
  | ...                             ...                      | .
  +----------------------------------------------------------+ .
  ..............................................................
@@ -126,7 +126,7 @@ Sizes in the game's pixels. On the Duo the second screen is the top one, 1920 x 
 
 - The top bar sits on the frame as in the game: Mario at its left, the lives, the level's name.
 - First row inside: the totals, exits on the left (`12 / 96` in the font's digits, the file select's star at 96), the four ! blocks after them.
-- Then the list in two columns of 216, each row 16 high: the name (19 tiles, 152), the goal tape mark (16), the key mark (16). Eleven rows a column, so 22 levels show at once of the 72 there can be.
+- Then the list in two columns of 216, each row 16 high: the name (19 tiles, 152), the star (16), the keyhole and key (24). Eleven rows a column, so 22 levels show at once of the 72 there can be.
 - The list runs down the left column and carries on at the top of the right, and scrolls up and down as one. A group's rule takes a row.
 - The highlighted row: the title menu's cursor triangle at its left, blinking as the game's cursor does.
 
@@ -134,9 +134,9 @@ Sizes in the game's pixels. On the Duo the second screen is the top one, 1920 x 
 
 ```
  +-- status, 26 tiles ------+  +-- list, 28 tiles -----------+
- | YOSHI'S ISLAND 2   [key] |  | YOSHI'S ISLAND 1   tape     |
- | MARIO x 5      * x 12    |  |>YOSHI'S ISLAND 2   tape     |
- | TIME 393    coin x 57    |  | YOSHI'S ISLAND 3   tape     |
+ | YOSHI'S ISLAND 2   [key] |  | YOSHI'S ISLAND 1   star     |
+ | MARIO x 5      * x 12    |  |>YOSHI'S ISLAND 2   star     |
+ | TIME 393    coin x 57    |  | YOSHI'S ISLAND 3   star     |
  | (c)(c)(c)( )( )   123450 |  | ...                         |
  |        +------+          |  |                             |
  |        | item |  [Yoshi] |  |                             |
@@ -249,7 +249,7 @@ Rough edge: tiles side by side are joined even where the game's path doesn't tur
 
 ### The marks' art
 
-- **The goal tape:** sprite tiles `$D4`, `$D5`, `$D5` (24 x 8) of graphics file 01, sprite palette 1, as the game's goal sprite draws its tape (`$01:C12D`).
+- **The star:** the power-up star, the 16 x 16 at sprite tile `$48` of graphics file 00 (`PowerUpTiles`, `$01:C609`), in sprite palette 2 (yellow: in the game it flashes through several). Tried and dropped: the goal tape (tiles `$D4`, `$D5` of file 01, `$01:C12D`) and the goal posts (the levels' tiles `$A0` to `$A3` of file 17; the far post in level palette 4, the near one in 7).
 - **The keyhole:** tiles `$EB` over `$FB`, palette 0 (`$01:E23A`). **The key:** the 16 x 16 at tile `$EC`, palette 0.
 - **The ! blocks:** as the switch palace's message draws them (`$05:B29B`): tiles `$A7` / `$B7` of graphics file 14, mirrored, for a pressed one; the dotted outline `$AD` (yellow, red) or `$BD` (blue, green) four ways for one not pressed; sprite palettes 2 to 5 (yellow, blue, red, green).
 - **Graphics files** are the game's own compression (LC_LZ2); their addresses are three tables at `$00:B992`, `$00:B9C4`, `$00:B9F6` (low, high, bank), 3 bits a pixel.
@@ -290,7 +290,7 @@ Nothing is built for hacks. What step 1 did to keep the door open: every table a
 
 - The page comes up on the overworld on the second screen, the logo everywhere else (title, file select, in a level).
 - Its top bar is the game's: Mario walking, the lives, the name changing as Mario arrives on a level.
-- Levels appear once entered (go into one and come back out by dying or Start and Select), with the tape dark until beaten; the key only on levels with a secret exit.
+- Levels appear once entered (go into one and come back out by dying or Start and Select), with the star dark until beaten; the key only on levels with a secret exit.
 - The list follows Mario from map to map; a drag scrolls it and it stays until he moves to another level.
 - The size of the page's pixels beside the game's (question 1).
 - A save state made on the overworld and loaded again keeps the list.
