@@ -142,11 +142,19 @@ bool mw_shown(void) {
 static void fit(void) {
 	SDL_Rect g = ui_image_rect(game_screen(), picW, picH, cfg->scale);
 	SDL_Rect r = screens[list_screen()].rect;
-	int k = picW > 0 ? (g.w + picW / 2) / picW : 1;
-	if (k < 1) k = 1;
-	/* (smaller where that's what it takes for the list's two columns, 58
-	 * tiles across, or on a small screen for the page at all) */
-	while (k > 1 && (r.w / k < 58 * 8 || r.h / k < 200)) --k;
+	int gk = picW > 0 ? (g.w + picW / 2) / picW : 1, k = 0;
+	if (gk < 1) gk = 1;
+	/* whichever screen the list is on (the game can be on either): the
+	 * game's own size if two columns fit there, else the biggest smaller
+	 * one they fit at, down to half the game's; else one column, as big as
+	 * it fits. On the Duo: 4 on the top screen, 3 on the bottom one. */
+	for (int t = gk; t >= 1 && t * 2 >= gk && !k; --t) {
+		if (r.w / t >= SMW_TWO_COLS_W && r.h / t >= 200) k = t;
+	}
+	for (int t = gk; t >= 1 && !k; --t) {
+		if (r.w / t >= SMW_ONE_COL_W && r.h / t >= 200) k = t;
+	}
+	if (!k) k = 1;
 	int w = r.w / k, h = r.h / k;
 	if (k == scale && w == lay.w && h == lay.h && pagePx) return;
 	scale = k;
@@ -339,7 +347,7 @@ void draw_mw(int s) {
 	int ox = (r.w - lay.w * scale) / 2, oy = (r.h - lay.h * scale) / 2;
 	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, lay.w, lay.h }, (SDL_Rect) { ox, oy, lay.w * scale, lay.h * scale });
 	ui_image_part(s, marioTex, (SDL_Rect) { 0, 0, 16, 32 },
-	              (SDL_Rect) { ox + (lay.frameX + marioX) * scale, oy + marioY * scale, 16 * scale, 32 * scale });
+	              (SDL_Rect) { ox + marioX * scale, oy + marioY * scale, 16 * scale, 32 * scale });
 	if (!nRows || !rowsCap) return;
 	/* the list: one strip of rows seen through each column's window, the
 	 * second column carrying on where the first ends; moved by screen pixels */

@@ -214,7 +214,7 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 	smw_draw_cursor(smw, cur);
 	for (int y = 0; y < 32; ++y) {
 		for (int x = 0; x < 16; ++x) {
-			if (mario[y * 16 + x]) px[(my + y) * W + l.frameX + mx + x] = mario[y * 16 + x];
+			if (mario[y * 16 + x]) px[(my + y) * W + mx + x] = mario[y * 16 + x];
 		}
 	}
 	/* the list at rest: from its top, the second column carrying on */

@@ -101,7 +101,7 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 ## Decisions for the owner
 
-1. **The page's size on the Duo.** With the game at 4:3 (filling its screen, 5 screen pixels to one of the game's) the page would be 384 x 216 of the game's pixels: one column, 8 rows. So the page drops to 4 to one there, the size two columns need (58 tiles across), and its pixels are a little smaller than the game screen's. At Pixel Perfect (4 to one) both screens match. Fine, or one column at the game's exact size?
+1. **The inside of the frame:** the pattern's beige as now, or another of the game's colours (pictures in `ui-mockups/smw-inner-colours.png` beside the repo: the overworld palette's pale blue, white, or black with the names turned white)?
 2. **`12 OF 96`**: the wording for the exits' total (SMW-6). The font has no slash. Or just the number, as the file select shows it?
 3. **The logo's sky** (SMW-13): acceptable for now?
 
@@ -109,7 +109,7 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 Sizes in the game's pixels. On the Duo the second screen is the top one, 1920 x 1080: at the game screen's 4x that's 480 x 270 game pixels, 60 x 33 tiles. Other screens get the same pieces at their own whole-pixel scale: the frames keep their sizes and the pattern fills what's left.
 
-**The collection page (overworld), as built.** The page is laid on the game's own lines (the game shows layer 3 from its second line, so the frame's top is line 39 as on the game screen). The pattern over the whole screen: each quarter of the page takes that quarter of the game's own pattern, so its edges are the game's. One frame from the game's frame tiles (corners `$92`, edges `$93` and `$94`, the shadow down its right and bottom as in the game), 56 tiles wide and 26 high, centred, where the game's is 28 x 21:
+**The collection page (overworld), as built.** The page is laid on the game's own lines (the game shows layer 3 from its second line, so the frame's top is line 39 as on the game screen). The pattern over the whole screen: each quarter of the page takes that quarter of the game's own pattern, so its edges are the game's. One frame from the game's frame tiles (corners `$92`, edges `$93` and `$94`, the shadow down its right and bottom as in the game), 52 tiles wide and 26 high, centred, where the game's is 28 x 21:
 
 ```
  pattern ......................................................
@@ -126,7 +126,8 @@ Sizes in the game's pixels. On the Duo the second screen is the top one, 1920 x 
 
 - The top bar sits on the frame as in the game: Mario at its left, the lives, the level's name.
 - First row inside: the totals, exits on the left (`12 / 96` in the font's digits, the file select's star at 96), the four ! blocks after them.
-- Then the list in two columns of 216, each row 16 high: the name (19 tiles, 152), the star (16), the keyhole and key (24). Eleven rows a column, so 22 levels show at once of the 72 there can be.
+- Then the list in two columns of 200, each row 16 high: the cursor's place (8), the name (19 tiles, 152), the star (16), the keyhole and key (24). On the Duo's top screen eleven rows a column, so 22 levels show at once of the 72 there can be.
+- **Whichever screen the list is on** (the game can be on either: the owner, Dec 1, 2026, after swapping them on the Duo, where the list came out at 2 to one): the page is drawn at the game screen's own size if two columns fit there (424 of the game's pixels across), else at the biggest smaller size they fit at, down to half the game's; else one column as big as it fits. On the Duo that is 4 to one on the top screen (the game below at 4:3 is 5 to one) and 3 to one on the bottom screen, 14 rows a column. The top bar stays at the game's own columns whatever the frame's width.
 - The list runs down the left column and carries on at the top of the right, and scrolls up and down as one. A group's rule takes a row.
 - The highlighted row: the title menu's cursor triangle at its left, blinking as the game's cursor does.
 

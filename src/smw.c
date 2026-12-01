@@ -524,7 +524,7 @@ Smw* smw_new(const uint8_t* rom, size_t size) {
 		s->l3col[2 + (i >> 2)][i & 3] = colour(rw(s, OW_L3_COLOURS + (uint32_t) i * 2));
 		s->l3col[6 + (i >> 2)][i & 3] = colour(rw(s, OW_L3_COLOURS + 16 + (uint32_t) i * 2));
 	}
-	s->backdrop = s->l3col[6][0];
+	s->backdrop = s->l3col[6][1]; /* (the plain tile's colour) */
 	for (int p = 0; p < 6; ++p) {
 		s->sprcol[p][0] = 0, s->sprcol[p][1] = colour(0x7FFF);
 		for (int c = 2; c < 8; ++c) s->sprcol[p][c] = colour(rw(s, SPRITE_COLOURS + (uint32_t) (p * 12 + (c - 2) * 2)));
@@ -721,7 +721,7 @@ void smw_layout(int w, int h, SmwLayout* l) {
 	memset(l, 0, sizeof *l);
 	l->w = w, l->h = h;
 	int W = w / 8, H = h / 8;
-	l->cols = (W - 4 - 2) / (SMW_COL_W / 8) >= 2 ? 2 : 1;
+	l->cols = w >= SMW_TWO_COLS_W ? 2 : 1;
 	/* the frame starts where the game's does (the game shows layer 3 from
 	 * its second line: row 5 is line 39) and leaves under it what the game
 	 * leaves: 17 lines */
@@ -730,6 +730,7 @@ void smw_layout(int w, int h, SmwLayout* l) {
 	(void) H;
 	l->frameW = fw * 8, l->frameH = fh * 8;
 	l->frameX = ((W - fw) / 2) * 8, l->frameY = 5 * 8 - 1;
+	if (l->frameX + (fw + 1) * 8 > w && l->frameX >= 8) l->frameX -= 8; /* (room for the shadow) */
 	/* inside: the totals' row, then the list */
 	l->listY = l->frameY + 8 + SMW_ROW_H;
 	l->rowsShown = (fh * 8 - 16 - SMW_ROW_H) / SMW_ROW_H;
@@ -751,9 +752,9 @@ void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_
 		else q.x1 = l->w / 2;
 		if (quarter & 2) q.y0 = l->h / 2, oy = l->h - 224 - 1;
 		else q.y1 = l->h / 2;
-		for (int ty = 0; ty < 32; ++ty) {
+		for (int ty = -32; ty < 64; ++ty) { /* (plain beyond the game's own 32 x 32) */
 			for (int tx = -32; tx < 64; ++tx) {
-				uint16_t word = tx >= 0 && tx < 32 ? s->stripe[ty * 32 + tx] : 0;
+				uint16_t word = tx >= 0 && tx < 32 && ty >= 0 && ty < 32 ? s->stripe[ty * 32 + tx] : 0;
 				int t = word & 0x1FF, X = ox + tx * 8, Y = oy + ty * 8;
 				/* (a star, flower or mushroom only whole: none cut where two
 				 * quarters meet) */
@@ -790,11 +791,12 @@ void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_
 	l3_word(s, p, fx + fw * 8, fy + fh * 8, (uint16_t) (W3(T_SHADOW_END) | 0x8000));
 	/* the top bar, as the game writes it on the row above the frame: x,
 	 * the lives, the name of the level Mario stands on (or plays) */
-	int by = fy - 8;
-	l3_word(s, p, fx + 5 * 8, by, W6(T_TIMES));
-	draw_number(s, p, fx + 6 * 8, by, st->lives);
+	/* (at the game's own columns, wherever the frame's left edge is) */
+	int by = fy - 8, bx = 2 * 8;
+	l3_word(s, p, bx + 5 * 8, by, W6(T_TIMES));
+	draw_number(s, p, bx + 6 * 8, by, st->lives);
 	const SmwLevel* cur = by_translevel(s, st->translevel);
-	for (int i = 0; cur && i < cur->nameLen; ++i) l3_word(s, p, fx + (9 + i) * 8, by, (uint16_t) (0x3800 | (T_LETTER + cur->name[i])));
+	for (int i = 0; cur && i < cur->nameLen; ++i) l3_word(s, p, bx + (9 + i) * 8, by, (uint16_t) (0x3800 | (T_LETTER + cur->name[i])));
 	/* the totals: the exits' star, exits found of 96 (the file select's
 	 * small star before the number at 96), the ! blocks */
 	int tx = l->listX[0] + 8, ty = fy + 8;
@@ -808,7 +810,7 @@ void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_
 	l3_word(s, p, tx, ty + 4, (uint16_t) (0x3800 | (T_LETTER + 14))); /* O */
 	l3_word(s, p, tx + 8, ty + 4, (uint16_t) (0x3800 | (T_LETTER + 5))); /* F */
 	draw_number(s, p, tx + 24, ty + 4, TOTAL_EXITS);
-	for (int i = 0; i < 4; ++i) draw_block(s, p, l->listX[0] + 128 + i * 20, ty, i, st->switches[i]);
+	for (int i = 0; i < 4; ++i) draw_block(s, p, l->listX[0] + 116 + i * 20, ty, i, st->switches[i]);
 }
 
 void smw_draw_mario(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px, int* x, int* y) {
@@ -833,7 +835,7 @@ void smw_draw_mario(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint
 			}
 		}
 	}
-	*x = 14, *y = 5; /* from the frame's left, the page's top: the game's 30, 5 */
+	*x = 30, *y = 5; /* on the page, as on the game's picture */
 }
 
 void smw_draw_rows(const Smw* s, const SmwRow* rows, int n, uint32_t* px) {
@@ -848,8 +850,8 @@ void smw_draw_rows(const Smw* s, const SmwRow* rows, int n, uint32_t* px) {
 		}
 		const SmwLevel* l = &s->levels[rows[r].level];
 		for (int i = 0; i < l->nameLen; ++i) l3_word(s, p, 8 + i * 8, y + 4, (uint16_t) (0x3800 | (T_LETTER + l->name[i])));
-		draw_star(s, p, 168, y, !rows[r].exit);
-		if (l->secret) draw_key(s, p, 192, y, !rows[r].secret);
+		draw_star(s, p, 160, y, !rows[r].exit);
+		if (l->secret) draw_key(s, p, 176, y, !rows[r].secret);
 	}
 }
 

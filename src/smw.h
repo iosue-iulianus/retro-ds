@@ -12,7 +12,7 @@
 #define SMW_TILES 96  /* level tiles on the overworld, at most (92 in the USA game) */
 #define SMW_NAME 19   /* tiles of a name the border writes */
 #define SMW_ROW_H 16  /* a list row, the game's pixels */
-#define SMW_COL_W 216 /* a list column: 27 tiles */
+#define SMW_COL_W 200 /* a list column, 25 tiles: the cursor, a name's 19, the star, the keyhole and key */
 #define SMW_ENTERED 12 /* bytes of the entered record: a bit a translevel */
 
 typedef struct Smw Smw;
@@ -82,6 +82,9 @@ typedef struct {
 	int frameX, frameY, frameW, frameH; /* the frame's outside */
 } SmwLayout;
 void smw_layout(int w, int h, SmwLayout* out);
+/* the least width (the game's pixels) a page with two columns takes, and with one */
+#define SMW_TWO_COLS_W ((2 * (SMW_COL_W / 8) + 3) * 8)
+#define SMW_ONE_COL_W 256
 /* The page without its list: the pattern, the frame, the top bar (Mario's
  * lives and the level's name), the totals */
 void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_t* px);
