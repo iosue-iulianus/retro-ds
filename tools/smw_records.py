@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Super Mario World (USA): every level's record, from the ROM and a save.
+
+The reference for RetroDS's collection page (docs/games/super-mario-world.md).
+Nothing here is a hand-written list of the game's levels: which levels there
+are, their names, their map, whether they have a secret exit, Dragon Coins, a
+3-up moon, 1-up checkpoints, a midway gate or a goal is all read from the ROM,
+the way the game reads it.
+
+    smw_records.py ROM                    the ROM's levels (no save)
+    smw_records.py ROM SAVE.srm [FILE]    with file 1 to 3 of a battery save
+    smw_records.py ROM DUMP.ram           with a work RAM dump (128 KB)
+    ... --all       list levels not entered too
+    ... --strip     each level's rooms: size, midway, goal (the progress strip)
+    ... --json      machine-readable
+
+Where the game keeps it (USA; SMWDisX's names):
+  OWL1TileData      $0C:F7DF  the overworld's layer 1 tiles, 2 x $400: the
+                    main map, then the six submaps in one 32 x 32 grid. Each
+                    half is four 16 x 16 quarters. Tiles $56 to $80 are level
+                    tiles; the game numbers them 1, 2, 3... in this order
+                    (CODE_04D7F2): that number is the translevel.
+  events            $05:D608  translevel -> the event its normal exit sets
+                    ($FF none); the secret exit sets the next one.
+  LevelNames        $04:A0FC  translevel -> 2 bytes naming three pieces of
+                    LevelNameStrings ($04:9AC5) through the tables at
+                    $04:9C91, $04:9CCF, $04:9CED; layer 3 tile numbers, the
+                    last of a piece with bit 7 set.
+  submap views      $04:9A0C  layer 1 scroll (x, y) of submaps 1 to 6.
+  Layer1Ptrs        $05:E000  3 bytes a level (512); sprites $05:EC00 (bank 7)
+  secondary exits   $05:F800  their destination level's low byte (512: the
+                    exit's number, + $100 on a submap)
+In RAM, saved (141 bytes from $1EA2, the save file):
+  $1EA2 + translevel  bit 7 beaten, bit 6 midway passed (cleared when beaten),
+                      bits 0-3 paths walked
+  $1F02  events, 15 bytes, event n at byte n >> 3, bit $80 >> (n & 7)
+  $1F27  switch palaces (green, yellow, blue, red), $1F2E exits found
+In RAM, NOT saved (lost at power off, cleared at game over):
+  $1F2F  all Dragon Coins of a level, $1F3C 1-up checkpoints, $1FEE moon:
+         12 bytes each, translevel n at byte n >> 3, bit $80 >> (n & 7)
+"""
+import json
+import sys
+
+L1_TILES = 0x0CF7DF
+EVENTS = 0x05D608
+N_EVENTS = 0x5D
+LEVEL_NAMES = 0x04A0FC
+NAME_STRINGS = 0x049AC5
+NAME_PARTS = (0x049C91, 0x049CCF, 0x049CED)
+SUBMAP_VIEWS = 0x049A0C
+LAYER1_PTRS = 0x05E000
+SPRITE_PTRS = 0x05EC00
+SEC_EXIT_LOW = 0x05F800
+LEVEL_MODE_VERTICAL = 0x058417  # VerticalTable: checked in main()
+NAME_WIDTH = 19     # the border draws a name's first 19 tiles (columns 11 to 29)
+
+SAVE_SIZE = 143
+RAM_SAVE = 0x1EA2
+MAP_NAMES = ["main map", "Yoshi's Island", "Vanilla Dome", "Forest of Illusion",
+             "Valley of Bowser", "Special", "Star World"]  # for this tool's printout only
+
+# Layer 3 tile numbers of the border's font -> text, for this printout
+FONT = {i: chr(65 + i) for i in range(26)}
+FONT.update({0x1A: "!", 0x1B: ".", 0x1C: "-", 0x1D: ",", 0x1E: "?", 0x1F: " ",
+             0x5A: "#", 0x5D: "'"})
+FONT.update({0x64 + i: str(1 + i) for i in range(7)})
+FONT.update({0x32: "IL", 0x33: "LU", 0x34: "SI", 0x35: "", 0x36: "", 0x37: "",
+             0x38: "YE", 0x39: "LL", 0x3A: "OW", 0x3B: "", 0x3C: ""})
+
+
+class Rom:
+    def __init__(self, data):
+        if len(data) % 1024 == 512:
+            data = data[512:]
+        self.d = data
+
+    def off(self, a):
+        return ((a >> 16) & 0x7F) * 0x8000 + (a & 0x7FFF)
+
+    def b(self, a):
+        return self.d[self.off(a)]
+
+    def w(self, a):
+        o = self.off(a)
+        return self.d[o] | self.d[o + 1] << 8
+
+    def bytes(self, a, n):
+        o = self.off(a)
+        return self.d[o:o + n]
+
+
+def name_tiles(rom, translevel):
+    """The level's name as the border draws it: layer 3 tile numbers."""
+    v = rom.w(LEVEL_NAMES + translevel * 2)
+    picks = ((v >> 8) & 0x1F, (v >> 4) & 0x0F, v & 0x0F)
+    out = []
+    for table, pick in zip(NAME_PARTS, picks):
+        o = rom.w(table + pick * 2)
+        while True:
+            c = rom.b(NAME_STRINGS + o)
+            out.append(c & 0x7F)
+            if c & 0x80:
+                break
+            o += 1
+    out = out[:NAME_WIDTH]
+    while out and out[-1] == 0x1F:
+        out.pop()
+    return out
+
+
+def name_text(tiles):
+    return "".join(FONT.get(t, "<%02X>" % t) for t in tiles).strip()
+
+
+def submap_of(rom, half, x, y):
+    """Which map a tile is on: 0 the main map, else the submap whose view
+    (the layer 1 scroll the game sets for it) has the tile nearest its middle."""
+    if not half:
+        return 0
+    best, best_d = 0, None
+    for n in range(6):
+        vx = rom.w(SUBMAP_VIEWS + n * 4)
+        vy = rom.w(SUBMAP_VIEWS + n * 4 + 2)
+        vx -= 0x10000 if vx & 0x8000 else 0
+        vy -= 0x10000 if vy & 0x8000 else 0
+        d = abs(x * 16 + 8 - (vx + 128)) + abs(y * 16 + 8 - (vy + 112))
+        if best_d is None or d < best_d:
+            best, best_d = n + 1, d
+    return best
+
+
+def parse_level(rom, level):
+    """One room (a level number, 0 to $1FF): what its data holds."""
+    p = rom.bytes(LAYER1_PTRS + level * 3, 3)
+    ptr = p[0] | p[1] << 8 | p[2] << 16
+    head = rom.bytes(ptr, 5)
+    screens = (head[0] & 0x1F) + 1
+    mode = head[1] & 0x1F
+    vertical = bool(rom.b(LEVEL_MODE_VERTICAL + mode) & 1)
+    room = {"level": level, "screens": screens, "mode": mode, "vertical": vertical,
+            "coins": [], "moon": [], "checkpoints": [], "midway": [], "goal_posts": [],
+            "exits": {}, "secondary": False, "goal_tape": [], "secret_tape": [],
+            "keyhole": [], "sphere": []}
+    a = ptr + 5
+    screen = 0
+    while rom.b(a) != 0xFF:
+        b1, b2, b3 = rom.bytes(a, 3)
+        a += 3
+        obj = (b1 & 0x60) >> 1 | b2 >> 4
+        if b1 & 0x80:
+            screen += 1
+        lo, hi = b1 & 0x0F, b2 & 0x0F       # as stored: y, x (horizontal)
+        if obj == 0 and b3 == 0:            # screen exit: a fourth byte
+            room["exits"][b1 & 0x1F] = rom.b(a)
+            room["secondary"] = bool(b2 & 0x02)
+            a += 1
+            continue
+        if obj == 0 and b3 == 1:            # screen jump
+            screen = b1 & 0x1F
+            continue
+        if vertical:
+            x = lo + (16 if b1 & 0x10 else 0)
+            y = screen * 16 + hi
+        else:
+            x = screen * 16 + hi
+            y = lo + (16 if b1 & 0x10 else 0)
+        if obj == 0:
+            if b3 == 0x41:
+                room["coins"].append((x, y))
+            elif b3 == 0x18:
+                room["moon"].append((x, y))
+            elif 0x19 <= b3 <= 0x1C:
+                room["checkpoints"].append((x, y))
+            elif b3 == 0x46:
+                room["midway"].append((x, y))
+    # sprites: a header byte, then 3 bytes each, $FF ends
+    s = 0x070000 | rom.w(SPRITE_PTRS + level * 2)
+    s += 1
+    while rom.b(s) != 0xFF:
+        b1, b2, num = rom.bytes(s, 3)
+        s += 3
+        scr = (b2 & 0x0F) | (0x10 if b1 & 0x02 else 0)
+        if vertical:
+            x = (b2 >> 4) + (16 if b1 & 1 else 0)
+            y = scr * 16 + (b1 >> 4)
+        else:
+            x = scr * 16 + (b2 >> 4)
+            y = (b1 >> 4) + (16 if b1 & 1 else 0)
+        extra = (b1 >> 2) & 3
+        if num == 0x7B:
+            room["secret_tape" if extra else "goal_tape"].append((x, y))
+        elif num == 0x0E:
+            room["keyhole"].append((x, y))
+        elif num == 0x4A:
+            room["sphere"].append((x, y))
+    return room
+
+
+def rooms_of(rom, level, cache):
+    """The rooms a level reaches through its doors and pipes (the game adds
+    $100 to a destination on a submap, so rooms stay in the level's half)."""
+    seen, todo = [], [level]
+    while todo:
+        n = todo.pop(0)
+        if n in seen or n in (0, 0x100):    # 0 / $100: the bonus game's room
+            continue
+        seen.append(n)
+        if n not in cache:
+            cache[n] = parse_level(rom, n)
+        r = cache[n]
+        for dest in r["exits"].values():
+            if r["secondary"]:
+                dest = rom.b(SEC_EXIT_LOW + (dest | (level & 0x100)))
+            todo.append(dest | (level & 0x100))
+    return [cache[n] for n in seen]
+
+
+def levels(rom):
+    tiles = rom.bytes(L1_TILES, 0x800)
+    events = rom.bytes(EVENTS, N_EVENTS)
+    out, n = [], 1
+    for i, t in enumerate(tiles):
+        if not 0x56 <= t < 0x81:
+            continue
+        local = i & 0x3FF
+        q = local >> 8
+        x = (local & 15) + 16 * (q & 1)
+        y = ((local >> 4) & 15) + 16 * (q >> 1)
+        ev = events[n] if n < len(events) else 0xFF
+        out.append({"translevel": n, "level": n if n < 0x25 else n - 0x24 + 0x100,
+                    "tile": t, "x": x, "y": y, "map": submap_of(rom, i >= 0x400, x, y),
+                    "event": ev, "name_tiles": name_tiles(rom, n)})
+        n += 1
+    used = {l["event"] for l in out if l["event"] != 0xFF}
+    cache = {}
+    for l in out:
+        l["name"] = name_text(l["name_tiles"])
+        # tiles the overworld never enters as a level: Star Road and pipes
+        l["warp"] = l["tile"] in (0x5A, 0x5B, 0x5F)
+        l["secret"] = (not l["warp"] and l["event"] != 0xFF
+                       and l["event"] + 1 not in used)
+        rooms = [] if l["warp"] else rooms_of(rom, l["level"], cache)
+        l["rooms"] = rooms
+        l["coins"] = sum(len(r["coins"]) for r in rooms)
+        l["moon"] = any(r["moon"] for r in rooms)
+        l["checkpoints"] = any(len(r["checkpoints"]) >= 4 for r in rooms)
+        l["midway"] = any(r["midway"] for r in rooms)
+    return out
+
+
+def load_progress(path, file_no):
+    """(saved block as RAM $1EA2..., unsaved flags or None)."""
+    d = open(path, "rb").read()
+    if len(d) >= 0x20000:                       # a work RAM dump
+        return d[RAM_SAVE:RAM_SAVE + 141], {
+            "coins": d[0x1F2F:0x1F3B], "checkpoints": d[0x1F3C:0x1F48],
+            "moon": d[0x1FEE:0x1FFA]}
+    o = (file_no - 1) * SAVE_SIZE
+    block = d[o:o + SAVE_SIZE]
+    total = (sum(block[:141]) + (block[141] | block[142] << 8)) & 0xFFFF
+    if total != 0x5A5A:
+        raise SystemExit("file %d: empty or bad checksum" % file_no)
+    return block[:141], None
+
+
+def bit(table, n):
+    return bool(table[n >> 3] & (0x80 >> (n & 7)))
+
+
+def record(l, saved, unsaved):
+    s = saved[l["translevel"]]
+    ev = saved[0x60:0x6F]
+    r = {"beaten": bool(s & 0x80), "midway": bool(s & 0x40), "paths": s & 0x0F,
+         "exit": l["event"] != 0xFF and bit(ev, l["event"]),
+         "secret_exit": l["secret"] and bit(ev, l["event"] + 1)}
+    if unsaved:
+        r["all_coins"] = bit(unsaved["coins"], l["translevel"])
+        r["moon"] = bit(unsaved["moon"], l["translevel"])
+        r["checkpoints"] = bit(unsaved["checkpoints"], l["translevel"])
+    # what the game's own records say about having been there
+    r["entered"] = (r["beaten"] or r["midway"] or r["exit"] or r["secret_exit"]
+                    or bool(unsaved and (r["all_coins"] or r["moon"] or r["checkpoints"])))
+    return r
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    if not args:
+        print(__doc__)
+        return 2
+    rom = Rom(open(args[0], "rb").read())
+    assert rom.bytes(LEVEL_MODE_VERTICAL, 0x20)[0x0A] & 1, "VerticalTable moved?"
+    ls = levels(rom)
+    saved = unsaved = None
+    if len(args) > 1:
+        saved, unsaved = load_progress(args[1], int(args[2]) if len(args) > 2 else 1)
+    for l in ls:
+        l["record"] = record(l, saved, unsaved) if saved else None
+    if "--json" in flags:
+        json.dump({"levels": ls,
+                   "exits": saved[0x8C] if saved else None,
+                   "switches": list(saved[0x85:0x89]) if saved else None}, sys.stdout)
+        return 0
+    if saved:
+        sw = saved[0x85:0x89]
+        print("exits found %d; switch palaces green %d yellow %d blue %d red %d; "
+              "submap %d, at %d, %d" % (
+                  saved[0x8C], sw[0], sw[1], sw[2], sw[3], saved[0x6F],
+                  saved[0x75] | saved[0x76] << 8, saved[0x77] | saved[0x78] << 8))
+    for m in range(7):
+        rows = [l for l in ls if l["map"] == m and not l["warp"]]
+        if saved and "--all" not in flags:
+            rows = [l for l in rows if l["record"]["entered"]]
+        if not rows:
+            continue
+        print("== %s" % MAP_NAMES[m])
+        for l in sorted(rows, key=lambda l: l["event"]):
+            has = "%s%s%s%s" % ("S" if l["secret"] else "-",
+                                "C" if l["coins"] >= 5 else "-",
+                                "M" if l["moon"] else "-",
+                                "1" if l["checkpoints"] else "-")
+            line = "  %02X %03X ev %02X %s %-24s" % (
+                l["translevel"], l["level"], l["event"], has, l["name"])
+            r = l["record"]
+            if r:
+                line += " %s%s%s%s" % (
+                    " beaten" if r["beaten"] else "", " midway" if r["midway"] else "",
+                    " exit" if r["exit"] else "", " secret" if r["secret_exit"] else "")
+                if unsaved:
+                    line += "%s%s%s" % (
+                        " coins" if r["all_coins"] else "", " moon" if r["moon"] else "",
+                        " 1up" if r["checkpoints"] else "")
+            print(line)
+            if "--strip" in flags:
+                for r in l["rooms"]:
+                    end = ("tape %s" % r["goal_tape"] if r["goal_tape"] else "") + \
+                          (" secret tape %s" % r["secret_tape"] if r["secret_tape"] else "") + \
+                          (" keyhole %s" % r["keyhole"] if r["keyhole"] else "") + \
+                          (" sphere %s" % r["sphere"] if r["sphere"] else "")
+                    print("       room %03X %s %2d screens%s%s  %s" % (
+                        r["level"], "vert " if r["vertical"] else "horiz", r["screens"],
+                        " midway %s" % r["midway"] if r["midway"] else "",
+                        " coins %d" % len(r["coins"]) if r["coins"] else "", end))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
