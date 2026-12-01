@@ -6,8 +6,8 @@
 | Dumps | `B19ED489` "Super Mario World (USA)" (512 KB, no copier header; the ROM SMWDisX's `SMW_U` assembles to) |
 | Profile | `src/profiles.c`: the `B19ED489` entry (the logo; the page is `src/game_smw.c`'s) |
 | Code | `src/smw.c` (the levels, their order and exits from the ROM, their records from the game's memory, the page's drawing), `src/game_smw.c` (the second screen in a play session, the entered record). The Python references: `tools/smw_records.py` (every level's record from the ROM and a save or RAM dump), `tools/smw_save.py` (test saves) |
-| Tests | `scripts/check-games.sh --smw ROM` (`smwlevels`, `smwrows`, `smwborder`: 12 checks) with the files in `test-data/super-mario-world/` (`harness-*`, made in the harness, Dec 1, 2026); the harness's `smw levels`, `smw list NAME [W H]`, `smw enter TL` |
-| Status | The collection page (SMW-1 to 7, 13, 15) is built and checked on the host (Dec 1, 2026): not yet on the Duo. The level page (SMW-8 to 12, 16 to 19) is rules only: in a level the second screen shows the logo for now |
+| Tests | `scripts/check-games.sh --smw ROM` (`smwlevels`, `smwrows`, `smwborder`, `smwstatus`, `smwdrop`: 20 checks) with the files in `test-data/super-mario-world/` (`harness-*`, made in the harness, Dec 1, 2026); the harness's `smw levels`, `smw list NAME [W H]`, `smw level NAME [W H]`, `smw drop`, `smw enter TL` |
+| Status | Built and checked on the host: the collection page (SMW-1 to 7, 13, 15; on the Duo since Dec 1, 2026) and the level page's first part (SMW-8, 9, 12, 16: the status, the reserve tap, the secret exit's mark, the list beside it; Dec 2, 2026). Rules only: the progress strip, the run meter, Yoshi's mouth, boss hits (SMW-10, 17 to 19) and the falling item (SMW-11) |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -130,7 +130,9 @@ Sizes in the game's pixels. On the Duo the second screen is the top one, 1920 x 
 - The list runs down the left column and carries on at the top of the right, and scrolls up and down as one. A group's rule takes a row.
 - The highlighted row: the title menu's cursor triangle at its left, blinking as the game's cursor does.
 
-**The level page (proposed, not built).** The pattern over the whole screen, two frames side by side, the same height as the overworld's:
+**The level page, as built so far (Dec 2, 2026).** The pattern, the top bar as on the overworld (Mario as the game draws him now, the lives, the level's name), and two frames the same height: the status on the left, the list in one column on the right (27 tiles; on a page too narrow for both, the status alone). In the status frame the status bar's own pieces are copied from where the game has them on screen (its layer 3 tilemap and tiles, in the level's own colours), so they are the game's drawing of its own numbers: top left MARIO and the lives, under them the Dragon Coins of this visit, then the star and the bonus stars in the tall digits; top right TIME and the time, the coins, the score. In the middle the reserve box (the game's own box tiles) with its item, drawn from the ROM's sprite tile and palette for it (`$00:8DFA`, `$00:8E02`; the star in yellow, where the game flashes it). A tap anywhere in the band the box stands in (the frame's width, 48 high) drops the item. To the box's right, SMW-16's key at twice its size, for levels with a secret exit. Under the box, the four ! blocks. The frame's lower half is empty until the strip, the run meter, Yoshi and bosses are built. The sketch below is the first proposal, kept for those.
+
+**The level page (first proposal).** The pattern over the whole screen, two frames side by side, the same height as the overworld's:
 
 ```
  +-- status, 26 tiles ------+  +-- list, 28 tiles -----------+
@@ -283,8 +285,17 @@ Nothing is built for hacks. What step 1 did to keep the door open: every table a
 
 1. **Step 1 (this page):** rules, measurements, the Python reference and test saves. Stop for the owner.
 2. **The collection page:** built Dec 1, 2026 (`src/smw.c`, `src/game_smw.c`, the profile, the harness's `smw` commands, `check-games.sh --smw`). Its own test build.
-3. **The level page,** each part its own test build, in this order (the owner, Dec 1, 2026): the status and the reserve tap (`smw_keys`, `smw level`, `smw drop`) with SMW-16's mark; the strip; the run meter; Yoshi; bosses.
+3. **The level page,** each part its own test build, in this order (the owner, Dec 1, 2026): the status and the reserve tap with SMW-16's mark (built Dec 2, 2026: `mw_keys`, `smw level`, `smw drop`, `smwstatus`, `smwdrop`); the strip; the run meter; Yoshi; bosses.
 4. **Stretch:** the item falling across the gap.
+
+### On the device (what to check, the level page's first part)
+
+- Going into a level, the overworld's page stays until the level is up, then the level page shows; through a pipe it stays as it was until the next room is up; back on the overworld the list page returns.
+- The status's numbers move with the game screen's (time, coins, score, lives, bonus stars, Dragon Coins as they're collected).
+- With an item in reserve, a tap on the box drops it exactly as Select does; a tap does nothing while paused, in a message box, or with the box empty.
+- In a level with a secret exit (Donut Plains 1), the big key shows dark, and lit once the secret exit is found. No key in Yoshi's Island.
+- The list beside the status shows the level being played with the cursor; a drag scrolls it.
+- Both ways round (the game on the bottom screen, and on the top one).
 
 ### On the device (what to check, the collection page)
 
@@ -310,6 +321,7 @@ Still wanted from the owner's own play: the main map partway through, a submap, 
 - Sub-rooms (how the room number is told after a pipe), vertical rooms, castles, ghost houses, boss rooms, Bowser, the credits, a game over: read in the code, not played in the harness.
 - Whether loading another file without switching the console off clears the three collection tables.
 - The 1-up checkpoint table and three of the four switch palace bytes are from the code only.
+- The level page through pipes and doors, in castles and boss rooms, and with Luigi: not tried. The status's Dragon Coins and two-digit bonus stars: copied like the rest, not yet seen filled.
 - The entered record across the game's three files, and a file erased or started anew (the record of a file the game shows as empty is cleared at the file select): written, not yet tried.
 - Dragging the list: not scriptable on the host, to try on the Duo.
 - Level names are checked for four levels against video memory (Yoshi's House, Yoshi's Island 2, Yellow Switch Palace, Forest of Illusion 1), not all 79.

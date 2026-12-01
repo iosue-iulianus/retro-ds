@@ -72,6 +72,10 @@
  *                          480 x 270 unless given) from A's memory, and
  *                          its rows as text
  *   smw enter TRANSLEVEL   RetroDS's own record: this level entered (hex)
+ *   smw level NAME [W H]   the level page as the second screen shows it
+ *                          (NAME.png), and where its pieces are
+ *   smw drop               a tap on the reserve box: Select for one frame,
+ *                          if the game would take it (SMW-9)
  *   bench [FRAMES]         the M0 measurements (see docs/M0-results.md)
  *   context N              savestate context for both (0 normal,
  *                          1 runahead same instance, 2 same binary)
@@ -139,6 +143,8 @@ static void shot(Emu* e, const char* name) {
 
 /* ---- Super Mario World's collection page ---- */
 
+static void frame(Emu* e, uint32_t keys);
+
 static Smw* smw;
 static uint8_t smwEntered[SMW_ENTERED];
 
@@ -179,13 +185,69 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 		if (tl < SMW_ENTERED * 8) smwEntered[tl >> 3] |= (uint8_t) (0x80 >> (tl & 7));
 		return;
 	}
-	if (strcmp(sub, "list")) {
-		fprintf(stderr, "smw: levels, list NAME [W H], enter TRANSLEVEL\n");
-		return;
-	}
 	size_t n, vn;
 	const uint8_t* w = emu_memory(e, EMU_MEM_WRAM, &n);
 	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	if (!strcmp(sub, "drop")) {
+		SmwState st;
+		smw_state(smw, w, &st);
+		bool ok = smw_can_drop(&st);
+		if (ok) frame(e, K_SELECT);
+		printf("smw drop: %s\n", ok ? "Select pressed for a frame" : "not now (no item, paused, a message, or not in a level)");
+		return;
+	}
+	if (!strcmp(sub, "level")) {
+		if (!smw_art(smw, v, w)) {
+			printf("smw level %s: no art yet\n", a);
+			return;
+		}
+		int W = *b ? atoi(b) : 480, H = *c ? atoi(c) : 270;
+		SmwState st;
+		smw_state(smw, w, &st);
+		SmwLevelLayout l;
+		smw_level_layout(W, H, &l);
+		uint32_t* px = malloc((size_t) W * (size_t) H * 4);
+		smw_draw_level(smw, &l, &st, v, w, px);
+		uint32_t mario[16 * 32];
+		int mx, my;
+		smw_draw_mario(smw, v, w, mario, &mx, &my);
+		for (int y = 0; y < 32; ++y) {
+			for (int x = 0; x < 16; ++x) {
+				if (mario[y * 16 + x]) px[(my + y) * W + mx + x] = mario[y * 16 + x];
+			}
+		}
+		SmwRow rows[SMW_TILES + 8];
+		int nr = smw_rows(smw, w, smwEntered, rows, SMW_TILES + 8);
+		if (l.hasList && nr) {
+			uint32_t* strip = malloc((size_t) SMW_COL_W * (size_t) (nr * SMW_ROW_H) * 4);
+			uint32_t cur[64];
+			smw_draw_rows(smw, rows, nr, strip);
+			smw_draw_cursor(smw, cur);
+			for (int r = 0; r < l.rowsShown && r < nr; ++r) {
+				for (int i = 0; i < SMW_COL_W * SMW_ROW_H; ++i) {
+					uint32_t c2 = strip[r * SMW_ROW_H * SMW_COL_W + i];
+					if (c2) px[(l.listY + r * SMW_ROW_H + i / SMW_COL_W) * W + l.listX + i % SMW_COL_W] = c2;
+				}
+				if (rows[r].level >= 0 && ls[rows[r].level].translevel == st.translevel) {
+					for (int i = 0; i < 64; ++i) {
+						if (cur[i]) px[(l.listY + r * SMW_ROW_H + 4 + i / 8) * W + l.listX + i % 8] = cur[i];
+					}
+				}
+			}
+			free(strip);
+		}
+		printf("smw level %s: translevel %02X lives %d reserve %d secret %d status %d,%d %dx%d box %d,%d list %d\n", a, st.translevel, st.lives,
+		       st.reserve, st.secretFound, l.statusX, l.statusY, l.statusW, l.statusH, l.boxX, l.boxY, l.hasList);
+		char path[1200];
+		out_path(path, sizeof path, a, ".png");
+		if (!write_png(path, px, W, H, W)) fprintf(stderr, "can't write %s\n", path);
+		free(px);
+		return;
+	}
+	if (strcmp(sub, "list")) {
+		fprintf(stderr, "smw: levels, list NAME [W H], level NAME [W H], drop, enter TRANSLEVEL\n");
+		return;
+	}
 	if (!w || !v || n < 0x20000 || !smw_art(smw, v, w)) {
 		printf("smw list %s: no art yet (not on the overworld or in a level)\n", a);
 		return;

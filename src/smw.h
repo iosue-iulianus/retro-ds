@@ -43,6 +43,10 @@ typedef struct {
 	int exits;          /* found */
 	bool switches[4];   /* green, yellow, blue, red */
 	int file;           /* the save file in play, 0 to 2 */
+	/* in a level */
+	int reserve;        /* the reserve item: 0 none, 1 mushroom, 2 flower, 3 star, 4 feather */
+	bool paused, message;
+	bool secretFound;   /* the level's secret exit (if it has one) */
 } SmwState;
 
 /* A row of the list */
@@ -88,6 +92,23 @@ void smw_layout(int w, int h, SmwLayout* out);
 /* The page without its list: the pattern, the frame, the top bar (Mario's
  * lives and the level's name), the totals */
 void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_t* px);
+/* The level page (SMW-8): the status in a frame, the list in a frame beside it */
+typedef struct {
+	int w, h;
+	int statusX, statusY, statusW, statusH; /* the status frame's outside */
+	bool hasList;
+	int listFrameX;
+	int listX, listY, rowsShown;            /* the list's one column */
+	int boxX, boxY;                         /* the reserve box, 32 x 32 */
+	int tapX, tapY, tapW, tapH;             /* SMW-9: where a tap drops the item */
+} SmwLevelLayout;
+void smw_level_layout(int w, int h, SmwLevelLayout* out);
+/* The level page without its list: the pattern, the frames, the top bar,
+ * the status (the status bar's own pieces from the game's picture now),
+ * the reserve box and its item, the secret exit's mark, the ! blocks */
+void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
+/* SMW-9: Select would drop the reserve item now */
+bool smw_can_drop(const SmwState* st);
 /* Mario in his corner as the game draws him now: 16 x 32 at (*x, *y) of the page */
 void smw_draw_mario(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px16x32, int* x, int* y);
 /* The list's rows, one under the other: SMW_COL_W x (n x SMW_ROW_H) */

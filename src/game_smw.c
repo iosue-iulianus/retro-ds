@@ -1,7 +1,9 @@
-/* Super Mario World's second screen in a play session (SMW-1 to 7,
+/* Super Mario World's second screen in a play session (SMW-1 to 9, 16,
  * docs/games/super-mario-world.md): on the overworld, the collection
  * page: the list of the levels entered with their exits, in the game's
- * overworld border; src/smw.c reads the game and draws the pieces.
+ * overworld border; in a level, the level page: the status bar's pieces,
+ * the reserve box (a tap presses the game's Select: SMW-9), the list
+ * beside it; src/smw.c reads the game and draws the pieces.
  * Nothing is written to the game. RetroDS's one record of its own, which
  * levels the player went into (SMW-3), is kept here: beside the battery
  * save and in save states, never in the save. */
@@ -19,6 +21,12 @@ static SmwRow rows[SMW_TILES + 8];
 static int nRows;
 static int curRow;         /* the row of the level Mario stands on (-1: not listed) */
 static SmwLayout lay;
+static SmwLevelLayout llay;
+static bool inLevel;       /* the page up is the level page (SMW-8) */
+static uint32_t levelHash; /* what the level page was drawn from */
+static bool pendingDrop;   /* SMW-9: a tap on the reserve box, for the next frame's keys */
+static bool tapOk;
+static int tapX0, tapY0;
 static int scale;          /* screen pixels to one of the game's */
 static uint32_t *pagePx, *rowsPx;
 static int rowsCap;
@@ -117,7 +125,8 @@ void mw_free(void) {
 	rowsCap = 0;
 	smw_free(mw);
 	mw = NULL;
-	shown = composed = user = drag = false;
+	shown = composed = user = drag = inLevel = pendingDrop = false;
+	levelHash = 0;
 	nRows = 0, curRow = -1;
 	scroll = target = 0;
 	lastMode = -1;
@@ -159,6 +168,7 @@ static void fit(void) {
 	if (k == scale && w == lay.w && h == lay.h && pagePx) return;
 	scale = k;
 	smw_layout(w, h, &lay);
+	smw_level_layout(w, h, &llay);
 	free(pagePx);
 	pagePx = malloc((size_t) w * (size_t) h * 4);
 	ui_free_image(pageTex);
@@ -166,7 +176,7 @@ static void fit(void) {
 }
 
 static int capacity(void) {
-	return lay.cols * lay.rowsShown;
+	return inLevel ? llay.rowsShown : lay.cols * lay.rowsShown;
 }
 static float max_scroll(void) {
 	int over = nRows - capacity();
@@ -231,14 +241,16 @@ void mw_tick(void) {
 	lastMode = now.mode;
 	if (nScreens != 2) return;
 	bool art = smw_art(mw, v, w);
-	/* SMW-1: the page on the overworld (and while it fades out to a level,
-	 * as it was); the logo elsewhere */
+	/* SMW-1: the collection page on the overworld, the level page in a
+	 * level, and between the two (the fades, a level loading, a pipe) the
+	 * page as it was; the logo elsewhere */
 	bool was = shown;
-	shown = art && (now.overworld || (was && (now.mode == 0x0F || now.mode == 0x10)));
+	shown = art && (now.overworld || now.level || (was && now.mode >= 0x0B && now.mode <= 0x13));
 	if (!shown) return;
-	if (!now.overworld) return; /* fading: the page as it was */
+	if (!now.overworld && !now.level) return; /* between: the page as it was */
 	fit();
 	if (!pagePx) return;
+	if (now.level != inLevel) inLevel = now.level, composed = false, user = false;
 	SmwRow r[SMW_TILES + 8];
 	int n = smw_rows(mw, w, entered[now.file], r, SMW_TILES + 8);
 	const SmwLevel* ls;
@@ -246,6 +258,15 @@ void mw_tick(void) {
 	bool rowsChanged = !composed || n != nRows || memcmp(r, rows, (size_t) n * sizeof *r);
 	bool pageChanged = !composed || now.lives != st.lives || now.translevel != st.translevel || now.exits != st.exits ||
 	                   memcmp(now.switches, st.switches, sizeof now.switches);
+	if (inLevel) {
+		/* the level page is the status bar's pieces as the game has them on
+		 * screen: drawn again when they, their colours or the state change */
+		uint32_t hsh = 2166136261u;
+		for (int i = 0; i < 32 * 4 * 2; ++i) hsh = (hsh ^ v[0xA000 + 64 + i]) * 16777619u;
+		for (int i = 0; i < 64; ++i) hsh = (hsh ^ w[0x0703 + i]) * 16777619u;
+		hsh = (hsh ^ (uint32_t) (now.reserve | now.secretFound << 8 | now.translevel << 16)) * 16777619u;
+		if (hsh != levelHash) levelHash = hsh, pageChanged = true;
+	}
 	if (now.translevel != st.translevel || !composed) {
 		if (user && now.translevel != userLevel) user = false;
 	}
@@ -268,7 +289,8 @@ void mw_tick(void) {
 		if (rows[i].level >= 0 && ls[rows[i].level].translevel == st.translevel) curRow = i;
 	}
 	if (pageChanged) {
-		smw_draw_page(mw, &lay, &st, pagePx);
+		if (inLevel) smw_draw_level(mw, &llay, &st, v, w, pagePx);
+		else smw_draw_page(mw, &lay, &st, pagePx);
 		pageDirty = true;
 	}
 	uint32_t m[16 * 32];
@@ -292,13 +314,33 @@ int mw_touch(const Pointer* p) {
 	if (p->kind == 1) {
 		drag = true;
 		dragY0 = p->y, dragScroll0 = scroll;
+		tapOk = true, tapX0 = p->x, tapY0 = p->y;
 	} else if (drag && (p->kind == 3 || p->kind == 2)) {
 		float to = dragScroll0 - (float) (p->y - dragY0) / (float) scale;
 		scroll = SDL_clamp(to, 0.0f, max_scroll());
 		if (abs(p->y - dragY0) > scale * 2) user = true, userLevel = st.translevel, target = scroll;
-		if (p->kind == 2) drag = false;
+		if (abs(p->y - tapY0) > scale * 4 || abs(p->x - tapX0) > scale * 4) tapOk = false;
+		if (p->kind == 2) {
+			drag = false;
+			/* SMW-9: a tap on the reserve box's band drops the item */
+			if (tapOk && inLevel) {
+				SDL_Rect r = screens[s].rect;
+				int px = (p->x - (r.w - llay.w * scale) / 2) / scale, py = (p->y - (r.h - llay.h * scale) / 2) / scale;
+				if (px >= llay.tapX && px < llay.tapX + llay.tapW && py >= llay.tapY && py < llay.tapY + llay.tapH) pendingDrop = true;
+			}
+		}
 	}
 	return 1;
+}
+
+/* SMW-9: the game's keys, with Select pressed for the frame after a tap
+ * on the reserve box, where Select would drop the item (in a level, not
+ * paused, no message, an item in the box). Nothing is written. */
+uint32_t mw_keys(uint32_t keys) {
+	if (!mw || !pendingDrop) return keys;
+	pendingDrop = false;
+	if (smw_can_drop(&st) && inLevel && shown) keys |= K_SELECT;
+	return keys;
 }
 
 static void texture(SDL_Texture** t, int w, int h, SDL_BlendMode blend, bool* dirty) {
@@ -351,11 +393,12 @@ void draw_mw(int s) {
 	if (!nRows || !rowsCap) return;
 	/* the list: one strip of rows seen through each column's window, the
 	 * second column carrying on where the first ends; moved by screen pixels */
-	int visH = lay.rowsShown * SMW_ROW_H;
+	int nCols = inLevel ? (llay.hasList ? 1 : 0) : lay.cols;
+	int visH = (inLevel ? llay.rowsShown : lay.rowsShown) * SMW_ROW_H;
 	int off = (int) lroundf(scroll * (float) scale); /* screen pixels */
 	bool blink = (frameCount & 0x18) != 0;            /* the cursor, as the game's menu cursor blinks */
-	for (int c = 0; c < lay.cols; ++c) {
-		int wx = ox + lay.listX[c] * scale, wy = oy + lay.listY * scale;
+	for (int c = 0; c < nCols; ++c) {
+		int wx = ox + (inLevel ? llay.listX : lay.listX[c]) * scale, wy = oy + (inLevel ? llay.listY : lay.listY) * scale;
 		SDL_Rect clip = { r.x + wx, r.y + wy, SMW_COL_W * scale, visH * scale };
 		ui_clip(s, &clip);
 		int top = wy - off - c * visH * scale; /* the strip's top on the screen, for this window */

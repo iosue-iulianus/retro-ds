@@ -53,8 +53,10 @@ ALTTP-17, retired).
 the handoff beside the repo, `handoff-smw.md`): the collection page on
 the overworld is built (`src/smw.c`, `game_smw.c`: every level entered
 and its exits, in the game's overworld border, read from the ROM with no
-table of the game's levels; `check-games.sh --smw`); the level page
-(SMW-8 to 12, 16 to 19) is rules only.
+table of the game's levels; `check-games.sh --smw`), and the level page's first part (the status
+bar's pieces copied from the game's own picture, the reserve box whose
+tap presses Select, the secret exit's mark); the strip, the run meter,
+Yoshi and bosses (SMW-10, 17 to 19) are rules only.
 Parked: the 120 Hz map judder (the bottom screen's present
 blocks 6 to 8 ms at 120 Hz). Both games' checks run with
 `scripts/check-games.sh`. Much of `src/` is

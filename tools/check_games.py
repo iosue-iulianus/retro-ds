@@ -45,6 +45,11 @@ Super Mario World:
              picture (the frame after: sprites reach the picture a frame
              late): the top bar (Mario, the lives, the level's name), the
              pattern down both sides and along the bottom
+  smwstatus  the level page's status pieces (name and lives, time, coins,
+             score, bonus stars, the reserve box) pixel for pixel as the
+             game's own status bar on the same frame
+  smwdrop    a tap on the reserve box leaves the game's memory exactly as
+             a real Select press does; while paused it presses nothing
 """
 import argparse
 import os
@@ -367,11 +372,50 @@ def smw_border(rom, data, out):
         report("smwborder", n == 0, "%s: %d pixels differ from the game's picture" % (name, n))
 
 
+def smw_status(rom, data, out):
+    s = "harness-yi2-reserve-mushroom"
+    text = harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "smw level page", "shot game"], "smwstatus")
+    m = re.search(r"status (\d+),(\d+) (\d+)x(\d+) box (\d+),(\d+)", text)
+    sx, sy, sw, sh, bx, by = (int(v) for v in m.groups())
+    a, g = png(os.path.join(out, "page.png")), png(os.path.join(out, "game.png"))
+    ix, iy, iw = sx + 8, sy + 8, sw - 16
+    rx = ix + iw - 8
+    # (name, the piece's column, row, columns, rows on the game's layer 3, its place on the page)
+    pieces = [("name and lives", 2, 2, 5, 2, ix + 8, iy + 8), ("time", 19, 2, 3, 2, rx - 24, iy + 8),
+              ("coins", 25, 2, 5, 1, rx - 40, iy + 32), ("bonus stars", 12, 2, 2, 2, ix + 24, iy + 44),
+              ("score", 23, 3, 7, 1, rx - 56, iy + 52), ("reserve box", 14, 1, 4, 4, bx, by)]
+    cream = a[sy + 100, sx + 4]
+    for name, col, row, cols, rows, x, y in pieces:
+        pa = a[y:y + rows * 8, x:x + cols * 8]
+        pg = g[row * 8 - 1:row * 8 - 1 + rows * 8, col * 8:col * 8 + cols * 8]
+        drawn = (pa != cream).any(2)
+        if name == "reserve box":
+            drawn[7:23, 8:24] = False   # (the item: a sprite, a frame late on the game's picture)
+        n = int(((pa != pg).any(2) & drawn).sum())
+        report("smwstatus", n == 0 and drawn.sum() > 8, "%s: %d of its %d pixels differ from the game's status bar" % (name, n, int(drawn.sum())))
+
+
+def smw_drop(rom, data, out):
+    s = "load %s/super-mario-world/harness-yi2-reserve-mushroom.state" % data
+    lines = [s, "wait 3", "hold SELECT 1", "wait 40", "dumpram select",
+             s, "wait 3", "smw drop", "wait 40", "dumpram tap",
+             s, "wait 3", "tap START", "wait 30", "smw drop", "peek 7E0DC2 1"]
+    text = harness(rom, out, lines, "smwdrop")
+    a = open(os.path.join(out, "select.ram"), "rb").read()
+    b = open(os.path.join(out, "tap.ram"), "rb").read()
+    n = sum(1 for x, y in zip(a, b) if x != y)
+    report("smwdrop", n == 0 and a[0x0DC2] == 0, "a tap against a real Select, 40 frames on: %d bytes of memory differ; the box %s" % (
+        n, "emptied" if a[0x0DC2] == 0 else "still full"))
+    paused = "not now" in text and "peek 7E0DC2: 01" in text
+    report("smwdrop", paused, "paused: %s" % ("nothing pressed, the item kept" if paused else "the tap pressed Select"))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
     "smmap": ("sm", sm_map), "smpage": ("sm", sm_page), "smwrites": ("sm", sm_writes),
     "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwborder": ("smw", smw_border),
+    "smwstatus": ("smw", smw_status), "smwdrop": ("smw", smw_drop),
 }
 
 

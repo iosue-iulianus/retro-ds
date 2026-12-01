@@ -6482,6 +6482,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (comboPulse[0] > 0) keys |= K_SELECT, --comboPulse[0];
 		if (comboPulse[1] > 0) keys |= K_START, --comboPulse[1];
 		keys = alt_keys(keys); /* ALTTP-1: X is the second screen's */
+		keys = mw_keys(keys); /* SMW-9: a tap on the reserve box is the game's Select */
 		if (sot && nScreens == 2) keys = sot_keys(keys); /* SOTN-6: Start is the pages' */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
