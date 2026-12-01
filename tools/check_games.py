@@ -7,7 +7,7 @@ references, as each check in docs/games/*.md was first made. Run it before
 merging a branch that touches a second screen (scripts/check-games.sh
 builds the harness first).
 
-    check_games.py --alttp ROM --sm ROM [--data DIR] [--out DIR] [--only NAME,...]
+    check_games.py --alttp ROM --sm ROM --smw ROM [--data DIR] [--out DIR] [--only NAME,...]
 
 --data: the test states (default ../test-data beside the repo); --out: where
 the harness writes (default a new folder in /tmp, removed when everything
@@ -35,6 +35,16 @@ Super Metroid:
   smpage     the equipment page as the game's but for its cursor
   smwrites   every item switch's writes on the game's list, twice; none
              while paused (SM-10's gate)
+Super Mario World:
+  smwlevels  the levels with an exit to record, their order, names and
+             secret exits as tools/smw_records.py reads them from the ROM
+  smwrows    the collection page's rows for each test state as
+             smw_records.py lists them from the same memory: which levels,
+             in which order, which exits found
+  smwborder  the page's border pixel for pixel as the game's own overworld
+             picture (the frame after: sprites reach the picture a frame
+             late): the top bar (Mario, the lives, the level's name), the
+             pattern down both sides and along the bottom
 """
 import argparse
 import os
@@ -56,7 +66,7 @@ results = []
 
 def report(name, ok, detail):
     results.append((name, ok))
-    print("%-8s %-4s %s" % (name, "ok" if ok else "FAIL", detail), flush=True)
+    print("%-9s %-4s %s" % (name, "ok" if ok else "FAIL", detail), flush=True)
 
 
 def harness(rom, out, lines, tag):
@@ -294,10 +304,74 @@ def sm_writes(rom, data, out):
     report("smwrites", len(res) == len(SM_TOGGLES) and not wrote, "paused: %d switches, %d wrote" % (len(res), len(wrote)))
 
 
+# ---- Super Mario World ----
+
+SMW_STATES = ["harness-new-game-overworld", "harness-file1-overworld", "harness-overworld-yi2-beaten",
+              "harness-overworld-yi2-midway", "harness-all-exits-overworld", "harness-all-exits-forest-overworld"]
+
+
+def smw_reference(rom):
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import smw_records as R
+    r = R.Rom(open(rom, "rb").read())
+    return R, sorted([l for l in R.levels(r) if l["has_exit"]], key=lambda l: l["order"])
+
+
+def smw_levels(rom, data, out):
+    R, ls = smw_reference(rom)
+    want = ["smw level %02X map %d secret %d name%s" % (l["translevel"], l["map"], l["secret"], "".join(" %02X" % t for t in l["name_tiles"]))
+            for l in ls]
+    got = [x for x in harness(rom, out, ["smw levels"], "smwlevels").splitlines() if x.startswith("smw level")]
+    first = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), None)
+    report("smwlevels", want == got, "%d levels with an exit, in the list's order%s" % (
+        len(got), "" if want == got else ": differs from smw_records.py at %s" % (first if first is not None else "the end")))
+
+
+def smw_rows(rom, data, out):
+    R, ls = smw_reference(rom)
+    lines = []
+    for s in SMW_STATES:
+        lines += ["load %s/super-mario-world/%s.state" % (data, s), "wait 2", "dumpram " + s, "smw list " + s]
+    text = harness(rom, out, lines, "smwrows")
+    blocks = re.split(r"^smw list ", text, flags=re.M)[1:]
+    for s, block in zip(SMW_STATES, blocks):
+        got = [x for x in block.splitlines() if x.startswith("smw row")]
+        got = [x.replace(" <", "") for x in got]
+        saved, unsaved = R.load_progress(os.path.join(out, s + ".ram"), 1)
+        want, last = [], None
+        for l in ls:
+            rec = R.record(l, saved, unsaved)
+            if not rec["entered"]:
+                continue
+            if last is not None and l["map"] != last:
+                want.append("smw row --")
+            last = l["map"]
+            want.append("smw row %02X exit %d secret %d" % (l["translevel"], rec["exit"], rec["secret_exit"]))
+        report("smwrows", got == want, "%s: %d rows%s" % (s, len(got), "" if got == want else ", smw_records.py has %d: differ" % len(want)))
+
+
+def smw_border(rom, data, out):
+    s = "harness-new-game-overworld"
+    harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 2", "smw list page", "wait 1", "shot game"], "smwborder")
+    a, g = png(os.path.join(out, "page.png")), png(os.path.join(out, "game.png"))
+    H, W = a.shape[:2]
+    parts = {
+        "top bar": (a[0:39, 0:240], g[0:39, 0:240]),
+        "top right": (a[0:39, W - 56:W], g[0:39, 200:256]),
+        "left side": (a[0:H // 2, 0:16], g[0:H // 2, 0:16]),
+        "right side": (a[0:H // 2, W - 8:W], g[0:H // 2, 248:256]),
+        "bottom": (a[H - 8:H, 0:240], g[216:224, 0:240]),
+    }
+    for name, (x, y) in parts.items():
+        n = int((x != y).any(2).sum())
+        report("smwborder", n == 0, "%s: %d pixels differ from the game's picture" % (name, n))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
     "smmap": ("sm", sm_map), "smpage": ("sm", sm_page), "smwrites": ("sm", sm_writes),
+    "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwborder": ("smw", smw_border),
 }
 
 
@@ -305,6 +379,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--alttp", help="A Link to the Past (USA) ROM")
     ap.add_argument("--sm", help="Super Metroid (JU) ROM")
+    ap.add_argument("--smw", help="Super Mario World (USA) ROM")
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--out")
     ap.add_argument("--only", help="comma-separated: " + ",".join(CHECKS))
@@ -316,9 +391,9 @@ def main():
     names = a.only.split(",") if a.only else list(CHECKS)
     for name in names:
         game, fn = CHECKS[name]
-        rom = a.alttp if game == "alttp" else a.sm
+        rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw}[game]
         if not rom:
-            print("%-8s skip (no %s ROM given)" % (name, game))
+            print("%-9s skip (no %s ROM given)" % (name, game))
             continue
         data = os.path.join(a.data, "a-link-to-the-past") if game == "alttp" else a.data
         try:
