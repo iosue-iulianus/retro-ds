@@ -65,6 +65,13 @@
  *   alttp save PATH / alttp load PATH   the seen record
  *   alttp merge PATH       a saved record merged into the one held (as
  *                          loading a state with one does)
+ *   smw levels             Super Mario World (src/smw.c): every level with
+ *                          an exit to record, in the list's order
+ *   smw list NAME [W H]    the collection page as the second screen shows
+ *                          it (NAME.png, W x H of the game's pixels,
+ *                          480 x 270 unless given) from A's memory, and
+ *                          its rows as text
+ *   smw enter TRANSLEVEL   RetroDS's own record: this level entered (hex)
  *   bench [FRAMES]         the M0 measurements (see docs/M0-results.md)
  *   context N              savestate context for both (0 normal,
  *                          1 runahead same instance, 2 same binary)
@@ -78,6 +85,7 @@
 #include "../src/emu.h"
 #include "../src/alttp.h"
 #include "../src/smmap.h"
+#include "../src/smw.h"
 #include "../src/sotn.h"
 
 #include <pthread.h>
@@ -127,6 +135,111 @@ static void shot(Emu* e, const char* name) {
 	out_path(path, sizeof path, name, ".png");
 	if (!write_png(path, e->fb, e->w, e->h, e->w)) fprintf(stderr, "can't write %s\n", path);
 	else printf("shot %s (%dx%d)\n", path, e->w, e->h);
+}
+
+/* ---- Super Mario World's collection page ---- */
+
+static Smw* smw;
+static uint8_t smwEntered[SMW_ENTERED];
+
+static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a, const char* b, const char* c) {
+	if (!smw) {
+		size_t n = 0;
+		uint8_t* rom = emu_rom_read_played(romPath, &n, NULL, NULL, NULL);
+		smw = rom ? smw_new(rom, n) : NULL;
+		free(rom);
+		if (!smw) {
+			fprintf(stderr, "smw: not a ROM it knows\n");
+			return;
+		}
+	}
+	const SmwLevel* ls;
+	int nl = smw_levels(smw, &ls);
+	if (!strcmp(sub, "levels")) {
+		int idx[SMW_TILES], n = 0;
+		for (int i = 0; i < nl; ++i) {
+			if (ls[i].order >= 0) idx[n++] = i;
+		}
+		for (int i = 1; i < n; ++i) {
+			for (int k = i; k > 0 && ls[idx[k]].order < ls[idx[k - 1]].order; --k) {
+				int t = idx[k];
+				idx[k] = idx[k - 1], idx[k - 1] = t;
+			}
+		}
+		for (int i = 0; i < n; ++i) {
+			const SmwLevel* l = &ls[idx[i]];
+			printf("smw level %02X map %d secret %d name", l->translevel, l->map, l->secret);
+			for (int k = 0; k < l->nameLen; ++k) printf(" %02X", l->name[k]);
+			printf("\n");
+		}
+		return;
+	}
+	if (!strcmp(sub, "enter")) {
+		unsigned tl = (unsigned) strtoul(a, NULL, 16);
+		if (tl < SMW_ENTERED * 8) smwEntered[tl >> 3] |= (uint8_t) (0x80 >> (tl & 7));
+		return;
+	}
+	if (strcmp(sub, "list")) {
+		fprintf(stderr, "smw: levels, list NAME [W H], enter TRANSLEVEL\n");
+		return;
+	}
+	size_t n, vn;
+	const uint8_t* w = emu_memory(e, EMU_MEM_WRAM, &n);
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	if (!w || !v || n < 0x20000 || !smw_art(smw, v, w)) {
+		printf("smw list %s: no art yet (not on the overworld or in a level)\n", a);
+		return;
+	}
+	int W = *b ? atoi(b) : 480, H = *c ? atoi(c) : 270;
+	SmwState st;
+	smw_state(smw, w, &st);
+	SmwRow rows[SMW_TILES + 8];
+	int nr = smw_rows(smw, w, smwEntered, rows, SMW_TILES + 8);
+	printf("smw list %s: mode %02X translevel %02X lives %d exits %d switches %d%d%d%d rows %d\n", a, st.mode, st.translevel, st.lives,
+	       st.exits, st.switches[0], st.switches[1], st.switches[2], st.switches[3], nr);
+	for (int i = 0; i < nr; ++i) {
+		if (rows[i].level < 0) printf("smw row --\n");
+		else printf("smw row %02X exit %d secret %d%s\n", ls[rows[i].level].translevel, rows[i].exit, rows[i].secret,
+			            ls[rows[i].level].translevel == st.translevel ? " <" : "");
+	}
+	SmwLayout l;
+	smw_layout(W, H, &l);
+	uint32_t* px = malloc((size_t) W * (size_t) H * 4);
+	uint32_t* strip = malloc((size_t) SMW_COL_W * (size_t) ((nr ? nr : 1) * SMW_ROW_H) * 4);
+	smw_draw_page(smw, &l, &st, px);
+	smw_draw_rows(smw, rows, nr, strip);
+	uint32_t mario[16 * 32], cur[64];
+	int mx, my;
+	smw_draw_mario(smw, v, w, mario, &mx, &my);
+	smw_draw_cursor(smw, cur);
+	for (int y = 0; y < 32; ++y) {
+		for (int x = 0; x < 16; ++x) {
+			if (mario[y * 16 + x]) px[(my + y) * W + l.frameX + mx + x] = mario[y * 16 + x];
+		}
+	}
+	/* the list at rest: from its top, the second column carrying on */
+	for (int col = 0; col < l.cols; ++col) {
+		for (int r = 0; r < l.rowsShown; ++r) {
+			int row = col * l.rowsShown + r;
+			if (row >= nr) break;
+			for (int y = 0; y < SMW_ROW_H; ++y) {
+				for (int x = 0; x < SMW_COL_W; ++x) {
+					uint32_t c2 = strip[(row * SMW_ROW_H + y) * SMW_COL_W + x];
+					if (c2) px[(l.listY + r * SMW_ROW_H + y) * W + l.listX[col] + x] = c2;
+				}
+			}
+			if (rows[row].level >= 0 && ls[rows[row].level].translevel == st.translevel) {
+				for (int i = 0; i < 64; ++i) {
+					if (cur[i]) px[(l.listY + r * SMW_ROW_H + 4 + i / 8) * W + l.listX[col] + i % 8] = cur[i];
+				}
+			}
+		}
+	}
+	char path[1200];
+	out_path(path, sizeof path, a, ".png");
+	if (!write_png(path, px, W, H, W)) fprintf(stderr, "can't write %s\n", path);
+	free(px);
+	free(strip);
 }
 
 /* ---- Super Metroid's native map ---- */
@@ -717,8 +830,8 @@ int main(int argc, char** argv) {
 		if (!strncmp(p, "b ", 2)) e = &inst[1], p += 2;
 		else if (!strncmp(p, "a ", 2)) p += 2;
 
-		char cmd[32] = "", s1[512] = "", s2[64] = "", s3[64] = "";
-		sscanf(p, "%31s %511s %63s %63s", cmd, s1, s2, s3);
+		char cmd[32] = "", s1[512] = "", s2[64] = "", s3[64] = "", s4[64] = "";
+		sscanf(p, "%31s %511s %63s %63s %63s", cmd, s1, s2, s3, s4);
 		if (!strcmp(cmd, "wait")) {
 			for (int i = atoi(s1); i > 0; --i) frame(e, 0);
 		} else if (!strcmp(cmd, "hold")) {
@@ -748,6 +861,8 @@ int main(int argc, char** argv) {
 			sotn_cmd(e, s1, atoi(s2), atoi(s3));
 		} else if (!strcmp(cmd, "smtoggle")) {
 			smtoggle_cmd(e, rom, atoi(s1), atoi(s2));
+		} else if (!strcmp(cmd, "smw")) {
+			smw_cmd(e, rom, s1, s2, s3, s4);
 		} else if (!strcmp(cmd, "smmap")) {
 			smmap_cmd(e, rom, s1, s2, s3);
 		} else if (!strcmp(cmd, "shot")) {
