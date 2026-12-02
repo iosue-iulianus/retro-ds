@@ -1,15 +1,18 @@
-/* Super Mario World's second screen in a play session (SMW-1 to 10, 16,
+/* Super Mario World's second screen in a play session (SMW-1 to 11, 16,
  * 17, 20, docs/games/super-mario-world.md): on the overworld, the
  * collection page: the totals and a panel for each map with the levels
  * entered, Mario on his; in a level, the level page: the progress strip,
  * this visit's Dragon Coins, the status, over the level's own background
  * moving with the game's camera (SMW-20); src/smw.c reads the game and
  * draws them.
- * Nothing is written to the game. RetroDS's one record of its own, which
+ * Nothing is written to the game (SMW-11 only holds Select back a moment). RetroDS's one record of its own, which
  * levels the player went into (SMW-3), is kept here: beside the battery
  * save and in save states, never in the save. */
 #include "game_screens.h"
 #include "smw.h"
+#ifdef __ANDROID__
+#include "android.h"
+#endif
 
 #include <math.h>
 #include <stdlib.h>
@@ -50,6 +53,25 @@ static int hidden = -1;     /* SMW-21: what the core was last told (-1: nothing 
 /* SMW-7: a level tapped on the maps: its name in the tab for a while */
 static int tapLevel;
 static uint64_t tapUntil;      /* the room seen loading ($17BB in mode $11), -1 none */
+
+/* SMW-11: the reserve item falling (below, before mw_tick) */
+#define DROP_X 0x78   /* where the game drops it (CODE_028008): x on the picture */
+#define DROP_Y 32     /* the picture's row its top is on the frame it shows */
+typedef struct {
+	int state;        /* 0 none, 1 falling (Select held back), 2 Select given */
+	int item;         /* the reserve item ($0DC2) */
+	uint8_t start;    /* the game's frame counter ($13) when it began */
+	int t, T;         /* frames since then; the frame Select reaches the game */
+	int zeroT;        /* the frame the game emptied its box (-1 not yet) */
+	bool flash;       /* hidden this frame, as the game flashes its own ($14 & $0C) */
+	float y0;         /* where it starts: the box's place, in the game's picture rows (above it: negative) */
+} Drop;
+static Drop drop;
+static void texture(SDL_Texture** t, int w, int h, SDL_BlendMode blend, bool* dirty);
+static void upload(SDL_Texture** t, const uint32_t* px, int w, bool* dirty);
+static uint32_t dropPx[16 * 16];
+static SDL_Texture* dropTex[2];
+static bool dropDirty;
 
 /* SMW-3: the levels RetroDS saw the player go into, a bit a translevel,
  * for each of the game's three files */
@@ -136,6 +158,8 @@ void mw_free(void) {
 	ui_free_image(arrowTex[0]);
 	ui_free_image(arrowTex[1]);
 	ui_free_image(bgTex);
+	ui_free_image(dropTex);
+	drop.state = 0;
 	free(pagePx);
 	free(mapsPx);
 	free(bgPx);
@@ -165,6 +189,8 @@ void mw_textures(void) {
 	ui_free_image(arrowTex[0]);
 	ui_free_image(arrowTex[1]);
 	ui_free_image(bgTex);
+	ui_free_image(dropTex);
+	dropDirty = true;
 	pageDirty = mapsDirty = marioDirty = composed;
 	playerDirty = composed;
 	arrowDirty[0] = arrowDirty[1] = composed;
@@ -262,6 +288,151 @@ static uint32_t fnv(uint32_t h, const void* d, size_t n) {
 }
 
 /* once a frame, after the game's: read it, and redraw what changed */
+/* ---- SMW-11: the reserve item falls from the level page's box (the
+ * second screen, above) into the game's, Select held back from the game
+ * while it does; then the game's own item carries on from the same place */
+static uint32_t dropKeys; /* the player's keys last time (Select's press) */
+
+/* the two screens as one: the game's picture rows to the top screen's
+ * pixels (as the title's sword does, ALTTP-14: each screen's pixels per
+ * inch, the gap between them) */
+typedef struct {
+	SDL_Rect img; /* the game's picture on its screen */
+	float k, kx;  /* the game screen's pixels to a picture pixel, down and across (4:3: not the same) */
+	float ratio;  /* the top screen's pixels to a game screen pixel */
+	float gapPx;  /* the gap, the top screen's pixels */
+} DropGeo;
+static DropGeo drop_geo(void) {
+	DropGeo d;
+	int g = game_screen();
+	d.img = ui_image_rect(g, picW, picH, cfg->scale);
+	d.k = picH > 0 ? d.img.h / (float) picH : 1;
+	d.kx = picW > 0 ? d.img.w / (float) picW : d.k;
+	float pt = ui_screen_ppi(1 - g), pb = ui_screen_ppi(g), gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
+#ifdef __ANDROID__
+	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
+#endif
+	d.ratio = pt > 0 && pb > 0 ? pt / pb : 1;
+	d.gapPx = pt > 0 ? gap / 25.4f * pt : 0;
+	return d;
+}
+/* a picture row to the top screen's y, and back */
+static float drop_top_y(const DropGeo* d, float row) {
+	return (float) screens[1 - game_screen()].rect.h + d->gapPx + d->img.y * d->ratio + row * d->k * d->ratio;
+}
+static float drop_row(const DropGeo* d, float topY) {
+	return (topY - (float) screens[1 - game_screen()].rect.h - d->gapPx - d->img.y * d->ratio) / (d->k * d->ratio);
+}
+/* where its top is at frame t, in picture rows: from the box, falling,
+ * slowing to the game's pixel a frame as it comes to the game's place
+ * (a cubic: still at the start, a pixel a frame at T), then on at that */
+static float drop_at(float t) {
+	float y1 = DROP_Y - 1; /* (the frame before the game shows its own at DROP_Y) */
+	if (t >= drop.T) return y1 + (t - drop.T);
+	float s = t / (float) drop.T;
+	return (2 * s * s * s - 3 * s * s + 1) * drop.y0 + (-2 * s * s * s + 3 * s * s) * y1 + (s * s * s - s * s) * (float) drop.T;
+}
+/* the page's box on the second screen, its screen pixels */
+static void drop_box(float* x, float* y) {
+	SDL_Rect r = screens[list_screen()].rect;
+	int ix, iy;
+	smw_item_box(&llay, &ix, &iy);
+	*x = (float) ((r.w - pageW * scale) / 2 + ix * scale), *y = (float) ((r.h - pageH * scale) / 2 + iy * scale);
+}
+
+/* The keys before the game gets them (game.c, each time round its loop) */
+uint32_t mw_keys(uint32_t keys) {
+	bool press = (keys & K_SELECT) && !(dropKeys & K_SELECT);
+	dropKeys = keys;
+	if (!mw || hidden != 1) return keys;
+	size_t wn = 0;
+	const uint8_t* w = emu_memory(&emu, EMU_MEM_WRAM, &wn);
+	if (!w || wn < 0x20000) return keys;
+	int item = w[0x0DC2];
+	if (press && !drop.state && mw_shown() && inLevel && game_screen() == 1 && item >= 1 && item <= 4 && w[0x0100] == 0x14 &&
+	    !w[0x13D4] && !w[0x9D] && !w[0x71]) {
+		/* (in a level, playing: not paused, nothing stopped, Mario not in an animation) */
+		DropGeo d = drop_geo();
+		float bx, by;
+		drop_box(&bx, &by);
+		drop = (Drop) { .state = 1, .item = item, .start = w[0x13], .zeroT = -1, .y0 = drop_row(&d, by) };
+		/* quick: the whole way in about 0.4 s on the Duo (some 145 of the game's pixels) */
+		drop.T = SDL_clamp((int) lroundf((DROP_Y - 1 - drop.y0) / 6), 12, 40);
+		smw_item_pixels(mw, item, dropPx), dropDirty = true;
+		pageHash = 0; /* (the box empties as it leaves) */
+		fprintf(stderr, "SMW-11: the item falls (%d frames, from row %.0f)\n", drop.T, drop.y0);
+	}
+	if (drop.state == 1) {
+		keys &= ~(uint32_t) K_SELECT;
+		if (drop.t + 1 >= drop.T) keys |= K_SELECT, drop.state = 2; /* (the next frame is the one: the game's item shows the frame after) */
+	}
+	return keys;
+}
+
+/* after the frames: where it is, and whether it's done */
+static void drop_tick(const uint8_t* w, SmwState* now) {
+	if (!drop.state) return;
+	drop.t = (uint8_t) (w[0x13] - drop.start);
+	drop.flash = !(w[0x14] & 0x0C);
+	bool playing = hidden == 1 && now->mode == 0x14 && !w[0x13D4] && game_screen() == 1;
+	if (drop.state == 1 && (!playing || w[0x0DC2] != drop.item)) {
+		/* the game dropped it itself (Mario hurt), stopped, or left: the press goes */
+		drop.state = 0, pageHash = 0;
+		return;
+	}
+	if (drop.state == 2) {
+		if (!w[0x0DC2] && drop.zeroT < 0) drop.zeroT = drop.t;
+		/* the game's own shows from the frame after it took it out of its box;
+		 * if it didn't take it (the press came at a moment it doesn't drop), back in the box */
+		if ((drop.zeroT >= 0 && drop.t > drop.zeroT) || drop.t > drop.T + 4 || now->mode != 0x14) {
+			drop.state = 0, pageHash = 0;
+			return;
+		}
+	}
+	now->reserve = 0; /* (the page's box: empty while it falls) */
+}
+
+/* where it is on the top screen and the game's: false, not shown now */
+static bool drop_place(DropGeo* d, float* row, float* topX, float* topY, float* topW, float* topH) {
+	if (!drop.state || drop.flash || !mw_shown() || !inLevel) return false;
+	*d = drop_geo();
+	*row = drop_at((float) drop.t);
+	float bx, by;
+	drop_box(&bx, &by);
+	/* from the box's place and size to the game's, over the first third of the way */
+	float s = SDL_min(1.0f, drop.t / (drop.T * 0.3f));
+	float gx = screens[list_screen()].rect.w / 2.0f + (d->img.x + DROP_X * d->kx - screens[game_screen()].rect.w / 2.0f) * d->ratio;
+	*topX = bx + (gx - bx) * s;
+	*topW = 16 * (scale + (d->kx * d->ratio - scale) * s);
+	*topH = 16 * (scale + (d->k * d->ratio - scale) * s);
+	*topY = drop_top_y(d, *row);
+	return true;
+}
+static void drop_draw_top(int s) {
+	DropGeo d;
+	float row, x, y, ww, hh;
+	if (!drop_place(&d, &row, &x, &y, &ww, &hh)) return;
+	if (y >= screens[s].rect.h) return;
+	texture(dropTex, 16, 16, SDL_BLENDMODE_BLEND, &dropDirty);
+	upload(dropTex, dropPx, 16, &dropDirty);
+	ui_image_part(s, dropTex, (SDL_Rect) { 0, 0, 16, 16 }, (SDL_Rect) { (int) lroundf(x), (int) lroundf(y), (int) lroundf(ww), (int) lroundf(hh) });
+}
+/* over the game's picture: only while its top part is there (the rows above the game's place) */
+void mw_draw_over_game(int s) {
+	DropGeo d;
+	float row, x, y, ww, hh;
+	if (s != game_screen() || !drop_place(&d, &row, &x, &y, &ww, &hh)) return;
+	int r = (int) lroundf(row);
+	if (r <= -16) return;
+	int skip = r < 0 ? -r : 0; /* (the item's rows still above the picture) */
+	texture(dropTex, 16, 16, SDL_BLENDMODE_BLEND, &dropDirty);
+	upload(dropTex, dropPx, 16, &dropDirty);
+	/* (the picture's pixels as the game's picture has them: whole rows) */
+	int x0 = d.img.x + (int) lroundf(DROP_X * d.kx), x1 = d.img.x + (int) lroundf((DROP_X + 16) * d.kx);
+	int y0 = d.img.y + (int) lroundf((r + skip) * d.k), y1 = d.img.y + (int) lroundf((r + 16) * d.k);
+	ui_image_part(s, dropTex, (SDL_Rect) { 0, skip, 16, 16 - skip }, (SDL_Rect) { x0, y0, x1 - x0, y1 - y0 });
+}
+
 void mw_tick(void) {
 	if (!mw) return;
 	size_t wn = 0, vn = 0, sn = 0;
@@ -307,6 +478,7 @@ void mw_tick(void) {
 	int hide = cfg->smwHideStatus && now.mode == 0x14 && nScreens == 2;
 	if (hide != hidden) hidden = hide, emu_hide(&emu, hide ? 37 : 0, hide ? 0x78 : -1, hide ? 0x0F : -1);
 	if (nScreens != 2) return;
+	drop_tick(w, &now);
 	bool art = smw_art(mw, v, w);
 	/* SMW-1: the collection page on the overworld, the level page in a
 	 * level, and between the two (the fades, a level loading, a pipe) the
@@ -499,6 +671,7 @@ void draw_mw(int s) {
 			upload(playerTex, playerPx, SMW_PLAYER, &playerDirty);
 			ui_image_part(s, playerTex, (SDL_Rect) { 0, 0, SMW_PLAYER, SMW_PLAYER }, (SDL_Rect) { ox + marioX * scale, oy + marioY * scale, SMW_PLAYER * scale, SMW_PLAYER * scale });
 		}
+		drop_draw_top(s);
 		return;
 	}
 	if (!mapsCap) return;

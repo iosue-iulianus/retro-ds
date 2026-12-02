@@ -5059,6 +5059,7 @@ static void draw_game(void) {
 			}
 			ui_image_pixels(s, gameTex, picW, picH, cfg->scale, SHADER_ON);
 			draw_hud_hide(s);
+			if (mw) mw_draw_over_game(s);
 			if (overlay_on(s)) draw_overlay(s, 0);
 			if (cfg->showFps) {
 				/* sized to sit in the empty band above the picture */
@@ -6516,6 +6517,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (comboPulse[1] > 0) keys |= K_START, --comboPulse[1];
 		keys = alt_keys(keys); /* ALTTP-1: X is the second screen's */
 		if (sot && nScreens == 2) keys = sot_keys(keys); /* SOTN-6: Start is the pages' */
+		if (mw) keys = mw_keys(keys); /* SMW-11: Select waits while the item falls */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
 			static bool frozen;

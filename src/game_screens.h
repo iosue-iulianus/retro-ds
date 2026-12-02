@@ -102,6 +102,8 @@ void mw_settings_changed(void);
 bool mw_shown(void);  /* the collection page is up (else the logo, SMW-13) */
 void draw_mw(int s);
 int mw_touch(const Pointer* p); /* SMW-7: a drag scrolls the maps */
+uint32_t mw_keys(uint32_t keys);  /* SMW-11: Select held back while the item falls */
+void mw_draw_over_game(int s);    /* SMW-11: the item over the game's picture's top */
 void mw_state_block(Blob* b);
 void mw_state_restore(const uint8_t* d, uint32_t n);
 

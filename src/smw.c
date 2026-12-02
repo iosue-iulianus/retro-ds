@@ -1695,6 +1695,25 @@ static void room_ends(const Smw* s, Pic p, const SmwLevelLayout* l, const SmwSta
 	if (st->swAt >= 0) draw_block(s, p, strip_x(l, st->swAt * 16 + 8, len) - 8, bottom - 16, st->swColour, false);
 }
 
+/* the reserve item as the game draws it in its box (a sprite: the 16 x 16
+ * at its tile of graphics file 00, in its palette) */
+static void item(const Smw* s, Pic p, int reserve, int x, int y) {
+	int tile = rb(s, ITEM_BOX_TILES + (uint32_t) reserve - 1) & 0x7F;
+	int pal = reserve == 3 ? 2 : (rb(s, ITEM_BOX_PROPS + (uint32_t) reserve - 1) >> 1) & 7;
+	if (pal > 5) pal = 0;
+	for (int q = 0; q < 4; ++q) gfx_tile(p, s->items[tile + (q & 1) + (q >> 1) * 16], s->sprcol[pal], x + (q & 1) * 8, y + (q >> 1) * 8, false, false, false);
+}
+void smw_item_box(const SmwLevelLayout* l, int* x, int* y) {
+	int pw = (l->w - 32) / 8 * 8, bx = 16 + pw / 2 - 112, by = l->oy + 184 + 24;
+	*x = bx + (14 - 2) * 8 + 8, *y = by - 8 + 7;
+}
+bool smw_item_pixels(const Smw* s, int reserve, uint32_t* px) {
+	memset(px, 0, 16 * 16 * sizeof *px);
+	if (reserve < 1 || reserve > 4 || !s->art) return false;
+	item(s, pic(px, 16, 16), reserve, 0, 0);
+	return true;
+}
+
 void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
 	Pic p = pic(px, l->w, l->h);
 	backdrop(s, p, look, true, vram, wram);
@@ -1739,7 +1758,7 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 	 * reserve box (the game screen's own: SMW-8), in the same places; the
 	 * run meter to its left */
 	panel(s, p, 16, oy + 184, pw, 64, look, 1);
-	int bx = 16 + pw / 2 - 112, by = oy + 184 + 24;
+	int bx = 16 + pw / 2 - 112, by = oy + 184 + 24; /* (smw_item_box: the item's place from these) */
 	for (int row = 1; row <= 4; ++row) {
 		for (int col = 2; col <= 29; ++col) {
 			bool box = col >= 14 && col <= 17;
@@ -1754,12 +1773,9 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 		}
 	}
 	if (look->hideStatus && st->reserve >= 1 && st->reserve <= 4) {
-		/* the item in its box, as the game draws it there (a sprite: the 16 x 16 at its tile of graphics file 00, in its palette) */
-		int tile = rb(s, ITEM_BOX_TILES + (uint32_t) st->reserve - 1) & 0x7F;
-		int pal = st->reserve == 3 ? 2 : (rb(s, ITEM_BOX_PROPS + (uint32_t) st->reserve - 1) >> 1) & 7;
-		if (pal > 5) pal = 0;
-		for (int q = 0; q < 4; ++q)
-			gfx_tile(p, s->items[tile + (q & 1) + (q >> 1) * 16], s->sprcol[pal], bx + (14 - 2) * 8 + 8 + (q & 1) * 8, by - 8 + 7 + (q >> 1) * 8, false, false, false);
+		int ix, iy;
+		smw_item_box(l, &ix, &iy);
+		item(s, p, st->reserve, ix, iy);
 	}
 	if (look->runMeter) {
 		/* SMW-17: an arrow each $10, the P at $70 (the take-off) */

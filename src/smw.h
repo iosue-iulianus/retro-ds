@@ -139,6 +139,10 @@ void smw_level_layout(int w, int h, SmwLevelLayout* out);
 void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
 /* SMW-10: where smw_draw_player's picture stands on the strip now (before
  * lifting it by its lowest row); false: no strip */
+/* SMW-11: where the level page's reserve box has its item (its top left),
+ * and the item's 16 x 16 as drawn there (false: none to draw) */
+void smw_item_box(const SmwLevelLayout* l, int* x, int* y);
+bool smw_item_pixels(const Smw* s, int reserve, uint32_t* px);
 bool smw_strip_mario(const SmwLevelLayout* l, const SmwState* st, int* x, int* y);
 /* a room's length (screens), direction, midway gate and goal tape (tiles along it, -1 none), from the ROM */
 bool smw_room_info(const Smw* s, int room, int* screens, bool* vertical, int* midway, int* goal);
