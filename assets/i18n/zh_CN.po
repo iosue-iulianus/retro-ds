@@ -2238,3 +2238,141 @@ msgstr "支持的游戏 > 显示所有游戏 可列出所有游戏。"
 
 msgid "No supported games found"
 msgstr "没有找到支持的游戏"
+
+msgid "%s games need the BIOS %s: put it in %s"
+msgstr "%s 游戏需要 BIOS %s：请放到 %s"
+
+msgid "%s Saves (%s) are kept in %s."
+msgstr "%s 存档（%s）保存在 %s。"
+
+msgid "%s Saves (%s) are kept next to the games."
+msgstr "%s 存档（%s）保存在游戏旁边。"
+
+msgid "a psx folder beside it"
+msgstr "旁边的 psx 文件夹"
+
+msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "副屏面板后面：地图边框的花纹、地图的海，或黑色。"
+
+msgid "Black"
+msgstr "黑色"
+
+msgid "Bottom button"
+msgstr "下按键"
+
+msgid "Cream"
+msgstr "奶油色"
+
+msgid "Game screen status bar"
+msgstr "游戏画面状态栏"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
+msgstr "隐藏：分数、时间和命数只显示在副屏上，游戏画面一直显示关卡到顶部。"
+
+msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
+msgstr "马力欧离全速还有多远、何时可以起飞，按《超级马力欧兄弟3》的方式显示。"
+
+msgid "How dark the scanlines are."
+msgstr "扫描线的深浅。"
+
+msgid "Inside the second screen's panels."
+msgstr "副屏面板的内部。"
+
+msgid "L1 button"
+msgstr "L1 键"
+
+msgid "L2 button"
+msgstr "L2 键"
+
+msgid "Left button"
+msgstr "左按键"
+
+msgid "Pattern"
+msgstr "花纹"
+
+msgid "PlayStation folder"
+msgstr "PlayStation 文件夹"
+
+msgid "PSX L2"
+msgstr "PSX L2"
+
+msgid "PSX R2"
+msgstr "PSX R2"
+
+msgid "R1 button"
+msgstr "R1 键"
+
+msgid "R2 button"
+msgstr "R2 键"
+
+msgid "Right button"
+msgstr "右按键"
+
+msgid "Run meter"
+msgstr "奔跑计量表"
+
+msgid "Sea"
+msgstr "海"
+
+msgid "Second screen backdrop"
+msgstr "副屏背景"
+
+msgid "Second screen panels"
+msgstr "副屏面板"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "SNES A / PSX ○"
+msgstr "SNES A / PSX ○"
+
+msgid "SNES B / PSX ✕"
+msgstr "SNES B / PSX ✕"
+
+msgid "SNES L / PSX L1"
+msgstr "SNES L / PSX L1"
+
+msgid "SNES R / PSX R1"
+msgstr "SNES R / PSX R1"
+
+msgid "SNES X / PSX △"
+msgstr "SNES X / PSX △"
+
+msgid "SNES Y / PSX □"
+msgstr "SNES Y / PSX □"
+
+msgid "Super Nintendo folder"
+msgstr "超级任天堂文件夹"
+
+msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
+msgstr "超级任天堂游戏从 %s 读取，PlayStation 游戏从 %s 读取（包括子文件夹）。"
+
+msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
+msgstr "已探索部分的城堡地图、阿鲁卡多的位置，以及已探索的房间和百分比。按 Start 会把游戏自己的菜单移到副屏。"
+
+msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
+msgstr "道具画面（点按选择）、已探索部分的世界地图和你在上面做的标记，以及迷宫地图。"
+
+msgid "Top button"
+msgstr "上按键"
+
+msgid "Turbo SNES A / PSX ○"
+msgstr "连发 SNES A / PSX ○"
+
+msgid "Turbo SNES B / PSX ✕"
+msgstr "连发 SNES B / PSX ✕"
+
+msgid "What L2 gives the game. In Super Nintendo games it rewinds."
+msgstr "L2 传给游戏的按键。在超级任天堂游戏中是倒带。"
+
+msgid "What R2 gives the game. In Super Nintendo games it fast-forwards."
+msgstr "R2 传给游戏的按键。在超级任天堂游戏中是快进。"
+
+msgid "What the L1 shoulder button gives the game."
+msgstr "L1 肩键传给游戏的按键。"
+
+msgid "What the R1 shoulder button gives the game."
+msgstr "R1 肩键传给游戏的按键。"

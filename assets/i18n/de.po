@@ -2241,3 +2241,141 @@ msgstr "Unterstützte Spiele > Alle Spiele zeigen listet jedes Spiel."
 
 msgid "No supported games found"
 msgstr "Keine unterstützten Spiele gefunden"
+
+msgid "%s games need the BIOS %s: put it in %s"
+msgstr "%s-Spiele brauchen das BIOS %s: lege es in %s"
+
+msgid "%s Saves (%s) are kept in %s."
+msgstr "%s Spielstände (%s) liegen in %s."
+
+msgid "%s Saves (%s) are kept next to the games."
+msgstr "%s Spielstände (%s) liegen neben den Spielen."
+
+msgid "a psx folder beside it"
+msgstr "ein psx-Ordner daneben"
+
+msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "Hinter den Feldern des zweiten Bildschirms: das Muster des Oberwelt-Rahmens, das Meer der Oberwelt oder Schwarz."
+
+msgid "Black"
+msgstr "Schwarz"
+
+msgid "Bottom button"
+msgstr "Untere Taste"
+
+msgid "Cream"
+msgstr "Creme"
+
+msgid "Game screen status bar"
+msgstr "Statusleiste im Spielbildschirm"
+
+msgid "Hide"
+msgstr "Ausblenden"
+
+msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
+msgstr "Ausblenden: Punkte, Zeit und Leben nur auf dem zweiten Bildschirm, das Level bis zum oberen Rand des Spielbildschirms sichtbar."
+
+msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
+msgstr "Wie nah Mario an voller Geschwindigkeit ist und wann er abheben kann, wie in Super Mario Bros. 3."
+
+msgid "How dark the scanlines are."
+msgstr "Wie dunkel die Scanlines sind."
+
+msgid "Inside the second screen's panels."
+msgstr "Das Innere der Felder des zweiten Bildschirms."
+
+msgid "L1 button"
+msgstr "L1-Taste"
+
+msgid "L2 button"
+msgstr "L2-Taste"
+
+msgid "Left button"
+msgstr "Linke Taste"
+
+msgid "Pattern"
+msgstr "Muster"
+
+msgid "PlayStation folder"
+msgstr "PlayStation-Ordner"
+
+msgid "PSX L2"
+msgstr "PSX L2"
+
+msgid "PSX R2"
+msgstr "PSX R2"
+
+msgid "R1 button"
+msgstr "R1-Taste"
+
+msgid "R2 button"
+msgstr "R2-Taste"
+
+msgid "Right button"
+msgstr "Rechte Taste"
+
+msgid "Run meter"
+msgstr "Laufanzeige"
+
+msgid "Sea"
+msgstr "Meer"
+
+msgid "Second screen backdrop"
+msgstr "Hintergrund des zweiten Bildschirms"
+
+msgid "Second screen panels"
+msgstr "Felder des zweiten Bildschirms"
+
+msgid "Show"
+msgstr "Anzeigen"
+
+msgid "SNES A / PSX ○"
+msgstr "SNES A / PSX ○"
+
+msgid "SNES B / PSX ✕"
+msgstr "SNES B / PSX ✕"
+
+msgid "SNES L / PSX L1"
+msgstr "SNES L / PSX L1"
+
+msgid "SNES R / PSX R1"
+msgstr "SNES R / PSX R1"
+
+msgid "SNES X / PSX △"
+msgstr "SNES X / PSX △"
+
+msgid "SNES Y / PSX □"
+msgstr "SNES Y / PSX □"
+
+msgid "Super Nintendo folder"
+msgstr "Super-Nintendo-Ordner"
+
+msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
+msgstr "Super-Nintendo-Spiele werden aus %s gelesen, PlayStation-Spiele aus %s (auch Unterordner)."
+
+msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
+msgstr "Die Karte des Schlosses, so weit du es erkundet hast, wo Alucard ist, und die erkundeten Räume und Prozent. Start verschiebt das Menü des Spiels auf den zweiten Bildschirm."
+
+msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
+msgstr "Der Gegenstandsbildschirm (zum Wählen antippen), die Weltkarte, so weit du sie erkundet hast, deine eigenen Markierungen darauf und die Dungeonkarten."
+
+msgid "Top button"
+msgstr "Obere Taste"
+
+msgid "Turbo SNES A / PSX ○"
+msgstr "Turbo SNES A / PSX ○"
+
+msgid "Turbo SNES B / PSX ✕"
+msgstr "Turbo SNES B / PSX ✕"
+
+msgid "What L2 gives the game. In Super Nintendo games it rewinds."
+msgstr "Was L2 an das Spiel gibt. In Super-Nintendo-Spielen spult es zurück."
+
+msgid "What R2 gives the game. In Super Nintendo games it fast-forwards."
+msgstr "Was R2 an das Spiel gibt. In Super-Nintendo-Spielen spult es vor."
+
+msgid "What the L1 shoulder button gives the game."
+msgstr "Was die Schultertaste L1 an das Spiel gibt."
+
+msgid "What the R1 shoulder button gives the game."
+msgstr "Was die Schultertaste R1 an das Spiel gibt."
