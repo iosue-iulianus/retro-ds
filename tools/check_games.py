@@ -48,6 +48,7 @@ Super Mario World:
              coins, score, time, the run meter) as the game's memory has
              them, read by this script on its own
   smwstrip   the progress strip's room, length, midway gate and goal tape
+  smwends    what ends a room without a tape on the strip: doors, the boss door, a keyhole
              as smw_records.py reads that room from the ROM
   smwbar     the level page's status: the game's own status bar pixel for
              pixel as the game's picture has it on the same frame, less
@@ -425,12 +426,32 @@ def smw_strip(rom, data, out):
         s, got[0], got[1], got[2], got[3], "" if got == want else "; smw_records.py: %s" % (want,)))
 
 
+def smw_ends(rom, data, out):
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import smw_records as R
+    rr = R.Rom(open(rom, "rb").read())
+    for s, room in (("harness-roy-castle-start", 0x20), ("harness-donut-secret-1-start", 0x0A)):
+        text = harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "smw level page"], "smwends")
+        m = re.search(r"room (-?[0-9A-F]+) screens", text)
+        e = re.search(r"smw ends page: keyhole (-?\d+) sphere (-?\d+) switch (-?\d+) doors(.*)", text)
+        if not m or not e:
+            report("smwends", False, "%s: the harness printed no room" % s)
+            continue
+        rm = R.parse_level(rr, room)
+        want = (room, rm["keyhole"][0][0] if rm["keyhole"] else -1, rm["sphere"][0][0] if rm["sphere"] else -1,
+                rm["switch"][0][0] if rm["switch"] else -1, " ".join(("boss:" if b else "") + str(x) for x, y, b in rm["door"]))
+        got = (int(m.group(1), 16), int(e.group(1)), int(e.group(2)), int(e.group(3)), e.group(4).strip())
+        report("smwends", got == want and (got[1] >= 0 or got[4]), "%s: room %X, keyhole %d, sphere %d, switch %d, doors [%s]%s" % (
+            s, got[0], got[1], got[2], got[3], got[4], "" if got == want else "; smw_records.py: %s" % (want,)))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
     "smmap": ("sm", sm_map), "smpage": ("sm", sm_page), "smwrites": ("sm", sm_writes),
     "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwpattern": ("smw", smw_pattern),
     "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
+    "smwends": ("smw", smw_ends),
 }
 
 

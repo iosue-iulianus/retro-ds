@@ -76,6 +76,12 @@ enum { SP_RED, SP_LIGHT, SP_BOX, SP_YELLOW }; /* StatusBarColors' palettes: MARI
 #define M16_COIN 0x2D           /* a Dragon Coin's top; $2E under it */
 #define M16_MIDWAY_POST 0x35    /* the midway gate's left post with a bit of tape */
 #define M16_MIDWAY_TAPE 0x38
+#define M16_DOOR_TOP 0x1F       /* ExtObjDoorTilesTop: the door's top; $20 under it */
+#define BOSS_DOOR 0x0DC318      /* DATA_0DC318: the boss door's six Map16 tiles, two a row */
+#define TILESET_MAP16 0x058000  /* TilesetMAP16Loc: each tileset's Map16 $73 to $FF (bank $0D) */
+#define SPRITE_166E 0x07F3FE    /* Sprite166EVals: each sprite's page and palette */
+#define SPR_TILEMAP 0x019B83    /* SprTilemap */
+#define SPR_TILEMAP_OFFSET 0x019C7F
 #define MAX_(a, b) ((a) > (b) ? (a) : (b))
 #define MIN_(a, b) ((a) < (b) ? (a) : (b))
 
@@ -158,6 +164,10 @@ typedef struct {
 	uint8_t exits[32];
 	int coins;          /* Dragon Coins (extended object $41) */
 	int midway, goal;   /* the midway gate ($46) and the goal tape (sprite $7B), tiles along the room; -1 none */
+	int keyhole, sphere; /* the keyhole (sprite $0E), the goal sphere ($4A); -1 none */
+	int swAt, swColour; /* a switch palace's switch ($8A to $8D: green, yellow, blue, red) */
+	int nDoors;
+	int16_t door[SMW_DOORS]; /* doors ($47 to $49), the boss door ($90: + SMW_BOSS_DOOR) */
 } Room;
 
 struct Smw {
@@ -244,7 +254,7 @@ static int submap_of(const Smw* s, int x, int y) {
  * palace's switch) */
 static void parse_room(const Smw* s, int room, Room* r) {
 	memset(r, 0, sizeof *r);
-	r->midway = r->goal = -1;
+	r->midway = r->goal = r->keyhole = r->sphere = r->swAt = -1;
 	uint32_t ptr = rb(s, LAYER1_PTRS + (uint32_t) room * 3) | (uint32_t) rb(s, LAYER1_PTRS + (uint32_t) room * 3 + 1) << 8 |
 	               (uint32_t) rb(s, LAYER1_PTRS + (uint32_t) room * 3 + 2) << 16;
 	r->screens = (rb(s, ptr) & 0x1F) + 1;
@@ -268,8 +278,15 @@ static void parse_room(const Smw* s, int room, Room* r) {
 			continue;
 		}
 		int along = screen * 16 + (b2 & 0x0F); /* (x in a horizontal room, y in a vertical one) */
-		if (b3 >= 0x8A && b3 <= 0x8D) r->ends = true;
-		else if (b3 == 0x41) ++r->coins;
+		if (b3 >= 0x8A && b3 <= 0x8D) {
+			r->ends = true;
+			if (r->swAt < 0) r->swAt = along, r->swColour = b3 - 0x8A;
+		} else if (b3 == 0x41) {
+			++r->coins;
+		} else if (((b3 >= 0x47 && b3 <= 0x49) || b3 == 0x90) && r->nDoors < SMW_DOORS && !r->vertical) {
+			/* (the ghost house exit, $49, is six tiles wide: its door in the middle) */
+			r->door[r->nDoors++] = (int16_t) (b3 == 0x90 ? along | SMW_BOSS_DOOR : b3 == 0x49 ? along + 2 : along);
+		}
 		else if (b3 == 0x46 && r->midway < 0) r->midway = along;
 	}
 	uint32_t sp = 0x070000u | rw(s, SPRITE_PTRS + (uint32_t) room * 2);
@@ -280,6 +297,8 @@ static void parse_room(const Smw* s, int room, Room* r) {
 		int scr = (b2 & 0x0F) | (b1 & 0x02 ? 0x10 : 0);
 		int along = r->vertical ? scr * 16 + (b1 >> 4) : scr * 16 + (b2 >> 4);
 		if (num == 0x7B && !((b1 >> 2) & 3) && r->goal < 0) r->goal = along;
+		if (num == 0x0E && r->keyhole < 0) r->keyhole = along;
+		if (num == 0x4A && r->sphere < 0) r->sphere = along;
 	}
 }
 
@@ -294,7 +313,7 @@ bool smw_room_info(const Smw* s, int room, int* screens, bool* vertical, int* mi
 static const SmwLevel* by_translevel(const Smw* s, int tl);
 
 void smw_set_room(const Smw* s, const uint8_t* wram, SmwState* st, int room) {
-	st->room = -1, st->midway = st->goal = -1;
+	st->room = -1, st->midway = st->goal = st->keyhole = st->sphere = st->swAt = -1, st->nDoors = 0;
 	const SmwLevel* l = by_translevel(s, st->translevel);
 	int screens, mid, goal;
 	bool vertical;
@@ -307,6 +326,13 @@ void smw_set_room(const Smw* s, const uint8_t* wram, SmwState* st, int room) {
 		int r = pass ? (l ? l->room : -1) : room;
 		if (r < 0 || !smw_room_info(s, r, &screens, &vertical, &mid, &goal) || vertical != ramVertical || screens != ramScreens) continue;
 		st->room = r, st->screens = screens, st->vertical = vertical, st->midway = mid, st->goal = goal;
+		Room rm;
+		parse_room(s, r, &rm);
+		if (!vertical) { /* (the strip's places: x along a horizontal room) */
+			st->keyhole = rm.keyhole, st->sphere = rm.sphere, st->swAt = rm.swAt, st->swColour = rm.swColour;
+			st->nDoors = rm.nDoors;
+			memcpy(st->door, rm.door, sizeof st->door);
+		}
 		return;
 	}
 }
@@ -856,7 +882,7 @@ static const SmwLevel* by_translevel(const Smw* s, int tl);
 
 void smw_state(const Smw* s, const uint8_t* wram, SmwState* st) {
 	memset(st, 0, sizeof *st);
-	st->room = -1, st->midway = st->goal = -1;
+	st->room = -1, st->midway = st->goal = st->keyhole = st->sphere = st->swAt = -1;
 	st->mode = wram[RAM_MODE];
 	st->overworld = st->mode == 0x0E;
 	st->player = wram[RAM_PLAYER] & 1;
@@ -1571,7 +1597,7 @@ void smw_level_layout(int w, int h, SmwLevelLayout* l) {
 	memset(l, 0, sizeof *l);
 	l->w = w, l->h = h;
 	l->oy = h > LEVEL_H ? (h - LEVEL_H) / 2 : 0;
-	l->stripX0 = 36, l->stripX1 = w - 16 - 64, l->stripY = l->oy + 40 + 44;
+	l->stripX0 = 36, l->stripX1 = w - 16 - 64, l->stripY = l->oy + 40 + 52;
 }
 
 /* the strip (SMW-10): a room's place, 0 to `len`, on the line */
@@ -1592,29 +1618,81 @@ bool smw_strip_mario(const SmwLevelLayout* l, const SmwState* st, int* x, int* y
 	*x = sx - 32, *y = l->stripY + 1 - SMW_PLAYER; /* (SMW_PLAYER x SMW_PLAYER, Mario's middle at its 32; the caller lifts it to its lowest row) */
 	return true;
 }
+/* a Map16 tile of the room's own tileset: below $73 the common ones, from
+ * there to $FF the tileset's (TilesetMAP16Loc by the room's tileset, $1931) */
+static uint32_t map16_table(const Smw* s, const uint8_t* wram, int n) {
+	int ts = wram[0x1931];
+	if (n < 0x73 || ts > 14) return MAP16_COMMON;
+	return (0x0D0000u | rw(s, TILESET_MAP16 + (uint32_t) ts * 2)) - 0x73 * 8;
+}
 /* the posts object as a room has it, two tiles high: kind 0 (the midway)
  * or 1 (the goal), each post its top tile and a middle one (the bottom
  * tiles carry the ground under them) */
 static void posts(const Smw* s, Pic p, const uint8_t* vram, const uint8_t* wram, int kind, int x, int bottom) {
 	/* three columns as the object has them: left post, a gap, right post; x the middle */
 	for (int col = 0; col < 3; col += 2) {
-		map16(s, p, MAP16_COMMON, rb(s, POSTS + (uint32_t) (kind * 9 + 0 + col)), vram, wram, x - 24 + col * 16, bottom - 32, 1, false);
-		map16(s, p, MAP16_COMMON, rb(s, POSTS + (uint32_t) (kind * 9 + 3 + col)), vram, wram, x - 24 + col * 16, bottom - 16, 1, false);
+		for (int row = 0; row < 2; ++row) {
+			int n = rb(s, POSTS + (uint32_t) (kind * 9 + row * 3 + col));
+			map16(s, p, map16_table(s, wram, n), n, vram, wram, x - 24 + col * 16, bottom - 32 + row * 16, 1, false);
+		}
 	}
+}
+/* an 8 x 8 sprite tile as the game has it in video memory now: page 0 or
+ * 1 (the sprites' second page), palette 0 to 7 (colours $80 on) */
+static void spr8(const Smw* s, Pic p, const uint8_t* vram, const uint8_t* wram, int tile, int page, int pal, int x, int y) {
+	const uint8_t* d = vram + 0xC000 + page * 0x2000 + (tile & 0xFF) * 32;
+	for (int ty = 0; ty < 8; ++ty) {
+		for (int tx = 0; tx < 8; ++tx) {
+			int b = 7 - tx;
+			int c = ((d[ty * 2] >> b) & 1) | ((d[ty * 2 + 1] >> b) & 1) << 1 | ((d[16 + ty * 2] >> b) & 1) << 2 | ((d[17 + ty * 2] >> b) & 1) << 3;
+			if (c) put(p, x + tx, y + ty, 1, cg(s, wram, 0x80 + pal * 16 + c));
+		}
+	}
+}
+/* a sprite's look as its table has it (Sprite166EVals: the page in bit 0, the palette in bits 1 to 3) */
+static void spr_look(const Smw* s, int num, int* page, int* pal) {
+	uint8_t v = rb(s, SPRITE_166E + (uint32_t) num);
+	*page = v & 1, *pal = (v >> 1) & 7;
 }
 /* the goal tape across the posts' gap, as the game draws it (CODE_01C12D:
  * three of sprite tile $D4, palette 1) */
 static void goal_tape(const Smw* s, Pic p, const uint8_t* vram, const uint8_t* wram, int x, int y) {
-	const uint8_t* d = vram + 0xC000 + 0xD4 * 32;
-	for (int k = 0; k < 3; ++k) {
-		for (int ty = 0; ty < 8; ++ty) {
-			for (int tx = 0; tx < 8; ++tx) {
-				int b = 7 - tx;
-				int c = ((d[ty * 2] >> b) & 1) | ((d[ty * 2 + 1] >> b) & 1) << 1 | ((d[16 + ty * 2] >> b) & 1) << 2 | ((d[17 + ty * 2] >> b) & 1) << 3;
-				if (c) put(p, x + k * 8 + tx, y + ty, 1, cg(s, wram, 0x80 + 16 + c));
+	for (int k = 0; k < 3; ++k) spr8(s, p, vram, wram, 0xD4, 0, 1, x + k * 8, y);
+}
+/* what ends a room without a goal tape, standing on the strip at x: its
+ * doors (the game's door, ExtObjDoorTiles; the boss door, DATA_0DC318, two
+ * by three), a keyhole (sprite $0E: tile $EB over $FB), a goal sphere
+ * (sprite $4A: its 16 x 16 by SprTilemap), a switch palace's switch */
+static void room_ends(const Smw* s, Pic p, const SmwLevelLayout* l, const SmwState* st, const uint8_t* vram, const uint8_t* wram, int len) {
+	int bottom = l->stripY + 1;
+	for (int i = 0; i < st->nDoors; ++i) {
+		int d = st->door[i];
+		if (d & SMW_BOSS_DOOR) {
+			int x = strip_x(l, (d & 0xFFF) * 16 + 16, len) - 16;
+			for (int q = 0; q < 6; ++q) {
+				int n = rb(s, BOSS_DOOR + (uint32_t) q);
+				map16(s, p, map16_table(s, wram, n), n, vram, wram, x + (q & 1) * 16, bottom - 48 + (q >> 1) * 16, 1, false);
 			}
+		} else {
+			int x = strip_x(l, d * 16 + 8, len) - 8;
+			map16(s, p, MAP16_COMMON, M16_DOOR_TOP, vram, wram, x, bottom - 32, 1, false);
+			map16(s, p, MAP16_COMMON, M16_DOOR_TOP + 1, vram, wram, x, bottom - 16, 1, false);
 		}
 	}
+	int page, pal;
+	if (st->keyhole >= 0) {
+		int x = strip_x(l, st->keyhole * 16 + 4, len) - 4;
+		spr_look(s, 0x0E, &page, &pal);
+		spr8(s, p, vram, wram, 0xEB, page, pal, x, bottom - 16);
+		spr8(s, p, vram, wram, 0xFB, page, pal, x, bottom - 8);
+	}
+	if (st->sphere >= 0) {
+		int x = strip_x(l, st->sphere * 16 + 8, len) - 8;
+		int tile = rb(s, SPR_TILEMAP + rb(s, SPR_TILEMAP_OFFSET + 0x4A));
+		spr_look(s, 0x4A, &page, &pal);
+		for (int q = 0; q < 4; ++q) spr8(s, p, vram, wram, tile + (q & 1) + (q >> 1) * 16, page, pal, x + (q & 1) * 8, bottom - 16 + (q >> 1) * 8);
+	}
+	if (st->swAt >= 0) draw_block(s, p, strip_x(l, st->swAt * 16 + 8, len) - 8, bottom - 16, st->swColour, false);
 }
 
 void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
@@ -1636,6 +1714,7 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 				map16(s, p, MAP16_COMMON, M16_MIDWAY_TAPE, vram, wram, mx - 8, l->stripY + 1 - 32, 1, false);
 			}
 		}
+		room_ends(s, p, l, st, vram, wram, len);
 		if (st->goal >= 0) {
 			int gx = strip_x(l, st->goal * 16, len);
 			posts(s, p, vram, wram, 1, gx, l->stripY + 1);

@@ -232,6 +232,9 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 		free(pl);
 		printf("smw level %s: translevel %02X lives %d reserve %d secret %d dragon %d coins %d score %d time %d run %d room %X screens %d midway %d goal %d\n", a,
 		       st.translevel, st.lives, st.reserve, st.secretFound, st.dragon, st.coins, st.score, st.time, st.run, st.room, st.screens, st.midway, st.goal);
+		printf("smw ends %s: keyhole %d sphere %d switch %d doors", a, st.keyhole, st.sphere, st.swAt);
+		for (int i = 0; i < st.nDoors; ++i) printf(" %s%d", st.door[i] & SMW_BOSS_DOOR ? "boss:" : "", st.door[i] & 0xFFF);
+		printf("\n");
 		char path[1200];
 		out_path(path, sizeof path, a, ".png");
 		if (!write_png(path, px, W, H, W)) fprintf(stderr, "can't write %s\n", path);

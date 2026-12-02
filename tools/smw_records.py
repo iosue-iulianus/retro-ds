@@ -143,7 +143,7 @@ def parse_level(rom, level):
     room = {"level": level, "screens": screens, "mode": mode, "vertical": vertical,
             "coins": [], "moon": [], "checkpoints": [], "midway": [], "goal_posts": [],
             "exits": {}, "secondary": False, "goal_tape": [], "secret_tape": [],
-            "keyhole": [], "sphere": [], "boss": [], "switch": []}
+            "keyhole": [], "sphere": [], "boss": [], "switch": [], "door": []}
     a = ptr + 5
     screen = 0
     while rom.b(a) != 0xFF:
@@ -178,6 +178,8 @@ def parse_level(rom, level):
                 room["midway"].append((x, y))
             elif 0x8A <= b3 <= 0x8D:        # a switch palace's switch
                 room["switch"].append((x, y))
+            elif b3 in (0x47, 0x48, 0x49, 0x90):  # doors: the door, the P-door, the ghost house exit (its door 2 in), the boss door
+                room["door"].append((x + (2 if b3 == 0x49 else 0), y, b3 == 0x90))
     # sprites: a header byte, then 3 bytes each, $FF ends
     s = 0x070000 | rom.w(SPRITE_PTRS + level * 2)
     s += 1

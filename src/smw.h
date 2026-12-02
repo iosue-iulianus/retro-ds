@@ -34,6 +34,9 @@ typedef struct {
 } SmwLevel;
 
 /* What the game is doing, read from its memory */
+#define SMW_DOORS 8
+#define SMW_BOSS_DOOR 0x1000
+
 typedef struct {
 	int mode;           /* $0100 */
 	bool overworld;     /* the collection page's (SMW-1) */
@@ -58,6 +61,10 @@ typedef struct {
 	bool midwayHit;     /* $13CE */
 	int room;           /* the room RetroDS saw load, -1 not known; with it, from the ROM (smw_room_info): */
 	int midway, goal;   /* the room's midway gate and goal tape, tiles along it (-1 none) */
+	int keyhole, sphere; /* its keyhole and goal sphere (-1 none) */
+	int swAt, swColour; /* a switch palace's switch (-1 none; 0 green, 1 yellow, 2 blue, 3 red) */
+	int nDoors;
+	int16_t door[SMW_DOORS]; /* its doors (+ SMW_BOSS_DOOR: the boss door) */
 } SmwState;
 
 /* A row of the list */
