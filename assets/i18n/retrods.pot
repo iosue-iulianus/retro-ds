@@ -76,7 +76,7 @@ msgid_plural "%d RetroArch states here"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/game.c:4112 src/game.c:6006 src/game.c:6314
+#: src/game.c:4112 src/game.c:6007 src/game.c:6315
 #, c-format
 msgid "%s"
 msgstr ""
@@ -96,7 +96,7 @@ msgstr ""
 msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B"
 msgstr ""
 
-#: src/game.c:5639
+#: src/game.c:5640
 #, c-format
 msgid "%s games need the BIOS %s: put it in %s"
 msgstr ""
@@ -304,7 +304,7 @@ msgstr ""
 msgid "All games"
 msgstr ""
 
-#: src/game.c:5275
+#: src/game.c:5276
 msgid "Already the value for all games"
 msgstr ""
 
@@ -539,12 +539,12 @@ msgstr ""
 msgid "Choose a folder in Android's file picker..."
 msgstr ""
 
-#: src/game.c:5349
+#: src/game.c:5350
 #, c-format
 msgid "Choose it again to close %s: %s"
 msgstr ""
 
-#: src/game.c:5348
+#: src/game.c:5349
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr ""
 
@@ -634,7 +634,7 @@ msgstr ""
 msgid "Couldn't load the achievements"
 msgstr ""
 
-#: src/game.c:5643
+#: src/game.c:5644
 msgid "Couldn't load the game"
 msgstr ""
 
@@ -858,7 +858,7 @@ msgstr ""
 msgid "Game names"
 msgstr ""
 
-#: src/game.c:5430
+#: src/game.c:5431
 msgid "Game restarted"
 msgstr ""
 
@@ -1114,11 +1114,11 @@ msgstr ""
 msgid "Lines between the pixels, like a handheld's LCD"
 msgstr ""
 
-#: src/game.c:5413
+#: src/game.c:5414
 msgid "Load failed"
 msgstr ""
 
-#: src/game.c:5998 src/game.c:6308
+#: src/game.c:5999 src/game.c:6309
 msgid "Load failed."
 msgstr ""
 
@@ -1228,7 +1228,7 @@ msgstr ""
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr ""
 
-#: src/game.c:5367
+#: src/game.c:5368
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr ""
 
@@ -1256,7 +1256,7 @@ msgstr ""
 msgid "No patches here yet"
 msgstr ""
 
-#: src/game.c:5996 src/game.c:6306
+#: src/game.c:5997 src/game.c:6307
 msgid "No quick state saved yet."
 msgstr ""
 
@@ -1280,7 +1280,7 @@ msgstr ""
 msgid "Not in the folder any more: it's left out"
 msgstr ""
 
-#: src/game.c:5762
+#: src/game.c:5763
 msgid "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes."
 msgstr ""
 
@@ -1292,7 +1292,7 @@ msgstr ""
 msgid "Nothing mapped"
 msgstr ""
 
-#: src/game.c:5399
+#: src/game.c:5400
 #, c-format
 msgid "Nothing saved in slot %d yet"
 msgstr ""
@@ -1427,7 +1427,7 @@ msgstr ""
 msgid "Patches"
 msgstr ""
 
-#: src/game.c:5756
+#: src/game.c:5757
 msgid "Patches changed"
 msgstr ""
 
@@ -1435,7 +1435,7 @@ msgstr ""
 msgid "Patches changed since the game started"
 msgstr ""
 
-#: src/game.c:5756
+#: src/game.c:5757
 msgid "Patches changed: carrying on from where you were"
 msgstr ""
 
@@ -1467,7 +1467,7 @@ msgstr ""
 msgid "Pink"
 msgstr ""
 
-#: src/game.c:6023
+#: src/game.c:6024
 msgid "Pinned: the bar stays up."
 msgstr ""
 
@@ -1633,7 +1633,7 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
-#: src/game.c:5759
+#: src/game.c:5760
 msgid "Resumed. Tap or HOME for the menu"
 msgstr ""
 
@@ -1813,15 +1813,15 @@ msgstr ""
 msgid "Run meter"
 msgstr ""
 
-#: src/game.c:5286
+#: src/game.c:5287
 msgid "Same as all games again"
 msgstr ""
 
-#: src/game.c:5383
+#: src/game.c:5384
 msgid "Save failed"
 msgstr ""
 
-#: src/game.c:5993 src/game.c:6304
+#: src/game.c:5994 src/game.c:6305
 msgid "Save failed."
 msgstr ""
 
@@ -1862,15 +1862,15 @@ msgstr ""
 msgid "Save States: Shared with RetroArch"
 msgstr ""
 
-#: src/game.c:5409
+#: src/game.c:5410
 msgid "Saved by another emulator: can't load it"
 msgstr ""
 
-#: src/game.c:5211
+#: src/game.c:5212
 msgid "Saved for all games"
 msgstr ""
 
-#: src/game.c:2898 src/game.c:5211
+#: src/game.c:2898 src/game.c:5212
 msgid "Saved for this game"
 msgstr ""
 
@@ -1898,11 +1898,11 @@ msgstr ""
 msgid "Scanlines"
 msgstr ""
 
-#: src/game.c:5460
+#: src/game.c:5461
 msgid "Screenshot failed"
 msgstr ""
 
-#: src/game.c:5460
+#: src/game.c:5461
 msgid "Screenshot saved"
 msgstr ""
 
@@ -2070,7 +2070,7 @@ msgstr ""
 msgid "Skipped in %d s if nothing is pressed"
 msgstr ""
 
-#: src/game.c:5402
+#: src/game.c:5403
 #, c-format
 msgid "Slot %d loaded"
 msgstr ""
@@ -2167,7 +2167,7 @@ msgstr ""
 msgid "Sound delay"
 msgstr ""
 
-#: src/game.c:6594
+#: src/game.c:6596
 #, c-format
 msgid "Sound delay raised to %d ms: the sound kept breaking up"
 msgstr ""
@@ -2188,16 +2188,16 @@ msgstr ""
 msgid "Starting a game picks up where you closed it."
 msgstr ""
 
-#: src/game.c:5997 src/game.c:6307
+#: src/game.c:5998 src/game.c:6308
 msgid "State loaded."
 msgstr ""
 
-#: src/game.c:5379
+#: src/game.c:5380
 #, c-format
 msgid "State saved to slot %d"
 msgstr ""
 
-#: src/game.c:5993 src/game.c:6304
+#: src/game.c:5994 src/game.c:6305
 msgid "State saved."
 msgstr ""
 
@@ -2258,11 +2258,11 @@ msgstr ""
 msgid "Take Screenshot"
 msgstr ""
 
-#: src/game.c:6010
+#: src/game.c:6011
 msgid "Tap again to close RetroDS."
 msgstr ""
 
-#: src/game.c:5765
+#: src/game.c:5766
 msgid "Tap the screen or press HOME for the menu"
 msgstr ""
 
@@ -2324,7 +2324,7 @@ msgstr ""
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr ""
 
-#: src/game.c:5349
+#: src/game.c:5350
 msgid "the game"
 msgstr ""
 
@@ -2427,7 +2427,7 @@ msgstr ""
 msgid "This is v%s. Look for a new version, and download and install it."
 msgstr ""
 
-#: src/game.c:5411
+#: src/game.c:5412
 msgid "This state can't be read"
 msgstr ""
 
@@ -2502,11 +2502,11 @@ msgstr ""
 msgid "Unlocks will be sent when the connection is back"
 msgstr ""
 
-#: src/game.c:6023
+#: src/game.c:6024
 msgid "Unpinned: the bar hides after 5 seconds."
 msgstr ""
 
-#: src/game.c:5347
+#: src/game.c:5348
 msgid "unsaved progress is lost"
 msgstr ""
 
@@ -2668,7 +2668,7 @@ msgstr ""
 msgid "Your own PNGs in retrods/overlays/. A screen without one gets the generated bezel in its default colors."
 msgstr ""
 
-#: src/game.c:5347
+#: src/game.c:5348
 msgid "your place is saved"
 msgstr ""
 
