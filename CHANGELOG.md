@@ -22,6 +22,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   item from the second screen down into the game.
 - **Battery saves:** closing a game right after the game saved could
   put the older save back. The newest is now always the one kept.
+- **RetroAchievements** on the Super Nintendo read the wrong memory
+  above the first 32 KB, so achievements that watch it could misfire or
+  never unlock. It now reads the game's memory as RetroAchievements
+  expects. (PlayStation games aren't recognised for achievements yet.)
 - Translations: the new settings, and a few older lines that were still
   in English.
 
