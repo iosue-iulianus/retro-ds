@@ -217,16 +217,17 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 			}
 			free(bg);
 		}
-		uint32_t mario[16 * 32];
-		int mx, my;
-		smw_draw_mario(smw, v, w, mario);
-		if (smw_strip_mario(&l, &st, &mx, &my)) {
-			for (int y = 0; y < 32; ++y) {
-				for (int x = 0; x < 16; ++x) {
-					if (mario[y * 16 + x] && my + y >= 0 && mx + x >= 0) px[(my + y) * W + mx + x] = mario[y * 16 + x];
+		uint32_t* pl = malloc(SMW_PLAYER * SMW_PLAYER * 4);
+		int mx, my, low = smw_draw_player(smw, v, w, pl);
+		if (low >= 0 && smw_strip_mario(&l, &st, &mx, &my)) {
+			my += SMW_PLAYER - 1 - low;
+			for (int y = 0; y < SMW_PLAYER; ++y) {
+				for (int x = 0; x < SMW_PLAYER; ++x) {
+					if (pl[y * SMW_PLAYER + x] && my + y >= 0 && my + y < H && mx + x >= 0 && mx + x < W) px[(my + y) * W + mx + x] = pl[y * SMW_PLAYER + x];
 				}
 			}
 		}
+		free(pl);
 		printf("smw level %s: translevel %02X lives %d reserve %d secret %d dragon %d coins %d score %d time %d run %d room %X screens %d midway %d goal %d\n", a,
 		       st.translevel, st.lives, st.reserve, st.secretFound, st.dragon, st.coins, st.score, st.time, st.run, st.room, st.screens, st.midway, st.goal);
 		char path[1200];

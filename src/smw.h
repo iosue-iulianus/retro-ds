@@ -124,7 +124,8 @@ typedef struct {
 } SmwLevelLayout;
 void smw_level_layout(int w, int h, SmwLevelLayout* out);
 void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
-/* SMW-10: where Mario's 16 x 32 stands on the strip now; false: no strip */
+/* SMW-10: where smw_draw_player's picture stands on the strip now (before
+ * lifting it by its lowest row); false: no strip */
 bool smw_strip_mario(const SmwLevelLayout* l, const SmwState* st, int* x, int* y);
 /* a room's length (screens), direction, midway gate and goal tape (tiles along it, -1 none), from the ROM */
 bool smw_room_info(const Smw* s, int room, int* screens, bool* vertical, int* midway, int* goal);
@@ -137,6 +138,11 @@ void smw_set_room(const Smw* s, const uint8_t* wram, SmwState* st, int room);
 #define SMW_BG 512
 void smw_draw_background(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
 void smw_background_place(const uint8_t* wram, int w, int h, int* u, int* v);
+/* SMW-10: Mario as the game draws him now, with his cape and Yoshi when he
+ * rides, from the game's sprite list: SMW_PLAYER x SMW_PLAYER, Mario's
+ * middle at its 32; the lowest row drawn, or -1 */
+#define SMW_PLAYER 64
+int smw_draw_player(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
 /* Mario as the game draws him now, turned as he faces: 16 x 32 */
 void smw_draw_mario(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px16x32);
 

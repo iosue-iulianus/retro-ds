@@ -1328,6 +1328,67 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	}
 }
 
+/* SMW-10: Mario on the strip as the game draws him now: the sprite list's
+ * entries round his place on the screen ($7E, $80), so his power-up (big,
+ * fire, the cape) and Yoshi under him when he rides, in their colours;
+ * into a SMW_PLAYER x SMW_PLAYER picture, his place 24 in from its left and
+ * 16 down from its top. Returns the lowest row drawn (-1: nothing). */
+int smw_draw_player(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
+	memset(px, 0, SMW_PLAYER * SMW_PLAYER * 4);
+	int mx = (int16_t) (wram[0x7E] | wram[0x7F] << 8), my = (int16_t) (wram[0x80] | wram[0x81] << 8);
+	int ox = mx - 24, oy = my - 16, low = -1;
+	const uint8_t* oam = wram + 0x0200;
+	const uint8_t* size = wram + 0x0420;
+	uint32_t ptr = (uint32_t) (wram[RAM_PLAYER_COLOURS] | wram[RAM_PLAYER_COLOURS + 1] << 8);
+	/* only the player's own entries (DrawMarioAndYoshi: $F8 on from the
+	 * index DATA_00E2B2 gives, $10 or, behind a net, $D4 or $E8) and, while he
+	 * rides, Yoshi's (his slot's SpriteOAMIndex, four entries): an enemy at
+	 * his side isn't him */
+	bool mine[128] = { false };
+	for (int e = 0x42; e <= 0x48; ++e) mine[e] = true;
+	for (int e = 0x73; e <= 0x7E; ++e) mine[e] = true;
+	if (wram[0x187A] && wram[0x18DF] >= 1 && wram[0x18DF] <= 12) {
+		int first = wram[0x15EA + wram[0x18DF] - 1] / 4;
+		for (int e = first; e < first + 4 && e < 128; ++e) mine[e] = true;
+	}
+	for (int e = 127; e >= 0; --e) { /* (the lower entries over the higher, as the hardware draws them) */
+		if (!mine[e]) continue;
+		int y = oam[e * 4 + 1];
+		if (y >= 0xE0 && y < 0xF8) continue; /* off the screen */
+		if (y >= 0xF8) y -= 256;
+		int x = oam[e * 4] | (size[e] & 1) << 8;
+		if (x >= 256) x -= 512;
+		bool big = size[e] & 2;
+		int n = big ? 16 : 8;
+		if (x + n <= ox || x >= ox + SMW_PLAYER || y + n <= oy || y >= oy + SMW_PLAYER) continue;
+		int tile = oam[e * 4 + 2], attr = oam[e * 4 + 3];
+		int pal = (attr >> 1) & 7;
+		bool hf = attr & 0x40, vf = attr & 0x80;
+		for (int q = 0; q < (big ? 4 : 1); ++q) {
+			int qx = q & 1, qy = q >> 1;
+			if (hf && big) qx ^= 1;
+			if (vf && big) qy ^= 1;
+			int t = ((tile & 0xF0) + ((tile + (q & 1)) & 0x0F) + (q >> 1) * 16) & 0xFF;
+			const uint8_t* d = vram + 0xC000 + (attr & 1) * 0x2000 + t * 32;
+			for (int ty = 0; ty < 8; ++ty) {
+				for (int tx = 0; tx < 8; ++tx) {
+					int b = 7 - tx;
+					int c = ((d[ty * 2] >> b) & 1) | ((d[ty * 2 + 1] >> b) & 1) << 1 | ((d[16 + ty * 2] >> b) & 1) << 2 | ((d[17 + ty * 2] >> b) & 1) << 3;
+					if (!c) continue;
+					int ci = 0x80 + pal * 16 + c;
+					/* (colours $86 on: the player's own, sent to the screen each frame from the ROM's table the game points at) */
+					uint32_t col = ci >= 0x86 && ci <= 0x8F ? colour(rw(s, ptr + (uint32_t) (ci - 0x86) * 2)) : cg(s, wram, ci);
+					int X = x + qx * 8 + (hf ? 7 - tx : tx) - ox, Y = y + qy * 8 + (vf ? 7 - ty : ty) - oy;
+					if (X < 0 || X >= SMW_PLAYER || Y < 0 || Y >= SMW_PLAYER) continue;
+					px[Y * SMW_PLAYER + X] = col;
+					if (Y > low) low = Y;
+				}
+			}
+		}
+	}
+	return low;
+}
+
 /* ---- the level page (SMW-8) */
 
 #define LEVEL_H 256 /* the page's pieces from top to bottom */
@@ -1354,7 +1415,7 @@ bool smw_strip_mario(const SmwLevelLayout* l, const SmwState* st, int* x, int* y
 	int len = st->screens * 256, at = st->vertical ? len - st->y : st->x;
 	int sx = strip_x(l, at, len);
 	if (st->goal >= 0) sx = MIN_(sx, strip_x(l, st->goal * 16, len)); /* (past the tape: at the posts) */
-	*x = sx - 8, *y = l->stripY - 32 + 1;
+	*x = sx - 32, *y = l->stripY + 1 - SMW_PLAYER; /* (SMW_PLAYER x SMW_PLAYER, Mario's middle at its 32; the caller lifts it to its lowest row) */
 	return true;
 }
 /* the posts object as a room has it, two tiles high: kind 0 or 1 */

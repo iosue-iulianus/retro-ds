@@ -29,6 +29,9 @@ static int scale;          /* screen pixels to one of the game's */
 static uint32_t *pagePx, *mapsPx;
 static int mapsCap;        /* rows mapsPx holds */
 static uint32_t marioPx[16 * 32];
+static uint32_t playerPx[SMW_PLAYER * SMW_PLAYER]; /* SMW-10: on the strip, as the game draws him (and Yoshi) */
+static SDL_Texture* playerTex[2];
+static bool playerDirty;
 static int marioX, marioY; /* on the page (level) or the maps (overworld); -1: not shown */
 static SDL_Texture *pageTex[2], *mapsTex[2], *marioTex[2], *arrowTex[2][2]; /* (down, up) */
 static uint32_t arrowPx[2][256];
@@ -125,6 +128,7 @@ void mw_free(void) {
 	ui_free_image(pageTex);
 	ui_free_image(mapsTex);
 	ui_free_image(marioTex);
+	ui_free_image(playerTex);
 	ui_free_image(arrowTex[0]);
 	ui_free_image(arrowTex[1]);
 	ui_free_image(bgTex);
@@ -151,10 +155,12 @@ void mw_textures(void) {
 	ui_free_image(pageTex);
 	ui_free_image(mapsTex);
 	ui_free_image(marioTex);
+	ui_free_image(playerTex);
 	ui_free_image(arrowTex[0]);
 	ui_free_image(arrowTex[1]);
 	ui_free_image(bgTex);
 	pageDirty = mapsDirty = marioDirty = composed;
+	playerDirty = composed;
 	arrowDirty[0] = arrowDirty[1] = composed;
 	bgDirty = bgPx != NULL;
 }
@@ -358,7 +364,11 @@ void mw_tick(void) {
 	smw_draw_mario(mw, v, w, m);
 	if (!composed || memcmp(m, marioPx, sizeof m)) memcpy(marioPx, m, sizeof m), marioDirty = true;
 	if (inLevel) {
-		if (!smw_strip_mario(&llay, &st, &marioX, &marioY)) marioX = marioY = -1;
+		static uint32_t pl[SMW_PLAYER * SMW_PLAYER];
+		int low = smw_draw_player(mw, v, w, pl);
+		if (memcmp(pl, playerPx, sizeof pl)) memcpy(playerPx, pl, sizeof pl), playerDirty = true;
+		if (low < 0 || !smw_strip_mario(&llay, &st, &marioX, &marioY)) marioX = marioY = -1;
+		else marioY += SMW_PLAYER - 1 - low; /* (his feet, or Yoshi's, on the line) */
 	} else {
 		marioX = maps.marioX, marioY = maps.marioY;
 	}
@@ -454,8 +464,11 @@ void draw_mw(int s) {
 	}
 	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Rect) { ox, oy, pageW * scale, pageH * scale });
 	if (inLevel) {
-		if (marioX >= 0)
-			ui_image_part(s, marioTex, (SDL_Rect) { 0, 0, 16, 32 }, (SDL_Rect) { ox + marioX * scale, oy + marioY * scale, 16 * scale, 32 * scale });
+		if (marioX >= 0) {
+			texture(playerTex, SMW_PLAYER, SMW_PLAYER, SDL_BLENDMODE_BLEND, &playerDirty);
+			upload(playerTex, playerPx, SMW_PLAYER, &playerDirty);
+			ui_image_part(s, playerTex, (SDL_Rect) { 0, 0, SMW_PLAYER, SMW_PLAYER }, (SDL_Rect) { ox + marioX * scale, oy + marioY * scale, SMW_PLAYER * scale, SMW_PLAYER * scale });
+		}
 		return;
 	}
 	if (!mapsCap) return;

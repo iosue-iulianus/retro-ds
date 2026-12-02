@@ -55,7 +55,7 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 **SMW-9. Tap the reserve box to drop the item.** *Retired, Dec 2, 2026: the reserve item came off the second screen (SMW-8); the game screen's own box and Select are the way to it.*
 
-**SMW-10. The progress strip.** On the level page, one line from the room's start to its end with Mario as the game draws him now standing on it, turned the way he faces in the game (`$76`), the midway gate where the room has one (the game's own posts, with their tape until Mario has passed it, as the game takes the tape away), and the goal posts where the room ends in a goal tape. Drawn only from the game's own tiles. Horizontal rooms run left to right by Mario's X; vertical rooms run left to right too, from the room's bottom to its top, by his Y. What it can't do is listed under "Exceptions". *Exception (Philosophy 9): the game never had this.*
+**SMW-10. The progress strip.** On the level page, one line from the room's start to its end with Mario as the game draws him now standing on it: his own entries in the game's sprite list (big, small, fire, the cape, turned as he faces) and, while he rides, Yoshi's under him, in their colours, his feet (or Yoshi's) on the line, the midway gate where the room has one (the game's own posts, with their tape until Mario has passed it, as the game takes the tape away), and the goal posts where the room ends in a goal tape. Drawn only from the game's own tiles. Horizontal rooms run left to right by Mario's X; vertical rooms run left to right too, from the room's bottom to its top, by his Y. What it can't do is listed under "Exceptions". *Exception (Philosophy 9): the game never had this.*
 
 **SMW-11. The item falls across the gap.** *Retired, Dec 2, 2026, with SMW-9: no item on the second screen.*
 
@@ -108,7 +108,8 @@ The sea and the level's background are taken from the game's video memory when i
 5. The reserve item off the second screen (later, Dec 2): the game screen's own box shows it and Select drops it; SMW-9 and SMW-11 retired, SMW-12 stands (the game screen untouched). The panels re-arranged as three, one under the other.
 6. The level's background moves with the game's camera (Game's own, SMW-20); Mario on the strip faces as he does in the game (SMW-10).
 7. Later, Dec 2: the panels labelled, by the nine worlds as players know them (SMW-5: the one hand-written table, the USA game's); the overworld page scrolls, with an arrow that says so (SMW-7); the map Mario is on last; other maps' level tiles from the copy kept when their own map was shown (SMW-4).
-8. After playing on the Duo: the status is the game's own status bar, every number where it is on the game screen (SMW-8); the panels show the backdrop outside their rounded corners; the maps rest at a row's top (SMW-7); Mode 7 boss rooms show the back area colour (SMW-20); the second screen's redraw no longer waits a frame when it's cheap (it moved at half the game's rate).
+8. Later, Dec 2: Mario on the strip with his power-up, and Yoshi when he rides (SMW-10).
+9. After playing on the Duo: the status is the game's own status bar, every number where it is on the game screen (SMW-8); the panels show the backdrop outside their rounded corners; the maps rest at a row's top (SMW-7); Mode 7 boss rooms show the back area colour (SMW-20); the second screen's redraw no longer waits a frame when it's cheap (it moved at half the game's rate).
 
 ## Decided by the owner (Dec 1, 2026, after step 1)
 
