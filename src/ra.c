@@ -615,20 +615,32 @@ static char raUser[128], raPass[256], sysToken[256], savedUser[128], savedToken[
 
 static void begin_load(void);
 
+/* The game's memory as RetroAchievements numbers it (rcheevos'
+ * consoleinfo.c): the Super Nintendo's work RAM at 0 to $1FFFF, the
+ * cartridge's save RAM from $20000 to $9FFFF; the PlayStation's 2 MB of RAM
+ * at 0 to $1FFFFF (its scratchpad, $200000 on, isn't given by the core:
+ * zeros). Issue #22: this was GBA DS's map, which gave the SNES's video
+ * memory from $8000 up. */
 static uint32_t read_memory(uint32_t addr, uint8_t* buf, uint32_t n, rc_client_t* c) {
 	(void) c;
 	if (!emu) return 0;
+	bool psx = emu->sys && emu->sys->id == SYS_PSX;
 	uint32_t got = 0;
 	while (got < n) {
 		uint32_t a = addr + got;
 		int region;
 		uint32_t off, end;
-		if (a < 0x8000) region = 3, off = a, end = 0x8000;
-		else if (a < 0x48000) region = 2, off = a - 0x8000, end = 0x48000;
-		else if (a < 0x58000) region = 0xE, off = a - 0x48000, end = 0x58000;
-		else break;
-		size_t size;
-		uint8_t* mem = emu_memory(emu, region, &size);
+		if (psx) {
+			if (a < 0x200000) region = EMU_MEM_WRAM, off = a, end = 0x200000;
+			else if (a < 0x200400) region = -1, off = 0, end = 0x200400;
+			else break;
+		} else {
+			if (a < 0x20000) region = EMU_MEM_WRAM, off = a, end = 0x20000;
+			else if (a < 0xA0000) region = EMU_MEM_SRAM, off = a - 0x20000, end = 0xA0000;
+			else break;
+		}
+		size_t size = 0;
+		uint8_t* mem = region >= 0 ? emu_memory(emu, region, &size) : NULL;
 		uint32_t chunk = SDL_min(n - got, end - a);
 		if (!mem || off >= size) {
 			memset(buf + got, 0, chunk); /* no save RAM (yet): reads as 0 */
@@ -1012,7 +1024,10 @@ void ra_game_start(Emu* e, const char* romPath) {
 	pendingProgress[0] = 0;
 	nPopups = 0;
 	snprintf(listStatus, sizeof(listStatus), tr("Loading the achievements..."));
-	/* the RetroAchievements hash of a GBA game: MD5 of the whole ROM */
+	/* the RetroAchievements hash of a Super Nintendo game: MD5 of the whole
+	 * ROM without a copier header (emu_rom_read_all strips it). (A PlayStation
+	 * game's is made another way, from its disc's boot program: not done yet,
+	 * so its achievements aren't found.) */
 	size_t size = 0;
 	uint8_t* rom = emu_rom_read_all(romPath, &size);
 	gameHash[0] = 0;
