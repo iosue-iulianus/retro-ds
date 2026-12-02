@@ -160,7 +160,9 @@ void mw_textures(void) {
 }
 
 void mw_settings_changed(void) {
+	/* (the menu has the game paused: drawn again now, from its memory as it is) */
 	pageHash = 0;
+	mw_tick();
 }
 
 bool mw_shown(void) {
@@ -369,7 +371,10 @@ void mw_tick(void) {
 }
 
 /* SMW-7: a drag scrolls the maps, at the screen's own rate; they stay
- * where they were dragged until Mario stands on another level */
+ * where they were dragged until Mario stands on another level. SMW-20: a
+ * tap opens the menu at This game, the game's own settings. */
+static bool tapOk;
+static int tapX0, tapY0;
 int mw_touch(const Pointer* p) {
 	if (!mw_shown()) return 0;
 	int s = list_screen();
@@ -377,13 +382,18 @@ int mw_touch(const Pointer* p) {
 	if (p->kind == 1) {
 		drag = true;
 		dragY0 = p->y, dragScroll0 = scroll;
+		tapOk = true, tapX0 = p->x, tapY0 = p->y;
 	} else if (drag && (p->kind == 3 || p->kind == 2)) {
 		if (!inLevel) {
 			float to = dragScroll0 - (float) (p->y - dragY0) / (float) scale;
 			scroll = SDL_clamp(to, 0.0f, max_scroll());
 			if (abs(p->y - dragY0) > scale * 2) user = true, userLevel = st.translevel, target = scroll;
 		}
-		if (p->kind == 2) drag = false;
+		if (abs(p->y - tapY0) > scale * 4 || abs(p->x - tapX0) > scale * 4) tapOk = false;
+		if (p->kind == 2) {
+			drag = false;
+			if (tapOk) game_open_menu_at("smw_backdrop");
+		}
 	}
 	return 1;
 }

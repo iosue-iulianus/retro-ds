@@ -524,8 +524,10 @@ static int layout_rows(const int* items, int n, int* row, int* side) {
  * (actions); the other five are rows of settings (docs/MENUS.md), the same
  * categories as the game list's Settings, each changed for this game (A) or
  * for all games (Y), kept in states/<game>.cfg or states/prefs.cfg. */
-#define N_PAGES 6
-enum { PG_GAME, PG_SCREENS, PG_LOOK, PG_CONTROLS, PG_FF, PG_SYSTEM };
+#define N_PAGES 7
+enum { PG_GAME, PG_SCREENS, PG_LOOK, PG_CONTROLS, PG_FF, PG_SYSTEM, PG_THISGAME };
+/* (This game: a game's own settings, SMW-20; its tab only for a game that
+ * has some, second after Game) */
 #define ICON_SYSTEM 100 /* a toolbox: Settings > System (not a page) */
 static int pages[N_PAGES][PAGE_ITEMS], pageLen[N_PAGES], curPage;
 #define ROW_MAX 16 /* settings on a page */
@@ -553,7 +555,20 @@ static int hkBtn[HK_COUNT];
 static void suppress_held(void) {
 	for (int b = 0; b < B_COUNT; ++b) suppress[b] = btnNow[b];
 }
-static const char* pageNames[N_PAGES] = { "Game", "Screens", N_("Look"), "Controls", "Fast forward", "System" };
+static const char* pageNames[N_PAGES] = { "Game", "Screens", N_("Look"), "Controls", "Fast forward", "System", N_("This game") };
+/* the tabs shown, in order: page numbers */
+static int n_tabs(void) {
+	return rowN[PG_THISGAME] ? N_PAGES : N_PAGES - 1;
+}
+static int tab_page(int t) {
+	static const int with[N_PAGES] = { PG_GAME, PG_THISGAME, PG_SCREENS, PG_LOOK, PG_CONTROLS, PG_FF, PG_SYSTEM };
+	return rowN[PG_THISGAME] ? with[t] : t;
+}
+static int page_tab(int p) {
+	for (int t = 0; t < n_tabs(); ++t)
+		if (tab_page(t) == p) return t;
+	return 0;
+}
 /* Restart Game, Close Game and Close RetroDS ask first: chosen once, the
  * button says "Are You Sure?" (and the note what happens); chosen again,
  * it's done. Another page, another button or closing the menu calls it off. */
@@ -608,7 +623,7 @@ typedef struct {
 
 static MenuGeom menu_geom(int scr) {
 	static MenuGeom cache;
-	static int cw = -1, ch = -1, cn = -1;
+	static int cw = -1, ch = -1, cn = -1, ct = -1; /* (the screen, the most rows, the tabs) */
 	SDL_Rect r = screens[scr].rect;
 	int n = 1;
 	for (int p = 0; p < N_PAGES; ++p) {
@@ -617,7 +632,7 @@ static MenuGeom menu_geom(int scr) {
 		if (page_is_rows(p)) n = SDL_max(n, SDL_min(rowN[p], ROW_VIS) + 1);
 		(void) row, (void) side;
 	}
-	if (r.w == cw && r.h == ch && n == cn) return cache;
+	if (r.w == cw && r.h == ch && n == cn && n_tabs() == ct) return cache;
 	MenuGeom g;
 	float px = ui_px(scr);
 	g.margin = px * 4;
@@ -647,12 +662,12 @@ static MenuGeom menu_geom(int scr) {
 	g.noteCap = g.cap * 4 / 5;
 	/* the tabs share the row between the L1 / R1 prompts, each as wide as its name needs */
 	g.prompt = g.h * 9 / 10;
-	int tabsW = g.w - (g.prompt + g.gap) * 2 - g.gap * (N_PAGES - 1), names = 0;
-	for (int t = 0; t < N_PAGES; ++t) names += ui_label_width(scr, ref, pageNames[t]);
+	int nt = n_tabs(), tabsW = g.w - (g.prompt + g.gap) * 2 - g.gap * (nt - 1), names = 0;
+	for (int t = 0; t < nt; ++t) names += ui_label_width(scr, ref, pageNames[tab_page(t)]);
 	/* each tab: its name plus pad on both sides */
-	g.tabCap = SDL_min(g.cap, (tabsW - g.pad * 2 * N_PAGES) * ref / SDL_max(1, names));
+	g.tabCap = SDL_min(g.cap, (tabsW - g.pad * 2 * nt) * ref / SDL_max(1, names));
 	g.rad = SDL_max(2, g.h / 5);
-	cache = g, cw = r.w, ch = r.h, cn = n;
+	cache = g, cw = r.w, ch = r.h, cn = n, ct = n_tabs();
 	return g;
 }
 
@@ -1590,11 +1605,11 @@ static SDL_Rect item_rect(int scr, int i) {
 	return r;
 }
 
-/* box t of n across the top of the menu: the page tabs (n = N_PAGES), or
+/* box t of n across the top of the menu: the page tabs (n = n_tabs()), or
  * Back and the title on the cheats / achievements screens (n = 2) */
 static SDL_Rect top_box(int scr, int t, int n) {
 	MenuGeom g = menu_geom(scr);
-	if (n == N_PAGES) {
+	if (n > 2) {
 		/* the page tabs (icons, drawn by draw_tab_icon) between the L1 / R1 prompts, sharing the width */
 		int x = g.margin + g.prompt + g.gap, avail = g.w - (g.prompt + g.gap) * 2 - g.gap * (n - 1);
 		int x0 = x + t * avail / n + t * g.gap, x1 = x + (t + 1) * avail / n + t * g.gap;
@@ -2117,18 +2132,19 @@ static void draw_hint(void) {
 	if (hintShown <= 0) return;
 	int s = ui_touch_screen();
 	float px = ui_px(s);
-	static const char* text = N_("Tap the screen to open the menu");
+	/* (with a game that has settings of its own, SMW-20, the other screen
+	 * opens them: the same box says so) */
+	const char* text = tr(mw && mw_shown() ? N_("Tap the screen for the menu, the other one for this game's settings") : N_("Tap the screen to open the menu"));
 	int cap = px * 7, tw = ui_font_width(TF_BOLD, cap, text);
-	int padX = px * 6, padY = px * 4, aw = px * 7, ah = px * 6, m = px * 6;
-	int w = tw + padX * 2, h = cap + padY * 2;
+	int padX = px * 6, padY = px * 4, ah = px * 6, m = px * 6;
 	SDL_Rect r = screens[s].rect;
-	(void) aw;
+	while (tw + padX * 2 > r.w - m * 2 && cap > px * 4) tw = ui_font_width(TF_BOLD, --cap, text);
+	int w = tw + padX * 2, h = cap + padY * 2;
 	int y = r.h - m - h + (int) ((1.0f - hintShown) * (h + ah + m + 1));
 	SDL_Rect b = { (r.w - w) / 2, y, w, h };
 	ui_fill_round(s, (SDL_Rect) { b.x - 1, b.y - 1, b.w + 2, b.h + 2 }, G_EDGE, px * 3 + 1);
 	ui_fill_round(s, b, G_BG, px * 3);
-	int cx = r.w / 2;
-	ui_font_text(s, TF_BOLD, cx, b.y + b.h / 2, cap, text, G_TEXT, 0);
+	ui_font_text(s, TF_BOLD, r.w / 2, b.y + b.h / 2, cap, text, G_TEXT, 0);
 }
 
 /* While rewinding (L2): "Rewinding..." after a rewind sign (two arrows
@@ -2240,7 +2256,7 @@ static void set_page(int page) {
 	menuPressed = -1;
 	menuNote[0] = 0;
 	armedItem = -1;
-	rowSel = page_is_rows(page) ? 1 : 0;
+	rowSel = page_is_rows(page) ? 1 : 0; /* (This game: its first row, there's no bar) */
 	rowTop = 0;
 	rowPressed = -1;
 }
@@ -2878,8 +2894,12 @@ static const char* row_disabled(const char* key) {
 
 static void draw_rows_page(int scr, const MenuGeom* mg) {
 	int cap = mg->cap, rad = mg->rad, n = rowN[curPage];
-	/* the bar */
-	for (int h = 0; h < 2; ++h) {
+	/* the bar (This game's rows are kept for this game: a line saying so) */
+	if (curPage == PG_THISGAME) {
+		SDL_Rect r = srow_rect(scr, 0);
+		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, tr("Saved for this game"), C_DIS);
+	}
+	for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h) {
 		SDL_Rect r = scope_rect(scr, h);
 		bool on = (h == 1) == scopeAll;
 		ui_key(scr, r, rad, on ? (rowSel == 0 ? KEY_SEL : KEY_LIT) : KEY_PLAIN);
@@ -3023,6 +3043,11 @@ static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Col
 		F(14.2f, 9.2f, 3.2f, 3.2f, 1.6f, bg);
 		F(17.4f, 12.2f, 3.2f, 3.2f, 1.6f, bg);
 		break;
+	case PG_THISGAME: /* this game's own: two screens, the second one lit (its settings are that screen's for now) */
+		F(4, 1.5f, 16, 9.5f, 1.5f, fg);
+		F(4, 13, 16, 9.5f, 1.5f, fg);
+		F(6, 15, 12, 5.5f, 0.5f, bg);
+		break;
 	case PG_FF: /* fast forward */
 		icon_tri(scr, b, size, 2.5f, 5, 9.5f, 14, 1, fg);
 		icon_tri(scr, b, size, 12, 5, 9.5f, 14, 1, fg);
@@ -3100,13 +3125,13 @@ static void draw_menu(void) {
 	MenuGeom mg = menu_geom(scr);
 	cap = mg.cap;
 	rad = mg.rad;
-	for (int t = 0; t < N_PAGES; ++t) {
-		SDL_Rect r = top_box(scr, t, N_PAGES);
-		bool on = t == curPage;
+	for (int t = 0; t < n_tabs(); ++t) {
+		SDL_Rect r = top_box(scr, t, n_tabs());
+		bool on = tab_page(t) == curPage;
 		ui_key(scr, r, rad, on ? KEY_LIT : KEY_PLAIN);
-		draw_tab_icon(scr, t, r, on ? ui_ink_on(ui_key_mid(KEY_LIT)) : ui_theme_light() ? (SDL_Color) { 92, 94, 112, 255 } : (SDL_Color) { 150, 152, 168, 255 }, ui_key_mid(on ? KEY_LIT : KEY_PLAIN));
+		draw_tab_icon(scr, tab_page(t), r, on ? ui_ink_on(ui_key_mid(KEY_LIT)) : ui_theme_light() ? (SDL_Color) { 92, 94, 112, 255 } : (SDL_Color) { 150, 152, 168, 255 }, ui_key_mid(on ? KEY_LIT : KEY_PLAIN));
 	}
-	SDL_Rect t0 = top_box(scr, 0, N_PAGES), t1 = top_box(scr, N_PAGES - 1, N_PAGES);
+	SDL_Rect t0 = top_box(scr, 0, n_tabs()), t1 = top_box(scr, n_tabs() - 1, n_tabs());
 	/* L1 / R1 button prompts beside the tabs (the prompt art is 25:16) */
 	int gw = mg.prompt, gh = gw * 16 / 25;
 	SDL_Rect g0 = { mg.margin, t0.y + (t0.h - gh) / 2, gw, gh };
@@ -5113,6 +5138,21 @@ static void open_menu(void) {
 	armedItem = -1;
 }
 
+/* the menu open at a setting's row (SMW-20: a tap on Super Mario World's
+ * second screen opens it at that screen's own settings) */
+void game_open_menu_at(const char* key) {
+	open_menu();
+	for (int p = 0; p < N_PAGES; ++p) {
+		for (int i = 0; i < rowN[p]; ++i) {
+			if (strcmp(rowKeys[p][i], key)) continue;
+			set_page(p);
+			rowSel = i + 1;
+			rows_scroll_to_sel();
+			return;
+		}
+	}
+}
+
 /* ---- settings in layers (docs/MENUS.md): states/prefs.cfg for all games,
  * states/<game>.cfg over it for this one. uniCfg holds the settings for all
  * games while the game runs (cfg has this game's put over them). */
@@ -5267,6 +5307,7 @@ static void rows_input(void) {
 	int n = rowN[curPage];
 	if (btn_pressed(B_DOWN)) rowSel = (rowSel + 1) % (n + 1), menuNote[0] = 0;
 	if (btn_pressed(B_UP)) rowSel = (rowSel + n) % (n + 1), menuNote[0] = 0;
+	if (curPage == PG_THISGAME && rowSel == 0) rowSel = btn_pressed(B_UP) ? n : 1; /* (no bar to stop on) */
 	rows_scroll_to_sel();
 	if (rowSel == 0) {
 		if (btn_pressed(B_LEFT)) scopeAll = false;
@@ -5290,7 +5331,7 @@ static void rows_touch(const Pointer* p) {
 	if (p->kind == 1) {
 		ignorePointerUp = false;
 		rowPressed = -1;
-		for (int h = 0; h < 2; ++h)
+		for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h)
 			if (in_rect(scope_rect(p->screen, h), p->x, p->y)) scopeAll = h == 1, rowSel = 0, menuNote[0] = 0, ignorePointerUp = true;
 		for (int i = 1; i <= n; ++i)
 			if (srow_shown(i) && in_rect(srow_rect(p->screen, i), p->x, p->y)) rowPressed = i, rowSel = i, rowDragY = p->y, rowDragged = false;
@@ -5687,10 +5728,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_LOOK, "overlays");
 	ROW(PG_LOOK, "overlay_style");
 	ROW(PG_LOOK, "@overlay");
-	if (mw) { /* SMW-20: only Super Mario World shows these */
-		ROW(PG_LOOK, "smw_backdrop");
-		ROW(PG_LOOK, "smw_panels");
-		ROW(PG_LOOK, "smw_run_meter");
+	if (mw) { /* SMW-20: Super Mario World's own, on This game */
+		ROW(PG_THISGAME, "smw_backdrop");
+		ROW(PG_THISGAME, "smw_panels");
+		ROW(PG_THISGAME, "smw_run_meter");
 	}
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
@@ -6191,9 +6232,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				continue;
 			}
 			if (p.kind == 1) {
-				int t = tab_at(p.screen, p.x, p.y, N_PAGES);
+				int t = tab_at(p.screen, p.x, p.y, n_tabs());
 				if (t >= 0) {
-					if (t != curPage) set_page(t);
+					if (tab_page(t) != curPage) set_page(tab_page(t));
 					ignorePointerUp = true;
 					continue;
 				}
@@ -6416,8 +6457,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (btn_pressed(B_START)) cheatsOpen = false, menuOpen = false;
 		} else if (menuOpen) {
 			if (!comboOpened) { /* (START just opened it: not also a close) */
-				if (btn_pressed(B_L) && curPage > 0) set_page(curPage - 1);
-				if (btn_pressed(B_R) && curPage < N_PAGES - 1) set_page(curPage + 1);
+				if (btn_pressed(B_L) && page_tab(curPage) > 0) set_page(tab_page(page_tab(curPage) - 1));
+				if (btn_pressed(B_R) && page_tab(curPage) < n_tabs() - 1) set_page(tab_page(page_tab(curPage) + 1));
 				if (page_is_rows(curPage)) {
 					rows_input();
 					if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
