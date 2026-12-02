@@ -82,6 +82,32 @@ static void cut_out(uint8_t* px, int w, int h) {
 	free(bg), free(todo);
 }
 
+/* After trim_black, what's left on its own at the picture's edge and small
+ * (under 100 pixels): scenery the box cut through (Super Mario World: a
+ * bush's top under the O of WORLD, joined to the rest by the black round it
+ * until trim_black took that away). A letter is bigger, and the TM's away
+ * from the edge. */
+static void drop_edge_specks(uint8_t* px, int w, int h) {
+	uint8_t* done = calloc((size_t) w * (size_t) h, 1);
+	int* todo = malloc((size_t) w * (size_t) h * sizeof(int));
+	for (int i0 = 0; done && todo && i0 < w * h; ++i0) {
+		if (!px[i0 * 4 + 3] || done[i0]) continue;
+		int head = 0, tail = 0;
+		bool edge = false;
+		todo[tail++] = i0, done[i0] = 1;
+		while (head < tail) {
+			int i = todo[head++], x = i % w, y = i / w;
+			if (x == 0 || y == 0 || x == w - 1 || y == h - 1) edge = true;
+			int nb[4] = { x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1 };
+			for (int d = 0; d < 4; ++d)
+				if (nb[d] >= 0 && px[nb[d] * 4 + 3] && !done[nb[d]]) done[nb[d]] = 1, todo[tail++] = nb[d];
+		}
+		if (edge && tail < 100)
+			for (int k = 0; k < tail; ++k) px[todo[k] * 4 + 3] = 0;
+	}
+	free(done), free(todo);
+}
+
 static void trim_black(uint8_t* rgba, int w, int h) {
 	uint8_t* mark = calloc((size_t) w * h, 1);
 	int* stack = malloc(sizeof(int) * (size_t) w * h);
@@ -225,6 +251,7 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 		}
 		if (rgba && p->logo.cutOut) cut_out(rgba, w, h);
 		if (rgba && p->logo.trimBlack) trim_black(rgba, w, h);
+		if (rgba && p->logo.cutOut && p->logo.trimBlack) drop_edge_specks(rgba, w, h);
 		char tmp[1100];
 		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
 		ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;

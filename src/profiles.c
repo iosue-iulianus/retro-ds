@@ -111,7 +111,7 @@ static const MapProfile profiles[] = {
 		.codes = { "B19ED489" }, /* USA */
 		.title = "Super Mario World",
 		.logoOnly = true,
-		.logo = { .wait = 600, .minX = 22, .minY = 37, .maxX = 233, .maxY = 105, .rev = 2, .cutOut = true, .trimBlack = true },
+		.logo = { .wait = 600, .minX = 22, .minY = 37, .maxX = 233, .maxY = 105, .rev = 3, .cutOut = true, .trimBlack = true },
 	},
 };
 

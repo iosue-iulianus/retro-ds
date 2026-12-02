@@ -102,7 +102,17 @@ typedef struct {
 	bool cream;         /* the panels' inside: cream, else black */
 	bool runMeter;
 	bool hideStatus;    /* SMW-21: the game screen's status bar left out: the reserve box and its item shown here instead */
+	bool statusApart;   /* the level page's status panel left empty: smw_draw_status draws what's in it, to be shown at the game screen's size */
 } SmwLook;
+/* The level page's status (SMW-8): the run meter (SMW-17) at its left
+ * (x 0 to 57), the game's status bar's rows 1 to 4, columns 2 to 29 from
+ * SMW_STATUS_BAR_X; the reserve item's top left at SMW_STATUS_ITEM_X, Y */
+#define SMW_STATUS_BAR_X 66
+#define SMW_STATUS_W (SMW_STATUS_BAR_X + 224)
+#define SMW_STATUS_H 32
+#define SMW_STATUS_ITEM_X (SMW_STATUS_BAR_X + (14 - 2) * 8 + 8)
+#define SMW_STATUS_ITEM_Y 7
+void smw_draw_status(const Smw* s, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
 /* Art the game has in video memory now: the overworld's sea (kept for the
  * level page). Call every frame on the overworld or in a level; false
  * until the page can be drawn. */
@@ -134,14 +144,13 @@ typedef struct {
 	int w, h;
 	int oy;                                 /* everything down by this */
 	int stripX0, stripX1, stripY;           /* the progress strip's line */
+	int mx, pw;                             /* the panels' left and width (the screen's length, a little in) */
 } SmwLevelLayout;
 void smw_level_layout(int w, int h, SmwLevelLayout* out);
 void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
 /* SMW-10: where smw_draw_player's picture stands on the strip now (before
  * lifting it by its lowest row); false: no strip */
-/* SMW-11: where the level page's reserve box has its item (its top left),
- * and the item's 16 x 16 as drawn there (false: none to draw) */
-void smw_item_box(const SmwLevelLayout* l, int* x, int* y);
+/* SMW-11: the reserve item's 16 x 16 as the box has it (false: none) */
 bool smw_item_pixels(const Smw* s, int reserve, uint32_t* px);
 bool smw_strip_mario(const SmwLevelLayout* l, const SmwState* st, int* x, int* y);
 /* a room's length (screens), direction, midway gate and goal tape (tiles along it, -1 none), from the ROM */

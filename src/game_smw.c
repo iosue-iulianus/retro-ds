@@ -71,6 +71,10 @@ static void texture(SDL_Texture** t, int w, int h, SDL_BlendMode blend, bool* di
 static void upload(SDL_Texture** t, const uint32_t* px, int w, bool* dirty);
 static uint32_t dropPx[16 * 16];
 static SDL_Texture* dropTex[2];
+/* SMW-8: the level page's status, drawn apart at the game screen's size */
+static uint32_t statusPx[SMW_STATUS_W * SMW_STATUS_H];
+static SDL_Texture* statusTex[2];
+static bool statusDirty;
 static bool dropDirty;
 
 /* SMW-3: the levels RetroDS saw the player go into, a bit a translevel,
@@ -159,6 +163,7 @@ void mw_free(void) {
 	ui_free_image(arrowTex[1]);
 	ui_free_image(bgTex);
 	ui_free_image(dropTex);
+	ui_free_image(statusTex);
 	drop.state = 0;
 	free(pagePx);
 	free(mapsPx);
@@ -190,7 +195,8 @@ void mw_textures(void) {
 	ui_free_image(arrowTex[1]);
 	ui_free_image(bgTex);
 	ui_free_image(dropTex);
-	dropDirty = true;
+	ui_free_image(statusTex);
+	dropDirty = statusDirty = true;
 	pageDirty = mapsDirty = marioDirty = composed;
 	playerDirty = composed;
 	arrowDirty[0] = arrowDirty[1] = composed;
@@ -215,6 +221,7 @@ static SmwLook look_now(void) {
 	l.back = !strcmp(b, "sea") ? SMW_BACK_SEA : !strcmp(b, "black") ? SMW_BACK_BLACK : SMW_BACK_PATTERN;
 	l.cream = !strcmp(cfg->smwPanels, "cream");
 	l.hideStatus = cfg->smwHideStatus;
+	l.statusApart = true; /* (drawn at the game screen's size: draw_mw) */
 	return l;
 }
 
@@ -332,12 +339,37 @@ static float drop_at(float t) {
 	float s = t / (float) drop.T;
 	return (2 * s * s * s - 3 * s * s + 1) * drop.y0 + (-2 * s * s * s + 3 * s * s) * y1 + (s * s * s - s * s) * (float) drop.T;
 }
-/* the page's box on the second screen, its screen pixels */
-static void drop_box(float* x, float* y) {
+/* SMW-8: the level page's status at the game screen's size: the game's
+ * own pixels as big as the game screen shows them (across and down, each
+ * screen's pixels per inch), to the nearest whole screen pixel, smaller
+ * only where the panel is too narrow for it, never smaller than the page's.
+ * Its picture's left (from srcX) and top on the screen, and the scale. */
+typedef struct {
+	int x, y, sx, sy, srcX;
+} StatusPlace;
+static StatusPlace status_place(void) {
+	StatusPlace p;
 	SDL_Rect r = screens[list_screen()].rect;
-	int ix, iy;
-	smw_item_box(&llay, &ix, &iy);
-	*x = (float) ((r.w - pageW * scale) / 2 + ix * scale), *y = (float) ((r.h - pageH * scale) / 2 + iy * scale);
+	int ox = (r.w - pageW * scale) / 2, oy = (r.h - pageH * scale) / 2;
+	int mx = llay.mx, pw = llay.pw;
+	DropGeo d = drop_geo();
+	p.sx = SDL_max(scale, (int) lroundf(d.kx * d.ratio)), p.sy = SDL_max(scale, (int) lroundf(d.k * d.ratio));
+	p.srcX = cfg->smwRunMeter ? 0 : SMW_STATUS_BAR_X;
+	int gw = SMW_STATUS_W - p.srcX, inner = (pw - 16) * scale; /* (inside the frame, a little room each side) */
+	while (gw * p.sx > inner && p.sx > scale) --p.sx, p.sy = SDL_max(scale, p.sy - 1);
+	/* the bar in the panel's middle, as on the page, unless the run meter
+	 * then won't fit at its left: then the two together in the middle */
+	int left = ox + (mx + 8) * scale, mid = ox + (mx + pw / 2) * scale;
+	p.x = mid - (SMW_STATUS_BAR_X + 112 - p.srcX) * p.sx;
+	if (p.x < left) p.x = mid - gw * p.sx / 2;
+	p.y = oy + (llay.oy + 184 + 32) * scale - SMW_STATUS_H / 2 * p.sy;
+	return p;
+}
+/* the status's reserve box on the second screen: its item's top left and size, screen pixels */
+static void drop_box(float* x, float* y, float* w, float* h) {
+	StatusPlace p = status_place();
+	*x = (float) (p.x + (SMW_STATUS_ITEM_X - p.srcX) * p.sx), *y = (float) (p.y + SMW_STATUS_ITEM_Y * p.sy);
+	*w = 16.0f * p.sx, *h = 16.0f * p.sy;
 }
 
 /* The keys before the game gets them (game.c, each time round its loop) */
@@ -353,8 +385,8 @@ uint32_t mw_keys(uint32_t keys) {
 	    !w[0x13D4] && !w[0x9D] && !w[0x71]) {
 		/* (in a level, playing: not paused, nothing stopped, Mario not in an animation) */
 		DropGeo d = drop_geo();
-		float bx, by;
-		drop_box(&bx, &by);
+		float bx, by, bw, bh;
+		drop_box(&bx, &by, &bw, &bh);
 		drop = (Drop) { .state = 1, .item = item, .start = w[0x13], .zeroT = -1, .y0 = drop_row(&d, by) };
 		/* quick: the whole way in about 0.4 s on the Duo (some 145 of the game's pixels) */
 		drop.T = SDL_clamp((int) lroundf((DROP_Y - 1 - drop.y0) / 6), 12, 40);
@@ -397,14 +429,14 @@ static bool drop_place(DropGeo* d, float* row, float* topX, float* topY, float* 
 	if (!drop.state || drop.flash || !mw_shown() || !inLevel) return false;
 	*d = drop_geo();
 	*row = drop_at((float) drop.t);
-	float bx, by;
-	drop_box(&bx, &by);
+	float bx, by, bw, bh;
+	drop_box(&bx, &by, &bw, &bh);
 	/* from the box's place and size to the game's, over the first third of the way */
 	float s = SDL_min(1.0f, drop.t / (drop.T * 0.3f));
 	float gx = screens[list_screen()].rect.w / 2.0f + (d->img.x + DROP_X * d->kx - screens[game_screen()].rect.w / 2.0f) * d->ratio;
 	*topX = bx + (gx - bx) * s;
-	*topW = 16 * (scale + (d->kx * d->ratio - scale) * s);
-	*topH = 16 * (scale + (d->k * d->ratio - scale) * s);
+	*topW = bw + (16 * d->kx * d->ratio - bw) * s;
+	*topH = bh + (16 * d->k * d->ratio - bh) * s;
 	*topY = drop_top_y(d, *row);
 	return true;
 }
@@ -554,6 +586,9 @@ void mw_tick(void) {
 	smw_draw_mario(mw, v, w, m);
 	if (!composed || memcmp(m, marioPx, sizeof m)) memcpy(marioPx, m, sizeof m), marioDirty = true;
 	if (inLevel) {
+		static uint32_t sp[SMW_STATUS_W * SMW_STATUS_H];
+		smw_draw_status(mw, &st, &look, v, w, sp);
+		if (memcmp(sp, statusPx, sizeof sp)) memcpy(statusPx, sp, sizeof sp), statusDirty = true;
 		static uint32_t pl[SMW_PLAYER * SMW_PLAYER];
 		int low = smw_draw_player(mw, v, w, pl);
 		if (memcmp(pl, playerPx, sizeof pl)) memcpy(playerPx, pl, sizeof pl), playerDirty = true;
@@ -671,6 +706,11 @@ void draw_mw(int s) {
 			upload(playerTex, playerPx, SMW_PLAYER, &playerDirty);
 			ui_image_part(s, playerTex, (SDL_Rect) { 0, 0, SMW_PLAYER, SMW_PLAYER }, (SDL_Rect) { ox + marioX * scale, oy + marioY * scale, SMW_PLAYER * scale, SMW_PLAYER * scale });
 		}
+		StatusPlace sp = status_place();
+		texture(statusTex, SMW_STATUS_W, SMW_STATUS_H, SDL_BLENDMODE_BLEND, &statusDirty);
+		upload(statusTex, statusPx, SMW_STATUS_W, &statusDirty);
+		ui_image_part(s, statusTex, (SDL_Rect) { sp.srcX, 0, SMW_STATUS_W - sp.srcX, SMW_STATUS_H },
+		              (SDL_Rect) { sp.x, sp.y, (SMW_STATUS_W - sp.srcX) * sp.sx, SMW_STATUS_H * sp.sy });
 		drop_draw_top(s);
 		return;
 	}

@@ -396,8 +396,8 @@ def smw_bar(rom, data, out):
             env={"RETRODS_SMW_LOOK": "black,cream,0"})
     a, g = png(os.path.join(out, "page.png")), png(os.path.join(out, "game.png"))
     W = a.shape[1]
-    pw = (W - 32) // 8 * 8
-    bx, by = 16 + pw // 2 - 112, 184 + 24 + max(0, (a.shape[0] - 256) // 2)
+    pw = (W - 16) // 8 * 8          # (smw_level_layout: panels 8 in)
+    bx, by = 8 + pw // 2 - 112, 184 + 24 + max(0, (a.shape[0] - 256) // 2)
     cream = a[by - 10, bx + 4]
     pa = a[by:by + 16, bx:bx + 224]
     pg = g[15:31, 16:240]          # the game's layer 3 rows 2 and 3 (its picture starts a line down)
