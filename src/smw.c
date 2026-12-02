@@ -1508,12 +1508,14 @@ static int path_links(const Smw* s, const uint8_t* wram, int half, int start, co
 		for (int d = 0; d < nn; ++d) {
 			int X = nx[d], Y = ny[d];
 			if (X < 0 || X > 31 || Y < 0 || Y > 31 || first[X + Y * 32] >= 0) continue;
-			if (!path_shown(s, wram, half, X, Y)) continue;
-			int way = first[c] == 2 ? (abs(X - x) >= abs(Y - y)) : first[c];
-			first[X + Y * 32] = (int16_t) way;
 			int t = tile_index(half, X, Y), hit = -1;
 			for (int i = 0; i < nTiles; ++i)
 				if (tiles[i] == t) hit = i;
+			/* (a shown level's own tile is there whatever reveals it: the
+			 * Donut Ghost House's is another event's than its path's) */
+			if (hit < 0 && !path_shown(s, wram, half, X, Y)) continue;
+			int way = first[c] == 2 ? (abs(X - x) >= abs(Y - y)) : first[c];
+			first[X + Y * 32] = (int16_t) way;
 			if (hit >= 0) {
 				to[n] = hit, dir[n++] = way;
 				continue; /* (not through it) */
