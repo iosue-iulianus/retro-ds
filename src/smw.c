@@ -1612,6 +1612,12 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		bool wide = regions[g] == curRegion;
 		const char* label = regions[g] < SMW_REGIONS ? REGION_NAMES[regions[g]] : "";
 		int lw = (int) strlen(label) * 8 + 24, full = (w - 32) / 8 * 8;
+		for (int m = 0; m < t->n; ++m) { /* (each shown level's area: its map's) */
+			const SmwLevel* l = &s->levels[rows[t->row[m]].level];
+			int a2 = 0;
+			while (a2 < t->na - 1 && t->ar[a2].map != l->map) ++a2;
+			t->area[m] = a2;
+		}
 		/* the lines first: two shown levels of an area the game's revealed
 		 * paths join, and the way the path leaves the first (1 across) */
 		t->ne = 0;
@@ -1689,7 +1695,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		int cw = 0, ch = 0, rowW = 0, rowY = 0, rowH = 0;
 		for (int a2 = 0; a2 < t->na; ++a2) {
 			Area* A = &t->ar[a2];
-			int aw = acols[a2] * step, ah = (arows[a2] - 1) * lineH + (k == 2 ? 96 : 72); /* (the bottom row's marks inside) */
+			int aw = acols[a2] * step, ah = arows[a2] ? (arows[a2] - 1) * lineH + (k == 2 ? 96 : 72) : 0; /* (the bottom row's marks inside) */
 			if (rowW && rowW + 16 + aw > full - 16) rowY += rowH + 8, rowW = 0, rowH = 0; /* (another line of areas) */
 			A->ox = rowW ? rowW + 16 : 0, A->oy = rowY;
 			rowW = A->ox + aw, rowH = MAX_(rowH, ah);
