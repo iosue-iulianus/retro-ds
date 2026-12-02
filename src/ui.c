@@ -1631,6 +1631,7 @@ static int syncWant = -1, syncApplied = -2, syncEvery = 1, syncEveryApplied = 1;
 #endif
 #ifdef __ANDROID__
 static int budgetFirst = -1, deferred;
+static double viewMs[2]; /* each view's redraw, ms (a running average) */
 static Uint64 budgetStart;
 static double budgetMs;
 static int deferCount; /* for the log */
@@ -1765,7 +1766,9 @@ void ui_present(void) {
 		int i = order[k];
 		Uint64 vt0 = SDL_GetPerformanceCounter();
 		lastPresentMs[i] = 0;
-		if (k > 0 && budgetFirst >= 0 && views[i].retained && !pendingShot[0] && deferred < 3 &&
+		/* (a cheap redraw isn't put off: it saves the frame nothing, and a
+		 * second screen that moves with the game would move at half its rate) */
+		if (k > 0 && budgetFirst >= 0 && views[i].retained && !pendingShot[0] && deferred < 3 && viewMs[i] > 2.0 &&
 		    (double) (vt0 - budgetStart) * 1000.0 / (double) SDL_GetPerformanceFrequency() > budgetMs &&
 		    ops_sig(&ret[i]) != ret[i].lastSig) {
 			/* over budget: this view's change waits a frame (lastSig unchanged, so it's redrawn next time) */
@@ -1783,6 +1786,7 @@ void ui_present(void) {
 			handover += SDL_GetPerformanceCounter() - t0;
 		}
 		lastPresentMs[i] = (double) (SDL_GetPerformanceCounter() - vt0) * 1000.0 / (double) SDL_GetPerformanceFrequency();
+		if (lastRedraws & (1 << i)) viewMs[i] += (lastPresentMs[i] - viewMs[i]) * 0.1;
 	}
 	for (int i = 0; i < 2; ++i) ret[i].nOps = 0, ret[i].state = 0;
 	if (++frames == 300) {

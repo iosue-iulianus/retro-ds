@@ -199,11 +199,20 @@ static float max_scroll(void) {
 	int over = maps.h - view_h();
 	return over > 0 ? (float) over : 0;
 }
-/* where the maps rest: the map Mario is on all in view, else from the top (SMW-7) */
+/* where the maps rest: the map Mario is on all in view, from the top of a
+ * row of panels (never one cut in half under the tabs), else from the top
+ * (SMW-7) */
 static float rest(void) {
 	if (maps.curTop < 0) return 0;
-	float t = (float) (maps.curTop + maps.curH - view_h());
-	return SDL_clamp(t, 0.0f, max_scroll());
+	int t = maps.curTop + maps.curH - view_h();
+	if (t <= 0) return 0;
+	for (int i = 0; i < maps.nRows; ++i) {
+		if (maps.rowTop[i] >= t) {
+			t = maps.rowTop[i] - 4;
+			break;
+		}
+	}
+	return SDL_clamp((float) t, 0.0f, max_scroll());
 }
 
 /* a battery save's file as the game checks it: its bytes and its last word
@@ -322,7 +331,7 @@ void mw_tick(void) {
 	bgShown = inLevel && look.back == SMW_BACK_GAME;
 	if (bgShown) {
 		if (!bgPx) bgPx = malloc((size_t) SMW_BG * SMW_BG * 4), bgHash = 0;
-		uint32_t bh = fnv(fnv(2166136261u, v + 0x6000, 0x2000), w + 0x0701, 0x202);
+		uint32_t bh = fnv(fnv(fnv(2166136261u, v + 0x6000, 0x2000), w + 0x0701, 0x202), w + 0x0D9B, 1);
 		if (bgPx && bh != bgHash) {
 			bgHash = bh;
 			smw_draw_background(mw, v, w, bgPx);

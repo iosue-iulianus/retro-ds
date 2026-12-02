@@ -107,6 +107,7 @@ typedef struct {
 	int h;              /* its height */
 	int curTop, curH;   /* the panel of the map Mario is on (-1: none) */
 	int marioX, marioY; /* where Mario stands (his 16 x 32's top left), -1 not shown */
+	int rowTop[16], nRows; /* the rows of panels' tops: where a scroll rests */
 } SmwMaps;
 void smw_draw_maps(const Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
                    int w, uint32_t* px, SmwMaps* out);

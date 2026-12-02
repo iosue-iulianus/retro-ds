@@ -99,6 +99,7 @@ enum { SP_RED, SP_LIGHT, SP_BOX, SP_YELLOW }; /* StatusBarColors' palettes: MARI
 #define RAM_DRAGON 0x1422       /* the status bar's count this visit */
 #define RAM_RUN 0x13E4          /* the run meter */
 #define RAM_MIDWAY 0x13CE
+#define RAM_IRQ_MODE 0x0D9B      /* IRQNMICommand: bit 7 a Mode 7 boss room */
 #define RAM_DRAGON_ALL 0x1F2F   /* all five of a level's taken: a bit a translevel (not saved) */
 #define RAM_PLAYER_COLOURS 0x0D82 /* where in bank 0 the player's ten colours are */
 
@@ -979,7 +980,8 @@ static void name_text(const SmwLevel* l, char* out, size_t n) {
 /* ---- panels: the reserve box's own frame, any size (8 pixel steps) */
 
 static void panel(const Smw* s, Pic p, int x, int y, int w, int h, const SmwLook* look, int k) {
-	fill(p, x + 2 * k, y + 2 * k, w - 4 * k, h - 4 * k, look->cream ? s->inner : 0xFF000000u);
+	/* the inside from the frame's inner line in: outside its rounded corners the backdrop shows */
+	fill(p, x + 6 * k, y + 6 * k, w - 12 * k, h - 12 * k, look->cream ? s->inner : 0xFF000000u);
 	const uint32_t* col = s->sbcol[SP_BOX];
 	int t = 8 * k;
 	for (int X = x + t; X < x + w - t; X += t) {
@@ -1006,6 +1008,10 @@ static uint32_t line_colour(const Smw* s, const SmwLook* look) {
 void smw_draw_background(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
 	Pic p = pic(px, SMW_BG, SMW_BG);
 	fill(p, 0, 0, SMW_BG, SMW_BG, colour((uint16_t) (wram[RAM_BACK_AREA] | wram[RAM_BACK_AREA + 1] << 8)));
+	/* the boss rooms in Mode 7 (IRQNMICommand bit 7: Iggy, Larry, Morton,
+	 * Roy, Ludwig, Reznor, Bowser): layer 2's memory isn't a background
+	 * there; the back area colour alone, as the game shows round the boss */
+	if (wram[RAM_IRQ_MODE] & 0x80) return;
 	for (int cy = 0; cy < 64; ++cy) {
 		for (int cx = 0; cx < 64; ++cx) {
 			const uint8_t* cell = vram + VRAM_L2_MAP + ((cx >= 32) + (cy >= 32) * 2) * 0x800 + ((cy & 31) * 32 + (cx & 31)) * 2;
@@ -1160,7 +1166,7 @@ void smw_draw_maps(const Smw* s, const SmwRow* rows, int n, const SmwState* st, 
 	typedef struct { int first, n, map, x, y, w, h, per, k; } Item;
 	Item it[MAXI];
 	int ni = 0;
-	it[ni++] = (Item) { -1, 0, -1, 0, 0, MIN_(168, w - 32), 84, 0, 1 };
+	it[ni++] = (Item) { -1, 0, -1, 0, 0, MIN_(144, w - 32), 84, 0, 1 };
 	for (int i = 0; i < n && ni < MAXI;) {
 		if (rows[i].level < 0) {
 			++i;
@@ -1185,6 +1191,7 @@ void smw_draw_maps(const Smw* s, const SmwRow* rows, int n, const SmwState* st, 
 		bool wide = it[i].k == 2;
 		if (x > 16 && (wide || x + it[i].w > w - 16)) x = 16, y += rowH + 8, rowH = 0;
 		it[i].x = x, it[i].y = y;
+		if (x == 16 && out->nRows < 16) out->rowTop[out->nRows++] = y;
 		rowH = MAX_(rowH, it[i].h);
 		x += it[i].w + 8;
 		if (wide) x = w; /* (the next starts a row) */
@@ -1311,30 +1318,31 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 		map16(s, p, MAP16_COMMON, M16_COIN, vram, wram, cx, oy + 128, 1, i >= st->dragon);
 		map16(s, p, MAP16_COMMON, M16_COIN + 1, vram, wram, cx, oy + 144, 1, i >= st->dragon);
 	}
-	/* the status, set again in the status bar's own fonts */
+	/* the status: the game's own status bar as it has it on screen now (its
+	 * layer 3 rows 2 and 3, columns 2 to 29, in its colours), less the
+	 * reserve box (the game screen's own: SMW-8), in the same places; the
+	 * run meter to its left */
 	panel(s, p, 16, oy + 184, pw, 64, look, 1);
-	int y1 = oy + 200, y2 = oy + 220, mid = 16 + pw / 2 - 40, right = 16 + pw - 56;
+	int bx = 16 + pw / 2 - 112, by = oy + 184 + 24;
+	for (int row = 2; row <= 3; ++row) {
+		for (int col = 2; col <= 29; ++col) {
+			if (col >= 14 && col <= 17) continue;
+			const uint8_t* cell = vram + 0xA000 + (row * 32 + col) * 2;
+			uint16_t word = (uint16_t) (cell[0] | cell[1] << 8);
+			uint32_t c4[4] = { 0 };
+			int pal = (word >> 10) & 7;
+			for (int i = 1; i < 4; ++i) c4[i] = cg(s, wram, pal * 4 + i);
+			l3k(s, p, word & 0x1FF, c4, bx + (col - 2) * 8, by + (row - 2) * 8, 1, word & 0x4000, word & 0x8000);
+		}
+	}
 	if (look->runMeter) {
 		/* SMW-17: an arrow each $10, the P at $70 (the take-off) */
 		uint32_t on[4], off[4];
 		for (int i = 0; i < 4; ++i) on[i] = s->sbcol[SP_LIGHT][i], off[i] = i ? dark(on[i]) : 0;
-		for (int i = 0; i < 6; ++i) l3k(s, p, S_ARROW, st->run >= (i + 1) * 0x10 ? on : off, 36 + i * 8, y1, 1, false, false);
-		l3k(s, p, S_P, st->run >= 0x70 ? on : off, 36 + 50, y1, 1, false, false);
+		int rx = MAX_(30, bx - 72);
+		for (int i = 0; i < 6; ++i) l3k(s, p, S_ARROW, st->run >= (i + 1) * 0x10 ? on : off, rx + i * 8, by + 4, 1, false, false);
+		l3k(s, p, S_P, st->run >= 0x70 ? on : off, rx + 50, by + 4, 1, false, false);
 	}
-	char t[16];
-	l3k(s, p, S_STAR, s->sbcol[SP_RED], 36, y2, 1, false, false);
-	l3k(s, p, S_TIMES, s->sbcol[SP_BOX], 44, y2, 1, false, false);
-	snprintf(t, sizeof t, "%d", st->bonus);
-	sb_text(s, p, 60, y2, t, SP_BOX, 1);
-	l3k(s, p, S_COIN, s->sbcol[SP_YELLOW], mid, y1, 1, false, false);
-	l3k(s, p, S_TIMES, s->sbcol[SP_BOX], mid + 8, y1, 1, false, false);
-	snprintf(t, sizeof t, "%d", st->coins);
-	sb_text(s, p, mid + 24, y1, t, SP_BOX, 1);
-	snprintf(t, sizeof t, "%d", st->score);
-	sb_text(s, p, mid, y2, t, SP_BOX, 1);
-	for (int i = 0; i < 3; ++i) l3k(s, p, S_TIME + i, s->sbcol[SP_YELLOW], right + i * 8, y1, 1, false, false);
-	snprintf(t, sizeof t, "%03d", st->time);
-	sb_text(s, p, right, y2, t, SP_YELLOW, 1);
 }
 
 

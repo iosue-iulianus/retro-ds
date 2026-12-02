@@ -263,7 +263,15 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 	smw_draw_maps(smw, rows, nr, &st, &look, v, w, W, strip, &m);
 	/* the maps at rest: the map Mario is on in view */
 	int view = H - SMW_MAPS_Y, top = 0;
-	if (m.curTop >= 0 && m.curTop + m.curH > view) top = m.curTop + m.curH - view;
+	if (m.curTop >= 0 && m.curTop + m.curH > view) {
+		top = m.curTop + m.curH - view;
+		for (int i = 0; i < m.nRows; ++i) {
+			if (m.rowTop[i] >= top) {
+				top = m.rowTop[i] - 4;
+				break;
+			}
+		}
+	}
 	if (top > m.h - view) top = m.h - view;
 	if (top < 0) top = 0;
 	for (int y = 0; y < view && top + y < m.h; ++y) {

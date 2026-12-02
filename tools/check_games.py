@@ -49,6 +49,9 @@ Super Mario World:
              them, read by this script on its own
   smwstrip   the progress strip's room, length, midway gate and goal tape
              as smw_records.py reads that room from the ROM
+  smwbar     the level page's status: the game's own status bar pixel for
+             pixel as the game's picture has it on the same frame, less
+             the reserve box
 """
 import argparse
 import os
@@ -387,6 +390,23 @@ def smw_status(rom, data, out):
             s, got, "" if got == want else ", the memory says %s" % want))
 
 
+def smw_bar(rom, data, out):
+    s = "harness-yi2-midway-five-coins"
+    harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "smw level page", "shot game"], "smwbar",
+            env={"RETRODS_SMW_LOOK": "black,cream,0"})
+    a, g = png(os.path.join(out, "page.png")), png(os.path.join(out, "game.png"))
+    W = a.shape[1]
+    pw = (W - 32) // 8 * 8
+    bx, by = 16 + pw // 2 - 112, 184 + 24 + max(0, (a.shape[0] - 256) // 2)
+    cream = a[by - 10, bx + 4]
+    pa = a[by:by + 16, bx:bx + 224]
+    pg = g[15:31, 16:240]          # the game's layer 3 rows 2 and 3 (its picture starts a line down)
+    drawn = (pa != cream).any(2)
+    drawn[:, (14 - 2) * 8:(18 - 2) * 8] = False   # (the reserve box: not on the page)
+    n = int(((pa != pg).any(2) & drawn).sum())
+    report("smwbar", n == 0 and drawn.sum() > 100, "%s: %d of the bar's %d pixels differ from the game's status bar" % (s, n, int(drawn.sum())))
+
+
 def smw_strip(rom, data, out):
     sys.path.insert(0, os.path.join(REPO, "tools"))
     import smw_records as R
@@ -411,7 +431,7 @@ CHECKS = {
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
     "smmap": ("sm", sm_map), "smpage": ("sm", sm_page), "smwrites": ("sm", sm_writes),
     "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwpattern": ("smw", smw_pattern),
-    "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip),
+    "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
 }
 
 
