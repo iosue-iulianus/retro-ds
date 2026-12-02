@@ -1623,13 +1623,16 @@ int smw_draw_player(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint
 	const uint8_t* oam = wram + 0x0200;
 	const uint8_t* size = wram + 0x0420;
 	uint32_t ptr = (uint32_t) (wram[RAM_PLAYER_COLOURS] | wram[RAM_PLAYER_COLOURS + 1] << 8);
-	/* only the player's own entries (DrawMarioAndYoshi: $F8 on from the
-	 * index DATA_00E2B2 gives, $10 or, behind a net, $D4 or $E8) and, while he
-	 * rides, Yoshi's (his slot's SpriteOAMIndex, four entries): an enemy at
-	 * his side isn't him */
+	/* only the player's own entries and, while he rides, Yoshi's (his
+	 * slot's SpriteOAMIndex, four entries): an enemy at his side isn't him.
+	 * DrawMarioAndYoshi writes the player's seven at $0300 + the index
+	 * DATA_00E2B2 gives by PlayerBehindNet ($13F9): $10, or behind a net $D4
+	 * or $E8, from - 8 to + $10. Only that one set: the others are the
+	 * sprites' (a Thwomp, a pipe's piece) when he isn't using them. */
 	bool mine[128] = { false };
-	for (int e = 0x42; e <= 0x48; ++e) mine[e] = true;
-	for (int e = 0x73; e <= 0x7E; ++e) mine[e] = true;
+	static const uint8_t BASE[4] = { 0x10, 0xD4, 0x10, 0xE8 };
+	int base = 0x100 + BASE[wram[0x13F9] & 3];
+	for (int e = (base - 8) / 4; e <= (base + 0x10) / 4 && e < 128; ++e) mine[e] = true;
 	if (wram[0x187A] && wram[0x18DF] >= 1 && wram[0x18DF] <= 12) {
 		/* (a sprite's OAM index counts from the sprites' part of the list, $0300: OAMTileNo+$100) */
 		int first = (0x100 + wram[0x15EA + wram[0x18DF] - 1]) / 4;
