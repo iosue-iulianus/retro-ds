@@ -5716,6 +5716,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ROW(PG_THISGAME, "smw_backdrop");
 		ROW(PG_THISGAME, "smw_panels");
 		ROW(PG_THISGAME, "smw_run_meter");
+		ROW(PG_THISGAME, "smw_hide_status");
 	}
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");

@@ -51,6 +51,7 @@ typedef struct EmuCore {
 	void (*unload_game)(void);
 	void* (*get_memory_data)(unsigned);
 	size_t (*get_memory_size)(unsigned);
+	void (*hide)(int, int, int); /* RetroDS's bsnes patch: retrods_hide (NULL in other cores) */
 	char name[64];
 	unsigned cheats; /* codes given to the core */
 } EmuCore;
@@ -823,6 +824,8 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	LOAD_SYM(c, unload_game);
 	LOAD_SYM(c, get_memory_data);
 	LOAD_SYM(c, get_memory_size);
+	*(void**) &c->hide = dlsym(c->handle, "retrods_hide"); /* (optional) */
+	if (c->hide) c->hide(0, -1, -1);
 	if (c->api_version() != RETRO_API_VERSION) {
 		fprintf(stderr, "emu: the core has libretro API %u, not %u\n", c->api_version(), RETRO_API_VERSION);
 		goto fail;
@@ -1345,6 +1348,12 @@ void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n) {
 }
 
 /* ------------------------------------------------------------ memory */
+
+bool emu_hide(Emu* e, int bg3Lines, int objX, int objY) {
+	if (!e || !e->core || !e->core->hide) return false;
+	e->core->hide(bg3Lines, objX, objY);
+	return true;
+}
 
 uint8_t* emu_memory(Emu* e, int region, size_t* size) {
 	if (size) *size = 0;

@@ -1661,9 +1661,11 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 	 * run meter to its left */
 	panel(s, p, 16, oy + 184, pw, 64, look, 1);
 	int bx = 16 + pw / 2 - 112, by = oy + 184 + 24;
-	for (int row = 2; row <= 3; ++row) {
+	for (int row = 1; row <= 4; ++row) {
 		for (int col = 2; col <= 29; ++col) {
-			if (col >= 14 && col <= 17) continue;
+			bool box = col >= 14 && col <= 17;
+			/* (the reserve box, rows 1 to 4, only with the game screen's bar left out: SMW-21) */
+			if (box ? !look->hideStatus : row == 1 || row == 4) continue;
 			const uint8_t* cell = vram + 0xA000 + (row * 32 + col) * 2;
 			uint16_t word = (uint16_t) (cell[0] | cell[1] << 8);
 			uint32_t c4[4] = { 0 };
@@ -1671,6 +1673,14 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 			for (int i = 1; i < 4; ++i) c4[i] = cg(s, wram, pal * 4 + i);
 			l3k(s, p, word & 0x1FF, c4, bx + (col - 2) * 8, by + (row - 2) * 8, 1, word & 0x4000, word & 0x8000);
 		}
+	}
+	if (look->hideStatus && st->reserve >= 1 && st->reserve <= 4) {
+		/* the item in its box, as the game draws it there (a sprite: the 16 x 16 at its tile of graphics file 00, in its palette) */
+		int tile = rb(s, ITEM_BOX_TILES + (uint32_t) st->reserve - 1) & 0x7F;
+		int pal = st->reserve == 3 ? 2 : (rb(s, ITEM_BOX_PROPS + (uint32_t) st->reserve - 1) >> 1) & 7;
+		if (pal > 5) pal = 0;
+		for (int q = 0; q < 4; ++q)
+			gfx_tile(p, s->items[tile + (q & 1) + (q >> 1) * 16], s->sprcol[pal], bx + (14 - 2) * 8 + 8 + (q & 1) * 8, by - 8 + 7 + (q >> 1) * 8, false, false, false);
 	}
 	if (look->runMeter) {
 		/* SMW-17: an arrow each $10, the P at $70 (the take-off) */

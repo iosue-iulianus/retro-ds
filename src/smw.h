@@ -94,6 +94,7 @@ typedef struct {
 	int back;
 	bool cream;         /* the panels' inside: cream, else black */
 	bool runMeter;
+	bool hideStatus;    /* SMW-21: the game screen's status bar left out: the reserve box and its item shown here instead */
 } SmwLook;
 /* Art the game has in video memory now: the overworld's sea (kept for the
  * level page). Call every frame on the overworld or in a level; false

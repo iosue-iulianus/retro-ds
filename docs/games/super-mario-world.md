@@ -61,7 +61,7 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 **SMW-11. The item falls across the gap.** *Retired, Dec 2, 2026, with SMW-9: no item on the second screen.*
 
-**SMW-12. The game screen is the game's.** Nothing on it is covered, hidden or moved: the status bar, the reserve box and message boxes stay where the game draws them. The same numbers are on both screens.
+**SMW-12. The game screen is the game's.** Nothing on it is covered, hidden or moved: the status bar, the reserve box and message boxes stay where the game draws them, unless the player asks for the status bar off it (SMW-21).
 
 **SMW-13. The logo.** At the title screen, the file select, the intro ("Welcome! This is Dinosaur Land..."), castle destruction scenes, the game over and time up screens, the credits and the ending, the second screen shows the game's logo: SUPER MARIO WORLD from its title screen, cut out on black as the other games' logos are. The title sets its layers on the hardware, so they can't be switched off from the game's memory as Super Metroid's are: the logo is cut out of the picture by its dark outlines (a fill from the box's edges over all but the outlines' dark pixels is the sky and hills, made black; specks under 30 pixels left on their own go too; a letter's hole keeps its bit of sky). *(The owner, Dec 2, 2026.)*
 
@@ -85,6 +85,8 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 The sea and the level's background are taken from the game's video memory when it shows them (the sea: the overworld's commonest 16 x 16 of the sea's blue, on Yoshi's Island's map or the main map, repeated); until the sea has been seen once (a state loaded in a level), the page shows black in its place. *(The owner, Dec 2, 2026.)*
 
+**SMW-21. The game screen's status bar, off.** A fourth row on This game: **Game screen status bar**, *Show* (the default) or *Hide*. Hidden, in a level the game screen leaves out its status bar (layer 3 in the picture's first 37 lines) and the item in the reserve box (the sprite at `$78`, 15, where the game draws it), so the level shows to the screen's top; the level page's status then has the reserve box and its item in their place, so the status bar is all there, on the second screen. The game itself is untouched: RetroDS's bsnes patch only leaves them out of the picture (`retrods_hide`), so it works in RetroAchievements hardcore. On the overworld, at the title and everywhere else the game screen is as the game draws it. *Exception (Philosophy 1, and decision 4 of CLAUDE.md, no renderer patches): the owner, Dec 2, 2026, asked for it; off by default.*
+
 ## Exceptions
 
 - SMW-2: a screen the game never had, laid out like New Super Mario Bros.' lower screen, made only from the game's art and records. Two choices the player can make aren't the game's: the cream inside the panels (the border's beige two fifths of the way to white, the owner's pick, Dec 1, 2026) and the border's pattern used as a backdrop (SMW-20).
@@ -99,7 +101,7 @@ The sea and the level's background are taken from the game's video memory when i
   - **Rooms that aren't a line** (ghost house loops, rooms Mario leaves by a door in the middle): the strip still shows only where he is along the room.
 - SMW-17: the run meter. A number the game hides, in Super Mario Bros. 3's layout.
 - SMW-18: Yoshi's mouth. The fire is RetroDS applying the game's own test before the game does (the game decides it as Yoshi spits); the wings and the stomp are the game's own flags.
-- SMW-19: boss hits. Counts the game keeps but never shows.
+- SMW-21: the game screen's status bar left out of the picture by a renderer patch (the player's choice, off by default).
 
 ## Decided by the owner (Dec 2, 2026: the redesign)
 
@@ -110,7 +112,7 @@ The sea and the level's background are taken from the game's video memory when i
 5. The reserve item off the second screen (later, Dec 2): the game screen's own box shows it and Select drops it; SMW-9 and SMW-11 retired, SMW-12 stands (the game screen untouched). The panels re-arranged as three, one under the other.
 6. The level's background moves with the game's camera (Game's own, SMW-20); Mario on the strip faces as he does in the game (SMW-10).
 7. Later, Dec 2: the panels labelled, by the nine worlds as players know them (SMW-5: the one hand-written table, the USA game's); the overworld page scrolls, with an arrow that says so (SMW-7); the map Mario is on last; other maps' level tiles from the copy kept when their own map was shown (SMW-4).
-8. Later, Dec 2: boss hits dropped (SMW-19); a tap on a level shows its name, the tap for the settings gone (SMW-7, 20); the goal posts without their ground, the tape across them (SMW-10); the logo cut out on black (SMW-13). Game's own taken off the backdrop's choices, the pattern with black panels the default (SMW-20). The next level shown as a hint, dark, in the world Mario is in (SMW-3); a world's levels in the order the game's exits open them (SMW-5: Donut Plains had the Ghost House before 2). Mario on the strip with his power-up, and Yoshi when he rides (SMW-10).
+8. Later, Dec 2: the game screen's status bar can be hidden, the level page's status showing all of it (SMW-21, through the bsnes patch: the owner's call, against decision 4). Boss hits dropped (SMW-19); a tap on a level shows its name, the tap for the settings gone (SMW-7, 20); the goal posts without their ground, the tape across them (SMW-10); the logo cut out on black (SMW-13). Game's own taken off the backdrop's choices, the pattern with black panels the default (SMW-20). The next level shown as a hint, dark, in the world Mario is in (SMW-3); a world's levels in the order the game's exits open them (SMW-5: Donut Plains had the Ghost House before 2). Mario on the strip with his power-up, and Yoshi when he rides (SMW-10).
 9. After playing on the Duo: the status is the game's own status bar, every number where it is on the game screen (SMW-8); the panels show the backdrop outside their rounded corners; the maps rest at a row's top (SMW-7); Mode 7 boss rooms show the back area colour (SMW-20); the second screen's redraw no longer waits a frame when it's cheap (it moved at half the game's rate).
 
 ## Decided by the owner (Dec 1, 2026, after step 1)

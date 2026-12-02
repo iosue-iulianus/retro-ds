@@ -139,6 +139,11 @@ design is in `docs/custom-assets.md`.
    screens), custom asset mode, the logo. No renderer patches (GBA DS's
    `emu_hud_*`, `emu_hide_*`, `SpriteRule`); covering a piece of the game
    screen (Super Metroid's mini-map) is a frontend draw, listed per game.
+   One exception, the owner's (Dec 2, 2026): RetroDS's bsnes patch has
+   `retrods_hide` (`emu_hide`), which leaves layer 3 out of the picture's
+   first lines and one sprite at a place, for Super Mario World's status
+   bar when the player hides it (SMW-21, off by default; the game itself
+   untouched).
 5. **Framebuffer size is a runtime value:** 256x224 normally, 512 wide in
    hi-res, 239 lines with overscan. Nothing new may assume a fixed size
    (`GBA_W` / `GBA_H` are being retired).

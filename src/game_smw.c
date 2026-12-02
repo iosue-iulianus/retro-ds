@@ -46,6 +46,7 @@ static bool bgDirty, bgShown;
 static uint32_t bgHash;
 static int bgU, bgV;       /* where the page's top left is on it */
 static int room = -1;
+static int hidden = -1;     /* SMW-21: what the core was last told (-1: nothing yet) */
 /* SMW-7: a level tapped on the maps: its name in the tab for a while */
 static int tapLevel;
 static uint64_t tapUntil;      /* the room seen loading ($17BB in mode $11), -1 none */
@@ -150,6 +151,8 @@ void mw_free(void) {
 	scroll = target = 0;
 	lastMode = -1;
 	room = -1;
+	if (hidden > 0) emu_hide(&emu, 0, -1, -1);
+	hidden = -1;
 	stepT = 0;
 	enteredDirty = false;
 }
@@ -185,6 +188,7 @@ static SmwLook look_now(void) {
 	/* (Game's own isn't offered for now: a setting saved as it, or anything else, is the pattern) */
 	l.back = !strcmp(b, "sea") ? SMW_BACK_SEA : !strcmp(b, "black") ? SMW_BACK_BLACK : SMW_BACK_PATTERN;
 	l.cream = !strcmp(cfg->smwPanels, "cream");
+	l.hideStatus = cfg->smwHideStatus;
 	return l;
 }
 
@@ -297,6 +301,11 @@ void mw_tick(void) {
 		record_save();
 	}
 	lastMode = now.mode;
+	/* SMW-21: the game screen's status bar (its layer 3 above line 37, the
+	 * item in its box at $78, 15) left out of the picture in a level, when
+	 * the player asks and the second screen shows it; drawn everywhere else */
+	int hide = cfg->smwHideStatus && now.mode == 0x14 && nScreens == 2;
+	if (hide != hidden) hidden = hide, emu_hide(&emu, hide ? 37 : 0, hide ? 0x78 : -1, hide ? 0x0F : -1);
 	if (nScreens != 2) return;
 	bool art = smw_art(mw, v, w);
 	/* SMW-1: the collection page on the overworld, the level page in a

@@ -19,6 +19,8 @@
  *   save NAME / load NAME  OUTDIR/NAME.state (a path with '/' as it is;
  *                          loading also takes RetroArch state files)
  *   peek ADDR [LEN]        print LEN bytes (hex SNES address: 7E0998)
+ *   hide LINES X Y         SNES (the bsnes patch): layer 3 left out of the
+ *                          first LINES lines, the sprite at (X, Y) (hex) too
  *   poke ADDR LEN VAL      write 1 or 2 bytes
  *   dumpram NAME           OUTDIR/NAME.ram: the 128 KB of work RAM
  *   dumpvram NAME          OUTDIR/NAME.vram: the 64 KB of video RAM
@@ -930,6 +932,9 @@ int main(int argc, char** argv) {
 			smw_cmd(e, rom, s1, s2, s3, s4);
 		} else if (!strcmp(cmd, "smmap")) {
 			smmap_cmd(e, rom, s1, s2, s3);
+		} else if (!strcmp(cmd, "hide")) {
+			int x = *s2 ? (int) strtol(s2, NULL, 16) : -1, y = *s3 ? (int) strtol(s3, NULL, 16) : -1;
+			printf("hide %d lines, sprite %d,%d: %s\n", atoi(s1), x, y, emu_hide(e, atoi(s1), x, y) ? "ok" : "the core can't");
 		} else if (!strcmp(cmd, "shot")) {
 			shot(e, s1);
 		} else if (!strcmp(cmd, "save") || !strcmp(cmd, "load")) {
