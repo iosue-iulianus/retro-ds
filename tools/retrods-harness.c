@@ -22,6 +22,9 @@
  *   hide LINES X Y         SNES (the bsnes patch): layer 3 left out of the
  *                          first LINES lines, the sprite at (X, Y) (hex) too
  *   poke ADDR LEN VAL      write 1 or 2 bytes
+ *   sram OFFSET VAL        write a byte of the battery save's memory (hex), as
+ *                          the game saving would (its file is written as the app
+ *                          writes it: checked each 30 frames, and on closing)
  *   dumpram NAME           OUTDIR/NAME.ram: the 128 KB of work RAM
  *   dumpvram NAME          OUTDIR/NAME.vram: the 64 KB of video RAM
  *   copy                   A's state into B (timed)
@@ -956,6 +959,12 @@ int main(int argc, char** argv) {
 			unsigned v = (unsigned) strtoul(s3, NULL, 16);
 			if (atoi(s2) == 2) emu_write16(e, addr, (uint16_t) v);
 			else emu_write8(e, addr, (uint8_t) v);
+		} else if (!strcmp(cmd, "sram")) {
+			size_t n = 0;
+			uint8_t* m = emu_memory(e, EMU_MEM_SRAM, &n);
+			unsigned off = (unsigned) strtoul(s1, NULL, 16);
+			if (m && off < n) m[off] = (uint8_t) strtoul(s2, NULL, 16);
+			else printf("sram %s: no such byte\n", s1);
 		} else if (!strcmp(cmd, "dumpram") || !strcmp(cmd, "dumpvram")) {
 			bool video = cmd[4] == 'v';
 			char path[1200];
