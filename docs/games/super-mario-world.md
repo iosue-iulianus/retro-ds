@@ -6,8 +6,8 @@
 | Dumps | `B19ED489` "Super Mario World (USA)" (512 KB, no copier header; the ROM SMWDisX's `SMW_U` assembles to) |
 | Profile | `src/profiles.c`: the `B19ED489` entry (the logo; the page is `src/game_smw.c`'s) |
 | Code | `src/smw.c` (the levels, their order and exits from the ROM, their records from the game's memory, the page's drawing), `src/game_smw.c` (the second screen in a play session, the entered record). The Python references: `tools/smw_records.py` (every level's record from the ROM and a save or RAM dump), `tools/smw_save.py` (test saves) |
-| Tests | `scripts/check-games.sh --smw ROM` (`smwlevels`, `smwrows`, `smwpattern`, `smwstatus`, `smwstrip`, `smwdrop`: 16 checks) with the files in `test-data/super-mario-world/` (`harness-*`, made in the harness, Dec 1, 2026); the harness's `smw levels`, `smw list NAME [W H]`, `smw level NAME [W H]` (the look from `RETRODS_SMW_LOOK=backdrop,panels,run`, e.g. `pattern,cream,1`), `smw drop`, `smw enter TL` |
-| Status | Built and checked on the host, Dec 2, 2026: the redesign (SMW-2, 4 to 8, 16, 20): the collection page (totals, a panel for each map with the levels entered as the overworld's own tiles, Mario on his), the level page (the progress strip with the midway gate and goal posts, this visit's Dragon Coins, the reserve box at twice its size and its tap, the status in the status bar's fonts, the run meter), the three settings on the Look page. Rules only: Yoshi's mouth, boss hits (SMW-18, 19) and the falling item (SMW-11) |
+| Tests | `scripts/check-games.sh --smw ROM` (`smwlevels`, `smwrows`, `smwpattern`, `smwstatus`, `smwstrip`: 13 checks) with the files in `test-data/super-mario-world/` (`harness-*`, made in the harness, Dec 1, 2026); the harness's `smw levels`, `smw list NAME [W H]`, `smw level NAME [W H]` (the look from `RETRODS_SMW_LOOK=backdrop,panels,run`, e.g. `pattern,cream,1`), `smw enter TL` |
+| Status | Built and checked on the host, Dec 2, 2026: the redesign (SMW-2, 4 to 8, 16, 20): the collection page (totals, a panel for each map with the levels entered as the overworld's own tiles, Mario on his), the level page (the progress strip with the midway gate and goal posts and Mario turned as he faces, this visit's Dragon Coins, the status in the status bar's fonts, the run meter) over the level's own background moving with the game, the three settings on the Look page. Rules only: Yoshi's mouth, boss hits (SMW-18, 19). Retired: the reserve tap and the falling item (SMW-9, 11) |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -49,13 +49,13 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 **SMW-7. The page follows Mario.** On the overworld Mario stands, as the game draws him, on the level he's standing on, and the page scrolls to the panel of the map he's on, drawn wide (SMW-5). A drag scrolls the panels freely, at the screen's refresh rate; they glide back when Mario moves to another level. A tap does nothing.
 
-**SMW-8. The level page.** In a level, the same tabs as SMW-2 (the level's name, MARIO and the lives) over three panels in the same style: the progress strip (SMW-10) with the level's exit marks at its end (SMW-4's star and key, dark until found: this is SMW-16's mark); the Dragon Coins of this visit, five of the game's own big coin, lit as the status bar counts them (`$1422`), dark until taken, beside the reserve item box at twice its size, the game's own box with its item (SMW-9); and the status, set again in the status bar's own fonts: the run meter (SMW-17), the bonus stars, the coins, the score and the time. Yoshi (SMW-18) and a boss's hits (SMW-19) take a place of their own when they apply. The backdrop and the panels as the player chose (SMW-20). It stays through pipes, doors, castle rooms and boss rooms.
+**SMW-8. The level page.** In a level, the same tabs as SMW-2 (the level's name, MARIO and the lives) over three panels in the same style, one under the other: the progress strip (SMW-10) with the level's exit marks at its end (SMW-4's star and key, dark until found: this is SMW-16's mark); the Dragon Coins of this visit, five of the game's own big coin, lit as the status bar counts them (`$1422`), dark until taken; and the status, set again in the status bar's own fonts: the run meter (SMW-17), the bonus stars, the coins, the score and the time. The reserve item isn't on the page: the game screen's own box shows it, and Select drops it there (the owner, Dec 2, 2026). Yoshi (SMW-18) and a boss's hits (SMW-19) take a place of their own when they apply. The backdrop and the panels as the player chose (SMW-20). It stays through pipes, doors, castle rooms and boss rooms.
 
-**SMW-9. Tap the reserve box to drop the item.** A tap on the reserve item box presses the game's Select for one frame, and the game drops the item itself. Only where Select would do it: in a level, not paused, no message box, with an item in the box. RetroDS writes nothing to the game for this, so it also works in RetroAchievements hardcore.
+**SMW-9. Tap the reserve box to drop the item.** *Retired, Dec 2, 2026: the reserve item came off the second screen (SMW-8); the game screen's own box and Select are the way to it.*
 
-**SMW-10. The progress strip.** On the level page, one line from the room's start to its end with Mario as the game draws him now standing on it, the midway gate where the room has one (the game's own posts, with their tape until Mario has passed it, as the game takes the tape away), and the goal posts where the room ends in a goal tape. Drawn only from the game's own tiles. Horizontal rooms run left to right by Mario's X; vertical rooms run left to right too, from the room's bottom to its top, by his Y. What it can't do is listed under "Exceptions". *Exception (Philosophy 9): the game never had this.*
+**SMW-10. The progress strip.** On the level page, one line from the room's start to its end with Mario as the game draws him now standing on it, turned the way he faces in the game (`$76`), the midway gate where the room has one (the game's own posts, with their tape until Mario has passed it, as the game takes the tape away), and the goal posts where the room ends in a goal tape. Drawn only from the game's own tiles. Horizontal rooms run left to right by Mario's X; vertical rooms run left to right too, from the room's bottom to its top, by his Y. What it can't do is listed under "Exceptions". *Exception (Philosophy 9): the game never had this.*
 
-**SMW-11. The item falls across the gap.** *(Stretch, after the rest works on the Duo.)* When a tap drops the item, RetroDS's picture of it falls out of the second screen's box toward the game screen, timed so it leaves the second screen as the game's own item appears under the game screen's box. Only RetroDS's picture moves; the game drops its item by itself.
+**SMW-11. The item falls across the gap.** *Retired, Dec 2, 2026, with SMW-9: no item on the second screen.*
 
 **SMW-12. The game screen is the game's.** Nothing on it is covered, hidden or moved: the status bar, the reserve box and message boxes stay where the game draws them. The same numbers are on both screens.
 
@@ -75,17 +75,17 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 **SMW-20. The second screen's settings.** Three rows on the pause menu's Look page, shown only while Super Mario World is played and kept for this game (`states/<game>.cfg`); the second screen follows each change at once, under the open menu:
 
-- **Second screen backdrop:** *Game's own* (the default: in a level, the level's own background, its layer 2 and colours as the game shows them now; on the overworld, the overworld's sea), *Sea* (the overworld's sea on both pages), *Pattern* (the overworld border's beige pattern of stars, flowers and mushrooms), *Black*.
+- **Second screen backdrop:** *Game's own* (the default: in a level, the level's own background, its layer 2 and colours as the game shows them now, moving with the game's own camera for layer 2 (`$1E`, `$20`) so the page shows the band the game screen shows, the page's middle on the game screen's, kept inside a horizontal level's 27 rows; on the overworld, the overworld's sea), *Sea* (the overworld's sea on both pages), *Pattern* (the overworld border's beige pattern of stars, flowers and mushrooms), *Black*.
 - **Second screen panels:** *Black* (the default) or *Cream* (the overworld border's beige, two fifths of the way to white). On cream, the lines drawn in white on black (the progress strip, the paths) are drawn in black and in the overworld's path brown.
 - **Run meter:** *On* (the default) or *Off* (SMW-17).
 
-The sea and the level's background are taken from the game's video memory when it shows them; until the sea has been seen once (a state loaded in a level), the page shows black in its place. *(The owner, Dec 2, 2026.)*
+The sea and the level's background are taken from the game's video memory when it shows them (the sea: the overworld's commonest 16 x 16 of the sea's blue, on Yoshi's Island's map or the main map, repeated); until the sea has been seen once (a state loaded in a level), the page shows black in its place. *(The owner, Dec 2, 2026.)*
 
 ## Exceptions
 
 - SMW-2: a screen the game never had, laid out like New Super Mario Bros.' lower screen, made only from the game's art and records. Two choices the player can make aren't the game's: the cream inside the panels (the border's beige two fifths of the way to white, the owner's pick, Dec 1, 2026) and the border's pattern used as a backdrop (SMW-20).
 - SMW-3: the "entered" record is RetroDS's own, not the game's. It decides only which rows are listed; every mark on a row is the game's.
-- SMW-9: touch that plays the game (a button press), for one thing the player would otherwise take a thumb off the pad for.
+- SMW-9 (retired Dec 2, 2026): was touch that played the game (a button press).
 - SMW-10: the progress strip. What it can't do, by what the ROM's level data says (211 rooms reached from 79 levels):
   - **It shows one room at a time.** A level is a chain of rooms joined by pipes and doors; the strip is the room Mario is in. In 20 levels the goal tape is in a later room than the one the level starts in (Donut Plains 2, Butter Bridge 1, Yoshi's Island 4, every ghost house...): their first room shows no goal posts.
   - **Goal posts only for a goal tape in the room** (37 levels start in such a room; 57 have one somewhere). Castles, fortresses, switch palaces and the Sunken Ghost Ship end in a boss, a switch or a sphere: no posts, Mario and the midway only.
@@ -103,7 +103,8 @@ The sea and the level's background are taken from the game's video memory when i
 2. Dragon Coins are shown even though the game doesn't save them: five big ones for this visit on the level page, and on the overworld a level's icon once all five were taken (SMW-4, 8). This replaces decision 1 below for Dragon Coins.
 3. The backdrop and the panels are the player's to mix (SMW-20): the level's own background (the overworld's sea on the map) by default, the sea, the old pattern or black; black or cream panels. The map itself as a backdrop was tried and dropped.
 4. Settings on the pause menu's Look page, as rows only Super Mario World shows (SMW-20).
-5. Still open: the reserve item seen only on the second screen, hidden in the game screen's box until it drops (asked Dec 2). Hiding it needs the core to leave out one sprite, against decision 4 of CLAUDE.md and SMW-12; until the owner decides, SMW-12 stands and the game screen is untouched.
+5. The reserve item off the second screen (later, Dec 2): the game screen's own box shows it and Select drops it; SMW-9 and SMW-11 retired, SMW-12 stands (the game screen untouched). The panels re-arranged as three, one under the other.
+6. The level's background moves with the game's camera (Game's own, SMW-20); Mario on the strip faces as he does in the game (SMW-10).
 
 ## Decided by the owner (Dec 1, 2026, after step 1)
 
@@ -124,7 +125,6 @@ The sea and the level's background are taken from the game's video memory when i
 
 ## Decisions for the owner
 
-1. **The reserve item on the game screen** (above, Dec 2, 5): hide it there until it drops (a core change that leaves out one sprite), or leave the game screen as it is?
 2. **The logo's sky** (SMW-13): acceptable for now?
 
 ## Layout

@@ -55,8 +55,8 @@ after the owner's review, New Super Mario Bros.' lower screen in the
 game's own pieces (`src/smw.c`, `game_smw.c`): the collection page (the
 totals, a panel for each map with its levels entered as the overworld's
 own tiles, Mario on his), the level page (the progress strip, this visit's
-Dragon Coins, the reserve box whose tap presses Select, the status in the
-status bar's fonts, the run meter), the backdrop and panels the player's
+Dragon Coins, the status in the status bar's fonts, the run meter, over
+the level's own background moving with the game), the backdrop and panels the player's
 to choose on the Look page (SMW-20); all read from the ROM and the game's
 memory, no table of the game's levels; `check-games.sh --smw`. Yoshi and
 bosses (SMW-18, 19) are rules only.

@@ -2,8 +2,9 @@
  * 17, 20, docs/games/super-mario-world.md): on the overworld, the
  * collection page: the totals and a panel for each map with the levels
  * entered, Mario on his; in a level, the level page: the progress strip,
- * this visit's Dragon Coins, the reserve box (a tap presses the game's
- * Select: SMW-9), the status; src/smw.c reads the game and draws them.
+ * this visit's Dragon Coins, the status, over the level's own background
+ * moving with the game's camera (SMW-20); src/smw.c reads the game and
+ * draws them.
  * Nothing is written to the game. RetroDS's one record of its own, which
  * levels the player went into (SMW-3), is kept here: beside the battery
  * save and in save states, never in the save. */
@@ -24,9 +25,6 @@ static SmwMaps maps;
 static int pageW, pageH;   /* the page, the game's pixels */
 static bool inLevel;       /* the page up is the level page (SMW-8) */
 static uint32_t pageHash;  /* what the page was drawn from */
-static bool pendingDrop;   /* SMW-9: a tap on the reserve box, for the next frame's keys */
-static bool tapOk;
-static int tapX0, tapY0;
 static int scale;          /* screen pixels to one of the game's */
 static uint32_t *pagePx, *mapsPx;
 static int mapsCap;        /* rows mapsPx holds */
@@ -36,6 +34,12 @@ static SDL_Texture *pageTex[2], *mapsTex[2], *marioTex[2];
 static int pageTexW, pageTexH, mapsTexW, mapsTexH;
 static bool pageDirty, mapsDirty, marioDirty;
 static bool composed;
+/* SMW-20's Game's own in a level: the level's background, its own picture under the page */
+static uint32_t* bgPx;
+static SDL_Texture* bgTex[2];
+static bool bgDirty, bgShown;
+static uint32_t bgHash;
+static int bgU, bgV;       /* where the page's top left is on it */
 static int room = -1;      /* the room seen loading ($17BB in mode $11), -1 none */
 
 /* SMW-3: the levels RetroDS saw the player go into, a bit a translevel,
@@ -119,13 +123,17 @@ void mw_free(void) {
 	ui_free_image(pageTex);
 	ui_free_image(mapsTex);
 	ui_free_image(marioTex);
+	ui_free_image(bgTex);
 	free(pagePx);
 	free(mapsPx);
+	free(bgPx);
 	pagePx = mapsPx = NULL;
+	bgPx = NULL;
+	bgHash = 0, bgShown = false;
 	mapsCap = 0;
 	smw_free(mw);
 	mw = NULL;
-	shown = composed = user = drag = inLevel = pendingDrop = false;
+	shown = composed = user = drag = inLevel = false;
 	pageHash = 0;
 	nRows = 0;
 	scroll = target = 0;
@@ -139,7 +147,9 @@ void mw_textures(void) {
 	ui_free_image(pageTex);
 	ui_free_image(mapsTex);
 	ui_free_image(marioTex);
+	ui_free_image(bgTex);
 	pageDirty = mapsDirty = marioDirty = composed;
+	bgDirty = bgPx != NULL;
 }
 
 void mw_settings_changed(void) {
@@ -279,8 +289,7 @@ void mw_tick(void) {
 	SmwRow r[SMW_TILES + 8];
 	int n = 0;
 	if (inLevel) {
-		hsh = fnv(hsh, v + 0x6000, 0x2000);
-		hsh = fnv(hsh, w + 0x0701, 0x202);
+		hsh = fnv(hsh, w + 0x0701, 0x202); /* (the coins' and posts' colours) */
 	} else {
 		n = smw_rows(mw, w, entered[now.file], r, SMW_TILES + 8);
 		hsh = fnv(hsh, r, (size_t) n * sizeof *r);
@@ -308,6 +317,19 @@ void mw_tick(void) {
 		}
 		pageDirty = true;
 	}
+	/* SMW-20: the level's own background, drawn again when the game changes
+	 * it or its colours, placed each frame where the game's camera has it */
+	bgShown = inLevel && look.back == SMW_BACK_GAME;
+	if (bgShown) {
+		if (!bgPx) bgPx = malloc((size_t) SMW_BG * SMW_BG * 4), bgHash = 0;
+		uint32_t bh = fnv(fnv(2166136261u, v + 0x6000, 0x2000), w + 0x0701, 0x202);
+		if (bgPx && bh != bgHash) {
+			bgHash = bh;
+			smw_draw_background(mw, v, w, bgPx);
+			bgDirty = true;
+		}
+		smw_background_place(w, pageW, pageH, &bgU, &bgV);
+	}
 	/* Mario as the game draws him now: on his level, or on the strip */
 	uint32_t m[16 * 32];
 	smw_draw_mario(mw, v, w, m);
@@ -331,35 +353,15 @@ int mw_touch(const Pointer* p) {
 	if (p->kind == 1) {
 		drag = true;
 		dragY0 = p->y, dragScroll0 = scroll;
-		tapOk = true, tapX0 = p->x, tapY0 = p->y;
 	} else if (drag && (p->kind == 3 || p->kind == 2)) {
 		if (!inLevel) {
 			float to = dragScroll0 - (float) (p->y - dragY0) / (float) scale;
 			scroll = SDL_clamp(to, 0.0f, max_scroll());
 			if (abs(p->y - dragY0) > scale * 2) user = true, userLevel = st.translevel, target = scroll;
 		}
-		if (abs(p->y - tapY0) > scale * 4 || abs(p->x - tapX0) > scale * 4) tapOk = false;
-		if (p->kind == 2) {
-			drag = false;
-			/* SMW-9: a tap on the reserve box drops the item */
-			if (tapOk && inLevel) {
-				SDL_Rect r = screens[s].rect;
-				int px = (p->x - (r.w - pageW * scale) / 2) / scale, py = (p->y - (r.h - pageH * scale) / 2) / scale;
-				if (px >= llay.tapX && px < llay.tapX + llay.tapW && py >= llay.tapY && py < llay.tapY + llay.tapH) pendingDrop = true;
-			}
-		}
+		if (p->kind == 2) drag = false;
 	}
 	return 1;
-}
-
-/* SMW-9: the game's keys, with Select pressed for the frame after a tap
- * on the reserve box, where Select would drop the item (in a level, not
- * paused, no message, an item in the box). Nothing is written. */
-uint32_t mw_keys(uint32_t keys) {
-	if (!mw || !pendingDrop) return keys;
-	pendingDrop = false;
-	if (smw_can_drop(&st) && inLevel && shown) keys |= K_SELECT;
-	return keys;
 }
 
 static void texture(SDL_Texture** t, int w, int h, SDL_BlendMode blend, bool* dirty) {
@@ -395,13 +397,27 @@ void draw_mw(int s) {
 	}
 	if (pageTexW != pageW || pageTexH != pageH) ui_free_image(pageTex), pageTexW = pageW, pageTexH = pageH;
 	if (mapsTexW != pageW || mapsTexH != mapsCap) ui_free_image(mapsTex), mapsTexW = pageW, mapsTexH = mapsCap;
-	texture(pageTex, pageW, pageH, SDL_BLENDMODE_NONE, &pageDirty);
+	texture(pageTex, pageW, pageH, SDL_BLENDMODE_BLEND, &pageDirty);
+	if (bgShown && bgPx) texture(bgTex, SMW_BG, SMW_BG, SDL_BLENDMODE_NONE, &bgDirty);
 	if (mapsCap) texture(mapsTex, pageW, mapsCap, SDL_BLENDMODE_BLEND, &mapsDirty);
 	texture(marioTex, 16, 32, SDL_BLENDMODE_BLEND, &marioDirty);
 	upload(pageTex, pagePx, pageW, &pageDirty);
+	if (bgShown && bgPx) upload(bgTex, bgPx, SMW_BG, &bgDirty);
 	if (mapsCap && mapsPx) upload(mapsTex, mapsPx, pageW, &mapsDirty);
 	upload(marioTex, marioPx, 16, &marioDirty);
 	int ox = (r.w - pageW * scale) / 2, oy = (r.h - pageH * scale) / 2;
+	if (bgShown && bgPx) {
+		/* the background round and round: up to four pieces cover the page */
+		for (int y = 0; y < pageH;) {
+			int v = (bgV + y) % SMW_BG, h = SDL_min(pageH - y, SMW_BG - v);
+			for (int x = 0; x < pageW;) {
+				int u = (bgU + x) % SMW_BG, w = SDL_min(pageW - x, SMW_BG - u);
+				ui_image_part(s, bgTex, (SDL_Rect) { u, v, w, h }, (SDL_Rect) { ox + x * scale, oy + y * scale, w * scale, h * scale });
+				x += w;
+			}
+			y += h;
+		}
+	}
 	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Rect) { ox, oy, pageW * scale, pageH * scale });
 	if (inLevel) {
 		if (marioX >= 0)

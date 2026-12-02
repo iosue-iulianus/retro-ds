@@ -74,8 +74,6 @@
  *   smw enter TRANSLEVEL   RetroDS's own record: this level entered (hex)
  *   smw level NAME [W H]   the level page as the second screen shows it
  *                          (NAME.png), and where its pieces are
- *   smw drop               a tap on the reserve box: Select for one frame,
- *                          if the game would take it (SMW-9)
  *   bench [FRAMES]         the M0 measurements (see docs/M0-results.md)
  *   context N              savestate context for both (0 normal,
  *                          1 runahead same instance, 2 same binary)
@@ -188,14 +186,6 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 	size_t n, vn;
 	const uint8_t* w = emu_memory(e, EMU_MEM_WRAM, &n);
 	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
-	if (!strcmp(sub, "drop")) {
-		SmwState st;
-		smw_state(smw, w, &st);
-		bool ok = smw_can_drop(&st);
-		if (ok) frame(e, K_SELECT);
-		printf("smw drop: %s\n", ok ? "Select pressed for a frame" : "not now (no item, paused, a message, or not in a level)");
-		return;
-	}
 	/* SMW-20's choices: RETRODS_SMW_LOOK=backdrop,panels,run (game|sea|pattern|black, black|cream, 1|0) */
 	SmwLook look = { SMW_BACK_GAME, false, true };
 	const char* lk = getenv("RETRODS_SMW_LOOK");
@@ -214,6 +204,19 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 		smw_level_layout(W, H, &l);
 		uint32_t* px = malloc((size_t) W * (size_t) H * 4);
 		smw_draw_level(smw, &l, &st, &look, v, w, px);
+		if (look.back == SMW_BACK_GAME) {
+			/* under the page, the level's own background where the game's camera has it */
+			uint32_t* bg = malloc((size_t) SMW_BG * SMW_BG * 4);
+			int u, vv;
+			smw_draw_background(smw, v, w, bg);
+			smw_background_place(w, W, H, &u, &vv);
+			for (int y = 0; y < H; ++y) {
+				for (int x = 0; x < W; ++x) {
+					if (!px[y * W + x]) px[y * W + x] = bg[((vv + y) % SMW_BG) * SMW_BG + (u + x) % SMW_BG];
+				}
+			}
+			free(bg);
+		}
 		uint32_t mario[16 * 32];
 		int mx, my;
 		smw_draw_mario(smw, v, w, mario);
@@ -224,8 +227,8 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 				}
 			}
 		}
-		printf("smw level %s: translevel %02X lives %d reserve %d secret %d dragon %d coins %d score %d time %d run %d room %X screens %d midway %d goal %d box %d,%d\n", a,
-		       st.translevel, st.lives, st.reserve, st.secretFound, st.dragon, st.coins, st.score, st.time, st.run, st.room, st.screens, st.midway, st.goal, l.boxX, l.boxY);
+		printf("smw level %s: translevel %02X lives %d reserve %d secret %d dragon %d coins %d score %d time %d run %d room %X screens %d midway %d goal %d\n", a,
+		       st.translevel, st.lives, st.reserve, st.secretFound, st.dragon, st.coins, st.score, st.time, st.run, st.room, st.screens, st.midway, st.goal);
 		char path[1200];
 		out_path(path, sizeof path, a, ".png");
 		if (!write_png(path, px, W, H, W)) fprintf(stderr, "can't write %s\n", path);
@@ -233,7 +236,7 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 		return;
 	}
 	if (strcmp(sub, "list")) {
-		fprintf(stderr, "smw: levels, list NAME [W H], level NAME [W H], drop, enter TRANSLEVEL\n");
+		fprintf(stderr, "smw: levels, list NAME [W H], level NAME [W H], enter TRANSLEVEL\n");
 		return;
 	}
 	if (!w || !v || n < 0x20000 || !smw_art(smw, v, w)) {

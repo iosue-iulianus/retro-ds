@@ -49,8 +49,6 @@ Super Mario World:
              them, read by this script on its own
   smwstrip   the progress strip's room, length, midway gate and goal tape
              as smw_records.py reads that room from the ROM
-  smwdrop    a tap on the reserve box leaves the game's memory exactly as
-             a real Select press does; while paused it presses nothing
 """
 import argparse
 import os
@@ -408,27 +406,12 @@ def smw_strip(rom, data, out):
         s, got[0], got[1], got[2], got[3], "" if got == want else "; smw_records.py: %s" % (want,)))
 
 
-def smw_drop(rom, data, out):
-    s = "load %s/super-mario-world/harness-yi2-reserve-mushroom.state" % data
-    lines = [s, "wait 3", "hold SELECT 1", "wait 40", "dumpram select",
-             s, "wait 3", "smw drop", "wait 40", "dumpram tap",
-             s, "wait 3", "tap START", "wait 30", "smw drop", "peek 7E0DC2 1"]
-    text = harness(rom, out, lines, "smwdrop")
-    a = open(os.path.join(out, "select.ram"), "rb").read()
-    b = open(os.path.join(out, "tap.ram"), "rb").read()
-    n = sum(1 for x, y in zip(a, b) if x != y)
-    report("smwdrop", n == 0 and a[0x0DC2] == 0, "a tap against a real Select, 40 frames on: %d bytes of memory differ; the box %s" % (
-        n, "emptied" if a[0x0DC2] == 0 else "still full"))
-    paused = "not now" in text and "peek 7E0DC2: 01" in text
-    report("smwdrop", paused, "paused: %s" % ("nothing pressed, the item kept" if paused else "the tap pressed Select"))
-
-
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
     "smmap": ("sm", sm_map), "smpage": ("sm", sm_page), "smwrites": ("sm", sm_writes),
     "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwpattern": ("smw", smw_pattern),
-    "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwdrop": ("smw", smw_drop),
+    "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip),
 }
 
 

@@ -101,8 +101,7 @@ void mw_tick(void);
 void mw_settings_changed(void);
 bool mw_shown(void);  /* the collection page is up (else the logo, SMW-13) */
 void draw_mw(int s);
-int mw_touch(const Pointer* p); /* SMW-7: a drag scrolls the list; SMW-9: a tap on the reserve box */
-uint32_t mw_keys(uint32_t keys); /* SMW-9: Select pressed for a tap on the reserve box */
+int mw_touch(const Pointer* p); /* SMW-7: a drag scrolls the maps */
 void mw_state_block(Blob* b);
 void mw_state_restore(const uint8_t* d, uint32_t n);
 

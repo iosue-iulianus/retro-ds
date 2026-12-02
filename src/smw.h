@@ -115,8 +115,6 @@ void smw_draw_maps(const Smw* s, const SmwRow* rows, int n, const SmwState* st, 
 typedef struct {
 	int w, h;
 	int oy;                                 /* everything down by this */
-	int boxX, boxY;                         /* the reserve box, 64 x 64 */
-	int tapX, tapY, tapW, tapH;             /* SMW-9: where a tap drops the item */
 	int stripX0, stripX1, stripY;           /* the progress strip's line */
 } SmwLevelLayout;
 void smw_level_layout(int w, int h, SmwLevelLayout* out);
@@ -128,9 +126,13 @@ bool smw_room_info(const Smw* s, int room, int* screens, bool* vertical, int* mi
 /* the room Mario is in (seen loading, else -1: then the level's first
  * room if the game's memory agrees, else none) into st */
 void smw_set_room(const Smw* s, const uint8_t* wram, SmwState* st, int room);
-/* SMW-9: Select would drop the reserve item now */
-bool smw_can_drop(const SmwState* st);
-/* Mario as the game draws him now: 16 x 32 */
+/* SMW-20's Game's own in a level: the level's own background (layer 2)
+ * as the game has it now, SMW_BG x SMW_BG, round and round; and where the
+ * page's top left is on it, the page's middle on the game screen's */
+#define SMW_BG 512
+void smw_draw_background(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
+void smw_background_place(const uint8_t* wram, int w, int h, int* u, int* v);
+/* Mario as the game draws him now, turned as he faces: 16 x 32 */
 void smw_draw_mario(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px16x32);
 
 #endif
