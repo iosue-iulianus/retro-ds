@@ -11,6 +11,7 @@
 
 #define SMW_TILES 96  /* level tiles on the overworld, at most (92 in the USA game) */
 #define SMW_NAME 19   /* tiles of a name the border writes */
+#define SMW_REGIONS 9 /* the worlds the panels are labelled by (SMW-5) */
 #define SMW_ENTERED 12 /* bytes of the entered record: a bit a translevel */
 
 typedef struct Smw Smw;

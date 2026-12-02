@@ -469,7 +469,7 @@ void draw_mw(int s) {
 	ui_clip(s, NULL);
 	/* SMW-7: more to see below, or above: the arrow at the screen's right,
 	 * blinking as the game's menu cursor does */
-	bool more[2] = { scroll < (float) (maps.h - view_h()) - 0.5f, scroll > 0.5f };
+	bool more[2] = { scroll < (float) (maps.h - 8 - view_h()) - 0.5f, scroll > 0.5f }; /* (the 8 under the last panel isn't more) */
 	if (frameCount & 0x18) {
 		for (int d = 0; d < 2; ++d) {
 			if (!more[d]) continue;

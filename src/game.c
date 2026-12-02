@@ -2132,9 +2132,7 @@ static void draw_hint(void) {
 	if (hintShown <= 0) return;
 	int s = ui_touch_screen();
 	float px = ui_px(s);
-	/* (with a game that has settings of its own, SMW-20, the other screen
-	 * opens them: the same box says so) */
-	const char* text = tr(mw && mw_shown() ? N_("Tap the screen for the menu, the other one for this game's settings") : N_("Tap the screen to open the menu"));
+	const char* text = tr(N_("Tap the screen to open the menu"));
 	int cap = px * 7, tw = ui_font_width(TF_BOLD, cap, text);
 	int padX = px * 6, padY = px * 4, ah = px * 6, m = px * 6;
 	SDL_Rect r = screens[s].rect;

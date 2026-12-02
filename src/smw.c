@@ -74,6 +74,33 @@ enum { SP_RED, SP_LIGHT, SP_BOX, SP_YELLOW }; /* StatusBarColors' palettes: MARI
 #define MAX_(a, b) ((a) > (b) ? (a) : (b))
 #define MIN_(a, b) ((a) < (b) ? (a) : (b))
 
+/* ---- the regions (SMW-5): the game's nine worlds as players know them,
+ * each level's (the owner, Dec 2, 2026). The ROM names none of them: this
+ * is the USA game's own table, the one hand-written list of its levels
+ * (a ROM hack would need its own; without one its panels go by map). */
+static const char* const REGION_NAMES[SMW_REGIONS] = {
+	"WORLD 1 YOSHI'S ISLAND", "WORLD 2 DONUT PLAINS", "WORLD 3 VANILLA DOME", "WORLD 4 TWIN BRIDGES",
+	"WORLD 5 FOREST OF ILLUSION", "WORLD 6 CHOCOLATE ISLAND", "WORLD 7 VALLEY OF BOWSER", "STAR WORLD", "SPECIAL ZONE",
+};
+static const struct { uint8_t translevel, region; } USA_REGIONS[] = {
+	{ 0x01, 2 }, { 0x02, 2 }, { 0x04, 1 }, { 0x05, 1 }, { 0x06, 1 }, { 0x07, 1 }, { 0x08, 1 }, { 0x09, 1 },
+	{ 0x0A, 1 }, { 0x0B, 2 }, { 0x0C, 3 }, { 0x0D, 3 }, { 0x0E, 3 }, { 0x0F, 3 }, { 0x10, 3 }, { 0x11, 3 },
+	{ 0x13, 1 }, { 0x14, 0 }, { 0x15, 1 }, { 0x18, 5 }, { 0x1A, 5 }, { 0x1B, 5 }, { 0x1C, 5 }, { 0x1D, 5 },
+	{ 0x1F, 4 }, { 0x20, 4 }, { 0x21, 5 }, { 0x22, 5 }, { 0x23, 5 }, { 0x24, 5 }, { 0x25, 0 }, { 0x26, 0 },
+	{ 0x27, 0 }, { 0x29, 0 }, { 0x2A, 0 }, { 0x2B, 2 }, { 0x2D, 2 }, { 0x2E, 2 }, { 0x2F, 1 }, { 0x33, 6 },
+	{ 0x34, 6 }, { 0x35, 6 }, { 0x37, 6 }, { 0x38, 6 }, { 0x39, 6 }, { 0x3A, 6 }, { 0x3B, 5 }, { 0x3C, 2 },
+	{ 0x3D, 2 }, { 0x3E, 2 }, { 0x3F, 2 }, { 0x40, 2 }, { 0x41, 4 }, { 0x42, 4 }, { 0x43, 4 }, { 0x44, 4 },
+	{ 0x45, 4 }, { 0x46, 4 }, { 0x47, 4 }, { 0x49, 8 }, { 0x4A, 8 }, { 0x4B, 8 }, { 0x4C, 8 }, { 0x4E, 8 },
+	{ 0x4F, 8 }, { 0x50, 8 }, { 0x51, 8 }, { 0x54, 7 }, { 0x56, 7 }, { 0x58, 7 }, { 0x59, 7 }, { 0x5A, 7 },
+};
+/* a level's region; where none is known, its map's (100 + map: no name) */
+static int region_of(const SmwLevel* l) {
+	for (size_t i = 0; i < sizeof USA_REGIONS / sizeof *USA_REGIONS; ++i)
+		if (USA_REGIONS[i].translevel == l->translevel) return USA_REGIONS[i].region;
+	static const int BY_MAP[7] = { 1, 0, 2, 4, 6, 8, 7 }; /* (Yoshi's House, the Top Secret Area: where Mario may stand) */
+	return l->map < 7 ? BY_MAP[l->map] : 100 + l->map;
+}
+
 /* ---- the game's memory */
 #define RAM_MODE 0x0100
 #define RAM_FILE 0x010A
@@ -1152,7 +1179,10 @@ static void level_node(Smw* s, Pic p, const SmwLevel* l, const SmwRow* r, const 
 		int above = (idx & 0xF0) && map16_reaches_up(s, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram) ? idx - 16 : -1;
 		if (above >= 0) map16(s, q, OW_MAP16, wram[RAM_OW_MAP16 + above], vram, wram, 0, 0, 1, false);
 		map16(s, q, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram, wram, 0, 16, 1, false);
-		s->tileOk[i] = true;
+		/* (a level not yet revealed on its map: the game draws nothing there) */
+		bool any = false;
+		for (int j = 0; j < 16 * 32 && !any; ++j) any = t[j] != 0;
+		s->tileOk[i] = any;
 	}
 	if (i >= 0 && i < SMW_TILES && s->tileOk[i]) {
 		for (int j = 0; j < 16 * 32; ++j)
@@ -1190,34 +1220,44 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
                    int w, uint32_t* px, SmwMaps* out) {
 	memset(out, 0, sizeof *out);
 	out->curTop = -1, out->marioX = out->marioY = -1;
-	int curMap = -1;
 	const SmwLevel* here = by_translevel(s, st->translevel);
-	if (here) curMap = here->map;
-	/* the items: the totals, the other maps' panels in their order, and last
-	 * the map Mario is on, wide, so at rest it's at the bottom and nothing
-	 * after it is cut off by the screen's edge (SMW-5, 7) */
-	enum { MAXI = 16 };
-	typedef struct { int first, n, map, x, y, w, h, per, k; } Item;
-	Item it[MAXI];
+	int curRegion = here ? region_of(here) : -1;
+	/* the items: the totals, the other regions' panels in the worlds'
+	 * order, and last the region Mario is in, wide, so at rest it's at the
+	 * bottom and nothing after it is cut off (SMW-5, 7). Each panel has its
+	 * label along its top: EXITS, the world's name. */
+	enum { MAXI = 16, MAXL = 48, LABEL = 12 };
+	typedef struct { int region, n, x, y, w, h, per, k; int row[MAXL]; } Item;
+	static Item it[MAXI];
 	int ni = 0;
-	it[ni++] = (Item) { -1, 0, -1, 0, 0, MIN_(144, w - 32), 84, 0, 1 };
-	for (int i = 0; i < n && ni < MAXI;) {
-		if (rows[i].level < 0) {
-			++i;
-			continue;
+	it[ni++] = (Item) { -1, 0, 0, 0, MIN_(144, w - 32), 84 + LABEL, 0, 1, { 0 } };
+	int regions[MAXI], nr = 0;
+	for (int i = 0; i < n; ++i) {
+		if (rows[i].level < 0) continue;
+		int r = region_of(&s->levels[rows[i].level]), k = 0;
+		while (k < nr && regions[k] != r) ++k;
+		if (k == nr && nr < MAXI - 1) regions[nr++] = r;
+	}
+	for (int a = 1; a < nr; ++a) /* (in the worlds' order) */
+		for (int b = a; b > 0 && regions[b] < regions[b - 1]; --b) {
+			int t = regions[b];
+			regions[b] = regions[b - 1], regions[b - 1] = t;
 		}
-		int j = i;
-		while (j < n && rows[j].level >= 0) ++j;
-		int map = s->levels[rows[i].level].map;
-		bool wide = map == curMap;
-		int k = wide ? 2 : 1, step = wide ? 54 : 40, pw;
-		if (wide) pw = (w - 32) / 8 * 8;
-		else pw = MIN_(((j - i) * step + 16 + 7) / 8 * 8, (w - 32) / 8 * 8);
-		int per = MAX_(1, (pw - 16) / step);
-		int lines = (j - i + per - 1) / per;
-		int lineH = wide ? 96 : 68;
-		it[ni++] = (Item) { i, j - i, map, 0, 0, pw, 16 + lines * lineH, per, k };
-		i = j;
+	for (int g = 0; g < nr && ni < MAXI; ++g) {
+		Item* t = &it[ni];
+		memset(t, 0, sizeof *t);
+		t->region = regions[g];
+		for (int i = 0; i < n && t->n < MAXL; ++i)
+			if (rows[i].level >= 0 && region_of(&s->levels[rows[i].level]) == regions[g]) t->row[t->n++] = i;
+		bool wide = regions[g] == curRegion;
+		int k = wide ? 2 : 1, step = wide ? 54 : 40;
+		const char* label = regions[g] < SMW_REGIONS ? REGION_NAMES[regions[g]] : "";
+		int lw = (int) strlen(label) * 8 + 24;
+		int pw = wide ? (w - 32) / 8 * 8 : MIN_((MAX_(t->n * step + 16, lw) + 7) / 8 * 8, (w - 32) / 8 * 8);
+		t->per = MAX_(1, (pw - 16) / step);
+		int lines = (t->n + t->per - 1) / t->per;
+		t->k = k, t->w = pw, t->h = LABEL + 16 + lines * (wide ? 96 : 68);
+		++ni;
 	}
 	for (int i = 1; i < ni - 1; ++i) {
 		if (it[i].k != 2) continue;
@@ -1248,7 +1288,9 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	for (int i = 0; i < ni; ++i) {
 		int X = it[i].x, Y = it[i].y;
 		panel(s, p, X, Y, it[i].w, it[i].h, look, 1);
-		if (it[i].first < 0) {
+		sb_text(s, p, X + 12, Y + 9, it[i].region < 0 ? "EXITS" : it[i].region < SMW_REGIONS ? REGION_NAMES[it[i].region] : "", SP_YELLOW, 1);
+		Y += LABEL;
+		if (it[i].region < 0) {
 			/* SMW-6: the exits found, the count twice the font's size, and the switch palaces */
 			draw_star(s, p, X + 16, Y + 16, false);
 			char num[8];
@@ -1259,7 +1301,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 			continue;
 		}
 		int k = it[i].k, step = k == 2 ? 54 : 40, lineH = k == 2 ? 96 : 68, per = it[i].per;
-		int x0 = X + 12 + step / 2 - 4, x1 = x0 + (per - 1) * step;
+		int x0 = X + 12 + step / 2 - 4;
 		for (int m = 0; m < it[i].n; ++m) {
 			int line = m / per, pos = m % per;
 			if (line & 1) pos = per - 1 - pos; /* (back the other way) */
@@ -1278,12 +1320,11 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 			int line = m / per, pos = m % per;
 			if (line & 1) pos = per - 1 - pos;
 			int cx = x0 + pos * step, cy = Y + 8 + line * lineH + (k == 2 ? 44 : 26);
-			const SmwRow* r = &rows[it[i].first + m];
+			const SmwRow* r = &rows[it[i].row[m]];
 			const SmwLevel* l = &s->levels[r->level];
 			level_node(s, p, l, r, vram, wram, cx, cy, k, lc);
 			if (k == 2 && l->translevel == st->translevel) out->marioX = cx - 8, out->marioY = cy - 8 * k - 32 + 10;
 		}
-		(void) x1;
 	}
 }
 

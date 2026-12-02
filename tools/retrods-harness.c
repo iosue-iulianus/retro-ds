@@ -291,7 +291,7 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 	}
 	/* SMW-7's arrows where there's more to see */
 	for (int d = 0; d < 2; ++d) {
-		if (d == 0 ? top + view >= m.h : top <= 0) continue;
+		if (d == 0 ? top + view >= m.h - 8 : top <= 0) continue;
 		uint32_t ar[256];
 		smw_draw_arrow(smw, ar, d == 0);
 		int ay = d == 0 ? H - 18 : SMW_MAPS_Y + 2;
