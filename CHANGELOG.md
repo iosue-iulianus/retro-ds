@@ -4,6 +4,27 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
+## v1.1.0 (not released yet)
+
+**Super Mario World** gets its second screen (the USA cartridge).
+
+- **On the overworld:** your exits and switch palaces, and a panel for
+  each world laid out as its paths, with the levels you've been to as the
+  overworld's own tiles. Secret paths branch off as you find them. Tap a
+  level for its name.
+- **In a level:** a progress bar with Mario (and Yoshi) on it, the
+  midway gate, the goal posts or what ends the room (a door, the boss
+  door, a keyhole), this visit's Dragon Coins, the run meter, and the
+  game's own status bar.
+- **This game** in the pause menu: the second screen's backdrop and
+  panels, the run meter, and the game screen's status bar. Hide it to see
+  the level to the top of the screen; Select then drops your reserve
+  item from the second screen down into the game.
+- **Battery saves:** closing a game right after the game saved could
+  put the older save back. The newest is now always the one kept.
+- Translations: the new settings, and a few older lines that were still
+  in English.
+
 ## v1.0.2 (November 28, 2026)
 
 A bugfix release.

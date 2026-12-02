@@ -50,16 +50,20 @@ owner's decisions and the questions to settle first. Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
 ALTTP-17, retired).
 **Super Mario World** (branch `smw`, `docs/games/super-mario-world.md`,
-the handoff beside the repo, `handoff-smw.md`): redesigned Dec 2, 2026
-after the owner's review, New Super Mario Bros.' lower screen in the
-game's own pieces (`src/smw.c`, `game_smw.c`): the collection page (the
-totals, a panel for each map with its levels entered as the overworld's
-own tiles, Mario on his), the level page (the progress strip, this visit's
-Dragon Coins, the status in the status bar's fonts, the run meter, over
-the level's own background moving with the game), the backdrop and panels the player's
-to choose on the Look page (SMW-20); all read from the ROM and the game's
-memory, no table of the game's levels; `check-games.sh --smw`. Yoshi and
-bosses (SMW-18, 19) are rules only.
+the handoff beside the repo, `handoff-smw.md`; for v1.1): New Super Mario
+Bros.' lower screen in the game's own pieces (`src/smw.c`, `game_smw.c`),
+tried on the Duo through Dec 2, 2026: the collection page (the totals, a
+panel for each world laid out as its paths, branches on rows of their own
+once found, from `USA_PATHS`, the levels entered as the overworld's own
+tiles, Mario on his), the level page (the progress strip with what ends the
+room, Mario and Yoshi as the game draws them, this visit's Dragon Coins
+with the run meter, the status at the game screen's size), the item falling
+from the second screen into the game's (SMW-11, Select held back a moment)
+and the game screen's status bar off on request (SMW-21, `retrods_hide`);
+settings on the pause menu's This game page (SMW-20). Read from the ROM and
+the game's memory; two hand tables (`USA_REGIONS`, `USA_PATHS`), checked
+against the ROM's exits walk; `check-games.sh --smw`. Retired: the reserve
+tap, boss hits, Yoshi's mouth (SMW-9, 19, 18).
 Parked: the 120 Hz map judder (the bottom screen's present
 blocks 6 to 8 ms at 120 Hz). Both games' checks run with
 `scripts/check-games.sh`. Much of `src/` is

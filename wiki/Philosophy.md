@@ -6,7 +6,7 @@ Imagine your favourite Super Nintendo and PlayStation games had been made for a 
 
 What this means in practice:
 
-- **The game screen is the game.** It plays as it did on the console, on your buttons, and shows the game's picture as the console drew it. It changes only where the second screen takes something over: Super Metroid's mini-map is covered because the full map is always on the second screen, and while Symphony of the Night's menu is on the second screen, the game screen shows the game's logo. Each change is listed in the game's rules.
+- **The game screen is the game.** It plays as it did on the console, on your buttons, and shows the game's picture as the console drew it. It changes only where the second screen takes something over: Super Metroid's mini-map is covered because the full map is always on the second screen, while Symphony of the Night's menu is on the second screen, the game screen shows the game's logo, and Super Mario World's status bar can move to the second screen if you choose (it's off by default). Each change is listed in the game's rules.
 - **The second screen is the game's companion.** It shows what the game would have put there: its map, its items, its menu. It's live, and you can touch it.
 - **RetroDS's own screens are separate.** The game list, RetroDS's menu and settings belong to RetroDS, not to the game, and have their own look.
 
@@ -63,8 +63,8 @@ What this means in practice:
 
 - **Reading is how it knows.** Your position, what you've explored and what you carry come from the game, every frame.
 - **Writing only for something you chose.** When a tap changes the game (switching an item in Super Metroid or A Link to the Past), RetroDS writes exactly what the game's own menu would, between frames, and only to the places listed in the game's rules. The game can't tell the difference, and neither can its save.
-- **Better still, press the game's buttons.** Where the game can do it itself, RetroDS presses its buttons instead of writing: Symphony of the Night's menu is opened and closed with the game's own Start and triangle, and nothing in it is ever written.
-- **The game's code runs as it was made.** The emulators are patched only so RetroDS can read the game's memory and video memory; the games themselves are never patched for a second screen.
+- **Better still, press the game's buttons.** Where the game can do it itself, RetroDS presses its buttons instead of writing: Symphony of the Night's menu is opened and closed with the game's own Start and triangle, and nothing in it is ever written. Super Mario World's reserve item drops with the game's own Select, held back a moment while the item falls from the second screen into the game's.
+- **The game's code runs as it was made.** The emulators are patched only so RetroDS can read the game's memory and video memory, and, in one case you choose (Super Mario World's status bar), to leave a piece of the picture out; the games themselves are never patched for a second screen.
 
 ## 7. The best way for each game.
 
