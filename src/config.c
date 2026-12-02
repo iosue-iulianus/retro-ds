@@ -40,7 +40,7 @@ void config_defaults(Config* c) {
 	c->overlayMode = OVM_GENERATED;
 	c->overlays = OVL_OFF; /* (no bezel: on OLED screens the black round the picture is the frame) */
 	c->bezelLogo = true;
-	snprintf(c->smwBackdrop, sizeof c->smwBackdrop, "game");
+	snprintf(c->smwBackdrop, sizeof c->smwBackdrop, "pattern");
 	snprintf(c->smwPanels, sizeof c->smwPanels, "black");
 	c->smwRunMeter = true;
 	strcpy(c->bezelInner, "1A1A1A");
@@ -441,7 +441,8 @@ void config_usage(const char* argv0) {
 
 #define OFFB(f) offsetof(Config, f), sizeof(((Config*) 0)->f)
 #define ARR(a) a, (int) (sizeof(a) / sizeof(a[0]))
-static const SettingChoice chSmwBackdrop[] = { { "game", "Game's own", 0 }, { "sea", "Sea", 0 }, { "pattern", "Pattern", 0 }, { "black", "Black", 0 } };
+/* (Game's own, the level's background moving with it, isn't offered for now: the owner, Dec 2, 2026) */
+static const SettingChoice chSmwBackdrop[] = { { "pattern", "Pattern", 0 }, { "sea", "Sea", 0 }, { "black", "Black", 0 } };
 static const SettingChoice chSmwPanels[] = { { "black", "Black", 0 }, { "cream", "Cream", 0 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
 static const SettingChoice chAccent[] = {
@@ -496,7 +497,7 @@ static const Setting settingsTable[] = {
 	{ "bezel_logo", "Bezel logo", SF_BOOL, OFFB(bezelLogo), ARR(chOnOff), 0, 0, 0, NULL, "The RetroDS logo in the generated bezel." },
 	{ "show_fps", "Show FPS", SF_BOOL, OFFB(showFps), ARR(chOnOff), 0, 0, 0, NULL, "Frames a second above the game, all the time." },
 
-	{ "smw_backdrop", "Second screen backdrop", SF_STR, OFFB(smwBackdrop), ARR(chSmwBackdrop), 0, 0, 0, NULL, "Behind the second screen's panels: the level's own background (the sea on the map), the sea, the map's border pattern, or black." },
+	{ "smw_backdrop", "Second screen backdrop", SF_STR, OFFB(smwBackdrop), ARR(chSmwBackdrop), 0, 0, 0, NULL, "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black." },
 	{ "smw_panels", "Second screen panels", SF_STR, OFFB(smwPanels), ARR(chSmwPanels), 0, 0, 0, NULL, "Inside the second screen's panels." },
 	{ "smw_run_meter", "Run meter", SF_BOOL, OFFB(smwRunMeter), ARR(chOnOff), 0, 0, 0, NULL, "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it." },
 	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons: dark grey, or light grey like the web player's." },

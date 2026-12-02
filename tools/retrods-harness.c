@@ -187,7 +187,7 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 	const uint8_t* w = emu_memory(e, EMU_MEM_WRAM, &n);
 	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
 	/* SMW-20's choices: RETRODS_SMW_LOOK=backdrop,panels,run (game|sea|pattern|black, black|cream, 1|0) */
-	SmwLook look = { SMW_BACK_GAME, false, true };
+	SmwLook look = { SMW_BACK_PATTERN, false, true }; /* (the app's default) */
 	const char* lk = getenv("RETRODS_SMW_LOOK");
 	if (lk) {
 		look.back = !strncmp(lk, "sea", 3) ? SMW_BACK_SEA : !strncmp(lk, "pattern", 7) ? SMW_BACK_PATTERN : !strncmp(lk, "black", 5) ? SMW_BACK_BLACK : SMW_BACK_GAME;

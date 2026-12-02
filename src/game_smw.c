@@ -177,9 +177,10 @@ bool mw_shown(void) {
 
 /* SMW-20: the player's choices */
 static SmwLook look_now(void) {
-	SmwLook l = { SMW_BACK_GAME, false, cfg->smwRunMeter };
+	SmwLook l = { SMW_BACK_PATTERN, false, cfg->smwRunMeter };
 	const char* b = cfg->smwBackdrop;
-	l.back = !strcmp(b, "sea") ? SMW_BACK_SEA : !strcmp(b, "pattern") ? SMW_BACK_PATTERN : !strcmp(b, "black") ? SMW_BACK_BLACK : SMW_BACK_GAME;
+	/* (Game's own isn't offered for now: a setting saved as it, or anything else, is the pattern) */
+	l.back = !strcmp(b, "sea") ? SMW_BACK_SEA : !strcmp(b, "black") ? SMW_BACK_BLACK : SMW_BACK_PATTERN;
 	l.cream = !strcmp(cfg->smwPanels, "cream");
 	return l;
 }
