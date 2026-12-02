@@ -241,7 +241,7 @@ static void fit(void) {
 	int w = r.w / k, h = r.h / k;
 	if (k == scale && w == pageW && h == pageH && pagePx) return;
 	scale = k, pageW = w, pageH = h;
-	smw_level_layout(w, h, &llay);
+	smw_level_layout(w, h, 0, &llay); /* (the run meter's width: mw_tick) */
 	free(pagePx);
 	pagePx = malloc((size_t) w * (size_t) h * 4);
 	ui_free_image(pageTex);
@@ -354,14 +354,11 @@ static StatusPlace status_place(void) {
 	int mx = llay.mx, pw = llay.pw;
 	DropGeo d = drop_geo();
 	p.sx = SDL_max(scale, (int) lroundf(d.kx * d.ratio)), p.sy = SDL_max(scale, (int) lroundf(d.k * d.ratio));
-	p.srcX = cfg->smwRunMeter ? 0 : SMW_STATUS_BAR_X;
+	p.srcX = SMW_STATUS_BAR_X; /* (the run meter's with the coins: meter_place) */
 	int gw = SMW_STATUS_W - p.srcX, inner = (pw - 16) * scale; /* (inside the frame, a little room each side) */
 	while (gw * p.sx > inner && p.sx > scale) --p.sx, p.sy = SDL_max(scale, p.sy - 1);
-	/* the bar in the panel's middle, as on the page, unless the run meter
-	 * then won't fit at its left: then the two together in the middle */
-	int left = ox + (mx + 8) * scale, mid = ox + (mx + pw / 2) * scale;
-	p.x = mid - (SMW_STATUS_BAR_X + 112 - p.srcX) * p.sx;
-	if (p.x < left) p.x = mid - gw * p.sx / 2;
+	/* the bar in the panel's middle: its reserve box in the middle */
+	p.x = ox + (mx + pw / 2) * scale - gw * p.sx / 2;
 	p.y = oy + (llay.oy + 184 + 32) * scale - SMW_STATUS_H / 2 * p.sy;
 	return p;
 }
@@ -524,6 +521,12 @@ void mw_tick(void) {
 	if (now.level != inLevel) inLevel = now.level, composed = false, user = false, pageHash = 0;
 	if (now.level) smw_set_room(mw, w, &now, room);
 	SmwLook look = look_now();
+	{
+		/* SMW-17: the run meter at the status's size (status_place), its width in the page's pixels */
+		StatusPlace sp = status_place();
+		int meterW = look.runMeter ? (SMW_METER_W * sp.sx + scale - 1) / scale : 0;
+		if (meterW != llay.meterW) smw_level_layout(pageW, pageH, meterW, &llay);
+	}
 	if (now.translevel != st.translevel && user && now.translevel != userLevel) user = false;
 	/* the page is drawn again when anything it shows changes: the state
 	 * (but where Mario is: he's a picture of his own), the choices, and in a
@@ -535,6 +538,7 @@ void mw_tick(void) {
 	uint32_t hsh = fnv(2166136261u, &h, sizeof h);
 	hsh = fnv(hsh, &tapLevel, sizeof tapLevel);
 	hsh = fnv(hsh, &look, sizeof look);
+	hsh = fnv(hsh, &llay, sizeof llay);
 	SmwRow r[SMW_TILES + 8];
 	int n = 0;
 	if (inLevel) {
@@ -711,6 +715,12 @@ void draw_mw(int s) {
 		upload(statusTex, statusPx, SMW_STATUS_W, &statusDirty);
 		ui_image_part(s, statusTex, (SDL_Rect) { sp.srcX, 0, SMW_STATUS_W - sp.srcX, SMW_STATUS_H },
 		              (SDL_Rect) { sp.x, sp.y, (SMW_STATUS_W - sp.srcX) * sp.sx, SMW_STATUS_H * sp.sy });
+		if (llay.meterW) {
+			/* SMW-17: the run meter at the status's size, in the Dragon Coins' panel */
+			int ox = (screens[s].rect.w - pageW * scale) / 2, oy = (screens[s].rect.h - pageH * scale) / 2;
+			ui_image_part(s, statusTex, (SDL_Rect) { 0, SMW_METER_Y, SMW_METER_W, 8 },
+			              (SDL_Rect) { ox + llay.meterCX * scale - SMW_METER_W * sp.sx / 2, oy + llay.meterCY * scale - 4 * sp.sy, SMW_METER_W * sp.sx, 8 * sp.sy });
+		}
 		drop_draw_top(s);
 		return;
 	}

@@ -1593,7 +1593,7 @@ int smw_draw_player(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint
 
 #define LEVEL_H 256 /* the page's pieces from top to bottom */
 
-void smw_level_layout(int w, int h, SmwLevelLayout* l) {
+void smw_level_layout(int w, int h, int meterW, SmwLevelLayout* l) {
 	memset(l, 0, sizeof *l);
 	l->w = w, l->h = h;
 	l->oy = h > LEVEL_H ? (h - LEVEL_H) / 2 : 0;
@@ -1602,6 +1602,11 @@ void smw_level_layout(int w, int h, SmwLevelLayout* l) {
 	l->mx = 8, l->pw = (w - 2 * l->mx) / 8 * 8;
 	/* (36: Mario, 32 either side of his middle, still on the page at the start) */
 	l->stripX0 = 36, l->stripX1 = l->mx + l->pw - 64, l->stripY = l->oy + 40 + 52;
+	/* the Dragon Coins' panel: the run meter and the five coins (48 apart)
+	 * together in its middle, a coin's gap between them (SMW-17) */
+	int coins = 4 * 48 + 16, gap = meterW > 0 ? 32 : 0, start = l->mx + l->pw / 2 - (meterW + gap + coins) / 2;
+	l->meterW = meterW, l->meterCX = start + meterW / 2, l->meterCY = l->oy + 112 + 32;
+	l->coinX = start + meterW + gap;
 }
 
 /* the strip (SMW-10): a room's place, 0 to `len`, on the line */
@@ -1715,6 +1720,13 @@ bool smw_item_pixels(const Smw* s, int reserve, uint32_t* px) {
 }
 
 static void status(const Smw* s, Pic p, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, int bx, int by, int rx);
+/* SMW-17: the run meter, 58 x 8 from (x, y): an arrow each $10, the P at $70 (the take-off) */
+static void run_meter(const Smw* s, Pic p, const SmwState* st, int x, int y) {
+	uint32_t on[4], off[4];
+	for (int i = 0; i < 4; ++i) on[i] = s->sbcol[SP_LIGHT][i], off[i] = i ? dark(on[i]) : 0;
+	for (int i = 0; i < 6; ++i) l3k(s, p, S_ARROW, st->run >= (i + 1) * 0x10 ? on : off, x + i * 8, y, 1, false, false);
+	l3k(s, p, S_P, st->run >= 0x70 ? on : off, x + 50, y, 1, false, false);
+}
 void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
 	Pic p = pic(px, l->w, l->h);
 	backdrop(s, p, look, true, vram, wram);
@@ -1750,17 +1762,18 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 	/* the Dragon Coins of this visit: the game's own big coin, dark until taken */
 	panel(s, p, mx, oy + 112, pw, 64, look, 1);
 	for (int i = 0; i < 5; ++i) {
-		int cx = mx + pw / 2 - 8 + (i - 2) * 48;
+		int cx = l->coinX + i * 48;
 		map16(s, p, MAP16_COMMON, M16_COIN, vram, wram, cx, oy + 128, 1, i >= st->dragon);
 		map16(s, p, MAP16_COMMON, M16_COIN + 1, vram, wram, cx, oy + 144, 1, i >= st->dragon);
 	}
+	if (look->runMeter && !look->statusApart && l->meterW) run_meter(s, p, st, l->meterCX - SMW_METER_W / 2, l->meterCY - 4);
 	/* the status: the game's own status bar as it has it on screen now (its
 	 * layer 3 rows 2 and 3, columns 2 to 29, in its colours), less the
 	 * reserve box (the game screen's own: SMW-8), in the same places; the
 	 * run meter to its left */
 	panel(s, p, mx, oy + 184, pw, 64, look, 1);
 	int bx = mx + pw / 2 - 112, by = oy + 184 + 24;
-	if (!look->statusApart) status(s, p, st, look, vram, wram, bx, by, MAX_(mx + 14, bx - SMW_STATUS_BAR_X));
+	if (!look->statusApart) status(s, p, st, look, vram, wram, bx, by, -1); /* (the run meter: with the coins) */
 }
 
 /* the status's pieces with the game's bar's column 2, row 2 at (bx, by),
@@ -1780,13 +1793,7 @@ static void status(const Smw* s, Pic p, const SmwState* st, const SmwLook* look,
 		}
 	}
 	if (look->hideStatus && st->reserve >= 1 && st->reserve <= 4) item(s, p, st->reserve, bx + SMW_STATUS_ITEM_X - SMW_STATUS_BAR_X, by + SMW_STATUS_ITEM_Y - 8);
-	if (look->runMeter) {
-		/* SMW-17: an arrow each $10, the P at $70 (the take-off) */
-		uint32_t on[4], off[4];
-		for (int i = 0; i < 4; ++i) on[i] = s->sbcol[SP_LIGHT][i], off[i] = i ? dark(on[i]) : 0;
-		for (int i = 0; i < 6; ++i) l3k(s, p, S_ARROW, st->run >= (i + 1) * 0x10 ? on : off, rx + i * 8, by + 4, 1, false, false);
-		l3k(s, p, S_P, st->run >= 0x70 ? on : off, rx + 50, by + 4, 1, false, false);
-	}
+	if (look->runMeter && rx >= 0) run_meter(s, p, st, rx, by + 4);
 }
 void smw_draw_status(const Smw* s, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
 	memset(px, 0, (size_t) SMW_STATUS_W * SMW_STATUS_H * sizeof *px);

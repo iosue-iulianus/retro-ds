@@ -104,9 +104,13 @@ typedef struct {
 	bool hideStatus;    /* SMW-21: the game screen's status bar left out: the reserve box and its item shown here instead */
 	bool statusApart;   /* the level page's status panel left empty: smw_draw_status draws what's in it, to be shown at the game screen's size */
 } SmwLook;
-/* The level page's status (SMW-8): the run meter (SMW-17) at its left
- * (x 0 to 57), the game's status bar's rows 1 to 4, columns 2 to 29 from
- * SMW_STATUS_BAR_X; the reserve item's top left at SMW_STATUS_ITEM_X, Y */
+/* The level page's status (SMW-8): the game's status bar's rows 1 to 4,
+ * columns 2 to 29 from SMW_STATUS_BAR_X; the reserve item's top left at
+ * SMW_STATUS_ITEM_X, Y; and apart, at its left, the run meter (SMW-17):
+ * x 0 to 57, y SMW_METER_Y to + 8, shown in the Dragon Coins' panel round
+ * the layout's meterCX, meterCY */
+#define SMW_METER_W 58
+#define SMW_METER_Y 12
 #define SMW_STATUS_BAR_X 66
 #define SMW_STATUS_W (SMW_STATUS_BAR_X + 224)
 #define SMW_STATUS_H 32
@@ -145,8 +149,12 @@ typedef struct {
 	int oy;                                 /* everything down by this */
 	int stripX0, stripX1, stripY;           /* the progress strip's line */
 	int mx, pw;                             /* the panels' left and width (the screen's length, a little in) */
+	int meterW, meterCX, meterCY;           /* SMW-17: the run meter, in the Dragon Coins' panel: its width (0 none), its middle */
+	int coinX;                              /* the first Dragon Coin's left */
 } SmwLevelLayout;
-void smw_level_layout(int w, int h, SmwLevelLayout* out);
+/* meterW: the run meter's width as shown, in the page's pixels (0: not shown;
+ * SMW_METER_W drawn on the page itself) */
+void smw_level_layout(int w, int h, int meterW, SmwLevelLayout* out);
 void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
 /* SMW-10: where smw_draw_player's picture stands on the strip now (before
  * lifting it by its lowest row); false: no strip */
