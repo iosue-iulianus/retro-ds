@@ -263,14 +263,19 @@ static float max_scroll(void) {
 static float rest(void) {
 	restTop = 0;
 	if (maps.curTop < 0) return 0;
+	/* the highest row of panels from which Mario's world is still all in
+	 * view; his world's own top when it's taller than the view (the worlds
+	 * in their order: his anywhere among them) */
 	int t = maps.curTop + maps.curH - view_h();
 	if (t <= 0) return 0;
+	int r = maps.curTop;
 	for (int i = 0; i < maps.nRows; ++i) {
-		if (maps.rowTop[i] >= t) {
-			t = maps.rowTop[i] - 4;
+		if (maps.rowTop[i] >= t && maps.rowTop[i] <= maps.curTop) {
+			r = maps.rowTop[i];
 			break;
 		}
 	}
+	t = r - 4;
 	/* (past the maps' end if need be: some backdrop under the last panel
 	 * rather than half a panel under the tabs) */
 	restTop = (float) SDL_max(t, 0);

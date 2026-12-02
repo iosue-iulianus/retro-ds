@@ -1563,7 +1563,8 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	/* (each level's place in its panel's grid, SMW-5: gr, gc; the grid's rows and columns in use) */
 	/* (an area: a part of one of the game's maps, its tiles x0..x1, y0..y1, at ox, oy in the panel) */
 	typedef struct { int map, x0, y0, x1, y1, ox, oy; } Area;
-	typedef struct { int region, n, x, y, w, h, na, k; int row[MAXL], px[MAXL], py[MAXL], area[MAXL]; Area ar[4]; } Item;
+	enum { MAXE = 96 };
+	typedef struct { int region, n, x, y, w, h, na, k, ne; int row[MAXL], px[MAXL], py[MAXL], area[MAXL]; Area ar[4]; int16_t ea[MAXE], eb[MAXE], ed[MAXE]; } Item;
 	static Item it[MAXI];
 	int ni = 0;
 	it[ni++] = (Item) { .region = -1, .w = MIN_(144, w - 32), .h = 84 + LABEL };
@@ -1611,44 +1612,84 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		bool wide = regions[g] == curRegion;
 		const char* label = regions[g] < SMW_REGIONS ? REGION_NAMES[regions[g]] : "";
 		int lw = (int) strlen(label) * 8 + 24, full = (w - 32) / 8 * 8;
-		/* each area condensed: its shown levels in the order the map has
-		 * them across and down (each distinct place a column or a row), so
-		 * the shapes stay (the Forest's ring, the bridges on top) without the
-		 * map's empty stretches (the owner, Dec 2, 2026) */
-		int col[MAXL], row[MAXL], acols[4] = { 0 }, arows[4] = { 0 };
+		/* the lines first: two shown levels of an area the game's revealed
+		 * paths join, and the way the path leaves the first (1 across) */
+		t->ne = 0;
 		for (int m = 0; m < t->n; ++m) {
-			const SmwLevel* l = &s->levels[rows[t->row[m]].level];
-			int a2 = 0;
-			while (a2 < t->na - 1 && t->ar[a2].map != l->map) ++a2;
-			t->area[m] = a2;
-		}
-		for (int m = 0; m < t->n; ++m) {
-			const SmwLevel* l = &s->levels[rows[t->row[m]].level];
-			int c = 0, r = 0;
-			for (int o = 0; o < t->n; ++o) { /* (distinct places before this one's, in its area) */
-				if (t->area[o] != t->area[m]) continue;
-				const SmwLevel* lo = &s->levels[rows[t->row[o]].level];
-				bool firstX = true, firstY = true;
-				for (int q = 0; q < o; ++q) {
-					if (t->area[q] != t->area[m]) continue;
-					const SmwLevel* lq = &s->levels[rows[t->row[q]].level];
-					firstX &= lq->x != lo->x, firstY &= lq->y != lo->y;
-				}
-				if (firstX && lo->x < l->x) ++c;
-				if (firstY && lo->y < l->y) ++r;
+			int tiles[MAXL], idx[MAXL], nt = 0;
+			for (int o = 0; o < t->n; ++o) {
+				if (t->area[o] != t->area[m] || o == m) continue;
+				tiles[nt] = s->where[s->levels[rows[t->row[o]].level].translevel], idx[nt++] = o;
 			}
-			col[m] = c, row[m] = r;
-			acols[t->area[m]] = MAX_(acols[t->area[m]], c + 1), arows[t->area[m]] = MAX_(arows[t->area[m]], r + 1);
+			const SmwLevel* a = &s->levels[rows[t->row[m]].level];
+			int to[MAXL], dir[MAXL];
+			int nTo = path_links(s, wram, a->map ? 1 : 0, s->where[a->translevel], tiles, nt, to, dir);
+			for (int e = 0; e < nTo && t->ne < MAXE; ++e) {
+				if (idx[to[e]] < m) continue; /* (each once, from the first) */
+				t->ea[t->ne] = (int16_t) m, t->eb[t->ne] = (int16_t) idx[to[e]], t->ed[t->ne++] = (int16_t) dir[e];
+			}
 		}
+		/* each area condensed (the owner, Dec 2, 2026): the shapes the map
+		 * has, not its distances. A level's row: one below the lowest row of
+		 * a level above it that it's joined to, or above it in its column on
+		 * the map; joined across, the same row. Columns the same way, left to
+		 * right. So a line is a step or two long, however far the map's path
+		 * runs. */
+		int col[MAXL], row[MAXL], acols[4] = { 0 }, arows[4] = { 0 };
+		for (int axis = 0; axis < 2; ++axis) {
+			int* v = axis ? col : row;
+			/* in the map's order along this axis, each from those before it
+			 * only (a ring like the Forest's can't go round for ever) */
+			int ord[MAXL];
+			for (int m = 0; m < t->n; ++m) ord[m] = m;
+			for (int a2 = 1; a2 < t->n; ++a2)
+				for (int b2 = a2; b2 > 0; --b2) {
+					const SmwLevel* l1 = &s->levels[rows[t->row[ord[b2]]].level];
+					const SmwLevel* l0 = &s->levels[rows[t->row[ord[b2 - 1]]].level];
+					if ((axis ? l1->x : l1->y) >= (axis ? l0->x : l0->y)) break;
+					int x2 = ord[b2];
+					ord[b2] = ord[b2 - 1], ord[b2 - 1] = x2;
+				}
+			for (int q = 0; q < t->n; ++q) {
+				int m = ord[q];
+				const SmwLevel* lm = &s->levels[rows[t->row[m]].level];
+				v[m] = 0;
+				for (int q2 = 0; q2 < q; ++q2) {
+					int o = ord[q2];
+					if (t->area[o] != t->area[m]) continue;
+					const SmwLevel* lo = &s->levels[rows[t->row[o]].level];
+					int am = axis ? lm->x : lm->y, ao = axis ? lo->x : lo->y; /* (along this axis) */
+					int bm = axis ? lm->y : lm->x, bo = axis ? lo->y : lo->x; /* (the other) */
+					bool joined = false;
+					for (int e = 0; e < t->ne && !joined; ++e)
+						joined = (t->ea[e] == m && t->eb[e] == o) || (t->ea[e] == o && t->eb[e] == m);
+					/* (joined mostly along this axis: a step on; mostly along the
+					 * other, or level on the map: level with it, the line straight;
+					 * not joined but in line on the map: a step on) */
+					bool along = abs(ao - am) >= abs(bo - bm);
+					if (joined && along && ao < am) v[m] = MAX_(v[m], v[o] + 1);
+					else if (joined) v[m] = MAX_(v[m], v[o]);
+					else if (bo == bm && ao < am) v[m] = MAX_(v[m], v[o] + 1);
+				}
+			}
+		}
+		for (int m = 0; m < t->n; ++m) /* (two on one place: the later a column on) */
+			for (int o = 0; o < m; ++o)
+				if (t->area[o] == t->area[m] && row[o] == row[m] && col[o] == col[m]) ++col[m], o = -1;
+		for (int m = 0; m < t->n; ++m)
+			acols[t->area[m]] = MAX_(acols[t->area[m]], col[m] + 1), arows[t->area[m]] = MAX_(arows[t->area[m]], row[m] + 1);
 		int totalCols = 0, maxRows = 0;
 		for (int a2 = 0; a2 < t->na; ++a2) totalCols += acols[a2], maxRows = MAX_(maxRows, arows[a2]);
 		/* the world Mario's in at twice the size while it's one row that fits */
 		int k = wide && maxRows == 1 && totalCols * 54 + (t->na - 1) * 16 + 16 <= full ? 2 : 1;
-		int step = k == 2 ? 54 : 40, lineH = k == 2 ? 96 : 68;
+		int step = k == 2 ? 54 : 40, lineH = k == 2 ? 96 : 54;
+		int widest = 0;
+		for (int a2 = 0; a2 < t->na; ++a2) widest = MAX_(widest, acols[a2]);
+		if (k == 1 && widest * step > full - 16) step = MAX_(30, (full - 16) / MAX_(1, widest)); /* (a wide one closer) */
 		int cw = 0, ch = 0, rowW = 0, rowY = 0, rowH = 0;
 		for (int a2 = 0; a2 < t->na; ++a2) {
 			Area* A = &t->ar[a2];
-			int aw = acols[a2] * step, ah = arows[a2] * lineH;
+			int aw = acols[a2] * step, ah = (arows[a2] - 1) * lineH + (k == 2 ? 96 : 72); /* (the bottom row's marks inside) */
 			if (rowW && rowW + 16 + aw > full - 16) rowY += rowH + 8, rowW = 0, rowH = 0; /* (another line of areas) */
 			A->ox = rowW ? rowW + 16 : 0, A->oy = rowY;
 			rowW = A->ox + aw, rowH = MAX_(rowH, ah);
@@ -1664,13 +1705,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		t->x = wide; /* (marks the wide one until placed) */
 		++ni;
 	}
-	for (int i = 1; i < ni - 1; ++i) {
-		if (!it[i].x) continue;
-		Item wide = it[i];
-		memmove(&it[i], &it[i + 1], (size_t) (ni - 1 - i) * sizeof *it);
-		it[ni - 1] = wide;
-		break;
-	}
+	/* (the worlds in their numbers' order; the page rests on Mario's: rest in game_smw.c) */
 	/* flowed into rows, a wide panel on a row of its own */
 	int x = 16, y = 4, rowH = 0;
 	bool wideAt[MAXI];
@@ -1709,30 +1744,17 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		}
 		const Item* t = &it[i];
 		int bx = X + 8, by = Y + 4;
-		/* the paths: between two shown levels the game's revealed path tiles
-		 * join (not through another shown one), as a line bent the way the
-		 * path leaves the first */
+		/* the lines (found above): bent the way the path leaves the first */
 		int k = t->k;
-		for (int m = 0; m < t->n; ++m) {
-			int tiles[MAXL], idx[MAXL], nt = 0;
-			for (int o = 0; o < t->n; ++o) {
-				if (t->area[o] != t->area[m] || o == m) continue;
-				tiles[nt] = s->where[s->levels[rows[t->row[o]].level].translevel], idx[nt++] = o;
-			}
-			const SmwLevel* a = &s->levels[rows[t->row[m]].level];
-			int to[MAXL], dir[MAXL];
-			int nTo = path_links(s, wram, a->map ? 1 : 0, s->where[a->translevel], tiles, nt, to, dir);
-			for (int e = 0; e < nTo; ++e) {
-				int o = idx[to[e]];
-				if (o < m) continue; /* (each once, from the first) */
-				int ax = bx + t->px[m], ay = by + t->py[m], ox2 = bx + t->px[o], oy2 = by + t->py[o];
-				if (dir[e]) { /* (across first) */
-					fill(p, MIN_(ax, ox2), ay - k + 1, abs(ox2 - ax) + 1, 2 * k - 1, lc);
-					fill(p, ox2 - k + 1, MIN_(ay, oy2), 2 * k - 1, abs(oy2 - ay) + 1, lc);
-				} else {
-					fill(p, ax - k + 1, MIN_(ay, oy2), 2 * k - 1, abs(oy2 - ay) + 1, lc);
-					fill(p, MIN_(ax, ox2), oy2 - k + 1, abs(ox2 - ax) + 1, 2 * k - 1, lc);
-				}
+		for (int e = 0; e < t->ne; ++e) {
+			int m = t->ea[e], o = t->eb[e];
+			int ax = bx + t->px[m], ay = by + t->py[m], ox2 = bx + t->px[o], oy2 = by + t->py[o];
+			if (t->ed[e]) { /* (across first) */
+				fill(p, MIN_(ax, ox2), ay - k + 1, abs(ox2 - ax) + 1, 2 * k - 1, lc);
+				fill(p, ox2 - k + 1, MIN_(ay, oy2), 2 * k - 1, abs(oy2 - ay) + 1, lc);
+			} else {
+				fill(p, ax - k + 1, MIN_(ay, oy2), 2 * k - 1, abs(oy2 - ay) + 1, lc);
+				fill(p, MIN_(ax, ox2), oy2 - k + 1, abs(ox2 - ax) + 1, 2 * k - 1, lc);
 			}
 		}
 		for (int m = 0; m < t->n; ++m) {
