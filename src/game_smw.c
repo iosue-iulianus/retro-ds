@@ -45,7 +45,10 @@ static SDL_Texture* bgTex[2];
 static bool bgDirty, bgShown;
 static uint32_t bgHash;
 static int bgU, bgV;       /* where the page's top left is on it */
-static int room = -1;      /* the room seen loading ($17BB in mode $11), -1 none */
+static int room = -1;
+/* SMW-7: a level tapped on the maps: its name in the tab for a while */
+static int tapLevel;
+static uint64_t tapUntil;      /* the room seen loading ($17BB in mode $11), -1 none */
 
 /* SMW-3: the levels RetroDS saw the player go into, a bit a translevel,
  * for each of the game's three files */
@@ -314,7 +317,10 @@ void mw_tick(void) {
 	 * level the background and the colours as the game has them now */
 	SmwState h = now;
 	h.x = h.y = 0;
+	if (now.translevel != st.translevel) tapLevel = 0; /* (Mario moved: his level's name again) */
+	if (tapLevel && frameCount >= tapUntil) tapLevel = 0;
 	uint32_t hsh = fnv(2166136261u, &h, sizeof h);
+	hsh = fnv(hsh, &tapLevel, sizeof tapLevel);
 	hsh = fnv(hsh, &look, sizeof look);
 	SmwRow r[SMW_TILES + 8];
 	int n = 0;
@@ -332,7 +338,9 @@ void mw_tick(void) {
 		if (inLevel) {
 			smw_draw_level(mw, &llay, &st, &look, v, w, pagePx);
 		} else {
-			smw_draw_page(mw, pageW, pageH, &st, &look, v, w, pagePx);
+			SmwState named = st;
+			if (tapLevel && frameCount < tapUntil) named.translevel = tapLevel;
+			smw_draw_page(mw, pageW, pageH, &named, &look, v, w, pagePx);
 			memcpy(rows, r, (size_t) n * sizeof *r);
 			nRows = n;
 			smw_draw_maps(mw, rows, nRows, &st, &look, v, w, pageW, NULL, &maps);
@@ -382,8 +390,8 @@ void mw_tick(void) {
 }
 
 /* SMW-7: a drag scrolls the maps, at the screen's own rate; they stay
- * where they were dragged until Mario stands on another level. SMW-20: a
- * tap opens the menu at This game, the game's own settings. */
+ * where they were dragged until Mario stands on another level. A tap on a
+ * level shows its name in the tab. */
 static bool tapOk;
 static int tapX0, tapY0;
 int mw_touch(const Pointer* p) {
@@ -403,7 +411,19 @@ int mw_touch(const Pointer* p) {
 		if (abs(p->y - tapY0) > scale * 4 || abs(p->x - tapX0) > scale * 4) tapOk = false;
 		if (p->kind == 2) {
 			drag = false;
-			if (tapOk) game_open_menu_at("smw_backdrop");
+			/* SMW-7: a tap on a level shows its name in the tab */
+			if (tapOk && !inLevel) {
+				SDL_Rect r = screens[s].rect;
+				int ox = (r.w - pageW * scale) / 2, oy = (r.h - pageH * scale) / 2;
+				int mx = (p->x - ox) / scale, my = (p->y - oy) / scale - SMW_MAPS_Y + (int) lroundf(scroll);
+				for (int i = 0; i < maps.nNodes; ++i) {
+					const SmwNode* nd = &maps.node[i];
+					if (abs(mx - nd->x) <= nd->r && abs(my - nd->y) <= nd->r + 4) {
+						tapLevel = nd->translevel, tapUntil = frameCount + 180, pageHash = 0;
+						break;
+					}
+				}
+			}
 		}
 	}
 	return 1;

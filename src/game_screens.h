@@ -97,8 +97,6 @@ void mw_open(const char* rom);
 void mw_free(void);
 void mw_textures(void);
 void mw_tick(void);
-/* the menu open at a setting's row (game.c) */
-void game_open_menu_at(const char* key);
 /* SMW-20: the second screen's settings changed: draw it again */
 void mw_settings_changed(void);
 bool mw_shown(void);  /* the collection page is up (else the logo, SMW-13) */

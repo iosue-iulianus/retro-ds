@@ -28,6 +28,60 @@ static volatile bool cancelAll;
 
 /* The black round a logo, reached from the box's edge through black,
  * made transparent; black next to the logo (a pixel's outline) kept */
+/* a logo drawn over a picture with dark outlines (SMW-13): what a fill
+ * from the edges reaches over all but dark pixels is the picture behind it:
+ * made black (a letter's hole keeps its bit of sky) */
+static void cut_out(uint8_t* px, int w, int h) {
+	uint8_t* bg = calloc((size_t) w * (size_t) h, 1);
+	int* todo = malloc((size_t) w * (size_t) h * sizeof(int));
+	int n = 0;
+	if (!bg || !todo) {
+		free(bg), free(todo);
+		return;
+	}
+#define DARK(i) (px[(i) * 4] + px[(i) * 4 + 1] + px[(i) * 4 + 2] < 160)
+	/* (each pixel marked as it's put on the list: on it once at most) */
+#define SEED(i) do { int i_ = (i); if (!bg[i_] && !DARK(i_)) bg[i_] = 1, todo[n++] = i_; } while (0)
+	for (int x = 0; x < w; ++x) {
+		SEED(x);
+		SEED((h - 1) * w + x);
+	}
+	for (int y = 0; y < h; ++y) {
+		SEED(y * w);
+		SEED(y * w + w - 1);
+	}
+	while (n) {
+		int i = todo[--n];
+		int x = i % w, y = i / w;
+		if (x > 0) SEED(i - 1);
+		if (x < w - 1) SEED(i + 1);
+		if (y > 0) SEED(i - w);
+		if (y < h - 1) SEED(i + w);
+	}
+#undef SEED
+	/* (and what's left that's a speck on its own, under 30 pixels: a bit of
+	 * the scenery cut off by the box, not a letter) */
+	uint8_t* done = calloc((size_t) w * (size_t) h, 1);
+	for (int i0 = 0; done && i0 < w * h; ++i0) {
+		if (bg[i0] || done[i0]) continue;
+		int head = 0, tail = 0;
+		todo[tail++] = i0, done[i0] = 1;
+		while (head < tail) {
+			int i = todo[head++], x = i % w, y = i / w;
+			int nb[4] = { x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1 };
+			for (int d = 0; d < 4; ++d)
+				if (nb[d] >= 0 && !bg[nb[d]] && !done[nb[d]]) done[nb[d]] = 1, todo[tail++] = nb[d];
+		}
+		if (tail < 30)
+			for (int k = 0; k < tail; ++k) bg[todo[k]] = 1;
+	}
+	free(done);
+	for (int i = 0; i < w * h; ++i)
+		if (bg[i]) px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 0;
+#undef DARK
+	free(bg), free(todo);
+}
+
 static void trim_black(uint8_t* rgba, int w, int h) {
 	uint8_t* mark = calloc((size_t) w * h, 1);
 	int* stack = malloc(sizeof(int) * (size_t) w * h);
@@ -169,6 +223,7 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 				o[0] = c & 0xFF, o[1] = (c >> 8) & 0xFF, o[2] = (c >> 16) & 0xFF, o[3] = 255;
 			}
 		}
+		if (rgba && p->logo.cutOut) cut_out(rgba, w, h);
 		if (rgba && p->logo.trimBlack) trim_black(rgba, w, h);
 		char tmp[1100];
 		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);

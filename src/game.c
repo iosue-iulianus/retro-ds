@@ -5136,20 +5136,6 @@ static void open_menu(void) {
 	armedItem = -1;
 }
 
-/* the menu open at a setting's row (SMW-20: a tap on Super Mario World's
- * second screen opens it at that screen's own settings) */
-void game_open_menu_at(const char* key) {
-	open_menu();
-	for (int p = 0; p < N_PAGES; ++p) {
-		for (int i = 0; i < rowN[p]; ++i) {
-			if (strcmp(rowKeys[p][i], key)) continue;
-			set_page(p);
-			rowSel = i + 1;
-			rows_scroll_to_sel();
-			return;
-		}
-	}
-}
 
 /* ---- settings in layers (docs/MENUS.md): states/prefs.cfg for all games,
  * states/<game>.cfg over it for this one. uniCfg holds the settings for all

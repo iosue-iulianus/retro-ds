@@ -1496,6 +1496,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 			const SmwRow* r = &rows[it[i].row[m]];
 			const SmwLevel* l = &s->levels[r->level];
 			level_node(s, p, l, r, vram, wram, cx, cy, k, lc);
+			if (out->nNodes <= SMW_TILES) out->node[out->nNodes++] = (SmwNode) { l->translevel, (int16_t) cx, (int16_t) (cy - 8 * k), (int16_t) (12 * k) };
 			if (k == 2 && l->translevel == st->translevel) out->marioX = cx - 8, out->marioY = cy - 8 * k - 32 + 10;
 		}
 	}
@@ -1591,12 +1592,28 @@ bool smw_strip_mario(const SmwLevelLayout* l, const SmwState* st, int* x, int* y
 	*x = sx - 32, *y = l->stripY + 1 - SMW_PLAYER; /* (SMW_PLAYER x SMW_PLAYER, Mario's middle at its 32; the caller lifts it to its lowest row) */
 	return true;
 }
-/* the posts object as a room has it, two tiles high: kind 0 or 1 */
+/* the posts object as a room has it, two tiles high: kind 0 (the midway)
+ * or 1 (the goal), each post its top tile and a middle one (the bottom
+ * tiles carry the ground under them) */
 static void posts(const Smw* s, Pic p, const uint8_t* vram, const uint8_t* wram, int kind, int x, int bottom) {
 	/* three columns as the object has them: left post, a gap, right post; x the middle */
 	for (int col = 0; col < 3; col += 2) {
 		map16(s, p, MAP16_COMMON, rb(s, POSTS + (uint32_t) (kind * 9 + 0 + col)), vram, wram, x - 24 + col * 16, bottom - 32, 1, false);
-		map16(s, p, MAP16_COMMON, rb(s, POSTS + (uint32_t) (kind * 9 + 6 + col)), vram, wram, x - 24 + col * 16, bottom - 16, 1, false);
+		map16(s, p, MAP16_COMMON, rb(s, POSTS + (uint32_t) (kind * 9 + 3 + col)), vram, wram, x - 24 + col * 16, bottom - 16, 1, false);
+	}
+}
+/* the goal tape across the posts' gap, as the game draws it (CODE_01C12D:
+ * three of sprite tile $D4, palette 1) */
+static void goal_tape(const Smw* s, Pic p, const uint8_t* vram, const uint8_t* wram, int x, int y) {
+	const uint8_t* d = vram + 0xC000 + 0xD4 * 32;
+	for (int k = 0; k < 3; ++k) {
+		for (int ty = 0; ty < 8; ++ty) {
+			for (int tx = 0; tx < 8; ++tx) {
+				int b = 7 - tx;
+				int c = ((d[ty * 2] >> b) & 1) | ((d[ty * 2 + 1] >> b) & 1) << 1 | ((d[16 + ty * 2] >> b) & 1) << 2 | ((d[17 + ty * 2] >> b) & 1) << 3;
+				if (c) put(p, x + k * 8 + tx, y + ty, 1, cg(s, wram, 0x80 + 16 + c));
+			}
+		}
 	}
 }
 
@@ -1619,7 +1636,11 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 				map16(s, p, MAP16_COMMON, M16_MIDWAY_TAPE, vram, wram, mx - 8, l->stripY + 1 - 32, 1, false);
 			}
 		}
-		if (st->goal >= 0) posts(s, p, vram, wram, 1, strip_x(l, st->goal * 16, len), l->stripY + 1);
+		if (st->goal >= 0) {
+			int gx = strip_x(l, st->goal * 16, len);
+			posts(s, p, vram, wram, 1, gx, l->stripY + 1);
+			goal_tape(s, p, vram, wram, gx - 12, l->stripY - 20);
+		}
 	}
 	const SmwLevel* cur = by_translevel(s, st->translevel);
 	if (cur && cur->hasExit) {

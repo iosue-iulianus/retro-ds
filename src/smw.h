@@ -106,11 +106,14 @@ void smw_draw_page(const Smw* s, int w, int h, const SmwState* st, const SmwLook
  * totals and a panel for each map (SMW-5, 6), w wide, see-through between
  * them. px NULL: only measured. */
 #define SMW_MAPS_Y 36
+typedef struct { uint8_t translevel; int16_t x, y, r; } SmwNode; /* a level drawn on the maps: its tile's middle, its half width */
 typedef struct {
 	int h;              /* its height */
 	int curTop, curH;   /* the panel of the map Mario is on (-1: none) */
 	int marioX, marioY; /* where Mario stands (his 16 x 32's top left), -1 not shown */
 	int rowTop[16], nRows; /* the rows of panels' tops: where a scroll rests */
+	int nNodes;            /* each level drawn: its translevel, its tile's middle, its half width */
+	SmwNode node[SMW_TILES + 1];
 } SmwMaps;
 void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
                    int w, uint32_t* px, SmwMaps* out);
