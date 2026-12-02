@@ -549,6 +549,7 @@ typedef struct {
 	uint64_t rev[0x800][2]; /* each tile: the events whose path pieces cover it */
 	int16_t levelAt[0x800];
 	bool seen[SMW_TILES];
+	bool opener[SMW_TILES]; /* its openedBy is set */
 	int out[SMW_TILES], nOut;
 } Walk;
 
@@ -621,7 +622,10 @@ static void visit(Walk* w, int li, int ev0, int ev1) {
 		for (int k = 0; k < nf; ++k) {
 			bool dup = false;
 			for (int m = 0; m < nk; ++m) dup |= kids[m] == f[k];
-			if (!dup && nk < SMW_TILES * 2) kids[nk++] = f[k];
+			if (!dup && nk < SMW_TILES * 2) {
+				kids[nk++] = f[k];
+				if (!w->opener[f[k]]) w->opener[f[k]] = true, ((Smw*) w->s)->levels[f[k]].openedBy = (int16_t) ev; /* (the first exit found to it) */
+			}
 		}
 	}
 	for (int k = 0; k < nk; ++k) {
@@ -655,6 +659,8 @@ static void exits_order(Smw* s, const Graph* g) {
 	for (int i = 0; i < s->n && home < 0; ++i)
 		if (s->levels[i].event == 0) home = i;
 	if (home < 0) return;
+	for (int i = 0; i < s->n; ++i) s->levels[i].openedBy = -2;
+	s->levels[home].openedBy = -1, w.opener[home] = true;
 	visit(&w, home, -1, -2);
 	/* the reached first, in the exits' order; the rest as they were */
 	int by[SMW_TILES], nb = 0;
@@ -1323,11 +1329,12 @@ static void level_node(Smw* s, Pic p, const SmwLevel* l, const SmwRow* r, const 
 	}
 	if (i >= 0 && i < SMW_TILES && s->tileOk[i]) {
 		for (int j = 0; j < 16 * 32; ++j)
-			if (s->tileSeen[i][j]) put(p, cx - 8 * k + (j % 16) * k, cy - 24 * k + (j / 16) * k, k, s->tileSeen[i][j]);
+			if (s->tileSeen[i][j]) put(p, cx - 8 * k + (j % 16) * k, cy - 24 * k + (j / 16) * k, k, r->hint ? dark(s->tileSeen[i][j]) : s->tileSeen[i][j]);
 	} else {
 		fill(p, cx - 3 * k, cy - 2 * k, 6 * k, 4 * k, lc);
 		fill(p, cx - 2 * k, cy - 3 * k, 4 * k, 6 * k, lc);
 	}
+	if (r->hint) return; /* (the next level: no marks yet, SMW-3) */
 	int top = cy + 8 * k + 2, sx = cx - 8 - (l->coins >= 5 ? 5 : 0);
 	draw_star(s, p, sx, top, !r->exit);
 	if (l->coins >= 5) {
@@ -1359,6 +1366,30 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	out->curTop = -1, out->marioX = out->marioY = -1;
 	const SmwLevel* here = by_translevel(s, st->translevel);
 	int curRegion = here ? region_of(here) : -1;
+	/* SMW-3: in the world Mario is in, the next level as a hint: the one he
+	 * stands on if it's open and not entered, else the first such in the
+	 * world's order (open: what opens it is done, or it's open from the start) */
+	static SmwRow all[SMW_TILES + 16];
+	int na = 0;
+	for (int i = 0; i < n && na < SMW_TILES + 15; ++i) all[na++] = rows[i];
+	if (here && curRegion >= 0) {
+		int best = -1;
+		for (int li = 0; li < s->n; ++li) {
+			const SmwLevel* c = &s->levels[li];
+			if (!c->hasExit || c->order < 0 || region_of(c) != curRegion) continue;
+			bool listed = false;
+			for (int i = 0; i < n; ++i) listed |= rows[i].level == li;
+			bool open = c->openedBy == -1 || (c->openedBy >= 0 && event_set(wram, c->openedBy));
+			if (listed || !open) continue;
+			if (c == here) {
+				best = li;
+				break;
+			}
+			if (best < 0 || c->order < s->levels[best].order) best = li;
+		}
+		if (best >= 0) all[na++] = (SmwRow) { best, false, false, false, true };
+	}
+	rows = all, n = na;
 	/* the items: the totals, the other regions' panels in the worlds'
 	 * order, and last the region Mario is in, wide, so at rest it's at the
 	 * bottom and nothing after it is cut off (SMW-5, 7). Each panel has its
@@ -1386,6 +1417,11 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		t->region = regions[g];
 		for (int i = 0; i < n && t->n < MAXL; ++i)
 			if (rows[i].level >= 0 && region_of(&s->levels[rows[i].level]) == regions[g]) t->row[t->n++] = i;
+		for (int a = 1; a < t->n; ++a) /* (in the order: the hint in its place) */
+			for (int b = a; b > 0 && s->levels[rows[t->row[b]].level].order < s->levels[rows[t->row[b - 1]].level].order; --b) {
+				int x2 = t->row[b];
+				t->row[b] = t->row[b - 1], t->row[b - 1] = x2;
+			}
 		bool wide = regions[g] == curRegion;
 		int k = wide ? 2 : 1, step = wide ? 54 : 40;
 		const char* label = regions[g] < SMW_REGIONS ? REGION_NAMES[regions[g]] : "";

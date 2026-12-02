@@ -28,6 +28,8 @@ Sources, for reference only, no code copied (SCOPE 3.2): snesrev/smw (C reimplem
 - the game's own save says it was played: it's beaten, its midway gate was passed, or one of its exits was found; or
 - RetroDS saw the player go into it. RetroDS keeps this as its own small record, a bit a level, in a file beside the battery save and in save states. It is never written into the battery save, and it is the only record of its own RetroDS keeps for this game.
 
+One more level is shown, as a hint, in the world Mario is in: the next one, open on the map but not entered yet. It's the level he stands on if that one is open and not entered, else the first such level in the world's order (SMW-5). Open: the exit that opens it (SMW-5's walk of the exits) has been found, or it's open from the start. It stands in its place in the order as its tile drawn dark, with no marks; nothing else not yet entered is shown, so the page gives away no more than the game's own map. *(The owner, Dec 2, 2026.)*
+
 The game keeps no "entered" mark of its own, so a level entered on a real console and left with nothing recorded (no midway, no exit) isn't listed until it's entered again in RetroDS.
 
 **SMW-4. A level on the page.** The level is drawn as the tile the overworld shows at its place now (a yellow or red dot, a ghost house, a fortress, a castle, ruined once it's beaten, a switch palace, pressed once it's pressed), from the overworld's own tile there, its graphics and its colours. Under it, its marks, each the game's own sprite, dark until found, not hidden:
@@ -108,7 +110,7 @@ The sea and the level's background are taken from the game's video memory when i
 5. The reserve item off the second screen (later, Dec 2): the game screen's own box shows it and Select drops it; SMW-9 and SMW-11 retired, SMW-12 stands (the game screen untouched). The panels re-arranged as three, one under the other.
 6. The level's background moves with the game's camera (Game's own, SMW-20); Mario on the strip faces as he does in the game (SMW-10).
 7. Later, Dec 2: the panels labelled, by the nine worlds as players know them (SMW-5: the one hand-written table, the USA game's); the overworld page scrolls, with an arrow that says so (SMW-7); the map Mario is on last; other maps' level tiles from the copy kept when their own map was shown (SMW-4).
-8. Later, Dec 2: a world's levels in the order the game's exits open them (SMW-5: Donut Plains had the Ghost House before 2). Mario on the strip with his power-up, and Yoshi when he rides (SMW-10).
+8. Later, Dec 2: the next level shown as a hint, dark, in the world Mario is in (SMW-3); a world's levels in the order the game's exits open them (SMW-5: Donut Plains had the Ghost House before 2). Mario on the strip with his power-up, and Yoshi when he rides (SMW-10).
 9. After playing on the Duo: the status is the game's own status bar, every number where it is on the game screen (SMW-8); the panels show the backdrop outside their rounded corners; the maps rest at a row's top (SMW-7); Mode 7 boss rooms show the back area colour (SMW-20); the second screen's redraw no longer waits a frame when it's cheap (it moved at half the game's rate).
 
 ## Decided by the owner (Dec 1, 2026, after step 1)

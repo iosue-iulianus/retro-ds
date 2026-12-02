@@ -30,6 +30,7 @@ typedef struct {
 	int nameLen;
 	int order;          /* its place in the list (the map's x 256 + its own); -1 never listed */
 	uint8_t coins;      /* Dragon Coins in the rooms it reaches */
+	int16_t openedBy;   /* the event whose exit opens it (-1: open from the start, -2: not known) */
 } SmwLevel;
 
 /* What the game is doing, read from its memory */
@@ -64,6 +65,7 @@ typedef struct {
 	int level;          /* index into smw_levels (-1: a rule between two maps) */
 	bool exit, secret;  /* found */
 	bool coins;         /* all five of its Dragon Coins taken ($1F2F; not saved by the game) */
+	bool hint;          /* not entered: the next level, open on the map (SMW-3) */
 } SmwRow;
 
 /* the game (USA): the one place that says so */

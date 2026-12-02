@@ -470,9 +470,12 @@ def exits_order(rom, ls, edges, place):
             for k in opens(place[l["translevel"]], ev):
                 if k not in kids:
                     kids.append(k)
+                    # (what opens it: the first exit found to; None: open from the start)
+                    k.setdefault("opened_by", ev)
         for k in kids:
             visit(k, [k["event"]] + ([k["event"] + 1] if k["secret"] else []))
 
+    home["opened_by"] = None
     visit(home, [None])
     return out
 
@@ -509,6 +512,9 @@ def record(l, saved, unsaved):
     # what the game's own saved records say about having been there (the
     # collection page uses nothing else of the game's: SMW-3)
     r["entered"] = r["beaten"] or r["midway"] or r["exit"] or r["secret_exit"]
+    # open on the map, not entered: the page's hint (SMW-3)
+    ob = l.get("opened_by", "unknown")
+    r["open"] = ob is None or (ob != "unknown" and bit(ev, ob))
     return r
 
 
