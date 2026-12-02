@@ -40,6 +40,9 @@ void config_defaults(Config* c) {
 	c->overlayMode = OVM_GENERATED;
 	c->overlays = OVL_OFF; /* (no bezel: on OLED screens the black round the picture is the frame) */
 	c->bezelLogo = true;
+	snprintf(c->smwBackdrop, sizeof c->smwBackdrop, "game");
+	snprintf(c->smwPanels, sizeof c->smwPanels, "black");
+	c->smwRunMeter = true;
 	strcpy(c->bezelInner, "1A1A1A");
 	strcpy(c->bezelOuter, "102060");
 	c->mapInterval = 60;
@@ -88,6 +91,9 @@ static bool set_option(Config* c, const char* key, const char* val) {
 		return true; \
 	}
 	STR("layout", layout)
+	STR("smw_backdrop", smwBackdrop)
+	STR("smw_panels", smwPanels)
+	BOOL("smw_run_meter", smwRunMeter)
 	if (!strcmp(key, "swap")) {
 		c->swap = parse_bool(val);
 		c->swapChosen = true;
@@ -286,6 +292,7 @@ static const char* const perGameKeys[] = {
 	"fast_forward", "ff_speed", "show_fps", "audio_latency", "screen_gap_mm",
 	"save_on_quit", "auto_load", "left_stick_dpad", "turbo_rate", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
+	"smw_backdrop", "smw_panels", "smw_run_meter",
 };
 
 bool config_key_per_game(const char* key) {
@@ -434,6 +441,8 @@ void config_usage(const char* argv0) {
 
 #define OFFB(f) offsetof(Config, f), sizeof(((Config*) 0)->f)
 #define ARR(a) a, (int) (sizeof(a) / sizeof(a[0]))
+static const SettingChoice chSmwBackdrop[] = { { "game", "Game's own", 0 }, { "sea", "Sea", 0 }, { "pattern", "Pattern", 0 }, { "black", "Black", 0 } };
+static const SettingChoice chSmwPanels[] = { { "black", "Black", 0 }, { "cream", "Cream", 0 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
 static const SettingChoice chAccent[] = {
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
@@ -487,6 +496,9 @@ static const Setting settingsTable[] = {
 	{ "bezel_logo", "Bezel logo", SF_BOOL, OFFB(bezelLogo), ARR(chOnOff), 0, 0, 0, NULL, "The RetroDS logo in the generated bezel." },
 	{ "show_fps", "Show FPS", SF_BOOL, OFFB(showFps), ARR(chOnOff), 0, 0, 0, NULL, "Frames a second above the game, all the time." },
 
+	{ "smw_backdrop", "Second screen backdrop", SF_STR, OFFB(smwBackdrop), ARR(chSmwBackdrop), 0, 0, 0, NULL, "Behind the second screen's panels: the level's own background (the sea on the map), the sea, the map's border pattern, or black." },
+	{ "smw_panels", "Second screen panels", SF_STR, OFFB(smwPanels), ARR(chSmwPanels), 0, 0, 0, NULL, "Inside the second screen's panels." },
+	{ "smw_run_meter", "Run meter", SF_BOOL, OFFB(smwRunMeter), ARR(chOnOff), 0, 0, 0, NULL, "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it." },
 	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons: dark grey, or light grey like the web player's." },
 	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected, with a dark and a light version of each." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },

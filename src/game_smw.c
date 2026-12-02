@@ -1,9 +1,9 @@
-/* Super Mario World's second screen in a play session (SMW-1 to 9, 16,
- * docs/games/super-mario-world.md): on the overworld, the collection
- * page: the list of the levels entered with their exits, in the game's
- * overworld border; in a level, the level page: the status bar's pieces,
- * the reserve box (a tap presses the game's Select: SMW-9), the list
- * beside it; src/smw.c reads the game and draws the pieces.
+/* Super Mario World's second screen in a play session (SMW-1 to 10, 16,
+ * 17, 20, docs/games/super-mario-world.md): on the overworld, the
+ * collection page: the totals and a panel for each map with the levels
+ * entered, Mario on his; in a level, the level page: the progress strip,
+ * this visit's Dragon Coins, the reserve box (a tap presses the game's
+ * Select: SMW-9), the status; src/smw.c reads the game and draws them.
  * Nothing is written to the game. RetroDS's one record of its own, which
  * levels the player went into (SMW-3), is kept here: beside the battery
  * save and in save states, never in the save. */
@@ -15,27 +15,28 @@
 #include <string.h>
 
 Smw* mw;
-static bool shown;         /* the collection page is up (else the logo, SMW-13) */
+static bool shown;         /* a page is up (else the logo, SMW-13) */
 static SmwState st;
 static SmwRow rows[SMW_TILES + 8];
 static int nRows;
-static int curRow;         /* the row of the level Mario stands on (-1: not listed) */
-static SmwLayout lay;
 static SmwLevelLayout llay;
+static SmwMaps maps;
+static int pageW, pageH;   /* the page, the game's pixels */
 static bool inLevel;       /* the page up is the level page (SMW-8) */
-static uint32_t levelHash; /* what the level page was drawn from */
+static uint32_t pageHash;  /* what the page was drawn from */
 static bool pendingDrop;   /* SMW-9: a tap on the reserve box, for the next frame's keys */
 static bool tapOk;
 static int tapX0, tapY0;
 static int scale;          /* screen pixels to one of the game's */
-static uint32_t *pagePx, *rowsPx;
-static int rowsCap;
-static uint32_t marioPx[16 * 32], cursorPx[64];
-static int marioX, marioY;
-static SDL_Texture *pageTex[2], *rowsTex[2], *marioTex[2], *curTex[2];
-static int pageTexW, pageTexH, rowsTexH;
-static bool pageDirty, rowsDirty, marioDirty, curDirty;
+static uint32_t *pagePx, *mapsPx;
+static int mapsCap;        /* rows mapsPx holds */
+static uint32_t marioPx[16 * 32];
+static int marioX, marioY; /* on the page (level) or the maps (overworld); -1: not shown */
+static SDL_Texture *pageTex[2], *mapsTex[2], *marioTex[2];
+static int pageTexW, pageTexH, mapsTexW, mapsTexH;
+static bool pageDirty, mapsDirty, marioDirty;
 static bool composed;
+static int room = -1;      /* the room seen loading ($17BB in mode $11), -1 none */
 
 /* SMW-3: the levels RetroDS saw the player go into, a bit a translevel,
  * for each of the game's three files */
@@ -44,7 +45,7 @@ static uint8_t entered[3][SMW_ENTERED];
 static bool enteredDirty;
 static int lastMode = -1;
 
-/* SMW-7: the list's place, in the game's pixels down its rows */
+/* SMW-7: the maps' place, in the game's pixels down them */
 static float scroll, target;
 static bool user;          /* dragged: stays till Mario stands on another level */
 static int userLevel;
@@ -110,83 +111,88 @@ void mw_open(const char* rom) {
 		return;
 	}
 	record_load();
-	fprintf(stderr, "second screen: drawn by RetroDS (Super Mario World's collection page)\n");
+	fprintf(stderr, "second screen: drawn by RetroDS (Super Mario World's pages)\n");
 }
 
 void mw_free(void) {
 	if (mw) record_save();
 	ui_free_image(pageTex);
-	ui_free_image(rowsTex);
+	ui_free_image(mapsTex);
 	ui_free_image(marioTex);
-	ui_free_image(curTex);
 	free(pagePx);
-	free(rowsPx);
-	pagePx = rowsPx = NULL;
-	rowsCap = 0;
+	free(mapsPx);
+	pagePx = mapsPx = NULL;
+	mapsCap = 0;
 	smw_free(mw);
 	mw = NULL;
 	shown = composed = user = drag = inLevel = pendingDrop = false;
-	levelHash = 0;
-	nRows = 0, curRow = -1;
+	pageHash = 0;
+	nRows = 0;
 	scroll = target = 0;
 	lastMode = -1;
+	room = -1;
 	stepT = 0;
 	enteredDirty = false;
 }
 
 void mw_textures(void) {
 	ui_free_image(pageTex);
-	ui_free_image(rowsTex);
+	ui_free_image(mapsTex);
 	ui_free_image(marioTex);
-	ui_free_image(curTex);
-	pageDirty = rowsDirty = marioDirty = curDirty = composed;
+	pageDirty = mapsDirty = marioDirty = composed;
+}
+
+void mw_settings_changed(void) {
+	pageHash = 0;
 }
 
 bool mw_shown(void) {
 	return mw && shown && composed && nScreens == 2;
 }
 
+/* SMW-20: the player's choices */
+static SmwLook look_now(void) {
+	SmwLook l = { SMW_BACK_GAME, false, cfg->smwRunMeter };
+	const char* b = cfg->smwBackdrop;
+	l.back = !strcmp(b, "sea") ? SMW_BACK_SEA : !strcmp(b, "pattern") ? SMW_BACK_PATTERN : !strcmp(b, "black") ? SMW_BACK_BLACK : SMW_BACK_GAME;
+	l.cream = !strcmp(cfg->smwPanels, "cream");
+	return l;
+}
+
 /* the page's size for the second screen: the game's pixels at the game
- * screen's own size (SMW-2), whole screen pixels each */
+ * screen's own size where the pages fit (400 x 248), else the biggest
+ * smaller one, down to half the game's; whole screen pixels each. On the
+ * Duo: 4 on the top screen (480 x 270), 3 on the bottom one. */
 static void fit(void) {
 	SDL_Rect g = ui_image_rect(game_screen(), picW, picH, cfg->scale);
 	SDL_Rect r = screens[list_screen()].rect;
 	int gk = picW > 0 ? (g.w + picW / 2) / picW : 1, k = 0;
 	if (gk < 1) gk = 1;
-	/* whichever screen the list is on (the game can be on either): the
-	 * game's own size if two columns fit there, else the biggest smaller
-	 * one they fit at, down to half the game's; else one column, as big as
-	 * it fits. On the Duo: 4 on the top screen, 3 on the bottom one. */
-	for (int t = gk; t >= 1 && t * 2 >= gk && !k; --t) {
-		if (r.w / t >= SMW_TWO_COLS_W && r.h / t >= 200) k = t;
-	}
 	for (int t = gk; t >= 1 && !k; --t) {
-		if (r.w / t >= SMW_ONE_COL_W && r.h / t >= 200) k = t;
+		if (r.w / t >= 400 && r.h / t >= 248) k = t;
 	}
 	if (!k) k = 1;
 	int w = r.w / k, h = r.h / k;
-	if (k == scale && w == lay.w && h == lay.h && pagePx) return;
-	scale = k;
-	smw_layout(w, h, &lay);
+	if (k == scale && w == pageW && h == pageH && pagePx) return;
+	scale = k, pageW = w, pageH = h;
 	smw_level_layout(w, h, &llay);
 	free(pagePx);
 	pagePx = malloc((size_t) w * (size_t) h * 4);
 	ui_free_image(pageTex);
-	composed = false;
+	composed = false, pageHash = 0;
 }
 
-static int capacity(void) {
-	return inLevel ? llay.rowsShown : lay.cols * lay.rowsShown;
+static int view_h(void) {
+	return pageH - SMW_MAPS_Y;
 }
 static float max_scroll(void) {
-	int over = nRows - capacity();
-	return over > 0 ? (float) (over * SMW_ROW_H) : 0;
+	int over = maps.h - view_h();
+	return over > 0 ? (float) over : 0;
 }
-/* where the list rests: the highlighted level's row in view, a little down
- * from the top (SMW-7) */
+/* where the maps rest: the map Mario is on all in view, else from the top (SMW-7) */
 static float rest(void) {
-	if (curRow < 0 || nRows <= capacity()) return 0;
-	float t = (float) ((curRow - 3) * SMW_ROW_H);
+	if (maps.curTop < 0) return 0;
+	float t = (float) (maps.curTop + maps.curH - view_h());
 	return SDL_clamp(t, 0.0f, max_scroll());
 }
 
@@ -201,6 +207,11 @@ static bool file_used(const uint8_t* sram, size_t n, int f) {
 		if ((sum & 0xFFFF) == 0x5A5A) return true;
 	}
 	return false;
+}
+
+static uint32_t fnv(uint32_t h, const void* d, size_t n) {
+	for (size_t i = 0; i < n; ++i) h = (h ^ ((const uint8_t*) d)[i]) * 16777619u;
+	return h;
 }
 
 /* once a frame, after the game's: read it, and redraw what changed */
@@ -226,6 +237,10 @@ void mw_tick(void) {
 			record_save();
 		}
 	}
+	/* SMW-10: the room loading ($17BB while mode $11 loads it; the second
+	 * half of the rooms for the levels from $25 on) */
+	if (now.mode == 0x11 && w[0x17BB]) room = w[0x17BB] | (w[0x13BF] >= 0x25 ? 0x100 : 0);
+	else if (now.mode < 0x0F || now.mode > 0x14) room = -1;
 	/* at the file select: a file the game shows as empty (never used, or
 	 * erased) has nothing entered */
 	if ((now.mode == 0x08 || now.mode == 0x0A) && lastMode != now.mode) {
@@ -250,63 +265,65 @@ void mw_tick(void) {
 	if (!now.overworld && !now.level) return; /* between: the page as it was */
 	fit();
 	if (!pagePx) return;
-	if (now.level != inLevel) inLevel = now.level, composed = false, user = false;
+	if (now.level != inLevel) inLevel = now.level, composed = false, user = false, pageHash = 0;
+	if (now.level) smw_set_room(mw, w, &now, room);
+	SmwLook look = look_now();
+	if (now.translevel != st.translevel && user && now.translevel != userLevel) user = false;
+	/* the page is drawn again when anything it shows changes: the state
+	 * (but where Mario is: he's a picture of his own), the choices, and in a
+	 * level the background and the colours as the game has them now */
+	SmwState h = now;
+	h.x = h.y = 0;
+	uint32_t hsh = fnv(2166136261u, &h, sizeof h);
+	hsh = fnv(hsh, &look, sizeof look);
 	SmwRow r[SMW_TILES + 8];
-	int n = smw_rows(mw, w, entered[now.file], r, SMW_TILES + 8);
-	const SmwLevel* ls;
-	smw_levels(mw, &ls);
-	bool rowsChanged = !composed || n != nRows || memcmp(r, rows, (size_t) n * sizeof *r);
-	bool pageChanged = !composed || now.lives != st.lives || now.translevel != st.translevel || now.exits != st.exits ||
-	                   memcmp(now.switches, st.switches, sizeof now.switches);
+	int n = 0;
 	if (inLevel) {
-		/* the level page is the status bar's pieces as the game has them on
-		 * screen: drawn again when they, their colours or the state change */
-		uint32_t hsh = 2166136261u;
-		for (int i = 0; i < 32 * 4 * 2; ++i) hsh = (hsh ^ v[0xA000 + 64 + i]) * 16777619u;
-		for (int i = 0; i < 64; ++i) hsh = (hsh ^ w[0x0703 + i]) * 16777619u;
-		hsh = (hsh ^ (uint32_t) (now.reserve | now.secretFound << 8 | now.translevel << 16)) * 16777619u;
-		if (hsh != levelHash) levelHash = hsh, pageChanged = true;
-	}
-	if (now.translevel != st.translevel || !composed) {
-		if (user && now.translevel != userLevel) user = false;
+		hsh = fnv(hsh, v + 0x6000, 0x2000);
+		hsh = fnv(hsh, w + 0x0701, 0x202);
+	} else {
+		n = smw_rows(mw, w, entered[now.file], r, SMW_TILES + 8);
+		hsh = fnv(hsh, r, (size_t) n * sizeof *r);
+		hsh = fnv(hsh, w + 0x0701, 0x202);
+		hsh = fnv(hsh, w + 0xC800, 0x800); /* (a castle ruined, a palace pressed) */
 	}
 	st = now;
-	if (rowsChanged) {
-		memcpy(rows, r, (size_t) n * sizeof *r);
-		nRows = n;
-		int need = (n ? n : 1) * SMW_ROW_H;
-		if (need > rowsCap) {
-			free(rowsPx);
-			rowsPx = malloc((size_t) SMW_COL_W * (size_t) need * 4);
-			rowsCap = rowsPx ? need : 0;
-			ui_free_image(rowsTex);
+	if (hsh != pageHash || !composed) {
+		pageHash = hsh;
+		if (inLevel) {
+			smw_draw_level(mw, &llay, &st, &look, v, w, pagePx);
+		} else {
+			smw_draw_page(mw, pageW, pageH, &st, &look, v, w, pagePx);
+			memcpy(rows, r, (size_t) n * sizeof *r);
+			nRows = n;
+			smw_draw_maps(mw, rows, nRows, &st, &look, v, w, pageW, NULL, &maps);
+			if (maps.h > mapsCap) {
+				free(mapsPx);
+				mapsPx = malloc((size_t) pageW * (size_t) maps.h * 4);
+				mapsCap = mapsPx ? maps.h : 0;
+				ui_free_image(mapsTex);
+			}
+			if (mapsPx) smw_draw_maps(mw, rows, nRows, &st, &look, v, w, pageW, mapsPx, &maps);
+			mapsDirty = true;
 		}
-		if (rowsPx) smw_draw_rows(mw, rows, n, rowsPx);
-		rowsDirty = true;
-	}
-	curRow = -1;
-	for (int i = 0; i < nRows; ++i) {
-		if (rows[i].level >= 0 && ls[rows[i].level].translevel == st.translevel) curRow = i;
-	}
-	if (pageChanged) {
-		if (inLevel) smw_draw_level(mw, &llay, &st, v, w, pagePx);
-		else smw_draw_page(mw, &lay, &st, pagePx);
 		pageDirty = true;
 	}
+	/* Mario as the game draws him now: on his level, or on the strip */
 	uint32_t m[16 * 32];
-	smw_draw_mario(mw, v, w, m, &marioX, &marioY);
+	smw_draw_mario(mw, v, w, m);
 	if (!composed || memcmp(m, marioPx, sizeof m)) memcpy(marioPx, m, sizeof m), marioDirty = true;
-	if (!composed) {
-		smw_draw_cursor(mw, cursorPx);
-		curDirty = true;
-		scroll = target = rest();
+	if (inLevel) {
+		if (!smw_strip_mario(&llay, &st, &marioX, &marioY)) marioX = marioY = -1;
+	} else {
+		marioX = maps.marioX, marioY = maps.marioY;
 	}
+	if (!composed) scroll = target = rest();
 	composed = true;
 	if (!user && !drag) target = rest();
 }
 
-/* SMW-7: a drag scrolls the list, at the screen's own rate; it stays where
- * it was dragged until Mario stands on another level */
+/* SMW-7: a drag scrolls the maps, at the screen's own rate; they stay
+ * where they were dragged until Mario stands on another level */
 int mw_touch(const Pointer* p) {
 	if (!mw_shown()) return 0;
 	int s = list_screen();
@@ -316,16 +333,18 @@ int mw_touch(const Pointer* p) {
 		dragY0 = p->y, dragScroll0 = scroll;
 		tapOk = true, tapX0 = p->x, tapY0 = p->y;
 	} else if (drag && (p->kind == 3 || p->kind == 2)) {
-		float to = dragScroll0 - (float) (p->y - dragY0) / (float) scale;
-		scroll = SDL_clamp(to, 0.0f, max_scroll());
-		if (abs(p->y - dragY0) > scale * 2) user = true, userLevel = st.translevel, target = scroll;
+		if (!inLevel) {
+			float to = dragScroll0 - (float) (p->y - dragY0) / (float) scale;
+			scroll = SDL_clamp(to, 0.0f, max_scroll());
+			if (abs(p->y - dragY0) > scale * 2) user = true, userLevel = st.translevel, target = scroll;
+		}
 		if (abs(p->y - tapY0) > scale * 4 || abs(p->x - tapX0) > scale * 4) tapOk = false;
 		if (p->kind == 2) {
 			drag = false;
-			/* SMW-9: a tap on the reserve box's band drops the item */
+			/* SMW-9: a tap on the reserve box drops the item */
 			if (tapOk && inLevel) {
 				SDL_Rect r = screens[s].rect;
-				int px = (p->x - (r.w - llay.w * scale) / 2) / scale, py = (p->y - (r.h - llay.h * scale) / 2) / scale;
+				int px = (p->x - (r.w - pageW * scale) / 2) / scale, py = (p->y - (r.h - pageH * scale) / 2) / scale;
 				if (px >= llay.tapX && px < llay.tapX + llay.tapW && py >= llay.tapY && py < llay.tapY + llay.tapH) pendingDrop = true;
 			}
 		}
@@ -364,7 +383,7 @@ static void upload(SDL_Texture** t, const uint32_t* px, int w, bool* dirty) {
 void draw_mw(int s) {
 	if (!pagePx || !composed) return;
 	SDL_Rect r = screens[s].rect;
-	/* the list glides to where it rests */
+	/* the maps glide to where they rest */
 	Uint64 nowT = SDL_GetPerformanceCounter();
 	float dt = stepT ? (float) ((double) (nowT - stepT) / SDL_GetPerformanceFrequency()) : 0;
 	stepT = nowT;
@@ -374,38 +393,28 @@ void draw_mw(int s) {
 		scroll += (target - scroll) * k;
 		if (fabsf(target - scroll) < 0.05f) scroll = target;
 	}
-	if (pageTexW != lay.w || pageTexH != lay.h) ui_free_image(pageTex), pageTexW = lay.w, pageTexH = lay.h;
-	if (rowsTexH != rowsCap) ui_free_image(rowsTex), rowsTexH = rowsCap;
-	texture(pageTex, lay.w, lay.h, SDL_BLENDMODE_NONE, &pageDirty);
-	if (rowsCap) texture(rowsTex, SMW_COL_W, rowsCap, SDL_BLENDMODE_BLEND, &rowsDirty);
+	if (pageTexW != pageW || pageTexH != pageH) ui_free_image(pageTex), pageTexW = pageW, pageTexH = pageH;
+	if (mapsTexW != pageW || mapsTexH != mapsCap) ui_free_image(mapsTex), mapsTexW = pageW, mapsTexH = mapsCap;
+	texture(pageTex, pageW, pageH, SDL_BLENDMODE_NONE, &pageDirty);
+	if (mapsCap) texture(mapsTex, pageW, mapsCap, SDL_BLENDMODE_BLEND, &mapsDirty);
 	texture(marioTex, 16, 32, SDL_BLENDMODE_BLEND, &marioDirty);
-	texture(curTex, 8, 8, SDL_BLENDMODE_BLEND, &curDirty);
-	upload(pageTex, pagePx, lay.w, &pageDirty);
-	if (rowsCap && rowsPx) upload(rowsTex, rowsPx, SMW_COL_W, &rowsDirty);
+	upload(pageTex, pagePx, pageW, &pageDirty);
+	if (mapsCap && mapsPx) upload(mapsTex, mapsPx, pageW, &mapsDirty);
 	upload(marioTex, marioPx, 16, &marioDirty);
-	upload(curTex, cursorPx, 8, &curDirty);
-	/* the page, centred: what's left of the screen at its edges is the
-	 * pattern's plain colour (filled by the caller) */
-	int ox = (r.w - lay.w * scale) / 2, oy = (r.h - lay.h * scale) / 2;
-	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, lay.w, lay.h }, (SDL_Rect) { ox, oy, lay.w * scale, lay.h * scale });
-	ui_image_part(s, marioTex, (SDL_Rect) { 0, 0, 16, 32 },
-	              (SDL_Rect) { ox + marioX * scale, oy + marioY * scale, 16 * scale, 32 * scale });
-	if (!nRows || !rowsCap) return;
-	/* the list: one strip of rows seen through each column's window, the
-	 * second column carrying on where the first ends; moved by screen pixels */
-	int nCols = inLevel ? (llay.hasList ? 1 : 0) : lay.cols;
-	int visH = (inLevel ? llay.rowsShown : lay.rowsShown) * SMW_ROW_H;
-	int off = (int) lroundf(scroll * (float) scale); /* screen pixels */
-	bool blink = (frameCount & 0x18) != 0;            /* the cursor, as the game's menu cursor blinks */
-	for (int c = 0; c < nCols; ++c) {
-		int wx = ox + (inLevel ? llay.listX : lay.listX[c]) * scale, wy = oy + (inLevel ? llay.listY : lay.listY) * scale;
-		SDL_Rect clip = { r.x + wx, r.y + wy, SMW_COL_W * scale, visH * scale };
-		ui_clip(s, &clip);
-		int top = wy - off - c * visH * scale; /* the strip's top on the screen, for this window */
-		ui_image_part(s, rowsTex, (SDL_Rect) { 0, 0, SMW_COL_W, nRows * SMW_ROW_H },
-		              (SDL_Rect) { wx, top, SMW_COL_W * scale, nRows * SMW_ROW_H * scale });
-		if (curRow >= 0 && blink)
-			ui_image_part(s, curTex, (SDL_Rect) { 0, 0, 8, 8 }, (SDL_Rect) { wx, top + (curRow * SMW_ROW_H + 4) * scale, 8 * scale, 8 * scale });
-		ui_clip(s, NULL);
+	int ox = (r.w - pageW * scale) / 2, oy = (r.h - pageH * scale) / 2;
+	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Rect) { ox, oy, pageW * scale, pageH * scale });
+	if (inLevel) {
+		if (marioX >= 0)
+			ui_image_part(s, marioTex, (SDL_Rect) { 0, 0, 16, 32 }, (SDL_Rect) { ox + marioX * scale, oy + marioY * scale, 16 * scale, 32 * scale });
+		return;
 	}
+	if (!mapsCap) return;
+	/* the maps under the tabs, moved by screen pixels; Mario on his level with them */
+	int off = (int) lroundf(scroll * (float) scale), wy = oy + SMW_MAPS_Y * scale;
+	SDL_Rect clip = { r.x + ox, r.y + wy, pageW * scale, view_h() * scale };
+	ui_clip(s, &clip);
+	ui_image_part(s, mapsTex, (SDL_Rect) { 0, 0, pageW, maps.h }, (SDL_Rect) { ox, wy - off, pageW * scale, maps.h * scale });
+	if (marioX >= 0)
+		ui_image_part(s, marioTex, (SDL_Rect) { 0, 0, 16, 32 }, (SDL_Rect) { ox + marioX * scale, wy - off + marioY * scale, 16 * scale, 32 * scale });
+	ui_clip(s, NULL);
 }

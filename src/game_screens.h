@@ -97,6 +97,8 @@ void mw_open(const char* rom);
 void mw_free(void);
 void mw_textures(void);
 void mw_tick(void);
+/* SMW-20: the second screen's settings changed: draw it again */
+void mw_settings_changed(void);
 bool mw_shown(void);  /* the collection page is up (else the logo, SMW-13) */
 void draw_mw(int s);
 int mw_touch(const Pointer* p); /* SMW-7: a drag scrolls the list; SMW-9: a tap on the reserve box */

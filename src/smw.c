@@ -7,6 +7,7 @@
  * (the rules' "For hacks later"). */
 #include "smw.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -45,6 +46,33 @@ static const uint32_t NAME_PARTS[3] = { 0x049C91, 0x049CCF, 0x049CED };
 #define GFX_ITEMS 0x00        /* the power-up star */
 #define GFX_BLOCKS 0x14       /* the ! blocks, as the switch palace's message draws them */
 #define TOTAL_EXITS 96
+#define STATUS_COLOURS 0x00B170 /* StatusBarColors: four palettes of four, as the status bar has them */
+#define MAP16_COMMON 0x0D8000   /* Map16Common: a level's tiles $00-$FF, 8 bytes each: top left, bottom left, top right, bottom right */
+#define OW_MAP16 0x05D000       /* OWL1CharData: the overworld's layer 1 tiles, the same way */
+#define POSTS 0x0DB212          /* the posts object's tiles: top, middle, bottom (each left, -, right), then the other kind's */
+#define FLASHING_COLOURS 0x00B60C /* FlashingColors: colour $64 as the game sets it each frame, by its frame counter */
+#define GFX_L3 0x28             /* layer 3's graphics files, 28 to 2B */
+#define RAM_BACK_AREA 0x0701
+#define RAM_OW_MAP16 0xC800     /* on the overworld: the map's layer 1 tiles (Map16TilesLow) */
+#define VRAM_L2_MAP 0x6000      /* layer 2's tilemap, 64 x 64 */
+#define BG_ROWS 432             /* a level's background: 27 rows of 16 pixels */
+/* the status bar's own tiles */
+#define S_BOX_CORNER 0x3A
+#define S_BOX_EDGE 0x3B
+#define S_BOX_SIDE 0x4A
+#define S_MARIO 0x30            /* five tiles */
+#define S_TIME 0x3D             /* three */
+#define S_COIN 0x2E
+#define S_TIMES 0x26
+#define S_STAR 0x64
+#define S_ARROW 0x12E           /* the title menu's triangle (SMW-17) */
+#define S_P 0x16F               /* the boxed P of 1P / 2P */
+enum { SP_RED, SP_LIGHT, SP_BOX, SP_YELLOW }; /* StatusBarColors' palettes: MARIO's, the P's, the box's and the words', TIME's */
+#define M16_COIN 0x2D           /* a Dragon Coin's top; $2E under it */
+#define M16_MIDWAY_POST 0x35    /* the midway gate's left post with a bit of tape */
+#define M16_MIDWAY_TAPE 0x38
+#define MAX_(a, b) ((a) > (b) ? (a) : (b))
+#define MIN_(a, b) ((a) < (b) ? (a) : (b))
 
 /* ---- the game's memory */
 #define RAM_MODE 0x0100
@@ -64,6 +92,14 @@ static const uint32_t NAME_PARTS[3] = { 0x049C91, 0x049CCF, 0x049CED };
 #define RAM_EXITS 0x1F2E
 #define RAM_OW_TRANSLEVELS 0xD000
 #define RAM_PALETTE 0x0703
+#define RAM_COINS 0x0DBF
+#define RAM_SCORE 0x0F34        /* 3 bytes a player, shown x 10 */
+#define RAM_BONUS 0x0F48        /* a byte a player */
+#define RAM_TIME 0x0F31         /* three digits */
+#define RAM_DRAGON 0x1422       /* the status bar's count this visit */
+#define RAM_RUN 0x13E4          /* the run meter */
+#define RAM_MIDWAY 0x13CE
+#define RAM_DRAGON_ALL 0x1F2F   /* all five of a level's taken: a bit a translevel (not saved) */
 #define RAM_PLAYER_COLOURS 0x0D82 /* where in bank 0 the player's ten colours are */
 
 /* layer 3 tiles (the border's stripe and the font) */
@@ -87,6 +123,8 @@ typedef struct {
 	bool vertical, secondary, ends;
 	int nExits;
 	uint8_t exits[32];
+	int coins;          /* Dragon Coins (extended object $41) */
+	int midway, goal;   /* the midway gate ($46) and the goal tape (sprite $7B), tiles along the room; -1 none */
 } Room;
 
 struct Smw {
@@ -98,13 +136,16 @@ struct Smw {
 	uint16_t where[256];  /* a translevel's tile index on the overworld */
 	/* art */
 	bool art;
-	uint8_t l3[512][64];      /* layer 3 tiles from video memory, 0 to 3 */
+	uint8_t l3[512][64];      /* layer 3's tiles (graphics files 28 to 2B), 0 to 3 */
 	uint32_t l3col[8][4];     /* the overworld's layer 3 palettes */
 	uint32_t backdrop;
 	uint32_t inner;           /* the inside of the frame: the pattern's beige, a little brighter */
 	uint8_t spr[128][64], blk[128][64]; /* graphics files 01 and 14, 0 to 7 */
 	uint8_t items[128][64];   /* graphics file 00 */
 	uint32_t sprcol[6][8];    /* sprite palettes 0 to 5 */
+	uint32_t sbcol[4][4];     /* the status bar's palettes (colour 0: see-through) */
+	uint32_t sea[32 * 32];    /* the overworld's sea, as the game showed it (SMW-20) */
+	bool haveSea;
 	uint16_t stripe[32 * 32]; /* the border as the game lays it out (0: nothing) */
 };
 
@@ -168,35 +209,79 @@ static int submap_of(const Smw* s, int x, int y) {
  * palace's switch) */
 static void parse_room(const Smw* s, int room, Room* r) {
 	memset(r, 0, sizeof *r);
+	r->midway = r->goal = -1;
 	uint32_t ptr = rb(s, LAYER1_PTRS + (uint32_t) room * 3) | (uint32_t) rb(s, LAYER1_PTRS + (uint32_t) room * 3 + 1) << 8 |
 	               (uint32_t) rb(s, LAYER1_PTRS + (uint32_t) room * 3 + 2) << 16;
 	r->screens = (rb(s, ptr) & 0x1F) + 1;
 	r->vertical = rb(s, VERTICAL_TABLE + (rb(s, ptr + 1) & 0x1F)) & 1;
 	uint32_t a = ptr + 5;
+	int screen = 0;
 	for (int guard = 0; guard < 4096 && rb(s, a) != 0xFF; ++guard) {
 		uint8_t b1 = rb(s, a), b2 = rb(s, a + 1), b3 = rb(s, a + 2);
 		a += 3;
 		int obj = (b1 & 0x60) >> 1 | b2 >> 4;
+		if (b1 & 0x80) ++screen;
 		if (obj) continue;
 		if (b3 == 0) { /* a screen exit: a fourth byte, the room (or secondary exit) */
 			if (r->nExits < 32) r->exits[r->nExits++] = rb(s, a);
 			r->secondary = b2 & 0x02;
 			++a;
-		} else if (b3 >= 0x8A && b3 <= 0x8D) {
-			r->ends = true;
+			continue;
 		}
+		if (b3 == 1) { /* a screen jump */
+			screen = b1 & 0x1F;
+			continue;
+		}
+		int along = screen * 16 + (b2 & 0x0F); /* (x in a horizontal room, y in a vertical one) */
+		if (b3 >= 0x8A && b3 <= 0x8D) r->ends = true;
+		else if (b3 == 0x41) ++r->coins;
+		else if (b3 == 0x46 && r->midway < 0) r->midway = along;
 	}
 	uint32_t sp = 0x070000u | rw(s, SPRITE_PTRS + (uint32_t) room * 2);
 	++sp;
 	for (int guard = 0; guard < 512 && rb(s, sp) != 0xFF; ++guard, sp += 3) {
-		uint8_t num = rb(s, sp + 2);
+		uint8_t b1 = rb(s, sp), b2 = rb(s, sp + 1), num = rb(s, sp + 2);
 		if (num == 0x7B || num == 0x0E || num == 0x4A || num == 0x29 || num == 0xA9) r->ends = true;
+		int scr = (b2 & 0x0F) | (b1 & 0x02 ? 0x10 : 0);
+		int along = r->vertical ? scr * 16 + (b1 >> 4) : scr * 16 + (b2 >> 4);
+		if (num == 0x7B && !((b1 >> 2) & 3) && r->goal < 0) r->goal = along;
 	}
 }
 
-/* something in the rooms a level reaches ends it */
-static bool level_ends(const Smw* s, int first) {
+bool smw_room_info(const Smw* s, int room, int* screens, bool* vertical, int* midway, int* goal) {
+	if (room < 0 || room > 0x1FF) return false;
+	Room r;
+	parse_room(s, room, &r);
+	*screens = r.screens, *vertical = r.vertical, *midway = r.midway, *goal = r.goal;
+	return true;
+}
+
+static const SmwLevel* by_translevel(const Smw* s, int tl);
+
+void smw_set_room(const Smw* s, const uint8_t* wram, SmwState* st, int room) {
+	st->room = -1, st->midway = st->goal = -1;
+	const SmwLevel* l = by_translevel(s, st->translevel);
+	int screens, mid, goal;
+	bool vertical;
+	bool ramVertical = wram[0x5B] & 1;
+	int ramScreens = ramVertical ? wram[0x5F] : wram[0x5D];
+	/* the room seen loading, if it's the length and way the game says (a
+	 * state from elsewhere can leave one that isn't); else the level's
+	 * first room, on the same condition; else none (Philosophy 4) */
+	for (int pass = 0; pass < 2; ++pass) {
+		int r = pass ? (l ? l->room : -1) : room;
+		if (r < 0 || !smw_room_info(s, r, &screens, &vertical, &mid, &goal) || vertical != ramVertical || screens != ramScreens) continue;
+		st->room = r, st->screens = screens, st->vertical = vertical, st->midway = mid, st->goal = goal;
+		return;
+	}
+}
+
+/* the rooms a level reaches: whether something in them ends it, and its
+ * Dragon Coins */
+static bool level_walk(const Smw* s, int first, int* coins) {
 	int todo[64], nTodo = 0, seen[64], nSeen = 0;
+	bool ends = false;
+	*coins = 0;
 	todo[nTodo++] = first;
 	for (int i = 0; i < nTodo; ++i) {
 		int n = todo[i];
@@ -207,14 +292,15 @@ static bool level_ends(const Smw* s, int first) {
 		seen[nSeen++] = n;
 		Room r;
 		parse_room(s, n, &r);
-		if (r.ends) return true;
+		ends |= r.ends;
+		*coins += r.coins;
 		for (int e = 0; e < r.nExits && nTodo < 64; ++e) {
 			int dest = r.exits[e];
 			if (r.secondary) dest = rb(s, SEC_EXIT_LOW + (uint32_t) (dest | (first & 0x100)));
 			todo[nTodo++] = dest | (first & 0x100);
 		}
 	}
-	return false;
+	return ends;
 }
 
 /* ---- the list's order (SMW-5): along the overworld's own paths. A cost
@@ -465,6 +551,23 @@ static bool load_gfx(const Smw* s, int file, uint8_t out[128][64]) {
 	return true;
 }
 
+/* layer 3's 512 tiles: graphics files 28 to 2B, 2 bits a pixel */
+static bool load_l3(Smw* s) {
+	uint8_t raw[0x800];
+	for (int f = 0; f < 4; ++f) {
+		uint32_t file = GFX_L3 + (uint32_t) f;
+		uint32_t a = rb(s, GFX_LOW + file) | (uint32_t) rb(s, GFX_HIGH + file) << 8 | (uint32_t) rb(s, GFX_BANK + file) << 16;
+		if (lz2(s, a, raw, sizeof raw) != sizeof raw) return false;
+		for (int t = 0; t < 128; ++t) {
+			const uint8_t* p = raw + t * 16;
+			for (int y = 0; y < 8; ++y) {
+				for (int x = 0; x < 8; ++x) s->l3[f * 128 + t][y * 8 + x] = (uint8_t) (((p[y * 2] >> (7 - x)) & 1) | ((p[y * 2 + 1] >> (7 - x)) & 1) << 1);
+			}
+		}
+	}
+	return true;
+}
+
 /* the border as the game lays it out: its stripe, played into a 32 x 32
  * tilemap (the game's format: where, high byte first; a direction bit, a
  * repeat bit and a length; the tiles) */
@@ -522,7 +625,10 @@ Smw* smw_new(const uint8_t* rom, size_t size) {
 		SmwLevel* l = &s->levels[i];
 		/* the secret exit sets the next event: it has one when that event is no other tile's */
 		l->secret = !l->warp && l->event != 0xFF && !used[(uint8_t) (l->event + 1)];
-		l->hasExit = !l->warp && l->event != 0xFF && level_ends(s, l->room);
+		int coins = 0;
+		bool ends = level_walk(s, l->room, &coins);
+		l->hasExit = !l->warp && l->event != 0xFF && ends;
+		l->coins = (uint8_t) (coins > 255 ? 255 : coins);
 	}
 	set_order(s);
 	/* art that's always in the ROM */
@@ -543,7 +649,8 @@ Smw* smw_new(const uint8_t* rom, size_t size) {
 		s->sprcol[p][0] = 0, s->sprcol[p][1] = colour(0x7FFF);
 		for (int c = 2; c < 8; ++c) s->sprcol[p][c] = colour(rw(s, SPRITE_COLOURS + (uint32_t) (p * 12 + (c - 2) * 2)));
 	}
-	if (!load_gfx(s, GFX_SPRITES, s->spr) || !load_gfx(s, GFX_ITEMS, s->items) || !load_gfx(s, GFX_BLOCKS, s->blk) || !s->nListable) {
+	for (int i = 0; i < 16; ++i) s->sbcol[i >> 2][i & 3] = (i & 3) ? colour(rw(s, STATUS_COLOURS + (uint32_t) i * 2)) : 0;
+	if (!load_gfx(s, GFX_SPRITES, s->spr) || !load_gfx(s, GFX_ITEMS, s->items) || !load_gfx(s, GFX_BLOCKS, s->blk) || !load_l3(s) || !s->nListable) {
 		smw_free(s);
 		return NULL;
 	}
@@ -576,6 +683,7 @@ static const SmwLevel* by_translevel(const Smw* s, int tl);
 
 void smw_state(const Smw* s, const uint8_t* wram, SmwState* st) {
 	memset(st, 0, sizeof *st);
+	st->room = -1, st->midway = st->goal = -1;
 	st->mode = wram[RAM_MODE];
 	st->overworld = st->mode == 0x0E;
 	st->player = wram[RAM_PLAYER] & 1;
@@ -591,6 +699,17 @@ void smw_state(const Smw* s, const uint8_t* wram, SmwState* st) {
 		st->message = wram[RAM_MESSAGE] != 0;
 		const SmwLevel* l = by_translevel(s, st->translevel);
 		st->secretFound = l && l->secret && event_set(wram, l->event + 1);
+		st->exitFound = l && event_set(wram, l->event);
+		int pl = st->player;
+		st->coins = wram[RAM_COINS];
+		st->score = (wram[RAM_SCORE + pl * 3] | wram[RAM_SCORE + pl * 3 + 1] << 8 | wram[RAM_SCORE + pl * 3 + 2] << 16) * 10;
+		st->bonus = wram[RAM_BONUS + pl];
+		st->time = (wram[RAM_TIME] % 10) * 100 + (wram[RAM_TIME + 1] % 10) * 10 + wram[RAM_TIME + 2] % 10;
+		st->dragon = wram[RAM_DRAGON] > 5 ? 5 : wram[RAM_DRAGON];
+		st->run = wram[RAM_RUN];
+		st->x = wram[0x94] | wram[0x95] << 8;
+		st->y = wram[0x96] | wram[0x97] << 8;
+		st->midwayHit = wram[RAM_MIDWAY] != 0;
 	} else {
 		/* the level tile under Mario, from the game's own table */
 		int p = st->player, x = wram[RAM_OW_TILE_X + p * 4], y = wram[RAM_OW_TILE_X + p * 4 + 2];
@@ -620,33 +739,13 @@ int smw_rows(const Smw* s, const uint8_t* wram, const uint8_t* entered, SmwRow* 
 		int tl = l->translevel;
 		bool own = entered && tl < SMW_ENTERED * 8 && entered[tl >> 3] & (0x80 >> (tl & 7));
 		if (!own && !smw_game_entered(s, wram, tl)) continue;
-		if (lastMap >= 0 && l->map != lastMap && n < max) rows[n++] = (SmwRow) { -1, false, false };
+		if (lastMap >= 0 && l->map != lastMap && n < max) rows[n++] = (SmwRow) { -1, false, false, false };
 		lastMap = l->map;
 		if (n >= max) break;
-		rows[n++] = (SmwRow) { s->byOrder[k], event_set(wram, l->event), l->secret && event_set(wram, l->event + 1) };
+		rows[n++] = (SmwRow) { s->byOrder[k], event_set(wram, l->event), l->secret && event_set(wram, l->event + 1),
+		                       l->coins >= 5 && (wram[RAM_DRAGON_ALL + (tl >> 3)] & (0x80 >> (tl & 7))) != 0 };
 	}
 	return n;
-}
-
-/* ---- drawing */
-
-bool smw_art(Smw* s, const uint8_t* vram, const uint8_t* wram) {
-	int mode = wram[RAM_MODE];
-	if (mode != 0x0E && mode != 0x14) return s->art;
-	/* the font's A must be there (the tiles are loaded with the first screen) */
-	const uint8_t* a = vram + 0x8000 + T_LETTER * 16;
-	bool any = false;
-	for (int i = 0; i < 16; ++i) any |= a[i] != 0;
-	if (!any) return s->art;
-	if (s->art) return true;
-	for (int t = 0; t < 512; ++t) {
-		const uint8_t* p = vram + 0x8000 + t * 16;
-		for (int y = 0; y < 8; ++y) {
-			for (int x = 0; x < 8; ++x) s->l3[t][y * 8 + x] = (uint8_t) (((p[y * 2] >> (7 - x)) & 1) | ((p[y * 2 + 1] >> (7 - x)) & 1) << 1);
-		}
-	}
-	s->art = true;
-	return true;
 }
 
 /* a picture, and the part of it being drawn into */
@@ -667,20 +766,6 @@ static void l3_word(const Smw* s, Pic p, int x0, int y0, uint16_t word) {
 		for (int x = 0; x < 8; ++x) {
 			int X = x0 + x, c = t[(vf ? 7 - y : y) * 8 + (hf ? 7 - x : x)];
 			if (c && X >= p.x0 && X < p.x1) p.px[Y * p.w + X] = col[c];
-		}
-	}
-}
-/* the font inside the frame: its tiles carry the pattern's beige behind
- * each letter (colour 1), left out here so the frame's own colour shows */
-static void l3_text(const Smw* s, Pic p, int x0, int y0, int tile) {
-	const uint8_t* t = s->l3[tile & 0x1FF];
-	const uint32_t* col = s->l3col[6];
-	for (int y = 0; y < 8; ++y) {
-		int Y = y0 + y;
-		if (Y < p.y0 || Y >= p.y1) continue;
-		for (int x = 0; x < 8; ++x) {
-			int X = x0 + x, c = t[y * 8 + x];
-			if (c > 1 && X >= p.x0 && X < p.x1) p.px[Y * p.w + X] = col[c];
 		}
 	}
 }
@@ -742,39 +827,6 @@ static void draw_block(const Smw* s, Pic p, int x, int y, int which, bool presse
 	}
 }
 
-static int draw_number(const Smw* s, Pic p, int x, int y, int v, bool inFrame) {
-	char buf[8];
-	int n = 0;
-	do buf[n++] = (char) (v % 10), v /= 10;
-	while (v && n < 8);
-	while (n--) {
-		if (inFrame) l3_text(s, p, x, y, T_DIGIT + buf[n]);
-		else l3_word(s, p, x, y, (uint16_t) (0x3800 | (T_DIGIT + buf[n])));
-		x += 8;
-	}
-	return x;
-}
-
-void smw_layout(int w, int h, SmwLayout* l) {
-	memset(l, 0, sizeof *l);
-	l->w = w, l->h = h;
-	int W = w / 8, H = h / 8;
-	l->cols = w >= SMW_TWO_COLS_W ? 2 : 1;
-	/* the frame starts where the game's does (the game shows layer 3 from
-	 * its second line: row 5 is line 39) and leaves under it what the game
-	 * leaves: 17 lines */
-	int fw = l->cols * (SMW_COL_W / 8) + 2, fh = (h - 39 - 17) / 8;
-	if (fh < 6) fh = 6;
-	(void) H;
-	l->frameW = fw * 8, l->frameH = fh * 8;
-	l->frameX = ((W - fw) / 2) * 8, l->frameY = 5 * 8 - 1;
-	if (l->frameX + (fw + 1) * 8 > w && l->frameX >= 8) l->frameX -= 8; /* (room for the shadow) */
-	/* inside: the totals' row, then the list */
-	l->listY = l->frameY + 8 + SMW_ROW_H;
-	l->rowsShown = (fh * 8 - 16 - SMW_ROW_H) / SMW_ROW_H;
-	if (l->rowsShown < 1) l->rowsShown = 1;
-	for (int c = 0; c < 2; ++c) l->listX[c] = l->frameX + 8 + c * SMW_COL_W;
-}
 
 /* the pattern over a whole page: the game's own picture of it (256 x 224,
  * layer 3 from its second line), its left and top where ours are, its
@@ -803,167 +855,488 @@ static void draw_pattern(const Smw* s, Pic p) {
 	}
 }
 
-/* a frame from the game's frame tiles, fw x fh tiles with its outside's
- * top left at (fx, fy), its inside the cream, and its shadow */
-static void draw_frame(const Smw* s, Pic p, int fx, int fy, int fw, int fh) {
-	for (int y = fy; y < fy + fh * 8 && y < p.h; ++y) { /* (up to the frame's line, its tiles' outermost pixels) */
-		for (int x = fx; x < fx + fw * 8 && x < p.w; ++x) p.px[y * p.w + x] = s->inner;
+
+/* ---- drawing: New Super Mario Bros.' lower screen in the game's own
+ * pieces (SMW-2, 4 to 8, 20). Layer 3's tiles and the status bar's colours
+ * come from the ROM; a level's tiles, the overworld's and their colours from
+ * the game's video memory and its copy of the colours ($0703) as it shows
+ * them now. */
+
+static uint32_t cg(const Smw* s, const uint8_t* wram, int i) {
+	/* (colour $64, the coins' and blocks' shine, goes to the screen straight from the ROM's table) */
+	if (i == 0x64) return colour(rw(s, FLASHING_COLOURS + (uint32_t) ((wram[0x14] & 0x1C) >> 1)));
+	return colour((uint16_t) (wram[RAM_PALETTE + i * 2] | wram[RAM_PALETTE + i * 2 + 1] << 8));
+}
+static void put(Pic p, int x, int y, int k, uint32_t c) {
+	for (int j = 0; j < k; ++j) {
+		int Y = y + j;
+		if (Y < p.y0 || Y >= p.y1) continue;
+		for (int i = 0; i < k; ++i) {
+			int X = x + i;
+			if (X >= p.x0 && X < p.x1) p.px[Y * p.w + X] = c;
+		}
 	}
-	for (int tx = 1; tx < fw - 1; ++tx) {
-		l3_word(s, p, fx + tx * 8, fy, W7(T_FRAME_EDGE));
-		l3_word(s, p, fx + tx * 8, fy + (fh - 1) * 8, (uint16_t) (W7(T_FRAME_EDGE) | 0x8000));
-		l3_word(s, p, fx + (tx + 1) * 8, fy + fh * 8, W3(T_SHADOW_BOTTOM));
+}
+static void fill(Pic p, int x, int y, int w, int h, uint32_t c) {
+	for (int Y = MAX_(y, p.y0); Y < y + h && Y < p.y1; ++Y) {
+		for (int X = MAX_(x, p.x0); X < x + w && X < p.x1; ++X) p.px[Y * p.w + X] = c;
 	}
-	for (int ty = 1; ty < fh - 1; ++ty) {
-		l3_word(s, p, fx, fy + ty * 8, (uint16_t) (W7(T_FRAME_SIDE) | 0x4000));
-		l3_word(s, p, fx + (fw - 1) * 8, fy + ty * 8, W7(T_FRAME_SIDE));
+}
+/* a layer 3 tile at k times its size in four colours (0: see-through) */
+static void l3k(const Smw* s, Pic p, int tile, const uint32_t* col, int x0, int y0, int k, bool hf, bool vf) {
+	const uint8_t* t = s->l3[tile & 0x1FF];
+	for (int y = 0; y < 8; ++y) {
+		for (int x = 0; x < 8; ++x) {
+			int c = t[(vf ? 7 - y : y) * 8 + (hf ? 7 - x : x)];
+			if (c && col[c]) put(p, x0 + x * k, y0 + y * k, k, col[c]);
+		}
 	}
-	l3_word(s, p, fx, fy, W7(T_FRAME_CORNER));
-	l3_word(s, p, fx + (fw - 1) * 8, fy, (uint16_t) (W7(T_FRAME_CORNER) | 0x4000));
-	l3_word(s, p, fx, fy + (fh - 1) * 8, (uint16_t) (W7(T_FRAME_CORNER) | 0x8000));
-	l3_word(s, p, fx + (fw - 1) * 8, fy + (fh - 1) * 8, (uint16_t) (W7(T_FRAME_CORNER) | 0xC000));
-	l3_word(s, p, fx + fw * 8, fy + 8, W3(T_SHADOW_END));
-	for (int ty = 2; ty < fh; ++ty) l3_word(s, p, fx + fw * 8, fy + ty * 8, W3(T_SHADOW_SIDE));
-	l3_word(s, p, fx + 8, fy + fh * 8, (uint16_t) (W3(T_SHADOW_END) | 0xC000));
-	l3_word(s, p, fx + fw * 8, fy + fh * 8, (uint16_t) (W3(T_SHADOW_END) | 0x8000));
+}
+/* a 4 bit tile of layers 1 and 2 as the game has it in video memory, in its colours now */
+static void bg_tile(const Smw* s, Pic p, const uint8_t* vram, const uint8_t* wram, uint16_t word, int x0, int y0, int k, bool dim) {
+	const uint8_t* t = vram + (((word & 0x3FF) * 32) & 0xFFFF);
+	int pal = (word >> 10) & 7;
+	bool hf = word & 0x4000, vf = word & 0x8000;
+	for (int y = 0; y < 8; ++y) {
+		for (int x = 0; x < 8; ++x) {
+			int b = 7 - x;
+			int c = ((t[y * 2] >> b) & 1) | ((t[y * 2 + 1] >> b) & 1) << 1 | ((t[16 + y * 2] >> b) & 1) << 2 | ((t[17 + y * 2] >> b) & 1) << 3;
+			if (!c) continue;
+			uint32_t col = cg(s, wram, pal * 16 + c);
+			put(p, x0 + (hf ? 7 - x : x) * k, y0 + (vf ? 7 - y : y) * k, k, dim ? dark(col) : col);
+		}
+	}
+}
+/* a 16 x 16 Map16 tile of the table at `table` (its four tilemap words) */
+static void map16(const Smw* s, Pic p, uint32_t table, int n, const uint8_t* vram, const uint8_t* wram, int x, int y, int k, bool dim) {
+	for (int q = 0; q < 4; ++q) bg_tile(s, p, vram, wram, rw(s, table + (uint32_t) n * 8 + (uint32_t) q * 2), x + (q >> 1) * 8 * k, y + (q & 1) * 8 * k, k, dim);
 }
 
-/* the top bar, as the game writes it on the row above its frame (at the
- * game's own columns): x, the lives, the name of the level Mario stands
- * on (or plays) */
-static void draw_top_bar(const Smw* s, Pic p, int by, const SmwState* st) {
-	int bx = 2 * 8;
-	l3_word(s, p, bx + 5 * 8, by, W6(T_TIMES));
-	draw_number(s, p, bx + 6 * 8, by, st->lives, false);
+/* ---- the status bar's words */
+
+/* the status bar's font: digits, A to Z, a few signs; -1 none */
+static int sb_tile(char ch) {
+	if (ch >= '0' && ch <= '9') return ch - '0';
+	if (ch >= 'A' && ch <= 'Z') return 0x0A + ch - 'A';
+	switch (ch) {
+	case '.': return 0x24;
+	case ',': return 0x25;
+	case 'x': return S_TIMES;
+	case '-': return 0x27;
+	case '!': return 0x28;
+	}
+	return -1;
+}
+/* a sign the status bar's font hasn't (the apostrophe, #): the border
+ * font's own, in the status bar's white, outlined in its black */
+static void border_sign(const Smw* s, Pic p, int tile, int x0, int y0, int k) {
+	const uint8_t* t = s->l3[tile & 0x1FF];
+	const uint32_t* col = s->sbcol[SP_BOX];
+	for (int y = -1; y <= 8; ++y) {
+		for (int x = -1; x <= 8; ++x) {
+			bool ink = x >= 0 && x < 8 && y >= 0 && y < 8 && t[y * 8 + x] >= 2;
+			bool edge = false;
+			for (int d = 0; d < 4 && !ink; ++d) {
+				int X = x + (d == 0) - (d == 1), Y = y + (d == 2) - (d == 3);
+				edge |= X >= 0 && X < 8 && Y >= 0 && Y < 8 && t[Y * 8 + X] >= 2;
+			}
+			if (ink) put(p, x0 + x * k, y0 + y * k, k, col[3]);
+			else if (edge) put(p, x0 + x * k, y0 + y * k, k, col[1]);
+		}
+	}
+}
+/* text in the status bar's font, palette pal, k times its size: where it ends */
+static int sb_text(const Smw* s, Pic p, int x, int y, const char* str, int pal, int k) {
+	for (; *str; ++str, x += 8 * k) {
+		if (*str == '\'') border_sign(s, p, T_LETTER + 0x5D, x, y, k);
+		else if (*str == '#') border_sign(s, p, T_LETTER + 0x5A, x, y, k);
+		else if (sb_tile(*str) >= 0) l3k(s, p, sb_tile(*str), s->sbcol[pal], x, y, k, false, false);
+	}
+	return x;
+}
+/* a level's name as text (the border's tiles: letters, signs, the
+ * digits 1 to 7, the coloured words' pairs of letters) */
+static void name_text(const SmwLevel* l, char* out, size_t n) {
+	static const char* const PAIRS[] = { "IL", "LU", "SI", "", "", "", "YE", "LL", "OW", "", "" }; /* $32 to $3C */
+	size_t o = 0;
+	for (int i = 0; i < l->nameLen && o + 3 < n; ++i) {
+		int t = l->name[i];
+		const char* add = NULL;
+		char one[2] = { 0, 0 };
+		if (t < 26) one[0] = (char) ('A' + t);
+		else if (t >= 0x1A && t <= 0x1F) one[0] = "!.-,? "[t - 0x1A];
+		else if (t == 0x5A) one[0] = '#';
+		else if (t == 0x5D) one[0] = '\'';
+		else if (t >= 0x64 && t <= 0x6A) one[0] = (char) ('1' + t - 0x64);
+		else if (t >= 0x32 && t <= 0x3C) add = PAIRS[t - 0x32];
+		if (!add) add = one;
+		for (; *add && o + 1 < n; ++add) out[o++] = *add;
+	}
+	while (o && out[o - 1] == ' ') --o;
+	out[o] = 0;
+}
+
+/* ---- panels: the reserve box's own frame, any size (8 pixel steps) */
+
+static void panel(const Smw* s, Pic p, int x, int y, int w, int h, const SmwLook* look, int k) {
+	fill(p, x + 2 * k, y + 2 * k, w - 4 * k, h - 4 * k, look->cream ? s->inner : 0xFF000000u);
+	const uint32_t* col = s->sbcol[SP_BOX];
+	int t = 8 * k;
+	for (int X = x + t; X < x + w - t; X += t) {
+		l3k(s, p, S_BOX_EDGE, col, X, y, k, false, false);
+		l3k(s, p, S_BOX_EDGE, col, X, y + h - t, k, false, true);
+	}
+	for (int Y = y + t; Y < y + h - t; Y += t) {
+		l3k(s, p, S_BOX_SIDE, col, x, Y, k, false, false);
+		l3k(s, p, S_BOX_SIDE, col, x + w - t, Y, k, true, false);
+	}
+	l3k(s, p, S_BOX_CORNER, col, x, y, k, false, false);
+	l3k(s, p, S_BOX_CORNER, col, x + w - t, y, k, true, false);
+	l3k(s, p, S_BOX_CORNER, col, x, y + h - t, k, false, true);
+	l3k(s, p, S_BOX_CORNER, col, x + w - t, y + h - t, k, true, true);
+}
+/* the line the strip and the paths are drawn with: the border's beige on
+ * black, its shadow's brown on cream */
+static uint32_t line_colour(const Smw* s, const SmwLook* look) {
+	return look->cream ? s->l3col[3][1] : s->backdrop;
+}
+
+/* ---- backdrops (SMW-20) */
+
+static void level_background(const Smw* s, Pic p, const uint8_t* vram, const uint8_t* wram) {
+	fill(p, p.x0, p.y0, p.x1 - p.x0, p.y1 - p.y0, colour((uint16_t) (wram[RAM_BACK_AREA] | wram[RAM_BACK_AREA + 1] << 8)));
+	/* the background's bottom at the page's bottom, from its left edge, round and round */
+	int top = BG_ROWS - p.h;
+	for (int cy = 0; cy * 8 < p.h + 8; ++cy) {
+		int by = top + cy * 8, row = ((by % BG_ROWS) + BG_ROWS) % BG_ROWS / 8;
+		for (int cx = 0; cx * 8 < p.w; ++cx) {
+			int col = cx & 63, q = (col >= 32) + (row >= 32) * 2;
+			const uint8_t* cell = vram + VRAM_L2_MAP + q * 0x800 + ((row & 31) * 32 + (col & 31)) * 2;
+			bg_tile(s, p, vram, wram, (uint16_t) (cell[0] | cell[1] << 8), cx * 8, cy * 8 - (((by % 8) + 8) % 8), 1, false);
+		}
+	}
+}
+static void backdrop(const Smw* s, Pic p, const SmwLook* look, bool inLevel, const uint8_t* vram, const uint8_t* wram) {
+	int b = look->back;
+	if (b == SMW_BACK_GAME && !inLevel) b = SMW_BACK_SEA;
+	if (b == SMW_BACK_GAME) {
+		level_background(s, p, vram, wram);
+	} else if (b == SMW_BACK_PATTERN) {
+		draw_pattern(s, p);
+	} else if (b == SMW_BACK_SEA && s->haveSea) {
+		for (int y = 0; y < p.h; ++y) {
+			for (int x = 0; x < p.w; ++x) p.px[y * p.w + x] = s->sea[(y & 31) * 32 + (x & 31)];
+		}
+	} else {
+		fill(p, 0, 0, p.w, p.h, 0xFF000000u);
+	}
+}
+
+bool smw_art(Smw* s, const uint8_t* vram, const uint8_t* wram) {
+	int mode = wram[RAM_MODE];
+	if (mode != 0x0E && mode != 0x14) return s->art;
+	/* the sea: the top left of Yoshi's Island's map or the main map, as the game shows it */
+	int sub = wram[RAM_SUBMAP + (wram[RAM_PLAYER] & 1)];
+	if (mode == 0x0E && !s->haveSea && sub <= 1) {
+		Pic q = pic(s->sea, 32, 32);
+		uint32_t back = colour((uint16_t) (wram[RAM_BACK_AREA] | wram[RAM_BACK_AREA + 1] << 8));
+		for (int i = 0; i < 32 * 32; ++i) s->sea[i] = back;
+		for (int cy = 0; cy < 4; ++cy) {
+			for (int cx = 0; cx < 4; ++cx) {
+				const uint8_t* cell = vram + VRAM_L2_MAP + (cy * 32 + cx) * 2;
+				bg_tile(s, q, vram, wram, (uint16_t) (cell[0] | cell[1] << 8), cx * 8, cy * 8, 1, false);
+			}
+		}
+		s->haveSea = true;
+	}
+	s->art = true;
+	return true;
+}
+
+/* ---- the tabs (SMW-2, 8): the level's name, MARIO and his lives */
+
+static void tabs(const Smw* s, Pic p, int y, const SmwState* st, const SmwLook* look) {
 	const SmwLevel* cur = by_translevel(s, st->translevel);
-	for (int i = 0; cur && i < cur->nameLen; ++i) l3_word(s, p, bx + (9 + i) * 8, by, (uint16_t) (0x3800 | (T_LETTER + cur->name[i])));
+	if (cur && cur->nameLen) {
+		char name[48];
+		name_text(cur, name, sizeof name);
+		int w = ((int) strlen(name) * 8 + 24 + 7) / 8 * 8;
+		panel(s, p, 16, y, w, 24, look, 1);
+		sb_text(s, p, 28, y + 8, name, SP_BOX, 1);
+	}
+	char lives[12];
+	snprintf(lives, sizeof lives, "%d", st->lives > 99 ? 99 : st->lives);
+	int w = (40 + 8 + 8 + 8 + (int) strlen(lives) * 8 + 24 + 7) / 8 * 8, x = p.w - 16 - w;
+	panel(s, p, x, y, w, 24, look, 1);
+	for (int i = 0; i < 5; ++i) l3k(s, p, S_MARIO + i, s->sbcol[SP_RED], x + 12 + i * 8, y + 8, 1, false, false);
+	l3k(s, p, S_TIMES, s->sbcol[SP_BOX], x + 12 + 48, y + 8, 1, false, false);
+	sb_text(s, p, x + 12 + 64, y + 8, lives, SP_BOX, 1);
 }
 
-void smw_draw_page(const Smw* s, const SmwLayout* l, const SmwState* st, uint32_t* px) {
-	Pic p = pic(px, l->w, l->h);
-	draw_pattern(s, p);
-	int fy = l->frameY;
-	draw_frame(s, p, l->frameX, fy, l->frameW / 8, l->frameH / 8);
-	draw_top_bar(s, p, fy - 8, st);
-	/* the totals: the exits' star, exits found of 96 (the file select's
-	 * small star before the number at 96), the ! blocks */
-	int tx = l->listX[0] + 8, ty = fy + 8;
-	draw_star(s, p, tx, ty, false);
-	tx += 24;
-	if (st->exits >= TOTAL_EXITS) {
-		l3_text(s, p, tx, ty + 4, T_STAR_L);
-		tx += 8;
+/* ---- the collection page */
+
+void smw_draw_page(const Smw* s, int w, int h, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
+	Pic p = pic(px, w, h);
+	backdrop(s, p, look, false, vram, wram);
+	tabs(s, p, 8, st, look);
+}
+
+/* a Map16 tile's top row has something drawn: it carries on into the tile above */
+static bool map16_reaches_up(const Smw* s, uint32_t table, int n, const uint8_t* vram) {
+	for (int q = 0; q < 4; q += 2) {
+		uint16_t word = rw(s, table + (uint32_t) n * 8 + (uint32_t) q * 2);
+		const uint8_t* t = vram + (((word & 0x3FF) * 32) & 0xFFFF);
+		int y = word & 0x8000 ? 7 : 0;
+		if (t[y * 2] | t[y * 2 + 1] | t[16 + y * 2] | t[17 + y * 2]) return true;
 	}
-	tx = draw_number(s, p, tx, ty + 4, st->exits, true) + 8;
-	l3_text(s, p, tx, ty + 4, T_LETTER + 14); /* O */
-	l3_text(s, p, tx + 8, ty + 4, T_LETTER + 5); /* F */
-	draw_number(s, p, tx + 24, ty + 4, TOTAL_EXITS, true);
-	for (int i = 0; i < 4; ++i) draw_block(s, p, l->listX[0] + 116 + i * 20, ty, i, st->switches[i]);
+	return false;
+}
+
+/* a level on its map (SMW-4): the tile the overworld shows there and the
+ * one above it (a castle's flag, a tower's top), k times their size, its
+ * middle at (cx, cy); its marks under it */
+static void level_node(const Smw* s, Pic p, const SmwLevel* l, const SmwRow* r, const uint8_t* vram, const uint8_t* wram, int cx, int cy, int k) {
+	int idx = s->where[l->translevel];
+	if (idx != 0xFFFF) {
+		int above = (idx & 0xF0) && map16_reaches_up(s, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram) ? idx - 16 : -1;
+		if (above >= 0) map16(s, p, OW_MAP16, wram[RAM_OW_MAP16 + above], vram, wram, cx - 8 * k, cy - 24 * k, k, false);
+		map16(s, p, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram, wram, cx - 8 * k, cy - 8 * k, k, false);
+	}
+	int top = cy + 8 * k + 2, sx = cx - 8 - (l->coins >= 5 ? 5 : 0);
+	draw_star(s, p, sx, top, !r->exit);
+	if (l->coins >= 5) {
+		uint32_t c[4] = { 0, s->sbcol[SP_YELLOW][1], s->sbcol[SP_YELLOW][2], s->sbcol[SP_YELLOW][3] };
+		if (!r->coins)
+			for (int i = 1; i < 4; ++i) c[i] = dark(c[i]);
+		l3k(s, p, S_COIN, c, sx + 18, top + 4, 1, false, false);
+	}
+	if (l->secret) draw_key(s, p, cx - 12, top + 18, !r->secret);
+}
+
+void smw_draw_maps(const Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
+                   int w, uint32_t* px, SmwMaps* out) {
+	memset(out, 0, sizeof *out);
+	out->curTop = -1, out->marioX = out->marioY = -1;
+	int curMap = -1;
+	const SmwLevel* here = by_translevel(s, st->translevel);
+	if (here) curMap = here->map;
+	/* the items, in order: the totals, then each map's panel */
+	enum { MAXI = 16 };
+	typedef struct { int first, n, map, x, y, w, h, per, k; } Item;
+	Item it[MAXI];
+	int ni = 0;
+	it[ni++] = (Item) { -1, 0, -1, 0, 0, MIN_(168, w - 32), 84, 0, 1 };
+	for (int i = 0; i < n && ni < MAXI;) {
+		if (rows[i].level < 0) {
+			++i;
+			continue;
+		}
+		int j = i;
+		while (j < n && rows[j].level >= 0) ++j;
+		int map = s->levels[rows[i].level].map;
+		bool wide = map == curMap;
+		int k = wide ? 2 : 1, step = wide ? 54 : 40, pw;
+		if (wide) pw = (w - 32) / 8 * 8;
+		else pw = MIN_(((j - i) * step + 16 + 7) / 8 * 8, (w - 32) / 8 * 8);
+		int per = MAX_(1, (pw - 16) / step);
+		int lines = (j - i + per - 1) / per;
+		int lineH = wide ? 96 : 68;
+		it[ni++] = (Item) { i, j - i, map, 0, 0, pw, 16 + lines * lineH, per, k };
+		i = j;
+	}
+	/* flowed into rows, a wide panel on a row of its own */
+	int x = 16, y = 4, rowH = 0;
+	for (int i = 0; i < ni; ++i) {
+		bool wide = it[i].k == 2;
+		if (x > 16 && (wide || x + it[i].w > w - 16)) x = 16, y += rowH + 8, rowH = 0;
+		it[i].x = x, it[i].y = y;
+		rowH = MAX_(rowH, it[i].h);
+		x += it[i].w + 8;
+		if (wide) x = w; /* (the next starts a row) */
+	}
+	out->h = y + rowH + 8;
+	for (int i = 0; i < ni; ++i) {
+		if (it[i].k == 2) out->curTop = it[i].y, out->curH = it[i].h;
+	}
+	if (!px) return;
+	memset(px, 0, (size_t) w * (size_t) out->h * 4);
+	Pic p = pic(px, w, out->h);
+	uint32_t lc = line_colour(s, look);
+	for (int i = 0; i < ni; ++i) {
+		int X = it[i].x, Y = it[i].y;
+		panel(s, p, X, Y, it[i].w, it[i].h, look, 1);
+		if (it[i].first < 0) {
+			/* SMW-6: the exits found, the count twice the font's size, and the switch palaces */
+			draw_star(s, p, X + 16, Y + 16, false);
+			char num[8];
+			snprintf(num, sizeof num, "%d", st->exits);
+			int e = sb_text(s, p, X + 40, Y + 16, num, SP_BOX, 2);
+			sb_text(s, p, e + 8, Y + 24, "OF 96", SP_BOX, 1);
+			for (int b = 0; b < 4; ++b) draw_block(s, p, X + 16 + b * 20, Y + 48, b, st->switches[b]);
+			continue;
+		}
+		int k = it[i].k, step = k == 2 ? 54 : 40, lineH = k == 2 ? 96 : 68, per = it[i].per;
+		int x0 = X + 12 + step / 2 - 4, x1 = x0 + (per - 1) * step;
+		for (int m = 0; m < it[i].n; ++m) {
+			int line = m / per, pos = m % per;
+			if (line & 1) pos = per - 1 - pos; /* (back the other way) */
+			int cx = x0 + pos * step, cy = Y + 8 + line * lineH + (k == 2 ? 44 : 26);
+			/* the path to the next */
+			if (m + 1 < it[i].n) {
+				if ((m + 1) / per == line) {
+					int nx = x0 + (((line & 1) ? per - 2 - (m % per) : (m % per) + 1)) * step;
+					fill(p, MIN_(cx, nx), cy - k + 1, abs(nx - cx) + 1, 2 * k - 1, lc);
+				} else {
+					fill(p, cx - k + 1, cy, 2 * k - 1, lineH + 1, lc);
+				}
+			}
+		}
+		for (int m = 0; m < it[i].n; ++m) {
+			int line = m / per, pos = m % per;
+			if (line & 1) pos = per - 1 - pos;
+			int cx = x0 + pos * step, cy = Y + 8 + line * lineH + (k == 2 ? 44 : 26);
+			const SmwRow* r = &rows[it[i].first + m];
+			const SmwLevel* l = &s->levels[r->level];
+			level_node(s, p, l, r, vram, wram, cx, cy, k);
+			if (k == 2 && l->translevel == st->translevel) out->marioX = cx - 8, out->marioY = cy - 8 * k - 32 + 10;
+		}
+		(void) x1;
+	}
 }
 
 /* ---- the level page (SMW-8) */
 
+#define LEVEL_H 248 /* the page's pieces from top to bottom */
+
 void smw_level_layout(int w, int h, SmwLevelLayout* l) {
 	memset(l, 0, sizeof *l);
 	l->w = w, l->h = h;
-	int W = w / 8, fh = (h - 39 - 17) / 8;
-	if (fh < 6) fh = 6;
-	int listW = SMW_COL_W / 8 + 2; /* the list's frame, tiles */
-	/* the list beside the status where both fit (the status at least 22
-	 * tiles), with the page's two tiles of pattern at its sides where
-	 * there's room for them, else one */
-	int margin = W >= 2 + 26 + 2 + listW + 2 ? 2 : 1;
-	int statusW = W - margin - listW - 1 - (margin == 2 ? 3 : 2);
-	l->hasList = statusW >= 22;
-	if (!l->hasList) statusW = W - 2 * margin - 1;
-	if (statusW > 30) statusW = 30;
-	l->statusX = margin * 8, l->statusY = 39, l->statusW = statusW * 8, l->statusH = fh * 8;
-	if (l->hasList) {
-		l->listFrameX = (W - listW - 1 - (margin == 2 ? 1 : 0)) * 8;
-		l->listX = l->listFrameX + 8, l->listY = l->statusY + 8;
-		l->rowsShown = (fh * 8 - 16) / SMW_ROW_H;
-	}
-	/* inside the status: the reserve box in the middle of its band */
-	int ix = l->statusX + 8, iw = l->statusW - 16;
-	l->boxX = ix + (iw - 32) / 2, l->boxY = l->statusY + 8 + 72;
-	l->tapX = ix, l->tapY = l->boxY - 8, l->tapW = iw, l->tapH = 48;
+	l->oy = h > LEVEL_H ? (h - LEVEL_H) / 2 : 0;
+	int right = 16 + 216; /* the Dragon Coins' panel's right */
+	l->boxX = right + (w - 16 - right - 64) / 2, l->boxY = l->oy + 104;
+	l->tapX = right, l->tapY = l->oy + 100, l->tapW = w - 16 - right, l->tapH = 72;
+	l->stripX0 = 36, l->stripX1 = w - 16 - 64, l->stripY = l->oy + 40 + 42;
 }
 
-/* a piece of the status bar as the game has it on screen now: cols x rows
- * tiles of layer 3's tilemap (video RAM $5000) from (col, row), drawn at
- * (x, y) in the level's own colours (the game's palette copy, colours 0 to
- * 31), see-through where the tiles are */
-static void status_piece(const Smw* s, Pic p, const uint8_t* vram, const uint8_t* wram, int col, int row, int cols, int rows, int x, int y) {
-	for (int r = 0; r < rows; ++r) {
-		for (int c = 0; c < cols; ++c) {
-			const uint8_t* cell = vram + 0xA000 + ((row + r) * 32 + col + c) * 2;
-			uint16_t word = (uint16_t) (cell[0] | cell[1] << 8);
-			const uint8_t* t = s->l3[word & 0x1FF];
-			int pal = (word >> 10) & 7;
-			bool hf = word & 0x4000, vf = word & 0x8000;
-			for (int i = 0; i < 64; ++i) {
-				int k = t[(vf ? 7 - i / 8 : i / 8) * 8 + (hf ? 7 - i % 8 : i % 8)];
-				int X = x + c * 8 + i % 8, Y = y + r * 8 + i / 8;
-				if (!k || X < p.x0 || X >= p.x1 || Y < p.y0 || Y >= p.y1) continue;
-				int ci = pal * 4 + k;
-				p.px[Y * p.w + X] = colour((uint16_t) (wram[RAM_PALETTE + ci * 2] | wram[RAM_PALETTE + ci * 2 + 1] << 8));
+/* the strip (SMW-10): a room's place, 0 to `len`, on the line */
+static int strip_x(const SmwLevelLayout* l, int at, int len) {
+	if (len <= 0) return l->stripX0;
+	if (at < 0) at = 0;
+	if (at > len) at = len;
+	return l->stripX0 + (int) ((long) (l->stripX1 - l->stripX0) * at / len);
+}
+static bool strip_shown(const SmwState* st) {
+	return st->room >= 0 && st->screens > 2;
+}
+bool smw_strip_mario(const SmwLevelLayout* l, const SmwState* st, int* x, int* y) {
+	if (!strip_shown(st)) return false;
+	int len = st->screens * 256, at = st->vertical ? len - st->y : st->x;
+	int sx = strip_x(l, at, len);
+	if (st->goal >= 0) sx = MIN_(sx, strip_x(l, st->goal * 16, len)); /* (past the tape: at the posts) */
+	*x = sx - 8, *y = l->stripY - 32 + 1;
+	return true;
+}
+/* the posts object as a room has it, two tiles high: kind 0 or 1 */
+static void posts(const Smw* s, Pic p, const uint8_t* vram, const uint8_t* wram, int kind, int x, int bottom) {
+	/* three columns as the object has them: left post, a gap, right post; x the middle */
+	for (int col = 0; col < 3; col += 2) {
+		map16(s, p, MAP16_COMMON, rb(s, POSTS + (uint32_t) (kind * 9 + 0 + col)), vram, wram, x - 24 + col * 16, bottom - 32, 1, false);
+		map16(s, p, MAP16_COMMON, rb(s, POSTS + (uint32_t) (kind * 9 + 6 + col)), vram, wram, x - 24 + col * 16, bottom - 16, 1, false);
+	}
+}
+
+void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
+	Pic p = pic(px, l->w, l->h);
+	backdrop(s, p, look, true, vram, wram);
+	int oy = l->oy, pw = (l->w - 32) / 8 * 8;
+	tabs(s, p, oy + 8, st, look);
+	/* the strip, the level's exits at its end */
+	panel(s, p, 16, oy + 40, pw, 56, look, 1);
+	if (strip_shown(st)) {
+		int len = st->screens * 256;
+		fill(p, l->stripX0, l->stripY, l->stripX1 - l->stripX0 + 1, 1, line_colour(s, look));
+		fill(p, l->stripX0, l->stripY - 3, 1, 3, line_colour(s, look));
+		if (st->midway >= 0) {
+			int mx = strip_x(l, st->midway * 16, len);
+			posts(s, p, vram, wram, 0, mx, l->stripY + 1);
+			if (!st->midwayHit) { /* the tape, as the game builds it: the left post with its bit, the tape across the gap */
+				map16(s, p, MAP16_COMMON, M16_MIDWAY_POST, vram, wram, mx - 24, l->stripY + 1 - 32, 1, false);
+				map16(s, p, MAP16_COMMON, M16_MIDWAY_TAPE, vram, wram, mx - 8, l->stripY + 1 - 32, 1, false);
 			}
 		}
+		if (st->goal >= 0) posts(s, p, vram, wram, 1, strip_x(l, st->goal * 16, len), l->stripY + 1);
 	}
-}
-
-/* the keyhole and key at twice their size (48 x 32): SMW-16's mark */
-static void draw_key_big(const Smw* s, Pic p, int x, int y, bool dim) {
-	uint32_t small[24 * 16] = { 0 };
-	Pic q = pic(small, 24, 16);
-	draw_key(s, q, 0, 0, dim);
-	for (int i = 0; i < 48 * 32; ++i) {
-		uint32_t c = small[(i / 48 / 2) * 24 + (i % 48) / 2];
-		int X = x + i % 48, Y = y + i / 48;
-		if (c && X >= p.x0 && X < p.x1 && Y >= p.y0 && Y < p.y1) p.px[Y * p.w + X] = c;
-	}
-}
-
-void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
-	Pic p = pic(px, l->w, l->h);
-	draw_pattern(s, p);
-	draw_frame(s, p, l->statusX, l->statusY, l->statusW / 8, l->statusH / 8);
-	if (l->hasList) draw_frame(s, p, l->listFrameX, l->statusY, SMW_COL_W / 8 + 2, l->statusH / 8);
-	draw_top_bar(s, p, l->statusY - 8, st);
-	/* the status bar's own pieces, from where the game has them (the rows
-	 * and columns of its layer 3), spread out: on the left the player's
-	 * name and lives, the Dragon Coins, the bonus stars; on the right the
-	 * time, the coins, the score */
-	int ix = l->statusX + 8, iy = l->statusY + 8, iw = l->statusW - 16, rx = ix + iw - 8;
-	status_piece(s, p, vram, wram, 2, 2, 5, 2, ix + 8, iy + 8);       /* MARIO / x lives */
-	status_piece(s, p, vram, wram, 19, 2, 3, 2, rx - 24, iy + 8);     /* TIME / the time */
-	status_piece(s, p, vram, wram, 8, 2, 4, 1, ix + 8, iy + 32);      /* the Dragon Coins of this visit */
-	status_piece(s, p, vram, wram, 25, 2, 5, 1, rx - 40, iy + 32);    /* the coins */
-	status_piece(s, p, vram, wram, 9, 3, 2, 1, ix + 8, iy + 52);      /* the star and its x */
-	status_piece(s, p, vram, wram, 12, 2, 2, 2, ix + 24, iy + 44);    /* the bonus stars, in the tall digits */
-	status_piece(s, p, vram, wram, 23, 3, 7, 1, rx - 56, iy + 52);    /* the score */
-	/* the reserve box and its item (a sprite in the game: the 16 x 16 at
-	 * the item's tile of graphics file 00, in its palette) */
-	status_piece(s, p, vram, wram, 14, 1, 4, 4, l->boxX, l->boxY);
-	if (st->reserve >= 1 && st->reserve <= 4) {
-		int tile = rb(s, ITEM_BOX_TILES + (uint32_t) st->reserve - 1) & 0x7F;
-		int pal = st->reserve == 3 ? 2 : (rb(s, ITEM_BOX_PROPS + (uint32_t) st->reserve - 1) >> 1) & 7;
-		if (pal > 5) pal = 0;
-		const uint32_t* col = s->sprcol[pal];
-		for (int q = 0; q < 4; ++q) gfx_tile(p, s->items[tile + (q & 1) + (q >> 1) * 16], col, l->boxX + 8 + (q & 1) * 8, l->boxY + 7 + (q >> 1) * 8, false, false, false);
-	}
-	/* SMW-16: the level's secret exit, dark until found; nothing for a level without one */
 	const SmwLevel* cur = by_translevel(s, st->translevel);
-	if (cur && cur->secret) draw_key_big(s, p, rx - 48, l->boxY, !st->secretFound);
-	/* the switch palaces */
-	for (int i = 0; i < 4; ++i) draw_block(s, p, ix + (iw - 76) / 2 + i * 20, l->boxY + 48, i, st->switches[i]);
+	if (cur && cur->hasExit) {
+		int ex = l->w - 16 - 40;
+		draw_star(s, p, ex, oy + 50, !st->exitFound);
+		if (cur->secret) draw_key(s, p, ex - 4, oy + 70, !st->secretFound);
+	}
+	/* the Dragon Coins of this visit: the game's own big coin, dark until taken */
+	panel(s, p, 16, oy + 104, 216, 64, look, 1);
+	for (int i = 0; i < 5; ++i) {
+		int cx = 36 + i * 40;
+		map16(s, p, MAP16_COMMON, M16_COIN, vram, wram, cx, oy + 120, 1, i >= st->dragon);
+		map16(s, p, MAP16_COMMON, M16_COIN + 1, vram, wram, cx, oy + 136, 1, i >= st->dragon);
+	}
+	/* the reserve box at twice its size, its item in it (SMW-9) */
+	{
+		const uint32_t* col = s->sbcol[SP_BOX];
+		int bx = l->boxX, by = l->boxY;
+		l3k(s, p, S_BOX_CORNER, col, bx, by, 2, false, false);
+		l3k(s, p, S_BOX_EDGE, col, bx + 16, by, 2, false, false);
+		l3k(s, p, S_BOX_EDGE, col, bx + 32, by, 2, false, false);
+		l3k(s, p, S_BOX_CORNER, col, bx + 48, by, 2, true, false);
+		for (int r = 1; r < 3; ++r) {
+			l3k(s, p, S_BOX_SIDE, col, bx, by + r * 16, 2, false, false);
+			l3k(s, p, S_BOX_SIDE, col, bx + 48, by + r * 16, 2, true, false);
+		}
+		l3k(s, p, S_BOX_CORNER, col, bx, by + 48, 2, false, true);
+		l3k(s, p, S_BOX_EDGE, col, bx + 16, by + 48, 2, false, true);
+		l3k(s, p, S_BOX_EDGE, col, bx + 32, by + 48, 2, false, true);
+		l3k(s, p, S_BOX_CORNER, col, bx + 48, by + 48, 2, true, true);
+		if (st->reserve >= 1 && st->reserve <= 4) {
+			int tile = rb(s, ITEM_BOX_TILES + (uint32_t) st->reserve - 1) & 0x7F;
+			int pal = st->reserve == 3 ? 2 : (rb(s, ITEM_BOX_PROPS + (uint32_t) st->reserve - 1) >> 1) & 7;
+			if (pal > 5) pal = 0;
+			uint32_t small[16 * 16] = { 0 };
+			Pic q = pic(small, 16, 16);
+			for (int t = 0; t < 4; ++t) gfx_tile(q, s->items[tile + (t & 1) + (t >> 1) * 16], s->sprcol[pal], (t & 1) * 8, (t >> 1) * 8, false, false, false);
+			for (int i = 0; i < 16 * 16; ++i)
+				if (small[i]) put(p, bx + 16 + (i % 16) * 2, by + 14 + (i / 16) * 2, 2, small[i]);
+		}
+	}
+	/* the status, set again in the status bar's own fonts */
+	panel(s, p, 16, oy + 176, pw, 64, look, 1);
+	int y1 = oy + 192, y2 = oy + 212, mid = 16 + pw / 2 - 40, right = 16 + pw - 56;
+	if (look->runMeter) {
+		/* SMW-17: an arrow each $10, the P at $70 (the take-off) */
+		uint32_t on[4], off[4];
+		for (int i = 0; i < 4; ++i) on[i] = s->sbcol[SP_LIGHT][i], off[i] = i ? dark(on[i]) : 0;
+		for (int i = 0; i < 6; ++i) l3k(s, p, S_ARROW, st->run >= (i + 1) * 0x10 ? on : off, 36 + i * 8, y1, 1, false, false);
+		l3k(s, p, S_P, st->run >= 0x70 ? on : off, 36 + 50, y1, 1, false, false);
+	}
+	char t[16];
+	l3k(s, p, S_STAR, s->sbcol[SP_RED], 36, y2, 1, false, false);
+	l3k(s, p, S_TIMES, s->sbcol[SP_BOX], 44, y2, 1, false, false);
+	snprintf(t, sizeof t, "%d", st->bonus);
+	sb_text(s, p, 60, y2, t, SP_BOX, 1);
+	l3k(s, p, S_COIN, s->sbcol[SP_YELLOW], mid, y1, 1, false, false);
+	l3k(s, p, S_TIMES, s->sbcol[SP_BOX], mid + 8, y1, 1, false, false);
+	snprintf(t, sizeof t, "%d", st->coins);
+	sb_text(s, p, mid + 24, y1, t, SP_BOX, 1);
+	snprintf(t, sizeof t, "%d", st->score);
+	sb_text(s, p, mid, y2, t, SP_BOX, 1);
+	for (int i = 0; i < 3; ++i) l3k(s, p, S_TIME + i, s->sbcol[SP_YELLOW], right + i * 8, y1, 1, false, false);
+	snprintf(t, sizeof t, "%03d", st->time);
+	sb_text(s, p, right, y2, t, SP_YELLOW, 1);
 }
 
 bool smw_can_drop(const SmwState* st) {
 	return st->level && st->reserve && !st->paused && !st->message;
 }
 
-void smw_draw_mario(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px, int* x, int* y) {
+void smw_draw_mario(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
 	/* two 16 x 16 sprites, tiles 00 and 02 of the sprites' first page
 	 * (video RAM $6000), the player's own palette (colours $80 on) */
 	for (int i = 0; i < 16 * 32; ++i) px[i] = 0;
@@ -985,28 +1358,4 @@ void smw_draw_mario(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint
 			}
 		}
 	}
-	*x = 30, *y = 5; /* on the page, as on the game's picture */
-}
-
-void smw_draw_rows(const Smw* s, const SmwRow* rows, int n, uint32_t* px) {
-	Pic p = pic(px, SMW_COL_W, n * SMW_ROW_H);
-	memset(px, 0, (size_t) SMW_COL_W * (size_t) (n * SMW_ROW_H) * 4);
-	for (int r = 0; r < n; ++r) {
-		int y = r * SMW_ROW_H;
-		if (rows[r].level < 0) {
-			/* between two maps: a rule of the frame's own edge */
-			for (int tx = 1; tx < SMW_COL_W / 8 - 1; ++tx) l3_word(s, p, tx * 8, y + 4, W7(T_FRAME_EDGE));
-			continue;
-		}
-		const SmwLevel* l = &s->levels[rows[r].level];
-		for (int i = 0; i < l->nameLen; ++i) l3_text(s, p, 8 + i * 8, y + 4, T_LETTER + l->name[i]);
-		draw_star(s, p, 160, y, !rows[r].exit);
-		if (l->secret) draw_key(s, p, 176, y, !rows[r].secret);
-	}
-}
-
-void smw_draw_cursor(const Smw* s, uint32_t* px) {
-	/* the title menu's triangle in the title's own colours (black round red) */
-	uint32_t col[4] = { 0, colour(rw(s, TITLE_CURSOR_COLOURS)), colour(rw(s, TITLE_CURSOR_COLOURS + 2)), 0 };
-	for (int i = 0; i < 64; ++i) px[i] = col[s->l3[T_CURSOR][i] & 3];
 }

@@ -5066,9 +5066,8 @@ static void draw_game(void) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 			draw_sot(s);
 		} else if (mw && mw_shown()) {
-			/* SMW-2: round the page, the pattern's own plain colour */
-			uint32_t c = smw_backdrop(mw);
-			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF, 255 });
+			/* SMW-2: the page fills the screen; the few pixels a whole scale leaves at its edges, black */
+			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 			draw_mw(s);
 		} else if (mapShownIdx >= 0 && !logoForced) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
@@ -5178,6 +5177,8 @@ static void setting_applied(const Setting* st) {
 		logo_refresh();
 	} else if (!strncmp(k, "button_", 7)) {
 		fb_default();
+	} else if (!strncmp(k, "smw_", 4)) {
+		mw_settings_changed();
 	}
 }
 
@@ -5198,6 +5199,7 @@ static void rows_note(const char* what, bool all, bool kept) {
 static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
+	if (!strncmp(key, "smw_", 4)) all = false; /* (SMW-20: one game's rows, kept for it) */
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;
 		ovlSel = 0;
@@ -5685,6 +5687,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_LOOK, "overlays");
 	ROW(PG_LOOK, "overlay_style");
 	ROW(PG_LOOK, "@overlay");
+	if (mw) { /* SMW-20: only Super Mario World shows these */
+		ROW(PG_LOOK, "smw_backdrop");
+		ROW(PG_LOOK, "smw_panels");
+		ROW(PG_LOOK, "smw_run_meter");
+	}
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
 	ROW(PG_CONTROLS, "button_bottom");

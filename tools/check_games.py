@@ -38,16 +38,17 @@ Super Metroid:
 Super Mario World:
   smwlevels  the levels with an exit to record, their order, names and
              secret exits as tools/smw_records.py reads them from the ROM
-  smwrows    the collection page's rows for each test state as
+  smwrows    the collection page's levels for each test state as
              smw_records.py lists them from the same memory: which levels,
-             in which order, which exits found
-  smwborder  the page's border pixel for pixel as the game's own overworld
-             picture (the frame after: sprites reach the picture a frame
-             late): the top bar (Mario, the lives, the level's name), the
-             pattern down both sides and along the bottom
-  smwstatus  the level page's status pieces (name and lives, time, coins,
-             score, bonus stars, the reserve box) pixel for pixel as the
-             game's own status bar on the same frame
+             in which order, which exits found, all five Dragon Coins taken
+  smwpattern with the Pattern backdrop (SMW-20), the page's edges pixel for
+             pixel as the game's own overworld border: down both sides
+             and along the bottom
+  smwstatus  the level page's numbers (lives, this visit's Dragon Coins,
+             coins, score, time, the run meter) as the game's memory has
+             them, read by this script on its own
+  smwstrip   the progress strip's room, length, midway gate and goal tape
+             as smw_records.py reads that room from the ROM
   smwdrop    a tap on the reserve box leaves the game's memory exactly as
              a real Select press does; while paused it presses nothing
 """
@@ -74,12 +75,13 @@ def report(name, ok, detail):
     print("%-9s %-4s %s" % (name, "ok" if ok else "FAIL", detail), flush=True)
 
 
-def harness(rom, out, lines, tag):
+def harness(rom, out, lines, tag, env=None):
     os.makedirs(out, exist_ok=True)
     script = os.path.join(out, tag + ".txt")
     with open(script, "w") as f:
         f.write("\n".join(lines) + "\n")
-    r = subprocess.run([HARNESS, CORE, rom, out, script], capture_output=True, text=True)
+    r = subprocess.run([HARNESS, CORE, rom, out, script], capture_output=True, text=True,
+                       env=dict(os.environ, **env) if env else None)
     text = r.stdout + r.stderr
     with open(os.path.join(out, tag + ".log"), "w") as f:
         f.write(text)
@@ -351,48 +353,59 @@ def smw_rows(rom, data, out):
             if last is not None and l["map"] != last:
                 want.append("smw row --")
             last = l["map"]
-            want.append("smw row %02X exit %d secret %d" % (l["translevel"], rec["exit"], rec["secret_exit"]))
+            want.append("smw row %02X exit %d secret %d coins %d" % (l["translevel"], rec["exit"], rec["secret_exit"],
+                                                                     int(l["coins"] >= 5 and bool(rec.get("all_coins")))))
         report("smwrows", got == want, "%s: %d rows%s" % (s, len(got), "" if got == want else ", smw_records.py has %d: differ" % len(want)))
 
 
-def smw_border(rom, data, out):
+def smw_pattern(rom, data, out):
     s = "harness-new-game-overworld"
-    harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 2", "smw list page", "wait 1", "shot game"], "smwborder")
+    harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 2", "smw list page", "wait 1", "shot game"], "smwpattern",
+            env={"RETRODS_SMW_LOOK": "pattern,black,1"})
     a, g = png(os.path.join(out, "page.png")), png(os.path.join(out, "game.png"))
     H, W = a.shape[:2]
     parts = {
-        "top bar": (a[0:39, 0:240], g[0:39, 0:240]),
-        "top right": (a[0:39, W - 56:W], g[0:39, 200:256]),
         "left side": (a[0:H // 2, 0:16], g[0:H // 2, 0:16]),
         "right side": (a[0:H // 2, W - 8:W], g[0:H // 2, 248:256]),
         "bottom": (a[H - 8:H, 0:240], g[216:224, 0:240]),
     }
     for name, (x, y) in parts.items():
         n = int((x != y).any(2).sum())
-        report("smwborder", n == 0, "%s: %d pixels differ from the game's picture" % (name, n))
+        report("smwpattern", n == 0, "%s: %d pixels differ from the game's picture" % (name, n))
 
 
 def smw_status(rom, data, out):
-    s = "harness-yi2-reserve-mushroom"
-    text = harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "smw level page", "shot game"], "smwstatus")
-    m = re.search(r"status (\d+),(\d+) (\d+)x(\d+) box (\d+),(\d+)", text)
-    sx, sy, sw, sh, bx, by = (int(v) for v in m.groups())
-    a, g = png(os.path.join(out, "page.png")), png(os.path.join(out, "game.png"))
-    ix, iy, iw = sx + 8, sy + 8, sw - 16
-    rx = ix + iw - 8
-    # (name, the piece's column, row, columns, rows on the game's layer 3, its place on the page)
-    pieces = [("name and lives", 2, 2, 5, 2, ix + 8, iy + 8), ("time", 19, 2, 3, 2, rx - 24, iy + 8),
-              ("coins", 25, 2, 5, 1, rx - 40, iy + 32), ("bonus stars", 12, 2, 2, 2, ix + 24, iy + 44),
-              ("score", 23, 3, 7, 1, rx - 56, iy + 52), ("reserve box", 14, 1, 4, 4, bx, by)]
-    cream = a[sy + 100, sx + 4]
-    for name, col, row, cols, rows, x, y in pieces:
-        pa = a[y:y + rows * 8, x:x + cols * 8]
-        pg = g[row * 8 - 1:row * 8 - 1 + rows * 8, col * 8:col * 8 + cols * 8]
-        drawn = (pa != cream).any(2)
-        if name == "reserve box":
-            drawn[7:23, 8:24] = False   # (the item: a sprite, a frame late on the game's picture)
-        n = int(((pa != pg).any(2) & drawn).sum())
-        report("smwstatus", n == 0 and drawn.sum() > 8, "%s: %d of its %d pixels differ from the game's status bar" % (name, n, int(drawn.sum())))
+    for s in ("harness-yi2-reserve-mushroom", "harness-yi2-midway-five-coins"):
+        text = harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "dumpram st", "smw level page"], "smwstatus")
+        m = re.search(r"lives (\d+) reserve (\d+) secret \d+ dragon (\d+) coins (\d+) score (\d+) time (\d+) run (\d+)", text)
+        if not m:
+            report("smwstatus", False, "%s: the harness printed no level page" % s)
+            continue
+        got = [int(v) for v in m.groups()]
+        r = open(os.path.join(out, "st.ram"), "rb").read()
+        want = [r[0x0DBE] + 1, r[0x0DC2], min(r[0x1422], 5), r[0x0DBF], (r[0x0F34] | r[0x0F35] << 8 | r[0x0F36] << 16) * 10,
+                (r[0x0F31] % 10) * 100 + (r[0x0F32] % 10) * 10 + r[0x0F33] % 10, r[0x13E4]]
+        report("smwstatus", got == want, "%s: lives, reserve, Dragon Coins, coins, score, time, run %s%s" % (
+            s, got, "" if got == want else ", the memory says %s" % want))
+
+
+def smw_strip(rom, data, out):
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import smw_records as R
+    rr = R.Rom(open(rom, "rb").read())
+    s = "harness-yi2-start"
+    text = harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "smw level page"], "smwstrip")
+    m = re.search(r"room (-?[0-9A-F]+) screens (\d+) midway (-?\d+) goal (-?\d+)", text)
+    if not m:
+        report("smwstrip", False, "the harness printed no room")
+        return
+    room = int(m.group(1), 16)
+    got = (room, int(m.group(2)), int(m.group(3)), int(m.group(4)))
+    rm = R.parse_level(rr, room)
+    want = (room, rm["screens"], rm["midway"][0][0] if rm["midway"] else -1,
+            next((x for x, y in rm["goal_tape"]), -1))
+    report("smwstrip", got == want and room == 0x106, "%s: room %X, %d screens, midway %d, goal %d%s" % (
+        s, got[0], got[1], got[2], got[3], "" if got == want else "; smw_records.py: %s" % (want,)))
 
 
 def smw_drop(rom, data, out):
@@ -414,8 +427,8 @@ CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
     "smmap": ("sm", sm_map), "smpage": ("sm", sm_page), "smwrites": ("sm", sm_writes),
-    "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwborder": ("smw", smw_border),
-    "smwstatus": ("smw", smw_status), "smwdrop": ("smw", smw_drop),
+    "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwpattern": ("smw", smw_pattern),
+    "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwdrop": ("smw", smw_drop),
 }
 
 
