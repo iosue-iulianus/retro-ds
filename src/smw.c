@@ -1524,6 +1524,7 @@ static int path_links(const Smw* s, const uint8_t* wram, int half, int start, co
 	return n;
 }
 
+#define TURNED_REGION 0 /* SMW-5: World 1, laid out on its side */
 void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
                    int w, uint32_t* px, SmwMaps* out) {
 	memset(out, 0, sizeof *out);
@@ -1642,6 +1643,12 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		 * right. So a line is a step or two long, however far the map's path
 		 * runs. */
 		int col[MAXL], row[MAXL], acols[4] = { 0 }, arows[4] = { 0 };
+		/* (World 1 turned on its side, the owner's exception (Dec 3, 2026): its
+		 * path runs up the map from Yoshi's House to Iggy's castle; turned,
+		 * left to right: the map's bottom on the left, its left at the top) */
+		bool turn = regions[g] == TURNED_REGION;
+#define LX(l) (turn ? 31 - (l)->y : (l)->x)
+#define LY(l) (turn ? (l)->x : (l)->y)
 		for (int axis = 0; axis < 2; ++axis) {
 			int* v = axis ? col : row;
 			/* in the map's order along this axis, each from those before it
@@ -1652,7 +1659,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 				for (int b2 = a2; b2 > 0; --b2) {
 					const SmwLevel* l1 = &s->levels[rows[t->row[ord[b2]]].level];
 					const SmwLevel* l0 = &s->levels[rows[t->row[ord[b2 - 1]]].level];
-					if ((axis ? l1->x : l1->y) >= (axis ? l0->x : l0->y)) break;
+					if ((axis ? LX(l1) : LY(l1)) >= (axis ? LX(l0) : LY(l0))) break;
 					int x2 = ord[b2];
 					ord[b2] = ord[b2 - 1], ord[b2 - 1] = x2;
 				}
@@ -1664,21 +1671,25 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 					int o = ord[q2];
 					if (t->area[o] != t->area[m]) continue;
 					const SmwLevel* lo = &s->levels[rows[t->row[o]].level];
-					int am = axis ? lm->x : lm->y, ao = axis ? lo->x : lo->y; /* (along this axis) */
-					int bm = axis ? lm->y : lm->x, bo = axis ? lo->y : lo->x; /* (the other) */
+					int am = axis ? LX(lm) : LY(lm), ao = axis ? LX(lo) : LY(lo); /* (along this axis) */
+					int bm = axis ? LY(lm) : LX(lm), bo = axis ? LY(lo) : LX(lo); /* (the other) */
 					bool joined = false;
 					for (int e = 0; e < t->ne && !joined; ++e)
 						joined = (t->ea[e] == m && t->eb[e] == o) || (t->ea[e] == o && t->eb[e] == m);
 					/* (joined mostly along this axis: a step on; mostly along the
 					 * other, or level on the map: level with it, the line straight;
 					 * not joined but in line on the map: a step on) */
-					bool along = abs(ao - am) >= abs(bo - bm);
+					bool along = axis ? abs(ao - am) >= abs(bo - bm) : abs(ao - am) > abs(bo - bm); /* (as far both ways: across, so a row) */
 					if (joined && along && ao < am) v[m] = MAX_(v[m], v[o] + 1);
 					else if (joined) v[m] = MAX_(v[m], v[o]);
 					else if (bo == bm && ao < am) v[m] = MAX_(v[m], v[o] + 1);
 				}
 			}
 		}
+#undef LX
+#undef LY
+		if (turn) /* (a path leaving across the map leaves down the panel) */
+			for (int e = 0; e < t->ne; ++e) t->ed[e] = (int16_t) !t->ed[e];
 		for (int m = 0; m < t->n; ++m) /* (two on one place: the later a column on) */
 			for (int o = 0; o < m; ++o)
 				if (t->area[o] == t->area[m] && row[o] == row[m] && col[o] == col[m]) ++col[m], o = -1;
