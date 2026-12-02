@@ -146,6 +146,18 @@ static const struct { uint8_t tl; int8_t row, col; uint8_t from, join; } USA_PAT
 	{ 0x4E, 0, 0, 0, 0 }, { 0x4F, 0, 1, 0x4E, 0 }, { 0x50, 0, 2, 0x4F, 0 }, { 0x51, 0, 3, 0x50, 0 },
 	{ 0x4C, 0, 4, 0x51, 0 }, { 0x4B, 0, 5, 0x4C, 0 }, { 0x4A, 0, 6, 0x4B, 0 }, { 0x49, 0, 7, 0x4A, 0 },
 };
+/* The exits that open the levels the ROM's exits walk gets wrong
+ * (check-games' smwpaths lists them): Butter Bridge 2 (not reached),
+ * Forest of Illusion 4 (the Forest Ghost House's normal exit, not Forest of
+ * Illusion 2's), the Star Road's worlds (by its warps: Star World 1 from
+ * the Donut Secret House's secret exit, each Star World by the last's secret
+ * exit, the Special Zone from Star World 5's, then each level's normal) */
+static const struct { uint8_t tl, from, secret; } USA_OPENED[] = {
+	{ 0x0D, 0x0C, 0 }, { 0x43, 0x41, 0 },
+	{ 0x58, 0x13, 1 }, { 0x54, 0x58, 1 }, { 0x56, 0x54, 1 }, { 0x59, 0x56, 1 }, { 0x5A, 0x59, 1 },
+	{ 0x4E, 0x5A, 1 }, { 0x4F, 0x4E, 0 }, { 0x50, 0x4F, 0 }, { 0x51, 0x50, 0 }, { 0x4C, 0x51, 0 },
+	{ 0x4B, 0x4C, 0 }, { 0x4A, 0x4B, 0 }, { 0x49, 0x4A, 0 },
+};
 static int path_of(int translevel) {
 	for (size_t i = 0; i < sizeof USA_PATHS / sizeof *USA_PATHS; ++i)
 		if (USA_PATHS[i].tl == translevel) return (int) i;
@@ -735,6 +747,16 @@ static void exits_order(Smw* s, const Graph* g) {
 	for (int i = 0; i < s->n; ++i) s->levels[i].openedBy = -2;
 	s->levels[home].openedBy = -1, w.opener[home] = true;
 	visit(&w, home, -1, -2);
+	/* where the walk doesn't follow the game (smwpaths lists them): the
+	 * exit that opens these, as USA_PATHS has them */
+	for (size_t k = 0; k < sizeof USA_OPENED / sizeof *USA_OPENED; ++k) {
+		int to = -1, from = -1;
+		for (int i = 0; i < s->n; ++i) {
+			if (s->levels[i].translevel == USA_OPENED[k].tl) to = i;
+			if (s->levels[i].translevel == USA_OPENED[k].from) from = i;
+		}
+		if (to >= 0 && from >= 0 && s->levels[from].event != 0xFF) s->levels[to].openedBy = (int16_t) (s->levels[from].event + USA_OPENED[k].secret);
+	}
 	/* the reached first, in the exits' order; the rest as they were */
 	int by[SMW_TILES], nb = 0;
 	bool in[SMW_TILES] = { false };
@@ -1452,7 +1474,8 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 			if (!c->hasExit || c->order < 0 || region_of(c) != curRegion) continue;
 			bool listed = false;
 			for (int i = 0; i < n; ++i) listed |= rows[i].level == li;
-			bool open = c->openedBy == -1 || (c->openedBy >= 0 && event_set(wram, c->openedBy));
+			/* (the level he stands on is open: he got there) */
+			bool open = c == here || c->openedBy == -1 || (c->openedBy >= 0 && event_set(wram, c->openedBy));
 			if (listed || !open) continue;
 			if (c == here) {
 				best = li;
