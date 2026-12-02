@@ -32,6 +32,11 @@ static const uint32_t NAME_PARTS[3] = { 0x049C91, 0x049CCF, 0x049CED };
 #define WARP_FROM_Y 0x048467
 #define WARP_TO_X 0x04849D
 #define WARP_TO_Y 0x0484D3
+#define EVENT_PATHS 0x04E359  /* per event: its first path piece (the next event's first ends them) */
+#define PATH_PIECES 0x04DD8D  /* 4 bytes a piece: its graphics' place, where on layer 2's tilemap */
+#define OPENED_EVENT 0x04E8E4 /* 44 tiles an event changes outright (a level opened: Iggy's castle, Donut Plains 1) */
+#define OPENED_KIND 0x04E910  /* bit 0: a path piece, else a layer 1 tile */
+#define OPENED_TILE 0x04E93C  /* the layer 1 tile's index */
 #define HARD_PATHS 0x049078   /* 5 pairs of translevels walked without path tiles */
 #define BORDER_STRIPE 0x04A400 /* OWBorderStripe */
 #define OW_L3_COLOURS 0x00B5EC /* the overworld's colours $08-$0F, then $18-$1F */
@@ -451,6 +456,7 @@ static bool before(int ca, const SmwLevel* a, int cb, const SmwLevel* b) {
  * always goes on to the nearest level not yet listed, along the paths
  * without stars; ties go by the distance from Yoshi's House, then by
  * place on the map. */
+static void exits_order(Smw* s, const Graph* g);
 static void set_order(Smw* s) {
 	Graph g;
 	graph_make(s, &g);
@@ -527,6 +533,137 @@ static void set_order(Smw* s) {
 			s->byOrder[s->nListable++] = chains[m][k];
 		}
 	}
+	exits_order(s, &g);
+}
+
+/* ---- then the order the game's exits open the levels in (the owner,
+ * Dec 2, 2026; tools/smw_records.py's exits_order, step for step): from
+ * Yoshi's House along the paths there from the start, each level's normal
+ * exit before its secret one, depth first. A level's exit opens what the
+ * path pieces its event reveals lead to (paths no event reveals count as
+ * open), and the levels its event opens outright. Levels this doesn't
+ * reach (Star Roads, the Special Zone) keep the order above, after. */
+typedef struct {
+	const Smw* s;
+	const Graph* g;
+	uint64_t rev[0x800][2]; /* each tile: the events whose path pieces cover it */
+	int16_t levelAt[0x800];
+	bool seen[SMW_TILES];
+	int out[SMW_TILES], nOut;
+} Walk;
+
+static bool revealed(const Walk* w, int t, int ev) {
+	return ev >= 0 && ev < 128 && (w->rev[t][ev >> 6] >> (ev & 63) & 1);
+}
+static bool covered(const Walk* w, int t) {
+	return w->rev[t][0] | w->rev[t][1];
+}
+/* a tile's neighbours, in the reference's order: up, left, right, down,
+ * then the links (not the Star Roads); kinds[] says whether by a link */
+static int neighbours(const Graph* g, int v, int* out, int* kind) {
+	int n = 0, half = v >> 10, l = v & 0x3FF, q = l >> 8;
+	int x = (l & 15) + 16 * (q & 1), y = ((l >> 4) & 15) + 16 * (q >> 1);
+	static const int DX[4] = { 0, -1, 1, 0 }, DY[4] = { -1, 0, 0, 1 };
+	if (node(g, v)) {
+		for (int d = 0; d < 4; ++d) {
+			int X = x + DX[d], Y = y + DY[d];
+			if (X < 0 || X > 31 || Y < 0 || Y > 31) continue;
+			int j = tile_index(half, X, Y);
+			if (node(g, j)) out[n] = j, kind[n++] = K_PATH;
+		}
+	}
+	for (int i = 0; i < g->nLinks && n < 60; ++i) {
+		const Link* L = &g->links[i];
+		if (L->a == v) out[n] = L->b, kind[n++] = L->kind;
+		if (L->both && L->b == v) out[n] = L->a, kind[n++] = L->kind;
+	}
+	return n;
+}
+/* the levels an event opens from a level's tile (ev -1: the paths there from the start) */
+static int opens(Walk* w, int start, int ev, int* found) {
+	static int todo[0x800];
+	static bool seen[0x800];
+	memset(seen, 0, sizeof seen);
+	int head = 0, tail = 0, n = 0;
+	todo[tail++] = start, seen[start] = true;
+	while (head < tail) {
+		int i = todo[head++], nb[64], kd[64];
+		int nn = neighbours(w->g, i, nb, kd);
+		for (int k = 0; k < nn; ++k) {
+			int j = nb[k];
+			if (seen[j] || kd[k] == K_STAR) continue;
+			seen[j] = true;
+			bool ok = revealed(w, j, ev) || !covered(w, j) || kd[k] == K_WALK || kd[k] == K_PIPE;
+			if (w->levelAt[j] >= 0) {
+				if ((ok || revealed(w, i, ev) || !covered(w, i)) && n < SMW_TILES) found[n++] = w->levelAt[j];
+				continue;
+			}
+			if (ok) todo[tail++] = j;
+		}
+	}
+	for (int k = 0; k < 44 && ev >= 0; ++k) {
+		if (rb(w->s, OPENED_KIND + (uint32_t) k) & 1 || rb(w->s, OPENED_EVENT + (uint32_t) k) != ev) continue;
+		int t = rw(w->s, OPENED_TILE + (uint32_t) k * 2);
+		if (t < 0x800 && w->levelAt[t] >= 0 && n < SMW_TILES) found[n++] = w->levelAt[t];
+	}
+	return n;
+}
+static void visit(Walk* w, int li, int ev0, int ev1) {
+	if (w->seen[li]) return;
+	w->seen[li] = true;
+	const SmwLevel* l = &w->s->levels[li];
+	if (l->hasExit) w->out[w->nOut++] = li;
+	int kids[SMW_TILES * 2], nk = 0, f[SMW_TILES];
+	for (int e = 0; e < 2; ++e) {
+		int ev = e ? ev1 : ev0;
+		if (e && ev1 == -2) break;
+		int nf = opens(w, w->s->where[l->translevel], ev, f);
+		for (int k = 0; k < nf; ++k) {
+			bool dup = false;
+			for (int m = 0; m < nk; ++m) dup |= kids[m] == f[k];
+			if (!dup && nk < SMW_TILES * 2) kids[nk++] = f[k];
+		}
+	}
+	for (int k = 0; k < nk; ++k) {
+		const SmwLevel* c = &w->s->levels[kids[k]];
+		int ev = c->event == 0xFF ? -1 : c->event;
+		visit(w, kids[k], ev, c->secret && ev >= 0 ? ev + 1 : -2);
+	}
+}
+static void exits_order(Smw* s, const Graph* g) {
+	static Walk w;
+	memset(&w, 0, sizeof w);
+	w.s = s, w.g = g;
+	for (int e = 0; e < 0x78; ++e) {
+		for (int idx = rw(s, EVENT_PATHS + (uint32_t) e * 2); idx < rw(s, EVENT_PATHS + (uint32_t) e * 2 + 2); ++idx) {
+			int src = rw(s, PATH_PIECES + (uint32_t) idx * 4), dst = rw(s, PATH_PIECES + (uint32_t) idx * 4 + 2);
+			int n = src >= 0x900 ? 2 : 6; /* (2 x 2 or 6 x 6 cells of 8 x 8) */
+			for (int r = 0; r < n; ++r) {
+				for (int c = 0; c < n; ++c) {
+					int x = dst + r * 0x40 + c * 2, half = x >> 13, q = x & 0x1FFF;
+					int col = ((q & 0x3F) >> 1) + (q & 0x800 ? 32 : 0), row = ((q & 0x7C0) >> 6) + (q & 0x1000 ? 32 : 0);
+					if (half > 1) continue;
+					int t = tile_index(half, col >> 1, row >> 1);
+					w.rev[t][e >> 6] |= 1ull << (e & 63);
+				}
+			}
+		}
+	}
+	for (int i = 0; i < 0x800; ++i) w.levelAt[i] = -1;
+	for (int i = 0; i < s->n; ++i) w.levelAt[s->where[s->levels[i].translevel]] = (int16_t) i;
+	int home = -1;
+	for (int i = 0; i < s->n && home < 0; ++i)
+		if (s->levels[i].event == 0) home = i;
+	if (home < 0) return;
+	visit(&w, home, -1, -2);
+	/* the reached first, in the exits' order; the rest as they were */
+	int by[SMW_TILES], nb = 0;
+	bool in[SMW_TILES] = { false };
+	for (int k = 0; k < w.nOut; ++k) by[nb++] = w.out[k], in[w.out[k]] = true;
+	for (int k = 0; k < s->nListable; ++k)
+		if (!in[s->byOrder[k]]) by[nb++] = s->byOrder[k];
+	for (int k = 0; k < nb; ++k) s->byOrder[k] = by[k], s->levels[by[k]].order = k;
+	s->nListable = nb;
 }
 
 /* ---- art from the ROM */

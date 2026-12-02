@@ -266,6 +266,11 @@ def levels(rom):
 WALK_FROM, WALK_TO = 0x049964, 0x0499AA      # 14 x (y, x, map): maps' edges
 WARP_FROM_X, WARP_FROM_Y = 0x048431, 0x048467  # 27 pipes and stars
 WARP_TO_X, WARP_TO_Y = 0x04849D, 0x0484D3
+EVENT_PATHS = 0x04E359   # per event: the first of its path pieces (the next event's first ends them)
+PATH_PIECES = 0x04DD8D   # 4 bytes a piece: its graphics' place, where on layer 2's tilemap
+OPENED_EVENT = 0x04E8E4  # 44 tiles an event changes outright (a level opened: Iggy's castle, Donut Plains 1)
+OPENED_KIND = 0x04E910   # bit 0: a path piece, else a layer 1 tile
+OPENED_TILE = 0x04E93C   # the layer 1 tile's index
 HARD_PATHS = 0x049078   # 5 pairs of translevels the game walks Mario between
 FAR = (9, 9999)         # by its own list of steps, with no path tiles ($FF: a pipe)
 
@@ -398,6 +403,78 @@ def set_order(rom, ls):
             l["order"] = (mi, li)
     for l in ls:
         l.setdefault("order", (99, l["translevel"]))
+    # Then the order the game's exits open them in (the owner, Dec 2, 2026):
+    # from Yoshi's House along the paths there from the start, each level's
+    # normal exit before its secret one, a level's exits followed before the
+    # next level's (depth first). Levels this doesn't reach (Star Roads, the
+    # Special Zone) keep the order above, after the others.
+    reached = exits_order(rom, ls, edges, place)
+    rank = {l["translevel"]: i for i, l in enumerate(reached)}
+    for l in ls:
+        if l["translevel"] in rank:
+            l["order"] = (0, rank[l["translevel"]])
+        else:
+            l["order"] = (1,) + tuple(l["order"])
+
+
+def exits_order(rom, ls, edges, place):
+    """The levels with an exit, in the order the game's exits open them."""
+    reveal = {}   # tile index -> the events whose path pieces cover it
+    for e in range(0x78):
+        for idx in range(rom.w(EVENT_PATHS + e * 2), rom.w(EVENT_PATHS + e * 2 + 2)):
+            src, dst = rom.w(PATH_PIECES + idx * 4), rom.w(PATH_PIECES + idx * 4 + 2)
+            n = 2 if src >= 0x900 else 6       # 2 x 2 or 6 x 6 cells of 8 x 8
+            for r in range(n):
+                for c in range(n):
+                    x = dst + r * 0x40 + c * 2
+                    half, q = x >> 13, x & 0x1FFF
+                    col = ((q & 0x3F) >> 1) + (32 if q & 0x800 else 0)
+                    row = ((q & 0x7C0) >> 6) + (32 if q & 0x1000 else 0)
+                    reveal.setdefault(tile_index(half, col >> 1, row >> 1), set()).add(e)
+    opened = {}
+    for k in range(44):
+        if rom.b(OPENED_KIND + k) & 1:
+            continue
+        opened.setdefault(rom.b(OPENED_EVENT + k), []).append(rom.w(OPENED_TILE + k * 2))
+    bytile = {place[l["translevel"]]: l for l in ls}
+
+    def opens(start, ev):
+        seen, todo, found = {start}, [start], []
+        while todo:
+            i = todo.pop(0)
+            for j, _, kind in edges.get(i, ()):
+                if j in seen or kind == "star":
+                    continue
+                seen.add(j)
+                ok = ev in reveal.get(j, ()) or j not in reveal or kind in ("walk", "pipe")
+                if j in bytile:
+                    if ok or ev in reveal.get(i, ()) or i not in reveal:
+                        found.append(bytile[j])
+                    continue
+                if ok:
+                    todo.append(j)
+        found += [bytile[t] for t in opened.get(ev, []) if t in bytile]
+        return found
+
+    home = next(l for l in ls if l["event"] == 0)
+    out, seen = [], set()
+
+    def visit(l, evs):
+        if l["translevel"] in seen:
+            return
+        seen.add(l["translevel"])
+        if l["has_exit"]:
+            out.append(l)
+        kids = []
+        for ev in evs:
+            for k in opens(place[l["translevel"]], ev):
+                if k not in kids:
+                    kids.append(k)
+        for k in kids:
+            visit(k, [k["event"]] + ([k["event"] + 1] if k["secret"] else []))
+
+    visit(home, [None])
+    return out
 
 
 def load_progress(path, file_no):
