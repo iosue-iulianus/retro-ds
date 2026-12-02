@@ -372,7 +372,9 @@ def smw_pattern(rom, data, out):
         "right side": (a[0:H // 2, W - 8:W], g[0:H // 2, 248:256]),
     }
     for name, (x, y) in parts.items():
-        n = int((x != y).any(2).sum())
+        d = (x != y).any(2)
+        d[36 + 2:36 + 18] = False  # (SMW-7's arrow, more above: SMW_MAPS_Y + 2, 16 high, at the right)
+        n = int(d.sum())
         report("smwpattern", n == 0, "%s: %d pixels differ from the game's picture" % (name, n))
 
 
@@ -465,7 +467,7 @@ def smw_paths(rom, data, out):
             if l["secret"]:
                 byev[l["event"] + 1] = l
     src = open(os.path.join(REPO, "src", "smw.c")).read()
-    body = src[src.index("USA_PATHS[] = {"):]
+    body = src[src.index("USA_PATHS[]"):]
     body = body[:body.index("};")]
     tab = [tuple(int(x, 0) for x in t) for t in
            re.findall(r"\{ (0x[0-9A-F]{2}), (-?\d), (\d), (0x[0-9A-F]{2}|0), (0x[0-9A-F]{2}|0) \}", body)]
