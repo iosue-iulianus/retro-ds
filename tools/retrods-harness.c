@@ -272,7 +272,6 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 			}
 		}
 	}
-	if (top > m.h - view) top = m.h - view;
 	if (top < 0) top = 0;
 	for (int y = 0; y < view && top + y < m.h; ++y) {
 		for (int x = 0; x < W; ++x) {
@@ -289,6 +288,15 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 				if (mario[y * 16 + x] && Y >= SMW_MAPS_Y && Y < H) px[Y * W + m.marioX + x] = mario[y * 16 + x];
 			}
 		}
+	}
+	/* SMW-7's arrows where there's more to see */
+	for (int d = 0; d < 2; ++d) {
+		if (d == 0 ? top + view >= m.h : top <= 0) continue;
+		uint32_t ar[256];
+		smw_draw_arrow(smw, ar, d == 0);
+		int ay = d == 0 ? H - 18 : SMW_MAPS_Y + 2;
+		for (int i = 0; i < 256; ++i)
+			if (ar[i]) px[(ay + i / 16) * W + W - 18 + i % 16] = ar[i];
 	}
 	free(strip);
 	char path[1200];

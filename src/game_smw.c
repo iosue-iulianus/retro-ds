@@ -30,7 +30,9 @@ static uint32_t *pagePx, *mapsPx;
 static int mapsCap;        /* rows mapsPx holds */
 static uint32_t marioPx[16 * 32];
 static int marioX, marioY; /* on the page (level) or the maps (overworld); -1: not shown */
-static SDL_Texture *pageTex[2], *mapsTex[2], *marioTex[2];
+static SDL_Texture *pageTex[2], *mapsTex[2], *marioTex[2], *arrowTex[2][2]; /* (down, up) */
+static uint32_t arrowPx[2][256];
+static bool arrowDirty[2];
 static int pageTexW, pageTexH, mapsTexW, mapsTexH;
 static bool pageDirty, mapsDirty, marioDirty;
 static bool composed;
@@ -123,6 +125,8 @@ void mw_free(void) {
 	ui_free_image(pageTex);
 	ui_free_image(mapsTex);
 	ui_free_image(marioTex);
+	ui_free_image(arrowTex[0]);
+	ui_free_image(arrowTex[1]);
 	ui_free_image(bgTex);
 	free(pagePx);
 	free(mapsPx);
@@ -147,8 +151,11 @@ void mw_textures(void) {
 	ui_free_image(pageTex);
 	ui_free_image(mapsTex);
 	ui_free_image(marioTex);
+	ui_free_image(arrowTex[0]);
+	ui_free_image(arrowTex[1]);
 	ui_free_image(bgTex);
 	pageDirty = mapsDirty = marioDirty = composed;
+	arrowDirty[0] = arrowDirty[1] = composed;
 	bgDirty = bgPx != NULL;
 }
 
@@ -195,14 +202,16 @@ static void fit(void) {
 static int view_h(void) {
 	return pageH - SMW_MAPS_Y;
 }
+static float restTop;      /* rest()'s last: the maps may scroll as far as it */
 static float max_scroll(void) {
 	int over = maps.h - view_h();
-	return over > 0 ? (float) over : 0;
+	return SDL_max(over > 0 ? (float) over : 0, restTop);
 }
 /* where the maps rest: the map Mario is on all in view, from the top of a
  * row of panels (never one cut in half under the tabs), else from the top
  * (SMW-7) */
 static float rest(void) {
+	restTop = 0;
 	if (maps.curTop < 0) return 0;
 	int t = maps.curTop + maps.curH - view_h();
 	if (t <= 0) return 0;
@@ -212,7 +221,10 @@ static float rest(void) {
 			break;
 		}
 	}
-	return SDL_clamp((float) t, 0.0f, max_scroll());
+	/* (past the maps' end if need be: some backdrop under the last panel
+	 * rather than half a panel under the tabs) */
+	restTop = (float) SDL_max(t, 0);
+	return restTop;
 }
 
 /* a battery save's file as the game checks it: its bytes and its last word
@@ -348,7 +360,10 @@ void mw_tick(void) {
 	} else {
 		marioX = maps.marioX, marioY = maps.marioY;
 	}
-	if (!composed) scroll = target = rest();
+	if (!composed) {
+		scroll = target = rest();
+		for (int d = 0; d < 2; ++d) smw_draw_arrow(mw, arrowPx[d], d == 0), arrowDirty[d] = true;
+	}
 	composed = true;
 	if (!user && !drag) target = rest();
 }
@@ -442,4 +457,16 @@ void draw_mw(int s) {
 	if (marioX >= 0)
 		ui_image_part(s, marioTex, (SDL_Rect) { 0, 0, 16, 32 }, (SDL_Rect) { ox + marioX * scale, wy - off + marioY * scale, 16 * scale, 32 * scale });
 	ui_clip(s, NULL);
+	/* SMW-7: more to see below, or above: the arrow at the screen's right,
+	 * blinking as the game's menu cursor does */
+	bool more[2] = { scroll < (float) (maps.h - view_h()) - 0.5f, scroll > 0.5f };
+	if (frameCount & 0x18) {
+		for (int d = 0; d < 2; ++d) {
+			if (!more[d]) continue;
+			texture(arrowTex[d], 16, 16, SDL_BLENDMODE_BLEND, &arrowDirty[d]);
+			upload(arrowTex[d], arrowPx[d], 16, &arrowDirty[d]);
+			int ay = d == 0 ? pageH - 18 : SMW_MAPS_Y + 2;
+			ui_image_part(s, arrowTex[d], (SDL_Rect) { 0, 0, 16, 16 }, (SDL_Rect) { ox + (pageW - 18) * scale, oy + ay * scale, 16 * scale, 16 * scale });
+		}
+	}
 }

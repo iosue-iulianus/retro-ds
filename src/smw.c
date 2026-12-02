@@ -147,6 +147,8 @@ struct Smw {
 	uint32_t sbcol[4][4];     /* the status bar's palettes (colour 0: see-through) */
 	uint32_t sea[16 * 16];    /* the overworld's open sea, as the game showed it (SMW-20) */
 	bool haveSea;
+	uint32_t tileSeen[SMW_TILES][16 * 32]; /* each level's overworld tiles (and the one above) as last seen on its own map */
+	bool tileOk[SMW_TILES];
 	uint16_t stripe[32 * 32]; /* the border as the game lays it out (0: nothing) */
 };
 
@@ -1134,34 +1136,66 @@ static bool map16_reaches_up(const Smw* s, uint32_t table, int n, const uint8_t*
 }
 
 /* a level on its map (SMW-4): the tile the overworld shows there and the
- * one above it (a castle's flag, a tower's top), k times their size, its
- * middle at (cx, cy); its marks under it */
-static void level_node(const Smw* s, Pic p, const SmwLevel* l, const SmwRow* r, const uint8_t* vram, const uint8_t* wram, int cx, int cy, int k) {
-	int idx = s->where[l->translevel];
-	if (idx != 0xFFFF) {
+ * one above it where the level's own carries on upward (a castle's flag, a
+ * tower's top), k times their size, its middle at (cx, cy); its marks under
+ * it. The tiles are drawn from video memory only while the level's own map
+ * is the one the game shows (another map's graphics and colours are loaded
+ * otherwise): kept then, and the copy used for the other maps' panels; a
+ * level not seen yet this session is a plain pad of the path's colour. */
+static void level_node(Smw* s, Pic p, const SmwLevel* l, const SmwRow* r, const uint8_t* vram, const uint8_t* wram, int cx, int cy, int k, uint32_t lc) {
+	int idx = s->where[l->translevel], i = l->translevel - 1;
+	int here = wram[RAM_SUBMAP + (wram[RAM_PLAYER] & 1)];
+	if (idx != 0xFFFF && i >= 0 && i < SMW_TILES && l->map == here) {
+		uint32_t* t = s->tileSeen[i];
+		memset(t, 0, 16 * 32 * 4);
+		Pic q = pic(t, 16, 32);
 		int above = (idx & 0xF0) && map16_reaches_up(s, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram) ? idx - 16 : -1;
-		if (above >= 0) map16(s, p, OW_MAP16, wram[RAM_OW_MAP16 + above], vram, wram, cx - 8 * k, cy - 24 * k, k, false);
-		map16(s, p, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram, wram, cx - 8 * k, cy - 8 * k, k, false);
+		if (above >= 0) map16(s, q, OW_MAP16, wram[RAM_OW_MAP16 + above], vram, wram, 0, 0, 1, false);
+		map16(s, q, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram, wram, 0, 16, 1, false);
+		s->tileOk[i] = true;
+	}
+	if (i >= 0 && i < SMW_TILES && s->tileOk[i]) {
+		for (int j = 0; j < 16 * 32; ++j)
+			if (s->tileSeen[i][j]) put(p, cx - 8 * k + (j % 16) * k, cy - 24 * k + (j / 16) * k, k, s->tileSeen[i][j]);
+	} else {
+		fill(p, cx - 3 * k, cy - 2 * k, 6 * k, 4 * k, lc);
+		fill(p, cx - 2 * k, cy - 3 * k, 4 * k, 6 * k, lc);
 	}
 	int top = cy + 8 * k + 2, sx = cx - 8 - (l->coins >= 5 ? 5 : 0);
 	draw_star(s, p, sx, top, !r->exit);
 	if (l->coins >= 5) {
 		uint32_t c[4] = { 0, s->sbcol[SP_YELLOW][1], s->sbcol[SP_YELLOW][2], s->sbcol[SP_YELLOW][3] };
 		if (!r->coins)
-			for (int i = 1; i < 4; ++i) c[i] = dark(c[i]);
+			for (int j = 1; j < 4; ++j) c[j] = dark(c[j]);
 		l3k(s, p, S_COIN, c, sx + 18, top + 4, 1, false, false);
 	}
 	if (l->secret) draw_key(s, p, cx - 12, top + 18, !r->secret);
 }
 
-void smw_draw_maps(const Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
+void smw_draw_arrow(const Smw* s, uint32_t* px, bool down) {
+	/* SMW-7: the arrows the game shows when the overworld is scrolled
+	 * (OWScrollArrowStripe, $04:819F): layer 3 tiles $7E and $7F, flipped,
+	 * in the overworld's layer 3 palette 6; 16 x 16 */
+	static const uint16_t UP[4] = { 0x787E, 0x387E, 0x387F, 0x787F }; /* (attributes << 8 | tile): top left, top right, bottom left, bottom right */
+	static const uint16_t DOWN[4] = { 0xB87F, 0xF87F, 0xF87E, 0xB87E };
+	const uint16_t* w = down ? DOWN : UP;
+	memset(px, 0, 16 * 16 * 4);
+	Pic p = pic(px, 16, 16);
+	for (int q = 0; q < 4; ++q) {
+		l3k(s, p, w[q] & 0xFF, s->l3col[6], (q & 1) * 8, (q >> 1) * 8, 1, w[q] & 0x4000, w[q] & 0x8000);
+	}
+}
+
+void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
                    int w, uint32_t* px, SmwMaps* out) {
 	memset(out, 0, sizeof *out);
 	out->curTop = -1, out->marioX = out->marioY = -1;
 	int curMap = -1;
 	const SmwLevel* here = by_translevel(s, st->translevel);
 	if (here) curMap = here->map;
-	/* the items, in order: the totals, then each map's panel */
+	/* the items: the totals, the other maps' panels in their order, and last
+	 * the map Mario is on, wide, so at rest it's at the bottom and nothing
+	 * after it is cut off by the screen's edge (SMW-5, 7) */
 	enum { MAXI = 16 };
 	typedef struct { int first, n, map, x, y, w, h, per, k; } Item;
 	Item it[MAXI];
@@ -1184,6 +1218,13 @@ void smw_draw_maps(const Smw* s, const SmwRow* rows, int n, const SmwState* st, 
 		int lineH = wide ? 96 : 68;
 		it[ni++] = (Item) { i, j - i, map, 0, 0, pw, 16 + lines * lineH, per, k };
 		i = j;
+	}
+	for (int i = 1; i < ni - 1; ++i) {
+		if (it[i].k != 2) continue;
+		Item wide = it[i];
+		memmove(&it[i], &it[i + 1], (size_t) (ni - 1 - i) * sizeof *it);
+		it[ni - 1] = wide;
+		break;
 	}
 	/* flowed into rows, a wide panel on a row of its own */
 	int x = 16, y = 4, rowH = 0;
@@ -1239,7 +1280,7 @@ void smw_draw_maps(const Smw* s, const SmwRow* rows, int n, const SmwState* st, 
 			int cx = x0 + pos * step, cy = Y + 8 + line * lineH + (k == 2 ? 44 : 26);
 			const SmwRow* r = &rows[it[i].first + m];
 			const SmwLevel* l = &s->levels[r->level];
-			level_node(s, p, l, r, vram, wram, cx, cy, k);
+			level_node(s, p, l, r, vram, wram, cx, cy, k, lc);
 			if (k == 2 && l->translevel == st->translevel) out->marioX = cx - 8, out->marioY = cy - 8 * k - 32 + 10;
 		}
 		(void) x1;

@@ -109,8 +109,11 @@ typedef struct {
 	int marioX, marioY; /* where Mario stands (his 16 x 32's top left), -1 not shown */
 	int rowTop[16], nRows; /* the rows of panels' tops: where a scroll rests */
 } SmwMaps;
-void smw_draw_maps(const Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
+void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
                    int w, uint32_t* px, SmwMaps* out);
+
+/* SMW-7: the arrow that says the maps scroll on, the game's own overworld scroll arrow: 16 x 16, down or up */
+void smw_draw_arrow(const Smw* s, uint32_t* px16x16, bool down);
 
 /* The level page (SMW-8) */
 typedef struct {
