@@ -49,6 +49,7 @@ static bool bgDirty, bgShown;
 static uint32_t bgHash;
 static int bgU, bgV;       /* where the page's top left is on it */
 static int room = -1;
+static int groundRoom = -2; /* SMW-10: the room Mario's last picture on the ground is from */
 static int hidden = -1;     /* SMW-21: what the core was last told (-1: nothing yet) */
 /* SMW-7: a level tapped on the maps: its name in the tab for a while */
 static int tapLevel;
@@ -595,6 +596,21 @@ void mw_tick(void) {
 		if (memcmp(sp, statusPx, sizeof sp)) memcpy(statusPx, sp, sizeof sp), statusDirty = true;
 		static uint32_t pl[SMW_PLAYER * SMW_PLAYER];
 		int low = smw_draw_player(mw, v, w, pl);
+		/* SMW-10: on the strip he walks and stands, no jumps: in the air
+		 * ($72, not swimming: $75) his last picture on the ground stays,
+		 * turned as he turns ($76) */
+		static uint32_t ground[SMW_PLAYER * SMW_PLAYER];
+		static int groundLow = -1, groundFace;
+		if (room != groundRoom) groundLow = -1, groundRoom = room;
+		bool air = w[0x72] && !w[0x75];
+		if (!air && low >= 0) {
+			memcpy(ground, pl, sizeof pl), groundLow = low, groundFace = w[0x76];
+		} else if (air && groundLow >= 0) {
+			bool turn = w[0x76] != groundFace;
+			for (int y = 0; y < SMW_PLAYER; ++y)
+				for (int x = 0; x < SMW_PLAYER; ++x) pl[y * SMW_PLAYER + x] = ground[y * SMW_PLAYER + (turn ? SMW_PLAYER - 1 - x : x)];
+			low = groundLow;
+		}
 		if (memcmp(pl, playerPx, sizeof pl)) memcpy(playerPx, pl, sizeof pl), playerDirty = true;
 		if (low < 0 || !smw_strip_mario(&llay, &st, &marioX, &marioY)) marioX = marioY = -1;
 		else marioY += SMW_PLAYER - 1 - low; /* (his feet, or Yoshi's, on the line) */

@@ -1548,7 +1548,8 @@ int smw_draw_player(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint
 	for (int e = 0x42; e <= 0x48; ++e) mine[e] = true;
 	for (int e = 0x73; e <= 0x7E; ++e) mine[e] = true;
 	if (wram[0x187A] && wram[0x18DF] >= 1 && wram[0x18DF] <= 12) {
-		int first = wram[0x15EA + wram[0x18DF] - 1] / 4;
+		/* (a sprite's OAM index counts from the sprites' part of the list, $0300: OAMTileNo+$100) */
+		int first = (0x100 + wram[0x15EA + wram[0x18DF] - 1]) / 4;
 		for (int e = first; e < first + 4 && e < 128; ++e) mine[e] = true;
 	}
 	for (int e = 127; e >= 0; --e) { /* (the lower entries over the higher, as the hardware draws them) */
