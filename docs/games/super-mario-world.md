@@ -21,7 +21,7 @@ Sources, for reference only, no code copied (SCOPE 3.2): snesrev/smw (C reimplem
 
 **SMW-1. The second screen follows the game by itself.** On the overworld it shows the collection page (SMW-2). In a level it shows the level page (SMW-8). Everywhere else it shows the logo (SMW-13). There are no tabs and nothing to switch: the game's own mode decides.
 
-**SMW-2. The collection page.** A list of the levels the player has entered in the whole game, each with its exits (SMW-4), under a row of totals (SMW-6). It looks like the game's overworld screen: the beige pattern of white stars, flowers and mushrooms fills the screen, a frame built from the game's own frame tiles, wider than the game's, holds the list in two columns, and above the frame is the top bar as the game draws it, with Mario walking in his corner, his lives and the name of the level he's standing on. Every piece is the game's own art, in the game's pixels at the game screen's scale. Look only: nothing on this page changes the game. *Exception (Philosophy 9): the game never had this screen. Every piece of it is the game's own art and the game's own records.*
+**SMW-2. The collection page.** On the overworld, the levels the player has entered in the whole game, each with its exits (SMW-4), under the totals (SMW-6). It is laid out like New Super Mario Bros.' lower screen but built only from Super Mario World's own pieces: its panels are the reserve item box's own frame (layer 3 tiles `$3A` corner, `$3B` edge, `$4A` side, as the status bar draws the box), stretched to any size; its words and numbers are the status bar's own fonts in their own colours (the white letters and digits, MARIO in red, TIME in yellow, the coin and the bonus star); a level is the tile the overworld itself shows for it. Two tabs at the top: the name of the level Mario stands on, and MARIO with his lives. Behind the panels, the backdrop the player chose, and the panels' inside black or cream (SMW-20). Whole-pixel scaling, at the game screen's scale. Look only: nothing on this page changes the game. *Exception (Philosophy 9): the game never had this screen. Every piece of it is the game's own art and the game's own records, except the cream and the pattern used as a backdrop, which are the player's choice (SMW-20).*
 
 **SMW-3. Which levels are listed.** Only levels that have an exit to record, and of those only the ones the player has entered. So Yoshi's House, the Top Secret Area and Bowser's two doors are never listed (72 levels can be). Levels open on the map but not yet entered aren't listed at all: no name, no blank row, no count of what's missing. A level counts as entered when either:
 
@@ -30,20 +30,26 @@ Sources, for reference only, no code copied (SCOPE 3.2): snesrev/smw (C reimplem
 
 The game keeps no "entered" mark of its own, so a level entered on a real console and left with nothing recorded (no midway, no exit) isn't listed until it's entered again in RetroDS.
 
-**SMW-4. A level's row.** Its name in the border's font, exactly as the border writes it on the game screen (the same tiles, cut at 19 like the game's). Then its exits, each mark the game's own sprite:
+**SMW-4. A level on the page.** The level is drawn as the tile the overworld shows at its place now (a yellow or red dot, a ghost house, a fortress, a castle, ruined once it's beaten, a switch palace, pressed once it's pressed), from the overworld's own tile there, its graphics and its colours. Under it, its marks, each the game's own sprite, dark until found, not hidden:
+
+- the power-up star: the normal exit. *(The owner, Dec 1, 2026: the goal tape and the goal's posts couldn't be read at a mark's size; this star shows found from not found at a glance and suits castles and switch palaces.)*
+- the key and keyhole, under the star: the secret exit, only for levels that have one. Which levels have one comes from the ROM's level and event data, not from the red dot.
+- beside the star, the status bar's own Dragon Coin icon, lit once all five of the level's Dragon Coins have been taken (`$1F2F`), only for levels that have five. *(The owner, Dec 2, 2026: shown even though the game doesn't save it; on a console the record is gone at power off and after a game over. RetroDS keeps nothing of its own for it: it is what the game's memory says now, so a state brings back what it held.)*
+
+No names on the page except the level Mario stands on, in the top tab, as the game's own top bar names it.
 
 - the power-up star: the normal exit, found or not yet. *(The owner, Dec 1, 2026, on the Duo: the goal tape, tried first, was a white bar nobody could read; the goal's two posts with the tape were stubs at a row's height; of the game's three stars only this one shows found from not found at a glance. It also suits castles and switch palaces, which have no goal.)*
 - the key and keyhole: the secret exit, only for levels that have one, found or not yet. Not found, it shows dark, not hidden (so does the star). Which levels have one comes from the ROM's level and event data, not from the red dot on the map.
 
 Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game doesn't save those (on a console they're gone at power off), so they aren't records. *(The owner, Dec 1, 2026.)*
 
-**SMW-5. Groups and order.** The list is grouped by the game's own seven maps, read from the ROM: the main map and the six submaps. No headings (the ROM has no names for its maps, and the level names say where they are); a rule drawn from the frame's own edge separates one group from the next. A map with nothing listed isn't shown. Maps come in the order the overworld's own paths reach them from Yoshi's House (Star Road warps count as the long way round, so Star World and the Special World come last; a level only a pipe leads to doesn't bring its whole map forward). On a map, the list starts at the level the paths reach first and always goes on to the nearest level not yet listed, along the paths: so a ring like Star World runs round, 1 to 5. Never by event number. Every level is placed by the paths in the USA game; one the paths couldn't reach would go after the others on its map, by its place on the map. *(The owner, Dec 1, 2026.)*
+**SMW-5. Maps and order.** Each of the game's seven maps that has a level entered is a panel of its own, read from the ROM (the main map and the six submaps); no headings, since the ROM has no names for them. In a panel, the map's levels stand along one line, the overworld's own path colour, in the order the overworld's own paths reach them (below), the map's tiles at twice their size for the map Mario is on and at their own size for the others. A map with nothing entered isn't shown. Maps come in the order the overworld's own paths reach them from Yoshi's House (Star Road warps count as the long way round, so Star World and the Special World come last; a level only a pipe leads to doesn't bring its whole map forward). On a map, the line starts at the level the paths reach first and always goes on to the nearest level not yet placed, along the paths: so a ring like Star World runs round, 1 to 5. Never by event number. A map with more levels than one line holds carries on on the next line, back the other way. *(The owner, Dec 1 and 2, 2026.)*
 
-**SMW-6. Totals.** Above the list: the star and the exits found out of 96, written `12 OF 96` in the border's font (the font has no slash; the file select's star before the number at 96), and the four switch palaces as the ! blocks their own message draws, in their colours (the dotted outline until pressed), in the order the game keeps them: green, yellow, blue, red.
+**SMW-6. Totals.** A panel at the top: the star and the exits found, the count at twice the font's size, `OF 96` beside it in the font (it has no slash); under them the four switch palaces as the ! blocks their own message draws, in their colours (the dotted outline until pressed), in the order the game keeps them: green, yellow, blue, red.
 
-**SMW-7. The list follows Mario.** On the overworld the list scrolls to the map Mario is on and highlights the level he's standing on, the one the top bar names. The highlight is the title menu's own red cursor at the row's left, blinking. A drag scrolls the whole list freely, at the screen's refresh rate; it glides back when Mario moves to another level. In a level (SMW-8) it's scrolled to the level being played, highlighted. A tap on a row does nothing.
+**SMW-7. The page follows Mario.** On the overworld Mario stands, as the game draws him, on the level he's standing on, and the page scrolls to the panel of the map he's on, drawn wide (SMW-5). A drag scrolls the panels freely, at the screen's refresh rate; they glide back when Mario moves to another level. A tap does nothing.
 
-**SMW-8. The level page.** In a level, the second screen shows what the status bar shows, laid out for the second screen in the game's own status bar tiles and font: the level's name, lives, the Dragon Coins collected this visit (as the status bar counts them), bonus stars, the time, coins, the score, and the reserve item box with its item. With it: the four switch palaces' ! blocks, the secret exit's mark (SMW-16), the run meter (SMW-17), Yoshi (SMW-18), a boss's hits (SMW-19) and the progress strip (SMW-10). Beside it, the collection list (SMW-7). It stays through pipes, doors, castle rooms and boss rooms.
+**SMW-8. The level page.** In a level, the same tabs as SMW-2 (the level's name, MARIO and the lives) over three panels in the same style: the progress strip (SMW-10) with the level's exit marks at its end (SMW-4's star and key, dark until found: this is SMW-16's mark); the Dragon Coins of this visit, five of the game's own big coin, lit as the status bar counts them (`$1422`), dark until taken, beside the reserve item box at twice its size, the game's own box with its item (SMW-9); and the status, set again in the status bar's own fonts: the run meter (SMW-17), the bonus stars, the coins, the score and the time. Yoshi (SMW-18) and a boss's hits (SMW-19) take a place of their own when they apply. The backdrop and the panels as the player chose (SMW-20). It stays through pipes, doors, castle rooms and boss rooms.
 
 **SMW-9. Tap the reserve box to drop the item.** A tap on the reserve item box presses the game's Select for one frame, and the game drops the item itself. Only where Select would do it: in a level, not paused, no message box, with an item in the box. RetroDS writes nothing to the game for this, so it also works in RetroAchievements hardcore.
 
@@ -59,17 +65,25 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 **SMW-15. Nothing written.** RetroDS writes nothing to this game: no RAM writes, and never the battery save. The one thing it keeps for itself is SMW-3's "entered" record, beside the save.
 
-**SMW-16. A secret exit still to find stands out.** On the level page, if the level being played has a secret exit that hasn't been found, the key and keyhole mark stands beside the level's name at the top of the status, dark, at twice the row mark's size; the level's row in the list is highlighted as always. Once the exit is found the mark is lit; a level with no secret exit has no mark there. Always on: not a setting.
+**SMW-16. A secret exit still to find stands out.** On the level page the level's exit marks stand at the end of the progress strip: the star, and for a level with a secret exit the key and keyhole, dark until found. Once found they're lit; a level with no secret exit has no key. Always on: not a setting.
 
-**SMW-17. The run meter.** On the level page, the game's own run counter shown the way Super Mario Bros. 3 laid out its meter: six arrows that fill as Mario builds up speed and a P that lights at full run, which is exactly when the game lets a jump take off (and the cape fly). Built from Super Mario World's own tiles only: the arrows are the title menu's cursor triangle, the P the boxed P of the title menu's "1P / 2P", both from the same tile set as the status bar; unlit ones in the status bar's dim colour. It empties as the game's counter does when Mario slows. A setting turns it off (on by default). *Exception (Philosophy 9): the game counts this but never shows it, and the layout is another game's.*
+**SMW-17. The run meter.** On the level page, the game's own run counter shown the way Super Mario Bros. 3 laid out its meter: six arrows that fill as Mario builds up speed and a P that lights at full run, which is exactly when the game lets a jump take off (and the cape fly). Built from Super Mario World's own tiles only: the arrows are the title menu's cursor triangle, the P the boxed P of the title menu's "1P / 2P", both from the same tile set as the status bar; unlit ones in the status bar's dim colour. It empties as the game's counter does when Mario slows. SMW-20's setting turns it off (on by default). *Exception (Philosophy 9): the game counts this but never shows it, and the layout is another game's.*
 
 **SMW-18. Yoshi's mouth.** While Mario rides Yoshi, the level page shows Yoshi's head in his colour, and beside it what he's holding in his mouth (the game's own sprite of it) and what that gives him, as the game's own sprites, not words: the wings while the game has given him flight, the stomp's dust while his landings shake the ground, his fireballs while spitting would breathe fire. Only what the game is actually doing is shown: the wings and the stomp are read from the game's own flags, set by the game from Yoshi's colour and the shell's (so a blue Yoshi with any shell shows wings, a yellow one the stomp, a flashing shell everything), and the fire by the game's own test for it (a red shell, a flashing shell, or a red Yoshi with any shell). Nothing in the mouth: only Yoshi's head. Not riding: nothing. *Exception (Philosophy 9): the game shows none of this off Yoshi himself.*
 
 **SMW-19. A boss's hits.** In a boss room, the level page shows the hits the boss still needs, counting down, in the game's art (proposed: one small copy of the boss's own sprite for each hit left; to settle with pictures in step 3). Only for bosses whose count the game keeps where RetroDS can read it reliably: Morton, Roy, Ludwig, Lemmy and Wendy (three each), Reznor (the four of them, one each), and the Big Boo (three), each to be confirmed in the harness first. Iggy and Larry have no count (they're pushed off their platform): nothing is shown. Bowser: his hits left in the phase he's in, if the harness shows that reads cleanly; otherwise nothing. *Exception (Philosophy 9): the game never shows this.*
 
+**SMW-20. The second screen's settings.** Three rows on the pause menu's Look page, shown only while Super Mario World is played and kept for this game (`states/<game>.cfg`); the second screen follows each change at once, under the open menu:
+
+- **Second screen backdrop:** *Game's own* (the default: in a level, the level's own background, its layer 2 and colours as the game shows them now; on the overworld, the overworld's sea), *Sea* (the overworld's sea on both pages), *Pattern* (the overworld border's beige pattern of stars, flowers and mushrooms), *Black*.
+- **Second screen panels:** *Black* (the default) or *Cream* (the overworld border's beige, two fifths of the way to white). On cream, the lines drawn in white on black (the progress strip, the paths) are drawn in black and in the overworld's path brown.
+- **Run meter:** *On* (the default) or *Off* (SMW-17).
+
+The sea and the level's background are taken from the game's video memory when it shows them; until the sea has been seen once (a state loaded in a level), the page shows black in its place. *(The owner, Dec 2, 2026.)*
+
 ## Exceptions
 
-- SMW-2: a screen the game never had (the collection list), made only from the game's art and records. One colour on it isn't the game's: the inside of the frame is the pattern's beige two fifths of the way to white (a cream), so the list stands off the pattern (the owner's pick, Dec 1, 2026, from pictures of darker and brighter ones; the game's own palette had only a darker tone, the shadow's).
+- SMW-2: a screen the game never had, laid out like New Super Mario Bros.' lower screen, made only from the game's art and records. Two choices the player can make aren't the game's: the cream inside the panels (the border's beige two fifths of the way to white, the owner's pick, Dec 1, 2026) and the border's pattern used as a backdrop (SMW-20).
 - SMW-3: the "entered" record is RetroDS's own, not the game's. It decides only which rows are listed; every mark on a row is the game's.
 - SMW-9: touch that plays the game (a button press), for one thing the player would otherwise take a thumb off the pad for.
 - SMW-10: the progress strip. What it can't do, by what the ROM's level data says (211 rooms reached from 79 levels):
@@ -81,6 +95,14 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 - SMW-17: the run meter. A number the game hides, in Super Mario Bros. 3's layout.
 - SMW-18: Yoshi's mouth. The fire is RetroDS applying the game's own test before the game does (the game decides it as Yoshi spits); the wings and the stomp are the game's own flags.
 - SMW-19: boss hits. Counts the game keeps but never shows.
+
+## Decided by the owner (Dec 2, 2026: the redesign)
+
+1. The first pages (the overworld border's frame and pattern, a list of names) were replaced: New Super Mario Bros.' lower screen as the model, in Super Mario World's own pieces: the reserve box's frame as every panel, the status bar's fonts, the overworld's own level tiles, big Dragon Coins, the reserve box at twice its size (SMW-2, 4 to 8).
+2. Dragon Coins are shown even though the game doesn't save them: five big ones for this visit on the level page, and on the overworld a level's icon once all five were taken (SMW-4, 8). This replaces decision 1 below for Dragon Coins.
+3. The backdrop and the panels are the player's to mix (SMW-20): the level's own background (the overworld's sea on the map) by default, the sea, the old pattern or black; black or cream panels. The map itself as a backdrop was tried and dropped.
+4. Settings on the pause menu's Look page, as rows only Super Mario World shows (SMW-20).
+5. Still open: the reserve item seen only on the second screen, hidden in the game screen's box until it drops (asked Dec 2). Hiding it needs the core to leave out one sprite, against decision 4 of CLAUDE.md and SMW-12; until the owner decides, SMW-12 stands and the game screen is untouched.
 
 ## Decided by the owner (Dec 1, 2026, after step 1)
 
@@ -101,10 +123,12 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 ## Decisions for the owner
 
-1. **`12 OF 96`**: the wording for the exits' total (SMW-6). The font has no slash. Or just the number, as the file select shows it?
+1. **The reserve item on the game screen** (above, Dec 2, 5): hide it there until it drops (a core change that leaves out one sprite), or leave the game screen as it is?
 2. **The logo's sky** (SMW-13): acceptable for now?
 
 ## Layout
+
+*Superseded by the redesign of Dec 2, 2026 (SMW-2, 4 to 8, 20); kept for the history of the first pages. The redesign's pictures: `ui-mockups/smw-mix-all.png`, `smw-overworld-page-v2.png` beside the repo.*
 
 Sizes in the game's pixels. On the Duo the second screen is the top one, 1920 x 1080: at the game screen's 4x that's 480 x 270 game pixels, 60 x 33 tiles. Other screens get the same pieces at their own whole-pixel scale: the frames keep their sizes and the pattern fills what's left.
 
