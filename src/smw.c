@@ -87,8 +87,9 @@ enum { SP_RED, SP_LIGHT, SP_BOX, SP_YELLOW }; /* StatusBarColors' palettes: MARI
 
 /* ---- the regions (SMW-5): the game's nine worlds as players know them,
  * each level's (the owner, Dec 2, 2026). The ROM names none of them: this
- * is the USA game's own table, the one hand-written list of its levels
- * (a ROM hack would need its own; without one its panels go by map). */
+ * is the USA game's own table, with USA_PATHS below the two hand-written
+ * lists of its levels (a ROM hack would need its own; without one its
+ * panels go by map, a level not in USA_PATHS after the rest on one row). */
 static const char* const REGION_NAMES[SMW_REGIONS] = {
 	"WORLD 1 YOSHI'S ISLAND", "WORLD 2 DONUT PLAINS", "WORLD 3 VANILLA DOME", "WORLD 4 TWIN BRIDGES",
 	"WORLD 5 FOREST OF ILLUSION", "WORLD 6 CHOCOLATE ISLAND", "WORLD 7 VALLEY OF BOWSER", "STAR WORLD", "SPECIAL ZONE",
@@ -104,6 +105,52 @@ static const struct { uint8_t translevel, region; } USA_REGIONS[] = {
 	{ 0x45, 4 }, { 0x46, 4 }, { 0x47, 4 }, { 0x49, 8 }, { 0x4A, 8 }, { 0x4B, 8 }, { 0x4C, 8 }, { 0x4E, 8 },
 	{ 0x4F, 8 }, { 0x50, 8 }, { 0x51, 8 }, { 0x54, 7 }, { 0x56, 7 }, { 0x58, 7 }, { 0x59, 7 }, { 0x5A, 7 },
 };
+/* SMW-5: each world's levels as its paths run, from the game's exits as
+ * Mario Wiki and Thonky's 96-exit list give them (checked against the
+ * ROM's own event paths, exits_order, where that walk can follow them):
+ * row 0 the main path, rows above and below its branches, each starting
+ * under the level whose exit opens it (`from`); `join`, where a branch's
+ * exit leads back to the main path (a shortcut). Loops back to a level
+ * already open (Forest Ghost House's secret, Forest of Illusion 4's
+ * normal exit) aren't drawn. The USA game's, as USA_REGIONS. */
+static const struct { uint8_t tl; int8_t row, col; uint8_t from, join; } USA_PATHS[] = {
+	/* World 1: Yoshi's Island 2 to Iggy's Castle; Yoshi's Island 1 to the Yellow Switch Palace (both from Yoshi's House) */
+	{ 0x2A, 0, 0, 0, 0 }, { 0x27, 0, 1, 0x2A, 0 }, { 0x26, 0, 2, 0x27, 0 }, { 0x25, 0, 3, 0x26, 0 },
+	{ 0x29, -1, 0, 0, 0 }, { 0x14, -1, 1, 0x29, 0 },
+	/* World 2: Donut Plains 1 to Morton's Castle; the Green Switch Palace off 2; Donut Secret 1, the Secret House, Secret 2 off 1 */
+	{ 0x15, 0, 0, 0, 0 }, { 0x09, 0, 1, 0x15, 0 }, { 0x04, 0, 2, 0x09, 0 }, { 0x05, 0, 3, 0x04, 0 }, { 0x06, 0, 4, 0x05, 0 }, { 0x07, 0, 5, 0x06, 0 },
+	{ 0x08, -1, 2, 0x09, 0 },
+	{ 0x0A, 1, 1, 0x15, 0 }, { 0x13, 1, 2, 0x0A, 0 }, { 0x2F, 1, 3, 0x13, 0 },
+	/* World 3: Vanilla Dome 1 to Lemmy's Castle; the Red Switch Palace off 2; Vanilla Secret 1 to the Fortress off 1 (on to Butter Bridge 1) */
+	{ 0x3E, 0, 0, 0, 0 }, { 0x3C, 0, 1, 0x3E, 0 }, { 0x2B, 0, 2, 0x3C, 0 }, { 0x2E, 0, 3, 0x2B, 0 }, { 0x3D, 0, 4, 0x2E, 0 }, { 0x40, 0, 5, 0x3D, 0 },
+	{ 0x3F, -1, 2, 0x3C, 0 },
+	{ 0x2D, 1, 1, 0x3E, 0 }, { 0x01, 1, 2, 0x2D, 0 }, { 0x02, 1, 3, 0x01, 0 }, { 0x0B, 1, 4, 0x02, 0 },
+	/* World 4: Cheese Bridge to Ludwig's Castle; Soda Lake off Cheese Bridge; Butter Bridge 1 and 2 (from the Vanilla Fortress) to the castle */
+	{ 0x0F, 0, 0, 0, 0 }, { 0x10, 0, 1, 0x0F, 0 }, { 0x0E, 0, 2, 0x10, 0 },
+	{ 0x11, -1, 1, 0x0F, 0 },
+	{ 0x0C, 1, 0, 0, 0 }, { 0x0D, 1, 1, 0x0C, 0x0E },
+	/* World 5: Forest of Illusion 1 to Roy's Castle; the Blue Switch Palace off 2; the Ghost House, 4, the Secret Area and the Fortress off 1 */
+	{ 0x42, 0, 0, 0, 0 }, { 0x44, 0, 1, 0x42, 0 }, { 0x47, 0, 2, 0x44, 0 }, { 0x20, 0, 3, 0x47, 0 },
+	{ 0x45, -1, 2, 0x44, 0 },
+	{ 0x41, 1, 1, 0x42, 0 }, { 0x43, 1, 2, 0x41, 0 }, { 0x46, 1, 3, 0x43, 0 }, { 0x1F, 1, 4, 0x46, 0 },
+	/* World 6: Chocolate Island 1 to the Sunken Ghost Ship; the Chocolate Secret off 2, a shortcut to Wendy's Castle */
+	{ 0x22, 0, 0, 0, 0 }, { 0x21, 0, 1, 0x22, 0 }, { 0x24, 0, 2, 0x21, 0 }, { 0x23, 0, 3, 0x24, 0 }, { 0x1B, 0, 4, 0x23, 0 },
+	{ 0x1D, 0, 5, 0x1B, 0 }, { 0x1C, 0, 6, 0x1D, 0 }, { 0x1A, 0, 7, 0x1C, 0 }, { 0x18, 0, 8, 0x1A, 0 },
+	{ 0x3B, 1, 3, 0x24, 0x1A },
+	/* World 7: Valley of Bowser 1 to Larry's Castle; the Valley Fortress off 2 */
+	{ 0x3A, 0, 0, 0, 0 }, { 0x39, 0, 1, 0x3A, 0 }, { 0x38, 0, 2, 0x39, 0 }, { 0x37, 0, 3, 0x38, 0 }, { 0x33, 0, 4, 0x37, 0 }, { 0x34, 0, 5, 0x33, 0 },
+	{ 0x35, -1, 2, 0x39, 0 },
+	/* Star World 1 to 5 (each by the last one's secret exit) */
+	{ 0x58, 0, 0, 0, 0 }, { 0x54, 0, 1, 0x58, 0 }, { 0x56, 0, 2, 0x54, 0 }, { 0x59, 0, 3, 0x56, 0 }, { 0x5A, 0, 4, 0x59, 0 },
+	/* the Special Zone, Gnarly to Funky */
+	{ 0x4E, 0, 0, 0, 0 }, { 0x4F, 0, 1, 0x4E, 0 }, { 0x50, 0, 2, 0x4F, 0 }, { 0x51, 0, 3, 0x50, 0 },
+	{ 0x4C, 0, 4, 0x51, 0 }, { 0x4B, 0, 5, 0x4C, 0 }, { 0x4A, 0, 6, 0x4B, 0 }, { 0x49, 0, 7, 0x4A, 0 },
+};
+static int path_of(int translevel) {
+	for (size_t i = 0; i < sizeof USA_PATHS / sizeof *USA_PATHS; ++i)
+		if (USA_PATHS[i].tl == translevel) return (int) i;
+	return -1;
+}
 /* a level's region; where none is known, its map's (100 + map: no name) */
 static int region_of(const SmwLevel* l) {
 	for (size_t i = 0; i < sizeof USA_REGIONS / sizeof *USA_REGIONS; ++i)
@@ -1421,10 +1468,11 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	 * bottom and nothing after it is cut off (SMW-5, 7). Each panel has its
 	 * label along its top: EXITS, the world's name. */
 	enum { MAXI = 16, MAXL = 48, LABEL = 12 };
-	typedef struct { int region, n, x, y, w, h, per, k; int row[MAXL]; } Item;
+	/* (each level's place in its panel's grid, SMW-5: gr, gc; the grid's rows and columns in use) */
+	typedef struct { int region, n, x, y, w, h, k, nr, nc; int row[MAXL], gr[MAXL], gc[MAXL], tr[MAXL]; } Item;
 	static Item it[MAXI];
 	int ni = 0;
-	it[ni++] = (Item) { -1, 0, 0, 0, MIN_(144, w - 32), 84 + LABEL, 0, 1, { 0 } };
+	it[ni++] = (Item) { .region = -1, .w = MIN_(144, w - 32), .h = 84 + LABEL, .k = 1 };
 	int regions[MAXI], nr = 0;
 	for (int i = 0; i < n; ++i) {
 		if (rows[i].level < 0) continue;
@@ -1448,18 +1496,41 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 				int x2 = t->row[b];
 				t->row[b] = t->row[b - 1], t->row[b - 1] = x2;
 			}
+		/* the grid: each level at its place on its world's paths (USA_PATHS),
+		 * only the rows and columns with a level shown (a branch's row once
+		 * one of its levels is found); a level not in the table after the rest */
+		int rr[MAXL], cc[MAXL];
+		for (int m = 0; m < t->n; ++m) {
+			const SmwLevel* l = &s->levels[rows[t->row[m]].level];
+			int pi = path_of(l->translevel);
+			t->tr[m] = l->translevel;
+			rr[m] = pi >= 0 ? USA_PATHS[pi].row : 0, cc[m] = pi >= 0 ? USA_PATHS[pi].col : 100 + m;
+		}
+		for (int m = 0; m < t->n; ++m) {
+			int a = 0, b = 0;
+			for (int o = 0; o < t->n; ++o) {
+				bool newRow = true, newCol = true; /* (each value counted once: the first with it) */
+				for (int q = 0; q < o; ++q) newRow &= rr[q] != rr[o], newCol &= cc[q] != cc[o];
+				if (newRow && rr[o] < rr[m]) ++a;
+				if (newCol && cc[o] < cc[m]) ++b;
+			}
+			t->gr[m] = a, t->gc[m] = b;
+			t->nr = MAX_(t->nr, a + 1), t->nc = MAX_(t->nc, b + 1);
+		}
 		bool wide = regions[g] == curRegion;
-		int k = wide ? 2 : 1, step = wide ? 54 : 40;
 		const char* label = regions[g] < SMW_REGIONS ? REGION_NAMES[regions[g]] : "";
-		int lw = (int) strlen(label) * 8 + 24;
-		int pw = wide ? (w - 32) / 8 * 8 : MIN_((MAX_(t->n * step + 16, lw) + 7) / 8 * 8, (w - 32) / 8 * 8);
-		t->per = MAX_(1, (pw - 16) / step);
-		int lines = (t->n + t->per - 1) / t->per;
-		t->k = k, t->w = pw, t->h = LABEL + 16 + lines * (wide ? 96 : 68);
+		int lw = (int) strlen(label) * 8 + 24, full = (w - 32) / 8 * 8;
+		/* the world Mario's in at twice the size while its paths are one row
+		 * that fits; with a branch found (or too long), the others' size, so it
+		 * keeps to about the same height (the owner, Dec 2, 2026) */
+		int k = wide && t->nr == 1 && t->nc * 54 + 16 <= full ? 2 : 1, step = k == 2 ? 54 : 40;
+		int pw = wide ? full : MIN_((MAX_(t->nc * step + 16, lw) + 7) / 8 * 8, full);
+		t->k = k, t->w = pw, t->h = LABEL + 16 + t->nr * (k == 2 ? 96 : 68);
+		t->x = wide; /* (marks the wide one until placed) */
 		++ni;
 	}
 	for (int i = 1; i < ni - 1; ++i) {
-		if (it[i].k != 2) continue;
+		if (!it[i].x) continue;
 		Item wide = it[i];
 		memmove(&it[i], &it[i + 1], (size_t) (ni - 1 - i) * sizeof *it);
 		it[ni - 1] = wide;
@@ -1467,8 +1538,10 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	}
 	/* flowed into rows, a wide panel on a row of its own */
 	int x = 16, y = 4, rowH = 0;
+	bool wideAt[MAXI];
+	for (int i = 0; i < ni; ++i) wideAt[i] = it[i].region >= 0 && it[i].x;
 	for (int i = 0; i < ni; ++i) {
-		bool wide = it[i].k == 2;
+		bool wide = wideAt[i];
 		if (x > 16 && (wide || x + it[i].w > w - 16)) x = 16, y += rowH + 8, rowH = 0;
 		it[i].x = x, it[i].y = y;
 		if (x == 16 && out->nRows < 16) out->rowTop[out->nRows++] = y;
@@ -1478,7 +1551,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	}
 	out->h = y + rowH + 8;
 	for (int i = 0; i < ni; ++i) {
-		if (it[i].k == 2) out->curTop = it[i].y, out->curH = it[i].h;
+		if (wideAt[i]) out->curTop = it[i].y, out->curH = it[i].h;
 	}
 	if (!px) return;
 	memset(px, 0, (size_t) w * (size_t) out->h * 4);
@@ -1499,32 +1572,42 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 			for (int b = 0; b < 4; ++b) draw_block(s, p, X + 16 + b * 20, Y + 48, b, st->switches[b]);
 			continue;
 		}
-		int k = it[i].k, step = k == 2 ? 54 : 40, lineH = k == 2 ? 96 : 68, per = it[i].per;
-		int x0 = X + 12 + step / 2 - 4;
-		for (int m = 0; m < it[i].n; ++m) {
-			int line = m / per, pos = m % per;
-			if (line & 1) pos = per - 1 - pos; /* (back the other way) */
-			int cx = x0 + pos * step, cy = Y + 8 + line * lineH + (k == 2 ? 44 : 26);
-			/* the path to the next */
-			if (m + 1 < it[i].n) {
-				if ((m + 1) / per == line) {
-					int nx = x0 + (((line & 1) ? per - 2 - (m % per) : (m % per) + 1)) * step;
-					fill(p, MIN_(cx, nx), cy - k + 1, abs(nx - cx) + 1, 2 * k - 1, lc);
-				} else {
-					fill(p, cx - k + 1, cy, 2 * k - 1, lineH + 1, lc);
-				}
+		const Item* t = &it[i];
+		int k = t->k, step = k == 2 ? 54 : 40, lineH = k == 2 ? 96 : 68;
+		int x0 = X + 12 + step / 2 - 4, y0 = Y + 8 + (k == 2 ? 44 : 26);
+#define CX(m) (x0 + t->gc[m] * step)
+#define CY(m) (y0 + t->gr[m] * lineH)
+		/* the paths (SMW-5): to each level from the one whose exit opens it
+		 * (down or up from it, then along), else from the one before it on
+		 * its row; a branch's shortcut back along its row, then up or down */
+		for (int m = 0; m < t->n; ++m) {
+			int pi = path_of(t->tr[m]), from = -1, join = -1;
+			for (int o = 0; o < t->n; ++o) {
+				if (pi >= 0 && USA_PATHS[pi].from && t->tr[o] == USA_PATHS[pi].from) from = o;
+				if (pi >= 0 && USA_PATHS[pi].join && t->tr[o] == USA_PATHS[pi].join) join = o;
+			}
+			if (from < 0) /* (the one before it on its row, if any) */
+				for (int o = 0; o < t->n; ++o)
+					if (t->gr[o] == t->gr[m] && t->gc[o] < t->gc[m] && (from < 0 || t->gc[o] > t->gc[from])) from = o;
+			if (from >= 0) {
+				fill(p, CX(from) - k + 1, MIN_(CY(from), CY(m)), 2 * k - 1, abs(CY(m) - CY(from)) + 1, lc);
+				fill(p, MIN_(CX(from), CX(m)), CY(m) - k + 1, abs(CX(m) - CX(from)) + 1, 2 * k - 1, lc);
+			}
+			if (join >= 0) {
+				fill(p, MIN_(CX(m), CX(join)), CY(m) - k + 1, abs(CX(join) - CX(m)) + 1, 2 * k - 1, lc);
+				fill(p, CX(join) - k + 1, MIN_(CY(m), CY(join)), 2 * k - 1, abs(CY(join) - CY(m)) + 1, lc);
 			}
 		}
-		for (int m = 0; m < it[i].n; ++m) {
-			int line = m / per, pos = m % per;
-			if (line & 1) pos = per - 1 - pos;
-			int cx = x0 + pos * step, cy = Y + 8 + line * lineH + (k == 2 ? 44 : 26);
-			const SmwRow* r = &rows[it[i].row[m]];
+		for (int m = 0; m < t->n; ++m) {
+			int cx = CX(m), cy = CY(m);
+			const SmwRow* r = &rows[t->row[m]];
 			const SmwLevel* l = &s->levels[r->level];
 			level_node(s, p, l, r, vram, wram, cx, cy, k, lc);
 			if (out->nNodes <= SMW_TILES) out->node[out->nNodes++] = (SmwNode) { l->translevel, (int16_t) cx, (int16_t) (cy - 8 * k), (int16_t) (12 * k) };
-			if (k == 2 && l->translevel == st->translevel) out->marioX = cx - 8, out->marioY = cy - 8 * k - 32 + 10;
+			if (wideAt[i] && l->translevel == st->translevel) out->marioX = cx - 8, out->marioY = cy - 8 * k - 32 + 10;
 		}
+#undef CX
+#undef CY
 	}
 }
 

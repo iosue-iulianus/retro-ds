@@ -49,6 +49,7 @@ Super Mario World:
              them, read by this script on its own
   smwstrip   the progress strip's room, length, midway gate and goal tape
   smwends    what ends a room without a tape on the strip: doors, the boss door, a keyhole
+  smwpaths   the worlds' paths (src/smw.c USA_PATHS) against the ROM's own exits walk
              as smw_records.py reads that room from the ROM
   smwbar     the level page's status: the game's own status bar pixel for
              pixel as the game's picture has it on the same frame, less
@@ -445,13 +446,59 @@ def smw_ends(rom, data, out):
             s, got[0], got[1], got[2], got[3], got[4], "" if got == want else "; smw_records.py: %s" % (want,)))
 
 
+def smw_paths(rom, data, out):
+    """USA_PATHS (SMW-5) covers every level with an exit, and each level's
+    `from` is the level the ROM's exits walk finds opening it, but where the
+    walk is known not to follow the game (listed, with why)."""
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import smw_records as R
+    rr = R.Rom(open(rom, "rb").read())
+    ls = R.levels(rr)
+    R.set_order(rr, ls)
+    edges = R.path_graph(rr)
+    place = {l["translevel"]: R.tile_index(1 if l["map"] else 0, l["x"], l["y"]) for l in ls}
+    R.exits_order(rr, ls, edges, place)
+    byev = {}
+    for l in ls:
+        if l["event"] != 0xFF:
+            byev[l["event"]] = l
+            if l["secret"]:
+                byev[l["event"] + 1] = l
+    src = open(os.path.join(REPO, "src", "smw.c")).read()
+    body = src[src.index("USA_PATHS[] = {"):]
+    body = body[:body.index("};")]
+    tab = [tuple(int(x, 0) for x in t) for t in
+           re.findall(r"\{ (0x[0-9A-F]{2}), (-?\d), (\d), (0x[0-9A-F]{2}|0), (0x[0-9A-F]{2}|0) \}", body)]
+    regions = dict((int(a, 16), int(b)) for a, b in re.findall(r"\{ 0x([0-9A-F]{2}), (\d) \}", src[src.index("USA_REGIONS[]"):]))
+    known = {0x0D: "Butter Bridge 2: the walk doesn't reach it from Butter Bridge 1",
+             0x43: "Forest of Illusion 4: the Forest Ghost House's normal exit, the walk finds Forest of Illusion 2",
+             0x34: "Larry's Castle: two ways (Valley of Bowser 4, the Valley Ghost House's secret); the walk finds the second"}
+    for t in (0x58, 0x54, 0x56, 0x59, 0x5A, 0x4E, 0x4F, 0x50, 0x51, 0x4C, 0x4B, 0x4A, 0x49):
+        known[t] = "Star World and the Special Zone: by the Star Road's warps, which the walk doesn't follow"
+    have = {t[0] for t in tab}
+    missing = [l["translevel"] for l in ls if l["has_exit"] and l["translevel"] not in have]
+    report("smwpaths", not missing, "%d levels laid out; missing %s" % (len(tab), [hex(m) for m in missing]))
+    bad = []
+    for tl, row, col, fr, jn in tab:
+        l = next(x for x in ls if x["translevel"] == tl)
+        ob = l.get("opened_by", "?")
+        walk = 0 if ob is None else (byev[ob]["translevel"] if ob in byev else -1)
+        if walk == fr or tl in known:
+            continue
+        if fr == 0 and walk > 0 and regions.get(walk) != regions.get(tl):
+            continue  # (opened from another world: no path drawn into it)
+        bad.append("%02X: table %s, walk %s" % (tl, hex(fr), hex(walk)))
+    report("smwpaths", not bad, "each level's opener as the ROM's walk finds it, %d known differences%s" % (
+        len(known), "; differ: " + ", ".join(bad) if bad else ""))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
     "smmap": ("sm", sm_map), "smpage": ("sm", sm_page), "smwrites": ("sm", sm_writes),
     "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwpattern": ("smw", smw_pattern),
     "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
-    "smwends": ("smw", smw_ends),
+    "smwends": ("smw", smw_ends), "smwpaths": ("smw", smw_paths),
 }
 
 
