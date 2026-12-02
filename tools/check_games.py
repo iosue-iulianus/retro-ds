@@ -43,7 +43,7 @@ Super Mario World:
              in which order, which exits found, all five Dragon Coins taken
   smwpattern with the Pattern backdrop (SMW-20), the page's edges pixel for
              pixel as the game's own overworld border: down both sides
-             and along the bottom
+             (the panels can reach the bottom: the next level's hint)
   smwstatus  the level page's numbers (lives, this visit's Dragon Coins,
              coins, score, time, the run meter) as the game's memory has
              them, read by this script on its own
@@ -368,7 +368,6 @@ def smw_pattern(rom, data, out):
     parts = {
         "left side": (a[0:H // 2, 0:16], g[0:H // 2, 0:16]),
         "right side": (a[0:H // 2, W - 8:W], g[0:H // 2, 248:256]),
-        "bottom": (a[H - 8:H, 0:240], g[216:224, 0:240]),
     }
     for name, (x, y) in parts.items():
         n = int((x != y).any(2).sum())
