@@ -106,6 +106,7 @@ Their rules: [Super Metroid](games/super-metroid.md),
 | Game | System | State |
 |---|---|---|
 | **Final Fantasy VI** (FF3 US 1.0, 1.1) | SNES | Branch `ff6`, for 1.1. Battle pages drawn in the DS Chrono Trigger layout (status, commands, every list, targets), touch and pad both drive the game's own cursor. Outside battle the game's menus are moved over, pad only. Source: [everything8215/ff6](https://github.com/everything8215/ff6) (disassembly, GPL-3.0). |
+| **Super Mario World** (USA) | SNES | Branch `smw`. The collection page on the overworld (every level entered, its exits found, in the game's overworld border) is built; the level page (status, the reserve item dropped by a tap, a progress strip, the run meter) is next. Sources: [snesrev/smw](https://github.com/snesrev/smw) (C reimplementation, MIT; a single-screen PC port), [IsoFrieze/SMWDisX](https://github.com/IsoFrieze/SMWDisX) (disassembly). [Rules](games/super-mario-world.md). |
 
 ### Candidates
 
@@ -116,7 +117,6 @@ get a decompilation, let alone a port.
 |---|---|---|---|---|
 | **EarthBound** | SNES | [Herringway/ebsrc](https://github.com/Herringway/ebsrc) (disassembly, no licence: reference only). A PC port exists ([Phase-Distorter](https://github.com/TheRunaway5/Phase-Distorter), v0.5, single screen) | The party with its rolling HP and PP meters always in view; the game's own town maps; money, status | Look only |
 | **Harvest Moon** | SNES | [RodoLy/HarvestMoonSnesDecomp](https://github.com/RodoLy/HarvestMoonSnesDecomp) (C rewrite, PolyForm Noncommercial: reference only) | Calendar and festivals, the weather, the farm with its crops and animals, stamina, money | Look only |
-| **Super Mario World** | SNES | [snesrev/smw](https://github.com/snesrev/smw) (C reimplementation, MIT; a single-screen PC port) | The overworld with the exits found; the reserve item; lives, coins, Dragon Coins | Drop the reserve item (what Select does) |
 | **Metal Gear Solid** | PSX | [FoxdieTeam/mgs_reversing](https://github.com/FoxdieTeam/mgs_reversing) (no licence: reference only), for the Japanese *Integral*, not the US disc | The Soliton radar; life and grip; the equipped weapon and item | Weapon and item select (what the quick-select writes) |
 
 Not yet, for want of a source: Vagrant Story, Legend of Mana.
@@ -152,9 +152,9 @@ Alongside the games, in rough order:
    moving saves between RetroDS and real hardware.
 2. **Open bugs**: 120 Hz pacing (#21), RetroAchievements still on the GBA's
    memory map (#22), and #23 to #26.
-3. **RetroAchievements hardcore.** Hardcore means no writes: `emu_apply` is
-   the one place to refuse them (#17), and the second screen's taps go
-   read-only while it's on.
+3. **RetroAchievements hardcore: out of scope** (the owner, Dec 3, 2026).
+   RetroDS plays in casual mode (softcore) only; the second screens' writes,
+   rewind and states stay as they are.
 4. **Docs**: the README's "with more to come" becomes the promises above; the
    wiki's Home page catches up with 1.0; `docs/M0-results.md` and
    `docs/reference/gba/` (SNES DS and GBA DS leftovers) go.
@@ -169,6 +169,6 @@ Alongside the games, in rough order:
    PlayStation game?
 3. **Metal Gear Solid**: is it still wanted, and on which disc? The source is
    for *Integral*; the US disc means finding every address again.
-4. **Hardcore**: before the next game, or after?
+4. **Hardcore**: settled, out of scope (Dec 3, 2026).
 5. **Discs**: cue/bin only, as now, or CHD too (libchdr, BSD-3, a new
    dependency)?

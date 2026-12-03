@@ -3,10 +3,13 @@
 # harness, then runs both games' checks against the test states. Run it
 # before merging a branch that touches a second screen.
 #
-#   scripts/check-games.sh --alttp ROM --sm ROM [--data DIR] [--out DIR] [--only items,smmap,...]
+#   scripts/check-games.sh --alttp ROM --sm ROM --smw ROM [--sotn CUE] [--data DIR] [--out DIR] [--only items,smmap,...]
 #
-# ROMs: A Link to the Past (USA) and Super Metroid (JU), as played (a
-# game whose ROM isn't given is skipped). Test states: ../test-data.
+# ROMs: A Link to the Past (USA), Super Metroid (JU) and Super Mario
+# World (USA), as played (a
+# game whose ROM isn't given is skipped); --sotn: Symphony of the Night
+# (USA)'s .cue for the RetroAchievements checks on the PlayStation (its
+# core in ../cores/swanstation, the BIOS in ..). Test states: ../test-data.
 set -e
 cd "$(dirname "$0")/.."
 make tools >/dev/null

@@ -2238,3 +2238,192 @@ msgstr "지원 게임 > 모든 게임 보기 를 누르면 모든 게임이 표�
 
 msgid "No supported games found"
 msgstr "지원 게임을 찾을 수 없습니다"
+
+msgid "%s games need the BIOS %s: put it in %s"
+msgstr "%s 게임에는 BIOS %s가 필요합니다: %s에 넣으세요"
+
+msgid "%s Saves (%s) are kept in %s."
+msgstr "%s 세이브(%s)는 %s에 보관됩니다."
+
+msgid "%s Saves (%s) are kept next to the games."
+msgstr "%s 세이브(%s)는 게임 옆에 보관됩니다."
+
+msgid "a psx folder beside it"
+msgstr "그 옆의 psx 폴더"
+
+msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "두 번째 화면 패널 뒤: 월드맵 테두리 무늬, 월드맵의 바다, 또는 검정."
+
+msgid "Black"
+msgstr "검정"
+
+msgid "Bottom button"
+msgstr "아래 버튼"
+
+msgid "Cream"
+msgstr "크림"
+
+msgid "Game screen status bar"
+msgstr "게임 화면 상태 표시줄"
+
+msgid "Hide"
+msgstr "숨기기"
+
+msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
+msgstr "숨기기: 점수, 시간, 목숨은 두 번째 화면에만 표시하고, 게임 화면은 맨 위까지 스테이지를 보여 줍니다."
+
+msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
+msgstr "마리오가 최고 속도에 얼마나 가까운지, 언제 날아오를 수 있는지를 슈퍼 마리오브라더스 3처럼 보여 줍니다."
+
+msgid "How dark the scanlines are."
+msgstr "주사선의 어두운 정도."
+
+msgid "Inside the second screen's panels."
+msgstr "두 번째 화면 패널의 안쪽."
+
+msgid "L1 button"
+msgstr "L1 버튼"
+
+msgid "L2 button"
+msgstr "L2 버튼"
+
+msgid "Left button"
+msgstr "왼쪽 버튼"
+
+msgid "Pattern"
+msgstr "무늬"
+
+msgid "PlayStation folder"
+msgstr "PlayStation 폴더"
+
+msgid "PSX L2"
+msgstr "PSX L2"
+
+msgid "PSX R2"
+msgstr "PSX R2"
+
+msgid "R1 button"
+msgstr "R1 버튼"
+
+msgid "R2 button"
+msgstr "R2 버튼"
+
+msgid "Right button"
+msgstr "오른쪽 버튼"
+
+msgid "Run meter"
+msgstr "달리기 게이지"
+
+msgid "Sea"
+msgstr "바다"
+
+msgid "Second screen backdrop"
+msgstr "두 번째 화면 배경"
+
+msgid "Second screen panels"
+msgstr "두 번째 화면 패널"
+
+msgid "Show"
+msgstr "표시"
+
+msgid "SNES A / PSX ○"
+msgstr "SNES A / PSX ○"
+
+msgid "SNES B / PSX ✕"
+msgstr "SNES B / PSX ✕"
+
+msgid "SNES L / PSX L1"
+msgstr "SNES L / PSX L1"
+
+msgid "SNES R / PSX R1"
+msgstr "SNES R / PSX R1"
+
+msgid "SNES X / PSX △"
+msgstr "SNES X / PSX △"
+
+msgid "SNES Y / PSX □"
+msgstr "SNES Y / PSX □"
+
+msgid "Super Nintendo folder"
+msgstr "슈퍼 패미컴 폴더"
+
+msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
+msgstr "슈퍼 패미컴 게임은 %s에서, PlayStation 게임은 %s에서 읽습니다(하위 폴더 포함)."
+
+msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
+msgstr "탐험한 만큼의 성 지도, 알루카드의 위치, 탐험한 방과 퍼센트. Start를 누르면 게임 자체의 메뉴가 두 번째 화면으로 옮겨집니다."
+
+msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
+msgstr "아이템 화면(눌러서 선택), 탐험한 만큼의 월드맵과 그 위의 내 표시, 그리고 던전 지도."
+
+msgid "Top button"
+msgstr "위 버튼"
+
+msgid "Turbo SNES A / PSX ○"
+msgstr "터보 SNES A / PSX ○"
+
+msgid "Turbo SNES B / PSX ✕"
+msgstr "터보 SNES B / PSX ✕"
+
+msgid "What L2 gives the game. In Super Nintendo games it rewinds."
+msgstr "L2가 게임에 보내는 버튼. 슈퍼 패미컴 게임에서는 되감기입니다."
+
+msgid "What R2 gives the game. In Super Nintendo games it fast-forwards."
+msgstr "R2가 게임에 보내는 버튼. 슈퍼 패미컴 게임에서는 빨리 감기입니다."
+
+msgid "What the L1 shoulder button gives the game."
+msgstr "L1 숄더 버튼이 게임에 보내는 버튼."
+
+msgid "What the R1 shoulder button gives the game."
+msgstr "R1 숄더 버튼이 게임에 보내는 버튼."
+
+msgid "Save Clip"
+msgstr "클립 저장"
+
+msgid "Saving the clip..."
+msgstr "클립을 저장하는 중..."
+
+msgid "Clip saved"
+msgstr "클립 저장됨"
+
+msgid "Clip failed"
+msgstr "클립 저장 실패"
+
+msgid "No clip to save yet"
+msgstr "아직 저장할 클립이 없습니다"
+
+msgid "Video clips"
+msgstr "비디오 클립"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
+msgstr "'클립 저장'은 방금 플레이한 내용을 이만큼, 두 화면과 소리까지 Pictures/RetroDS에 저장합니다."
+
+msgid "30 fps"
+msgstr "30fps"
+
+msgid "60 fps"
+msgstr "60fps"
+
+msgid "Clip frame rate"
+msgstr "클립 프레임 레이트"
+
+msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
+msgstr "60fps: 클립이 더 부드럽지만 파일이 커지고 플레이하는 동안 기기의 부담이 늘어납니다."
+
+msgid "Delete (X)"
+msgstr "삭제 (X)"
+
+msgid "Save (B)"
+msgstr "저장 (B)"
+
+msgid "Share (A)"
+msgstr "공유 (A)"
+
+msgid "Clip deleted"
+msgstr "클립 삭제됨"
+
+msgid "Screenshot deleted"
+msgstr "스크린샷 삭제됨"
+
+msgid "Couldn't delete it"
+msgstr "삭제할 수 없습니다"

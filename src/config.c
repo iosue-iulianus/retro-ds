@@ -37,9 +37,15 @@ void config_defaults(Config* c) {
 	c->customLogos = CL_FULL; /* (no setting since Nov 25, 2026: the player's own and scraped logos, at full detail) */
 	c->rewind = true;
 	c->rewindSeconds = 30;
+	c->clipSeconds = 0; /* (off by default: the owner, Dec 3, 2026) */
+	c->clipFps = 30;
 	c->overlayMode = OVM_GENERATED;
 	c->overlays = OVL_OFF; /* (no bezel: on OLED screens the black round the picture is the frame) */
 	c->bezelLogo = true;
+	snprintf(c->smwBackdrop, sizeof c->smwBackdrop, "pattern");
+	snprintf(c->smwPanels, sizeof c->smwPanels, "black");
+	c->smwRunMeter = true;
+	c->smwHideStatus = true; /* (SMW-21: hidden by default, the owner, Dec 3, 2026) */
 	strcpy(c->bezelInner, "1A1A1A");
 	strcpy(c->bezelOuter, "102060");
 	c->mapInterval = 60;
@@ -58,7 +64,6 @@ void config_defaults(Config* c) {
 	c->showAll = false;
 	c->nameTags = false;
 	strcpy(c->raMode, "auto");
-	strcpy(c->raSystemCfg, "/storage/.config/system/configs/system.cfg");
 	c->homeButton = -1;
 	c->leftStickDpad = true;
 	c->turboRate = 15;
@@ -88,6 +93,10 @@ static bool set_option(Config* c, const char* key, const char* val) {
 		return true; \
 	}
 	STR("layout", layout)
+	STR("smw_backdrop", smwBackdrop)
+	STR("smw_panels", smwPanels)
+	BOOL("smw_run_meter", smwRunMeter)
+	BOOL("smw_hide_status", smwHideStatus)
 	if (!strcmp(key, "swap")) {
 		c->swap = parse_bool(val);
 		c->swapChosen = true;
@@ -172,6 +181,8 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("keep_sound", keepSound)
 	BOOL("audio_auto", audioAuto)
 	INT("rewind_seconds", rewindSeconds)
+	INT("clip_seconds", clipSeconds)
+	INT("clip_fps", clipFps)
 	INT("screen_gap_mm", screenGapMm)
 	if (!strcmp(key, "ab_swap")) return true; /* (gone: the handheld sets its own layout) */
 	STR("hotkey", hotkey)
@@ -256,7 +267,6 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("retroachievements", raMode)
 	STR("ra_username", raUser)
 	STR("ra_password", raPassword)
-	STR("ra_system_cfg", raSystemCfg)
 	STR("ra_host", raHost)
 	BOOL("update_check", updateCheck)
 	STR("update_url", updateUrl)
@@ -286,6 +296,7 @@ static const char* const perGameKeys[] = {
 	"fast_forward", "ff_speed", "show_fps", "audio_latency", "screen_gap_mm",
 	"save_on_quit", "auto_load", "left_stick_dpad", "turbo_rate", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
+	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status",
 };
 
 bool config_key_per_game(const char* key) {
@@ -434,6 +445,10 @@ void config_usage(const char* argv0) {
 
 #define OFFB(f) offsetof(Config, f), sizeof(((Config*) 0)->f)
 #define ARR(a) a, (int) (sizeof(a) / sizeof(a[0]))
+/* (Game's own, the level's background moving with it, isn't offered for now: the owner, Dec 2, 2026) */
+static const SettingChoice chSmwBackdrop[] = { { "pattern", "Pattern", 0 }, { "sea", "Sea", 0 }, { "black", "Black", 0 } };
+static const SettingChoice chShowHide[] = { { "0", "Show", 0 }, { "1", "Hide", 1 } };
+static const SettingChoice chSmwPanels[] = { { "black", "Black", 0 }, { "cream", "Cream", 0 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
 static const SettingChoice chAccent[] = {
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
@@ -461,6 +476,8 @@ static const SettingChoice chFace[] = {
 };
 static const SettingChoice chTurbo[] = { { "10", "Slow (10 a second)", 10 }, { "15", "Medium (15 a second)", 15 }, { "20", "Fast (20 a second)", 20 } };
 static const SettingChoice chFF[] = { { N_("off"), "Off", 0 }, { "2", "2x", 2 }, { "3", "3x", 3 }, { "4", "4x", 4 }, { "5", "5x", 5 }, { "max", "As fast as it goes", 0 } };
+static const SettingChoice chClipFps[] = { { "30", "30 fps", 30 }, { "60", "60 fps", 60 } };
+static const SettingChoice chClip[] = { { "0", "Off", 0 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 } };
 static const SettingChoice chRewind[] = { { "10", "10 s", 10 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 }, { "120", "2 minutes", 120 }, { "300", "5 minutes", 300 } };
 static const SettingChoice chLatency[] = { { "32", "32 ms", 32 }, { "64", "64 ms", 64 }, { "96", "96 ms", 96 }, { "128", "128 ms", 128 }, { "192", "192 ms", 192 } };
 static const SettingChoice chPerf[] = { { "system", "Let the System Decide", 0 }, { "max", "Set to Max", 1 } };
@@ -487,6 +504,10 @@ static const Setting settingsTable[] = {
 	{ "bezel_logo", "Bezel logo", SF_BOOL, OFFB(bezelLogo), ARR(chOnOff), 0, 0, 0, NULL, "The RetroDS logo in the generated bezel." },
 	{ "show_fps", "Show FPS", SF_BOOL, OFFB(showFps), ARR(chOnOff), 0, 0, 0, NULL, "Frames a second above the game, all the time." },
 
+	{ "smw_backdrop", "Second screen backdrop", SF_STR, OFFB(smwBackdrop), ARR(chSmwBackdrop), 0, 0, 0, NULL, "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black." },
+	{ "smw_panels", "Second screen panels", SF_STR, OFFB(smwPanels), ARR(chSmwPanels), 0, 0, 0, NULL, "Inside the second screen's panels." },
+	{ "smw_hide_status", "Game screen status bar", SF_BOOL, OFFB(smwHideStatus), ARR(chShowHide), 0, 0, 0, NULL, "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top." },
+	{ "smw_run_meter", "Run meter", SF_BOOL, OFFB(smwRunMeter), ARR(chOnOff), 0, 0, 0, NULL, "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it." },
 	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons: dark grey, or light grey like the web player's." },
 	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected, with a dark and a light version of each." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
@@ -508,6 +529,8 @@ static const Setting settingsTable[] = {
 	{ "frame_buffer", "Frame buffer", SF_BOOL, OFFB(frameBuffer), ARR(chOnOff), 0, 0, 0, NULL, "Smoother, one frame more input delay." },
 	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Hold L2 to go back in time." },
 	{ "rewind_seconds", "Rewind length", SF_INT, OFFB(rewindSeconds), ARR(chRewind), 0, 0, 0, N_(" s"), "How far back it goes." },
+	{ "clip_seconds", "Video clips", SF_INT, OFFB(clipSeconds), ARR(chClip), 0, 0, 0, NULL, "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS." },
+	{ "clip_fps", "Clip frame rate", SF_INT, OFFB(clipFps), ARR(chClipFps), 0, 0, 0, NULL, "60 fps: smoother clips, bigger files and more work for the device while you play." },
 	{ "fast_forward", "Fast forward", SF_FF, OFFB(fastForward), ARR(chFF), 0, 0, 0, NULL, "Hold R2 to play faster." },
 	{ "audio_latency", "Sound delay", SF_INT, OFFB(audioLatency), ARR(chLatency), 0, 0, 0, N_(" ms"), "Raise it if the sound crackles." },
 	{ "performance", "Performance", SF_BOOL, OFFB(perfMax), ARR(chPerf), 0, 0, 0, NULL, "Max: full speed, a warmer device and a shorter battery." },

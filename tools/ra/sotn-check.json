@@ -1,0 +1,69 @@
+{
+ "Success": true,
+ "GameId": 2,
+ "Title": "Castlevania: Symphony of the Night (RetroDS check)",
+ "ConsoleId": 12,
+ "ImageIconUrl": "",
+ "RichPresenceGameId": 2,
+ "RichPresencePatch": "",
+ "Sets": [
+  {
+   "AchievementSetId": 1,
+   "GameId": 2,
+   "Title": null,
+   "Type": "core",
+   "ImageIconUrl": "",
+   "Achievements": [
+    {
+     "ID": 1,
+     "Title": "RAM low",
+     "Description": "the byte at $001000 is $5A",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0xH001000=90",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    },
+    {
+     "ID": 2,
+     "Title": "RAM high",
+     "Description": "the byte at $1FFFF0 is $5A",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0xH1ffff0=90",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    },
+    {
+     "ID": 3,
+     "Title": "Thirty-two bits",
+     "Description": "$100000 to $100003 read as $12345678",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0xX100000=305419896",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    },
+    {
+     "ID": 4,
+     "Title": "Eighty-six rooms",
+     "Description": "86 rooms explored, as the game counts them (g_RoomCount, $03C760)",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0xX03c760>=86",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    }
+   ],
+   "Leaderboards": []
+  }
+ ]
+}

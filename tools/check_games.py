@@ -7,7 +7,7 @@ references, as each check in docs/games/*.md was first made. Run it before
 merging a branch that touches a second screen (scripts/check-games.sh
 builds the harness first).
 
-    check_games.py --alttp ROM --sm ROM [--data DIR] [--out DIR] [--only NAME,...]
+    check_games.py --alttp ROM --sm ROM --smw ROM [--sotn CUE] [--data DIR] [--out DIR] [--only NAME,...]
 
 --data: the test states (default ../test-data beside the repo); --out: where
 the harness writes (default a new folder in /tmp, removed when everything
@@ -35,6 +35,43 @@ Super Metroid:
   smpage     the equipment page as the game's but for its cursor
   smwrites   every item switch's writes on the game's list, twice; none
              while paused (SM-10's gate)
+Super Mario World:
+  smwlevels  the levels with an exit to record, their order, names and
+             secret exits as tools/smw_records.py reads them from the ROM
+  smwrows    the collection page's levels for each test state as
+             smw_records.py lists them from the same memory: which levels,
+             in which order, which exits found, all five Dragon Coins taken
+  smwpattern with the Pattern backdrop (SMW-20), the page's edges pixel for
+             pixel as the game's own overworld border: down both sides
+             (the panels can reach the bottom: the next level's hint)
+  smwstatus  the level page's numbers (lives, this visit's Dragon Coins,
+             coins, score, time, the run meter) as the game's memory has
+             them, read by this script on its own
+  smwstrip   the progress strip's room, length, midway gate and goal tape
+  smwends    what ends a room without a tape on the strip: doors, the boss door, a keyhole
+  smwpaths   the worlds' paths (src/smw.c USA_PATHS) against the ROM's own exits walk
+             as smw_records.py reads that room from the ROM
+  smwbar     the level page's status: the game's own status bar pixel for
+             pixel as the game's picture has it on the same frame, less
+             the reserve box
+RetroAchievements (src/ra_game.c; any of the SNES ROMs, and --sotn: the
+PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
+  rahash     each game's hash as this script works it out on its own:
+             rcheevos' (rhash): MD5 of the ROM without a copier header; of a
+             disc's boot program's name and the program (rc_hash_psx)
+  ramap      SMW: memory as the achievements address it against the
+             game's (work RAM below and above $8000, bank $7F, save RAM,
+             the end of the map); SotN: its RAM, the scratchpad as zeros
+  raunlock   rcheevos' client on an offline server with RetroDS's own
+             check sets (tools/ra/*-check.json): each achievement unlocks
+             on the frame after its memory changes, none before; SotN's
+             also from the game's room count between two states
+  raset      the real sets (test-data/retroachievements, fetched Dec 3,
+             2026), offline: every official achievement loaded, none
+             disabled (each address inside the map), and between the test
+             states exactly the unlocks the states' memory gives (Super
+             Metroid's energy tank and Super Missiles, A Link to the
+             Past's Bombos; none for the others)
 """
 import argparse
 import os
@@ -50,21 +87,24 @@ from PIL import Image
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS = os.path.join(REPO, "build", "host", "retrods-harness")
 CORE = os.path.join(REPO, "build", "host", "bsnes_libretro.so")
+PSX_CORE = os.path.join(os.path.dirname(REPO), "cores", "swanstation", "build-host", "swanstation_libretro.so")
+BIOS_DIR = os.path.dirname(REPO)   # scph5501.bin
 
 results = []
 
 
 def report(name, ok, detail):
     results.append((name, ok))
-    print("%-8s %-4s %s" % (name, "ok" if ok else "FAIL", detail), flush=True)
+    print("%-9s %-4s %s" % (name, "ok" if ok else "FAIL", detail), flush=True)
 
 
-def harness(rom, out, lines, tag):
+def harness(rom, out, lines, tag, env=None, core=CORE):
     os.makedirs(out, exist_ok=True)
     script = os.path.join(out, tag + ".txt")
     with open(script, "w") as f:
         f.write("\n".join(lines) + "\n")
-    r = subprocess.run([HARNESS, CORE, rom, out, script], capture_output=True, text=True)
+    r = subprocess.run([HARNESS, core, rom, out, script], capture_output=True, text=True,
+                       env=dict(os.environ, **env) if env else None)
     text = r.stdout + r.stderr
     with open(os.path.join(out, tag + ".log"), "w") as f:
         f.write(text)
@@ -294,10 +334,396 @@ def sm_writes(rom, data, out):
     report("smwrites", len(res) == len(SM_TOGGLES) and not wrote, "paused: %d switches, %d wrote" % (len(res), len(wrote)))
 
 
+# ---- Super Mario World ----
+
+SMW_STATES = ["harness-new-game-overworld", "harness-file1-overworld", "harness-overworld-yi2-beaten",
+              "harness-overworld-yi2-midway", "harness-all-exits-overworld", "harness-all-exits-forest-overworld"]
+
+
+def smw_reference(rom):
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import smw_records as R
+    r = R.Rom(open(rom, "rb").read())
+    return R, sorted([l for l in R.levels(r) if l["has_exit"]], key=lambda l: l["order"])
+
+
+def smw_levels(rom, data, out):
+    R, ls = smw_reference(rom)
+    want = ["smw level %02X map %d secret %d coins %d name%s" % (l["translevel"], l["map"], l["secret"], l["coins"], "".join(" %02X" % t for t in l["name_tiles"]))
+            for l in ls]
+    got = [x for x in harness(rom, out, ["smw levels"], "smwlevels").splitlines() if x.startswith("smw level")]
+    first = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), None)
+    report("smwlevels", want == got, "%d levels with an exit, in the list's order%s" % (
+        len(got), "" if want == got else ": differs from smw_records.py at %s" % (first if first is not None else "the end")))
+
+
+def smw_rows(rom, data, out):
+    R, ls = smw_reference(rom)
+    lines = []
+    for s in SMW_STATES:
+        lines += ["load %s/super-mario-world/%s.state" % (data, s), "wait 2", "dumpram " + s, "smw list " + s]
+    text = harness(rom, out, lines, "smwrows")
+    blocks = re.split(r"^smw list ", text, flags=re.M)[1:]
+    for s, block in zip(SMW_STATES, blocks):
+        got = [x for x in block.splitlines() if x.startswith("smw row")]
+        got = [x.replace(" <", "") for x in got]
+        saved, unsaved = R.load_progress(os.path.join(out, s + ".ram"), 1)
+        want, last = [], None
+        for l in ls:
+            rec = R.record(l, saved, unsaved)
+            if not rec["entered"]:
+                continue
+            if last is not None and l["map"] != last:
+                want.append("smw row --")
+            last = l["map"]
+            want.append("smw row %02X exit %d secret %d coins %d" % (l["translevel"], rec["exit"], rec["secret_exit"],
+                                                                     int(l["coins"] >= 5 and bool(rec.get("all_coins")))))
+        report("smwrows", got == want, "%s: %d rows%s" % (s, len(got), "" if got == want else ", smw_records.py has %d: differ" % len(want)))
+
+
+def smw_pattern(rom, data, out):
+    s = "harness-new-game-overworld"
+    harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 2", "smw list page", "wait 1", "shot game"], "smwpattern",
+            env={"RETRODS_SMW_LOOK": "pattern,black,1"})
+    a, g = png(os.path.join(out, "page.png")), png(os.path.join(out, "game.png"))
+    H, W = a.shape[:2]
+    parts = {
+        "left side": (a[0:H // 2, 0:16], g[0:H // 2, 0:16]),
+        "right side": (a[0:H // 2, W - 8:W], g[0:H // 2, 248:256]),
+    }
+    for name, (x, y) in parts.items():
+        d = (x != y).any(2)
+        d[36 + 2:36 + 18] = False  # (SMW-7's arrow, more above: SMW_MAPS_Y + 2, 16 high, at the right)
+        n = int(d.sum())
+        report("smwpattern", n == 0, "%s: %d pixels differ from the game's picture" % (name, n))
+
+
+def smw_status(rom, data, out):
+    for s in ("harness-yi2-reserve-mushroom", "harness-yi2-midway-five-coins"):
+        text = harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "dumpram st", "smw level page"], "smwstatus")
+        m = re.search(r"lives (\d+) reserve (\d+) secret \d+ dragon (\d+) coins (\d+) score (\d+) time (\d+) run (\d+)", text)
+        if not m:
+            report("smwstatus", False, "%s: the harness printed no level page" % s)
+            continue
+        got = [int(v) for v in m.groups()]
+        r = open(os.path.join(out, "st.ram"), "rb").read()
+        want = [r[0x0DBE] + 1, r[0x0DC2], min(r[0x1422], 5), r[0x0DBF], (r[0x0F34] | r[0x0F35] << 8 | r[0x0F36] << 16) * 10,
+                (r[0x0F31] % 10) * 100 + (r[0x0F32] % 10) * 10 + r[0x0F33] % 10, r[0x13E4]]
+        report("smwstatus", got == want, "%s: lives, reserve, Dragon Coins, coins, score, time, run %s%s" % (
+            s, got, "" if got == want else ", the memory says %s" % want))
+
+
+def smw_bar(rom, data, out):
+    s = "harness-yi2-midway-five-coins"
+    harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "smw level page", "shot game"], "smwbar",
+            env={"RETRODS_SMW_LOOK": "black,cream,0"})
+    a, g = png(os.path.join(out, "page.png")), png(os.path.join(out, "game.png"))
+    W = a.shape[1]
+    pw = (W - 16) // 8 * 8          # (smw_level_layout: panels 8 in)
+    bx, by = 8 + pw // 2 - 112, 184 + 24 + max(0, (a.shape[0] - 256) // 2)
+    cream = a[by - 10, bx + 4]
+    pa = a[by:by + 16, bx:bx + 224]
+    pg = g[15:31, 16:240]          # the game's layer 3 rows 2 and 3 (its picture starts a line down)
+    drawn = (pa != cream).any(2)
+    drawn[:, (14 - 2) * 8:(18 - 2) * 8] = False   # (the reserve box: not on the page)
+    n = int(((pa != pg).any(2) & drawn).sum())
+    report("smwbar", n == 0 and drawn.sum() > 100, "%s: %d of the bar's %d pixels differ from the game's status bar" % (s, n, int(drawn.sum())))
+
+
+def smw_strip(rom, data, out):
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import smw_records as R
+    rr = R.Rom(open(rom, "rb").read())
+    s = "harness-yi2-start"
+    text = harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "smw level page"], "smwstrip")
+    m = re.search(r"room (-?[0-9A-F]+) screens (\d+) midway (-?\d+) goal (-?\d+)", text)
+    if not m:
+        report("smwstrip", False, "the harness printed no room")
+        return
+    room = int(m.group(1), 16)
+    got = (room, int(m.group(2)), int(m.group(3)), int(m.group(4)))
+    rm = R.parse_level(rr, room)
+    want = (room, rm["screens"], rm["midway"][0][0] if rm["midway"] else -1,
+            next((x for x, y in rm["goal_tape"]), -1))
+    report("smwstrip", got == want and room == 0x106, "%s: room %X, %d screens, midway %d, goal %d%s" % (
+        s, got[0], got[1], got[2], got[3], "" if got == want else "; smw_records.py: %s" % (want,)))
+
+
+def smw_ends(rom, data, out):
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import smw_records as R
+    rr = R.Rom(open(rom, "rb").read())
+    for s, room in (("harness-roy-castle-start", 0x20), ("harness-donut-secret-1-start", 0x0A)):
+        text = harness(rom, out, ["load %s/super-mario-world/%s.state" % (data, s), "wait 3", "smw level page"], "smwends")
+        m = re.search(r"room (-?[0-9A-F]+) screens", text)
+        e = re.search(r"smw ends page: keyhole (-?\d+) sphere (-?\d+) switch (-?\d+) doors(.*)", text)
+        if not m or not e:
+            report("smwends", False, "%s: the harness printed no room" % s)
+            continue
+        rm = R.parse_level(rr, room)
+        want = (room, rm["keyhole"][0][0] if rm["keyhole"] else -1, rm["sphere"][0][0] if rm["sphere"] else -1,
+                rm["switch"][0][0] if rm["switch"] else -1, " ".join(("boss:" if b else "") + str(x) for x, y, b in rm["door"]))
+        got = (int(m.group(1), 16), int(e.group(1)), int(e.group(2)), int(e.group(3)), e.group(4).strip())
+        report("smwends", got == want and (got[1] >= 0 or got[4]), "%s: room %X, keyhole %d, sphere %d, switch %d, doors [%s]%s" % (
+            s, got[0], got[1], got[2], got[3], got[4], "" if got == want else "; smw_records.py: %s" % (want,)))
+
+
+def smw_paths(rom, data, out):
+    """USA_PATHS (SMW-5) covers every level with an exit, and each level's
+    `from` is the level the ROM's exits walk finds opening it, but where the
+    walk is known not to follow the game (listed, with why)."""
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import smw_records as R
+    rr = R.Rom(open(rom, "rb").read())
+    ls = R.levels(rr)
+    R.set_order(rr, ls)
+    edges = R.path_graph(rr)
+    place = {l["translevel"]: R.tile_index(1 if l["map"] else 0, l["x"], l["y"]) for l in ls}
+    R.exits_order(rr, ls, edges, place)
+    byev = {}
+    for l in ls:
+        if l["event"] != 0xFF:
+            byev[l["event"]] = l
+            if l["secret"]:
+                byev[l["event"] + 1] = l
+    src = open(os.path.join(REPO, "src", "smw.c")).read()
+    body = src[src.index("USA_PATHS[]"):]
+    body = body[:body.index("};")]
+    tab = [tuple(int(x, 0) for x in t) for t in
+           re.findall(r"\{ (0x[0-9A-F]{2}), (-?\d), (\d), (0x[0-9A-F]{2}|0), (0x[0-9A-F]{2}|0) \}", body)]
+    regions = dict((int(a, 16), int(b)) for a, b in re.findall(r"\{ 0x([0-9A-F]{2}), (\d) \}", src[src.index("USA_REGIONS[]"):]))
+    known = {0x0D: "Butter Bridge 2: the walk doesn't reach it from Butter Bridge 1",
+             0x43: "Forest of Illusion 4: the Forest Ghost House's normal exit, the walk finds Forest of Illusion 2",
+             0x34: "Larry's Castle: two ways (Valley of Bowser 4, the Valley Ghost House's secret); the walk finds the second"}
+    for t in (0x58, 0x54, 0x56, 0x59, 0x5A, 0x4E, 0x4F, 0x50, 0x51, 0x4C, 0x4B, 0x4A, 0x49):
+        known[t] = "Star World and the Special Zone: by the Star Road's warps, which the walk doesn't follow"
+    have = {t[0] for t in tab}
+    missing = [l["translevel"] for l in ls if l["has_exit"] and l["translevel"] not in have]
+    report("smwpaths", not missing, "%d levels laid out; missing %s" % (len(tab), [hex(m) for m in missing]))
+    bad = []
+    for tl, row, col, fr, jn in tab:
+        l = next(x for x in ls if x["translevel"] == tl)
+        ob = l.get("opened_by", "?")
+        walk = 0 if ob is None else (byev[ob]["translevel"] if ob in byev else -1)
+        if walk == fr or tl in known:
+            continue
+        if fr == 0 and walk > 0 and regions.get(walk) != regions.get(tl):
+            continue  # (opened from another world: no path drawn into it)
+        bad.append("%02X: table %s, walk %s" % (tl, hex(fr), hex(walk)))
+    report("smwpaths", not bad, "each level's opener as the ROM's walk finds it, %d known differences%s" % (
+        len(known), "; differ: " + ", ".join(bad) if bad else ""))
+
+
+# ---- RetroAchievements ----
+
+SOTN_HASH = "bf7e0e90d8e8d5738c7332bc6af666da"  # SotN (USA): rcheevos v12.5.0's own rc_hash_psx, Dec 3, 2026
+
+
+def ra_snes_hash(rom):
+    """rcheevos' SNES hash: MD5 of the ROM without a 512-byte copier header."""
+    import hashlib
+    import zipfile
+    if rom.lower().endswith(".zip"):
+        with zipfile.ZipFile(rom) as z:
+            b = z.read(z.namelist()[0])
+    else:
+        b = open(rom, "rb").read()
+    if len(b) % 1024 == 512:
+        b = b[512:]
+    return hashlib.md5(b).hexdigest()
+
+
+def ra_psx_hash(cue):
+    """rcheevos' rc_hash_psx, worked out here from the disc: the cue's first
+    data track, ISO 9660's root, SYSTEM.CNF's BOOT line, then MD5 of the boot
+    file's name and its PS-X EXE size (+ the 2048-byte header) of data."""
+    import hashlib
+    text = open(cue).read()
+    m = re.search(r'FILE\s+"([^"]+)"[^\n]*\n\s*TRACK\s+\d+\s+MODE2/2352', text)
+    f = open(os.path.join(os.path.dirname(cue), m.group(1)), "rb")
+
+    def sector(lba):
+        f.seek(lba * 2352 + 24)
+        return f.read(2048)
+
+    def find(lba, size, name):
+        for k in range(0, size, 2048):
+            sec, at = sector(lba + k // 2048), 0
+            while at < 2048 and sec[at]:
+                n = sec[at + 32]
+                if sec[at + 33:at + 33 + n].decode("latin-1").split(";")[0].upper() == name.upper():
+                    return int.from_bytes(sec[at + 2:at + 6], "little"), int.from_bytes(sec[at + 10:at + 14], "little")
+                at += sec[at]
+        return None
+
+    pvd = sector(16)
+    root = (int.from_bytes(pvd[158:162], "little"), int.from_bytes(pvd[166:170], "little"))
+    cnf = find(*root, "SYSTEM.CNF")
+    boot = re.search(rb"^BOOT\s*=\s*(?:cdrom:)?\\*([^\s;]+)", sector(cnf[0]), re.M).group(1).decode()
+    where = root
+    for part in boot.split("\\"):
+        where = find(*where, part)
+    first = sector(where[0])
+    size = int.from_bytes(first[28:32], "little") + 2048 if first[:7] == b"PS-X EX" else where[1]
+    data = b"".join(sector(where[0] + i) for i in range((size + 2047) // 2048))[:size]
+    return hashlib.md5(boot.encode() + data).hexdigest()
+
+
+def ra_hash(roms, data, out):
+    for tag, rom in roms:
+        if tag == "sotn":
+            if not os.path.exists(PSX_CORE):
+                report("rahash", False, "no PlayStation core at %s" % PSX_CORE)
+                continue
+            want = ra_psx_hash(rom)
+            got = harness(rom, out, ["ra hash"], "hash-" + tag, core=PSX_CORE, env={"RETRODS_BIOS_DIR": BIOS_DIR})
+            known = " (rcheevos' own: %s)" % ("same" if want == SOTN_HASH else "DIFFERENT, " + SOTN_HASH)
+        else:
+            want, known = ra_snes_hash(rom), ""
+            got = harness(rom, out, ["ra hash"], "hash-" + tag)
+        m = re.search(r"ra hash (\S+)", got)
+        h = m.group(1) if m else "?"
+        report("rahash", h == want and (tag != "sotn" or want == SOTN_HASH), "%s: %s, this script %s%s" % (tag, h, want, known))
+
+
+def peeks(text, cmd):
+    return {int(a, 16): bytes.fromhex(b.split("(")[0]) for a, b in re.findall(cmd + r" ([0-9A-F]+):((?: [0-9A-F]{2})*)", text)}
+
+
+SMW_SAVE = "harness-saves.srm"
+
+
+def ra_map_smw(rom, data, out):
+    """SMW: RetroAchievements' addresses against the game's own: work RAM at 0
+    ($7E0000 on, $7F0000 from $10000), save RAM from $20000."""
+    smw = os.path.join(data, "super-mario-world")
+    srm = open(os.path.join(smw, SMW_SAVE), "rb").read()
+    wram = [0x0000, 0x0DBF, 0x7FF0, 0x8000, 0xC800, 0xFFF8, 0x10000, 0x1837B, 0x1FFF0]
+    sram = [0x00, 0x14, 0x20, len(srm) - 16]
+    # (the save first: a state brings its own save RAM)
+    lines = ["ra peek %X 16" % (0x20000 + o) for o in sram]
+    lines += ["ra peek %X 16" % (0x20000 + len(srm)), "ra peek 9FFF8 16"]
+    lines += ["load " + os.path.join(smw, "harness-yi2-midway-five-coins.state"), "wait 2"]
+    for a in wram:
+        lines += ["peek %06X 16" % (0x7E0000 + a), "ra peek %X 16" % a]
+    text = harness(rom, out, lines, "map", env={"RETRODS_SAVE": os.path.join(smw, SMW_SAVE)})
+    game, ra = peeks(text, "\npeek"), peeks(text, "ra peek")
+    bad = ["$%X" % a for a in wram if ra.get(a) != game.get(0x7E0000 + a) or len(ra.get(a, b"")) != 16]
+    report("ramap", not bad, "work RAM, %d places (to $1FFFF, bank $7F at $10000)%s" % (len(wram), ": differ at " + ", ".join(bad) if bad else ""))
+    bad = ["$%X" % o for o in sram if ra.get(0x20000 + o) != srm[o:o + 16]]
+    past = ra.get(0x20000 + len(srm)) == bytes(16)
+    end = "8 past the map" in re.search(r"ra peek 09FFF8:[^\n]*", text).group(0)
+    report("ramap", not bad and past and end, "save RAM at $20000 as the .srm%s; past its %d bytes zeros %s; the map ends at $A0000 %s" % (
+        ": differs at " + ", ".join(bad) if bad else "", len(srm), "yes" if past else "NO", "yes" if end else "NO"))
+
+
+def unlocks(text):
+    return [(int(i), int(f)) for i, f in re.findall(r"ra: unlocked (\d+) .* at frame (\d+)", text)]
+
+
+def ra_unlock_smw(rom, data, out):
+    """SMW's check set: each region's achievement unlocks the frame after its
+    byte is written (none before), and Five coins from the game's own coin
+    count between two states."""
+    smw = os.path.join(data, "super-mario-world")
+    lines = ["load " + os.path.join(smw, "harness-yi2-start.state"),
+             "ra load " + os.path.join(REPO, "tools", "ra", "smw-check.json"), "wait 10", "frame",
+             "poke 7E0DBF 1 5A", "wait 2", "poke 7EC800 1 5A", "wait 2", "poke 7FFFF0 1 5A", "wait 2",
+             "sram 14 5A", "wait 2", "poke 7EFFFF 1 5A", "poke 7F0000 1 A5", "wait 2",
+             "load " + os.path.join(smw, "harness-yi2-start.state"), "wait 2",
+             "load " + os.path.join(smw, "harness-yi2-midway-five-coins.state"), "wait 2", "ra list"]
+    text = harness(rom, out, lines, "unlock", env={"RETRODS_SAVE": os.path.join(smw, SMW_SAVE)})
+    start = int(re.search(r"frame (\d+)", text).group(1))
+    got = unlocks(text)
+    want = [(1, start + 1), (2, start + 3), (3, start + 5), (4, start + 7), (5, start + 9)]
+    coins = [f for i, f in got if i == 6]
+    ok = got[:5] == want and len(got) == 6 and coins and coins[0] > want[-1][1]
+    report("raunlock", ok, "smw: %s (want %s, then 6 after the five-coin state)%s" % (
+        got, want, "" if "ra: load: ok" in text else "; the set didn't load"))
+
+
+def ra_sotn(cue, data, out):
+    if not os.path.exists(PSX_CORE):
+        report("ramap", False, "no PlayStation core at %s" % PSX_CORE)
+        return
+    sotn = os.path.join(data, "symphony-of-the-night")
+    env = {"RETRODS_BIOS_DIR": BIOS_DIR}
+    places = [0x0, 0x1000, 0x3C760, 0x974A0, 0x100000, 0x1FFFF0]
+    lines = ["load " + os.path.join(sotn, "duo-auto-2026-11-25-first-save.state"), "wait 2"]
+    for a in places:
+        lines += ["peek %08X 16" % (0x80000000 + a), "ra peek %X 16" % a]
+    lines += ["ra peek 200000 16", "ra peek 2003F8 16"]
+    text = harness(cue, os.path.join(out, "map"), lines, "map", env=env, core=PSX_CORE)
+    game, ra = peeks(text, "\npeek"), peeks(text, "ra peek")
+    bad = ["$%X" % a for a in places if ra.get(a) != game.get(0x80000000 + a) or len(ra.get(a, b"")) != 16]
+    pad = ra.get(0x200000) == bytes(16) and "8 past the map" in text
+    report("ramap", not bad and pad, "sotn: RAM at %d places%s; the scratchpad zeros to $2003FF %s" % (
+        len(places), ": differ at " + ", ".join(bad) if bad else "", "yes" if pad else "NO"))
+    lines = ["load " + os.path.join(sotn, "duo-auto-2026-11-25-first-save.state"),
+             "ra load " + os.path.join(REPO, "tools", "ra", "sotn-check.json"), "wait 5", "frame",
+             "poke 80001000 1 5A", "wait 2", "poke 801FFFF0 1 5A", "wait 2",
+             "poke 80100000 1 78", "poke 80100001 1 56", "poke 80100002 1 34", "poke 80100003 1 12", "wait 2",
+             "load " + os.path.join(sotn, "duo-auto-2026-11-25-86rooms.state"), "wait 2", "ra list"]
+    text = harness(cue, os.path.join(out, "unlock"), lines, "unlock", env=env, core=PSX_CORE)
+    start = int(re.search(r"frame (\d+)", text).group(1))
+    got = unlocks(text)
+    want = [(1, start + 1), (2, start + 3), (3, start + 5)]
+    ok = got[:3] == want and len(got) == 4 and got[3][0] == 4 and "game completed" in text
+    report("raunlock", ok, "sotn: %s (want %s, then 4 from the room count)" % (got, want))
+
+
+# the real sets' runs: the states in order (180 frames each) and the unlocks
+# expected between them (ids; the server's own "Warning" entries aside)
+RA_SETS = {
+    "smw": ("super-mario-world", ["harness-new-game-overworld", "harness-yi2-start", "harness-yi2-midway-five-coins",
+                                  "harness-overworld-yi2-beaten", "harness-roy-castle-start", "harness-all-exits-overworld"],
+            "harness-saves.srm", set()),
+    "sm": ("super-metroid", ["crateria-ship", "duo-auto-2026-11-21", "duo-auto-2026-11-22-0236"], None,
+           {647, 1825}),  # Revitalizing (an energy tank: 99 to 199), I'm Super (Super Missiles: 0 to 5)
+    "alttp": ("a-link-to-the-past", ["harness-opening-rain-outside", "harness-castle-house", "harness-pendants-outside",
+                                     "harness-eastern-palace-entrance", "harness-dw-pyramid-free"], "harness-pendants.srm",
+              {2355}),  # Ring of Fire: Bombos ($7EF347), read above $8000
+    "sotn": ("symphony-of-the-night", ["duo-auto-2026-11-25-first-save", "duo-auto-2026-11-25-86rooms"], None, set()),
+}
+
+
+def ra_set(roms, data, out):
+    import json
+    for tag, rom in roms:
+        folder, states, save, want = RA_SETS[tag]
+        path = os.path.join(data, "retroachievements", tag + "-2026-12-03.json")
+        if not os.path.exists(path):
+            print("%-9s skip (no %s)" % ("raset", path))
+            continue
+        sets = json.load(open(path))["Sets"]
+        official = sum(1 for st in sets for a in st["Achievements"] if a["Flags"] == 3 and a["ID"] < 101000001)
+        lines = ["ra load " + path]
+        for st in states:
+            lines += ["load " + os.path.join(data, folder, st + ".state"), "wait 180"]
+        lines.append("ra list")
+        env = {"RETRODS_SAVE": os.path.join(data, folder, save)} if save else {}
+        core = CORE
+        if tag == "sotn":
+            env["RETRODS_BIOS_DIR"], core = BIOS_DIR, PSX_CORE
+        text = harness(rom, os.path.join(out, tag), lines, "set", env=env, core=core)
+        listed = [(int(i), st) for i, st in re.findall(r'^ra: (\d+) ".*" (inactive|active|unlocked|disabled)', text, re.M)]
+        listed = [x for x in listed if x[0] < 101000001]
+        disabled = [i for i, st in listed if st == "disabled"]
+        got = {i for i, _ in unlocks(text) if i < 101000001}
+        ok = "ra: load: ok" in text and len(listed) == official and not disabled and got == want
+        report("raset", ok, "%s: %d of %d official loaded, %d disabled, unlocked %s (want %s)" % (
+            tag, len(listed), official, len(disabled), sorted(got), sorted(want)))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
     "smmap": ("sm", sm_map), "smpage": ("sm", sm_page), "smwrites": ("sm", sm_writes),
+    "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwpattern": ("smw", smw_pattern),
+    "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
+    "smwends": ("smw", smw_ends), "smwpaths": ("smw", smw_paths),
+    "rahash": ("ra", ra_hash), "ramap": ("smw", ra_map_smw), "raunlock": ("smw", ra_unlock_smw),
+    "raset": ("ra", ra_set),
 }
 
 
@@ -305,6 +731,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--alttp", help="A Link to the Past (USA) ROM")
     ap.add_argument("--sm", help="Super Metroid (JU) ROM")
+    ap.add_argument("--smw", help="Super Mario World (USA) ROM")
+    ap.add_argument("--sotn", help="Castlevania: Symphony of the Night (USA) .cue (RetroAchievements checks)")
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--out")
     ap.add_argument("--only", help="comma-separated: " + ",".join(CHECKS))
@@ -316,15 +744,27 @@ def main():
     names = a.only.split(",") if a.only else list(CHECKS)
     for name in names:
         game, fn = CHECKS[name]
-        rom = a.alttp if game == "alttp" else a.sm
+        if game == "ra":
+            roms = [(t, os.path.abspath(r)) for t, r in (("alttp", a.alttp), ("sm", a.sm), ("smw", a.smw), ("sotn", a.sotn)) if r]
+            try:
+                fn(roms, a.data, os.path.join(out, name))
+            except Exception as ex:
+                report(name, False, "could not run: %s" % ex)
+            continue
+        rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw}[game]
         if not rom:
-            print("%-8s skip (no %s ROM given)" % (name, game))
+            print("%-9s skip (no %s ROM given)" % (name, game))
             continue
         data = os.path.join(a.data, "a-link-to-the-past") if game == "alttp" else a.data
         try:
             fn(os.path.abspath(rom), data, os.path.join(out, name))
         except Exception as ex:   # a check that can't run counts as failed
             report(name, False, "could not run: %s" % ex)
+    if a.sotn and (not a.only or {"ramap", "raunlock"} & set(names)):
+        try:
+            ra_sotn(os.path.abspath(a.sotn), a.data, os.path.join(out, "ra-sotn"))
+        except Exception as ex:
+            report("ramap", False, "sotn could not run: %s" % ex)
     failed = sum(1 for _, ok in results if not ok)
     print("\n%d of %d checks passed" % (len(results) - failed, len(results)))
     if failed or a.out:

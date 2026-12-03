@@ -38,7 +38,7 @@ Every game also follows the general rules GBA DS set out (`docs/reference/gba/RE
 
 - SM-6: the mini-map is covered (the game's picture changed).
 - SM-7: touch on the second screen, and arrows drawn on the plates.
-- SM-10: switching an item writes to the game being played (the owner's choice, Nov 21, 2026): only when the player taps an item, between two frames, the bytes the game's own equipment screen and unpausing would write and nothing else (see "Switching an item" below). RetroAchievements plays in casual mode only for now; with hardcore, this is to be switched off there.
+- SM-10: switching an item writes to the game being played (the owner's choice, Nov 21, 2026): only when the player taps an item, between two frames, the bytes the game's own equipment screen and unpausing would write and nothing else (see "Switching an item" below). RetroAchievements plays in casual mode only (hardcore is out of RetroDS's scope, Dec 3, 2026).
 
 ## How it's found
 

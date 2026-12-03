@@ -11,6 +11,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInstaller;
 import android.graphics.Point;
 import android.hardware.display.DisplayManager;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -458,6 +459,35 @@ public class RetroDsActivity extends SDLActivity {
             });
             d.show();
             (name.getText().length() > 0 ? pass : name).requestFocus();
+        });
+    }
+
+    /** Called by the native side (any thread): tells Android's media store about
+     * a screenshot or a clip just written, so the gallery shows it. */
+    public void scanMedia(String path, String mime) {
+        MediaScannerConnection.scanFile(getApplicationContext(), new String[] { path }, new String[] { mime }, null);
+    }
+
+    /** Called by the native side: Android's share sheet for a screenshot or a
+     * clip just saved (its media store address from a scan, then the sheet). */
+    public void shareMedia(String path, String mime) {
+        MediaScannerConnection.scanFile(getApplicationContext(), new String[] { path }, new String[] { mime }, (p, uri) -> {
+            if (uri == null) {
+                Log.e("RetroDS", "share: no media store entry for " + path);
+                return;
+            }
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mime);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, null);
+            runOnUiThread(() -> {
+                try {
+                    startActivity(chooser);
+                } catch (ActivityNotFoundException e) {
+                    Log.e("RetroDS", "share: nothing to share with");
+                }
+            });
         });
     }
 

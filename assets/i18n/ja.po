@@ -2238,3 +2238,192 @@ msgstr "対応ゲーム > すべてのゲームを表示 で全ゲームを一�
 
 msgid "No supported games found"
 msgstr "対応ゲームが見つかりません"
+
+msgid "%s games need the BIOS %s: put it in %s"
+msgstr "%s のゲームには BIOS %s が必要です: %s に置いてください"
+
+msgid "%s Saves (%s) are kept in %s."
+msgstr "%s セーブ (%s) は %s に保存されます。"
+
+msgid "%s Saves (%s) are kept next to the games."
+msgstr "%s セーブ (%s) はゲームと同じ場所に保存されます。"
+
+msgid "a psx folder beside it"
+msgstr "その隣の psx フォルダー"
+
+msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "2 画面目のパネルの背景: マップの枠の模様、マップの海、または黒。"
+
+msgid "Black"
+msgstr "黒"
+
+msgid "Bottom button"
+msgstr "下ボタン"
+
+msgid "Cream"
+msgstr "クリーム"
+
+msgid "Game screen status bar"
+msgstr "ゲーム画面のステータスバー"
+
+msgid "Hide"
+msgstr "隠す"
+
+msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
+msgstr "隠す: スコア、タイム、残り人数は 2 画面目だけに表示し、ゲーム画面は上端までステージを表示します。"
+
+msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
+msgstr "マリオが最高速度にどれだけ近いか、いつ飛び立てるかを、スーパーマリオブラザーズ3 のように表示します。"
+
+msgid "How dark the scanlines are."
+msgstr "走査線の濃さ。"
+
+msgid "Inside the second screen's panels."
+msgstr "2 画面目のパネルの内側。"
+
+msgid "L1 button"
+msgstr "L1 ボタン"
+
+msgid "L2 button"
+msgstr "L2 ボタン"
+
+msgid "Left button"
+msgstr "左ボタン"
+
+msgid "Pattern"
+msgstr "模様"
+
+msgid "PlayStation folder"
+msgstr "PlayStation フォルダー"
+
+msgid "PSX L2"
+msgstr "PSX L2"
+
+msgid "PSX R2"
+msgstr "PSX R2"
+
+msgid "R1 button"
+msgstr "R1 ボタン"
+
+msgid "R2 button"
+msgstr "R2 ボタン"
+
+msgid "Right button"
+msgstr "右ボタン"
+
+msgid "Run meter"
+msgstr "ダッシュメーター"
+
+msgid "Sea"
+msgstr "海"
+
+msgid "Second screen backdrop"
+msgstr "2 画面目の背景"
+
+msgid "Second screen panels"
+msgstr "2 画面目のパネル"
+
+msgid "Show"
+msgstr "表示"
+
+msgid "SNES A / PSX ○"
+msgstr "SNES A / PSX ○"
+
+msgid "SNES B / PSX ✕"
+msgstr "SNES B / PSX ✕"
+
+msgid "SNES L / PSX L1"
+msgstr "SNES L / PSX L1"
+
+msgid "SNES R / PSX R1"
+msgstr "SNES R / PSX R1"
+
+msgid "SNES X / PSX △"
+msgstr "SNES X / PSX △"
+
+msgid "SNES Y / PSX □"
+msgstr "SNES Y / PSX □"
+
+msgid "Super Nintendo folder"
+msgstr "スーパーファミコン フォルダー"
+
+msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
+msgstr "スーパーファミコンのゲームは %s から、PlayStation のゲームは %s から読み込みます (サブフォルダーも)。"
+
+msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
+msgstr "探索した範囲の城の地図、アルカードの位置、探索した部屋とパーセンテージ。Start でゲーム本来のメニューを 2 画面目に移します。"
+
+msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
+msgstr "アイテム画面 (タップで選択)、探索した範囲のワールドマップとその上の自分のマーカー、ダンジョンの地図。"
+
+msgid "Top button"
+msgstr "上ボタン"
+
+msgid "Turbo SNES A / PSX ○"
+msgstr "ターボ SNES A / PSX ○"
+
+msgid "Turbo SNES B / PSX ✕"
+msgstr "ターボ SNES B / PSX ✕"
+
+msgid "What L2 gives the game. In Super Nintendo games it rewinds."
+msgstr "L2 がゲームに送るボタン。スーパーファミコンのゲームでは巻き戻しです。"
+
+msgid "What R2 gives the game. In Super Nintendo games it fast-forwards."
+msgstr "R2 がゲームに送るボタン。スーパーファミコンのゲームでは早送りです。"
+
+msgid "What the L1 shoulder button gives the game."
+msgstr "L1 ショルダーボタンがゲームに送るボタン。"
+
+msgid "What the R1 shoulder button gives the game."
+msgstr "R1 ショルダーボタンがゲームに送るボタン。"
+
+msgid "Save Clip"
+msgstr "クリップを保存"
+
+msgid "Saving the clip..."
+msgstr "クリップを保存しています..."
+
+msgid "Clip saved"
+msgstr "クリップを保存しました"
+
+msgid "Clip failed"
+msgstr "クリップの保存に失敗しました"
+
+msgid "No clip to save yet"
+msgstr "保存できるクリップはまだありません"
+
+msgid "Video clips"
+msgstr "ビデオクリップ"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
+msgstr "「クリップを保存」は、直前のプレイをこの長さだけ、両方の画面と音声ごと Pictures/RetroDS に保存します。"
+
+msgid "30 fps"
+msgstr "30 fps"
+
+msgid "60 fps"
+msgstr "60 fps"
+
+msgid "Clip frame rate"
+msgstr "クリップのフレームレート"
+
+msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
+msgstr "60 fps：クリップがなめらかになりますが、ファイルが大きくなり、プレイ中の本体の負荷も増えます。"
+
+msgid "Delete (X)"
+msgstr "削除 (X)"
+
+msgid "Save (B)"
+msgstr "保存 (B)"
+
+msgid "Share (A)"
+msgstr "共有 (A)"
+
+msgid "Clip deleted"
+msgstr "クリップを削除しました"
+
+msgid "Screenshot deleted"
+msgstr "スクリーンショットを削除しました"
+
+msgid "Couldn't delete it"
+msgstr "削除できませんでした"
