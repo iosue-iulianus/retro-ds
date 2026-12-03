@@ -116,11 +116,10 @@ typedef struct Config {
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */
 	char faceBtn[FACE_BUTTONS][12]; /* what each button gives the game (button_right, _bottom, _top, _left, _l, _r, _dpad_up, _dpad_down, _dpad_left, _dpad_right, _l2, _r2: a, b, x, y, l, r, l2, r2, up, down, left, right, start, select, turbo_a, turbo_b, none); empty: the pad's own */
-	/* RetroAchievements (casual mode): auto = on when ROCKNIX has an account
-	 * signed in (EmulationStation's RetroAchievements settings), 1, 0 */
+	/* RetroAchievements (casual mode): auto = on when an account is signed
+	 * in (the game list's Settings, or ra_username below), 1, 0 */
 	char raMode[8];
-	char raUser[128], raPassword[256]; /* override ROCKNIX's account */
-	char raSystemCfg[512]; /* ROCKNIX's system.cfg (global.retroachievements.*) */
+	char raUser[128], raPassword[256]; /* instead of the Settings' sign-in */
 	char raHost[256];     /* testing: another server */
 	bool updateCheck;     /* look for a new release once a day (the game list's Settings can switch it) */
 	char updateUrl[256];  /* testing: the release API to ask instead of GitHub's */

@@ -611,7 +611,7 @@ static bool loginRejected; /* the server said no to every credential (don't retr
 static int loginStep;
 static bool loginInteractive; /* signing in from the Settings screen: its status shows there, no popups */
 static bool raOff;            /* retroachievements = 0 */
-static char raUser[128], raPass[256], sysToken[256], savedUser[128], savedToken[256], lastError[256];
+static char raUser[128], raPass[256], savedUser[128], savedToken[256], lastError[256];
 
 static void begin_load(void);
 
@@ -670,20 +670,16 @@ static void login_done(int result, const char* error, rc_client_t* c, void* ud) 
 	if (gameWanted) note("Couldn't connect", "Playing without achievements this time");
 }
 
-/* Saved token, then ROCKNIX's token, then the password. */
+/* The saved token, then the password. */
 static void next_login(void) {
 	loginState = LOGIN_BUSY;
-	while (loginStep < 3) {
+	while (loginStep < 2) {
 		int step = loginStep++;
 		if (step == 0 && savedToken[0]) {
 			rc_client_begin_login_with_token(client, raUser, savedToken, login_done, NULL);
 			return;
 		}
-		if (step == 1 && sysToken[0] && strcmp(sysToken, savedToken)) {
-			rc_client_begin_login_with_token(client, raUser, sysToken, login_done, NULL);
-			return;
-		}
-		if (step == 2 && raPass[0]) {
+		if (step == 1 && raPass[0]) {
 			rc_client_begin_login_with_password(client, raUser, raPass, login_done, NULL);
 			return;
 		}
@@ -694,13 +690,8 @@ static void next_login(void) {
 		loginInteractive = false; /* the Settings screen shows lastError */
 		return;
 	}
-#ifdef __ANDROID__
 	note("Sign-in failed", cfg->raUser[0] ? "Check ra_username and ra_password in retrods.cfg"
 	                                     : "Sign in again in the game list's Settings");
-#else
-	note("Sign-in failed", cfg->raUser[0] ? "Check ra_username and ra_password in retrods.cfg"
-	                                     : "Check the account in EmulationStation's RetroAchievements settings");
-#endif
 }
 
 static void start_login(void) {
@@ -823,28 +814,6 @@ static void on_event(const rc_client_event_t* ev, rc_client_t* c) {
 	}
 }
 
-#ifndef __ANDROID__
-/* key=value from ROCKNIX's system.cfg */
-static bool sys_setting(const char* key, char* out, size_t n) {
-	FILE* f = fopen(cfg->raSystemCfg, "r");
-	if (!f) return false;
-	char line[1024];
-	size_t kl = strlen(key);
-	bool found = false;
-	while (fgets(line, sizeof(line), f)) {
-		if (strncmp(line, key, kl) || line[kl] != '=') continue;
-		char* v = line + kl + 1;
-		v[strcspn(v, "\r\n")] = 0;
-		size_t vl = strlen(v);
-		if (vl >= 2 && (v[0] == '"' || v[0] == '\'') && v[vl - 1] == v[0]) v[vl - 1] = 0, ++v;
-		snprintf(out, n, "%s", v);
-		found = true; /* the last one wins */
-	}
-	fclose(f);
-	return found;
-}
-#endif
-
 /* <state_dir>/ra/login.cfg: the account last signed in, and its token */
 static void read_saved_login(void) {
 	char path[1200], line[512];
@@ -868,7 +837,7 @@ static bool client_setup(void) {
 	if (!client) return false;
 	rc_client_enable_logging(client, getenv("RETRODS_DEBUG") ? RC_CLIENT_LOG_LEVEL_VERBOSE : RC_CLIENT_LOG_LEVEL_WARN, log_message);
 	rc_client_set_event_handler(client, on_event);
-	rc_client_set_hardcore_enabled(client, 0); /* casual only, for now */
+	rc_client_set_hardcore_enabled(client, 0); /* casual (softcore) only: hardcore is out of RetroDS's scope */
 	if (cfg->raHost[0]) rc_client_set_host(client, cfg->raHost);
 	char clause[64] = "";
 	rc_client_get_user_agent_clause(client, clause, sizeof(clause));
@@ -892,24 +861,8 @@ void ra_init(const Config* c) {
 		snprintf(raUser, sizeof(raUser), "%s", cfg->raUser);
 		snprintf(raPass, sizeof(raPass), "%s", cfg->raPassword);
 	} else {
-#ifdef __ANDROID__
 		/* the account signed in in the game list's Settings (ra_sign_in) */
 		snprintf(raUser, sizeof(raUser), "%s", savedUser);
-#else
-		char enabled[16] = "";
-		sys_setting("global.retroachievements", enabled, sizeof(enabled));
-		sys_setting("global.retroachievements.username", raUser, sizeof(raUser));
-		sys_setting("global.retroachievements.password", raPass, sizeof(raPass));
-		sys_setting("global.retroachievements.token", sysToken, sizeof(sysToken));
-		char hc[16] = "";
-		sys_setting("global.retroachievements.hardcore", hc, sizeof(hc));
-		if (!strcmp(hc, "1")) fprintf(stderr, "ra: hardcore mode isn't supported yet: playing in casual mode\n");
-		if (strcmp(enabled, "1") && strcmp(cfg->raMode, "1")) {
-			if (raUser[0]) fprintf(stderr, "ra: off (RetroAchievements is switched off in EmulationStation)\n");
-			raUser[0] = 0;
-			return;
-		}
-#endif
 	}
 	if (!raUser[0]) {
 		if (!strcmp(cfg->raMode, "1")) fprintf(stderr, "ra: no account (set ra_username / ra_password)\n");
@@ -944,10 +897,10 @@ void ra_sign_in(const char* user, const char* password) {
 	if (loginState == LOGIN_OK) rc_client_logout(client);
 	snprintf(raUser, sizeof(raUser), "%s", user);
 	snprintf(raPass, sizeof(raPass), "%s", password);
-	sysToken[0] = savedToken[0] = 0;
+	savedToken[0] = 0;
 	loginInteractive = true;
 	fprintf(stderr, "ra: signing in as %s (from Settings)\n", raUser);
-	loginStep = 2; /* the password */
+	loginStep = 1; /* the password */
 	loginRejected = false;
 	next_login();
 }
