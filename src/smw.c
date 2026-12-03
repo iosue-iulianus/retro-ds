@@ -170,6 +170,9 @@ static const struct { uint8_t tl, from, secret; } USA_OPENED[] = {
  * World's map they lead to (the game's warps: $16 to $5B, $2C to $53, $12
  * to $52, $1E to $57, $30 to $5C). Their worlds are in USA_REGIONS. */
 static const uint8_t USA_PLACES[] = { 0x28, 0x03, 0x16, 0x2C, 0x12, 0x1E, 0x30, 0x5B, 0x53, 0x52, 0x57, 0x5C };
+/* (Soda Lake's star, $12, is drawn on the main map from Morton's castle on,
+ * long before Soda Lake: shown once Soda Lake's exit is found) */
+static const struct { uint8_t tl, after; } USA_PLACE_AFTER[] = { { 0x12, 0x11 } };
 static int region_of(const SmwLevel* l) {
 	for (size_t i = 0; i < sizeof USA_REGIONS / sizeof *USA_REGIONS; ++i)
 		if (USA_REGIONS[i].translevel == l->translevel) return USA_REGIONS[i].region;
@@ -1510,10 +1513,11 @@ static bool path_shown(const Smw* s, const uint8_t* wram, int half, int x, int y
  * the Star Road's warps), to the first of `tiles` (other levels shown) each
  * way reaches, not through another: their indices into `tiles`, and how
  * each way leaves the start (1 across, 0 up or down) */
-static int path_links(const Smw* s, const uint8_t* wram, int start, const int* tiles, int nTiles, int* to, int* dir) {
+static int path_links(const Smw* s, const uint8_t* wram, int start, const int* tiles, int nTiles, int* to, int* dir, int* len) {
 	static int16_t first[0x800]; /* each tile reached: the first step's way (1 across, 0 down or up, 2 the start), -1 not yet */
-	static int16_t queue[0x800];
+	static int16_t queue[0x800], steps[0x800];
 	for (int i = 0; i < 0x800; ++i) first[i] = -1;
+	steps[start] = 0;
 	static Graph g;
 	graph_make(s, &g);
 	int head = 0, tail = 0, n = 0;
@@ -1549,9 +1553,9 @@ static int path_links(const Smw* s, const uint8_t* wram, int start, const int* t
 			 * Donut Ghost House's is another event's than its path's) */
 			if (hit < 0 && !path_shown(s, wram, th, tx, ty)) continue;
 			int way = first[c] == 2 ? nw[d] : first[c];
-			first[t] = (int16_t) way;
+			first[t] = (int16_t) way, steps[t] = (int16_t) (steps[c] + 1);
 			if (hit >= 0) {
-				to[n] = hit, dir[n++] = way;
+				to[n] = hit, dir[n] = way, len[n++] = steps[t];
 				continue; /* (not through it) */
 			}
 			queue[tail++] = (int16_t) t;
@@ -1604,6 +1608,10 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		if (listed || t == 0xFFFF) continue;
 		int l2 = t & 0x3FF, q2 = l2 >> 8;
 		bool open = pl->event == 0 || path_shown(s, wram, t >> 10, (l2 & 15) + 16 * (q2 & 1), ((l2 >> 4) & 15) + 16 * (q2 >> 1));
+		for (size_t k = 0; k < sizeof USA_PLACE_AFTER / sizeof *USA_PLACE_AFTER; ++k) {
+			const SmwLevel* af = USA_PLACE_AFTER[k].tl == pl->translevel ? by_translevel(s, USA_PLACE_AFTER[k].after) : NULL;
+			if (af && !(af->event != 0xFF && event_set(wram, af->event))) open = false;
+		}
 		if (open) all[na++] = (SmwRow) { .level = li, .place = true };
 	}
 	rows = all, n = na;
@@ -1673,6 +1681,8 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		/* the lines first: two shown levels of an area the game's revealed
 		 * paths join, and the way the path leaves the first (1 across) */
 		t->ne = 0;
+		static int16_t pathLen[MAXL][MAXL]; /* (each pair's path, steps; 0 not joined) */
+		memset(pathLen, 0, sizeof pathLen);
 		for (int m = 0; m < t->n; ++m) {
 			int tiles[MAXL], idx[MAXL], nt = 0;
 			for (int o = 0; o < t->n; ++o) { /* (the world's other shown levels, in any of its areas) */
@@ -1680,11 +1690,28 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 				tiles[nt] = s->where[s->levels[rows[t->row[o]].level].translevel], idx[nt++] = o;
 			}
 			const SmwLevel* a = &s->levels[rows[t->row[m]].level];
-			int to[MAXL], dir[MAXL];
-			int nTo = path_links(s, wram, s->where[a->translevel], tiles, nt, to, dir);
+			int to[MAXL], dir[MAXL], len[MAXL];
+			int nTo = path_links(s, wram, s->where[a->translevel], tiles, nt, to, dir, len);
+			for (int e = 0; e < nTo; ++e) pathLen[m][idx[to[e]]] = (int16_t) len[e];
 			for (int e = 0; e < nTo && t->ne < MAXE; ++e) {
 				if (idx[to[e]] < m) continue; /* (each once, from the first) */
 				t->ea[t->ne] = (int16_t) m, t->eb[t->ne] = (int16_t) idx[to[e]], t->ed[t->ne++] = (int16_t) dir[e];
+			}
+		}
+		/* (three levels each joined to the other two: the longest line is a
+		 * path that comes into the other two's by a junction, Cookie
+		 * Mountain's into the Butter Bridges' row by Ludwig's castle: it goes
+		 * to the nearer of the two only) */
+		for (int e = 0; e < t->ne; ++e) {
+			int a = t->ea[e], b = t->eb[e], ab = pathLen[a][b];
+			bool drop = false;
+			for (int c = 0; c < t->n && !drop; ++c) {
+				if (c == a || c == b || !pathLen[a][c] || !pathLen[b][c]) continue;
+				drop = pathLen[a][c] < ab && pathLen[b][c] < ab;
+			}
+			if (drop) {
+				for (int f = e; f < t->ne - 1; ++f) t->ea[f] = t->ea[f + 1], t->eb[f] = t->eb[f + 1], t->ed[f] = t->ed[f + 1];
+				--t->ne, --e;
 			}
 		}
 		/* each area condensed (the owner, Dec 2, 2026): the shapes the map
@@ -1741,9 +1768,62 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 #undef LY
 		if (turn) /* (a path leaving across the map leaves down the panel) */
 			for (int e = 0; e < t->ne; ++e) t->ed[e] = (int16_t) !t->ed[e];
-		for (int m = 0; m < t->n; ++m) /* (two on one place: the later a column on) */
-			for (int o = 0; o < m; ++o)
-				if (t->area[o] == t->area[m] && row[o] == row[m] && col[o] == col[m]) ++col[m], o = -1;
+		/* (two on one place: along each row, in the map's order across, each
+		 * a column on from the one before, so a row keeps the map's order
+		 * whatever lands in it: Twin Bridges' Butter Bridges and Ludwig's) */
+		{
+			int ord[MAXL];
+			for (int m = 0; m < t->n; ++m) ord[m] = m;
+			for (int a2 = 1; a2 < t->n; ++a2)
+				for (int b2 = a2; b2 > 0; --b2) {
+					int p0 = ord[b2 - 1], p1 = ord[b2];
+					const SmwLevel* l0 = &s->levels[rows[t->row[p0]].level];
+					const SmwLevel* l1 = &s->levels[rows[t->row[p1]].level];
+					int k0 = col[p0] * 64 + (turn ? 31 - l0->y : l0->x), k1 = col[p1] * 64 + (turn ? 31 - l1->y : l1->x);
+					if (k1 >= k0) break;
+					ord[b2 - 1] = p1, ord[b2] = p0;
+				}
+			for (int q = 0; q < t->n; ++q) {
+				int m = ord[q];
+				for (int q2 = 0; q2 < q; ++q2) {
+					int o = ord[q2];
+					if (t->area[o] == t->area[m] && row[o] == row[m] && col[o] >= col[m]) col[m] = col[o] + 1;
+				}
+			}
+		}
+		/* a level joined to one in another row takes its column (the owner,
+		 * Dec 3, 2026: Twin Bridges a rectangle, Cheese Bridge under Butter
+		 * Bridge 1, Cookie Mountain under Ludwig's castle), as far as each
+		 * row's order across allows; repeated till they settle, else (a ring
+		 * that can't) as they were */
+		{
+			int was[MAXL], ordX[MAXL];
+			memcpy(was, col, sizeof was);
+			for (int m = 0; m < t->n; ++m) ordX[m] = m;
+			for (int a2 = 1; a2 < t->n; ++a2)
+				for (int b2 = a2; b2 > 0; --b2) {
+					const SmwLevel* l0 = &s->levels[rows[t->row[ordX[b2 - 1]]].level];
+					const SmwLevel* l1 = &s->levels[rows[t->row[ordX[b2]]].level];
+					if ((turn ? 31 - l1->y : l1->x) >= (turn ? 31 - l0->y : l0->x)) break;
+					int x2 = ordX[b2];
+					ordX[b2] = ordX[b2 - 1], ordX[b2 - 1] = x2;
+				}
+			bool settled = false;
+			for (int it = 0; it < 4 * MAXL && !settled; ++it) {
+				settled = true;
+				for (int e = 0; e < t->ne; ++e) {
+					int a = t->ea[e], b = t->eb[e];
+					if (row[a] == row[b] || t->area[a] != t->area[b] || col[a] == col[b]) continue;
+					col[a] = col[b] = MAX_(col[a], col[b]), settled = false;
+				}
+				for (int q = 0; q < t->n; ++q)
+					for (int q2 = 0; q2 < q; ++q2) {
+						int m = ordX[q], o = ordX[q2];
+						if (t->area[o] == t->area[m] && row[o] == row[m] && col[o] >= col[m]) col[m] = col[o] + 1, settled = false;
+					}
+			}
+			if (!settled) memcpy(col, was, sizeof was);
+		}
 		for (int m = 0; m < t->n; ++m)
 			acols[t->area[m]] = MAX_(acols[t->area[m]], col[m] + 1), arows[t->area[m]] = MAX_(arows[t->area[m]], row[m] + 1);
 		int totalCols = 0, maxRows = 0;
@@ -1768,7 +1848,8 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 			t->px[m] = A->ox + col[m] * step + step / 2, t->py[m] = A->oy + row[m] * lineH + (k == 2 ? 52 : 26); /* (a castle's tower clear of the name) */
 		}
 		t->k = k;
-		int pw = wide ? full : MIN_((MAX_(cw + 16, lw) + 7) / 8 * 8, full);
+		/* (as wide as its levels, Mario's world too: the owner, Dec 3, 2026) */
+		int pw = MIN_((MAX_(cw + 16, lw) + 7) / 8 * 8, full);
 		t->w = pw, t->h = LABEL + 8 + ch;
 		t->x = wide; /* (marks the wide one until placed) */
 		++ni;
@@ -1779,13 +1860,11 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	bool wideAt[MAXI];
 	for (int i = 0; i < ni; ++i) wideAt[i] = it[i].region >= 0 && it[i].x;
 	for (int i = 0; i < ni; ++i) {
-		bool wide = wideAt[i];
-		if (x > 16 && (wide || x + it[i].w > w - 16)) x = 16, y += rowH + 8, rowH = 0;
+		if (x > 16 && x + it[i].w > w - 16) x = 16, y += rowH + 8, rowH = 0;
 		it[i].x = x, it[i].y = y;
 		if (x == 16 && out->nRows < 16) out->rowTop[out->nRows++] = y;
 		rowH = MAX_(rowH, it[i].h);
 		x += it[i].w + 8;
-		if (wide) x = w; /* (the next starts a row) */
 	}
 	out->h = y + rowH + 8;
 	for (int i = 0; i < ni; ++i) {
