@@ -6,9 +6,10 @@ A clip is both screens stacked with a dark band between them (clip.c,
 CLIP_BAND_RGB); the band is found in the clip itself, so any device's
 screens work. Formats:
 
-  vertical  1080 x 1920 (Reels, TikTok, Shorts): both screens on a dark
-            background, the RetroDS logo above them
-  square    1080 x 1080: both screens on the dark background
+  vertical  1080 x 1920 (Reels, TikTok, Shorts): both screens in the
+            middle on black, the RetroDS logo in the middle of the black
+            above them
+  square    1080 x 1080: both screens on black
   raw       both screens as they are, re-encoded for posting
   top       the top screen alone (on the Duo, the second screen)
   bottom    the bottom screen alone, 4:3 (on the Duo, the game)
@@ -35,7 +36,7 @@ from PIL import Image
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGO = os.path.join(REPO, "docs", "media", "retrods-logo-dark.png")
 BAND = (0x2A, 0x2A, 0x2E)
-BACKGROUND = "0x111114"
+BACKGROUND = "0x000000"  # (pure black behind the logo and the screens: the owner, Dec 3, 2026)
 VIDEO_FORMATS = ("vertical", "square", "raw", "top", "bottom")
 FORMATS = VIDEO_FORMATS + ("webp", "gif")
 
@@ -116,21 +117,21 @@ def format_graph(fmt, info, screens, logo):
     the size it makes"""
     W, H = info["w"], info["h"]
     if fmt in ("vertical", "square"):
-        # (one block in the middle: the logo, a gap, the screens; square has
-        # no logo: it would leave the screens half the size)
+        # (the screens in the middle of the canvas, the logo in the middle of
+        # the black above them: the owner, Dec 3, 2026; square has no logo: it
+        # would leave the screens half the size)
         cw, ch = (1080, 1920) if fmt == "vertical" else (1080, 1080)
-        margin, gap = 60, 48
+        margin = 60
         logo_w = logo_h = 0
         if logo and fmt == "vertical":
             lw, lh = Image.open(logo).size
             logo_w = 640
             logo_h = round(logo_w * lh / lw)
-        room_h = ch - 2 * margin - (logo_h + gap if logo_h else 0)
+        room_h = ch - 2 * margin - (2 * (logo_h + margin) if logo_h else 0)
         k = min((cw if fmt == "vertical" else cw - 2 * margin) / W, room_h / H)
         vw, vh = even(W * k), even(H * k)
-        block = vh + (logo_h + gap if logo_h else 0)
-        top = (ch - block) // 2
-        y_video = top + (logo_h + gap if logo_h else 0)
+        y_video = (ch - vh) // 2
+        top = (y_video - logo_h) // 2
         g = "color=c=%s:s=%dx%d:r=%g[bg];[0:v]scale=%d:%d:flags=lanczos[s];[bg][s]overlay=(W-w)/2:%d:shortest=1" % (
             BACKGROUND, cw, ch, info["fps"], vw, vh, y_video)
         if logo_h:
