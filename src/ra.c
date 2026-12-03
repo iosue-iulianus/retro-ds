@@ -2,6 +2,7 @@
 #ifdef RETRODS_RA
 
 #include "ra.h"
+#include "ra_game.h"
 #include "i18n.h"
 #include "paths.h"
 #include "textfont.h"
@@ -9,7 +10,6 @@
 
 #include "rc_client.h"
 #include "rc_util.h"
-#include "rhash/md5.h"
 
 #ifdef __ANDROID__
 #include "android.h"
@@ -615,43 +615,10 @@ static char raUser[128], raPass[256], sysToken[256], savedUser[128], savedToken[
 
 static void begin_load(void);
 
-/* The game's memory as RetroAchievements numbers it (rcheevos'
- * consoleinfo.c): the Super Nintendo's work RAM at 0 to $1FFFF, the
- * cartridge's save RAM from $20000 to $9FFFF; the PlayStation's 2 MB of RAM
- * at 0 to $1FFFFF (its scratchpad, $200000 on, isn't given by the core:
- * zeros). Issue #22: this was GBA DS's map, which gave the SNES's video
- * memory from $8000 up. */
+/* the game's memory as the achievements address it (ra_game.c) */
 static uint32_t read_memory(uint32_t addr, uint8_t* buf, uint32_t n, rc_client_t* c) {
 	(void) c;
-	if (!emu) return 0;
-	bool psx = emu->sys && emu->sys->id == SYS_PSX;
-	uint32_t got = 0;
-	while (got < n) {
-		uint32_t a = addr + got;
-		int region;
-		uint32_t off, end;
-		if (psx) {
-			if (a < 0x200000) region = EMU_MEM_WRAM, off = a, end = 0x200000;
-			else if (a < 0x200400) region = -1, off = 0, end = 0x200400;
-			else break;
-		} else {
-			if (a < 0x20000) region = EMU_MEM_WRAM, off = a, end = 0x20000;
-			else if (a < 0xA0000) region = EMU_MEM_SRAM, off = a - 0x20000, end = 0xA0000;
-			else break;
-		}
-		size_t size = 0;
-		uint8_t* mem = region >= 0 ? emu_memory(emu, region, &size) : NULL;
-		uint32_t chunk = SDL_min(n - got, end - a);
-		if (!mem || off >= size) {
-			memset(buf + got, 0, chunk); /* no save RAM (yet): reads as 0 */
-		} else {
-			uint32_t avail = (uint32_t) SDL_min((size_t) chunk, size - off);
-			memcpy(buf + got, mem + off, avail);
-			if (avail < chunk) memset(buf + got + avail, 0, chunk - avail);
-		}
-		got += chunk;
-	}
-	return got;
+	return emu ? ra_game_read(emu, addr, buf, n) : 0;
 }
 
 static void log_message(const char* msg, const rc_client_t* c) {
@@ -1024,25 +991,8 @@ void ra_game_start(Emu* e, const char* romPath) {
 	pendingProgress[0] = 0;
 	nPopups = 0;
 	snprintf(listStatus, sizeof(listStatus), tr("Loading the achievements..."));
-	/* the RetroAchievements hash of a Super Nintendo game: MD5 of the whole
-	 * ROM without a copier header (emu_rom_read_all strips it). (A PlayStation
-	 * game's is made another way, from its disc's boot program: not done yet,
-	 * so its achievements aren't found.) */
-	size_t size = 0;
-	uint8_t* rom = emu_rom_read_all(romPath, &size);
-	gameHash[0] = 0;
-	if (rom) {
-		md5_state_t st;
-		md5_byte_t digest[16];
-		md5_init(&st);
-		for (size_t off = 0; off < size; off += 1 << 20) {
-			md5_append(&st, rom + off, (int) SDL_min((size_t) 1 << 20, size - off));
-		}
-		md5_finish(&st, digest);
-		rc_format_md5(gameHash, digest);
-		free(rom);
-		fprintf(stderr, "ra: game hash %s\n", gameHash);
-	}
+	if (ra_game_hash(e, romPath, gameHash)) fprintf(stderr, "ra: game hash %s\n", gameHash);
+	else fprintf(stderr, "ra: can't read the game for its hash\n");
 	if (loginState == LOGIN_OK) begin_load();
 	else if (loginState == LOGIN_FAILED && !loginRejected) start_login();
 }

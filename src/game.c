@@ -5649,9 +5649,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		char d[640];
 		fprintf(stderr, "ROM: %s\n", dump_text(d, sizeof(d)));
 	}
-	if (emu.sys->id != SYS_SNES) {
-		/* (RetroAchievements for the PlayStation later: ra.c knows the SNES) */
-	} else if (emu.patch != PATCH_NONE) {
+	if (emu.patch != PATCH_NONE) {
 		ra_game_patched(); /* (RetroAchievements doesn't allow patched games) */
 	} else {
 		ra_game_start(&emu, rom);
