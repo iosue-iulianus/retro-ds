@@ -37,7 +37,7 @@ void config_defaults(Config* c) {
 	c->customLogos = CL_FULL; /* (no setting since Nov 25, 2026: the player's own and scraped logos, at full detail) */
 	c->rewind = true;
 	c->rewindSeconds = 30;
-	c->clipSeconds = 15;
+	c->clipSeconds = 0; /* (off by default: the owner, Dec 3, 2026) */
 	c->overlayMode = OVM_GENERATED;
 	c->overlays = OVL_OFF; /* (no bezel: on OLED screens the black round the picture is the frame) */
 	c->bezelLogo = true;

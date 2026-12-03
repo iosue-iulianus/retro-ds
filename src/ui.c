@@ -1512,6 +1512,7 @@ static uint64_t ops_sig(const Retained* rv) {
 
 /* the clip recorder this frame (clip_frame_mode): 2, a clip frame due */
 static int clipMode;
+static int clipForced; /* screens drawn again only for a clip frame, for the log */
 /* a clip frame is due and a screen of view v changed since it was copied */
 static bool clip_wants_view(int v) {
 	if (clipMode != 2) return false;
@@ -1534,10 +1535,12 @@ static bool sw_render(int v) {
 	Retained* rv = &ret[v];
 	if (rv->state) return rv->state == 1;
 	uint64_t sig = ops_sig(rv);
-	if (!swReadDst && !clip_wants_view(v) && sig == rv->lastSig && ++rv->sinceDraw < 60) {
+	bool forClip = clip_wants_view(v);
+	if (!swReadDst && !forClip && sig == rv->lastSig && ++rv->sinceDraw < 60) {
 		rv->state = 2;
 		return false;
 	}
+	if (forClip && sig == rv->lastSig) ++clipForced;
 	Uint64 t0 = SDL_GetPerformanceCounter();
 	SDL_Renderer* ren = views[v].ren;
 	bool second = views[v].offwin && !views[v].surf; /* the GPU second screen */
@@ -1819,6 +1822,8 @@ void ui_present(void) {
 	clipMode = 0;
 	for (int i = 0; i < 2; ++i) ret[i].nOps = 0, ret[i].state = 0;
 	if (++frames == 300) {
+		clip_log(frames, clipForced);
+		clipForced = 0;
 		double ms = 1000.0 / SDL_GetPerformanceFrequency();
 		for (int i = 0; i < nViews; ++i) {
 			Retained* rv = &ret[i];

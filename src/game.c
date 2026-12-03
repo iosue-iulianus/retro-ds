@@ -4893,6 +4893,7 @@ static int small_text_px(int s, int gap) {
  * bottom screen), in the band below the picture, at the FPS counter's size. */
 static bool shotPending; /* Take Screenshot: capture the next frame drawn */
 static void save_clip(void);
+static void clip_item(void);
 
 static void draw_osd(void) {
 	const char* osd = ui_osd_text();
@@ -5203,6 +5204,7 @@ static void setting_applied(const Setting* st) {
 		rewind_setup();
 	} else if (!strcmp(k, "clip_seconds")) {
 		clip_start(cfg->clipSeconds, clipRate); /* (what was kept so far goes) */
+		clip_item();
 	} else if (!strcmp(k, "custom_logos")) {
 		logo_refresh();
 	} else if (!strncmp(k, "button_", 7)) {
@@ -5474,6 +5476,25 @@ static void take_screenshot(void) {
 	ui_osd(ok ? "Screenshot saved" : "Screenshot failed");
 }
 
+/* Save Clip on the Game page, after Take Screenshot, while clips are on */
+static void clip_item(void) {
+	int* p = pages[PG_GAME];
+	int n = pageLen[PG_GAME], at = -1, shot = -1;
+	for (int i = 0; i < n; ++i) {
+		if (p[i] == M_CLIP) at = i;
+		if (p[i] == M_SHOT) shot = i;
+	}
+	bool want = clip_available() && cfg->clipSeconds > 0;
+	if (want && at < 0 && shot >= 0 && n < PAGE_ITEMS) {
+		memmove(p + shot + 2, p + shot + 1, sizeof(int) * (size_t) (n - shot - 1));
+		p[shot + 1] = M_CLIP;
+		++pageLen[PG_GAME];
+	} else if (!want && at >= 0) {
+		memmove(p + at, p + at + 1, sizeof(int) * (size_t) (n - at - 1));
+		--pageLen[PG_GAME];
+	}
+}
+
 /* Save Clip (issue #28): the last seconds of play, written on a thread of
  * clip.c's own as <Movies/RetroDS>/<game>-YYYYMMDD-HHMMSS.mp4; the message
  * when it's done comes from the loop (clip_poll). */
@@ -5726,8 +5747,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_SLOT;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_CHEATS;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_SHOT;
-	if (clip_available() && cfg->clipSeconds > 0) pages[PG_GAME][pageLen[PG_GAME]++] = M_CLIP;
 	if (ra_enabled()) pages[PG_GAME][pageLen[PG_GAME]++] = M_ACH;
+	clip_item();
 	/* (Patches and Submit a Bug Report left out, owner, Nov 24, 2026; with
 	 * the quick bar off too, no bug reports from the app for now) */
 	if (fromLibrary) pages[PG_GAME][pageLen[PG_GAME]++] = M_LIBRARY;

@@ -40,6 +40,10 @@ bool clip_screen_stale(int screen);
 /* ui.c, once every screen is drawn: the clip's frame, if one is due */
 void clip_compose(int screens);
 
+/* ui.c, with its own timing lines (every 300 frames): what recording cost
+ * since the last call; forced: screens drawn again only for the clip */
+void clip_log(int frames, int forced);
+
 /* writes the last seconds to path (an .mp4) on a thread of its own: false
  * if there's nothing to write yet */
 bool clip_save(const char* path);

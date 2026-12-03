@@ -13,6 +13,7 @@ int clip_frame_mode(void) { return 0; }
 void clip_grab(int screen, int x, int y, int w, int h) { (void) screen, (void) x, (void) y, (void) w, (void) h; }
 bool clip_screen_stale(int screen) { (void) screen; return false; }
 void clip_compose(int screens) { (void) screens; }
+void clip_log(int frames, int forced) { (void) frames, (void) forced; }
 bool clip_save(const char* path) { (void) path; return false; }
 int clip_poll(char* path, int size) { (void) path, (void) size; return 0; }
 
@@ -30,6 +31,7 @@ int clip_poll(char* path, int size) { (void) path, (void) size; return 0; }
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "android.h"
@@ -84,6 +86,16 @@ static volatile bool draining;
 static int16_t* pend;
 static int pendN, pendCap;
 static int64_t audioBase, audioFrames; /* the time of the first sample since the last resync, and the frames since */
+
+/* the cost, for the log (clip_log): the CPU's time in the calls (the GPU's work isn't in these) */
+static int64_t grabNs, composeNs, composeMax;
+static int grabs, composed;
+
+static int64_t now_ns(void) {
+	struct timespec t;
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return (int64_t) t.tv_sec * 1000000000 + t.tv_nsec;
+}
 
 /* saving */
 static pthread_t saver;
@@ -328,6 +340,7 @@ void clip_grab(int s, int x, int y, int w, int h) {
 		stale[s] = true; /* (copied when the next clip frame is due) */
 		return;
 	}
+	int64_t t0 = now_ns();
 	GLint active = 0, bound = 0, align = 4;
 	glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
 	glActiveTexture(GL_TEXTURE0);
@@ -354,6 +367,8 @@ void clip_grab(int s, int x, int y, int w, int h) {
 	glBindTexture(GL_TEXTURE_2D, (GLuint) bound);
 	glActiveTexture((GLenum) active);
 	stale[s] = false;
+	grabNs += now_ns() - t0;
+	++grabs;
 }
 
 bool clip_screen_stale(int s) {
@@ -527,6 +542,7 @@ void clip_compose(int n) {
 			return;
 		}
 	}
+	int64_t t0 = now_ns();
 	EGLContext c = eglGetCurrentContext();
 	EGLSurface d0 = eglGetCurrentSurface(EGL_DRAW), r0 = eglGetCurrentSurface(EGL_READ);
 	GLint prog0 = 0, active = 0, bound = 0, buf = 0, fb = 0, vp[4], sc[4];
@@ -593,6 +609,30 @@ void clip_compose(int n) {
 	if (scissor) glEnable(GL_SCISSOR_TEST);
 	if (blend) glEnable(GL_BLEND);
 	glClearColor(clear[0], clear[1], clear[2], clear[3]);
+	int64_t dt = now_ns() - t0;
+	composeNs += dt;
+	if (dt > composeMax) composeMax = dt;
+	++composed;
+}
+
+void clip_log(int frames, int forced) {
+	if (!on) return;
+	if (failed) {
+		fprintf(stderr, "clips: off (failed)\n");
+		return;
+	}
+	pthread_mutex_lock(&lock);
+	int64_t bytes = 0, span = 0;
+	for (int t = 0; t < 2; ++t) {
+		for (int i = 0; i < tracks[t].n; ++i) bytes += tracks[t].p[i].size;
+	}
+	if (tracks[0].n) span = tracks[0].p[tracks[0].n - 1].pts - tracks[0].p[0].pts;
+	pthread_mutex_unlock(&lock);
+	fprintf(stderr, "clips: %d frames in %d, copying a screen %.2f ms (%d), the clip's frame %.2f ms (most %.2f), %d screen redraws for it; %.1f s kept, %.1f MB\n",
+	        composed, frames, grabs ? grabNs / 1e6 / grabs : 0.0, grabs, composed ? composeNs / 1e6 / composed : 0.0, composeMax / 1e6, forced,
+	        span / 1e6, bytes / 1048576.0);
+	grabNs = composeNs = composeMax = 0;
+	grabs = composed = 0;
 }
 
 /* ---------------------------------------------------------------- saving */
