@@ -1852,18 +1852,23 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	}
 	/* (the worlds in their numbers' order; the page rests on Mario's: rest in game_smw.c) */
 	/* flowed into rows, a wide panel on a row of its own */
-	int x = 16, y = 4, rowH = 0;
+	/* the rows (the owner, Dec 3, 2026): the totals on their own, then the
+	 * worlds two to a row where two fit, else one; each row in the middle */
+	int y = 4;
 	bool wideAt[MAXI];
 	for (int i = 0; i < ni; ++i) wideAt[i] = it[i].region >= 0 && it[i].x;
-	for (int i = 0; i < ni; ++i) {
-		if (x > 16 && x + it[i].w > w - 16) x = 16, y += rowH + 8, rowH = 0;
-		it[i].x = x, it[i].y = y;
-		if (x == 16 && out->nRows < 16) out->rowTop[out->nRows++] = y;
-		rowH = MAX_(rowH, it[i].h);
-		x += it[i].w + 8;
-		if (it[i].region < 0) x = w; /* (the totals on a row of their own, World 1 under them: the owner, Dec 3, 2026) */
+	for (int i = 0; i < ni;) {
+		int n2 = 1;
+		if (it[i].region >= 0 && i + 1 < ni && it[i].w + 8 + it[i + 1].w <= w - 32) n2 = 2;
+		int rowW = it[i].w + (n2 == 2 ? 8 + it[i + 1].w : 0), x = (w - rowW) / 2, rowH = 0;
+		if (out->nRows < 16) out->rowTop[out->nRows++] = y;
+		for (int j = i; j < i + n2; ++j) {
+			it[j].x = x, it[j].y = y;
+			x += it[j].w + 8, rowH = MAX_(rowH, it[j].h);
+		}
+		y += rowH + 8, i += n2;
 	}
-	out->h = y + rowH + 8;
+	out->h = y;
 	for (int i = 0; i < ni; ++i) {
 		if (wideAt[i]) out->curTop = it[i].y, out->curH = it[i].h;
 	}
