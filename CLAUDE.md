@@ -411,6 +411,14 @@ Device details:
   needs from the game, testable without it: the hash (SNES: the ROM's MD5;
   PlayStation: the boot program's, `disc_boot_program`) and the memory
   map (rcheevos' `consoleinfo.c`).
+- `clip.c`: video clips (issue #28, Android, off by default): each
+  screen's picture copied to a texture as `ui.c` draws it, both drawn 30
+  or 60 times a second onto the H.264 encoder's surface (a recordable EGL
+  context of its own, sharing SDL's textures; the encoder made on a
+  thread of its own), AAC from the sound as it's queued; the last 15 s,
+  30 s or a minute kept encoded in memory, Save Clip muxes them to
+  Pictures/RetroDS (screenshots go there too) and tells the media store.
+  The log's `clips:` line every 300 frames gives its cost.
 - `library.c`, `ui.c`, `config.c`, `paths.c`, `patch.c`: the game
   list, drawing, settings, folders and patches, inherited
   from GBA DS and mostly system-agnostic.
