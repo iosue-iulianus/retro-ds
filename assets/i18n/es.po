@@ -2398,5 +2398,17 @@ msgstr "Aún no hay clip para guardar"
 msgid "Video clips"
 msgstr "Clips de vídeo"
 
-msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS."
-msgstr "«Guardar clip» guarda esta cantidad de lo que acabas de jugar, las dos pantallas y el sonido, en Movies/RetroDS."
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
+msgstr "«Guardar clip» guarda esta cantidad de lo que acabas de jugar, las dos pantallas y el sonido, en Pictures/RetroDS."
+
+msgid "30 fps"
+msgstr "30 fps"
+
+msgid "60 fps"
+msgstr "60 fps"
+
+msgid "Clip frame rate"
+msgstr "Fotogramas por segundo del clip"
+
+msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
+msgstr "60 fps: clips más fluidos, archivos más grandes y más trabajo para el dispositivo mientras juegas."

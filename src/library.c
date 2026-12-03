@@ -1446,7 +1446,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 	{ "Controls", N_("Stick, buttons, hotkeys"), { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
 	{ N_("Speed and sound"), N_("Rewind, fast forward"), { "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance",
 #ifdef __ANDROID__
-	                                                       "clip_seconds",
+	                                                       "clip_seconds", "clip_fps",
 #endif
 	                                                       NULL } },
 };

@@ -5202,8 +5202,8 @@ static void setting_applied(const Setting* st) {
 		pacing_update();
 	} else if (!strcmp(k, "rewind") || !strcmp(k, "rewind_seconds")) {
 		rewind_setup();
-	} else if (!strcmp(k, "clip_seconds")) {
-		clip_start(cfg->clipSeconds, clipRate); /* (what was kept so far goes) */
+	} else if (!strcmp(k, "clip_seconds") || !strcmp(k, "clip_fps")) {
+		clip_start(cfg->clipSeconds, clipRate, cfg->clipFps); /* (what was kept so far goes) */
 		clip_item();
 	} else if (!strcmp(k, "custom_logos")) {
 		logo_refresh();
@@ -5496,7 +5496,7 @@ static void clip_item(void) {
 }
 
 /* Save Clip (issue #28): the last seconds of play, written on a thread of
- * clip.c's own as <Movies/RetroDS>/<game>-YYYYMMDD-HHMMSS.mp4; the message
+ * clip.c's own as <Pictures/RetroDS>/<game>-YYYYMMDD-HHMMSS.mp4; the message
  * when it's done comes from the loop (clip_poll). */
 static void save_clip(void) {
 	char dir[600], path[1400];
@@ -5793,6 +5793,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_FF, "fast_forward");
 #ifdef __ANDROID__
 	ROW(PG_SYSTEM, "clip_seconds");
+	ROW(PG_SYSTEM, "clip_fps");
 #endif
 	ROW(PG_SYSTEM, "show_fps");
 	ROW(PG_SYSTEM, "frame_buffer");
@@ -5874,7 +5875,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	}
 	/* video clips (issue #28): the sound as it's queued, at the rate asked for */
 	clipRate = audio ? want.freq : 0;
-	clip_start(cfg->clipSeconds, clipRate);
+	clip_start(cfg->clipSeconds, clipRate, cfg->clipFps);
 	SDL_AudioStream* audioConv = NULL;
 	int convFrom = 0;
 	/* The sound delay in use: the setting, raised a step when the sound keeps

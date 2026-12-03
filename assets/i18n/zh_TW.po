@@ -2395,5 +2395,17 @@ msgstr "還沒有可儲存的片段"
 msgid "Video clips"
 msgstr "影片片段"
 
-msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS."
-msgstr "「儲存片段」會把剛才遊玩的這段時間（兩個螢幕和聲音）儲存到 Movies/RetroDS。"
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
+msgstr "「儲存片段」會把剛才遊玩的這段時間（兩個螢幕和聲音）儲存到 Pictures/RetroDS。"
+
+msgid "30 fps"
+msgstr "30 幀"
+
+msgid "60 fps"
+msgstr "60 幀"
+
+msgid "Clip frame rate"
+msgstr "片段影格率"
+
+msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
+msgstr "60 幀：片段更流暢，但檔案更大，遊玩時裝置的負擔也更重。"

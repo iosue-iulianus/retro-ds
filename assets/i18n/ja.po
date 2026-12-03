@@ -2395,5 +2395,17 @@ msgstr "保存できるクリップはまだありません"
 msgid "Video clips"
 msgstr "ビデオクリップ"
 
-msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS."
-msgstr "「クリップを保存」は、直前のプレイをこの長さだけ、両方の画面と音声ごと Movies/RetroDS に保存します。"
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
+msgstr "「クリップを保存」は、直前のプレイをこの長さだけ、両方の画面と音声ごと Pictures/RetroDS に保存します。"
+
+msgid "30 fps"
+msgstr "30 fps"
+
+msgid "60 fps"
+msgstr "60 fps"
+
+msgid "Clip frame rate"
+msgstr "クリップのフレームレート"
+
+msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
+msgstr "60 fps：クリップがなめらかになりますが、ファイルが大きくなり、プレイ中の本体の負荷も増えます。"

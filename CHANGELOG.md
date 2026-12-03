@@ -8,8 +8,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 **Video clips** (Android): Save Clip, on the menu's Game page, keeps the
 last 15 or 30 seconds you played (both screens and the sound) as a video
-in Movies/RetroDS, where your gallery shows it. Turn clips on (15 or 30
-seconds) under Speed and sound: they're off unless you do.
+in Pictures/RetroDS, where your gallery shows it. Turn clips on (15 or 30
+seconds, at 30 or 60 frames a second) under Speed and sound: they're off
+unless you do.
 
 - **Screenshots** now go to Pictures/RetroDS and show up in your gallery
   (they were saved in RetroDS/screenshots, which the gallery never saw),

@@ -4,7 +4,7 @@
 #ifndef __ANDROID__
 
 bool clip_available(void) { return false; }
-void clip_start(int seconds, int audioRate) { (void) seconds, (void) audioRate; }
+void clip_start(int seconds, int audioRate, int rate) { (void) seconds, (void) audioRate, (void) rate; }
 void clip_stop(void) {}
 bool clip_running(void) { return false; }
 void clip_advance(int64_t us) { (void) us; }
@@ -36,9 +36,9 @@ int clip_poll(char* path, int size) { (void) path, (void) size; return 0; }
 
 #include "android.h"
 
-#define FPS 30
-#define FRAME_US (1000000 / FPS)
-#define VIDEO_BITRATE 8000000
+/* the clip's frames a second (30 or 60, clip_start) and the time between them */
+static int fps = 30, frameUs = 1000000 / 30;
+#define VIDEO_BITRATE(fps) ((fps) > 30 ? 12000000 : 8000000)
 #define AUDIO_BITRATE 128000
 #define KEY_FRAME 1          /* MediaCodec's BUFFER_FLAG_KEY_FRAME (the NDK names it only from API 34) */
 #define COLOR_SURFACE 0x7F000789 /* MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface */
@@ -246,9 +246,13 @@ static AMediaCodec* audio_encoder(int rate) {
 	return c;
 }
 
-void clip_start(int seconds, int rate) {
+void clip_start(int seconds, int rate, int framesPerSecond) {
 	clip_stop();
 	if (seconds <= 0) return;
+	fps = framesPerSecond > 30 ? 60 : 30;
+	/* (a whole number of microseconds: the game's 60 frames a second (16666
+	 * each, game.c) meet the clip's every frame) */
+	frameUs = 1000000 / fps;
 	keepSec = seconds, audioRate = rate;
 	on = true, failed = false;
 	gameUs = 0, nextUs = 0;
@@ -257,7 +261,7 @@ void clip_start(int seconds, int rate) {
 	for (int i = 0; i < MAX_SCREENS; ++i) stale[i] = true;
 	aenc = rate > 0 ? audio_encoder(rate) : NULL;
 	drain_start();
-	fprintf(stderr, "clips: keeping the last %d s%s\n", seconds, aenc ? ", with the sound" : "");
+	fprintf(stderr, "clips: keeping the last %d s at %d fps%s\n", seconds, fps, aenc ? ", with the sound" : "");
 }
 
 static void video_stop(void) {
@@ -484,8 +488,8 @@ static bool video_start(int n) {
 	AMediaFormat_setString(f, AMEDIAFORMAT_KEY_MIME, "video/avc");
 	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_WIDTH, w);
 	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_HEIGHT, h);
-	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_BIT_RATE, VIDEO_BITRATE);
-	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_FRAME_RATE, FPS);
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_BIT_RATE, VIDEO_BITRATE(fps));
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_FRAME_RATE, fps);
 	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_I_FRAME_INTERVAL, 1);
 	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_COLOR_FORMAT, COLOR_SURFACE);
 	media_status_t st = AMediaCodec_configure(venc, f, NULL, NULL, AMEDIACODEC_CONFIGURE_FLAG_ENCODE);
@@ -530,7 +534,7 @@ static bool video_start(int n) {
 	encW = w, encH = h, fullW = W, fullH = H, layoutN = n;
 	for (int i = 0; i < n; ++i) layoutW[i] = texW[i], layoutH[i] = texH[i];
 	vOut = 0, vErr = 0;
-	fprintf(stderr, "clips: %d screen%s, %dx%d at %d fps\n", n, n > 1 ? "s" : "", w, h, FPS);
+	fprintf(stderr, "clips: %d screen%s, %dx%d at %d fps\n", n, n > 1 ? "s" : "", w, h, fps);
 	return true;
 }
 
@@ -551,7 +555,7 @@ void clip_compose(int n) {
 	}
 	/* the clip's time for this frame, the next one a 30th of a second on */
 	int64_t pts = gameUs;
-	nextUs = gameUs - nextUs > 4 * FRAME_US ? gameUs + FRAME_US : nextUs + FRAME_US;
+	nextUs = gameUs - nextUs > 4 * frameUs ? gameUs + frameUs : nextUs + frameUs;
 	bool same = layoutN == n;
 	for (int i = 0; same && i < n; ++i) same = layoutW[i] == texW[i] && layoutH[i] == texH[i];
 	if (!same) {

@@ -430,7 +430,9 @@ void android_media_scan(const char* path, const char* mime) {
 }
 
 bool android_media_dir(bool video, char* out, size_t size) {
-	snprintf(out, size, "/storage/emulated/0/%s/RetroDS", video ? "Movies" : "Pictures");
+	/* screenshots and clips together in Pictures/RetroDS (the owner, Dec 3, 2026) */
+	(void) video;
+	snprintf(out, size, "/storage/emulated/0/Pictures/RetroDS");
 	mkdirs(out);
 	return access(out, W_OK) == 0;
 }

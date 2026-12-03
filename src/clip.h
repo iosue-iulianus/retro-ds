@@ -19,8 +19,9 @@
 #define CLIP_BAND_RGB 0x2A2A2E    /* its colour */
 
 bool clip_available(void);
-/* a game starts (seconds 0: no clips); its sound: stereo 16 bit at audioRate */
-void clip_start(int seconds, int audioRate);
+/* a game starts (seconds 0: no clips); its sound: stereo 16 bit at
+ * audioRate; the clip's frames a second: 30 or 60 */
+void clip_start(int seconds, int audioRate, int fps);
 void clip_stop(void);
 bool clip_running(void);
 /* the game ran this long (microseconds of play) */
