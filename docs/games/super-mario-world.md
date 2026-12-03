@@ -36,7 +36,7 @@ The game keeps no "entered" mark of its own, so a level entered on a real consol
 
 - the power-up star: the normal exit. *(The owner, Dec 1, 2026: the goal tape and the goal's posts couldn't be read at a mark's size; this star shows found from not found at a glance and suits castles and switch palaces.)*
 - the key and keyhole, under the star: the secret exit, only for levels that have one. Which levels have one comes from the ROM's level and event data, not from the red dot.
-- beside the star, the status bar's own Dragon Coin icon, lit once all five of the level's Dragon Coins have been taken (`$1F2F`), only for levels that have five. *(The owner, Dec 2, 2026: shown even though the game doesn't save it; on a console the record is gone at power off and after a game over. RetroDS keeps nothing of its own for it: it is what the game's memory says now, so a state brings back what it held.)*
+- *(beside the star, the status bar's Dragon Coin icon for a level's five taken: retired, Dec 3, 2026, the owner; the level page shows this visit's Dragon Coins, SMW-8)*
 
 A level's tiles are drawn from video memory only while its own map is the one the game shows (another map's graphics and colours are loaded otherwise): RetroDS keeps a copy then, for the other maps' panels. A level whose map hasn't been on screen yet this session, or whose place the game hasn't revealed yet, is a plain pad in the path's colour.
 

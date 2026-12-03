@@ -1460,14 +1460,10 @@ static void level_node(Smw* s, Pic p, const SmwLevel* l, const SmwRow* r, const 
 		fill(p, cx - 2 * k, cy - 3 * k, 4 * k, 6 * k, lc);
 	}
 	if (r->hint || r->place) return; /* (the next level: no marks yet, SMW-3; a place: none) */
-	int top = cy + 8 * k + 2, sx = cx - 8 - (l->coins >= 5 ? 5 : 0);
+	/* (the exit's star and the secret's key; no Dragon Coin mark: the owner,
+	 * Dec 3, 2026) */
+	int top = cy + 8 * k + 2, sx = cx - 8;
 	draw_star(s, p, sx, top, !r->exit);
-	if (l->coins >= 5) {
-		uint32_t c[4] = { 0, s->sbcol[SP_YELLOW][1], s->sbcol[SP_YELLOW][2], s->sbcol[SP_YELLOW][3] };
-		if (!r->coins)
-			for (int j = 1; j < 4; ++j) c[j] = dark(c[j]);
-		l3k(s, p, S_COIN, c, sx + 18, top + 4, 1, false, false);
-	}
 	if (l->secret) draw_key(s, p, cx - 12, top + 18, !r->secret);
 }
 
@@ -1865,6 +1861,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		if (x == 16 && out->nRows < 16) out->rowTop[out->nRows++] = y;
 		rowH = MAX_(rowH, it[i].h);
 		x += it[i].w + 8;
+		if (it[i].region < 0) x = w; /* (the totals on a row of their own, World 1 under them: the owner, Dec 3, 2026) */
 	}
 	out->h = y + rowH + 8;
 	for (int i = 0; i < ni; ++i) {
