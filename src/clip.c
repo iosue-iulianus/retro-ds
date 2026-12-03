@@ -231,6 +231,8 @@ static void drain_stop(void) {
 	pthread_join(drainer, NULL);
 }
 
+static void make_end(void);
+
 /* ---------------------------------------------------------------- start, stop */
 
 static AMediaCodec* audio_encoder(int rate) {
