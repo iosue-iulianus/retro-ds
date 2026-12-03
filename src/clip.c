@@ -77,6 +77,8 @@ static AMediaCodec* aenc;
 static ANativeWindow* vwin;
 static EGLDisplay vdpy = EGL_NO_DISPLAY;
 static EGLSurface vsurf = EGL_NO_SURFACE;
+static EGLContext vctx = EGL_NO_CONTEXT; /* the encoder's own, sharing SDL's textures */
+static volatile int vOut, vErr;         /* the video encoder's frames out, and its last error (the log) */
 static int encW, encH, fullW, fullH, layoutN, layoutW[MAX_SCREENS], layoutH[MAX_SCREENS];
 static PFNEGLPRESENTATIONTIMEANDROIDPROC presentTime;
 static pthread_t drainer;
@@ -179,7 +181,11 @@ static void drain_one(AMediaCodec* c, int track, int64_t timeoutUs) {
 		if (f) AMediaFormat_delete(f);
 		return;
 	}
-	if (i < 0) return;
+	if (i < 0) {
+		if (i != AMEDIACODEC_INFO_TRY_AGAIN_LATER && i != AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED && track == 0) vErr = (int) i;
+		return;
+	}
+	if (track == 0) ++vOut;
 	size_t cap = 0;
 	uint8_t* buf = AMediaCodec_getOutputBuffer(c, (size_t) i, &cap);
 	if (buf && info.size > 0 && !(info.flags & AMEDIACODEC_BUFFER_FLAG_CODEC_CONFIG)) push(track, buf, &info);
@@ -255,9 +261,15 @@ void clip_start(int seconds, int rate) {
 }
 
 static void video_stop(void) {
+	if (prog) glDeleteProgram(prog); /* (programs are shared with SDL's context, which is current here) */
+	prog = 0;
 	if (vsurf != EGL_NO_SURFACE) {
 		eglDestroySurface(vdpy, vsurf);
 		vsurf = EGL_NO_SURFACE;
+	}
+	if (vctx != EGL_NO_CONTEXT) {
+		eglDestroyContext(vdpy, vctx);
+		vctx = EGL_NO_CONTEXT;
 	}
 	if (venc) {
 		AMediaCodec_stop(venc);
@@ -295,8 +307,6 @@ void clip_stop(void) {
 			if (tex[i]) glDeleteTextures(1, &tex[i]);
 			tex[i] = 0, texW[i] = texH[i] = 0;
 		}
-		if (prog) glDeleteProgram(prog);
-		prog = 0;
 	}
 	free(pend);
 	pend = NULL, pendN = pendCap = 0;
@@ -434,42 +444,27 @@ static bool program(void) {
 	return true;
 }
 
-/* a config for the encoder's surface the context can draw to: the
- * context's own, recordable if there's such a one of the same kind */
-static EGLConfig surface_config(EGLDisplay d, EGLContext c, bool recordable) {
-	EGLint id = 0, n = 0;
-	EGLConfig own = NULL;
-	eglQueryContext(d, c, EGL_CONFIG_ID, &id);
-	EGLint byId[] = { EGL_CONFIG_ID, id, EGL_NONE };
-	if (!eglChooseConfig(d, byId, &own, 1, &n) || n != 1) return NULL;
-	if (!recordable) return own;
-	EGLint r = 0, g = 0, b = 0, a = 0, dep = 0, st = 0, rt = 0;
-	eglGetConfigAttrib(d, own, EGL_RED_SIZE, &r);
-	eglGetConfigAttrib(d, own, EGL_GREEN_SIZE, &g);
-	eglGetConfigAttrib(d, own, EGL_BLUE_SIZE, &b);
-	eglGetConfigAttrib(d, own, EGL_ALPHA_SIZE, &a);
-	eglGetConfigAttrib(d, own, EGL_DEPTH_SIZE, &dep);
-	eglGetConfigAttrib(d, own, EGL_STENCIL_SIZE, &st);
-	eglGetConfigAttrib(d, own, EGL_RENDERABLE_TYPE, &rt);
-	EGLint want[] = { EGL_RED_SIZE, r, EGL_GREEN_SIZE, g, EGL_BLUE_SIZE, b, EGL_ALPHA_SIZE, a, EGL_DEPTH_SIZE, dep,
-		              EGL_STENCIL_SIZE, st, EGL_RENDERABLE_TYPE, rt, EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
-		              EGL_RECORDABLE_ANDROID, EGL_TRUE, EGL_NONE };
+/* a config the encoder's surface can be made with: 8 bits a colour,
+ * recordable (one that isn't gives the encoder pictures it can't read: on
+ * the Duo it made nothing, Dec 3, 2026) */
+static EGLConfig recordable_config(EGLDisplay d) {
+	EGLint want[] = { EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+		              EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RECORDABLE_ANDROID, EGL_TRUE, EGL_NONE };
 	EGLConfig list[32];
-	if (!eglChooseConfig(d, want, list, 32, &n)) return NULL;
+	EGLint n = 0;
+	if (!eglChooseConfig(d, want, list, 32, &n) || n < 1) return NULL;
 	for (int i = 0; i < n; ++i) {
-		EGLint v[6] = { 0 };
-		eglGetConfigAttrib(d, list[i], EGL_RED_SIZE, &v[0]);
-		eglGetConfigAttrib(d, list[i], EGL_GREEN_SIZE, &v[1]);
-		eglGetConfigAttrib(d, list[i], EGL_BLUE_SIZE, &v[2]);
-		eglGetConfigAttrib(d, list[i], EGL_ALPHA_SIZE, &v[3]);
-		eglGetConfigAttrib(d, list[i], EGL_DEPTH_SIZE, &v[4]);
-		eglGetConfigAttrib(d, list[i], EGL_STENCIL_SIZE, &v[5]);
-		if (v[0] == r && v[1] == g && v[2] == b && v[3] == a && v[4] == dep && v[5] == st) return list[i];
+		EGLint r = 0, g = 0, b = 0;
+		eglGetConfigAttrib(d, list[i], EGL_RED_SIZE, &r);
+		eglGetConfigAttrib(d, list[i], EGL_GREEN_SIZE, &g);
+		eglGetConfigAttrib(d, list[i], EGL_BLUE_SIZE, &b);
+		if (r == 8 && g == 8 && b == 8) return list[i];
 	}
-	return NULL;
+	return list[0];
 }
 
-/* the video encoder, for n screens of these sizes; its surface made with the current context */
+/* the video encoder, for n screens of these sizes, with a context of its
+ * own for its surface (sharing the screens' copies with SDL's, current here) */
 static bool video_start(int n) {
 	int W = 0, H = 0;
 	for (int i = 0; i < n; ++i) {
@@ -481,7 +476,10 @@ static bool video_start(int n) {
 	double k = H > 1500 ? 2.0 / 3.0 : 1.0;
 	int w = (int) (W * k + 1) / 2 * 2, h = (int) (H * k + 1) / 2 * 2;
 	venc = AMediaCodec_createEncoderByType("video/avc");
-	if (!venc) return false;
+	if (!venc) {
+		fprintf(stderr, "clips: no H.264 encoder\n");
+		return false;
+	}
 	AMediaFormat* f = AMediaFormat_new();
 	AMediaFormat_setString(f, AMEDIAFORMAT_KEY_MIME, "video/avc");
 	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_WIDTH, w);
@@ -496,32 +494,42 @@ static bool video_start(int n) {
 		fprintf(stderr, "clips: the H.264 encoder won't take %dx%d (%d)\n", w, h, (int) st);
 		return false;
 	}
-	if (AMediaCodec_createInputSurface(venc, &vwin) != AMEDIA_OK || !vwin) return false;
-	if (AMediaCodec_start(venc) != AMEDIA_OK) return false;
+	if ((st = AMediaCodec_createInputSurface(venc, &vwin)) != AMEDIA_OK || !vwin) {
+		fprintf(stderr, "clips: no input surface from the encoder (%d)\n", (int) st);
+		return false;
+	}
+	if ((st = AMediaCodec_start(venc)) != AMEDIA_OK) {
+		fprintf(stderr, "clips: the encoder won't start (%d)\n", (int) st);
+		return false;
+	}
 	vdpy = eglGetCurrentDisplay();
 	EGLContext c = eglGetCurrentContext();
-	for (int pass = 0; pass < 2 && vsurf == EGL_NO_SURFACE; ++pass) {
-		EGLConfig cfg = surface_config(vdpy, c, pass == 0);
-		if (!cfg) continue;
-		vsurf = eglCreateWindowSurface(vdpy, cfg, vwin, NULL);
-		/* (it has to work with this context: tried once now) */
-		EGLSurface d0 = eglGetCurrentSurface(EGL_DRAW), r0 = eglGetCurrentSurface(EGL_READ);
-		if (vsurf != EGL_NO_SURFACE && !eglMakeCurrent(vdpy, vsurf, vsurf, c)) {
-			eglDestroySurface(vdpy, vsurf);
-			vsurf = EGL_NO_SURFACE;
-		} else if (vsurf != EGL_NO_SURFACE) {
-			/* (never waits for the encoder: a frame it isn't ready for is dropped, not waited on) */
-			eglSwapInterval(vdpy, 0);
-		}
-		eglMakeCurrent(vdpy, d0, r0, c);
+	EGLSurface d0 = eglGetCurrentSurface(EGL_DRAW), r0 = eglGetCurrentSurface(EGL_READ);
+	EGLConfig cfg = recordable_config(vdpy);
+	if (!cfg) {
+		fprintf(stderr, "clips: no recordable EGL config\n");
+		return false;
 	}
-	if (vsurf == EGL_NO_SURFACE) {
-		fprintf(stderr, "clips: no surface for the encoder (0x%x)\n", eglGetError());
+	EGLint ctxAttrs[] = { EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE };
+	vctx = eglCreateContext(vdpy, cfg, c, ctxAttrs);
+	vsurf = vctx != EGL_NO_CONTEXT ? eglCreateWindowSurface(vdpy, cfg, vwin, NULL) : EGL_NO_SURFACE;
+	bool ok = vsurf != EGL_NO_SURFACE && eglMakeCurrent(vdpy, vsurf, vsurf, vctx);
+	EGLint err = eglGetError();
+	if (ok) {
+		/* (never waits for the encoder: a frame it isn't ready for is dropped, not waited on) */
+		eglSwapInterval(vdpy, 0);
+		ok = program();
+	}
+	eglMakeCurrent(vdpy, d0, r0, c);
+	if (!ok) {
+		fprintf(stderr, "clips: the encoder's EGL surface didn't work (context %s, surface %s, 0x%x)\n", vctx != EGL_NO_CONTEXT ? "made" : "not made",
+		        vsurf != EGL_NO_SURFACE ? "made" : "not made", err);
 		return false;
 	}
 	if (!presentTime) presentTime = (PFNEGLPRESENTATIONTIMEANDROIDPROC) eglGetProcAddress("eglPresentationTimeANDROID");
 	encW = w, encH = h, fullW = W, fullH = H, layoutN = n;
 	for (int i = 0; i < n; ++i) layoutW[i] = texW[i], layoutH[i] = texH[i];
+	vOut = 0, vErr = 0;
 	fprintf(stderr, "clips: %d screen%s, %dx%d at %d fps\n", n, n > 1 ? "s" : "", w, h, FPS);
 	return true;
 }
@@ -557,7 +565,7 @@ void clip_compose(int n) {
 		if (formats[0]) AMediaFormat_delete(formats[0]);
 		formats[0] = NULL;
 		pthread_mutex_unlock(&lock);
-		bool ok = program() && video_start(n);
+		bool ok = video_start(n); /* (its program made in its own context) */
 		if (!ok) video_stop();
 		drain_start();
 		if (!ok) {
@@ -569,24 +577,14 @@ void clip_compose(int n) {
 	int64_t t0 = now_ns();
 	EGLContext c = eglGetCurrentContext();
 	EGLSurface d0 = eglGetCurrentSurface(EGL_DRAW), r0 = eglGetCurrentSurface(EGL_READ);
-	GLint prog0 = 0, active = 0, bound = 0, buf = 0, fb = 0, vp[4], sc[4];
-	GLfloat clear[4];
-	glGetIntegerv(GL_CURRENT_PROGRAM, &prog0);
-	glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
-	glActiveTexture(GL_TEXTURE0);
-	glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
-	glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &buf);
-	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fb);
-	glGetIntegerv(GL_VIEWPORT, vp);
-	glGetIntegerv(GL_SCISSOR_BOX, sc);
-	glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
-	GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST), blend = glIsEnabled(GL_BLEND);
-	if (!eglMakeCurrent(vdpy, vsurf, vsurf, c)) {
+	/* (the encoder's own context: SDL's state isn't touched; switching
+	 * flushes SDL's, so the copies just made are there to draw) */
+	if (!eglMakeCurrent(vdpy, vsurf, vsurf, vctx)) {
 		failed = true;
 		fprintf(stderr, "clips: can't draw to the encoder (0x%x): off for this game\n", eglGetError());
+		eglMakeCurrent(vdpy, d0, r0, c);
 		return;
 	}
-	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	glDisable(GL_SCISSOR_TEST);
 	glDisable(GL_BLEND);
 	glViewport(0, 0, encW, encH);
@@ -595,6 +593,7 @@ void clip_compose(int n) {
 	double kx = (double) encW / fullW, ky = (double) encH / fullH;
 	glUseProgram(prog);
 	glUniform1i(glGetUniformLocation(prog, "s"), 0);
+	glActiveTexture(GL_TEXTURE0);
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	glEnableVertexAttribArray(A_POS);
 	glEnableVertexAttribArray(A_UV);
@@ -617,22 +616,12 @@ void clip_compose(int n) {
 		quad();
 		top += texH[i];
 	}
-	glDisableVertexAttribArray(A_POS);
-	glDisableVertexAttribArray(A_UV);
 	if (presentTime) presentTime(vdpy, vsurf, (EGLnsecsANDROID) pts * 1000);
-	eglSwapBuffers(vdpy, vsurf);
+	if (!eglSwapBuffers(vdpy, vsurf)) {
+		static int logged;
+		if (logged++ < 3) fprintf(stderr, "clips: the encoder's swap failed (0x%x)\n", eglGetError());
+	}
 	eglMakeCurrent(vdpy, d0, r0, c);
-	/* SDL's renderer state as it left it */
-	glBindFramebuffer(GL_FRAMEBUFFER, (GLuint) fb);
-	glBindBuffer(GL_ARRAY_BUFFER, (GLuint) buf);
-	glUseProgram((GLuint) prog0);
-	glBindTexture(GL_TEXTURE_2D, (GLuint) bound);
-	glActiveTexture((GLenum) active);
-	glViewport(vp[0], vp[1], vp[2], vp[3]);
-	glScissor(sc[0], sc[1], sc[2], sc[3]);
-	if (scissor) glEnable(GL_SCISSOR_TEST);
-	if (blend) glEnable(GL_BLEND);
-	glClearColor(clear[0], clear[1], clear[2], clear[3]);
 	int64_t dt = now_ns() - t0;
 	composeNs += dt;
 	if (dt > composeMax) composeMax = dt;
@@ -652,7 +641,10 @@ void clip_log(int frames, int forced) {
 	}
 	if (tracks[0].n) span = tracks[0].p[tracks[0].n - 1].pts - tracks[0].p[0].pts;
 	pthread_mutex_unlock(&lock);
-	fprintf(stderr, "clips: %d frames in %d, copying a screen %.2f ms (%d), the clip's frame %.2f ms (most %.2f), %d screen redraws for it; %.1f s kept, %.1f MB\n",
+	fprintf(stderr, "clips: encoder %d out%s, ", vOut, vErr ? " (an error)" : "");
+	if (vErr) fprintf(stderr, "error %d, ", vErr);
+	vOut = 0;
+	fprintf(stderr, "%d frames in %d, copying a screen %.2f ms (%d), the clip's frame %.2f ms (most %.2f), %d screen redraws for it; %.1f s kept, %.1f MB\n",
 	        composed, frames, grabs ? grabNs / 1e6 / grabs : 0.0, grabs, composed ? composeNs / 1e6 / composed : 0.0, composeMax / 1e6, forced,
 	        span / 1e6, bytes / 1048576.0);
 	grabNs = composeNs = composeMax = 0;
