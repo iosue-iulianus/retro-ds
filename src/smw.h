@@ -129,7 +129,7 @@ void smw_draw_page(const Smw* s, int w, int h, const SmwState* st, const SmwLook
 /* and the part that scrolls under the tabs, from SMW_MAPS_Y down: the
  * totals and a panel for each map (SMW-5, 6), w wide, see-through between
  * them. px NULL: only measured. */
-#define SMW_MAPS_Y 72 /* the maps' view's top on the collection page: under the tabs and the totals' strip */
+#define SMW_MAPS_Y 36 /* the maps' view's top on the collection page: under the tabs and the totals */
 typedef struct { uint8_t translevel; int16_t x, y, r; } SmwNode; /* a level drawn on the maps: its tile's middle, its half width */
 typedef struct {
 	int h;              /* its height */

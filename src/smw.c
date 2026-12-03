@@ -1131,6 +1131,21 @@ static void draw_block(const Smw* s, Pic p, int x, int y, int which, bool presse
 	}
 }
 
+/* the same at 12 x 12, to fit inside a tab's frame (SMW-6): columns and rows
+ * 2, 5, 10 and 13 left out, the outline and the ! kept */
+static void draw_block_small(const Smw* s, Pic p, int x, int y, int which, bool pressed) {
+	static const int KEEP[12] = { 0, 1, 3, 4, 6, 7, 8, 9, 11, 12, 14, 15 };
+	uint32_t b[16 * 16] = { 0 };
+	draw_block(s, pic(b, 16, 16), 0, 0, which, pressed);
+	for (int Y = 0; Y < 12; ++Y) {
+		if (y + Y < p.y0 || y + Y >= p.y1) continue;
+		for (int X = 0; X < 12; ++X) {
+			uint32_t c = b[KEEP[Y] * 16 + KEEP[X]];
+			if (c && x + X >= p.x0 && x + X < p.x1) p.px[(y + Y) * p.w + x + X] = c;
+		}
+	}
+}
+
 
 /* the pattern over a whole page: the game's own picture of it (256 x 224,
  * layer 3 from its second line), its left and top where ours are, its
@@ -1258,6 +1273,35 @@ static int sb_text(const Smw* s, Pic p, int x, int y, const char* str, int pal, 
 	}
 	return x;
 }
+/* letters at the digits' height: the font's letters are a row taller,
+ * so their second row of ink is left out (a side of the O, the F's stem) */
+static int sb_text_short(const Smw* s, Pic p, int x, int y, const char* str, int pal) {
+	for (; *str; ++str, x += 8) {
+		int t = sb_tile(*str);
+		if (t < 0) continue;
+		uint32_t b[64] = { 0 };
+		l3k(s, pic(b, 8, 8), t, s->sbcol[pal], 0, 0, 1, false, false);
+		/* the last row of ink that repeats the one above it is left out
+		 * (one of the O's sides, the F's stem under its bar), all above it down a row */
+		int drop = -1;
+		for (int Y = 7; Y > 0 && drop < 0; --Y) {
+			bool ink = false, same = true;
+			for (int X = 0; X < 8; ++X) {
+				ink |= b[Y * 8 + X] && b[Y * 8 + X] != 0xFF000000u;
+				same &= b[Y * 8 + X] == b[(Y - 1) * 8 + X];
+			}
+			if (ink && same) drop = Y;
+		}
+		for (int Y = 0; Y < 8; ++Y) {
+			int from = Y <= drop ? Y - 1 : Y;
+			if (from < 0) continue;
+			for (int X = 0; X < 8; ++X) {
+				if (b[from * 8 + X]) put(p, x + X, y + Y, 1, b[from * 8 + X]);
+			}
+		}
+	}
+	return x;
+}
 /* a level's name as text (the border's tiles: letters, signs, the
  * digits 1 to 7, the coloured words' pairs of letters) */
 static void name_text(const SmwLevel* l, char* out, size_t n) {
@@ -1287,13 +1331,16 @@ static void panel(const Smw* s, Pic p, int x, int y, int w, int h, const SmwLook
 	fill(p, x + 6 * k, y + 6 * k, w - 12 * k, h - 12 * k, look->cream ? s->inner : 0xFF000000u);
 	const uint32_t* col = s->sbcol[SP_BOX];
 	int t = 8 * k;
+	/* (a size not of whole tiles: the last piece drawn back, so it ends where the corner begins) */
 	for (int X = x + t; X < x + w - t; X += t) {
-		l3k(s, p, S_BOX_EDGE, col, X, y, k, false, false);
-		l3k(s, p, S_BOX_EDGE, col, X, y + h - t, k, false, true);
+		int at = MIN_(X, x + w - 2 * t);
+		l3k(s, p, S_BOX_EDGE, col, at, y, k, false, false);
+		l3k(s, p, S_BOX_EDGE, col, at, y + h - t, k, false, true);
 	}
 	for (int Y = y + t; Y < y + h - t; Y += t) {
-		l3k(s, p, S_BOX_SIDE, col, x, Y, k, false, false);
-		l3k(s, p, S_BOX_SIDE, col, x + w - t, Y, k, true, false);
+		int at = MIN_(Y, y + h - 2 * t);
+		l3k(s, p, S_BOX_SIDE, col, x, at, k, false, false);
+		l3k(s, p, S_BOX_SIDE, col, x + w - t, at, k, true, false);
 	}
 	l3k(s, p, S_BOX_CORNER, col, x, y, k, false, false);
 	l3k(s, p, S_BOX_CORNER, col, x + w - t, y, k, true, false);
@@ -1399,18 +1446,23 @@ bool smw_art(Smw* s, const uint8_t* vram, const uint8_t* wram) {
 
 /* ---- the tabs (SMW-2, 8): the level's name, MARIO and his lives */
 
-static void tabs(const Smw* s, Pic p, int mx, int y, const SmwState* st, const SmwLook* look) {
+/* the level's name at the left, MARIO (or LUIGI) and the lives at the
+ * right; *left, *right: where they end and begin (the room between) */
+static void tabs(const Smw* s, Pic p, int mx, int y, const SmwState* st, const SmwLook* look, int* left, int* right) {
 	const SmwLevel* cur = by_translevel(s, st->translevel);
+	*left = mx;
 	if (cur && cur->nameLen) {
 		char name[48];
 		name_text(cur, name, sizeof name);
 		int w = ((int) strlen(name) * 8 + 24 + 7) / 8 * 8;
 		panel(s, p, mx, y, w, 24, look, 1);
 		sb_text(s, p, mx + 12, y + 8, name, SP_BOX, 1);
+		*left = mx + w;
 	}
 	char lives[12];
 	snprintf(lives, sizeof lives, "%d", st->lives > 99 ? 99 : st->lives);
 	int w = (40 + 8 + 8 + 8 + (int) strlen(lives) * 8 + 24 + 7) / 8 * 8, x = p.w - mx - w;
+	*right = x;
 	panel(s, p, x, y, w, 24, look, 1);
 	/* (LUIGI when he plays, as the game's status bar writes it: DrawLuigiName) */
 	for (int i = 0; i < 5; ++i) l3k(s, p, (st->player ? S_LUIGI : S_MARIO) + i, s->sbcol[SP_RED], x + 12 + i * 8, y + 8, 1, false, false);
@@ -1423,19 +1475,31 @@ static void tabs(const Smw* s, Pic p, int mx, int y, const SmwState* st, const S
 void smw_draw_page(const Smw* s, int w, int h, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
 	Pic p = pic(px, w, h);
 	backdrop(s, p, look, false, vram, wram);
-	tabs(s, p, 16, 8, st, look);
-	/* SMW-6: the totals, a strip across under the tabs, always in view (the
-	 * owner, Dec 3, 2026): EXITS, the star and the exits found (the count
-	 * twice the font's size) of 96, the switch palaces' blocks at the right */
-	int y = 36;
-	panel(s, p, 16, y, w - 32, 30, look, 1);
-	int x = sb_text(s, p, 28, y + 11, "EXITS", SP_YELLOW, 1) + 12;
-	draw_star(s, p, x, y + 7, false);
+	int left, right;
+	tabs(s, p, 16, 8, st, look, &left, &right);
+	/* SMW-6: the totals, always in view, in a pane of their own between the
+	 * level's name and the lives (the owner, Dec 3, 2026): the star, the
+	 * exits found (OF 96 where there's room), the switch palaces' blocks */
 	char num[8];
 	snprintf(num, sizeof num, "%d", st->exits);
-	int e = sb_text(s, p, x + 22, y + 7, num, SP_BOX, 2);
-	sb_text(s, p, e + 8, y + 15, "OF 96", SP_BOX, 1);
-	for (int b = 0; b < 4; ++b) draw_block(s, p, w - 16 - 12 - (4 - b) * 20 + 4, y + 7, b, st->switches[b]);
+	int numW = (int) strlen(num) * 8, blocksW = 4 * 15 - 3;
+	int x0 = left + 6, x1 = right - 6;
+	bool star = true, of = true;
+	int inner = 16 + 6 + numW + 48 + 12 + blocksW; /* (star, count, " OF 96", blocks) */
+	if (x1 - x0 < inner + 24) { of = false; inner -= 48; }
+	if (x1 - x0 < inner + 24) { star = false; inner -= 22; }
+	int pw = (inner + 24 + 7) / 8 * 8;
+	if (x1 - x0 < pw) return;
+	int px0 = x0 + (x1 - x0 - pw) / 2, cx = px0 + (pw - inner) / 2;
+	panel(s, p, px0, 8, pw, 24, look, 1);
+	if (star) { draw_star(s, p, cx, 12, false); cx += 22; }
+	cx = sb_text(s, p, cx, 16, num, SP_BOX, 1);
+	if (of) {
+		cx = sb_text_short(s, p, cx + 8, 16, "OF", SP_BOX);
+		cx = sb_text(s, p, cx + 8, 16, "96", SP_BOX, 1);
+	}
+	cx += 12;
+	for (int b = 0; b < 4; ++b) draw_block_small(s, p, cx + b * 15, 14, b, st->switches[b]);
 }
 
 /* a Map16 tile's top row has something drawn: it carries on into the tile above */
@@ -1904,6 +1968,11 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	memset(px, 0, (size_t) w * (size_t) out->h * 4);
 	Pic p = pic(px, w, out->h);
 	uint32_t lc = line_colour(s, look);
+	/* on the pattern, each panel's shadow, as the overworld's frame casts
+	 * its own on the border: 8 pixels right and down, in its brown (layer 3 palette 3's darkest) */
+	if (look->back == SMW_BACK_PATTERN) {
+		for (int i = 0; i < ni; ++i) fill(p, it[i].x + 8, it[i].y + 8, it[i].w, it[i].h, s->l3col[3][3]);
+	}
 	for (int i = 0; i < ni; ++i) {
 		int X = it[i].x, Y = it[i].y;
 		panel(s, p, X, Y, it[i].w, it[i].h, look, 1);
@@ -2147,7 +2216,8 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 	Pic p = pic(px, l->w, l->h);
 	backdrop(s, p, look, true, vram, wram);
 	int oy = l->oy, pw = l->pw, mx = l->mx;
-	tabs(s, p, mx, oy + 8, st, look);
+	int tl, tr;
+	tabs(s, p, mx, oy + 8, st, look, &tl, &tr);
 	/* the strip, the level's exits at its end */
 	panel(s, p, mx, oy + 40, pw, 64, look, 1);
 	if (strip_shown(st)) {
