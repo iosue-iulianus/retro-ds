@@ -255,29 +255,27 @@ static int view_h(void) {
 	return pageH - SMW_MAPS_Y;
 }
 static float restTop;      /* rest()'s last: the maps may scroll as far as it */
+static float frame(int top, int h);
 static float max_scroll(void) {
 	int over = maps.h - view_h();
-	return SDL_max(over > 0 ? (float) over : 0, restTop);
+	float m = SDL_max(over > 0 ? (float) over : 0, restTop);
+	for (int i = 0; i < maps.nRows; ++i) m = SDL_max(m, frame(maps.rowTop[i], maps.rowH[i])); /* (each world framed, the last too) */
+	return m;
 }
 /* where the maps rest: the map Mario is on all in view, from the top of a
  * row of panels (never one cut in half under the tabs), else from the top
  * (SMW-7) */
+/* where the maps rest to frame a panel (the owner, Dec 3, 2026: a page a
+ * world): in the middle of the view if it fits, else from its top */
+static float frame(int top, int h) {
+	int v = view_h();
+	return (float) SDL_max(0, h + 8 <= v ? top - (v - h) / 2 : top - 4);
+}
 static float rest(void) {
 	restTop = 0;
 	if (maps.curTop < 0) return 0;
-	/* the highest row of panels from which Mario's world is still all in
-	 * view; his world's own top when it's taller than the view (the worlds
-	 * in their order: his anywhere among them) */
-	int t = maps.curTop + maps.curH - view_h();
-	if (t <= 0) return 0;
-	int r = maps.curTop;
-	for (int i = 0; i < maps.nRows; ++i) {
-		if (maps.rowTop[i] >= t && maps.rowTop[i] <= maps.curTop) {
-			r = maps.rowTop[i];
-			break;
-		}
-	}
-	t = r - 4;
+	/* Mario's world framed */
+	int t = (int) frame(maps.curTop, maps.curH);
 	/* (past the maps' end if need be: some backdrop under the last panel
 	 * rather than half a panel under the tabs) */
 	restTop = (float) SDL_max(t, 0);
@@ -579,14 +577,14 @@ void mw_tick(void) {
 			smw_draw_page(mw, pageW, pageH, &named, &look, v, w, pagePx);
 			memcpy(rows, r, (size_t) n * sizeof *r);
 			nRows = n;
-			smw_draw_maps(mw, rows, nRows, &st, &look, v, w, pageW, NULL, &maps);
+			smw_draw_maps(mw, rows, nRows, &st, &look, v, w, pageW, view_h(), NULL, &maps);
 			if (maps.h > mapsCap) {
 				free(mapsPx);
 				mapsPx = malloc((size_t) pageW * (size_t) maps.h * 4);
 				mapsCap = mapsPx ? maps.h : 0;
 				ui_free_image(mapsTex);
 			}
-			if (mapsPx) smw_draw_maps(mw, rows, nRows, &st, &look, v, w, pageW, mapsPx, &maps);
+			if (mapsPx) smw_draw_maps(mw, rows, nRows, &st, &look, v, w, pageW, view_h(), mapsPx, &maps);
 			mapsDirty = true;
 		}
 		pageDirty = true;
@@ -665,6 +663,17 @@ int mw_touch(const Pointer* p) {
 		if (abs(p->y - tapY0) > scale * 4 || abs(p->x - tapX0) > scale * 4) tapOk = false;
 		if (p->kind == 2) {
 			drag = false;
+			/* SMW-7: a scroll comes to rest on the world nearest, framed */
+			if (!inLevel && !tapOk && maps.nRows) {
+				int best = 0;
+				float bd = -1;
+				for (int i = 0; i < maps.nRows; ++i) {
+					float d = fabsf(frame(maps.rowTop[i], maps.rowH[i]) - scroll);
+					if (bd < 0 || d < bd) bd = d, best = i;
+				}
+				target = SDL_min(frame(maps.rowTop[best], maps.rowH[best]), max_scroll());
+				user = true, userLevel = st.translevel;
+			}
 			/* SMW-7: a tap on a level shows its name in the tab */
 			if (tapOk && !inLevel) {
 				SDL_Rect r = screens[s].rect;

@@ -136,12 +136,12 @@ typedef struct {
 	int curTop, curH;   /* the panel of the map Mario is on (-1: none) */
 	int marioX, marioY; /* where Mario stands (his 16 x 32's top left), -1 not shown */
 	int marioK;         /* at k times its size (the panel's) */
-	int rowTop[16], nRows; /* the rows of panels' tops: where a scroll rests */
+	int rowTop[16], rowH[16], nRows; /* the panels, one a row: their tops and heights (a scroll rests on one) */
 	int nNodes;            /* each level drawn: its translevel, its tile's middle, its half width */
 	SmwNode node[SMW_TILES + 1];
 } SmwMaps;
 void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
-                   int w, uint32_t* px, SmwMaps* out);
+                   int w, int viewH, uint32_t* px, SmwMaps* out); /* viewH: the maps' view, each world a page of it */
 
 /* SMW-7: the arrow that says the maps scroll on, the game's own overworld scroll arrow: 16 x 16, down or up */
 void smw_draw_arrow(const Smw* s, uint32_t* px16x16, bool down);

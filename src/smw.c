@@ -1566,7 +1566,7 @@ static int path_links(const Smw* s, const uint8_t* wram, int start, const int* t
 
 #define TURNED_REGION 0 /* SMW-5: World 1, laid out on its side */
 void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram,
-                   int w, uint32_t* px, SmwMaps* out) {
+                   int w, int viewH, uint32_t* px, SmwMaps* out) {
 	memset(out, 0, sizeof *out);
 	out->curTop = -1, out->marioX = out->marioY = -1;
 	const SmwLevel* here = by_translevel(s, st->translevel);
@@ -1856,21 +1856,24 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	}
 	/* (the worlds in their numbers' order; the page rests on Mario's: rest in game_smw.c) */
 	/* flowed into rows, a wide panel on a row of its own */
-	/* the rows (the owner, Dec 3, 2026): the totals on their own, then the
-	 * worlds two to a row where two fit, else one; each row in the middle */
+	/* the rows (the owner, Dec 3, 2026): the totals, then each world, one
+	 * to a row, in the middle; a scroll comes to rest on one (game_smw.c) */
 	int y = 4;
 	bool wideAt[MAXI];
 	for (int i = 0; i < ni; ++i) wideAt[i] = it[i].region >= 0 && it[i].x;
 	for (int i = 0; i < ni;) {
 		int n2 = 1;
-		if (it[i].region >= 0 && i + 1 < ni && it[i].w + 8 + it[i + 1].w <= w - 32) n2 = 2;
 		int rowW = it[i].w + (n2 == 2 ? 8 + it[i + 1].w : 0), x = (w - rowW) / 2, rowH = 0;
-		if (out->nRows < 16) out->rowTop[out->nRows++] = y;
+		for (int j = i; j < i + n2; ++j) rowH = MAX_(rowH, it[j].h);
+		/* (a page each: the view's height, the panel in its middle, so a
+		 * world framed is the only one on the screen) */
+		int slot = MAX_(rowH, viewH - 8), py = y + (slot - rowH) / 2;
 		for (int j = i; j < i + n2; ++j) {
-			it[j].x = x, it[j].y = y;
-			x += it[j].w + 8, rowH = MAX_(rowH, it[j].h);
+			it[j].x = x, it[j].y = py;
+			x += it[j].w + 8;
 		}
-		y += rowH + 8, i += n2;
+		if (out->nRows < 16) out->rowTop[out->nRows] = py, out->rowH[out->nRows++] = rowH;
+		y += slot + 8, i += n2;
 	}
 	out->h = y;
 	for (int i = 0; i < ni; ++i) {

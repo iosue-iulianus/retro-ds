@@ -280,9 +280,9 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 	uint32_t* px = malloc((size_t) W * (size_t) H * 4);
 	smw_draw_page(smw, W, H, &st, &look, v, w, px);
 	SmwMaps m;
-	smw_draw_maps(smw, rows, nr, &st, &look, v, w, W, NULL, &m);
+	smw_draw_maps(smw, rows, nr, &st, &look, v, w, W, H - SMW_MAPS_Y, NULL, &m);
 	uint32_t* strip = malloc((size_t) W * (size_t) m.h * 4);
-	smw_draw_maps(smw, rows, nr, &st, &look, v, w, W, strip, &m);
+	smw_draw_maps(smw, rows, nr, &st, &look, v, w, W, H - SMW_MAPS_Y, strip, &m);
 	for (int i = 0; i < m.nNodes; ++i) printf("smw node %02X at %d,%d\n", m.node[i].translevel, m.node[i].x, m.node[i].y);
 	/* the maps at rest: the map Mario is on in view */
 	int view = H - SMW_MAPS_Y, top = 0;
