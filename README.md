@@ -100,7 +100,7 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 
 Any other SNES or PlayStation game plays on one screen with its logo on the other, and so do other regional releases of the games above. The launcher keeps your last-played game up top so you can jump right back in.
 
-Tap the game screen or press HOME for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2), fast forward (R2) and patches applied as the game loads (IPS, UPS, BPS, xdelta).
+Tap the game screen or press HOME for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save Clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2), fast forward (R2) and patches applied as the game loads (IPS, UPS, BPS, xdelta).
 
 # Move your saves to real hardware
 
