@@ -78,7 +78,14 @@ static ANativeWindow* vwin;
 static EGLDisplay vdpy = EGL_NO_DISPLAY;
 static EGLSurface vsurf = EGL_NO_SURFACE;
 static EGLContext vctx = EGL_NO_CONTEXT; /* the encoder's own, sharing SDL's textures */
-static volatile int vOut, vErr;         /* the video encoder's frames out, and its last error (the log) */
+static volatile int vOut, vErr;
+/* the encoder is made on a thread of its own (about 100 ms on the Duo: a
+ * hitch on the game's thread): 0 nothing, 1 being made, 2 made, 3 failed */
+static pthread_t maker;
+static volatile int makeState;
+static AMediaCodec* madeEnc;
+static ANativeWindow* madeWin;
+static int makeW, makeH, makeFullW, makeFullH, makeN, makeLW[MAX_SCREENS], makeLH[MAX_SCREENS];         /* the video encoder's frames out, and its last error (the log) */
 static int encW, encH, fullW, fullH, layoutN, layoutW[MAX_SCREENS], layoutH[MAX_SCREENS];
 static PFNEGLPRESENTATIONTIMEANDROIDPROC presentTime;
 static pthread_t drainer;
@@ -293,6 +300,7 @@ void clip_stop(void) {
 		saverOn = false;
 	}
 	drain_stop();
+	make_end();
 	video_stop();
 	if (aenc) {
 		AMediaCodec_stop(aenc);
@@ -467,45 +475,77 @@ static EGLConfig recordable_config(EGLDisplay d) {
 	return list[0];
 }
 
-/* the video encoder, for n screens of these sizes, with a context of its
- * own for its surface (sharing the screens' copies with SDL's, current here) */
-static bool video_start(int n) {
+/* the encoder, on the maker thread: makeW x makeH */
+static void* make_encoder(void* arg) {
+	(void) arg;
+	AMediaCodec* c = AMediaCodec_createEncoderByType("video/avc");
+	ANativeWindow* win = NULL;
+	media_status_t st = AMEDIA_ERROR_UNKNOWN;
+	const char* step = "no H.264 encoder";
+	if (c) {
+		AMediaFormat* f = AMediaFormat_new();
+		AMediaFormat_setString(f, AMEDIAFORMAT_KEY_MIME, "video/avc");
+		AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_WIDTH, makeW);
+		AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_HEIGHT, makeH);
+		AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_BIT_RATE, VIDEO_BITRATE(fps));
+		AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_FRAME_RATE, fps);
+		AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_I_FRAME_INTERVAL, 1);
+		AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_COLOR_FORMAT, COLOR_SURFACE);
+		st = AMediaCodec_configure(c, f, NULL, NULL, AMEDIACODEC_CONFIGURE_FLAG_ENCODE);
+		AMediaFormat_delete(f);
+		step = "it won't take the size";
+		if (st == AMEDIA_OK) st = AMediaCodec_createInputSurface(c, &win), step = "no input surface";
+		if (st == AMEDIA_OK && win) st = AMediaCodec_start(c), step = "it won't start";
+	}
+	if (!c || st != AMEDIA_OK || !win) {
+		fprintf(stderr, "clips: the H.264 encoder at %dx%d: %s (%d)\n", makeW, makeH, step, (int) st);
+		if (win) ANativeWindow_release(win);
+		if (c) AMediaCodec_delete(c);
+		makeState = 3;
+		return NULL;
+	}
+	madeEnc = c, madeWin = win;
+	makeState = 2;
+	return NULL;
+}
+
+/* the encoder for n screens of these sizes starts being made */
+static void make_start(int n) {
 	int W = 0, H = 0;
 	for (int i = 0; i < n; ++i) {
 		if (texW[i] > W) W = texW[i];
 		H += texH[i];
+		makeLW[i] = texW[i], makeLH[i] = texH[i];
 	}
 	if (n > 1) H += CLIP_BAND * (n - 1);
 	/* (two thirds of the Duo's 1920 x 2064: 1280 x 1376) */
 	double k = H > 1500 ? 2.0 / 3.0 : 1.0;
-	int w = (int) (W * k + 1) / 2 * 2, h = (int) (H * k + 1) / 2 * 2;
-	venc = AMediaCodec_createEncoderByType("video/avc");
-	if (!venc) {
-		fprintf(stderr, "clips: no H.264 encoder\n");
-		return false;
+	makeW = (int) (W * k + 1) / 2 * 2, makeH = (int) (H * k + 1) / 2 * 2;
+	makeFullW = W, makeFullH = H, makeN = n;
+	madeEnc = NULL, madeWin = NULL;
+	makeState = 1;
+	if (pthread_create(&maker, NULL, make_encoder, NULL) != 0) makeState = 3;
+}
+
+/* the maker thread done with: its encoder (if any) put away */
+static void make_end(void) {
+	if (makeState) pthread_join(maker, NULL);
+	if (madeWin) ANativeWindow_release(madeWin);
+	if (madeEnc) {
+		AMediaCodec_stop(madeEnc);
+		AMediaCodec_delete(madeEnc);
 	}
-	AMediaFormat* f = AMediaFormat_new();
-	AMediaFormat_setString(f, AMEDIAFORMAT_KEY_MIME, "video/avc");
-	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_WIDTH, w);
-	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_HEIGHT, h);
-	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_BIT_RATE, VIDEO_BITRATE(fps));
-	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_FRAME_RATE, fps);
-	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_I_FRAME_INTERVAL, 1);
-	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_COLOR_FORMAT, COLOR_SURFACE);
-	media_status_t st = AMediaCodec_configure(venc, f, NULL, NULL, AMEDIACODEC_CONFIGURE_FLAG_ENCODE);
-	AMediaFormat_delete(f);
-	if (st != AMEDIA_OK) {
-		fprintf(stderr, "clips: the H.264 encoder won't take %dx%d (%d)\n", w, h, (int) st);
-		return false;
-	}
-	if ((st = AMediaCodec_createInputSurface(venc, &vwin)) != AMEDIA_OK || !vwin) {
-		fprintf(stderr, "clips: no input surface from the encoder (%d)\n", (int) st);
-		return false;
-	}
-	if ((st = AMediaCodec_start(venc)) != AMEDIA_OK) {
-		fprintf(stderr, "clips: the encoder won't start (%d)\n", (int) st);
-		return false;
-	}
+	madeEnc = NULL, madeWin = NULL;
+	makeState = 0;
+}
+
+/* on the game's thread, the encoder made: its surface with a context of
+ * its own (sharing the screens' copies with SDL's, current here) */
+static bool video_start(void) {
+	pthread_join(maker, NULL);
+	venc = madeEnc, vwin = madeWin;
+	madeEnc = NULL, madeWin = NULL;
+	makeState = 0;
 	vdpy = eglGetCurrentDisplay();
 	EGLContext c = eglGetCurrentContext();
 	EGLSurface d0 = eglGetCurrentSurface(EGL_DRAW), r0 = eglGetCurrentSurface(EGL_READ);
@@ -531,10 +571,10 @@ static bool video_start(int n) {
 		return false;
 	}
 	if (!presentTime) presentTime = (PFNEGLPRESENTATIONTIMEANDROIDPROC) eglGetProcAddress("eglPresentationTimeANDROID");
-	encW = w, encH = h, fullW = W, fullH = H, layoutN = n;
-	for (int i = 0; i < n; ++i) layoutW[i] = texW[i], layoutH[i] = texH[i];
+	encW = makeW, encH = makeH, fullW = makeFullW, fullH = makeFullH, layoutN = makeN;
+	for (int i = 0; i < makeN; ++i) layoutW[i] = makeLW[i], layoutH[i] = makeLH[i];
 	vOut = 0, vErr = 0;
-	fprintf(stderr, "clips: %d screen%s, %dx%d at %d fps\n", n, n > 1 ? "s" : "", w, h, fps);
+	fprintf(stderr, "clips: %d screen%s, %dx%d at %d fps\n", makeN, makeN > 1 ? "s" : "", encW, encH, fps);
 	return true;
 }
 
@@ -559,24 +599,38 @@ void clip_compose(int n) {
 	bool same = layoutN == n;
 	for (int i = 0; same && i < n; ++i) same = layoutW[i] == texW[i] && layoutH[i] == texH[i];
 	if (!same) {
-		/* (a new size: the clip so far can't go on in it; the drain thread
+		/* (a new size: the clip so far can't go on in it. The encoder is made
+		 * on a thread of its own, no clip frames meanwhile; the drain thread
 		 * stopped while the encoder changes) */
-		drain_stop();
-		video_stop();
-		pthread_mutex_lock(&lock);
-		track_free(&tracks[0]);
-		track_free(&tracks[1]);
-		if (formats[0]) AMediaFormat_delete(formats[0]);
-		formats[0] = NULL;
-		pthread_mutex_unlock(&lock);
-		bool ok = video_start(n); /* (its program made in its own context) */
-		if (!ok) video_stop();
-		drain_start();
+		if (makeState == 0) {
+			drain_stop();
+			video_stop();
+			pthread_mutex_lock(&lock);
+			track_free(&tracks[0]);
+			track_free(&tracks[1]);
+			if (formats[0]) AMediaFormat_delete(formats[0]);
+			formats[0] = NULL;
+			pthread_mutex_unlock(&lock);
+			drain_start();
+			make_start(n);
+			return;
+		}
+		if (makeState == 1) return;
+		bool ok = makeState == 2;
+		if (ok) {
+			drain_stop();
+			ok = video_start(); /* (its program made in its own context) */
+			if (!ok) video_stop();
+			drain_start();
+		} else {
+			make_end();
+		}
 		if (!ok) {
 			failed = true;
 			fprintf(stderr, "clips: off for this game\n");
 			return;
 		}
+		return; /* (the first frame next time) */
 	}
 	int64_t t0 = now_ns();
 	EGLContext c = eglGetCurrentContext();

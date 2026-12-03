@@ -491,13 +491,21 @@ static int itemRow[PAGE_ITEMS], itemSide[PAGE_ITEMS], nMenuRows;
 static bool half_item(int item) {
 	return item == M_RESUME || item == M_RESTART || item == M_SAVE || item == M_LOAD || item == M_AUTOSAVE || item == M_AUTOLOAD || item == M_REWIND || item == M_FF ||
 	       item == M_COLOR || item == M_GHOST || item == M_CHEATS || item == M_PATCHES || item == M_SHOT || item == M_BUG ||
-	       item == M_LIBRARY || item == M_EXIT;
+	       item == M_LIBRARY || item == M_EXIT || item == M_ACH || item == M_CLIP;
 }
 /* Save State / Load State and Close Game / Close RetroDS are big: their row
  * is TALL_ROW times as tall as the others */
 #define TALL_ROW 1.75f
 static bool tall_item(int item) {
 	return item == M_SAVE || item == M_LOAD || item == M_LIBRARY || item == M_EXIT;
+}
+/* Achievements and Save Clip share a row only with each other: with one of
+ * them away, the other takes the row (the owner's pairs, Dec 3, 2026:
+ * Cheats | Take Screenshot, Achievements | Save Clip, Close Game | Close RetroDS) */
+static bool pair_items(int a, int b) {
+	bool ca = a == M_ACH || a == M_CLIP, cb = b == M_ACH || b == M_CLIP;
+	if (ca != cb) return false;
+	return (half_item(a) && half_item(b)) || (tall_item(a) && tall_item(b));
 }
 static int item_span(int item) {
 	(void) item;
@@ -507,7 +515,7 @@ static int item_span(int item) {
 static int layout_rows(const int* items, int n, int* row, int* side) {
 	int rows = 0;
 	for (int i = 0; i < n; ++i) {
-		bool both = i + 1 < n && ((half_item(items[i]) && half_item(items[i + 1])) || (tall_item(items[i]) && tall_item(items[i + 1])));
+		bool both = i + 1 < n && pair_items(items[i], items[i + 1]);
 		if (both) {
 			row[i] = row[i + 1] = rows;
 			rows += item_span(items[i]);
@@ -5476,13 +5484,14 @@ static void take_screenshot(void) {
 	ui_osd(ok ? "Screenshot saved" : "Screenshot failed");
 }
 
-/* Save Clip on the Game page, after Take Screenshot, while clips are on */
+/* Save Clip on the Game page, after Achievements (or Take Screenshot), while clips are on */
 static void clip_item(void) {
 	int* p = pages[PG_GAME];
 	int n = pageLen[PG_GAME], at = -1, shot = -1;
 	for (int i = 0; i < n; ++i) {
 		if (p[i] == M_CLIP) at = i;
-		if (p[i] == M_SHOT) shot = i;
+		if (p[i] == M_SHOT && shot < 0) shot = i;
+		if (p[i] == M_ACH) shot = i;
 	}
 	bool want = clip_available() && cfg->clipSeconds > 0;
 	if (want && at < 0 && shot >= 0 && n < PAGE_ITEMS) {
