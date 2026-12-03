@@ -161,7 +161,9 @@ static void push(int track, const uint8_t* data, const AMediaCodecBufferInfo* in
 	}
 	t->p[t->n++] = (Pkt) { info->presentationTimeUs, info->flags, (uint32_t) info->size, copy };
 	prune();
+	bool first = track == 0 && t->n == 1 && !(info->flags & 0x8000);
 	pthread_mutex_unlock(&lock);
+	if (first) fprintf(stderr, "clips: the encoder's first frame (%d bytes)\n", info->size);
 }
 
 /* ---------------------------------------------------------------- the encoders' output */
@@ -184,14 +186,36 @@ static void drain_one(AMediaCodec* c, int track, int64_t timeoutUs) {
 	AMediaCodec_releaseOutputBuffer(c, (size_t) i, false);
 }
 
+/* The thread that takes what the encoders have made. venc and aenc only
+ * change while it's stopped (drain_stop, drain_start): it reads them once.
+ * (Dec 3, 2026: started before the video encoder existed and reading the
+ * global unguarded, it never saw it; the encoder filled up and the game
+ * froze handing it the next frame.) */
 static void* drain(void* arg) {
 	(void) arg;
+	AMediaCodec* v = venc;
+	AMediaCodec* a = aenc;
 	while (draining) {
-		if (venc) drain_one(venc, 0, 5000);
-		if (aenc) drain_one(aenc, 1, venc ? 0 : 5000);
-		if (!venc && !aenc) usleep(5000);
+		if (v) drain_one(v, 0, 5000);
+		if (a) drain_one(a, 1, v ? 0 : 5000);
+		if (!v && !a) usleep(5000);
 	}
 	return NULL;
+}
+
+static void drain_start(void) {
+	if (draining) return;
+	draining = true;
+	if (pthread_create(&drainer, NULL, drain, NULL) != 0) {
+		draining = false;
+		failed = true;
+	}
+}
+
+static void drain_stop(void) {
+	if (!draining) return;
+	draining = false;
+	pthread_join(drainer, NULL);
 }
 
 /* ---------------------------------------------------------------- start, stop */
@@ -226,11 +250,7 @@ void clip_start(int seconds, int rate) {
 	pendN = 0;
 	for (int i = 0; i < MAX_SCREENS; ++i) stale[i] = true;
 	aenc = rate > 0 ? audio_encoder(rate) : NULL;
-	draining = true;
-	if (pthread_create(&drainer, NULL, drain, NULL) != 0) {
-		draining = false;
-		failed = true;
-	}
+	drain_start();
 	fprintf(stderr, "clips: keeping the last %d s%s\n", seconds, aenc ? ", with the sound" : "");
 }
 
@@ -256,10 +276,7 @@ void clip_stop(void) {
 		pthread_join(saver, NULL);
 		saverOn = false;
 	}
-	if (draining) {
-		draining = false;
-		pthread_join(drainer, NULL);
-	}
+	drain_stop();
 	video_stop();
 	if (aenc) {
 		AMediaCodec_stop(aenc);
@@ -492,6 +509,9 @@ static bool video_start(int n) {
 		if (vsurf != EGL_NO_SURFACE && !eglMakeCurrent(vdpy, vsurf, vsurf, c)) {
 			eglDestroySurface(vdpy, vsurf);
 			vsurf = EGL_NO_SURFACE;
+		} else if (vsurf != EGL_NO_SURFACE) {
+			/* (never waits for the encoder: a frame it isn't ready for is dropped, not waited on) */
+			eglSwapInterval(vdpy, 0);
 		}
 		eglMakeCurrent(vdpy, d0, r0, c);
 	}
@@ -527,7 +547,9 @@ void clip_compose(int n) {
 	bool same = layoutN == n;
 	for (int i = 0; same && i < n; ++i) same = layoutW[i] == texW[i] && layoutH[i] == texH[i];
 	if (!same) {
-		/* (a new size: the clip so far can't go on in it) */
+		/* (a new size: the clip so far can't go on in it; the drain thread
+		 * stopped while the encoder changes) */
+		drain_stop();
 		video_stop();
 		pthread_mutex_lock(&lock);
 		track_free(&tracks[0]);
@@ -535,8 +557,10 @@ void clip_compose(int n) {
 		if (formats[0]) AMediaFormat_delete(formats[0]);
 		formats[0] = NULL;
 		pthread_mutex_unlock(&lock);
-		if (!program() || !video_start(n)) {
-			video_stop();
+		bool ok = program() && video_start(n);
+		if (!ok) video_stop();
+		drain_start();
+		if (!ok) {
 			failed = true;
 			fprintf(stderr, "clips: off for this game\n");
 			return;
