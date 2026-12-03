@@ -25,7 +25,11 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **RetroAchievements** on the Super Nintendo read the wrong memory
   above the first 32 KB, so achievements that watch it could misfire or
   never unlock. It now reads the game's memory as RetroAchievements
-  expects. (PlayStation games aren't recognised for achievements yet.)
+  expects.
+- **RetroAchievements on the PlayStation:** discs are now recognised
+  (Symphony of the Night has its achievements), and read the game's
+  memory as RetroAchievements expects. RetroDS plays in casual mode
+  (softcore) only.
 - Translations: the new settings, and a few older lines that were still
   in English.
 

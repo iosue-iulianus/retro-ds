@@ -103,8 +103,9 @@ no game uses the first, the second was never built. How sessions apply it:
 - **Rule first, then code.** A change to what a game shows starts with
   its rules in `docs/games/<game>.md`, in the player's terms; then the
   code, then the tests.
-- **Writes to the live game** are listed per game, made between frames,
-  and disabled in RetroAchievements hardcore.
+- **Writes to the live game** are listed per game and made between
+  frames. RetroAchievements plays casual (softcore) only: hardcore is out
+  of scope (the owner, Dec 3, 2026), so nothing is locked for it.
 - **When unsure, show less,** and say what you couldn't do (changelog,
   release notes).
 - **Keep changes small enough to test.** Every change ends with a test
