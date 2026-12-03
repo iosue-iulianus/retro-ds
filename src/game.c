@@ -588,6 +588,27 @@ static bool confirm_item(int item) {
 	return item == M_RESTART || item == M_LIBRARY || item == M_EXIT;
 }
 static bool menuOpen;
+/* The card after a screenshot or a clip saved from the menu (the owner,
+ * Dec 3, 2026): its picture (a clip's: what was on the screens as it was
+ * saved, its last moment) and Delete / Save / Share, on the game screen with
+ * the game paused (it's a state of the open menu), by touch or the pad: X
+ * Delete, B Save, A Share. Captures asked for from outside (remote_capture)
+ * get no card. */
+static struct {
+	bool open, video;
+	char path[1400];
+	int w, h;
+	double seconds;
+	SDL_Texture* tex[2];
+} card;
+static unsigned char* cardPx; /* the picture waiting for its card (half size, RGBA) */
+static int cardPxW, cardPxH;
+static bool shotCard, clipCard, clipPreview; /* a card wanted for this screenshot / clip; the clip's picture to take */
+static void draw_card(int scr);
+static void card_tap(int scr, int x, int y);
+static void card_act(int which);
+static void card_close(void);
+static void card_open(const char* path, bool video, double seconds);
 static int menuSel;
 static int menuPressed = -1;      /* item under a finger that went down in the menu */
 static bool ignorePointerUp;      /* the tap that opened the menu */
@@ -3082,6 +3103,11 @@ static void draw_menu(void) {
 	float px = ui_px(scr);
 	int cap = px * 11 / 2;   /* Futura capital height */
 	int rad = px * 3;        /* box corner radius */
+	if (card.open) {
+		draw_card(scr);
+		if (nScreens > 1) draw_paused_label(ui_other_screen());
+		return;
+	}
 	if (achOpen) {
 		cap = menu_geom(scr).cap;
 		rad = menu_geom(scr).rad;
@@ -4900,7 +4926,7 @@ static int small_text_px(int s, int gap) {
 /* Messages ("RESUMED", "STATE SAVED"...): bottom left of the touchscreen (the
  * bottom screen), in the band below the picture, at the FPS counter's size. */
 static bool shotPending; /* Take Screenshot: capture the next frame drawn */
-static void save_clip(void);
+static bool save_clip(void);
 static void clip_item(void);
 
 static void draw_osd(void) {
@@ -5373,10 +5399,11 @@ static bool activate(int item, enum GameExit* exitTo) {
 	case M_SHOT:
 		menuOpen = false; /* taken from the next frame, without the menu */
 		shotPending = true;
+		shotCard = true;
 		break;
 	case M_CLIP:
 		menuOpen = false;
-		save_clip();
+		if (save_clip()) clipCard = clipPreview = true; /* (its picture from the next frame, without the menu) */
 		break;
 	case M_ACH:
 		ra_list_open();
@@ -5459,6 +5486,93 @@ static bool activate(int item, enum GameExit* exitTo) {
 	return false;
 }
 
+static void card_close(void) {
+	for (int v = 0; v < 2; ++v) {
+		if (card.tex[v]) SDL_DestroyTexture(card.tex[v]);
+		card.tex[v] = NULL;
+	}
+	card.open = false;
+}
+
+/* the card for a file just written, with the picture waiting in cardPx */
+static void card_open(const char* path, bool video, double seconds) {
+	card_close();
+	if (!cardPx) return;
+	snprintf(card.path, sizeof(card.path), "%s", path);
+	card.video = video, card.seconds = seconds, card.w = cardPxW, card.h = cardPxH;
+	for (int v = 0; v < nViews; ++v) {
+		card.tex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC, card.w, card.h);
+		if (card.tex[v]) SDL_UpdateTexture(card.tex[v], NULL, cardPx, card.w * 4);
+	}
+	free(cardPx);
+	cardPx = NULL;
+	card.open = true;
+	menuOpen = true; /* (the game paused while it's up) */
+}
+
+/* the card's parts on screen scr: the panel, the picture, the buttons (Delete, Save, Share) */
+static int card_rects(int scr, SDL_Rect* panel, SDL_Rect* pic, SDL_Rect* btn) {
+	SDL_Rect r = screens[scr].rect;
+	MenuGeom g = menu_geom(scr);
+	int n = 2;
+#ifdef __ANDROID__
+	n = 3; /* (Share: Android's share sheet) */
+#endif
+	*panel = (SDL_Rect) { g.margin, g.margin, r.w - 2 * g.margin, r.h - 2 * g.margin };
+	int by = panel->y + panel->h - g.pad - g.h;
+	int bw = (panel->w - 2 * g.pad - (n - 1) * g.gap) / n;
+	for (int i = 0; i < n; ++i) btn[i] = (SDL_Rect) { panel->x + g.pad + i * (bw + g.gap), by, bw, g.h };
+	int top = panel->y + g.pad + g.h * 7 / 10 + g.gap;
+	*pic = (SDL_Rect) { panel->x + g.pad, top, panel->w - 2 * g.pad, by - g.gap - top };
+	return n;
+}
+
+static void draw_card(int scr) {
+	SDL_Rect panel, pic, btn[3];
+	int n = card_rects(scr, &panel, &pic, btn);
+	MenuGeom g = menu_geom(scr);
+	ui_fill_round(scr, panel, (SDL_Color) { 24, 24, 30, 255 }, g.rad);
+	char title[96];
+	if (card.video) snprintf(title, sizeof(title), "%s  %d:%02d", tr("Clip saved"), (int) (card.seconds + 0.5) / 60, (int) (card.seconds + 0.5) % 60);
+	else snprintf(title, sizeof(title), "%s", tr("Screenshot saved"));
+	ui_label(scr, panel.x + panel.w / 2, panel.y + g.pad + g.h * 7 / 20, g.cap, title, C_TEXT);
+	ui_image(scr, card.tex, card.w, card.h, "fit", &pic);
+	static const char* const labels[3] = { N_("Delete (X)"), N_("Save (B)"), N_("Share (A)") };
+	for (int i = 0; i < n; ++i) {
+		ui_key(scr, btn[i], g.rad, i == 1 ? KEY_SEL : KEY_PLAIN);
+		ui_label(scr, btn[i].x + btn[i].w / 2, btn[i].y + btn[i].h / 2, g.cap, labels[i], C_TEXT);
+	}
+}
+
+/* 0 Delete, 1 Save (it's saved already: the card goes), 2 Share */
+static void card_act(int which) {
+	const char* mime = card.video ? "video/mp4" : "image/png";
+	if (which == 0) {
+		bool gone = unlink(card.path) == 0;
+#ifdef __ANDROID__
+		if (gone) android_media_scan(card.path, mime); /* (the gallery forgets it) */
+#endif
+		fprintf(stderr, "card: %s %s\n", gone ? "deleted" : "couldn't delete", card.path);
+		ui_osd(gone ? (card.video ? "Clip deleted" : "Screenshot deleted") : "Couldn't delete it");
+	} else if (which == 2) {
+#ifdef __ANDROID__
+		android_share(card.path, mime);
+#endif
+	}
+	(void) mime;
+	card_close();
+	menuOpen = false;
+}
+
+static void card_tap(int scr, int x, int y) {
+	SDL_Rect panel, pic, btn[3];
+	int n = card_rects(scr, &panel, &pic, btn);
+	SDL_Point pt = { x, y };
+	for (int i = 0; i < n; ++i) {
+		if (SDL_PointInRect(&pt, &btn[i])) card_act(i);
+	}
+}
+
 /* Saves what's on the screens now (before ui_present) as
  * <screenshot_dir>/<game>-YYYYMMDD-HHMMSS.png, screens stacked top to bottom. */
 static void take_screenshot(void) {
@@ -5477,11 +5591,15 @@ static void take_screenshot(void) {
 	strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &tmv);
 	snprintf(path, sizeof(path), "%s/%s-%s.png", dir, gp.base, stamp);
 	for (int n = 2; file_exists(path) && n < 100; ++n) snprintf(path, sizeof(path), "%s/%s-%s-%d.png", dir, gp.base, stamp, n);
-	bool ok = ui_screenshot_stacked(path);
+	free(cardPx);
+	cardPx = NULL;
+	bool ok = ui_screenshot_stacked_keep(path, shotCard ? &cardPx : NULL, &cardPxW, &cardPxH);
 #ifdef __ANDROID__
 	if (ok) android_media_scan(path, "image/png"); /* (the gallery shows it) */
 #endif
-	ui_osd(ok ? "Screenshot saved" : "Screenshot failed");
+	if (ok && shotCard && cardPx) card_open(path, false, 0);
+	else ui_osd(ok ? "Screenshot saved" : "Screenshot failed");
+	shotCard = false;
 }
 
 /* Save Clip on the Game page, after Achievements (or Take Screenshot), while clips are on */
@@ -5507,7 +5625,7 @@ static void clip_item(void) {
 /* Save Clip (issue #28): the last seconds of play, written on a thread of
  * clip.c's own as <Pictures/RetroDS>/<game>-YYYYMMDD-HHMMSS.mp4; the message
  * when it's done comes from the loop (clip_poll). */
-static void save_clip(void) {
+static bool save_clip(void) {
 	char dir[600], path[1400];
 #ifdef __ANDROID__
 	if (!android_media_dir(true, dir, sizeof(dir)))
@@ -5523,7 +5641,9 @@ static void save_clip(void) {
 	strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &tmv);
 	snprintf(path, sizeof(path), "%s/%s-%s.mp4", dir, gp.base, stamp);
 	for (int n = 2; file_exists(path) && n < 100; ++n) snprintf(path, sizeof(path), "%s/%s-%s-%d.mp4", dir, gp.base, stamp, n);
-	ui_osd(clip_save(path) ? "Saving the clip..." : "No clip to save yet");
+	bool started = clip_save(path);
+	ui_osd(started ? "Saving the clip..." : "No clip to save yet");
+	return started;
 }
 
 /* Captures asked for from outside (scripts/duo-capture.sh, over adb): a
@@ -6141,6 +6261,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				continue;
 			}
 			if (p.screen != ui_touch_screen()) continue;
+			if (card.open) {
+				if (p.kind == 2) card_tap(p.screen, p.x, p.y);
+				ignorePointerUp = false;
+				continue;
+			}
 			if (achOpen) {
 				if (p.kind == 1) {
 					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
@@ -6430,7 +6555,13 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		if (done) break;
 
-		if (menuOpen && achOpen) {
+		if (menuOpen && card.open) {
+			if (btn_pressed(B_X)) card_act(0);
+			else if (btn_pressed(B_B) || btn_pressed(B_START)) card_act(1);
+#ifdef __ANDROID__
+			else if (btn_pressed(B_A)) card_act(2);
+#endif
+		} else if (menuOpen && achOpen) {
 			int scr = ui_touch_screen();
 			static int held[2];
 			for (int k = 0; k < 2; ++k) {
@@ -6999,10 +7130,21 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				shotPending = false;
 				take_screenshot();
 			}
-			{
-				int saved = clip_poll(NULL, 0);
-				if (saved) ui_osd(saved > 0 ? "Clip saved" : "Clip failed");
+			if (clipPreview) {
+				/* (the clip's card picture: the screens as Save Clip was chosen, without the menu) */
+				clipPreview = false;
+				free(cardPx);
+				cardPx = NULL;
+				ui_screenshot_stacked_keep(NULL, &cardPx, &cardPxW, &cardPxH);
 			}
+			{
+				char clipPath[1400];
+				int saved = clip_poll(clipPath, sizeof(clipPath));
+				if (saved > 0 && clipCard && cardPx) card_open(clipPath, true, clip_saved_seconds());
+				else if (saved) ui_osd(saved > 0 ? "Clip saved" : "Clip failed");
+				if (saved) clipCard = false;
+			}
+			if (card.open && !menuOpen) card_close(); /* (the menu closed some other way) */
 			if (!menuOpen) remote_capture();
 			ra_draw(nScreens > 1 ? 1 - game_screen() : 0); /* after the screenshot: not in it */
 			if (barOpen && !cfg->barPinned && barGesture == G_NONE && SDL_GetTicks() - barSince > 5000) bar_close();

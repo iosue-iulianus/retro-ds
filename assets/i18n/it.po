@@ -2413,3 +2413,21 @@ msgstr "Frame rate delle clip"
 
 msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
 msgstr "60 fps: clip più fluide, file più grandi e più lavoro per il dispositivo mentre giochi."
+
+msgid "Delete (X)"
+msgstr "Elimina (X)"
+
+msgid "Save (B)"
+msgstr "Tieni (B)"
+
+msgid "Share (A)"
+msgstr "Condividi (A)"
+
+msgid "Clip deleted"
+msgstr "Clip eliminata"
+
+msgid "Screenshot deleted"
+msgstr "Screenshot eliminato"
+
+msgid "Couldn't delete it"
+msgstr "Impossibile eliminarlo"

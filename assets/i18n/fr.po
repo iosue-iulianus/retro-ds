@@ -2413,3 +2413,21 @@ msgstr "Fréquence d'images des clips"
 
 msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
 msgstr "60 i/s : des clips plus fluides, des fichiers plus gros et plus de travail pour l'appareil pendant que vous jouez."
+
+msgid "Delete (X)"
+msgstr "Supprimer (X)"
+
+msgid "Save (B)"
+msgstr "Garder (B)"
+
+msgid "Share (A)"
+msgstr "Partager (A)"
+
+msgid "Clip deleted"
+msgstr "Clip supprimé"
+
+msgid "Screenshot deleted"
+msgstr "Capture d'écran supprimée"
+
+msgid "Couldn't delete it"
+msgstr "Impossible de le supprimer"

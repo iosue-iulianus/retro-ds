@@ -468,6 +468,29 @@ public class RetroDsActivity extends SDLActivity {
         MediaScannerConnection.scanFile(getApplicationContext(), new String[] { path }, new String[] { mime }, null);
     }
 
+    /** Called by the native side: Android's share sheet for a screenshot or a
+     * clip just saved (its media store address from a scan, then the sheet). */
+    public void shareMedia(String path, String mime) {
+        MediaScannerConnection.scanFile(getApplicationContext(), new String[] { path }, new String[] { mime }, (p, uri) -> {
+            if (uri == null) {
+                Log.e("RetroDS", "share: no media store entry for " + path);
+                return;
+            }
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mime);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, null);
+            runOnUiThread(() -> {
+                try {
+                    startActivity(chooser);
+                } catch (ActivityNotFoundException e) {
+                    Log.e("RetroDS", "share: nothing to share with");
+                }
+            });
+        });
+    }
+
     /** Called by the native side (game thread): opens Android's folder picker. */
     public void pickRomFolder() {
         runOnUiThread(() -> {

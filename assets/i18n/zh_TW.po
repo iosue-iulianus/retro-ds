@@ -2409,3 +2409,21 @@ msgstr "片段影格率"
 
 msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
 msgstr "60 幀：片段更流暢，但檔案更大，遊玩時裝置的負擔也更重。"
+
+msgid "Delete (X)"
+msgstr "刪除 (X)"
+
+msgid "Save (B)"
+msgstr "儲存 (B)"
+
+msgid "Share (A)"
+msgstr "分享 (A)"
+
+msgid "Clip deleted"
+msgstr "片段已刪除"
+
+msgid "Screenshot deleted"
+msgstr "截圖已刪除"
+
+msgid "Couldn't delete it"
+msgstr "無法刪除"

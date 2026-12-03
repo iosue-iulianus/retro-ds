@@ -16,6 +16,7 @@ void clip_compose(int screens) { (void) screens; }
 void clip_log(int frames, int forced) { (void) frames, (void) forced; }
 bool clip_save(const char* path) { (void) path; return false; }
 int clip_poll(char* path, int size) { (void) path, (void) size; return 0; }
+double clip_saved_seconds(void) { return 0; }
 
 #else
 
@@ -111,6 +112,11 @@ static pthread_t saver;
 static bool saverOn;
 static volatile int saveResult; /* 0 nothing new, 1 written, -1 failed */
 static char savePath[1100];
+static double savedSeconds;
+
+double clip_saved_seconds(void) {
+	return savedSeconds;
+}
 
 bool clip_available(void) {
 	return true;
@@ -771,6 +777,7 @@ static void* save_thread(void* arg) {
 					ok = AMediaMuxer_writeSampleData(m, (size_t) (video ? vi : ai), p->data, &info) == AMEDIA_OK;
 				}
 				if (AMediaMuxer_stop(m) != AMEDIA_OK) ok = false;
+				savedSeconds = v.n ? (v.p[v.n - 1].pts - t0) / 1e6 : 0;
 			}
 			AMediaMuxer_delete(m);
 		}

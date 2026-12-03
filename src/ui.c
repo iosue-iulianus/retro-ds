@@ -2695,6 +2695,11 @@ void ui_screenshot(const char* path) {
 int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
 
 bool ui_screenshot_stacked(const char* pngPath) {
+	return ui_screenshot_stacked_keep(pngPath, NULL, NULL, NULL);
+}
+
+bool ui_screenshot_stacked_keep(const char* pngPath, unsigned char** keep, int* keepW, int* keepH) {
+	if (keep) *keep = NULL;
 	int W = 0, H = 0;
 	for (int i = 0; i < nScreens; ++i) {
 		W = SDL_max(W, screens[i].rect.w);
@@ -2730,8 +2735,21 @@ bool ui_screenshot_stacked(const char* pngPath) {
 		y += r.h;
 	}
 	for (size_t p = 0; ok && p < (size_t) W * H; ++p) img[p * 4 + 3] = 255;
-	if (ok) ok = stbi_write_png(pngPath, W, H, 4, img, W * 4) != 0;
-	fprintf(stderr, "screenshot %dx%d -> %s: %s\n", W, H, pngPath, ok ? "ok" : SDL_GetError());
+	if (ok && pngPath) ok = stbi_write_png(pngPath, W, H, 4, img, W * 4) != 0;
+	if (pngPath) fprintf(stderr, "screenshot %dx%d -> %s: %s\n", W, H, pngPath, ok ? "ok" : SDL_GetError());
+	if (ok && keep) {
+		/* (the card's preview: half the size, each pixel the average of four) */
+		int w = W / 2, h = H / 2;
+		unsigned char* half = malloc((size_t) w * h * 4);
+		for (int y = 0; half && y < h; ++y) {
+			for (int x = 0; x < w; ++x) {
+				const unsigned char* a = img + ((size_t) (2 * y) * W + 2 * x) * 4;
+				const unsigned char* b = a + (size_t) W * 4;
+				for (int c = 0; c < 4; ++c) half[((size_t) y * w + x) * 4 + c] = (unsigned char) ((a[c] + a[4 + c] + b[c] + b[4 + c] + 2) / 4);
+			}
+		}
+		*keep = half, *keepW = w, *keepH = h;
+	}
 	free(img);
 	return ok;
 }

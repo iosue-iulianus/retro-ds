@@ -2413,3 +2413,21 @@ msgstr "Taxa de quadros do clipe"
 
 msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
 msgstr "60 fps: clipes mais suaves, arquivos maiores e mais trabalho para o aparelho enquanto você joga."
+
+msgid "Delete (X)"
+msgstr "Excluir (X)"
+
+msgid "Save (B)"
+msgstr "Salvar (B)"
+
+msgid "Share (A)"
+msgstr "Compartilhar (A)"
+
+msgid "Clip deleted"
+msgstr "Clipe excluído"
+
+msgid "Screenshot deleted"
+msgstr "Captura de tela excluída"
+
+msgid "Couldn't delete it"
+msgstr "Não foi possível excluir"

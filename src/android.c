@@ -429,6 +429,24 @@ void android_media_scan(const char* path, const char* mime) {
 	(*env)->DeleteLocalRef(env, activity);
 }
 
+void android_share(const char* path, const char* mime) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "shareMedia", "(Ljava/lang/String;Ljava/lang/String;)V");
+	jstring jp = (*env)->NewStringUTF(env, path), jm = (*env)->NewStringUTF(env, mime);
+	if (m && jp && jm) (*env)->CallVoidMethod(env, activity, m, jp, jm);
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		fprintf(stderr, "share: failed for %s\n", path);
+	}
+	if (jp) (*env)->DeleteLocalRef(env, jp);
+	if (jm) (*env)->DeleteLocalRef(env, jm);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+}
+
 bool android_media_dir(bool video, char* out, size_t size) {
 	/* screenshots and clips together in Pictures/RetroDS (the owner, Dec 3, 2026) */
 	(void) video;

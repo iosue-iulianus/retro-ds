@@ -50,5 +50,7 @@ void clip_log(int frames, int forced);
 bool clip_save(const char* path);
 /* a save finished since the last call: 1 written, -1 failed, 0 nothing new */
 int clip_poll(char* path, int size);
+/* how long the last clip written is, seconds */
+double clip_saved_seconds(void);
 
 #endif

@@ -2409,3 +2409,21 @@ msgstr "클립 프레임 레이트"
 
 msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
 msgstr "60fps: 클립이 더 부드럽지만 파일이 커지고 플레이하는 동안 기기의 부담이 늘어납니다."
+
+msgid "Delete (X)"
+msgstr "삭제 (X)"
+
+msgid "Save (B)"
+msgstr "저장 (B)"
+
+msgid "Share (A)"
+msgstr "공유 (A)"
+
+msgid "Clip deleted"
+msgstr "클립 삭제됨"
+
+msgid "Screenshot deleted"
+msgstr "스크린샷 삭제됨"
+
+msgid "Couldn't delete it"
+msgstr "삭제할 수 없습니다"
