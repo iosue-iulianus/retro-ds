@@ -177,7 +177,7 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 		}
 		for (int i = 0; i < n; ++i) {
 			const SmwLevel* l = &ls[idx[i]];
-			printf("smw level %02X map %d secret %d name", l->translevel, l->map, l->secret);
+			printf("smw level %02X map %d secret %d coins %d name", l->translevel, l->map, l->secret, l->coins);
 			for (int k = 0; k < l->nameLen; ++k) printf(" %02X", l->name[k]);
 			printf("\n");
 		}
@@ -206,7 +206,7 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 		smw_state(smw, w, &st);
 		smw_set_room(smw, w, &st, -1);
 		SmwLevelLayout l;
-		smw_level_layout(W, H, look.runMeter ? SMW_METER_W : 0, &l);
+		smw_level_layout(W, H, look.runMeter ? SMW_METER_W : 0, st.dragonTotal > st.dragon ? st.dragonTotal : st.dragon, &l);
 		uint32_t* px = malloc((size_t) W * (size_t) H * 4);
 		smw_draw_level(smw, &l, &st, &look, v, w, px);
 		if (look.back == SMW_BACK_GAME) {

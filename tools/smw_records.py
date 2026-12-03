@@ -250,7 +250,11 @@ def levels(rom):
                        and l["event"] + 1 not in used)
         rooms = [] if l["warp"] else rooms_of(rom, l["level"], cache)
         l["rooms"] = rooms
-        l["coins"] = sum(len(r["coins"]) for r in rooms)
+        # (a room that's a copy of another, its coins in the same places, is
+        # counted once: the Ghost Houses' rooms that come round again,
+        # Chocolate Island 1's and Gnarly's other versions of a room)
+        kinds = {(r["screens"], tuple(sorted(r["coins"]))) for r in rooms}
+        l["coins"] = sum(len(k[1]) for k in kinds)
         l["moon"] = any(r["moon"] for r in rooms)
         l["checkpoints"] = any(len(r["checkpoints"]) >= 4 for r in rooms)
         l["midway"] = any(r["midway"] for r in rooms)

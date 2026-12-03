@@ -244,7 +244,7 @@ static void fit(void) {
 	int w = r.w / k, h = r.h / k;
 	if (k == scale && w == pageW && h == pageH && pagePx) return;
 	scale = k, pageW = w, pageH = h;
-	smw_level_layout(w, h, 0, &llay); /* (the run meter's width: mw_tick) */
+	smw_level_layout(w, h, 0, 5, &llay); /* (the run meter's width, the coins: mw_tick) */
 	free(pagePx);
 	pagePx = malloc((size_t) w * (size_t) h * 4);
 	ui_free_image(pageTex);
@@ -541,7 +541,10 @@ void mw_tick(void) {
 		/* SMW-17: the run meter at the status's size (status_place), its width in the page's pixels */
 		StatusPlace sp = status_place();
 		int meterW = look.runMeter ? (SMW_METER_W * sp.sx + scale - 1) / scale : 0;
-		if (meterW != llay.meterW) smw_level_layout(pageW, pageH, meterW, &llay);
+		/* (SMW-8: the level's Dragon Coins, more if more are taken than its
+		 * rooms say: the ones up where Yoshi's Wings go aren't counted) */
+		int coins = SDL_max(now.dragonTotal, now.dragon);
+		if (meterW != llay.meterW || coins != llay.coins) smw_level_layout(pageW, pageH, meterW, coins, &llay);
 	}
 	if (now.translevel != st.translevel && user && now.translevel != userLevel) user = false;
 	/* the page is drawn again when anything it shows changes: the state

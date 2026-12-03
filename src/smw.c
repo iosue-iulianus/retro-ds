@@ -218,6 +218,7 @@ typedef struct {
 	int nExits;
 	uint8_t exits[32];
 	int coins;          /* Dragon Coins (extended object $41) */
+	uint32_t coinSig;   /* where they are (a room that's a copy of another: the same) */
 	int midway, goal;   /* the midway gate ($46) and the goal tape (sprite $7B), tiles along the room; -1 none */
 	int keyhole, sphere; /* the keyhole (sprite $0E), the goal sphere ($4A); -1 none */
 	int swAt, swColour; /* a switch palace's switch ($8A to $8D: green, yellow, blue, red) */
@@ -339,6 +340,7 @@ static void parse_room(const Smw* s, int room, Room* r) {
 			if (r->swAt < 0) r->swAt = along, r->swColour = b3 - 0x8A;
 		} else if (b3 == 0x41) {
 			++r->coins;
+			r->coinSig = (r->coinSig ^ (uint32_t) (along << 5 | (b1 & 0x1F))) * 16777619u;
 		} else if (((b3 >= 0x47 && b3 <= 0x49) || b3 == 0x90) && r->nDoors < SMW_DOORS && !r->vertical) {
 			/* (the ghost house exit, $49, is six tiles wide: its door in the middle) */
 			r->door[r->nDoors++] = (int16_t) (b3 == 0x90 ? along | SMW_BOSS_DOOR : b3 == 0x49 ? along + 2 : along);
@@ -397,6 +399,11 @@ void smw_set_room(const Smw* s, const uint8_t* wram, SmwState* st, int room) {
  * Dragon Coins */
 static bool level_walk(const Smw* s, int first, int* coins) {
 	int todo[64], nTodo = 0, seen[64], nSeen = 0;
+	/* (a room that's a copy of one counted, with its coins in the same
+	 * places: the Ghost Houses' rooms that come round again, Chocolate Island
+	 * 1's and Gnarly's other versions of a room: counted once) */
+	struct { int screens, coins; uint32_t sig; } counted[64];
+	int nCounted = 0;
 	bool ends = false;
 	*coins = 0;
 	todo[nTodo++] = first;
@@ -410,7 +417,11 @@ static bool level_walk(const Smw* s, int first, int* coins) {
 		Room r;
 		parse_room(s, n, &r);
 		ends |= r.ends;
-		*coins += r.coins;
+		bool copy = false;
+		for (int k = 0; k < nCounted && !copy; ++k)
+			copy = counted[k].screens == r.screens && counted[k].coins == r.coins && counted[k].sig == r.coinSig;
+		if (r.coins && !copy && nCounted < 64) counted[nCounted++].screens = r.screens, counted[nCounted - 1].coins = r.coins, counted[nCounted - 1].sig = r.coinSig;
+		if (!copy) *coins += r.coins;
 		for (int e = 0; e < r.nExits && nTodo < 64; ++e) {
 			int dest = r.exits[e];
 			if (r.secondary) dest = rb(s, SEC_EXIT_LOW + (uint32_t) (dest | (first & 0x100)));
@@ -971,7 +982,8 @@ void smw_state(const Smw* s, const uint8_t* wram, SmwState* st) {
 		st->score = (wram[RAM_SCORE + pl * 3] | wram[RAM_SCORE + pl * 3 + 1] << 8 | wram[RAM_SCORE + pl * 3 + 2] << 16) * 10;
 		st->bonus = wram[RAM_BONUS + pl];
 		st->time = (wram[RAM_TIME] % 10) * 100 + (wram[RAM_TIME + 1] % 10) * 10 + wram[RAM_TIME + 2] % 10;
-		st->dragon = wram[RAM_DRAGON] > 5 ? 5 : wram[RAM_DRAGON];
+		st->dragon = wram[RAM_DRAGON] > 16 ? 16 : wram[RAM_DRAGON]; /* (the game counts on past 5, the bar no longer shows it) */
+		st->dragonTotal = l ? l->coins : 5;
 		st->run = wram[RAM_RUN];
 		st->x = wram[0x94] | wram[0x95] << 8;
 		st->y = wram[0x96] | wram[0x97] << 8;
@@ -1878,7 +1890,7 @@ int smw_draw_player(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint
 
 #define LEVEL_H 256 /* the page's pieces from top to bottom */
 
-void smw_level_layout(int w, int h, int meterW, SmwLevelLayout* l) {
+void smw_level_layout(int w, int h, int meterW, int coins, SmwLevelLayout* l) {
 	memset(l, 0, sizeof *l);
 	l->w = w, l->h = h;
 	l->oy = h > LEVEL_H ? (h - LEVEL_H) / 2 : 0;
@@ -1887,9 +1899,13 @@ void smw_level_layout(int w, int h, int meterW, SmwLevelLayout* l) {
 	l->mx = 8, l->pw = (w - 2 * l->mx) / 8 * 8;
 	/* (36: Mario, 32 either side of his middle, still on the page at the start) */
 	l->stripX0 = 36, l->stripX1 = l->mx + l->pw - 64, l->stripY = l->oy + 40 + 52;
-	/* the Dragon Coins' panel: the run meter and the five coins (48 apart)
-	 * together in its middle, a coin's gap between them (SMW-17) */
-	int coins = 4 * 48 + 16, gap = meterW > 0 ? 32 : 0, start = l->mx + l->pw / 2 - (meterW + gap + coins) / 2;
+	/* the Dragon Coins' panel: the run meter and the level's coins (48
+	 * apart, closer if they don't fit) together in its middle, a coin's gap
+	 * between them (SMW-17); no coins, the meter alone */
+	l->coins = coins < 0 ? 0 : coins > 16 ? 16 : coins;
+	int gap = meterW > 0 && l->coins ? 32 : 0, room = l->pw - 32 - meterW - gap;
+	l->coinStep = l->coins > 1 ? MIN_(48, (room - 16) / (l->coins - 1)) : 48;
+	int span = l->coins ? (l->coins - 1) * l->coinStep + 16 : 0, start = l->mx + l->pw / 2 - (meterW + gap + span) / 2;
 	l->meterW = meterW, l->meterCX = start + meterW / 2, l->meterCY = l->oy + 112 + 32;
 	l->coinX = start + meterW + gap;
 }
@@ -2046,8 +2062,8 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 	}
 	/* the Dragon Coins of this visit: the game's own big coin, dark until taken */
 	panel(s, p, mx, oy + 112, pw, 64, look, 1);
-	for (int i = 0; i < 5; ++i) {
-		int cx = l->coinX + i * 48;
+	for (int i = 0; i < l->coins; ++i) {
+		int cx = l->coinX + i * l->coinStep;
 		map16(s, p, MAP16_COMMON, M16_COIN, vram, wram, cx, oy + 128, 1, i >= st->dragon);
 		map16(s, p, MAP16_COMMON, M16_COIN + 1, vram, wram, cx, oy + 144, 1, i >= st->dragon);
 	}

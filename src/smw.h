@@ -53,7 +53,8 @@ typedef struct {
 	bool secretFound;   /* the level's secret exit (if it has one) */
 	bool exitFound;     /* its normal exit */
 	int coins, score, bonus, time; /* as the status bar shows them (score x 10 included) */
-	int dragon;         /* Dragon Coins this visit, 0 to 5 ($1422) */
+	int dragon;         /* Dragon Coins this visit ($1422, on past 5) */
+	int dragonTotal;    /* the level's, as its rooms have them (SMW-8) */
 	int run;            /* the run meter, 0 to $70 ($13E4) */
 	int x, y;           /* Mario in the room, pixels */
 	int screens;        /* the room's length, screens */
@@ -152,11 +153,11 @@ typedef struct {
 	int stripX0, stripX1, stripY;           /* the progress strip's line */
 	int mx, pw;                             /* the panels' left and width (the screen's length, a little in) */
 	int meterW, meterCX, meterCY;           /* SMW-17: the run meter, in the Dragon Coins' panel: its width (0 none), its middle */
-	int coinX;                              /* the first Dragon Coin's left */
+	int coins, coinX, coinStep;             /* the level's Dragon Coins (shown), the first's left, how far apart */
 } SmwLevelLayout;
 /* meterW: the run meter's width as shown, in the page's pixels (0: not shown;
  * SMW_METER_W drawn on the page itself) */
-void smw_level_layout(int w, int h, int meterW, SmwLevelLayout* out);
+void smw_level_layout(int w, int h, int meterW, int coins, SmwLevelLayout* out);
 void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
 /* SMW-10: where smw_draw_player's picture stands on the strip now (before
  * lifting it by its lowest row); false: no strip */

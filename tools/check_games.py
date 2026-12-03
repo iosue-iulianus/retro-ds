@@ -329,7 +329,7 @@ def smw_reference(rom):
 
 def smw_levels(rom, data, out):
     R, ls = smw_reference(rom)
-    want = ["smw level %02X map %d secret %d name%s" % (l["translevel"], l["map"], l["secret"], "".join(" %02X" % t for t in l["name_tiles"]))
+    want = ["smw level %02X map %d secret %d coins %d name%s" % (l["translevel"], l["map"], l["secret"], l["coins"], "".join(" %02X" % t for t in l["name_tiles"]))
             for l in ls]
     got = [x for x in harness(rom, out, ["smw levels"], "smwlevels").splitlines() if x.startswith("smw level")]
     first = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), None)
