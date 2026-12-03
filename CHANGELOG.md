@@ -6,6 +6,16 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## v1.1.0 (not released yet)
 
+**Video clips** (Android): Save Clip, on the menu's Game page, keeps the
+last 15 or 30 seconds you played (both screens and the sound) as a video
+in Movies/RetroDS, where your gallery shows it. Set the length, or turn
+clips off, under Speed and sound.
+
+- **Screenshots** now go to Pictures/RetroDS and show up in your gallery
+  (they were saved in RetroDS/screenshots, which the gallery never saw),
+  with a dark band between the two screens.
+
+
 **Super Mario World** gets its second screen (the USA cartridge).
 
 - **On the overworld:** your exits and switch palaces, and a panel for

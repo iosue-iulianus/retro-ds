@@ -2376,3 +2376,24 @@ msgstr "L1 肩鍵傳給遊戲的按鍵。"
 
 msgid "What the R1 shoulder button gives the game."
 msgstr "R1 肩鍵傳給遊戲的按鍵。"
+
+msgid "Save Clip"
+msgstr "儲存片段"
+
+msgid "Saving the clip..."
+msgstr "正在儲存片段..."
+
+msgid "Clip saved"
+msgstr "片段已儲存"
+
+msgid "Clip failed"
+msgstr "片段儲存失敗"
+
+msgid "No clip to save yet"
+msgstr "還沒有可儲存的片段"
+
+msgid "Video clips"
+msgstr "影片片段"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS."
+msgstr "「儲存片段」會把剛才遊玩的這段時間（兩個螢幕和聲音）儲存到 Movies/RetroDS。"

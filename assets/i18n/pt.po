@@ -2380,3 +2380,24 @@ msgstr "O que o botão de ombro L1 envia ao jogo."
 
 msgid "What the R1 shoulder button gives the game."
 msgstr "O que o botão de ombro R1 envia ao jogo."
+
+msgid "Save Clip"
+msgstr "Salvar clipe"
+
+msgid "Saving the clip..."
+msgstr "Salvando o clipe..."
+
+msgid "Clip saved"
+msgstr "Clipe salvo"
+
+msgid "Clip failed"
+msgstr "Falha ao salvar o clipe"
+
+msgid "No clip to save yet"
+msgstr "Ainda não há clipe para salvar"
+
+msgid "Video clips"
+msgstr "Clipes de vídeo"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS."
+msgstr "\"Salvar clipe\" guarda este tanto do que você acabou de jogar, as duas telas e o som, em Movies/RetroDS."

@@ -23,6 +23,7 @@
 #include "profiles.h"
 #include "patch.h"
 #include "cheats.h"
+#include "clip.h"
 
 #include <pthread.h>
 #include <stdarg.h>
@@ -474,11 +475,11 @@ bool debug;
 
 /* ---------------------------------------------------------------- menu */
 
-enum MenuItem { M_RESUME, M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_SWAP, M_SCALE, M_LCD, M_OVERLAY, M_FPS, M_SAVE, M_LOAD, M_RESTART, M_LIBRARY, M_EXIT, M_FRAMEBUF, M_LOGO, M_MATCH, M_REWIND, M_AUTOSAVE, M_AUTOLOAD, M_BUG, M_SLOT, M_FF, M_COLOR, M_GHOST, M_BUTTONS, M_PIXLOGO, M_UNDO };
+enum MenuItem { M_RESUME, M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_SWAP, M_SCALE, M_LCD, M_OVERLAY, M_FPS, M_SAVE, M_LOAD, M_RESTART, M_LIBRARY, M_EXIT, M_FRAMEBUF, M_LOGO, M_MATCH, M_REWIND, M_AUTOSAVE, M_AUTOLOAD, M_BUG, M_SLOT, M_FF, M_COLOR, M_GHOST, M_BUTTONS, M_PIXLOGO, M_UNDO, M_CLIP };
 static const char* menuLabels[] = {
 	/* title case: drawn in Futura from the built-in images (tools/make_brand.py) */
 	[M_RESUME] = N_("Resume"), [M_SWAP] = N_("Swap Screens"), [M_SAVE] = N_("Save State"), [M_SCALE] = "", [M_LCD] = "", [M_FPS] = "", [M_FRAMEBUF] = "", [M_OVERLAY] = "", [M_LOGO] = "", [M_MATCH] = "", [M_REWIND] = "", [M_RESTART] = N_("Restart Game"),
-	[M_LOAD] = N_("Load State"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_SHOT] = N_("Take Screenshot"), [M_LIBRARY] = N_("Close Game"), [M_EXIT] = N_("Close RetroDS"),
+	[M_LOAD] = N_("Load State"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_SHOT] = N_("Take Screenshot"), [M_CLIP] = N_("Save Clip"), [M_LIBRARY] = N_("Close Game"), [M_EXIT] = N_("Close RetroDS"),
 	[M_AUTOSAVE] = "", [M_AUTOLOAD] = "", [M_BUG] = N_("Submit a Bug Report"), [M_SLOT] = "", [M_FF] = "", [M_COLOR] = "", [M_GHOST] = "", [M_PIXLOGO] = "", [M_UNDO] = "",
 };
 #define PAGE_ITEMS 16 /* buttons on a page */
@@ -4352,6 +4353,7 @@ int game_screen(void) {
  * nobody hears), and presents the game's screen in step with the display
  * (vsync), so each frame gets exactly one refresh. */
 static double frameSec = 1.0 / SNES_FPS_NTSC;
+static int clipRate; /* the sound's rate for video clips (0: none) */
 static double pacedHz;    /* the game's rate when matched to a display (its refresh / pacedEvery), else 0 */
 static int pacedView = -1, pacedEvery = 1; /* the view presented in step, and every how many refreshes */
 static double audioSpeed = 1.0; /* emulated time per real time */
@@ -4890,6 +4892,7 @@ static int small_text_px(int s, int gap) {
 /* Messages ("RESUMED", "STATE SAVED"...): bottom left of the touchscreen (the
  * bottom screen), in the band below the picture, at the FPS counter's size. */
 static bool shotPending; /* Take Screenshot: capture the next frame drawn */
+static void save_clip(void);
 
 static void draw_osd(void) {
 	const char* osd = ui_osd_text();
@@ -5198,6 +5201,8 @@ static void setting_applied(const Setting* st) {
 		pacing_update();
 	} else if (!strcmp(k, "rewind") || !strcmp(k, "rewind_seconds")) {
 		rewind_setup();
+	} else if (!strcmp(k, "clip_seconds")) {
+		clip_start(cfg->clipSeconds, clipRate); /* (what was kept so far goes) */
 	} else if (!strcmp(k, "custom_logos")) {
 		logo_refresh();
 	} else if (!strncmp(k, "button_", 7)) {
@@ -5359,6 +5364,10 @@ static bool activate(int item, enum GameExit* exitTo) {
 		menuOpen = false; /* taken from the next frame, without the menu */
 		shotPending = true;
 		break;
+	case M_CLIP:
+		menuOpen = false;
+		save_clip();
+		break;
 	case M_ACH:
 		ra_list_open();
 		achOpen = true;
@@ -5458,7 +5467,33 @@ static void take_screenshot(void) {
 	strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &tmv);
 	snprintf(path, sizeof(path), "%s/%s-%s.png", dir, gp.base, stamp);
 	for (int n = 2; file_exists(path) && n < 100; ++n) snprintf(path, sizeof(path), "%s/%s-%s-%d.png", dir, gp.base, stamp, n);
-	ui_osd(ui_screenshot_stacked(path) ? "Screenshot saved" : "Screenshot failed");
+	bool ok = ui_screenshot_stacked(path);
+#ifdef __ANDROID__
+	if (ok) android_media_scan(path, "image/png"); /* (the gallery shows it) */
+#endif
+	ui_osd(ok ? "Screenshot saved" : "Screenshot failed");
+}
+
+/* Save Clip (issue #28): the last seconds of play, written on a thread of
+ * clip.c's own as <Movies/RetroDS>/<game>-YYYYMMDD-HHMMSS.mp4; the message
+ * when it's done comes from the loop (clip_poll). */
+static void save_clip(void) {
+	char dir[600], path[1400];
+#ifdef __ANDROID__
+	if (!android_media_dir(true, dir, sizeof(dir)))
+#endif
+	{
+		snprintf(dir, sizeof(dir), "%s/clips", cfg->stateDir);
+		mkdirs(dir);
+	}
+	time_t now = time(NULL);
+	struct tm tmv;
+	localtime_r(&now, &tmv);
+	char stamp[32];
+	strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &tmv);
+	snprintf(path, sizeof(path), "%s/%s-%s.mp4", dir, gp.base, stamp);
+	for (int n = 2; file_exists(path) && n < 100; ++n) snprintf(path, sizeof(path), "%s/%s-%s-%d.mp4", dir, gp.base, stamp, n);
+	ui_osd(clip_save(path) ? "Saving the clip..." : "No clip to save yet");
 }
 
 /* ---------------------------------------------------------------- session */
@@ -5691,6 +5726,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_SLOT;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_CHEATS;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_SHOT;
+	if (clip_available() && cfg->clipSeconds > 0) pages[PG_GAME][pageLen[PG_GAME]++] = M_CLIP;
 	if (ra_enabled()) pages[PG_GAME][pageLen[PG_GAME]++] = M_ACH;
 	/* (Patches and Submit a Bug Report left out, owner, Nov 24, 2026; with
 	 * the quick bar off too, no bug reports from the app for now) */
@@ -5734,6 +5770,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_FF, "rewind");
 	ROW(PG_FF, "rewind_seconds");
 	ROW(PG_FF, "fast_forward");
+#ifdef __ANDROID__
+	ROW(PG_SYSTEM, "clip_seconds");
+#endif
 	ROW(PG_SYSTEM, "show_fps");
 	ROW(PG_SYSTEM, "frame_buffer");
 	ROW(PG_SYSTEM, "save_on_quit");
@@ -5812,6 +5851,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	} else {
 		fprintf(stderr, "no audio: %s\n", SDL_GetError());
 	}
+	/* video clips (issue #28): the sound as it's queued, at the rate asked for */
+	clipRate = audio ? want.freq : 0;
+	clip_start(cfg->clipSeconds, clipRate);
 	SDL_AudioStream* audioConv = NULL;
 	int convFrom = 0;
 	/* The sound delay in use: the setting, raised a step when the sound keeps
@@ -6729,6 +6771,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 							bytes += 4;
 						}
 					}
+					clip_audio(conv, bytes / 4); /* (as played, before the volume) */
 					int vol = ui_volume();
 					if (vol < 100) {
 						/* (squared: closer to how loud it sounds) */
@@ -6740,6 +6783,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			audT += SDL_GetPerformanceCounter() - audT0;
 		}
+		if (ran > 0) clip_advance((int64_t) (ran * frameSec * 1e6));
 		if (ffMax) maxRan = SDL_max(1, ran);
 		runs = rewinding ? runs : SDL_max(1, ran); /* (the frames run, for the rewind buffer and the speed) */
 		Uint64 emuT1 = SDL_GetPerformanceCounter();
@@ -6894,6 +6938,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				shotPending = false;
 				take_screenshot();
 			}
+			{
+				int saved = clip_poll(NULL, 0);
+				if (saved) ui_osd(saved > 0 ? "Clip saved" : "Clip failed");
+			}
 			ra_draw(nScreens > 1 ? 1 - game_screen() : 0); /* after the screenshot: not in it */
 			if (barOpen && !cfg->barPinned && barGesture == G_NONE && SDL_GetTicks() - barSince > 5000) bar_close();
 			draw_rewind();
@@ -7023,6 +7071,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	}
 	auto_save();
 	ra_game_end();
+	clip_stop();
 	if (audio) SDL_CloseAudioDevice(audio);
 	if (audioConv) SDL_FreeAudioStream(audioConv);
 	mapcap_destroy(mc);

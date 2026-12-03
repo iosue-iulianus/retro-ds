@@ -37,6 +37,7 @@ void config_defaults(Config* c) {
 	c->customLogos = CL_FULL; /* (no setting since Nov 25, 2026: the player's own and scraped logos, at full detail) */
 	c->rewind = true;
 	c->rewindSeconds = 30;
+	c->clipSeconds = 15;
 	c->overlayMode = OVM_GENERATED;
 	c->overlays = OVL_OFF; /* (no bezel: on OLED screens the black round the picture is the frame) */
 	c->bezelLogo = true;
@@ -179,6 +180,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("keep_sound", keepSound)
 	BOOL("audio_auto", audioAuto)
 	INT("rewind_seconds", rewindSeconds)
+	INT("clip_seconds", clipSeconds)
 	INT("screen_gap_mm", screenGapMm)
 	if (!strcmp(key, "ab_swap")) return true; /* (gone: the handheld sets its own layout) */
 	STR("hotkey", hotkey)
@@ -472,6 +474,7 @@ static const SettingChoice chFace[] = {
 };
 static const SettingChoice chTurbo[] = { { "10", "Slow (10 a second)", 10 }, { "15", "Medium (15 a second)", 15 }, { "20", "Fast (20 a second)", 20 } };
 static const SettingChoice chFF[] = { { N_("off"), "Off", 0 }, { "2", "2x", 2 }, { "3", "3x", 3 }, { "4", "4x", 4 }, { "5", "5x", 5 }, { "max", "As fast as it goes", 0 } };
+static const SettingChoice chClip[] = { { "0", "Off", 0 }, { "15", "15 s", 15 }, { "30", "30 s", 30 } };
 static const SettingChoice chRewind[] = { { "10", "10 s", 10 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 }, { "120", "2 minutes", 120 }, { "300", "5 minutes", 300 } };
 static const SettingChoice chLatency[] = { { "32", "32 ms", 32 }, { "64", "64 ms", 64 }, { "96", "96 ms", 96 }, { "128", "128 ms", 128 }, { "192", "192 ms", 192 } };
 static const SettingChoice chPerf[] = { { "system", "Let the System Decide", 0 }, { "max", "Set to Max", 1 } };
@@ -523,6 +526,7 @@ static const Setting settingsTable[] = {
 	{ "frame_buffer", "Frame buffer", SF_BOOL, OFFB(frameBuffer), ARR(chOnOff), 0, 0, 0, NULL, "Smoother, one frame more input delay." },
 	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Hold L2 to go back in time." },
 	{ "rewind_seconds", "Rewind length", SF_INT, OFFB(rewindSeconds), ARR(chRewind), 0, 0, 0, N_(" s"), "How far back it goes." },
+	{ "clip_seconds", "Video clips", SF_INT, OFFB(clipSeconds), ARR(chClip), 0, 0, 0, NULL, "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS." },
 	{ "fast_forward", "Fast forward", SF_FF, OFFB(fastForward), ARR(chFF), 0, 0, 0, NULL, "Hold R2 to play faster." },
 	{ "audio_latency", "Sound delay", SF_INT, OFFB(audioLatency), ARR(chLatency), 0, 0, 0, N_(" ms"), "Raise it if the sound crackles." },
 	{ "performance", "Performance", SF_BOOL, OFFB(perfMax), ARR(chPerf), 0, 0, 0, NULL, "Max: full speed, a warmer device and a shorter battery." },

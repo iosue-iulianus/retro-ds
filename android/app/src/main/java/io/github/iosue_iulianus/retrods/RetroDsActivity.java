@@ -11,6 +11,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInstaller;
 import android.graphics.Point;
 import android.hardware.display.DisplayManager;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -459,6 +460,12 @@ public class RetroDsActivity extends SDLActivity {
             d.show();
             (name.getText().length() > 0 ? pass : name).requestFocus();
         });
+    }
+
+    /** Called by the native side (any thread): tells Android's media store about
+     * a screenshot or a clip just written, so the gallery shows it. */
+    public void scanMedia(String path, String mime) {
+        MediaScannerConnection.scanFile(getApplicationContext(), new String[] { path }, new String[] { mime }, null);
     }
 
     /** Called by the native side (game thread): opens Android's folder picker. */

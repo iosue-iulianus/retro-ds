@@ -1,0 +1,702 @@
+/* Video clips (issue #28): see clip.h. */
+#include "clip.h"
+
+#ifndef __ANDROID__
+
+bool clip_available(void) { return false; }
+void clip_start(int seconds, int audioRate) { (void) seconds, (void) audioRate; }
+void clip_stop(void) {}
+bool clip_running(void) { return false; }
+void clip_advance(int64_t us) { (void) us; }
+void clip_audio(const int16_t* stereo, int frames) { (void) stereo, (void) frames; }
+int clip_frame_mode(void) { return 0; }
+void clip_grab(int screen, int x, int y, int w, int h) { (void) screen, (void) x, (void) y, (void) w, (void) h; }
+bool clip_screen_stale(int screen) { (void) screen; return false; }
+void clip_compose(int screens) { (void) screens; }
+bool clip_save(const char* path) { (void) path; return false; }
+int clip_poll(char* path, int size) { (void) path, (void) size; return 0; }
+
+#else
+
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
+#include <GLES2/gl2.h>
+#include <android/native_window.h>
+#include <fcntl.h>
+#include <media/NdkMediaCodec.h>
+#include <media/NdkMediaFormat.h>
+#include <media/NdkMediaMuxer.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include "android.h"
+
+#define FPS 30
+#define FRAME_US (1000000 / FPS)
+#define VIDEO_BITRATE 8000000
+#define AUDIO_BITRATE 128000
+#define KEY_FRAME 1          /* MediaCodec's BUFFER_FLAG_KEY_FRAME (the NDK names it only from API 34) */
+#define COLOR_SURFACE 0x7F000789 /* MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface */
+#define MAX_SCREENS 2
+#define A_POS 6 /* the attribute slots the composing program uses: SDL's renderer never touches these */
+#define A_UV 7
+
+/* ---- what's kept: encoded packets, oldest first */
+typedef struct {
+	int64_t pts;
+	uint32_t flags, size;
+	uint8_t* data;
+} Pkt;
+typedef struct {
+	Pkt* p;
+	int n, cap;
+} Track;
+
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER; /* the tracks and the formats */
+static Track tracks[2]; /* 0 video, 1 audio */
+static AMediaFormat* formats[2];
+
+static bool on, failed;
+static int keepSec, audioRate;
+static int64_t gameUs, nextUs;
+
+/* the screens' pictures, copied as they're drawn */
+static GLuint tex[MAX_SCREENS];
+static int texW[MAX_SCREENS], texH[MAX_SCREENS];
+static bool stale[MAX_SCREENS];
+static GLuint prog;
+
+/* the encoders */
+static AMediaCodec* venc;
+static AMediaCodec* aenc;
+static ANativeWindow* vwin;
+static EGLDisplay vdpy = EGL_NO_DISPLAY;
+static EGLSurface vsurf = EGL_NO_SURFACE;
+static int encW, encH, fullW, fullH, layoutN, layoutW[MAX_SCREENS], layoutH[MAX_SCREENS];
+static PFNEGLPRESENTATIONTIMEANDROIDPROC presentTime;
+static pthread_t drainer;
+static volatile bool draining;
+
+/* the sound waiting for the audio encoder */
+static int16_t* pend;
+static int pendN, pendCap;
+static int64_t audioBase, audioFrames; /* the time of the first sample since the last resync, and the frames since */
+
+/* saving */
+static pthread_t saver;
+static bool saverOn;
+static volatile int saveResult; /* 0 nothing new, 1 written, -1 failed */
+static char savePath[1100];
+
+bool clip_available(void) {
+	return true;
+}
+
+bool clip_running(void) {
+	return on && !failed;
+}
+
+/* ---------------------------------------------------------------- tracks */
+
+static void track_free(Track* t) {
+	for (int i = 0; i < t->n; ++i) free(t->p[i].data);
+	free(t->p);
+	memset(t, 0, sizeof *t);
+}
+
+static void track_drop(Track* t, int k) {
+	if (k <= 0) return;
+	for (int i = 0; i < k; ++i) free(t->p[i].data);
+	memmove(t->p, t->p + k, (size_t) (t->n - k) * sizeof *t->p);
+	t->n -= k;
+}
+
+/* only the last keepSec seconds, from the key frame at or before their start */
+static void prune(void) {
+	Track* v = &tracks[0];
+	if (!v->n) return;
+	int64_t from = v->p[v->n - 1].pts - (int64_t) keepSec * 1000000;
+	int k = -1;
+	for (int i = 0; i < v->n && v->p[i].pts <= from; ++i) {
+		if (v->p[i].flags & KEY_FRAME) k = i;
+	}
+	if (k > 0) track_drop(v, k);
+	Track* a = &tracks[1];
+	int64_t start = v->p[0].pts - 100000;
+	int d = 0;
+	while (d < a->n && a->p[d].pts < start) ++d;
+	track_drop(a, d);
+}
+
+static void push(int track, const uint8_t* data, const AMediaCodecBufferInfo* info) {
+	uint8_t* copy = malloc((size_t) info->size);
+	if (!copy) return;
+	memcpy(copy, data + info->offset, (size_t) info->size);
+	pthread_mutex_lock(&lock);
+	Track* t = &tracks[track];
+	if (t->n == t->cap) {
+		int cap = t->cap ? t->cap * 2 : 256;
+		Pkt* p = realloc(t->p, (size_t) cap * sizeof *p);
+		if (!p) {
+			pthread_mutex_unlock(&lock);
+			free(copy);
+			return;
+		}
+		t->p = p, t->cap = cap;
+	}
+	t->p[t->n++] = (Pkt) { info->presentationTimeUs, info->flags, (uint32_t) info->size, copy };
+	prune();
+	pthread_mutex_unlock(&lock);
+}
+
+/* ---------------------------------------------------------------- the encoders' output */
+
+static void drain_one(AMediaCodec* c, int track, int64_t timeoutUs) {
+	AMediaCodecBufferInfo info;
+	ssize_t i = AMediaCodec_dequeueOutputBuffer(c, &info, timeoutUs);
+	if (i == AMEDIACODEC_INFO_OUTPUT_FORMAT_CHANGED) {
+		AMediaFormat* f = AMediaCodec_getOutputFormat(c);
+		pthread_mutex_lock(&lock);
+		if (!formats[track]) formats[track] = f, f = NULL; /* (kept until clip_stop: a save may be using it) */
+		pthread_mutex_unlock(&lock);
+		if (f) AMediaFormat_delete(f);
+		return;
+	}
+	if (i < 0) return;
+	size_t cap = 0;
+	uint8_t* buf = AMediaCodec_getOutputBuffer(c, (size_t) i, &cap);
+	if (buf && info.size > 0 && !(info.flags & AMEDIACODEC_BUFFER_FLAG_CODEC_CONFIG)) push(track, buf, &info);
+	AMediaCodec_releaseOutputBuffer(c, (size_t) i, false);
+}
+
+static void* drain(void* arg) {
+	(void) arg;
+	while (draining) {
+		if (venc) drain_one(venc, 0, 5000);
+		if (aenc) drain_one(aenc, 1, venc ? 0 : 5000);
+		if (!venc && !aenc) usleep(5000);
+	}
+	return NULL;
+}
+
+/* ---------------------------------------------------------------- start, stop */
+
+static AMediaCodec* audio_encoder(int rate) {
+	AMediaCodec* c = AMediaCodec_createEncoderByType("audio/mp4a-latm");
+	if (!c) return NULL;
+	AMediaFormat* f = AMediaFormat_new();
+	AMediaFormat_setString(f, AMEDIAFORMAT_KEY_MIME, "audio/mp4a-latm");
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_SAMPLE_RATE, rate);
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_CHANNEL_COUNT, 2);
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_BIT_RATE, AUDIO_BITRATE);
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_AAC_PROFILE, 2); /* AAC-LC */
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_MAX_INPUT_SIZE, 16384);
+	media_status_t st = AMediaCodec_configure(c, f, NULL, NULL, AMEDIACODEC_CONFIGURE_FLAG_ENCODE);
+	AMediaFormat_delete(f);
+	if (st != AMEDIA_OK || AMediaCodec_start(c) != AMEDIA_OK) {
+		fprintf(stderr, "clips: no sound (the AAC encoder wouldn't start: %d)\n", (int) st);
+		AMediaCodec_delete(c);
+		return NULL;
+	}
+	return c;
+}
+
+void clip_start(int seconds, int rate) {
+	clip_stop();
+	if (seconds <= 0) return;
+	keepSec = seconds, audioRate = rate;
+	on = true, failed = false;
+	gameUs = 0, nextUs = 0;
+	audioBase = 0, audioFrames = -1;
+	pendN = 0;
+	for (int i = 0; i < MAX_SCREENS; ++i) stale[i] = true;
+	aenc = rate > 0 ? audio_encoder(rate) : NULL;
+	draining = true;
+	if (pthread_create(&drainer, NULL, drain, NULL) != 0) {
+		draining = false;
+		failed = true;
+	}
+	fprintf(stderr, "clips: keeping the last %d s%s\n", seconds, aenc ? ", with the sound" : "");
+}
+
+static void video_stop(void) {
+	if (vsurf != EGL_NO_SURFACE) {
+		eglDestroySurface(vdpy, vsurf);
+		vsurf = EGL_NO_SURFACE;
+	}
+	if (venc) {
+		AMediaCodec_stop(venc);
+		AMediaCodec_delete(venc);
+		venc = NULL;
+	}
+	if (vwin) {
+		ANativeWindow_release(vwin);
+		vwin = NULL;
+	}
+	layoutN = 0;
+}
+
+void clip_stop(void) {
+	if (saverOn) {
+		pthread_join(saver, NULL);
+		saverOn = false;
+	}
+	if (draining) {
+		draining = false;
+		pthread_join(drainer, NULL);
+	}
+	video_stop();
+	if (aenc) {
+		AMediaCodec_stop(aenc);
+		AMediaCodec_delete(aenc);
+		aenc = NULL;
+	}
+	pthread_mutex_lock(&lock);
+	for (int i = 0; i < 2; ++i) {
+		track_free(&tracks[i]);
+		if (formats[i]) AMediaFormat_delete(formats[i]);
+		formats[i] = NULL;
+	}
+	pthread_mutex_unlock(&lock);
+	if (on) {
+		for (int i = 0; i < MAX_SCREENS; ++i) {
+			if (tex[i]) glDeleteTextures(1, &tex[i]);
+			tex[i] = 0, texW[i] = texH[i] = 0;
+		}
+		if (prog) glDeleteProgram(prog);
+		prog = 0;
+	}
+	free(pend);
+	pend = NULL, pendN = pendCap = 0;
+	on = false;
+}
+
+void clip_advance(int64_t us) {
+	if (on) gameUs += us;
+}
+
+/* ---------------------------------------------------------------- sound */
+
+void clip_audio(const int16_t* s, int frames) {
+	if (!on || !aenc || frames <= 0) return;
+	/* (its time: running on from the last block, unless it's drifted off the game's) */
+	int64_t t = audioBase + audioFrames * 1000000 / audioRate;
+	if (audioFrames < 0 || llabs(t - gameUs) > 200000) audioBase = gameUs, audioFrames = 0;
+	if (pendN + frames > pendCap) {
+		int cap = (pendN + frames) * 2;
+		int16_t* p = realloc(pend, (size_t) cap * 4);
+		if (!p) return;
+		pend = p, pendCap = cap;
+	}
+	memcpy(pend + pendN * 2, s, (size_t) frames * 4);
+	pendN += frames;
+	audioFrames += frames;
+	while (pendN > 0) {
+		ssize_t i = AMediaCodec_dequeueInputBuffer(aenc, 0);
+		if (i < 0) break;
+		size_t cap = 0;
+		uint8_t* b = AMediaCodec_getInputBuffer(aenc, (size_t) i, &cap);
+		int n = b ? (int) (cap / 4) : 0;
+		if (n > pendN) n = pendN;
+		int64_t pts = audioBase + (audioFrames - pendN) * 1000000 / audioRate;
+		if (n) memcpy(b, pend, (size_t) n * 4);
+		AMediaCodec_queueInputBuffer(aenc, (size_t) i, 0, (size_t) n * 4, (uint64_t) pts, 0);
+		memmove(pend, pend + n * 2, (size_t) (pendN - n) * 4);
+		pendN -= n;
+	}
+	/* (the encoder behind: no more than a second waits, the oldest goes) */
+	if (pendN > audioRate) {
+		int d = pendN - audioRate;
+		memmove(pend, pend + d * 2, (size_t) (pendN - d) * 4);
+		pendN -= d;
+	}
+}
+
+/* ---------------------------------------------------------------- pictures */
+
+int clip_frame_mode(void) {
+	if (!on || failed) return 0;
+	return gameUs >= nextUs ? 2 : 1;
+}
+
+void clip_grab(int s, int x, int y, int w, int h) {
+	if (!on || failed || s < 0 || s >= MAX_SCREENS || w <= 0 || h <= 0) return;
+	if (clip_frame_mode() != 2) {
+		stale[s] = true; /* (copied when the next clip frame is due) */
+		return;
+	}
+	GLint active = 0, bound = 0, align = 4;
+	glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
+	glActiveTexture(GL_TEXTURE0);
+	glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+	if (!tex[s]) {
+		glGenTextures(1, &tex[s]);
+		glBindTexture(GL_TEXTURE_2D, tex[s]);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	} else {
+		glBindTexture(GL_TEXTURE_2D, tex[s]);
+	}
+	if (texW[s] != w || texH[s] != h) {
+		glGetIntegerv(GL_UNPACK_ALIGNMENT, &align);
+		glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+		/* RGB: a copy from the window may not ask for alpha it hasn't got */
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+		glPixelStorei(GL_UNPACK_ALIGNMENT, align);
+		texW[s] = w, texH[s] = h;
+	}
+	glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, x, y, w, h);
+	glBindTexture(GL_TEXTURE_2D, (GLuint) bound);
+	glActiveTexture((GLenum) active);
+	stale[s] = false;
+}
+
+bool clip_screen_stale(int s) {
+	return s >= 0 && s < MAX_SCREENS && stale[s];
+}
+
+static GLuint shader(GLenum type, const char* src) {
+	GLuint sh = glCreateShader(type);
+	glShaderSource(sh, 1, &src, NULL);
+	glCompileShader(sh);
+	GLint ok = 0;
+	glGetShaderiv(sh, GL_COMPILE_STATUS, &ok);
+	if (!ok) {
+		char log[256] = "";
+		glGetShaderInfoLog(sh, sizeof log, NULL, log);
+		fprintf(stderr, "clips: shader: %s\n", log);
+		glDeleteShader(sh);
+		return 0;
+	}
+	return sh;
+}
+
+static bool program(void) {
+	if (prog) return true;
+	GLuint vs = shader(GL_VERTEX_SHADER, "attribute vec2 p; attribute vec2 t; varying vec2 v;\n"
+	                                     "void main() { v = t; gl_Position = vec4(p, 0.0, 1.0); }\n");
+	GLuint fs = shader(GL_FRAGMENT_SHADER, "precision mediump float; varying vec2 v; uniform sampler2D s;\n"
+	                                       "void main() { gl_FragColor = vec4(texture2D(s, v).rgb, 1.0); }\n");
+	if (!vs || !fs) return false;
+	GLuint pr = glCreateProgram();
+	glAttachShader(pr, vs);
+	glAttachShader(pr, fs);
+	glBindAttribLocation(pr, A_POS, "p");
+	glBindAttribLocation(pr, A_UV, "t");
+	glLinkProgram(pr);
+	glDeleteShader(vs);
+	glDeleteShader(fs);
+	GLint ok = 0;
+	glGetProgramiv(pr, GL_LINK_STATUS, &ok);
+	if (!ok) {
+		fprintf(stderr, "clips: the composing program didn't link\n");
+		glDeleteProgram(pr);
+		return false;
+	}
+	prog = pr;
+	return true;
+}
+
+/* a config for the encoder's surface the context can draw to: the
+ * context's own, recordable if there's such a one of the same kind */
+static EGLConfig surface_config(EGLDisplay d, EGLContext c, bool recordable) {
+	EGLint id = 0, n = 0;
+	EGLConfig own = NULL;
+	eglQueryContext(d, c, EGL_CONFIG_ID, &id);
+	EGLint byId[] = { EGL_CONFIG_ID, id, EGL_NONE };
+	if (!eglChooseConfig(d, byId, &own, 1, &n) || n != 1) return NULL;
+	if (!recordable) return own;
+	EGLint r = 0, g = 0, b = 0, a = 0, dep = 0, st = 0, rt = 0;
+	eglGetConfigAttrib(d, own, EGL_RED_SIZE, &r);
+	eglGetConfigAttrib(d, own, EGL_GREEN_SIZE, &g);
+	eglGetConfigAttrib(d, own, EGL_BLUE_SIZE, &b);
+	eglGetConfigAttrib(d, own, EGL_ALPHA_SIZE, &a);
+	eglGetConfigAttrib(d, own, EGL_DEPTH_SIZE, &dep);
+	eglGetConfigAttrib(d, own, EGL_STENCIL_SIZE, &st);
+	eglGetConfigAttrib(d, own, EGL_RENDERABLE_TYPE, &rt);
+	EGLint want[] = { EGL_RED_SIZE, r, EGL_GREEN_SIZE, g, EGL_BLUE_SIZE, b, EGL_ALPHA_SIZE, a, EGL_DEPTH_SIZE, dep,
+		              EGL_STENCIL_SIZE, st, EGL_RENDERABLE_TYPE, rt, EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+		              EGL_RECORDABLE_ANDROID, EGL_TRUE, EGL_NONE };
+	EGLConfig list[32];
+	if (!eglChooseConfig(d, want, list, 32, &n)) return NULL;
+	for (int i = 0; i < n; ++i) {
+		EGLint v[6] = { 0 };
+		eglGetConfigAttrib(d, list[i], EGL_RED_SIZE, &v[0]);
+		eglGetConfigAttrib(d, list[i], EGL_GREEN_SIZE, &v[1]);
+		eglGetConfigAttrib(d, list[i], EGL_BLUE_SIZE, &v[2]);
+		eglGetConfigAttrib(d, list[i], EGL_ALPHA_SIZE, &v[3]);
+		eglGetConfigAttrib(d, list[i], EGL_DEPTH_SIZE, &v[4]);
+		eglGetConfigAttrib(d, list[i], EGL_STENCIL_SIZE, &v[5]);
+		if (v[0] == r && v[1] == g && v[2] == b && v[3] == a && v[4] == dep && v[5] == st) return list[i];
+	}
+	return NULL;
+}
+
+/* the video encoder, for n screens of these sizes; its surface made with the current context */
+static bool video_start(int n) {
+	int W = 0, H = 0;
+	for (int i = 0; i < n; ++i) {
+		if (texW[i] > W) W = texW[i];
+		H += texH[i];
+	}
+	if (n > 1) H += CLIP_BAND * (n - 1);
+	/* (two thirds of the Duo's 1920 x 2064: 1280 x 1376) */
+	double k = H > 1500 ? 2.0 / 3.0 : 1.0;
+	int w = (int) (W * k + 1) / 2 * 2, h = (int) (H * k + 1) / 2 * 2;
+	venc = AMediaCodec_createEncoderByType("video/avc");
+	if (!venc) return false;
+	AMediaFormat* f = AMediaFormat_new();
+	AMediaFormat_setString(f, AMEDIAFORMAT_KEY_MIME, "video/avc");
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_WIDTH, w);
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_HEIGHT, h);
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_BIT_RATE, VIDEO_BITRATE);
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_FRAME_RATE, FPS);
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_I_FRAME_INTERVAL, 1);
+	AMediaFormat_setInt32(f, AMEDIAFORMAT_KEY_COLOR_FORMAT, COLOR_SURFACE);
+	media_status_t st = AMediaCodec_configure(venc, f, NULL, NULL, AMEDIACODEC_CONFIGURE_FLAG_ENCODE);
+	AMediaFormat_delete(f);
+	if (st != AMEDIA_OK) {
+		fprintf(stderr, "clips: the H.264 encoder won't take %dx%d (%d)\n", w, h, (int) st);
+		return false;
+	}
+	if (AMediaCodec_createInputSurface(venc, &vwin) != AMEDIA_OK || !vwin) return false;
+	if (AMediaCodec_start(venc) != AMEDIA_OK) return false;
+	vdpy = eglGetCurrentDisplay();
+	EGLContext c = eglGetCurrentContext();
+	for (int pass = 0; pass < 2 && vsurf == EGL_NO_SURFACE; ++pass) {
+		EGLConfig cfg = surface_config(vdpy, c, pass == 0);
+		if (!cfg) continue;
+		vsurf = eglCreateWindowSurface(vdpy, cfg, vwin, NULL);
+		/* (it has to work with this context: tried once now) */
+		EGLSurface d0 = eglGetCurrentSurface(EGL_DRAW), r0 = eglGetCurrentSurface(EGL_READ);
+		if (vsurf != EGL_NO_SURFACE && !eglMakeCurrent(vdpy, vsurf, vsurf, c)) {
+			eglDestroySurface(vdpy, vsurf);
+			vsurf = EGL_NO_SURFACE;
+		}
+		eglMakeCurrent(vdpy, d0, r0, c);
+	}
+	if (vsurf == EGL_NO_SURFACE) {
+		fprintf(stderr, "clips: no surface for the encoder (0x%x)\n", eglGetError());
+		return false;
+	}
+	if (!presentTime) presentTime = (PFNEGLPRESENTATIONTIMEANDROIDPROC) eglGetProcAddress("eglPresentationTimeANDROID");
+	encW = w, encH = h, fullW = W, fullH = H, layoutN = n;
+	for (int i = 0; i < n; ++i) layoutW[i] = texW[i], layoutH[i] = texH[i];
+	fprintf(stderr, "clips: %d screen%s, %dx%d at %d fps\n", n, n > 1 ? "s" : "", w, h, FPS);
+	return true;
+}
+
+static void quad(void) {
+	static const GLfloat pos[] = { -1, -1, 1, -1, -1, 1, 1, 1 };
+	static const GLfloat uv[] = { 0, 0, 1, 0, 0, 1, 1, 1 };
+	glVertexAttribPointer(A_POS, 2, GL_FLOAT, GL_FALSE, 0, pos);
+	glVertexAttribPointer(A_UV, 2, GL_FLOAT, GL_FALSE, 0, uv);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
+void clip_compose(int n) {
+	if (clip_frame_mode() != 2) return;
+	if (n > MAX_SCREENS) n = MAX_SCREENS;
+	if (n < 1) return;
+	for (int i = 0; i < n; ++i) {
+		if (!texW[i]) return; /* (not every screen drawn yet) */
+	}
+	/* the clip's time for this frame, the next one a 30th of a second on */
+	int64_t pts = gameUs;
+	nextUs = gameUs - nextUs > 4 * FRAME_US ? gameUs + FRAME_US : nextUs + FRAME_US;
+	bool same = layoutN == n;
+	for (int i = 0; same && i < n; ++i) same = layoutW[i] == texW[i] && layoutH[i] == texH[i];
+	if (!same) {
+		/* (a new size: the clip so far can't go on in it) */
+		video_stop();
+		pthread_mutex_lock(&lock);
+		track_free(&tracks[0]);
+		track_free(&tracks[1]);
+		if (formats[0]) AMediaFormat_delete(formats[0]);
+		formats[0] = NULL;
+		pthread_mutex_unlock(&lock);
+		if (!program() || !video_start(n)) {
+			video_stop();
+			failed = true;
+			fprintf(stderr, "clips: off for this game\n");
+			return;
+		}
+	}
+	EGLContext c = eglGetCurrentContext();
+	EGLSurface d0 = eglGetCurrentSurface(EGL_DRAW), r0 = eglGetCurrentSurface(EGL_READ);
+	GLint prog0 = 0, active = 0, bound = 0, buf = 0, fb = 0, vp[4], sc[4];
+	GLfloat clear[4];
+	glGetIntegerv(GL_CURRENT_PROGRAM, &prog0);
+	glGetIntegerv(GL_ACTIVE_TEXTURE, &active);
+	glActiveTexture(GL_TEXTURE0);
+	glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+	glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &buf);
+	glGetIntegerv(GL_FRAMEBUFFER_BINDING, &fb);
+	glGetIntegerv(GL_VIEWPORT, vp);
+	glGetIntegerv(GL_SCISSOR_BOX, sc);
+	glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
+	GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST), blend = glIsEnabled(GL_BLEND);
+	if (!eglMakeCurrent(vdpy, vsurf, vsurf, c)) {
+		failed = true;
+		fprintf(stderr, "clips: can't draw to the encoder (0x%x): off for this game\n", eglGetError());
+		return;
+	}
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glDisable(GL_SCISSOR_TEST);
+	glDisable(GL_BLEND);
+	glViewport(0, 0, encW, encH);
+	glClearColor(0, 0, 0, 1);
+	glClear(GL_COLOR_BUFFER_BIT);
+	double kx = (double) encW / fullW, ky = (double) encH / fullH;
+	glUseProgram(prog);
+	glUniform1i(glGetUniformLocation(prog, "s"), 0);
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glEnableVertexAttribArray(A_POS);
+	glEnableVertexAttribArray(A_UV);
+	int top = 0; /* from the top, full size */
+	for (int i = 0; i < n; ++i) {
+		if (i > 0) {
+			/* the band between the screens */
+			int y0 = (int) (top * ky + 0.5), y1 = (int) ((top + CLIP_BAND) * ky + 0.5);
+			glEnable(GL_SCISSOR_TEST);
+			glScissor(0, encH - y1, encW, y1 - y0);
+			glClearColor((CLIP_BAND_RGB >> 16 & 255) / 255.0f, (CLIP_BAND_RGB >> 8 & 255) / 255.0f, (CLIP_BAND_RGB & 255) / 255.0f, 1);
+			glClear(GL_COLOR_BUFFER_BIT);
+			glDisable(GL_SCISSOR_TEST);
+			top += CLIP_BAND;
+		}
+		int x0 = (int) ((fullW - texW[i]) / 2 * kx + 0.5), x1 = (int) (((fullW - texW[i]) / 2 + texW[i]) * kx + 0.5);
+		int y0 = (int) (top * ky + 0.5), y1 = (int) ((top + texH[i]) * ky + 0.5);
+		glViewport(x0, encH - y1, x1 - x0, y1 - y0);
+		glBindTexture(GL_TEXTURE_2D, tex[i]);
+		quad();
+		top += texH[i];
+	}
+	glDisableVertexAttribArray(A_POS);
+	glDisableVertexAttribArray(A_UV);
+	if (presentTime) presentTime(vdpy, vsurf, (EGLnsecsANDROID) pts * 1000);
+	eglSwapBuffers(vdpy, vsurf);
+	eglMakeCurrent(vdpy, d0, r0, c);
+	/* SDL's renderer state as it left it */
+	glBindFramebuffer(GL_FRAMEBUFFER, (GLuint) fb);
+	glBindBuffer(GL_ARRAY_BUFFER, (GLuint) buf);
+	glUseProgram((GLuint) prog0);
+	glBindTexture(GL_TEXTURE_2D, (GLuint) bound);
+	glActiveTexture((GLenum) active);
+	glViewport(vp[0], vp[1], vp[2], vp[3]);
+	glScissor(sc[0], sc[1], sc[2], sc[3]);
+	if (scissor) glEnable(GL_SCISSOR_TEST);
+	if (blend) glEnable(GL_BLEND);
+	glClearColor(clear[0], clear[1], clear[2], clear[3]);
+}
+
+/* ---------------------------------------------------------------- saving */
+
+static bool copy_track(const Track* t, int from, Track* out) {
+	out->n = out->cap = t->n - from;
+	out->p = out->n ? calloc((size_t) out->n, sizeof *out->p) : NULL;
+	if (out->n && !out->p) return false;
+	for (int i = 0; i < out->n; ++i) {
+		out->p[i] = t->p[from + i];
+		out->p[i].data = malloc(out->p[i].size);
+		if (!out->p[i].data) {
+			out->n = i;
+			return false;
+		}
+		memcpy(out->p[i].data, t->p[from + i].data, out->p[i].size);
+	}
+	return true;
+}
+
+static void* save_thread(void* arg) {
+	(void) arg;
+	Track v = { 0 }, a = { 0 };
+	AMediaFormat *vf = NULL, *af = NULL;
+	bool ok = false;
+	pthread_mutex_lock(&lock);
+	vf = formats[0], af = formats[1];
+	const Track* tv = &tracks[0];
+	int from = -1;
+	if (tv->n) {
+		/* the key frame at or before the start of the last keepSec seconds */
+		int64_t start = tv->p[tv->n - 1].pts - (int64_t) keepSec * 1000000;
+		for (int i = 0; i < tv->n; ++i) {
+			if (!(tv->p[i].flags & KEY_FRAME)) continue;
+			if (from < 0 || tv->p[i].pts <= start) from = i;
+			if (tv->p[i].pts > start) break;
+		}
+	}
+	bool copied = vf && from >= 0 && copy_track(tv, from, &v);
+	if (copied && af) {
+		int k = 0;
+		while (k < tracks[1].n && tracks[1].p[k].pts < v.p[0].pts) ++k;
+		if (!copy_track(&tracks[1], k, &a)) track_free(&a);
+	}
+	pthread_mutex_unlock(&lock);
+	if (copied) {
+		int fd = open(savePath, O_CREAT | O_TRUNC | O_RDWR, 0644);
+		AMediaMuxer* m = fd >= 0 ? AMediaMuxer_new(fd, AMEDIAMUXER_OUTPUT_FORMAT_MPEG_4) : NULL;
+		if (m) {
+			ssize_t vi = AMediaMuxer_addTrack(m, vf);
+			ssize_t ai = a.n && af ? AMediaMuxer_addTrack(m, af) : -1;
+			if (vi >= 0 && AMediaMuxer_start(m) == AMEDIA_OK) {
+				int64_t t0 = v.p[0].pts;
+				int iv = 0, ia = 0;
+				ok = true;
+				while (ok && (iv < v.n || (ai >= 0 && ia < a.n))) {
+					bool video = iv < v.n && (ai < 0 || ia >= a.n || v.p[iv].pts <= a.p[ia].pts);
+					Pkt* p = video ? &v.p[iv++] : &a.p[ia++];
+					AMediaCodecBufferInfo info = { 0, (int32_t) p->size, p->pts - t0, p->flags };
+					ok = AMediaMuxer_writeSampleData(m, (size_t) (video ? vi : ai), p->data, &info) == AMEDIA_OK;
+				}
+				if (AMediaMuxer_stop(m) != AMEDIA_OK) ok = false;
+			}
+			AMediaMuxer_delete(m);
+		}
+		if (fd >= 0) close(fd);
+		if (ok) android_media_scan(savePath, "video/mp4");
+		else unlink(savePath);
+		fprintf(stderr, "clips: %s %s (%d frames, %d sound blocks)\n", ok ? "saved" : "couldn't write", savePath, v.n, a.n);
+	} else {
+		fprintf(stderr, "clips: nothing to save yet\n");
+	}
+	track_free(&v);
+	track_free(&a);
+	saveResult = ok ? 1 : -1;
+	return NULL;
+}
+
+bool clip_save(const char* path) {
+	if (!on || failed) return false;
+	if (saverOn) {
+		if (!saveResult) return false; /* (one at a time) */
+		pthread_join(saver, NULL);
+		saverOn = false;
+	}
+	pthread_mutex_lock(&lock);
+	bool have = tracks[0].n > 0 && formats[0];
+	pthread_mutex_unlock(&lock);
+	if (!have) return false;
+	snprintf(savePath, sizeof savePath, "%s", path);
+	saveResult = 0;
+	if (pthread_create(&saver, NULL, save_thread, NULL) != 0) return false;
+	saverOn = true;
+	return true;
+}
+
+int clip_poll(char* path, int size) {
+	if (!saverOn || !saveResult) return 0;
+	pthread_join(saver, NULL);
+	saverOn = false;
+	if (path && size > 0) snprintf(path, (size_t) size, "%s", savePath);
+	int r = saveResult;
+	saveResult = 0;
+	return r;
+}
+
+#endif

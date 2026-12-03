@@ -2380,3 +2380,24 @@ msgstr "Ce que la gâchette L1 transmet au jeu."
 
 msgid "What the R1 shoulder button gives the game."
 msgstr "Ce que la gâchette R1 transmet au jeu."
+
+msgid "Save Clip"
+msgstr "Enregistrer un clip"
+
+msgid "Saving the clip..."
+msgstr "Enregistrement du clip..."
+
+msgid "Clip saved"
+msgstr "Clip enregistré"
+
+msgid "Clip failed"
+msgstr "Échec du clip"
+
+msgid "No clip to save yet"
+msgstr "Pas encore de clip à enregistrer"
+
+msgid "Video clips"
+msgstr "Clips vidéo"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS."
+msgstr "« Enregistrer un clip » garde cette durée de ce que vous venez de jouer, les deux écrans et le son, dans Movies/RetroDS."

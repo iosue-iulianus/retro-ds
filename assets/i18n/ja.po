@@ -2376,3 +2376,24 @@ msgstr "L1 ショルダーボタンがゲームに送るボタン。"
 
 msgid "What the R1 shoulder button gives the game."
 msgstr "R1 ショルダーボタンがゲームに送るボタン。"
+
+msgid "Save Clip"
+msgstr "クリップを保存"
+
+msgid "Saving the clip..."
+msgstr "クリップを保存しています..."
+
+msgid "Clip saved"
+msgstr "クリップを保存しました"
+
+msgid "Clip failed"
+msgstr "クリップの保存に失敗しました"
+
+msgid "No clip to save yet"
+msgstr "保存できるクリップはまだありません"
+
+msgid "Video clips"
+msgstr "ビデオクリップ"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS."
+msgstr "「クリップを保存」は、直前のプレイをこの長さだけ、両方の画面と音声ごと Movies/RetroDS に保存します。"

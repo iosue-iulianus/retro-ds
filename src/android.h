@@ -54,6 +54,12 @@ int android_http(const char* url, const char* contentType, const char* post, con
                  char** body, size_t* len);
 /* Updates: stops (true) a download to a file, or lets the next one run. */
 void android_http_cancel(bool on);
+/* Tells Android's media store about a picture or video just written (any
+ * thread), so Photos and the gallery show it. */
+void android_media_scan(const char* path, const char* mime);
+/* Where screenshots and clips go: Pictures/RetroDS and Movies/RetroDS on the
+ * shared storage (made if need be); false if they can't be written */
+bool android_media_dir(bool video, char* out, size_t size);
 /* Hands a downloaded APK to Android's package installer (from a worker
  * thread). False (and why in err) if it couldn't. The installer answers
  * later: */

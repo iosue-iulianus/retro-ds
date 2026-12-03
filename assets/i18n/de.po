@@ -2379,3 +2379,24 @@ msgstr "Was die Schultertaste L1 an das Spiel gibt."
 
 msgid "What the R1 shoulder button gives the game."
 msgstr "Was die Schultertaste R1 an das Spiel gibt."
+
+msgid "Save Clip"
+msgstr "Clip speichern"
+
+msgid "Saving the clip..."
+msgstr "Clip wird gespeichert..."
+
+msgid "Clip saved"
+msgstr "Clip gespeichert"
+
+msgid "Clip failed"
+msgstr "Clip fehlgeschlagen"
+
+msgid "No clip to save yet"
+msgstr "Noch kein Clip zum Speichern"
+
+msgid "Video clips"
+msgstr "Videoclips"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS."
+msgstr "„Clip speichern“ behält so viel vom gerade Gespielten, beide Bildschirme mit Ton, in Movies/RetroDS."

@@ -8,6 +8,7 @@ void ui_stick_dpad(bool on) {
 	stickDpad = on;
 }
 #include "android.h"
+#include "clip.h"
 #include "brand.h"
 #include "font.h"
 #include "textfont.h"
@@ -1509,6 +1510,17 @@ static uint64_t ops_sig(const Retained* rv) {
 	return h ^ (cfg->smooth ? 0x9e3779b97f4a7c15ull : 0);
 }
 
+/* the clip recorder this frame (clip_frame_mode): 2, a clip frame due */
+static int clipMode;
+/* a clip frame is due and a screen of view v changed since it was copied */
+static bool clip_wants_view(int v) {
+	if (clipMode != 2) return false;
+	for (int s = 0; s < nScreens; ++s) {
+		if (screens[s].view == v && clip_screen_stale(s)) return true;
+	}
+	return false;
+}
+
 /* a screenshot wants a view's pixels (only readable while it's being drawn) */
 static unsigned char* swReadDst;
 static SDL_Rect swReadRect;
@@ -1522,7 +1534,7 @@ static bool sw_render(int v) {
 	Retained* rv = &ret[v];
 	if (rv->state) return rv->state == 1;
 	uint64_t sig = ops_sig(rv);
-	if (!swReadDst && sig == rv->lastSig && ++rv->sinceDraw < 60) {
+	if (!swReadDst && !clip_wants_view(v) && sig == rv->lastSig && ++rv->sinceDraw < 60) {
 		rv->state = 2;
 		return false;
 	}
@@ -1566,6 +1578,20 @@ static bool sw_render(int v) {
 	}
 	replaying = false;
 	SDL_RenderSetClipRect(ren, NULL);
+	if (clipMode && !views[v].surf) {
+		/* the clip's copy of each screen this view shows (clip.c), in GL's
+		 * coordinates: from the bottom left of the second display's part of
+		 * the surface, or of the game window */
+		SDL_RenderFlush(ren);
+		int ow = 0, oh = 0;
+		if (second) oh = secondH;
+		else SDL_GetRendererOutputSize(ren, &ow, &oh);
+		for (int s = 0; s < nScreens; ++s) {
+			if (screens[s].view != v) continue;
+			SDL_Rect r = screens[s].rect;
+			clip_grab(s, r.x, oh - r.y - r.h, r.w, r.h);
+		}
+	}
 	if (swReadDst) {
 		/* (SDL takes this rect in the window's coordinates, not the viewport's) */
 		SDL_Rect rr = swReadRect;
@@ -1760,6 +1786,7 @@ void ui_present(void) {
 		if (syncEvery > 1 && syncWant >= 0) fprintf(stderr, "  every %d refreshes\n", syncEvery);
 		syncApplied = syncWant, syncEveryApplied = syncEvery;
 	}
+	clipMode = clip_frame_mode();
 	int order[2] = { 0, 1 };
 	if (budgetFirst == 1 && nViews == 2) order[0] = 1, order[1] = 0;
 	for (int k = 0; k < nViews; ++k) {
@@ -1768,7 +1795,7 @@ void ui_present(void) {
 		lastPresentMs[i] = 0;
 		/* (a cheap redraw isn't put off: it saves the frame nothing, and a
 		 * second screen that moves with the game would move at half its rate) */
-		if (k > 0 && budgetFirst >= 0 && views[i].retained && !pendingShot[0] && deferred < 3 && viewMs[i] > 2.0 &&
+		if (k > 0 && budgetFirst >= 0 && views[i].retained && !pendingShot[0] && !clip_wants_view(i) && deferred < 3 && viewMs[i] > 2.0 &&
 		    (double) (vt0 - budgetStart) * 1000.0 / (double) SDL_GetPerformanceFrequency() > budgetMs &&
 		    ops_sig(&ret[i]) != ret[i].lastSig) {
 			/* over budget: this view's change waits a frame (lastSig unchanged, so it's redrawn next time) */
@@ -1788,6 +1815,8 @@ void ui_present(void) {
 		lastPresentMs[i] = (double) (SDL_GetPerformanceCounter() - vt0) * 1000.0 / (double) SDL_GetPerformanceFrequency();
 		if (lastRedraws & (1 << i)) viewMs[i] += (lastPresentMs[i] - viewMs[i]) * 0.1;
 	}
+	if (clipMode == 2) clip_compose(nScreens);
+	clipMode = 0;
 	for (int i = 0; i < 2; ++i) ret[i].nOps = 0, ret[i].state = 0;
 	if (++frames == 300) {
 		double ms = 1000.0 / SDL_GetPerformanceFrequency();
@@ -2664,7 +2693,7 @@ bool ui_screenshot_stacked(const char* pngPath) {
 	int W = 0, H = 0;
 	for (int i = 0; i < nScreens; ++i) {
 		W = SDL_max(W, screens[i].rect.w);
-		H += screens[i].rect.h;
+		H += screens[i].rect.h + (i ? CLIP_BAND : 0); /* (the band between them, as in clips) */
 	}
 	if (!W || !H) return false;
 	unsigned char* img = calloc((size_t) W * H, 4);
@@ -2672,6 +2701,12 @@ bool ui_screenshot_stacked(const char* pngPath) {
 	bool ok = true;
 	int y = 0;
 	for (int i = 0; i < nScreens && ok; ++i) {
+		if (i) {
+			for (size_t p = (size_t) y * W; p < (size_t) (y + CLIP_BAND) * W; ++p) {
+				img[p * 4] = CLIP_BAND_RGB >> 16 & 255, img[p * 4 + 1] = CLIP_BAND_RGB >> 8 & 255, img[p * 4 + 2] = CLIP_BAND_RGB & 255;
+			}
+			y += CLIP_BAND;
+		}
 		SDL_Rect r = screens[i].rect;
 		/* ABGR8888 is R, G, B, A in memory: what the PNG writer wants */
 		unsigned char* dst = img + (size_t) y * W * 4 + (size_t) (W - r.w) / 2 * 4;

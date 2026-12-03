@@ -2380,3 +2380,24 @@ msgstr "Cosa passa il tasto dorsale L1 al gioco."
 
 msgid "What the R1 shoulder button gives the game."
 msgstr "Cosa passa il tasto dorsale R1 al gioco."
+
+msgid "Save Clip"
+msgstr "Salva clip"
+
+msgid "Saving the clip..."
+msgstr "Salvataggio della clip..."
+
+msgid "Clip saved"
+msgstr "Clip salvata"
+
+msgid "Clip failed"
+msgstr "Clip non riuscita"
+
+msgid "No clip to save yet"
+msgstr "Ancora nessuna clip da salvare"
+
+msgid "Video clips"
+msgstr "Clip video"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Movies/RetroDS."
+msgstr "«Salva clip» conserva questa parte di ciò che hai appena giocato, entrambi gli schermi e l'audio, in Movies/RetroDS."
