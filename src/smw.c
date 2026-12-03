@@ -2080,6 +2080,10 @@ int smw_draw_player(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint
 
 #define LEVEL_H 256 /* the page's pieces from top to bottom */
 
+/* the level page's panels' tops: the Dragon Coins under the tabs, the
+ * progress strip in the middle (the owner, Dec 3, 2026), the status */
+#define COINS_Y 40
+#define STRIP_Y 112
 void smw_level_layout(int w, int h, int coins, SmwLevelLayout* l) {
 	memset(l, 0, sizeof *l);
 	l->w = w, l->h = h;
@@ -2088,7 +2092,7 @@ void smw_level_layout(int w, int h, int coins, SmwLevelLayout* l) {
 	 * status at the game screen's size fits, SMW-8) */
 	l->mx = 8, l->pw = (w - 2 * l->mx) / 8 * 8;
 	/* (36: Mario, 32 either side of his middle, still on the page at the start) */
-	l->stripX0 = 36, l->stripX1 = l->mx + l->pw - 64, l->stripY = l->oy + 40 + 52;
+	l->stripX0 = 36, l->stripX1 = l->mx + l->pw - 64, l->stripY = l->oy + STRIP_Y + 52;
 	/* the Dragon Coins' panel: the level's coins (48 apart, closer if they
 	 * don't fit) in its middle (the run meter is in the status: SMW-17) */
 	l->coins = coins < 0 ? 0 : coins > 16 ? 16 : coins;
@@ -2224,7 +2228,7 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 	tabs(s, p, mx, oy + 8, st, look, &tl, &tr);
 	totals_tab(s, p, oy + 8, tl, tr, st, look);
 	/* the strip, the level's exits at its end */
-	panel(s, p, mx, oy + 40, pw, 64, look, 1);
+	panel(s, p, mx, oy + STRIP_Y, pw, 64, look, 1);
 	if (strip_shown(st)) {
 		int len = st->screens * 256;
 		fill(p, l->stripX0, l->stripY, l->stripX1 - l->stripX0 + 1, 1, line_colour(s, look));
@@ -2247,15 +2251,15 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 	const SmwLevel* cur = by_translevel(s, st->translevel);
 	if (cur && cur->hasExit) {
 		int ex = mx + pw - 40;
-		draw_star(s, p, ex, oy + 52, !st->exitFound);
-		if (cur->secret) draw_key(s, p, ex - 4, oy + 74, !st->secretFound);
+		draw_star(s, p, ex, oy + STRIP_Y + 12, !st->exitFound);
+		if (cur->secret) draw_key(s, p, ex - 4, oy + STRIP_Y + 34, !st->secretFound);
 	}
 	/* the Dragon Coins of this visit: the game's own big coin, dark until taken */
-	panel(s, p, mx, oy + 112, pw, 64, look, 1);
+	panel(s, p, mx, oy + COINS_Y, pw, 64, look, 1);
 	for (int i = 0; i < l->coins; ++i) {
 		int cx = l->coinX + i * l->coinStep;
-		map16(s, p, MAP16_COMMON, M16_COIN, vram, wram, cx, oy + 128, 1, i >= st->dragon);
-		map16(s, p, MAP16_COMMON, M16_COIN + 1, vram, wram, cx, oy + 144, 1, i >= st->dragon);
+		map16(s, p, MAP16_COMMON, M16_COIN, vram, wram, cx, oy + COINS_Y + 16, 1, i >= st->dragon);
+		map16(s, p, MAP16_COMMON, M16_COIN + 1, vram, wram, cx, oy + COINS_Y + 32, 1, i >= st->dragon);
 	}
 	/* the status: the game's own status bar as it has it on screen now (its
 	 * layer 3 rows 2 and 3, columns 2 to 29, in its colours), less the
