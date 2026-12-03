@@ -2100,6 +2100,10 @@ void smw_level_layout(int w, int h, int coins, SmwLevelLayout* l) {
 	l->coinStep = l->coins > 1 ? MIN_(48, (room - 16) / (l->coins - 1)) : 48;
 	int span = l->coins ? (l->coins - 1) * l->coinStep + 16 : 0;
 	l->coinX = l->mx + l->pw / 2 - span / 2;
+	/* its panel as wide as the level's coins (24 either side), none without
+	 * coins (the owner, Dec 3, 2026) */
+	l->coinPW = l->coins ? MIN_(l->pw, (span + 48 + 7) / 8 * 8) : 0;
+	l->coinPX = l->mx + (l->pw - l->coinPW) / 2;
 }
 
 /* the strip (SMW-10): a room's place, 0 to `len`, on the line */
@@ -2255,7 +2259,7 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 		if (cur->secret) draw_key(s, p, ex - 4, oy + STRIP_Y + 34, !st->secretFound);
 	}
 	/* the Dragon Coins of this visit: the game's own big coin, dark until taken */
-	panel(s, p, mx, oy + COINS_Y, pw, 64, look, 1);
+	if (l->coinPW) panel(s, p, l->coinPX, oy + COINS_Y, l->coinPW, 64, look, 1);
 	for (int i = 0; i < l->coins; ++i) {
 		int cx = l->coinX + i * l->coinStep;
 		map16(s, p, MAP16_COMMON, M16_COIN, vram, wram, cx, oy + COINS_Y + 16, 1, i >= st->dragon);

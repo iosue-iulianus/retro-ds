@@ -152,6 +152,7 @@ typedef struct {
 	int stripX0, stripX1, stripY;           /* the progress strip's line */
 	int mx, pw;                             /* the panels' left and width (the screen's length, a little in) */
 	int coins, coinX, coinStep;             /* the level's Dragon Coins (shown), the first's left, how far apart */
+	int coinPX, coinPW;                     /* their panel's left and width (0: no panel) */
 } SmwLevelLayout;
 void smw_level_layout(int w, int h, int coins, SmwLevelLayout* out);
 void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px);
