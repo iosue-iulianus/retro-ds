@@ -105,6 +105,9 @@ static const struct { uint8_t translevel, region; } USA_REGIONS[] = {
 	{ 0x3D, 2 }, { 0x3E, 2 }, { 0x3F, 2 }, { 0x40, 2 }, { 0x41, 4 }, { 0x42, 4 }, { 0x43, 4 }, { 0x44, 4 },
 	{ 0x45, 4 }, { 0x46, 4 }, { 0x47, 4 }, { 0x49, 8 }, { 0x4A, 8 }, { 0x4B, 8 }, { 0x4C, 8 }, { 0x4E, 8 },
 	{ 0x4F, 8 }, { 0x50, 8 }, { 0x51, 8 }, { 0x54, 7 }, { 0x56, 7 }, { 0x58, 7 }, { 0x59, 7 }, { 0x5A, 7 },
+	/* (the places: USA_PLACES) */
+	{ 0x28, 0 }, { 0x03, 1 }, { 0x16, 1 }, { 0x2C, 2 }, { 0x12, 3 }, { 0x1E, 4 }, { 0x30, 6 },
+	{ 0x5B, 7 }, { 0x53, 7 }, { 0x52, 7 }, { 0x57, 7 }, { 0x5C, 7 },
 };
 /* SMW-5: each world's levels as its paths run, from the game's exits as
  * Mario Wiki and Thonky's 96-exit list give them (checked against the
@@ -160,6 +163,13 @@ static const struct { uint8_t tl, from, secret; } USA_OPENED[] = {
 	{ 0x4B, 0x4C, 0 }, { 0x4A, 0x4B, 0 }, { 0x49, 0x4A, 0 },
 };
 /* a level's region; where none is known, its map's (100 + map: no name) */
+/* SMW-5: the places on the maps that aren't levels, shown as they are
+ * found: Yoshi's House; the Top Secret Area; the Star Road's entrances, one
+ * in each of five worlds (by the Donut Secret House, Vanilla Secret 1, Soda
+ * Lake, the Forest Fortress, Valley of Bowser 4), and the stars on Star
+ * World's map they lead to (the game's warps: $16 to $5B, $2C to $53, $12
+ * to $52, $1E to $57, $30 to $5C). Their worlds are in USA_REGIONS. */
+static const uint8_t USA_PLACES[] = { 0x28, 0x03, 0x16, 0x2C, 0x12, 0x1E, 0x30, 0x5B, 0x53, 0x52, 0x57, 0x5C };
 static int region_of(const SmwLevel* l) {
 	for (size_t i = 0; i < sizeof USA_REGIONS / sizeof *USA_REGIONS; ++i)
 		if (USA_REGIONS[i].translevel == l->translevel) return USA_REGIONS[i].region;
@@ -1581,14 +1591,20 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		}
 		if (best >= 0) all[na++] = (SmwRow) { best, false, false, false, true };
 	}
-	/* Yoshi's House, where the game starts and Mario comes back to: on World
-	 * 1's panel always, its own tile, no marks (the owner, Dec 3, 2026) */
-	for (int li = 0; li < s->n && na < SMW_TILES + 16; ++li) {
-		if (s->levels[li].event != 0) continue;
+	/* the places that aren't levels (the owner, Dec 3, 2026): Yoshi's House,
+	 * where the game starts, always; the Top Secret Area and the Star Road's
+	 * stars once the game has revealed them on its map (USA_PLACES): their
+	 * own tiles, no marks */
+	for (size_t q = 0; q < sizeof USA_PLACES / sizeof *USA_PLACES && na < SMW_TILES + 15; ++q) {
+		const SmwLevel* pl = by_translevel(s, USA_PLACES[q]);
+		if (!pl) continue;
+		int li = (int) (pl - s->levels), t = s->where[pl->translevel];
 		bool listed = false;
 		for (int i = 0; i < na; ++i) listed |= all[i].level == li;
-		if (!listed) all[na++] = (SmwRow) { .level = li, .place = true };
-		break;
+		if (listed || t == 0xFFFF) continue;
+		int l2 = t & 0x3FF, q2 = l2 >> 8;
+		bool open = pl->event == 0 || path_shown(s, wram, t >> 10, (l2 & 15) + 16 * (q2 & 1), ((l2 >> 4) & 15) + 16 * (q2 >> 1));
+		if (open) all[na++] = (SmwRow) { .level = li, .place = true };
 	}
 	rows = all, n = na;
 	/* the items: the totals, the other regions' panels in the worlds'
