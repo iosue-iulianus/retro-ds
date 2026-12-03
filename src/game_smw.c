@@ -271,6 +271,20 @@ static float frame(int top, int h) {
 	int v = view_h();
 	return (float) SDL_max(0, h + 8 <= v ? top - (v - h) / 2 : top - 4);
 }
+/* SMW-7: the world the maps are at or going to (the nearest framed), -1 none */
+static int world_at(void) {
+	int best = -1;
+	float bd = -1;
+	for (int i = 0; i < maps.nRows; ++i) {
+		float d = fabsf(frame(maps.rowTop[i], maps.rowH[i]) - target);
+		if (bd < 0 || d < bd) bd = d, best = i;
+	}
+	return best;
+}
+/* the arrows' places on the page: 0 down (at the bottom), 1 up (under the totals) */
+static SDL_Rect arrow_rect(int d) {
+	return (SDL_Rect) { pageW - 56, d == 0 ? pageH - 40 : SMW_MAPS_Y + 4, 32, 32 };
+}
 static float rest(void) {
 	restTop = 0;
 	if (maps.curTop < 0) return 0;
@@ -674,10 +688,20 @@ int mw_touch(const Pointer* p) {
 				target = SDL_min(frame(maps.rowTop[best], maps.rowH[best]), max_scroll());
 				user = true, userLevel = st.translevel;
 			}
-			/* SMW-7: a tap on a level shows its name in the tab */
+			/* SMW-7: a tap on a level shows its name in the tab; on an arrow,
+			 * the next world that way */
 			if (tapOk && !inLevel) {
 				SDL_Rect r = screens[s].rect;
 				int ox = (r.w - pageW * scale) / 2, oy = (r.h - pageH * scale) / 2;
+				int px = (p->x - ox) / scale, py = (p->y - oy) / scale, at = world_at();
+				for (int d = 0; d < 2 && at >= 0; ++d) {
+					SDL_Rect a = arrow_rect(d);
+					int to = d == 0 ? at + 1 : at - 1;
+					if (px < a.x - 4 || px >= a.x + a.w + 4 || py < a.y - 4 || py >= a.y + a.h + 4 || to < 0 || to >= maps.nRows) continue;
+					target = SDL_min(frame(maps.rowTop[to], maps.rowH[to]), max_scroll());
+					user = true, userLevel = st.translevel;
+					return 1;
+				}
 				int mx = (p->x - ox) / scale, my = (p->y - oy) / scale - SMW_MAPS_Y + (int) lroundf(scroll);
 				for (int i = 0; i < maps.nNodes; ++i) {
 					const SmwNode* nd = &maps.node[i];
@@ -776,16 +800,18 @@ void draw_mw(int s) {
 	if (marioX >= 0)
 		ui_image_part(s, marioTex, (SDL_Rect) { 0, 0, 16, 32 }, (SDL_Rect) { ox + marioX * scale, wy - off + marioY * scale, 16 * scale * marioK, 32 * scale * marioK });
 	ui_clip(s, NULL);
-	/* SMW-7: more to see below, or above: the arrow at the screen's right,
-	 * blinking as the game's menu cursor does */
-	bool more[2] = { scroll < (float) (maps.h - 8 - view_h()) - 0.5f, scroll > 0.5f }; /* (the 8 under the last panel isn't more) */
+	/* SMW-7: another world below, or above: the arrow at the screen's right,
+	 * twice its size, blinking as the game's menu cursor does; a tap on it
+	 * goes there (mw_touch) */
+	int at = world_at();
+	bool more[2] = { at >= 0 && at < maps.nRows - 1, at > 0 };
 	if (frameCount & 0x18) {
 		for (int d = 0; d < 2; ++d) {
 			if (!more[d]) continue;
 			texture(arrowTex[d], 16, 16, SDL_BLENDMODE_BLEND, &arrowDirty[d]);
 			upload(arrowTex[d], arrowPx[d], 16, &arrowDirty[d]);
-			int ay = d == 0 ? pageH - 18 : SMW_MAPS_Y + 2;
-			ui_image_part(s, arrowTex[d], (SDL_Rect) { 0, 0, 16, 16 }, (SDL_Rect) { ox + (pageW - 18) * scale, oy + ay * scale, 16 * scale, 16 * scale });
+			SDL_Rect a = arrow_rect(d);
+			ui_image_part(s, arrowTex[d], (SDL_Rect) { 0, 0, 16, 16 }, (SDL_Rect) { ox + a.x * scale, oy + a.y * scale, a.w * scale, a.h * scale });
 		}
 	}
 }

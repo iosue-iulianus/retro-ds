@@ -508,9 +508,12 @@ def bit(table, n):
 def record(l, saved, unsaved):
     s = saved[l["translevel"]]
     ev = saved[0x60:0x6F]
+    # (the Donut Ghost House: its way to Donut Plains 3 is its secret exit in
+    # the game's data; the marks follow the play, as src/smw.c's swapped())
+    sw = 1 if l["translevel"] == 0x04 and l["secret"] else 0
     r = {"beaten": bool(s & 0x80), "midway": bool(s & 0x40), "paths": s & 0x0F,
-         "exit": l["event"] != 0xFF and bit(ev, l["event"]),
-         "secret_exit": l["secret"] and bit(ev, l["event"] + 1)}
+         "exit": l["event"] != 0xFF and bit(ev, l["event"] + sw),
+         "secret_exit": l["secret"] and bit(ev, l["event"] + 1 - sw)}
     if unsaved:
         r["all_coins"] = bit(unsaved["coins"], l["translevel"])
         r["moon"] = bit(unsaved["moon"], l["translevel"])

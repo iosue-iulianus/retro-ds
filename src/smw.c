@@ -177,6 +177,14 @@ static const uint8_t USA_PLACES[] = { 0x28, 0x03, 0x16, 0x2C, 0x12, 0x1E, 0x30, 
  * after the Ghost House's normal exit, which is the Top Secret Area's way
  * in the game's own data) */
 static const struct { uint8_t tl, after; } USA_PLACE_AFTER[] = { { 0x12, 0x11 }, { 0x03, 0x04 } };
+/* SMW-4: a level whose two exits the game has the other way round from
+ * how they're played: the Donut Ghost House's way to Donut Plains 3 is its
+ * secret exit in the game's data (the Top Secret Area's the normal one);
+ * its marks follow the play, the star for Donut Plains 3 (the owner, Dec 3,
+ * 2026) */
+static bool swapped(const SmwLevel* l) {
+	return l->translevel == 0x04 && l->secret;
+}
 static int region_of(const SmwLevel* l) {
 	for (size_t i = 0; i < sizeof USA_REGIONS / sizeof *USA_REGIONS; ++i)
 		if (USA_REGIONS[i].translevel == l->translevel) return USA_REGIONS[i].region;
@@ -992,8 +1000,8 @@ void smw_state(const Smw* s, const uint8_t* wram, SmwState* st) {
 		st->paused = wram[RAM_PAUSED] != 0;
 		st->message = wram[RAM_MESSAGE] != 0;
 		const SmwLevel* l = by_translevel(s, st->translevel);
-		st->secretFound = l && l->secret && event_set(wram, l->event + 1);
-		st->exitFound = l && event_set(wram, l->event);
+		st->secretFound = l && l->secret && event_set(wram, l->event + (swapped(l) ? 0 : 1));
+		st->exitFound = l && event_set(wram, l->event + (swapped(l) ? 1 : 0));
 		int pl = st->player;
 		st->coins = wram[RAM_COINS];
 		st->score = (wram[RAM_SCORE + pl * 3] | wram[RAM_SCORE + pl * 3 + 1] << 8 | wram[RAM_SCORE + pl * 3 + 2] << 16) * 10;
@@ -1037,7 +1045,8 @@ int smw_rows(const Smw* s, const uint8_t* wram, const uint8_t* entered, SmwRow* 
 		if (lastMap >= 0 && l->map != lastMap && n < max) rows[n++] = (SmwRow) { -1, false, false, false };
 		lastMap = l->map;
 		if (n >= max) break;
-		rows[n++] = (SmwRow) { s->byOrder[k], event_set(wram, l->event), l->secret && event_set(wram, l->event + 1),
+		bool sw = swapped(l);
+		rows[n++] = (SmwRow) { s->byOrder[k], event_set(wram, l->event + sw), l->secret && event_set(wram, l->event + !sw),
 		                       l->coins >= 5 && (wram[RAM_DRAGON_ALL + (tl >> 3)] & (0x80 >> (tl & 7))) != 0 };
 	}
 	return n;
@@ -1415,6 +1424,18 @@ void smw_draw_page(const Smw* s, int w, int h, const SmwState* st, const SmwLook
 	Pic p = pic(px, w, h);
 	backdrop(s, p, look, false, vram, wram);
 	tabs(s, p, 16, 8, st, look);
+	/* SMW-6: the totals, a strip across under the tabs, always in view (the
+	 * owner, Dec 3, 2026): EXITS, the star and the exits found (the count
+	 * twice the font's size) of 96, the switch palaces' blocks at the right */
+	int y = 36;
+	panel(s, p, 16, y, w - 32, 30, look, 1);
+	int x = sb_text(s, p, 28, y + 11, "EXITS", SP_YELLOW, 1) + 12;
+	draw_star(s, p, x, y + 7, false);
+	char num[8];
+	snprintf(num, sizeof num, "%d", st->exits);
+	int e = sb_text(s, p, x + 22, y + 7, num, SP_BOX, 2);
+	sb_text(s, p, e + 8, y + 15, "OF 96", SP_BOX, 1);
+	for (int b = 0; b < 4; ++b) draw_block(s, p, w - 16 - 12 - (4 - b) * 20 + 4, y + 7, b, st->switches[b]);
 }
 
 /* a Map16 tile's top row has something drawn: it carries on into the tile above */
@@ -1627,7 +1648,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 	typedef struct { int region, n, x, y, w, h, na, k, ne; int row[MAXL], px[MAXL], py[MAXL], area[MAXL]; Area ar[4]; int16_t ea[MAXE], eb[MAXE], ed[MAXE]; } Item;
 	static Item it[MAXI];
 	int ni = 0;
-	it[ni++] = (Item) { .region = -1, .w = MIN_(144, w - 32), .h = 84 + LABEL };
+	/* (the totals: smw_draw_page, a strip of their own above the maps) */
 	int regions[MAXI], nr = 0;
 	for (int i = 0; i < n; ++i) {
 		if (rows[i].level < 0) continue;
@@ -1888,16 +1909,6 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		panel(s, p, X, Y, it[i].w, it[i].h, look, 1);
 		sb_text(s, p, X + 12, Y + 9, it[i].region < 0 ? "EXITS" : it[i].region < SMW_REGIONS ? REGION_NAMES[it[i].region] : "", SP_YELLOW, 1);
 		Y += LABEL;
-		if (it[i].region < 0) {
-			/* SMW-6: the exits found, the count twice the font's size, and the switch palaces */
-			draw_star(s, p, X + 16, Y + 16, false);
-			char num[8];
-			snprintf(num, sizeof num, "%d", st->exits);
-			int e = sb_text(s, p, X + 40, Y + 16, num, SP_BOX, 2);
-			sb_text(s, p, e + 8, Y + 24, "OF 96", SP_BOX, 1);
-			for (int b = 0; b < 4; ++b) draw_block(s, p, X + 16 + b * 20, Y + 48, b, st->switches[b]);
-			continue;
-		}
 		const Item* t = &it[i];
 		int bx = X + 8, by = Y + 4;
 		/* the lines (found above): bent the way the path leaves the first */
