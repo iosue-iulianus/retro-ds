@@ -1801,7 +1801,8 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 			const SmwLevel* l = &s->levels[r->level];
 			level_node(s, p, l, r, vram, wram, cx, cy, k, lc);
 			if (out->nNodes <= SMW_TILES) out->node[out->nNodes++] = (SmwNode) { l->translevel, (int16_t) cx, (int16_t) (cy - 8 * k), (int16_t) (12 * k) };
-			if (wideAt[i] && l->translevel == st->translevel) out->marioX = cx - 8, out->marioY = cy - 8 * k - 32 + 10;
+			/* (his feet a little below the tile's middle, as the map stands him) */
+			if (wideAt[i] && l->translevel == st->translevel) out->marioX = cx - 8 * k, out->marioY = cy + 3 * k - 32 * k, out->marioK = k;
 		}
 	}
 }
@@ -2084,6 +2085,48 @@ void smw_draw_status(const Smw* s, const SmwState* st, const SmwLook* look, cons
 
 
 void smw_draw_mario(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
+	if (wram[RAM_MODE] == 0x0E) {
+		/* on the overworld, the map's own little Mario (or Luigi) as the game
+		 * draws him now, walking, on Yoshi: the eight 8 x 8 entries it writes
+		 * for the player at OAM $029C on (Luigi's the next eight; the owner,
+		 * Dec 3, 2026), their bottom on the picture's, their left on its */
+		for (int i = 0; i < 16 * 32; ++i) px[i] = 0;
+		const uint8_t* oam = wram + 0x0200;
+		const uint8_t* size = wram + 0x0420;
+		int first = 0x9C / 4 + (wram[RAM_PLAYER] & 1) * 8, x0 = 1 << 20, y1 = -1;
+		for (int e = first; e < first + 8; ++e) {
+			int y = oam[e * 4 + 1];
+			if (y >= 0xE0) continue;
+			int x = oam[e * 4] | (size[e] & 1) << 8, n = size[e] & 2 ? 16 : 8;
+			x0 = MIN_(x0, x), y1 = MAX_(y1, y + n);
+		}
+		if (y1 < 0) return;
+		for (int e = first + 7; e >= first; --e) { /* (the lower entries over the higher) */
+			int y = oam[e * 4 + 1];
+			if (y >= 0xE0) continue;
+			int x = oam[e * 4] | (size[e] & 1) << 8;
+			bool big = size[e] & 2;
+			int tile = oam[e * 4 + 2], attr = oam[e * 4 + 3], pal = (attr >> 1) & 7;
+			bool hf = attr & 0x40, vf = attr & 0x80;
+			for (int q = 0; q < (big ? 4 : 1); ++q) {
+				int qx = q & 1, qy = q >> 1;
+				if (hf && big) qx ^= 1;
+				if (vf && big) qy ^= 1;
+				int t = ((tile & 0xF0) + ((tile + (q & 1)) & 0x0F) + (q >> 1) * 16) & 0xFF;
+				const uint8_t* d = vram + 0xC000 + (attr & 1) * 0x2000 + t * 32;
+				for (int ty = 0; ty < 8; ++ty) {
+					for (int tx = 0; tx < 8; ++tx) {
+						int b = 7 - tx;
+						int c = ((d[ty * 2] >> b) & 1) | ((d[ty * 2 + 1] >> b) & 1) << 1 | ((d[16 + ty * 2] >> b) & 1) << 2 | ((d[17 + ty * 2] >> b) & 1) << 3;
+						if (!c) continue;
+						int X = x + qx * 8 + (hf ? 7 - tx : tx) - x0, Y = 31 - (y1 - 1 - (y + qy * 8 + (vf ? 7 - ty : ty)));
+						if (X >= 0 && X < 16 && Y >= 0 && Y < 32) px[Y * 16 + X] = cg(s, wram, 0x80 + pal * 16 + c);
+					}
+				}
+			}
+		}
+		return;
+	}
 	/* in a level the game turns him as he faces ($76: 1 right; his tiles face left) */
 	bool flip = wram[RAM_MODE] == 0x14 && wram[0x76] == 1;
 	/* two 16 x 16 sprites, tiles 00 and 02 of the sprites' first page

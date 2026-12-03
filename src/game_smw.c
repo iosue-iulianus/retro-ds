@@ -36,6 +36,7 @@ static uint32_t playerPx[SMW_PLAYER * SMW_PLAYER]; /* SMW-10: on the strip, as t
 static SDL_Texture* playerTex[2];
 static bool playerDirty;
 static int marioX, marioY; /* on the page (level) or the maps (overworld); -1: not shown */
+static int marioK = 1;     /* the maps' Mario at k times his size (SMW-7) */
 static SDL_Texture *pageTex[2], *mapsTex[2], *marioTex[2], *arrowTex[2][2]; /* (down, up) */
 static uint32_t arrowPx[2][256];
 static bool arrowDirty[2];
@@ -620,7 +621,7 @@ void mw_tick(void) {
 		if (low < 0 || !smw_strip_mario(&llay, &st, &marioX, &marioY)) marioX = marioY = -1;
 		else marioY += SMW_PLAYER - 1 - low; /* (his feet, or Yoshi's, on the line) */
 	} else {
-		marioX = maps.marioX, marioY = maps.marioY;
+		marioX = maps.marioX, marioY = maps.marioY, marioK = SDL_max(1, maps.marioK);
 	}
 	if (!composed) {
 		scroll = target = rest();
@@ -752,7 +753,7 @@ void draw_mw(int s) {
 	ui_clip(s, &clip);
 	ui_image_part(s, mapsTex, (SDL_Rect) { 0, 0, pageW, maps.h }, (SDL_Rect) { ox, wy - off, pageW * scale, maps.h * scale });
 	if (marioX >= 0)
-		ui_image_part(s, marioTex, (SDL_Rect) { 0, 0, 16, 32 }, (SDL_Rect) { ox + marioX * scale, wy - off + marioY * scale, 16 * scale, 32 * scale });
+		ui_image_part(s, marioTex, (SDL_Rect) { 0, 0, 16, 32 }, (SDL_Rect) { ox + marioX * scale, wy - off + marioY * scale, 16 * scale * marioK, 32 * scale * marioK });
 	ui_clip(s, NULL);
 	/* SMW-7: more to see below, or above: the arrow at the screen's right,
 	 * blinking as the game's menu cursor does */

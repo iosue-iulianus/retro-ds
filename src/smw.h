@@ -134,6 +134,7 @@ typedef struct {
 	int h;              /* its height */
 	int curTop, curH;   /* the panel of the map Mario is on (-1: none) */
 	int marioX, marioY; /* where Mario stands (his 16 x 32's top left), -1 not shown */
+	int marioK;         /* at k times its size (the panel's) */
 	int rowTop[16], nRows; /* the rows of panels' tops: where a scroll rests */
 	int nNodes;            /* each level drawn: its translevel, its tile's middle, its half width */
 	SmwNode node[SMW_TILES + 1];

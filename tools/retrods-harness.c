@@ -292,10 +292,12 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 	uint32_t mario[16 * 32];
 	smw_draw_mario(smw, v, w, mario);
 	if (m.marioX >= 0) {
-		for (int y = 0; y < 32; ++y) {
+		int mk = m.marioK > 0 ? m.marioK : 1;
+		for (int y = 0; y < 32 * mk; ++y) {
 			int Y = SMW_MAPS_Y + m.marioY - top + y;
-			for (int x = 0; x < 16; ++x) {
-				if (mario[y * 16 + x] && Y >= SMW_MAPS_Y && Y < H) px[Y * W + m.marioX + x] = mario[y * 16 + x];
+			for (int x = 0; x < 16 * mk; ++x) {
+				uint32_t c2 = mario[(y / mk) * 16 + x / mk];
+				if (c2 && Y >= SMW_MAPS_Y && Y < H && m.marioX + x < W) px[Y * W + m.marioX + x] = c2;
 			}
 		}
 	}
