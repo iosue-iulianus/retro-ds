@@ -85,7 +85,7 @@ Nothing else is on a row: no Dragon Coins, moon or 1-up checkpoints. The game do
 
 The sea and the level's background are taken from the game's video memory when it shows them (the sea: the overworld's commonest 16 x 16 of the sea's blue, on Yoshi's Island's map or the main map, repeated); until the sea has been seen once (a state loaded in a level), the page shows black in its place. *(The owner, Dec 2, 2026.)*
 
-**SMW-21. The game screen's status bar, off.** A fourth row on This game: **Game screen status bar**, *Show* (the default) or *Hide*. Hidden, in a level the game screen leaves out its status bar (layer 3 in the picture's first 37 lines) and the item in the reserve box (the sprite at `$78`, 15, where the game draws it), so the level shows to the screen's top; the level page's status then has the reserve box and its item in their place, so the status bar is all there, on the second screen. The game itself is untouched: RetroDS's bsnes patch only leaves them out of the picture (`retrods_hide`). On the overworld, at the title and everywhere else the game screen is as the game draws it. *Exception (Philosophy 1, and decision 4 of CLAUDE.md, no renderer patches): the owner, Dec 2, 2026, asked for it; off by default.*
+**SMW-21. The game screen's status bar, off.** A fourth row on This game: **Game screen status bar**, *Hide* (the default since Dec 3, 2026, the owner's call) or *Show*. Hidden, in a level the game screen leaves out its status bar (layer 3 in the picture's first 37 lines) and the item in the reserve box (the sprite at `$78`, 15, where the game draws it), so the level shows to the screen's top; the level page's status then has the reserve box and its item in their place, so the status bar is all there, on the second screen. The game itself is untouched: RetroDS's bsnes patch only leaves them out of the picture (`retrods_hide`). On the overworld, at the title and everywhere else the game screen is as the game draws it. *Exception (Philosophy 1, and decision 4 of CLAUDE.md, no renderer patches): the owner, Dec 2, 2026, asked for it; off by default.*
 
 ## Exceptions
 
@@ -100,7 +100,7 @@ The sea and the level's background are taken from the game's video memory when i
   - **Which room:** the game keeps no room number while it plays. RetroDS notes the room as the game loads it (`$17BB` in mode `$11`) and uses it only while the room's length and direction are what the game's memory says (`$5D`, `$5B`, `$5F`); a state loaded in a level is taken to be in the level's first room on the same condition. Otherwise no strip.
   - **Rooms that aren't a line** (ghost house loops, rooms Mario leaves by a door in the middle): the strip still shows only where he is along the room.
 - SMW-17: the run meter. A number the game hides, in Super Mario Bros. 3's layout.
-- SMW-21: the game screen's status bar left out of the picture by a renderer patch (the player's choice, off by default).
+- SMW-21: the game screen's status bar left out of the picture by a renderer patch (the player's choice; hidden by default since Dec 3, 2026, the owner's call).
 - SMW-11: Select held back from the game for the item's fall (about 0.4 s on the Duo), the item drawn over the game screen's top for its last frames; only with SMW-21's Hide and the second screen on top.
 
 ## Decided by the owner (Dec 2, 2026: the redesign)
