@@ -469,7 +469,9 @@ static void ra_done(int result, const char* error, rc_client_t* c, void* ud) {
 	printf("ra: %s: %s\n", (const char*) ud, result == RC_OK ? "ok" : (error ? error : rc_error_str(result)));
 }
 
-static void ra_cmd(Emu* e, const char* romPath, const char* sub, const char* a, const char* b) {
+/* line: the whole command (a set's path can be longer than the fields
+ * the script's other commands are parsed into) */
+static void ra_cmd(Emu* e, const char* romPath, const char* line, const char* sub, const char* a, const char* b) {
 	if (!strcmp(sub, "hash")) {
 		char h[33];
 		printf("ra hash %s\n", ra_game_hash(e, romPath, h) ? h : "(none)");
@@ -484,8 +486,10 @@ static void ra_cmd(Emu* e, const char* romPath, const char* sub, const char* a, 
 		if (got < (uint32_t) len) printf(" (%u past the map)", (uint32_t) len - got);
 		printf("\n");
 	} else if (!strcmp(sub, "load")) {
+		const char* path = strstr(line, "load") + 4;
+		path += strspn(path, " \t");
 		size_t n = 0;
-		FILE* f = fopen(a, "rb");
+		FILE* f = fopen(path, "rb");
 		free(raPatch);
 		raPatch = NULL;
 		if (f && fseek(f, 0, SEEK_END) == 0 && (n = (size_t) ftell(f)) > 0 && (raPatch = malloc(n + 1))) {
@@ -494,7 +498,7 @@ static void ra_cmd(Emu* e, const char* romPath, const char* sub, const char* a, 
 		}
 		if (f) fclose(f);
 		if (!raPatch) {
-			printf("ra: can't read %s\n", a);
+			printf("ra: can't read %s\n", path);
 			return;
 		}
 		if (raClient) rc_client_destroy(raClient);
@@ -1060,7 +1064,7 @@ int main(int argc, char** argv) {
 		} else if (!strcmp(cmd, "smw")) {
 			smw_cmd(e, rom, s1, s2, s3, s4);
 		} else if (!strcmp(cmd, "ra")) {
-			ra_cmd(e, rom, s1, s2, s3);
+			ra_cmd(e, rom, p, s1, s2, s3);
 		} else if (!strcmp(cmd, "smmap")) {
 			smmap_cmd(e, rom, s1, s2, s3);
 		} else if (!strcmp(cmd, "hide")) {

@@ -318,7 +318,10 @@ Device details:
   script's own rcheevos-style hash), `ramap` (memory as achievements
   address it against the game's) and `raunlock` (rcheevos' client on an
   offline server with RetroDS's check sets, `tools/ra/*-check.json`:
-  each achievement unlocks the frame after its memory changes). The
+  each achievement unlocks the frame after its memory changes) and
+  `raset` (the real sets, fetched once with the owner's account into
+  `test-data/retroachievements/`: all loaded, none disabled, the expected
+  unlocks between test states). The
   harness's `ra hash`, `ra peek`, `ra load PATCH`, `ra list` do the same
   by hand. Never real credentials or tokens in tests or logs.
 - `tools/ramdiff.py` (RAM dumps with a screen open vs closed) carries over.

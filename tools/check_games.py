@@ -66,6 +66,12 @@ PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
              check sets (tools/ra/*-check.json): each achievement unlocks
              on the frame after its memory changes, none before; SotN's
              also from the game's room count between two states
+  raset      the real sets (test-data/retroachievements, fetched Dec 3,
+             2026), offline: every official achievement loaded, none
+             disabled (each address inside the map), and between the test
+             states exactly the unlocks the states' memory gives (Super
+             Metroid's energy tank and Super Missiles, A Link to the
+             Past's Bombos; none for the others)
 """
 import argparse
 import os
@@ -666,6 +672,49 @@ def ra_sotn(cue, data, out):
     report("raunlock", ok, "sotn: %s (want %s, then 4 from the room count)" % (got, want))
 
 
+# the real sets' runs: the states in order (180 frames each) and the unlocks
+# expected between them (ids; the server's own "Warning" entries aside)
+RA_SETS = {
+    "smw": ("super-mario-world", ["harness-new-game-overworld", "harness-yi2-start", "harness-yi2-midway-five-coins",
+                                  "harness-overworld-yi2-beaten", "harness-roy-castle-start", "harness-all-exits-overworld"],
+            "harness-saves.srm", set()),
+    "sm": ("super-metroid", ["crateria-ship", "duo-auto-2026-11-21", "duo-auto-2026-11-22-0236"], None,
+           {647, 1825}),  # Revitalizing (an energy tank: 99 to 199), I'm Super (Super Missiles: 0 to 5)
+    "alttp": ("a-link-to-the-past", ["harness-opening-rain-outside", "harness-castle-house", "harness-pendants-outside",
+                                     "harness-eastern-palace-entrance", "harness-dw-pyramid-free"], "harness-pendants.srm",
+              {2355}),  # Ring of Fire: Bombos ($7EF347), read above $8000
+    "sotn": ("symphony-of-the-night", ["duo-auto-2026-11-25-first-save", "duo-auto-2026-11-25-86rooms"], None, set()),
+}
+
+
+def ra_set(roms, data, out):
+    import json
+    for tag, rom in roms:
+        folder, states, save, want = RA_SETS[tag]
+        path = os.path.join(data, "retroachievements", tag + "-2026-12-03.json")
+        if not os.path.exists(path):
+            print("%-9s skip (no %s)" % ("raset", path))
+            continue
+        sets = json.load(open(path))["Sets"]
+        official = sum(1 for st in sets for a in st["Achievements"] if a["Flags"] == 3 and a["ID"] < 101000001)
+        lines = ["ra load " + path]
+        for st in states:
+            lines += ["load " + os.path.join(data, folder, st + ".state"), "wait 180"]
+        lines.append("ra list")
+        env = {"RETRODS_SAVE": os.path.join(data, folder, save)} if save else {}
+        core = CORE
+        if tag == "sotn":
+            env["RETRODS_BIOS_DIR"], core = BIOS_DIR, PSX_CORE
+        text = harness(rom, os.path.join(out, tag), lines, "set", env=env, core=core)
+        listed = [(int(i), st) for i, st in re.findall(r'^ra: (\d+) ".*" (inactive|active|unlocked|disabled)', text, re.M)]
+        listed = [x for x in listed if x[0] < 101000001]
+        disabled = [i for i, st in listed if st == "disabled"]
+        got = {i for i, _ in unlocks(text) if i < 101000001}
+        ok = "ra: load: ok" in text and len(listed) == official and not disabled and got == want
+        report("raset", ok, "%s: %d of %d official loaded, %d disabled, unlocked %s (want %s)" % (
+            tag, len(listed), official, len(disabled), sorted(got), sorted(want)))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -673,7 +722,8 @@ CHECKS = {
     "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwpattern": ("smw", smw_pattern),
     "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
     "smwends": ("smw", smw_ends), "smwpaths": ("smw", smw_paths),
-    "rahash": ("ra", None), "ramap": ("smw", ra_map_smw), "raunlock": ("smw", ra_unlock_smw),
+    "rahash": ("ra", ra_hash), "ramap": ("smw", ra_map_smw), "raunlock": ("smw", ra_unlock_smw),
+    "raset": ("ra", ra_set),
 }
 
 
@@ -697,7 +747,7 @@ def main():
         if game == "ra":
             roms = [(t, os.path.abspath(r)) for t, r in (("alttp", a.alttp), ("sm", a.sm), ("smw", a.smw), ("sotn", a.sotn)) if r]
             try:
-                ra_hash(roms, a.data, os.path.join(out, name))
+                fn(roms, a.data, os.path.join(out, name))
             except Exception as ex:
                 report(name, False, "could not run: %s" % ex)
             continue
