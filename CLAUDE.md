@@ -235,10 +235,27 @@ None of the priority games use SA-1, SuperFX or DSP chips. Super Mario Kart
   "The device loop" below.
 - Platforms: Android and the Linux desktop only.
 
-## The device loop (build on CI, install over wireless adb)
+## The device loop (build here or on CI, install over wireless adb)
 
-How a change gets onto the owner's Retroid Pocket Duo. The workspace
-can't build Android itself (no SDK), so:
+How a change gets onto the owner's Retroid Pocket Duo.
+
+**Here (the usual way, since Dec 3, 2026):** `scripts/build-local.sh`
+builds the APK as CI does (`scripts/build-android.sh`), signed with the
+release key in `~/.config/snes-ds-signing/` (so it installs over a CI
+build), its version code the one installed on the Duo; then
+`scripts/install-duo.sh` (stops if RetroDS is in front; backs up the
+owner's states and saves to `../test-data/duo-backups/<date-time>/`;
+`adb install -r`). The tools sit beside the repo in `../toolchain/`:
+`jdk` (a link to hakux-ds's JDK 21), `android-sdk` (RetroDS's own:
+`platforms;android-34`, `build-tools;34.0.0`, fetched with hakux-ds's
+`sdkmanager --sdk_root=...`), `android-ndk` (a link to the NDK r29 in
+`../tww-spike/`), `gradle-8.10.2` (CI's Gradle, from
+services.gradle.org). The first build also builds the cores for Android
+into `../cores` (`scripts/build-cores.sh android`). The owner: local
+builds and installs are the fast way to iterate on small fixes; CI stays
+for pull requests and releases.
+
+**On CI:**
 
 1. **Push the branch.** An open pull request into `retrods` (or a push to
    `retrods`) runs `.github/workflows/android.yml` (the release-signed APK)
