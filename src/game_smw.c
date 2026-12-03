@@ -63,6 +63,7 @@ typedef struct {
 	int state;        /* 0 none, 1 falling (Select held back), 2 Select given */
 	int item;         /* the reserve item ($0DC2) */
 	uint8_t start;    /* the game's frame counter ($13) when it began */
+	uint8_t last;     /* and when last seen (a jump: a state loaded, a rewind)*/
 	int t, T;         /* frames since then; the frame Select reaches the game */
 	int zeroT;        /* the frame the game emptied its box (-1 not yet) */
 	bool flash;       /* hidden this frame, as the game flashes its own ($14 & $0C) */
@@ -391,7 +392,7 @@ uint32_t mw_keys(uint32_t keys) {
 		DropGeo d = drop_geo();
 		float bx, by, bw, bh;
 		drop_box(&bx, &by, &bw, &bh);
-		drop = (Drop) { .state = 1, .item = item, .start = w[0x13], .zeroT = -1, .y0 = drop_row(&d, by) };
+		drop = (Drop) { .state = 1, .item = item, .start = w[0x13], .last = w[0x13], .zeroT = -1, .y0 = drop_row(&d, by) };
 		/* quick: the whole way in about 0.4 s on the Duo (some 145 of the game's pixels) */
 		drop.T = SDL_clamp((int) lroundf((DROP_Y - 1 - drop.y0) / 6), 12, 40);
 		smw_item_pixels(mw, item, dropPx), dropDirty = true;
@@ -408,6 +409,13 @@ uint32_t mw_keys(uint32_t keys) {
 /* after the frames: where it is, and whether it's done */
 static void drop_tick(const uint8_t* w, SmwState* now) {
 	if (!drop.state) return;
+	/* (the game's frame counter jumped: a state loaded or a rewind, the
+	 * held press mustn't reach that game: the fall's off) */
+	if ((uint8_t) (w[0x13] - drop.last) > 8) {
+		drop.state = 0, pageHash = 0;
+		return;
+	}
+	drop.last = w[0x13];
 	drop.t = (uint8_t) (w[0x13] - drop.start);
 	drop.flash = !(w[0x14] & 0x0C);
 	bool playing = hidden == 1 && now->mode == 0x14 && !w[0x13D4] && game_screen() == 1;
@@ -496,8 +504,9 @@ void mw_tick(void) {
 	if (now.mode == 0x11 && w[0x17BB]) room = w[0x17BB] | (w[0x13BF] >= 0x25 ? 0x100 : 0);
 	else if (now.mode < 0x0F || now.mode > 0x14) room = -1;
 	/* at the file select: a file the game shows as empty (never used, or
-	 * erased) has nothing entered */
-	if ((now.mode == 0x08 || now.mode == 0x0A) && lastMode != now.mode) {
+	 * erased) has nothing entered; checked all the while it's up (a file
+	 * erased there, then started again, is a new game) */
+	if (now.mode >= 0x07 && now.mode <= 0x0A) {
 		const uint8_t* sram = emu_memory(&emu, EMU_MEM_SRAM, &sn);
 		for (int f = 0; f < 3; ++f) {
 			if (file_used(sram, sn, f)) continue;

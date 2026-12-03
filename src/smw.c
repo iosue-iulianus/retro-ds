@@ -66,6 +66,7 @@ static const uint32_t NAME_PARTS[3] = { 0x049C91, 0x049CCF, 0x049CED };
 #define S_BOX_EDGE 0x3B
 #define S_BOX_SIDE 0x4A
 #define S_MARIO 0x30            /* five tiles */
+#define S_LUIGI 0x40            /* LuigiNameTiles: five */
 #define S_TIME 0x3D             /* three */
 #define S_COIN 0x2E
 #define S_TIMES 0x26
@@ -1373,7 +1374,8 @@ static void tabs(const Smw* s, Pic p, int mx, int y, const SmwState* st, const S
 	snprintf(lives, sizeof lives, "%d", st->lives > 99 ? 99 : st->lives);
 	int w = (40 + 8 + 8 + 8 + (int) strlen(lives) * 8 + 24 + 7) / 8 * 8, x = p.w - mx - w;
 	panel(s, p, x, y, w, 24, look, 1);
-	for (int i = 0; i < 5; ++i) l3k(s, p, S_MARIO + i, s->sbcol[SP_RED], x + 12 + i * 8, y + 8, 1, false, false);
+	/* (LUIGI when he plays, as the game's status bar writes it: DrawLuigiName) */
+	for (int i = 0; i < 5; ++i) l3k(s, p, (st->player ? S_LUIGI : S_MARIO) + i, s->sbcol[SP_RED], x + 12 + i * 8, y + 8, 1, false, false);
 	l3k(s, p, S_TIMES, s->sbcol[SP_BOX], x + 12 + 48, y + 8, 1, false, false);
 	sb_text(s, p, x + 12 + 64, y + 8, lives, SP_BOX, 1);
 }
