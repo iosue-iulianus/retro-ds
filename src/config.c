@@ -44,7 +44,7 @@ void config_defaults(Config* c) {
 	snprintf(c->smwBackdrop, sizeof c->smwBackdrop, "pattern");
 	snprintf(c->smwPanels, sizeof c->smwPanels, "black");
 	c->smwRunMeter = true;
-	c->smwHideStatus = false;
+	c->smwHideStatus = true; /* (SMW-21: hidden by default, the owner, Dec 3, 2026) */
 	strcpy(c->bezelInner, "1A1A1A");
 	strcpy(c->bezelOuter, "102060");
 	c->mapInterval = 60;

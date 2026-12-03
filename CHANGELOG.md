@@ -27,9 +27,10 @@ seconds) under Speed and sound: they're off unless you do.
   door, a keyhole), this visit's Dragon Coins, the run meter, and the
   game's own status bar.
 - **This game** in the pause menu: the second screen's backdrop and
-  panels, the run meter, and the game screen's status bar. Hide it to see
-  the level to the top of the screen; Select then drops your reserve
-  item from the second screen down into the game.
+  panels, the run meter, and the game screen's status bar. It's hidden
+  at first, so the level shows to the top of the screen and the second
+  screen has the status; Select then drops your reserve item from the
+  second screen down into the game. Show it again there if you like.
 - **Battery saves:** closing a game right after the game saved could
   put the older save back. The newest is now always the one kept.
 - **RetroAchievements** on the Super Nintendo read the wrong memory
