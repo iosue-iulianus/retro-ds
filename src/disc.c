@@ -171,6 +171,21 @@ static bool find_entry(FILE* f, const Track* t, uint32_t lba, uint32_t size, con
 	return false;
 }
 
+/* a file by its path on the disc (directories split by sep, any case, no version) */
+static bool find_path(FILE* f, const Track* t, const uint8_t pvd[2048], const char* path, char sep, uint32_t* lba,
+                      uint32_t* size) {
+	*lba = le32(pvd + 156 + 2), *size = le32(pvd + 156 + 10);
+	bool dir = true;
+	for (const char* p = path; *p;) {
+		while (*p == sep) ++p;
+		size_t k = strcspn(p, (char[]) { sep, 0 });
+		if (!k) break;
+		if (!dir || !find_entry(f, t, *lba, *size, p, k, lba, size, &dir)) return false;
+		p += k;
+	}
+	return !dir;
+}
+
 uint8_t* disc_read_file(const char* cuePath, const char* path, size_t* n) {
 	*n = 0;
 	Track t;
@@ -178,30 +193,91 @@ uint8_t* disc_read_file(const char* cuePath, const char* path, size_t* n) {
 	FILE* f = fopen(t.file, "rb");
 	if (!f) return NULL;
 	uint8_t pvd[2048], *out = NULL;
-	if (read_sector(f, &t, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5)) {
-		uint32_t lba = le32(pvd + 156 + 2), size = le32(pvd + 156 + 10);
-		bool dir = true, ok = true;
-		const char* p = path;
-		while (ok && *p) {
-			while (*p == '/') ++p;
-			size_t k = strcspn(p, "/");
-			if (!k) break;
-			ok = dir && find_entry(f, &t, lba, size, p, k, &lba, &size, &dir);
-			p += k;
-		}
-		if (ok && !dir && size && size <= 8u * 1024 * 1024 && (out = malloc(size))) {
-			for (uint32_t done = 0; done < size; done += 2048) {
-				uint8_t sec[2048];
-				if (!read_sector(f, &t, lba + done / 2048, sec)) {
-					free(out);
-					out = NULL;
-					break;
-				}
-				memcpy(out + done, sec, size - done < 2048 ? size - done : 2048);
+	uint32_t lba, size;
+	if (read_sector(f, &t, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5) &&
+	    find_path(f, &t, pvd, path, '/', &lba, &size) && size && size <= 8u * 1024 * 1024 && (out = malloc(size))) {
+		for (uint32_t done = 0; done < size; done += 2048) {
+			uint8_t sec[2048];
+			if (!read_sector(f, &t, lba + done / 2048, sec)) {
+				free(out);
+				out = NULL;
+				break;
 			}
-			if (out) *n = size;
+			memcpy(out + done, sec, size - done < 2048 ? size - done : 2048);
+		}
+		if (out) *n = size;
+	}
+	fclose(f);
+	return out;
+}
+
+/* SYSTEM.CNF's boot line as rcheevos reads it (rhash/hash_disc.c,
+ * rc_hash_find_playstation_executable): a line starting "BOOT", "=",
+ * "cdrom:" dropped, then the path up to a space or ";". */
+static bool boot_path_from_cnf(const char* cnf, char* out, size_t n) {
+	for (const char* p = cnf; *p; ++p) {
+		if (!strncmp(p, "BOOT", 4)) {
+			p += 4;
+			while (isspace((unsigned char) *p)) ++p;
+			if (*p == '=') {
+				++p;
+				while (isspace((unsigned char) *p)) ++p;
+				if (!strncmp(p, "cdrom:", 6)) p += 6;
+				while (*p == '\\') ++p;
+				size_t k = 0;
+				while (p[k] && !isspace((unsigned char) p[k]) && p[k] != ';') ++k;
+				if (k >= n) k = n - 1;
+				memcpy(out, p, k);
+				out[k] = 0;
+				return k > 0;
+			}
+		}
+		while (*p && *p != '\n') ++p;
+		if (!*p) break;
+	}
+	return false;
+}
+
+uint8_t* disc_boot_program(const char* cuePath, char* name, size_t nameN, size_t* n) {
+	*n = 0;
+	name[0] = 0;
+	Track t;
+	if (!cue_first_track(cuePath, &t)) return NULL;
+	FILE* f = fopen(t.file, "rb");
+	if (!f) return NULL;
+	uint8_t pvd[2048], sec[2048], *out = NULL;
+	uint32_t lba = 0, size = 0;
+	bool found = false;
+	if (read_sector(f, &t, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5)) {
+		/* SYSTEM.CNF's first sector as text, whatever its size says (as rcheevos) */
+		uint32_t cnf, cnfSize;
+		char text[2048];
+		if (find_path(f, &t, pvd, "SYSTEM.CNF", '\\', &cnf, &cnfSize) && read_sector(f, &t, cnf, sec)) {
+			memcpy(text, sec, 2047);
+			text[2047] = 0;
+			found = boot_path_from_cnf(text, name, nameN) && find_path(f, &t, pvd, name, '\\', &lba, &size);
+		}
+		if (!found) {
+			snprintf(name, nameN, "PSX.EXE");
+			found = find_path(f, &t, pvd, name, '\\', &lba, &size);
 		}
 	}
+	if (found && read_sector(f, &t, lba, sec)) {
+		/* a PS-X EXE header gives the program's size without its 2048 bytes */
+		if (!memcmp(sec, "PS-X EXE", 7)) size = le32(sec + 28) + 2048;
+		if (size > 64u * 1024 * 1024) size = 64u * 1024 * 1024;
+		if (size && (out = malloc(size))) {
+			uint32_t done = size < 2048 ? size : 2048;
+			memcpy(out, sec, done);
+			while (done < size && read_sector(f, &t, lba + done / 2048, sec)) {
+				uint32_t k = size - done < 2048 ? size - done : 2048;
+				memcpy(out + done, sec, k);
+				done += k;
+			}
+			*n = done; /* (cut short where the track ends, as rcheevos) */
+		}
+	}
+	if (!out) name[0] = 0;
 	fclose(f);
 	return out;
 }

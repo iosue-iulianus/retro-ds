@@ -152,9 +152,9 @@ Alongside the games, in rough order:
    moving saves between RetroDS and real hardware.
 2. **Open bugs**: 120 Hz pacing (#21), RetroAchievements still on the GBA's
    memory map (#22), and #23 to #26.
-3. **RetroAchievements hardcore.** Hardcore means no writes: `emu_apply` is
-   the one place to refuse them (#17), and the second screen's taps go
-   read-only while it's on.
+3. **RetroAchievements hardcore: out of scope** (the owner, Dec 3, 2026).
+   RetroDS plays in casual mode (softcore) only; the second screens' writes,
+   rewind and states stay as they are.
 4. **Docs**: the README's "with more to come" becomes the promises above; the
    wiki's Home page catches up with 1.0; `docs/M0-results.md` and
    `docs/reference/gba/` (SNES DS and GBA DS leftovers) go.
@@ -169,6 +169,6 @@ Alongside the games, in rough order:
    PlayStation game?
 3. **Metal Gear Solid**: is it still wanted, and on which disc? The source is
    for *Integral*; the US disc means finding every address again.
-4. **Hardcore**: before the next game, or after?
+4. **Hardcore**: settled, out of scope (Dec 3, 2026).
 5. **Discs**: cue/bin only, as now, or CHD too (libchdr, BSD-3, a new
    dependency)?

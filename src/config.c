@@ -62,7 +62,6 @@ void config_defaults(Config* c) {
 	c->showAll = false;
 	c->nameTags = false;
 	strcpy(c->raMode, "auto");
-	strcpy(c->raSystemCfg, "/storage/.config/system/configs/system.cfg");
 	c->homeButton = -1;
 	c->leftStickDpad = true;
 	c->turboRate = 15;
@@ -264,7 +263,6 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("retroachievements", raMode)
 	STR("ra_username", raUser)
 	STR("ra_password", raPassword)
-	STR("ra_system_cfg", raSystemCfg)
 	STR("ra_host", raHost)
 	BOOL("update_check", updateCheck)
 	STR("update_url", updateUrl)

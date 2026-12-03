@@ -103,8 +103,9 @@ no game uses the first, the second was never built. How sessions apply it:
 - **Rule first, then code.** A change to what a game shows starts with
   its rules in `docs/games/<game>.md`, in the player's terms; then the
   code, then the tests.
-- **Writes to the live game** are listed per game, made between frames,
-  and disabled in RetroAchievements hardcore.
+- **Writes to the live game** are listed per game and made between
+  frames. RetroAchievements plays casual (softcore) only: hardcore is out
+  of scope (the owner, Dec 3, 2026), so nothing is locked for it.
 - **When unsure, show less,** and say what you couldn't do (changelog,
   release notes).
 - **Keep changes small enough to test.** Every change ends with a test
@@ -312,6 +313,17 @@ Device details:
   the writes; Super Metroid's map, SAMUS page and item switches. Run it
   before merging anything that touches a second screen; `--only NAME`
   for one check, `--out DIR` to keep the pictures.
+- **RetroAchievements without the server:** `check-games.sh --sotn CUE`
+  (with any SNES ROM) runs `rahash` (each game's hash against this
+  script's own rcheevos-style hash), `ramap` (memory as achievements
+  address it against the game's) and `raunlock` (rcheevos' client on an
+  offline server with RetroDS's check sets, `tools/ra/*-check.json`:
+  each achievement unlocks the frame after its memory changes) and
+  `raset` (the real sets, fetched once with the owner's account into
+  `test-data/retroachievements/`: all loaded, none disabled, the expected
+  unlocks between test states). The
+  harness's `ra hash`, `ra peek`, `ra load PATCH`, `ra list` do the same
+  by hand. Never real credentials or tokens in tests or logs.
 - `tools/ramdiff.py` (RAM dumps with a screen open vs closed) carries over.
 - The app runs headless: `SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy
   SDL_RENDER_DRIVER=software RETRODS_WINDOW=1024x1536 build/host/retrods
@@ -377,8 +389,13 @@ Device details:
   steps and box), made on the third core copy.
 - `android.c`: Android glue; already knows the Duo (`top_screen` picks the
   larger display; `screen_ppi` knows both panels).
-- `library.c`, `ui.c`, `config.c`, `paths.c`, `ra.c`, `patch.c`: the game
-  list, drawing, settings, folders, RetroAchievements and patches, inherited
+- `ra.c`: RetroAchievements (rcheevos' `rc_client`, casual only: sign-in,
+  server calls on a worker thread, popups, the list); `ra_game.c` what it
+  needs from the game, testable without it: the hash (SNES: the ROM's MD5;
+  PlayStation: the boot program's, `disc_boot_program`) and the memory
+  map (rcheevos' `consoleinfo.c`).
+- `library.c`, `ui.c`, `config.c`, `paths.c`, `patch.c`: the game
+  list, drawing, settings, folders and patches, inherited
   from GBA DS and mostly system-agnostic.
 
 ## Milestones
