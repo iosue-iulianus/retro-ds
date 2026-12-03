@@ -219,7 +219,7 @@ static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a,
 		smw_state(smw, w, &st);
 		smw_set_room(smw, w, &st, -1);
 		SmwLevelLayout l;
-		smw_level_layout(W, H, look.runMeter ? SMW_METER_W : 0, st.dragonTotal > st.dragon ? st.dragonTotal : st.dragon, &l);
+		smw_level_layout(W, H, st.dragonTotal > st.dragon ? st.dragonTotal : st.dragon, &l);
 		uint32_t* px = malloc((size_t) W * (size_t) H * 4);
 		smw_draw_level(smw, &l, &st, &look, v, w, px);
 		if (look.back == SMW_BACK_GAME) {

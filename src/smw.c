@@ -1305,7 +1305,7 @@ static int sb_text_short(const Smw* s, Pic p, int x, int y, const char* str, int
 /* a level's name as text (the border's tiles: letters, signs, the
  * digits 1 to 7, the coloured words' pairs of letters) */
 static void name_text(const SmwLevel* l, char* out, size_t n) {
-	static const char* const PAIRS[] = { "IL", "LU", "SI", "", "", "", "YE", "LL", "OW", "", "" }; /* $32 to $3C */
+	static const char* const PAIRS[] = { " IL", "LU", "SI", "", "", "", "YE", "LL", "OW", "", "" }; /* $32 to $3C (ILLUSION drawn half a tile on: its space is in $32) */
 	size_t o = 0;
 	for (int i = 0; i < l->nameLen && o + 3 < n; ++i) {
 		int t = l->name[i];
@@ -1472,14 +1472,11 @@ static void tabs(const Smw* s, Pic p, int mx, int y, const SmwState* st, const S
 
 /* ---- the collection page */
 
-void smw_draw_page(const Smw* s, int w, int h, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
-	Pic p = pic(px, w, h);
-	backdrop(s, p, look, false, vram, wram);
-	int left, right;
-	tabs(s, p, 16, 8, st, look, &left, &right);
-	/* SMW-6: the totals, always in view, in a pane of their own between the
-	 * level's name and the lives (the owner, Dec 3, 2026): the star, the
-	 * exits found (OF 96 where there's room), the switch palaces' blocks */
+/* SMW-6: the totals in a tab of their own between the level's name and the
+ * lives (left, right: where those end and begin), on both pages (the owner,
+ * Dec 3, 2026): the star, the exits found (OF 96 where there's room), the
+ * switch palaces' blocks */
+static void totals_tab(const Smw* s, Pic p, int y, int left, int right, const SmwState* st, const SmwLook* look) {
 	char num[8];
 	snprintf(num, sizeof num, "%d", st->exits);
 	int numW = (int) strlen(num) * 8, blocksW = 4 * 15 - 3;
@@ -1490,16 +1487,25 @@ void smw_draw_page(const Smw* s, int w, int h, const SmwState* st, const SmwLook
 	if (x1 - x0 < inner + 24) { star = false; inner -= 22; }
 	int pw = (inner + 24 + 7) / 8 * 8;
 	if (x1 - x0 < pw) return;
-	int px0 = x0 + (x1 - x0 - pw) / 2, cx = px0 + (pw - inner) / 2;
-	panel(s, p, px0, 8, pw, 24, look, 1);
-	if (star) { draw_star(s, p, cx, 12, false); cx += 22; }
-	cx = sb_text(s, p, cx, 16, num, SP_BOX, 1);
+	/* (in the screen's middle, as on both pages; moved aside only for a long name) */
+	int px0 = MIN_(MAX_((p.w - pw) / 2, x0), x1 - pw), cx = px0 + (pw - inner) / 2;
+	panel(s, p, px0, y, pw, 24, look, 1);
+	if (star) { draw_star(s, p, cx, y + 4, false); cx += 22; }
+	cx = sb_text(s, p, cx, y + 8, num, SP_BOX, 1);
 	if (of) {
-		cx = sb_text_short(s, p, cx + 8, 16, "OF", SP_BOX);
-		cx = sb_text(s, p, cx + 8, 16, "96", SP_BOX, 1);
+		cx = sb_text_short(s, p, cx + 8, y + 8, "OF", SP_BOX);
+		cx = sb_text(s, p, cx + 8, y + 8, "96", SP_BOX, 1);
 	}
 	cx += 12;
-	for (int b = 0; b < 4; ++b) draw_block_small(s, p, cx + b * 15, 14, b, st->switches[b]);
+	for (int b = 0; b < 4; ++b) draw_block_small(s, p, cx + b * 15, y + 6, b, st->switches[b]);
+}
+
+void smw_draw_page(const Smw* s, int w, int h, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
+	Pic p = pic(px, w, h);
+	backdrop(s, p, look, false, vram, wram);
+	int left, right;
+	tabs(s, p, 16, 8, st, look, &left, &right);
+	totals_tab(s, p, 8, left, right, st, look);
 }
 
 /* a Map16 tile's top row has something drawn: it carries on into the tile above */
@@ -2074,7 +2080,7 @@ int smw_draw_player(const Smw* s, const uint8_t* vram, const uint8_t* wram, uint
 
 #define LEVEL_H 256 /* the page's pieces from top to bottom */
 
-void smw_level_layout(int w, int h, int meterW, int coins, SmwLevelLayout* l) {
+void smw_level_layout(int w, int h, int coins, SmwLevelLayout* l) {
 	memset(l, 0, sizeof *l);
 	l->w = w, l->h = h;
 	l->oy = h > LEVEL_H ? (h - LEVEL_H) / 2 : 0;
@@ -2083,15 +2089,13 @@ void smw_level_layout(int w, int h, int meterW, int coins, SmwLevelLayout* l) {
 	l->mx = 8, l->pw = (w - 2 * l->mx) / 8 * 8;
 	/* (36: Mario, 32 either side of his middle, still on the page at the start) */
 	l->stripX0 = 36, l->stripX1 = l->mx + l->pw - 64, l->stripY = l->oy + 40 + 52;
-	/* the Dragon Coins' panel: the run meter and the level's coins (48
-	 * apart, closer if they don't fit) together in its middle, a coin's gap
-	 * between them (SMW-17); no coins, the meter alone */
+	/* the Dragon Coins' panel: the level's coins (48 apart, closer if they
+	 * don't fit) in its middle (the run meter is in the status: SMW-17) */
 	l->coins = coins < 0 ? 0 : coins > 16 ? 16 : coins;
-	int gap = meterW > 0 && l->coins ? 32 : 0, room = l->pw - 32 - meterW - gap;
+	int room = l->pw - 32;
 	l->coinStep = l->coins > 1 ? MIN_(48, (room - 16) / (l->coins - 1)) : 48;
-	int span = l->coins ? (l->coins - 1) * l->coinStep + 16 : 0, start = l->mx + l->pw / 2 - (meterW + gap + span) / 2;
-	l->meterW = meterW, l->meterCX = start + meterW / 2, l->meterCY = l->oy + 112 + 32;
-	l->coinX = start + meterW + gap;
+	int span = l->coins ? (l->coins - 1) * l->coinStep + 16 : 0;
+	l->coinX = l->mx + l->pw / 2 - span / 2;
 }
 
 /* the strip (SMW-10): a room's place, 0 to `len`, on the line */
@@ -2218,6 +2222,7 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 	int oy = l->oy, pw = l->pw, mx = l->mx;
 	int tl, tr;
 	tabs(s, p, mx, oy + 8, st, look, &tl, &tr);
+	totals_tab(s, p, oy + 8, tl, tr, st, look);
 	/* the strip, the level's exits at its end */
 	panel(s, p, mx, oy + 40, pw, 64, look, 1);
 	if (strip_shown(st)) {
@@ -2252,14 +2257,13 @@ void smw_draw_level(const Smw* s, const SmwLevelLayout* l, const SmwState* st, c
 		map16(s, p, MAP16_COMMON, M16_COIN, vram, wram, cx, oy + 128, 1, i >= st->dragon);
 		map16(s, p, MAP16_COMMON, M16_COIN + 1, vram, wram, cx, oy + 144, 1, i >= st->dragon);
 	}
-	if (look->runMeter && !look->statusApart && l->meterW) run_meter(s, p, st, l->meterCX - SMW_METER_W / 2, l->meterCY - 4);
 	/* the status: the game's own status bar as it has it on screen now (its
 	 * layer 3 rows 2 and 3, columns 2 to 29, in its colours), less the
 	 * reserve box (the game screen's own: SMW-8), in the same places; the
-	 * run meter to its left */
+	 * run meter where the lives were (they're in the top tab) */
 	panel(s, p, mx, oy + 184, pw, 64, look, 1);
 	int bx = mx + pw / 2 - 112, by = oy + 184 + 24;
-	if (!look->statusApart) status(s, p, st, look, vram, wram, bx, by, -1); /* (the run meter: with the coins) */
+	if (!look->statusApart) status(s, p, st, look, vram, wram, bx, by, bx - SMW_METER_IN);
 }
 
 /* the status's pieces with the game's bar's column 2, row 2 at (bx, by),
@@ -2268,6 +2272,8 @@ static void status(const Smw* s, Pic p, const SmwState* st, const SmwLook* look,
 	for (int row = 1; row <= 4; ++row) {
 		for (int col = 2; col <= 29; ++col) {
 			bool box = col >= 14 && col <= 17;
+			/* (the lives, MARIO over the count, columns 2 to 6: the top tab has them; the run meter goes there: SMW-17) */
+			if ((row == 2 || row == 3) && col <= 6) continue;
 			/* (the reserve box, rows 1 to 4, only with the game screen's bar left out: SMW-21) */
 			if (box ? !look->hideStatus : row == 1 || row == 4) continue;
 			const uint8_t* cell = vram + 0xA000 + (row * 32 + col) * 2;
@@ -2283,7 +2289,7 @@ static void status(const Smw* s, Pic p, const SmwState* st, const SmwLook* look,
 }
 void smw_draw_status(const Smw* s, const SmwState* st, const SmwLook* look, const uint8_t* vram, const uint8_t* wram, uint32_t* px) {
 	memset(px, 0, (size_t) SMW_STATUS_W * SMW_STATUS_H * sizeof *px);
-	status(s, pic(px, SMW_STATUS_W, SMW_STATUS_H), st, look, vram, wram, SMW_STATUS_BAR_X, 8, 0);
+	status(s, pic(px, SMW_STATUS_W, SMW_STATUS_H), st, look, vram, wram, SMW_STATUS_BAR_X, 8, SMW_STATUS_BAR_X - SMW_METER_IN);
 }
 
 
