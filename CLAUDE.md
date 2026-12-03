@@ -286,6 +286,17 @@ for pull requests and releases.
    (`RetroDS/imported-from-snes-ds.txt`). SNES DS stays installed until
    the owner has seen their states in RetroDS.
 
+**Clips and screenshots for social posts and reels** (Dec 3, 2026): with a
+game playing on the Duo (and Video clips on, for clips),
+`scripts/duo-capture.sh clip [NAME]` saves the last 15 s, 30 s or minute
+as Save Clip does (RetroDS reads `RetroDS/.capture`, `game.c`'s
+`remote_capture`) and pulls it to `../showcase/clips/`; `shot` takes both
+screens into `../showcase/shots/`. `tools/social_clip.py CLIP --format
+vertical,square,raw,top,bottom,webp,gif [--start S --end S --speed X]`
+makes the posting formats in `../showcase/social/` (vertical: 1080 x 1920
+with the logo; top and bottom: one screen; webp: the README's kind);
+`--reel A B ...` joins clips, cross-faded. Footage stays outside the repo.
+
 Device details:
 
 - adb is Windows' (`/mnt/c/ProgramData/chocolatey/bin/adb.exe`, WSL

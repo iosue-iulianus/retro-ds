@@ -5526,6 +5526,36 @@ static void save_clip(void) {
 	ui_osd(clip_save(path) ? "Saving the clip..." : "No clip to save yet");
 }
 
+/* Captures asked for from outside (scripts/duo-capture.sh, over adb): a
+ * file .capture in RetroDS's folder (the state folder elsewhere) saying
+ * "clip" or "shot", looked for about once a second while a game plays,
+ * acted on as the menu's Save Clip or Take Screenshot, then deleted. */
+static void remote_capture(void) {
+	static unsigned tick;
+	if (++tick % 60) return;
+	char path[700];
+	const char* home = NULL;
+#ifdef __ANDROID__
+	home = android_home();
+#endif
+	snprintf(path, sizeof(path), "%s/.capture", home ? home : cfg->stateDir);
+	FILE* f = fopen(path, "r");
+	if (!f) return;
+	char what[16] = "";
+	if (!fgets(what, sizeof(what), f)) what[0] = 0;
+	fclose(f);
+	unlink(path);
+	if (!strncmp(what, "clip", 4)) {
+		fprintf(stderr, "remote capture: a clip%s\n", clip_running() ? "" : " (clips are off: Speed and sound > Video clips)");
+		save_clip();
+	} else if (!strncmp(what, "shot", 4)) {
+		fprintf(stderr, "remote capture: a screenshot\n");
+		shotPending = true;
+	} else {
+		fprintf(stderr, "remote capture: %s? (clip or shot)\n", what);
+	}
+}
+
 /* ---------------------------------------------------------------- session */
 
 /* The second screen's set-up for the profile with this code (the game's,
@@ -6973,6 +7003,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				int saved = clip_poll(NULL, 0);
 				if (saved) ui_osd(saved > 0 ? "Clip saved" : "Clip failed");
 			}
+			if (!menuOpen) remote_capture();
 			ra_draw(nScreens > 1 ? 1 - game_screen() : 0); /* after the screenshot: not in it */
 			if (barOpen && !cfg->barPinned && barGesture == G_NONE && SDL_GetTicks() - barSince > 5000) bar_close();
 			draw_rewind();
