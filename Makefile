@@ -70,9 +70,9 @@ tools: build/host/retrods-harness
 
 # The harness (tools/retrods-harness.c): two copies of the core driven by a
 # script, for finding a game's addresses and timing captures. Needs libpng.
-build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h
+build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/ra_game.c src/ra_game.h $(RC_OBJ)
 	@mkdir -p build/host
-	$(CC) $(CFLAGS) -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c -lpng -lz -ldl -lpthread -lm
+	$(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/ra_game.c $(RC_OBJ) -lpng -lz -ldl -lpthread -lm
 
 m0: build/host/retrods-harness
 
