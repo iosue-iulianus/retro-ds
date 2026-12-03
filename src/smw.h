@@ -73,6 +73,7 @@ typedef struct {
 	bool exit, secret;  /* found */
 	bool coins;         /* all five of its Dragon Coins taken ($1F2F; not saved by the game) */
 	bool hint;          /* not entered: the next level, open on the map (SMW-3) */
+	bool place;         /* not a level: Yoshi's House, where the game starts (SMW-5) */
 } SmwRow;
 
 /* the game (USA): the one place that says so */

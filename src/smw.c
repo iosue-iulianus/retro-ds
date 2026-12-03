@@ -1387,6 +1387,8 @@ void smw_draw_page(const Smw* s, int w, int h, const SmwState* st, const SmwLook
 }
 
 /* a Map16 tile's top row has something drawn: it carries on into the tile above */
+#define OW_CASTLE 0x5D   /* the overworld's level tiles with a tower: a castle, */
+#define OW_FORTRESS 0x58 /* a fortress (layer 1 tiles, as SmwLevel.tile) */
 static bool map16_reaches_up(const Smw* s, uint32_t table, int n, const uint8_t* vram) {
 	for (int q = 0; q < 4; q += 2) {
 		uint16_t word = rw(s, table + (uint32_t) n * 8 + (uint32_t) q * 2);
@@ -1411,7 +1413,11 @@ static void level_node(Smw* s, Pic p, const SmwLevel* l, const SmwRow* r, const 
 		uint32_t* t = s->tileSeen[i];
 		memset(t, 0, 16 * 32 * 4);
 		Pic q = pic(t, 16, 32);
-		int above = (idx & 0xF0) && map16_reaches_up(s, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram) ? idx - 16 : -1;
+		/* (the tile above only for a castle or a fortress, whose tower goes up
+		 * into it: elsewhere it's scenery, the clouds over the Yellow Switch
+		 * Palace; the owner, Dec 3, 2026) */
+		bool tall = l->tile == OW_CASTLE || l->tile == OW_FORTRESS;
+		int above = tall && (idx & 0xF0) && map16_reaches_up(s, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram) ? idx - 16 : -1;
 		if (above >= 0) map16(s, q, OW_MAP16, wram[RAM_OW_MAP16 + above], vram, wram, 0, 0, 1, false);
 		map16(s, q, OW_MAP16, wram[RAM_OW_MAP16 + idx], vram, wram, 0, 16, 1, false);
 		/* (a level not yet revealed on its map: the game draws nothing there) */
@@ -1426,7 +1432,7 @@ static void level_node(Smw* s, Pic p, const SmwLevel* l, const SmwRow* r, const 
 		fill(p, cx - 3 * k, cy - 2 * k, 6 * k, 4 * k, lc);
 		fill(p, cx - 2 * k, cy - 3 * k, 4 * k, 6 * k, lc);
 	}
-	if (r->hint) return; /* (the next level: no marks yet, SMW-3) */
+	if (r->hint || r->place) return; /* (the next level: no marks yet, SMW-3; a place: none) */
 	int top = cy + 8 * k + 2, sx = cx - 8 - (l->coins >= 5 ? 5 : 0);
 	draw_star(s, p, sx, top, !r->exit);
 	if (l->coins >= 5) {
@@ -1475,52 +1481,56 @@ static bool path_shown(const Smw* s, const uint8_t* wram, int half, int x, int y
 	return false;
 }
 
-/* From a level's tile along the revealed path tiles of its half of the
- * overworld to the first of `tiles` (other levels shown) each way reaches,
- * not through another: their indices into `tiles`, and how each way leaves
- * the start (1 across, 0 up or down) */
-static int path_links(const Smw* s, const uint8_t* wram, int half, int start, const int* tiles, int nTiles, int* to, int* dir) {
-	static int16_t first[0x400]; /* each tile reached: the first step's way (1 across, 0 down or up), -1 not yet */
-	static int16_t queue[0x400];
-	for (int i = 0; i < 0x400; ++i) first[i] = -1;
-	int sl = start & 0x3FF, sq = sl >> 8;
-	int sx = (sl & 15) + 16 * (sq & 1), sy = ((sl >> 4) & 15) + 16 * (sq >> 1);
-	int head = 0, tail = 0, n = 0;
-	/* (and the game's walks between places its path tiles don't join: the
-	 * graph's walk links and hard-coded paths, both ends in this half) */
+/* From a level's tile along the overworld's revealed path tiles, and the
+ * game's walks and pipes between places (from one map to another too: not
+ * the Star Road's warps), to the first of `tiles` (other levels shown) each
+ * way reaches, not through another: their indices into `tiles`, and how
+ * each way leaves the start (1 across, 0 up or down) */
+static int path_links(const Smw* s, const uint8_t* wram, int start, const int* tiles, int nTiles, int* to, int* dir) {
+	static int16_t first[0x800]; /* each tile reached: the first step's way (1 across, 0 down or up, 2 the start), -1 not yet */
+	static int16_t queue[0x800];
+	for (int i = 0; i < 0x800; ++i) first[i] = -1;
 	static Graph g;
 	graph_make(s, &g);
-	first[sx + sy * 32] = 2, queue[tail++] = (int16_t) (sx + sy * 32);
+	int head = 0, tail = 0, n = 0;
+	first[start] = 2, queue[tail++] = (int16_t) start;
 	while (head < tail) {
-		int c = queue[head++], x = c % 32, y = c / 32;
+		int c = queue[head++], half = c >> 10, l = c & 0x3FF, q = l >> 8;
+		int x = (l & 15) + 16 * (q & 1), y = ((l >> 4) & 15) + 16 * (q >> 1);
 		static const int DX[4] = { 1, -1, 0, 0 }, DY[4] = { 0, 0, 1, -1 };
-		int nx[4 + 16], ny[4 + 16], nn = 0;
-		for (int d = 0; d < 4; ++d) nx[nn] = x + DX[d], ny[nn++] = y + DY[d];
-		int here = tile_index(half, x, y);
-		for (int i = 0; i < g.nLinks && nn < 20; ++i) {
+		int nt[4 + 24], nw[4 + 24], nn = 0; /* (the next tiles, and the way each goes) */
+		for (int d = 0; d < 4; ++d) {
+			int X = x + DX[d], Y = y + DY[d];
+			if (X < 0 || X > 31 || Y < 0 || Y > 31) continue;
+			nt[nn] = tile_index(half, X, Y), nw[nn++] = d < 2;
+		}
+		for (int i = 0; i < g.nLinks && nn < 28; ++i) {
 			const Link* L = &g.links[i];
-			if (!(L->kind & (K_WALK | K_PATH))) continue;
-			int other = L->a == here ? L->b : L->b == here && L->both ? L->a : -1;
-			if (other < 0 || (other >> 10) != half) continue;
+			if (L->kind & K_STAR) continue;
+			int other = L->a == c ? L->b : L->b == c ? L->a : -1;
+			if (other < 0) continue;
 			int ol = other & 0x3FF, oq = ol >> 8;
-			nx[nn] = (ol & 15) + 16 * (oq & 1), ny[nn++] = ((ol >> 4) & 15) + 16 * (oq >> 1);
+			int ox = (ol & 15) + 16 * (oq & 1), oy = ((ol >> 4) & 15) + 16 * (oq >> 1);
+			nt[nn] = other, nw[nn++] = (other >> 10) != half ? 1 : abs(ox - x) >= abs(oy - y);
 		}
 		for (int d = 0; d < nn; ++d) {
-			int X = nx[d], Y = ny[d];
-			if (X < 0 || X > 31 || Y < 0 || Y > 31 || first[X + Y * 32] >= 0) continue;
-			int t = tile_index(half, X, Y), hit = -1;
+			int t = nt[d];
+			if (first[t] >= 0) continue;
+			int hit = -1;
 			for (int i = 0; i < nTiles; ++i)
 				if (tiles[i] == t) hit = i;
+			int th = t >> 10, tl = t & 0x3FF, tq = tl >> 8;
+			int tx = (tl & 15) + 16 * (tq & 1), ty = ((tl >> 4) & 15) + 16 * (tq >> 1);
 			/* (a shown level's own tile is there whatever reveals it: the
 			 * Donut Ghost House's is another event's than its path's) */
-			if (hit < 0 && !path_shown(s, wram, half, X, Y)) continue;
-			int way = first[c] == 2 ? (abs(X - x) >= abs(Y - y)) : first[c];
-			first[X + Y * 32] = (int16_t) way;
+			if (hit < 0 && !path_shown(s, wram, th, tx, ty)) continue;
+			int way = first[c] == 2 ? nw[d] : first[c];
+			first[t] = (int16_t) way;
 			if (hit >= 0) {
 				to[n] = hit, dir[n++] = way;
 				continue; /* (not through it) */
 			}
-			queue[tail++] = (int16_t) (X + Y * 32);
+			queue[tail++] = (int16_t) t;
 		}
 	}
 	return n;
@@ -1556,6 +1566,15 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 			if (best < 0 || c->order < s->levels[best].order) best = li;
 		}
 		if (best >= 0) all[na++] = (SmwRow) { best, false, false, false, true };
+	}
+	/* Yoshi's House, where the game starts and Mario comes back to: on World
+	 * 1's panel always, its own tile, no marks (the owner, Dec 3, 2026) */
+	for (int li = 0; li < s->n && na < SMW_TILES + 16; ++li) {
+		if (s->levels[li].event != 0) continue;
+		bool listed = false;
+		for (int i = 0; i < na; ++i) listed |= all[i].level == li;
+		if (!listed) all[na++] = (SmwRow) { .level = li, .place = true };
+		break;
 	}
 	rows = all, n = na;
 	/* the items: the totals, the other regions' panels in the worlds'
@@ -1626,13 +1645,13 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		t->ne = 0;
 		for (int m = 0; m < t->n; ++m) {
 			int tiles[MAXL], idx[MAXL], nt = 0;
-			for (int o = 0; o < t->n; ++o) {
-				if (t->area[o] != t->area[m] || o == m) continue;
+			for (int o = 0; o < t->n; ++o) { /* (the world's other shown levels, in any of its areas) */
+				if (o == m) continue;
 				tiles[nt] = s->where[s->levels[rows[t->row[o]].level].translevel], idx[nt++] = o;
 			}
 			const SmwLevel* a = &s->levels[rows[t->row[m]].level];
 			int to[MAXL], dir[MAXL];
-			int nTo = path_links(s, wram, a->map ? 1 : 0, s->where[a->translevel], tiles, nt, to, dir);
+			int nTo = path_links(s, wram, s->where[a->translevel], tiles, nt, to, dir);
 			for (int e = 0; e < nTo && t->ne < MAXE; ++e) {
 				if (idx[to[e]] < m) continue; /* (each once, from the first) */
 				t->ea[t->ne] = (int16_t) m, t->eb[t->ne] = (int16_t) idx[to[e]], t->ed[t->ne++] = (int16_t) dir[e];
@@ -1708,7 +1727,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		int cw = 0, ch = 0, rowW = 0, rowY = 0, rowH = 0;
 		for (int a2 = 0; a2 < t->na; ++a2) {
 			Area* A = &t->ar[a2];
-			int aw = acols[a2] * step, ah = arows[a2] ? (arows[a2] - 1) * lineH + (k == 2 ? 96 : 72) : 0; /* (the bottom row's marks inside) */
+			int aw = acols[a2] * step, ah = arows[a2] ? (arows[a2] - 1) * lineH + (k == 2 ? 108 : 72) : 0; /* (the bottom row's marks inside) */
 			if (rowW && rowW + 16 + aw > full - 16) rowY += rowH + 8, rowW = 0, rowH = 0; /* (another line of areas) */
 			A->ox = rowW ? rowW + 16 : 0, A->oy = rowY;
 			rowW = A->ox + aw, rowH = MAX_(rowH, ah);
@@ -1716,7 +1735,7 @@ void smw_draw_maps(Smw* s, const SmwRow* rows, int n, const SmwState* st, const 
 		}
 		for (int m = 0; m < t->n; ++m) {
 			const Area* A = &t->ar[t->area[m]];
-			t->px[m] = A->ox + col[m] * step + step / 2, t->py[m] = A->oy + row[m] * lineH + (k == 2 ? 44 : 26);
+			t->px[m] = A->ox + col[m] * step + step / 2, t->py[m] = A->oy + row[m] * lineH + (k == 2 ? 52 : 26); /* (a castle's tower clear of the name) */
 		}
 		t->k = k;
 		int pw = wide ? full : MIN_((MAX_(cw + 16, lw) + 7) / 8 * 8, full);
