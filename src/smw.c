@@ -170,9 +170,13 @@ static const struct { uint8_t tl, from, secret; } USA_OPENED[] = {
  * World's map they lead to (the game's warps: $16 to $5B, $2C to $53, $12
  * to $52, $1E to $57, $30 to $5C). Their worlds are in USA_REGIONS. */
 static const uint8_t USA_PLACES[] = { 0x28, 0x03, 0x16, 0x2C, 0x12, 0x1E, 0x30, 0x5B, 0x53, 0x52, 0x57, 0x5C };
-/* (Soda Lake's star, $12, is drawn on the main map from Morton's castle on,
- * long before Soda Lake: shown once Soda Lake's exit is found) */
-static const struct { uint8_t tl, after; } USA_PLACE_AFTER[] = { { 0x12, 0x11 } };
+/* (places the game's coarse path pieces show too soon, shown only once a
+ * level's normal exit is found: Soda Lake's star, $12, drawn on the main
+ * map from Morton's castle on; the Top Secret Area, $03, whose tile the
+ * piece of the Donut Ghost House's other exit (to Donut Plains 3) covers:
+ * after the Ghost House's normal exit, which is the Top Secret Area's way
+ * in the game's own data) */
+static const struct { uint8_t tl, after; } USA_PLACE_AFTER[] = { { 0x12, 0x11 }, { 0x03, 0x04 } };
 static int region_of(const SmwLevel* l) {
 	for (size_t i = 0; i < sizeof USA_REGIONS / sizeof *USA_REGIONS; ++i)
 		if (USA_REGIONS[i].translevel == l->translevel) return USA_REGIONS[i].region;
