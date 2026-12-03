@@ -56,7 +56,7 @@ typedef struct Config {
 	bool pinCores; /* Android: the game thread on a core of its own, the map capture off it (off by default) */
 	bool rewind;       /* keep a rewind buffer (hold L2 to rewind) */
 	int rewindSeconds; /* how far back */
-	int clipSeconds;   /* video clips (Android): Save Clip keeps the last this many seconds; 0 off (issue #28) */
+	int clipSeconds;   /* video clips (Android): Save Clip keeps the last this many seconds (15, 30, 60); 0 off (issue #28) */
 	int clipFps;       /* their frames a second: 30 or 60 */
 	bool fastForward;  /* hold R2 to fast-forward */
 	bool matchDisplay; /* run at the display's refresh rate (if close to the GBA's) instead of 59.73 Hz */
