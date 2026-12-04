@@ -1343,6 +1343,7 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "Super Metroid", N_("The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it.") },
 	{ "The Legend of Zelda: A Link to the Past", N_("The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.") },
 	{ "Castlevania: Symphony of the Night", N_("The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen.") },
+	{ "Super Mario World", N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar.") },
 };
 /* the card's two buttons: Show all games / Show supported games only, then Back */
 static SDL_Rect supported_button(int scr, int i) {
@@ -1359,9 +1360,20 @@ static void draw_supported(const Config* cfg, int scr, int sel) {
 	ui_fill_round(scr, p, C_HEADER, px * 4);
 	draw_set_heading(scr, p, "Supported Games", -1);
 	int x = p.x + px * 10, w = p.w - px * 20, y = p.y + px * 30;
-	for (size_t i = 0; i < sizeof(supportedGames) / sizeof(*supportedGames); ++i) {
-		ui_font_text(scr, TF_BOLD, x, y + px * 3, fit_cap(TF_BOLD, px * 6, w, supportedGames[i].title), supportedGames[i].title, C_TEXT, -1);
-		y = draw_wrapped(scr, x, y + px * 9, w, px, tr(supportedGames[i].what), C_DIM) + px * 8;
+	const size_t n = sizeof(supportedGames) / sizeof(*supportedGames);
+	/* (the games set smaller, a little at a time, until they fit above the
+	 * buttons: the card doesn't scroll, and the list grows, translated too) */
+	int room = supported_button(scr, 0).y - (int) (px * 4) - y;
+	float s = px;
+	for (;;) {
+		int h = 0;
+		for (size_t i = 0; i < n; ++i) h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(supportedGames[i].what)) + (int) (s * 8);
+		if (h <= room || s < px * 0.6f) break;
+		s *= 0.97f;
+	}
+	for (size_t i = 0; i < n; ++i) {
+		ui_font_text(scr, TF_BOLD, x, y + s * 3, fit_cap(TF_BOLD, s * 6, w, supportedGames[i].title), supportedGames[i].title, C_TEXT, -1);
+		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(supportedGames[i].what), C_DIM) + s * 8;
 	}
 	for (int i = 0; i < 2; ++i) {
 		SDL_Rect b = supported_button(scr, i);
@@ -1444,7 +1456,11 @@ static const SetPage setPages[SP_SYSTEM] = {
 	{ "Screens", N_("Which screen, scale, gap"), { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
 	{ N_("Look"), N_("Shader, overlays, theme, color"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent" } },
 	{ "Controls", N_("Stick, buttons, hotkeys"), { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
-	{ N_("Speed and sound"), N_("Rewind, fast forward"), { "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance" } },
+	{ N_("Speed and sound"), N_("Rewind, fast forward"), { "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance",
+#ifdef __ANDROID__
+	                                                       "clip_seconds", "clip_fps",
+#endif
+	                                                       NULL } },
 };
 static int setPage = SP_HOME; /* SP_HOME, a category, or SP_SYSTEM (the older panel) */
 static int setSel;

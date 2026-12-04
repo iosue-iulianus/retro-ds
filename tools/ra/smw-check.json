@@ -1,0 +1,93 @@
+{
+ "Success": true,
+ "GameId": 1,
+ "Title": "Super Mario World (RetroDS check)",
+ "ConsoleId": 3,
+ "ImageIconUrl": "",
+ "RichPresenceGameId": 1,
+ "RichPresencePatch": "",
+ "Sets": [
+  {
+   "AchievementSetId": 1,
+   "GameId": 1,
+   "Title": null,
+   "Type": "core",
+   "ImageIconUrl": "",
+   "Achievements": [
+    {
+     "ID": 1,
+     "Title": "Work RAM low",
+     "Description": "$7E0DBF (coins) is $5A",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0xH000dbf=90",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    },
+    {
+     "ID": 2,
+     "Title": "Work RAM above $8000",
+     "Description": "$7EC800 is $5A",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0xH00c800=90",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    },
+    {
+     "ID": 3,
+     "Title": "Bank $7F",
+     "Description": "$7FFFF0 is $5A",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0xH01fff0=90",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    },
+    {
+     "ID": 4,
+     "Title": "Save RAM",
+     "Description": "the save's byte $14 is $5A",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0xH020014=90",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    },
+    {
+     "ID": 5,
+     "Title": "Sixteen bits across banks",
+     "Description": "$7EFFFF and $7F0000 read as one value, $A55A",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0x 00ffff=42330",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    },
+    {
+     "ID": 6,
+     "Title": "Five coins",
+     "Description": "five coins, as the game counts them",
+     "Flags": 3,
+     "Points": 1,
+     "MemAddr": "0xH000dbf=5",
+     "Author": "RetroDS",
+     "BadgeName": "00000",
+     "Created": 0,
+     "Modified": 0
+    }
+   ],
+   "Leaderboards": []
+  }
+ ]
+}

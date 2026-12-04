@@ -6,31 +6,34 @@
   </picture>
 </p>
 
-<p align="center"><strong>Your favourite classics, with the second screen they never had.</strong><br>Not a Nintendo DS emulator.</p>
+<p align="center"><strong>Maps, menus &amp; items on a live second screen.</strong><br>Not a Nintendo DS emulator.</p>
+
+<p align="center"><strong>New in 1.1:</strong> Super Mario World is now supported.</p>
 
 <p align="center">
   <img src="docs/media/zelda-title-sword.webp" width="420" alt="A Link to the Past's title on both screens: the Master Sword falls from the top screen, across the gap, into the game on the bottom screen">
-  <br><sub>A Link to the Past's title: the sword falls from the second screen into the game's.</sub>
 </p>
 
-RetroDS plays Super Nintendo and PlayStation games on dual-screen Android handhelds. The game runs on one screen exactly as the console drew it. The other screen shows what the game would have put on a second screen if it had one: its map, its items, its menu, in the game's own style, live as you play.
+<p align="center">
+  <a href="../../releases/latest"><strong>Download for Android</strong></a> · <a href="https://www.instagram.com/r.etrods">Instagram @r.etrods</a>
+</p>
 
-You play with the buttons. The second screen is for looking: drag and zoom the map, tap an item to switch to it.
+RetroDS plays Super Nintendo and PlayStation games on dual-screen Android handhelds. The original game runs on one screen. The second shows live maps, menus, and items drawn straight from the game's own art.
 
-Built for and tested on the **Retroid Pocket Duo**; other dual-screen Android handhelds should work but haven't been tried.
+Free, GPLv3. Built on the **Retroid Pocket Duo**; works on the AYN Thor or any other dual-screen Android device.
 
-# Why RetroDS
+# The real game, not a port
 
-There are other ways to give these games a second screen. RetroDS takes a different one:
+RetroDS doesn't rebuild, rewrite or recompile your games for Android. It runs the original cartridge or disc in bsnes and SwanStation, two long-established, well-tested emulators, and draws the second screen alongside it.
 
-- **Your game, unchanged.** RetroDS runs your own cartridge or disc in an accurate emulator (bsnes, SwanStation). It isn't a port or a ROM hack: the game is the one you know, its saves are ordinary saves, and save states and cheats work as they do for any game (RetroAchievements too, on the Super Nintendo). Ports and hacks that add a second screen rebuild or change the game itself.
-- **Drawn live, not captured.** GBA DS, which RetroDS grew from, fills most of its second screens by running a hidden second copy of the game and taking pictures of its screens. RetroDS reads the running game and draws the second screen itself after every frame: the map scrolls under your finger at the screen's refresh rate, with no wait for a picture and no second copy running down the battery.
-- **The game's own look.** Every second screen is made from the game's own graphics (its map, its items screen, its menu), rearranged for touch at most. Nothing the game didn't already have.
-- **One app for your library.** Super Nintendo and PlayStation games in one game list (with more to come!). The games RetroDS knows get their second screen.
+- **The original game, unmodified.** Your own SNES cartridge or PS1 disc runs in bsnes or SwanStation, the same as it would anywhere else. No source port, no recompilation, no patched ROM. Save states, cheats and RetroAchievements (casual mode) work as they always have.
+- **Drawn live every frame.** RetroDS reads the running game and draws the second screen after every frame, so maps and menus keep up with you at your screen's refresh rate.
+- **Uses the game's own art.** Every second screen is built from the game's own tiles, sprites, and menus, only laid out for touch. Nothing gets redrawn from scratch or tacked on.
+- **One app for your library.** All your SNES and PS1 games sit in one list. Supported games get their custom second screen; everything else plays with its logo on the other screen.
 
-# Games with a second screen
+# Four games so far
 
-Each supported game gets a second screen of its own, worked out from how that game stores its data. What each one shows, and every place it changes the game, is written down in its rules page in [`docs/games/`](docs/games/).
+Every supported game has a custom second screen built around how that game stores its data. Everything it shows, and anywhere it writes back to memory, is documented on its rules page in [`docs/games/`](docs/games/).
 
 ## The Legend of Zelda: A Link to the Past
 
@@ -40,12 +43,12 @@ Each supported game gets a second screen of its own, worked out from how that ga
   <img src="docs/media/alttp-dungeon-map.webp" width="30%" alt="A Link to the Past: a dungeon's map on the top screen">
 </p>
 
-- The world map, built from the ground the game has actually shown you, with the world map's own clouds over what you haven't seen,and the game's markers for where to go next. Pinch or tap to zoom.
-- The items screen slides up over the map (X): tap an item to give it to Y.
-- Drop your own markers on the map to remember a secret for later.
-- In dungeons, the dungeon's own map, floor by floor.
+- World map fills in as you explore, with the game's own clouds over undiscovered areas. Pinch or tap to zoom.
+- Press X to pull up the item menu over the map, then tap an item to assign it to Y.
+- Drop custom map pins to remember secrets for later.
+- Full dungeon maps, floor by floor.
 
-[Rules](docs/games/a-link-to-the-past.md) · USA release
+[Rules](docs/games/a-link-to-the-past.md) · Super Nintendo · USA
 
 ## Super Metroid
 
@@ -54,10 +57,10 @@ Each supported game gets a second screen of its own, worked out from how that ga
   <img src="docs/media/super-metroid-samus.webp" width="45%" alt="Super Metroid: the SAMUS equipment page on the top screen">
 </p>
 
-- The area map as the pause screen draws it, explored rooms and all, drawn by RetroDS from the cartridge and the game's memory. Drag it and fling it; it scrolls at the screen's refresh rate.
-- Tap SAMUS for the equipment page, and tap a beam, suit or item there to switch it on or off without pausing.
+- Live area map drawn straight from the pause screen, updating every room as you go. Drag and fling to scroll.
+- Tap SAMUS to open the equipment page and toggle beams, suits, or gear without pausing.
 
-[Rules](docs/games/super-metroid.md) · USA / Japan release
+[Rules](docs/games/super-metroid.md) · Super Nintendo · USA, Japan
 
 ## Castlevania: Symphony of the Night
 
@@ -66,43 +69,67 @@ Each supported game gets a second screen of its own, worked out from how that ga
   <img src="docs/media/sotn-menu.webp" width="45%" alt="Symphony of the Night: the game's own menu on the top screen, widened; the logo on the bottom screen">
 </p>
 
-- The castle map exactly as the game's map screen draws it, read from the game's video memory. Rooms explored and the percentage of the castle are displayed.
-- Windows get their colour from the game's System menu.
-- Tap or pinch to zoom in on the map.
+- Live castle map straight from the game's map screen, with explored room count and completion %. Tap or pinch to zoom.
+- Hit Start or swipe to move the pause menu to the second screen, widened to fit. Play it with the pad as usual; Start, triangle or a swipe back returns to the map.
+- Menu windows automatically match the colour set in the game's System menu.
 
-Press Start, or swipe across the second screen, and the game pauses and its own menu moves to the second screen. It is widened to fill modern devices' screens. The game screen shows the game's logo. Play the menu with the pad as usual; Start, triangle or a swipe back returns to the map.
+Rewind and fast forward are disabled here since the game uses L2 and R2.
 
-L2 and R2 as rewind and fast forward are disabled in Symphony of the Night, due to the game itself using those buttons.
+[Rules](docs/games/symphony-of-the-night.md) · PlayStation · USA (SLUS-00067)
 
-[Rules](docs/games/symphony-of-the-night.md) · USA release (SLUS-00067)
+## Super Mario World (new in 1.1)
 
-# Origins
+<p align="center">
+  <img src="docs/media/smw-world.webp" width="45%" alt="Super Mario World: the Forest of Illusion's levels with their exits on the top screen, Mario on the overworld below">
+  <img src="docs/media/smw-level.webp" width="45%" alt="Super Mario World: this visit's Dragon Coins, the strip from start to goal and the status bar on the top screen; Mario in Forest of Illusion 3 below">
+</p>
 
-RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to explore what could be done with other systems. Once the Super Nintendo was running, it was clear that other systems were within easy reach, and RetroDS became its own project.
+- On the overworld, tracks every level you've entered and the exits you've found: a star for normal goals, a key for secret exits.
+- Inside levels, shows a progress strip from start to goal with Mario and the midway gate, Dragon Coins collected on this run, and the run meter.
+- Only lists levels you've actually entered, so it never spoils anything ahead of the game's own map.
+- Built straight from the game's status bar fonts, frames, and overworld tiles. Read-only, so nothing on the second screen writes back to the game.
 
-## Credits
+[Rules](docs/games/super-mario-world.md) · Super Nintendo · USA
 
-- **[GBA DS](https://github.com/kyannon/gba-ds)** by kyannon, the Android base RetroDS is built on: the game list, the menus and settings, the two-screen Android app.
-- **The emulators' developers:** [bsnes](https://github.com/bsnes-emu/bsnes) by Near (byuu) and its contributors, and its [libretro port](https://github.com/libretro/bsnes); [SwanStation](https://github.com/libretro/swanstation), libretro's fork of Stenzek's [DuckStation](https://github.com/stenzek/duckstation), and its contributors; [libretro](https://www.libretro.com), whose API lets RetroDS load them.
-- **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
-- **[RetroAchievements](https://retroachievements.org)** and its rcheevos library.
+## Your whole library
 
+<p align="center">
+  <img src="docs/media/game-list.webp" width="45%" alt="RetroDS's game list: the last game's picture on the top screen, the games' logos on the bottom">
+  <img src="docs/media/pause-menu.webp" width="45%" alt="RetroDS's menu on the game screen: Resume, Restart Game, Save State, Load State, Undo, Close RetroDS; the game paused on the other screen">
+</p>
 
-## Every other game
+Any other SNES or PlayStation game plays on one screen with its logo on the other, and so do other regional releases of the games above. The launcher keeps your last-played game up top so you can jump right back in.
 
-Any other Super Nintendo or PlayStation game plays on one screen, with its title logo or name on the other. So do other regional releases of the games above. You can play other SNES or PSX games in BSNES or Swanstation here but it is single-screen only.
+Tap the game screen or press HOME for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save Clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2), fast forward (R2) and patches applied as the game loads (IPS, UPS, BPS, xdelta).
 
-# Systems
+# Move your saves to real hardware
+
+RetroDS doesn't use custom save formats. A Super Nintendo save is standard cartridge SRAM, byte for byte. A PlayStation save is a raw 128 KB memory card image: the same bytes an SD memory card like the MemCard PRO keeps as `.mcd`.
+
+Play Super Metroid on the bus, copy the save to a flash cart, and finish it on your SNES and CRT at home. Or open it in RetroArch, on a MiSTer, or on PC. Going the other way works too: drop a save from your cartridge or another emulator next to the game and RetroDS will load it.
+
+**Today: copy the file across yourself.**
+
+| System | RetroDS's save | To real hardware | Also works in |
+|---|---|---|---|
+| Super Nintendo | `ROMs/snes/<game>.srm` (battery SRAM) | your SNES via FXPak or EverDrive | RetroArch, MiSTer, Snes9x |
+| PlayStation | `ROMs/psx/<game>.srm` (raw card image: rename it to `.mcd`) | your PSX via MemCard PRO | RetroArch, MiSTer, DuckStation |
+
+**Coming soon: plug in the SD card.**
+
+1. Plug in the SD card from your EverDrive, FXPak, MemCard PRO or PSxMemCard.
+2. RetroDS recognises the device and backs up every save on the card first.
+3. Pick a direction: send your RetroDS saves to the card, or bring the card's saves into RetroDS.
+
+# Getting set up
 
 | System | Emulator | Games | ROM folder | BIOS |
 |---|---|---|---|---|
 | Super Nintendo | [bsnes](https://github.com/libretro/bsnes) | `.sfc` `.smc` `.swc` `.fig` `.zip` | `ROMs/snes` | not needed |
 | PlayStation | [SwanStation](https://github.com/libretro/swanstation) | `.cue` with its `.bin` tracks | `ROMs/psx` | your own, required: `scph5501.bin` for US games |
 
-## Getting started (Android)
-
-1. Download `retrods-vX.Y.Z-android.apk` from the [latest release](../../releases/latest) and open it on the handheld (Android asks once to allow installing apps from your browser or file manager). Allow RetroDS **All files access** when it asks, so your saves and states live in shared storage.
-2. Put your own games, and for the PlayStation your own BIOS, here (other folders can be chosen in Settings > System > Folders):
+1. **Install the APK.** Grab `retrods-vX.Y.Z-android.apk` from the [latest release](../../releases/latest) and install it on your handheld (Android asks once to allow installing apps from your browser or file manager). Grant **All files access** so saves live in shared storage.
+2. **Copy over your games.** Drop your games into `ROMs/snes` and `ROMs/psx`. PlayStation games also need your own BIOS in `RetroDS/bios`. Other folders can be chosen in Settings > System > Folders.
 
 ```text
 /storage/emulated/0/
@@ -117,28 +144,16 @@ Any other Super Nintendo or PlayStation game plays on one screen, with its title
     └── cheats/
 ```
 
-3. Open RetroDS, pick a game. Tap the game screen or press HOME for RetroDS's menu: save and load states (with Undo), screens and scaling (4:3 or Pixel Perfect), shaders, controls, and the rest.
-4. Updates: once a day, when the game list opens, RetroDS checks this page for a new release and offers to install it (Settings > System > Updates to check now or switch it off). Your games, saves and states stay where they are.
+3. **Launch and play.** RetroDS checks for updates once a day, when the game list opens, and can install them in-app without touching your games, saves, or save states (Settings > System > Updates to check now or switch it off).
 
-<p align="center">
-  <img src="docs/media/game-list.webp" width="45%" alt="RetroDS's game list: the last game's picture on the top screen, the games' logos on the bottom">
-  <img src="docs/media/pause-menu.webp" width="45%" alt="RetroDS's menu on the game screen: Resume, Restart Game, Save State, Load State, Undo, Close RetroDS; the game paused on the other screen">
-</p>
+# How it actually works
 
-Also there: cheats; and on the Super Nintendo, rewind (L2), fast forward (R2), patches applied as the game loads (IPS, UPS, BPS, xdelta) and RetroAchievements (casual mode); ten languages.
+- **Built on libretro cores.** RetroDS runs lightly patched bsnes and SwanStation cores ([`scripts/cores/`](scripts/cores/)) so it can read live RAM and VRAM. After every frame, it renders the second screen from the game's own tiles and data.
+- **No bundled game assets.** RetroDS doesn't ship any copyrighted art. Everything drawn on the second screen comes from your own copy of the game.
+- **Minimal, documented memory writes.** When a tap changes game state, like equipping an item, RetroDS writes the exact same values the game's own menu would, gated to the addresses listed on its rules page, between frames, all or nothing, logged. Symphony of the Night and Super Mario World are read-only.
+- **Verified against the original.** Each second screen is spec'd out in its rules page before any code is written, then checked pixel-for-pixel against the game's real screens ([`scripts/check-games.sh`](scripts/check-games.sh)).
 
-# How it works
-
-The emulators are [libretro](https://www.libretro.com) cores, loaded as libraries, with small patches that let RetroDS read the game's memory and video memory ([`scripts/cores/`](scripts/cores/)).
-
-- **Drawn from the game itself.** After every frame RetroDS reads the running game and draws the second screen from the game's own graphics and data:
-  - Super Metroid's map and SAMUS page from the cartridge's map data and the game's memory.
-  - A Link to the Past's world from the ground the game has shown you; its items screen and dungeon maps from the game's own tiles and memory.
-  - Symphony of the Night's castle map from the map the game keeps in video memory; its menu is the game's own, moved to the second screen.
-  - Nothing runs hidden, and RetroDS ships no game graphics: they come from your copy.
-- **The game's own look.** No RetroDS panels or icons on the second screen: the game's screens, rearranged for touch at most. The full statement is [Philosophy](wiki/Philosophy.md).
-- **Writes are rare and listed.** Looking changes nothing. Where a tap changes the game (switching an item), RetroDS writes what the game's own menu would, through one gate that only takes the addresses the game's rules page lists, between frames, all or nothing, logged. Symphony of the Night is never written to: RetroDS only presses its buttons.
-- **Rules first, checked against the game.** A second screen is written down in its rules page before it's built, and checked pixel for pixel against the game's own screens ([`scripts/check-games.sh`](scripts/check-games.sh)).
+The full statement of what goes on the second screen, and why, is [Philosophy](wiki/Philosophy.md).
 
 ## Building
 
@@ -152,9 +167,20 @@ scripts/check-games.sh --alttp ZELDA.sfc --sm METROID.smc   # the second screens
 
 The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)). The harness (`tools/retrods-harness.c`) drives the cores from a script: button presses, states, memory, pictures. [`CLAUDE.md`](CLAUDE.md) has the development notes.
 
+# Origins
+
+RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to explore what could be done with other systems. Once the Super Nintendo was running, it was clear that other systems were within easy reach, and RetroDS became its own project.
+
+## Credits
+
+- **[GBA DS](https://github.com/kyannon/gba-ds)** by kyannon, the Android base RetroDS is built on: the game list, the menus and settings, the two-screen Android app.
+- **The emulators' developers:** [bsnes](https://github.com/bsnes-emu/bsnes) by Near (byuu) and its contributors, and its [libretro port](https://github.com/libretro/bsnes); [SwanStation](https://github.com/libretro/swanstation), libretro's fork of Stenzek's [DuckStation](https://github.com/stenzek/duckstation), and its contributors; [libretro](https://www.libretro.com), whose API lets RetroDS load them.
+- **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3) and [smw](https://github.com/snesrev/smw), IsoFrieze's Super Mario World disassembly ([SMWDisX](https://github.com/IsoFrieze/SMWDisX)), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
+- **[RetroAchievements](https://retroachievements.org)** and its rcheevos library.
+
 ## Not affiliated
 
-RetroDS is an independent fan project, not affiliated with, endorsed by or sponsored by Nintendo, Sony Interactive Entertainment, Konami, Retroid, the GBA DS project, or any company whose games or hardware it runs on or mentions. All trademarks belong to their owners. RetroDS includes no games, BIOS files or game graphics; the pictures on this page are of RetroDS running the owner's own copies.
+RetroDS is an independent fan project, not affiliated with, endorsed by or sponsored by Nintendo, Sony Interactive Entertainment, Konami, Retroid, AYN, the GBA DS project, or any company whose games or hardware it runs on or mentions. All trademarks belong to their owners. RetroDS includes no games, BIOS files or game graphics; the pictures on this page are of RetroDS running the owner's own copies.
 
 ## Licence
 

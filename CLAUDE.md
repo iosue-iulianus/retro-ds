@@ -57,6 +57,21 @@ the game list's supported-games filter, lists past 256 games);
 `docs/games/final-fantasy-vi.md` there). Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
 ALTTP-17, retired).
+**Super Mario World** (branch `smw`, `docs/games/super-mario-world.md`,
+the handoff beside the repo, `handoff-smw.md`; for v1.1): New Super Mario
+Bros.' lower screen in the game's own pieces (`src/smw.c`, `game_smw.c`),
+tried on the Duo through Dec 2, 2026: the collection page (the totals, a
+panel for each world laid out as its paths, branches on rows of their own
+once found, from `USA_PATHS`, the levels entered as the overworld's own
+tiles, Mario on his), the level page (the progress strip with what ends the
+room, Mario and Yoshi as the game draws them, this visit's Dragon Coins
+with the run meter, the status at the game screen's size), the item falling
+from the second screen into the game's (SMW-11, Select held back a moment)
+and the game screen's status bar off on request (SMW-21, `retrods_hide`);
+settings on the pause menu's This game page (SMW-20). Read from the ROM and
+the game's memory; two hand tables (`USA_REGIONS`, `USA_PATHS`), checked
+against the ROM's exits walk; `check-games.sh --smw`. Retired: the reserve
+tap, boss hits, Yoshi's mouth (SMW-9, 19, 18).
 Parked: the 120 Hz map judder (the bottom screen's present
 blocks 6 to 8 ms at 120 Hz). Super Metroid's and A Link to the Past's
 checks run with `scripts/check-games.sh` (Symphony of the Night's: #15).
@@ -97,8 +112,9 @@ no game uses the first, the second was never built. How sessions apply it:
 - **Rule first, then code.** A change to what a game shows starts with
   its rules in `docs/games/<game>.md`, in the player's terms; then the
   code, then the tests.
-- **Writes to the live game** are listed per game, made between frames,
-  and disabled in RetroAchievements hardcore.
+- **Writes to the live game** are listed per game and made between
+  frames. RetroAchievements plays casual (softcore) only: hardcore is out
+  of scope (the owner, Dec 3, 2026), so nothing is locked for it.
 - **When unsure, show less,** and say what you couldn't do (changelog,
   release notes).
 - **Keep changes small enough to test.** Every change ends with a test
@@ -146,6 +162,11 @@ design is in `docs/custom-assets.md`.
    by no game. No renderer patches (GBA DS's
    `emu_hud_*`, `emu_hide_*`, `SpriteRule`); covering a piece of the game
    screen (Super Metroid's mini-map) is a frontend draw, listed per game.
+   One exception, the owner's (Dec 2, 2026): RetroDS's bsnes patch has
+   `retrods_hide` (`emu_hide`), which leaves layer 3 out of the picture's
+   first lines and one sprite at a place, for Super Mario World's status
+   bar when the player hides it (SMW-21; hidden by default since Dec 3,
+   2026, the owner's call; the game itself untouched).
 5. **Framebuffer size is a runtime value:** 256x224 normally, 512 wide in
    hi-res, 239 lines with overscan. Nothing new may assume a fixed size
    (`GBA_W` / `GBA_H` are being retired).
@@ -239,10 +260,27 @@ None of the priority games use SA-1, SuperFX or DSP chips. Super Mario Kart
   "The device loop" below.
 - Platforms: Android and the Linux desktop only.
 
-## The device loop (build on CI, install over wireless adb)
+## The device loop (build here or on CI, install over wireless adb)
 
-How a change gets onto the owner's Retroid Pocket Duo. The workspace
-can't build Android itself (no SDK), so:
+How a change gets onto the owner's Retroid Pocket Duo.
+
+**Here (the usual way, since Dec 3, 2026):** `scripts/build-local.sh`
+builds the APK as CI does (`scripts/build-android.sh`), signed with the
+release key in `~/.config/snes-ds-signing/` (so it installs over a CI
+build), its version code the one installed on the Duo; then
+`scripts/install-duo.sh` (stops if RetroDS is in front; backs up the
+owner's states and saves to `../test-data/duo-backups/<date-time>/`;
+`adb install -r`). The tools sit beside the repo in `../toolchain/`:
+`jdk` (a link to hakux-ds's JDK 21), `android-sdk` (RetroDS's own:
+`platforms;android-34`, `build-tools;34.0.0`, fetched with hakux-ds's
+`sdkmanager --sdk_root=...`), `android-ndk` (a link to the NDK r29 in
+`../tww-spike/`), `gradle-8.10.2` (CI's Gradle, from
+services.gradle.org). The first build also builds the cores for Android
+into `../cores` (`scripts/build-cores.sh android`). The owner: local
+builds and installs are the fast way to iterate on small fixes; CI stays
+for pull requests and releases.
+
+**On CI:**
 
 1. **Push the branch.** An open pull request into `retrods` (or a push to
    `retrods`) runs `.github/workflows/android.yml` (the release-signed APK)
@@ -272,6 +310,17 @@ can't build Android itself (no SDK), so:
    (no `-r` needed), and check that RetroDS's first start copied them
    (`RetroDS/imported-from-snes-ds.txt`). SNES DS stays installed until
    the owner has seen their states in RetroDS.
+
+**Clips and screenshots for social posts and reels** (Dec 3, 2026): with a
+game playing on the Duo (and Video clips on, for clips),
+`scripts/duo-capture.sh clip [NAME]` saves the last 15 s, 30 s or minute
+as Save Clip does (RetroDS reads `RetroDS/.capture`, `game.c`'s
+`remote_capture`) and pulls it to `../showcase/clips/`; `shot` takes both
+screens into `../showcase/shots/`. `tools/social_clip.py CLIP --format
+vertical,square,raw,top,bottom,webp,gif [--start S --end S --speed X]`
+makes the posting formats in `../showcase/social/` (vertical: 1080 x 1920
+with the logo; top and bottom: one screen; webp: the README's kind);
+`--reel A B ...` joins clips, cross-faded. Footage stays outside the repo.
 
 Device details:
 
@@ -317,6 +366,17 @@ Device details:
   the writes; Super Metroid's map, SAMUS page and item switches. Run it
   before merging anything that touches a second screen; `--only NAME`
   for one check, `--out DIR` to keep the pictures.
+- **RetroAchievements without the server:** `check-games.sh --sotn CUE`
+  (with any SNES ROM) runs `rahash` (each game's hash against this
+  script's own rcheevos-style hash), `ramap` (memory as achievements
+  address it against the game's) and `raunlock` (rcheevos' client on an
+  offline server with RetroDS's check sets, `tools/ra/*-check.json`:
+  each achievement unlocks the frame after its memory changes) and
+  `raset` (the real sets, fetched once with the owner's account into
+  `test-data/retroachievements/`: all loaded, none disabled, the expected
+  unlocks between test states). The
+  harness's `ra hash`, `ra peek`, `ra load PATCH`, `ra list` do the same
+  by hand. Never real credentials or tokens in tests or logs.
 - `tools/ramdiff.py` (RAM dumps with a screen open vs closed) carries over.
 - The app runs headless: `SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy
   SDL_RENDER_DRIVER=software RETRODS_WINDOW=1024x1536 build/host/retrods
@@ -401,8 +461,21 @@ Device details:
   steps and box), made on the third core copy.
 - `android.c`: Android glue; already knows the Duo (`top_screen` picks the
   larger display; `screen_ppi` knows both panels).
-- `library.c`, `ui.c`, `config.c`, `paths.c`, `ra.c`, `patch.c`: the game
-  list, drawing, settings, folders, RetroAchievements and patches, inherited
+- `ra.c`: RetroAchievements (rcheevos' `rc_client`, casual only: sign-in,
+  server calls on a worker thread, popups, the list); `ra_game.c` what it
+  needs from the game, testable without it: the hash (SNES: the ROM's MD5;
+  PlayStation: the boot program's, `disc_boot_program`) and the memory
+  map (rcheevos' `consoleinfo.c`).
+- `clip.c`: video clips (issue #28, Android, off by default): each
+  screen's picture copied to a texture as `ui.c` draws it, both drawn 30
+  or 60 times a second onto the H.264 encoder's surface (a recordable EGL
+  context of its own, sharing SDL's textures; the encoder made on a
+  thread of its own), AAC from the sound as it's queued; the last 15 s,
+  30 s or a minute kept encoded in memory, Save Clip muxes them to
+  Pictures/RetroDS (screenshots go there too) and tells the media store.
+  The log's `clips:` line every 300 frames gives its cost.
+- `library.c`, `ui.c`, `config.c`, `paths.c`, `patch.c`: the game
+  list, drawing, settings, folders and patches, inherited
   from GBA DS and mostly system-agnostic.
 
 ## Milestones

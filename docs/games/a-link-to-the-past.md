@@ -52,9 +52,9 @@ GBA DS's page for the GBA version (`docs/reference/gba/zelda-a-link-to-the-past.
 
 - ALTTP-1: X is taken by RetroDS (the owner's choice, Nov 22, 2026).
 - Touch on the second screen (ALTTP-3, ALTTP-6, ALTTP-10), as for Super Metroid.
-- ALTTP-10: selecting an item writes to the game being played (the owner's choice, Nov 22, 2026): only when the player taps an item, between two frames, the bytes the game's own items screen would write and nothing else (see "Selecting an item" below). Off in RetroAchievements hardcore (hardcore isn't supported yet: RetroAchievements plays casual only, `ra.c`).
+- ALTTP-10: selecting an item writes to the game being played (the owner's choice, Nov 22, 2026): only when the player taps an item, between two frames, the bytes the game's own items screen would write and nothing else (see "Selecting an item" below). RetroAchievements plays casual only (`ra.c`; hardcore is out of RetroDS's scope, Dec 3, 2026).
 - ALTTP-2 keeps a record the game doesn't: RetroDS saves what each file has seen beside the battery save (`<save>.alttp1` to `.alttp3`, its own files, never the game's) and in its save states (the "ALTP" section of RetroDS's block: the file, then the record). Loading a state adds what it had seen to that file's record, once Link is played from that file; nothing seen is taken away.
-- ALTTP-16: the sounds write the game's sound request (`$7E012F`, `$11` or `$12`), only when it's empty, between two frames (the owner's choice, Nov 24, 2026). Off in RetroAchievements hardcore.
+- ALTTP-16: the sounds write the game's sound request (`$7E012F`, `$11` or `$12`), only when it's empty, between two frames (the owner's choice, Nov 24, 2026).
 - ALTTP-15 keeps the player's markers, a record the game doesn't (`<save>.marks1` to `.marks3`).
 - Nothing on the game screen is covered: A Link to the Past's HUD has no mini-map.
 

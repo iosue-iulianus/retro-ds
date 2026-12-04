@@ -118,7 +118,11 @@ static uint32_t rgba(uint16_t c) {
 
 static void palette(Emu* e, const uint16_t* v, int id, uint32_t out[16]) {
 	uint16_t cid = emu_read16(e, CLUT_IDS + (uint32_t) id * 2);
-	const uint16_t* c = v + (size_t) (cid >> 6) * VRAM_W + (cid & 63) * 16;
+	/* (a palette's place as the PlayStation reads it: x in 16s, bits 0 to
+	 * 5, and y, bits 6 to 14, 9 bits. Before the game has set the table up
+	 * (a disc booting, not a save state) it can hold anything, 0x8006 on
+	 * the Duo, which unmasked is the row after the last: issue #29) */
+	const uint16_t* c = v + (size_t) ((cid >> 6) & (VRAM_H - 1)) * VRAM_W + (cid & 63) * 16;
 	for (int i = 0; i < 16; ++i) out[i] = rgba(c[i]);
 }
 
@@ -315,6 +319,12 @@ int sotn_menu_step(Emu* e) {
 	return (int) emu_read32(e, MENU_STEP);
 }
 
+/* Alucard in the castle (not the title, the file screens, Richter's
+ * prologue, game over or the ending): Start is RetroDS's only then */
+bool sotn_in_castle(Emu* e) {
+	return sotn_is(e->gameCode) && emu_read32(e, GAME_STATE) == 2 && emu_read32(e, ROOM_COUNT) > 0;
+}
+
 bool sotn_menu_openable(Emu* e) {
 	return sotn_is(e->gameCode) && emu_read32(e, GAME_STATE) == 2 && sotn_engine(e) == SOTN_ENGINE_PLAYING && emu_read32(e, PAUSE_ALLOWED) &&
 	       emu_read32(e, ROOM_COUNT) > 0; /* (the prologue: Richter's pause, not the menu) */
@@ -330,6 +340,16 @@ static bool near(uint32_t a, uint32_t b) {
 		if (d > 24 || d < -24) return false;
 	}
 	return !white(a);
+}
+
+/* the last clean colours each row of a window had, from earlier pictures
+ * (a window's gradient stays put while others move over it) */
+static uint32_t lastL[1024][4], lastR[1024][4];
+static bool haveLastL[1024], haveLastR[1024];
+
+void sotn_widen_forget(void) {
+	memset(haveLastL, 0, sizeof haveLastL);
+	memset(haveLastR, 0, sizeof haveLastR);
 }
 
 bool sotn_widen(const uint32_t* fb, int w, int h, uint32_t* out, int ow, int* oxOut) {
@@ -351,6 +371,10 @@ bool sotn_widen(const uint32_t* fb, int w, int h, uint32_t* out, int ow, int* ox
 	/* the window centred, its edges at the widened picture's own (the
 	 * picture placed on whole dither steps) */
 	int ox = ((ow - (R - L + 1)) / 2 - L) & ~3;
+	/* (the picture kept inside the widened one: a window off its centre
+	 * by more than the room there is leaves it off centre instead) */
+	if (ox < 0) ox = 0;
+	if (ox > ow - w) ox = (ow - w) & ~3;
 	int nL = 0, nR = ow - 1;
 	if (oxOut) *oxOut = ox;
 	/* each window row's colours just inside its edges, and whether they're
@@ -360,10 +384,7 @@ bool sotn_widen(const uint32_t* fb, int w, int h, uint32_t* out, int ow, int* ox
 	static uint8_t kind[1024];
 	static uint32_t sl[1024][4], sr[1024][4];
 	static bool okL[1024], okR[1024];
-	/* and the last clean ones each row had, from earlier pictures (a
-	 * window's gradient stays put while others move over it) */
-	static uint32_t lastL[1024][4], lastR[1024][4];
-	static bool haveLastL[1024], haveLastR[1024];
+	/* (and the last clean ones each row had: lastL, lastR above) */
 	if (h > 1024) return false;
 	for (int y = 0; y < h; ++y) {
 		const uint32_t* row = fb + y * w;

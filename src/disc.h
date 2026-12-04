@@ -18,4 +18,11 @@ bool disc_code(const char* cuePath, char* out, size_t n);
  * isn't there or can't be read. */
 uint8_t* disc_read_file(const char* cuePath, const char* path, size_t* n);
 
+/* The program the disc boots, as RetroAchievements finds it for its hash
+ * (rcheevos' rc_hash_psx): SYSTEM.CNF's BOOT line, else PSX.EXE. Its path
+ * as the boot line gives it ("SLUS_000.67") goes in name; the data,
+ * malloc'd, is the PS-X EXE header's size plus the header's 2048 bytes
+ * (the file's size without one). NULL if there's none. */
+uint8_t* disc_boot_program(const char* cuePath, char* name, size_t nameN, size_t* n);
+
 #endif

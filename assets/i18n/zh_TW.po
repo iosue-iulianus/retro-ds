@@ -2238,3 +2238,192 @@ msgstr "支援的遊戲 > 顯示所有遊戲 可列出所有遊戲。"
 
 msgid "No supported games found"
 msgstr "沒有找到支援的遊戲"
+
+msgid "%s games need the BIOS %s: put it in %s"
+msgstr "%s 遊戲需要 BIOS %s：請放到 %s"
+
+msgid "%s Saves (%s) are kept in %s."
+msgstr "%s 存檔（%s）儲存在 %s。"
+
+msgid "%s Saves (%s) are kept next to the games."
+msgstr "%s 存檔（%s）儲存在遊戲旁邊。"
+
+msgid "a psx folder beside it"
+msgstr "旁邊的 psx 資料夾"
+
+msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "副屏面板後面：地圖邊框的花紋、地圖的海，或黑色。"
+
+msgid "Black"
+msgstr "黑色"
+
+msgid "Bottom button"
+msgstr "下按鍵"
+
+msgid "Cream"
+msgstr "奶油色"
+
+msgid "Game screen status bar"
+msgstr "遊戲畫面狀態列"
+
+msgid "Hide"
+msgstr "隱藏"
+
+msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
+msgstr "隱藏：分數、時間和命數只顯示在副屏上，遊戲畫面一直顯示關卡到頂部。"
+
+msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
+msgstr "瑪利歐離全速還有多遠、何時可以起飛，按《超級瑪利歐兄弟3》的方式顯示。"
+
+msgid "How dark the scanlines are."
+msgstr "掃描線的深淺。"
+
+msgid "Inside the second screen's panels."
+msgstr "副屏面板的內部。"
+
+msgid "L1 button"
+msgstr "L1 鍵"
+
+msgid "L2 button"
+msgstr "L2 鍵"
+
+msgid "Left button"
+msgstr "左按鍵"
+
+msgid "Pattern"
+msgstr "花紋"
+
+msgid "PlayStation folder"
+msgstr "PlayStation 資料夾"
+
+msgid "PSX L2"
+msgstr "PSX L2"
+
+msgid "PSX R2"
+msgstr "PSX R2"
+
+msgid "R1 button"
+msgstr "R1 鍵"
+
+msgid "R2 button"
+msgstr "R2 鍵"
+
+msgid "Right button"
+msgstr "右按鍵"
+
+msgid "Run meter"
+msgstr "奔跑計量表"
+
+msgid "Sea"
+msgstr "海"
+
+msgid "Second screen backdrop"
+msgstr "副屏背景"
+
+msgid "Second screen panels"
+msgstr "副屏面板"
+
+msgid "Show"
+msgstr "顯示"
+
+msgid "SNES A / PSX ○"
+msgstr "SNES A / PSX ○"
+
+msgid "SNES B / PSX ✕"
+msgstr "SNES B / PSX ✕"
+
+msgid "SNES L / PSX L1"
+msgstr "SNES L / PSX L1"
+
+msgid "SNES R / PSX R1"
+msgstr "SNES R / PSX R1"
+
+msgid "SNES X / PSX △"
+msgstr "SNES X / PSX △"
+
+msgid "SNES Y / PSX □"
+msgstr "SNES Y / PSX □"
+
+msgid "Super Nintendo folder"
+msgstr "超級任天堂資料夾"
+
+msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
+msgstr "超級任天堂遊戲從 %s 讀取，PlayStation 遊戲從 %s 讀取（包括子資料夾）。"
+
+msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
+msgstr "已探索部分的城堡地圖、阿魯卡多的位置，以及已探索的房間和百分比。按 Start 會把遊戲自己的選單移到副屏。"
+
+msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
+msgstr "道具畫面（點按選擇）、已探索部分的世界地圖和你在上面做的標記，以及迷宮地圖。"
+
+msgid "Top button"
+msgstr "上按鍵"
+
+msgid "Turbo SNES A / PSX ○"
+msgstr "連發 SNES A / PSX ○"
+
+msgid "Turbo SNES B / PSX ✕"
+msgstr "連發 SNES B / PSX ✕"
+
+msgid "What L2 gives the game. In Super Nintendo games it rewinds."
+msgstr "L2 傳給遊戲的按鍵。在超級任天堂遊戲中是倒帶。"
+
+msgid "What R2 gives the game. In Super Nintendo games it fast-forwards."
+msgstr "R2 傳給遊戲的按鍵。在超級任天堂遊戲中是快進。"
+
+msgid "What the L1 shoulder button gives the game."
+msgstr "L1 肩鍵傳給遊戲的按鍵。"
+
+msgid "What the R1 shoulder button gives the game."
+msgstr "R1 肩鍵傳給遊戲的按鍵。"
+
+msgid "Save Clip"
+msgstr "儲存片段"
+
+msgid "Saving the clip..."
+msgstr "正在儲存片段..."
+
+msgid "Clip saved"
+msgstr "片段已儲存"
+
+msgid "Clip failed"
+msgstr "片段儲存失敗"
+
+msgid "No clip to save yet"
+msgstr "還沒有可儲存的片段"
+
+msgid "Video clips"
+msgstr "影片片段"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
+msgstr "「儲存片段」會把剛才遊玩的這段時間（兩個螢幕和聲音）儲存到 Pictures/RetroDS。"
+
+msgid "30 fps"
+msgstr "30 幀"
+
+msgid "60 fps"
+msgstr "60 幀"
+
+msgid "Clip frame rate"
+msgstr "片段影格率"
+
+msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
+msgstr "60 幀：片段更流暢，但檔案更大，遊玩時裝置的負擔也更重。"
+
+msgid "Delete (X)"
+msgstr "刪除 (X)"
+
+msgid "Save (B)"
+msgstr "儲存 (B)"
+
+msgid "Share (A)"
+msgstr "分享 (A)"
+
+msgid "Clip deleted"
+msgstr "片段已刪除"
+
+msgid "Screenshot deleted"
+msgstr "截圖已刪除"
+
+msgid "Couldn't delete it"
+msgstr "無法刪除"

@@ -180,6 +180,7 @@ typedef struct MapProfile {
 		/* the black round the logo (reached from the box's edge) made
 		 * transparent, but for a pixel's outline next to the logo */
 		bool trimBlack;
+		bool cutOut;     /* the logo cut out of its picture: a fill from the box's edges over all but the outlines' dark pixels made black (a title whose layers can't be switched off: SMW-13) */
 		/* a second picture taken the frame after the logo's: with dropPoke
 		 * (as pokeAddr) written, the pixels inside dropRects (x0, y0, x1,
 		 * y1; up to 4, the first with x1 0 ends the list) kept, the rest

@@ -1,9 +1,9 @@
 /* RetroAchievements, casual (softcore) mode, through rcheevos' rc_client.
  *
- * The account is ROCKNIX's (EmulationStation's RetroAchievements settings,
- * global.retroachievements.* in system.cfg) unless retrods.cfg names one; on
- * Android, the one signed in in the game list's Settings (ra_sign_in), kept
- * as a token in <state_dir>/ra/login.cfg. Server requests run in a
+ * The account is the one signed in in the game list's Settings (ra_sign_in),
+ * kept as a token in <state_dir>/ra/login.cfg, unless retrods.cfg names one
+ * (ra_username, ra_password). Hardcore mode is out of RetroDS's scope: the
+ * second screens write to games, and rewind and save states stay on. Server requests run in a
  * background thread (the system's curl; Android: Java's HttpURLConnection);
  * their results are handed to rc_client on the main thread. Unlocks and the
  * game's progress show as popups on the second screen.

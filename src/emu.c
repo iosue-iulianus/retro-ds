@@ -51,6 +51,7 @@ typedef struct EmuCore {
 	void (*unload_game)(void);
 	void* (*get_memory_data)(unsigned);
 	size_t (*get_memory_size)(unsigned);
+	void (*hide)(int, int, int); /* RetroDS's bsnes patch: retrods_hide (NULL in other cores) */
 	char name[64];
 	unsigned cheats; /* codes given to the core */
 } EmuCore;
@@ -652,7 +653,9 @@ typedef struct EmuSave {
 
 static pthread_mutex_t saveLock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t saveCond = PTHREAD_COND_INITIALIZER;
+static pthread_cond_t saveDone = PTHREAD_COND_INITIALIZER; /* the worker has nothing left to write */
 static bool saveStarted;
+static bool saveWriting; /* the worker is writing a file now (outside the lock) */
 static struct {
 	char path[1024];
 	uint8_t* data;
@@ -668,9 +671,14 @@ static void* save_worker(void* arg) {
 		uint8_t* data = saveJob.data;
 		size_t size = saveJob.size;
 		saveJob.data = NULL;
+		saveWriting = true;
 		pthread_mutex_unlock(&saveLock);
 		if (!write_whole(path, data, size)) fprintf(stderr, "emu: can't write the save %s: %s\n", path, strerror(errno));
 		free(data);
+		pthread_mutex_lock(&saveLock);
+		saveWriting = false;
+		if (!saveJob.data) pthread_cond_broadcast(&saveDone);
+		pthread_mutex_unlock(&saveLock);
 	}
 	return NULL;
 }
@@ -685,6 +693,13 @@ static void save_queue(const char* path, const uint8_t* data, size_t size) {
 		saveStarted = pthread_create(&t, NULL, save_worker, NULL) == 0;
 		if (saveStarted) pthread_detach(t);
 	}
+	if (!saveStarted) {
+		/* (no worker: written here, now) */
+		if (!write_whole(path, copy, size)) fprintf(stderr, "emu: can't write the save %s\n", path);
+		free(copy);
+		pthread_mutex_unlock(&saveLock);
+		return;
+	}
 	if (saveJob.data && strcmp(saveJob.path, path)) {
 		/* (another game's still waiting: written here, now) */
 		write_whole(saveJob.path, saveJob.data, saveJob.size);
@@ -695,6 +710,15 @@ static void save_queue(const char* path, const uint8_t* data, size_t size) {
 	snprintf(saveJob.path, sizeof(saveJob.path), "%s", path);
 	saveJob.data = copy, saveJob.size = size;
 	pthread_cond_signal(&saveCond);
+	pthread_mutex_unlock(&saveLock);
+}
+
+/* Wait until every save handed to the worker is written (issue #10: a
+ * close that wrote its own copy alongside the worker could have an older
+ * copy, still being written, renamed over it). */
+static void save_flush(void) {
+	pthread_mutex_lock(&saveLock);
+	while (saveStarted && (saveJob.data || saveWriting)) pthread_cond_wait(&saveDone, &saveLock);
 	pthread_mutex_unlock(&saveLock);
 }
 
@@ -726,13 +750,13 @@ static void save_check(Emu* e, bool now) {
 	s->since = 0;
 	size_t size = 0;
 	uint8_t* sram = emu_memory(e, EMU_MEM_SRAM, &size);
-	if (!sram || size != s->size || !memcmp(sram, s->last, size)) return;
-	memcpy(s->last, sram, size);
-	if (now) {
-		if (!write_whole(s->path, sram, size)) fprintf(stderr, "emu: can't write the save %s\n", s->path);
-	} else {
+	if (sram && size == s->size && memcmp(sram, s->last, size)) {
+		memcpy(s->last, sram, size);
+		/* (now, as the game closes, too: through the worker, the newest
+		 * replacing anything older still waiting for the same file) */
 		save_queue(s->path, sram, size);
 	}
+	if (now) save_flush(); /* (closing: the newest is on disk before going on) */
 }
 
 /* ------------------------------------------------------------ opening and closing */
@@ -823,6 +847,8 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	LOAD_SYM(c, unload_game);
 	LOAD_SYM(c, get_memory_data);
 	LOAD_SYM(c, get_memory_size);
+	*(void**) &c->hide = dlsym(c->handle, "retrods_hide"); /* (optional) */
+	if (c->hide) c->hide(0, -1, -1);
 	if (c->api_version() != RETRO_API_VERSION) {
 		fprintf(stderr, "emu: the core has libretro API %u, not %u\n", c->api_version(), RETRO_API_VERSION);
 		goto fail;
@@ -1053,9 +1079,12 @@ void emu_rewind_init(Emu* e, size_t entries) {
 	rw.owner = e;
 }
 
-/* XOR of a and b, zero runs written as (0, count): any other byte as it is */
+/* XOR of a and b, zero runs written as (0, count): any other byte as it is.
+ * Room for the worst case first: a run of one zero takes 4 bytes, so
+ * changed and unchanged bytes taking turns come to 2.5 times the state
+ * (given back to the size used at the end) */
 static uint8_t* delta_pack(const uint8_t* a, const uint8_t* b, size_t n, size_t* outN) {
-	uint8_t* out = malloc(n + n / 64 + 16);
+	uint8_t* out = malloc(n / 2 * 5 + 16);
 	if (!out) return NULL;
 	size_t o = 0;
 	for (size_t i = 0; i < n;) {
@@ -1205,17 +1234,20 @@ static bool state_file_read(const char* path, StateFile* sf, StateFileKind* kind
 	return true;
 }
 
-static void block(uint8_t** p, size_t* n, size_t* cap, const char* tag, const void* data, size_t size) {
+/* false if there's no memory for it (*p is then as it was) */
+static bool block(uint8_t** p, size_t* n, size_t* cap, const char* tag, const void* data, size_t size) {
 	size_t need = *n + 8 + ((size + 7) & ~(size_t) 7);
 	if (need > *cap) {
-		*cap = need * 2;
-		*p = realloc(*p, *cap);
+		uint8_t* grown = realloc(*p, need * 2);
+		if (!grown) return false;
+		*p = grown, *cap = need * 2;
 	}
 	memcpy(*p + *n, tag, 4);
 	put_le32(*p + *n + 4, (uint32_t) size);
 	if (size) memcpy(*p + *n + 8, data, size);
 	memset(*p + *n + 8 + size, 0, ((size + 7) & ~(size_t) 7) - size);
 	*n = need;
+	return true;
 }
 
 /* SwanStation's states are a fixed 11 MB buffer the state fills only
@@ -1238,14 +1270,19 @@ bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t 
 	}
 	size_t cap = memN + extraN + 256, n = 8;
 	uint8_t* p = malloc(cap);
-	memcpy(p, "RASTATE\x01", 8);
-	block(&p, &n, &cap, "MEM ", mem, memN);
 	uint8_t crc[4];
 	put_le32(crc, e->romCrc);
-	block(&p, &n, &cap, "SDSC", crc, 4);
-	if (extra && extraN) block(&p, &n, &cap, "SDSX", extra, extraN);
-	block(&p, &n, &cap, "END ", NULL, 0);
+	bool built = p != NULL;
+	if (built) memcpy(p, "RASTATE\x01", 8);
+	built = built && block(&p, &n, &cap, "MEM ", mem, memN);
+	built = built && block(&p, &n, &cap, "SDSC", crc, 4);
+	if (extra && extraN) built = built && block(&p, &n, &cap, "SDSX", extra, extraN);
+	built = built && block(&p, &n, &cap, "END ", NULL, 0);
 	free(mem);
+	if (!built) {
+		free(p);
+		return false;
+	}
 	bool ok;
 	if (fmt == STATE_FORMAT_RETROARCH_RZIP) {
 		size_t zcap = 20 + (n / RZIP_CHUNK + 1) * (compressBound(RZIP_CHUNK) + 4);
@@ -1334,6 +1371,12 @@ void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n) {
 }
 
 /* ------------------------------------------------------------ memory */
+
+bool emu_hide(Emu* e, int bg3Lines, int objX, int objY) {
+	if (!e || !e->core || !e->core->hide) return false;
+	e->core->hide(bg3Lines, objX, objY);
+	return true;
+}
 
 uint8_t* emu_memory(Emu* e, int region, size_t* size) {
 	if (size) *size = 0;

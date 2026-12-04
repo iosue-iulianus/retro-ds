@@ -1,10 +1,11 @@
-# Publishes wiki/ to the GitHub wiki whenever it changes on main.
-# (The wiki must already exist: create its first page once in the browser.)
+# Publishes wiki/ to the GitHub wiki whenever it changes on retrods.
+# (The wiki must already exist: create its first page once in the browser.
+# Until it does, this warns and does nothing.)
 name: Wiki
 
 on:
   push:
-    branches: [main]
+    branches: [retrods]
     paths: ['wiki/**']
   workflow_dispatch:
 
@@ -24,7 +25,10 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki-repo
+          if ! git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki-repo; then
+            echo "::warning::No wiki to publish to yet: create its first page once in the browser (Wiki tab), then run this again."
+            exit 0
+          fi
           rsync -a --delete --exclude .git wiki/ wiki-repo/
           cd wiki-repo
           git add -A

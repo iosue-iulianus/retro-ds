@@ -96,14 +96,14 @@ void android_data_setup(void) {
 	if (!kv_get(record, "data_dir_now", was, sizeof(was))) snprintf(was, sizeof(was), "%s", def);
 	data_dir_setup(def, record, want, true, out, sizeof(out));
 	setenv("RETRODS_HOME", out, 1);
-	/* a ROM or save folder chosen inside the old folder (Settings > Folders,
-	 * library.cfg) moved with it */
+	/* a ROM folder (either system's) or save folder chosen inside the old
+	 * folder (Settings > Folders, library.cfg) moved with it */
 	size_t wn = strlen(was);
 	if (strcmp(was, out)) {
 		char lib[1100], v[1024], fixed[2100];
 		snprintf(lib, sizeof(lib), "%s/states/library.cfg", out);
-		static const char* const keys[] = { "save_dir", "rom_dir" };
-		for (int i = 0; i < 2; ++i) {
+		static const char* const keys[] = { "save_dir", "rom_dir", "rom_dir_psx" };
+		for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i) {
 			if (!kv_get(lib, keys[i], v, sizeof(v)) || strncmp(v, was, wn) || (v[wn] && v[wn] != '/')) continue;
 			snprintf(fixed, sizeof(fixed), "%s%s", out, v + wn);
 			kv_set(lib, keys[i], fixed, NULL);
@@ -123,7 +123,9 @@ void android_config_defaults(Config* c) {
 	 * cheats/, screenshots/, retrods.log */
 	const char* home = android_home();
 	if (home) {
-		snprintf(c->screenshotDir, sizeof(c->screenshotDir), "%s/screenshots", home);
+		/* (screenshots in Pictures, where the gallery looks: issue #28; before
+		 * Dec 2026 in RetroDS/screenshots, which it never showed) */
+		snprintf(c->screenshotDir, sizeof(c->screenshotDir), "/storage/emulated/0/Pictures/RetroDS");
 		snprintf(c->cheatDir, sizeof(c->cheatDir), "%s/cheats", home);
 		snprintf(c->patchDir, sizeof(c->patchDir), "%s/patches", home);
 		static const struct {
@@ -405,6 +407,52 @@ void android_http_cancel(bool on) {
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
 	if (!env || !httpClass || !httpCancel) return;
 	(*env)->SetStaticBooleanField(env, httpClass, httpCancel, on ? JNI_TRUE : JNI_FALSE);
+}
+
+/* ------------------------------------------------------------- the gallery */
+
+void android_media_scan(const char* path, const char* mime) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv(); /* (attaches a worker thread) */
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "scanMedia", "(Ljava/lang/String;Ljava/lang/String;)V");
+	jstring jp = (*env)->NewStringUTF(env, path), jm = (*env)->NewStringUTF(env, mime);
+	if (m && jp && jm) (*env)->CallVoidMethod(env, activity, m, jp, jm);
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		fprintf(stderr, "media scan: failed for %s\n", path);
+	}
+	if (jp) (*env)->DeleteLocalRef(env, jp);
+	if (jm) (*env)->DeleteLocalRef(env, jm);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+}
+
+void android_share(const char* path, const char* mime) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "shareMedia", "(Ljava/lang/String;Ljava/lang/String;)V");
+	jstring jp = (*env)->NewStringUTF(env, path), jm = (*env)->NewStringUTF(env, mime);
+	if (m && jp && jm) (*env)->CallVoidMethod(env, activity, m, jp, jm);
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		fprintf(stderr, "share: failed for %s\n", path);
+	}
+	if (jp) (*env)->DeleteLocalRef(env, jp);
+	if (jm) (*env)->DeleteLocalRef(env, jm);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+}
+
+bool android_media_dir(bool video, char* out, size_t size) {
+	/* screenshots and clips together in Pictures/RetroDS (the owner, Dec 3, 2026) */
+	(void) video;
+	snprintf(out, size, "/storage/emulated/0/Pictures/RetroDS");
+	mkdirs(out);
+	return access(out, W_OK) == 0;
 }
 
 /* ------------------------------------------------------------- updates: the package installer */
