@@ -4,6 +4,17 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
+## v1.1.1 (December 4, 2026)
+
+A bugfix release.
+
+- **Symphony of the Night crashed when started fresh** (no save or save
+  state to resume from): a few seconds into the PlayStation's start-up.
+  Thanks to the Ayn Thor player who reported it (#29).
+- **Restart Game left Symphony of the Night's map up** on the second
+  screen while the game started again; it shows the logo now, as when
+  the game is opened.
+
 ## v1.1.0 (December 3, 2026)
 
 **Video clips** (Android): Save Clip, on the menu's Game page, keeps the
