@@ -1,0 +1,69 @@
+name: Something's wrong
+description: A crash, a game that won't start, a second screen that looks wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please don't attach game ROMs or BIOS files.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead. A photo or screenshot helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Super Metroid
+        - The Legend of Zelda - A Link to the Past
+        - Super Mario World
+        - Castlevania - Symphony of the Night
+        - Another game
+        - Not in a game (the game list, settings)
+    validations:
+      required: true
+  - type: dropdown
+    id: start
+    attributes:
+      label: How the game was started
+      options:
+        - Fresh, with no save state
+        - Resumed from a save state
+        - Not sure
+        - Doesn't apply
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Retroid Pocket Duo
+        - AYN Thor
+        - Another device (say which below)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RetroDS version
+      description: Bottom right of the game list.
+      placeholder: v1.1.1
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      placeholder: |
+        1. Open Symphony of the Night from the game list
+        2. ...
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Your device if it isn't listed, the game's region or file (.sfc, .cue), RetroDS/retrods.log if you can attach it.

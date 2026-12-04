@@ -1,0 +1,46 @@
+# A new issue from someone other than the owner: assigned to the owner (so
+# GitHub notifies them, phone included: an assignment made by this workflow
+# counts, one they made themselves wouldn't) and labelled "needs triage",
+# with labels for the game and device the issue form names.
+name: Triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  triage:
+    if: github.event.issue.user.login != github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const body = issue.body || "";
+            // an issue form's answer: the line after its "### Label" heading
+            const answer = (label) => {
+              const m = body.match(new RegExp("^### " + label + "\\s*\\n+(.+)$", "m"));
+              return m ? m[1].trim() : "";
+            };
+            const games = {
+              "Super Metroid": "game: Super Metroid",
+              "The Legend of Zelda - A Link to the Past": "game: A Link to the Past",
+              "Super Mario World": "game: Super Mario World",
+              "Castlevania - Symphony of the Night": "game: Symphony of the Night",
+            };
+            const devices = {
+              "Retroid Pocket Duo": "device: Retroid Pocket Duo",
+              "AYN Thor": "device: AYN Thor",
+            };
+            const labels = ["needs triage"];
+            const game = games[answer("Game")];
+            if (game) labels.push(game);
+            const device = devices[answer("Device")];
+            if (device) labels.push(device);
+            const where = { owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number };
+            await github.rest.issues.addAssignees({ ...where, assignees: [context.repo.owner] });
+            await github.rest.issues.addLabels({ ...where, labels });
