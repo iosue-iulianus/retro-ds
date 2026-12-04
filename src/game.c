@@ -5473,6 +5473,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		bug_reset();
 		ra_reset();
 		mapShownIdx = -1; /* back to the logo until the next map */
+		if (sot) sot_restart(); /* (Symphony of the Night's own, the same) */
 		menuOpen = false;
 		ui_osd("Game restarted");
 		break;

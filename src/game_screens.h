@@ -80,6 +80,7 @@ uint32_t alt_keys(uint32_t keys); /* the game's keys, X taken for the map */
 extern bool sot;      /* the game is Symphony of the Night */
 void sot_open(const char* rom);
 void sot_free(void);
+void sot_restart(void); /* Restart Game: the logo, the map page */
 void sot_textures(void);
 void sot_tick(void);
 bool sot_map_shown(void); /* the map is up (else the logo, SOTN-1) */
