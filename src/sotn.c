@@ -118,7 +118,11 @@ static uint32_t rgba(uint16_t c) {
 
 static void palette(Emu* e, const uint16_t* v, int id, uint32_t out[16]) {
 	uint16_t cid = emu_read16(e, CLUT_IDS + (uint32_t) id * 2);
-	const uint16_t* c = v + (size_t) (cid >> 6) * VRAM_W + (cid & 63) * 16;
+	/* (a palette's place as the PlayStation reads it: x in 16s, bits 0 to
+	 * 5, and y, bits 6 to 14, 9 bits. Before the game has set the table up
+	 * (a disc booting, not a save state) it can hold anything, 0x8006 on
+	 * the Duo, which unmasked is the row after the last: issue #29) */
+	const uint16_t* c = v + (size_t) ((cid >> 6) & (VRAM_H - 1)) * VRAM_W + (cid & 63) * 16;
 	for (int i = 0; i < 16; ++i) out[i] = rgba(c[i]);
 }
 

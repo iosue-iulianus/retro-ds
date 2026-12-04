@@ -97,6 +97,18 @@ void sot_free(void) {
 	stepT = 0;
 }
 
+/* Restart Game: back to the logo and the map page, as when the game is
+ * opened (SOTN-2). While the disc boots the game's state is the BIOS's
+ * leftovers, which "as it was" (loading) would otherwise keep the last
+ * map up through. */
+void sot_restart(void) {
+	sotShown = composed = user = focus = drag = pinch = pageDrag = false;
+	phase = M_OFF, page = 0, pageX = 0, injectFrames = injectGap = 0, startHeld = false;
+	sotn_widen_forget();
+	wideOk = false;
+	viewCrc = 0;
+}
+
 void sot_textures(void) {
 	ui_free_image(bgTex);
 	ui_free_image(mapTex);
