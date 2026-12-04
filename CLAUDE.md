@@ -9,7 +9,7 @@ kyannon/gba-ds (GBA DS), now a libretro frontend for Super Nintendo
 both 120 Hz OLED, Qualcomm Q-7790, 8 GB RAM. The game runs on the bottom
 screen; the top screen shows a second screen RetroDS draws itself from the
 game's cartridge or disc and its memory (Super Metroid, A Link to the
-Past, Symphony of the Night), or the game's logo.
+Past, Super Mario World, Symphony of the Night), or the game's logo.
 
 The owner (Joshua) decides what gets built and tests on the device.
 Nothing counts as working until it has run on the Duo.
@@ -53,12 +53,15 @@ logo from the disc, and the game's own menu moved onto the second screen
 and widened, worked with the game's buttons (no memory writes). v1.0.0,
 the first public release, on Nov 25, 2026, then v1.0.1 (PRs #7 and #8:
 the game list's supported-games filter, lists past 256 games);
-`CHANGELOG.md` has the detail. **Next: Final Fantasy VI** (branch `ff6`,
-`docs/games/final-fantasy-vi.md` there). Second screens stay
+then v1.0.2 (Nov 28), v1.1.0 (Dec 3, 2026: Super Mario World, video
+clips, RetroAchievements on both systems, casual only) and v1.1.1 (Dec 4:
+SotN's crash on a fresh start, #29); `CHANGELOG.md` has the detail.
+**Next: Final Fantasy VI** (branch `ff6`, `docs/games/final-fantasy-vi.md`
+there). Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
 ALTTP-17, retired).
-**Super Mario World** (branch `smw`, `docs/games/super-mario-world.md`,
-the handoff beside the repo, `handoff-smw.md`; for v1.1): New Super Mario
+**Super Mario World** (PR #30, in v1.1.0; `docs/games/super-mario-world.md`,
+the handoff beside the repo, `handoff-smw.md`): New Super Mario
 Bros.' lower screen in the game's own pieces (`src/smw.c`, `game_smw.c`),
 tried on the Duo through Dec 2, 2026: the collection page (the totals, a
 panel for each world laid out as its paths, branches on rows of their own
@@ -73,8 +76,9 @@ the game's memory; two hand tables (`USA_REGIONS`, `USA_PATHS`), checked
 against the ROM's exits walk; `check-games.sh --smw`. Retired: the reserve
 tap, boss hits, Yoshi's mouth (SMW-9, 19, 18).
 Parked: the 120 Hz map judder (the bottom screen's present
-blocks 6 to 8 ms at 120 Hz). Super Metroid's and A Link to the Past's
-checks run with `scripts/check-games.sh` (Symphony of the Night's: #15).
+blocks 6 to 8 ms at 120 Hz). `scripts/check-games.sh` checks Super
+Metroid's, A Link to the Past's and Super Mario World's second screens and
+RetroAchievements (Symphony of the Night's second screen: #15).
 Much of `src/` is
 GBA DS's (the game list, menus, settings, Android glue); upstream's session
 notes, with the detail on every inherited subsystem, are
@@ -154,7 +158,8 @@ design is in `docs/custom-assets.md`.
    (`SLUS-00067`, `disc.c`).
 4. **Second screens (updated Nov 25, 2026):** drawn natively from the
    game's ROM and RAM where that's best (Super Metroid's map and SAMUS
-   page, A Link to the Past's items and dungeon maps), assembled from the
+   page, A Link to the Past's items and dungeon maps, Super Mario World's
+   pages), assembled from the
    live game's own pictures (A Link to the Past's overworld), the game's
    own drawing read from video memory (Symphony of the Night's map), the
    game's own screen moved over (Symphony of the Night's menu), the logo.
@@ -181,6 +186,7 @@ parts dark; dungeon maps drawn or captured), **3. Chrono Trigger**
 (status screen), then **Final Fantasy IV, V, VI** (party / status
 screens, as the FF Advance profiles do). On the PlayStation, **Symphony
 of the Night** (shipped in v1.0.0, `docs/games/symphony-of-the-night.md`).
+**Super Mario World** shipped in v1.1.0 (`docs/games/super-mario-world.md`).
 GBA DS's pages for the GBA versions of ALttP and FF
 IV/V/VI, and its general rules (GEN-1 and on, the rule format), are kept in
 `docs/reference/gba/` as references; other GBA games' pages are in git
@@ -430,6 +436,10 @@ Device details:
   drivers wait), made on a thread of their own, the seen record's pieces
   compressed on another ahead of its saves, the minute's
   save copied on the game's thread and written on another.
+- `smw.c` / `smw.h`: Super Mario World's second screen from the ROM and
+  the game's memory (the collection page with each world's paths, the
+  level page, the item falling into the game); `game_smw.c`'s show it in
+  a play session, with its settings on the pause menu's This game page.
 - `sotn.c` / `sotn.h`: Symphony of the Night's second screen, read from
   the game's RAM and video memory (SwanStation's patch): the castle map
   and its cursor, the ROOMS count, the logo from the disc, and
@@ -452,8 +462,9 @@ Device details:
   code (CRC32). Super Metroid and A Link to the Past; Symphony of the
   Night has no profile (`sotn_is` in `sotn.c`).
 - `game.c`: a play session (input, the second screen, pause menu; the
-  three drawn second screens in `game_sm.c`, `game_alttp.c` and
-  `game_sotn.c`, what they share with it in `game_screens.h`). The
+  four drawn second screens in `game_sm.c`, `game_alttp.c`,
+  `game_smw.c` and `game_sotn.c`, what they share with it in
+  `game_screens.h`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x
   `picH` (256 x 224 or 239). The second screen is an SNES-sized picture
   (`SNES_W` x `SNES_H`).
@@ -496,6 +507,8 @@ Device details:
 - **M4:** Chrono Trigger, then the FF status screens.
 - **The PlayStation (SCOPE.md step 1):** SwanStation and Symphony of the
   Night (PR #6, Nov 25, 2026), then v1.0.0.
+- **v1.1 (PR #30, Dec 3, 2026):** Super Mario World, video clips,
+  RetroAchievements on both systems (casual only).
 - Which screen has the game: `swap`, until the player sets it, follows
   the screens' shapes (the one closer to 4:3 gets the game: the Duo's
   bottom screen). `top_screen` only says which display is physically on
