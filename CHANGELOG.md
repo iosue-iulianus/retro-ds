@@ -14,6 +14,8 @@ A bugfix release.
 - **Restart Game left Symphony of the Night's map up** on the second
   screen while the game started again; it shows the logo now, as when
   the game is opened.
+- **Super Mario World** is on the Supported Games card now (it had its
+  second screen since 1.1.0, but the card didn't list it).
 
 ## v1.1.0 (December 3, 2026)
 
