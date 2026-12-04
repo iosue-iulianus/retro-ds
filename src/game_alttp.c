@@ -1154,9 +1154,9 @@ static void alt_sound(uint8_t id) {
 
 /* A tap on the second screen: on the items screen, Y item selected
  * (ALTTP-10, written to the game between frames as its own items screen
- * would: an exception listed in docs/games/a-link-to-the-past.md; with
- * RetroAchievements' hardcore it is to be switched off, ra.c plays casual
- * only for now); on the map, the next zoom (ALTTP-3) */
+ * would: an exception listed in docs/games/a-link-to-the-past.md;
+ * RetroAchievements plays casual only, ra.c); on the map, the next zoom
+ * (ALTTP-3) */
 static void alt_tap(int x, int y) {
 	if (altPage == 1 && alt_no_map()) return; /* (the logo) */
 	if (altPage == 1 && !alttp_in_dungeon(alt)) {

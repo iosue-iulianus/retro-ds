@@ -2242,3 +2242,192 @@ msgstr "Jogos compatíveis > Mostrar todos os jogos lista todos os jogos."
 
 msgid "No supported games found"
 msgstr "Nenhum jogo compatível encontrado"
+
+msgid "%s games need the BIOS %s: put it in %s"
+msgstr "Os jogos de %s precisam da BIOS %s: coloque-a em %s"
+
+msgid "%s Saves (%s) are kept in %s."
+msgstr "%s Os saves (%s) ficam em %s."
+
+msgid "%s Saves (%s) are kept next to the games."
+msgstr "%s Os saves (%s) ficam junto aos jogos."
+
+msgid "a psx folder beside it"
+msgstr "uma pasta psx ao lado"
+
+msgid "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "Atrás dos painéis da segunda tela: o padrão da borda do mapa, o mar do mapa ou preto."
+
+msgid "Black"
+msgstr "Preto"
+
+msgid "Bottom button"
+msgstr "Botão de baixo"
+
+msgid "Cream"
+msgstr "Creme"
+
+msgid "Game screen status bar"
+msgstr "Barra de status na tela do jogo"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top."
+msgstr "Ocultar: pontuação, tempo e vidas só na segunda tela, a fase visível até o topo da tela do jogo."
+
+msgid "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it."
+msgstr "O quanto Mario está perto da velocidade máxima e quando pode decolar, como em Super Mario Bros. 3."
+
+msgid "How dark the scanlines are."
+msgstr "O quanto escuras são as linhas de varredura."
+
+msgid "Inside the second screen's panels."
+msgstr "O interior dos painéis da segunda tela."
+
+msgid "L1 button"
+msgstr "Botão L1"
+
+msgid "L2 button"
+msgstr "Botão L2"
+
+msgid "Left button"
+msgstr "Botão da esquerda"
+
+msgid "Pattern"
+msgstr "Padrão"
+
+msgid "PlayStation folder"
+msgstr "Pasta do PlayStation"
+
+msgid "PSX L2"
+msgstr "PSX L2"
+
+msgid "PSX R2"
+msgstr "PSX R2"
+
+msgid "R1 button"
+msgstr "Botão R1"
+
+msgid "R2 button"
+msgstr "Botão R2"
+
+msgid "Right button"
+msgstr "Botão da direita"
+
+msgid "Run meter"
+msgstr "Medidor de corrida"
+
+msgid "Sea"
+msgstr "Mar"
+
+msgid "Second screen backdrop"
+msgstr "Fundo da segunda tela"
+
+msgid "Second screen panels"
+msgstr "Painéis da segunda tela"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "SNES A / PSX ○"
+msgstr "SNES A / PSX ○"
+
+msgid "SNES B / PSX ✕"
+msgstr "SNES B / PSX ✕"
+
+msgid "SNES L / PSX L1"
+msgstr "SNES L / PSX L1"
+
+msgid "SNES R / PSX R1"
+msgstr "SNES R / PSX R1"
+
+msgid "SNES X / PSX △"
+msgstr "SNES X / PSX △"
+
+msgid "SNES Y / PSX □"
+msgstr "SNES Y / PSX □"
+
+msgid "Super Nintendo folder"
+msgstr "Pasta do Super Nintendo"
+
+msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
+msgstr "Os jogos de Super Nintendo são lidos de %s, os de PlayStation de %s (subpastas também)."
+
+msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
+msgstr "O mapa do castelo até onde você explorou, onde está Alucard, e as salas e a porcentagem exploradas. Start leva o menu do próprio jogo para a segunda tela."
+
+msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
+msgstr "A tela de itens (toque para escolher), o mapa do mundo até onde você explorou, suas próprias marcações nele e os mapas das masmorras."
+
+msgid "Top button"
+msgstr "Botão de cima"
+
+msgid "Turbo SNES A / PSX ○"
+msgstr "Turbo SNES A / PSX ○"
+
+msgid "Turbo SNES B / PSX ✕"
+msgstr "Turbo SNES B / PSX ✕"
+
+msgid "What L2 gives the game. In Super Nintendo games it rewinds."
+msgstr "O que o L2 envia ao jogo. Nos jogos de Super Nintendo ele volta no tempo."
+
+msgid "What R2 gives the game. In Super Nintendo games it fast-forwards."
+msgstr "O que o R2 envia ao jogo. Nos jogos de Super Nintendo ele acelera."
+
+msgid "What the L1 shoulder button gives the game."
+msgstr "O que o botão de ombro L1 envia ao jogo."
+
+msgid "What the R1 shoulder button gives the game."
+msgstr "O que o botão de ombro R1 envia ao jogo."
+
+msgid "Save Clip"
+msgstr "Salvar clipe"
+
+msgid "Saving the clip..."
+msgstr "Salvando o clipe..."
+
+msgid "Clip saved"
+msgstr "Clipe salvo"
+
+msgid "Clip failed"
+msgstr "Falha ao salvar o clipe"
+
+msgid "No clip to save yet"
+msgstr "Ainda não há clipe para salvar"
+
+msgid "Video clips"
+msgstr "Clipes de vídeo"
+
+msgid "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS."
+msgstr "\"Salvar clipe\" guarda este tanto do que você acabou de jogar, as duas telas e o som, em Pictures/RetroDS."
+
+msgid "30 fps"
+msgstr "30 fps"
+
+msgid "60 fps"
+msgstr "60 fps"
+
+msgid "Clip frame rate"
+msgstr "Taxa de quadros do clipe"
+
+msgid "60 fps: smoother clips, bigger files and more work for the device while you play."
+msgstr "60 fps: clipes mais suaves, arquivos maiores e mais trabalho para o aparelho enquanto você joga."
+
+msgid "Delete (X)"
+msgstr "Excluir (X)"
+
+msgid "Save (B)"
+msgstr "Salvar (B)"
+
+msgid "Share (A)"
+msgstr "Compartilhar (A)"
+
+msgid "Clip deleted"
+msgstr "Clipe excluído"
+
+msgid "Screenshot deleted"
+msgstr "Captura de tela excluída"
+
+msgid "Couldn't delete it"
+msgstr "Não foi possível excluir"

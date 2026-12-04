@@ -257,6 +257,9 @@ const char* ui_script_load(void);
 /* The screens as currently drawn (call before ui_present), stacked top to
  * bottom in screen order, saved as PNG. */
 bool ui_screenshot_stacked(const char* pngPath);
+/* ...and, keep not NULL, the picture at half size (RGBA, malloc'd, the
+ * caller's) for a preview; pngPath NULL: only that, nothing written */
+bool ui_screenshot_stacked_keep(const char* pngPath, unsigned char** keep, int* keepW, int* keepH);
 void ui_osd(const char* fmt, ...);
 void ui_osd_long(const char* fmt, ...); /* (the same for 5 s: a warning) */
 int ui_volume(void); /* RetroDS's own sound volume, 0-100 (100 unless launch.sh asks for one) */

@@ -51,6 +51,7 @@ typedef struct EmuCore {
 	void (*unload_game)(void);
 	void* (*get_memory_data)(unsigned);
 	size_t (*get_memory_size)(unsigned);
+	void (*hide)(int, int, int); /* RetroDS's bsnes patch: retrods_hide (NULL in other cores) */
 	char name[64];
 	unsigned cheats; /* codes given to the core */
 } EmuCore;
@@ -652,7 +653,9 @@ typedef struct EmuSave {
 
 static pthread_mutex_t saveLock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t saveCond = PTHREAD_COND_INITIALIZER;
+static pthread_cond_t saveDone = PTHREAD_COND_INITIALIZER; /* the worker has nothing left to write */
 static bool saveStarted;
+static bool saveWriting; /* the worker is writing a file now (outside the lock) */
 static struct {
 	char path[1024];
 	uint8_t* data;
@@ -668,9 +671,14 @@ static void* save_worker(void* arg) {
 		uint8_t* data = saveJob.data;
 		size_t size = saveJob.size;
 		saveJob.data = NULL;
+		saveWriting = true;
 		pthread_mutex_unlock(&saveLock);
 		if (!write_whole(path, data, size)) fprintf(stderr, "emu: can't write the save %s: %s\n", path, strerror(errno));
 		free(data);
+		pthread_mutex_lock(&saveLock);
+		saveWriting = false;
+		if (!saveJob.data) pthread_cond_broadcast(&saveDone);
+		pthread_mutex_unlock(&saveLock);
 	}
 	return NULL;
 }
@@ -685,6 +693,13 @@ static void save_queue(const char* path, const uint8_t* data, size_t size) {
 		saveStarted = pthread_create(&t, NULL, save_worker, NULL) == 0;
 		if (saveStarted) pthread_detach(t);
 	}
+	if (!saveStarted) {
+		/* (no worker: written here, now) */
+		if (!write_whole(path, copy, size)) fprintf(stderr, "emu: can't write the save %s\n", path);
+		free(copy);
+		pthread_mutex_unlock(&saveLock);
+		return;
+	}
 	if (saveJob.data && strcmp(saveJob.path, path)) {
 		/* (another game's still waiting: written here, now) */
 		write_whole(saveJob.path, saveJob.data, saveJob.size);
@@ -695,6 +710,15 @@ static void save_queue(const char* path, const uint8_t* data, size_t size) {
 	snprintf(saveJob.path, sizeof(saveJob.path), "%s", path);
 	saveJob.data = copy, saveJob.size = size;
 	pthread_cond_signal(&saveCond);
+	pthread_mutex_unlock(&saveLock);
+}
+
+/* Wait until every save handed to the worker is written (issue #10: a
+ * close that wrote its own copy alongside the worker could have an older
+ * copy, still being written, renamed over it). */
+static void save_flush(void) {
+	pthread_mutex_lock(&saveLock);
+	while (saveStarted && (saveJob.data || saveWriting)) pthread_cond_wait(&saveDone, &saveLock);
 	pthread_mutex_unlock(&saveLock);
 }
 
@@ -726,13 +750,13 @@ static void save_check(Emu* e, bool now) {
 	s->since = 0;
 	size_t size = 0;
 	uint8_t* sram = emu_memory(e, EMU_MEM_SRAM, &size);
-	if (!sram || size != s->size || !memcmp(sram, s->last, size)) return;
-	memcpy(s->last, sram, size);
-	if (now) {
-		if (!write_whole(s->path, sram, size)) fprintf(stderr, "emu: can't write the save %s\n", s->path);
-	} else {
+	if (sram && size == s->size && memcmp(sram, s->last, size)) {
+		memcpy(s->last, sram, size);
+		/* (now, as the game closes, too: through the worker, the newest
+		 * replacing anything older still waiting for the same file) */
 		save_queue(s->path, sram, size);
 	}
+	if (now) save_flush(); /* (closing: the newest is on disk before going on) */
 }
 
 /* ------------------------------------------------------------ opening and closing */
@@ -823,6 +847,8 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	LOAD_SYM(c, unload_game);
 	LOAD_SYM(c, get_memory_data);
 	LOAD_SYM(c, get_memory_size);
+	*(void**) &c->hide = dlsym(c->handle, "retrods_hide"); /* (optional) */
+	if (c->hide) c->hide(0, -1, -1);
 	if (c->api_version() != RETRO_API_VERSION) {
 		fprintf(stderr, "emu: the core has libretro API %u, not %u\n", c->api_version(), RETRO_API_VERSION);
 		goto fail;
@@ -1345,6 +1371,12 @@ void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n) {
 }
 
 /* ------------------------------------------------------------ memory */
+
+bool emu_hide(Emu* e, int bg3Lines, int objX, int objY) {
+	if (!e || !e->core || !e->core->hide) return false;
+	e->core->hide(bg3Lines, objX, objY);
+	return true;
+}
 
 uint8_t* emu_memory(Emu* e, int region, size_t* size) {
 	if (size) *size = 0;

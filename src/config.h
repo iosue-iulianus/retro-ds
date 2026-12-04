@@ -56,6 +56,8 @@ typedef struct Config {
 	bool pinCores; /* Android: the game thread on a core of its own, the map capture off it (off by default) */
 	bool rewind;       /* keep a rewind buffer (hold L2 to rewind) */
 	int rewindSeconds; /* how far back */
+	int clipSeconds;   /* video clips (Android): Save Clip keeps the last this many seconds (15, 30, 60); 0 off (issue #28) */
+	int clipFps;       /* their frames a second: 30 or 60 */
 	bool fastForward;  /* hold R2 to fast-forward */
 	bool matchDisplay; /* run at the display's refresh rate (if close to the GBA's) instead of 59.73 Hz */
 	int mapInterval;   /* frames between periodic map captures (no setting: the capture engine is unused for now) */
@@ -108,14 +110,18 @@ typedef struct Config {
 	bool showAll;         /* library lists games without a map profile too */
 	char accent[16];      /* the menus' colour: red | purple | blue | teal | green | orange | pink (accent) */
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
+	/* Super Mario World's second screen (SMW-20): only that game shows these rows */
+	char smwBackdrop[8];  /* game, sea, pattern, black */
+	char smwPanels[8];    /* black, cream */
+	bool smwRunMeter;
+	bool smwHideStatus;   /* SMW-21: the game screen's status bar left out (the bsnes patch) */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */
 	char faceBtn[FACE_BUTTONS][12]; /* what each button gives the game (button_right, _bottom, _top, _left, _l, _r, _dpad_up, _dpad_down, _dpad_left, _dpad_right, _l2, _r2: a, b, x, y, l, r, l2, r2, up, down, left, right, start, select, turbo_a, turbo_b, none); empty: the pad's own */
-	/* RetroAchievements (casual mode): auto = on when ROCKNIX has an account
-	 * signed in (EmulationStation's RetroAchievements settings), 1, 0 */
+	/* RetroAchievements (casual mode): auto = on when an account is signed
+	 * in (the game list's Settings, or ra_username below), 1, 0 */
 	char raMode[8];
-	char raUser[128], raPassword[256]; /* override ROCKNIX's account */
-	char raSystemCfg[512]; /* ROCKNIX's system.cfg (global.retroachievements.*) */
+	char raUser[128], raPassword[256]; /* instead of the Settings' sign-in */
 	char raHost[256];     /* testing: another server */
 	bool updateCheck;     /* look for a new release once a day (the game list's Settings can switch it) */
 	char updateUrl[256];  /* testing: the release API to ask instead of GitHub's */

@@ -19,6 +19,8 @@
  *   save NAME / load NAME  OUTDIR/NAME.state (a path with '/' as it is;
  *                          loading also takes RetroArch state files)
  *   peek ADDR [LEN]        print LEN bytes (hex SNES address: 7E0998)
+ *   hide LINES X Y         SNES (the bsnes patch): layer 3 left out of the
+ *                          first LINES lines, the sprite at (X, Y) (hex) too
  *   poke ADDR LEN VAL      write 1 or 2 bytes
  *   ff6 part               Final Fantasy VI (src/ff6.c): which part of the
  *                          game runs (field, world map, battle, menu, other)
@@ -28,6 +30,9 @@
  *   ff6 menu NAME          FF6-5: the party screen RetroDS draws (src/ff6.c),
  *                          from A's RAM and the ROM: NAME.png, 256 x 224
  *   ff6 battlepic NAME     FF6-2: the battle screen RetroDS draws, NAME.png
+ *   sram OFFSET VAL        write a byte of the battery save's memory (hex), as
+ *                          the game saving would (its file is written as the app
+ *                          writes it: checked each 30 frames, and on closing)
  *   pokefile ADDR FILE [OFF LEN]  write FILE's bytes (LEN from OFF, else all)
  *                          from ADDR (Final Fantasy VI: a save slot's block
  *                          into $1600 for its party in the menu)
@@ -76,6 +81,25 @@
  *   alttp save PATH / alttp load PATH   the seen record
  *   alttp merge PATH       a saved record merged into the one held (as
  *                          loading a state with one does)
+ *   smw levels             Super Mario World (src/smw.c): every level with
+ *                          an exit to record, in the list's order
+ *   smw list NAME [W H]    the collection page as the second screen shows
+ *                          it (NAME.png, W x H of the game's pixels,
+ *                          480 x 270 unless given) from A's memory, and
+ *                          its rows as text
+ *   smw enter TRANSLEVEL   RetroDS's own record: this level entered (hex)
+ *   smw level NAME [W H]   the level page as the second screen shows it
+ *                          (NAME.png), and where its pieces are
+ *   ra hash                RetroAchievements: the game's hash (src/ra_game.c)
+ *   ra peek ADDR [LEN]     LEN bytes of memory as the achievements address
+ *                          it (hex: SNES 0 work RAM, 20000 save RAM; PSX 0
+ *                          RAM, 200000 scratchpad)
+ *   ra load PATCH          rcheevos' client with an offline server: signs in
+ *                          as a made-up user and loads the game from PATCH
+ *                          (an achievementsets response: the set as JSON);
+ *                          from now on it runs after each of A's frames and
+ *                          prints each unlock ("ra: unlocked ID at frame N")
+ *   ra list                each achievement's state (and progress)
  *   bench [FRAMES]         the M0 measurements (see docs/M0-results.md)
  *   context N              savestate context for both (0 normal,
  *                          1 runahead same instance, 2 same binary)
@@ -87,10 +111,14 @@
  *                          the default, shows the problem it fixes)
  */
 #include "../src/emu.h"
+#include "../src/ra_game.h"
 #include "../src/alttp.h"
 #include "../src/smmap.h"
+#include "../src/smw.h"
 #include "../src/sotn.h"
 #include "../src/ff6.h"
+
+#include "rc_client.h"
 
 #include <pthread.h>
 #include <stdio.h>
@@ -139,6 +167,179 @@ static void shot(Emu* e, const char* name) {
 	out_path(path, sizeof path, name, ".png");
 	if (!write_png(path, e->fb, e->w, e->h, e->w)) fprintf(stderr, "can't write %s\n", path);
 	else printf("shot %s (%dx%d)\n", path, e->w, e->h);
+}
+
+/* ---- Super Mario World's collection page ---- */
+
+static void frame(Emu* e, uint32_t keys);
+
+static Smw* smw;
+static uint8_t smwEntered[SMW_ENTERED];
+
+static void smw_cmd(Emu* e, const char* romPath, const char* sub, const char* a, const char* b, const char* c) {
+	if (!smw) {
+		size_t n = 0;
+		uint8_t* rom = emu_rom_read_played(romPath, &n, NULL, NULL, NULL);
+		smw = rom ? smw_new(rom, n) : NULL;
+		free(rom);
+		if (!smw) {
+			fprintf(stderr, "smw: not a ROM it knows\n");
+			return;
+		}
+	}
+	const SmwLevel* ls;
+	int nl = smw_levels(smw, &ls);
+	if (!strcmp(sub, "levels")) {
+		int idx[SMW_TILES], n = 0;
+		for (int i = 0; i < nl; ++i) {
+			if (ls[i].order >= 0) idx[n++] = i;
+		}
+		for (int i = 1; i < n; ++i) {
+			for (int k = i; k > 0 && ls[idx[k]].order < ls[idx[k - 1]].order; --k) {
+				int t = idx[k];
+				idx[k] = idx[k - 1], idx[k - 1] = t;
+			}
+		}
+		for (int i = 0; i < n; ++i) {
+			const SmwLevel* l = &ls[idx[i]];
+			printf("smw level %02X map %d secret %d coins %d name", l->translevel, l->map, l->secret, l->coins);
+			for (int k = 0; k < l->nameLen; ++k) printf(" %02X", l->name[k]);
+			printf("\n");
+		}
+		return;
+	}
+	if (!strcmp(sub, "enter")) {
+		unsigned tl = (unsigned) strtoul(a, NULL, 16);
+		if (tl < SMW_ENTERED * 8) smwEntered[tl >> 3] |= (uint8_t) (0x80 >> (tl & 7));
+		return;
+	}
+	size_t n, vn;
+	const uint8_t* w = emu_memory(e, EMU_MEM_WRAM, &n);
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	/* SMW-20's choices: RETRODS_SMW_LOOK=backdrop,panels,run (game|sea|pattern|black, black|cream, 1|0) */
+	SmwLook look = { SMW_BACK_PATTERN, false, true }; /* (the app's default) */
+	const char* lk = getenv("RETRODS_SMW_LOOK");
+	if (lk) {
+		look.back = !strncmp(lk, "sea", 3) ? SMW_BACK_SEA : !strncmp(lk, "pattern", 7) ? SMW_BACK_PATTERN : !strncmp(lk, "black", 5) ? SMW_BACK_BLACK : SMW_BACK_GAME;
+		look.cream = strstr(lk, ",cream") != NULL;
+		look.runMeter = !strstr(lk, ",0");
+	}
+	if (!strcmp(sub, "level")) {
+		smw_art(smw, v, w);
+		int W = *b ? atoi(b) : 480, H = *c ? atoi(c) : 270;
+		SmwState st;
+		smw_state(smw, w, &st);
+		smw_set_room(smw, w, &st, -1);
+		SmwLevelLayout l;
+		smw_level_layout(W, H, st.dragonTotal > st.dragon ? st.dragonTotal : st.dragon, &l);
+		uint32_t* px = malloc((size_t) W * (size_t) H * 4);
+		smw_draw_level(smw, &l, &st, &look, v, w, px);
+		if (look.back == SMW_BACK_GAME) {
+			/* under the page, the level's own background where the game's camera has it */
+			uint32_t* bg = malloc((size_t) SMW_BG * SMW_BG * 4);
+			int u, vv;
+			smw_draw_background(smw, v, w, bg);
+			smw_background_place(w, W, H, &u, &vv);
+			for (int y = 0; y < H; ++y) {
+				for (int x = 0; x < W; ++x) {
+					if (!px[y * W + x]) px[y * W + x] = bg[((vv + y) % SMW_BG) * SMW_BG + (u + x) % SMW_BG];
+				}
+			}
+			free(bg);
+		}
+		uint32_t* pl = malloc(SMW_PLAYER * SMW_PLAYER * 4);
+		int mx, my, low = smw_draw_player(smw, v, w, pl);
+		if (low >= 0 && smw_strip_mario(&l, &st, &mx, &my)) {
+			my += SMW_PLAYER - 1 - low;
+			for (int y = 0; y < SMW_PLAYER; ++y) {
+				for (int x = 0; x < SMW_PLAYER; ++x) {
+					if (pl[y * SMW_PLAYER + x] && my + y >= 0 && my + y < H && mx + x >= 0 && mx + x < W) px[(my + y) * W + mx + x] = pl[y * SMW_PLAYER + x];
+				}
+			}
+		}
+		free(pl);
+		printf("smw level %s: translevel %02X lives %d reserve %d secret %d dragon %d coins %d score %d time %d run %d room %X screens %d midway %d goal %d\n", a,
+		       st.translevel, st.lives, st.reserve, st.secretFound, st.dragon, st.coins, st.score, st.time, st.run, st.room, st.screens, st.midway, st.goal);
+		printf("smw ends %s: keyhole %d sphere %d switch %d doors", a, st.keyhole, st.sphere, st.swAt);
+		for (int i = 0; i < st.nDoors; ++i) printf(" %s%d", st.door[i] & SMW_BOSS_DOOR ? "boss:" : "", st.door[i] & 0xFFF);
+		printf("\n");
+		char path[1200];
+		out_path(path, sizeof path, a, ".png");
+		if (!write_png(path, px, W, H, W)) fprintf(stderr, "can't write %s\n", path);
+		free(px);
+		return;
+	}
+	if (strcmp(sub, "list")) {
+		fprintf(stderr, "smw: levels, list NAME [W H], level NAME [W H], enter TRANSLEVEL\n");
+		return;
+	}
+	if (!w || !v || n < 0x20000 || !smw_art(smw, v, w)) {
+		printf("smw list %s: not on the overworld or in a level\n", a);
+		return;
+	}
+	int W = *b ? atoi(b) : 480, H = *c ? atoi(c) : 270;
+	SmwState st;
+	smw_state(smw, w, &st);
+	SmwRow rows[SMW_TILES + 8];
+	int nr = smw_rows(smw, w, smwEntered, rows, SMW_TILES + 8);
+	printf("smw list %s: mode %02X translevel %02X lives %d exits %d switches %d%d%d%d rows %d\n", a, st.mode, st.translevel, st.lives,
+	       st.exits, st.switches[0], st.switches[1], st.switches[2], st.switches[3], nr);
+	for (int i = 0; i < nr; ++i) {
+		if (rows[i].level < 0) printf("smw row --\n");
+		else printf("smw row %02X exit %d secret %d coins %d%s\n", ls[rows[i].level].translevel, rows[i].exit, rows[i].secret, rows[i].coins,
+			            ls[rows[i].level].translevel == st.translevel ? " <" : "");
+	}
+	uint32_t* px = malloc((size_t) W * (size_t) H * 4);
+	smw_draw_page(smw, W, H, &st, &look, v, w, px);
+	SmwMaps m;
+	smw_draw_maps(smw, rows, nr, &st, &look, v, w, W, H - SMW_MAPS_Y, NULL, &m);
+	uint32_t* strip = malloc((size_t) W * (size_t) m.h * 4);
+	smw_draw_maps(smw, rows, nr, &st, &look, v, w, W, H - SMW_MAPS_Y, strip, &m);
+	for (int i = 0; i < m.nNodes; ++i) printf("smw node %02X at %d,%d\n", m.node[i].translevel, m.node[i].x, m.node[i].y);
+	/* the maps at rest: the map Mario is on in view */
+	int view = H - SMW_MAPS_Y, top = 0;
+	if (m.curTop >= 0 && m.curTop + m.curH > view) {
+		top = m.curTop + m.curH - view;
+		for (int i = 0; i < m.nRows; ++i) {
+			if (m.rowTop[i] >= top) {
+				top = m.rowTop[i] - 4;
+				break;
+			}
+		}
+	}
+	if (top < 0) top = 0;
+	for (int y = 0; y < view && top + y < m.h; ++y) {
+		for (int x = 0; x < W; ++x) {
+			uint32_t c2 = strip[(top + y) * W + x];
+			if (c2) px[(SMW_MAPS_Y + y) * W + x] = c2;
+		}
+	}
+	uint32_t mario[16 * 32];
+	smw_draw_mario(smw, v, w, mario);
+	if (m.marioX >= 0) {
+		int mk = m.marioK > 0 ? m.marioK : 1;
+		for (int y = 0; y < 32 * mk; ++y) {
+			int Y = SMW_MAPS_Y + m.marioY - top + y;
+			for (int x = 0; x < 16 * mk; ++x) {
+				uint32_t c2 = mario[(y / mk) * 16 + x / mk];
+				if (c2 && Y >= SMW_MAPS_Y && Y < H && m.marioX + x < W) px[Y * W + m.marioX + x] = c2;
+			}
+		}
+	}
+	/* SMW-7's arrows where there's more to see */
+	for (int d = 0; d < 2; ++d) {
+		if (d == 0 ? top + view >= m.h - 8 : top <= 0) continue;
+		uint32_t ar[256];
+		smw_draw_arrow(smw, ar, d == 0);
+		int ay = d == 0 ? H - 18 : SMW_MAPS_Y + 2;
+		for (int i = 0; i < 256; ++i)
+			if (ar[i]) px[(ay + i / 16) * W + W - 18 + i % 16] = ar[i];
+	}
+	free(strip);
+	char path[1200];
+	out_path(path, sizeof path, a, ".png");
+	if (!write_png(path, px, W, H, W)) fprintf(stderr, "can't write %s\n", path);
+	free(px);
 }
 
 /* ---- Super Metroid's native map ---- */
@@ -229,9 +430,123 @@ static void alt_update(Emu* e) {
 }
 
 /* One frame of A or B; A's RAM read after it while tracking */
+/* ------------------------------------------------------------ RetroAchievements, offline */
+
+static rc_client_t* raClient;
+static Emu* raEmu;
+static char* raPatch; /* the achievementsets response */
+static int raLeft;     /* achievements not unlocked yet (the server counts them) */
+
+static uint32_t ra_read(uint32_t addr, uint8_t* buf, uint32_t n, rc_client_t* c) {
+	(void) c;
+	return raEmu ? ra_game_read(raEmu, addr, buf, n) : 0;
+}
+
+/* The server, answered here at once by the request's r= (no network: the
+ * made-up user's sign-in, the set from the file, nothing unlocked yet). */
+static void ra_server(const rc_api_request_t* req, rc_client_server_callback_t cb, void* cbData, rc_client_t* c) {
+	(void) c;
+	const char* q = req->post_data ? req->post_data : req->url;
+	const char* r = strstr(q, "r=");
+	const char* body = "{\"Success\":true}";
+	if (r && !strncmp(r + 2, "login2", 6))
+		body = "{\"Success\":true,\"User\":\"Harness\",\"Token\":\"offline\",\"Score\":0,\"SoftcoreScore\":0,\"Messages\":0}";
+	else if (r && !strncmp(r + 2, "achievementsets", 15)) body = raPatch;
+	else if (r && !strncmp(r + 2, "startsession", 12)) body = "{\"Success\":true,\"Unlocks\":[],\"HardcoreUnlocks\":[],\"ServerNow\":0}";
+	else if (r && !strncmp(r + 2, "awardachievement", 16)) {
+		static char award[160];
+		const char* id = strstr(q, "&a=");
+		if (raLeft > 0) --raLeft;
+		snprintf(award, sizeof award, "{\"Success\":true,\"Score\":0,\"SoftcoreScore\":1,\"AchievementID\":%lu,\"AchievementsRemaining\":%d}",
+		         id ? strtoul(id + 3, NULL, 10) : 0ul, raLeft);
+		body = award;
+	}
+	else if (r) printf("ra: server %.*s: answered with success\n", (int) strcspn(r + 2, "&"), r + 2);
+	rc_api_server_response_t resp = { body, strlen(body), 200 };
+	cb(&resp, cbData);
+}
+
+static void ra_event(const rc_client_event_t* ev, rc_client_t* c) {
+	(void) c;
+	if (ev->type == RC_CLIENT_EVENT_ACHIEVEMENT_TRIGGERED)
+		printf("ra: unlocked %u \"%s\" at frame %lu\n", ev->achievement->id, ev->achievement->title, raEmu ? raEmu->frames : 0);
+	else if (ev->type == RC_CLIENT_EVENT_GAME_COMPLETED) printf("ra: game completed\n");
+}
+
+static void ra_log(const char* msg, const rc_client_t* c) {
+	(void) c;
+	printf("ra: rcheevos: %s\n", msg);
+}
+
+static void ra_done(int result, const char* error, rc_client_t* c, void* ud) {
+	(void) c;
+	printf("ra: %s: %s\n", (const char*) ud, result == RC_OK ? "ok" : (error ? error : rc_error_str(result)));
+}
+
+/* line: the whole command (a set's path can be longer than the fields
+ * the script's other commands are parsed into) */
+static void ra_cmd(Emu* e, const char* romPath, const char* line, const char* sub, const char* a, const char* b) {
+	if (!strcmp(sub, "hash")) {
+		char h[33];
+		printf("ra hash %s\n", ra_game_hash(e, romPath, h) ? h : "(none)");
+	} else if (!strcmp(sub, "peek")) {
+		uint32_t addr = (uint32_t) strtoul(a, NULL, 16);
+		int len = *b ? atoi(b) : 1;
+		uint8_t buf[256];
+		if (len < 1 || len > 256) len = 1;
+		uint32_t got = ra_game_read(e, addr, buf, (uint32_t) len);
+		printf("ra peek %06X:", addr);
+		for (uint32_t i = 0; i < got; ++i) printf(" %02X", buf[i]);
+		if (got < (uint32_t) len) printf(" (%u past the map)", (uint32_t) len - got);
+		printf("\n");
+	} else if (!strcmp(sub, "load")) {
+		const char* path = strstr(line, "load") + 4;
+		path += strspn(path, " \t");
+		size_t n = 0;
+		FILE* f = fopen(path, "rb");
+		free(raPatch);
+		raPatch = NULL;
+		if (f && fseek(f, 0, SEEK_END) == 0 && (n = (size_t) ftell(f)) > 0 && (raPatch = malloc(n + 1))) {
+			rewind(f);
+			raPatch[fread(raPatch, 1, n, f)] = 0;
+		}
+		if (f) fclose(f);
+		if (!raPatch) {
+			printf("ra: can't read %s\n", path);
+			return;
+		}
+		if (raClient) rc_client_destroy(raClient);
+		raLeft = 0;
+		for (const char* m = raPatch; (m = strstr(m, "\"MemAddr\"")); ++m) ++raLeft;
+		raEmu = e;
+		raClient = rc_client_create(ra_read, ra_server);
+		rc_client_enable_logging(raClient, RC_CLIENT_LOG_LEVEL_WARN, ra_log);
+		rc_client_set_event_handler(raClient, ra_event);
+		rc_client_set_hardcore_enabled(raClient, 0); /* casual, as RetroDS plays */
+		rc_client_begin_login_with_token(raClient, "Harness", "offline", ra_done, "sign-in");
+		char h[33];
+		if (!ra_game_hash(e, romPath, h)) snprintf(h, sizeof h, "0");
+		rc_client_begin_load_game(raClient, h, ra_done, "load");
+	} else if (!strcmp(sub, "list")) {
+		if (!raClient) return;
+		rc_client_achievement_list_t* list = rc_client_create_achievement_list(raClient, RC_CLIENT_ACHIEVEMENT_CATEGORY_CORE_AND_UNOFFICIAL, RC_CLIENT_ACHIEVEMENT_LIST_GROUPING_LOCK_STATE);
+		static const char* states[] = { "inactive", "active", "unlocked", "disabled" };
+		for (uint32_t i = 0; list && i < list->num_buckets; ++i) {
+			for (uint32_t j = 0; j < list->buckets[i].num_achievements; ++j) {
+				const rc_client_achievement_t* x = list->buckets[i].achievements[j];
+				printf("ra: %u \"%s\" %s%s%s\n", x->id, x->title, x->state < 4 ? states[x->state] : "?", x->measured_progress[0] ? " " : "", x->measured_progress);
+			}
+		}
+		if (list) rc_client_destroy_achievement_list(list);
+	} else {
+		fprintf(stderr, "ra: hash, peek, load or list\n");
+	}
+}
+
 static void frame(Emu* e, uint32_t keys) {
 	emu_frame(e, keys);
 	if (altTrack && alt && e == &inst[0]) alt_update(e);
+	if (raClient && e == raEmu) rc_client_do_frame(raClient);
 }
 
 static void alttp_cmd(Emu* e, const char* romPath, const char* line) {
@@ -729,8 +1044,8 @@ int main(int argc, char** argv) {
 		if (!strncmp(p, "b ", 2)) e = &inst[1], p += 2;
 		else if (!strncmp(p, "a ", 2)) p += 2;
 
-		char cmd[32] = "", s1[512] = "", s2[64] = "", s3[64] = "";
-		sscanf(p, "%31s %511s %63s %63s", cmd, s1, s2, s3);
+		char cmd[32] = "", s1[512] = "", s2[64] = "", s3[64] = "", s4[64] = "";
+		sscanf(p, "%31s %511s %63s %63s %63s", cmd, s1, s2, s3, s4);
 		if (!strcmp(cmd, "wait")) {
 			for (int i = atoi(s1); i > 0; --i) frame(e, 0);
 		} else if (!strcmp(cmd, "hold")) {
@@ -860,8 +1175,15 @@ int main(int argc, char** argv) {
 			sotn_cmd(e, s1, atoi(s2), atoi(s3));
 		} else if (!strcmp(cmd, "smtoggle")) {
 			smtoggle_cmd(e, rom, atoi(s1), atoi(s2));
+		} else if (!strcmp(cmd, "smw")) {
+			smw_cmd(e, rom, s1, s2, s3, s4);
+		} else if (!strcmp(cmd, "ra")) {
+			ra_cmd(e, rom, p, s1, s2, s3);
 		} else if (!strcmp(cmd, "smmap")) {
 			smmap_cmd(e, rom, s1, s2, s3);
+		} else if (!strcmp(cmd, "hide")) {
+			int x = *s2 ? (int) strtol(s2, NULL, 16) : -1, y = *s3 ? (int) strtol(s3, NULL, 16) : -1;
+			printf("hide %d lines, sprite %d,%d: %s\n", atoi(s1), x, y, emu_hide(e, atoi(s1), x, y) ? "ok" : "the core can't");
 		} else if (!strcmp(cmd, "shot")) {
 			shot(e, s1);
 		} else if (!strcmp(cmd, "save") || !strcmp(cmd, "load")) {
@@ -891,6 +1213,12 @@ int main(int argc, char** argv) {
 			while (in && (len < 0 || n < len) && (c = fgetc(in)) != EOF) emu_write8(e, addr + (unsigned) n++, (uint8_t) c);
 			if (in) fclose(in);
 			printf("pokefile %s: %ld bytes at %06X\n", s2, n, addr);
+		} else if (!strcmp(cmd, "sram")) {
+			size_t n = 0;
+			uint8_t* m = emu_memory(e, EMU_MEM_SRAM, &n);
+			unsigned off = (unsigned) strtoul(s1, NULL, 16);
+			if (m && off < n) m[off] = (uint8_t) strtoul(s2, NULL, 16);
+			else printf("sram %s: no such byte\n", s1);
 		} else if (!strcmp(cmd, "dumpram") || !strcmp(cmd, "dumpvram")) {
 			bool video = cmd[4] == 'v';
 			char path[1200];

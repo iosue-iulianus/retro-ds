@@ -1,6 +1,9 @@
-# Builds the Android APK on every push to retrods, on pull requests into retrods
-# (so a branch is built before it's merged), and by hand from the Actions
-# tab. The APK is attached to the run as an artifact.
+# Builds the Android APK on every push to retrods, on pull requests into
+# retrods (so a branch is built before it's merged), and by hand from the
+# Actions tab. The APK is attached to the run as an artifact; players only
+# get it from a GitHub release (src/update.c reads releases/latest).
+# Changes to docs alone (Markdown, docs/, wiki/) build nothing: the APK
+# doesn't include them.
 #
 # Signing: the repository secrets ANDROID_KEYSTORE_B64 (the keystore,
 # base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
@@ -11,8 +14,16 @@ name: Android
 on:
   push:
     branches: [retrods]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'wiki/**'
   pull_request:
     branches: [retrods]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'wiki/**'
   workflow_dispatch:
 
 jobs:

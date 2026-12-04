@@ -196,8 +196,8 @@ void draw_native(int s) {
  * on the equipment page, an item is switched on or off, written to the
  * game between frames as its own equipment screen would (an exception to
  * "the game is only read", listed in docs/games/super-metroid.md).
- * (RetroAchievements plays in casual mode only for now, ra.c; with
- * hardcore, this is to be switched off.) */
+ * (RetroAchievements plays in casual mode only, ra.c: hardcore is out of
+ * RetroDS's scope.) */
 static void native_tap(int x, int y) {
 	float kx, ky;
 	SDL_Rect img = native_rect(1 - game_screen(), &kx, &ky);

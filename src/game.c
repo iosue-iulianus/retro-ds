@@ -23,6 +23,7 @@
 #include "profiles.h"
 #include "patch.h"
 #include "cheats.h"
+#include "clip.h"
 
 #include <pthread.h>
 #include <stdarg.h>
@@ -474,11 +475,11 @@ bool debug;
 
 /* ---------------------------------------------------------------- menu */
 
-enum MenuItem { M_RESUME, M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_SWAP, M_SCALE, M_LCD, M_OVERLAY, M_FPS, M_SAVE, M_LOAD, M_RESTART, M_LIBRARY, M_EXIT, M_FRAMEBUF, M_LOGO, M_MATCH, M_REWIND, M_AUTOSAVE, M_AUTOLOAD, M_BUG, M_SLOT, M_FF, M_COLOR, M_GHOST, M_BUTTONS, M_PIXLOGO, M_UNDO };
+enum MenuItem { M_RESUME, M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_SWAP, M_SCALE, M_LCD, M_OVERLAY, M_FPS, M_SAVE, M_LOAD, M_RESTART, M_LIBRARY, M_EXIT, M_FRAMEBUF, M_LOGO, M_MATCH, M_REWIND, M_AUTOSAVE, M_AUTOLOAD, M_BUG, M_SLOT, M_FF, M_COLOR, M_GHOST, M_BUTTONS, M_PIXLOGO, M_UNDO, M_CLIP };
 static const char* menuLabels[] = {
 	/* title case: drawn in Futura from the built-in images (tools/make_brand.py) */
 	[M_RESUME] = N_("Resume"), [M_SWAP] = N_("Swap Screens"), [M_SAVE] = N_("Save State"), [M_SCALE] = "", [M_LCD] = "", [M_FPS] = "", [M_FRAMEBUF] = "", [M_OVERLAY] = "", [M_LOGO] = "", [M_MATCH] = "", [M_REWIND] = "", [M_RESTART] = N_("Restart Game"),
-	[M_LOAD] = N_("Load State"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_SHOT] = N_("Take Screenshot"), [M_LIBRARY] = N_("Close Game"), [M_EXIT] = N_("Close RetroDS"),
+	[M_LOAD] = N_("Load State"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_SHOT] = N_("Take Screenshot"), [M_CLIP] = N_("Save Clip"), [M_LIBRARY] = N_("Close Game"), [M_EXIT] = N_("Close RetroDS"),
 	[M_AUTOSAVE] = "", [M_AUTOLOAD] = "", [M_BUG] = N_("Submit a Bug Report"), [M_SLOT] = "", [M_FF] = "", [M_COLOR] = "", [M_GHOST] = "", [M_PIXLOGO] = "", [M_UNDO] = "",
 };
 #define PAGE_ITEMS 16 /* buttons on a page */
@@ -490,13 +491,21 @@ static int itemRow[PAGE_ITEMS], itemSide[PAGE_ITEMS], nMenuRows;
 static bool half_item(int item) {
 	return item == M_RESUME || item == M_RESTART || item == M_SAVE || item == M_LOAD || item == M_AUTOSAVE || item == M_AUTOLOAD || item == M_REWIND || item == M_FF ||
 	       item == M_COLOR || item == M_GHOST || item == M_CHEATS || item == M_PATCHES || item == M_SHOT || item == M_BUG ||
-	       item == M_LIBRARY || item == M_EXIT;
+	       item == M_LIBRARY || item == M_EXIT || item == M_ACH || item == M_CLIP;
 }
 /* Save State / Load State and Close Game / Close RetroDS are big: their row
  * is TALL_ROW times as tall as the others */
 #define TALL_ROW 1.75f
 static bool tall_item(int item) {
 	return item == M_SAVE || item == M_LOAD || item == M_LIBRARY || item == M_EXIT;
+}
+/* Achievements and Save Clip share a row only with each other: with one of
+ * them away, the other takes the row (the owner's pairs, Dec 3, 2026:
+ * Cheats | Take Screenshot, Achievements | Save Clip, Close Game | Close RetroDS) */
+static bool pair_items(int a, int b) {
+	bool ca = a == M_ACH || a == M_CLIP, cb = b == M_ACH || b == M_CLIP;
+	if (ca != cb) return false;
+	return (half_item(a) && half_item(b)) || (tall_item(a) && tall_item(b));
 }
 static int item_span(int item) {
 	(void) item;
@@ -506,7 +515,7 @@ static int item_span(int item) {
 static int layout_rows(const int* items, int n, int* row, int* side) {
 	int rows = 0;
 	for (int i = 0; i < n; ++i) {
-		bool both = i + 1 < n && ((half_item(items[i]) && half_item(items[i + 1])) || (tall_item(items[i]) && tall_item(items[i + 1])));
+		bool both = i + 1 < n && pair_items(items[i], items[i + 1]);
 		if (both) {
 			row[i] = row[i + 1] = rows;
 			rows += item_span(items[i]);
@@ -524,8 +533,10 @@ static int layout_rows(const int* items, int n, int* row, int* side) {
  * (actions); the other five are rows of settings (docs/MENUS.md), the same
  * categories as the game list's Settings, each changed for this game (A) or
  * for all games (Y), kept in states/<game>.cfg or states/prefs.cfg. */
-#define N_PAGES 6
-enum { PG_GAME, PG_SCREENS, PG_LOOK, PG_CONTROLS, PG_FF, PG_SYSTEM };
+#define N_PAGES 7
+enum { PG_GAME, PG_SCREENS, PG_LOOK, PG_CONTROLS, PG_FF, PG_SYSTEM, PG_THISGAME };
+/* (This game: a game's own settings, SMW-20; its tab only for a game that
+ * has some, second after Game) */
 #define ICON_SYSTEM 100 /* a toolbox: Settings > System (not a page) */
 static int pages[N_PAGES][PAGE_ITEMS], pageLen[N_PAGES], curPage;
 #define ROW_MAX 16 /* settings on a page */
@@ -553,7 +564,20 @@ static int hkBtn[HK_COUNT];
 static void suppress_held(void) {
 	for (int b = 0; b < B_COUNT; ++b) suppress[b] = btnNow[b];
 }
-static const char* pageNames[N_PAGES] = { "Game", "Screens", N_("Look"), "Controls", "Fast forward", "System" };
+static const char* pageNames[N_PAGES] = { "Game", "Screens", N_("Look"), "Controls", "Fast forward", "System", N_("This game") };
+/* the tabs shown, in order: page numbers */
+static int n_tabs(void) {
+	return rowN[PG_THISGAME] ? N_PAGES : N_PAGES - 1;
+}
+static int tab_page(int t) {
+	static const int with[N_PAGES] = { PG_GAME, PG_THISGAME, PG_SCREENS, PG_LOOK, PG_CONTROLS, PG_FF, PG_SYSTEM };
+	return rowN[PG_THISGAME] ? with[t] : t;
+}
+static int page_tab(int p) {
+	for (int t = 0; t < n_tabs(); ++t)
+		if (tab_page(t) == p) return t;
+	return 0;
+}
 /* Restart Game, Close Game and Close RetroDS ask first: chosen once, the
  * button says "Are You Sure?" (and the note what happens); chosen again,
  * it's done. Another page, another button or closing the menu calls it off. */
@@ -564,6 +588,27 @@ static bool confirm_item(int item) {
 	return item == M_RESTART || item == M_LIBRARY || item == M_EXIT;
 }
 static bool menuOpen;
+/* The card after a screenshot or a clip saved from the menu (the owner,
+ * Dec 3, 2026): its picture (a clip's: what was on the screens as it was
+ * saved, its last moment) and Delete / Save / Share, on the game screen with
+ * the game paused (it's a state of the open menu), by touch or the pad: X
+ * Delete, B Save, A Share. Captures asked for from outside (remote_capture)
+ * get no card. */
+static struct {
+	bool open, video;
+	char path[1400];
+	int w, h;
+	double seconds;
+	SDL_Texture* tex[2];
+} card;
+static unsigned char* cardPx; /* the picture waiting for its card (half size, RGBA) */
+static int cardPxW, cardPxH;
+static bool shotCard, clipCard, clipPreview; /* a card wanted for this screenshot / clip; the clip's picture to take */
+static void draw_card(int scr);
+static void card_tap(int scr, int x, int y);
+static void card_act(int which);
+static void card_close(void);
+static void card_open(const char* path, bool video, double seconds);
 static int menuSel;
 static int menuPressed = -1;      /* item under a finger that went down in the menu */
 static bool ignorePointerUp;      /* the tap that opened the menu */
@@ -608,7 +653,7 @@ typedef struct {
 
 static MenuGeom menu_geom(int scr) {
 	static MenuGeom cache;
-	static int cw = -1, ch = -1, cn = -1;
+	static int cw = -1, ch = -1, cn = -1, ct = -1; /* (the screen, the most rows, the tabs) */
 	SDL_Rect r = screens[scr].rect;
 	int n = 1;
 	for (int p = 0; p < N_PAGES; ++p) {
@@ -617,7 +662,7 @@ static MenuGeom menu_geom(int scr) {
 		if (page_is_rows(p)) n = SDL_max(n, SDL_min(rowN[p], ROW_VIS) + 1);
 		(void) row, (void) side;
 	}
-	if (r.w == cw && r.h == ch && n == cn) return cache;
+	if (r.w == cw && r.h == ch && n == cn && n_tabs() == ct) return cache;
 	MenuGeom g;
 	float px = ui_px(scr);
 	g.margin = px * 4;
@@ -647,12 +692,12 @@ static MenuGeom menu_geom(int scr) {
 	g.noteCap = g.cap * 4 / 5;
 	/* the tabs share the row between the L1 / R1 prompts, each as wide as its name needs */
 	g.prompt = g.h * 9 / 10;
-	int tabsW = g.w - (g.prompt + g.gap) * 2 - g.gap * (N_PAGES - 1), names = 0;
-	for (int t = 0; t < N_PAGES; ++t) names += ui_label_width(scr, ref, pageNames[t]);
+	int nt = n_tabs(), tabsW = g.w - (g.prompt + g.gap) * 2 - g.gap * (nt - 1), names = 0;
+	for (int t = 0; t < nt; ++t) names += ui_label_width(scr, ref, pageNames[tab_page(t)]);
 	/* each tab: its name plus pad on both sides */
-	g.tabCap = SDL_min(g.cap, (tabsW - g.pad * 2 * N_PAGES) * ref / SDL_max(1, names));
+	g.tabCap = SDL_min(g.cap, (tabsW - g.pad * 2 * nt) * ref / SDL_max(1, names));
 	g.rad = SDL_max(2, g.h / 5);
-	cache = g, cw = r.w, ch = r.h, cn = n;
+	cache = g, cw = r.w, ch = r.h, cn = n, ct = n_tabs();
 	return g;
 }
 
@@ -1590,11 +1635,11 @@ static SDL_Rect item_rect(int scr, int i) {
 	return r;
 }
 
-/* box t of n across the top of the menu: the page tabs (n = N_PAGES), or
+/* box t of n across the top of the menu: the page tabs (n = n_tabs()), or
  * Back and the title on the cheats / achievements screens (n = 2) */
 static SDL_Rect top_box(int scr, int t, int n) {
 	MenuGeom g = menu_geom(scr);
-	if (n == N_PAGES) {
+	if (n > 2) {
 		/* the page tabs (icons, drawn by draw_tab_icon) between the L1 / R1 prompts, sharing the width */
 		int x = g.margin + g.prompt + g.gap, avail = g.w - (g.prompt + g.gap) * 2 - g.gap * (n - 1);
 		int x0 = x + t * avail / n + t * g.gap, x1 = x + (t + 1) * avail / n + t * g.gap;
@@ -2117,18 +2162,17 @@ static void draw_hint(void) {
 	if (hintShown <= 0) return;
 	int s = ui_touch_screen();
 	float px = ui_px(s);
-	static const char* text = N_("Tap the screen to open the menu");
+	const char* text = tr(N_("Tap the screen to open the menu"));
 	int cap = px * 7, tw = ui_font_width(TF_BOLD, cap, text);
-	int padX = px * 6, padY = px * 4, aw = px * 7, ah = px * 6, m = px * 6;
-	int w = tw + padX * 2, h = cap + padY * 2;
+	int padX = px * 6, padY = px * 4, ah = px * 6, m = px * 6;
 	SDL_Rect r = screens[s].rect;
-	(void) aw;
+	while (tw + padX * 2 > r.w - m * 2 && cap > px * 4) tw = ui_font_width(TF_BOLD, --cap, text);
+	int w = tw + padX * 2, h = cap + padY * 2;
 	int y = r.h - m - h + (int) ((1.0f - hintShown) * (h + ah + m + 1));
 	SDL_Rect b = { (r.w - w) / 2, y, w, h };
 	ui_fill_round(s, (SDL_Rect) { b.x - 1, b.y - 1, b.w + 2, b.h + 2 }, G_EDGE, px * 3 + 1);
 	ui_fill_round(s, b, G_BG, px * 3);
-	int cx = r.w / 2;
-	ui_font_text(s, TF_BOLD, cx, b.y + b.h / 2, cap, text, G_TEXT, 0);
+	ui_font_text(s, TF_BOLD, r.w / 2, b.y + b.h / 2, cap, text, G_TEXT, 0);
 }
 
 /* While rewinding (L2): "Rewinding..." after a rewind sign (two arrows
@@ -2240,7 +2284,7 @@ static void set_page(int page) {
 	menuPressed = -1;
 	menuNote[0] = 0;
 	armedItem = -1;
-	rowSel = page_is_rows(page) ? 1 : 0;
+	rowSel = page_is_rows(page) ? 1 : 0; /* (This game: its first row, there's no bar) */
 	rowTop = 0;
 	rowPressed = -1;
 }
@@ -2878,8 +2922,12 @@ static const char* row_disabled(const char* key) {
 
 static void draw_rows_page(int scr, const MenuGeom* mg) {
 	int cap = mg->cap, rad = mg->rad, n = rowN[curPage];
-	/* the bar */
-	for (int h = 0; h < 2; ++h) {
+	/* the bar (This game's rows are kept for this game: a line saying so) */
+	if (curPage == PG_THISGAME) {
+		SDL_Rect r = srow_rect(scr, 0);
+		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, tr("Saved for this game"), C_DIS);
+	}
+	for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h) {
 		SDL_Rect r = scope_rect(scr, h);
 		bool on = (h == 1) == scopeAll;
 		ui_key(scr, r, rad, on ? (rowSel == 0 ? KEY_SEL : KEY_LIT) : KEY_PLAIN);
@@ -3023,6 +3071,11 @@ static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Col
 		F(14.2f, 9.2f, 3.2f, 3.2f, 1.6f, bg);
 		F(17.4f, 12.2f, 3.2f, 3.2f, 1.6f, bg);
 		break;
+	case PG_THISGAME: /* this game's own: two screens, the second one lit (its settings are that screen's for now) */
+		F(4, 1.5f, 16, 9.5f, 1.5f, fg);
+		F(4, 13, 16, 9.5f, 1.5f, fg);
+		F(6, 15, 12, 5.5f, 0.5f, bg);
+		break;
 	case PG_FF: /* fast forward */
 		icon_tri(scr, b, size, 2.5f, 5, 9.5f, 14, 1, fg);
 		icon_tri(scr, b, size, 12, 5, 9.5f, 14, 1, fg);
@@ -3050,6 +3103,11 @@ static void draw_menu(void) {
 	float px = ui_px(scr);
 	int cap = px * 11 / 2;   /* Futura capital height */
 	int rad = px * 3;        /* box corner radius */
+	if (card.open) {
+		draw_card(scr);
+		if (nScreens > 1) draw_paused_label(ui_other_screen());
+		return;
+	}
 	if (achOpen) {
 		cap = menu_geom(scr).cap;
 		rad = menu_geom(scr).rad;
@@ -3100,13 +3158,13 @@ static void draw_menu(void) {
 	MenuGeom mg = menu_geom(scr);
 	cap = mg.cap;
 	rad = mg.rad;
-	for (int t = 0; t < N_PAGES; ++t) {
-		SDL_Rect r = top_box(scr, t, N_PAGES);
-		bool on = t == curPage;
+	for (int t = 0; t < n_tabs(); ++t) {
+		SDL_Rect r = top_box(scr, t, n_tabs());
+		bool on = tab_page(t) == curPage;
 		ui_key(scr, r, rad, on ? KEY_LIT : KEY_PLAIN);
-		draw_tab_icon(scr, t, r, on ? ui_ink_on(ui_key_mid(KEY_LIT)) : ui_theme_light() ? (SDL_Color) { 92, 94, 112, 255 } : (SDL_Color) { 150, 152, 168, 255 }, ui_key_mid(on ? KEY_LIT : KEY_PLAIN));
+		draw_tab_icon(scr, tab_page(t), r, on ? ui_ink_on(ui_key_mid(KEY_LIT)) : ui_theme_light() ? (SDL_Color) { 92, 94, 112, 255 } : (SDL_Color) { 150, 152, 168, 255 }, ui_key_mid(on ? KEY_LIT : KEY_PLAIN));
 	}
-	SDL_Rect t0 = top_box(scr, 0, N_PAGES), t1 = top_box(scr, N_PAGES - 1, N_PAGES);
+	SDL_Rect t0 = top_box(scr, 0, n_tabs()), t1 = top_box(scr, n_tabs() - 1, n_tabs());
 	/* L1 / R1 button prompts beside the tabs (the prompt art is 25:16) */
 	int gw = mg.prompt, gh = gw * 16 / 25;
 	SDL_Rect g0 = { mg.margin, t0.y + (t0.h - gh) / 2, gw, gh };
@@ -3321,6 +3379,7 @@ static void* screen_blob(size_t* n) {
 	}
 	if (snapProf && mapShownIdx >= 0) blob_section(&b, "SNAP", snapShown, sizeof(snapShown));
 	alt_state_block(&b);
+	mw_state_block(&b);
 	*n = b.n;
 	return b.p;
 }
@@ -3415,6 +3474,7 @@ static void screen_restore_apply(void) {
 		mapShownIdx = 0;
 	}
 	if ((d = blob_find(b, n, "ALTP", &sz))) alt_state_restore(d, sz);
+	if ((d = blob_find(b, n, "SMWE", &sz))) mw_state_restore(d, sz);
 	if (debug) fprintf(stderr, "load state: the second screen from it (%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
 	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "");
 }
@@ -4327,6 +4387,7 @@ int game_screen(void) {
  * nobody hears), and presents the game's screen in step with the display
  * (vsync), so each frame gets exactly one refresh. */
 static double frameSec = 1.0 / SNES_FPS_NTSC;
+static int clipRate; /* the sound's rate for video clips (0: none) */
 static double pacedHz;    /* the game's rate when matched to a display (its refresh / pacedEvery), else 0 */
 static int pacedView = -1, pacedEvery = 1; /* the view presented in step, and every how many refreshes */
 static double audioSpeed = 1.0; /* emulated time per real time */
@@ -4726,6 +4787,7 @@ static int map_touch(const Pointer* p) {
 		int t = ff6_touch(p);
 		if (t) return t;
 	}
+	if (mw && mw_shown()) return mw_touch(p);
 	const MapProfile* tp = touch_prof();
 	if (!tp || (p->screen == game_screen() && !(mapDrag && p->kind != 1))) return 0;
 	if (p->kind == 1) {
@@ -4868,6 +4930,8 @@ static int small_text_px(int s, int gap) {
 /* Messages ("RESUMED", "STATE SAVED"...): bottom left of the touchscreen (the
  * bottom screen), in the band below the picture, at the FPS counter's size. */
 static bool shotPending; /* Take Screenshot: capture the next frame drawn */
+static bool save_clip(void);
+static void clip_item(void);
 
 static void draw_osd(void) {
 	const char* osd = ui_osd_text();
@@ -5038,6 +5102,7 @@ static void draw_game(void) {
 			ui_image_pixels(s, gameTex, picW, picH, cfg->scale, SHADER_ON);
 			draw_hud_hide(s);
 			if (f6) ff6_draw_game_cover(s, ui_image_rect(s, picW, picH, cfg->scale)); /* FF6-2 */
+			if (mw) mw_draw_over_game(s);
 			if (overlay_on(s)) draw_overlay(s, 0);
 			if (cfg->showFps) {
 				/* sized to sit in the empty band above the picture */
@@ -5070,6 +5135,10 @@ static void draw_game(void) {
 		} else if (f6 && ff6_screen_shown()) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 			draw_ff6(s);
+		} else if (mw && mw_shown()) {
+			/* SMW-2: the page fills the screen; the few pixels a whole scale leaves at its edges, black */
+			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
+			draw_mw(s);
 		} else if (mapShownIdx >= 0 && !logoForced) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, mapW, mapH, cfg->mapScale, SHADER_ON);
@@ -5113,6 +5182,7 @@ static void open_menu(void) {
 	menuNote[0] = 0;
 	armedItem = -1;
 }
+
 
 /* ---- settings in layers (docs/MENUS.md): states/prefs.cfg for all games,
  * states/<game>.cfg over it for this one. uniCfg holds the settings for all
@@ -5174,10 +5244,15 @@ static void setting_applied(const Setting* st) {
 		pacing_update();
 	} else if (!strcmp(k, "rewind") || !strcmp(k, "rewind_seconds")) {
 		rewind_setup();
+	} else if (!strcmp(k, "clip_seconds") || !strcmp(k, "clip_fps")) {
+		clip_start(cfg->clipSeconds, clipRate, cfg->clipFps); /* (what was kept so far goes) */
+		clip_item();
 	} else if (!strcmp(k, "custom_logos")) {
 		logo_refresh();
 	} else if (!strncmp(k, "button_", 7)) {
 		fb_default();
+	} else if (!strncmp(k, "smw_", 4)) {
+		mw_settings_changed();
 	}
 }
 
@@ -5198,6 +5273,7 @@ static void rows_note(const char* what, bool all, bool kept) {
 static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
+	if (!strncmp(key, "smw_", 4)) all = false; /* (SMW-20: one game's rows, kept for it) */
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;
 		ovlSel = 0;
@@ -5265,6 +5341,7 @@ static void rows_input(void) {
 	int n = rowN[curPage];
 	if (btn_pressed(B_DOWN)) rowSel = (rowSel + 1) % (n + 1), menuNote[0] = 0;
 	if (btn_pressed(B_UP)) rowSel = (rowSel + n) % (n + 1), menuNote[0] = 0;
+	if (curPage == PG_THISGAME && rowSel == 0) rowSel = btn_pressed(B_UP) ? n : 1; /* (no bar to stop on) */
 	rows_scroll_to_sel();
 	if (rowSel == 0) {
 		if (btn_pressed(B_LEFT)) scopeAll = false;
@@ -5288,7 +5365,7 @@ static void rows_touch(const Pointer* p) {
 	if (p->kind == 1) {
 		ignorePointerUp = false;
 		rowPressed = -1;
-		for (int h = 0; h < 2; ++h)
+		for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h)
 			if (in_rect(scope_rect(p->screen, h), p->x, p->y)) scopeAll = h == 1, rowSel = 0, menuNote[0] = 0, ignorePointerUp = true;
 		for (int i = 1; i <= n; ++i)
 			if (srow_shown(i) && in_rect(srow_rect(p->screen, i), p->x, p->y)) rowPressed = i, rowSel = i, rowDragY = p->y, rowDragged = false;
@@ -5330,6 +5407,11 @@ static bool activate(int item, enum GameExit* exitTo) {
 	case M_SHOT:
 		menuOpen = false; /* taken from the next frame, without the menu */
 		shotPending = true;
+		shotCard = true;
+		break;
+	case M_CLIP:
+		menuOpen = false;
+		if (save_clip()) clipCard = clipPreview = true; /* (its picture from the next frame, without the menu) */
 		break;
 	case M_ACH:
 		ra_list_open();
@@ -5412,6 +5494,93 @@ static bool activate(int item, enum GameExit* exitTo) {
 	return false;
 }
 
+static void card_close(void) {
+	for (int v = 0; v < 2; ++v) {
+		if (card.tex[v]) SDL_DestroyTexture(card.tex[v]);
+		card.tex[v] = NULL;
+	}
+	card.open = false;
+}
+
+/* the card for a file just written, with the picture waiting in cardPx */
+static void card_open(const char* path, bool video, double seconds) {
+	card_close();
+	if (!cardPx) return;
+	snprintf(card.path, sizeof(card.path), "%s", path);
+	card.video = video, card.seconds = seconds, card.w = cardPxW, card.h = cardPxH;
+	for (int v = 0; v < nViews; ++v) {
+		card.tex[v] = SDL_CreateTexture(views[v].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC, card.w, card.h);
+		if (card.tex[v]) SDL_UpdateTexture(card.tex[v], NULL, cardPx, card.w * 4);
+	}
+	free(cardPx);
+	cardPx = NULL;
+	card.open = true;
+	menuOpen = true; /* (the game paused while it's up) */
+}
+
+/* the card's parts on screen scr: the panel, the picture, the buttons (Delete, Save, Share) */
+static int card_rects(int scr, SDL_Rect* panel, SDL_Rect* pic, SDL_Rect* btn) {
+	SDL_Rect r = screens[scr].rect;
+	MenuGeom g = menu_geom(scr);
+	int n = 2;
+#ifdef __ANDROID__
+	n = 3; /* (Share: Android's share sheet) */
+#endif
+	*panel = (SDL_Rect) { g.margin, g.margin, r.w - 2 * g.margin, r.h - 2 * g.margin };
+	int by = panel->y + panel->h - g.pad - g.h;
+	int bw = (panel->w - 2 * g.pad - (n - 1) * g.gap) / n;
+	for (int i = 0; i < n; ++i) btn[i] = (SDL_Rect) { panel->x + g.pad + i * (bw + g.gap), by, bw, g.h };
+	int top = panel->y + g.pad + g.h * 7 / 10 + g.gap;
+	*pic = (SDL_Rect) { panel->x + g.pad, top, panel->w - 2 * g.pad, by - g.gap - top };
+	return n;
+}
+
+static void draw_card(int scr) {
+	SDL_Rect panel, pic, btn[3];
+	int n = card_rects(scr, &panel, &pic, btn);
+	MenuGeom g = menu_geom(scr);
+	ui_fill_round(scr, panel, (SDL_Color) { 24, 24, 30, 255 }, g.rad);
+	char title[96];
+	if (card.video) snprintf(title, sizeof(title), "%s  %d:%02d", tr("Clip saved"), (int) (card.seconds + 0.5) / 60, (int) (card.seconds + 0.5) % 60);
+	else snprintf(title, sizeof(title), "%s", tr("Screenshot saved"));
+	ui_label(scr, panel.x + panel.w / 2, panel.y + g.pad + g.h * 7 / 20, g.cap, title, C_TEXT);
+	ui_image(scr, card.tex, card.w, card.h, "fit", &pic);
+	static const char* const labels[3] = { N_("Delete (X)"), N_("Save (B)"), N_("Share (A)") };
+	for (int i = 0; i < n; ++i) {
+		ui_key(scr, btn[i], g.rad, i == 1 ? KEY_SEL : KEY_PLAIN);
+		ui_label(scr, btn[i].x + btn[i].w / 2, btn[i].y + btn[i].h / 2, g.cap, labels[i], C_TEXT);
+	}
+}
+
+/* 0 Delete, 1 Save (it's saved already: the card goes), 2 Share */
+static void card_act(int which) {
+	const char* mime = card.video ? "video/mp4" : "image/png";
+	if (which == 0) {
+		bool gone = unlink(card.path) == 0;
+#ifdef __ANDROID__
+		if (gone) android_media_scan(card.path, mime); /* (the gallery forgets it) */
+#endif
+		fprintf(stderr, "card: %s %s\n", gone ? "deleted" : "couldn't delete", card.path);
+		ui_osd(gone ? (card.video ? "Clip deleted" : "Screenshot deleted") : "Couldn't delete it");
+	} else if (which == 2) {
+#ifdef __ANDROID__
+		android_share(card.path, mime);
+#endif
+	}
+	(void) mime;
+	card_close();
+	menuOpen = false;
+}
+
+static void card_tap(int scr, int x, int y) {
+	SDL_Rect panel, pic, btn[3];
+	int n = card_rects(scr, &panel, &pic, btn);
+	SDL_Point pt = { x, y };
+	for (int i = 0; i < n; ++i) {
+		if (SDL_PointInRect(&pt, &btn[i])) card_act(i);
+	}
+}
+
 /* Saves what's on the screens now (before ui_present) as
  * <screenshot_dir>/<game>-YYYYMMDD-HHMMSS.png, screens stacked top to bottom. */
 static void take_screenshot(void) {
@@ -5430,7 +5599,89 @@ static void take_screenshot(void) {
 	strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &tmv);
 	snprintf(path, sizeof(path), "%s/%s-%s.png", dir, gp.base, stamp);
 	for (int n = 2; file_exists(path) && n < 100; ++n) snprintf(path, sizeof(path), "%s/%s-%s-%d.png", dir, gp.base, stamp, n);
-	ui_osd(ui_screenshot_stacked(path) ? "Screenshot saved" : "Screenshot failed");
+	free(cardPx);
+	cardPx = NULL;
+	bool ok = ui_screenshot_stacked_keep(path, shotCard ? &cardPx : NULL, &cardPxW, &cardPxH);
+#ifdef __ANDROID__
+	if (ok) android_media_scan(path, "image/png"); /* (the gallery shows it) */
+#endif
+	if (ok && shotCard && cardPx) card_open(path, false, 0);
+	else ui_osd(ok ? "Screenshot saved" : "Screenshot failed");
+	shotCard = false;
+}
+
+/* Save Clip on the Game page, after Achievements (or Take Screenshot), while clips are on */
+static void clip_item(void) {
+	int* p = pages[PG_GAME];
+	int n = pageLen[PG_GAME], at = -1, shot = -1;
+	for (int i = 0; i < n; ++i) {
+		if (p[i] == M_CLIP) at = i;
+		if (p[i] == M_SHOT && shot < 0) shot = i;
+		if (p[i] == M_ACH) shot = i;
+	}
+	bool want = clip_available() && cfg->clipSeconds > 0;
+	if (want && at < 0 && shot >= 0 && n < PAGE_ITEMS) {
+		memmove(p + shot + 2, p + shot + 1, sizeof(int) * (size_t) (n - shot - 1));
+		p[shot + 1] = M_CLIP;
+		++pageLen[PG_GAME];
+	} else if (!want && at >= 0) {
+		memmove(p + at, p + at + 1, sizeof(int) * (size_t) (n - at - 1));
+		--pageLen[PG_GAME];
+	}
+}
+
+/* Save Clip (issue #28): the last seconds of play, written on a thread of
+ * clip.c's own as <Pictures/RetroDS>/<game>-YYYYMMDD-HHMMSS.mp4; the message
+ * when it's done comes from the loop (clip_poll). */
+static bool save_clip(void) {
+	char dir[600], path[1400];
+#ifdef __ANDROID__
+	if (!android_media_dir(true, dir, sizeof(dir)))
+#endif
+	{
+		snprintf(dir, sizeof(dir), "%s/clips", cfg->stateDir);
+		mkdirs(dir);
+	}
+	time_t now = time(NULL);
+	struct tm tmv;
+	localtime_r(&now, &tmv);
+	char stamp[32];
+	strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &tmv);
+	snprintf(path, sizeof(path), "%s/%s-%s.mp4", dir, gp.base, stamp);
+	for (int n = 2; file_exists(path) && n < 100; ++n) snprintf(path, sizeof(path), "%s/%s-%s-%d.mp4", dir, gp.base, stamp, n);
+	bool started = clip_save(path);
+	ui_osd(started ? "Saving the clip..." : "No clip to save yet");
+	return started;
+}
+
+/* Captures asked for from outside (scripts/duo-capture.sh, over adb): a
+ * file .capture in RetroDS's folder (the state folder elsewhere) saying
+ * "clip" or "shot", looked for about once a second while a game plays,
+ * acted on as the menu's Save Clip or Take Screenshot, then deleted. */
+static void remote_capture(void) {
+	static unsigned tick;
+	if (++tick % 60) return;
+	char path[700];
+	const char* home = NULL;
+#ifdef __ANDROID__
+	home = android_home();
+#endif
+	snprintf(path, sizeof(path), "%s/.capture", home ? home : cfg->stateDir);
+	FILE* f = fopen(path, "r");
+	if (!f) return;
+	char what[16] = "";
+	if (!fgets(what, sizeof(what), f)) what[0] = 0;
+	fclose(f);
+	unlink(path);
+	if (!strncmp(what, "clip", 4)) {
+		fprintf(stderr, "remote capture: a clip%s\n", clip_running() ? "" : " (clips are off: Speed and sound > Video clips)");
+		save_clip();
+	} else if (!strncmp(what, "shot", 4)) {
+		fprintf(stderr, "remote capture: a screenshot\n");
+		shotPending = true;
+	} else {
+		fprintf(stderr, "remote capture: %s? (clip or shot)\n", what);
+	}
 }
 
 /* ---------------------------------------------------------------- session */
@@ -5458,6 +5709,7 @@ static void ss_setup(const char* rom, const char* code) {
 		native_open(rom, lp);
 		sot_open(rom);
 		ff6_open(rom, code);
+		mw_open(rom);
 		mc = nat || alt || f6 ? NULL : mapcap_create(rom, code, true);
 		if (nat) mapW = SMMAP_W, mapH = SMMAP_H;
 		if (alt) mapW = ALTTP_W, mapH = ALTTP_H;
@@ -5491,6 +5743,7 @@ static void ss_textures(void) {
 	alt_textures();
 	sot_textures();
 	ff6_textures();
+	mw_textures();
 }
 
 /* After the device sleeps (or the renderer is reset), the GPU's copies of
@@ -5623,9 +5876,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		char d[640];
 		fprintf(stderr, "ROM: %s\n", dump_text(d, sizeof(d)));
 	}
-	if (emu.sys->id != SYS_SNES) {
-		/* (RetroAchievements for the PlayStation later: ra.c knows the SNES) */
-	} else if (emu.patch != PATCH_NONE) {
+	if (emu.patch != PATCH_NONE) {
 		ra_game_patched(); /* (RetroAchievements doesn't allow patched games) */
 	} else {
 		ra_game_start(&emu, rom);
@@ -5668,6 +5919,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_CHEATS;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_SHOT;
 	if (ra_enabled()) pages[PG_GAME][pageLen[PG_GAME]++] = M_ACH;
+	clip_item();
 	/* (Patches and Submit a Bug Report left out, owner, Nov 24, 2026; with
 	 * the quick bar off too, no bug reports from the app for now) */
 	if (fromLibrary) pages[PG_GAME][pageLen[PG_GAME]++] = M_LIBRARY;
@@ -5687,6 +5939,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_LOOK, "overlays");
 	ROW(PG_LOOK, "overlay_style");
 	ROW(PG_LOOK, "@overlay");
+	if (mw) { /* SMW-20: Super Mario World's own, on This game */
+		ROW(PG_THISGAME, "smw_backdrop");
+		ROW(PG_THISGAME, "smw_panels");
+		ROW(PG_THISGAME, "smw_run_meter");
+		ROW(PG_THISGAME, "smw_hide_status");
+	}
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
 	ROW(PG_CONTROLS, "button_bottom");
@@ -5704,6 +5962,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_FF, "rewind");
 	ROW(PG_FF, "rewind_seconds");
 	ROW(PG_FF, "fast_forward");
+#ifdef __ANDROID__
+	ROW(PG_SYSTEM, "clip_seconds");
+	ROW(PG_SYSTEM, "clip_fps");
+#endif
 	ROW(PG_SYSTEM, "show_fps");
 	ROW(PG_SYSTEM, "frame_buffer");
 	ROW(PG_SYSTEM, "save_on_quit");
@@ -5782,6 +6044,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	} else {
 		fprintf(stderr, "no audio: %s\n", SDL_GetError());
 	}
+	/* video clips (issue #28): the sound as it's queued, at the rate asked for */
+	clipRate = audio ? want.freq : 0;
+	clip_start(cfg->clipSeconds, clipRate, cfg->clipFps);
 	SDL_AudioStream* audioConv = NULL;
 	int convFrom = 0;
 	/* The sound delay in use: the setting, raised a step when the sound keeps
@@ -6008,6 +6273,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				continue;
 			}
 			if (p.screen != ui_touch_screen()) continue;
+			if (card.open) {
+				if (p.kind == 2) card_tap(p.screen, p.x, p.y);
+				ignorePointerUp = false;
+				continue;
+			}
 			if (achOpen) {
 				if (p.kind == 1) {
 					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
@@ -6186,9 +6456,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				continue;
 			}
 			if (p.kind == 1) {
-				int t = tab_at(p.screen, p.x, p.y, N_PAGES);
+				int t = tab_at(p.screen, p.x, p.y, n_tabs());
 				if (t >= 0) {
-					if (t != curPage) set_page(t);
+					if (tab_page(t) != curPage) set_page(tab_page(t));
 					ignorePointerUp = true;
 					continue;
 				}
@@ -6297,7 +6567,13 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		if (done) break;
 
-		if (menuOpen && achOpen) {
+		if (menuOpen && card.open) {
+			if (btn_pressed(B_X)) card_act(0);
+			else if (btn_pressed(B_B) || btn_pressed(B_START)) card_act(1);
+#ifdef __ANDROID__
+			else if (btn_pressed(B_A)) card_act(2);
+#endif
+		} else if (menuOpen && achOpen) {
 			int scr = ui_touch_screen();
 			static int held[2];
 			for (int k = 0; k < 2; ++k) {
@@ -6411,8 +6687,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (btn_pressed(B_START)) cheatsOpen = false, menuOpen = false;
 		} else if (menuOpen) {
 			if (!comboOpened) { /* (START just opened it: not also a close) */
-				if (btn_pressed(B_L) && curPage > 0) set_page(curPage - 1);
-				if (btn_pressed(B_R) && curPage < N_PAGES - 1) set_page(curPage + 1);
+				if (btn_pressed(B_L) && page_tab(curPage) > 0) set_page(tab_page(page_tab(curPage) - 1));
+				if (btn_pressed(B_R) && page_tab(curPage) < n_tabs() - 1) set_page(tab_page(page_tab(curPage) + 1));
 				if (page_is_rows(curPage)) {
 					rows_input();
 					if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
@@ -6486,6 +6762,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		keys = alt_keys(keys); /* ALTTP-1: X is the second screen's */
 		if (sot && nScreens == 2) keys = sot_keys(keys); /* SOTN-6: Start is the pages' */
 		if (f6) keys = ff6_keys(keys); /* FF6-3: the presses a tap makes */
+		if (mw) keys = mw_keys(keys); /* SMW-11: Select waits while the item falls */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
 			static bool frozen;
@@ -6699,6 +6976,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 							bytes += 4;
 						}
 					}
+					clip_audio(conv, bytes / 4); /* (as played, before the volume) */
 					int vol = ui_volume();
 					if (vol < 100) {
 						/* (squared: closer to how loud it sounds) */
@@ -6710,6 +6988,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			audT += SDL_GetPerformanceCounter() - audT0;
 		}
+		if (ran > 0) clip_advance((int64_t) (ran * frameSec * 1e6));
 		if (ffMax) maxRan = SDL_max(1, ran);
 		runs = rewinding ? runs : SDL_max(1, ran); /* (the frames run, for the rewind buffer and the speed) */
 		Uint64 emuT1 = SDL_GetPerformanceCounter();
@@ -6829,6 +7108,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (alt) alt_tick();
 		if (sot) sot_tick();
 		if (f6) ff6_tick();
+		if (mw) mw_tick();
 		if (snapProf) update_snapshot();
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
@@ -6864,6 +7144,22 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				shotPending = false;
 				take_screenshot();
 			}
+			if (clipPreview) {
+				/* (the clip's card picture: the screens as Save Clip was chosen, without the menu) */
+				clipPreview = false;
+				free(cardPx);
+				cardPx = NULL;
+				ui_screenshot_stacked_keep(NULL, &cardPx, &cardPxW, &cardPxH);
+			}
+			{
+				char clipPath[1400];
+				int saved = clip_poll(clipPath, sizeof(clipPath));
+				if (saved > 0 && clipCard && cardPx) card_open(clipPath, true, clip_saved_seconds());
+				else if (saved) ui_osd(saved > 0 ? "Clip saved" : "Clip failed");
+				if (saved) clipCard = false;
+			}
+			if (card.open && !menuOpen) card_close(); /* (the menu closed some other way) */
+			if (!menuOpen) remote_capture();
 			ra_draw(nScreens > 1 ? 1 - game_screen() : 0); /* after the screenshot: not in it */
 			if (barOpen && !cfg->barPinned && barGesture == G_NONE && SDL_GetTicks() - barSince > 5000) bar_close();
 			draw_rewind();
@@ -6993,6 +7289,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	}
 	auto_save();
 	ra_game_end();
+	clip_stop();
 	if (audio) SDL_CloseAudioDevice(audio);
 	if (audioConv) SDL_FreeAudioStream(audioConv);
 	mapcap_destroy(mc);
@@ -7002,6 +7299,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	sot_free();
 	ff6_free();
 	if (uiGameFirst) uiGameFirst = false, ui_layout(); /* (the screens as for every game again) */
+	mw_free(); /* (saves which levels were entered) */
 	emu_rewind_deinit();
 	emu_close(&emu); /* flushes the battery save */
 	for (int i = 0; i < MAP_MAX_FRAMES; ++i) {

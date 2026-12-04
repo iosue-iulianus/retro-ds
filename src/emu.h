@@ -211,6 +211,11 @@ uint8_t* emu_rom_read_patched(const char* path, char files[][1024], int n, size_
  * Read-only for RetroDS. */
 enum { EMU_MEM_WRAM, EMU_MEM_SRAM, EMU_MEM_VRAM };
 uint8_t* emu_memory(Emu* e, int region, size_t* size);
+/* SNES (RetroDS's bsnes patch): leave layer 3 out of the picture's first
+ * bg3Lines lines and the sprite at (objX, objY) (-1: none), for a game's
+ * own status bar shown on the second screen (SMW-21). 0, -1, -1: all
+ * drawn. False: the core can't. Only the picture changes, never the game. */
+bool emu_hide(Emu* e, int bg3Lines, int objX, int objY);
 /* By address as the CPU sees it. SNES: banks $7E/$7F, and the low 8 KB
  * mirror at $0000-$1FFF of banks $00-$3F and $80-$BF. PlayStation: main
  * RAM at 0x00000000, 0x80000000 or 0xA0000000 (and its mirrors up to 8

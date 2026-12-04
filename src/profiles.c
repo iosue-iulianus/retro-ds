@@ -113,6 +113,18 @@ static const MapProfile profiles[] = {
 		 * navy round it trimmed */
 		.logo = { .wait = 500, .minX = 24, .minY = 60, .maxX = 237, .maxY = 130, .rev = 1, .trimBlack = true, .trimRgb = 0x181821 },
 	},
+	/* Super Mario World (docs/games/super-mario-world.md): the collection
+	 * page drawn by RetroDS (src/smw.c, game_smw.c) on the overworld; the
+	 * logo elsewhere (SMW-13): SUPER MARIO WORLD from the title screen
+	 * (frame 600 from power-on), cut out of the title's sky and hills by
+	 * its dark outlines (the title sets its layers on the hardware, so they
+	 * can't be switched off from the game's memory), on black */
+	{
+		.codes = { "B19ED489" }, /* USA */
+		.title = "Super Mario World",
+		.logoOnly = true,
+		.logo = { .wait = 600, .minX = 22, .minY = 37, .maxX = 233, .maxY = 105, .rev = 3, .cutOut = true, .trimBlack = true },
+	},
 };
 
 const MapProfile* profile_find(const char* gameCode) {

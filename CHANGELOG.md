@@ -4,10 +4,57 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
-## v1.0.2 (not released yet)
+## v1.1.0 (December 3, 2026)
+
+**Video clips** (Android): Save Clip, on the menu's Game page, keeps the
+last 15 seconds, 30 seconds or minute you played (both screens and the
+sound) as a video in Pictures/RetroDS, where your gallery shows it. Turn
+clips on (15 s, 30 s or 1 minute, at 30 or 60 frames a second) under
+Speed and sound: they're off unless you do. After Save Clip or Take
+Screenshot, a card shows what was saved (a clip's last moment and its
+length) with Delete, Save and Share (Android's share sheet), the game
+paused until you choose.
+
+- **Screenshots** now go to Pictures/RetroDS and show up in your gallery
+  (they were saved in RetroDS/screenshots, which the gallery never saw),
+  with a dark band between the two screens.
+
+
+**Super Mario World** gets its second screen (the USA cartridge).
+
+- **On the overworld:** your exits and switch palaces, and a panel for
+  each world laid out as its paths, with the levels you've been to as the
+  overworld's own tiles. Secret paths branch off as you find them. Tap a
+  level for its name.
+- **In a level:** a progress bar with Mario (and Yoshi) on it, the
+  midway gate, the goal posts or what ends the room (a door, the boss
+  door, a keyhole), this visit's Dragon Coins, the run meter, and the
+  game's own status bar.
+- **This game** in the pause menu: the second screen's backdrop and
+  panels, the run meter, and the game screen's status bar. It's hidden
+  at first, so the level shows to the top of the screen and the second
+  screen has the status; Select then drops your reserve item from the
+  second screen down into the game. Show it again there if you like.
+- **Battery saves:** closing a game right after the game saved could
+  put the older save back. The newest is now always the one kept.
+- **RetroAchievements** on the Super Nintendo read the wrong memory
+  above the first 32 KB, so achievements that watch it could misfire or
+  never unlock. It now reads the game's memory as RetroAchievements
+  expects.
+- **RetroAchievements on the PlayStation:** discs are now recognised
+  (Symphony of the Night has its achievements), and read the game's
+  memory as RetroAchievements expects. RetroDS plays in casual mode
+  (softcore) only.
+- Translations: the new settings, and a few older lines that were still
+  in English.
+
+## v1.0.2 (November 28, 2026)
 
 A bugfix release.
 
+- **Symphony of the Night couldn't be started.** Start on the title
+  screen turned the second screen's page instead of starting the game.
+  Start is now the game's everywhere but in the castle.
 - **Rewind could crash.** Rewinding across a big change on screen (a
   room or scene change) could corrupt memory and crash the game.
 - **Symphony of the Night's menu could crash** on the second screen,

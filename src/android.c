@@ -123,7 +123,9 @@ void android_config_defaults(Config* c) {
 	 * cheats/, screenshots/, retrods.log */
 	const char* home = android_home();
 	if (home) {
-		snprintf(c->screenshotDir, sizeof(c->screenshotDir), "%s/screenshots", home);
+		/* (screenshots in Pictures, where the gallery looks: issue #28; before
+		 * Dec 2026 in RetroDS/screenshots, which it never showed) */
+		snprintf(c->screenshotDir, sizeof(c->screenshotDir), "/storage/emulated/0/Pictures/RetroDS");
 		snprintf(c->cheatDir, sizeof(c->cheatDir), "%s/cheats", home);
 		snprintf(c->patchDir, sizeof(c->patchDir), "%s/patches", home);
 		static const struct {
@@ -405,6 +407,52 @@ void android_http_cancel(bool on) {
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
 	if (!env || !httpClass || !httpCancel) return;
 	(*env)->SetStaticBooleanField(env, httpClass, httpCancel, on ? JNI_TRUE : JNI_FALSE);
+}
+
+/* ------------------------------------------------------------- the gallery */
+
+void android_media_scan(const char* path, const char* mime) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv(); /* (attaches a worker thread) */
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "scanMedia", "(Ljava/lang/String;Ljava/lang/String;)V");
+	jstring jp = (*env)->NewStringUTF(env, path), jm = (*env)->NewStringUTF(env, mime);
+	if (m && jp && jm) (*env)->CallVoidMethod(env, activity, m, jp, jm);
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		fprintf(stderr, "media scan: failed for %s\n", path);
+	}
+	if (jp) (*env)->DeleteLocalRef(env, jp);
+	if (jm) (*env)->DeleteLocalRef(env, jm);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+}
+
+void android_share(const char* path, const char* mime) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "shareMedia", "(Ljava/lang/String;Ljava/lang/String;)V");
+	jstring jp = (*env)->NewStringUTF(env, path), jm = (*env)->NewStringUTF(env, mime);
+	if (m && jp && jm) (*env)->CallVoidMethod(env, activity, m, jp, jm);
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		fprintf(stderr, "share: failed for %s\n", path);
+	}
+	if (jp) (*env)->DeleteLocalRef(env, jp);
+	if (jm) (*env)->DeleteLocalRef(env, jm);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+}
+
+bool android_media_dir(bool video, char* out, size_t size) {
+	/* screenshots and clips together in Pictures/RetroDS (the owner, Dec 3, 2026) */
+	(void) video;
+	snprintf(out, size, "/storage/emulated/0/Pictures/RetroDS");
+	mkdirs(out);
+	return access(out, W_OK) == 0;
 }
 
 /* ------------------------------------------------------------- updates: the package installer */

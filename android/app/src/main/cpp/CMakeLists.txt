@@ -38,12 +38,12 @@ target_include_directories(webpdec PUBLIC "${WEBP}")
 # --- RetroDS ---
 set(S "${RETRODS_ROOT}/src")
 add_library(main SHARED
-	${S}/main.c ${S}/config.c ${S}/font.c ${S}/ui.c ${S}/library.c ${S}/game.c ${S}/game_sm.c ${S}/game_alttp.c ${S}/game_sotn.c ${S}/game_ff6.c ${S}/paths.c ${S}/image.c ${S}/mapper.c ${S}/hotkeys.c ${S}/folderpick.c
+	${S}/main.c ${S}/config.c ${S}/font.c ${S}/ui.c ${S}/library.c ${S}/game.c ${S}/game_sm.c ${S}/game_alttp.c ${S}/game_sotn.c ${S}/game_smw.c ${S}/game_ff6.c ${S}/paths.c ${S}/image.c ${S}/mapper.c ${S}/hotkeys.c ${S}/folderpick.c
 	${S}/brand_data.c ${S}/bezel.c ${S}/bezel_logo.c ${S}/logo.c ${S}/cheats.c ${S}/esde.c ${S}/textfont.c ${S}/fonts_data.c ${S}/i18n.c ${S}/i18n_data.c
-	${S}/emu.c ${S}/system.c ${S}/disc.c ${S}/sotn.c ${S}/ff6.c ${S}/patch.c ${S}/mapcap.c ${S}/smmap.c ${S}/alttp.c ${S}/alttp_dungeon.c ${S}/profiles.c ${S}/ra.c ${S}/update.c ${S}/http.c ${S}/sha256.c
-	${S}/android.c)
+	${S}/emu.c ${S}/system.c ${S}/disc.c ${S}/sotn.c ${S}/ff6.c ${S}/patch.c ${S}/mapcap.c ${S}/smmap.c ${S}/alttp.c ${S}/alttp_dungeon.c ${S}/smw.c ${S}/profiles.c ${S}/ra.c ${S}/ra_game.c ${S}/update.c ${S}/http.c ${S}/sha256.c
+	${S}/android.c ${S}/clip.c)
 set_target_properties(main PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
 target_compile_options(main PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
 target_compile_definitions(main PRIVATE RETRODS_VERSION="${RETRODS_VERSION}" RETRODS_RA)
 target_include_directories(main PRIVATE "${RC}/src")
-target_link_libraries(main PRIVATE SDL2::SDL2 rcheevos webpdec z dl android log EGL m)
+target_link_libraries(main PRIVATE SDL2::SDL2 rcheevos webpdec z dl android log EGL GLESv2 mediandk m)
