@@ -51,17 +51,18 @@ static bool pageLevel; /* the page up is the level page */
 /* YI-17: the top screen around a level's start and a death, as the game screen */
 enum { TOP_PAGE, TOP_BLACK, TOP_WIPE, TOP_LOGO };
 static int topMode;
-static uint8_t wipe[YI_FH];
+static uint8_t wipeL[YI_FH], wipeR[YI_FH];
 static int fbH = YI_FH;
+static int bright = 15; /* the game's brightness ($7E0200: 0 to 15, 0 in forced blank) */
+static bool dimPage;    /* the page as bright as the game (its fades) */
+static bool codesOn;   /* YI-18: the codes given to the core */
 static int pressA;     /* YI-15: frames left of the game's A held (START's tap) */
 /* YI-14: the game screen's map without its panel */
 static uint32_t coverPx[YI_FW * YI_COVER_H];
 static bool coverMade, coverDirty;
-static int coverWorld = -1;
-static bool coverNoLogo;
 static SDL_Texture* coverTex[2];
-static uint32_t coverRef;   /* a point of the scroll's roll when the cover was made (the game bright), for its fades */
-static int refAt;           /* where: the brightest of the left roll's (no sprite goes there) */
+static uint8_t* coverLogo;  /* YI-13's logo (RGBA), loaded once made */
+static int coverLogoW, coverLogoH;
 /* YI-14: while the game animates its panel (a level opening $24, a score
  * written $26, the flip $28) the top screen shows the game's own, live */
 static uint32_t livePx[YI_PAN_W * YI_PAN_H];
@@ -332,12 +333,13 @@ void yi_close(void) {
 	ui_free_image(coverTex);
 	ui_free_image(liveTex);
 	liveOn = false;
-	coverMade = false, coverWorld = -1;
+	coverMade = false;
+	if (coverLogo) stbi_image_free(coverLogo), coverLogo = NULL;
 	free(pagePx);
 	pagePx = NULL;
 	pageW = pageH = 0;
 	pageHash = 0, panelsKey = failedKey = 0;
-	yiOn = false;
+	yiOn = codesOn = false;
 	userWorld = userCard = false;
 	lastStage = prevFileIdx = -1;
 	pressA = 0;
@@ -403,11 +405,8 @@ void yi_draw_map_cover(int s, SDL_Rect img) {
 		coverDirty = false;
 	}
 	float ky = img.h / (float) picH;
-	/* (as bright as the game's picture now: its fades) */
-	uint32_t now = emu.fb && emu.w == YI_FW ? emu.fb[refAt] & 0xFFFFFF : coverRef;
-	int ref = (int) (coverRef & 0xFF) + (int) ((coverRef >> 8) & 0xFF) + (int) ((coverRef >> 16) & 0xFF);
-	int cur = (int) (now & 0xFF) + (int) ((now >> 8) & 0xFF) + (int) ((now >> 16) & 0xFF);
-	Uint8 mod = (Uint8) (ref > 0 ? SDL_clamp(cur * 255 / ref, 0, 255) : 255);
+	/* (made while the game is at its full brightness; as bright as the game now: its fades) */
+	Uint8 mod = (Uint8) (bright * 255 / 15);
 	for (int i = 0; i < nViews; ++i)
 		if (coverTex[i]) SDL_SetTextureColorMod(coverTex[i], mod, mod, mod);
 	ui_image_part(s, coverTex, (SDL_Rect) { 0, 0, YI_FW, YI_COVER_H }, (SDL_Rect) { img.x, img.y, img.w, (int) lroundf(YI_COVER_H * ky) });
@@ -426,7 +425,28 @@ bool yi_pause_cover(void) {
 	return yi_shown() && pageLevel && yi_pause_screen(&st);
 }
 
+/* YI-18: a sound the player turned off: the game's code changed where it
+ * starts it, as a Game Genie would (the core's cheat codes: the ROM as
+ * read, never its file; each only where the ROM has the byte expected) */
+void yi_cheat_codes(Emu* e) {
+	if (!yiOn) return;
+	codesOn = true;
+	if (!cfg->yiCrying) {
+		/* ($06C64C: the bubble's BNE past the cry, sound $44, made BRA: on to where the BNE went) */
+		const char* c[] = { "06c64c=d0?80" };
+		emu_cheats_add(e, "YI-18 crying", c, 1);
+	}
+	if (!cfg->yiBeeps) {
+		/* ($01C27B: JSL push_sound_queue for $57 / $58, made BRA +2: on past it) */
+		const char* c1[] = { "01c27b=22?80" }, *c2[] = { "01c27c=d2?02" };
+		emu_cheats_add(e, "YI-18 beeps", c1, 1);
+		emu_cheats_add(e, "YI-18 beeps", c2, 1);
+	}
+	fprintf(stderr, "YI-18: crying %s, beeps %s\n", cfg->yiCrying ? "on" : "off", cfg->yiBeeps ? "on" : "off");
+}
+
 void yi_settings_changed(void) {
+	game_cheats_apply();
 	pageHash = 0;
 	yi_tick();
 }
@@ -434,6 +454,7 @@ void yi_settings_changed(void) {
 /* once a frame, after the game's */
 void yi_tick(void) {
 	if (!yiOn) return;
+	if (!codesOn) game_cheats_apply(); /* (YI-18: once the game is up) */
 	/* what the thread made */
 	pthread_mutex_lock(&lock);
 	if (doneGlyphs) {
@@ -462,12 +483,21 @@ void yi_tick(void) {
 	 * name) */
 	{
 		int m = st.mode, was = topMode;
+		bright = (w[0x0200] & 0x80) ? 0 : w[0x0200] & 0x0F;
+		/* (the level's fades out: a door or pipe, Yoshi lost to the countdown, leaving it) */
+		bool fadeOut = m == 0x0B || m == 0x12 || m == 0x1E || m == 0x1F;
 		bool retry = (m >= 0x13 && m <= 0x15) || (m >= 0x33 && m <= 0x36) || (m >= 0x3A && m <= 0x3D);
-		if (retry || (m == 0x0B && was == TOP_LOGO)) topMode = TOP_LOGO;
+		int flags = 0;
+		if (retry || (fadeOut && was == TOP_LOGO)) topMode = TOP_LOGO;
 		else if (m == 0x0C) topMode = TOP_BLACK;
-		else if (m == 0x0E || m == 0x11 || m == 0x12) topMode = TOP_WIPE;
+		else if (m == 0x0D) topMode = TOP_WIPE, flags = YI_WIPE_BOTH; /* (the star after a door or pipe) */
+		else if (m == 0x0E) topMode = TOP_WIPE, flags = YI_WIPE_STEP | YI_WIPE_SMOOTH;
+		else if (m == 0x11 || m == 0x12) topMode = TOP_WIPE, flags = YI_WIPE_SMOOTH;
 		else topMode = TOP_PAGE;
-		if (topMode == TOP_WIPE && emu.fb && emu.w == YI_FW) fbH = emu.h < YI_FH ? emu.h : YI_FH, yi_wipe_profile(emu.fb, emu.w, fbH, m == 0x0E, wipe);
+		/* (on the map the game's brightness always: it fades out there into a level; in a level only in its fades: the pause screen darkens the game too) */
+		dimPage = st.map || fadeOut;
+		if (topMode == TOP_WIPE && emu.fb && emu.w == YI_FW)
+			fbH = emu.h < YI_FH ? emu.h : YI_FH, yi_wipe_profile(emu.fb, emu.w, fbH, flags, wipeL, wipeR);
 	}
 	haveFile = yi_file(sr, sn, st.file, &file);
 
@@ -514,27 +544,20 @@ void yi_tick(void) {
 	view.hand = st.map && view.world == st.world ? st.cursor : -1;
 	/* YI-15: START while the game waits on its map with its cursor on an open level of the world shown */
 	view.start = st.mode == 0x22 && view.world == st.world && st.cursor < 10 && st.open[st.world * 12 + st.cursor];
-	/* YI-14: the cover, from the game's own map picture (its scroll's rolls) once the map is up, again for another world */
-	if (st.mode == 0x22 && (!coverMade || coverWorld != st.world || (coverNoLogo && frameCount % 120 == 0)) && emu.fb && emu.w == YI_FW &&
-	    emu.h >= YI_FH) {
-		/* (YI-13's logo, as the logo job made it) */
+	/* YI-14: the cover, from the game's own map picture each frame while
+	 * the game is at full brightness (its scroll's rolls turn as the map
+	 * scrolls); in its fades the last one, as bright as the game */
+	if (!coverLogo && (frameCount % 120 == 0 || !coverMade)) {
+		/* (YI-13's logo, as the logo job made it; tried again now and then till it's there) */
 		char lp[1200];
 		const MapProfile* pr = profile_find(emu.gameCode);
 		snprintf(lp, sizeof lp, "%s/logos/%s-r%d.png", cfg->stateDir, emu.gameCode, pr ? pr->logo.rev : 0);
-		int lw = 0, lh = 0, ln = 0;
-		uint8_t* logo = stbi_load(lp, &lw, &lh, &ln, 4);
-		yi_map_cover(emu.fb, emu.w, logo, lw, lh, coverPx);
-		int best = -1;
-		for (int yy = 120; yy < 190; ++yy)
-			for (int x = 2; x < 16; ++x) {
-				uint32_t c = emu.fb[yy * emu.w + x];
-				int lum = (int) (c & 0xFF) + (int) ((c >> 8) & 0xFF) + (int) ((c >> 16) & 0xFF);
-				if (lum > best) best = lum, refAt = yy * emu.w + x;
-			}
-		coverRef = emu.fb[refAt] & 0xFFFFFF;
-		if (logo) stbi_image_free(logo);
-		coverNoLogo = !logo; /* (no logo yet: tried again now and then) */
-		coverMade = coverDirty = true, coverWorld = st.world;
+		int ln = 0;
+		coverLogo = stbi_load(lp, &coverLogoW, &coverLogoH, &ln, 4);
+	}
+	if (st.mode >= 0x21 && st.mode <= 0x28 && bright == 15 && emu.fb && emu.w == YI_FW && emu.h >= YI_FH) {
+		yi_map_cover(emu.fb, emu.w, coverLogo, coverLogoW, coverLogoH, coverPx);
+		coverMade = coverDirty = true;
 	}
 
 	/* YI-14: the game's panel animating: its picture, live, on the top screen's */
@@ -584,10 +607,11 @@ void draw_yi(int s) {
 	if (topMode == TOP_WIPE) {
 		/* (each of the game's rows: its black's reach, across the page at the same share of its width) */
 		for (int y = 0; y < fbH; ++y) {
-			if (!wipe[y]) continue;
 			int y0 = y * pageH / fbH, y1 = (y + 1) * pageH / fbH;
-			int x1 = wipe[y] >= 255 ? pageW : wipe[y] * pageW / YI_FW;
-			ui_fill(s, (SDL_Rect) { 0, y0, x1, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
+			int x1 = wipeL[y] >= 255 ? pageW : wipeL[y] * pageW / YI_FW;
+			if (x1) ui_fill(s, (SDL_Rect) { 0, y0, x1, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
+			int x2 = wipeR[y] * pageW / YI_FW;
+			if (x2 && x1 < pageW) ui_fill(s, (SDL_Rect) { pageW - x2, y0, x2, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
 		}
 	}
 	if (liveOn && !pageLevel && hits.panel[2] > 0) {
@@ -603,6 +627,9 @@ void draw_yi(int s) {
 		}
 		ui_image_part(s, liveTex, (SDL_Rect) { 0, 0, YI_PAN_W, YI_PAN_H }, (SDL_Rect) { hits.panel[0], hits.panel[1], hits.panel[2], hits.panel[3] });
 	}
+	/* YI-17: as bright as the game in its fades */
+	if (dimPage && bright < 15)
+		ui_fill(s, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Color) { 0, 0, 0, (Uint8) (255 - bright * 255 / 15) });
 }
 
 static bool in(const int r[4], int x, int y) {

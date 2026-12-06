@@ -22,6 +22,8 @@
  *   hide LINES X Y         SNES (the bsnes patch): layer 3 left out of the
  *                          first LINES lines, the sprite at (X, Y) (hex) too
  *   poke ADDR LEN VAL      write 1 or 2 bytes
+ *   cheat CODE|off         give the core a cheat code as the app does
+ *                          (emu_cheats_add: "06c64c=d0?80"); off: none
  *   sram OFFSET VAL        write a byte of the battery save's memory (hex), as
  *                          the game saving would (its file is written as the app
  *                          writes it: checked each 30 frames, and on closing)
@@ -1209,6 +1211,13 @@ int main(int argc, char** argv) {
 			unsigned v = (unsigned) strtoul(s3, NULL, 16);
 			if (atoi(s2) == 2) emu_write16(e, addr, (uint16_t) v);
 			else emu_write8(e, addr, (uint8_t) v);
+		} else if (!strcmp(cmd, "cheat")) {
+			if (!strcmp(s1, "off")) emu_cheats_clear(e);
+			else {
+				const char* c[] = { s1 };
+				emu_cheats_add(e, "harness", c, 1);
+			}
+			printf("cheat %s\n", s1);
 		} else if (!strcmp(cmd, "sram")) {
 			size_t n = 0;
 			uint8_t* m = emu_memory(e, EMU_MEM_SRAM, &n);

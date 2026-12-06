@@ -27,11 +27,11 @@ void yi_state(const uint8_t* w, size_t n, YiState* o) {
 	/* (the map and its own steps: prepare, fade in, the map, a level's
 	 * progress shown, the score flip; YI-1) */
 	o->map = o->mode >= 0x20 && o->mode <= 0x28;
-	/* (a level: its name and fade in, played, lost; the boss rooms and the
-	 * middle ring's restart. Not its end: the score screen, mode $10 after
+	/* (a level: its name and fade in, played, lost, left (its fade out,
+	 * $1E and $1F); the boss rooms and the middle ring's restart. Not its end: the score screen, mode $10 after
 	 * the goal and $31 after a boss, is the game's own count: the logo, YI-1) */
 	o->level = (o->mode >= 0x0B && o->mode <= 0x15 && o->mode != 0x10) || o->mode == 0x30 || (o->mode >= 0x32 && o->mode <= 0x36) ||
-	           o->mode == 0x3A || o->mode == 0x3B;
+	           o->mode == 0x3A || o->mode == 0x3B || o->mode == 0x1E || o->mode == 0x1F;
 	/* (one byte each: the byte after the cursor is the game's own, changing
 	 * while the hand plays its animation as a level is chosen) */
 	o->world = (w[0x0218] / 2) % 6;
@@ -1215,6 +1215,33 @@ void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int 
 			out[yy * YI_FW + x] = c;
 		}
 	}
+	/* the paper's top torn as its bottom is: the scroll's bottom edge (its
+	 * last 17 rows down to the black under it) turned over onto the
+	 * paper's top, its black and its shading only (what else is in those
+	 * rows, the map's, is paper) */
+	int b = YI_FH - 1;
+	for (; b > 150; --b) {
+		bool any = false;
+		for (int x = 25; x < 232 && !any; ++x) any = fb[b * fbW + x] != BLACK;
+		if (any) break;
+	}
+	uint32_t shade[8];
+	int ns = 0;
+	for (int yy = b - 3; yy <= b && b > 150; ++yy)
+		for (int x = 25; x < 232; ++x) {
+			uint32_t c = fb[yy * fbW + x];
+			int k = 0;
+			while (k < ns && shade[k] != c) ++k;
+			if (k == ns && ns < 8) shade[ns++] = c;
+		}
+	for (int k = 0; k < 17 && b > 150 && paperTop + k <= PB; ++k) {
+		for (int x = 25; x < 232; ++x) {
+			uint32_t c = fb[(b - k) * fbW + x];
+			bool edge = c == BLACK;
+			for (int j = 0; j < ns && !edge; ++j) edge = shade[j] == c;
+			if (edge) out[(paperTop + k) * YI_FW + x] = c;
+		}
+	}
 	if (!logo) return;
 	/* the logo without its top line (SUPER MARIO WORLD 2 and the R): cut
 	 * at the narrowest row between the lines (YOSHI'S ISLAND's Y and S reach
@@ -1253,7 +1280,9 @@ void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int 
 		free(keep);
 		return;
 	}
-	int ph = PB - paperTop, dx = (YI_FW - lw) / 2, dy = paperTop + (ph - (y1 - y0)) / 2;
+	/* (in the middle of the paper below the torn top's teeth) */
+	const int TEAR = 6;
+	int ph = PB - paperTop - TEAR, dx = (YI_FW - lw) / 2, dy = paperTop + TEAR + (ph - (y1 - y0)) / 2;
 	for (int yy = y0; yy < y1; ++yy) {
 		for (int x = 0; x < lw; ++x) {
 			const uint8_t* q = logo + (yy * lw + x) * 4;
@@ -1274,19 +1303,35 @@ void yi_live_panel(const uint32_t* fb, int fbW, bool chalk, uint32_t* out) {
 	pic_free(&q);
 }
 
-/* YI-17: the game's wipe (a level's start, a death): for each of the
- * picture's rows, how far the black reaches in from the left. At a
+/* YI-17: the game's wipes: for each of the picture's rows, how far the
+ * black reaches in from the left (and, with both, from the right). At a
  * level's start (stepOver) things standing in the black (the level's
  * name, its letters a pixel or two apart; Yoshi) are stepped over: colour
  * with a stretch of 8 black pixels again within 64 is still the black's */
-void yi_wipe_profile(const uint32_t* fb, int fbW, int h, bool stepOver, uint8_t* out) {
-	uint8_t raw[YI_FH] = { 0 };
-	for (int y = 0; y < h && y < YI_FH; ++y) {
+static void median5(uint8_t* raw, int h, uint8_t* out) {
+	for (int y = 0; y < h; ++y) {
+		uint8_t v[5];
+		int n = 0;
+		for (int d = -2; d <= 2; ++d)
+			if (y + d >= 0 && y + d < h) v[n++] = raw[y + d];
+		for (int i = 1; i < n; ++i)
+			for (int j = i; j > 0 && v[j] < v[j - 1]; --j) {
+				uint8_t t = v[j];
+				v[j] = v[j - 1], v[j - 1] = t;
+			}
+		out[y] = v[n / 2];
+	}
+}
+
+void yi_wipe_profile(const uint32_t* fb, int fbW, int h, int flags, uint8_t* left, uint8_t* right) {
+	uint8_t rawL[YI_FH] = { 0 }, rawR[YI_FH] = { 0 };
+	if (h > YI_FH) h = YI_FH;
+	for (int y = 0; y < h; ++y) {
 		const uint32_t* row = fb + y * fbW;
 		int x = 0;
 		for (;;) {
 			while (x < YI_FW && !(row[x] & 0xFFFFFF)) ++x; /* (black) */
-			if (x >= YI_FW || !stepOver) break;
+			if (x >= YI_FW || !(flags & YI_WIPE_STEP)) break;
 			/* (colour at x: is there 8 black in a row again within 64?) */
 			int next = -1;
 			for (int j = x, run = 0; j < YI_FW && j < x + 64; ++j) {
@@ -1299,20 +1344,20 @@ void yi_wipe_profile(const uint32_t* fb, int fbW, int h, bool stepOver, uint8_t*
 			if (next < 0) break; /* (the level from x) */
 			x = next;
 		}
-		raw[y] = (uint8_t) (x > 255 ? 255 : x);
+		rawL[y] = (uint8_t) (x > 255 ? 255 : x);
+		int r = 0;
+		if ((flags & YI_WIPE_BOTH) && x < YI_FW)
+			while (r < YI_FW - x && !(row[YI_FW - 1 - r] & 0xFFFFFF)) ++r;
+		rawR[y] = (uint8_t) (r > 255 ? 255 : r);
 	}
-	/* (each row the middle of itself and two either side: a row the level's
-	 * own black lengthens, or a thing in the black shortens, doesn't streak) */
-	for (int y = 0; y < h && y < YI_FH; ++y) {
-		uint8_t v[5];
-		int n = 0;
-		for (int d = -2; d <= 2; ++d)
-			if (y + d >= 0 && y + d < h && y + d < YI_FH) v[n++] = raw[y + d];
-		for (int i = 1; i < n; ++i)
-			for (int j = i; j > 0 && v[j] < v[j - 1]; --j) {
-				uint8_t t = v[j];
-				v[j] = v[j - 1], v[j - 1] = t;
-			}
-		out[y] = v[n / 2];
+	if (flags & YI_WIPE_SMOOTH) {
+		/* (each row the middle of itself and two either side: a row the
+		 * level's own black lengthens, or a thing in the black shortens,
+		 * doesn't streak) */
+		median5(rawL, h, left);
+		median5(rawR, h, right);
+	} else {
+		memcpy(left, rawL, (size_t) h);
+		memcpy(right, rawR, (size_t) h);
 	}
 }

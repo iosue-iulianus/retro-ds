@@ -852,11 +852,17 @@ static void open_cheats(void) {
 	cheatPressRow = -1;
 }
 
+/* the player's cheats, then a game's own codes (YI-18) */
+void game_cheats_apply(void) {
+	cheats_apply(&cheats, &emu);
+	yi_cheat_codes(&emu);
+}
+
 static void toggle_cheat(int row) {
 	if (row < 0 || row >= nCheatRows || cheatRows[row] < 0) return;
 	Cheat* c = &cheats.items[cheatRows[row]];
 	c->on = !c->on;
-	cheats_apply(&cheats, &emu);
+	game_cheats_apply();
 	cheats_save(&cheats);
 }
 
@@ -5891,7 +5897,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ra_game_start(&emu, rom);
 	}
 	cheats_load(&cheats, cfg, rom, emu.gameCode, gp.cheats);
-	if (cheats_on(&cheats)) cheats_apply(&cheats, &emu);
+	if (cheats_on(&cheats)) game_cheats_apply();
 	cheatsOpen = false;
 	patchesOpen = false;
 	ovl_close_all();
@@ -5954,7 +5960,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ROW(PG_THISGAME, "smw_run_meter");
 		ROW(PG_THISGAME, "smw_hide_status");
 	}
-	if (yiOn) ROW(PG_THISGAME, "yi_background"); /* YI-9 */
+	if (yiOn) { /* YI-9, YI-18 */
+		ROW(PG_THISGAME, "yi_background");
+		ROW(PG_THISGAME, "yi_crying");
+		ROW(PG_THISGAME, "yi_beeps");
+	}
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
 	ROW(PG_CONTROLS, "button_bottom");

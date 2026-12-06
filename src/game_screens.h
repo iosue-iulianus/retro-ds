@@ -116,6 +116,8 @@ void yi_close(void);
 void yi_textures(void);
 void yi_tick(void);
 void yi_settings_changed(void);
+void yi_cheat_codes(Emu* e); /* YI-18: the sounds turned off, as codes for the core (after the player's cheats) */
+void game_cheats_apply(void); /* (game.c) the player's cheats and a game's own codes, again */
 bool yi_shown(void);  /* a page is up (else the logo, YI-1) */
 void draw_yi(int s);
 int yi_touch(const Pointer* p);
