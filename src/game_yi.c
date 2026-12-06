@@ -105,6 +105,7 @@ static int doneWorlds;
 static uint32_t doneKey;
 static bool glyphsFailed;
 static uint32_t panelsKey;  /* the panels shown are of this save */
+static uint32_t failedKey;  /* a save the run couldn't draw (not tried again till it changes) */
 static bool panelsBusy;
 
 static bool png_out(const char* path, const uint32_t* px, int w, int h) {
@@ -197,6 +198,7 @@ static void* work(void* arg) {
 			donePanels = p, doneWorlds = worlds, doneKey = key;
 		} else {
 			free(p);
+			failedKey = key;
 		}
 		panelsBusy = false;
 	}
@@ -274,7 +276,7 @@ void yi_close(void) {
 	free(pagePx);
 	pagePx = NULL;
 	pageW = pageH = 0;
-	pageHash = 0, panelsKey = 0;
+	pageHash = 0, panelsKey = failedKey = 0;
 	yiOn = false;
 	userWorld = userCard = false;
 	lastStage = prevFileIdx = -1;
@@ -350,7 +352,7 @@ void yi_tick(void) {
 	if (yi && st.map && haveFile && sr && sn >= 0x8000) {
 		uint32_t key = fnv(2166136261u, sr + 0x7C00 + 104 * st.file, 104) ^ (uint32_t) st.file;
 		pthread_mutex_lock(&lock);
-		if (key != panelsKey && !panelsBusy && !wantPanels && !donePanels) {
+		if (key != panelsKey && key != failedKey && !panelsBusy && !wantPanels && !donePanels) {
 			free(wantSram);
 			wantSram = malloc(0x8000);
 			if (wantSram) {
