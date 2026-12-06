@@ -55,6 +55,13 @@ static bool coverMade, coverDirty;
 static int coverWorld = -1;
 static bool coverNoLogo;
 static SDL_Texture* coverTex[2];
+static uint32_t coverRef;   /* a point of the scroll's roll when the cover was made (the game bright), for its fades */
+static int refAt;           /* where: the brightest of the left roll's (no sprite goes there) */
+/* YI-14: while the game animates its panel (a level opening $24, a score
+ * written $26, the flip $28) the top screen shows the game's own, live */
+static uint32_t livePx[YI_PAN_W * YI_PAN_H];
+static SDL_Texture* liveTex[2];
+static bool liveOn, liveDirty;
 
 /* ---- YI-10: each level's best run, for each of the game's files */
 #define MAGIC "YI01"
@@ -318,6 +325,8 @@ void yi_close(void) {
 	yi = NULL;
 	ui_free_image(pageTex);
 	ui_free_image(coverTex);
+	ui_free_image(liveTex);
+	liveOn = false;
 	coverMade = false, coverWorld = -1;
 	free(pagePx);
 	pagePx = NULL;
@@ -332,6 +341,8 @@ void yi_close(void) {
 void yi_textures(void) {
 	ui_free_image(pageTex);
 	ui_free_image(coverTex);
+	ui_free_image(liveTex);
+	liveDirty = liveOn;
 	coverDirty = coverMade;
 	pageDirty = pagePx != NULL;
 }
@@ -370,7 +381,8 @@ void yi_before_frame(uint32_t keys) {
 }
 
 bool yi_map_cover_on(void) {
-	return yi_shown() && !pageLevel && coverMade && st.mode == 0x22;
+	/* (on the map, and while the game comes back to it and animates its panel: YI-14) */
+	return yi_shown() && !pageLevel && coverMade && st.mode >= 0x21 && st.mode <= 0x28;
 }
 /* YI-14: over the game's picture (img: where it is on screen s) */
 void yi_draw_map_cover(int s, SDL_Rect img) {
@@ -385,6 +397,13 @@ void yi_draw_map_cover(int s, SDL_Rect img) {
 		coverDirty = false;
 	}
 	float ky = img.h / (float) picH;
+	/* (as bright as the game's picture now: its fades) */
+	uint32_t now = emu.fb && emu.w == YI_FW ? emu.fb[refAt] & 0xFFFFFF : coverRef;
+	int ref = (int) (coverRef & 0xFF) + (int) ((coverRef >> 8) & 0xFF) + (int) ((coverRef >> 16) & 0xFF);
+	int cur = (int) (now & 0xFF) + (int) ((now >> 8) & 0xFF) + (int) ((now >> 16) & 0xFF);
+	Uint8 mod = (Uint8) (ref > 0 ? SDL_clamp(cur * 255 / ref, 0, 255) : 255);
+	for (int i = 0; i < nViews; ++i)
+		if (coverTex[i]) SDL_SetTextureColorMod(coverTex[i], mod, mod, mod);
 	ui_image_part(s, coverTex, (SDL_Rect) { 0, 0, YI_FW, YI_COVER_H }, (SDL_Rect) { img.x, img.y, img.w, (int) lroundf(YI_COVER_H * ky) });
 }
 
@@ -485,11 +504,22 @@ void yi_tick(void) {
 		int lw = 0, lh = 0, ln = 0;
 		uint8_t* logo = stbi_load(lp, &lw, &lh, &ln, 4);
 		yi_map_cover(emu.fb, emu.w, logo, lw, lh, coverPx);
+		int best = -1;
+		for (int yy = 120; yy < 190; ++yy)
+			for (int x = 2; x < 16; ++x) {
+				uint32_t c = emu.fb[yy * emu.w + x];
+				int lum = (int) (c & 0xFF) + (int) ((c >> 8) & 0xFF) + (int) ((c >> 16) & 0xFF);
+				if (lum > best) best = lum, refAt = yy * emu.w + x;
+			}
+		coverRef = emu.fb[refAt] & 0xFFFFFF;
 		if (logo) stbi_image_free(logo);
 		coverNoLogo = !logo; /* (no logo yet: tried again now and then) */
 		coverMade = coverDirty = true, coverWorld = st.world;
 	}
 
+	/* YI-14: the game's panel animating: its picture, live, on the top screen's */
+	liveOn = (st.mode == 0x24 || st.mode == 0x26 || st.mode == 0x28) && emu.fb && emu.w == YI_FW && emu.h >= YI_FH;
+	if (liveOn) yi_live_panel(emu.fb, emu.w, view.chalk, livePx), liveDirty = true;
 	if (!yi || nScreens != 2) return;
 	SDL_Rect r = screens[other_screen()].rect;
 	if (r.w != pageW || r.h != pageH || !pagePx) {
@@ -527,6 +557,19 @@ void draw_yi(int s) {
 		pageDirty = false;
 	}
 	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Rect) { 0, 0, pageW, pageH });
+	if (liveOn && !pageLevel && hits.panel[2] > 0) {
+		for (int i = 0; i < nViews; ++i) {
+			if (liveTex[i]) continue;
+			liveTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, YI_PAN_W, YI_PAN_H);
+			if (liveTex[i]) SDL_SetTextureScaleMode(liveTex[i], SDL_ScaleModeNearest), SDL_SetTextureBlendMode(liveTex[i], SDL_BLENDMODE_BLEND), liveDirty = true;
+		}
+		if (liveDirty) {
+			for (int i = 0; i < nViews; ++i)
+				if (liveTex[i]) ui_update_texture(liveTex[i], livePx, YI_PAN_W * 4);
+			liveDirty = false;
+		}
+		ui_image_part(s, liveTex, (SDL_Rect) { 0, 0, YI_PAN_W, YI_PAN_H }, (SDL_Rect) { hits.panel[0], hits.panel[1], hits.panel[2], hits.panel[3] });
+	}
 }
 
 static bool in(const int r[4], int x, int y) {

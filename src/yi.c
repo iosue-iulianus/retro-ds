@@ -565,6 +565,7 @@ static const int START_WORD[5][3] = { { 184, 34, 6 }, { 70, 66, 7 }, { 168, 34, 
 
 /* the panel of world w as the game draws it, scores or not, the white box
  * and #1 out and SCORE (or back, or nothing) and START in their place (YI-3, YI-15) */
+static Pic panel_alone(const Pic* p);
 static Pic panel(const Yi* y, int w, bool scores, int btn, bool start) {
 	const size_t np = (size_t) YI_FW * YI_PANEL_H;
 	const uint32_t* icons = y->panels + (size_t) (w * 2) * np;
@@ -578,10 +579,16 @@ static Pic panel(const Yi* y, int w, bool scores, int btn, bool start) {
 	if (btn == BTN_SCORE) paste_px(&p, icons, YI_FW, SCORE_SX, SCORE_SY, 24, 24, SCORE_CX - 12, SCORE_CY - 12);
 	if (btn == BTN_BACK) plate_word(y, &p, SCORE_CX, SCORE_CY, 36, BACK_WORD, 1);
 	if (start) plate_word(y, &p, START_CX, SCORE_CY, 43, START_WORD, 5);
-	/* the panel alone: black outside it, its bottom edge closed (a map
-	 * sprite pokes through it in some pictures) */
-	Pic q = crop(p.px, YI_FW, 0, PAN_Y, YI_FW, PAN_H);
+	Pic r = panel_alone(&p);
 	pic_free(&p);
+	return r;
+}
+
+/* the panel alone, from a map picture (YI_FW x YI_PANEL_H): black outside
+ * it, its bottom edge closed (a map sprite pokes through it in some
+ * pictures) */
+static Pic panel_alone(const Pic* p) {
+	Pic q = crop(p->px, YI_FW, 0, PAN_Y, YI_FW, PAN_H);
 	uint32_t f2 = q.px[50 * YI_FW + 20];
 	for (int yy = 9; yy < PAN_H; ++yy) {
 		int a = -1, b = -1;
@@ -858,6 +865,7 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 	}
 	put_cut(&c, &pan, px0, py0, kp, v->chalk);
 	pic_free(&pan);
+	hits->panel[0] = px0, hits->panel[1] = py0, hits->panel[2] = PAN_W * kp, hits->panel[3] = PAN_H * kp;
 	/* taps (in the panel's pixels: the map's less 14 across, 15 down) */
 #define HIT(r, X, Y, W, H) (r[0] = px0 + (X) * kp, r[1] = py0 + (Y) * kp, r[2] = (W) * kp, r[3] = (H) * kp)
 	for (int t = 0; t < 6; ++t)
@@ -1228,4 +1236,14 @@ void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int 
 		}
 	}
 	free(keep);
+}
+
+void yi_live_panel(const uint32_t* fb, int fbW, bool chalk, uint32_t* out) {
+	Pic p = crop(fb, fbW, 0, 0, YI_FW, YI_PANEL_H);
+	if (!p.px) return;
+	Pic q = panel_alone(&p);
+	pic_free(&p);
+	if (q.px && chalk) cut_black(&q);
+	if (q.px) memcpy(out, q.px, (size_t) YI_PAN_W * YI_PAN_H * 4);
+	pic_free(&q);
 }

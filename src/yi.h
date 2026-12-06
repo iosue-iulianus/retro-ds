@@ -104,7 +104,14 @@ typedef struct {
 	int slot[10][4];
 	int score[4];
 	int start[4];      /* YI-15 */
+	int panel[4];      /* where the panel is: x, y, w, h */
 } YiHits;
+#define YI_PAN_W 229   /* the panel, cut out of the map's picture */
+#define YI_PAN_H 91
+/* YI-14: the game's own panel, live, from its picture (fb, 256 wide), cut
+ * out as the drawn one is (YI_PAN_W x YI_PAN_H); on the chalkboard the
+ * black round it see-through */
+void yi_live_panel(const uint32_t* fb, int fbW, bool chalk, uint32_t* out);
 
 /* The overworld page (YI-2): w x h screen pixels into px (ABGR8888) */
 void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiRun* runs, const YiView* v, int w, int h,
