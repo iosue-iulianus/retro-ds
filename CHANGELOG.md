@@ -11,7 +11,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   steamgriddb.com (Preferences > API), and the top screen shows the
   game's hero art with its logo, and where you left off in the bottom
   right corner. Two layouts (Fill: the art covers the screen; Banner: all
-  of it across the top) and three places for the logo. Y on the game list
+  of it across the top), three places for the game's logo and two for
+  RetroDS's. Y on the game list
   (or a tap on the art) picks another hero or logo, or searches for the
   right game when the match is wrong. The grid view uses SteamGridDB's
   logos too, unless the game's own fits its tile better. Off unless you

@@ -1076,7 +1076,10 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	ui_clip(scr, NULL);
 
 	int m = px * 6, mx = px * 12;
-	/* our logo, small, at the top left (its dark-theme one: it's over art) */
+	/* our logo, small, at the top left or right (steamgriddb_brand; its
+	 * dark-theme one: it's over art) */
+	bool brandRight = !strcmp(cfg->sgdbBrand, "right");
+	int brandBottom = m;
 	if (!art_ready(&brandShade) && brandImages[BRAND_LOGO].png) {
 		SDL_Surface* s = image_load_mem(brandImages[BRAND_LOGO].png, brandImages[BRAND_LOGO].size);
 		SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
@@ -1085,7 +1088,8 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 	if (art_ready(&brandShade)) {
 		int h = px * 14, w = brandShade.w * h / brandShade.h;
-		draw_shaded(scr, &brandShade, (SDL_Rect) { m, m, w, h }, (int) px);
+		draw_shaded(scr, &brandShade, (SDL_Rect) { brandRight ? r.w - m - w : m, m, w, h }, (int) px);
+		brandBottom = m + h;
 	}
 
 	/* the picture's plate, bottom right (drawn after the logo) */
@@ -1122,7 +1126,13 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 			if (h > room - (int) (px * 8)) h = SDL_max(1, room - (int) (px * 8)), w = lw * h / lh;
 			a = (SDL_Rect) { (r.w - w) / 2, (room - h) / 2, w, h };
 		}
-		else if (right) a = (SDL_Rect) { r.w - mx - w, (int) (px * 10), w, h };
+		else if (right) {
+			/* (with our logo there too: under it) */
+			int y = brandRight ? brandBottom + (int) (px * 4) : (int) (px * 10);
+			int room = plate.y - (int) (px * 4) - y;
+			if (h > room) h = SDL_max(1, room), w = lw * h / lh;
+			a = (SDL_Rect) { r.w - mx - w, y, w, h };
+		}
 		else a = (SDL_Rect) { mx, banner ? SDL_min(heroBottom - h / 2, stripTop - (int) (px * 10) - h) : stripTop - (int) (px * 10) - h, w, h };
 		if (lp) draw_shaded(scr, lp, a, (int) (px * 1.5f));
 		else ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
@@ -1898,7 +1908,7 @@ typedef struct {
 	const char* keys[20];
 } SetPage;
 static const SetPage setPages[SP_SYSTEM] = {
-	{ N_("Games"), N_("Names, saving, art"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint", "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_logo" } },
+	{ N_("Games"), N_("Names, saving, art"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint", "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_logo", "steamgriddb_brand" } },
 	{ "Screens", N_("Which screen, scale, gap"), { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
 	{ N_("Look"), N_("Shader, overlays, theme, color"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent" } },
 	{ "Controls", N_("Stick, buttons, hotkeys"), { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },

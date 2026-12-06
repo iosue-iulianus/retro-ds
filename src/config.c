@@ -32,6 +32,7 @@ void config_defaults(Config* c) {
 	strcpy(c->libraryView, "list");
 	strcpy(c->sgdbLayout, "fill");
 	strcpy(c->sgdbLogo, "left");
+	strcpy(c->sgdbBrand, "left");
 	strcpy(c->touchScreen, "second");
 	strcpy(c->topScreen, "auto");
 	strcpy(c->touchMap, "window");
@@ -279,6 +280,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("steamgriddb", sgdbOn)
 	STR("steamgriddb_layout", sgdbLayout)
 	STR("steamgriddb_logo", sgdbLogo)
+	STR("steamgriddb_brand", sgdbBrand)
 	STR("steamgriddb_key", sgdbKey)
 	STR("input_script", inputScript)
 	return false;
@@ -461,6 +463,7 @@ static const SettingChoice chAccent[] = {
 };
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chSgdbLayout[] = { { "fill", "Fill", 0 }, { "banner", "Banner", 0 } };
+static const SettingChoice chSgdbBrand[] = { { "left", "Top left", 0 }, { "right", "Top right", 0 } };
 static const SettingChoice chSgdbLogo[] = { { "left", "Bottom left", 0 }, { "centre", "Centre", 0 }, { "right", "Top right", 0 } };
 static const SettingChoice chShown[] = { { "0", "Supported games only", 0 }, { "1", "All games", 1 } };
 static const SettingChoice chTags[] = { { "0", "Plain", 0 }, { "1", "With tags, like (USA)", 1 } };
@@ -502,6 +505,7 @@ static const Setting settingsTable[] = {
 	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art and logos from steamgriddb.com on the game list, downloaded with your own API key. Y on the game list picks a game's art." },
 	{ "steamgriddb_layout", "Art layout", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, its sides cut off. Banner: all of it across the top." },
 	{ "steamgriddb_logo", "Logo position", SF_STR, OFFB(sgdbLogo), ARR(chSgdbLogo), 0, 0, 0, NULL, "Where the game's logo goes over the art." },
+	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "Where RetroDS's own logo goes over the art. Both logos at the top right: the game's goes under it." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "4:3: as on a TV. Pixel Perfect: square pixels at a whole size, the sharpest." },
 	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },

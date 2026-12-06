@@ -546,7 +546,8 @@ There is no release workflow: a release is made by hand.
   `<state_dir>/steamgriddb/<CODE>/` with `art.cfg`. The picker (Y on the
   game list) has Heroes, Logos and Search tabs. `library.c`'s
   `draw_preview_art` draws the top screen (`steamgriddb_layout` fill or
-  banner, `steamgriddb_logo` left, centre or right); off, or with no
+  banner, `steamgriddb_logo` left, centre or right, `steamgriddb_brand` RetroDS's
+  logo left or right); off, or with no
   hero, the top screen is as before.
 
 ## Milestones
