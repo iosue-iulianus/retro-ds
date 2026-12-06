@@ -236,6 +236,7 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 	YiState st;
 	YiFile f;
 	yi_state(w, wn, &st);
+	st.eggs = yi_eggs(sr, sn);
 	yi_file(sr, sn, st.file, &f);
 	const int W = 1920, H = 1080;
 	uint32_t* px = calloc((size_t) W * H, 4);

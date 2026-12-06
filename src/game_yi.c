@@ -449,6 +449,7 @@ void yi_tick(void) {
 	const uint8_t* sr = emu_memory(&emu, EMU_MEM_SRAM, &sn);
 	if (!w || wn < 0x20000) return;
 	yi_state(w, wn, &st);
+	st.eggs = yi_eggs(sr, sn);
 	haveFile = yi_file(sr, sn, st.file, &file);
 
 	/* YI-10: the counts as the run goes (the level played, not lost) */

@@ -51,6 +51,12 @@ void yi_state(const uint8_t* w, size_t n, YiState* o) {
 	memcpy(o->pageItems, w + 0x0CF6, 3);
 }
 
+int yi_eggs(const uint8_t* sram, size_t n) {
+	if (!sram || n < 0x1DF8) return 0;
+	int e = rd16(sram + 0x1DF6) / 2; /* (s_cur_egg_inv_size: eggs x 2) */
+	return e < 0 ? 0 : e > 6 ? 6 : e;
+}
+
 bool yi_pause_screen(const YiState* st) {
 	return st->level && st->pause >= 0x0B && st->pause <= 0x13;
 }
@@ -827,7 +833,7 @@ static void put_cut(Canvas* c, Pic* p, int x, int yy, int k, bool chalk) {
 	put(c, p, x, yy, k);
 }
 
-static int strip_groups(const Yi* y, const YiState* st, Pic g[4]);
+static int strip_groups(const Yi* y, const YiState* st, Pic g[5]);
 static void blit(Pic* dst, const Pic* src, int dx, int dy);
 
 /* the card's rows (YI-4): w x h in the game's pixels, at k from (x, y) */
@@ -932,7 +938,7 @@ chosen:;
 	}
 	pic_free(&prog);
 	/* the lives, as the level page's strip has them (YI-6) */
-	Pic g[4];
+	Pic g[5];
 	int ng = strip_groups(y, st, g);
 	put(&c, &g[0], bx + (colW - g[0].w) / 2 * k, by + (38 + 8 + 24 + 6) * k, k);
 	for (int i = 0; i < ng; ++i) pic_free(&g[i]);
@@ -1048,52 +1054,67 @@ static Pic box_pic(const Yi* y, int item, bool chosen) {
 }
 #define STRIP_H 24
 /* the strip's four groups (lives, coins, stars, items), each on see-through */
-static int strip_groups(const Yi* y, const YiState* st, Pic g[4]) {
+static int strip_groups(const Yi* y, const YiState* st, Pic g[5]) {
 	/* Yoshi and his lives */
 	Pic ico = bar_icon(y, PL_P1, 8, 189, 16, 19), num = count_pic(y, st->lives);
 	g[0] = pic_new(16 + 4 + num.w, STRIP_H);
 	blit(&g[0], &ico, 0, 2), blit(&g[0], &num, 20, 5);
 	pic_free(&ico), pic_free(&num);
+	/* the eggs Yoshi has, of the 6 he can (the owner, Dec 6, 2026): the
+	 * game's egg (the Full Eggs item's) and n/6 in the pause screen's digits */
+	ico = crop(plate(y, PL_P2), YI_FW, BOX_X[0] + 3, BOX_Y + 3, 16, 16);
+	if (ico.px) cut_black(&ico);
+	num = pic_new(26, ROW_H);
+	if (num.px) {
+		int e = st->eggs < 0 ? 0 : st->eggs > 6 ? 6 : st->eggs;
+		paste_px(&num, plate(y, DIGIT[e][0]), YI_FW, DIGIT[e][2], ROW_TOP[DIGIT[e][1]], 8, ROW_H, 0, 0);
+		paste_px(&num, plate(y, PL_P1), YI_FW, 152, ROW_TOP[ROW_STARS], 8, ROW_H, 9, 0); /* (the slash) */
+		paste_px(&num, plate(y, DIGIT[6][0]), YI_FW, DIGIT[6][2], ROW_TOP[DIGIT[6][1]], 8, ROW_H, 18, 0);
+		cut_black(&num);
+	}
+	g[1] = pic_new(16 + 4 + 26, STRIP_H);
+	blit(&g[1], &ico, 0, 4), blit(&g[1], &num, 20, 5);
+	pic_free(&ico), pic_free(&num);
 	/* the coin and the coins */
 	ico = bar_icon(y, PL_P1, 49, 192, 14, 15), num = count_pic(y, st->coins);
-	g[1] = pic_new(14 + 4 + num.w, STRIP_H);
-	blit(&g[1], &ico, 0, 4), blit(&g[1], &num, 18, 5);
+	g[2] = pic_new(14 + 4 + num.w, STRIP_H);
+	blit(&g[2], &ico, 0, 4), blit(&g[2], &num, 18, 5);
 	pic_free(&ico), pic_free(&num);
 	/* the star and the countdown, in the bar's own big digits */
 	int s = st->stars > 99 ? 99 : st->stars < 0 ? 0 : st->stars;
 	ico = bar_icon(y, PL_P1, 87, 189, 17, 19);
-	g[2] = pic_new(17 + 3 + 32, STRIP_H);
-	blit(&g[2], &ico, 0, 2);
+	g[3] = pic_new(17 + 3 + 32, STRIP_H);
+	blit(&g[3], &ico, 0, 2);
 	pic_free(&ico);
 	for (int i = 0; i < 2; ++i) {
 		int d = i ? s % 10 : s / 10;
 		Pic dg = bar_icon(y, BIG[d][0], BIG[d][1], 188, 16, 22);
-		blit(&g[2], &dg, 20 + 16 * i, 1);
+		blit(&g[3], &dg, 20 + 16 * i, 1);
 		pic_free(&dg);
 	}
 	/* the items as the game's bar shows them: while paused its page and
 	 * the box chosen, else the first three; its arrows where there's more */
 	bool paused = st->pause == 0x13;
 	int first = paused ? st->page : 0;
-	g[3] = pic_new(10 + 3 * 24 + 10, STRIP_H);
+	g[4] = pic_new(10 + 3 * 24 + 10, STRIP_H);
 	for (int i = 0; i < 3; ++i) {
 		int it = paused ? st->pageItems[i] : st->items[i];
 		bool chosen = paused && st->selBox == i + 1;
 		Pic b = box_pic(y, it, chosen);
-		blit(&g[3], &b, 10 + 24 * i + (chosen ? 0 : 1), chosen ? 0 : 1);
+		blit(&g[4], &b, 10 + 24 * i + (chosen ? 0 : 1), chosen ? 0 : 1);
 		pic_free(&b);
 	}
 	Pic ar = bar_icon(y, PL_P1, 240, 194, 8, 13);
-	if (first + 3 < YI_ITEMS && st->items[first + 3]) blit(&g[3], &ar, 10 + 72 + 1, 6);
+	if (first + 3 < YI_ITEMS && st->items[first + 3]) blit(&g[4], &ar, 10 + 72 + 1, 6);
 	if (first > 0 && ar.px) {
 		Pic l = pic_new(ar.w, ar.h);
 		for (int j = 0; l.px && j < ar.h; ++j)
 			for (int i = 0; i < ar.w; ++i) l.px[j * ar.w + i] = ar.px[j * ar.w + ar.w - 1 - i];
-		blit(&g[3], &l, 1, 6);
+		blit(&g[4], &l, 1, 6);
 		pic_free(&l);
 	}
 	pic_free(&ar);
-	return 4;
+	return 5;
 }
 
 void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px) {
@@ -1143,7 +1164,7 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 	put_cut(&c, &hs, x0, yy + (ROW_TOP[ROW_HIGH] - ROW_TOP[0]) * k, k, v->chalk);
 	pic_free(&hs);
 	/* the strip: lives, coins, stars, items, across the screen, no bar */
-	Pic g[4];
+	Pic g[5];
 	int n = strip_groups(y, st, g), used = 0;
 	for (int i = 0; i < n; ++i) used += g[i].w * k;
 	int x = frame + 16 * k, room = w - 2 * x - used, gap = n > 1 ? room / (n - 1) : 0;

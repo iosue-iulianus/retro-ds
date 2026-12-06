@@ -38,10 +38,13 @@ typedef struct {
 	int selBox;        /* $0CF4: the pause bar's box chosen, 1 to 3 */
 	int page;          /* $0CF5: the first item the bar shows */
 	uint8_t pageItems[3]; /* $0CF6: the items the bar shows */
+	int eggs;          /* $701DF6 (the Super FX's RAM: the battery RAM) / 2: the eggs Yoshi has, 0 to 6 (yi_eggs) */
 } YiState;
 void yi_state(const uint8_t* wram, size_t n, YiState* out);
 /* the pause screen is on the game screen (YI-12): from black to up and back */
 bool yi_pause_screen(const YiState* st);
+/* the eggs Yoshi has (YI-6), from the battery RAM (the Super FX's, where the game keeps them) */
+int yi_eggs(const uint8_t* sram, size_t n);
 /* the PAUSE title's box on the game's picture (YI-12) */
 #define YI_TITLE_X 60
 #define YI_TITLE_Y 16
