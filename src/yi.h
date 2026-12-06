@@ -98,6 +98,7 @@ typedef struct {
 	bool scores;       /* the panel's scores (SCORE), else the levels */
 	int card;          /* the level the card is for, its slot 0 to 9 (-1: none) */
 	int hand;          /* the game's cursor on the panel shown, 0 to 11 (-1: not this world) */
+	int tab;           /* YI-20: the game's cursor on its world tabs, 0 to 5 (-1: not there) */
 	bool start;        /* YI-15: the START plate (the game's world shown, a level under its cursor) */
 } YiView;
 

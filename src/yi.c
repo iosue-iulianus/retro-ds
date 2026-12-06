@@ -26,7 +26,7 @@ void yi_state(const uint8_t* w, size_t n, YiState* o) {
 	o->mode = rd16(w + 0x0118) & 0xFF;
 	/* (the map and its own steps: prepare, fade in, the map, a level's
 	 * progress shown, the score flip; YI-1) */
-	o->map = o->mode >= 0x20 && o->mode <= 0x28;
+	o->map = (o->mode >= 0x20 && o->mode <= 0x28) || o->mode == 0x16; /* ($16: the map fading out at a world's end) */
 	/* (a level: its name and fade in, played, lost, left (its fade out,
 	 * $1E and $1F); the boss rooms and the middle ring's restart. Not its end: the score screen, mode $10 after
 	 * the goal and $31 after a boss, is the game's own count: the logo, YI-1) */
@@ -865,6 +865,16 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 		if (v->hand == 10) hx = SCORE_CX - 12, hy = SCORE_CY - 12;
 		else slot_xy(v->hand, &hx, &hy);
 		hx += y->handDx - PAN_X, hy += y->handDy - PAN_Y;
+		for (int j = 0; j < y->hand.h; ++j)
+			for (int i = 0; i < y->hand.w; ++i) {
+				uint32_t c2 = y->hand.px[j * y->hand.w + i];
+				if ((c2 >> 24) && hx + i >= 0 && hy + j >= 0 && hx + i < pan.w && hy + j < pan.h) pan.px[(hy + j) * pan.w + hx + i] = c2;
+			}
+	}
+	/* YI-20: on a tab, as the game puts it there (the hand's top left 19
+	 * right of the tab's left edge, on the panel's line 21) */
+	if (pan.px && y->hand.px && v->tab >= 0 && v->tab < 6) {
+		int hx = 33 + 32 * v->tab + 19 - PAN_X, hy = 21 - PAN_Y;
 		for (int j = 0; j < y->hand.h; ++j)
 			for (int i = 0; i < y->hand.w; ++i) {
 				uint32_t c2 = y->hand.px[j * y->hand.w + i];

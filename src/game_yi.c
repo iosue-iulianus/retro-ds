@@ -344,7 +344,7 @@ void yi_open(const char* rom) {
 		pthread_cond_signal(&cond);
 		pthread_mutex_unlock(&lock);
 	}
-	view = (YiView) { .chalk = true, .world = 0, .card = -1 };
+	view = (YiView) { .chalk = true, .world = 0, .card = -1, .hand = -1, .tab = -1 };
 	fprintf(stderr, "second screen: drawn by RetroDS (Yoshi's Island's pages)%s\n", yi ? "" : ", the art being made");
 }
 
@@ -435,7 +435,7 @@ void yi_before_frame(uint32_t keys) {
 
 bool yi_map_cover_on(void) {
 	/* (on the map, and while the game comes back to it and animates its panel: YI-14) */
-	return yi_shown() && !pageLevel && coverMade && st.mode >= 0x21 && st.mode <= 0x28;
+	return yi_shown() && !pageLevel && coverMade && ((st.mode >= 0x21 && st.mode <= 0x28) || st.mode == 0x16); /* ($16: the world's end, the map fading out) */
 }
 /* YI-14: over the game's picture (img: where it is on screen s) */
 void yi_draw_map_cover(int s, SDL_Rect img) {
@@ -742,6 +742,7 @@ void yi_tick(void) {
 		else if (m == 0x0D) topMode = TOP_WIPE, flags = YI_WIPE_BOTH; /* (the star after a door or pipe) */
 		else if (m == 0x0E) topMode = TOP_WIPE, flags = YI_WIPE_STEP | YI_WIPE_SMOOTH;
 		else if (m == 0x11) topMode = TOP_WIPE, flags = YI_WIPE_SMOOTH; /* ($12 is the game's brightness fade: dimPage) */
+		else if (!st.level && !st.map) topMode = TOP_LOGO; /* (the logo: a fade out from it keeps it) */
 		else topMode = TOP_PAGE;
 		/* (on the map the game's brightness always: it fades out there into a level; in a level only in its fades: the pause screen darkens the game too) */
 		dimPage = st.map || fadeOut;
@@ -799,9 +800,10 @@ void yi_tick(void) {
 		if (!userWorld && !userCard) view.scores = view.scores; /* (SCORE stays as the player left it) */
 	}
 	view.chalk = strcmp(cfg->yiBackground, "black") != 0;
-	view.hand = st.map && view.world == st.world ? st.cursor : -1;
+	view.hand = st.map && view.world == st.world && !tabHover ? st.cursor : -1;
+	view.tab = st.map && view.world == st.world && tabHover >= 2 ? (tabHover - 2) / 2 : -1; /* YI-20 */
 	/* YI-15: START while the game waits on its map with its cursor on an open level of the world shown */
-	view.start = st.mode == 0x22 && view.world == st.world && st.cursor < 10 && st.open[st.world * 12 + st.cursor];
+	view.start = st.mode == 0x22 && !tabHover && view.world == st.world && st.cursor < 10 && st.open[st.world * 12 + st.cursor];
 	/* YI-14: the cover, from the game's own map picture each frame while
 	 * the game is at full brightness (its scroll's rolls turn as the map
 	 * scrolls); in its fades the last one, as bright as the game */
