@@ -126,6 +126,9 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
  * line on the paper */
 #define YI_COVER_H 106
 void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int lh, uint32_t* out);
+/* YI-17: the game's wipe: each picture row's black reach from the left
+ * (0 to 255; 255: all black), into out (YI_FH entries) */
+void yi_wipe_profile(const uint32_t* fb, int fbW, int h, bool stepOver, uint8_t* out);
 /* The level page (YI-6) */
 void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px);
 

@@ -48,6 +48,11 @@ static SDL_Texture* pageTex[2];
 static bool pageDirty;
 static YiHits hits;
 static bool pageLevel; /* the page up is the level page */
+/* YI-17: the top screen around a level's start and a death, as the game screen */
+enum { TOP_PAGE, TOP_BLACK, TOP_WIPE, TOP_LOGO };
+static int topMode;
+static uint8_t wipe[YI_FH];
+static int fbH = YI_FH;
 static int pressA;     /* YI-15: frames left of the game's A held (START's tap) */
 /* YI-14: the game screen's map without its panel */
 static uint32_t coverPx[YI_FW * YI_COVER_H];
@@ -336,6 +341,7 @@ void yi_close(void) {
 	userWorld = userCard = false;
 	lastStage = prevFileIdx = -1;
 	pressA = 0;
+	topMode = TOP_PAGE;
 }
 
 void yi_textures(void) {
@@ -352,7 +358,7 @@ static int other_screen(void) {
 }
 
 bool yi_shown(void) {
-	return yiOn && yi && pagePx && nScreens == 2 && (st.level || (st.map && yi_has_panels(yi)));
+	return yiOn && yi && pagePx && nScreens == 2 && topMode != TOP_LOGO && (st.level || (st.map && yi_has_panels(yi)));
 }
 
 /* Just before a frame, with its keys (game.c): the game's state for the
@@ -450,6 +456,19 @@ void yi_tick(void) {
 	if (!w || wn < 0x20000) return;
 	yi_state(w, wn, &st);
 	st.eggs = yi_eggs(sr, sn);
+	/* YI-17: the level's name on black: black; the game's wipe in, and out
+	 * at a death: the same wipe over the page; the retry prompt and the
+	 * restarts: the logo (and the fade out after them, $0B, till the
+	 * name) */
+	{
+		int m = st.mode, was = topMode;
+		bool retry = (m >= 0x13 && m <= 0x15) || (m >= 0x33 && m <= 0x36) || (m >= 0x3A && m <= 0x3D);
+		if (retry || (m == 0x0B && was == TOP_LOGO)) topMode = TOP_LOGO;
+		else if (m == 0x0C) topMode = TOP_BLACK;
+		else if (m == 0x0E || m == 0x11 || m == 0x12) topMode = TOP_WIPE;
+		else topMode = TOP_PAGE;
+		if (topMode == TOP_WIPE && emu.fb && emu.w == YI_FW) fbH = emu.h < YI_FH ? emu.h : YI_FH, yi_wipe_profile(emu.fb, emu.w, fbH, m == 0x0E, wipe);
+	}
 	haveFile = yi_file(sr, sn, st.file, &file);
 
 	/* YI-10: the counts as the run goes (the level played, not lost) */
@@ -557,7 +576,20 @@ void draw_yi(int s) {
 			if (pageTex[i]) ui_update_texture(pageTex[i], pagePx, pageW * 4);
 		pageDirty = false;
 	}
+	if (topMode == TOP_BLACK) {
+		ui_fill(s, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Color) { 0, 0, 0, 255 });
+		return;
+	}
 	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Rect) { 0, 0, pageW, pageH });
+	if (topMode == TOP_WIPE) {
+		/* (each of the game's rows: its black's reach, across the page at the same share of its width) */
+		for (int y = 0; y < fbH; ++y) {
+			if (!wipe[y]) continue;
+			int y0 = y * pageH / fbH, y1 = (y + 1) * pageH / fbH;
+			int x1 = wipe[y] >= 255 ? pageW : wipe[y] * pageW / YI_FW;
+			ui_fill(s, (SDL_Rect) { 0, y0, x1, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
+		}
+	}
 	if (liveOn && !pageLevel && hits.panel[2] > 0) {
 		for (int i = 0; i < nViews; ++i) {
 			if (liveTex[i]) continue;

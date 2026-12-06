@@ -1089,6 +1089,9 @@ static int strip_groups(const Yi* y, const YiState* st, Pic g[5]) {
 	for (int i = 0; i < 2; ++i) {
 		int d = i ? s % 10 : s / 10;
 		Pic dg = bar_icon(y, BIG[d][0], BIG[d][1], 188, 16, 22);
+		/* (the strip's white in the 0's and 8's holes too: these digits have no white of their own) */
+		for (int k = 0; dg.px && k < dg.w * dg.h; ++k)
+			if ((dg.px[k] & 0xFFFFFF) == 0xFFFFFF) dg.px[k] = 0;
 		blit(&g[3], &dg, 20 + 16 * i, 1);
 		pic_free(&dg);
 	}
@@ -1269,4 +1272,47 @@ void yi_live_panel(const uint32_t* fb, int fbW, bool chalk, uint32_t* out) {
 	if (q.px && chalk) cut_black(&q);
 	if (q.px) memcpy(out, q.px, (size_t) YI_PAN_W * YI_PAN_H * 4);
 	pic_free(&q);
+}
+
+/* YI-17: the game's wipe (a level's start, a death): for each of the
+ * picture's rows, how far the black reaches in from the left. At a
+ * level's start (stepOver) things standing in the black (the level's
+ * name, its letters a pixel or two apart; Yoshi) are stepped over: colour
+ * with a stretch of 8 black pixels again within 64 is still the black's */
+void yi_wipe_profile(const uint32_t* fb, int fbW, int h, bool stepOver, uint8_t* out) {
+	uint8_t raw[YI_FH] = { 0 };
+	for (int y = 0; y < h && y < YI_FH; ++y) {
+		const uint32_t* row = fb + y * fbW;
+		int x = 0;
+		for (;;) {
+			while (x < YI_FW && !(row[x] & 0xFFFFFF)) ++x; /* (black) */
+			if (x >= YI_FW || !stepOver) break;
+			/* (colour at x: is there 8 black in a row again within 64?) */
+			int next = -1;
+			for (int j = x, run = 0; j < YI_FW && j < x + 64; ++j) {
+				run = (row[j] & 0xFFFFFF) ? 0 : run + 1;
+				if (run >= 8) {
+					next = j - 7;
+					break;
+				}
+			}
+			if (next < 0) break; /* (the level from x) */
+			x = next;
+		}
+		raw[y] = (uint8_t) (x > 255 ? 255 : x);
+	}
+	/* (each row the middle of itself and two either side: a row the level's
+	 * own black lengthens, or a thing in the black shortens, doesn't streak) */
+	for (int y = 0; y < h && y < YI_FH; ++y) {
+		uint8_t v[5];
+		int n = 0;
+		for (int d = -2; d <= 2; ++d)
+			if (y + d >= 0 && y + d < h && y + d < YI_FH) v[n++] = raw[y + d];
+		for (int i = 1; i < n; ++i)
+			for (int j = i; j > 0 && v[j] < v[j - 1]; --j) {
+				uint8_t t = v[j];
+				v[j] = v[j - 1], v[j - 1] = t;
+			}
+		out[y] = v[n / 2];
+	}
 }
