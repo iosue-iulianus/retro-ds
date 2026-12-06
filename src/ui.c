@@ -1616,7 +1616,7 @@ static bool sw_render(int v) {
 	for (int i = 0; i < rv->nOps; ++i) {
 		DrawOp* o = &rv->ops[i];
 		switch (o->kind) {
-		case OP_IMAGE: ui_image(o->screen, o->tex, o->a, o->b, o->mode, o->hasRect ? &o->r : NULL); break;
+		case OP_IMAGE: ui_image_alpha(o->screen, o->tex, o->a, o->b, o->mode, o->hasRect ? &o->r : NULL, o->col.a); break;
 		case OP_PIXELS: ui_image_pixels_at(o->screen, o->tex, o->a, o->b, o->mode, o->d, o->c); break;
 		case OP_FILL: ui_fill(o->screen, o->r, o->col); break;
 		case OP_ROUND: ui_fill_round(o->screen, o->r, o->col, o->a); break;
@@ -1939,21 +1939,30 @@ void ui_image_part(int screen, SDL_Texture* const* texPerView, SDL_Rect src, SDL
 	SDL_RenderCopy(views[s->view].ren, texPerView[s->view], &src, &dst);
 }
 
-void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal) {
+void ui_image_alpha(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal, Uint8 alpha) {
 	RECORD(screen, OP_IMAGE) {
 		rec_tex(o, texPerView);
 		o->a = w, o->b = h;
+		o->col.a = alpha;
 		snprintf(o->mode, sizeof(o->mode), "%s", mode);
 		if (areaLocal) o->r = *areaLocal, o->hasRect = true;
 		return;
 	}
+	if (!alpha) return;
 	Screen* s = &screens[screen];
 	SDL_Rect area = areaLocal ? *areaLocal : (SDL_Rect) { 0, 0, s->rect.w, s->rect.h };
 	area.x += s->rect.x;
 	area.y += s->rect.y;
 	SDL_Rect dst;
 	fit_rect(&area, w, h, mode, &dst);
-	SDL_RenderCopy(views[s->view].ren, texPerView[s->view], NULL, &dst);
+	SDL_Texture* t = texPerView[s->view];
+	if (alpha != 255) SDL_SetTextureAlphaMod(t, alpha);
+	SDL_RenderCopy(views[s->view].ren, t, NULL, &dst);
+	if (alpha != 255) SDL_SetTextureAlphaMod(t, 255);
+}
+
+void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal) {
+	ui_image_alpha(screen, texPerView, w, h, mode, areaLocal, 255);
 }
 
 

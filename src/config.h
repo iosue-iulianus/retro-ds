@@ -93,6 +93,7 @@ typedef struct Config {
 	char sgdbLayout[8];   /* steamgriddb_layout: fill (the hero covers the top screen) | banner (all of it across the top) */
 	char sgdbLogo[12];    /* steamgriddb_logo: where the game's logo goes over it: left | centre | right */
 	char sgdbBrand[8];    /* steamgriddb_brand: RetroDS's own logo over it, at the top left | right */
+	bool sgdbSave;        /* steamgriddb_save: the picture of where the game carries on from over it, bottom right */
 	char sgdbKey[80];     /* steamgriddb_key: the API key, instead of the one entered in Settings (never written by RetroDS) */
 	char esConfigDir[512]; /* EmulationStation's config folder (Settings: RetroDS in EmulationStation) */
 	char assetDir[512]; /* logos etc.; default: the data folder */

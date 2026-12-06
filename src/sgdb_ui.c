@@ -1,7 +1,7 @@
 /* SteamGridDB's picker (issue #37), on the game list's touch screen: Y on
  * the game list. Three tabs: Heroes and Logos (each a grid of SteamGridDB's
- * thumbnails, the one in use marked; the first tile is none, or the usual
- * logo), and Search (SteamGridDB's games by name, for when RetroDS matched
+ * thumbnails, the one in use marked; the first tile is none, or the logo
+ * pulled from the game itself), and Search (SteamGridDB's games by name, for when RetroDS matched
  * the wrong one or none). L and R or a tap switch tabs, the D-pad moves, A
  * or a tap chooses, B or Back closes. */
 #include "sgdb.h"
@@ -414,7 +414,7 @@ void sgdb_picker_draw(int scr) {
 			ui_key(scr, t, px * 3, i == P.sel ? KEY_SEL : KEY_PLAIN);
 			SDL_Rect in = { t.x + px * 2, t.y + px * 2, t.w - px * 4, t.h - px * 4 };
 			if (i == 0) {
-				ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, kind == SGDB_HEROES ? "No art" : "The usual logo", i == P.sel ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
+				ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, kind == SGDB_HEROES ? "No art" : "The ROM's logo", i == P.sel ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
 			} else {
 				if (kind == SGDB_HEROES) ui_fill(scr, in, (SDL_Color) { 0, 0, 0, 255 });
 				draw_thumb(scr, kind, i - 1, in);

@@ -143,6 +143,8 @@ void ui_present_budget(int first, Uint64 frameStart, double budgetMs);
 SDL_Renderer* ui_ren(int screen);
 /* Draws a texture (one per view, indexed by view) letterboxed into a screen area. */
 void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal);
+/* the same, alpha (0-255) over its own (a fade) */
+void ui_image_alpha(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal, Uint8 alpha);
 /* the src part of a texture (its pixels) into dst (screen-local), nearest neighbour */
 void ui_image_part(int screen, SDL_Texture* const* texPerView, SDL_Rect src, SDL_Rect dstLocal);
 /* Pixel-art drawing for the game and map: whole-number prescale (sharp at any

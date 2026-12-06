@@ -33,6 +33,7 @@ void config_defaults(Config* c) {
 	strcpy(c->sgdbLayout, "fill");
 	strcpy(c->sgdbLogo, "left");
 	strcpy(c->sgdbBrand, "left");
+	c->sgdbSave = true;
 	strcpy(c->touchScreen, "second");
 	strcpy(c->topScreen, "auto");
 	strcpy(c->touchMap, "window");
@@ -281,6 +282,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("steamgriddb_layout", sgdbLayout)
 	STR("steamgriddb_logo", sgdbLogo)
 	STR("steamgriddb_brand", sgdbBrand)
+	BOOL("steamgriddb_save", sgdbSave)
 	STR("steamgriddb_key", sgdbKey)
 	STR("input_script", inputScript)
 	return false;
@@ -505,6 +507,7 @@ static const Setting settingsTable[] = {
 	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art and logos from steamgriddb.com on the game list, downloaded with your own API key. Y on the game list picks a game's art." },
 	{ "steamgriddb_layout", "Art layout", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, its sides cut off. Banner: all of it across the top." },
 	{ "steamgriddb_logo", "Logo position", SF_STR, OFFB(sgdbLogo), ARR(chSgdbLogo), 0, 0, 0, NULL, "Where the game's logo goes over the art." },
+	{ "steamgriddb_save", "Save-state picture", SF_BOOL, OFFB(sgdbSave), ARR(chOnOff), 0, 0, 0, NULL, "The picture of where you left off, in the corner of the art." },
 	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "Where RetroDS's own logo goes over the art. Both logos at the top right: the game's goes under it." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "4:3: as on a TV. Pixel Perfect: square pixels at a whole size, the sharpest." },
