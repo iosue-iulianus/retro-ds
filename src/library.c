@@ -1164,7 +1164,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	if (nGames > 0 && sel >= 0) load_thumbs(cfg, sel);
 	if (nGames > 0 && sel >= 0 && sgdb_active(cfg)) {
 		art_update(sel);
-		if (heroPic.path[0]) {
+		if (heroPic.path[0] && (heroPic.loading || art_ready(&heroPic))) { /* (a hero that can't be read: as it was) */
 			draw_preview_art(cfg, scr, sel);
 			return;
 		}

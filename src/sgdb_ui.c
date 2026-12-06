@@ -49,6 +49,10 @@ static struct {
 	bool typing;      /* desktop: the search being typed */
 	bool dialog;      /* Android: the search dialog is up */
 	bool placed[SGDB_KINDS]; /* the cursor put on the one in use, once its list came */
+	/* the game's record (art.cfg), read again only when sgdb.c has news */
+	bool has;
+	int mid, chosen[SGDB_KINDS];
+	char matched[128];
 	unsigned seen;    /* sgdb_generation() last read */
 } P;
 
@@ -77,6 +81,8 @@ static void refresh(void) {
 		}
 	}
 	P.nFound = sgdb_search_get(P.found, 50, &P.foundState);
+	P.has = sgdb_game_of(P.code, &P.mid, P.matched, sizeof(P.matched));
+	for (int k = 0; k < SGDB_KINDS; ++k) P.chosen[k] = sgdb_chosen(P.code, k);
 }
 
 static void start_search(const char* term) {
@@ -210,7 +216,7 @@ static void activate(int i) {
 	}
 	int kind = P.tab;
 	if (i == 0) sgdb_choose(P.code, kind, -1);
-	else if (i - 1 < P.nArt[kind] && P.art[kind][i - 1].id != sgdb_chosen(P.code, kind)) sgdb_choose(P.code, kind, P.art[kind][i - 1].id);
+	else if (i - 1 < P.nArt[kind] && P.art[kind][i - 1].id != P.chosen[kind]) sgdb_choose(P.code, kind, P.art[kind][i - 1].id);
 }
 
 bool sgdb_picker_input(int ls) {
@@ -256,7 +262,7 @@ bool sgdb_picker_input(int ls) {
 	if (P.tab != TAB_SEARCH && !P.placed[P.tab] && P.artState[P.tab] == SGDB_READY) {
 		/* (the list came: the cursor on the one in use) */
 		P.placed[P.tab] = true;
-		int chosen = sgdb_chosen(P.code, P.tab);
+		int chosen = P.chosen[P.tab];
 		for (int i = 0; i < P.nArt[P.tab]; ++i)
 			if (P.art[P.tab][i].id == chosen) P.sel = i + 1;
 		keep_visible(&g);
@@ -342,10 +348,11 @@ void sgdb_picker_draw(int scr) {
 	SDL_Color text = ui_theme_light() ? ui_key_ink() : C_TEXT;
 
 	/* the heading: the game, and the SteamGridDB game it's matched to */
-	char line[400], matched[128];
-	int mid;
-	bool has = sgdb_game_of(P.code, &mid, matched, sizeof(matched));
-	if (has) snprintf(line, sizeof(line), tr("SteamGridDB: %s"), matched);
+	if (sgdb_generation() != P.seen) P.seen = sgdb_generation(), refresh();
+	char line[400];
+	bool has = P.has;
+	int mid = P.mid;
+	if (has) snprintf(line, sizeof(line), tr("SteamGridDB: %s"), P.matched);
 	else snprintf(line, sizeof(line), "%s", tr("Not matched on SteamGridDB yet"));
 	int rw = SDL_min(ui_font_width(TF_BODY, px * 4, line), g.head.w / 2);
 	char fitted[400];
@@ -399,7 +406,7 @@ void sgdb_picker_draw(int scr) {
 		else if (P.foundState == SGDB_READY && !P.nFound) status = N_("Nothing found by that name.");
 		else if (P.foundState == SGDB_READY) status = N_("Choose the game: its art is looked up again.");
 	} else {
-		int kind = P.tab, chosen = sgdb_chosen(P.code, kind);
+		int kind = P.tab, chosen = P.chosen[kind];
 		for (int i = 0; i < n; ++i) {
 			SDL_Rect t = item_rect(&g, i);
 			if (t.y + t.h < g.content.y || t.y > g.content.y + g.content.h) continue;

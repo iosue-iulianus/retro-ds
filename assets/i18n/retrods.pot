@@ -403,7 +403,7 @@ msgstr ""
 msgid "Art and logos from steamgriddb.com on the game list, downloaded with your own API key. Y on the game list picks a game's art."
 msgstr ""
 
-#: src/sgdb_ui.c:437
+#: src/sgdb_ui.c:444
 msgid "Art from SteamGridDB (steamgriddb.com), by its contributors."
 msgstr ""
 
@@ -524,7 +524,7 @@ msgstr ""
 msgid "Buttons mapped"
 msgstr ""
 
-#: src/sgdb_ui.c:434
+#: src/sgdb_ui.c:441
 #, c-format
 msgid "By %s, from SteamGridDB (steamgriddb.com)"
 msgstr ""
@@ -601,7 +601,7 @@ msgstr ""
 msgid "Choose save folder"
 msgstr ""
 
-#: src/sgdb_ui.c:400
+#: src/sgdb_ui.c:407
 msgid "Choose the game: its art is looked up again."
 msgstr ""
 
@@ -826,7 +826,7 @@ msgstr ""
 msgid "Downloading"
 msgstr ""
 
-#: src/sgdb_ui.c:432
+#: src/sgdb_ui.c:439
 msgid "Downloading..."
 msgstr ""
 
@@ -1007,7 +1007,7 @@ msgstr ""
 msgid "Held upright: the two screens one above the other. Either way up."
 msgstr ""
 
-#: src/sgdb_ui.c:357
+#: src/sgdb_ui.c:364
 msgid "Heroes"
 msgstr ""
 
@@ -1084,7 +1084,7 @@ msgstr ""
 msgid "In retrods.cfg"
 msgstr ""
 
-#: src/sgdb_ui.c:390 src/sgdb_ui.c:394 src/sgdb_ui.c:417 src/sgdb_ui.c:421
+#: src/sgdb_ui.c:397 src/sgdb_ui.c:401 src/sgdb_ui.c:424 src/sgdb_ui.c:428
 msgid "In use"
 msgstr ""
 
@@ -1264,7 +1264,7 @@ msgstr ""
 msgid "Logo position"
 msgstr ""
 
-#: src/sgdb_ui.c:357
+#: src/sgdb_ui.c:364
 msgid "Logos"
 msgstr ""
 
@@ -1272,7 +1272,7 @@ msgstr ""
 msgid "Look"
 msgstr ""
 
-#: src/sgdb_ui.c:425
+#: src/sgdb_ui.c:432
 msgid "Looking on SteamGridDB..."
 msgstr ""
 
@@ -1344,7 +1344,7 @@ msgstr ""
 msgid "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later"
 msgstr ""
 
-#: src/sgdb_ui.c:187
+#: src/sgdb_ui.c:193
 msgid "Name"
 msgstr ""
 
@@ -1365,7 +1365,7 @@ msgstr ""
 msgid "No answer from SteamGridDB: is the device online?"
 msgstr ""
 
-#: src/sgdb_ui.c:410
+#: src/sgdb_ui.c:417
 msgid "No art"
 msgstr ""
 
@@ -1397,11 +1397,11 @@ msgstr ""
 msgid "No games found"
 msgstr ""
 
-#: src/sgdb_ui.c:427
+#: src/sgdb_ui.c:434
 msgid "No heroes for this game on SteamGridDB."
 msgstr ""
 
-#: src/sgdb_ui.c:427
+#: src/sgdb_ui.c:434
 msgid "No logos for this game on SteamGridDB."
 msgstr ""
 
@@ -1433,11 +1433,11 @@ msgstr ""
 msgid "Not in the folder any more: it's left out"
 msgstr ""
 
-#: src/sgdb_ui.c:349
+#: src/sgdb_ui.c:356
 msgid "Not matched on SteamGridDB yet"
 msgstr ""
 
-#: src/sgdb_ui.c:424
+#: src/sgdb_ui.c:431
 msgid "Not matched on SteamGridDB: find the game on the Search tab."
 msgstr ""
 
@@ -1453,7 +1453,7 @@ msgstr ""
 msgid "Nothing"
 msgstr ""
 
-#: src/sgdb_ui.c:399
+#: src/sgdb_ui.c:406
 msgid "Nothing found by that name."
 msgstr ""
 
@@ -2107,24 +2107,24 @@ msgstr ""
 msgid "Sea"
 msgstr ""
 
-#: src/sgdb_ui.c:357
+#: src/sgdb_ui.c:364
 msgid "Search"
 msgstr ""
 
-#: src/sgdb_ui.c:187
+#: src/sgdb_ui.c:193
 msgid "Search SteamGridDB"
 msgstr ""
 
-#: src/sgdb_ui.c:380
+#: src/sgdb_ui.c:387
 msgid "Search SteamGridDB..."
 msgstr ""
 
-#: src/sgdb_ui.c:379
+#: src/sgdb_ui.c:386
 #, c-format
 msgid "Search: %s"
 msgstr ""
 
-#: src/sgdb_ui.c:397
+#: src/sgdb_ui.c:404
 msgid "Searching..."
 msgstr ""
 
@@ -2447,7 +2447,7 @@ msgstr ""
 msgid "SteamGridDB didn't accept the API key."
 msgstr ""
 
-#: src/sgdb_ui.c:426
+#: src/sgdb_ui.c:433
 msgid "SteamGridDB didn't answer."
 msgstr ""
 
@@ -2455,7 +2455,7 @@ msgstr ""
 msgid "SteamGridDB key"
 msgstr ""
 
-#: src/sgdb_ui.c:348
+#: src/sgdb_ui.c:355
 #, c-format
 msgid "SteamGridDB: %s"
 msgstr ""
@@ -2591,7 +2591,7 @@ msgstr ""
 msgid "the game"
 msgstr ""
 
-#: src/sgdb_ui.c:187
+#: src/sgdb_ui.c:193
 msgid "The game's name, as SteamGridDB knows it."
 msgstr ""
 
@@ -2652,7 +2652,7 @@ msgstr ""
 msgid "the right shoulder button"
 msgstr ""
 
-#: src/sgdb_ui.c:398
+#: src/sgdb_ui.c:405
 msgid "The search didn't work."
 msgstr ""
 
@@ -2676,7 +2676,7 @@ msgstr ""
 msgid "the top face button"
 msgstr ""
 
-#: src/sgdb_ui.c:410
+#: src/sgdb_ui.c:417
 msgid "The usual logo"
 msgstr ""
 
@@ -2753,7 +2753,7 @@ msgstr ""
 msgid "Turns this ROM into another official release: %s"
 msgstr ""
 
-#: src/sgdb_ui.c:396
+#: src/sgdb_ui.c:403
 msgid "Type the name, then Enter (Escape: never mind)."
 msgstr ""
 

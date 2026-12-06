@@ -87,7 +87,7 @@ void sgdb_init(const Config* cfg) {
 		FILE* f = fopen(path, "r");
 		while (f && fgets(line, sizeof(line), f)) {
 			line[strcspn(line, "\r\n")] = 0;
-			if (!strncmp(line, "key = ", 6) && key_ok(line + 6)) snprintf(key, sizeof(key), "%s", line + 6);
+			if (!strncmp(line, "key = ", 6) && key_ok(line + 6)) snprintf(key, sizeof(key), "%.79s", line + 6);
 		}
 		if (f) fclose(f);
 		memset(line, 0, sizeof(line));
@@ -338,13 +338,13 @@ static bool js_item(Js* j, Item* it) {
 		} else {
 			if (!js_scalar(j, v, sizeof(v))) return false;
 			if (!strcmp(k, "id")) it->id = atoi(v);
-			else if (!strcmp(k, "name")) snprintf(it->name, sizeof(it->name), "%s", v);
+			else if (!strcmp(k, "name")) snprintf(it->name, sizeof(it->name), "%.127s", v);
 			else if (!strcmp(k, "url")) snprintf(it->url, sizeof(it->url), "%s", v);
 			else if (!strcmp(k, "thumb")) snprintf(it->thumb, sizeof(it->thumb), "%s", v);
 			else if (!strcmp(k, "width")) it->w = atoi(v);
 			else if (!strcmp(k, "height")) it->h = atoi(v);
-			else if (!strcmp(k, "style")) snprintf(it->style, sizeof(it->style), "%s", v);
-			else if (!strcmp(k, "mime")) snprintf(it->mime, sizeof(it->mime), "%s", v);
+			else if (!strcmp(k, "style")) snprintf(it->style, sizeof(it->style), "%.15s", v);
+			else if (!strcmp(k, "mime")) snprintf(it->mime, sizeof(it->mime), "%.23s", v);
 			else if (!strcmp(k, "verified")) it->verified = !strcmp(v, "true");
 			else if (!strcmp(k, "release_date")) {
 				time_t t = (time_t) atoll(v);
@@ -421,7 +421,7 @@ static bool rec_read(const char* code, Rec* r) {
 	while (fgets(line, sizeof(line), f)) {
 		line[strcspn(line, "\r\n")] = 0;
 		if (!strncmp(line, "game = ", 7)) r->game = atoi(line + 7);
-		else if (!strncmp(line, "name = ", 7)) snprintf(r->name, sizeof(r->name), "%s", line + 7);
+		else if (!strncmp(line, "name = ", 7)) snprintf(r->name, sizeof(r->name), "%.127s", line + 7);
 		else if (!strncmp(line, "hero = ", 7)) r->pick[SGDB_HEROES] = atoi(line + 7);
 		else if (!strncmp(line, "logo = ", 7)) r->pick[SGDB_LOGOS] = atoi(line + 7);
 		else if (!strncmp(line, "tried = ", 8)) r->tried = atoll(line + 8);
@@ -725,7 +725,7 @@ static void job_list(const Job* j, unsigned seq) {
 		char err[200];
 		bool ok = stat(path, &st) == 0 || http_request(url, UA, NULL, 30, path, NULL, NULL, err, sizeof(err), NULL) / 100 == 2;
 		pthread_mutex_lock(&L);
-		if (ok && seq == listSeq && i < nList[j->what]) snprintf(lists[j->what][i].pub.thumb, sizeof(lists[j->what][i].pub.thumb), "%s", path);
+		if (ok && seq == listSeq && i < nList[j->what]) snprintf(lists[j->what][i].pub.thumb, sizeof(lists[j->what][i].pub.thumb), "%.1099s", path);
 		pthread_mutex_unlock(&L);
 		bump();
 	}
@@ -750,7 +750,7 @@ static void job_setgame(const Job* j) {
 	memset(&r, 0, sizeof(r));
 	r.game = j->id;
 	r.tried = (long long) time(NULL);
-	snprintf(r.name, sizeof(r.name), "%s", j->text);
+	snprintf(r.name, sizeof(r.name), "%.127s", j->text);
 	char f[1300];
 	for (int k = 0; k < SGDB_KINDS; ++k)
 		if (art_file(j->code, k, f, sizeof(f))) unlink(f);
