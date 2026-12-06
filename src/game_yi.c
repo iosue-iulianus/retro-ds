@@ -881,7 +881,9 @@ void yi_tick(void) {
 					uint32_t c = 0xFF000000u;
 					if (L >= YI_FW || x < L || x > R) c = 0xFF000000u;
 					else if (live && (x < ls || x > rs)) {
-						coverPx[yy * YI_FW + x] = src[x] | 0xFF000000u;
+						/* (inside the open cover's roll moved in: its ragged top kept) */
+						uint32_t cb = coverBase[yy * YI_FW + (x < ls ? x - L : x + (YI_FW - 1 - R))];
+						coverPx[yy * YI_FW + x] = (cb & 0xFFFFFF) ? src[x] | 0xFF000000u : 0xFF000000u;
 						continue;
 					} else if (!live && (x < L + 25 || x > R - 24))
 						c = coverBase[yy * YI_FW + (x < L + 25 ? x - L : x + (YI_FW - 1 - R))];
