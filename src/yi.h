@@ -63,6 +63,9 @@ bool yi_file(const uint8_t* sram, size_t n, int f, YiFile* out);
  * game didn't get where it should (a new file, another ROM) */
 /* the art run's battery save: every world open, the items, written to path */
 bool yi_art_save(const char* path);
+/* YI-13: the title's logo, RGBA (malloc'd), from two runs on free core
+ * copies; NULL if not made */
+uint8_t* yi_title_logo(const char* rom, int* w, int* h, volatile bool* cancel);
 /* the glyph plates: YI_GLYPH_PLATES pictures of YI_FH lines */
 bool yi_run_glyphs(Emu* e, uint32_t* out);
 /* the player's world panels: for each world the game has opened, its panel
@@ -106,10 +109,11 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
                       uint32_t* px, YiHits* hits);
 /* YI-14: the game screen's map without its panel: the picture's top
  * YI_COVER_H lines made from the game's own (fb, 256 wide): black, the
- * paper scroll carried up, the paper where the panel was. *logo: where the
- * game's logo goes, on the picture */
+ * scroll's rolls carried up under where the panel was, the paper between
+ * them, and the logo (YI-13's, RGBA, lw x lh; NULL: none) without its top
+ * line on the paper */
 #define YI_COVER_H 106
-void yi_map_cover(const uint32_t* fb, int fbW, uint32_t* out, int logo[4]);
+void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int lh, uint32_t* out);
 /* The level page (YI-6) */
 void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px);
 

@@ -116,9 +116,9 @@ static bool to_map(Emu* e, int f) {
 	return !emu_cancelled(e) && mode_of(e) == 0x22;
 }
 
-bool yi_art_save(const char* path) {
-	uint8_t* d = calloc(0x8000, 1);
-	if (!d) return false;
+/* the art run's battery RAM (32 KB) */
+static void art_sram(uint8_t* d) {
+	memset(d, 0, 0x8000);
 	uint8_t f[104] = { 0 };
 	f[0] = 3, f[2] = 4; /* (3 lives; the game on 1-5: the cursor's there) */
 	for (int w = 0; w < 6; ++w) {
@@ -129,11 +129,96 @@ bool yi_art_save(const char* path) {
 	memcpy(d + BACKUP_AT[0], f, 104);
 	int s = file_sum(f);
 	d[0x7E70] = d[0x7E76] = (uint8_t) s, d[0x7E71] = d[0x7E77] = (uint8_t) (s >> 8);
+}
+
+bool yi_art_save(const char* path) {
+	uint8_t* d = malloc(0x8000);
+	if (!d) return false;
+	art_sram(d);
 	FILE* o = fopen(path, "wb");
 	bool ok = o && fwrite(d, 1, 0x8000, o) == 0x8000;
 	if (o) ok = fclose(o) == 0 && ok;
 	free(d);
 	return ok;
+}
+
+/* YI-13: the title's logo. The title's sky is day from an empty battery
+ * RAM and night from one with the game's progress; the logo is the same
+ * on both, the sky and clouds behind it aren't: the logo is what the two
+ * pictures share (the bits of cloud in front of the letters' feet come
+ * back too). From power on, Start past "Nintendo presents", the frame
+ * 604 (the title's colours still). Pieces under 20 pixels on their own,
+ * where the skies happen to match, are left out. */
+#define LOGO_X 30
+#define LOGO_Y 15
+#define LOGO_W 186
+#define LOGO_H 60
+static bool title_frame(const char* rom, bool night, uint32_t* out, volatile bool* cancel) {
+	Emu e = { 0 };
+	if (!emu_open(&e, rom, NULL, false)) return false;
+	e.cancel = cancel;
+	size_t sn = 0;
+	uint8_t* sr = emu_memory(&e, EMU_MEM_SRAM, &sn);
+	bool ok = sr && sn >= 0x8000;
+	if (ok) {
+		memset(sr, 0, sn);
+		if (night) {
+			/* (a file last played in World 6: its night sky; all at 100 is
+			 * day with six stars) */
+			uint8_t f[104] = { 0 };
+			f[0] = 3, f[2] = 0x46, f[3] = 0x80 | 100;
+			for (int w = 0; w < 6; ++w) f[3 + w * 12 + 10] = f[3 + w * 12 + 11] = 0x80;
+			memcpy(sr + FILE_AT[0], f, 104);
+			memcpy(sr + BACKUP_AT[0], f, 104);
+			int sum = file_sum(f);
+			sr[0x7E70] = sr[0x7E76] = (uint8_t) sum, sr[0x7E71] = sr[0x7E77] = (uint8_t) (sum >> 8);
+		}
+		wait(&e, 400);
+		for (int i = 0; i < 4; ++i) emu_frame_blind(&e, K_START);
+		ok = wait_shot(&e, 200, out, YI_FH);
+	}
+	emu_close(&e);
+	return ok;
+}
+uint8_t* yi_title_logo(const char* rom, int* w, int* h, volatile bool* cancel) {
+	size_t n = (size_t) YI_FW * YI_FH;
+	uint32_t* day = malloc(n * 4), *night = malloc(n * 4);
+	uint8_t* rgba = calloc((size_t) LOGO_W * LOGO_H, 4);
+	bool ok = day && night && rgba && title_frame(rom, false, day, cancel) && title_frame(rom, true, night, cancel);
+	for (int y = 0; ok && y < LOGO_H; ++y) {
+		for (int x = 0; x < LOGO_W; ++x) {
+			uint32_t a = day[(LOGO_Y + y) * YI_FW + LOGO_X + x];
+			if (a != night[(LOGO_Y + y) * YI_FW + LOGO_X + x]) continue;
+			uint8_t* o = rgba + (y * LOGO_W + x) * 4;
+			o[0] = a & 0xFF, o[1] = (a >> 8) & 0xFF, o[2] = (a >> 16) & 0xFF, o[3] = 255;
+		}
+	}
+	/* (specks: pieces under 20 pixels) */
+	int* todo = ok ? malloc(sizeof(int) * LOGO_W * LOGO_H) : NULL;
+	uint8_t* seen = ok ? calloc(LOGO_W * LOGO_H, 1) : NULL;
+	for (int i0 = 0; todo && seen && i0 < LOGO_W * LOGO_H; ++i0) {
+		if (!rgba[i0 * 4 + 3] || seen[i0]) continue;
+		int k = 0, head = 0;
+		todo[k++] = i0, seen[i0] = 1;
+		while (head < k) {
+			int i = todo[head++], x = i % LOGO_W, y = i / LOGO_W;
+			for (int dy = -1; dy <= 1; ++dy)
+				for (int dx = -1; dx <= 1; ++dx) {
+					int nx = x + dx, ny = y + dy, j = ny * LOGO_W + nx;
+					if (nx < 0 || ny < 0 || nx >= LOGO_W || ny >= LOGO_H || seen[j] || !rgba[j * 4 + 3]) continue;
+					seen[j] = 1, todo[k++] = j;
+				}
+		}
+		if (k < 20)
+			for (int t = 0; t < k; ++t) rgba[todo[t] * 4 + 3] = 0;
+	}
+	free(todo), free(seen), free(day), free(night);
+	if (!ok) {
+		free(rgba);
+		return NULL;
+	}
+	*w = LOGO_W, *h = LOGO_H;
+	return rgba;
 }
 
 /* the pause screens' numbers (stars x 10, red coins, flowers, lives,
@@ -1001,35 +1086,79 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 }
 
 /* ---- YI-14: the game screen's map without the panel */
-void yi_map_cover(const uint32_t* fb, int fbW, uint32_t* out, int logo[4]) {
+void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int lh, uint32_t* out) {
 	const int PB = YI_COVER_H - 2; /* (the panel's bottom: the map below it is the game's) */
-	const int UP = 11;              /* the scroll carried up, for the logo's room */
 	const int TOP = 51;             /* the game's rolls' tops */
 	for (int i = 0; i < YI_FW * YI_COVER_H; ++i) out[i] = BLACK;
-	/* the paper: the rolls' lighter colour, as the map's own paper */
+	/* the paper: the rolls' lightest colour, as the map's own paper */
 	uint32_t paper = fb[150 * fbW + 8];
-	{
-		int best = 0;
-		for (int yy = 120; yy < 190; ++yy) {
-			for (int x = 2; x < 16; ++x) {
-				uint32_t c = fb[yy * fbW + x];
-				int lum = (int) (c & 0xFF) + (int) ((c >> 8) & 0xFF) + (int) ((c >> 16) & 0xFF);
-				if (lum > best) best = lum, paper = c;
-			}
+	int best = 0;
+	for (int yy = 120; yy < 190; ++yy) {
+		for (int x = 2; x < 16; ++x) {
+			uint32_t c = fb[yy * fbW + x];
+			int lum = (int) (c & 0xFF) + (int) ((c >> 8) & 0xFF) + (int) ((c >> 16) & 0xFF);
+			if (lum > best) best = lum, paper = c;
 		}
 	}
-	for (int yy = TOP - UP; yy <= PB; ++yy) {
+	for (int yy = TOP - 8; yy <= PB; ++yy) {
 		for (int x = 0; x < YI_FW; ++x) {
-			bool roll = x < 27 || x >= 229;
 			uint32_t c;
-			if (!roll) c = yy >= TOP - UP + 2 ? paper : BLACK;
-			else if ((x < 17 || x >= 240) && yy + UP <= TOP + 6) c = fb[(yy + UP) * fbW + x]; /* (the rolls' rounded tops, moved up) */
-			else c = fb[(yy + 64) * fbW + x];  /* (the rolls' own rows, from below) */
-			if (roll && x >= 17 && x < 240 && yy + UP < TOP + 3) c = (x < 128 ? fb[(yy + UP) * fbW + 16] : fb[(yy + UP) * fbW + 240]) == BLACK ? BLACK : c;
+			if (x < 17 || x >= 240) c = fb[yy * fbW + x];       /* (the rolls the game shows beside the panel) */
+			else if (x < 25 || x >= 231) { /* (the rolls end at 24 and start at 231: the map between) */
+				/* (under the panel: the rolls' own rows from below, where the
+				 * visible roll beside it has begun) */
+				bool begun = fb[yy * fbW + (x < 128 ? 16 : 240)] != BLACK || yy > TOP + 6;
+				c = begun ? fb[(yy + 64) * fbW + x] : BLACK;
+			} else c = yy >= TOP + 2 ? paper : BLACK;
 			out[yy * YI_FW + x] = c;
 		}
 	}
-	/* (the map's own top row: from the game's picture) */
 	for (int yy = PB + 1; yy < YI_COVER_H; ++yy) memcpy(out + yy * YI_FW, fb + yy * fbW, YI_FW * 4);
-	logo[0] = 30, logo[1] = TOP - UP + 3, logo[2] = 196, logo[3] = PB - (TOP - UP + 3);
+	if (!logo) return;
+	/* the logo without its top line (SUPER MARIO WORLD 2 and the R): cut
+	 * at the narrowest row between the lines (YOSHI'S ISLAND's Y and S reach
+	 * up beside its bottom), then the bits under 30 pixels left on their
+	 * own below the cut (the line's feet, the R's) */
+	int n = lw * lh, cut = 0, fewest = lw + 1;
+	for (int yy = 8; yy < 26 && yy < lh; ++yy) {
+		int c = 0;
+		for (int x = 0; x < lw; ++x) c += logo[(yy * lw + x) * 4 + 3] != 0;
+		if (c < fewest) fewest = c, cut = yy;
+	}
+	uint8_t* keep = calloc((size_t) n, 1);
+	int* todo = malloc(sizeof(int) * (size_t) n);
+	int y0 = lh, y1 = 0;
+	for (int i0 = cut * lw; keep && todo && i0 < n; ++i0) {
+		if (!logo[i0 * 4 + 3] || keep[i0]) continue;
+		int k = 0, head = 0, minY = lh, maxY = 0;
+		todo[k++] = i0, keep[i0] = 1;
+		while (head < k) {
+			int i = todo[head++], x = i % lw, yy = i / lw;
+			minY = yy < minY ? yy : minY, maxY = yy > maxY ? yy : maxY;
+			for (int dy = -1; dy <= 1; ++dy)
+				for (int ddx = -1; ddx <= 1; ++ddx) {
+					int nx = x + ddx, ny = yy + dy, j = ny * lw + nx;
+					if (nx < 0 || ny < cut || nx >= lw || ny >= lh || keep[j] || !logo[j * 4 + 3]) continue;
+					keep[j] = 1, todo[k++] = j;
+				}
+		}
+		if (k < 30)
+			for (int t = 0; t < k; ++t) keep[todo[t]] = 2;
+		else
+			y0 = minY < y0 ? minY : y0, y1 = maxY + 1 > y1 ? maxY + 1 : y1;
+	}
+	free(todo);
+	if (!keep || y1 <= y0) {
+		free(keep);
+		return;
+	}
+	int ph = PB - (TOP + 2), dx = (YI_FW - lw) / 2, dy = TOP + 2 + (ph - (y1 - y0)) / 2;
+	for (int yy = y0; yy < y1; ++yy) {
+		for (int x = 0; x < lw; ++x) {
+			const uint8_t* q = logo + (yy * lw + x) * 4;
+			int oy = dy + yy - y0, ox = dx + x;
+			if (q[3] && keep[yy * lw + x] == 1 && oy >= 0 && oy < YI_COVER_H && ox >= 0 && ox < YI_FW) out[oy * YI_FW + ox] = 0xFF000000u | (uint32_t) q[2] << 16 | (uint32_t) q[1] << 8 | q[0];
+		}
+	}
+	free(keep);
 }

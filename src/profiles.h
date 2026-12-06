@@ -181,8 +181,6 @@ typedef struct MapProfile {
 		 * transparent, but for a pixel's outline next to the logo */
 		bool trimBlack;
 		bool cutOut;     /* the logo cut out of its picture: a fill from the box's edges over all but the outlines' dark pixels made black (a title whose layers can't be switched off: SMW-13) */
-		bool cutNoBottom; /* cutOut's fill not started from the box's bottom edge (a logo standing on clouds as white as its own insides: Yoshi's Island) */
-		bool noSave;      /* the battery RAM emptied before the run: bsnes keeps a copy of each copy's last game's, and a save's progress can change the title (Yoshi's Island's night sky) */
 		/* a second picture taken the frame after the logo's: with dropPoke
 		 * (as pokeAddr) written, the pixels inside dropRects (x0, y0, x1,
 		 * y1; up to 4, the first with x1 0 ends the list) kept, the rest
