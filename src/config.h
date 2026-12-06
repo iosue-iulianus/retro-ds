@@ -87,6 +87,12 @@ typedef struct Config {
 	char cheatDir[1024]; /* RetroArch .cht folders, ':'-separated (searched two levels deep) */
 	char patchDir[1024]; /* patches, a folder per game in it (GEN-9); default: <assetDir>/patches */
 	char libraryView[8]; /* game list: "list" (names) or "grid" (logos) */
+	/* SteamGridDB (issue #37): the game list's art from steamgriddb.com, with
+	 * the player's own API key (sgdb.c); off by default */
+	bool sgdbOn;          /* steamgriddb */
+	char sgdbLayout[8];   /* steamgriddb_layout: fill (the hero covers the top screen) | banner (all of it across the top) */
+	char sgdbLogo[12];    /* steamgriddb_logo: where the game's logo goes over it: left | centre | right */
+	char sgdbKey[80];     /* steamgriddb_key: the API key, instead of the one entered in Settings (never written by RetroDS) */
 	char esConfigDir[512]; /* EmulationStation's config folder (Settings: RetroDS in EmulationStation) */
 	char assetDir[512]; /* logos etc.; default: the data folder */
 	char logoFolder[512]; /* scraped logos, found by the ROM's file name (GEN-11); empty: none */
