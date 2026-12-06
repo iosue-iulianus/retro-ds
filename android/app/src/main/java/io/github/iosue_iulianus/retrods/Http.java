@@ -12,8 +12,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * HTTP for RetroAchievements (src/ra.c) and updates (src/update.c through
- * src/http.c), via android.c, called from the native side's background
+ * HTTP for RetroAchievements (src/ra.c), updates (src/update.c through
+ * src/http.c) and SteamGridDB (src/sgdb.c), via android.c, called from the native side's background
  * threads: Android has no curl, and this way HTTPS uses the system's
  * certificates.
  */
@@ -27,11 +27,13 @@ final class Http {
     }
 
     /**
-     * One request. post null: GET. outPath non-null: the body goes to that
-     * file (written whole or not at all) and null is returned. status[0]
-     * gets the HTTP status, or -1 when there was no answer.
+     * One request. post null: GET. headers: null or "Name: value" lines,
+     * each ending in a newline (an API key among them: never logged).
+     * outPath non-null: the body goes to that file (written whole or not at
+     * all) and null is returned. status[0] gets the HTTP status, or -1 when
+     * there was no answer.
      */
-    static byte[] request(String url, String contentType, byte[] post, String userAgent, String outPath, int[] status) {
+    static byte[] request(String url, String contentType, byte[] post, String userAgent, String headers, String outPath, int[] status) {
         status[0] = -1;
         HttpURLConnection c = null;
         try {
@@ -41,6 +43,12 @@ final class Http {
             c.setInstanceFollowRedirects(true);
             c.setUseCaches(false);
             if (userAgent != null) c.setRequestProperty("User-Agent", userAgent);
+            if (headers != null) {
+                for (String line : headers.split("\n")) {
+                    int colon = line.indexOf(':');
+                    if (colon > 0) c.setRequestProperty(line.substring(0, colon).trim(), line.substring(colon + 1).trim());
+                }
+            }
             if (post != null) {
                 c.setDoOutput(true);
                 c.setRequestMethod("POST");

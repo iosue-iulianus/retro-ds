@@ -46,12 +46,13 @@ bool android_pick_folder(void);
 /* 1: a folder was picked (its path in out), -1: cancelled, 0: no answer yet. */
 int android_take_picked_folder(char* out, size_t size);
 
-/* RetroAchievements: an HTTP request through Java (Http.java), from any
- * thread. post NULL: GET. outPath: download to that file (body unused).
- * Returns the HTTP status, or -1 if there was no answer; *body is
- * malloc'd and 0-terminated. */
-int android_http(const char* url, const char* contentType, const char* post, const char* userAgent, const char* outPath,
-                 char** body, size_t* len);
+/* An HTTP request through Java (Http.java), from any thread
+ * (RetroAchievements, updates, SteamGridDB). post NULL: GET. headers: NULL
+ * or "Name: value" lines, each ending in a newline (never logged). outPath:
+ * download to that file (body unused). Returns the HTTP status, or -1 if
+ * there was no answer; *body is malloc'd and 0-terminated. */
+int android_http(const char* url, const char* contentType, const char* post, const char* userAgent, const char* headers,
+                 const char* outPath, char** body, size_t* len);
 /* Updates: stops (true) a download to a file, or lets the next one run. */
 void android_http_cancel(bool on);
 /* Tells Android's media store about a picture or video just written (any

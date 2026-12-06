@@ -334,7 +334,7 @@ void android_perf_report(int64_t workNs) {
 	if (hintSession && workNs > 0) hintReport(hintSession, workNs);
 }
 
-/* ------------------------------------------------------------- HTTP (RetroAchievements, updates) */
+/* ------------------------------------------------------------- HTTP (RetroAchievements, updates, SteamGridDB) */
 
 static jclass httpClass;
 static jmethodID httpRequest;
@@ -349,7 +349,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
 	if (c) {
 		httpClass = (*env)->NewGlobalRef(env, c);
 		httpRequest = (*env)->GetStaticMethodID(env, c, "request",
-		                                        "(Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;[I)[B");
+		                                        "(Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Ljava/lang/String;Ljava/lang/String;[I)[B");
 		if (!(*env)->ExceptionCheck(env)) httpCancel = (*env)->GetStaticFieldID(env, c, "cancelDownloads", "Z");
 		(*env)->DeleteLocalRef(env, c);
 	}
@@ -358,8 +358,8 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
 	return JNI_VERSION_1_6;
 }
 
-int android_http(const char* url, const char* contentType, const char* post, const char* userAgent, const char* outPath,
-                 char** body, size_t* len) {
+int android_http(const char* url, const char* contentType, const char* post, const char* userAgent, const char* headers,
+                 const char* outPath, char** body, size_t* len) {
 	if (body) *body = NULL;
 	if (len) *len = 0;
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv(); /* attaches this thread if needed */
@@ -372,6 +372,7 @@ int android_http(const char* url, const char* contentType, const char* post, con
 	jstring jtype = contentType ? (*env)->NewStringUTF(env, contentType) : NULL;
 	jstring jua = userAgent ? (*env)->NewStringUTF(env, userAgent) : NULL;
 	jstring jout = outPath ? (*env)->NewStringUTF(env, outPath) : NULL;
+	jstring jhdr = headers ? (*env)->NewStringUTF(env, headers) : NULL;
 	jbyteArray jpost = NULL;
 	if (post) {
 		jsize n = (jsize) strlen(post);
@@ -381,7 +382,7 @@ int android_http(const char* url, const char* contentType, const char* post, con
 	jintArray jstatus = (*env)->NewIntArray(env, 1);
 	int code = -1;
 	if (jurl && jstatus) {
-		jbyteArray res = (jbyteArray) (*env)->CallStaticObjectMethod(env, httpClass, httpRequest, jurl, jtype, jpost, jua, jout, jstatus);
+		jbyteArray res = (jbyteArray) (*env)->CallStaticObjectMethod(env, httpClass, httpRequest, jurl, jtype, jpost, jua, jhdr, jout, jstatus);
 		if ((*env)->ExceptionCheck(env)) {
 			(*env)->ExceptionClear(env);
 		} else {

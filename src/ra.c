@@ -97,7 +97,7 @@ static void push(Job** list, Job* j, bool front) {
  * from this worker thread. */
 static void run_job(Job* j) {
 	if (j->outPath) {
-		if (android_http(j->url, NULL, NULL, userAgent, j->outPath, NULL, NULL) / 100 != 2) {
+		if (android_http(j->url, NULL, NULL, userAgent, NULL, j->outPath, NULL, NULL) / 100 != 2) {
 			fprintf(stderr, "ra: download failed: %s\n", j->url);
 		}
 		return;
@@ -105,7 +105,7 @@ static void run_job(Job* j) {
 	char* body = NULL;
 	size_t len = 0;
 	const char* ctype = j->post ? (j->ctype ? j->ctype : "application/x-www-form-urlencoded") : NULL;
-	int code = android_http(j->url, ctype, j->post, userAgent, NULL, &body, &len);
+	int code = android_http(j->url, ctype, j->post, userAgent, NULL, NULL, &body, &len);
 	j->status = code > 0 ? code : RC_API_SERVER_RESPONSE_RETRYABLE_CLIENT_ERROR;
 	j->body = body;
 	j->len = body ? len : 0;
