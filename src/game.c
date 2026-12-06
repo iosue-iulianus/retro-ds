@@ -6926,6 +6926,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		 * (emu_state_save_live). */
 		if (!rewinding && runs > 0) {
 			bug_tick(keys);
+			if (yiOn) yi_before_frame(keys);
 			if (mapWant && mc && !mapcap_busy(mc) && mapcap_request(mc, &emu, keys)) {
 				sinceMapRequest = 0;
 				lastRoomKey = mapWantKey;

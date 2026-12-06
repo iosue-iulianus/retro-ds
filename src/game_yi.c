@@ -104,6 +104,9 @@ static pthread_cond_t cond = PTHREAD_COND_INITIALIZER;
 static volatile bool cancel, stopping;
 static bool wantGlyphs, wantPanels;
 static uint8_t* wantSram;   /* the save to draw the panels from (a copy) */
+static void* wantState;     /* the game's state on its map (the hidden copy starts there: no boot) */
+static bool panelsWanted;   /* yi_tick asks, yi_before_frame takes the state and hands it over */
+static uint32_t wantedKey;
 static int wantFile, wantFirst;
 static uint32_t wantKey;
 static uint32_t* doneGlyphs; /* made, for the game's thread to take */
@@ -192,7 +195,8 @@ static void* work(void* arg) {
 		}
 		wantPanels = false;
 		uint8_t* sram = wantSram;
-		wantSram = NULL;
+		void* state = wantState;
+		wantSram = NULL, wantState = NULL;
 		int f = wantFile, first = wantFirst;
 		uint32_t key = wantKey;
 		pthread_mutex_unlock(&lock);
@@ -209,7 +213,8 @@ static void* work(void* arg) {
 		Uint64 t0 = SDL_GetTicks64();
 		bool opened = p && emu_open(&e, rom_, save, false);
 		ok = opened;
-		if (ok) e.cancel = &cancel, ok = yi_run_panels(&e, f, first, p, &worlds, world_drawn, p);
+		if (ok) e.cancel = &cancel, ok = yi_run_panels(&e, f, first, state, p, &worlds, world_drawn, p);
+		free(state);
 		if (opened) emu_close(&e);
 		remove(save);
 		fprintf(stderr, "Yoshi's Island: the panels %s (file %d, worlds %02X) in %.1f s\n", ok ? "made" : "NOT made", f + 1, worlds,
@@ -302,6 +307,8 @@ void yi_close(void) {
 	}
 	if (yiOn) record_save();
 	free(wantSram), wantSram = NULL;
+	free(wantState), wantState = NULL;
+	panelsWanted = false;
 	free(doneGlyphs), doneGlyphs = NULL;
 	free(donePanels), donePanels = NULL;
 	free(lastPanels), lastPanels = NULL, lastWorlds = 0;
@@ -333,6 +340,31 @@ static int other_screen(void) {
 
 bool yi_shown(void) {
 	return yiOn && yi && pagePx && nScreens == 2 && (st.level || (st.map && yi_has_panels(yi)));
+}
+
+/* Just before a frame, with its keys (game.c): the game's state for the
+ * panels run, taken as the bug report's snapshots are (emu_state_save_live:
+ * the game left exactly where it would have been) */
+void yi_before_frame(uint32_t keys) {
+	if (!yiOn || !panelsWanted) return;
+	panelsWanted = false;
+	size_t sn = 0, n = emu_state_size(&emu);
+	const uint8_t* sr = emu_memory(&emu, EMU_MEM_SRAM, &sn);
+	if (!sr || sn < 0x8000 || !st.map) return;
+	uint8_t* save = malloc(0x8000);
+	void* state = n ? malloc(n) : NULL;
+	if (state && !emu_state_save_live(&emu, keys, state)) free(state), state = NULL;
+	if (!save) {
+		free(state);
+		return;
+	}
+	memcpy(save, sr, 0x8000);
+	pthread_mutex_lock(&lock);
+	free(wantSram), free(wantState);
+	wantSram = save, wantState = state;
+	wantFile = st.file, wantFirst = st.world, wantKey = wantedKey, wantPanels = panelsBusy = true;
+	pthread_cond_signal(&cond);
+	pthread_mutex_unlock(&lock);
 }
 
 bool yi_map_cover_on(void) {
@@ -415,15 +447,7 @@ void yi_tick(void) {
 	if (yi && st.map && haveFile && sr && sn >= 0x8000) {
 		uint32_t key = fnv(2166136261u, sr + 0x7C00 + 104 * st.file, 104) ^ (uint32_t) st.file;
 		pthread_mutex_lock(&lock);
-		if (key != panelsKey && key != failedKey && !panelsBusy && !wantPanels && !donePanels) {
-			free(wantSram);
-			wantSram = malloc(0x8000);
-			if (wantSram) {
-				memcpy(wantSram, sr, 0x8000);
-				wantFile = st.file, wantFirst = st.world, wantKey = key, wantPanels = panelsBusy = true;
-				pthread_cond_signal(&cond);
-			}
-		}
+		if (key != panelsKey && key != failedKey && !panelsBusy && !wantPanels && !donePanels) panelsWanted = true, wantedKey = key;
 		pthread_mutex_unlock(&lock);
 	}
 

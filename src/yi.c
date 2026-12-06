@@ -294,9 +294,12 @@ static int green(const uint32_t* px, size_t n) {
 	return g;
 }
 
-bool yi_run_panels(Emu* e, int file, int first, uint32_t* out, int* worlds, void (*done)(int w, void* ctx), void* ctx) {
+bool yi_run_panels(Emu* e, int file, int first, const void* state, uint32_t* out, int* worlds, void (*done)(int w, void* ctx), void* ctx) {
 	*worlds = 0;
-	if (!to_map(e, file)) return false;
+	/* (the player's own game, on its map: no boot; else from power on) */
+	bool there = state && emu_state_load(e, state) && (wait(e, 2), mode_of(e) == 0x22);
+	if (!there && state) fprintf(stderr, "Yoshi's Island: the game's state didn't load onto its map: booting\n");
+	if (!there && !to_map(e, file)) return false;
 	const size_t np = (size_t) YI_FW * YI_PANEL_H;
 	uint32_t* tmp = malloc(np * 3 * 4);
 	if (!tmp) return false;
@@ -308,7 +311,11 @@ bool yi_run_panels(Emu* e, int file, int first, uint32_t* out, int* worlds, void
 		/* the map drawn again for world w: the world, mode $20 (prepare the map) */
 		poke16(e, 0x7E0218, w * 2);
 		poke16(e, 0x7E0118, 0x20);
-		wait(e, 300);
+		/* (till the game's back on its map, then a moment for the panel: not a fixed 300) */
+		int f = 0;
+		do wait(e, 4), f += 4;
+		while (mode_of(e) != 0x22 && f < 400 && !emu_cancelled(e));
+		wait(e, 24);
 		if (mode_of(e) != 0x22) {
 			ok = false;
 			break;
@@ -326,15 +333,16 @@ bool yi_run_panels(Emu* e, int file, int first, uint32_t* out, int* worlds, void
 		tap(e, K_A);
 		/* (the game flashes its 100 boards red and green: of eight pictures
 		 * 6 frames apart, the one with the most green) */
-		ok = wait_shot(e, 160, out + (size_t) (w * 2 + 1) * np, YI_PANEL_H);
+		ok = wait_shot(e, 160, out + (size_t) (w * 2 + 1) * np, YI_PANEL_H); /* (the boards flip over one by one: all over by 160) */
 		int best = ok ? green(out + (size_t) (w * 2 + 1) * np, np) : 0;
 		for (int i = 0; i < 8 && ok; ++i) {
 			ok = wait_shot(e, 6, tmp, YI_PANEL_H);
 			int g = green(tmp, np);
 			if (ok && g > best) best = g, memcpy(out + (size_t) (w * 2 + 1) * np, tmp, np * 4);
 		}
+		/* (the SCORE view closed again: left open, the next world's redraw keeps some of it) */
 		tap(e, K_A);
-		wait(e, 120);
+		wait(e, 30);
 		*worlds |= 1 << w;
 		if (ok && done) done(w, ctx);
 	}

@@ -190,6 +190,12 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 		out_path(path, sizeof path, "yi-player", ".srm");
 		FILE* f = sr ? fopen(path, "wb") : NULL;
 		if (f) fwrite(sr, 1, sn, f), fclose(f);
+		/* (A's state, as the app hands the hidden copy the game's: yi art boot boots instead) */
+		void* yiState = NULL;
+		if (strcmp(s2, "boot")) {
+			yiState = malloc(emu_state_size(a));
+			if (yiState && !emu_state_save_live(a, 0, yiState)) free(yiState), yiState = NULL;
+		}
 		size_t pn = (size_t) YI_FW * YI_PANEL_H * 12;
 		free(yiPanels);
 		yiPanels = calloc(pn, 4);
@@ -199,9 +205,10 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 		const uint8_t* wr = emu_memory(a, EMU_MEM_WRAM, &wn);
 		yi_state(wr, wn, &st);
 		t0 = now_ms();
-		ok = emu_open(&p, romPath, path, false) && yi_run_panels(&p, st.file, st.world, yiPanels, &yiWorlds, NULL, NULL);
+		ok = emu_open(&p, romPath, path, false) && yi_run_panels(&p, st.file, st.world, yiState, yiPanels, &yiWorlds, NULL, NULL);
 		emu_close(&p);
 		printf("yi art: panels %s (worlds %02X, file %d) in %.0f ms\n", ok ? "made" : "NOT made", yiWorlds, st.file + 1, now_ms() - t0);
+		free(yiState);
 		if (!ok) return;
 		out_path(path, sizeof path, "yi-panels", ".png");
 		write_png(path, yiPanels, YI_FW, YI_PANEL_H * 12, YI_FW);

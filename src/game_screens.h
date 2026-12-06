@@ -121,6 +121,7 @@ void draw_yi(int s);
 int yi_touch(const Pointer* p);
 bool yi_pause_cover(void); /* YI-12: the game screen shows only the pause screen's title */
 bool yi_map_cover_on(void);  /* YI-14: the game screen's map without its panel */
+void yi_before_frame(uint32_t keys); /* YI-7: the game's state for the panels run, just before a frame */
 void yi_draw_map_cover(int s, SDL_Rect img);
 void yi_state_block(Blob* b);
 void yi_state_restore(const uint8_t* d, uint32_t n);
