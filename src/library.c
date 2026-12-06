@@ -1176,7 +1176,7 @@ static SDL_Rect logo_rect(const Config* cfg, int lw, int lh, const LogoRoom* g) 
 	bool right = !strcmp(pos, "right") || !strcmp(pos, "bottomright");
 	bool hmid = centre || !strcmp(pos, "topcentre") || !strcmp(pos, "bottomcentre"); /* (centred across) */
 	bool corner = !hmid;
-	int W = g->screen.w, gapY = (int) (g->px * 10);
+	int W = g->screen.w, gapY = (int) (g->px * 13);
 	/* the box: from the top (or under our logo in its corner) down to the
 	 * banner's or the strip's edge (or the plate's top where they'd meet;
 	 * at the bottom centre it keeps clear of the plate by being narrower) */
@@ -1277,7 +1277,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 	if (lp) logoA = SDL_min(1.f, logoA + step);
 	fade_old(&logoOld, &logoOldA, lp != NULL, logoA, sgLogoPic.loading && waiting, true, step);
-	LogoRoom lg = { .screen = r, .px = px, .mx = mx, .heroBottom = banner ? heroBottom : stripTop, .stripTop = stripTop,
+	LogoRoom lg = { .screen = r, .px = px, .mx = (int) (px * 16) /* (the logo's margin at the sides) */, .heroBottom = banner ? heroBottom : stripTop, .stripTop = stripTop,
 	                .brandBottom = brandBottom, .brandRight = brandRight, .plate = save ? plate : (SDL_Rect) { 0 } };
 	for (int pass = 0; pass < 2; ++pass) {
 		const ArtPic* p = pass ? lp : (art_ready(&logoOld) ? &logoOld : NULL);
@@ -1609,7 +1609,7 @@ static SDL_Rect tile_logo_rect(const char* pos, int size, int lw, int lh, SDL_Re
 	bool top = !strcmp(pos, "right") || !strcmp(pos, "topleft") || !strcmp(pos, "topcentre");
 	bool right = !strcmp(pos, "right") || !strcmp(pos, "bottomright");
 	bool hmid = centre || !strcmp(pos, "topcentre") || !strcmp(pos, "bottomcentre");
-	int pad = px * 5, scale = SDL_clamp(size, 50, 200);
+	int pad = px * 6, scale = SDL_clamp(size, 50, 200);
 	int maxW = SDL_min(t.w * (centre ? 55 : 45) / 100 * scale / 100, t.w - pad * 2);
 	int maxH = SDL_min((t.h - pad * 2) * (centre ? 80 : 62) / 100 * scale / 100, t.h - pad * 2);
 	int w = maxW, h = lh * maxW / lw;
