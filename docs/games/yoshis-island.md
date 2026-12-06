@@ -6,7 +6,7 @@
 | Dumps | `D138F224` "Super Mario World 2 - Yoshi's Island (USA)" (2 MB, Super FX 2, 32 KB battery RAM; the ROM brunovalads/yoshisisland-disassembly assembles to) |
 | Code | `src/yi.c` (the game's memory and save read, the art sheet made on a hidden copy, the pages drawn), `src/game_yi.c` (the second screen in a play session, the best-run record). `tools/yi_save.py` makes test saves |
 | Tests | `scripts/check-games.sh --yi ROM`; the harness's `yi` commands; test files in `test-data/yoshis-island/` |
-| Status | Rules written and the first pages built, Dec 6, 2026 (the owner away, judgement calls marked *call*); not yet tried on the Duo |
+| Status | Rules written and the first pages built and checked on the host, Dec 6, 2026 (the owner away, judgement calls marked *call*): the overworld page, the level page, the background row; APK built (version code 176), not yet on the Duo |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -53,7 +53,11 @@ Look only: nothing on the panel changes the game. When the player goes into a le
 - Host: 1-1, 3.24 ms a frame (308 fps), about 1.2 times Super Metroid's heaviest; two copies at once 3.87 ms a frame pair. Device: not yet.
 - The world map redraws its panel for another world when the world (`$7E0218`, world x 2) is written and the game mode (`$7E0118`) set to `$20` (prepare overworld): about 300 frames.
 - `$7E0222`: each world's 12 level states (`$00` not open, `$01` beaten, `$80` the level the game is on); `$7E02B8`: the scores the SCORE view shows.
-- The pause screen's text is on an 8-pixel grid, 16 pixels tall.
+- The pause screen's text is on an 8-pixel grid, 16 pixels tall; a missing tens digit is a leader dot in a count, a space in the points; a row with all of its whole is the same picture every time (yellow).
+- The file menu starts on the file played last (`$707E7C` in the battery RAM): the hidden copy's save is told the file wanted.
+- The map's cursor: `$7E1112`, 0 to 5 the top row, 6 the bottom's first, 10 SCORE; written, the hand moves there. The game flashes its 100 boards red and green on the SCORE view.
+- A message box opens with its number in `$704070` and `$7E0D0F` set to 1 (`$25`: "If baby Mario falls off Yoshi's back...").
+- Host, with the game running beside it: the glyph sheet 11 to 13 s, the panels 16 to 18 s.
 
 ## Not done
 
