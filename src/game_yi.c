@@ -49,13 +49,32 @@ static bool pageDirty;
 static YiHits hits;
 static bool pageLevel; /* the page up is the level page */
 /* YI-17: the top screen around a level's start and a death, as the game screen */
-enum { TOP_PAGE, TOP_BLACK, TOP_WIPE, TOP_LOGO };
+enum { TOP_PAGE, TOP_BLACK, TOP_WIPE, TOP_LOGO, TOP_KID };
 static int topMode;
 static uint8_t wipeL[YI_FH], wipeR[YI_FH];
 static int fbH = YI_FH;
 static int bright = 15; /* the game's brightness ($7E0200: 0 to 15, 0 in forced blank) */
 static bool dimPage;    /* the page as bright as the game (its fades) */
 static bool codesOn;   /* YI-18: the codes given to the core */
+/* YI-19: the retry cutscene's Toadies carrying Baby Mario off, on up the
+ * top screen: their pictures from the game's (on black, nothing else in
+ * it) while they're all on it, the game's loop of them, where they are */
+#define KID_MAX 48  /* pictures kept (the loop is 24) */
+#define KID_W 128
+#define KID_H 112
+typedef struct {
+	int x, y, w, h; /* in the game's picture */
+	uint32_t px[KID_W * KID_H];
+} KidPic;
+static KidPic* kidPics;   /* a ring of KID_MAX */
+static int kidN;          /* pictures taken (kidPics[i % KID_MAX]) */
+static int kidLoop;       /* the game's loop of them, in frames (0: not found) */
+static int kidState;      /* 0 none, 1 on the game screen, 2 leaving its top, 3 off it, 4 done */
+static int kidT;          /* frames since the last whole picture */
+static float kidY, kidV;  /* the pictures' top, in the game's pixels (above it: below 0), and its speed a frame */
+static int kidFrames;     /* frames since the cutscene began */
+static int kidShown = -1; /* the picture in the texture */
+static SDL_Texture* kidTex[2];
 static int pressA;     /* YI-15: frames left of the game's A held (START's tap) */
 /* YI-14: the game screen's map without its panel */
 static uint32_t coverPx[YI_FW * YI_COVER_H];
@@ -332,6 +351,8 @@ void yi_close(void) {
 	ui_free_image(pageTex);
 	ui_free_image(coverTex);
 	ui_free_image(liveTex);
+	ui_free_image(kidTex);
+	free(kidPics), kidPics = NULL, kidState = 0, kidShown = -1;
 	liveOn = false;
 	coverMade = false;
 	if (coverLogo) stbi_image_free(coverLogo), coverLogo = NULL;
@@ -350,6 +371,8 @@ void yi_textures(void) {
 	ui_free_image(pageTex);
 	ui_free_image(coverTex);
 	ui_free_image(liveTex);
+	ui_free_image(kidTex);
+	kidShown = -1;
 	liveDirty = liveOn;
 	coverDirty = coverMade;
 	pageDirty = pagePx != NULL;
@@ -360,6 +383,7 @@ static int other_screen(void) {
 }
 
 bool yi_shown(void) {
+	if (yiOn && yi && pagePx && nScreens == 2 && topMode == TOP_KID) return true;
 	return yiOn && yi && pagePx && nScreens == 2 && topMode != TOP_LOGO && (st.level || (st.map && yi_has_panels(yi)));
 }
 
@@ -451,6 +475,91 @@ void yi_settings_changed(void) {
 	yi_tick();
 }
 
+/* YI-19: the picture shown now: the last whole one, on in the game's loop */
+static const KidPic* kid_pic(void) {
+	if (!kidPics || !kidN) return NULL;
+	int last = kidN - 1, i = last;
+	if (kidLoop > 0 && kidT > 0) i = last - (kidLoop - kidT % kidLoop) % kidLoop;
+	if (i < 0 || i <= kidN - 1 - KID_MAX) i = last;
+	return &kidPics[i % KID_MAX];
+}
+
+static bool kid_same(const KidPic* a, const KidPic* b) {
+	return a->w == b->w && a->h == b->h && a->x == b->x && !memcmp(a->px, b->px, sizeof(uint32_t) * KID_W * (size_t) a->h);
+}
+
+/* YI-19, once a frame from the retry cutscene ($13) on: the game's picture
+ * (in the cutscene, $15: black but for the Toadies and Baby Mario) */
+static void kid_tick(int m, bool cutscene) {
+	if (!cutscene && kidState == 0) return;
+	if (kidState == 0) {
+		if (!kidPics) kidPics = malloc(sizeof(KidPic) * KID_MAX);
+		if (!kidPics) return;
+		kidN = kidLoop = kidT = kidFrames = 0, kidShown = -1, kidV = 0;
+		kidState = 1;
+	}
+	if (kidState == 4) return;
+	if (++kidFrames > 900) { /* (a cutscene that isn't the one: back to the logo) */
+		kidState = 4;
+		return;
+	}
+	if (kidState == 3 || (m != 0x15 && kidState != 1)) {
+		/* off the game screen: on up at its speed */
+		if (kidState == 2) kidState = 3;
+		++kidT, kidY += kidV;
+		return;
+	}
+	if (m != 0x15 || bright < 15 || !emu.fb || emu.w != YI_FW || emu.h < YI_FH) {
+		if (m != 0x13 && m != 0x14 && m != 0x15) kidState = kidN ? 3 : 4; /* (the cutscene over before they left: on from where they were) */
+		return;
+	}
+	int x0 = YI_FW, y0 = YI_FH, x1 = -1, y1 = -1;
+	for (int y = 0; y < YI_FH; ++y)
+		for (int x = 0; x < YI_FW; ++x)
+			if (emu.fb[y * YI_FW + x] & 0xFFFFFF) {
+				x0 = x < x0 ? x : x0, x1 = x > x1 ? x : x1;
+				y0 = y < y0 ? y : y0, y1 = y > y1 ? y : y1;
+			}
+	if (x1 < 0) {
+		/* gone from the game screen */
+		if (kidState == 2) kidState = 3, ++kidT, kidY += kidV;
+		return;
+	}
+	int w = x1 - x0 + 1, h = y1 - y0 + 1;
+	if (kidState == 1 && y0 > 0 && y1 < YI_FH - 1 && w <= KID_W && h <= KID_H) {
+		/* all on the game screen: its picture, black left out */
+		KidPic* p = &kidPics[kidN % KID_MAX];
+		p->x = x0, p->y = y0, p->w = w, p->h = h;
+		for (int y = 0; y < h; ++y)
+			for (int x = 0; x < KID_W; ++x) {
+				uint32_t c = x < w ? emu.fb[(y0 + y) * YI_FW + x0 + x] : 0;
+				p->px[y * KID_W + x] = (c & 0xFFFFFF) ? c | 0xFF000000u : 0;
+			}
+		float was = kidY;
+		kidY = (float) y0;
+		if (kidN) kidV = kidV * 0.5f + (kidY - was) * 0.5f;
+		++kidN, kidT = 0;
+		/* (the game's loop: the newest two pictures as they were a loop ago) */
+		if (!kidLoop)
+			for (int P = 2; P < KID_MAX - 1 && P + 2 <= kidN; ++P)
+				if (kid_same(&kidPics[(kidN - 1) % KID_MAX], &kidPics[(kidN - 1 - P) % KID_MAX]) &&
+				    kid_same(&kidPics[(kidN - 2) % KID_MAX], &kidPics[(kidN - 2 - P) % KID_MAX])) {
+					kidLoop = P;
+					fprintf(stderr, "YI-19: the Toadies' loop is %d frames\n", P);
+					break;
+				}
+		return;
+	}
+	if (kidN && y0 == 0) {
+		/* leaving the game screen's top: where the picture is by its bottom edge (still on it) */
+		kidState = 2, ++kidT;
+		const KidPic* p = kid_pic();
+		float y = (float) (y1 - (p->h - 1)), was = kidY;
+		kidV = kidV * 0.5f + (y - was) * 0.5f;
+		kidY = y;
+	}
+}
+
 /* once a frame, after the game's */
 void yi_tick(void) {
 	if (!yiOn) return;
@@ -488,11 +597,17 @@ void yi_tick(void) {
 		bool fadeOut = m == 0x0B || m == 0x12 || m == 0x1E || m == 0x1F;
 		bool retry = (m >= 0x13 && m <= 0x15) || (m >= 0x33 && m <= 0x36) || (m >= 0x3A && m <= 0x3D);
 		int flags = 0;
-		if (retry || (fadeOut && was == TOP_LOGO)) topMode = TOP_LOGO;
+		/* YI-19: the Toadies carrying Baby Mario off, on up the top screen, till they're off it */
+		bool cutscene = m >= 0x13 && m <= 0x15;
+		if (!cutscene && kidState == 4 && !retry) kidState = 0; /* (ready for the next) */
+		if (m == 0x0F || m == 0x0C || m == 0x22) kidState = 0;
+		kid_tick(m, cutscene);
+		if (kidState >= 1 && kidState <= 3) topMode = TOP_KID;
+		else if (retry || (fadeOut && was == TOP_LOGO)) topMode = TOP_LOGO;
 		else if (m == 0x0C) topMode = TOP_BLACK;
 		else if (m == 0x0D) topMode = TOP_WIPE, flags = YI_WIPE_BOTH; /* (the star after a door or pipe) */
 		else if (m == 0x0E) topMode = TOP_WIPE, flags = YI_WIPE_STEP | YI_WIPE_SMOOTH;
-		else if (m == 0x11 || m == 0x12) topMode = TOP_WIPE, flags = YI_WIPE_SMOOTH;
+		else if (m == 0x11) topMode = TOP_WIPE, flags = YI_WIPE_SMOOTH; /* ($12 is the game's brightness fade: dimPage) */
 		else topMode = TOP_PAGE;
 		/* (on the map the game's brightness always: it fades out there into a level; in a level only in its fades: the pause screen darkens the game too) */
 		dimPage = st.map || fadeOut;
@@ -587,6 +702,45 @@ void yi_tick(void) {
 	pageDirty = true;
 }
 
+/* YI-19: black, and the Toadies with Baby Mario on up from the game
+ * screen's top: the two screens in millimetres (each one's pixels per inch,
+ * the gap between them, screen_gap_mm), as A Link to the Past's title
+ * sword comes down (ALTTP-14) */
+static void draw_kid(int s) {
+	ui_fill(s, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Color) { 0, 0, 0, 255 });
+	const KidPic* p = kidState >= 2 ? kid_pic() : NULL;
+	if (!p) return;
+	int g = game_screen();
+	SDL_Rect img = ui_image_rect(g, picH ? picW : YI_FW, picH ? picH : YI_FH, cfg->scale);
+	float k = picH > 0 ? img.h / (float) picH : 1, kx = picW > 0 ? img.w / (float) picW : k;
+	float pt = ui_screen_ppi(s), pb = ui_screen_ppi(g), gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
+#ifdef __ANDROID__
+	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
+#endif
+	float ratio = pt > 0 && pb > 0 ? pt / pb : 1, gapPx = pt > 0 ? gap / 25.4f * pt : 0;
+	int w = (int) lroundf(p->w * kx * ratio), h = (int) lroundf(p->h * k * ratio);
+	int ty = pageH + (int) lroundf(gapPx + img.y * ratio + kidY * k * ratio);
+	int tx = pageW / 2 + (int) lroundf((img.x + p->x * kx - screens[g].rect.w / 2.0f) * ratio);
+	if (ty + h <= 0) {
+		kidState = 4; /* (off the top screen's top: the logo) */
+		return;
+	}
+	if (ty >= pageH) return;
+	int at = (int) (p - kidPics);
+	for (int i = 0; i < nViews; ++i) {
+		if (kidTex[i]) continue;
+		kidTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, KID_W, KID_H);
+		if (kidTex[i]) SDL_SetTextureScaleMode(kidTex[i], SDL_ScaleModeNearest), SDL_SetTextureBlendMode(kidTex[i], SDL_BLENDMODE_BLEND);
+		kidShown = -1;
+	}
+	if (at != kidShown) {
+		for (int i = 0; i < nViews; ++i)
+			if (kidTex[i]) ui_update_texture(kidTex[i], p->px, KID_W * 4);
+		kidShown = at;
+	}
+	ui_image_part(s, kidTex, (SDL_Rect) { 0, 0, p->w, p->h }, (SDL_Rect) { tx, ty, w, h });
+}
+
 void draw_yi(int s) {
 	if (!pagePx) return;
 	for (int i = 0; i < nViews; ++i) {
@@ -601,6 +755,10 @@ void draw_yi(int s) {
 	}
 	if (topMode == TOP_BLACK) {
 		ui_fill(s, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Color) { 0, 0, 0, 255 });
+		return;
+	}
+	if (topMode == TOP_KID) {
+		draw_kid(s);
 		return;
 	}
 	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Rect) { 0, 0, pageW, pageH });
