@@ -76,6 +76,12 @@ int android_take_install_result(char* msg, size_t size);
  * answer comes later: 1 entered (user, password), -1 cancelled, 0 none yet. */
 bool android_ra_dialog(const char* user);
 int android_take_ra_credentials(char* user, size_t userSize, char* pass, size_t passSize);
+/* A dialog for a line of text (SteamGridDB's API key, its search): false
+ * if it couldn't open. secret: shown as dots, nothing suggested. The
+ * answer for that id comes later: 1 entered (out), -1 cancelled, 0 none
+ * yet. */
+bool android_text_dialog(int id, const char* title, const char* message, const char* hint, const char* text, bool secret);
+int android_take_text(int id, char* out, size_t size);
 
 /* Performance hint (Android 13+): on the game thread, once; then each
  * frame's work time (excluding the wait for the next frame). */

@@ -462,6 +462,53 @@ public class RetroDsActivity extends SDLActivity {
         });
     }
 
+    /* ------------------------------------------------------------ a line of text */
+
+    /** the text entered, or null when cancelled */
+    static native void nativeText(int id, String text);
+
+    /**
+     * Called by the native side (game thread): a dialog for a line of text
+     * (SteamGridDB's API key, its search). secret: shown as dots, with no
+     * suggestions; the text goes to the native side only.
+     */
+    public void textDialog(int id, String title, String message, String hint, String text, boolean secret) {
+        runOnUiThread(() -> {
+            int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, getResources().getDisplayMetrics());
+            LinearLayout box = new LinearLayout(this);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setPadding(pad, pad / 2, pad, 0);
+            EditText field = new EditText(this);
+            field.setHint(hint);
+            field.setSingleLine(true);
+            field.setInputType(secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                                      : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            field.setImeOptions(EditorInfo.IME_ACTION_DONE);
+            if (text != null) field.setText(text);
+            box.addView(field);
+            final boolean[] answered = { false };
+            AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle(title)
+                    .setMessage(message)
+                    .setView(box)
+                    .setPositiveButton("OK", (dialog, which) -> {
+                        answered[0] = true;
+                        nativeText(id, field.getText().toString().trim());
+                    })
+                    .setNegativeButton("Cancel", (dialog, which) -> {
+                        answered[0] = true;
+                        nativeText(id, null);
+                    })
+                    .create();
+            d.setOnDismissListener(dialog -> {
+                if (!answered[0]) nativeText(id, null); /* BACK, or a tap outside */
+            });
+            d.show();
+            field.requestFocus();
+            field.selectAll();
+        });
+    }
+
     /** Called by the native side (any thread): tells Android's media store about
      * a screenshot or a clip just written, so the gallery shows it. */
     public void scanMedia(String path, String mime) {

@@ -620,6 +620,61 @@ JNIEXPORT void JNICALL Java_io_github_iosue_1iulianus_retrods_RetroDsActivity_na
 	if (p) (*env)->ReleaseStringUTFChars(env, pass, p);
 }
 
+/* ---- a line of text (SteamGridDB's API key and search): RetroDsActivity.textDialog */
+
+static pthread_mutex_t textLock = PTHREAD_MUTEX_INITIALIZER;
+static char textGot[256];
+static int textState, textId; /* 1 entered, -1 cancelled; the dialog's id */
+
+bool android_text_dialog(int id, const char* title, const char* message, const char* hint, const char* text, bool secret) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "textDialog", "(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V");
+	bool ok = m != NULL;
+	if (ok) {
+		pthread_mutex_lock(&textLock);
+		textState = 0, textId = id;
+		pthread_mutex_unlock(&textLock);
+		jstring a = (*env)->NewStringUTF(env, title ? title : ""), b = (*env)->NewStringUTF(env, message ? message : "");
+		jstring c = (*env)->NewStringUTF(env, hint ? hint : ""), d = (*env)->NewStringUTF(env, text ? text : "");
+		(*env)->CallVoidMethod(env, activity, m, (jint) id, a, b, c, d, secret ? JNI_TRUE : JNI_FALSE);
+		(*env)->DeleteLocalRef(env, a), (*env)->DeleteLocalRef(env, b);
+		(*env)->DeleteLocalRef(env, c), (*env)->DeleteLocalRef(env, d);
+	}
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		ok = false;
+	}
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return ok;
+}
+
+int android_take_text(int id, char* out, size_t size) {
+	pthread_mutex_lock(&textLock);
+	int st = textId == id ? textState : 0;
+	if (st == 1) snprintf(out, size, "%s", textGot);
+	if (st) {
+		textState = 0;
+		memset(textGot, 0, sizeof(textGot));
+	}
+	pthread_mutex_unlock(&textLock);
+	return st;
+}
+
+JNIEXPORT void JNICALL Java_io_github_iosue_1iulianus_retrods_RetroDsActivity_nativeText(JNIEnv* env, jclass cls, jint id, jstring text) {
+	const char* t = text ? (*env)->GetStringUTFChars(env, text, NULL) : NULL;
+	pthread_mutex_lock(&textLock);
+	if (id == textId) {
+		if (t) snprintf(textGot, sizeof(textGot), "%s", t);
+		textState = t ? 1 : -1;
+	}
+	pthread_mutex_unlock(&textLock);
+	if (t) (*env)->ReleaseStringUTFChars(env, text, t);
+}
+
 /* ------------------------------------------------------------- ROM folder picker */
 
 static pthread_mutex_t pickLock = PTHREAD_MUTEX_INITIALIZER;
