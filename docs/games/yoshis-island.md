@@ -16,7 +16,7 @@ Sources, for reference only, no code copied: brunovalads/yoshisisland-disassembl
 
 ## Rules
 
-**YI-1. The second screen follows the game by itself.** On the world map, the overworld page (YI-2). In a level, the level page (YI-6). Everywhere else (the title, the file menu, the intro and the cutscenes, the bonus games, the credits) the game's logo.
+**YI-1. The second screen follows the game by itself.** On the world map, the overworld page (YI-2). In a level, the level page (YI-6). Everywhere else (the title, the file menu, the intro and the cutscenes, the bonus games, the credits) the game's logo, and at a level's end too: the score screen after the goal (mode `$10`, after a boss `$31`) is the game's own count, its numbers moving, so the second screen shows the logo while it runs rather than the same numbers again. *(The owner, Dec 6, 2026.)*
 
 **YI-2. The overworld page.** The world panel (YI-3) along the bottom, next to the game screen, as big as fits across in about half the height (6 times on the Duo's top screen); above it, all at one scale, as big as fits in what's left (4 times on the Duo): a column with the level's slot picture (YI-4), the Extra and Bonus progress and the lives (YI-5); the card's rows (YI-4); and the pause items (YI-5), as many across as leave them biggest (7 across, 4 rows on the Duo). Whole-pixel scaling, square pixels, over the background the player chose (YI-9). *(The owner, Dec 6, 2026, on the Duo: the rest was too small; the panel at the bottom; the progress and lives bigger, the items in more rows.)*
 
