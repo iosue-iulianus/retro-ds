@@ -106,6 +106,14 @@ void ui_read_buttons(void);
 
 /* Input script for automated testing (see config_usage). */
 void ui_load_script(const char* path);
+/* Text typed on a keyboard (desktop; Android uses a dialog): on clears it
+ * to initial and starts SDL's text input, the keys no longer acting as
+ * buttons; typed is what's there so far; done is 1 after Enter, -1 after
+ * Escape (once each), else 0. An input script's TEXT:words_with_underscores
+ * types them and Enter. */
+void ui_text_entry(bool on, const char* initial);
+const char* ui_text_typed(void);
+int ui_text_done(void);
 
 void ui_clear(void);
 void ui_present(void);

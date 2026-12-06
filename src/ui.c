@@ -104,6 +104,12 @@ static int swipeStep = -1;
 static char pendingShot[160];
 static char pendingLoad[160]; /* LOAD:file in an input script (regression tests) */
 
+/* text typed on a keyboard (desktop: the SteamGridDB search; Android has
+ * its own dialog): ui_text_entry */
+static bool textOn;
+static char textBuf[256];
+static int textDone; /* 1 Enter, -1 Escape */
+
 static void script_joy(const char* a);
 static void script_virtual_pad(void);
 
@@ -137,7 +143,7 @@ void ui_load_script(const char* path) {
 		s->tick = t;
 		s->btns = 0;
 		s->action[0] = 0;
-		if (!strncmp(what, "TAP:", 4) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
+		if (!strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
 		    !strncmp(what, "JOY", 3)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
@@ -215,6 +221,12 @@ static void run_script(void) {
 			snprintf(pendingShot, sizeof(pendingShot), "%s", s->action + 5);
 		} else if (!strncmp(s->action, "LOAD:", 5)) {
 			snprintf(pendingLoad, sizeof(pendingLoad), "%s", s->action + 5);
+		} else if (!strncmp(s->action, "TEXT:", 5)) {
+			/* typed and Enter (_ for a space: a script's words have none) */
+			snprintf(textBuf, sizeof(textBuf), "%s", s->action + 5);
+			for (char* c = textBuf; *c; ++c)
+				if (*c == '_') *c = ' ';
+			textDone = 1;
 		} else if (!strcmp(s->action, "QUIT")) {
 			uiQuit = 1;
 		} else if (!strncmp(s->action, "JOY", 3)) {
@@ -1150,7 +1162,23 @@ bool ui_events(void) {
 				if (debug || padLogged++ < 8) fprintf(stderr, "controller button %s\n", SDL_GameControllerGetStringForButton(ev.cbutton.button));
 			}
 			break;
+		case SDL_TEXTINPUT:
+			if (textOn && strlen(textBuf) + strlen(ev.text.text) < sizeof(textBuf)) strcat(textBuf, ev.text.text);
+			break;
 		case SDL_KEYDOWN: {
+			if (textOn) {
+				SDL_Scancode sc = ev.key.keysym.scancode;
+				size_t n = strlen(textBuf);
+				if (sc == SDL_SCANCODE_BACKSPACE) {
+					while (n && ((unsigned char) textBuf[n - 1] & 0xC0) == 0x80) --n; /* (a whole UTF-8 character) */
+					if (n) textBuf[n - 1] = 0;
+				} else if (sc == SDL_SCANCODE_RETURN || sc == SDL_SCANCODE_KP_ENTER) {
+					textDone = 1;
+				} else if (sc == SDL_SCANCODE_ESCAPE) {
+					textDone = -1;
+				}
+				break;
+			}
 			if (!ev.key.repeat) raw_push('k', -1, ev.key.keysym.scancode, 1);
 			static int keysLogged;
 			if (debug || keysLogged++ < 6) fprintf(stderr, "key %s\n", SDL_GetKeyName(ev.key.keysym.sym));
@@ -1267,8 +1295,10 @@ void ui_read_buttons(void) {
 	btnNow[B_LEFT] = phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT];
 	btnNow[B_RIGHT] = phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT];
 
-	/* keyboard (desktop testing, and devices whose HOME key arrives as a key) */
-	const Uint8* k = SDL_GetKeyboardState(NULL);
+	/* keyboard (desktop testing, and devices whose HOME key arrives as a key;
+	 * not while text is typed) */
+	static const Uint8 none[SDL_NUM_SCANCODES];
+	const Uint8* k = textOn ? none : SDL_GetKeyboardState(NULL);
 	if (k[SDL_SCANCODE_X]) btnNow[B_A] = true;
 	if (k[SDL_SCANCODE_Z]) btnNow[B_B] = true;
 	if (k[SDL_SCANCODE_A]) btnNow[B_L] = true;
@@ -1293,6 +1323,24 @@ void ui_read_buttons(void) {
 	for (int i = 0; i < B_COUNT; ++i) {
 		if (scriptBtns & (1u << i)) btnNow[i] = true;
 	}
+}
+
+void ui_text_entry(bool on, const char* initial) {
+	textOn = on;
+	textDone = 0;
+	snprintf(textBuf, sizeof(textBuf), "%s", on && initial ? initial : "");
+	if (on) SDL_StartTextInput();
+	else SDL_StopTextInput();
+}
+
+const char* ui_text_typed(void) {
+	return textBuf;
+}
+
+int ui_text_done(void) {
+	int d = textDone;
+	textDone = 0;
+	return d;
 }
 
 /* ------------------------------------------------------------- drawing */
