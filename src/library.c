@@ -1191,7 +1191,14 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		return;
 	}
 	GameEntry* g = &games[sel];
-	if (logoTex[0] || logoTex[1]) {
+	if (sgdb_active(cfg) && art_ready(&sgLogoPic)) {
+		/* SteamGridDB's logo (no hero for this game, or none chosen): it
+		 * comes before the others while SteamGridDB is on */
+		int maxW = r.w - ourW - m * 3;
+		int w = sgLogoPic.w * gameH / sgLogoPic.h, h = gameH;
+		if (w > maxW) w = maxW, h = sgLogoPic.h * maxW / sgLogoPic.w;
+		ui_image(scr, sgLogoPic.tex, sgLogoPic.w, sgLogoPic.h, "stretch", &(SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h });
+	} else if (logoTex[0] || logoTex[1]) {
 		int maxW = r.w - ourW - m * 3;
 		int w = logoW * gameH / logoH, h = gameH;
 		if (w > maxW) w = maxW, h = logoH * maxW / logoW;

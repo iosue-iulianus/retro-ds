@@ -435,7 +435,11 @@ There is no release workflow: a release is made by hand.
   --input-script=SCRIPT [ROM]` (script lines `TICK BUTTONS`, buttons `A B X
   Y START SELECT HOME L R L2 R2 L3`, `HOME+R` save state, `HOME+L` load,
   `L2` held rewinds; `TICK SHOT:file.bmp`, `TICK TAP:x,y` as fractions of
-  the window, `TICK QUIT`). **Always pass `--save_dir` in a scratch folder:**
+  the window, `TICK TEXT:words_with_underscores` typed and Enter, `TICK
+  QUIT`; `TICK -` lets go of every button, so a button pressed twice needs
+  one between). SteamGridDB on the desktop: `--steamgriddb=1` and a key in
+  `<state_dir>/steamgriddb/key.cfg` (`key = ...`, mode 600; never commit
+  it). **Always pass `--save_dir` in a scratch folder:**
   by default battery saves go beside the ROM, and a test once created a
   save file in the owner's ROM folder.
 - Verify visual changes by rendering screenshots and looking at them before
@@ -533,6 +537,17 @@ There is no release workflow: a release is made by hand.
 - `library.c`, `ui.c`, `config.c`, `paths.c`, `patch.c`: the game
   list, drawing, settings, folders and patches, inherited
   from GBA DS and mostly system-agnostic.
+- `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
+  game list's hero art and logos from steamgriddb.com with the player's
+  own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;
+  never in the source, the logs or curl's command line: `http_request`
+  gives curl its headers on stdin). Lookups and downloads on a worker
+  thread, decoding on another; each game's art kept in
+  `<state_dir>/steamgriddb/<CODE>/` with `art.cfg`. The picker (Y on the
+  game list) has Heroes, Logos and Search tabs. `library.c`'s
+  `draw_preview_art` draws the top screen (`steamgriddb_layout` fill or
+  banner, `steamgriddb_logo` left, centre or right); off, or with no
+  hero, the top screen is as before.
 
 ## Milestones
 

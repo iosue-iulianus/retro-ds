@@ -6,6 +6,19 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Art from SteamGridDB on the game list** (optional, online; #37): turn
+  on SteamGridDB art in Settings > Games and enter your own API key from
+  steamgriddb.com (Preferences > API), and the top screen shows the
+  game's hero art with its logo, and where you left off in the bottom
+  right corner. Two layouts (Fill: the art covers the screen; Banner: all
+  of it across the top) and three places for the logo. Y on the game list
+  (or a tap on the art) picks another hero or logo, or searches for the
+  right game when the match is wrong. The grid view uses SteamGridDB's
+  logos too, unless the game's own fits its tile better. Off unless you
+  turn it on; each game's art is downloaded once and kept.
+- **The picture of where you left off** on the game list's top screen has
+  rounded corners, like the buttons.
+
 - **The in-app updater downloads its own copy of the APK**
   (`retrods-vX.Y.Z-android-update.apk`, the same file), so the release's
   download counts tell new players from updates (#35).
