@@ -1,0 +1,793 @@
+/* Super Mario World 2: Yoshi's Island's second screen
+ * (docs/games/yoshis-island.md). Addresses and routines are the
+ * brunovalads/yoshisisland-disassembly's names (no code copied). Every
+ * picture is the game's own: taken on a hidden core copy (YI-7), the
+ * places below measured in the harness, Dec 6, 2026, and checked again
+ * each time a sheet is made (glyphs_check). */
+#include "yi.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+bool yi_is(const char* gameCode) {
+	return gameCode && !strcmp(gameCode, "D138F224");
+}
+
+/* ------------------------------------------------------------ reading */
+
+static int rd16(const uint8_t* p) {
+	return p[0] | p[1] << 8;
+}
+
+void yi_state(const uint8_t* w, size_t n, YiState* o) {
+	memset(o, 0, sizeof *o);
+	if (!w || n < 0x2000) return;
+	o->mode = rd16(w + 0x0118) & 0xFF;
+	/* (the map and its own steps: prepare, fade in, the map, a level's
+	 * progress shown, the score flip; YI-1) */
+	o->map = o->mode >= 0x20 && o->mode <= 0x28;
+	/* (a level: its name and fade in, played, won, lost; the boss rooms
+	 * and the middle ring's restart) */
+	o->level = (o->mode >= 0x0B && o->mode <= 0x15) || (o->mode >= 0x30 && o->mode <= 0x36) || o->mode == 0x3A || o->mode == 0x3B;
+	o->world = (rd16(w + 0x0218) / 2) % 6;
+	o->stage = rd16(w + 0x021A) % YI_STAGES;
+	o->cursor = rd16(w + 0x1112) % 12;
+	o->file = (w[0x030E] / 2) % 3;
+	o->stars = rd16(w + 0x03B6) / 10;
+	o->red = rd16(w + 0x03B4);
+	o->flowers = rd16(w + 0x03B8);
+	o->lives = rd16(w + 0x0379);
+	o->coins = rd16(w + 0x037B);
+	memcpy(o->items, w + 0x0357, YI_ITEMS);
+	memcpy(o->open, w + 0x0222, YI_STAGES);
+}
+
+/* each file: 104 bytes (bank10 save_game); its backup; the checksums:
+ * $7777 less the sum of its 52 words (bank08 save_file_checksum) */
+static const int FILE_AT[3] = { 0x7C00, 0x7C68, 0x7CD0 };
+static const int BACKUP_AT[3] = { 0x7D38, 0x7DA0, 0x7E08 };
+
+static int file_sum(const uint8_t* p) {
+	unsigned s = 0;
+	for (int i = 0; i < 52; ++i) s += (unsigned) rd16(p + 2 * i);
+	return (int) ((0x7777 - s) & 0xFFFF);
+}
+
+bool yi_file(const uint8_t* sram, size_t n, int f, YiFile* o) {
+	memset(o, 0, sizeof *o);
+	if (!sram || n < 0x8000 || f < 0 || f > 2) return false;
+	const uint8_t* p = sram + FILE_AT[f];
+	o->used = file_sum(p) == rd16(sram + 0x7E70 + 2 * f);
+	o->lives = rd16(p);
+	memcpy(o->score, p + 3, YI_STAGES);
+	memcpy(o->items, p + 0x4B, YI_ITEMS);
+	return o->used;
+}
+
+/* ------------------------------------------------------------ the runs */
+
+static void wait(Emu* e, int n) {
+	for (int i = 0; i < n; ++i) emu_frame_blind(e, 0);
+}
+/* (a press as the harness's tap: 3 frames held, 9 let go) */
+static void tap(Emu* e, uint32_t k) {
+	for (int i = 0; i < 3; ++i) emu_frame_blind(e, k);
+	wait(e, 9);
+}
+/* n frames, the last one drawn and kept: `lines` of it */
+static bool wait_shot(Emu* e, int n, uint32_t* out, int lines) {
+	wait(e, n - 1);
+	emu_frame(e, 0);
+	if (emu_cancelled(e) || e->w != YI_FW || e->h < lines || !e->fb) return false;
+	for (int y = 0; y < lines; ++y) memcpy(out + y * YI_FW, e->fb + y * e->w, YI_FW * 4);
+	return true;
+}
+static void poke16(Emu* e, uint32_t a, int v) {
+	emu_write8(e, a, (uint8_t) v);
+	emu_write8(e, a + 1, (uint8_t) (v >> 8));
+}
+static int mode_of(Emu* e) {
+	return emu_read16(e, 0x7E0118) & 0xFF;
+}
+/* from power on to the map: past "Nintendo presents", the title, the file
+ * menu (file f) */
+static bool to_map(Emu* e, int f) {
+	wait(e, 400);
+	tap(e, K_START);
+	wait(e, 200);
+	tap(e, K_START);
+	wait(e, 200);
+	for (int i = 0; i < f; ++i) tap(e, K_RIGHT), wait(e, 8);
+	tap(e, K_A);
+	wait(e, 700);
+	return !emu_cancelled(e) && mode_of(e) == 0x22;
+}
+
+bool yi_art_save(const char* path) {
+	uint8_t* d = calloc(0x8000, 1);
+	if (!d) return false;
+	uint8_t f[104] = { 0 };
+	f[0] = 3, f[2] = 4; /* (3 lives; the game on 1-5: the cursor's there) */
+	for (int w = 0; w < 6; ++w) {
+		for (int s = 0; s < 12; ++s) f[3 + w * 12 + s] = s < 10 ? 0x80 | 100 : 0x80; /* (all beaten at 100; the two the game marks itself) */
+	}
+	for (int i = 0; i < 9; ++i) f[0x4B + i] = (uint8_t) (i + 1);
+	memcpy(d + FILE_AT[0], f, 104);
+	memcpy(d + BACKUP_AT[0], f, 104);
+	int s = file_sum(f);
+	d[0x7E70] = d[0x7E76] = (uint8_t) s, d[0x7E71] = d[0x7E77] = (uint8_t) (s >> 8);
+	FILE* o = fopen(path, "wb");
+	bool ok = o && fwrite(d, 1, 0x8000, o) == 0x8000;
+	if (o) ok = fclose(o) == 0 && ok;
+	free(d);
+	return ok;
+}
+
+/* the pause screens' numbers (stars x 10, red coins, flowers, lives,
+ * coins, the first three items): every digit in each place shows somewhere */
+static const int PAUSES[7][8] = {
+	{ 140, 17, 3, 12, 34, 1, 2, 3 },
+	{ 85, 9, 0, 567, 89, 4, 5, 6 },
+	{ 300, 20, 5, 10, 0, 7, 8, 9 },
+	{ 265, 4, 1, 0, 0, 0, 0, 0 },
+	{ 79, 4, 1, 0, 0, 0, 0, 0 },
+	{ 59, 4, 1, 0, 0, 0, 0, 0 },
+	{ 90, 4, 1, 0, 0, 0, 0, 0 },
+};
+enum { PL_P1, PL_P2, PL_P3, PL_P4, PL_P5, PL_P6, PL_P7, PL_MSG, PL_SCORE };
+
+bool yi_run_glyphs(Emu* e, uint32_t* out) {
+	const size_t plate = (size_t) YI_FW * YI_FH;
+	if (!to_map(e, 0)) return false;
+	/* the SCORE view (a 100 board): the cursor on SCORE ($1112 = 10), A */
+	poke16(e, 0x7E1112, 10);
+	wait(e, 20);
+	tap(e, K_A);
+	if (!wait_shot(e, 200, out + PL_SCORE * plate, YI_FH)) return false;
+	tap(e, K_A);
+	wait(e, 200);
+	/* into 1-5 (the cursor on it), every tutorial message marked seen */
+	poke16(e, 0x7E1112, 4);
+	wait(e, 20);
+	tap(e, K_A);
+	wait(e, 600);
+	poke16(e, 0x7E0372, 0xFFFF);
+	for (int k = 0; k < 7; ++k) {
+		const int* v = PAUSES[k];
+		poke16(e, 0x7E03B6, v[0]);
+		poke16(e, 0x7E03B4, v[1]);
+		poke16(e, 0x7E03B8, v[2]);
+		poke16(e, 0x7E0379, v[3]);
+		poke16(e, 0x7E037B, v[4]);
+		for (int i = 0; i < 3; ++i) emu_write8(e, 0x7E0357 + (uint32_t) i, (uint8_t) v[5 + i]);
+		wait(e, 2);
+		tap(e, K_START);
+		if (!wait_shot(e, 120, out + (size_t) k * plate, YI_FH)) return false;
+		tap(e, K_START);
+		wait(e, 80);
+	}
+	/* the tutorial message "If baby Mario falls off Yoshi's back..." ($25):
+	 * its number in $704070 (the Super FX's RAM, the save's), the box's state on */
+	size_t sn = 0;
+	uint8_t* sr = emu_memory(e, EMU_MEM_SRAM, &sn);
+	if (!sr || sn < 0x8000) return false;
+	sr[0x4070] = 0x25, sr[0x4071] = 0;
+	poke16(e, 0x7E0D0F, 1);
+	return wait_shot(e, 120, out + PL_MSG * plate, YI_FH);
+}
+
+/* three pictures with the game's hand in three places: each pixel as two
+ * of them have it (the hand's in one at most) */
+static void majority(const uint32_t* a, const uint32_t* b, const uint32_t* c, uint32_t* out, size_t n) {
+	for (size_t i = 0; i < n; ++i) out[i] = a[i] == b[i] || a[i] == c[i] ? a[i] : b[i];
+}
+
+/* the score boards' green ($08A542), counted */
+static int green(const uint32_t* px, size_t n) {
+	int g = 0;
+	for (size_t i = 0; i < n; ++i) g += (px[i] & 0xFFFFFF) == 0x42A508;
+	return g;
+}
+
+bool yi_run_panels(Emu* e, int file, uint32_t* out, int* worlds) {
+	*worlds = 0;
+	if (!to_map(e, file)) return false;
+	const size_t np = (size_t) YI_FW * YI_PANEL_H;
+	uint32_t* tmp = malloc(np * 3 * 4);
+	if (!tmp) return false;
+	bool ok = true;
+	for (int w = 0; w < 6 && ok; ++w) {
+		/* (a world the game hasn't opened: its first level not open) */
+		if (!emu_read8(e, 0x7E0222 + (uint32_t) (w * 12))) continue;
+		/* the map drawn again for world w: the world, mode $20 (prepare the map) */
+		poke16(e, 0x7E0218, w * 2);
+		poke16(e, 0x7E0118, 0x20);
+		wait(e, 300);
+		if (mode_of(e) != 0x22) {
+			ok = false;
+			break;
+		}
+		static const int at[3] = { 0, 7, 10 };
+		for (int i = 0; i < 3 && ok; ++i) {
+			poke16(e, 0x7E1112, at[i]);
+			ok = wait_shot(e, 20, tmp + (size_t) i * np, YI_PANEL_H);
+		}
+		if (!ok) break;
+		majority(tmp, tmp + np, tmp + 2 * np, out + (size_t) (w * 2) * np, np);
+		/* the scores: SCORE ($1112 = 10), A; back with A */
+		poke16(e, 0x7E1112, 10);
+		wait(e, 20);
+		tap(e, K_A);
+		/* (the game flashes its 100 boards red and green: of eight pictures
+		 * 6 frames apart, the one with the most green) */
+		ok = wait_shot(e, 160, out + (size_t) (w * 2 + 1) * np, YI_PANEL_H);
+		int best = ok ? green(out + (size_t) (w * 2 + 1) * np, np) : 0;
+		for (int i = 0; i < 8 && ok; ++i) {
+			ok = wait_shot(e, 6, tmp, YI_PANEL_H);
+			int g = green(tmp, np);
+			if (ok && g > best) best = g, memcpy(out + (size_t) (w * 2 + 1) * np, tmp, np * 4);
+		}
+		tap(e, K_A);
+		wait(e, 120);
+		*worlds |= 1 << w;
+	}
+	free(tmp);
+	return ok && *worlds;
+}
+
+/* ------------------------------------------------------------ pieces */
+
+typedef struct {
+	int w, h;
+	uint32_t* px; /* ABGR8888; alpha 0: see-through */
+} Pic;
+
+struct Yi {
+	uint32_t* plates; /* the glyph run's */
+	uint32_t* panels; /* the player's (12 pictures) */
+	int worlds;
+	uint32_t chalk, board;
+};
+
+static const uint32_t* plate(const Yi* y, int k) {
+	return y->plates + (size_t) k * YI_FW * YI_FH;
+}
+static uint32_t px_at(const Yi* y, int k, int x, int yy) {
+	return plate(y, k)[yy * YI_FW + x];
+}
+#define RGB(r, g, b) (0xFF000000u | (uint32_t) (b) << 16 | (uint32_t) (g) << 8 | (uint32_t) (r))
+#define BLACK 0xFF000000u
+
+static Pic pic_new(int w, int h) {
+	Pic p = { w, h, calloc((size_t) w * (size_t) h, 4) };
+	return p;
+}
+static void pic_free(Pic* p) {
+	free(p->px);
+	p->px = NULL;
+}
+static Pic crop(const uint32_t* src, int srcW, int x, int y, int w, int h) {
+	Pic p = pic_new(w, h);
+	for (int j = 0; p.px && j < h; ++j) memcpy(p.px + j * w, src + (y + j) * srcW + x, (size_t) w * 4);
+	return p;
+}
+/* black reached from the edge through black made see-through, black next
+ * to a coloured pixel kept (the piece's own outline: YI-9) */
+static void cut_black(Pic* p) {
+	int n = p->w * p->h;
+	uint8_t* bg = calloc((size_t) n, 1);
+	int* todo = malloc(sizeof(int) * (size_t) n);
+	if (!bg || !todo) {
+		free(bg), free(todo);
+		return;
+	}
+	int k = 0;
+#define B(i) ((p->px[i] & 0xFFFFFF) == 0)
+#define SEED(i) do { int i_ = (i); if (!bg[i_] && B(i_)) bg[i_] = 1, todo[k++] = i_; } while (0)
+	for (int x = 0; x < p->w; ++x) {
+		SEED(x);
+		SEED((p->h - 1) * p->w + x);
+	}
+	for (int y = 0; y < p->h; ++y) {
+		SEED(y * p->w);
+		SEED(y * p->w + p->w - 1);
+	}
+	while (k) {
+		int i = todo[--k], x = i % p->w, y = i / p->w;
+		if (x > 0) SEED(i - 1);
+		if (x < p->w - 1) SEED(i + 1);
+		if (y > 0) SEED(i - p->w);
+		if (y < p->h - 1) SEED(i + p->w);
+	}
+	for (int y = 0; y < p->h; ++y) {
+		for (int x = 0; x < p->w; ++x) {
+			int i = y * p->w + x;
+			if (!bg[i]) continue;
+			bool near = false;
+			for (int dy = -1; dy <= 1 && !near; ++dy) {
+				for (int dx = -1; dx <= 1; ++dx) {
+					int nx = x + dx, ny = y + dy;
+					if (nx >= 0 && ny >= 0 && nx < p->w && ny < p->h && !B(ny * p->w + nx)) near = true;
+				}
+			}
+			if (!near) p->px[i] = 0;
+		}
+	}
+#undef SEED
+#undef B
+	free(bg), free(todo);
+}
+
+/* a w x h screen to draw on */
+typedef struct {
+	uint32_t* px;
+	int w, h;
+} Canvas;
+static void put(Canvas* c, const Pic* p, int x0, int y0, int k) {
+	if (!p->px) return;
+	for (int y = 0; y < p->h; ++y) {
+		for (int x = 0; x < p->w; ++x) {
+			uint32_t v = p->px[y * p->w + x];
+			if (!(v >> 24)) continue;
+			for (int j = 0; j < k; ++j) {
+				int yy = y0 + y * k + j;
+				if (yy < 0 || yy >= c->h) continue;
+				uint32_t* row = c->px + (size_t) yy * c->w;
+				for (int i = 0; i < k; ++i) {
+					int xx = x0 + x * k + i;
+					if (xx >= 0 && xx < c->w) row[xx] = v;
+				}
+			}
+		}
+	}
+}
+static void paste_px(Pic* dst, const uint32_t* src, int srcW, int sx, int sy, int w, int h, int dx, int dy) {
+	for (int j = 0; j < h; ++j) {
+		for (int i = 0; i < w; ++i) {
+			if (dx + i < 0 || dy + j < 0 || dx + i >= dst->w || dy + j >= dst->h) continue;
+			dst->px[(dy + j) * dst->w + dx + i] = src[(sy + j) * srcW + sx + i];
+		}
+	}
+}
+
+/* ---- the background (YI-9): the message box's chalk and frame */
+#define FRAME_X 53
+#define FRAME_Y 15
+static void background(const Yi* y, Canvas* c, bool chalk) {
+	if (!chalk) {
+		for (int i = 0; i < c->w * c->h; ++i) c->px[i] = BLACK;
+		return;
+	}
+	for (int i = 0; i < c->w * c->h; ++i) c->px[i] = y->chalk;
+	int k = c->h >= 720 ? c->h / 360 : 1, t = 8 * k;
+	const uint32_t* m = plate(y, PL_MSG);
+	/* the corner, a top piece, a side piece; mirrored for the other sides */
+	Pic corner = crop(m, YI_FW, FRAME_X, FRAME_Y, 8, 8), top = crop(m, YI_FW, FRAME_X + 8, FRAME_Y, 8, 8), side = crop(m, YI_FW, FRAME_X, FRAME_Y + 8, 8, 8);
+	Pic f = pic_new(8, 8);
+	for (int pass = 0; pass < 4 && f.px; ++pass) {
+		bool fx = pass & 1, fy = pass & 2;
+		/* (pass 0: top-left, 1: top-right, 2: bottom-left, 3: bottom-right) */
+		for (int j = 0; j < 8; ++j)
+			for (int i = 0; i < 8; ++i) f.px[j * 8 + i] = corner.px[(fy ? 7 - j : j) * 8 + (fx ? 7 - i : i)];
+		put(c, &f, fx ? c->w - t : 0, fy ? c->h - t : 0, k);
+	}
+	for (int x = t; x + t <= c->w - t; x += t) {
+		for (int pass = 0; pass < 2; ++pass) {
+			for (int j = 0; j < 8; ++j)
+				for (int i = 0; i < 8; ++i) f.px[j * 8 + i] = top.px[(pass ? 7 - j : j) * 8 + i];
+			put(c, &f, x, pass ? c->h - t : 0, k);
+		}
+	}
+	for (int yy = t; yy + t <= c->h - t; yy += t) {
+		for (int pass = 0; pass < 2; ++pass) {
+			for (int j = 0; j < 8; ++j)
+				for (int i = 0; i < 8; ++i) f.px[j * 8 + i] = side.px[j * 8 + (pass ? 7 - i : i)];
+			put(c, &f, pass ? c->w - t : 0, yy, k);
+		}
+	}
+	pic_free(&f), pic_free(&corner), pic_free(&top), pic_free(&side);
+}
+
+/* ---- the world panel (YI-3) */
+#define PAN_X 14
+#define PAN_Y 15
+#define PAN_W 229
+#define PAN_H 91
+/* the slots' pictures: the top row's six, the bottom row's level 7, 8,
+ * the Extra, the Bonus (in the map's picture) */
+static void slot_xy(int s, int* x, int* y) {
+	if (s < 6) *x = 32 + 32 * s, *y = 31;
+	else *x = 32 + 32 * (s - 6), *y = 71;
+}
+/* the SCORE button's picture, and where it goes once the white box is out */
+#define SCORE_SX 168
+#define SCORE_SY 71
+#define SCORE_CX 196
+#define SCORE_CY 83
+
+/* the panel of world w as the game draws it, scores or not, the white box
+ * and #1 out and SCORE (or back, or nothing) in their place (YI-3) */
+enum { BTN_NONE, BTN_SCORE, BTN_BACK };
+static Pic panel(const Yi* y, int w, bool scores, int btn) {
+	const size_t np = (size_t) YI_FW * YI_PANEL_H;
+	const uint32_t* icons = y->panels + (size_t) (w * 2) * np;
+	const uint32_t* src = y->panels + (size_t) (w * 2 + (scores ? 1 : 0)) * np;
+	Pic p = crop(src, YI_FW, 0, 0, YI_FW, YI_PANEL_H);
+	if (!p.px) return p;
+	uint32_t fill = p.px[65 * YI_FW + 20];
+	/* (the box, from its top to the panel's bottom, in the panel's colour) */
+	for (int yy = 61; yy < 104; ++yy)
+		for (int x = 158; x < 237; ++x) p.px[yy * YI_FW + x] = fill;
+	if (btn == BTN_SCORE) paste_px(&p, icons, YI_FW, SCORE_SX, SCORE_SY, 24, 24, SCORE_CX - 12, SCORE_CY - 12);
+	if (btn == BTN_BACK) {
+		/* a plate as the score boards' frame (black, white, black), their
+		 * green inside, "back" from the message (white on chalk) */
+		int pw = 40, ph = 24, x0 = SCORE_CX - pw / 2, y0 = SCORE_CY - ph / 2;
+		for (int j = 0; j < ph; ++j) {
+			for (int i = 0; i < pw; ++i) {
+				int e = i < j ? i : j;
+				if (pw - 1 - i < e) e = pw - 1 - i;
+				if (ph - 1 - j < e) e = ph - 1 - j;
+				p.px[(y0 + j) * YI_FW + x0 + i] = e == 0 || e == 2 ? BLACK : e == 1 ? RGB(255, 255, 255) : y->board;
+			}
+		}
+		const uint32_t* m = plate(y, PL_MSG);
+		for (int j = 0; j < 9; ++j) {
+			for (int i = 0; i < 30; ++i) {
+				uint32_t v = m[(50 + j) * YI_FW + 153 + i];
+				if (v != y->chalk) p.px[(y0 + 7 + j) * YI_FW + x0 + 5 + i] = v;
+			}
+		}
+	}
+	/* the panel alone: black outside it, its bottom edge closed (a map
+	 * sprite pokes through it in some pictures) */
+	Pic q = crop(p.px, YI_FW, 0, PAN_Y, YI_FW, PAN_H);
+	pic_free(&p);
+	uint32_t f2 = q.px[50 * YI_FW + 20];
+	for (int yy = 9; yy < PAN_H; ++yy) {
+		int a = -1, b = -1;
+		for (int x = 0; x < YI_FW; ++x)
+			if (q.px[yy * YI_FW + x] == f2) a = a < 0 ? x : a, b = x;
+		if (a < 0) {
+			for (int x = 0; x < YI_FW; ++x) q.px[yy * YI_FW + x] = BLACK;
+			continue;
+		}
+		for (int x = 0; x < a; ++x) q.px[yy * YI_FW + x] = BLACK;
+		for (int x = b + 1; x < YI_FW; ++x) q.px[yy * YI_FW + x] = BLACK;
+	}
+	int a = -1, b = -1;
+	for (int x = 0; x < YI_FW; ++x)
+		if (q.px[(PAN_H - 3) * YI_FW + x] == f2) a = a < 0 ? x : a, b = x;
+	for (int x = a + 1; a >= 0 && x < b; ++x) q.px[(PAN_H - 2) * YI_FW + x] = f2, q.px[(PAN_H - 1) * YI_FW + x] = BLACK;
+	Pic r = crop(q.px, YI_FW, PAN_X, 0, PAN_W, PAN_H);
+	pic_free(&q);
+	return r;
+}
+
+/* ---- the pause screen's text (YI-4, YI-6): 8-pixel cells, rows 17 lines */
+enum { ROW_STARS, ROW_COINS, ROW_FLOWERS, ROW_TOTAL, ROW_HIGH };
+static const int ROW_TOP[5] = { 54, 78, 102, 134, 158 };
+#define ROW_X 24
+#define ROW_W 208
+#define ROW_H 17
+/* each digit: its plate, row and cell */
+static const int DIGIT[10][3] = {
+	{ PL_P1, ROW_FLOWERS, 200 }, { PL_P1, ROW_STARS, 136 }, { PL_P4, ROW_STARS, 136 }, { PL_P1, ROW_FLOWERS, 152 },
+	{ PL_P1, ROW_STARS, 144 },   { PL_P6, ROW_STARS, 144 }, { PL_P4, ROW_STARS, 144 }, { PL_P5, ROW_STARS, 144 },
+	{ PL_P2, ROW_STARS, 144 },   { PL_P7, ROW_STARS, 144 },
+};
+static void cell(const Yi* y, Pic* row, int pl, int r, int sx, int dx, int cells) {
+	paste_px(row, plate(y, pl), YI_FW, sx, ROW_TOP[r], 8 * cells, ROW_H, dx - ROW_X, 0);
+}
+static void digit(const Yi* y, Pic* row, int d, int dx) {
+	cell(y, row, DIGIT[d][0], DIGIT[d][1], DIGIT[d][2], dx, 1);
+}
+#define DOT(row, dx) cell(y, row, PL_P2, ROW_STARS, 136, dx, 1)
+#define SPACE(row, dx) cell(y, row, PL_P2, ROW_STARS, 192, dx, 1)
+static void pts(const Yi* y, Pic* row, int v) {
+	if (v <= 1) cell(y, row, PL_P2, ROW_FLOWERS, 208, 208, 2); /* Pt. */
+	else cell(y, row, PL_P1, ROW_STARS, 208, 208, 2);         /* Pts. */
+}
+static void points(const Yi* y, Pic* row, int v, bool dotted) {
+	if (v >= 100) {
+		cell(y, row, PL_P3, ROW_TOTAL, 192, 192, 2);
+		return;
+	}
+	if (v >= 10) digit(y, row, v / 10, 192);
+	else if (dotted) DOT(row, 192);
+	else SPACE(row, 192);
+	digit(y, row, v % 10, 200);
+}
+/* a counted row: n of its whole; all of them: the game's own yellow row */
+static Pic count_row(const Yi* y, int r, int n) {
+	static const int whole[3] = { 30, 20, 5 };
+	if (n >= whole[r]) return crop(plate(y, PL_P3), YI_FW, ROW_X, ROW_TOP[r], ROW_W, ROW_H);
+	Pic row = crop(plate(y, PL_P1), YI_FW, ROW_X, ROW_TOP[r], ROW_W, ROW_H);
+	if (!row.px) return row;
+	if (n < 0) n = 0;
+	if (r == ROW_FLOWERS) {
+		digit(y, &row, n % 10, 152);
+		points(y, &row, n * 10, false);
+		pts(y, &row, n * 10);
+	} else {
+		if (n >= 10) digit(y, &row, n / 10, 136);
+		else DOT(&row, 136);
+		digit(y, &row, n % 10, 144);
+		points(y, &row, n, false);
+		pts(y, &row, n);
+	}
+	return row;
+}
+static Pic total_row(const Yi* y, int r, int v) {
+	Pic row = crop(plate(y, PL_P1), YI_FW, ROW_X, ROW_TOP[r], ROW_W, ROW_H);
+	if (!row.px) return row;
+	if (v < 0) v = 0;
+	points(y, &row, v, true);
+	pts(y, &row, v);
+	return row;
+}
+static Pic divider(const Yi* y) {
+	return crop(plate(y, PL_P1), YI_FW, ROW_X, 128, ROW_W, 7);
+}
+
+/* ---- the pause bar (YI-5, YI-6) */
+#define BAR_Y 184
+#define BAR_H 30
+static const int SMALL[10][2] = { /* plate, x: the lives' and coins' digits */
+	{ PL_P3, 32 }, { PL_P1, 24 }, { PL_P1, 32 }, { PL_P1, 64 }, { PL_P1, 72 },
+	{ PL_P2, 24 }, { PL_P2, 32 }, { PL_P2, 40 }, { PL_P2, 64 }, { PL_P2, 72 },
+};
+static const int BIG[10][2] = { /* the star count's digits, 16 wide */
+	{ PL_P2, 104 }, { PL_P1, 104 }, { PL_P4, 104 }, { PL_P3, 104 }, { PL_P1, 120 },
+	{ PL_P6, 120 }, { PL_P4, 120 }, { PL_P5, 120 }, { PL_P2, 120 }, { PL_P7, 120 },
+};
+static void small_num(const Yi* y, Pic* bar, int v, int x0, int cells) {
+	char s[16];
+	snprintf(s, sizeof s, "%d", v < 0 ? 0 : v > 999 ? 999 : v);
+	for (int i = 0; i < cells; ++i) {
+		if (s[i] >= '0' && s[i] <= '9') paste_px(bar, plate(y, SMALL[s[i] - '0'][0]), YI_FW, SMALL[s[i] - '0'][1], BAR_Y, 8, BAR_H, x0 + 8 * i, 0);
+		else paste_px(bar, plate(y, PL_P1), YI_FW, 40, BAR_Y, 8, BAR_H, x0 + 8 * i, 0); /* (blank) */
+		if (!s[i]) break;
+	}
+}
+/* an item box (YI-5): the first box's frame unselected (p1's second), the
+ * item from the box it was shown in */
+#define BOX_Y 188
+static const int BOX_X[3] = { 165, 189, 213 };
+static Pic item_box(const Yi* y, int item) {
+	Pic b = crop(plate(y, PL_P1), YI_FW, BOX_X[1], BOX_Y, 22, 22);
+	if (!b.px) return b;
+	if (item >= 1 && item <= 9) {
+		int k = (item - 1) / 3, i = (item - 1) % 3;
+		paste_px(&b, plate(y, PL_P1 + k), YI_FW, BOX_X[i] + 3, BOX_Y + 3, 16, 16, 3, 3);
+	} else {
+		paste_px(&b, plate(y, PL_P6), YI_FW, BOX_X[0] + 3, BOX_Y + 3, 16, 16, 3, 3);
+	}
+	return b;
+}
+static Pic bar(const Yi* y, const YiState* st) {
+	Pic b = crop(plate(y, PL_P6), YI_FW, 0, BAR_Y, YI_FW, BAR_H);
+	if (!b.px) return b;
+	small_num(y, &b, st->lives, 24, 3);
+	small_num(y, &b, st->coins, 64, 2);
+	int s = st->stars > 99 ? 99 : st->stars < 0 ? 0 : st->stars;
+	paste_px(&b, plate(y, BIG[s / 10][0]), YI_FW, BIG[s / 10][1], BAR_Y, 16, BAR_H, 104, 0);
+	paste_px(&b, plate(y, BIG[s % 10][0]), YI_FW, BIG[s % 10][1], BAR_Y, 16, BAR_H, 120, 0);
+	for (int i = 0; i < 3; ++i) {
+		Pic ib = item_box(y, st->items[i]);
+		if (ib.px) paste_px(&b, ib.px, 22, 0, 0, 22, 22, BOX_X[i], BOX_Y - BAR_Y);
+		pic_free(&ib);
+	}
+	if (st->items[3]) paste_px(&b, plate(y, PL_P1), YI_FW, 236, BAR_Y, 16, BAR_H, 236, 0); /* (more: the arrow) */
+	return b;
+}
+
+/* ------------------------------------------------------------ set up */
+
+/* the glyph plates are where they should be: the message's chalk, the
+ * pause screen's yellow row, a 100 board */
+static bool glyphs_check(const Yi* y) {
+	uint32_t chalk = px_at(y, PL_MSG, 100, 60);
+	if (chalk != RGB(41, 99, 74)) {
+		fprintf(stderr, "Yoshi's Island: the message box isn't where it should be (%08X)\n", chalk);
+		return false;
+	}
+	/* (the pause screen: the stars row's yellow S, on p3 only) */
+	bool yellow = false, white = false;
+	for (int x = 56; x < 96; ++x) {
+		for (int j = 0; j < ROW_H; ++j) {
+			uint32_t a = px_at(y, PL_P3, x, ROW_TOP[0] + j), b = px_at(y, PL_P1, x, ROW_TOP[0] + j);
+			if ((a & 0xFF) > 200 && ((a >> 16) & 0xFF) < 100) yellow = true;
+			if ((b & 0xFFFFFF) == 0xFFFFFF) white = true;
+		}
+	}
+	if (!yellow || !white) {
+		fprintf(stderr, "Yoshi's Island: the pause screen isn't where it should be\n");
+		return false;
+	}
+	return true;
+}
+
+Yi* yi_new(const uint32_t* glyphs) {
+	Yi* y = calloc(1, sizeof *y);
+	size_t n = (size_t) YI_FW * YI_FH * YI_GLYPH_PLATES;
+	if (!y || !(y->plates = malloc(n * 4))) {
+		free(y);
+		return NULL;
+	}
+	memcpy(y->plates, glyphs, n * 4);
+	if (!glyphs_check(y)) {
+		yi_free(y);
+		return NULL;
+	}
+	y->chalk = px_at(y, PL_MSG, 100, 60);
+	y->board = px_at(y, PL_SCORE, 36, 40); /* (inside 1-1's 100 board) */
+	return y;
+}
+
+void yi_free(Yi* y) {
+	if (!y) return;
+	free(y->plates);
+	free(y->panels);
+	free(y);
+}
+
+void yi_set_panels(Yi* y, const uint32_t* panels, int worlds) {
+	size_t n = (size_t) YI_FW * YI_PANEL_H * 12;
+	if (!y->panels) y->panels = malloc(n * 4);
+	if (!y->panels) return;
+	memcpy(y->panels, panels, n * 4);
+	y->worlds = worlds;
+}
+
+bool yi_has_panels(const Yi* y) {
+	return y && y->panels && y->worlds;
+}
+
+/* ------------------------------------------------------------ pages */
+
+static void put_cut(Canvas* c, Pic* p, int x, int yy, int k, bool chalk) {
+	if (chalk) cut_black(p);
+	put(c, p, x, yy, k);
+}
+
+void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiRun* runs, const YiView* v, int w, int h,
+                      uint32_t* px, YiHits* hits) {
+	Canvas c = { px, w, h };
+	memset(hits, 0, sizeof *hits);
+	background(y, &c, v->chalk);
+	int world = v->world;
+	if (!yi_has_panels(y) || !(y->worlds & (1 << world))) return;
+	int frame = v->chalk && h >= 720 ? 8 * (h / 360) : 0;
+	/* the panel 6 times on the Duo's top screen, the rest half that */
+	int kp = (w - 2 * frame) * 72 / 100 / PAN_W, kh = (h - 2 * frame) * 51 / 100 / PAN_H;
+	if (kh < kp) kp = kh;
+	if (kp < 1) kp = 1;
+	int ks = kp / 2 > 0 ? kp / 2 : 1;
+	Pic pan = panel(y, world, v->scores, v->scores ? BTN_BACK : BTN_SCORE);
+	int px0 = (w - PAN_W * kp) / 2, py0 = frame + (frame ? 4 * ks : 28 * kp / 6);
+	put_cut(&c, &pan, px0, py0, kp, v->chalk);
+	pic_free(&pan);
+	/* taps: the tabs, the slots, SCORE (in the panel's pixels: map x - 14, y - 15) */
+	for (int t = 0; t < 6; ++t) {
+		if (!(y->worlds & (1 << t))) continue;
+		int x = 33 + 32 * t - PAN_X, yy = 0;
+		hits->tab[t][0] = px0 + x * kp, hits->tab[t][1] = py0 + yy * kp, hits->tab[t][2] = 30 * kp, hits->tab[t][3] = 10 * kp;
+	}
+	for (int s = 0; s < 10; ++s) {
+		int x, yy;
+		slot_xy(s, &x, &yy);
+		hits->slot[s][0] = px0 + (x - 4 - PAN_X) * kp, hits->slot[s][1] = py0 + (yy - 4 - PAN_Y) * kp;
+		hits->slot[s][2] = 32 * kp, hits->slot[s][3] = 36 * kp;
+	}
+	hits->score[0] = px0 + (SCORE_CX - 20 - PAN_X) * kp, hits->score[1] = py0 + (SCORE_CY - 12 - PAN_Y) * kp;
+	hits->score[2] = 40 * kp, hits->score[3] = 24 * kp;
+
+	/* under it: the card (left), progress, lives, items (right) */
+	int top = py0 + PAN_H * kp + 12 * ks;
+	int cardW = ROW_W * ks, gridW = (9 * 24 - 2) * ks, gap = 26 * ks;
+	int x0 = (w - cardW - gap - gridW) / 2;
+	if (x0 < frame + 4) x0 = frame + 4;
+	/* the card (YI-4): the level's number as the panel labels it, its best run, HIGH SCORE */
+	int s = v->card;
+	if (s >= 0 && s < 10) {
+		int stage = world * 12 + s, x, yy;
+		slot_xy(s, &x, &yy);
+		/* (the slot as the panel shows it: its picture and its number, on the panel's colour) */
+		Pic lbl = crop(y->panels + (size_t) (world * 2) * YI_FW * YI_PANEL_H, YI_FW, x - 4, yy - 4, 32, 38);
+		put(&c, &lbl, x0, top, ks);
+		pic_free(&lbl);
+		int score = f && (f->score[stage] & 0x80) ? f->score[stage] & 0x7F : -1;
+		int yr = top + 38 * ks + 6 * ks;
+		const YiRun* r = runs ? &runs[stage] : NULL;
+		bool show = r && r->stars != 0xFF && score >= 0 && (r->stars > 30 ? 30 : r->stars) + r->red + r->flowers * 10 == score;
+		if (show) {
+			Pic rows[3] = { count_row(y, ROW_STARS, r->stars), count_row(y, ROW_COINS, r->red), count_row(y, ROW_FLOWERS, r->flowers) };
+			for (int i = 0; i < 3; ++i) {
+				put_cut(&c, &rows[i], x0, yr, ks, v->chalk);
+				yr += 24 * ks;
+				pic_free(&rows[i]);
+			}
+			Pic d = divider(y);
+			put_cut(&c, &d, x0, yr, ks, v->chalk);
+			pic_free(&d);
+			yr += 10 * ks;
+		}
+		if (score >= 0) {
+			Pic hs = total_row(y, ROW_HIGH, score);
+			put_cut(&c, &hs, x0, yr, ks, v->chalk);
+			pic_free(&hs);
+		}
+	}
+	/* progress (YI-5): the 100 board, n/8 */
+	int gx = x0 + cardW + gap, n100 = 0;
+	for (int i = 0; f && i < 8; ++i) n100 += (f->score[world * 12 + i] & 0x80) && (f->score[world * 12 + i] & 0x7F) >= 100;
+	Pic board = crop(plate(y, PL_SCORE), YI_FW, 32, 31, 24, 24);
+	put(&c, &board, gx, top, ks);
+	pic_free(&board);
+	Pic num = pic_new(26, ROW_H);
+	if (num.px) {
+		for (int i = 0; i < num.w * num.h; ++i) num.px[i] = BLACK;
+		paste_px(&num, plate(y, DIGIT[n100][0]), YI_FW, DIGIT[n100][2], ROW_TOP[DIGIT[n100][1]], 8, ROW_H, 0, 0);
+		paste_px(&num, plate(y, PL_P1), YI_FW, 152, ROW_TOP[ROW_STARS], 8, ROW_H, 9, 0); /* (the slash) */
+		paste_px(&num, plate(y, DIGIT[8][0]), YI_FW, DIGIT[8][2], ROW_TOP[DIGIT[8][1]], 8, ROW_H, 18, 0);
+		put_cut(&c, &num, gx + 30 * ks, top + 4 * ks, ks, v->chalk);
+	}
+	pic_free(&num);
+	/* lives: the bar's own piece */
+	YiState ls = *st;
+	Pic b = bar(y, &ls);
+	if (b.px) {
+		Pic lives = crop(b.px, YI_FW, 2, 0, 42, BAR_H);
+		put(&c, &lives, gx + gridW - 42 * ks, top - 3 * ks, ks);
+		pic_free(&lives);
+	}
+	pic_free(&b);
+	/* the items: 27 boxes, nine to a row */
+	int iy = top + 34 * ks;
+	for (int i = 0; i < YI_ITEMS; ++i) {
+		Pic ib = item_box(y, st->items[i]);
+		put(&c, &ib, gx + (i % 9) * 24 * ks, iy + (i / 9) * 24 * ks, ks);
+		pic_free(&ib);
+	}
+}
+
+void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px) {
+	Canvas c = { px, w, h };
+	background(y, &c, v->chalk);
+	int frame = v->chalk && h >= 720 ? 8 * (h / 360) : 0;
+	int pauseH = 216 - 54;
+	int k = (h - 2 * frame - 4) / (PAN_H + 2 + pauseH), kw = (w - 2 * frame) / YI_FW;
+	if (kw < k) k = kw;
+	if (k < 1) k = 1;
+	bool pan = yi_has_panels(y) && (y->worlds & (1 << st->world));
+	int total = (pan ? PAN_H + 2 : 0) + pauseH, yy = (h - total * k) / 2;
+	if (pan) {
+		Pic p = panel(y, st->world, true, BTN_NONE);
+		put_cut(&c, &p, (w - PAN_W * k) / 2, yy, k, v->chalk);
+		pic_free(&p);
+		yy += (PAN_H + 2) * k;
+	}
+	int x0 = (w - YI_FW * k) / 2;
+	/* the pause screen without its title, the game's numbers now (YI-6) */
+	Pic rows[3] = { count_row(y, ROW_STARS, st->stars), count_row(y, ROW_COINS, st->red), count_row(y, ROW_FLOWERS, st->flowers) };
+	for (int i = 0; i < 3; ++i) {
+		put_cut(&c, &rows[i], x0 + ROW_X * k, yy + (ROW_TOP[i] - 54) * k, k, v->chalk);
+		pic_free(&rows[i]);
+	}
+	Pic d = divider(y);
+	put_cut(&c, &d, x0 + ROW_X * k, yy + (128 - 54) * k, k, v->chalk);
+	pic_free(&d);
+	int stars = st->stars > 30 ? 30 : st->stars;
+	Pic t = total_row(y, ROW_TOTAL, stars + st->red + st->flowers * 10);
+	put_cut(&c, &t, x0 + ROW_X * k, yy + (ROW_TOP[ROW_TOTAL] - 54) * k, k, v->chalk);
+	pic_free(&t);
+	int score = f && (f->score[st->stage] & 0x80) ? f->score[st->stage] & 0x7F : 0;
+	Pic hs = total_row(y, ROW_HIGH, score);
+	put_cut(&c, &hs, x0 + ROW_X * k, yy + (ROW_TOP[ROW_HIGH] - 54) * k, k, v->chalk);
+	pic_free(&hs);
+	Pic b = bar(y, st);
+	put(&c, &b, x0, yy + (BAR_Y - 54) * k, k);
+	pic_free(&b);
+}

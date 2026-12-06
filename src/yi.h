@@ -1,0 +1,97 @@
+/* Super Mario World 2: Yoshi's Island's second screen
+ * (docs/games/yoshis-island.md, YI-1 and on): read from the game's memory
+ * and battery save; every piece of art is the game's own drawing, taken on
+ * a hidden core copy (YI-7) and put together here. Nothing here writes to
+ * the game being played. */
+#ifndef RETRODS_YI_H
+#define RETRODS_YI_H
+
+#include "emu.h"
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#define YI_FW 256  /* the game's picture */
+#define YI_FH 224
+#define YI_STAGES 72 /* 6 worlds x 12 slots (8 levels, the Extra, the Bonus, two the game marks itself) */
+#define YI_ITEMS 27
+#define YI_GLYPH_PLATES 9 /* the glyph run's pictures (YI-7) */
+#define YI_PANEL_H 112    /* a world panel's picture: the top of the map screen */
+
+/* the game (USA 1.0): the one place that says so */
+bool yi_is(const char* gameCode);
+
+/* What the game is doing, from its work RAM */
+typedef struct {
+	int mode;          /* $0118 */
+	bool map;          /* the world map (YI-2) */
+	bool level;        /* in a level (YI-6) */
+	int world;         /* 0 to 5 */
+	int stage;         /* $021A: 0 to 71 */
+	int cursor;        /* the map's cursor, 0 to 11 */
+	int file;          /* 0 to 2 */
+	int stars;         /* as the pause screen counts them (the counter / 10) */
+	int red, flowers, lives, coins;
+	uint8_t items[YI_ITEMS];
+	uint8_t open[YI_STAGES];  /* $0222: $00 not open, $01 beaten, $80 the one it's on */
+} YiState;
+void yi_state(const uint8_t* wram, size_t n, YiState* out);
+
+/* A file of the battery save, as the game's own save routine writes it */
+typedef struct {
+	bool used;         /* its checksum adds up */
+	int lives;
+	uint8_t score[YI_STAGES]; /* bit 7 beaten, bits 0 to 6 the best score */
+	uint8_t items[YI_ITEMS];
+} YiFile;
+bool yi_file(const uint8_t* sram, size_t n, int f, YiFile* out);
+
+/* ---- the hidden copy's runs (YI-7). Each takes an Emu opened with a
+ * battery save made for it (yi_art_save) or a copy of the player's, never
+ * the player's own file; pictures are ABGR8888, YI_FW wide. False: the
+ * game didn't get where it should (a new file, another ROM) */
+/* the art run's battery save: every world open, the items, written to path */
+bool yi_art_save(const char* path);
+/* the glyph plates: YI_GLYPH_PLATES pictures of YI_FH lines */
+bool yi_run_glyphs(Emu* e, uint32_t* out);
+/* the player's world panels: for each world the game has opened, its panel
+ * with the levels' pictures and with their scores, YI_PANEL_H lines each,
+ * world w's at out + (w * 2 + view) * YI_FW * YI_PANEL_H; *worlds: a bit a
+ * world drawn. file: the game's file, 0 to 2 */
+bool yi_run_panels(Emu* e, int file, uint32_t* out, int* worlds);
+
+/* ---- the pages (YI-2 to YI-6, YI-9), drawn at the screen's size */
+typedef struct Yi Yi;
+/* glyphs: the glyph run's plates (copied); NULL if they don't check out */
+Yi* yi_new(const uint32_t* glyphs);
+void yi_free(Yi* y);
+/* the player's panels (from yi_run_panels), copied */
+void yi_set_panels(Yi* y, const uint32_t* panels, int worlds);
+bool yi_has_panels(const Yi* y);
+
+/* a level's best run (YI-10): stars, red coins, flowers; 0xFF: none */
+typedef struct {
+	uint8_t stars, red, flowers;
+} YiRun;
+
+typedef struct {
+	bool chalk;        /* YI-9: the chalkboard, else black */
+	int world;         /* the panel's world (a tab) */
+	bool scores;       /* the panel's scores (SCORE), else the levels */
+	int card;          /* the level the card is for, its slot 0 to 9 (-1: none) */
+} YiView;
+
+/* where things are on a page, for taps: screen pixels */
+typedef struct {
+	int tab[6][4];     /* x, y, w, h (w 0: not shown) */
+	int slot[10][4];
+	int score[4];
+} YiHits;
+
+/* The overworld page (YI-2): w x h screen pixels into px (ABGR8888) */
+void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiRun* runs, const YiView* v, int w, int h,
+                      uint32_t* px, YiHits* hits);
+/* The level page (YI-6) */
+void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px);
+
+#endif

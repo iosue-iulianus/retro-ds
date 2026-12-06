@@ -115,6 +115,8 @@ typedef struct Config {
 	char smwPanels[8];    /* black, cream */
 	bool smwRunMeter;
 	bool smwHideStatus;   /* SMW-21: the game screen's status bar left out (the bsnes patch) */
+	/* Yoshi's Island's second screen (YI-9) */
+	char yiBackground[8]; /* chalk, black */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */
 	char faceBtn[FACE_BUTTONS][12]; /* what each button gives the game (button_right, _bottom, _top, _left, _l, _r, _dpad_up, _dpad_down, _dpad_left, _dpad_right, _l2, _r2: a, b, x, y, l, r, l2, r2, up, down, left, right, start, select, turbo_a, turbo_b, none); empty: the pad's own */

@@ -108,4 +108,17 @@ void mw_draw_over_game(int s);    /* SMW-11: the item over the game's picture's 
 void mw_state_block(Blob* b);
 void mw_state_restore(const uint8_t* d, uint32_t n);
 
+/* ---- Yoshi's Island (game_yi.c; src/yi.c, YI-1 to 11) */
+extern bool yiOn;
+void yi_open(const char* rom);
+void yi_close(void);
+void yi_textures(void);
+void yi_tick(void);
+void yi_settings_changed(void);
+bool yi_shown(void);  /* a page is up (else the logo, YI-1) */
+void draw_yi(int s);
+int yi_touch(const Pointer* p);
+void yi_state_block(Blob* b);
+void yi_state_restore(const uint8_t* d, uint32_t n);
+
 #endif

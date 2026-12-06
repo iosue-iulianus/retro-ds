@@ -46,6 +46,7 @@ void config_defaults(Config* c) {
 	snprintf(c->smwPanels, sizeof c->smwPanels, "black");
 	c->smwRunMeter = true;
 	c->smwHideStatus = true; /* (SMW-21: hidden by default, the owner, Dec 3, 2026) */
+	snprintf(c->yiBackground, sizeof c->yiBackground, "chalk"); /* (YI-9: the owner, Dec 6, 2026) */
 	strcpy(c->bezelInner, "1A1A1A");
 	strcpy(c->bezelOuter, "102060");
 	c->mapInterval = 60;
@@ -97,6 +98,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("smw_panels", smwPanels)
 	BOOL("smw_run_meter", smwRunMeter)
 	BOOL("smw_hide_status", smwHideStatus)
+	STR("yi_background", yiBackground)
 	if (!strcmp(key, "swap")) {
 		c->swap = parse_bool(val);
 		c->swapChosen = true;
@@ -296,7 +298,7 @@ static const char* const perGameKeys[] = {
 	"fast_forward", "ff_speed", "show_fps", "audio_latency", "screen_gap_mm",
 	"save_on_quit", "auto_load", "left_stick_dpad", "turbo_rate", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
-	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status",
+	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "yi_background",
 };
 
 bool config_key_per_game(const char* key) {
@@ -449,6 +451,7 @@ void config_usage(const char* argv0) {
 static const SettingChoice chSmwBackdrop[] = { { "pattern", "Pattern", 0 }, { "sea", "Sea", 0 }, { "black", "Black", 0 } };
 static const SettingChoice chShowHide[] = { { "0", "Show", 0 }, { "1", "Hide", 1 } };
 static const SettingChoice chSmwPanels[] = { { "black", "Black", 0 }, { "cream", "Cream", 0 } };
+static const SettingChoice chYiBackground[] = { { "chalk", "Chalkboard", 0 }, { "black", "Black", 0 } };
 static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Light", 1 } };
 static const SettingChoice chAccent[] = {
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
@@ -507,6 +510,7 @@ static const Setting settingsTable[] = {
 	{ "smw_backdrop", "Second screen backdrop", SF_STR, OFFB(smwBackdrop), ARR(chSmwBackdrop), 0, 0, 0, NULL, "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black." },
 	{ "smw_panels", "Second screen panels", SF_STR, OFFB(smwPanels), ARR(chSmwPanels), 0, 0, 0, NULL, "Inside the second screen's panels." },
 	{ "smw_hide_status", "Game screen status bar", SF_BOOL, OFFB(smwHideStatus), ARR(chShowHide), 0, 0, 0, NULL, "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top." },
+	{ "yi_background", "Second screen backdrop", SF_STR, OFFB(yiBackground), ARR(chYiBackground), 0, 0, 0, NULL, "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black." },
 	{ "smw_run_meter", "Run meter", SF_BOOL, OFFB(smwRunMeter), ARR(chOnOff), 0, 0, 0, NULL, "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it." },
 	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons: dark grey, or light grey like the web player's." },
 	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected, with a dark and a light version of each." },

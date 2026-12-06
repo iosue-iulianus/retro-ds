@@ -104,6 +104,7 @@
 #include "../src/alttp.h"
 #include "../src/smmap.h"
 #include "../src/smw.h"
+#include "../src/yi.h"
 #include "../src/sotn.h"
 
 #include "rc_client.h"
@@ -155,6 +156,94 @@ static void shot(Emu* e, const char* name) {
 	out_path(path, sizeof path, name, ".png");
 	if (!write_png(path, e->fb, e->w, e->h, e->w)) fprintf(stderr, "can't write %s\n", path);
 	else printf("shot %s (%dx%d)\n", path, e->w, e->h);
+}
+
+/* ---- Yoshi's Island (src/yi.c, YI-1 and on) ----
+ *   yi art                the hidden copy's runs (YI-7) on a third copy:
+ *                         OUTDIR/yi-glyphs.png, then A's battery save's file
+ *                         being played: OUTDIR/yi-panels.png (timed)
+ *   yi map NAME [WORLD [SCORES [CARD [black]]]]  the overworld page from A
+ *   yi level NAME [black] the level page from A (1920 x 1080) */
+static Yi* yiArt;
+static uint32_t* yiPanels;
+static int yiWorlds;
+static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2, const char* s3, const char* s4, const char* s5) {
+	char path[1200];
+	if (!strcmp(sub, "art")) {
+		size_t gn = (size_t) YI_FW * YI_FH * YI_GLYPH_PLATES;
+		uint32_t* g = malloc(gn * 4);
+		Emu e = { 0 };
+		out_path(path, sizeof path, "yi-art", ".srm");
+		double t0 = now_ms();
+		bool ok = g && yi_art_save(path) && emu_open(&e, romPath, path, false) && yi_run_glyphs(&e, g);
+		emu_close(&e);
+		printf("yi art: glyphs %s in %.0f ms\n", ok ? "made" : "NOT made", now_ms() - t0);
+		if (!ok) return;
+		out_path(path, sizeof path, "yi-glyphs", ".png");
+		write_png(path, g, YI_FW, YI_FH * YI_GLYPH_PLATES, YI_FW);
+		yi_free(yiArt);
+		yiArt = yi_new(g);
+		free(g);
+		printf("yi art: glyphs %s\n", yiArt ? "check out" : "DON'T check out");
+		size_t sn = 0;
+		uint8_t* sr = emu_memory(a, EMU_MEM_SRAM, &sn);
+		out_path(path, sizeof path, "yi-player", ".srm");
+		FILE* f = sr ? fopen(path, "wb") : NULL;
+		if (f) fwrite(sr, 1, sn, f), fclose(f);
+		size_t pn = (size_t) YI_FW * YI_PANEL_H * 12;
+		free(yiPanels);
+		yiPanels = calloc(pn, 4);
+		Emu p = { 0 };
+		YiState st;
+		size_t wn = 0;
+		yi_state(emu_memory(a, EMU_MEM_WRAM, &wn), wn, &st);
+		t0 = now_ms();
+		ok = emu_open(&p, romPath, path, false) && yi_run_panels(&p, st.file, yiPanels, &yiWorlds);
+		emu_close(&p);
+		printf("yi art: panels %s (worlds %02X, file %d) in %.0f ms\n", ok ? "made" : "NOT made", yiWorlds, st.file + 1, now_ms() - t0);
+		if (!ok) return;
+		out_path(path, sizeof path, "yi-panels", ".png");
+		write_png(path, yiPanels, YI_FW, YI_PANEL_H * 12, YI_FW);
+		if (yiArt) yi_set_panels(yiArt, yiPanels, yiWorlds);
+		return;
+	}
+	if (!yiArt) {
+		printf("yi: run 'yi art' first\n");
+		return;
+	}
+	size_t wn = 0, sn = 0;
+	const uint8_t* w = emu_memory(a, EMU_MEM_WRAM, &wn);
+	const uint8_t* sr = emu_memory(a, EMU_MEM_SRAM, &sn);
+	YiState st;
+	YiFile f;
+	yi_state(w, wn, &st);
+	yi_file(sr, sn, st.file, &f);
+	const int W = 1920, H = 1080;
+	uint32_t* px = calloc((size_t) W * H, 4);
+	YiView v = { .chalk = true, .world = st.world, .scores = false, .card = st.cursor < 10 ? st.cursor : -1 };
+	if (!strcmp(sub, "map")) {
+		if (*s3) v.world = atoi(s3);
+		if (*s4) v.scores = atoi(s4);
+		if (*s5) v.card = atoi(s5);
+		YiRun runs[YI_STAGES];
+		memset(runs, 0xFF, sizeof runs);
+		/* (a made-up run for the card's level, adding up to its score, to see the rows) */
+		int stage = v.world * 12 + (v.card >= 0 ? v.card : 0), sc = f.score[stage] & 0x7F;
+		if (f.score[stage] & 0x80) {
+			int fl = sc >= 50 ? 5 : sc / 10, rest = sc - fl * 10, s = rest > 30 ? 30 : rest;
+			runs[stage] = (YiRun) { (uint8_t) s, (uint8_t) (rest - s), (uint8_t) fl };
+		}
+		YiHits hits;
+		yi_draw_map_page(yiArt, &st, &f, runs, &v, W, H, px, &hits);
+	} else if (!strcmp(sub, "level")) {
+		if (!strcmp(s3, "black")) v.chalk = false;
+		yi_draw_level_page(yiArt, &st, &f, &v, W, H, px);
+	}
+	out_path(path, sizeof path, s2, ".png");
+	write_png(path, px, W, H, W);
+	printf("yi %s %s: mode %02X world %d stage %d cursor %d file %d stars %d red %d flowers %d\n", sub, path, st.mode, st.world + 1, st.stage,
+	       st.cursor, st.file + 1, st.stars, st.red, st.flowers);
+	free(px);
 }
 
 /* ---- Super Mario World's collection page ---- */
@@ -1032,8 +1121,8 @@ int main(int argc, char** argv) {
 		if (!strncmp(p, "b ", 2)) e = &inst[1], p += 2;
 		else if (!strncmp(p, "a ", 2)) p += 2;
 
-		char cmd[32] = "", s1[512] = "", s2[64] = "", s3[64] = "", s4[64] = "";
-		sscanf(p, "%31s %511s %63s %63s %63s", cmd, s1, s2, s3, s4);
+		char cmd[32] = "", s1[512] = "", s2[64] = "", s3[64] = "", s4[64] = "", s5[64] = "";
+		sscanf(p, "%31s %511s %63s %63s %63s %63s", cmd, s1, s2, s3, s4, s5);
 		if (!strcmp(cmd, "wait")) {
 			for (int i = atoi(s1); i > 0; --i) frame(e, 0);
 		} else if (!strcmp(cmd, "hold")) {
@@ -1063,6 +1152,8 @@ int main(int argc, char** argv) {
 			sotn_cmd(e, s1, atoi(s2), atoi(s3));
 		} else if (!strcmp(cmd, "smtoggle")) {
 			smtoggle_cmd(e, rom, atoi(s1), atoi(s2));
+		} else if (!strcmp(cmd, "yi")) {
+			yi_cmd(e, rom, s1, s2, s3, s4, s5);
 		} else if (!strcmp(cmd, "smw")) {
 			smw_cmd(e, rom, s1, s2, s3, s4);
 		} else if (!strcmp(cmd, "ra")) {

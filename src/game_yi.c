@@ -1,0 +1,454 @@
+/* Super Mario World 2: Yoshi's Island's second screen in a play session
+ * (docs/games/yoshis-island.md, YI-1 to 11): on the world map the
+ * overworld page, in a level the level page, elsewhere the logo. The art
+ * is made on a hidden core copy on a thread of its own (YI-7): the glyph
+ * sheet once per ROM, the player's world panels whenever the file's save
+ * changes; both kept as pictures. RetroDS's own record, each level's best
+ * run (YI-10), is kept here: beside the battery save and in save states,
+ * never in the save. Nothing is written to the game. */
+#include "game_screens.h"
+#include "yi.h"
+#ifdef __ANDROID__
+#include "android.h"
+#endif
+
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/resource.h>
+#include <sys/stat.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wall"
+#pragma GCC diagnostic ignored "-Wextra"
+#include "stb_image.h"
+#include "stb_image_write.h"
+#pragma GCC diagnostic pop
+
+bool yiOn;                /* the game is Yoshi's Island */
+static Yi* yi;            /* the pieces, once the glyph sheet is made */
+static char rom_[1024], glyphPath[1100], panelPath[1100], recordPath[1100], tmpDir[1100];
+
+static YiState st;
+static YiFile file;
+static bool haveFile;
+static YiView view;
+static int viewWorldGame = -1, viewCursorGame = -1; /* what the game showed when the player last chose */
+static bool userWorld, userCard;
+
+/* the page */
+static uint32_t* pagePx;
+static int pageW, pageH;
+static uint32_t pageHash;
+static SDL_Texture* pageTex[2];
+static bool pageDirty;
+static YiHits hits;
+static bool pageLevel; /* the page up is the level page */
+
+/* ---- YI-10: each level's best run, for each of the game's files */
+#define MAGIC "YI01"
+static YiRun runs[3][YI_STAGES];
+static bool runsDirty;
+static YiRun last = { 0xFF, 0xFF, 0xFF }; /* the last run's counts, as the level ended */
+static int lastStage = -1, lastFile = -1;
+static uint8_t prevScore[YI_STAGES];
+static int prevFileIdx = -1;
+
+static void record_load(void) {
+	memset(runs, 0xFF, sizeof runs);
+	FILE* f = recordPath[0] ? fopen(recordPath, "rb") : NULL;
+	if (!f) return;
+	uint8_t buf[4 + sizeof runs];
+	if (fread(buf, 1, sizeof buf, f) == sizeof buf && !memcmp(buf, MAGIC, 4)) memcpy(runs, buf + 4, sizeof runs);
+	fclose(f);
+}
+static void record_save(void) {
+	if (!runsDirty || !recordPath[0]) return;
+	char tmp[1110];
+	snprintf(tmp, sizeof tmp, "%s.tmp", recordPath);
+	FILE* f = fopen(tmp, "wb");
+	if (!f) return;
+	bool ok = fwrite(MAGIC, 1, 4, f) == 4 && fwrite(runs, 1, sizeof runs, f) == sizeof runs;
+	ok = fclose(f) == 0 && ok;
+	if (ok && rename(tmp, recordPath) == 0) runsDirty = false;
+	else remove(tmp);
+}
+void yi_state_block(Blob* b) {
+	if (yiOn) blob_section(b, "YIRB", runs, sizeof runs);
+}
+/* a state brings the runs kept when it was made; a run kept since that
+ * scores higher stays */
+void yi_state_restore(const uint8_t* d, uint32_t n) {
+	if (!yiOn || n != sizeof runs) return;
+	memcpy(runs, d, sizeof runs);
+	runsDirty = true;
+	record_save();
+	pageHash = 0;
+}
+
+/* ---- the hidden copy's thread (YI-7) */
+static pthread_t worker;
+static bool workerOn;
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t cond = PTHREAD_COND_INITIALIZER;
+static volatile bool cancel, stopping;
+static bool wantGlyphs, wantPanels;
+static uint8_t* wantSram;   /* the save to draw the panels from (a copy) */
+static int wantFile;
+static uint32_t wantKey;
+static uint32_t* doneGlyphs; /* made, for the game's thread to take */
+static uint32_t* donePanels;
+static int doneWorlds;
+static uint32_t doneKey;
+static bool glyphsFailed;
+static uint32_t panelsKey;  /* the panels shown are of this save */
+static bool panelsBusy;
+
+static bool png_out(const char* path, const uint32_t* px, int w, int h) {
+	char tmp[1200];
+	snprintf(tmp, sizeof tmp, "%s.tmp", path);
+	bool ok = stbi_write_png(tmp, w, h, 4, px, w * 4) && rename(tmp, path) == 0;
+	if (!ok) remove(tmp);
+	return ok;
+}
+static uint32_t* png_in(const char* path, int w, int h) {
+	int iw = 0, ih = 0, n = 0;
+	uint8_t* d = stbi_load(path, &iw, &ih, &n, 4);
+	if (!d) return NULL;
+	if (iw != w || ih != h) {
+		stbi_image_free(d);
+		return NULL;
+	}
+	uint32_t* px = malloc((size_t) w * h * 4);
+	if (px) memcpy(px, d, (size_t) w * h * 4);
+	stbi_image_free(d);
+	return px;
+}
+
+static void* work(void* arg) {
+	(void) arg;
+	setpriority(PRIO_PROCESS, (id_t) syscall(SYS_gettid), 19);
+#ifdef __ANDROID__
+	android_pin_worker_thread("yoshi's island art");
+#endif
+	pthread_mutex_lock(&lock);
+	while (!stopping) {
+		if (!wantGlyphs && !wantPanels) {
+			pthread_cond_wait(&cond, &lock);
+			continue;
+		}
+		if (wantGlyphs) {
+			wantGlyphs = false;
+			pthread_mutex_unlock(&lock);
+			char save[1200];
+			snprintf(save, sizeof save, "%s/yi-art.srm", tmpDir);
+			size_t n = (size_t) YI_FW * YI_FH * YI_GLYPH_PLATES;
+			uint32_t* g = malloc(n * 4);
+			Emu e = { 0 };
+			Uint64 t0 = SDL_GetTicks64();
+			bool opened = g && yi_art_save(save) && emu_open(&e, rom_, save, false), ok = opened;
+			if (ok) e.cancel = &cancel, ok = yi_run_glyphs(&e, g);
+			if (opened) emu_close(&e);
+			remove(save);
+			fprintf(stderr, "Yoshi's Island: the glyph sheet %s in %.1f s\n", ok ? "made" : "NOT made", (SDL_GetTicks64() - t0) / 1000.0);
+			if (ok) png_out(glyphPath, g, YI_FW, YI_FH * YI_GLYPH_PLATES);
+			pthread_mutex_lock(&lock);
+			if (ok) doneGlyphs = g;
+			else free(g), glyphsFailed = true;
+			continue;
+		}
+		wantPanels = false;
+		uint8_t* sram = wantSram;
+		wantSram = NULL;
+		int f = wantFile;
+		uint32_t key = wantKey;
+		pthread_mutex_unlock(&lock);
+		char save[1200];
+		snprintf(save, sizeof save, "%s/yi-player.srm", tmpDir);
+		FILE* o = fopen(save, "wb");
+		bool ok = o && fwrite(sram, 1, 0x8000, o) == 0x8000;
+		if (o) ok = fclose(o) == 0 && ok;
+		free(sram);
+		size_t n = (size_t) YI_FW * YI_PANEL_H * 12;
+		uint32_t* p = ok ? calloc(n, 4) : NULL;
+		int worlds = 0;
+		Emu e = { 0 };
+		Uint64 t0 = SDL_GetTicks64();
+		bool opened = p && emu_open(&e, rom_, save, false);
+		ok = opened;
+		if (ok) e.cancel = &cancel, ok = yi_run_panels(&e, f, p, &worlds);
+		if (opened) emu_close(&e);
+		remove(save);
+		fprintf(stderr, "Yoshi's Island: the panels %s (file %d, worlds %02X) in %.1f s\n", ok ? "made" : "NOT made", f + 1, worlds,
+		        (SDL_GetTicks64() - t0) / 1000.0);
+		if (ok) {
+			png_out(panelPath, p, YI_FW, YI_PANEL_H * 12);
+			char k[1200];
+			snprintf(k, sizeof k, "%s.key", panelPath);
+			FILE* kf = fopen(k, "w");
+			if (kf) fprintf(kf, "%08X %02X\n", key, worlds), fclose(kf);
+		}
+		pthread_mutex_lock(&lock);
+		if (ok) {
+			free(donePanels);
+			donePanels = p, doneWorlds = worlds, doneKey = key;
+		} else {
+			free(p);
+		}
+		panelsBusy = false;
+	}
+	pthread_mutex_unlock(&lock);
+	return NULL;
+}
+
+static void start_worker(void) {
+	if (workerOn) return;
+	stopping = cancel = false;
+	workerOn = pthread_create(&worker, NULL, work, NULL) == 0;
+}
+
+static uint32_t fnv(uint32_t h, const void* d, size_t n) {
+	for (size_t i = 0; i < n; ++i) h = (h ^ ((const uint8_t*) d)[i]) * 16777619u;
+	return h;
+}
+
+void yi_open(const char* rom) {
+	yi_close();
+	if (!yi_is(emu.gameCode)) return;
+	yiOn = true;
+	snprintf(rom_, sizeof rom_, "%s", rom);
+	snprintf(tmpDir, sizeof tmpDir, "%s/cache", cfg->stateDir);
+	mkdir(tmpDir, 0755);
+	snprintf(glyphPath, sizeof glyphPath, "%s/logos/%s-yi-glyphs.png", cfg->stateDir, emu.gameCode);
+	snprintf(panelPath, sizeof panelPath, "%s/cache/yi-%s-panels.png", cfg->stateDir, gp.base);
+	snprintf(recordPath, sizeof recordPath, "%s.yi", gp.sav);
+	record_load();
+	uint32_t* g = png_in(glyphPath, YI_FW, YI_FH * YI_GLYPH_PLATES);
+	if (g) {
+		yi = yi_new(g);
+		free(g);
+		if (!yi) remove(glyphPath); /* (doesn't check out: made again) */
+	}
+	if (yi) {
+		uint32_t* p = png_in(panelPath, YI_FW, YI_PANEL_H * 12);
+		char k[1200];
+		snprintf(k, sizeof k, "%s.key", panelPath);
+		FILE* kf = fopen(k, "r");
+		unsigned key = 0, worlds = 0;
+		if (p && kf && fscanf(kf, "%x %x", &key, &worlds) == 2) yi_set_panels(yi, p, (int) worlds), panelsKey = key;
+		if (kf) fclose(kf);
+		free(p);
+	}
+	start_worker();
+	if (!yi) {
+		pthread_mutex_lock(&lock);
+		wantGlyphs = true;
+		pthread_cond_signal(&cond);
+		pthread_mutex_unlock(&lock);
+	}
+	view = (YiView) { .chalk = true, .world = 0, .card = -1 };
+	fprintf(stderr, "second screen: drawn by RetroDS (Yoshi's Island's pages)%s\n", yi ? "" : ", the art being made");
+}
+
+void yi_close(void) {
+	if (workerOn) {
+		cancel = true;
+		pthread_mutex_lock(&lock);
+		stopping = true;
+		pthread_cond_signal(&cond);
+		pthread_mutex_unlock(&lock);
+		pthread_join(worker, NULL);
+		workerOn = false;
+	}
+	if (yiOn) record_save();
+	free(wantSram), wantSram = NULL;
+	free(doneGlyphs), doneGlyphs = NULL;
+	free(donePanels), donePanels = NULL;
+	wantGlyphs = wantPanels = panelsBusy = glyphsFailed = false;
+	yi_free(yi);
+	yi = NULL;
+	ui_free_image(pageTex);
+	free(pagePx);
+	pagePx = NULL;
+	pageW = pageH = 0;
+	pageHash = 0, panelsKey = 0;
+	yiOn = false;
+	userWorld = userCard = false;
+	lastStage = prevFileIdx = -1;
+}
+
+void yi_textures(void) {
+	ui_free_image(pageTex);
+	pageDirty = pagePx != NULL;
+}
+
+static int other_screen(void) {
+	return nScreens == 2 ? 1 - game_screen() : 0;
+}
+
+bool yi_shown(void) {
+	return yiOn && yi && pagePx && nScreens == 2 && (st.level || (st.map && yi_has_panels(yi)));
+}
+
+void yi_settings_changed(void) {
+	pageHash = 0;
+	yi_tick();
+}
+
+/* once a frame, after the game's */
+void yi_tick(void) {
+	if (!yiOn) return;
+	/* what the thread made */
+	pthread_mutex_lock(&lock);
+	if (doneGlyphs) {
+		yi_free(yi);
+		yi = yi_new(doneGlyphs);
+		free(doneGlyphs), doneGlyphs = NULL;
+		pageHash = 0;
+	}
+	if (donePanels && yi) {
+		yi_set_panels(yi, donePanels, doneWorlds);
+		panelsKey = doneKey;
+		free(donePanels), donePanels = NULL;
+		pageHash = 0;
+	}
+	pthread_mutex_unlock(&lock);
+
+	size_t wn = 0, sn = 0;
+	const uint8_t* w = emu_memory(&emu, EMU_MEM_WRAM, &wn);
+	const uint8_t* sr = emu_memory(&emu, EMU_MEM_SRAM, &sn);
+	if (!w || wn < 0x20000) return;
+	yi_state(w, wn, &st);
+	haveFile = yi_file(sr, sn, st.file, &file);
+
+	/* YI-10: the counts as the run goes (the level played, not lost) */
+	if (st.level && st.mode == 0x0F) {
+		last = (YiRun) { (uint8_t) (st.stars > 255 ? 255 : st.stars), (uint8_t) st.red, (uint8_t) st.flowers };
+		lastStage = st.stage, lastFile = st.file;
+	}
+	/* a new high score in the save for the level just played: that run, if its counts add up */
+	if (haveFile && prevFileIdx == st.file) {
+		for (int s = 0; s < YI_STAGES; ++s) {
+			if (file.score[s] == prevScore[s] || !(file.score[s] & 0x80)) continue;
+			int sc = file.score[s] & 0x7F, old = prevScore[s] & 0x80 ? prevScore[s] & 0x7F : -1;
+			if (sc <= old || s != lastStage || lastFile != st.file || last.stars == 0xFF) continue;
+			int sum = (last.stars > 30 ? 30 : last.stars) + last.red + last.flowers * 10;
+			if (sum == sc) {
+				runs[st.file][s] = last;
+				runsDirty = true;
+				record_save();
+				fprintf(stderr, "YI-10: stage %d's best run kept: %d stars, %d red coins, %d flowers (%d)\n", s, last.stars, last.red, last.flowers, sc);
+			}
+		}
+	}
+	if (haveFile) memcpy(prevScore, file.score, YI_STAGES), prevFileIdx = st.file;
+
+	/* the panels: drawn again on the hidden copy when the file's save isn't the one they show */
+	if (yi && st.map && haveFile && sr && sn >= 0x8000) {
+		uint32_t key = fnv(2166136261u, sr + 0x7C00 + 104 * st.file, 104) ^ (uint32_t) st.file;
+		pthread_mutex_lock(&lock);
+		if (key != panelsKey && !panelsBusy && !wantPanels && !donePanels) {
+			free(wantSram);
+			wantSram = malloc(0x8000);
+			if (wantSram) {
+				memcpy(wantSram, sr, 0x8000);
+				wantFile = st.file, wantKey = key, wantPanels = panelsBusy = true;
+				pthread_cond_signal(&cond);
+			}
+		}
+		pthread_mutex_unlock(&lock);
+	}
+
+	/* the view: the game's world and cursor, unless the player chose */
+	if (st.map) {
+		if (st.world != viewWorldGame) userWorld = false, viewWorldGame = st.world;
+		if (st.cursor != viewCursorGame) userCard = false, viewCursorGame = st.cursor;
+		if (!userWorld) view.world = st.world;
+		/* (the cursor on a level, else the level the game is on, if it's in this world) */
+		if (!userCard) view.card = st.cursor < 10 ? st.cursor : st.stage / 12 == view.world && st.stage % 12 < 10 ? st.stage % 12 : -1;
+		if (!userWorld && !userCard) view.scores = view.scores; /* (SCORE stays as the player left it) */
+	}
+	view.chalk = strcmp(cfg->yiBackground, "black") != 0;
+
+	if (!yi || nScreens != 2) return;
+	SDL_Rect r = screens[other_screen()].rect;
+	if (r.w != pageW || r.h != pageH || !pagePx) {
+		free(pagePx);
+		pagePx = malloc((size_t) r.w * r.h * 4);
+		pageW = r.w, pageH = r.h;
+		ui_free_image(pageTex);
+		pageHash = 0;
+	}
+	if (!pagePx || !(st.level || st.map)) return;
+	uint32_t h = fnv(2166136261u, &view, sizeof view);
+	h = fnv(h, &st, sizeof st);
+	h = fnv(h, &file, sizeof file);
+	h = fnv(h, runs[st.file], sizeof runs[0]);
+	h = fnv(h, &panelsKey, sizeof panelsKey);
+	h ^= (uint32_t) st.level * 0x9E3779B9u;
+	if (h == pageHash) return;
+	pageHash = h;
+	pageLevel = st.level;
+	if (st.level) yi_draw_level_page(yi, &st, haveFile ? &file : NULL, &view, pageW, pageH, pagePx);
+	else yi_draw_map_page(yi, &st, haveFile ? &file : NULL, runs[st.file], &view, pageW, pageH, pagePx, &hits);
+	pageDirty = true;
+}
+
+void draw_yi(int s) {
+	if (!pagePx) return;
+	for (int i = 0; i < nViews; ++i) {
+		if (pageTex[i]) continue;
+		pageTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, pageW, pageH);
+		if (pageTex[i]) SDL_SetTextureScaleMode(pageTex[i], SDL_ScaleModeNearest), pageDirty = true;
+	}
+	if (pageDirty) {
+		for (int i = 0; i < nViews; ++i)
+			if (pageTex[i]) ui_update_texture(pageTex[i], pagePx, pageW * 4);
+		pageDirty = false;
+	}
+	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Rect) { 0, 0, pageW, pageH });
+}
+
+static bool in(const int r[4], int x, int y) {
+	return r[2] > 0 && x >= r[0] && y >= r[1] && x < r[0] + r[2] && y < r[1] + r[3];
+}
+
+/* YI-3: a tap on a tab, SCORE (back), a level */
+static int downX, downY;
+static bool downOk;
+int yi_touch(const Pointer* p) {
+	if (!yi_shown() || p->screen != other_screen()) return 0;
+	if (p->kind == 1) {
+		downX = p->x, downY = p->y, downOk = true;
+		return 1;
+	}
+	if (p->kind == 3) {
+		if (abs(p->x - downX) > 24 || abs(p->y - downY) > 24) downOk = false;
+		return 1;
+	}
+	if (p->kind != 2 || !downOk || pageLevel) return 1;
+	downOk = false;
+	for (int t = 0; t < 6; ++t) {
+		if (in(hits.tab[t], p->x, p->y)) {
+			view.world = t, view.card = -1, userWorld = userCard = true;
+			pageHash = 0;
+			return 1;
+		}
+	}
+	if (in(hits.score, p->x, p->y)) {
+		view.scores = !view.scores;
+		pageHash = 0;
+		return 1;
+	}
+	for (int s = 0; s < 10; ++s) {
+		if (in(hits.slot[s], p->x, p->y)) {
+			view.card = s, userCard = true;
+			pageHash = 0;
+			return 1;
+		}
+	}
+	return 1;
+}

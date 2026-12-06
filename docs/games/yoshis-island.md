@@ -1,0 +1,62 @@
+# Super Mario World 2: Yoshi's Island
+
+| | |
+|---|---|
+| Releases | USA 1.0 (this page). Other releases are other ROMs with other addresses: not handled |
+| Dumps | `D138F224` "Super Mario World 2 - Yoshi's Island (USA)" (2 MB, Super FX 2, 32 KB battery RAM; the ROM brunovalads/yoshisisland-disassembly assembles to) |
+| Code | `src/yi.c` (the game's memory and save read, the art sheet made on a hidden copy, the pages drawn), `src/game_yi.c` (the second screen in a play session, the best-run record). `tools/yi_save.py` makes test saves |
+| Tests | `scripts/check-games.sh --yi ROM`; the harness's `yi` commands; test files in `test-data/yoshis-island/` |
+| Status | Rules written and the first pages built, Dec 6, 2026 (the owner away, judgement calls marked *call*); not yet tried on the Duo |
+
+What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+
+Sources, for reference only, no code copied: brunovalads/yoshisisland-disassembly (Raidenthequick and TheGreekBrit; its names are used below) and its wiki's SRAM and WRAM maps.
+
+*The owner's decisions, Dec 6, 2026, from rendered mockups (`ui-mockups/yi-*`): the game's world panel with its tabs, the level page as the game's pause screen, the overworld page with a card for a level, the pause items and lives, the Extra and Bonus progress, a chalkboard background. The game scores each run on its own (100 needs 30 stars, all 20 red coins and all 5 flowers in one run), so the card shows the run that set the high score, not the best of each.*
+
+## Rules
+
+**YI-1. The second screen follows the game by itself.** On the world map, the overworld page (YI-2). In a level, the level page (YI-6). Everywhere else (the title, the file menu, the intro and the cutscenes, the bonus games, the credits) the game's logo.
+
+**YI-2. The overworld page.** The world panel along the top (YI-3), and under it, on the left, the card for a level (YI-4); on the right, the Extra and Bonus progress and the lives (YI-5) over the pause items (YI-5). Whole-pixel scaling (the panel 6 times, the rest 3 times on the Duo's top screen), over the background the player chose (YI-9).
+
+**YI-3. The world panel.** The game's own panel from its world map, as the game draws it: the six tabs, the eight levels with their numbers (the castles in their frames), the Extra and the Bonus (`?` until the game opens them), and the SCORE button. The game's controller button (`#1`) and the white box round the two are left out: SCORE stands alone in its place. Each piece shows what the battery save says: a level beaten shows its picture, a level open and not beaten its picture as the game shows the level it's on, a level not open the empty square. *(Call: the map's own "level it's on" grey is used for every open level not yet beaten; to check with the owner.)*
+
+- **A tab shows that world** (only the worlds the game has opened; their tabs as the game draws them).
+- **SCORE turns the levels into their score boards**, as the game's own SCORE button does: each level's best score on its green board in the game's chalk digits (100 in its bold), a dash for a level with none. On the scores, SCORE becomes **back**: the word from the game's own tutorial message ("count back up to 10") on a plate in the score boards' frame and green. *(Exception: the game has no back button; the owner, Dec 6, 2026.)*
+- **A level shows its card** (YI-4), and the game's hand points at it. Without a tap, the card is the level the game's cursor is on.
+
+Look only: nothing on the panel changes the game. When the player goes into a level and comes back, the panel shows the world the game is on again.
+
+**YI-4. A level's card.** The level's number as the panel labels it, then the run that set its high score as the game's pause screen draws its three rows: STARS (out of 30), COINS (the red coins, out of 20), FLOWERS (out of 5), each with its points; a row the run got all of in the game's yellow, the others white, as the pause screen colours them; a line, and HIGH SCORE, the save's own score for the level, as the pause screen writes it. The three rows are RetroDS's own record (YI-10) and show only while they add up to the save's high score; otherwise the card is the number and HIGH SCORE alone. A level with no score: the number alone. *(Call: the level's name, as the game writes it when the level starts, comes later: the game draws it with the Super FX chip in a proportional font that RetroDS doesn't read yet.)*
+
+**YI-5. Progress, lives and items.** On the overworld page, from the battery save of the file being played:
+
+- **Extra and Bonus**: the game's 100 score board and how many of the world's eight levels have 100, in the pause screen's digits (`4/8`). The game opens the world's Extra and Bonus at 8/8.
+- **Lives**: the pause bar's own Yoshi and his count, on the bar's own strip.
+- **The pause items**: all 27 the game keeps, nine to a row, in the pause bar's own item boxes, in the game's order; empty boxes for the rest. Look only: an item is used from the game's own pause screen.
+
+**YI-6. The level page.** In a level: the world panel's scores (YI-3, its SCORE place empty) on top, and under it the game's pause screen without its PAUSE title, kept up to date as the player plays: STARS, COINS, FLOWERS with their points (yellow when all are taken), the line, TOTAL POINTS (what the run scores if it ends now), HIGH SCORE (the level's best, from the save), and the pause bar: the lives, the coins, the star count, and the pause items' first three boxes. Read from the game's memory each frame. The game's own pause screen is untouched.
+
+**YI-7. Art.** Every piece is the game's own drawing: the game is run on RetroDS's hidden core copy, from its first frame, through a fixed set of presses with a battery save RetroDS makes for it (every world open), and each piece is taken from its picture: the world panels and their score boards, the pause screen's rows, digits and colours, the item boxes, the pause bar, the message box's frame and chalk. The same ROM gives the same pictures every time (the emulation is exact), and RetroDS checks each piece is where it expects it before using it. The sheet is made once per ROM, in the background (the logo shows meanwhile), and kept beside the game's logo. Numbers are put together from the game's own digit cells, on the same 8-pixel grid the game puts them on. *(Call, Dec 6, 2026: decoding the map panel from the ROM means rebuilding a long chain of the game's graphics uploads and its Super FX drawing; the game's own pictures are exactly right and far quicker to build. Some of the run writes to the hidden copy's memory (the world shown, the scores to draw, the pause screen's numbers), never to the game being played. To check with the owner.)*
+
+**YI-8. Nothing written to the game.** RetroDS writes nothing to the game being played, and never its battery save: the 32 KB `.srm` stays byte for byte a real cartridge's (Philosophy 5). Only the hidden copy is written to (YI-7).
+
+**YI-9. Background.** A setting on the pause menu's This game page: **Chalkboard** (the default: the tutorial message box's chalk green, its wooden frame, the game's own 8-pixel pieces, round the screen's edge) or **Black**. On the chalkboard the black round each piece is left out and the piece's own outline kept, as the game draws them on its map.
+
+**YI-10. The best-run record.** When a run ends at the goal and the game saves a new high score for the level, RetroDS keeps that run's stars, red coins and flowers, in a small file beside the battery save, for each of the game's three files (and in save states). It is never written into the save. A record whose points don't add up to the save's score for its level isn't shown (a run on a real cartridge, another save, a file erased). *(The owner, Dec 6, 2026.)*
+
+**YI-11. The core.** The game keeps its save in the Super FX chip's 32 KB battery RAM. RetroDS's bsnes patch gives that RAM to RetroDS as the game's save (it gave a Super FX or SA-1 game none before, so their progress was lost). *(Commit b4bd2e5, Dec 6, 2026.)*
+
+## Measured
+
+- Host: 1-1, 3.24 ms a frame (308 fps), about 1.2 times Super Metroid's heaviest; two copies at once 3.87 ms a frame pair. Device: not yet.
+- The world map redraws its panel for another world when the world (`$7E0218`, world x 2) is written and the game mode (`$7E0118`) set to `$20` (prepare overworld): about 300 frames.
+- `$7E0222`: each world's 12 level states (`$00` not open, `$01` beaten, `$80` the level the game is on); `$7E02B8`: the scores the SCORE view shows.
+- The pause screen's text is on an 8-pixel grid, 16 pixels tall.
+
+## Not done
+
+- Level names (YI-4).
+- Using an item from the second screen (by the game's own pause presses).
+- Other releases.
