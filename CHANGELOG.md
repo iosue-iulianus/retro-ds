@@ -4,6 +4,12 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
+## Unreleased
+
+- **The in-app updater downloads its own copy of the APK**
+  (`retrods-vX.Y.Z-android-update.apk`, the same file), so the release's
+  download counts tell new players from updates (#35).
+
 ## v1.1.1 (December 4, 2026)
 
 A bugfix release.
