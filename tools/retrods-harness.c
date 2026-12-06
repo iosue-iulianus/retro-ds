@@ -239,8 +239,7 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 	yi_file(sr, sn, st.file, &f);
 	const int W = 1920, H = 1080;
 	uint32_t* px = calloc((size_t) W * H, 4);
-	YiView v = { .chalk = true, .world = st.world, .scores = false, .card = st.cursor < 10 ? st.cursor : -1, .hand = st.cursor,
-		         .start = true, .wide = getenv("YI_WIDE") != NULL };
+	YiView v = { .chalk = true, .world = st.world, .scores = false, .card = st.cursor < 10 ? st.cursor : -1, .hand = st.cursor, .start = true };
 	if (!strcmp(sub, "map")) {
 		if (*s3) v.world = atoi(s3);
 		if (*s4) v.scores = atoi(s4);

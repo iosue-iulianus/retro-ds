@@ -475,7 +475,6 @@ void yi_tick(void) {
 	view.hand = st.map && view.world == st.world ? st.cursor : -1;
 	/* YI-15: START while the game waits on its map with its cursor on an open level of the world shown */
 	view.start = st.mode == 0x22 && view.world == st.world && st.cursor < 10 && st.open[st.world * 12 + st.cursor];
-	view.wide = !strcmp(cfg->scale, "4:3"); /* YI-16 */
 	/* YI-14: the cover, from the game's own map picture (its scroll's rolls) once the map is up, again for another world */
 	if (st.mode == 0x22 && (!coverMade || coverWorld != st.world || (coverNoLogo && frameCount % 120 == 0)) && emu.fb && emu.w == YI_FW &&
 	    emu.h >= YI_FH) {
