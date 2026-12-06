@@ -6772,6 +6772,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		keys = alt_keys(keys); /* ALTTP-1: X is the second screen's */
 		if (sot && nScreens == 2) keys = sot_keys(keys); /* SOTN-6: Start is the pages' */
 		if (mw) keys = mw_keys(keys); /* SMW-11: Select waits while the item falls */
+		if (yiOn) keys = yi_keys(keys); /* YI-15: START presses the game's A */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
 			static bool frozen;

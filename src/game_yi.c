@@ -48,6 +48,7 @@ static SDL_Texture* pageTex[2];
 static bool pageDirty;
 static YiHits hits;
 static bool pageLevel; /* the page up is the level page */
+static int pressA;     /* YI-15: frames left of the game's A held (START's tap) */
 /* YI-14: the game screen's map without its panel */
 static uint32_t coverPx[YI_FW * YI_COVER_H];
 static bool coverMade, coverDirty;
@@ -325,6 +326,7 @@ void yi_close(void) {
 	yiOn = false;
 	userWorld = userCard = false;
 	lastStage = prevFileIdx = -1;
+	pressA = 0;
 }
 
 void yi_textures(void) {
@@ -384,6 +386,15 @@ void yi_draw_map_cover(int s, SDL_Rect img) {
 	}
 	float ky = img.h / (float) picH;
 	ui_image_part(s, coverTex, (SDL_Rect) { 0, 0, YI_FW, YI_COVER_H }, (SDL_Rect) { img.x, img.y, img.w, (int) lroundf(YI_COVER_H * ky) });
+}
+
+/* the keys before the game gets them (game.c): START's A (YI-15) */
+uint32_t yi_keys(uint32_t keys) {
+	if (pressA > 0) {
+		--pressA;
+		if (st.mode == 0x22) keys |= K_A;
+	}
+	return keys;
 }
 
 bool yi_pause_cover(void) {
@@ -462,6 +473,9 @@ void yi_tick(void) {
 	}
 	view.chalk = strcmp(cfg->yiBackground, "black") != 0;
 	view.hand = st.map && view.world == st.world ? st.cursor : -1;
+	/* YI-15: START while the game waits on its map with its cursor on an open level of the world shown */
+	view.start = st.mode == 0x22 && view.world == st.world && st.cursor < 10 && st.open[st.world * 12 + st.cursor];
+	view.wide = !strcmp(cfg->scale, "4:3"); /* YI-16 */
 	/* YI-14: the cover, from the game's own map picture (its scroll's rolls) once the map is up, again for another world */
 	if (st.mode == 0x22 && (!coverMade || coverWorld != st.world || (coverNoLogo && frameCount % 120 == 0)) && emu.fb && emu.w == YI_FW &&
 	    emu.h >= YI_FH) {
@@ -541,6 +555,12 @@ int yi_touch(const Pointer* p) {
 			pageHash = 0;
 			return 1;
 		}
+	}
+	if (view.start && in(hits.start, p->x, p->y)) {
+		/* YI-15: START: the game's A, a moment (it enters the level its cursor is on) */
+		pressA = 4;
+		fprintf(stderr, "YI-15: START: A for the game (stage %d)\n", st.world * 12 + st.cursor);
+		return 1;
 	}
 	if (in(hits.score, p->x, p->y)) {
 		view.scores = !view.scores;

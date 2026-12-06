@@ -95,6 +95,8 @@ typedef struct {
 	bool scores;       /* the panel's scores (SCORE), else the levels */
 	int card;          /* the level the card is for, its slot 0 to 9 (-1: none) */
 	int hand;          /* the game's cursor on the panel shown, 0 to 11 (-1: not this world) */
+	bool start;        /* YI-15: the START plate (the game's world shown, a level under its cursor) */
+	bool wide;         /* YI-16: the game shown 4:3: the pieces' pixels 8:7 wide, as the game's */
 } YiView;
 
 /* where things are on a page, for taps: screen pixels */
@@ -102,6 +104,7 @@ typedef struct {
 	int tab[6][4];     /* x, y, w, h (w 0: not shown) */
 	int slot[10][4];
 	int score[4];
+	int start[4];      /* YI-15 */
 } YiHits;
 
 /* The overworld page (YI-2): w x h screen pixels into px (ABGR8888) */

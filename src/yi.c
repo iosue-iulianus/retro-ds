@@ -440,23 +440,33 @@ typedef struct {
 	uint32_t* px;
 	int w, h;
 } Canvas;
-static void put(Canvas* c, const Pic* p, int x0, int y0, int k) {
+/* YI-16: the game shown 4:3 (its pixels 8:7 wide): the pieces' too, to
+ * the nearest whole screen pixel */
+static bool gWide;
+static int KX(int k) {
+	return gWide ? (k * 8 + 3) / 7 : k;
+}
+static void putk(Canvas* c, const Pic* p, int x0, int y0, int kx, int ky) {
 	if (!p->px) return;
 	for (int y = 0; y < p->h; ++y) {
 		for (int x = 0; x < p->w; ++x) {
 			uint32_t v = p->px[y * p->w + x];
 			if (!(v >> 24)) continue;
-			for (int j = 0; j < k; ++j) {
-				int yy = y0 + y * k + j;
+			for (int j = 0; j < ky; ++j) {
+				int yy = y0 + y * ky + j;
 				if (yy < 0 || yy >= c->h) continue;
 				uint32_t* row = c->px + (size_t) yy * c->w;
-				for (int i = 0; i < k; ++i) {
-					int xx = x0 + x * k + i;
+				for (int i = 0; i < kx; ++i) {
+					int xx = x0 + x * kx + i;
 					if (xx >= 0 && xx < c->w) row[xx] = v;
 				}
 			}
 		}
 	}
+}
+/* a piece k times the game's pixels (k across too, or 8:7 more: YI-16) */
+static void put(Canvas* c, const Pic* p, int x0, int y0, int k) {
+	putk(c, p, x0, y0, KX(k), k);
 }
 static void paste_px(Pic* dst, const uint32_t* src, int srcW, int sx, int sy, int w, int h, int dx, int dy) {
 	for (int j = 0; j < h; ++j) {
@@ -486,20 +496,20 @@ static void background(const Yi* y, Canvas* c, bool chalk) {
 		/* (pass 0: top-left, 1: top-right, 2: bottom-left, 3: bottom-right) */
 		for (int j = 0; j < 8; ++j)
 			for (int i = 0; i < 8; ++i) f.px[j * 8 + i] = corner.px[(fy ? 7 - j : j) * 8 + (fx ? 7 - i : i)];
-		put(c, &f, fx ? c->w - t : 0, fy ? c->h - t : 0, k);
+		putk(c, &f, fx ? c->w - t : 0, fy ? c->h - t : 0, k, k);
 	}
 	for (int x = t; x + t <= c->w - t; x += t) {
 		for (int pass = 0; pass < 2; ++pass) {
 			for (int j = 0; j < 8; ++j)
 				for (int i = 0; i < 8; ++i) f.px[j * 8 + i] = top.px[(pass ? 7 - j : j) * 8 + i];
-			put(c, &f, x, pass ? c->h - t : 0, k);
+			putk(c, &f, x, pass ? c->h - t : 0, k, k);
 		}
 	}
 	for (int yy = t; yy + t <= c->h - t; yy += t) {
 		for (int pass = 0; pass < 2; ++pass) {
 			for (int j = 0; j < 8; ++j)
 				for (int i = 0; i < 8; ++i) f.px[j * 8 + i] = side.px[j * 8 + (pass ? 7 - i : i)];
-			put(c, &f, pass ? c->w - t : 0, yy, k);
+			putk(c, &f, pass ? c->w - t : 0, yy, k, k);
 		}
 	}
 	pic_free(&f), pic_free(&corner), pic_free(&top), pic_free(&side);
@@ -519,13 +529,47 @@ static void slot_xy(int s, int* x, int* y) {
 /* the SCORE button's picture, and where it goes once the white box is out */
 #define SCORE_SX 168
 #define SCORE_SY 71
-#define SCORE_CX 196
+#define SCORE_CX 174 /* (SCORE or back, left of START) */
 #define SCORE_CY 83
+#define START_CX 215 /* YI-15 */
 
 /* the panel of world w as the game draws it, scores or not, the white box
  * and #1 out and SCORE (or back, or nothing) in their place (YI-3) */
 enum { BTN_NONE, BTN_SCORE, BTN_BACK };
-static Pic panel(const Yi* y, int w, bool scores, int btn) {
+/* a plate as the score boards' frame (black, white, black) with their
+ * green inside, a word of the message's chalk letters on it: letters as
+ * x, y, w on the message (its lines' tops: 9 rows from there) */
+static void plate_word(const Yi* y, Pic* p, int cx, int cy, int pw, const int (*letters)[3], int n) {
+	int ph = 24, x0 = cx - pw / 2, y0 = cy - ph / 2;
+	for (int j = 0; j < ph; ++j) {
+		for (int i = 0; i < pw; ++i) {
+			int e = i < j ? i : j;
+			if (pw - 1 - i < e) e = pw - 1 - i;
+			if (ph - 1 - j < e) e = ph - 1 - j;
+			p->px[(y0 + j) * YI_FW + x0 + i] = e == 0 || e == 2 ? BLACK : e == 1 ? RGB(255, 255, 255) : y->board;
+		}
+	}
+	int tw = -1;
+	for (int k = 0; k < n; ++k) tw += letters[k][2] + 1;
+	const uint32_t* m = plate(y, PL_MSG);
+	int x = x0 + (pw - tw) / 2;
+	for (int k = 0; k < n; ++k) {
+		for (int j = 0; j < 9; ++j)
+			for (int i = 0; i < letters[k][2]; ++i) {
+				uint32_t v = m[(letters[k][1] + j) * YI_FW + letters[k][0] + i];
+				if (v != y->chalk) p->px[(y0 + 7 + j) * YI_FW + x + i] = v;
+			}
+		x += letters[k][2] + 1;
+	}
+}
+/* "back" (line 2's "back,") and "start" (s from "falls", t from "the", a
+ * from "falls", r from "Mario") on message $25 */
+static const int BACK_WORD[1][3] = { { 153, 50, 30 } };
+static const int START_WORD[5][3] = { { 184, 34, 6 }, { 70, 66, 7 }, { 168, 34, 7 }, { 138, 34, 6 }, { 70, 66, 7 } };
+
+/* the panel of world w as the game draws it, scores or not, the white box
+ * and #1 out and SCORE (or back, or nothing) and START in their place (YI-3, YI-15) */
+static Pic panel(const Yi* y, int w, bool scores, int btn, bool start) {
 	const size_t np = (size_t) YI_FW * YI_PANEL_H;
 	const uint32_t* icons = y->panels + (size_t) (w * 2) * np;
 	const uint32_t* src = y->panels + (size_t) (w * 2 + (scores ? 1 : 0)) * np;
@@ -534,28 +578,10 @@ static Pic panel(const Yi* y, int w, bool scores, int btn) {
 	uint32_t fill = p.px[65 * YI_FW + 20];
 	/* (the box, from its top to the panel's bottom, in the panel's colour) */
 	for (int yy = 61; yy < 104; ++yy)
-		for (int x = 158; x < 237; ++x) p.px[yy * YI_FW + x] = fill;
+		for (int x = 156; x < 238; ++x) p.px[yy * YI_FW + x] = fill;
 	if (btn == BTN_SCORE) paste_px(&p, icons, YI_FW, SCORE_SX, SCORE_SY, 24, 24, SCORE_CX - 12, SCORE_CY - 12);
-	if (btn == BTN_BACK) {
-		/* a plate as the score boards' frame (black, white, black), their
-		 * green inside, "back" from the message (white on chalk) */
-		int pw = 40, ph = 24, x0 = SCORE_CX - pw / 2, y0 = SCORE_CY - ph / 2;
-		for (int j = 0; j < ph; ++j) {
-			for (int i = 0; i < pw; ++i) {
-				int e = i < j ? i : j;
-				if (pw - 1 - i < e) e = pw - 1 - i;
-				if (ph - 1 - j < e) e = ph - 1 - j;
-				p.px[(y0 + j) * YI_FW + x0 + i] = e == 0 || e == 2 ? BLACK : e == 1 ? RGB(255, 255, 255) : y->board;
-			}
-		}
-		const uint32_t* m = plate(y, PL_MSG);
-		for (int j = 0; j < 9; ++j) {
-			for (int i = 0; i < 30; ++i) {
-				uint32_t v = m[(50 + j) * YI_FW + 153 + i];
-				if (v != y->chalk) p.px[(y0 + 7 + j) * YI_FW + x0 + 5 + i] = v;
-			}
-		}
-	}
+	if (btn == BTN_BACK) plate_word(y, &p, SCORE_CX, SCORE_CY, 36, BACK_WORD, 1);
+	if (start) plate_word(y, &p, START_CX, SCORE_CY, 43, START_WORD, 5);
 	/* the panel alone: black outside it, its bottom edge closed (a map
 	 * sprite pokes through it in some pictures) */
 	Pic q = crop(p.px, YI_FW, 0, PAN_Y, YI_FW, PAN_H);
@@ -796,20 +822,35 @@ static void put_cut(Canvas* c, Pic* p, int x, int yy, int k, bool chalk) {
 	put(c, p, x, yy, k);
 }
 
+static int strip_groups(const Yi* y, const YiState* st, Pic g[4]);
+
+/* the card's rows (YI-4): w x h in the game's pixels, at k from (x, y) */
+#define CARD_W (32 + 8 + ROW_W)
+#define CARD_H (24 * 3 + 10 + ROW_H)
+#define SIDE_W (9 * 24 - 2)
+#define SIDE_H (24 + 8 + 3 * 24 - 2)
+
 void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiRun* runs, const YiView* v, int w, int h,
                       uint32_t* px, YiHits* hits) {
 	Canvas c = { px, w, h };
 	memset(hits, 0, sizeof *hits);
+	gWide = v->wide;
 	background(y, &c, v->chalk);
 	int world = v->world;
 	if (!yi_has_panels(y) || !(y->worlds & (1 << world))) return;
 	int frame = v->chalk && h >= 720 ? 8 * (h / 360) : 0;
-	/* the panel 6 times on the Duo's top screen, the rest half that */
-	int kp = (w - 2 * frame) * 72 / 100 / PAN_W, kh = (h - 2 * frame) * 51 / 100 / PAN_H;
-	if (kh < kp) kp = kh;
-	if (kp < 1) kp = 1;
-	int ks = kp / 2 > 0 ? kp / 2 : 1;
-	Pic pan = panel(y, world, v->scores, v->scores ? BTN_BACK : BTN_SCORE);
+	int inW = w - 2 * frame - 32, inH = h - 2 * frame;
+	/* the panel as big as fits across, in about half the height (6 times on
+	 * the Duo's top screen) */
+	int kp = 1;
+	for (int t = 16; t >= 1; --t)
+		if (KX(t) * PAN_W <= inW && t * PAN_H <= inH * 55 / 100) {
+			kp = t;
+			break;
+		}
+	/* (the panel at the bottom, next to the game screen; the rest above it: the owner, Dec 6, 2026) */
+	int px0 = (w - KX(kp) * PAN_W) / 2, py0 = h - frame - 2 * kp - PAN_H * kp;
+	Pic pan = panel(y, world, v->scores, v->scores ? BTN_BACK : BTN_SCORE, v->start);
 	/* the game's hand where the game's cursor is (YI-3: the game screen's panel is covered, YI-14) */
 	if (pan.px && y->hand.px && v->hand >= 0 && v->hand <= 10) {
 		int hx, hy;
@@ -822,65 +863,71 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 				if ((c2 >> 24) && hx + i >= 0 && hy + j >= 0 && hx + i < pan.w && hy + j < pan.h) pan.px[(hy + j) * pan.w + hx + i] = c2;
 			}
 	}
-	int px0 = (w - PAN_W * kp) / 2, py0 = frame + (frame ? 4 * ks : 28 * kp / 6);
 	put_cut(&c, &pan, px0, py0, kp, v->chalk);
 	pic_free(&pan);
-	/* taps: the tabs, the slots, SCORE (in the panel's pixels: map x - 14, y - 15) */
-	for (int t = 0; t < 6; ++t) {
-		if (!(y->worlds & (1 << t))) continue;
-		int x = 33 + 32 * t - PAN_X, yy = 0;
-		hits->tab[t][0] = px0 + x * kp, hits->tab[t][1] = py0 + yy * kp, hits->tab[t][2] = 30 * kp, hits->tab[t][3] = 10 * kp;
-	}
-	for (int s = 0; s < 10; ++s) {
+	/* taps (in the panel's pixels: the map's less 14 across, 15 down) */
+#define HIT(r, X, Y, W, H) (r[0] = px0 + (X) * KX(kp), r[1] = py0 + (Y) * kp, r[2] = (W) * KX(kp), r[3] = (H) * kp)
+	for (int t = 0; t < 6; ++t)
+		if (y->worlds & (1 << t)) HIT(hits->tab[t], 33 + 32 * t - PAN_X, 0, 30, 10);
+	for (int s2 = 0; s2 < 10; ++s2) {
 		int x, yy;
-		slot_xy(s, &x, &yy);
-		hits->slot[s][0] = px0 + (x - 4 - PAN_X) * kp, hits->slot[s][1] = py0 + (yy - 4 - PAN_Y) * kp;
-		hits->slot[s][2] = 32 * kp, hits->slot[s][3] = 36 * kp;
+		slot_xy(s2, &x, &yy);
+		HIT(hits->slot[s2], x - 4 - PAN_X, yy - 4 - PAN_Y, 32, 36);
 	}
-	hits->score[0] = px0 + (SCORE_CX - 20 - PAN_X) * kp, hits->score[1] = py0 + (SCORE_CY - 12 - PAN_Y) * kp;
-	hits->score[2] = 40 * kp, hits->score[3] = 24 * kp;
+	HIT(hits->score, SCORE_CX - 18 - PAN_X, SCORE_CY - 12 - PAN_Y, 36, 24);
+	if (v->start) HIT(hits->start, START_CX - 22 - PAN_X, SCORE_CY - 12 - PAN_Y, 43, 24);
+#undef HIT
 
-	/* under it: the card (left), progress, lives, items (right) */
-	int top = py0 + PAN_H * kp + 12 * ks;
-	int cardW = ROW_W * ks, gridW = (9 * 24 - 2) * ks, gap = 26 * ks;
-	int x0 = (w - cardW - gap - gridW) / 2;
-	if (x0 < frame + 4) x0 = frame + 4;
-	/* the card (YI-4): the level's number as the panel labels it, its best run, HIGH SCORE */
+	/* above it, as big as fits in what's left: the card (left), progress,
+	 * lives and items (right; a step smaller if both don't fit) */
+	int zy = frame + 2 * kp, zh = py0 - 2 * kp - zy, zx = frame + 16, zw = w - 2 * zx;
+	int kc = 1, ki = 1;
+	bool found = false;
+	for (int a = 12; a >= 1 && !found; --a) {
+		for (int b = a; b >= 1 && b >= a - 2; --b) {
+			if (KX(a) * CARD_W + 12 * a + KX(b) * SIDE_W <= zw && a * CARD_H <= zh && b * SIDE_H <= zh) {
+				kc = a, ki = b, found = true;
+				break;
+			}
+		}
+	}
+	int total = KX(kc) * CARD_W + 12 * kc + KX(ki) * SIDE_W;
+	int cx = zx + (zw - total) / 2, cy = zy + (zh - CARD_H * kc) / 2;
 	int s = v->card;
 	if (s >= 0 && s < 10) {
 		int stage = world * 12 + s, x, yy;
 		slot_xy(s, &x, &yy);
 		/* (the slot as the panel shows it: its picture and its number, on the panel's colour) */
 		Pic lbl = crop(y->panels + (size_t) (world * 2) * YI_FW * YI_PANEL_H, YI_FW, x - 4, yy - 4, 32, 38);
-		put(&c, &lbl, x0, top, ks);
+		put(&c, &lbl, cx, cy, kc);
 		pic_free(&lbl);
 		int score = f && (f->score[stage] & 0x80) ? f->score[stage] & 0x7F : -1;
-		int yr = top + 38 * ks + 6 * ks;
+		int rx = cx + KX(kc) * 40, yr = cy;
 		const YiRun* r = runs ? &runs[stage] : NULL;
 		bool show = r && r->stars != 0xFF && score >= 0 && (r->stars > 30 ? 30 : r->stars) + r->red + r->flowers * 10 == score;
 		if (show) {
 			Pic rows[3] = { count_row(y, ROW_STARS, r->stars), count_row(y, ROW_COINS, r->red), count_row(y, ROW_FLOWERS, r->flowers) };
 			for (int i = 0; i < 3; ++i) {
-				put_cut(&c, &rows[i], x0, yr, ks, v->chalk);
-				yr += 24 * ks;
+				put_cut(&c, &rows[i], rx, yr, kc, v->chalk);
+				yr += 24 * kc;
 				pic_free(&rows[i]);
 			}
 			Pic d = divider(y);
-			put_cut(&c, &d, x0, yr, ks, v->chalk);
+			put_cut(&c, &d, rx, yr, kc, v->chalk);
 			pic_free(&d);
-			yr += 10 * ks;
+			yr += 10 * kc;
 		}
 		if (score >= 0) {
 			Pic hs = total_row(y, ROW_HIGH, score);
-			put_cut(&c, &hs, x0, yr, ks, v->chalk);
+			put_cut(&c, &hs, rx, yr, kc, v->chalk);
 			pic_free(&hs);
 		}
 	}
-	/* progress (YI-5): the 100 board, n/8 */
-	int gx = x0 + cardW + gap, n100 = 0;
+	/* progress (YI-5): the 100 board, n/8; lives (the level page's strip's); the items */
+	int gx = cx + KX(kc) * CARD_W + 12 * kc, gy = zy + (zh - SIDE_H * ki) / 2, n100 = 0;
 	for (int i = 0; f && i < 8; ++i) n100 += (f->score[world * 12 + i] & 0x80) && (f->score[world * 12 + i] & 0x7F) >= 100;
 	Pic board = crop(plate(y, PL_SCORE), YI_FW, 32, 31, 24, 24);
-	put(&c, &board, gx, top, ks);
+	put(&c, &board, gx, gy, ki);
 	pic_free(&board);
 	Pic num = pic_new(26, ROW_H);
 	if (num.px) {
@@ -888,23 +935,16 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 		paste_px(&num, plate(y, DIGIT[n100][0]), YI_FW, DIGIT[n100][2], ROW_TOP[DIGIT[n100][1]], 8, ROW_H, 0, 0);
 		paste_px(&num, plate(y, PL_P1), YI_FW, 152, ROW_TOP[ROW_STARS], 8, ROW_H, 9, 0); /* (the slash) */
 		paste_px(&num, plate(y, DIGIT[8][0]), YI_FW, DIGIT[8][2], ROW_TOP[DIGIT[8][1]], 8, ROW_H, 18, 0);
-		put_cut(&c, &num, gx + 30 * ks, top + 4 * ks, ks, v->chalk);
+		put_cut(&c, &num, gx + KX(ki) * 30, gy + 4 * ki, ki, v->chalk);
 	}
 	pic_free(&num);
-	/* lives: the bar's own piece */
-	YiState ls = *st;
-	Pic b = bar(y, &ls);
-	if (b.px) {
-		Pic lives = crop(b.px, YI_FW, 2, 0, 42, BAR_H);
-		put(&c, &lives, gx + gridW - 42 * ks, top - 3 * ks, ks);
-		pic_free(&lives);
-	}
-	pic_free(&b);
-	/* the items: 27 boxes, nine to a row */
-	int iy = top + 34 * ks;
+	Pic g[4];
+	int ng = strip_groups(y, st, g);
+	put(&c, &g[0], gx + KX(ki) * (SIDE_W - g[0].w), gy, ki);
+	for (int i = 0; i < ng; ++i) pic_free(&g[i]);
 	for (int i = 0; i < YI_ITEMS; ++i) {
 		Pic ib = item_box(y, st->items[i]);
-		put(&c, &ib, gx + (i % 9) * 24 * ks, iy + (i / 9) * 24 * ks, ks);
+		put(&c, &ib, gx + KX(ki) * (i % 9) * 24, gy + (32 + (i / 9) * 24) * ki, ki);
 		pic_free(&ib);
 	}
 }
@@ -1037,6 +1077,7 @@ static int strip_groups(const Yi* y, const YiState* st, Pic g[4]) {
 
 void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px) {
 	Canvas c = { px, w, h };
+	gWide = v->wide;
 	background(y, &c, v->chalk);
 	int frame = v->chalk && h >= 720 ? 8 * (h / 360) : 0;
 	bool pan = yi_has_panels(y) && (y->worlds & (1 << st->world));
@@ -1047,7 +1088,7 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 	for (int t = 12; t >= 1; --t) {
 		int tp = t / 2 > 0 ? t / 2 : 1;
 		int need = (pan ? PAN_H * tp + 6 * t : 0) + rowsH * t + STRIP_H * t + 12 * t;
-		if (need <= h - 2 * frame && YI_FW * t <= w - 2 * frame) {
+		if (need <= h - 2 * frame && KX(t) * YI_FW <= w - 2 * frame) {
 			k = t, kp = tp;
 			break;
 		}
@@ -1056,14 +1097,14 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 	int top = pan ? frame + 4 * k : frame;
 	int yy = top;
 	if (pan) {
-		Pic p = panel(y, st->world, true, BTN_NONE);
-		put_cut(&c, &p, (w - PAN_W * kp) / 2, yy, kp, v->chalk);
+		Pic p = panel(y, st->world, true, BTN_NONE, false);
+		put_cut(&c, &p, (w - PAN_W * KX(kp)) / 2, yy, kp, v->chalk);
 		pic_free(&p);
 		yy += PAN_H * kp + 6 * k;
 	}
 	/* the rows in the middle of what's left above the strip */
 	yy += (stripY - yy - rowsH * k) / 2;
-	int x0 = (w - ROW_W * k) / 2;
+	int x0 = (w - ROW_W * KX(k)) / 2;
 	Pic rows[3] = { count_row(y, ROW_STARS, st->stars), count_row(y, ROW_COINS, st->red), count_row(y, ROW_FLOWERS, st->flowers) };
 	for (int i = 0; i < 3; ++i) {
 		put_cut(&c, &rows[i], x0, yy + (ROW_TOP[i] - ROW_TOP[0]) * k, k, v->chalk);
@@ -1084,11 +1125,11 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 	/* the strip: lives, coins, stars, items, across the screen, no bar */
 	Pic g[4];
 	int n = strip_groups(y, st, g), used = 0;
-	for (int i = 0; i < n; ++i) used += g[i].w * k;
+	for (int i = 0; i < n; ++i) used += g[i].w * KX(k);
 	int x = frame + 16 * k, room = w - 2 * x - used, gap = n > 1 ? room / (n - 1) : 0;
 	for (int i = 0; i < n; ++i) {
 		put(&c, &g[i], x, stripY, k);
-		x += g[i].w * k + gap;
+		x += g[i].w * KX(k) + gap;
 		pic_free(&g[i]);
 	}
 }
