@@ -437,7 +437,7 @@ void yi_before_frame(uint32_t keys) {
 
 bool yi_map_cover_on(void) {
 	/* (on the map, and while the game comes back to it and animates its panel: YI-14) */
-	return yi_shown() && !pageLevel && coverMade && ((st.mode >= 0x21 && st.mode <= 0x28) || st.mode == 0x16); /* ($16: the world's end, the map fading out) */
+	return yi_shown() && !pageLevel && coverMade && ((st.mode >= 0x21 && st.mode <= 0x28) || (st.mode == 0x08 && st.map)); /* ($08 from the map: a world's end, the map fading out) */
 }
 /* YI-14: over the game's picture (img: where it is on screen s) */
 void yi_draw_map_cover(int s, SDL_Rect img) {
@@ -707,6 +707,11 @@ void yi_tick(void) {
 	if (!w || wn < 0x20000) return;
 	yi_state(w, wn, &st);
 	st.eggs = yi_eggs(sr, sn);
+	/* (a world's end: the map fades out in $08, the mode the game also fades
+	 * its cutscenes out in; from the map it's still the map's) */
+	static bool wasMap;
+	if (st.mode == 0x08 && wasMap) st.map = true;
+	wasMap = st.map;
 	memcpy(mapTiles, w + 0x030F + (st.world % 6) * 12, 12);
 	mapBusy = w[0x1118];
 	tabHover = w[0x1117];
@@ -817,9 +822,11 @@ void yi_tick(void) {
 		int ln = 0;
 		coverLogo = stbi_load(lp, &coverLogoW, &coverLogoH, &ln, 4);
 	}
-	if (((st.mode >= 0x21 && st.mode <= 0x28) || st.mode == 0x16) && bright == 15 && emu.fb && emu.w == YI_FW && emu.h >= YI_FH) {
-		/* (the scroll's edges on its line 150, and its left roll's lightest) */
-		const uint32_t* row = emu.fb + 150 * YI_FW;
+	if (((st.mode >= 0x21 && st.mode <= 0x28) || (st.mode == 0x08 && st.map)) && bright == 15 && emu.fb && emu.w == YI_FW && emu.h >= YI_FH) {
+		/* (the scroll's edges on its line 106, the first under the cover:
+		 * the rolls' outline isn't straight, lines further down differ by
+		 * a few pixels; and its left roll's lightest) */
+		const uint32_t* row = emu.fb + 106 * YI_FW;
 		int L = 0, R = YI_FW - 1;
 		while (L < YI_FW && !(row[L] & 0xFFFFFF)) ++L;
 		while (R > L && !(row[R] & 0xFFFFFF)) --R;
@@ -843,17 +850,47 @@ void yi_tick(void) {
 			 * brightness) */
 			int k = coverBaseLum > 0 ? lum * 256 / coverBaseLum : 0;
 			k = k > 256 ? 256 : k;
-			for (int yy = 0; yy < YI_COVER_H; ++yy)
+			for (int yy = 0; yy < YI_COVER_H; ++yy) {
+				/* (where the rolls are the game's own, 64 lines down below the
+				 * panel: each one up to its black outline, the map past it is
+				 * left out; their tops, still under the panel, the open
+				 * cover's moved in) */
+				bool live = yy + 64 >= YI_COVER_H && L < YI_FW;
+				const uint32_t* src = emu.fb + (yy + 64) * YI_FW;
+				int ls = L, rs = R; /* (the live rolls: [L, ls) and (rs, R]) */
+				if (live) {
+					/* (black before the roll, its body, its black outline: the map after) */
+					int phase = 0;
+					while (ls <= R && ls < L + 30) {
+						bool blk = !(src[ls] & 0xFFFFFF);
+						if (phase == 0 && !blk) phase = 1;
+						else if (phase == 1 && blk) phase = 2;
+						else if (phase == 2 && !blk) break;
+						++ls;
+					}
+					phase = 0;
+					while (rs > ls && rs > R - 30) {
+						bool blk = !(src[rs] & 0xFFFFFF);
+						if (phase == 0 && !blk) phase = 1;
+						else if (phase == 1 && blk) phase = 2;
+						else if (phase == 2 && !blk) break;
+						--rs;
+					}
+				}
 				for (int x = 0; x < YI_FW; ++x) {
 					uint32_t c = 0xFF000000u;
-					if (L >= YI_FW) c = 0xFF000000u;
-					else if (x < L || x > R) c = 0xFF000000u;
-					else if (x < L + 25) c = coverBase[yy * YI_FW + x - L];
-					else if (x > R - 24) c = coverBase[yy * YI_FW + x + (YI_FW - 1 - R)];
-					else c = coverBase[yy * YI_FW + x];
+					if (L >= YI_FW || x < L || x > R) c = 0xFF000000u;
+					else if (live && (x < ls || x > rs)) {
+						coverPx[yy * YI_FW + x] = src[x] | 0xFF000000u;
+						continue;
+					} else if (!live && (x < L + 25 || x > R - 24))
+						c = coverBase[yy * YI_FW + (x < L + 25 ? x - L : x + (YI_FW - 1 - R))];
+					else if (live || (x >= L + 25 && x <= R - 24))
+						c = coverBase[yy * YI_FW + x];
 					uint32_t r = ((c & 0xFF) * (uint32_t) k) >> 8, g = (((c >> 8) & 0xFF) * (uint32_t) k) >> 8, b = (((c >> 16) & 0xFF) * (uint32_t) k) >> 8;
 					coverPx[yy * YI_FW + x] = 0xFF000000u | b << 16 | g << 8 | r;
 				}
+			}
 			coverDirty = true;
 		}
 	}

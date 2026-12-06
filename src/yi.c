@@ -26,7 +26,7 @@ void yi_state(const uint8_t* w, size_t n, YiState* o) {
 	o->mode = rd16(w + 0x0118) & 0xFF;
 	/* (the map and its own steps: prepare, fade in, the map, a level's
 	 * progress shown, the score flip; YI-1) */
-	o->map = (o->mode >= 0x20 && o->mode <= 0x28) || o->mode == 0x16; /* ($16: the map fading out at a world's end) */
+	o->map = o->mode >= 0x20 && o->mode <= 0x28; /* (and $08 after it: game_yi.c) */
 	/* (a level: its name and fade in, played, lost, left (its fade out,
 	 * $1E and $1F); the boss rooms and the middle ring's restart. Not its end: the score screen, mode $10 after
 	 * the goal and $31 after a boss, is the game's own count: the logo, YI-1) */
