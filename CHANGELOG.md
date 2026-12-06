@@ -11,7 +11,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   steamgriddb.com (Preferences > API), and the top screen shows the
   game's hero art with its logo, and where you left off in the bottom
   right corner. Two layouts (Fill: the art covers the screen; Banner: all
-  of it across the top), five places and five sizes for the game's logo
+  of it across the top), seven places and five sizes for the game's logo
   (in the banner with Banner), two places for RetroDS's, and the picture
   of where you left off can be hidden: all in Settings > Games, and each
   game can have its own on the art picker's Layout tab. Moving through

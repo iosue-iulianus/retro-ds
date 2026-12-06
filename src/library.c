@@ -1150,26 +1150,31 @@ typedef struct {
 
 static SDL_Rect logo_rect(const Config* cfg, int lw, int lh, const LogoRoom* g) {
 	const char* pos = cfg->sgdbLogo;
-	bool centre = !strcmp(pos, "centre");
-	bool top = !strcmp(pos, "right") || !strcmp(pos, "topleft");
+	bool centre = !strcmp(pos, "centre"); /* (the middle) */
+	bool top = !strcmp(pos, "right") || !strcmp(pos, "topleft") || !strcmp(pos, "topcentre");
 	bool right = !strcmp(pos, "right") || !strcmp(pos, "bottomright");
+	bool hmid = centre || !strcmp(pos, "topcentre") || !strcmp(pos, "bottomcentre"); /* (centred across) */
+	bool corner = !hmid;
 	int W = g->screen.w, gapY = (int) (g->px * 10);
 	/* the box: from the top (or under our logo in its corner) down to the
-	 * banner's or the strip's edge (or the plate's top where they'd meet) */
+	 * banner's or the strip's edge (or the plate's top where they'd meet;
+	 * at the bottom centre it keeps clear of the plate by being narrower) */
 	int y0 = 0, y1 = g->heroBottom;
-	if (top && right == g->brandRight) y0 = g->brandBottom + (int) (g->px * 4) - gapY;
-	int x1 = right ? W : centre ? W * 3 / 4 : W / 2; /* (the box's right edge, for the plate) */
-	if (g->plate.w && x1 > g->plate.x) y1 = SDL_min(y1, g->plate.y - (int) (g->px * 4) + gapY);
+	if (top && corner && right == g->brandRight) y0 = g->brandBottom + (int) (g->px * 4) - gapY;
+	int x1 = right ? W : hmid ? W * 3 / 4 : W / 2; /* (the box's right edge, for the plate) */
+	bool bottomMid = hmid && !centre && !top;
+	if (g->plate.w && x1 > g->plate.x && !bottomMid) y1 = SDL_min(y1, g->plate.y - (int) (g->px * 4) + gapY);
 	/* its size: a share of the screen, scaled by the setting, no bigger than the box */
 	int scale = SDL_clamp(cfg->sgdbLogoSize, 50, 200);
 	int maxW = W * (centre ? 48 : 40) / 100 * scale / 100;
 	int maxH = (g->stripTop * (centre ? 42 : 34) / 100) * scale / 100;
 	maxW = SDL_min(maxW, W - g->mx * 2);
+	if (bottomMid && g->plate.w && g->heroBottom > g->plate.y) maxW = SDL_min(maxW, 2 * (g->plate.x - (int) (g->px * 6) - W / 2));
 	maxH = SDL_min(maxH, y1 - y0 - gapY * 2);
 	maxH = SDL_max(maxH, 1);
 	int w = maxW, h = lh * maxW / lw;
 	if (h > maxH) h = maxH, w = lw * maxH / lh;
-	int x = centre ? (W - w) / 2 : right ? W - g->mx - w : g->mx;
+	int x = hmid ? (W - w) / 2 : right ? W - g->mx - w : g->mx;
 	int y = centre ? y0 + (y1 - y0 - h) / 2 : top ? y0 + gapY : y1 - gapY - h;
 	return (SDL_Rect) { x, y, w, h };
 }

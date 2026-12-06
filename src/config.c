@@ -472,8 +472,9 @@ static const SettingChoice chAccent[] = {
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chSgdbLayout[] = { { "fill", "Fill", 0 }, { "banner", "Banner", 0 } };
 static const SettingChoice chSgdbBrand[] = { { "left", "Top left", 0 }, { "right", "Top right", 0 } };
-static const SettingChoice chSgdbLogo[] = { { "left", "Bottom left", 0 }, { "bottomright", "Bottom right", 0 }, { "centre", "Centre", 0 },
-	                                            { "topleft", "Top left", 0 }, { "right", "Top right", 0 } };
+static const SettingChoice chSgdbLogo[] = { { "left", "Bottom left", 0 }, { "bottomcentre", "Bottom centre", 0 }, { "bottomright", "Bottom right", 0 },
+	                                            { "centre", "Centre", 0 },
+	                                            { "topleft", "Top left", 0 }, { "topcentre", "Top centre", 0 }, { "right", "Top right", 0 } };
 static const SettingChoice chSgdbLogoSize[] = { { "70", "Smaller", 70 }, { "85", "Small", 85 }, { "100", "Medium", 100 }, { "125", "Large", 125 }, { "150", "Larger", 150 } };
 static const SettingChoice chShown[] = { { "0", "Supported games only", 0 }, { "1", "All games", 1 } };
 static const SettingChoice chTags[] = { { "0", "Plain", 0 }, { "1", "With tags, like (USA)", 1 } };

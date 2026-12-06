@@ -91,7 +91,7 @@ typedef struct Config {
 	 * the player's own API key (sgdb.c); off by default */
 	bool sgdbOn;          /* steamgriddb */
 	char sgdbLayout[8];   /* steamgriddb_layout: fill (the hero covers the top screen) | banner (all of it across the top) */
-	char sgdbLogo[12];    /* steamgriddb_logo: where the game's logo goes over it: left | bottomright | centre | topleft | right (bottom left, top right) */
+	char sgdbLogo[16];    /* steamgriddb_logo: where the game's logo goes over it: left | bottomcentre | bottomright | centre | topleft | topcentre | right (bottom left, top right) */
 	int sgdbLogoSize;     /* steamgriddb_logo_size: its size, percent of the usual (70 to 150) */
 	char sgdbBrand[8];    /* steamgriddb_brand: RetroDS's own logo over it, at the top left | right */
 	bool sgdbSave;        /* steamgriddb_save: the picture of where the game carries on from over it, bottom right */
