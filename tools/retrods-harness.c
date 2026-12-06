@@ -1171,6 +1171,14 @@ int main(int argc, char** argv) {
 			sotn_cmd(e, s1, atoi(s2), atoi(s3));
 		} else if (!strcmp(cmd, "smtoggle")) {
 			smtoggle_cmd(e, rom, atoi(s1), atoi(s2));
+		} else if (!strcmp(cmd, "srampeek")) {
+			/* srampeek OFFSET LEN: the battery RAM's bytes (hex offset) */
+			size_t sn = 0;
+			uint8_t* sr = emu_memory(e, EMU_MEM_SRAM, &sn);
+			unsigned long off = strtoul(s1, NULL, 16), len = *s2 ? strtoul(s2, NULL, 0) : 16;
+			printf("srampeek %06lX:", off);
+			for (unsigned long i = 0; sr && i < len && off + i < sn; ++i) printf(" %02X", sr[off + i]);
+			printf("\n");
 		} else if (!strcmp(cmd, "yi")) {
 			yi_cmd(e, rom, s1, s2, s3, s4, s5);
 		} else if (!strcmp(cmd, "smw")) {

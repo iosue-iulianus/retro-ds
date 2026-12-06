@@ -32,9 +32,11 @@ void yi_state(const uint8_t* w, size_t n, YiState* o) {
 	 * the goal and $31 after a boss, is the game's own count: the logo, YI-1) */
 	o->level = (o->mode >= 0x0B && o->mode <= 0x15 && o->mode != 0x10) || o->mode == 0x30 || (o->mode >= 0x32 && o->mode <= 0x36) ||
 	           o->mode == 0x3A || o->mode == 0x3B;
-	o->world = (rd16(w + 0x0218) / 2) % 6;
-	o->stage = rd16(w + 0x021A) % YI_STAGES;
-	o->cursor = rd16(w + 0x1112) % 12;
+	/* (one byte each: the byte after the cursor is the game's own, changing
+	 * while the hand plays its animation as a level is chosen) */
+	o->world = (w[0x0218] / 2) % 6;
+	o->stage = w[0x021A] % YI_STAGES;
+	o->cursor = w[0x1112] % 12;
 	o->file = (w[0x030E] / 2) % 3;
 	o->stars = rd16(w + 0x03B6) / 10;
 	o->red = rd16(w + 0x03B4);

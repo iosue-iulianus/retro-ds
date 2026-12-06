@@ -614,9 +614,9 @@ int yi_touch(const Pointer* p) {
 			view.card = s, userCard = true;
 			/* YI-15: on the world the game shows, an open level: the game's cursor moved there (A then enters it) */
 			if (view.world == st.world && st.mode == 0x22 && st.open[st.world * 12 + s]) {
-				static const WriteRange ok[] = { { 0x7E1112, 2, "the map's cursor (YI-15)" } };
-				Write w[2] = { { 0x7E1112, (uint8_t) s }, { 0x7E1113, 0 } };
-				emu_apply(&emu, "YI-15 the map's cursor", w, 2, ok, 1);
+				static const WriteRange ok[] = { { 0x7E1112, 1, "the map's cursor (YI-15)" } };
+				Write w[1] = { { 0x7E1112, (uint8_t) s } };
+				emu_apply(&emu, "YI-15 the map's cursor", w, 1, ok, 1);
 			}
 			pageHash = 0;
 			return 1;
