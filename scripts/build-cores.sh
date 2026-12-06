@@ -14,7 +14,8 @@
 # bsnes gets scripts/cores/bsnes-memory.patch: libretro's bsnes exposes no
 # memory through retro_get_memory_data, and RetroDS reads work RAM and loads
 # and saves cartridge RAM itself (bsnes writes it only when the game is
-# unloaded); video RAM too, read for maps assembled from the game's own
+# unloaded; a Super FX or SA-1 cartridge's battery RAM, such as Yoshi's
+# Island's, lives in the coprocessor and is given out the same way); video RAM too, read for maps assembled from the game's own
 # screens (A Link to the Past). It also takes states for the same instance (rewind) without
 # synchronizing, so they never move the emulation forward. And it has
 # retrods_hide (exported beside retro_*): layer 3 left out of the picture's

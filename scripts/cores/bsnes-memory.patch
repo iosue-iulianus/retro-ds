@@ -1,17 +1,46 @@
 diff --git a/bsnes/sfc/cartridge/cartridge.cpp b/bsnes/sfc/cartridge/cartridge.cpp
-index b39ceb6..1616073 100644
+index b39ceb6..5e87ba7 100644
 --- a/bsnes/sfc/cartridge/cartridge.cpp
 +++ b/bsnes/sfc/cartridge/cartridge.cpp
-@@ -159,3 +159,9 @@ auto Cartridge::unload() -> void {
+@@ -2,6 +2,8 @@
+ 
+ namespace SuperFamicom {
+ 
++Memory* snesdsBattery = nullptr;  //SNES DS: see the end of this file
++
+ #include "load.cpp"
+ #include "save.cpp"
+ #include "serialization.cpp"
+@@ -156,6 +158,16 @@ auto Cartridge::save() -> void {
+ auto Cartridge::unload() -> void {
+   rom.reset();
+   ram.reset();
++  snesdsBattery = nullptr;  //SNES DS
++}
++
  }
  
- }
-+
 +//SNES DS: the frontend loads and saves cartridge RAM through retro_get_memory_data
++//(the cartridge's own RAM, else a coprocessor's battery-backed RAM: the Super FX's
++//for Yoshi's Island, the SA-1's BW-RAM; set in loadMemory)
 +namespace SuperFamicom {
-+  auto snesdsSaveRAM() -> uint8* { return cartridge.ram.size() ? cartridge.ram.data() : nullptr; }
-+  auto snesdsSaveRAMSize() -> uint { return cartridge.ram.size(); }
-+}
++  static auto snesdsSave() -> Memory* { return cartridge.ram.size() ? &cartridge.ram : snesdsBattery; }
++  auto snesdsSaveRAM() -> uint8* { auto m = snesdsSave(); return m && m->size() ? m->data() : nullptr; }
++  auto snesdsSaveRAMSize() -> uint { auto m = snesdsSave(); return m ? m->size() : 0; }
+ }
+diff --git a/bsnes/sfc/cartridge/load.cpp b/bsnes/sfc/cartridge/load.cpp
+index 21b50de..d540c48 100644
+--- a/bsnes/sfc/cartridge/load.cpp
++++ b/bsnes/sfc/cartridge/load.cpp
+@@ -119,6 +119,8 @@ auto Cartridge::loadCartridgeSufamiTurboB(Markup::Node node) -> void {
+ auto Cartridge::loadMemory(Memory& ram, Markup::Node node, bool required) -> void {
+   if(auto memory = game.memory(node)) {
+     ram.allocate(memory->size);
++    //SNES DS: a coprocessor's battery-backed save RAM is what the frontend saves
++    if(memory->type == "RAM" && memory->content == "Save" && memory->nonVolatile && &ram != &cartridge.ram) snesdsBattery = &ram;
+     if(memory->type == "RAM" && !memory->nonVolatile) return;
+     if(memory->type == "RTC" && !memory->nonVolatile) return;
+     if(auto fp = platform->open(pathID(), memory->name(), File::Read, required)) {
 diff --git a/bsnes/sfc/cpu/cpu.cpp b/bsnes/sfc/cpu/cpu.cpp
 index b6fec16..4b57ead 100644
 --- a/bsnes/sfc/cpu/cpu.cpp
