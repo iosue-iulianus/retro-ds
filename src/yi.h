@@ -57,8 +57,9 @@ bool yi_run_glyphs(Emu* e, uint32_t* out);
 /* the player's world panels: for each world the game has opened, its panel
  * with the levels' pictures and with their scores, YI_PANEL_H lines each,
  * world w's at out + (w * 2 + view) * YI_FW * YI_PANEL_H; *worlds: a bit a
- * world drawn. file: the game's file, 0 to 2 */
-bool yi_run_panels(Emu* e, int file, uint32_t* out, int* worlds);
+ * world drawn. file: the game's file, 0 to 2; world `first` first, and
+ * each world's done(w, ctx) as soon as it's drawn (may be NULL) */
+bool yi_run_panels(Emu* e, int file, int first, uint32_t* out, int* worlds, void (*done)(int w, void* ctx), void* ctx);
 
 /* ---- the pages (YI-2 to YI-6, YI-9), drawn at the screen's size */
 typedef struct Yi Yi;

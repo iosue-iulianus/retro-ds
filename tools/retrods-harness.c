@@ -199,7 +199,7 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 		const uint8_t* wr = emu_memory(a, EMU_MEM_WRAM, &wn);
 		yi_state(wr, wn, &st);
 		t0 = now_ms();
-		ok = emu_open(&p, romPath, path, false) && yi_run_panels(&p, st.file, yiPanels, &yiWorlds);
+		ok = emu_open(&p, romPath, path, false) && yi_run_panels(&p, st.file, st.world, yiPanels, &yiWorlds, NULL, NULL);
 		emu_close(&p);
 		printf("yi art: panels %s (worlds %02X, file %d) in %.0f ms\n", ok ? "made" : "NOT made", yiWorlds, st.file + 1, now_ms() - t0);
 		if (!ok) return;

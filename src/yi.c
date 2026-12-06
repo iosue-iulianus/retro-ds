@@ -194,14 +194,15 @@ static int green(const uint32_t* px, size_t n) {
 	return g;
 }
 
-bool yi_run_panels(Emu* e, int file, uint32_t* out, int* worlds) {
+bool yi_run_panels(Emu* e, int file, int first, uint32_t* out, int* worlds, void (*done)(int w, void* ctx), void* ctx) {
 	*worlds = 0;
 	if (!to_map(e, file)) return false;
 	const size_t np = (size_t) YI_FW * YI_PANEL_H;
 	uint32_t* tmp = malloc(np * 3 * 4);
 	if (!tmp) return false;
 	bool ok = true;
-	for (int w = 0; w < 6 && ok; ++w) {
+	for (int i = 0; i < 6 && ok; ++i) {
+		int w = i == 0 ? first % 6 : i <= first % 6 ? i - 1 : i; /* (first, then the others in order) */
 		/* (a world the game hasn't opened: its first level not open) */
 		if (!emu_read8(e, 0x7E0222 + (uint32_t) (w * 12))) continue;
 		/* the map drawn again for world w: the world, mode $20 (prepare the map) */
@@ -235,6 +236,7 @@ bool yi_run_panels(Emu* e, int file, uint32_t* out, int* worlds) {
 		tap(e, K_A);
 		wait(e, 120);
 		*worlds |= 1 << w;
+		if (ok && done) done(w, ctx);
 	}
 	free(tmp);
 	return ok && *worlds;

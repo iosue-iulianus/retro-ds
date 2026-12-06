@@ -97,12 +97,15 @@ static pthread_cond_t cond = PTHREAD_COND_INITIALIZER;
 static volatile bool cancel, stopping;
 static bool wantGlyphs, wantPanels;
 static uint8_t* wantSram;   /* the save to draw the panels from (a copy) */
-static int wantFile;
+static int wantFile, wantFirst;
 static uint32_t wantKey;
 static uint32_t* doneGlyphs; /* made, for the game's thread to take */
 static uint32_t* donePanels;
 static int doneWorlds;
 static uint32_t doneKey;
+static bool doneFinal;      /* donePanels are the whole run's (else a world of it, shown early) */
+static uint32_t* lastPanels; /* the thread's copy of the panels shown: a world drawn goes in, then shown at once */
+static int lastWorlds;
 static bool glyphsFailed;
 static uint32_t panelsKey;  /* the panels shown are of this save */
 static uint32_t failedKey;  /* a save the run couldn't draw (not tried again till it changes) */
@@ -127,6 +130,25 @@ static uint32_t* png_in(const char* path, int w, int h) {
 	if (px) memcpy(px, d, (size_t) w * h * 4);
 	stbi_image_free(d);
 	return px;
+}
+
+/* a world of the run drawn (the one the player's in comes first): shown
+ * at once, with the others as they were (the thread's own copy) */
+static void world_drawn(int w, void* ctx) {
+	const uint32_t* p = ctx;
+	size_t np = (size_t) YI_FW * YI_PANEL_H, n = np * 12;
+	pthread_mutex_lock(&lock);
+	if (!lastPanels) lastPanels = calloc(n, 4), lastWorlds = 0;
+	uint32_t* copy = lastPanels ? malloc(n * 4) : NULL;
+	if (copy) {
+		memcpy(lastPanels + (size_t) (w * 2) * np, p + (size_t) (w * 2) * np, np * 2 * 4);
+		lastWorlds |= 1 << w;
+		memcpy(copy, lastPanels, n * 4);
+		free(donePanels);
+		donePanels = copy, doneWorlds = lastWorlds, doneFinal = false;
+	}
+	fprintf(stderr, "Yoshi's Island: world %d's panel drawn\n", w + 1);
+	pthread_mutex_unlock(&lock);
 }
 
 static void* work(void* arg) {
@@ -164,7 +186,7 @@ static void* work(void* arg) {
 		wantPanels = false;
 		uint8_t* sram = wantSram;
 		wantSram = NULL;
-		int f = wantFile;
+		int f = wantFile, first = wantFirst;
 		uint32_t key = wantKey;
 		pthread_mutex_unlock(&lock);
 		char save[1200];
@@ -180,7 +202,7 @@ static void* work(void* arg) {
 		Uint64 t0 = SDL_GetTicks64();
 		bool opened = p && emu_open(&e, rom_, save, false);
 		ok = opened;
-		if (ok) e.cancel = &cancel, ok = yi_run_panels(&e, f, p, &worlds);
+		if (ok) e.cancel = &cancel, ok = yi_run_panels(&e, f, first, p, &worlds, world_drawn, p);
 		if (opened) emu_close(&e);
 		remove(save);
 		fprintf(stderr, "Yoshi's Island: the panels %s (file %d, worlds %02X) in %.1f s\n", ok ? "made" : "NOT made", f + 1, worlds,
@@ -195,7 +217,10 @@ static void* work(void* arg) {
 		pthread_mutex_lock(&lock);
 		if (ok) {
 			free(donePanels);
-			donePanels = p, doneWorlds = worlds, doneKey = key;
+			donePanels = p, doneWorlds = worlds, doneKey = key, doneFinal = true;
+			free(lastPanels);
+			lastPanels = malloc(n * 4);
+			if (lastPanels) memcpy(lastPanels, p, n * 4), lastWorlds = worlds;
 		} else {
 			free(p);
 			failedKey = key;
@@ -240,7 +265,10 @@ void yi_open(const char* rom) {
 		snprintf(k, sizeof k, "%s.key", panelPath);
 		FILE* kf = fopen(k, "r");
 		unsigned key = 0, worlds = 0;
-		if (p && kf && fscanf(kf, "%x %x", &key, &worlds) == 2) yi_set_panels(yi, p, (int) worlds), panelsKey = key;
+		if (p && kf && fscanf(kf, "%x %x", &key, &worlds) == 2) {
+			yi_set_panels(yi, p, (int) worlds), panelsKey = key;
+			lastPanels = p, lastWorlds = (int) worlds, p = NULL; /* (the thread's copy: a new run's worlds go into it) */
+		}
 		if (kf) fclose(kf);
 		free(p);
 	}
@@ -269,6 +297,7 @@ void yi_close(void) {
 	free(wantSram), wantSram = NULL;
 	free(doneGlyphs), doneGlyphs = NULL;
 	free(donePanels), donePanels = NULL;
+	free(lastPanels), lastPanels = NULL, lastWorlds = 0;
 	wantGlyphs = wantPanels = panelsBusy = glyphsFailed = false;
 	yi_free(yi);
 	yi = NULL;
@@ -313,7 +342,7 @@ void yi_tick(void) {
 	}
 	if (donePanels && yi) {
 		yi_set_panels(yi, donePanels, doneWorlds);
-		panelsKey = doneKey;
+		if (doneFinal) panelsKey = doneKey;
 		free(donePanels), donePanels = NULL;
 		pageHash = 0;
 	}
@@ -357,7 +386,7 @@ void yi_tick(void) {
 			wantSram = malloc(0x8000);
 			if (wantSram) {
 				memcpy(wantSram, sr, 0x8000);
-				wantFile = st.file, wantKey = key, wantPanels = panelsBusy = true;
+				wantFile = st.file, wantFirst = st.world, wantKey = key, wantPanels = panelsBusy = true;
 				pthread_cond_signal(&cond);
 			}
 		}
