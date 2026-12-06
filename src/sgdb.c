@@ -38,6 +38,7 @@
 
 SDL_Surface* image_load(const char* path); /* image.c */
 int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes); /* (logo.c) */
+int stbi_write_jpg(char const* filename, int w, int h, int comp, const void* data, int quality);
 
 static pthread_mutex_t L = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;
@@ -444,16 +445,67 @@ static void rec_write(const char* code, const Rec* r) {
 	if (fclose(f) == 0) rename(tmp, path);
 }
 
-static const char* const fileName[SGDB_KINDS] = { "hero.png", "logo.png" };
+/* a game's hero or logo: hero.png, .jpg or .webp (kept as SteamGridDB gave
+ * it when it's no bigger than RetroDS shows it), the same for logo */
+static const char* const baseName[SGDB_KINDS] = { "hero", "logo" };
+static const char* const exts[] = { "png", "jpg", "webp" };
+#define N_EXTS 3
 
 static bool art_file(const char* code, int kind, char* out, size_t n) {
 	char d[1200];
 	pthread_mutex_lock(&L);
 	game_dir(code, d, sizeof(d));
 	pthread_mutex_unlock(&L);
-	snprintf(out, n, "%s/%s", d, fileName[kind]);
-	struct stat st;
-	return stat(out, &st) == 0 && st.st_size > 0;
+	for (int e = 0; e < N_EXTS; ++e) {
+		snprintf(out, n, "%s/%s.%s", d, baseName[kind], exts[e]);
+		struct stat st;
+		if (stat(out, &st) == 0 && st.st_size > 0) return true;
+	}
+	return false;
+}
+
+/* ---- what the worker is doing, for the player (sgdb_progress) */
+enum { PR_NONE, PR_SEARCH, PR_LIST, PR_DOWNLOAD, PR_SAVE };
+static int progStage, progKind;
+static char progCode[16], progPart[1310];
+static Uint32 progSince;
+
+static void progress(const char* code, int stage, int kind, const char* part) {
+	pthread_mutex_lock(&L);
+	snprintf(progCode, sizeof(progCode), "%s", code ? code : "");
+	progStage = stage, progKind = kind;
+	snprintf(progPart, sizeof(progPart), "%s", part ? part : "");
+	progSince = SDL_GetTicks();
+	pthread_mutex_unlock(&L);
+	bump();
+}
+
+bool sgdb_progress(const char* code, char* out, size_t n) {
+	pthread_mutex_lock(&L);
+	int stage = progStage, kind = progKind;
+	bool mine = stage != PR_NONE && !strcmp(progCode, code);
+	char part[1310];
+	snprintf(part, sizeof(part), "%s", progPart);
+	Uint32 secs = (SDL_GetTicks() - progSince) / 1000;
+	pthread_mutex_unlock(&L);
+	if (!mine) return false;
+	const char* what = kind == SGDB_HEROES ? tr("the hero") : tr("the logo");
+	if (stage == PR_SEARCH) snprintf(out, n, "%s", tr("Looking for the game on SteamGridDB..."));
+	else if (stage == PR_LIST) snprintf(out, n, "%s", tr("Looking for its art..."));
+	else if (stage == PR_SAVE) snprintf(out, n, tr("Saving %s..."), what);
+	else {
+		struct stat st;
+		long long got = part[0] && stat(part, &st) == 0 ? (long long) st.st_size : 0;
+		char size[32];
+		if (got >= 1 << 20) snprintf(size, sizeof(size), "%.1f MB", got / 1048576.0);
+		else snprintf(size, sizeof(size), "%lld KB", got / 1024);
+		snprintf(out, n, tr("Downloading %s: %s"), what, size);
+	}
+	if (secs >= 2) {
+		size_t k = strlen(out);
+		snprintf(out + k, n - k, " (%u s)", secs);
+	}
+	return true;
 }
 
 bool sgdb_hero_file(const char* code, char* out, size_t n) {
@@ -478,13 +530,84 @@ int sgdb_chosen(const char* code, int kind) {
 	return r.pick[kind];
 }
 
+/* ---------------------------------------------------------------- a game's own look */
+
+const char* const sgdbLookKeys[SGDB_LOOK_KEYS] = { "steamgriddb_layout", "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_brand", "steamgriddb_save" };
+
+static void look_path(const char* code, char* out, size_t n) {
+	char d[1200];
+	pthread_mutex_lock(&L);
+	game_dir(code, d, sizeof(d));
+	pthread_mutex_unlock(&L);
+	snprintf(out, n, "%s/look.cfg", d);
+}
+
+/* its lines: up to SGDB_LOOK_KEYS of key, value */
+static int look_read(const char* code, char kv[][2][40]) {
+	char path[1300], line[200];
+	look_path(code, path, sizeof(path));
+	FILE* f = fopen(path, "r");
+	int n = 0;
+	while (f && n < SGDB_LOOK_KEYS && fgets(line, sizeof(line), f)) {
+		line[strcspn(line, "\r\n")] = 0;
+		char* eq = strstr(line, " = ");
+		if (line[0] == '#' || !eq) continue;
+		*eq = 0;
+		snprintf(kv[n][0], sizeof(kv[n][0]), "%.39s", line);
+		snprintf(kv[n][1], sizeof(kv[n][1]), "%.39s", eq + 3);
+		++n;
+	}
+	if (f) fclose(f);
+	return n;
+}
+
+bool sgdb_look_get(const char* code, const char* key, char* out, size_t n) {
+	char kv[SGDB_LOOK_KEYS][2][40];
+	int k = look_read(code, kv);
+	for (int i = 0; i < k; ++i) {
+		if (strcmp(kv[i][0], key)) continue;
+		snprintf(out, n, "%s", kv[i][1]);
+		return true;
+	}
+	return false;
+}
+
+void sgdb_look_set(const char* code, const char* key, const char* value) {
+	char kv[SGDB_LOOK_KEYS + 1][2][40];
+	int n = look_read(code, kv), o = 0;
+	for (int i = 0; i < n; ++i)
+		if (strcmp(kv[i][0], key)) memcpy(kv[o++], kv[i], sizeof(kv[0]));
+	if (value[0] && o <= SGDB_LOOK_KEYS) {
+		snprintf(kv[o][0], sizeof(kv[o][0]), "%.39s", key);
+		snprintf(kv[o][1], sizeof(kv[o][1]), "%.39s", value);
+		++o;
+	}
+	char path[1300], d[1200];
+	look_path(code, path, sizeof(path));
+	if (!o) {
+		unlink(path);
+	} else {
+		snprintf(d, sizeof(d), "%.1199s", path);
+		*strrchr(d, '/') = 0;
+		mkdirs(d);
+		FILE* f = fopen(path, "w");
+		if (f) {
+			fprintf(f, "# This game's own look over its SteamGridDB art (RetroDS's art picker, Layout); the rest as in Settings\n");
+			for (int i = 0; i < o; ++i) fprintf(f, "%s = %s\n", kv[i][0], kv[i][1]);
+			fclose(f);
+		}
+	}
+	bump();
+}
+
 /* ---------------------------------------------------------------- the network (the worker) */
 
-enum { J_AUTO, J_LIST, J_SEARCH, J_SETGAME, J_CHOOSE };
+enum { J_AUTO, J_LIST, J_SEARCH, J_SETGAME, J_CHOOSE, J_THUMBS };
 typedef struct {
 	int kind;       /* J_ */
 	int what;       /* SGDB_HEROES / SGDB_LOGOS */
 	int id;         /* a game's or a picture's */
+	int w, h;       /* a picture's size, as SteamGridDB says */
 	char code[16];
 	char text[256]; /* a query, a search, a name, or a picture's url */
 } Job;
@@ -583,23 +706,67 @@ static int art_list(int kind, int game, Item* out, int max) {
 	return n;
 }
 
-/* the picture at url as the game's hero or logo: downloaded, made no bigger
- * than RetroDS shows it, kept as a PNG */
-static bool fetch_art(const char* code, int kind, const char* url) {
+/* the file's kind by its first bytes: an index into exts, or -1 */
+static int file_kind(const char* path) {
+	unsigned char h[12] = { 0 };
+	FILE* f = fopen(path, "rb");
+	size_t n = f ? fread(h, 1, sizeof(h), f) : 0;
+	if (f) fclose(f);
+	if (n >= 8 && !memcmp(h, "\x89PNG", 4)) return 0;
+	if (n >= 3 && h[0] == 0xFF && h[1] == 0xD8) return 1;
+	if (n >= 12 && !memcmp(h, "RIFF", 4) && !memcmp(h + 8, "WEBP", 4)) return 2;
+	return -1;
+}
+
+/* the art there was before (another kind of file) goes */
+static void art_clear(const char* d, int kind, int keep) {
+	char f[1300];
+	for (int e = 0; e < N_EXTS; ++e) {
+		if (e == keep) continue;
+		snprintf(f, sizeof(f), "%s/%s.%s", d, baseName[kind], exts[e]);
+		unlink(f);
+	}
+}
+
+static bool too_big(int kind, int w, int h) {
+	return kind == SGDB_HEROES ? w > HERO_MAX_W : (w > LOGO_MAX_W || h > LOGO_MAX_H);
+}
+
+/* the picture at url (w x h, as SteamGridDB says) as the game's hero or
+ * logo: kept as it came when it's no bigger than RetroDS shows it, else
+ * made that size (a hero as a JPEG, a logo as a PNG: it has a clear
+ * background). Each step's time in the log. */
+static bool fetch_art(const char* code, int kind, const char* url, int w0, int h0) {
 	char d[1200], dl[1300], out[1300], part[1310], err[200];
 	pthread_mutex_lock(&L);
 	game_dir(code, d, sizeof(d));
 	pthread_mutex_unlock(&L);
 	mkdirs(d);
-	snprintf(dl, sizeof(dl), "%s/%s.download", d, kind == SGDB_HEROES ? "hero" : "logo");
-	snprintf(out, sizeof(out), "%s/%s", d, fileName[kind]);
-	snprintf(part, sizeof(part), "%s.part", out);
+	snprintf(dl, sizeof(dl), "%s/%s.download", d, baseName[kind]);
+	snprintf(part, sizeof(part), "%s.part", dl);
+	progress(code, PR_DOWNLOAD, kind, part);
+	Uint32 t0 = SDL_GetTicks();
 	int code_ = http_request(url, UA, NULL, 60, dl, NULL, NULL, err, sizeof(err), NULL);
+	Uint32 t1 = SDL_GetTicks();
+	struct stat st;
+	long long bytes = stat(dl, &st) == 0 ? (long long) st.st_size : 0;
+	fprintf(stderr, "sgdb: %s %s: downloaded %lld KB in %u ms (%s)\n", code, baseName[kind], bytes / 1024, t1 - t0, url);
 	if (code_ / 100 != 2) {
 		fprintf(stderr, "sgdb: download %s: %d %s\n", url, code_, err);
 		set_problem(N_("Couldn't download the picture from SteamGridDB."));
 		return false;
 	}
+	int fk = file_kind(dl);
+	if (fk >= 0 && w0 > 0 && h0 > 0 && !too_big(kind, w0, h0)) {
+		/* (as it came: nothing to decode or write) */
+		snprintf(out, sizeof(out), "%s/%s.%s", d, baseName[kind], exts[fk]);
+		bool ok = rename(dl, out) == 0;
+		if (ok) art_clear(d, kind, fk);
+		else unlink(dl);
+		fprintf(stderr, "sgdb: %s %s: %dx%d kept as it came -> %s%s\n", code, baseName[kind], w0, h0, out, ok ? "" : " (not written)");
+		return ok;
+	}
+	progress(code, PR_SAVE, kind, NULL);
 	SDL_Surface* s = image_load(dl);
 	unlink(dl);
 	if (s && s->format->format != SDL_PIXELFORMAT_RGBA32) {
@@ -612,6 +779,7 @@ static bool fetch_art(const char* code, int kind, const char* url) {
 		set_problem(N_("The picture from SteamGridDB can't be read."));
 		return false;
 	}
+	Uint32 t2 = SDL_GetTicks();
 	int w = s->w, h = s->h;
 	if (kind == SGDB_HEROES && w > HERO_MAX_W) h = h * HERO_MAX_W / w, w = HERO_MAX_W;
 	if (kind == SGDB_LOGOS) {
@@ -622,8 +790,15 @@ static bool fetch_art(const char* code, int kind, const char* url) {
 		SDL_Surface* r = ui_resample(s, SDL_max(1, w), SDL_max(1, h));
 		if (r) SDL_FreeSurface(s), s = r;
 	}
-	bool ok = stbi_write_png(part, s->w, s->h, 4, s->pixels, s->pitch) && rename(part, out) == 0;
-	fprintf(stderr, "sgdb: %s %s: %dx%d -> %s%s\n", code, kind == SGDB_HEROES ? "hero" : "logo", s->w, s->h, out, ok ? "" : " (not written)");
+	Uint32 t3 = SDL_GetTicks();
+	int ek = kind == SGDB_HEROES ? 1 : 0;
+	snprintf(out, sizeof(out), "%s/%s.%s", d, baseName[kind], exts[ek]);
+	snprintf(part, sizeof(part), "%s.part", out);
+	bool ok = (kind == SGDB_HEROES ? stbi_write_jpg(part, s->w, s->h, 4, s->pixels, 90) : stbi_write_png(part, s->w, s->h, 4, s->pixels, s->pitch)) &&
+	          rename(part, out) == 0;
+	if (ok) art_clear(d, kind, ek);
+	fprintf(stderr, "sgdb: %s %s: %dx%d -> %s%s (decoded in %u ms, scaled in %u ms, written in %u ms)\n", code, baseName[kind], s->w, s->h, out,
+	        ok ? "" : " (not written)", t2 - t1, t3 - t2, SDL_GetTicks() - t3);
 	SDL_FreeSurface(s);
 	if (!ok) unlink(part);
 	return ok;
@@ -634,6 +809,7 @@ static void fetch_first(const char* code, Rec* r) {
 	static Item items[MAX_LIST];
 	for (int kind = 0; kind < SGDB_KINDS; ++kind) {
 		if (r->pick[kind] < 0) continue; /* (the player chose none) */
+		progress(code, PR_LIST, kind, NULL);
 		int n = art_list(kind, r->game, items, MAX_LIST);
 		if (n < 0) continue; /* (no answer: asked again next time) */
 		int pick = -1;
@@ -641,7 +817,7 @@ static void fetch_first(const char* code, Rec* r) {
 			if (!strcmp(items[i].style, "official")) pick = i;
 		if (pick < 0 && n > 0) pick = 0;
 		r->pick[kind] = 0;
-		if (pick >= 0 && fetch_art(code, kind, items[pick].url)) r->pick[kind] = items[pick].id;
+		if (pick >= 0 && fetch_art(code, kind, items[pick].url, items[pick].w, items[pick].h)) r->pick[kind] = items[pick].id;
 		rec_write(code, r);
 		bump();
 	}
@@ -661,6 +837,7 @@ static void job_auto(const Job* j) {
 	}
 	if (had && time(NULL) - r.tried < RETRY_SECONDS) return; /* (not found lately) */
 	static Item items[MAX_LIST];
+	progress(j->code, PR_SEARCH, 0, NULL);
 	int n = search(j->text, items, MAX_LIST);
 	if (n < 0) return;
 	char want[256], got[256];
@@ -683,6 +860,8 @@ static void job_auto(const Job* j) {
 	bump();
 }
 
+static void push(const Job* j, bool front);
+
 static void job_list(const Job* j, unsigned seq) {
 	Rec r;
 	static Item items[MAX_LIST];
@@ -703,24 +882,38 @@ static void job_list(const Job* j, unsigned seq) {
 		snprintf(li->url, sizeof(li->url), "%s", items[i].url);
 		snprintf(li->thumbUrl, sizeof(li->thumbUrl), "%s", items[i].thumb);
 	}
+	/* the thumbnails: a job of their own, after both lists */
+	Job t = *j;
+	t.kind = J_THUMBS;
+	if (n > 0) push(&t, true);
 	pthread_mutex_unlock(&L);
 	bump();
-	/* the thumbnails, one by one, while the picker's open */
+}
+
+static bool take_urgent(Job* out);
+static void run_job(const Job* j, unsigned seq);
+
+/* the list's thumbnails, one by one, while the picker's open; a choice,
+ * a match or a search the player makes meanwhile goes first */
+static void job_thumbs(const Job* j, unsigned seq) {
 	char d[1300];
 	pthread_mutex_lock(&L);
 	game_dir(j->code, d, sizeof(d) - 10);
 	pthread_mutex_unlock(&L);
 	strcat(d, "/thumbs");
 	mkdirs(d);
-	for (int i = 0; i < SDL_max(0, n); ++i) {
+	for (int i = 0;; ++i) {
+		Job u;
+		while (take_urgent(&u)) run_job(&u, seq);
 		char url[400], path[1400];
+		int id = 0;
 		pthread_mutex_lock(&L);
 		bool stop = seq != listSeq || i >= nList[j->what];
-		if (!stop) snprintf(url, sizeof(url), "%s", lists[j->what][i].thumbUrl);
+		if (!stop) snprintf(url, sizeof(url), "%s", lists[j->what][i].thumbUrl), id = lists[j->what][i].pub.id;
 		pthread_mutex_unlock(&L);
 		if (stop) return;
 		const char* ext = strrchr(url, '.');
-		snprintf(path, sizeof(path), "%s/%c%d%s", d, j->what == SGDB_HEROES ? 'h' : 'l', items[i].id, ext && strlen(ext) <= 5 ? ext : ".img");
+		snprintf(path, sizeof(path), "%s/%c%d%s", d, j->what == SGDB_HEROES ? 'h' : 'l', id, ext && strlen(ext) <= 5 ? ext : ".img");
 		struct stat st;
 		char err[200];
 		bool ok = stat(path, &st) == 0 || http_request(url, UA, NULL, 30, path, NULL, NULL, err, sizeof(err), NULL) / 100 == 2;
@@ -751,9 +944,11 @@ static void job_setgame(const Job* j) {
 	r.game = j->id;
 	r.tried = (long long) time(NULL);
 	snprintf(r.name, sizeof(r.name), "%.127s", j->text);
-	char f[1300];
-	for (int k = 0; k < SGDB_KINDS; ++k)
-		if (art_file(j->code, k, f, sizeof(f))) unlink(f);
+	char d[1200];
+	pthread_mutex_lock(&L);
+	game_dir(j->code, d, sizeof(d));
+	pthread_mutex_unlock(&L);
+	for (int k = 0; k < SGDB_KINDS; ++k) art_clear(d, k, -1);
 	rec_write(j->code, &r);
 	bump();
 	fprintf(stderr, "sgdb: %s matched to \"%s\" (%d) by the player\n", j->code, r.name, r.game);
@@ -763,16 +958,64 @@ static void job_setgame(const Job* j) {
 static void job_choose(const Job* j) {
 	Rec r;
 	rec_read(j->code, &r);
-	char f[1300];
 	if (j->id < 0) {
-		if (art_file(j->code, j->what, f, sizeof(f))) unlink(f);
+		char d[1200];
+		pthread_mutex_lock(&L);
+		game_dir(j->code, d, sizeof(d));
+		pthread_mutex_unlock(&L);
+		art_clear(d, j->what, -1);
 		r.pick[j->what] = -1;
 		rec_write(j->code, &r);
-	} else if (fetch_art(j->code, j->what, j->text)) {
+	} else if (fetch_art(j->code, j->what, j->text, j->w, j->h)) {
 		r.pick[j->what] = j->id;
 		rec_write(j->code, &r);
 	}
 	bump();
+}
+
+/* the order jobs run in: the player's choices, searches, lists, their
+ * thumbnails, then the automatic asks */
+static int rank(int kind) {
+	return kind == J_CHOOSE || kind == J_SETGAME ? 0 : kind == J_SEARCH ? 1 : kind == J_LIST ? 2 : kind == J_THUMBS ? 3 : 4;
+}
+
+static void run_job(const Job* j, unsigned seq) {
+	pthread_mutex_lock(&L);
+	bool refused = keyBad;
+	if (j->kind == J_SETGAME || j->kind == J_CHOOSE) snprintf(busyCode, sizeof(busyCode), "%s", j->code);
+	pthread_mutex_unlock(&L);
+	if (!refused) {
+		switch (j->kind) {
+		case J_AUTO: job_auto(j); break;
+		case J_LIST: job_list(j, seq); break;
+		case J_THUMBS: job_thumbs(j, seq); break;
+		case J_SEARCH: job_search(j); break;
+		case J_SETGAME: job_setgame(j); break;
+		case J_CHOOSE: job_choose(j); break;
+		}
+	} else if (j->kind == J_LIST || j->kind == J_SEARCH) {
+		pthread_mutex_lock(&L);
+		if (j->kind == J_LIST) listState[j->what] = SGDB_FAILED;
+		else foundState = SGDB_FAILED;
+		pthread_mutex_unlock(&L);
+	}
+	progress(NULL, PR_NONE, 0, NULL);
+	pthread_mutex_lock(&L);
+	busyCode[0] = 0;
+	pthread_mutex_unlock(&L);
+	bump();
+}
+
+/* a choice, a match or a search waiting at the front of the queue */
+static bool take_urgent(Job* out) {
+	pthread_mutex_lock(&L);
+	bool got = nJobs && rank(jobs[0].kind) <= 1;
+	if (got) {
+		*out = jobs[0];
+		memmove(jobs, jobs + 1, sizeof(Job) * (size_t) --nJobs);
+	}
+	pthread_mutex_unlock(&L);
+	return got;
 }
 
 static void* worker(void* arg) {
@@ -780,37 +1023,17 @@ static void* worker(void* arg) {
 	for (;;) {
 		pthread_mutex_lock(&L);
 		while (!nJobs) pthread_cond_wait(&wake, &L);
-		/* the picker's first (they're put at the front), then the newest automatic ask */
 		Job j = jobs[0];
 		memmove(jobs, jobs + 1, sizeof(Job) * (size_t) --nJobs);
-		bool refused = keyBad;
 		unsigned seq = listSeq;
-		if (j.kind == J_SETGAME || j.kind == J_CHOOSE) snprintf(busyCode, sizeof(busyCode), "%s", j.code);
 		pthread_mutex_unlock(&L);
-		if (!refused) {
-			switch (j.kind) {
-			case J_AUTO: job_auto(&j); break;
-			case J_LIST: job_list(&j, seq); break;
-			case J_SEARCH: job_search(&j); break;
-			case J_SETGAME: job_setgame(&j); break;
-			case J_CHOOSE: job_choose(&j); break;
-			}
-		} else if (j.kind == J_LIST || j.kind == J_SEARCH) {
-			pthread_mutex_lock(&L);
-			if (j.kind == J_LIST) listState[j.what] = SGDB_FAILED;
-			else foundState = SGDB_FAILED;
-			pthread_mutex_unlock(&L);
-			bump();
-		}
-		pthread_mutex_lock(&L);
-		busyCode[0] = 0;
-		pthread_mutex_unlock(&L);
-		bump();
+		run_job(&j, seq);
 	}
 	return NULL;
 }
 
-/* (L held) front: before the automatic asks */
+/* (L held) in its rank's place: after the jobs of its rank or before (in
+ * order), an automatic ask before the others (the newest first) */
 static void push(const Job* j, bool front) {
 	if (!workerUp) {
 		pthread_t t;
@@ -819,11 +1042,13 @@ static void push(const Job* j, bool front) {
 		workerUp = true;
 	}
 	if (nJobs == MAX_JOBS) --nJobs; /* (the last, the oldest automatic ask, goes) */
-	/* after the picker's jobs (in order), before the automatic asks (the
-	 * newest first): either way, at the first automatic ask */
 	(void) front;
-	int at = 0;
-	while (at < nJobs && jobs[at].kind != J_AUTO) ++at;
+	int at = 0, rk = rank(j->kind);
+	if (j->kind == J_AUTO) {
+		while (at < nJobs && jobs[at].kind != J_AUTO) ++at;
+	} else {
+		while (at < nJobs && rank(jobs[at].kind) <= rk) ++at;
+	}
 	memmove(jobs + at + 1, jobs + at, sizeof(Job) * (size_t) (nJobs - at));
 	jobs[at] = *j;
 	++nJobs;
@@ -884,7 +1109,7 @@ void sgdb_list_close(void) {
 	/* (the picker's jobs not started yet are dropped too) */
 	int o = 0;
 	for (int i = 0; i < nJobs; ++i)
-		if (jobs[i].kind != J_LIST && jobs[i].kind != J_SEARCH) jobs[o++] = jobs[i];
+		if (jobs[i].kind != J_LIST && jobs[i].kind != J_SEARCH && jobs[i].kind != J_THUMBS) jobs[o++] = jobs[i];
 	nJobs = o;
 	pthread_mutex_unlock(&L);
 }
@@ -931,6 +1156,7 @@ void sgdb_choose(const char* code, int kind, int id) {
 	for (int i = 0; i < nList[kind] && !known; ++i) {
 		if (lists[kind][i].pub.id != id) continue;
 		snprintf(j.text, sizeof(j.text), "%s", lists[kind][i].url);
+		j.w = lists[kind][i].pub.w, j.h = lists[kind][i].pub.h;
 		known = true;
 	}
 	if (known) push(&j, true);

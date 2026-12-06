@@ -91,9 +91,22 @@ void sgdb_set_game(const char* code, int gameId, const char* name);
 void sgdb_choose(const char* code, int kind, int id);
 /* A choice is being downloaded for this game. */
 bool sgdb_busy(const char* code);
+/* What the worker is doing for this game, in the player's words ("Downloading
+ * the hero: 1.4 MB (3 s)"): false if nothing. */
+bool sgdb_progress(const char* code, char* out, size_t n);
 
-/* ---- the picker's screen (sgdb_ui.c), over the game list's touch screen */
-void sgdb_picker_open(const char* code, const char* gameName, const char* query);
+/* ---- a game's own look over the art (the picker's Layout tab): these
+ * settings, kept in <CODE>/look.cfg; what it doesn't set is as in Settings */
+#define SGDB_LOOK_KEYS 5
+extern const char* const sgdbLookKeys[SGDB_LOOK_KEYS];
+/* the game's own value for key (false: it has none) */
+bool sgdb_look_get(const char* code, const char* key, char* out, size_t n);
+/* value "": as in Settings */
+void sgdb_look_set(const char* code, const char* key, const char* value);
+
+/* ---- the picker's screen (sgdb_ui.c), over the game list's touch screen;
+ * cfg: the settings (the Layout tab's "As in Settings") */
+void sgdb_picker_open(const Config* cfg, const char* code, const char* gameName, const char* query);
 bool sgdb_picker_is_open(void);
 /* a frame's input: false once it's closed */
 bool sgdb_picker_input(int touchScreen);

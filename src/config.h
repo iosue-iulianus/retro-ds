@@ -91,7 +91,8 @@ typedef struct Config {
 	 * the player's own API key (sgdb.c); off by default */
 	bool sgdbOn;          /* steamgriddb */
 	char sgdbLayout[8];   /* steamgriddb_layout: fill (the hero covers the top screen) | banner (all of it across the top) */
-	char sgdbLogo[12];    /* steamgriddb_logo: where the game's logo goes over it: left | centre | right */
+	char sgdbLogo[12];    /* steamgriddb_logo: where the game's logo goes over it: left | bottomright | centre | topleft | right (bottom left, top right) */
+	int sgdbLogoSize;     /* steamgriddb_logo_size: its size, percent of the usual (70 to 150) */
 	char sgdbBrand[8];    /* steamgriddb_brand: RetroDS's own logo over it, at the top left | right */
 	bool sgdbSave;        /* steamgriddb_save: the picture of where the game carries on from over it, bottom right */
 	char sgdbKey[80];     /* steamgriddb_key: the API key, instead of the one entered in Settings (never written by RetroDS) */
@@ -186,6 +187,8 @@ void config_kv_update(const char* path, const char* header, int n, const char* c
 void config_kv_remove(const char* path, int n, const char* const keys[]);
 /* The keys a file holds, up to max of size 40: returns how many */
 int config_kv_keys(const char* path, int max, char keys[][40]);
+/* One key = value, as retrods.cfg has it (false: not a key) */
+bool config_set_option(Config* c, const char* key, const char* val);
 /* Loads key=value lines; missing file is not an error. */
 void config_load_file(Config* c, const char* path);
 /* A game's own settings (issue #53): the lines of its file (states/<game>.cfg)

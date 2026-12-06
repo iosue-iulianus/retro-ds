@@ -1136,6 +1136,44 @@ static void draw_hero(int scr, const ArtPic* p, bool banner, SDL_Rect area, floa
 	}
 }
 
+/* Where the game's logo goes over the art (steamgriddb_logo), as big as
+ * steamgriddb_logo_size makes it: in the banner's box with Banner (its
+ * bottom the hero's), else in the screen above the strip; under our logo
+ * when they share a top corner; above the picture's plate when they'd
+ * meet. */
+typedef struct {
+	SDL_Rect screen, plate; /* (plate.w 0: none) */
+	float px;
+	int mx, heroBottom, stripTop, brandBottom;
+	bool brandRight;
+} LogoRoom;
+
+static SDL_Rect logo_rect(const Config* cfg, int lw, int lh, const LogoRoom* g) {
+	const char* pos = cfg->sgdbLogo;
+	bool centre = !strcmp(pos, "centre");
+	bool top = !strcmp(pos, "right") || !strcmp(pos, "topleft");
+	bool right = !strcmp(pos, "right") || !strcmp(pos, "bottomright");
+	int W = g->screen.w, gapY = (int) (g->px * 10);
+	/* the box: from the top (or under our logo in its corner) down to the
+	 * banner's or the strip's edge (or the plate's top where they'd meet) */
+	int y0 = 0, y1 = g->heroBottom;
+	if (top && right == g->brandRight) y0 = g->brandBottom + (int) (g->px * 4) - gapY;
+	int x1 = right ? W : centre ? W * 3 / 4 : W / 2; /* (the box's right edge, for the plate) */
+	if (g->plate.w && x1 > g->plate.x) y1 = SDL_min(y1, g->plate.y - (int) (g->px * 4) + gapY);
+	/* its size: a share of the screen, scaled by the setting, no bigger than the box */
+	int scale = SDL_clamp(cfg->sgdbLogoSize, 50, 200);
+	int maxW = W * (centre ? 48 : 40) / 100 * scale / 100;
+	int maxH = (g->stripTop * (centre ? 42 : 34) / 100) * scale / 100;
+	maxW = SDL_min(maxW, W - g->mx * 2);
+	maxH = SDL_min(maxH, y1 - y0 - gapY * 2);
+	maxH = SDL_max(maxH, 1);
+	int w = maxW, h = lh * maxW / lw;
+	if (h > maxH) h = maxH, w = lw * maxH / lh;
+	int x = centre ? (W - w) / 2 : right ? W - g->mx - w : g->mx;
+	int y = centre ? y0 + (y1 - y0 - h) / 2 : top ? y0 + gapY : y1 - gapY - h;
+	return (SDL_Rect) { x, y, w, h };
+}
+
 static void draw_preview_art(Config* cfg, int scr, int sel) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
@@ -1203,7 +1241,6 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	bool save = cfg->sgdbSave;
 	int plateW = tw + pp * 2, plateH = th + pp * 2 + capH + (int) (px * 5);
 	SDL_Rect plate = { r.w - mx / 2 - plateW, stripTop - (int) (px * 4) - plateH, plateW, plateH };
-	int logoFloor = save ? plate.y - (int) (px * 4) : stripTop - (int) (px * 4);
 
 	/* the game's logo, across the old one */
 	const ArtPic* lp = art_ready(&sgLogoPic) ? &sgLogoPic : NULL;
@@ -1214,30 +1251,12 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 	if (lp) logoA = SDL_min(1.f, logoA + step);
 	fade_old(&logoOld, &logoOldA, lp != NULL, logoA, sgLogoPic.loading && waiting, true, step);
+	LogoRoom lg = { .screen = r, .px = px, .mx = mx, .heroBottom = banner ? heroBottom : stripTop, .stripTop = stripTop,
+	                .brandBottom = brandBottom, .brandRight = brandRight, .plate = save ? plate : (SDL_Rect) { 0 } };
 	for (int pass = 0; pass < 2; ++pass) {
 		const ArtPic* p = pass ? lp : (art_ready(&logoOld) ? &logoOld : NULL);
 		if (!p) continue;
-		int lw = p->w, lh = p->h;
-		bool centre = !strcmp(cfg->sgdbLogo, "centre"), right = !strcmp(cfg->sgdbLogo, "right");
-		int maxW = r.w * (centre ? 48 : 40) / 100, maxH = area.h * (centre ? 42 : 34) / 100;
-		int w = maxW, h = lh * maxW / lw;
-		if (h > maxH) h = maxH, w = lw * maxH / lh;
-		SDL_Rect a;
-		if (centre) {
-			/* (centred over the hero, above the picture's plate) */
-			int room = SDL_min(banner ? heroBottom : area.h, logoFloor);
-			if (h > room - (int) (px * 8)) h = SDL_max(1, room - (int) (px * 8)), w = lw * h / lh;
-			a = (SDL_Rect) { (r.w - w) / 2, (room - h) / 2, w, h };
-		} else if (right) {
-			/* (with our logo there too: under it) */
-			int y = brandRight ? brandBottom + (int) (px * 4) : (int) (px * 10);
-			int room = logoFloor - y;
-			if (h > room) h = SDL_max(1, room), w = lw * h / lh;
-			a = (SDL_Rect) { r.w - mx - w, y, w, h };
-		} else {
-			a = (SDL_Rect) { mx, banner ? SDL_min(heroBottom - h / 2, stripTop - (int) (px * 10) - h) : stripTop - (int) (px * 10) - h, w, h };
-		}
-		draw_shaded(scr, p, a, (int) (px * 1.5f), alpha_of(pass ? logoA : logoOldA));
+		draw_shaded(scr, p, logo_rect(cfg, p->w, p->h, &lg), (int) (px * 1.5f), alpha_of(pass ? logoA : logoOldA));
 	}
 
 	/* the picture of where it carries on from, with its date, over the old one */
@@ -1270,16 +1289,40 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 	snprintf(captionOld, sizeof(captionOld), "%s", thumbSurf ? when : "");
 
-	/* a romhack's note, or "Single screen only", in the strip */
+	/* in the strip: what SteamGridDB's worker is doing for this game, else a
+	 * romhack's note or "Single screen only" */
 	char line[400];
-	game_note(g, line, sizeof(line));
+	bool busy = sgdb_progress(g->code, line, sizeof(line));
+	if (!busy) game_note(g, line, sizeof(line));
 	if (!line[0] && !g->supported) snprintf(line, sizeof(line), "%s", tr("Single screen only: plays normally"));
 	if (line[0]) {
 		char fitted[400];
 		int room = versionX - (int) (px * 8) - hintsEnd;
 		fit_text(fitted, sizeof(fitted), TF_BODY, px * 4, line, room);
-		ui_font_text(scr, TF_BODY, versionX - (int) (px * 8), stripTop + (r.h - stripTop) / 2, px * 4, fitted, C_DIM, 1);
+		ui_font_text(scr, TF_BODY, versionX - (int) (px * 8), stripTop + (r.h - stripTop) / 2, px * 4, fitted, busy ? C_GOLD : C_DIM, 1);
 	}
+}
+
+/* the settings with the game's own look over them (the picker's Layout
+ * tab: sgdb_look_*), read again when the selection or sgdb.c's news changes */
+static Config artCfg;
+static char lookKV[SGDB_LOOK_KEYS][2][40];
+static int nLookKV, lookFor = -2;
+static unsigned lookGen;
+
+static Config* art_cfg(const Config* cfg, int sel) {
+	if (sel != lookFor || sgdb_generation() != lookGen) {
+		lookFor = sel, lookGen = sgdb_generation();
+		nLookKV = 0;
+		for (int i = 0; i < SGDB_LOOK_KEYS; ++i) {
+			if (!sgdb_look_get(games[sel].code, sgdbLookKeys[i], lookKV[nLookKV][1], sizeof(lookKV[0][1]))) continue;
+			snprintf(lookKV[nLookKV][0], sizeof(lookKV[0][0]), "%s", sgdbLookKeys[i]);
+			++nLookKV;
+		}
+	}
+	artCfg = *cfg;
+	for (int i = 0; i < nLookKV; ++i) config_set_option(&artCfg, lookKV[i][0], lookKV[i][1]);
+	return &artCfg;
 }
 
 /* The game list's other screen: our logo top left, the game's own logo top
@@ -1301,7 +1344,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		/* (the art screen for every game while SteamGridDB is on, a hero
 		 * or not: no jumps between the two layouts) */
 		art_update(sel);
-		draw_preview_art(cfg, scr, sel);
+		draw_preview_art(art_cfg(cfg, sel), scr, sel);
 		return;
 	}
 	artFor = -2; /* (looked at again when it's switched on) */
@@ -2032,9 +2075,11 @@ typedef struct {
 	const char* keys[20];
 } SetPage;
 static const SetPage setPages[SP_SYSTEM] = {
-	{ N_("Games"), N_("Names, saving, art"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint", "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_logo", "steamgriddb_brand", "steamgriddb_save" } },
+	{ N_("Games"), N_("Names, saving, logos"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint" } },
 	{ "Screens", N_("Which screen, scale, gap"), { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
-	{ N_("Look"), N_("Shader, overlays, theme, color"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent" } },
+	{ N_("Look"), N_("Shader, overlays, theme, art"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent",
+	                                                  "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_logo", "steamgriddb_logo_size",
+	                                                  "steamgriddb_brand", "steamgriddb_save" } },
 	{ "Controls", N_("Stick, buttons, hotkeys"), { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
 	{ N_("Speed and sound"), N_("Rewind, fast forward"), { "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance",
 #ifdef __ANDROID__
@@ -2070,11 +2115,12 @@ static int page_settings(int page, const Setting** out, const char** ids) {
 	return n;
 }
 
-/* the Games page's row for SteamGridDB's key */
+/* the Look page's row for SteamGridDB's key */
+#define SP_LOOK 2
 static int sgdb_key_row(void) {
 	const Setting* rows[20];
 	const char* ids[20];
-	int n = page_settings(0, rows, ids);
+	int n = page_settings(SP_LOOK, rows, ids);
 	for (int i = 0; i < n; ++i)
 		if (!rows[i] && !strcmp(ids[i], "@sgdb_key")) return i;
 	return 0;
@@ -3231,14 +3277,14 @@ static int keep_visible(int scr, int sel, int scroll) {
 }
 
 /* Y on the game list (or a tap on the top screen): SteamGridDB's picker for
- * the selected game; with SteamGridDB on but no key yet, Settings > Games,
+ * the selected game; with SteamGridDB on but no key yet, Settings > Look,
  * where the key's row is */
 static bool open_art_picker(const Config* cfg, int sel) {
 	if (!cfg->sgdbOn || sel < 0 || sel >= nGames) return false;
 	if (!sgdb_has_key()) return false;
 	char q[256];
 	art_query(sel, q, sizeof(q));
-	sgdb_picker_open(games[sel].code, games[sel].name, q);
+	sgdb_picker_open(cfg, games[sel].code, games[sel].name, q);
 	return true;
 }
 
@@ -3557,7 +3603,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (!open_art_picker(cfg, sel)) {
 				/* (no key yet: where it's entered) */
 				settingsOpen = true;
-				setPage = 0, setSel = sgdb_key_row();
+				setPage = SP_LOOK, setSel = sgdb_key_row();
 				setTop = SDL_max(0, setSel - SET_VIS + 1);
 			}
 			continue;

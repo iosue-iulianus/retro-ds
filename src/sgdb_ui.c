@@ -1,9 +1,12 @@
 /* SteamGridDB's picker (issue #37), on the game list's touch screen: Y on
- * the game list. Three tabs: Heroes and Logos (each a grid of SteamGridDB's
+ * the game list. Four tabs: Heroes and Logos (each a grid of SteamGridDB's
  * thumbnails, the one in use marked; the first tile is none, or the logo
- * pulled from the game itself), and Search (SteamGridDB's games by name, for when RetroDS matched
- * the wrong one or none). L and R or a tap switch tabs, the D-pad moves, A
- * or a tap chooses, B or Back closes. */
+ * pulled from the game itself), Layout (this game's own art layout, logo
+ * position and size, RetroDS's logo and save-state picture, each as in
+ * Settings or its own) and Search (SteamGridDB's games by name, for when
+ * RetroDS matched the wrong one or none). L and R or a tap switch tabs,
+ * the D-pad moves (and on Layout, left and right change), A or a tap
+ * chooses, B or Back closes. */
 #include "sgdb.h"
 
 #include "i18n.h"
@@ -22,7 +25,7 @@
 static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
 static const SDL_Color C_DIM = { 140, 140, 172, 255 };
 
-enum { TAB_HEROES, TAB_LOGOS, TAB_SEARCH, TABS };
+enum { TAB_HEROES, TAB_LOGOS, TAB_LAYOUT, TAB_SEARCH, TABS };
 #define TEXT_SEARCH 2 /* (android_text_dialog's id) */
 
 typedef struct {
@@ -34,6 +37,7 @@ typedef struct {
 
 static struct {
 	bool open;
+	const Config* cfg;
 	char code[16], name[160], query[256];
 	int tab;
 	int sel;        /* the tile, or on Search: 0 the search key, 1.. the results */
@@ -91,10 +95,11 @@ static void start_search(const char* term) {
 	P.sel = 1, P.scroll = 0;
 }
 
-void sgdb_picker_open(const char* code, const char* gameName, const char* query) {
+void sgdb_picker_open(const Config* cfg, const char* code, const char* gameName, const char* query) {
 	free_thumbs();
 	memset(&P, 0, sizeof(P));
 	P.open = true;
+	P.cfg = cfg;
 	snprintf(P.code, sizeof(P.code), "%s", code);
 	snprintf(P.name, sizeof(P.name), "%s", gameName);
 	snprintf(P.query, sizeof(P.query), "%s", query);
@@ -151,7 +156,7 @@ static Geom geom(int scr) {
 	} else {
 		g.cols = 1;
 		g.tileW = w;
-		g.tileH = px * 15;
+		g.tileH = P.tab == TAB_LAYOUT ? px * 16 : px * 15;
 	}
 	g.rowH = g.tileH + g.gap;
 	return g;
@@ -160,6 +165,7 @@ static Geom geom(int scr) {
 /* items on the tab: tiles (the first is none / the usual logo) or the search key and results */
 static int count(void) {
 	if (P.tab == TAB_SEARCH) return 1 + P.nFound;
+	if (P.tab == TAB_LAYOUT) return SGDB_LOOK_KEYS;
 	return 1 + P.nArt[P.tab];
 }
 
@@ -185,7 +191,7 @@ static void keep_visible(const Geom* g) {
 static void set_tab(int t) {
 	P.tab = (t + TABS) % TABS;
 	P.sel = 0, P.scroll = 0;
-	if (P.tab != TAB_SEARCH && P.artState[P.tab] == SGDB_IDLE && sgdb_game_of(P.code, NULL, NULL, 0)) sgdb_list(P.code, P.tab);
+	if (P.tab < SGDB_KINDS && P.artState[P.tab] == SGDB_IDLE && sgdb_game_of(P.code, NULL, NULL, 0)) sgdb_list(P.code, P.tab);
 }
 
 static void open_search(void) {
@@ -199,7 +205,32 @@ static void open_search(void) {
 #endif
 }
 
+/* the Layout tab's row i: its choice now (0: as in Settings, else the
+ * setting's choice + 1), and how many there are */
+static int look_index(int i, const Setting** out, int* n) {
+	const Setting* st = config_setting(sgdbLookKeys[i]);
+	*out = st;
+	*n = st ? st->nChoices + 1 : 1;
+	char v[40];
+	if (!st || !sgdb_look_get(P.code, sgdbLookKeys[i], v, sizeof(v))) return 0;
+	for (int c = 0; c < st->nChoices; ++c)
+		if (!strcmp(st->choices[c].value, v)) return c + 1;
+	return 0;
+}
+
+static void look_step(int i, int dir) {
+	const Setting* st;
+	int n, at = look_index(i, &st, &n);
+	if (!st) return;
+	at = (at + dir + n) % n;
+	sgdb_look_set(P.code, sgdbLookKeys[i], at ? st->choices[at - 1].value : "");
+}
+
 static void activate(int i) {
+	if (P.tab == TAB_LAYOUT) {
+		look_step(i, 1);
+		return;
+	}
 	if (P.tab == TAB_SEARCH) {
 		if (i == 0) {
 			open_search();
@@ -259,7 +290,7 @@ bool sgdb_picker_input(int ls) {
 	if (btn_pressed(B_R)) set_tab(P.tab + 1);
 	g = geom(ls);
 	n = count();
-	if (P.tab != TAB_SEARCH && !P.placed[P.tab] && P.artState[P.tab] == SGDB_READY) {
+	if (P.tab < SGDB_KINDS && !P.placed[P.tab] && P.artState[P.tab] == SGDB_READY) {
 		/* (the list came: the cursor on the one in use) */
 		P.placed[P.tab] = true;
 		int chosen = P.chosen[P.tab];
@@ -268,8 +299,12 @@ bool sgdb_picker_input(int ls) {
 		keep_visible(&g);
 	}
 	int dir = 0;
-	if (btn_pressed(B_RIGHT)) dir = 1;
-	if (btn_pressed(B_LEFT)) dir = -1;
+	if (P.tab == TAB_LAYOUT && (btn_pressed(B_RIGHT) || btn_pressed(B_LEFT))) {
+		look_step(P.sel, btn_pressed(B_RIGHT) ? 1 : -1);
+	} else {
+		if (btn_pressed(B_RIGHT)) dir = 1;
+		if (btn_pressed(B_LEFT)) dir = -1;
+	}
 	if (btn_pressed(B_DOWN)) dir = g.cols;
 	if (btn_pressed(B_UP)) dir = -g.cols;
 	if (dir) {
@@ -299,7 +334,9 @@ bool sgdb_picker_input(int ls) {
 				SDL_Rect t = item_rect(&g, i);
 				if (!SDL_PointInRect(&pt, &t)) continue;
 				P.sel = i;
-				activate(i);
+				/* (on Layout, the value's left part steps back, as in Settings) */
+				if (P.tab == TAB_LAYOUT && pt.x > t.x + t.w * 45 / 100 && pt.x < t.x + t.w * 60 / 100) look_step(i, -1);
+				else activate(i);
 			}
 		}
 	}
@@ -361,7 +398,7 @@ void sgdb_picker_draw(int scr) {
 	fit_line(line, sizeof(line), TF_BOLD, px * 6, P.name, g.head.w - rw - px * 6);
 	ui_font_text(scr, TF_BOLD, g.head.x, g.head.y + g.head.h / 2, px * 6, line, text, -1);
 
-	static const char* const tabName[TABS] = { N_("Heroes"), N_("Logos"), N_("Search") };
+	static const char* const tabName[TABS] = { N_("Heroes"), N_("Logos"), N_("Layout"), N_("Search") };
 	for (int t = 0; t < TABS; ++t) {
 		ui_key(scr, g.tabs[t], px * 3, t == P.tab ? KEY_SEL : KEY_PLAIN);
 		ui_label(scr, g.tabs[t].x + g.tabs[t].w / 2, g.tabs[t].y + g.tabs[t].h / 2, px * 5, tabName[t], t == P.tab ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
@@ -374,7 +411,30 @@ void sgdb_picker_draw(int scr) {
 	const char* status = NULL;
 	char problem[200];
 	sgdb_problem(problem, sizeof(problem));
-	if (P.tab == TAB_SEARCH) {
+	if (P.tab == TAB_LAYOUT) {
+		for (int i = 0; i < n; ++i) {
+			SDL_Rect t = item_rect(&g, i);
+			if (t.y + t.h < g.content.y || t.y > g.content.y + g.content.h) continue;
+			ui_key(scr, t, px * 3, i == P.sel ? KEY_SEL : KEY_PLAIN);
+			SDL_Color ink = i == P.sel ? ui_ink_on(ui_key_mid(KEY_SEL)) : text;
+			const Setting* st;
+			int nc, at = look_index(i, &st, &nc);
+			if (!st) continue;
+			char val[120], cur[60];
+			if (at) {
+				snprintf(val, sizeof(val), "%s", tr(st->choices[at - 1].label));
+			} else {
+				config_setting_text(P.cfg, st, cur, sizeof(cur));
+				snprintf(val, sizeof(val), tr("As in Settings (%s)"), cur);
+			}
+			int ax = t.x + t.w - px * 6, vw = ui_font_width(TF_BOLD, px * 5, val);
+			ui_font_text(scr, TF_BOLD, t.x + px * 6, t.y + t.h / 2, px * 5, st->label, ink, -1);
+			ui_font_text(scr, TF_BOLD, ax, t.y + t.h / 2, px * 6, "›", ink, 1);
+			ui_font_text(scr, TF_BOLD, ax - px * 8, t.y + t.h / 2, px * 5, val, at ? C_GOLD : (i == P.sel ? ink : C_DIM), 1);
+			ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, t.y + t.h / 2, px * 6, "‹", ink, 1);
+		}
+		status = N_("For this game only. As in Settings follows Settings > Look.");
+	} else if (P.tab == TAB_SEARCH) {
 		for (int i = 0; i < n; ++i) {
 			SDL_Rect t = item_rect(&g, i);
 			if (t.y + t.h < g.content.y || t.y > g.content.y + g.content.h) continue;
@@ -436,8 +496,10 @@ void sgdb_picker_draw(int scr) {
 	ui_clip(scr, NULL);
 
 	/* the credit, or what's happening */
-	if (sgdb_busy(P.code)) status = N_("Downloading...");
-	if (!status && P.tab != TAB_SEARCH && P.sel > 0 && P.sel - 1 < P.nArt[P.tab] && P.art[P.tab][P.sel - 1].author[0]) {
+	char prog[160];
+	if (sgdb_progress(P.code, prog, sizeof(prog))) status = prog;
+	else if (sgdb_busy(P.code)) status = N_("Downloading...");
+	if (!status && P.tab < SGDB_KINDS && P.sel > 0 && P.sel - 1 < P.nArt[P.tab] && P.art[P.tab][P.sel - 1].author[0]) {
 		snprintf(line, sizeof(line), tr("By %s, from SteamGridDB (steamgriddb.com)"), P.art[P.tab][P.sel - 1].author);
 		status = line;
 	}
