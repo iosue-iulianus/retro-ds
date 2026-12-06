@@ -48,16 +48,28 @@ static bool pageDirty;
 static YiHits hits;
 static bool pageLevel; /* the page up is the level page */
 /* YI-17: the top screen around a level's start and a death, as the game screen */
-enum { TOP_PAGE, TOP_BLACK, TOP_WIPE, TOP_LOGO, TOP_KID };
+enum { TOP_PAGE, TOP_BLACK, TOP_WIPE, TOP_LOGO, TOP_KID, TOP_MASK };
 static int topMode;
 static uint8_t wipeL[YI_FH], wipeR[YI_FH];
 static int fbH = YI_FH;
+static bool keyBlack;   /* YI-21: the boss key's wipe has closed */
+/* YI-21: the game's window shape (the Super FX draws it; HDMA channel 5,
+ * indirect from $7E5B18, 4 bytes a line: window 1 left, right, window 2
+ * left, right), as the picture shown used it: the table in RAM is the
+ * next frame's, so the one from the frame before; its line 0 is the
+ * picture's line 8 */
+#define WIN_LINES 224
+static uint8_t winNow[WIN_LINES][4], winShown[WIN_LINES][4];
+static int winNowN, winShownN;
+static uint8_t maskRow[YI_FH][6]; /* each picture line's black: up to 3 spans, start and end (end 0: none) */
 static int bright = 15; /* the game's brightness ($7E0200: 0 to 15, 0 in forced blank) */
 static bool dimPage;    /* the page as bright as the game (its fades) */
 static bool codesOn;   /* YI-18: the codes given to the core */
 /* YI-15: a tapped level reached with the game's own D-pad, a press at a
  * time (the game moves its cursor, Yoshi and the map's scroll itself) */
 static int walkTo = -1;  /* the slot (-1: none) */
+static int walkWorld = -1; /* YI-20: the world tapped, reached by the game's own tabs (-1: none) */
+static int tabHover;     /* $7E1117: the game's cursor on its world tabs (the world x 2 + 2; 0: on the levels) */
 static int walkSteps;    /* presses so far */
 static int walkHold;     /* frames left of the press */
 static int walkGap;      /* frames left before the next is chosen */
@@ -372,7 +384,7 @@ void yi_close(void) {
 	userWorld = userCard = false;
 	lastStage = prevFileIdx = -1;
 	pressA = 0;
-	walkTo = -1, walkHold = 0;
+	walkTo = walkWorld = -1, walkHold = 0;
 	topMode = TOP_PAGE;
 }
 
@@ -461,18 +473,7 @@ uint32_t yi_keys(uint32_t keys) {
 /* YI-15, once a frame: the next press toward the tapped level, as the
  * game moves its cursor (up and down a row; left and right along the
  * slots in order, round from the last to the first, past those not there) */
-static void walk_tick(void) {
-	if (walkTo < 0 || walkHold > 0) return;
-	if (walkGap > 0) {
-		--walkGap;
-		return;
-	}
-	int c = st.cursor, t = walkTo;
-	if (st.mode != 0x22 || mapBusy || c == t || ++walkSteps > 16) {
-		if (c != t) fprintf(stderr, "YI-15: the cursor stopped at %d short of %d\n", c, t);
-		walkTo = -1;
-		return;
-	}
+static uint32_t walk_key(int c, int t) {
 #define TILE(i) ((mapTiles[(i)] & 0x0F) != 0)
 	uint32_t key = 0;
 	int rc = c / 6, rt = t / 6, v = c + (rt - rc) * 6;
@@ -484,6 +485,37 @@ static void walk_tick(void) {
 		key = r <= l ? K_RIGHT : K_LEFT;
 	}
 #undef TILE
+	return key;
+}
+
+static void walk_tick(void) {
+	if ((walkTo < 0 && walkWorld < 0) || walkHold > 0) return;
+	if (walkGap > 0) {
+		--walkGap;
+		return;
+	}
+	uint32_t key = 0;
+	if (walkWorld >= 0) {
+		/* YI-20: up onto the game's tabs from its top row, along them to the
+		 * world, A (the game skips the worlds not open, and plays its own
+		 * move to the world chosen) */
+		if (st.mode != 0x22 || mapBusy || st.world == walkWorld || ++walkSteps > 24) {
+			if (st.world != walkWorld) fprintf(stderr, "YI-20: stopped in world %d short of %d\n", st.world + 1, walkWorld + 1);
+			walkWorld = -1;
+			return;
+		}
+		if (!tabHover) key = st.cursor < 6 ? K_UP : walk_key(st.cursor, 0);
+		else if (tabHover != walkWorld * 2 + 2) key = tabHover < walkWorld * 2 + 2 ? K_RIGHT : K_LEFT;
+		else key = K_A;
+	} else {
+		int c = st.cursor, t = walkTo;
+		if (st.mode != 0x22 || mapBusy || (c == t && !tabHover) || ++walkSteps > 16) {
+			if (c != t) fprintf(stderr, "YI-15: the cursor stopped at %d short of %d\n", c, t);
+			walkTo = -1;
+			return;
+		}
+		key = tabHover ? K_DOWN : walk_key(c, t); /* (on the tabs: down to the levels first) */
+	}
 	walkKey = key, walkHold = 2, walkGap = 6;
 }
 
@@ -602,6 +634,51 @@ static void kid_tick(int m, bool cutscene) {
 	}
 }
 
+/* YI-21: the window table the game set for its next frame */
+static int win_read(const uint8_t* w, uint8_t out[WIN_LINES][4]) {
+	int n = 0;
+	for (int p = 0x5B18; p < 0x5B18 + 3 * 16 && n < WIN_LINES; p += 3) {
+		int c = w[p], ptr = w[p + 1] | w[p + 2] << 8;
+		if (!c) break;
+		for (int i = 0; i < (c & 0x7F) && n < WIN_LINES; ++i) {
+			int q = ptr + ((c & 0x80) ? 4 * i : 0);
+			if (q + 4 > 0x10000) return n;
+			memcpy(out[n++], w + q, 4);
+		}
+	}
+	return n;
+}
+
+/* YI-21: each picture line's black from the window shape shown and the
+ * game's window settings for its first layer (W12SEL, WBGLOG) */
+static void win_mask(uint8_t sel, uint8_t logic) {
+	for (int y = 0; y < YI_FH; ++y) {
+		memset(maskRow[y], 0, 6);
+		if (!winShownN) continue;
+		int k = y - 8;
+		k = k < 0 ? 0 : k >= winShownN ? winShownN - 1 : k;
+		const uint8_t* v = winShown[k];
+		int spans = 0, start = -1;
+		for (int x = 0; x <= YI_FW; ++x) {
+			bool m = false;
+			if (x < YI_FW) {
+				bool a = (sel & 2) && ((x >= v[0] && x <= v[1]) != ((sel & 1) != 0));
+				bool b = (sel & 8) && ((x >= v[2] && x <= v[3]) != ((sel & 4) != 0));
+				if ((sel & 2) && (sel & 8)) {
+					int l = logic & 3;
+					m = l == 0 ? (a || b) : l == 1 ? (a && b) : l == 2 ? (a != b) : (a == b);
+				} else m = a || b;
+			}
+			if (m && start < 0) start = x;
+			if (!m && start >= 0) {
+				if (spans < 3) maskRow[y][spans * 2] = (uint8_t) start, maskRow[y][spans * 2 + 1] = (uint8_t) (x - 1), ++spans;
+				start = -1;
+			}
+		}
+		if (spans == 0) maskRow[y][1] = 0, maskRow[y][0] = 1; /* (none: start past end) */
+	}
+}
+
 /* once a frame, after the game's */
 void yi_tick(void) {
 	if (!yiOn) return;
@@ -630,6 +707,7 @@ void yi_tick(void) {
 	st.eggs = yi_eggs(sr, sn);
 	memcpy(mapTiles, w + 0x030F + (st.world % 6) * 12, 12);
 	mapBusy = w[0x1118];
+	tabHover = w[0x1117];
 	walk_tick();
 	/* YI-17: the level's name on black: black; the game's wipe in, and out
 	 * at a death: the same wipe over the page; the retry prompt and the
@@ -647,7 +725,18 @@ void yi_tick(void) {
 		if (!cutscene && kidState == 4 && !retry) kidState = 0; /* (ready for the next) */
 		if (m == 0x0F || m == 0x0C || m == 0x22) kidState = 0;
 		kid_tick(m, cutscene);
+		/* YI-21: a boss's key (sprite $14) taken: its phase 2 the game's wipe, 3 the keyhole, 4 on to the count */
+		int keyPhase = -1;
+		if (m == 0x0F && sr && sn >= 0x2000)
+			for (int x = 0; x <= 0x5C; x += 4)
+				if ((sr[0x0F00 + x] | sr[0x0F01 + x]) && sr[0x1360 + x] == 0x14 && sr[0x1361 + x] == 0) {
+					keyPhase = sr[0x1978 + x];
+					break;
+				}
+		if (keyPhase < 2) keyBlack = false;
 		if (kidState >= 1 && kidState <= 3) topMode = TOP_KID;
+		else if (keyPhase >= 3 || (keyPhase == 2 && keyBlack)) topMode = TOP_BLACK;
+		else if (keyPhase == 2) topMode = TOP_MASK;
 		else if (retry || (fadeOut && was == TOP_LOGO)) topMode = TOP_LOGO;
 		else if (m == 0x0C) topMode = TOP_BLACK;
 		else if (m == 0x0D) topMode = TOP_WIPE, flags = YI_WIPE_BOTH; /* (the star after a door or pipe) */
@@ -658,6 +747,15 @@ void yi_tick(void) {
 		dimPage = st.map || fadeOut;
 		if (topMode == TOP_WIPE && emu.fb && emu.w == YI_FW)
 			fbH = emu.h < YI_FH ? emu.h : YI_FH, yi_wipe_profile(emu.fb, emu.w, fbH, flags, wipeL, wipeR);
+		/* YI-21: the window shape the picture shown was drawn with */
+		memcpy(winShown, winNow, sizeof winShown), winShownN = winNowN;
+		winNowN = win_read(w, winNow);
+		if (topMode == TOP_MASK) {
+			win_mask(w[0x0964], w[0x094C]);
+			bool all = winShownN > 0;
+			for (int y = 0; y < YI_FH && all; ++y) all = maskRow[y][0] == 0 && maskRow[y][1] == 255;
+			keyBlack = all; /* (then black: Yoshi left on it, and the keyhole) */
+		}
 	}
 	haveFile = yi_file(sr, sn, st.file, &file);
 
@@ -807,6 +905,18 @@ void draw_yi(int s) {
 		return;
 	}
 	ui_image_part(s, pageTex, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Rect) { 0, 0, pageW, pageH });
+	if (topMode == TOP_MASK) {
+		/* YI-21: the game's own window shape over the page, line for line */
+		for (int y = 0; y < YI_FH; ++y) {
+			int y0 = y * pageH / YI_FH, y1 = (y + 1) * pageH / YI_FH;
+			for (int i = 0; i < 3; ++i) {
+				int a = maskRow[y][i * 2], b = maskRow[y][i * 2 + 1];
+				if (b < a || (i && !a && !b)) continue;
+				int x0 = a * pageW / YI_FW, x1 = (b + 1) * pageW / YI_FW;
+				ui_fill(s, (SDL_Rect) { x0, y0, x1 - x0, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
+			}
+		}
+	}
 	if (topMode == TOP_WIPE) {
 		/* (each of the game's rows: its black's reach, across the page at the same share of its width) */
 		for (int y = 0; y < fbH; ++y) {
@@ -858,6 +968,11 @@ int yi_touch(const Pointer* p) {
 		if (in(hits.tab[t], p->x, p->y)) {
 			view.world = t, view.card = -1, userWorld = userCard = true;
 			pageHash = 0;
+			/* YI-20: another world the game has open: the game taken there with its own tabs */
+			if (t != st.world && st.mode == 0x22) {
+				walkWorld = t, walkTo = -1, walkSteps = 0, walkGap = 0;
+				fprintf(stderr, "YI-20: world %d to %d with the game's tabs\n", st.world + 1, t + 1);
+			}
 			return 1;
 		}
 	}
@@ -877,7 +992,7 @@ int yi_touch(const Pointer* p) {
 			view.card = s, userCard = true;
 			/* YI-15: on the world the game shows, an open level: the game's cursor taken there with its D-pad (A then enters it) */
 			if (view.world == st.world && st.mode == 0x22 && st.open[st.world * 12 + s] && (mapTiles[s] & 0x0F)) {
-				walkTo = s, walkSteps = 0, walkGap = 0;
+				walkTo = s, walkWorld = -1, walkSteps = 0, walkGap = 0;
 				fprintf(stderr, "YI-15: the cursor from %d to %d with the game's D-pad\n", st.cursor, s);
 			}
 			pageHash = 0;
