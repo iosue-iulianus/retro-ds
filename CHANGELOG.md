@@ -16,7 +16,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   of where you left off can be hidden: all in Settings > Games, and each
   game can have its own on the art picker's Layout tab. Moving through
   the list, each game's art fades into the next; while art downloads,
-  the bottom bar says how far it's got. Y on the game list
+  the art picker says how far it's got. Y on the game list
   (or a tap on the art) picks another hero or logo, or searches for the
   right game when the match is wrong. The grid view uses SteamGridDB's
   logos too, unless the game's own fits its tile better. Off unless you

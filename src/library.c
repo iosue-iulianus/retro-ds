@@ -1289,11 +1289,11 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 	snprintf(captionOld, sizeof(captionOld), "%s", thumbSurf ? when : "");
 
-	/* in the strip: what SteamGridDB's worker is doing for this game, else a
-	 * romhack's note or "Single screen only" */
+	/* in the strip: a romhack's note, or "Single screen only" (what
+	 * SteamGridDB's worker is doing shows on the picker, on the other screen) */
 	char line[400];
-	bool busy = sgdb_progress(g->code, line, sizeof(line));
-	if (!busy) game_note(g, line, sizeof(line));
+	bool busy = false;
+	game_note(g, line, sizeof(line));
 	if (!line[0] && !g->supported) snprintf(line, sizeof(line), "%s", tr("Single screen only: plays normally"));
 	if (line[0]) {
 		char fitted[400];

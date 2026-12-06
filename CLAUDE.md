@@ -550,7 +550,7 @@ There is no release workflow: a release is made by hand.
   logo left or right, `steamgriddb_save` the save-state picture, `steamgriddb_logo_size`; a
   game's own in `<CODE>/look.cfg`, the picker's Layout tab, laid over by
   `art_cfg`; art kept as it came when it's small enough, else a hero as
-  JPEG and a logo as PNG; `sgdb_progress` for the bottom bar; from one
+  JPEG and a logo as PNG; `sgdb_progress` on the picker; from one
   game to the next the hero, logo and picture fade: `art_stash`; a game with no hero
   keeps the same layout over plain black); off, the top screen is as before.
 
