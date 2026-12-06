@@ -237,8 +237,12 @@ size_t emu_audio_read(Emu* e, int16_t* out, size_t maxFrames);
 unsigned emu_audio_rate(Emu* e);
 
 /* Cheats, through the core (Game Genie, Pro Action Replay and raw codes,
- * as the core reads them). emu_cheats_add adds one set: its codes joined
- * with '+'. Returns the number of codes given to the core. */
+ * as the core reads them). emu_cheats_add adds one set. The Super
+ * Nintendo's bsnes reads one code a call: each code (and each part of one
+ * joined with '+') is given on its own, lowercase, "AAAAAA:DD" as
+ * "aaaaaa=dd"; one it can't read is logged and left out. SwanStation gets
+ * the set's codes joined with '+', one cheat. Returns the number of codes
+ * given to the core. */
 void emu_cheats_clear(Emu* e);
 int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n);
 
