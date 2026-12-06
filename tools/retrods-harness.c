@@ -208,6 +208,17 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 		if (yiArt) yi_set_panels(yiArt, yiPanels, yiWorlds);
 		return;
 	}
+	if (!strcmp(sub, "cover")) {
+		/* YI-14's cover from A's picture, without the logo: yi cover NAME */
+		uint32_t* out = calloc((size_t) YI_FW * YI_COVER_H, 4);
+		int lw = 0, lh = 0;
+		yi_map_cover(a->fb, a->w, NULL, 0, 0, out);
+		out_path(path, sizeof path, s2, ".png");
+		write_png(path, out, YI_FW, YI_COVER_H, YI_FW);
+		printf("yi cover %s (logo %dx%d)\n", path, lw, lh);
+		free(out);
+		return;
+	}
 	if (!yiArt) {
 		printf("yi: run 'yi art' first\n");
 		return;

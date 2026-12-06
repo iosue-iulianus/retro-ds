@@ -1087,8 +1087,9 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 
 /* ---- YI-14: the game screen's map without the panel */
 void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int lh, uint32_t* out) {
-	const int PB = YI_COVER_H - 2; /* (the panel's bottom: the map below it is the game's) */
-	const int TOP = 51;             /* the game's rolls' tops */
+	/* (the panel's bottom edge is row 105: the cover takes it too, the map
+	 * from 106 is the game's) */
+	const int PB = YI_COVER_H - 1;
 	for (int i = 0; i < YI_FW * YI_COVER_H; ++i) out[i] = BLACK;
 	/* the paper: the rolls' lightest colour, as the map's own paper */
 	uint32_t paper = fb[150 * fbW + 8];
@@ -1100,20 +1101,27 @@ void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int 
 			if (lum > best) best = lum, paper = c;
 		}
 	}
-	for (int yy = TOP - 8; yy <= PB; ++yy) {
+	/* the rolls the game shows beside the panel (to x 15 and from 241: the
+	 * panel's own edges are 16 and 240); under the panel (16 to 24, 232 to
+	 * 240) their own rows from below, from where the roll beside has begun */
+	int start[2] = { 0, 0 };
+	for (int side = 0; side < 2; ++side) {
+		int col = side ? 241 : 15;
+		for (int yy = 30; yy < PB && !start[side]; ++yy)
+			if (fb[yy * fbW + col] != BLACK) start[side] = yy;
+		if (!start[side]) start[side] = 57;
+	}
+	int paperTop = start[0] > start[1] ? start[0] : start[1];
+	for (int yy = 30; yy <= PB; ++yy) {
 		for (int x = 0; x < YI_FW; ++x) {
 			uint32_t c;
-			if (x < 17 || x >= 240) c = fb[yy * fbW + x];       /* (the rolls the game shows beside the panel) */
-			else if (x < 25 || x >= 231) { /* (the rolls end at 24 and start at 231: the map between) */
-				/* (under the panel: the rolls' own rows from below, where the
-				 * visible roll beside it has begun) */
-				bool begun = fb[yy * fbW + (x < 128 ? 16 : 240)] != BLACK || yy > TOP + 6;
-				c = begun ? fb[(yy + 64) * fbW + x] : BLACK;
-			} else c = yy >= TOP + 2 ? paper : BLACK;
+			if (x < 16 || x >= 241) c = fb[yy * fbW + x];
+			else if (x < 25) c = yy >= start[0] ? fb[(yy + 64) * fbW + x] : BLACK;
+			else if (x >= 232) c = yy >= start[1] ? fb[(yy + 64) * fbW + x] : BLACK; /* (the right roll's outline starts at 232) */
+			else c = yy >= paperTop ? paper : BLACK; /* (the paper from where both rolls have begun) */
 			out[yy * YI_FW + x] = c;
 		}
 	}
-	for (int yy = PB + 1; yy < YI_COVER_H; ++yy) memcpy(out + yy * YI_FW, fb + yy * fbW, YI_FW * 4);
 	if (!logo) return;
 	/* the logo without its top line (SUPER MARIO WORLD 2 and the R): cut
 	 * at the narrowest row between the lines (YOSHI'S ISLAND's Y and S reach
@@ -1152,7 +1160,7 @@ void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int 
 		free(keep);
 		return;
 	}
-	int ph = PB - (TOP + 2), dx = (YI_FW - lw) / 2, dy = TOP + 2 + (ph - (y1 - y0)) / 2;
+	int ph = PB - paperTop, dx = (YI_FW - lw) / 2, dy = paperTop + (ph - (y1 - y0)) / 2;
 	for (int yy = y0; yy < y1; ++yy) {
 		for (int x = 0; x < lw; ++x) {
 			const uint8_t* q = logo + (yy * lw + x) * 4;
