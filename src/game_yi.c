@@ -7,7 +7,6 @@
  * run (YI-10), is kept here: beside the battery save and in save states,
  * never in the save. Nothing is written to the game. */
 #include "game_screens.h"
-#include "writes.h"
 #include "yi.h"
 #ifdef __ANDROID__
 #include "android.h"
@@ -56,6 +55,15 @@ static int fbH = YI_FH;
 static int bright = 15; /* the game's brightness ($7E0200: 0 to 15, 0 in forced blank) */
 static bool dimPage;    /* the page as bright as the game (its fades) */
 static bool codesOn;   /* YI-18: the codes given to the core */
+/* YI-15: a tapped level reached with the game's own D-pad, a press at a
+ * time (the game moves its cursor, Yoshi and the map's scroll itself) */
+static int walkTo = -1;  /* the slot (-1: none) */
+static int walkSteps;    /* presses so far */
+static int walkHold;     /* frames left of the press */
+static int walkGap;      /* frames left before the next is chosen */
+static uint32_t walkKey;
+static uint8_t mapTiles[12]; /* $7E030F: the world's tiles as the game moves its cursor over them (low nibble 0: none) */
+static int mapBusy;          /* $7E1118: the map doing something of its own (0: waiting on the player) */
 /* YI-19: the retry cutscene's Toadies carrying Baby Mario off, on up the
  * top screen: their pictures from the game's (on black, nothing else in
  * it) while they're all on it, the game's loop of them, where they are */
@@ -364,6 +372,7 @@ void yi_close(void) {
 	userWorld = userCard = false;
 	lastStage = prevFileIdx = -1;
 	pressA = 0;
+	walkTo = -1, walkHold = 0;
 	topMode = TOP_PAGE;
 }
 
@@ -442,7 +451,40 @@ uint32_t yi_keys(uint32_t keys) {
 		--pressA;
 		if (st.mode == 0x22) keys |= K_A;
 	}
+	if (walkHold > 0) {
+		--walkHold;
+		if (st.mode == 0x22) keys |= walkKey;
+	}
 	return keys;
+}
+
+/* YI-15, once a frame: the next press toward the tapped level, as the
+ * game moves its cursor (up and down a row; left and right along the
+ * slots in order, round from the last to the first, past those not there) */
+static void walk_tick(void) {
+	if (walkTo < 0 || walkHold > 0) return;
+	if (walkGap > 0) {
+		--walkGap;
+		return;
+	}
+	int c = st.cursor, t = walkTo;
+	if (st.mode != 0x22 || mapBusy || c == t || ++walkSteps > 16) {
+		if (c != t) fprintf(stderr, "YI-15: the cursor stopped at %d short of %d\n", c, t);
+		walkTo = -1;
+		return;
+	}
+#define TILE(i) ((mapTiles[(i)] & 0x0F) != 0)
+	uint32_t key = 0;
+	int rc = c / 6, rt = t / 6, v = c + (rt - rc) * 6;
+	if (rc != rt && v >= 0 && v < 12 && TILE(v)) key = rt > rc ? K_DOWN : K_UP;
+	if (!key) {
+		int r = 0, l = 0;
+		for (int i = c; i != t; i = (i + 1) % 12) r += TILE((i + 1) % 12);
+		for (int i = c; i != t; i = (i + 11) % 12) l += TILE((i + 11) % 12);
+		key = r <= l ? K_RIGHT : K_LEFT;
+	}
+#undef TILE
+	walkKey = key, walkHold = 2, walkGap = 6;
 }
 
 bool yi_pause_cover(void) {
@@ -586,6 +628,9 @@ void yi_tick(void) {
 	if (!w || wn < 0x20000) return;
 	yi_state(w, wn, &st);
 	st.eggs = yi_eggs(sr, sn);
+	memcpy(mapTiles, w + 0x030F + (st.world % 6) * 12, 12);
+	mapBusy = w[0x1118];
+	walk_tick();
 	/* YI-17: the level's name on black: black; the game's wipe in, and out
 	 * at a death: the same wipe over the page; the retry prompt and the
 	 * restarts: the logo (and the fade out after them, $0B, till the
@@ -830,11 +875,10 @@ int yi_touch(const Pointer* p) {
 	for (int s = 0; s < 10; ++s) {
 		if (in(hits.slot[s], p->x, p->y)) {
 			view.card = s, userCard = true;
-			/* YI-15: on the world the game shows, an open level: the game's cursor moved there (A then enters it) */
-			if (view.world == st.world && st.mode == 0x22 && st.open[st.world * 12 + s]) {
-				static const WriteRange ok[] = { { 0x7E1112, 1, "the map's cursor (YI-15)" } };
-				Write w[1] = { { 0x7E1112, (uint8_t) s } };
-				emu_apply(&emu, "YI-15 the map's cursor", w, 1, ok, 1);
+			/* YI-15: on the world the game shows, an open level: the game's cursor taken there with its D-pad (A then enters it) */
+			if (view.world == st.world && st.mode == 0x22 && st.open[st.world * 12 + s] && (mapTiles[s] & 0x0F)) {
+				walkTo = s, walkSteps = 0, walkGap = 0;
+				fprintf(stderr, "YI-15: the cursor from %d to %d with the game's D-pad\n", st.cursor, s);
 			}
 			pageHash = 0;
 			return 1;

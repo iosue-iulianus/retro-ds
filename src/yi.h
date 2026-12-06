@@ -2,7 +2,7 @@
  * (docs/games/yoshis-island.md, YI-1 and on): read from the game's memory
  * and battery save; every piece of art is the game's own drawing, taken on
  * a hidden core copy (YI-7) and put together here. Nothing here writes to
- * the game being played. */
+ * the game being played (a tap presses its buttons: game_yi.c, YI-15). */
 #ifndef RETRODS_YI_H
 #define RETRODS_YI_H
 
