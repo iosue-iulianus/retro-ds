@@ -115,12 +115,16 @@ static const MapProfile profiles[] = {
 	},
 	/* Super Mario World 2: Yoshi's Island (docs/games/yoshis-island.md):
 	 * the pages are src/game_yi.c's; the logo from the title, Start
-	 * pressed past "Nintendo presents", cut out of the sky by its outlines */
+	 * pressed past "Nintendo presents", cut out of the sky by its outlines,
+	 * the box ending on the letters' bottom outline and the fill not
+	 * started from there: the clouds under them are as white as the egg in
+	 * the O, and its outline has a gap where they meet; from an empty
+	 * battery RAM, the day sky (a save's progress makes it night) */
 	{
 		.codes = { "D138F224" }, /* USA 1.0 */
 		.title = "Super Mario World 2: Yoshi's Island",
 		.logoOnly = true,
-		.logo = { .wait = 400, .pressStart = true, .wait2 = 200, .minX = 30, .minY = 15, .maxX = 216, .maxY = 78, .rev = 1, .cutOut = true, .trimBlack = true },
+		.logo = { .wait = 400, .pressStart = true, .wait2 = 200, .minX = 30, .minY = 15, .maxX = 216, .maxY = 74, .rev = 3, .cutOut = true, .cutNoBottom = true, .noSave = true, .trimBlack = true },
 	},
 };
 

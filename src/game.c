@@ -5101,6 +5101,16 @@ static void draw_game(void) {
 			ui_image_pixels(s, gameTex, picW, picH, cfg->scale, SHADER_ON);
 			draw_hud_hide(s);
 			if (mw) mw_draw_over_game(s);
+			if (yiOn && yi_pause_cover()) {
+				/* YI-12: the game's pause screen is the second screen's: here
+				 * only its PAUSE title, as the game draws it, in the middle */
+				SDL_Rect img = ui_image_rect(s, picW, picH, cfg->scale);
+				ui_fill(s, img, (SDL_Color) { 0, 0, 0, 255 });
+				float kx = img.w / (float) picW, ky = img.h / (float) picH;
+				int dw = (int) lroundf(YI_TITLE_W * kx), dh = (int) lroundf(YI_TITLE_H * ky);
+				ui_image_part(s, gameTex, (SDL_Rect) { YI_TITLE_X, YI_TITLE_Y, YI_TITLE_W, YI_TITLE_H },
+				              (SDL_Rect) { img.x + (img.w - dw) / 2, img.y + (img.h - dh) / 2, dw, dh });
+			}
 			if (overlay_on(s)) draw_overlay(s, 0);
 			if (cfg->showFps) {
 				/* sized to sit in the empty band above the picture */

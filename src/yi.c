@@ -41,6 +41,14 @@ void yi_state(const uint8_t* w, size_t n, YiState* o) {
 	o->coins = rd16(w + 0x037B);
 	memcpy(o->items, w + 0x0357, YI_ITEMS);
 	memcpy(o->open, w + 0x0222, YI_STAGES);
+	o->pause = w[0x0B0F];
+	o->selBox = w[0x0CF4];
+	o->page = w[0x0CF5];
+	memcpy(o->pageItems, w + 0x0CF6, 3);
+}
+
+bool yi_pause_screen(const YiState* st) {
+	return st->level && st->pause >= 0x0B && st->pause <= 0x13;
 }
 
 /* each file: 104 bytes (bank10 save_game); its backup; the checksums:
@@ -759,41 +767,186 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 	}
 }
 
+/* white reached from the edge made see-through (the pause bar's own
+ * strip round its icons) */
+static void cut_white(Pic* p) {
+	int n = p->w * p->h;
+	uint8_t* bg = calloc((size_t) n, 1);
+	int* todo = malloc(sizeof(int) * (size_t) n);
+	if (!bg || !todo) {
+		free(bg), free(todo);
+		return;
+	}
+	int k = 0;
+#define WH(i) ((p->px[i] & 0xFFFFFF) == 0xFFFFFF)
+#define SEED(i) do { int i_ = (i); if (!bg[i_] && WH(i_)) bg[i_] = 1, todo[k++] = i_; } while (0)
+	for (int x = 0; x < p->w; ++x) {
+		SEED(x);
+		SEED((p->h - 1) * p->w + x);
+	}
+	for (int yy = 0; yy < p->h; ++yy) {
+		SEED(yy * p->w);
+		SEED(yy * p->w + p->w - 1);
+	}
+	while (k) {
+		int i = todo[--k], x = i % p->w, yy = i / p->w;
+		if (x > 0) SEED(i - 1);
+		if (x < p->w - 1) SEED(i + 1);
+		if (yy > 0) SEED(i - p->w);
+		if (yy < p->h - 1) SEED(i + p->w);
+	}
+	for (int i = 0; i < n; ++i)
+		if (bg[i]) p->px[i] = 0;
+#undef SEED
+#undef WH
+	free(bg), free(todo);
+}
+/* a piece onto another, its see-through pixels left out */
+static void blit(Pic* dst, const Pic* src, int dx, int dy) {
+	for (int j = 0; src->px && j < src->h; ++j) {
+		for (int i = 0; i < src->w; ++i) {
+			uint32_t v = src->px[j * src->w + i];
+			int x = dx + i, yy = dy + j;
+			if ((v >> 24) && x >= 0 && yy >= 0 && x < dst->w && yy < dst->h) dst->px[yy * dst->w + x] = v;
+		}
+	}
+}
+/* a count in the pause screen's white digits, on see-through */
+static Pic count_pic(const Yi* y, int v) {
+	char s[16];
+	snprintf(s, sizeof s, "%d", v < 0 ? 0 : v > 999 ? 999 : v);
+	int n = (int) strlen(s);
+	Pic p = pic_new(8 * n, ROW_H);
+	for (int i = 0; p.px && i < n; ++i) {
+		int d = s[i] - '0';
+		paste_px(&p, plate(y, DIGIT[d][0]), YI_FW, DIGIT[d][2], ROW_TOP[DIGIT[d][1]], 8, ROW_H, 8 * i, 0);
+	}
+	if (p.px) cut_black(&p);
+	return p;
+}
+/* the pause bar's pieces without its strip (YI-6): the icon cut out of the strip's white */
+static Pic bar_icon(const Yi* y, int pl, int x, int yy, int w, int h) {
+	Pic p = crop(plate(y, pl), YI_FW, x, yy, w, h);
+	if (p.px) cut_white(&p);
+	return p;
+}
+/* an item box, chosen (the game's ring round it) or not */
+static Pic box_pic(const Yi* y, int item, bool chosen) {
+	if (!chosen) return item_box(y, item);
+	Pic b = crop(plate(y, PL_P1), YI_FW, BOX_X[0] - 1, BOX_Y - 1, 24, 24);
+	if (!b.px) return b;
+	if (item >= 1 && item <= 9) {
+		int k = (item - 1) / 3, i = (item - 1) % 3;
+		paste_px(&b, plate(y, PL_P1 + k), YI_FW, BOX_X[i] + 3, BOX_Y + 3, 16, 16, 4, 4);
+	} else {
+		paste_px(&b, plate(y, PL_P6), YI_FW, BOX_X[0] + 3, BOX_Y + 3, 16, 16, 4, 4);
+	}
+	return b;
+}
+#define STRIP_H 24
+/* the strip's four groups (lives, coins, stars, items), each on see-through */
+static int strip_groups(const Yi* y, const YiState* st, Pic g[4]) {
+	/* Yoshi and his lives */
+	Pic ico = bar_icon(y, PL_P1, 8, 189, 16, 19), num = count_pic(y, st->lives);
+	g[0] = pic_new(16 + 4 + num.w, STRIP_H);
+	blit(&g[0], &ico, 0, 2), blit(&g[0], &num, 20, 5);
+	pic_free(&ico), pic_free(&num);
+	/* the coin and the coins */
+	ico = bar_icon(y, PL_P1, 49, 192, 14, 15), num = count_pic(y, st->coins);
+	g[1] = pic_new(14 + 4 + num.w, STRIP_H);
+	blit(&g[1], &ico, 0, 4), blit(&g[1], &num, 18, 5);
+	pic_free(&ico), pic_free(&num);
+	/* the star and the countdown, in the bar's own big digits */
+	int s = st->stars > 99 ? 99 : st->stars < 0 ? 0 : st->stars;
+	ico = bar_icon(y, PL_P1, 87, 189, 17, 19);
+	g[2] = pic_new(17 + 3 + 32, STRIP_H);
+	blit(&g[2], &ico, 0, 2);
+	pic_free(&ico);
+	for (int i = 0; i < 2; ++i) {
+		int d = i ? s % 10 : s / 10;
+		Pic dg = bar_icon(y, BIG[d][0], BIG[d][1], 188, 16, 22);
+		blit(&g[2], &dg, 20 + 16 * i, 1);
+		pic_free(&dg);
+	}
+	/* the items as the game's bar shows them: while paused its page and
+	 * the box chosen, else the first three; its arrows where there's more */
+	bool paused = st->pause == 0x13;
+	int first = paused ? st->page : 0;
+	g[3] = pic_new(10 + 3 * 24 + 10, STRIP_H);
+	for (int i = 0; i < 3; ++i) {
+		int it = paused ? st->pageItems[i] : st->items[i];
+		bool chosen = paused && st->selBox == i + 1;
+		Pic b = box_pic(y, it, chosen);
+		blit(&g[3], &b, 10 + 24 * i + (chosen ? 0 : 1), chosen ? 0 : 1);
+		pic_free(&b);
+	}
+	Pic ar = bar_icon(y, PL_P1, 240, 194, 8, 13);
+	if (first + 3 < YI_ITEMS && st->items[first + 3]) blit(&g[3], &ar, 10 + 72 + 1, 6);
+	if (first > 0 && ar.px) {
+		Pic l = pic_new(ar.w, ar.h);
+		for (int j = 0; l.px && j < ar.h; ++j)
+			for (int i = 0; i < ar.w; ++i) l.px[j * ar.w + i] = ar.px[j * ar.w + ar.w - 1 - i];
+		blit(&g[3], &l, 1, 6);
+		pic_free(&l);
+	}
+	pic_free(&ar);
+	return 4;
+}
+
 void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px) {
 	Canvas c = { px, w, h };
 	background(y, &c, v->chalk);
 	int frame = v->chalk && h >= 720 ? 8 * (h / 360) : 0;
-	int pauseH = 216 - 54;
-	int k = (h - 2 * frame - 4) / (PAN_H + 2 + pauseH), kw = (w - 2 * frame) / YI_FW;
-	if (kw < k) k = kw;
-	if (k < 1) k = 1;
 	bool pan = yi_has_panels(y) && (y->worlds & (1 << st->world));
-	int total = (pan ? PAN_H + 2 : 0) + pauseH, yy = (h - total * k) / 2;
+	/* the rows (the pause screen's, 122 lines) as big as fit with the
+	 * panel (half their size) and the strip under them (YI-6) */
+	const int rowsH = ROW_TOP[ROW_HIGH] + ROW_H - ROW_TOP[0];
+	int k = 1, kp = 1;
+	for (int t = 12; t >= 1; --t) {
+		int tp = t / 2 > 0 ? t / 2 : 1;
+		int need = (pan ? PAN_H * tp + 6 * t : 0) + rowsH * t + STRIP_H * t + 12 * t;
+		if (need <= h - 2 * frame && YI_FW * t <= w - 2 * frame) {
+			k = t, kp = tp;
+			break;
+		}
+	}
+	int stripY = h - frame - (STRIP_H + 4) * k;
+	int top = pan ? frame + 4 * k : frame;
+	int yy = top;
 	if (pan) {
 		Pic p = panel(y, st->world, true, BTN_NONE);
-		put_cut(&c, &p, (w - PAN_W * k) / 2, yy, k, v->chalk);
+		put_cut(&c, &p, (w - PAN_W * kp) / 2, yy, kp, v->chalk);
 		pic_free(&p);
-		yy += (PAN_H + 2) * k;
+		yy += PAN_H * kp + 6 * k;
 	}
-	int x0 = (w - YI_FW * k) / 2;
-	/* the pause screen without its title, the game's numbers now (YI-6) */
+	/* the rows in the middle of what's left above the strip */
+	yy += (stripY - yy - rowsH * k) / 2;
+	int x0 = (w - ROW_W * k) / 2;
 	Pic rows[3] = { count_row(y, ROW_STARS, st->stars), count_row(y, ROW_COINS, st->red), count_row(y, ROW_FLOWERS, st->flowers) };
 	for (int i = 0; i < 3; ++i) {
-		put_cut(&c, &rows[i], x0 + ROW_X * k, yy + (ROW_TOP[i] - 54) * k, k, v->chalk);
+		put_cut(&c, &rows[i], x0, yy + (ROW_TOP[i] - ROW_TOP[0]) * k, k, v->chalk);
 		pic_free(&rows[i]);
 	}
 	Pic d = divider(y);
-	put_cut(&c, &d, x0 + ROW_X * k, yy + (128 - 54) * k, k, v->chalk);
+	put_cut(&c, &d, x0, yy + (128 - ROW_TOP[0]) * k, k, v->chalk);
 	pic_free(&d);
-	int stars = st->stars > 30 ? 30 : st->stars;
-	Pic t = total_row(y, ROW_TOTAL, stars + st->red + st->flowers * 10);
-	put_cut(&c, &t, x0 + ROW_X * k, yy + (ROW_TOP[ROW_TOTAL] - 54) * k, k, v->chalk);
+	int stars = st->stars > 30 ? 30 : st->stars, now = stars + st->red + st->flowers * 10;
+	Pic t = total_row(y, ROW_TOTAL, now);
+	put_cut(&c, &t, x0, yy + (ROW_TOP[ROW_TOTAL] - ROW_TOP[0]) * k, k, v->chalk);
 	pic_free(&t);
+	/* (as the game's pause screen: the saved best, or this run once it's more) */
 	int score = f && (f->score[st->stage] & 0x80) ? f->score[st->stage] & 0x7F : 0;
-	Pic hs = total_row(y, ROW_HIGH, score);
-	put_cut(&c, &hs, x0 + ROW_X * k, yy + (ROW_TOP[ROW_HIGH] - 54) * k, k, v->chalk);
+	Pic hs = total_row(y, ROW_HIGH, score > now ? score : now);
+	put_cut(&c, &hs, x0, yy + (ROW_TOP[ROW_HIGH] - ROW_TOP[0]) * k, k, v->chalk);
 	pic_free(&hs);
-	Pic b = bar(y, st);
-	put(&c, &b, x0, yy + (BAR_Y - 54) * k, k);
-	pic_free(&b);
+	/* the strip: lives, coins, stars, items, across the screen, no bar */
+	Pic g[4];
+	int n = strip_groups(y, st, g), used = 0;
+	for (int i = 0; i < n; ++i) used += g[i].w * k;
+	int x = frame + 16 * k, room = w - 2 * x - used, gap = n > 1 ? room / (n - 1) : 0;
+	for (int i = 0; i < n; ++i) {
+		put(&c, &g[i], x, stripY, k);
+		x += g[i].w * k + gap;
+		pic_free(&g[i]);
+	}
 }

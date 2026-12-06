@@ -324,6 +324,10 @@ bool yi_shown(void) {
 	return yiOn && yi && pagePx && nScreens == 2 && (st.level || (st.map && yi_has_panels(yi)));
 }
 
+bool yi_pause_cover(void) {
+	return yi_shown() && pageLevel && yi_pause_screen(&st);
+}
+
 void yi_settings_changed(void) {
 	pageHash = 0;
 	yi_tick();

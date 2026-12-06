@@ -34,8 +34,19 @@ typedef struct {
 	int red, flowers, lives, coins;
 	uint8_t items[YI_ITEMS];
 	uint8_t open[YI_STAGES];  /* $0222: $00 not open, $01 beaten, $80 the one it's on */
+	int pause;         /* $0B0F: 0 playing; $01 to $0B fading out, $0C to $12 the pause screen coming, $13 up (and back down) */
+	int selBox;        /* $0CF4: the pause bar's box chosen, 1 to 3 */
+	int page;          /* $0CF5: the first item the bar shows */
+	uint8_t pageItems[3]; /* $0CF6: the items the bar shows */
 } YiState;
 void yi_state(const uint8_t* wram, size_t n, YiState* out);
+/* the pause screen is on the game screen (YI-12): from black to up and back */
+bool yi_pause_screen(const YiState* st);
+/* the PAUSE title's box on the game's picture (YI-12) */
+#define YI_TITLE_X 60
+#define YI_TITLE_Y 16
+#define YI_TITLE_W 136
+#define YI_TITLE_H 38
 
 /* A file of the battery save, as the game's own save routine writes it */
 typedef struct {

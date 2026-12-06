@@ -31,7 +31,7 @@ static volatile bool cancelAll;
 /* a logo drawn over a picture with dark outlines (SMW-13): what a fill
  * from the edges reaches over all but dark pixels is the picture behind it:
  * made black (a letter's hole keeps its bit of sky) */
-static void cut_out(uint8_t* px, int w, int h) {
+static void cut_out(uint8_t* px, int w, int h, bool noBottom) {
 	uint8_t* bg = calloc((size_t) w * (size_t) h, 1);
 	int* todo = malloc((size_t) w * (size_t) h * sizeof(int));
 	int n = 0;
@@ -44,7 +44,7 @@ static void cut_out(uint8_t* px, int w, int h) {
 #define SEED(i) do { int i_ = (i); if (!bg[i_] && !DARK(i_)) bg[i_] = 1, todo[n++] = i_; } while (0)
 	for (int x = 0; x < w; ++x) {
 		SEED(x);
-		SEED((h - 1) * w + x);
+		if (!noBottom) SEED((h - 1) * w + x);
 	}
 	for (int y = 0; y < h; ++y) {
 		SEED(y * w);
@@ -217,6 +217,11 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 	Emu e = { 0 };
 	if (!emu_open(&e, romPath, NULL, false)) return false;
 	e.cancel = &cancelAll;
+	if (p->logo.noSave) {
+		size_t sn = 0;
+		uint8_t* sr = emu_memory(&e, EMU_MEM_SRAM, &sn);
+		if (sr) memset(sr, 0, sn);
+	}
 	if (p->logo.steps[0].frames) {
 		for (const MacroStep* s = p->logo.steps; s < p->logo.steps + 24 && s->frames; ++s) {
 			for (int f = 0; f < s->frames; ++f) emu_frame_blind(&e, s->keys);
@@ -249,7 +254,7 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 				o[0] = c & 0xFF, o[1] = (c >> 8) & 0xFF, o[2] = (c >> 16) & 0xFF, o[3] = 255;
 			}
 		}
-		if (rgba && p->logo.cutOut) cut_out(rgba, w, h);
+		if (rgba && p->logo.cutOut) cut_out(rgba, w, h, p->logo.cutNoBottom);
 		if (rgba && p->logo.trimBlack) trim_black(rgba, w, h);
 		if (rgba && p->logo.cutOut && p->logo.trimBlack) drop_edge_specks(rgba, w, h);
 		char tmp[1100];

@@ -11,6 +11,7 @@
 #include "profiles.h"
 #include "smmap.h"
 #include "smw.h"
+#include "yi.h"
 #include "ui.h"
 #include <SDL.h>
 #include <stdbool.h>
@@ -118,6 +119,7 @@ void yi_settings_changed(void);
 bool yi_shown(void);  /* a page is up (else the logo, YI-1) */
 void draw_yi(int s);
 int yi_touch(const Pointer* p);
+bool yi_pause_cover(void); /* YI-12: the game screen shows only the pause screen's title */
 void yi_state_block(Blob* b);
 void yi_state_restore(const uint8_t* d, uint32_t n);
 
