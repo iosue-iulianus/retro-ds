@@ -120,6 +120,8 @@ bool yi_shown(void);  /* a page is up (else the logo, YI-1) */
 void draw_yi(int s);
 int yi_touch(const Pointer* p);
 bool yi_pause_cover(void); /* YI-12: the game screen shows only the pause screen's title */
+bool yi_map_cover_on(void);  /* YI-14: the game screen's map without its panel */
+void yi_draw_map_cover(int s, SDL_Rect img);
 void yi_state_block(Blob* b);
 void yi_state_restore(const uint8_t* d, uint32_t n);
 

@@ -147,14 +147,21 @@ static const int PAUSES[7][8] = {
 	{ 59, 4, 1, 0, 0, 0, 0, 0 },
 	{ 90, 4, 1, 0, 0, 0, 0, 0 },
 };
-enum { PL_P1, PL_P2, PL_P3, PL_P4, PL_P5, PL_P6, PL_P7, PL_MSG, PL_SCORE };
+enum { PL_P1, PL_P2, PL_P3, PL_P4, PL_P5, PL_P6, PL_P7, PL_MSG, PL_SCORE, PL_HAND0, PL_HAND7 };
 
 bool yi_run_glyphs(Emu* e, uint32_t* out) {
 	const size_t plate = (size_t) YI_FW * YI_FH;
 	if (!to_map(e, 0)) return false;
-	/* the SCORE view (a 100 board): the cursor on SCORE ($1112 = 10), A */
+	/* the game's hand (YI-3): the map with the cursor on 1-1, then on 1-8
+	 * (each once the hand has got there: it travels) */
+	poke16(e, 0x7E1112, 0);
+	if (!wait_shot(e, 60, out + PL_HAND0 * plate, YI_FH)) return false;
+	poke16(e, 0x7E1112, 7);
+	if (!wait_shot(e, 60, out + PL_HAND7 * plate, YI_FH)) return false;
+	/* the SCORE view (a 100 board): the cursor on SCORE ($1112 = 10), A
+	 * (once the hand has got there: it travels, and A isn't taken till it has) */
 	poke16(e, 0x7E1112, 10);
-	wait(e, 20);
+	wait(e, 60);
 	tap(e, K_A);
 	if (!wait_shot(e, 200, out + PL_SCORE * plate, YI_FH)) return false;
 	tap(e, K_A);
@@ -259,6 +266,8 @@ typedef struct {
 
 struct Yi {
 	uint32_t* plates; /* the glyph run's */
+	Pic hand;         /* the game's hand, and where it is from a slot's picture's top left */
+	int handDx, handDy;
 	uint32_t* panels; /* the player's (12 pictures) */
 	int worlds;
 	uint32_t chalk, board;
@@ -620,6 +629,11 @@ static bool glyphs_check(const Yi* y) {
 		fprintf(stderr, "Yoshi's Island: the pause screen isn't where it should be\n");
 		return false;
 	}
+	/* (the SCORE view: 1-1's 100 board, in the boards' green; the run slips a step if a press isn't taken) */
+	if ((px_at(y, PL_SCORE, 36, 40) & 0xFFFFFF) != 0x42A508) {
+		fprintf(stderr, "Yoshi's Island: the SCORE view isn't where it should be\n");
+		return false;
+	}
 	return true;
 }
 
@@ -637,11 +651,34 @@ Yi* yi_new(const uint32_t* glyphs) {
 	}
 	y->chalk = px_at(y, PL_MSG, 100, 60);
 	y->board = px_at(y, PL_SCORE, 36, 40); /* (inside 1-1's 100 board) */
+	/* the hand: what the cursor on 1-1 adds round it, against the cursor on 1-8 */
+	int x0 = YI_FW, y0 = YI_FH, x1 = -1, y1 = -1;
+	for (int yy = 24; yy < 76; ++yy) {
+		for (int x = 16; x < 76; ++x) {
+			if (px_at(y, PL_HAND0, x, yy) == px_at(y, PL_HAND7, x, yy)) continue;
+			x0 = x < x0 ? x : x0, x1 = x > x1 ? x : x1, y0 = yy < y0 ? yy : y0, y1 = yy > y1 ? yy : y1;
+		}
+	}
+	if (x1 >= x0) {
+		y->hand = pic_new(x1 - x0 + 1, y1 - y0 + 1);
+		for (int yy = y0; y->hand.px && yy <= y1; ++yy)
+			for (int x = x0; x <= x1; ++x)
+				if (px_at(y, PL_HAND0, x, yy) != px_at(y, PL_HAND7, x, yy)) y->hand.px[(yy - y0) * y->hand.w + x - x0] = px_at(y, PL_HAND0, x, yy);
+		int sx, sy;
+		slot_xy(0, &sx, &sy);
+		y->handDx = x0 - sx, y->handDy = y0 - sy;
+	}
+	if (y->hand.w < 10 || y->hand.h < 10) {
+		fprintf(stderr, "Yoshi's Island: the hand isn't where it should be (%dx%d)\n", y->hand.w, y->hand.h);
+		yi_free(y);
+		return NULL;
+	}
 	return y;
 }
 
 void yi_free(Yi* y) {
 	if (!y) return;
+	pic_free(&y->hand);
 	free(y->plates);
 	free(y->panels);
 	free(y);
@@ -680,6 +717,18 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 	if (kp < 1) kp = 1;
 	int ks = kp / 2 > 0 ? kp / 2 : 1;
 	Pic pan = panel(y, world, v->scores, v->scores ? BTN_BACK : BTN_SCORE);
+	/* the game's hand where the game's cursor is (YI-3: the game screen's panel is covered, YI-14) */
+	if (pan.px && y->hand.px && v->hand >= 0 && v->hand <= 10) {
+		int hx, hy;
+		if (v->hand == 10) hx = SCORE_CX - 12, hy = SCORE_CY - 12;
+		else slot_xy(v->hand, &hx, &hy);
+		hx += y->handDx - PAN_X, hy += y->handDy - PAN_Y;
+		for (int j = 0; j < y->hand.h; ++j)
+			for (int i = 0; i < y->hand.w; ++i) {
+				uint32_t c2 = y->hand.px[j * y->hand.w + i];
+				if ((c2 >> 24) && hx + i >= 0 && hy + j >= 0 && hx + i < pan.w && hy + j < pan.h) pan.px[(hy + j) * pan.w + hx + i] = c2;
+			}
+	}
 	int px0 = (w - PAN_W * kp) / 2, py0 = frame + (frame ? 4 * ks : 28 * kp / 6);
 	put_cut(&c, &pan, px0, py0, kp, v->chalk);
 	pic_free(&pan);
@@ -949,4 +998,38 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 		x += g[i].w * k + gap;
 		pic_free(&g[i]);
 	}
+}
+
+/* ---- YI-14: the game screen's map without the panel */
+void yi_map_cover(const uint32_t* fb, int fbW, uint32_t* out, int logo[4]) {
+	const int PB = YI_COVER_H - 2; /* (the panel's bottom: the map below it is the game's) */
+	const int UP = 11;              /* the scroll carried up, for the logo's room */
+	const int TOP = 51;             /* the game's rolls' tops */
+	for (int i = 0; i < YI_FW * YI_COVER_H; ++i) out[i] = BLACK;
+	/* the paper: the rolls' lighter colour, as the map's own paper */
+	uint32_t paper = fb[150 * fbW + 8];
+	{
+		int best = 0;
+		for (int yy = 120; yy < 190; ++yy) {
+			for (int x = 2; x < 16; ++x) {
+				uint32_t c = fb[yy * fbW + x];
+				int lum = (int) (c & 0xFF) + (int) ((c >> 8) & 0xFF) + (int) ((c >> 16) & 0xFF);
+				if (lum > best) best = lum, paper = c;
+			}
+		}
+	}
+	for (int yy = TOP - UP; yy <= PB; ++yy) {
+		for (int x = 0; x < YI_FW; ++x) {
+			bool roll = x < 27 || x >= 229;
+			uint32_t c;
+			if (!roll) c = yy >= TOP - UP + 2 ? paper : BLACK;
+			else if ((x < 17 || x >= 240) && yy + UP <= TOP + 6) c = fb[(yy + UP) * fbW + x]; /* (the rolls' rounded tops, moved up) */
+			else c = fb[(yy + 64) * fbW + x];  /* (the rolls' own rows, from below) */
+			if (roll && x >= 17 && x < 240 && yy + UP < TOP + 3) c = (x < 128 ? fb[(yy + UP) * fbW + 16] : fb[(yy + UP) * fbW + 240]) == BLACK ? BLACK : c;
+			out[yy * YI_FW + x] = c;
+		}
+	}
+	/* (the map's own top row: from the game's picture) */
+	for (int yy = PB + 1; yy < YI_COVER_H; ++yy) memcpy(out + yy * YI_FW, fb + yy * fbW, YI_FW * 4);
+	logo[0] = 30, logo[1] = TOP - UP + 3, logo[2] = 196, logo[3] = PB - (TOP - UP + 3);
 }

@@ -7,6 +7,7 @@
  * run (YI-10), is kept here: beside the battery save and in save states,
  * never in the save. Nothing is written to the game. */
 #include "game_screens.h"
+#include "writes.h"
 #include "yi.h"
 #ifdef __ANDROID__
 #include "android.h"
@@ -47,6 +48,12 @@ static SDL_Texture* pageTex[2];
 static bool pageDirty;
 static YiHits hits;
 static bool pageLevel; /* the page up is the level page */
+/* YI-14: the game screen's map without its panel */
+static uint32_t coverPx[YI_FW * YI_COVER_H];
+static int coverLogo[4];
+static bool coverMade, coverDirty;
+static int coverWorld = -1;
+static SDL_Texture* coverTex[2];
 
 /* ---- YI-10: each level's best run, for each of the game's files */
 #define MAGIC "YI01"
@@ -302,6 +309,8 @@ void yi_close(void) {
 	yi_free(yi);
 	yi = NULL;
 	ui_free_image(pageTex);
+	ui_free_image(coverTex);
+	coverMade = false, coverWorld = -1;
 	free(pagePx);
 	pagePx = NULL;
 	pageW = pageH = 0;
@@ -313,6 +322,8 @@ void yi_close(void) {
 
 void yi_textures(void) {
 	ui_free_image(pageTex);
+	ui_free_image(coverTex);
+	coverDirty = coverMade;
 	pageDirty = pagePx != NULL;
 }
 
@@ -322,6 +333,28 @@ static int other_screen(void) {
 
 bool yi_shown(void) {
 	return yiOn && yi && pagePx && nScreens == 2 && (st.level || (st.map && yi_has_panels(yi)));
+}
+
+bool yi_map_cover_on(void) {
+	return yi_shown() && !pageLevel && coverMade && st.mode == 0x22;
+}
+/* YI-14: over the game's picture (img: where it is on screen s) */
+void yi_draw_map_cover(int s, SDL_Rect img) {
+	for (int i = 0; i < nViews; ++i) {
+		if (coverTex[i]) continue;
+		coverTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, YI_FW, YI_COVER_H);
+		if (coverTex[i]) SDL_SetTextureScaleMode(coverTex[i], SDL_ScaleModeNearest), coverDirty = true;
+	}
+	if (coverDirty) {
+		for (int i = 0; i < nViews; ++i)
+			if (coverTex[i]) ui_update_texture(coverTex[i], coverPx, YI_FW * 4);
+		coverDirty = false;
+	}
+	float kx = img.w / (float) picW, ky = img.h / (float) picH;
+	ui_image_part(s, coverTex, (SDL_Rect) { 0, 0, YI_FW, YI_COVER_H }, (SDL_Rect) { img.x, img.y, img.w, (int) lroundf(YI_COVER_H * ky) });
+	SDL_Rect a = { img.x + (int) lroundf(coverLogo[0] * kx), img.y + (int) lroundf(coverLogo[1] * ky), (int) lroundf(coverLogo[2] * kx),
+		           (int) lroundf(coverLogo[3] * ky) };
+	draw_logo_in(s, a);
 }
 
 bool yi_pause_cover(void) {
@@ -407,6 +440,12 @@ void yi_tick(void) {
 		if (!userWorld && !userCard) view.scores = view.scores; /* (SCORE stays as the player left it) */
 	}
 	view.chalk = strcmp(cfg->yiBackground, "black") != 0;
+	view.hand = st.map && view.world == st.world ? st.cursor : -1;
+	/* YI-14: the cover, from the game's own map picture (its scroll's rolls) once the map is up, again for another world */
+	if (st.mode == 0x22 && (!coverMade || coverWorld != st.world) && emu.fb && emu.w == YI_FW && emu.h >= YI_FH) {
+		yi_map_cover(emu.fb, emu.w, coverPx, coverLogo);
+		coverMade = coverDirty = true, coverWorld = st.world;
+	}
 
 	if (!yi || nScreens != 2) return;
 	SDL_Rect r = screens[other_screen()].rect;
@@ -481,6 +520,12 @@ int yi_touch(const Pointer* p) {
 	for (int s = 0; s < 10; ++s) {
 		if (in(hits.slot[s], p->x, p->y)) {
 			view.card = s, userCard = true;
+			/* YI-15: on the world the game shows, an open level: the game's cursor moved there (A then enters it) */
+			if (view.world == st.world && st.mode == 0x22 && st.open[st.world * 12 + s]) {
+				static const WriteRange ok[] = { { 0x7E1112, 2, "the map's cursor (YI-15)" } };
+				Write w[2] = { { 0x7E1112, (uint8_t) s }, { 0x7E1113, 0 } };
+				emu_apply(&emu, "YI-15 the map's cursor", w, 2, ok, 1);
+			}
 			pageHash = 0;
 			return 1;
 		}

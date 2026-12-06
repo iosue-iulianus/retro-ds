@@ -15,7 +15,7 @@
 #define YI_FH 224
 #define YI_STAGES 72 /* 6 worlds x 12 slots (8 levels, the Extra, the Bonus, two the game marks itself) */
 #define YI_ITEMS 27
-#define YI_GLYPH_PLATES 9 /* the glyph run's pictures (YI-7) */
+#define YI_GLYPH_PLATES 11 /* the glyph run's pictures (YI-7) */
 #define YI_PANEL_H 112    /* a world panel's picture: the top of the map screen */
 
 /* the game (USA 1.0): the one place that says so */
@@ -91,6 +91,7 @@ typedef struct {
 	int world;         /* the panel's world (a tab) */
 	bool scores;       /* the panel's scores (SCORE), else the levels */
 	int card;          /* the level the card is for, its slot 0 to 9 (-1: none) */
+	int hand;          /* the game's cursor on the panel shown, 0 to 11 (-1: not this world) */
 } YiView;
 
 /* where things are on a page, for taps: screen pixels */
@@ -103,6 +104,12 @@ typedef struct {
 /* The overworld page (YI-2): w x h screen pixels into px (ABGR8888) */
 void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiRun* runs, const YiView* v, int w, int h,
                       uint32_t* px, YiHits* hits);
+/* YI-14: the game screen's map without its panel: the picture's top
+ * YI_COVER_H lines made from the game's own (fb, 256 wide): black, the
+ * paper scroll carried up, the paper where the panel was. *logo: where the
+ * game's logo goes, on the picture */
+#define YI_COVER_H 106
+void yi_map_cover(const uint32_t* fb, int fbW, uint32_t* out, int logo[4]);
 /* The level page (YI-6) */
 void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px);
 

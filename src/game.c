@@ -5101,6 +5101,7 @@ static void draw_game(void) {
 			ui_image_pixels(s, gameTex, picW, picH, cfg->scale, SHADER_ON);
 			draw_hud_hide(s);
 			if (mw) mw_draw_over_game(s);
+			if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, cfg->scale));
 			if (yiOn && yi_pause_cover()) {
 				/* YI-12: the game's pause screen is the second screen's: here
 				 * only its PAUSE title, as the game draws it, in the middle */
