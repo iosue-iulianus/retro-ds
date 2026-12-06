@@ -98,6 +98,8 @@ static SDL_Texture* kidTex[2];
 static int pressA;     /* YI-15: frames left of the game's A held (START's tap) */
 /* YI-14: the game screen's map without its panel */
 static uint32_t coverPx[YI_FW * YI_COVER_H];
+static uint32_t coverBase[YI_FW * YI_COVER_H]; /* the cover with the scroll open (its rolls at the screen's edges) */
+static int coverBaseLum;                        /* its left roll's lightest then (R + G + B) */
 static bool coverMade, coverDirty;
 static SDL_Texture* coverTex[2];
 static uint8_t* coverLogo;  /* YI-13's logo (RGBA), loaded once made */
@@ -815,9 +817,45 @@ void yi_tick(void) {
 		int ln = 0;
 		coverLogo = stbi_load(lp, &coverLogoW, &coverLogoH, &ln, 4);
 	}
-	if (st.mode >= 0x21 && st.mode <= 0x28 && bright == 15 && emu.fb && emu.w == YI_FW && emu.h >= YI_FH) {
-		yi_map_cover(emu.fb, emu.w, coverLogo, coverLogoW, coverLogoH, coverPx);
-		coverMade = coverDirty = true;
+	if (((st.mode >= 0x21 && st.mode <= 0x28) || st.mode == 0x16) && bright == 15 && emu.fb && emu.w == YI_FW && emu.h >= YI_FH) {
+		/* (the scroll's edges on its line 150, and its left roll's lightest) */
+		const uint32_t* row = emu.fb + 150 * YI_FW;
+		int L = 0, R = YI_FW - 1;
+		while (L < YI_FW && !(row[L] & 0xFFFFFF)) ++L;
+		while (R > L && !(row[R] & 0xFFFFFF)) --R;
+		int lum = 0;
+		for (int yy = 120; yy < 190 && L < YI_FW; ++yy)
+			for (int x = L + 2; x < L + 16 && x < YI_FW; ++x) {
+				uint32_t c = emu.fb[yy * YI_FW + x];
+				int l = (int) (c & 0xFF) + (int) ((c >> 8) & 0xFF) + (int) ((c >> 16) & 0xFF);
+				lum = l > lum ? l : lum;
+			}
+		if (L == 0 && R == YI_FW - 1) {
+			yi_map_cover(emu.fb, emu.w, coverLogo, coverLogoW, coverLogoH, coverBase);
+			coverBaseLum = lum;
+			memcpy(coverPx, coverBase, sizeof coverPx);
+			coverMade = coverDirty = true;
+		} else if (coverMade) {
+			/* YI-14: the game rolling its scroll in (a change of world): the
+			 * open cover's rolls moved in with the game's, the paper between
+			 * them where it was (the logo too), black outside, as dark as the
+			 * game's roll now (the game darkens it with its colours, not its
+			 * brightness) */
+			int k = coverBaseLum > 0 ? lum * 256 / coverBaseLum : 0;
+			k = k > 256 ? 256 : k;
+			for (int yy = 0; yy < YI_COVER_H; ++yy)
+				for (int x = 0; x < YI_FW; ++x) {
+					uint32_t c = 0xFF000000u;
+					if (L >= YI_FW) c = 0xFF000000u;
+					else if (x < L || x > R) c = 0xFF000000u;
+					else if (x < L + 25) c = coverBase[yy * YI_FW + x - L];
+					else if (x > R - 24) c = coverBase[yy * YI_FW + x + (YI_FW - 1 - R)];
+					else c = coverBase[yy * YI_FW + x];
+					uint32_t r = ((c & 0xFF) * (uint32_t) k) >> 8, g = (((c >> 8) & 0xFF) * (uint32_t) k) >> 8, b = (((c >> 16) & 0xFF) * (uint32_t) k) >> 8;
+					coverPx[yy * YI_FW + x] = 0xFF000000u | b << 16 | g << 8 | r;
+				}
+			coverDirty = true;
+		}
 	}
 
 	/* YI-14: the game's panel animating: its picture, live, on the top screen's */
