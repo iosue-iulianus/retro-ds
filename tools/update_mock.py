@@ -4,7 +4,8 @@ offline (docs/TESTING.md, "Updates"):
 
   python3 tools/update_mock.py --zip RELEASE.zip | --apk APP.apk
                                [--version 9.9.9] [--port 8098]
-                               [--bad-digest] [--slow] [--status 200]
+                               [--update-asset] [--bad-digest] [--slow]
+                               [--status 200]
 
 then run RetroDS with
   --update-url=http://127.0.0.1:8098/repos/iosue-iulianus/retro-ds/releases/latest
@@ -13,9 +14,12 @@ GET /repos/iosue-iulianus/retro-ds/releases/latest answers like GitHub (tag_name
 body, assets with name / size / digest / browser_download_url); the asset
 is the zip given (the Linux updater's) or the APK (Android's), served
 from /download/<name>; the other platform's asset is listed too, as a
-small stand-in. --slow sends it in pieces
+small stand-in. --update-asset (with --apk) lists the same APK a second
+time as retrods-vX.Y.Z-android-update.apk, the file the Android updater
+prefers (issue #35); every request is printed, so the log shows which of
+the two was downloaded. --slow sends it in pieces
 over a few seconds (to see the progress bar), --bad-digest gives a wrong
-checksum, --status answers the API with that code instead.
+checksum (to both APKs with --update-asset), --status answers the API with that code instead.
 """
 import argparse, hashlib, json, os, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,16 +30,21 @@ what.add_argument("--zip")
 what.add_argument("--apk")
 ap.add_argument("--version", default="9.9.9")
 ap.add_argument("--port", type=int, default=8098)
+ap.add_argument("--update-asset", action="store_true")
 ap.add_argument("--bad-digest", action="store_true")
 ap.add_argument("--slow", action="store_true")
 ap.add_argument("--status", type=int, default=200)
 args = ap.parse_args()
+if args.update_asset and not args.apk:
+    ap.error("--update-asset goes with --apk")
 
 data = open(args.zip or args.apk, "rb").read()
 zipName = f"retrods-v{args.version}-linux-aarch64.zip"
 apkName = f"retrods-v{args.version}-android.apk"
 name = zipName if args.zip else apkName
 other = apkName if args.zip else zipName
+updateName = f"retrods-v{args.version}-android-update.apk"
+served = [name] + ([updateName] if args.update_asset else [])
 digest = "sha256:" + ("0" * 64 if args.bad_digest else hashlib.sha256(data).hexdigest())
 host = f"http://127.0.0.1:{args.port}"
 NOTES = f"""## What's new
@@ -81,12 +90,16 @@ class H(BaseHTTPRequestHandler):
                      "uploader": {"login": "kyannon"}},
                     {"name": name, "size": len(data), "digest": digest, "content_type": "application/octet-stream",
                      "browser_download_url": host + "/download/" + name, "uploader": {"login": "kyannon", "name": "x"}},
+                ] + ([
+                    {"name": updateName, "size": len(data), "digest": digest, "content_type": "application/octet-stream",
+                     "browser_download_url": host + "/download/" + updateName, "uploader": {"login": "kyannon"}},
+                ] if args.update_asset else []) + [
                     {"name": other, "size": 5, "digest": "sha256:" + "2" * 64,
                      "browser_download_url": host + "/download/other"},
                 ],
             }
             return self.reply(200, json.dumps(rel, indent=1))
-        if self.path == "/download/" + name:
+        if self.path in ["/download/" + n for n in served]:
             self.send_response(200)
             self.send_header("Content-Type", "application/octet-stream")
             self.send_header("Content-Length", str(len(data)))
@@ -101,5 +114,5 @@ class H(BaseHTTPRequestHandler):
         self.reply(404, "{}")
 
 
-print(f"serving {name} ({len(data)} bytes) on {host}", flush=True)
+print(f"serving {' and '.join(served)} ({len(data)} bytes) on {host}", flush=True)
 ThreadingHTTPServer(("127.0.0.1", args.port), H).serve_forever()
