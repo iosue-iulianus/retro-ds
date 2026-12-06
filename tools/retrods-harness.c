@@ -196,7 +196,8 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 		Emu p = { 0 };
 		YiState st;
 		size_t wn = 0;
-		yi_state(emu_memory(a, EMU_MEM_WRAM, &wn), wn, &st);
+		const uint8_t* wr = emu_memory(a, EMU_MEM_WRAM, &wn);
+		yi_state(wr, wn, &st);
 		t0 = now_ms();
 		ok = emu_open(&p, romPath, path, false) && yi_run_panels(&p, st.file, yiPanels, &yiWorlds);
 		emu_close(&p);

@@ -91,14 +91,18 @@ static int mode_of(Emu* e) {
 	return emu_read16(e, 0x7E0118) & 0xFF;
 }
 /* from power on to the map: past "Nintendo presents", the title, the file
- * menu (file f) */
+ * menu (file f: the menu starts on the file the save says was played last,
+ * $707E7C, so the hidden copy's save is told it's f) */
 static bool to_map(Emu* e, int f) {
+	size_t sn = 0;
+	uint8_t* sr = emu_memory(e, EMU_MEM_SRAM, &sn);
+	if (!sr || sn < 0x8000) return false;
+	sr[0x7E7C] = (uint8_t) f, sr[0x7E7D] = 0;
 	wait(e, 400);
 	tap(e, K_START);
 	wait(e, 200);
 	tap(e, K_START);
 	wait(e, 200);
-	for (int i = 0; i < f; ++i) tap(e, K_RIGHT), wait(e, 8);
 	tap(e, K_A);
 	wait(e, 700);
 	return !emu_cancelled(e) && mode_of(e) == 0x22;
