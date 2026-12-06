@@ -291,194 +291,194 @@ static const char* const lang_de_f286[] = { "Men\303\274-Hinweis" };
 static const char* const lang_de_f287[] = { "Modifizierte ROM: Der zweite Bildschirm funktioniert eventuell nicht" };
 static const char* const lang_de_f288[] = { "Verschieben" };
 static const char* const lang_de_f289[] = { "Verschieben: Hoch / Runter oder dorthin tippen, dann A (oder erneut tippen). Der weiter unten in der Liste wird sp\303\244ter angewendet" };
-static const char* const lang_de_f290[] = { "Namen, Speichern, Logos" };
-static const char* const lang_de_f291[] = { "Neu" };
-static const char* const lang_de_f292[] = { "Keine RetroArch-Spielst\303\244nde hier" };
-static const char* const lang_de_f293[] = { "Keine Erfolge f\303\274r diese ROM (MD5 %s)" };
-static const char* const lang_de_f294[] = { "Keine Cheats gefunden (siehe Cheats im Wiki)" };
-static const char* const lang_de_f295[] = { "Noch kein Clip zum Speichern" };
-static const char* const lang_de_f296[] = { "Kein Controller gefunden" };
-static const char* const lang_de_f297[] = { "Kein Ordner gew\303\244hlt." };
-static const char* const lang_de_f298[] = { "Keine Ordner hierin" };
-static const char* const lang_de_f299[] = { "Kein Spiel hat eigene Einstellungen." };
-static const char* const lang_de_f300[] = { "Keine Spiele gefunden" };
-static const char* const lang_de_f301[] = { "Noch keine Patches hier" };
-static const char* const lang_de_f302[] = { "Noch kein Schnellstand gespeichert." };
-static const char* const lang_de_f303[] = { "Keine unterst\303\274tzten Spiele gefunden" };
-static const char* const lang_de_f304[] = { "Keine" };
-static const char* const lang_de_f305[] = { "Nicht mehr im Ordner: Er bleibt au\303\237en vor" };
-static const char* const lang_de_f306[] = { "Nicht fortgesetzt: Der automatische Spielstand von RetroArch stammt von einem anderen seiner SNES-Cores. Um Spielst\303\244nde zu teilen, stelle den SNES-Core von RetroArch auf bsnes." };
-static const char* const lang_de_f307[] = { "Nichts" };
-static const char* const lang_de_f308[] = { "Nichts zugewiesen" };
-static const char* const lang_de_f309[] = { "In Platz %d ist noch nichts gespeichert" };
-static const char* const lang_de_f310[] = { "Noch nichts zu melden." };
-static const char* const lang_de_f311[] = { "Nov" };
-static const char* const lang_de_f312[] = { "Jetzt" };
-static const char* const lang_de_f313[] = { "OK" };
-static const char* const lang_de_f314[] = { "Okt" };
-static const char* const lang_de_f315[] = { "Aus" };
-static const char* const lang_de_f316[] = { "Aus, solange ein Patch aktiv ist" };
-static const char* const lang_de_f317[] = { "Aus: Der linke Stick tut in Spielen nichts." };
-static const char* const lang_de_f318[] = { "Offline" };
-static const char* const lang_de_f319[] = { "An" };
-static const char* const lang_de_f320[] = { "Nur aktive Patches haben eine Reihenfolge, und dies ist der einzige" };
-static const char* const lang_de_f321[] = { "Men\303\274 \303\266ffnen" };
-static const char* const lang_de_f322[] = { "\303\226ffnet die eigene Seite des Rahmens, f\303\274r den, den das Spiel oder alle Spiele haben" };
-static const char* const lang_de_f323[] = { "Orange" };
-static const char* const lang_de_f324[] = { "Farbe des \303\244u\303\237eren Rahmens" };
-static const char* const lang_de_f325[] = { "Overlay-Stil: Eigene (in /overlays)" };
-static const char* const lang_de_f326[] = { "Overlay-Stil: Generiert" };
-static const char* const lang_de_f327[] = { "Overlay-Farben und Logo" };
-static const char* const lang_de_f328[] = { "Overlay-Stil" };
-static const char* const lang_de_f329[] = { "Overlays" };
-static const char* const lang_de_f330[] = { "Overlays sind aus" };
-static const char* const lang_de_f331[] = { "Overlays: Beide Bildschirme" };
-static const char* const lang_de_f332[] = { "Overlays: Unterer Bildschirm" };
-static const char* const lang_de_f333[] = { "Overlays: Aus" };
-static const char* const lang_de_f334[] = { "Overlays: Oberer Bildschirm" };
-static const char* const lang_de_f335[] = { "PM" };
-static const char* const lang_de_f336[] = { "PSX L2" };
-static const char* const lang_de_f337[] = { "PSX R2" };
-static const char* const lang_de_f338[] = { "Patch nicht angewendet: %s ist nicht lesbar" };
-static const char* const lang_de_f339[] = { "Patch nicht angewendet: %s ist f\303\274r eine andere ROM" };
-static const char* const lang_de_f340[] = { "Gepatcht, aber ein Patch wurde ausgelassen: siehe Patches im Spielmen\303\274" };
-static const char* const lang_de_f341[] = { "Gepatcht: Der zweite Bildschirm funktioniert eventuell nicht" };
-static const char* const lang_de_f342[] = { "Patches" };
-static const char* const lang_de_f343[] = { "Patches ge\303\244ndert" };
-static const char* const lang_de_f344[] = { "Patches seit dem Spielstart ge\303\244ndert" };
-static const char* const lang_de_f345[] = { "Patches ge\303\244ndert: Es geht dort weiter, wo du warst" };
-static const char* const lang_de_f346[] = { "Muster" };
-static const char* const lang_de_f347[] = { "Musterst\303\244rke" };
-static const char* const lang_de_f348[] = { "Pausiert" };
-static const char* const lang_de_f349[] = { "Leistung" };
-static const char* const lang_de_f350[] = { "Leistung: Das System entscheiden lassen" };
-static const char* const lang_de_f351[] = { "Leistung: Maximum" };
-static const char* const lang_de_f352[] = { "Rosa" };
-static const char* const lang_de_f353[] = { "Angeheftet: Die Leiste bleibt oben." };
-static const char* const lang_de_f354[] = { "Pixelgenau" };
-static const char* const lang_de_f355[] = { "Schlicht" };
-static const char* const lang_de_f356[] = { "Spielen" };
-static const char* const lang_de_f357[] = { "PlayStation-Ordner" };
-static const char* const lang_de_f358[] = { "Dieses Mal ohne Erfolge spielen" };
-static const char* const lang_de_f359[] = { "Spiel wird vorbereitet..." };
-static const char* const lang_de_f360[] = { "Dr\303\274cke %s" };
-static const char* const lang_de_f361[] = { "Dr\303\274cke A oder tippe zum Schlie\303\237en" };
-static const char* const lang_de_f362[] = { "Dr\303\274cke A zum Schlie\303\237en" };
-static const char* const lang_de_f363[] = { "Dr\303\274cke eine Taste" };
-static const char* const lang_de_f364[] = { "Lila" };
-static const char* const lang_de_f365[] = { "Bewege den Stick: Tasten z\303\244hlen hier nicht." };
-static const char* const lang_de_f366[] = { "Lege .ips-, .ups-, .bps- oder .xdelta-Dateien in %s ab" };
-static const char* const lang_de_f367[] = { "Schnell laden" };
-static const char* const lang_de_f368[] = { "Schnell speichern" };
-static const char* const lang_de_f369[] = { "Beenden" };
-static const char* const lang_de_f370[] = { "R1-Taste" };
-static const char* const lang_de_f371[] = { "R2-Taste" };
-static const char* const lang_de_f372[] = { "RetroAchievements ist aus" };
-static const char* const lang_de_f373[] = { "Erh\303\266he es, wenn der Ton knackt." };
-static const char* const lang_de_f374[] = { "Rot" };
-static const char* const lang_de_f375[] = { "Rote, gr\303\274ne und blaue Streifen, sanft: f\303\274r dunkle Bildschirme" };
-static const char* const lang_de_f376[] = { "Rote, gr\303\274ne und blaue Streifen, kr\303\244ftig: f\303\274r helle Bildschirme" };
-static const char* const lang_de_f377[] = { "Zur\303\274cksetzen" };
-static const char* const lang_de_f378[] = { "Rahmen zur\303\274cksetzen" };
-static const char* const lang_de_f379[] = { "Einstellungen auf Standard zur\303\274cksetzen" };
-static const char* const lang_de_f380[] = { "Neustart" };
-static const char* const lang_de_f381[] = { "Spiel neu starten" };
-static const char* const lang_de_f382[] = { "Starte ab der obersten Zeile neu, um damit zu spielen (oder er wird ab dem n\303\244chsten Start verwendet)" };
-static const char* const lang_de_f383[] = { "Starte ab der obersten Zeile neu, um mit dieser Reihenfolge zu spielen" };
-static const char* const lang_de_f384[] = { "Fortsetzen" };
-static const char* const lang_de_f385[] = { "Fortgesetzt. Tippe oder dr\303\274cke HOME f\303\274r das Men\303\274" };
-static const char* const lang_de_f386[] = { "RetroAchievements couldn't start" };
-static const char* const lang_de_f387[] = { "RetroAchievements konnte nicht gestartet werden" };
-static const char* const lang_de_f388[] = { "RetroAchievements erlaubt keine gepatchten Spiele" };
-static const char* const lang_de_f389[] = { "RetroAchievements: Aus" };
-static const char* const lang_de_f390[] = { "RetroAchievements: Anmelden" };
-static const char* const lang_de_f391[] = { "RetroAchievements: Abmelden" };
-static const char* const lang_de_f392[] = { "RetroAchievements: Anmeldung l\303\244uft..." };
-static const char* const lang_de_f393[] = { "Spielstandordner von RetroArch" };
-static const char* const lang_de_f394[] = { "Die Einstellungen von RetroArch wurden hier nicht gefunden: W\303\244hle den Ordner, in dem es seine Spielst\303\244nde ablegt." };
-static const char* const lang_de_f395[] = { "Die Einstellungen von RetroArch wurden nicht gefunden, daher geh\303\266ren die Pl\303\244tze 0-9 und der automatische Spielstand wieder RetroDS." };
-static const char* const lang_de_f396[] = { "Der Spielstandordner von RetroArch wird wieder aus seinen Einstellungen ermittelt: %s." };
-static const char* const lang_de_f397[] = { "RetroDS-Logo: Ausblenden" };
-static const char* const lang_de_f398[] = { "RetroDS-Logo: Anzeigen" };
-static const char* const lang_de_f399[] = { "RetroDS-Einstellungen" };
-static const char* const lang_de_f400[] = { "RetroDS kann dort keine Dateien speichern: Erlaube ihm in den Android-Einstellungen den Zugriff auf alle Dateien oder w\303\244hle einen anderen Ordner." };
-static const char* const lang_de_f401[] = { "RetroDS zeichnet den zweiten Bildschirm dieses Spiels passend" };
-static const char* const lang_de_f402[] = { "RetroDS in ES-DE: Aus" };
-static const char* const lang_de_f403[] = { "RetroDS in ES-DE: An" };
-static const char* const lang_de_f404[] = { "RetroDS ist jetzt der Emulator von ES-DE f\303\274r Game-Boy-Advance-Spiele. Beende ES-DE und \303\266ffne es erneut, um es zu sehen." };
-static const char* const lang_de_f405[] = { "RetroDS ist nicht mehr in der Emulatorliste von ES-DE. Beende ES-DE und \303\266ffne es erneut, um es zu sehen." };
-static const char* const lang_de_f406[] = { "RetroDS v%s ist erschienen (das hier ist v%s). W\303\244hle \342\200\236Jetzt aktualisieren\342\200\234, um es herunterzuladen (%.1f MB) und zu installieren: Android bittet um Best\303\244tigung. Deine Spiele, Spielst\303\244nde und Einstellungen bleiben erhalten." };
-static const char* const lang_de_f407[] = { "RetroDS v%s ist erschienen (das hier ist v%s). W\303\244hle \342\200\236Jetzt aktualisieren\342\200\234, um es herunterzuladen (%.1f MB) und damit neu zu starten; Spiele, Spielst\303\244nde und Einstellungen bleiben erhalten." };
-static const char* const lang_de_f408[] = { "Die Dateien von RetroDS liegen schon dort." };
-static const char* const lang_de_f409[] = { "Die Dateien von RetroDS wandern beim n\303\244chsten Start nach %s: Beende RetroDS und \303\266ffne es erneut." };
-static const char* const lang_de_f410[] = { "Die eigenen Dateien von RetroDS (Spielst\303\244nde, Einstellungen, Cheats, Overlays) liegen in %s und ziehen beim n\303\244chsten Start nach %s um." };
-static const char* const lang_de_f411[] = { "Die eigenen Dateien von RetroDS (Spielst\303\244nde, Einstellungen, Cheats, Overlays) liegen in %s." };
-static const char* const lang_de_f412[] = { "Zur\303\274ckspulen" };
-static const char* const lang_de_f413[] = { "L\303\244nge des Zur\303\274ckspulens" };
-static const char* const lang_de_f414[] = { "Zur\303\274ckspulen, Vorspulen" };
-static const char* const lang_de_f415[] = { "Zur\303\274ckspulen: Aus" };
-static const char* const lang_de_f416[] = { "Zur\303\274ckspulen: An" };
-static const char* const lang_de_f417[] = { "Zur\303\274ckspulen..." };
-static const char* const lang_de_f418[] = { "Rechts" };
-static const char* const lang_de_f419[] = { "Rechte Taste" };
-static const char* const lang_de_f420[] = { "Romhack: %s%s" };
-static const char* const lang_de_f421[] = { "Romhack: %s%s, ungetestet" };
-static const char* const lang_de_f422[] = { "Drehung: Automatisch" };
-static const char* const lang_de_f423[] = { "Drehung: Querformat" };
-static const char* const lang_de_f424[] = { "Drehung: Hochformat" };
-static const char* const lang_de_f425[] = { "L\303\244uft mit der Rate des Displays: kein kleines regelm\303\244\303\237iges Ruckeln." };
-static const char* const lang_de_f426[] = { "Laufanzeige" };
-static const char* const lang_de_f427[] = { "SNES" };
-static const char* const lang_de_f428[] = { "SNES A / PSX \342\227\213" };
-static const char* const lang_de_f429[] = { "SNES B / PSX \342\234\225" };
-static const char* const lang_de_f430[] = { "SNES L / PSX L1" };
-static const char* const lang_de_f431[] = { "SNES R / PSX R1" };
-static const char* const lang_de_f432[] = { "SNES X / PSX \342\226\263" };
-static const char* const lang_de_f433[] = { "SNES Y / PSX \342\226\241" };
-static const char* const lang_de_f434[] = { "Wieder wie bei allen Spielen" };
-static const char* const lang_de_f435[] = { "Behalten (B)" };
-static const char* const lang_de_f436[] = { "Clip speichern" };
-static const char* const lang_de_f437[] = { "\342\200\236Clip speichern\342\200\234 beh\303\244lt so viel vom gerade Gespielten, beide Bildschirme mit Ton, in Pictures/RetroDS." };
-static const char* const lang_de_f438[] = { "Spielstand speichern" };
-static const char* const lang_de_f439[] = { "Spielstand %d speichern" };
-static const char* const lang_de_f440[] = { "Spielst\303\244nde: Eigene von RetroDS" };
-static const char* const lang_de_f441[] = { "Spielst\303\244nde: Mit RetroArch geteilt" };
-static const char* const lang_de_f442[] = { "Speichern fehlgeschlagen" };
-static const char* const lang_de_f443[] = { "Speichern fehlgeschlagen." };
-static const char* const lang_de_f444[] = { "Speicherdateien: .sav" };
-static const char* const lang_de_f445[] = { "Speicherdateien: .srm (von RetroArch)" };
-static const char* const lang_de_f446[] = { "Beim Beenden speichern: Aus" };
-static const char* const lang_de_f447[] = { "Beim Beenden speichern: An" };
-static const char* const lang_de_f448[] = { "Beim Beenden speichern" };
-static const char* const lang_de_f449[] = { "Von einem anderen Emulator gespeichert: Kann nicht geladen werden" };
-static const char* const lang_de_f450[] = { "F\303\274r alle Spiele gespeichert" };
-static const char* const lang_de_f451[] = { "F\303\274r dieses Spiel gespeichert" };
-static const char* const lang_de_f452[] = { "Gespeichert f\303\274r den Fall, dass ein Patch aktiv ist" };
-static const char* const lang_de_f453[] = { "Spielst\303\244nde werden neben den Spielen gespeichert." };
-static const char* const lang_de_f454[] = { "Spielst\303\244nde werden dort gespeichert." };
-static const char* const lang_de_f455[] = { "Clip wird gespeichert..." };
-static const char* const lang_de_f456[] = { "Skalierung: 4:3" };
-static const char* const lang_de_f457[] = { "Skalierung: Pixelgenau" };
-static const char* const lang_de_f458[] = { "Scanlines" };
-static const char* const lang_de_f459[] = { "Screenshot gel\303\266scht" };
-static const char* const lang_de_f460[] = { "Screenshot fehlgeschlagen" };
-static const char* const lang_de_f461[] = { "Screenshot gespeichert" };
-static const char* const lang_de_f462[] = { "Meer" };
-static const char* const lang_de_f463[] = { "Hintergrund des zweiten Bildschirms" };
-static const char* const lang_de_f464[] = { "Felder des zweiten Bildschirms" };
-static const char* const lang_de_f465[] = { "Skalierung des zweiten Bildschirms" };
-static const char* const lang_de_f466[] = { "Select" };
-static const char* const lang_de_f467[] = { "Select oder Start erreichen das Spiel weiterhin, wenn sie allein gedr\303\274ckt werden, L3 \303\266ffnet weiterhin das Men\303\274" };
-static const char* const lang_de_f468[] = { "Sep" };
-static const char* const lang_de_f469[] = { "Eigener Batteriespeicher" };
-static const char* const lang_de_f470[] = { "Eigene Spielst\303\244nde" };
-static const char* const lang_de_f471[] = { "Vorerst gesetzt, aber %s konnte nicht geschrieben werden." };
-static const char* const lang_de_f472[] = { "Auf Maximum setzen" };
-static const char* const lang_de_f473[] = { "Legt die Kurzbefehle fest: die Hotkey-Taste zusammen mit einer anderen gehalten." };
-static const char* const lang_de_f474[] = { "Legt fest, was jede Taste dieses Ger\303\244ts tut." };
-static const char* const lang_de_f475[] = { "Einstellungen" };
-static const char* const lang_de_f476[] = { "Die Einstellungen sind wieder auf Standard." };
-static const char* const lang_de_f477[] = { "Shader" };
+static const char* const lang_de_f290[] = { "Neu" };
+static const char* const lang_de_f291[] = { "Keine RetroArch-Spielst\303\244nde hier" };
+static const char* const lang_de_f292[] = { "Keine Erfolge f\303\274r diese ROM (MD5 %s)" };
+static const char* const lang_de_f293[] = { "Keine Cheats gefunden (siehe Cheats im Wiki)" };
+static const char* const lang_de_f294[] = { "Noch kein Clip zum Speichern" };
+static const char* const lang_de_f295[] = { "Kein Controller gefunden" };
+static const char* const lang_de_f296[] = { "Kein Ordner gew\303\244hlt." };
+static const char* const lang_de_f297[] = { "Keine Ordner hierin" };
+static const char* const lang_de_f298[] = { "Kein Spiel hat eigene Einstellungen." };
+static const char* const lang_de_f299[] = { "Keine Spiele gefunden" };
+static const char* const lang_de_f300[] = { "Noch keine Patches hier" };
+static const char* const lang_de_f301[] = { "Noch kein Schnellstand gespeichert." };
+static const char* const lang_de_f302[] = { "Keine unterst\303\274tzten Spiele gefunden" };
+static const char* const lang_de_f303[] = { "Keine" };
+static const char* const lang_de_f304[] = { "Nicht mehr im Ordner: Er bleibt au\303\237en vor" };
+static const char* const lang_de_f305[] = { "Nicht fortgesetzt: Der automatische Spielstand von RetroArch stammt von einem anderen seiner SNES-Cores. Um Spielst\303\244nde zu teilen, stelle den SNES-Core von RetroArch auf bsnes." };
+static const char* const lang_de_f306[] = { "Nichts" };
+static const char* const lang_de_f307[] = { "Nichts zugewiesen" };
+static const char* const lang_de_f308[] = { "In Platz %d ist noch nichts gespeichert" };
+static const char* const lang_de_f309[] = { "Noch nichts zu melden." };
+static const char* const lang_de_f310[] = { "Nov" };
+static const char* const lang_de_f311[] = { "Jetzt" };
+static const char* const lang_de_f312[] = { "OK" };
+static const char* const lang_de_f313[] = { "Okt" };
+static const char* const lang_de_f314[] = { "Aus" };
+static const char* const lang_de_f315[] = { "Aus, solange ein Patch aktiv ist" };
+static const char* const lang_de_f316[] = { "Aus: Der linke Stick tut in Spielen nichts." };
+static const char* const lang_de_f317[] = { "Offline" };
+static const char* const lang_de_f318[] = { "An" };
+static const char* const lang_de_f319[] = { "Nur aktive Patches haben eine Reihenfolge, und dies ist der einzige" };
+static const char* const lang_de_f320[] = { "Men\303\274 \303\266ffnen" };
+static const char* const lang_de_f321[] = { "\303\226ffnet die eigene Seite des Rahmens, f\303\274r den, den das Spiel oder alle Spiele haben" };
+static const char* const lang_de_f322[] = { "Orange" };
+static const char* const lang_de_f323[] = { "Farbe des \303\244u\303\237eren Rahmens" };
+static const char* const lang_de_f324[] = { "Overlay-Stil: Eigene (in /overlays)" };
+static const char* const lang_de_f325[] = { "Overlay-Stil: Generiert" };
+static const char* const lang_de_f326[] = { "Overlay-Farben und Logo" };
+static const char* const lang_de_f327[] = { "Overlay-Stil" };
+static const char* const lang_de_f328[] = { "Overlays" };
+static const char* const lang_de_f329[] = { "Overlays sind aus" };
+static const char* const lang_de_f330[] = { "Overlays: Beide Bildschirme" };
+static const char* const lang_de_f331[] = { "Overlays: Unterer Bildschirm" };
+static const char* const lang_de_f332[] = { "Overlays: Aus" };
+static const char* const lang_de_f333[] = { "Overlays: Oberer Bildschirm" };
+static const char* const lang_de_f334[] = { "PM" };
+static const char* const lang_de_f335[] = { "PSX L2" };
+static const char* const lang_de_f336[] = { "PSX R2" };
+static const char* const lang_de_f337[] = { "Patch nicht angewendet: %s ist nicht lesbar" };
+static const char* const lang_de_f338[] = { "Patch nicht angewendet: %s ist f\303\274r eine andere ROM" };
+static const char* const lang_de_f339[] = { "Gepatcht, aber ein Patch wurde ausgelassen: siehe Patches im Spielmen\303\274" };
+static const char* const lang_de_f340[] = { "Gepatcht: Der zweite Bildschirm funktioniert eventuell nicht" };
+static const char* const lang_de_f341[] = { "Patches" };
+static const char* const lang_de_f342[] = { "Patches ge\303\244ndert" };
+static const char* const lang_de_f343[] = { "Patches seit dem Spielstart ge\303\244ndert" };
+static const char* const lang_de_f344[] = { "Patches ge\303\244ndert: Es geht dort weiter, wo du warst" };
+static const char* const lang_de_f345[] = { "Muster" };
+static const char* const lang_de_f346[] = { "Musterst\303\244rke" };
+static const char* const lang_de_f347[] = { "Pausiert" };
+static const char* const lang_de_f348[] = { "Leistung" };
+static const char* const lang_de_f349[] = { "Leistung: Das System entscheiden lassen" };
+static const char* const lang_de_f350[] = { "Leistung: Maximum" };
+static const char* const lang_de_f351[] = { "Rosa" };
+static const char* const lang_de_f352[] = { "Angeheftet: Die Leiste bleibt oben." };
+static const char* const lang_de_f353[] = { "Pixelgenau" };
+static const char* const lang_de_f354[] = { "Schlicht" };
+static const char* const lang_de_f355[] = { "Spielen" };
+static const char* const lang_de_f356[] = { "PlayStation-Ordner" };
+static const char* const lang_de_f357[] = { "Dieses Mal ohne Erfolge spielen" };
+static const char* const lang_de_f358[] = { "Spiel wird vorbereitet..." };
+static const char* const lang_de_f359[] = { "Dr\303\274cke %s" };
+static const char* const lang_de_f360[] = { "Dr\303\274cke A oder tippe zum Schlie\303\237en" };
+static const char* const lang_de_f361[] = { "Dr\303\274cke A zum Schlie\303\237en" };
+static const char* const lang_de_f362[] = { "Dr\303\274cke eine Taste" };
+static const char* const lang_de_f363[] = { "Lila" };
+static const char* const lang_de_f364[] = { "Bewege den Stick: Tasten z\303\244hlen hier nicht." };
+static const char* const lang_de_f365[] = { "Lege .ips-, .ups-, .bps- oder .xdelta-Dateien in %s ab" };
+static const char* const lang_de_f366[] = { "Schnell laden" };
+static const char* const lang_de_f367[] = { "Schnell speichern" };
+static const char* const lang_de_f368[] = { "Beenden" };
+static const char* const lang_de_f369[] = { "R1-Taste" };
+static const char* const lang_de_f370[] = { "R2-Taste" };
+static const char* const lang_de_f371[] = { "RetroAchievements ist aus" };
+static const char* const lang_de_f372[] = { "Erh\303\266he es, wenn der Ton knackt." };
+static const char* const lang_de_f373[] = { "Rot" };
+static const char* const lang_de_f374[] = { "Rote, gr\303\274ne und blaue Streifen, sanft: f\303\274r dunkle Bildschirme" };
+static const char* const lang_de_f375[] = { "Rote, gr\303\274ne und blaue Streifen, kr\303\244ftig: f\303\274r helle Bildschirme" };
+static const char* const lang_de_f376[] = { "Zur\303\274cksetzen" };
+static const char* const lang_de_f377[] = { "Rahmen zur\303\274cksetzen" };
+static const char* const lang_de_f378[] = { "Einstellungen auf Standard zur\303\274cksetzen" };
+static const char* const lang_de_f379[] = { "Neustart" };
+static const char* const lang_de_f380[] = { "Spiel neu starten" };
+static const char* const lang_de_f381[] = { "Starte ab der obersten Zeile neu, um damit zu spielen (oder er wird ab dem n\303\244chsten Start verwendet)" };
+static const char* const lang_de_f382[] = { "Starte ab der obersten Zeile neu, um mit dieser Reihenfolge zu spielen" };
+static const char* const lang_de_f383[] = { "Fortsetzen" };
+static const char* const lang_de_f384[] = { "Fortgesetzt. Tippe oder dr\303\274cke HOME f\303\274r das Men\303\274" };
+static const char* const lang_de_f385[] = { "RetroAchievements couldn't start" };
+static const char* const lang_de_f386[] = { "RetroAchievements konnte nicht gestartet werden" };
+static const char* const lang_de_f387[] = { "RetroAchievements erlaubt keine gepatchten Spiele" };
+static const char* const lang_de_f388[] = { "RetroAchievements: Aus" };
+static const char* const lang_de_f389[] = { "RetroAchievements: Anmelden" };
+static const char* const lang_de_f390[] = { "RetroAchievements: Abmelden" };
+static const char* const lang_de_f391[] = { "RetroAchievements: Anmeldung l\303\244uft..." };
+static const char* const lang_de_f392[] = { "Spielstandordner von RetroArch" };
+static const char* const lang_de_f393[] = { "Die Einstellungen von RetroArch wurden hier nicht gefunden: W\303\244hle den Ordner, in dem es seine Spielst\303\244nde ablegt." };
+static const char* const lang_de_f394[] = { "Die Einstellungen von RetroArch wurden nicht gefunden, daher geh\303\266ren die Pl\303\244tze 0-9 und der automatische Spielstand wieder RetroDS." };
+static const char* const lang_de_f395[] = { "Der Spielstandordner von RetroArch wird wieder aus seinen Einstellungen ermittelt: %s." };
+static const char* const lang_de_f396[] = { "RetroDS-Logo: Ausblenden" };
+static const char* const lang_de_f397[] = { "RetroDS-Logo: Anzeigen" };
+static const char* const lang_de_f398[] = { "RetroDS-Einstellungen" };
+static const char* const lang_de_f399[] = { "RetroDS kann dort keine Dateien speichern: Erlaube ihm in den Android-Einstellungen den Zugriff auf alle Dateien oder w\303\244hle einen anderen Ordner." };
+static const char* const lang_de_f400[] = { "RetroDS zeichnet den zweiten Bildschirm dieses Spiels passend" };
+static const char* const lang_de_f401[] = { "RetroDS in ES-DE: Aus" };
+static const char* const lang_de_f402[] = { "RetroDS in ES-DE: An" };
+static const char* const lang_de_f403[] = { "RetroDS ist jetzt der Emulator von ES-DE f\303\274r Game-Boy-Advance-Spiele. Beende ES-DE und \303\266ffne es erneut, um es zu sehen." };
+static const char* const lang_de_f404[] = { "RetroDS ist nicht mehr in der Emulatorliste von ES-DE. Beende ES-DE und \303\266ffne es erneut, um es zu sehen." };
+static const char* const lang_de_f405[] = { "RetroDS v%s ist erschienen (das hier ist v%s). W\303\244hle \342\200\236Jetzt aktualisieren\342\200\234, um es herunterzuladen (%.1f MB) und zu installieren: Android bittet um Best\303\244tigung. Deine Spiele, Spielst\303\244nde und Einstellungen bleiben erhalten." };
+static const char* const lang_de_f406[] = { "RetroDS v%s ist erschienen (das hier ist v%s). W\303\244hle \342\200\236Jetzt aktualisieren\342\200\234, um es herunterzuladen (%.1f MB) und damit neu zu starten; Spiele, Spielst\303\244nde und Einstellungen bleiben erhalten." };
+static const char* const lang_de_f407[] = { "Die Dateien von RetroDS liegen schon dort." };
+static const char* const lang_de_f408[] = { "Die Dateien von RetroDS wandern beim n\303\244chsten Start nach %s: Beende RetroDS und \303\266ffne es erneut." };
+static const char* const lang_de_f409[] = { "Die eigenen Dateien von RetroDS (Spielst\303\244nde, Einstellungen, Cheats, Overlays) liegen in %s und ziehen beim n\303\244chsten Start nach %s um." };
+static const char* const lang_de_f410[] = { "Die eigenen Dateien von RetroDS (Spielst\303\244nde, Einstellungen, Cheats, Overlays) liegen in %s." };
+static const char* const lang_de_f411[] = { "Zur\303\274ckspulen" };
+static const char* const lang_de_f412[] = { "L\303\244nge des Zur\303\274ckspulens" };
+static const char* const lang_de_f413[] = { "Zur\303\274ckspulen, Vorspulen" };
+static const char* const lang_de_f414[] = { "Zur\303\274ckspulen: Aus" };
+static const char* const lang_de_f415[] = { "Zur\303\274ckspulen: An" };
+static const char* const lang_de_f416[] = { "Zur\303\274ckspulen..." };
+static const char* const lang_de_f417[] = { "Rechts" };
+static const char* const lang_de_f418[] = { "Rechte Taste" };
+static const char* const lang_de_f419[] = { "Romhack: %s%s" };
+static const char* const lang_de_f420[] = { "Romhack: %s%s, ungetestet" };
+static const char* const lang_de_f421[] = { "Drehung: Automatisch" };
+static const char* const lang_de_f422[] = { "Drehung: Querformat" };
+static const char* const lang_de_f423[] = { "Drehung: Hochformat" };
+static const char* const lang_de_f424[] = { "L\303\244uft mit der Rate des Displays: kein kleines regelm\303\244\303\237iges Ruckeln." };
+static const char* const lang_de_f425[] = { "Laufanzeige" };
+static const char* const lang_de_f426[] = { "SNES" };
+static const char* const lang_de_f427[] = { "SNES A / PSX \342\227\213" };
+static const char* const lang_de_f428[] = { "SNES B / PSX \342\234\225" };
+static const char* const lang_de_f429[] = { "SNES L / PSX L1" };
+static const char* const lang_de_f430[] = { "SNES R / PSX R1" };
+static const char* const lang_de_f431[] = { "SNES X / PSX \342\226\263" };
+static const char* const lang_de_f432[] = { "SNES Y / PSX \342\226\241" };
+static const char* const lang_de_f433[] = { "Wieder wie bei allen Spielen" };
+static const char* const lang_de_f434[] = { "Behalten (B)" };
+static const char* const lang_de_f435[] = { "Clip speichern" };
+static const char* const lang_de_f436[] = { "\342\200\236Clip speichern\342\200\234 beh\303\244lt so viel vom gerade Gespielten, beide Bildschirme mit Ton, in Pictures/RetroDS." };
+static const char* const lang_de_f437[] = { "Spielstand speichern" };
+static const char* const lang_de_f438[] = { "Spielstand %d speichern" };
+static const char* const lang_de_f439[] = { "Spielst\303\244nde: Eigene von RetroDS" };
+static const char* const lang_de_f440[] = { "Spielst\303\244nde: Mit RetroArch geteilt" };
+static const char* const lang_de_f441[] = { "Speichern fehlgeschlagen" };
+static const char* const lang_de_f442[] = { "Speichern fehlgeschlagen." };
+static const char* const lang_de_f443[] = { "Speicherdateien: .sav" };
+static const char* const lang_de_f444[] = { "Speicherdateien: .srm (von RetroArch)" };
+static const char* const lang_de_f445[] = { "Beim Beenden speichern: Aus" };
+static const char* const lang_de_f446[] = { "Beim Beenden speichern: An" };
+static const char* const lang_de_f447[] = { "Beim Beenden speichern" };
+static const char* const lang_de_f448[] = { "Von einem anderen Emulator gespeichert: Kann nicht geladen werden" };
+static const char* const lang_de_f449[] = { "F\303\274r alle Spiele gespeichert" };
+static const char* const lang_de_f450[] = { "F\303\274r dieses Spiel gespeichert" };
+static const char* const lang_de_f451[] = { "Gespeichert f\303\274r den Fall, dass ein Patch aktiv ist" };
+static const char* const lang_de_f452[] = { "Spielst\303\244nde werden neben den Spielen gespeichert." };
+static const char* const lang_de_f453[] = { "Spielst\303\244nde werden dort gespeichert." };
+static const char* const lang_de_f454[] = { "Clip wird gespeichert..." };
+static const char* const lang_de_f455[] = { "Skalierung: 4:3" };
+static const char* const lang_de_f456[] = { "Skalierung: Pixelgenau" };
+static const char* const lang_de_f457[] = { "Scanlines" };
+static const char* const lang_de_f458[] = { "Screenshot gel\303\266scht" };
+static const char* const lang_de_f459[] = { "Screenshot fehlgeschlagen" };
+static const char* const lang_de_f460[] = { "Screenshot gespeichert" };
+static const char* const lang_de_f461[] = { "Meer" };
+static const char* const lang_de_f462[] = { "Hintergrund des zweiten Bildschirms" };
+static const char* const lang_de_f463[] = { "Felder des zweiten Bildschirms" };
+static const char* const lang_de_f464[] = { "Skalierung des zweiten Bildschirms" };
+static const char* const lang_de_f465[] = { "Select" };
+static const char* const lang_de_f466[] = { "Select oder Start erreichen das Spiel weiterhin, wenn sie allein gedr\303\274ckt werden, L3 \303\266ffnet weiterhin das Men\303\274" };
+static const char* const lang_de_f467[] = { "Sep" };
+static const char* const lang_de_f468[] = { "Eigener Batteriespeicher" };
+static const char* const lang_de_f469[] = { "Eigene Spielst\303\244nde" };
+static const char* const lang_de_f470[] = { "Vorerst gesetzt, aber %s konnte nicht geschrieben werden." };
+static const char* const lang_de_f471[] = { "Auf Maximum setzen" };
+static const char* const lang_de_f472[] = { "Legt die Kurzbefehle fest: die Hotkey-Taste zusammen mit einer anderen gehalten." };
+static const char* const lang_de_f473[] = { "Legt fest, was jede Taste dieses Ger\303\244ts tut." };
+static const char* const lang_de_f474[] = { "Einstellungen" };
+static const char* const lang_de_f475[] = { "Die Einstellungen sind wieder auf Standard." };
+static const char* const lang_de_f476[] = { "Shader" };
+static const char* const lang_de_f477[] = { "Shader, Overlays, Design, Farbe" };
 static const char* const lang_de_f478[] = { "Shader: LCD-Gitter" };
 static const char* const lang_de_f479[] = { "Shader: Aus" };
 static const char* const lang_de_f480[] = { "Shader: Scanlines" };
@@ -948,194 +948,194 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Modified ROM: the second screen may not work", lang_de_f287, 1 },
 	{ "Move", lang_de_f288, 1 },
 	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_de_f289, 1 },
-	{ "Names, saving, logos", lang_de_f290, 1 },
-	{ "New", lang_de_f291, 1 },
-	{ "No RetroArch states here", lang_de_f292, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_de_f293, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_de_f294, 1 },
-	{ "No clip to save yet", lang_de_f295, 1 },
-	{ "No controller found", lang_de_f296, 1 },
-	{ "No folder chosen.", lang_de_f297, 1 },
-	{ "No folders in this one", lang_de_f298, 1 },
-	{ "No game has settings of its own.", lang_de_f299, 1 },
-	{ "No games found", lang_de_f300, 1 },
-	{ "No patches here yet", lang_de_f301, 1 },
-	{ "No quick state saved yet.", lang_de_f302, 1 },
-	{ "No supported games found", lang_de_f303, 1 },
-	{ "None", lang_de_f304, 1 },
-	{ "Not in the folder any more: it's left out", lang_de_f305, 1 },
-	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_de_f306, 1 },
-	{ "Nothing", lang_de_f307, 1 },
-	{ "Nothing mapped", lang_de_f308, 1 },
-	{ "Nothing saved in slot %d yet", lang_de_f309, 1 },
-	{ "Nothing to report yet.", lang_de_f310, 1 },
-	{ "Nov", lang_de_f311, 1 },
-	{ "Now", lang_de_f312, 1 },
-	{ "OK", lang_de_f313, 1 },
-	{ "Oct", lang_de_f314, 1 },
-	{ "Off", lang_de_f315, 1 },
-	{ "Off while a patch is on", lang_de_f316, 1 },
-	{ "Off: the left stick does nothing in games.", lang_de_f317, 1 },
-	{ "Offline", lang_de_f318, 1 },
-	{ "On", lang_de_f319, 1 },
-	{ "Only patches that are on have an order, and this is the only one", lang_de_f320, 1 },
-	{ "Open the menu", lang_de_f321, 1 },
-	{ "Opens the bezel's own page, for whichever the game or all games have", lang_de_f322, 1 },
-	{ "Orange", lang_de_f323, 1 },
-	{ "Outer Bezel Color", lang_de_f324, 1 },
-	{ "Overlay Style: Custom (in /overlays)", lang_de_f325, 1 },
-	{ "Overlay Style: Generated", lang_de_f326, 1 },
-	{ "Overlay colors and logo", lang_de_f327, 1 },
-	{ "Overlay style", lang_de_f328, 1 },
-	{ "Overlays", lang_de_f329, 1 },
-	{ "Overlays are off", lang_de_f330, 1 },
-	{ "Overlays: Both Screens", lang_de_f331, 1 },
-	{ "Overlays: Bottom Screen", lang_de_f332, 1 },
-	{ "Overlays: Off", lang_de_f333, 1 },
-	{ "Overlays: Top Screen", lang_de_f334, 1 },
-	{ "PM", lang_de_f335, 1 },
-	{ "PSX L2", lang_de_f336, 1 },
-	{ "PSX R2", lang_de_f337, 1 },
-	{ "Patch not applied: %s can't be read", lang_de_f338, 1 },
-	{ "Patch not applied: %s is for another ROM", lang_de_f339, 1 },
-	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_de_f340, 1 },
-	{ "Patched: the second screen may not work", lang_de_f341, 1 },
-	{ "Patches", lang_de_f342, 1 },
-	{ "Patches changed", lang_de_f343, 1 },
-	{ "Patches changed since the game started", lang_de_f344, 1 },
-	{ "Patches changed: carrying on from where you were", lang_de_f345, 1 },
-	{ "Pattern", lang_de_f346, 1 },
-	{ "Pattern strength", lang_de_f347, 1 },
-	{ "Paused", lang_de_f348, 1 },
-	{ "Performance", lang_de_f349, 1 },
-	{ "Performance: Let the System Decide", lang_de_f350, 1 },
-	{ "Performance: Set to Max", lang_de_f351, 1 },
-	{ "Pink", lang_de_f352, 1 },
-	{ "Pinned: the bar stays up.", lang_de_f353, 1 },
-	{ "Pixel Perfect", lang_de_f354, 1 },
-	{ "Plain", lang_de_f355, 1 },
-	{ "Play", lang_de_f356, 1 },
-	{ "PlayStation folder", lang_de_f357, 1 },
-	{ "Playing without achievements this time", lang_de_f358, 1 },
-	{ "Preparing the game...", lang_de_f359, 1 },
-	{ "Press %s", lang_de_f360, 1 },
-	{ "Press A or tap to close", lang_de_f361, 1 },
-	{ "Press A to close", lang_de_f362, 1 },
-	{ "Press a button", lang_de_f363, 1 },
-	{ "Purple", lang_de_f364, 1 },
-	{ "Push the stick: buttons don't count for this one.", lang_de_f365, 1 },
-	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_de_f366, 1 },
-	{ "Quick load state", lang_de_f367, 1 },
-	{ "Quick save state", lang_de_f368, 1 },
-	{ "Quit", lang_de_f369, 1 },
-	{ "R1 button", lang_de_f370, 1 },
-	{ "R2 button", lang_de_f371, 1 },
-	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_de_f372, 1 },
-	{ "Raise it if the sound crackles.", lang_de_f373, 1 },
-	{ "Red", lang_de_f374, 1 },
-	{ "Red, green and blue stripes, gentle: for dim screens", lang_de_f375, 1 },
-	{ "Red, green and blue stripes, strong: for bright screens", lang_de_f376, 1 },
-	{ "Reset", lang_de_f377, 1 },
-	{ "Reset Bezels", lang_de_f378, 1 },
-	{ "Reset settings to defaults", lang_de_f379, 1 },
-	{ "Restart", lang_de_f380, 1 },
-	{ "Restart Game", lang_de_f381, 1 },
-	{ "Restart from the top row to play with it (or it's used from the next start)", lang_de_f382, 1 },
-	{ "Restart from the top row to play with this order", lang_de_f383, 1 },
-	{ "Resume", lang_de_f384, 1 },
-	{ "Resumed. Tap or HOME for the menu", lang_de_f385, 1 },
-	{ "RetroAchievements couldn't start", lang_de_f386, 1 },
-	{ "RetroAchievements doesn't allow patched games", lang_de_f387, 1 },
-	{ "RetroAchievements is off", lang_de_f388, 1 },
-	{ "RetroAchievements: Off", lang_de_f389, 1 },
-	{ "RetroAchievements: Sign In", lang_de_f390, 1 },
-	{ "RetroAchievements: Sign Out", lang_de_f391, 1 },
-	{ "RetroAchievements: Signing In...", lang_de_f392, 1 },
-	{ "RetroArch's State Folder", lang_de_f393, 1 },
-	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_de_f394, 1 },
-	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_de_f395, 1 },
-	{ "RetroArch's state folder is found from its settings again: %s.", lang_de_f396, 1 },
-	{ "RetroDS Logo: Hide", lang_de_f397, 1 },
-	{ "RetroDS Logo: Show", lang_de_f398, 1 },
-	{ "RetroDS Settings", lang_de_f399, 1 },
-	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_de_f400, 1 },
-	{ "RetroDS draws this game's second screen to fit", lang_de_f401, 1 },
-	{ "RetroDS in ES-DE: Off", lang_de_f402, 1 },
-	{ "RetroDS in ES-DE: On", lang_de_f403, 1 },
-	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_de_f404, 1 },
-	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_de_f405, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_de_f406, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_de_f407, 1 },
-	{ "RetroDS's files are kept there already.", lang_de_f408, 1 },
-	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_de_f409, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_de_f410, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_de_f411, 1 },
-	{ "Rewind", lang_de_f412, 1 },
-	{ "Rewind length", lang_de_f413, 1 },
-	{ "Rewind, fast forward", lang_de_f414, 1 },
-	{ "Rewind: Off", lang_de_f415, 1 },
-	{ "Rewind: On", lang_de_f416, 1 },
-	{ "Rewinding...", lang_de_f417, 1 },
-	{ "Right", lang_de_f418, 1 },
-	{ "Right button", lang_de_f419, 1 },
-	{ "Romhack: %s%s", lang_de_f420, 1 },
-	{ "Romhack: %s%s, untested", lang_de_f421, 1 },
-	{ "Rotation: Auto", lang_de_f422, 1 },
-	{ "Rotation: Landscape", lang_de_f423, 1 },
-	{ "Rotation: Portrait", lang_de_f424, 1 },
-	{ "Run at the display's rate: no small regular stutter.", lang_de_f425, 1 },
-	{ "Run meter", lang_de_f426, 1 },
-	{ "SNES", lang_de_f427, 1 },
-	{ "SNES A / PSX \342\227\213", lang_de_f428, 1 },
-	{ "SNES B / PSX \342\234\225", lang_de_f429, 1 },
-	{ "SNES L / PSX L1", lang_de_f430, 1 },
-	{ "SNES R / PSX R1", lang_de_f431, 1 },
-	{ "SNES X / PSX \342\226\263", lang_de_f432, 1 },
-	{ "SNES Y / PSX \342\226\241", lang_de_f433, 1 },
-	{ "Same as all games again", lang_de_f434, 1 },
-	{ "Save (B)", lang_de_f435, 1 },
-	{ "Save Clip", lang_de_f436, 1 },
-	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_de_f437, 1 },
-	{ "Save State", lang_de_f438, 1 },
-	{ "Save State %d", lang_de_f439, 1 },
-	{ "Save States: RetroDS's Own", lang_de_f440, 1 },
-	{ "Save States: Shared with RetroArch", lang_de_f441, 1 },
-	{ "Save failed", lang_de_f442, 1 },
-	{ "Save failed.", lang_de_f443, 1 },
-	{ "Save files: .sav", lang_de_f444, 1 },
-	{ "Save files: .srm (RetroArch's)", lang_de_f445, 1 },
-	{ "Save on Quit: Off", lang_de_f446, 1 },
-	{ "Save on Quit: On", lang_de_f447, 1 },
-	{ "Save on quit", lang_de_f448, 1 },
-	{ "Saved by another emulator: can't load it", lang_de_f449, 1 },
-	{ "Saved for all games", lang_de_f450, 1 },
-	{ "Saved for this game", lang_de_f451, 1 },
-	{ "Saved for when a patch is on", lang_de_f452, 1 },
-	{ "Saves will be kept next to the games.", lang_de_f453, 1 },
-	{ "Saves will be kept there.", lang_de_f454, 1 },
-	{ "Saving the clip...", lang_de_f455, 1 },
-	{ "Scale: 4:3", lang_de_f456, 1 },
-	{ "Scale: Pixel Perfect", lang_de_f457, 1 },
-	{ "Scanlines", lang_de_f458, 1 },
-	{ "Screenshot deleted", lang_de_f459, 1 },
-	{ "Screenshot failed", lang_de_f460, 1 },
-	{ "Screenshot saved", lang_de_f461, 1 },
-	{ "Sea", lang_de_f462, 1 },
-	{ "Second screen backdrop", lang_de_f463, 1 },
-	{ "Second screen panels", lang_de_f464, 1 },
-	{ "Second screen scale", lang_de_f465, 1 },
-	{ "Select", lang_de_f466, 1 },
-	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_de_f467, 1 },
-	{ "Sep", lang_de_f468, 1 },
-	{ "Separate battery save", lang_de_f469, 1 },
-	{ "Separate save states", lang_de_f470, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_de_f471, 1 },
-	{ "Set to Max", lang_de_f472, 1 },
-	{ "Sets the shortcuts: the hotkey button held with another.", lang_de_f473, 1 },
-	{ "Sets which of this device's buttons does what.", lang_de_f474, 1 },
-	{ "Settings", lang_de_f475, 1 },
-	{ "Settings are back to their defaults.", lang_de_f476, 1 },
-	{ "Shader", lang_de_f477, 1 },
+	{ "New", lang_de_f290, 1 },
+	{ "No RetroArch states here", lang_de_f291, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_de_f292, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_de_f293, 1 },
+	{ "No clip to save yet", lang_de_f294, 1 },
+	{ "No controller found", lang_de_f295, 1 },
+	{ "No folder chosen.", lang_de_f296, 1 },
+	{ "No folders in this one", lang_de_f297, 1 },
+	{ "No game has settings of its own.", lang_de_f298, 1 },
+	{ "No games found", lang_de_f299, 1 },
+	{ "No patches here yet", lang_de_f300, 1 },
+	{ "No quick state saved yet.", lang_de_f301, 1 },
+	{ "No supported games found", lang_de_f302, 1 },
+	{ "None", lang_de_f303, 1 },
+	{ "Not in the folder any more: it's left out", lang_de_f304, 1 },
+	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_de_f305, 1 },
+	{ "Nothing", lang_de_f306, 1 },
+	{ "Nothing mapped", lang_de_f307, 1 },
+	{ "Nothing saved in slot %d yet", lang_de_f308, 1 },
+	{ "Nothing to report yet.", lang_de_f309, 1 },
+	{ "Nov", lang_de_f310, 1 },
+	{ "Now", lang_de_f311, 1 },
+	{ "OK", lang_de_f312, 1 },
+	{ "Oct", lang_de_f313, 1 },
+	{ "Off", lang_de_f314, 1 },
+	{ "Off while a patch is on", lang_de_f315, 1 },
+	{ "Off: the left stick does nothing in games.", lang_de_f316, 1 },
+	{ "Offline", lang_de_f317, 1 },
+	{ "On", lang_de_f318, 1 },
+	{ "Only patches that are on have an order, and this is the only one", lang_de_f319, 1 },
+	{ "Open the menu", lang_de_f320, 1 },
+	{ "Opens the bezel's own page, for whichever the game or all games have", lang_de_f321, 1 },
+	{ "Orange", lang_de_f322, 1 },
+	{ "Outer Bezel Color", lang_de_f323, 1 },
+	{ "Overlay Style: Custom (in /overlays)", lang_de_f324, 1 },
+	{ "Overlay Style: Generated", lang_de_f325, 1 },
+	{ "Overlay colors and logo", lang_de_f326, 1 },
+	{ "Overlay style", lang_de_f327, 1 },
+	{ "Overlays", lang_de_f328, 1 },
+	{ "Overlays are off", lang_de_f329, 1 },
+	{ "Overlays: Both Screens", lang_de_f330, 1 },
+	{ "Overlays: Bottom Screen", lang_de_f331, 1 },
+	{ "Overlays: Off", lang_de_f332, 1 },
+	{ "Overlays: Top Screen", lang_de_f333, 1 },
+	{ "PM", lang_de_f334, 1 },
+	{ "PSX L2", lang_de_f335, 1 },
+	{ "PSX R2", lang_de_f336, 1 },
+	{ "Patch not applied: %s can't be read", lang_de_f337, 1 },
+	{ "Patch not applied: %s is for another ROM", lang_de_f338, 1 },
+	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_de_f339, 1 },
+	{ "Patched: the second screen may not work", lang_de_f340, 1 },
+	{ "Patches", lang_de_f341, 1 },
+	{ "Patches changed", lang_de_f342, 1 },
+	{ "Patches changed since the game started", lang_de_f343, 1 },
+	{ "Patches changed: carrying on from where you were", lang_de_f344, 1 },
+	{ "Pattern", lang_de_f345, 1 },
+	{ "Pattern strength", lang_de_f346, 1 },
+	{ "Paused", lang_de_f347, 1 },
+	{ "Performance", lang_de_f348, 1 },
+	{ "Performance: Let the System Decide", lang_de_f349, 1 },
+	{ "Performance: Set to Max", lang_de_f350, 1 },
+	{ "Pink", lang_de_f351, 1 },
+	{ "Pinned: the bar stays up.", lang_de_f352, 1 },
+	{ "Pixel Perfect", lang_de_f353, 1 },
+	{ "Plain", lang_de_f354, 1 },
+	{ "Play", lang_de_f355, 1 },
+	{ "PlayStation folder", lang_de_f356, 1 },
+	{ "Playing without achievements this time", lang_de_f357, 1 },
+	{ "Preparing the game...", lang_de_f358, 1 },
+	{ "Press %s", lang_de_f359, 1 },
+	{ "Press A or tap to close", lang_de_f360, 1 },
+	{ "Press A to close", lang_de_f361, 1 },
+	{ "Press a button", lang_de_f362, 1 },
+	{ "Purple", lang_de_f363, 1 },
+	{ "Push the stick: buttons don't count for this one.", lang_de_f364, 1 },
+	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_de_f365, 1 },
+	{ "Quick load state", lang_de_f366, 1 },
+	{ "Quick save state", lang_de_f367, 1 },
+	{ "Quit", lang_de_f368, 1 },
+	{ "R1 button", lang_de_f369, 1 },
+	{ "R2 button", lang_de_f370, 1 },
+	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_de_f371, 1 },
+	{ "Raise it if the sound crackles.", lang_de_f372, 1 },
+	{ "Red", lang_de_f373, 1 },
+	{ "Red, green and blue stripes, gentle: for dim screens", lang_de_f374, 1 },
+	{ "Red, green and blue stripes, strong: for bright screens", lang_de_f375, 1 },
+	{ "Reset", lang_de_f376, 1 },
+	{ "Reset Bezels", lang_de_f377, 1 },
+	{ "Reset settings to defaults", lang_de_f378, 1 },
+	{ "Restart", lang_de_f379, 1 },
+	{ "Restart Game", lang_de_f380, 1 },
+	{ "Restart from the top row to play with it (or it's used from the next start)", lang_de_f381, 1 },
+	{ "Restart from the top row to play with this order", lang_de_f382, 1 },
+	{ "Resume", lang_de_f383, 1 },
+	{ "Resumed. Tap or HOME for the menu", lang_de_f384, 1 },
+	{ "RetroAchievements couldn't start", lang_de_f385, 1 },
+	{ "RetroAchievements doesn't allow patched games", lang_de_f386, 1 },
+	{ "RetroAchievements is off", lang_de_f387, 1 },
+	{ "RetroAchievements: Off", lang_de_f388, 1 },
+	{ "RetroAchievements: Sign In", lang_de_f389, 1 },
+	{ "RetroAchievements: Sign Out", lang_de_f390, 1 },
+	{ "RetroAchievements: Signing In...", lang_de_f391, 1 },
+	{ "RetroArch's State Folder", lang_de_f392, 1 },
+	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_de_f393, 1 },
+	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_de_f394, 1 },
+	{ "RetroArch's state folder is found from its settings again: %s.", lang_de_f395, 1 },
+	{ "RetroDS Logo: Hide", lang_de_f396, 1 },
+	{ "RetroDS Logo: Show", lang_de_f397, 1 },
+	{ "RetroDS Settings", lang_de_f398, 1 },
+	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_de_f399, 1 },
+	{ "RetroDS draws this game's second screen to fit", lang_de_f400, 1 },
+	{ "RetroDS in ES-DE: Off", lang_de_f401, 1 },
+	{ "RetroDS in ES-DE: On", lang_de_f402, 1 },
+	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_de_f403, 1 },
+	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_de_f404, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_de_f405, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_de_f406, 1 },
+	{ "RetroDS's files are kept there already.", lang_de_f407, 1 },
+	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_de_f408, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_de_f409, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_de_f410, 1 },
+	{ "Rewind", lang_de_f411, 1 },
+	{ "Rewind length", lang_de_f412, 1 },
+	{ "Rewind, fast forward", lang_de_f413, 1 },
+	{ "Rewind: Off", lang_de_f414, 1 },
+	{ "Rewind: On", lang_de_f415, 1 },
+	{ "Rewinding...", lang_de_f416, 1 },
+	{ "Right", lang_de_f417, 1 },
+	{ "Right button", lang_de_f418, 1 },
+	{ "Romhack: %s%s", lang_de_f419, 1 },
+	{ "Romhack: %s%s, untested", lang_de_f420, 1 },
+	{ "Rotation: Auto", lang_de_f421, 1 },
+	{ "Rotation: Landscape", lang_de_f422, 1 },
+	{ "Rotation: Portrait", lang_de_f423, 1 },
+	{ "Run at the display's rate: no small regular stutter.", lang_de_f424, 1 },
+	{ "Run meter", lang_de_f425, 1 },
+	{ "SNES", lang_de_f426, 1 },
+	{ "SNES A / PSX \342\227\213", lang_de_f427, 1 },
+	{ "SNES B / PSX \342\234\225", lang_de_f428, 1 },
+	{ "SNES L / PSX L1", lang_de_f429, 1 },
+	{ "SNES R / PSX R1", lang_de_f430, 1 },
+	{ "SNES X / PSX \342\226\263", lang_de_f431, 1 },
+	{ "SNES Y / PSX \342\226\241", lang_de_f432, 1 },
+	{ "Same as all games again", lang_de_f433, 1 },
+	{ "Save (B)", lang_de_f434, 1 },
+	{ "Save Clip", lang_de_f435, 1 },
+	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_de_f436, 1 },
+	{ "Save State", lang_de_f437, 1 },
+	{ "Save State %d", lang_de_f438, 1 },
+	{ "Save States: RetroDS's Own", lang_de_f439, 1 },
+	{ "Save States: Shared with RetroArch", lang_de_f440, 1 },
+	{ "Save failed", lang_de_f441, 1 },
+	{ "Save failed.", lang_de_f442, 1 },
+	{ "Save files: .sav", lang_de_f443, 1 },
+	{ "Save files: .srm (RetroArch's)", lang_de_f444, 1 },
+	{ "Save on Quit: Off", lang_de_f445, 1 },
+	{ "Save on Quit: On", lang_de_f446, 1 },
+	{ "Save on quit", lang_de_f447, 1 },
+	{ "Saved by another emulator: can't load it", lang_de_f448, 1 },
+	{ "Saved for all games", lang_de_f449, 1 },
+	{ "Saved for this game", lang_de_f450, 1 },
+	{ "Saved for when a patch is on", lang_de_f451, 1 },
+	{ "Saves will be kept next to the games.", lang_de_f452, 1 },
+	{ "Saves will be kept there.", lang_de_f453, 1 },
+	{ "Saving the clip...", lang_de_f454, 1 },
+	{ "Scale: 4:3", lang_de_f455, 1 },
+	{ "Scale: Pixel Perfect", lang_de_f456, 1 },
+	{ "Scanlines", lang_de_f457, 1 },
+	{ "Screenshot deleted", lang_de_f458, 1 },
+	{ "Screenshot failed", lang_de_f459, 1 },
+	{ "Screenshot saved", lang_de_f460, 1 },
+	{ "Sea", lang_de_f461, 1 },
+	{ "Second screen backdrop", lang_de_f462, 1 },
+	{ "Second screen panels", lang_de_f463, 1 },
+	{ "Second screen scale", lang_de_f464, 1 },
+	{ "Select", lang_de_f465, 1 },
+	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_de_f466, 1 },
+	{ "Sep", lang_de_f467, 1 },
+	{ "Separate battery save", lang_de_f468, 1 },
+	{ "Separate save states", lang_de_f469, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_de_f470, 1 },
+	{ "Set to Max", lang_de_f471, 1 },
+	{ "Sets the shortcuts: the hotkey button held with another.", lang_de_f472, 1 },
+	{ "Sets which of this device's buttons does what.", lang_de_f473, 1 },
+	{ "Settings", lang_de_f474, 1 },
+	{ "Settings are back to their defaults.", lang_de_f475, 1 },
+	{ "Shader", lang_de_f476, 1 },
+	{ "Shader, overlays, theme, color", lang_de_f477, 1 },
 	{ "Shader: LCD Grid", lang_de_f478, 1 },
 	{ "Shader: Off", lang_de_f479, 1 },
 	{ "Shader: Scanlines", lang_de_f480, 1 },
@@ -1606,194 +1606,194 @@ static const char* const lang_es_f286[] = { "Aviso del men\303\272" };
 static const char* const lang_es_f287[] = { "ROM modificada: puede que la segunda pantalla no funcione" };
 static const char* const lang_es_f288[] = { "Mover" };
 static const char* const lang_es_f289[] = { "Movi\303\251ndolo: Arriba / Abajo o toca donde va, y luego A (o t\303\263calo de nuevo). El que est\303\241 m\303\241s abajo en la lista se aplica despu\303\251s" };
-static const char* const lang_es_f290[] = { "Nombres, guardado, logotipos" };
-static const char* const lang_es_f291[] = { "Nuevo" };
-static const char* const lang_es_f292[] = { "No hay estados de RetroArch aqu\303\255" };
-static const char* const lang_es_f293[] = { "No hay logros para esta ROM (MD5 %s)" };
-static const char* const lang_es_f294[] = { "No se encontraron trucos (consulta Trucos en la wiki)" };
-static const char* const lang_es_f295[] = { "A\303\272n no hay clip para guardar" };
-static const char* const lang_es_f296[] = { "No se encontr\303\263 ning\303\272n mando" };
-static const char* const lang_es_f297[] = { "No se eligi\303\263 ninguna carpeta." };
-static const char* const lang_es_f298[] = { "No hay carpetas en esta" };
-static const char* const lang_es_f299[] = { "Ning\303\272n juego tiene ajustes propios." };
-static const char* const lang_es_f300[] = { "No se encontraron juegos" };
-static const char* const lang_es_f301[] = { "A\303\272n no hay parches aqu\303\255" };
-static const char* const lang_es_f302[] = { "A\303\272n no hay un estado r\303\241pido guardado." };
-static const char* const lang_es_f303[] = { "No se encontraron juegos compatibles" };
-static const char* const lang_es_f304[] = { "Ninguno" };
-static const char* const lang_es_f305[] = { "Ya no est\303\241 en la carpeta: se deja fuera" };
-static const char* const lang_es_f306[] = { "No se reanud\303\263: el estado autom\303\241tico de RetroArch es de otro de sus n\303\272cleos SNES. Para compartir estados, pon el n\303\272cleo SNES de RetroArch en bsnes." };
-static const char* const lang_es_f307[] = { "Nada" };
-static const char* const lang_es_f308[] = { "Nada asignado" };
-static const char* const lang_es_f309[] = { "A\303\272n no hay nada guardado en la ranura %d" };
-static const char* const lang_es_f310[] = { "A\303\272n no hay nada que informar." };
-static const char* const lang_es_f311[] = { "Nov" };
-static const char* const lang_es_f312[] = { "Ahora" };
-static const char* const lang_es_f313[] = { "Aceptar" };
-static const char* const lang_es_f314[] = { "Oct" };
-static const char* const lang_es_f315[] = { "No" };
-static const char* const lang_es_f316[] = { "Desactivado mientras hay un parche activado" };
-static const char* const lang_es_f317[] = { "No: el stick izquierdo no hace nada en los juegos." };
-static const char* const lang_es_f318[] = { "Sin conexi\303\263n" };
-static const char* const lang_es_f319[] = { "S\303\255" };
-static const char* const lang_es_f320[] = { "Solo los parches activados tienen orden, y este es el \303\272nico" };
-static const char* const lang_es_f321[] = { "Abrir el men\303\272" };
-static const char* const lang_es_f322[] = { "Abre la p\303\241gina propia del marco, para el que tenga el juego o todos los juegos" };
-static const char* const lang_es_f323[] = { "Naranja" };
-static const char* const lang_es_f324[] = { "Color del marco exterior" };
-static const char* const lang_es_f325[] = { "Estilo de superposici\303\263n: Personalizado (en /overlays)" };
-static const char* const lang_es_f326[] = { "Estilo de superposici\303\263n: Generado" };
-static const char* const lang_es_f327[] = { "Colores y logo de la superposici\303\263n" };
-static const char* const lang_es_f328[] = { "Estilo de superposici\303\263n" };
-static const char* const lang_es_f329[] = { "Superposiciones" };
-static const char* const lang_es_f330[] = { "Las superposiciones est\303\241n desactivadas" };
-static const char* const lang_es_f331[] = { "Superposiciones: Ambas pantallas" };
-static const char* const lang_es_f332[] = { "Superposiciones: Pantalla inferior" };
-static const char* const lang_es_f333[] = { "Superposiciones: No" };
-static const char* const lang_es_f334[] = { "Superposiciones: Pantalla superior" };
-static const char* const lang_es_f335[] = { "PM" };
-static const char* const lang_es_f336[] = { "PSX L2" };
-static const char* const lang_es_f337[] = { "PSX R2" };
-static const char* const lang_es_f338[] = { "Parche no aplicado: no se puede leer %s" };
-static const char* const lang_es_f339[] = { "Parche no aplicado: %s es para otra ROM" };
-static const char* const lang_es_f340[] = { "Parcheado, pero se dej\303\263 fuera un parche: consulta Parches en el men\303\272 del juego" };
-static const char* const lang_es_f341[] = { "Parcheado: puede que la segunda pantalla no funcione" };
-static const char* const lang_es_f342[] = { "Parches" };
-static const char* const lang_es_f343[] = { "Parches cambiados" };
-static const char* const lang_es_f344[] = { "Parches cambiados desde que se inici\303\263 el juego" };
-static const char* const lang_es_f345[] = { "Parches cambiados: se contin\303\272a donde estabas" };
-static const char* const lang_es_f346[] = { "Patr\303\263n" };
-static const char* const lang_es_f347[] = { "Intensidad del patr\303\263n" };
-static const char* const lang_es_f348[] = { "En pausa" };
-static const char* const lang_es_f349[] = { "Rendimiento" };
-static const char* const lang_es_f350[] = { "Rendimiento: que decida el sistema" };
-static const char* const lang_es_f351[] = { "Rendimiento: m\303\241ximo" };
-static const char* const lang_es_f352[] = { "Rosa" };
-static const char* const lang_es_f353[] = { "Fijada: la barra se queda arriba." };
-static const char* const lang_es_f354[] = { "P\303\255xel perfecto" };
-static const char* const lang_es_f355[] = { "Liso" };
-static const char* const lang_es_f356[] = { "Jugar" };
-static const char* const lang_es_f357[] = { "Carpeta de PlayStation" };
-static const char* const lang_es_f358[] = { "Se juega sin logros esta vez" };
-static const char* const lang_es_f359[] = { "Preparando el juego..." };
-static const char* const lang_es_f360[] = { "Pulsa %s" };
-static const char* const lang_es_f361[] = { "Pulsa A o toca para cerrar" };
-static const char* const lang_es_f362[] = { "Pulsa A para cerrar" };
-static const char* const lang_es_f363[] = { "Pulsa un bot\303\263n" };
-static const char* const lang_es_f364[] = { "Morado" };
-static const char* const lang_es_f365[] = { "Mueve el stick: los botones no cuentan para este." };
-static const char* const lang_es_f366[] = { "Pon archivos .ips, .ups, .bps o .xdelta en %s" };
-static const char* const lang_es_f367[] = { "Carga r\303\241pida de estado" };
-static const char* const lang_es_f368[] = { "Guardado r\303\241pido de estado" };
-static const char* const lang_es_f369[] = { "Salir" };
-static const char* const lang_es_f370[] = { "Bot\303\263n R1" };
-static const char* const lang_es_f371[] = { "Bot\303\263n R2" };
-static const char* const lang_es_f372[] = { "RetroAchievements est\303\241 desactivado" };
-static const char* const lang_es_f373[] = { "S\303\272belo si el sonido cruje." };
-static const char* const lang_es_f374[] = { "Rojo" };
-static const char* const lang_es_f375[] = { "Franjas rojas, verdes y azules, suaves: para pantallas tenues" };
-static const char* const lang_es_f376[] = { "Franjas rojas, verdes y azules, fuertes: para pantallas brillantes" };
-static const char* const lang_es_f377[] = { "Restablecer" };
-static const char* const lang_es_f378[] = { "Restablecer marcos" };
-static const char* const lang_es_f379[] = { "Restablecer ajustes a los valores por defecto" };
-static const char* const lang_es_f380[] = { "Reiniciar" };
-static const char* const lang_es_f381[] = { "Reiniciar juego" };
-static const char* const lang_es_f382[] = { "Reinicia desde la fila superior para jugar con \303\251l (o se usa desde el pr\303\263ximo inicio)" };
-static const char* const lang_es_f383[] = { "Reinicia desde la fila superior para jugar con este orden" };
-static const char* const lang_es_f384[] = { "Continuar" };
-static const char* const lang_es_f385[] = { "Reanudado. Toca o pulsa HOME para el men\303\272" };
-static const char* const lang_es_f386[] = { "RETROACHIEVEMENTS \302\267 CASUAL" };
-static const char* const lang_es_f387[] = { "RetroAchievements no pudo iniciarse" };
-static const char* const lang_es_f388[] = { "RetroAchievements no admite juegos parcheados" };
-static const char* const lang_es_f389[] = { "RetroAchievements: No" };
-static const char* const lang_es_f390[] = { "RetroAchievements: iniciar sesi\303\263n" };
-static const char* const lang_es_f391[] = { "RetroAchievements: cerrar sesi\303\263n" };
-static const char* const lang_es_f392[] = { "RetroAchievements: iniciando sesi\303\263n..." };
-static const char* const lang_es_f393[] = { "Carpeta de estados de RetroArch" };
-static const char* const lang_es_f394[] = { "No se encontraron los ajustes de RetroArch aqu\303\255: elige la carpeta donde guarda sus estados." };
-static const char* const lang_es_f395[] = { "No se encontraron los ajustes de RetroArch, as\303\255 que las ranuras 0-9 y el estado autom\303\241tico vuelven a ser propios de RetroDS." };
-static const char* const lang_es_f396[] = { "La carpeta de estados de RetroArch se vuelve a encontrar por sus ajustes: %s." };
-static const char* const lang_es_f397[] = { "Logo de RetroDS: ocultar" };
-static const char* const lang_es_f398[] = { "Logo de RetroDS: mostrar" };
-static const char* const lang_es_f399[] = { "Ajustes de RetroDS" };
-static const char* const lang_es_f400[] = { "RetroDS no puede guardar archivos ah\303\255: perm\303\255tele el acceso a todos los archivos en los ajustes de Android, o elige otra carpeta." };
-static const char* const lang_es_f401[] = { "RetroDS dibuja la segunda pantalla de este juego a medida" };
-static const char* const lang_es_f402[] = { "RetroDS en ES-DE: No" };
-static const char* const lang_es_f403[] = { "RetroDS en ES-DE: S\303\255" };
-static const char* const lang_es_f404[] = { "RetroDS es ahora el emulador de ES-DE para juegos de Game Boy Advance. Cierra ES-DE y \303\241brelo de nuevo para verlo." };
-static const char* const lang_es_f405[] = { "RetroDS ya no est\303\241 en la lista de emuladores de ES-DE. Cierra ES-DE y \303\241brelo de nuevo para verlo." };
-static const char* const lang_es_f406[] = { "RetroDS v%s ya est\303\241 disponible (esta es v%s). Pulsa Actualizar ahora para descargarla (%.1f MB) e instalarla: Android te pide confirmar. Se conservan tus juegos, partidas, estados y ajustes." };
-static const char* const lang_es_f407[] = { "RetroDS v%s ya est\303\241 disponible (esta es v%s). Pulsa Actualizar ahora para descargarla (%.1f MB) y reiniciar con ella; se conservan tus juegos, partidas, estados y ajustes." };
-static const char* const lang_es_f408[] = { "Los archivos de RetroDS ya est\303\241n ah\303\255." };
-static const char* const lang_es_f409[] = { "Los archivos de RetroDS ir\303\241n a %s la pr\303\263xima vez que se inicie: cierra RetroDS y \303\241brelo de nuevo." };
-static const char* const lang_es_f410[] = { "Los archivos propios de RetroDS (estados, ajustes, trucos, superposiciones) est\303\241n en %s, y pasar\303\241n a %s en el pr\303\263ximo inicio." };
-static const char* const lang_es_f411[] = { "Los archivos propios de RetroDS (estados, ajustes, trucos, superposiciones) est\303\241n en %s." };
-static const char* const lang_es_f412[] = { "Rebobinar" };
-static const char* const lang_es_f413[] = { "Duraci\303\263n del rebobinado" };
-static const char* const lang_es_f414[] = { "Rebobinado, avance r\303\241pido" };
-static const char* const lang_es_f415[] = { "Rebobinado: No" };
-static const char* const lang_es_f416[] = { "Rebobinado: S\303\255" };
-static const char* const lang_es_f417[] = { "Rebobinando..." };
-static const char* const lang_es_f418[] = { "Derecha" };
-static const char* const lang_es_f419[] = { "Bot\303\263n derecho" };
-static const char* const lang_es_f420[] = { "Romhack: %s%s" };
-static const char* const lang_es_f421[] = { "Romhack: %s%s, sin probar" };
-static const char* const lang_es_f422[] = { "Rotaci\303\263n: autom\303\241tica" };
-static const char* const lang_es_f423[] = { "Rotaci\303\263n: horizontal" };
-static const char* const lang_es_f424[] = { "Rotaci\303\263n: vertical" };
-static const char* const lang_es_f425[] = { "Se ejecuta a la frecuencia de la pantalla: sin peque\303\261os tirones regulares." };
-static const char* const lang_es_f426[] = { "Medidor de carrera" };
-static const char* const lang_es_f427[] = { "SNES" };
-static const char* const lang_es_f428[] = { "SNES A / PSX \342\227\213" };
-static const char* const lang_es_f429[] = { "SNES B / PSX \342\234\225" };
-static const char* const lang_es_f430[] = { "SNES L / PSX L1" };
-static const char* const lang_es_f431[] = { "SNES R / PSX R1" };
-static const char* const lang_es_f432[] = { "SNES X / PSX \342\226\263" };
-static const char* const lang_es_f433[] = { "SNES Y / PSX \342\226\241" };
-static const char* const lang_es_f434[] = { "Igual que todos los juegos otra vez" };
-static const char* const lang_es_f435[] = { "Guardar (B)" };
-static const char* const lang_es_f436[] = { "Guardar clip" };
-static const char* const lang_es_f437[] = { "\302\253Guardar clip\302\273 guarda esta cantidad de lo que acabas de jugar, las dos pantallas y el sonido, en Pictures/RetroDS." };
-static const char* const lang_es_f438[] = { "Guardar estado" };
-static const char* const lang_es_f439[] = { "Guardar estado %d" };
-static const char* const lang_es_f440[] = { "Estados guardados: propios de RetroDS" };
-static const char* const lang_es_f441[] = { "Estados guardados: compartidos con RetroArch" };
-static const char* const lang_es_f442[] = { "Error al guardar" };
-static const char* const lang_es_f443[] = { "Error al guardar." };
-static const char* const lang_es_f444[] = { "Archivos de partida: .sav" };
-static const char* const lang_es_f445[] = { "Archivos de partida: .srm (de RetroArch)" };
-static const char* const lang_es_f446[] = { "Guardar al salir: No" };
-static const char* const lang_es_f447[] = { "Guardar al salir: S\303\255" };
-static const char* const lang_es_f448[] = { "Guardar al salir" };
-static const char* const lang_es_f449[] = { "Guardado por otro emulador: no se puede cargar" };
-static const char* const lang_es_f450[] = { "Guardado para todos los juegos" };
-static const char* const lang_es_f451[] = { "Guardado para este juego" };
-static const char* const lang_es_f452[] = { "Guardado para cuando hay un parche activado" };
-static const char* const lang_es_f453[] = { "Las partidas se guardar\303\241n junto a los juegos." };
-static const char* const lang_es_f454[] = { "Las partidas se guardar\303\241n ah\303\255." };
-static const char* const lang_es_f455[] = { "Guardando el clip..." };
-static const char* const lang_es_f456[] = { "Escala: 4:3" };
-static const char* const lang_es_f457[] = { "Escala: p\303\255xel perfecto" };
-static const char* const lang_es_f458[] = { "L\303\255neas de barrido" };
-static const char* const lang_es_f459[] = { "Captura borrada" };
-static const char* const lang_es_f460[] = { "Error al hacer la captura" };
-static const char* const lang_es_f461[] = { "Captura guardada" };
-static const char* const lang_es_f462[] = { "Mar" };
-static const char* const lang_es_f463[] = { "Fondo de la segunda pantalla" };
-static const char* const lang_es_f464[] = { "Paneles de la segunda pantalla" };
-static const char* const lang_es_f465[] = { "Escala de la segunda pantalla" };
-static const char* const lang_es_f466[] = { "Select" };
-static const char* const lang_es_f467[] = { "Select o Start siguen llegando al juego si se pulsan solos; L3 sigue abriendo el men\303\272" };
-static const char* const lang_es_f468[] = { "Sep" };
-static const char* const lang_es_f469[] = { "Partida guardada aparte" };
-static const char* const lang_es_f470[] = { "Estados guardados aparte" };
-static const char* const lang_es_f471[] = { "Aplicado por ahora, pero no se pudo escribir %s." };
-static const char* const lang_es_f472[] = { "Poner al m\303\241ximo" };
-static const char* const lang_es_f473[] = { "Define los atajos: el bot\303\263n de atajos mantenido junto con otro." };
-static const char* const lang_es_f474[] = { "Define qu\303\251 hace cada bot\303\263n de este dispositivo." };
-static const char* const lang_es_f475[] = { "Ajustes" };
-static const char* const lang_es_f476[] = { "Los ajustes han vuelto a sus valores por defecto." };
-static const char* const lang_es_f477[] = { "Shader" };
+static const char* const lang_es_f290[] = { "Nuevo" };
+static const char* const lang_es_f291[] = { "No hay estados de RetroArch aqu\303\255" };
+static const char* const lang_es_f292[] = { "No hay logros para esta ROM (MD5 %s)" };
+static const char* const lang_es_f293[] = { "No se encontraron trucos (consulta Trucos en la wiki)" };
+static const char* const lang_es_f294[] = { "A\303\272n no hay clip para guardar" };
+static const char* const lang_es_f295[] = { "No se encontr\303\263 ning\303\272n mando" };
+static const char* const lang_es_f296[] = { "No se eligi\303\263 ninguna carpeta." };
+static const char* const lang_es_f297[] = { "No hay carpetas en esta" };
+static const char* const lang_es_f298[] = { "Ning\303\272n juego tiene ajustes propios." };
+static const char* const lang_es_f299[] = { "No se encontraron juegos" };
+static const char* const lang_es_f300[] = { "A\303\272n no hay parches aqu\303\255" };
+static const char* const lang_es_f301[] = { "A\303\272n no hay un estado r\303\241pido guardado." };
+static const char* const lang_es_f302[] = { "No se encontraron juegos compatibles" };
+static const char* const lang_es_f303[] = { "Ninguno" };
+static const char* const lang_es_f304[] = { "Ya no est\303\241 en la carpeta: se deja fuera" };
+static const char* const lang_es_f305[] = { "No se reanud\303\263: el estado autom\303\241tico de RetroArch es de otro de sus n\303\272cleos SNES. Para compartir estados, pon el n\303\272cleo SNES de RetroArch en bsnes." };
+static const char* const lang_es_f306[] = { "Nada" };
+static const char* const lang_es_f307[] = { "Nada asignado" };
+static const char* const lang_es_f308[] = { "A\303\272n no hay nada guardado en la ranura %d" };
+static const char* const lang_es_f309[] = { "A\303\272n no hay nada que informar." };
+static const char* const lang_es_f310[] = { "Nov" };
+static const char* const lang_es_f311[] = { "Ahora" };
+static const char* const lang_es_f312[] = { "Aceptar" };
+static const char* const lang_es_f313[] = { "Oct" };
+static const char* const lang_es_f314[] = { "No" };
+static const char* const lang_es_f315[] = { "Desactivado mientras hay un parche activado" };
+static const char* const lang_es_f316[] = { "No: el stick izquierdo no hace nada en los juegos." };
+static const char* const lang_es_f317[] = { "Sin conexi\303\263n" };
+static const char* const lang_es_f318[] = { "S\303\255" };
+static const char* const lang_es_f319[] = { "Solo los parches activados tienen orden, y este es el \303\272nico" };
+static const char* const lang_es_f320[] = { "Abrir el men\303\272" };
+static const char* const lang_es_f321[] = { "Abre la p\303\241gina propia del marco, para el que tenga el juego o todos los juegos" };
+static const char* const lang_es_f322[] = { "Naranja" };
+static const char* const lang_es_f323[] = { "Color del marco exterior" };
+static const char* const lang_es_f324[] = { "Estilo de superposici\303\263n: Personalizado (en /overlays)" };
+static const char* const lang_es_f325[] = { "Estilo de superposici\303\263n: Generado" };
+static const char* const lang_es_f326[] = { "Colores y logo de la superposici\303\263n" };
+static const char* const lang_es_f327[] = { "Estilo de superposici\303\263n" };
+static const char* const lang_es_f328[] = { "Superposiciones" };
+static const char* const lang_es_f329[] = { "Las superposiciones est\303\241n desactivadas" };
+static const char* const lang_es_f330[] = { "Superposiciones: Ambas pantallas" };
+static const char* const lang_es_f331[] = { "Superposiciones: Pantalla inferior" };
+static const char* const lang_es_f332[] = { "Superposiciones: No" };
+static const char* const lang_es_f333[] = { "Superposiciones: Pantalla superior" };
+static const char* const lang_es_f334[] = { "PM" };
+static const char* const lang_es_f335[] = { "PSX L2" };
+static const char* const lang_es_f336[] = { "PSX R2" };
+static const char* const lang_es_f337[] = { "Parche no aplicado: no se puede leer %s" };
+static const char* const lang_es_f338[] = { "Parche no aplicado: %s es para otra ROM" };
+static const char* const lang_es_f339[] = { "Parcheado, pero se dej\303\263 fuera un parche: consulta Parches en el men\303\272 del juego" };
+static const char* const lang_es_f340[] = { "Parcheado: puede que la segunda pantalla no funcione" };
+static const char* const lang_es_f341[] = { "Parches" };
+static const char* const lang_es_f342[] = { "Parches cambiados" };
+static const char* const lang_es_f343[] = { "Parches cambiados desde que se inici\303\263 el juego" };
+static const char* const lang_es_f344[] = { "Parches cambiados: se contin\303\272a donde estabas" };
+static const char* const lang_es_f345[] = { "Patr\303\263n" };
+static const char* const lang_es_f346[] = { "Intensidad del patr\303\263n" };
+static const char* const lang_es_f347[] = { "En pausa" };
+static const char* const lang_es_f348[] = { "Rendimiento" };
+static const char* const lang_es_f349[] = { "Rendimiento: que decida el sistema" };
+static const char* const lang_es_f350[] = { "Rendimiento: m\303\241ximo" };
+static const char* const lang_es_f351[] = { "Rosa" };
+static const char* const lang_es_f352[] = { "Fijada: la barra se queda arriba." };
+static const char* const lang_es_f353[] = { "P\303\255xel perfecto" };
+static const char* const lang_es_f354[] = { "Liso" };
+static const char* const lang_es_f355[] = { "Jugar" };
+static const char* const lang_es_f356[] = { "Carpeta de PlayStation" };
+static const char* const lang_es_f357[] = { "Se juega sin logros esta vez" };
+static const char* const lang_es_f358[] = { "Preparando el juego..." };
+static const char* const lang_es_f359[] = { "Pulsa %s" };
+static const char* const lang_es_f360[] = { "Pulsa A o toca para cerrar" };
+static const char* const lang_es_f361[] = { "Pulsa A para cerrar" };
+static const char* const lang_es_f362[] = { "Pulsa un bot\303\263n" };
+static const char* const lang_es_f363[] = { "Morado" };
+static const char* const lang_es_f364[] = { "Mueve el stick: los botones no cuentan para este." };
+static const char* const lang_es_f365[] = { "Pon archivos .ips, .ups, .bps o .xdelta en %s" };
+static const char* const lang_es_f366[] = { "Carga r\303\241pida de estado" };
+static const char* const lang_es_f367[] = { "Guardado r\303\241pido de estado" };
+static const char* const lang_es_f368[] = { "Salir" };
+static const char* const lang_es_f369[] = { "Bot\303\263n R1" };
+static const char* const lang_es_f370[] = { "Bot\303\263n R2" };
+static const char* const lang_es_f371[] = { "RetroAchievements est\303\241 desactivado" };
+static const char* const lang_es_f372[] = { "S\303\272belo si el sonido cruje." };
+static const char* const lang_es_f373[] = { "Rojo" };
+static const char* const lang_es_f374[] = { "Franjas rojas, verdes y azules, suaves: para pantallas tenues" };
+static const char* const lang_es_f375[] = { "Franjas rojas, verdes y azules, fuertes: para pantallas brillantes" };
+static const char* const lang_es_f376[] = { "Restablecer" };
+static const char* const lang_es_f377[] = { "Restablecer marcos" };
+static const char* const lang_es_f378[] = { "Restablecer ajustes a los valores por defecto" };
+static const char* const lang_es_f379[] = { "Reiniciar" };
+static const char* const lang_es_f380[] = { "Reiniciar juego" };
+static const char* const lang_es_f381[] = { "Reinicia desde la fila superior para jugar con \303\251l (o se usa desde el pr\303\263ximo inicio)" };
+static const char* const lang_es_f382[] = { "Reinicia desde la fila superior para jugar con este orden" };
+static const char* const lang_es_f383[] = { "Continuar" };
+static const char* const lang_es_f384[] = { "Reanudado. Toca o pulsa HOME para el men\303\272" };
+static const char* const lang_es_f385[] = { "RETROACHIEVEMENTS \302\267 CASUAL" };
+static const char* const lang_es_f386[] = { "RetroAchievements no pudo iniciarse" };
+static const char* const lang_es_f387[] = { "RetroAchievements no admite juegos parcheados" };
+static const char* const lang_es_f388[] = { "RetroAchievements: No" };
+static const char* const lang_es_f389[] = { "RetroAchievements: iniciar sesi\303\263n" };
+static const char* const lang_es_f390[] = { "RetroAchievements: cerrar sesi\303\263n" };
+static const char* const lang_es_f391[] = { "RetroAchievements: iniciando sesi\303\263n..." };
+static const char* const lang_es_f392[] = { "Carpeta de estados de RetroArch" };
+static const char* const lang_es_f393[] = { "No se encontraron los ajustes de RetroArch aqu\303\255: elige la carpeta donde guarda sus estados." };
+static const char* const lang_es_f394[] = { "No se encontraron los ajustes de RetroArch, as\303\255 que las ranuras 0-9 y el estado autom\303\241tico vuelven a ser propios de RetroDS." };
+static const char* const lang_es_f395[] = { "La carpeta de estados de RetroArch se vuelve a encontrar por sus ajustes: %s." };
+static const char* const lang_es_f396[] = { "Logo de RetroDS: ocultar" };
+static const char* const lang_es_f397[] = { "Logo de RetroDS: mostrar" };
+static const char* const lang_es_f398[] = { "Ajustes de RetroDS" };
+static const char* const lang_es_f399[] = { "RetroDS no puede guardar archivos ah\303\255: perm\303\255tele el acceso a todos los archivos en los ajustes de Android, o elige otra carpeta." };
+static const char* const lang_es_f400[] = { "RetroDS dibuja la segunda pantalla de este juego a medida" };
+static const char* const lang_es_f401[] = { "RetroDS en ES-DE: No" };
+static const char* const lang_es_f402[] = { "RetroDS en ES-DE: S\303\255" };
+static const char* const lang_es_f403[] = { "RetroDS es ahora el emulador de ES-DE para juegos de Game Boy Advance. Cierra ES-DE y \303\241brelo de nuevo para verlo." };
+static const char* const lang_es_f404[] = { "RetroDS ya no est\303\241 en la lista de emuladores de ES-DE. Cierra ES-DE y \303\241brelo de nuevo para verlo." };
+static const char* const lang_es_f405[] = { "RetroDS v%s ya est\303\241 disponible (esta es v%s). Pulsa Actualizar ahora para descargarla (%.1f MB) e instalarla: Android te pide confirmar. Se conservan tus juegos, partidas, estados y ajustes." };
+static const char* const lang_es_f406[] = { "RetroDS v%s ya est\303\241 disponible (esta es v%s). Pulsa Actualizar ahora para descargarla (%.1f MB) y reiniciar con ella; se conservan tus juegos, partidas, estados y ajustes." };
+static const char* const lang_es_f407[] = { "Los archivos de RetroDS ya est\303\241n ah\303\255." };
+static const char* const lang_es_f408[] = { "Los archivos de RetroDS ir\303\241n a %s la pr\303\263xima vez que se inicie: cierra RetroDS y \303\241brelo de nuevo." };
+static const char* const lang_es_f409[] = { "Los archivos propios de RetroDS (estados, ajustes, trucos, superposiciones) est\303\241n en %s, y pasar\303\241n a %s en el pr\303\263ximo inicio." };
+static const char* const lang_es_f410[] = { "Los archivos propios de RetroDS (estados, ajustes, trucos, superposiciones) est\303\241n en %s." };
+static const char* const lang_es_f411[] = { "Rebobinar" };
+static const char* const lang_es_f412[] = { "Duraci\303\263n del rebobinado" };
+static const char* const lang_es_f413[] = { "Rebobinado, avance r\303\241pido" };
+static const char* const lang_es_f414[] = { "Rebobinado: No" };
+static const char* const lang_es_f415[] = { "Rebobinado: S\303\255" };
+static const char* const lang_es_f416[] = { "Rebobinando..." };
+static const char* const lang_es_f417[] = { "Derecha" };
+static const char* const lang_es_f418[] = { "Bot\303\263n derecho" };
+static const char* const lang_es_f419[] = { "Romhack: %s%s" };
+static const char* const lang_es_f420[] = { "Romhack: %s%s, sin probar" };
+static const char* const lang_es_f421[] = { "Rotaci\303\263n: autom\303\241tica" };
+static const char* const lang_es_f422[] = { "Rotaci\303\263n: horizontal" };
+static const char* const lang_es_f423[] = { "Rotaci\303\263n: vertical" };
+static const char* const lang_es_f424[] = { "Se ejecuta a la frecuencia de la pantalla: sin peque\303\261os tirones regulares." };
+static const char* const lang_es_f425[] = { "Medidor de carrera" };
+static const char* const lang_es_f426[] = { "SNES" };
+static const char* const lang_es_f427[] = { "SNES A / PSX \342\227\213" };
+static const char* const lang_es_f428[] = { "SNES B / PSX \342\234\225" };
+static const char* const lang_es_f429[] = { "SNES L / PSX L1" };
+static const char* const lang_es_f430[] = { "SNES R / PSX R1" };
+static const char* const lang_es_f431[] = { "SNES X / PSX \342\226\263" };
+static const char* const lang_es_f432[] = { "SNES Y / PSX \342\226\241" };
+static const char* const lang_es_f433[] = { "Igual que todos los juegos otra vez" };
+static const char* const lang_es_f434[] = { "Guardar (B)" };
+static const char* const lang_es_f435[] = { "Guardar clip" };
+static const char* const lang_es_f436[] = { "\302\253Guardar clip\302\273 guarda esta cantidad de lo que acabas de jugar, las dos pantallas y el sonido, en Pictures/RetroDS." };
+static const char* const lang_es_f437[] = { "Guardar estado" };
+static const char* const lang_es_f438[] = { "Guardar estado %d" };
+static const char* const lang_es_f439[] = { "Estados guardados: propios de RetroDS" };
+static const char* const lang_es_f440[] = { "Estados guardados: compartidos con RetroArch" };
+static const char* const lang_es_f441[] = { "Error al guardar" };
+static const char* const lang_es_f442[] = { "Error al guardar." };
+static const char* const lang_es_f443[] = { "Archivos de partida: .sav" };
+static const char* const lang_es_f444[] = { "Archivos de partida: .srm (de RetroArch)" };
+static const char* const lang_es_f445[] = { "Guardar al salir: No" };
+static const char* const lang_es_f446[] = { "Guardar al salir: S\303\255" };
+static const char* const lang_es_f447[] = { "Guardar al salir" };
+static const char* const lang_es_f448[] = { "Guardado por otro emulador: no se puede cargar" };
+static const char* const lang_es_f449[] = { "Guardado para todos los juegos" };
+static const char* const lang_es_f450[] = { "Guardado para este juego" };
+static const char* const lang_es_f451[] = { "Guardado para cuando hay un parche activado" };
+static const char* const lang_es_f452[] = { "Las partidas se guardar\303\241n junto a los juegos." };
+static const char* const lang_es_f453[] = { "Las partidas se guardar\303\241n ah\303\255." };
+static const char* const lang_es_f454[] = { "Guardando el clip..." };
+static const char* const lang_es_f455[] = { "Escala: 4:3" };
+static const char* const lang_es_f456[] = { "Escala: p\303\255xel perfecto" };
+static const char* const lang_es_f457[] = { "L\303\255neas de barrido" };
+static const char* const lang_es_f458[] = { "Captura borrada" };
+static const char* const lang_es_f459[] = { "Error al hacer la captura" };
+static const char* const lang_es_f460[] = { "Captura guardada" };
+static const char* const lang_es_f461[] = { "Mar" };
+static const char* const lang_es_f462[] = { "Fondo de la segunda pantalla" };
+static const char* const lang_es_f463[] = { "Paneles de la segunda pantalla" };
+static const char* const lang_es_f464[] = { "Escala de la segunda pantalla" };
+static const char* const lang_es_f465[] = { "Select" };
+static const char* const lang_es_f466[] = { "Select o Start siguen llegando al juego si se pulsan solos; L3 sigue abriendo el men\303\272" };
+static const char* const lang_es_f467[] = { "Sep" };
+static const char* const lang_es_f468[] = { "Partida guardada aparte" };
+static const char* const lang_es_f469[] = { "Estados guardados aparte" };
+static const char* const lang_es_f470[] = { "Aplicado por ahora, pero no se pudo escribir %s." };
+static const char* const lang_es_f471[] = { "Poner al m\303\241ximo" };
+static const char* const lang_es_f472[] = { "Define los atajos: el bot\303\263n de atajos mantenido junto con otro." };
+static const char* const lang_es_f473[] = { "Define qu\303\251 hace cada bot\303\263n de este dispositivo." };
+static const char* const lang_es_f474[] = { "Ajustes" };
+static const char* const lang_es_f475[] = { "Los ajustes han vuelto a sus valores por defecto." };
+static const char* const lang_es_f476[] = { "Shader" };
+static const char* const lang_es_f477[] = { "Shader, superposiciones, tema, color" };
 static const char* const lang_es_f478[] = { "Shader: cuadr\303\255cula LCD" };
 static const char* const lang_es_f479[] = { "Shader: No" };
 static const char* const lang_es_f480[] = { "Shader: l\303\255neas de barrido" };
@@ -2263,194 +2263,194 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Modified ROM: the second screen may not work", lang_es_f287, 1 },
 	{ "Move", lang_es_f288, 1 },
 	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_es_f289, 1 },
-	{ "Names, saving, logos", lang_es_f290, 1 },
-	{ "New", lang_es_f291, 1 },
-	{ "No RetroArch states here", lang_es_f292, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_es_f293, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_es_f294, 1 },
-	{ "No clip to save yet", lang_es_f295, 1 },
-	{ "No controller found", lang_es_f296, 1 },
-	{ "No folder chosen.", lang_es_f297, 1 },
-	{ "No folders in this one", lang_es_f298, 1 },
-	{ "No game has settings of its own.", lang_es_f299, 1 },
-	{ "No games found", lang_es_f300, 1 },
-	{ "No patches here yet", lang_es_f301, 1 },
-	{ "No quick state saved yet.", lang_es_f302, 1 },
-	{ "No supported games found", lang_es_f303, 1 },
-	{ "None", lang_es_f304, 1 },
-	{ "Not in the folder any more: it's left out", lang_es_f305, 1 },
-	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_es_f306, 1 },
-	{ "Nothing", lang_es_f307, 1 },
-	{ "Nothing mapped", lang_es_f308, 1 },
-	{ "Nothing saved in slot %d yet", lang_es_f309, 1 },
-	{ "Nothing to report yet.", lang_es_f310, 1 },
-	{ "Nov", lang_es_f311, 1 },
-	{ "Now", lang_es_f312, 1 },
-	{ "OK", lang_es_f313, 1 },
-	{ "Oct", lang_es_f314, 1 },
-	{ "Off", lang_es_f315, 1 },
-	{ "Off while a patch is on", lang_es_f316, 1 },
-	{ "Off: the left stick does nothing in games.", lang_es_f317, 1 },
-	{ "Offline", lang_es_f318, 1 },
-	{ "On", lang_es_f319, 1 },
-	{ "Only patches that are on have an order, and this is the only one", lang_es_f320, 1 },
-	{ "Open the menu", lang_es_f321, 1 },
-	{ "Opens the bezel's own page, for whichever the game or all games have", lang_es_f322, 1 },
-	{ "Orange", lang_es_f323, 1 },
-	{ "Outer Bezel Color", lang_es_f324, 1 },
-	{ "Overlay Style: Custom (in /overlays)", lang_es_f325, 1 },
-	{ "Overlay Style: Generated", lang_es_f326, 1 },
-	{ "Overlay colors and logo", lang_es_f327, 1 },
-	{ "Overlay style", lang_es_f328, 1 },
-	{ "Overlays", lang_es_f329, 1 },
-	{ "Overlays are off", lang_es_f330, 1 },
-	{ "Overlays: Both Screens", lang_es_f331, 1 },
-	{ "Overlays: Bottom Screen", lang_es_f332, 1 },
-	{ "Overlays: Off", lang_es_f333, 1 },
-	{ "Overlays: Top Screen", lang_es_f334, 1 },
-	{ "PM", lang_es_f335, 1 },
-	{ "PSX L2", lang_es_f336, 1 },
-	{ "PSX R2", lang_es_f337, 1 },
-	{ "Patch not applied: %s can't be read", lang_es_f338, 1 },
-	{ "Patch not applied: %s is for another ROM", lang_es_f339, 1 },
-	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_es_f340, 1 },
-	{ "Patched: the second screen may not work", lang_es_f341, 1 },
-	{ "Patches", lang_es_f342, 1 },
-	{ "Patches changed", lang_es_f343, 1 },
-	{ "Patches changed since the game started", lang_es_f344, 1 },
-	{ "Patches changed: carrying on from where you were", lang_es_f345, 1 },
-	{ "Pattern", lang_es_f346, 1 },
-	{ "Pattern strength", lang_es_f347, 1 },
-	{ "Paused", lang_es_f348, 1 },
-	{ "Performance", lang_es_f349, 1 },
-	{ "Performance: Let the System Decide", lang_es_f350, 1 },
-	{ "Performance: Set to Max", lang_es_f351, 1 },
-	{ "Pink", lang_es_f352, 1 },
-	{ "Pinned: the bar stays up.", lang_es_f353, 1 },
-	{ "Pixel Perfect", lang_es_f354, 1 },
-	{ "Plain", lang_es_f355, 1 },
-	{ "Play", lang_es_f356, 1 },
-	{ "PlayStation folder", lang_es_f357, 1 },
-	{ "Playing without achievements this time", lang_es_f358, 1 },
-	{ "Preparing the game...", lang_es_f359, 1 },
-	{ "Press %s", lang_es_f360, 1 },
-	{ "Press A or tap to close", lang_es_f361, 1 },
-	{ "Press A to close", lang_es_f362, 1 },
-	{ "Press a button", lang_es_f363, 1 },
-	{ "Purple", lang_es_f364, 1 },
-	{ "Push the stick: buttons don't count for this one.", lang_es_f365, 1 },
-	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_es_f366, 1 },
-	{ "Quick load state", lang_es_f367, 1 },
-	{ "Quick save state", lang_es_f368, 1 },
-	{ "Quit", lang_es_f369, 1 },
-	{ "R1 button", lang_es_f370, 1 },
-	{ "R2 button", lang_es_f371, 1 },
-	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_es_f372, 1 },
-	{ "Raise it if the sound crackles.", lang_es_f373, 1 },
-	{ "Red", lang_es_f374, 1 },
-	{ "Red, green and blue stripes, gentle: for dim screens", lang_es_f375, 1 },
-	{ "Red, green and blue stripes, strong: for bright screens", lang_es_f376, 1 },
-	{ "Reset", lang_es_f377, 1 },
-	{ "Reset Bezels", lang_es_f378, 1 },
-	{ "Reset settings to defaults", lang_es_f379, 1 },
-	{ "Restart", lang_es_f380, 1 },
-	{ "Restart Game", lang_es_f381, 1 },
-	{ "Restart from the top row to play with it (or it's used from the next start)", lang_es_f382, 1 },
-	{ "Restart from the top row to play with this order", lang_es_f383, 1 },
-	{ "Resume", lang_es_f384, 1 },
-	{ "Resumed. Tap or HOME for the menu", lang_es_f385, 1 },
-	{ "RetroAchievements couldn't start", lang_es_f386, 1 },
-	{ "RetroAchievements doesn't allow patched games", lang_es_f387, 1 },
-	{ "RetroAchievements is off", lang_es_f388, 1 },
-	{ "RetroAchievements: Off", lang_es_f389, 1 },
-	{ "RetroAchievements: Sign In", lang_es_f390, 1 },
-	{ "RetroAchievements: Sign Out", lang_es_f391, 1 },
-	{ "RetroAchievements: Signing In...", lang_es_f392, 1 },
-	{ "RetroArch's State Folder", lang_es_f393, 1 },
-	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_es_f394, 1 },
-	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_es_f395, 1 },
-	{ "RetroArch's state folder is found from its settings again: %s.", lang_es_f396, 1 },
-	{ "RetroDS Logo: Hide", lang_es_f397, 1 },
-	{ "RetroDS Logo: Show", lang_es_f398, 1 },
-	{ "RetroDS Settings", lang_es_f399, 1 },
-	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_es_f400, 1 },
-	{ "RetroDS draws this game's second screen to fit", lang_es_f401, 1 },
-	{ "RetroDS in ES-DE: Off", lang_es_f402, 1 },
-	{ "RetroDS in ES-DE: On", lang_es_f403, 1 },
-	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_es_f404, 1 },
-	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_es_f405, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_es_f406, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_es_f407, 1 },
-	{ "RetroDS's files are kept there already.", lang_es_f408, 1 },
-	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_es_f409, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_es_f410, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_es_f411, 1 },
-	{ "Rewind", lang_es_f412, 1 },
-	{ "Rewind length", lang_es_f413, 1 },
-	{ "Rewind, fast forward", lang_es_f414, 1 },
-	{ "Rewind: Off", lang_es_f415, 1 },
-	{ "Rewind: On", lang_es_f416, 1 },
-	{ "Rewinding...", lang_es_f417, 1 },
-	{ "Right", lang_es_f418, 1 },
-	{ "Right button", lang_es_f419, 1 },
-	{ "Romhack: %s%s", lang_es_f420, 1 },
-	{ "Romhack: %s%s, untested", lang_es_f421, 1 },
-	{ "Rotation: Auto", lang_es_f422, 1 },
-	{ "Rotation: Landscape", lang_es_f423, 1 },
-	{ "Rotation: Portrait", lang_es_f424, 1 },
-	{ "Run at the display's rate: no small regular stutter.", lang_es_f425, 1 },
-	{ "Run meter", lang_es_f426, 1 },
-	{ "SNES", lang_es_f427, 1 },
-	{ "SNES A / PSX \342\227\213", lang_es_f428, 1 },
-	{ "SNES B / PSX \342\234\225", lang_es_f429, 1 },
-	{ "SNES L / PSX L1", lang_es_f430, 1 },
-	{ "SNES R / PSX R1", lang_es_f431, 1 },
-	{ "SNES X / PSX \342\226\263", lang_es_f432, 1 },
-	{ "SNES Y / PSX \342\226\241", lang_es_f433, 1 },
-	{ "Same as all games again", lang_es_f434, 1 },
-	{ "Save (B)", lang_es_f435, 1 },
-	{ "Save Clip", lang_es_f436, 1 },
-	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_es_f437, 1 },
-	{ "Save State", lang_es_f438, 1 },
-	{ "Save State %d", lang_es_f439, 1 },
-	{ "Save States: RetroDS's Own", lang_es_f440, 1 },
-	{ "Save States: Shared with RetroArch", lang_es_f441, 1 },
-	{ "Save failed", lang_es_f442, 1 },
-	{ "Save failed.", lang_es_f443, 1 },
-	{ "Save files: .sav", lang_es_f444, 1 },
-	{ "Save files: .srm (RetroArch's)", lang_es_f445, 1 },
-	{ "Save on Quit: Off", lang_es_f446, 1 },
-	{ "Save on Quit: On", lang_es_f447, 1 },
-	{ "Save on quit", lang_es_f448, 1 },
-	{ "Saved by another emulator: can't load it", lang_es_f449, 1 },
-	{ "Saved for all games", lang_es_f450, 1 },
-	{ "Saved for this game", lang_es_f451, 1 },
-	{ "Saved for when a patch is on", lang_es_f452, 1 },
-	{ "Saves will be kept next to the games.", lang_es_f453, 1 },
-	{ "Saves will be kept there.", lang_es_f454, 1 },
-	{ "Saving the clip...", lang_es_f455, 1 },
-	{ "Scale: 4:3", lang_es_f456, 1 },
-	{ "Scale: Pixel Perfect", lang_es_f457, 1 },
-	{ "Scanlines", lang_es_f458, 1 },
-	{ "Screenshot deleted", lang_es_f459, 1 },
-	{ "Screenshot failed", lang_es_f460, 1 },
-	{ "Screenshot saved", lang_es_f461, 1 },
-	{ "Sea", lang_es_f462, 1 },
-	{ "Second screen backdrop", lang_es_f463, 1 },
-	{ "Second screen panels", lang_es_f464, 1 },
-	{ "Second screen scale", lang_es_f465, 1 },
-	{ "Select", lang_es_f466, 1 },
-	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_es_f467, 1 },
-	{ "Sep", lang_es_f468, 1 },
-	{ "Separate battery save", lang_es_f469, 1 },
-	{ "Separate save states", lang_es_f470, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_es_f471, 1 },
-	{ "Set to Max", lang_es_f472, 1 },
-	{ "Sets the shortcuts: the hotkey button held with another.", lang_es_f473, 1 },
-	{ "Sets which of this device's buttons does what.", lang_es_f474, 1 },
-	{ "Settings", lang_es_f475, 1 },
-	{ "Settings are back to their defaults.", lang_es_f476, 1 },
-	{ "Shader", lang_es_f477, 1 },
+	{ "New", lang_es_f290, 1 },
+	{ "No RetroArch states here", lang_es_f291, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_es_f292, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_es_f293, 1 },
+	{ "No clip to save yet", lang_es_f294, 1 },
+	{ "No controller found", lang_es_f295, 1 },
+	{ "No folder chosen.", lang_es_f296, 1 },
+	{ "No folders in this one", lang_es_f297, 1 },
+	{ "No game has settings of its own.", lang_es_f298, 1 },
+	{ "No games found", lang_es_f299, 1 },
+	{ "No patches here yet", lang_es_f300, 1 },
+	{ "No quick state saved yet.", lang_es_f301, 1 },
+	{ "No supported games found", lang_es_f302, 1 },
+	{ "None", lang_es_f303, 1 },
+	{ "Not in the folder any more: it's left out", lang_es_f304, 1 },
+	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_es_f305, 1 },
+	{ "Nothing", lang_es_f306, 1 },
+	{ "Nothing mapped", lang_es_f307, 1 },
+	{ "Nothing saved in slot %d yet", lang_es_f308, 1 },
+	{ "Nothing to report yet.", lang_es_f309, 1 },
+	{ "Nov", lang_es_f310, 1 },
+	{ "Now", lang_es_f311, 1 },
+	{ "OK", lang_es_f312, 1 },
+	{ "Oct", lang_es_f313, 1 },
+	{ "Off", lang_es_f314, 1 },
+	{ "Off while a patch is on", lang_es_f315, 1 },
+	{ "Off: the left stick does nothing in games.", lang_es_f316, 1 },
+	{ "Offline", lang_es_f317, 1 },
+	{ "On", lang_es_f318, 1 },
+	{ "Only patches that are on have an order, and this is the only one", lang_es_f319, 1 },
+	{ "Open the menu", lang_es_f320, 1 },
+	{ "Opens the bezel's own page, for whichever the game or all games have", lang_es_f321, 1 },
+	{ "Orange", lang_es_f322, 1 },
+	{ "Outer Bezel Color", lang_es_f323, 1 },
+	{ "Overlay Style: Custom (in /overlays)", lang_es_f324, 1 },
+	{ "Overlay Style: Generated", lang_es_f325, 1 },
+	{ "Overlay colors and logo", lang_es_f326, 1 },
+	{ "Overlay style", lang_es_f327, 1 },
+	{ "Overlays", lang_es_f328, 1 },
+	{ "Overlays are off", lang_es_f329, 1 },
+	{ "Overlays: Both Screens", lang_es_f330, 1 },
+	{ "Overlays: Bottom Screen", lang_es_f331, 1 },
+	{ "Overlays: Off", lang_es_f332, 1 },
+	{ "Overlays: Top Screen", lang_es_f333, 1 },
+	{ "PM", lang_es_f334, 1 },
+	{ "PSX L2", lang_es_f335, 1 },
+	{ "PSX R2", lang_es_f336, 1 },
+	{ "Patch not applied: %s can't be read", lang_es_f337, 1 },
+	{ "Patch not applied: %s is for another ROM", lang_es_f338, 1 },
+	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_es_f339, 1 },
+	{ "Patched: the second screen may not work", lang_es_f340, 1 },
+	{ "Patches", lang_es_f341, 1 },
+	{ "Patches changed", lang_es_f342, 1 },
+	{ "Patches changed since the game started", lang_es_f343, 1 },
+	{ "Patches changed: carrying on from where you were", lang_es_f344, 1 },
+	{ "Pattern", lang_es_f345, 1 },
+	{ "Pattern strength", lang_es_f346, 1 },
+	{ "Paused", lang_es_f347, 1 },
+	{ "Performance", lang_es_f348, 1 },
+	{ "Performance: Let the System Decide", lang_es_f349, 1 },
+	{ "Performance: Set to Max", lang_es_f350, 1 },
+	{ "Pink", lang_es_f351, 1 },
+	{ "Pinned: the bar stays up.", lang_es_f352, 1 },
+	{ "Pixel Perfect", lang_es_f353, 1 },
+	{ "Plain", lang_es_f354, 1 },
+	{ "Play", lang_es_f355, 1 },
+	{ "PlayStation folder", lang_es_f356, 1 },
+	{ "Playing without achievements this time", lang_es_f357, 1 },
+	{ "Preparing the game...", lang_es_f358, 1 },
+	{ "Press %s", lang_es_f359, 1 },
+	{ "Press A or tap to close", lang_es_f360, 1 },
+	{ "Press A to close", lang_es_f361, 1 },
+	{ "Press a button", lang_es_f362, 1 },
+	{ "Purple", lang_es_f363, 1 },
+	{ "Push the stick: buttons don't count for this one.", lang_es_f364, 1 },
+	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_es_f365, 1 },
+	{ "Quick load state", lang_es_f366, 1 },
+	{ "Quick save state", lang_es_f367, 1 },
+	{ "Quit", lang_es_f368, 1 },
+	{ "R1 button", lang_es_f369, 1 },
+	{ "R2 button", lang_es_f370, 1 },
+	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_es_f371, 1 },
+	{ "Raise it if the sound crackles.", lang_es_f372, 1 },
+	{ "Red", lang_es_f373, 1 },
+	{ "Red, green and blue stripes, gentle: for dim screens", lang_es_f374, 1 },
+	{ "Red, green and blue stripes, strong: for bright screens", lang_es_f375, 1 },
+	{ "Reset", lang_es_f376, 1 },
+	{ "Reset Bezels", lang_es_f377, 1 },
+	{ "Reset settings to defaults", lang_es_f378, 1 },
+	{ "Restart", lang_es_f379, 1 },
+	{ "Restart Game", lang_es_f380, 1 },
+	{ "Restart from the top row to play with it (or it's used from the next start)", lang_es_f381, 1 },
+	{ "Restart from the top row to play with this order", lang_es_f382, 1 },
+	{ "Resume", lang_es_f383, 1 },
+	{ "Resumed. Tap or HOME for the menu", lang_es_f384, 1 },
+	{ "RetroAchievements couldn't start", lang_es_f385, 1 },
+	{ "RetroAchievements doesn't allow patched games", lang_es_f386, 1 },
+	{ "RetroAchievements is off", lang_es_f387, 1 },
+	{ "RetroAchievements: Off", lang_es_f388, 1 },
+	{ "RetroAchievements: Sign In", lang_es_f389, 1 },
+	{ "RetroAchievements: Sign Out", lang_es_f390, 1 },
+	{ "RetroAchievements: Signing In...", lang_es_f391, 1 },
+	{ "RetroArch's State Folder", lang_es_f392, 1 },
+	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_es_f393, 1 },
+	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_es_f394, 1 },
+	{ "RetroArch's state folder is found from its settings again: %s.", lang_es_f395, 1 },
+	{ "RetroDS Logo: Hide", lang_es_f396, 1 },
+	{ "RetroDS Logo: Show", lang_es_f397, 1 },
+	{ "RetroDS Settings", lang_es_f398, 1 },
+	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_es_f399, 1 },
+	{ "RetroDS draws this game's second screen to fit", lang_es_f400, 1 },
+	{ "RetroDS in ES-DE: Off", lang_es_f401, 1 },
+	{ "RetroDS in ES-DE: On", lang_es_f402, 1 },
+	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_es_f403, 1 },
+	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_es_f404, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_es_f405, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_es_f406, 1 },
+	{ "RetroDS's files are kept there already.", lang_es_f407, 1 },
+	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_es_f408, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_es_f409, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_es_f410, 1 },
+	{ "Rewind", lang_es_f411, 1 },
+	{ "Rewind length", lang_es_f412, 1 },
+	{ "Rewind, fast forward", lang_es_f413, 1 },
+	{ "Rewind: Off", lang_es_f414, 1 },
+	{ "Rewind: On", lang_es_f415, 1 },
+	{ "Rewinding...", lang_es_f416, 1 },
+	{ "Right", lang_es_f417, 1 },
+	{ "Right button", lang_es_f418, 1 },
+	{ "Romhack: %s%s", lang_es_f419, 1 },
+	{ "Romhack: %s%s, untested", lang_es_f420, 1 },
+	{ "Rotation: Auto", lang_es_f421, 1 },
+	{ "Rotation: Landscape", lang_es_f422, 1 },
+	{ "Rotation: Portrait", lang_es_f423, 1 },
+	{ "Run at the display's rate: no small regular stutter.", lang_es_f424, 1 },
+	{ "Run meter", lang_es_f425, 1 },
+	{ "SNES", lang_es_f426, 1 },
+	{ "SNES A / PSX \342\227\213", lang_es_f427, 1 },
+	{ "SNES B / PSX \342\234\225", lang_es_f428, 1 },
+	{ "SNES L / PSX L1", lang_es_f429, 1 },
+	{ "SNES R / PSX R1", lang_es_f430, 1 },
+	{ "SNES X / PSX \342\226\263", lang_es_f431, 1 },
+	{ "SNES Y / PSX \342\226\241", lang_es_f432, 1 },
+	{ "Same as all games again", lang_es_f433, 1 },
+	{ "Save (B)", lang_es_f434, 1 },
+	{ "Save Clip", lang_es_f435, 1 },
+	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_es_f436, 1 },
+	{ "Save State", lang_es_f437, 1 },
+	{ "Save State %d", lang_es_f438, 1 },
+	{ "Save States: RetroDS's Own", lang_es_f439, 1 },
+	{ "Save States: Shared with RetroArch", lang_es_f440, 1 },
+	{ "Save failed", lang_es_f441, 1 },
+	{ "Save failed.", lang_es_f442, 1 },
+	{ "Save files: .sav", lang_es_f443, 1 },
+	{ "Save files: .srm (RetroArch's)", lang_es_f444, 1 },
+	{ "Save on Quit: Off", lang_es_f445, 1 },
+	{ "Save on Quit: On", lang_es_f446, 1 },
+	{ "Save on quit", lang_es_f447, 1 },
+	{ "Saved by another emulator: can't load it", lang_es_f448, 1 },
+	{ "Saved for all games", lang_es_f449, 1 },
+	{ "Saved for this game", lang_es_f450, 1 },
+	{ "Saved for when a patch is on", lang_es_f451, 1 },
+	{ "Saves will be kept next to the games.", lang_es_f452, 1 },
+	{ "Saves will be kept there.", lang_es_f453, 1 },
+	{ "Saving the clip...", lang_es_f454, 1 },
+	{ "Scale: 4:3", lang_es_f455, 1 },
+	{ "Scale: Pixel Perfect", lang_es_f456, 1 },
+	{ "Scanlines", lang_es_f457, 1 },
+	{ "Screenshot deleted", lang_es_f458, 1 },
+	{ "Screenshot failed", lang_es_f459, 1 },
+	{ "Screenshot saved", lang_es_f460, 1 },
+	{ "Sea", lang_es_f461, 1 },
+	{ "Second screen backdrop", lang_es_f462, 1 },
+	{ "Second screen panels", lang_es_f463, 1 },
+	{ "Second screen scale", lang_es_f464, 1 },
+	{ "Select", lang_es_f465, 1 },
+	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_es_f466, 1 },
+	{ "Sep", lang_es_f467, 1 },
+	{ "Separate battery save", lang_es_f468, 1 },
+	{ "Separate save states", lang_es_f469, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_es_f470, 1 },
+	{ "Set to Max", lang_es_f471, 1 },
+	{ "Sets the shortcuts: the hotkey button held with another.", lang_es_f472, 1 },
+	{ "Sets which of this device's buttons does what.", lang_es_f473, 1 },
+	{ "Settings", lang_es_f474, 1 },
+	{ "Settings are back to their defaults.", lang_es_f475, 1 },
+	{ "Shader", lang_es_f476, 1 },
+	{ "Shader, overlays, theme, color", lang_es_f477, 1 },
 	{ "Shader: LCD Grid", lang_es_f478, 1 },
 	{ "Shader: Off", lang_es_f479, 1 },
 	{ "Shader: Scanlines", lang_es_f480, 1 },
@@ -2921,194 +2921,194 @@ static const char* const lang_fr_f286[] = { "Aide du menu" };
 static const char* const lang_fr_f287[] = { "ROM modifi\303\251e : le deuxi\303\250me \303\251cran peut ne pas fonctionner" };
 static const char* const lang_fr_f288[] = { "D\303\251placer" };
 static const char* const lang_fr_f289[] = { "D\303\251placement : Haut / Bas ou touchez l'endroit voulu, puis A (ou touchez-le \303\240 nouveau). Celui qui est plus bas dans la liste est appliqu\303\251 apr\303\250s" };
-static const char* const lang_fr_f290[] = { "Noms, sauvegarde, logos" };
-static const char* const lang_fr_f291[] = { "Nouveau" };
-static const char* const lang_fr_f292[] = { "Aucun \303\251tat RetroArch ici" };
-static const char* const lang_fr_f293[] = { "Aucun succ\303\250s pour cette ROM (MD5 %s)" };
-static const char* const lang_fr_f294[] = { "Aucun code de triche trouv\303\251 (voir Cheats dans le wiki)" };
-static const char* const lang_fr_f295[] = { "Pas encore de clip \303\240 enregistrer" };
-static const char* const lang_fr_f296[] = { "Aucune manette trouv\303\251e" };
-static const char* const lang_fr_f297[] = { "Aucun dossier choisi." };
-static const char* const lang_fr_f298[] = { "Aucun dossier dans celui-ci" };
-static const char* const lang_fr_f299[] = { "Aucun jeu n'a de r\303\251glages propres." };
-static const char* const lang_fr_f300[] = { "Aucun jeu trouv\303\251" };
-static const char* const lang_fr_f301[] = { "Pas encore de patchs ici" };
-static const char* const lang_fr_f302[] = { "Aucun \303\251tat rapide enregistr\303\251 pour l'instant." };
-static const char* const lang_fr_f303[] = { "Aucun jeu pris en charge trouv\303\251" };
-static const char* const lang_fr_f304[] = { "Aucun" };
-static const char* const lang_fr_f305[] = { "Plus dans le dossier : il est laiss\303\251 de c\303\264t\303\251" };
-static const char* const lang_fr_f306[] = { "Non repris : l'\303\251tat automatique de RetroArch provient d'un autre de ses c\305\223urs SNES. Pour partager les \303\251tats, r\303\251glez le c\305\223ur SNES de RetroArch sur bsnes." };
-static const char* const lang_fr_f307[] = { "Rien" };
-static const char* const lang_fr_f308[] = { "Rien d'assign\303\251" };
-static const char* const lang_fr_f309[] = { "Rien de sauvegard\303\251 dans l'emplacement %d pour l'instant" };
-static const char* const lang_fr_f310[] = { "Rien \303\240 signaler pour l'instant." };
-static const char* const lang_fr_f311[] = { "nov." };
-static const char* const lang_fr_f312[] = { "Maintenant" };
-static const char* const lang_fr_f313[] = { "OK" };
-static const char* const lang_fr_f314[] = { "oct." };
-static const char* const lang_fr_f315[] = { "Non" };
-static const char* const lang_fr_f316[] = { "D\303\251sactiv\303\251 tant qu'un patch est activ\303\251" };
-static const char* const lang_fr_f317[] = { "Non : le stick gauche ne fait rien dans les jeux." };
-static const char* const lang_fr_f318[] = { "Hors ligne" };
-static const char* const lang_fr_f319[] = { "Oui" };
-static const char* const lang_fr_f320[] = { "Seuls les patchs activ\303\251s ont un ordre, et celui-ci est le seul" };
-static const char* const lang_fr_f321[] = { "Ouvrir le menu" };
-static const char* const lang_fr_f322[] = { "Ouvre la page propre au cadre, pour celui qu'ont le jeu ou tous les jeux" };
-static const char* const lang_fr_f323[] = { "Orange" };
-static const char* const lang_fr_f324[] = { "Couleur du cadre ext\303\251rieur" };
-static const char* const lang_fr_f325[] = { "Style des overlays : Personnalis\303\251 (dans /overlays)" };
-static const char* const lang_fr_f326[] = { "Style des overlays : G\303\251n\303\251r\303\251" };
-static const char* const lang_fr_f327[] = { "Couleurs et logo des surcouches" };
-static const char* const lang_fr_f328[] = { "Style des overlays" };
-static const char* const lang_fr_f329[] = { "Surcouches" };
-static const char* const lang_fr_f330[] = { "Les overlays sont d\303\251sactiv\303\251s" };
-static const char* const lang_fr_f331[] = { "Overlays : les deux \303\251crans" };
-static const char* const lang_fr_f332[] = { "Overlays : \303\251cran du bas" };
-static const char* const lang_fr_f333[] = { "Surcouches : Non" };
-static const char* const lang_fr_f334[] = { "Overlays : \303\251cran du haut" };
-static const char* const lang_fr_f335[] = { "PM" };
-static const char* const lang_fr_f336[] = { "PSX L2" };
-static const char* const lang_fr_f337[] = { "PSX R2" };
-static const char* const lang_fr_f338[] = { "Patch non appliqu\303\251 : %s est illisible" };
-static const char* const lang_fr_f339[] = { "Patch non appliqu\303\251 : %s est pour une autre ROM" };
-static const char* const lang_fr_f340[] = { "Patch\303\251, mais un patch a \303\251t\303\251 laiss\303\251 de c\303\264t\303\251 : voir Patchs dans le menu du jeu" };
-static const char* const lang_fr_f341[] = { "Patch\303\251 : le deuxi\303\250me \303\251cran peut ne pas fonctionner" };
-static const char* const lang_fr_f342[] = { "Patchs" };
-static const char* const lang_fr_f343[] = { "Patchs modifi\303\251s" };
-static const char* const lang_fr_f344[] = { "Patchs modifi\303\251s depuis le lancement du jeu" };
-static const char* const lang_fr_f345[] = { "Patchs modifi\303\251s : reprise l\303\240 o\303\271 vous \303\251tiez" };
-static const char* const lang_fr_f346[] = { "Motif" };
-static const char* const lang_fr_f347[] = { "Intensit\303\251 de la trame" };
-static const char* const lang_fr_f348[] = { "En pause" };
-static const char* const lang_fr_f349[] = { "Performances" };
-static const char* const lang_fr_f350[] = { "Performances : laisser le syst\303\250me d\303\251cider" };
-static const char* const lang_fr_f351[] = { "Performances : Max" };
-static const char* const lang_fr_f352[] = { "Rose" };
-static const char* const lang_fr_f353[] = { "\303\211pingl\303\251e : la barre reste affich\303\251e." };
-static const char* const lang_fr_f354[] = { "Pixel parfait" };
-static const char* const lang_fr_f355[] = { "Simple" };
-static const char* const lang_fr_f356[] = { "Jouer" };
-static const char* const lang_fr_f357[] = { "Dossier PlayStation" };
-static const char* const lang_fr_f358[] = { "Cette fois, on joue sans succ\303\250s" };
-static const char* const lang_fr_f359[] = { "Pr\303\251paration du jeu..." };
-static const char* const lang_fr_f360[] = { "Appuyez sur %s" };
-static const char* const lang_fr_f361[] = { "Appuyez sur A ou touchez pour fermer" };
-static const char* const lang_fr_f362[] = { "Appuyez sur A pour fermer" };
-static const char* const lang_fr_f363[] = { "Appuyez sur un bouton" };
-static const char* const lang_fr_f364[] = { "Violet" };
-static const char* const lang_fr_f365[] = { "Poussez le stick : les boutons ne comptent pas pour celui-ci." };
-static const char* const lang_fr_f366[] = { "Placez des fichiers .ips, .ups, .bps ou .xdelta dans %s" };
-static const char* const lang_fr_f367[] = { "Chargement rapide d'\303\251tat" };
-static const char* const lang_fr_f368[] = { "Sauvegarde rapide d'\303\251tat" };
-static const char* const lang_fr_f369[] = { "Quitter" };
-static const char* const lang_fr_f370[] = { "Bouton R1" };
-static const char* const lang_fr_f371[] = { "Bouton R2" };
-static const char* const lang_fr_f372[] = { "RetroAchievements est d\303\251sactiv\303\251" };
-static const char* const lang_fr_f373[] = { "Augmentez-le si le son gr\303\251sille." };
-static const char* const lang_fr_f374[] = { "Rouge" };
-static const char* const lang_fr_f375[] = { "Bandes rouges, vertes et bleues, douces : pour les \303\251crans sombres" };
-static const char* const lang_fr_f376[] = { "Bandes rouges, vertes et bleues, fortes : pour les \303\251crans lumineux" };
-static const char* const lang_fr_f377[] = { "R\303\251initialiser" };
-static const char* const lang_fr_f378[] = { "R\303\251initialiser les cadres" };
-static const char* const lang_fr_f379[] = { "Remettre les r\303\251glages par d\303\251faut" };
-static const char* const lang_fr_f380[] = { "Red\303\251marrer" };
-static const char* const lang_fr_f381[] = { "Red\303\251marrer le jeu" };
-static const char* const lang_fr_f382[] = { "Red\303\251marrez depuis la rang\303\251e du haut pour jouer avec (ou il sera utilis\303\251 au prochain d\303\251marrage)" };
-static const char* const lang_fr_f383[] = { "Red\303\251marrez depuis la rang\303\251e du haut pour jouer avec cet ordre" };
-static const char* const lang_fr_f384[] = { "Reprendre" };
-static const char* const lang_fr_f385[] = { "Repris. Touchez ou HOME pour le menu" };
-static const char* const lang_fr_f386[] = { "RetroAchievements couldn't start" };
-static const char* const lang_fr_f387[] = { "RetroAchievements n'a pas pu d\303\251marrer" };
-static const char* const lang_fr_f388[] = { "RetroAchievements n'autorise pas les jeux patch\303\251s" };
-static const char* const lang_fr_f389[] = { "RetroAchievements : Non" };
-static const char* const lang_fr_f390[] = { "RetroAchievements : se connecter" };
-static const char* const lang_fr_f391[] = { "RetroAchievements : se d\303\251connecter" };
-static const char* const lang_fr_f392[] = { "RetroAchievements : connexion..." };
-static const char* const lang_fr_f393[] = { "Dossier des \303\251tats de RetroArch" };
-static const char* const lang_fr_f394[] = { "Les r\303\251glages de RetroArch sont introuvables ici : choisissez le dossier o\303\271 il garde ses \303\251tats." };
-static const char* const lang_fr_f395[] = { "Les r\303\251glages de RetroArch sont introuvables, les emplacements 0-9 et l'\303\251tat automatique sont donc de nouveau propres \303\240 RetroDS." };
-static const char* const lang_fr_f396[] = { "Le dossier des \303\251tats de RetroArch est de nouveau trouv\303\251 depuis ses r\303\251glages : %s." };
-static const char* const lang_fr_f397[] = { "Logo RetroDS : Masquer" };
-static const char* const lang_fr_f398[] = { "Logo RetroDS : Afficher" };
-static const char* const lang_fr_f399[] = { "R\303\251glages de RetroDS" };
-static const char* const lang_fr_f400[] = { "RetroDS ne peut pas enregistrer de fichiers l\303\240 : autorisez-lui l'acc\303\250s \303\240 tous les fichiers dans les r\303\251glages d'Android, ou choisissez un autre dossier." };
-static const char* const lang_fr_f401[] = { "RetroDS dessine le second \303\251cran de ce jeu \303\240 sa taille" };
-static const char* const lang_fr_f402[] = { "RetroDS dans ES-DE : Non" };
-static const char* const lang_fr_f403[] = { "RetroDS dans ES-DE : Oui" };
-static const char* const lang_fr_f404[] = { "RetroDS est maintenant l'\303\251mulateur d'ES-DE pour les jeux Game Boy Advance. Quittez ES-DE et rouvrez-le pour le voir." };
-static const char* const lang_fr_f405[] = { "RetroDS n'est plus dans la liste des \303\251mulateurs d'ES-DE. Quittez ES-DE et rouvrez-le pour le voir." };
-static const char* const lang_fr_f406[] = { "RetroDS v%s est disponible (vous avez la v%s). Choisissez Mettre \303\240 jour pour la t\303\251l\303\251charger (%.1f Mo) et l'installer : Android demande confirmation. Vos jeux, sauvegardes, \303\251tats et r\303\251glages sont conserv\303\251s." };
-static const char* const lang_fr_f407[] = { "RetroDS v%s est disponible (vous avez la v%s). Choisissez Mettre \303\240 jour pour la t\303\251l\303\251charger (%.1f Mo) et red\303\251marrer dessus ; vos jeux, sauvegardes, \303\251tats et r\303\251glages sont conserv\303\251s." };
-static const char* const lang_fr_f408[] = { "Les fichiers de RetroDS s'y trouvent d\303\251j\303\240." };
-static const char* const lang_fr_f409[] = { "Les fichiers de RetroDS iront dans %s au prochain d\303\251marrage : fermez RetroDS et rouvrez-le." };
-static const char* const lang_fr_f410[] = { "Les fichiers propres \303\240 RetroDS (\303\251tats, r\303\251glages, codes de triche, surcouches) sont dans %s et seront d\303\251plac\303\251s vers %s au prochain d\303\251marrage." };
-static const char* const lang_fr_f411[] = { "Les fichiers propres \303\240 RetroDS (\303\251tats, r\303\251glages, codes de triche, surcouches) sont dans %s." };
-static const char* const lang_fr_f412[] = { "Retour arri\303\250re" };
-static const char* const lang_fr_f413[] = { "Dur\303\251e du retour arri\303\250re" };
-static const char* const lang_fr_f414[] = { "Retour arri\303\250re, avance rapide" };
-static const char* const lang_fr_f415[] = { "Retour arri\303\250re : Non" };
-static const char* const lang_fr_f416[] = { "Retour arri\303\250re : Oui" };
-static const char* const lang_fr_f417[] = { "Retour arri\303\250re..." };
-static const char* const lang_fr_f418[] = { "Droite" };
-static const char* const lang_fr_f419[] = { "Bouton de droite" };
-static const char* const lang_fr_f420[] = { "Romhack : %s%s" };
-static const char* const lang_fr_f421[] = { "Romhack : %s%s, non test\303\251" };
-static const char* const lang_fr_f422[] = { "Rotation : automatique" };
-static const char* const lang_fr_f423[] = { "Rotation : paysage" };
-static const char* const lang_fr_f424[] = { "Rotation : portrait" };
-static const char* const lang_fr_f425[] = { "Fonctionne \303\240 la fr\303\251quence de l'\303\251cran : pas de petite saccade r\303\251guli\303\250re." };
-static const char* const lang_fr_f426[] = { "Jauge de course" };
-static const char* const lang_fr_f427[] = { "SNES" };
-static const char* const lang_fr_f428[] = { "SNES A / PSX \342\227\213" };
-static const char* const lang_fr_f429[] = { "SNES B / PSX \342\234\225" };
-static const char* const lang_fr_f430[] = { "SNES L / PSX L1" };
-static const char* const lang_fr_f431[] = { "SNES R / PSX R1" };
-static const char* const lang_fr_f432[] = { "SNES X / PSX \342\226\263" };
-static const char* const lang_fr_f433[] = { "SNES Y / PSX \342\226\241" };
-static const char* const lang_fr_f434[] = { "De nouveau comme pour tous les jeux" };
-static const char* const lang_fr_f435[] = { "Garder (B)" };
-static const char* const lang_fr_f436[] = { "Enregistrer un clip" };
-static const char* const lang_fr_f437[] = { "\302\253 Enregistrer un clip \302\273 garde cette dur\303\251e de ce que vous venez de jouer, les deux \303\251crans et le son, dans Pictures/RetroDS." };
-static const char* const lang_fr_f438[] = { "Sauvegarder l'\303\251tat" };
-static const char* const lang_fr_f439[] = { "Sauvegarder l'\303\251tat %d" };
-static const char* const lang_fr_f440[] = { "\303\211tats : propres \303\240 RetroDS" };
-static const char* const lang_fr_f441[] = { "\303\211tats : partag\303\251s avec RetroArch" };
-static const char* const lang_fr_f442[] = { "\303\211chec de la sauvegarde" };
-static const char* const lang_fr_f443[] = { "\303\211chec de la sauvegarde." };
-static const char* const lang_fr_f444[] = { "Fichiers de sauvegarde : .sav" };
-static const char* const lang_fr_f445[] = { "Fichiers de sauvegarde : .srm (de RetroArch)" };
-static const char* const lang_fr_f446[] = { "Sauvegarder en quittant : Non" };
-static const char* const lang_fr_f447[] = { "Sauvegarder en quittant : Oui" };
-static const char* const lang_fr_f448[] = { "Sauvegarder en quittant" };
-static const char* const lang_fr_f449[] = { "Sauvegard\303\251 par un autre \303\251mulateur : impossible de le charger" };
-static const char* const lang_fr_f450[] = { "Enregistr\303\251 pour tous les jeux" };
-static const char* const lang_fr_f451[] = { "Enregistr\303\251 pour ce jeu" };
-static const char* const lang_fr_f452[] = { "Enregistr\303\251 pour quand un patch est activ\303\251" };
-static const char* const lang_fr_f453[] = { "Les sauvegardes seront conserv\303\251es \303\240 c\303\264t\303\251 des jeux." };
-static const char* const lang_fr_f454[] = { "Les sauvegardes seront conserv\303\251es l\303\240." };
-static const char* const lang_fr_f455[] = { "Enregistrement du clip..." };
-static const char* const lang_fr_f456[] = { "\303\211chelle : 4:3" };
-static const char* const lang_fr_f457[] = { "\303\211chelle : pixel parfait" };
-static const char* const lang_fr_f458[] = { "Lignes de balayage" };
-static const char* const lang_fr_f459[] = { "Capture d'\303\251cran supprim\303\251e" };
-static const char* const lang_fr_f460[] = { "\303\211chec de la capture d'\303\251cran" };
-static const char* const lang_fr_f461[] = { "Capture d'\303\251cran enregistr\303\251e" };
-static const char* const lang_fr_f462[] = { "Mer" };
-static const char* const lang_fr_f463[] = { "Fond du deuxi\303\250me \303\251cran" };
-static const char* const lang_fr_f464[] = { "Panneaux du deuxi\303\250me \303\251cran" };
-static const char* const lang_fr_f465[] = { "\303\211chelle du deuxi\303\250me \303\251cran" };
-static const char* const lang_fr_f466[] = { "Select" };
-static const char* const lang_fr_f467[] = { "Select ou Start arrivent toujours au jeu s\342\200\231ils sont press\303\251s seuls, L3 ouvre toujours le menu" };
-static const char* const lang_fr_f468[] = { "sept." };
-static const char* const lang_fr_f469[] = { "Sauvegarde de batterie s\303\251par\303\251e" };
-static const char* const lang_fr_f470[] = { "\303\211tats s\303\251par\303\251s" };
-static const char* const lang_fr_f471[] = { "D\303\251fini pour l'instant, mais %s n'a pas pu \303\252tre \303\251crit." };
-static const char* const lang_fr_f472[] = { "Mettre au max" };
-static const char* const lang_fr_f473[] = { "D\303\251finit les raccourcis : la touche de raccourci maintenue avec une autre." };
-static const char* const lang_fr_f474[] = { "D\303\251finit ce que fait chacun des boutons de cet appareil." };
-static const char* const lang_fr_f475[] = { "R\303\251glages" };
-static const char* const lang_fr_f476[] = { "Les r\303\251glages sont revenus par d\303\251faut." };
-static const char* const lang_fr_f477[] = { "Shader" };
+static const char* const lang_fr_f290[] = { "Nouveau" };
+static const char* const lang_fr_f291[] = { "Aucun \303\251tat RetroArch ici" };
+static const char* const lang_fr_f292[] = { "Aucun succ\303\250s pour cette ROM (MD5 %s)" };
+static const char* const lang_fr_f293[] = { "Aucun code de triche trouv\303\251 (voir Cheats dans le wiki)" };
+static const char* const lang_fr_f294[] = { "Pas encore de clip \303\240 enregistrer" };
+static const char* const lang_fr_f295[] = { "Aucune manette trouv\303\251e" };
+static const char* const lang_fr_f296[] = { "Aucun dossier choisi." };
+static const char* const lang_fr_f297[] = { "Aucun dossier dans celui-ci" };
+static const char* const lang_fr_f298[] = { "Aucun jeu n'a de r\303\251glages propres." };
+static const char* const lang_fr_f299[] = { "Aucun jeu trouv\303\251" };
+static const char* const lang_fr_f300[] = { "Pas encore de patchs ici" };
+static const char* const lang_fr_f301[] = { "Aucun \303\251tat rapide enregistr\303\251 pour l'instant." };
+static const char* const lang_fr_f302[] = { "Aucun jeu pris en charge trouv\303\251" };
+static const char* const lang_fr_f303[] = { "Aucun" };
+static const char* const lang_fr_f304[] = { "Plus dans le dossier : il est laiss\303\251 de c\303\264t\303\251" };
+static const char* const lang_fr_f305[] = { "Non repris : l'\303\251tat automatique de RetroArch provient d'un autre de ses c\305\223urs SNES. Pour partager les \303\251tats, r\303\251glez le c\305\223ur SNES de RetroArch sur bsnes." };
+static const char* const lang_fr_f306[] = { "Rien" };
+static const char* const lang_fr_f307[] = { "Rien d'assign\303\251" };
+static const char* const lang_fr_f308[] = { "Rien de sauvegard\303\251 dans l'emplacement %d pour l'instant" };
+static const char* const lang_fr_f309[] = { "Rien \303\240 signaler pour l'instant." };
+static const char* const lang_fr_f310[] = { "nov." };
+static const char* const lang_fr_f311[] = { "Maintenant" };
+static const char* const lang_fr_f312[] = { "OK" };
+static const char* const lang_fr_f313[] = { "oct." };
+static const char* const lang_fr_f314[] = { "Non" };
+static const char* const lang_fr_f315[] = { "D\303\251sactiv\303\251 tant qu'un patch est activ\303\251" };
+static const char* const lang_fr_f316[] = { "Non : le stick gauche ne fait rien dans les jeux." };
+static const char* const lang_fr_f317[] = { "Hors ligne" };
+static const char* const lang_fr_f318[] = { "Oui" };
+static const char* const lang_fr_f319[] = { "Seuls les patchs activ\303\251s ont un ordre, et celui-ci est le seul" };
+static const char* const lang_fr_f320[] = { "Ouvrir le menu" };
+static const char* const lang_fr_f321[] = { "Ouvre la page propre au cadre, pour celui qu'ont le jeu ou tous les jeux" };
+static const char* const lang_fr_f322[] = { "Orange" };
+static const char* const lang_fr_f323[] = { "Couleur du cadre ext\303\251rieur" };
+static const char* const lang_fr_f324[] = { "Style des overlays : Personnalis\303\251 (dans /overlays)" };
+static const char* const lang_fr_f325[] = { "Style des overlays : G\303\251n\303\251r\303\251" };
+static const char* const lang_fr_f326[] = { "Couleurs et logo des surcouches" };
+static const char* const lang_fr_f327[] = { "Style des overlays" };
+static const char* const lang_fr_f328[] = { "Surcouches" };
+static const char* const lang_fr_f329[] = { "Les overlays sont d\303\251sactiv\303\251s" };
+static const char* const lang_fr_f330[] = { "Overlays : les deux \303\251crans" };
+static const char* const lang_fr_f331[] = { "Overlays : \303\251cran du bas" };
+static const char* const lang_fr_f332[] = { "Surcouches : Non" };
+static const char* const lang_fr_f333[] = { "Overlays : \303\251cran du haut" };
+static const char* const lang_fr_f334[] = { "PM" };
+static const char* const lang_fr_f335[] = { "PSX L2" };
+static const char* const lang_fr_f336[] = { "PSX R2" };
+static const char* const lang_fr_f337[] = { "Patch non appliqu\303\251 : %s est illisible" };
+static const char* const lang_fr_f338[] = { "Patch non appliqu\303\251 : %s est pour une autre ROM" };
+static const char* const lang_fr_f339[] = { "Patch\303\251, mais un patch a \303\251t\303\251 laiss\303\251 de c\303\264t\303\251 : voir Patchs dans le menu du jeu" };
+static const char* const lang_fr_f340[] = { "Patch\303\251 : le deuxi\303\250me \303\251cran peut ne pas fonctionner" };
+static const char* const lang_fr_f341[] = { "Patchs" };
+static const char* const lang_fr_f342[] = { "Patchs modifi\303\251s" };
+static const char* const lang_fr_f343[] = { "Patchs modifi\303\251s depuis le lancement du jeu" };
+static const char* const lang_fr_f344[] = { "Patchs modifi\303\251s : reprise l\303\240 o\303\271 vous \303\251tiez" };
+static const char* const lang_fr_f345[] = { "Motif" };
+static const char* const lang_fr_f346[] = { "Intensit\303\251 de la trame" };
+static const char* const lang_fr_f347[] = { "En pause" };
+static const char* const lang_fr_f348[] = { "Performances" };
+static const char* const lang_fr_f349[] = { "Performances : laisser le syst\303\250me d\303\251cider" };
+static const char* const lang_fr_f350[] = { "Performances : Max" };
+static const char* const lang_fr_f351[] = { "Rose" };
+static const char* const lang_fr_f352[] = { "\303\211pingl\303\251e : la barre reste affich\303\251e." };
+static const char* const lang_fr_f353[] = { "Pixel parfait" };
+static const char* const lang_fr_f354[] = { "Simple" };
+static const char* const lang_fr_f355[] = { "Jouer" };
+static const char* const lang_fr_f356[] = { "Dossier PlayStation" };
+static const char* const lang_fr_f357[] = { "Cette fois, on joue sans succ\303\250s" };
+static const char* const lang_fr_f358[] = { "Pr\303\251paration du jeu..." };
+static const char* const lang_fr_f359[] = { "Appuyez sur %s" };
+static const char* const lang_fr_f360[] = { "Appuyez sur A ou touchez pour fermer" };
+static const char* const lang_fr_f361[] = { "Appuyez sur A pour fermer" };
+static const char* const lang_fr_f362[] = { "Appuyez sur un bouton" };
+static const char* const lang_fr_f363[] = { "Violet" };
+static const char* const lang_fr_f364[] = { "Poussez le stick : les boutons ne comptent pas pour celui-ci." };
+static const char* const lang_fr_f365[] = { "Placez des fichiers .ips, .ups, .bps ou .xdelta dans %s" };
+static const char* const lang_fr_f366[] = { "Chargement rapide d'\303\251tat" };
+static const char* const lang_fr_f367[] = { "Sauvegarde rapide d'\303\251tat" };
+static const char* const lang_fr_f368[] = { "Quitter" };
+static const char* const lang_fr_f369[] = { "Bouton R1" };
+static const char* const lang_fr_f370[] = { "Bouton R2" };
+static const char* const lang_fr_f371[] = { "RetroAchievements est d\303\251sactiv\303\251" };
+static const char* const lang_fr_f372[] = { "Augmentez-le si le son gr\303\251sille." };
+static const char* const lang_fr_f373[] = { "Rouge" };
+static const char* const lang_fr_f374[] = { "Bandes rouges, vertes et bleues, douces : pour les \303\251crans sombres" };
+static const char* const lang_fr_f375[] = { "Bandes rouges, vertes et bleues, fortes : pour les \303\251crans lumineux" };
+static const char* const lang_fr_f376[] = { "R\303\251initialiser" };
+static const char* const lang_fr_f377[] = { "R\303\251initialiser les cadres" };
+static const char* const lang_fr_f378[] = { "Remettre les r\303\251glages par d\303\251faut" };
+static const char* const lang_fr_f379[] = { "Red\303\251marrer" };
+static const char* const lang_fr_f380[] = { "Red\303\251marrer le jeu" };
+static const char* const lang_fr_f381[] = { "Red\303\251marrez depuis la rang\303\251e du haut pour jouer avec (ou il sera utilis\303\251 au prochain d\303\251marrage)" };
+static const char* const lang_fr_f382[] = { "Red\303\251marrez depuis la rang\303\251e du haut pour jouer avec cet ordre" };
+static const char* const lang_fr_f383[] = { "Reprendre" };
+static const char* const lang_fr_f384[] = { "Repris. Touchez ou HOME pour le menu" };
+static const char* const lang_fr_f385[] = { "RetroAchievements couldn't start" };
+static const char* const lang_fr_f386[] = { "RetroAchievements n'a pas pu d\303\251marrer" };
+static const char* const lang_fr_f387[] = { "RetroAchievements n'autorise pas les jeux patch\303\251s" };
+static const char* const lang_fr_f388[] = { "RetroAchievements : Non" };
+static const char* const lang_fr_f389[] = { "RetroAchievements : se connecter" };
+static const char* const lang_fr_f390[] = { "RetroAchievements : se d\303\251connecter" };
+static const char* const lang_fr_f391[] = { "RetroAchievements : connexion..." };
+static const char* const lang_fr_f392[] = { "Dossier des \303\251tats de RetroArch" };
+static const char* const lang_fr_f393[] = { "Les r\303\251glages de RetroArch sont introuvables ici : choisissez le dossier o\303\271 il garde ses \303\251tats." };
+static const char* const lang_fr_f394[] = { "Les r\303\251glages de RetroArch sont introuvables, les emplacements 0-9 et l'\303\251tat automatique sont donc de nouveau propres \303\240 RetroDS." };
+static const char* const lang_fr_f395[] = { "Le dossier des \303\251tats de RetroArch est de nouveau trouv\303\251 depuis ses r\303\251glages : %s." };
+static const char* const lang_fr_f396[] = { "Logo RetroDS : Masquer" };
+static const char* const lang_fr_f397[] = { "Logo RetroDS : Afficher" };
+static const char* const lang_fr_f398[] = { "R\303\251glages de RetroDS" };
+static const char* const lang_fr_f399[] = { "RetroDS ne peut pas enregistrer de fichiers l\303\240 : autorisez-lui l'acc\303\250s \303\240 tous les fichiers dans les r\303\251glages d'Android, ou choisissez un autre dossier." };
+static const char* const lang_fr_f400[] = { "RetroDS dessine le second \303\251cran de ce jeu \303\240 sa taille" };
+static const char* const lang_fr_f401[] = { "RetroDS dans ES-DE : Non" };
+static const char* const lang_fr_f402[] = { "RetroDS dans ES-DE : Oui" };
+static const char* const lang_fr_f403[] = { "RetroDS est maintenant l'\303\251mulateur d'ES-DE pour les jeux Game Boy Advance. Quittez ES-DE et rouvrez-le pour le voir." };
+static const char* const lang_fr_f404[] = { "RetroDS n'est plus dans la liste des \303\251mulateurs d'ES-DE. Quittez ES-DE et rouvrez-le pour le voir." };
+static const char* const lang_fr_f405[] = { "RetroDS v%s est disponible (vous avez la v%s). Choisissez Mettre \303\240 jour pour la t\303\251l\303\251charger (%.1f Mo) et l'installer : Android demande confirmation. Vos jeux, sauvegardes, \303\251tats et r\303\251glages sont conserv\303\251s." };
+static const char* const lang_fr_f406[] = { "RetroDS v%s est disponible (vous avez la v%s). Choisissez Mettre \303\240 jour pour la t\303\251l\303\251charger (%.1f Mo) et red\303\251marrer dessus ; vos jeux, sauvegardes, \303\251tats et r\303\251glages sont conserv\303\251s." };
+static const char* const lang_fr_f407[] = { "Les fichiers de RetroDS s'y trouvent d\303\251j\303\240." };
+static const char* const lang_fr_f408[] = { "Les fichiers de RetroDS iront dans %s au prochain d\303\251marrage : fermez RetroDS et rouvrez-le." };
+static const char* const lang_fr_f409[] = { "Les fichiers propres \303\240 RetroDS (\303\251tats, r\303\251glages, codes de triche, surcouches) sont dans %s et seront d\303\251plac\303\251s vers %s au prochain d\303\251marrage." };
+static const char* const lang_fr_f410[] = { "Les fichiers propres \303\240 RetroDS (\303\251tats, r\303\251glages, codes de triche, surcouches) sont dans %s." };
+static const char* const lang_fr_f411[] = { "Retour arri\303\250re" };
+static const char* const lang_fr_f412[] = { "Dur\303\251e du retour arri\303\250re" };
+static const char* const lang_fr_f413[] = { "Retour arri\303\250re, avance rapide" };
+static const char* const lang_fr_f414[] = { "Retour arri\303\250re : Non" };
+static const char* const lang_fr_f415[] = { "Retour arri\303\250re : Oui" };
+static const char* const lang_fr_f416[] = { "Retour arri\303\250re..." };
+static const char* const lang_fr_f417[] = { "Droite" };
+static const char* const lang_fr_f418[] = { "Bouton de droite" };
+static const char* const lang_fr_f419[] = { "Romhack : %s%s" };
+static const char* const lang_fr_f420[] = { "Romhack : %s%s, non test\303\251" };
+static const char* const lang_fr_f421[] = { "Rotation : automatique" };
+static const char* const lang_fr_f422[] = { "Rotation : paysage" };
+static const char* const lang_fr_f423[] = { "Rotation : portrait" };
+static const char* const lang_fr_f424[] = { "Fonctionne \303\240 la fr\303\251quence de l'\303\251cran : pas de petite saccade r\303\251guli\303\250re." };
+static const char* const lang_fr_f425[] = { "Jauge de course" };
+static const char* const lang_fr_f426[] = { "SNES" };
+static const char* const lang_fr_f427[] = { "SNES A / PSX \342\227\213" };
+static const char* const lang_fr_f428[] = { "SNES B / PSX \342\234\225" };
+static const char* const lang_fr_f429[] = { "SNES L / PSX L1" };
+static const char* const lang_fr_f430[] = { "SNES R / PSX R1" };
+static const char* const lang_fr_f431[] = { "SNES X / PSX \342\226\263" };
+static const char* const lang_fr_f432[] = { "SNES Y / PSX \342\226\241" };
+static const char* const lang_fr_f433[] = { "De nouveau comme pour tous les jeux" };
+static const char* const lang_fr_f434[] = { "Garder (B)" };
+static const char* const lang_fr_f435[] = { "Enregistrer un clip" };
+static const char* const lang_fr_f436[] = { "\302\253 Enregistrer un clip \302\273 garde cette dur\303\251e de ce que vous venez de jouer, les deux \303\251crans et le son, dans Pictures/RetroDS." };
+static const char* const lang_fr_f437[] = { "Sauvegarder l'\303\251tat" };
+static const char* const lang_fr_f438[] = { "Sauvegarder l'\303\251tat %d" };
+static const char* const lang_fr_f439[] = { "\303\211tats : propres \303\240 RetroDS" };
+static const char* const lang_fr_f440[] = { "\303\211tats : partag\303\251s avec RetroArch" };
+static const char* const lang_fr_f441[] = { "\303\211chec de la sauvegarde" };
+static const char* const lang_fr_f442[] = { "\303\211chec de la sauvegarde." };
+static const char* const lang_fr_f443[] = { "Fichiers de sauvegarde : .sav" };
+static const char* const lang_fr_f444[] = { "Fichiers de sauvegarde : .srm (de RetroArch)" };
+static const char* const lang_fr_f445[] = { "Sauvegarder en quittant : Non" };
+static const char* const lang_fr_f446[] = { "Sauvegarder en quittant : Oui" };
+static const char* const lang_fr_f447[] = { "Sauvegarder en quittant" };
+static const char* const lang_fr_f448[] = { "Sauvegard\303\251 par un autre \303\251mulateur : impossible de le charger" };
+static const char* const lang_fr_f449[] = { "Enregistr\303\251 pour tous les jeux" };
+static const char* const lang_fr_f450[] = { "Enregistr\303\251 pour ce jeu" };
+static const char* const lang_fr_f451[] = { "Enregistr\303\251 pour quand un patch est activ\303\251" };
+static const char* const lang_fr_f452[] = { "Les sauvegardes seront conserv\303\251es \303\240 c\303\264t\303\251 des jeux." };
+static const char* const lang_fr_f453[] = { "Les sauvegardes seront conserv\303\251es l\303\240." };
+static const char* const lang_fr_f454[] = { "Enregistrement du clip..." };
+static const char* const lang_fr_f455[] = { "\303\211chelle : 4:3" };
+static const char* const lang_fr_f456[] = { "\303\211chelle : pixel parfait" };
+static const char* const lang_fr_f457[] = { "Lignes de balayage" };
+static const char* const lang_fr_f458[] = { "Capture d'\303\251cran supprim\303\251e" };
+static const char* const lang_fr_f459[] = { "\303\211chec de la capture d'\303\251cran" };
+static const char* const lang_fr_f460[] = { "Capture d'\303\251cran enregistr\303\251e" };
+static const char* const lang_fr_f461[] = { "Mer" };
+static const char* const lang_fr_f462[] = { "Fond du deuxi\303\250me \303\251cran" };
+static const char* const lang_fr_f463[] = { "Panneaux du deuxi\303\250me \303\251cran" };
+static const char* const lang_fr_f464[] = { "\303\211chelle du deuxi\303\250me \303\251cran" };
+static const char* const lang_fr_f465[] = { "Select" };
+static const char* const lang_fr_f466[] = { "Select ou Start arrivent toujours au jeu s\342\200\231ils sont press\303\251s seuls, L3 ouvre toujours le menu" };
+static const char* const lang_fr_f467[] = { "sept." };
+static const char* const lang_fr_f468[] = { "Sauvegarde de batterie s\303\251par\303\251e" };
+static const char* const lang_fr_f469[] = { "\303\211tats s\303\251par\303\251s" };
+static const char* const lang_fr_f470[] = { "D\303\251fini pour l'instant, mais %s n'a pas pu \303\252tre \303\251crit." };
+static const char* const lang_fr_f471[] = { "Mettre au max" };
+static const char* const lang_fr_f472[] = { "D\303\251finit les raccourcis : la touche de raccourci maintenue avec une autre." };
+static const char* const lang_fr_f473[] = { "D\303\251finit ce que fait chacun des boutons de cet appareil." };
+static const char* const lang_fr_f474[] = { "R\303\251glages" };
+static const char* const lang_fr_f475[] = { "Les r\303\251glages sont revenus par d\303\251faut." };
+static const char* const lang_fr_f476[] = { "Shader" };
+static const char* const lang_fr_f477[] = { "Shader, overlays, th\303\250me, couleur" };
 static const char* const lang_fr_f478[] = { "Shader : grille LCD" };
 static const char* const lang_fr_f479[] = { "Shader : Non" };
 static const char* const lang_fr_f480[] = { "Shader : lignes de balayage" };
@@ -3578,194 +3578,194 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Modified ROM: the second screen may not work", lang_fr_f287, 1 },
 	{ "Move", lang_fr_f288, 1 },
 	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_fr_f289, 1 },
-	{ "Names, saving, logos", lang_fr_f290, 1 },
-	{ "New", lang_fr_f291, 1 },
-	{ "No RetroArch states here", lang_fr_f292, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_fr_f293, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_fr_f294, 1 },
-	{ "No clip to save yet", lang_fr_f295, 1 },
-	{ "No controller found", lang_fr_f296, 1 },
-	{ "No folder chosen.", lang_fr_f297, 1 },
-	{ "No folders in this one", lang_fr_f298, 1 },
-	{ "No game has settings of its own.", lang_fr_f299, 1 },
-	{ "No games found", lang_fr_f300, 1 },
-	{ "No patches here yet", lang_fr_f301, 1 },
-	{ "No quick state saved yet.", lang_fr_f302, 1 },
-	{ "No supported games found", lang_fr_f303, 1 },
-	{ "None", lang_fr_f304, 1 },
-	{ "Not in the folder any more: it's left out", lang_fr_f305, 1 },
-	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_fr_f306, 1 },
-	{ "Nothing", lang_fr_f307, 1 },
-	{ "Nothing mapped", lang_fr_f308, 1 },
-	{ "Nothing saved in slot %d yet", lang_fr_f309, 1 },
-	{ "Nothing to report yet.", lang_fr_f310, 1 },
-	{ "Nov", lang_fr_f311, 1 },
-	{ "Now", lang_fr_f312, 1 },
-	{ "OK", lang_fr_f313, 1 },
-	{ "Oct", lang_fr_f314, 1 },
-	{ "Off", lang_fr_f315, 1 },
-	{ "Off while a patch is on", lang_fr_f316, 1 },
-	{ "Off: the left stick does nothing in games.", lang_fr_f317, 1 },
-	{ "Offline", lang_fr_f318, 1 },
-	{ "On", lang_fr_f319, 1 },
-	{ "Only patches that are on have an order, and this is the only one", lang_fr_f320, 1 },
-	{ "Open the menu", lang_fr_f321, 1 },
-	{ "Opens the bezel's own page, for whichever the game or all games have", lang_fr_f322, 1 },
-	{ "Orange", lang_fr_f323, 1 },
-	{ "Outer Bezel Color", lang_fr_f324, 1 },
-	{ "Overlay Style: Custom (in /overlays)", lang_fr_f325, 1 },
-	{ "Overlay Style: Generated", lang_fr_f326, 1 },
-	{ "Overlay colors and logo", lang_fr_f327, 1 },
-	{ "Overlay style", lang_fr_f328, 1 },
-	{ "Overlays", lang_fr_f329, 1 },
-	{ "Overlays are off", lang_fr_f330, 1 },
-	{ "Overlays: Both Screens", lang_fr_f331, 1 },
-	{ "Overlays: Bottom Screen", lang_fr_f332, 1 },
-	{ "Overlays: Off", lang_fr_f333, 1 },
-	{ "Overlays: Top Screen", lang_fr_f334, 1 },
-	{ "PM", lang_fr_f335, 1 },
-	{ "PSX L2", lang_fr_f336, 1 },
-	{ "PSX R2", lang_fr_f337, 1 },
-	{ "Patch not applied: %s can't be read", lang_fr_f338, 1 },
-	{ "Patch not applied: %s is for another ROM", lang_fr_f339, 1 },
-	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_fr_f340, 1 },
-	{ "Patched: the second screen may not work", lang_fr_f341, 1 },
-	{ "Patches", lang_fr_f342, 1 },
-	{ "Patches changed", lang_fr_f343, 1 },
-	{ "Patches changed since the game started", lang_fr_f344, 1 },
-	{ "Patches changed: carrying on from where you were", lang_fr_f345, 1 },
-	{ "Pattern", lang_fr_f346, 1 },
-	{ "Pattern strength", lang_fr_f347, 1 },
-	{ "Paused", lang_fr_f348, 1 },
-	{ "Performance", lang_fr_f349, 1 },
-	{ "Performance: Let the System Decide", lang_fr_f350, 1 },
-	{ "Performance: Set to Max", lang_fr_f351, 1 },
-	{ "Pink", lang_fr_f352, 1 },
-	{ "Pinned: the bar stays up.", lang_fr_f353, 1 },
-	{ "Pixel Perfect", lang_fr_f354, 1 },
-	{ "Plain", lang_fr_f355, 1 },
-	{ "Play", lang_fr_f356, 1 },
-	{ "PlayStation folder", lang_fr_f357, 1 },
-	{ "Playing without achievements this time", lang_fr_f358, 1 },
-	{ "Preparing the game...", lang_fr_f359, 1 },
-	{ "Press %s", lang_fr_f360, 1 },
-	{ "Press A or tap to close", lang_fr_f361, 1 },
-	{ "Press A to close", lang_fr_f362, 1 },
-	{ "Press a button", lang_fr_f363, 1 },
-	{ "Purple", lang_fr_f364, 1 },
-	{ "Push the stick: buttons don't count for this one.", lang_fr_f365, 1 },
-	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_fr_f366, 1 },
-	{ "Quick load state", lang_fr_f367, 1 },
-	{ "Quick save state", lang_fr_f368, 1 },
-	{ "Quit", lang_fr_f369, 1 },
-	{ "R1 button", lang_fr_f370, 1 },
-	{ "R2 button", lang_fr_f371, 1 },
-	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_fr_f372, 1 },
-	{ "Raise it if the sound crackles.", lang_fr_f373, 1 },
-	{ "Red", lang_fr_f374, 1 },
-	{ "Red, green and blue stripes, gentle: for dim screens", lang_fr_f375, 1 },
-	{ "Red, green and blue stripes, strong: for bright screens", lang_fr_f376, 1 },
-	{ "Reset", lang_fr_f377, 1 },
-	{ "Reset Bezels", lang_fr_f378, 1 },
-	{ "Reset settings to defaults", lang_fr_f379, 1 },
-	{ "Restart", lang_fr_f380, 1 },
-	{ "Restart Game", lang_fr_f381, 1 },
-	{ "Restart from the top row to play with it (or it's used from the next start)", lang_fr_f382, 1 },
-	{ "Restart from the top row to play with this order", lang_fr_f383, 1 },
-	{ "Resume", lang_fr_f384, 1 },
-	{ "Resumed. Tap or HOME for the menu", lang_fr_f385, 1 },
-	{ "RetroAchievements couldn't start", lang_fr_f386, 1 },
-	{ "RetroAchievements doesn't allow patched games", lang_fr_f387, 1 },
-	{ "RetroAchievements is off", lang_fr_f388, 1 },
-	{ "RetroAchievements: Off", lang_fr_f389, 1 },
-	{ "RetroAchievements: Sign In", lang_fr_f390, 1 },
-	{ "RetroAchievements: Sign Out", lang_fr_f391, 1 },
-	{ "RetroAchievements: Signing In...", lang_fr_f392, 1 },
-	{ "RetroArch's State Folder", lang_fr_f393, 1 },
-	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_fr_f394, 1 },
-	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_fr_f395, 1 },
-	{ "RetroArch's state folder is found from its settings again: %s.", lang_fr_f396, 1 },
-	{ "RetroDS Logo: Hide", lang_fr_f397, 1 },
-	{ "RetroDS Logo: Show", lang_fr_f398, 1 },
-	{ "RetroDS Settings", lang_fr_f399, 1 },
-	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_fr_f400, 1 },
-	{ "RetroDS draws this game's second screen to fit", lang_fr_f401, 1 },
-	{ "RetroDS in ES-DE: Off", lang_fr_f402, 1 },
-	{ "RetroDS in ES-DE: On", lang_fr_f403, 1 },
-	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_fr_f404, 1 },
-	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_fr_f405, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_fr_f406, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_fr_f407, 1 },
-	{ "RetroDS's files are kept there already.", lang_fr_f408, 1 },
-	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_fr_f409, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_fr_f410, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_fr_f411, 1 },
-	{ "Rewind", lang_fr_f412, 1 },
-	{ "Rewind length", lang_fr_f413, 1 },
-	{ "Rewind, fast forward", lang_fr_f414, 1 },
-	{ "Rewind: Off", lang_fr_f415, 1 },
-	{ "Rewind: On", lang_fr_f416, 1 },
-	{ "Rewinding...", lang_fr_f417, 1 },
-	{ "Right", lang_fr_f418, 1 },
-	{ "Right button", lang_fr_f419, 1 },
-	{ "Romhack: %s%s", lang_fr_f420, 1 },
-	{ "Romhack: %s%s, untested", lang_fr_f421, 1 },
-	{ "Rotation: Auto", lang_fr_f422, 1 },
-	{ "Rotation: Landscape", lang_fr_f423, 1 },
-	{ "Rotation: Portrait", lang_fr_f424, 1 },
-	{ "Run at the display's rate: no small regular stutter.", lang_fr_f425, 1 },
-	{ "Run meter", lang_fr_f426, 1 },
-	{ "SNES", lang_fr_f427, 1 },
-	{ "SNES A / PSX \342\227\213", lang_fr_f428, 1 },
-	{ "SNES B / PSX \342\234\225", lang_fr_f429, 1 },
-	{ "SNES L / PSX L1", lang_fr_f430, 1 },
-	{ "SNES R / PSX R1", lang_fr_f431, 1 },
-	{ "SNES X / PSX \342\226\263", lang_fr_f432, 1 },
-	{ "SNES Y / PSX \342\226\241", lang_fr_f433, 1 },
-	{ "Same as all games again", lang_fr_f434, 1 },
-	{ "Save (B)", lang_fr_f435, 1 },
-	{ "Save Clip", lang_fr_f436, 1 },
-	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_fr_f437, 1 },
-	{ "Save State", lang_fr_f438, 1 },
-	{ "Save State %d", lang_fr_f439, 1 },
-	{ "Save States: RetroDS's Own", lang_fr_f440, 1 },
-	{ "Save States: Shared with RetroArch", lang_fr_f441, 1 },
-	{ "Save failed", lang_fr_f442, 1 },
-	{ "Save failed.", lang_fr_f443, 1 },
-	{ "Save files: .sav", lang_fr_f444, 1 },
-	{ "Save files: .srm (RetroArch's)", lang_fr_f445, 1 },
-	{ "Save on Quit: Off", lang_fr_f446, 1 },
-	{ "Save on Quit: On", lang_fr_f447, 1 },
-	{ "Save on quit", lang_fr_f448, 1 },
-	{ "Saved by another emulator: can't load it", lang_fr_f449, 1 },
-	{ "Saved for all games", lang_fr_f450, 1 },
-	{ "Saved for this game", lang_fr_f451, 1 },
-	{ "Saved for when a patch is on", lang_fr_f452, 1 },
-	{ "Saves will be kept next to the games.", lang_fr_f453, 1 },
-	{ "Saves will be kept there.", lang_fr_f454, 1 },
-	{ "Saving the clip...", lang_fr_f455, 1 },
-	{ "Scale: 4:3", lang_fr_f456, 1 },
-	{ "Scale: Pixel Perfect", lang_fr_f457, 1 },
-	{ "Scanlines", lang_fr_f458, 1 },
-	{ "Screenshot deleted", lang_fr_f459, 1 },
-	{ "Screenshot failed", lang_fr_f460, 1 },
-	{ "Screenshot saved", lang_fr_f461, 1 },
-	{ "Sea", lang_fr_f462, 1 },
-	{ "Second screen backdrop", lang_fr_f463, 1 },
-	{ "Second screen panels", lang_fr_f464, 1 },
-	{ "Second screen scale", lang_fr_f465, 1 },
-	{ "Select", lang_fr_f466, 1 },
-	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_fr_f467, 1 },
-	{ "Sep", lang_fr_f468, 1 },
-	{ "Separate battery save", lang_fr_f469, 1 },
-	{ "Separate save states", lang_fr_f470, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_fr_f471, 1 },
-	{ "Set to Max", lang_fr_f472, 1 },
-	{ "Sets the shortcuts: the hotkey button held with another.", lang_fr_f473, 1 },
-	{ "Sets which of this device's buttons does what.", lang_fr_f474, 1 },
-	{ "Settings", lang_fr_f475, 1 },
-	{ "Settings are back to their defaults.", lang_fr_f476, 1 },
-	{ "Shader", lang_fr_f477, 1 },
+	{ "New", lang_fr_f290, 1 },
+	{ "No RetroArch states here", lang_fr_f291, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_fr_f292, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_fr_f293, 1 },
+	{ "No clip to save yet", lang_fr_f294, 1 },
+	{ "No controller found", lang_fr_f295, 1 },
+	{ "No folder chosen.", lang_fr_f296, 1 },
+	{ "No folders in this one", lang_fr_f297, 1 },
+	{ "No game has settings of its own.", lang_fr_f298, 1 },
+	{ "No games found", lang_fr_f299, 1 },
+	{ "No patches here yet", lang_fr_f300, 1 },
+	{ "No quick state saved yet.", lang_fr_f301, 1 },
+	{ "No supported games found", lang_fr_f302, 1 },
+	{ "None", lang_fr_f303, 1 },
+	{ "Not in the folder any more: it's left out", lang_fr_f304, 1 },
+	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_fr_f305, 1 },
+	{ "Nothing", lang_fr_f306, 1 },
+	{ "Nothing mapped", lang_fr_f307, 1 },
+	{ "Nothing saved in slot %d yet", lang_fr_f308, 1 },
+	{ "Nothing to report yet.", lang_fr_f309, 1 },
+	{ "Nov", lang_fr_f310, 1 },
+	{ "Now", lang_fr_f311, 1 },
+	{ "OK", lang_fr_f312, 1 },
+	{ "Oct", lang_fr_f313, 1 },
+	{ "Off", lang_fr_f314, 1 },
+	{ "Off while a patch is on", lang_fr_f315, 1 },
+	{ "Off: the left stick does nothing in games.", lang_fr_f316, 1 },
+	{ "Offline", lang_fr_f317, 1 },
+	{ "On", lang_fr_f318, 1 },
+	{ "Only patches that are on have an order, and this is the only one", lang_fr_f319, 1 },
+	{ "Open the menu", lang_fr_f320, 1 },
+	{ "Opens the bezel's own page, for whichever the game or all games have", lang_fr_f321, 1 },
+	{ "Orange", lang_fr_f322, 1 },
+	{ "Outer Bezel Color", lang_fr_f323, 1 },
+	{ "Overlay Style: Custom (in /overlays)", lang_fr_f324, 1 },
+	{ "Overlay Style: Generated", lang_fr_f325, 1 },
+	{ "Overlay colors and logo", lang_fr_f326, 1 },
+	{ "Overlay style", lang_fr_f327, 1 },
+	{ "Overlays", lang_fr_f328, 1 },
+	{ "Overlays are off", lang_fr_f329, 1 },
+	{ "Overlays: Both Screens", lang_fr_f330, 1 },
+	{ "Overlays: Bottom Screen", lang_fr_f331, 1 },
+	{ "Overlays: Off", lang_fr_f332, 1 },
+	{ "Overlays: Top Screen", lang_fr_f333, 1 },
+	{ "PM", lang_fr_f334, 1 },
+	{ "PSX L2", lang_fr_f335, 1 },
+	{ "PSX R2", lang_fr_f336, 1 },
+	{ "Patch not applied: %s can't be read", lang_fr_f337, 1 },
+	{ "Patch not applied: %s is for another ROM", lang_fr_f338, 1 },
+	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_fr_f339, 1 },
+	{ "Patched: the second screen may not work", lang_fr_f340, 1 },
+	{ "Patches", lang_fr_f341, 1 },
+	{ "Patches changed", lang_fr_f342, 1 },
+	{ "Patches changed since the game started", lang_fr_f343, 1 },
+	{ "Patches changed: carrying on from where you were", lang_fr_f344, 1 },
+	{ "Pattern", lang_fr_f345, 1 },
+	{ "Pattern strength", lang_fr_f346, 1 },
+	{ "Paused", lang_fr_f347, 1 },
+	{ "Performance", lang_fr_f348, 1 },
+	{ "Performance: Let the System Decide", lang_fr_f349, 1 },
+	{ "Performance: Set to Max", lang_fr_f350, 1 },
+	{ "Pink", lang_fr_f351, 1 },
+	{ "Pinned: the bar stays up.", lang_fr_f352, 1 },
+	{ "Pixel Perfect", lang_fr_f353, 1 },
+	{ "Plain", lang_fr_f354, 1 },
+	{ "Play", lang_fr_f355, 1 },
+	{ "PlayStation folder", lang_fr_f356, 1 },
+	{ "Playing without achievements this time", lang_fr_f357, 1 },
+	{ "Preparing the game...", lang_fr_f358, 1 },
+	{ "Press %s", lang_fr_f359, 1 },
+	{ "Press A or tap to close", lang_fr_f360, 1 },
+	{ "Press A to close", lang_fr_f361, 1 },
+	{ "Press a button", lang_fr_f362, 1 },
+	{ "Purple", lang_fr_f363, 1 },
+	{ "Push the stick: buttons don't count for this one.", lang_fr_f364, 1 },
+	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_fr_f365, 1 },
+	{ "Quick load state", lang_fr_f366, 1 },
+	{ "Quick save state", lang_fr_f367, 1 },
+	{ "Quit", lang_fr_f368, 1 },
+	{ "R1 button", lang_fr_f369, 1 },
+	{ "R2 button", lang_fr_f370, 1 },
+	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_fr_f371, 1 },
+	{ "Raise it if the sound crackles.", lang_fr_f372, 1 },
+	{ "Red", lang_fr_f373, 1 },
+	{ "Red, green and blue stripes, gentle: for dim screens", lang_fr_f374, 1 },
+	{ "Red, green and blue stripes, strong: for bright screens", lang_fr_f375, 1 },
+	{ "Reset", lang_fr_f376, 1 },
+	{ "Reset Bezels", lang_fr_f377, 1 },
+	{ "Reset settings to defaults", lang_fr_f378, 1 },
+	{ "Restart", lang_fr_f379, 1 },
+	{ "Restart Game", lang_fr_f380, 1 },
+	{ "Restart from the top row to play with it (or it's used from the next start)", lang_fr_f381, 1 },
+	{ "Restart from the top row to play with this order", lang_fr_f382, 1 },
+	{ "Resume", lang_fr_f383, 1 },
+	{ "Resumed. Tap or HOME for the menu", lang_fr_f384, 1 },
+	{ "RetroAchievements couldn't start", lang_fr_f385, 1 },
+	{ "RetroAchievements doesn't allow patched games", lang_fr_f386, 1 },
+	{ "RetroAchievements is off", lang_fr_f387, 1 },
+	{ "RetroAchievements: Off", lang_fr_f388, 1 },
+	{ "RetroAchievements: Sign In", lang_fr_f389, 1 },
+	{ "RetroAchievements: Sign Out", lang_fr_f390, 1 },
+	{ "RetroAchievements: Signing In...", lang_fr_f391, 1 },
+	{ "RetroArch's State Folder", lang_fr_f392, 1 },
+	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_fr_f393, 1 },
+	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_fr_f394, 1 },
+	{ "RetroArch's state folder is found from its settings again: %s.", lang_fr_f395, 1 },
+	{ "RetroDS Logo: Hide", lang_fr_f396, 1 },
+	{ "RetroDS Logo: Show", lang_fr_f397, 1 },
+	{ "RetroDS Settings", lang_fr_f398, 1 },
+	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_fr_f399, 1 },
+	{ "RetroDS draws this game's second screen to fit", lang_fr_f400, 1 },
+	{ "RetroDS in ES-DE: Off", lang_fr_f401, 1 },
+	{ "RetroDS in ES-DE: On", lang_fr_f402, 1 },
+	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_fr_f403, 1 },
+	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_fr_f404, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_fr_f405, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_fr_f406, 1 },
+	{ "RetroDS's files are kept there already.", lang_fr_f407, 1 },
+	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_fr_f408, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_fr_f409, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_fr_f410, 1 },
+	{ "Rewind", lang_fr_f411, 1 },
+	{ "Rewind length", lang_fr_f412, 1 },
+	{ "Rewind, fast forward", lang_fr_f413, 1 },
+	{ "Rewind: Off", lang_fr_f414, 1 },
+	{ "Rewind: On", lang_fr_f415, 1 },
+	{ "Rewinding...", lang_fr_f416, 1 },
+	{ "Right", lang_fr_f417, 1 },
+	{ "Right button", lang_fr_f418, 1 },
+	{ "Romhack: %s%s", lang_fr_f419, 1 },
+	{ "Romhack: %s%s, untested", lang_fr_f420, 1 },
+	{ "Rotation: Auto", lang_fr_f421, 1 },
+	{ "Rotation: Landscape", lang_fr_f422, 1 },
+	{ "Rotation: Portrait", lang_fr_f423, 1 },
+	{ "Run at the display's rate: no small regular stutter.", lang_fr_f424, 1 },
+	{ "Run meter", lang_fr_f425, 1 },
+	{ "SNES", lang_fr_f426, 1 },
+	{ "SNES A / PSX \342\227\213", lang_fr_f427, 1 },
+	{ "SNES B / PSX \342\234\225", lang_fr_f428, 1 },
+	{ "SNES L / PSX L1", lang_fr_f429, 1 },
+	{ "SNES R / PSX R1", lang_fr_f430, 1 },
+	{ "SNES X / PSX \342\226\263", lang_fr_f431, 1 },
+	{ "SNES Y / PSX \342\226\241", lang_fr_f432, 1 },
+	{ "Same as all games again", lang_fr_f433, 1 },
+	{ "Save (B)", lang_fr_f434, 1 },
+	{ "Save Clip", lang_fr_f435, 1 },
+	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_fr_f436, 1 },
+	{ "Save State", lang_fr_f437, 1 },
+	{ "Save State %d", lang_fr_f438, 1 },
+	{ "Save States: RetroDS's Own", lang_fr_f439, 1 },
+	{ "Save States: Shared with RetroArch", lang_fr_f440, 1 },
+	{ "Save failed", lang_fr_f441, 1 },
+	{ "Save failed.", lang_fr_f442, 1 },
+	{ "Save files: .sav", lang_fr_f443, 1 },
+	{ "Save files: .srm (RetroArch's)", lang_fr_f444, 1 },
+	{ "Save on Quit: Off", lang_fr_f445, 1 },
+	{ "Save on Quit: On", lang_fr_f446, 1 },
+	{ "Save on quit", lang_fr_f447, 1 },
+	{ "Saved by another emulator: can't load it", lang_fr_f448, 1 },
+	{ "Saved for all games", lang_fr_f449, 1 },
+	{ "Saved for this game", lang_fr_f450, 1 },
+	{ "Saved for when a patch is on", lang_fr_f451, 1 },
+	{ "Saves will be kept next to the games.", lang_fr_f452, 1 },
+	{ "Saves will be kept there.", lang_fr_f453, 1 },
+	{ "Saving the clip...", lang_fr_f454, 1 },
+	{ "Scale: 4:3", lang_fr_f455, 1 },
+	{ "Scale: Pixel Perfect", lang_fr_f456, 1 },
+	{ "Scanlines", lang_fr_f457, 1 },
+	{ "Screenshot deleted", lang_fr_f458, 1 },
+	{ "Screenshot failed", lang_fr_f459, 1 },
+	{ "Screenshot saved", lang_fr_f460, 1 },
+	{ "Sea", lang_fr_f461, 1 },
+	{ "Second screen backdrop", lang_fr_f462, 1 },
+	{ "Second screen panels", lang_fr_f463, 1 },
+	{ "Second screen scale", lang_fr_f464, 1 },
+	{ "Select", lang_fr_f465, 1 },
+	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_fr_f466, 1 },
+	{ "Sep", lang_fr_f467, 1 },
+	{ "Separate battery save", lang_fr_f468, 1 },
+	{ "Separate save states", lang_fr_f469, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_fr_f470, 1 },
+	{ "Set to Max", lang_fr_f471, 1 },
+	{ "Sets the shortcuts: the hotkey button held with another.", lang_fr_f472, 1 },
+	{ "Sets which of this device's buttons does what.", lang_fr_f473, 1 },
+	{ "Settings", lang_fr_f474, 1 },
+	{ "Settings are back to their defaults.", lang_fr_f475, 1 },
+	{ "Shader", lang_fr_f476, 1 },
+	{ "Shader, overlays, theme, color", lang_fr_f477, 1 },
 	{ "Shader: LCD Grid", lang_fr_f478, 1 },
 	{ "Shader: Off", lang_fr_f479, 1 },
 	{ "Shader: Scanlines", lang_fr_f480, 1 },
@@ -4236,194 +4236,194 @@ static const char* const lang_it_f286[] = { "Suggerimento menu" };
 static const char* const lang_it_f287[] = { "ROM modificata: il secondo schermo potrebbe non funzionare" };
 static const char* const lang_it_f288[] = { "Sposta" };
 static const char* const lang_it_f289[] = { "Spostamento: Su / Gi\303\271 oppure tocca dove va, poi A (o toccalo di nuovo). Quello pi\303\271 in basso nell'elenco viene applicato dopo" };
-static const char* const lang_it_f290[] = { "Nomi, salvataggi, loghi" };
-static const char* const lang_it_f291[] = { "Nuovo" };
-static const char* const lang_it_f292[] = { "Nessuno stato RetroArch qui" };
-static const char* const lang_it_f293[] = { "Nessun obiettivo per questa ROM (MD5 %s)" };
-static const char* const lang_it_f294[] = { "Nessun trucco trovato (vedi Cheats nel wiki)" };
-static const char* const lang_it_f295[] = { "Ancora nessuna clip da salvare" };
-static const char* const lang_it_f296[] = { "Nessun controller trovato" };
-static const char* const lang_it_f297[] = { "Nessuna cartella scelta." };
-static const char* const lang_it_f298[] = { "Nessuna cartella in questa" };
-static const char* const lang_it_f299[] = { "Nessun gioco ha impostazioni proprie." };
-static const char* const lang_it_f300[] = { "Nessun gioco trovato" };
-static const char* const lang_it_f301[] = { "Ancora nessuna patch qui" };
-static const char* const lang_it_f302[] = { "Nessuno stato rapido salvato finora." };
-static const char* const lang_it_f303[] = { "Nessun gioco supportato trovato" };
-static const char* const lang_it_f304[] = { "Nessuna" };
-static const char* const lang_it_f305[] = { "Non pi\303\271 nella cartella: viene lasciata fuori" };
-static const char* const lang_it_f306[] = { "Non ripreso: lo stato automatico di RetroArch viene da un altro dei suoi core SNES. Per condividere gli stati, imposta il core SNES di RetroArch su bsnes." };
-static const char* const lang_it_f307[] = { "Niente" };
-static const char* const lang_it_f308[] = { "Niente assegnato" };
-static const char* const lang_it_f309[] = { "Ancora niente salvato nello slot %d" };
-static const char* const lang_it_f310[] = { "Ancora niente da segnalare." };
-static const char* const lang_it_f311[] = { "nov" };
-static const char* const lang_it_f312[] = { "Adesso" };
-static const char* const lang_it_f313[] = { "OK" };
-static const char* const lang_it_f314[] = { "ott" };
-static const char* const lang_it_f315[] = { "No" };
-static const char* const lang_it_f316[] = { "Disattivato finch\303\251 una patch \303\250 attiva" };
-static const char* const lang_it_f317[] = { "No: lo stick sinistro non fa nulla nei giochi." };
-static const char* const lang_it_f318[] = { "Offline" };
-static const char* const lang_it_f319[] = { "S\303\254" };
-static const char* const lang_it_f320[] = { "Solo le patch attive hanno un ordine, e questa \303\250 l'unica" };
-static const char* const lang_it_f321[] = { "Apri il menu" };
-static const char* const lang_it_f322[] = { "Apre la pagina della cornice, per quella che hanno il gioco o tutti i giochi" };
-static const char* const lang_it_f323[] = { "Arancione" };
-static const char* const lang_it_f324[] = { "Colore della cornice esterna" };
-static const char* const lang_it_f325[] = { "Stile overlay: Personalizzato (in /overlays)" };
-static const char* const lang_it_f326[] = { "Stile overlay: Generato" };
-static const char* const lang_it_f327[] = { "Colori e logo degli overlay" };
-static const char* const lang_it_f328[] = { "Stile overlay" };
-static const char* const lang_it_f329[] = { "Overlay" };
-static const char* const lang_it_f330[] = { "Gli overlay sono disattivati" };
-static const char* const lang_it_f331[] = { "Overlay: entrambi gli schermi" };
-static const char* const lang_it_f332[] = { "Overlay: schermo inferiore" };
-static const char* const lang_it_f333[] = { "Overlay: No" };
-static const char* const lang_it_f334[] = { "Overlay: schermo superiore" };
-static const char* const lang_it_f335[] = { "PM" };
-static const char* const lang_it_f336[] = { "PSX L2" };
-static const char* const lang_it_f337[] = { "PSX R2" };
-static const char* const lang_it_f338[] = { "Patch non applicata: %s non \303\250 leggibile" };
-static const char* const lang_it_f339[] = { "Patch non applicata: %s \303\250 per un'altra ROM" };
-static const char* const lang_it_f340[] = { "Patchato, ma una patch \303\250 stata lasciata fuori: vedi Patch nel menu del gioco" };
-static const char* const lang_it_f341[] = { "Patchato: il secondo schermo potrebbe non funzionare" };
-static const char* const lang_it_f342[] = { "Patch" };
-static const char* const lang_it_f343[] = { "Patch modificate" };
-static const char* const lang_it_f344[] = { "Patch modificate dall'avvio del gioco" };
-static const char* const lang_it_f345[] = { "Patch modificate: si prosegue da dove eri" };
-static const char* const lang_it_f346[] = { "Motivo" };
-static const char* const lang_it_f347[] = { "Intensit\303\240 della trama" };
-static const char* const lang_it_f348[] = { "In pausa" };
-static const char* const lang_it_f349[] = { "Prestazioni" };
-static const char* const lang_it_f350[] = { "Prestazioni: decide il sistema" };
-static const char* const lang_it_f351[] = { "Prestazioni: Max" };
-static const char* const lang_it_f352[] = { "Rosa" };
-static const char* const lang_it_f353[] = { "Fissata: la barra resta in alto." };
-static const char* const lang_it_f354[] = { "Pixel perfetto" };
-static const char* const lang_it_f355[] = { "Semplice" };
-static const char* const lang_it_f356[] = { "Gioca" };
-static const char* const lang_it_f357[] = { "Cartella PlayStation" };
-static const char* const lang_it_f358[] = { "Questa volta si gioca senza obiettivi" };
-static const char* const lang_it_f359[] = { "Preparazione del gioco..." };
-static const char* const lang_it_f360[] = { "Premi %s" };
-static const char* const lang_it_f361[] = { "Premi A o tocca per chiudere" };
-static const char* const lang_it_f362[] = { "Premi A per chiudere" };
-static const char* const lang_it_f363[] = { "Premi un pulsante" };
-static const char* const lang_it_f364[] = { "Viola" };
-static const char* const lang_it_f365[] = { "Spingi lo stick: i pulsanti non contano per questo." };
-static const char* const lang_it_f366[] = { "Metti file .ips, .ups, .bps o .xdelta in %s" };
-static const char* const lang_it_f367[] = { "Caricamento rapido dello stato" };
-static const char* const lang_it_f368[] = { "Salvataggio rapido dello stato" };
-static const char* const lang_it_f369[] = { "Esci" };
-static const char* const lang_it_f370[] = { "Tasto R1" };
-static const char* const lang_it_f371[] = { "Tasto R2" };
-static const char* const lang_it_f372[] = { "RetroAchievements \303\250 disattivato" };
-static const char* const lang_it_f373[] = { "Aumentalo se l'audio gracchia." };
-static const char* const lang_it_f374[] = { "Rosso" };
-static const char* const lang_it_f375[] = { "Strisce rosse, verdi e blu, leggere: per schermi poco luminosi" };
-static const char* const lang_it_f376[] = { "Strisce rosse, verdi e blu, forti: per schermi luminosi" };
-static const char* const lang_it_f377[] = { "Reimposta" };
-static const char* const lang_it_f378[] = { "Reimposta le cornici" };
-static const char* const lang_it_f379[] = { "Riporta le impostazioni ai valori predefiniti" };
-static const char* const lang_it_f380[] = { "Riavvia" };
-static const char* const lang_it_f381[] = { "Riavvia il gioco" };
-static const char* const lang_it_f382[] = { "Riavvia dalla riga in alto per giocare con essa (oppure viene usata dal prossimo avvio)" };
-static const char* const lang_it_f383[] = { "Riavvia dalla riga in alto per giocare con questo ordine" };
-static const char* const lang_it_f384[] = { "Riprendi" };
-static const char* const lang_it_f385[] = { "Ripreso. Tocca o premi HOME per il menu" };
-static const char* const lang_it_f386[] = { "RetroAchievements couldn't start" };
-static const char* const lang_it_f387[] = { "RetroAchievements non \303\250 partito" };
-static const char* const lang_it_f388[] = { "RetroAchievements non consente i giochi patchati" };
-static const char* const lang_it_f389[] = { "RetroAchievements: No" };
-static const char* const lang_it_f390[] = { "RetroAchievements: accedi" };
-static const char* const lang_it_f391[] = { "RetroAchievements: esci" };
-static const char* const lang_it_f392[] = { "RetroAchievements: accesso in corso..." };
-static const char* const lang_it_f393[] = { "Cartella degli stati di RetroArch" };
-static const char* const lang_it_f394[] = { "Impostazioni di RetroArch non trovate qui: scegli la cartella in cui tiene i suoi stati." };
-static const char* const lang_it_f395[] = { "Impostazioni di RetroArch non trovate, quindi gli slot 0-9 e lo stato automatico tornano a essere propri di RetroDS." };
-static const char* const lang_it_f396[] = { "La cartella degli stati di RetroArch viene di nuovo trovata dalle sue impostazioni: %s." };
-static const char* const lang_it_f397[] = { "Logo RetroDS: Nascondi" };
-static const char* const lang_it_f398[] = { "Logo RetroDS: Mostra" };
-static const char* const lang_it_f399[] = { "Impostazioni di RetroDS" };
-static const char* const lang_it_f400[] = { "RetroDS non pu\303\262 salvare file l\303\254: consentigli l'accesso a tutti i file nelle impostazioni di Android, oppure scegli un'altra cartella." };
-static const char* const lang_it_f401[] = { "RetroDS disegna il secondo schermo di questo gioco su misura" };
-static const char* const lang_it_f402[] = { "RetroDS in ES-DE: No" };
-static const char* const lang_it_f403[] = { "RetroDS in ES-DE: S\303\254" };
-static const char* const lang_it_f404[] = { "RetroDS \303\250 ora l'emulatore di ES-DE per i giochi Game Boy Advance. Esci da ES-DE e riaprilo per vederlo." };
-static const char* const lang_it_f405[] = { "RetroDS non \303\250 pi\303\271 nell'elenco degli emulatori di ES-DE. Esci da ES-DE e riaprilo per vederlo." };
-static const char* const lang_it_f406[] = { "RetroDS v%s \303\250 disponibile (questa \303\250 la v%s). Scegli Aggiorna ora per scaricarla (%.1f MB) e installarla: Android chiede conferma. Giochi, salvataggi, stati e impostazioni vengono conservati." };
-static const char* const lang_it_f407[] = { "RetroDS v%s \303\250 disponibile (questa \303\250 la v%s). Scegli Aggiorna ora per scaricarla (%.1f MB) e riavviare con essa; giochi, salvataggi, stati e impostazioni vengono conservati." };
-static const char* const lang_it_f408[] = { "I file di RetroDS sono gi\303\240 l\303\254." };
-static const char* const lang_it_f409[] = { "I file di RetroDS andranno in %s al prossimo avvio: chiudi RetroDS e riaprilo." };
-static const char* const lang_it_f410[] = { "I file propri di RetroDS (stati, impostazioni, trucchi, overlay) sono in %s e passeranno a %s al prossimo avvio." };
-static const char* const lang_it_f411[] = { "I file propri di RetroDS (stati, impostazioni, trucchi, overlay) sono in %s." };
-static const char* const lang_it_f412[] = { "Riavvolgimento" };
-static const char* const lang_it_f413[] = { "Durata del riavvolgimento" };
-static const char* const lang_it_f414[] = { "Riavvolgimento, avanzamento rapido" };
-static const char* const lang_it_f415[] = { "Riavvolgimento: No" };
-static const char* const lang_it_f416[] = { "Riavvolgimento: S\303\254" };
-static const char* const lang_it_f417[] = { "Riavvolgimento..." };
-static const char* const lang_it_f418[] = { "Destra" };
-static const char* const lang_it_f419[] = { "Tasto a destra" };
-static const char* const lang_it_f420[] = { "Romhack: %s%s" };
-static const char* const lang_it_f421[] = { "Romhack: %s%s, non testato" };
-static const char* const lang_it_f422[] = { "Rotazione: automatica" };
-static const char* const lang_it_f423[] = { "Rotazione: orizzontale" };
-static const char* const lang_it_f424[] = { "Rotazione: verticale" };
-static const char* const lang_it_f425[] = { "Gira alla frequenza dello schermo: niente piccoli scatti regolari." };
-static const char* const lang_it_f426[] = { "Indicatore di corsa" };
-static const char* const lang_it_f427[] = { "SNES" };
-static const char* const lang_it_f428[] = { "SNES A / PSX \342\227\213" };
-static const char* const lang_it_f429[] = { "SNES B / PSX \342\234\225" };
-static const char* const lang_it_f430[] = { "SNES L / PSX L1" };
-static const char* const lang_it_f431[] = { "SNES R / PSX R1" };
-static const char* const lang_it_f432[] = { "SNES X / PSX \342\226\263" };
-static const char* const lang_it_f433[] = { "SNES Y / PSX \342\226\241" };
-static const char* const lang_it_f434[] = { "Di nuovo come per tutti i giochi" };
-static const char* const lang_it_f435[] = { "Tieni (B)" };
-static const char* const lang_it_f436[] = { "Salva clip" };
-static const char* const lang_it_f437[] = { "\302\253Salva clip\302\273 conserva questa parte di ci\303\262 che hai appena giocato, entrambi gli schermi e l'audio, in Pictures/RetroDS." };
-static const char* const lang_it_f438[] = { "Salva stato" };
-static const char* const lang_it_f439[] = { "Salva stato %d" };
-static const char* const lang_it_f440[] = { "Stati: propri di RetroDS" };
-static const char* const lang_it_f441[] = { "Stati: condivisi con RetroArch" };
-static const char* const lang_it_f442[] = { "Salvataggio non riuscito" };
-static const char* const lang_it_f443[] = { "Salvataggio non riuscito." };
-static const char* const lang_it_f444[] = { "File di salvataggio: .sav" };
-static const char* const lang_it_f445[] = { "File di salvataggio: .srm (di RetroArch)" };
-static const char* const lang_it_f446[] = { "Salva all'uscita: No" };
-static const char* const lang_it_f447[] = { "Salva all'uscita: S\303\254" };
-static const char* const lang_it_f448[] = { "Salva all'uscita" };
-static const char* const lang_it_f449[] = { "Salvato da un altro emulatore: impossibile caricarlo" };
-static const char* const lang_it_f450[] = { "Salvato per tutti i giochi" };
-static const char* const lang_it_f451[] = { "Salvato per questo gioco" };
-static const char* const lang_it_f452[] = { "Salvato per quando una patch \303\250 attiva" };
-static const char* const lang_it_f453[] = { "I salvataggi saranno tenuti accanto ai giochi." };
-static const char* const lang_it_f454[] = { "I salvataggi saranno tenuti l\303\254." };
-static const char* const lang_it_f455[] = { "Salvataggio della clip..." };
-static const char* const lang_it_f456[] = { "Scala: 4:3" };
-static const char* const lang_it_f457[] = { "Scala: pixel perfetto" };
-static const char* const lang_it_f458[] = { "Scanline" };
-static const char* const lang_it_f459[] = { "Screenshot eliminato" };
-static const char* const lang_it_f460[] = { "Screenshot non riuscito" };
-static const char* const lang_it_f461[] = { "Screenshot salvato" };
-static const char* const lang_it_f462[] = { "Mare" };
-static const char* const lang_it_f463[] = { "Sfondo del secondo schermo" };
-static const char* const lang_it_f464[] = { "Pannelli del secondo schermo" };
-static const char* const lang_it_f465[] = { "Scala del secondo schermo" };
-static const char* const lang_it_f466[] = { "Select" };
-static const char* const lang_it_f467[] = { "Select o Start arrivano ancora al gioco se premuti da soli, L3 apre ancora il menu" };
-static const char* const lang_it_f468[] = { "set" };
-static const char* const lang_it_f469[] = { "Salvataggio batteria separato" };
-static const char* const lang_it_f470[] = { "Stati separati" };
-static const char* const lang_it_f471[] = { "Impostato per ora, ma %s non \303\250 stato possibile scriverlo." };
-static const char* const lang_it_f472[] = { "Imposta al massimo" };
-static const char* const lang_it_f473[] = { "Imposta le scorciatoie: il tasto scorciatoia tenuto premuto con un altro." };
-static const char* const lang_it_f474[] = { "Imposta quale dei pulsanti di questo dispositivo fa cosa." };
-static const char* const lang_it_f475[] = { "Impostazioni" };
-static const char* const lang_it_f476[] = { "Le impostazioni sono tornate ai valori predefiniti." };
-static const char* const lang_it_f477[] = { "Shader" };
+static const char* const lang_it_f290[] = { "Nuovo" };
+static const char* const lang_it_f291[] = { "Nessuno stato RetroArch qui" };
+static const char* const lang_it_f292[] = { "Nessun obiettivo per questa ROM (MD5 %s)" };
+static const char* const lang_it_f293[] = { "Nessun trucco trovato (vedi Cheats nel wiki)" };
+static const char* const lang_it_f294[] = { "Ancora nessuna clip da salvare" };
+static const char* const lang_it_f295[] = { "Nessun controller trovato" };
+static const char* const lang_it_f296[] = { "Nessuna cartella scelta." };
+static const char* const lang_it_f297[] = { "Nessuna cartella in questa" };
+static const char* const lang_it_f298[] = { "Nessun gioco ha impostazioni proprie." };
+static const char* const lang_it_f299[] = { "Nessun gioco trovato" };
+static const char* const lang_it_f300[] = { "Ancora nessuna patch qui" };
+static const char* const lang_it_f301[] = { "Nessuno stato rapido salvato finora." };
+static const char* const lang_it_f302[] = { "Nessun gioco supportato trovato" };
+static const char* const lang_it_f303[] = { "Nessuna" };
+static const char* const lang_it_f304[] = { "Non pi\303\271 nella cartella: viene lasciata fuori" };
+static const char* const lang_it_f305[] = { "Non ripreso: lo stato automatico di RetroArch viene da un altro dei suoi core SNES. Per condividere gli stati, imposta il core SNES di RetroArch su bsnes." };
+static const char* const lang_it_f306[] = { "Niente" };
+static const char* const lang_it_f307[] = { "Niente assegnato" };
+static const char* const lang_it_f308[] = { "Ancora niente salvato nello slot %d" };
+static const char* const lang_it_f309[] = { "Ancora niente da segnalare." };
+static const char* const lang_it_f310[] = { "nov" };
+static const char* const lang_it_f311[] = { "Adesso" };
+static const char* const lang_it_f312[] = { "OK" };
+static const char* const lang_it_f313[] = { "ott" };
+static const char* const lang_it_f314[] = { "No" };
+static const char* const lang_it_f315[] = { "Disattivato finch\303\251 una patch \303\250 attiva" };
+static const char* const lang_it_f316[] = { "No: lo stick sinistro non fa nulla nei giochi." };
+static const char* const lang_it_f317[] = { "Offline" };
+static const char* const lang_it_f318[] = { "S\303\254" };
+static const char* const lang_it_f319[] = { "Solo le patch attive hanno un ordine, e questa \303\250 l'unica" };
+static const char* const lang_it_f320[] = { "Apri il menu" };
+static const char* const lang_it_f321[] = { "Apre la pagina della cornice, per quella che hanno il gioco o tutti i giochi" };
+static const char* const lang_it_f322[] = { "Arancione" };
+static const char* const lang_it_f323[] = { "Colore della cornice esterna" };
+static const char* const lang_it_f324[] = { "Stile overlay: Personalizzato (in /overlays)" };
+static const char* const lang_it_f325[] = { "Stile overlay: Generato" };
+static const char* const lang_it_f326[] = { "Colori e logo degli overlay" };
+static const char* const lang_it_f327[] = { "Stile overlay" };
+static const char* const lang_it_f328[] = { "Overlay" };
+static const char* const lang_it_f329[] = { "Gli overlay sono disattivati" };
+static const char* const lang_it_f330[] = { "Overlay: entrambi gli schermi" };
+static const char* const lang_it_f331[] = { "Overlay: schermo inferiore" };
+static const char* const lang_it_f332[] = { "Overlay: No" };
+static const char* const lang_it_f333[] = { "Overlay: schermo superiore" };
+static const char* const lang_it_f334[] = { "PM" };
+static const char* const lang_it_f335[] = { "PSX L2" };
+static const char* const lang_it_f336[] = { "PSX R2" };
+static const char* const lang_it_f337[] = { "Patch non applicata: %s non \303\250 leggibile" };
+static const char* const lang_it_f338[] = { "Patch non applicata: %s \303\250 per un'altra ROM" };
+static const char* const lang_it_f339[] = { "Patchato, ma una patch \303\250 stata lasciata fuori: vedi Patch nel menu del gioco" };
+static const char* const lang_it_f340[] = { "Patchato: il secondo schermo potrebbe non funzionare" };
+static const char* const lang_it_f341[] = { "Patch" };
+static const char* const lang_it_f342[] = { "Patch modificate" };
+static const char* const lang_it_f343[] = { "Patch modificate dall'avvio del gioco" };
+static const char* const lang_it_f344[] = { "Patch modificate: si prosegue da dove eri" };
+static const char* const lang_it_f345[] = { "Motivo" };
+static const char* const lang_it_f346[] = { "Intensit\303\240 della trama" };
+static const char* const lang_it_f347[] = { "In pausa" };
+static const char* const lang_it_f348[] = { "Prestazioni" };
+static const char* const lang_it_f349[] = { "Prestazioni: decide il sistema" };
+static const char* const lang_it_f350[] = { "Prestazioni: Max" };
+static const char* const lang_it_f351[] = { "Rosa" };
+static const char* const lang_it_f352[] = { "Fissata: la barra resta in alto." };
+static const char* const lang_it_f353[] = { "Pixel perfetto" };
+static const char* const lang_it_f354[] = { "Semplice" };
+static const char* const lang_it_f355[] = { "Gioca" };
+static const char* const lang_it_f356[] = { "Cartella PlayStation" };
+static const char* const lang_it_f357[] = { "Questa volta si gioca senza obiettivi" };
+static const char* const lang_it_f358[] = { "Preparazione del gioco..." };
+static const char* const lang_it_f359[] = { "Premi %s" };
+static const char* const lang_it_f360[] = { "Premi A o tocca per chiudere" };
+static const char* const lang_it_f361[] = { "Premi A per chiudere" };
+static const char* const lang_it_f362[] = { "Premi un pulsante" };
+static const char* const lang_it_f363[] = { "Viola" };
+static const char* const lang_it_f364[] = { "Spingi lo stick: i pulsanti non contano per questo." };
+static const char* const lang_it_f365[] = { "Metti file .ips, .ups, .bps o .xdelta in %s" };
+static const char* const lang_it_f366[] = { "Caricamento rapido dello stato" };
+static const char* const lang_it_f367[] = { "Salvataggio rapido dello stato" };
+static const char* const lang_it_f368[] = { "Esci" };
+static const char* const lang_it_f369[] = { "Tasto R1" };
+static const char* const lang_it_f370[] = { "Tasto R2" };
+static const char* const lang_it_f371[] = { "RetroAchievements \303\250 disattivato" };
+static const char* const lang_it_f372[] = { "Aumentalo se l'audio gracchia." };
+static const char* const lang_it_f373[] = { "Rosso" };
+static const char* const lang_it_f374[] = { "Strisce rosse, verdi e blu, leggere: per schermi poco luminosi" };
+static const char* const lang_it_f375[] = { "Strisce rosse, verdi e blu, forti: per schermi luminosi" };
+static const char* const lang_it_f376[] = { "Reimposta" };
+static const char* const lang_it_f377[] = { "Reimposta le cornici" };
+static const char* const lang_it_f378[] = { "Riporta le impostazioni ai valori predefiniti" };
+static const char* const lang_it_f379[] = { "Riavvia" };
+static const char* const lang_it_f380[] = { "Riavvia il gioco" };
+static const char* const lang_it_f381[] = { "Riavvia dalla riga in alto per giocare con essa (oppure viene usata dal prossimo avvio)" };
+static const char* const lang_it_f382[] = { "Riavvia dalla riga in alto per giocare con questo ordine" };
+static const char* const lang_it_f383[] = { "Riprendi" };
+static const char* const lang_it_f384[] = { "Ripreso. Tocca o premi HOME per il menu" };
+static const char* const lang_it_f385[] = { "RetroAchievements couldn't start" };
+static const char* const lang_it_f386[] = { "RetroAchievements non \303\250 partito" };
+static const char* const lang_it_f387[] = { "RetroAchievements non consente i giochi patchati" };
+static const char* const lang_it_f388[] = { "RetroAchievements: No" };
+static const char* const lang_it_f389[] = { "RetroAchievements: accedi" };
+static const char* const lang_it_f390[] = { "RetroAchievements: esci" };
+static const char* const lang_it_f391[] = { "RetroAchievements: accesso in corso..." };
+static const char* const lang_it_f392[] = { "Cartella degli stati di RetroArch" };
+static const char* const lang_it_f393[] = { "Impostazioni di RetroArch non trovate qui: scegli la cartella in cui tiene i suoi stati." };
+static const char* const lang_it_f394[] = { "Impostazioni di RetroArch non trovate, quindi gli slot 0-9 e lo stato automatico tornano a essere propri di RetroDS." };
+static const char* const lang_it_f395[] = { "La cartella degli stati di RetroArch viene di nuovo trovata dalle sue impostazioni: %s." };
+static const char* const lang_it_f396[] = { "Logo RetroDS: Nascondi" };
+static const char* const lang_it_f397[] = { "Logo RetroDS: Mostra" };
+static const char* const lang_it_f398[] = { "Impostazioni di RetroDS" };
+static const char* const lang_it_f399[] = { "RetroDS non pu\303\262 salvare file l\303\254: consentigli l'accesso a tutti i file nelle impostazioni di Android, oppure scegli un'altra cartella." };
+static const char* const lang_it_f400[] = { "RetroDS disegna il secondo schermo di questo gioco su misura" };
+static const char* const lang_it_f401[] = { "RetroDS in ES-DE: No" };
+static const char* const lang_it_f402[] = { "RetroDS in ES-DE: S\303\254" };
+static const char* const lang_it_f403[] = { "RetroDS \303\250 ora l'emulatore di ES-DE per i giochi Game Boy Advance. Esci da ES-DE e riaprilo per vederlo." };
+static const char* const lang_it_f404[] = { "RetroDS non \303\250 pi\303\271 nell'elenco degli emulatori di ES-DE. Esci da ES-DE e riaprilo per vederlo." };
+static const char* const lang_it_f405[] = { "RetroDS v%s \303\250 disponibile (questa \303\250 la v%s). Scegli Aggiorna ora per scaricarla (%.1f MB) e installarla: Android chiede conferma. Giochi, salvataggi, stati e impostazioni vengono conservati." };
+static const char* const lang_it_f406[] = { "RetroDS v%s \303\250 disponibile (questa \303\250 la v%s). Scegli Aggiorna ora per scaricarla (%.1f MB) e riavviare con essa; giochi, salvataggi, stati e impostazioni vengono conservati." };
+static const char* const lang_it_f407[] = { "I file di RetroDS sono gi\303\240 l\303\254." };
+static const char* const lang_it_f408[] = { "I file di RetroDS andranno in %s al prossimo avvio: chiudi RetroDS e riaprilo." };
+static const char* const lang_it_f409[] = { "I file propri di RetroDS (stati, impostazioni, trucchi, overlay) sono in %s e passeranno a %s al prossimo avvio." };
+static const char* const lang_it_f410[] = { "I file propri di RetroDS (stati, impostazioni, trucchi, overlay) sono in %s." };
+static const char* const lang_it_f411[] = { "Riavvolgimento" };
+static const char* const lang_it_f412[] = { "Durata del riavvolgimento" };
+static const char* const lang_it_f413[] = { "Riavvolgimento, avanzamento rapido" };
+static const char* const lang_it_f414[] = { "Riavvolgimento: No" };
+static const char* const lang_it_f415[] = { "Riavvolgimento: S\303\254" };
+static const char* const lang_it_f416[] = { "Riavvolgimento..." };
+static const char* const lang_it_f417[] = { "Destra" };
+static const char* const lang_it_f418[] = { "Tasto a destra" };
+static const char* const lang_it_f419[] = { "Romhack: %s%s" };
+static const char* const lang_it_f420[] = { "Romhack: %s%s, non testato" };
+static const char* const lang_it_f421[] = { "Rotazione: automatica" };
+static const char* const lang_it_f422[] = { "Rotazione: orizzontale" };
+static const char* const lang_it_f423[] = { "Rotazione: verticale" };
+static const char* const lang_it_f424[] = { "Gira alla frequenza dello schermo: niente piccoli scatti regolari." };
+static const char* const lang_it_f425[] = { "Indicatore di corsa" };
+static const char* const lang_it_f426[] = { "SNES" };
+static const char* const lang_it_f427[] = { "SNES A / PSX \342\227\213" };
+static const char* const lang_it_f428[] = { "SNES B / PSX \342\234\225" };
+static const char* const lang_it_f429[] = { "SNES L / PSX L1" };
+static const char* const lang_it_f430[] = { "SNES R / PSX R1" };
+static const char* const lang_it_f431[] = { "SNES X / PSX \342\226\263" };
+static const char* const lang_it_f432[] = { "SNES Y / PSX \342\226\241" };
+static const char* const lang_it_f433[] = { "Di nuovo come per tutti i giochi" };
+static const char* const lang_it_f434[] = { "Tieni (B)" };
+static const char* const lang_it_f435[] = { "Salva clip" };
+static const char* const lang_it_f436[] = { "\302\253Salva clip\302\273 conserva questa parte di ci\303\262 che hai appena giocato, entrambi gli schermi e l'audio, in Pictures/RetroDS." };
+static const char* const lang_it_f437[] = { "Salva stato" };
+static const char* const lang_it_f438[] = { "Salva stato %d" };
+static const char* const lang_it_f439[] = { "Stati: propri di RetroDS" };
+static const char* const lang_it_f440[] = { "Stati: condivisi con RetroArch" };
+static const char* const lang_it_f441[] = { "Salvataggio non riuscito" };
+static const char* const lang_it_f442[] = { "Salvataggio non riuscito." };
+static const char* const lang_it_f443[] = { "File di salvataggio: .sav" };
+static const char* const lang_it_f444[] = { "File di salvataggio: .srm (di RetroArch)" };
+static const char* const lang_it_f445[] = { "Salva all'uscita: No" };
+static const char* const lang_it_f446[] = { "Salva all'uscita: S\303\254" };
+static const char* const lang_it_f447[] = { "Salva all'uscita" };
+static const char* const lang_it_f448[] = { "Salvato da un altro emulatore: impossibile caricarlo" };
+static const char* const lang_it_f449[] = { "Salvato per tutti i giochi" };
+static const char* const lang_it_f450[] = { "Salvato per questo gioco" };
+static const char* const lang_it_f451[] = { "Salvato per quando una patch \303\250 attiva" };
+static const char* const lang_it_f452[] = { "I salvataggi saranno tenuti accanto ai giochi." };
+static const char* const lang_it_f453[] = { "I salvataggi saranno tenuti l\303\254." };
+static const char* const lang_it_f454[] = { "Salvataggio della clip..." };
+static const char* const lang_it_f455[] = { "Scala: 4:3" };
+static const char* const lang_it_f456[] = { "Scala: pixel perfetto" };
+static const char* const lang_it_f457[] = { "Scanline" };
+static const char* const lang_it_f458[] = { "Screenshot eliminato" };
+static const char* const lang_it_f459[] = { "Screenshot non riuscito" };
+static const char* const lang_it_f460[] = { "Screenshot salvato" };
+static const char* const lang_it_f461[] = { "Mare" };
+static const char* const lang_it_f462[] = { "Sfondo del secondo schermo" };
+static const char* const lang_it_f463[] = { "Pannelli del secondo schermo" };
+static const char* const lang_it_f464[] = { "Scala del secondo schermo" };
+static const char* const lang_it_f465[] = { "Select" };
+static const char* const lang_it_f466[] = { "Select o Start arrivano ancora al gioco se premuti da soli, L3 apre ancora il menu" };
+static const char* const lang_it_f467[] = { "set" };
+static const char* const lang_it_f468[] = { "Salvataggio batteria separato" };
+static const char* const lang_it_f469[] = { "Stati separati" };
+static const char* const lang_it_f470[] = { "Impostato per ora, ma %s non \303\250 stato possibile scriverlo." };
+static const char* const lang_it_f471[] = { "Imposta al massimo" };
+static const char* const lang_it_f472[] = { "Imposta le scorciatoie: il tasto scorciatoia tenuto premuto con un altro." };
+static const char* const lang_it_f473[] = { "Imposta quale dei pulsanti di questo dispositivo fa cosa." };
+static const char* const lang_it_f474[] = { "Impostazioni" };
+static const char* const lang_it_f475[] = { "Le impostazioni sono tornate ai valori predefiniti." };
+static const char* const lang_it_f476[] = { "Shader" };
+static const char* const lang_it_f477[] = { "Shader, overlay, tema, colore" };
 static const char* const lang_it_f478[] = { "Shader: griglia LCD" };
 static const char* const lang_it_f479[] = { "Shader: No" };
 static const char* const lang_it_f480[] = { "Shader: scanline" };
@@ -4893,194 +4893,194 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Modified ROM: the second screen may not work", lang_it_f287, 1 },
 	{ "Move", lang_it_f288, 1 },
 	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_it_f289, 1 },
-	{ "Names, saving, logos", lang_it_f290, 1 },
-	{ "New", lang_it_f291, 1 },
-	{ "No RetroArch states here", lang_it_f292, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_it_f293, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_it_f294, 1 },
-	{ "No clip to save yet", lang_it_f295, 1 },
-	{ "No controller found", lang_it_f296, 1 },
-	{ "No folder chosen.", lang_it_f297, 1 },
-	{ "No folders in this one", lang_it_f298, 1 },
-	{ "No game has settings of its own.", lang_it_f299, 1 },
-	{ "No games found", lang_it_f300, 1 },
-	{ "No patches here yet", lang_it_f301, 1 },
-	{ "No quick state saved yet.", lang_it_f302, 1 },
-	{ "No supported games found", lang_it_f303, 1 },
-	{ "None", lang_it_f304, 1 },
-	{ "Not in the folder any more: it's left out", lang_it_f305, 1 },
-	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_it_f306, 1 },
-	{ "Nothing", lang_it_f307, 1 },
-	{ "Nothing mapped", lang_it_f308, 1 },
-	{ "Nothing saved in slot %d yet", lang_it_f309, 1 },
-	{ "Nothing to report yet.", lang_it_f310, 1 },
-	{ "Nov", lang_it_f311, 1 },
-	{ "Now", lang_it_f312, 1 },
-	{ "OK", lang_it_f313, 1 },
-	{ "Oct", lang_it_f314, 1 },
-	{ "Off", lang_it_f315, 1 },
-	{ "Off while a patch is on", lang_it_f316, 1 },
-	{ "Off: the left stick does nothing in games.", lang_it_f317, 1 },
-	{ "Offline", lang_it_f318, 1 },
-	{ "On", lang_it_f319, 1 },
-	{ "Only patches that are on have an order, and this is the only one", lang_it_f320, 1 },
-	{ "Open the menu", lang_it_f321, 1 },
-	{ "Opens the bezel's own page, for whichever the game or all games have", lang_it_f322, 1 },
-	{ "Orange", lang_it_f323, 1 },
-	{ "Outer Bezel Color", lang_it_f324, 1 },
-	{ "Overlay Style: Custom (in /overlays)", lang_it_f325, 1 },
-	{ "Overlay Style: Generated", lang_it_f326, 1 },
-	{ "Overlay colors and logo", lang_it_f327, 1 },
-	{ "Overlay style", lang_it_f328, 1 },
-	{ "Overlays", lang_it_f329, 1 },
-	{ "Overlays are off", lang_it_f330, 1 },
-	{ "Overlays: Both Screens", lang_it_f331, 1 },
-	{ "Overlays: Bottom Screen", lang_it_f332, 1 },
-	{ "Overlays: Off", lang_it_f333, 1 },
-	{ "Overlays: Top Screen", lang_it_f334, 1 },
-	{ "PM", lang_it_f335, 1 },
-	{ "PSX L2", lang_it_f336, 1 },
-	{ "PSX R2", lang_it_f337, 1 },
-	{ "Patch not applied: %s can't be read", lang_it_f338, 1 },
-	{ "Patch not applied: %s is for another ROM", lang_it_f339, 1 },
-	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_it_f340, 1 },
-	{ "Patched: the second screen may not work", lang_it_f341, 1 },
-	{ "Patches", lang_it_f342, 1 },
-	{ "Patches changed", lang_it_f343, 1 },
-	{ "Patches changed since the game started", lang_it_f344, 1 },
-	{ "Patches changed: carrying on from where you were", lang_it_f345, 1 },
-	{ "Pattern", lang_it_f346, 1 },
-	{ "Pattern strength", lang_it_f347, 1 },
-	{ "Paused", lang_it_f348, 1 },
-	{ "Performance", lang_it_f349, 1 },
-	{ "Performance: Let the System Decide", lang_it_f350, 1 },
-	{ "Performance: Set to Max", lang_it_f351, 1 },
-	{ "Pink", lang_it_f352, 1 },
-	{ "Pinned: the bar stays up.", lang_it_f353, 1 },
-	{ "Pixel Perfect", lang_it_f354, 1 },
-	{ "Plain", lang_it_f355, 1 },
-	{ "Play", lang_it_f356, 1 },
-	{ "PlayStation folder", lang_it_f357, 1 },
-	{ "Playing without achievements this time", lang_it_f358, 1 },
-	{ "Preparing the game...", lang_it_f359, 1 },
-	{ "Press %s", lang_it_f360, 1 },
-	{ "Press A or tap to close", lang_it_f361, 1 },
-	{ "Press A to close", lang_it_f362, 1 },
-	{ "Press a button", lang_it_f363, 1 },
-	{ "Purple", lang_it_f364, 1 },
-	{ "Push the stick: buttons don't count for this one.", lang_it_f365, 1 },
-	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_it_f366, 1 },
-	{ "Quick load state", lang_it_f367, 1 },
-	{ "Quick save state", lang_it_f368, 1 },
-	{ "Quit", lang_it_f369, 1 },
-	{ "R1 button", lang_it_f370, 1 },
-	{ "R2 button", lang_it_f371, 1 },
-	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_it_f372, 1 },
-	{ "Raise it if the sound crackles.", lang_it_f373, 1 },
-	{ "Red", lang_it_f374, 1 },
-	{ "Red, green and blue stripes, gentle: for dim screens", lang_it_f375, 1 },
-	{ "Red, green and blue stripes, strong: for bright screens", lang_it_f376, 1 },
-	{ "Reset", lang_it_f377, 1 },
-	{ "Reset Bezels", lang_it_f378, 1 },
-	{ "Reset settings to defaults", lang_it_f379, 1 },
-	{ "Restart", lang_it_f380, 1 },
-	{ "Restart Game", lang_it_f381, 1 },
-	{ "Restart from the top row to play with it (or it's used from the next start)", lang_it_f382, 1 },
-	{ "Restart from the top row to play with this order", lang_it_f383, 1 },
-	{ "Resume", lang_it_f384, 1 },
-	{ "Resumed. Tap or HOME for the menu", lang_it_f385, 1 },
-	{ "RetroAchievements couldn't start", lang_it_f386, 1 },
-	{ "RetroAchievements doesn't allow patched games", lang_it_f387, 1 },
-	{ "RetroAchievements is off", lang_it_f388, 1 },
-	{ "RetroAchievements: Off", lang_it_f389, 1 },
-	{ "RetroAchievements: Sign In", lang_it_f390, 1 },
-	{ "RetroAchievements: Sign Out", lang_it_f391, 1 },
-	{ "RetroAchievements: Signing In...", lang_it_f392, 1 },
-	{ "RetroArch's State Folder", lang_it_f393, 1 },
-	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_it_f394, 1 },
-	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_it_f395, 1 },
-	{ "RetroArch's state folder is found from its settings again: %s.", lang_it_f396, 1 },
-	{ "RetroDS Logo: Hide", lang_it_f397, 1 },
-	{ "RetroDS Logo: Show", lang_it_f398, 1 },
-	{ "RetroDS Settings", lang_it_f399, 1 },
-	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_it_f400, 1 },
-	{ "RetroDS draws this game's second screen to fit", lang_it_f401, 1 },
-	{ "RetroDS in ES-DE: Off", lang_it_f402, 1 },
-	{ "RetroDS in ES-DE: On", lang_it_f403, 1 },
-	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_it_f404, 1 },
-	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_it_f405, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_it_f406, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_it_f407, 1 },
-	{ "RetroDS's files are kept there already.", lang_it_f408, 1 },
-	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_it_f409, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_it_f410, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_it_f411, 1 },
-	{ "Rewind", lang_it_f412, 1 },
-	{ "Rewind length", lang_it_f413, 1 },
-	{ "Rewind, fast forward", lang_it_f414, 1 },
-	{ "Rewind: Off", lang_it_f415, 1 },
-	{ "Rewind: On", lang_it_f416, 1 },
-	{ "Rewinding...", lang_it_f417, 1 },
-	{ "Right", lang_it_f418, 1 },
-	{ "Right button", lang_it_f419, 1 },
-	{ "Romhack: %s%s", lang_it_f420, 1 },
-	{ "Romhack: %s%s, untested", lang_it_f421, 1 },
-	{ "Rotation: Auto", lang_it_f422, 1 },
-	{ "Rotation: Landscape", lang_it_f423, 1 },
-	{ "Rotation: Portrait", lang_it_f424, 1 },
-	{ "Run at the display's rate: no small regular stutter.", lang_it_f425, 1 },
-	{ "Run meter", lang_it_f426, 1 },
-	{ "SNES", lang_it_f427, 1 },
-	{ "SNES A / PSX \342\227\213", lang_it_f428, 1 },
-	{ "SNES B / PSX \342\234\225", lang_it_f429, 1 },
-	{ "SNES L / PSX L1", lang_it_f430, 1 },
-	{ "SNES R / PSX R1", lang_it_f431, 1 },
-	{ "SNES X / PSX \342\226\263", lang_it_f432, 1 },
-	{ "SNES Y / PSX \342\226\241", lang_it_f433, 1 },
-	{ "Same as all games again", lang_it_f434, 1 },
-	{ "Save (B)", lang_it_f435, 1 },
-	{ "Save Clip", lang_it_f436, 1 },
-	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_it_f437, 1 },
-	{ "Save State", lang_it_f438, 1 },
-	{ "Save State %d", lang_it_f439, 1 },
-	{ "Save States: RetroDS's Own", lang_it_f440, 1 },
-	{ "Save States: Shared with RetroArch", lang_it_f441, 1 },
-	{ "Save failed", lang_it_f442, 1 },
-	{ "Save failed.", lang_it_f443, 1 },
-	{ "Save files: .sav", lang_it_f444, 1 },
-	{ "Save files: .srm (RetroArch's)", lang_it_f445, 1 },
-	{ "Save on Quit: Off", lang_it_f446, 1 },
-	{ "Save on Quit: On", lang_it_f447, 1 },
-	{ "Save on quit", lang_it_f448, 1 },
-	{ "Saved by another emulator: can't load it", lang_it_f449, 1 },
-	{ "Saved for all games", lang_it_f450, 1 },
-	{ "Saved for this game", lang_it_f451, 1 },
-	{ "Saved for when a patch is on", lang_it_f452, 1 },
-	{ "Saves will be kept next to the games.", lang_it_f453, 1 },
-	{ "Saves will be kept there.", lang_it_f454, 1 },
-	{ "Saving the clip...", lang_it_f455, 1 },
-	{ "Scale: 4:3", lang_it_f456, 1 },
-	{ "Scale: Pixel Perfect", lang_it_f457, 1 },
-	{ "Scanlines", lang_it_f458, 1 },
-	{ "Screenshot deleted", lang_it_f459, 1 },
-	{ "Screenshot failed", lang_it_f460, 1 },
-	{ "Screenshot saved", lang_it_f461, 1 },
-	{ "Sea", lang_it_f462, 1 },
-	{ "Second screen backdrop", lang_it_f463, 1 },
-	{ "Second screen panels", lang_it_f464, 1 },
-	{ "Second screen scale", lang_it_f465, 1 },
-	{ "Select", lang_it_f466, 1 },
-	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_it_f467, 1 },
-	{ "Sep", lang_it_f468, 1 },
-	{ "Separate battery save", lang_it_f469, 1 },
-	{ "Separate save states", lang_it_f470, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_it_f471, 1 },
-	{ "Set to Max", lang_it_f472, 1 },
-	{ "Sets the shortcuts: the hotkey button held with another.", lang_it_f473, 1 },
-	{ "Sets which of this device's buttons does what.", lang_it_f474, 1 },
-	{ "Settings", lang_it_f475, 1 },
-	{ "Settings are back to their defaults.", lang_it_f476, 1 },
-	{ "Shader", lang_it_f477, 1 },
+	{ "New", lang_it_f290, 1 },
+	{ "No RetroArch states here", lang_it_f291, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_it_f292, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_it_f293, 1 },
+	{ "No clip to save yet", lang_it_f294, 1 },
+	{ "No controller found", lang_it_f295, 1 },
+	{ "No folder chosen.", lang_it_f296, 1 },
+	{ "No folders in this one", lang_it_f297, 1 },
+	{ "No game has settings of its own.", lang_it_f298, 1 },
+	{ "No games found", lang_it_f299, 1 },
+	{ "No patches here yet", lang_it_f300, 1 },
+	{ "No quick state saved yet.", lang_it_f301, 1 },
+	{ "No supported games found", lang_it_f302, 1 },
+	{ "None", lang_it_f303, 1 },
+	{ "Not in the folder any more: it's left out", lang_it_f304, 1 },
+	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_it_f305, 1 },
+	{ "Nothing", lang_it_f306, 1 },
+	{ "Nothing mapped", lang_it_f307, 1 },
+	{ "Nothing saved in slot %d yet", lang_it_f308, 1 },
+	{ "Nothing to report yet.", lang_it_f309, 1 },
+	{ "Nov", lang_it_f310, 1 },
+	{ "Now", lang_it_f311, 1 },
+	{ "OK", lang_it_f312, 1 },
+	{ "Oct", lang_it_f313, 1 },
+	{ "Off", lang_it_f314, 1 },
+	{ "Off while a patch is on", lang_it_f315, 1 },
+	{ "Off: the left stick does nothing in games.", lang_it_f316, 1 },
+	{ "Offline", lang_it_f317, 1 },
+	{ "On", lang_it_f318, 1 },
+	{ "Only patches that are on have an order, and this is the only one", lang_it_f319, 1 },
+	{ "Open the menu", lang_it_f320, 1 },
+	{ "Opens the bezel's own page, for whichever the game or all games have", lang_it_f321, 1 },
+	{ "Orange", lang_it_f322, 1 },
+	{ "Outer Bezel Color", lang_it_f323, 1 },
+	{ "Overlay Style: Custom (in /overlays)", lang_it_f324, 1 },
+	{ "Overlay Style: Generated", lang_it_f325, 1 },
+	{ "Overlay colors and logo", lang_it_f326, 1 },
+	{ "Overlay style", lang_it_f327, 1 },
+	{ "Overlays", lang_it_f328, 1 },
+	{ "Overlays are off", lang_it_f329, 1 },
+	{ "Overlays: Both Screens", lang_it_f330, 1 },
+	{ "Overlays: Bottom Screen", lang_it_f331, 1 },
+	{ "Overlays: Off", lang_it_f332, 1 },
+	{ "Overlays: Top Screen", lang_it_f333, 1 },
+	{ "PM", lang_it_f334, 1 },
+	{ "PSX L2", lang_it_f335, 1 },
+	{ "PSX R2", lang_it_f336, 1 },
+	{ "Patch not applied: %s can't be read", lang_it_f337, 1 },
+	{ "Patch not applied: %s is for another ROM", lang_it_f338, 1 },
+	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_it_f339, 1 },
+	{ "Patched: the second screen may not work", lang_it_f340, 1 },
+	{ "Patches", lang_it_f341, 1 },
+	{ "Patches changed", lang_it_f342, 1 },
+	{ "Patches changed since the game started", lang_it_f343, 1 },
+	{ "Patches changed: carrying on from where you were", lang_it_f344, 1 },
+	{ "Pattern", lang_it_f345, 1 },
+	{ "Pattern strength", lang_it_f346, 1 },
+	{ "Paused", lang_it_f347, 1 },
+	{ "Performance", lang_it_f348, 1 },
+	{ "Performance: Let the System Decide", lang_it_f349, 1 },
+	{ "Performance: Set to Max", lang_it_f350, 1 },
+	{ "Pink", lang_it_f351, 1 },
+	{ "Pinned: the bar stays up.", lang_it_f352, 1 },
+	{ "Pixel Perfect", lang_it_f353, 1 },
+	{ "Plain", lang_it_f354, 1 },
+	{ "Play", lang_it_f355, 1 },
+	{ "PlayStation folder", lang_it_f356, 1 },
+	{ "Playing without achievements this time", lang_it_f357, 1 },
+	{ "Preparing the game...", lang_it_f358, 1 },
+	{ "Press %s", lang_it_f359, 1 },
+	{ "Press A or tap to close", lang_it_f360, 1 },
+	{ "Press A to close", lang_it_f361, 1 },
+	{ "Press a button", lang_it_f362, 1 },
+	{ "Purple", lang_it_f363, 1 },
+	{ "Push the stick: buttons don't count for this one.", lang_it_f364, 1 },
+	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_it_f365, 1 },
+	{ "Quick load state", lang_it_f366, 1 },
+	{ "Quick save state", lang_it_f367, 1 },
+	{ "Quit", lang_it_f368, 1 },
+	{ "R1 button", lang_it_f369, 1 },
+	{ "R2 button", lang_it_f370, 1 },
+	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_it_f371, 1 },
+	{ "Raise it if the sound crackles.", lang_it_f372, 1 },
+	{ "Red", lang_it_f373, 1 },
+	{ "Red, green and blue stripes, gentle: for dim screens", lang_it_f374, 1 },
+	{ "Red, green and blue stripes, strong: for bright screens", lang_it_f375, 1 },
+	{ "Reset", lang_it_f376, 1 },
+	{ "Reset Bezels", lang_it_f377, 1 },
+	{ "Reset settings to defaults", lang_it_f378, 1 },
+	{ "Restart", lang_it_f379, 1 },
+	{ "Restart Game", lang_it_f380, 1 },
+	{ "Restart from the top row to play with it (or it's used from the next start)", lang_it_f381, 1 },
+	{ "Restart from the top row to play with this order", lang_it_f382, 1 },
+	{ "Resume", lang_it_f383, 1 },
+	{ "Resumed. Tap or HOME for the menu", lang_it_f384, 1 },
+	{ "RetroAchievements couldn't start", lang_it_f385, 1 },
+	{ "RetroAchievements doesn't allow patched games", lang_it_f386, 1 },
+	{ "RetroAchievements is off", lang_it_f387, 1 },
+	{ "RetroAchievements: Off", lang_it_f388, 1 },
+	{ "RetroAchievements: Sign In", lang_it_f389, 1 },
+	{ "RetroAchievements: Sign Out", lang_it_f390, 1 },
+	{ "RetroAchievements: Signing In...", lang_it_f391, 1 },
+	{ "RetroArch's State Folder", lang_it_f392, 1 },
+	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_it_f393, 1 },
+	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_it_f394, 1 },
+	{ "RetroArch's state folder is found from its settings again: %s.", lang_it_f395, 1 },
+	{ "RetroDS Logo: Hide", lang_it_f396, 1 },
+	{ "RetroDS Logo: Show", lang_it_f397, 1 },
+	{ "RetroDS Settings", lang_it_f398, 1 },
+	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_it_f399, 1 },
+	{ "RetroDS draws this game's second screen to fit", lang_it_f400, 1 },
+	{ "RetroDS in ES-DE: Off", lang_it_f401, 1 },
+	{ "RetroDS in ES-DE: On", lang_it_f402, 1 },
+	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_it_f403, 1 },
+	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_it_f404, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_it_f405, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_it_f406, 1 },
+	{ "RetroDS's files are kept there already.", lang_it_f407, 1 },
+	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_it_f408, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_it_f409, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_it_f410, 1 },
+	{ "Rewind", lang_it_f411, 1 },
+	{ "Rewind length", lang_it_f412, 1 },
+	{ "Rewind, fast forward", lang_it_f413, 1 },
+	{ "Rewind: Off", lang_it_f414, 1 },
+	{ "Rewind: On", lang_it_f415, 1 },
+	{ "Rewinding...", lang_it_f416, 1 },
+	{ "Right", lang_it_f417, 1 },
+	{ "Right button", lang_it_f418, 1 },
+	{ "Romhack: %s%s", lang_it_f419, 1 },
+	{ "Romhack: %s%s, untested", lang_it_f420, 1 },
+	{ "Rotation: Auto", lang_it_f421, 1 },
+	{ "Rotation: Landscape", lang_it_f422, 1 },
+	{ "Rotation: Portrait", lang_it_f423, 1 },
+	{ "Run at the display's rate: no small regular stutter.", lang_it_f424, 1 },
+	{ "Run meter", lang_it_f425, 1 },
+	{ "SNES", lang_it_f426, 1 },
+	{ "SNES A / PSX \342\227\213", lang_it_f427, 1 },
+	{ "SNES B / PSX \342\234\225", lang_it_f428, 1 },
+	{ "SNES L / PSX L1", lang_it_f429, 1 },
+	{ "SNES R / PSX R1", lang_it_f430, 1 },
+	{ "SNES X / PSX \342\226\263", lang_it_f431, 1 },
+	{ "SNES Y / PSX \342\226\241", lang_it_f432, 1 },
+	{ "Same as all games again", lang_it_f433, 1 },
+	{ "Save (B)", lang_it_f434, 1 },
+	{ "Save Clip", lang_it_f435, 1 },
+	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_it_f436, 1 },
+	{ "Save State", lang_it_f437, 1 },
+	{ "Save State %d", lang_it_f438, 1 },
+	{ "Save States: RetroDS's Own", lang_it_f439, 1 },
+	{ "Save States: Shared with RetroArch", lang_it_f440, 1 },
+	{ "Save failed", lang_it_f441, 1 },
+	{ "Save failed.", lang_it_f442, 1 },
+	{ "Save files: .sav", lang_it_f443, 1 },
+	{ "Save files: .srm (RetroArch's)", lang_it_f444, 1 },
+	{ "Save on Quit: Off", lang_it_f445, 1 },
+	{ "Save on Quit: On", lang_it_f446, 1 },
+	{ "Save on quit", lang_it_f447, 1 },
+	{ "Saved by another emulator: can't load it", lang_it_f448, 1 },
+	{ "Saved for all games", lang_it_f449, 1 },
+	{ "Saved for this game", lang_it_f450, 1 },
+	{ "Saved for when a patch is on", lang_it_f451, 1 },
+	{ "Saves will be kept next to the games.", lang_it_f452, 1 },
+	{ "Saves will be kept there.", lang_it_f453, 1 },
+	{ "Saving the clip...", lang_it_f454, 1 },
+	{ "Scale: 4:3", lang_it_f455, 1 },
+	{ "Scale: Pixel Perfect", lang_it_f456, 1 },
+	{ "Scanlines", lang_it_f457, 1 },
+	{ "Screenshot deleted", lang_it_f458, 1 },
+	{ "Screenshot failed", lang_it_f459, 1 },
+	{ "Screenshot saved", lang_it_f460, 1 },
+	{ "Sea", lang_it_f461, 1 },
+	{ "Second screen backdrop", lang_it_f462, 1 },
+	{ "Second screen panels", lang_it_f463, 1 },
+	{ "Second screen scale", lang_it_f464, 1 },
+	{ "Select", lang_it_f465, 1 },
+	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_it_f466, 1 },
+	{ "Sep", lang_it_f467, 1 },
+	{ "Separate battery save", lang_it_f468, 1 },
+	{ "Separate save states", lang_it_f469, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_it_f470, 1 },
+	{ "Set to Max", lang_it_f471, 1 },
+	{ "Sets the shortcuts: the hotkey button held with another.", lang_it_f472, 1 },
+	{ "Sets which of this device's buttons does what.", lang_it_f473, 1 },
+	{ "Settings", lang_it_f474, 1 },
+	{ "Settings are back to their defaults.", lang_it_f475, 1 },
+	{ "Shader", lang_it_f476, 1 },
+	{ "Shader, overlays, theme, color", lang_it_f477, 1 },
 	{ "Shader: LCD Grid", lang_it_f478, 1 },
 	{ "Shader: Off", lang_it_f479, 1 },
 	{ "Shader: Scanlines", lang_it_f480, 1 },
@@ -5551,194 +5551,194 @@ static const char* const lang_ja_f286[] = { "\343\203\241\343\203\213\343\203\24
 static const char* const lang_ja_f287[] = { "\346\224\271\351\200\240 ROM: 2 \347\224\273\351\235\242\347\233\256\343\201\214\345\213\225\343\201\213\343\201\252\343\201\204\345\240\264\345\220\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
 static const char* const lang_ja_f288[] = { "\347\247\273\345\213\225" };
 static const char* const lang_ja_f289[] = { "\347\247\273\345\213\225\344\270\255: \344\270\212 / \344\270\213 \343\201\276\343\201\237\343\201\257\347\247\273\345\213\225\345\205\210\343\202\222\343\202\277\343\203\203\343\203\227\343\201\227\343\200\201A (\343\202\202\343\201\206\344\270\200\345\272\246\343\202\277\343\203\203\343\203\227\343\201\247\343\202\202\345\217\257)\343\200\202\343\203\252\343\202\271\343\203\210\343\201\247\344\270\213\343\201\253\343\201\202\343\202\213\343\202\202\343\201\256\343\201\214\345\276\214\343\201\213\343\202\211\351\201\251\347\224\250\343\201\225\343\202\214\343\201\276\343\201\231" };
-static const char* const lang_ja_f290[] = { "\345\220\215\345\211\215\343\200\201\343\202\273\343\203\274\343\203\226\343\200\201\343\203\255\343\202\264" };
-static const char* const lang_ja_f291[] = { "\346\226\260\350\246\217" };
-static const char* const lang_ja_f292[] = { "\343\201\223\343\201\223\343\201\253 RetroArch \343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f293[] = { "\343\201\223\343\201\256 ROM \343\201\253\343\201\257\345\256\237\347\270\276\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223 (MD5 %s)" };
-static const char* const lang_ja_f294[] = { "\343\203\201\343\203\274\343\203\210\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223 (Wiki \343\201\256\343\200\214\343\203\201\343\203\274\343\203\210\343\200\215\343\202\222\345\217\202\347\205\247)" };
-static const char* const lang_ja_f295[] = { "\344\277\235\345\255\230\343\201\247\343\201\215\343\202\213\343\202\257\343\203\252\343\203\203\343\203\227\343\201\257\343\201\276\343\201\240\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f296[] = { "\343\202\263\343\203\263\343\203\210\343\203\255\343\203\274\343\203\251\343\203\274\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f297[] = { "\343\203\225\343\202\251\343\203\253\343\203\200\343\201\214\351\201\270\346\212\236\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f298[] = { "\343\201\223\343\201\256\344\270\255\343\201\253\343\203\225\343\202\251\343\203\253\343\203\200\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f299[] = { "\347\213\254\350\207\252\343\201\256\350\250\255\345\256\232\343\202\222\346\214\201\343\201\244\343\202\262\343\203\274\343\203\240\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f300[] = { "\343\202\262\343\203\274\343\203\240\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f301[] = { "\343\203\221\343\203\203\343\203\201\343\201\257\343\201\276\343\201\240\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f302[] = { "\343\202\257\343\202\244\343\203\203\343\202\257\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\343\201\276\343\201\240\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f303[] = { "\345\257\276\345\277\234\343\202\262\343\203\274\343\203\240\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f304[] = { "\343\201\252\343\201\227" };
-static const char* const lang_ja_f305[] = { "\343\203\225\343\202\251\343\203\253\343\203\200\345\206\205\343\201\253\343\202\202\343\201\206\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202\345\244\226\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231" };
-static const char* const lang_ja_f306[] = { "\345\206\215\351\226\213\343\201\227\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237\343\200\202RetroArch \343\201\256\343\202\252\343\203\274\343\203\210\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\345\210\245\343\201\256 SNES \343\202\263\343\202\242\343\201\256\343\202\202\343\201\256\343\201\247\343\201\231\343\200\202\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\205\261\346\234\211\343\201\231\343\202\213\343\201\253\343\201\257\343\200\201RetroArch \343\201\256 SNES \343\202\263\343\202\242\343\202\222 bsnes \343\201\253\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f307[] = { "\343\201\252\343\201\227" };
-static const char* const lang_ja_f308[] = { "\346\234\252\345\211\262\343\202\212\345\275\223\343\201\246" };
-static const char* const lang_ja_f309[] = { "\343\202\271\343\203\255\343\203\203\343\203\210 %d \343\201\253\343\201\257\343\201\276\343\201\240\344\275\225\343\202\202\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f310[] = { "\343\201\276\343\201\240\345\240\261\345\221\212\343\201\231\343\202\213\343\201\223\343\201\250\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f311[] = { "11\346\234\210" };
-static const char* const lang_ja_f312[] = { "\344\273\212\343\201\231\343\201\220" };
-static const char* const lang_ja_f313[] = { "OK" };
-static const char* const lang_ja_f314[] = { "10\346\234\210" };
-static const char* const lang_ja_f315[] = { "\343\202\252\343\203\225" };
-static const char* const lang_ja_f316[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\351\226\223\343\201\257\343\202\252\343\203\225" };
-static const char* const lang_ja_f317[] = { "\343\202\252\343\203\225: \343\202\262\343\203\274\343\203\240\344\270\255\343\200\201\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\201\257\344\275\225\343\202\202\343\201\227\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f318[] = { "\343\202\252\343\203\225\343\203\251\343\202\244\343\203\263" };
-static const char* const lang_ja_f319[] = { "\343\202\252\343\203\263" };
-static const char* const lang_ja_f320[] = { "\343\202\252\343\203\263\343\201\256\343\203\221\343\203\203\343\203\201\343\201\240\343\201\221\343\201\214\351\240\206\345\272\217\343\202\222\346\214\201\343\201\241\343\201\276\343\201\231\343\200\202\343\201\223\343\202\214\343\201\214\345\224\257\344\270\200\343\201\256\343\203\221\343\203\203\343\203\201\343\201\247\343\201\231" };
-static const char* const lang_ja_f321[] = { "\343\203\241\343\203\213\343\203\245\343\203\274\343\202\222\351\226\213\343\201\217" };
-static const char* const lang_ja_f322[] = { "\343\202\262\343\203\274\343\203\240\343\201\276\343\201\237\343\201\257\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\214\344\275\277\343\201\206\343\203\231\343\202\274\343\203\253\350\207\252\350\272\253\343\201\256\343\203\232\343\203\274\343\202\270\343\202\222\351\226\213\343\201\215\343\201\276\343\201\231" };
-static const char* const lang_ja_f323[] = { "\343\202\252\343\203\254\343\203\263\343\202\270" };
-static const char* const lang_ja_f324[] = { "\343\203\231\343\202\274\343\203\253\345\244\226\345\201\264\343\201\256\350\211\262" };
-static const char* const lang_ja_f325[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\256\343\202\271\343\202\277\343\202\244\343\203\253: \343\202\253\343\202\271\343\202\277\343\203\240 (/overlays \345\206\205)" };
-static const char* const lang_ja_f326[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\256\343\202\271\343\202\277\343\202\244\343\203\253: \347\224\237\346\210\220" };
-static const char* const lang_ja_f327[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\256\350\211\262\343\201\250\343\203\255\343\202\264" };
-static const char* const lang_ja_f328[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\256\343\202\271\343\202\277\343\202\244\343\203\253" };
-static const char* const lang_ja_f329[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244" };
-static const char* const lang_ja_f330[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\257\343\202\252\343\203\225\343\201\247\343\201\231" };
-static const char* const lang_ja_f331[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244: \344\270\241\346\226\271\343\201\256\347\224\273\351\235\242" };
-static const char* const lang_ja_f332[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244: \344\270\213\343\201\256\347\224\273\351\235\242" };
-static const char* const lang_ja_f333[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244: \343\202\252\343\203\225" };
-static const char* const lang_ja_f334[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244: \344\270\212\343\201\256\347\224\273\351\235\242" };
-static const char* const lang_ja_f335[] = { "\345\215\210\345\276\214" };
-static const char* const lang_ja_f336[] = { "PSX L2" };
-static const char* const lang_ja_f337[] = { "PSX R2" };
-static const char* const lang_ja_f338[] = { "\343\203\221\343\203\203\343\203\201\343\202\222\351\201\251\347\224\250\343\201\227\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237: %s \343\202\222\350\252\255\343\201\277\350\276\274\343\202\201\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f339[] = { "\343\203\221\343\203\203\343\203\201\343\202\222\351\201\251\347\224\250\343\201\227\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237: %s \343\201\257\345\210\245\343\201\256 ROM \347\224\250\343\201\247\343\201\231" };
-static const char* const lang_ja_f340[] = { "\343\203\221\343\203\203\343\203\201\343\202\222\351\201\251\347\224\250\343\201\227\343\201\276\343\201\227\343\201\237\343\201\214\343\200\201\344\270\200\351\203\250\343\201\256\343\203\221\343\203\203\343\203\201\343\201\257\345\244\226\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\203\241\343\203\213\343\203\245\343\203\274\343\201\256\343\200\214\343\203\221\343\203\203\343\203\201\343\200\215\343\202\222\345\217\202\347\205\247" };
-static const char* const lang_ja_f341[] = { "\343\203\221\343\203\203\343\203\201\351\201\251\347\224\250\346\270\210\343\201\277: 2 \347\224\273\351\235\242\347\233\256\343\201\214\345\213\225\343\201\213\343\201\252\343\201\204\345\240\264\345\220\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
-static const char* const lang_ja_f342[] = { "\343\203\221\343\203\203\343\203\201" };
-static const char* const lang_ja_f343[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\345\244\211\346\233\264\343\201\225\343\202\214\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f344[] = { "\343\202\262\343\203\274\343\203\240\351\226\213\345\247\213\345\276\214\343\201\253\343\203\221\343\203\203\343\203\201\343\201\214\345\244\211\346\233\264\343\201\225\343\202\214\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f345[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\345\244\211\346\233\264\343\201\225\343\202\214\343\201\276\343\201\227\343\201\237: \347\217\276\345\234\250\344\275\215\347\275\256\343\201\213\343\202\211\347\266\232\343\201\221\343\201\276\343\201\231" };
-static const char* const lang_ja_f346[] = { "\346\250\241\346\247\230" };
-static const char* const lang_ja_f347[] = { "\343\203\221\343\202\277\343\203\274\343\203\263\343\201\256\345\274\267\343\201\225" };
-static const char* const lang_ja_f348[] = { "\344\270\200\346\231\202\345\201\234\346\255\242\344\270\255" };
-static const char* const lang_ja_f349[] = { "\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271" };
-static const char* const lang_ja_f350[] = { "\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271: \343\202\267\343\202\271\343\203\206\343\203\240\343\201\253\344\273\273\343\201\233\343\202\213" };
-static const char* const lang_ja_f351[] = { "\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271: \346\234\200\345\244\247" };
-static const char* const lang_ja_f352[] = { "\343\203\224\343\203\263\343\202\257" };
-static const char* const lang_ja_f353[] = { "\345\233\272\345\256\232: \343\203\220\343\203\274\343\202\222\350\241\250\347\244\272\343\201\227\343\201\237\343\201\276\343\201\276\343\201\253\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f354[] = { "\343\203\224\343\202\257\343\202\273\343\203\253\347\255\211\345\200\215" };
-static const char* const lang_ja_f355[] = { "\343\202\267\343\203\263\343\203\227\343\203\253" };
-static const char* const lang_ja_f356[] = { "\343\203\227\343\203\254\343\202\244" };
-static const char* const lang_ja_f357[] = { "PlayStation \343\203\225\343\202\251\343\203\253\343\203\200\343\203\274" };
-static const char* const lang_ja_f358[] = { "\344\273\212\345\233\236\343\201\257\345\256\237\347\270\276\343\201\252\343\201\227\343\201\247\343\203\227\343\203\254\343\202\244\343\201\227\343\201\276\343\201\231" };
-static const char* const lang_ja_f359[] = { "\343\202\262\343\203\274\343\203\240\343\202\222\346\272\226\345\202\231\344\270\255..." };
-static const char* const lang_ja_f360[] = { "%s \343\202\222\346\212\274\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
-static const char* const lang_ja_f361[] = { "A \343\202\222\346\212\274\343\201\231\343\201\213\343\202\277\343\203\203\343\203\227\343\201\227\343\201\246\351\226\211\343\201\230\343\202\213" };
-static const char* const lang_ja_f362[] = { "A \343\201\247\351\226\211\343\201\230\343\202\213" };
-static const char* const lang_ja_f363[] = { "\343\203\234\343\202\277\343\203\263\343\202\222\346\212\274\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
-static const char* const lang_ja_f364[] = { "\343\203\221\343\203\274\343\203\227\343\203\253" };
-static const char* const lang_ja_f365[] = { "\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\345\200\222\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204: \343\201\223\343\201\256\351\240\205\347\233\256\343\201\247\343\201\257\343\203\234\343\202\277\343\203\263\343\201\257\344\275\277\343\201\210\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f366[] = { ".ips\343\200\201.ups\343\200\201.bps\343\200\201.xdelta \343\203\225\343\202\241\343\202\244\343\203\253\343\202\222 %s \343\201\253\347\275\256\343\201\204\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
-static const char* const lang_ja_f367[] = { "\343\202\257\343\202\244\343\203\203\343\202\257\343\203\255\343\203\274\343\203\211" };
-static const char* const lang_ja_f368[] = { "\343\202\257\343\202\244\343\203\203\343\202\257\343\202\273\343\203\274\343\203\226" };
-static const char* const lang_ja_f369[] = { "\347\265\202\344\272\206" };
-static const char* const lang_ja_f370[] = { "R1 \343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f371[] = { "R2 \343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f372[] = { "RetroAchievements \343\201\257\343\202\252\343\203\225\343\201\247\343\201\231" };
-static const char* const lang_ja_f373[] = { "\351\237\263\343\201\214\351\200\224\345\210\207\343\202\214\343\202\213\345\240\264\345\220\210\343\201\257\344\270\212\343\201\222\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f374[] = { "\350\265\244" };
-static const char* const lang_ja_f375[] = { "\350\265\244\343\203\273\347\267\221\343\203\273\351\235\222\343\201\256\343\202\271\343\203\210\343\203\251\343\202\244\343\203\227 (\345\274\261\343\202\201): \346\232\227\343\201\204\347\224\273\351\235\242\345\220\221\343\201\221" };
-static const char* const lang_ja_f376[] = { "\350\265\244\343\203\273\347\267\221\343\203\273\351\235\222\343\201\256\343\202\271\343\203\210\343\203\251\343\202\244\343\203\227 (\345\274\267\343\202\201): \346\230\216\343\202\213\343\201\204\347\224\273\351\235\242\345\220\221\343\201\221" };
-static const char* const lang_ja_f377[] = { "\343\203\252\343\202\273\343\203\203\343\203\210" };
-static const char* const lang_ja_f378[] = { "\343\203\231\343\202\274\343\203\253\343\202\222\343\203\252\343\202\273\343\203\203\343\203\210" };
-static const char* const lang_ja_f379[] = { "\350\250\255\345\256\232\343\202\222\345\210\235\346\234\237\345\200\244\343\201\253\346\210\273\343\201\231" };
-static const char* const lang_ja_f380[] = { "\345\206\215\350\265\267\345\213\225" };
-static const char* const lang_ja_f381[] = { "\343\202\262\343\203\274\343\203\240\343\202\222\345\206\215\350\265\267\345\213\225" };
-static const char* const lang_ja_f382[] = { "\344\270\200\347\225\252\344\270\212\343\201\256\350\241\214\343\201\213\343\202\211\345\206\215\350\265\267\345\213\225\343\201\227\343\201\246\344\275\277\343\201\204\343\201\276\343\201\231 (\343\201\276\343\201\237\343\201\257\346\254\241\345\233\236\350\265\267\345\213\225\346\231\202\343\201\213\343\202\211\344\275\277\343\202\217\343\202\214\343\201\276\343\201\231)" };
-static const char* const lang_ja_f383[] = { "\343\201\223\343\201\256\351\240\206\345\272\217\343\201\247\351\201\212\343\201\266\343\201\253\343\201\257\344\270\200\347\225\252\344\270\212\343\201\256\350\241\214\343\201\213\343\202\211\345\206\215\350\265\267\345\213\225\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
-static const char* const lang_ja_f384[] = { "\345\206\215\351\226\213" };
-static const char* const lang_ja_f385[] = { "\345\206\215\351\226\213\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202\343\203\241\343\203\213\343\203\245\343\203\274\343\201\257\343\202\277\343\203\203\343\203\227\343\201\276\343\201\237\343\201\257 HOME" };
-static const char* const lang_ja_f386[] = { "RetroAchievements couldn't start" };
-static const char* const lang_ja_f387[] = { "RetroAchievements \343\202\222\351\226\213\345\247\213\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237" };
-static const char* const lang_ja_f388[] = { "RetroAchievements \343\201\257\343\203\221\343\203\203\343\203\201\351\201\251\347\224\250\346\270\210\343\201\277\343\201\256\343\202\262\343\203\274\343\203\240\343\202\222\350\250\261\345\217\257\343\201\227\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f389[] = { "RetroAchievements: \343\202\252\343\203\225" };
-static const char* const lang_ja_f390[] = { "RetroAchievements: \343\202\265\343\202\244\343\203\263\343\202\244\343\203\263" };
-static const char* const lang_ja_f391[] = { "RetroAchievements: \343\202\265\343\202\244\343\203\263\343\202\242\343\202\246\343\203\210" };
-static const char* const lang_ja_f392[] = { "RetroAchievements: \343\202\265\343\202\244\343\203\263\343\202\244\343\203\263\344\270\255..." };
-static const char* const lang_ja_f393[] = { "RetroArch \343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\203\225\343\202\251\343\203\253\343\203\200" };
-static const char* const lang_ja_f394[] = { "RetroArch \343\201\256\350\250\255\345\256\232\343\201\214\343\201\223\343\201\223\343\201\253\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202\343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\344\277\235\345\255\230\345\205\210\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f395[] = { "RetroArch \343\201\256\350\250\255\345\256\232\343\201\214\350\246\213\343\201\244\343\201\213\343\202\211\343\201\252\343\201\204\343\201\237\343\202\201\343\200\201\343\202\271\343\203\255\343\203\203\343\203\210 0\343\200\2349 \343\201\250\343\202\252\343\203\274\343\203\210\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257 RetroDS \347\213\254\350\207\252\343\201\256\343\202\202\343\201\256\343\201\253\346\210\273\343\202\212\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f396[] = { "RetroArch \343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\350\250\255\345\256\232\343\201\213\343\202\211\345\206\215\343\201\263\346\244\234\345\207\272\343\201\227\343\201\276\343\201\227\343\201\237: %s\343\200\202" };
-static const char* const lang_ja_f397[] = { "RetroDS \343\203\255\343\202\264: \351\235\236\350\241\250\347\244\272" };
-static const char* const lang_ja_f398[] = { "RetroDS \343\203\255\343\202\264: \350\241\250\347\244\272" };
-static const char* const lang_ja_f399[] = { "RetroDS \350\250\255\345\256\232" };
-static const char* const lang_ja_f400[] = { "RetroDS \343\201\257\343\201\235\343\201\223\343\201\253\343\203\225\343\202\241\343\202\244\343\203\253\343\202\222\344\277\235\345\255\230\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223\343\200\202Android \343\201\256\350\250\255\345\256\232\343\201\247\343\201\231\343\201\271\343\201\246\343\201\256\343\203\225\343\202\241\343\202\244\343\203\253\343\201\270\343\201\256\343\202\242\343\202\257\343\202\273\343\202\271\343\202\222\350\250\261\345\217\257\343\201\231\343\202\213\343\201\213\343\200\201\345\210\245\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f401[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\2562\347\224\273\351\235\242\347\233\256\343\201\257 RetroDS \343\201\214\345\220\210\343\202\217\343\201\233\343\201\246\346\217\217\343\201\215\343\201\276\343\201\231" };
-static const char* const lang_ja_f402[] = { "ES-DE \343\201\247 RetroDS: \343\202\252\343\203\225" };
-static const char* const lang_ja_f403[] = { "ES-DE \343\201\247 RetroDS: \343\202\252\343\203\263" };
-static const char* const lang_ja_f404[] = { "RetroDS \343\201\214 ES-DE \343\201\256\343\202\262\343\203\274\343\203\240\343\203\234\343\203\274\343\202\244\343\202\242\343\203\211\343\203\220\343\203\263\343\202\271\347\224\250\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\343\201\253\343\201\252\343\202\212\343\201\276\343\201\227\343\201\237\343\200\202\345\217\215\346\230\240\343\201\231\343\202\213\343\201\253\343\201\257 ES-DE \343\202\222\347\265\202\344\272\206\343\201\227\343\201\246\343\202\202\343\201\206\344\270\200\345\272\246\351\226\213\343\201\204\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f405[] = { "RetroDS \343\201\214 ES-DE \343\201\256\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\344\270\200\350\246\247\343\201\213\343\202\211\345\244\226\343\202\214\343\201\276\343\201\227\343\201\237\343\200\202\345\217\215\346\230\240\343\201\231\343\202\213\343\201\253\343\201\257 ES-DE \343\202\222\347\265\202\344\272\206\343\201\227\343\201\246\343\202\202\343\201\206\344\270\200\345\272\246\351\226\213\343\201\204\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f406[] = { "RetroDS v%s \343\201\214\345\205\254\351\226\213\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\231 (\347\217\276\345\234\250\343\201\257 v%s)\343\200\202\343\200\214\344\273\212\343\201\231\343\201\220\346\233\264\346\226\260\343\200\215\343\201\247\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211 (%.1f MB) \343\201\227\343\201\246\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\343\201\227\343\201\276\343\201\231\343\200\202Android \343\201\214\347\242\272\350\252\215\343\202\222\346\261\202\343\202\201\343\201\276\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\200\201\343\202\273\343\203\274\343\203\226\343\200\201\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\350\250\255\345\256\232\343\201\257\344\277\235\346\214\201\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f407[] = { "RetroDS v%s \343\201\214\345\205\254\351\226\213\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\231 (\347\217\276\345\234\250\343\201\257 v%s)\343\200\202\343\200\214\344\273\212\343\201\231\343\201\220\346\233\264\346\226\260\343\200\215\343\201\247\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211 (%.1f MB) \343\201\227\343\201\246\345\206\215\350\265\267\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\200\201\343\202\273\343\203\274\343\203\226\343\200\201\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\350\250\255\345\256\232\343\201\257\344\277\235\346\214\201\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f408[] = { "RetroDS \343\201\256\343\203\225\343\202\241\343\202\244\343\203\253\343\201\257\343\201\231\343\201\247\343\201\253\343\201\235\343\201\223\343\201\253\343\201\202\343\202\212\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f409[] = { "RetroDS \343\201\256\343\203\225\343\202\241\343\202\244\343\203\253\343\201\257\346\254\241\345\233\236\350\265\267\345\213\225\346\231\202\343\201\253 %s \343\201\270\347\247\273\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202RetroDS \343\202\222\347\265\202\344\272\206\343\201\227\343\201\246\343\202\202\343\201\206\344\270\200\345\272\246\351\226\213\343\201\204\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f410[] = { "RetroDS \350\207\252\350\272\253\343\201\256\343\203\225\343\202\241\343\202\244\343\203\253 (\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244) \343\201\257 %s \343\201\253\343\201\202\343\202\212\343\200\201\346\254\241\345\233\236\350\265\267\345\213\225\346\231\202\343\201\253 %s \343\201\270\347\247\273\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f411[] = { "RetroDS \350\207\252\350\272\253\343\201\256\343\203\225\343\202\241\343\202\244\343\203\253 (\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244) \343\201\257 %s \343\201\253\343\201\202\343\202\212\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f412[] = { "\345\267\273\343\201\215\346\210\273\343\201\227" };
-static const char* const lang_ja_f413[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\201\256\351\225\267\343\201\225" };
-static const char* const lang_ja_f414[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\200\201\346\227\251\351\200\201\343\202\212" };
-static const char* const lang_ja_f415[] = { "\345\267\273\343\201\215\346\210\273\343\201\227: \343\202\252\343\203\225" };
-static const char* const lang_ja_f416[] = { "\345\267\273\343\201\215\346\210\273\343\201\227: \343\202\252\343\203\263" };
-static const char* const lang_ja_f417[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\344\270\255..." };
-static const char* const lang_ja_f418[] = { "\345\217\263" };
-static const char* const lang_ja_f419[] = { "\345\217\263\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f420[] = { "ROM \343\203\217\343\203\203\343\202\257: %s%s" };
-static const char* const lang_ja_f421[] = { "ROM \343\203\217\343\203\203\343\202\257: %s%s\343\200\201\346\234\252\347\242\272\350\252\215" };
-static const char* const lang_ja_f422[] = { "\347\224\273\351\235\242\343\201\256\345\220\221\343\201\215: \350\207\252\345\213\225" };
-static const char* const lang_ja_f423[] = { "\347\224\273\351\235\242\343\201\256\345\220\221\343\201\215: \346\250\252" };
-static const char* const lang_ja_f424[] = { "\347\224\273\351\235\242\343\201\256\345\220\221\343\201\215: \347\270\246" };
-static const char* const lang_ja_f425[] = { "\350\241\250\347\244\272\343\203\254\343\203\274\343\203\210\343\201\247\345\213\225\344\275\234\343\201\227\343\201\276\343\201\231\343\200\202\345\256\232\346\234\237\347\232\204\343\201\252\345\260\217\343\201\225\343\201\252\343\202\253\343\202\257\343\201\244\343\201\215\343\201\214\343\201\252\343\201\217\343\201\252\343\202\212\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f426[] = { "\343\203\200\343\203\203\343\202\267\343\203\245\343\203\241\343\203\274\343\202\277\343\203\274" };
-static const char* const lang_ja_f427[] = { "SNES" };
-static const char* const lang_ja_f428[] = { "SNES A / PSX \342\227\213" };
-static const char* const lang_ja_f429[] = { "SNES B / PSX \342\234\225" };
-static const char* const lang_ja_f430[] = { "SNES L / PSX L1" };
-static const char* const lang_ja_f431[] = { "SNES R / PSX R1" };
-static const char* const lang_ja_f432[] = { "SNES X / PSX \342\226\263" };
-static const char* const lang_ja_f433[] = { "SNES Y / PSX \342\226\241" };
-static const char* const lang_ja_f434[] = { "\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\250\345\220\214\343\201\230\343\201\253\346\210\273\343\201\227\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f435[] = { "\344\277\235\345\255\230 (B)" };
-static const char* const lang_ja_f436[] = { "\343\202\257\343\203\252\343\203\203\343\203\227\343\202\222\344\277\235\345\255\230" };
-static const char* const lang_ja_f437[] = { "\343\200\214\343\202\257\343\203\252\343\203\203\343\203\227\343\202\222\344\277\235\345\255\230\343\200\215\343\201\257\343\200\201\347\233\264\345\211\215\343\201\256\343\203\227\343\203\254\343\202\244\343\202\222\343\201\223\343\201\256\351\225\267\343\201\225\343\201\240\343\201\221\343\200\201\344\270\241\346\226\271\343\201\256\347\224\273\351\235\242\343\201\250\351\237\263\345\243\260\343\201\224\343\201\250 Pictures/RetroDS \343\201\253\344\277\235\345\255\230\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f438[] = { "\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\343\202\273\343\203\274\343\203\226" };
-static const char* const lang_ja_f439[] = { "\343\202\271\343\203\206\343\203\274\343\203\210 %d \343\202\222\343\202\273\343\203\274\343\203\226" };
-static const char* const lang_ja_f440[] = { "\343\202\271\343\203\206\343\203\274\343\203\210: RetroDS \347\213\254\350\207\252" };
-static const char* const lang_ja_f441[] = { "\343\202\271\343\203\206\343\203\274\343\203\210: RetroArch \343\201\250\345\205\261\346\234\211" };
-static const char* const lang_ja_f442[] = { "\343\202\273\343\203\274\343\203\226\345\244\261\346\225\227" };
-static const char* const lang_ja_f443[] = { "\343\202\273\343\203\274\343\203\226\343\201\253\345\244\261\346\225\227\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
-static const char* const lang_ja_f444[] = { "\343\202\273\343\203\274\343\203\226\343\203\225\343\202\241\343\202\244\343\203\253: .sav" };
-static const char* const lang_ja_f445[] = { "\343\202\273\343\203\274\343\203\226\343\203\225\343\202\241\343\202\244\343\203\253: .srm (RetroArch \345\275\242\345\274\217)" };
-static const char* const lang_ja_f446[] = { "\347\265\202\344\272\206\346\231\202\343\201\253\343\202\273\343\203\274\343\203\226: \343\202\252\343\203\225" };
-static const char* const lang_ja_f447[] = { "\347\265\202\344\272\206\346\231\202\343\201\253\343\202\273\343\203\274\343\203\226: \343\202\252\343\203\263" };
-static const char* const lang_ja_f448[] = { "\347\265\202\344\272\206\346\231\202\343\201\253\343\202\273\343\203\274\343\203\226" };
-static const char* const lang_ja_f449[] = { "\345\210\245\343\201\256\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\343\201\247\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\237\343\201\237\343\202\201\343\203\255\343\203\274\343\203\211\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f450[] = { "\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\347\224\250\343\201\253\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f451[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\347\224\250\343\201\253\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f452[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\347\224\250\343\201\253\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f453[] = { "\343\202\273\343\203\274\343\203\226\343\201\257\343\202\262\343\203\274\343\203\240\343\201\256\351\232\243\343\201\253\344\277\235\345\255\230\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f454[] = { "\343\202\273\343\203\274\343\203\226\343\201\257\343\201\235\343\201\223\343\201\253\344\277\235\345\255\230\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f455[] = { "\343\202\257\343\203\252\343\203\203\343\203\227\343\202\222\344\277\235\345\255\230\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231..." };
-static const char* const lang_ja_f456[] = { "\343\202\271\343\202\261\343\203\274\343\203\253: 4:3" };
-static const char* const lang_ja_f457[] = { "\346\213\241\345\244\247: \343\203\224\343\202\257\343\202\273\343\203\253\347\255\211\345\200\215" };
-static const char* const lang_ja_f458[] = { "\350\265\260\346\237\273\347\267\232" };
-static const char* const lang_ja_f459[] = { "\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\202\222\345\211\212\351\231\244\343\201\227\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f460[] = { "\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\201\253\345\244\261\346\225\227\343\201\227\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f461[] = { "\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\202\222\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f462[] = { "\346\265\267" };
-static const char* const lang_ja_f463[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\350\203\214\346\231\257" };
-static const char* const lang_ja_f464[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\343\203\221\343\203\215\343\203\253" };
-static const char* const lang_ja_f465[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\346\213\241\345\244\247\347\216\207" };
-static const char* const lang_ja_f466[] = { "Select" };
-static const char* const lang_ja_f467[] = { "Select \343\202\204 Start \343\201\257\345\215\230\347\213\254\343\201\247\346\212\274\343\201\233\343\201\260\343\202\262\343\203\274\343\203\240\343\201\253\345\261\212\343\201\215\343\201\276\343\201\231\343\200\202L3 \343\201\257\345\274\225\343\201\215\347\266\232\343\201\215\343\203\241\343\203\213\343\203\245\343\203\274\343\202\222\351\226\213\343\201\215\343\201\276\343\201\231" };
-static const char* const lang_ja_f468[] = { "9\346\234\210" };
-static const char* const lang_ja_f469[] = { "\343\202\273\343\203\274\343\203\226\343\203\207\343\203\274\343\202\277\343\202\222\345\210\245\343\201\253\343\201\231\343\202\213" };
-static const char* const lang_ja_f470[] = { "\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\210\245\343\201\253\343\201\231\343\202\213" };
-static const char* const lang_ja_f471[] = { "\344\270\200\346\231\202\347\232\204\343\201\253\350\250\255\345\256\232\343\201\227\343\201\276\343\201\227\343\201\237\343\201\214\343\200\201%s \343\201\253\346\233\270\343\201\215\350\276\274\343\202\201\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237\343\200\202" };
-static const char* const lang_ja_f472[] = { "\346\234\200\345\244\247\343\201\253\343\201\231\343\202\213" };
-static const char* const lang_ja_f473[] = { "\343\202\267\343\203\247\343\203\274\343\203\210\343\202\253\343\203\203\343\203\210\343\202\222\350\250\255\345\256\232\343\201\227\343\201\276\343\201\231: \343\203\233\343\203\203\343\203\210\343\202\255\343\203\274\343\203\234\343\202\277\343\203\263\343\202\222\346\212\274\343\201\227\343\201\252\343\201\214\343\202\211\345\210\245\343\201\256\343\203\234\343\202\277\343\203\263\343\200\202" };
-static const char* const lang_ja_f474[] = { "\343\201\223\343\201\256\347\253\257\346\234\253\343\201\256\343\201\251\343\201\256\343\203\234\343\202\277\343\203\263\343\201\214\344\275\225\343\202\222\343\201\231\343\202\213\343\201\213\343\202\222\350\250\255\345\256\232\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f475[] = { "\350\250\255\345\256\232" };
-static const char* const lang_ja_f476[] = { "\350\250\255\345\256\232\343\202\222\345\210\235\346\234\237\345\200\244\343\201\253\346\210\273\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
-static const char* const lang_ja_f477[] = { "\343\202\267\343\202\247\343\203\274\343\203\200\343\203\274" };
+static const char* const lang_ja_f290[] = { "\346\226\260\350\246\217" };
+static const char* const lang_ja_f291[] = { "\343\201\223\343\201\223\343\201\253 RetroArch \343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f292[] = { "\343\201\223\343\201\256 ROM \343\201\253\343\201\257\345\256\237\347\270\276\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223 (MD5 %s)" };
+static const char* const lang_ja_f293[] = { "\343\203\201\343\203\274\343\203\210\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223 (Wiki \343\201\256\343\200\214\343\203\201\343\203\274\343\203\210\343\200\215\343\202\222\345\217\202\347\205\247)" };
+static const char* const lang_ja_f294[] = { "\344\277\235\345\255\230\343\201\247\343\201\215\343\202\213\343\202\257\343\203\252\343\203\203\343\203\227\343\201\257\343\201\276\343\201\240\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f295[] = { "\343\202\263\343\203\263\343\203\210\343\203\255\343\203\274\343\203\251\343\203\274\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f296[] = { "\343\203\225\343\202\251\343\203\253\343\203\200\343\201\214\351\201\270\346\212\236\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f297[] = { "\343\201\223\343\201\256\344\270\255\343\201\253\343\203\225\343\202\251\343\203\253\343\203\200\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f298[] = { "\347\213\254\350\207\252\343\201\256\350\250\255\345\256\232\343\202\222\346\214\201\343\201\244\343\202\262\343\203\274\343\203\240\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f299[] = { "\343\202\262\343\203\274\343\203\240\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f300[] = { "\343\203\221\343\203\203\343\203\201\343\201\257\343\201\276\343\201\240\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f301[] = { "\343\202\257\343\202\244\343\203\203\343\202\257\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\343\201\276\343\201\240\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f302[] = { "\345\257\276\345\277\234\343\202\262\343\203\274\343\203\240\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f303[] = { "\343\201\252\343\201\227" };
+static const char* const lang_ja_f304[] = { "\343\203\225\343\202\251\343\203\253\343\203\200\345\206\205\343\201\253\343\202\202\343\201\206\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202\345\244\226\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231" };
+static const char* const lang_ja_f305[] = { "\345\206\215\351\226\213\343\201\227\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237\343\200\202RetroArch \343\201\256\343\202\252\343\203\274\343\203\210\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\345\210\245\343\201\256 SNES \343\202\263\343\202\242\343\201\256\343\202\202\343\201\256\343\201\247\343\201\231\343\200\202\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\205\261\346\234\211\343\201\231\343\202\213\343\201\253\343\201\257\343\200\201RetroArch \343\201\256 SNES \343\202\263\343\202\242\343\202\222 bsnes \343\201\253\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f306[] = { "\343\201\252\343\201\227" };
+static const char* const lang_ja_f307[] = { "\346\234\252\345\211\262\343\202\212\345\275\223\343\201\246" };
+static const char* const lang_ja_f308[] = { "\343\202\271\343\203\255\343\203\203\343\203\210 %d \343\201\253\343\201\257\343\201\276\343\201\240\344\275\225\343\202\202\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f309[] = { "\343\201\276\343\201\240\345\240\261\345\221\212\343\201\231\343\202\213\343\201\223\343\201\250\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f310[] = { "11\346\234\210" };
+static const char* const lang_ja_f311[] = { "\344\273\212\343\201\231\343\201\220" };
+static const char* const lang_ja_f312[] = { "OK" };
+static const char* const lang_ja_f313[] = { "10\346\234\210" };
+static const char* const lang_ja_f314[] = { "\343\202\252\343\203\225" };
+static const char* const lang_ja_f315[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\351\226\223\343\201\257\343\202\252\343\203\225" };
+static const char* const lang_ja_f316[] = { "\343\202\252\343\203\225: \343\202\262\343\203\274\343\203\240\344\270\255\343\200\201\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\201\257\344\275\225\343\202\202\343\201\227\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f317[] = { "\343\202\252\343\203\225\343\203\251\343\202\244\343\203\263" };
+static const char* const lang_ja_f318[] = { "\343\202\252\343\203\263" };
+static const char* const lang_ja_f319[] = { "\343\202\252\343\203\263\343\201\256\343\203\221\343\203\203\343\203\201\343\201\240\343\201\221\343\201\214\351\240\206\345\272\217\343\202\222\346\214\201\343\201\241\343\201\276\343\201\231\343\200\202\343\201\223\343\202\214\343\201\214\345\224\257\344\270\200\343\201\256\343\203\221\343\203\203\343\203\201\343\201\247\343\201\231" };
+static const char* const lang_ja_f320[] = { "\343\203\241\343\203\213\343\203\245\343\203\274\343\202\222\351\226\213\343\201\217" };
+static const char* const lang_ja_f321[] = { "\343\202\262\343\203\274\343\203\240\343\201\276\343\201\237\343\201\257\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\214\344\275\277\343\201\206\343\203\231\343\202\274\343\203\253\350\207\252\350\272\253\343\201\256\343\203\232\343\203\274\343\202\270\343\202\222\351\226\213\343\201\215\343\201\276\343\201\231" };
+static const char* const lang_ja_f322[] = { "\343\202\252\343\203\254\343\203\263\343\202\270" };
+static const char* const lang_ja_f323[] = { "\343\203\231\343\202\274\343\203\253\345\244\226\345\201\264\343\201\256\350\211\262" };
+static const char* const lang_ja_f324[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\256\343\202\271\343\202\277\343\202\244\343\203\253: \343\202\253\343\202\271\343\202\277\343\203\240 (/overlays \345\206\205)" };
+static const char* const lang_ja_f325[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\256\343\202\271\343\202\277\343\202\244\343\203\253: \347\224\237\346\210\220" };
+static const char* const lang_ja_f326[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\256\350\211\262\343\201\250\343\203\255\343\202\264" };
+static const char* const lang_ja_f327[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\256\343\202\271\343\202\277\343\202\244\343\203\253" };
+static const char* const lang_ja_f328[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244" };
+static const char* const lang_ja_f329[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\201\257\343\202\252\343\203\225\343\201\247\343\201\231" };
+static const char* const lang_ja_f330[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244: \344\270\241\346\226\271\343\201\256\347\224\273\351\235\242" };
+static const char* const lang_ja_f331[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244: \344\270\213\343\201\256\347\224\273\351\235\242" };
+static const char* const lang_ja_f332[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244: \343\202\252\343\203\225" };
+static const char* const lang_ja_f333[] = { "\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244: \344\270\212\343\201\256\347\224\273\351\235\242" };
+static const char* const lang_ja_f334[] = { "\345\215\210\345\276\214" };
+static const char* const lang_ja_f335[] = { "PSX L2" };
+static const char* const lang_ja_f336[] = { "PSX R2" };
+static const char* const lang_ja_f337[] = { "\343\203\221\343\203\203\343\203\201\343\202\222\351\201\251\347\224\250\343\201\227\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237: %s \343\202\222\350\252\255\343\201\277\350\276\274\343\202\201\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f338[] = { "\343\203\221\343\203\203\343\203\201\343\202\222\351\201\251\347\224\250\343\201\227\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237: %s \343\201\257\345\210\245\343\201\256 ROM \347\224\250\343\201\247\343\201\231" };
+static const char* const lang_ja_f339[] = { "\343\203\221\343\203\203\343\203\201\343\202\222\351\201\251\347\224\250\343\201\227\343\201\276\343\201\227\343\201\237\343\201\214\343\200\201\344\270\200\351\203\250\343\201\256\343\203\221\343\203\203\343\203\201\343\201\257\345\244\226\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\203\241\343\203\213\343\203\245\343\203\274\343\201\256\343\200\214\343\203\221\343\203\203\343\203\201\343\200\215\343\202\222\345\217\202\347\205\247" };
+static const char* const lang_ja_f340[] = { "\343\203\221\343\203\203\343\203\201\351\201\251\347\224\250\346\270\210\343\201\277: 2 \347\224\273\351\235\242\347\233\256\343\201\214\345\213\225\343\201\213\343\201\252\343\201\204\345\240\264\345\220\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
+static const char* const lang_ja_f341[] = { "\343\203\221\343\203\203\343\203\201" };
+static const char* const lang_ja_f342[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\345\244\211\346\233\264\343\201\225\343\202\214\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f343[] = { "\343\202\262\343\203\274\343\203\240\351\226\213\345\247\213\345\276\214\343\201\253\343\203\221\343\203\203\343\203\201\343\201\214\345\244\211\346\233\264\343\201\225\343\202\214\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f344[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\345\244\211\346\233\264\343\201\225\343\202\214\343\201\276\343\201\227\343\201\237: \347\217\276\345\234\250\344\275\215\347\275\256\343\201\213\343\202\211\347\266\232\343\201\221\343\201\276\343\201\231" };
+static const char* const lang_ja_f345[] = { "\346\250\241\346\247\230" };
+static const char* const lang_ja_f346[] = { "\343\203\221\343\202\277\343\203\274\343\203\263\343\201\256\345\274\267\343\201\225" };
+static const char* const lang_ja_f347[] = { "\344\270\200\346\231\202\345\201\234\346\255\242\344\270\255" };
+static const char* const lang_ja_f348[] = { "\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271" };
+static const char* const lang_ja_f349[] = { "\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271: \343\202\267\343\202\271\343\203\206\343\203\240\343\201\253\344\273\273\343\201\233\343\202\213" };
+static const char* const lang_ja_f350[] = { "\343\203\221\343\203\225\343\202\251\343\203\274\343\203\236\343\203\263\343\202\271: \346\234\200\345\244\247" };
+static const char* const lang_ja_f351[] = { "\343\203\224\343\203\263\343\202\257" };
+static const char* const lang_ja_f352[] = { "\345\233\272\345\256\232: \343\203\220\343\203\274\343\202\222\350\241\250\347\244\272\343\201\227\343\201\237\343\201\276\343\201\276\343\201\253\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f353[] = { "\343\203\224\343\202\257\343\202\273\343\203\253\347\255\211\345\200\215" };
+static const char* const lang_ja_f354[] = { "\343\202\267\343\203\263\343\203\227\343\203\253" };
+static const char* const lang_ja_f355[] = { "\343\203\227\343\203\254\343\202\244" };
+static const char* const lang_ja_f356[] = { "PlayStation \343\203\225\343\202\251\343\203\253\343\203\200\343\203\274" };
+static const char* const lang_ja_f357[] = { "\344\273\212\345\233\236\343\201\257\345\256\237\347\270\276\343\201\252\343\201\227\343\201\247\343\203\227\343\203\254\343\202\244\343\201\227\343\201\276\343\201\231" };
+static const char* const lang_ja_f358[] = { "\343\202\262\343\203\274\343\203\240\343\202\222\346\272\226\345\202\231\344\270\255..." };
+static const char* const lang_ja_f359[] = { "%s \343\202\222\346\212\274\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
+static const char* const lang_ja_f360[] = { "A \343\202\222\346\212\274\343\201\231\343\201\213\343\202\277\343\203\203\343\203\227\343\201\227\343\201\246\351\226\211\343\201\230\343\202\213" };
+static const char* const lang_ja_f361[] = { "A \343\201\247\351\226\211\343\201\230\343\202\213" };
+static const char* const lang_ja_f362[] = { "\343\203\234\343\202\277\343\203\263\343\202\222\346\212\274\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
+static const char* const lang_ja_f363[] = { "\343\203\221\343\203\274\343\203\227\343\203\253" };
+static const char* const lang_ja_f364[] = { "\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\345\200\222\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204: \343\201\223\343\201\256\351\240\205\347\233\256\343\201\247\343\201\257\343\203\234\343\202\277\343\203\263\343\201\257\344\275\277\343\201\210\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f365[] = { ".ips\343\200\201.ups\343\200\201.bps\343\200\201.xdelta \343\203\225\343\202\241\343\202\244\343\203\253\343\202\222 %s \343\201\253\347\275\256\343\201\204\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
+static const char* const lang_ja_f366[] = { "\343\202\257\343\202\244\343\203\203\343\202\257\343\203\255\343\203\274\343\203\211" };
+static const char* const lang_ja_f367[] = { "\343\202\257\343\202\244\343\203\203\343\202\257\343\202\273\343\203\274\343\203\226" };
+static const char* const lang_ja_f368[] = { "\347\265\202\344\272\206" };
+static const char* const lang_ja_f369[] = { "R1 \343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f370[] = { "R2 \343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f371[] = { "RetroAchievements \343\201\257\343\202\252\343\203\225\343\201\247\343\201\231" };
+static const char* const lang_ja_f372[] = { "\351\237\263\343\201\214\351\200\224\345\210\207\343\202\214\343\202\213\345\240\264\345\220\210\343\201\257\344\270\212\343\201\222\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f373[] = { "\350\265\244" };
+static const char* const lang_ja_f374[] = { "\350\265\244\343\203\273\347\267\221\343\203\273\351\235\222\343\201\256\343\202\271\343\203\210\343\203\251\343\202\244\343\203\227 (\345\274\261\343\202\201): \346\232\227\343\201\204\347\224\273\351\235\242\345\220\221\343\201\221" };
+static const char* const lang_ja_f375[] = { "\350\265\244\343\203\273\347\267\221\343\203\273\351\235\222\343\201\256\343\202\271\343\203\210\343\203\251\343\202\244\343\203\227 (\345\274\267\343\202\201): \346\230\216\343\202\213\343\201\204\347\224\273\351\235\242\345\220\221\343\201\221" };
+static const char* const lang_ja_f376[] = { "\343\203\252\343\202\273\343\203\203\343\203\210" };
+static const char* const lang_ja_f377[] = { "\343\203\231\343\202\274\343\203\253\343\202\222\343\203\252\343\202\273\343\203\203\343\203\210" };
+static const char* const lang_ja_f378[] = { "\350\250\255\345\256\232\343\202\222\345\210\235\346\234\237\345\200\244\343\201\253\346\210\273\343\201\231" };
+static const char* const lang_ja_f379[] = { "\345\206\215\350\265\267\345\213\225" };
+static const char* const lang_ja_f380[] = { "\343\202\262\343\203\274\343\203\240\343\202\222\345\206\215\350\265\267\345\213\225" };
+static const char* const lang_ja_f381[] = { "\344\270\200\347\225\252\344\270\212\343\201\256\350\241\214\343\201\213\343\202\211\345\206\215\350\265\267\345\213\225\343\201\227\343\201\246\344\275\277\343\201\204\343\201\276\343\201\231 (\343\201\276\343\201\237\343\201\257\346\254\241\345\233\236\350\265\267\345\213\225\346\231\202\343\201\213\343\202\211\344\275\277\343\202\217\343\202\214\343\201\276\343\201\231)" };
+static const char* const lang_ja_f382[] = { "\343\201\223\343\201\256\351\240\206\345\272\217\343\201\247\351\201\212\343\201\266\343\201\253\343\201\257\344\270\200\347\225\252\344\270\212\343\201\256\350\241\214\343\201\213\343\202\211\345\206\215\350\265\267\345\213\225\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
+static const char* const lang_ja_f383[] = { "\345\206\215\351\226\213" };
+static const char* const lang_ja_f384[] = { "\345\206\215\351\226\213\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202\343\203\241\343\203\213\343\203\245\343\203\274\343\201\257\343\202\277\343\203\203\343\203\227\343\201\276\343\201\237\343\201\257 HOME" };
+static const char* const lang_ja_f385[] = { "RetroAchievements couldn't start" };
+static const char* const lang_ja_f386[] = { "RetroAchievements \343\202\222\351\226\213\345\247\213\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237" };
+static const char* const lang_ja_f387[] = { "RetroAchievements \343\201\257\343\203\221\343\203\203\343\203\201\351\201\251\347\224\250\346\270\210\343\201\277\343\201\256\343\202\262\343\203\274\343\203\240\343\202\222\350\250\261\345\217\257\343\201\227\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f388[] = { "RetroAchievements: \343\202\252\343\203\225" };
+static const char* const lang_ja_f389[] = { "RetroAchievements: \343\202\265\343\202\244\343\203\263\343\202\244\343\203\263" };
+static const char* const lang_ja_f390[] = { "RetroAchievements: \343\202\265\343\202\244\343\203\263\343\202\242\343\202\246\343\203\210" };
+static const char* const lang_ja_f391[] = { "RetroAchievements: \343\202\265\343\202\244\343\203\263\343\202\244\343\203\263\344\270\255..." };
+static const char* const lang_ja_f392[] = { "RetroArch \343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\203\225\343\202\251\343\203\253\343\203\200" };
+static const char* const lang_ja_f393[] = { "RetroArch \343\201\256\350\250\255\345\256\232\343\201\214\343\201\223\343\201\223\343\201\253\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202\343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\344\277\235\345\255\230\345\205\210\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f394[] = { "RetroArch \343\201\256\350\250\255\345\256\232\343\201\214\350\246\213\343\201\244\343\201\213\343\202\211\343\201\252\343\201\204\343\201\237\343\202\201\343\200\201\343\202\271\343\203\255\343\203\203\343\203\210 0\343\200\2349 \343\201\250\343\202\252\343\203\274\343\203\210\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257 RetroDS \347\213\254\350\207\252\343\201\256\343\202\202\343\201\256\343\201\253\346\210\273\343\202\212\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f395[] = { "RetroArch \343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\350\250\255\345\256\232\343\201\213\343\202\211\345\206\215\343\201\263\346\244\234\345\207\272\343\201\227\343\201\276\343\201\227\343\201\237: %s\343\200\202" };
+static const char* const lang_ja_f396[] = { "RetroDS \343\203\255\343\202\264: \351\235\236\350\241\250\347\244\272" };
+static const char* const lang_ja_f397[] = { "RetroDS \343\203\255\343\202\264: \350\241\250\347\244\272" };
+static const char* const lang_ja_f398[] = { "RetroDS \350\250\255\345\256\232" };
+static const char* const lang_ja_f399[] = { "RetroDS \343\201\257\343\201\235\343\201\223\343\201\253\343\203\225\343\202\241\343\202\244\343\203\253\343\202\222\344\277\235\345\255\230\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223\343\200\202Android \343\201\256\350\250\255\345\256\232\343\201\247\343\201\231\343\201\271\343\201\246\343\201\256\343\203\225\343\202\241\343\202\244\343\203\253\343\201\270\343\201\256\343\202\242\343\202\257\343\202\273\343\202\271\343\202\222\350\250\261\345\217\257\343\201\231\343\202\213\343\201\213\343\200\201\345\210\245\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f400[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\2562\347\224\273\351\235\242\347\233\256\343\201\257 RetroDS \343\201\214\345\220\210\343\202\217\343\201\233\343\201\246\346\217\217\343\201\215\343\201\276\343\201\231" };
+static const char* const lang_ja_f401[] = { "ES-DE \343\201\247 RetroDS: \343\202\252\343\203\225" };
+static const char* const lang_ja_f402[] = { "ES-DE \343\201\247 RetroDS: \343\202\252\343\203\263" };
+static const char* const lang_ja_f403[] = { "RetroDS \343\201\214 ES-DE \343\201\256\343\202\262\343\203\274\343\203\240\343\203\234\343\203\274\343\202\244\343\202\242\343\203\211\343\203\220\343\203\263\343\202\271\347\224\250\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\343\201\253\343\201\252\343\202\212\343\201\276\343\201\227\343\201\237\343\200\202\345\217\215\346\230\240\343\201\231\343\202\213\343\201\253\343\201\257 ES-DE \343\202\222\347\265\202\344\272\206\343\201\227\343\201\246\343\202\202\343\201\206\344\270\200\345\272\246\351\226\213\343\201\204\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f404[] = { "RetroDS \343\201\214 ES-DE \343\201\256\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\344\270\200\350\246\247\343\201\213\343\202\211\345\244\226\343\202\214\343\201\276\343\201\227\343\201\237\343\200\202\345\217\215\346\230\240\343\201\231\343\202\213\343\201\253\343\201\257 ES-DE \343\202\222\347\265\202\344\272\206\343\201\227\343\201\246\343\202\202\343\201\206\344\270\200\345\272\246\351\226\213\343\201\204\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f405[] = { "RetroDS v%s \343\201\214\345\205\254\351\226\213\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\231 (\347\217\276\345\234\250\343\201\257 v%s)\343\200\202\343\200\214\344\273\212\343\201\231\343\201\220\346\233\264\346\226\260\343\200\215\343\201\247\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211 (%.1f MB) \343\201\227\343\201\246\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\343\201\227\343\201\276\343\201\231\343\200\202Android \343\201\214\347\242\272\350\252\215\343\202\222\346\261\202\343\202\201\343\201\276\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\200\201\343\202\273\343\203\274\343\203\226\343\200\201\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\350\250\255\345\256\232\343\201\257\344\277\235\346\214\201\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f406[] = { "RetroDS v%s \343\201\214\345\205\254\351\226\213\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\231 (\347\217\276\345\234\250\343\201\257 v%s)\343\200\202\343\200\214\344\273\212\343\201\231\343\201\220\346\233\264\346\226\260\343\200\215\343\201\247\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211 (%.1f MB) \343\201\227\343\201\246\345\206\215\350\265\267\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\200\201\343\202\273\343\203\274\343\203\226\343\200\201\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\350\250\255\345\256\232\343\201\257\344\277\235\346\214\201\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f407[] = { "RetroDS \343\201\256\343\203\225\343\202\241\343\202\244\343\203\253\343\201\257\343\201\231\343\201\247\343\201\253\343\201\235\343\201\223\343\201\253\343\201\202\343\202\212\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f408[] = { "RetroDS \343\201\256\343\203\225\343\202\241\343\202\244\343\203\253\343\201\257\346\254\241\345\233\236\350\265\267\345\213\225\346\231\202\343\201\253 %s \343\201\270\347\247\273\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202RetroDS \343\202\222\347\265\202\344\272\206\343\201\227\343\201\246\343\202\202\343\201\206\344\270\200\345\272\246\351\226\213\343\201\204\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f409[] = { "RetroDS \350\207\252\350\272\253\343\201\256\343\203\225\343\202\241\343\202\244\343\203\253 (\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244) \343\201\257 %s \343\201\253\343\201\202\343\202\212\343\200\201\346\254\241\345\233\236\350\265\267\345\213\225\346\231\202\343\201\253 %s \343\201\270\347\247\273\345\213\225\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f410[] = { "RetroDS \350\207\252\350\272\253\343\201\256\343\203\225\343\202\241\343\202\244\343\203\253 (\343\202\271\343\203\206\343\203\274\343\203\210\343\200\201\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244) \343\201\257 %s \343\201\253\343\201\202\343\202\212\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f411[] = { "\345\267\273\343\201\215\346\210\273\343\201\227" };
+static const char* const lang_ja_f412[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\201\256\351\225\267\343\201\225" };
+static const char* const lang_ja_f413[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\343\200\201\346\227\251\351\200\201\343\202\212" };
+static const char* const lang_ja_f414[] = { "\345\267\273\343\201\215\346\210\273\343\201\227: \343\202\252\343\203\225" };
+static const char* const lang_ja_f415[] = { "\345\267\273\343\201\215\346\210\273\343\201\227: \343\202\252\343\203\263" };
+static const char* const lang_ja_f416[] = { "\345\267\273\343\201\215\346\210\273\343\201\227\344\270\255..." };
+static const char* const lang_ja_f417[] = { "\345\217\263" };
+static const char* const lang_ja_f418[] = { "\345\217\263\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f419[] = { "ROM \343\203\217\343\203\203\343\202\257: %s%s" };
+static const char* const lang_ja_f420[] = { "ROM \343\203\217\343\203\203\343\202\257: %s%s\343\200\201\346\234\252\347\242\272\350\252\215" };
+static const char* const lang_ja_f421[] = { "\347\224\273\351\235\242\343\201\256\345\220\221\343\201\215: \350\207\252\345\213\225" };
+static const char* const lang_ja_f422[] = { "\347\224\273\351\235\242\343\201\256\345\220\221\343\201\215: \346\250\252" };
+static const char* const lang_ja_f423[] = { "\347\224\273\351\235\242\343\201\256\345\220\221\343\201\215: \347\270\246" };
+static const char* const lang_ja_f424[] = { "\350\241\250\347\244\272\343\203\254\343\203\274\343\203\210\343\201\247\345\213\225\344\275\234\343\201\227\343\201\276\343\201\231\343\200\202\345\256\232\346\234\237\347\232\204\343\201\252\345\260\217\343\201\225\343\201\252\343\202\253\343\202\257\343\201\244\343\201\215\343\201\214\343\201\252\343\201\217\343\201\252\343\202\212\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f425[] = { "\343\203\200\343\203\203\343\202\267\343\203\245\343\203\241\343\203\274\343\202\277\343\203\274" };
+static const char* const lang_ja_f426[] = { "SNES" };
+static const char* const lang_ja_f427[] = { "SNES A / PSX \342\227\213" };
+static const char* const lang_ja_f428[] = { "SNES B / PSX \342\234\225" };
+static const char* const lang_ja_f429[] = { "SNES L / PSX L1" };
+static const char* const lang_ja_f430[] = { "SNES R / PSX R1" };
+static const char* const lang_ja_f431[] = { "SNES X / PSX \342\226\263" };
+static const char* const lang_ja_f432[] = { "SNES Y / PSX \342\226\241" };
+static const char* const lang_ja_f433[] = { "\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\250\345\220\214\343\201\230\343\201\253\346\210\273\343\201\227\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f434[] = { "\344\277\235\345\255\230 (B)" };
+static const char* const lang_ja_f435[] = { "\343\202\257\343\203\252\343\203\203\343\203\227\343\202\222\344\277\235\345\255\230" };
+static const char* const lang_ja_f436[] = { "\343\200\214\343\202\257\343\203\252\343\203\203\343\203\227\343\202\222\344\277\235\345\255\230\343\200\215\343\201\257\343\200\201\347\233\264\345\211\215\343\201\256\343\203\227\343\203\254\343\202\244\343\202\222\343\201\223\343\201\256\351\225\267\343\201\225\343\201\240\343\201\221\343\200\201\344\270\241\346\226\271\343\201\256\347\224\273\351\235\242\343\201\250\351\237\263\345\243\260\343\201\224\343\201\250 Pictures/RetroDS \343\201\253\344\277\235\345\255\230\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f437[] = { "\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\343\202\273\343\203\274\343\203\226" };
+static const char* const lang_ja_f438[] = { "\343\202\271\343\203\206\343\203\274\343\203\210 %d \343\202\222\343\202\273\343\203\274\343\203\226" };
+static const char* const lang_ja_f439[] = { "\343\202\271\343\203\206\343\203\274\343\203\210: RetroDS \347\213\254\350\207\252" };
+static const char* const lang_ja_f440[] = { "\343\202\271\343\203\206\343\203\274\343\203\210: RetroArch \343\201\250\345\205\261\346\234\211" };
+static const char* const lang_ja_f441[] = { "\343\202\273\343\203\274\343\203\226\345\244\261\346\225\227" };
+static const char* const lang_ja_f442[] = { "\343\202\273\343\203\274\343\203\226\343\201\253\345\244\261\346\225\227\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
+static const char* const lang_ja_f443[] = { "\343\202\273\343\203\274\343\203\226\343\203\225\343\202\241\343\202\244\343\203\253: .sav" };
+static const char* const lang_ja_f444[] = { "\343\202\273\343\203\274\343\203\226\343\203\225\343\202\241\343\202\244\343\203\253: .srm (RetroArch \345\275\242\345\274\217)" };
+static const char* const lang_ja_f445[] = { "\347\265\202\344\272\206\346\231\202\343\201\253\343\202\273\343\203\274\343\203\226: \343\202\252\343\203\225" };
+static const char* const lang_ja_f446[] = { "\347\265\202\344\272\206\346\231\202\343\201\253\343\202\273\343\203\274\343\203\226: \343\202\252\343\203\263" };
+static const char* const lang_ja_f447[] = { "\347\265\202\344\272\206\346\231\202\343\201\253\343\202\273\343\203\274\343\203\226" };
+static const char* const lang_ja_f448[] = { "\345\210\245\343\201\256\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\343\201\247\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\237\343\201\237\343\202\201\343\203\255\343\203\274\343\203\211\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f449[] = { "\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\347\224\250\343\201\253\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f450[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\347\224\250\343\201\253\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f451[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\347\224\250\343\201\253\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f452[] = { "\343\202\273\343\203\274\343\203\226\343\201\257\343\202\262\343\203\274\343\203\240\343\201\256\351\232\243\343\201\253\344\277\235\345\255\230\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f453[] = { "\343\202\273\343\203\274\343\203\226\343\201\257\343\201\235\343\201\223\343\201\253\344\277\235\345\255\230\343\201\225\343\202\214\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f454[] = { "\343\202\257\343\203\252\343\203\203\343\203\227\343\202\222\344\277\235\345\255\230\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231..." };
+static const char* const lang_ja_f455[] = { "\343\202\271\343\202\261\343\203\274\343\203\253: 4:3" };
+static const char* const lang_ja_f456[] = { "\346\213\241\345\244\247: \343\203\224\343\202\257\343\202\273\343\203\253\347\255\211\345\200\215" };
+static const char* const lang_ja_f457[] = { "\350\265\260\346\237\273\347\267\232" };
+static const char* const lang_ja_f458[] = { "\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\202\222\345\211\212\351\231\244\343\201\227\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f459[] = { "\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\201\253\345\244\261\346\225\227\343\201\227\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f460[] = { "\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\202\222\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f461[] = { "\346\265\267" };
+static const char* const lang_ja_f462[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\350\203\214\346\231\257" };
+static const char* const lang_ja_f463[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\343\203\221\343\203\215\343\203\253" };
+static const char* const lang_ja_f464[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\346\213\241\345\244\247\347\216\207" };
+static const char* const lang_ja_f465[] = { "Select" };
+static const char* const lang_ja_f466[] = { "Select \343\202\204 Start \343\201\257\345\215\230\347\213\254\343\201\247\346\212\274\343\201\233\343\201\260\343\202\262\343\203\274\343\203\240\343\201\253\345\261\212\343\201\215\343\201\276\343\201\231\343\200\202L3 \343\201\257\345\274\225\343\201\215\347\266\232\343\201\215\343\203\241\343\203\213\343\203\245\343\203\274\343\202\222\351\226\213\343\201\215\343\201\276\343\201\231" };
+static const char* const lang_ja_f467[] = { "9\346\234\210" };
+static const char* const lang_ja_f468[] = { "\343\202\273\343\203\274\343\203\226\343\203\207\343\203\274\343\202\277\343\202\222\345\210\245\343\201\253\343\201\231\343\202\213" };
+static const char* const lang_ja_f469[] = { "\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\210\245\343\201\253\343\201\231\343\202\213" };
+static const char* const lang_ja_f470[] = { "\344\270\200\346\231\202\347\232\204\343\201\253\350\250\255\345\256\232\343\201\227\343\201\276\343\201\227\343\201\237\343\201\214\343\200\201%s \343\201\253\346\233\270\343\201\215\350\276\274\343\202\201\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237\343\200\202" };
+static const char* const lang_ja_f471[] = { "\346\234\200\345\244\247\343\201\253\343\201\231\343\202\213" };
+static const char* const lang_ja_f472[] = { "\343\202\267\343\203\247\343\203\274\343\203\210\343\202\253\343\203\203\343\203\210\343\202\222\350\250\255\345\256\232\343\201\227\343\201\276\343\201\231: \343\203\233\343\203\203\343\203\210\343\202\255\343\203\274\343\203\234\343\202\277\343\203\263\343\202\222\346\212\274\343\201\227\343\201\252\343\201\214\343\202\211\345\210\245\343\201\256\343\203\234\343\202\277\343\203\263\343\200\202" };
+static const char* const lang_ja_f473[] = { "\343\201\223\343\201\256\347\253\257\346\234\253\343\201\256\343\201\251\343\201\256\343\203\234\343\202\277\343\203\263\343\201\214\344\275\225\343\202\222\343\201\231\343\202\213\343\201\213\343\202\222\350\250\255\345\256\232\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f474[] = { "\350\250\255\345\256\232" };
+static const char* const lang_ja_f475[] = { "\350\250\255\345\256\232\343\202\222\345\210\235\346\234\237\345\200\244\343\201\253\346\210\273\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
+static const char* const lang_ja_f476[] = { "\343\202\267\343\202\247\343\203\274\343\203\200\343\203\274" };
+static const char* const lang_ja_f477[] = { "\343\202\267\343\202\247\343\203\274\343\203\200\343\203\274\343\200\201\343\202\252\343\203\274\343\203\220\343\203\274\343\203\254\343\202\244\343\200\201\343\203\206\343\203\274\343\203\236\343\200\201\350\211\262" };
 static const char* const lang_ja_f478[] = { "\343\202\267\343\202\247\343\203\274\343\203\200\343\203\274: LCD \343\202\260\343\203\252\343\203\203\343\203\211" };
 static const char* const lang_ja_f479[] = { "\343\202\267\343\202\247\343\203\274\343\203\200\343\203\274: \343\202\252\343\203\225" };
 static const char* const lang_ja_f480[] = { "\343\202\267\343\202\247\343\203\274\343\203\200\343\203\274: \350\265\260\346\237\273\347\267\232" };
@@ -6208,194 +6208,194 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Modified ROM: the second screen may not work", lang_ja_f287, 1 },
 	{ "Move", lang_ja_f288, 1 },
 	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_ja_f289, 1 },
-	{ "Names, saving, logos", lang_ja_f290, 1 },
-	{ "New", lang_ja_f291, 1 },
-	{ "No RetroArch states here", lang_ja_f292, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_ja_f293, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_ja_f294, 1 },
-	{ "No clip to save yet", lang_ja_f295, 1 },
-	{ "No controller found", lang_ja_f296, 1 },
-	{ "No folder chosen.", lang_ja_f297, 1 },
-	{ "No folders in this one", lang_ja_f298, 1 },
-	{ "No game has settings of its own.", lang_ja_f299, 1 },
-	{ "No games found", lang_ja_f300, 1 },
-	{ "No patches here yet", lang_ja_f301, 1 },
-	{ "No quick state saved yet.", lang_ja_f302, 1 },
-	{ "No supported games found", lang_ja_f303, 1 },
-	{ "None", lang_ja_f304, 1 },
-	{ "Not in the folder any more: it's left out", lang_ja_f305, 1 },
-	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_ja_f306, 1 },
-	{ "Nothing", lang_ja_f307, 1 },
-	{ "Nothing mapped", lang_ja_f308, 1 },
-	{ "Nothing saved in slot %d yet", lang_ja_f309, 1 },
-	{ "Nothing to report yet.", lang_ja_f310, 1 },
-	{ "Nov", lang_ja_f311, 1 },
-	{ "Now", lang_ja_f312, 1 },
-	{ "OK", lang_ja_f313, 1 },
-	{ "Oct", lang_ja_f314, 1 },
-	{ "Off", lang_ja_f315, 1 },
-	{ "Off while a patch is on", lang_ja_f316, 1 },
-	{ "Off: the left stick does nothing in games.", lang_ja_f317, 1 },
-	{ "Offline", lang_ja_f318, 1 },
-	{ "On", lang_ja_f319, 1 },
-	{ "Only patches that are on have an order, and this is the only one", lang_ja_f320, 1 },
-	{ "Open the menu", lang_ja_f321, 1 },
-	{ "Opens the bezel's own page, for whichever the game or all games have", lang_ja_f322, 1 },
-	{ "Orange", lang_ja_f323, 1 },
-	{ "Outer Bezel Color", lang_ja_f324, 1 },
-	{ "Overlay Style: Custom (in /overlays)", lang_ja_f325, 1 },
-	{ "Overlay Style: Generated", lang_ja_f326, 1 },
-	{ "Overlay colors and logo", lang_ja_f327, 1 },
-	{ "Overlay style", lang_ja_f328, 1 },
-	{ "Overlays", lang_ja_f329, 1 },
-	{ "Overlays are off", lang_ja_f330, 1 },
-	{ "Overlays: Both Screens", lang_ja_f331, 1 },
-	{ "Overlays: Bottom Screen", lang_ja_f332, 1 },
-	{ "Overlays: Off", lang_ja_f333, 1 },
-	{ "Overlays: Top Screen", lang_ja_f334, 1 },
-	{ "PM", lang_ja_f335, 1 },
-	{ "PSX L2", lang_ja_f336, 1 },
-	{ "PSX R2", lang_ja_f337, 1 },
-	{ "Patch not applied: %s can't be read", lang_ja_f338, 1 },
-	{ "Patch not applied: %s is for another ROM", lang_ja_f339, 1 },
-	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_ja_f340, 1 },
-	{ "Patched: the second screen may not work", lang_ja_f341, 1 },
-	{ "Patches", lang_ja_f342, 1 },
-	{ "Patches changed", lang_ja_f343, 1 },
-	{ "Patches changed since the game started", lang_ja_f344, 1 },
-	{ "Patches changed: carrying on from where you were", lang_ja_f345, 1 },
-	{ "Pattern", lang_ja_f346, 1 },
-	{ "Pattern strength", lang_ja_f347, 1 },
-	{ "Paused", lang_ja_f348, 1 },
-	{ "Performance", lang_ja_f349, 1 },
-	{ "Performance: Let the System Decide", lang_ja_f350, 1 },
-	{ "Performance: Set to Max", lang_ja_f351, 1 },
-	{ "Pink", lang_ja_f352, 1 },
-	{ "Pinned: the bar stays up.", lang_ja_f353, 1 },
-	{ "Pixel Perfect", lang_ja_f354, 1 },
-	{ "Plain", lang_ja_f355, 1 },
-	{ "Play", lang_ja_f356, 1 },
-	{ "PlayStation folder", lang_ja_f357, 1 },
-	{ "Playing without achievements this time", lang_ja_f358, 1 },
-	{ "Preparing the game...", lang_ja_f359, 1 },
-	{ "Press %s", lang_ja_f360, 1 },
-	{ "Press A or tap to close", lang_ja_f361, 1 },
-	{ "Press A to close", lang_ja_f362, 1 },
-	{ "Press a button", lang_ja_f363, 1 },
-	{ "Purple", lang_ja_f364, 1 },
-	{ "Push the stick: buttons don't count for this one.", lang_ja_f365, 1 },
-	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_ja_f366, 1 },
-	{ "Quick load state", lang_ja_f367, 1 },
-	{ "Quick save state", lang_ja_f368, 1 },
-	{ "Quit", lang_ja_f369, 1 },
-	{ "R1 button", lang_ja_f370, 1 },
-	{ "R2 button", lang_ja_f371, 1 },
-	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_ja_f372, 1 },
-	{ "Raise it if the sound crackles.", lang_ja_f373, 1 },
-	{ "Red", lang_ja_f374, 1 },
-	{ "Red, green and blue stripes, gentle: for dim screens", lang_ja_f375, 1 },
-	{ "Red, green and blue stripes, strong: for bright screens", lang_ja_f376, 1 },
-	{ "Reset", lang_ja_f377, 1 },
-	{ "Reset Bezels", lang_ja_f378, 1 },
-	{ "Reset settings to defaults", lang_ja_f379, 1 },
-	{ "Restart", lang_ja_f380, 1 },
-	{ "Restart Game", lang_ja_f381, 1 },
-	{ "Restart from the top row to play with it (or it's used from the next start)", lang_ja_f382, 1 },
-	{ "Restart from the top row to play with this order", lang_ja_f383, 1 },
-	{ "Resume", lang_ja_f384, 1 },
-	{ "Resumed. Tap or HOME for the menu", lang_ja_f385, 1 },
-	{ "RetroAchievements couldn't start", lang_ja_f386, 1 },
-	{ "RetroAchievements doesn't allow patched games", lang_ja_f387, 1 },
-	{ "RetroAchievements is off", lang_ja_f388, 1 },
-	{ "RetroAchievements: Off", lang_ja_f389, 1 },
-	{ "RetroAchievements: Sign In", lang_ja_f390, 1 },
-	{ "RetroAchievements: Sign Out", lang_ja_f391, 1 },
-	{ "RetroAchievements: Signing In...", lang_ja_f392, 1 },
-	{ "RetroArch's State Folder", lang_ja_f393, 1 },
-	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_ja_f394, 1 },
-	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_ja_f395, 1 },
-	{ "RetroArch's state folder is found from its settings again: %s.", lang_ja_f396, 1 },
-	{ "RetroDS Logo: Hide", lang_ja_f397, 1 },
-	{ "RetroDS Logo: Show", lang_ja_f398, 1 },
-	{ "RetroDS Settings", lang_ja_f399, 1 },
-	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_ja_f400, 1 },
-	{ "RetroDS draws this game's second screen to fit", lang_ja_f401, 1 },
-	{ "RetroDS in ES-DE: Off", lang_ja_f402, 1 },
-	{ "RetroDS in ES-DE: On", lang_ja_f403, 1 },
-	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_ja_f404, 1 },
-	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_ja_f405, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_ja_f406, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_ja_f407, 1 },
-	{ "RetroDS's files are kept there already.", lang_ja_f408, 1 },
-	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_ja_f409, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_ja_f410, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_ja_f411, 1 },
-	{ "Rewind", lang_ja_f412, 1 },
-	{ "Rewind length", lang_ja_f413, 1 },
-	{ "Rewind, fast forward", lang_ja_f414, 1 },
-	{ "Rewind: Off", lang_ja_f415, 1 },
-	{ "Rewind: On", lang_ja_f416, 1 },
-	{ "Rewinding...", lang_ja_f417, 1 },
-	{ "Right", lang_ja_f418, 1 },
-	{ "Right button", lang_ja_f419, 1 },
-	{ "Romhack: %s%s", lang_ja_f420, 1 },
-	{ "Romhack: %s%s, untested", lang_ja_f421, 1 },
-	{ "Rotation: Auto", lang_ja_f422, 1 },
-	{ "Rotation: Landscape", lang_ja_f423, 1 },
-	{ "Rotation: Portrait", lang_ja_f424, 1 },
-	{ "Run at the display's rate: no small regular stutter.", lang_ja_f425, 1 },
-	{ "Run meter", lang_ja_f426, 1 },
-	{ "SNES", lang_ja_f427, 1 },
-	{ "SNES A / PSX \342\227\213", lang_ja_f428, 1 },
-	{ "SNES B / PSX \342\234\225", lang_ja_f429, 1 },
-	{ "SNES L / PSX L1", lang_ja_f430, 1 },
-	{ "SNES R / PSX R1", lang_ja_f431, 1 },
-	{ "SNES X / PSX \342\226\263", lang_ja_f432, 1 },
-	{ "SNES Y / PSX \342\226\241", lang_ja_f433, 1 },
-	{ "Same as all games again", lang_ja_f434, 1 },
-	{ "Save (B)", lang_ja_f435, 1 },
-	{ "Save Clip", lang_ja_f436, 1 },
-	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_ja_f437, 1 },
-	{ "Save State", lang_ja_f438, 1 },
-	{ "Save State %d", lang_ja_f439, 1 },
-	{ "Save States: RetroDS's Own", lang_ja_f440, 1 },
-	{ "Save States: Shared with RetroArch", lang_ja_f441, 1 },
-	{ "Save failed", lang_ja_f442, 1 },
-	{ "Save failed.", lang_ja_f443, 1 },
-	{ "Save files: .sav", lang_ja_f444, 1 },
-	{ "Save files: .srm (RetroArch's)", lang_ja_f445, 1 },
-	{ "Save on Quit: Off", lang_ja_f446, 1 },
-	{ "Save on Quit: On", lang_ja_f447, 1 },
-	{ "Save on quit", lang_ja_f448, 1 },
-	{ "Saved by another emulator: can't load it", lang_ja_f449, 1 },
-	{ "Saved for all games", lang_ja_f450, 1 },
-	{ "Saved for this game", lang_ja_f451, 1 },
-	{ "Saved for when a patch is on", lang_ja_f452, 1 },
-	{ "Saves will be kept next to the games.", lang_ja_f453, 1 },
-	{ "Saves will be kept there.", lang_ja_f454, 1 },
-	{ "Saving the clip...", lang_ja_f455, 1 },
-	{ "Scale: 4:3", lang_ja_f456, 1 },
-	{ "Scale: Pixel Perfect", lang_ja_f457, 1 },
-	{ "Scanlines", lang_ja_f458, 1 },
-	{ "Screenshot deleted", lang_ja_f459, 1 },
-	{ "Screenshot failed", lang_ja_f460, 1 },
-	{ "Screenshot saved", lang_ja_f461, 1 },
-	{ "Sea", lang_ja_f462, 1 },
-	{ "Second screen backdrop", lang_ja_f463, 1 },
-	{ "Second screen panels", lang_ja_f464, 1 },
-	{ "Second screen scale", lang_ja_f465, 1 },
-	{ "Select", lang_ja_f466, 1 },
-	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_ja_f467, 1 },
-	{ "Sep", lang_ja_f468, 1 },
-	{ "Separate battery save", lang_ja_f469, 1 },
-	{ "Separate save states", lang_ja_f470, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_ja_f471, 1 },
-	{ "Set to Max", lang_ja_f472, 1 },
-	{ "Sets the shortcuts: the hotkey button held with another.", lang_ja_f473, 1 },
-	{ "Sets which of this device's buttons does what.", lang_ja_f474, 1 },
-	{ "Settings", lang_ja_f475, 1 },
-	{ "Settings are back to their defaults.", lang_ja_f476, 1 },
-	{ "Shader", lang_ja_f477, 1 },
+	{ "New", lang_ja_f290, 1 },
+	{ "No RetroArch states here", lang_ja_f291, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_ja_f292, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_ja_f293, 1 },
+	{ "No clip to save yet", lang_ja_f294, 1 },
+	{ "No controller found", lang_ja_f295, 1 },
+	{ "No folder chosen.", lang_ja_f296, 1 },
+	{ "No folders in this one", lang_ja_f297, 1 },
+	{ "No game has settings of its own.", lang_ja_f298, 1 },
+	{ "No games found", lang_ja_f299, 1 },
+	{ "No patches here yet", lang_ja_f300, 1 },
+	{ "No quick state saved yet.", lang_ja_f301, 1 },
+	{ "No supported games found", lang_ja_f302, 1 },
+	{ "None", lang_ja_f303, 1 },
+	{ "Not in the folder any more: it's left out", lang_ja_f304, 1 },
+	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_ja_f305, 1 },
+	{ "Nothing", lang_ja_f306, 1 },
+	{ "Nothing mapped", lang_ja_f307, 1 },
+	{ "Nothing saved in slot %d yet", lang_ja_f308, 1 },
+	{ "Nothing to report yet.", lang_ja_f309, 1 },
+	{ "Nov", lang_ja_f310, 1 },
+	{ "Now", lang_ja_f311, 1 },
+	{ "OK", lang_ja_f312, 1 },
+	{ "Oct", lang_ja_f313, 1 },
+	{ "Off", lang_ja_f314, 1 },
+	{ "Off while a patch is on", lang_ja_f315, 1 },
+	{ "Off: the left stick does nothing in games.", lang_ja_f316, 1 },
+	{ "Offline", lang_ja_f317, 1 },
+	{ "On", lang_ja_f318, 1 },
+	{ "Only patches that are on have an order, and this is the only one", lang_ja_f319, 1 },
+	{ "Open the menu", lang_ja_f320, 1 },
+	{ "Opens the bezel's own page, for whichever the game or all games have", lang_ja_f321, 1 },
+	{ "Orange", lang_ja_f322, 1 },
+	{ "Outer Bezel Color", lang_ja_f323, 1 },
+	{ "Overlay Style: Custom (in /overlays)", lang_ja_f324, 1 },
+	{ "Overlay Style: Generated", lang_ja_f325, 1 },
+	{ "Overlay colors and logo", lang_ja_f326, 1 },
+	{ "Overlay style", lang_ja_f327, 1 },
+	{ "Overlays", lang_ja_f328, 1 },
+	{ "Overlays are off", lang_ja_f329, 1 },
+	{ "Overlays: Both Screens", lang_ja_f330, 1 },
+	{ "Overlays: Bottom Screen", lang_ja_f331, 1 },
+	{ "Overlays: Off", lang_ja_f332, 1 },
+	{ "Overlays: Top Screen", lang_ja_f333, 1 },
+	{ "PM", lang_ja_f334, 1 },
+	{ "PSX L2", lang_ja_f335, 1 },
+	{ "PSX R2", lang_ja_f336, 1 },
+	{ "Patch not applied: %s can't be read", lang_ja_f337, 1 },
+	{ "Patch not applied: %s is for another ROM", lang_ja_f338, 1 },
+	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_ja_f339, 1 },
+	{ "Patched: the second screen may not work", lang_ja_f340, 1 },
+	{ "Patches", lang_ja_f341, 1 },
+	{ "Patches changed", lang_ja_f342, 1 },
+	{ "Patches changed since the game started", lang_ja_f343, 1 },
+	{ "Patches changed: carrying on from where you were", lang_ja_f344, 1 },
+	{ "Pattern", lang_ja_f345, 1 },
+	{ "Pattern strength", lang_ja_f346, 1 },
+	{ "Paused", lang_ja_f347, 1 },
+	{ "Performance", lang_ja_f348, 1 },
+	{ "Performance: Let the System Decide", lang_ja_f349, 1 },
+	{ "Performance: Set to Max", lang_ja_f350, 1 },
+	{ "Pink", lang_ja_f351, 1 },
+	{ "Pinned: the bar stays up.", lang_ja_f352, 1 },
+	{ "Pixel Perfect", lang_ja_f353, 1 },
+	{ "Plain", lang_ja_f354, 1 },
+	{ "Play", lang_ja_f355, 1 },
+	{ "PlayStation folder", lang_ja_f356, 1 },
+	{ "Playing without achievements this time", lang_ja_f357, 1 },
+	{ "Preparing the game...", lang_ja_f358, 1 },
+	{ "Press %s", lang_ja_f359, 1 },
+	{ "Press A or tap to close", lang_ja_f360, 1 },
+	{ "Press A to close", lang_ja_f361, 1 },
+	{ "Press a button", lang_ja_f362, 1 },
+	{ "Purple", lang_ja_f363, 1 },
+	{ "Push the stick: buttons don't count for this one.", lang_ja_f364, 1 },
+	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_ja_f365, 1 },
+	{ "Quick load state", lang_ja_f366, 1 },
+	{ "Quick save state", lang_ja_f367, 1 },
+	{ "Quit", lang_ja_f368, 1 },
+	{ "R1 button", lang_ja_f369, 1 },
+	{ "R2 button", lang_ja_f370, 1 },
+	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_ja_f371, 1 },
+	{ "Raise it if the sound crackles.", lang_ja_f372, 1 },
+	{ "Red", lang_ja_f373, 1 },
+	{ "Red, green and blue stripes, gentle: for dim screens", lang_ja_f374, 1 },
+	{ "Red, green and blue stripes, strong: for bright screens", lang_ja_f375, 1 },
+	{ "Reset", lang_ja_f376, 1 },
+	{ "Reset Bezels", lang_ja_f377, 1 },
+	{ "Reset settings to defaults", lang_ja_f378, 1 },
+	{ "Restart", lang_ja_f379, 1 },
+	{ "Restart Game", lang_ja_f380, 1 },
+	{ "Restart from the top row to play with it (or it's used from the next start)", lang_ja_f381, 1 },
+	{ "Restart from the top row to play with this order", lang_ja_f382, 1 },
+	{ "Resume", lang_ja_f383, 1 },
+	{ "Resumed. Tap or HOME for the menu", lang_ja_f384, 1 },
+	{ "RetroAchievements couldn't start", lang_ja_f385, 1 },
+	{ "RetroAchievements doesn't allow patched games", lang_ja_f386, 1 },
+	{ "RetroAchievements is off", lang_ja_f387, 1 },
+	{ "RetroAchievements: Off", lang_ja_f388, 1 },
+	{ "RetroAchievements: Sign In", lang_ja_f389, 1 },
+	{ "RetroAchievements: Sign Out", lang_ja_f390, 1 },
+	{ "RetroAchievements: Signing In...", lang_ja_f391, 1 },
+	{ "RetroArch's State Folder", lang_ja_f392, 1 },
+	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_ja_f393, 1 },
+	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_ja_f394, 1 },
+	{ "RetroArch's state folder is found from its settings again: %s.", lang_ja_f395, 1 },
+	{ "RetroDS Logo: Hide", lang_ja_f396, 1 },
+	{ "RetroDS Logo: Show", lang_ja_f397, 1 },
+	{ "RetroDS Settings", lang_ja_f398, 1 },
+	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_ja_f399, 1 },
+	{ "RetroDS draws this game's second screen to fit", lang_ja_f400, 1 },
+	{ "RetroDS in ES-DE: Off", lang_ja_f401, 1 },
+	{ "RetroDS in ES-DE: On", lang_ja_f402, 1 },
+	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_ja_f403, 1 },
+	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_ja_f404, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_ja_f405, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_ja_f406, 1 },
+	{ "RetroDS's files are kept there already.", lang_ja_f407, 1 },
+	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_ja_f408, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_ja_f409, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_ja_f410, 1 },
+	{ "Rewind", lang_ja_f411, 1 },
+	{ "Rewind length", lang_ja_f412, 1 },
+	{ "Rewind, fast forward", lang_ja_f413, 1 },
+	{ "Rewind: Off", lang_ja_f414, 1 },
+	{ "Rewind: On", lang_ja_f415, 1 },
+	{ "Rewinding...", lang_ja_f416, 1 },
+	{ "Right", lang_ja_f417, 1 },
+	{ "Right button", lang_ja_f418, 1 },
+	{ "Romhack: %s%s", lang_ja_f419, 1 },
+	{ "Romhack: %s%s, untested", lang_ja_f420, 1 },
+	{ "Rotation: Auto", lang_ja_f421, 1 },
+	{ "Rotation: Landscape", lang_ja_f422, 1 },
+	{ "Rotation: Portrait", lang_ja_f423, 1 },
+	{ "Run at the display's rate: no small regular stutter.", lang_ja_f424, 1 },
+	{ "Run meter", lang_ja_f425, 1 },
+	{ "SNES", lang_ja_f426, 1 },
+	{ "SNES A / PSX \342\227\213", lang_ja_f427, 1 },
+	{ "SNES B / PSX \342\234\225", lang_ja_f428, 1 },
+	{ "SNES L / PSX L1", lang_ja_f429, 1 },
+	{ "SNES R / PSX R1", lang_ja_f430, 1 },
+	{ "SNES X / PSX \342\226\263", lang_ja_f431, 1 },
+	{ "SNES Y / PSX \342\226\241", lang_ja_f432, 1 },
+	{ "Same as all games again", lang_ja_f433, 1 },
+	{ "Save (B)", lang_ja_f434, 1 },
+	{ "Save Clip", lang_ja_f435, 1 },
+	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_ja_f436, 1 },
+	{ "Save State", lang_ja_f437, 1 },
+	{ "Save State %d", lang_ja_f438, 1 },
+	{ "Save States: RetroDS's Own", lang_ja_f439, 1 },
+	{ "Save States: Shared with RetroArch", lang_ja_f440, 1 },
+	{ "Save failed", lang_ja_f441, 1 },
+	{ "Save failed.", lang_ja_f442, 1 },
+	{ "Save files: .sav", lang_ja_f443, 1 },
+	{ "Save files: .srm (RetroArch's)", lang_ja_f444, 1 },
+	{ "Save on Quit: Off", lang_ja_f445, 1 },
+	{ "Save on Quit: On", lang_ja_f446, 1 },
+	{ "Save on quit", lang_ja_f447, 1 },
+	{ "Saved by another emulator: can't load it", lang_ja_f448, 1 },
+	{ "Saved for all games", lang_ja_f449, 1 },
+	{ "Saved for this game", lang_ja_f450, 1 },
+	{ "Saved for when a patch is on", lang_ja_f451, 1 },
+	{ "Saves will be kept next to the games.", lang_ja_f452, 1 },
+	{ "Saves will be kept there.", lang_ja_f453, 1 },
+	{ "Saving the clip...", lang_ja_f454, 1 },
+	{ "Scale: 4:3", lang_ja_f455, 1 },
+	{ "Scale: Pixel Perfect", lang_ja_f456, 1 },
+	{ "Scanlines", lang_ja_f457, 1 },
+	{ "Screenshot deleted", lang_ja_f458, 1 },
+	{ "Screenshot failed", lang_ja_f459, 1 },
+	{ "Screenshot saved", lang_ja_f460, 1 },
+	{ "Sea", lang_ja_f461, 1 },
+	{ "Second screen backdrop", lang_ja_f462, 1 },
+	{ "Second screen panels", lang_ja_f463, 1 },
+	{ "Second screen scale", lang_ja_f464, 1 },
+	{ "Select", lang_ja_f465, 1 },
+	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_ja_f466, 1 },
+	{ "Sep", lang_ja_f467, 1 },
+	{ "Separate battery save", lang_ja_f468, 1 },
+	{ "Separate save states", lang_ja_f469, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_ja_f470, 1 },
+	{ "Set to Max", lang_ja_f471, 1 },
+	{ "Sets the shortcuts: the hotkey button held with another.", lang_ja_f472, 1 },
+	{ "Sets which of this device's buttons does what.", lang_ja_f473, 1 },
+	{ "Settings", lang_ja_f474, 1 },
+	{ "Settings are back to their defaults.", lang_ja_f475, 1 },
+	{ "Shader", lang_ja_f476, 1 },
+	{ "Shader, overlays, theme, color", lang_ja_f477, 1 },
 	{ "Shader: LCD Grid", lang_ja_f478, 1 },
 	{ "Shader: Off", lang_ja_f479, 1 },
 	{ "Shader: Scanlines", lang_ja_f480, 1 },
@@ -6866,194 +6866,194 @@ static const char* const lang_ko_f286[] = { "\353\251\224\353\211\264 \354\225\2
 static const char* const lang_ko_f287[] = { "\354\210\230\354\240\225\353\220\234 ROM: \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
 static const char* const lang_ko_f288[] = { "\354\235\264\353\217\231" };
 static const char* const lang_ko_f289[] = { "\354\235\264\353\217\231 \354\244\221: \354\234\204 / \354\225\204\353\236\230 \353\230\220\353\212\224 \352\260\210 \354\234\204\354\271\230\353\245\274 \353\210\204\353\245\270 \353\222\244 A (\353\230\220\353\212\224 \353\213\244\354\213\234 \353\210\204\353\245\264\352\270\260). \353\252\251\353\241\235\354\227\220\354\204\234 \354\225\204\353\236\230\354\227\220 \354\236\210\353\212\224 \352\262\203\354\235\264 \353\202\230\354\244\221\354\227\220 \354\240\201\354\232\251\353\220\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f290[] = { "\354\235\264\353\246\204, \354\240\200\354\236\245, \353\241\234\352\263\240" };
-static const char* const lang_ko_f291[] = { "\354\203\210\353\241\234 \353\247\214\353\223\244\352\270\260" };
-static const char* const lang_ko_f292[] = { "\354\227\254\352\270\260\354\227\220 RetroArch \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f293[] = { "\354\235\264 ROM\354\227\220\353\212\224 \354\227\205\354\240\201\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244 (MD5 %s)" };
-static const char* const lang_ko_f294[] = { "\354\271\230\355\212\270\353\245\274 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244 (\354\234\204\355\202\244\354\235\230 Cheats \354\260\270\354\241\260)" };
-static const char* const lang_ko_f295[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\355\225\240 \355\201\264\353\246\275\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f296[] = { "\354\273\250\355\212\270\353\241\244\353\237\254\353\245\274 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f297[] = { "\354\204\240\355\203\235\355\225\234 \355\217\264\353\215\224\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f298[] = { "\354\235\264 \355\217\264\353\215\224 \354\225\210\354\227\220 \355\217\264\353\215\224\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f299[] = { "\354\236\220\354\262\264 \354\204\244\354\240\225\354\235\264 \354\236\210\353\212\224 \352\262\214\354\236\204\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f300[] = { "\352\262\214\354\236\204\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f301[] = { "\354\225\204\354\247\201 \354\227\254\352\270\260\354\227\220 \355\214\250\354\271\230\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f302[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\353\220\234 \353\271\240\353\245\270 \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f303[] = { "\354\247\200\354\233\220 \352\262\214\354\236\204\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f304[] = { "\354\227\206\354\235\214" };
-static const char* const lang_ko_f305[] = { "\353\215\224 \354\235\264\354\203\201 \355\217\264\353\215\224\354\227\220 \354\227\206\354\235\214: \354\240\234\354\231\270\353\220\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f306[] = { "\354\235\264\354\226\264\355\225\230\354\247\200 \354\225\212\354\235\214: RetroArch\354\235\230 \354\236\220\353\217\231 \354\203\201\355\203\234\353\212\224 RetroArch\354\235\230 \353\213\244\353\245\270 SNES \354\275\224\354\226\264\354\227\220\354\204\234 \354\230\250 \352\262\203\354\236\205\353\213\210\353\213\244. \354\203\201\355\203\234\353\245\274 \352\263\265\354\234\240\355\225\230\353\240\244\353\251\264 RetroArch\354\235\230 SNES \354\275\224\354\226\264\353\245\274 bsnes\353\241\234 \354\204\244\354\240\225\355\225\230\354\204\270\354\232\224." };
-static const char* const lang_ko_f307[] = { "\354\227\206\354\235\214" };
-static const char* const lang_ko_f308[] = { "\355\225\240\353\213\271\353\220\234 \352\262\203 \354\227\206\354\235\214" };
-static const char* const lang_ko_f309[] = { "\354\212\254\353\241\257 %d\354\227\220 \354\225\204\354\247\201 \354\240\200\354\236\245\353\220\234 \352\262\203\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f310[] = { "\354\225\204\354\247\201 \353\263\264\352\263\240\355\225\240 \352\262\203\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f311[] = { "11\354\233\224" };
-static const char* const lang_ko_f312[] = { "\354\247\200\352\270\210" };
-static const char* const lang_ko_f313[] = { "\355\231\225\354\235\270" };
-static const char* const lang_ko_f314[] = { "10\354\233\224" };
-static const char* const lang_ko_f315[] = { "\353\201\224" };
-static const char* const lang_ko_f316[] = { "\355\214\250\354\271\230\352\260\200 \354\274\234\354\240\270 \354\236\210\353\212\224 \353\217\231\354\225\210 \352\272\274\354\247\220" };
-static const char* const lang_ko_f317[] = { "\354\225\204\353\213\210\354\232\224: \354\231\274\354\252\275 \354\212\244\355\213\261\354\235\200 \352\262\214\354\236\204\354\227\220\354\204\234 \354\225\204\353\254\264 \354\235\274\353\217\204 \355\225\230\354\247\200 \354\225\212\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f318[] = { "\354\230\244\355\224\204\353\235\274\354\235\270" };
-static const char* const lang_ko_f319[] = { "\354\230\210" };
-static const char* const lang_ko_f320[] = { "\354\274\234\354\247\204 \355\214\250\354\271\230\354\227\220\353\247\214 \354\210\234\354\204\234\352\260\200 \354\236\210\354\234\274\353\251\260, \354\235\264\352\262\203\354\235\264 \354\234\240\354\235\274\355\225\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f321[] = { "\353\251\224\353\211\264 \354\227\264\352\270\260" };
-static const char* const lang_ko_f322[] = { "\352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\227\220 \354\236\210\353\212\224 \353\262\240\354\240\244 \354\236\220\354\262\264 \355\216\230\354\235\264\354\247\200\353\245\274 \354\227\275\353\213\210\353\213\244" };
-static const char* const lang_ko_f323[] = { "\354\243\274\355\231\251" };
-static const char* const lang_ko_f324[] = { "\353\260\224\352\271\245\354\252\275 \353\262\240\354\240\244 \354\203\211\354\203\201" };
-static const char* const lang_ko_f325[] = { "\354\230\244\353\262\204\353\240\210\354\235\264 \354\212\244\355\203\200\354\235\274: \354\202\254\354\232\251\354\236\220 \354\247\200\354\240\225 (/overlays)" };
-static const char* const lang_ko_f326[] = { "\354\230\244\353\262\204\353\240\210\354\235\264 \354\212\244\355\203\200\354\235\274: \354\203\235\354\204\261" };
-static const char* const lang_ko_f327[] = { "\354\230\244\353\262\204\353\240\210\354\235\264 \354\203\211\354\203\201\352\263\274 \353\241\234\352\263\240" };
-static const char* const lang_ko_f328[] = { "\354\230\244\353\262\204\353\240\210\354\235\264 \354\212\244\355\203\200\354\235\274" };
-static const char* const lang_ko_f329[] = { "\354\230\244\353\262\204\353\240\210\354\235\264" };
-static const char* const lang_ko_f330[] = { "\354\230\244\353\262\204\353\240\210\354\235\264\352\260\200 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f331[] = { "\354\230\244\353\262\204\353\240\210\354\235\264: \353\221\220 \355\231\224\353\251\264 \353\252\250\353\221\220" };
-static const char* const lang_ko_f332[] = { "\354\230\244\353\262\204\353\240\210\354\235\264: \354\225\204\353\236\230 \355\231\224\353\251\264" };
-static const char* const lang_ko_f333[] = { "\354\230\244\353\262\204\353\240\210\354\235\264: \353\201\224" };
-static const char* const lang_ko_f334[] = { "\354\230\244\353\262\204\353\240\210\354\235\264: \354\234\204 \355\231\224\353\251\264" };
-static const char* const lang_ko_f335[] = { "PM" };
-static const char* const lang_ko_f336[] = { "PSX L2" };
-static const char* const lang_ko_f337[] = { "PSX R2" };
-static const char* const lang_ko_f338[] = { "\355\214\250\354\271\230\352\260\200 \354\240\201\354\232\251\353\220\230\354\247\200 \354\225\212\354\235\214: %s\354\235\204(\353\245\274) \354\235\275\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f339[] = { "\355\214\250\354\271\230\352\260\200 \354\240\201\354\232\251\353\220\230\354\247\200 \354\225\212\354\235\214: %s\354\235\200(\353\212\224) \353\213\244\353\245\270 ROM\354\232\251\354\236\205\353\213\210\353\213\244" };
-static const char* const lang_ko_f340[] = { "\355\214\250\354\271\230\353\212\224 \354\240\201\354\232\251\353\220\230\354\227\210\354\247\200\353\247\214 \355\225\230\353\202\230\353\212\224 \354\240\234\354\231\270\353\220\230\354\227\210\354\212\265\353\213\210\353\213\244: \352\262\214\354\236\204 \353\251\224\353\211\264\354\235\230 \355\214\250\354\271\230\353\245\274 \355\231\225\354\235\270\355\225\230\354\204\270\354\232\224" };
-static const char* const lang_ko_f341[] = { "\355\214\250\354\271\230\353\220\250: \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f342[] = { "\355\214\250\354\271\230" };
-static const char* const lang_ko_f343[] = { "\355\214\250\354\271\230 \353\263\200\352\262\275\353\220\250" };
-static const char* const lang_ko_f344[] = { "\352\262\214\354\236\204\354\235\204 \354\213\234\354\236\221\355\225\234 \353\222\244 \355\214\250\354\271\230\352\260\200 \353\263\200\352\262\275\353\220\230\354\227\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f345[] = { "\355\214\250\354\271\230 \353\263\200\352\262\275\353\220\250: \354\236\210\353\215\230 \352\263\263\354\227\220\354\204\234 \352\263\204\354\206\215\355\225\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f346[] = { "\353\254\264\353\212\254" };
-static const char* const lang_ko_f347[] = { "\355\214\250\355\204\264 \352\260\225\353\217\204" };
-static const char* const lang_ko_f348[] = { "\354\235\274\354\213\234\354\240\225\354\247\200\353\220\250" };
-static const char* const lang_ko_f349[] = { "\354\204\261\353\212\245" };
-static const char* const lang_ko_f350[] = { "\354\204\261\353\212\245: \354\213\234\354\212\244\355\205\234\354\235\264 \352\262\260\354\240\225" };
-static const char* const lang_ko_f351[] = { "\354\204\261\353\212\245: \354\265\234\353\214\200" };
-static const char* const lang_ko_f352[] = { "\353\266\204\355\231\215" };
-static const char* const lang_ko_f353[] = { "\352\263\240\354\240\225\353\220\250: \353\260\224\352\260\200 \352\263\204\354\206\215 \353\263\264\354\236\205\353\213\210\353\213\244." };
-static const char* const lang_ko_f354[] = { "\355\224\275\354\205\200 \355\215\274\355\216\231\355\212\270" };
-static const char* const lang_ko_f355[] = { "\353\213\250\354\210\234" };
-static const char* const lang_ko_f356[] = { "\355\224\214\353\240\210\354\235\264" };
-static const char* const lang_ko_f357[] = { "PlayStation \355\217\264\353\215\224" };
-static const char* const lang_ko_f358[] = { "\354\235\264\353\262\210\354\227\220\353\212\224 \354\227\205\354\240\201 \354\227\206\354\235\264 \355\224\214\353\240\210\354\235\264\355\225\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f359[] = { "\352\262\214\354\236\204\354\235\204 \354\244\200\353\271\204\355\225\230\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f360[] = { "%s\354\235\204(\353\245\274) \353\210\204\353\245\264\354\204\270\354\232\224" };
-static const char* const lang_ko_f361[] = { "A\353\245\274 \353\210\204\353\245\264\352\261\260\353\202\230 \355\203\255\355\225\230\354\227\254 \353\213\253\352\270\260" };
-static const char* const lang_ko_f362[] = { "A\353\245\274 \353\210\214\353\237\254 \353\213\253\352\270\260" };
-static const char* const lang_ko_f363[] = { "\353\262\204\355\212\274\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224" };
-static const char* const lang_ko_f364[] = { "\353\263\264\353\235\274" };
-static const char* const lang_ko_f365[] = { "\354\212\244\355\213\261\354\235\204 \353\257\270\354\204\270\354\232\224: \354\235\264\352\262\203\354\227\220\353\212\224 \353\262\204\355\212\274\354\235\204 \354\223\270 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f366[] = { ".ips, .ups, .bps \353\230\220\353\212\224 .xdelta \355\214\214\354\235\274\354\235\204 %s\354\227\220 \353\204\243\354\234\274\354\204\270\354\232\224" };
-static const char* const lang_ko_f367[] = { "\353\271\240\353\245\270 \354\203\201\355\203\234 \353\266\210\353\237\254\354\230\244\352\270\260" };
-static const char* const lang_ko_f368[] = { "\353\271\240\353\245\270 \354\203\201\355\203\234 \354\240\200\354\236\245" };
-static const char* const lang_ko_f369[] = { "\354\242\205\353\243\214" };
-static const char* const lang_ko_f370[] = { "R1 \353\262\204\355\212\274" };
-static const char* const lang_ko_f371[] = { "R2 \353\262\204\355\212\274" };
-static const char* const lang_ko_f372[] = { "RetroAchievements\352\260\200 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f373[] = { "\354\206\214\353\246\254\352\260\200 \352\260\210\353\235\274\354\247\200\353\251\264 \354\230\254\353\246\254\354\204\270\354\232\224." };
-static const char* const lang_ko_f374[] = { "\353\271\250\352\260\225" };
-static const char* const lang_ko_f375[] = { "\353\271\250\352\260\225, \354\264\210\353\241\235, \355\214\214\353\236\221 \354\244\204\353\254\264\353\212\254, \353\266\200\353\223\234\353\237\275\352\262\214: \354\226\264\353\221\220\354\232\264 \355\231\224\353\251\264\354\232\251" };
-static const char* const lang_ko_f376[] = { "\353\271\250\352\260\225, \354\264\210\353\241\235, \355\214\214\353\236\221 \354\244\204\353\254\264\353\212\254, \352\260\225\355\225\230\352\262\214: \353\260\235\354\235\200 \355\231\224\353\251\264\354\232\251" };
-static const char* const lang_ko_f377[] = { "\354\264\210\352\270\260\355\231\224" };
-static const char* const lang_ko_f378[] = { "\353\262\240\354\240\244 \354\264\210\352\270\260\355\231\224" };
-static const char* const lang_ko_f379[] = { "\354\204\244\354\240\225\354\235\204 \352\270\260\353\263\270\352\260\222\354\234\274\353\241\234 \354\264\210\352\270\260\355\231\224" };
-static const char* const lang_ko_f380[] = { "\353\213\244\354\213\234 \354\213\234\354\236\221" };
-static const char* const lang_ko_f381[] = { "\352\262\214\354\236\204 \353\213\244\354\213\234 \354\213\234\354\236\221" };
-static const char* const lang_ko_f382[] = { "\354\234\204 \354\244\204\354\227\220\354\204\234 \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\230\354\227\254 \354\235\264 \355\214\250\354\271\230\353\241\234 \355\224\214\353\240\210\354\235\264\355\225\230\354\204\270\354\232\224 (\353\230\220\353\212\224 \353\213\244\354\235\214 \354\213\234\354\236\221\353\266\200\355\204\260 \354\202\254\354\232\251\353\220\251\353\213\210\353\213\244)" };
-static const char* const lang_ko_f383[] = { "\354\234\204 \354\244\204\354\227\220\354\204\234 \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\230\354\227\254 \354\235\264 \354\210\234\354\204\234\353\241\234 \355\224\214\353\240\210\354\235\264\355\225\230\354\204\270\354\232\224" };
-static const char* const lang_ko_f384[] = { "\352\263\204\354\206\215" };
-static const char* const lang_ko_f385[] = { "\354\235\264\354\226\264\354\204\234 \355\224\214\353\240\210\354\235\264\355\225\251\353\213\210\353\213\244. \355\203\255\355\225\230\352\261\260\353\202\230 HOME\354\234\274\353\241\234 \353\251\224\353\211\264" };
-static const char* const lang_ko_f386[] = { "RetroAchievements couldn't start" };
-static const char* const lang_ko_f387[] = { "RetroAchievements\353\245\274 \354\213\234\354\236\221\355\225\240 \354\210\230 \354\227\206\354\227\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f388[] = { "RetroAchievements\353\212\224 \355\214\250\354\271\230\353\220\234 \352\262\214\354\236\204\354\235\204 \355\227\210\354\232\251\355\225\230\354\247\200 \354\225\212\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f389[] = { "RetroAchievements: \353\201\224" };
-static const char* const lang_ko_f390[] = { "RetroAchievements: \353\241\234\352\267\270\354\235\270" };
-static const char* const lang_ko_f391[] = { "RetroAchievements: \353\241\234\352\267\270\354\225\204\354\233\203" };
-static const char* const lang_ko_f392[] = { "RetroAchievements: \353\241\234\352\267\270\354\235\270\355\225\230\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f393[] = { "RetroArch \354\203\201\355\203\234 \355\217\264\353\215\224" };
-static const char* const lang_ko_f394[] = { "\354\227\254\352\270\260\354\204\234 RetroArch \354\204\244\354\240\225\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244. RetroArch\352\260\200 \354\203\201\355\203\234\353\245\274 \353\263\264\352\264\200\355\225\230\353\212\224 \355\217\264\353\215\224\353\245\274 \354\204\240\355\203\235\355\225\230\354\204\270\354\232\224." };
-static const char* const lang_ko_f395[] = { "RetroArch \354\204\244\354\240\225\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\226\264 \354\212\254\353\241\257 0-9\354\231\200 \354\236\220\353\217\231 \354\203\201\355\203\234\352\260\200 \353\213\244\354\213\234 RetroDS \354\236\220\354\262\264 \352\262\203\354\235\264 \353\220\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f396[] = { "RetroArch \354\203\201\355\203\234 \355\217\264\353\215\224\353\245\274 \353\213\244\354\213\234 RetroArch \354\204\244\354\240\225\354\227\220\354\204\234 \354\260\276\354\225\230\354\212\265\353\213\210\353\213\244: %s." };
-static const char* const lang_ko_f397[] = { "RetroDS \353\241\234\352\263\240: \354\210\250\352\271\200" };
-static const char* const lang_ko_f398[] = { "RetroDS \353\241\234\352\263\240: \355\221\234\354\213\234" };
-static const char* const lang_ko_f399[] = { "RetroDS \354\204\244\354\240\225" };
-static const char* const lang_ko_f400[] = { "RetroDS\352\260\200 \352\267\270\352\263\263\354\227\220 \355\214\214\354\235\274\354\235\204 \354\240\200\354\236\245\355\225\240 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244. Android \354\204\244\354\240\225\354\227\220\354\204\234 \353\252\250\353\223\240 \355\214\214\354\235\274 \354\240\221\352\267\274\354\235\204 \355\227\210\354\232\251\355\225\230\352\261\260\353\202\230 \353\213\244\353\245\270 \355\217\264\353\215\224\353\245\274 \354\204\240\355\203\235\355\225\230\354\204\270\354\232\224." };
-static const char* const lang_ko_f401[] = { "\354\235\264 \352\262\214\354\236\204\354\235\230 \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\200 RetroDS\352\260\200 \353\247\236\354\266\260\354\204\234 \352\267\270\353\246\275\353\213\210\353\213\244" };
-static const char* const lang_ko_f402[] = { "ES-DE\354\235\230 RetroDS: \353\201\224" };
-static const char* const lang_ko_f403[] = { "ES-DE\354\235\230 RetroDS: \354\274\254" };
-static const char* const lang_ko_f404[] = { "\354\235\264\354\240\234 RetroDS\352\260\200 ES-DE\354\235\230 \352\262\214\354\236\204\353\263\264\354\235\264 \354\226\264\353\223\234\353\260\264\354\212\244 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260\354\236\205\353\213\210\353\213\244. \355\231\225\354\235\270\355\225\230\353\240\244\353\251\264 ES-DE\353\245\274 \354\242\205\353\243\214\355\225\234 \353\222\244 \353\213\244\354\213\234 \354\227\254\354\204\270\354\232\224." };
-static const char* const lang_ko_f405[] = { "RetroDS\352\260\200 ES-DE\354\235\230 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260 \353\252\251\353\241\235\354\227\220\354\204\234 \353\271\240\354\241\214\354\212\265\353\213\210\353\213\244. \355\231\225\354\235\270\355\225\230\353\240\244\353\251\264 ES-DE\353\245\274 \354\242\205\353\243\214\355\225\234 \353\222\244 \353\213\244\354\213\234 \354\227\254\354\204\270\354\232\224." };
-static const char* const lang_ko_f406[] = { "RetroDS v%s\354\235\264(\352\260\200) \353\202\230\354\231\224\354\212\265\353\213\210\353\213\244 (\355\230\204\354\236\254 v%s). \354\247\200\352\270\210 \354\227\205\353\215\260\354\235\264\355\212\270\353\245\274 \353\210\204\353\245\264\353\251\264 \353\213\244\354\232\264\353\241\234\353\223\234(%.1f MB)\355\225\230\354\227\254 \354\204\244\354\271\230\355\225\251\353\213\210\353\213\244. Android\352\260\200 \355\231\225\354\235\270\354\235\204 \354\232\224\354\262\255\355\225\251\353\213\210\353\213\244. \352\262\214\354\236\204, \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260, \354\203\201\355\203\234, \354\204\244\354\240\225\354\235\200 \354\234\240\354\247\200\353\220\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f407[] = { "RetroDS v%s\354\235\264(\352\260\200) \353\202\230\354\231\224\354\212\265\353\213\210\353\213\244 (\355\230\204\354\236\254 v%s). \354\247\200\352\270\210 \354\227\205\353\215\260\354\235\264\355\212\270\353\245\274 \353\210\204\353\245\264\353\251\264 \353\213\244\354\232\264\353\241\234\353\223\234(%.1f MB)\355\225\234 \353\222\244 \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\251\353\213\210\353\213\244. \352\262\214\354\236\204, \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260, \354\203\201\355\203\234, \354\204\244\354\240\225\354\235\200 \354\234\240\354\247\200\353\220\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f408[] = { "RetroDS \355\214\214\354\235\274\354\235\200 \354\235\264\353\257\270 \352\267\270\352\263\263\354\227\220 \354\236\210\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f409[] = { "RetroDS \355\214\214\354\235\274\354\235\200 \353\213\244\354\235\214 \354\213\234\354\236\221 \353\225\214 %s(\354\234\274)\353\241\234 \354\235\264\353\217\231\355\225\251\353\213\210\353\213\244. RetroDS\353\245\274 \353\213\253\352\263\240 \353\213\244\354\213\234 \354\227\254\354\204\270\354\232\224." };
-static const char* const lang_ko_f410[] = { "RetroDS \354\236\220\354\262\264 \355\214\214\354\235\274(\354\203\201\355\203\234, \354\204\244\354\240\225, \354\271\230\355\212\270, \354\230\244\353\262\204\353\240\210\354\235\264)\354\235\200 %s\354\227\220 \354\236\210\354\234\274\353\251\260, \353\213\244\354\235\214 \354\213\234\354\236\221 \353\225\214 %s(\354\234\274)\353\241\234 \354\235\264\353\217\231\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f411[] = { "RetroDS \354\236\220\354\262\264 \355\214\214\354\235\274(\354\203\201\355\203\234, \354\204\244\354\240\225, \354\271\230\355\212\270, \354\230\244\353\262\204\353\240\210\354\235\264)\354\235\200 %s\354\227\220 \354\236\210\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f412[] = { "\353\220\230\352\260\220\352\270\260" };
-static const char* const lang_ko_f413[] = { "\353\220\230\352\260\220\352\270\260 \352\270\270\354\235\264" };
-static const char* const lang_ko_f414[] = { "\353\220\230\352\260\220\352\270\260, \353\271\250\353\246\254 \352\260\220\352\270\260" };
-static const char* const lang_ko_f415[] = { "\353\220\230\352\260\220\352\270\260: \353\201\224" };
-static const char* const lang_ko_f416[] = { "\353\220\230\352\260\220\352\270\260: \354\274\254" };
-static const char* const lang_ko_f417[] = { "\353\220\230\352\260\220\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f418[] = { "\354\230\244\353\245\270\354\252\275" };
-static const char* const lang_ko_f419[] = { "\354\230\244\353\245\270\354\252\275 \353\262\204\355\212\274" };
-static const char* const lang_ko_f420[] = { "\353\241\254\355\225\265: %s%s" };
-static const char* const lang_ko_f421[] = { "\353\241\254\355\225\265: %s%s, \355\205\214\354\212\244\355\212\270 \354\225\210 \353\220\250" };
-static const char* const lang_ko_f422[] = { "\355\232\214\354\240\204: \354\236\220\353\217\231" };
-static const char* const lang_ko_f423[] = { "\355\232\214\354\240\204: \352\260\200\353\241\234" };
-static const char* const lang_ko_f424[] = { "\355\232\214\354\240\204: \354\204\270\353\241\234" };
-static const char* const lang_ko_f425[] = { "\355\231\224\353\251\264 \354\243\274\354\202\254\354\234\250\353\241\234 \354\213\244\355\226\211: \352\267\234\354\271\231\354\240\201\354\235\270 \353\257\270\354\204\270\355\225\234 \353\201\212\352\271\200\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f426[] = { "\353\213\254\353\246\254\352\270\260 \352\262\214\354\235\264\354\247\200" };
-static const char* const lang_ko_f427[] = { "SNES" };
-static const char* const lang_ko_f428[] = { "SNES A / PSX \342\227\213" };
-static const char* const lang_ko_f429[] = { "SNES B / PSX \342\234\225" };
-static const char* const lang_ko_f430[] = { "SNES L / PSX L1" };
-static const char* const lang_ko_f431[] = { "SNES R / PSX R1" };
-static const char* const lang_ko_f432[] = { "SNES X / PSX \342\226\263" };
-static const char* const lang_ko_f433[] = { "SNES Y / PSX \342\226\241" };
-static const char* const lang_ko_f434[] = { "\353\252\250\353\223\240 \352\262\214\354\236\204\352\263\274 \352\260\231\352\262\214 \353\220\230\353\217\214\353\240\270\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f435[] = { "\354\240\200\354\236\245 (B)" };
-static const char* const lang_ko_f436[] = { "\355\201\264\353\246\275 \354\240\200\354\236\245" };
-static const char* const lang_ko_f437[] = { "'\355\201\264\353\246\275 \354\240\200\354\236\245'\354\235\200 \353\260\251\352\270\210 \355\224\214\353\240\210\354\235\264\355\225\234 \353\202\264\354\232\251\354\235\204 \354\235\264\353\247\214\355\201\274, \353\221\220 \355\231\224\353\251\264\352\263\274 \354\206\214\353\246\254\352\271\214\354\247\200 Pictures/RetroDS\354\227\220 \354\240\200\354\236\245\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f438[] = { "\354\203\201\355\203\234 \354\240\200\354\236\245" };
-static const char* const lang_ko_f439[] = { "\354\203\201\355\203\234 %d \354\240\200\354\236\245" };
-static const char* const lang_ko_f440[] = { "\354\203\201\355\203\234: RetroDS \354\236\220\354\262\264" };
-static const char* const lang_ko_f441[] = { "\354\203\201\355\203\234: RetroArch\354\231\200 \352\263\265\354\234\240" };
-static const char* const lang_ko_f442[] = { "\354\240\200\354\236\245 \354\213\244\355\214\250" };
-static const char* const lang_ko_f443[] = { "\354\240\200\354\236\245\354\227\220 \354\213\244\355\214\250\355\226\210\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f444[] = { "\354\240\200\354\236\245 \355\214\214\354\235\274: .sav" };
-static const char* const lang_ko_f445[] = { "\354\240\200\354\236\245 \355\214\214\354\235\274: .srm (RetroArch)" };
-static const char* const lang_ko_f446[] = { "\354\242\205\353\243\214 \354\213\234 \354\240\200\354\236\245: \353\201\224" };
-static const char* const lang_ko_f447[] = { "\354\242\205\353\243\214 \354\213\234 \354\240\200\354\236\245: \354\274\254" };
-static const char* const lang_ko_f448[] = { "\354\242\205\353\243\214 \354\213\234 \354\240\200\354\236\245" };
-static const char* const lang_ko_f449[] = { "\353\213\244\353\245\270 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260\354\227\220\354\204\234 \354\240\200\354\236\245\353\220\250: \353\266\210\353\237\254\354\230\254 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f450[] = { "\353\252\250\353\223\240 \352\262\214\354\236\204\354\227\220 \354\240\200\354\236\245\353\220\250" };
-static const char* const lang_ko_f451[] = { "\354\235\264 \352\262\214\354\236\204\354\227\220 \354\240\200\354\236\245\353\220\250" };
-static const char* const lang_ko_f452[] = { "\355\214\250\354\271\230\352\260\200 \354\274\234\354\240\270 \354\236\210\354\235\204 \353\225\214\353\245\274 \354\234\204\355\225\264 \354\240\200\354\236\245\353\220\250" };
-static const char* const lang_ko_f453[] = { "\354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260\353\212\224 \352\262\214\354\236\204 \354\230\206\354\227\220 \353\263\264\352\264\200\353\220\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f454[] = { "\354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260\353\212\224 \352\267\270\352\263\263\354\227\220 \353\263\264\352\264\200\353\220\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f455[] = { "\355\201\264\353\246\275\354\235\204 \354\240\200\354\236\245\355\225\230\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f456[] = { "\353\260\260\354\234\250: 4:3" };
-static const char* const lang_ko_f457[] = { "\353\260\260\354\234\250: \355\224\275\354\205\200 \355\215\274\355\216\231\355\212\270" };
-static const char* const lang_ko_f458[] = { "\354\243\274\354\202\254\354\204\240" };
-static const char* const lang_ko_f459[] = { "\354\212\244\355\201\254\353\246\260\354\203\267 \354\202\255\354\240\234\353\220\250" };
-static const char* const lang_ko_f460[] = { "\354\212\244\355\201\254\353\246\260\354\203\267 \354\213\244\355\214\250" };
-static const char* const lang_ko_f461[] = { "\354\212\244\355\201\254\353\246\260\354\203\267 \354\240\200\354\236\245\353\220\250" };
-static const char* const lang_ko_f462[] = { "\353\260\224\353\213\244" };
-static const char* const lang_ko_f463[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264 \353\260\260\352\262\275" };
-static const char* const lang_ko_f464[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264 \355\214\250\353\204\220" };
-static const char* const lang_ko_f465[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264 \353\260\260\354\234\250" };
-static const char* const lang_ko_f466[] = { "Select" };
-static const char* const lang_ko_f467[] = { "Select\353\202\230 Start\353\212\224 \353\213\250\353\217\205\354\234\274\353\241\234 \353\210\204\353\245\264\353\251\264 \352\262\214\354\236\204\354\227\220 \354\240\204\353\213\254\353\220\230\352\263\240, L3\353\212\224 \352\263\204\354\206\215 \353\251\224\353\211\264\353\245\274 \354\227\275\353\213\210\353\213\244" };
-static const char* const lang_ko_f468[] = { "9\354\233\224" };
-static const char* const lang_ko_f469[] = { "\353\260\260\355\204\260\353\246\254 \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260 \353\266\204\353\246\254" };
-static const char* const lang_ko_f470[] = { "\354\203\201\355\203\234 \353\266\204\353\246\254" };
-static const char* const lang_ko_f471[] = { "\354\247\200\352\270\210\354\235\200 \354\204\244\354\240\225\353\220\230\354\227\210\354\247\200\353\247\214 %s\354\227\220 \354\223\270 \354\210\230 \354\227\206\354\227\210\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f472[] = { "\354\265\234\353\214\200\353\241\234 \354\204\244\354\240\225" };
-static const char* const lang_ko_f473[] = { "\355\225\253\355\202\244\353\245\274 \354\204\244\354\240\225\355\225\251\353\213\210\353\213\244: \355\225\253\355\202\244 \353\262\204\355\212\274\354\235\204 \353\210\204\353\245\270 \354\261\204 \353\213\244\353\245\270 \353\262\204\355\212\274." };
-static const char* const lang_ko_f474[] = { "\354\235\264 \352\270\260\352\270\260\354\235\230 \352\260\201 \353\262\204\355\212\274\354\235\264 \355\225\230\353\212\224 \354\235\274\354\235\204 \354\204\244\354\240\225\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f475[] = { "\354\204\244\354\240\225" };
-static const char* const lang_ko_f476[] = { "\354\204\244\354\240\225\354\235\264 \352\270\260\353\263\270\352\260\222\354\234\274\353\241\234 \353\217\214\354\225\204\352\260\224\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f477[] = { "\354\205\260\354\235\264\353\215\224" };
+static const char* const lang_ko_f290[] = { "\354\203\210\353\241\234 \353\247\214\353\223\244\352\270\260" };
+static const char* const lang_ko_f291[] = { "\354\227\254\352\270\260\354\227\220 RetroArch \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f292[] = { "\354\235\264 ROM\354\227\220\353\212\224 \354\227\205\354\240\201\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244 (MD5 %s)" };
+static const char* const lang_ko_f293[] = { "\354\271\230\355\212\270\353\245\274 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244 (\354\234\204\355\202\244\354\235\230 Cheats \354\260\270\354\241\260)" };
+static const char* const lang_ko_f294[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\355\225\240 \355\201\264\353\246\275\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f295[] = { "\354\273\250\355\212\270\353\241\244\353\237\254\353\245\274 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f296[] = { "\354\204\240\355\203\235\355\225\234 \355\217\264\353\215\224\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f297[] = { "\354\235\264 \355\217\264\353\215\224 \354\225\210\354\227\220 \355\217\264\353\215\224\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f298[] = { "\354\236\220\354\262\264 \354\204\244\354\240\225\354\235\264 \354\236\210\353\212\224 \352\262\214\354\236\204\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f299[] = { "\352\262\214\354\236\204\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f300[] = { "\354\225\204\354\247\201 \354\227\254\352\270\260\354\227\220 \355\214\250\354\271\230\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f301[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\353\220\234 \353\271\240\353\245\270 \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f302[] = { "\354\247\200\354\233\220 \352\262\214\354\236\204\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f303[] = { "\354\227\206\354\235\214" };
+static const char* const lang_ko_f304[] = { "\353\215\224 \354\235\264\354\203\201 \355\217\264\353\215\224\354\227\220 \354\227\206\354\235\214: \354\240\234\354\231\270\353\220\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f305[] = { "\354\235\264\354\226\264\355\225\230\354\247\200 \354\225\212\354\235\214: RetroArch\354\235\230 \354\236\220\353\217\231 \354\203\201\355\203\234\353\212\224 RetroArch\354\235\230 \353\213\244\353\245\270 SNES \354\275\224\354\226\264\354\227\220\354\204\234 \354\230\250 \352\262\203\354\236\205\353\213\210\353\213\244. \354\203\201\355\203\234\353\245\274 \352\263\265\354\234\240\355\225\230\353\240\244\353\251\264 RetroArch\354\235\230 SNES \354\275\224\354\226\264\353\245\274 bsnes\353\241\234 \354\204\244\354\240\225\355\225\230\354\204\270\354\232\224." };
+static const char* const lang_ko_f306[] = { "\354\227\206\354\235\214" };
+static const char* const lang_ko_f307[] = { "\355\225\240\353\213\271\353\220\234 \352\262\203 \354\227\206\354\235\214" };
+static const char* const lang_ko_f308[] = { "\354\212\254\353\241\257 %d\354\227\220 \354\225\204\354\247\201 \354\240\200\354\236\245\353\220\234 \352\262\203\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f309[] = { "\354\225\204\354\247\201 \353\263\264\352\263\240\355\225\240 \352\262\203\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f310[] = { "11\354\233\224" };
+static const char* const lang_ko_f311[] = { "\354\247\200\352\270\210" };
+static const char* const lang_ko_f312[] = { "\355\231\225\354\235\270" };
+static const char* const lang_ko_f313[] = { "10\354\233\224" };
+static const char* const lang_ko_f314[] = { "\353\201\224" };
+static const char* const lang_ko_f315[] = { "\355\214\250\354\271\230\352\260\200 \354\274\234\354\240\270 \354\236\210\353\212\224 \353\217\231\354\225\210 \352\272\274\354\247\220" };
+static const char* const lang_ko_f316[] = { "\354\225\204\353\213\210\354\232\224: \354\231\274\354\252\275 \354\212\244\355\213\261\354\235\200 \352\262\214\354\236\204\354\227\220\354\204\234 \354\225\204\353\254\264 \354\235\274\353\217\204 \355\225\230\354\247\200 \354\225\212\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f317[] = { "\354\230\244\355\224\204\353\235\274\354\235\270" };
+static const char* const lang_ko_f318[] = { "\354\230\210" };
+static const char* const lang_ko_f319[] = { "\354\274\234\354\247\204 \355\214\250\354\271\230\354\227\220\353\247\214 \354\210\234\354\204\234\352\260\200 \354\236\210\354\234\274\353\251\260, \354\235\264\352\262\203\354\235\264 \354\234\240\354\235\274\355\225\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f320[] = { "\353\251\224\353\211\264 \354\227\264\352\270\260" };
+static const char* const lang_ko_f321[] = { "\352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\227\220 \354\236\210\353\212\224 \353\262\240\354\240\244 \354\236\220\354\262\264 \355\216\230\354\235\264\354\247\200\353\245\274 \354\227\275\353\213\210\353\213\244" };
+static const char* const lang_ko_f322[] = { "\354\243\274\355\231\251" };
+static const char* const lang_ko_f323[] = { "\353\260\224\352\271\245\354\252\275 \353\262\240\354\240\244 \354\203\211\354\203\201" };
+static const char* const lang_ko_f324[] = { "\354\230\244\353\262\204\353\240\210\354\235\264 \354\212\244\355\203\200\354\235\274: \354\202\254\354\232\251\354\236\220 \354\247\200\354\240\225 (/overlays)" };
+static const char* const lang_ko_f325[] = { "\354\230\244\353\262\204\353\240\210\354\235\264 \354\212\244\355\203\200\354\235\274: \354\203\235\354\204\261" };
+static const char* const lang_ko_f326[] = { "\354\230\244\353\262\204\353\240\210\354\235\264 \354\203\211\354\203\201\352\263\274 \353\241\234\352\263\240" };
+static const char* const lang_ko_f327[] = { "\354\230\244\353\262\204\353\240\210\354\235\264 \354\212\244\355\203\200\354\235\274" };
+static const char* const lang_ko_f328[] = { "\354\230\244\353\262\204\353\240\210\354\235\264" };
+static const char* const lang_ko_f329[] = { "\354\230\244\353\262\204\353\240\210\354\235\264\352\260\200 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f330[] = { "\354\230\244\353\262\204\353\240\210\354\235\264: \353\221\220 \355\231\224\353\251\264 \353\252\250\353\221\220" };
+static const char* const lang_ko_f331[] = { "\354\230\244\353\262\204\353\240\210\354\235\264: \354\225\204\353\236\230 \355\231\224\353\251\264" };
+static const char* const lang_ko_f332[] = { "\354\230\244\353\262\204\353\240\210\354\235\264: \353\201\224" };
+static const char* const lang_ko_f333[] = { "\354\230\244\353\262\204\353\240\210\354\235\264: \354\234\204 \355\231\224\353\251\264" };
+static const char* const lang_ko_f334[] = { "PM" };
+static const char* const lang_ko_f335[] = { "PSX L2" };
+static const char* const lang_ko_f336[] = { "PSX R2" };
+static const char* const lang_ko_f337[] = { "\355\214\250\354\271\230\352\260\200 \354\240\201\354\232\251\353\220\230\354\247\200 \354\225\212\354\235\214: %s\354\235\204(\353\245\274) \354\235\275\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f338[] = { "\355\214\250\354\271\230\352\260\200 \354\240\201\354\232\251\353\220\230\354\247\200 \354\225\212\354\235\214: %s\354\235\200(\353\212\224) \353\213\244\353\245\270 ROM\354\232\251\354\236\205\353\213\210\353\213\244" };
+static const char* const lang_ko_f339[] = { "\355\214\250\354\271\230\353\212\224 \354\240\201\354\232\251\353\220\230\354\227\210\354\247\200\353\247\214 \355\225\230\353\202\230\353\212\224 \354\240\234\354\231\270\353\220\230\354\227\210\354\212\265\353\213\210\353\213\244: \352\262\214\354\236\204 \353\251\224\353\211\264\354\235\230 \355\214\250\354\271\230\353\245\274 \355\231\225\354\235\270\355\225\230\354\204\270\354\232\224" };
+static const char* const lang_ko_f340[] = { "\355\214\250\354\271\230\353\220\250: \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f341[] = { "\355\214\250\354\271\230" };
+static const char* const lang_ko_f342[] = { "\355\214\250\354\271\230 \353\263\200\352\262\275\353\220\250" };
+static const char* const lang_ko_f343[] = { "\352\262\214\354\236\204\354\235\204 \354\213\234\354\236\221\355\225\234 \353\222\244 \355\214\250\354\271\230\352\260\200 \353\263\200\352\262\275\353\220\230\354\227\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f344[] = { "\355\214\250\354\271\230 \353\263\200\352\262\275\353\220\250: \354\236\210\353\215\230 \352\263\263\354\227\220\354\204\234 \352\263\204\354\206\215\355\225\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f345[] = { "\353\254\264\353\212\254" };
+static const char* const lang_ko_f346[] = { "\355\214\250\355\204\264 \352\260\225\353\217\204" };
+static const char* const lang_ko_f347[] = { "\354\235\274\354\213\234\354\240\225\354\247\200\353\220\250" };
+static const char* const lang_ko_f348[] = { "\354\204\261\353\212\245" };
+static const char* const lang_ko_f349[] = { "\354\204\261\353\212\245: \354\213\234\354\212\244\355\205\234\354\235\264 \352\262\260\354\240\225" };
+static const char* const lang_ko_f350[] = { "\354\204\261\353\212\245: \354\265\234\353\214\200" };
+static const char* const lang_ko_f351[] = { "\353\266\204\355\231\215" };
+static const char* const lang_ko_f352[] = { "\352\263\240\354\240\225\353\220\250: \353\260\224\352\260\200 \352\263\204\354\206\215 \353\263\264\354\236\205\353\213\210\353\213\244." };
+static const char* const lang_ko_f353[] = { "\355\224\275\354\205\200 \355\215\274\355\216\231\355\212\270" };
+static const char* const lang_ko_f354[] = { "\353\213\250\354\210\234" };
+static const char* const lang_ko_f355[] = { "\355\224\214\353\240\210\354\235\264" };
+static const char* const lang_ko_f356[] = { "PlayStation \355\217\264\353\215\224" };
+static const char* const lang_ko_f357[] = { "\354\235\264\353\262\210\354\227\220\353\212\224 \354\227\205\354\240\201 \354\227\206\354\235\264 \355\224\214\353\240\210\354\235\264\355\225\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f358[] = { "\352\262\214\354\236\204\354\235\204 \354\244\200\353\271\204\355\225\230\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f359[] = { "%s\354\235\204(\353\245\274) \353\210\204\353\245\264\354\204\270\354\232\224" };
+static const char* const lang_ko_f360[] = { "A\353\245\274 \353\210\204\353\245\264\352\261\260\353\202\230 \355\203\255\355\225\230\354\227\254 \353\213\253\352\270\260" };
+static const char* const lang_ko_f361[] = { "A\353\245\274 \353\210\214\353\237\254 \353\213\253\352\270\260" };
+static const char* const lang_ko_f362[] = { "\353\262\204\355\212\274\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224" };
+static const char* const lang_ko_f363[] = { "\353\263\264\353\235\274" };
+static const char* const lang_ko_f364[] = { "\354\212\244\355\213\261\354\235\204 \353\257\270\354\204\270\354\232\224: \354\235\264\352\262\203\354\227\220\353\212\224 \353\262\204\355\212\274\354\235\204 \354\223\270 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f365[] = { ".ips, .ups, .bps \353\230\220\353\212\224 .xdelta \355\214\214\354\235\274\354\235\204 %s\354\227\220 \353\204\243\354\234\274\354\204\270\354\232\224" };
+static const char* const lang_ko_f366[] = { "\353\271\240\353\245\270 \354\203\201\355\203\234 \353\266\210\353\237\254\354\230\244\352\270\260" };
+static const char* const lang_ko_f367[] = { "\353\271\240\353\245\270 \354\203\201\355\203\234 \354\240\200\354\236\245" };
+static const char* const lang_ko_f368[] = { "\354\242\205\353\243\214" };
+static const char* const lang_ko_f369[] = { "R1 \353\262\204\355\212\274" };
+static const char* const lang_ko_f370[] = { "R2 \353\262\204\355\212\274" };
+static const char* const lang_ko_f371[] = { "RetroAchievements\352\260\200 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f372[] = { "\354\206\214\353\246\254\352\260\200 \352\260\210\353\235\274\354\247\200\353\251\264 \354\230\254\353\246\254\354\204\270\354\232\224." };
+static const char* const lang_ko_f373[] = { "\353\271\250\352\260\225" };
+static const char* const lang_ko_f374[] = { "\353\271\250\352\260\225, \354\264\210\353\241\235, \355\214\214\353\236\221 \354\244\204\353\254\264\353\212\254, \353\266\200\353\223\234\353\237\275\352\262\214: \354\226\264\353\221\220\354\232\264 \355\231\224\353\251\264\354\232\251" };
+static const char* const lang_ko_f375[] = { "\353\271\250\352\260\225, \354\264\210\353\241\235, \355\214\214\353\236\221 \354\244\204\353\254\264\353\212\254, \352\260\225\355\225\230\352\262\214: \353\260\235\354\235\200 \355\231\224\353\251\264\354\232\251" };
+static const char* const lang_ko_f376[] = { "\354\264\210\352\270\260\355\231\224" };
+static const char* const lang_ko_f377[] = { "\353\262\240\354\240\244 \354\264\210\352\270\260\355\231\224" };
+static const char* const lang_ko_f378[] = { "\354\204\244\354\240\225\354\235\204 \352\270\260\353\263\270\352\260\222\354\234\274\353\241\234 \354\264\210\352\270\260\355\231\224" };
+static const char* const lang_ko_f379[] = { "\353\213\244\354\213\234 \354\213\234\354\236\221" };
+static const char* const lang_ko_f380[] = { "\352\262\214\354\236\204 \353\213\244\354\213\234 \354\213\234\354\236\221" };
+static const char* const lang_ko_f381[] = { "\354\234\204 \354\244\204\354\227\220\354\204\234 \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\230\354\227\254 \354\235\264 \355\214\250\354\271\230\353\241\234 \355\224\214\353\240\210\354\235\264\355\225\230\354\204\270\354\232\224 (\353\230\220\353\212\224 \353\213\244\354\235\214 \354\213\234\354\236\221\353\266\200\355\204\260 \354\202\254\354\232\251\353\220\251\353\213\210\353\213\244)" };
+static const char* const lang_ko_f382[] = { "\354\234\204 \354\244\204\354\227\220\354\204\234 \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\230\354\227\254 \354\235\264 \354\210\234\354\204\234\353\241\234 \355\224\214\353\240\210\354\235\264\355\225\230\354\204\270\354\232\224" };
+static const char* const lang_ko_f383[] = { "\352\263\204\354\206\215" };
+static const char* const lang_ko_f384[] = { "\354\235\264\354\226\264\354\204\234 \355\224\214\353\240\210\354\235\264\355\225\251\353\213\210\353\213\244. \355\203\255\355\225\230\352\261\260\353\202\230 HOME\354\234\274\353\241\234 \353\251\224\353\211\264" };
+static const char* const lang_ko_f385[] = { "RetroAchievements couldn't start" };
+static const char* const lang_ko_f386[] = { "RetroAchievements\353\245\274 \354\213\234\354\236\221\355\225\240 \354\210\230 \354\227\206\354\227\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f387[] = { "RetroAchievements\353\212\224 \355\214\250\354\271\230\353\220\234 \352\262\214\354\236\204\354\235\204 \355\227\210\354\232\251\355\225\230\354\247\200 \354\225\212\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f388[] = { "RetroAchievements: \353\201\224" };
+static const char* const lang_ko_f389[] = { "RetroAchievements: \353\241\234\352\267\270\354\235\270" };
+static const char* const lang_ko_f390[] = { "RetroAchievements: \353\241\234\352\267\270\354\225\204\354\233\203" };
+static const char* const lang_ko_f391[] = { "RetroAchievements: \353\241\234\352\267\270\354\235\270\355\225\230\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f392[] = { "RetroArch \354\203\201\355\203\234 \355\217\264\353\215\224" };
+static const char* const lang_ko_f393[] = { "\354\227\254\352\270\260\354\204\234 RetroArch \354\204\244\354\240\225\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244. RetroArch\352\260\200 \354\203\201\355\203\234\353\245\274 \353\263\264\352\264\200\355\225\230\353\212\224 \355\217\264\353\215\224\353\245\274 \354\204\240\355\203\235\355\225\230\354\204\270\354\232\224." };
+static const char* const lang_ko_f394[] = { "RetroArch \354\204\244\354\240\225\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\226\264 \354\212\254\353\241\257 0-9\354\231\200 \354\236\220\353\217\231 \354\203\201\355\203\234\352\260\200 \353\213\244\354\213\234 RetroDS \354\236\220\354\262\264 \352\262\203\354\235\264 \353\220\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f395[] = { "RetroArch \354\203\201\355\203\234 \355\217\264\353\215\224\353\245\274 \353\213\244\354\213\234 RetroArch \354\204\244\354\240\225\354\227\220\354\204\234 \354\260\276\354\225\230\354\212\265\353\213\210\353\213\244: %s." };
+static const char* const lang_ko_f396[] = { "RetroDS \353\241\234\352\263\240: \354\210\250\352\271\200" };
+static const char* const lang_ko_f397[] = { "RetroDS \353\241\234\352\263\240: \355\221\234\354\213\234" };
+static const char* const lang_ko_f398[] = { "RetroDS \354\204\244\354\240\225" };
+static const char* const lang_ko_f399[] = { "RetroDS\352\260\200 \352\267\270\352\263\263\354\227\220 \355\214\214\354\235\274\354\235\204 \354\240\200\354\236\245\355\225\240 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244. Android \354\204\244\354\240\225\354\227\220\354\204\234 \353\252\250\353\223\240 \355\214\214\354\235\274 \354\240\221\352\267\274\354\235\204 \355\227\210\354\232\251\355\225\230\352\261\260\353\202\230 \353\213\244\353\245\270 \355\217\264\353\215\224\353\245\274 \354\204\240\355\203\235\355\225\230\354\204\270\354\232\224." };
+static const char* const lang_ko_f400[] = { "\354\235\264 \352\262\214\354\236\204\354\235\230 \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\200 RetroDS\352\260\200 \353\247\236\354\266\260\354\204\234 \352\267\270\353\246\275\353\213\210\353\213\244" };
+static const char* const lang_ko_f401[] = { "ES-DE\354\235\230 RetroDS: \353\201\224" };
+static const char* const lang_ko_f402[] = { "ES-DE\354\235\230 RetroDS: \354\274\254" };
+static const char* const lang_ko_f403[] = { "\354\235\264\354\240\234 RetroDS\352\260\200 ES-DE\354\235\230 \352\262\214\354\236\204\353\263\264\354\235\264 \354\226\264\353\223\234\353\260\264\354\212\244 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260\354\236\205\353\213\210\353\213\244. \355\231\225\354\235\270\355\225\230\353\240\244\353\251\264 ES-DE\353\245\274 \354\242\205\353\243\214\355\225\234 \353\222\244 \353\213\244\354\213\234 \354\227\254\354\204\270\354\232\224." };
+static const char* const lang_ko_f404[] = { "RetroDS\352\260\200 ES-DE\354\235\230 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260 \353\252\251\353\241\235\354\227\220\354\204\234 \353\271\240\354\241\214\354\212\265\353\213\210\353\213\244. \355\231\225\354\235\270\355\225\230\353\240\244\353\251\264 ES-DE\353\245\274 \354\242\205\353\243\214\355\225\234 \353\222\244 \353\213\244\354\213\234 \354\227\254\354\204\270\354\232\224." };
+static const char* const lang_ko_f405[] = { "RetroDS v%s\354\235\264(\352\260\200) \353\202\230\354\231\224\354\212\265\353\213\210\353\213\244 (\355\230\204\354\236\254 v%s). \354\247\200\352\270\210 \354\227\205\353\215\260\354\235\264\355\212\270\353\245\274 \353\210\204\353\245\264\353\251\264 \353\213\244\354\232\264\353\241\234\353\223\234(%.1f MB)\355\225\230\354\227\254 \354\204\244\354\271\230\355\225\251\353\213\210\353\213\244. Android\352\260\200 \355\231\225\354\235\270\354\235\204 \354\232\224\354\262\255\355\225\251\353\213\210\353\213\244. \352\262\214\354\236\204, \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260, \354\203\201\355\203\234, \354\204\244\354\240\225\354\235\200 \354\234\240\354\247\200\353\220\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f406[] = { "RetroDS v%s\354\235\264(\352\260\200) \353\202\230\354\231\224\354\212\265\353\213\210\353\213\244 (\355\230\204\354\236\254 v%s). \354\247\200\352\270\210 \354\227\205\353\215\260\354\235\264\355\212\270\353\245\274 \353\210\204\353\245\264\353\251\264 \353\213\244\354\232\264\353\241\234\353\223\234(%.1f MB)\355\225\234 \353\222\244 \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\251\353\213\210\353\213\244. \352\262\214\354\236\204, \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260, \354\203\201\355\203\234, \354\204\244\354\240\225\354\235\200 \354\234\240\354\247\200\353\220\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f407[] = { "RetroDS \355\214\214\354\235\274\354\235\200 \354\235\264\353\257\270 \352\267\270\352\263\263\354\227\220 \354\236\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f408[] = { "RetroDS \355\214\214\354\235\274\354\235\200 \353\213\244\354\235\214 \354\213\234\354\236\221 \353\225\214 %s(\354\234\274)\353\241\234 \354\235\264\353\217\231\355\225\251\353\213\210\353\213\244. RetroDS\353\245\274 \353\213\253\352\263\240 \353\213\244\354\213\234 \354\227\254\354\204\270\354\232\224." };
+static const char* const lang_ko_f409[] = { "RetroDS \354\236\220\354\262\264 \355\214\214\354\235\274(\354\203\201\355\203\234, \354\204\244\354\240\225, \354\271\230\355\212\270, \354\230\244\353\262\204\353\240\210\354\235\264)\354\235\200 %s\354\227\220 \354\236\210\354\234\274\353\251\260, \353\213\244\354\235\214 \354\213\234\354\236\221 \353\225\214 %s(\354\234\274)\353\241\234 \354\235\264\353\217\231\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f410[] = { "RetroDS \354\236\220\354\262\264 \355\214\214\354\235\274(\354\203\201\355\203\234, \354\204\244\354\240\225, \354\271\230\355\212\270, \354\230\244\353\262\204\353\240\210\354\235\264)\354\235\200 %s\354\227\220 \354\236\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f411[] = { "\353\220\230\352\260\220\352\270\260" };
+static const char* const lang_ko_f412[] = { "\353\220\230\352\260\220\352\270\260 \352\270\270\354\235\264" };
+static const char* const lang_ko_f413[] = { "\353\220\230\352\260\220\352\270\260, \353\271\250\353\246\254 \352\260\220\352\270\260" };
+static const char* const lang_ko_f414[] = { "\353\220\230\352\260\220\352\270\260: \353\201\224" };
+static const char* const lang_ko_f415[] = { "\353\220\230\352\260\220\352\270\260: \354\274\254" };
+static const char* const lang_ko_f416[] = { "\353\220\230\352\260\220\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f417[] = { "\354\230\244\353\245\270\354\252\275" };
+static const char* const lang_ko_f418[] = { "\354\230\244\353\245\270\354\252\275 \353\262\204\355\212\274" };
+static const char* const lang_ko_f419[] = { "\353\241\254\355\225\265: %s%s" };
+static const char* const lang_ko_f420[] = { "\353\241\254\355\225\265: %s%s, \355\205\214\354\212\244\355\212\270 \354\225\210 \353\220\250" };
+static const char* const lang_ko_f421[] = { "\355\232\214\354\240\204: \354\236\220\353\217\231" };
+static const char* const lang_ko_f422[] = { "\355\232\214\354\240\204: \352\260\200\353\241\234" };
+static const char* const lang_ko_f423[] = { "\355\232\214\354\240\204: \354\204\270\353\241\234" };
+static const char* const lang_ko_f424[] = { "\355\231\224\353\251\264 \354\243\274\354\202\254\354\234\250\353\241\234 \354\213\244\355\226\211: \352\267\234\354\271\231\354\240\201\354\235\270 \353\257\270\354\204\270\355\225\234 \353\201\212\352\271\200\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f425[] = { "\353\213\254\353\246\254\352\270\260 \352\262\214\354\235\264\354\247\200" };
+static const char* const lang_ko_f426[] = { "SNES" };
+static const char* const lang_ko_f427[] = { "SNES A / PSX \342\227\213" };
+static const char* const lang_ko_f428[] = { "SNES B / PSX \342\234\225" };
+static const char* const lang_ko_f429[] = { "SNES L / PSX L1" };
+static const char* const lang_ko_f430[] = { "SNES R / PSX R1" };
+static const char* const lang_ko_f431[] = { "SNES X / PSX \342\226\263" };
+static const char* const lang_ko_f432[] = { "SNES Y / PSX \342\226\241" };
+static const char* const lang_ko_f433[] = { "\353\252\250\353\223\240 \352\262\214\354\236\204\352\263\274 \352\260\231\352\262\214 \353\220\230\353\217\214\353\240\270\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f434[] = { "\354\240\200\354\236\245 (B)" };
+static const char* const lang_ko_f435[] = { "\355\201\264\353\246\275 \354\240\200\354\236\245" };
+static const char* const lang_ko_f436[] = { "'\355\201\264\353\246\275 \354\240\200\354\236\245'\354\235\200 \353\260\251\352\270\210 \355\224\214\353\240\210\354\235\264\355\225\234 \353\202\264\354\232\251\354\235\204 \354\235\264\353\247\214\355\201\274, \353\221\220 \355\231\224\353\251\264\352\263\274 \354\206\214\353\246\254\352\271\214\354\247\200 Pictures/RetroDS\354\227\220 \354\240\200\354\236\245\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f437[] = { "\354\203\201\355\203\234 \354\240\200\354\236\245" };
+static const char* const lang_ko_f438[] = { "\354\203\201\355\203\234 %d \354\240\200\354\236\245" };
+static const char* const lang_ko_f439[] = { "\354\203\201\355\203\234: RetroDS \354\236\220\354\262\264" };
+static const char* const lang_ko_f440[] = { "\354\203\201\355\203\234: RetroArch\354\231\200 \352\263\265\354\234\240" };
+static const char* const lang_ko_f441[] = { "\354\240\200\354\236\245 \354\213\244\355\214\250" };
+static const char* const lang_ko_f442[] = { "\354\240\200\354\236\245\354\227\220 \354\213\244\355\214\250\355\226\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f443[] = { "\354\240\200\354\236\245 \355\214\214\354\235\274: .sav" };
+static const char* const lang_ko_f444[] = { "\354\240\200\354\236\245 \355\214\214\354\235\274: .srm (RetroArch)" };
+static const char* const lang_ko_f445[] = { "\354\242\205\353\243\214 \354\213\234 \354\240\200\354\236\245: \353\201\224" };
+static const char* const lang_ko_f446[] = { "\354\242\205\353\243\214 \354\213\234 \354\240\200\354\236\245: \354\274\254" };
+static const char* const lang_ko_f447[] = { "\354\242\205\353\243\214 \354\213\234 \354\240\200\354\236\245" };
+static const char* const lang_ko_f448[] = { "\353\213\244\353\245\270 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260\354\227\220\354\204\234 \354\240\200\354\236\245\353\220\250: \353\266\210\353\237\254\354\230\254 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f449[] = { "\353\252\250\353\223\240 \352\262\214\354\236\204\354\227\220 \354\240\200\354\236\245\353\220\250" };
+static const char* const lang_ko_f450[] = { "\354\235\264 \352\262\214\354\236\204\354\227\220 \354\240\200\354\236\245\353\220\250" };
+static const char* const lang_ko_f451[] = { "\355\214\250\354\271\230\352\260\200 \354\274\234\354\240\270 \354\236\210\354\235\204 \353\225\214\353\245\274 \354\234\204\355\225\264 \354\240\200\354\236\245\353\220\250" };
+static const char* const lang_ko_f452[] = { "\354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260\353\212\224 \352\262\214\354\236\204 \354\230\206\354\227\220 \353\263\264\352\264\200\353\220\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f453[] = { "\354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260\353\212\224 \352\267\270\352\263\263\354\227\220 \353\263\264\352\264\200\353\220\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f454[] = { "\355\201\264\353\246\275\354\235\204 \354\240\200\354\236\245\355\225\230\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f455[] = { "\353\260\260\354\234\250: 4:3" };
+static const char* const lang_ko_f456[] = { "\353\260\260\354\234\250: \355\224\275\354\205\200 \355\215\274\355\216\231\355\212\270" };
+static const char* const lang_ko_f457[] = { "\354\243\274\354\202\254\354\204\240" };
+static const char* const lang_ko_f458[] = { "\354\212\244\355\201\254\353\246\260\354\203\267 \354\202\255\354\240\234\353\220\250" };
+static const char* const lang_ko_f459[] = { "\354\212\244\355\201\254\353\246\260\354\203\267 \354\213\244\355\214\250" };
+static const char* const lang_ko_f460[] = { "\354\212\244\355\201\254\353\246\260\354\203\267 \354\240\200\354\236\245\353\220\250" };
+static const char* const lang_ko_f461[] = { "\353\260\224\353\213\244" };
+static const char* const lang_ko_f462[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264 \353\260\260\352\262\275" };
+static const char* const lang_ko_f463[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264 \355\214\250\353\204\220" };
+static const char* const lang_ko_f464[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264 \353\260\260\354\234\250" };
+static const char* const lang_ko_f465[] = { "Select" };
+static const char* const lang_ko_f466[] = { "Select\353\202\230 Start\353\212\224 \353\213\250\353\217\205\354\234\274\353\241\234 \353\210\204\353\245\264\353\251\264 \352\262\214\354\236\204\354\227\220 \354\240\204\353\213\254\353\220\230\352\263\240, L3\353\212\224 \352\263\204\354\206\215 \353\251\224\353\211\264\353\245\274 \354\227\275\353\213\210\353\213\244" };
+static const char* const lang_ko_f467[] = { "9\354\233\224" };
+static const char* const lang_ko_f468[] = { "\353\260\260\355\204\260\353\246\254 \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260 \353\266\204\353\246\254" };
+static const char* const lang_ko_f469[] = { "\354\203\201\355\203\234 \353\266\204\353\246\254" };
+static const char* const lang_ko_f470[] = { "\354\247\200\352\270\210\354\235\200 \354\204\244\354\240\225\353\220\230\354\227\210\354\247\200\353\247\214 %s\354\227\220 \354\223\270 \354\210\230 \354\227\206\354\227\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f471[] = { "\354\265\234\353\214\200\353\241\234 \354\204\244\354\240\225" };
+static const char* const lang_ko_f472[] = { "\355\225\253\355\202\244\353\245\274 \354\204\244\354\240\225\355\225\251\353\213\210\353\213\244: \355\225\253\355\202\244 \353\262\204\355\212\274\354\235\204 \353\210\204\353\245\270 \354\261\204 \353\213\244\353\245\270 \353\262\204\355\212\274." };
+static const char* const lang_ko_f473[] = { "\354\235\264 \352\270\260\352\270\260\354\235\230 \352\260\201 \353\262\204\355\212\274\354\235\264 \355\225\230\353\212\224 \354\235\274\354\235\204 \354\204\244\354\240\225\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f474[] = { "\354\204\244\354\240\225" };
+static const char* const lang_ko_f475[] = { "\354\204\244\354\240\225\354\235\264 \352\270\260\353\263\270\352\260\222\354\234\274\353\241\234 \353\217\214\354\225\204\352\260\224\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f476[] = { "\354\205\260\354\235\264\353\215\224" };
+static const char* const lang_ko_f477[] = { "\354\205\260\354\235\264\353\215\224, \354\230\244\353\262\204\353\240\210\354\235\264, \355\205\214\353\247\210, \354\203\211\354\203\201" };
 static const char* const lang_ko_f478[] = { "\354\205\260\354\235\264\353\215\224: LCD \352\262\251\354\236\220" };
 static const char* const lang_ko_f479[] = { "\354\205\260\354\235\264\353\215\224: \353\201\224" };
 static const char* const lang_ko_f480[] = { "\354\205\260\354\235\264\353\215\224: \354\243\274\354\202\254\354\204\240" };
@@ -7523,194 +7523,194 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Modified ROM: the second screen may not work", lang_ko_f287, 1 },
 	{ "Move", lang_ko_f288, 1 },
 	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_ko_f289, 1 },
-	{ "Names, saving, logos", lang_ko_f290, 1 },
-	{ "New", lang_ko_f291, 1 },
-	{ "No RetroArch states here", lang_ko_f292, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_ko_f293, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_ko_f294, 1 },
-	{ "No clip to save yet", lang_ko_f295, 1 },
-	{ "No controller found", lang_ko_f296, 1 },
-	{ "No folder chosen.", lang_ko_f297, 1 },
-	{ "No folders in this one", lang_ko_f298, 1 },
-	{ "No game has settings of its own.", lang_ko_f299, 1 },
-	{ "No games found", lang_ko_f300, 1 },
-	{ "No patches here yet", lang_ko_f301, 1 },
-	{ "No quick state saved yet.", lang_ko_f302, 1 },
-	{ "No supported games found", lang_ko_f303, 1 },
-	{ "None", lang_ko_f304, 1 },
-	{ "Not in the folder any more: it's left out", lang_ko_f305, 1 },
-	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_ko_f306, 1 },
-	{ "Nothing", lang_ko_f307, 1 },
-	{ "Nothing mapped", lang_ko_f308, 1 },
-	{ "Nothing saved in slot %d yet", lang_ko_f309, 1 },
-	{ "Nothing to report yet.", lang_ko_f310, 1 },
-	{ "Nov", lang_ko_f311, 1 },
-	{ "Now", lang_ko_f312, 1 },
-	{ "OK", lang_ko_f313, 1 },
-	{ "Oct", lang_ko_f314, 1 },
-	{ "Off", lang_ko_f315, 1 },
-	{ "Off while a patch is on", lang_ko_f316, 1 },
-	{ "Off: the left stick does nothing in games.", lang_ko_f317, 1 },
-	{ "Offline", lang_ko_f318, 1 },
-	{ "On", lang_ko_f319, 1 },
-	{ "Only patches that are on have an order, and this is the only one", lang_ko_f320, 1 },
-	{ "Open the menu", lang_ko_f321, 1 },
-	{ "Opens the bezel's own page, for whichever the game or all games have", lang_ko_f322, 1 },
-	{ "Orange", lang_ko_f323, 1 },
-	{ "Outer Bezel Color", lang_ko_f324, 1 },
-	{ "Overlay Style: Custom (in /overlays)", lang_ko_f325, 1 },
-	{ "Overlay Style: Generated", lang_ko_f326, 1 },
-	{ "Overlay colors and logo", lang_ko_f327, 1 },
-	{ "Overlay style", lang_ko_f328, 1 },
-	{ "Overlays", lang_ko_f329, 1 },
-	{ "Overlays are off", lang_ko_f330, 1 },
-	{ "Overlays: Both Screens", lang_ko_f331, 1 },
-	{ "Overlays: Bottom Screen", lang_ko_f332, 1 },
-	{ "Overlays: Off", lang_ko_f333, 1 },
-	{ "Overlays: Top Screen", lang_ko_f334, 1 },
-	{ "PM", lang_ko_f335, 1 },
-	{ "PSX L2", lang_ko_f336, 1 },
-	{ "PSX R2", lang_ko_f337, 1 },
-	{ "Patch not applied: %s can't be read", lang_ko_f338, 1 },
-	{ "Patch not applied: %s is for another ROM", lang_ko_f339, 1 },
-	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_ko_f340, 1 },
-	{ "Patched: the second screen may not work", lang_ko_f341, 1 },
-	{ "Patches", lang_ko_f342, 1 },
-	{ "Patches changed", lang_ko_f343, 1 },
-	{ "Patches changed since the game started", lang_ko_f344, 1 },
-	{ "Patches changed: carrying on from where you were", lang_ko_f345, 1 },
-	{ "Pattern", lang_ko_f346, 1 },
-	{ "Pattern strength", lang_ko_f347, 1 },
-	{ "Paused", lang_ko_f348, 1 },
-	{ "Performance", lang_ko_f349, 1 },
-	{ "Performance: Let the System Decide", lang_ko_f350, 1 },
-	{ "Performance: Set to Max", lang_ko_f351, 1 },
-	{ "Pink", lang_ko_f352, 1 },
-	{ "Pinned: the bar stays up.", lang_ko_f353, 1 },
-	{ "Pixel Perfect", lang_ko_f354, 1 },
-	{ "Plain", lang_ko_f355, 1 },
-	{ "Play", lang_ko_f356, 1 },
-	{ "PlayStation folder", lang_ko_f357, 1 },
-	{ "Playing without achievements this time", lang_ko_f358, 1 },
-	{ "Preparing the game...", lang_ko_f359, 1 },
-	{ "Press %s", lang_ko_f360, 1 },
-	{ "Press A or tap to close", lang_ko_f361, 1 },
-	{ "Press A to close", lang_ko_f362, 1 },
-	{ "Press a button", lang_ko_f363, 1 },
-	{ "Purple", lang_ko_f364, 1 },
-	{ "Push the stick: buttons don't count for this one.", lang_ko_f365, 1 },
-	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_ko_f366, 1 },
-	{ "Quick load state", lang_ko_f367, 1 },
-	{ "Quick save state", lang_ko_f368, 1 },
-	{ "Quit", lang_ko_f369, 1 },
-	{ "R1 button", lang_ko_f370, 1 },
-	{ "R2 button", lang_ko_f371, 1 },
-	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_ko_f372, 1 },
-	{ "Raise it if the sound crackles.", lang_ko_f373, 1 },
-	{ "Red", lang_ko_f374, 1 },
-	{ "Red, green and blue stripes, gentle: for dim screens", lang_ko_f375, 1 },
-	{ "Red, green and blue stripes, strong: for bright screens", lang_ko_f376, 1 },
-	{ "Reset", lang_ko_f377, 1 },
-	{ "Reset Bezels", lang_ko_f378, 1 },
-	{ "Reset settings to defaults", lang_ko_f379, 1 },
-	{ "Restart", lang_ko_f380, 1 },
-	{ "Restart Game", lang_ko_f381, 1 },
-	{ "Restart from the top row to play with it (or it's used from the next start)", lang_ko_f382, 1 },
-	{ "Restart from the top row to play with this order", lang_ko_f383, 1 },
-	{ "Resume", lang_ko_f384, 1 },
-	{ "Resumed. Tap or HOME for the menu", lang_ko_f385, 1 },
-	{ "RetroAchievements couldn't start", lang_ko_f386, 1 },
-	{ "RetroAchievements doesn't allow patched games", lang_ko_f387, 1 },
-	{ "RetroAchievements is off", lang_ko_f388, 1 },
-	{ "RetroAchievements: Off", lang_ko_f389, 1 },
-	{ "RetroAchievements: Sign In", lang_ko_f390, 1 },
-	{ "RetroAchievements: Sign Out", lang_ko_f391, 1 },
-	{ "RetroAchievements: Signing In...", lang_ko_f392, 1 },
-	{ "RetroArch's State Folder", lang_ko_f393, 1 },
-	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_ko_f394, 1 },
-	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_ko_f395, 1 },
-	{ "RetroArch's state folder is found from its settings again: %s.", lang_ko_f396, 1 },
-	{ "RetroDS Logo: Hide", lang_ko_f397, 1 },
-	{ "RetroDS Logo: Show", lang_ko_f398, 1 },
-	{ "RetroDS Settings", lang_ko_f399, 1 },
-	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_ko_f400, 1 },
-	{ "RetroDS draws this game's second screen to fit", lang_ko_f401, 1 },
-	{ "RetroDS in ES-DE: Off", lang_ko_f402, 1 },
-	{ "RetroDS in ES-DE: On", lang_ko_f403, 1 },
-	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_ko_f404, 1 },
-	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_ko_f405, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_ko_f406, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_ko_f407, 1 },
-	{ "RetroDS's files are kept there already.", lang_ko_f408, 1 },
-	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_ko_f409, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_ko_f410, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_ko_f411, 1 },
-	{ "Rewind", lang_ko_f412, 1 },
-	{ "Rewind length", lang_ko_f413, 1 },
-	{ "Rewind, fast forward", lang_ko_f414, 1 },
-	{ "Rewind: Off", lang_ko_f415, 1 },
-	{ "Rewind: On", lang_ko_f416, 1 },
-	{ "Rewinding...", lang_ko_f417, 1 },
-	{ "Right", lang_ko_f418, 1 },
-	{ "Right button", lang_ko_f419, 1 },
-	{ "Romhack: %s%s", lang_ko_f420, 1 },
-	{ "Romhack: %s%s, untested", lang_ko_f421, 1 },
-	{ "Rotation: Auto", lang_ko_f422, 1 },
-	{ "Rotation: Landscape", lang_ko_f423, 1 },
-	{ "Rotation: Portrait", lang_ko_f424, 1 },
-	{ "Run at the display's rate: no small regular stutter.", lang_ko_f425, 1 },
-	{ "Run meter", lang_ko_f426, 1 },
-	{ "SNES", lang_ko_f427, 1 },
-	{ "SNES A / PSX \342\227\213", lang_ko_f428, 1 },
-	{ "SNES B / PSX \342\234\225", lang_ko_f429, 1 },
-	{ "SNES L / PSX L1", lang_ko_f430, 1 },
-	{ "SNES R / PSX R1", lang_ko_f431, 1 },
-	{ "SNES X / PSX \342\226\263", lang_ko_f432, 1 },
-	{ "SNES Y / PSX \342\226\241", lang_ko_f433, 1 },
-	{ "Same as all games again", lang_ko_f434, 1 },
-	{ "Save (B)", lang_ko_f435, 1 },
-	{ "Save Clip", lang_ko_f436, 1 },
-	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_ko_f437, 1 },
-	{ "Save State", lang_ko_f438, 1 },
-	{ "Save State %d", lang_ko_f439, 1 },
-	{ "Save States: RetroDS's Own", lang_ko_f440, 1 },
-	{ "Save States: Shared with RetroArch", lang_ko_f441, 1 },
-	{ "Save failed", lang_ko_f442, 1 },
-	{ "Save failed.", lang_ko_f443, 1 },
-	{ "Save files: .sav", lang_ko_f444, 1 },
-	{ "Save files: .srm (RetroArch's)", lang_ko_f445, 1 },
-	{ "Save on Quit: Off", lang_ko_f446, 1 },
-	{ "Save on Quit: On", lang_ko_f447, 1 },
-	{ "Save on quit", lang_ko_f448, 1 },
-	{ "Saved by another emulator: can't load it", lang_ko_f449, 1 },
-	{ "Saved for all games", lang_ko_f450, 1 },
-	{ "Saved for this game", lang_ko_f451, 1 },
-	{ "Saved for when a patch is on", lang_ko_f452, 1 },
-	{ "Saves will be kept next to the games.", lang_ko_f453, 1 },
-	{ "Saves will be kept there.", lang_ko_f454, 1 },
-	{ "Saving the clip...", lang_ko_f455, 1 },
-	{ "Scale: 4:3", lang_ko_f456, 1 },
-	{ "Scale: Pixel Perfect", lang_ko_f457, 1 },
-	{ "Scanlines", lang_ko_f458, 1 },
-	{ "Screenshot deleted", lang_ko_f459, 1 },
-	{ "Screenshot failed", lang_ko_f460, 1 },
-	{ "Screenshot saved", lang_ko_f461, 1 },
-	{ "Sea", lang_ko_f462, 1 },
-	{ "Second screen backdrop", lang_ko_f463, 1 },
-	{ "Second screen panels", lang_ko_f464, 1 },
-	{ "Second screen scale", lang_ko_f465, 1 },
-	{ "Select", lang_ko_f466, 1 },
-	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_ko_f467, 1 },
-	{ "Sep", lang_ko_f468, 1 },
-	{ "Separate battery save", lang_ko_f469, 1 },
-	{ "Separate save states", lang_ko_f470, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_ko_f471, 1 },
-	{ "Set to Max", lang_ko_f472, 1 },
-	{ "Sets the shortcuts: the hotkey button held with another.", lang_ko_f473, 1 },
-	{ "Sets which of this device's buttons does what.", lang_ko_f474, 1 },
-	{ "Settings", lang_ko_f475, 1 },
-	{ "Settings are back to their defaults.", lang_ko_f476, 1 },
-	{ "Shader", lang_ko_f477, 1 },
+	{ "New", lang_ko_f290, 1 },
+	{ "No RetroArch states here", lang_ko_f291, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_ko_f292, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_ko_f293, 1 },
+	{ "No clip to save yet", lang_ko_f294, 1 },
+	{ "No controller found", lang_ko_f295, 1 },
+	{ "No folder chosen.", lang_ko_f296, 1 },
+	{ "No folders in this one", lang_ko_f297, 1 },
+	{ "No game has settings of its own.", lang_ko_f298, 1 },
+	{ "No games found", lang_ko_f299, 1 },
+	{ "No patches here yet", lang_ko_f300, 1 },
+	{ "No quick state saved yet.", lang_ko_f301, 1 },
+	{ "No supported games found", lang_ko_f302, 1 },
+	{ "None", lang_ko_f303, 1 },
+	{ "Not in the folder any more: it's left out", lang_ko_f304, 1 },
+	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_ko_f305, 1 },
+	{ "Nothing", lang_ko_f306, 1 },
+	{ "Nothing mapped", lang_ko_f307, 1 },
+	{ "Nothing saved in slot %d yet", lang_ko_f308, 1 },
+	{ "Nothing to report yet.", lang_ko_f309, 1 },
+	{ "Nov", lang_ko_f310, 1 },
+	{ "Now", lang_ko_f311, 1 },
+	{ "OK", lang_ko_f312, 1 },
+	{ "Oct", lang_ko_f313, 1 },
+	{ "Off", lang_ko_f314, 1 },
+	{ "Off while a patch is on", lang_ko_f315, 1 },
+	{ "Off: the left stick does nothing in games.", lang_ko_f316, 1 },
+	{ "Offline", lang_ko_f317, 1 },
+	{ "On", lang_ko_f318, 1 },
+	{ "Only patches that are on have an order, and this is the only one", lang_ko_f319, 1 },
+	{ "Open the menu", lang_ko_f320, 1 },
+	{ "Opens the bezel's own page, for whichever the game or all games have", lang_ko_f321, 1 },
+	{ "Orange", lang_ko_f322, 1 },
+	{ "Outer Bezel Color", lang_ko_f323, 1 },
+	{ "Overlay Style: Custom (in /overlays)", lang_ko_f324, 1 },
+	{ "Overlay Style: Generated", lang_ko_f325, 1 },
+	{ "Overlay colors and logo", lang_ko_f326, 1 },
+	{ "Overlay style", lang_ko_f327, 1 },
+	{ "Overlays", lang_ko_f328, 1 },
+	{ "Overlays are off", lang_ko_f329, 1 },
+	{ "Overlays: Both Screens", lang_ko_f330, 1 },
+	{ "Overlays: Bottom Screen", lang_ko_f331, 1 },
+	{ "Overlays: Off", lang_ko_f332, 1 },
+	{ "Overlays: Top Screen", lang_ko_f333, 1 },
+	{ "PM", lang_ko_f334, 1 },
+	{ "PSX L2", lang_ko_f335, 1 },
+	{ "PSX R2", lang_ko_f336, 1 },
+	{ "Patch not applied: %s can't be read", lang_ko_f337, 1 },
+	{ "Patch not applied: %s is for another ROM", lang_ko_f338, 1 },
+	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_ko_f339, 1 },
+	{ "Patched: the second screen may not work", lang_ko_f340, 1 },
+	{ "Patches", lang_ko_f341, 1 },
+	{ "Patches changed", lang_ko_f342, 1 },
+	{ "Patches changed since the game started", lang_ko_f343, 1 },
+	{ "Patches changed: carrying on from where you were", lang_ko_f344, 1 },
+	{ "Pattern", lang_ko_f345, 1 },
+	{ "Pattern strength", lang_ko_f346, 1 },
+	{ "Paused", lang_ko_f347, 1 },
+	{ "Performance", lang_ko_f348, 1 },
+	{ "Performance: Let the System Decide", lang_ko_f349, 1 },
+	{ "Performance: Set to Max", lang_ko_f350, 1 },
+	{ "Pink", lang_ko_f351, 1 },
+	{ "Pinned: the bar stays up.", lang_ko_f352, 1 },
+	{ "Pixel Perfect", lang_ko_f353, 1 },
+	{ "Plain", lang_ko_f354, 1 },
+	{ "Play", lang_ko_f355, 1 },
+	{ "PlayStation folder", lang_ko_f356, 1 },
+	{ "Playing without achievements this time", lang_ko_f357, 1 },
+	{ "Preparing the game...", lang_ko_f358, 1 },
+	{ "Press %s", lang_ko_f359, 1 },
+	{ "Press A or tap to close", lang_ko_f360, 1 },
+	{ "Press A to close", lang_ko_f361, 1 },
+	{ "Press a button", lang_ko_f362, 1 },
+	{ "Purple", lang_ko_f363, 1 },
+	{ "Push the stick: buttons don't count for this one.", lang_ko_f364, 1 },
+	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_ko_f365, 1 },
+	{ "Quick load state", lang_ko_f366, 1 },
+	{ "Quick save state", lang_ko_f367, 1 },
+	{ "Quit", lang_ko_f368, 1 },
+	{ "R1 button", lang_ko_f369, 1 },
+	{ "R2 button", lang_ko_f370, 1 },
+	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_ko_f371, 1 },
+	{ "Raise it if the sound crackles.", lang_ko_f372, 1 },
+	{ "Red", lang_ko_f373, 1 },
+	{ "Red, green and blue stripes, gentle: for dim screens", lang_ko_f374, 1 },
+	{ "Red, green and blue stripes, strong: for bright screens", lang_ko_f375, 1 },
+	{ "Reset", lang_ko_f376, 1 },
+	{ "Reset Bezels", lang_ko_f377, 1 },
+	{ "Reset settings to defaults", lang_ko_f378, 1 },
+	{ "Restart", lang_ko_f379, 1 },
+	{ "Restart Game", lang_ko_f380, 1 },
+	{ "Restart from the top row to play with it (or it's used from the next start)", lang_ko_f381, 1 },
+	{ "Restart from the top row to play with this order", lang_ko_f382, 1 },
+	{ "Resume", lang_ko_f383, 1 },
+	{ "Resumed. Tap or HOME for the menu", lang_ko_f384, 1 },
+	{ "RetroAchievements couldn't start", lang_ko_f385, 1 },
+	{ "RetroAchievements doesn't allow patched games", lang_ko_f386, 1 },
+	{ "RetroAchievements is off", lang_ko_f387, 1 },
+	{ "RetroAchievements: Off", lang_ko_f388, 1 },
+	{ "RetroAchievements: Sign In", lang_ko_f389, 1 },
+	{ "RetroAchievements: Sign Out", lang_ko_f390, 1 },
+	{ "RetroAchievements: Signing In...", lang_ko_f391, 1 },
+	{ "RetroArch's State Folder", lang_ko_f392, 1 },
+	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_ko_f393, 1 },
+	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_ko_f394, 1 },
+	{ "RetroArch's state folder is found from its settings again: %s.", lang_ko_f395, 1 },
+	{ "RetroDS Logo: Hide", lang_ko_f396, 1 },
+	{ "RetroDS Logo: Show", lang_ko_f397, 1 },
+	{ "RetroDS Settings", lang_ko_f398, 1 },
+	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_ko_f399, 1 },
+	{ "RetroDS draws this game's second screen to fit", lang_ko_f400, 1 },
+	{ "RetroDS in ES-DE: Off", lang_ko_f401, 1 },
+	{ "RetroDS in ES-DE: On", lang_ko_f402, 1 },
+	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_ko_f403, 1 },
+	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_ko_f404, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_ko_f405, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_ko_f406, 1 },
+	{ "RetroDS's files are kept there already.", lang_ko_f407, 1 },
+	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_ko_f408, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_ko_f409, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_ko_f410, 1 },
+	{ "Rewind", lang_ko_f411, 1 },
+	{ "Rewind length", lang_ko_f412, 1 },
+	{ "Rewind, fast forward", lang_ko_f413, 1 },
+	{ "Rewind: Off", lang_ko_f414, 1 },
+	{ "Rewind: On", lang_ko_f415, 1 },
+	{ "Rewinding...", lang_ko_f416, 1 },
+	{ "Right", lang_ko_f417, 1 },
+	{ "Right button", lang_ko_f418, 1 },
+	{ "Romhack: %s%s", lang_ko_f419, 1 },
+	{ "Romhack: %s%s, untested", lang_ko_f420, 1 },
+	{ "Rotation: Auto", lang_ko_f421, 1 },
+	{ "Rotation: Landscape", lang_ko_f422, 1 },
+	{ "Rotation: Portrait", lang_ko_f423, 1 },
+	{ "Run at the display's rate: no small regular stutter.", lang_ko_f424, 1 },
+	{ "Run meter", lang_ko_f425, 1 },
+	{ "SNES", lang_ko_f426, 1 },
+	{ "SNES A / PSX \342\227\213", lang_ko_f427, 1 },
+	{ "SNES B / PSX \342\234\225", lang_ko_f428, 1 },
+	{ "SNES L / PSX L1", lang_ko_f429, 1 },
+	{ "SNES R / PSX R1", lang_ko_f430, 1 },
+	{ "SNES X / PSX \342\226\263", lang_ko_f431, 1 },
+	{ "SNES Y / PSX \342\226\241", lang_ko_f432, 1 },
+	{ "Same as all games again", lang_ko_f433, 1 },
+	{ "Save (B)", lang_ko_f434, 1 },
+	{ "Save Clip", lang_ko_f435, 1 },
+	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_ko_f436, 1 },
+	{ "Save State", lang_ko_f437, 1 },
+	{ "Save State %d", lang_ko_f438, 1 },
+	{ "Save States: RetroDS's Own", lang_ko_f439, 1 },
+	{ "Save States: Shared with RetroArch", lang_ko_f440, 1 },
+	{ "Save failed", lang_ko_f441, 1 },
+	{ "Save failed.", lang_ko_f442, 1 },
+	{ "Save files: .sav", lang_ko_f443, 1 },
+	{ "Save files: .srm (RetroArch's)", lang_ko_f444, 1 },
+	{ "Save on Quit: Off", lang_ko_f445, 1 },
+	{ "Save on Quit: On", lang_ko_f446, 1 },
+	{ "Save on quit", lang_ko_f447, 1 },
+	{ "Saved by another emulator: can't load it", lang_ko_f448, 1 },
+	{ "Saved for all games", lang_ko_f449, 1 },
+	{ "Saved for this game", lang_ko_f450, 1 },
+	{ "Saved for when a patch is on", lang_ko_f451, 1 },
+	{ "Saves will be kept next to the games.", lang_ko_f452, 1 },
+	{ "Saves will be kept there.", lang_ko_f453, 1 },
+	{ "Saving the clip...", lang_ko_f454, 1 },
+	{ "Scale: 4:3", lang_ko_f455, 1 },
+	{ "Scale: Pixel Perfect", lang_ko_f456, 1 },
+	{ "Scanlines", lang_ko_f457, 1 },
+	{ "Screenshot deleted", lang_ko_f458, 1 },
+	{ "Screenshot failed", lang_ko_f459, 1 },
+	{ "Screenshot saved", lang_ko_f460, 1 },
+	{ "Sea", lang_ko_f461, 1 },
+	{ "Second screen backdrop", lang_ko_f462, 1 },
+	{ "Second screen panels", lang_ko_f463, 1 },
+	{ "Second screen scale", lang_ko_f464, 1 },
+	{ "Select", lang_ko_f465, 1 },
+	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_ko_f466, 1 },
+	{ "Sep", lang_ko_f467, 1 },
+	{ "Separate battery save", lang_ko_f468, 1 },
+	{ "Separate save states", lang_ko_f469, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_ko_f470, 1 },
+	{ "Set to Max", lang_ko_f471, 1 },
+	{ "Sets the shortcuts: the hotkey button held with another.", lang_ko_f472, 1 },
+	{ "Sets which of this device's buttons does what.", lang_ko_f473, 1 },
+	{ "Settings", lang_ko_f474, 1 },
+	{ "Settings are back to their defaults.", lang_ko_f475, 1 },
+	{ "Shader", lang_ko_f476, 1 },
+	{ "Shader, overlays, theme, color", lang_ko_f477, 1 },
 	{ "Shader: LCD Grid", lang_ko_f478, 1 },
 	{ "Shader: Off", lang_ko_f479, 1 },
 	{ "Shader: Scanlines", lang_ko_f480, 1 },
@@ -8181,194 +8181,194 @@ static const char* const lang_pt_f286[] = { "Dica do menu" };
 static const char* const lang_pt_f287[] = { "ROM modificada: a segunda tela pode n\303\243o funcionar" };
 static const char* const lang_pt_f288[] = { "Mover" };
 static const char* const lang_pt_f289[] = { "Movendo: Cima / Baixo ou toque onde ele vai, depois A (ou toque nele de novo). O que est\303\241 mais abaixo na lista \303\251 aplicado depois" };
-static const char* const lang_pt_f290[] = { "Nomes, salvamento, logotipos" };
-static const char* const lang_pt_f291[] = { "Novo" };
-static const char* const lang_pt_f292[] = { "Nenhum estado do RetroArch aqui" };
-static const char* const lang_pt_f293[] = { "Nenhuma conquista para esta ROM (MD5 %s)" };
-static const char* const lang_pt_f294[] = { "Nenhum cheat encontrado (veja Cheats na wiki)" };
-static const char* const lang_pt_f295[] = { "Ainda n\303\243o h\303\241 clipe para salvar" };
-static const char* const lang_pt_f296[] = { "Nenhum controle encontrado" };
-static const char* const lang_pt_f297[] = { "Nenhuma pasta escolhida." };
-static const char* const lang_pt_f298[] = { "Nenhuma pasta nesta" };
-static const char* const lang_pt_f299[] = { "Nenhum jogo tem configura\303\247\303\265es pr\303\263prias." };
-static const char* const lang_pt_f300[] = { "Nenhum jogo encontrado" };
-static const char* const lang_pt_f301[] = { "Ainda n\303\243o h\303\241 patches aqui" };
-static const char* const lang_pt_f302[] = { "Nenhum estado r\303\241pido salvo ainda." };
-static const char* const lang_pt_f303[] = { "Nenhum jogo compat\303\255vel encontrado" };
-static const char* const lang_pt_f304[] = { "Nenhum" };
-static const char* const lang_pt_f305[] = { "N\303\243o est\303\241 mais na pasta: fica de fora" };
-static const char* const lang_pt_f306[] = { "N\303\243o retomado: o estado autom\303\241tico do RetroArch \303\251 de outro dos seus n\303\272cleos SNES. Para compartilhar estados, defina o n\303\272cleo SNES do RetroArch como bsnes." };
-static const char* const lang_pt_f307[] = { "Nada" };
-static const char* const lang_pt_f308[] = { "Nada mapeado" };
-static const char* const lang_pt_f309[] = { "Nada salvo no slot %d ainda" };
-static const char* const lang_pt_f310[] = { "Nada a relatar ainda." };
-static const char* const lang_pt_f311[] = { "nov" };
-static const char* const lang_pt_f312[] = { "Agora" };
-static const char* const lang_pt_f313[] = { "OK" };
-static const char* const lang_pt_f314[] = { "out" };
-static const char* const lang_pt_f315[] = { "N\303\243o" };
-static const char* const lang_pt_f316[] = { "Desativado enquanto um patch est\303\241 ativado" };
-static const char* const lang_pt_f317[] = { "N\303\243o: o anal\303\263gico esquerdo n\303\243o faz nada nos jogos." };
-static const char* const lang_pt_f318[] = { "Offline" };
-static const char* const lang_pt_f319[] = { "Sim" };
-static const char* const lang_pt_f320[] = { "S\303\263 os patches ativados t\303\252m ordem, e este \303\251 o \303\272nico" };
-static const char* const lang_pt_f321[] = { "Abrir o menu" };
-static const char* const lang_pt_f322[] = { "Abre a p\303\241gina pr\303\263pria da moldura, para a que o jogo ou todos os jogos t\303\252m" };
-static const char* const lang_pt_f323[] = { "Laranja" };
-static const char* const lang_pt_f324[] = { "Cor da moldura externa" };
-static const char* const lang_pt_f325[] = { "Estilo da sobreposi\303\247\303\243o: Personalizado (em /overlays)" };
-static const char* const lang_pt_f326[] = { "Estilo da sobreposi\303\247\303\243o: Gerado" };
-static const char* const lang_pt_f327[] = { "Cores e logo dos overlays" };
-static const char* const lang_pt_f328[] = { "Estilo da sobreposi\303\247\303\243o" };
-static const char* const lang_pt_f329[] = { "Overlays" };
-static const char* const lang_pt_f330[] = { "As sobreposi\303\247\303\265es est\303\243o desligadas" };
-static const char* const lang_pt_f331[] = { "Sobreposi\303\247\303\265es: as duas telas" };
-static const char* const lang_pt_f332[] = { "Sobreposi\303\247\303\265es: tela de baixo" };
-static const char* const lang_pt_f333[] = { "Overlays: N\303\243o" };
-static const char* const lang_pt_f334[] = { "Sobreposi\303\247\303\265es: tela de cima" };
-static const char* const lang_pt_f335[] = { "PM" };
-static const char* const lang_pt_f336[] = { "PSX L2" };
-static const char* const lang_pt_f337[] = { "PSX R2" };
-static const char* const lang_pt_f338[] = { "Patch n\303\243o aplicado: %s n\303\243o pode ser lido" };
-static const char* const lang_pt_f339[] = { "Patch n\303\243o aplicado: %s \303\251 para outra ROM" };
-static const char* const lang_pt_f340[] = { "Patch aplicado, mas um patch ficou de fora: veja Patches no menu do jogo" };
-static const char* const lang_pt_f341[] = { "Com patch: a segunda tela pode n\303\243o funcionar" };
-static const char* const lang_pt_f342[] = { "Patches" };
-static const char* const lang_pt_f343[] = { "Patches alterados" };
-static const char* const lang_pt_f344[] = { "Patches alterados desde que o jogo iniciou" };
-static const char* const lang_pt_f345[] = { "Patches alterados: continuando de onde voc\303\252 estava" };
-static const char* const lang_pt_f346[] = { "Padr\303\243o" };
-static const char* const lang_pt_f347[] = { "Intensidade do padr\303\243o" };
-static const char* const lang_pt_f348[] = { "Pausado" };
-static const char* const lang_pt_f349[] = { "Desempenho" };
-static const char* const lang_pt_f350[] = { "Desempenho: deixar o sistema decidir" };
-static const char* const lang_pt_f351[] = { "Desempenho: M\303\241x." };
-static const char* const lang_pt_f352[] = { "Rosa" };
-static const char* const lang_pt_f353[] = { "Fixada: a barra fica vis\303\255vel." };
-static const char* const lang_pt_f354[] = { "Pixel perfeito" };
-static const char* const lang_pt_f355[] = { "Simples" };
-static const char* const lang_pt_f356[] = { "Jogar" };
-static const char* const lang_pt_f357[] = { "Pasta do PlayStation" };
-static const char* const lang_pt_f358[] = { "Jogando sem conquistas desta vez" };
-static const char* const lang_pt_f359[] = { "Preparando o jogo..." };
-static const char* const lang_pt_f360[] = { "Pressione %s" };
-static const char* const lang_pt_f361[] = { "Pressione A ou toque para fechar" };
-static const char* const lang_pt_f362[] = { "Pressione A para fechar" };
-static const char* const lang_pt_f363[] = { "Pressione um bot\303\243o" };
-static const char* const lang_pt_f364[] = { "Roxo" };
-static const char* const lang_pt_f365[] = { "Empurre o anal\303\263gico: bot\303\265es n\303\243o valem para este." };
-static const char* const lang_pt_f366[] = { "Coloque arquivos .ips, .ups, .bps ou .xdelta em %s" };
-static const char* const lang_pt_f367[] = { "Carregamento r\303\241pido de estado" };
-static const char* const lang_pt_f368[] = { "Salvamento r\303\241pido de estado" };
-static const char* const lang_pt_f369[] = { "Sair" };
-static const char* const lang_pt_f370[] = { "Bot\303\243o R1" };
-static const char* const lang_pt_f371[] = { "Bot\303\243o R2" };
-static const char* const lang_pt_f372[] = { "O RetroAchievements est\303\241 desativado" };
-static const char* const lang_pt_f373[] = { "Aumente se o som estiver estalando." };
-static const char* const lang_pt_f374[] = { "Vermelho" };
-static const char* const lang_pt_f375[] = { "Listras vermelhas, verdes e azuis, suaves: para telas escuras" };
-static const char* const lang_pt_f376[] = { "Listras vermelhas, verdes e azuis, fortes: para telas brilhantes" };
-static const char* const lang_pt_f377[] = { "Redefinir" };
-static const char* const lang_pt_f378[] = { "Redefinir molduras" };
-static const char* const lang_pt_f379[] = { "Redefinir as configura\303\247\303\265es para o padr\303\243o" };
-static const char* const lang_pt_f380[] = { "Reiniciar" };
-static const char* const lang_pt_f381[] = { "Reiniciar o jogo" };
-static const char* const lang_pt_f382[] = { "Reinicie a partir da linha de cima para jogar com ele (ou ele \303\251 usado a partir da pr\303\263xima inicializa\303\247\303\243o)" };
-static const char* const lang_pt_f383[] = { "Reinicie a partir da linha de cima para jogar com esta ordem" };
-static const char* const lang_pt_f384[] = { "Continuar" };
-static const char* const lang_pt_f385[] = { "Retomado. Toque ou HOME para o menu" };
-static const char* const lang_pt_f386[] = { "RetroAchievements couldn't start" };
-static const char* const lang_pt_f387[] = { "O RetroAchievements n\303\243o conseguiu iniciar" };
-static const char* const lang_pt_f388[] = { "O RetroAchievements n\303\243o permite jogos com patch" };
-static const char* const lang_pt_f389[] = { "RetroAchievements: N\303\243o" };
-static const char* const lang_pt_f390[] = { "RetroAchievements: entrar" };
-static const char* const lang_pt_f391[] = { "RetroAchievements: sair" };
-static const char* const lang_pt_f392[] = { "RetroAchievements: entrando..." };
-static const char* const lang_pt_f393[] = { "Pasta de estados do RetroArch" };
-static const char* const lang_pt_f394[] = { "As configura\303\247\303\265es do RetroArch n\303\243o foram encontradas aqui: escolha a pasta onde ele guarda seus estados." };
-static const char* const lang_pt_f395[] = { "As configura\303\247\303\265es do RetroArch n\303\243o foram encontradas, ent\303\243o os slots 0-9 e o estado autom\303\241tico voltam a ser do pr\303\263prio RetroDS." };
-static const char* const lang_pt_f396[] = { "A pasta de estados do RetroArch voltou a ser encontrada pelas configura\303\247\303\265es dele: %s." };
-static const char* const lang_pt_f397[] = { "Logo do RetroDS: Ocultar" };
-static const char* const lang_pt_f398[] = { "Logo do RetroDS: Mostrar" };
-static const char* const lang_pt_f399[] = { "Configura\303\247\303\265es do RetroDS" };
-static const char* const lang_pt_f400[] = { "O RetroDS n\303\243o consegue salvar arquivos ali: permita a ele o acesso a todos os arquivos nas configura\303\247\303\265es do Android, ou escolha outra pasta." };
-static const char* const lang_pt_f401[] = { "O RetroDS desenha a segunda tela deste jogo sob medida" };
-static const char* const lang_pt_f402[] = { "RetroDS no ES-DE: N\303\243o" };
-static const char* const lang_pt_f403[] = { "RetroDS no ES-DE: Sim" };
-static const char* const lang_pt_f404[] = { "O RetroDS agora \303\251 o emulador do ES-DE para jogos de Game Boy Advance. Saia do ES-DE e abra-o de novo para ver." };
-static const char* const lang_pt_f405[] = { "O RetroDS saiu da lista de emuladores do ES-DE. Saia do ES-DE e abra-o de novo para ver." };
-static const char* const lang_pt_f406[] = { "O RetroDS v%s foi lan\303\247ado (esta \303\251 a v%s). Escolha Atualizar agora para baix\303\241-lo (%.1f MB) e instal\303\241-lo: o Android pede confirma\303\247\303\243o. Seus jogos, saves, estados e configura\303\247\303\265es s\303\243o mantidos." };
-static const char* const lang_pt_f407[] = { "O RetroDS v%s foi lan\303\247ado (esta \303\251 a v%s). Escolha Atualizar agora para baix\303\241-lo (%.1f MB) e reiniciar nele; seus jogos, saves, estados e configura\303\247\303\265es s\303\243o mantidos." };
-static const char* const lang_pt_f408[] = { "Os arquivos do RetroDS j\303\241 est\303\243o l\303\241." };
-static const char* const lang_pt_f409[] = { "Os arquivos do RetroDS ir\303\243o para %s na pr\303\263xima vez que ele iniciar: feche o RetroDS e abra-o de novo." };
-static const char* const lang_pt_f410[] = { "Os arquivos pr\303\263prios do RetroDS (estados, configura\303\247\303\265es, cheats, overlays) est\303\243o em %s e v\303\243o para %s na pr\303\263xima inicializa\303\247\303\243o." };
-static const char* const lang_pt_f411[] = { "Os arquivos pr\303\263prios do RetroDS (estados, configura\303\247\303\265es, cheats, overlays) est\303\243o em %s." };
-static const char* const lang_pt_f412[] = { "Retroceder" };
-static const char* const lang_pt_f413[] = { "Dura\303\247\303\243o do retrocesso" };
-static const char* const lang_pt_f414[] = { "Retroceder, avan\303\247o r\303\241pido" };
-static const char* const lang_pt_f415[] = { "Retroceder: N\303\243o" };
-static const char* const lang_pt_f416[] = { "Retroceder: Sim" };
-static const char* const lang_pt_f417[] = { "Retrocedendo..." };
-static const char* const lang_pt_f418[] = { "Direita" };
-static const char* const lang_pt_f419[] = { "Bot\303\243o da direita" };
-static const char* const lang_pt_f420[] = { "Romhack: %s%s" };
-static const char* const lang_pt_f421[] = { "Romhack: %s%s, n\303\243o testado" };
-static const char* const lang_pt_f422[] = { "Rota\303\247\303\243o: autom\303\241tica" };
-static const char* const lang_pt_f423[] = { "Rota\303\247\303\243o: paisagem" };
-static const char* const lang_pt_f424[] = { "Rota\303\247\303\243o: retrato" };
-static const char* const lang_pt_f425[] = { "Roda na taxa da tela: sem pequenos engasgos regulares." };
-static const char* const lang_pt_f426[] = { "Medidor de corrida" };
-static const char* const lang_pt_f427[] = { "SNES" };
-static const char* const lang_pt_f428[] = { "SNES A / PSX \342\227\213" };
-static const char* const lang_pt_f429[] = { "SNES B / PSX \342\234\225" };
-static const char* const lang_pt_f430[] = { "SNES L / PSX L1" };
-static const char* const lang_pt_f431[] = { "SNES R / PSX R1" };
-static const char* const lang_pt_f432[] = { "SNES X / PSX \342\226\263" };
-static const char* const lang_pt_f433[] = { "SNES Y / PSX \342\226\241" };
-static const char* const lang_pt_f434[] = { "De volta igual a todos os jogos" };
-static const char* const lang_pt_f435[] = { "Salvar (B)" };
-static const char* const lang_pt_f436[] = { "Salvar clipe" };
-static const char* const lang_pt_f437[] = { "\"Salvar clipe\" guarda este tanto do que voc\303\252 acabou de jogar, as duas telas e o som, em Pictures/RetroDS." };
-static const char* const lang_pt_f438[] = { "Salvar estado" };
-static const char* const lang_pt_f439[] = { "Salvar estado %d" };
-static const char* const lang_pt_f440[] = { "Estados: pr\303\263prios do RetroDS" };
-static const char* const lang_pt_f441[] = { "Estados: compartilhados com o RetroArch" };
-static const char* const lang_pt_f442[] = { "Falha ao salvar" };
-static const char* const lang_pt_f443[] = { "Falha ao salvar." };
-static const char* const lang_pt_f444[] = { "Arquivos de save: .sav" };
-static const char* const lang_pt_f445[] = { "Arquivos de save: .srm (do RetroArch)" };
-static const char* const lang_pt_f446[] = { "Salvar ao sair: N\303\243o" };
-static const char* const lang_pt_f447[] = { "Salvar ao sair: Sim" };
-static const char* const lang_pt_f448[] = { "Salvar ao sair" };
-static const char* const lang_pt_f449[] = { "Salvo por outro emulador: n\303\243o pode ser carregado" };
-static const char* const lang_pt_f450[] = { "Salvo para todos os jogos" };
-static const char* const lang_pt_f451[] = { "Salvo para este jogo" };
-static const char* const lang_pt_f452[] = { "Salvo para quando um patch est\303\241 ativado" };
-static const char* const lang_pt_f453[] = { "Os saves ficar\303\243o ao lado dos jogos." };
-static const char* const lang_pt_f454[] = { "Os saves ficar\303\243o l\303\241." };
-static const char* const lang_pt_f455[] = { "Salvando o clipe..." };
-static const char* const lang_pt_f456[] = { "Escala: 4:3" };
-static const char* const lang_pt_f457[] = { "Escala: pixel perfeito" };
-static const char* const lang_pt_f458[] = { "Linhas de varredura" };
-static const char* const lang_pt_f459[] = { "Captura de tela exclu\303\255da" };
-static const char* const lang_pt_f460[] = { "Falha na captura de tela" };
-static const char* const lang_pt_f461[] = { "Captura de tela salva" };
-static const char* const lang_pt_f462[] = { "Mar" };
-static const char* const lang_pt_f463[] = { "Fundo da segunda tela" };
-static const char* const lang_pt_f464[] = { "Pain\303\251is da segunda tela" };
-static const char* const lang_pt_f465[] = { "Escala da segunda tela" };
-static const char* const lang_pt_f466[] = { "Select" };
-static const char* const lang_pt_f467[] = { "Select ou Start ainda chegam ao jogo quando tocados sozinhos, L3 ainda abre o menu" };
-static const char* const lang_pt_f468[] = { "set" };
-static const char* const lang_pt_f469[] = { "Save de bateria separado" };
-static const char* const lang_pt_f470[] = { "Estados separados" };
-static const char* const lang_pt_f471[] = { "Definido por ora, mas n\303\243o foi poss\303\255vel gravar %s." };
-static const char* const lang_pt_f472[] = { "Definir no m\303\241ximo" };
-static const char* const lang_pt_f473[] = { "Define os atalhos: o bot\303\243o de atalho segurado com outro." };
-static const char* const lang_pt_f474[] = { "Define o que cada bot\303\243o deste dispositivo faz." };
-static const char* const lang_pt_f475[] = { "Configura\303\247\303\265es" };
-static const char* const lang_pt_f476[] = { "As configura\303\247\303\265es voltaram ao padr\303\243o." };
-static const char* const lang_pt_f477[] = { "Shader" };
+static const char* const lang_pt_f290[] = { "Novo" };
+static const char* const lang_pt_f291[] = { "Nenhum estado do RetroArch aqui" };
+static const char* const lang_pt_f292[] = { "Nenhuma conquista para esta ROM (MD5 %s)" };
+static const char* const lang_pt_f293[] = { "Nenhum cheat encontrado (veja Cheats na wiki)" };
+static const char* const lang_pt_f294[] = { "Ainda n\303\243o h\303\241 clipe para salvar" };
+static const char* const lang_pt_f295[] = { "Nenhum controle encontrado" };
+static const char* const lang_pt_f296[] = { "Nenhuma pasta escolhida." };
+static const char* const lang_pt_f297[] = { "Nenhuma pasta nesta" };
+static const char* const lang_pt_f298[] = { "Nenhum jogo tem configura\303\247\303\265es pr\303\263prias." };
+static const char* const lang_pt_f299[] = { "Nenhum jogo encontrado" };
+static const char* const lang_pt_f300[] = { "Ainda n\303\243o h\303\241 patches aqui" };
+static const char* const lang_pt_f301[] = { "Nenhum estado r\303\241pido salvo ainda." };
+static const char* const lang_pt_f302[] = { "Nenhum jogo compat\303\255vel encontrado" };
+static const char* const lang_pt_f303[] = { "Nenhum" };
+static const char* const lang_pt_f304[] = { "N\303\243o est\303\241 mais na pasta: fica de fora" };
+static const char* const lang_pt_f305[] = { "N\303\243o retomado: o estado autom\303\241tico do RetroArch \303\251 de outro dos seus n\303\272cleos SNES. Para compartilhar estados, defina o n\303\272cleo SNES do RetroArch como bsnes." };
+static const char* const lang_pt_f306[] = { "Nada" };
+static const char* const lang_pt_f307[] = { "Nada mapeado" };
+static const char* const lang_pt_f308[] = { "Nada salvo no slot %d ainda" };
+static const char* const lang_pt_f309[] = { "Nada a relatar ainda." };
+static const char* const lang_pt_f310[] = { "nov" };
+static const char* const lang_pt_f311[] = { "Agora" };
+static const char* const lang_pt_f312[] = { "OK" };
+static const char* const lang_pt_f313[] = { "out" };
+static const char* const lang_pt_f314[] = { "N\303\243o" };
+static const char* const lang_pt_f315[] = { "Desativado enquanto um patch est\303\241 ativado" };
+static const char* const lang_pt_f316[] = { "N\303\243o: o anal\303\263gico esquerdo n\303\243o faz nada nos jogos." };
+static const char* const lang_pt_f317[] = { "Offline" };
+static const char* const lang_pt_f318[] = { "Sim" };
+static const char* const lang_pt_f319[] = { "S\303\263 os patches ativados t\303\252m ordem, e este \303\251 o \303\272nico" };
+static const char* const lang_pt_f320[] = { "Abrir o menu" };
+static const char* const lang_pt_f321[] = { "Abre a p\303\241gina pr\303\263pria da moldura, para a que o jogo ou todos os jogos t\303\252m" };
+static const char* const lang_pt_f322[] = { "Laranja" };
+static const char* const lang_pt_f323[] = { "Cor da moldura externa" };
+static const char* const lang_pt_f324[] = { "Estilo da sobreposi\303\247\303\243o: Personalizado (em /overlays)" };
+static const char* const lang_pt_f325[] = { "Estilo da sobreposi\303\247\303\243o: Gerado" };
+static const char* const lang_pt_f326[] = { "Cores e logo dos overlays" };
+static const char* const lang_pt_f327[] = { "Estilo da sobreposi\303\247\303\243o" };
+static const char* const lang_pt_f328[] = { "Overlays" };
+static const char* const lang_pt_f329[] = { "As sobreposi\303\247\303\265es est\303\243o desligadas" };
+static const char* const lang_pt_f330[] = { "Sobreposi\303\247\303\265es: as duas telas" };
+static const char* const lang_pt_f331[] = { "Sobreposi\303\247\303\265es: tela de baixo" };
+static const char* const lang_pt_f332[] = { "Overlays: N\303\243o" };
+static const char* const lang_pt_f333[] = { "Sobreposi\303\247\303\265es: tela de cima" };
+static const char* const lang_pt_f334[] = { "PM" };
+static const char* const lang_pt_f335[] = { "PSX L2" };
+static const char* const lang_pt_f336[] = { "PSX R2" };
+static const char* const lang_pt_f337[] = { "Patch n\303\243o aplicado: %s n\303\243o pode ser lido" };
+static const char* const lang_pt_f338[] = { "Patch n\303\243o aplicado: %s \303\251 para outra ROM" };
+static const char* const lang_pt_f339[] = { "Patch aplicado, mas um patch ficou de fora: veja Patches no menu do jogo" };
+static const char* const lang_pt_f340[] = { "Com patch: a segunda tela pode n\303\243o funcionar" };
+static const char* const lang_pt_f341[] = { "Patches" };
+static const char* const lang_pt_f342[] = { "Patches alterados" };
+static const char* const lang_pt_f343[] = { "Patches alterados desde que o jogo iniciou" };
+static const char* const lang_pt_f344[] = { "Patches alterados: continuando de onde voc\303\252 estava" };
+static const char* const lang_pt_f345[] = { "Padr\303\243o" };
+static const char* const lang_pt_f346[] = { "Intensidade do padr\303\243o" };
+static const char* const lang_pt_f347[] = { "Pausado" };
+static const char* const lang_pt_f348[] = { "Desempenho" };
+static const char* const lang_pt_f349[] = { "Desempenho: deixar o sistema decidir" };
+static const char* const lang_pt_f350[] = { "Desempenho: M\303\241x." };
+static const char* const lang_pt_f351[] = { "Rosa" };
+static const char* const lang_pt_f352[] = { "Fixada: a barra fica vis\303\255vel." };
+static const char* const lang_pt_f353[] = { "Pixel perfeito" };
+static const char* const lang_pt_f354[] = { "Simples" };
+static const char* const lang_pt_f355[] = { "Jogar" };
+static const char* const lang_pt_f356[] = { "Pasta do PlayStation" };
+static const char* const lang_pt_f357[] = { "Jogando sem conquistas desta vez" };
+static const char* const lang_pt_f358[] = { "Preparando o jogo..." };
+static const char* const lang_pt_f359[] = { "Pressione %s" };
+static const char* const lang_pt_f360[] = { "Pressione A ou toque para fechar" };
+static const char* const lang_pt_f361[] = { "Pressione A para fechar" };
+static const char* const lang_pt_f362[] = { "Pressione um bot\303\243o" };
+static const char* const lang_pt_f363[] = { "Roxo" };
+static const char* const lang_pt_f364[] = { "Empurre o anal\303\263gico: bot\303\265es n\303\243o valem para este." };
+static const char* const lang_pt_f365[] = { "Coloque arquivos .ips, .ups, .bps ou .xdelta em %s" };
+static const char* const lang_pt_f366[] = { "Carregamento r\303\241pido de estado" };
+static const char* const lang_pt_f367[] = { "Salvamento r\303\241pido de estado" };
+static const char* const lang_pt_f368[] = { "Sair" };
+static const char* const lang_pt_f369[] = { "Bot\303\243o R1" };
+static const char* const lang_pt_f370[] = { "Bot\303\243o R2" };
+static const char* const lang_pt_f371[] = { "O RetroAchievements est\303\241 desativado" };
+static const char* const lang_pt_f372[] = { "Aumente se o som estiver estalando." };
+static const char* const lang_pt_f373[] = { "Vermelho" };
+static const char* const lang_pt_f374[] = { "Listras vermelhas, verdes e azuis, suaves: para telas escuras" };
+static const char* const lang_pt_f375[] = { "Listras vermelhas, verdes e azuis, fortes: para telas brilhantes" };
+static const char* const lang_pt_f376[] = { "Redefinir" };
+static const char* const lang_pt_f377[] = { "Redefinir molduras" };
+static const char* const lang_pt_f378[] = { "Redefinir as configura\303\247\303\265es para o padr\303\243o" };
+static const char* const lang_pt_f379[] = { "Reiniciar" };
+static const char* const lang_pt_f380[] = { "Reiniciar o jogo" };
+static const char* const lang_pt_f381[] = { "Reinicie a partir da linha de cima para jogar com ele (ou ele \303\251 usado a partir da pr\303\263xima inicializa\303\247\303\243o)" };
+static const char* const lang_pt_f382[] = { "Reinicie a partir da linha de cima para jogar com esta ordem" };
+static const char* const lang_pt_f383[] = { "Continuar" };
+static const char* const lang_pt_f384[] = { "Retomado. Toque ou HOME para o menu" };
+static const char* const lang_pt_f385[] = { "RetroAchievements couldn't start" };
+static const char* const lang_pt_f386[] = { "O RetroAchievements n\303\243o conseguiu iniciar" };
+static const char* const lang_pt_f387[] = { "O RetroAchievements n\303\243o permite jogos com patch" };
+static const char* const lang_pt_f388[] = { "RetroAchievements: N\303\243o" };
+static const char* const lang_pt_f389[] = { "RetroAchievements: entrar" };
+static const char* const lang_pt_f390[] = { "RetroAchievements: sair" };
+static const char* const lang_pt_f391[] = { "RetroAchievements: entrando..." };
+static const char* const lang_pt_f392[] = { "Pasta de estados do RetroArch" };
+static const char* const lang_pt_f393[] = { "As configura\303\247\303\265es do RetroArch n\303\243o foram encontradas aqui: escolha a pasta onde ele guarda seus estados." };
+static const char* const lang_pt_f394[] = { "As configura\303\247\303\265es do RetroArch n\303\243o foram encontradas, ent\303\243o os slots 0-9 e o estado autom\303\241tico voltam a ser do pr\303\263prio RetroDS." };
+static const char* const lang_pt_f395[] = { "A pasta de estados do RetroArch voltou a ser encontrada pelas configura\303\247\303\265es dele: %s." };
+static const char* const lang_pt_f396[] = { "Logo do RetroDS: Ocultar" };
+static const char* const lang_pt_f397[] = { "Logo do RetroDS: Mostrar" };
+static const char* const lang_pt_f398[] = { "Configura\303\247\303\265es do RetroDS" };
+static const char* const lang_pt_f399[] = { "O RetroDS n\303\243o consegue salvar arquivos ali: permita a ele o acesso a todos os arquivos nas configura\303\247\303\265es do Android, ou escolha outra pasta." };
+static const char* const lang_pt_f400[] = { "O RetroDS desenha a segunda tela deste jogo sob medida" };
+static const char* const lang_pt_f401[] = { "RetroDS no ES-DE: N\303\243o" };
+static const char* const lang_pt_f402[] = { "RetroDS no ES-DE: Sim" };
+static const char* const lang_pt_f403[] = { "O RetroDS agora \303\251 o emulador do ES-DE para jogos de Game Boy Advance. Saia do ES-DE e abra-o de novo para ver." };
+static const char* const lang_pt_f404[] = { "O RetroDS saiu da lista de emuladores do ES-DE. Saia do ES-DE e abra-o de novo para ver." };
+static const char* const lang_pt_f405[] = { "O RetroDS v%s foi lan\303\247ado (esta \303\251 a v%s). Escolha Atualizar agora para baix\303\241-lo (%.1f MB) e instal\303\241-lo: o Android pede confirma\303\247\303\243o. Seus jogos, saves, estados e configura\303\247\303\265es s\303\243o mantidos." };
+static const char* const lang_pt_f406[] = { "O RetroDS v%s foi lan\303\247ado (esta \303\251 a v%s). Escolha Atualizar agora para baix\303\241-lo (%.1f MB) e reiniciar nele; seus jogos, saves, estados e configura\303\247\303\265es s\303\243o mantidos." };
+static const char* const lang_pt_f407[] = { "Os arquivos do RetroDS j\303\241 est\303\243o l\303\241." };
+static const char* const lang_pt_f408[] = { "Os arquivos do RetroDS ir\303\243o para %s na pr\303\263xima vez que ele iniciar: feche o RetroDS e abra-o de novo." };
+static const char* const lang_pt_f409[] = { "Os arquivos pr\303\263prios do RetroDS (estados, configura\303\247\303\265es, cheats, overlays) est\303\243o em %s e v\303\243o para %s na pr\303\263xima inicializa\303\247\303\243o." };
+static const char* const lang_pt_f410[] = { "Os arquivos pr\303\263prios do RetroDS (estados, configura\303\247\303\265es, cheats, overlays) est\303\243o em %s." };
+static const char* const lang_pt_f411[] = { "Retroceder" };
+static const char* const lang_pt_f412[] = { "Dura\303\247\303\243o do retrocesso" };
+static const char* const lang_pt_f413[] = { "Retroceder, avan\303\247o r\303\241pido" };
+static const char* const lang_pt_f414[] = { "Retroceder: N\303\243o" };
+static const char* const lang_pt_f415[] = { "Retroceder: Sim" };
+static const char* const lang_pt_f416[] = { "Retrocedendo..." };
+static const char* const lang_pt_f417[] = { "Direita" };
+static const char* const lang_pt_f418[] = { "Bot\303\243o da direita" };
+static const char* const lang_pt_f419[] = { "Romhack: %s%s" };
+static const char* const lang_pt_f420[] = { "Romhack: %s%s, n\303\243o testado" };
+static const char* const lang_pt_f421[] = { "Rota\303\247\303\243o: autom\303\241tica" };
+static const char* const lang_pt_f422[] = { "Rota\303\247\303\243o: paisagem" };
+static const char* const lang_pt_f423[] = { "Rota\303\247\303\243o: retrato" };
+static const char* const lang_pt_f424[] = { "Roda na taxa da tela: sem pequenos engasgos regulares." };
+static const char* const lang_pt_f425[] = { "Medidor de corrida" };
+static const char* const lang_pt_f426[] = { "SNES" };
+static const char* const lang_pt_f427[] = { "SNES A / PSX \342\227\213" };
+static const char* const lang_pt_f428[] = { "SNES B / PSX \342\234\225" };
+static const char* const lang_pt_f429[] = { "SNES L / PSX L1" };
+static const char* const lang_pt_f430[] = { "SNES R / PSX R1" };
+static const char* const lang_pt_f431[] = { "SNES X / PSX \342\226\263" };
+static const char* const lang_pt_f432[] = { "SNES Y / PSX \342\226\241" };
+static const char* const lang_pt_f433[] = { "De volta igual a todos os jogos" };
+static const char* const lang_pt_f434[] = { "Salvar (B)" };
+static const char* const lang_pt_f435[] = { "Salvar clipe" };
+static const char* const lang_pt_f436[] = { "\"Salvar clipe\" guarda este tanto do que voc\303\252 acabou de jogar, as duas telas e o som, em Pictures/RetroDS." };
+static const char* const lang_pt_f437[] = { "Salvar estado" };
+static const char* const lang_pt_f438[] = { "Salvar estado %d" };
+static const char* const lang_pt_f439[] = { "Estados: pr\303\263prios do RetroDS" };
+static const char* const lang_pt_f440[] = { "Estados: compartilhados com o RetroArch" };
+static const char* const lang_pt_f441[] = { "Falha ao salvar" };
+static const char* const lang_pt_f442[] = { "Falha ao salvar." };
+static const char* const lang_pt_f443[] = { "Arquivos de save: .sav" };
+static const char* const lang_pt_f444[] = { "Arquivos de save: .srm (do RetroArch)" };
+static const char* const lang_pt_f445[] = { "Salvar ao sair: N\303\243o" };
+static const char* const lang_pt_f446[] = { "Salvar ao sair: Sim" };
+static const char* const lang_pt_f447[] = { "Salvar ao sair" };
+static const char* const lang_pt_f448[] = { "Salvo por outro emulador: n\303\243o pode ser carregado" };
+static const char* const lang_pt_f449[] = { "Salvo para todos os jogos" };
+static const char* const lang_pt_f450[] = { "Salvo para este jogo" };
+static const char* const lang_pt_f451[] = { "Salvo para quando um patch est\303\241 ativado" };
+static const char* const lang_pt_f452[] = { "Os saves ficar\303\243o ao lado dos jogos." };
+static const char* const lang_pt_f453[] = { "Os saves ficar\303\243o l\303\241." };
+static const char* const lang_pt_f454[] = { "Salvando o clipe..." };
+static const char* const lang_pt_f455[] = { "Escala: 4:3" };
+static const char* const lang_pt_f456[] = { "Escala: pixel perfeito" };
+static const char* const lang_pt_f457[] = { "Linhas de varredura" };
+static const char* const lang_pt_f458[] = { "Captura de tela exclu\303\255da" };
+static const char* const lang_pt_f459[] = { "Falha na captura de tela" };
+static const char* const lang_pt_f460[] = { "Captura de tela salva" };
+static const char* const lang_pt_f461[] = { "Mar" };
+static const char* const lang_pt_f462[] = { "Fundo da segunda tela" };
+static const char* const lang_pt_f463[] = { "Pain\303\251is da segunda tela" };
+static const char* const lang_pt_f464[] = { "Escala da segunda tela" };
+static const char* const lang_pt_f465[] = { "Select" };
+static const char* const lang_pt_f466[] = { "Select ou Start ainda chegam ao jogo quando tocados sozinhos, L3 ainda abre o menu" };
+static const char* const lang_pt_f467[] = { "set" };
+static const char* const lang_pt_f468[] = { "Save de bateria separado" };
+static const char* const lang_pt_f469[] = { "Estados separados" };
+static const char* const lang_pt_f470[] = { "Definido por ora, mas n\303\243o foi poss\303\255vel gravar %s." };
+static const char* const lang_pt_f471[] = { "Definir no m\303\241ximo" };
+static const char* const lang_pt_f472[] = { "Define os atalhos: o bot\303\243o de atalho segurado com outro." };
+static const char* const lang_pt_f473[] = { "Define o que cada bot\303\243o deste dispositivo faz." };
+static const char* const lang_pt_f474[] = { "Configura\303\247\303\265es" };
+static const char* const lang_pt_f475[] = { "As configura\303\247\303\265es voltaram ao padr\303\243o." };
+static const char* const lang_pt_f476[] = { "Shader" };
+static const char* const lang_pt_f477[] = { "Shader, sobreposi\303\247\303\265es, tema, cor" };
 static const char* const lang_pt_f478[] = { "Shader: grade LCD" };
 static const char* const lang_pt_f479[] = { "Shader: N\303\243o" };
 static const char* const lang_pt_f480[] = { "Shader: linhas de varredura" };
@@ -8838,194 +8838,194 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Modified ROM: the second screen may not work", lang_pt_f287, 1 },
 	{ "Move", lang_pt_f288, 1 },
 	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_pt_f289, 1 },
-	{ "Names, saving, logos", lang_pt_f290, 1 },
-	{ "New", lang_pt_f291, 1 },
-	{ "No RetroArch states here", lang_pt_f292, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_pt_f293, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_pt_f294, 1 },
-	{ "No clip to save yet", lang_pt_f295, 1 },
-	{ "No controller found", lang_pt_f296, 1 },
-	{ "No folder chosen.", lang_pt_f297, 1 },
-	{ "No folders in this one", lang_pt_f298, 1 },
-	{ "No game has settings of its own.", lang_pt_f299, 1 },
-	{ "No games found", lang_pt_f300, 1 },
-	{ "No patches here yet", lang_pt_f301, 1 },
-	{ "No quick state saved yet.", lang_pt_f302, 1 },
-	{ "No supported games found", lang_pt_f303, 1 },
-	{ "None", lang_pt_f304, 1 },
-	{ "Not in the folder any more: it's left out", lang_pt_f305, 1 },
-	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_pt_f306, 1 },
-	{ "Nothing", lang_pt_f307, 1 },
-	{ "Nothing mapped", lang_pt_f308, 1 },
-	{ "Nothing saved in slot %d yet", lang_pt_f309, 1 },
-	{ "Nothing to report yet.", lang_pt_f310, 1 },
-	{ "Nov", lang_pt_f311, 1 },
-	{ "Now", lang_pt_f312, 1 },
-	{ "OK", lang_pt_f313, 1 },
-	{ "Oct", lang_pt_f314, 1 },
-	{ "Off", lang_pt_f315, 1 },
-	{ "Off while a patch is on", lang_pt_f316, 1 },
-	{ "Off: the left stick does nothing in games.", lang_pt_f317, 1 },
-	{ "Offline", lang_pt_f318, 1 },
-	{ "On", lang_pt_f319, 1 },
-	{ "Only patches that are on have an order, and this is the only one", lang_pt_f320, 1 },
-	{ "Open the menu", lang_pt_f321, 1 },
-	{ "Opens the bezel's own page, for whichever the game or all games have", lang_pt_f322, 1 },
-	{ "Orange", lang_pt_f323, 1 },
-	{ "Outer Bezel Color", lang_pt_f324, 1 },
-	{ "Overlay Style: Custom (in /overlays)", lang_pt_f325, 1 },
-	{ "Overlay Style: Generated", lang_pt_f326, 1 },
-	{ "Overlay colors and logo", lang_pt_f327, 1 },
-	{ "Overlay style", lang_pt_f328, 1 },
-	{ "Overlays", lang_pt_f329, 1 },
-	{ "Overlays are off", lang_pt_f330, 1 },
-	{ "Overlays: Both Screens", lang_pt_f331, 1 },
-	{ "Overlays: Bottom Screen", lang_pt_f332, 1 },
-	{ "Overlays: Off", lang_pt_f333, 1 },
-	{ "Overlays: Top Screen", lang_pt_f334, 1 },
-	{ "PM", lang_pt_f335, 1 },
-	{ "PSX L2", lang_pt_f336, 1 },
-	{ "PSX R2", lang_pt_f337, 1 },
-	{ "Patch not applied: %s can't be read", lang_pt_f338, 1 },
-	{ "Patch not applied: %s is for another ROM", lang_pt_f339, 1 },
-	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_pt_f340, 1 },
-	{ "Patched: the second screen may not work", lang_pt_f341, 1 },
-	{ "Patches", lang_pt_f342, 1 },
-	{ "Patches changed", lang_pt_f343, 1 },
-	{ "Patches changed since the game started", lang_pt_f344, 1 },
-	{ "Patches changed: carrying on from where you were", lang_pt_f345, 1 },
-	{ "Pattern", lang_pt_f346, 1 },
-	{ "Pattern strength", lang_pt_f347, 1 },
-	{ "Paused", lang_pt_f348, 1 },
-	{ "Performance", lang_pt_f349, 1 },
-	{ "Performance: Let the System Decide", lang_pt_f350, 1 },
-	{ "Performance: Set to Max", lang_pt_f351, 1 },
-	{ "Pink", lang_pt_f352, 1 },
-	{ "Pinned: the bar stays up.", lang_pt_f353, 1 },
-	{ "Pixel Perfect", lang_pt_f354, 1 },
-	{ "Plain", lang_pt_f355, 1 },
-	{ "Play", lang_pt_f356, 1 },
-	{ "PlayStation folder", lang_pt_f357, 1 },
-	{ "Playing without achievements this time", lang_pt_f358, 1 },
-	{ "Preparing the game...", lang_pt_f359, 1 },
-	{ "Press %s", lang_pt_f360, 1 },
-	{ "Press A or tap to close", lang_pt_f361, 1 },
-	{ "Press A to close", lang_pt_f362, 1 },
-	{ "Press a button", lang_pt_f363, 1 },
-	{ "Purple", lang_pt_f364, 1 },
-	{ "Push the stick: buttons don't count for this one.", lang_pt_f365, 1 },
-	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_pt_f366, 1 },
-	{ "Quick load state", lang_pt_f367, 1 },
-	{ "Quick save state", lang_pt_f368, 1 },
-	{ "Quit", lang_pt_f369, 1 },
-	{ "R1 button", lang_pt_f370, 1 },
-	{ "R2 button", lang_pt_f371, 1 },
-	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_pt_f372, 1 },
-	{ "Raise it if the sound crackles.", lang_pt_f373, 1 },
-	{ "Red", lang_pt_f374, 1 },
-	{ "Red, green and blue stripes, gentle: for dim screens", lang_pt_f375, 1 },
-	{ "Red, green and blue stripes, strong: for bright screens", lang_pt_f376, 1 },
-	{ "Reset", lang_pt_f377, 1 },
-	{ "Reset Bezels", lang_pt_f378, 1 },
-	{ "Reset settings to defaults", lang_pt_f379, 1 },
-	{ "Restart", lang_pt_f380, 1 },
-	{ "Restart Game", lang_pt_f381, 1 },
-	{ "Restart from the top row to play with it (or it's used from the next start)", lang_pt_f382, 1 },
-	{ "Restart from the top row to play with this order", lang_pt_f383, 1 },
-	{ "Resume", lang_pt_f384, 1 },
-	{ "Resumed. Tap or HOME for the menu", lang_pt_f385, 1 },
-	{ "RetroAchievements couldn't start", lang_pt_f386, 1 },
-	{ "RetroAchievements doesn't allow patched games", lang_pt_f387, 1 },
-	{ "RetroAchievements is off", lang_pt_f388, 1 },
-	{ "RetroAchievements: Off", lang_pt_f389, 1 },
-	{ "RetroAchievements: Sign In", lang_pt_f390, 1 },
-	{ "RetroAchievements: Sign Out", lang_pt_f391, 1 },
-	{ "RetroAchievements: Signing In...", lang_pt_f392, 1 },
-	{ "RetroArch's State Folder", lang_pt_f393, 1 },
-	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_pt_f394, 1 },
-	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_pt_f395, 1 },
-	{ "RetroArch's state folder is found from its settings again: %s.", lang_pt_f396, 1 },
-	{ "RetroDS Logo: Hide", lang_pt_f397, 1 },
-	{ "RetroDS Logo: Show", lang_pt_f398, 1 },
-	{ "RetroDS Settings", lang_pt_f399, 1 },
-	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_pt_f400, 1 },
-	{ "RetroDS draws this game's second screen to fit", lang_pt_f401, 1 },
-	{ "RetroDS in ES-DE: Off", lang_pt_f402, 1 },
-	{ "RetroDS in ES-DE: On", lang_pt_f403, 1 },
-	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_pt_f404, 1 },
-	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_pt_f405, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_pt_f406, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_pt_f407, 1 },
-	{ "RetroDS's files are kept there already.", lang_pt_f408, 1 },
-	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_pt_f409, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_pt_f410, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_pt_f411, 1 },
-	{ "Rewind", lang_pt_f412, 1 },
-	{ "Rewind length", lang_pt_f413, 1 },
-	{ "Rewind, fast forward", lang_pt_f414, 1 },
-	{ "Rewind: Off", lang_pt_f415, 1 },
-	{ "Rewind: On", lang_pt_f416, 1 },
-	{ "Rewinding...", lang_pt_f417, 1 },
-	{ "Right", lang_pt_f418, 1 },
-	{ "Right button", lang_pt_f419, 1 },
-	{ "Romhack: %s%s", lang_pt_f420, 1 },
-	{ "Romhack: %s%s, untested", lang_pt_f421, 1 },
-	{ "Rotation: Auto", lang_pt_f422, 1 },
-	{ "Rotation: Landscape", lang_pt_f423, 1 },
-	{ "Rotation: Portrait", lang_pt_f424, 1 },
-	{ "Run at the display's rate: no small regular stutter.", lang_pt_f425, 1 },
-	{ "Run meter", lang_pt_f426, 1 },
-	{ "SNES", lang_pt_f427, 1 },
-	{ "SNES A / PSX \342\227\213", lang_pt_f428, 1 },
-	{ "SNES B / PSX \342\234\225", lang_pt_f429, 1 },
-	{ "SNES L / PSX L1", lang_pt_f430, 1 },
-	{ "SNES R / PSX R1", lang_pt_f431, 1 },
-	{ "SNES X / PSX \342\226\263", lang_pt_f432, 1 },
-	{ "SNES Y / PSX \342\226\241", lang_pt_f433, 1 },
-	{ "Same as all games again", lang_pt_f434, 1 },
-	{ "Save (B)", lang_pt_f435, 1 },
-	{ "Save Clip", lang_pt_f436, 1 },
-	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_pt_f437, 1 },
-	{ "Save State", lang_pt_f438, 1 },
-	{ "Save State %d", lang_pt_f439, 1 },
-	{ "Save States: RetroDS's Own", lang_pt_f440, 1 },
-	{ "Save States: Shared with RetroArch", lang_pt_f441, 1 },
-	{ "Save failed", lang_pt_f442, 1 },
-	{ "Save failed.", lang_pt_f443, 1 },
-	{ "Save files: .sav", lang_pt_f444, 1 },
-	{ "Save files: .srm (RetroArch's)", lang_pt_f445, 1 },
-	{ "Save on Quit: Off", lang_pt_f446, 1 },
-	{ "Save on Quit: On", lang_pt_f447, 1 },
-	{ "Save on quit", lang_pt_f448, 1 },
-	{ "Saved by another emulator: can't load it", lang_pt_f449, 1 },
-	{ "Saved for all games", lang_pt_f450, 1 },
-	{ "Saved for this game", lang_pt_f451, 1 },
-	{ "Saved for when a patch is on", lang_pt_f452, 1 },
-	{ "Saves will be kept next to the games.", lang_pt_f453, 1 },
-	{ "Saves will be kept there.", lang_pt_f454, 1 },
-	{ "Saving the clip...", lang_pt_f455, 1 },
-	{ "Scale: 4:3", lang_pt_f456, 1 },
-	{ "Scale: Pixel Perfect", lang_pt_f457, 1 },
-	{ "Scanlines", lang_pt_f458, 1 },
-	{ "Screenshot deleted", lang_pt_f459, 1 },
-	{ "Screenshot failed", lang_pt_f460, 1 },
-	{ "Screenshot saved", lang_pt_f461, 1 },
-	{ "Sea", lang_pt_f462, 1 },
-	{ "Second screen backdrop", lang_pt_f463, 1 },
-	{ "Second screen panels", lang_pt_f464, 1 },
-	{ "Second screen scale", lang_pt_f465, 1 },
-	{ "Select", lang_pt_f466, 1 },
-	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_pt_f467, 1 },
-	{ "Sep", lang_pt_f468, 1 },
-	{ "Separate battery save", lang_pt_f469, 1 },
-	{ "Separate save states", lang_pt_f470, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_pt_f471, 1 },
-	{ "Set to Max", lang_pt_f472, 1 },
-	{ "Sets the shortcuts: the hotkey button held with another.", lang_pt_f473, 1 },
-	{ "Sets which of this device's buttons does what.", lang_pt_f474, 1 },
-	{ "Settings", lang_pt_f475, 1 },
-	{ "Settings are back to their defaults.", lang_pt_f476, 1 },
-	{ "Shader", lang_pt_f477, 1 },
+	{ "New", lang_pt_f290, 1 },
+	{ "No RetroArch states here", lang_pt_f291, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_pt_f292, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_pt_f293, 1 },
+	{ "No clip to save yet", lang_pt_f294, 1 },
+	{ "No controller found", lang_pt_f295, 1 },
+	{ "No folder chosen.", lang_pt_f296, 1 },
+	{ "No folders in this one", lang_pt_f297, 1 },
+	{ "No game has settings of its own.", lang_pt_f298, 1 },
+	{ "No games found", lang_pt_f299, 1 },
+	{ "No patches here yet", lang_pt_f300, 1 },
+	{ "No quick state saved yet.", lang_pt_f301, 1 },
+	{ "No supported games found", lang_pt_f302, 1 },
+	{ "None", lang_pt_f303, 1 },
+	{ "Not in the folder any more: it's left out", lang_pt_f304, 1 },
+	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_pt_f305, 1 },
+	{ "Nothing", lang_pt_f306, 1 },
+	{ "Nothing mapped", lang_pt_f307, 1 },
+	{ "Nothing saved in slot %d yet", lang_pt_f308, 1 },
+	{ "Nothing to report yet.", lang_pt_f309, 1 },
+	{ "Nov", lang_pt_f310, 1 },
+	{ "Now", lang_pt_f311, 1 },
+	{ "OK", lang_pt_f312, 1 },
+	{ "Oct", lang_pt_f313, 1 },
+	{ "Off", lang_pt_f314, 1 },
+	{ "Off while a patch is on", lang_pt_f315, 1 },
+	{ "Off: the left stick does nothing in games.", lang_pt_f316, 1 },
+	{ "Offline", lang_pt_f317, 1 },
+	{ "On", lang_pt_f318, 1 },
+	{ "Only patches that are on have an order, and this is the only one", lang_pt_f319, 1 },
+	{ "Open the menu", lang_pt_f320, 1 },
+	{ "Opens the bezel's own page, for whichever the game or all games have", lang_pt_f321, 1 },
+	{ "Orange", lang_pt_f322, 1 },
+	{ "Outer Bezel Color", lang_pt_f323, 1 },
+	{ "Overlay Style: Custom (in /overlays)", lang_pt_f324, 1 },
+	{ "Overlay Style: Generated", lang_pt_f325, 1 },
+	{ "Overlay colors and logo", lang_pt_f326, 1 },
+	{ "Overlay style", lang_pt_f327, 1 },
+	{ "Overlays", lang_pt_f328, 1 },
+	{ "Overlays are off", lang_pt_f329, 1 },
+	{ "Overlays: Both Screens", lang_pt_f330, 1 },
+	{ "Overlays: Bottom Screen", lang_pt_f331, 1 },
+	{ "Overlays: Off", lang_pt_f332, 1 },
+	{ "Overlays: Top Screen", lang_pt_f333, 1 },
+	{ "PM", lang_pt_f334, 1 },
+	{ "PSX L2", lang_pt_f335, 1 },
+	{ "PSX R2", lang_pt_f336, 1 },
+	{ "Patch not applied: %s can't be read", lang_pt_f337, 1 },
+	{ "Patch not applied: %s is for another ROM", lang_pt_f338, 1 },
+	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_pt_f339, 1 },
+	{ "Patched: the second screen may not work", lang_pt_f340, 1 },
+	{ "Patches", lang_pt_f341, 1 },
+	{ "Patches changed", lang_pt_f342, 1 },
+	{ "Patches changed since the game started", lang_pt_f343, 1 },
+	{ "Patches changed: carrying on from where you were", lang_pt_f344, 1 },
+	{ "Pattern", lang_pt_f345, 1 },
+	{ "Pattern strength", lang_pt_f346, 1 },
+	{ "Paused", lang_pt_f347, 1 },
+	{ "Performance", lang_pt_f348, 1 },
+	{ "Performance: Let the System Decide", lang_pt_f349, 1 },
+	{ "Performance: Set to Max", lang_pt_f350, 1 },
+	{ "Pink", lang_pt_f351, 1 },
+	{ "Pinned: the bar stays up.", lang_pt_f352, 1 },
+	{ "Pixel Perfect", lang_pt_f353, 1 },
+	{ "Plain", lang_pt_f354, 1 },
+	{ "Play", lang_pt_f355, 1 },
+	{ "PlayStation folder", lang_pt_f356, 1 },
+	{ "Playing without achievements this time", lang_pt_f357, 1 },
+	{ "Preparing the game...", lang_pt_f358, 1 },
+	{ "Press %s", lang_pt_f359, 1 },
+	{ "Press A or tap to close", lang_pt_f360, 1 },
+	{ "Press A to close", lang_pt_f361, 1 },
+	{ "Press a button", lang_pt_f362, 1 },
+	{ "Purple", lang_pt_f363, 1 },
+	{ "Push the stick: buttons don't count for this one.", lang_pt_f364, 1 },
+	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_pt_f365, 1 },
+	{ "Quick load state", lang_pt_f366, 1 },
+	{ "Quick save state", lang_pt_f367, 1 },
+	{ "Quit", lang_pt_f368, 1 },
+	{ "R1 button", lang_pt_f369, 1 },
+	{ "R2 button", lang_pt_f370, 1 },
+	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_pt_f371, 1 },
+	{ "Raise it if the sound crackles.", lang_pt_f372, 1 },
+	{ "Red", lang_pt_f373, 1 },
+	{ "Red, green and blue stripes, gentle: for dim screens", lang_pt_f374, 1 },
+	{ "Red, green and blue stripes, strong: for bright screens", lang_pt_f375, 1 },
+	{ "Reset", lang_pt_f376, 1 },
+	{ "Reset Bezels", lang_pt_f377, 1 },
+	{ "Reset settings to defaults", lang_pt_f378, 1 },
+	{ "Restart", lang_pt_f379, 1 },
+	{ "Restart Game", lang_pt_f380, 1 },
+	{ "Restart from the top row to play with it (or it's used from the next start)", lang_pt_f381, 1 },
+	{ "Restart from the top row to play with this order", lang_pt_f382, 1 },
+	{ "Resume", lang_pt_f383, 1 },
+	{ "Resumed. Tap or HOME for the menu", lang_pt_f384, 1 },
+	{ "RetroAchievements couldn't start", lang_pt_f385, 1 },
+	{ "RetroAchievements doesn't allow patched games", lang_pt_f386, 1 },
+	{ "RetroAchievements is off", lang_pt_f387, 1 },
+	{ "RetroAchievements: Off", lang_pt_f388, 1 },
+	{ "RetroAchievements: Sign In", lang_pt_f389, 1 },
+	{ "RetroAchievements: Sign Out", lang_pt_f390, 1 },
+	{ "RetroAchievements: Signing In...", lang_pt_f391, 1 },
+	{ "RetroArch's State Folder", lang_pt_f392, 1 },
+	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_pt_f393, 1 },
+	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_pt_f394, 1 },
+	{ "RetroArch's state folder is found from its settings again: %s.", lang_pt_f395, 1 },
+	{ "RetroDS Logo: Hide", lang_pt_f396, 1 },
+	{ "RetroDS Logo: Show", lang_pt_f397, 1 },
+	{ "RetroDS Settings", lang_pt_f398, 1 },
+	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_pt_f399, 1 },
+	{ "RetroDS draws this game's second screen to fit", lang_pt_f400, 1 },
+	{ "RetroDS in ES-DE: Off", lang_pt_f401, 1 },
+	{ "RetroDS in ES-DE: On", lang_pt_f402, 1 },
+	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_pt_f403, 1 },
+	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_pt_f404, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_pt_f405, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_pt_f406, 1 },
+	{ "RetroDS's files are kept there already.", lang_pt_f407, 1 },
+	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_pt_f408, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_pt_f409, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_pt_f410, 1 },
+	{ "Rewind", lang_pt_f411, 1 },
+	{ "Rewind length", lang_pt_f412, 1 },
+	{ "Rewind, fast forward", lang_pt_f413, 1 },
+	{ "Rewind: Off", lang_pt_f414, 1 },
+	{ "Rewind: On", lang_pt_f415, 1 },
+	{ "Rewinding...", lang_pt_f416, 1 },
+	{ "Right", lang_pt_f417, 1 },
+	{ "Right button", lang_pt_f418, 1 },
+	{ "Romhack: %s%s", lang_pt_f419, 1 },
+	{ "Romhack: %s%s, untested", lang_pt_f420, 1 },
+	{ "Rotation: Auto", lang_pt_f421, 1 },
+	{ "Rotation: Landscape", lang_pt_f422, 1 },
+	{ "Rotation: Portrait", lang_pt_f423, 1 },
+	{ "Run at the display's rate: no small regular stutter.", lang_pt_f424, 1 },
+	{ "Run meter", lang_pt_f425, 1 },
+	{ "SNES", lang_pt_f426, 1 },
+	{ "SNES A / PSX \342\227\213", lang_pt_f427, 1 },
+	{ "SNES B / PSX \342\234\225", lang_pt_f428, 1 },
+	{ "SNES L / PSX L1", lang_pt_f429, 1 },
+	{ "SNES R / PSX R1", lang_pt_f430, 1 },
+	{ "SNES X / PSX \342\226\263", lang_pt_f431, 1 },
+	{ "SNES Y / PSX \342\226\241", lang_pt_f432, 1 },
+	{ "Same as all games again", lang_pt_f433, 1 },
+	{ "Save (B)", lang_pt_f434, 1 },
+	{ "Save Clip", lang_pt_f435, 1 },
+	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_pt_f436, 1 },
+	{ "Save State", lang_pt_f437, 1 },
+	{ "Save State %d", lang_pt_f438, 1 },
+	{ "Save States: RetroDS's Own", lang_pt_f439, 1 },
+	{ "Save States: Shared with RetroArch", lang_pt_f440, 1 },
+	{ "Save failed", lang_pt_f441, 1 },
+	{ "Save failed.", lang_pt_f442, 1 },
+	{ "Save files: .sav", lang_pt_f443, 1 },
+	{ "Save files: .srm (RetroArch's)", lang_pt_f444, 1 },
+	{ "Save on Quit: Off", lang_pt_f445, 1 },
+	{ "Save on Quit: On", lang_pt_f446, 1 },
+	{ "Save on quit", lang_pt_f447, 1 },
+	{ "Saved by another emulator: can't load it", lang_pt_f448, 1 },
+	{ "Saved for all games", lang_pt_f449, 1 },
+	{ "Saved for this game", lang_pt_f450, 1 },
+	{ "Saved for when a patch is on", lang_pt_f451, 1 },
+	{ "Saves will be kept next to the games.", lang_pt_f452, 1 },
+	{ "Saves will be kept there.", lang_pt_f453, 1 },
+	{ "Saving the clip...", lang_pt_f454, 1 },
+	{ "Scale: 4:3", lang_pt_f455, 1 },
+	{ "Scale: Pixel Perfect", lang_pt_f456, 1 },
+	{ "Scanlines", lang_pt_f457, 1 },
+	{ "Screenshot deleted", lang_pt_f458, 1 },
+	{ "Screenshot failed", lang_pt_f459, 1 },
+	{ "Screenshot saved", lang_pt_f460, 1 },
+	{ "Sea", lang_pt_f461, 1 },
+	{ "Second screen backdrop", lang_pt_f462, 1 },
+	{ "Second screen panels", lang_pt_f463, 1 },
+	{ "Second screen scale", lang_pt_f464, 1 },
+	{ "Select", lang_pt_f465, 1 },
+	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_pt_f466, 1 },
+	{ "Sep", lang_pt_f467, 1 },
+	{ "Separate battery save", lang_pt_f468, 1 },
+	{ "Separate save states", lang_pt_f469, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_pt_f470, 1 },
+	{ "Set to Max", lang_pt_f471, 1 },
+	{ "Sets the shortcuts: the hotkey button held with another.", lang_pt_f472, 1 },
+	{ "Sets which of this device's buttons does what.", lang_pt_f473, 1 },
+	{ "Settings", lang_pt_f474, 1 },
+	{ "Settings are back to their defaults.", lang_pt_f475, 1 },
+	{ "Shader", lang_pt_f476, 1 },
+	{ "Shader, overlays, theme, color", lang_pt_f477, 1 },
 	{ "Shader: LCD Grid", lang_pt_f478, 1 },
 	{ "Shader: Off", lang_pt_f479, 1 },
 	{ "Shader: Scanlines", lang_pt_f480, 1 },
@@ -9496,194 +9496,194 @@ static const char* const lang_zh_CN_f286[] = { "\350\217\234\345\215\225\346\217
 static const char* const lang_zh_CN_f287[] = { "\344\277\256\346\224\271\350\277\207\347\232\204 ROM\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
 static const char* const lang_zh_CN_f288[] = { "\347\247\273\345\212\250" };
 static const char* const lang_zh_CN_f289[] = { "\347\247\273\345\212\250\357\274\232\344\270\212/\344\270\213\346\210\226\347\202\271\345\256\203\350\246\201\345\216\273\347\232\204\344\275\215\347\275\256\357\274\214\347\204\266\345\220\216\346\214\211 A\357\274\210\346\210\226\345\206\215\347\202\271\344\270\200\346\254\241\357\274\211\343\200\202\345\210\227\350\241\250\351\207\214\351\235\240\344\270\213\347\232\204\350\241\245\344\270\201\345\220\216\345\272\224\347\224\250" };
-static const char* const lang_zh_CN_f290[] = { "\345\220\215\347\247\260\343\200\201\345\255\230\346\241\243\343\200\201\346\240\207\345\277\227" };
-static const char* const lang_zh_CN_f291[] = { "\346\226\260\345\242\236" };
-static const char* const lang_zh_CN_f292[] = { "\350\277\231\351\207\214\346\262\241\346\234\211 RetroArch \345\215\263\346\227\266\345\255\230\346\241\243" };
-static const char* const lang_zh_CN_f293[] = { "\350\277\231\344\270\252 ROM \346\262\241\346\234\211\346\210\220\345\260\261\357\274\210MD5 %s\357\274\211" };
-static const char* const lang_zh_CN_f294[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\351\207\221\346\211\213\346\214\207\357\274\210\350\247\201 wiki \347\232\204\351\207\221\346\211\213\346\214\207\351\241\265\357\274\211" };
-static const char* const lang_zh_CN_f295[] = { "\350\277\230\346\262\241\346\234\211\345\217\257\344\277\235\345\255\230\347\232\204\347\211\207\346\256\265" };
-static const char* const lang_zh_CN_f296[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\216\247\345\210\266\345\231\250" };
-static const char* const lang_zh_CN_f297[] = { "\346\262\241\346\234\211\351\200\211\346\213\251\346\226\207\344\273\266\345\244\271\343\200\202" };
-static const char* const lang_zh_CN_f298[] = { "\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271\351\207\214\346\262\241\346\234\211\345\255\220\346\226\207\344\273\266\345\244\271" };
-static const char* const lang_zh_CN_f299[] = { "\346\262\241\346\234\211\346\270\270\346\210\217\344\277\235\345\255\230\350\207\252\345\267\261\347\232\204\350\256\276\347\275\256\343\200\202" };
-static const char* const lang_zh_CN_f300[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f301[] = { "\350\277\231\351\207\214\350\277\230\346\262\241\346\234\211\350\241\245\344\270\201" };
-static const char* const lang_zh_CN_f302[] = { "\350\277\230\346\262\241\346\234\211\345\277\253\351\200\237\345\255\230\346\241\243\343\200\202" };
-static const char* const lang_zh_CN_f303[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f304[] = { "\346\227\240" };
-static const char* const lang_zh_CN_f305[] = { "\345\267\262\344\270\215\345\234\250\346\226\207\344\273\266\345\244\271\351\207\214\357\274\232\344\274\232\350\242\253\350\267\263\350\277\207" };
-static const char* const lang_zh_CN_f306[] = { "\346\234\252\347\273\247\347\273\255\357\274\232RetroArch \347\232\204\350\207\252\345\212\250\347\212\266\346\200\201\346\235\245\350\207\252\345\256\203\347\232\204\345\217\246\344\270\200\344\270\252 SNES \346\240\270\345\277\203\343\200\202\350\246\201\345\205\261\344\272\253\347\212\266\346\200\201\357\274\214\350\257\267\346\212\212 RetroArch \347\232\204 SNES \346\240\270\345\277\203\350\256\276\344\270\272 bsnes\343\200\202" };
-static const char* const lang_zh_CN_f307[] = { "\346\227\240" };
-static const char* const lang_zh_CN_f308[] = { "\346\262\241\346\234\211\346\230\240\345\260\204\344\273\273\344\275\225\346\214\211\351\224\256" };
-static const char* const lang_zh_CN_f309[] = { "%d \345\217\267\347\212\266\346\200\201\350\277\230\346\262\241\346\234\211\345\255\230\346\241\243" };
-static const char* const lang_zh_CN_f310[] = { "\346\232\202\346\227\266\346\262\241\346\234\211\345\217\257\346\212\245\345\221\212\347\232\204\345\206\205\345\256\271\343\200\202" };
-static const char* const lang_zh_CN_f311[] = { "11\346\234\210" };
-static const char* const lang_zh_CN_f312[] = { "\347\216\260\345\234\250" };
-static const char* const lang_zh_CN_f313[] = { "\345\245\275" };
-static const char* const lang_zh_CN_f314[] = { "10\346\234\210" };
-static const char* const lang_zh_CN_f315[] = { "\345\205\263" };
-static const char* const lang_zh_CN_f316[] = { "\345\220\257\347\224\250\350\241\245\344\270\201\346\227\266\345\205\263\351\227\255" };
-static const char* const lang_zh_CN_f317[] = { "\345\205\263\357\274\232\346\270\270\346\210\217\344\270\255\345\267\246\346\221\207\346\235\206\344\270\215\350\265\267\344\275\234\347\224\250\343\200\202" };
-static const char* const lang_zh_CN_f318[] = { "\347\246\273\347\272\277" };
-static const char* const lang_zh_CN_f319[] = { "\345\274\200" };
-static const char* const lang_zh_CN_f320[] = { "\345\217\252\346\234\211\345\274\200\347\235\200\347\232\204\350\241\245\344\270\201\346\211\215\346\234\211\351\241\272\345\272\217\357\274\214\350\200\214\350\277\231\346\230\257\345\224\257\344\270\200\344\270\200\344\270\252" };
-static const char* const lang_zh_CN_f321[] = { "\346\211\223\345\274\200\350\217\234\345\215\225" };
-static const char* const lang_zh_CN_f322[] = { "\346\211\223\345\274\200\350\276\271\346\241\206\350\207\252\345\267\261\347\232\204\351\241\265\351\235\242\357\274\214\351\222\210\345\257\271\346\234\254\346\270\270\346\210\217\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\345\275\223\345\211\215\347\224\250\347\232\204\351\202\243\345\245\227" };
-static const char* const lang_zh_CN_f323[] = { "\346\251\231" };
-static const char* const lang_zh_CN_f324[] = { "\350\276\271\346\241\206\345\244\226\350\211\262" };
-static const char* const lang_zh_CN_f325[] = { "\345\217\240\345\212\240\345\261\202\346\240\267\345\274\217\357\274\232\350\207\252\345\256\232\344\271\211\357\274\210/overlays \344\270\255\357\274\211" };
-static const char* const lang_zh_CN_f326[] = { "\345\217\240\345\212\240\345\261\202\346\240\267\345\274\217\357\274\232\347\224\237\346\210\220" };
-static const char* const lang_zh_CN_f327[] = { "\350\246\206\347\233\226\345\261\202\351\242\234\350\211\262\345\222\214\345\276\275\346\240\207" };
-static const char* const lang_zh_CN_f328[] = { "\345\217\240\345\212\240\345\261\202\346\240\267\345\274\217" };
-static const char* const lang_zh_CN_f329[] = { "\350\246\206\347\233\226\345\261\202" };
-static const char* const lang_zh_CN_f330[] = { "\345\217\240\345\212\240\345\261\202\345\267\262\345\205\263\351\227\255" };
-static const char* const lang_zh_CN_f331[] = { "\345\217\240\345\212\240\345\261\202\357\274\232\344\270\244\344\270\252\345\261\217\345\271\225" };
-static const char* const lang_zh_CN_f332[] = { "\345\217\240\345\212\240\345\261\202\357\274\232\344\270\213\345\261\217" };
-static const char* const lang_zh_CN_f333[] = { "\350\246\206\347\233\226\345\261\202\357\274\232\345\205\263" };
-static const char* const lang_zh_CN_f334[] = { "\345\217\240\345\212\240\345\261\202\357\274\232\344\270\212\345\261\217" };
-static const char* const lang_zh_CN_f335[] = { "\344\270\213\345\215\210" };
-static const char* const lang_zh_CN_f336[] = { "PSX L2" };
-static const char* const lang_zh_CN_f337[] = { "PSX R2" };
-static const char* const lang_zh_CN_f338[] = { "\350\241\245\344\270\201\346\234\252\345\272\224\347\224\250\357\274\232\346\227\240\346\263\225\350\257\273\345\217\226 %s" };
-static const char* const lang_zh_CN_f339[] = { "\350\241\245\344\270\201\346\234\252\345\272\224\347\224\250\357\274\232%s \346\230\257\347\273\231\345\217\246\344\270\200\344\270\252 ROM \347\232\204" };
-static const char* const lang_zh_CN_f340[] = { "\345\267\262\346\211\223\350\241\245\344\270\201\357\274\214\344\275\206\346\234\211\344\270\200\344\270\252\350\241\245\344\270\201\350\242\253\350\267\263\350\277\207\357\274\232\350\247\201\346\270\270\346\210\217\350\217\234\345\215\225\351\207\214\347\232\204\350\241\245\344\270\201" };
-static const char* const lang_zh_CN_f341[] = { "\345\267\262\346\211\223\350\241\245\344\270\201\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
-static const char* const lang_zh_CN_f342[] = { "\350\241\245\344\270\201" };
-static const char* const lang_zh_CN_f343[] = { "\350\241\245\344\270\201\345\267\262\346\224\271\345\212\250" };
-static const char* const lang_zh_CN_f344[] = { "\346\270\270\346\210\217\345\274\200\345\247\213\345\220\216\350\241\245\344\270\201\346\234\211\346\224\271\345\212\250" };
-static const char* const lang_zh_CN_f345[] = { "\350\241\245\344\270\201\345\267\262\346\224\271\345\212\250\357\274\232\344\273\216\345\275\223\345\211\215\344\275\215\347\275\256\347\273\247\347\273\255" };
-static const char* const lang_zh_CN_f346[] = { "\350\212\261\347\272\271" };
-static const char* const lang_zh_CN_f347[] = { "\345\233\276\346\241\210\345\274\272\345\272\246" };
-static const char* const lang_zh_CN_f348[] = { "\345\267\262\346\232\202\345\201\234" };
-static const char* const lang_zh_CN_f349[] = { "\346\200\247\350\203\275" };
-static const char* const lang_zh_CN_f350[] = { "\346\200\247\350\203\275\357\274\232\347\224\261\347\263\273\347\273\237\345\206\263\345\256\232" };
-static const char* const lang_zh_CN_f351[] = { "\346\200\247\350\203\275\357\274\232\350\256\276\344\270\272\346\234\200\351\253\230" };
-static const char* const lang_zh_CN_f352[] = { "\347\262\211" };
-static const char* const lang_zh_CN_f353[] = { "\345\267\262\345\233\272\345\256\232\357\274\232\345\277\253\346\215\267\346\240\217\344\274\232\344\270\200\347\233\264\346\230\276\347\244\272\343\200\202" };
-static const char* const lang_zh_CN_f354[] = { "\345\203\217\347\264\240\347\262\276\347\241\256" };
-static const char* const lang_zh_CN_f355[] = { "\347\256\200\346\264\201" };
-static const char* const lang_zh_CN_f356[] = { "\345\274\200\345\247\213" };
-static const char* const lang_zh_CN_f357[] = { "PlayStation \346\226\207\344\273\266\345\244\271" };
-static const char* const lang_zh_CN_f358[] = { "\350\277\231\346\254\241\347\216\251\347\232\204\346\227\266\345\200\231\346\262\241\346\234\211\346\210\220\345\260\261" };
-static const char* const lang_zh_CN_f359[] = { "\346\255\243\345\234\250\345\207\206\345\244\207\346\270\270\346\210\217\342\200\246" };
-static const char* const lang_zh_CN_f360[] = { "\350\257\267\346\214\211 %s" };
-static const char* const lang_zh_CN_f361[] = { "\346\214\211 A \346\210\226\347\202\271\345\207\273\345\205\263\351\227\255" };
-static const char* const lang_zh_CN_f362[] = { "\346\214\211 A \345\205\263\351\227\255" };
-static const char* const lang_zh_CN_f363[] = { "\350\257\267\346\214\211\351\224\256" };
-static const char* const lang_zh_CN_f364[] = { "\347\264\253" };
-static const char* const lang_zh_CN_f365[] = { "\350\257\267\346\216\250\345\212\250\346\221\207\346\235\206\357\274\232\350\277\231\344\270\200\351\241\271\344\270\215\346\216\245\345\217\227\346\214\211\351\224\256\343\200\202" };
-static const char* const lang_zh_CN_f366[] = { "\346\212\212 .ips\343\200\201.ups\343\200\201.bps \346\210\226 .xdelta \346\226\207\344\273\266\346\224\276\350\277\233 %s" };
-static const char* const lang_zh_CN_f367[] = { "\345\277\253\351\200\237\350\257\273\345\217\226\347\212\266\346\200\201" };
-static const char* const lang_zh_CN_f368[] = { "\345\277\253\351\200\237\344\277\235\345\255\230\347\212\266\346\200\201" };
-static const char* const lang_zh_CN_f369[] = { "\351\200\200\345\207\272" };
-static const char* const lang_zh_CN_f370[] = { "R1 \351\224\256" };
-static const char* const lang_zh_CN_f371[] = { "R2 \351\224\256" };
-static const char* const lang_zh_CN_f372[] = { "\346\210\220\345\260\261 \302\267 \344\274\221\351\227\262\346\250\241\345\274\217" };
-static const char* const lang_zh_CN_f373[] = { "\345\243\260\351\237\263\346\234\211\346\235\202\351\237\263\345\260\261\350\260\203\351\253\230\343\200\202" };
-static const char* const lang_zh_CN_f374[] = { "\347\272\242" };
-static const char* const lang_zh_CN_f375[] = { "\347\272\242\347\273\277\350\223\235\346\235\241\347\272\271\357\274\214\350\275\273\345\276\256\357\274\232\351\200\202\345\220\210\346\232\227\347\232\204\345\261\217\345\271\225" };
-static const char* const lang_zh_CN_f376[] = { "\347\272\242\347\273\277\350\223\235\346\235\241\347\272\271\357\274\214\346\230\216\346\230\276\357\274\232\351\200\202\345\220\210\344\272\256\347\232\204\345\261\217\345\271\225" };
-static const char* const lang_zh_CN_f377[] = { "\351\207\215\347\275\256" };
-static const char* const lang_zh_CN_f378[] = { "\351\207\215\347\275\256\350\276\271\346\241\206" };
-static const char* const lang_zh_CN_f379[] = { "\346\201\242\345\244\215\351\273\230\350\256\244\350\256\276\347\275\256" };
+static const char* const lang_zh_CN_f290[] = { "\346\226\260\345\242\236" };
+static const char* const lang_zh_CN_f291[] = { "\350\277\231\351\207\214\346\262\241\346\234\211 RetroArch \345\215\263\346\227\266\345\255\230\346\241\243" };
+static const char* const lang_zh_CN_f292[] = { "\350\277\231\344\270\252 ROM \346\262\241\346\234\211\346\210\220\345\260\261\357\274\210MD5 %s\357\274\211" };
+static const char* const lang_zh_CN_f293[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\351\207\221\346\211\213\346\214\207\357\274\210\350\247\201 wiki \347\232\204\351\207\221\346\211\213\346\214\207\351\241\265\357\274\211" };
+static const char* const lang_zh_CN_f294[] = { "\350\277\230\346\262\241\346\234\211\345\217\257\344\277\235\345\255\230\347\232\204\347\211\207\346\256\265" };
+static const char* const lang_zh_CN_f295[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\216\247\345\210\266\345\231\250" };
+static const char* const lang_zh_CN_f296[] = { "\346\262\241\346\234\211\351\200\211\346\213\251\346\226\207\344\273\266\345\244\271\343\200\202" };
+static const char* const lang_zh_CN_f297[] = { "\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271\351\207\214\346\262\241\346\234\211\345\255\220\346\226\207\344\273\266\345\244\271" };
+static const char* const lang_zh_CN_f298[] = { "\346\262\241\346\234\211\346\270\270\346\210\217\344\277\235\345\255\230\350\207\252\345\267\261\347\232\204\350\256\276\347\275\256\343\200\202" };
+static const char* const lang_zh_CN_f299[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f300[] = { "\350\277\231\351\207\214\350\277\230\346\262\241\346\234\211\350\241\245\344\270\201" };
+static const char* const lang_zh_CN_f301[] = { "\350\277\230\346\262\241\346\234\211\345\277\253\351\200\237\345\255\230\346\241\243\343\200\202" };
+static const char* const lang_zh_CN_f302[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f303[] = { "\346\227\240" };
+static const char* const lang_zh_CN_f304[] = { "\345\267\262\344\270\215\345\234\250\346\226\207\344\273\266\345\244\271\351\207\214\357\274\232\344\274\232\350\242\253\350\267\263\350\277\207" };
+static const char* const lang_zh_CN_f305[] = { "\346\234\252\347\273\247\347\273\255\357\274\232RetroArch \347\232\204\350\207\252\345\212\250\347\212\266\346\200\201\346\235\245\350\207\252\345\256\203\347\232\204\345\217\246\344\270\200\344\270\252 SNES \346\240\270\345\277\203\343\200\202\350\246\201\345\205\261\344\272\253\347\212\266\346\200\201\357\274\214\350\257\267\346\212\212 RetroArch \347\232\204 SNES \346\240\270\345\277\203\350\256\276\344\270\272 bsnes\343\200\202" };
+static const char* const lang_zh_CN_f306[] = { "\346\227\240" };
+static const char* const lang_zh_CN_f307[] = { "\346\262\241\346\234\211\346\230\240\345\260\204\344\273\273\344\275\225\346\214\211\351\224\256" };
+static const char* const lang_zh_CN_f308[] = { "%d \345\217\267\347\212\266\346\200\201\350\277\230\346\262\241\346\234\211\345\255\230\346\241\243" };
+static const char* const lang_zh_CN_f309[] = { "\346\232\202\346\227\266\346\262\241\346\234\211\345\217\257\346\212\245\345\221\212\347\232\204\345\206\205\345\256\271\343\200\202" };
+static const char* const lang_zh_CN_f310[] = { "11\346\234\210" };
+static const char* const lang_zh_CN_f311[] = { "\347\216\260\345\234\250" };
+static const char* const lang_zh_CN_f312[] = { "\345\245\275" };
+static const char* const lang_zh_CN_f313[] = { "10\346\234\210" };
+static const char* const lang_zh_CN_f314[] = { "\345\205\263" };
+static const char* const lang_zh_CN_f315[] = { "\345\220\257\347\224\250\350\241\245\344\270\201\346\227\266\345\205\263\351\227\255" };
+static const char* const lang_zh_CN_f316[] = { "\345\205\263\357\274\232\346\270\270\346\210\217\344\270\255\345\267\246\346\221\207\346\235\206\344\270\215\350\265\267\344\275\234\347\224\250\343\200\202" };
+static const char* const lang_zh_CN_f317[] = { "\347\246\273\347\272\277" };
+static const char* const lang_zh_CN_f318[] = { "\345\274\200" };
+static const char* const lang_zh_CN_f319[] = { "\345\217\252\346\234\211\345\274\200\347\235\200\347\232\204\350\241\245\344\270\201\346\211\215\346\234\211\351\241\272\345\272\217\357\274\214\350\200\214\350\277\231\346\230\257\345\224\257\344\270\200\344\270\200\344\270\252" };
+static const char* const lang_zh_CN_f320[] = { "\346\211\223\345\274\200\350\217\234\345\215\225" };
+static const char* const lang_zh_CN_f321[] = { "\346\211\223\345\274\200\350\276\271\346\241\206\350\207\252\345\267\261\347\232\204\351\241\265\351\235\242\357\274\214\351\222\210\345\257\271\346\234\254\346\270\270\346\210\217\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\345\275\223\345\211\215\347\224\250\347\232\204\351\202\243\345\245\227" };
+static const char* const lang_zh_CN_f322[] = { "\346\251\231" };
+static const char* const lang_zh_CN_f323[] = { "\350\276\271\346\241\206\345\244\226\350\211\262" };
+static const char* const lang_zh_CN_f324[] = { "\345\217\240\345\212\240\345\261\202\346\240\267\345\274\217\357\274\232\350\207\252\345\256\232\344\271\211\357\274\210/overlays \344\270\255\357\274\211" };
+static const char* const lang_zh_CN_f325[] = { "\345\217\240\345\212\240\345\261\202\346\240\267\345\274\217\357\274\232\347\224\237\346\210\220" };
+static const char* const lang_zh_CN_f326[] = { "\350\246\206\347\233\226\345\261\202\351\242\234\350\211\262\345\222\214\345\276\275\346\240\207" };
+static const char* const lang_zh_CN_f327[] = { "\345\217\240\345\212\240\345\261\202\346\240\267\345\274\217" };
+static const char* const lang_zh_CN_f328[] = { "\350\246\206\347\233\226\345\261\202" };
+static const char* const lang_zh_CN_f329[] = { "\345\217\240\345\212\240\345\261\202\345\267\262\345\205\263\351\227\255" };
+static const char* const lang_zh_CN_f330[] = { "\345\217\240\345\212\240\345\261\202\357\274\232\344\270\244\344\270\252\345\261\217\345\271\225" };
+static const char* const lang_zh_CN_f331[] = { "\345\217\240\345\212\240\345\261\202\357\274\232\344\270\213\345\261\217" };
+static const char* const lang_zh_CN_f332[] = { "\350\246\206\347\233\226\345\261\202\357\274\232\345\205\263" };
+static const char* const lang_zh_CN_f333[] = { "\345\217\240\345\212\240\345\261\202\357\274\232\344\270\212\345\261\217" };
+static const char* const lang_zh_CN_f334[] = { "\344\270\213\345\215\210" };
+static const char* const lang_zh_CN_f335[] = { "PSX L2" };
+static const char* const lang_zh_CN_f336[] = { "PSX R2" };
+static const char* const lang_zh_CN_f337[] = { "\350\241\245\344\270\201\346\234\252\345\272\224\347\224\250\357\274\232\346\227\240\346\263\225\350\257\273\345\217\226 %s" };
+static const char* const lang_zh_CN_f338[] = { "\350\241\245\344\270\201\346\234\252\345\272\224\347\224\250\357\274\232%s \346\230\257\347\273\231\345\217\246\344\270\200\344\270\252 ROM \347\232\204" };
+static const char* const lang_zh_CN_f339[] = { "\345\267\262\346\211\223\350\241\245\344\270\201\357\274\214\344\275\206\346\234\211\344\270\200\344\270\252\350\241\245\344\270\201\350\242\253\350\267\263\350\277\207\357\274\232\350\247\201\346\270\270\346\210\217\350\217\234\345\215\225\351\207\214\347\232\204\350\241\245\344\270\201" };
+static const char* const lang_zh_CN_f340[] = { "\345\267\262\346\211\223\350\241\245\344\270\201\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
+static const char* const lang_zh_CN_f341[] = { "\350\241\245\344\270\201" };
+static const char* const lang_zh_CN_f342[] = { "\350\241\245\344\270\201\345\267\262\346\224\271\345\212\250" };
+static const char* const lang_zh_CN_f343[] = { "\346\270\270\346\210\217\345\274\200\345\247\213\345\220\216\350\241\245\344\270\201\346\234\211\346\224\271\345\212\250" };
+static const char* const lang_zh_CN_f344[] = { "\350\241\245\344\270\201\345\267\262\346\224\271\345\212\250\357\274\232\344\273\216\345\275\223\345\211\215\344\275\215\347\275\256\347\273\247\347\273\255" };
+static const char* const lang_zh_CN_f345[] = { "\350\212\261\347\272\271" };
+static const char* const lang_zh_CN_f346[] = { "\345\233\276\346\241\210\345\274\272\345\272\246" };
+static const char* const lang_zh_CN_f347[] = { "\345\267\262\346\232\202\345\201\234" };
+static const char* const lang_zh_CN_f348[] = { "\346\200\247\350\203\275" };
+static const char* const lang_zh_CN_f349[] = { "\346\200\247\350\203\275\357\274\232\347\224\261\347\263\273\347\273\237\345\206\263\345\256\232" };
+static const char* const lang_zh_CN_f350[] = { "\346\200\247\350\203\275\357\274\232\350\256\276\344\270\272\346\234\200\351\253\230" };
+static const char* const lang_zh_CN_f351[] = { "\347\262\211" };
+static const char* const lang_zh_CN_f352[] = { "\345\267\262\345\233\272\345\256\232\357\274\232\345\277\253\346\215\267\346\240\217\344\274\232\344\270\200\347\233\264\346\230\276\347\244\272\343\200\202" };
+static const char* const lang_zh_CN_f353[] = { "\345\203\217\347\264\240\347\262\276\347\241\256" };
+static const char* const lang_zh_CN_f354[] = { "\347\256\200\346\264\201" };
+static const char* const lang_zh_CN_f355[] = { "\345\274\200\345\247\213" };
+static const char* const lang_zh_CN_f356[] = { "PlayStation \346\226\207\344\273\266\345\244\271" };
+static const char* const lang_zh_CN_f357[] = { "\350\277\231\346\254\241\347\216\251\347\232\204\346\227\266\345\200\231\346\262\241\346\234\211\346\210\220\345\260\261" };
+static const char* const lang_zh_CN_f358[] = { "\346\255\243\345\234\250\345\207\206\345\244\207\346\270\270\346\210\217\342\200\246" };
+static const char* const lang_zh_CN_f359[] = { "\350\257\267\346\214\211 %s" };
+static const char* const lang_zh_CN_f360[] = { "\346\214\211 A \346\210\226\347\202\271\345\207\273\345\205\263\351\227\255" };
+static const char* const lang_zh_CN_f361[] = { "\346\214\211 A \345\205\263\351\227\255" };
+static const char* const lang_zh_CN_f362[] = { "\350\257\267\346\214\211\351\224\256" };
+static const char* const lang_zh_CN_f363[] = { "\347\264\253" };
+static const char* const lang_zh_CN_f364[] = { "\350\257\267\346\216\250\345\212\250\346\221\207\346\235\206\357\274\232\350\277\231\344\270\200\351\241\271\344\270\215\346\216\245\345\217\227\346\214\211\351\224\256\343\200\202" };
+static const char* const lang_zh_CN_f365[] = { "\346\212\212 .ips\343\200\201.ups\343\200\201.bps \346\210\226 .xdelta \346\226\207\344\273\266\346\224\276\350\277\233 %s" };
+static const char* const lang_zh_CN_f366[] = { "\345\277\253\351\200\237\350\257\273\345\217\226\347\212\266\346\200\201" };
+static const char* const lang_zh_CN_f367[] = { "\345\277\253\351\200\237\344\277\235\345\255\230\347\212\266\346\200\201" };
+static const char* const lang_zh_CN_f368[] = { "\351\200\200\345\207\272" };
+static const char* const lang_zh_CN_f369[] = { "R1 \351\224\256" };
+static const char* const lang_zh_CN_f370[] = { "R2 \351\224\256" };
+static const char* const lang_zh_CN_f371[] = { "\346\210\220\345\260\261 \302\267 \344\274\221\351\227\262\346\250\241\345\274\217" };
+static const char* const lang_zh_CN_f372[] = { "\345\243\260\351\237\263\346\234\211\346\235\202\351\237\263\345\260\261\350\260\203\351\253\230\343\200\202" };
+static const char* const lang_zh_CN_f373[] = { "\347\272\242" };
+static const char* const lang_zh_CN_f374[] = { "\347\272\242\347\273\277\350\223\235\346\235\241\347\272\271\357\274\214\350\275\273\345\276\256\357\274\232\351\200\202\345\220\210\346\232\227\347\232\204\345\261\217\345\271\225" };
+static const char* const lang_zh_CN_f375[] = { "\347\272\242\347\273\277\350\223\235\346\235\241\347\272\271\357\274\214\346\230\216\346\230\276\357\274\232\351\200\202\345\220\210\344\272\256\347\232\204\345\261\217\345\271\225" };
+static const char* const lang_zh_CN_f376[] = { "\351\207\215\347\275\256" };
+static const char* const lang_zh_CN_f377[] = { "\351\207\215\347\275\256\350\276\271\346\241\206" };
+static const char* const lang_zh_CN_f378[] = { "\346\201\242\345\244\215\351\273\230\350\256\244\350\256\276\347\275\256" };
+static const char* const lang_zh_CN_f379[] = { "\351\207\215\346\226\260\345\274\200\345\247\213" };
 static const char* const lang_zh_CN_f380[] = { "\351\207\215\346\226\260\345\274\200\345\247\213" };
-static const char* const lang_zh_CN_f381[] = { "\351\207\215\346\226\260\345\274\200\345\247\213" };
-static const char* const lang_zh_CN_f382[] = { "\344\273\216\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\345\274\200\345\247\213\346\211\215\350\203\275\347\224\250\344\270\212\345\256\203\357\274\210\345\220\246\345\210\231\344\273\216\344\270\213\346\254\241\345\220\257\345\212\250\345\274\200\345\247\213\347\224\237\346\225\210\357\274\211" };
-static const char* const lang_zh_CN_f383[] = { "\344\273\216\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\345\274\200\345\247\213\346\211\215\344\274\232\346\214\211\350\277\231\344\270\252\351\241\272\345\272\217\347\224\237\346\225\210" };
-static const char* const lang_zh_CN_f384[] = { "\347\273\247\347\273\255" };
-static const char* const lang_zh_CN_f385[] = { "\345\267\262\347\273\247\347\273\255\343\200\202\347\202\271\345\261\217\345\271\225\346\210\226\346\214\211 HOME \346\211\223\345\274\200\350\217\234\345\215\225" };
-static const char* const lang_zh_CN_f386[] = { "RetroAchievements \346\227\240\346\263\225\345\220\257\345\212\250" };
-static const char* const lang_zh_CN_f387[] = { "RetroAchievements \344\270\215\345\205\201\350\256\270\346\211\223\350\277\207\350\241\245\344\270\201\347\232\204\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f388[] = { "RetroAchievements \345\267\262\345\205\263\351\227\255" };
-static const char* const lang_zh_CN_f389[] = { "RetroAchievements\357\274\232\345\205\263" };
-static const char* const lang_zh_CN_f390[] = { "RetroAchievements\357\274\232\347\231\273\345\275\225" };
-static const char* const lang_zh_CN_f391[] = { "RetroAchievements\357\274\232\351\200\200\345\207\272\347\231\273\345\275\225" };
-static const char* const lang_zh_CN_f392[] = { "RetroAchievements\357\274\232\346\255\243\345\234\250\347\231\273\345\275\225\342\200\246" };
-static const char* const lang_zh_CN_f393[] = { "RetroArch \347\232\204\347\212\266\346\200\201\346\226\207\344\273\266\345\244\271" };
-static const char* const lang_zh_CN_f394[] = { "\350\277\231\351\207\214\346\262\241\346\211\276\345\210\260 RetroArch \347\232\204\350\256\276\347\275\256\357\274\232\350\257\267\351\200\211\346\213\251\345\256\203\344\277\235\345\255\230\345\215\263\346\227\266\345\255\230\346\241\243\347\232\204\346\226\207\344\273\266\345\244\271\343\200\202" };
-static const char* const lang_zh_CN_f395[] = { "\346\262\241\346\211\276\345\210\260 RetroArch \347\232\204\350\256\276\347\275\256\357\274\2140-9 \345\217\267\344\275\215\345\222\214\350\207\252\345\212\250\347\212\266\346\200\201\345\217\210\345\275\222 RetroDS \350\207\252\345\267\261\343\200\202" };
-static const char* const lang_zh_CN_f396[] = { "\345\217\210\346\214\211 RetroArch \347\232\204\350\256\276\347\275\256\346\211\276\345\210\260\344\272\206\345\256\203\347\232\204\345\215\263\346\227\266\345\255\230\346\241\243\346\226\207\344\273\266\345\244\271\357\274\232%s\343\200\202" };
-static const char* const lang_zh_CN_f397[] = { "RetroDS \345\276\275\346\240\207\357\274\232\351\232\220\350\227\217" };
-static const char* const lang_zh_CN_f398[] = { "RetroDS \345\276\275\346\240\207\357\274\232\346\230\276\347\244\272" };
-static const char* const lang_zh_CN_f399[] = { "RetroDS \350\256\276\347\275\256" };
-static const char* const lang_zh_CN_f400[] = { "RetroDS \346\227\240\346\263\225\345\234\250\351\202\243\351\207\214\344\277\235\345\255\230\346\226\207\344\273\266\357\274\232\345\234\250 Android \350\256\276\347\275\256\351\207\214\347\273\231\345\256\203\342\200\234\346\211\200\346\234\211\346\226\207\344\273\266\350\256\277\351\227\256\346\235\203\351\231\220\342\200\235\357\274\214\346\210\226\350\200\205\345\217\246\351\200\211\344\270\200\344\270\252\346\226\207\344\273\266\345\244\271\343\200\202" };
-static const char* const lang_zh_CN_f401[] = { "RetroDS \346\214\211\345\260\272\345\257\270\347\273\230\345\210\266\346\255\244\346\270\270\346\210\217\347\232\204\347\254\254\344\272\214\345\261\217\345\271\225" };
-static const char* const lang_zh_CN_f402[] = { "RetroDS \345\234\250 ES-DE \344\270\255\357\274\232\345\205\263" };
-static const char* const lang_zh_CN_f403[] = { "RetroDS \345\234\250 ES-DE \344\270\255\357\274\232\345\274\200" };
-static const char* const lang_zh_CN_f404[] = { "RetroDS \347\216\260\345\234\250\346\230\257 ES-DE \347\232\204 Game Boy Advance \346\250\241\346\213\237\345\231\250\343\200\202\351\200\200\345\207\272 ES-DE \345\206\215\346\211\223\345\274\200\345\260\261\350\203\275\347\234\213\345\210\260\343\200\202" };
-static const char* const lang_zh_CN_f405[] = { "RetroDS \345\267\262\344\273\216 ES-DE \347\232\204\346\250\241\346\213\237\345\231\250\345\210\227\350\241\250\344\270\255\347\247\273\351\231\244\343\200\202\351\200\200\345\207\272 ES-DE \345\206\215\346\211\223\345\274\200\345\260\261\350\203\275\347\234\213\345\210\260\343\200\202" };
-static const char* const lang_zh_CN_f406[] = { "RetroDS v%s \345\217\221\345\270\203\344\272\206\357\274\210\345\275\223\345\211\215\346\230\257 v%s\357\274\211\343\200\202\347\216\260\345\234\250\346\233\264\346\226\260\344\274\232\344\270\213\350\275\275\345\256\203\357\274\210%.1f MB\357\274\211\345\271\266\345\256\211\350\243\205\357\274\232Android \344\274\232\350\256\251\344\275\240\347\241\256\350\256\244\343\200\202\344\275\240\347\232\204\346\270\270\346\210\217\343\200\201\345\255\230\346\241\243\343\200\201\347\212\266\346\200\201\345\222\214\350\256\276\347\275\256\351\203\275\344\277\235\347\225\231\343\200\202" };
-static const char* const lang_zh_CN_f407[] = { "RetroDS v%s \345\217\221\345\270\203\344\272\206\357\274\210\345\275\223\345\211\215\346\230\257 v%s\357\274\211\343\200\202\347\216\260\345\234\250\346\233\264\346\226\260\344\274\232\344\270\213\350\275\275\345\256\203\357\274\210%.1f MB\357\274\211\345\271\266\351\207\215\345\220\257\350\277\233\345\205\245\346\226\260\347\211\210\346\234\254\357\274\233\344\275\240\347\232\204\346\270\270\346\210\217\343\200\201\345\255\230\346\241\243\343\200\201\347\212\266\346\200\201\345\222\214\350\256\276\347\275\256\351\203\275\344\277\235\347\225\231\343\200\202" };
-static const char* const lang_zh_CN_f408[] = { "RetroDS \347\232\204\346\226\207\344\273\266\345\267\262\347\273\217\345\234\250\351\202\243\351\207\214\344\272\206\343\200\202" };
-static const char* const lang_zh_CN_f409[] = { "RetroDS \347\232\204\346\226\207\344\273\266\344\270\213\346\254\241\345\220\257\345\212\250\346\227\266\344\274\232\347\247\273\345\210\260 %s\357\274\232\350\257\267\345\205\263\351\227\255 RetroDS \345\206\215\346\211\223\345\274\200\343\200\202" };
-static const char* const lang_zh_CN_f410[] = { "RetroDS \350\207\252\345\267\261\347\232\204\346\226\207\344\273\266\357\274\210\345\215\263\346\227\266\345\255\230\346\241\243\343\200\201\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\350\246\206\347\233\226\345\261\202\357\274\211\345\234\250 %s\357\274\214\344\270\213\346\254\241\345\220\257\345\212\250\344\274\232\347\247\273\345\210\260 %s\343\200\202" };
-static const char* const lang_zh_CN_f411[] = { "RetroDS \350\207\252\345\267\261\347\232\204\346\226\207\344\273\266\357\274\210\345\215\263\346\227\266\345\255\230\346\241\243\343\200\201\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\350\246\206\347\233\226\345\261\202\357\274\211\345\234\250 %s\343\200\202" };
-static const char* const lang_zh_CN_f412[] = { "\345\200\222\345\270\246" };
-static const char* const lang_zh_CN_f413[] = { "\345\200\222\345\270\246\346\227\266\351\225\277" };
-static const char* const lang_zh_CN_f414[] = { "\345\200\222\345\270\246\343\200\201\345\277\253\350\277\233" };
-static const char* const lang_zh_CN_f415[] = { "\345\200\222\345\270\246\357\274\232\345\205\263" };
-static const char* const lang_zh_CN_f416[] = { "\345\200\222\345\270\246\357\274\232\345\274\200" };
-static const char* const lang_zh_CN_f417[] = { "\346\255\243\345\234\250\345\200\222\345\270\246\342\200\246" };
-static const char* const lang_zh_CN_f418[] = { "\345\217\263" };
-static const char* const lang_zh_CN_f419[] = { "\345\217\263\346\214\211\351\224\256" };
-static const char* const lang_zh_CN_f420[] = { "\346\224\271\347\211\210\357\274\232%s%s" };
-static const char* const lang_zh_CN_f421[] = { "\346\224\271\347\211\210\357\274\232%s%s\357\274\214\346\234\252\346\265\213\350\257\225" };
-static const char* const lang_zh_CN_f422[] = { "\346\227\213\350\275\254\357\274\232\350\207\252\345\212\250" };
-static const char* const lang_zh_CN_f423[] = { "\346\227\213\350\275\254\357\274\232\346\250\252\345\220\221" };
-static const char* const lang_zh_CN_f424[] = { "\346\227\213\350\275\254\357\274\232\347\272\265\345\220\221" };
-static const char* const lang_zh_CN_f425[] = { "\346\214\211\345\261\217\345\271\225\345\210\267\346\226\260\347\216\207\350\277\220\350\241\214\357\274\232\346\262\241\346\234\211\350\247\204\345\210\231\347\232\204\350\275\273\345\276\256\345\215\241\351\241\277\343\200\202" };
-static const char* const lang_zh_CN_f426[] = { "\345\245\224\350\267\221\350\256\241\351\207\217\350\241\250" };
-static const char* const lang_zh_CN_f427[] = { "SNES" };
-static const char* const lang_zh_CN_f428[] = { "SNES A / PSX \342\227\213" };
-static const char* const lang_zh_CN_f429[] = { "SNES B / PSX \342\234\225" };
-static const char* const lang_zh_CN_f430[] = { "SNES L / PSX L1" };
-static const char* const lang_zh_CN_f431[] = { "SNES R / PSX R1" };
-static const char* const lang_zh_CN_f432[] = { "SNES X / PSX \342\226\263" };
-static const char* const lang_zh_CN_f433[] = { "SNES Y / PSX \342\226\241" };
-static const char* const lang_zh_CN_f434[] = { "\345\267\262\346\201\242\345\244\215\344\270\272\344\270\216\346\211\200\346\234\211\346\270\270\346\210\217\347\233\270\345\220\214" };
-static const char* const lang_zh_CN_f435[] = { "\344\277\235\345\255\230 (B)" };
-static const char* const lang_zh_CN_f436[] = { "\344\277\235\345\255\230\347\211\207\346\256\265" };
-static const char* const lang_zh_CN_f437[] = { "\342\200\234\344\277\235\345\255\230\347\211\207\346\256\265\342\200\235\344\274\232\346\212\212\345\210\232\346\211\215\346\270\270\347\216\251\347\232\204\350\277\231\346\256\265\346\227\266\351\227\264\357\274\210\344\270\244\344\270\252\345\261\217\345\271\225\345\222\214\345\243\260\351\237\263\357\274\211\344\277\235\345\255\230\345\210\260 Pictures/RetroDS\343\200\202" };
-static const char* const lang_zh_CN_f438[] = { "\344\277\235\345\255\230\347\212\266\346\200\201" };
-static const char* const lang_zh_CN_f439[] = { "\344\277\235\345\255\230\347\212\266\346\200\201 %d" };
-static const char* const lang_zh_CN_f440[] = { "\345\215\263\346\227\266\345\255\230\346\241\243\357\274\232RetroDS \350\207\252\345\267\261\347\232\204" };
-static const char* const lang_zh_CN_f441[] = { "\345\215\263\346\227\266\345\255\230\346\241\243\357\274\232\344\270\216 RetroArch \345\205\261\344\272\253" };
-static const char* const lang_zh_CN_f442[] = { "\344\277\235\345\255\230\345\244\261\350\264\245" };
-static const char* const lang_zh_CN_f443[] = { "\344\277\235\345\255\230\345\244\261\350\264\245\343\200\202" };
-static const char* const lang_zh_CN_f444[] = { "\345\255\230\346\241\243\346\240\274\345\274\217\357\274\232.sav" };
-static const char* const lang_zh_CN_f445[] = { "\345\255\230\346\241\243\346\240\274\345\274\217\357\274\232.srm\357\274\210RetroArch \347\232\204\357\274\211" };
-static const char* const lang_zh_CN_f446[] = { "\351\200\200\345\207\272\346\227\266\344\277\235\345\255\230\357\274\232\345\205\263" };
-static const char* const lang_zh_CN_f447[] = { "\351\200\200\345\207\272\346\227\266\344\277\235\345\255\230\357\274\232\345\274\200" };
-static const char* const lang_zh_CN_f448[] = { "\351\200\200\345\207\272\346\227\266\344\277\235\345\255\230" };
-static const char* const lang_zh_CN_f449[] = { "\347\224\261\345\205\266\344\273\226\346\250\241\346\213\237\345\231\250\344\277\235\345\255\230\357\274\214\346\227\240\346\263\225\350\257\273\345\217\226" };
-static const char* const lang_zh_CN_f450[] = { "\345\267\262\344\277\235\345\255\230\347\273\231\346\211\200\346\234\211\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f451[] = { "\345\267\262\344\277\235\345\255\230\347\273\231\346\234\254\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f452[] = { "\345\267\262\344\277\235\345\255\230\357\274\214\345\274\200\350\241\245\344\270\201\346\227\266\344\275\277\347\224\250" };
-static const char* const lang_zh_CN_f453[] = { "\345\255\230\346\241\243\344\274\232\344\277\235\345\255\230\345\234\250\346\270\270\346\210\217\346\227\201\350\276\271\343\200\202" };
-static const char* const lang_zh_CN_f454[] = { "\345\255\230\346\241\243\344\274\232\344\277\235\345\255\230\345\234\250\351\202\243\351\207\214\343\200\202" };
-static const char* const lang_zh_CN_f455[] = { "\346\255\243\345\234\250\344\277\235\345\255\230\347\211\207\346\256\265..." };
-static const char* const lang_zh_CN_f456[] = { "\347\274\251\346\224\276\357\274\2324:3" };
-static const char* const lang_zh_CN_f457[] = { "\347\274\251\346\224\276\357\274\232\345\203\217\347\264\240\347\262\276\347\241\256" };
-static const char* const lang_zh_CN_f458[] = { "\346\211\253\346\217\217\347\272\277" };
-static const char* const lang_zh_CN_f459[] = { "\346\210\252\345\233\276\345\267\262\345\210\240\351\231\244" };
-static const char* const lang_zh_CN_f460[] = { "\346\210\252\345\233\276\345\244\261\350\264\245" };
-static const char* const lang_zh_CN_f461[] = { "\346\210\252\345\233\276\345\267\262\344\277\235\345\255\230" };
-static const char* const lang_zh_CN_f462[] = { "\346\265\267" };
-static const char* const lang_zh_CN_f463[] = { "\345\211\257\345\261\217\350\203\214\346\231\257" };
-static const char* const lang_zh_CN_f464[] = { "\345\211\257\345\261\217\351\235\242\346\235\277" };
-static const char* const lang_zh_CN_f465[] = { "\345\211\257\345\261\217\347\274\251\346\224\276" };
-static const char* const lang_zh_CN_f466[] = { "Select" };
-static const char* const lang_zh_CN_f467[] = { "\345\215\225\347\213\254\346\214\211\344\270\213 Select \346\210\226 Start \344\273\215\344\274\232\344\274\240\347\273\231\346\270\270\346\210\217\357\274\214L3 \344\273\215\344\274\232\346\211\223\345\274\200\350\217\234\345\215\225" };
-static const char* const lang_zh_CN_f468[] = { "9\346\234\210" };
-static const char* const lang_zh_CN_f469[] = { "\347\213\254\347\253\213\347\224\265\346\261\240\345\255\230\346\241\243" };
-static const char* const lang_zh_CN_f470[] = { "\347\213\254\347\253\213\345\215\263\346\227\266\345\255\230\346\241\243" };
-static const char* const lang_zh_CN_f471[] = { "\346\232\202\346\227\266\345\217\257\347\224\250\357\274\214\344\275\206\346\227\240\346\263\225\345\206\231\345\205\245 %s\343\200\202" };
-static const char* const lang_zh_CN_f472[] = { "\350\256\276\344\270\272\346\234\200\351\253\230" };
-static const char* const lang_zh_CN_f473[] = { "\350\256\276\347\275\256\345\277\253\346\215\267\351\224\256\357\274\232\346\214\211\344\275\217\347\203\255\351\224\256\351\224\256\345\206\215\346\214\211\345\217\246\344\270\200\344\270\252\351\224\256\343\200\202" };
-static const char* const lang_zh_CN_f474[] = { "\350\256\276\347\275\256\350\277\231\345\217\260\350\256\276\345\244\207\347\232\204\346\214\211\351\224\256\345\220\204\350\207\252\345\201\232\344\273\200\344\271\210\343\200\202" };
-static const char* const lang_zh_CN_f475[] = { "\350\256\276\347\275\256" };
-static const char* const lang_zh_CN_f476[] = { "\350\256\276\347\275\256\345\267\262\346\201\242\345\244\215\351\273\230\350\256\244\343\200\202" };
-static const char* const lang_zh_CN_f477[] = { "\347\224\273\351\235\242\346\273\244\351\225\234" };
+static const char* const lang_zh_CN_f381[] = { "\344\273\216\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\345\274\200\345\247\213\346\211\215\350\203\275\347\224\250\344\270\212\345\256\203\357\274\210\345\220\246\345\210\231\344\273\216\344\270\213\346\254\241\345\220\257\345\212\250\345\274\200\345\247\213\347\224\237\346\225\210\357\274\211" };
+static const char* const lang_zh_CN_f382[] = { "\344\273\216\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\345\274\200\345\247\213\346\211\215\344\274\232\346\214\211\350\277\231\344\270\252\351\241\272\345\272\217\347\224\237\346\225\210" };
+static const char* const lang_zh_CN_f383[] = { "\347\273\247\347\273\255" };
+static const char* const lang_zh_CN_f384[] = { "\345\267\262\347\273\247\347\273\255\343\200\202\347\202\271\345\261\217\345\271\225\346\210\226\346\214\211 HOME \346\211\223\345\274\200\350\217\234\345\215\225" };
+static const char* const lang_zh_CN_f385[] = { "RetroAchievements \346\227\240\346\263\225\345\220\257\345\212\250" };
+static const char* const lang_zh_CN_f386[] = { "RetroAchievements \344\270\215\345\205\201\350\256\270\346\211\223\350\277\207\350\241\245\344\270\201\347\232\204\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f387[] = { "RetroAchievements \345\267\262\345\205\263\351\227\255" };
+static const char* const lang_zh_CN_f388[] = { "RetroAchievements\357\274\232\345\205\263" };
+static const char* const lang_zh_CN_f389[] = { "RetroAchievements\357\274\232\347\231\273\345\275\225" };
+static const char* const lang_zh_CN_f390[] = { "RetroAchievements\357\274\232\351\200\200\345\207\272\347\231\273\345\275\225" };
+static const char* const lang_zh_CN_f391[] = { "RetroAchievements\357\274\232\346\255\243\345\234\250\347\231\273\345\275\225\342\200\246" };
+static const char* const lang_zh_CN_f392[] = { "RetroArch \347\232\204\347\212\266\346\200\201\346\226\207\344\273\266\345\244\271" };
+static const char* const lang_zh_CN_f393[] = { "\350\277\231\351\207\214\346\262\241\346\211\276\345\210\260 RetroArch \347\232\204\350\256\276\347\275\256\357\274\232\350\257\267\351\200\211\346\213\251\345\256\203\344\277\235\345\255\230\345\215\263\346\227\266\345\255\230\346\241\243\347\232\204\346\226\207\344\273\266\345\244\271\343\200\202" };
+static const char* const lang_zh_CN_f394[] = { "\346\262\241\346\211\276\345\210\260 RetroArch \347\232\204\350\256\276\347\275\256\357\274\2140-9 \345\217\267\344\275\215\345\222\214\350\207\252\345\212\250\347\212\266\346\200\201\345\217\210\345\275\222 RetroDS \350\207\252\345\267\261\343\200\202" };
+static const char* const lang_zh_CN_f395[] = { "\345\217\210\346\214\211 RetroArch \347\232\204\350\256\276\347\275\256\346\211\276\345\210\260\344\272\206\345\256\203\347\232\204\345\215\263\346\227\266\345\255\230\346\241\243\346\226\207\344\273\266\345\244\271\357\274\232%s\343\200\202" };
+static const char* const lang_zh_CN_f396[] = { "RetroDS \345\276\275\346\240\207\357\274\232\351\232\220\350\227\217" };
+static const char* const lang_zh_CN_f397[] = { "RetroDS \345\276\275\346\240\207\357\274\232\346\230\276\347\244\272" };
+static const char* const lang_zh_CN_f398[] = { "RetroDS \350\256\276\347\275\256" };
+static const char* const lang_zh_CN_f399[] = { "RetroDS \346\227\240\346\263\225\345\234\250\351\202\243\351\207\214\344\277\235\345\255\230\346\226\207\344\273\266\357\274\232\345\234\250 Android \350\256\276\347\275\256\351\207\214\347\273\231\345\256\203\342\200\234\346\211\200\346\234\211\346\226\207\344\273\266\350\256\277\351\227\256\346\235\203\351\231\220\342\200\235\357\274\214\346\210\226\350\200\205\345\217\246\351\200\211\344\270\200\344\270\252\346\226\207\344\273\266\345\244\271\343\200\202" };
+static const char* const lang_zh_CN_f400[] = { "RetroDS \346\214\211\345\260\272\345\257\270\347\273\230\345\210\266\346\255\244\346\270\270\346\210\217\347\232\204\347\254\254\344\272\214\345\261\217\345\271\225" };
+static const char* const lang_zh_CN_f401[] = { "RetroDS \345\234\250 ES-DE \344\270\255\357\274\232\345\205\263" };
+static const char* const lang_zh_CN_f402[] = { "RetroDS \345\234\250 ES-DE \344\270\255\357\274\232\345\274\200" };
+static const char* const lang_zh_CN_f403[] = { "RetroDS \347\216\260\345\234\250\346\230\257 ES-DE \347\232\204 Game Boy Advance \346\250\241\346\213\237\345\231\250\343\200\202\351\200\200\345\207\272 ES-DE \345\206\215\346\211\223\345\274\200\345\260\261\350\203\275\347\234\213\345\210\260\343\200\202" };
+static const char* const lang_zh_CN_f404[] = { "RetroDS \345\267\262\344\273\216 ES-DE \347\232\204\346\250\241\346\213\237\345\231\250\345\210\227\350\241\250\344\270\255\347\247\273\351\231\244\343\200\202\351\200\200\345\207\272 ES-DE \345\206\215\346\211\223\345\274\200\345\260\261\350\203\275\347\234\213\345\210\260\343\200\202" };
+static const char* const lang_zh_CN_f405[] = { "RetroDS v%s \345\217\221\345\270\203\344\272\206\357\274\210\345\275\223\345\211\215\346\230\257 v%s\357\274\211\343\200\202\347\216\260\345\234\250\346\233\264\346\226\260\344\274\232\344\270\213\350\275\275\345\256\203\357\274\210%.1f MB\357\274\211\345\271\266\345\256\211\350\243\205\357\274\232Android \344\274\232\350\256\251\344\275\240\347\241\256\350\256\244\343\200\202\344\275\240\347\232\204\346\270\270\346\210\217\343\200\201\345\255\230\346\241\243\343\200\201\347\212\266\346\200\201\345\222\214\350\256\276\347\275\256\351\203\275\344\277\235\347\225\231\343\200\202" };
+static const char* const lang_zh_CN_f406[] = { "RetroDS v%s \345\217\221\345\270\203\344\272\206\357\274\210\345\275\223\345\211\215\346\230\257 v%s\357\274\211\343\200\202\347\216\260\345\234\250\346\233\264\346\226\260\344\274\232\344\270\213\350\275\275\345\256\203\357\274\210%.1f MB\357\274\211\345\271\266\351\207\215\345\220\257\350\277\233\345\205\245\346\226\260\347\211\210\346\234\254\357\274\233\344\275\240\347\232\204\346\270\270\346\210\217\343\200\201\345\255\230\346\241\243\343\200\201\347\212\266\346\200\201\345\222\214\350\256\276\347\275\256\351\203\275\344\277\235\347\225\231\343\200\202" };
+static const char* const lang_zh_CN_f407[] = { "RetroDS \347\232\204\346\226\207\344\273\266\345\267\262\347\273\217\345\234\250\351\202\243\351\207\214\344\272\206\343\200\202" };
+static const char* const lang_zh_CN_f408[] = { "RetroDS \347\232\204\346\226\207\344\273\266\344\270\213\346\254\241\345\220\257\345\212\250\346\227\266\344\274\232\347\247\273\345\210\260 %s\357\274\232\350\257\267\345\205\263\351\227\255 RetroDS \345\206\215\346\211\223\345\274\200\343\200\202" };
+static const char* const lang_zh_CN_f409[] = { "RetroDS \350\207\252\345\267\261\347\232\204\346\226\207\344\273\266\357\274\210\345\215\263\346\227\266\345\255\230\346\241\243\343\200\201\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\350\246\206\347\233\226\345\261\202\357\274\211\345\234\250 %s\357\274\214\344\270\213\346\254\241\345\220\257\345\212\250\344\274\232\347\247\273\345\210\260 %s\343\200\202" };
+static const char* const lang_zh_CN_f410[] = { "RetroDS \350\207\252\345\267\261\347\232\204\346\226\207\344\273\266\357\274\210\345\215\263\346\227\266\345\255\230\346\241\243\343\200\201\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\350\246\206\347\233\226\345\261\202\357\274\211\345\234\250 %s\343\200\202" };
+static const char* const lang_zh_CN_f411[] = { "\345\200\222\345\270\246" };
+static const char* const lang_zh_CN_f412[] = { "\345\200\222\345\270\246\346\227\266\351\225\277" };
+static const char* const lang_zh_CN_f413[] = { "\345\200\222\345\270\246\343\200\201\345\277\253\350\277\233" };
+static const char* const lang_zh_CN_f414[] = { "\345\200\222\345\270\246\357\274\232\345\205\263" };
+static const char* const lang_zh_CN_f415[] = { "\345\200\222\345\270\246\357\274\232\345\274\200" };
+static const char* const lang_zh_CN_f416[] = { "\346\255\243\345\234\250\345\200\222\345\270\246\342\200\246" };
+static const char* const lang_zh_CN_f417[] = { "\345\217\263" };
+static const char* const lang_zh_CN_f418[] = { "\345\217\263\346\214\211\351\224\256" };
+static const char* const lang_zh_CN_f419[] = { "\346\224\271\347\211\210\357\274\232%s%s" };
+static const char* const lang_zh_CN_f420[] = { "\346\224\271\347\211\210\357\274\232%s%s\357\274\214\346\234\252\346\265\213\350\257\225" };
+static const char* const lang_zh_CN_f421[] = { "\346\227\213\350\275\254\357\274\232\350\207\252\345\212\250" };
+static const char* const lang_zh_CN_f422[] = { "\346\227\213\350\275\254\357\274\232\346\250\252\345\220\221" };
+static const char* const lang_zh_CN_f423[] = { "\346\227\213\350\275\254\357\274\232\347\272\265\345\220\221" };
+static const char* const lang_zh_CN_f424[] = { "\346\214\211\345\261\217\345\271\225\345\210\267\346\226\260\347\216\207\350\277\220\350\241\214\357\274\232\346\262\241\346\234\211\350\247\204\345\210\231\347\232\204\350\275\273\345\276\256\345\215\241\351\241\277\343\200\202" };
+static const char* const lang_zh_CN_f425[] = { "\345\245\224\350\267\221\350\256\241\351\207\217\350\241\250" };
+static const char* const lang_zh_CN_f426[] = { "SNES" };
+static const char* const lang_zh_CN_f427[] = { "SNES A / PSX \342\227\213" };
+static const char* const lang_zh_CN_f428[] = { "SNES B / PSX \342\234\225" };
+static const char* const lang_zh_CN_f429[] = { "SNES L / PSX L1" };
+static const char* const lang_zh_CN_f430[] = { "SNES R / PSX R1" };
+static const char* const lang_zh_CN_f431[] = { "SNES X / PSX \342\226\263" };
+static const char* const lang_zh_CN_f432[] = { "SNES Y / PSX \342\226\241" };
+static const char* const lang_zh_CN_f433[] = { "\345\267\262\346\201\242\345\244\215\344\270\272\344\270\216\346\211\200\346\234\211\346\270\270\346\210\217\347\233\270\345\220\214" };
+static const char* const lang_zh_CN_f434[] = { "\344\277\235\345\255\230 (B)" };
+static const char* const lang_zh_CN_f435[] = { "\344\277\235\345\255\230\347\211\207\346\256\265" };
+static const char* const lang_zh_CN_f436[] = { "\342\200\234\344\277\235\345\255\230\347\211\207\346\256\265\342\200\235\344\274\232\346\212\212\345\210\232\346\211\215\346\270\270\347\216\251\347\232\204\350\277\231\346\256\265\346\227\266\351\227\264\357\274\210\344\270\244\344\270\252\345\261\217\345\271\225\345\222\214\345\243\260\351\237\263\357\274\211\344\277\235\345\255\230\345\210\260 Pictures/RetroDS\343\200\202" };
+static const char* const lang_zh_CN_f437[] = { "\344\277\235\345\255\230\347\212\266\346\200\201" };
+static const char* const lang_zh_CN_f438[] = { "\344\277\235\345\255\230\347\212\266\346\200\201 %d" };
+static const char* const lang_zh_CN_f439[] = { "\345\215\263\346\227\266\345\255\230\346\241\243\357\274\232RetroDS \350\207\252\345\267\261\347\232\204" };
+static const char* const lang_zh_CN_f440[] = { "\345\215\263\346\227\266\345\255\230\346\241\243\357\274\232\344\270\216 RetroArch \345\205\261\344\272\253" };
+static const char* const lang_zh_CN_f441[] = { "\344\277\235\345\255\230\345\244\261\350\264\245" };
+static const char* const lang_zh_CN_f442[] = { "\344\277\235\345\255\230\345\244\261\350\264\245\343\200\202" };
+static const char* const lang_zh_CN_f443[] = { "\345\255\230\346\241\243\346\240\274\345\274\217\357\274\232.sav" };
+static const char* const lang_zh_CN_f444[] = { "\345\255\230\346\241\243\346\240\274\345\274\217\357\274\232.srm\357\274\210RetroArch \347\232\204\357\274\211" };
+static const char* const lang_zh_CN_f445[] = { "\351\200\200\345\207\272\346\227\266\344\277\235\345\255\230\357\274\232\345\205\263" };
+static const char* const lang_zh_CN_f446[] = { "\351\200\200\345\207\272\346\227\266\344\277\235\345\255\230\357\274\232\345\274\200" };
+static const char* const lang_zh_CN_f447[] = { "\351\200\200\345\207\272\346\227\266\344\277\235\345\255\230" };
+static const char* const lang_zh_CN_f448[] = { "\347\224\261\345\205\266\344\273\226\346\250\241\346\213\237\345\231\250\344\277\235\345\255\230\357\274\214\346\227\240\346\263\225\350\257\273\345\217\226" };
+static const char* const lang_zh_CN_f449[] = { "\345\267\262\344\277\235\345\255\230\347\273\231\346\211\200\346\234\211\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f450[] = { "\345\267\262\344\277\235\345\255\230\347\273\231\346\234\254\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f451[] = { "\345\267\262\344\277\235\345\255\230\357\274\214\345\274\200\350\241\245\344\270\201\346\227\266\344\275\277\347\224\250" };
+static const char* const lang_zh_CN_f452[] = { "\345\255\230\346\241\243\344\274\232\344\277\235\345\255\230\345\234\250\346\270\270\346\210\217\346\227\201\350\276\271\343\200\202" };
+static const char* const lang_zh_CN_f453[] = { "\345\255\230\346\241\243\344\274\232\344\277\235\345\255\230\345\234\250\351\202\243\351\207\214\343\200\202" };
+static const char* const lang_zh_CN_f454[] = { "\346\255\243\345\234\250\344\277\235\345\255\230\347\211\207\346\256\265..." };
+static const char* const lang_zh_CN_f455[] = { "\347\274\251\346\224\276\357\274\2324:3" };
+static const char* const lang_zh_CN_f456[] = { "\347\274\251\346\224\276\357\274\232\345\203\217\347\264\240\347\262\276\347\241\256" };
+static const char* const lang_zh_CN_f457[] = { "\346\211\253\346\217\217\347\272\277" };
+static const char* const lang_zh_CN_f458[] = { "\346\210\252\345\233\276\345\267\262\345\210\240\351\231\244" };
+static const char* const lang_zh_CN_f459[] = { "\346\210\252\345\233\276\345\244\261\350\264\245" };
+static const char* const lang_zh_CN_f460[] = { "\346\210\252\345\233\276\345\267\262\344\277\235\345\255\230" };
+static const char* const lang_zh_CN_f461[] = { "\346\265\267" };
+static const char* const lang_zh_CN_f462[] = { "\345\211\257\345\261\217\350\203\214\346\231\257" };
+static const char* const lang_zh_CN_f463[] = { "\345\211\257\345\261\217\351\235\242\346\235\277" };
+static const char* const lang_zh_CN_f464[] = { "\345\211\257\345\261\217\347\274\251\346\224\276" };
+static const char* const lang_zh_CN_f465[] = { "Select" };
+static const char* const lang_zh_CN_f466[] = { "\345\215\225\347\213\254\346\214\211\344\270\213 Select \346\210\226 Start \344\273\215\344\274\232\344\274\240\347\273\231\346\270\270\346\210\217\357\274\214L3 \344\273\215\344\274\232\346\211\223\345\274\200\350\217\234\345\215\225" };
+static const char* const lang_zh_CN_f467[] = { "9\346\234\210" };
+static const char* const lang_zh_CN_f468[] = { "\347\213\254\347\253\213\347\224\265\346\261\240\345\255\230\346\241\243" };
+static const char* const lang_zh_CN_f469[] = { "\347\213\254\347\253\213\345\215\263\346\227\266\345\255\230\346\241\243" };
+static const char* const lang_zh_CN_f470[] = { "\346\232\202\346\227\266\345\217\257\347\224\250\357\274\214\344\275\206\346\227\240\346\263\225\345\206\231\345\205\245 %s\343\200\202" };
+static const char* const lang_zh_CN_f471[] = { "\350\256\276\344\270\272\346\234\200\351\253\230" };
+static const char* const lang_zh_CN_f472[] = { "\350\256\276\347\275\256\345\277\253\346\215\267\351\224\256\357\274\232\346\214\211\344\275\217\347\203\255\351\224\256\351\224\256\345\206\215\346\214\211\345\217\246\344\270\200\344\270\252\351\224\256\343\200\202" };
+static const char* const lang_zh_CN_f473[] = { "\350\256\276\347\275\256\350\277\231\345\217\260\350\256\276\345\244\207\347\232\204\346\214\211\351\224\256\345\220\204\350\207\252\345\201\232\344\273\200\344\271\210\343\200\202" };
+static const char* const lang_zh_CN_f474[] = { "\350\256\276\347\275\256" };
+static const char* const lang_zh_CN_f475[] = { "\350\256\276\347\275\256\345\267\262\346\201\242\345\244\215\351\273\230\350\256\244\343\200\202" };
+static const char* const lang_zh_CN_f476[] = { "\347\224\273\351\235\242\346\273\244\351\225\234" };
+static const char* const lang_zh_CN_f477[] = { "\347\235\200\350\211\262\345\231\250\343\200\201\345\217\240\345\212\240\345\261\202\343\200\201\344\270\273\351\242\230\343\200\201\351\242\234\350\211\262" };
 static const char* const lang_zh_CN_f478[] = { "\346\273\244\351\225\234\357\274\232LCD \347\275\221\346\240\274" };
 static const char* const lang_zh_CN_f479[] = { "\346\273\244\351\225\234\357\274\232\345\205\263" };
 static const char* const lang_zh_CN_f480[] = { "\346\273\244\351\225\234\357\274\232\346\211\253\346\217\217\347\272\277" };
@@ -10153,194 +10153,194 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Modified ROM: the second screen may not work", lang_zh_CN_f287, 1 },
 	{ "Move", lang_zh_CN_f288, 1 },
 	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_zh_CN_f289, 1 },
-	{ "Names, saving, logos", lang_zh_CN_f290, 1 },
-	{ "New", lang_zh_CN_f291, 1 },
-	{ "No RetroArch states here", lang_zh_CN_f292, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_zh_CN_f293, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_zh_CN_f294, 1 },
-	{ "No clip to save yet", lang_zh_CN_f295, 1 },
-	{ "No controller found", lang_zh_CN_f296, 1 },
-	{ "No folder chosen.", lang_zh_CN_f297, 1 },
-	{ "No folders in this one", lang_zh_CN_f298, 1 },
-	{ "No game has settings of its own.", lang_zh_CN_f299, 1 },
-	{ "No games found", lang_zh_CN_f300, 1 },
-	{ "No patches here yet", lang_zh_CN_f301, 1 },
-	{ "No quick state saved yet.", lang_zh_CN_f302, 1 },
-	{ "No supported games found", lang_zh_CN_f303, 1 },
-	{ "None", lang_zh_CN_f304, 1 },
-	{ "Not in the folder any more: it's left out", lang_zh_CN_f305, 1 },
-	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_zh_CN_f306, 1 },
-	{ "Nothing", lang_zh_CN_f307, 1 },
-	{ "Nothing mapped", lang_zh_CN_f308, 1 },
-	{ "Nothing saved in slot %d yet", lang_zh_CN_f309, 1 },
-	{ "Nothing to report yet.", lang_zh_CN_f310, 1 },
-	{ "Nov", lang_zh_CN_f311, 1 },
-	{ "Now", lang_zh_CN_f312, 1 },
-	{ "OK", lang_zh_CN_f313, 1 },
-	{ "Oct", lang_zh_CN_f314, 1 },
-	{ "Off", lang_zh_CN_f315, 1 },
-	{ "Off while a patch is on", lang_zh_CN_f316, 1 },
-	{ "Off: the left stick does nothing in games.", lang_zh_CN_f317, 1 },
-	{ "Offline", lang_zh_CN_f318, 1 },
-	{ "On", lang_zh_CN_f319, 1 },
-	{ "Only patches that are on have an order, and this is the only one", lang_zh_CN_f320, 1 },
-	{ "Open the menu", lang_zh_CN_f321, 1 },
-	{ "Opens the bezel's own page, for whichever the game or all games have", lang_zh_CN_f322, 1 },
-	{ "Orange", lang_zh_CN_f323, 1 },
-	{ "Outer Bezel Color", lang_zh_CN_f324, 1 },
-	{ "Overlay Style: Custom (in /overlays)", lang_zh_CN_f325, 1 },
-	{ "Overlay Style: Generated", lang_zh_CN_f326, 1 },
-	{ "Overlay colors and logo", lang_zh_CN_f327, 1 },
-	{ "Overlay style", lang_zh_CN_f328, 1 },
-	{ "Overlays", lang_zh_CN_f329, 1 },
-	{ "Overlays are off", lang_zh_CN_f330, 1 },
-	{ "Overlays: Both Screens", lang_zh_CN_f331, 1 },
-	{ "Overlays: Bottom Screen", lang_zh_CN_f332, 1 },
-	{ "Overlays: Off", lang_zh_CN_f333, 1 },
-	{ "Overlays: Top Screen", lang_zh_CN_f334, 1 },
-	{ "PM", lang_zh_CN_f335, 1 },
-	{ "PSX L2", lang_zh_CN_f336, 1 },
-	{ "PSX R2", lang_zh_CN_f337, 1 },
-	{ "Patch not applied: %s can't be read", lang_zh_CN_f338, 1 },
-	{ "Patch not applied: %s is for another ROM", lang_zh_CN_f339, 1 },
-	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_zh_CN_f340, 1 },
-	{ "Patched: the second screen may not work", lang_zh_CN_f341, 1 },
-	{ "Patches", lang_zh_CN_f342, 1 },
-	{ "Patches changed", lang_zh_CN_f343, 1 },
-	{ "Patches changed since the game started", lang_zh_CN_f344, 1 },
-	{ "Patches changed: carrying on from where you were", lang_zh_CN_f345, 1 },
-	{ "Pattern", lang_zh_CN_f346, 1 },
-	{ "Pattern strength", lang_zh_CN_f347, 1 },
-	{ "Paused", lang_zh_CN_f348, 1 },
-	{ "Performance", lang_zh_CN_f349, 1 },
-	{ "Performance: Let the System Decide", lang_zh_CN_f350, 1 },
-	{ "Performance: Set to Max", lang_zh_CN_f351, 1 },
-	{ "Pink", lang_zh_CN_f352, 1 },
-	{ "Pinned: the bar stays up.", lang_zh_CN_f353, 1 },
-	{ "Pixel Perfect", lang_zh_CN_f354, 1 },
-	{ "Plain", lang_zh_CN_f355, 1 },
-	{ "Play", lang_zh_CN_f356, 1 },
-	{ "PlayStation folder", lang_zh_CN_f357, 1 },
-	{ "Playing without achievements this time", lang_zh_CN_f358, 1 },
-	{ "Preparing the game...", lang_zh_CN_f359, 1 },
-	{ "Press %s", lang_zh_CN_f360, 1 },
-	{ "Press A or tap to close", lang_zh_CN_f361, 1 },
-	{ "Press A to close", lang_zh_CN_f362, 1 },
-	{ "Press a button", lang_zh_CN_f363, 1 },
-	{ "Purple", lang_zh_CN_f364, 1 },
-	{ "Push the stick: buttons don't count for this one.", lang_zh_CN_f365, 1 },
-	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_zh_CN_f366, 1 },
-	{ "Quick load state", lang_zh_CN_f367, 1 },
-	{ "Quick save state", lang_zh_CN_f368, 1 },
-	{ "Quit", lang_zh_CN_f369, 1 },
-	{ "R1 button", lang_zh_CN_f370, 1 },
-	{ "R2 button", lang_zh_CN_f371, 1 },
-	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_zh_CN_f372, 1 },
-	{ "Raise it if the sound crackles.", lang_zh_CN_f373, 1 },
-	{ "Red", lang_zh_CN_f374, 1 },
-	{ "Red, green and blue stripes, gentle: for dim screens", lang_zh_CN_f375, 1 },
-	{ "Red, green and blue stripes, strong: for bright screens", lang_zh_CN_f376, 1 },
-	{ "Reset", lang_zh_CN_f377, 1 },
-	{ "Reset Bezels", lang_zh_CN_f378, 1 },
-	{ "Reset settings to defaults", lang_zh_CN_f379, 1 },
-	{ "Restart", lang_zh_CN_f380, 1 },
-	{ "Restart Game", lang_zh_CN_f381, 1 },
-	{ "Restart from the top row to play with it (or it's used from the next start)", lang_zh_CN_f382, 1 },
-	{ "Restart from the top row to play with this order", lang_zh_CN_f383, 1 },
-	{ "Resume", lang_zh_CN_f384, 1 },
-	{ "Resumed. Tap or HOME for the menu", lang_zh_CN_f385, 1 },
-	{ "RetroAchievements couldn't start", lang_zh_CN_f386, 1 },
-	{ "RetroAchievements doesn't allow patched games", lang_zh_CN_f387, 1 },
-	{ "RetroAchievements is off", lang_zh_CN_f388, 1 },
-	{ "RetroAchievements: Off", lang_zh_CN_f389, 1 },
-	{ "RetroAchievements: Sign In", lang_zh_CN_f390, 1 },
-	{ "RetroAchievements: Sign Out", lang_zh_CN_f391, 1 },
-	{ "RetroAchievements: Signing In...", lang_zh_CN_f392, 1 },
-	{ "RetroArch's State Folder", lang_zh_CN_f393, 1 },
-	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_zh_CN_f394, 1 },
-	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_zh_CN_f395, 1 },
-	{ "RetroArch's state folder is found from its settings again: %s.", lang_zh_CN_f396, 1 },
-	{ "RetroDS Logo: Hide", lang_zh_CN_f397, 1 },
-	{ "RetroDS Logo: Show", lang_zh_CN_f398, 1 },
-	{ "RetroDS Settings", lang_zh_CN_f399, 1 },
-	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_zh_CN_f400, 1 },
-	{ "RetroDS draws this game's second screen to fit", lang_zh_CN_f401, 1 },
-	{ "RetroDS in ES-DE: Off", lang_zh_CN_f402, 1 },
-	{ "RetroDS in ES-DE: On", lang_zh_CN_f403, 1 },
-	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_zh_CN_f404, 1 },
-	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_zh_CN_f405, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_zh_CN_f406, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_zh_CN_f407, 1 },
-	{ "RetroDS's files are kept there already.", lang_zh_CN_f408, 1 },
-	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_zh_CN_f409, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_zh_CN_f410, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_zh_CN_f411, 1 },
-	{ "Rewind", lang_zh_CN_f412, 1 },
-	{ "Rewind length", lang_zh_CN_f413, 1 },
-	{ "Rewind, fast forward", lang_zh_CN_f414, 1 },
-	{ "Rewind: Off", lang_zh_CN_f415, 1 },
-	{ "Rewind: On", lang_zh_CN_f416, 1 },
-	{ "Rewinding...", lang_zh_CN_f417, 1 },
-	{ "Right", lang_zh_CN_f418, 1 },
-	{ "Right button", lang_zh_CN_f419, 1 },
-	{ "Romhack: %s%s", lang_zh_CN_f420, 1 },
-	{ "Romhack: %s%s, untested", lang_zh_CN_f421, 1 },
-	{ "Rotation: Auto", lang_zh_CN_f422, 1 },
-	{ "Rotation: Landscape", lang_zh_CN_f423, 1 },
-	{ "Rotation: Portrait", lang_zh_CN_f424, 1 },
-	{ "Run at the display's rate: no small regular stutter.", lang_zh_CN_f425, 1 },
-	{ "Run meter", lang_zh_CN_f426, 1 },
-	{ "SNES", lang_zh_CN_f427, 1 },
-	{ "SNES A / PSX \342\227\213", lang_zh_CN_f428, 1 },
-	{ "SNES B / PSX \342\234\225", lang_zh_CN_f429, 1 },
-	{ "SNES L / PSX L1", lang_zh_CN_f430, 1 },
-	{ "SNES R / PSX R1", lang_zh_CN_f431, 1 },
-	{ "SNES X / PSX \342\226\263", lang_zh_CN_f432, 1 },
-	{ "SNES Y / PSX \342\226\241", lang_zh_CN_f433, 1 },
-	{ "Same as all games again", lang_zh_CN_f434, 1 },
-	{ "Save (B)", lang_zh_CN_f435, 1 },
-	{ "Save Clip", lang_zh_CN_f436, 1 },
-	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_zh_CN_f437, 1 },
-	{ "Save State", lang_zh_CN_f438, 1 },
-	{ "Save State %d", lang_zh_CN_f439, 1 },
-	{ "Save States: RetroDS's Own", lang_zh_CN_f440, 1 },
-	{ "Save States: Shared with RetroArch", lang_zh_CN_f441, 1 },
-	{ "Save failed", lang_zh_CN_f442, 1 },
-	{ "Save failed.", lang_zh_CN_f443, 1 },
-	{ "Save files: .sav", lang_zh_CN_f444, 1 },
-	{ "Save files: .srm (RetroArch's)", lang_zh_CN_f445, 1 },
-	{ "Save on Quit: Off", lang_zh_CN_f446, 1 },
-	{ "Save on Quit: On", lang_zh_CN_f447, 1 },
-	{ "Save on quit", lang_zh_CN_f448, 1 },
-	{ "Saved by another emulator: can't load it", lang_zh_CN_f449, 1 },
-	{ "Saved for all games", lang_zh_CN_f450, 1 },
-	{ "Saved for this game", lang_zh_CN_f451, 1 },
-	{ "Saved for when a patch is on", lang_zh_CN_f452, 1 },
-	{ "Saves will be kept next to the games.", lang_zh_CN_f453, 1 },
-	{ "Saves will be kept there.", lang_zh_CN_f454, 1 },
-	{ "Saving the clip...", lang_zh_CN_f455, 1 },
-	{ "Scale: 4:3", lang_zh_CN_f456, 1 },
-	{ "Scale: Pixel Perfect", lang_zh_CN_f457, 1 },
-	{ "Scanlines", lang_zh_CN_f458, 1 },
-	{ "Screenshot deleted", lang_zh_CN_f459, 1 },
-	{ "Screenshot failed", lang_zh_CN_f460, 1 },
-	{ "Screenshot saved", lang_zh_CN_f461, 1 },
-	{ "Sea", lang_zh_CN_f462, 1 },
-	{ "Second screen backdrop", lang_zh_CN_f463, 1 },
-	{ "Second screen panels", lang_zh_CN_f464, 1 },
-	{ "Second screen scale", lang_zh_CN_f465, 1 },
-	{ "Select", lang_zh_CN_f466, 1 },
-	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_zh_CN_f467, 1 },
-	{ "Sep", lang_zh_CN_f468, 1 },
-	{ "Separate battery save", lang_zh_CN_f469, 1 },
-	{ "Separate save states", lang_zh_CN_f470, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_zh_CN_f471, 1 },
-	{ "Set to Max", lang_zh_CN_f472, 1 },
-	{ "Sets the shortcuts: the hotkey button held with another.", lang_zh_CN_f473, 1 },
-	{ "Sets which of this device's buttons does what.", lang_zh_CN_f474, 1 },
-	{ "Settings", lang_zh_CN_f475, 1 },
-	{ "Settings are back to their defaults.", lang_zh_CN_f476, 1 },
-	{ "Shader", lang_zh_CN_f477, 1 },
+	{ "New", lang_zh_CN_f290, 1 },
+	{ "No RetroArch states here", lang_zh_CN_f291, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_zh_CN_f292, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_zh_CN_f293, 1 },
+	{ "No clip to save yet", lang_zh_CN_f294, 1 },
+	{ "No controller found", lang_zh_CN_f295, 1 },
+	{ "No folder chosen.", lang_zh_CN_f296, 1 },
+	{ "No folders in this one", lang_zh_CN_f297, 1 },
+	{ "No game has settings of its own.", lang_zh_CN_f298, 1 },
+	{ "No games found", lang_zh_CN_f299, 1 },
+	{ "No patches here yet", lang_zh_CN_f300, 1 },
+	{ "No quick state saved yet.", lang_zh_CN_f301, 1 },
+	{ "No supported games found", lang_zh_CN_f302, 1 },
+	{ "None", lang_zh_CN_f303, 1 },
+	{ "Not in the folder any more: it's left out", lang_zh_CN_f304, 1 },
+	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_zh_CN_f305, 1 },
+	{ "Nothing", lang_zh_CN_f306, 1 },
+	{ "Nothing mapped", lang_zh_CN_f307, 1 },
+	{ "Nothing saved in slot %d yet", lang_zh_CN_f308, 1 },
+	{ "Nothing to report yet.", lang_zh_CN_f309, 1 },
+	{ "Nov", lang_zh_CN_f310, 1 },
+	{ "Now", lang_zh_CN_f311, 1 },
+	{ "OK", lang_zh_CN_f312, 1 },
+	{ "Oct", lang_zh_CN_f313, 1 },
+	{ "Off", lang_zh_CN_f314, 1 },
+	{ "Off while a patch is on", lang_zh_CN_f315, 1 },
+	{ "Off: the left stick does nothing in games.", lang_zh_CN_f316, 1 },
+	{ "Offline", lang_zh_CN_f317, 1 },
+	{ "On", lang_zh_CN_f318, 1 },
+	{ "Only patches that are on have an order, and this is the only one", lang_zh_CN_f319, 1 },
+	{ "Open the menu", lang_zh_CN_f320, 1 },
+	{ "Opens the bezel's own page, for whichever the game or all games have", lang_zh_CN_f321, 1 },
+	{ "Orange", lang_zh_CN_f322, 1 },
+	{ "Outer Bezel Color", lang_zh_CN_f323, 1 },
+	{ "Overlay Style: Custom (in /overlays)", lang_zh_CN_f324, 1 },
+	{ "Overlay Style: Generated", lang_zh_CN_f325, 1 },
+	{ "Overlay colors and logo", lang_zh_CN_f326, 1 },
+	{ "Overlay style", lang_zh_CN_f327, 1 },
+	{ "Overlays", lang_zh_CN_f328, 1 },
+	{ "Overlays are off", lang_zh_CN_f329, 1 },
+	{ "Overlays: Both Screens", lang_zh_CN_f330, 1 },
+	{ "Overlays: Bottom Screen", lang_zh_CN_f331, 1 },
+	{ "Overlays: Off", lang_zh_CN_f332, 1 },
+	{ "Overlays: Top Screen", lang_zh_CN_f333, 1 },
+	{ "PM", lang_zh_CN_f334, 1 },
+	{ "PSX L2", lang_zh_CN_f335, 1 },
+	{ "PSX R2", lang_zh_CN_f336, 1 },
+	{ "Patch not applied: %s can't be read", lang_zh_CN_f337, 1 },
+	{ "Patch not applied: %s is for another ROM", lang_zh_CN_f338, 1 },
+	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_zh_CN_f339, 1 },
+	{ "Patched: the second screen may not work", lang_zh_CN_f340, 1 },
+	{ "Patches", lang_zh_CN_f341, 1 },
+	{ "Patches changed", lang_zh_CN_f342, 1 },
+	{ "Patches changed since the game started", lang_zh_CN_f343, 1 },
+	{ "Patches changed: carrying on from where you were", lang_zh_CN_f344, 1 },
+	{ "Pattern", lang_zh_CN_f345, 1 },
+	{ "Pattern strength", lang_zh_CN_f346, 1 },
+	{ "Paused", lang_zh_CN_f347, 1 },
+	{ "Performance", lang_zh_CN_f348, 1 },
+	{ "Performance: Let the System Decide", lang_zh_CN_f349, 1 },
+	{ "Performance: Set to Max", lang_zh_CN_f350, 1 },
+	{ "Pink", lang_zh_CN_f351, 1 },
+	{ "Pinned: the bar stays up.", lang_zh_CN_f352, 1 },
+	{ "Pixel Perfect", lang_zh_CN_f353, 1 },
+	{ "Plain", lang_zh_CN_f354, 1 },
+	{ "Play", lang_zh_CN_f355, 1 },
+	{ "PlayStation folder", lang_zh_CN_f356, 1 },
+	{ "Playing without achievements this time", lang_zh_CN_f357, 1 },
+	{ "Preparing the game...", lang_zh_CN_f358, 1 },
+	{ "Press %s", lang_zh_CN_f359, 1 },
+	{ "Press A or tap to close", lang_zh_CN_f360, 1 },
+	{ "Press A to close", lang_zh_CN_f361, 1 },
+	{ "Press a button", lang_zh_CN_f362, 1 },
+	{ "Purple", lang_zh_CN_f363, 1 },
+	{ "Push the stick: buttons don't count for this one.", lang_zh_CN_f364, 1 },
+	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_zh_CN_f365, 1 },
+	{ "Quick load state", lang_zh_CN_f366, 1 },
+	{ "Quick save state", lang_zh_CN_f367, 1 },
+	{ "Quit", lang_zh_CN_f368, 1 },
+	{ "R1 button", lang_zh_CN_f369, 1 },
+	{ "R2 button", lang_zh_CN_f370, 1 },
+	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_zh_CN_f371, 1 },
+	{ "Raise it if the sound crackles.", lang_zh_CN_f372, 1 },
+	{ "Red", lang_zh_CN_f373, 1 },
+	{ "Red, green and blue stripes, gentle: for dim screens", lang_zh_CN_f374, 1 },
+	{ "Red, green and blue stripes, strong: for bright screens", lang_zh_CN_f375, 1 },
+	{ "Reset", lang_zh_CN_f376, 1 },
+	{ "Reset Bezels", lang_zh_CN_f377, 1 },
+	{ "Reset settings to defaults", lang_zh_CN_f378, 1 },
+	{ "Restart", lang_zh_CN_f379, 1 },
+	{ "Restart Game", lang_zh_CN_f380, 1 },
+	{ "Restart from the top row to play with it (or it's used from the next start)", lang_zh_CN_f381, 1 },
+	{ "Restart from the top row to play with this order", lang_zh_CN_f382, 1 },
+	{ "Resume", lang_zh_CN_f383, 1 },
+	{ "Resumed. Tap or HOME for the menu", lang_zh_CN_f384, 1 },
+	{ "RetroAchievements couldn't start", lang_zh_CN_f385, 1 },
+	{ "RetroAchievements doesn't allow patched games", lang_zh_CN_f386, 1 },
+	{ "RetroAchievements is off", lang_zh_CN_f387, 1 },
+	{ "RetroAchievements: Off", lang_zh_CN_f388, 1 },
+	{ "RetroAchievements: Sign In", lang_zh_CN_f389, 1 },
+	{ "RetroAchievements: Sign Out", lang_zh_CN_f390, 1 },
+	{ "RetroAchievements: Signing In...", lang_zh_CN_f391, 1 },
+	{ "RetroArch's State Folder", lang_zh_CN_f392, 1 },
+	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_zh_CN_f393, 1 },
+	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_zh_CN_f394, 1 },
+	{ "RetroArch's state folder is found from its settings again: %s.", lang_zh_CN_f395, 1 },
+	{ "RetroDS Logo: Hide", lang_zh_CN_f396, 1 },
+	{ "RetroDS Logo: Show", lang_zh_CN_f397, 1 },
+	{ "RetroDS Settings", lang_zh_CN_f398, 1 },
+	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_zh_CN_f399, 1 },
+	{ "RetroDS draws this game's second screen to fit", lang_zh_CN_f400, 1 },
+	{ "RetroDS in ES-DE: Off", lang_zh_CN_f401, 1 },
+	{ "RetroDS in ES-DE: On", lang_zh_CN_f402, 1 },
+	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_zh_CN_f403, 1 },
+	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_zh_CN_f404, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_zh_CN_f405, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_zh_CN_f406, 1 },
+	{ "RetroDS's files are kept there already.", lang_zh_CN_f407, 1 },
+	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_zh_CN_f408, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_zh_CN_f409, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_zh_CN_f410, 1 },
+	{ "Rewind", lang_zh_CN_f411, 1 },
+	{ "Rewind length", lang_zh_CN_f412, 1 },
+	{ "Rewind, fast forward", lang_zh_CN_f413, 1 },
+	{ "Rewind: Off", lang_zh_CN_f414, 1 },
+	{ "Rewind: On", lang_zh_CN_f415, 1 },
+	{ "Rewinding...", lang_zh_CN_f416, 1 },
+	{ "Right", lang_zh_CN_f417, 1 },
+	{ "Right button", lang_zh_CN_f418, 1 },
+	{ "Romhack: %s%s", lang_zh_CN_f419, 1 },
+	{ "Romhack: %s%s, untested", lang_zh_CN_f420, 1 },
+	{ "Rotation: Auto", lang_zh_CN_f421, 1 },
+	{ "Rotation: Landscape", lang_zh_CN_f422, 1 },
+	{ "Rotation: Portrait", lang_zh_CN_f423, 1 },
+	{ "Run at the display's rate: no small regular stutter.", lang_zh_CN_f424, 1 },
+	{ "Run meter", lang_zh_CN_f425, 1 },
+	{ "SNES", lang_zh_CN_f426, 1 },
+	{ "SNES A / PSX \342\227\213", lang_zh_CN_f427, 1 },
+	{ "SNES B / PSX \342\234\225", lang_zh_CN_f428, 1 },
+	{ "SNES L / PSX L1", lang_zh_CN_f429, 1 },
+	{ "SNES R / PSX R1", lang_zh_CN_f430, 1 },
+	{ "SNES X / PSX \342\226\263", lang_zh_CN_f431, 1 },
+	{ "SNES Y / PSX \342\226\241", lang_zh_CN_f432, 1 },
+	{ "Same as all games again", lang_zh_CN_f433, 1 },
+	{ "Save (B)", lang_zh_CN_f434, 1 },
+	{ "Save Clip", lang_zh_CN_f435, 1 },
+	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_zh_CN_f436, 1 },
+	{ "Save State", lang_zh_CN_f437, 1 },
+	{ "Save State %d", lang_zh_CN_f438, 1 },
+	{ "Save States: RetroDS's Own", lang_zh_CN_f439, 1 },
+	{ "Save States: Shared with RetroArch", lang_zh_CN_f440, 1 },
+	{ "Save failed", lang_zh_CN_f441, 1 },
+	{ "Save failed.", lang_zh_CN_f442, 1 },
+	{ "Save files: .sav", lang_zh_CN_f443, 1 },
+	{ "Save files: .srm (RetroArch's)", lang_zh_CN_f444, 1 },
+	{ "Save on Quit: Off", lang_zh_CN_f445, 1 },
+	{ "Save on Quit: On", lang_zh_CN_f446, 1 },
+	{ "Save on quit", lang_zh_CN_f447, 1 },
+	{ "Saved by another emulator: can't load it", lang_zh_CN_f448, 1 },
+	{ "Saved for all games", lang_zh_CN_f449, 1 },
+	{ "Saved for this game", lang_zh_CN_f450, 1 },
+	{ "Saved for when a patch is on", lang_zh_CN_f451, 1 },
+	{ "Saves will be kept next to the games.", lang_zh_CN_f452, 1 },
+	{ "Saves will be kept there.", lang_zh_CN_f453, 1 },
+	{ "Saving the clip...", lang_zh_CN_f454, 1 },
+	{ "Scale: 4:3", lang_zh_CN_f455, 1 },
+	{ "Scale: Pixel Perfect", lang_zh_CN_f456, 1 },
+	{ "Scanlines", lang_zh_CN_f457, 1 },
+	{ "Screenshot deleted", lang_zh_CN_f458, 1 },
+	{ "Screenshot failed", lang_zh_CN_f459, 1 },
+	{ "Screenshot saved", lang_zh_CN_f460, 1 },
+	{ "Sea", lang_zh_CN_f461, 1 },
+	{ "Second screen backdrop", lang_zh_CN_f462, 1 },
+	{ "Second screen panels", lang_zh_CN_f463, 1 },
+	{ "Second screen scale", lang_zh_CN_f464, 1 },
+	{ "Select", lang_zh_CN_f465, 1 },
+	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_zh_CN_f466, 1 },
+	{ "Sep", lang_zh_CN_f467, 1 },
+	{ "Separate battery save", lang_zh_CN_f468, 1 },
+	{ "Separate save states", lang_zh_CN_f469, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_zh_CN_f470, 1 },
+	{ "Set to Max", lang_zh_CN_f471, 1 },
+	{ "Sets the shortcuts: the hotkey button held with another.", lang_zh_CN_f472, 1 },
+	{ "Sets which of this device's buttons does what.", lang_zh_CN_f473, 1 },
+	{ "Settings", lang_zh_CN_f474, 1 },
+	{ "Settings are back to their defaults.", lang_zh_CN_f475, 1 },
+	{ "Shader", lang_zh_CN_f476, 1 },
+	{ "Shader, overlays, theme, color", lang_zh_CN_f477, 1 },
 	{ "Shader: LCD Grid", lang_zh_CN_f478, 1 },
 	{ "Shader: Off", lang_zh_CN_f479, 1 },
 	{ "Shader: Scanlines", lang_zh_CN_f480, 1 },
@@ -10811,194 +10811,194 @@ static const char* const lang_zh_TW_f286[] = { "\351\201\270\345\226\256\346\217
 static const char* const lang_zh_TW_f287[] = { "\344\277\256\346\224\271\351\201\216\347\232\204 ROM\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
 static const char* const lang_zh_TW_f288[] = { "\347\247\273\345\213\225" };
 static const char* const lang_zh_TW_f289[] = { "\347\247\273\345\213\225\357\274\232\344\270\212/\344\270\213\346\210\226\351\273\236\345\256\203\350\246\201\345\216\273\347\232\204\344\275\215\347\275\256\357\274\214\347\204\266\345\276\214\346\214\211 A\357\274\210\346\210\226\345\206\215\351\273\236\344\270\200\346\254\241\357\274\211\343\200\202\345\210\227\350\241\250\350\243\241\351\235\240\344\270\213\347\232\204\350\243\234\344\270\201\345\276\214\346\207\211\347\224\250" };
-static const char* const lang_zh_TW_f290[] = { "\345\220\215\347\250\261\343\200\201\345\255\230\346\252\224\343\200\201\346\250\231\350\252\214" };
-static const char* const lang_zh_TW_f291[] = { "\346\226\260\345\242\236" };
-static const char* const lang_zh_TW_f292[] = { "\351\200\231\350\243\241\346\262\222\346\234\211 RetroArch \345\215\263\346\231\202\345\255\230\346\252\224" };
-static const char* const lang_zh_TW_f293[] = { "\351\200\231\345\200\213 ROM \346\262\222\346\234\211\346\210\220\345\260\261\357\274\210MD5 %s\357\274\211" };
-static const char* const lang_zh_TW_f294[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\351\207\221\346\211\213\346\214\207\357\274\210\350\246\213 wiki \347\232\204\351\207\221\346\211\213\346\214\207\351\240\201\357\274\211" };
-static const char* const lang_zh_TW_f295[] = { "\351\202\204\346\262\222\346\234\211\345\217\257\345\204\262\345\255\230\347\232\204\347\211\207\346\256\265" };
-static const char* const lang_zh_TW_f296[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\346\216\247\345\210\266\345\231\250" };
-static const char* const lang_zh_TW_f297[] = { "\346\262\222\346\234\211\351\201\270\346\223\207\350\263\207\346\226\231\345\244\276\343\200\202" };
-static const char* const lang_zh_TW_f298[] = { "\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276\350\243\241\346\262\222\346\234\211\345\255\220\350\263\207\346\226\231\345\244\276" };
-static const char* const lang_zh_TW_f299[] = { "\346\262\222\346\234\211\351\201\212\346\210\262\345\204\262\345\255\230\350\207\252\345\267\261\347\232\204\350\250\255\345\256\232\343\200\202" };
-static const char* const lang_zh_TW_f300[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f301[] = { "\351\200\231\350\243\241\351\202\204\346\262\222\346\234\211\350\243\234\344\270\201" };
-static const char* const lang_zh_TW_f302[] = { "\351\202\204\346\262\222\346\234\211\345\277\253\351\200\237\345\255\230\346\252\224\343\200\202" };
-static const char* const lang_zh_TW_f303[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f304[] = { "\347\204\241" };
-static const char* const lang_zh_TW_f305[] = { "\345\267\262\344\270\215\345\234\250\350\263\207\346\226\231\345\244\276\350\243\241\357\274\232\346\234\203\350\242\253\350\267\263\351\201\216" };
-static const char* const lang_zh_TW_f306[] = { "\346\234\252\347\271\274\347\272\214\357\274\232RetroArch \347\232\204\350\207\252\345\213\225\347\213\200\346\205\213\344\276\206\350\207\252\345\256\203\347\232\204\345\217\246\344\270\200\345\200\213 SNES \346\240\270\345\277\203\343\200\202\350\246\201\345\205\261\344\272\253\347\213\200\346\205\213\357\274\214\350\253\213\346\212\212 RetroArch \347\232\204 SNES \346\240\270\345\277\203\350\250\255\347\202\272 bsnes\343\200\202" };
-static const char* const lang_zh_TW_f307[] = { "\347\204\241" };
-static const char* const lang_zh_TW_f308[] = { "\346\262\222\346\234\211\345\260\215\346\230\240\344\273\273\344\275\225\346\214\211\351\215\265" };
-static const char* const lang_zh_TW_f309[] = { "\347\213\200\346\205\213 %d \351\202\204\346\262\222\346\234\211\345\255\230\346\252\224" };
-static const char* const lang_zh_TW_f310[] = { "\346\232\253\346\231\202\346\262\222\346\234\211\345\217\257\345\233\236\345\240\261\347\232\204\345\205\247\345\256\271\343\200\202" };
-static const char* const lang_zh_TW_f311[] = { "11\346\234\210" };
-static const char* const lang_zh_TW_f312[] = { "\347\217\276\345\234\250" };
-static const char* const lang_zh_TW_f313[] = { "\345\245\275" };
-static const char* const lang_zh_TW_f314[] = { "10\346\234\210" };
-static const char* const lang_zh_TW_f315[] = { "\351\227\234" };
-static const char* const lang_zh_TW_f316[] = { "\345\225\237\347\224\250\350\243\234\344\270\201\346\231\202\351\227\234\351\226\211" };
-static const char* const lang_zh_TW_f317[] = { "\351\227\234\357\274\232\351\201\212\346\210\262\344\270\255\345\267\246\346\220\226\346\241\277\344\270\215\350\265\267\344\275\234\347\224\250\343\200\202" };
-static const char* const lang_zh_TW_f318[] = { "\351\233\242\347\267\232" };
-static const char* const lang_zh_TW_f319[] = { "\351\226\213" };
-static const char* const lang_zh_TW_f320[] = { "\345\217\252\346\234\211\351\226\213\350\221\227\347\232\204\350\243\234\344\270\201\346\211\215\346\234\211\351\240\206\345\272\217\357\274\214\350\200\214\351\200\231\346\230\257\345\224\257\344\270\200\344\270\200\345\200\213" };
-static const char* const lang_zh_TW_f321[] = { "\351\226\213\345\225\237\351\201\270\345\226\256" };
-static const char* const lang_zh_TW_f322[] = { "\351\226\213\345\225\237\351\202\212\346\241\206\350\207\252\345\267\261\347\232\204\351\240\201\351\235\242\357\274\214\351\207\235\345\260\215\346\234\254\351\201\212\346\210\262\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\225\266\345\211\215\347\224\250\347\232\204\351\202\243\345\245\227" };
-static const char* const lang_zh_TW_f323[] = { "\346\251\231" };
-static const char* const lang_zh_TW_f324[] = { "\351\202\212\346\241\206\345\244\226\350\211\262" };
-static const char* const lang_zh_TW_f325[] = { "\347\226\212\345\212\240\345\261\244\346\250\243\345\274\217\357\274\232\350\207\252\350\250\202\357\274\210/overlays \344\270\255\357\274\211" };
-static const char* const lang_zh_TW_f326[] = { "\347\226\212\345\212\240\345\261\244\346\250\243\345\274\217\357\274\232\347\224\237\346\210\220" };
-static const char* const lang_zh_TW_f327[] = { "\350\246\206\350\223\213\345\261\244\351\241\217\350\211\262\345\222\214\346\250\231\350\252\214" };
-static const char* const lang_zh_TW_f328[] = { "\347\226\212\345\212\240\345\261\244\346\250\243\345\274\217" };
-static const char* const lang_zh_TW_f329[] = { "\350\246\206\350\223\213\345\261\244" };
-static const char* const lang_zh_TW_f330[] = { "\347\226\212\345\212\240\345\261\244\345\267\262\351\227\234\351\226\211" };
-static const char* const lang_zh_TW_f331[] = { "\347\226\212\345\212\240\345\261\244\357\274\232\345\205\251\345\200\213\350\236\242\345\271\225" };
-static const char* const lang_zh_TW_f332[] = { "\347\226\212\345\212\240\345\261\244\357\274\232\344\270\213\350\236\242\345\271\225" };
-static const char* const lang_zh_TW_f333[] = { "\350\246\206\350\223\213\345\261\244\357\274\232\351\227\234" };
-static const char* const lang_zh_TW_f334[] = { "\347\226\212\345\212\240\345\261\244\357\274\232\344\270\212\350\236\242\345\271\225" };
-static const char* const lang_zh_TW_f335[] = { "\344\270\213\345\215\210" };
-static const char* const lang_zh_TW_f336[] = { "PSX L2" };
-static const char* const lang_zh_TW_f337[] = { "PSX R2" };
-static const char* const lang_zh_TW_f338[] = { "\350\243\234\344\270\201\346\234\252\346\207\211\347\224\250\357\274\232\347\204\241\346\263\225\350\256\200\345\217\226 %s" };
-static const char* const lang_zh_TW_f339[] = { "\350\243\234\344\270\201\346\234\252\346\207\211\347\224\250\357\274\232%s \346\230\257\347\265\246\345\217\246\344\270\200\345\200\213 ROM \347\232\204" };
-static const char* const lang_zh_TW_f340[] = { "\345\267\262\346\211\223\350\243\234\344\270\201\357\274\214\344\275\206\346\234\211\344\270\200\345\200\213\350\243\234\344\270\201\350\242\253\350\267\263\351\201\216\357\274\232\350\246\213\351\201\212\346\210\262\351\201\270\345\226\256\350\243\241\347\232\204\350\243\234\344\270\201" };
-static const char* const lang_zh_TW_f341[] = { "\345\267\262\346\211\223\350\243\234\344\270\201\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
-static const char* const lang_zh_TW_f342[] = { "\350\243\234\344\270\201" };
-static const char* const lang_zh_TW_f343[] = { "\350\243\234\344\270\201\345\267\262\346\224\271\345\213\225" };
-static const char* const lang_zh_TW_f344[] = { "\351\201\212\346\210\262\351\226\213\345\247\213\345\276\214\350\243\234\344\270\201\346\234\211\346\224\271\345\213\225" };
-static const char* const lang_zh_TW_f345[] = { "\350\243\234\344\270\201\345\267\262\346\224\271\345\213\225\357\274\232\345\276\236\347\225\266\345\211\215\344\275\215\347\275\256\347\271\274\347\272\214" };
-static const char* const lang_zh_TW_f346[] = { "\350\212\261\347\264\213" };
-static const char* const lang_zh_TW_f347[] = { "\345\234\226\346\241\210\345\274\267\345\272\246" };
-static const char* const lang_zh_TW_f348[] = { "\345\267\262\346\232\253\345\201\234" };
-static const char* const lang_zh_TW_f349[] = { "\346\225\210\350\203\275" };
-static const char* const lang_zh_TW_f350[] = { "\346\225\210\350\203\275\357\274\232\347\224\261\347\263\273\347\265\261\346\261\272\345\256\232" };
-static const char* const lang_zh_TW_f351[] = { "\346\225\210\350\203\275\357\274\232\350\250\255\347\202\272\346\234\200\351\253\230" };
-static const char* const lang_zh_TW_f352[] = { "\347\262\211" };
-static const char* const lang_zh_TW_f353[] = { "\345\267\262\345\233\272\345\256\232\357\274\232\345\277\253\346\215\267\346\254\204\346\234\203\344\270\200\347\233\264\351\241\257\347\244\272\343\200\202" };
-static const char* const lang_zh_TW_f354[] = { "\345\203\217\347\264\240\347\262\276\347\242\272" };
-static const char* const lang_zh_TW_f355[] = { "\347\260\241\346\275\224" };
-static const char* const lang_zh_TW_f356[] = { "\351\226\213\345\247\213" };
-static const char* const lang_zh_TW_f357[] = { "PlayStation \350\263\207\346\226\231\345\244\276" };
-static const char* const lang_zh_TW_f358[] = { "\351\200\231\346\254\241\347\216\251\347\232\204\346\231\202\345\200\231\346\262\222\346\234\211\346\210\220\345\260\261" };
-static const char* const lang_zh_TW_f359[] = { "\346\255\243\345\234\250\346\272\226\345\202\231\351\201\212\346\210\262\342\200\246" };
-static const char* const lang_zh_TW_f360[] = { "\350\253\213\346\214\211 %s" };
-static const char* const lang_zh_TW_f361[] = { "\346\214\211 A \346\210\226\351\273\236\351\201\270\351\227\234\351\226\211" };
-static const char* const lang_zh_TW_f362[] = { "\346\214\211 A \351\227\234\351\226\211" };
-static const char* const lang_zh_TW_f363[] = { "\350\253\213\346\214\211\351\215\265" };
-static const char* const lang_zh_TW_f364[] = { "\347\264\253" };
-static const char* const lang_zh_TW_f365[] = { "\350\253\213\346\216\250\345\213\225\346\220\226\346\241\277\357\274\232\351\200\231\344\270\200\351\240\205\344\270\215\346\216\245\345\217\227\346\214\211\351\215\265\343\200\202" };
-static const char* const lang_zh_TW_f366[] = { "\346\212\212 .ips\343\200\201.ups\343\200\201.bps \346\210\226 .xdelta \346\252\224\346\241\210\346\224\276\351\200\262 %s" };
-static const char* const lang_zh_TW_f367[] = { "\345\277\253\351\200\237\350\256\200\345\217\226\347\213\200\346\205\213" };
-static const char* const lang_zh_TW_f368[] = { "\345\277\253\351\200\237\345\204\262\345\255\230\347\213\200\346\205\213" };
-static const char* const lang_zh_TW_f369[] = { "\351\200\200\345\207\272" };
-static const char* const lang_zh_TW_f370[] = { "R1 \351\215\265" };
-static const char* const lang_zh_TW_f371[] = { "R2 \351\215\265" };
-static const char* const lang_zh_TW_f372[] = { "\346\210\220\345\260\261 \302\267 \344\274\221\351\226\222\346\250\241\345\274\217" };
-static const char* const lang_zh_TW_f373[] = { "\350\201\262\351\237\263\346\234\211\351\233\234\351\237\263\345\260\261\350\252\277\351\253\230\343\200\202" };
-static const char* const lang_zh_TW_f374[] = { "\347\264\205" };
-static const char* const lang_zh_TW_f375[] = { "\347\264\205\347\266\240\350\227\215\346\242\235\347\264\213\357\274\214\350\274\225\345\276\256\357\274\232\351\201\251\345\220\210\346\232\227\347\232\204\350\236\242\345\271\225" };
-static const char* const lang_zh_TW_f376[] = { "\347\264\205\347\266\240\350\227\215\346\242\235\347\264\213\357\274\214\346\230\216\351\241\257\357\274\232\351\201\251\345\220\210\344\272\256\347\232\204\350\236\242\345\271\225" };
-static const char* const lang_zh_TW_f377[] = { "\351\207\215\347\275\256" };
-static const char* const lang_zh_TW_f378[] = { "\351\207\215\347\275\256\351\202\212\346\241\206" };
-static const char* const lang_zh_TW_f379[] = { "\346\201\242\345\276\251\351\240\220\350\250\255\350\250\255\345\256\232" };
+static const char* const lang_zh_TW_f290[] = { "\346\226\260\345\242\236" };
+static const char* const lang_zh_TW_f291[] = { "\351\200\231\350\243\241\346\262\222\346\234\211 RetroArch \345\215\263\346\231\202\345\255\230\346\252\224" };
+static const char* const lang_zh_TW_f292[] = { "\351\200\231\345\200\213 ROM \346\262\222\346\234\211\346\210\220\345\260\261\357\274\210MD5 %s\357\274\211" };
+static const char* const lang_zh_TW_f293[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\351\207\221\346\211\213\346\214\207\357\274\210\350\246\213 wiki \347\232\204\351\207\221\346\211\213\346\214\207\351\240\201\357\274\211" };
+static const char* const lang_zh_TW_f294[] = { "\351\202\204\346\262\222\346\234\211\345\217\257\345\204\262\345\255\230\347\232\204\347\211\207\346\256\265" };
+static const char* const lang_zh_TW_f295[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\346\216\247\345\210\266\345\231\250" };
+static const char* const lang_zh_TW_f296[] = { "\346\262\222\346\234\211\351\201\270\346\223\207\350\263\207\346\226\231\345\244\276\343\200\202" };
+static const char* const lang_zh_TW_f297[] = { "\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276\350\243\241\346\262\222\346\234\211\345\255\220\350\263\207\346\226\231\345\244\276" };
+static const char* const lang_zh_TW_f298[] = { "\346\262\222\346\234\211\351\201\212\346\210\262\345\204\262\345\255\230\350\207\252\345\267\261\347\232\204\350\250\255\345\256\232\343\200\202" };
+static const char* const lang_zh_TW_f299[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f300[] = { "\351\200\231\350\243\241\351\202\204\346\262\222\346\234\211\350\243\234\344\270\201" };
+static const char* const lang_zh_TW_f301[] = { "\351\202\204\346\262\222\346\234\211\345\277\253\351\200\237\345\255\230\346\252\224\343\200\202" };
+static const char* const lang_zh_TW_f302[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f303[] = { "\347\204\241" };
+static const char* const lang_zh_TW_f304[] = { "\345\267\262\344\270\215\345\234\250\350\263\207\346\226\231\345\244\276\350\243\241\357\274\232\346\234\203\350\242\253\350\267\263\351\201\216" };
+static const char* const lang_zh_TW_f305[] = { "\346\234\252\347\271\274\347\272\214\357\274\232RetroArch \347\232\204\350\207\252\345\213\225\347\213\200\346\205\213\344\276\206\350\207\252\345\256\203\347\232\204\345\217\246\344\270\200\345\200\213 SNES \346\240\270\345\277\203\343\200\202\350\246\201\345\205\261\344\272\253\347\213\200\346\205\213\357\274\214\350\253\213\346\212\212 RetroArch \347\232\204 SNES \346\240\270\345\277\203\350\250\255\347\202\272 bsnes\343\200\202" };
+static const char* const lang_zh_TW_f306[] = { "\347\204\241" };
+static const char* const lang_zh_TW_f307[] = { "\346\262\222\346\234\211\345\260\215\346\230\240\344\273\273\344\275\225\346\214\211\351\215\265" };
+static const char* const lang_zh_TW_f308[] = { "\347\213\200\346\205\213 %d \351\202\204\346\262\222\346\234\211\345\255\230\346\252\224" };
+static const char* const lang_zh_TW_f309[] = { "\346\232\253\346\231\202\346\262\222\346\234\211\345\217\257\345\233\236\345\240\261\347\232\204\345\205\247\345\256\271\343\200\202" };
+static const char* const lang_zh_TW_f310[] = { "11\346\234\210" };
+static const char* const lang_zh_TW_f311[] = { "\347\217\276\345\234\250" };
+static const char* const lang_zh_TW_f312[] = { "\345\245\275" };
+static const char* const lang_zh_TW_f313[] = { "10\346\234\210" };
+static const char* const lang_zh_TW_f314[] = { "\351\227\234" };
+static const char* const lang_zh_TW_f315[] = { "\345\225\237\347\224\250\350\243\234\344\270\201\346\231\202\351\227\234\351\226\211" };
+static const char* const lang_zh_TW_f316[] = { "\351\227\234\357\274\232\351\201\212\346\210\262\344\270\255\345\267\246\346\220\226\346\241\277\344\270\215\350\265\267\344\275\234\347\224\250\343\200\202" };
+static const char* const lang_zh_TW_f317[] = { "\351\233\242\347\267\232" };
+static const char* const lang_zh_TW_f318[] = { "\351\226\213" };
+static const char* const lang_zh_TW_f319[] = { "\345\217\252\346\234\211\351\226\213\350\221\227\347\232\204\350\243\234\344\270\201\346\211\215\346\234\211\351\240\206\345\272\217\357\274\214\350\200\214\351\200\231\346\230\257\345\224\257\344\270\200\344\270\200\345\200\213" };
+static const char* const lang_zh_TW_f320[] = { "\351\226\213\345\225\237\351\201\270\345\226\256" };
+static const char* const lang_zh_TW_f321[] = { "\351\226\213\345\225\237\351\202\212\346\241\206\350\207\252\345\267\261\347\232\204\351\240\201\351\235\242\357\274\214\351\207\235\345\260\215\346\234\254\351\201\212\346\210\262\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\225\266\345\211\215\347\224\250\347\232\204\351\202\243\345\245\227" };
+static const char* const lang_zh_TW_f322[] = { "\346\251\231" };
+static const char* const lang_zh_TW_f323[] = { "\351\202\212\346\241\206\345\244\226\350\211\262" };
+static const char* const lang_zh_TW_f324[] = { "\347\226\212\345\212\240\345\261\244\346\250\243\345\274\217\357\274\232\350\207\252\350\250\202\357\274\210/overlays \344\270\255\357\274\211" };
+static const char* const lang_zh_TW_f325[] = { "\347\226\212\345\212\240\345\261\244\346\250\243\345\274\217\357\274\232\347\224\237\346\210\220" };
+static const char* const lang_zh_TW_f326[] = { "\350\246\206\350\223\213\345\261\244\351\241\217\350\211\262\345\222\214\346\250\231\350\252\214" };
+static const char* const lang_zh_TW_f327[] = { "\347\226\212\345\212\240\345\261\244\346\250\243\345\274\217" };
+static const char* const lang_zh_TW_f328[] = { "\350\246\206\350\223\213\345\261\244" };
+static const char* const lang_zh_TW_f329[] = { "\347\226\212\345\212\240\345\261\244\345\267\262\351\227\234\351\226\211" };
+static const char* const lang_zh_TW_f330[] = { "\347\226\212\345\212\240\345\261\244\357\274\232\345\205\251\345\200\213\350\236\242\345\271\225" };
+static const char* const lang_zh_TW_f331[] = { "\347\226\212\345\212\240\345\261\244\357\274\232\344\270\213\350\236\242\345\271\225" };
+static const char* const lang_zh_TW_f332[] = { "\350\246\206\350\223\213\345\261\244\357\274\232\351\227\234" };
+static const char* const lang_zh_TW_f333[] = { "\347\226\212\345\212\240\345\261\244\357\274\232\344\270\212\350\236\242\345\271\225" };
+static const char* const lang_zh_TW_f334[] = { "\344\270\213\345\215\210" };
+static const char* const lang_zh_TW_f335[] = { "PSX L2" };
+static const char* const lang_zh_TW_f336[] = { "PSX R2" };
+static const char* const lang_zh_TW_f337[] = { "\350\243\234\344\270\201\346\234\252\346\207\211\347\224\250\357\274\232\347\204\241\346\263\225\350\256\200\345\217\226 %s" };
+static const char* const lang_zh_TW_f338[] = { "\350\243\234\344\270\201\346\234\252\346\207\211\347\224\250\357\274\232%s \346\230\257\347\265\246\345\217\246\344\270\200\345\200\213 ROM \347\232\204" };
+static const char* const lang_zh_TW_f339[] = { "\345\267\262\346\211\223\350\243\234\344\270\201\357\274\214\344\275\206\346\234\211\344\270\200\345\200\213\350\243\234\344\270\201\350\242\253\350\267\263\351\201\216\357\274\232\350\246\213\351\201\212\346\210\262\351\201\270\345\226\256\350\243\241\347\232\204\350\243\234\344\270\201" };
+static const char* const lang_zh_TW_f340[] = { "\345\267\262\346\211\223\350\243\234\344\270\201\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
+static const char* const lang_zh_TW_f341[] = { "\350\243\234\344\270\201" };
+static const char* const lang_zh_TW_f342[] = { "\350\243\234\344\270\201\345\267\262\346\224\271\345\213\225" };
+static const char* const lang_zh_TW_f343[] = { "\351\201\212\346\210\262\351\226\213\345\247\213\345\276\214\350\243\234\344\270\201\346\234\211\346\224\271\345\213\225" };
+static const char* const lang_zh_TW_f344[] = { "\350\243\234\344\270\201\345\267\262\346\224\271\345\213\225\357\274\232\345\276\236\347\225\266\345\211\215\344\275\215\347\275\256\347\271\274\347\272\214" };
+static const char* const lang_zh_TW_f345[] = { "\350\212\261\347\264\213" };
+static const char* const lang_zh_TW_f346[] = { "\345\234\226\346\241\210\345\274\267\345\272\246" };
+static const char* const lang_zh_TW_f347[] = { "\345\267\262\346\232\253\345\201\234" };
+static const char* const lang_zh_TW_f348[] = { "\346\225\210\350\203\275" };
+static const char* const lang_zh_TW_f349[] = { "\346\225\210\350\203\275\357\274\232\347\224\261\347\263\273\347\265\261\346\261\272\345\256\232" };
+static const char* const lang_zh_TW_f350[] = { "\346\225\210\350\203\275\357\274\232\350\250\255\347\202\272\346\234\200\351\253\230" };
+static const char* const lang_zh_TW_f351[] = { "\347\262\211" };
+static const char* const lang_zh_TW_f352[] = { "\345\267\262\345\233\272\345\256\232\357\274\232\345\277\253\346\215\267\346\254\204\346\234\203\344\270\200\347\233\264\351\241\257\347\244\272\343\200\202" };
+static const char* const lang_zh_TW_f353[] = { "\345\203\217\347\264\240\347\262\276\347\242\272" };
+static const char* const lang_zh_TW_f354[] = { "\347\260\241\346\275\224" };
+static const char* const lang_zh_TW_f355[] = { "\351\226\213\345\247\213" };
+static const char* const lang_zh_TW_f356[] = { "PlayStation \350\263\207\346\226\231\345\244\276" };
+static const char* const lang_zh_TW_f357[] = { "\351\200\231\346\254\241\347\216\251\347\232\204\346\231\202\345\200\231\346\262\222\346\234\211\346\210\220\345\260\261" };
+static const char* const lang_zh_TW_f358[] = { "\346\255\243\345\234\250\346\272\226\345\202\231\351\201\212\346\210\262\342\200\246" };
+static const char* const lang_zh_TW_f359[] = { "\350\253\213\346\214\211 %s" };
+static const char* const lang_zh_TW_f360[] = { "\346\214\211 A \346\210\226\351\273\236\351\201\270\351\227\234\351\226\211" };
+static const char* const lang_zh_TW_f361[] = { "\346\214\211 A \351\227\234\351\226\211" };
+static const char* const lang_zh_TW_f362[] = { "\350\253\213\346\214\211\351\215\265" };
+static const char* const lang_zh_TW_f363[] = { "\347\264\253" };
+static const char* const lang_zh_TW_f364[] = { "\350\253\213\346\216\250\345\213\225\346\220\226\346\241\277\357\274\232\351\200\231\344\270\200\351\240\205\344\270\215\346\216\245\345\217\227\346\214\211\351\215\265\343\200\202" };
+static const char* const lang_zh_TW_f365[] = { "\346\212\212 .ips\343\200\201.ups\343\200\201.bps \346\210\226 .xdelta \346\252\224\346\241\210\346\224\276\351\200\262 %s" };
+static const char* const lang_zh_TW_f366[] = { "\345\277\253\351\200\237\350\256\200\345\217\226\347\213\200\346\205\213" };
+static const char* const lang_zh_TW_f367[] = { "\345\277\253\351\200\237\345\204\262\345\255\230\347\213\200\346\205\213" };
+static const char* const lang_zh_TW_f368[] = { "\351\200\200\345\207\272" };
+static const char* const lang_zh_TW_f369[] = { "R1 \351\215\265" };
+static const char* const lang_zh_TW_f370[] = { "R2 \351\215\265" };
+static const char* const lang_zh_TW_f371[] = { "\346\210\220\345\260\261 \302\267 \344\274\221\351\226\222\346\250\241\345\274\217" };
+static const char* const lang_zh_TW_f372[] = { "\350\201\262\351\237\263\346\234\211\351\233\234\351\237\263\345\260\261\350\252\277\351\253\230\343\200\202" };
+static const char* const lang_zh_TW_f373[] = { "\347\264\205" };
+static const char* const lang_zh_TW_f374[] = { "\347\264\205\347\266\240\350\227\215\346\242\235\347\264\213\357\274\214\350\274\225\345\276\256\357\274\232\351\201\251\345\220\210\346\232\227\347\232\204\350\236\242\345\271\225" };
+static const char* const lang_zh_TW_f375[] = { "\347\264\205\347\266\240\350\227\215\346\242\235\347\264\213\357\274\214\346\230\216\351\241\257\357\274\232\351\201\251\345\220\210\344\272\256\347\232\204\350\236\242\345\271\225" };
+static const char* const lang_zh_TW_f376[] = { "\351\207\215\347\275\256" };
+static const char* const lang_zh_TW_f377[] = { "\351\207\215\347\275\256\351\202\212\346\241\206" };
+static const char* const lang_zh_TW_f378[] = { "\346\201\242\345\276\251\351\240\220\350\250\255\350\250\255\345\256\232" };
+static const char* const lang_zh_TW_f379[] = { "\351\207\215\346\226\260\351\226\213\345\247\213" };
 static const char* const lang_zh_TW_f380[] = { "\351\207\215\346\226\260\351\226\213\345\247\213" };
-static const char* const lang_zh_TW_f381[] = { "\351\207\215\346\226\260\351\226\213\345\247\213" };
-static const char* const lang_zh_TW_f382[] = { "\345\276\236\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\351\226\213\345\247\213\346\211\215\350\203\275\347\224\250\344\270\212\345\256\203\357\274\210\345\220\246\345\211\207\345\276\236\344\270\213\346\254\241\345\225\237\345\213\225\351\226\213\345\247\213\347\224\237\346\225\210\357\274\211" };
-static const char* const lang_zh_TW_f383[] = { "\345\276\236\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\351\226\213\345\247\213\346\211\215\346\234\203\346\214\211\351\200\231\345\200\213\351\240\206\345\272\217\347\224\237\346\225\210" };
-static const char* const lang_zh_TW_f384[] = { "\347\271\274\347\272\214" };
-static const char* const lang_zh_TW_f385[] = { "\345\267\262\347\271\274\347\272\214\343\200\202\351\273\236\350\236\242\345\271\225\346\210\226\346\214\211 HOME \351\226\213\345\225\237\351\201\270\345\226\256" };
-static const char* const lang_zh_TW_f386[] = { "RetroAchievements \347\204\241\346\263\225\345\225\237\345\213\225" };
-static const char* const lang_zh_TW_f387[] = { "RetroAchievements \344\270\215\345\205\201\350\250\261\346\211\223\351\201\216\350\243\234\344\270\201\347\232\204\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f388[] = { "RetroAchievements \345\267\262\351\227\234\351\226\211" };
-static const char* const lang_zh_TW_f389[] = { "RetroAchievements\357\274\232\351\227\234" };
-static const char* const lang_zh_TW_f390[] = { "RetroAchievements\357\274\232\347\231\273\345\205\245" };
-static const char* const lang_zh_TW_f391[] = { "RetroAchievements\357\274\232\351\200\200\345\207\272\347\231\273\345\205\245" };
-static const char* const lang_zh_TW_f392[] = { "RetroAchievements\357\274\232\346\255\243\345\234\250\347\231\273\345\205\245\342\200\246" };
-static const char* const lang_zh_TW_f393[] = { "RetroArch \347\232\204\347\213\200\346\205\213\350\263\207\346\226\231\345\244\276" };
-static const char* const lang_zh_TW_f394[] = { "\351\200\231\350\243\241\346\262\222\346\211\276\345\210\260 RetroArch \347\232\204\350\250\255\345\256\232\357\274\232\350\253\213\351\201\270\346\223\207\345\256\203\345\204\262\345\255\230\345\215\263\346\231\202\345\255\230\346\252\224\347\232\204\350\263\207\346\226\231\345\244\276\343\200\202" };
-static const char* const lang_zh_TW_f395[] = { "\346\262\222\346\211\276\345\210\260 RetroArch \347\232\204\350\250\255\345\256\232\357\274\2140-9 \350\231\237\344\275\215\345\222\214\350\207\252\345\213\225\347\213\200\346\205\213\345\217\210\346\255\270 RetroDS \350\207\252\345\267\261\343\200\202" };
-static const char* const lang_zh_TW_f396[] = { "\345\217\210\346\214\211 RetroArch \347\232\204\350\250\255\345\256\232\346\211\276\345\210\260\344\272\206\345\256\203\347\232\204\345\215\263\346\231\202\345\255\230\346\252\224\350\263\207\346\226\231\345\244\276\357\274\232%s\343\200\202" };
-static const char* const lang_zh_TW_f397[] = { "RetroDS \346\250\231\350\252\214\357\274\232\351\232\261\350\227\217" };
-static const char* const lang_zh_TW_f398[] = { "RetroDS \346\250\231\350\252\214\357\274\232\351\241\257\347\244\272" };
-static const char* const lang_zh_TW_f399[] = { "RetroDS \350\250\255\345\256\232" };
-static const char* const lang_zh_TW_f400[] = { "RetroDS \347\204\241\346\263\225\345\234\250\351\202\243\350\243\241\345\204\262\345\255\230\346\252\224\346\241\210\357\274\232\345\234\250 Android \350\250\255\345\256\232\350\243\241\347\265\246\345\256\203\342\200\234\346\211\200\346\234\211\346\252\224\346\241\210\350\250\252\345\225\217\350\250\261\345\217\257\346\254\212\342\200\235\357\274\214\346\210\226\350\200\205\345\217\246\351\201\270\344\270\200\345\200\213\350\263\207\346\226\231\345\244\276\343\200\202" };
-static const char* const lang_zh_TW_f401[] = { "RetroDS \344\276\235\345\260\272\345\257\270\347\271\252\350\243\275\346\255\244\351\201\212\346\210\262\347\232\204\347\254\254\344\272\214\350\236\242\345\271\225" };
-static const char* const lang_zh_TW_f402[] = { "RetroDS \345\234\250 ES-DE \344\270\255\357\274\232\351\227\234" };
-static const char* const lang_zh_TW_f403[] = { "RetroDS \345\234\250 ES-DE \344\270\255\357\274\232\351\226\213" };
-static const char* const lang_zh_TW_f404[] = { "RetroDS \347\217\276\345\234\250\346\230\257 ES-DE \347\232\204 Game Boy Advance \346\250\241\346\223\254\345\231\250\343\200\202\351\200\200\345\207\272 ES-DE \345\206\215\351\226\213\345\225\237\345\260\261\350\203\275\347\234\213\345\210\260\343\200\202" };
-static const char* const lang_zh_TW_f405[] = { "RetroDS \345\267\262\345\276\236 ES-DE \347\232\204\346\250\241\346\223\254\345\231\250\345\210\227\350\241\250\344\270\255\347\247\273\351\231\244\343\200\202\351\200\200\345\207\272 ES-DE \345\206\215\351\226\213\345\225\237\345\260\261\350\203\275\347\234\213\345\210\260\343\200\202" };
-static const char* const lang_zh_TW_f406[] = { "RetroDS v%s \351\207\213\345\207\272\344\272\206\357\274\210\347\225\266\345\211\215\346\230\257 v%s\357\274\211\343\200\202\347\217\276\345\234\250\346\233\264\346\226\260\346\234\203\344\270\213\350\274\211\345\256\203\357\274\210%.1f MB\357\274\211\344\270\246\345\256\211\350\243\235\357\274\232Android \346\234\203\350\256\223\344\275\240\347\242\272\350\252\215\343\200\202\344\275\240\347\232\204\351\201\212\346\210\262\343\200\201\345\255\230\346\252\224\343\200\201\347\213\200\346\205\213\345\222\214\350\250\255\345\256\232\351\203\275\344\277\235\347\225\231\343\200\202" };
-static const char* const lang_zh_TW_f407[] = { "RetroDS v%s \351\207\213\345\207\272\344\272\206\357\274\210\347\225\266\345\211\215\346\230\257 v%s\357\274\211\343\200\202\347\217\276\345\234\250\346\233\264\346\226\260\346\234\203\344\270\213\350\274\211\345\256\203\357\274\210%.1f MB\357\274\211\344\270\246\351\207\215\345\225\237\351\200\262\345\205\245\346\226\260\347\211\210\346\234\254\357\274\233\344\275\240\347\232\204\351\201\212\346\210\262\343\200\201\345\255\230\346\252\224\343\200\201\347\213\200\346\205\213\345\222\214\350\250\255\345\256\232\351\203\275\344\277\235\347\225\231\343\200\202" };
-static const char* const lang_zh_TW_f408[] = { "RetroDS \347\232\204\346\252\224\346\241\210\345\267\262\347\266\223\345\234\250\351\202\243\350\243\241\344\272\206\343\200\202" };
-static const char* const lang_zh_TW_f409[] = { "RetroDS \347\232\204\346\252\224\346\241\210\344\270\213\346\254\241\345\225\237\345\213\225\346\231\202\346\234\203\347\247\273\345\210\260 %s\357\274\232\350\253\213\351\227\234\351\226\211 RetroDS \345\206\215\351\226\213\345\225\237\343\200\202" };
-static const char* const lang_zh_TW_f410[] = { "RetroDS \350\207\252\345\267\261\347\232\204\346\252\224\346\241\210\357\274\210\345\215\263\346\231\202\345\255\230\346\252\224\343\200\201\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\350\246\206\350\223\213\345\261\244\357\274\211\345\234\250 %s\357\274\214\344\270\213\346\254\241\345\225\237\345\213\225\346\234\203\347\247\273\345\210\260 %s\343\200\202" };
-static const char* const lang_zh_TW_f411[] = { "RetroDS \350\207\252\345\267\261\347\232\204\346\252\224\346\241\210\357\274\210\345\215\263\346\231\202\345\255\230\346\252\224\343\200\201\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\350\246\206\350\223\213\345\261\244\357\274\211\345\234\250 %s\343\200\202" };
-static const char* const lang_zh_TW_f412[] = { "\345\200\222\345\270\266" };
-static const char* const lang_zh_TW_f413[] = { "\345\200\222\345\270\266\346\231\202\351\225\267" };
-static const char* const lang_zh_TW_f414[] = { "\345\200\222\345\270\266\343\200\201\345\277\253\351\200\262" };
-static const char* const lang_zh_TW_f415[] = { "\345\200\222\345\270\266\357\274\232\351\227\234" };
-static const char* const lang_zh_TW_f416[] = { "\345\200\222\345\270\266\357\274\232\351\226\213" };
-static const char* const lang_zh_TW_f417[] = { "\346\255\243\345\234\250\345\200\222\345\270\266\342\200\246" };
-static const char* const lang_zh_TW_f418[] = { "\345\217\263" };
-static const char* const lang_zh_TW_f419[] = { "\345\217\263\346\214\211\351\215\265" };
-static const char* const lang_zh_TW_f420[] = { "\346\224\271\347\211\210\357\274\232%s%s" };
-static const char* const lang_zh_TW_f421[] = { "\346\224\271\347\211\210\357\274\232%s%s\357\274\214\346\234\252\346\270\254\350\251\246" };
-static const char* const lang_zh_TW_f422[] = { "\346\227\213\350\275\211\357\274\232\350\207\252\345\213\225" };
-static const char* const lang_zh_TW_f423[] = { "\346\227\213\350\275\211\357\274\232\346\251\253\345\220\221" };
-static const char* const lang_zh_TW_f424[] = { "\346\227\213\350\275\211\357\274\232\347\270\261\345\220\221" };
-static const char* const lang_zh_TW_f425[] = { "\346\214\211\350\236\242\345\271\225\351\207\215\346\226\260\346\225\264\347\220\206\347\216\207\345\237\267\350\241\214\357\274\232\346\262\222\346\234\211\350\246\217\345\211\207\347\232\204\350\274\225\345\276\256\345\215\241\351\240\223\343\200\202" };
-static const char* const lang_zh_TW_f426[] = { "\345\245\224\350\267\221\350\250\210\351\207\217\350\241\250" };
-static const char* const lang_zh_TW_f427[] = { "SNES" };
-static const char* const lang_zh_TW_f428[] = { "SNES A / PSX \342\227\213" };
-static const char* const lang_zh_TW_f429[] = { "SNES B / PSX \342\234\225" };
-static const char* const lang_zh_TW_f430[] = { "SNES L / PSX L1" };
-static const char* const lang_zh_TW_f431[] = { "SNES R / PSX R1" };
-static const char* const lang_zh_TW_f432[] = { "SNES X / PSX \342\226\263" };
-static const char* const lang_zh_TW_f433[] = { "SNES Y / PSX \342\226\241" };
-static const char* const lang_zh_TW_f434[] = { "\345\267\262\346\201\242\345\276\251\347\202\272\350\210\207\346\211\200\346\234\211\351\201\212\346\210\262\347\233\270\345\220\214" };
-static const char* const lang_zh_TW_f435[] = { "\345\204\262\345\255\230 (B)" };
-static const char* const lang_zh_TW_f436[] = { "\345\204\262\345\255\230\347\211\207\346\256\265" };
-static const char* const lang_zh_TW_f437[] = { "\343\200\214\345\204\262\345\255\230\347\211\207\346\256\265\343\200\215\346\234\203\346\212\212\345\211\233\346\211\215\351\201\212\347\216\251\347\232\204\351\200\231\346\256\265\346\231\202\351\226\223\357\274\210\345\205\251\345\200\213\350\236\242\345\271\225\345\222\214\350\201\262\351\237\263\357\274\211\345\204\262\345\255\230\345\210\260 Pictures/RetroDS\343\200\202" };
-static const char* const lang_zh_TW_f438[] = { "\345\204\262\345\255\230\347\213\200\346\205\213" };
-static const char* const lang_zh_TW_f439[] = { "\345\204\262\345\255\230\347\213\200\346\205\213 %d" };
-static const char* const lang_zh_TW_f440[] = { "\345\215\263\346\231\202\345\255\230\346\252\224\357\274\232RetroDS \350\207\252\345\267\261\347\232\204" };
-static const char* const lang_zh_TW_f441[] = { "\345\215\263\346\231\202\345\255\230\346\252\224\357\274\232\350\210\207 RetroArch \345\205\261\344\272\253" };
-static const char* const lang_zh_TW_f442[] = { "\345\204\262\345\255\230\345\244\261\346\225\227" };
-static const char* const lang_zh_TW_f443[] = { "\345\204\262\345\255\230\345\244\261\346\225\227\343\200\202" };
-static const char* const lang_zh_TW_f444[] = { "\345\255\230\346\252\224\346\240\274\345\274\217\357\274\232.sav" };
-static const char* const lang_zh_TW_f445[] = { "\345\255\230\346\252\224\346\240\274\345\274\217\357\274\232.srm\357\274\210RetroArch \347\232\204\357\274\211" };
-static const char* const lang_zh_TW_f446[] = { "\351\200\200\345\207\272\346\231\202\345\204\262\345\255\230\357\274\232\351\227\234" };
-static const char* const lang_zh_TW_f447[] = { "\351\200\200\345\207\272\346\231\202\345\204\262\345\255\230\357\274\232\351\226\213" };
-static const char* const lang_zh_TW_f448[] = { "\351\200\200\345\207\272\346\231\202\345\204\262\345\255\230" };
-static const char* const lang_zh_TW_f449[] = { "\347\224\261\345\205\266\344\273\226\346\250\241\346\223\254\345\231\250\345\204\262\345\255\230\357\274\214\347\204\241\346\263\225\350\256\200\345\217\226" };
-static const char* const lang_zh_TW_f450[] = { "\345\267\262\345\204\262\345\255\230\347\265\246\346\211\200\346\234\211\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f451[] = { "\345\267\262\345\204\262\345\255\230\347\265\246\346\234\254\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f452[] = { "\345\267\262\345\204\262\345\255\230\357\274\214\351\226\213\350\243\234\344\270\201\346\231\202\344\275\277\347\224\250" };
-static const char* const lang_zh_TW_f453[] = { "\345\255\230\346\252\224\346\234\203\345\204\262\345\255\230\345\234\250\351\201\212\346\210\262\346\227\201\351\202\212\343\200\202" };
-static const char* const lang_zh_TW_f454[] = { "\345\255\230\346\252\224\346\234\203\345\204\262\345\255\230\345\234\250\351\202\243\350\243\241\343\200\202" };
-static const char* const lang_zh_TW_f455[] = { "\346\255\243\345\234\250\345\204\262\345\255\230\347\211\207\346\256\265..." };
-static const char* const lang_zh_TW_f456[] = { "\347\270\256\346\224\276\357\274\2324:3" };
-static const char* const lang_zh_TW_f457[] = { "\347\270\256\346\224\276\357\274\232\347\225\253\347\264\240\347\262\276\347\242\272" };
-static const char* const lang_zh_TW_f458[] = { "\346\216\203\346\217\217\347\267\232" };
-static const char* const lang_zh_TW_f459[] = { "\346\210\252\345\234\226\345\267\262\345\210\252\351\231\244" };
-static const char* const lang_zh_TW_f460[] = { "\346\210\252\345\234\226\345\244\261\346\225\227" };
-static const char* const lang_zh_TW_f461[] = { "\346\210\252\345\234\226\345\267\262\345\204\262\345\255\230" };
-static const char* const lang_zh_TW_f462[] = { "\346\265\267" };
-static const char* const lang_zh_TW_f463[] = { "\345\211\257\345\261\217\350\203\214\346\231\257" };
-static const char* const lang_zh_TW_f464[] = { "\345\211\257\345\261\217\351\235\242\346\235\277" };
-static const char* const lang_zh_TW_f465[] = { "\345\211\257\345\261\217\347\270\256\346\224\276" };
-static const char* const lang_zh_TW_f466[] = { "Select" };
-static const char* const lang_zh_TW_f467[] = { "\345\226\256\347\215\250\346\214\211\344\270\213 Select \346\210\226 Start \344\273\215\346\234\203\345\202\263\347\265\246\351\201\212\346\210\262\357\274\214L3 \344\273\215\346\234\203\351\226\213\345\225\237\351\201\270\345\226\256" };
-static const char* const lang_zh_TW_f468[] = { "9\346\234\210" };
-static const char* const lang_zh_TW_f469[] = { "\347\215\250\347\253\213\351\233\273\346\261\240\345\255\230\346\252\224" };
-static const char* const lang_zh_TW_f470[] = { "\347\215\250\347\253\213\345\215\263\346\231\202\345\255\230\346\252\224" };
-static const char* const lang_zh_TW_f471[] = { "\346\232\253\346\231\202\345\217\257\347\224\250\357\274\214\344\275\206\347\204\241\346\263\225\345\257\253\345\205\245 %s\343\200\202" };
-static const char* const lang_zh_TW_f472[] = { "\350\250\255\347\202\272\346\234\200\351\253\230" };
-static const char* const lang_zh_TW_f473[] = { "\350\250\255\345\256\232\345\277\253\346\215\267\351\215\265\357\274\232\346\214\211\344\275\217\347\206\261\351\215\265\351\215\265\345\206\215\346\214\211\345\217\246\344\270\200\345\200\213\351\215\265\343\200\202" };
-static const char* const lang_zh_TW_f474[] = { "\350\250\255\345\256\232\351\200\231\350\207\272\350\243\235\347\275\256\347\232\204\346\214\211\351\215\265\345\220\204\350\207\252\345\201\232\344\273\200\351\272\274\343\200\202" };
-static const char* const lang_zh_TW_f475[] = { "\350\250\255\345\256\232" };
-static const char* const lang_zh_TW_f476[] = { "\350\250\255\345\256\232\345\267\262\346\201\242\345\276\251\351\240\220\350\250\255\343\200\202" };
-static const char* const lang_zh_TW_f477[] = { "\347\225\253\351\235\242\346\277\276\351\217\241" };
+static const char* const lang_zh_TW_f381[] = { "\345\276\236\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\351\226\213\345\247\213\346\211\215\350\203\275\347\224\250\344\270\212\345\256\203\357\274\210\345\220\246\345\211\207\345\276\236\344\270\213\346\254\241\345\225\237\345\213\225\351\226\213\345\247\213\347\224\237\346\225\210\357\274\211" };
+static const char* const lang_zh_TW_f382[] = { "\345\276\236\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\351\226\213\345\247\213\346\211\215\346\234\203\346\214\211\351\200\231\345\200\213\351\240\206\345\272\217\347\224\237\346\225\210" };
+static const char* const lang_zh_TW_f383[] = { "\347\271\274\347\272\214" };
+static const char* const lang_zh_TW_f384[] = { "\345\267\262\347\271\274\347\272\214\343\200\202\351\273\236\350\236\242\345\271\225\346\210\226\346\214\211 HOME \351\226\213\345\225\237\351\201\270\345\226\256" };
+static const char* const lang_zh_TW_f385[] = { "RetroAchievements \347\204\241\346\263\225\345\225\237\345\213\225" };
+static const char* const lang_zh_TW_f386[] = { "RetroAchievements \344\270\215\345\205\201\350\250\261\346\211\223\351\201\216\350\243\234\344\270\201\347\232\204\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f387[] = { "RetroAchievements \345\267\262\351\227\234\351\226\211" };
+static const char* const lang_zh_TW_f388[] = { "RetroAchievements\357\274\232\351\227\234" };
+static const char* const lang_zh_TW_f389[] = { "RetroAchievements\357\274\232\347\231\273\345\205\245" };
+static const char* const lang_zh_TW_f390[] = { "RetroAchievements\357\274\232\351\200\200\345\207\272\347\231\273\345\205\245" };
+static const char* const lang_zh_TW_f391[] = { "RetroAchievements\357\274\232\346\255\243\345\234\250\347\231\273\345\205\245\342\200\246" };
+static const char* const lang_zh_TW_f392[] = { "RetroArch \347\232\204\347\213\200\346\205\213\350\263\207\346\226\231\345\244\276" };
+static const char* const lang_zh_TW_f393[] = { "\351\200\231\350\243\241\346\262\222\346\211\276\345\210\260 RetroArch \347\232\204\350\250\255\345\256\232\357\274\232\350\253\213\351\201\270\346\223\207\345\256\203\345\204\262\345\255\230\345\215\263\346\231\202\345\255\230\346\252\224\347\232\204\350\263\207\346\226\231\345\244\276\343\200\202" };
+static const char* const lang_zh_TW_f394[] = { "\346\262\222\346\211\276\345\210\260 RetroArch \347\232\204\350\250\255\345\256\232\357\274\2140-9 \350\231\237\344\275\215\345\222\214\350\207\252\345\213\225\347\213\200\346\205\213\345\217\210\346\255\270 RetroDS \350\207\252\345\267\261\343\200\202" };
+static const char* const lang_zh_TW_f395[] = { "\345\217\210\346\214\211 RetroArch \347\232\204\350\250\255\345\256\232\346\211\276\345\210\260\344\272\206\345\256\203\347\232\204\345\215\263\346\231\202\345\255\230\346\252\224\350\263\207\346\226\231\345\244\276\357\274\232%s\343\200\202" };
+static const char* const lang_zh_TW_f396[] = { "RetroDS \346\250\231\350\252\214\357\274\232\351\232\261\350\227\217" };
+static const char* const lang_zh_TW_f397[] = { "RetroDS \346\250\231\350\252\214\357\274\232\351\241\257\347\244\272" };
+static const char* const lang_zh_TW_f398[] = { "RetroDS \350\250\255\345\256\232" };
+static const char* const lang_zh_TW_f399[] = { "RetroDS \347\204\241\346\263\225\345\234\250\351\202\243\350\243\241\345\204\262\345\255\230\346\252\224\346\241\210\357\274\232\345\234\250 Android \350\250\255\345\256\232\350\243\241\347\265\246\345\256\203\342\200\234\346\211\200\346\234\211\346\252\224\346\241\210\350\250\252\345\225\217\350\250\261\345\217\257\346\254\212\342\200\235\357\274\214\346\210\226\350\200\205\345\217\246\351\201\270\344\270\200\345\200\213\350\263\207\346\226\231\345\244\276\343\200\202" };
+static const char* const lang_zh_TW_f400[] = { "RetroDS \344\276\235\345\260\272\345\257\270\347\271\252\350\243\275\346\255\244\351\201\212\346\210\262\347\232\204\347\254\254\344\272\214\350\236\242\345\271\225" };
+static const char* const lang_zh_TW_f401[] = { "RetroDS \345\234\250 ES-DE \344\270\255\357\274\232\351\227\234" };
+static const char* const lang_zh_TW_f402[] = { "RetroDS \345\234\250 ES-DE \344\270\255\357\274\232\351\226\213" };
+static const char* const lang_zh_TW_f403[] = { "RetroDS \347\217\276\345\234\250\346\230\257 ES-DE \347\232\204 Game Boy Advance \346\250\241\346\223\254\345\231\250\343\200\202\351\200\200\345\207\272 ES-DE \345\206\215\351\226\213\345\225\237\345\260\261\350\203\275\347\234\213\345\210\260\343\200\202" };
+static const char* const lang_zh_TW_f404[] = { "RetroDS \345\267\262\345\276\236 ES-DE \347\232\204\346\250\241\346\223\254\345\231\250\345\210\227\350\241\250\344\270\255\347\247\273\351\231\244\343\200\202\351\200\200\345\207\272 ES-DE \345\206\215\351\226\213\345\225\237\345\260\261\350\203\275\347\234\213\345\210\260\343\200\202" };
+static const char* const lang_zh_TW_f405[] = { "RetroDS v%s \351\207\213\345\207\272\344\272\206\357\274\210\347\225\266\345\211\215\346\230\257 v%s\357\274\211\343\200\202\347\217\276\345\234\250\346\233\264\346\226\260\346\234\203\344\270\213\350\274\211\345\256\203\357\274\210%.1f MB\357\274\211\344\270\246\345\256\211\350\243\235\357\274\232Android \346\234\203\350\256\223\344\275\240\347\242\272\350\252\215\343\200\202\344\275\240\347\232\204\351\201\212\346\210\262\343\200\201\345\255\230\346\252\224\343\200\201\347\213\200\346\205\213\345\222\214\350\250\255\345\256\232\351\203\275\344\277\235\347\225\231\343\200\202" };
+static const char* const lang_zh_TW_f406[] = { "RetroDS v%s \351\207\213\345\207\272\344\272\206\357\274\210\347\225\266\345\211\215\346\230\257 v%s\357\274\211\343\200\202\347\217\276\345\234\250\346\233\264\346\226\260\346\234\203\344\270\213\350\274\211\345\256\203\357\274\210%.1f MB\357\274\211\344\270\246\351\207\215\345\225\237\351\200\262\345\205\245\346\226\260\347\211\210\346\234\254\357\274\233\344\275\240\347\232\204\351\201\212\346\210\262\343\200\201\345\255\230\346\252\224\343\200\201\347\213\200\346\205\213\345\222\214\350\250\255\345\256\232\351\203\275\344\277\235\347\225\231\343\200\202" };
+static const char* const lang_zh_TW_f407[] = { "RetroDS \347\232\204\346\252\224\346\241\210\345\267\262\347\266\223\345\234\250\351\202\243\350\243\241\344\272\206\343\200\202" };
+static const char* const lang_zh_TW_f408[] = { "RetroDS \347\232\204\346\252\224\346\241\210\344\270\213\346\254\241\345\225\237\345\213\225\346\231\202\346\234\203\347\247\273\345\210\260 %s\357\274\232\350\253\213\351\227\234\351\226\211 RetroDS \345\206\215\351\226\213\345\225\237\343\200\202" };
+static const char* const lang_zh_TW_f409[] = { "RetroDS \350\207\252\345\267\261\347\232\204\346\252\224\346\241\210\357\274\210\345\215\263\346\231\202\345\255\230\346\252\224\343\200\201\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\350\246\206\350\223\213\345\261\244\357\274\211\345\234\250 %s\357\274\214\344\270\213\346\254\241\345\225\237\345\213\225\346\234\203\347\247\273\345\210\260 %s\343\200\202" };
+static const char* const lang_zh_TW_f410[] = { "RetroDS \350\207\252\345\267\261\347\232\204\346\252\224\346\241\210\357\274\210\345\215\263\346\231\202\345\255\230\346\252\224\343\200\201\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\350\246\206\350\223\213\345\261\244\357\274\211\345\234\250 %s\343\200\202" };
+static const char* const lang_zh_TW_f411[] = { "\345\200\222\345\270\266" };
+static const char* const lang_zh_TW_f412[] = { "\345\200\222\345\270\266\346\231\202\351\225\267" };
+static const char* const lang_zh_TW_f413[] = { "\345\200\222\345\270\266\343\200\201\345\277\253\351\200\262" };
+static const char* const lang_zh_TW_f414[] = { "\345\200\222\345\270\266\357\274\232\351\227\234" };
+static const char* const lang_zh_TW_f415[] = { "\345\200\222\345\270\266\357\274\232\351\226\213" };
+static const char* const lang_zh_TW_f416[] = { "\346\255\243\345\234\250\345\200\222\345\270\266\342\200\246" };
+static const char* const lang_zh_TW_f417[] = { "\345\217\263" };
+static const char* const lang_zh_TW_f418[] = { "\345\217\263\346\214\211\351\215\265" };
+static const char* const lang_zh_TW_f419[] = { "\346\224\271\347\211\210\357\274\232%s%s" };
+static const char* const lang_zh_TW_f420[] = { "\346\224\271\347\211\210\357\274\232%s%s\357\274\214\346\234\252\346\270\254\350\251\246" };
+static const char* const lang_zh_TW_f421[] = { "\346\227\213\350\275\211\357\274\232\350\207\252\345\213\225" };
+static const char* const lang_zh_TW_f422[] = { "\346\227\213\350\275\211\357\274\232\346\251\253\345\220\221" };
+static const char* const lang_zh_TW_f423[] = { "\346\227\213\350\275\211\357\274\232\347\270\261\345\220\221" };
+static const char* const lang_zh_TW_f424[] = { "\346\214\211\350\236\242\345\271\225\351\207\215\346\226\260\346\225\264\347\220\206\347\216\207\345\237\267\350\241\214\357\274\232\346\262\222\346\234\211\350\246\217\345\211\207\347\232\204\350\274\225\345\276\256\345\215\241\351\240\223\343\200\202" };
+static const char* const lang_zh_TW_f425[] = { "\345\245\224\350\267\221\350\250\210\351\207\217\350\241\250" };
+static const char* const lang_zh_TW_f426[] = { "SNES" };
+static const char* const lang_zh_TW_f427[] = { "SNES A / PSX \342\227\213" };
+static const char* const lang_zh_TW_f428[] = { "SNES B / PSX \342\234\225" };
+static const char* const lang_zh_TW_f429[] = { "SNES L / PSX L1" };
+static const char* const lang_zh_TW_f430[] = { "SNES R / PSX R1" };
+static const char* const lang_zh_TW_f431[] = { "SNES X / PSX \342\226\263" };
+static const char* const lang_zh_TW_f432[] = { "SNES Y / PSX \342\226\241" };
+static const char* const lang_zh_TW_f433[] = { "\345\267\262\346\201\242\345\276\251\347\202\272\350\210\207\346\211\200\346\234\211\351\201\212\346\210\262\347\233\270\345\220\214" };
+static const char* const lang_zh_TW_f434[] = { "\345\204\262\345\255\230 (B)" };
+static const char* const lang_zh_TW_f435[] = { "\345\204\262\345\255\230\347\211\207\346\256\265" };
+static const char* const lang_zh_TW_f436[] = { "\343\200\214\345\204\262\345\255\230\347\211\207\346\256\265\343\200\215\346\234\203\346\212\212\345\211\233\346\211\215\351\201\212\347\216\251\347\232\204\351\200\231\346\256\265\346\231\202\351\226\223\357\274\210\345\205\251\345\200\213\350\236\242\345\271\225\345\222\214\350\201\262\351\237\263\357\274\211\345\204\262\345\255\230\345\210\260 Pictures/RetroDS\343\200\202" };
+static const char* const lang_zh_TW_f437[] = { "\345\204\262\345\255\230\347\213\200\346\205\213" };
+static const char* const lang_zh_TW_f438[] = { "\345\204\262\345\255\230\347\213\200\346\205\213 %d" };
+static const char* const lang_zh_TW_f439[] = { "\345\215\263\346\231\202\345\255\230\346\252\224\357\274\232RetroDS \350\207\252\345\267\261\347\232\204" };
+static const char* const lang_zh_TW_f440[] = { "\345\215\263\346\231\202\345\255\230\346\252\224\357\274\232\350\210\207 RetroArch \345\205\261\344\272\253" };
+static const char* const lang_zh_TW_f441[] = { "\345\204\262\345\255\230\345\244\261\346\225\227" };
+static const char* const lang_zh_TW_f442[] = { "\345\204\262\345\255\230\345\244\261\346\225\227\343\200\202" };
+static const char* const lang_zh_TW_f443[] = { "\345\255\230\346\252\224\346\240\274\345\274\217\357\274\232.sav" };
+static const char* const lang_zh_TW_f444[] = { "\345\255\230\346\252\224\346\240\274\345\274\217\357\274\232.srm\357\274\210RetroArch \347\232\204\357\274\211" };
+static const char* const lang_zh_TW_f445[] = { "\351\200\200\345\207\272\346\231\202\345\204\262\345\255\230\357\274\232\351\227\234" };
+static const char* const lang_zh_TW_f446[] = { "\351\200\200\345\207\272\346\231\202\345\204\262\345\255\230\357\274\232\351\226\213" };
+static const char* const lang_zh_TW_f447[] = { "\351\200\200\345\207\272\346\231\202\345\204\262\345\255\230" };
+static const char* const lang_zh_TW_f448[] = { "\347\224\261\345\205\266\344\273\226\346\250\241\346\223\254\345\231\250\345\204\262\345\255\230\357\274\214\347\204\241\346\263\225\350\256\200\345\217\226" };
+static const char* const lang_zh_TW_f449[] = { "\345\267\262\345\204\262\345\255\230\347\265\246\346\211\200\346\234\211\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f450[] = { "\345\267\262\345\204\262\345\255\230\347\265\246\346\234\254\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f451[] = { "\345\267\262\345\204\262\345\255\230\357\274\214\351\226\213\350\243\234\344\270\201\346\231\202\344\275\277\347\224\250" };
+static const char* const lang_zh_TW_f452[] = { "\345\255\230\346\252\224\346\234\203\345\204\262\345\255\230\345\234\250\351\201\212\346\210\262\346\227\201\351\202\212\343\200\202" };
+static const char* const lang_zh_TW_f453[] = { "\345\255\230\346\252\224\346\234\203\345\204\262\345\255\230\345\234\250\351\202\243\350\243\241\343\200\202" };
+static const char* const lang_zh_TW_f454[] = { "\346\255\243\345\234\250\345\204\262\345\255\230\347\211\207\346\256\265..." };
+static const char* const lang_zh_TW_f455[] = { "\347\270\256\346\224\276\357\274\2324:3" };
+static const char* const lang_zh_TW_f456[] = { "\347\270\256\346\224\276\357\274\232\347\225\253\347\264\240\347\262\276\347\242\272" };
+static const char* const lang_zh_TW_f457[] = { "\346\216\203\346\217\217\347\267\232" };
+static const char* const lang_zh_TW_f458[] = { "\346\210\252\345\234\226\345\267\262\345\210\252\351\231\244" };
+static const char* const lang_zh_TW_f459[] = { "\346\210\252\345\234\226\345\244\261\346\225\227" };
+static const char* const lang_zh_TW_f460[] = { "\346\210\252\345\234\226\345\267\262\345\204\262\345\255\230" };
+static const char* const lang_zh_TW_f461[] = { "\346\265\267" };
+static const char* const lang_zh_TW_f462[] = { "\345\211\257\345\261\217\350\203\214\346\231\257" };
+static const char* const lang_zh_TW_f463[] = { "\345\211\257\345\261\217\351\235\242\346\235\277" };
+static const char* const lang_zh_TW_f464[] = { "\345\211\257\345\261\217\347\270\256\346\224\276" };
+static const char* const lang_zh_TW_f465[] = { "Select" };
+static const char* const lang_zh_TW_f466[] = { "\345\226\256\347\215\250\346\214\211\344\270\213 Select \346\210\226 Start \344\273\215\346\234\203\345\202\263\347\265\246\351\201\212\346\210\262\357\274\214L3 \344\273\215\346\234\203\351\226\213\345\225\237\351\201\270\345\226\256" };
+static const char* const lang_zh_TW_f467[] = { "9\346\234\210" };
+static const char* const lang_zh_TW_f468[] = { "\347\215\250\347\253\213\351\233\273\346\261\240\345\255\230\346\252\224" };
+static const char* const lang_zh_TW_f469[] = { "\347\215\250\347\253\213\345\215\263\346\231\202\345\255\230\346\252\224" };
+static const char* const lang_zh_TW_f470[] = { "\346\232\253\346\231\202\345\217\257\347\224\250\357\274\214\344\275\206\347\204\241\346\263\225\345\257\253\345\205\245 %s\343\200\202" };
+static const char* const lang_zh_TW_f471[] = { "\350\250\255\347\202\272\346\234\200\351\253\230" };
+static const char* const lang_zh_TW_f472[] = { "\350\250\255\345\256\232\345\277\253\346\215\267\351\215\265\357\274\232\346\214\211\344\275\217\347\206\261\351\215\265\351\215\265\345\206\215\346\214\211\345\217\246\344\270\200\345\200\213\351\215\265\343\200\202" };
+static const char* const lang_zh_TW_f473[] = { "\350\250\255\345\256\232\351\200\231\350\207\272\350\243\235\347\275\256\347\232\204\346\214\211\351\215\265\345\220\204\350\207\252\345\201\232\344\273\200\351\272\274\343\200\202" };
+static const char* const lang_zh_TW_f474[] = { "\350\250\255\345\256\232" };
+static const char* const lang_zh_TW_f475[] = { "\350\250\255\345\256\232\345\267\262\346\201\242\345\276\251\351\240\220\350\250\255\343\200\202" };
+static const char* const lang_zh_TW_f476[] = { "\347\225\253\351\235\242\346\277\276\351\217\241" };
+static const char* const lang_zh_TW_f477[] = { "\350\221\227\350\211\262\345\231\250\343\200\201\347\226\212\345\212\240\345\261\244\343\200\201\344\270\273\351\241\214\343\200\201\351\241\217\350\211\262" };
 static const char* const lang_zh_TW_f478[] = { "\346\277\276\351\217\241\357\274\232LCD \347\266\262\346\240\274" };
 static const char* const lang_zh_TW_f479[] = { "\346\277\276\351\217\241\357\274\232\351\227\234" };
 static const char* const lang_zh_TW_f480[] = { "\346\277\276\351\217\241\357\274\232\346\216\203\346\217\217\347\267\232" };
@@ -11468,194 +11468,194 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Modified ROM: the second screen may not work", lang_zh_TW_f287, 1 },
 	{ "Move", lang_zh_TW_f288, 1 },
 	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_zh_TW_f289, 1 },
-	{ "Names, saving, logos", lang_zh_TW_f290, 1 },
-	{ "New", lang_zh_TW_f291, 1 },
-	{ "No RetroArch states here", lang_zh_TW_f292, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_zh_TW_f293, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_zh_TW_f294, 1 },
-	{ "No clip to save yet", lang_zh_TW_f295, 1 },
-	{ "No controller found", lang_zh_TW_f296, 1 },
-	{ "No folder chosen.", lang_zh_TW_f297, 1 },
-	{ "No folders in this one", lang_zh_TW_f298, 1 },
-	{ "No game has settings of its own.", lang_zh_TW_f299, 1 },
-	{ "No games found", lang_zh_TW_f300, 1 },
-	{ "No patches here yet", lang_zh_TW_f301, 1 },
-	{ "No quick state saved yet.", lang_zh_TW_f302, 1 },
-	{ "No supported games found", lang_zh_TW_f303, 1 },
-	{ "None", lang_zh_TW_f304, 1 },
-	{ "Not in the folder any more: it's left out", lang_zh_TW_f305, 1 },
-	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_zh_TW_f306, 1 },
-	{ "Nothing", lang_zh_TW_f307, 1 },
-	{ "Nothing mapped", lang_zh_TW_f308, 1 },
-	{ "Nothing saved in slot %d yet", lang_zh_TW_f309, 1 },
-	{ "Nothing to report yet.", lang_zh_TW_f310, 1 },
-	{ "Nov", lang_zh_TW_f311, 1 },
-	{ "Now", lang_zh_TW_f312, 1 },
-	{ "OK", lang_zh_TW_f313, 1 },
-	{ "Oct", lang_zh_TW_f314, 1 },
-	{ "Off", lang_zh_TW_f315, 1 },
-	{ "Off while a patch is on", lang_zh_TW_f316, 1 },
-	{ "Off: the left stick does nothing in games.", lang_zh_TW_f317, 1 },
-	{ "Offline", lang_zh_TW_f318, 1 },
-	{ "On", lang_zh_TW_f319, 1 },
-	{ "Only patches that are on have an order, and this is the only one", lang_zh_TW_f320, 1 },
-	{ "Open the menu", lang_zh_TW_f321, 1 },
-	{ "Opens the bezel's own page, for whichever the game or all games have", lang_zh_TW_f322, 1 },
-	{ "Orange", lang_zh_TW_f323, 1 },
-	{ "Outer Bezel Color", lang_zh_TW_f324, 1 },
-	{ "Overlay Style: Custom (in /overlays)", lang_zh_TW_f325, 1 },
-	{ "Overlay Style: Generated", lang_zh_TW_f326, 1 },
-	{ "Overlay colors and logo", lang_zh_TW_f327, 1 },
-	{ "Overlay style", lang_zh_TW_f328, 1 },
-	{ "Overlays", lang_zh_TW_f329, 1 },
-	{ "Overlays are off", lang_zh_TW_f330, 1 },
-	{ "Overlays: Both Screens", lang_zh_TW_f331, 1 },
-	{ "Overlays: Bottom Screen", lang_zh_TW_f332, 1 },
-	{ "Overlays: Off", lang_zh_TW_f333, 1 },
-	{ "Overlays: Top Screen", lang_zh_TW_f334, 1 },
-	{ "PM", lang_zh_TW_f335, 1 },
-	{ "PSX L2", lang_zh_TW_f336, 1 },
-	{ "PSX R2", lang_zh_TW_f337, 1 },
-	{ "Patch not applied: %s can't be read", lang_zh_TW_f338, 1 },
-	{ "Patch not applied: %s is for another ROM", lang_zh_TW_f339, 1 },
-	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_zh_TW_f340, 1 },
-	{ "Patched: the second screen may not work", lang_zh_TW_f341, 1 },
-	{ "Patches", lang_zh_TW_f342, 1 },
-	{ "Patches changed", lang_zh_TW_f343, 1 },
-	{ "Patches changed since the game started", lang_zh_TW_f344, 1 },
-	{ "Patches changed: carrying on from where you were", lang_zh_TW_f345, 1 },
-	{ "Pattern", lang_zh_TW_f346, 1 },
-	{ "Pattern strength", lang_zh_TW_f347, 1 },
-	{ "Paused", lang_zh_TW_f348, 1 },
-	{ "Performance", lang_zh_TW_f349, 1 },
-	{ "Performance: Let the System Decide", lang_zh_TW_f350, 1 },
-	{ "Performance: Set to Max", lang_zh_TW_f351, 1 },
-	{ "Pink", lang_zh_TW_f352, 1 },
-	{ "Pinned: the bar stays up.", lang_zh_TW_f353, 1 },
-	{ "Pixel Perfect", lang_zh_TW_f354, 1 },
-	{ "Plain", lang_zh_TW_f355, 1 },
-	{ "Play", lang_zh_TW_f356, 1 },
-	{ "PlayStation folder", lang_zh_TW_f357, 1 },
-	{ "Playing without achievements this time", lang_zh_TW_f358, 1 },
-	{ "Preparing the game...", lang_zh_TW_f359, 1 },
-	{ "Press %s", lang_zh_TW_f360, 1 },
-	{ "Press A or tap to close", lang_zh_TW_f361, 1 },
-	{ "Press A to close", lang_zh_TW_f362, 1 },
-	{ "Press a button", lang_zh_TW_f363, 1 },
-	{ "Purple", lang_zh_TW_f364, 1 },
-	{ "Push the stick: buttons don't count for this one.", lang_zh_TW_f365, 1 },
-	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_zh_TW_f366, 1 },
-	{ "Quick load state", lang_zh_TW_f367, 1 },
-	{ "Quick save state", lang_zh_TW_f368, 1 },
-	{ "Quit", lang_zh_TW_f369, 1 },
-	{ "R1 button", lang_zh_TW_f370, 1 },
-	{ "R2 button", lang_zh_TW_f371, 1 },
-	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_zh_TW_f372, 1 },
-	{ "Raise it if the sound crackles.", lang_zh_TW_f373, 1 },
-	{ "Red", lang_zh_TW_f374, 1 },
-	{ "Red, green and blue stripes, gentle: for dim screens", lang_zh_TW_f375, 1 },
-	{ "Red, green and blue stripes, strong: for bright screens", lang_zh_TW_f376, 1 },
-	{ "Reset", lang_zh_TW_f377, 1 },
-	{ "Reset Bezels", lang_zh_TW_f378, 1 },
-	{ "Reset settings to defaults", lang_zh_TW_f379, 1 },
-	{ "Restart", lang_zh_TW_f380, 1 },
-	{ "Restart Game", lang_zh_TW_f381, 1 },
-	{ "Restart from the top row to play with it (or it's used from the next start)", lang_zh_TW_f382, 1 },
-	{ "Restart from the top row to play with this order", lang_zh_TW_f383, 1 },
-	{ "Resume", lang_zh_TW_f384, 1 },
-	{ "Resumed. Tap or HOME for the menu", lang_zh_TW_f385, 1 },
-	{ "RetroAchievements couldn't start", lang_zh_TW_f386, 1 },
-	{ "RetroAchievements doesn't allow patched games", lang_zh_TW_f387, 1 },
-	{ "RetroAchievements is off", lang_zh_TW_f388, 1 },
-	{ "RetroAchievements: Off", lang_zh_TW_f389, 1 },
-	{ "RetroAchievements: Sign In", lang_zh_TW_f390, 1 },
-	{ "RetroAchievements: Sign Out", lang_zh_TW_f391, 1 },
-	{ "RetroAchievements: Signing In...", lang_zh_TW_f392, 1 },
-	{ "RetroArch's State Folder", lang_zh_TW_f393, 1 },
-	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_zh_TW_f394, 1 },
-	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_zh_TW_f395, 1 },
-	{ "RetroArch's state folder is found from its settings again: %s.", lang_zh_TW_f396, 1 },
-	{ "RetroDS Logo: Hide", lang_zh_TW_f397, 1 },
-	{ "RetroDS Logo: Show", lang_zh_TW_f398, 1 },
-	{ "RetroDS Settings", lang_zh_TW_f399, 1 },
-	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_zh_TW_f400, 1 },
-	{ "RetroDS draws this game's second screen to fit", lang_zh_TW_f401, 1 },
-	{ "RetroDS in ES-DE: Off", lang_zh_TW_f402, 1 },
-	{ "RetroDS in ES-DE: On", lang_zh_TW_f403, 1 },
-	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_zh_TW_f404, 1 },
-	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_zh_TW_f405, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_zh_TW_f406, 1 },
-	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_zh_TW_f407, 1 },
-	{ "RetroDS's files are kept there already.", lang_zh_TW_f408, 1 },
-	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_zh_TW_f409, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_zh_TW_f410, 1 },
-	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_zh_TW_f411, 1 },
-	{ "Rewind", lang_zh_TW_f412, 1 },
-	{ "Rewind length", lang_zh_TW_f413, 1 },
-	{ "Rewind, fast forward", lang_zh_TW_f414, 1 },
-	{ "Rewind: Off", lang_zh_TW_f415, 1 },
-	{ "Rewind: On", lang_zh_TW_f416, 1 },
-	{ "Rewinding...", lang_zh_TW_f417, 1 },
-	{ "Right", lang_zh_TW_f418, 1 },
-	{ "Right button", lang_zh_TW_f419, 1 },
-	{ "Romhack: %s%s", lang_zh_TW_f420, 1 },
-	{ "Romhack: %s%s, untested", lang_zh_TW_f421, 1 },
-	{ "Rotation: Auto", lang_zh_TW_f422, 1 },
-	{ "Rotation: Landscape", lang_zh_TW_f423, 1 },
-	{ "Rotation: Portrait", lang_zh_TW_f424, 1 },
-	{ "Run at the display's rate: no small regular stutter.", lang_zh_TW_f425, 1 },
-	{ "Run meter", lang_zh_TW_f426, 1 },
-	{ "SNES", lang_zh_TW_f427, 1 },
-	{ "SNES A / PSX \342\227\213", lang_zh_TW_f428, 1 },
-	{ "SNES B / PSX \342\234\225", lang_zh_TW_f429, 1 },
-	{ "SNES L / PSX L1", lang_zh_TW_f430, 1 },
-	{ "SNES R / PSX R1", lang_zh_TW_f431, 1 },
-	{ "SNES X / PSX \342\226\263", lang_zh_TW_f432, 1 },
-	{ "SNES Y / PSX \342\226\241", lang_zh_TW_f433, 1 },
-	{ "Same as all games again", lang_zh_TW_f434, 1 },
-	{ "Save (B)", lang_zh_TW_f435, 1 },
-	{ "Save Clip", lang_zh_TW_f436, 1 },
-	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_zh_TW_f437, 1 },
-	{ "Save State", lang_zh_TW_f438, 1 },
-	{ "Save State %d", lang_zh_TW_f439, 1 },
-	{ "Save States: RetroDS's Own", lang_zh_TW_f440, 1 },
-	{ "Save States: Shared with RetroArch", lang_zh_TW_f441, 1 },
-	{ "Save failed", lang_zh_TW_f442, 1 },
-	{ "Save failed.", lang_zh_TW_f443, 1 },
-	{ "Save files: .sav", lang_zh_TW_f444, 1 },
-	{ "Save files: .srm (RetroArch's)", lang_zh_TW_f445, 1 },
-	{ "Save on Quit: Off", lang_zh_TW_f446, 1 },
-	{ "Save on Quit: On", lang_zh_TW_f447, 1 },
-	{ "Save on quit", lang_zh_TW_f448, 1 },
-	{ "Saved by another emulator: can't load it", lang_zh_TW_f449, 1 },
-	{ "Saved for all games", lang_zh_TW_f450, 1 },
-	{ "Saved for this game", lang_zh_TW_f451, 1 },
-	{ "Saved for when a patch is on", lang_zh_TW_f452, 1 },
-	{ "Saves will be kept next to the games.", lang_zh_TW_f453, 1 },
-	{ "Saves will be kept there.", lang_zh_TW_f454, 1 },
-	{ "Saving the clip...", lang_zh_TW_f455, 1 },
-	{ "Scale: 4:3", lang_zh_TW_f456, 1 },
-	{ "Scale: Pixel Perfect", lang_zh_TW_f457, 1 },
-	{ "Scanlines", lang_zh_TW_f458, 1 },
-	{ "Screenshot deleted", lang_zh_TW_f459, 1 },
-	{ "Screenshot failed", lang_zh_TW_f460, 1 },
-	{ "Screenshot saved", lang_zh_TW_f461, 1 },
-	{ "Sea", lang_zh_TW_f462, 1 },
-	{ "Second screen backdrop", lang_zh_TW_f463, 1 },
-	{ "Second screen panels", lang_zh_TW_f464, 1 },
-	{ "Second screen scale", lang_zh_TW_f465, 1 },
-	{ "Select", lang_zh_TW_f466, 1 },
-	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_zh_TW_f467, 1 },
-	{ "Sep", lang_zh_TW_f468, 1 },
-	{ "Separate battery save", lang_zh_TW_f469, 1 },
-	{ "Separate save states", lang_zh_TW_f470, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_zh_TW_f471, 1 },
-	{ "Set to Max", lang_zh_TW_f472, 1 },
-	{ "Sets the shortcuts: the hotkey button held with another.", lang_zh_TW_f473, 1 },
-	{ "Sets which of this device's buttons does what.", lang_zh_TW_f474, 1 },
-	{ "Settings", lang_zh_TW_f475, 1 },
-	{ "Settings are back to their defaults.", lang_zh_TW_f476, 1 },
-	{ "Shader", lang_zh_TW_f477, 1 },
+	{ "New", lang_zh_TW_f290, 1 },
+	{ "No RetroArch states here", lang_zh_TW_f291, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_zh_TW_f292, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_zh_TW_f293, 1 },
+	{ "No clip to save yet", lang_zh_TW_f294, 1 },
+	{ "No controller found", lang_zh_TW_f295, 1 },
+	{ "No folder chosen.", lang_zh_TW_f296, 1 },
+	{ "No folders in this one", lang_zh_TW_f297, 1 },
+	{ "No game has settings of its own.", lang_zh_TW_f298, 1 },
+	{ "No games found", lang_zh_TW_f299, 1 },
+	{ "No patches here yet", lang_zh_TW_f300, 1 },
+	{ "No quick state saved yet.", lang_zh_TW_f301, 1 },
+	{ "No supported games found", lang_zh_TW_f302, 1 },
+	{ "None", lang_zh_TW_f303, 1 },
+	{ "Not in the folder any more: it's left out", lang_zh_TW_f304, 1 },
+	{ "Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.", lang_zh_TW_f305, 1 },
+	{ "Nothing", lang_zh_TW_f306, 1 },
+	{ "Nothing mapped", lang_zh_TW_f307, 1 },
+	{ "Nothing saved in slot %d yet", lang_zh_TW_f308, 1 },
+	{ "Nothing to report yet.", lang_zh_TW_f309, 1 },
+	{ "Nov", lang_zh_TW_f310, 1 },
+	{ "Now", lang_zh_TW_f311, 1 },
+	{ "OK", lang_zh_TW_f312, 1 },
+	{ "Oct", lang_zh_TW_f313, 1 },
+	{ "Off", lang_zh_TW_f314, 1 },
+	{ "Off while a patch is on", lang_zh_TW_f315, 1 },
+	{ "Off: the left stick does nothing in games.", lang_zh_TW_f316, 1 },
+	{ "Offline", lang_zh_TW_f317, 1 },
+	{ "On", lang_zh_TW_f318, 1 },
+	{ "Only patches that are on have an order, and this is the only one", lang_zh_TW_f319, 1 },
+	{ "Open the menu", lang_zh_TW_f320, 1 },
+	{ "Opens the bezel's own page, for whichever the game or all games have", lang_zh_TW_f321, 1 },
+	{ "Orange", lang_zh_TW_f322, 1 },
+	{ "Outer Bezel Color", lang_zh_TW_f323, 1 },
+	{ "Overlay Style: Custom (in /overlays)", lang_zh_TW_f324, 1 },
+	{ "Overlay Style: Generated", lang_zh_TW_f325, 1 },
+	{ "Overlay colors and logo", lang_zh_TW_f326, 1 },
+	{ "Overlay style", lang_zh_TW_f327, 1 },
+	{ "Overlays", lang_zh_TW_f328, 1 },
+	{ "Overlays are off", lang_zh_TW_f329, 1 },
+	{ "Overlays: Both Screens", lang_zh_TW_f330, 1 },
+	{ "Overlays: Bottom Screen", lang_zh_TW_f331, 1 },
+	{ "Overlays: Off", lang_zh_TW_f332, 1 },
+	{ "Overlays: Top Screen", lang_zh_TW_f333, 1 },
+	{ "PM", lang_zh_TW_f334, 1 },
+	{ "PSX L2", lang_zh_TW_f335, 1 },
+	{ "PSX R2", lang_zh_TW_f336, 1 },
+	{ "Patch not applied: %s can't be read", lang_zh_TW_f337, 1 },
+	{ "Patch not applied: %s is for another ROM", lang_zh_TW_f338, 1 },
+	{ "Patched, but a patch was left out: see Patches in the game's menu", lang_zh_TW_f339, 1 },
+	{ "Patched: the second screen may not work", lang_zh_TW_f340, 1 },
+	{ "Patches", lang_zh_TW_f341, 1 },
+	{ "Patches changed", lang_zh_TW_f342, 1 },
+	{ "Patches changed since the game started", lang_zh_TW_f343, 1 },
+	{ "Patches changed: carrying on from where you were", lang_zh_TW_f344, 1 },
+	{ "Pattern", lang_zh_TW_f345, 1 },
+	{ "Pattern strength", lang_zh_TW_f346, 1 },
+	{ "Paused", lang_zh_TW_f347, 1 },
+	{ "Performance", lang_zh_TW_f348, 1 },
+	{ "Performance: Let the System Decide", lang_zh_TW_f349, 1 },
+	{ "Performance: Set to Max", lang_zh_TW_f350, 1 },
+	{ "Pink", lang_zh_TW_f351, 1 },
+	{ "Pinned: the bar stays up.", lang_zh_TW_f352, 1 },
+	{ "Pixel Perfect", lang_zh_TW_f353, 1 },
+	{ "Plain", lang_zh_TW_f354, 1 },
+	{ "Play", lang_zh_TW_f355, 1 },
+	{ "PlayStation folder", lang_zh_TW_f356, 1 },
+	{ "Playing without achievements this time", lang_zh_TW_f357, 1 },
+	{ "Preparing the game...", lang_zh_TW_f358, 1 },
+	{ "Press %s", lang_zh_TW_f359, 1 },
+	{ "Press A or tap to close", lang_zh_TW_f360, 1 },
+	{ "Press A to close", lang_zh_TW_f361, 1 },
+	{ "Press a button", lang_zh_TW_f362, 1 },
+	{ "Purple", lang_zh_TW_f363, 1 },
+	{ "Push the stick: buttons don't count for this one.", lang_zh_TW_f364, 1 },
+	{ "Put .ips, .ups, .bps or .xdelta files in %s", lang_zh_TW_f365, 1 },
+	{ "Quick load state", lang_zh_TW_f366, 1 },
+	{ "Quick save state", lang_zh_TW_f367, 1 },
+	{ "Quit", lang_zh_TW_f368, 1 },
+	{ "R1 button", lang_zh_TW_f369, 1 },
+	{ "R2 button", lang_zh_TW_f370, 1 },
+	{ "RETROACHIEVEMENTS \302\267 CASUAL", lang_zh_TW_f371, 1 },
+	{ "Raise it if the sound crackles.", lang_zh_TW_f372, 1 },
+	{ "Red", lang_zh_TW_f373, 1 },
+	{ "Red, green and blue stripes, gentle: for dim screens", lang_zh_TW_f374, 1 },
+	{ "Red, green and blue stripes, strong: for bright screens", lang_zh_TW_f375, 1 },
+	{ "Reset", lang_zh_TW_f376, 1 },
+	{ "Reset Bezels", lang_zh_TW_f377, 1 },
+	{ "Reset settings to defaults", lang_zh_TW_f378, 1 },
+	{ "Restart", lang_zh_TW_f379, 1 },
+	{ "Restart Game", lang_zh_TW_f380, 1 },
+	{ "Restart from the top row to play with it (or it's used from the next start)", lang_zh_TW_f381, 1 },
+	{ "Restart from the top row to play with this order", lang_zh_TW_f382, 1 },
+	{ "Resume", lang_zh_TW_f383, 1 },
+	{ "Resumed. Tap or HOME for the menu", lang_zh_TW_f384, 1 },
+	{ "RetroAchievements couldn't start", lang_zh_TW_f385, 1 },
+	{ "RetroAchievements doesn't allow patched games", lang_zh_TW_f386, 1 },
+	{ "RetroAchievements is off", lang_zh_TW_f387, 1 },
+	{ "RetroAchievements: Off", lang_zh_TW_f388, 1 },
+	{ "RetroAchievements: Sign In", lang_zh_TW_f389, 1 },
+	{ "RetroAchievements: Sign Out", lang_zh_TW_f390, 1 },
+	{ "RetroAchievements: Signing In...", lang_zh_TW_f391, 1 },
+	{ "RetroArch's State Folder", lang_zh_TW_f392, 1 },
+	{ "RetroArch's settings weren't found here: choose the folder where it keeps its save states.", lang_zh_TW_f393, 1 },
+	{ "RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again.", lang_zh_TW_f394, 1 },
+	{ "RetroArch's state folder is found from its settings again: %s.", lang_zh_TW_f395, 1 },
+	{ "RetroDS Logo: Hide", lang_zh_TW_f396, 1 },
+	{ "RetroDS Logo: Show", lang_zh_TW_f397, 1 },
+	{ "RetroDS Settings", lang_zh_TW_f398, 1 },
+	{ "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder.", lang_zh_TW_f399, 1 },
+	{ "RetroDS draws this game's second screen to fit", lang_zh_TW_f400, 1 },
+	{ "RetroDS in ES-DE: Off", lang_zh_TW_f401, 1 },
+	{ "RetroDS in ES-DE: On", lang_zh_TW_f402, 1 },
+	{ "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it.", lang_zh_TW_f403, 1 },
+	{ "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it.", lang_zh_TW_f404, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept.", lang_zh_TW_f405, 1 },
+	{ "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept.", lang_zh_TW_f406, 1 },
+	{ "RetroDS's files are kept there already.", lang_zh_TW_f407, 1 },
+	{ "RetroDS's files go to %s the next time it starts: close RetroDS and open it again.", lang_zh_TW_f408, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start.", lang_zh_TW_f409, 1 },
+	{ "RetroDS's own files (states, settings, cheats, overlays) are in %s.", lang_zh_TW_f410, 1 },
+	{ "Rewind", lang_zh_TW_f411, 1 },
+	{ "Rewind length", lang_zh_TW_f412, 1 },
+	{ "Rewind, fast forward", lang_zh_TW_f413, 1 },
+	{ "Rewind: Off", lang_zh_TW_f414, 1 },
+	{ "Rewind: On", lang_zh_TW_f415, 1 },
+	{ "Rewinding...", lang_zh_TW_f416, 1 },
+	{ "Right", lang_zh_TW_f417, 1 },
+	{ "Right button", lang_zh_TW_f418, 1 },
+	{ "Romhack: %s%s", lang_zh_TW_f419, 1 },
+	{ "Romhack: %s%s, untested", lang_zh_TW_f420, 1 },
+	{ "Rotation: Auto", lang_zh_TW_f421, 1 },
+	{ "Rotation: Landscape", lang_zh_TW_f422, 1 },
+	{ "Rotation: Portrait", lang_zh_TW_f423, 1 },
+	{ "Run at the display's rate: no small regular stutter.", lang_zh_TW_f424, 1 },
+	{ "Run meter", lang_zh_TW_f425, 1 },
+	{ "SNES", lang_zh_TW_f426, 1 },
+	{ "SNES A / PSX \342\227\213", lang_zh_TW_f427, 1 },
+	{ "SNES B / PSX \342\234\225", lang_zh_TW_f428, 1 },
+	{ "SNES L / PSX L1", lang_zh_TW_f429, 1 },
+	{ "SNES R / PSX R1", lang_zh_TW_f430, 1 },
+	{ "SNES X / PSX \342\226\263", lang_zh_TW_f431, 1 },
+	{ "SNES Y / PSX \342\226\241", lang_zh_TW_f432, 1 },
+	{ "Same as all games again", lang_zh_TW_f433, 1 },
+	{ "Save (B)", lang_zh_TW_f434, 1 },
+	{ "Save Clip", lang_zh_TW_f435, 1 },
+	{ "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS.", lang_zh_TW_f436, 1 },
+	{ "Save State", lang_zh_TW_f437, 1 },
+	{ "Save State %d", lang_zh_TW_f438, 1 },
+	{ "Save States: RetroDS's Own", lang_zh_TW_f439, 1 },
+	{ "Save States: Shared with RetroArch", lang_zh_TW_f440, 1 },
+	{ "Save failed", lang_zh_TW_f441, 1 },
+	{ "Save failed.", lang_zh_TW_f442, 1 },
+	{ "Save files: .sav", lang_zh_TW_f443, 1 },
+	{ "Save files: .srm (RetroArch's)", lang_zh_TW_f444, 1 },
+	{ "Save on Quit: Off", lang_zh_TW_f445, 1 },
+	{ "Save on Quit: On", lang_zh_TW_f446, 1 },
+	{ "Save on quit", lang_zh_TW_f447, 1 },
+	{ "Saved by another emulator: can't load it", lang_zh_TW_f448, 1 },
+	{ "Saved for all games", lang_zh_TW_f449, 1 },
+	{ "Saved for this game", lang_zh_TW_f450, 1 },
+	{ "Saved for when a patch is on", lang_zh_TW_f451, 1 },
+	{ "Saves will be kept next to the games.", lang_zh_TW_f452, 1 },
+	{ "Saves will be kept there.", lang_zh_TW_f453, 1 },
+	{ "Saving the clip...", lang_zh_TW_f454, 1 },
+	{ "Scale: 4:3", lang_zh_TW_f455, 1 },
+	{ "Scale: Pixel Perfect", lang_zh_TW_f456, 1 },
+	{ "Scanlines", lang_zh_TW_f457, 1 },
+	{ "Screenshot deleted", lang_zh_TW_f458, 1 },
+	{ "Screenshot failed", lang_zh_TW_f459, 1 },
+	{ "Screenshot saved", lang_zh_TW_f460, 1 },
+	{ "Sea", lang_zh_TW_f461, 1 },
+	{ "Second screen backdrop", lang_zh_TW_f462, 1 },
+	{ "Second screen panels", lang_zh_TW_f463, 1 },
+	{ "Second screen scale", lang_zh_TW_f464, 1 },
+	{ "Select", lang_zh_TW_f465, 1 },
+	{ "Select or Start still reach the game when tapped on their own, L3 still opens the menu", lang_zh_TW_f466, 1 },
+	{ "Sep", lang_zh_TW_f467, 1 },
+	{ "Separate battery save", lang_zh_TW_f468, 1 },
+	{ "Separate save states", lang_zh_TW_f469, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_zh_TW_f470, 1 },
+	{ "Set to Max", lang_zh_TW_f471, 1 },
+	{ "Sets the shortcuts: the hotkey button held with another.", lang_zh_TW_f472, 1 },
+	{ "Sets which of this device's buttons does what.", lang_zh_TW_f473, 1 },
+	{ "Settings", lang_zh_TW_f474, 1 },
+	{ "Settings are back to their defaults.", lang_zh_TW_f475, 1 },
+	{ "Shader", lang_zh_TW_f476, 1 },
+	{ "Shader, overlays, theme, color", lang_zh_TW_f477, 1 },
 	{ "Shader: LCD Grid", lang_zh_TW_f478, 1 },
 	{ "Shader: Off", lang_zh_TW_f479, 1 },
 	{ "Shader: Scanlines", lang_zh_TW_f480, 1 },

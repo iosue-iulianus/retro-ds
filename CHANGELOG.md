@@ -7,13 +7,13 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 ## Unreleased
 
 - **Art from SteamGridDB on the game list** (optional, online; #37): turn
-  on SteamGridDB art in Settings > Look and enter your own API key from
+  on SteamGridDB art in Settings > Games and enter your own API key from
   steamgriddb.com (Preferences > API), and the top screen shows the
   game's hero art with its logo, and where you left off in the bottom
   right corner. Two layouts (Fill: the art covers the screen; Banner: all
   of it across the top), five places and five sizes for the game's logo
   (in the banner with Banner), two places for RetroDS's, and the picture
-  of where you left off can be hidden: all in Settings > Look, and each
+  of where you left off can be hidden: all in Settings > Games, and each
   game can have its own on the art picker's Layout tab. Moving through
   the list, each game's art fades into the next; while art downloads,
   the bottom bar says how far it's got. Y on the game list

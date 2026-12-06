@@ -2075,11 +2075,10 @@ typedef struct {
 	const char* keys[20];
 } SetPage;
 static const SetPage setPages[SP_SYSTEM] = {
-	{ N_("Games"), N_("Names, saving, logos"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint" } },
+	{ N_("Games"), N_("Names, saving, art"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint", "steamgriddb", "@sgdb_key", "steamgriddb_layout",
+	                                         "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_brand", "steamgriddb_save" } },
 	{ "Screens", N_("Which screen, scale, gap"), { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
-	{ N_("Look"), N_("Shader, overlays, theme, art"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent",
-	                                                  "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_logo", "steamgriddb_logo_size",
-	                                                  "steamgriddb_brand", "steamgriddb_save" } },
+	{ N_("Look"), N_("Shader, overlays, theme, color"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent" } },
 	{ "Controls", N_("Stick, buttons, hotkeys"), { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
 	{ N_("Speed and sound"), N_("Rewind, fast forward"), { "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance",
 #ifdef __ANDROID__
@@ -2115,12 +2114,12 @@ static int page_settings(int page, const Setting** out, const char** ids) {
 	return n;
 }
 
-/* the Look page's row for SteamGridDB's key */
-#define SP_LOOK 2
+/* the Games page's row for SteamGridDB's key */
+#define SP_GAMES 0
 static int sgdb_key_row(void) {
 	const Setting* rows[20];
 	const char* ids[20];
-	int n = page_settings(SP_LOOK, rows, ids);
+	int n = page_settings(SP_GAMES, rows, ids);
 	for (int i = 0; i < n; ++i)
 		if (!rows[i] && !strcmp(ids[i], "@sgdb_key")) return i;
 	return 0;
@@ -3277,7 +3276,7 @@ static int keep_visible(int scr, int sel, int scroll) {
 }
 
 /* Y on the game list (or a tap on the top screen): SteamGridDB's picker for
- * the selected game; with SteamGridDB on but no key yet, Settings > Look,
+ * the selected game; with SteamGridDB on but no key yet, Settings > Games,
  * where the key's row is */
 static bool open_art_picker(const Config* cfg, int sel) {
 	if (!cfg->sgdbOn || sel < 0 || sel >= nGames) return false;
@@ -3603,7 +3602,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (!open_art_picker(cfg, sel)) {
 				/* (no key yet: where it's entered) */
 				settingsOpen = true;
-				setPage = SP_LOOK, setSel = sgdb_key_row();
+				setPage = SP_GAMES, setSel = sgdb_key_row();
 				setTop = SDL_max(0, setSel - SET_VIS + 1);
 			}
 			continue;
