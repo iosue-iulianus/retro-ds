@@ -18,8 +18,11 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   the list, each game's art fades into the next; while art downloads,
   the art picker says how far it's got. Y on the game list
   (or a tap on the art) picks another hero or logo, or searches for the
-  right game when the match is wrong. The grid view uses SteamGridDB's
-  logos too, unless the game's own fits its tile better. Off unless you
+  right game when the match is wrong. In the grid view each tile is the
+  game's art with its logo where the top screen has it (Art tiles: on);
+  with Art tiles off, the grid uses SteamGridDB's logos, unless the game's
+  own fits its tile better. The logo on the top screen bobs gently (Logo
+  bounce). Off unless you
   turn it on; each game's art is downloaded once and kept.
 - **The picture of where you left off** on the game list's top screen has
   rounded corners, like the buttons.

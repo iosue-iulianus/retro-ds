@@ -93,6 +93,8 @@ typedef struct Config {
 	char sgdbLayout[8];   /* steamgriddb_layout: fill (the hero covers the top screen) | banner (all of it across the top) */
 	char sgdbLogo[16];    /* steamgriddb_logo: where the game's logo goes over it: left | bottomcentre | bottomright | centre | topleft | topcentre | right (bottom left, top right) */
 	int sgdbLogoSize;     /* steamgriddb_logo_size: its size, percent of the usual (70 to 150) */
+	bool sgdbBounce;      /* steamgriddb_bounce: the logo bobs gently on the top screen */
+	bool sgdbTiles;       /* steamgriddb_tiles: the grid's tiles are the hero with the logo over it */
 	char sgdbBrand[8];    /* steamgriddb_brand: RetroDS's own logo over it, at the top left | right */
 	bool sgdbSave;        /* steamgriddb_save: the picture of where the game carries on from over it, bottom right */
 	char sgdbKey[80];     /* steamgriddb_key: the API key, instead of the one entered in Settings (never written by RetroDS) */

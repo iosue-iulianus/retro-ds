@@ -23,6 +23,7 @@
 
 #include <ctype.h>
 #include <dirent.h>
+#include <math.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -755,6 +756,37 @@ static void free_round(void) {
 	roundW = roundH = roundR = 0;
 }
 
+/* s's corners cut round (radius rad), smooth, in its alpha */
+static void round_alpha(SDL_Surface* s, int rad) {
+	for (int y = 0; y < s->h; ++y) {
+		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
+		int cy = y < rad ? rad : y >= s->h - rad ? s->h - rad : -1;
+		if (cy < 0) continue;
+		for (int x = 0; x < s->w; ++x) {
+			/* (the distance from the corner's circle, in its corner square) */
+			int cx = x < rad ? rad : x >= s->w - rad ? s->w - rad : -1;
+			if (cx < 0) continue;
+			float dx = x + 0.5f - cx, dy = y + 0.5f - cy;
+			float cover = SDL_clamp(rad - SDL_sqrtf(dx * dx + dy * dy) + 0.5f, 0.f, 1.f);
+			row[x * 4 + 3] = (Uint8) (row[x * 4 + 3] * cover);
+		}
+	}
+}
+
+/* s (RGBA32) scaled to cover w x h and cut to it, centred: a new surface */
+static SDL_Surface* cover_surface(const SDL_Surface* s, int w, int h) {
+	float k = SDL_max((float) w / s->w, (float) h / s->h);
+	int sw = SDL_max(w, (int) ceilf(s->w * k)), sh = SDL_max(h, (int) ceilf(s->h * k));
+	SDL_Surface* big = ui_resample(s, sw, sh);
+	SDL_Surface* o = big ? SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32) : NULL;
+	if (o) {
+		int ox = (sw - w) / 2, oy = (sh - h) / 2;
+		for (int y = 0; y < h; ++y) memcpy((Uint8*) o->pixels + (size_t) y * o->pitch, (Uint8*) big->pixels + (size_t) (y + oy) * big->pitch + (size_t) ox * 4, (size_t) w * 4);
+	}
+	if (big) SDL_FreeSurface(big);
+	return o;
+}
+
 /* draws it in a, its corners of radius rad (with a frame f wide in frame,
  * when f > 0) */
 static void draw_round_thumb_alpha(int scr, SDL_Rect a, int rad, int f, SDL_Color frame, Uint8 alpha) {
@@ -763,20 +795,9 @@ static void draw_round_thumb_alpha(int scr, SDL_Rect a, int rad, int f, SDL_Colo
 		free_round();
 		SDL_Surface* s = ui_resample(thumbSurf, a.w, a.h);
 		if (!s) return;
-		for (int y = 0; y < a.h; ++y) {
-			Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
-			for (int x = 0; x < a.w; ++x) {
-				/* (the distance from the corner's circle, in its corner square) */
-				int cx = x < rad ? rad : x >= a.w - rad ? a.w - rad : -1;
-				int cy = y < rad ? rad : y >= a.h - rad ? a.h - rad : -1;
-				float cover = 1;
-				if (cx >= 0 && cy >= 0) {
-					float dx = x + 0.5f - cx, dy = y + 0.5f - cy;
-					cover = SDL_clamp(rad - SDL_sqrtf(dx * dx + dy * dy) + 0.5f, 0.f, 1.f);
-				}
-				row[x * 4 + 3] = (Uint8) (255 * cover);
-			}
-		}
+		for (int y = 0; y < a.h; ++y) /* (opaque, then the corners cut) */
+			for (int x = 0; x < a.w; ++x) ((Uint8*) s->pixels)[(size_t) y * s->pitch + x * 4 + 3] = 255;
+		round_alpha(s, rad);
 		if (!ui_load_surface(s, thumbRound, &roundW, &roundH, false)) return;
 		roundR = rad;
 	}
@@ -1261,7 +1282,14 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	for (int pass = 0; pass < 2; ++pass) {
 		const ArtPic* p = pass ? lp : (art_ready(&logoOld) ? &logoOld : NULL);
 		if (!p) continue;
-		draw_shaded(scr, p, logo_rect(cfg, p->w, p->h, &lg), (int) (px * 1.5f), alpha_of(pass ? logoA : logoOldA));
+		SDL_Rect a = logo_rect(cfg, p->w, p->h, &lg);
+		if (cfg->sgdbBounce) {
+			/* a slow, gentle bob (steamgriddb_bounce): a few pixels up and down
+			 * every 3.2 seconds, its shadow with it */
+			float t = (float) (SDL_GetTicks() % 3200) / 3200.f;
+			a.y += (int) lroundf(px * 2.2f * sinf(t * 6.2831853f));
+		}
+		draw_shaded(scr, p, a, (int) (px * 1.5f), alpha_of(pass ? logoA : logoOldA));
 	}
 
 	/* the picture of where it carries on from, with its date, over the old one */
@@ -1477,18 +1505,41 @@ typedef struct {
 	int sgState; /* 0 not looked for, 1 decoding, 2 ready, 3 none or unreadable */
 	unsigned sgGen; /* sgdb_generation() when last looked for */
 	char sgPath[1100];
+	SDL_Texture* sgShadow[2]; /* (its shadow, for over the hero) */
+	int sgSW, sgSH, sgPad;
+	/* the hero, as the tile (steamgriddb_tiles): cut to the tile's size,
+	 * its corners round; let go of when it's far off screen */
+	SDL_Texture* hero[2];
+	int heroW, heroH;
+	int heroState; /* as sgState */
+	unsigned heroGen;
+	Uint32 heroAt; /* (when it came: it fades in) */
+	char heroPath[1100];
+	char pos[16];  /* the logo's place and size over it: the game's own look, else Settings' */
+	int size;
 } Tile;
 static Tile* tiles;
 static int capTiles;
+
+static void tile_hero_free(Tile* tl) {
+	ui_free_image(tl->hero);
+	tl->heroState = 0, tl->heroGen = 0, tl->heroPath[0] = 0;
+}
 
 static void free_tiles(void) {
 	for (int i = 0; i < capTiles; ++i) {
 		ui_free_image(tiles[i].logo);
 		ui_free_image(tiles[i].sg);
+		ui_free_image(tiles[i].sgShadow);
+		tile_hero_free(&tiles[i]);
 		tiles[i].tried = false;
 		tiles[i].sgState = 0, tiles[i].sgGen = 0, tiles[i].sgPath[0] = 0;
 	}
 }
+
+static SDL_Surface* shadow_of(const SDL_Surface* s, int pad);
+static SDL_Surface* cover_surface(const SDL_Surface* s, int w, int h);
+static void round_alpha(SDL_Surface* s, int rad);
 
 static void art_query(int i, char* q, size_t n);
 
@@ -1509,9 +1560,63 @@ static void tile_sgdb(Tile* tl, int i) {
 	}
 	if (tl->sgState == 1) {
 		SDL_Surface* s = sgdb_take(tl->sgPath);
-		if (s) tl->sgState = ui_load_surface(s, tl->sg, &tl->sgW, &tl->sgH, true) ? 2 : 3;
-		else if (sgdb_failed(tl->sgPath)) tl->sgState = 3;
+		if (s) {
+			tl->sgPad = SDL_max(2, s->w / 14);
+			SDL_Surface* sh = shadow_of(s, tl->sgPad);
+			if (sh) ui_load_surface(sh, tl->sgShadow, &tl->sgSW, &tl->sgSH, true);
+			tl->sgState = ui_load_surface(s, tl->sg, &tl->sgW, &tl->sgH, true) ? 2 : 3;
+		} else if (sgdb_failed(tl->sgPath)) {
+			tl->sgState = 3;
+		}
 	}
+}
+
+/* a tile's hero (steamgriddb_tiles): decoded when it's on disk, then cut to
+ * w x h with corners of radius rad; the logo's place and size read then */
+static void tile_hero(const Config* cfg, Tile* tl, int i, int w, int h, int rad) {
+	if (tl->heroState == 0 || (tl->heroState == 3 && tl->heroGen != sgdb_generation())) {
+		tl->heroGen = sgdb_generation();
+		if (sgdb_hero_file(games[i].code, tl->heroPath, sizeof(tl->heroPath))) {
+			sgdb_load(tl->heroPath, w * 5 / 4, 0);
+			tl->heroState = 1;
+		} else {
+			tl->heroState = 3;
+		}
+		snprintf(tl->pos, sizeof(tl->pos), "%s", cfg->sgdbLogo);
+		tl->size = cfg->sgdbLogoSize;
+		char v[40];
+		if (sgdb_look_get(games[i].code, "steamgriddb_logo", v, sizeof(v))) snprintf(tl->pos, sizeof(tl->pos), "%s", v);
+		if (sgdb_look_get(games[i].code, "steamgriddb_logo_size", v, sizeof(v))) tl->size = atoi(v);
+	}
+	if (tl->heroState == 1) {
+		SDL_Surface* s = sgdb_take(tl->heroPath);
+		if (s) {
+			SDL_Surface* c = cover_surface(s, w, h);
+			SDL_FreeSurface(s);
+			if (c) round_alpha(c, rad);
+			tl->heroState = c && ui_load_surface(c, tl->hero, &tl->heroW, &tl->heroH, true) ? 2 : 3;
+			tl->heroAt = SDL_GetTicks();
+		} else if (sgdb_failed(tl->heroPath)) {
+			tl->heroState = 3;
+		}
+	}
+}
+
+/* where the logo goes in an art tile: as on the top screen (pos, size), in
+ * the tile's room */
+static SDL_Rect tile_logo_rect(const char* pos, int size, int lw, int lh, SDL_Rect t, float px) {
+	bool centre = !strcmp(pos, "centre");
+	bool top = !strcmp(pos, "right") || !strcmp(pos, "topleft") || !strcmp(pos, "topcentre");
+	bool right = !strcmp(pos, "right") || !strcmp(pos, "bottomright");
+	bool hmid = centre || !strcmp(pos, "topcentre") || !strcmp(pos, "bottomcentre");
+	int pad = px * 5, scale = SDL_clamp(size, 50, 200);
+	int maxW = SDL_min(t.w * (centre ? 55 : 45) / 100 * scale / 100, t.w - pad * 2);
+	int maxH = SDL_min((t.h - pad * 2) * (centre ? 80 : 62) / 100 * scale / 100, t.h - pad * 2);
+	int w = maxW, h = lh * maxW / lw;
+	if (h > maxH) h = maxH, w = lw * maxH / lh;
+	int x = hmid ? t.x + (t.w - w) / 2 : right ? t.x + t.w - pad - w : t.x + pad;
+	int y = centre ? t.y + (t.h - h) / 2 : top ? t.y + pad : t.y + t.h - pad - h;
+	return (SDL_Rect) { x, y, w, h };
 }
 
 /* room for n games' tiles (new ones empty) */
@@ -1722,7 +1827,11 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	tiles_for(nGames);
 	for (int i = 0; i < nGames && i < capTiles; ++i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
-		if (t.y + t.h <= g.headerH || t.y >= r.h) continue;
+		if (t.y + t.h <= g.headerH || t.y >= r.h) {
+			/* (an art tile far off screen lets its picture go) */
+			if (!listMode && i < capTiles && tiles[i].heroState && (t.y + t.h < -r.h || t.y > r.h * 2)) tile_hero_free(&tiles[i]);
+			continue;
+		}
 		bool on = i == sel;
 		ui_key(scr, t, px * 3, on ? KEY_SEL : KEY_PLAIN);
 		if (listMode) {
@@ -1757,7 +1866,32 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			}
 		}
 		bool sgShown = false;
-		if (sgdb_active(cfg)) {
+		if (sgdb_active(cfg) && cfg->sgdbTiles) {
+			/* the hero as the tile, the logo over it (SteamGridDB's, else the
+			 * ROM's) where the top screen has it; the selected one inside
+			 * its ring, the others a little dimmer */
+			tile_sgdb(tl, i);
+			int in = on ? (int) (px * 2) : 0, rad = (int) (px * 3) - in / 2;
+			SDL_Rect hr = { t.x + in, t.y + in, t.w - in * 2, t.h - in * 2 };
+			tile_hero(cfg, tl, i, hr.w, hr.h, SDL_max(1, rad));
+			if (tl->heroState == 2) {
+				float fade = SDL_min(1.f, (float) (SDL_GetTicks() - tl->heroAt) / ART_FADE_MS);
+				ui_image_alpha(scr, tl->hero, tl->heroW, tl->heroH, "stretch", &hr, alpha_of(fade * (on ? 1.f : 0.82f)));
+				SDL_Texture* const* lt = tl->sgState == 2 ? tl->sg : tl->logo;
+				int lw = tl->sgState == 2 ? tl->sgW : tl->w, lh = tl->sgState == 2 ? tl->sgH : tl->h;
+				if ((lt[0] || lt[1]) && lw > 0 && lh > 0) {
+					SDL_Rect a = tile_logo_rect(tl->pos, tl->size, lw, lh, hr, px);
+					if (tl->sgState == 2 && (tl->sgShadow[0] || tl->sgShadow[1])) {
+						int pad = (int) (tl->sgPad * (float) a.w / lw + 0.5f), drop = (int) px;
+						SDL_Rect sr = { a.x - pad + drop / 2, a.y - pad + drop, a.w + pad * 2, a.h + pad * 2 };
+						ui_image_alpha(scr, tl->sgShadow, tl->sgSW, tl->sgSH, "stretch", &sr, alpha_of(fade));
+					}
+					ui_image_alpha(scr, lt, lw, lh, "stretch", &a, alpha_of(fade));
+				}
+				sgShown = true;
+			}
+		}
+		if (!sgShown && sgdb_active(cfg)) {
 			tile_sgdb(tl, i);
 			if (tl->sgState == 2) {
 				/* SteamGridDB's logo, unless it scales poorly here: smaller in
@@ -2081,7 +2215,8 @@ typedef struct {
 } SetPage;
 static const SetPage setPages[SP_SYSTEM] = {
 	{ N_("Games"), N_("Names, saving, art"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint", "steamgriddb", "@sgdb_key", "steamgriddb_layout",
-	                                         "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_brand", "steamgriddb_save" } },
+	                                         "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_save",
+	                                         "steamgriddb_tiles" } },
 	{ "Screens", N_("Which screen, scale, gap"), { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
 	{ N_("Look"), N_("Shader, overlays, theme, color"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent" } },
 	{ "Controls", N_("Stick, buttons, hotkeys"), { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },

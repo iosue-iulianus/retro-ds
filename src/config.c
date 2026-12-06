@@ -35,6 +35,8 @@ void config_defaults(Config* c) {
 	strcpy(c->sgdbBrand, "left");
 	c->sgdbSave = true;
 	c->sgdbLogoSize = 100;
+	c->sgdbBounce = true;
+	c->sgdbTiles = true;
 	strcpy(c->touchScreen, "second");
 	strcpy(c->topScreen, "auto");
 	strcpy(c->touchMap, "window");
@@ -285,6 +287,8 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("steamgriddb_brand", sgdbBrand)
 	BOOL("steamgriddb_save", sgdbSave)
 	INT("steamgriddb_logo_size", sgdbLogoSize)
+	BOOL("steamgriddb_bounce", sgdbBounce)
+	BOOL("steamgriddb_tiles", sgdbTiles)
 	STR("steamgriddb_key", sgdbKey)
 	STR("input_script", inputScript)
 	return false;
@@ -516,6 +520,8 @@ static const Setting settingsTable[] = {
 	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art and logos from steamgriddb.com on the game list, downloaded with your own API key. Y on the game list picks a game's art." },
 	{ "steamgriddb_layout", "Art layout", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, its sides cut off. Banner: all of it across the top." },
 	{ "steamgriddb_logo", "Logo position", SF_STR, OFFB(sgdbLogo), ARR(chSgdbLogo), 0, 0, 0, NULL, "Where the game's logo goes over the art (with Banner, in the banner). Where RetroDS's logo or the save-state picture is, it moves aside." },
+	{ "steamgriddb_bounce", "Logo bounce", SF_BOOL, OFFB(sgdbBounce), ARR(chOnOff), 0, 0, 0, NULL, "The game's logo bobs gently over the art on the top screen." },
+	{ "steamgriddb_tiles", "Art tiles", SF_BOOL, OFFB(sgdbTiles), ARR(chOnOff), 0, 0, 0, NULL, "In the grid view, each game's tile is its art with its logo where Logo position puts it." },
 	{ "steamgriddb_logo_size", "Logo size", SF_INT, OFFB(sgdbLogoSize), ARR(chSgdbLogoSize), 0, 0, 0, NULL, "How big the game's logo is over the art." },
 	{ "steamgriddb_save", "Save-state picture", SF_BOOL, OFFB(sgdbSave), ARR(chOnOff), 0, 0, 0, NULL, "The picture of where you left off, in the corner of the art." },
 	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "Where RetroDS's own logo goes over the art. Both logos at the top right: the game's goes under it." },
