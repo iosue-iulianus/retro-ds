@@ -297,6 +297,15 @@ stand-in for GitHub's latest-release API serving a zip you give it:
    restart ran with the same arguments, and `states/update/` is empty.
    `--apk APP.apk` instead of `--zip` serves an Android release (the APK
    asset); docs/ANDROID.md, "Updates", says how the Android side was tested.
+   `--update-asset` lists the same APK a second time as
+   `retrods-vX.Y.Z-android-update.apk`, the file Android's updater prefers
+   (issue #35). The desktop build makes Android's choice with
+   `RETRODS_UPDATE_ASSET=android` in its environment: it downloads and
+   checks the APK, then stops with "updates install on Android only". The
+   mock prints every request, so its log shows which file was downloaded:
+   with `--update-asset` the `-android-update.apk`, without it the plain
+   `-android.apk`; with `--update-asset --bad-digest` the update stops
+   with "The download didn't match its checksum".
    `PATH=/nonexistent` tests the libcurl fallback (BananaOS); running a copy
    from elsewhere with `RETRODS_HOME` set tests launch.sh's copied binary
    (both copies are replaced).
