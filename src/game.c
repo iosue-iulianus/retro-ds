@@ -2932,6 +2932,47 @@ static const char* row_disabled(const char* key) {
 	return NULL;
 }
 
+/* A settings page's note under its panel (what the row does, or what just
+ * happened, gold): a glass capsule as the menu hint and the Paused label, as
+ * wide as the panel (the owner, Dec 7, 2026). Text too long for one line at
+ * a readable size goes on two, split at a sentence, a comma or a space
+ * nearest the middle, rather than past the capsule's ends. */
+static void draw_row_note(int scr, const MenuGeom* mg, SDL_Rect last, const char* note, bool gold) {
+	const char* t = tr(note);
+	float px = ui_px(scr);
+	int in = px * 7, room = last.w - in * 2, cap = mg->noteCap;
+	char line[2][400];
+	int lines = 1;
+	snprintf(line[0], sizeof(line[0]), "%s", t);
+	int w = ui_font_width(TF_BOLD, cap, t);
+	if (w > room && w * 4 > room * 5) {
+		/* two lines: the best break near the middle */
+		size_t len = strlen(t), best = 0;
+		long bestScore = 1L << 30;
+		for (size_t i = 1; i + 1 < len; ++i) {
+			if (t[i] != ' ') continue;
+			long score = labs((long) i - (long) len / 2) * 4;
+			if (t[i - 1] == '.' || t[i - 1] == ':') score /= 4;
+			else if (t[i - 1] == ',' || t[i - 1] == ';') score /= 2;
+			if (score < bestScore) bestScore = score, best = i;
+		}
+		if (best) {
+			snprintf(line[0], sizeof(line[0]), "%.*s", (int) best, t);
+			snprintf(line[1], sizeof(line[1]), "%s", t + best + 1);
+			lines = 2;
+			w = SDL_max(ui_font_width(TF_BOLD, cap, line[0]), ui_font_width(TF_BOLD, cap, line[1]));
+		}
+	}
+	if (w > room && w > 0) cap = SDL_max(cap / 2, cap * room / w);
+	int lh = cap * 2, h = cap + lh * (lines - 1) + (int) (px * 7);
+	SDL_Rect b = { last.x, last.y + last.h + mg->pad / 2 + mg->gap, last.w, h };
+	ui_key(scr, b, lines == 1 ? h / 2 : SDL_min(h / 2, mg->rad * 2), KEY_PLAIN);
+	bool light = ui_theme_light();
+	SDL_Color ink = gold ? (light ? (SDL_Color) { 150, 96, 0, 255 } : C_GOLD) : light ? (SDL_Color) { 52, 54, 70, 255 } : (SDL_Color) { 214, 212, 226, 255 };
+	int cy = b.y + b.h / 2 - lh * (lines - 1) / 2;
+	for (int i = 0; i < lines; ++i) ui_font_text(scr, TF_BOLD, b.x + b.w / 2, cy + lh * i, cap, line[i], ink, 0);
+}
+
 static void draw_rows_page(int scr, const MenuGeom* mg) {
 	int cap = mg->cap, rad = mg->rad, n = rowN[curPage];
 	/* the bar (This game's rows are kept for this game: a line saying so) */
@@ -3018,14 +3059,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		int bh = SDL_max(bw * 3, th * ROW_VIS / n), by = a.y + (th - bh) * rowTop / SDL_max(1, n - ROW_VIS);
 		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), bw / 2);
 	}
-	if (note) {
-		SDL_Rect last = srow_rect(scr, SDL_min(n, rowTop + ROW_VIS));
-		int nc = SDL_min(mg->noteCap, mg->noteCap * mg->w / SDL_max(1, ui_font_width(TF_BOLD, mg->noteCap, note)));
-		/* on a dark panel: the bezel's logo (or the game's picture) can be behind the line */
-		int nh = nc * 3, ny = last.y + last.h + mg->pad / 2 + mg->gap + nh / 2; /* (below the panel) */
-		ui_fill_round(scr, (SDL_Rect) { last.x, ny - nh / 2, last.w, nh }, (SDL_Color) { 8, 6, 18, 245 }, rad);
-		ui_font_text(scr, TF_BOLD, screens[scr].rect.w / 2, ny, nc, note, noteGold ? C_GOLD : (SDL_Color) { 190, 186, 205, 255 }, 0);
-	}
+	if (note) draw_row_note(scr, mg, srow_rect(scr, SDL_min(n, rowTop + ROW_VIS)), note, noteGold);
 }
 
 /* The tabs' pictures, drawn from rectangles on a 24 x 24 grid (nothing to

@@ -34,6 +34,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   **in-game messages** ("State saved to slot 3", "Slot 2 loaded") are
   centered at the foot of the screen, fade in and out over a soft shadow,
   and show the menu's own icon for a save, a load, an undo or a resume.
+- **The notes under the menu's settings pages** (what a row does) are
+  glass capsules too, and a long one goes onto two lines instead of
+  running past its box.
 - **Menu hint off** no longer leaves a "Tap or HOME for the menu" message
   at a game's start; "Resumed from slot 3" still shows.
 
