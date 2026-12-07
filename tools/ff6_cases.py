@@ -208,6 +208,11 @@ CASES = [
          steps=["ff6 page"],
          expect=[r'fighter: 0 "Leo" .* portrait 16 ', r'fighter: 1 "Jon" .* portrait 1 ', r'fighter: 2 "Banon" .* portrait 17 ', r'fighter: 3 "Kefka" .* portrait -1 '],
          note="(An edited save, not reachable in the game.) Leo and the others have the portraits the game's menu gives them; Kefka, who has none in the game, shows no portrait rather than Terra's."),
+    dict(name="dialogue", about="a battle that starts with dialogue (Whelk: \"Hold it!\"), in the battle windows' place on the game screen",
+         save=["party=terra,locke,edgar,sabin"], fight=("0x1B0", "front"), wait=["until 7E64D5:01 max=900", "wait 30"],
+         steps=["ff6 page", "shot dialogue", "until 7E64D5:00 max=3000 keys=A", "until 7E7BCA:01 7E7BC2:05 max=1500", "ff6 page"],
+         expect=[r"ff6 page: wait; the game screen's windows shown", r"ff6 page: commands; the game screen's windows covered"],
+         note="A boss battle that opens with someone speaking. The words (\"Hold it!\") show at the bottom of the game screen, not hidden behind the party list. Press A to go on; when the talking is over the party list is back."),
     dict(name="back-attack", about="a back attack: the party on the left",
          save=["party=terra,locke,edgar,sabin"], fight=("0x20", "back"), turn=0,
          steps=["ff6 touch command 0", "ff6 trace 20", "ff6 page", "ff6 touch enemy", "ff6 trace 30", "ff6 action"],
@@ -255,7 +260,8 @@ def make(rom, data, only, out):
         path = state_path(data, c["name"])
         if os.path.exists(path):
             os.chmod(path, 0o644)
-        lines = CONTINUE + ["ff6 fight %s %s" % (formation, kind)] + c.get("setup", []) + ["ff6 turn %d" % c["turn"], "wait 4", "ff6 turn %d" % c["turn"], "save " + path]
+        wait = c.get("wait") or ["ff6 turn %d" % c["turn"], "wait 4", "ff6 turn %d" % c["turn"]]   # (wait: something other than a turn)
+        lines = CONTINUE + ["ff6 fight %s %s" % (formation, kind)] + c.get("setup", []) + wait + ["save " + path]
         script = os.path.join(o, "make.txt")
         with open(script, "w") as f:
             f.write("\n".join(lines) + "\n")

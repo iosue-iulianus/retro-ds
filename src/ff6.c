@@ -679,6 +679,7 @@ void ff6_battle_view(Emu* e, Ff6BattleView* v) {
 		if (v->nList > d->rows) v->nList = d->rows;
 		v->nLines = (v->listEsper ? 1 : 0) + rows;
 	}
+	v->dialogue = emu_read8(e, 0x7E64D5) != 0;
 	v->gauge = emu_read8(e, 0x7E2021) & 1;
 	v->style = emu_read8(e, 0x7E1D4E) & 7;
 	for (int k = 0; k < 7; ++k) v->winPal[k] = emu_read16(e, 0x7E1D57 + 14 * (uint32_t) v->style + 2 * (uint32_t) k);
@@ -1340,6 +1341,10 @@ bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px) {
 		return true;
 	}
 	return false;
+}
+
+bool ff6_play_cover(const Ff6Play* p) {
+	return p->valid && !p->view.dialogue;
 }
 
 bool ff6_play_drawn(const Ff6Play* p) {

@@ -152,6 +152,9 @@ static void make_tex(SDL_Texture** t, int w, int h);
  * picture is) */
 void ff6_draw_game_cover(int s, SDL_Rect img) {
 	if (!battle_shown() || picH <= 0) return;
+	/* (the game's dialogue window is up where its battle windows were: a
+	 * boss speaking. It's the game screen's: nothing covered) */
+	if (play.valid && !ff6_play_cover(&play)) return;
 	/* (to the picture's bottom: below the windows only their edges' shadow) */
 	int y0 = img.y + FF6_STRIP_Y0 * img.h / picH, y1 = img.y + img.h;
 	ui_fill(s, (SDL_Rect) { img.x, y0, img.w, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });

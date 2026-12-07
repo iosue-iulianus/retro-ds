@@ -185,6 +185,7 @@ typedef struct {
 
 typedef struct {
 	bool ready;        /* the battle's copies are made (not as it starts) */
+	bool dialogue;     /* the game's battle dialogue window is up ($64D5; a boss speaking, "Hold it!"): in the battle windows' place, with every menu closed */
 	Ff6Fighter f[4];
 	Ff6Battle menu;
 	/* an open list (Magic, Item, Lore, Rage, Dance, Magitek, Throw,
@@ -290,6 +291,10 @@ bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px);
 /* RetroDS's page is the one to show (else one of the game's own windows is
  * open, Slot's reels: the game's picture's strip, moved over) */
 bool ff6_play_drawn(const Ff6Play* p);
+/* FF6-2: the game screen's battle windows are covered by the party's list
+ * (not as a battle starts; not while the game's dialogue window is up in
+ * their place: a boss speaking, which waits for A) */
+bool ff6_play_cover(const Ff6Play* p);
 /* a tap's presses are still playing */
 bool ff6_play_busy(const Ff6Play* p);
 /* FF6-3: a tap at x, y of the page as drawn (its pixels): the menu's cursor

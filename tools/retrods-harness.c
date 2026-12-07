@@ -1534,9 +1534,9 @@ int main(int argc, char** argv) {
 				const Ff6BattleView* v = &f6play.drawn;
 				uint8_t q[10];
 				for (int k = 0; k < 10; ++k) q[k] = emu_read8(e, 0x7E7BC2 + (uint32_t) k);
-				printf("ff6 page: %s; game: part %s, menu %02X %02X %02X %02X, open %d, closing %d, slot %d\n",
+				printf("ff6 page: %s; the game screen's windows %s; game: part %s, menu %02X %02X %02X %02X, open %d, closing %d, slot %d\n",
 				       !f6play.valid ? "none (the logo)" : !ff6_play_drawn(&f6play) ? "the game's own windows" : ff6_page_name(ff6_battle_page(v)),
-				       ff6_part_name(ff6_part(e)), q[0], q[1], q[2], q[3], q[8], q[9], emu_read8(e, 0x7E62CA));
+				       ff6_play_cover(&f6play) ? "covered" : "shown", ff6_part_name(ff6_part(e)), q[0], q[1], q[2], q[3], q[8], q[9], emu_read8(e, 0x7E62CA));
 				if (f6play.valid && ff6_play_drawn(&f6play)) {
 					static Ff6Button btn[64];
 					int n = ff6_page_buttons(f6rom, v, btn, 64);
