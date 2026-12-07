@@ -3170,3 +3170,21 @@ msgstr "你自己的金鑰，來自 steamgriddb.com：Preferences > API。RetroD
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "把你自己的 PNG 放在 overlays 資料夾中。沒有 PNG 的螢幕使用預設顏色的產生邊框。"
+
+msgid "Baby Mario's crying"
+msgstr "嬰兒瑪利歐的哭聲"
+
+msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
+msgstr "第二螢幕頁面的背景：遊戲中帶木框的黑板，或黑色。"
+
+msgid "Chalkboard"
+msgstr "黑板"
+
+msgid "Countdown beeps"
+msgstr "倒數提示音"
+
+msgid "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps."
+msgstr "關閉：嬰兒瑪利歐在泡泡裡不會哭。倒數仍會發出提示音。"
+
+msgid "Off: no beep as the star countdown drops."
+msgstr "關閉：星星倒數減少時不發出提示音。"

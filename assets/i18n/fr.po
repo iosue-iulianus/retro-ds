@@ -3174,3 +3174,21 @@ msgstr "Votre propre clé, depuis steamgriddb.com : Preferences > API. RetroDS l
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "Vos propres PNG dans le dossier overlays. Un écran sans PNG reçoit le cadre généré dans ses couleurs par défaut."
+
+msgid "Baby Mario's crying"
+msgstr "Pleurs de Bébé Mario"
+
+msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
+msgstr "Derrière les pages du second écran : le tableau noir du jeu dans son cadre en bois, ou du noir."
+
+msgid "Chalkboard"
+msgstr "Tableau noir"
+
+msgid "Countdown beeps"
+msgstr "Bips du compte à rebours"
+
+msgid "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps."
+msgstr "Désactivé : Bébé Mario ne pleure pas dans sa bulle. Le compte à rebours bipe toujours."
+
+msgid "Off: no beep as the star countdown drops."
+msgstr "Désactivé : aucun bip quand le compte à rebours des étoiles baisse."

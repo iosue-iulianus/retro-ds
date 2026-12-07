@@ -3170,3 +3170,21 @@ msgstr "あなた自身のキー、steamgriddb.com: Preferences > API から。R
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "overlays フォルダにあなたの PNG を。PNG のない画面には、初期色の生成されたベゼルが付きます。"
+
+msgid "Baby Mario's crying"
+msgstr "ベビィマリオの泣き声"
+
+msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
+msgstr "2画面目のページの背景：ゲームの木枠の黒板、または黒。"
+
+msgid "Chalkboard"
+msgstr "黒板"
+
+msgid "Countdown beeps"
+msgstr "カウントダウンの音"
+
+msgid "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps."
+msgstr "オフ：泡の中のベビィマリオが泣きません。カウントダウンの音は鳴ります。"
+
+msgid "Off: no beep as the star countdown drops."
+msgstr "オフ：スターのカウントダウンが減るときの音が鳴りません。"
