@@ -15,7 +15,7 @@
 #define YI_FH 224
 #define YI_STAGES 72 /* 6 worlds x 12 slots (8 levels, the Extra, the Bonus, two the game marks itself) */
 #define YI_ITEMS 27
-#define YI_GLYPH_PLATES 11 /* the glyph run's pictures (YI-7) */
+#define YI_GLYPH_PLATES 12 /* the glyph run's pictures (YI-7) */
 #define YI_PANEL_H 112    /* a world panel's picture: the top of the map screen */
 
 /* the game (USA 1.0): the one place that says so */
@@ -126,7 +126,8 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
  * them, and the logo (YI-13's, RGBA, lw x lh; NULL: none) without its top
  * line on the paper */
 #define YI_COVER_H 106
-void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int lh, uint32_t* out);
+/* top: the paper's top, kept (0: found from the rolls, and set) */
+void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int lh, int* top, uint32_t* out);
 /* YI-17: the game's wipes: each picture row's black reach from the left
  * into left, and from the right into right (0 to 255; left 255: all
  * black), YI_FH entries each. YI_WIPE_STEP: things standing in the black

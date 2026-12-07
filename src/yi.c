@@ -242,7 +242,7 @@ static const int PAUSES[7][8] = {
 	{ 59, 4, 1, 0, 0, 0, 0, 0 },
 	{ 90, 4, 1, 0, 0, 0, 0, 0 },
 };
-enum { PL_P1, PL_P2, PL_P3, PL_P4, PL_P5, PL_P6, PL_P7, PL_MSG, PL_SCORE, PL_HAND0, PL_HAND7 };
+enum { PL_P1, PL_P2, PL_P3, PL_P4, PL_P5, PL_P6, PL_P7, PL_MSG, PL_SCORE, PL_HAND0, PL_HAND7, PL_MSG2 };
 
 bool yi_run_glyphs(Emu* e, uint32_t* out) {
 	const size_t plate = (size_t) YI_FW * YI_FH;
@@ -288,7 +288,14 @@ bool yi_run_glyphs(Emu* e, uint32_t* out) {
 	if (!sr || sn < 0x8000) return false;
 	sr[0x4070] = 0x25, sr[0x4071] = 0;
 	poke16(e, 0x7E0D0F, 1);
-	return wait_shot(e, 120, out + PL_MSG * plate, YI_FH);
+	if (!wait_shot(e, 120, out + PL_MSG * plate, YI_FH)) return false;
+	/* and "Grab baby Mario! Jump or even use..." ($2C, its first page: the
+	 * p and the ! of YI-22's Tap!), once that one's closed */
+	tap(e, K_A);
+	wait(e, 90);
+	sr[0x4070] = 0x2C, sr[0x4071] = 0;
+	poke16(e, 0x7E0D0F, 1);
+	return wait_shot(e, 120, out + PL_MSG2 * plate, YI_FH);
 }
 
 /* three pictures with the game's hand in three places: each pixel as two
@@ -897,39 +904,72 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 	if (v->start) HIT(hits->start, START_CX - 22 - PAN_X, SCORE_CY - 12 - PAN_Y, 43, 24);
 #undef HIT
 
+	/* YI-22: "Tap!" in the message's chalk letters on the board, right of
+	 * the tabs above the panel: the panel's levels, tabs and buttons are
+	 * for touching */
+	{
+		static const int TAP[4][4] = { { PL_MSG, 70, 82, 7 }, { PL_MSG, 168, 34, 7 }, { PL_MSG2, 94, 50, 7 }, { PL_MSG2, 176, 34, 3 } };
+		int tw = -1;
+		for (int i = 0; i < 4; ++i) tw += TAP[i][3] + 1;
+		Pic word = pic_new(tw, 12); /* (12 lines: the p's tail below the line) */
+		if (word.px) {
+			int x = 0;
+			for (int i = 0; i < 4; ++i) {
+				const uint32_t* m = plate(y, TAP[i][0]);
+				uint32_t bg = m[60 * YI_FW + 100];
+				for (int j = 0; j < 12; ++j)
+					for (int q = 0; q < TAP[i][3]; ++q) {
+						uint32_t c2 = m[(TAP[i][2] + j) * YI_FW + TAP[i][1] + q];
+						if (c2 != bg) word.px[j * word.w + x + q] = c2;
+					}
+				x += TAP[i][3] + 1;
+			}
+			put(&c, &word, px0 + (PAN_W - 6 - tw) * kp, py0 - 2 * kp, kp);
+		}
+		pic_free(&word);
+	}
+
 	/* above it, all at one scale, as big as fits in what's left: a column
-	 * with the level's slot picture, the Extra and Bonus progress and the
-	 * lives; the card's rows; the items, as many across as leave them
-	 * biggest (the owner, Dec 6, 2026: bigger, more rows) */
-	int zy = frame + 2 * kp, zh = py0 - 2 * kp - zy, zx = frame + 16, zw = w - 2 * zx;
-	const int colW = 56, rowsW = ROW_W, gap = 10;
+	 * with the Extra and Bonus progress and the lives; the card's rows; the
+	 * items. In one row, the items as many across as leave them biggest
+	 * (the owner, Dec 6, 2026: bigger, more rows); or, where that's
+	 * bigger (a 4:3 screen), the column and the card, the items in two
+	 * rows under them (the owner, Dec 7, 2026: the 4:3 screen's too small;
+	 * the column's slot picture out, the game shows it) */
+	int zy = frame + kp, zh = py0 - 2 * kp - zy, zx = frame + 16, zw = w - 2 * zx;
+	const int colW = 56, colH = 24 + 6 + 20, rowsW = ROW_W, gap = 10, gapB = 4;
 	int k = 1, cols = 9;
-	for (int t = 12; t >= 1; --t) {
+	bool two = false;
+	for (int t = 12; t >= 1 && k == 1; --t) {
 		for (int cc = 9; cc >= 5; --cc) {
 			int rows = (YI_ITEMS + cc - 1) / cc, iw = cc * 24 - 2, ih = rows * 24 - 2;
 			int bw = colW + gap + rowsW + 2 * gap + iw, bh = CARD_H > ih ? CARD_H : ih;
 			if (bw * t <= zw && bh * t <= zh) {
-				k = t, cols = cc;
-				goto chosen;
+				k = t, cols = cc, two = false;
+				break;
+			}
+		}
+		if (k > 1 || t == 1) break;
+		for (int cc = 14; cc >= 9; --cc) {
+			int rows = (YI_ITEMS + cc - 1) / cc, iw = cc * 24 - 2, ih = rows * 24 - 2;
+			int aw = colW + gap + rowsW, bw = aw > iw ? aw : iw, bh = CARD_H + gapB + ih;
+			if (bw * t <= zw && bh * t <= zh) {
+				k = t, cols = cc, two = true;
+				break;
 			}
 		}
 	}
-chosen:;
 	int rowsN = (YI_ITEMS + cols - 1) / cols, itemsW = cols * 24 - 2, itemsH = rowsN * 24 - 2;
-	int blockW = colW + gap + rowsW + 2 * gap + itemsW, blockH = CARD_H > itemsH ? CARD_H : itemsH;
+	int aW = colW + gap + rowsW;
+	int blockW = two ? (aW > itemsW ? aW : itemsW) : aW + 2 * gap + itemsW;
+	int blockH = two ? CARD_H + gapB + itemsH : (CARD_H > itemsH ? CARD_H : itemsH);
 	int bx = zx + (zw - blockW * k) / 2, by = zy + (zh - blockH * k) / 2;
+	int ax = two ? zx + (zw - aW * k) / 2 : bx; /* (the column and the card) */
 	int s = v->card;
-	/* the column: the slot as the panel shows it (its picture and number) */
-	if (s >= 0 && s < 10) {
-		int x, yy;
-		slot_xy(s, &x, &yy);
-		Pic lbl = crop(y->panels + (size_t) (world * 2) * YI_FW * YI_PANEL_H, YI_FW, x - 4, yy - 4, 32, 38);
-		put(&c, &lbl, bx + (colW - 32) / 2 * k, by, k);
-		pic_free(&lbl);
-	}
-	/* the Extra and Bonus progress (YI-5): the 100 board, n/8 */
+	/* the Extra and Bonus progress (YI-5): the 100 board, n/8, at the column's top */
 	int n100 = 0;
 	for (int i = 0; f && i < 8; ++i) n100 += (f->score[world * 12 + i] & 0x80) && (f->score[world * 12 + i] & 0x7F) >= 100;
+	int cy = two ? by + (CARD_H - colH) / 2 * k : by + (blockH - CARD_H) / 2 * k + (CARD_H - colH) / 2 * k;
 	Pic prog = pic_new(54, 24);
 	if (prog.px) {
 		Pic board = crop(plate(y, PL_SCORE), YI_FW, 32, 31, 24, 24);
@@ -944,16 +984,16 @@ chosen:;
 			blit(&prog, &num, 28, 4);
 		}
 		pic_free(&num);
-		put(&c, &prog, bx + (colW - 54) / 2 * k, by + (38 + 8) * k, k);
+		put(&c, &prog, ax + (colW - 54) / 2 * k, cy, k);
 	}
 	pic_free(&prog);
 	/* the lives, as the level page's strip has them (YI-6) */
 	Pic g[5];
 	int ng = strip_groups(y, st, g);
-	put(&c, &g[0], bx + (colW - g[0].w) / 2 * k, by + (38 + 8 + 24 + 6) * k, k);
+	put(&c, &g[0], ax + (colW - g[0].w) / 2 * k, cy + (24 + 6) * k, k);
 	for (int i = 0; i < ng; ++i) pic_free(&g[i]);
 	/* the card's rows (YI-4): its best run, HIGH SCORE */
-	int rx = bx + (colW + gap) * k, yr = by + (blockH - CARD_H) / 2 * k;
+	int rx = ax + (colW + gap) * k, yr = two ? by : by + (blockH - CARD_H) / 2 * k;
 	if (s >= 0 && s < 10) {
 		int stage = world * 12 + s;
 		int score = f && (f->score[stage] & 0x80) ? f->score[stage] & 0x7F : -1;
@@ -978,7 +1018,8 @@ chosen:;
 		}
 	}
 	/* the items: the game's 27, cols across */
-	int ix = rx + (rowsW + 2 * gap) * k, iy = by + (blockH - itemsH) / 2 * k;
+	int ix = two ? zx + (zw - itemsW * k) / 2 : rx + (rowsW + 2 * gap) * k;
+	int iy = two ? by + (CARD_H + gapB) * k : by + (blockH - itemsH) / 2 * k;
 	for (int i = 0; i < YI_ITEMS; ++i) {
 		Pic ib = item_box(y, st->items[i]);
 		put(&c, &ib, ix + (i % cols) * 24 * k, iy + (i / cols) * 24 * k, k);
@@ -1189,7 +1230,7 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 }
 
 /* ---- YI-14: the game screen's map without the panel */
-void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int lh, uint32_t* out) {
+void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int lh, int* top, uint32_t* out) {
 	/* (the panel's bottom edge is row 105: the cover takes it too, the map
 	 * from 106 is the game's) */
 	const int PB = YI_COVER_H - 1;
@@ -1214,7 +1255,10 @@ void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int 
 			if (fb[yy * fbW + col] != BLACK) start[side] = yy;
 		if (!start[side]) start[side] = 57;
 	}
-	int paperTop = start[0] > start[1] ? start[0] : start[1];
+	/* (the paper's top kept as first found: the rolls' tops move a few
+	 * lines as they turn while the map scrolls, the logo mustn't) */
+	int paperTop = top && *top > 0 ? *top : start[0] > start[1] ? start[0] : start[1];
+	if (top) *top = paperTop;
 	for (int yy = 30; yy <= PB; ++yy) {
 		for (int x = 0; x < YI_FW; ++x) {
 			uint32_t c;

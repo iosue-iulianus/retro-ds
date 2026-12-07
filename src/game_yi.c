@@ -99,7 +99,8 @@ static int pressA;     /* YI-15: frames left of the game's A held (START's tap) 
 /* YI-14: the game screen's map without its panel */
 static uint32_t coverPx[YI_FW * YI_COVER_H];
 static uint32_t coverBase[YI_FW * YI_COVER_H]; /* the cover with the scroll open (its rolls at the screen's edges) */
-static int coverBaseLum;                        /* its left roll's lightest then (R + G + B) */
+static int coverBaseLum;
+static int coverTop;                            /* the cover's paper top, as first found (0: not yet) */                        /* its left roll's lightest then (R + G + B) */
 static bool coverMade, coverDirty;
 static SDL_Texture* coverTex[2];
 static uint8_t* coverLogo;  /* YI-13's logo (RGBA), loaded once made */
@@ -376,7 +377,7 @@ void yi_close(void) {
 	ui_free_image(kidTex);
 	free(kidPics), kidPics = NULL, kidState = 0, kidShown = -1;
 	liveOn = false;
-	coverMade = false;
+	coverMade = false, coverTop = 0;
 	if (coverLogo) stbi_image_free(coverLogo), coverLogo = NULL;
 	free(pagePx);
 	pagePx = NULL;
@@ -838,7 +839,7 @@ void yi_tick(void) {
 				lum = l > lum ? l : lum;
 			}
 		if (L == 0 && R == YI_FW - 1) {
-			yi_map_cover(emu.fb, emu.w, coverLogo, coverLogoW, coverLogoH, coverBase);
+			yi_map_cover(emu.fb, emu.w, coverLogo, coverLogoW, coverLogoH, &coverTop, coverBase);
 			coverBaseLum = lum;
 			memcpy(coverPx, coverBase, sizeof coverPx);
 			coverMade = coverDirty = true;
