@@ -2314,7 +2314,7 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "The Legend of Zelda: A Link to the Past", N_("The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.") },
 	{ "Castlevania: Symphony of the Night", N_("The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen.") },
 	{ "Super Mario World", N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar.") },
-	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown.") },
+	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use.") },
 };
 /* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
  * used) and Supported Games (the games with a second screen, and whether
@@ -2389,6 +2389,8 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 		ui_key(scr, b, px * 3, sel == i ? KEY_SEL : KEY_PLAIN);
 		label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 4, b.h, i ? tr("Back") : tr(help_switch_label(cfg)));
 	}
+	/* (General: where to report a problem, beside Back as the settings pages' notes; the owner, Dec 7, 2026) */
+	if (!helpTab) set_notes(scr, p, help_button(scr, 1), tr(N_("Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues")), C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
 }
 
 /* The panel, its buttons (labels[i] on row i; sel == nRows is Back). */

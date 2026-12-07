@@ -3193,10 +3193,13 @@ msgstr "Désactivé : Bébé Mario ne pleure pas dans sa bulle. Le compte à reb
 msgid "Off: no beep as the star countdown drops."
 msgstr "Désactivé : aucun bip quand le compte à rebours des étoiles baisse."
 
-msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
-msgstr "Sur la carte du monde, le panneau des niveaux à toucher (le curseur du jeu s'y rend), la meilleure partie de chaque niveau, tes vies et objets ; dans un niveau, le décompte de l'écran de pause, tes œufs et le compte à rebours."
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
+msgstr "Sur la carte du monde, le panneau des niveaux à toucher (le curseur du jeu s'y rend), la meilleure partie de chaque niveau, tes vies et objets ; dans un niveau, le décompte de l'écran de pause, tes œufs, le compte à rebours et des objets à toucher pour les utiliser."
 
 # Added Dec 7, 2026 (update checks on every open), machine translation
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "Quand la vérification automatique est activée, RetroDS cherche une nouvelle version à chaque ouverture de la liste des jeux et demande avant de télécharger quoi que ce soit. Les mises à jour viennent des versions publiées sur github.com/iosue-iulianus/retro-ds."
+
+msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "Un problème ? Signale-le sur GitHub : github.com/iosue-iulianus/retro-ds/issues"

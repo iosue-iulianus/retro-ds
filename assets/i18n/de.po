@@ -3192,10 +3192,13 @@ msgstr "Aus: Baby Mario weint nicht in seiner Blase. Der Countdown piept weiter.
 msgid "Off: no beep as the star countdown drops."
 msgstr "Aus: kein Piepen, wenn der Stern-Countdown sinkt."
 
-msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
-msgstr "Auf der Weltkarte die Level-Tafel zum Antippen (der Cursor des Spiels geht dorthin), der beste Lauf jedes Levels, deine Leben und Items; im Level die Wertung des Pausenbildschirms, deine Eier und der Countdown."
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
+msgstr "Auf der Weltkarte die Level-Tafel zum Antippen (der Cursor des Spiels geht dorthin), der beste Lauf jedes Levels, deine Leben und Items; im Level die Wertung des Pausenbildschirms, deine Eier, der Countdown und Items zum Antippen und Benutzen."
 
 # Added Dec 7, 2026 (update checks on every open), machine translation
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "Bei aktiver automatischer Prüfung sucht RetroDS bei jedem Öffnen der Spieleliste nach einer neuen Version und fragt, bevor es etwas herunterlädt. Updates kommen aus den Releases auf github.com/iosue-iulianus/retro-ds."
+
+msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "Ein Problem gefunden? Bitte melde es auf GitHub: github.com/iosue-iulianus/retro-ds/issues"
