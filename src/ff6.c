@@ -1204,6 +1204,10 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 				}
 				/* (the hand on an empty place too: the game's cursor stops there) */
 				if (i == v->listCursor) hand(out, rom, b.tx * 8, (b.ty + 1) * 8 - 4);
+				/* an item picked up to be moved (the pad's A on it: a second A on
+				 * it uses it, on another swaps the two): the game's second hand
+				 * stays on it, 3 pixels to the right of where the cursor's would be */
+				if (lm == FF6_MENU_ITEM && m->itemHeld && i == m->itemHeldAt && i != v->listCursor) hand(out, rom, b.tx * 8 + 3, (b.ty + 1) * 8 - 4);
 				if (esper) break;
 			}
 		}
