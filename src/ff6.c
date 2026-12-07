@@ -46,8 +46,9 @@ void ff6_battle(Emu* e, Ff6Battle* b) {
 		b->cmd[i] = n == 0xFF ? -1 : n;
 		b->disabled[i] = n == 0xFF || (f & 0x80);
 	}
-	/* Config's Command set (the save's $1D4D bit 7): 1 short */
-	b->shortSet = emu_read8(e, 0x7E1D4D) & 0x80;
+	/* Config's Command set, as the battle took it when it began ($2F2E:
+	 * not 0 is short; the save's $1D4D bit 7 isn't read again) */
+	b->shortSet = emu_read8(e, 0x7E2F2E) != 0;
 	b->partyTarget = emu_read8(e, 0x7E7B7D) & 0x0F;
 	b->monTarget = emu_read8(e, 0x7E7B7E) & 0x3F;
 	b->monAlive = 0;
@@ -168,7 +169,7 @@ bool ff6_list_menu(int menu) {
 }
 
 int ff6_list_writes(const Ff6Battle* b, int index, Write* out) {
-	const ListDef* d = list_def(b->menu);
+	const ListDef* d = list_def(b->shown);
 	uint32_t c = (uint32_t) b->slot;
 	if (!b->open || !d) return -1;
 	if (index == FF6_ESPER && d->menu == FF6_MENU_MAGIC) index = 0; /* (the top row: Up opens the esper) */
@@ -184,9 +185,9 @@ int ff6_list_writes(const Ff6Battle* b, int index, Write* out) {
 int ff6_list_keys(const Ff6Battle* b, int index, uint32_t keys[3]) {
 	/* the esper's window open: A summons; a spell: Down closes it (the
 	 * cursor as written), a pause, A */
-	if (b->menu == FF6_MENU_ESPER) return index == FF6_ESPER ? (keys[0] = K_A, 1) : (keys[0] = K_DOWN, keys[1] = 0, keys[2] = K_A, 3);
+	if (b->shown == FF6_MENU_ESPER) return index == FF6_ESPER ? (keys[0] = K_A, 1) : (keys[0] = K_DOWN, keys[1] = 0, keys[2] = K_A, 3);
 	if (index == FF6_ESPER) return keys[0] = K_UP, keys[1] = 0, keys[2] = K_A, 3;
-	if (b->menu != FF6_MENU_ITEM) return keys[0] = K_A, 1;
+	if (b->shown != FF6_MENU_ITEM) return keys[0] = K_A, 1;
 	if (b->itemHeld && b->itemHeldAt == index) return keys[0] = K_A, 1;
 	int n = 0;
 	if (b->itemHeld) keys[n++] = K_B;
@@ -1273,7 +1274,7 @@ void ff6_play_idle(Ff6Play* p) {
 }
 
 bool ff6_play_busy(const Ff6Play* p) {
-	return p->queued > p->queueAt;
+	return p->stepAt < p->nSteps;
 }
 
 bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px) {
@@ -1282,7 +1283,7 @@ bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px) {
 	if (!bat->open || bat->menu != FF6_MENU_BUSHIDO) p->bushidoWant = -1;
 	/* the list page's first line (ff6_list_follow) */
 	ff6_list_follow(&p->view, &p->listTop, &p->listSeen, &p->listMenu);
-	p->view.blitzWant = ff6_play_busy(p) && bat->menu == FF6_MENU_BLITZ ? p->blitzWant : -1;
+	p->view.blitzWant = ff6_play_busy(p) && bat->shown == FF6_MENU_BLITZ ? p->blitzWant : -1;
 	p->view.bushidoWant = p->bushidoWant;
 	if (!rom || !px || !p->view.ready) {
 		p->valid = false;
@@ -1309,81 +1310,124 @@ bool ff6_play_drawn(const Ff6Play* p) {
 	return p->valid && ff6_battle_page(&p->drawn) != FF6_PAGE_GAME;
 }
 
-/* the writes for a tap (the menu's cursor where the tap was), then its
- * presses: the game chooses as from its own pad */
-static void play_choose(Ff6Play* p, Emu* e, const char* what, const Write* w, int n, const uint32_t* keys, int nKeys) {
-	if (n < 0) return;
-	if (n > 0) {
-		int nOk;
-		const WriteRange* ok = ff6_write_ranges(&nOk);
-		char label[96];
-		snprintf(label, sizeof label, "(frame %lu) %s", (unsigned long) e->frames, what);
-		if (emu_apply(e, label, w, n, ok, nOk) != n) return;
-	}
-	for (int i = 0; i < nKeys && i < 16; ++i) p->queue[i] = keys[i];
-	p->queued = nKeys, p->queueAt = 0, p->pressFrame = 0;
-	fprintf(stderr, "ff6: %s: %d presses\n", what, nKeys);
+/* a tap's presses, added one at a time */
+static Ff6Step* add_step(Ff6Play* p, uint32_t keys, int need) {
+	if (p->nSteps >= FF6_STEPS) return &p->steps[FF6_STEPS - 1];
+	Ff6Step* s = &p->steps[p->nSteps++];
+	memset(s, 0, sizeof(*s));
+	s->keys = keys, s->need = need, s->target = -1;
+	return s;
+}
+
+static void drop_steps(Ff6Play* p, const char* why) {
+	if (why && ff6_play_busy(p)) fprintf(stderr, "ff6: %s: dropped at press %d of %d, %s\n", p->stepWhat, p->stepAt + 1, p->nSteps, why);
+	p->nSteps = p->stepAt = p->stepFrame = p->stepWaited = 0;
 }
 
 int ff6_play_tap(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int* argOut) {
-	static const uint32_t a[1] = { K_A }, bKey[1] = { K_B }, xKey[1] = { K_X };
-	const Ff6Battle* bat = &p->view.menu;
+	(void) e;
+	const Ff6Battle* now = &p->view.menu;
+	const Ff6BattleView* d = &p->drawn;
 	int arg = -1;
 	if (argOut) *argOut = -1;
-	if (ff6_play_busy(p) || !p->valid) return FF6_HIT_NONE; /* (the last tap's press still playing) */
+	if (ff6_play_busy(p) || !p->valid) return FF6_HIT_NONE; /* (the last tap's presses still playing) */
+	/* the game must be in, or coming to, the menu the page shows, and it
+	 * the same character's: not closing, not between two menus */
+	int S = d->menu.shown;
+	bool live = now->open && !now->closing && now->slot == d->menu.slot && now->shown == S;
+	int hit = ff6_play_drawn(p) ? ff6_battle_hit(d, x, y, &arg) : FF6_HIT_NONE; /* (what's on the screen) */
+	if (argOut) *argOut = arg;
+	if (!live) return hit;
+	p->nSteps = p->stepAt = p->stepFrame = p->stepWaited = 0;
+	p->stepSlot = now->slot;
+	uint32_t c = (uint32_t) now->slot;
+	char* what = p->stepWhat;
+	size_t wn = sizeof p->stepWhat;
+	what[0] = 0;
 	if (!ff6_play_drawn(p)) {
 		/* the moved windows: Slot's reels, a tap stops one (A) */
-		if (bat->open && bat->menu == FF6_MENU_SLOT) play_choose(p, e, "Slot: A", NULL, 0, a, 1);
-		return FF6_HIT_NONE;
-	}
-	int hit = ff6_battle_hit(&p->drawn, x, y, &arg); /* (what's on the screen) */
-	if (argOut) *argOut = arg;
-	Write w[4];
-	char what[64];
-	if (hit == FF6_HIT_COMMAND) {
-		snprintf(what, sizeof what, "command %d (%d)", arg, bat->cmd[arg & 3]);
-		play_choose(p, e, what, w, ff6_command_writes(bat, arg, w), a, 1);
-	} else if ((hit == FF6_HIT_ROWCMD || hit == FF6_HIT_DEF) && bat->open &&
-	           (bat->menu == FF6_MENU_COMMANDS || bat->menu == FF6_MENU_ROW || bat->menu == FF6_MENU_DEF)) {
-		/* Row / Def.: the pad's Left / Right (L / R with the short command
-		 * set) opens its window, A takes it; already open: A */
+		if (S == FF6_MENU_SLOT) add_step(p, K_A, FF6_MENU_SLOT), snprintf(what, wn, "Slot: A");
+	} else if (hit == FF6_HIT_COMMAND && !d->menu.disabled[arg & 3]) {
+		/* a command: the command list's cursor, A (Row's or Def.'s window
+		 * closed first, if the pad has one open) */
+		snprintf(what, wn, "command %d (%d)", arg, d->menu.cmd[arg & 3]);
+		if (S != FF6_MENU_COMMANDS) add_step(p, K_B, S);
+		Ff6Step* st = add_step(p, K_A, FF6_MENU_COMMANDS);
+		st->writes[st->nWrites++] = (Write) { 0x7E890F + c, (uint8_t) (arg & 3) };
+	} else if (hit == FF6_HIT_ROWCMD || hit == FF6_HIT_DEF) {
+		/* Row / Def.: the pad's Left / Right opens its window, A takes it.
+		 * With the Short command set L / R open it and it stays open only
+		 * while they're held: held through the A. The other's window, if
+		 * open, closed first */
 		bool row = hit == FF6_HIT_ROWCMD;
-		uint32_t keys[3];
-		int nk = 0;
-		if (bat->menu == (row ? FF6_MENU_ROW : FF6_MENU_DEF)) keys[nk++] = K_A;
-		else if (bat->menu == FF6_MENU_COMMANDS)
-			keys[nk++] = row ? (bat->shortSet ? K_L : K_LEFT) : (bat->shortSet ? K_R : K_RIGHT), keys[nk++] = 0, keys[nk++] = K_A;
-		if (nk) play_choose(p, e, row ? "Row" : "Def.", w, 0, keys, nk);
-	} else if (hit == FF6_HIT_STATUS && bat->open && bat->menu == FF6_MENU_COMMANDS) {
-		play_choose(p, e, "whose turn it is: X (the next character ready)", w, 0, xKey, 1);
-	} else if (hit == FF6_HIT_BACK && bat->open) {
-		play_choose(p, e, "Back: B", w, 0, bKey, 1);
-	} else if ((hit == FF6_HIT_ENEMY || hit == FF6_HIT_PARTY) && bat->open && bat->menu == FF6_MENU_TARGET) {
+		int own = row ? FF6_MENU_ROW : FF6_MENU_DEF;
+		uint32_t open = row ? (now->shortSet ? K_L : K_LEFT) : (now->shortSet ? K_R : K_RIGHT), held = now->shortSet ? open : 0;
+		snprintf(what, wn, "%s", row ? "Row" : "Def.");
+		if (S != own && S != FF6_MENU_COMMANDS) add_step(p, K_B, S);
+		if (S != own) add_step(p, open, FF6_MENU_COMMANDS)->hold = held;
+		add_step(p, K_A, own)->hold = held;
+	} else if (hit == FF6_HIT_STATUS) {
+		snprintf(what, wn, "whose turn it is: X (the next character ready)");
+		if (S != FF6_MENU_COMMANDS) add_step(p, K_B, S);
+		add_step(p, K_X, FF6_MENU_COMMANDS);
+	} else if (hit == FF6_HIT_BACK) {
+		/* Back is B (the esper's window has no B: Down closes it first) */
+		snprintf(what, wn, "Back: B");
+		if (S == FF6_MENU_ESPER) add_step(p, K_DOWN, FF6_MENU_ESPER), add_step(p, K_B, FF6_MENU_MAGIC);
+		else add_step(p, K_B, S);
+	} else if ((hit == FF6_HIT_ENEMY || hit == FF6_HIT_PARTY) && S == FF6_MENU_TARGET) {
+		/* a target: the target cursor (made when the game is choosing one:
+		 * the character's status window may still be opening), A */
 		int want = hit == FF6_HIT_ENEMY ? 4 + arg : arg;
-		snprintf(what, sizeof what, "target %d", want);
-		play_choose(p, e, what, w, ff6_target_writes(bat, want, w), a, 1);
-	} else if (hit == FF6_HIT_ROW && bat->open && bat->menu == FF6_MENU_BLITZ) {
+		Write w[2];
+		snprintf(what, wn, "target %d", want);
+		if (now->menu != FF6_MENU_TARGET || ff6_target_writes(now, want, w) >= 0) add_step(p, K_A, FF6_MENU_TARGET)->target = want;
+	} else if (hit == FF6_HIT_ROW && S == FF6_MENU_BLITZ) {
 		/* the Blitz's code, pressed as the player would, A last */
 		uint32_t keys[11];
 		int nk = ff6_blitz_keys(rom, arg, keys);
-		snprintf(what, sizeof what, "Blitz %d", arg);
-		if (nk > 0) p->blitzWant = arg, play_choose(p, e, what, w, 0, keys, nk);
-	} else if (hit == FF6_HIT_ROW && bat->open && bat->menu == FF6_MENU_BUSHIDO) {
+		snprintf(what, wn, "Blitz %d", arg);
+		for (int i = 0; i < nk; ++i) add_step(p, keys[i], FF6_MENU_BLITZ);
+		if (nk > 0) p->blitzWant = arg;
+	} else if (hit == FF6_HIT_ROW && S == FF6_MENU_BUSHIDO) {
 		/* A when the bar comes to its level (ff6_play_keys) */
 		p->bushidoWant = arg;
 		fprintf(stderr, "ff6: SwdTech %d: waiting for the bar\n", arg);
-	} else if (hit == FF6_HIT_ROW && (arg == FF6_ESPER || arg < p->drawn.nList)) {
+	} else if (hit == FF6_HIT_ROW && ff6_list_menu(S) && (arg == FF6_ESPER || arg < d->nList)) {
 		/* a place in the list (or the esper): its cursor, then the keys */
-		bool esper = arg == FF6_ESPER, off = esper ? p->drawn.esperOff : p->drawn.listOff[arg];
-		snprintf(what, sizeof what, "list row %d (%d)", arg, esper ? p->drawn.esperId : p->drawn.listId[arg]);
-		uint32_t keys[3];
-		int nk = ff6_list_keys(bat, arg, keys);
-		if (!off) play_choose(p, e, what, w, ff6_list_writes(bat, arg, w), keys, nk);
+		bool esper = arg == FF6_ESPER, off = esper ? d->esperOff : d->listOff[arg];
+		int lm = S == FF6_MENU_ESPER ? FF6_MENU_MAGIC : S;
+		Write w[3];
+		int n = ff6_list_writes(&d->menu, arg, w);
+		snprintf(what, wn, "list row %d (%d)", arg, esper ? d->esperId : d->listId[arg]);
+		if (!off && n >= 0) {
+			Ff6Step* st;
+			if (esper && S == FF6_MENU_ESPER) {
+				add_step(p, K_A, FF6_MENU_ESPER); /* (its window open: A summons) */
+			} else if (esper) {
+				/* the Magic list's top row, Up (the game opens the esper's window), A */
+				st = add_step(p, K_UP, lm);
+				memcpy(st->writes, w, sizeof(Write) * (size_t) n), st->nWrites = n;
+				add_step(p, K_A, FF6_MENU_ESPER);
+			} else {
+				/* (the esper's window open: Down closes it first; an item
+				 * held at another place in the Item list: B puts it down,
+				 * else the two would swap) */
+				if (S == FF6_MENU_ESPER) add_step(p, K_DOWN, FF6_MENU_ESPER);
+				bool heldHere = d->menu.itemHeld && d->menu.itemHeldAt == arg;
+				if (lm == FF6_MENU_ITEM && d->menu.itemHeld && !heldHere) add_step(p, K_B, lm);
+				st = add_step(p, K_A, lm);
+				memcpy(st->writes, w, sizeof(Write) * (size_t) n), st->nWrites = n;
+				/* (the Item list's first A picks an item up to move it, a second on it uses it) */
+				if (lm == FF6_MENU_ITEM && !heldHere) add_step(p, K_A, lm);
+			}
+		}
 	} else if (hit == FF6_HIT_UP || hit == FF6_HIT_DOWN) {
 		p->listTop += hit == FF6_HIT_UP ? -FF6_LIST_LINES : FF6_LIST_LINES;
-		if (p->listTop > p->drawn.nLines - FF6_LIST_LINES) p->listTop = p->drawn.nLines - FF6_LIST_LINES;
+		if (p->listTop > d->nLines - FF6_LIST_LINES) p->listTop = d->nLines - FF6_LIST_LINES;
 		if (p->listTop < 0) p->listTop = 0;
 	}
+	if (p->nSteps) fprintf(stderr, "ff6: %s: %d presses\n", what, p->nSteps);
 	return hit;
 }
 
@@ -1395,14 +1439,50 @@ uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys) {
 		int bar = emu_read8(e, 0x7E7B82);
 		if ((bar >> 5) == p->bushidoWant && (bar & 31) < 28) {
 			fprintf(stderr, "ff6: SwdTech %d: the bar's there: A\n", p->bushidoWant);
-			p->queue[0] = K_A, p->queued = 1, p->queueAt = 0, p->pressFrame = 0;
+			p->nSteps = p->stepAt = p->stepFrame = p->stepWaited = 0;
+			p->stepSlot = bat->slot;
+			snprintf(p->stepWhat, sizeof p->stepWhat, "SwdTech %d", p->bushidoWant);
+			add_step(p, K_A, FF6_MENU_BUSHIDO);
 			p->bushidoWant = -1;
 		}
 		return 0; /* (the player's own buttons wait meanwhile) */
 	}
 	if (!ff6_play_busy(p)) return keys;
-	uint32_t k = p->pressFrame < 3 ? p->queue[p->queueAt] : 0;
-	if (++p->pressFrame >= 12) p->pressFrame = 0, ++p->queueAt;
+	/* the menu the tap was for has gone (closing, closed, or another
+	 * character's now): what's left of it isn't pressed */
+	if (!bat->open || bat->closing || bat->slot != p->stepSlot) {
+		/* (said only if a press wasn't made: the last one's own choice closes the menu) */
+		bool last = p->stepAt == p->nSteps - 1 && p->stepFrame > 0;
+		drop_steps(p, last ? NULL : !bat->open ? "the menu closed" : bat->closing ? "the menu is closing" : "another character's menu");
+		return 0;
+	}
+	const Ff6Step* s = &p->steps[p->stepAt];
+	if (p->stepFrame == 0) {
+		/* wait for the game to be where this press belongs */
+		if (bat->menu != s->need) {
+			if (++p->stepWaited > FF6_STEP_WAIT) drop_steps(p, "the game's menu didn't come to it");
+			return s->hold;
+		}
+		Write w[3];
+		int n = s->nWrites;
+		memcpy(w, s->writes, sizeof w);
+		if (s->target >= 0 && (n = ff6_target_writes(bat, s->target, w)) < 0) {
+			drop_steps(p, "not a target the game takes now");
+			return 0;
+		}
+		if (n > 0) {
+			int nOk;
+			const WriteRange* ok = ff6_write_ranges(&nOk);
+			char label[96];
+			snprintf(label, sizeof label, "(frame %lu) %s", (unsigned long) e->frames, p->stepWhat);
+			if (emu_apply(e, label, w, n, ok, nOk) != n) {
+				drop_steps(p, "its write was refused");
+				return 0;
+			}
+		}
+	}
+	uint32_t k = s->hold | (p->stepFrame < 3 ? s->keys : 0);
+	if (++p->stepFrame >= 12) p->stepFrame = 0, p->stepWaited = 0, ++p->stepAt;
 	return k;
 }
 

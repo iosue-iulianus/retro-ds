@@ -115,6 +115,11 @@ Final Fantasy VI (FF3 USA 1.0):
              in hand, Slot, X, Blitz, SwdTech): the page for the state the
              game's menu queue is in or coming to, unchanged while it only
              passes or closes, the character's whose menu it is
+  ff6taps    taps as the app makes them, against what the game did: Row and
+             Def. with either command set, a tap while a window still opens,
+             a command with Row's window open, Back and a spell with the
+             esper's window open, the esper, an item with another held, a
+             Blitz's presses dropped when the menu closes, a greyed command
 """
 import argparse
 import os
@@ -1087,8 +1092,8 @@ def ff6_pad(rom, data, out):
     for k, (_, setup, presses) in enumerate(FF6_PAD):
         lines += [ff6_state(data, FF6_SABIN)]
         for st in setup:
-            if st == "SHORT":   # (Config's Command set: short; the battle's copy too)
-                lines += ["poke 7E1D4D 1 %02X" % (cfg | 0x80), "poke 7E2F2E 1 01", "wait 2"]
+            if st == "SHORT":   # (Config's Command set: short, the battle's own copy of it)
+                lines += ["poke 7E2F2E 1 01", "wait 2"]
             elif st.startswith("cmd"):
                 lines += ["poke 7E203E 1 00", "ff6 " + st, "wait 30"]
             else:
@@ -1211,6 +1216,40 @@ def ff6_states(rom, data, out):
         report("ff6states", n > 0 and not bad, "%s: %d frames%s" % (title, n, ", %d wrong; %s" % (len(bad), "; ".join(bad[:3])) if bad else ", the page as the game's menu"))
 
 
+def ff6_taps(rom, data, out):
+    """FF6-3: taps as the app makes them (ff6 touch), against what the game
+    did: the action it queued ($2BAE: the character's slot or FF, the
+    command, the attack), the menu it's in ($7BC2), the attack chosen ($7A85)"""
+    sabin = ff6_state(data, FF6_SABIN)
+    short = ["poke 7E2F2E 1 01", "wait 2"]   # (the battle's own copy of Config's Command set: short)
+    end = ["wait 30", "peek 7E7BC2 1", "peek 7E7A85 1", "peek 7E2BAE 3", "peek 7E2686 1", "peek 7E2690 1"]
+    cases = [
+        # (title, script, what must hold: menu, attack, action bytes, a line the log must have / must not have)
+        ("Row tapped, the Window set", [sabin, "ff6 touch rowcmd"], dict(action="FF 14")),
+        ("Def. tapped, the Window set", [sabin, "ff6 touch def"], dict(action="FF 15")),
+        ("Row tapped, the Short set (L held through the A)", [sabin] + short + ["ff6 touch rowcmd"], dict(action="FF 14")),
+        ("Def. tapped, the Short set", [sabin] + short + ["ff6 touch def"], dict(action="FF 15")),
+        ("a spell tapped while its window still opens", [sabin, "ff6 touch command 2", "ff6 touch row 0"], dict(menu="38", attack="2D")),
+        ("a command tapped with Row's window open (the pad's Left)", [sabin, "tap LEFT", "wait 12", "ff6 touch command 2"], dict(menu="0E")),
+        ("Back with the esper's window open", [sabin, "ff6 touch command 2", "wait 20", "tap UP", "wait 20", "ff6 touch back"], dict(menu="05")),
+        ("the esper tapped in the Magic list", [sabin, "ff6 touch command 2", "wait 20", "ff6 touch esper"], dict(menu="38", action="FF 19")),
+        ("a spell tapped with the esper's window open", [sabin, "ff6 touch command 2", "wait 20", "tap UP", "wait 20", "ff6 touch row 0"], dict(menu="38", attack="2D")),
+        ("an item tapped with another held (the pad's A on the first)", [sabin, "ff6 touch command 3", "wait 20", "tap A", "wait 8", "ff6 touch row 2"],
+         dict(menu="38", attack="E8", items="F6 E8")),   # (the Tonic used; the Sleeping Bag and it not swapped)
+        ("a Blitz's presses dropped when the menu closes under them", [sabin, "ff6 touch command 1", "wait 20", "ff6 tapnow row 3", "wait 14", "poke 7E7BCB 1 01", "wait 90"],
+         dict(log="dropped at press", action3="FF 0A FF")),   # (Blitz opened, no Blitz chosen)
+        ("a greyed command isn't taken", [sabin, "poke 7E203B 1 80", "wait 2", "ff6 touch command 0"], dict(menu="05", log="hit command 0, nothing")),
+    ]
+    for k, (title, script, want) in enumerate(cases):
+        text = harness(rom, out, script + end, "ff6taps-%d" % k)
+        peek = lambda a, n=1: (re.findall(r"peek %s: ((?:\w\w ?){%d})" % (a, n), text) or ["?"])[-1].strip()
+        got = dict(menu=peek("7E7BC2"), attack=peek("7E7A85"), action=peek("7E2BAE", 3)[:5], action3=peek("7E2BAE", 3), items=peek("7E2686") + " " + peek("7E2690"))
+        bad = ["%s %s, wanted %s" % (key, got[key], v) for key, v in want.items() if key in got and got[key] != v]
+        if "log" in want and want["log"] not in text:
+            bad.append("no '%s'" % want["log"])
+        report("ff6taps", not bad, "%s: %s" % (title, "; ".join(bad) if bad else ", ".join("%s %s" % (key, got[key]) for key in want if key in got) or "as wanted"))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -1224,7 +1263,7 @@ CHECKS = {
     "yiwindow": ("yi", yi_window), "yikey": ("yi", yi_key), "yiwalk": ("yi", yi_walk),
     "yitabs": ("yi", yi_tabs), "yiitems": ("yi", yi_items), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
     "ff6party": ("ff6", ff6_party), "ff6menus": ("ff6", ff6_menus), "ff6acts": ("ff6", ff6_acts), "ff6pad": ("ff6", ff6_pad),
-    "ff6states": ("ff6", ff6_states),
+    "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
 }
 
 

@@ -248,6 +248,22 @@ void ff6_strip_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out);
 /* ---- FF6-2, FF6-3: a battle's page through a play session, frame by
  * frame: what the app (game_ff6.c) and the harness both run, so the checks
  * test the app's own logic */
+/* FF6-3: one press of a tap: `keys` pressed for 3 frames once the game's
+ * menu is in the state the press is for (`need`, $7BC2: a window may still
+ * be opening when the page already shows it), the cursor bytes written
+ * just before it (or a target's, made when the game is there); `hold`
+ * held all through it (the Short command set's L or R, which keep Row's and
+ * Def.'s windows open) */
+typedef struct {
+	uint32_t keys, hold;
+	int need;
+	int nWrites;
+	Write writes[3];
+	int target; /* -1: none (ff6_target_writes' want) */
+} Ff6Step;
+#define FF6_STEPS 12
+#define FF6_STEP_WAIT 90 /* frames a press waits for its state before the tap is dropped */
+
 typedef struct {
 	Ff6BattleView view;   /* the game as it is now */
 	Ff6BattleView drawn;  /* the page as last drawn */
@@ -256,9 +272,12 @@ typedef struct {
 	int listTop, listSeen, listMenu; /* the list page's first line (ff6_list_follow) */
 	int blitzWant, bushidoWant;      /* the Blitz being entered, the SwdTech waited for (-1) */
 	/* the presses a tap makes, played one at a time as a player's (down 3
-	 * frames, up 9; 0: a pause) */
-	uint32_t queue[16];
-	int queued, queueAt, pressFrame;
+	 * frames, up 9), each when the game's menu is ready for it; dropped,
+	 * all that are left, if the menu closes or becomes another character's
+	 * meanwhile */
+	Ff6Step steps[FF6_STEPS];
+	int nSteps, stepAt, stepFrame, stepWaited, stepSlot;
+	char stepWhat[64];
 } Ff6Play;
 
 void ff6_play_reset(Ff6Play* p);

@@ -47,6 +47,7 @@
  *                          as drawn (command K, enemy N, party S, row I,
  *                          esper, back, status, rowcmd, def, up, down) or at
  *                          `xy X Y`; then frames until its presses have played
+ *   ff6 tapnow WHAT [N]    the same tap, the script going on at once
  *   ff6 trace N [KEYS]     N frames (KEYS held), a line each: the game's menu
  *                          queue ($7BC2...) and the page shown
  *   cheat CODE|off         give the core a cheat code as the app does
@@ -1393,7 +1394,7 @@ int main(int argc, char** argv) {
 						       f->portrait, f->status, v->menu.open && v->menu.slot == k ? " turn" : "");
 					}
 				}
-			} else if (!strcmp(s1, "touch")) {
+			} else if (!strcmp(s1, "touch") || !strcmp(s1, "tapnow")) {
 				/* FF6-3: a tap as the app's: on a button of the page as drawn
 				 * (command K, enemy N, party S, row I, esper, back, status,
 				 * rowcmd, def, up, down) or at xy X Y of the page; then frames
@@ -1415,8 +1416,9 @@ int main(int argc, char** argv) {
 				} else {
 					int arg = -1, hit = ff6_play_tap(&f6play, e, f6rom, x, y, &arg), waited = 0;
 					bool busy = ff6_play_busy(&f6play) || f6play.bushidoWant >= 0;
-					while ((ff6_play_busy(&f6play) || f6play.bushidoWant >= 0) && waited < 3000) frame(e, 0), ++waited;
-					printf("ff6 touch %s %s: at %d,%d hit %s %d, %s, %d frames\n", s2, s3, x, y, ff6_hit_name(hit), arg, busy ? "taken" : "nothing", waited);
+					/* (tapnow: the script goes on at once, its presses playing as its frames run) */
+					while (!strcmp(s1, "touch") && (ff6_play_busy(&f6play) || f6play.bushidoWant >= 0) && waited < 3000) frame(e, 0), ++waited;
+					printf("ff6 %s %s %s: at %d,%d hit %s %d, %s, %d frames\n", s1, s2, s3, x, y, ff6_hit_name(hit), arg, busy ? "taken" : "nothing", waited);
 				}
 			} else if (!strcmp(s1, "trace")) {
 				/* N frames (KEYS held), a line each: the game's menu queue and
