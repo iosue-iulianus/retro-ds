@@ -2449,7 +2449,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 	 * its look, the menu hint and the game list's names and art; the two
 	 * screens) */
 	{ N_("In-game"), N_("Saving, shader, overlays"), 0, { "save_on_quit", "auto_load", "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo" } },
-	{ N_("App Appearance"), N_("Theme, color, names, art"), 2, { "theme", "accent", "quick_bar_hint", "name_tags", "steamgriddb", "@sgdb_key", "steamgriddb_layout",
+	{ N_("App Appearance"), N_("Theme, color, names, art"), 2, { "theme", "accent", "quick_bar_hint", "pause_menu", "name_tags", "steamgriddb", "@sgdb_key", "steamgriddb_layout",
 	                                                           "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand",
 	                                                           "steamgriddb_brand_size", "steamgriddb_save", "steamgriddb_tiles" } },
 	{ N_("Dual Screens"), N_("Which screen, scale, gap"), 1, { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },

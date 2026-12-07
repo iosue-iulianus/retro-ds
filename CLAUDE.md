@@ -513,7 +513,9 @@ There is no release workflow: a release is made by hand.
 - `game.c`: a play session (input, the second screen, pause menu; the
   four drawn second screens in `game_sm.c`, `game_alttp.c`,
   `game_smw.c` and `game_sotn.c`, what they share with it in
-  `game_screens.h`). The
+  `game_screens.h`; the pause menu's Game page in two layouts,
+  `pause_menu` states or compact, `pause_geom`, each slot's picture
+  `<state>.png`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x
   `picH` (256 x 224 or 239). The second screen is an SNES-sized picture
   (`SNES_W` x `SNES_H`).
