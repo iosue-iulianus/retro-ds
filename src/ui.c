@@ -3039,6 +3039,15 @@ void ui_theme(int light) {
 bool ui_theme_light(void) {
 	return themeLight;
 }
+SDL_Color ui_value_color(bool selected) {
+	/* the highlight (a pale tint of the colour: light purple on purple),
+	 * except red's, which is gold (pale red is pink): there the value is red,
+	 * and white on the selected row, red on red not reading */
+	if (strcmp(accents[accentIdx].id, "red")) return ui_accent_color(AC_HI);
+	if (selected) return (SDL_Color) { 255, 255, 255, 255 };
+	return themeLight ? ui_accent_color(AC_SEL_MID) : ui_accent_color(AC_SEL_RING);
+}
+
 SDL_Color ui_key_ink(void) {
 	return themeLight ? (SDL_Color) { 69, 71, 90, 255 } : (SDL_Color) { 238, 240, 255, 255 };
 }

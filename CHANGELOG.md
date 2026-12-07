@@ -38,6 +38,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   grey strips are gone from it.
 - **The time and battery in the menu** are on the bottom screen, under
   the menu, when the game is on the top screen (they were over the game).
+- **With the red color, settings' values are red** (white on the row
+  selected), and so are the scroll bars, not gold.
 - **The version number** is no longer on the game list's top screen
   (Settings > System > Updates shows it). Off unless you
   turn it on; each game's art is downloaded once and kept.

@@ -2570,7 +2570,7 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 			int ax = r.x + r.w - px * 6;
 			ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, px * 5, "SteamGridDB key", C_TEXT, -1);
 			ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
-			ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, px * 5, val, C_GOLD, 1);
+			ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, px * 5, val, ui_value_color(i == sel), 1);
 			continue;
 		}
 		if (!rows[i]) {
@@ -2586,7 +2586,7 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 		int lroom = (ax - px * 16 - vw) - (r.x + px * 6) - px * 8;
 		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, lroom, rows[i]->label), rows[i]->label, C_TEXT, -1);
 		ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
-		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, C_GOLD, 1);
+		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, ui_value_color(i == sel), 1);
 		ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, r.y + r.h / 2, px * 6, "‹", i == sel ? C_TEXT : C_DIM, 1);
 	}
 	if (n > SET_VIS) {
@@ -2595,7 +2595,7 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 		int bw = px * 2, bx = p.x + p.w - px * 4, th = z.y + z.h - a.y;
 		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, px);
 		int bh = SDL_max(bw * 3, th * SET_VIS / n), by = a.y + (th - bh) * setTop / SDL_max(1, n - SET_VIS);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, C_GOLD, px);
+		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), px);
 	}
 	const char* note = sel >= n ? NULL : rows[sel] ? rows[sel]->note
 	                 : !strcmp(ids[sel], "@map") ? N_("Sets which of this device's buttons does what.")

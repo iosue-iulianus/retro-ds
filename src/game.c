@@ -2962,7 +2962,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		config_setting_text(cfg, st, val, sizeof(val));
 		if (off && !strcmp(key, "frame_buffer")) snprintf(val, sizeof(val), tr("Always on here"));
 		bool has = game_has(st);
-		SDL_Color vc = off ? C_DIS : C_GOLD;
+		SDL_Color vc = off ? C_DIS : ui_value_color(sel);
 		ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, st->label, off ? C_DIS : C_TEXT, -1);
 		int lw = ui_font_width(TF_BOLD, lc, st->label);
 		int ax = r.x + r.w - mg->pad;
@@ -2993,7 +2993,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		int th = z.y + z.h - a.y;
 		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, bw / 2);
 		int bh = SDL_max(bw * 3, th * ROW_VIS / n), by = a.y + (th - bh) * rowTop / SDL_max(1, n - ROW_VIS);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, C_GOLD, bw / 2);
+		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), bw / 2);
 	}
 	if (note) {
 		SDL_Rect last = srow_rect(scr, SDL_min(n, rowTop + ROW_VIS));
@@ -3196,7 +3196,7 @@ static void draw_menu(void) {
 		int th = ROW_VIS * (mg.h + mg.gap) - mg.gap, bw = SDL_max(2, mg.margin / 2), bx = screens[scr].rect.w - mg.margin + (mg.margin - bw) / 2;
 		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, bw / 2);
 		int bh = SDL_max(bw * 3, th * ROW_VIS / nMenuRows), by = a.y + (th - bh) * itemTop / SDL_max(1, nMenuRows - ROW_VIS);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, C_GOLD, bw / 2);
+		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), bw / 2);
 	}
 	for (int i = 0; i < nMenuItems; ++i) {
 		if (!item_shown(i)) continue;

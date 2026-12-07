@@ -437,7 +437,7 @@ void sgdb_picker_draw(int scr) {
 			int ax = t.x + t.w - px * 6, vw = ui_font_width(TF_BOLD, px * 5, val);
 			ui_font_text(scr, TF_BOLD, t.x + px * 6, t.y + t.h / 2, px * 5, st->label, ink, -1);
 			ui_font_text(scr, TF_BOLD, ax, t.y + t.h / 2, px * 6, "›", ink, 1);
-			ui_font_text(scr, TF_BOLD, ax - px * 8, t.y + t.h / 2, px * 5, val, at ? C_GOLD : (i == P.sel ? ink : C_DIM), 1);
+			ui_font_text(scr, TF_BOLD, ax - px * 8, t.y + t.h / 2, px * 5, val, at ? ui_value_color(i == P.sel) : (i == P.sel ? ink : C_DIM), 1);
 			ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, t.y + t.h / 2, px * 6, "‹", ink, 1);
 		}
 		status = N_("For this game only. As in Settings follows Settings > Games.");
