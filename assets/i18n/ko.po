@@ -3170,3 +3170,8 @@ msgstr "내 키, steamgriddb.com: Preferences > API에서. RetroDS가 이 기기
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "overlays 폴더에 내 PNG를. PNG가 없는 화면은 기본 색의 생성된 베젤을 씁니다."
+
+# Added Dec 7, 2026 (update checks on every open), machine translation
+
+msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
+msgstr "자동 확인을 켜면 RetroDS가 게임 목록을 열 때마다 새 버전을 확인하고, 다운로드하기 전에 먼저 묻습니다. 업데이트는 github.com/iosue-iulianus/retro-ds에 공개된 버전에서 가져옵니다."
