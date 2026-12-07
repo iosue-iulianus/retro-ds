@@ -3174,3 +3174,8 @@ msgstr "Sua própria chave, do steamgriddb.com: Preferences > API. O RetroDS a g
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "Seus próprios PNGs na pasta overlays. Uma tela sem um recebe a moldura gerada nas cores padrão."
+
+# Added Dec 7, 2026 (update checks on every open), machine translation
+
+msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
+msgstr "Com a verificação automática ativada, o RetroDS procura uma nova versão sempre que a lista de jogos é aberta e pergunta antes de baixar qualquer coisa. As atualizações vêm das versões publicadas em github.com/iosue-iulianus/retro-ds."

@@ -3170,3 +3170,8 @@ msgstr "你自己的金鑰，來自 steamgriddb.com：Preferences > API。RetroD
 
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "把你自己的 PNG 放在 overlays 資料夾中。沒有 PNG 的螢幕使用預設顏色的產生邊框。"
+
+# Added Dec 7, 2026 (update checks on every open), machine translation
+
+msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
+msgstr "開啟自動檢查後，RetroDS 每次開啟遊戲列表時都會查詢新版本，下載前會先詢問。更新來自 github.com/iosue-iulianus/retro-ds 的釋出頁。"

@@ -42,7 +42,7 @@ msgid_plural "%d games found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/library.c:3861 src/library.c:3977
+#: src/library.c:3862 src/library.c:3978
 #, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
@@ -349,17 +349,17 @@ msgstr ""
 msgid "An xdelta made with compression, which RetroDS can't read: patch the ROM with it beforehand, or make it again without (xdelta3 -S none)"
 msgstr ""
 
-#: src/update.c:478
+#: src/update.c:484
 #, c-format
 msgid "Android couldn't install the update%s%s."
 msgstr ""
 
-#: src/update.c:465
+#: src/update.c:471
 #, c-format
 msgid "Android won't install v%s over this copy of RetroDS: it was signed with another key (a test build?). Uninstall RetroDS, then install the new version from github.com/iosue-iulianus/retro-ds/releases. Your files in the RetroDS folder are kept."
 msgstr ""
 
-#: src/update.c:470
+#: src/update.c:476
 #, c-format
 msgid "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept)."
 msgstr ""
@@ -744,17 +744,17 @@ msgstr ""
 msgid "Couldn't change the files in %s/custom_systems: allow RetroDS All files access in Android's settings."
 msgstr ""
 
-#: src/update.c:370
+#: src/update.c:376
 #, c-format
 msgid "Couldn't check for updates%s."
 msgstr ""
 
-#: src/update.c:307
+#: src/update.c:312
 #, c-format
 msgid "Couldn't check for updates: %s."
 msgstr ""
 
-#: src/update.c:327
+#: src/update.c:332
 msgid "Couldn't check for updates: GitHub listed no release."
 msgstr ""
 
@@ -770,12 +770,12 @@ msgstr ""
 msgid "Couldn't download the picture from SteamGridDB."
 msgstr ""
 
-#: src/update.c:401
+#: src/update.c:407
 #, c-format
 msgid "Couldn't download the update: %s."
 msgstr ""
 
-#: src/update.c:435
+#: src/update.c:441
 #, c-format
 msgid "Couldn't install the update: %s."
 msgstr ""
@@ -822,12 +822,12 @@ msgstr ""
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr ""
 
-#: src/update.c:427
+#: src/update.c:433
 #, c-format
 msgid "Couldn't start installing the update: %s."
 msgstr ""
 
-#: src/update.c:562
+#: src/update.c:568
 #, c-format
 msgid "Couldn't start the download%s."
 msgstr ""
@@ -2759,12 +2759,12 @@ msgstr ""
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr ""
 
-#: src/update.c:414
+#: src/update.c:420
 #, c-format
 msgid "The download was damaged%s. Try again."
 msgstr ""
 
-#: src/update.c:407
+#: src/update.c:413
 #, c-format
 msgid "The download was incomplete%s. Try again."
 msgstr ""
@@ -2890,7 +2890,7 @@ msgstr ""
 msgid "Theme, color, menus, art"
 msgstr ""
 
-#: src/update.c:476
+#: src/update.c:482
 msgid "There isn't enough storage free to install the update."
 msgstr ""
 
@@ -3174,7 +3174,7 @@ msgid "with another version of the game (other patches, or another ROM)"
 msgstr ""
 
 #: src/library.c:3603
-msgid "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
+msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr ""
 
 #: src/config.c:490
