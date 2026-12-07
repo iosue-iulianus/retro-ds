@@ -95,7 +95,7 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 
 <p align="center">
   <img src="docs/media/yi-map.webp" width="45%" alt="Yoshi's Island: World 1's level panel, the best run's stars, red coins and flowers and the items on the chalkboard on the top screen; the island map below, the YOSHI'S ISLAND logo where the panel was">
-  <img src="docs/media/yi-level.webp" width="45%" alt="Yoshi's Island: the pause screen's tally live on the top screen with the lives, eggs, coins and the star countdown; Yoshi facing Salvo the Slime below">
+  <img src="docs/media/yi-level.webp" width="45%" alt="Yoshi's Island: World 2's scores, the pause screen's tally live, and the lives, eggs, coins, star countdown and items on the top screen; Yoshi and Baby Mario in a World 2 level below">
 </p>
 
 - On the world map, the game's own level panel moves to the touch screen: tap a level and the game's cursor walks there, map scrolling and all; tap a world's tab to switch worlds; START enters the level.
