@@ -156,7 +156,7 @@ static Geom geom(int scr) {
 	} else {
 		g.cols = 1;
 		g.tileW = w;
-		g.tileH = P.tab == TAB_LAYOUT ? px * 16 : px * 15;
+		g.tileH = P.tab == TAB_LAYOUT ? px * 13 : px * 15; /* (Layout's six rows fit without scrolling) */
 	}
 	g.rowH = g.tileH + g.gap;
 	return g;
@@ -420,7 +420,9 @@ void sgdb_picker_draw(int scr) {
 		for (int i = 0; i < n; ++i) {
 			SDL_Rect t = item_rect(&g, i);
 			if (t.y + t.h < g.content.y || t.y > g.content.y + g.content.h) continue;
-			ui_key(scr, t, px * 3, i == P.sel ? KEY_SEL : KEY_PLAIN);
+			/* (rows as text, a faint line between them, the selected one a key) */
+			if (i == P.sel) ui_key(scr, t, px * 3, KEY_SEL);
+			if (i + 1 < n && i != P.sel && i + 1 != P.sel) ui_group_line(scr, t.x + px * 6, t.y + t.h + g.gap / 2, t.w - px * 12);
 			SDL_Color ink = i == P.sel ? ui_ink_on(ui_key_mid(KEY_SEL)) : text;
 			const Setting* st;
 			int nc, at = look_index(i, &st, &nc);
@@ -443,7 +445,10 @@ void sgdb_picker_draw(int scr) {
 		for (int i = 0; i < n; ++i) {
 			SDL_Rect t = item_rect(&g, i);
 			if (t.y + t.h < g.content.y || t.y > g.content.y + g.content.h) continue;
-			ui_key(scr, t, px * 3, i == P.sel ? KEY_SEL : KEY_PLAIN);
+			/* (the search box a key; the results as text, a faint line between
+			 * them, the selected one a key) */
+			if (i == 0 || i == P.sel) ui_key(scr, t, px * 3, i == P.sel ? KEY_SEL : KEY_PLAIN);
+			if (i > 0 && i + 1 < n && i != P.sel && i + 1 != P.sel) ui_group_line(scr, t.x + px * 6, t.y + t.h + g.gap / 2, t.w - px * 12);
 			SDL_Color ink = i == P.sel ? ui_ink_on(ui_key_mid(KEY_SEL)) : text;
 			if (i == 0) {
 				const char* shown = P.typing ? ui_text_typed() : P.term;

@@ -540,7 +540,9 @@ There is no release workflow: a release is made by hand.
   since Dec 7, 2026 (the owner: the bevelled keys looked dated): a
   capsule, or a card with round corners when tall (`ui_key_radius`),
   each look and size made as a picture once (`key_glass`); the selected
-  one's glow breathes (`key_glow`). The game list's buttons are a dock
+  one's glow breathes (`key_glow`). Lists draw no key per row: the rows'
+  text, `ui_group_line` between them, a key for the selected one (the
+  owner's choice of four mockups, `../ui-mockups/list-styles.png`). The game list's buttons are a dock
   at the bottom (`dockSel`: R2, or Down from the last row; L2 back).
 - `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
   game list's hero art and logos from steamgriddb.com with the player's

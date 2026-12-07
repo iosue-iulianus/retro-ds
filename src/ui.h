@@ -179,6 +179,11 @@ enum { KEY_PLAIN, KEY_SEL, KEY_LIT };
 void ui_key(int screen, SDL_Rect local, int radius, int state);
 /* the corner radius ui_key draws a key of that size with (it asked for radius) */
 int ui_key_radius(SDL_Rect r, int radius);
+/* Lists (the owner, Dec 7, 2026: no border round every row): a row is just
+ * its text, a faint line between two rows (ui_group_line), the selected
+ * one a KEY_SEL key. ui_group: the rows on one glass card (not used now). */
+void ui_group(int screen, SDL_Rect r, int radius);
+void ui_group_line(int screen, int x, int y, int w);
 void ui_theme(int light);
 /* The menus' accent colour (Settings > Display > Color): what's selected, the
  * edges and glows, the panels' tint and the highlight for chosen values,

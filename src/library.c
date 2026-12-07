@@ -1958,7 +1958,13 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		}
 		bool on = i == sel;
 		/* (the dock has the buttons: the selected game a lighter mark) */
-		ui_key(scr, t, px * 3, on ? (dockSel >= 0 ? KEY_LIT : KEY_SEL) : KEY_PLAIN);
+		/* (the list: rows as text with a faint line between them, the
+		 * selected one a key; the grid: every tile a key) */
+		if (listMode && i + 1 < nGames && i != sel && i + 1 != sel) {
+			SDL_Rect a = tile_rect(&g, i + 1, scroll);
+			ui_group_line(scr, t.x + px * 6, (t.y + t.h + a.y) / 2, t.w - px * 12);
+		}
+		if (!listMode || on) ui_key(scr, t, px * 3, on ? (dockSel >= 0 ? KEY_LIT : KEY_SEL) : KEY_PLAIN);
 		if (listMode) {
 			/* name on the left; region flag and "Single screen only" on the right */
 			int right = t.x + t.w - px * 5;
@@ -2277,9 +2283,20 @@ static void draw_settings_frame(int scr, const SettingsGeom* g, int sel, const c
 	ui_dim(scr, 200);
 	ui_fill_round(scr, g->panel, C_HEADER, px * 4);
 	draw_set_heading(scr, g->panel, "System", GAME_ICON_SYSTEM);
+	/* the rows as text, a faint line between one band of them and the next
+	 * (two rows can share a band), the selected one a key; Back a key */
+	for (int i = 0; i + 1 < nRows; ++i) {
+		if (row_slot(i + 1) == row_slot(i)) continue;
+		bool near = false;
+		for (int k = 0; k < nRows; ++k)
+			if (k == sel && (row_slot(k) == row_slot(i) || row_slot(k) == row_slot(i + 1))) near = true;
+		if (near) continue;
+		SDL_Rect a = g->row[i], z = g->row[i + 1];
+		ui_group_line(scr, g->row[0].x + (int) (px * 6), (a.y + a.h + z.y) / 2, g->row[0].w - (int) (px * 12));
+	}
 	for (int i = 0; i <= nRows; ++i) {
 		SDL_Rect b = i < nRows ? g->row[i] : g->back;
-		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
+		if (i == nRows || i == sel) ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		if (i == nRows) {
 			ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, "Back", C_TEXT);
 			continue;
@@ -2533,10 +2550,16 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 	ui_dim(scr, 200);
 	ui_fill_round(scr, p, C_HEADER, px * 4);
 	draw_set_heading(scr, p, setPages[page].name, page);
+	/* the rows as text with a faint line between them, the selected one a
+	 * key; Back a key of its own */
+	for (int s = 0; s + 1 < nv; ++s) {
+		SDL_Rect r0 = set_row(scr, nv, s), r1 = set_row(scr, nv, s + 1);
+		if (setTop + s != sel && setTop + s + 1 != sel) ui_group_line(scr, r0.x + px * 6, (r0.y + r0.h + r1.y) / 2, r0.w - px * 12);
+	}
 	for (int s = 0; s <= nv; ++s) {
 		int i = s == nv ? n : setTop + s;
 		SDL_Rect r = set_row(scr, nv, s);
-		ui_key(scr, r, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
+		if (i == n || i == sel) ui_key(scr, r, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		if (i == n) {
 			ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, px * 5, "Back", C_TEXT);
 			continue;

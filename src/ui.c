@@ -3242,6 +3242,23 @@ static SDL_Texture* const* key_glow(int w, int h, int rad, int g, SDL_Color c) {
 	return keyGlow[victim].tex;
 }
 
+void ui_group(int screen, SDL_Rect r, int radius) {
+	if (r.w <= 0 || r.h <= 0) return;
+	inKey = true;
+	int rad = SDL_min(radius, SDL_min(r.w, r.h) / 2);
+	SDL_Color base = { 58, 59, 70, 255 };
+	SDL_Texture* const* t = key_glass(r.w, r.h, rad, KEY_PLAIN, base);
+	if (t) ui_image(screen, t, r.w, r.h, "stretch", &r);
+	else ui_fill_round(screen, r, base, rad);
+	inKey = false;
+	key_add(screen, r, true); /* (text on it as on a plain key: ink in the light theme) */
+}
+
+void ui_group_line(int screen, int x, int y, int w) {
+	ui_fill(screen, (SDL_Rect) { x, y, w, SDL_max(1, (int) (ui_px(screen) / 3)) },
+	        themeLight ? (SDL_Color) { 40, 44, 60, 30 } : (SDL_Color) { 255, 255, 255, 22 });
+}
+
 void ui_key(int screen, SDL_Rect r, int radius, int state) {
 	if (r.w <= 0 || r.h <= 0) return;
 	inKey = true;

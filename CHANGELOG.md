@@ -26,7 +26,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   Off); the button hints float over the art as glass pills.
 - **Buttons have a new look** everywhere (the game list, Settings, the
   menu in a game): glass capsules, the one selected in your color with a
-  soft, slowly breathing glow, instead of bevelled keys.
+  soft, slowly breathing glow, instead of bevelled keys. Lists (the game
+  list, Settings' pages, the art picker's) have no box round every row:
+  just the rows with a faint line between them, the one selected filled.
 - **The game list's buttons are a dock at the bottom** (the theme, list
   or grid, Supported Games, Settings), with no bar behind them: R2 goes
   to it (on Settings), as does Down from the last row; Left and Right
