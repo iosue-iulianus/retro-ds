@@ -1236,3 +1236,278 @@ void ff6_strip_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 	}
 	textUp = 0;
 }
+
+/* ---- FF6-2, FF6-3: a battle's page through a play session (see ff6.h) */
+
+void ff6_play_reset(Ff6Play* p) {
+	memset(p, 0, sizeof(*p));
+	p->listSeen = -2;
+	p->blitzWant = p->bushidoWant = -1;
+}
+
+void ff6_play_idle(Ff6Play* p) {
+	p->valid = false;
+	p->view.menu.open = false;
+}
+
+bool ff6_play_busy(const Ff6Play* p) {
+	return p->queued > p->queueAt;
+}
+
+bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px) {
+	ff6_battle_view(e, &p->view);
+	const Ff6Battle* bat = &p->view.menu;
+	/* how long one of the game's lists has been open: the menu passes
+	 * through other states for a frame (10, 04, 0D: after a target, as a
+	 * list opens), which aren't lists */
+	p->listFrames = bat->open && bat->menu > FF6_MENU_COMMANDS && bat->menu != FF6_MENU_TARGET && !ff6_list_menu(bat->menu) &&
+	                        bat->menu != FF6_MENU_BLITZ && bat->menu != FF6_MENU_BUSHIDO && !ff6_command_menu(bat->menu)
+	                    ? p->listFrames + 1
+	                    : 0;
+	if (!bat->open || bat->menu != FF6_MENU_BUSHIDO) p->bushidoWant = -1;
+	/* the list page's first line (ff6_list_follow) */
+	ff6_list_follow(&p->view, &p->listTop, &p->listSeen, &p->listMenu);
+	p->view.blitzWant = ff6_play_busy(p) && bat->menu == FF6_MENU_BLITZ ? p->blitzWant : -1;
+	p->view.bushidoWant = p->bushidoWant;
+	if (!rom || !px || !p->view.ready) {
+		p->valid = false;
+		return false;
+	}
+	/* the waiting page only once nobody's turn has been up for 20 frames
+	 * (between turns the menu closes for a few), the last page kept till
+	 * then */
+	p->waitFrames = ff6_battle_page(&p->view) == FF6_PAGE_WAIT ? p->waitFrames + 1 : 0;
+	bool hold = p->waitFrames && p->waitFrames < 20 && p->valid && ff6_battle_page(&p->drawn) != FF6_PAGE_WAIT;
+	/* (and while one of the game's windows opens or closes, $7BC2 01 for a
+	 * few frames: the esper's over Magic, Row's: the page stays) */
+	if (bat->open && bat->menu == 0x01 && p->valid && ff6_battle_page(&p->drawn) != FF6_PAGE_WAIT) hold = true;
+	if (!hold && (!p->valid || memcmp(&p->view, &p->drawn, sizeof(p->view)))) {
+		ff6_battle_draw(rom, &p->view, px);
+		p->drawn = p->view, p->valid = true;
+		return true;
+	}
+	return false;
+}
+
+bool ff6_play_drawn(const Ff6Play* p) {
+	return p->valid && p->listFrames < 4;
+}
+
+/* the writes for a tap (the menu's cursor where the tap was), then its
+ * presses: the game chooses as from its own pad */
+static void play_choose(Ff6Play* p, Emu* e, const char* what, const Write* w, int n, const uint32_t* keys, int nKeys) {
+	if (n < 0) return;
+	if (n > 0) {
+		int nOk;
+		const WriteRange* ok = ff6_write_ranges(&nOk);
+		char label[96];
+		snprintf(label, sizeof label, "(frame %lu) %s", (unsigned long) e->frames, what);
+		if (emu_apply(e, label, w, n, ok, nOk) != n) return;
+	}
+	for (int i = 0; i < nKeys && i < 16; ++i) p->queue[i] = keys[i];
+	p->queued = nKeys, p->queueAt = 0, p->pressFrame = 0;
+	fprintf(stderr, "ff6: %s: %d presses\n", what, nKeys);
+}
+
+int ff6_play_tap(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int* argOut) {
+	static const uint32_t a[1] = { K_A }, bKey[1] = { K_B }, xKey[1] = { K_X };
+	const Ff6Battle* bat = &p->view.menu;
+	int arg = -1;
+	if (argOut) *argOut = -1;
+	if (ff6_play_busy(p) || !p->valid) return FF6_HIT_NONE; /* (the last tap's press still playing) */
+	if (!ff6_play_drawn(p)) {
+		/* the moved windows: Slot's reels, a tap stops one (A) */
+		if (bat->open && bat->menu == FF6_MENU_SLOT) play_choose(p, e, "Slot: A", NULL, 0, a, 1);
+		return FF6_HIT_NONE;
+	}
+	int hit = ff6_battle_hit(&p->drawn, x, y, &arg); /* (what's on the screen) */
+	if (argOut) *argOut = arg;
+	Write w[4];
+	char what[64];
+	if (hit == FF6_HIT_COMMAND) {
+		snprintf(what, sizeof what, "command %d (%d)", arg, bat->cmd[arg & 3]);
+		play_choose(p, e, what, w, ff6_command_writes(bat, arg, w), a, 1);
+	} else if ((hit == FF6_HIT_ROWCMD || hit == FF6_HIT_DEF) && bat->open &&
+	           (bat->menu == FF6_MENU_COMMANDS || bat->menu == FF6_MENU_ROW || bat->menu == FF6_MENU_DEF)) {
+		/* Row / Def.: the pad's Left / Right (L / R with the short command
+		 * set) opens its window, A takes it; already open: A */
+		bool row = hit == FF6_HIT_ROWCMD;
+		uint32_t keys[3];
+		int nk = 0;
+		if (bat->menu == (row ? FF6_MENU_ROW : FF6_MENU_DEF)) keys[nk++] = K_A;
+		else if (bat->menu == FF6_MENU_COMMANDS)
+			keys[nk++] = row ? (bat->shortSet ? K_L : K_LEFT) : (bat->shortSet ? K_R : K_RIGHT), keys[nk++] = 0, keys[nk++] = K_A;
+		if (nk) play_choose(p, e, row ? "Row" : "Def.", w, 0, keys, nk);
+	} else if (hit == FF6_HIT_STATUS && bat->open && bat->menu == FF6_MENU_COMMANDS) {
+		play_choose(p, e, "whose turn it is: X (the next character ready)", w, 0, xKey, 1);
+	} else if (hit == FF6_HIT_BACK && bat->open) {
+		play_choose(p, e, "Back: B", w, 0, bKey, 1);
+	} else if ((hit == FF6_HIT_ENEMY || hit == FF6_HIT_PARTY) && bat->open && bat->menu == FF6_MENU_TARGET) {
+		int want = hit == FF6_HIT_ENEMY ? 4 + arg : arg;
+		snprintf(what, sizeof what, "target %d", want);
+		play_choose(p, e, what, w, ff6_target_writes(bat, want, w), a, 1);
+	} else if (hit == FF6_HIT_ROW && bat->open && bat->menu == FF6_MENU_BLITZ) {
+		/* the Blitz's code, pressed as the player would, A last */
+		uint32_t keys[11];
+		int nk = ff6_blitz_keys(rom, arg, keys);
+		snprintf(what, sizeof what, "Blitz %d", arg);
+		if (nk > 0) p->blitzWant = arg, play_choose(p, e, what, w, 0, keys, nk);
+	} else if (hit == FF6_HIT_ROW && bat->open && bat->menu == FF6_MENU_BUSHIDO) {
+		/* A when the bar comes to its level (ff6_play_keys) */
+		p->bushidoWant = arg;
+		fprintf(stderr, "ff6: SwdTech %d: waiting for the bar\n", arg);
+	} else if (hit == FF6_HIT_ROW && (arg == FF6_ESPER || arg < p->drawn.nList)) {
+		/* a place in the list (or the esper): its cursor, then the keys */
+		bool esper = arg == FF6_ESPER, off = esper ? p->drawn.esperOff : p->drawn.listOff[arg];
+		snprintf(what, sizeof what, "list row %d (%d)", arg, esper ? p->drawn.esperId : p->drawn.listId[arg]);
+		uint32_t keys[3];
+		int nk = ff6_list_keys(bat, arg, keys);
+		if (!off) play_choose(p, e, what, w, ff6_list_writes(bat, arg, w), keys, nk);
+	} else if (hit == FF6_HIT_UP || hit == FF6_HIT_DOWN) {
+		p->listTop += hit == FF6_HIT_UP ? -FF6_LIST_LINES : FF6_LIST_LINES;
+		if (p->listTop > p->drawn.nLines - FF6_LIST_LINES) p->listTop = p->drawn.nLines - FF6_LIST_LINES;
+		if (p->listTop < 0) p->listTop = 0;
+	}
+	return hit;
+}
+
+uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys) {
+	const Ff6Battle* bat = &p->view.menu;
+	if (!ff6_play_busy(p) && p->bushidoWant >= 0 && bat->open && bat->menu == FF6_MENU_BUSHIDO) {
+		/* FF6-3: SwdTech: A on the bar's level (32 a level; not in its last
+		 * steps, so the press's frames stay on it) */
+		int bar = emu_read8(e, 0x7E7B82);
+		if ((bar >> 5) == p->bushidoWant && (bar & 31) < 28) {
+			fprintf(stderr, "ff6: SwdTech %d: the bar's there: A\n", p->bushidoWant);
+			p->queue[0] = K_A, p->queued = 1, p->queueAt = 0, p->pressFrame = 0;
+			p->bushidoWant = -1;
+		}
+		return 0; /* (the player's own buttons wait meanwhile) */
+	}
+	if (!ff6_play_busy(p)) return keys;
+	uint32_t k = p->pressFrame < 3 ? p->queue[p->queueAt] : 0;
+	if (++p->pressFrame >= 12) p->pressFrame = 0, ++p->queueAt;
+	return k;
+}
+
+/* ---- the page as text */
+
+const char* ff6_page_name(int page) {
+	static const char* const names[] = { "wait", "commands", "target", "list", "blitz", "swdtech" };
+	return page >= 0 && page <= FF6_PAGE_BUSHIDO ? names[page] : "?";
+}
+
+const char* ff6_hit_name(int hit) {
+	static const char* const names[] = { "none", "command", "enemy", "party", "back", "status", "row", "up", "down", "rowcmd", "def" };
+	return hit >= 0 && hit <= FF6_HIT_DEF ? names[hit] : "?";
+}
+
+void ff6_ascii(const char* in, char* out, int max) {
+	int n = 0;
+	for (; *in && n < max - 1; ++in) {
+		uint8_t c = (uint8_t) *in;
+		char o;
+		if (c >= 0x80 && c <= 0x99) o = (char) ('A' + c - 0x80);
+		else if (c >= 0x9A && c <= 0xB3) o = (char) ('a' + c - 0x9A);
+		else if (c >= 0xB4 && c <= 0xBD) o = (char) ('0' + c - 0xB4);
+		else if (c == 0xBE) o = '!';
+		else if (c == 0xBF) o = '?';
+		else if (c == 0xC0) o = '/';
+		else if (c == 0xC1) o = ':';
+		else if (c == 0xC3) o = '\'';
+		else if (c == 0xC4) o = '-';
+		else if (c == 0xC5) o = '.';
+		else if (c == 0xC6) o = ',';
+		else if (c == 0xFF || c == 0xFE) o = ' ';
+		else o = '*'; /* (an icon, or a letter this table hasn't) */
+		if (o == ' ' && n == 0) continue; /* (a name with no icon starts with a blank) */
+		out[n++] = o;
+	}
+	while (n > 0 && out[n - 1] == ' ') --n; /* (the names are padded) */
+	out[n] = 0;
+}
+
+static Ff6Button* button(Ff6Button* out, int* n, int max, int hit, int arg, int tx, int ty, int tw, int th, const char* gameText, const char* plain) {
+	if (*n >= max) return NULL;
+	Ff6Button* b = &out[(*n)++];
+	memset(b, 0, sizeof(*b));
+	b->hit = hit, b->arg = arg;
+	b->x = tx * 8, b->y = ty * 8, b->w = tw * 8, b->h = th * 8;
+	if (gameText) ff6_ascii(gameText, b->label, sizeof b->label);
+	else if (plain) snprintf(b->label, sizeof b->label, "%s", plain);
+	return b;
+}
+
+int ff6_page_buttons(const Ff6Rom* rom, const Ff6BattleView* v, Ff6Button* out, int max) {
+	int n = 0, page = ff6_battle_page(v);
+	const Ff6Battle* m = &v->menu;
+	char name[16];
+	Ff6Button* b;
+	if (!rom) return 0;
+	if (page == FF6_PAGE_COMMANDS) {
+		button(out, &n, max, FF6_HIT_STATUS, -1, 0, 0, 20, 8, v->f[m->slot].name, NULL);
+		for (int k = 0; k < 4; ++k) {
+			Win w = command_box(m, k);
+			if (m->cmd[k] < 0) continue; /* (an empty place: its window is there, a tap does nothing) */
+			if (m->control) attack_name(rom, m->cmd[k], name);
+			else name_of(rom, 0xD8CEA0, 7, m->cmd[k], name);
+			if ((b = button(out, &n, max, FF6_HIT_COMMAND, k, w.tx, w.ty, w.w + 2, w.h + 2, name, NULL))) b->grey = m->disabled[k];
+		}
+		for (int j = 0; j < 2 && !m->control; ++j) {
+			name_of(rom, 0xD8CEA0, 7, 0x14 + j, name);
+			button(out, &n, max, j ? FF6_HIT_DEF : FF6_HIT_ROWCMD, -1, ROWDEF_TX(j), ROWDEF_TY, 8, ROWDEF_H + 2, name, NULL);
+		}
+	} else if (page == FF6_PAGE_LIST) {
+		int lm = m->menu == FF6_MENU_ESPER ? FF6_MENU_MAGIC : m->menu;
+		for (int l = 0; l < FF6_LIST_LINES; ++l) {
+			for (int c = 0; c < v->listCols; ++c) {
+				int i = list_at(v, l, c);
+				if (i < 0) continue;
+				bool esper = i == FF6_ESPER;
+				Win w = esper ? (Win) { 0, LIST_TY(l), 38, 1 } : list_box(v, l, c);
+				if (esper || v->listId[i] != 0xFF) {
+					list_name(rom, lm, esper, esper ? v->esperId : v->listId[i], name);
+					if ((b = button(out, &n, max, FF6_HIT_ROW, i, w.tx, w.ty, w.w + 2, w.h + 2, name, NULL))) b->grey = esper ? v->esperOff : v->listOff[i];
+				}
+				if (esper) break;
+			}
+		}
+		if (v->listTop > 0) button(out, &n, max, FF6_HIT_UP, -1, ROW_TX(0), ROW_TY, 8, 7, NULL, "(up)");
+		if (v->listTop + FF6_LIST_LINES < v->nLines) button(out, &n, max, FF6_HIT_DOWN, -1, ROW_TX(1), ROW_TY, 8, 7, NULL, "(down)");
+		button(out, &n, max, FF6_HIT_BACK, -1, ROW_TX(4), ROW_TY, 8, 7, kBack, NULL);
+	} else if (page == FF6_PAGE_BLITZ) {
+		for (int i = 0, k = 0; k < 8; ++k) {
+			if (!(v->blitzKnown >> k & 1)) continue;
+			name_of(rom, 0xE6F7B9, 10, 0x5D - 0x51 + k, name);
+			button(out, &n, max, FF6_HIT_ROW, k, BLITZ_TX(i), BLITZ_TY(i), 20, 4, name, NULL);
+			++i;
+		}
+		button(out, &n, max, FF6_HIT_BACK, -1, BACK_TX, BACK_TY, 8, 6, kBack, NULL);
+	} else if (page == FF6_PAGE_BUSHIDO) {
+		for (int k = 0; k < v->bushidoKnown; ++k) {
+			name_of(rom, 0xCF3C40, 12, k, name);
+			button(out, &n, max, FF6_HIT_ROW, k, LIST_TX(k), LIST2_TY(k), 20, 3, name, NULL);
+		}
+		button(out, &n, max, FF6_HIT_BACK, -1, BACK_TX, BACK_TY, 8, 6, kBack, NULL);
+	} else if (page == FF6_PAGE_TARGET) {
+		for (int i = 0; i < v->nEnemies; ++i) {
+			name_of(rom, 0xCFC050, 10, m->monType[v->enemy[i]], name);
+			button(out, &n, max, FF6_HIT_ENEMY, v->enemy[i], GRID_TX(i), GRID_TY(i), 20, 5, name, NULL);
+		}
+		for (int s = 0; s < 4; ++s) {
+			if (v->f[s].here) button(out, &n, max, FF6_HIT_PARTY, s, ROW_TX(s), ROW_TY, 8, 7, v->f[s].name, NULL);
+		}
+		button(out, &n, max, FF6_HIT_BACK, -1, ROW_TX(4), ROW_TY, 8, 7, kBack, NULL);
+	}
+	/* the game's hand: on the buttons the page's hands point at (as drawn) */
+	static uint32_t scratch[FF6_BATTLE_W * FF6_BATTLE_H];
+	ff6_battle_draw(rom, v, scratch);
+	int xy[16], nh = ff6_battle_hands(xy, 8);
+	for (int k = 0; k < nh; ++k) {
+		for (int i = 0; i < n; ++i) {
+			int hx = xy[2 * k] + 24, hy = xy[2 * k + 1] + 4;
+			if (hx >= out[i].x && hx < out[i].x + out[i].w && hy >= out[i].y && hy < out[i].y + out[i].h) out[i].hand = true;
+		}
+	}
+	return n;
+}

@@ -112,8 +112,6 @@ int ff6_list_keys(const Ff6Battle* b, int index, uint32_t keys[3]);
 typedef struct Ff6Rom Ff6Rom;
 int ff6_blitz_keys(const Ff6Rom* rom, int k, uint32_t keys[11]);
 
-#endif
-
 /* ---- FF6-5: the party screen, drawn by RetroDS from the game's data and
  * art: the main menu's party window and its Time and Steps / Gp windows,
  * in the player's window style and colours, the game's portraits, font and
@@ -234,4 +232,54 @@ int ff6_battle_hands(int* xy, int max);
 #define FF6_STRIP_H 64
 void ff6_strip_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out);
 
+/* ---- FF6-2, FF6-3: a battle's page through a play session, frame by
+ * frame: what the app (game_ff6.c) and the harness both run, so the checks
+ * test the app's own logic */
+typedef struct {
+	Ff6BattleView view;   /* the game as it is now */
+	Ff6BattleView drawn;  /* the page as last drawn */
+	bool valid;           /* drawn holds a page (not as a battle starts) */
+	int waitFrames;       /* how long nobody's menu has been up */
+	int listFrames;       /* how long one of the game's own windows has (Slot...) */
+	int listTop, listSeen, listMenu; /* the list page's first line (ff6_list_follow) */
+	int blitzWant, bushidoWant;      /* the Blitz being entered, the SwdTech waited for (-1) */
+	/* the presses a tap makes, played one at a time as a player's (down 3
+	 * frames, up 9; 0: a pause) */
+	uint32_t queue[16];
+	int queued, queueAt, pressFrame;
+} Ff6Play;
 
+void ff6_play_reset(Ff6Play* p);
+/* not in battle: nothing drawn */
+void ff6_play_idle(Ff6Play* p);
+/* after a frame of battle: the game read; true when the page was drawn
+ * again into px (FF6_BATTLE_W x FF6_BATTLE_H) */
+bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px);
+/* RetroDS's page is the one to show (else one of the game's own windows is
+ * open, Slot's reels: the game's picture's strip, moved over) */
+bool ff6_play_drawn(const Ff6Play* p);
+/* a tap's presses are still playing */
+bool ff6_play_busy(const Ff6Play* p);
+/* FF6-3: a tap at x, y of the page as drawn (its pixels): the menu's cursor
+ * written (emu_apply, the game's list), the presses queued. Returns what
+ * was hit (FF6_HIT_*; arg its) */
+int ff6_play_tap(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int* arg);
+/* the keys for the next frame: the queued presses while they play (the
+ * player's own held back meanwhile) */
+uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys);
+
+/* The page as text: every button a page shows (what a tap on it is, where,
+ * its label in ASCII, greyed, the game's hand on it) */
+typedef struct {
+	int hit, arg;       /* FF6_HIT_* and its arg */
+	int x, y, w, h;     /* on the page (pixels) */
+	char label[24];
+	bool grey, hand;
+} Ff6Button;
+int ff6_page_buttons(const Ff6Rom* rom, const Ff6BattleView* v, Ff6Button* out, int max);
+const char* ff6_page_name(int page);
+const char* ff6_hit_name(int hit);
+/* the game's text codes as ASCII (icons: *) */
+void ff6_ascii(const char* in, char* out, int max);
+
+#endif

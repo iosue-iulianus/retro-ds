@@ -37,6 +37,18 @@
  *   ff6 menu NAME          FF6-5: the party screen RetroDS draws (src/ff6.c),
  *                          from A's RAM and the ROM: NAME.png, 256 x 224
  *   ff6 battlepic NAME     FF6-2: the battle screen RetroDS draws, NAME.png
+ *   ff6 page               the battle page as the app's play session shows it
+ *                          (src/ff6.c's Ff6Play, run after every frame from
+ *                          the first of these commands on), as text: which
+ *                          page, every button (what a tap on it is, its
+ *                          label, greyed, the game's hand), the party; and
+ *                          the game's own menu state beside it
+ *   ff6 touch WHAT [N]     FF6-3: a tap as the app's, on a button of the page
+ *                          as drawn (command K, enemy N, party S, row I,
+ *                          esper, back, status, rowcmd, def, up, down) or at
+ *                          `xy X Y`; then frames until its presses have played
+ *   ff6 trace N [KEYS]     N frames (KEYS held), a line each: the game's menu
+ *                          queue ($7BC2...) and the page shown
  *   cheat CODE|off         give the core a cheat code as the app does
  *                          (emu_cheats_add: "06c64c=d0?80"); off: none
  *   sram OFFSET VAL        write a byte of the battery save's memory (hex), as
@@ -695,8 +707,34 @@ static void ra_cmd(Emu* e, const char* romPath, const char* line, const char* su
 	}
 }
 
+/* Final Fantasy VI: the battle page's play session (src/ff6.c's Ff6Play),
+ * run on A after every frame once an `ff6` command has asked for it, as
+ * the app runs it: its queued presses instead of the script's keys while
+ * they play */
+static Ff6Play f6play;
+static Ff6Rom* f6rom;
+static bool f6on;
+static unsigned long f6ticked = ~0ul; /* the frame the session last read */
+static uint32_t f6px[FF6_BATTLE_W * FF6_BATTLE_H];
+static long f6draws;
+
+static void f6_tick(Emu* e) {
+	if (e->frames == f6ticked) return;
+	f6ticked = e->frames;
+	if (ff6_part(e) == FF6_BATTLE) f6draws += ff6_play_tick(&f6play, e, f6rom, f6px);
+	else ff6_play_idle(&f6play);
+}
+
+static void f6_start(Emu* e, const char* romPath) {
+	if (!f6rom) f6rom = ff6_rom_load(romPath);
+	if (!f6on) ff6_play_reset(&f6play), f6on = true;
+	f6_tick(e);
+}
+
 static void frame(Emu* e, uint32_t keys) {
+	if (f6on && e == &inst[0]) keys = ff6_play_keys(&f6play, e, keys);
 	emu_frame(e, keys);
+	if (f6on && e == &inst[0]) f6_tick(e);
 	if (altTrack && alt && e == &inst[0]) alt_update(e);
 	if (raClient && e == raEmu) rc_client_do_frame(raClient);
 }
@@ -1327,6 +1365,75 @@ int main(int argc, char** argv) {
 				printf("ff6 swd %d: after %d frames\n", want, waited);
 				for (int i = 0; i < 3; ++i) frame(e, K_A);
 				for (int i = 0; i < 9; ++i) frame(e, 0);
+			} else if (!strcmp(s1, "page")) {
+				/* the page as the play session shows it, as text, beside
+				 * what the game's memory says */
+				f6_start(e, rom);
+				const Ff6BattleView* v = &f6play.drawn;
+				uint8_t q[10];
+				for (int k = 0; k < 10; ++k) q[k] = emu_read8(e, 0x7E7BC2 + (uint32_t) k);
+				printf("ff6 page: %s; game: part %s, menu %02X %02X %02X %02X, open %d, closing %d, slot %d\n",
+				       !f6play.valid ? "none (the logo)" : !ff6_play_drawn(&f6play) ? "the game's own windows" : ff6_page_name(ff6_battle_page(v)),
+				       ff6_part_name(ff6_part(e)), q[0], q[1], q[2], q[3], q[8], q[9], emu_read8(e, 0x7E62CA));
+				if (f6play.valid && ff6_play_drawn(&f6play)) {
+					static Ff6Button btn[64];
+					int n = ff6_page_buttons(f6rom, v, btn, 64);
+					for (int k = 0; k < n; ++k) {
+						int arg = -1, hit = ff6_battle_hit(v, btn[k].x + btn[k].w / 2, btn[k].y + btn[k].h / 2, &arg);
+						printf("ff6 button: %s %d \"%s\" at %d,%d %dx%d%s%s%s\n", ff6_hit_name(btn[k].hit), btn[k].arg, btn[k].label, btn[k].x, btn[k].y,
+						       btn[k].w, btn[k].h, btn[k].grey ? " grey" : "", btn[k].hand ? " hand" : "",
+						       hit == btn[k].hit && arg == btn[k].arg ? "" : " MISHIT");
+					}
+					char nm[16];
+					for (int k = 0; k < 4; ++k) {
+						const Ff6Fighter* f = &v->f[k];
+						if (!f->here) continue;
+						ff6_ascii(f->name, nm, sizeof nm);
+						printf("ff6 fighter: %d \"%s\" hp %d/%d mp %d/%d atb %d portrait %d status %d%s\n", k, nm, f->hp, f->hpMax, f->mp, f->mpMax, f->atb,
+						       f->portrait, f->status, v->menu.open && v->menu.slot == k ? " turn" : "");
+					}
+				}
+			} else if (!strcmp(s1, "touch")) {
+				/* FF6-3: a tap as the app's: on a button of the page as drawn
+				 * (command K, enemy N, party S, row I, esper, back, status,
+				 * rowcmd, def, up, down) or at xy X Y of the page; then frames
+				 * until its presses have played */
+				f6_start(e, rom);
+				int x = -1, y = -1;
+				if (!strcmp(s2, "xy")) {
+					x = atoi(s3), y = atoi(s4);
+				} else {
+					static Ff6Button btn[64];
+					int n = ff6_page_buttons(f6rom, &f6play.drawn, btn, 64);
+					int want = !strcmp(s2, "esper") ? FF6_ESPER : *s3 ? atoi(s3) : -1;
+					const char* kind = !strcmp(s2, "esper") ? "row" : s2;
+					for (int k = 0; k < n && x < 0; ++k)
+						if (!strcmp(ff6_hit_name(btn[k].hit), kind) && (btn[k].arg == want || want < 0)) x = btn[k].x + btn[k].w / 2, y = btn[k].y + btn[k].h / 2;
+				}
+				if (x < 0) {
+					printf("ff6 touch %s %s: not on the page\n", s2, s3);
+				} else {
+					int arg = -1, hit = ff6_play_tap(&f6play, e, f6rom, x, y, &arg), waited = 0;
+					bool busy = ff6_play_busy(&f6play) || f6play.bushidoWant >= 0;
+					while ((ff6_play_busy(&f6play) || f6play.bushidoWant >= 0) && waited < 3000) frame(e, 0), ++waited;
+					printf("ff6 touch %s %s: at %d,%d hit %s %d, %s, %d frames\n", s2, s3, x, y, ff6_hit_name(hit), arg, busy ? "taken" : "nothing", waited);
+				}
+			} else if (!strcmp(s1, "trace")) {
+				/* N frames (KEYS held), a line each: the game's menu queue and
+				 * the page the session shows */
+				f6_start(e, rom);
+				uint32_t k = *s3 ? parse_keys(s3) : 0;
+				for (int i = atoi(s2); i > 0; --i) {
+					frame(e, k);
+					uint8_t q[10];
+					for (int j = 0; j < 10; ++j) q[j] = emu_read8(e, 0x7E7BC2 + (uint32_t) j);
+					bool list = f6play.valid && ff6_play_drawn(&f6play) && ff6_battle_page(&f6play.drawn) == FF6_PAGE_LIST;
+					printf("ff6 trace: menu %02X %02X %02X open %d closing %d slot %d | page %s", q[0], q[1], q[2], q[8], q[9], emu_read8(e, 0x7E62CA) & 3,
+					       !f6play.valid ? "none" : !ff6_play_drawn(&f6play) ? "game" : ff6_page_name(ff6_battle_page(&f6play.drawn)));
+					if (list) printf(" %02X", f6play.drawn.menu.menu);
+					if (f6play.valid) printf(" slot %d", f6play.drawn.menu.slot);
+					printf("\n");
+				}
 			} else if (!strcmp(s1, "list")) {
 				Ff6BattleView v;
 				ff6_battle_view(e, &v);
@@ -1381,6 +1488,8 @@ int main(int argc, char** argv) {
 			out_path(path, sizeof path, s1, ".state");
 			bool ok = cmd[0] == 's' ? emu_state_save_file(e, path) : emu_state_load_file(e, path);
 			printf("%s %s: %s\n", cmd, path, ok ? "ok" : "FAILED");
+			/* (Final Fantasy VI's page session starts again from a loaded state) */
+			if (cmd[0] == 'l' && f6on && e == &inst[0]) ff6_play_reset(&f6play), f6ticked = ~0ul, f6_tick(e);
 		} else if (!strcmp(cmd, "peek")) {
 			unsigned addr = (unsigned) strtoul(s1, NULL, 16);
 			int len = *s2 ? atoi(s2) : 1;

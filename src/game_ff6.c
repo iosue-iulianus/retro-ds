@@ -12,17 +12,11 @@
 bool f6; /* this game is Final Fantasy VI */
 
 static Ff6Part part = FF6_OTHER;
-static Ff6Battle bat;
-static int listFrames; /* (see ff6_tick) */
 /* the pictures moved over: the battle strip, the whole menu screen */
 static SDL_Texture* stripTex[2];
 static SDL_Texture* menuTex[2];
 static int texW, texH;
 static bool stripDirty, menuDirty;
-
-/* FF6-3: the presses a tap makes, played one at a time as a player's
- * taps (down 3 frames, up 9) */
-static uint32_t queue[16];
 
 /* FF6-5: the party screen RetroDS draws (src/ff6.c), while walking */
 static Ff6Rom* rom6;
@@ -31,9 +25,10 @@ static bool partyValid, partyDirty;
 static uint32_t* partyPx;
 static SDL_Texture* partyTex[2];
 
-/* FF6-2: the battle screen RetroDS draws */
-static Ff6BattleView bview, bviewDrawn;
-static bool bviewValid, bviewDirty;
+/* FF6-2, FF6-3: the battle screen RetroDS draws and its taps (src/ff6.c's
+ * Ff6Play: the page, the list's scroll, the presses a tap makes) */
+static Ff6Play play;
+static bool bviewDirty;
 static uint32_t* battlePx;
 static SDL_Texture* battleTex[2];
 /* FF6-2: the party on the game screen, where the battle windows were */
@@ -41,13 +36,6 @@ static uint32_t* stripPx;
 static SDL_Texture* partyStripTex[2];
 static bool stripPxDirty, stripValid;
 static Ff6BattleView stripDrawn;
-static int waitFrames;
-static int queued, queueAt, pressFrame;
-/* FF6-3: the list page's first row shown, and the game's cursor's row
- * when it was last seen (the page follows the pad's cursor) */
-static int listTop, listSeen = -2, listMenu;
-/* FF6-3: the Blitz being entered, the SwdTech waited for (-1 none) */
-static int blitzWant = -1, bushidoWant = -1;
 
 void ff6_open(const char* rom, const char* code) {
 	f6 = ff6_is(code);
@@ -55,14 +43,10 @@ void ff6_open(const char* rom, const char* code) {
 	if (f6 && !partyPx) partyPx = malloc(sizeof(uint32_t) * FF6_PIC_W * FF6_PIC_H);
 	if (f6 && !battlePx) battlePx = malloc(sizeof(uint32_t) * FF6_BATTLE_W * FF6_BATTLE_H);
 	if (f6 && !stripPx) stripPx = malloc(sizeof(uint32_t) * FF6_STRIP_W * FF6_STRIP_H);
-	bviewValid = stripValid = false;
-	waitFrames = 0;
+	ff6_play_reset(&play);
+	stripValid = false;
 	partyValid = false;
 	part = FF6_OTHER;
-	queued = queueAt = pressFrame = 0;
-	listTop = 0, listSeen = -2, listMenu = 0;
-	listFrames = 0;
-	memset(&bat, 0, sizeof(bat));
 	if (f6) fprintf(stderr, "ff6: Final Fantasy VI (FF6-1 to 5)\n");
 }
 
@@ -81,7 +65,7 @@ void ff6_free(void) {
 	free(battlePx), battlePx = NULL;
 	free_tex(partyStripTex);
 	free(stripPx), stripPx = NULL;
-	bviewValid = false;
+	ff6_play_reset(&play);
 	partyValid = false;
 	free_tex(stripTex);
 	free_tex(menuTex);
@@ -105,41 +89,18 @@ void ff6_textures(void) {
 void ff6_tick(void) {
 	if (!f6 || !emu.fb) return;
 	part = ff6_part(&emu);
-	if (part == FF6_BATTLE) ff6_battle(&emu, &bat);
-	else bat.open = false;
-	/* how long one of the game's lists has been open: the menu passes
-	 * through other states for a frame (10, 04, 0D: after a target, as a
-	 * list opens), which aren't lists */
-	listFrames = bat.open && bat.menu > FF6_MENU_COMMANDS && bat.menu != FF6_MENU_TARGET && !ff6_list_menu(bat.menu) && bat.menu != FF6_MENU_BLITZ && bat.menu != FF6_MENU_BUSHIDO && !ff6_command_menu(bat.menu) ? listFrames + 1 : 0;
-	if (!bat.open || bat.menu != FF6_MENU_BUSHIDO) bushidoWant = -1;
 	/* FF6-2: the battle screen, drawn again when anything on it changes */
 	if (part == FF6_BATTLE && rom6 && battlePx) {
-		ff6_battle_view(&emu, &bview);
-		/* the list page's first line (ff6_list_follow) */
-		ff6_list_follow(&bview, &listTop, &listSeen, &listMenu);
-		bview.blitzWant = queued > queueAt && bat.menu == FF6_MENU_BLITZ ? blitzWant : -1;
-		bview.bushidoWant = bushidoWant;
-	}
-	if (part == FF6_BATTLE && rom6 && battlePx && bview.ready) {
-		/* the waiting page only once nobody's turn has been up for 20
-		 * frames (between turns the menu closes for a few), the last page
-		 * kept till then */
-		waitFrames = ff6_battle_page(&bview) == FF6_PAGE_WAIT ? waitFrames + 1 : 0;
-		bool hold = waitFrames && waitFrames < 20 && bviewValid && ff6_battle_page(&bviewDrawn) != FF6_PAGE_WAIT;
-		/* (and while one of the game's windows opens or closes, $7BC2 01 for
-		 * a few frames: the esper's over Magic, Row's: the page stays) */
-		if (bview.menu.open && bview.menu.menu == 0x01 && bviewValid && ff6_battle_page(&bviewDrawn) != FF6_PAGE_WAIT) hold = true;
-		if (!hold && (!bviewValid || memcmp(&bview, &bviewDrawn, sizeof(bview)))) {
-			ff6_battle_draw(rom6, &bview, battlePx);
-			bviewDrawn = bview, bviewValid = bviewDirty = true;
-		}
+		if (ff6_play_tick(&play, &emu, rom6, battlePx)) bviewDirty = true;
 		/* the party on the game screen: as it is */
-		if (stripPx && (!stripValid || memcmp(&bview, &stripDrawn, sizeof(bview)))) {
-			ff6_strip_draw(rom6, &bview, stripPx);
-			stripDrawn = bview, stripValid = stripPxDirty = true;
+		if (play.valid && stripPx && (!stripValid || memcmp(&play.view, &stripDrawn, sizeof(stripDrawn)))) {
+			ff6_strip_draw(rom6, &play.view, stripPx);
+			stripDrawn = play.view, stripValid = stripPxDirty = true;
 		}
+		if (!play.valid) stripValid = false;
 	} else {
-		bviewValid = stripValid = false;
+		ff6_play_idle(&play);
+		stripValid = false;
 	}
 	/* FF6-5: the party, drawn again when anything it shows has changed */
 	if ((part == FF6_FIELD || part == FF6_WORLD) && rom6 && partyPx) {
@@ -157,12 +118,9 @@ void ff6_tick(void) {
 }
 
 /* FF6-2: the battle screen RetroDS draws, but while one of the game's own
- * lists is open (Magic, Item...: not drawn yet, the game's windows moved
- * over instead) */
+ * windows is open (Slot's reels: the game's windows moved over instead) */
 static bool battle_drawn(void) {
-	/* ($7BC2: 00 closed, 01 opening, 05 the command list, 38 choosing a
-	 * target; the lists above 05: Magic 0E...) */
-	return bviewValid && listFrames < 4;
+	return ff6_play_drawn(&play);
 }
 
 /* FF6-2: the battle windows are the second screen's */
@@ -270,7 +228,7 @@ void draw_ff6(int s) {
 		ui_image_part(s, partyTex, (SDL_Rect) { 0, 0, FF6_PIC_W, FF6_PIC_H }, place(s, FF6_PIC_W, FF6_PIC_H));
 		return;
 	}
-	if (battle_shown() && !bviewValid) {
+	if (battle_shown() && !play.valid) {
 		/* (the battle starting: nothing to show yet) */
 		draw_logo_at(s, 0);
 		return;
@@ -300,92 +258,16 @@ void draw_ff6(int s) {
 	}
 }
 
-/* FF6-3: the writes for a tap (the menu's cursor where the tap was),
- * then A as the player's: the game chooses as from its own pad */
-static void choose_keys(const char* what, const Write* w, int n, const uint32_t* keys, int nKeys) {
-	if (n < 0) return;
-	if (n > 0) {
-		int nOk;
-		const WriteRange* ok = ff6_write_ranges(&nOk);
-		char label[96];
-		snprintf(label, sizeof label, "(frame %llu) %s", (unsigned long long) frameCount, what);
-		if (emu_apply(&emu, label, w, n, ok, nOk) != n) return;
-	}
-	for (int i = 0; i < nKeys && i < 16; ++i) queue[i] = keys[i];
-	queued = nKeys, queueAt = 0, pressFrame = 0;
-	fprintf(stderr, "ff6: %s: %d presses\n", what, nKeys);
-}
-
-static void choose(const char* what, const Write* w, int n) {
-	static const uint32_t a[1] = { K_A };
-	choose_keys(what, w, n, a, 1);
-}
-
-static void press(const char* what, uint32_t key) {
-	queue[0] = key, queued = 1, queueAt = 0, pressFrame = 0;
-	fprintf(stderr, "ff6: %s\n", what);
-}
-
 /* FF6-3: a tap on the drawn battle screen (on the moved windows, the
- * stopgap while a list not drawn yet is open: the pad's) */
+ * stopgap while one of the game's own is open: Slot's reels, a tap is A) */
 int ff6_touch(const Pointer* p) {
 	if (!battle_shown() || p->screen == game_screen()) return 0;
 	if (p->kind != 1) return 1;
-	if (queued > queueAt) return 1; /* (the last tap's press still playing) */
-	if (!bviewValid) return 1;
-	if (!battle_drawn()) {
-		/* the moved windows: Slot's reels, a tap stops one (A) */
-		if (bat.open && bat.menu == FF6_MENU_SLOT) press("Slot: A", K_A);
-		return 1;
-	}
 	SDL_Rect d = place(p->screen, FF6_BATTLE_W, FF6_BATTLE_H);
-	if (p->x < d.x || p->y < d.y || p->x >= d.x + d.w || p->y >= d.y + d.h) return 1;
-	int bx = (p->x - d.x) * FF6_BATTLE_W / d.w, by = (p->y - d.y) * FF6_BATTLE_H / d.h;
-	int arg, hit = ff6_battle_hit(&bviewDrawn, bx, by, &arg); /* (what's on the screen) */
-	Write w[4];
-	char what[64];
-	if (hit == FF6_HIT_COMMAND) {
-		snprintf(what, sizeof what, "command %d (%d)", arg, bat.cmd[arg & 3]);
-		choose(what, w, ff6_command_writes(&bat, arg, w));
-	} else if ((hit == FF6_HIT_ROWCMD || hit == FF6_HIT_DEF) && bat.open && (bat.menu == FF6_MENU_COMMANDS || bat.menu == FF6_MENU_ROW || bat.menu == FF6_MENU_DEF)) {
-		/* Row / Def.: the pad's Left / Right (L / R with the short command
-		 * set) opens its window, A takes it; already open: A */
-		bool row = hit == FF6_HIT_ROWCMD;
-		uint32_t keys[3];
-		int nk = 0;
-		if (bat.menu == (row ? FF6_MENU_ROW : FF6_MENU_DEF)) keys[nk++] = K_A;
-		else if (bat.menu == FF6_MENU_COMMANDS) keys[nk++] = row ? (bat.shortSet ? K_L : K_LEFT) : (bat.shortSet ? K_R : K_RIGHT), keys[nk++] = 0, keys[nk++] = K_A;
-		if (nk) choose_keys(row ? "Row" : "Def.", w, 0, keys, nk);
-	} else if (hit == FF6_HIT_STATUS && bat.open && bat.menu == FF6_MENU_COMMANDS) {
-		press("whose turn it is: X (the next character ready)", K_X);
-	} else if (hit == FF6_HIT_BACK && bat.open) {
-		press("Back: B", K_B);
-	} else if ((hit == FF6_HIT_ENEMY || hit == FF6_HIT_PARTY) && bat.open && bat.menu == FF6_MENU_TARGET) {
-		int want = hit == FF6_HIT_ENEMY ? 4 + arg : arg;
-		snprintf(what, sizeof what, "target %d", want);
-		choose(what, w, ff6_target_writes(&bat, want, w));
-	} else if (hit == FF6_HIT_ROW && bat.open && bat.menu == FF6_MENU_BLITZ) {
-		/* the Blitz's code, pressed as the player would, A last */
-		uint32_t keys[11];
-		int nk = ff6_blitz_keys(rom6, arg, keys);
-		snprintf(what, sizeof what, "Blitz %d", arg);
-		if (nk > 0) blitzWant = arg, choose_keys(what, w, 0, keys, nk);
-	} else if (hit == FF6_HIT_ROW && bat.open && bat.menu == FF6_MENU_BUSHIDO) {
-		/* A when the bar comes to its level (ff6_keys) */
-		bushidoWant = arg;
-		fprintf(stderr, "ff6: SwdTech %d: waiting for the bar\n", arg);
-	} else if (hit == FF6_HIT_ROW && (arg == FF6_ESPER || arg < bviewDrawn.nList)) {
-		/* a place in the list (or the esper): its cursor, then the keys */
-		bool esper = arg == FF6_ESPER, off = esper ? bviewDrawn.esperOff : bviewDrawn.listOff[arg];
-		snprintf(what, sizeof what, "list row %d (%d)", arg, esper ? bviewDrawn.esperId : bviewDrawn.listId[arg]);
-		uint32_t keys[3];
-		int nk = ff6_list_keys(&bat, arg, keys);
-		if (!off) choose_keys(what, w, ff6_list_writes(&bat, arg, w), keys, nk);
-	} else if (hit == FF6_HIT_UP || hit == FF6_HIT_DOWN) {
-		listTop += hit == FF6_HIT_UP ? -FF6_LIST_LINES : FF6_LIST_LINES;
-		if (listTop > bviewDrawn.nLines - FF6_LIST_LINES) listTop = bviewDrawn.nLines - FF6_LIST_LINES;
-		if (listTop < 0) listTop = 0;
-	}
+	bool inside = p->x >= d.x && p->y >= d.y && p->x < d.x + d.w && p->y < d.y + d.h;
+	if (battle_drawn() && !inside) return 1;
+	int bx = inside ? (p->x - d.x) * FF6_BATTLE_W / d.w : 0, by = inside ? (p->y - d.y) * FF6_BATTLE_H / d.h : 0;
+	ff6_play_tap(&play, &emu, rom6, bx, by, NULL);
 	return 1;
 }
 
@@ -393,19 +275,5 @@ int ff6_touch(const Pointer* p) {
  * (the player's own buttons held back meanwhile) */
 uint32_t ff6_keys(uint32_t keys) {
 	if (!f6) return keys;
-	if (queueAt >= queued && bushidoWant >= 0 && bat.open && bat.menu == FF6_MENU_BUSHIDO) {
-		/* FF6-3: SwdTech: A on the bar's level (32 a level; not in its last
-		 * steps, so the press's frames stay on it) */
-		int bar = emu_read8(&emu, 0x7E7B82);
-		if ((bar >> 5) == bushidoWant && (bar & 31) < 28) {
-			fprintf(stderr, "ff6: SwdTech %d: the bar's there: A\n", bushidoWant);
-			queue[0] = K_A, queued = 1, queueAt = 0, pressFrame = 0;
-			bushidoWant = -1;
-		}
-		return 0; /* (the player's own buttons wait meanwhile) */
-	}
-	if (queueAt >= queued) return keys;
-	uint32_t k = pressFrame < 3 ? queue[queueAt] : 0;
-	if (++pressFrame >= 12) pressFrame = 0, ++queueAt;
-	return k;
+	return ff6_play_keys(&play, &emu, keys);
 }
