@@ -295,6 +295,10 @@ msgstr ""
 msgid "A: the one lit above. Y: all games. X: undo this game's value"
 msgstr ""
 
+#: src/sgdb_ui.c:471 src/sgdb_ui.c:502
+msgid "A: try again."
+msgstr ""
+
 #: src/ra.c:790
 msgid "ACHIEVEMENT UNLOCKED"
 msgstr ""
@@ -403,7 +407,7 @@ msgstr ""
 msgid "Art and logos from steamgriddb.com on the game list, downloaded with your own API key. Y on the game list picks a game's art."
 msgstr ""
 
-#: src/sgdb_ui.c:506
+#: src/sgdb_ui.c:517
 msgid "Art from SteamGridDB (steamgriddb.com), by its contributors."
 msgstr ""
 
@@ -419,7 +423,7 @@ msgstr ""
 msgid "As fast as it goes"
 msgstr ""
 
-#: src/sgdb_ui.c:428
+#: src/sgdb_ui.c:433
 #, c-format
 msgid "As in Settings (%s)"
 msgstr ""
@@ -541,7 +545,7 @@ msgstr ""
 msgid "Buttons mapped"
 msgstr ""
 
-#: src/sgdb_ui.c:503
+#: src/sgdb_ui.c:514
 #, c-format
 msgid "By %s, from SteamGridDB (steamgriddb.com)"
 msgstr ""
@@ -618,7 +622,7 @@ msgstr ""
 msgid "Choose save folder"
 msgstr ""
 
-#: src/sgdb_ui.c:467
+#: src/sgdb_ui.c:475
 msgid "Choose the game: its art is looked up again."
 msgstr ""
 
@@ -712,7 +716,7 @@ msgstr ""
 msgid "Couldn't delete it"
 msgstr ""
 
-#: src/sgdb.c:756
+#: src/sgdb.c:791
 msgid "Couldn't download the picture from SteamGridDB."
 msgstr ""
 
@@ -848,7 +852,7 @@ msgstr ""
 msgid "Downloading %s: %s"
 msgstr ""
 
-#: src/sgdb_ui.c:501
+#: src/sgdb_ui.c:512
 msgid "Downloading..."
 msgstr ""
 
@@ -945,7 +949,7 @@ msgstr ""
 msgid "Follows how you hold the phone, and Android's own rotation lock."
 msgstr ""
 
-#: src/sgdb_ui.c:436
+#: src/sgdb_ui.c:441
 msgid "For this game only. As in Settings follows Settings > Games."
 msgstr ""
 
@@ -1033,7 +1037,7 @@ msgstr ""
 msgid "Held upright: the two screens one above the other. Either way up."
 msgstr ""
 
-#: src/sgdb_ui.c:401
+#: src/sgdb_ui.c:406
 msgid "Heroes"
 msgstr ""
 
@@ -1118,7 +1122,7 @@ msgstr ""
 msgid "In the grid view, each game's tile is its art with its logo where Logo position puts it."
 msgstr ""
 
-#: src/sgdb_ui.c:457 src/sgdb_ui.c:461 src/sgdb_ui.c:484 src/sgdb_ui.c:488
+#: src/sgdb_ui.c:462 src/sgdb_ui.c:466 src/sgdb_ui.c:492 src/sgdb_ui.c:496
 msgid "In use"
 msgstr ""
 
@@ -1225,7 +1229,7 @@ msgstr ""
 msgid "Later"
 msgstr ""
 
-#: src/sgdb_ui.c:401
+#: src/sgdb_ui.c:406
 msgid "Layout"
 msgstr ""
 
@@ -1318,7 +1322,7 @@ msgstr ""
 msgid "Logo size"
 msgstr ""
 
-#: src/sgdb_ui.c:401
+#: src/sgdb_ui.c:406
 msgid "Logos"
 msgstr ""
 
@@ -1334,7 +1338,7 @@ msgstr ""
 msgid "Looking for the game on SteamGridDB..."
 msgstr ""
 
-#: src/sgdb_ui.c:492
+#: src/sgdb_ui.c:500
 msgid "Looking on SteamGridDB..."
 msgstr ""
 
@@ -1431,7 +1435,7 @@ msgstr ""
 msgid "No answer from SteamGridDB: is the device online?"
 msgstr ""
 
-#: src/sgdb_ui.c:477
+#: src/sgdb_ui.c:485
 msgid "No art"
 msgstr ""
 
@@ -1463,11 +1467,11 @@ msgstr ""
 msgid "No games found"
 msgstr ""
 
-#: src/sgdb_ui.c:494
+#: src/sgdb_ui.c:505
 msgid "No heroes for this game on SteamGridDB."
 msgstr ""
 
-#: src/sgdb_ui.c:494
+#: src/sgdb_ui.c:505
 msgid "No logos for this game on SteamGridDB."
 msgstr ""
 
@@ -1499,11 +1503,11 @@ msgstr ""
 msgid "Not in the folder any more: it's left out"
 msgstr ""
 
-#: src/sgdb_ui.c:393
+#: src/sgdb_ui.c:398
 msgid "Not matched on SteamGridDB yet"
 msgstr ""
 
-#: src/sgdb_ui.c:491
+#: src/sgdb_ui.c:499
 msgid "Not matched on SteamGridDB: find the game on the Search tab."
 msgstr ""
 
@@ -1519,7 +1523,7 @@ msgstr ""
 msgid "Nothing"
 msgstr ""
 
-#: src/sgdb_ui.c:466
+#: src/sgdb_ui.c:474
 msgid "Nothing found by that name."
 msgstr ""
 
@@ -2186,7 +2190,7 @@ msgstr ""
 msgid "Sea"
 msgstr ""
 
-#: src/sgdb_ui.c:401
+#: src/sgdb_ui.c:406
 msgid "Search"
 msgstr ""
 
@@ -2194,16 +2198,16 @@ msgstr ""
 msgid "Search SteamGridDB"
 msgstr ""
 
-#: src/sgdb_ui.c:447
+#: src/sgdb_ui.c:452
 msgid "Search SteamGridDB..."
 msgstr ""
 
-#: src/sgdb_ui.c:446
+#: src/sgdb_ui.c:451
 #, c-format
 msgid "Search: %s"
 msgstr ""
 
-#: src/sgdb_ui.c:464
+#: src/sgdb_ui.c:469
 msgid "Searching..."
 msgstr ""
 
@@ -2534,7 +2538,7 @@ msgstr ""
 msgid "SteamGridDB didn't accept the API key."
 msgstr ""
 
-#: src/sgdb_ui.c:493
+#: src/sgdb_ui.c:502
 msgid "SteamGridDB didn't answer."
 msgstr ""
 
@@ -2542,7 +2546,11 @@ msgstr ""
 msgid "SteamGridDB key"
 msgstr ""
 
-#: src/sgdb_ui.c:392
+#: src/sgdb.c:722
+msgid "SteamGridDB's answer couldn't be read."
+msgstr ""
+
+#: src/sgdb_ui.c:397
 #, c-format
 msgid "SteamGridDB: %s"
 msgstr ""
@@ -2731,7 +2739,7 @@ msgstr ""
 msgid "The patches aren't as the game started: restart it to play with them (or they're used from the next start)"
 msgstr ""
 
-#: src/sgdb.c:779
+#: src/sgdb.c:814
 msgid "The picture from SteamGridDB can't be read."
 msgstr ""
 
@@ -2755,11 +2763,11 @@ msgstr ""
 msgid "the right shoulder button"
 msgstr ""
 
-#: src/sgdb_ui.c:477
+#: src/sgdb_ui.c:485
 msgid "The ROM's logo"
 msgstr ""
 
-#: src/sgdb_ui.c:465
+#: src/sgdb_ui.c:471
 msgid "The search didn't work."
 msgstr ""
 
@@ -2864,7 +2872,7 @@ msgstr ""
 msgid "Turns this ROM into another official release: %s"
 msgstr ""
 
-#: src/sgdb_ui.c:463
+#: src/sgdb_ui.c:468
 msgid "Type the name, then Enter (Escape: never mind)."
 msgstr ""
 
@@ -3094,7 +3102,7 @@ msgstr ""
 msgid "your place is saved"
 msgstr ""
 
-#: src/game.c:2968 src/game.c:3232 src/library.c:2441 src/sgdb_ui.c:434
+#: src/game.c:2968 src/game.c:3232 src/library.c:2441 src/sgdb_ui.c:439
 msgid "‹"
 msgstr ""
 

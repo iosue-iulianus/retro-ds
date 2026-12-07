@@ -232,7 +232,7 @@ static void activate(int i) {
 		return;
 	}
 	if (P.tab == TAB_SEARCH) {
-		if (i == 0) {
+		if (i == 0) { /* (after a failed search too: its box again) */
 			open_search();
 		} else if (i - 1 < P.nFound) {
 			const SgdbGame* g = &P.found[i - 1];
@@ -246,6 +246,11 @@ static void activate(int i) {
 		return;
 	}
 	int kind = P.tab;
+	if (P.artState[kind] == SGDB_FAILED && P.has) {
+		/* (the list didn't come: asked for again) */
+		sgdb_list(P.code, kind);
+		return;
+	}
 	if (i == 0) sgdb_choose(P.code, kind, -1);
 	else if (i - 1 < P.nArt[kind] && P.art[kind][i - 1].id != P.chosen[kind]) sgdb_choose(P.code, kind, P.art[kind][i - 1].id);
 }
@@ -462,7 +467,10 @@ void sgdb_picker_draw(int scr) {
 		}
 		if (P.typing) status = N_("Type the name, then Enter (Escape: never mind).");
 		else if (P.foundState == SGDB_BUSY) status = N_("Searching...");
-		else if (P.foundState == SGDB_FAILED) status = problem[0] ? problem : N_("The search didn't work.");
+		else if (P.foundState == SGDB_FAILED) {
+			snprintf(line, sizeof(line), "%s %s", problem[0] ? tr(problem) : tr("The search didn't work."), tr("A: try again."));
+			status = line;
+		}
 		else if (P.foundState == SGDB_READY && !P.nFound) status = N_("Nothing found by that name.");
 		else if (P.foundState == SGDB_READY) status = N_("Choose the game: its art is looked up again.");
 	} else {
@@ -490,7 +498,10 @@ void sgdb_picker_draw(int scr) {
 		}
 		if (!has) status = N_("Not matched on SteamGridDB: find the game on the Search tab.");
 		else if (P.artState[kind] == SGDB_BUSY) status = N_("Looking on SteamGridDB...");
-		else if (P.artState[kind] == SGDB_FAILED) status = problem[0] ? problem : N_("SteamGridDB didn't answer.");
+		else if (P.artState[kind] == SGDB_FAILED) {
+			snprintf(line, sizeof(line), "%s %s", problem[0] ? tr(problem) : tr("SteamGridDB didn't answer."), tr("A: try again."));
+			status = line;
+		}
 		else if (P.artState[kind] == SGDB_READY && !P.nArt[kind]) status = kind == SGDB_HEROES ? N_("No heroes for this game on SteamGridDB.") : N_("No logos for this game on SteamGridDB.");
 	}
 	ui_clip(scr, NULL);

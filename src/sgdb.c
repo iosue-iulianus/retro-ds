@@ -684,25 +684,60 @@ static void url_escape(const char* s, char* out, size_t n) {
 	out[o] = 0;
 }
 
+/* An API answer's items (up to max), or -1. Asked a second time, after a
+ * moment, when there was no answer, the server was busy or the answer
+ * couldn't be read (one that can't is logged: its size and start, which
+ * never hold the key); not when the key was refused. */
+static int api_items(const char* path, Item* out, int max) {
+	for (int attempt = 0; attempt < 2; ++attempt) {
+		if (attempt) SDL_Delay(1500);
+		char* body;
+		int code = api_get(path, &body);
+		if (code == 401 || code == 403) return -1;
+		if (code / 100 != 2) continue;
+		int n = js_items(body, out, max);
+		if (n >= 0) {
+			free(body);
+			return n;
+		}
+		/* not the answer expected: SteamGridDB's own error, if it says one */
+		char shown[201];
+		size_t len = strlen(body);
+		snprintf(shown, sizeof(shown), "%.200s", body);
+		for (char* c = shown; *c; ++c)
+			if (*c == '\n' || *c == '\r') *c = ' ';
+		fprintf(stderr, "sgdb: the answer to %s can't be read (%zu bytes): %s\n", path, len, shown);
+		const char* e = strstr(body, "\"errors\"");
+		char said[160] = "";
+		if (e && (e = strchr(e, '[')) && (e = strchr(e, '"'))) {
+			Js j = { e };
+			if (!js_str(&j, said, sizeof(said))) said[0] = 0;
+		}
+		free(body);
+		if (said[0]) {
+			char msg[200];
+			snprintf(msg, sizeof(msg), "SteamGridDB: %s", said);
+			set_problem(msg);
+		} else {
+			set_problem(N_("SteamGridDB's answer couldn't be read."));
+		}
+	}
+	return -1;
+}
+
 static int search(const char* term, Item* out, int max) {
 	char e[800], path[900];
 	url_escape(term, e, sizeof(e));
 	snprintf(path, sizeof(path), "/search/autocomplete/%s", e);
-	char* body;
-	if (api_get(path, &body) / 100 != 2) return -1;
-	int n = js_items(body, out, max);
-	free(body);
-	return n;
+	return api_items(path, out, max);
 }
 
 static int art_list(int kind, int game, Item* out, int max) {
 	char path[300];
 	snprintf(path, sizeof(path), "/%s/game/%d?types=static&nsfw=false&humor=false&epilepsy=false&mimes=%s", kind == SGDB_HEROES ? "heroes" : "logos", game,
 	         kind == SGDB_HEROES ? "image/png,image/jpeg" : "image/png,image/webp");
-	char* body;
-	if (api_get(path, &body) / 100 != 2) return -1;
-	int n = js_items(body, out, max);
-	free(body);
+	int n = api_items(path, out, max);
+	fprintf(stderr, "sgdb: %s for game %d: %d\n", kind == SGDB_HEROES ? "heroes" : "logos", game, n);
 	return n;
 }
 
