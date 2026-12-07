@@ -165,7 +165,10 @@ static void shot(Emu* e, const char* name) {
  *                         OUTDIR/yi-glyphs.png, then A's battery save's file
  *                         being played: OUTDIR/yi-panels.png (timed)
  *   yi map NAME [WORLD [SCORES [CARD [black]]]]  the overworld page from A
- *   yi level NAME [black] the level page from A (1920 x 1080) */
+ *   yi level NAME [black] the level page from A (1920 x 1080)
+ *   yi save               A's battery save's three files as yi_file reads them
+ *   yi state              A's state as yi_state reads it
+ *   yi cover NAME         YI-14's cover from A's picture (no logo) */
 static Yi* yiArt;
 static uint32_t* yiPanels;
 static int yiWorlds;
@@ -215,6 +218,35 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 		out_path(path, sizeof path, "yi-panels", ".png");
 		write_png(path, yiPanels, YI_FW, YI_PANEL_H * 12, YI_FW);
 		if (yiArt) yi_set_panels(yiArt, yiPanels, yiWorlds);
+		return;
+	}
+	if (!strcmp(sub, "save")) {
+		/* yi save: each file of A's battery save as yi_file reads it */
+		size_t sn = 0;
+		uint8_t* sr = emu_memory(a, EMU_MEM_SRAM, &sn);
+		for (int f = 0; f < 3; ++f) {
+			YiFile yf;
+			yi_file(sr, sn, f, &yf);
+			printf("yi save %d used %d lives %d scores", f, yf.used, yf.lives);
+			for (int i = 0; i < YI_STAGES; ++i) printf(" %02X", yf.score[i]);
+			printf(" items");
+			for (int i = 0; i < YI_ITEMS; ++i) printf(" %02X", yf.items[i]);
+			printf("\n");
+		}
+		return;
+	}
+	if (!strcmp(sub, "state")) {
+		/* yi state: A's state as yi_state reads it */
+		size_t wn = 0, sn = 0;
+		const uint8_t* wr = emu_memory(a, EMU_MEM_WRAM, &wn);
+		const uint8_t* sr = emu_memory(a, EMU_MEM_SRAM, &sn);
+		YiState st;
+		yi_state(wr, wn, &st);
+		st.eggs = yi_eggs(sr, sn);
+		printf("yi state mode %02X map %d level %d world %d stage %d cursor %d file %d stars %d red %d flowers %d lives %d coins %d eggs %d pause %d items",
+		       st.mode, st.map, st.level, st.world, st.stage, st.cursor, st.file, st.stars, st.red, st.flowers, st.lives, st.coins, st.eggs, st.pause);
+		for (int i = 0; i < YI_ITEMS; ++i) printf(" %02X", st.items[i]);
+		printf("\n");
 		return;
 	}
 	if (!strcmp(sub, "cover")) {

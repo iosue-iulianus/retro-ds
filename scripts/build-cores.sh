@@ -21,6 +21,11 @@
 # retrods_hide (exported beside retro_*): layer 3 left out of the picture's
 # first lines and one sprite at a place, for a game's status bar the player
 # hides (Super Mario World, SMW-21); only the picture, never the game.
+# And a fix to its cheats: a code kept when the list is given again kept
+# neither what it replaced nor that it was on, so with more than one code
+# (one is given at a time) clearing them put back only the last, and the
+# rest stayed in the game till it was loaded again (Yoshi's Island's YI-18
+# sounds back on: half a change left in its code).
 #
 # SwanStation (GPLv3, its sources GPLv2 or later) is built with CMake and
 # scripts/cores/swanstation-vram.patch: its libretro port exposes no video
