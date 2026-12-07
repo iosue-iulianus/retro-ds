@@ -19,7 +19,7 @@ void config_defaults(Config* c) {
 	strcpy(c->saveExt, "srm"); /* (the SNES convention, RetroArch's too: the same file for both) */
 	strcpy(c->stateFolder, "retrods");
 	strcpy(c->scale, "4:3");
-	strcpy(c->mapScale, "integer");
+	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
 	strcpy(c->accent, "red");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
@@ -29,7 +29,7 @@ void config_defaults(Config* c) {
 	strcpy(c->screenshotDir, "/storage/roms/screenshots");
 	strcpy(c->cheatDir, "/config/retroarch/cheats:/storage/.config/retroarch/cheats");
 	strcpy(c->esConfigDir, "/storage/.config/emulationstation");
-	strcpy(c->libraryView, "list");
+	strcpy(c->libraryView, "grid"); /* (the logos: the owner, Dec 7, 2026) */
 	strcpy(c->pauseMenu, "compact");
 	strcpy(c->sgdbLayout, "fill");
 	strcpy(c->sgdbLogo, "left");
@@ -525,11 +525,11 @@ static const Setting settingsTable[] = {
 	{ "quick_bar_hint", "Menu hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Tap the screen to open the menu\" at a game's start." },
 	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art and logos from steamgriddb.com on the game list, downloaded with your own API key. Y on the game list picks a game's art." },
 	{ "pause_menu", "Pause menu", SF_STR, OFFB(pauseMenu), ARR(chPauseMenu), 0, 0, 0, NULL, "Compact: the slot's picture on a card, the rest as lists. Gallery: the slots as a strip of pictures." },
-	{ "steamgriddb_layout", "Art layout", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, its sides cut off. Banner: all of it across the top." },
-	{ "steamgriddb_logo", "Logo position", SF_STR, OFFB(sgdbLogo), ARR(chSgdbLogo), 0, 0, 0, NULL, "Where the game's logo goes over the art (with Banner, in the banner). Where RetroDS's logo or the save-state picture is, it moves aside." },
-	{ "steamgriddb_bounce", "Logo bounce", SF_BOOL, OFFB(sgdbBounce), ARR(chOnOff), 0, 0, 0, NULL, "The game's logo bobs gently over the art on the top screen." },
-	{ "steamgriddb_tiles", "Art tiles", SF_BOOL, OFFB(sgdbTiles), ARR(chOnOff), 0, 0, 0, NULL, "In the grid view, each game's tile is its art with its logo where Logo position puts it." },
-	{ "steamgriddb_logo_size", "Logo size", SF_INT, OFFB(sgdbLogoSize), ARR(chSgdbLogoSize), 0, 0, 0, NULL, "How big the game's logo is over the art." },
+	{ "steamgriddb_layout", "Top screen art", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, its sides cut off. Banner: all of it across the top." },
+	{ "steamgriddb_logo", "Game logo position", SF_STR, OFFB(sgdbLogo), ARR(chSgdbLogo), 0, 0, 0, NULL, "Where the game's logo goes on the top screen. Where RetroDS's logo or the save-state picture is, it moves aside." },
+	{ "steamgriddb_bounce", "Game logo bounce", SF_BOOL, OFFB(sgdbBounce), ARR(chOnOff), 0, 0, 0, NULL, "The game's logo bobs gently over the art on the top screen." },
+	{ "steamgriddb_tiles", "Game list art tiles", SF_BOOL, OFFB(sgdbTiles), ARR(chOnOff), 0, 0, 0, NULL, "In the grid view, each game's tile is its art with its logo where Game logo position puts it." },
+	{ "steamgriddb_logo_size", "Game logo size", SF_INT, OFFB(sgdbLogoSize), ARR(chSgdbLogoSize), 0, 0, 0, NULL, "How big the game's logo is over the art." },
 	{ "steamgriddb_save", "Save-state picture", SF_BOOL, OFFB(sgdbSave), ARR(chOnOff), 0, 0, 0, NULL, "The picture of where you left off, in the corner of the art." },
 	{ "steamgriddb_brand_size", "RetroDS logo size", SF_INT, OFFB(sgdbBrandSize), ARR(chSgdbBrandSize), 0, 0, 0, NULL, "RetroDS's own logo over the art: Large, as without SteamGridDB, Medium, Small, or Off." },
 	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "Where RetroDS's own logo goes over the art. Both logos at the top right: the game's goes under it." },

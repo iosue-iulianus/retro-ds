@@ -1263,8 +1263,9 @@ static void draw_hero(int scr, const ArtPic* p, bool banner, SDL_Rect area, floa
 }
 
 /* Where the game's logo goes over the art (steamgriddb_logo), as big as
- * steamgriddb_logo_size makes it: in the banner's box with Banner (its
- * bottom the hero's), else in the screen above the strip; under our logo
+ * steamgriddb_logo_size makes it: in the screen above the strip, with
+ * either layout (the owner, Dec 7, 2026; at first Banner's were in the
+ * banner); under our logo
  * when they share a top corner; above the picture's plate when they'd
  * meet. */
 typedef struct {
@@ -1389,7 +1390,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 	if (lp) logoA = SDL_min(1.f, logoA + step);
 	fade_old(&logoOld, &logoOldA, lp != NULL, logoA, sgLogoPic.loading && waiting, true, step);
-	LogoRoom lg = { .screen = r, .px = px, .mx = (int) (px * 16) /* (the logo's margin at the sides) */, .heroBottom = banner ? heroBottom : stripTop, .stripTop = stripTop,
+	LogoRoom lg = { .screen = r, .px = px, .mx = (int) (px * 16) /* (the logo's margin at the sides) */, .heroBottom = stripTop, .stripTop = stripTop,
 	                .brandBottom = brandBottom, .brandRight = brandRight, .brandShown = brandH > 0, .plate = save ? plate : (SDL_Rect) { 0 } };
 	for (int pass = 0; pass < 2; ++pass) {
 		const ArtPic* p = pass ? lp : (art_ready(&logoOld) ? &logoOld : NULL);
@@ -2450,16 +2451,16 @@ static const SetPage setPages[SP_SYSTEM] = {
 	 * its look, the menu hint and the game list's names and art; the two
 	 * screens) */
 	{ N_("In-game"), N_("Saving, shader, overlays"), 0, { "save_on_quit", "auto_load", "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo" } },
-	{ N_("App Appearance"), N_("Theme, color, names, art"), 2, { "theme", "accent", "quick_bar_hint", "pause_menu", "name_tags", "steamgriddb", "@sgdb_key", "steamgriddb_layout",
+	{ N_("App Appearance"), N_("Theme, color, names, art"), 2, { "theme", "accent", "quick_bar_hint", "pause_menu", "name_tags", "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles",
 	                                                           "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand",
-	                                                           "steamgriddb_brand_size", "steamgriddb_save", "steamgriddb_tiles" } },
+	                                                           "steamgriddb_brand_size", "steamgriddb_save" } },
 	{ N_("Dual Screens"), N_("Which screen, scale, gap"), 1, { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
 	{ "Controls", N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
-	{ N_("Speed and sound"), N_("Rewind, fast forward"), 4, { "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance",
+	{ N_("Speed and sound"), N_("Rewind, fast forward"), 4, {
 #ifdef __ANDROID__
-	                                                          "clip_seconds", "clip_fps",
+	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
 #endif
-	                                                          NULL } },
+	                                                          "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance", NULL } },
 };
 static int setPage = SP_HOME; /* SP_HOME, a category, or SP_SYSTEM (the older panel) */
 static int setSel;
@@ -2490,10 +2491,13 @@ static int page_settings(int page, const Setting** out, const char** ids) {
 }
 
 /* a row that can't be changed now, greyed out and passed over: why (NULL:
- * it can). The overlays' style and logo with the overlays off (the owner,
- * Dec 7, 2026). */
+ * it can). The overlays' style and logo with the overlays off, the
+ * pattern's strength with no shader, SteamGridDB's look with its art off
+ * (the owner, Dec 7, 2026). */
 static const char* set_row_off(const Config* cfg, const char* key) {
 	if ((!strcmp(key, "overlay_style") || !strcmp(key, "bezel_logo")) && cfg->overlays == OVL_OFF) return N_("Overlays are off");
+	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
+	if (!strncmp(key, "steamgriddb_", 12) && !cfg->sgdbOn) return N_("SteamGridDB art is off");
 	return NULL;
 }
 static const SDL_Color C_OFF = { 100, 100, 120, 255 };

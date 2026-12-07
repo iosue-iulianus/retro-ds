@@ -16,8 +16,13 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   label is a glass pill.
 - **Auto-load with Save on quit off** starts from the state you saved
   last, not from an old quit save.
-- **Settings > In-game:** Overlay style and Bezel logo are greyed out
-  while Overlays are off. "Game names" is now "Game names (list view)".
+- **Settings:** rows that do nothing are greyed out and skipped: Overlay
+  style and Bezel logo with Overlays off, Pattern strength with no shader,
+  the SteamGridDB rows with its art off. Renamed: Game names (list view),
+  Top screen art, Game list art tiles (now under Top screen art), Game logo
+  position, size and bounce. Video clips are at the top of Speed and sound.
+- **New defaults:** the game list starts in the logo grid, and the second
+  screen's scale is Fit.
 - **New icons** for In-game (a cartridge), App Appearance (a palette) and
   System (a gear), in Settings and on the pause menu's tabs.
 - **Light mode:** the hint pills' words are white again, and grey text on
@@ -28,7 +33,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   game's hero art with its logo, and where you left off in the bottom
   right corner. Two layouts (Fill: the art covers the screen; Banner: all
   of it across the top), seven places and five sizes for the game's logo
-  (in the banner with Banner), two places for RetroDS's, and the picture
+  (on the screen with either layout), two places for RetroDS's, and the picture
   of where you left off can be hidden: all in Settings > App Appearance, and each
   game can have its own on the art picker's Layout tab. Moving through
   the list, each game's art fades into the next; while art downloads,
