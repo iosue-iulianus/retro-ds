@@ -3058,7 +3058,7 @@ SDL_Color ui_key_mid(int state) {
 	if (state == KEY_SEL) return ui_accent_color(AC_SEL_MID);
 	if (state == KEY_LIT) return ui_accent_color(AC_LIT_MID);
 	/* (the glass key's face over the list's background) */
-	return themeLight ? (SDL_Color) { 247, 247, 250, 255 } : (SDL_Color) { 44, 45, 53, 255 };
+	return themeLight ? (SDL_Color) { 247, 247, 250, 255 } : (SDL_Color) { 14, 14, 19, 255 };
 }
 
 /* What was drawn this frame that decides how text on it is coloured, in drawing
@@ -3174,7 +3174,7 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 	ui_free_image(keyGlass[victim].tex);
 	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
 	if (!s) return NULL;
-	float rim = state == KEY_PANEL ? 2.0f : SDL_max(1.2f, h / 60.f); /* (a panel's thin, as the hint pill's) */
+	float rim = state == KEY_PANEL ? 2.0f : state == KEY_PLAIN && !light ? SDL_max(1.5f, h / 40.f) : SDL_max(1.2f, h / 60.f); /* (a panel's thin; a plain key's as the hint pill's) */
 	float band = SDL_min(h * 0.5f, 140.f) / h; /* (a panel's light along its top: a band, not half of it) */
 	bool sel = state != KEY_PLAIN && state != KEY_PANEL;
 	for (int y = 0; y < h; ++y) {
@@ -3213,9 +3213,11 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 				if (edge > 0) glass_over(p, 40, 44, 60, (0.10f + 0.14f * fy) * edge);      /* a faint edge, darker below */
 				if (fy < 0.45f) glass_over(p, 255, 255, 255, 0.35f * (1 - fy / 0.45f));
 			} else {
-				glass_over(p, base.r, base.g, base.b, 0.72f);                              /* the tinted glass */
-				if (fy < 0.5f) glass_over(p, 255, 255, 255, 0.07f * (1 - fy / 0.5f));
-				if (edge > 0) glass_over(p, 255, 255, 255, (0.26f - 0.20f * fy) * edge);
+				/* the hint pill's glass (the owner, Dec 7, 2026: the same colour):
+				 * a dark tint, a soft light along its top, a thin bright rim */
+				glass_over(p, 22, 22, 30, 0.46f);
+				if (fy < 0.55f) glass_over(p, 255, 255, 255, 0.16f * (1 - fy / 0.55f));
+				if (edge > 0) glass_over(p, 255, 255, 255, (0.50f - 0.34f * fy) * edge);
 			}
 			p[3] = (Uint8) (p[3] * cover);
 		}
