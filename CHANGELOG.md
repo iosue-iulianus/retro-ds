@@ -6,6 +6,32 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Wording, all through the app,** reviewed: button and row names in
+  sentence case (Take screenshot, Close game, Map buttons), Settings' page
+  names in title case (In-Game, App Appearance, Dual Screens, Speed and
+  Sound), American spelling (center, color), and notes made shorter and
+  plainer where they had to fit one line. Text that was out of date is
+  fixed: the menu is opened with Back on Android, not HOME; the game
+  list's empty-list hint, the note for a game's own setting value, the
+  Light/dark mode note, the Android permission screen (screenshots and
+  clips are in Pictures/RetroDS). The Quit hotkey is now called Close
+  RetroDS, which is what it does. Every translation is up to date again
+  (machine translations, in all nine languages), and a few strings that
+  stayed English in every language are translated now (the game list's
+  buttons, Game completed, the updater's messages, the RetroAchievements
+  sign-in dialog).
+- **The screenshot and clip card:** Save (A) keeps it, Cancel (B) deletes
+  it, Share (Y) opens Android's share sheet.
+- **A missing PlayStation BIOS is shown again:** the message about it
+  (and about a game that won't open) appears on the game list, where it
+  had been lost.
+- **Undo save says so** on the menu; **Rewind and Fast forward** are greyed
+  out in PlayStation games (their games use L2 and R2); **Clip frame rate**
+  is greyed out with Video clips off; **the scanlines hotkey** turns on
+  Scanlines (it picked a shader that's gone).
+- **Menu hint off** no longer leaves a "Tap or HOME for the menu" message
+  at a game's start; "Resumed from slot 3" still shows.
+
 - **A new pause menu Game page**, in two layouts (Settings > App Appearance >
   Pause menu, or the pause menu's Screens tab): Compact, with the slot's
   picture on a card and the rest as lists, or Gallery, with the slots as a
@@ -20,10 +46,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   style and Bezel logo with Overlays off, Pattern strength with no shader,
   the SteamGridDB rows with its art off. Renamed: Game names (list view),
   Top screen art, Game list art tiles (now under Top screen art), Game logo
-  position, size and bounce. Video clips are at the top of Speed and sound.
+  position, size and bounce. Video clips are at the top of Speed and Sound.
 - **New defaults:** the game list starts in the logo grid, and the second
   screen's scale is Fit.
-- **New icons** for In-game (a cartridge), App Appearance (a palette) and
+- **New icons** for In-Game (a cartridge), App Appearance (a palette) and
   System (a gear), in Settings and on the pause menu's tabs.
 - **Light mode:** the hint pills' words are white again, and grey text on
   a selected (coloured) button is white, in either mode.
@@ -67,10 +93,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   grey strips are gone from it.
 - **The time and battery in the menu** are on the bottom screen, under
   the menu, when the game is on the top screen (they were over the game).
-- **Settings' pages are grouped anew:** In-game (saving, the shader,
+- **Settings' pages are grouped anew:** In-Game (saving, the shader,
   overlays), App Appearance (light or dark, the color, the menu hint,
   game names and the SteamGridDB art), Dual Screens (was Screens),
-  Controls, Speed and sound.
+  Controls, Speed and Sound.
 - **With the red color, settings' values are red** (white on the row
   selected), and so are the scroll bars, not gold.
 - **The version number** is no longer on the game list's top screen
