@@ -955,7 +955,8 @@ def yi_art(rom, data, out):
             continue
         a = png(path)
         colors = len(np.unique(a.reshape(-1, 3)[::97], axis=0))
-        good = a.shape[1] >= 1280 and colors > 20
+        # (the level page has fewer: no world panel in a level since Dec 7, 2026)
+        good = a.shape[1] >= 1280 and colors > (20 if name == "page" else 12)
         ok = ok and good
         pages.append("%s %dx%d, %d colors" % (name, a.shape[1], a.shape[0], colors))
     t = re.search(r"yi art: glyphs made in (\d+) ms", text)

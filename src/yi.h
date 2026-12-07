@@ -34,7 +34,7 @@ typedef struct {
 	int red, flowers, lives, coins;
 	uint8_t items[YI_ITEMS];
 	uint8_t open[YI_STAGES];  /* $0222: $00 not open, $01 beaten, $80 the one it's on */
-	int pause;         /* $0B0F: 0 playing; $01 to $0B fading out, $0C to $12 the pause screen coming, $13 up (and back down) */
+	int pause;         /* $0B0F: 0 playing; $01 fading out, $02 to $0A black, $0B fading in, $0C to $12 the pause screen coming, $13 up, $14 an item used; then back down */
 	int selBox;        /* $0CF4: the pause bar's box chosen, 1 to 3 */
 	int page;          /* $0CF5: the first item the bar shows */
 	uint8_t pageItems[3]; /* $0CF6: the items the bar shows */
@@ -101,6 +101,7 @@ typedef struct {
 	int hand;          /* the game's cursor on the panel shown, 0 to 11 (-1: not this world) */
 	int tab;           /* YI-20: the game's cursor on its world tabs, 0 to 5 (-1: not there) */
 	bool start;        /* YI-15: the START plate (the game's world shown, a level under its cursor) */
+	bool items;        /* YI-6: the level page's paused layout (the items over the tally), switched while the game is black */
 } YiView;
 
 /* where things are on a page, for taps: screen pixels */

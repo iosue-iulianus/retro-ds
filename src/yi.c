@@ -59,7 +59,8 @@ int yi_eggs(const uint8_t* sram, size_t n) {
 }
 
 bool yi_pause_screen(const YiState* st) {
-	return st->level && st->pause >= 0x0B && st->pause <= 0x13;
+	/* (and $14: an item's effect, the pause screen still up, before the way down) */
+	return st->level && st->pause >= 0x0B && st->pause <= 0x14;
 }
 
 /* each file: 104 bytes (bank10 save_game); its backup; the checksums:
@@ -1161,7 +1162,7 @@ static int strip_groups(const Yi* y, const YiState* st, Pic g[5]) {
 	}
 	/* the items as the game's bar shows them: while paused its page and
 	 * the box chosen, else the first three; its arrows where there's more */
-	bool paused = st->pause == 0x13;
+	bool paused = st->pause == 0x13 || st->pause == 0x14;
 	int first = paused ? st->page : 0;
 	g[4] = pic_new(10 + 3 * 24 + 10, STRIP_H);
 	for (int i = 0; i < 3; ++i) {
@@ -1189,34 +1190,24 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 	memset(hits, 0, sizeof *hits);
 	background(y, &c, v->chalk);
 	int frame = v->chalk && h >= 720 ? 8 * (h / 360) : 0;
-	bool pan = yi_has_panels(y) && (y->worlds & (1 << st->world));
-	bool paused = st->pause == 0x13;
-	/* (the panel's space kept while paused: the items go there) */
-	bool space = pan || paused;
-	/* the rows (the pause screen's, 122 lines) as big as fit with the
-	 * panel (half their size) and the strip under them (YI-6) */
+	/* (paused: the items over the rows, in a space the size the world's
+	 * scores had (they're not shown in a level: the owner, Dec 7, 2026);
+	 * playing: the rows as big as fit without it) */
+	bool paused = v->items;
+	/* the rows (the pause screen's, 122 lines) as big as fit, with the
+	 * strip under them (YI-6) */
 	const int rowsH = ROW_TOP[ROW_HIGH] + ROW_H - ROW_TOP[0];
 	int k = 1, kp = 1;
 	for (int t = 12; t >= 1; --t) {
 		int tp = t / 2 > 0 ? t / 2 : 1;
-		int need = (space ? PAN_H * tp + 6 * t : 0) + rowsH * t + STRIP_H * t + 12 * t;
+		int need = (paused ? PAN_H * tp + 6 * t : 0) + rowsH * t + STRIP_H * t + 12 * t;
 		if (need <= h - 2 * frame && t * YI_FW <= w - 2 * frame) {
 			k = t, kp = tp;
 			break;
 		}
 	}
 	int stripY = h - frame - (STRIP_H + 4) * k;
-	int top = space ? frame + 4 * k : frame;
-	int yy = top;
-	if (space) {
-		/* (while paused, the items there instead: below) */
-		if (pan && !paused) {
-			Pic p = panel(y, st->world, true, BTN_NONE, false);
-			put_cut(&c, &p, (w - PAN_W * kp) / 2, yy, kp, v->chalk);
-			pic_free(&p);
-		}
-		yy += PAN_H * kp + 6 * k;
-	}
+	int yy = paused ? frame + 4 * k + PAN_H * kp + 6 * k : frame;
 	/* the rows in the middle of what's left above the strip */
 	yy += (stripY - yy - rowsH * k) / 2;
 	if (paused) {

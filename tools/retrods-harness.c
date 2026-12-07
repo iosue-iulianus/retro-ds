@@ -292,6 +292,7 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 	} else if (!strcmp(sub, "level")) {
 		if (!strcmp(s3, "black")) v.chalk = false;
 		YiHits hits;
+		v.items = st.pause >= 0x0C;
 		yi_draw_level_page(yiArt, &st, &f, &v, W, H, px, &hits);
 	}
 	out_path(path, sizeof path, s2, ".png");

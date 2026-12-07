@@ -322,6 +322,23 @@ static uint32_t fnv(uint32_t h, const void* d, size_t n) {
 	return h;
 }
 
+/* the panels kept from before (their save's key beside them), on yi
+ * (yi_open; and a glyph sheet made again, in yi_tick: the lock held) */
+static void cached_panels(void) {
+	uint32_t* p = png_in(panelPath, YI_FW, YI_PANEL_H * 12);
+	char k[1200];
+	snprintf(k, sizeof k, "%s.key", panelPath);
+	FILE* kf = fopen(k, "r");
+	unsigned key = 0, worlds = 0;
+	if (p && kf && fscanf(kf, "%x %x", &key, &worlds) == 2) {
+		yi_set_panels(yi, p, (int) worlds), panelsKey = key;
+		free(lastPanels);
+		lastPanels = p, lastWorlds = (int) worlds, p = NULL; /* (the thread's copy: a new run's worlds go into it) */
+	}
+	if (kf) fclose(kf);
+	free(p);
+}
+
 void yi_open(const char* rom) {
 	yi_close();
 	if (!yi_is(emu.gameCode)) return;
@@ -339,19 +356,7 @@ void yi_open(const char* rom) {
 		free(g);
 		if (!yi) remove(glyphPath); /* (doesn't check out: made again) */
 	}
-	if (yi) {
-		uint32_t* p = png_in(panelPath, YI_FW, YI_PANEL_H * 12);
-		char k[1200];
-		snprintf(k, sizeof k, "%s.key", panelPath);
-		FILE* kf = fopen(k, "r");
-		unsigned key = 0, worlds = 0;
-		if (p && kf && fscanf(kf, "%x %x", &key, &worlds) == 2) {
-			yi_set_panels(yi, p, (int) worlds), panelsKey = key;
-			lastPanels = p, lastWorlds = (int) worlds, p = NULL; /* (the thread's copy: a new run's worlds go into it) */
-		}
-		if (kf) fclose(kf);
-		free(p);
-	}
+	if (yi) cached_panels();
 	start_worker();
 	if (!yi) {
 		pthread_mutex_lock(&lock);
@@ -753,6 +758,7 @@ void yi_tick(void) {
 		yi_free(yi);
 		yi = yi_new(doneGlyphs);
 		free(doneGlyphs), doneGlyphs = NULL;
+		if (yi && !donePanels && !panelsBusy) cached_panels(); /* (the panels kept from before: no need to wait for the map) */
 		pageHash = 0;
 	}
 	if (donePanels && yi) {
@@ -816,8 +822,22 @@ void yi_tick(void) {
 		else if (m == 0x11) topMode = TOP_WIPE, flags = YI_WIPE_SMOOTH; /* ($12 is the game's brightness fade: dimPage) */
 		else if (!st.level && !st.map) topMode = TOP_LOGO; /* (the logo: a fade out from it keeps it) */
 		else topMode = TOP_PAGE;
-		/* (on the map the game's brightness always: it fades out there into a level; in a level only in its fades: the pause screen darkens the game too) */
-		dimPage = st.map || fadeOut;
+		/* (on the map the game's brightness always: it fades out there into a
+		 * level; in a level in its fades out, and as it pauses and unpauses:
+		 * out to black, the pause screen in, and back, the page with it) */
+		dimPage = st.map || fadeOut || (st.level && st.pause != 0);
+		/* YI-6: the page's paused layout (the items over the tally) switched
+		 * while the game is black between the two (pause states $02 to $0A:
+		 * counting up into the pause screen, down out of it) */
+		{
+			static int prevPause;
+			bool was = view.items;
+			if (!st.level || st.pause == 0) view.items = false;
+			else if (st.pause >= 0x0C) view.items = true;
+			else if (bright == 0 && st.pause != prevPause) view.items = st.pause > prevPause;
+			prevPause = st.pause;
+			if (view.items != was) pageHash = 0;
+		}
 		if (topMode == TOP_WIPE && emu.fb && emu.w == YI_FW)
 			fbH = emu.h < YI_FH ? emu.h : YI_FH, yi_wipe_profile(emu.fb, emu.w, fbH, flags, wipeL, wipeR);
 		/* YI-21: the window shape the picture shown was drawn with */
