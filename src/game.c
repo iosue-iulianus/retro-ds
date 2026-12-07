@@ -2191,16 +2191,17 @@ static void draw_hint(void) {
 	int s = ui_touch_screen();
 	float px = ui_px(s);
 	const char* text = tr(N_("Tap the screen to open the menu"));
-	int cap = px * 7, tw = ui_font_width(TF_BOLD, cap, text);
-	int padX = px * 6, padY = px * 4, ah = px * 6, m = px * 6;
+	/* a glass capsule, as the Paused label and the game list's hints (the owner, Dec 7, 2026) */
+	int cap = px * 6, tw = ui_font_width(TF_BOLD, cap, text);
+	int padX = px * 9, m = px * 6;
 	SDL_Rect r = screens[s].rect;
 	while (tw + padX * 2 > r.w - m * 2 && cap > px * 4) tw = ui_font_width(TF_BOLD, --cap, text);
-	int w = tw + padX * 2, h = cap + padY * 2;
-	int y = r.h - m - h + (int) ((1.0f - hintShown) * (h + ah + m + 1));
+	int w = tw + padX * 2, h = cap * 3 + px * 2;
+	int y = r.h - m - h + (int) ((1.0f - hintShown) * (h + m + 1));
 	SDL_Rect b = { (r.w - w) / 2, y, w, h };
-	ui_fill_round(s, (SDL_Rect) { b.x - 1, b.y - 1, b.w + 2, b.h + 2 }, G_EDGE, px * 3 + 1);
-	ui_fill_round(s, b, G_BG, px * 3);
-	ui_font_text(s, TF_BOLD, r.w / 2, b.y + b.h / 2, cap, text, G_TEXT, 0);
+	ui_key(s, b, h / 2, KEY_PLAIN);
+	SDL_Color ink = ui_theme_light() ? (SDL_Color) { 52, 54, 70, 255 } : C_TEXT;
+	ui_font_text(s, TF_BOLD, r.w / 2, b.y + b.h / 2, cap, text, ink, 0);
 }
 
 /* While rewinding (L2): "Rewinding..." after a rewind sign (two arrows
