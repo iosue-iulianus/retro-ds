@@ -20,8 +20,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   stayed English in every language are translated now (the game list's
   buttons, Game completed, the updater's messages, the RetroAchievements
   sign-in dialog).
-- **The screenshot and clip card:** Save (A) keeps it, Cancel (B) deletes
-  it, Share (Y) opens Android's share sheet.
+- **The screenshot and clip card** has its buttons where the face buttons
+  are: Share (Y) opens Android's share sheet, Cancel (B) deletes it, Save
+  (A) keeps it.
 - **A missing PlayStation BIOS is shown again:** the message about it
   (and about a game that won't open) appears on the game list, where it
   had been lost.

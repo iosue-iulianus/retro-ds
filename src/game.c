@@ -549,7 +549,7 @@ static bool confirm_item(int item) {
 static bool menuOpen;
 /* The card after a screenshot or a clip saved from the menu (the owner,
  * Dec 3, 2026): its picture (a clip's: what was on the screens as it was
- * saved, its last moment) and Cancel / Share / Save, on the game screen with
+ * saved, its last moment) and Share / Cancel / Save (as the face buttons sit), on the game screen with
  * the game paused (it's a state of the open menu), by touch or the pad: B
  * Cancel (the file goes), Y Share, A or START Save (the owner, Dec 7, 2026).
  * Captures asked for from outside (remote_capture) get no card. */
@@ -6060,10 +6060,10 @@ static void card_open(const char* path, bool video, double seconds) {
 	menuOpen = true; /* (the game paused while it's up) */
 }
 
-/* the card's parts on screen scr: the panel, the picture, the buttons (Delete, Save, Share) */
-/* the card's buttons, left to right (Share only on Android: its share sheet) */
+/* the card's parts on screen scr: the panel, the picture, the buttons (Share, Cancel, Save) */
+/* the card's buttons, left to right (Share only on Android: its share sheet); Save lit */
 #ifdef __ANDROID__
-enum { CARD_CANCEL, CARD_SHARE, CARD_SAVE, CARD_N };
+enum { CARD_SHARE, CARD_CANCEL, CARD_SAVE, CARD_N }; /* (as the face buttons sit: Y left, B bottom, A right; the owner, Dec 7, 2026) */
 #else
 enum { CARD_CANCEL, CARD_SAVE, CARD_N, CARD_SHARE = -1 };
 #endif
