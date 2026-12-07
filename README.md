@@ -98,12 +98,12 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
   <img src="docs/media/yi-level.webp" width="45%" alt="Yoshi's Island: World 2's scores, the pause screen's tally live, and the lives, eggs, coins, star countdown and items on the top screen; Yoshi and Baby Mario in a World 2 level below">
 </p>
 
-- On the world map, the game's own level panel moves to the touch screen: tap a level and the game's cursor walks there, map scrolling and all; tap a world's tab to switch worlds; START enters the level.
-- Each level's card shows the run that set your high score: stars, red coins and flowers, as the pause screen counts them. The 100-point progress, your lives and all 27 items sit beside it.
-- In a level, the pause screen's tally is always up: stars, red coins, flowers, points, your eggs and the countdown, live.
-- The game's own transitions carry onto the top screen: level wipes, the star after a door, a boss's wipe, and Baby Mario carried off by the Toadies up across both screens.
-- Options for Baby Mario's crying and the countdown's beeps, each off if you'd rather not hear it.
-- All of it drawn from the game's own art (its panels, chalk letters, pause screen and logo), on a chalkboard or black. Taps press the game's own buttons, so nothing is written to the game.
+- On the world map, the level panel moves to the second screen. Tap a level to move the cursor there while the map scrolls, tap a world tab to switch worlds, or hit START to jump straight in.
+- Each level shows the run that set your high score (stars, red coins, and flowers), alongside your 100-point progress, lives, and all 27 items.
+- Inside levels, the pause screen's tally stays live with your stars, red coins, flowers, eggs, and star countdown.
+- Level wipes, door stars, boss wipes, and the Toadies carrying Baby Mario off all carry across both screens.
+- Built straight from the game's own panels, chalk letters, and pause screen, over a chalkboard or black background. Taps press the game's normal buttons, so nothing is written to memory.
+- Optional toggles under *This game* let you mute Baby Mario's infamous crying or the countdown beeps without touching your ROM or save. (Using the in-built cheat system: similar to Game Genie)
 
 [Rules](docs/games/yoshis-island.md) · Super Nintendo · USA (1.0)
 
