@@ -120,7 +120,8 @@ Final Fantasy VI (FF3 USA 1.0):
              a command with Row's window open, Back and a spell with the
              esper's window open, the esper, an item with another held, a
              Blitz's presses dropped when the menu closes, a greyed command
-  ff6soak    six battles (front, back, pincer, side, two saves' own) played
+  ff6soak    ten battles (front, back, pincer, side, two saves' own, six
+             Bombs, Vargas, Wrexsoul, Kefka's last form) played
              by seeded random taps and pad presses, every frame checked;
              with the address and undefined-behaviour sanitizers when
              build/host/retrods-harness-asan is built (make tools-asan)
@@ -1277,6 +1278,10 @@ FF6_SOAKS = [
     ("harness-ff3-3-slot2-world-map", "0x20", "side", 4000, 12),
     ("harness-finalf3-slot2-world-map", "-", "", 4000, 9),
     ("harness-finalf3-slot3-kefkas-tower", "-", "", 6000, 3),
+    ("harness-ff3-3-slot2-world-map", "0x88", "front", 4000, 5),    # six Bombs: six targets
+    ("harness-ff3-3-slot2-world-map", "0x1B3", "front", 4000, 6),   # Vargas: dialogue, an event
+    ("harness-ff3-3-slot2-world-map", "0x1CE", "front", 4000, 13),  # Wrexsoul
+    ("harness-ff3-3-slot2-world-map", "0x202", "front", 4000, 14),  # Kefka, the last battle's last form
 ]
 HARNESS_ASAN = os.path.join(REPO, "build", "host", "retrods-harness-asan")
 
