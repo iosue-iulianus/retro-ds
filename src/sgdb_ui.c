@@ -370,9 +370,9 @@ static void draw_thumb(int scr, int kind, int i, SDL_Rect a) {
 		t->state = 1;
 	}
 	if (t->state == 1) {
-		SDL_Surface* s = sgdb_take(t->path);
+		SDL_Surface* s = sgdb_take(t->path, kind == SGDB_HEROES ? 640 : 420, kind == SGDB_HEROES ? 0 : 200);
 		if (s) t->state = ui_load_surface(s, t->tex, &t->w, &t->h, true) ? 2 : 3;
-		else if (sgdb_failed(t->path)) t->state = 3;
+		else if (sgdb_failed(t->path, kind == SGDB_HEROES ? 640 : 420, kind == SGDB_HEROES ? 0 : 200)) t->state = 3;
 	}
 	if (t->state != 2) return;
 	int w = a.w, h = t->h * a.w / t->w;

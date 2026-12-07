@@ -820,6 +820,7 @@ typedef struct {
 	char path[1100];
 	long long mtime;
 	bool loading;
+	int maxW, maxH; /* (the size asked of the loader) */
 } ArtPic;
 static ArtPic heroPic, sgLogoPic, brandShade;
 static int artFor = -2;
@@ -918,16 +919,17 @@ static void art_pic(ArtPic* p, const char* path, bool exists, int maxW, int maxH
 	snprintf(p->path, sizeof(p->path), "%s", path);
 	p->mtime = mt;
 	p->loading = true;
+	p->maxW = maxW, p->maxH = maxH;
 	sgdb_load(path, maxW, maxH);
 }
 
 static void art_poll(ArtPic* p, bool shadow) {
 	if (!p->loading) return;
-	SDL_Surface* s = sgdb_take(p->path);
+	SDL_Surface* s = sgdb_take(p->path, p->maxW, p->maxH);
 	if (s) {
 		p->loading = false;
 		art_set(p, s, shadow);
-	} else if (sgdb_failed(p->path)) {
+	} else if (sgdb_failed(p->path, p->maxW, p->maxH)) {
 		p->loading = false;
 	}
 }
@@ -1615,6 +1617,7 @@ typedef struct {
 	int heroState; /* as sgState */
 	unsigned heroGen;
 	Uint32 heroAt; /* (when it came: it fades in) */
+	int heroReqW;  /* (the width asked of the loader) */
 	char heroPath[1100];
 	char pos[16];  /* the logo's place and size over it: the game's own look, else Settings' */
 	int size;
@@ -1660,13 +1663,13 @@ static void tile_sgdb(Tile* tl, int i) {
 		}
 	}
 	if (tl->sgState == 1) {
-		SDL_Surface* s = sgdb_take(tl->sgPath);
+		SDL_Surface* s = sgdb_take(tl->sgPath, 640, 320);
 		if (s) {
 			tl->sgPad = SDL_max(2, s->w / 14);
 			SDL_Surface* sh = shadow_of(s, tl->sgPad);
 			if (sh) ui_load_surface(sh, tl->sgShadow, &tl->sgSW, &tl->sgSH, true);
 			tl->sgState = ui_load_surface(s, tl->sg, &tl->sgW, &tl->sgH, true) ? 2 : 3;
-		} else if (sgdb_failed(tl->sgPath)) {
+		} else if (sgdb_failed(tl->sgPath, 640, 320)) {
 			tl->sgState = 3;
 		}
 	}
@@ -1678,7 +1681,8 @@ static void tile_hero(const Config* cfg, Tile* tl, int i, int w, int h, int rad)
 	if (tl->heroState == 0 || (tl->heroState == 3 && tl->heroGen != sgdb_generation())) {
 		tl->heroGen = sgdb_generation();
 		if (sgdb_hero_file(games[i].code, tl->heroPath, sizeof(tl->heroPath))) {
-			sgdb_load(tl->heroPath, w * 5 / 4, 0);
+			tl->heroReqW = w * 5 / 4;
+			sgdb_load(tl->heroPath, tl->heroReqW, 0);
 			tl->heroState = 1;
 		} else {
 			tl->heroState = 3;
@@ -1690,14 +1694,14 @@ static void tile_hero(const Config* cfg, Tile* tl, int i, int w, int h, int rad)
 		if (sgdb_look_get(games[i].code, "steamgriddb_logo_size", v, sizeof(v))) tl->size = atoi(v);
 	}
 	if (tl->heroState == 1) {
-		SDL_Surface* s = sgdb_take(tl->heroPath);
+		SDL_Surface* s = sgdb_take(tl->heroPath, tl->heroReqW, 0);
 		if (s) {
 			SDL_Surface* c = cover_surface(s, w, h);
 			SDL_FreeSurface(s);
 			if (c) round_alpha(c, rad);
 			tl->heroState = c && ui_load_surface(c, tl->hero, &tl->heroW, &tl->heroH, true) ? 2 : 3;
 			tl->heroAt = SDL_GetTicks();
-		} else if (sgdb_failed(tl->heroPath)) {
+		} else if (sgdb_failed(tl->heroPath, tl->heroReqW, 0)) {
 			tl->heroState = 3;
 		}
 	}

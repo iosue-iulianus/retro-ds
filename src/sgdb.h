@@ -50,10 +50,13 @@ void sgdb_want(const char* code, const char* query);
 /* Pictures decoded on the loader thread: ask, then take (NULL: not yet, or
  * it couldn't be read: sgdb_failed). The surface is RGBA32 and the
  * caller's, made no bigger than maxW x maxH (0: no limit) keeping its
- * shape. */
+ * shape. A request is the file at that size: two callers asking for the
+ * same file at different sizes (the top screen's hero and its tile) each
+ * get theirs; taking one that's gone (its slot given to another) asks for
+ * it again. */
 void sgdb_load(const char* path, int maxW, int maxH);
-SDL_Surface* sgdb_take(const char* path);
-bool sgdb_failed(const char* path);
+SDL_Surface* sgdb_take(const char* path, int maxW, int maxH);
+bool sgdb_failed(const char* path, int maxW, int maxH);
 
 /* ---- the picker (Y on the game list) */
 enum { SGDB_HEROES, SGDB_LOGOS, SGDB_KINDS };

@@ -1278,7 +1278,7 @@ void sgdb_load(const char* path, int maxW, int maxH) {
 	}
 	Slot* use = NULL;
 	for (int i = 0; i < MAX_SLOTS; ++i) {
-		if (slots[i].state != SL_FREE && !strcmp(slots[i].path, path)) {
+		if (slots[i].state != SL_FREE && !strcmp(slots[i].path, path) && slots[i].maxW == maxW && slots[i].maxH == maxH) {
 			if (slots[i].state == SL_QUEUED) slots[i].age = ++slotClock; /* (wanted again: sooner) */
 			pthread_mutex_unlock(&LL);
 			return;
@@ -1298,23 +1298,31 @@ void sgdb_load(const char* path, int maxW, int maxH) {
 	pthread_mutex_unlock(&LL);
 }
 
-SDL_Surface* sgdb_take(const char* path) {
+static bool slot_is(const Slot* s, const char* path, int maxW, int maxH) {
+	return s->state != SL_FREE && s->maxW == maxW && s->maxH == maxH && !strcmp(s->path, path);
+}
+
+SDL_Surface* sgdb_take(const char* path, int maxW, int maxH) {
 	SDL_Surface* s = NULL;
+	bool known = false;
 	pthread_mutex_lock(&LL);
 	for (int i = 0; i < MAX_SLOTS; ++i) {
-		if (slots[i].state != SL_DONE || strcmp(slots[i].path, path)) continue;
+		if (!slot_is(&slots[i], path, maxW, maxH)) continue;
+		known = true;
+		if (slots[i].state != SL_DONE) break;
 		s = slots[i].s;
 		slots[i].s = NULL, slots[i].state = SL_FREE;
 		break;
 	}
 	pthread_mutex_unlock(&LL);
+	if (!known) sgdb_load(path, maxW, maxH); /* (gone: asked for again) */
 	return s;
 }
 
-bool sgdb_failed(const char* path) {
+bool sgdb_failed(const char* path, int maxW, int maxH) {
 	bool f = false;
 	pthread_mutex_lock(&LL);
-	for (int i = 0; i < MAX_SLOTS && !f; ++i) f = slots[i].state == SL_FAILED && !strcmp(slots[i].path, path);
+	for (int i = 0; i < MAX_SLOTS && !f; ++i) f = slots[i].state == SL_FAILED && slot_is(&slots[i], path, maxW, maxH);
 	pthread_mutex_unlock(&LL);
 	return f;
 }
