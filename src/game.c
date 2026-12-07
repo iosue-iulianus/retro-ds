@@ -1865,22 +1865,27 @@ static void draw_paused_label(int o) {
 	ui_label(o, r.w / 2, r.h / 2, cap, "Paused", ui_theme_light() ? ui_key_ink() : C_GOLD); /* (dark grey on the light theme's keys) */
 }
 
-/* Status text on the top (first) screen while paused, with a drop shadow:
- * align -1 at the top left, 1 at the top right. */
+/* Status text while paused, on a key: align -1 at the left, 1 at the
+ * right. At the top of the top (first) screen; with the game on it, at the
+ * bottom of the bottom screen, a little smaller, under the menu there (the
+ * owner, Dec 7, 2026: not over the game). */
 static void draw_status(const char* text, int align) {
-	int s = 0; /* the top screen, whatever is on it */
+	bool below = nScreens > 1 && game_screen() == 0;
+	int s = below ? 1 : 0;
 	float px = ui_px(s);
-	int cap = px * 5;
-	int x = align < 0 ? (int) (px * 5) : screens[s].rect.w - (int) (px * 5), cy = px * 7;
-	/* on a key, so it shows over the game's picture (dark or light, as the menus) */
+	int cap = below ? px * 4 : px * 5;
 	int tw = ui_font_width(TF_BOLD, cap, text), padX = px * 4, h = cap * 2 + px * 3;
+	int x = align < 0 ? (int) (px * 5) : screens[s].rect.w - (int) (px * 5);
+	int cy = below ? screens[s].rect.h - h / 2 - (int) px : (int) (px * 7);
+	/* on a key, so it shows over the game's picture (dark or light, as the menus) */
 	SDL_Rect k = { align < 0 ? x - padX : x - tw - padX, cy - h / 2, tw + padX * 2, h };
 	ui_key(s, k, px * 3, KEY_PLAIN);
 	ui_font_text(s, TF_BOLD, x, cy, cap, text, C_TEXT, align);
 }
 
-/* While paused: the time (24-hour HH:MM) at the top left of the top screen
- * and the battery level at the top right. */
+/* While paused: the time (24-hour HH:MM) at the top left of the screen
+ * without the game (the top one if neither has) and the battery level at
+ * its top right. */
 static void draw_battery(void) {
 	char buf[16];
 	time_t now = time(NULL);

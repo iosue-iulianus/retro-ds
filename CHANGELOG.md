@@ -34,6 +34,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   had selected. The button
   hints on the top screen are glass pills at the bottom right, and the
   grey strips are gone from it.
+- **The time and battery in the menu** are on the bottom screen, under
+  the menu, when the game is on the top screen (they were over the game).
 - **The version number** is no longer on the game list's top screen
   (Settings > System > Updates shows it). Off unless you
   turn it on; each game's art is downloaded once and kept.
