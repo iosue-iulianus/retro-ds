@@ -3191,3 +3191,8 @@ msgstr "关闭：星星倒计时减少时不发出提示音。"
 
 msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
 msgstr "在世界地图上，可点按的关卡面板（游戏光标会移到那里）、每关的最佳记录、剩余人数和道具；在关卡中，暂停画面的统计、蛋和倒计时。"
+
+# Added Dec 7, 2026 (update checks on every open), machine translation
+
+msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
+msgstr "开启自动检查后，RetroDS 每次打开游戏列表时都会查找新版本，下载前会先询问。更新来自 github.com/iosue-iulianus/retro-ds 的发布页。"

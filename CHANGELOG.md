@@ -43,6 +43,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   a release's notes are longer than the window.
 - **Help > Supported Games** lists Yoshi's Island.
 
+- **Updates are found sooner:** RetroDS looks for a new version each time
+  the game list opens and when you come back to it, not once a day (at
+  most every ten minutes). A version you put off with Later is offered
+  again the next time RetroDS starts.
 - **Wording, all through the app,** reviewed: button and row names in
   sentence case (Take screenshot, Close game, Map buttons), Settings' page
   names in title case (In-Game, App Appearance, Dual Screens, Speed and

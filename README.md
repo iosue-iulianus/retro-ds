@@ -162,7 +162,7 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
     └── cheats/
 ```
 
-3. **Launch and play.** RetroDS checks for updates once a day, when the game list opens, and can install them in-app without touching your games, saves, or save states (Settings > System > Updates to check now or switch it off).
+3. **Launch and play.** RetroDS checks for updates each time the game list opens, and can install them in-app without touching your games, saves, or save states (Settings > System > Updates to check now or switch it off).
 
 # How it actually works
 

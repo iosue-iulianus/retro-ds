@@ -3195,3 +3195,8 @@ msgstr "Desligado: sem bipes enquanto a contagem de estrelas cai."
 
 msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
 msgstr "No mapa do mundo, o painel de fases para tocar (o cursor do jogo vai até lá), a melhor partida de cada fase, suas vidas e itens; numa fase, a contagem da tela de pausa, seus ovos e a contagem regressiva."
+
+# Added Dec 7, 2026 (update checks on every open), machine translation
+
+msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
+msgstr "Com a verificação automática ativada, o RetroDS procura uma nova versão sempre que a lista de jogos é aberta e pergunta antes de baixar qualquer coisa. As atualizações vêm das versões publicadas em github.com/iosue-iulianus/retro-ds."

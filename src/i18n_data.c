@@ -740,7 +740,7 @@ static const char* const lang_de_f735[] = { "Auf welchem Bildschirm das Spiel l\
 static const char* const lang_de_f736[] = { "Welcher Bildschirm, Skalierung, Abstand" };
 static const char* const lang_de_f737[] = { "Mit aktivem Patch hat das Spiel seinen eigenen Batteriespeicher (\342\200\236<Spiel> + <Patch>\342\200\234): aus, nutzt es den des Originals" };
 static const char* const lang_de_f738[] = { "Mit aktivem Patch hat das Spiel eigene Spielst\303\244nde: aus, nutzt es die des Originals (ein Spielstand kann im anderen verf\303\244lscht herauskommen)" };
-static const char* const lang_de_f739[] = { "Bei aktiver automatischer Pr\303\274fung sucht RetroDS einmal am Tag beim \303\226ffnen der Spieleliste nach einer neuen Version und fragt, bevor es etwas herunterl\303\244dt. Updates kommen aus den Releases auf github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_de_f739[] = { "Bei aktiver automatischer Pr\303\274fung sucht RetroDS bei jedem \303\226ffnen der Spieleliste nach einer neuen Version und fragt, bevor es etwas herunterl\303\244dt. Updates kommen aus den Releases auf github.com/iosue-iulianus/retro-ds." };
 static const char* const lang_de_f740[] = { "Mit Tags, wie (USA)" };
 static const char* const lang_de_f741[] = { "X: Liste oder Raster. Y: Bilder eines Spiels (mit SteamGridDB an). R2: die Tasten unten, L2 zur\303\274ck. START: Einstellungen. SELECT: diese Hilfe." };
 static const char* const lang_de_f742[] = { "Y" };
@@ -1523,7 +1523,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Which screen, scale, gap", lang_de_f736, 1 },
 	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_de_f737, 1 },
 	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_de_f738, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_de_f739, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_de_f739, 1 },
 	{ "With tags, like (USA)", lang_de_f740, 1 },
 	{ "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.", lang_de_f741, 1 },
 	{ "Y", lang_de_f742, 1 },
@@ -2307,7 +2307,7 @@ static const char* const lang_es_f735[] = { "En qu\303\251 pantalla est\303\241 
 static const char* const lang_es_f736[] = { "Qu\303\251 pantalla, escala, separaci\303\263n" };
 static const char* const lang_es_f737[] = { "Con un parche activado, el juego usa su propia partida guardada (\"<juego> + <parche>\"): desactivado, usa la del original" };
 static const char* const lang_es_f738[] = { "Con un parche activado, el juego usa sus propios estados guardados: desactivado, usa los del original (un estado puede salir corrupto en el otro)" };
-static const char* const lang_es_f739[] = { "Con la comprobaci\303\263n autom\303\241tica activada, RetroDS busca una versi\303\263n nueva una vez al d\303\255a al abrir la lista de juegos, y pregunta antes de descargar nada. Las actualizaciones vienen de las versiones publicadas en github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_es_f739[] = { "Con la comprobaci\303\263n autom\303\241tica activada, RetroDS busca una versi\303\263n nueva cada vez que se abre la lista de juegos, y pregunta antes de descargar nada. Las actualizaciones vienen de las versiones publicadas en github.com/iosue-iulianus/retro-ds." };
 static const char* const lang_es_f740[] = { "Con etiquetas, como (USA)" };
 static const char* const lang_es_f741[] = { "X: lista o cuadr\303\255cula. Y: el arte de un juego (con SteamGridDB activado). R2: los botones de abajo, L2 atr\303\241s. START: Ajustes. SELECT: esta ayuda." };
 static const char* const lang_es_f742[] = { "Y" };
@@ -3090,7 +3090,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Which screen, scale, gap", lang_es_f736, 1 },
 	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_es_f737, 1 },
 	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_es_f738, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_es_f739, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_es_f739, 1 },
 	{ "With tags, like (USA)", lang_es_f740, 1 },
 	{ "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.", lang_es_f741, 1 },
 	{ "Y", lang_es_f742, 1 },
@@ -3874,7 +3874,7 @@ static const char* const lang_fr_f735[] = { "Sur quel \303\251cran se trouve le 
 static const char* const lang_fr_f736[] = { "Quel \303\251cran, \303\251chelle, \303\251cart" };
 static const char* const lang_fr_f737[] = { "Avec un patch activ\303\251, le jeu garde sa propre sauvegarde de batterie (\302\253 <jeu> + <patch> \302\273) : d\303\251sactiv\303\251, il utilise celle de l'original" };
 static const char* const lang_fr_f738[] = { "Avec un patch activ\303\251, le jeu garde ses propres \303\251tats : d\303\251sactiv\303\251, il utilise ceux de l'original (un \303\251tat peut sortir corrompu dans l'autre)" };
-static const char* const lang_fr_f739[] = { "Quand la v\303\251rification automatique est activ\303\251e, RetroDS cherche une nouvelle version une fois par jour \303\240 l'ouverture de la liste des jeux et demande avant de t\303\251l\303\251charger quoi que ce soit. Les mises \303\240 jour viennent des versions publi\303\251es sur github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_fr_f739[] = { "Quand la v\303\251rification automatique est activ\303\251e, RetroDS cherche une nouvelle version \303\240 chaque ouverture de la liste des jeux et demande avant de t\303\251l\303\251charger quoi que ce soit. Les mises \303\240 jour viennent des versions publi\303\251es sur github.com/iosue-iulianus/retro-ds." };
 static const char* const lang_fr_f740[] = { "Avec \303\251tiquettes, comme (USA)" };
 static const char* const lang_fr_f741[] = { "X : liste ou grille. Y : les visuels d'un jeu (avec SteamGridDB activ\303\251). R2 : les boutons du bas, L2 retour. START : R\303\251glages. SELECT : cette aide." };
 static const char* const lang_fr_f742[] = { "Y" };
@@ -4657,7 +4657,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Which screen, scale, gap", lang_fr_f736, 1 },
 	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_fr_f737, 1 },
 	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_fr_f738, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_fr_f739, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_fr_f739, 1 },
 	{ "With tags, like (USA)", lang_fr_f740, 1 },
 	{ "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.", lang_fr_f741, 1 },
 	{ "Y", lang_fr_f742, 1 },
@@ -5441,7 +5441,7 @@ static const char* const lang_it_f735[] = { "Su quale schermo sta il gioco." };
 static const char* const lang_it_f736[] = { "Quale schermo, scala, distanza" };
 static const char* const lang_it_f737[] = { "Con una patch attiva, il gioco tiene un proprio salvataggio della batteria (\302\253<gioco> + <patch>\302\273): disattivato, usa quello dell'originale" };
 static const char* const lang_it_f738[] = { "Con una patch attiva, il gioco tiene propri stati: disattivato, usa quelli dell'originale (uno stato pu\303\262 risultare corrotto nell'altro)" };
-static const char* const lang_it_f739[] = { "Con il controllo automatico attivo, RetroDS cerca una nuova versione una volta al giorno all'apertura dell'elenco giochi e chiede prima di scaricare qualsiasi cosa. Gli aggiornamenti arrivano dalle release su github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_it_f739[] = { "Con il controllo automatico attivo, RetroDS cerca una nuova versione ogni volta che si apre l'elenco giochi e chiede prima di scaricare qualsiasi cosa. Gli aggiornamenti arrivano dalle release su github.com/iosue-iulianus/retro-ds." };
 static const char* const lang_it_f740[] = { "Con i tag, come (USA)" };
 static const char* const lang_it_f741[] = { "X: elenco o griglia. Y: le immagini di un gioco (con SteamGridDB attivo). R2: i pulsanti in basso, L2 indietro. START: Impostazioni. SELECT: questo aiuto." };
 static const char* const lang_it_f742[] = { "Y" };
@@ -6224,7 +6224,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Which screen, scale, gap", lang_it_f736, 1 },
 	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_it_f737, 1 },
 	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_it_f738, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_it_f739, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_it_f739, 1 },
 	{ "With tags, like (USA)", lang_it_f740, 1 },
 	{ "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.", lang_it_f741, 1 },
 	{ "Y", lang_it_f742, 1 },
@@ -7008,7 +7008,7 @@ static const char* const lang_ja_f735[] = { "\343\202\262\343\203\274\343\203\24
 static const char* const lang_ja_f736[] = { "\350\241\250\347\244\272\343\201\231\343\202\213\347\224\273\351\235\242\343\200\201\343\202\271\343\202\261\343\203\274\343\203\253\343\200\201\351\226\223\351\232\224" };
 static const char* const lang_ja_f737[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\343\200\201\343\202\262\343\203\274\343\203\240\343\201\257\347\213\254\350\207\252\343\201\256\343\203\220\343\203\203\343\203\206\343\203\252\343\203\274\343\202\273\343\203\274\343\203\226 (\343\200\214<\343\202\262\343\203\274\343\203\240> + <\343\203\221\343\203\203\343\203\201>\343\200\215) \343\202\222\344\275\277\343\201\204\343\201\276\343\201\231\343\200\202\343\202\252\343\203\225\343\201\247\343\201\257\345\205\203\343\201\256\343\202\202\343\201\256\343\202\222\344\275\277\343\201\204\343\201\276\343\201\231" };
 static const char* const lang_ja_f738[] = { "\343\203\221\343\203\203\343\203\201\343\201\214\343\202\252\343\203\263\343\201\256\343\201\250\343\201\215\343\200\201\343\202\262\343\203\274\343\203\240\343\201\257\347\213\254\350\207\252\343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\344\275\277\343\201\204\343\201\276\343\201\231\343\200\202\343\202\252\343\203\225\343\201\247\343\201\257\345\205\203\343\201\256\343\202\202\343\201\256\343\202\222\344\275\277\343\201\204\343\201\276\343\201\231 (\343\202\202\343\201\206\344\270\200\346\226\271\343\201\247\343\202\271\343\203\206\343\203\274\343\203\210\343\201\214\346\226\207\345\255\227\345\214\226\343\201\221\343\201\231\343\202\213\343\201\223\343\201\250\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231)" };
-static const char* const lang_ja_f739[] = { "\350\207\252\345\213\225\343\203\201\343\202\247\343\203\203\343\202\257\343\201\214\343\202\252\343\203\263\343\201\256\345\240\264\345\220\210\343\200\201RetroDS \343\201\257\343\202\262\343\203\274\343\203\240\343\203\252\343\202\271\343\203\210\343\202\222\351\226\213\343\201\217\343\201\250\343\201\215\343\201\253 1 \346\227\245 1 \345\233\236\346\226\260\343\201\227\343\201\204\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\202\222\347\242\272\350\252\215\343\201\227\343\200\201\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211\343\201\231\343\202\213\345\211\215\343\201\253\347\242\272\350\252\215\343\202\222\346\261\202\343\202\201\343\201\276\343\201\231\343\200\202\346\233\264\346\226\260\343\201\257 github.com/iosue-iulianus/retro-ds \343\201\256\343\203\252\343\203\252\343\203\274\343\202\271\343\201\213\343\202\211\345\217\226\345\276\227\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f739[] = { "\350\207\252\345\213\225\343\203\201\343\202\247\343\203\203\343\202\257\343\201\214\343\202\252\343\203\263\343\201\256\345\240\264\345\220\210\343\200\201RetroDS \343\201\257\343\202\262\343\203\274\343\203\240\343\203\252\343\202\271\343\203\210\343\202\222\351\226\213\343\201\217\343\201\237\343\201\263\343\201\253\346\226\260\343\201\227\343\201\204\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\202\222\347\242\272\350\252\215\343\201\227\343\200\201\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211\343\201\231\343\202\213\345\211\215\343\201\253\347\242\272\350\252\215\343\202\222\346\261\202\343\202\201\343\201\276\343\201\231\343\200\202\346\233\264\346\226\260\343\201\257 github.com/iosue-iulianus/retro-ds \343\201\256\343\203\252\343\203\252\343\203\274\343\202\271\343\201\213\343\202\211\345\217\226\345\276\227\343\201\227\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f740[] = { "\343\202\277\343\202\260\343\201\202\343\202\212 (\344\276\213: (USA))" };
 static const char* const lang_ja_f741[] = { "X: \343\203\252\343\202\271\343\203\210\343\201\213\343\202\260\343\203\252\343\203\203\343\203\211\343\200\202Y: \343\202\262\343\203\274\343\203\240\343\201\256\343\202\242\343\203\274\343\203\210 (SteamGridDB \343\202\252\343\203\263\346\231\202)\343\200\202R2: \344\270\213\343\201\256\343\203\234\343\202\277\343\203\263\343\200\201L2 \343\201\247\346\210\273\343\202\213\343\200\202START: \350\250\255\345\256\232\343\200\202SELECT: \343\201\223\343\201\256\343\203\230\343\203\253\343\203\227\343\200\202" };
 static const char* const lang_ja_f742[] = { "Y" };
@@ -7791,7 +7791,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Which screen, scale, gap", lang_ja_f736, 1 },
 	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_ja_f737, 1 },
 	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_ja_f738, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_ja_f739, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_ja_f739, 1 },
 	{ "With tags, like (USA)", lang_ja_f740, 1 },
 	{ "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.", lang_ja_f741, 1 },
 	{ "Y", lang_ja_f742, 1 },
@@ -8575,7 +8575,7 @@ static const char* const lang_ko_f735[] = { "\352\262\214\354\236\204\354\235\26
 static const char* const lang_ko_f736[] = { "\355\221\234\354\213\234\355\225\240 \355\231\224\353\251\264, \355\201\254\352\270\260, \352\260\204\352\262\251" };
 static const char* const lang_ko_f737[] = { "\355\214\250\354\271\230\353\245\274 \354\274\234\353\251\264 \352\262\214\354\236\204\354\235\264 \354\236\220\354\262\264 \353\260\260\355\204\260\353\246\254 \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260(\"<\352\262\214\354\236\204> + <\355\214\250\354\271\230>\")\353\245\274 \353\263\264\352\264\200\355\225\230\352\263\240, \353\201\204\353\251\264 \354\233\220\353\263\270\354\235\230 \352\262\203\354\235\204 \354\202\254\354\232\251\355\225\251\353\213\210\353\213\244" };
 static const char* const lang_ko_f738[] = { "\355\214\250\354\271\230\353\245\274 \354\274\234\353\251\264 \352\262\214\354\236\204\354\235\264 \354\236\220\354\262\264 \354\203\201\355\203\234\353\245\274 \353\263\264\352\264\200\355\225\230\352\263\240, \353\201\204\353\251\264 \354\233\220\353\263\270\354\235\230 \352\262\203\354\235\204 \354\202\254\354\232\251\355\225\251\353\213\210\353\213\244 (\354\203\201\355\203\234\352\260\200 \353\213\244\353\245\270 \354\252\275\354\227\220\354\204\234 \352\271\250\354\247\210 \354\210\230 \354\236\210\354\235\214)" };
-static const char* const lang_ko_f739[] = { "\354\236\220\353\217\231 \355\231\225\354\235\270\354\235\204 \354\274\234\353\251\264 RetroDS\352\260\200 \352\262\214\354\236\204 \353\252\251\353\241\235\354\235\204 \354\227\264 \353\225\214 \355\225\230\353\243\250\354\227\220 \355\225\234 \353\262\210 \354\203\210 \353\262\204\354\240\204\354\235\204 \355\231\225\354\235\270\355\225\230\352\263\240, \353\213\244\354\232\264\353\241\234\353\223\234\355\225\230\352\270\260 \354\240\204\354\227\220 \353\250\274\354\240\200 \353\254\273\354\212\265\353\213\210\353\213\244. \354\227\205\353\215\260\354\235\264\355\212\270\353\212\224 github.com/iosue-iulianus/retro-ds\354\227\220 \352\263\265\352\260\234\353\220\234 \353\262\204\354\240\204\354\227\220\354\204\234 \352\260\200\354\240\270\354\230\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f739[] = { "\354\236\220\353\217\231 \355\231\225\354\235\270\354\235\204 \354\274\234\353\251\264 RetroDS\352\260\200 \352\262\214\354\236\204 \353\252\251\353\241\235\354\235\204 \354\227\264 \353\225\214\353\247\210\353\213\244 \354\203\210 \353\262\204\354\240\204\354\235\204 \355\231\225\354\235\270\355\225\230\352\263\240, \353\213\244\354\232\264\353\241\234\353\223\234\355\225\230\352\270\260 \354\240\204\354\227\220 \353\250\274\354\240\200 \353\254\273\354\212\265\353\213\210\353\213\244. \354\227\205\353\215\260\354\235\264\355\212\270\353\212\224 github.com/iosue-iulianus/retro-ds\354\227\220 \352\263\265\352\260\234\353\220\234 \353\262\204\354\240\204\354\227\220\354\204\234 \352\260\200\354\240\270\354\230\265\353\213\210\353\213\244." };
 static const char* const lang_ko_f740[] = { "\355\203\234\352\267\270 \355\217\254\355\225\250, \354\230\210: (USA)" };
 static const char* const lang_ko_f741[] = { "X: \353\252\251\353\241\235 \353\230\220\353\212\224 \352\262\251\354\236\220. Y: \352\262\214\354\236\204\354\235\230 \354\225\204\355\212\270 (SteamGridDB \354\274\254\354\235\274 \353\225\214). R2: \354\225\204\353\236\230 \353\262\204\355\212\274, L2\353\241\234 \353\217\214\354\225\204\352\260\200\352\270\260. START: \354\204\244\354\240\225. SELECT: \354\235\264 \353\217\204\354\233\200\353\247\220." };
 static const char* const lang_ko_f742[] = { "Y" };
@@ -9358,7 +9358,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Which screen, scale, gap", lang_ko_f736, 1 },
 	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_ko_f737, 1 },
 	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_ko_f738, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_ko_f739, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_ko_f739, 1 },
 	{ "With tags, like (USA)", lang_ko_f740, 1 },
 	{ "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.", lang_ko_f741, 1 },
 	{ "Y", lang_ko_f742, 1 },
@@ -10142,7 +10142,7 @@ static const char* const lang_pt_f735[] = { "Em qual tela o jogo fica." };
 static const char* const lang_pt_f736[] = { "Qual tela, escala, espa\303\247o" };
 static const char* const lang_pt_f737[] = { "Com um patch ativado, o jogo guarda seu pr\303\263prio save de bateria (\"<jogo> + <patch>\"): desativado, usa o do original" };
 static const char* const lang_pt_f738[] = { "Com um patch ativado, o jogo guarda seus pr\303\263prios estados: desativado, usa os do original (um estado pode sair corrompido no outro)" };
-static const char* const lang_pt_f739[] = { "Com a verifica\303\247\303\243o autom\303\241tica ativada, o RetroDS procura uma nova vers\303\243o uma vez por dia ao abrir a lista de jogos e pergunta antes de baixar qualquer coisa. As atualiza\303\247\303\265es v\303\252m das vers\303\265es publicadas em github.com/iosue-iulianus/retro-ds." };
+static const char* const lang_pt_f739[] = { "Com a verifica\303\247\303\243o autom\303\241tica ativada, o RetroDS procura uma nova vers\303\243o sempre que a lista de jogos \303\251 aberta e pergunta antes de baixar qualquer coisa. As atualiza\303\247\303\265es v\303\252m das vers\303\265es publicadas em github.com/iosue-iulianus/retro-ds." };
 static const char* const lang_pt_f740[] = { "Com tags, como (USA)" };
 static const char* const lang_pt_f741[] = { "X: lista ou grade. Y: a arte de um jogo (com SteamGridDB ligado). R2: os bot\303\265es de baixo, L2 volta. START: Configura\303\247\303\265es. SELECT: esta ajuda." };
 static const char* const lang_pt_f742[] = { "Y" };
@@ -10925,7 +10925,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Which screen, scale, gap", lang_pt_f736, 1 },
 	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_pt_f737, 1 },
 	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_pt_f738, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_pt_f739, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_pt_f739, 1 },
 	{ "With tags, like (USA)", lang_pt_f740, 1 },
 	{ "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.", lang_pt_f741, 1 },
 	{ "Y", lang_pt_f742, 1 },
@@ -11709,7 +11709,7 @@ static const char* const lang_zh_CN_f735[] = { "\346\270\270\346\210\217\345\234
 static const char* const lang_zh_CN_f736[] = { "\345\223\252\344\270\252\345\261\217\345\271\225\343\200\201\347\274\251\346\224\276\343\200\201\351\227\264\350\267\235" };
 static const char* const lang_zh_CN_f737[] = { "\345\274\200\347\235\200\350\241\245\344\270\201\346\227\266\357\274\214\346\270\270\346\210\217\347\224\250\350\207\252\345\267\261\347\213\254\347\253\213\347\232\204\347\224\265\346\261\240\345\255\230\346\241\243\357\274\210\342\200\234<game> + <patch>\342\200\235\357\274\211\357\274\233\345\205\263\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204" };
 static const char* const lang_zh_CN_f738[] = { "\345\274\200\347\235\200\350\241\245\344\270\201\346\227\266\357\274\214\346\270\270\346\210\217\347\224\250\350\207\252\345\267\261\347\213\254\347\253\213\347\232\204\345\215\263\346\227\266\345\255\230\346\241\243\357\274\233\345\205\263\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204\357\274\210\344\270\244\350\276\271\346\267\267\347\235\200\347\224\250\345\217\257\350\203\275\350\257\273\345\217\226\345\207\272\351\224\231\357\274\211" };
-static const char* const lang_zh_CN_f739[] = { "\345\274\200\345\220\257\350\207\252\345\212\250\346\243\200\346\237\245\345\220\216\357\274\214RetroDS \346\257\217\345\244\251\345\234\250\346\211\223\345\274\200\346\270\270\346\210\217\345\210\227\350\241\250\346\227\266\346\237\245\346\211\276\344\270\200\346\254\241\346\226\260\347\211\210\346\234\254\357\274\214\344\270\213\350\275\275\345\211\215\344\274\232\345\205\210\350\257\242\351\227\256\343\200\202\346\233\264\346\226\260\346\235\245\350\207\252 github.com/iosue-iulianus/retro-ds \347\232\204\345\217\221\345\270\203\351\241\265\343\200\202" };
+static const char* const lang_zh_CN_f739[] = { "\345\274\200\345\220\257\350\207\252\345\212\250\346\243\200\346\237\245\345\220\216\357\274\214RetroDS \346\257\217\346\254\241\346\211\223\345\274\200\346\270\270\346\210\217\345\210\227\350\241\250\346\227\266\351\203\275\344\274\232\346\237\245\346\211\276\346\226\260\347\211\210\346\234\254\357\274\214\344\270\213\350\275\275\345\211\215\344\274\232\345\205\210\350\257\242\351\227\256\343\200\202\346\233\264\346\226\260\346\235\245\350\207\252 github.com/iosue-iulianus/retro-ds \347\232\204\345\217\221\345\270\203\351\241\265\343\200\202" };
 static const char* const lang_zh_CN_f740[] = { "\345\270\246\346\240\207\347\255\276\357\274\214\345\246\202 (USA)" };
 static const char* const lang_zh_CN_f741[] = { "X\357\274\232\345\210\227\350\241\250\346\210\226\347\275\221\346\240\274\343\200\202Y\357\274\232\346\270\270\346\210\217\347\232\204\345\233\276\347\211\207\357\274\210\345\274\200\345\220\257 SteamGridDB \346\227\266\357\274\211\343\200\202R2\357\274\232\345\272\225\351\203\250\346\214\211\351\222\256\357\274\214L2 \350\277\224\345\233\236\343\200\202START\357\274\232\350\256\276\347\275\256\343\200\202SELECT\357\274\232\346\234\254\345\270\256\345\212\251\343\200\202" };
 static const char* const lang_zh_CN_f742[] = { "Y" };
@@ -12492,7 +12492,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Which screen, scale, gap", lang_zh_CN_f736, 1 },
 	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_zh_CN_f737, 1 },
 	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_zh_CN_f738, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_zh_CN_f739, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_zh_CN_f739, 1 },
 	{ "With tags, like (USA)", lang_zh_CN_f740, 1 },
 	{ "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.", lang_zh_CN_f741, 1 },
 	{ "Y", lang_zh_CN_f742, 1 },
@@ -13276,7 +13276,7 @@ static const char* const lang_zh_TW_f735[] = { "\351\201\212\346\210\262\345\234
 static const char* const lang_zh_TW_f736[] = { "\345\223\252\345\200\213\350\236\242\345\271\225\343\200\201\347\270\256\346\224\276\343\200\201\351\226\223\350\267\235" };
 static const char* const lang_zh_TW_f737[] = { "\351\226\213\350\221\227\350\243\234\344\270\201\346\231\202\357\274\214\351\201\212\346\210\262\347\224\250\350\207\252\345\267\261\347\215\250\347\253\213\347\232\204\351\233\273\346\261\240\345\255\230\346\252\224\357\274\210\342\200\234<game> + <patch>\342\200\235\357\274\211\357\274\233\351\227\234\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204" };
 static const char* const lang_zh_TW_f738[] = { "\351\226\213\350\221\227\350\243\234\344\270\201\346\231\202\357\274\214\351\201\212\346\210\262\347\224\250\350\207\252\345\267\261\347\215\250\347\253\213\347\232\204\345\215\263\346\231\202\345\255\230\346\252\224\357\274\233\351\227\234\346\216\211\345\260\261\347\224\250\345\216\237\347\211\210\347\232\204\357\274\210\345\205\251\351\202\212\346\267\267\350\221\227\347\224\250\345\217\257\350\203\275\350\256\200\345\217\226\345\207\272\351\214\257\357\274\211" };
-static const char* const lang_zh_TW_f739[] = { "\351\226\213\345\225\237\350\207\252\345\213\225\346\252\242\346\237\245\345\276\214\357\274\214RetroDS \346\257\217\345\244\251\345\234\250\351\226\213\345\225\237\351\201\212\346\210\262\345\210\227\350\241\250\346\231\202\346\237\245\350\251\242\344\270\200\346\254\241\346\226\260\347\211\210\346\234\254\357\274\214\344\270\213\350\274\211\345\211\215\346\234\203\345\205\210\350\251\242\345\225\217\343\200\202\346\233\264\346\226\260\344\276\206\350\207\252 github.com/iosue-iulianus/retro-ds \347\232\204\351\207\213\345\207\272\351\240\201\343\200\202" };
+static const char* const lang_zh_TW_f739[] = { "\351\226\213\345\225\237\350\207\252\345\213\225\346\252\242\346\237\245\345\276\214\357\274\214RetroDS \346\257\217\346\254\241\351\226\213\345\225\237\351\201\212\346\210\262\345\210\227\350\241\250\346\231\202\351\203\275\346\234\203\346\237\245\350\251\242\346\226\260\347\211\210\346\234\254\357\274\214\344\270\213\350\274\211\345\211\215\346\234\203\345\205\210\350\251\242\345\225\217\343\200\202\346\233\264\346\226\260\344\276\206\350\207\252 github.com/iosue-iulianus/retro-ds \347\232\204\351\207\213\345\207\272\351\240\201\343\200\202" };
 static const char* const lang_zh_TW_f740[] = { "\345\270\266\346\250\231\347\261\244\357\274\214\345\246\202 (USA)" };
 static const char* const lang_zh_TW_f741[] = { "X\357\274\232\346\270\205\345\226\256\346\210\226\346\240\274\347\213\200\343\200\202Y\357\274\232\351\201\212\346\210\262\347\232\204\345\234\226\347\211\207\357\274\210\351\226\213\345\225\237 SteamGridDB \346\231\202\357\274\211\343\200\202R2\357\274\232\345\272\225\351\203\250\346\214\211\351\210\225\357\274\214L2 \350\277\224\345\233\236\343\200\202START\357\274\232\350\250\255\345\256\232\343\200\202SELECT\357\274\232\346\234\254\350\252\252\346\230\216\343\200\202" };
 static const char* const lang_zh_TW_f742[] = { "Y" };
@@ -14059,7 +14059,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Which screen, scale, gap", lang_zh_TW_f736, 1 },
 	{ "With a patch on, the game keeps its own battery save (\"<game> + <patch>\"): off, it uses the original's", lang_zh_TW_f737, 1 },
 	{ "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)", lang_zh_TW_f738, 1 },
-	{ "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_zh_TW_f739, 1 },
+	{ "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.", lang_zh_TW_f739, 1 },
 	{ "With tags, like (USA)", lang_zh_TW_f740, 1 },
 	{ "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.", lang_zh_TW_f741, 1 },
 	{ "Y", lang_zh_TW_f742, 1 },

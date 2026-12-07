@@ -25,7 +25,11 @@
 #include <unistd.h>
 
 #define DEFAULT_URL "https://api.github.com/repos/iosue-iulianus/retro-ds/releases/latest"
-#define CHECK_EVERY (24 * 60 * 60)
+/* Checked whenever the game list opens or RetroDS comes back to the front
+ * (the owner, Dec 7, 2026: a check at 8 a.m. missed a release that
+ * afternoon), but not again within this: GitHub allows sixty unsigned
+ * calls an hour. */
+#define CHECK_GAP (10 * 60)
 /* The release's file: retrods-vX.Y.Z plus one of these. Android's update
  * file is the same APK as the plain one, uploaded twice: the updater takes
  * it, so GitHub's download counts tell new installs (the plain APK, from the
@@ -45,7 +49,8 @@ static struct {
 	char skip[32];
 	int autoCfg; /* update.cfg's auto (-1: not set; retrods.cfg's update_check decides) */
 	bool autoDefault;
-	bool checkedThisRun, notice, noticeSeen, busy;
+	bool notice, noticeSeen, busy;
+	char noticedVer[32]; /* the version this run has offered already ("Later" waits for the next start) */
 	/* the release found */
 	char assetUrl[512], assetName[128], digest[80];
 	long assetSize;
@@ -329,7 +334,6 @@ static int check_thread(void* ud) {
 	}
 	SDL_LockMutex(U.lock);
 	U.info.lastCheck = (long) time(NULL);
-	U.checkedThisRun = true;
 	const char* ver = tag[0] == 'v' ? tag + 1 : tag;
 	bool newer = compare_versions(ver, RETRODS_VERSION) > 0 && hasAsset && !(draft && *draft == 't') && !(pre && *pre == 't');
 	if (newer) {
@@ -342,7 +346,10 @@ static int check_thread(void* ud) {
 		U.assetSize = asset.size;
 		U.info.size = asset.size;
 		/* the notice: only for automatic checks, and not for a version skipped */
-		if (automatic && strcmp(U.skip, ver) != 0) U.notice = true, U.noticeSeen = false;
+		if (automatic && strcmp(U.skip, ver) != 0 && strcmp(U.noticedVer, ver) != 0) {
+			U.notice = true, U.noticeSeen = false;
+			snprintf(U.noticedVer, sizeof(U.noticedVer), "%s", ver);
+		}
 	} else {
 		U.info.state = automatic ? UPD_IDLE : UPD_LATEST;
 	}
@@ -362,7 +369,6 @@ static void start_check(bool automatic) {
 		return;
 	}
 	U.busy = true;
-	U.checkedThisRun = true;
 	if (!automatic || U.info.state == UPD_IDLE) U.info.state = automatic ? UPD_IDLE : UPD_CHECKING;
 	SDL_UnlockMutex(U.lock);
 	SDL_Thread* t = SDL_CreateThread(check_thread, "update-check", automatic ? (void*) 1 : NULL);
@@ -535,9 +541,9 @@ void update_init(const Config* cfg, const char* exeDir, int argc, char** argv) {
 }
 
 void update_auto_check(void) {
-	if (!U.lock || !U.info.autoOn || U.checkedThisRun) return;
+	if (!U.lock || !U.info.autoOn) return;
 	long now = (long) time(NULL);
-	if (U.info.lastCheck > 0 && now - U.info.lastCheck < CHECK_EVERY && now >= U.info.lastCheck) return;
+	if (U.info.lastCheck > 0 && now - U.info.lastCheck < CHECK_GAP && now >= U.info.lastCheck) return;
 	start_check(true);
 }
 
