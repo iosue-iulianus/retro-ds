@@ -77,9 +77,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   Overlay style and Bezel logo with Overlays off, Pattern strength with no
   shader, Clip frame rate with Video clips off, the SteamGridDB rows with
   its art off, Rewind and Fast forward in PlayStation games (their games
-  use L2 and R2), Second screen scale for the games that draw their
-  second screen to fit (Super Metroid, A Link to the Past, Super Mario
-  World, Yoshi's Island). Undo save says so on the menu.
+  use L2 and R2), Second screen scale in Super Metroid and A Link to the
+  Past. Undo save says so on the menu.
 - **The notes under the menu's settings pages** (what a row does) are
   glass capsules too, and a long one goes onto two lines instead of
   running past its box.
