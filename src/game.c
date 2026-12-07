@@ -2913,8 +2913,12 @@ static bool game_has(const Setting* st) {
 /* row i (0 the bar, 1... the settings) on screen; a row scrolled off sits above or below the rows shown */
 static SDL_Rect srow_rect(int scr, int i) {
 	MenuGeom g = menu_geom(scr);
-	int slot = i == 0 ? 0 : i - rowTop;
-	return (SDL_Rect) { g.margin, g.top + slot * (g.h + g.gap), g.w, g.h };
+	if (i == 0) return (SDL_Rect) { g.margin, g.top, g.w, g.h }; /* (the This game / All games bar) */
+	/* the rows, on their panel: in from the screen's sides, a little closer
+	 * together than the buttons, a gap between the bar and the panel (the
+	 * owner, Dec 7, 2026: more room) */
+	int slot = i - rowTop - 1, in = (int) (ui_px(scr) * 5), pitch = (g.h + g.gap) * 9 / 10, h = g.h * 9 / 10;
+	return (SDL_Rect) { g.margin + in, g.top + g.h + g.gap * 2 + g.pad / 2 + slot * pitch, g.w - in * 2, h };
 }
 static bool srow_shown(int i) {
 	return i == 0 || (i > rowTop && i <= rowTop + ROW_VIS);
@@ -2965,8 +2969,8 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			if (srow_shown(i)) last = i, first = first < 0 ? i : first;
 		if (first > 0) {
 			SDL_Rect a = srow_rect(scr, first), z = srow_rect(scr, last);
-			int pad = mg->pad / 2;
-			ui_panel(scr, (SDL_Rect) { a.x - pad, a.y - pad, a.w + pad * 2, z.y + z.h - a.y + pad * 2 }, rad);
+			int pad = mg->pad / 2, side = (int) (ui_px(scr) * 3);
+			ui_panel(scr, (SDL_Rect) { a.x - side, a.y - pad, a.w + side * 2, z.y + z.h - a.y + pad * 2 }, rad);
 			for (int i = first; i < last; ++i) {
 				SDL_Rect r0 = srow_rect(scr, i), r1 = srow_rect(scr, i + 1);
 				if (i != rowSel && i + 1 != rowSel) ui_group_line(scr, r0.x + mg->pad, (r0.y + r0.h + r1.y) / 2, r0.w - mg->pad * 2);
@@ -3031,7 +3035,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		SDL_Rect last = srow_rect(scr, SDL_min(n, rowTop + ROW_VIS));
 		int nc = SDL_min(mg->noteCap, mg->noteCap * mg->w / SDL_max(1, ui_font_width(TF_BOLD, mg->noteCap, note)));
 		/* on a dark panel: the bezel's logo (or the game's picture) can be behind the line */
-		int ny = last.y + last.h + mg->h * 3 / 5, nh = nc * 3;
+		int nh = nc * 3, ny = last.y + last.h + mg->pad / 2 + mg->gap + nh / 2; /* (below the panel) */
 		ui_fill_round(scr, (SDL_Rect) { last.x, ny - nh / 2, last.w, nh }, (SDL_Color) { 8, 6, 18, 245 }, rad);
 		ui_font_text(scr, TF_BOLD, screens[scr].rect.w / 2, ny, nc, note, noteGold ? C_GOLD : (SDL_Color) { 190, 186, 205, 255 }, 0);
 	}
