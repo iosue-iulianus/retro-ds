@@ -15,6 +15,13 @@
  *   hold KEYS N            hold KEYS for N frames (A B X Y L R START SELECT
  *                          UP DOWN LEFT RIGHT, joined with '+'; '-' none)
  *   tap KEYS [COUNT]       press 3 frames, release 9, COUNT times
+ *   until ADDR:VAL[:MASK] ... [max=N] [keys=KEYS]
+ *                          run frames (KEYS held, else none) until every
+ *                          condition holds (hex; a MASK above FF reads 16
+ *                          bits), at most N frames (600). If they don't in
+ *                          time the script stops there and the harness
+ *                          exits 3: a script that has drifted fails
+ *                          instead of going on to take a wrong picture
  *   shot NAME              OUTDIR/NAME.png of the current picture
  *   save NAME / load NAME  OUTDIR/NAME.state (a path with '/' as it is;
  *                          loading also takes RetroArch state files)
@@ -1202,6 +1209,34 @@ int main(int argc, char** argv) {
 			for (int c = 0; c < count; ++c) {
 				for (int i = 0; i < 3; ++i) frame(e, k);
 				for (int i = 0; i < 9; ++i) frame(e, 0);
+			}
+		} else if (!strcmp(cmd, "until")) {
+			/* wait for the game, not for a count of frames */
+			Cond conds[8];
+			int nConds = 0, maxFrames = 600, n = 0;
+			uint32_t keys = 0;
+			char args[1024];
+			snprintf(args, sizeof args, "%s", p + strlen("until"));
+			for (char* tok = strtok(args, " \t"); tok; tok = strtok(NULL, " \t")) {
+				unsigned a = 0, val = 0, mask = 0xFF;
+				if (!strncmp(tok, "max=", 4)) maxFrames = atoi(tok + 4);
+				else if (!strncmp(tok, "keys=", 5)) keys = parse_keys(tok + 5);
+				else if (nConds < 8 && sscanf(tok, "%x:%x:%x", &a, &val, &mask) >= 2) conds[nConds++] = (Cond) { a, val, mask };
+				else fprintf(stderr, "until: can't read %s\n", tok);
+			}
+			while (n < maxFrames && !conds_hold(e, conds, nConds)) frame(e, keys), ++n;
+			if (nConds && conds_hold(e, conds, nConds)) {
+				printf("until%s: after %d frames\n", p + strlen("until"), n);
+			} else {
+				printf("until%s: TIMED OUT after %d frames:", p + strlen("until"), n);
+				for (int i = 0; i < nConds; ++i)
+					printf(" %06X is %X", (unsigned) conds[i].addr, (unsigned) (conds[i].mask > 0xFF ? emu_read16(e, conds[i].addr) : emu_read8(e, conds[i].addr)));
+				printf("\nthe script stops here (line: %s)\n", p);
+				fflush(stdout);
+				fclose(f);
+				emu_close(&inst[1]);
+				emu_close(&inst[0]);
+				return 3;
 			}
 		} else if (!strcmp(cmd, "ff6")) {
 			static int listTop, listSeen = -2, listMenu; /* (the list page's scroll, as the play session's) */
