@@ -2250,7 +2250,7 @@ static SDL_Rect supported_button(int scr, int i) {
 static void draw_supported(const Config* cfg, int scr, int sel) {
 	float px = ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	ui_dim(scr, 140); /* (enough of the list behind showing for the glass) */
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, p, px * 4);
 	draw_set_heading(scr, p, "Supported Games", -1);
 	int x = p.x + px * 10, w = p.w - px * 20, y = p.y + px * 30;
@@ -2280,7 +2280,7 @@ static void draw_supported(const Config* cfg, int scr, int sel) {
 /* The panel, its buttons (labels[i] on row i; sel == nRows is Back). */
 static void draw_settings_frame(int scr, const SettingsGeom* g, int sel, const char* const* labels) {
 	float px = g->px;
-	ui_dim(scr, 140); /* (enough of the list behind showing for the glass) */
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, g->panel, px * 4);
 	draw_set_heading(scr, g->panel, "System", GAME_ICON_SYSTEM);
 	/* the rows as text, a faint line between one band of them and the next
@@ -2513,7 +2513,7 @@ static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
 static void draw_set_home(int scr, int sel) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	ui_dim(scr, 140); /* (enough of the list behind showing for the glass) */
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, p, px * 4);
 	draw_set_heading(scr, p, "RetroDS Settings", -1);
 	for (int i = 0; i < SET_TILES; ++i) {
@@ -2547,7 +2547,7 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 	const char* ids[20];
 	int n = page_settings(page, rows, ids), nv = setNVis(n);
 	setTop = SDL_clamp(setTop, 0, SDL_max(0, n - SET_VIS));
-	ui_dim(scr, 140); /* (enough of the list behind showing for the glass) */
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, p, px * 4);
 	draw_set_heading(scr, p, setPages[page].name, page);
 	/* the rows as text with a faint line between them, the selected one a
@@ -3088,7 +3088,7 @@ static void draw_folders(const Config* cfg, int scr, int sel) {
 	int nb = folders_buttons(cfg, ids);
 	FoldersGeom g = folders_geom(scr, nb);
 	float px = g.px;
-	ui_dim(scr, 140); /* (enough of the list behind showing for the glass) */
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, g.panel, px * 4);
 	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6, "Folders", C_TEXT);
 	for (int i = 0; i < nb; ++i) {
@@ -3389,7 +3389,7 @@ static void draw_updates(int scr, int sel) {
 	int nb = update_buttons(&u, ids);
 	UpdatesGeom g = updates_geom(scr, nb);
 	float px = g.px;
-	ui_dim(scr, 140); /* (enough of the list behind showing for the glass) */
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, g.panel, px * 4);
 	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6,
 	         u.state == UPD_AVAILABLE ? "A new version of RetroDS" : "Updates", C_TEXT);

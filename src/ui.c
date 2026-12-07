@@ -3197,8 +3197,8 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 			if (state == KEY_PANEL) {
 				/* a panel as the hint pill: tinted glass with what's behind
 				 * showing, a soft light along its top, a thin bright rim */
-				if (light) glass_over(p, 250, 250, 253, 0.66f);
-				else glass_over(p, 22, 22, 30, 0.58f);
+				if (light) glass_over(p, 250, 250, 253, 0.80f);
+				else glass_over(p, 22, 22, 30, 0.72f); /* (the owner: 58% let too much through) */
 				if (fy < band) glass_over(p, 255, 255, 255, (light ? 0.30f : 0.14f) * (1 - fy / band));
 				if (edge > 0) {
 					if (light) glass_over(p, 40, 44, 60, (0.14f + 0.10f * fy) * edge);

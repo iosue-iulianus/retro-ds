@@ -385,7 +385,7 @@ void sgdb_picker_draw(int scr) {
 	if (!P.open) return;
 	Geom g = geom(scr);
 	int px = g.px;
-	ui_dim(scr, 140); /* (enough of the list behind showing for the glass) */
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, g.panel, px * 4);
 	SDL_Color text = ui_theme_light() ? ui_key_ink() : C_TEXT;
 
