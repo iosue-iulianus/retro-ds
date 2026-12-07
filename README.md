@@ -39,9 +39,7 @@ Every supported game has a custom second screen built around how that game store
 ## The Legend of Zelda: A Link to the Past
 
 <p align="center">
-  <img src="docs/media/alttp-world-map.webp" width="30%" alt="A Link to the Past: the Light World map built from what Link has seen, clouds over the rest, the player's markers on it and the MARKERS pane">
-  <img src="docs/media/alttp-items.webp" width="30%" alt="A Link to the Past: the items screen over the map, in the Ice Palace">
-  <img src="docs/media/alttp-dungeon-map.webp" width="30%" alt="A Link to the Past: a dungeon's map on the top screen">
+  <img src="docs/media/alttp-clip.webp" width="60%" alt="A Link to the Past on both screens: the items screen and the dungeon map taking turns on the top screen while Link explores a dungeon below">
 </p>
 
 - World map fills in as you explore, with the game's own clouds over undiscovered areas. Pinch or tap to zoom.
@@ -54,8 +52,7 @@ Every supported game has a custom second screen built around how that game store
 ## Super Metroid
 
 <p align="center">
-  <img src="docs/media/super-metroid-map.webp" width="45%" alt="Super Metroid: Brinstar's map on the top screen, Samus in a corridor on the bottom screen">
-  <img src="docs/media/super-metroid-samus.webp" width="45%" alt="Super Metroid: the SAMUS equipment page on the top screen">
+  <img src="docs/media/super-metroid-clip.webp" width="60%" alt="Super Metroid on both screens: Brinstar's map following Samus on the top screen as she runs through Brinstar below">
 </p>
 
 - Live area map drawn straight from the pause screen, updating every room as you go. Drag and fling to scroll.
@@ -66,8 +63,7 @@ Every supported game has a custom second screen built around how that game store
 ## Castlevania: Symphony of the Night
 
 <p align="center">
-  <img src="docs/media/sotn-map.webp" width="45%" alt="Symphony of the Night: the castle map in the status screen's window, the logo and the rooms explored on the top screen; Alucard in a save room on the bottom screen">
-  <img src="docs/media/sotn-menu.webp" width="45%" alt="Symphony of the Night: the game's own menu on the top screen, widened; the logo on the bottom screen">
+  <img src="docs/media/sotn-clip.webp" width="60%" alt="Symphony of the Night on both screens: the castle map and the rooms explored counting up on the top screen while Alucard fights through the library below">
 </p>
 
 - Live castle map straight from the game's map screen, with explored room count and completion %. Tap or pinch to zoom.
@@ -81,8 +77,7 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 ## Super Mario World (new in 1.1)
 
 <p align="center">
-  <img src="docs/media/smw-world.webp" width="45%" alt="Super Mario World: the Forest of Illusion's levels with their exits on the top screen, Mario on the overworld below">
-  <img src="docs/media/smw-level.webp" width="45%" alt="Super Mario World: this visit's Dragon Coins, the strip from start to goal and the status bar on the top screen; Mario in Forest of Illusion 3 below">
+  <img src="docs/media/smw-clip.webp" width="60%" alt="Super Mario World on both screens: the level page, then the Forest of Illusion's levels and exits on the top screen over the overworld below, and on into a level">
 </p>
 
 - On the overworld, tracks every level you've entered and the exits you've found: a star for normal goals, a key for secret exits.
