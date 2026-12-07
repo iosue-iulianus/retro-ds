@@ -22,7 +22,11 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **In a level:** the pause screen's tally, live (stars, red coins,
   flowers, total points and high score), with your lives, eggs, coins,
   the countdown and the pause bar's items. Pausing shows the whole pause
-  screen up top and only its PAUSE title on the game screen.
+  screen up top and only its PAUSE title on the game screen, with all
+  your items in the game's boxes, the one chosen in its ring.
+- **Tap an item to use it:** in the strip, or any of them while paused.
+  The game pauses if it isn't, its cursor walks to the item with its own
+  LEFT and RIGHT presses, and A uses it, as if you'd done it yourself.
 - **The game's transitions on both screens:** the wipe into a level, the
   star after a door or pipe, the death wipe and the fades, a boss's
   diagonal wipe (the game's own shape, line for line), and the Toadies

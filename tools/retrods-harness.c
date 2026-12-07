@@ -291,7 +291,8 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 		yi_draw_map_page(yiArt, &st, &f, runs, &v, W, H, px, &hits);
 	} else if (!strcmp(sub, "level")) {
 		if (!strcmp(s3, "black")) v.chalk = false;
-		yi_draw_level_page(yiArt, &st, &f, &v, W, H, px);
+		YiHits hits;
+		yi_draw_level_page(yiArt, &st, &f, &v, W, H, px, &hits);
 	}
 	out_path(path, sizeof path, s2, ".png");
 	write_png(path, px, W, H, W);

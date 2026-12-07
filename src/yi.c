@@ -1146,34 +1146,67 @@ static int strip_groups(const Yi* y, const YiState* st, Pic g[5]) {
 	return 5;
 }
 
-void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px) {
+void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px, YiHits* hits) {
 	Canvas c = { px, w, h };
+	memset(hits, 0, sizeof *hits);
 	background(y, &c, v->chalk);
 	int frame = v->chalk && h >= 720 ? 8 * (h / 360) : 0;
 	bool pan = yi_has_panels(y) && (y->worlds & (1 << st->world));
+	bool paused = st->pause == 0x13;
+	/* (the panel's space kept while paused: the items go there) */
+	bool space = pan || paused;
 	/* the rows (the pause screen's, 122 lines) as big as fit with the
 	 * panel (half their size) and the strip under them (YI-6) */
 	const int rowsH = ROW_TOP[ROW_HIGH] + ROW_H - ROW_TOP[0];
 	int k = 1, kp = 1;
 	for (int t = 12; t >= 1; --t) {
 		int tp = t / 2 > 0 ? t / 2 : 1;
-		int need = (pan ? PAN_H * tp + 6 * t : 0) + rowsH * t + STRIP_H * t + 12 * t;
+		int need = (space ? PAN_H * tp + 6 * t : 0) + rowsH * t + STRIP_H * t + 12 * t;
 		if (need <= h - 2 * frame && t * YI_FW <= w - 2 * frame) {
 			k = t, kp = tp;
 			break;
 		}
 	}
 	int stripY = h - frame - (STRIP_H + 4) * k;
-	int top = pan ? frame + 4 * k : frame;
+	int top = space ? frame + 4 * k : frame;
 	int yy = top;
-	if (pan) {
-		Pic p = panel(y, st->world, true, BTN_NONE, false);
-		put_cut(&c, &p, (w - PAN_W * kp) / 2, yy, kp, v->chalk);
-		pic_free(&p);
+	if (space) {
+		/* (while paused, the items there instead: below) */
+		if (pan && !paused) {
+			Pic p = panel(y, st->world, true, BTN_NONE, false);
+			put_cut(&c, &p, (w - PAN_W * kp) / 2, yy, kp, v->chalk);
+			pic_free(&p);
+		}
 		yy += PAN_H * kp + 6 * k;
 	}
 	/* the rows in the middle of what's left above the strip */
 	yy += (stripY - yy - rowsH * k) / 2;
+	if (paused) {
+		/* YI-6: all the game's item boxes, above the rows, the chosen one in
+		 * its ring: 9, 14 or 27 across, whichever leaves them biggest (no
+		 * bigger than the rows) */
+		int ax = frame + 8 * k, aw = w - 2 * ax, ay = frame + 4 * k, ah = yy - 4 * k - ay;
+		static const int COLS[3] = { 14, 9, 27 };
+		int cols = 0, s = 0;
+		for (int i = 0; i < 3; ++i) {
+			int rn = (YI_ITEMS + COLS[i] - 1) / COLS[i], gw = COLS[i] * 24 - 2, gh = rn * 24 - 2;
+			int t = aw / gw < ah / gh ? aw / gw : ah / gh;
+			if (t > k) t = k;
+			if (t > s) s = t, cols = COLS[i];
+		}
+		if (s > 0) {
+			int rn = (YI_ITEMS + cols - 1) / cols, gw = cols * 24 - 2, gh = rn * 24 - 2;
+			int gx = (w - gw * s) / 2, gy = ay + (ah - gh * s) / 2;
+			int chosen = st->selBox ? st->page + st->selBox - 1 : -1;
+			for (int i = 0; i < YI_ITEMS; ++i) {
+				int bx = gx + (i % cols) * 24 * s, by = gy + (i / cols) * 24 * s;
+				Pic b = box_pic(y, st->items[i], i == chosen);
+				put(&c, &b, i == chosen ? bx - s : bx, i == chosen ? by - s : by, s);
+				pic_free(&b);
+				if (st->items[i]) hits->item[i][0] = bx, hits->item[i][1] = by, hits->item[i][2] = 22 * s, hits->item[i][3] = 22 * s;
+			}
+		}
+	}
 	int x0 = (w - ROW_W * k) / 2;
 	Pic rows[3] = { count_row(y, ROW_STARS, st->stars), count_row(y, ROW_COINS, st->red), count_row(y, ROW_FLOWERS, st->flowers) };
 	for (int i = 0; i < 3; ++i) {
@@ -1199,6 +1232,15 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 	int x = frame + 16 * k, room = w - 2 * x - used, gap = n > 1 ? room / (n - 1) : 0;
 	for (int i = 0; i < n; ++i) {
 		put(&c, &g[i], x, stripY, k);
+		if (i == 4) {
+			/* YI-23: the bar's three boxes (the game's window while paused, else the first three) */
+			int first = paused ? st->page : 0;
+			for (int b = 0; b < 3 && first + b < YI_ITEMS; ++b) {
+				if (!st->items[first + b]) continue;
+				hits->bar[b][0] = x + (10 + 24 * b) * k, hits->bar[b][1] = stripY, hits->bar[b][2] = 24 * k, hits->bar[b][3] = STRIP_H * k;
+				hits->barAt[b] = first + b;
+			}
+		}
 		x += g[i].w * k + gap;
 		pic_free(&g[i]);
 	}

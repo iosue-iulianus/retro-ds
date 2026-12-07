@@ -87,6 +87,8 @@ Yoshi's Island (docs/games/yoshis-island.md; test-data/yoshis-island):
   yikey      YI-21's boss key: phases 0 to 4 in order, the window in 2, the count
   yiwalk     YI-15: the D-pad's steps over the slots, the camera back 2 a frame
   yitabs     YI-20: UP onto the game's tabs, LEFT, A: World 2 to World 1
+  yiitems    YI-23: START, RIGHT to the fifth of eleven items (the window
+             scrolled), A: that item gone from the list, the game unpaused
   yicover    YI-14: the cover's paper the same with L held (its white arrow)
   yiart      YI-7: the glyph run (its pictures pass their checks), the
              player's panels, both pages drawn with them (about 15 s)
@@ -905,6 +907,26 @@ def yi_tabs(rom, data, out):
     report("yitabs", tab[:2] == [4, 2] and wld == [2, 0], "tabs %s, world %d to %d" % (tab, wld[0] // 2 + 1, wld[-1] // 2 + 1))
 
 
+def yi_items(rom, data, out):
+    """YI-23: the presses a tap on an item makes, at RetroDS's pace (2 frames
+    held, 6 apart): START pauses; RIGHT moves the ring, then the window of
+    three ($0CF4 the box, $0CF5 the window); A uses the item: it leaves the
+    game's list ($0357), the rest move up, and the game unpauses"""
+    lines = ["load %s/%s/harness-1-1-items.state" % (data, YI), "wait 2", "peek 7E0357 11",
+             "hold START 2", "wait 60", "peek 7E0B0F 1"]
+    for _ in range(4):
+        lines += ["hold RIGHT 2", "wait 6", "peek 7E0CF4 2"]
+    lines += ["hold A 2", "wait 90", "peek 7E0357 11", "peek 7E0B0F 1"]
+    text = yi_harness(rom, out, lines, "items")
+    lists = re.findall(r"^peek 7E0357: (.*)$", text, re.M)
+    pause = re.findall(r"^peek 7E0B0F: (\w\w)", text, re.M)
+    win = re.findall(r"^peek 7E0CF4: (\w\w \w\w)", text, re.M)
+    before, after = lists[0].split(), lists[1].split()
+    gone = before[:4] + before[5:] + ["00"]
+    report("yiitems", pause == ["13", "00"] and win == ["02 00", "03 00", "03 01", "03 02"] and after == gone,
+           "paused %s, box and window %s, item 5 (%s) used: %s" % (pause[0], win, before[4], " ".join(after)))
+
+
 def yi_cover(rom, data, out):
     """YI-14's cover's paper: the same colour with L held (the game's white
     arrow over the left roll the colour is taken from) as without"""
@@ -952,7 +974,7 @@ CHECKS = {
     "raset": ("ra", ra_set),
     "yisave": ("yi", yi_save), "yistate": ("yi", yi_state_check), "yicheats": ("yi", yi_cheats),
     "yiwindow": ("yi", yi_window), "yikey": ("yi", yi_key), "yiwalk": ("yi", yi_walk),
-    "yitabs": ("yi", yi_tabs), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
+    "yitabs": ("yi", yi_tabs), "yiitems": ("yi", yi_items), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
 }
 
 

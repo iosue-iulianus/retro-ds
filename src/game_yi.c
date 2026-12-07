@@ -74,6 +74,16 @@ static int walkSteps;    /* presses so far */
 static int walkHold;     /* frames left of the press */
 static int walkGap;      /* frames left before the next is chosen */
 static uint32_t walkKey;
+/* YI-23: a tapped item used with the game's own buttons: START (if not
+ * paused), LEFT or RIGHT to it, A; a press at a time, as YI-15 */
+static int itemTo = -1;   /* its place in the game's list (-1: none) */
+static int itemWant;      /* the item that was there */
+static bool itemStart;    /* START pressed for it */
+static bool itemPaused;   /* the game's pause screen was up for it */
+static int itemSteps, itemTicks, itemWait, itemHold, itemGap;
+static uint32_t itemKey;
+static bool itemOff;      /* $7E0B48: the game has items off here */
+static bool msgUp;        /* $7E0D0F: a message up (START closes it) */
 static uint8_t mapTiles[12]; /* $7E030F: the world's tiles as the game moves its cursor over them (low nibble 0: none) */
 static int mapBusy;          /* $7E1118: the map doing something of its own (0: waiting on the player) */
 /* YI-19: the retry cutscene's Toadies carrying Baby Mario off, on up the
@@ -391,6 +401,7 @@ void yi_close(void) {
 	lastStage = prevFileIdx = -1;
 	pressA = 0;
 	walkTo = walkWorld = -1, walkHold = 0;
+	itemTo = -1, itemHold = 0;
 	topMode = TOP_PAGE;
 }
 
@@ -474,6 +485,10 @@ uint32_t yi_keys(uint32_t keys) {
 		--walkHold;
 		if (st.mode == 0x22) keys |= walkKey;
 	}
+	if (itemHold > 0) {
+		--itemHold;
+		if (st.mode == 0x0F) keys |= itemKey;
+	}
 	return keys;
 }
 
@@ -524,6 +539,48 @@ static void walk_tick(void) {
 		key = tabHover ? K_DOWN : walk_key(c, t); /* (on the tabs: down to the levels first) */
 	}
 	walkKey = key, walkHold = 2, walkGap = 6;
+}
+
+/* YI-23, once a frame: the next press toward the tapped item */
+static void item_stop(const char* why) {
+	fprintf(stderr, "YI-23: stopped (%s)\n", why);
+	itemTo = -1;
+}
+static void item_tick(void) {
+	if (itemTo < 0 || itemHold > 0) return;
+	if (itemGap > 0) {
+		--itemGap;
+		return;
+	}
+	if (st.mode != 0x0F) return item_stop("not in the level's play");
+	if (++itemTicks > 600) return item_stop("10 seconds");
+	if (st.items[itemTo] != itemWant) return item_stop("the game's list changed");
+	uint32_t key;
+	if (st.pause == 0) {
+		if (itemPaused) return item_stop("the game unpaused");
+		if (itemStart) {
+			/* (its pause screen on its way; the game doesn't always pause: Yoshi
+			 * hurt, swallowing, a door) */
+			if (++itemWait > 45) item_stop("the game didn't pause");
+			return;
+		}
+		if (itemOff || msgUp) return item_stop("the game can't pause or use items now");
+		key = K_START, itemStart = true;
+	} else if (st.pause != 0x13) {
+		return; /* (fading in or out) */
+	} else {
+		itemPaused = true;
+		if (itemOff) return item_stop("the game has items off here");
+		if (!st.selBox) return item_stop("no box chosen");
+		if (++itemSteps > 40) return item_stop("40 presses");
+		int cur = st.page + st.selBox - 1;
+		key = cur < itemTo ? K_RIGHT : cur > itemTo ? K_LEFT : K_A;
+		if (key == K_A) {
+			fprintf(stderr, "YI-23: A on item %d (%02X)\n", itemTo + 1, itemWant);
+			itemTo = -1;
+		}
+	}
+	itemKey = key, itemHold = 2, itemGap = 6;
 }
 
 bool yi_pause_cover(void) {
@@ -720,7 +777,10 @@ void yi_tick(void) {
 	memcpy(mapTiles, w + 0x030F + (st.world % 6) * 12, 12);
 	mapBusy = w[0x1118];
 	tabHover = w[0x1117];
+	itemOff = w[0x0B48] != 0;
+	msgUp = w[0x0D0F] != 0;
 	walk_tick();
+	item_tick();
 	/* YI-17: the level's name on black: black; the game's wipe in, and out
 	 * at a death: the same wipe over the page; the retry prompt and the
 	 * restarts: the logo (and the fade out after them, $0B, till the
@@ -924,7 +984,7 @@ void yi_tick(void) {
 	if (h == pageHash) return;
 	pageHash = h;
 	pageLevel = st.level;
-	if (st.level) yi_draw_level_page(yi, &st, haveFile ? &file : NULL, &view, pageW, pageH, pagePx);
+	if (st.level) yi_draw_level_page(yi, &st, haveFile ? &file : NULL, &view, pageW, pageH, pagePx, &hits);
 	else yi_draw_map_page(yi, &st, haveFile ? &file : NULL, runs[st.file], &view, pageW, pageH, pagePx, &hits);
 	pageDirty = true;
 }
@@ -1067,8 +1127,22 @@ int yi_touch(const Pointer* p) {
 		if (abs(p->x - downX) > 24 || abs(p->y - downY) > 24) downOk = false;
 		return 1;
 	}
-	if (p->kind != 2 || !downOk || pageLevel) return 1;
+	if (p->kind != 2 || !downOk) return 1;
 	downOk = false;
+	if (pageLevel) {
+		/* YI-23: an item, used with the game's own buttons */
+		int at = -1;
+		for (int i = 0; i < YI_ITEMS && at < 0; ++i)
+			if (in(hits.item[i], p->x, p->y)) at = i;
+		for (int b = 0; b < 3 && at < 0; ++b)
+			if (in(hits.bar[b], p->x, p->y)) at = hits.barAt[b];
+		if (at >= 0 && st.items[at] && st.mode == 0x0F && !itemOff && (st.pause == 0x13 || (st.pause == 0 && !msgUp))) {
+			itemTo = at, itemWant = st.items[at], itemStart = false, itemPaused = st.pause == 0x13;
+			itemSteps = itemTicks = itemWait = itemGap = 0;
+			fprintf(stderr, "YI-23: item %d (%02X) with the game's buttons\n", at + 1, itemWant);
+		}
+		return 1;
+	}
 	for (int t = 0; t < 6; ++t) {
 		if (in(hits.tab[t], p->x, p->y)) {
 			view.world = t, view.card = -1, userWorld = userCard = true;

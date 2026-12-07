@@ -110,6 +110,9 @@ typedef struct {
 	int start[4];      /* YI-15 */
 	int panel[4];      /* where the panel is: x, y, w, h */
 	int tap[4];        /* YI-22: where Tap! goes (yi_tap_word's picture, at the panel's scale) */
+	int item[YI_ITEMS][4]; /* YI-23: the level page's item boxes while paused, by place in the game's list (w 0: not shown) */
+	int bar[3][4];     /* YI-23: the strip's three boxes */
+	int barAt[3];      /* their places in the game's list */
 } YiHits;
 #define YI_PAN_W 229   /* the panel, cut out of the map's picture */
 #define YI_PAN_H 91
@@ -141,7 +144,7 @@ void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int 
 #define YI_WIPE_BOTH 2
 #define YI_WIPE_SMOOTH 4
 void yi_wipe_profile(const uint32_t* fb, int fbW, int h, int flags, uint8_t* left, uint8_t* right);
-/* The level page (YI-6) */
-void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px);
+/* The level page (YI-6); hits: its item boxes (YI-23) */
+void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const YiView* v, int w, int h, uint32_t* px, YiHits* hits);
 
 #endif
