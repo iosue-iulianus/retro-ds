@@ -6,7 +6,7 @@
 | Dumps | `D138F224` "Super Mario World 2 - Yoshi's Island (USA)" (2 MB, Super FX 2, 32 KB battery RAM; the ROM brunovalads/yoshisisland-disassembly assembles to) |
 | Code | `src/yi.c` (the game's memory and save read, the art sheet made on a hidden copy, the pages drawn), `src/game_yi.c` (the second screen in a play session, the best-run record). `tools/yi_save.py` makes test saves |
 | Tests | `scripts/check-games.sh --yi ROM`; the harness's `yi` commands; test files in `test-data/yoshis-island/` |
-| Status | Built and tried on the Duo by the owner, Dec 6 to 7, 2026 (up to version code 218, with retrods's glass menus merged in): YI-1 to 23 (YI-24 not yet on the Duo); `check-games.sh --yi` (17 checks). For v1.2 |
+| Status | Built and tried on the Duo by the owner, Dec 6 to 7, 2026 (up to version code 222, with retrods's glass menus merged in): YI-1 to 24, a new player's first start included (the art made during the title and intro, "Loading . . ." about a second); `check-games.sh --yi` (17 checks). For v1.2 |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
