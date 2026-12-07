@@ -105,7 +105,7 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 - Built straight from the game's own panels, chalk letters, and pause screen, over a chalkboard or black background. Taps press the game's normal buttons, so nothing is written to memory.
 - Optional toggles under *This game* let you mute Baby Mario's infamous crying or the countdown beeps without touching your ROM or save. (Using the in-built cheat system: similar to Game Genie)
 
-[Rules](docs/games/yoshis-island.md) · Super Nintendo · USA (1.0)
+[Rules](docs/games/yoshis-island.md) · Super Nintendo · USA (1.0 and Rev 1)
 
 ## Your whole library
 

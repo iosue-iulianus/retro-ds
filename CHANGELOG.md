@@ -6,7 +6,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
-**Super Mario World 2: Yoshi's Island (USA 1.0)** gets its second screen
+**Super Mario World 2: Yoshi's Island (USA, 1.0 and Rev 1)** gets its second screen
 ([rules](docs/games/yoshis-island.md)).
 
 - **On the world map:** the game's own level panel, with its tabs, SCORE

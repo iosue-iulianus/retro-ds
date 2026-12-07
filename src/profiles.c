@@ -118,7 +118,7 @@ static const MapProfile profiles[] = {
 	 * title's day and night pictures share); the steps here only say the
 	 * game has a logo to make (logo_request) */
 	{
-		.codes = { "D138F224" }, /* USA 1.0 */
+		.codes = { "D138F224", "CF98DDAA" }, /* USA 1.0; USA and Asia Rev 1 */
 		.title = "Super Mario World 2: Yoshi's Island",
 		.logoOnly = true,
 		.logo = { .wait = 400, .pressStart = true, .wait2 = 200, .minX = 30, .minY = 15, .maxX = 216, .maxY = 75, .rev = 5 },

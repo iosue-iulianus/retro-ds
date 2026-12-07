@@ -96,6 +96,7 @@ Yoshi's Island (docs/games/yoshis-island.md; test-data/yoshis-island):
 import argparse
 import os
 import re
+import zlib
 import shutil
 import subprocess
 import sys
@@ -808,11 +809,16 @@ def yi_cheats(rom, data, out):
     off, $3D, all the same); and the codes cleared and given again as the app
     does when a setting changes (bsnes kept only the last code's undo: the
     beeps came back broken, the game with them)"""
+    # (Rev 1, CF98DDAA: the beeps' code 13 bytes on, as game_yi.c's yi_cheat_codes)
+    with open(rom, "rb") as f:
+        d = f.read()
+    rev1 = "%08X" % (zlib.crc32(d[512:] if len(d) % 1024 == 512 else d) & 0xFFFFFFFF) == "CF98DDAA"
+    b1, b2 = ("cheat 01c288=22?80", "cheat 01c289=d2?02") if rev1 else ("cheat 01c27b=22?80", "cheat 01c27c=d2?02")
     runs = {
         "none": [],
         "crying off": ["cheat 06c64c=d0?80"],
-        "both off": ["cheat 06c64c=d0?80", "cheat 01c27b=22?80", "cheat 01c27c=d2?02"],
-        "both off, then beeps on": ["cheat 06c64c=d0?80", "cheat 01c27b=22?80", "cheat 01c27c=d2?02", "wait 30", "cheat off", "cheat 06c64c=d0?80"],
+        "both off": ["cheat 06c64c=d0?80", b1, b2],
+        "both off, then beeps on": ["cheat 06c64c=d0?80", b1, b2, "wait 30", "cheat off", "cheat 06c64c=d0?80"],
     }
     for name, codes in runs.items():
         lines = ["load %s/%s/harness-1-1-bubble.state" % (data, YI)] + codes + ["wait 1", "peek 7E0055 1"] * 600

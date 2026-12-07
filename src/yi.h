@@ -18,8 +18,11 @@
 #define YI_GLYPH_PLATES 16 /* the glyph run's pictures (YI-7) */
 #define YI_PANEL_H 112    /* a world panel's picture: the top of the map screen */
 
-/* the game (USA 1.0): the one place that says so */
+/* the game (USA 1.0, D138F224; USA and Asia Rev 1, CF98DDAA: its code
+ * moved about, its memory the same): the one place that says so */
 bool yi_is(const char* gameCode);
+/* Rev 1 (its code's own addresses: YI-18) */
+bool yi_rev1(const char* gameCode);
 
 /* What the game is doing, from its work RAM */
 typedef struct {

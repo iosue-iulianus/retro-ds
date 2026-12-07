@@ -631,8 +631,11 @@ void yi_cheat_codes(Emu* e) {
 		emu_cheats_add(e, "YI-18 crying", c, 1);
 	}
 	if (!cfg->yiBeeps) {
-		/* ($01C27B: JSL push_sound_queue for $57 / $58, made BRA +2: on past it) */
-		const char* c1[] = { "01c27b=22?80" }, *c2[] = { "01c27c=d2?02" };
+		/* ($01C27B: JSL push_sound_queue for $57 / $58, made BRA +2: on past
+		 * it. Rev 1: the same code 13 bytes on, $01C288; the crying's is
+		 * where it was) */
+		bool r1 = yi_rev1(emu.gameCode);
+		const char* c1[] = { r1 ? "01c288=22?80" : "01c27b=22?80" }, *c2[] = { r1 ? "01c289=d2?02" : "01c27c=d2?02" };
 		emu_cheats_add(e, "YI-18 beeps", c1, 1);
 		emu_cheats_add(e, "YI-18 beeps", c2, 1);
 	}
