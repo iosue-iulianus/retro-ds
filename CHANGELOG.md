@@ -29,6 +29,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   soft, slowly breathing glow, instead of bevelled keys. Lists (the game
   list, Settings' pages, the art picker's) have no box round every row:
   just the rows with a faint line between them, the one selected filled.
+  Settings and the other panels are glass too: a little of the game list
+  showing through, a light along the top, a bright rim, a soft shadow.
 - **The game list's buttons are a dock at the bottom** (the theme, list
   or grid, Supported Games, Settings), with no bar behind them: R2 goes
   to it (on Settings), as does Down from the last row; Left and Right

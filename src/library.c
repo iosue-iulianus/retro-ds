@@ -2251,7 +2251,7 @@ static void draw_supported(const Config* cfg, int scr, int sel) {
 	float px = ui_px(scr);
 	SDL_Rect p = set_panel(scr);
 	ui_dim(scr, 200);
-	ui_fill_round(scr, p, C_HEADER, px * 4);
+	ui_panel(scr, p, px * 4);
 	draw_set_heading(scr, p, "Supported Games", -1);
 	int x = p.x + px * 10, w = p.w - px * 20, y = p.y + px * 30;
 	const size_t n = sizeof(supportedGames) / sizeof(*supportedGames);
@@ -2281,7 +2281,7 @@ static void draw_supported(const Config* cfg, int scr, int sel) {
 static void draw_settings_frame(int scr, const SettingsGeom* g, int sel, const char* const* labels) {
 	float px = g->px;
 	ui_dim(scr, 200);
-	ui_fill_round(scr, g->panel, C_HEADER, px * 4);
+	ui_panel(scr, g->panel, px * 4);
 	draw_set_heading(scr, g->panel, "System", GAME_ICON_SYSTEM);
 	/* the rows as text, a faint line between one band of them and the next
 	 * (two rows can share a band), the selected one a key; Back a key */
@@ -2504,7 +2504,7 @@ static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
 		/* the pause menu's picture for the page, before the title */
 		int is = cap * 2, gap = cap / 2, tw = ui_label_width(scr, cap, title);
 		SDL_Rect ib = { tx - (tw + gap + is) / 2, p.y + px * 11 - is / 2, is, is };
-		game_page_icon(scr, icon, ib, C_TEXT, C_HEADER);
+		game_page_icon(scr, icon, ib, ui_theme_light() ? ui_key_ink() : C_TEXT, C_HEADER); /* (ink on the light theme's pale panel) */
 		tx = ib.x + is + gap + tw / 2;
 	}
 	ui_label(scr, tx, p.y + px * 11, cap, title, C_TEXT);
@@ -2514,7 +2514,7 @@ static void draw_set_home(int scr, int sel) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
 	ui_dim(scr, 200);
-	ui_fill_round(scr, p, C_HEADER, px * 4);
+	ui_panel(scr, p, px * 4);
 	draw_set_heading(scr, p, "RetroDS Settings", -1);
 	for (int i = 0; i < SET_TILES; ++i) {
 		SDL_Rect t = set_tile(scr, i);
@@ -2548,7 +2548,7 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 	int n = page_settings(page, rows, ids), nv = setNVis(n);
 	setTop = SDL_clamp(setTop, 0, SDL_max(0, n - SET_VIS));
 	ui_dim(scr, 200);
-	ui_fill_round(scr, p, C_HEADER, px * 4);
+	ui_panel(scr, p, px * 4);
 	draw_set_heading(scr, p, setPages[page].name, page);
 	/* the rows as text with a faint line between them, the selected one a
 	 * key; Back a key of its own */
@@ -3089,7 +3089,7 @@ static void draw_folders(const Config* cfg, int scr, int sel) {
 	FoldersGeom g = folders_geom(scr, nb);
 	float px = g.px;
 	ui_dim(scr, 200);
-	ui_fill_round(scr, g.panel, C_HEADER, px * 4);
+	ui_panel(scr, g.panel, px * 4);
 	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6, "Folders", C_TEXT);
 	for (int i = 0; i < nb; ++i) {
 		SDL_Rect b = g.btn[i];
@@ -3390,7 +3390,7 @@ static void draw_updates(int scr, int sel) {
 	UpdatesGeom g = updates_geom(scr, nb);
 	float px = g.px;
 	ui_dim(scr, 200);
-	ui_fill_round(scr, g.panel, C_HEADER, px * 4);
+	ui_panel(scr, g.panel, px * 4);
 	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6,
 	         u.state == UPD_AVAILABLE ? "A new version of RetroDS" : "Updates", C_TEXT);
 	for (int i = 0; i < nb; ++i) {

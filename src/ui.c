@@ -3175,7 +3175,7 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
 	if (!s) return NULL;
 	float rim = SDL_max(1.2f, h / 60.f);
-	bool sel = state != KEY_PLAIN;
+	bool sel = state != KEY_PLAIN && state != KEY_PANEL;
 	for (int y = 0; y < h; ++y) {
 		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
 		float fy = (y + 0.5f) / h;
@@ -3193,7 +3193,15 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 			p[0] = p[1] = p[2] = p[3] = 0;
 			if (cover <= 0) continue;
 			float edge = SDL_clamp(rim + 0.5f - in, 0.f, 1.f);
-			if (sel) {
+			if (state == KEY_PANEL) {
+				/* a panel: mostly its colour, a little of what's behind showing */
+				glass_over(p, base.r, base.g, base.b, light ? 0.92f : 0.86f);
+				if (fy < 0.3f) glass_over(p, 255, 255, 255, (light ? 0.20f : 0.06f) * (1 - fy / 0.3f));
+				if (edge > 0) {
+					if (light) glass_over(p, 40, 44, 60, (0.08f + 0.10f * fy) * edge);
+					else glass_over(p, 255, 255, 255, (0.22f - 0.16f * fy) * edge);
+				}
+			} else if (sel) {
 				glass_over(p, base.r, base.g, base.b, 0.94f);                               /* the accent glass */
 				if (fy < 0.5f) glass_over(p, 255, 255, 255, 0.20f * (1 - fy / 0.5f));      /* light along its top */
 				if (edge > 0) glass_over(p, 255, 255, 255, (0.55f - 0.35f * fy) * edge);   /* its rim */
@@ -3249,6 +3257,23 @@ static SDL_Texture* const* key_glow(int w, int h, int rad, int g, SDL_Color c) {
 	keyGlow[victim].w = w, keyGlow[victim].h = h, keyGlow[victim].rad = rad, keyGlow[victim].g = g;
 	keyGlow[victim].c = c, keyGlow[victim].used = ticks + 1;
 	return keyGlow[victim].tex;
+}
+
+void ui_panel(int screen, SDL_Rect r, int radius) {
+	if (r.w <= 0 || r.h <= 0) return;
+	inKey = true;
+	int rad = SDL_min(radius, SDL_min(r.w, r.h) / 2);
+	SDL_Color base = ui_accent_color(AC_HEADER);
+	/* a soft shadow under it */
+	int g = SDL_clamp(r.h / 24, 8, 28);
+	SDL_Texture* const* sh = key_glow(r.w, r.h, rad, g, (SDL_Color) { 0, 0, 0, 255 });
+	SDL_Rect sr = { r.x - g, r.y - g + g / 3, r.w + g * 2, r.h + g * 2 };
+	if (sh) ui_image_alpha(screen, sh, sr.w, sr.h, "stretch", &sr, themeLight ? 70 : 160);
+	SDL_Texture* const* t = key_glass(r.w, r.h, rad, KEY_PANEL, base);
+	if (t) ui_image(screen, t, r.w, r.h, "stretch", &r);
+	else ui_fill_round(screen, r, base, rad);
+	inKey = false;
+	key_add(screen, r, true); /* (text on it as on the panel it was: ink in the light theme) */
 }
 
 void ui_group(int screen, SDL_Rect r, int radius) {

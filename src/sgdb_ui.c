@@ -386,7 +386,7 @@ void sgdb_picker_draw(int scr) {
 	Geom g = geom(scr);
 	int px = g.px;
 	ui_dim(scr, 200);
-	ui_fill_round(scr, g.panel, C_HEADER, px * 4);
+	ui_panel(scr, g.panel, px * 4);
 	SDL_Color text = ui_theme_light() ? ui_key_ink() : C_TEXT;
 
 	/* the heading: the game, and the SteamGridDB game it's matched to */
