@@ -85,7 +85,7 @@ static Pointer pq[PQ];
 static int pqHead, pqTail;
 
 static char osdText[256];
-static uint64_t osdUntil;
+static uint64_t osdUntil, osdSince;
 
 /* ------------------------------------------------------------- script */
 
@@ -2860,7 +2860,7 @@ void ui_osd(const char* fmt, ...) {
 	va_start(ap, fmt);
 	vsnprintf(osdText, sizeof(osdText), tr(fmt), ap);
 	va_end(ap);
-	osdUntil = ticks + 120;
+	osdUntil = ticks + 120, osdSince = ticks;
 }
 
 void ui_osd_long(const char* fmt, ...) {
@@ -2868,11 +2868,18 @@ void ui_osd_long(const char* fmt, ...) {
 	va_start(ap, fmt);
 	vsnprintf(osdText, sizeof(osdText), tr(fmt), ap);
 	va_end(ap);
-	osdUntil = ticks + 300;
+	osdUntil = ticks + 300, osdSince = ticks;
 }
 
 const char* ui_osd_text(void) {
 	return ticks < osdUntil ? osdText : NULL;
+}
+
+/* how much of the message shows, 0 .. 1: in over its first frames, out over its last */
+float ui_osd_fade(void) {
+	if (ticks >= osdUntil) return 0;
+	float in = (float) (ticks - osdSince + 1) / 8, out = (float) (osdUntil - ticks) / 24;
+	return SDL_clamp(SDL_min(in, out), 0.f, 1.f);
 }
 
 /* ------------------------------------------------------------ rounded boxes, Futura labels */

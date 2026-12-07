@@ -30,6 +30,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   out in PlayStation games (their games use L2 and R2); **Clip frame rate**
   is greyed out with Video clips off; **the scanlines hotkey** turns on
   Scanlines (it picked a shader that's gone).
+- **The start-of-game hint** is a glass capsule like the Paused label, and
+  **in-game messages** ("State saved to slot 3", "Slot 2 loaded") are
+  centered at the foot of the screen, fade in and out over a soft shadow,
+  and show the menu's own icon for a save, a load, an undo or a resume.
 - **Menu hint off** no longer leaves a "Tap or HOME for the menu" message
   at a game's start; "Resumed from slot 3" still shows.
 

@@ -3120,6 +3120,15 @@ static bool activate(int item, enum GameExit* exitTo);
 
 enum { PI_NONE = -1, PI_PLAY, PI_RESTART, PI_SAVE, PI_LOAD, PI_UNDO, PI_KEY, PI_CAMERA, PI_CLIP, PI_TROPHY, PI_GRID, PI_POWER };
 
+/* the on-screen message just set gets the menu's icon for what was done (draw_osd) */
+static int osdIcon = PI_NONE;
+static char osdIconFor[256];
+static void osd_icon(int id) {
+	const char* t = ui_osd_text();
+	osdIcon = id;
+	snprintf(osdIconFor, sizeof(osdIconFor), "%s", t ? t : "");
+}
+
 /* a triangle on the icons' 24 x 24 grid: dir 0 left, 1 right, 2 down, 3 up */
 static void icon_tri4(int scr, SDL_Rect box, int size, float gx, float gy, float gw, float gh, int dir, SDL_Color c) {
 	float u = size / 24.0f;
@@ -4067,6 +4076,7 @@ static bool user_undo(void) {
 		ok = state_load(f);
 		remove(f);
 		ui_osd(ok ? "Back to where you were before loading" : "Undo failed");
+		if (ok) osd_icon(PI_UNDO);
 	} else {
 		ok = rename(f, undoPath) == 0;
 		char pic[1200], picUndo[1200];
@@ -4075,6 +4085,7 @@ static bool user_undo(void) {
 		if (ok && (!file_exists(picUndo) || rename(picUndo, pic) != 0)) remove(pic); /* (its picture, or none) */
 		slot_pics_dirty();
 		ui_osd(ok ? "The state saved over is back" : "Undo failed");
+		if (ok) osd_icon(PI_UNDO);
 	}
 	undoKind = UNDO_NONE;
 	return ok;
@@ -5460,18 +5471,43 @@ static bool save_clip(void);
 static void clip_item(void);
 
 static void draw_osd(void) {
+	/* plain words, no box (the owner, Dec 7, 2026): centred at the foot of the
+	 * screen where the menu hint sits, fading in and out, a soft dark glow
+	 * behind them so they read over any picture, and for a save, a load, an
+	 * undo or a resume the menu's own icon in front */
 	const char* osd = ui_osd_text();
 	if (!osd || menuOpen || shotPending || barShown > 0) return; /* (the quick bar shows it) */
+	float fade = ui_osd_fade();
+	if (fade <= 0) return;
 	int s = ui_touch_screen();
 	SDL_Rect r = screens[s].rect;
-	bool gameHere = nScreens == 1 || s == game_screen() || !(mc || nat || logoOnly);
-	SDL_Rect img = ui_image_rect(s, picW, picH, gameHere ? cfg->scale : cfg->mapScale);
-	int gap = r.h - (img.y + img.h);
-	int fpx = small_text_px(s, img.y < gap ? img.y : gap);
-	int fy = gap >= 7 * fpx + 2 ? img.y + img.h + (gap - 7 * fpx) / 2 : r.h - fpx * 9;
-	int fx = img.x + fpx * 2, cy = fy + fpx * 7 / 2, cap = fpx * 6;
-	ui_font_text(s, TF_BOLD, fx + SDL_max(1, fpx / 2), cy + SDL_max(1, fpx / 2), cap, osd, (SDL_Color) { 0, 0, 0, 255 }, -1);
-	ui_font_text(s, TF_BOLD, fx, cy, cap, osd, C_TEXT, -1);
+	float px = ui_px(s);
+	int m = px * 6, cap = px * 6, cy = r.h - m - (int) (cap * 3 + px * 2) / 2;
+	int icon = osdIcon != PI_NONE && !strcmp(osd, osdIconFor) ? osdIcon : PI_NONE;
+	int isz = cap * 17 / 10, gap = icon != PI_NONE ? cap * 7 / 10 : 0, iw = icon != PI_NONE ? isz : 0;
+	int tw = ui_font_width(TF_BOLD, cap, osd);
+	while (iw + gap + tw > r.w - m * 2 && cap > px * 3) {
+		--cap;
+		tw = ui_font_width(TF_BOLD, cap, osd);
+		isz = cap * 17 / 10, gap = icon != PI_NONE ? cap * 7 / 10 : 0, iw = icon != PI_NONE ? isz : 0;
+	}
+	int x0 = (r.w - (iw + gap + tw)) / 2, tx = x0 + iw + gap;
+	SDL_Rect ib = { x0, cy - isz / 2, isz, isz };
+	/* the glow: the words and icon in black, a little round them, two rings */
+	int d = SDL_max(1, (int) (px * 0.9f));
+	for (int ring = 1; ring <= 2; ++ring) {
+		Uint8 a = (Uint8) ((ring == 1 ? 70 : 34) * fade);
+		SDL_Color sh = { 0, 0, 0, a };
+		for (int k = 0; k < 8; ++k) {
+			static const int ox[8] = { 1, 1, 0, -1, -1, -1, 0, 1 }, oy[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+			int dx = ox[k] * d * ring, dy = oy[k] * d * ring + d; /* (a touch lower: light from above) */
+			ui_font_text(s, TF_BOLD, tx + dx, cy + dy, cap, osd, sh, -1);
+			if (icon != PI_NONE) pause_icon(s, icon, (SDL_Rect) { ib.x + dx, ib.y + dy, ib.w, ib.h }, isz, sh, sh);
+		}
+	}
+	SDL_Color ink = { 255, 255, 255, (Uint8) (255 * fade) };
+	if (icon != PI_NONE) pause_icon(s, icon, ib, isz, ink, (SDL_Color) { 0, 0, 0, 0 });
+	ui_font_text(s, TF_BOLD, tx, cy, cap, osd, ink, -1);
 }
 
 /* The game's logo at its own size (GEN-1) onto a cw x ch canvas: k canvas
@@ -5972,6 +6008,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 			char m[40];
 			snprintf(m, sizeof(m), tr("State saved to slot %d"), stateSlot);
 			ui_osd(m);
+			osd_icon(PI_SAVE);
 			menuOpen = false;
 		} else {
 			snprintf(menuNote, sizeof(menuNote), tr("Save failed"));
@@ -5996,7 +6033,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		} else if (user_load(gp.slot[stateSlot])) {
 			char m[40];
 			snprintf(m, sizeof(m), tr("Slot %d loaded"), stateSlot);
-			if (!stateWarned) ui_osd(m);
+			if (!stateWarned) ui_osd(m), osd_icon(PI_LOAD);
 			menuOpen = false;
 			return false;
 		} else if (stateLoadKind == STATE_FILE_OTHER_CORE) {
@@ -6534,6 +6571,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (!stateWarned && !cfg->barHint) { /* (the hint says it, when it's on; off, no word of the menu: the owner, Dec 7, 2026) */
 				if (from >= 0) ui_osd("Resumed from slot %d", from);
 				else ui_osd("Resumed");
+				osd_icon(PI_PLAY);
 			}
 		} else if (stateLoadKind == STATE_FILE_OTHER_CORE) {
 			/* (RetroArch's automatic state, from another of its GBA cores) */
@@ -7066,10 +7104,13 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				switch (i) {
 				case HK_QUIT: exitTo = GAME_QUIT_APP, done = true; break;
 				/* (the quick state, as the quick bar's buttons) */
-				case HK_SAVE: ui_osd(user_save(gp.quick) ? "State saved." : "Save failed."); break;
+				case HK_SAVE:
+					if (user_save(gp.quick)) ui_osd("State saved."), osd_icon(PI_SAVE);
+					else ui_osd("Save failed.");
+					break;
 				case HK_LOAD:
 					if (!file_exists(gp.quick)) ui_osd("No quick state saved yet.");
-					else if (user_load(gp.quick)) { if (!stateWarned) ui_osd("State loaded."); forceMap = true; }
+					else if (user_load(gp.quick)) { if (!stateWarned) ui_osd("State loaded."), osd_icon(PI_LOAD); forceMap = true; }
 					else ui_osd("Load failed.");
 					break;
 				case HK_BAR: bar_toggle(); break;

@@ -293,6 +293,7 @@ void ui_osd(const char* fmt, ...);
 void ui_osd_long(const char* fmt, ...); /* (the same for 5 s: a warning) */
 int ui_volume(void); /* RetroDS's own sound volume, 0-100 (100 unless launch.sh asks for one) */
 const char* ui_osd_text(void); /* NULL when expired */
+float ui_osd_fade(void);        /* 0 .. 1: the message fading in and out */
 
 /* Raw controller input for the button mapper (mapper.c): queued from
  * ui_events while capturing. kind: 'b' button down, 'h' hat (value: the
