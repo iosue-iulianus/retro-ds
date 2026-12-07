@@ -1,4 +1,4 @@
-/* HTTP GETs for the updater (Linux): the curl program, or libcurl loaded at
+/* HTTP GETs for the updater and SteamGridDB (Linux): the curl program, or libcurl loaded at
  * run time where there's no program (BananaOS). Blocking: call from a
  * worker thread. */
 #ifndef RETRODS_HTTP_H
@@ -14,5 +14,12 @@
  * download, stops it (libcurl) or is checked after (curl). */
 int http_get(const char* url, const char* userAgent, int timeoutSec, const char* outPath, char** body, size_t* len,
              char* err, size_t errSize, volatile bool* cancel);
+
+/* The same with request headers: "Name: value" lines, each ending in a
+ * newline (an Authorization header too: given to curl on its stdin, never
+ * on its command line, and never logged). No GitHub Accept header. Android:
+ * Http.java, without the updater's cancel. */
+int http_request(const char* url, const char* userAgent, const char* headers, int timeoutSec, const char* outPath, char** body,
+                 size_t* len, char* err, size_t errSize, volatile bool* cancel);
 
 #endif

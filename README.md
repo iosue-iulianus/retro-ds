@@ -100,6 +100,8 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 
 Any other SNES or PlayStation game plays on one screen with its logo on the other, and so do other regional releases of the games above. The launcher keeps your last-played game up top so you can jump right back in.
 
+**Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > App Appearance and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device and is only sent to SteamGridDB.
+
 Tap the game screen or press HOME for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save Clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2), fast forward (R2) and patches applied as the game loads (IPS, UPS, BPS, xdelta).
 
 # Move your saves to real hardware
@@ -177,6 +179,7 @@ RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to exp
 - **The emulators' developers:** [bsnes](https://github.com/bsnes-emu/bsnes) by Near (byuu) and its contributors, and its [libretro port](https://github.com/libretro/bsnes); [SwanStation](https://github.com/libretro/swanstation), libretro's fork of Stenzek's [DuckStation](https://github.com/stenzek/duckstation), and its contributors; [libretro](https://www.libretro.com), whose API lets RetroDS load them.
 - **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3) and [smw](https://github.com/snesrev/smw), IsoFrieze's Super Mario World disassembly ([SMWDisX](https://github.com/IsoFrieze/SMWDisX)), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
 - **[RetroAchievements](https://retroachievements.org)** and its rcheevos library.
+- **[SteamGridDB](https://www.steamgriddb.com)** and the artists who share their work there, for the optional launcher art.
 
 ## Not affiliated
 

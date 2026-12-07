@@ -37,6 +37,7 @@ DRAW_CALLS = {
     "ui_osd": [0], "ui_osd_long": [0],        # formats: translated before the arguments go in
     "draw_set_heading": [2], "draw_wrapped": [5], "set_notes": [3, 6],   # library.c
     "patch_row_add": [2, 3], "folder_pick": [0, 4], "note": [0, 1],      # game.c, folderpick.c, ra.c
+    "error_text": [0],                                                  # update.c (a format)
 }
 # macro -> (number of context literals, number of message literals)
 MACROS = {"tr": (0, 1), "trc": (1, 1), "trn": (0, 2), "trnc": (1, 2), "N_": (0, 1), "NC_": (1, 1)}

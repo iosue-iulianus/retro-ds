@@ -106,6 +106,14 @@ void ui_read_buttons(void);
 
 /* Input script for automated testing (see config_usage). */
 void ui_load_script(const char* path);
+/* Text typed on a keyboard (desktop; Android uses a dialog): on clears it
+ * to initial and starts SDL's text input, the keys no longer acting as
+ * buttons; typed is what's there so far; done is 1 after Enter, -1 after
+ * Escape (once each), else 0. An input script's TEXT:words_with_underscores
+ * types them and Enter. */
+void ui_text_entry(bool on, const char* initial);
+const char* ui_text_typed(void);
+int ui_text_done(void);
 
 void ui_clear(void);
 void ui_present(void);
@@ -135,6 +143,8 @@ void ui_present_budget(int first, Uint64 frameStart, double budgetMs);
 SDL_Renderer* ui_ren(int screen);
 /* Draws a texture (one per view, indexed by view) letterboxed into a screen area. */
 void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal);
+/* the same, alpha (0-255) over its own (a fade) */
+void ui_image_alpha(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal, Uint8 alpha);
 /* the src part of a texture (its pixels) into dst (screen-local), nearest neighbour */
 void ui_image_part(int screen, SDL_Texture* const* texPerView, SDL_Rect src, SDL_Rect dstLocal);
 /* Pixel-art drawing for the game and map: whole-number prescale (sharp at any
@@ -165,8 +175,27 @@ uint32_t ui_color_correct(uint32_t abgr);
 /* Filled box with rounded corners (radius in pixels). */
 void ui_fill_round(int screen, SDL_Rect local, SDL_Color c, int radius);
 /* the menus' buttons: a raised key (see ui.c), in the dark or light theme */
-enum { KEY_PLAIN, KEY_SEL, KEY_LIT };
+enum { KEY_PLAIN, KEY_SEL, KEY_LIT, KEY_PANEL /* (ui_panel's) */, KEY_FLAT /* (a plain key on a panel: no rim) */,
+       KEY_WARN /* (amber, glowing: a button asking first, "Load Slot 2?") */ };
+/* the amber of KEY_WARN, and the dark red for text on it */
+#define UI_WARN ((SDL_Color) { 245, 166, 35, 255 })
+#define UI_WARN_INK ((SDL_Color) { 150, 10, 10, 255 })
 void ui_key(int screen, SDL_Rect local, int radius, int state);
+/* the corner radius ui_key draws a key of that size with (it asked for radius) */
+int ui_key_radius(SDL_Rect r, int radius);
+/* Lists (the owner, Dec 7, 2026: no border round every row): a row is just
+ * its text, a faint line between two rows (ui_group_line), the selected
+ * one a KEY_SEL key. ui_group: the rows on one glass card (not used now). */
+void ui_group(int screen, SDL_Rect r, int radius);
+/* A panel (Settings, the picker, a card) as glass: mostly the header's
+ * colour, a little of what's behind showing, a light along its top, a
+ * bright rim, a soft shadow (the owner, Dec 7, 2026). */
+void ui_panel(int screen, SDL_Rect r, int radius);
+void ui_group_line(int screen, int x, int y, int w);
+/* something dark drawn here (a glass pill): text over it keeps its colour in the light theme */
+void ui_dark_layer(int screen, SDL_Rect r);
+/* one of the menus' picture icons (icons.h ICON_*) in colour c, filling box */
+void ui_icon(int screen, int id, SDL_Rect box, SDL_Color c);
 void ui_theme(int light);
 /* The menus' accent colour (Settings > Display > Color): what's selected, the
  * edges and glows, the panels' tint and the highlight for chosen values,
@@ -178,7 +207,10 @@ enum { AC_BG, AC_HEADER, AC_ROW, AC_BTN, AC_BTN_SEL, AC_EDGE, AC_HI, AC_HI_INK, 
 void ui_accent(const char* id);              /* by its name in the config ("red"...); unknown: red */
 SDL_Color ui_accent_color(int role);
 bool ui_theme_light(void);
-SDL_Color ui_key_ink(void);          /* text and icons on a key */
+SDL_Color ui_key_ink(void);
+/* a setting's value on its row: the highlight colour; with red, red (white
+ * on the selected row) instead of red's gold (the owner, Dec 7, 2026) */
+SDL_Color ui_value_color(bool selected);          /* text and icons on a key */
 SDL_Color ui_key_mid(int state);
 SDL_Color ui_ink_on(SDL_Color bg); /* text on a coloured key or tab: dark ink on a pale one, white on a deep one */    /* about the key's colour (for cut-outs) */
 /* Text in Barlow (textfont.h: TF_BOLD for labels and headings, TF_BODY for
@@ -261,6 +293,7 @@ void ui_osd(const char* fmt, ...);
 void ui_osd_long(const char* fmt, ...); /* (the same for 5 s: a warning) */
 int ui_volume(void); /* RetroDS's own sound volume, 0-100 (100 unless launch.sh asks for one) */
 const char* ui_osd_text(void); /* NULL when expired */
+float ui_osd_fade(void);        /* 0 .. 1: the message fading in and out */
 
 /* Raw controller input for the button mapper (mapper.c): queued from
  * ui_events while capturing. kind: 'b' button down, 'h' hat (value: the

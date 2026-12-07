@@ -694,23 +694,10 @@ static Pic divider(const Yi* y) {
 /* ---- the pause bar (YI-5, YI-6) */
 #define BAR_Y 184
 #define BAR_H 30
-static const int SMALL[10][2] = { /* plate, x: the lives' and coins' digits */
-	{ PL_P3, 32 }, { PL_P1, 24 }, { PL_P1, 32 }, { PL_P1, 64 }, { PL_P1, 72 },
-	{ PL_P2, 24 }, { PL_P2, 32 }, { PL_P2, 40 }, { PL_P2, 64 }, { PL_P2, 72 },
-};
 static const int BIG[10][2] = { /* the star count's digits, 16 wide */
 	{ PL_P2, 104 }, { PL_P1, 104 }, { PL_P4, 104 }, { PL_P3, 104 }, { PL_P1, 120 },
 	{ PL_P6, 120 }, { PL_P4, 120 }, { PL_P5, 120 }, { PL_P2, 120 }, { PL_P7, 120 },
 };
-static void small_num(const Yi* y, Pic* bar, int v, int x0, int cells) {
-	char s[16];
-	snprintf(s, sizeof s, "%d", v < 0 ? 0 : v > 999 ? 999 : v);
-	for (int i = 0; i < cells; ++i) {
-		if (s[i] >= '0' && s[i] <= '9') paste_px(bar, plate(y, SMALL[s[i] - '0'][0]), YI_FW, SMALL[s[i] - '0'][1], BAR_Y, 8, BAR_H, x0 + 8 * i, 0);
-		else paste_px(bar, plate(y, PL_P1), YI_FW, 40, BAR_Y, 8, BAR_H, x0 + 8 * i, 0); /* (blank) */
-		if (!s[i]) break;
-	}
-}
 /* an item box (YI-5): the first box's frame unselected (p1's second), the
  * item from the box it was shown in */
 #define BOX_Y 188
@@ -724,22 +711,6 @@ static Pic item_box(const Yi* y, int item) {
 	} else {
 		paste_px(&b, plate(y, PL_P6), YI_FW, BOX_X[0] + 3, BOX_Y + 3, 16, 16, 3, 3);
 	}
-	return b;
-}
-static Pic bar(const Yi* y, const YiState* st) {
-	Pic b = crop(plate(y, PL_P6), YI_FW, 0, BAR_Y, YI_FW, BAR_H);
-	if (!b.px) return b;
-	small_num(y, &b, st->lives, 24, 3);
-	small_num(y, &b, st->coins, 64, 2);
-	int s = st->stars > 99 ? 99 : st->stars < 0 ? 0 : st->stars;
-	paste_px(&b, plate(y, BIG[s / 10][0]), YI_FW, BIG[s / 10][1], BAR_Y, 16, BAR_H, 104, 0);
-	paste_px(&b, plate(y, BIG[s % 10][0]), YI_FW, BIG[s % 10][1], BAR_Y, 16, BAR_H, 120, 0);
-	for (int i = 0; i < 3; ++i) {
-		Pic ib = item_box(y, st->items[i]);
-		if (ib.px) paste_px(&b, ib.px, 22, 0, 0, 22, 22, BOX_X[i], BOX_Y - BAR_Y);
-		pic_free(&ib);
-	}
-	if (st->items[3]) paste_px(&b, plate(y, PL_P1), YI_FW, 236, BAR_Y, 16, BAR_H, 236, 0); /* (more: the arrow) */
 	return b;
 }
 

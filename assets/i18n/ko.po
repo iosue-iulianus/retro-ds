@@ -2427,3 +2427,746 @@ msgstr "스크린샷 삭제됨"
 
 msgid "Couldn't delete it"
 msgstr "삭제할 수 없습니다"
+
+# Added Dec 7, 2026 (the text review), machine translation
+
+msgid "%u of %u unlocked · %u of %u points · casual"
+msgstr "%u / %u 달성 · %u / %u 점 · 캐주얼"
+
+msgid "60 fps: smoother clips, bigger files, more work for the device."
+msgstr "60 fps: 클립이 부드러워지고 파일이 커지며 기기 부담이 늘어납니다."
+
+msgid "A frame around the picture, and on which screens."
+msgstr "화면 주위의 테두리와, 표시할 화면."
+
+msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
+msgstr "A로 선택한 게임을 시작합니다. 게임을 닫으면 지금 위치를 저장하고, 다시 시작하면 거기서 이어집니다 (설정 > 게임 중)."
+
+msgid "A: this game or all games. On a setting, Y changes all games, X removes this game's value"
+msgstr "A: 이 게임 또는 모든 게임. 설정에서 Y는 모든 게임을 바꾸고, X는 이 게임의 값을 지웁니다"
+
+msgid "A: try again."
+msgstr "A: 다시 시도."
+
+msgid "Also list single-screen games"
+msgstr "화면 하나짜리 게임도 표시"
+
+msgid "Android couldn't install the update%s%s."
+msgstr "Android가 업데이트를 설치하지 못했습니다%s%s."
+
+msgid "Android won't install v%s over this copy of RetroDS: it was signed with another key (a test build?). Uninstall RetroDS, then install the new version from github.com/iosue-iulianus/retro-ds/releases. Your files in the RetroDS folder are kept."
+msgstr "Android는 이 RetroDS에 v%s를 설치하지 않습니다: 다른 키로 서명되었습니다 (테스트 빌드?). RetroDS를 제거한 뒤 github.com/iosue-iulianus/retro-ds/releases에서 새 버전을 설치하세요. RetroDS 폴더의 파일은 유지됩니다."
+
+msgid "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept)."
+msgstr "Android는 이 RetroDS에 v%s를 설치하지 않습니다: 이 사본은 그보다 나중의 테스트 빌드이고, Android는 이전 빌드로 되돌리지 않습니다. 이대로 쓰거나, RetroDS를 제거하고 github.com/iosue-iulianus/retro-ds/releases에서 v%s를 설치하세요 (RetroDS 폴더의 파일은 유지됩니다)."
+
+msgid "API key"
+msgstr "API 키"
+
+msgid "App Appearance"
+msgstr "앱 모양"
+
+msgid "Are you sure?"
+msgstr "확실한가요?"
+
+msgid "Art"
+msgstr "아트"
+
+msgid "Art from SteamGridDB (steamgriddb.com), by its contributors."
+msgstr "SteamGridDB (steamgriddb.com)의 아트, 기여자들이 만든 것."
+
+msgid "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art."
+msgstr "steamgriddb.com의 아트를 내 API 키로. 게임 목록에서 Y로 게임의 아트를 고릅니다."
+
+msgid "Banner"
+msgstr "배너"
+
+msgid "Behind the panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "패널 뒤: 지도 테두리 무늬, 지도의 바다, 또는 검정."
+
+msgid "Bezel logo: Off"
+msgstr "베젤 로고: 끔"
+
+msgid "Bezel logo: On"
+msgstr "베젤 로고: 켬"
+
+msgid "Bottom center"
+msgstr "아래 가운데"
+
+msgid "Bottom left"
+msgstr "왼쪽 아래"
+
+msgid "Bottom right"
+msgstr "오른쪽 아래"
+
+msgid "By %s, from SteamGridDB (steamgriddb.com)"
+msgstr "%s 제작, SteamGridDB (steamgriddb.com)"
+
+msgid "Cancel (B)"
+msgstr "취소 (B)"
+
+msgid "Center"
+msgstr "가운데"
+
+msgid "Choose it again to close RetroDS: unsaved progress is lost"
+msgstr "한 번 더 고르면 RetroDS를 닫습니다: 저장하지 않은 진행은 사라집니다"
+
+msgid "Choose it again to close RetroDS: your place is saved"
+msgstr "한 번 더 고르면 RetroDS를 닫습니다: 지금 위치는 저장됩니다"
+
+msgid "Choose it again to close the game: unsaved progress is lost"
+msgstr "한 번 더 고르면 게임을 닫습니다: 저장하지 않은 진행은 사라집니다"
+
+msgid "Choose it again to close the game: your place is saved"
+msgstr "한 번 더 고르면 게임을 닫습니다: 지금 위치는 저장됩니다"
+
+msgid "Choose it again to delete every game's own settings. Anything else cancels."
+msgstr "한 번 더 고르면 게임마다의 설정을 지웁니다. 다른 조작은 취소합니다."
+
+msgid "Choose it again to load it: Undo comes back here"
+msgstr "한 번 더 고르면 불러옵니다: 취소로 여기로 돌아옵니다"
+
+msgid "Choose it again to put every setting back to its default. Anything else cancels."
+msgstr "한 번 더 고르면 모든 설정을 기본값으로 되돌립니다. 다른 조작은 취소합니다."
+
+msgid "Choose it again to replace it: Undo brings it back"
+msgstr "한 번 더 고르면 덮어씁니다: 취소로 되돌립니다"
+
+msgid "Choose the game: its art is looked up again."
+msgstr "게임을 고르면 아트를 다시 찾습니다."
+
+msgid "Clips, rewind, fast forward, sound"
+msgstr "클립, 되감기, 빨리 감기, 소리"
+
+msgid "Close game"
+msgstr "게임 닫기"
+
+msgid "Close game?"
+msgstr "게임을 닫을까요?"
+
+msgid "Close RetroDS?"
+msgstr "RetroDS를 닫을까요?"
+
+msgid "Compact"
+msgstr "간단히"
+
+msgid "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture."
+msgstr "간단히: 슬롯 하나의 그림과 목록. 갤러리: 모든 슬롯의 그림을 한 줄로."
+
+msgid "Couldn't check for updates%s."
+msgstr "업데이트를 확인하지 못했습니다%s."
+
+msgid "Couldn't check for updates: %s."
+msgstr "업데이트를 확인하지 못했습니다: %s."
+
+msgid "Couldn't check for updates: GitHub listed no release."
+msgstr "업데이트를 확인하지 못했습니다: GitHub에 릴리스가 없습니다."
+
+msgid "Couldn't download the picture from SteamGridDB."
+msgstr "SteamGridDB에서 그림을 내려받지 못했습니다."
+
+msgid "Couldn't download the update: %s."
+msgstr "업데이트를 내려받지 못했습니다: %s."
+
+msgid "Couldn't install the update: %s."
+msgstr "업데이트를 설치하지 못했습니다: %s."
+
+msgid "Couldn't open the box for the key."
+msgstr "키 입력란을 열지 못했습니다."
+
+msgid "Couldn't start installing the update: %s."
+msgstr "업데이트 설치를 시작하지 못했습니다: %s."
+
+msgid "Couldn't start the download%s."
+msgstr "다운로드를 시작하지 못했습니다%s."
+
+msgid "Dark or light menus and game list."
+msgstr "어둡거나 밝은 메뉴와 게임 목록."
+
+msgid "Default (%s)"
+msgstr "기본값 (%s)"
+
+msgid "Delete per-game settings?"
+msgstr "게임별 설정을 지울까요?"
+
+msgid "Downloading %s: %s"
+msgstr "%s 내려받는 중: %s"
+
+msgid "Downloading..."
+msgstr "내려받는 중..."
+
+msgid "Dual Screens"
+msgstr "두 화면"
+
+msgid "Empty"
+msgstr "비어 있음"
+
+msgid "Enter the key in the box..."
+msgstr "입력란에 키를 입력하세요..."
+
+msgid "Fill"
+msgstr "채우기"
+
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
+msgstr "채우기: 아트가 위 화면을 덮고 양옆이 잘립니다. 배너: 전체를 위쪽에 가로로."
+
+msgid "For this game only. Default follows Settings > App Appearance."
+msgstr "이 게임만. 기본값은 설정 > 앱 모양을 따릅니다."
+
+msgid "Gallery"
+msgstr "갤러리"
+
+msgid "GAME COMPLETED"
+msgstr "게임 완료"
+
+msgid "Game list art tiles"
+msgstr "게임 목록 아트 타일"
+
+msgid "Game logo bounce"
+msgstr "게임 로고 흔들림"
+
+msgid "Game logo position"
+msgstr "게임 로고 위치"
+
+msgid "Game logo size"
+msgstr "게임 로고 크기"
+
+msgid "Game names (list view)"
+msgstr "게임 이름 (목록 보기)"
+
+msgid "General"
+msgstr "일반"
+
+msgid "Help"
+msgstr "도움말"
+
+msgid "Heroes"
+msgstr "히어로"
+
+msgid "Hex color"
+msgstr "16진수 색상"
+
+msgid "Hide: the score, time and lives only on the second screen, the level to the top."
+msgstr "숨기기: 점수, 시간, 목숨은 두 번째 화면에만, 스테이지는 위까지."
+
+msgid "Hold L2 to go back in time (Super Nintendo games)."
+msgstr "L2를 누르고 있으면 시간을 되돌립니다 (슈퍼 패미컴 게임)."
+
+msgid "Hold R2 to play faster (Super Nintendo games)."
+msgstr "R2를 누르고 있으면 빠르게 플레이합니다 (슈퍼 패미컴 게임)."
+
+msgid "How big the game's logo is over the art."
+msgstr "아트 위 게임 로고의 크기."
+
+msgid "How close Mario is to full speed and to taking off, as in Super Mario Bros. 3."
+msgstr "마리오가 최고 속도와 날아오르기에 얼마나 가까운지, 슈퍼 마리오 브라더스 3처럼."
+
+msgid "How fast the turbo buttons press."
+msgstr "터보 버튼의 속도."
+
+msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
+msgstr "저장한 클립의 길이. 두 화면과 소리를 Pictures/RetroDS에."
+
+msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "게임 중에 게임 화면을 탭하거나 뒤로 또는 L3를 누르세요: 상태 저장과 불러오기 (취소 가능), 이 게임 또는 모든 게임의 설정, 치트, 스크린샷과 클립."
+
+msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "게임 중에 게임 화면을 탭하거나 Home 또는 L3를 누르세요: 상태 저장과 불러오기 (취소 가능), 이 게임 또는 모든 게임의 설정, 치트, 스크린샷과 클립."
+
+msgid "In retrods.cfg"
+msgstr "retrods.cfg에서"
+
+msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
+msgstr "격자 보기에서 각 게임의 타일은 그 아트가 되고, 로고는 게임 로고 위치가 정한 곳에 놓입니다."
+
+msgid "In use"
+msgstr "사용 중"
+
+msgid "In-Game"
+msgstr "게임 중"
+
+msgid "Inner bezel color"
+msgstr "안쪽 베젤 색상"
+
+msgid "Key forgotten."
+msgstr "키를 지웠습니다."
+
+msgid "Key saved."
+msgstr "키를 저장했습니다."
+
+msgid "Language, folders, updates"
+msgstr "언어, 폴더, 업데이트"
+
+msgid "Language, updates, save states"
+msgstr "언어, 업데이트, 상태 저장"
+
+msgid "Large"
+msgstr "크게"
+
+msgid "Larger"
+msgstr "더 크게"
+
+msgid "Layout"
+msgstr "레이아웃"
+
+msgid "Let the system decide"
+msgstr "시스템이 결정"
+
+msgid "List only second-screen games"
+msgstr "두 번째 화면이 있는 게임만 표시"
+
+msgid "Load"
+msgstr "불러오기"
+
+msgid "Load Slot %d"
+msgstr "슬롯 %d 불러오기"
+
+msgid "Load Slot %d?"
+msgstr "슬롯 %d을(를) 불러올까요?"
+
+msgid "Load state"
+msgstr "상태 불러오기"
+
+msgid "Load state %d"
+msgstr "상태 %d 불러오기"
+
+msgid "Loading logo..."
+msgstr "로고 불러오는 중..."
+
+msgid "Logos"
+msgstr "로고"
+
+msgid "Looking for its art..."
+msgstr "아트를 찾는 중..."
+
+msgid "Looking for the game on SteamGridDB..."
+msgstr "SteamGridDB에서 게임을 찾는 중..."
+
+msgid "Looking on SteamGridDB..."
+msgstr "SteamGridDB에서 찾는 중..."
+
+msgid "Medium"
+msgstr "보통"
+
+msgid "Name"
+msgstr "이름"
+
+msgid "No answer from SteamGridDB: is the device online?"
+msgstr "SteamGridDB가 응답하지 않습니다: 기기가 온라인인가요?"
+
+msgid "No art"
+msgstr "아트 없음"
+
+msgid "No heroes for this game on SteamGridDB."
+msgstr "SteamGridDB에 이 게임의 히어로가 없습니다."
+
+msgid "No logos for this game on SteamGridDB."
+msgstr "SteamGridDB에 이 게임의 로고가 없습니다."
+
+msgid "No save state yet"
+msgstr "아직 저장된 상태가 없습니다"
+
+msgid "Not in the folder anymore: it's left out"
+msgstr "더 이상 폴더에 없음: 제외됩니다"
+
+msgid "Not matched on SteamGridDB yet"
+msgstr "아직 SteamGridDB에서 찾지 못함"
+
+msgid "Not matched on SteamGridDB: find the game on the Search tab."
+msgstr "SteamGridDB에서 찾지 못했습니다: 검색 탭에서 게임을 찾으세요."
+
+msgid "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states."
+msgstr "이어서 하지 않음: RetroArch가 이 상태를 다른 SNES 코어로 저장했습니다. 상태를 공유하려면 RetroArch의 SNES 코어를 bsnes로 설정하세요."
+
+msgid "Not set"
+msgstr "설정 안 됨"
+
+msgid "Nothing found by that name."
+msgstr "그 이름으로 찾은 것이 없습니다."
+
+msgid "on the D-pad"
+msgstr "방향 패드의"
+
+msgid "On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar."
+msgstr "지도에서는 찾은 출구와 각 월드의 길, 스테이지에서는 어디까지 왔는지, 이번 방문의 드래곤 코인, 달리기 미터와 상태 표시줄."
+
+msgid "Outer bezel color"
+msgstr "바깥쪽 베젤 색상"
+
+msgid "Overlay style: Custom"
+msgstr "오버레이 스타일: 사용자 지정"
+
+msgid "Overlay style: Generated"
+msgstr "오버레이 스타일: 생성"
+
+msgid "Overlays: Both screens"
+msgstr "오버레이: 두 화면 모두"
+
+msgid "Overlays: Bottom screen"
+msgstr "오버레이: 아래 화면"
+
+msgid "Overlays: Top screen"
+msgstr "오버레이: 위 화면"
+
+msgid "Password"
+msgstr "비밀번호"
+
+msgid "Patched, but one of its patches was left out"
+msgstr "패치됨, 하지만 패치 하나가 빠졌습니다"
+
+msgid "Pause menu"
+msgstr "일시 정지 메뉴"
+
+msgid "Performance: Let the system decide"
+msgstr "성능: 시스템이 결정"
+
+msgid "Performance: Set to max"
+msgstr "성능: 최대"
+
+msgid "Playing"
+msgstr "플레이"
+
+msgid "Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API)."
+msgstr "retrods.cfg에 steamgriddb_key = 내 키 를 넣으세요 (steamgriddb.com: Preferences > API에서)."
+
+msgid "Reset all settings?"
+msgstr "모든 설정을 초기화할까요?"
+
+msgid "Reset the bezel"
+msgstr "베젤 초기화"
+
+msgid "Reset to the defaults: %s as the hotkey button"
+msgstr "기본값으로 되돌림: 핫키 버튼은 %s"
+
+msgid "Restart game"
+msgstr "게임 다시 시작"
+
+msgid "Restart?"
+msgstr "다시 시작할까요?"
+
+msgid "Resumed"
+msgstr "이어서 함"
+
+msgid "Resumed from slot %d"
+msgstr "슬롯 %d에서 이어서 함"
+
+msgid "RetroAchievements: Sign in"
+msgstr "RetroAchievements: 로그인"
+
+msgid "RetroAchievements: Sign out"
+msgstr "RetroAchievements: 로그아웃"
+
+msgid "RetroAchievements: Signing in..."
+msgstr "RetroAchievements: 로그인하는 중..."
+
+msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
+msgstr "RetroArch 설정을 찾지 못해 슬롯 0-9와 종료 시 저장한 상태는 다시 RetroDS의 것입니다."
+
+msgid "RetroArch's state folder"
+msgstr "RetroArch 상태 폴더"
+
+msgid "RetroDS can't save in this folder: choose another"
+msgstr "RetroDS가 이 폴더에 저장할 수 없습니다: 다른 폴더를 고르세요"
+
+msgid "RetroDS logo"
+msgstr "RetroDS 로고"
+
+msgid "RetroDS logo size"
+msgstr "RetroDS 로고 크기"
+
+msgid "RetroDS's own logo over the art. Large: as without SteamGridDB."
+msgstr "아트 위의 RetroDS 로고. 크게: SteamGridDB가 없을 때와 같음."
+
+msgid "Rotation: Automatic"
+msgstr "회전: 자동"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Save (A)"
+msgstr "저장 (A)"
+
+msgid "Save clip"
+msgstr "클립 저장"
+
+msgid "Save here to come back to this moment"
+msgstr "여기에 저장하면 이 순간으로 돌아올 수 있습니다"
+
+msgid "Save over Slot %d?"
+msgstr "슬롯 %d에 덮어쓸까요?"
+
+msgid "Save state"
+msgstr "상태 저장"
+
+msgid "Save state %d"
+msgstr "상태 %d 저장"
+
+msgid "Save states"
+msgstr "저장 상태"
+
+msgid "Save states: RetroDS's own"
+msgstr "상태: RetroDS 자체"
+
+msgid "Save states: Shared with RetroArch"
+msgstr "상태: RetroArch와 공유"
+
+msgid "Save to Slot %d"
+msgstr "슬롯 %d에 저장"
+
+msgid "Save-state picture"
+msgstr "저장 상태 그림"
+
+msgid "Saved for all games: this game keeps its own value"
+msgstr "모든 게임에 저장: 이 게임은 자기 값을 유지합니다"
+
+msgid "Saving %s..."
+msgstr "%s 저장 중..."
+
+msgid "Saving, shader, overlays"
+msgstr "저장, 셰이더, 오버레이"
+
+msgid "Scanlines on/off"
+msgstr "스캔라인 켜기/끄기"
+
+msgid "Screenshot"
+msgstr "스크린샷"
+
+msgid "Search"
+msgstr "검색"
+
+msgid "Search SteamGridDB"
+msgstr "SteamGridDB 검색"
+
+msgid "Search SteamGridDB..."
+msgstr "SteamGridDB 검색..."
+
+msgid "Search: %s"
+msgstr "검색: %s"
+
+msgid "Searching..."
+msgstr "검색 중..."
+
+msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
+msgstr "Select나 Start만 누르면 게임에 전달됩니다. L3는 메뉴를 엽니다."
+
+msgid "Set"
+msgstr "설정됨"
+
+msgid "Set by steamgriddb_key in retrods.cfg."
+msgstr "retrods.cfg의 steamgriddb_key로 설정됨."
+
+msgid "Set to max"
+msgstr "최대로 설정"
+
+msgid "Share (Y)"
+msgstr "공유 (Y)"
+
+msgid "Sign in"
+msgstr "로그인"
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
+msgstr "retroachievements.org 계정으로 로그인하세요. RetroDS는 비밀번호가 아니라 로그인 토큰만 보관합니다."
+
+msgid "Slot %d"
+msgstr "슬롯 %d"
+
+msgid "Slots 0-9 and the state saved on quit are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."
+msgstr "슬롯 0-9와 종료 시 저장한 상태는 이제 RetroArch의 것입니다. RetroDS의 상태는 되돌릴 때를 위해 그 폴더에 남습니다."
+
+msgid "Slots 0-9 and the state saved on quit are now shared with RetroArch, in %s."
+msgstr "슬롯 0-9와 종료 시 저장한 상태를 이제 RetroArch와 공유합니다 (%s)."
+
+msgid "Slots 0-9 and the state saved on quit are RetroArch's (its SNES core set to bsnes): %s."
+msgstr "슬롯 0-9와 종료 시 저장한 상태는 RetroArch의 것입니다 (SNES 코어는 bsnes): %s."
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own again. The states saved in RetroArch's folder stay there."
+msgstr "슬롯 0-9와 종료 시 저장한 상태는 다시 RetroDS의 것입니다. RetroArch 폴더의 상태는 그대로 남습니다."
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own. Shared, they're RetroArch's: %s."
+msgstr "슬롯 0-9와 종료 시 저장한 상태는 RetroDS의 것입니다. 공유하면 RetroArch의 것: %s."
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own. To share them, choose RetroArch's state folder."
+msgstr "슬롯 0-9와 종료 시 저장한 상태는 RetroDS의 것입니다. 공유하려면 RetroArch의 상태 폴더를 고르세요."
+
+msgid "Small"
+msgstr "작게"
+
+msgid "Smaller"
+msgstr "더 작게"
+
+msgid "Smoother video, one frame more input delay."
+msgstr "더 부드러운 화면, 입력 지연 1프레임 추가."
+
+msgid "So what passes from one screen to the other lines up. Automatic: the device's, if known."
+msgstr "한 화면에서 다른 화면으로 넘어가는 것이 맞도록. 자동: 기기의 값 (알 경우)."
+
+msgid "Speed and Sound"
+msgstr "속도와 소리"
+
+msgid "Starting a game picks up where you closed it (Save on quit off: from your newest slot)."
+msgstr "게임을 시작하면 닫은 곳에서 이어집니다 (종료 시 저장이 꺼져 있으면 가장 최근 슬롯에서)."
+
+msgid "SteamGridDB API key"
+msgstr "SteamGridDB API 키"
+
+msgid "SteamGridDB art"
+msgstr "SteamGridDB 아트"
+
+msgid "SteamGridDB art is off"
+msgstr "SteamGridDB 아트가 꺼져 있습니다"
+
+msgid "SteamGridDB asks RetroDS to slow down: try again in a while."
+msgstr "SteamGridDB가 RetroDS에 천천히 하라고 요청합니다: 잠시 후 다시 시도하세요."
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
+msgstr "SteamGridDB가 API 키를 받아들이지 않았습니다: 설정 > 앱 모양에서 확인하세요."
+
+msgid "SteamGridDB didn't answer."
+msgstr "SteamGridDB가 응답하지 않았습니다."
+
+msgid "SteamGridDB key"
+msgstr "SteamGridDB 키"
+
+msgid "SteamGridDB's answer couldn't be read."
+msgstr "SteamGridDB의 응답을 읽을 수 없습니다."
+
+msgid "SteamGridDB: %s"
+msgstr "SteamGridDB: %s"
+
+msgid "Submit a bug report"
+msgstr "버그 보고서 제출"
+
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgstr "슈퍼 패미컴 게임은 ROMs/snes에, 플레이스테이션 디스크 (.cue와 .bin)는 ROMs/psx에, BIOS (scph5501.bin)는 RetroDS/bios에 넣으세요. 세이브는 표준 형식입니다: 카트리지나 메모리 카드로 복사하고 다시 가져올 수 있습니다."
+
+msgid "Super Nintendo games only: PlayStation games use L2 and R2"
+msgstr "슈퍼 패미컴 게임만: 플레이스테이션 게임은 L2와 R2를 씁니다"
+
+msgid "Take screenshot"
+msgstr "스크린샷 찍기"
+
+msgid "That isn't an API key: it's letters and digits, from steamgriddb.com."
+msgstr "API 키가 아닙니다: steamgriddb.com의 영문자와 숫자로 된 키입니다."
+
+msgid "The bezel's colors and logo, for this game or all games"
+msgstr "베젤의 색과 로고, 이 게임 또는 모든 게임"
+
+msgid "The download was damaged%s. Try again."
+msgstr "다운로드가 손상되었습니다%s. 다시 시도하세요."
+
+msgid "The download was incomplete%s. Try again."
+msgstr "다운로드가 완료되지 않았습니다%s. 다시 시도하세요."
+
+msgid "The game list"
+msgstr "게임 목록"
+
+msgid "The game's logo bobs gently over the art on the top screen."
+msgstr "위 화면의 아트 위에서 게임 로고가 살짝 흔들립니다."
+
+msgid "The game's name, as SteamGridDB knows it."
+msgstr "SteamGridDB에서 알려진 게임 이름."
+
+msgid "The game's own logo"
+msgstr "게임 자체의 로고"
+
+msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other."
+msgstr "지원 게임 탭의 게임은 게임에서 그려낸 자기만의 두 번째 화면이 있습니다. 다른 게임은 한 화면에서 하고 다른 화면에는 로고가 나옵니다."
+
+msgid "the hero"
+msgstr "히어로"
+
+msgid "the logo"
+msgstr "로고"
+
+msgid "The menu"
+msgstr "메뉴"
+
+msgid "The menus' color for what's selected."
+msgstr "선택한 것을 나타내는 메뉴 색."
+
+msgid "The picture from SteamGridDB can't be read."
+msgstr "SteamGridDB의 그림을 읽을 수 없습니다."
+
+msgid "The picture of where you left off, in the corner of the art."
+msgstr "마지막으로 멈춘 곳의 그림을 아트의 모서리에."
+
+msgid "The search didn't work."
+msgstr "검색이 되지 않았습니다."
+
+msgid "The second screen"
+msgstr "두 번째 화면"
+
+msgid "The shader is off"
+msgstr "셰이더가 꺼져 있습니다"
+
+msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max."
+msgstr "시스템이 다른 에뮬레이터와 마찬가지로 속도를 정합니다. 게임이 끊기거나 소리가 불안정하면 최대로 설정을 시도하세요."
+
+msgid "Theme, color, menus, art"
+msgstr "테마, 색, 메뉴, 아트"
+
+msgid "There isn't enough storage free to install the update."
+msgstr "업데이트를 설치할 저장 공간이 부족합니다."
+
+msgid "This game has its own value. X or tap Game: use the all-games value"
+msgstr "이 게임은 자기 값이 있습니다. X 또는 게임 탭: 모든 게임의 값 사용"
+
+msgid "To list every game: Help (SELECT) > Supported Games."
+msgstr "모든 게임 보기: 도움말 (SELECT) > 지원 게임."
+
+msgid "Today, %s%s"
+msgstr "오늘, %s%s"
+
+msgid "Top center"
+msgstr "위 가운데"
+
+msgid "Top left"
+msgstr "왼쪽 위"
+
+msgid "Top right"
+msgstr "오른쪽 위"
+
+msgid "Top screen art"
+msgstr "위 화면 아트"
+
+msgid "Type the name, then Enter (Escape to cancel)."
+msgstr "이름을 입력하고 Enter (Escape로 취소)."
+
+msgid "Undo load"
+msgstr "불러오기 취소"
+
+msgid "Undo save"
+msgstr "저장 취소"
+
+msgid "Use this folder"
+msgstr "이 폴더 사용"
+
+msgid "Username"
+msgstr "사용자 이름"
+
+msgid "Video clips are off"
+msgstr "비디오 클립이 꺼져 있습니다"
+
+msgid "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it."
+msgstr "RetroDS 로고의 위치. 두 로고가 모두 오른쪽 위면 게임 로고는 그 아래로."
+
+msgid "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture."
+msgstr "게임 로고의 위치. RetroDS 로고와 저장 상태 그림을 피합니다."
+
+msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
+msgstr "X: 목록 또는 격자. Y: 게임의 아트 (SteamGridDB 켬일 때). R2: 아래 버튼, L2로 돌아가기. START: 설정. SELECT: 이 도움말."
+
+msgid "Y"
+msgstr "Y"
+
+msgid "Your games and saves"
+msgstr "게임과 세이브"
+
+msgid "Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared."
+msgstr "내 키, steamgriddb.com: Preferences > API에서. 이 기기에만 보관되고 공유되지 않습니다."
+
+msgid "Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
+msgstr "내 키, steamgriddb.com: Preferences > API에서. RetroDS가 이 기기에 보관합니다. 비우면 지웁니다."
+
+msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
+msgstr "overlays 폴더에 내 PNG를. PNG가 없는 화면은 기본 색의 생성된 베젤을 씁니다."
