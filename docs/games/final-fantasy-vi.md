@@ -8,7 +8,7 @@
 | Code | `src/ff6.c` (reading the game), `src/game_ff6.c` (the second screen) |
 | Tests | `scripts/check-games.sh --ff6 ROM`: `ff6party`, `ff6menus`, `ff6acts`, `ff6pad`, `ff6states` (the page against the game's menu queue, frame by frame), `ff6taps`, `ff6cases` (35 staged battles: `tools/ff6_cases.py`, their saves made by `tools/ff6_save.py`), `ff6soak` (ten battles of random input, with the sanitizers), `ff6fresh` (power-on to the first battle). The harness: `ff6 page` (the page as text), `ff6 touch`, `ff6 trace`, `ff6 fight`, `ff6 status`, `ff6 turn`, `ff6 soak`. States in `test-data/final-fantasy-vi/` (`harness-*`: two players' saves through Continue; `case-*`: the staged battles) |
 | Coverage | `ff6-coverage.md`: every case against the disassembly, with a verdict (Dec 7 to 8, 2026) |
-| Status | FF6-1 to 6 built Nov 26 to 27, 2026 and installed on the Duo then; audited and fixed on the host Dec 7 to 8, 2026 (eleven fixes, `ff6-coverage.md`); that build not yet tried by the owner |
+| Status | FF6-1 to 6 built Nov 26 to 27, 2026 and installed on the Duo then; audited and fixed on the host Dec 7 to 8, 2026 (eleven fixes, `ff6-coverage.md`); that build (1.2.0-ff6) on the Duo since Dec 8 with ten staged battles in slots 0 to 9 (`ff6-duo-checklist.md`), three of them tried there by adb, not yet by the owner |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused. `everything8215/ff6` (65816 disassembly, GPL-3.0, byte-identical for this ROM) is a reference for addresses and formats only: no code from it.
 

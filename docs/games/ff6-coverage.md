@@ -4,7 +4,7 @@ An audit of FF6-2 and FF6-3 (the battle pages and touch) against the game's batt
 
 Verdicts: **right** (checked against the game in the harness, the check named), **fixed** (was wrong, fixed in this pass, the check named), **stopgap** (the game's own picture moved over: works, not drawn by RetroDS), **not covered** (RetroDS does nothing for it; what happens instead), **untested** (should work by how it's built, nobody has run it), **question** (for the owner).
 
-Everything here is **host**. Nothing on this page has been tried on the Duo yet.
+Everything here is **host** unless it says device. On the **device** (the Duo, build 1.2.0-ff6, Dec 8, 2026, by adb while the owner slept: screenshots of both screens and taps on the bottom one) three things were tried: the commands page and party list with a tap on Fight and on an enemy through to the next character's turn; Whelk's dialogue showing uncovered on the game screen; Row tapped with the Short command set. All as on the host. Cost there: 60 fps held, emulating 7.1 to 7.4 ms a frame, drawing 2.2 to 2.6 ms, the bottom screen redrawn 90 of 300 frames at 0.86 ms each. The owner hasn't tried it yet (`ff6-duo-checklist.md`).
 
 ## How it's checked
 
@@ -146,4 +146,9 @@ Everything else in battle is drawn. Outside battle nothing is, by the owner's de
 
 ## Questions for the owner
 
-See the handoff's list; in short: a button to spread a spell over all targets (the pad's L / R does it, touch can't), whether a fixed target (Morph, Rage, Dance: the hand on the character themselves) should be confirmed by a tap anywhere, and whether Slot and the weapons in hand are worth drawing.
+1. **Spreading a spell over everyone.** In the game L or R on the target select puts a spell on all enemies or all allies. The pad still does it; touch can't. A button for it on the target page would be a layout change (a mockup first).
+2. **A target that can't be moved** (Morph, Rage, Dance, Runic: the hand is on the character themselves). Only that character's button confirms now; a tap anywhere else does nothing. Should any tap on the target page confirm?
+3. **Slot and the weapons in hand** are the game's own picture moved over. Worth drawing (Slot: three reel buttons; the hands: two buttons), or leave?
+4. **Kefka and other characters with no portrait** (edited saves only) show no portrait now instead of Terra's. Fine?
+5. **The update check** may offer 1.2.0 over this 1.2.0-ff6 test build (same for the Reddit tester's 1.1.1-ff6).
+6. **Rev 1**: its ROM isn't beside the others any more; put it in `~` to have its states made and checked.
