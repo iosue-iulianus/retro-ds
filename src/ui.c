@@ -3262,7 +3262,8 @@ static SDL_Texture* const* key_glow(int w, int h, int rad, int g, SDL_Color c) {
 void ui_panel(int screen, SDL_Rect r, int radius) {
 	if (r.w <= 0 || r.h <= 0) return;
 	inKey = true;
-	int rad = SDL_min(radius, SDL_min(r.w, r.h) / 2);
+	/* (rounder than asked: the owner, Dec 7, 2026, once the glass showed it) */
+	int rad = SDL_min(radius * 5 / 2, SDL_min(r.w, r.h) / 2);
 	SDL_Color base = ui_accent_color(AC_HEADER);
 	/* a soft shadow under it */
 	int g = SDL_clamp(r.h / 24, 8, 28);
