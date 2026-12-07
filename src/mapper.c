@@ -27,10 +27,10 @@ typedef struct {
 } Step;
 
 static const Step steps[] = {
-	{ "dpup", N_("Up"), "on the D-pad", false },
-	{ "dpdown", N_("Down"), "on the D-pad", false },
-	{ "dpleft", N_("Left"), "on the D-pad", false },
-	{ "dpright", N_("Right"), "on the D-pad", false },
+	{ "dpup", N_("Up"), N_("on the D-pad"), false },
+	{ "dpdown", N_("Down"), N_("on the D-pad"), false },
+	{ "dpleft", N_("Left"), N_("on the D-pad"), false },
+	{ "dpright", N_("Right"), N_("on the D-pad"), false },
 	{ "b", "A", N_("the right face button"), false },
 	{ "a", "B", N_("the bottom face button"), false },
 	{ "x", "X", N_("the top face button"), false },
@@ -111,7 +111,7 @@ static void binding(const Step* st, const RawInput* r, char* out, size_t n) {
 		} else if (base < -16000 || base > 16000) {
 			snprintf(out, n, "a%d%s", r->index, r->value > base ? "" : "~"); /* a trigger, resting at one end */
 		} else {
-			snprintf(out, n, tr("%ca%d"), r->value > 0 ? '+' : '-', r->index);
+			snprintf(out, n, "%ca%d", r->value > 0 ? '+' : '-', r->index);
 		}
 	} else if (st->stick) {
 		return;
@@ -239,7 +239,7 @@ static void draw(int scr, const View_* v, bool touch) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
-	ui_label(scr, r.w / 2, px * 14, px * 6, "Map Buttons", C_TEXT);
+	ui_label(scr, r.w / 2, px * 14, px * 6, "Map buttons", C_TEXT);
 	bool here = scr == ui_touch_screen();
 	int tw = r.w - px * 24;
 	if (v->noPad || v->done) {
@@ -254,7 +254,7 @@ static void draw(int scr, const View_* v, bool touch) {
 	snprintf(line, sizeof(line), tr("%d of %d"), v->step + 1, N_STEPS);
 	ui_font_text(scr, TF_BODY, r.w / 2, px * 26, px * 4, line, C_DIM, 0);
 	const Step* st = &steps[v->step];
-	snprintf(line, sizeof(line), st->stick ? "%s" : tr("Press %s"), st->title);
+	snprintf(line, sizeof(line), st->stick ? "%s" : tr("Press %s"), tr(st->title));
 	ui_label(scr, r.w / 2, r.h / 2 - px * 14, px * 14, line, C_TEXT);
 	if (st->hint[0]) ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 8, px * 5, st->hint, C_DIM, 0);
 	if (v->note) {
@@ -356,7 +356,7 @@ void mapper_run(const Config* cfg) {
 						if (!strcmp(bind[i], b)) dup = i;
 					}
 					if (dup >= 0) {
-						snprintf(v.noteBuf, sizeof(v.noteBuf), tr("That one is already %s. Press another, or tap to skip."), steps[dup].title);
+						snprintf(v.noteBuf, sizeof(v.noteBuf), tr("That one is already %s. Press another, or tap to skip."), tr(steps[dup].title));
 						v.note = v.noteBuf;
 						continue;
 					}

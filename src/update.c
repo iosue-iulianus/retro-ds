@@ -3,6 +3,7 @@
 #ifdef RETRODS_UPDATES
 
 #include "http.h"
+#include "i18n.h"
 #include "paths.h"
 #include "sha256.h"
 #ifdef __ANDROID__
@@ -12,6 +13,7 @@
 #include <dirent.h>
 
 #include <SDL.h>
+#include <stdarg.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <libgen.h>
@@ -271,13 +273,25 @@ static bool pick_asset(const char* assets, Asset* out) {
 
 /* ------------------------------------------------------------ the worker */
 
+/* the message for the player in their language, the log's in English */
+static void error_text(const char* fmt, ...) {
+	va_list ap, ap2;
+	va_start(ap, fmt);
+	va_copy(ap2, ap);
+	vsnprintf(U.info.error, sizeof(U.info.error), tr(fmt), ap);
+	fprintf(stderr, "update: ");
+	vfprintf(stderr, fmt, ap2);
+	fprintf(stderr, "\n");
+	va_end(ap2);
+	va_end(ap);
+}
+
 static void set_error(const char* fmt, const char* detail) {
 	SDL_LockMutex(U.lock);
 	U.info.state = UPD_ERROR;
-	snprintf(U.info.error, sizeof(U.info.error), fmt, detail ? detail : "");
+	error_text(fmt, detail ? detail : "");
 	U.busy = false;
 	SDL_UnlockMutex(U.lock);
-	fprintf(stderr, "update: %s\n", U.info.error);
 }
 
 static int check_thread(void* ud) {
@@ -290,7 +304,7 @@ static int check_thread(void* ud) {
 	if (code != 200 || !body) {
 		if (code > 0 && !err[0]) snprintf(err, sizeof(err), "the server answered %d", code);
 		free(body);
-		set_error("Couldn't check for updates: %s.", err);
+		set_error(N_("Couldn't check for updates: %s."), err);
 		if (automatic) {
 			SDL_LockMutex(U.lock);
 			U.info.state = UPD_IDLE; /* not worth a word unless asked */
@@ -310,7 +324,7 @@ static int check_thread(void* ud) {
 	free(body);
 	if (!tag[0]) {
 		free(notes);
-		set_error("Couldn't check for updates: %s.", "the answer had no release in it");
+		set_error(N_("Couldn't check for updates: GitHub listed no release."), NULL);
 		return 0;
 	}
 	SDL_LockMutex(U.lock);
@@ -353,7 +367,7 @@ static void start_check(bool automatic) {
 	SDL_UnlockMutex(U.lock);
 	SDL_Thread* t = SDL_CreateThread(check_thread, "update-check", automatic ? (void*) 1 : NULL);
 	if (t) SDL_DetachThread(t);
-	else set_error("Couldn't check for updates%s.", "");
+	else set_error(N_("Couldn't check for updates%s."), "");
 }
 
 /* ------------------------------------------------------------ installing */
@@ -384,20 +398,20 @@ static int install_thread(void* ud) {
 		return 0;
 	}
 	if (code / 100 != 2) {
-		set_error("Couldn't download the update: %s.", err);
+		set_error(N_("Couldn't download the update: %s."), err);
 		return 0;
 	}
 	struct stat st;
 	if (U.assetSize > 0 && (stat(zip, &st) != 0 || st.st_size != U.assetSize)) {
 		unlink(zip);
-		set_error("The download was incomplete%s. Try again.", "");
+		set_error(N_("The download was incomplete%s. Try again."), "");
 		return 0;
 	}
 	if (!strncmp(U.digest, "sha256:", 7)) {
 		char hex[65];
 		if (!sha256_file_hex(zip, hex) || strcasecmp(hex, U.digest + 7) != 0) {
 			unlink(zip);
-			set_error("The download didn't match its checksum%s. Try again.", "");
+			set_error(N_("The download was damaged%s. Try again."), "");
 			return 0;
 		}
 	}
@@ -410,7 +424,7 @@ static int install_thread(void* ud) {
 	bool ok = android_install_apk(zip, err, sizeof(err));
 	unlink(zip);
 	if (!ok) {
-		set_error("Couldn't start installing the update: %s.", err);
+		set_error(N_("Couldn't start installing the update: %s."), err);
 		return 0;
 	}
 	return 0;
@@ -418,7 +432,7 @@ static int install_thread(void* ud) {
 	bool ok = install_zip(zip, err, sizeof(err));
 	unlink(zip);
 	if (!ok) {
-		set_error("Couldn't install the update: %s.", err);
+		set_error(N_("Couldn't install the update: %s."), err);
 		return 0;
 	}
 	SDL_LockMutex(U.lock);
@@ -448,22 +462,21 @@ static void android_poll(void) {
 	}
 	U.info.state = UPD_ERROR;
 	if (st == -3) {
-		snprintf(U.info.error, sizeof(U.info.error),
+		error_text(
 		         "Android won't install v%s over this copy of RetroDS: it was signed with another key (a test build?). "
 		         "Uninstall RetroDS, then install the new version from github.com/iosue-iulianus/retro-ds/releases. Your files in "
 		         "the RetroDS folder are kept.", U.info.version);
 	} else if (st == -5) {
-		snprintf(U.info.error, sizeof(U.info.error),
+		error_text(
 		         "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and "
 		         "Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from "
 		         "github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept).", U.info.version,
 		         U.info.version);
 	} else if (st == -4) {
-		snprintf(U.info.error, sizeof(U.info.error), "There isn't enough storage free to install the update.");
+		error_text("There isn't enough storage free to install the update.");
 	} else {
-		snprintf(U.info.error, sizeof(U.info.error), "Android couldn't install the update%s%s.", msg[0] ? ": " : "", msg);
+		error_text("Android couldn't install the update%s%s.", msg[0] ? ": " : "", msg);
 	}
-	fprintf(stderr, "update: %s\n", U.info.error);
 }
 #endif
 
@@ -546,7 +559,7 @@ void update_install(void) {
 	SDL_UnlockMutex(U.lock);
 	SDL_Thread* t = SDL_CreateThread(install_thread, "update-install", NULL);
 	if (t) SDL_DetachThread(t);
-	else set_error("Couldn't start the download%s.", "");
+	else set_error(N_("Couldn't start the download%s."), "");
 }
 
 void update_cancel(void) {

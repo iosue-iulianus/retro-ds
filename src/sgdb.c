@@ -657,7 +657,8 @@ static int api_get(const char* path, char** body) {
 		pthread_mutex_lock(&L);
 		keyBad = true;
 		pthread_mutex_unlock(&L);
-		set_problem(N_("SteamGridDB didn't accept the API key."));
+		set_problem(N_("SteamGridDB didn't accept the API key: check it in Settings > App Appearance."));
+		/* (SGDB_KEY_REFUSED, written out for the translations) */
 	} else if (code < 0) {
 		set_problem(N_("No answer from SteamGridDB: is the device online?"));
 	} else if (code == 429) {

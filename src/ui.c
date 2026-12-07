@@ -84,7 +84,7 @@ static uint64_t pipeClock;
 static Pointer pq[PQ];
 static int pqHead, pqTail;
 
-static char osdText[96];
+static char osdText[256];
 static uint64_t osdUntil;
 
 /* ------------------------------------------------------------- script */

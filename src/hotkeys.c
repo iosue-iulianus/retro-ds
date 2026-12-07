@@ -18,8 +18,8 @@ const char* const hotkeyBtnNames[B_COUNT] = { "a", "b", "x", "y", "start", "sele
 #endif
 static const char* const btnTitles[B_COUNT] = { "A", "B", "X", "Y", "Start", "Select", HOME_TITLE, "L1", "R1", "L2", "R2", "L3",
 	                                            N_("Up"), N_("Down"), N_("Left"), N_("Right")};
-static const char* const actionTitles[HK_COUNT] = { "Quit", N_("Quick save state"), N_("Quick load state"), N_("Open the menu"), N_("Swap screens"),
-                                                    N_("Toggle selected shader")};
+static const char* const actionTitles[HK_COUNT] = { N_("Close RetroDS"), N_("Quick save state"), N_("Quick load state"), N_("Open the menu"), N_("Swap screens"),
+                                                    N_("Scanlines on/off")};
 
 static int btn_by_name(const char* s) {
 	for (int b = 0; b < B_COUNT; ++b) {
@@ -130,7 +130,7 @@ static void draw(int scr, const View_* v) {
 		else if (v->listen == R_MOD) snprintf(line, sizeof(line), tr("%s, Select, Start or L3. Tap to keep it as it is"), HOME_TITLE), foot = line;
 		else foot = N_("Tap to set none");
 	} else if (v->sel == R_MOD) {
-		foot = N_("Select or Start still reach the game when tapped on their own, L3 still opens the menu");
+		foot = N_("Select or Start tapped on their own still reach the game. L3 still opens the menu.");
 	} else if (v->sel == R_RESET) {
 		snprintf(line, sizeof(line), tr("%s as the hotkey button, with Start, R1, L1, X, Y and B"), HOME_TITLE), foot = line;
 	} else if (v->sel == R_DONE) {
@@ -167,8 +167,8 @@ static bool assign(View_* v, int row, int b) {
 				}
 			}
 			v->btn[i] = to;
-			if (to >= 0) snprintf(v->note, sizeof(v->note), tr("%s is now Start + Select"), actionTitles[i]);
-			else snprintf(v->note, sizeof(v->note), tr("%s has no button now"), actionTitles[i]);
+			if (to >= 0) snprintf(v->note, sizeof(v->note), tr("%s is now Start + Select"), tr(actionTitles[i]));
+			else snprintf(v->note, sizeof(v->note), tr("%s has no button now"), tr(actionTitles[i]));
 		}
 		return true;
 	}
@@ -184,7 +184,7 @@ static bool assign(View_* v, int row, int b) {
 	for (int i = 0; i < HK_COUNT; ++i) {
 		if (i != a && v->btn[i] == b) {
 			v->btn[i] = -1;
-			snprintf(v->note, sizeof(v->note), tr("%s was %s's: that has no button now"), btnTitles[b], actionTitles[i]);
+			snprintf(v->note, sizeof(v->note), tr("%s was %s's: that has no button now"), tr(btnTitles[b]), tr(actionTitles[i]));
 		}
 	}
 	v->btn[a] = b;
@@ -291,7 +291,7 @@ void hotkeys_run(Config* cfg, void (*other)(int scr)) {
 				Config d;
 				config_defaults(&d);
 				hotkeys_resolve(&d, &v.mod, v.btn, false);
-				snprintf(v.note, sizeof(v.note), tr("Back to %s and the buttons it started with"), HOME_TITLE);
+				snprintf(v.note, sizeof(v.note), tr("Reset to the defaults: %s as the hotkey button"), tr(HOME_TITLE));
 			} else if (act >= 0) {
 				v.listen = act;
 				v.note[0] = 0;

@@ -583,7 +583,17 @@ void android_rotation_set(int mode) {
 	call_activity("applyRotation", names[mode]);
 }
 
+/* the dialogs' own words in the player's language (RetroDsActivity.dialogWords:
+ * one per line, in this order) */
+static void dialog_words(void) {
+	char w[1200];
+	snprintf(w, sizeof(w), "%s\n%s\n%s\n%s\n%s\n%s", tr("OK"), tr("Cancel"), tr("Sign in"), tr("Username"), tr("Password"),
+	         tr("Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."));
+	call_activity("dialogWords", w);
+}
+
 bool android_ra_dialog(const char* user) {
+	dialog_words();
 	pthread_mutex_lock(&raLock);
 	raState = 0;
 	pthread_mutex_unlock(&raLock);
@@ -627,6 +637,7 @@ static char textGot[256];
 static int textState, textId; /* 1 entered, -1 cancelled; the dialog's id */
 
 bool android_text_dialog(int id, const char* title, const char* message, const char* hint, const char* text, bool secret) {
+	dialog_words();
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
 	jobject activity = (jobject) SDL_AndroidGetActivity();
 	if (!env || !activity) return false;

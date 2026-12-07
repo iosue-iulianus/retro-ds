@@ -479,9 +479,9 @@ bool debug;
 enum MenuItem { M_RESUME, M_CHEATS, M_PATCHES, M_ACH, M_SHOT, M_SWAP, M_SCALE, M_LCD, M_OVERLAY, M_FPS, M_SAVE, M_LOAD, M_RESTART, M_LIBRARY, M_EXIT, M_FRAMEBUF, M_LOGO, M_MATCH, M_REWIND, M_AUTOSAVE, M_AUTOLOAD, M_BUG, M_SLOT, M_FF, M_COLOR, M_GHOST, M_BUTTONS, M_PIXLOGO, M_UNDO, M_CLIP };
 static const char* menuLabels[] = {
 	/* title case: drawn in Futura from the built-in images (tools/make_brand.py) */
-	[M_RESUME] = N_("Resume"), [M_SWAP] = N_("Swap Screens"), [M_SAVE] = N_("Save State"), [M_SCALE] = "", [M_LCD] = "", [M_FPS] = "", [M_FRAMEBUF] = "", [M_OVERLAY] = "", [M_LOGO] = "", [M_MATCH] = "", [M_REWIND] = "", [M_RESTART] = N_("Restart Game"),
-	[M_LOAD] = N_("Load State"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_SHOT] = N_("Take Screenshot"), [M_CLIP] = N_("Save Clip"), [M_LIBRARY] = N_("Close Game"), [M_EXIT] = N_("Close RetroDS"),
-	[M_AUTOSAVE] = "", [M_AUTOLOAD] = "", [M_BUG] = N_("Submit a Bug Report"), [M_SLOT] = "", [M_FF] = "", [M_COLOR] = "", [M_GHOST] = "", [M_PIXLOGO] = "", [M_UNDO] = "",
+	[M_RESUME] = N_("Resume"), [M_SWAP] = N_("Swap screens"), [M_SAVE] = N_("Save state"), [M_SCALE] = "", [M_LCD] = "", [M_FPS] = "", [M_FRAMEBUF] = "", [M_OVERLAY] = "", [M_LOGO] = "", [M_MATCH] = "", [M_REWIND] = "", [M_RESTART] = N_("Restart game"),
+	[M_LOAD] = N_("Load state"), [M_CHEATS] = "Cheats", [M_PATCHES] = "Patches", [M_BUTTONS] = N_("Buttons"), [M_ACH] = "Achievements", [M_SHOT] = N_("Take screenshot"), [M_CLIP] = N_("Save clip"), [M_LIBRARY] = N_("Close game"), [M_EXIT] = N_("Close RetroDS"),
+	[M_AUTOSAVE] = "", [M_AUTOLOAD] = "", [M_BUG] = N_("Submit a bug report"), [M_SLOT] = "", [M_FF] = "", [M_COLOR] = "", [M_GHOST] = "", [M_PIXLOGO] = "", [M_UNDO] = "",
 };
 #define PAGE_ITEMS 16 /* buttons on a page */
 static enum { UNDO_NONE, UNDO_LOAD, UNDO_SAVE } undoKind; /* what Undo in the menu would undo (user_undo) */
@@ -549,10 +549,10 @@ static bool confirm_item(int item) {
 static bool menuOpen;
 /* The card after a screenshot or a clip saved from the menu (the owner,
  * Dec 3, 2026): its picture (a clip's: what was on the screens as it was
- * saved, its last moment) and Delete / Save / Share, on the game screen with
- * the game paused (it's a state of the open menu), by touch or the pad: X
- * Delete, B Save, A Share. Captures asked for from outside (remote_capture)
- * get no card. */
+ * saved, its last moment) and Cancel / Share / Save, on the game screen with
+ * the game paused (it's a state of the open menu), by touch or the pad: B
+ * Cancel (the file goes), Y Share, A or START Save (the owner, Dec 7, 2026).
+ * Captures asked for from outside (remote_capture) get no card. */
 static struct {
 	bool open, video;
 	char path[1400];
@@ -572,7 +572,7 @@ static int menuSel;
 static int menuPressed = -1;      /* item under a finger that went down in the menu */
 static int pagePress = -1;        /* the same on the Game page */
 static bool ignorePointerUp;      /* the tap that opened the menu */
-static char menuNote[64];
+static char menuNote[200];
 static bool pacedFallback; /* Match Display Rate fell back to the game's rate (pacing_update) */
 
 #define C_BTN ui_accent_color(AC_BTN)
@@ -589,14 +589,14 @@ static SDL_Rect ach_area(int scr);
 /* Every label a pause-menu button can show, for sizing the text so the
  * widest fits (item_label gives the current one). */
 static const char* const allLabels[] = {
-	N_("Resume"), N_("Restart Game"), N_("Are You Sure?"), N_("Save State"), N_("Load State"), "Cheats", "Patches", "Achievements",
-	N_("Take Screenshot"), N_("Close Game"), N_("Close RetroDS"), N_("Submit a Bug Report"),
+	N_("Resume"), N_("Restart game"), N_("Are you sure?"), N_("Save state"), N_("Load state"), "Cheats", "Patches", "Achievements",
+	N_("Take screenshot"), N_("Close game"), N_("Close RetroDS"), N_("Submit a bug report"),
 	"\u2039   Slot 0: Sep 30, 12:59 PM   \u203A", /* (the slot row, with its arrows) */
 };
 /* the labels of the half-width buttons, which fit in half the width */
 static const char* const halfLabels[] = {
-	N_("Save State"), N_("Load State"), "Save State 0", "Load State 0", N_("Resume"), N_("Restart Game"), N_("Are You Sure?"),
-	"Cheats", "Patches", N_("Take Screenshot"), N_("Submit a Bug Report"),
+	N_("Save state"), N_("Load state"), "Save state 0", "Load state 0", N_("Resume"), N_("Restart game"), N_("Are you sure?"),
+	"Cheats", "Patches", N_("Take screenshot"), N_("Submit a bug report"),
 };
 
 /* The pause menu's layout: buttons across the whole screen (a small margin
@@ -643,9 +643,9 @@ static MenuGeom menu_geom(int scr) {
 	widest = 1;
 	for (size_t i = 0; i < sizeof(halfLabels) / sizeof(*halfLabels); ++i)
 		widest = SDL_max(widest, ui_label_width(scr, ref, halfLabels[i]));
-	for (int k = 0; k < 2; ++k) { /* (the slot buttons: "Save State 0", "Load State 0" in the language's words) */
+	for (int k = 0; k < 2; ++k) { /* (the slot buttons: "Save state 0", "Load state 0" in the language's words) */
 		char b[96];
-		snprintf(b, sizeof(b), k ? tr("Load State %d") : tr("Save State %d"), 0);
+		snprintf(b, sizeof(b), k ? tr("Load state %d") : tr("Save state %d"), 0);
 		widest = SDL_max(widest, ui_label_width(scr, ref, b));
 	}
 	g.cap = SDL_min(g.cap, ((g.w - g.gap) / 2 - g.pad * 2) * ref / widest);
@@ -1249,7 +1249,7 @@ static void patch_rebuild(void) {
 		if (nApply > 1) snprintf(label, sizeof(label), "%d. %s", i + 1, t);
 		else snprintf(label, sizeof(label), "%s", t);
 		PatchRow* r = patch_row_add(PR_PATCH, patchChoice.on[i], label,
-		                            pi ? pi->note : "Not in the folder any more: it's left out", pi && pi->usable);
+		                            pi ? pi->note : "Not in the folder anymore: it's left out", pi && pi->usable);
 		if (r) r->order = i;
 	}
 	/* the rest, by name */
@@ -2367,7 +2367,7 @@ static uint32_t hex_rgb(const char* h) {
  * A screen of its own (like Cheats): Back and the title on top, then the
  * rows: Overlays (Off / Generated / Custom (in /overlays)), Which Screen
  * (not when Off), and for Generated the logo, the two bezel colours and
- * Reset Bezels. D-pad / A (LEFT / RIGHT also cycle), B back; touch taps.
+ * Reset the bezel. D-pad / A (LEFT / RIGHT also cycle), B back; touch taps.
  * The colours open the picker; its Y (or a tap on the hex value) the hex
  * keypad. The game screen isn't dimmed meanwhile, so the bezel shows as it
  * will be, the picker's colour too as it's picked (draw_bezel). */
@@ -2388,13 +2388,13 @@ static SDL_Rect ovl_row_rect(int scr, int i) {
 }
 static const char* ovl_row_label(int row) {
 	switch (row) {
-	case OR_MODE: return cfg->overlays == OVL_OFF ? N_("Overlays: Off"): cfg->overlays == OVL_TOP ? N_("Overlays: Top Screen"):
-	                     cfg->overlays == OVL_BOTTOM ? N_("Overlays: Bottom Screen"): N_("Overlays: Both Screens");
-	case OR_SCREENS: return cfg->overlayMode == OVM_CUSTOM ? N_("Overlay Style: Custom (in /overlays)"): N_("Overlay Style: Generated");
-	case OR_LOGO: return cfg->bezelLogo ? N_("RetroDS Logo: Show"): N_("RetroDS Logo: Hide");
-	case OR_INNER: return N_("Inner Bezel Color");
-	case OR_OUTER: return N_("Outer Bezel Color");
-	default: return N_("Reset Bezels");
+	case OR_MODE: return cfg->overlays == OVL_OFF ? N_("Overlays: Off"): cfg->overlays == OVL_TOP ? N_("Overlays: Top screen"):
+	                     cfg->overlays == OVL_BOTTOM ? N_("Overlays: Bottom screen"): N_("Overlays: Both screens");
+	case OR_SCREENS: return cfg->overlayMode == OVM_CUSTOM ? N_("Overlay style: Custom"): N_("Overlay style: Generated");
+	case OR_LOGO: return cfg->bezelLogo ? N_("Bezel logo: On"): N_("Bezel logo: Off");
+	case OR_INNER: return N_("Inner bezel color");
+	case OR_OUTER: return N_("Outer bezel color");
+	default: return N_("Reset the bezel");
 	}
 }
 
@@ -2665,7 +2665,7 @@ static void draw_ovl_menu(int scr) {
 	if (cfg->overlayMode == OVM_CUSTOM) {
 		SDL_Rect last = ovl_row_rect(scr, n - 1);
 		ui_font_wrap(scr, TF_BODY, mg.margin + mg.pad, last.y + last.h + mg.gap * 2, mg.w - mg.pad * 2, mg.noteCap,
-		             "Your own PNGs in retrods/overlays/. A screen without one gets the generated bezel in its default colors.", C_DIS);
+		             "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors.", C_DIS);
 	}
 }
 
@@ -2675,7 +2675,7 @@ static void draw_picker(int scr) {
 	SDL_Rect r = screens[scr].rect;
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 12, 10, 22, 255 });
 	ui_fill_round(scr, p.title, C_BTN_EDGE, mg.rad);
-	ui_label(scr, p.title.x + p.title.w / 2, p.title.y + p.title.h / 2, p.cap, pickWhich ? "Outer Bezel Color" : "Inner Bezel Color", ui_ink_on(C_BTN_EDGE));
+	ui_label(scr, p.title.x + p.title.w / 2, p.title.y + p.title.h / 2, p.cap, pickWhich ? "Outer bezel color" : "Inner bezel color", ui_ink_on(C_BTN_EDGE));
 	pick_textures();
 	ui_image(scr, pickSqTex, pickTexW, pickTexH, "stretch", &p.sq);
 	ui_image(scr, pickHueTex, 1, 360, "stretch", &p.hue);
@@ -2725,7 +2725,7 @@ static void draw_hex(int scr) {
 	ui_fill_round(scr, b, C_BTN, mg.rad);
 	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, mg.cap, "Back", C_TEXT);
 	ui_fill_round(scr, t, C_BTN_EDGE, mg.rad);
-	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, mg.cap, "Hex Color", ui_ink_on(C_BTN_EDGE));
+	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, mg.cap, "Hex color", ui_ink_on(C_BTN_EDGE));
 	SDL_Rect f = hex_field(scr);
 	ui_fill_round(scr, f, (SDL_Color) { 30, 26, 50, 255 }, mg.rad);
 	char shown[16];
@@ -2924,6 +2924,10 @@ static const char* row_disabled(const char* key) {
 	if (!strcmp(key, "map_scale") && (nat || alt)) return N_("RetroDS draws this game's second screen to fit");
 	if (!strcmp(key, "overlay_style") && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
+	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
+	/* (a system whose games use L2 and R2 themselves: rewind_on, ff_on) */
+	if ((!strncmp(key, "rewind", 6) || !strcmp(key, "fast_forward") || !strcmp(key, "ff_speed")) && emu.sys && !emu.sys->rewindKeys)
+		return N_("Super Nintendo games only: PlayStation games use L2 and R2");
 	return NULL;
 }
 
@@ -2970,7 +2974,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		if (key[0] == '@') {
 			ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, "Overlay colors and logo", C_TEXT, -1);
 			ui_font_text(scr, TF_BOLD, r.x + r.w - mg->pad, cy, cap, "›", sel ? C_TEXT : C_DIS, 1);
-			if (sel) note = N_("Opens the bezel's own page, for whichever the game or all games have");
+			if (sel) note = N_("The bezel's colors and logo, for this game or all games");
 			continue;
 		}
 		const Setting* st = config_setting(key);
@@ -2999,11 +3003,11 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			rowTagOn[i] = true;
 		}
 		if (sel) {
-			note = off ? off : has ? N_("This game has its own value. X, or going on past the last choice: same as all games"): st->note;
+			note = off ? off : has ? N_("This game has its own value. X or tap Game: use the all-games value"): st->note;
 		}
 	}
 	if (menuNote[0]) note = menuNote, noteGold = true;
-	else if (rowSel == 0) note = N_("A: the one lit above. Y: all games. X: undo this game's value");
+	else if (rowSel == 0) note = N_("A: this game or all games. On a setting, Y changes all games, X removes this game's value");
 	if (n > ROW_VIS) {
 		/* more rows than fit: a bar at the right edge, where the rows are in the list */
 		SDL_Rect a = srow_rect(scr, rowTop + 1), z = srow_rect(scr, rowTop + ROW_VIS);
@@ -3367,10 +3371,10 @@ static const char* item_text(int item, bool gallery) {
 		k ^= 1;
 		if (item == M_LOAD) snprintf(buf[k], sizeof(buf[k]), tr("Load Slot %d?"), stateSlot);
 		else if (item == M_SAVE) snprintf(buf[k], sizeof(buf[k]), tr("Save over Slot %d?"), stateSlot);
-		else snprintf(buf[k], sizeof(buf[k]), "%s", item == M_RESTART ? tr("Restart?") : item == M_LIBRARY ? tr("Close Game?") : tr("Close RetroDS?"));
+		else snprintf(buf[k], sizeof(buf[k]), "%s", item == M_RESTART ? tr("Restart?") : item == M_LIBRARY ? tr("Close game?") : tr("Close RetroDS?"));
 		return buf[k];
 	}
-	if (item == M_UNDO) return tr(undoKind == UNDO_LOAD ? N_("Undo Load"): undoKind == UNDO_SAVE ? N_("Undo Save"): N_("Undo"));
+	if (item == M_UNDO) return tr(undoKind == UNDO_LOAD ? N_("Undo load"): undoKind == UNDO_SAVE ? N_("Undo save"): N_("Undo"));
 	if (gallery && (item == M_SAVE || item == M_LOAD)) {
 		k ^= 1;
 		snprintf(buf[k], sizeof(buf[k]), item == M_SAVE ? tr("Save to Slot %d") : tr("Load Slot %d"), stateSlot);
@@ -3968,7 +3972,7 @@ static bool state_load(const char* path);
 /* Undo for the player's own saves and loads (the menu, the quick bar, the
  * hotkeys), one step back: a load first keeps the game as it was
  * (<auto state>.undo-load), a save over a state keeps the old one
- * (<state>.undo). "Undo Load" / "Undo Save" in the menu puts it back. The
+ * (<state>.undo). "Undo load" / "Undo save" in the menu puts it back. The
  * files go when the game closes. */
 static char undoPath[1100]; /* the load's: the kept game; the save's: the state saved over */
 static void undo_file(char* out, size_t size) {
@@ -5132,7 +5136,7 @@ void prefs_save(Config* cfg) {
 	snprintf(prefs, sizeof(prefs), "%s/prefs.cfg", cfg->stateDir);
 	const char* kv[4][2] = {
 		{ "quick_bar_pinned", cfg->barPinned ? "1" : "0" },
-		{ "shader_last", shaderNames[cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_GRID] },
+		{ "shader_last", shaderNames[cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_SCANLINES] },
 		{ "bezel_inner", cfg->bezelInner },
 		{ "bezel_outer", cfg->bezelOuter },
 	};
@@ -5772,7 +5776,7 @@ static void setting_applied(const Setting* st) {
 
 static void rows_note(const char* what, bool all, bool kept) {
 	if (menuNote[0] && !strncmp(menuNote, "Takes", 5)) return;
-	snprintf(menuNote, sizeof(menuNote), "%s%s", all ? tr("Saved for all games"): tr("Saved for this game"), kept ? ": this game keeps its own value" : "");
+	snprintf(menuNote, sizeof(menuNote), "%s", kept ? tr("Saved for all games: this game keeps its own value") : all ? tr("Saved for all games"): tr("Saved for this game"));
 	(void) what;
 }
 
@@ -5920,11 +5924,11 @@ static void rows_touch(const Pointer* p) {
 static bool activate(int item, enum GameExit* exitTo) {
 	if (confirm_item(item) && item_enabled(item) && armedItem != item) {
 		armedItem = item;
-		const char* lost = cfg->autoSave ? N_("your place is saved"): N_("unsaved progress is lost");
 		if (item == M_RESTART) snprintf(menuNote, sizeof(menuNote), tr("Choose it again to restart: unsaved progress is lost"));
-		else if (item == M_SAVE) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to replace it: Undo Save brings it back"));
-		else if (item == M_LOAD) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to load it: Undo Load comes back here"));
-		else snprintf(menuNote, sizeof(menuNote), tr("Choose it again to close %s: %s"), item == M_EXIT ? "RetroDS" : tr("the game"), lost);
+		else if (item == M_SAVE) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to replace it: Undo brings it back"));
+		else if (item == M_LOAD) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to load it: Undo comes back here"));
+		else if (item == M_EXIT) snprintf(menuNote, sizeof(menuNote), "%s", cfg->autoSave ? tr("Choose it again to close RetroDS: your place is saved") : tr("Choose it again to close RetroDS: unsaved progress is lost"));
+		else snprintf(menuNote, sizeof(menuNote), "%s", cfg->autoSave ? tr("Choose it again to close the game: your place is saved") : tr("Choose it again to close the game: unsaved progress is lost"));
 		return false;
 	}
 	armedItem = -1;
@@ -5975,6 +5979,8 @@ static bool activate(int item, enum GameExit* exitTo) {
 			return false;
 		}
 		set_page(curPage);
+		/* (the menu stays open, which hides the on-screen message: the note instead) */
+		snprintf(menuNote, sizeof(menuNote), "%s", ok ? tr("The state saved over is back") : tr("Undo failed"));
 		break;
 	}
 	case M_LOAD:
@@ -6048,13 +6054,16 @@ static void card_open(const char* path, bool video, double seconds) {
 }
 
 /* the card's parts on screen scr: the panel, the picture, the buttons (Delete, Save, Share) */
+/* the card's buttons, left to right (Share only on Android: its share sheet) */
+#ifdef __ANDROID__
+enum { CARD_CANCEL, CARD_SHARE, CARD_SAVE, CARD_N };
+#else
+enum { CARD_CANCEL, CARD_SAVE, CARD_N, CARD_SHARE = -1 };
+#endif
 static int card_rects(int scr, SDL_Rect* panel, SDL_Rect* pic, SDL_Rect* btn) {
 	SDL_Rect r = screens[scr].rect;
 	MenuGeom g = menu_geom(scr);
-	int n = 2;
-#ifdef __ANDROID__
-	n = 3; /* (Share: Android's share sheet) */
-#endif
+	int n = CARD_N;
 	*panel = (SDL_Rect) { g.margin, g.margin, r.w - 2 * g.margin, r.h - 2 * g.margin };
 	int by = panel->y + panel->h - g.pad - g.h;
 	int bw = (panel->w - 2 * g.pad - (n - 1) * g.gap) / n;
@@ -6074,24 +6083,25 @@ static void draw_card(int scr) {
 	else snprintf(title, sizeof(title), "%s", tr("Screenshot saved"));
 	ui_label(scr, panel.x + panel.w / 2, panel.y + g.pad + g.h * 7 / 20, g.cap, title, C_TEXT);
 	ui_image(scr, card.tex, card.w, card.h, "fit", &pic);
-	static const char* const labels[3] = { N_("Delete (X)"), N_("Save (B)"), N_("Share (A)") };
 	for (int i = 0; i < n; ++i) {
-		ui_key(scr, btn[i], g.rad, i == 1 ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, btn[i].x + btn[i].w / 2, btn[i].y + btn[i].h / 2, g.cap, labels[i], C_TEXT);
+		const char* label = i == CARD_SAVE ? N_("Save (A)"): i == CARD_SHARE ? N_("Share (Y)"): N_("Cancel (B)");
+		ui_key(scr, btn[i], g.rad, i == CARD_SAVE ? KEY_SEL : KEY_PLAIN);
+		ui_label(scr, btn[i].x + btn[i].w / 2, btn[i].y + btn[i].h / 2, g.cap, label, C_TEXT);
 	}
 }
 
-/* 0 Delete, 1 Save (it's saved already: the card goes), 2 Share */
+/* CARD_CANCEL deletes it, CARD_SAVE keeps it (it's saved already: the card
+ * goes), CARD_SHARE keeps it and shares it */
 static void card_act(int which) {
 	const char* mime = card.video ? "video/mp4" : "image/png";
-	if (which == 0) {
+	if (which == CARD_CANCEL) {
 		bool gone = unlink(card.path) == 0;
 #ifdef __ANDROID__
 		if (gone) android_media_scan(card.path, mime); /* (the gallery forgets it) */
 #endif
 		fprintf(stderr, "card: %s %s\n", gone ? "deleted" : "couldn't delete", card.path);
 		ui_osd(gone ? (card.video ? "Clip deleted" : "Screenshot deleted") : "Couldn't delete it");
-	} else if (which == 2) {
+	} else if (which == CARD_SHARE) {
 #ifdef __ANDROID__
 		android_share(card.path, mime);
 #endif
@@ -6202,7 +6212,7 @@ static void remote_capture(void) {
 	fclose(f);
 	unlink(path);
 	if (!strncmp(what, "clip", 4)) {
-		fprintf(stderr, "remote capture: a clip%s\n", clip_running() ? "" : " (clips are off: Speed and sound > Video clips)");
+		fprintf(stderr, "remote capture: a clip%s\n", clip_running() ? "" : " (clips are off: Speed and Sound > Video clips)");
 		save_clip();
 	} else if (!strncmp(what, "shot", 4)) {
 		fprintf(stderr, "remote capture: a screenshot\n");
@@ -6389,7 +6399,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	if (sys && !emu_bios_present(sys, biosPath, sizeof(biosPath))) {
 		/* (the player's own BIOS, never shipped) */
 		fprintf(stderr, "game: no BIOS, %s isn't there\n", biosPath);
-		ui_osd_long(tr("%s games need the BIOS %s: put it in %s"), sys->name, sys->bios, emu_bios_dir());
+		ui_osd_long("%s games need the BIOS %s: put it in %s", sys->name, sys->bios, emu_bios_dir());
 		return fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP;
 	}
 	if (!emu_open(&emu, rom, gp.sav, true)) {
@@ -6514,16 +6524,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	} else if (cfg->autoLoad && !patchReload && resume_any()) { /* (not right after switching a patch) */
 		int from = -1;
 		if (resume_newest(&from)) {
-			if (!stateWarned && !cfg->barHint) { /* (the hint says it, when it's on) */
-				if (from >= 0) ui_osd("Resumed from slot %d. Tap or HOME for the menu", from);
-				else ui_osd("Resumed. Tap or HOME for the menu");
+			if (!stateWarned && !cfg->barHint) { /* (the hint says it, when it's on; off, no word of the menu: the owner, Dec 7, 2026) */
+				if (from >= 0) ui_osd("Resumed from slot %d", from);
+				else ui_osd("Resumed");
 			}
 		} else if (stateLoadKind == STATE_FILE_OTHER_CORE) {
 			/* (RetroArch's automatic state, from another of its GBA cores) */
-			ui_osd_long("Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.");
+			ui_osd_long("Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.");
 		}
-	} else if (!cfg->barHint) {
-		ui_osd("Tap the screen or press HOME for the menu");
 	}
 	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = SDL_GetTicks(); /* (pinned: up from the start) */
 	rewind_setup();
@@ -7060,8 +7068,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				case HK_BAR: bar_toggle(); break;
 				case HK_SWAP: swap_screens(); break;
 				case HK_SHADER:
-					set_shader(cfg->shader != SH_OFF ? SH_OFF : cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_GRID);
-					ui_osd("%s", shader_label(cfg->shader));
+					set_shader(cfg->shader != SH_OFF ? SH_OFF : cfg->shaderLast > SH_OFF && cfg->shaderLast < SH_COUNT ? cfg->shaderLast : SH_SCANLINES);
+					ui_osd("%s", tr(shader_label(cfg->shader)));
 					break;
 				}
 			}
@@ -7079,10 +7087,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (done) break;
 
 		if (menuOpen && card.open) {
-			if (btn_pressed(B_X)) card_act(0);
-			else if (btn_pressed(B_B) || btn_pressed(B_START)) card_act(1);
+			if (btn_pressed(B_B)) card_act(CARD_CANCEL);
+			else if (btn_pressed(B_A) || btn_pressed(B_START)) card_act(CARD_SAVE);
 #ifdef __ANDROID__
-			else if (btn_pressed(B_A)) card_act(2);
+			else if (btn_pressed(B_Y)) card_act(CARD_SHARE);
 #endif
 		} else if (menuOpen && achOpen) {
 			int scr = ui_touch_screen();

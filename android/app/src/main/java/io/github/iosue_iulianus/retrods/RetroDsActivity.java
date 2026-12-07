@@ -421,20 +421,31 @@ public class RetroDsActivity extends SDLActivity {
      * a dialog for the RetroAchievements account. The password goes to the
      * native side once, which signs in with it and keeps only the token.
      */
+    /* the dialogs' words in RetroDS's language (the native side's dialog_words):
+     * OK, Cancel, Sign in, Username, Password, the sign-in message */
+    private volatile String[] words = { "OK", "Cancel", "Sign in", "Username", "Password",
+            "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password." };
+
+    public void dialogWords(String lines) {
+        String[] w = lines.split("\n", -1);
+        if (w.length == words.length) words = w;
+    }
+
     public void raSignInDialog(String user) {
+        final String[] w = words;
         runOnUiThread(() -> {
             int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, getResources().getDisplayMetrics());
             LinearLayout box = new LinearLayout(this);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(pad, pad / 2, pad, 0);
             EditText name = new EditText(this);
-            name.setHint("Username");
+            name.setHint(w[3]);
             name.setSingleLine(true);
             name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             name.setImeOptions(EditorInfo.IME_ACTION_NEXT);
             if (user != null) name.setText(user);
             EditText pass = new EditText(this);
-            pass.setHint("Password");
+            pass.setHint(w[4]);
             pass.setSingleLine(true);
             pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
             pass.setImeOptions(EditorInfo.IME_ACTION_DONE);
@@ -443,13 +454,13 @@ public class RetroDsActivity extends SDLActivity {
             final boolean[] answered = { false };
             AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("RetroAchievements")
-                    .setMessage("Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password.")
+                    .setMessage(w[5])
                     .setView(box)
-                    .setPositiveButton("Sign in", (dialog, which) -> {
+                    .setPositiveButton(w[2], (dialog, which) -> {
                         answered[0] = true;
                         nativeRaCredentials(name.getText().toString().trim(), pass.getText().toString());
                     })
-                    .setNegativeButton("Cancel", (dialog, which) -> {
+                    .setNegativeButton(w[1], (dialog, which) -> {
                         answered[0] = true;
                         nativeRaCredentials(null, null);
                     })
@@ -473,6 +484,7 @@ public class RetroDsActivity extends SDLActivity {
      * suggestions; the text goes to the native side only.
      */
     public void textDialog(int id, String title, String message, String hint, String text, boolean secret) {
+        final String[] w = words;
         runOnUiThread(() -> {
             int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, getResources().getDisplayMetrics());
             LinearLayout box = new LinearLayout(this);
@@ -491,11 +503,11 @@ public class RetroDsActivity extends SDLActivity {
                     .setTitle(title)
                     .setMessage(message)
                     .setView(box)
-                    .setPositiveButton("OK", (dialog, which) -> {
+                    .setPositiveButton(w[0], (dialog, which) -> {
                         answered[0] = true;
                         nativeText(id, field.getText().toString().trim());
                     })
-                    .setNegativeButton("Cancel", (dialog, which) -> {
+                    .setNegativeButton(w[1], (dialog, which) -> {
                         answered[0] = true;
                         nativeText(id, null);
                     })

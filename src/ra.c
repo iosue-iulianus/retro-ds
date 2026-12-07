@@ -796,7 +796,7 @@ static void on_event(const rc_client_event_t* ev, rc_client_t* c) {
 		rc_client_get_user_game_summary(client, &sum);
 		char desc[120];
 		snprintf(desc, sizeof(desc), tr("All %u achievements unlocked"), sum.num_core_achievements);
-		popup_add(POP_DONE, "GAME COMPLETED", g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
+		popup_add(POP_DONE, N_("GAME COMPLETED"), g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
 		break;
 	}
 	case RC_CLIENT_EVENT_SERVER_ERROR:
@@ -1126,7 +1126,7 @@ void ra_list_draw(int s, SDL_Rect a) {
 	if (!sum.num_core_achievements) {
 		snprintf(line, sizeof(line), tr("This game has no achievements yet"));
 	} else {
-		snprintf(line, sizeof(line), "%u of %u unlocked \xC2\xB7 %u of %u points \xC2\xB7 casual", sum.num_unlocked_achievements,
+		snprintf(line, sizeof(line), tr("%u of %u unlocked \xC2\xB7 %u of %u points \xC2\xB7 casual"), sum.num_unlocked_achievements,
 		         sum.num_core_achievements, sum.points_unlocked, sum.points_core);
 	}
 	ui_font_text(s, TF_BODY, a.x + a.w / 2, a.y + px * 5, px * 4, line, P_GOLD, 0);

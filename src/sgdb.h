@@ -32,6 +32,8 @@ bool sgdb_set_key(const char* key);
 unsigned sgdb_generation(void);
 /* The last problem, for the player ("" none): a key refused, no answer. */
 void sgdb_problem(char* out, size_t n);
+/* the problem when the key is refused: nothing to try again until it changes */
+#define SGDB_KEY_REFUSED "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
 
 /* The name to search SteamGridDB for: the profile's title when the game
  * has one, else its name in the list with region tags left out and a

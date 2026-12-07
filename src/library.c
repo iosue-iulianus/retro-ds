@@ -652,7 +652,7 @@ static int logoW, logoH;
 static bool logoPixel;
 static uint32_t logoGen;
 
-/* built-in images: our logo, button glyphs, "no save state yet!" */
+/* built-in images: our logo, button glyphs, "No save state yet" */
 static SDL_Texture* brandTex[BRAND_COUNT][2];
 static int brandW[BRAND_COUNT], brandH[BRAND_COUNT];
 
@@ -1004,7 +1004,7 @@ static char captionOld[120];
  * isn't the old one's */
 static SDL_Rect logoShownRect, logoOldRect;
 static bool heroShownBanner, heroOldBanner;
-static float noStateOldA; /* (the old game had no save state: its "no save state yet!") */
+static float noStateOldA; /* (the old game had no save state: its "No save state yet") */
 static bool artShown;      /* the art screen was drawn last */
 static int artShownSel = -1;
 static Uint32 artSwitchAt, artLastTick;
@@ -1074,9 +1074,9 @@ static void game_note(GameEntry* g, char* line, size_t size) {
 	int patch = PATCH_NONE;
 	if (!game_crc(g, &crc, &patch)) return;
 	const char* name;
-	const char* from = patch == PATCH_APPLIED ? N_(" (patch)"): "";
+	const char* from = patch == PATCH_APPLIED ? tr(" (patch)"): "";
 	if (patch == PATCH_PARTIAL) {
-		snprintf(line, size, tr("Patched, but a patch was left out: see Patches in the game's menu"));
+		snprintf(line, size, tr("Patched, but one of its patches was left out"));
 	} else if (patch == PATCH_WRONG_ROM) {
 		snprintf(line, size, tr("Patch not applied: %s is for another ROM"), g->patch);
 	} else if (patch == PATCH_UNREADABLE) {
@@ -1101,7 +1101,7 @@ static int draw_hints(const Config* cfg, int scr, int x, int cy, bool draw) {
 	float px = ui_px(scr);
 	SDL_Color text = C_TEXT; /* (on the dark glass pill) */
 	int d = px * 10, gy = cy - d / 2, cap = px * 5, wordW = px * 18;
-	static const char* const words[3] = { "Play", "Quit", "Art" };
+	static const char* const words[3] = { N_("Play"), N_("Quit"), N_("Art") };
 	int n = sgdb_active(cfg) ? 3 : 2;
 	for (int i = 0; i < n; ++i) {
 		if (i == 2) {
@@ -1408,7 +1408,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 
 	/* the picture of where it carries on from, with its date, over the old one */
-	thumbA = SDL_min(1.f, thumbA + step); /* (no picture: "no save state yet!" fades in) */
+	thumbA = SDL_min(1.f, thumbA + step); /* (no picture: "No save state yet" fades in) */
 	fade_old(&thumbOld, &thumbOldA, true, thumbA, false, false, step);
 	if (save) {
 		ui_fill_round(scr, plate, (SDL_Color) { 0, 0, 0, 170 }, rad + pp);
@@ -1424,7 +1424,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 		if (noStateOldA > 0) {
 			SDL_Color o = light;
 			o.a = alpha_of(noStateOldA);
-			ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, capH, "no save state yet!", o, 0);
+			ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, capH, "No save state yet", o, 0);
 		}
 		SDL_Color c = light;
 		c.a = alpha_of(thumbA);
@@ -1432,7 +1432,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 			draw_round_thumb_alpha(scr, a, rad, 0, C_DIM, alpha_of(thumbA));
 			if (when[0]) ui_font_text(scr, TF_BODY, plate.x + plate.w / 2, capY, capH, when, c, 0);
 		} else {
-			ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, capH, "no save state yet!", c, 0);
+			ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, capH, "No save state yet", c, 0);
 		}
 	}
 	snprintf(captionOld, sizeof(captionOld), "%s", thumbSurf ? when : "");
@@ -1554,7 +1554,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		game_paths(cfg, g->path, &gp);
 		if (continue_label(&gp, when, sizeof(when))) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, C_DIM, 0);
 	} else {
-		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, "no save state yet!", text);
+		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, "No save state yet", text);
 	}
 }
 
@@ -1780,7 +1780,7 @@ static int draw_prompt(int scr, int x, int cy, int d, const char* word, bool dra
 typedef struct {
 	SDL_Rect pill, part[2];
 } DockPill;
-static const char* const dockWord[2] = { "Help", "Settings" };
+static const char* const dockWord[2] = { N_("Help"), N_("Settings") };
 static const char* const dockKey[2] = { "SELECT", "START" };
 
 static DockPill dock_pill(int scr) {
@@ -1983,6 +1983,23 @@ static void storage_check(const Config* cfg) {
 	snprintf(storageMsg, sizeof(storageMsg), tr("Can't save files here: no states, logos or screenshots"));
 }
 
+/* A message a game left on its way back to the list (no BIOS, a ROM that
+ * didn't open): game.c's on-screen message, which only the game drew, so
+ * the player saw nothing. A glass panel over the list's lower part until it
+ * times out. */
+static void draw_notice(int scr) {
+	const char* msg = ui_osd_text();
+	if (!msg) return;
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	int cap = px * 4, in = px * 7, w = r.w - (int) (px * 12);
+	int th = ui_font_wrap_height(TF_BODY, w - in * 2, cap, msg);
+	int h = SDL_max((int) (px * 15), th + (int) (px * 8));
+	SDL_Rect a = { (r.w - w) / 2, r.h - (int) (px * (DOCK_ROOM + 4)) - h, w, h };
+	draw_glass(scr, a);
+	ui_font_wrap(scr, TF_BODY, a.x + in, a.y + (h - th) / 2, w - in * 2, cap, msg, C_TEXT);
+}
+
 static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
@@ -1991,7 +2008,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	if (nGames == 0) {
 		ui_label(scr, r.w / 2, r.h / 2 - px * 14, px * 6, cfg->showAll ? "No games found" : "No supported games found", C_TEXT);
 		if (!cfg->showAll)
-			ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * (cfg->psxDir[0] ? 26 : 14), px * 4, tr("Supported Games > Show all games lists every game."), C_DIM, 0);
+			ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * (cfg->psxDir[0] ? 26 : 14), px * 4, tr("To list every game: Help (SELECT) > Supported Games."), C_DIM, 0);
 		char dir[300];
 		fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
 		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2, px * 5, dir, C_GOLD, 0);
@@ -2117,7 +2134,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			SDL_Rect a = { t.x + (t.w - w) / 2, t.y + (t.h - h) / 2, w, h };
 			ui_image(scr, tl->logo, tl->w, tl->h, "stretch", &a);
 		} else if (games[i].supported && extracting) {
-			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 4, "Loading thumbnail...", C_DIM);
+			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 4, "Loading logo...", C_DIM);
 		} else {
 			/* no logo to be had (no map profile, or extraction failed): the name */
 			char line[300];
@@ -2300,8 +2317,13 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
  * used) and Supported Games (the games with a second screen, and whether
  * the list shows the others too); Back. The owner, Dec 7, 2026. */
 static const struct { const char* title; const char* what; } helpTopics[] = {
-	{ N_("Playing"), N_("A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-game).") },
-	{ N_("The menu"), N_("In a game, tap the game screen or press HOME: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
+	{ N_("Playing"), N_("A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).") },
+#ifdef __ANDROID__
+	/* (Android keeps its HOME button: Back stands in, ui.c) */
+	{ N_("The menu"), N_("In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
+#else
+	{ N_("The menu"), N_("In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
+#endif
 	{ N_("The second screen"), N_("The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.") },
 	{ N_("The game list"), N_("X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.") },
 	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
@@ -2450,13 +2472,13 @@ static const SetPage setPages[SP_SYSTEM] = {
 	/* (the owner's grouping and order, Dec 7, 2026: playing; RetroDS itself,
 	 * its look, the menu hint and the game list's names and art; the two
 	 * screens) */
-	{ N_("In-game"), N_("Saving, shader, overlays"), 0, { "save_on_quit", "auto_load", "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo" } },
-	{ N_("App Appearance"), N_("Theme, color, names, art"), 2, { "theme", "accent", "quick_bar_hint", "pause_menu", "name_tags", "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles",
+	{ N_("In-Game"), N_("Saving, shader, overlays"), 0, { "save_on_quit", "auto_load", "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo" } },
+	{ N_("App Appearance"), N_("Theme, color, menus, art"), 2, { "theme", "accent", "quick_bar_hint", "pause_menu", "name_tags", "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles",
 	                                                           "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand",
 	                                                           "steamgriddb_brand_size", "steamgriddb_save" } },
 	{ N_("Dual Screens"), N_("Which screen, scale, gap"), 1, { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
-	{ "Controls", N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
-	{ N_("Speed and sound"), N_("Rewind, fast forward"), 4, {
+	{ N_("Controls"), N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
+	{ N_("Speed and Sound"), N_("Clips, rewind, fast forward, sound"), 4, {
 #ifdef __ANDROID__
 	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
 #endif
@@ -2498,6 +2520,7 @@ static const char* set_row_off(const Config* cfg, const char* key) {
 	if ((!strcmp(key, "overlay_style") || !strcmp(key, "bezel_logo")) && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
 	if (!strncmp(key, "steamgriddb_", 12) && !cfg->sgdbOn) return N_("SteamGridDB art is off");
+	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
 	return NULL;
 }
 static const SDL_Color C_OFF = { 100, 100, 120, 255 };
@@ -2625,9 +2648,9 @@ static void draw_set_home(int scr, int sel) {
 		SDL_Rect t = set_tile(scr, i);
 		ui_key(scr, t, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		const char* name = i < SP_SYSTEM ? setPages[i].name : i == SP_SYSTEM ? "System" : "Back";
-		const char* sub = i < SP_SYSTEM ? setPages[i].sub : i == SP_SYSTEM ? N_("Updates, integrations"): NULL;
+		const char* sub = i < SP_SYSTEM ? setPages[i].sub : i == SP_SYSTEM ? N_("Language, updates, save states"): NULL;
 #ifdef __ANDROID__
-		if (i == SP_SYSTEM) sub = N_("Folders, accounts, updates");
+		if (i == SP_SYSTEM) sub = N_("Language, folders, updates");
 #endif
 		/* the pause menu's picture (not on Back), then the text, all left-aligned in the button */
 		int iw = t.h * 6 / 10, gap = px * 3, x0 = t.x + px * 5, tx = x0 + iw + gap;
@@ -2796,8 +2819,8 @@ static void system_action(Config* cfg, int row) {
 	if (confirmRow != row) {
 		confirmRow = row;
 		snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-		         rowKind[row] == ROW_RESET ? tr("Are you sure? Touch it again to put every setting back to its default. Anything else cancels.")
-		                                   : tr("Are you sure? Touch it again to delete every game's own settings. Anything else cancels."));
+		         rowKind[row] == ROW_RESET ? tr("Choose it again to put every setting back to its default. Anything else cancels.")
+		                                   : tr("Choose it again to delete every game's own settings. Anything else cancels."));
 		return;
 	}
 	confirmRow = -1;
@@ -2939,10 +2962,10 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	SettingsGeom g = settings_geom(scr);
 	char user[128], err[256];
 	int ra = ra_account(user, sizeof(user), err, sizeof(err));
-	const char* raLabel = ra == RA_ACCOUNT_OK     ? N_("RetroAchievements: Sign Out"):
-	                      ra == RA_ACCOUNT_BUSY   ? N_("RetroAchievements: Signing In..."):
+	const char* raLabel = ra == RA_ACCOUNT_OK     ? N_("RetroAchievements: Sign out"):
+	                      ra == RA_ACCOUNT_BUSY   ? N_("RetroAchievements: Signing in..."):
 	                      ra == RA_ACCOUNT_OFF    ? N_("RetroAchievements: Off"):
-	                                                N_("RetroAchievements: Sign In");
+	                                                N_("RetroAchievements: Sign in");
 	const char* labels[SETTINGS_MAX];
 	for (int i = 0; i < nRows; ++i) {
 		int k = rowKind[i];
@@ -2950,9 +2973,9 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		          : k == ROW_ESDE    ? (esde_integration_on() ? N_("RetroDS in ES-DE: On"): N_("RetroDS in ES-DE: Off"))
 		          : k == ROW_FOLDERS ? "Folders"
 		          : k == ROW_RA      ? raLabel
-		          : k == ROW_ROTATION ? (android_rotation_get() == 1 ? N_("Rotation: Portrait"): android_rotation_get() == 2 ? N_("Rotation: Landscape"): N_("Rotation: Auto"))
-		          : k == ROW_RESET   ? (confirmRow == i ? N_("Are you sure? Reset settings"): N_("Reset settings to defaults"))
-		          : k == ROW_DELCFG  ? (confirmRow == i ? N_("Are you sure? Delete them"): N_("Delete per-game settings"))
+		          : k == ROW_ROTATION ? (android_rotation_get() == 1 ? N_("Rotation: Portrait"): android_rotation_get() == 2 ? N_("Rotation: Landscape"): N_("Rotation: Automatic"))
+		          : k == ROW_RESET   ? (confirmRow == i ? N_("Reset all settings?"): N_("Reset settings to defaults"))
+		          : k == ROW_DELCFG  ? (confirmRow == i ? N_("Delete per-game settings?"): N_("Delete per-game settings"))
 		                             : N_("Updates");
 	}
 	draw_settings_frame(scr, &g, sel, labels);
@@ -3313,11 +3336,11 @@ static void states_text(const Config* cfg, char* out, size_t n) {
 	bool compress;
 	bool found = retroarch_state_dir(cfg, states_rom(), dir, sizeof(dir), &compress);
 	if (!found)
-		snprintf(out, n, tr("Slots 0-9 and the resume point are RetroDS's own. To share them, choose RetroArch's state folder."));
+		snprintf(out, n, tr("Slots 0-9 and the state saved on quit are RetroDS's own. To share them, choose RetroArch's state folder."));
 	else if (strcmp(cfg->stateFolder, "retroarch"))
-		snprintf(out, n, tr("Slots 0-9 and the resume point are RetroDS's own. Shared, they're RetroArch's: %s."), path_tail(dir));
+		snprintf(out, n, tr("Slots 0-9 and the state saved on quit are RetroDS's own. Shared, they're RetroArch's: %s."), path_tail(dir));
 	else
-		snprintf(out, n, tr("Slots 0-9 and the resume point are RetroArch's (its SNES core set to bsnes): %s."), path_tail(dir));
+		snprintf(out, n, tr("Slots 0-9 and the state saved on quit are RetroArch's (its SNES core set to bsnes): %s."), path_tail(dir));
 }
 /* Settings > RetroArch's Folder: its state folder chosen by hand (kept as
  * retroarch_state_dir in library.cfg), or found from its settings again
@@ -3329,20 +3352,20 @@ static void states_dir_pick(Config* cfg) {
 	bool byHand = cfg->raStateDir[0] != 0;
 	/* (opens at the folder now, else where ROCKNIX or BananaOS keep RetroArch's states; else home) */
 	const char* start = found ? dir : file_exists("/storage/roms") ? "/storage/roms/savestates" : "/data/states";
-	FolderPick r = folder_pick("RetroArch's State Folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
+	FolderPick r = folder_pick("RetroArch's state folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
 	                           sizeof(chosen));
 	if (r == FOLDER_CANCEL) return;
 	if (r == FOLDER_CHOSEN) {
 		snprintf(cfg->raStateDir, sizeof(cfg->raStateDir), "%s", chosen);
 		snprintf(cfg->stateFolder, sizeof(cfg->stateFolder), "retroarch");
-		snprintf(settingsMsg, sizeof(settingsMsg), tr("Slots 0-9 and the automatic state are now shared with RetroArch, in %s."), path_tail(chosen));
+		snprintf(settingsMsg, sizeof(settingsMsg), tr("Slots 0-9 and the state saved on quit are now shared with RetroArch, in %s."), path_tail(chosen));
 	} else {
 		cfg->raStateDir[0] = 0;
 		if (retroarch_state_dir(cfg, states_rom(), dir, sizeof(dir), &compress)) {
 			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's state folder is found from its settings again: %s."), path_tail(dir));
 		} else {
 			snprintf(cfg->stateFolder, sizeof(cfg->stateFolder), "retrods");
-			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again."));
+			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."));
 		}
 	}
 	save_library_cfg(cfg);
@@ -3372,7 +3395,7 @@ static void states_switch(Config* cfg) {
 	save_library_cfg(cfg);
 	fprintf(stderr, "library: save states %s\n", shared ? "in RetroDS's own folder" : "shared with RetroArch");
 	snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-	         shared ? tr("Slots 0-9 and the automatic state are RetroDS's own again. The states saved in RetroArch's folder stay there."): tr("Slots 0-9 and the automatic state are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."));
+	         shared ? tr("Slots 0-9 and the state saved on quit are RetroDS's own again. The states saved in RetroArch's folder stay there."): tr("Slots 0-9 and the state saved on quit are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."));
 }
 
 static void draw_settings(const Config* cfg, int scr, int sel) {
@@ -3385,11 +3408,11 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	states_dir_text(cfg, statesDirText, sizeof(statesDirText));
 	for (int i = 0; i < nRows; ++i) {
 		labels[i] = rowKind[i] == ROW_LANGUAGE ? lang_label(cfg)
-		          : rowKind[i] == ROW_RESET  ? (confirmRow == i ? N_("Are you sure? Reset settings"): N_("Reset settings to defaults"))
-		          : rowKind[i] == ROW_DELCFG ? (confirmRow == i ? N_("Are you sure? Delete them"): N_("Delete per-game settings"))
-		          : rowKind[i] == ROW_STATES ? (shared ? N_("Save States: Shared with RetroArch"): N_("Save States: RetroDS's Own"))
-		          : rowKind[i] == ROW_STATES_DIR ? "RetroArch's State Folder"
-		          : rowKind[i] == ROW_PERF   ? (cfg->perfMax ? N_("Performance: Set to Max"): N_("Performance: Let the System Decide"))
+		          : rowKind[i] == ROW_RESET  ? (confirmRow == i ? N_("Reset all settings?"): N_("Reset settings to defaults"))
+		          : rowKind[i] == ROW_DELCFG ? (confirmRow == i ? N_("Delete per-game settings?"): N_("Delete per-game settings"))
+		          : rowKind[i] == ROW_STATES ? (shared ? N_("Save states: Shared with RetroArch"): N_("Save states: RetroDS's own"))
+		          : rowKind[i] == ROW_STATES_DIR ? "RetroArch's state folder"
+		          : rowKind[i] == ROW_PERF   ? (cfg->perfMax ? N_("Performance: Set to max"): N_("Performance: Let the system decide"))
 		                                     : N_("Updates");
 	}
 	draw_settings_frame(scr, &g, sel, labels);
@@ -3402,7 +3425,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	                   : rowKind[i] == ROW_PERF
 	                       ? (cfg->perfMax ? N_("The processor, memory and graphics run at full speed while RetroDS is open: "
 	                                         "the smoothest play, but the battery runs down faster and the device gets warmer."): N_("The system sets the speed, as for its other emulators. If games stutter or "
-	                                         "the sound breaks up, try Set to Max."))
+	                                         "the sound breaks up, try Set to max."))
 	                       : update_blurb();
 	/* a message from switching a row (settings_activate): in place of its text */
 	bool msg = settingsMsg[0] && settingsMsgRow == i;
@@ -3553,7 +3576,7 @@ static void draw_updates(int scr, int sel) {
 #else
 		const char* what = u.state == UPD_DOWNLOADING ? N_("Downloading"): u.state == UPD_INSTALLING ? N_("Installing"): N_("Installed");
 #endif
-		snprintf(line, sizeof(line), u.state == UPD_DONE ? tr("%s v%s. Restarting..."): "%s v%s...", what, u.version);
+		snprintf(line, sizeof(line), u.state == UPD_DONE ? tr("%s v%s. Restarting..."): "%s v%s...", tr(what), u.version);
 		ui_label(scr, g.panel.x + g.panel.w / 2, g.bar.y - px * 10, px * 5, line, C_TEXT);
 		int pc = u.state == UPD_DOWNLOADING ? u.percent : 100;
 		ui_fill(scr, g.bar, C_ROW);
@@ -4145,6 +4168,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 
 		ui_clear();
 		draw_list(cfg, ls, sel, scroll);
+		draw_notice(ls);
 		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 		ui_present();
 		SDL_Delay(15);

@@ -432,7 +432,7 @@ void sgdb_picker_draw(int scr) {
 				snprintf(val, sizeof(val), "%s", tr(st->choices[at - 1].label));
 			} else {
 				config_setting_text(P.cfg, st, cur, sizeof(cur));
-				snprintf(val, sizeof(val), tr("As in Settings (%s)"), cur);
+				snprintf(val, sizeof(val), tr("Default (%s)"), cur);
 			}
 			int ax = t.x + t.w - px * 6, vw = ui_font_width(TF_BOLD, px * 5, val);
 			ui_font_text(scr, TF_BOLD, t.x + px * 6, t.y + t.h / 2, px * 5, st->label, ink, -1);
@@ -440,7 +440,7 @@ void sgdb_picker_draw(int scr) {
 			ui_font_text(scr, TF_BOLD, ax - px * 8, t.y + t.h / 2, px * 5, val, at ? ui_value_color(i == P.sel) : (i == P.sel ? ink : C_DIM), 1);
 			ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, t.y + t.h / 2, px * 6, "‹", ink, 1);
 		}
-		status = N_("For this game only. As in Settings follows Settings > App Appearance.");
+		status = N_("For this game only. Default follows Settings > App Appearance.");
 	} else if (P.tab == TAB_SEARCH) {
 		for (int i = 0; i < n; ++i) {
 			SDL_Rect t = item_rect(&g, i);
@@ -470,10 +470,10 @@ void sgdb_picker_draw(int scr) {
 			if (year[0]) ui_font_text(scr, TF_BODY, t.x + t.w - px * 6 - mw, t.y + t.h / 2, px * 4, year, i == P.sel ? ink : C_DIM, 1);
 			if (cur) ui_font_text(scr, TF_BODY, t.x + t.w - px * 6, t.y + t.h / 2, px * 4, "In use", C_GOLD, 1);
 		}
-		if (P.typing) status = N_("Type the name, then Enter (Escape: never mind).");
+		if (P.typing) status = N_("Type the name, then Enter (Escape to cancel).");
 		else if (P.foundState == SGDB_BUSY) status = N_("Searching...");
 		else if (P.foundState == SGDB_FAILED) {
-			snprintf(line, sizeof(line), "%s %s", problem[0] ? tr(problem) : tr("The search didn't work."), tr("A: try again."));
+			snprintf(line, sizeof(line), "%s %s", problem[0] ? tr(problem) : tr("The search didn't work."), strcmp(problem, SGDB_KEY_REFUSED) ? tr("A: try again.") : "");
 			status = line;
 		}
 		else if (P.foundState == SGDB_READY && !P.nFound) status = N_("Nothing found by that name.");
@@ -487,7 +487,7 @@ void sgdb_picker_draw(int scr) {
 			ui_key(scr, t, px * 3, i == P.sel ? KEY_SEL : KEY_PLAIN);
 			SDL_Rect in = { t.x + px * 2, t.y + px * 2, t.w - px * 4, t.h - px * 4 };
 			if (i == 0) {
-				ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, kind == SGDB_HEROES ? "No art" : "The ROM's logo", i == P.sel ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
+				ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, kind == SGDB_HEROES ? "No art" : "The game's own logo", i == P.sel ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
 			} else {
 				if (kind == SGDB_HEROES) ui_fill(scr, in, (SDL_Color) { 0, 0, 0, 255 });
 				draw_thumb(scr, kind, i - 1, in);
@@ -504,7 +504,7 @@ void sgdb_picker_draw(int scr) {
 		if (!has) status = N_("Not matched on SteamGridDB: find the game on the Search tab.");
 		else if (P.artState[kind] == SGDB_BUSY) status = N_("Looking on SteamGridDB...");
 		else if (P.artState[kind] == SGDB_FAILED) {
-			snprintf(line, sizeof(line), "%s %s", problem[0] ? tr(problem) : tr("SteamGridDB didn't answer."), tr("A: try again."));
+			snprintf(line, sizeof(line), "%s %s", problem[0] ? tr(problem) : tr("SteamGridDB didn't answer."), strcmp(problem, SGDB_KEY_REFUSED) ? tr("A: try again.") : "");
 			status = line;
 		}
 		else if (P.artState[kind] == SGDB_READY && !P.nArt[kind]) status = kind == SGDB_HEROES ? N_("No heroes for this game on SteamGridDB.") : N_("No logos for this game on SteamGridDB.");
