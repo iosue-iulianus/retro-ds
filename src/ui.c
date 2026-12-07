@@ -3174,7 +3174,8 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 	ui_free_image(keyGlass[victim].tex);
 	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
 	if (!s) return NULL;
-	float rim = SDL_max(1.2f, h / 60.f);
+	float rim = state == KEY_PANEL ? 2.0f : SDL_max(1.2f, h / 60.f); /* (a panel's thin, as the hint pill's) */
+	float band = SDL_min(h * 0.5f, 140.f) / h; /* (a panel's light along its top: a band, not half of it) */
 	bool sel = state != KEY_PLAIN && state != KEY_PANEL;
 	for (int y = 0; y < h; ++y) {
 		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
@@ -3194,12 +3195,14 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 			if (cover <= 0) continue;
 			float edge = SDL_clamp(rim + 0.5f - in, 0.f, 1.f);
 			if (state == KEY_PANEL) {
-				/* a panel: mostly its colour, a little of what's behind showing */
-				glass_over(p, base.r, base.g, base.b, light ? 0.92f : 0.86f);
-				if (fy < 0.3f) glass_over(p, 255, 255, 255, (light ? 0.20f : 0.06f) * (1 - fy / 0.3f));
+				/* a panel as the hint pill: tinted glass with what's behind
+				 * showing, a soft light along its top, a thin bright rim */
+				if (light) glass_over(p, 250, 250, 253, 0.66f);
+				else glass_over(p, 22, 22, 30, 0.58f);
+				if (fy < band) glass_over(p, 255, 255, 255, (light ? 0.30f : 0.14f) * (1 - fy / band));
 				if (edge > 0) {
-					if (light) glass_over(p, 40, 44, 60, (0.08f + 0.10f * fy) * edge);
-					else glass_over(p, 255, 255, 255, (0.22f - 0.16f * fy) * edge);
+					if (light) glass_over(p, 40, 44, 60, (0.14f + 0.10f * fy) * edge);
+					else glass_over(p, 255, 255, 255, (0.50f - 0.34f * fy) * edge);
 				}
 			} else if (sel) {
 				glass_over(p, base.r, base.g, base.b, 0.94f);                               /* the accent glass */
