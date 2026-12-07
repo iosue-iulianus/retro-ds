@@ -2358,20 +2358,24 @@ enum { SP_HOME = -1, SP_SYSTEM = 5, SP_COUNT = 6 };
 typedef struct {
 	const char* name;
 	const char* sub;
+	int icon; /* the pause menu's picture for it (game_page_icon) */
 	const char* keys[20];
 } SetPage;
 static const SetPage setPages[SP_SYSTEM] = {
-	{ N_("Games"), N_("Names, saving, art"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint", "steamgriddb", "@sgdb_key", "steamgriddb_layout",
-	                                         "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size", "steamgriddb_save",
-	                                         "steamgriddb_tiles" } },
-	{ "Screens", N_("Which screen, scale, gap"), { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
-	{ N_("Look"), N_("Shader, overlays, theme, color"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent" } },
-	{ "Controls", N_("Stick, buttons, hotkeys"), { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
-	{ N_("Speed and sound"), N_("Rewind, fast forward"), { "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance",
+	/* (the owner's grouping and order, Dec 7, 2026: playing; RetroDS itself,
+	 * its look, the menu hint and the game list's names and art; the two
+	 * screens) */
+	{ N_("In-game"), N_("Saving, shader, overlays"), 0, { "save_on_quit", "auto_load", "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo" } },
+	{ N_("App Appearance"), N_("Theme, color, names, art"), 2, { "theme", "accent", "quick_bar_hint", "name_tags", "steamgriddb", "@sgdb_key", "steamgriddb_layout",
+	                                                           "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand",
+	                                                           "steamgriddb_brand_size", "steamgriddb_save", "steamgriddb_tiles" } },
+	{ N_("Dual Screens"), N_("Which screen, scale, gap"), 1, { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
+	{ "Controls", N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
+	{ N_("Speed and sound"), N_("Rewind, fast forward"), 4, { "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance",
 #ifdef __ANDROID__
-	                                                       "clip_seconds", "clip_fps",
+	                                                          "clip_seconds", "clip_fps",
 #endif
-	                                                       NULL } },
+	                                                          NULL } },
 };
 static int setPage = SP_HOME; /* SP_HOME, a category, or SP_SYSTEM (the older panel) */
 static int setSel;
@@ -2401,12 +2405,12 @@ static int page_settings(int page, const Setting** out, const char** ids) {
 	return n;
 }
 
-/* the Games page's row for SteamGridDB's key */
-#define SP_GAMES 0
+/* the App Appearance page's row for SteamGridDB's key */
+#define SP_APPEARANCE 1
 static int sgdb_key_row(void) {
 	const Setting* rows[20];
 	const char* ids[20];
-	int n = page_settings(SP_GAMES, rows, ids);
+	int n = page_settings(SP_APPEARANCE, rows, ids);
 	for (int i = 0; i < n; ++i)
 		if (!rows[i] && !strcmp(ids[i], "@sgdb_key")) return i;
 	return 0;
@@ -2532,7 +2536,7 @@ static void draw_set_home(int scr, int sel) {
 		int iw = t.h * 6 / 10, gap = px * 3, x0 = t.x + px * 5, tx = x0 + iw + gap;
 		if (i <= SP_SYSTEM) {
 			SDL_Rect ib = { x0, t.y, iw, t.h };
-			game_page_icon(scr, i == SP_SYSTEM ? GAME_ICON_SYSTEM : i, ib, i == sel || !ui_theme_light() ? C_TEXT : ui_key_ink(), ui_key_mid(i == sel ? KEY_SEL : KEY_PLAIN));
+			game_page_icon(scr, i == SP_SYSTEM ? GAME_ICON_SYSTEM : setPages[i].icon, ib, i == sel || !ui_theme_light() ? C_TEXT : ui_key_ink(), ui_key_mid(i == sel ? KEY_SEL : KEY_PLAIN));
 		}
 		if (i == SET_BACK) { /* (Back, across its row: in the middle) */
 			ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + t.h / 2, px * 6, name, C_TEXT, 0);
@@ -2553,7 +2557,7 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 	setTop = SDL_clamp(setTop, 0, SDL_max(0, n - SET_VIS));
 	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, p, px * 4);
-	draw_set_heading(scr, p, setPages[page].name, page);
+	draw_set_heading(scr, p, setPages[page].name, setPages[page].icon);
 	/* the rows as text with a faint line between them, the selected one a
 	 * key; Back a key of its own */
 	for (int s = 0; s + 1 < nv; ++s) {
@@ -3572,7 +3576,7 @@ static int keep_visible(int scr, int sel, int scroll) {
 }
 
 /* Y on the game list (or a tap on the top screen): SteamGridDB's picker for
- * the selected game; with SteamGridDB on but no key yet, Settings > Games,
+ * the selected game; with SteamGridDB on but no key yet, Settings > App Appearance,
  * where the key's row is */
 static bool open_art_picker(const Config* cfg, int sel) {
 	if (!cfg->sgdbOn || sel < 0 || sel >= nGames) return false;
@@ -3926,7 +3930,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (!open_art_picker(cfg, sel)) {
 				/* (no key yet: where it's entered) */
 				settingsOpen = true;
-				setPage = SP_GAMES, setSel = sgdb_key_row();
+				setPage = SP_APPEARANCE, setSel = sgdb_key_row();
 				setTop = SDL_max(0, setSel - SET_VIS + 1);
 			}
 			continue;

@@ -94,11 +94,11 @@ Today's single panel becomes a short list of categories, each a big button
 with its current state under it, opening a page of rows (below). Back
 returns one step. B/Back and HOME work as now.
 
-| Category | Rows |
+| Category | Rows (the owner's grouping, Dec 7, 2026) |
 |---|---|
-| **Games** | Game name tags, Save on quit, Auto-load, Custom logos, Menu hint, the game list's SteamGridDB art: SteamGridDB art (off), SteamGridDB key (a dialog on Android; `steamgriddb_key` in retrods.cfg on the desktop), Art layout (Fill or Banner), Logo position (bottom left, centre or right, the middle, top left, centre or right; in the banner with Banner), Logo size, Logo bounce (on), RetroDS logo (top left or right), RetroDS logo size (Large: as without SteamGridDB, Medium, Small, Off), Save-state picture (on or off), Art tiles (the grid's tiles as the art with the logo: on); each but the key also per game, on the art picker's Layout tab |
-| **Screens** | Game screen (top or bottom; until chosen, the one where a 4:3 picture is physically biggest: the Duo's bottom, the Thor's top), Game screen scale (4:3 as on a TV, or Pixel Perfect), Second screen scale (Pixel Perfect or Fit), Gap between screens (Automatic, None, 5 to 40 mm: for what crosses from one screen to the other), Match display rate |
-| **Look** | Shader and Pattern strength, Color correction, LCD ghosting, Smooth scaling, Overlays (Off, Both screens, Top screen, Bottom screen), Overlay style (Generated, Custom), Bezel logo, Light/dark mode, Color |
+| **In-game** | Save on quit, Auto-load, Shader and Pattern strength, Color correction, LCD ghosting, Smooth scaling, Overlays (Off, Both screens, Top screen, Bottom screen), Overlay style (Generated, Custom), Bezel logo |
+| **App Appearance** | Light/dark mode, Color, Menu hint, Game names, the game list's SteamGridDB art: SteamGridDB art (off), SteamGridDB key (a dialog on Android; `steamgriddb_key` in retrods.cfg on the desktop), Art layout (Fill or Banner), Logo position (bottom left, centre or right, the middle, top left, centre or right; in the banner with Banner), Logo size, Logo bounce (on), RetroDS logo (top left or right), RetroDS logo size (Large: as without SteamGridDB, Medium, Small, Off), Save-state picture (on or off), Art tiles (the grid's tiles as the art with the logo: on); each but the key also per game, on the art picker's Layout tab |
+| **Dual Screens** | Game screen (top or bottom; until chosen, the one where a 4:3 picture is physically biggest: the Duo's bottom, the Thor's top), Game screen scale (4:3 as on a TV, or Pixel Perfect), Second screen scale (Pixel Perfect or Fit), Gap between screens (Automatic, None, 5 to 40 mm: for what crosses from one screen to the other), Match display rate |
 | **Controls** | Left stick as D-pad (#57), Face buttons (#55), Turbo rate, A/B swap, Map Buttons, Hotkeys |
 | **Speed and sound** | Show FPS, Frame buffer, Rewind and its length, Fast forward and its speed, Sound delay, Performance |
 | **System** | Language, folders, RetroAchievements, Updates, integrations (the older panel) |

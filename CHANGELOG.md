@@ -7,13 +7,13 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 ## Unreleased
 
 - **Art from SteamGridDB on the game list** (optional, online; #37): turn
-  on SteamGridDB art in Settings > Games and enter your own API key from
+  on SteamGridDB art in Settings > App Appearance and enter your own API key from
   steamgriddb.com (Preferences > API), and the top screen shows the
   game's hero art with its logo, and where you left off in the bottom
   right corner. Two layouts (Fill: the art covers the screen; Banner: all
   of it across the top), seven places and five sizes for the game's logo
   (in the banner with Banner), two places for RetroDS's, and the picture
-  of where you left off can be hidden: all in Settings > Games, and each
+  of where you left off can be hidden: all in Settings > App Appearance, and each
   game can have its own on the art picker's Layout tab. Moving through
   the list, each game's art fades into the next; while art downloads,
   the art picker says how far it's got. Y on the game list
@@ -42,6 +42,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   grey strips are gone from it.
 - **The time and battery in the menu** are on the bottom screen, under
   the menu, when the game is on the top screen (they were over the game).
+- **Settings' pages are grouped anew:** In-game (saving, the shader,
+  overlays), App Appearance (light or dark, the color, the menu hint,
+  game names and the SteamGridDB art), Dual Screens (was Screens),
+  Controls, Speed and sound.
 - **With the red color, settings' values are red** (white on the row
   selected), and so are the scroll bars, not gold.
 - **The version number** is no longer on the game list's top screen
