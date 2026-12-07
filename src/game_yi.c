@@ -777,7 +777,7 @@ void yi_tick(void) {
 	memcpy(mapTiles, w + 0x030F + (st.world % 6) * 12, 12);
 	mapBusy = w[0x1118];
 	tabHover = w[0x1117];
-	itemOff = w[0x0B48] != 0;
+	itemOff = st.itemsOff;
 	msgUp = w[0x0D0F] != 0;
 	walk_tick();
 	item_tick();

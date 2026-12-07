@@ -49,6 +49,7 @@ void yi_state(const uint8_t* w, size_t n, YiState* o) {
 	o->selBox = w[0x0CF4];
 	o->page = w[0x0CF5];
 	memcpy(o->pageItems, w + 0x0CF6, 3);
+	o->itemsOff = w[0x0B48] != 0;
 }
 
 int yi_eggs(const uint8_t* sram, size_t n) {
@@ -242,7 +243,7 @@ static const int PAUSES[7][8] = {
 	{ 59, 4, 1, 0, 0, 0, 0, 0 },
 	{ 90, 4, 1, 0, 0, 0, 0, 0 },
 };
-enum { PL_P1, PL_P2, PL_P3, PL_P4, PL_P5, PL_P6, PL_P7, PL_MSG, PL_SCORE, PL_HAND0, PL_HAND7, PL_MSG2 };
+enum { PL_P1, PL_P2, PL_P3, PL_P4, PL_P5, PL_P6, PL_P7, PL_MSG, PL_SCORE, PL_HAND0, PL_HAND7, PL_MSG2, PL_X1, PL_X2, PL_X3 };
 
 bool yi_run_glyphs(Emu* e, uint32_t* out) {
 	const size_t plate = (size_t) YI_FW * YI_FH;
@@ -295,7 +296,32 @@ bool yi_run_glyphs(Emu* e, uint32_t* out) {
 	wait(e, 90);
 	sr[0x4070] = 0x2C, sr[0x4071] = 0;
 	poke16(e, 0x7E0D0F, 1);
-	return wait_shot(e, 120, out + PL_MSG2 * plate, YI_FH);
+	if (!wait_shot(e, 120, out + PL_MSG2 * plate, YI_FH)) return false;
+	/* (its pages closed: the game won't pause with a message up) */
+	for (int i = 0; i < 8 && emu_read8(e, 0x7E0D0F); ++i) {
+		tap(e, K_A);
+		wait(e, 90);
+	}
+	if (emu_read8(e, 0x7E0D0F)) return false;
+	/* the items crossed out, as the game draws them where it has items off
+	 * ($0B48: other pictures of them uploaded as it pauses; YI-23): 1 to 9
+	 * in one pause, three at a time, the game's window moved on with RIGHT
+	 * (two presses to the third box, then one a step: 1-3, 4-6, 7-9) */
+	for (int i = 0; i < YI_ITEMS; ++i) emu_write8(e, 0x7E0357 + (uint32_t) i, (uint8_t) (i < 9 ? i + 1 : 0));
+	emu_write8(e, 0x7E0B48, 1);
+	wait(e, 2);
+	tap(e, K_START);
+	for (int k = 0; k < 3; ++k) {
+		if (k) {
+			for (int r = 0; r < (k == 1 ? 5 : 3); ++r) tap(e, K_RIGHT);
+			if (emu_read8(e, 0x7E0CF5) != 3 * k) return false;
+		}
+		if (!wait_shot(e, k ? 30 : 120, out + (size_t) (PL_X1 + k) * plate, YI_FH)) return false;
+	}
+	tap(e, K_START);
+	wait(e, 80);
+	emu_write8(e, 0x7E0B48, 0);
+	return true;
 }
 
 /* three pictures with the game's hand in three places: each pixel as two
@@ -702,12 +728,12 @@ static const int BIG[10][2] = { /* the star count's digits, 16 wide */
  * item from the box it was shown in */
 #define BOX_Y 188
 static const int BOX_X[3] = { 165, 189, 213 };
-static Pic item_box(const Yi* y, int item) {
+static Pic item_box(const Yi* y, int item, bool off) {
 	Pic b = crop(plate(y, PL_P1), YI_FW, BOX_X[1], BOX_Y, 22, 22);
 	if (!b.px) return b;
 	if (item >= 1 && item <= 9) {
 		int k = (item - 1) / 3, i = (item - 1) % 3;
-		paste_px(&b, plate(y, PL_P1 + k), YI_FW, BOX_X[i] + 3, BOX_Y + 3, 16, 16, 3, 3);
+		paste_px(&b, plate(y, (off ? PL_X1 : PL_P1) + k), YI_FW, BOX_X[i] + 3, BOX_Y + 3, 16, 16, 3, 3);
 	} else {
 		paste_px(&b, plate(y, PL_P6), YI_FW, BOX_X[0] + 3, BOX_Y + 3, 16, 16, 3, 3);
 	}
@@ -741,6 +767,18 @@ static bool glyphs_check(const Yi* y) {
 	if ((px_at(y, PL_SCORE, 36, 40) & 0xFFFFFF) != 0x42A508) {
 		fprintf(stderr, "Yoshi's Island: the SCORE view isn't where it should be\n");
 		return false;
+	}
+	/* (the items crossed out: the X's white through each box's middle) */
+	for (int k = 0; k < 3; ++k) {
+		for (int i = 0; i < 3; ++i) {
+			bool cross = false;
+			for (int d = -1; d <= 1; ++d)
+				if ((px_at(y, PL_X1 + k, BOX_X[i] + 11 + d, BOX_Y + 11) & 0xFFFFFF) == 0xFFFFFF) cross = true;
+			if (!cross) {
+				fprintf(stderr, "Yoshi's Island: item %d crossed out isn't where it should be\n", 3 * k + i + 1);
+				return false;
+			}
+		}
 	}
 	return true;
 }
@@ -996,7 +1034,7 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 	int ix = two ? zx + (zw - itemsW * k) / 2 : rx + (rowsW + 2 * gap) * k;
 	int iy = two ? by + (CARD_H + gapB) * k : by + (blockH - itemsH) / 2 * k;
 	for (int i = 0; i < YI_ITEMS; ++i) {
-		Pic ib = item_box(y, st->items[i]);
+		Pic ib = item_box(y, st->items[i], false);
 		put(&c, &ib, ix + (i % cols) * 24 * k, iy + (i / cols) * 24 * k, k);
 		pic_free(&ib);
 	}
@@ -1066,13 +1104,13 @@ static Pic bar_icon(const Yi* y, int pl, int x, int yy, int w, int h) {
 	return p;
 }
 /* an item box, chosen (the game's ring round it) or not */
-static Pic box_pic(const Yi* y, int item, bool chosen) {
-	if (!chosen) return item_box(y, item);
+static Pic box_pic(const Yi* y, int item, bool chosen, bool off) {
+	if (!chosen) return item_box(y, item, off);
 	Pic b = crop(plate(y, PL_P1), YI_FW, BOX_X[0] - 1, BOX_Y - 1, 24, 24);
 	if (!b.px) return b;
 	if (item >= 1 && item <= 9) {
 		int k = (item - 1) / 3, i = (item - 1) % 3;
-		paste_px(&b, plate(y, PL_P1 + k), YI_FW, BOX_X[i] + 3, BOX_Y + 3, 16, 16, 4, 4);
+		paste_px(&b, plate(y, (off ? PL_X1 : PL_P1) + k), YI_FW, BOX_X[i] + 3, BOX_Y + 3, 16, 16, 4, 4);
 	} else {
 		paste_px(&b, plate(y, PL_P6), YI_FW, BOX_X[0] + 3, BOX_Y + 3, 16, 16, 4, 4);
 	}
@@ -1129,7 +1167,7 @@ static int strip_groups(const Yi* y, const YiState* st, Pic g[5]) {
 	for (int i = 0; i < 3; ++i) {
 		int it = paused ? st->pageItems[i] : st->items[i];
 		bool chosen = paused && st->selBox == i + 1;
-		Pic b = box_pic(y, it, chosen);
+		Pic b = box_pic(y, it, chosen, st->itemsOff);
 		blit(&g[4], &b, 10 + 24 * i + (chosen ? 0 : 1), chosen ? 0 : 1);
 		pic_free(&b);
 	}
@@ -1200,7 +1238,7 @@ void yi_draw_level_page(const Yi* y, const YiState* st, const YiFile* f, const Y
 			int chosen = st->selBox ? st->page + st->selBox - 1 : -1;
 			for (int i = 0; i < YI_ITEMS; ++i) {
 				int bx = gx + (i % cols) * 24 * s, by = gy + (i / cols) * 24 * s;
-				Pic b = box_pic(y, st->items[i], i == chosen);
+				Pic b = box_pic(y, st->items[i], i == chosen, st->itemsOff);
 				put(&c, &b, i == chosen ? bx - s : bx, i == chosen ? by - s : by, s);
 				pic_free(&b);
 				if (st->items[i]) hits->item[i][0] = bx, hits->item[i][1] = by, hits->item[i][2] = 22 * s, hits->item[i][3] = 22 * s;

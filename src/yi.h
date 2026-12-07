@@ -15,7 +15,7 @@
 #define YI_FH 224
 #define YI_STAGES 72 /* 6 worlds x 12 slots (8 levels, the Extra, the Bonus, two the game marks itself) */
 #define YI_ITEMS 27
-#define YI_GLYPH_PLATES 12 /* the glyph run's pictures (YI-7) */
+#define YI_GLYPH_PLATES 15 /* the glyph run's pictures (YI-7) */
 #define YI_PANEL_H 112    /* a world panel's picture: the top of the map screen */
 
 /* the game (USA 1.0): the one place that says so */
@@ -38,6 +38,7 @@ typedef struct {
 	int selBox;        /* $0CF4: the pause bar's box chosen, 1 to 3 */
 	int page;          /* $0CF5: the first item the bar shows */
 	uint8_t pageItems[3]; /* $0CF6: the items the bar shows */
+	bool itemsOff;     /* $0B48: the game has items off here (its boxes crossed out: YI-23) */
 	int eggs;          /* $701DF6 (the Super FX's RAM: the battery RAM) / 2: the eggs Yoshi has, 0 to 6 (yi_eggs) */
 } YiState;
 void yi_state(const uint8_t* wram, size_t n, YiState* out);
