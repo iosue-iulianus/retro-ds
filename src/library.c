@@ -1745,10 +1745,16 @@ static int dock_y(int scr) {
 	return screens[scr].rect.h - (int) (px * 4) - (int) (px * HEADER_BTN);
 }
 
+/* (a capsule as wide as its word with room at its round ends, at least min) */
+static int pill_width(int scr, const char* word, int min) {
+	float px = ui_px(scr);
+	return SDL_max(min, ui_label_width(scr, (int) (px * 5), tr(word)) + (int) (px * 22));
+}
+
 static SDL_Rect settings_button(int scr) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	int h = px * HEADER_BTN, w = px * 44;
+	int h = px * HEADER_BTN, w = pill_width(scr, "Settings", (int) (px * 44));
 	return (SDL_Rect) { r.w - w - px * 4, dock_y(scr), w, h };
 }
 
@@ -1784,7 +1790,7 @@ static void label_fit(int scr, int cx, int cy, int cap, int maxW, int maxH, cons
 static SDL_Rect games_button(int scr) {
 	SDL_Rect sb = settings_button(scr);
 	float px = ui_px(scr);
-	int w = px * 60;
+	int w = pill_width(scr, "Supported Games", (int) (px * 60));
 	return (SDL_Rect) { sb.x - px * 3 - w, sb.y, w, sb.h };
 }
 
@@ -3853,10 +3859,16 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
 			continue;
 		}
-		/* the dock: R2 there (on Settings) and back; in it Left / Right,
-		 * A presses, Up, B or R2 back to the list */
+		/* the dock: R2 down to it (on Settings), L2 back up to the game
+		 * selected (in view again); in it Left / Right, A presses, Up or B
+		 * back up too */
 		if (btn_pressed(B_R2)) {
-			dockSel = dockSel < 0 ? DOCK_SETTINGS : -1;
+			if (dockSel < 0) dockSel = DOCK_SETTINGS;
+			continue;
+		}
+		if (btn_pressed(B_L2) && dockSel >= 0) {
+			dockSel = -1;
+			scroll = sel >= 0 ? keep_visible(ls, sel, scroll) : scroll;
 			continue;
 		}
 		if (dockSel >= 0) {
@@ -3864,6 +3876,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (btn_pressed(B_RIGHT)) dockSel = SDL_min(DOCK_N - 1, dockSel + 1);
 			if (btn_pressed(B_UP) || btn_pressed(B_B) || btn_released(B_HOME)) {
 				dockSel = -1;
+				scroll = sel >= 0 ? keep_visible(ls, sel, scroll) : scroll;
 				continue;
 			}
 			if (btn_pressed(B_A) || btn_pressed(B_START)) {

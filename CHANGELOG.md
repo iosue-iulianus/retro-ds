@@ -30,7 +30,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 - **The game list's buttons are a dock at the bottom** (the theme, list
   or grid, Supported Games, Settings), with no bar behind them: R2 goes
   to it (on Settings), as does Down from the last row; Left and Right
-  move along it, A presses, Up, B or R2 go back to the games. The button
+  move along it, A presses, L2 (or Up, or B) goes back to the game you
+  had selected. The button
   hints on the top screen are glass pills at the bottom right.
 - **The version number** is no longer on the game list's top screen
   (Settings > System > Updates shows it). Off unless you
