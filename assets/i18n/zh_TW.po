@@ -2427,3 +2427,746 @@ msgstr "截圖已刪除"
 
 msgid "Couldn't delete it"
 msgstr "無法刪除"
+
+# Added Dec 7, 2026 (the text review), machine translation
+
+msgid "%u of %u unlocked · %u of %u points · casual"
+msgstr "已解鎖 %u / %u · %u / %u 分 · 休閒"
+
+msgid "60 fps: smoother clips, bigger files, more work for the device."
+msgstr "60 fps：片段更流暢，檔案更大，裝置負擔更重。"
+
+msgid "A frame around the picture, and on which screens."
+msgstr "畫面周圍的邊框，以及顯示在哪些螢幕上。"
+
+msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
+msgstr "按 A 開始所選遊戲。關閉遊戲會儲存目前位置，再次開始時從那裡繼續（設定 > 遊戲中）。"
+
+msgid "A: this game or all games. On a setting, Y changes all games, X removes this game's value"
+msgstr "A：本遊戲或所有遊戲。在設定項上，Y 修改所有遊戲，X 刪除本遊戲的值"
+
+msgid "A: try again."
+msgstr "A：重試。"
+
+msgid "Also list single-screen games"
+msgstr "也顯示單螢幕遊戲"
+
+msgid "Android couldn't install the update%s%s."
+msgstr "Android 無法安裝更新%s%s。"
+
+msgid "Android won't install v%s over this copy of RetroDS: it was signed with another key (a test build?). Uninstall RetroDS, then install the new version from github.com/iosue-iulianus/retro-ds/releases. Your files in the RetroDS folder are kept."
+msgstr "Android 不會在這個 RetroDS 上安裝 v%s：它用另一個金鑰簽署（測試版？）。請解除安裝 RetroDS，然後從 github.com/iosue-iulianus/retro-ds/releases 安裝新版本。RetroDS 資料夾中的檔案會保留。"
+
+msgid "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept)."
+msgstr "Android 不會在這個 RetroDS 上安裝 v%s：這是更晚的測試版，Android 不會回到更早的版本。請繼續使用這個，或解除安裝 RetroDS 並從 github.com/iosue-iulianus/retro-ds/releases 安裝 v%s（RetroDS 資料夾中的檔案會保留）。"
+
+msgid "API key"
+msgstr "API 金鑰"
+
+msgid "App Appearance"
+msgstr "App 外觀"
+
+msgid "Are you sure?"
+msgstr "確定嗎？"
+
+msgid "Art"
+msgstr "圖片"
+
+msgid "Art from SteamGridDB (steamgriddb.com), by its contributors."
+msgstr "圖片來自 SteamGridDB (steamgriddb.com)，由其貢獻者提供。"
+
+msgid "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art."
+msgstr "使用你自己的 API 金鑰取得 steamgriddb.com 的圖片。在遊戲清單中按 Y 選擇遊戲的圖片。"
+
+msgid "Banner"
+msgstr "橫幅"
+
+msgid "Behind the panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "面板後面：地圖邊框的花紋、地圖的海，或黑色。"
+
+msgid "Bezel logo: Off"
+msgstr "邊框標誌：關"
+
+msgid "Bezel logo: On"
+msgstr "邊框標誌：開"
+
+msgid "Bottom center"
+msgstr "底部置中"
+
+msgid "Bottom left"
+msgstr "左下"
+
+msgid "Bottom right"
+msgstr "右下"
+
+msgid "By %s, from SteamGridDB (steamgriddb.com)"
+msgstr "作者 %s，來自 SteamGridDB (steamgriddb.com)"
+
+msgid "Cancel (B)"
+msgstr "取消 (B)"
+
+msgid "Center"
+msgstr "置中"
+
+msgid "Choose it again to close RetroDS: unsaved progress is lost"
+msgstr "再次選擇以退出 RetroDS：未儲存的進度會遺失"
+
+msgid "Choose it again to close RetroDS: your place is saved"
+msgstr "再次選擇以退出 RetroDS：目前位置已儲存"
+
+msgid "Choose it again to close the game: unsaved progress is lost"
+msgstr "再次選擇以退出遊戲：未儲存的進度會遺失"
+
+msgid "Choose it again to close the game: your place is saved"
+msgstr "再次選擇以退出遊戲：目前位置已儲存"
+
+msgid "Choose it again to delete every game's own settings. Anything else cancels."
+msgstr "再次選擇以刪除每個遊戲自己的設定。其他操作會取消。"
+
+msgid "Choose it again to load it: Undo comes back here"
+msgstr "再次選擇以讀取：復原可回到這裡"
+
+msgid "Choose it again to put every setting back to its default. Anything else cancels."
+msgstr "再次選擇以把所有設定恢復為預設值。其他操作會取消。"
+
+msgid "Choose it again to replace it: Undo brings it back"
+msgstr "再次選擇以覆寫：復原可找回它"
+
+msgid "Choose the game: its art is looked up again."
+msgstr "選擇遊戲：會重新尋找它的圖片。"
+
+msgid "Clips, rewind, fast forward, sound"
+msgstr "片段、倒帶、快進、聲音"
+
+msgid "Close game"
+msgstr "關閉遊戲"
+
+msgid "Close game?"
+msgstr "退出遊戲？"
+
+msgid "Close RetroDS?"
+msgstr "退出 RetroDS？"
+
+msgid "Compact"
+msgstr "精簡"
+
+msgid "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture."
+msgstr "精簡：一個存檔欄位的圖片和清單。畫廊：所有存檔欄位的圖片排成一列。"
+
+msgid "Couldn't check for updates%s."
+msgstr "無法檢查更新%s。"
+
+msgid "Couldn't check for updates: %s."
+msgstr "無法檢查更新：%s。"
+
+msgid "Couldn't check for updates: GitHub listed no release."
+msgstr "無法檢查更新：GitHub 上沒有發行版本。"
+
+msgid "Couldn't download the picture from SteamGridDB."
+msgstr "無法從 SteamGridDB 下載圖片。"
+
+msgid "Couldn't download the update: %s."
+msgstr "無法下載更新：%s。"
+
+msgid "Couldn't install the update: %s."
+msgstr "無法安裝更新：%s。"
+
+msgid "Couldn't open the box for the key."
+msgstr "無法開啟金鑰輸入框。"
+
+msgid "Couldn't start installing the update: %s."
+msgstr "無法開始安裝更新：%s。"
+
+msgid "Couldn't start the download%s."
+msgstr "無法開始下載%s。"
+
+msgid "Dark or light menus and game list."
+msgstr "深色或淺色的選單和遊戲清單。"
+
+msgid "Default (%s)"
+msgstr "預設（%s）"
+
+msgid "Delete per-game settings?"
+msgstr "刪除個別遊戲設定？"
+
+msgid "Downloading %s: %s"
+msgstr "正在下載%s：%s"
+
+msgid "Downloading..."
+msgstr "正在下載..."
+
+msgid "Dual Screens"
+msgstr "雙螢幕"
+
+msgid "Empty"
+msgstr "空"
+
+msgid "Enter the key in the box..."
+msgstr "在輸入框中輸入金鑰..."
+
+msgid "Fill"
+msgstr "填滿"
+
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
+msgstr "填滿：圖片覆蓋上屏，兩側裁掉。橫幅：完整顯示在頂部。"
+
+msgid "For this game only. Default follows Settings > App Appearance."
+msgstr "僅本遊戲。預設跟隨 設定 > App 外觀。"
+
+msgid "Gallery"
+msgstr "畫廊"
+
+msgid "GAME COMPLETED"
+msgstr "遊戲破關"
+
+msgid "Game list art tiles"
+msgstr "遊戲清單圖片方塊"
+
+msgid "Game logo bounce"
+msgstr "遊戲標誌晃動"
+
+msgid "Game logo position"
+msgstr "遊戲標誌位置"
+
+msgid "Game logo size"
+msgstr "遊戲標誌大小"
+
+msgid "Game names (list view)"
+msgstr "遊戲名稱（清單檢視）"
+
+msgid "General"
+msgstr "一般"
+
+msgid "Help"
+msgstr "說明"
+
+msgid "Heroes"
+msgstr "橫幅圖"
+
+msgid "Hex color"
+msgstr "十六進位制顏色"
+
+msgid "Hide: the score, time and lives only on the second screen, the level to the top."
+msgstr "隱藏：分數、時間和生命數只在副屏顯示，關卡一直顯示到頂部。"
+
+msgid "Hold L2 to go back in time (Super Nintendo games)."
+msgstr "按住 L2 回到過去（超級任天堂遊戲）。"
+
+msgid "Hold R2 to play faster (Super Nintendo games)."
+msgstr "按住 R2 加快遊戲（超級任天堂遊戲）。"
+
+msgid "How big the game's logo is over the art."
+msgstr "遊戲標誌在圖片上的大小。"
+
+msgid "How close Mario is to full speed and to taking off, as in Super Mario Bros. 3."
+msgstr "瑪利歐離最高速度和起飛有多近，就像《超級瑪利歐兄弟3》。"
+
+msgid "How fast the turbo buttons press."
+msgstr "連發按鈕的速度。"
+
+msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
+msgstr "儲存的片段保留多長，包括雙螢幕畫面和聲音，存到 Pictures/RetroDS。"
+
+msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "在遊戲中，點按遊戲螢幕，或按返回鍵或 L3：儲存和讀取狀態（可復原）、本遊戲或所有遊戲的設定、金手指、截圖和片段。"
+
+msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "在遊戲中，點按遊戲螢幕，或按 Home 或 L3：儲存和讀取狀態（可復原）、本遊戲或所有遊戲的設定、金手指、截圖和片段。"
+
+msgid "In retrods.cfg"
+msgstr "在 retrods.cfg 中"
+
+msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
+msgstr "在格狀檢視中，每個遊戲的方塊就是它的圖片，標誌放在「遊戲標誌位置」指定的地方。"
+
+msgid "In use"
+msgstr "使用中"
+
+msgid "In-Game"
+msgstr "遊戲中"
+
+msgid "Inner bezel color"
+msgstr "邊框內色"
+
+msgid "Key forgotten."
+msgstr "已刪除金鑰。"
+
+msgid "Key saved."
+msgstr "已儲存金鑰。"
+
+msgid "Language, folders, updates"
+msgstr "語言、資料夾、更新"
+
+msgid "Language, updates, save states"
+msgstr "語言、更新、狀態"
+
+msgid "Large"
+msgstr "大"
+
+msgid "Larger"
+msgstr "更大"
+
+msgid "Layout"
+msgstr "版面"
+
+msgid "Let the system decide"
+msgstr "由系統決定"
+
+msgid "List only second-screen games"
+msgstr "只顯示有副屏的遊戲"
+
+msgid "Load"
+msgstr "讀取"
+
+msgid "Load Slot %d"
+msgstr "讀取存檔欄位 %d"
+
+msgid "Load Slot %d?"
+msgstr "讀取存檔欄位 %d？"
+
+msgid "Load state"
+msgstr "讀取狀態"
+
+msgid "Load state %d"
+msgstr "讀取狀態 %d"
+
+msgid "Loading logo..."
+msgstr "正在載入標誌..."
+
+msgid "Logos"
+msgstr "標誌"
+
+msgid "Looking for its art..."
+msgstr "正在尋找圖片..."
+
+msgid "Looking for the game on SteamGridDB..."
+msgstr "正在 SteamGridDB 上尋找遊戲..."
+
+msgid "Looking on SteamGridDB..."
+msgstr "正在 SteamGridDB 上尋找..."
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "No answer from SteamGridDB: is the device online?"
+msgstr "SteamGridDB 沒有回應：裝置連上網路了嗎？"
+
+msgid "No art"
+msgstr "無圖片"
+
+msgid "No heroes for this game on SteamGridDB."
+msgstr "SteamGridDB 上沒有這個遊戲的橫幅圖。"
+
+msgid "No logos for this game on SteamGridDB."
+msgstr "SteamGridDB 上沒有這個遊戲的標誌。"
+
+msgid "No save state yet"
+msgstr "還沒有即時存檔"
+
+msgid "Not in the folder anymore: it's left out"
+msgstr "已不在資料夾裡：會被跳過"
+
+msgid "Not matched on SteamGridDB yet"
+msgstr "尚未在 SteamGridDB 上配對"
+
+msgid "Not matched on SteamGridDB: find the game on the Search tab."
+msgstr "未在 SteamGridDB 上配對：在「搜尋」分頁中尋找遊戲。"
+
+msgid "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states."
+msgstr "未繼續：RetroArch 用另一個 SNES 核心儲存了這個狀態。要共用狀態，請把 RetroArch 的 SNES 核心設為 bsnes。"
+
+msgid "Not set"
+msgstr "未設定"
+
+msgid "Nothing found by that name."
+msgstr "沒有找到這個名稱的結果。"
+
+msgid "on the D-pad"
+msgstr "十字鍵的"
+
+msgid "On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar."
+msgstr "在地圖上，顯示你找到的出口和每個世界的路線；在關卡中，顯示你走了多遠、這次的龍幣、衝刺表和狀態列。"
+
+msgid "Outer bezel color"
+msgstr "邊框外色"
+
+msgid "Overlay style: Custom"
+msgstr "覆蓋層樣式：自訂"
+
+msgid "Overlay style: Generated"
+msgstr "疊加層樣式：生成"
+
+msgid "Overlays: Both screens"
+msgstr "疊加層：兩個螢幕"
+
+msgid "Overlays: Bottom screen"
+msgstr "疊加層：下螢幕"
+
+msgid "Overlays: Top screen"
+msgstr "疊加層：上螢幕"
+
+msgid "Password"
+msgstr "密碼"
+
+msgid "Patched, but one of its patches was left out"
+msgstr "已套用修補，但其中一個修補沒有用上"
+
+msgid "Pause menu"
+msgstr "暫停選單"
+
+msgid "Performance: Let the system decide"
+msgstr "效能：由系統決定"
+
+msgid "Performance: Set to max"
+msgstr "效能：設為最高"
+
+msgid "Playing"
+msgstr "遊玩"
+
+msgid "Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API)."
+msgstr "在 retrods.cfg 中寫入 steamgriddb_key = 你的金鑰（來自 steamgriddb.com：Preferences > API）。"
+
+msgid "Reset all settings?"
+msgstr "重設所有設定？"
+
+msgid "Reset the bezel"
+msgstr "重設邊框"
+
+msgid "Reset to the defaults: %s as the hotkey button"
+msgstr "已恢復預設：%s 為熱鍵按鈕"
+
+msgid "Restart game"
+msgstr "重新開始"
+
+msgid "Restart?"
+msgstr "重新開始？"
+
+msgid "Resumed"
+msgstr "已繼續"
+
+msgid "Resumed from slot %d"
+msgstr "已從存檔欄位 %d 繼續"
+
+msgid "RetroAchievements: Sign in"
+msgstr "RetroAchievements：登入"
+
+msgid "RetroAchievements: Sign out"
+msgstr "RetroAchievements：退出登入"
+
+msgid "RetroAchievements: Signing in..."
+msgstr "RetroAchievements：正在登入…"
+
+msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
+msgstr "沒有找到 RetroArch 的設定，所以存檔欄位 0-9 和退出時儲存的狀態重新歸 RetroDS 所有。"
+
+msgid "RetroArch's state folder"
+msgstr "RetroArch 的狀態資料夾"
+
+msgid "RetroDS can't save in this folder: choose another"
+msgstr "RetroDS 無法在這個資料夾中儲存：請選擇另一個"
+
+msgid "RetroDS logo"
+msgstr "RetroDS 標誌"
+
+msgid "RetroDS logo size"
+msgstr "RetroDS 標誌大小"
+
+msgid "RetroDS's own logo over the art. Large: as without SteamGridDB."
+msgstr "圖片上的 RetroDS 標誌。大：與不使用 SteamGridDB 時相同。"
+
+msgid "Rotation: Automatic"
+msgstr "旋轉：自動"
+
+msgid "Save"
+msgstr "儲存"
+
+msgid "Save (A)"
+msgstr "儲存 (A)"
+
+msgid "Save clip"
+msgstr "儲存片段"
+
+msgid "Save here to come back to this moment"
+msgstr "儲存在這裡，以便回到這一刻"
+
+msgid "Save over Slot %d?"
+msgstr "覆寫存檔欄位 %d？"
+
+msgid "Save state"
+msgstr "儲存狀態"
+
+msgid "Save state %d"
+msgstr "儲存狀態 %d"
+
+msgid "Save states"
+msgstr "狀態"
+
+msgid "Save states: RetroDS's own"
+msgstr "即時存檔：RetroDS 自己的"
+
+msgid "Save states: Shared with RetroArch"
+msgstr "即時存檔：與 RetroArch 共享"
+
+msgid "Save to Slot %d"
+msgstr "儲存到存檔欄位 %d"
+
+msgid "Save-state picture"
+msgstr "狀態圖片"
+
+msgid "Saved for all games: this game keeps its own value"
+msgstr "已為所有遊戲儲存：本遊戲保留自己的值"
+
+msgid "Saving %s..."
+msgstr "正在儲存%s..."
+
+msgid "Saving, shader, overlays"
+msgstr "儲存、畫面濾鏡、覆蓋層"
+
+msgid "Scanlines on/off"
+msgstr "掃描線開/關"
+
+msgid "Screenshot"
+msgstr "截圖"
+
+msgid "Search"
+msgstr "搜尋"
+
+msgid "Search SteamGridDB"
+msgstr "搜尋 SteamGridDB"
+
+msgid "Search SteamGridDB..."
+msgstr "搜尋 SteamGridDB..."
+
+msgid "Search: %s"
+msgstr "搜尋：%s"
+
+msgid "Searching..."
+msgstr "正在搜尋..."
+
+msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
+msgstr "單獨點按 Select 或 Start 仍會傳給遊戲。L3 仍會開啟選單。"
+
+msgid "Set"
+msgstr "已設定"
+
+msgid "Set by steamgriddb_key in retrods.cfg."
+msgstr "由 retrods.cfg 中的 steamgriddb_key 設定。"
+
+msgid "Set to max"
+msgstr "設為最高"
+
+msgid "Share (Y)"
+msgstr "分享 (Y)"
+
+msgid "Sign in"
+msgstr "登入"
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
+msgstr "用你的 retroachievements.org 帳號登入。RetroDS 只保存登入權杖，不保存你的密碼。"
+
+msgid "Slot %d"
+msgstr "存檔欄位 %d"
+
+msgid "Slots 0-9 and the state saved on quit are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."
+msgstr "存檔欄位 0-9 和退出時儲存的狀態現在歸 RetroArch 所有。RetroDS 自己的狀態留在它的資料夾中，以便切換回來。"
+
+msgid "Slots 0-9 and the state saved on quit are now shared with RetroArch, in %s."
+msgstr "存檔欄位 0-9 和退出時儲存的狀態現在與 RetroArch 共用，位於 %s。"
+
+msgid "Slots 0-9 and the state saved on quit are RetroArch's (its SNES core set to bsnes): %s."
+msgstr "存檔欄位 0-9 和退出時儲存的狀態歸 RetroArch 所有（其 SNES 核心設為 bsnes）：%s。"
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own again. The states saved in RetroArch's folder stay there."
+msgstr "存檔欄位 0-9 和退出時儲存的狀態重新歸 RetroDS 所有。儲存在 RetroArch 資料夾中的狀態仍留在那裡。"
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own. Shared, they're RetroArch's: %s."
+msgstr "存檔欄位 0-9 和退出時儲存的狀態歸 RetroDS 所有。共用時歸 RetroArch 所有：%s。"
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own. To share them, choose RetroArch's state folder."
+msgstr "存檔欄位 0-9 和退出時儲存的狀態歸 RetroDS 所有。要共用，請選擇 RetroArch 的狀態資料夾。"
+
+msgid "Small"
+msgstr "小"
+
+msgid "Smaller"
+msgstr "更小"
+
+msgid "Smoother video, one frame more input delay."
+msgstr "畫面更流暢，輸入延遲多一格。"
+
+msgid "So what passes from one screen to the other lines up. Automatic: the device's, if known."
+msgstr "讓跨螢幕移動的東西對齊。自動：使用裝置的值（如果已知）。"
+
+msgid "Speed and Sound"
+msgstr "速度和聲音"
+
+msgid "Starting a game picks up where you closed it (Save on quit off: from your newest slot)."
+msgstr "開始遊戲時從你關閉的地方繼續（退出時儲存關閉時：從最新的存檔欄位）。"
+
+msgid "SteamGridDB API key"
+msgstr "SteamGridDB API 金鑰"
+
+msgid "SteamGridDB art"
+msgstr "SteamGridDB 圖片"
+
+msgid "SteamGridDB art is off"
+msgstr "SteamGridDB 圖片已關閉"
+
+msgid "SteamGridDB asks RetroDS to slow down: try again in a while."
+msgstr "SteamGridDB 要求 RetroDS 放慢速度：請稍後再試。"
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
+msgstr "SteamGridDB 不接受這個 API 金鑰：請在 設定 > App 外觀 中檢查。"
+
+msgid "SteamGridDB didn't answer."
+msgstr "SteamGridDB 沒有回應。"
+
+msgid "SteamGridDB key"
+msgstr "SteamGridDB 金鑰"
+
+msgid "SteamGridDB's answer couldn't be read."
+msgstr "無法讀取 SteamGridDB 的回應。"
+
+msgid "SteamGridDB: %s"
+msgstr "SteamGridDB：%s"
+
+msgid "Submit a bug report"
+msgstr "提交錯誤報告"
+
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgstr "超級任天堂遊戲放在 ROMs/snes，PlayStation 光碟（.cue 和 .bin）放在 ROMs/psx，BIOS (scph5501.bin) 放在 RetroDS/bios。存檔是標準格式：可以複製到卡匣或記憶卡，也可以複製回來。"
+
+msgid "Super Nintendo games only: PlayStation games use L2 and R2"
+msgstr "僅限超級任天堂遊戲：PlayStation 遊戲使用 L2 和 R2"
+
+msgid "Take screenshot"
+msgstr "截圖"
+
+msgid "That isn't an API key: it's letters and digits, from steamgriddb.com."
+msgstr "這不是 API 金鑰：它由字母和數字組成，來自 steamgriddb.com。"
+
+msgid "The bezel's colors and logo, for this game or all games"
+msgstr "邊框的顏色和標誌，本遊戲或所有遊戲"
+
+msgid "The download was damaged%s. Try again."
+msgstr "下載已損壞%s。請重試。"
+
+msgid "The download was incomplete%s. Try again."
+msgstr "下載不完整%s。請重試。"
+
+msgid "The game list"
+msgstr "遊戲清單"
+
+msgid "The game's logo bobs gently over the art on the top screen."
+msgstr "遊戲標誌在上屏的圖片上輕輕晃動。"
+
+msgid "The game's name, as SteamGridDB knows it."
+msgstr "SteamGridDB 所知的遊戲名稱。"
+
+msgid "The game's own logo"
+msgstr "遊戲自己的標誌"
+
+msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other."
+msgstr "「支援的遊戲」分頁中的遊戲有從遊戲中繪製的專屬副屏；其他遊戲在一個螢幕上玩，另一個螢幕顯示標誌。"
+
+msgid "the hero"
+msgstr "橫幅圖"
+
+msgid "the logo"
+msgstr "標誌"
+
+msgid "The menu"
+msgstr "選單"
+
+msgid "The menus' color for what's selected."
+msgstr "選單中選取項目的顏色。"
+
+msgid "The picture from SteamGridDB can't be read."
+msgstr "無法讀取來自 SteamGridDB 的圖片。"
+
+msgid "The picture of where you left off, in the corner of the art."
+msgstr "你上次停下的位置的圖片，顯示在圖片的角落。"
+
+msgid "The search didn't work."
+msgstr "搜尋失敗。"
+
+msgid "The second screen"
+msgstr "副屏"
+
+msgid "The shader is off"
+msgstr "畫面濾鏡已關閉"
+
+msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max."
+msgstr "由系統決定速度，和它的其他模擬器一樣。如果遊戲卡頓或聲音斷斷續續，可以試試“設為最高”。"
+
+msgid "Theme, color, menus, art"
+msgstr "主題、顏色、選單、圖片"
+
+msgid "There isn't enough storage free to install the update."
+msgstr "儲存空間不足，無法安裝更新。"
+
+msgid "This game has its own value. X or tap Game: use the all-games value"
+msgstr "本遊戲有自己的值。按 X 或點按「遊戲」：使用所有遊戲的值"
+
+msgid "To list every game: Help (SELECT) > Supported Games."
+msgstr "顯示所有遊戲：說明 (SELECT) > 支援的遊戲。"
+
+msgid "Today, %s%s"
+msgstr "今天，%s%s"
+
+msgid "Top center"
+msgstr "頂部置中"
+
+msgid "Top left"
+msgstr "左上"
+
+msgid "Top right"
+msgstr "右上"
+
+msgid "Top screen art"
+msgstr "上屏圖片"
+
+msgid "Type the name, then Enter (Escape to cancel)."
+msgstr "輸入名稱，然後按 Enter（按 Escape 取消）。"
+
+msgid "Undo load"
+msgstr "復原讀取"
+
+msgid "Undo save"
+msgstr "復原儲存"
+
+msgid "Use this folder"
+msgstr "用這個資料夾"
+
+msgid "Username"
+msgstr "使用者名稱"
+
+msgid "Video clips are off"
+msgstr "影片片段已關閉"
+
+msgid "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it."
+msgstr "RetroDS 標誌的位置。兩個標誌都在右上時，遊戲標誌放在它下面。"
+
+msgid "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture."
+msgstr "遊戲標誌的位置。它會避開 RetroDS 標誌和狀態圖片。"
+
+msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
+msgstr "X：清單或格狀。Y：遊戲的圖片（開啟 SteamGridDB 時）。R2：底部按鈕，L2 返回。START：設定。SELECT：本說明。"
+
+msgid "Y"
+msgstr "Y"
+
+msgid "Your games and saves"
+msgstr "你的遊戲和存檔"
+
+msgid "Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared."
+msgstr "你自己的金鑰，來自 steamgriddb.com：Preferences > API。它保存在這台裝置上，不會共用。"
+
+msgid "Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
+msgstr "你自己的金鑰，來自 steamgriddb.com：Preferences > API。RetroDS 把它保存在這台裝置上。留空可刪除。"
+
+msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
+msgstr "把你自己的 PNG 放在 overlays 資料夾中。沒有 PNG 的螢幕使用預設顏色的產生邊框。"
