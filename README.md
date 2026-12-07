@@ -31,7 +31,7 @@ RetroDS doesn't rebuild, rewrite or recompile your games for Android. It runs th
 - **Uses the game's own art.** Every second screen is built from the game's own tiles, sprites, and menus, only laid out for touch. Nothing gets redrawn from scratch or tacked on.
 - **One app for your library.** All your SNES and PS1 games sit in one list. Supported games get their custom second screen; everything else plays with its logo on the other screen.
 
-# Four games so far
+# Five games so far
 
 Every supported game has a custom second screen built around how that game stores its data. Everything it shows, and anywhere it writes back to memory, is documented on its rules page in [`docs/games/`](docs/games/).
 
@@ -71,7 +71,7 @@ Every supported game has a custom second screen built around how that game store
 
 - Live castle map straight from the game's map screen, with explored room count and completion %. Tap or pinch to zoom.
 - Hit Start or swipe to move the pause menu to the second screen, widened to fit. Play it with the pad as usual; Start, triangle or a swipe back returns to the map.
-- Menu windows automatically match the colour set in the game's System menu.
+- Menu windows automatically match the color set in the game's System menu.
 
 Rewind and fast forward are disabled here since the game uses L2 and R2.
 
@@ -111,14 +111,14 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 
 <p align="center">
   <img src="docs/media/game-list.webp" width="45%" alt="RetroDS's game list: the last game's picture on the top screen, the games' logos on the bottom">
-  <img src="docs/media/pause-menu.webp" width="45%" alt="RetroDS's menu on the game screen: Resume, Restart Game, Save State, Load State, Undo, Close RetroDS; the game paused on the other screen">
+  <img src="docs/media/pause-menu.webp" width="45%" alt="RetroDS's menu on the game screen: the save slot's card with Save, Load and Undo, then Resume, Restart game, Cheats, Take screenshot and Close RetroDS; Yoshi's Island paused on the other screen">
 </p>
 
 Any other SNES or PlayStation game plays on one screen with its logo on the other, and so do other regional releases of the games above. The launcher keeps your last-played game up top so you can jump right back in.
 
 **Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > App Appearance and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device and is only sent to SteamGridDB.
 
-Tap the game screen or press HOME for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save Clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2), fast forward (R2) and patches applied as the game loads (IPS, UPS, BPS, xdelta).
+Tap the game screen, or press Back or L3, for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2), fast forward (R2) and patches applied as the game loads (IPS, UPS, BPS, xdelta).
 
 # Move your saves to real hardware
 
@@ -136,7 +136,7 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 **Coming soon: plug in the SD card.**
 
 1. Plug in the SD card from your EverDrive, FXPak, MemCard PRO or PSxMemCard.
-2. RetroDS recognises the device and backs up every save on the card first.
+2. RetroDS recognizes the device and backs up every save on the card first.
 3. Pick a direction: send your RetroDS saves to the card, or bring the card's saves into RetroDS.
 
 # Getting set up
