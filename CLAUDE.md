@@ -551,6 +551,9 @@ There is no release workflow: a release is made by hand.
   game's own in `<CODE>/look.cfg`, the picker's Layout tab, laid over by
   `art_cfg`; art kept as it came when it's small enough, else a hero as
   JPEG and a logo as PNG; `sgdb_progress` on the picker; `steamgriddb_bounce` the logo's bob;
+  `steamgriddb_brand_size` RetroDS's logo (100: as without the art); the
+  hints as glass pills over the art (`draw_glass_bar`, the art to the
+  screen's bottom); no version number on the top screen;
   `steamgriddb_tiles` the grid's tiles as the hero (cut to the tile,
   `tile_hero`) with the logo where `tile_logo_rect` puts it; from one
   game to the next the hero, logo and picture fade: `art_stash`; a game with no hero

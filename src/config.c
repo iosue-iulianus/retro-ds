@@ -36,6 +36,7 @@ void config_defaults(Config* c) {
 	c->sgdbSave = true;
 	c->sgdbLogoSize = 100;
 	c->sgdbBounce = true;
+	c->sgdbBrandSize = 100;
 	c->sgdbTiles = true;
 	strcpy(c->touchScreen, "second");
 	strcpy(c->topScreen, "auto");
@@ -288,6 +289,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("steamgriddb_save", sgdbSave)
 	INT("steamgriddb_logo_size", sgdbLogoSize)
 	BOOL("steamgriddb_bounce", sgdbBounce)
+	INT("steamgriddb_brand_size", sgdbBrandSize)
 	BOOL("steamgriddb_tiles", sgdbTiles)
 	STR("steamgriddb_key", sgdbKey)
 	STR("input_script", inputScript)
@@ -475,6 +477,7 @@ static const SettingChoice chAccent[] = {
 };
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chSgdbLayout[] = { { "fill", "Fill", 0 }, { "banner", "Banner", 0 } };
+static const SettingChoice chSgdbBrandSize[] = { { "100", "Large", 100 }, { "80", "Medium", 80 }, { "65", "Small", 65 }, { "0", "Off", 0 } };
 static const SettingChoice chSgdbBrand[] = { { "left", "Top left", 0 }, { "right", "Top right", 0 } };
 static const SettingChoice chSgdbLogo[] = { { "left", "Bottom left", 0 }, { "bottomcentre", "Bottom centre", 0 }, { "bottomright", "Bottom right", 0 },
 	                                            { "centre", "Centre", 0 },
@@ -524,6 +527,7 @@ static const Setting settingsTable[] = {
 	{ "steamgriddb_tiles", "Art tiles", SF_BOOL, OFFB(sgdbTiles), ARR(chOnOff), 0, 0, 0, NULL, "In the grid view, each game's tile is its art with its logo where Logo position puts it." },
 	{ "steamgriddb_logo_size", "Logo size", SF_INT, OFFB(sgdbLogoSize), ARR(chSgdbLogoSize), 0, 0, 0, NULL, "How big the game's logo is over the art." },
 	{ "steamgriddb_save", "Save-state picture", SF_BOOL, OFFB(sgdbSave), ARR(chOnOff), 0, 0, 0, NULL, "The picture of where you left off, in the corner of the art." },
+	{ "steamgriddb_brand_size", "RetroDS logo size", SF_INT, OFFB(sgdbBrandSize), ARR(chSgdbBrandSize), 0, 0, 0, NULL, "RetroDS's own logo over the art: Large, as without SteamGridDB, Medium, Small, or Off." },
 	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "Where RetroDS's own logo goes over the art. Both logos at the top right: the game's goes under it." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "4:3: as on a TV. Pixel Perfect: square pixels at a whole size, the sharpest." },

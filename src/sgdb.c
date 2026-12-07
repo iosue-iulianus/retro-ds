@@ -532,7 +532,8 @@ int sgdb_chosen(const char* code, int kind) {
 
 /* ---------------------------------------------------------------- a game's own look */
 
-const char* const sgdbLookKeys[SGDB_LOOK_KEYS] = { "steamgriddb_layout", "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_brand", "steamgriddb_save" };
+const char* const sgdbLookKeys[SGDB_LOOK_KEYS] = { "steamgriddb_layout", "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_brand", "steamgriddb_brand_size",
+	                                                  "steamgriddb_save" };
 
 static void look_path(const char* code, char* out, size_t n) {
 	char d[1200];

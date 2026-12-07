@@ -22,7 +22,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   game's art with its logo where the top screen has it (Art tiles: on);
   with Art tiles off, the grid uses SteamGridDB's logos, unless the game's
   own fits its tile better. The logo on the top screen bobs gently (Logo
-  bounce). Off unless you
+  bounce); RetroDS's logo is as big as without the art (or Medium, Small,
+  Off); the button hints float over the art as glass pills.
+- **The version number** is no longer on the game list's top screen
+  (Settings > System > Updates shows it). Off unless you
   turn it on; each game's art is downloaded once and kept.
 - **The picture of where you left off** on the game list's top screen has
   rounded corners, like the buttons.

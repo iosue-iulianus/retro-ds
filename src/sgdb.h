@@ -97,7 +97,7 @@ bool sgdb_progress(const char* code, char* out, size_t n);
 
 /* ---- a game's own look over the art (the picker's Layout tab): these
  * settings, kept in <CODE>/look.cfg; what it doesn't set is as in Settings */
-#define SGDB_LOOK_KEYS 5
+#define SGDB_LOOK_KEYS 6
 extern const char* const sgdbLookKeys[SGDB_LOOK_KEYS];
 /* the game's own value for key (false: it has none) */
 bool sgdb_look_get(const char* code, const char* key, char* out, size_t n);

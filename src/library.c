@@ -835,7 +835,9 @@ static void art_free(ArtPic* p) {
 }
 
 static ArtPic heroOld, logoOld, thumbOld;
+static void free_glass(void);
 static void free_art(void) {
+	free_glass();
 	art_free(&heroOld);
 	art_free(&logoOld);
 	art_free(&thumbOld);
@@ -1084,49 +1086,162 @@ static void game_note(GameEntry* g, char* line, size_t size) {
 	}
 }
 
+/* The button hints, from x along a line at cy (prompts d tall, their words
+ * cap high): A Play, B Quit, and Y Art while SteamGridDB is on. Returns
+ * where they end (draw false: only measures). */
+static int draw_hints(const Config* cfg, int scr, int x, int cy, bool draw) {
+	float px = ui_px(scr);
+	SDL_Color text = ui_theme_light() && !sgdb_active(cfg) ? ui_key_ink() : C_TEXT;
+	int d = px * 10, gy = cy - d / 2, cap = px * 5, wordW = px * 18;
+	static const char* const words[3] = { "Play", "Quit", "Art" };
+	int n = sgdb_active(cfg) ? 3 : 2;
+	for (int i = 0; i < n; ++i) {
+		if (i == 2) {
+			/* Y: the art picker (a disc and its letter, as the A and B prompts) */
+			SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
+			if (draw) {
+				ui_fill_round(scr, (SDL_Rect) { x, gy, d, d }, disc, d / 2);
+				ui_font_text(scr, TF_BOLD, x + d / 2, cy, d * 11 / 20, "Y", ui_accent_color(AC_SEL_MID), 0);
+			}
+			x += d + px * 2;
+		} else {
+			int bw = brandH[i ? BRAND_BTN_B : BRAND_BTN_A] ? brandW[i ? BRAND_BTN_B : BRAND_BTN_A] * d / brandH[i ? BRAND_BTN_B : BRAND_BTN_A] : d;
+			if (draw) draw_brand(scr, i ? BRAND_BTN_B : BRAND_BTN_A, x, gy, d);
+			x += bw + px * 2;
+		}
+		/* (a word wider than its slot, as in German, makes the slot wider) */
+		int ww = SDL_max(wordW, ui_label_width(scr, cap, words[i]));
+		if (draw) ui_label(scr, x + ww / 2, cy, cap, words[i], text);
+		x += ww + (i < n - 1 ? (int) (px * 8) : 0);
+	}
+	return x;
+}
+
 /* The button hints along the bottom, on a strip in the game list header's
- * colour (Y Art too while SteamGridDB is on), and the version at the right.
- * Returns the strip's top; *hintsEnd: where the hints end, *versionX:
- * where the version starts. */
+ * colour (no version number: the owner, Dec 7; Settings > Updates has it).
+ * Returns the strip's top; *hintsEnd: where the hints end, *versionX: the
+ * strip's right end for a note. */
 static int draw_strip(const Config* cfg, int scr, int* hintsEnd, int* versionX) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	SDL_Color text = ui_theme_light() ? ui_key_ink() : C_TEXT;
 	int m = px * 6;
-	int ty = r.h - px * 11, d = px * 10, bx = m;
+	int ty = r.h - px * 11, d = px * 10;
 	int gy = ty + px * 7 / 2 - d / 2;
-	int cap = px * 5, cy = gy + d / 2, wordW = px * 18;
+	int cy = gy + d / 2;
 	int top = cy - (r.h - cy);
 	ui_fill(scr, (SDL_Rect) { 0, top, r.w, (r.h - cy) * 2 }, C_HEADER);
-	bx += draw_brand(scr, BRAND_BTN_A, bx, gy, d) + px * 2;
-	{ /* (a word wider than its slot, as in German, makes the slot wider) */
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, "Play"));
-		ui_label(scr, bx + ww / 2, cy, cap, "Play", text);
-		bx += ww + px * 8;
-	}
-	bx += draw_brand(scr, BRAND_BTN_B, bx, gy, d) + px * 2;
-	{
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, "Quit"));
-		ui_label(scr, bx + ww / 2, cy, cap, "Quit", text);
-		bx += ww + px * 8;
-	}
-	if (sgdb_active(cfg)) {
-		/* Y: the art picker (a disc and its letter, as the A and B prompts) */
-		SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
-		ui_fill_round(scr, (SDL_Rect) { bx, gy, d, d }, disc, d / 2);
-		ui_font_text(scr, TF_BOLD, bx + d / 2, cy, d * 11 / 20, "Y", ui_accent_color(AC_SEL_MID), 0);
-		bx += d + px * 2;
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, "Art"));
-		ui_label(scr, bx + ww / 2, cy, cap, "Art", text);
-		bx += ww + px * 8;
-	}
-	int vpx = SDL_max(1, px / 2);
-	const char* v = "V" RETRODS_VERSION;
-	int vx = r.w - m - ui_text_width(v, vpx);
-	ui_text(scr, vx, cy - vpx * 7 / 2, vpx, v, C_DIM);
+	int bx = draw_hints(cfg, scr, m, cy, true) + px * 8;
 	if (hintsEnd) *hintsEnd = bx;
-	if (versionX) *versionX = vx;
+	if (versionX) *versionX = r.w - m + (int) (px * 8);
 	return top;
+}
+
+/* ---- the glass pills along the bottom of the art screen: dark tinted
+ * glass with a soft light along its top, a thin bright rim and a soft
+ * shadow; made as a picture once per size */
+#define GLASS_CACHE 6
+static struct {
+	SDL_Texture* tex[2];
+	SDL_Texture* shadow[2];
+	int w, h, sw, sh, pad;
+	Uint32 used;
+} glass[GLASS_CACHE];
+
+static void free_glass(void) {
+	for (int i = 0; i < GLASS_CACHE; ++i) {
+		ui_free_image(glass[i].tex);
+		ui_free_image(glass[i].shadow);
+		memset(&glass[i], 0, sizeof(glass[i]));
+	}
+}
+
+/* (straight-alpha "over": colour c at alpha a onto the pixel) */
+static void over(Uint8* p, float r, float g, float b, float a) {
+	float da = p[3] / 255.f, oa = a + da * (1 - a);
+	if (oa <= 0) return;
+	p[0] = (Uint8) SDL_clamp((r * a + p[0] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[1] = (Uint8) SDL_clamp((g * a + p[1] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[2] = (Uint8) SDL_clamp((b * a + p[2] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[3] = (Uint8) SDL_clamp(oa * 255.f, 0.f, 255.f);
+}
+
+static int glass_pill(int w, int h) {
+	int victim = 0;
+	for (int i = 0; i < GLASS_CACHE; ++i) {
+		if ((glass[i].tex[0] || glass[i].tex[1]) && glass[i].w == w && glass[i].h == h) {
+			glass[i].used = SDL_GetTicks();
+			return i;
+		}
+		if (glass[i].used < glass[victim].used) victim = i;
+	}
+	ui_free_image(glass[victim].tex);
+	ui_free_image(glass[victim].shadow);
+	memset(&glass[victim], 0, sizeof(glass[victim]));
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!s) return -1;
+	float rad = h / 2.f, rim = SDL_max(1.5f, h / 40.f);
+	for (int y = 0; y < h; ++y) {
+		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
+		float fy = (y + 0.5f) / h;
+		for (int x = 0; x < w; ++x) {
+			/* the distance inside the pill's edge (a stadium: a box with round ends) */
+			float cx = SDL_clamp(x + 0.5f, rad, w - rad), dx = x + 0.5f - cx, dy = y + 0.5f - rad;
+			float in = rad - SDL_sqrtf(dx * dx + dy * dy);
+			float cover = SDL_clamp(in + 0.5f, 0.f, 1.f);
+			Uint8* p = row + x * 4;
+			p[0] = p[1] = p[2] = p[3] = 0;
+			if (cover <= 0) continue;
+			over(p, 22, 22, 30, 0.46f);                                 /* the tinted glass */
+			if (fy < 0.55f) over(p, 255, 255, 255, 0.16f * (1 - fy / 0.55f)); /* light along its top */
+			if (in < rim + 0.5f) over(p, 255, 255, 255, (0.50f - 0.34f * fy) * SDL_clamp(rim + 0.5f - in, 0.f, 1.f)); /* its rim */
+			p[3] = (Uint8) (p[3] * cover);
+		}
+	}
+	glass[victim].pad = SDL_max(2, h / 4);
+	SDL_Surface* sh = shadow_of(s, glass[victim].pad);
+	if (sh) ui_load_surface(sh, glass[victim].shadow, &glass[victim].sw, &glass[victim].sh, true);
+	if (!ui_load_surface(s, glass[victim].tex, &glass[victim].w, &glass[victim].h, true)) return -1;
+	glass[victim].w = w, glass[victim].h = h, glass[victim].used = SDL_GetTicks();
+	return victim;
+}
+
+static void draw_glass(int scr, SDL_Rect a) {
+	int g = glass_pill(a.w, a.h);
+	if (g < 0) return;
+	float px = ui_px(scr);
+	int pad = glass[g].pad, drop = (int) (px * 1.5f);
+	SDL_Rect sr = { a.x - pad, a.y - pad + drop, a.w + pad * 2, a.h + pad * 2 };
+	ui_image_alpha(scr, glass[g].shadow, glass[g].sw, glass[g].sh, "stretch", &sr, 150);
+	ui_image(scr, glass[g].tex, a.w, a.h, "stretch", &a);
+}
+
+/* the pills' top: the art screen keeps what it shows above it */
+static int glass_bar_top(int scr) {
+	float px = ui_px(scr);
+	return screens[scr].rect.h - (int) (px * 4) - (int) (px * 15);
+}
+
+/* The hints and a note (a romhack's, "Single screen only") as glass pills
+ * along the art screen's bottom, over the art. */
+static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	int m = px * 6, ph = px * 15, py = glass_bar_top(scr), cy = py + ph / 2, in = px * 5;
+	int hw = draw_hints(cfg, scr, 0, cy, false);
+	SDL_Rect hints = { m, py, hw + in * 2, ph };
+	draw_glass(scr, hints);
+	draw_hints(cfg, scr, hints.x + in, cy, true);
+	if (note && note[0]) {
+		int right = r.w - m, room = right - (hints.x + hints.w + (int) (px * 6)) - in * 2;
+		char fitted[400];
+		fit_text(fitted, sizeof(fitted), TF_BODY, px * 4, note, room);
+		int nw = ui_font_width(TF_BODY, px * 4, fitted);
+		if (room > px * 20) {
+			SDL_Rect na = { right - nw - in * 2, py + ph / 6, nw + in * 2, ph - ph / 3 };
+			draw_glass(scr, na);
+			ui_font_text(scr, TF_BODY, na.x + na.w / 2, cy, px * 4, fitted, (SDL_Color) { 214, 214, 226, 255 }, 0);
+		}
+	}
 }
 
 /* The top screen with SteamGridDB's art (steamgriddb_layout): Fill, the
@@ -1166,7 +1281,7 @@ typedef struct {
 	SDL_Rect screen, plate; /* (plate.w 0: none) */
 	float px;
 	int mx, heroBottom, stripTop, brandBottom;
-	bool brandRight;
+	bool brandRight, brandShown;
 } LogoRoom;
 
 static SDL_Rect logo_rect(const Config* cfg, int lw, int lh, const LogoRoom* g) {
@@ -1181,7 +1296,7 @@ static SDL_Rect logo_rect(const Config* cfg, int lw, int lh, const LogoRoom* g) 
 	 * banner's or the strip's edge (or the plate's top where they'd meet;
 	 * at the bottom centre it keeps clear of the plate by being narrower) */
 	int y0 = 0, y1 = g->heroBottom;
-	if (top && corner && right == g->brandRight) y0 = g->brandBottom + (int) (g->px * 4) - gapY;
+	if (top && corner && g->brandShown && right == g->brandRight) y0 = g->brandBottom + (int) (g->px * 4) - gapY;
 	int x1 = right ? W : hmid ? W * 3 / 4 : W / 2; /* (the box's right edge, for the plate) */
 	bool bottomMid = hmid && !centre && !top;
 	if (g->plate.w && x1 > g->plate.x && !bottomMid) y1 = SDL_min(y1, g->plate.y - (int) (g->px * 4) + gapY);
@@ -1211,9 +1326,10 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	bool waiting = now - artSwitchAt < ART_WAIT_MS;
 
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, banner ? C_BG : (SDL_Color) { 0, 0, 0, 255 });
-	int hintsEnd, versionX;
-	int stripTop = draw_strip(cfg, scr, &hintsEnd, &versionX);
-	SDL_Rect area = { 0, 0, r.w, stripTop };
+	/* (the art to the screen's bottom, the glass pills over it, drawn last;
+	 * the logo and the picture keep above them) */
+	int stripTop = glass_bar_top(scr) - (int) (px * 2);
+	SDL_Rect area = { 0, 0, r.w, r.h };
 	if (!fadeTex[0][0] && !fadeTex[0][1]) fade_make(fadeTex[0], (SDL_Color) { 0, 0, 0, 255 }, 255);
 	if (!fadeTex[1][0] && !fadeTex[1][1]) fade_make(fadeTex[1], (SDL_Color) { 0, 0, 0, 255 }, 150);
 	SDL_Color bg = C_BG;
@@ -1241,19 +1357,24 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	ui_clip(scr, NULL);
 
 	int m = px * 6, mx = px * 12;
-	/* our logo, small, at the top left or right (its dark-theme one: it's over art) */
+	/* our logo at the top left or right (its dark-theme one: it's over art):
+	 * Large, as without SteamGridDB (the same size and place), Small or Off
+	 * (steamgriddb_brand_size) */
 	bool brandRight = !strcmp(cfg->sgdbBrand, "right");
 	int brandBottom = m;
+	int brandH = (int) (px * 18 * 3 / 2 * 4 / 5 * SDL_clamp(cfg->sgdbBrandSize, 0, 100) / 100);
 	if (!art_ready(&brandShade) && brandImages[BRAND_LOGO].png) {
 		SDL_Surface* s = image_load_mem(brandImages[BRAND_LOGO].png, brandImages[BRAND_LOGO].size);
 		SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
 		if (s) SDL_FreeSurface(s);
 		if (c) art_set(&brandShade, c, true);
 	}
-	if (art_ready(&brandShade)) {
-		int h = px * 14, w = brandShade.w * h / brandShade.h;
-		draw_shaded(scr, &brandShade, (SDL_Rect) { brandRight ? r.w - m - w : m, m, w, h }, (int) px, 255);
-		brandBottom = m + h;
+	if (art_ready(&brandShade) && brandH > 0) {
+		int h = brandH, w = brandShade.w * h / brandShade.h;
+		int full = (int) (px * 18 * 3 / 2), y = m + SDL_max(0, (full - h) / 2); /* (Large: where it is without SteamGridDB) */
+		if (cfg->sgdbBrandSize < 100) y = m;
+		draw_shaded(scr, &brandShade, (SDL_Rect) { brandRight ? r.w - m - w : m, y, w, h }, (int) px, 255);
+		brandBottom = y + h;
 	}
 
 	/* the picture's plate, bottom right: always its full size (drawn after the logo) */
@@ -1278,7 +1399,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	if (lp) logoA = SDL_min(1.f, logoA + step);
 	fade_old(&logoOld, &logoOldA, lp != NULL, logoA, sgLogoPic.loading && waiting, true, step);
 	LogoRoom lg = { .screen = r, .px = px, .mx = (int) (px * 16) /* (the logo's margin at the sides) */, .heroBottom = banner ? heroBottom : stripTop, .stripTop = stripTop,
-	                .brandBottom = brandBottom, .brandRight = brandRight, .plate = save ? plate : (SDL_Rect) { 0 } };
+	                .brandBottom = brandBottom, .brandRight = brandRight, .brandShown = brandH > 0, .plate = save ? plate : (SDL_Rect) { 0 } };
 	for (int pass = 0; pass < 2; ++pass) {
 		const ArtPic* p = pass ? lp : (art_ready(&logoOld) ? &logoOld : NULL);
 		if (!p) continue;
@@ -1322,18 +1443,12 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 	snprintf(captionOld, sizeof(captionOld), "%s", thumbSurf ? when : "");
 
-	/* in the strip: a romhack's note, or "Single screen only" (what
-	 * SteamGridDB's worker is doing shows on the picker, on the other screen) */
+	/* the hints, and a romhack's note or "Single screen only", as glass
+	 * pills (what SteamGridDB's worker is doing shows on the picker) */
 	char line[400];
-	bool busy = false;
 	game_note(g, line, sizeof(line));
 	if (!line[0] && !g->supported) snprintf(line, sizeof(line), "%s", tr("Single screen only: plays normally"));
-	if (line[0]) {
-		char fitted[400];
-		int room = versionX - (int) (px * 8) - hintsEnd;
-		fit_text(fitted, sizeof(fitted), TF_BODY, px * 4, line, room);
-		ui_font_text(scr, TF_BODY, versionX - (int) (px * 8), stripTop + (r.h - stripTop) / 2, px * 4, fitted, busy ? C_GOLD : C_DIM, 1);
-	}
+	draw_glass_bar(cfg, scr, line);
 }
 
 /* the settings with the game's own look over them (the picker's Layout
@@ -2215,7 +2330,7 @@ typedef struct {
 } SetPage;
 static const SetPage setPages[SP_SYSTEM] = {
 	{ N_("Games"), N_("Names, saving, art"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint", "steamgriddb", "@sgdb_key", "steamgriddb_layout",
-	                                         "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_save",
+	                                         "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size", "steamgriddb_save",
 	                                         "steamgriddb_tiles" } },
 	{ "Screens", N_("Which screen, scale, gap"), { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
 	{ N_("Look"), N_("Shader, overlays, theme, color"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent" } },
