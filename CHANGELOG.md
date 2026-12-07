@@ -26,7 +26,12 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   Off); the button hints float over the art as glass pills.
 - **Buttons have a new look** everywhere (the game list, Settings, the
   menu in a game): glass capsules, the one selected in your color with a
-  soft glow, instead of bevelled keys.
+  soft, slowly breathing glow, instead of bevelled keys.
+- **The game list's buttons are a dock at the bottom** (the theme, list
+  or grid, Supported Games, Settings), with no bar behind them: R2 goes
+  to it (on Settings), as does Down from the last row; Left and Right
+  move along it, A presses, Up, B or R2 go back to the games. The button
+  hints on the top screen are glass pills at the bottom right.
 - **The version number** is no longer on the game list's top screen
   (Settings > System > Updates shows it). Off unless you
   turn it on; each game's art is downloaded once and kept.

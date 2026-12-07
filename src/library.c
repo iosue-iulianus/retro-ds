@@ -1091,7 +1091,7 @@ static void game_note(GameEntry* g, char* line, size_t size) {
  * where they end (draw false: only measures). */
 static int draw_hints(const Config* cfg, int scr, int x, int cy, bool draw) {
 	float px = ui_px(scr);
-	SDL_Color text = ui_theme_light() && !sgdb_active(cfg) ? ui_key_ink() : C_TEXT;
+	SDL_Color text = C_TEXT; /* (on the dark glass pill) */
 	int d = px * 10, gy = cy - d / 2, cap = px * 5, wordW = px * 18;
 	static const char* const words[3] = { "Play", "Quit", "Art" };
 	int n = sgdb_active(cfg) ? 3 : 2;
@@ -1115,25 +1115,6 @@ static int draw_hints(const Config* cfg, int scr, int x, int cy, bool draw) {
 		x += ww + (i < n - 1 ? (int) (px * 8) : 0);
 	}
 	return x;
-}
-
-/* The button hints along the bottom, on a strip in the game list header's
- * colour (no version number: the owner, Dec 7; Settings > Updates has it).
- * Returns the strip's top; *hintsEnd: where the hints end, *versionX: the
- * strip's right end for a note. */
-static int draw_strip(const Config* cfg, int scr, int* hintsEnd, int* versionX) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	int m = px * 6;
-	int ty = r.h - px * 11, d = px * 10;
-	int gy = ty + px * 7 / 2 - d / 2;
-	int cy = gy + d / 2;
-	int top = cy - (r.h - cy);
-	ui_fill(scr, (SDL_Rect) { 0, top, r.w, (r.h - cy) * 2 }, C_HEADER);
-	int bx = draw_hints(cfg, scr, m, cy, true) + px * 8;
-	if (hintsEnd) *hintsEnd = bx;
-	if (versionX) *versionX = r.w - m + (int) (px * 8);
-	return top;
 }
 
 /* ---- the glass pills along the bottom of the art screen: dark tinted
@@ -1510,7 +1491,9 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	int ourH = gameH * 4 / 5; /* (a little under the game's logo, centred on the strip) */
 	int ourW = draw_brand(scr, ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO, m, m + (gameH - ourH) / 2, ourH);
 
-	int stripTop = draw_strip(cfg, scr, NULL, NULL);
+	/* the hints as glass pills, as over the art */
+	int stripTop = glass_bar_top(scr) - (int) (px * 2);
+	draw_glass_bar(cfg, scr, NULL);
 	if (nGames == 0 || sel < 0) {
 		ui_label(scr, r.w / 2, r.h / 2, px * 6, "No games found", text);
 		return;
@@ -1569,22 +1552,26 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 
 typedef struct {
 	int headerH, listH, m, gap, tileW, tileH, rowH, cols, visibleRows;
+	int dockTop; /* the dock's top: the list scrolls above it */
 } ListGeom;
 
 /* The game list as names (default) or a grid of logos: library_view in
  * <state_dir>/library.cfg, switched by the header button or X. */
 static bool listMode = true;
 
-/* the header's height and its buttons', in ui_px units (on the Duo's bottom
- * screen 140 and 105 px, 10 and 7.5 mm: GBA DS's were 20 and 14) */
-#define HEADER_H 28
+/* The dock's buttons' height, in ui_px units (on the Duo's bottom screen
+ * 105 px, 7.5 mm), and the room it takes at the bottom; the list has the
+ * screen above it (the owner, Dec 7, 2026: the buttons were a header bar
+ * at the top) */
 #define HEADER_BTN 21
+#define DOCK_ROOM (HEADER_BTN + 8)
 static ListGeom list_geom(int scr) {
 	ListGeom g;
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	g.headerH = px * HEADER_H;
-	g.listH = r.h - g.headerH;
+	g.headerH = px * 2;
+	g.dockTop = r.h - px * DOCK_ROOM;
+	g.listH = g.dockTop - g.headerH;
 	g.m = px * 4;
 	if (listMode) { /* one row per game */
 		g.gap = px * 2;
@@ -1747,11 +1734,22 @@ static void tiles_for(int n) {
 
 /* The header: the theme and the list / grid buttons at the left, Supported
  * Games and Settings at the right. */
+/* The dock along the bottom: the theme and the list / grid buttons at the
+ * left, Supported Games and Settings at the right; R2 (or Down from the
+ * last row) moves to it, dockSel the button chosen (-1: the list has it) */
+static int dockSel = -1;
+enum { DOCK_THEME, DOCK_VIEW, DOCK_GAMES, DOCK_SETTINGS, DOCK_N };
+
+static int dock_y(int scr) {
+	float px = ui_px(scr);
+	return screens[scr].rect.h - (int) (px * 4) - (int) (px * HEADER_BTN);
+}
+
 static SDL_Rect settings_button(int scr) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	int h = px * HEADER_BTN, w = px * 44;
-	return (SDL_Rect) { r.w - w - px * 4, (px * HEADER_H - h) / 2, w, h };
+	return (SDL_Rect) { r.w - w - px * 4, dock_y(scr), w, h };
 }
 
 /* A centred label that fits maxW x maxH: shrunk first; when that would be much smaller than cap and the text has a space, on two lines (as large as fits). Longer translations (French's "Touch or use the D-Pad", "Supported") need it. */
@@ -1794,7 +1792,7 @@ static SDL_Rect games_button(int scr) {
 static SDL_Rect theme_button(int scr) {
 	float px = ui_px(scr);
 	int h = px * HEADER_BTN;
-	return (SDL_Rect) { px * 4, (px * HEADER_H - h) / 2, h, h };
+	return (SDL_Rect) { px * 4, dock_y(scr), h, h };
 }
 
 /* square button right of that: switches between list and grid */
@@ -1808,8 +1806,9 @@ static SDL_Rect view_button(int scr) {
 static void draw_theme_button(int scr) {
 	SDL_Rect b = theme_button(scr);
 	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
-	SDL_Color ink = ui_key_ink(), mid = ui_key_mid(KEY_PLAIN);
+	int st = dockSel == DOCK_THEME ? KEY_SEL : KEY_PLAIN;
+	ui_key(scr, b, px * 3, st);
+	SDL_Color mid = ui_key_mid(st), ink = st == KEY_SEL ? ui_ink_on(mid) : ui_key_ink();
 	int cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = b.h * 13 / 56;
 	if (!ui_theme_light()) {
 		ui_fill_round(scr, (SDL_Rect) { cx - r, cy - r, r * 2, r * 2 }, ink, r);
@@ -1829,7 +1828,7 @@ static void draw_theme_button(int scr) {
 static void draw_games_button(const Config* cfg, int scr) {
 	SDL_Rect b = games_button(scr);
 	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
+	ui_key(scr, b, px * 3, dockSel == DOCK_GAMES ? KEY_SEL : KEY_PLAIN);
 	(void) cfg;
 	label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 2, b.h, tr("Supported Games"));
 }
@@ -1840,8 +1839,9 @@ static void draw_games_button(const Config* cfg, int scr) {
 static void draw_view_button(int scr) {
 	SDL_Rect b = view_button(scr);
 	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
-	SDL_Color ink = ui_key_ink();
+	int st = dockSel == DOCK_VIEW ? KEY_SEL : KEY_PLAIN;
+	ui_key(scr, b, px * 3, st);
+	SDL_Color ink = st == KEY_SEL ? ui_ink_on(ui_key_mid(st)) : ui_key_ink();
 	int cx = b.x + b.w / 2, cy = b.y + b.h / 2;
 	if (listMode) {
 		int sq = b.h * 12 / 56, gap = b.h * 6 / 56;
@@ -1940,15 +1940,20 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	logo_progress(&done, &total);
 	bool extracting = done < total;
 	tiles_for(nGames);
+	/* (the list above the dock; the glow round the selected one may reach
+	 * a little past it) */
+	SDL_Rect lclip = { r.x, r.y, r.w, g.dockTop - (int) (px * 1) };
+	ui_clip(scr, &lclip);
 	for (int i = 0; i < nGames && i < capTiles; ++i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
-		if (t.y + t.h <= g.headerH || t.y >= r.h) {
+		if (t.y + t.h <= 0 || t.y >= g.dockTop) {
 			/* (an art tile far off screen lets its picture go) */
 			if (!listMode && i < capTiles && tiles[i].heroState && (t.y + t.h < -r.h || t.y > r.h * 2)) tile_hero_free(&tiles[i]);
 			continue;
 		}
 		bool on = i == sel;
-		ui_key(scr, t, px * 3, on ? KEY_SEL : KEY_PLAIN);
+		/* (the dock has the buttons: the selected game a lighter mark) */
+		ui_key(scr, t, px * 3, on ? (dockSel >= 0 ? KEY_LIT : KEY_SEL) : KEY_PLAIN);
 		if (listMode) {
 			/* name on the left; region flag and "Single screen only" on the right */
 			int right = t.x + t.w - px * 5;
@@ -2062,20 +2067,20 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
 		}
 	}
-	/* header drawn last so tiles scroll underneath it */
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, g.headerH }, C_HEADER);
+	ui_clip(scr, NULL);
+	/* the dock, floating (no bar behind it) */
 	SDL_Rect sb = settings_button(scr);
 	if (storageMsg[0]) {
 		char line[300];
 		SDL_Rect vb = view_button(scr);
 		int l = vb.x + vb.w + px * 4, rr = games_button(scr).x - px * 4; /* (between the list / grid button and Supported Games) */
 		fit_text(line, sizeof(line), TF_BOLD, px * 4, storageMsg, rr - l);
-		ui_font_text(scr, TF_BOLD, (l + rr) / 2, g.headerH / 2, px * 4, line, C_GOLD, 0);
+		ui_font_text(scr, TF_BOLD, (l + rr) / 2, sb.y + sb.h / 2, px * 4, line, C_GOLD, 0);
 	}
 	draw_theme_button(scr);
 	draw_view_button(scr);
 	draw_games_button(cfg, scr);
-	ui_key(scr, sb, px * 3, KEY_PLAIN);
+	ui_key(scr, sb, px * 3, dockSel == DOCK_SETTINGS ? KEY_SEL : KEY_PLAIN);
 	label_fit(scr, sb.x + sb.w / 2, sb.y + sb.h / 2, px * 5, sb.w - px * 4, sb.h, tr("Settings"));
 }
 
@@ -3510,7 +3515,8 @@ static void prioritise(int scr, int sel, int scroll) {
 	SDL_Rect r = screens[scr].rect;
 	for (int i = nGames - 1; i >= 0; --i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
-		if (i != sel && t.y + t.h > g.headerH && t.y < r.h) logo_front(games[i].code, false);
+		if (i != sel && t.y + t.h > g.headerH && t.y < g.dockTop) logo_front(games[i].code, false);
+		(void) r;
 	}
 	if (sel >= 0 && sel < nGames) logo_front(games[sel].code, false);
 }
@@ -3847,6 +3853,27 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
 			continue;
 		}
+		/* the dock: R2 there (on Settings) and back; in it Left / Right,
+		 * A presses, Up, B or R2 back to the list */
+		if (btn_pressed(B_R2)) {
+			dockSel = dockSel < 0 ? DOCK_SETTINGS : -1;
+			continue;
+		}
+		if (dockSel >= 0) {
+			if (btn_pressed(B_LEFT)) dockSel = SDL_max(0, dockSel - 1);
+			if (btn_pressed(B_RIGHT)) dockSel = SDL_min(DOCK_N - 1, dockSel + 1);
+			if (btn_pressed(B_UP) || btn_pressed(B_B) || btn_released(B_HOME)) {
+				dockSel = -1;
+				continue;
+			}
+			if (btn_pressed(B_A) || btn_pressed(B_START)) {
+				if (dockSel == DOCK_THEME) toggle_theme(cfg);
+				else if (dockSel == DOCK_VIEW) toggle_view(cfg), scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
+				else if (dockSel == DOCK_GAMES) supportedOpen = true, supportedSel = 1;
+				else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0;
+				continue;
+			}
+		}
 		if (btn_pressed(B_SELECT)) {
 			settingsOpen = true;
 			setPage = SP_HOME, setSel = 0;
@@ -3864,9 +3891,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			continue;
 		}
 
-		if (nGames) {
-			/* up/down: a row, left/right: a column, L/R: a screenful */
+		if (nGames && dockSel < 0) {
+			/* up/down: a row, left/right: a column, L/R: a screenful; Down
+			 * from the last row: the dock */
 			int dir = 0;
+			if (btn_pressed(B_DOWN) && (sel < 0 || sel / g.cols == (nGames - 1) / g.cols)) {
+				dockSel = DOCK_SETTINGS;
+				continue;
+			}
 			if (btn_pressed(B_DOWN)) dir = g.cols, repeat = 0;
 			if (btn_pressed(B_UP)) dir = -g.cols, repeat = 0;
 			if (btn_pressed(B_RIGHT)) dir = 1, repeat = 0;
@@ -3885,7 +3917,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 			if (btn_pressed(B_A) || btn_pressed(B_START)) chosen = sel;
 		}
-		if (btn_pressed(B_B) || btn_released(B_HOME)) quit = true;
+		if (dockSel < 0 && (btn_pressed(B_B) || btn_released(B_HOME))) quit = true;
 
 		Pointer p;
 		while (ui_next_pointer(&p)) {
@@ -3933,7 +3965,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			} else if (p.kind == 2 && pressed) {
 				pressed = false;
 				if (dragging) continue;
-				if (p.y >= g.headerH) {
+				if (p.y >= g.headerH && p.y < g.dockTop) {
 					for (int i = 0; i < nGames; ++i) {
 						SDL_Rect t = tile_rect(&g, i, scroll);
 						if (p.x >= t.x && p.x < t.x + t.w && p.y >= t.y && p.y < t.y + t.h) {

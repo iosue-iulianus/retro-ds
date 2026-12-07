@@ -3048,7 +3048,8 @@ SDL_Color ui_ink_on(SDL_Color bg) {
 SDL_Color ui_key_mid(int state) {
 	if (state == KEY_SEL) return ui_accent_color(AC_SEL_MID);
 	if (state == KEY_LIT) return ui_accent_color(AC_LIT_MID);
-	return themeLight ? (SDL_Color) { 205, 206, 212, 255 } : (SDL_Color) { 53, 54, 62, 255 };
+	/* (the glass key's face over the list's background) */
+	return themeLight ? (SDL_Color) { 247, 247, 250, 255 } : (SDL_Color) { 44, 45, 53, 255 };
 }
 
 /* What was drawn this frame that decides how text on it is coloured, in drawing
@@ -3116,10 +3117,24 @@ static struct {
 	uint64_t used;
 } keyGlass[KEY_GLASS];
 
+/* the selected key's glow: its shape in the accent colour, fading out over
+ * g pixels round it; made once per size and colour */
+#define KEY_GLOWS 16
+static struct {
+	SDL_Texture* tex[2];
+	int w, h, rad, g;
+	SDL_Color c;
+	uint64_t used;
+} keyGlow[KEY_GLOWS];
+
 static void key_glass_drop(void) {
 	for (int i = 0; i < KEY_GLASS; ++i) {
 		ui_free_image(keyGlass[i].tex);
 		memset(&keyGlass[i], 0, sizeof(keyGlass[i]));
+	}
+	for (int i = 0; i < KEY_GLOWS; ++i) {
+		ui_free_image(keyGlow[i].tex);
+		memset(&keyGlow[i], 0, sizeof(keyGlow[i]));
 	}
 }
 
@@ -3192,17 +3207,54 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 	return keyGlass[victim].tex;
 }
 
+static SDL_Texture* const* key_glow(int w, int h, int rad, int g, SDL_Color c) {
+	int victim = -1;
+	for (int i = 0; i < KEY_GLOWS; ++i) {
+		if ((keyGlow[i].tex[0] || keyGlow[i].tex[1]) && keyGlow[i].w == w && keyGlow[i].h == h && keyGlow[i].rad == rad && keyGlow[i].g == g &&
+		    !memcmp(&keyGlow[i].c, &c, sizeof(c))) {
+			keyGlow[i].used = ticks + 1;
+			return keyGlow[i].tex;
+		}
+		if (keyGlow[i].used <= ticks && (victim < 0 || keyGlow[i].used < keyGlow[victim].used)) victim = i;
+	}
+	if (victim < 0) return NULL;
+	ui_free_image(keyGlow[victim].tex);
+	int W = w + g * 2, H = h + g * 2;
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, W, H, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!s) return NULL;
+	for (int y = 0; y < H; ++y) {
+		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
+		float cy = SDL_clamp(y + 0.5f - g, (float) rad, (float) (h - rad));
+		for (int x = 0; x < W; ++x) {
+			float cx = SDL_clamp(x + 0.5f - g, (float) rad, (float) (w - rad));
+			float dx = x + 0.5f - g - cx, dy = y + 0.5f - g - cy;
+			float out = SDL_sqrtf(dx * dx + dy * dy) - rad; /* (outside the key's shape) */
+			float t = SDL_clamp(1 - out / g, 0.f, 1.f);
+			Uint8* p = row + x * 4;
+			p[0] = c.r, p[1] = c.g, p[2] = c.b;
+			p[3] = (Uint8) (255 * t * t * t * 0.85f);
+		}
+	}
+	int tw, th;
+	if (!textures_from(s, keyGlow[victim].tex, &tw, &th, true)) return NULL;
+	keyGlow[victim].w = w, keyGlow[victim].h = h, keyGlow[victim].rad = rad, keyGlow[victim].g = g;
+	keyGlow[victim].c = c, keyGlow[victim].used = ticks + 1;
+	return keyGlow[victim].tex;
+}
+
 void ui_key(int screen, SDL_Rect r, int radius, int state) {
 	if (r.w <= 0 || r.h <= 0) return;
 	inKey = true;
 	int rad = SDL_min(ui_key_radius(r, radius), SDL_min(r.w, r.h) / 2);
 	SDL_Color base;
 	if (state == KEY_SEL) {
-		/* a soft halo round the selected one */
-		SDL_Color ring = ui_accent_color(AC_SEL_RING);
-		int e = SDL_max(2, r.h / 16);
-		ring.a = 110;
-		ui_fill_round(screen, (SDL_Rect) { r.x - e, r.y - e, r.w + e * 2, r.h + e * 2 }, ring, rad + e);
+		/* a soft glow round the selected one, slowly breathing */
+		int g = SDL_clamp(r.h / 4, 8, 40);
+		SDL_Texture* const* gt = key_glow(r.w, r.h, rad, g, ui_accent_color(AC_SEL_RING));
+		float t = (float) (SDL_GetTicks() % 2400) / 2400.f;
+		float pulse = 0.55f + 0.45f * (0.5f + 0.5f * sinf(t * 6.2831853f));
+		SDL_Rect gr = { r.x - g, r.y - g, r.w + g * 2, r.h + g * 2 };
+		if (gt) ui_image_alpha(screen, gt, gr.w, gr.h, "stretch", &gr, (Uint8) (255 * pulse));
 		base = ui_accent_color(AC_SEL_MID);
 	} else if (state == KEY_LIT) {
 		base = ui_accent_color(AC_LIT_MID);

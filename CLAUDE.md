@@ -539,7 +539,9 @@ There is no release workflow: a release is made by hand.
   from GBA DS and mostly system-agnostic. Buttons (`ui_key`) are glass
   since Dec 7, 2026 (the owner: the bevelled keys looked dated): a
   capsule, or a card with round corners when tall (`ui_key_radius`),
-  each look and size made as a picture once (`key_glass`).
+  each look and size made as a picture once (`key_glass`); the selected
+  one's glow breathes (`key_glow`). The game list's buttons are a dock
+  at the bottom (`dockSel`: R2, or Down from the last row).
 - `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
   game list's hero art and logos from steamgriddb.com with the player's
   own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;
