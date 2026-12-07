@@ -3176,7 +3176,7 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 	if (!s) return NULL;
 	float rim = state == KEY_PANEL ? 2.0f : state == KEY_PLAIN && !light ? SDL_max(1.5f, h / 40.f) : SDL_max(1.2f, h / 60.f); /* (a panel's thin; a plain key's as the hint pill's) */
 	float band = SDL_min(h * 0.5f, 140.f) / h; /* (a panel's light along its top: a band, not half of it) */
-	bool sel = state != KEY_PLAIN && state != KEY_PANEL;
+	bool sel = state != KEY_PLAIN && state != KEY_PANEL && state != KEY_FLAT;
 	for (int y = 0; y < h; ++y) {
 		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
 		float fy = (y + 0.5f) / h;
@@ -3194,11 +3194,22 @@ static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color
 			p[0] = p[1] = p[2] = p[3] = 0;
 			if (cover <= 0) continue;
 			float edge = SDL_clamp(rim + 0.5f - in, 0.f, 1.f);
-			if (state == KEY_PANEL) {
+			if (state == KEY_FLAT) {
+				/* a plain key on a panel: as the hint pill's glass, no rim (as
+				 * the panel's rows, which have none) */
+				if (light) {
+					glass_over(p, 40, 44, 60, 0.07f);
+					if (fy < 0.45f) glass_over(p, 255, 255, 255, 0.35f * (1 - fy / 0.45f));
+				} else {
+					glass_over(p, 255, 255, 255, 0.07f);
+					if (fy < 0.55f) glass_over(p, 255, 255, 255, 0.10f * (1 - fy / 0.55f));
+				}
+			} else if (state == KEY_PANEL) {
 				/* a panel as the hint pill: tinted glass with what's behind
 				 * showing, a soft light along its top, a thin bright rim */
-				if (light) glass_over(p, 250, 250, 253, 0.80f);
-				else glass_over(p, 22, 22, 30, 0.72f); /* (the owner: 58% let too much through) */
+				/* (solid: the owner chose it over see-through, Dec 7, 2026) */
+				if (light) glass_over(p, 250, 250, 253, 1.0f);
+				else glass_over(p, 22, 22, 30, 1.0f);
 				if (fy < band) glass_over(p, 255, 255, 255, (light ? 0.30f : 0.14f) * (1 - fy / band));
 				if (edge > 0) {
 					if (light) glass_over(p, 40, 44, 60, (0.14f + 0.10f * fy) * edge);
@@ -3264,8 +3275,26 @@ static SDL_Texture* const* key_glow(int w, int h, int rad, int g, SDL_Color c) {
 	return keyGlow[victim].tex;
 }
 
+/* the panels drawn this frame, per screen: a plain key on one is KEY_FLAT */
+#define PANELS_MAX 8
+static SDL_Rect panelRects[2][PANELS_MAX];
+static int nPanelRects[2];
+static uint64_t panelTick;
+
+static bool on_panel(int screen, SDL_Rect r) {
+	if (panelTick != ticks) return false;
+	int s = screen & 1;
+	for (int i = 0; i < nPanelRects[s]; ++i) {
+		SDL_Rect p = panelRects[s][i];
+		if (r.x >= p.x && r.y >= p.y && r.x + r.w <= p.x + p.w && r.y + r.h <= p.y + p.h) return true;
+	}
+	return false;
+}
+
 void ui_panel(int screen, SDL_Rect r, int radius) {
 	if (r.w <= 0 || r.h <= 0) return;
+	if (panelTick != ticks) nPanelRects[0] = nPanelRects[1] = 0, panelTick = ticks;
+	if (nPanelRects[screen & 1] < PANELS_MAX) panelRects[screen & 1][nPanelRects[screen & 1]++] = r;
 	inKey = true;
 	/* (rounder than asked: the owner, Dec 7, 2026, once the glass showed it) */
 	int rad = SDL_min(radius * 5 / 2, SDL_min(r.w, r.h) / 2);
@@ -3317,12 +3346,13 @@ void ui_key(int screen, SDL_Rect r, int radius, int state) {
 		base = ui_accent_color(AC_LIT_MID);
 	} else {
 		base = (SDL_Color) { 58, 59, 70, 255 };
+		if (on_panel(screen, r)) state = KEY_FLAT;
 	}
 	SDL_Texture* const* t = key_glass(r.w, r.h, rad, state, base);
 	if (t) ui_image(screen, t, r.w, r.h, "stretch", &r);
 	else ui_fill_round(screen, r, base, rad);
 	inKey = false;
-	key_add(screen, r, state == KEY_PLAIN);
+	key_add(screen, r, state == KEY_PLAIN || state == KEY_FLAT);
 }
 
 /* ---------------------------------------------------------- text in Barlow

@@ -31,10 +31,14 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   just the rows with a faint line between them, the one selected filled;
   in a game's menu too (its settings pages, Cheats, Patches, Overlays), on
   a glass panel over the game. The selection skips greyed-out rows.
-  Settings and the other panels are glass too: a little of the game list
-  showing through, a light along the top, a bright rim, a soft shadow.
-- **The game list's buttons are a dock at the bottom** (the theme, list
-  or grid, Supported Games, Settings), with no bar behind them: R2 goes
+  Settings and the other panels are solid glass: a light along the top,
+  a bright rim, a soft shadow; their buttons without a rim.
+- **Help** (START on the game list) replaces Supported Games: a General
+  tab on using RetroDS, and the Supported Games tab, whose switch now says
+  what it does ("Also list single-screen games").
+- **The game list's buttons are a dock at the bottom** (the theme and
+  list or grid buttons, round, and one pill: SELECT Settings, START Help,
+  as the top screen's hints), with no bar behind them: R2 goes
   to it (on Settings), as does Down from the last row; Left and Right
   move along it, A presses, L2 (or Up, or B) goes back to the game you
   had selected. The button
