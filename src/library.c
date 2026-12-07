@@ -1484,10 +1484,9 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	int m = px * 6;
 	int headH = px * 18;
 	int gameH = headH * 3 / 2;
-	/* strips in the game list header's colour: one behind the logos, one
-	 * behind the button hints */
+	/* the logos along the top, on the background (no strip behind them
+	 * since Dec 7, 2026: the owner's ask) */
 	int topStrip = m * 2 + gameH;
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, topStrip }, C_HEADER);
 	int ourH = gameH * 4 / 5; /* (a little under the game's logo, centred on the strip) */
 	int ourW = draw_brand(scr, ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO, m, m + (gameH - ourH) / 2, ourH);
 

@@ -32,7 +32,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   to it (on Settings), as does Down from the last row; Left and Right
   move along it, A presses, L2 (or Up, or B) goes back to the game you
   had selected. The button
-  hints on the top screen are glass pills at the bottom right.
+  hints on the top screen are glass pills at the bottom right, and the
+  grey strips are gone from it.
 - **The version number** is no longer on the game list's top screen
   (Settings > System > Updates shows it). Off unless you
   turn it on; each game's art is downloaded once and kept.
