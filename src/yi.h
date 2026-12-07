@@ -15,7 +15,7 @@
 #define YI_FH 224
 #define YI_STAGES 72 /* 6 worlds x 12 slots (8 levels, the Extra, the Bonus, two the game marks itself) */
 #define YI_ITEMS 27
-#define YI_GLYPH_PLATES 15 /* the glyph run's pictures (YI-7) */
+#define YI_GLYPH_PLATES 16 /* the glyph run's pictures (YI-7) */
 #define YI_PANEL_H 112    /* a world panel's picture: the top of the map screen */
 
 /* the game (USA 1.0): the one place that says so */
@@ -70,8 +70,10 @@ bool yi_art_save(const char* path);
 /* YI-13: the title's logo, RGBA (malloc'd), from two runs on free core
  * copies; NULL if not made */
 uint8_t* yi_title_logo(const char* rom, int* w, int* h, volatile bool* cancel);
-/* the glyph plates: YI_GLYPH_PLATES pictures of YI_FH lines */
-bool yi_run_glyphs(Emu* e, uint32_t* out);
+/* the glyph plates: YI_GLYPH_PLATES pictures of YI_FH lines. chalk (may
+ * be NULL): called on the run's thread once the pictures yi_new_chalk
+ * needs are in out (YI-24: the second screen's "Loading . . ." meanwhile) */
+bool yi_run_glyphs(Emu* e, uint32_t* out, void (*chalk)(const uint32_t* out, void* ctx), void* ctx);
 /* the player's world panels: for each world the game has opened, its panel
  * with the levels' pictures and with their scores, YI_PANEL_H lines each,
  * world w's at out + (w * 2 + view) * YI_FW * YI_PANEL_H; *worlds: a bit a
@@ -84,6 +86,14 @@ typedef struct Yi Yi;
 /* glyphs: the glyph run's plates (copied); NULL if they don't check out */
 Yi* yi_new(const uint32_t* glyphs);
 void yi_free(Yi* y);
+/* YI-24: the chalk alone, from a run's first pictures (yi_run_glyphs'
+ * chalk callback); NULL if they don't check out. Only for yi_draw_loading */
+Yi* yi_new_chalk(const uint32_t* glyphs);
+/* "Loading . . ." in the game's chalk letters: its characters (spaces
+ * too), and the page with the first `shown` of them written, over the
+ * chalkboard (chalk) or black */
+int yi_loading_len(void);
+void yi_draw_loading(const Yi* y, bool chalk, int shown, int w, int h, uint32_t* px);
 /* the player's panels (from yi_run_panels), copied */
 void yi_set_panels(Yi* y, const uint32_t* panels, int worlds);
 bool yi_has_panels(const Yi* y);

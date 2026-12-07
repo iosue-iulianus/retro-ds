@@ -37,6 +37,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   game; the ROM file and your save are untouched.
 - Everything is drawn from the game's own art. Taps press the game's own
   buttons, so the second screen never writes to the game's memory.
+- The first time it starts, Yoshi's Island takes a few seconds to prepare
+  its screens from the game itself; meanwhile the second screen writes
+  "Loading . . ." on the chalkboard in the game's own letters.
 - **Help > Supported Games** lists it.
 
 **A new look for the menus and the game list.**

@@ -180,7 +180,7 @@ static void yi_cmd(Emu* a, const char* romPath, const char* sub, const char* s2,
 		Emu e = { 0 };
 		out_path(path, sizeof path, "yi-art", ".srm");
 		double t0 = now_ms();
-		bool ok = g && yi_art_save(path) && emu_open(&e, romPath, path, false) && yi_run_glyphs(&e, g);
+		bool ok = g && yi_art_save(path) && emu_open(&e, romPath, path, false) && yi_run_glyphs(&e, g, NULL, NULL);
 		emu_close(&e);
 		printf("yi art: glyphs %s in %.0f ms\n", ok ? "made" : "NOT made", now_ms() - t0);
 		if (!ok) return;

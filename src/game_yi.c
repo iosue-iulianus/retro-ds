@@ -30,6 +30,9 @@
 
 bool yiOn;                /* the game is Yoshi's Island */
 static Yi* yi;            /* the pieces, once the glyph sheet is made */
+static Yi* chalkYi;       /* YI-24: the chalk alone, from the run's first pictures, till then */
+static uint32_t* doneChalk; /* the run's first pictures, for the game's thread to take */
+static int loadTick;      /* YI-24: frames of "Loading . . ." so far */
 static char rom_[1024], glyphPath[1100], panelPath[1100], recordPath[1100], tmpDir[1100];
 
 static YiState st;
@@ -229,6 +232,19 @@ static void world_drawn(int w, void* ctx) {
 	pthread_mutex_unlock(&lock);
 }
 
+/* YI-24: the run's first pictures (the messages: the chalkboard and the
+ * letters), on the run's thread: a copy for the game's thread */
+static void chalk_ready(const uint32_t* out, void* ctx) {
+	(void) ctx;
+	size_t n = (size_t) YI_FW * YI_FH * YI_GLYPH_PLATES;
+	uint32_t* c = malloc(n * 4);
+	if (!c) return;
+	memcpy(c, out, n * 4);
+	pthread_mutex_lock(&lock);
+	free(doneChalk);
+	doneChalk = c;
+	pthread_mutex_unlock(&lock);
+}
 static void* work(void* arg) {
 	(void) arg;
 	setpriority(PRIO_PROCESS, (id_t) syscall(SYS_gettid), 19);
@@ -251,7 +267,7 @@ static void* work(void* arg) {
 			Emu e = { 0 };
 			Uint64 t0 = SDL_GetTicks64();
 			bool opened = g && yi_art_save(save) && emu_open(&e, rom_, save, false), ok = opened;
-			if (ok) e.cancel = &cancel, ok = yi_run_glyphs(&e, g);
+			if (ok) e.cancel = &cancel, ok = yi_run_glyphs(&e, g, chalk_ready, NULL);
 			if (opened) emu_close(&e);
 			remove(save);
 			fprintf(stderr, "Yoshi's Island: the glyph sheet %s in %.1f s\n", ok ? "made" : "NOT made", (SDL_GetTicks64() - t0) / 1000.0);
@@ -383,11 +399,14 @@ void yi_close(void) {
 	free(wantState), wantState = NULL;
 	panelsWanted = false;
 	free(doneGlyphs), doneGlyphs = NULL;
+	free(doneChalk), doneChalk = NULL;
 	free(donePanels), donePanels = NULL;
 	free(lastPanels), lastPanels = NULL, lastWorlds = 0;
 	wantGlyphs = wantPanels = panelsBusy = glyphsFailed = false;
 	yi_free(yi);
 	yi = NULL;
+	yi_free(chalkYi);
+	chalkYi = NULL;
 	ui_free_image(pageTex);
 	ui_free_image(coverTex);
 	ui_free_image(liveTex);
@@ -426,8 +445,16 @@ static int other_screen(void) {
 	return nScreens == 2 ? 1 - game_screen() : 0;
 }
 
+/* YI-24: the art still being made, its chalk there: "Loading . . ." where a page would be */
+static bool loading(void) {
+	if (!yiOn || !pagePx || nScreens != 2 || !(st.level || st.map)) return false;
+	if (!yi) return chalkYi != NULL;
+	/* (and on the map while the player's panels are first drawn: the page needs them) */
+	return st.map && !yi_has_panels(yi) && (panelsBusy || panelsWanted);
+}
 bool yi_shown(void) {
 	if (yiOn && yi && pagePx && nScreens == 2 && topMode == TOP_KID) return true;
+	if (loading()) return topMode != TOP_LOGO && topMode != TOP_KID;
 	return yiOn && yi && pagePx && nScreens == 2 && topMode != TOP_LOGO && (st.level || (st.map && yi_has_panels(yi)));
 }
 
@@ -589,7 +616,7 @@ static void item_tick(void) {
 }
 
 bool yi_pause_cover(void) {
-	return yi_shown() && pageLevel && yi_pause_screen(&st);
+	return yi && yi_shown() && pageLevel && yi_pause_screen(&st);
 }
 
 /* YI-18: a sound the player turned off: the game's code changed where it
@@ -754,7 +781,17 @@ void yi_tick(void) {
 	if (!codesOn) game_cheats_apply(); /* (YI-18: once the game is up) */
 	/* what the thread made */
 	pthread_mutex_lock(&lock);
+	if (doneChalk) {
+		if (!yi) {
+			yi_free(chalkYi);
+			chalkYi = yi_new_chalk(doneChalk);
+			loadTick = 0, pageHash = 0;
+		}
+		free(doneChalk), doneChalk = NULL;
+	}
 	if (doneGlyphs) {
+		yi_free(chalkYi);
+		chalkYi = NULL;
 		yi_free(yi);
 		yi = yi_new(doneGlyphs);
 		free(doneGlyphs), doneGlyphs = NULL;
@@ -985,7 +1022,7 @@ void yi_tick(void) {
 	/* YI-14: the game's panel animating: its picture, live, on the top screen's */
 	liveOn = (st.mode == 0x24 || st.mode == 0x26 || st.mode == 0x28) && emu.fb && emu.w == YI_FW && emu.h >= YI_FH;
 	if (liveOn) yi_live_panel(emu.fb, emu.w, view.chalk, livePx), liveDirty = true;
-	if (!yi || nScreens != 2) return;
+	if ((!yi && !chalkYi) || nScreens != 2) return;
 	SDL_Rect r = screens[other_screen()].rect;
 	if (r.w != pageW || r.h != pageH || !pagePx) {
 		free(pagePx);
@@ -995,6 +1032,22 @@ void yi_tick(void) {
 		pageHash = 0;
 	}
 	if (!pagePx || !(st.level || st.map)) return;
+	if (loading()) {
+		/* YI-24: "Loading . . ." written a character at a time, as the game
+		 * writes its messages (but slower: a chalk stroke's pace), held,
+		 * rubbed out, and again */
+		const int per = 8, hold = 90, gap = 20, n = yi_loading_len();
+		int t = loadTick++ % (n * per + hold + gap);
+		int shown = t < n * per ? t / per + 1 : t < n * per + hold ? n : 0;
+		uint32_t h = fnv(2166136261u, &shown, sizeof shown) ^ (uint32_t) view.chalk ^ 0x51ED270Bu;
+		if (h == pageHash) return;
+		pageHash = h;
+		pageLevel = st.level;
+		memset(&hits, 0, sizeof hits);
+		yi_draw_loading(yi ? yi : chalkYi, view.chalk, shown, pageW, pageH, pagePx);
+		pageDirty = true;
+		return;
+	}
 	uint32_t h = fnv(2166136261u, &view, sizeof view);
 	h = fnv(h, &st, sizeof st);
 	h = fnv(h, &file, sizeof file);

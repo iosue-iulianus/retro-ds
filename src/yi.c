@@ -99,7 +99,11 @@ static void tap(Emu* e, uint32_t k) {
 static bool wait_shot(Emu* e, int n, uint32_t* out, int lines) {
 	wait(e, n - 1);
 	emu_frame(e, 0);
-	if (emu_cancelled(e) || e->w != YI_FW || e->h < lines || !e->fb) return false;
+	if (emu_cancelled(e)) return false;
+	if (e->w != YI_FW || e->h < lines || !e->fb) {
+		fprintf(stderr, "Yoshi's Island: a picture wasn't the game's (%dx%d)\n", e->w, e->h);
+		return false;
+	}
 	for (int y = 0; y < lines; ++y) memcpy(out + y * YI_FW, e->fb + y * e->w, YI_FW * 4);
 	return true;
 }
@@ -110,22 +114,58 @@ static void poke16(Emu* e, uint32_t a, int v) {
 static int mode_of(Emu* e) {
 	return emu_read16(e, 0x7E0118) & 0xFF;
 }
-/* from power on to the map: past "Nintendo presents", the title, the file
- * menu (file f: the menu starts on the file the save says was played last,
- * $707E7C, so the hidden copy's save is told it's f) */
+static int bright_of(Emu* e) {
+	uint8_t b = emu_read8(e, 0x7E0200);
+	return (b & 0x80) ? 0 : b & 0x0F;
+}
+/* frames till the game is where cond says, at most max: the runs wait on
+ * the game, not the clock (Dec 7, 2026: the fixed waits were most of a
+ * 34 s run on the Duo) */
+static bool until(Emu* e, bool (*cond)(Emu*), int max) {
+	for (int i = 0; i < max; ++i) {
+		if (emu_cancelled(e)) return false;
+		if (cond(e)) return true;
+		emu_frame_blind(e, 0);
+	}
+	return !emu_cancelled(e) && cond(e);
+}
+/* a run's step that didn't come (logged: which, and where the game was) */
+static bool stopped(Emu* e, const char* what) {
+	if (!emu_cancelled(e))
+		fprintf(stderr, "Yoshi's Island: the art run stopped waiting for %s (mode %02X, pause %02X, message %02X)\n", what, mode_of(e),
+		        emu_read8(e, 0x7E0B0F), emu_read8(e, 0x7E0D0F));
+	return false;
+}
+static bool at_title(Emu* e) { return mode_of(e) == 0x07 && bright_of(e) == 15; }
+static bool at_files(Emu* e) { return mode_of(e) == 0x0A && bright_of(e) == 15; }
+static bool left_files(Emu* e) { return mode_of(e) != 0x0A; }
+static bool on_map(Emu* e) { return mode_of(e) == 0x22; }
+static bool in_level(Emu* e) { return mode_of(e) == 0x0F && bright_of(e) == 15; }
+/* from power on to the map: past "Nintendo presents", the title (mode
+ * $07), the file menu ($0A; file f: the menu starts on the file the save
+ * says was played last, $707E7C, so the hidden copy's save is told it's
+ * f), each press once the game shows its screen, A again if it isn't taken */
 static bool to_map(Emu* e, int f) {
 	size_t sn = 0;
 	uint8_t* sr = emu_memory(e, EMU_MEM_SRAM, &sn);
 	if (!sr || sn < 0x8000) return false;
 	sr[0x7E7C] = (uint8_t) f, sr[0x7E7D] = 0;
-	wait(e, 400);
+	if (!until(e, at_title, 900)) return stopped(e, "the title");
+	wait(e, 20);
 	tap(e, K_START);
-	wait(e, 200);
+	if (!until(e, at_files, 600)) return stopped(e, "the file menu");
+	wait(e, 20);
 	tap(e, K_START);
-	wait(e, 200);
-	tap(e, K_A);
-	wait(e, 700);
-	return !emu_cancelled(e) && mode_of(e) == 0x22;
+	wait(e, 40);
+	bool left = false;
+	for (int i = 0; i < 4 && !left; ++i) {
+		tap(e, K_A);
+		left = until(e, left_files, 60);
+	}
+	if (!left) return stopped(e, "the file chosen");
+	if (!until(e, on_map, 900)) return stopped(e, "the map");
+	wait(e, 20);
+	return !emu_cancelled(e) && (mode_of(e) == 0x22 || stopped(e, "the map, settled"));
 }
 
 /* the art run's battery RAM (32 KB) */
@@ -244,84 +284,114 @@ static const int PAUSES[7][8] = {
 	{ 59, 4, 1, 0, 0, 0, 0, 0 },
 	{ 90, 4, 1, 0, 0, 0, 0, 0 },
 };
-enum { PL_P1, PL_P2, PL_P3, PL_P4, PL_P5, PL_P6, PL_P7, PL_MSG, PL_SCORE, PL_HAND0, PL_HAND7, PL_MSG2, PL_X1, PL_X2, PL_X3 };
+enum { PL_P1, PL_P2, PL_P3, PL_P4, PL_P5, PL_P6, PL_P7, PL_MSG, PL_SCORE, PL_HAND0, PL_HAND7, PL_MSG2, PL_X1, PL_X2, PL_X3, PL_MSG3 };
 
-bool yi_run_glyphs(Emu* e, uint32_t* out) {
-	const size_t plate = (size_t) YI_FW * YI_FH;
-	if (!to_map(e, 0)) return false;
-	/* the game's hand (YI-3): the map with the cursor on 1-1, then on 1-8
-	 * (each once the hand has got there: it travels) */
-	poke16(e, 0x7E1112, 0);
-	if (!wait_shot(e, 60, out + PL_HAND0 * plate, YI_FH)) return false;
-	poke16(e, 0x7E1112, 7);
-	if (!wait_shot(e, 60, out + PL_HAND7 * plate, YI_FH)) return false;
-	/* the SCORE view (a 100 board): the cursor on SCORE ($1112 = 10), A
-	 * (once the hand has got there: it travels, and A isn't taken till it has) */
-	poke16(e, 0x7E1112, 10);
-	wait(e, 60);
-	tap(e, K_A);
-	if (!wait_shot(e, 200, out + PL_SCORE * plate, YI_FH)) return false;
-	tap(e, K_A);
-	wait(e, 200);
-	/* into 1-5 (the cursor on it), every tutorial message marked seen */
+/* the pause screen with v's numbers (PAUSES), into out */
+static bool pause_plate(Emu* e, const int* v, uint32_t* out) {
+	poke16(e, 0x7E03B6, v[0]);
+	poke16(e, 0x7E03B4, v[1]);
+	poke16(e, 0x7E03B8, v[2]);
+	poke16(e, 0x7E0379, v[3]);
+	poke16(e, 0x7E037B, v[4]);
+	for (int i = 0; i < 3; ++i) emu_write8(e, 0x7E0357 + (uint32_t) i, (uint8_t) v[5 + i]);
+	wait(e, 2);
+	tap(e, K_START);
+	if (!wait_shot(e, 120, out, YI_FH)) return false;
+	tap(e, K_START);
+	wait(e, 80);
+	return !emu_cancelled(e);
+}
+/* from the map into 1-5 (the cursor on it), every tutorial message marked seen */
+static bool into_level(Emu* e) {
 	poke16(e, 0x7E1112, 4);
 	wait(e, 20);
 	tap(e, K_A);
-	wait(e, 600);
+	if (!until(e, in_level, 900)) return stopped(e, "1-5");
+	wait(e, 10);
 	poke16(e, 0x7E0372, 0xFFFF);
-	for (int k = 0; k < 7; ++k) {
-		const int* v = PAUSES[k];
-		poke16(e, 0x7E03B6, v[0]);
-		poke16(e, 0x7E03B4, v[1]);
-		poke16(e, 0x7E03B8, v[2]);
-		poke16(e, 0x7E0379, v[3]);
-		poke16(e, 0x7E037B, v[4]);
-		for (int i = 0; i < 3; ++i) emu_write8(e, 0x7E0357 + (uint32_t) i, (uint8_t) v[5 + i]);
-		wait(e, 2);
-		tap(e, K_START);
-		if (!wait_shot(e, 120, out + (size_t) k * plate, YI_FH)) return false;
-		tap(e, K_START);
-		wait(e, 80);
-	}
-	/* the tutorial message "If baby Mario falls off Yoshi's back..." ($25):
-	 * its number in $704070 (the Super FX's RAM, the save's), the box's state on */
+	return !emu_cancelled(e);
+}
+/* message m on the screen ($704070: its number, in the Super FX's RAM, the
+ * save's; the box's state on), shot once the game has written it out */
+static bool msg_plate(Emu* e, int m, uint32_t* out) {
 	size_t sn = 0;
 	uint8_t* sr = emu_memory(e, EMU_MEM_SRAM, &sn);
 	if (!sr || sn < 0x8000) return false;
-	sr[0x4070] = 0x25, sr[0x4071] = 0;
+	sr[0x4070] = (uint8_t) m, sr[0x4071] = 0;
 	poke16(e, 0x7E0D0F, 1);
-	if (!wait_shot(e, 120, out + PL_MSG * plate, YI_FH)) return false;
-	/* and "Grab baby Mario! Jump or even use..." ($2C, its first page: the
-	 * p and the ! of YI-22's Tap!), once that one's closed */
-	tap(e, K_A);
-	wait(e, 90);
-	sr[0x4070] = 0x2C, sr[0x4071] = 0;
-	poke16(e, 0x7E0D0F, 1);
-	if (!wait_shot(e, 120, out + PL_MSG2 * plate, YI_FH)) return false;
-	/* (its pages closed: the game won't pause with a message up) */
+	return wait_shot(e, 120, out, YI_FH);
+}
+/* a message closed, page by page (A once each is written out: 90 frames) */
+static bool close_msg(Emu* e) {
 	for (int i = 0; i < 8 && emu_read8(e, 0x7E0D0F); ++i) {
 		tap(e, K_A);
 		wait(e, 90);
 	}
-	if (emu_read8(e, 0x7E0D0F)) return false;
+	if (emu_read8(e, 0x7E0D0F)) return stopped(e, "a message closed");
+	wait(e, 10);
+	return !emu_cancelled(e);
+}
+
+bool yi_run_glyphs(Emu* e, uint32_t* out, void (*chalk)(const uint32_t* out, void* ctx), void* ctx) {
+	const size_t plate = (size_t) YI_FW * YI_FH;
+	if (!to_map(e, 0)) return false;
+	/* (a state on the map: back there for the hand and the SCORE view at the end) */
+	size_t n = emu_state_size(e);
+	void* onMap = n ? malloc(n) : NULL;
+	bool ok = onMap && emu_state_save(e, onMap);
+	if (!ok) fprintf(stderr, "Yoshi's Island: the art run couldn't take a state on the map\n");
+	/* first the chalk (YI-24: the second screen's "Loading . . ." while the
+	 * rest is made): into 1-5, the tutorial message "If baby Mario falls off
+	 * Yoshi's back..." ($25: the chalkboard, its frame, most letters) and
+	 * "There are very dangerous Donut Lifts..." ($0A: the L), the first
+	 * left as the game leaves it for the next (A, then the next over it) */
+	ok = ok && into_level(e) && msg_plate(e, 0x25, out + PL_MSG * plate);
+	if (ok) tap(e, K_A), wait(e, 90);
+	ok = ok && msg_plate(e, 0x0A, out + PL_MSG3 * plate);
+	if (ok && chalk) chalk(out, ctx);
+	/* "Grab baby Mario! Jump or even use..." ($2C, its first page: the p and
+	 * the ! of YI-22's Tap!), then its pages closed: the game won't pause
+	 * with a message up */
+	if (ok) tap(e, K_A), wait(e, 90);
+	ok = ok && msg_plate(e, 0x2C, out + PL_MSG2 * plate) && close_msg(e);
+	for (int k = 0; ok && k < 7; ++k) ok = pause_plate(e, PAUSES[k], out + (size_t) k * plate);
 	/* the items crossed out, as the game draws them where it has items off
 	 * ($0B48: other pictures of them uploaded as it pauses; YI-23): 1 to 9
 	 * in one pause, three at a time, the game's window moved on with RIGHT
 	 * (two presses to the third box, then one a step: 1-3, 4-6, 7-9) */
-	for (int i = 0; i < YI_ITEMS; ++i) emu_write8(e, 0x7E0357 + (uint32_t) i, (uint8_t) (i < 9 ? i + 1 : 0));
-	emu_write8(e, 0x7E0B48, 1);
-	wait(e, 2);
-	tap(e, K_START);
-	for (int k = 0; k < 3; ++k) {
-		if (k) {
-			for (int r = 0; r < (k == 1 ? 5 : 3); ++r) tap(e, K_RIGHT);
-			if (emu_read8(e, 0x7E0CF5) != 3 * k) return false;
+	if (ok) {
+		for (int i = 0; i < YI_ITEMS; ++i) emu_write8(e, 0x7E0357 + (uint32_t) i, (uint8_t) (i < 9 ? i + 1 : 0));
+		emu_write8(e, 0x7E0B48, 1);
+		wait(e, 2);
+		tap(e, K_START);
+		for (int k = 0; ok && k < 3; ++k) {
+			if (k) {
+				for (int r = 0; r < (k == 1 ? 5 : 3); ++r) tap(e, K_RIGHT);
+				if (emu_read8(e, 0x7E0CF5) != 3 * k) ok = stopped(e, "the items' window");
+			}
+			ok = ok && wait_shot(e, k ? 30 : 120, out + (size_t) (PL_X1 + k) * plate, YI_FH);
 		}
-		if (!wait_shot(e, k ? 30 : 120, out + (size_t) (PL_X1 + k) * plate, YI_FH)) return false;
+		tap(e, K_START);
+		wait(e, 80);
 	}
-	tap(e, K_START);
-	wait(e, 80);
-	emu_write8(e, 0x7E0B48, 0);
+	/* back on the map: the game's hand (YI-3) with the cursor on 1-1, then
+	 * on 1-8 (each once the hand has got there: it travels); the SCORE view
+	 * (a 100 board): the cursor on SCORE ($1112 = 10), A (once the hand has
+	 * got there, and A isn't taken till it has) */
+	ok = ok && emu_state_load(e, onMap) && (wait(e, 2), mode_of(e) == 0x22 || stopped(e, "the map, from its state"));
+	free(onMap);
+	if (!ok) return false;
+	poke16(e, 0x7E1112, 0);
+	if (!wait_shot(e, 60, out + PL_HAND0 * plate, YI_FH)) return false;
+	poke16(e, 0x7E1112, 7);
+	if (!wait_shot(e, 60, out + PL_HAND7 * plate, YI_FH)) return false;
+	poke16(e, 0x7E1112, 10);
+	wait(e, 60);
+	tap(e, K_A);
+	/* (the 100 boards flash: shot on a frame with 1-1's in the boards' green) */
+	if (!wait_shot(e, 200, out + PL_SCORE * plate, YI_FH)) return false;
+	for (int i = 0; i < 64 && (out[PL_SCORE * plate + 40 * YI_FW + 36] & 0xFFFFFF) != 0x42A508; ++i)
+		if (!wait_shot(e, 1, out + PL_SCORE * plate, YI_FH)) return false;
 	return true;
 }
 
@@ -408,6 +478,7 @@ struct Yi {
 	uint32_t* panels; /* the player's (12 pictures) */
 	int worlds;
 	uint32_t chalk, board;
+	int msgDx[3], msgDy[3]; /* each message picture's box from where the first run found it (MSG_LEFT, MSG_TOP) */
 };
 
 static const uint32_t* plate(const Yi* y, int k) {
@@ -415,6 +486,38 @@ static const uint32_t* plate(const Yi* y, int k) {
 }
 static uint32_t px_at(const Yi* y, int k, int x, int yy) {
 	return plate(y, k)[yy * YI_FW + x];
+}
+/* The message pictures (PL_MSG, PL_MSG2, PL_MSG3): the game puts its box
+ * above or below Yoshi, so where it is depends on where the run found him.
+ * Places on them are written where the first runs found it (the chalk's
+ * top left at MSG_LEFT, MSG_TOP) and moved to where it is (msg_find) */
+#define MSG_LEFT 61
+#define MSG_TOP 23
+static int msg_slot(int pl) {
+	return pl == PL_MSG2 ? 1 : pl == PL_MSG3 ? 2 : 0;
+}
+static int msg_dx(const Yi* y, int pl) {
+	return y->msgDx[msg_slot(pl)];
+}
+static int msg_dy(const Yi* y, int pl) {
+	return y->msgDy[msg_slot(pl)];
+}
+/* the box's chalk: its top down column 100 (inside the box wherever the
+ * game puts it), its left along a row 10 below */
+static bool msg_find(Yi* y, int pl) {
+	const uint32_t* m = plate(y, pl);
+	const uint32_t chalk = 0xFF4A6329u; /* (41, 99, 74) */
+	int top = -1, left = -1;
+	for (int yy = 0; yy < YI_FH - 10 && top < 0; ++yy)
+		if (m[yy * YI_FW + 100] == chalk) top = yy;
+	for (int x = 0; top >= 0 && x < YI_FW && left < 0; ++x)
+		if (m[(top + 10) * YI_FW + x] == chalk) left = x;
+	if (top < 0 || left < 0 || abs(left - MSG_LEFT) > 40 || abs(top - MSG_TOP) > 60) {
+		fprintf(stderr, "Yoshi's Island: message picture %d's box not found\n", msg_slot(pl));
+		return false;
+	}
+	y->msgDx[msg_slot(pl)] = left - MSG_LEFT, y->msgDy[msg_slot(pl)] = top - MSG_TOP;
+	return true;
 }
 #define RGB(r, g, b) (0xFF000000u | (uint32_t) (b) << 16 | (uint32_t) (g) << 8 | (uint32_t) (r))
 #define BLACK 0xFF000000u
@@ -526,8 +629,9 @@ static void background(const Yi* y, Canvas* c, bool chalk) {
 	for (int i = 0; i < c->w * c->h; ++i) c->px[i] = y->chalk;
 	int k = c->h >= 720 ? c->h / 360 : 1, t = 8 * k;
 	const uint32_t* m = plate(y, PL_MSG);
+	int fx0 = FRAME_X + msg_dx(y, PL_MSG), fy0 = FRAME_Y + msg_dy(y, PL_MSG);
 	/* the corner, a top piece, a side piece; mirrored for the other sides */
-	Pic corner = crop(m, YI_FW, FRAME_X, FRAME_Y, 8, 8), top = crop(m, YI_FW, FRAME_X + 8, FRAME_Y, 8, 8), side = crop(m, YI_FW, FRAME_X, FRAME_Y + 8, 8, 8);
+	Pic corner = crop(m, YI_FW, fx0, fy0, 8, 8), top = crop(m, YI_FW, fx0 + 8, fy0, 8, 8), side = crop(m, YI_FW, fx0, fy0 + 8, 8, 8);
 	Pic f = pic_new(8, 8);
 	for (int pass = 0; pass < 4 && f.px; ++pass) {
 		bool fx = pass & 1, fy = pass & 2;
@@ -594,7 +698,7 @@ static void plate_word(const Yi* y, Pic* p, int cx, int cy, int pw, const int (*
 	for (int k = 0; k < n; ++k) {
 		for (int j = 0; j < 9; ++j)
 			for (int i = 0; i < letters[k][2]; ++i) {
-				uint32_t v = m[(letters[k][1] + j) * YI_FW + letters[k][0] + i];
+				uint32_t v = m[(letters[k][1] + msg_dy(y, PL_MSG) + j) * YI_FW + letters[k][0] + msg_dx(y, PL_MSG) + i];
 				if (v != y->chalk) p->px[(y0 + 7 + j) * YI_FW + x + i] = v;
 			}
 		x += letters[k][2] + 1;
@@ -792,7 +896,7 @@ Yi* yi_new(const uint32_t* glyphs) {
 		return NULL;
 	}
 	memcpy(y->plates, glyphs, n * 4);
-	if (!glyphs_check(y)) {
+	if (!msg_find(y, PL_MSG) || !msg_find(y, PL_MSG2) || !msg_find(y, PL_MSG3) || !glyphs_check(y)) {
 		yi_free(y);
 		return NULL;
 	}
@@ -872,11 +976,73 @@ void yi_tap_word(const Yi* y, uint32_t* out, int* w, int* h) {
 		uint32_t bg = m[60 * YI_FW + 100];
 		for (int j = 0; j < 12; ++j)
 			for (int q = 0; q < TAP[i][3]; ++q) {
-				uint32_t c2 = m[(TAP[i][2] + j) * YI_FW + TAP[i][1] + q];
+				uint32_t c2 = m[(TAP[i][2] + msg_dy(y, TAP[i][0]) + j) * YI_FW + TAP[i][1] + msg_dx(y, TAP[i][0]) + q];
 				if (c2 != bg) out[j * tw + x + q] = c2;
 			}
 		x += TAP[i][3] + 1;
 	}
+}
+
+/* ---- YI-24: "Loading . . ." in the game's chalk while the rest of the
+ * art is made. The L from "Lifts" ($0A), the o, a and d from "Mario" and
+ * "Countdown", the i, n, g and the full stop from "begin." ($25); a space
+ * is 4 of the font's pixels, the dots spaced as the game spaces its own
+ * ". . ." ($23); each 12 rows from its line's top (the g's tail in) */
+static const int LOADING[][4] = {
+	{ PL_MSG3, 70, 66, 6 }, { PL_MSG, 149, 34, 7 }, { PL_MSG, 168, 34, 7 }, { PL_MSG, 137, 66, 7 }, { PL_MSG, 155, 82, 3 },
+	{ PL_MSG, 159, 82, 7 }, { PL_MSG, 147, 82, 7 }, { -1, 0, 0, 3 }, { PL_MSG, 167, 82, 2 }, { -1, 0, 0, 3 },
+	{ PL_MSG, 167, 82, 2 }, { -1, 0, 0, 3 }, { PL_MSG, 167, 82, 2 },
+};
+#define LOADING_N ((int) (sizeof LOADING / sizeof LOADING[0]))
+
+Yi* yi_new_chalk(const uint32_t* glyphs) {
+	Yi* y = calloc(1, sizeof *y);
+	size_t n = (size_t) YI_FW * YI_FH * YI_GLYPH_PLATES;
+	if (!y || !(y->plates = calloc(n, 4))) {
+		free(y);
+		return NULL;
+	}
+	size_t np = (size_t) YI_FW * YI_FH;
+	memcpy(y->plates + PL_MSG * np, glyphs + PL_MSG * np, np * 4);
+	memcpy(y->plates + PL_MSG3 * np, glyphs + PL_MSG3 * np, np * 4);
+	if (!msg_find(y, PL_MSG) || !msg_find(y, PL_MSG3)) {
+		yi_free(y);
+		return NULL;
+	}
+	y->chalk = px_at(y, PL_MSG, 100, 60);
+	return y;
+}
+
+int yi_loading_len(void) {
+	return LOADING_N;
+}
+
+void yi_draw_loading(const Yi* y, bool chalk, int shown, int w, int h, uint32_t* px) {
+	Canvas c = { px, w, h };
+	background(y, &c, chalk);
+	int tw = -1;
+	for (int i = 0; i < LOADING_N; ++i) tw += LOADING[i][3] + 1;
+	Pic word = pic_new(tw, 12);
+	int x = 0;
+	for (int i = 0; word.px && i < LOADING_N && i < shown; ++i) {
+		int pl = LOADING[i][0];
+		if (pl >= 0) {
+			const uint32_t* m = plate(y, pl);
+			int sx = LOADING[i][1] + msg_dx(y, pl), sy = LOADING[i][2] + msg_dy(y, pl);
+			for (int j = 0; j < 12; ++j)
+				for (int q = 0; q < LOADING[i][3]; ++q) {
+					uint32_t v = m[(sy + j) * YI_FW + sx + q];
+					if (v != y->chalk) word.px[j * tw + x + q] = v;
+				}
+		}
+		x += LOADING[i][3] + 1;
+	}
+	/* (as big as fits in half the screen's width, a whole scale) */
+	int k = w / 2 / tw;
+	if (k > h / 4 / 12) k = h / 4 / 12;
+	if (k < 1) k = 1;
+	put(&c, &word, (w - tw * k) / 2, (h - 12 * k) / 2, k);
+	pic_free(&word);
 }
 
 void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiRun* runs, const YiView* v, int w, int h,
