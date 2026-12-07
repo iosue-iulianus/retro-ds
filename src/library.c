@@ -999,6 +999,11 @@ static void draw_shaded(int scr, const ArtPic* p, SDL_Rect a, int drop, Uint8 al
 #define ART_WAIT_MS 400 /* (how long the old stays for a new one still being decoded) */
 static float heroA, logoA, thumbA, heroOldA, logoOldA, thumbOldA;
 static char captionOld[120];
+/* where the shown logo and hero were drawn, kept for the old ones' fade:
+ * the next game's own look (its logo's place and size, Fill or Banner)
+ * isn't the old one's */
+static SDL_Rect logoShownRect, logoOldRect;
+static bool heroShownBanner, heroOldBanner;
 static float noStateOldA; /* (the old game had no save state: its "no save state yet!") */
 static bool artShown;      /* the art screen was drawn last */
 static int artShownSel = -1;
@@ -1045,6 +1050,7 @@ static void art_stash(void) {
 		}
 		thumbOldA = thumbA;
 	}
+	logoOldRect = logoShownRect, heroOldBanner = heroShownBanner;
 	heroA = logoA = thumbA = 0;
 	artFor = -2;
 	artSwitchAt = SDL_GetTicks();
@@ -1333,7 +1339,8 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 	SDL_Rect clip = { area.x + r.x, area.y + r.y, area.w, area.h }; /* (ui_clip's are the window's) */
 	ui_clip(scr, &clip);
-	if (art_ready(&heroOld)) draw_hero(scr, &heroOld, banner, area, px, alpha_of(heroOldA));
+	if (art_ready(&heroOld)) draw_hero(scr, &heroOld, heroOldBanner, area, px, alpha_of(heroOldA));
+	heroShownBanner = banner;
 	if (heroNew) draw_hero(scr, &heroPic, banner, area, px, alpha_of(heroA));
 	/* (the lower part darker, for the logo and the picture's caption) */
 	if (!banner) draw_fade(scr, fadeTex[1], (SDL_Rect) { 0, area.h * 11 / 20, area.w, area.h - area.h * 11 / 20 }, 255);
@@ -1386,7 +1393,9 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	for (int pass = 0; pass < 2; ++pass) {
 		const ArtPic* p = pass ? lp : (art_ready(&logoOld) ? &logoOld : NULL);
 		if (!p) continue;
-		SDL_Rect a = logo_rect(cfg, p->w, p->h, &lg);
+		/* (the old logo where it was; the new one where its game puts it) */
+		SDL_Rect a = pass ? logo_rect(cfg, p->w, p->h, &lg) : logoOldRect;
+		if (pass) logoShownRect = a;
 		if (cfg->sgdbBounce) {
 			/* a slow, gentle bob (steamgriddb_bounce): a few pixels up and down
 			 * every 3.2 seconds, its shadow with it */
@@ -1739,10 +1748,10 @@ static void tiles_for(int n) {
  * Games and Settings at the right. */
 /* The dock along the bottom: the theme and the list / grid buttons at the
  * left, round; at the right one glass pill as the top screen's hints,
- * "SELECT Settings  START Help" (the owner, Dec 7, 2026). R2 (or Down from
+ * "SELECT Help  START Settings" (the owner, Dec 7, 2026). R2 (or Down from
  * the last row) moves to it, dockSel the one chosen (-1: the list has it) */
 static int dockSel = -1;
-enum { DOCK_THEME, DOCK_VIEW, DOCK_SETTINGS, DOCK_HELP, DOCK_N };
+enum { DOCK_THEME, DOCK_VIEW, DOCK_HELP, DOCK_SETTINGS, DOCK_N };
 #define DOCK_PILL 15 /* the pill's height in ui_px units: the top screen's hint pill's */
 
 static int dock_h(int scr) {
@@ -1765,11 +1774,11 @@ static int draw_prompt(int scr, int x, int cy, int d, const char* word, bool dra
 	return w;
 }
 
-/* the pill and its two parts: [0] Settings (SELECT), [1] Help (START) */
+/* the pill and its two parts: [0] Help (SELECT), [1] Settings (START) */
 typedef struct {
 	SDL_Rect pill, part[2];
 } DockPill;
-static const char* const dockWord[2] = { "Settings", "Help" };
+static const char* const dockWord[2] = { "Help", "Settings" };
 static const char* const dockKey[2] = { "SELECT", "START" };
 
 static DockPill dock_pill(int scr) {
@@ -1789,7 +1798,7 @@ static DockPill dock_pill(int scr) {
 }
 
 static SDL_Rect settings_button(int scr) {
-	return dock_pill(scr).part[0];
+	return dock_pill(scr).part[1];
 }
 
 /* A centred label that fits maxW x maxH: shrunk first; when that would be much smaller than cap and the text has a space, on two lines (as large as fits). Longer translations (French's "Touch or use the D-Pad", "Supported") need it. */
@@ -1822,7 +1831,7 @@ static void label_fit(int scr, int cx, int cy, int cap, int maxW, int maxH, cons
 
 /* the pill's other part: Help (its General and Supported Games tabs) */
 static SDL_Rect games_button(int scr) {
-	return dock_pill(scr).part[1];
+	return dock_pill(scr).part[0];
 }
 
 /* square button at the left: the dark or light theme */
@@ -1873,14 +1882,14 @@ static void draw_theme_button(int scr) {
 	}
 }
 
-/* the pill: SELECT Settings, START Help; the one chosen in the dock lit */
+/* the pill: SELECT Help, START Settings; the one chosen in the dock lit */
 static void draw_dock_pill(int scr) {
 	DockPill dp = dock_pill(scr);
 	float px = ui_px(scr);
 	int d = px * 10, cap = px * 5, cy = dp.pill.y + dp.pill.h / 2;
 	draw_glass(scr, dp.pill);
 	for (int k = 0; k < 2; ++k) {
-		if (dockSel == DOCK_SETTINGS + k) ui_key(scr, dp.part[k], dp.part[k].h / 2, KEY_SEL);
+		if (dockSel == DOCK_HELP + k) ui_key(scr, dp.part[k], dp.part[k].h / 2, KEY_SEL);
 		int x = dp.part[k].x + (int) (px * 3);
 		x += draw_prompt(scr, x, cy, d, dockKey[k], true) + (int) (px * 2);
 		int ww = SDL_max((int) (px * 14), ui_label_width(scr, cap, dockWord[k]));
@@ -2285,14 +2294,14 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "Castlevania: Symphony of the Night", N_("The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen.") },
 	{ "Super Mario World", N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar.") },
 };
-/* ---- Help (START, or the dock's pill): two tabs, General (how RetroDS is
+/* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
  * used) and Supported Games (the games with a second screen, and whether
  * the list shows the others too); Back. The owner, Dec 7, 2026. */
 static const struct { const char* title; const char* what; } helpTopics[] = {
 	{ N_("Playing"), N_("A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-game).") },
 	{ N_("The menu"), N_("In a game, tap the game screen or press HOME: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
 	{ N_("The second screen"), N_("The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.") },
-	{ N_("The game list"), N_("X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. SELECT: Settings. START: this help.") },
+	{ N_("The game list"), N_("X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.") },
 	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
 };
 static int helpTab; /* 0 General, 1 Supported Games */
@@ -3826,7 +3835,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		if (supportedOpen) {
 			/* Help: L1 / R1 (or a tap) between its tabs; on Supported Games,
 			 * Left / Right between the list's switch (show_all, kept for all
-			 * games, the list made again) and Back; A presses, B, START or a
+			 * games, the list made again) and Back; A presses, B, SELECT or a
 			 * tap outside closes it */
 			bool flip = false;
 			if (btn_pressed(B_L) || btn_pressed(B_R)) helpTab = !helpTab, supportedSel = 1;
@@ -3836,7 +3845,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				if (supportedSel == 0) flip = true;
 				else supportedOpen = false;
 			}
-			if (btn_pressed(B_B) || btn_pressed(B_START) || btn_released(B_HOME)) supportedOpen = false;
+			if (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME)) supportedOpen = false;
 			Pointer sp;
 			while (ui_next_pointer(&sp)) {
 				if (sp.screen != ls || sp.kind != 1) continue;
@@ -4002,11 +4011,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				continue;
 			}
 		}
-		if (btn_pressed(B_START)) {
+		if (btn_pressed(B_SELECT)) {
 			supportedOpen = true, supportedSel = 1, helpTab = 0;
 			continue;
 		}
-		if (btn_pressed(B_SELECT)) {
+		if (btn_pressed(B_START)) {
 			settingsOpen = true;
 			setPage = SP_HOME, setSel = 0;
 			settingsSel = 0;
@@ -4047,7 +4056,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				if (sel >= nGames) sel = nGames - 1;
 				scroll = keep_visible(ls, sel, scroll);
 			}
-			if (btn_pressed(B_A)) chosen = sel; /* (START: Help) */
+			if (btn_pressed(B_A)) chosen = sel; /* (START: Settings) */
 		}
 		if (dockSel < 0 && (btn_pressed(B_B) || btn_released(B_HOME))) quit = true;
 

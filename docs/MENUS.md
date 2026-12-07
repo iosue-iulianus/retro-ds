@@ -151,7 +151,7 @@ second line, always visible on the four settings tabs.
   was, **Supported Games** opens a panel listing the games with a second
   screen and what's on it (`supportedGames` in `library.c`: add a game there
   when its second screen is done). Since Dec 7, 2026 that panel is Help's
-  Supported Games tab (START, or the dock's pill), beside a General tab
+  Supported Games tab (SELECT, or the dock's pill), beside a General tab
   (`helpTopics`); its switch reads "Also list single-screen games" /
   "List only second-screen games".
 - **#56** `brightness_top` / `brightness_bottom` (20-100, steps of 10), rows

@@ -545,7 +545,7 @@ There is no release workflow: a release is made by hand.
   owner's choice of four mockups, `../ui-mockups/list-styles.png`). The game list's buttons are a dock
   at the bottom (`dockSel`: R2, or Down from the last row; L2 back): round
   theme and view buttons, and one pill as the top screen's hints, SELECT
-  Settings, START Help (`dock_pill`); Help has General and Supported Games
+  Help, START Settings (`dock_pill`); Help has General and Supported Games
   tabs (`draw_help`). Panels are solid; a plain key on one is `KEY_FLAT`
   (no rim).
 - `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
