@@ -2462,7 +2462,7 @@ static void page_action(Config* cfg, const char* id) {
 /* the panel, as the older Settings has it */
 static SDL_Rect set_panel(int scr) {
 	SDL_Rect r = screens[scr].rect;
-	int m = (int) ui_px(scr) * 6;
+	int m = (int) ui_px(scr) * 2; /* (near the edges: the list's tiles and dock don't show round it) */
 	return (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
 }
 
@@ -3070,7 +3070,8 @@ static FoldersGeom folders_geom(int scr, int nb) {
 	/* (the first two, the Super Nintendo's and the PlayStation's folders, side by side on one row) */
 	int rows = nb - 1;
 	int m = px * 6, rowH = rows > 5 ? px * 12 : px * 14, gap = px * 3;
-	g.panel = (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
+	int pm = px * 2; /* (the panel near the edges, as Settings') */
+	g.panel = (SDL_Rect) { pm, pm, r.w - pm * 2, r.h - pm * 2 };
 	int y = g.panel.y + g.panel.h - px * 6;
 	for (int i = nb - 1; i >= 1; --i) {
 		y -= rowH;
@@ -3372,8 +3373,9 @@ static UpdatesGeom updates_geom(int scr, int nb) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	g.px = px;
-	int m = px * 6, rowH = px * 15, gap = px * 4;
-	g.panel = (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
+	int rowH = px * 15, gap = px * 4;
+	int pm = px * 2; /* (the panel near the edges, as Settings') */
+	g.panel = (SDL_Rect) { pm, pm, r.w - pm * 2, r.h - pm * 2 };
 	int y = g.panel.y + g.panel.h - px * 6;
 	for (int i = nb - 1; i >= 0; --i) {
 		y -= rowH;

@@ -134,7 +134,7 @@ static Geom geom(int scr) {
 	Geom g;
 	SDL_Rect r = screens[scr].rect;
 	int px = g.px = SDL_max(1, (int) ui_px(scr));
-	int m = px * 6;
+	int m = px * 2; /* (near the edges: the list behind doesn't show round it) */
 	g.panel = (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
 	int in = px * 5, x = g.panel.x + in, w = g.panel.w - in * 2;
 	g.head = (SDL_Rect) { x, g.panel.y + in, w, px * 12 };
