@@ -124,6 +124,10 @@ Final Fantasy VI (FF3 USA 1.0):
              by seeded random taps and pad presses, every frame checked;
              with the address and undefined-behaviour sanitizers when
              build/host/retrods-harness-asan is built (make tools-asan)
+  ff6cases   the staged battles of tools/ff6_cases.py's table (a row each:
+             a party made by tools/ff6_save.py, loaded through the game's
+             Continue, a formation started, a turn waited for), from their
+             states: the steps, what the page and the game must show
 """
 import argparse
 import os
@@ -1296,6 +1300,28 @@ def ff6_soak(rom, data, out):
             "; " + "; ".join(([san.group(1)] if san else []) + fails[:3]) if not ok else ""))
 
 
+def ff6_cases(rom, data, out):
+    """every staged battle of tools/ff6_cases.py's table, from its state
+    (made by `ff6_cases.py make`): the case's steps, then what the page as
+    text and the game's memory must show, and must not"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ff6_cases as F
+    for c in F.CASES:
+        path = F.state_path(data, c["name"])
+        if not os.path.exists(path):
+            report("ff6cases", False, "%s: no state (tools/ff6_cases.py make ROM)" % c["name"])
+            continue
+        try:
+            text = harness(rom, out, ["load " + path, "wait 2"] + c["steps"], "case-" + c["name"])
+        except RuntimeError as ex:
+            report("ff6cases", False, "%s (%s): %s" % (c["name"], c["about"], ex))
+            continue
+        missing = [e for e in c.get("expect", []) if not re.search(e, text)]
+        found = [e for e in c.get("never", []) if re.search(e, text)]
+        report("ff6cases", not missing and not found, "%s (%s)%s%s" % (
+            c["name"], c["about"], "; not shown: " + " | ".join(missing) if missing else "", "; shown: " + " | ".join(found) if found else ""))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -1310,7 +1336,7 @@ CHECKS = {
     "yitabs": ("yi", yi_tabs), "yiitems": ("yi", yi_items), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
     "ff6party": ("ff6", ff6_party), "ff6menus": ("ff6", ff6_menus), "ff6acts": ("ff6", ff6_acts), "ff6pad": ("ff6", ff6_pad),
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
-    "ff6soak": ("ff6", ff6_soak),
+    "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
 }
 
 

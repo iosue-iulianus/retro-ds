@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Final Fantasy VI's battle cases: one table, three uses.
+
+Each case is a battle staged without playing: a save made by ff6_save.py
+(a party, what it knows and carries), loaded through the game's own Continue
+in the harness, a chosen formation started (ff6 fight), statuses asked for,
+and the turn of the character the case is about waited for. The state at
+that point is kept in test-data/final-fantasy-vi/case-NAME.state.
+
+    ff6_cases.py make ROM [--data DIR] [--only NAME,...]   make the states
+    ff6_cases.py sheet ROM OUT.png [--data DIR] [--only ...]
+                                 the game's picture beside RetroDS's page
+                                 for every case, in one image
+    ff6_cases.py list            the cases, a line each (the coverage page's
+                                 and the Duo checklist's source)
+
+check_games.py's ff6cases runs every case from its state: the steps, then
+what the page (as text, `ff6 page`) and the game must show.
+
+A case: name; what it's about; save (ff6_save.py's arguments, on the base
+save); fight (formation, type); setup (harness lines once the battle is
+up); turn (whose turn to wait for, the party's place 0 to 3); steps (harness
+lines from the state); expect (regular expressions the output must have);
+never (ones it must not); note (for someone who doesn't know the game: what
+to tap and what should happen).
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+HARNESS = os.path.join(REPO, "build", "host", "retrods-harness")
+CORE = os.path.join(REPO, "build", "host", "bsnes_libretro.so")
+GAME = "final-fantasy-vi"
+# the base: a player's save (zophar-ff3-3), slot 2 for the place (a map with
+# random battles), slot 3 for the characters (everyone has joined)
+BASE = ("zophar-ff3-3/Ff3.srm", 2, 3)
+CONTINUE = ["wait 800", "tap A", "ff6 until menu", "wait 90", "tap A", "wait 90", "tap A", "ff6 until walk", "wait 120"]
+
+CASES = [
+    dict(name="commands-window", about="the command list, the Window set",
+         save=["party=terra,locke,edgar,sabin", "config=window,wait,gauge"], turn=0,
+         steps=["ff6 page"],
+         expect=[r"ff6 page: commands", r'command 0 "Fight".*hand', r'rowcmd -1 "Row"', r'def -1 "Def\."'],
+         note="Terra's turn. Four commands in a column, Row on the left, Def. on the right, the hand on Fight."),
+    dict(name="commands-short", about="the command list, the Short set (a cross)",
+         save=["party=terra,locke,edgar,sabin", "config=short,wait,gauge"], turn=0,
+         steps=["ff6 page", "ff6 touch rowcmd", "wait 40", "ff6 action"],
+         expect=[r'command 0 "Fight" at 112,64', r'command 3 "Item" at 112,160', r"ff6 action: slot .. command 14"],
+         note="Terra's turn. The commands as a cross. Tap Row: she changes rows (walks back or forward), no other menu opens."),
+    dict(name="morph", about="Terra's Morph, then Revert",
+         save=["party=terra,locke,edgar,sabin", "commands=terra:fight,morph,magic,item", "espers=all", "esper=terra:0"], turn=0,
+         steps=["ff6 page", "ff6 touch command 1", "ff6 trace 20", "ff6 page", "ff6 touch enemy", "ff6 touch party 0", "wait 400", "ff6 turn 0", "ff6 page"],
+         expect=[r'command 1 "Morph"', r'party 0 "TERRA" .*hand', r"ff6 touch enemy : .*nothing", r'command 1 "Revert"'],
+         note="Terra's turn. Tap Morph: the hand is on Terra herself (tapping an enemy does nothing: Morph is only for her). Tap Terra: she transforms. On her next turn the button reads Revert."),
+    dict(name="gogo", about="Gogo: Mimic and the commands given in the Status screen",
+         save=["party=gogo,locke,edgar,sabin", "commands=gogo:mimic,tools,blitz,swdtech", "blitzes=all", "swdtechs=all"], turn=0,
+         steps=["ff6 page", "ff6 touch command 2", "ff6 trace 30", "ff6 page", "ff6 touch back", "ff6 trace 30", "ff6 touch command 3", "ff6 trace 40", "ff6 page"],
+         expect=[r'command 0 "Mimic"', r'command 1 "Tools"', r'command 2 "Blitz"', r'command 3 "SwdTech".* grey', r"ff6 page: blitz", r'row 7 "Bum Rush"',
+                 r"ff6 touch command 3: .*nothing"],
+         never=[r"ff6 page: swdtech"],
+         note="Gogo's turn: Mimic, Tools, Blitz, and SwdTech in grey (he holds no sword). Tap Blitz: eight Blitzes with their codes. Back. Tapping SwdTech does nothing."),
+    dict(name="swdtech", about="Cyan's SwdTech, all eight: the bar",
+         save=["party=cyan,locke,edgar,sabin", "swdtechs=all"], turn=0,
+         steps=["ff6 touch command 1", "ff6 trace 40", "ff6 page", "ff6 touch row 2", "wait 30", "ff6 action"],
+         expect=[r"ff6 page: swdtech", r'row 7 "Cleave"', r"ff6 action: slot .. command 07 attack 02"],
+         note="Cyan's turn. Tap SwdTech: eight techniques and a bar that fills from 1 to 8 again and again. Tap the third (Slash): its name turns yellow, and when the bar reaches 3 he does it."),
+    dict(name="blitz-wrong", about="Sabin's Blitz: a wrong code on the pad",
+         save=["party=sabin,locke,edgar,terra", "blitzes=all"], turn=0,
+         steps=["ff6 touch command 1", "ff6 trace 30", "ff6 page", "tap UP", "tap UP", "tap A", "wait 200", "ff6 action", "ff6 turn 0", "ff6 touch command 1", "ff6 trace 30", "ff6 touch row 0", "wait 30",
+                "ff6 action"],
+         expect=[r"ff6 page: blitz", r'row 0 "Pummel"', r'row 7 "Bum Rush"', r"ff6 action: slot .. command 0A attack FF", r"ff6 action: slot .. command 0A attack 00"],
+         note="Sabin's turn. Tap Blitz: eight Blitzes, each with its button code. On the pad press Up, Up, A (no Blitz's code): he stumbles and nothing happens. Next turn tap Pummel: the page presses its code for you and he does it."),
+    dict(name="imp", about="Imp status: only Fight, Magic and Item can be chosen",
+         save=["party=edgar,locke,terra,sabin", "status=edgar:imp"], turn=0,
+         steps=["ff6 page", "ff6 touch command 1", "wait 30", "ff6 page"],
+         expect=[r'command 1 "Tools".* grey', r"ff6 page: commands"],
+         never=[r"ff6 page: list"],
+         note="Edgar is an imp (a small green creature). His Tools command is grey; tapping it does nothing."),
+    dict(name="magitek", about="Magitek armour: Terra's eight attacks, the others' four",
+         save=["party=terra,locke,edgar,sabin", "status=terra:magitek", "status=locke:magitek", "status=edgar:magitek", "status=sabin:magitek"], turn=0,
+         steps=["ff6 page", "ff6 touch command 0", "ff6 trace 30", "ff6 page", "ff6 touch back", "ff6 trace 30", "ff6 turn 1", "ff6 touch command 0", "ff6 trace 30", "ff6 page"],
+         expect=[r'command 0 "MagiTek"', r'row 3 "Bio Blast"', r'row 7 "TekMissile"', r'slot 1\n(?:ff6 button: row [0-9] .*\n)*ff6 button: row 4 "Heal Force"'],
+         never=[r'(?s)slot 1\n.*"Bio Blast"'],
+         note="Everyone rides Magitek armour. Terra's MagiTek list has eight attacks; Locke's (next turn) has four, with gaps where Terra's others are."),
+    dict(name="dance", about="Mog's Dance, all eight",
+         save=["party=mog,locke,edgar,sabin", "dances=all"], turn=0,
+         steps=["ff6 touch command 1", "ff6 trace 30", "ff6 page"],
+         expect=[r"ff6 page: list", r'row 0 "Wind Song"', r'row 7 "Snowman Jazz"'],
+         note="Mog's turn. Tap Dance: eight dances, two across."),
+    dict(name="rage-all", about="Gau's Rage with every monster (the list's last page)",
+         save=["party=gau,locke,edgar,sabin", "rages=all"], turn=0,
+         steps=["ff6 touch command 0", "ff6 trace 30", "ff6 page", "ff6 trace 600 DOWN", "ff6 trace 20", "ff6 page", "ff6 list"],
+         expect=[r"ff6 page: list", r'row 0 "Guard"', r"255 rows"],
+         note="Gau's turn. Tap Rage: a long list of monster names, two across. Hold Down: it scrolls to the end and stops; the page counter reaches its last page."),
+    dict(name="lore-all", about="Strago's Lore, all 24",
+         save=["party=strago,locke,edgar,sabin", "lores=all"], turn=0,
+         steps=["ff6 touch command 1", "ff6 trace 30", "ff6 page", "ff6 list"],
+         expect=[r"ff6 page: list", r'row 0 "Condemned"', r"24 rows"],
+         note="Strago's turn. Tap Lore: one column of 24 spells with their MP cost."),
+    dict(name="throw", about="Shadow's Throw",
+         save=["party=shadow,locke,edgar,sabin"], turn=0,
+         steps=["ff6 touch command 1", "ff6 trace 30", "ff6 page"],
+         expect=[r"ff6 page: list"],
+         note="Shadow's turn. Tap Throw: the weapons that can be thrown, one column, with how many."),
+    dict(name="tools", about="Edgar's Tools",
+         save=["party=edgar,locke,terra,sabin"], turn=0,
+         steps=["ff6 touch command 1", "ff6 trace 30", "ff6 page"],
+         expect=[r"ff6 page: list"],
+         note="Edgar's turn. Tap Tools: his tools, two across."),
+    dict(name="slot", about="Setzer's Slot (the game's own reels)",
+         save=["party=setzer,locke,edgar,sabin"], turn=0,
+         steps=["ff6 touch command 1", "ff6 trace 90", "ff6 page", "ff6 touch xy 100 100", "wait 60", "ff6 touch xy 100 100", "wait 60", "ff6 touch xy 100 100", "wait 60",
+                "ff6 touch xy 100 100", "wait 120", "ff6 action"],
+         expect=[r"ff6 page: the game's own windows", r"ff6 action: slot .. command 0F"],
+         note="Setzer's turn. Tap Slot: the game's own three reels appear below. Tap anywhere four times: the reels start, then stop one by one, and an attack happens."),
+    dict(name="sketch-control", about="Relm's Sketch and Control (Fake Mustache)",
+         save=["party=relm,locke,edgar,sabin", "commands=relm:fight,control,magic,item"], turn=0,
+         steps=["ff6 page", "ff6 touch command 1", "ff6 trace 30", "ff6 page"],
+         expect=[r'command 1 "Control"', r"ff6 page: target"],
+         note="Relm's turn. Tap Control: the enemies to choose from."),
+    dict(name="xmagic", about="X-Magic: two spells, the Magic list twice",
+         save=["party=terra,locke,edgar,sabin", "commands=terra:fight,xmagic,magic,item", "spells=terra:all"], turn=0,
+         steps=["ff6 touch command 1", "ff6 trace 30", "ff6 page", "ff6 touch row 0", "ff6 trace 40", "ff6 touch enemy", "ff6 trace 60", "ff6 page", "ff6 touch row 1",
+                "ff6 trace 40", "ff6 touch enemy", "ff6 trace 20", "ff6 action"],
+         expect=[r"ff6 page: list.*\n(?:.*\n)*ff6 page: list", r"ff6 action: slot .. command 17 attack 2D targets 00 .. second 2E"],
+         never=[r'row 255 '],
+         note="Terra's turn. Tap X-Magic, a spell, an enemy: the spell list comes back for a second spell; choose it and an enemy, and she casts both."),
+    dict(name="summon", about="the esper in the Magic list (Summon)",
+         save=["party=terra,locke,edgar,sabin", "espers=all", "esper=terra:0", "spells=terra:all"], turn=0,
+         steps=["ff6 touch command 2", "ff6 trace 30", "ff6 page", "ff6 touch esper", "ff6 trace 40", "ff6 page"],
+         expect=[r'row 255 "Ramuh"', r"ff6 page: target"],
+         note="Terra's turn. Tap Magic: Ramuh on a line of its own above the spells. Tap Ramuh: choose the enemies; the esper appears."),
+    dict(name="jump", about="Jump (Dragoon Boots)",
+         save=["party=edgar,locke,terra,sabin", "commands=edgar:jump,tools,magic,item"], turn=0,
+         steps=["ff6 page", "ff6 touch command 0", "ff6 trace 30", "ff6 page"],
+         expect=[r'command 0 "Jump"', r"ff6 page: target"],
+         note="Edgar's turn. Tap Jump, then an enemy: he leaps off the screen and lands on it later."),
+    dict(name="steal-runic", about="Steal (Locke), Runic (Celes)",
+         save=["party=locke,celes,edgar,sabin"], turn=0,
+         steps=["ff6 page", "ff6 touch command 1", "ff6 trace 30", "ff6 page", "ff6 touch back", "ff6 trace 30", "ff6 turn 1", "ff6 page"],
+         expect=[r'command 1 "Steal"', r"ff6 page: target", r'command 1 "Runic"'],
+         note="Locke's turn: Steal, then an enemy. Celes's: Runic (no target: she raises her sword)."),
+    dict(name="umaro", about="Umaro: never controlled, no menu of his own",
+         save=["party=umaro,locke,edgar,sabin"], turn=1,
+         steps=["ff6 page", "ff6 trace 600", "ff6 page"],
+         expect=[r'ff6 fighter: 0 "UMARO"'],
+         never=[r'fighter: 0 "UMARO".* turn'],
+         note="Umaro (a white yeti) attacks by himself. His name is in the party list; it never turns yellow and no commands appear for him."),
+    dict(name="berserk-muddled", about="Berserk and Muddled: no turn of their own",
+         save=["party=terra,locke,edgar,sabin"], turn=2, setup=["ff6 status 0 berserk", "ff6 status 1 muddled"],
+         steps=["ff6 page", "ff6 trace 900", "ff6 page"],
+         never=[r'fighter: 0 "TERRA".* turn', r'fighter: 1 "LOCKE".* turn'],
+         note="Terra is berserk and Locke confused: they act by themselves. Only Edgar and Sabin get commands."),
+    dict(name="stop-sleep-petrify", about="Stop, Sleep, Petrify: no turn",
+         save=["party=terra,locke,edgar,sabin", "status=edgar:petrify"], turn=3, setup=["ff6 status 0 stop", "ff6 status 1 sleep"],
+         steps=["ff6 page", "ff6 trace 600", "ff6 page"],
+         never=[r'fighter: 0 "TERRA".* turn', r'fighter: 1 "LOCKE".* turn', r'fighter: 2 "EDGAR".* turn'],
+         note="Terra is stopped, Locke asleep, Edgar turned to stone: only Sabin gets commands."),
+    dict(name="zombie-wound", about="Zombie and Wound (dead): no turn; a dead character can be chosen for Fenix Down",
+         save=["party=terra,locke,edgar,sabin", "status=locke:wound", "hp=locke:0/900", "status=edgar:zombie", "items=0xF0:5,0xE8:9"], turn=0,
+         steps=["ff6 page", "ff6 touch command 3", "ff6 trace 30", "ff6 page", "ff6 touch row 0", "ff6 trace 40", "ff6 page", "ff6 touch party 1", "ff6 trace 40", "ff6 action"],
+         expect=[r'row 0 "Fenix Down"', r"ff6 page: target", r'party 1 "LOCKE"', r"ff6 action: slot .. command 01 attack F0 targets 02 00"],
+         note="Locke is dead and Edgar a zombie. Terra's turn: tap Item, Fenix Down, then Locke: he gets up."),
+    dict(name="items-full", about="a full Item list (255 kinds): the last page, past the end",
+         save=["party=terra,locke,edgar,sabin", "items=all"], turn=0,
+         steps=["ff6 touch command 3", "ff6 trace 30", "ff6 page", "ff6 list", "ff6 trace 900 DOWN", "ff6 trace 30", "ff6 page"],
+         expect=[r"ff6 list: menu 0A, 255 rows", r"ff6 page: list"],
+         note="Terra's turn. Tap Item: a very long list. Hold Down for a while: it scrolls to its last line and stops."),
+    dict(name="items-empty", about="an empty Item list",
+         save=["party=terra,locke,edgar,sabin", "items=none"], turn=0,
+         steps=["ff6 touch command 3", "ff6 trace 30", "ff6 page", "ff6 touch back", "ff6 trace 30", "ff6 page"],
+         expect=[r"ff6 page: list", r"ff6 page: commands"],
+         never=[r'ff6 button: row '],
+         note="No items. Terra's turn: tap Item: an empty list, the hand on its first line. Back returns to the commands."),
+    dict(name="magic-none", about="Magic with no spell and no esper",
+         save=["party=terra,locke,edgar,sabin", "spells=none", "esper=terra:-"], turn=0,
+         steps=["ff6 page", "ff6 touch command 2", "ff6 trace 30", "ff6 page"],
+         expect=[r"ff6 page: (list|commands)"],
+         never=[r'ff6 button: row '],
+         note="Terra knows no spell. Her Magic list is empty (or Magic is grey)."),
+    dict(name="mp-short", about="too little MP: spells and the esper greyed",
+         save=["party=terra,locke,edgar,sabin", "spells=terra:all", "espers=all", "esper=terra:0", "mp=terra:3/300"], turn=0,
+         steps=["ff6 touch command 2", "ff6 trace 30", "ff6 page", "ff6 touch esper", "wait 30", "ff6 page"],
+         expect=[r'row 255 "Ramuh".* grey', r"ff6 page: list"],
+         never=[r"ff6 page: target"],
+         note="Terra has 3 MP. In Magic, Ramuh and most spells are grey; tapping a grey one does nothing."),
+    dict(name="limits", about="9999 HP, 999 MP, six-letter names",
+         save=["party=terra,locke,edgar,sabin", "hp=terra:9999/9999", "mp=terra:999/999", "name=terra:WWWWWW", "hp=locke:1/9999", "name=locke:Mmmmmm"], turn=0,
+         steps=["ff6 page"],
+         expect=[r'fighter: 0 "WWWWWW" hp 9999/9999 mp 999/999', r'fighter: 1 "Mmmmmm" hp 1/9999'],
+         note="Terra is named WWWWWW with 9999 HP and 999 MP: the numbers don't touch the HP and MP labels or each other."),
+    dict(name="header", about="what's being done, on the target page (after someone chose something else)",
+         save=["party=terra,locke,edgar,sabin"], turn=0,
+         steps=["ff6 touch def", "until 7E7BCB:01", "until 7E7BCB:00 7E7BC2:05", "ff6 touch command 0", "ff6 trace 20", "ff6 page", "ff6 header"],
+         expect=[r"ff6 page: target", r'ff6 header: "Fight"'],
+         note="Terra's turn. Tap Def. (she defends). On the next character's turn tap Fight: the window top right reads Fight and the enemy the hand is on, not Def."),
+    dict(name="back-attack", about="a back attack: the party on the left",
+         save=["party=terra,locke,edgar,sabin"], fight=("0x20", "back"), turn=0,
+         steps=["ff6 touch command 0", "ff6 trace 20", "ff6 page", "ff6 touch enemy", "ff6 trace 30", "ff6 action"],
+         expect=[r"ff6 page: target", r"ff6 action: slot .. command 00 attack .. targets 00 (?!00)"],
+         note="The enemies attack from behind. Fight, then tap an enemy: the attack goes to that enemy."),
+    dict(name="pincer", about="a pincer attack: enemies on both sides",
+         save=["party=terra,locke,edgar,sabin"], fight=("0x20", "pincer"), turn=0,
+         steps=["ff6 touch command 0", "ff6 trace 20", "ff6 page", "ff6 touch enemy", "ff6 trace 30", "ff6 action"],
+         expect=[r"ff6 page: target", r"ff6 action: slot .. command 00 attack .. targets 00 (?!00)"],
+         note="Enemies on both sides of the party. Fight, then tap either enemy."),
+    dict(name="side-attack", about="a side attack: the party on both sides",
+         save=["party=terra,locke,edgar,sabin", "spells=terra:all"], fight=("0x20", "side"), turn=0,
+         steps=["ff6 touch command 2", "ff6 trace 30", "ff6 touch row 0", "ff6 trace 40", "ff6 page", "ff6 touch party 3", "ff6 trace 30", "ff6 action"],
+         expect=[r"ff6 page: target", r"ff6 action: slot .. command 02 attack 2D targets 08 00"],
+         note="The party stands on both sides of the enemies. Terra's turn: Magic, a healing spell, then tap a character on the other side."),
+]
+
+
+def run(args, env=None):
+    return subprocess.run(args, capture_output=True, text=True, env=dict(os.environ, **env) if env else None)
+
+
+def state_path(data, name):
+    return os.path.join(data, GAME, "case-%s.state" % name)
+
+
+def make(rom, data, only, out):
+    os.makedirs(out, exist_ok=True)
+    made = 0
+    for c in CASES:
+        if only and c["name"] not in only:
+            continue
+        o = os.path.join(out, c["name"])
+        os.makedirs(o, exist_ok=True)
+        srm = os.path.join(o, "case.srm")
+        base = os.path.join(data, GAME, BASE[0])
+        r = run([sys.executable, os.path.join(HERE, "ff6_save.py"), base, srm, "slot=%d" % BASE[1], "chars=%s:%d" % (base, BASE[2])] + c["save"])
+        if r.returncode:
+            print("%-20s the save: %s" % (c["name"], (r.stdout + r.stderr).strip()))
+            continue
+        formation, kind = c.get("fight", ("0x20", "front"))   # (the type forced: the game's own choice is random)
+        path = state_path(data, c["name"])
+        if os.path.exists(path):
+            os.chmod(path, 0o644)
+        lines = CONTINUE + ["ff6 fight %s %s" % (formation, kind)] + c.get("setup", []) + ["ff6 turn %d" % c["turn"], "wait 4", "ff6 turn %d" % c["turn"], "save " + path]
+        script = os.path.join(o, "make.txt")
+        with open(script, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        r = run([HARNESS, CORE, rom, o, script], env={"RETRODS_SAVE": srm})
+        text = r.stdout + r.stderr
+        with open(os.path.join(o, "make.log"), "w") as f:
+            f.write(text)
+        ok = r.returncode == 0 and os.path.exists(path)
+        made += ok
+        print("%-20s %s" % (c["name"], "made" if ok else "FAILED: " + (re.findall(r".*(?:TIMED OUT|NO BATTLE|NOT THEIR TURN).*", text) or [text[-200:]])[0]))
+    return 0 if made else 1
+
+
+def sheet(rom, data, only, out_png, out):
+    from PIL import Image, ImageDraw
+    os.makedirs(out, exist_ok=True)
+    rows = []
+    for c in CASES:
+        if only and c["name"] not in only:
+            continue
+        if not os.path.exists(state_path(data, c["name"])):
+            continue
+        # (the state, then the case's steps but for what only prints, the pictures after them)
+        lines = ["load " + state_path(data, c["name"]), "wait 2", "ff6 page", "shot %s-g0" % c["name"], "ff6 battlepic %s-p0" % c["name"]]
+        lines += [s for s in c["steps"] if not s.startswith("peek")] + ["shot %s-g1" % c["name"], "ff6 battlepic %s-p1" % c["name"]]
+        script = os.path.join(out, c["name"] + ".txt")
+        with open(script, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        run([HARNESS, CORE, rom, out, script])
+        try:
+            ims = [Image.open(os.path.join(out, "%s-%s.png" % (c["name"], k))).convert("RGB") for k in ("g0", "p0", "p0-strip", "g1", "p1")]
+        except OSError:
+            continue
+        rows.append((c, ims))
+    w = 256 + 320 + 256 + 256 + 320 + 5 * 8
+    img = Image.new("RGB", (w, len(rows) * 262 + 4), (32, 32, 32))
+    d = ImageDraw.Draw(img)
+    for k, (c, ims) in enumerate(rows):
+        y, x = k * 262 + 4, 4
+        d.text((4, y), "%s: %s   [the game | RetroDS's page | the party on the game screen | after the case's steps: the game | the page]" % (c["name"], c["about"]), fill=(255, 255, 0))
+        for im in ims:
+            img.paste(im, (x, y + 14))
+            x += im.width + 8
+    img.save(out_png)
+    print("%s: %d cases" % (out_png, len(rows)))
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=["make", "sheet", "list"])
+    ap.add_argument("rom", nargs="?")
+    ap.add_argument("png", nargs="?")
+    ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
+    ap.add_argument("--only")
+    ap.add_argument("--out", default="/tmp/ff6-cases")
+    a = ap.parse_args()
+    only = a.only.split(",") if a.only else None
+    if a.what == "list":
+        for c in CASES:
+            print("%-20s %s\n%20s %s" % (c["name"], c["about"], "", c["note"]))
+        return 0
+    if a.what == "make":
+        return make(os.path.abspath(a.rom), a.data, only, a.out)
+    return sheet(os.path.abspath(a.rom), a.data, only, a.png, a.out)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

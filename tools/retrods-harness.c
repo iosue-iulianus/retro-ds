@@ -50,6 +50,13 @@
  *   ff6 tapnow WHAT [N]    the same tap, the script going on at once
  *   ff6 trace N [KEYS]     N frames (KEYS held), a line each: the game's menu
  *                          queue ($7BC2...) and the page shown
+ *   ff6 until PART [MAX]   frames till the game is in PART (field, world, walk:
+ *                          either, battle, menu, other); exits 3 after MAX (3000)
+ *   ff6 turn SLOT [MAX]    frames till it's SLOT's turn (0 to 3), anyone whose
+ *                          turn comes first defending; exits 3 after MAX (6000)
+ *   ff6 action             the action the battle menu last finished choosing
+ *                          (whose, the command, the attack, the targets)
+ *   ff6 header             what's being done, as the target page names it
  *   ff6 fight F [KIND]     the harness only: from the field or the world map,
  *                          walk till the game picks a random battle and give
  *                          it formation F (a number; -: its own) before the
@@ -1586,6 +1593,62 @@ int main(int argc, char** argv) {
 					if (list) printf(" %02X", f6play.drawn.menu.shown == FF6_MENU_ESPER ? FF6_MENU_MAGIC : f6play.drawn.menu.shown);
 					if (f6play.valid) printf(" slot %d", f6play.drawn.menu.slot);
 					printf("\n");
+				}
+			} else if (!strcmp(s1, "action")) {
+				/* the action the menu last finished choosing: the game's buffer of
+				 * four at $2BAE (8 bytes: the character's slot, the command, the
+				 * attack, the targets: the party, the monsters; X-Magic's second
+				 * attack and targets), the one before the one it's filling ($7B80) */
+				uint32_t a = 0x7E2BAE + 8 * (uint32_t) ((emu_read8(e, 0x7E7B80) - 1) & 3);
+				printf("ff6 action: slot %02X command %02X attack %02X targets %02X %02X second %02X targets %02X %02X\n", emu_read8(e, a), emu_read8(e, a + 1),
+				       emu_read8(e, a + 2), emu_read8(e, a + 3), emu_read8(e, a + 4), emu_read8(e, a + 5), emu_read8(e, a + 6), emu_read8(e, a + 7));
+			} else if (!strcmp(s1, "header")) {
+				/* what's being done, as the target page's header names it */
+				f6_start(e, rom);
+				char raw[14], nm[24];
+				ff6_action_name(f6rom, &f6play.drawn.menu, raw);
+				ff6_ascii(raw, nm, sizeof nm);
+				printf("ff6 header: \"%s\" (command %02X, attack %02X)\n", nm, f6play.drawn.menu.actionCmd & 0xFF, f6play.drawn.menu.attack);
+			} else if (!strcmp(s1, "until")) {
+				/* frames till the game is in a part (field, world, walk: either,
+				 * battle, menu, other), at most MAX (3000); exits 3 if it isn't */
+				int max = *s3 ? atoi(s3) : 3000, n = 0;
+				for (; n < max; ++n) {
+					Ff6Part pt = ff6_part(e);
+					if ((!strcmp(s2, "field") && pt == FF6_FIELD) || (!strcmp(s2, "world") && pt == FF6_WORLD) || (!strcmp(s2, "battle") && pt == FF6_BATTLE) ||
+					    (!strcmp(s2, "menu") && pt == FF6_MENU) || (!strcmp(s2, "other") && pt == FF6_OTHER) || (!strcmp(s2, "walk") && (pt == FF6_FIELD || pt == FF6_WORLD)))
+						break;
+					frame(e, 0);
+				}
+				printf("ff6 until %s: %s after %d frames (%s)\n", s2, n < max ? "there" : "TIMED OUT", n, ff6_part_name(ff6_part(e)));
+				if (n >= max) {
+					printf("the script stops here (line: %s)\n", p);
+					fflush(stdout);
+					return 3;
+				}
+			} else if (!strcmp(s1, "turn")) {
+				/* frames till it's SLOT's turn (their command list up); anyone
+				 * else whose turn comes first defends (a tap on Def., as the
+				 * app's), so time goes on. Exits 3 after MAX frames (6000) */
+				static Ff6Button btn[64];
+				int want = atoi(s2), max = *s3 ? atoi(s3) : 6000, n = 0, defs = 0;
+				f6_start(e, rom);
+				for (; n < max && ff6_part(e) == FF6_BATTLE; ++n) {
+					const Ff6Battle* b = &f6play.view.menu;
+					if (f6play.valid && b->open && !b->closing && b->menu == FF6_MENU_COMMANDS && !ff6_play_busy(&f6play)) {
+						if (b->slot == want) break;
+						int nb = ff6_page_buttons(f6rom, &f6play.drawn, btn, 64);
+						for (int k = 0; k < nb; ++k)
+							if (btn[k].hit == FF6_HIT_DEF && f6play.drawn.menu.slot == b->slot) ff6_play_tap(&f6play, e, f6rom, btn[k].x + 4, btn[k].y + 4, NULL), ++defs, k = nb;
+					}
+					frame(e, 0);
+				}
+				bool ok = n < max && ff6_part(e) == FF6_BATTLE;
+				printf("ff6 turn %d: %s after %d frames (%d others defended)\n", want, ok ? "their turn" : "NOT THEIR TURN", n, defs);
+				if (!ok) {
+					printf("the script stops here (line: %s)\n", p);
+					fflush(stdout);
+					return 3;
 				}
 			} else if (!strcmp(s1, "fight")) {
 				static const char* const kinds[] = { "", "front", "back", "pincer", "side" };

@@ -314,6 +314,9 @@ const char* ff6_hit_name(int hit);
 /* how many times a name was asked for past the end of its table in the ROM
  * (the checks': a monster, spell or item number the game shouldn't hold) */
 extern int ff6_range_errors;
+/* what's being done, as the target page's header names it (the command,
+ * or the spell, item, esper... chosen), in the game's text codes */
+void ff6_action_name(const Ff6Rom* rom, const Ff6Battle* m, char out[14]);
 /* the game's text codes as ASCII (icons: *) */
 void ff6_ascii(const char* in, char* out, int max);
 

@@ -65,13 +65,12 @@ void ff6_battle(Emu* e, Ff6Battle* b) {
 	b->validParty = emu_read8(e, 0x7E201D) & emu_read8(e, 0x7E61AC) & emu_read8(e, 0x7E61AD) & emu_read8(e, 0x7E6193) & 0x0F;
 	b->validMons = emu_read8(e, 0x7E0092) & 0x3F;
 	b->attack = emu_read8(e, 0x7E7A85);
-	b->actionCmd = -1;
-	for (uint32_t k = 0; k < 4; ++k) {
-		if (emu_read8(e, 0x7E2BAE + 8 * k) == 0xFF && emu_read8(e, 0x7E2BAF + 8 * k) != 0xFF) {
-			b->actionCmd = emu_read8(e, 0x7E2BAF + 8 * k);
-			break;
-		}
-	}
+	/* the action being chosen: the game's buffer of four ($2BAE, 8 bytes
+	 * each: the character's slot, the command, the attack...), the one
+	 * its menu is filling ($7B80 & 3; the others hold what was chosen
+	 * before) */
+	uint32_t act = 0x7E2BAE + 8 * (uint32_t) (emu_read8(e, 0x7E7B80) & 3);
+	b->actionCmd = emu_read8(e, act + 1) == 0xFF ? -1 : emu_read8(e, act + 1);
 	b->itemHeld = emu_read8(e, 0x7E7B02) != 0;
 	b->itemHeldAt = emu_read16(e, 0x7E7B03) / 5;
 }
@@ -885,6 +884,19 @@ static void list_name(const Ff6Rom* rom, int menu, bool esper, int id, char* out
 	else out[0] = 0;
 }
 
+void ff6_action_name(const Ff6Rom* rom, const Ff6Battle* m, char name[14]) {
+	/* (Magic and Item: the spell or item chosen, $7A85) */
+	int cmd = m->actionCmd >= 0 ? m->actionCmd : m->cmd[m->cursor & 3], a = m->attack;
+	if ((cmd == 0x02 || cmd == 0x17) && a < 54) list_name(rom, FF6_MENU_MAGIC, false, a, name); /* (Magic, X-Magic) */
+	else if (cmd == 0x19 && a < 27) list_name(rom, FF6_MENU_MAGIC, true, a, name); /* (Summon: the esper) */
+	else if ((cmd == 0x01 || cmd == 0x08 || cmd == 0x09) && a < 0xFF) list_name(rom, FF6_MENU_ITEM, false, a, name); /* (Item, Throw, Tools) */
+	else if (cmd == 0x0C && a < 24) list_name(rom, FF6_MENU_LORE, false, a, name);
+	else if (cmd == 0x1D && a < 8) list_name(rom, FF6_MENU_MAGITEK, false, a, name);
+	else if (cmd == 0x10) list_name(rom, FF6_MENU_RAGE, false, a, name);
+	else if (cmd == 0x13 && a < 8) list_name(rom, FF6_MENU_DANCE, false, a, name);
+	else name_of(rom, 0xD8CEA0, 7, cmd, name);
+}
+
 int ff6_battle_page(const Ff6BattleView* v) {
 	int s = v->menu.shown;
 	if (!v->menu.open) return FF6_PAGE_WAIT;
@@ -1209,17 +1221,8 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 	 * enemies' buttons (every one alive, top to bottom as they stand; the
 	 * hand on those the cursor covers), the party's, Back */
 	if (m->cursor >= 0 && m->cmd[m->cursor & 3] >= 0) {
-		/* (Magic and Item: the spell or item chosen, $7A85) */
-		int cmd = m->actionCmd >= 0 ? m->actionCmd : m->cmd[m->cursor & 3], a = m->attack;
 		char name[14];
-		if ((cmd == 0x02 || cmd == 0x17) && a < 54) list_name(rom, FF6_MENU_MAGIC, false, a, name); /* (Magic, X-Magic) */
-		else if (cmd == 0x19 && a < 27) list_name(rom, FF6_MENU_MAGIC, true, a, name); /* (Summon: the esper) */
-		else if ((cmd == 0x01 || cmd == 0x08 || cmd == 0x09) && a < 0xFF) list_name(rom, FF6_MENU_ITEM, false, a, name); /* (Item, Throw, Tools) */
-		else if (cmd == 0x0C && a < 24) list_name(rom, FF6_MENU_LORE, false, a, name);
-		else if (cmd == 0x1D && a < 8) list_name(rom, FF6_MENU_MAGITEK, false, a, name);
-		else if (cmd == 0x10) list_name(rom, FF6_MENU_RAGE, false, a, name);
-		else if (cmd == 0x13 && a < 8) list_name(rom, FF6_MENU_DANCE, false, a, name);
-		else name_of(rom, 0xD8CEA0, 7, cmd, name);
+		ff6_action_name(rom, m, name);
 		text(out, rom, name, 22, 2, p.white);
 	}
 	int covered = 0, at = -1;
