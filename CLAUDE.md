@@ -59,7 +59,10 @@ SotN's crash on a fresh start, #29) and v1.2.0 (Dec 7: Yoshi's Island,
 the glass menus and pause menu, SteamGridDB art); `CHANGELOG.md` has the
 detail.
 **Next: Final Fantasy VI** (this branch, `ff6`:
-`docs/games/final-fantasy-vi.md`; for v1.3). Second screens stay
+`docs/games/final-fantasy-vi.md`; for v1.3; audited against the
+disassembly Dec 7 to 8, 2026: `docs/games/ff6-coverage.md` says what was
+checked and how, `tools/ff6_cases.py` stages its battles, `tools/ff6_save.py`
+makes their saves). Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
 ALTTP-17, retired).
 **Super Mario World** (PR #30, in v1.1.0; `docs/games/super-mario-world.md`,

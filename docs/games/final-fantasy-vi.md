@@ -6,8 +6,9 @@
 | Dumps | `A27F1C7A` "Final Fantasy III (USA)" (MD5 `e986575b...`, the ROM everything8215/ff6 assembles to); `C0FA0464` "Final Fantasy III (USA) (Rev 1)", 1.1: only banks C1 and C2 (battle code) differ, every table RetroDS reads is the same byte for byte, its battle NMI handler at the same address (checked Nov 27, 2026: the battle pages, Blitz, a spell on a target) |
 | Profile | `src/profiles.c`: the `A27F1C7A` entry (logo only, the game on the first screen) |
 | Code | `src/ff6.c` (reading the game), `src/game_ff6.c` (the second screen) |
-| Tests | the harness (`ff6 part`, `ff6 battle`, `ff6 tap ROW`, `ff6 menu NAME`, `ff6 battlepic NAME`) and the app headless with the test files in `test-data/final-fantasy-vi/` (`harness-*`: the opening at Narshe's gate, the six slots of two players' saves loaded through Continue) |
-| Status | FF6-1 to 6 built Nov 26, 2026 and checked on the host (FF6-5 pixel-exact against the game's menu); FF6-1 to 4 and 6 installed on the Duo, not yet tried by the owner |
+| Tests | `scripts/check-games.sh --ff6 ROM`: `ff6party`, `ff6menus`, `ff6acts`, `ff6pad`, `ff6states` (the page against the game's menu queue, frame by frame), `ff6taps`, `ff6cases` (35 staged battles: `tools/ff6_cases.py`, their saves made by `tools/ff6_save.py`), `ff6soak` (ten battles of random input, with the sanitizers), `ff6fresh` (power-on to the first battle). The harness: `ff6 page` (the page as text), `ff6 touch`, `ff6 trace`, `ff6 fight`, `ff6 status`, `ff6 turn`, `ff6 soak`. States in `test-data/final-fantasy-vi/` (`harness-*`: two players' saves through Continue; `case-*`: the staged battles) |
+| Coverage | `ff6-coverage.md`: every case against the disassembly, with a verdict (Dec 7 to 8, 2026) |
+| Status | FF6-1 to 6 built Nov 26 to 27, 2026 and installed on the Duo then; audited and fixed on the host Dec 7 to 8, 2026 (eleven fixes, `ff6-coverage.md`); that build not yet tried by the owner |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused. `everything8215/ff6` (65816 disassembly, GPL-3.0, byte-identical for this ROM) is a reference for addresses and formats only: no code from it.
 
