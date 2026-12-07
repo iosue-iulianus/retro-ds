@@ -411,8 +411,13 @@ static int green(const uint32_t* px, size_t n) {
 bool yi_run_panels(Emu* e, int file, int first, const void* state, uint32_t* out, int* worlds, void (*done)(int w, void* ctx), void* ctx) {
 	*worlds = 0;
 	/* (the player's own game, on its map: no boot; else from power on) */
-	bool there = state && emu_state_load(e, state) && (wait(e, 2), mode_of(e) == 0x22);
-	if (!there && state) fprintf(stderr, "Yoshi's Island: the game's state didn't load onto its map: booting\n");
+	/* (the state can be from the map's fade in or its panel's animations:
+	 * waited for till the map waits on the player) */
+	bool there = state && emu_state_load(e, state) && until(e, on_map, 600);
+	if (!there && state) {
+		fprintf(stderr, "Yoshi's Island: the game's state didn't come to its map (mode %02X): booting\n", mode_of(e));
+		emu_reset(e); /* (from power on: the state's game is wherever it was) */
+	}
 	if (!there && !to_map(e, file)) return false;
 	const size_t np = (size_t) YI_FW * YI_PANEL_H;
 	uint32_t* tmp = malloc(np * 3 * 4);

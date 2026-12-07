@@ -733,6 +733,13 @@ static void save_open(Emu* e, const char* savePath) {
 	}
 	snprintf(s->path, sizeof(s->path), "%s", savePath);
 	s->size = size;
+	/* (an SNES cartridge's RAM from the player's file alone: bsnes keeps
+	 * its own copy of the last one in its folder and loads it, so with no
+	 * file (a new player, a save deleted to start over) the game found the
+	 * old progress. Without a file, a new cartridge's: bsnes fills it with
+	 * $FF. A PlayStation memory card has a format of its own: left as the
+	 * core has it) */
+	if (e->core->sys->id == SYS_SNES) memset(sram, 0xFF, size);
 	size_t n = 0;
 	uint8_t* b = read_file(savePath, &n);
 	if (b) {

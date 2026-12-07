@@ -132,6 +132,10 @@ downloaded once and kept.
 - **Super FX and SA-1 games save:** their battery save (Yoshi's Island's,
   for one) is now kept as a `.srm`, the cartridge's own save memory.
   Before, their progress was lost when the game closed.
+- **A deleted save stays deleted:** with no `.srm` beside a Super
+  Nintendo game (a new player, or a save removed to start over), the game
+  starts with a blank cartridge. Before, bsnes's own copy of the last save
+  came back.
 - **Cheats turn off again:** with more than one code loaded, switching
   cheats off left all but the last one in the game until it was started
   again (a bug in bsnes's cheats, fixed in RetroDS's copy). A cheat with
