@@ -38,7 +38,10 @@ const char* ff6_part_name(Ff6Part p);
 /* FF6-3: the battle menu as touch needs it */
 typedef struct {
 	bool open;         /* a character's battle menu is up ($7BCA) */
-	int menu;          /* which ($7BC2): FF6_MENU_COMMANDS, FF6_MENU_TARGET, ... */
+	int menu;          /* the state its queue is in ($7BC2): FF6_MENU_COMMANDS, FF6_MENU_TARGET, ... */
+	int next;          /* and the one behind it ($7BC3) */
+	bool closing;      /* the menu is closing ($7BCB): an action chosen, X or Y, or the game took it away */
+	int shown;         /* the menu the page stands for (ff6_menu_shown) */
 	int slot;          /* whose: the party slot, 0 to 3 ($62CA) */
 	int cursor;        /* the command list's cursor, 0 to 3 ($890F + slot) */
 	int cmd[4];        /* the slot's commands (their numbers), -1 none */
@@ -79,10 +82,19 @@ typedef struct {
 #define FF6_MENU_ROW 0x24     /* (Row's window: A changes rows) */
 #define FF6_MENU_DEF 0x27     /* (Def.'s: A defends) */
 #define FF6_MENU_ESPER 0x16   /* (the Magic list's esper window: A summons, Down or Right closes it) */
+#define FF6_MENU_EQUIP 0x0C   /* (the weapons in hand, Up from the Item list's top: the game's own window) */
+/* The game's battle menu is a queue of states ($7BC2 to $7BC9; the
+ * disassembly's MENU_INPUT): the ones that take the pad (the FF6_MENU_
+ * above), and ones that only pass: a window opening or closing (01 waits
+ * for it, the state to come behind it), a list scrolling a line (17, 18),
+ * the Item list drawn again (31). The menu the page stands for: the state
+ * the queue is in or coming to (the character's status window, 41, is the
+ * target select's; Slot's fades are Slot's), or FF6_SHOWN_HOLD while it
+ * only passes: the page before stays. */
+#define FF6_SHOWN_HOLD -1
+int ff6_menu_shown(int menu, int next);
 /* the lists RetroDS draws (one of the FF6_MENU_ above) */
 bool ff6_list_menu(int menu);
-/* the command page's (the command list, Row's and Def.'s windows) */
-bool ff6_command_menu(int menu);
 void ff6_battle(Emu* e, Ff6Battle* b);
 
 /* FF6-3: touch done as the game's own menu does it: the menu's cursor
@@ -207,7 +219,8 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out);
 /* which page it shows: waiting (the party two by two, the enemies),
  * someone's commands (their status, a button each), choosing a target
  * (the enemies' and the party's buttons, Back) */
-enum { FF6_PAGE_WAIT, FF6_PAGE_COMMANDS, FF6_PAGE_TARGET, FF6_PAGE_LIST, FF6_PAGE_BLITZ, FF6_PAGE_BUSHIDO };
+enum { FF6_PAGE_WAIT, FF6_PAGE_COMMANDS, FF6_PAGE_TARGET, FF6_PAGE_LIST, FF6_PAGE_BLITZ, FF6_PAGE_BUSHIDO,
+       FF6_PAGE_GAME /* one of the game's own windows RetroDS doesn't draw (Slot's reels, the weapons in hand): the game's picture's strip moved over */ };
 #define FF6_LIST_LINES 5
 int ff6_battle_page(const Ff6BattleView* v);
 /* what's at x, y on it (its pixels): a command (arg: its row), an enemy
@@ -240,7 +253,6 @@ typedef struct {
 	Ff6BattleView drawn;  /* the page as last drawn */
 	bool valid;           /* drawn holds a page (not as a battle starts) */
 	int waitFrames;       /* how long nobody's menu has been up */
-	int listFrames;       /* how long one of the game's own windows has (Slot...) */
 	int listTop, listSeen, listMenu; /* the list page's first line (ff6_list_follow) */
 	int blitzWant, bushidoWant;      /* the Blitz being entered, the SwdTech waited for (-1) */
 	/* the presses a tap makes, played one at a time as a player's (down 3

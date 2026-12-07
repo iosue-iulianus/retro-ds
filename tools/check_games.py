@@ -109,6 +109,12 @@ Final Fantasy VI (FF3 USA 1.0):
              the command column and Row / Def. (Window set), the Short set's
              cross, each list (Magic and its esper, Item, Lore, Rage, Dance,
              Magitek, Throw, Tools) scrolling a line at a time
+  ff6states  the page against the game's menu frame by frame, through ten
+             flows (lists scrolling, an item used through to the next turn,
+             Cure and Back, the esper's window, Row and Def., the weapons
+             in hand, Slot, X, Blitz, SwdTech): the page for the state the
+             game's menu queue is in or coming to, unchanged while it only
+             passes or closes, the character's whose menu it is
 """
 import argparse
 import os
@@ -1143,6 +1149,68 @@ def ff6_pad(rom, data, out):
     report("ff6pad", not taps and len(hands) > 0, "a tap where the hand is hits the game's cursor's button, %d pages%s" % (len(hands), "; " + "; ".join(taps) if taps else ""))
 
 
+# FF6-2: the page against the game's menu, frame by frame. The game's battle
+# menu is a queue of states at $7BC2 (the disassembly's MENU_INPUT): the ones
+# that take the pad (a page each), and ones that only pass (a window opening
+# or closing, 01 waiting for it with the state to come behind it, a list
+# scrolling a line: 17 / 18). The page must be the one for the state the
+# queue is in or coming to, stay as it was while the queue only passes and
+# while the menu closes ($7BCB: an action chosen), and be the character's
+# whose menu it is.
+FF6_PAGE_OF = {0x05: "commands", 0x24: "commands", 0x27: "commands", 0x38: "target", 0x41: "target",
+               0x0E: "list 0E", 0x16: "list 0E", 0x0A: "list 0A", 0x1B: "list 1B", 0x1E: "list 1E", 0x21: "list 21",
+               0x2A: "list 2A", 0x2D: "list 2D", 0x30: "list 30", 0x3D: "blitz", 0x37: "swdtech",
+               0x08: "game", 0x32: "game", 0x39: "game", 0x07: "game", 0x3A: "game", 0x34: "game", 0x0C: "game"}
+FF6_PASSING = (0x01, 0x02, 0x17, 0x18, 0x31)
+# (what to do from Sabin's turn; `sabin2 CMD`: that command put in his second place)
+FF6_FLOWS = [
+    ("Item: the list scrolled down and up", ["ff6 touch command 3", "ff6 trace 30", "ff6 trace 90 DOWN", "ff6 trace 12", "ff6 trace 60 UP", "ff6 trace 12"]),
+    ("Item: a Tonic on Shadow, to the next turn", ["ff6 touch command 3", "ff6 trace 30", "ff6 touch row 2", "ff6 trace 40", "ff6 touch party 3", "ff6 trace 110"]),
+    ("Magic: Cure, Back, the esper's window, Back", ["ff6 touch command 2", "ff6 trace 30", "ff6 touch row 0", "ff6 trace 40", "ff6 touch back", "ff6 trace 40",
+                                                 "tap UP", "ff6 trace 30", "tap DOWN", "ff6 trace 30", "ff6 touch back", "ff6 trace 30"]),
+    ("Fight: a target, Back", ["ff6 touch command 0", "ff6 trace 20", "ff6 touch back", "ff6 trace 20"]),
+    ("Fight: Behemoth, to the next turn", ["ff6 touch command 0", "ff6 trace 20", "ff6 touch enemy 0", "ff6 trace 110"]),
+    ("Row's and Def.'s windows", ["tap LEFT", "ff6 trace 30", "tap RIGHT", "ff6 trace 30", "tap RIGHT", "ff6 trace 30", "tap LEFT", "ff6 trace 30"]),
+    ("Item: the weapons in hand (Up from the top), back down", ["ff6 touch command 3", "ff6 trace 30", "tap UP", "ff6 trace 40", "tap DOWN", "ff6 trace 40"]),
+    ("Slot: the reels, Back", ["sabin2 0F", "ff6 touch command 1", "ff6 trace 80", "tap B", "ff6 trace 80"]),
+    ("X: the next character", ["tap X", "ff6 trace 80"]),
+    ("Blitz, Back; SwdTech, Back", ["ff6 touch command 1", "ff6 trace 20", "ff6 touch back", "ff6 trace 20", "sabin2 07", "ff6 touch command 1", "ff6 trace 30",
+                                    "ff6 touch back", "ff6 trace 30"]),
+]
+
+
+def ff6_states(rom, data, out):
+    for k, (title, steps) in enumerate(FF6_FLOWS):
+        lines = [ff6_state(data, FF6_SABIN), "ff6 page"]
+        for st in steps:
+            if st.startswith("sabin2"):
+                lines += ["poke 7E203D 1 %s" % st.split()[1], "poke 7E203E 1 00"]
+            elif st.startswith("tap "):   # (a press, its frames traced too)
+                lines += ["ff6 trace 3 " + st.split()[1], "ff6 trace 9"]
+            else:
+                lines += [st]
+        text = harness(rom, out, lines, "ff6states-%d" % k)
+        bad, n, prev = [], 0, None
+        for q0, q1, q2, op, closing, slot, page in re.findall(
+                r"ff6 trace: menu (\w\w) (\w\w) (\w\w) open (\d) closing (\d) slot (\d) \| page (.*)", text):
+            n += 1
+            q = [int(q0, 16), int(q1, 16), int(q2, 16)]
+            i = 0
+            while i < 2 and q[i] in FF6_PASSING:
+                i += 1
+            want = FF6_PAGE_OF.get(q[i])
+            m = re.match(r"(\w+(?: [0-9A-F]{2})?)(?: slot (\d))?$", page)
+            kind, pslot = m.group(1), m.group(2)
+            if op == "1":
+                if closing == "1" or want is None:
+                    if prev is not None and page != prev:
+                        bad.append("frame %d: menu %s %s%s: the page changed, %s > %s" % (n, q0, q1, " closing" if closing == "1" else "", prev, page))
+                elif kind != want or (kind != "game" and pslot != slot):
+                    bad.append("frame %d: menu %s %s (slot %s): page %s, wanted %s" % (n, q0, q1, slot, page, want))
+            prev = page
+        report("ff6states", n > 0 and not bad, "%s: %d frames%s" % (title, n, ", %d wrong; %s" % (len(bad), "; ".join(bad[:3])) if bad else ", the page as the game's menu"))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -1156,6 +1224,7 @@ CHECKS = {
     "yiwindow": ("yi", yi_window), "yikey": ("yi", yi_key), "yiwalk": ("yi", yi_walk),
     "yitabs": ("yi", yi_tabs), "yiitems": ("yi", yi_items), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
     "ff6party": ("ff6", ff6_party), "ff6menus": ("ff6", ff6_menus), "ff6acts": ("ff6", ff6_acts), "ff6pad": ("ff6", ff6_pad),
+    "ff6states": ("ff6", ff6_states),
 }
 
 

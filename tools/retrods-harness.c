@@ -1430,7 +1430,7 @@ int main(int argc, char** argv) {
 					bool list = f6play.valid && ff6_play_drawn(&f6play) && ff6_battle_page(&f6play.drawn) == FF6_PAGE_LIST;
 					printf("ff6 trace: menu %02X %02X %02X open %d closing %d slot %d | page %s", q[0], q[1], q[2], q[8], q[9], emu_read8(e, 0x7E62CA) & 3,
 					       !f6play.valid ? "none" : !ff6_play_drawn(&f6play) ? "game" : ff6_page_name(ff6_battle_page(&f6play.drawn)));
-					if (list) printf(" %02X", f6play.drawn.menu.menu);
+					if (list) printf(" %02X", f6play.drawn.menu.shown == FF6_MENU_ESPER ? FF6_MENU_MAGIC : f6play.drawn.menu.shown);
 					if (f6play.valid) printf(" slot %d", f6play.drawn.menu.slot);
 					printf("\n");
 				}
