@@ -158,6 +158,27 @@ downloaded once and kept.
   (`retrods-vX.Y.Z-android-update.apk`, the same file), so the release's
   download counts tell new players from updates (#35).
 
+**Smaller fixes** (from a code review, #23 to #26):
+
+- **Symphony of the Night:** the map's position for Alucard is right
+  while a room changes (a position just below zero was read as a very
+  large one); the ROOMS count can't run past its pane; the game's sound
+  starts unpaused in a new session after one closed on the menu page; the
+  disc reader stops at a directory entry too short to be one.
+- **A Link to the Past:** the check before an item switch's writes counts
+  all 14 it can make (it counted 12; safe where it's called, now safe
+  everywhere).
+- **RetroArch save states for PlayStation games** are looked for in
+  RetroArch's SwanStation folder, not bsnes's; on ROCKNIX, a game outside
+  its system folders falls back to the Super Nintendo's, not the GBA's.
+- **A game opened from another app** without a file name is kept as a
+  Super Nintendo game (`game.sfc`), not a GBA one.
+- Super Metroid's map plates: the last one is no longer dropped (unused
+  while its own second screen is on).
+- **Help:** the General tab says where to report a problem (GitHub's
+  issues), and Yoshi's Island's entry on Supported Games mentions the item
+  taps.
+
 **Wording, all through the app,** reviewed: button and row names in
 sentence case (Take screenshot, Close game, Map buttons), Settings' page
 names in title case (In-Game, App Appearance, Dual Screens, Speed and

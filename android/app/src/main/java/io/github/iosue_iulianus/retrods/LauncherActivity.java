@@ -375,7 +375,7 @@ public class LauncherActivity extends Activity {
 
     /** Another app's file without a path: a copy in the app's folder (its saves stay there too). */
     private static String copyIn(Context c, Uri u) {
-        String name = "game.gba";
+        String name = "game.sfc";
         try (Cursor cur = c.getContentResolver().query(u, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
             if (cur != null && cur.moveToFirst() && cur.getString(0) != null) name = cur.getString(0).replace('/', '_');
         } catch (RuntimeException e) {

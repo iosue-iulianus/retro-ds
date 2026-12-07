@@ -147,6 +147,7 @@ static struct {
 	bool have;
 } bugSnap[BUG_SNAPS];
 uint64_t frameCount;
+static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each session) */
 
 static void run_frame(uint32_t keys) {
 	frameKeys = keys;
@@ -6531,6 +6532,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	mc = NULL;
 	gameTexAll = true;
 	frameCount = 0;
+	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
 	mapAnimStart = 0; /* (the last game's count was further on) */
 	menuOpen = false;
 	snprintf(subCode, sizeof(subCode), "%s", emu.gameCode);
@@ -7392,15 +7394,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (yiOn) keys = yi_keys(keys); /* YI-15: START presses the game's A */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
-			static bool frozen;
 			bool now = sot && sot_frozen();
-			if (now != frozen && audio) {
+			if (now != sotFrozen && audio) {
 				SDL_PauseAudioDevice(audio, now);
 				if (now) SDL_ClearQueuedAudio(audio);
 				else audioQuietUntil = frameCount + 150;
 			}
-			if (frozen && !now) next = SDL_GetPerformanceCounter() / freq;
-			frozen = now;
+			if (sotFrozen && !now) next = SDL_GetPerformanceCounter() / freq;
+			sotFrozen = now;
 			if (now) {
 				ra_idle();
 				ui_clear();
