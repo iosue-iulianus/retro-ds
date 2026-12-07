@@ -4,7 +4,7 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
-## Unreleased
+## v1.2.0 (December 7, 2026)
 
 **Super Mario World 2: Yoshi's Island (USA, 1.0 and Rev 1)** gets its second screen
 ([rules](docs/games/yoshis-island.md)).

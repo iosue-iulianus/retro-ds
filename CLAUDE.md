@@ -54,8 +54,10 @@ and widened, worked with the game's buttons (no memory writes). v1.0.0,
 the first public release, on Nov 25, 2026, then v1.0.1 (PRs #7 and #8:
 the game list's supported-games filter, lists past 256 games);
 then v1.0.2 (Nov 28), v1.1.0 (Dec 3, 2026: Super Mario World, video
-clips, RetroAchievements on both systems, casual only) and v1.1.1 (Dec 4:
-SotN's crash on a fresh start, #29); `CHANGELOG.md` has the detail.
+clips, RetroAchievements on both systems, casual only), v1.1.1 (Dec 4:
+SotN's crash on a fresh start, #29) and v1.2.0 (Dec 7: Yoshi's Island,
+the glass menus and pause menu, SteamGridDB art); `CHANGELOG.md` has the
+detail.
 **Next: Final Fantasy VI** (branch `ff6`, `docs/games/final-fantasy-vi.md`
 there). Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
