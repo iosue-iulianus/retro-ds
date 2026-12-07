@@ -100,6 +100,7 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 - On the world map, the level panel moves to the second screen. Tap a level to move the cursor there while the map scrolls, tap a world tab to switch worlds, or hit START to jump straight in.
 - Each level shows the run that set your high score (stars, red coins, and flowers), alongside your 100-point progress, lives, and all 27 items.
 - Inside levels, the pause screen's tally stays live with your stars, red coins, flowers, eggs, and star countdown.
+- Tap any item to use it, even mid-level: the game pauses, picks it, and uses it for you. While paused, all your items show above the tally.
 - Level wipes, door stars, boss wipes, and the Toadies carrying Baby Mario off all carry across both screens.
 - Built straight from the game's own panels, chalk letters, and pause screen, over a chalkboard or black background. Taps press the game's normal buttons, so nothing is written to memory.
 - Optional toggles under *This game* let you mute Baby Mario's infamous crying or the countdown beeps without touching your ROM or save. (Using the in-built cheat system: similar to Game Genie)
