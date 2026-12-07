@@ -11,8 +11,8 @@
 <p align="center"><strong>New in 1.2:</strong> Super Mario World 2: Yoshi's Island is now supported.</p>
 
 <p align="center">
-  <img src="docs/media/game-list-art.webp" width="420" alt="RetroDS's game list on both screens: moving through the games, each one's art and logo fading into the next on the top screen, the games as art tiles below">
-  <img src="docs/media/zelda-title-sword.webp" width="420" alt="A Link to the Past's title on both screens: the Master Sword falls from the top screen, across the gap, into the game on the bottom screen">
+  <img src="docs/media/game-list-art.webp" width="45%" alt="RetroDS's game list on both screens: moving through the games, each one's art and logo fading into the next on the top screen, the games as art tiles below">
+  <img src="docs/media/zelda-title-sword.webp" width="45%" alt="A Link to the Past's title on both screens: the Master Sword falls from the top screen, across the gap, into the game on the bottom screen">
 </p>
 
 <p align="center">
