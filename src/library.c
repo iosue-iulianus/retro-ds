@@ -3601,7 +3601,7 @@ static void draw_updates(int scr, int sel) {
 			y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_DIM);
 		}
 		draw_wrapped(scr, tx, y + px * 3, tw, px,
-		             "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks "
+		             "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks "
 		             "before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.",
 		             C_DIM);
 	}
@@ -3763,7 +3763,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	int settingsSel = 0;
 	settingsMsg[0] = 0;
 	updatesOpen = false;
-	update_auto_check(); /* once a day, in the background */
+	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
+	ui_on_foreground(update_auto_check); /* and when RetroDS comes back to the front (a game sets its own) */
 #ifdef RETRODS_UPDATES
 	int restartIn = -1; /* frames until the restart into an installed update */
 #endif
