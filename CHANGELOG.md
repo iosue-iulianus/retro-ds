@@ -28,7 +28,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   menu in a game): glass capsules, the one selected in your color with a
   soft, slowly breathing glow, instead of bevelled keys. Lists (the game
   list, Settings' pages, the art picker's) have no box round every row:
-  just the rows with a faint line between them, the one selected filled.
+  just the rows with a faint line between them, the one selected filled;
+  in a game's menu too (its settings pages, Cheats, Patches, Overlays), on
+  a glass panel over the game. The selection skips greyed-out rows.
   Settings and the other panels are glass too: a little of the game list
   showing through, a light along the top, a bright rim, a soft shadow.
 - **The game list's buttons are a dock at the bottom** (the theme, list

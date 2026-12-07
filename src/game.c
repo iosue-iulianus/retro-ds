@@ -894,6 +894,8 @@ static void draw_cheats(int scr) {
 	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
 	ui_fill_round(scr, t, C_BTN_EDGE, rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Cheats", ui_ink_on(C_BTN_EDGE));
+	/* (the list on a glass panel: rows as text, a faint line between them) */
+	ui_panel(scr, (SDL_Rect) { g.x - (int) (px * 2), g.top - (int) (px * 2), g.w + (int) (px * 4), g.listH + (int) (px * 4) }, rad);
 	SDL_Rect clip = { screens[scr].rect.x, screens[scr].rect.y + g.top, r.w, g.listH };
 	ui_clip(scr, &clip);
 	int tcap = g.tpx * 5; /* Barlow capitals, about the pixel font's height */
@@ -912,7 +914,8 @@ static void draw_cheats(int scr) {
 		const Cheat* c = &cheats.items[cheatRows[i]];
 		bool sel = i == cheatSel;
 		SDL_Rect row = { g.x, y, g.w, g.rowH };
-		ui_key(scr, row, rad, sel ? KEY_SEL : KEY_PLAIN);
+		if (sel) ui_key(scr, row, rad, KEY_SEL);
+		if (i + 1 < nCheatRows && !sel && i + 1 != cheatSel) ui_group_line(scr, g.x + px * 4, y + g.rowH + g.gap / 2, g.w - px * 8);
 		fit_text(line, sizeof(line), TF_BODY, tcap, c->desc, nameW);
 		ui_font_text(scr, TF_BODY, g.x + px * 4, y + g.rowH / 2, tcap, line, C_TEXT, -1);
 		SDL_Rect pill = { g.x + g.w - pillW - px * 3, y + px * 2, pillW, g.rowH - px * 4 };
@@ -1541,6 +1544,8 @@ static void draw_patches(int scr) {
 	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
 	ui_fill_round(scr, t, C_BTN_EDGE, rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Patches", ui_ink_on(C_BTN_EDGE));
+	/* (the list on a glass panel: rows as text, a faint line between them) */
+	ui_panel(scr, (SDL_Rect) { g.x - (int) (px * 2), g.top - (int) (px * 2), g.w + (int) (px * 4), g.listH + (int) (px * 4) }, rad);
 	SDL_Rect clip = { screens[scr].rect.x, screens[scr].rect.y + g.top, r.w, g.listH };
 	ui_clip(scr, &clip);
 	int tcap = g.tpx * 5;
@@ -1559,7 +1564,8 @@ static void draw_patches(int scr) {
 		}
 		bool sel = i == patchSel;
 		SDL_Rect row = { g.x, y, g.w, g.rowH };
-		ui_key(scr, row, rad, sel ? KEY_SEL : KEY_PLAIN);
+		if (sel) ui_key(scr, row, rad, KEY_SEL);
+		if (i + 1 < nPatchRows && !sel && i + 1 != patchSel) ui_group_line(scr, g.x + px * 4, y + g.rowH + g.gap / 2, g.w - px * 8);
 		bool on = patch_is_on(pr);
 		bool dim = pr->kind == PR_PATCH && !pr->usable && !on;
 		bool moving = sel && patchMoving;
@@ -2636,10 +2642,20 @@ static void draw_ovl_menu(int scr) {
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Overlays", ui_ink_on(C_BTN_EDGE));
 	int rows[8], n = ovl_rows(rows);
 	if (ovlSel >= n) ovlSel = n - 1;
+	/* (the rows on a glass panel, as text with a faint line between them) */
+	if (n > 0) {
+		SDL_Rect a = ovl_row_rect(scr, 0), z = ovl_row_rect(scr, n - 1);
+		int pad = mg.pad / 2;
+		ui_panel(scr, (SDL_Rect) { a.x - pad, a.y - pad, a.w + pad * 2, z.y + z.h - a.y + pad * 2 }, rad);
+		for (int i = 0; i + 1 < n; ++i) {
+			SDL_Rect r0 = ovl_row_rect(scr, i), r1 = ovl_row_rect(scr, i + 1);
+			if (i != ovlSel && i + 1 != ovlSel) ui_group_line(scr, r0.x + mg.pad, (r0.y + r0.h + r1.y) / 2, r0.w - mg.pad * 2);
+		}
+	}
 	for (int i = 0; i < n; ++i) {
 		SDL_Rect r = ovl_row_rect(scr, i);
 		bool sel = i == ovlSel;
-		ui_key(scr, r, rad, sel ? KEY_SEL : KEY_PLAIN);
+		if (sel) ui_key(scr, r, rad, KEY_SEL);
 		const char* label = ovl_row_label(rows[i]);
 		int lc = SDL_min(cap, cap * (r.w - mg.pad * 2) / SDL_max(1, ui_label_width(scr, cap, label)));
 		if (rows[i] == OR_INNER || rows[i] == OR_OUTER) {
@@ -2941,12 +2957,28 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 	const char* note = NULL;
 	bool noteGold = false;
 	rowTop = SDL_clamp(rowTop, 0, SDL_max(0, n - ROW_VIS));
+	/* the rows on a glass panel, as text with a faint line between them,
+	 * the selected one a key (as Settings on the game list) */
+	{
+		int first = -1, last = -1;
+		for (int i = 1; i <= n; ++i)
+			if (srow_shown(i)) last = i, first = first < 0 ? i : first;
+		if (first > 0) {
+			SDL_Rect a = srow_rect(scr, first), z = srow_rect(scr, last);
+			int pad = mg->pad / 2;
+			ui_panel(scr, (SDL_Rect) { a.x - pad, a.y - pad, a.w + pad * 2, z.y + z.h - a.y + pad * 2 }, rad);
+			for (int i = first; i < last; ++i) {
+				SDL_Rect r0 = srow_rect(scr, i), r1 = srow_rect(scr, i + 1);
+				if (i != rowSel && i + 1 != rowSel) ui_group_line(scr, r0.x + mg->pad, (r0.y + r0.h + r1.y) / 2, r0.w - mg->pad * 2);
+			}
+		}
+	}
 	for (int i = 1; i <= n; ++i) {
 		rowTagOn[i] = false;
 		if (!srow_shown(i)) continue;
 		SDL_Rect r = srow_rect(scr, i);
 		bool sel = i == rowSel;
-		ui_key(scr, r, rad, sel ? KEY_SEL : KEY_PLAIN);
+		if (sel) ui_key(scr, r, rad, KEY_SEL);
 		const char* key = rowKeys[curPage][i - 1];
 		int cy = r.y + r.h / 2, lc = cap * 9 / 10;
 		if (key[0] == '@') {
@@ -5334,11 +5366,22 @@ static void row_reset(const char* key) {
 }
 
 /* the controller on a settings page (the bar, then the rows) */
+static bool row_skipped(int i) { /* (a greyed-out row: the selector goes past it) */
+	return i > 0 && i <= rowN[curPage] && row_disabled(rowKeys[curPage][i - 1]);
+}
+
 static void rows_input(void) {
 	int n = rowN[curPage];
-	if (btn_pressed(B_DOWN)) rowSel = (rowSel + 1) % (n + 1), menuNote[0] = 0;
-	if (btn_pressed(B_UP)) rowSel = (rowSel + n) % (n + 1), menuNote[0] = 0;
-	if (curPage == PG_THISGAME && rowSel == 0) rowSel = btn_pressed(B_UP) ? n : 1; /* (no bar to stop on) */
+	int step = btn_pressed(B_DOWN) ? 1 : btn_pressed(B_UP) ? n : 0;
+	if (step) menuNote[0] = 0;
+	for (int tries = 0; tries <= n + 1; ++tries) {
+		/* (one step, then on past the greyed-out rows; the page's first row,
+		 * when the selection rests on one, too) */
+		if (step || tries) rowSel = (rowSel + (step ? step : 1)) % (n + 1);
+		if (curPage == PG_THISGAME && rowSel == 0) rowSel = step == n ? n : 1; /* (no bar to stop on) */
+		if (!row_skipped(rowSel)) break;
+		if (!step && !tries) step = 1;
+	}
 	rows_scroll_to_sel();
 	if (rowSel == 0) {
 		if (btn_pressed(B_LEFT)) scopeAll = false;
@@ -5365,7 +5408,7 @@ static void rows_touch(const Pointer* p) {
 		for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h)
 			if (in_rect(scope_rect(p->screen, h), p->x, p->y)) scopeAll = h == 1, rowSel = 0, menuNote[0] = 0, ignorePointerUp = true;
 		for (int i = 1; i <= n; ++i)
-			if (srow_shown(i) && in_rect(srow_rect(p->screen, i), p->x, p->y)) rowPressed = i, rowSel = i, rowDragY = p->y, rowDragged = false;
+			if (srow_shown(i) && !row_skipped(i) && in_rect(srow_rect(p->screen, i), p->x, p->y)) rowPressed = i, rowSel = i, rowDragY = p->y, rowDragged = false;
 		if (rowPressed < 0) rowDragY = p->y, rowDragged = false;
 	} else if (p->kind == 3 && n > ROW_VIS) {
 		/* a finger dragged up or down moves the list a row at a time, and no longer counts as a tap */
