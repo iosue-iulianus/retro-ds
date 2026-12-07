@@ -33,8 +33,18 @@ static bool have_curl_program(void) {
 
 /* ------------------------------------------------------------ the curl program */
 
-static int curl_program(const char* url, const char* ua, int timeout, const char* part, char** body, size_t* len, char* err,
-                        size_t errSize, volatile bool* cancel) {
+/* curl's config syntax for one header line: header = "..." with \ and " escaped */
+static void config_header(char* out, size_t size, const char* line, size_t n) {
+	size_t o = (size_t) snprintf(out, size, "header = \"");
+	for (size_t i = 0; i < n && o + 4 < size; ++i) {
+		if (line[i] == '\\' || line[i] == '"') out[o++] = '\\';
+		out[o++] = line[i];
+	}
+	snprintf(out + o, size - o, "\"\n");
+}
+
+static int curl_program(const char* url, const char* ua, const char* headers, int timeout, const char* part, char** body, size_t* len,
+                        char* err, size_t errSize, volatile bool* cancel) {
 	char tmo[16];
 	snprintf(tmo, sizeof(tmo), "%d", timeout);
 	char* argv[24];
@@ -46,8 +56,14 @@ static int curl_program(const char* url, const char* ua, int timeout, const char
 	argv[n++] = tmo;
 	argv[n++] = "-A";
 	argv[n++] = (char*) ua;
-	argv[n++] = "-H";
-	argv[n++] = "Accept: application/vnd.github+json";
+	if (headers) {
+		/* (read from stdin, so no header's value, a key, shows on the command line) */
+		argv[n++] = "-K";
+		argv[n++] = "-";
+	} else {
+		argv[n++] = "-H";
+		argv[n++] = "Accept: application/vnd.github+json";
+	}
 	argv[n++] = "-w";
 	argv[n++] = "%{http_code}";
 	if (part) {
@@ -56,15 +72,25 @@ static int curl_program(const char* url, const char* ua, int timeout, const char
 	}
 	argv[n++] = (char*) url;
 	argv[n] = NULL;
-	int po[2], pe[2];
+	int po[2], pe[2], pi[2] = { -1, -1 };
 	if (pipe(po)) return -1;
 	if (pipe(pe)) {
 		close(po[0]), close(po[1]);
 		return -1;
 	}
+	if (headers && pipe(pi)) {
+		close(po[0]), close(po[1]), close(pe[0]), close(pe[1]);
+		return -1;
+	}
 	posix_spawn_file_actions_t fa;
 	posix_spawn_file_actions_init(&fa);
-	posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0);
+	if (headers) {
+		posix_spawn_file_actions_adddup2(&fa, pi[0], 0);
+		posix_spawn_file_actions_addclose(&fa, pi[0]);
+		posix_spawn_file_actions_addclose(&fa, pi[1]);
+	} else {
+		posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0);
+	}
 	posix_spawn_file_actions_adddup2(&fa, po[1], 1);
 	posix_spawn_file_actions_adddup2(&fa, pe[1], 2);
 	posix_spawn_file_actions_addclose(&fa, po[0]);
@@ -86,10 +112,32 @@ static int curl_program(const char* url, const char* ua, int timeout, const char
 	posix_spawn_file_actions_destroy(&fa);
 	posix_spawnattr_destroy(&at);
 	close(po[1]), close(pe[1]);
+	if (headers) close(pi[0]);
 	if (e) {
 		close(po[0]), close(pe[0]);
+		if (headers) close(pi[1]);
 		snprintf(err, errSize, "can't run curl: %s", strerror(e));
 		return -1;
+	}
+	if (headers) {
+		/* the headers as curl's config, one line each ("Name: value\n" lines in) */
+		for (const char* h = headers; *h;) {
+			size_t k = strcspn(h, "\n");
+			char line[1200];
+			if (k) {
+				config_header(line, sizeof(line), h, k);
+				size_t m = strlen(line), done = 0;
+				while (done < m) {
+					ssize_t w = write(pi[1], line + done, m - done);
+					if (w < 0 && errno == EINTR) continue;
+					if (w <= 0) break;
+					done += (size_t) w;
+				}
+				memset(line, 0, sizeof(line));
+			}
+			h += k + (h[k] == '\n');
+		}
+		close(pi[1]);
 	}
 	/* stdout: the body (no outPath) then the status code; stderr: why */
 	size_t cap = 65536, got = 0;
@@ -216,8 +264,8 @@ static size_t sink_write(char* p, size_t sz, size_t n, void* ud) {
 	return k;
 }
 
-static int libcurl_get(const char* url, const char* ua, int timeout, const char* part, char** body, size_t* len, char* err,
-                       size_t errSize, volatile bool* cancel) {
+static int libcurl_get(const char* url, const char* ua, const char* headers, int timeout, const char* part, char** body, size_t* len,
+                       char* err, size_t errSize, volatile bool* cancel) {
 	if (!lcLock) lcLock = SDL_CreateMutex();
 	SDL_LockMutex(lcLock);
 	bool ok = libcurl_load();
@@ -243,7 +291,19 @@ static int libcurl_get(const char* url, const char* ua, int timeout, const char*
 	lc.easy_setopt(c, LC_NOSIGNAL, 1L);
 	lc.easy_setopt(c, LC_USERAGENT, ua);
 	if (access("/etc/ssl/certs/ca-certificates.crt", R_OK) == 0) lc.easy_setopt(c, LC_CAINFO, "/etc/ssl/certs/ca-certificates.crt");
-	struct curl_slist* hdr = lc.slist_append(NULL, "Accept: application/vnd.github+json");
+	struct curl_slist* hdr = NULL;
+	if (!headers) hdr = lc.slist_append(NULL, "Accept: application/vnd.github+json");
+	for (const char* h = headers; h && *h;) {
+		size_t k = strcspn(h, "\n");
+		char line[1200];
+		if (k && k < sizeof(line)) {
+			memcpy(line, h, k);
+			line[k] = 0;
+			hdr = lc.slist_append(hdr, line); /* (libcurl copies it) */
+			memset(line, 0, sizeof(line));
+		}
+		h += k + (h[k] == '\n');
+	}
 	lc.easy_setopt(c, LC_HTTPHEADER, hdr);
 	lc.easy_setopt(c, LC_WRITEFUNCTION, sink_write);
 	lc.easy_setopt(c, LC_WRITEDATA, &sink);
@@ -267,8 +327,8 @@ static int libcurl_get(const char* url, const char* ua, int timeout, const char*
 	return (int) code;
 }
 
-int http_get(const char* url, const char* userAgent, int timeoutSec, const char* outPath, char** body, size_t* len,
-             char* err, size_t errSize, volatile bool* cancel) {
+int http_request(const char* url, const char* userAgent, const char* headers, int timeoutSec, const char* outPath, char** body,
+                 size_t* len, char* err, size_t errSize, volatile bool* cancel) {
 	char dummy[8];
 	if (!err) err = dummy, errSize = sizeof(dummy);
 	err[0] = 0;
@@ -276,8 +336,8 @@ int http_get(const char* url, const char* userAgent, int timeoutSec, const char*
 	char part[1200] = "";
 	if (outPath) snprintf(part, sizeof(part), "%s.part", outPath);
 	int code = have_curl_program()
-	               ? curl_program(url, userAgent, timeoutSec, outPath ? part : NULL, body, len, err, errSize, cancel)
-	               : libcurl_get(url, userAgent, timeoutSec, outPath ? part : NULL, body, len, err, errSize, cancel);
+	               ? curl_program(url, userAgent, headers, timeoutSec, outPath ? part : NULL, body, len, err, errSize, cancel)
+	               : libcurl_get(url, userAgent, headers, timeoutSec, outPath ? part : NULL, body, len, err, errSize, cancel);
 	if (outPath) {
 		if (code / 100 == 2 && !(cancel && *cancel)) {
 			if (rename(part, outPath) != 0) {
@@ -290,6 +350,11 @@ int http_get(const char* url, const char* userAgent, int timeoutSec, const char*
 	}
 	if (code > 0 && code / 100 != 2 && !err[0]) snprintf(err, errSize, "the server answered %d", code);
 	return code;
+}
+
+int http_get(const char* url, const char* userAgent, int timeoutSec, const char* outPath, char** body, size_t* len,
+             char* err, size_t errSize, volatile bool* cancel) {
+	return http_request(url, userAgent, NULL, timeoutSec, outPath, body, len, err, errSize, cancel);
 }
 
 #endif
@@ -312,7 +377,27 @@ int http_get(const char* url, const char* userAgent, int timeoutSec, const char*
 	if (!err) err = dummy, errSize = sizeof(dummy);
 	err[0] = 0;
 	if (outPath) android_http_cancel(false);
-	int code = android_http(url, NULL, NULL, userAgent, outPath, body, len);
+	int code = android_http(url, NULL, NULL, userAgent, NULL, outPath, body, len);
+	if (outPath && (code / 100 != 2 || (cancel && *cancel))) {
+		char part[1200];
+		snprintf(part, sizeof(part), "%s.part", outPath);
+		unlink(part);
+		unlink(outPath);
+	}
+	if (cancel && *cancel) snprintf(err, errSize, "cancelled");
+	else if (code < 0) snprintf(err, errSize, "no answer from the server (is the device online?)");
+	else if (code / 100 != 2) snprintf(err, errSize, "the server answered %d", code);
+	return code;
+}
+
+int http_request(const char* url, const char* userAgent, const char* headers, int timeoutSec, const char* outPath, char** body,
+                 size_t* len, char* err, size_t errSize, volatile bool* cancel) {
+	(void) timeoutSec;
+	char dummy[8];
+	if (!err) err = dummy, errSize = sizeof(dummy);
+	err[0] = 0;
+	/* (doesn't touch the updater's cancel: http_get's downloads are the updater's) */
+	int code = android_http(url, NULL, NULL, userAgent, headers, outPath, body, len);
 	if (outPath && (code / 100 != 2 || (cancel && *cancel))) {
 		char part[1200];
 		snprintf(part, sizeof(part), "%s.part", outPath);

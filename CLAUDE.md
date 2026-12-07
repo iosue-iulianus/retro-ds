@@ -435,7 +435,11 @@ There is no release workflow: a release is made by hand.
   --input-script=SCRIPT [ROM]` (script lines `TICK BUTTONS`, buttons `A B X
   Y START SELECT HOME L R L2 R2 L3`, `HOME+R` save state, `HOME+L` load,
   `L2` held rewinds; `TICK SHOT:file.bmp`, `TICK TAP:x,y` as fractions of
-  the window, `TICK QUIT`). **Always pass `--save_dir` in a scratch folder:**
+  the window, `TICK TEXT:words_with_underscores` typed and Enter, `TICK
+  QUIT`; `TICK -` lets go of every button, so a button pressed twice needs
+  one between). SteamGridDB on the desktop: `--steamgriddb=1` and a key in
+  `<state_dir>/steamgriddb/key.cfg` (`key = ...`, mode 600; never commit
+  it). **Always pass `--save_dir` in a scratch folder:**
   by default battery saves go beside the ROM, and a test once created a
   save file in the owner's ROM folder.
 - Verify visual changes by rendering screenshots and looking at them before
@@ -509,7 +513,9 @@ There is no release workflow: a release is made by hand.
 - `game.c`: a play session (input, the second screen, pause menu; the
   four drawn second screens in `game_sm.c`, `game_alttp.c`,
   `game_smw.c` and `game_sotn.c`, what they share with it in
-  `game_screens.h`). The
+  `game_screens.h`; the pause menu's Game page in two layouts,
+  `pause_menu` states or compact, `pause_geom`, each slot's picture
+  `<state>.png`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x
   `picH` (256 x 224 or 239). The second screen is an SNES-sized picture
   (`SNES_W` x `SNES_H`).
@@ -532,7 +538,41 @@ There is no release workflow: a release is made by hand.
   The log's `clips:` line every 300 frames gives its cost.
 - `library.c`, `ui.c`, `config.c`, `paths.c`, `patch.c`: the game
   list, drawing, settings, folders and patches, inherited
-  from GBA DS and mostly system-agnostic.
+  from GBA DS and mostly system-agnostic. Buttons (`ui_key`) are glass
+  since Dec 7, 2026 (the owner: the bevelled keys looked dated): a
+  capsule, or a card with round corners when tall (`ui_key_radius`),
+  each look and size made as a picture once (`key_glass`); the selected
+  one's glow breathes (`key_glow`). Lists draw no key per row: the rows'
+  text, `ui_group_line` between them, a key for the selected one (the
+  owner's choice of four mockups, `../ui-mockups/list-styles.png`). The game list's buttons are a dock
+  at the bottom (`dockSel`: R2, or Down from the last row; L2 back): round
+  theme and view buttons, and one pill as the top screen's hints, SELECT
+  Help, START Settings (`dock_pill`); Help has General and Supported Games
+  tabs (`draw_help`). Panels are solid; a plain key on one is `KEY_FLAT`
+  (no rim). Three of the menus' icons are pictures (`assets/icons/`, the owner's,
+  embedded by `tools/embed_icons.py`, drawn in any colour by `ui_icon`);
+  the rest are drawn from rectangles (`draw_tab_icon`).
+- `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
+  game list's hero art and logos from steamgriddb.com with the player's
+  own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;
+  never in the source, the logs or curl's command line: `http_request`
+  gives curl its headers on stdin). Lookups and downloads on a worker
+  thread, decoding on another; each game's art kept in
+  `<state_dir>/steamgriddb/<CODE>/` with `art.cfg`. The picker (Y on the
+  game list) has Heroes, Logos and Search tabs. `library.c`'s
+  `draw_preview_art` draws the top screen (`steamgriddb_layout` fill or
+  banner, `steamgriddb_logo` left, centre or right, `steamgriddb_brand` RetroDS's
+  logo left or right, `steamgriddb_save` the save-state picture, `steamgriddb_logo_size`; a
+  game's own in `<CODE>/look.cfg`, the picker's Layout tab, laid over by
+  `art_cfg`; art kept as it came when it's small enough, else a hero as
+  JPEG and a logo as PNG; `sgdb_progress` on the picker; `steamgriddb_bounce` the logo's bob;
+  `steamgriddb_brand_size` RetroDS's logo (100: as without the art); the
+  hints as glass pills over the art (`draw_glass_bar`, the art to the
+  screen's bottom); no version number on the top screen;
+  `steamgriddb_tiles` the grid's tiles as the hero (cut to the tile,
+  `tile_hero`) with the logo where `tile_logo_rect` puts it; from one
+  game to the next the hero, logo and picture fade: `art_stash`; a game with no hero
+  keeps the same layout over plain black); off, the top screen is as before.
 
 ## Milestones
 

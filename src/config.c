@@ -19,17 +19,26 @@ void config_defaults(Config* c) {
 	strcpy(c->saveExt, "srm"); /* (the SNES convention, RetroArch's too: the same file for both) */
 	strcpy(c->stateFolder, "retrods");
 	strcpy(c->scale, "4:3");
-	strcpy(c->mapScale, "integer");
+	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
 	strcpy(c->accent, "red");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
-	c->shaderLast = SH_GRID;
+	c->shaderLast = SH_SCANLINES; /* (the one shader left) */
 	strcpy(c->menuCombo, "none");
 	strcpy(c->romDir, "/storage/roms/snes");
 	strcpy(c->screenshotDir, "/storage/roms/screenshots");
 	strcpy(c->cheatDir, "/config/retroarch/cheats:/storage/.config/retroarch/cheats");
 	strcpy(c->esConfigDir, "/storage/.config/emulationstation");
-	strcpy(c->libraryView, "list");
+	strcpy(c->libraryView, "grid"); /* (the logos: the owner, Dec 7, 2026) */
+	strcpy(c->pauseMenu, "compact");
+	strcpy(c->sgdbLayout, "fill");
+	strcpy(c->sgdbLogo, "left");
+	strcpy(c->sgdbBrand, "left");
+	c->sgdbSave = true;
+	c->sgdbLogoSize = 100;
+	c->sgdbBounce = true;
+	c->sgdbBrandSize = 100;
+	c->sgdbTiles = true;
 	strcpy(c->touchScreen, "second");
 	strcpy(c->topScreen, "auto");
 	strcpy(c->touchMap, "window");
@@ -274,6 +283,17 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	INT("quit_after", quitAfter)
 	STR("es_config_dir", esConfigDir)
 	STR("library_view", libraryView)
+	BOOL("steamgriddb", sgdbOn)
+	STR("pause_menu", pauseMenu)
+	STR("steamgriddb_layout", sgdbLayout)
+	STR("steamgriddb_logo", sgdbLogo)
+	STR("steamgriddb_brand", sgdbBrand)
+	BOOL("steamgriddb_save", sgdbSave)
+	INT("steamgriddb_logo_size", sgdbLogoSize)
+	BOOL("steamgriddb_bounce", sgdbBounce)
+	INT("steamgriddb_brand_size", sgdbBrandSize)
+	BOOL("steamgriddb_tiles", sgdbTiles)
+	STR("steamgriddb_key", sgdbKey)
 	STR("input_script", inputScript)
 	return false;
 #undef STR
@@ -345,6 +365,10 @@ static int load_file(Config* c, const char* path, bool game) {
 	}
 	fclose(f);
 	return applied;
+}
+
+bool config_set_option(Config* c, const char* key, const char* val) {
+	return set_option(c, key, val);
 }
 
 void config_load_file(Config* c, const char* path) {
@@ -454,6 +478,14 @@ static const SettingChoice chAccent[] = {
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
 };
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
+static const SettingChoice chPauseMenu[] = { { "compact", "Compact", 0 }, { "gallery", "Gallery", 0 } };
+static const SettingChoice chSgdbLayout[] = { { "fill", "Fill", 0 }, { "banner", "Banner", 0 } };
+static const SettingChoice chSgdbBrandSize[] = { { "100", "Large", 100 }, { "80", "Medium", 80 }, { "65", "Small", 65 }, { "0", "Off", 0 } };
+static const SettingChoice chSgdbBrand[] = { { "left", "Top left", 0 }, { "right", "Top right", 0 } };
+static const SettingChoice chSgdbLogo[] = { { "left", "Bottom left", 0 }, { "bottomcentre", "Bottom center", 0 }, { "bottomright", "Bottom right", 0 },
+	                                            { "centre", "Center", 0 },
+	                                            { "topleft", "Top left", 0 }, { "topcentre", "Top center", 0 }, { "right", "Top right", 0 } };
+static const SettingChoice chSgdbLogoSize[] = { { "70", "Smaller", 70 }, { "85", "Small", 85 }, { "100", "Medium", 100 }, { "125", "Large", 125 }, { "150", "Larger", 150 } };
 static const SettingChoice chShown[] = { { "0", "Supported games only", 0 }, { "1", "All games", 1 } };
 static const SettingChoice chTags[] = { { "0", "Plain", 0 }, { "1", "With tags, like (USA)", 1 } };
 static const SettingChoice chScale[] = { { "4:3", "4:3", 0 }, { "integer", "Pixel Perfect", 0 } };
@@ -480,17 +512,27 @@ static const SettingChoice chClipFps[] = { { "30", "30 fps", 30 }, { "60", "60 f
 static const SettingChoice chClip[] = { { "0", "Off", 0 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 } };
 static const SettingChoice chRewind[] = { { "10", "10 s", 10 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 }, { "120", "2 minutes", 120 }, { "300", "5 minutes", 300 } };
 static const SettingChoice chLatency[] = { { "32", "32 ms", 32 }, { "64", "64 ms", 64 }, { "96", "96 ms", 96 }, { "128", "128 ms", 128 }, { "192", "192 ms", 192 } };
-static const SettingChoice chPerf[] = { { "system", "Let the System Decide", 0 }, { "max", "Set to Max", 1 } };
+static const SettingChoice chPerf[] = { { "system", "Let the system decide", 0 }, { "max", "Set to max", 1 } };
 /* Automatic, English, then every catalogue by its own name (i18n_data.h: made from assets/i18n/*.po) */
 static const SettingChoice chLanguage[] = { { "auto", "Automatic", 0 }, { "en", "English", 0 }, I18N_CHOICES };
 
 static const Setting settingsTable[] = {
 	{ "language", "Language", SF_STR, OFFB(language), ARR(chLanguage), 0, 0, 0, NULL, "Automatic follows the system. Text that isn't translated yet stays in English." },
 	{ "show_all", "Games shown", SF_BOOL, OFFB(showAll), ARR(chShown), 0, 0, 0, NULL, "Games without second-screen support play on one screen." },
-	{ "name_tags", "Game names", SF_BOOL, OFFB(nameTags), ARR(chTags), 0, 0, 0, NULL, "Tags in a ROM's file name, like (USA) or (En,Fr,De)." },
+	{ "name_tags", "Game names (list view)", SF_BOOL, OFFB(nameTags), ARR(chTags), 0, 0, 0, NULL, "Tags in a ROM's file name, like (USA) or (En,Fr,De)." },
 	{ "save_on_quit", "Save on quit", SF_BOOL, OFFB(autoSave), ARR(chOnOff), 0, 0, 0, NULL, "Closing a game saves where you are." },
-	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it." },
+	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it (Save on quit off: from your newest slot)." },
 	{ "quick_bar_hint", "Menu hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Tap the screen to open the menu\" at a game's start." },
+	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art." },
+	{ "pause_menu", "Pause menu", SF_STR, OFFB(pauseMenu), ARR(chPauseMenu), 0, 0, 0, NULL, "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture." },
+	{ "steamgriddb_layout", "Top screen art", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top." },
+	{ "steamgriddb_logo", "Game logo position", SF_STR, OFFB(sgdbLogo), ARR(chSgdbLogo), 0, 0, 0, NULL, "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture." },
+	{ "steamgriddb_bounce", "Game logo bounce", SF_BOOL, OFFB(sgdbBounce), ARR(chOnOff), 0, 0, 0, NULL, "The game's logo bobs gently over the art on the top screen." },
+	{ "steamgriddb_tiles", "Game list art tiles", SF_BOOL, OFFB(sgdbTiles), ARR(chOnOff), 0, 0, 0, NULL, "In the grid view, each game's tile is its art with its logo where Game logo position puts it." },
+	{ "steamgriddb_logo_size", "Game logo size", SF_INT, OFFB(sgdbLogoSize), ARR(chSgdbLogoSize), 0, 0, 0, NULL, "How big the game's logo is over the art." },
+	{ "steamgriddb_save", "Save-state picture", SF_BOOL, OFFB(sgdbSave), ARR(chOnOff), 0, 0, 0, NULL, "The picture of where you left off, in the corner of the art." },
+	{ "steamgriddb_brand_size", "RetroDS logo size", SF_INT, OFFB(sgdbBrandSize), ARR(chSgdbBrandSize), 0, 0, 0, NULL, "RetroDS's own logo over the art. Large: as without SteamGridDB." },
+	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "4:3: as on a TV. Pixel Perfect: square pixels at a whole size, the sharpest." },
 	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
@@ -498,18 +540,18 @@ static const Setting settingsTable[] = {
 	{ "lcd_strength", "Pattern strength", SF_INT, OFFB(lcdStrength), NULL, 0, 0, 100, 5, "%", "How dark the scanlines are." },
 
 	{ "swap", "Game screen", SF_BOOL, OFFB(swap), ARR(chSwap), 0, 0, 0, NULL, "Which screen the game is on." },
-	{ "screen_gap_mm", "Gap between screens", SF_INT, OFFB(screenGapMm), ARR(chGap), 0, 0, 0, NULL, "For what crosses from one screen to the other. Automatic: the device's, if known." },
-	{ "overlays", "Overlays", SF_INT, OFFB(overlays), ARR(chOverlays), 0, 0, 0, NULL, "A frame round the picture, and on which screens." },
+	{ "screen_gap_mm", "Gap between screens", SF_INT, OFFB(screenGapMm), ARR(chGap), 0, 0, 0, NULL, "So what passes from one screen to the other lines up. Automatic: the device's, if known." },
+	{ "overlays", "Overlays", SF_INT, OFFB(overlays), ARR(chOverlays), 0, 0, 0, NULL, "A frame around the picture, and on which screens." },
 	{ "overlay_style", "Overlay style", SF_INT, OFFB(overlayMode), ARR(chOvlStyle), 0, 0, 0, NULL, "Generated: RetroDS's bezel in your colors. Custom: your own PNGs in the overlays folder." },
 	{ "bezel_logo", "Bezel logo", SF_BOOL, OFFB(bezelLogo), ARR(chOnOff), 0, 0, 0, NULL, "The RetroDS logo in the generated bezel." },
 	{ "show_fps", "Show FPS", SF_BOOL, OFFB(showFps), ARR(chOnOff), 0, 0, 0, NULL, "Frames a second above the game, all the time." },
 
-	{ "smw_backdrop", "Second screen backdrop", SF_STR, OFFB(smwBackdrop), ARR(chSmwBackdrop), 0, 0, 0, NULL, "Behind the second screen's panels: the overworld border's pattern, the overworld's sea, or black." },
+	{ "smw_backdrop", "Second screen backdrop", SF_STR, OFFB(smwBackdrop), ARR(chSmwBackdrop), 0, 0, 0, NULL, "Behind the panels: the overworld border's pattern, the overworld's sea, or black." },
 	{ "smw_panels", "Second screen panels", SF_STR, OFFB(smwPanels), ARR(chSmwPanels), 0, 0, 0, NULL, "Inside the second screen's panels." },
-	{ "smw_hide_status", "Game screen status bar", SF_BOOL, OFFB(smwHideStatus), ARR(chShowHide), 0, 0, 0, NULL, "Hide: the score, time and lives only on the second screen, the level seen to the game screen's top." },
-	{ "smw_run_meter", "Run meter", SF_BOOL, OFFB(smwRunMeter), ARR(chOnOff), 0, 0, 0, NULL, "How close Mario is to full speed, and when he can take off, as Super Mario Bros. 3 showed it." },
-	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "The menus' buttons: dark grey, or light grey like the web player's." },
-	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected, with a dark and a light version of each." },
+	{ "smw_hide_status", "Game screen status bar", SF_BOOL, OFFB(smwHideStatus), ARR(chShowHide), 0, 0, 0, NULL, "Hide: the score, time and lives only on the second screen, the level to the top." },
+	{ "smw_run_meter", "Run meter", SF_BOOL, OFFB(smwRunMeter), ARR(chOnOff), 0, 0, 0, NULL, "How close Mario is to full speed and to taking off, as in Super Mario Bros. 3." },
+	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "Dark or light menus and game list." },
+	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
 	{ "button_right", "Right button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },
 	{ "button_bottom", "Bottom button", SF_STR, OFFB(faceBtn[1]), ARR(chFace), 0, 0, 0, NULL, "What the bottom face button gives the game." },
@@ -523,15 +565,15 @@ static const Setting settingsTable[] = {
 	{ "button_dpad_down", "D-pad down", SF_STR, OFFB(faceBtn[7]), ARR(chFace), 0, 0, 0, NULL, "What D-pad down gives the game." },
 	{ "button_dpad_left", "D-pad left", SF_STR, OFFB(faceBtn[8]), ARR(chFace), 0, 0, 0, NULL, "What D-pad left gives the game." },
 	{ "button_dpad_right", "D-pad right", SF_STR, OFFB(faceBtn[9]), ARR(chFace), 0, 0, 0, NULL, "What D-pad right gives the game." },
-	{ "turbo_rate", "Turbo speed", SF_INT, OFFB(turboRate), ARR(chTurbo), 0, 0, 0, NULL, "How fast Turbo A and Turbo B press." },
+	{ "turbo_rate", "Turbo speed", SF_INT, OFFB(turboRate), ARR(chTurbo), 0, 0, 0, NULL, "How fast the turbo buttons press." },
 
 	{ "match_display", "Match display rate", SF_BOOL, OFFB(matchDisplay), ARR(chOnOff), 0, 0, 0, NULL, "Run at the display's rate: no small regular stutter." },
-	{ "frame_buffer", "Frame buffer", SF_BOOL, OFFB(frameBuffer), ARR(chOnOff), 0, 0, 0, NULL, "Smoother, one frame more input delay." },
-	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Hold L2 to go back in time." },
+	{ "frame_buffer", "Frame buffer", SF_BOOL, OFFB(frameBuffer), ARR(chOnOff), 0, 0, 0, NULL, "Smoother video, one frame more input delay." },
+	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Hold L2 to go back in time (Super Nintendo games)." },
 	{ "rewind_seconds", "Rewind length", SF_INT, OFFB(rewindSeconds), ARR(chRewind), 0, 0, 0, N_(" s"), "How far back it goes." },
-	{ "clip_seconds", "Video clips", SF_INT, OFFB(clipSeconds), ARR(chClip), 0, 0, 0, NULL, "Save Clip keeps this much of what you just played, both screens and the sound, in Pictures/RetroDS." },
-	{ "clip_fps", "Clip frame rate", SF_INT, OFFB(clipFps), ARR(chClipFps), 0, 0, 0, NULL, "60 fps: smoother clips, bigger files and more work for the device while you play." },
-	{ "fast_forward", "Fast forward", SF_FF, OFFB(fastForward), ARR(chFF), 0, 0, 0, NULL, "Hold R2 to play faster." },
+	{ "clip_seconds", "Video clips", SF_INT, OFFB(clipSeconds), ARR(chClip), 0, 0, 0, NULL, "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS." },
+	{ "clip_fps", "Clip frame rate", SF_INT, OFFB(clipFps), ARR(chClipFps), 0, 0, 0, NULL, "60 fps: smoother clips, bigger files, more work for the device." },
+	{ "fast_forward", "Fast forward", SF_FF, OFFB(fastForward), ARR(chFF), 0, 0, 0, NULL, "Hold R2 to play faster (Super Nintendo games)." },
 	{ "audio_latency", "Sound delay", SF_INT, OFFB(audioLatency), ARR(chLatency), 0, 0, 0, N_(" ms"), "Raise it if the sound crackles." },
 	{ "performance", "Performance", SF_BOOL, OFFB(perfMax), ARR(chPerf), 0, 0, 0, NULL, "Max: full speed, a warmer device and a shorter battery." },
 

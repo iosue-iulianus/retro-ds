@@ -94,13 +94,13 @@ Today's single panel becomes a short list of categories, each a big button
 with its current state under it, opening a page of rows (below). Back
 returns one step. B/Back and HOME work as now.
 
-| Category | Rows |
+| Category | Rows (the owner's grouping, Dec 7, 2026) |
 |---|---|
-| **Games** | Game name tags, Save on quit, Auto-load, Custom logos, Menu hint |
-| **Screens** | Game screen (top or bottom; until chosen, the one where a 4:3 picture is physically biggest: the Duo's bottom, the Thor's top), Game screen scale (4:3 as on a TV, or Pixel Perfect), Second screen scale (Pixel Perfect or Fit), Gap between screens (Automatic, None, 5 to 40 mm: for what crosses from one screen to the other), Match display rate |
-| **Look** | Shader and Pattern strength, Color correction, LCD ghosting, Smooth scaling, Overlays (Off, Both screens, Top screen, Bottom screen), Overlay style (Generated, Custom), Bezel logo, Light/dark mode, Color |
-| **Controls** | Left stick as D-pad (#57), Face buttons (#55), Turbo rate, A/B swap, Map Buttons, Hotkeys |
-| **Speed and sound** | Show FPS, Frame buffer, Rewind and its length, Fast forward and its speed, Sound delay, Performance |
+| **In-Game** | Save on quit, Auto-load, Shader and Pattern strength, Color correction, LCD ghosting, Smooth scaling, Overlays (Off, Both screens, Top screen, Bottom screen), Overlay style (Generated, Custom), Bezel logo |
+| **App Appearance** | Light/dark mode, Color, Menu hint, Game names, the game list's SteamGridDB art: SteamGridDB art (off), SteamGridDB key (a dialog on Android; `steamgriddb_key` in retrods.cfg on the desktop), Top screen art (Fill or Banner), Game list art tiles (the grid's tiles as the art with the logo: on), Game logo position (bottom left, center or right, the center, top left, center or right, on the screen with either layout), Game logo size, Game logo bounce (on), RetroDS logo (top left or right), RetroDS logo size (Large: as without SteamGridDB, Medium, Small, Off), Save-state picture (on or off); each but the key also per game, on the art picker's Layout tab; all greyed out (and passed over) while SteamGridDB art is off, as Pattern strength is with no shader and the overlays' rows with Overlays off |
+| **Dual Screens** | Game screen (top or bottom; until chosen, the one where a 4:3 picture is physically biggest: the Duo's bottom, the Thor's top), Game screen scale (4:3 as on a TV, or Pixel Perfect), Second screen scale (Pixel Perfect or Fit), Gap between screens (Automatic, None, 5 to 40 mm: for what crosses from one screen to the other), Match display rate |
+| **Controls** | Left stick as D-pad (#57), Face buttons (#55), Turbo rate, A/B swap, Map buttons, Hotkeys (Close RetroDS, quick save and load, the menu, swap screens, scanlines on/off) |
+| **Speed and Sound** | Show FPS, Frame buffer, Rewind and its length, Fast forward and its speed, Sound delay, Performance |
 | **System** | Language, folders, RetroAchievements, Updates, integrations (the older panel) |
 
 Removed (owner, Nov 24, 2026): the Second screen category (the second
@@ -111,7 +111,7 @@ brightness does that). Overlays used to be the style with Off, and
 Overlays on the screens; `overlays = generated / custom` and
 `overlay_screens` in older files still read as on, there.
 
-The existing special screens (Map Buttons, Hotkeys, Updates, Folders,
+The existing special screens (Map buttons, Hotkeys, Updates, Folders,
 RetroAchievements, ES integration) are rows inside their category and
 keep their own code.
 
@@ -127,11 +127,11 @@ Six tabs (Game, Screens, Look, Controls, Fast forward, System; L1 / R1 and taps)
 
 | Tab | Holds |
 |---|---|
-| **Game** | Every row fills the screen below the tabs (`item_row_geom`); the big rows are 1.75 times the others (on the Duo's bottom screen about 11.5 mm against 6.5 mm). Resume / Restart Game; Save State / Load State, big; Undo, always there so nothing moves (greyed until there's something to undo: then Undo Load or Undo Save, the game as it was before a load or the state saved over, kept until the game closes; the hotkeys too); the slot; Cheats / Take Screenshot (Achievements under them when on); Close Game / Close RetroDS, big (Close RetroDS alone across when the game wasn't started from the game list). Patches and Submit a Bug Report aren't on it, and GBA DS's quick bar (a swipe up from the bottom edge) is off (`QUICK_BAR` in game.c): a tap opens this menu, and so do L3 and the menu hotkey (owner, Nov 24, 2026). Bug reports can't be made from the app for now (actions) |
+| **Game** | Two layouts, Settings > App Appearance > Pause menu, and on this menu's Screens tab, always for all games (`pause_menu`, the owner, Dec 7, 2026; game.c `pause_geom`): **Compact** (the default): on the left a card with the slot's picture (‹ › on its sides, a swipe or a tap on its dots for another slot), its name and when it was saved, Save and Load, and Undo under them; on the right three lists: Resume and Restart game, the tools (Cheats, Take screenshot, then Save clip and Achievements when on), Close game and Close RetroDS. **Gallery**: Restart game and Resume (the bigger) along the top; the slots as a strip of pictures, five at a time (swipe for the rest; a tap picks one), with Save to Slot N, Load Slot N and Undo under them; the rest as round buttons along the bottom. Each slot's picture is the game as it was saved, kept beside the state as `<state>.png` (RetroArch's place for its own); a state saved before has the game's logo. Undo is always there (greyed until there's something to undo: then Undo load or Undo save, the game as it was before a load or the state saved over with its picture, kept until the game closes; the hotkeys too). Restart game, Load, Save over a state, Close game and Close RetroDS ask first: the button turns amber (`KEY_WARN`) and asks in dark red what it's about to do ("Load Slot 2?", "Save over Slot 2?", "Restart?", "Close game?", "Close RetroDS?"), and the note says what happens ("Choose it again to ..."). Undo save says on the note that the state is back (the menu stays open). After Take screenshot or Save clip, a card with the picture and its buttons in the face buttons' order, Share (Y, Android: the share sheet), Cancel (B: deletes it), Save (A or START: keeps it, lit) (the owner, Dec 7, 2026). The D-pad goes to the nearest button that way, greyed-out ones skipped; on the slot, Left and Right change it. Patches and Submit a bug report aren't on it, and GBA DS's quick bar (a swipe up from the bottom edge) is off (`QUICK_BAR` in game.c): a tap opens this menu, and so do L3 and the menu hotkey (owner, Nov 24, 2026). Bug reports can't be made from the app for now (actions) |
 | **Screens** | Game screen, Game screen scale, Second screen scale (greyed where RetroDS draws the second screen itself), Gap between screens, Match display rate |
 | **Look** | Shader, Pattern strength, Color correction, LCD ghosting, Overlays, Overlay style (greyed while Overlays is Off), Overlay colors and logo (its own screen), Custom logos (when the game has one) |
 | **Controls** | the Controls category's rows |
-| **Fast forward** | Rewind, Rewind length, Fast forward |
+| **Fast forward** | Rewind, Rewind length, Fast forward (greyed out in PlayStation games, whose games use L2 and R2) |
 | **System** | Show FPS, Frame buffer, Save on quit, Auto-load |
 
 Every row's value goes round its whole list, one place per step either
@@ -150,7 +150,10 @@ second line, always visible on the four settings tabs.
   `show_all` is no longer read or offered. Where the Supported / All switch
   was, **Supported Games** opens a panel listing the games with a second
   screen and what's on it (`supportedGames` in `library.c`: add a game there
-  when its second screen is done).
+  when its second screen is done). Since Dec 7, 2026 that panel is Help's
+  Supported Games tab (SELECT, or the dock's pill), beside a General tab
+  (`helpTopics`); its switch reads "Also list single-screen games" /
+  "List only second-screen games".
 - **#56** `brightness_top` / `brightness_bottom` (20-100, steps of 10), rows
   in Screens (both menus; per game or all games). `ui_brightness` puts a
   black layer over each screen at the end of the frame (`ui_present`, once per
@@ -175,7 +178,7 @@ second line, always visible on the four settings tabs.
 2. **Rows widget and the game list's Settings categories**, with the new
    settings that need no drawing work: Show all, Left stick (#57), Turbo
    and the new face-button choices (#55). Prefs written as changed keys.
-3. **Pause menu** (done): seven tabs, the This game / All games bar, A / Y / X, the Game tag. The Buttons screen became four Controls rows. Settings > System is in the same row style, Map Buttons and Hotkeys moved to Controls.
+3. **Pause menu** (done): seven tabs, the This game / All games bar, A / Y / X, the Game tag. The Buttons screen became four Controls rows. Settings > System is in the same row style, Map buttons and Hotkeys moved to Controls.
 4. **Brightness** (#56) and the Supported / All switch in the game list (#54; since replaced by Supported Games).
 5. Wiki (Settings, Playing), changelog, regression cases for the file
    layering and the new settings, Android check.
@@ -194,6 +197,6 @@ second line, always visible on the four settings tabs.
 
 ## System: reset and delete
 
-System's layout (library.c `settings_geom`, slots from `row_slot` / `row_second`): Language (each press steps to the next language); Updates; room; Save States | RetroArch's State Folder; the OS's integration row; room; Reset | Delete. Left / Right switch between the two on a row, Up / Down go by slot. Every Settings page's help text is wrapped beside Back and centred on its height (`set_notes`); BananaOS's long text raises Back a little.
+System's layout (library.c `settings_geom`, slots from `row_slot` / `row_second`): Language (each press steps to the next language); Updates; room; Save states | RetroArch's state folder; the OS's integration row; room; Reset | Delete. Left / Right switch between the two on a row, Up / Down go by slot. Every Settings page's help text is wrapped beside Back and centred on its height (`set_notes`); BananaOS's long text raises Back a little.
 
-`Reset settings to defaults` (every key of the settings table removed from `prefs.cfg`, the in-memory values set from `config_defaults`, paths and other files untouched) and `Delete per-game settings` (every `*.cfg` in the state folder except prefs, library, hotkeys and update). Both use `confirmRow`: the first activation says "Are you sure?", the second acts; moving off the row or activating another cancels.
+`Reset settings to defaults` (every key of the settings table removed from `prefs.cfg`, the in-memory values set from `config_defaults`, paths and other files untouched) and `Delete per-game settings` (every `*.cfg` in the state folder except prefs, library, hotkeys and update). Both use `confirmRow`: the first activation asks ("Reset all settings?", "Delete per-game settings?") and the note says "Choose it again to ...", the second acts; moving off the row or activating another cancels.

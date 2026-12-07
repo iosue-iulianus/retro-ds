@@ -200,7 +200,7 @@ static void draw(int scr, const View_* v, const char* title, bool showCount, con
 		SDL_Rect br = btn_rect(scr, v, b);
 		bool on = v->sel < 0 && v->btn == b;
 		ui_key(scr, br, px * 3, on ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, br.x + br.w / 2, br.y + br.h / 2, px * 5, b == BTN_CANCEL ? "Cancel" : b == BTN_USE ? "Use This Folder" : autoLabel,
+		ui_label(scr, br.x + br.w / 2, br.y + br.h / 2, px * 5, b == BTN_CANCEL ? "Cancel" : b == BTN_USE ? "Use this folder" : autoLabel,
 		         on ? C_TEXT : ink);
 	}
 }
@@ -315,7 +315,7 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 			result = FOLDER_AUTO, finished = true;
 		} else if (act == -10 - BTN_USE) {
 			if (access(v->path, W_OK) != 0) {
-				snprintf(v->note, sizeof(v->note), "RetroDS can't save in this folder: choose another");
+				snprintf(v->note, sizeof(v->note), "%s", tr("RetroDS can't save in this folder: choose another"));
 			} else {
 				snprintf(out, n, "%s", v->path);
 				result = FOLDER_CHOSEN, finished = true;

@@ -6,6 +6,113 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Wording, all through the app,** reviewed: button and row names in
+  sentence case (Take screenshot, Close game, Map buttons), Settings' page
+  names in title case (In-Game, App Appearance, Dual Screens, Speed and
+  Sound), American spelling (center, color), and notes made shorter and
+  plainer where they had to fit one line. Text that was out of date is
+  fixed: the menu is opened with Back on Android, not HOME; the game
+  list's empty-list hint, the note for a game's own setting value, the
+  Light/dark mode note, the Android permission screen (screenshots and
+  clips are in Pictures/RetroDS). The Quit hotkey is now called Close
+  RetroDS, which is what it does. Every translation is up to date again
+  (machine translations, in all nine languages), and a few strings that
+  stayed English in every language are translated now (the game list's
+  buttons, Game completed, the updater's messages, the RetroAchievements
+  sign-in dialog).
+- **The screenshot and clip card** has its buttons where the face buttons
+  are: Share (Y) opens Android's share sheet, Cancel (B) deletes it, Save
+  (A) keeps it.
+- **A missing PlayStation BIOS is shown again:** the message about it
+  (and about a game that won't open) appears on the game list, where it
+  had been lost.
+- **Undo save says so** on the menu; **Rewind and Fast forward** are greyed
+  out in PlayStation games (their games use L2 and R2); **Clip frame rate**
+  is greyed out with Video clips off; **the scanlines hotkey** turns on
+  Scanlines (it picked a shader that's gone).
+- **The start-of-game hint** is a glass capsule like the Paused label, and
+  **in-game messages** ("State saved to slot 3", "Slot 2 loaded") are
+  centered at the foot of the screen, fade in and out over a soft shadow,
+  and show the menu's own icon for a save, a load, an undo or a resume.
+- **The notes under the menu's settings pages** (what a row does) are
+  glass capsules too, and a long one goes onto two lines instead of
+  running past its box.
+- **Menu hint off** no longer leaves a "Tap or HOME for the menu" message
+  at a game's start; "Resumed from slot 3" still shows.
+
+- **A new pause menu Game page**, in two layouts (Settings > App Appearance >
+  Pause menu, or the pause menu's Screens tab): Compact, with the slot's
+  picture on a card and the rest as lists, or Gallery, with the slots as a
+  strip of pictures and round buttons for the rest. Each save state now
+  keeps a picture of the game as it was saved. Load and saving over a
+  state ask first, as Restart and Close do, the button turning amber and
+  asking what it's about to do ("Load Slot 2?"). The top screen's Paused
+  label is a glass pill.
+- **Auto-load with Save on quit off** starts from the state you saved
+  last, not from an old quit save.
+- **Settings:** rows that do nothing are greyed out and skipped: Overlay
+  style and Bezel logo with Overlays off, Pattern strength with no shader,
+  the SteamGridDB rows with its art off. Renamed: Game names (list view),
+  Top screen art, Game list art tiles (now under Top screen art), Game logo
+  position, size and bounce. Video clips are at the top of Speed and Sound.
+- **New defaults:** the game list starts in the logo grid, and the second
+  screen's scale is Fit.
+- **New icons** for In-Game (a cartridge), App Appearance (a palette) and
+  System (a gear), in Settings and on the pause menu's tabs.
+- **Light mode:** the hint pills' words are white again, and grey text on
+  a selected (coloured) button is white, in either mode.
+- **Art from SteamGridDB on the game list** (optional, online; #37): turn
+  on SteamGridDB art in Settings > App Appearance and enter your own API key from
+  steamgriddb.com (Preferences > API), and the top screen shows the
+  game's hero art with its logo, and where you left off in the bottom
+  right corner. Two layouts (Fill: the art covers the screen; Banner: all
+  of it across the top), seven places and five sizes for the game's logo
+  (on the screen with either layout), two places for RetroDS's, and the picture
+  of where you left off can be hidden: all in Settings > App Appearance, and each
+  game can have its own on the art picker's Layout tab. Moving through
+  the list, each game's art fades into the next; while art downloads,
+  the art picker says how far it's got. Y on the game list
+  (or a tap on the art) picks another hero or logo, or searches for the
+  right game when the match is wrong. In the grid view each tile is the
+  game's art with its logo where the top screen has it (Art tiles: on);
+  with Art tiles off, the grid uses SteamGridDB's logos, unless the game's
+  own fits its tile better. The logo on the top screen bobs gently (Logo
+  bounce); RetroDS's logo is as big as without the art (or Medium, Small,
+  Off); the button hints float over the art as glass pills.
+- **Buttons have a new look** everywhere (the game list, Settings, the
+  menu in a game): glass capsules, the one selected in your color with a
+  soft, slowly breathing glow, instead of bevelled keys. Lists (the game
+  list, Settings' pages, the art picker's) have no box round every row:
+  just the rows with a faint line between them, the one selected filled;
+  in a game's menu too (its settings pages, Cheats, Patches, Overlays), on
+  a glass panel over the game. The selection skips greyed-out rows.
+  Settings and the other panels are solid glass: a light along the top,
+  a bright rim, a soft shadow; their buttons without a rim.
+- **Help** (SELECT on the game list) replaces Supported Games: a General
+  tab on using RetroDS, and the Supported Games tab, whose switch now says
+  what it does ("Also list single-screen games").
+- **The game list's buttons are a dock at the bottom** (the theme and
+  list or grid buttons, round, and one pill: SELECT Help, START Settings,
+  as the top screen's hints), with no bar behind them: R2 goes
+  to it (on Settings), as does Down from the last row; Left and Right
+  move along it, A presses, L2 (or Up, or B) goes back to the game you
+  had selected. The button
+  hints on the top screen are glass pills at the bottom right, and the
+  grey strips are gone from it.
+- **The time and battery in the menu** are on the bottom screen, under
+  the menu, when the game is on the top screen (they were over the game).
+- **Settings' pages are grouped anew:** In-Game (saving, the shader,
+  overlays), App Appearance (light or dark, the color, the menu hint,
+  game names and the SteamGridDB art), Dual Screens (was Screens),
+  Controls, Speed and Sound.
+- **With the red color, settings' values are red** (white on the row
+  selected), and so are the scroll bars, not gold.
+- **The version number** is no longer on the game list's top screen
+  (Settings > System > Updates shows it). Off unless you
+  turn it on; each game's art is downloaded once and kept.
+- **The picture of where you left off** on the game list's top screen has
+  rounded corners, like the buttons.
+
 - **The in-app updater downloads its own copy of the APK**
   (`retrods-vX.Y.Z-android-update.apk`, the same file), so the release's
   download counts tell new players from updates (#35).

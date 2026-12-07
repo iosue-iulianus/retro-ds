@@ -97,7 +97,7 @@ static void push(Job** list, Job* j, bool front) {
  * from this worker thread. */
 static void run_job(Job* j) {
 	if (j->outPath) {
-		if (android_http(j->url, NULL, NULL, userAgent, j->outPath, NULL, NULL) / 100 != 2) {
+		if (android_http(j->url, NULL, NULL, userAgent, NULL, j->outPath, NULL, NULL) / 100 != 2) {
 			fprintf(stderr, "ra: download failed: %s\n", j->url);
 		}
 		return;
@@ -105,7 +105,7 @@ static void run_job(Job* j) {
 	char* body = NULL;
 	size_t len = 0;
 	const char* ctype = j->post ? (j->ctype ? j->ctype : "application/x-www-form-urlencoded") : NULL;
-	int code = android_http(j->url, ctype, j->post, userAgent, NULL, &body, &len);
+	int code = android_http(j->url, ctype, j->post, userAgent, NULL, NULL, &body, &len);
 	j->status = code > 0 ? code : RC_API_SERVER_RESPONSE_RETRYABLE_CLIENT_ERROR;
 	j->body = body;
 	j->len = body ? len : 0;
@@ -796,7 +796,7 @@ static void on_event(const rc_client_event_t* ev, rc_client_t* c) {
 		rc_client_get_user_game_summary(client, &sum);
 		char desc[120];
 		snprintf(desc, sizeof(desc), tr("All %u achievements unlocked"), sum.num_core_achievements);
-		popup_add(POP_DONE, "GAME COMPLETED", g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
+		popup_add(POP_DONE, N_("GAME COMPLETED"), g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
 		break;
 	}
 	case RC_CLIENT_EVENT_SERVER_ERROR:
@@ -1126,7 +1126,7 @@ void ra_list_draw(int s, SDL_Rect a) {
 	if (!sum.num_core_achievements) {
 		snprintf(line, sizeof(line), tr("This game has no achievements yet"));
 	} else {
-		snprintf(line, sizeof(line), "%u of %u unlocked \xC2\xB7 %u of %u points \xC2\xB7 casual", sum.num_unlocked_achievements,
+		snprintf(line, sizeof(line), tr("%u of %u unlocked \xC2\xB7 %u of %u points \xC2\xB7 casual"), sum.num_unlocked_achievements,
 		         sum.num_core_achievements, sum.points_unlocked, sum.points_core);
 	}
 	ui_font_text(s, TF_BODY, a.x + a.w / 2, a.y + px * 5, px * 4, line, P_GOLD, 0);
