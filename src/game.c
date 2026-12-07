@@ -3112,10 +3112,10 @@ void game_page_icon(int scr, int icon, SDL_Rect box, SDL_Color fg, SDL_Color bg)
 /* ---------------------------------------------------------------- the Game page
  *
  * Two layouts (the owner, Dec 7, 2026: both, as the pause_menu setting).
- * "states", save states first: on the left a card with the slot's picture,
+ * "compact", the default: on the left a card with the slot's picture,
  * its name and time, a dot for each slot, Save, Load and Undo; on the
  * right Resume and Restart, the tools, and the two Close buttons, as lists.
- * "compact": Restart and Resume along the top, the slots as a strip of
+ * "gallery": Restart and Resume along the top, the slots as a strip of
  * pictures with Save, Load and Undo under them, the rest as round buttons
  * along the bottom. The D-pad goes to the nearest button that way (greyed
  * out ones skipped); on the slot, left and right change it. */
@@ -3202,7 +3202,7 @@ static int item_icon(int item) {
 	}
 	return PI_NONE;
 }
-/* the lists' groups ("states"): 0 Resume and Restart, 1 the tools, 2 the
+/* the lists' groups ("compact"): 0 Resume and Restart, 1 the tools, 2 the
  * Close buttons; -1 the slot's own (on the card) */
 static int item_group(int item) {
 	if (item == M_RESUME || item == M_RESTART) return 0;
@@ -3212,18 +3212,18 @@ static int item_group(int item) {
 }
 
 typedef struct {
-	bool compact;
+	bool gallery;
 	SDL_Rect r[PAGE_ITEMS];   /* each item's key (the slot: its picture, or the strip) */
 	SDL_Rect hit[PAGE_ITEMS]; /* where a finger finds it */
-	SDL_Rect card, panel;     /* states: the slot's card; compact: the slots' panel */
-	SDL_Rect group[3];        /* states: the lists' panels (w 0: none) */
-	SDL_Rect arrow[2];        /* states: ‹ › over the picture's sides */
-	int infoY, dotsY, dotsX;  /* states: the slot's name and time, its dots (centres); compact: the title row */
-	int cardW, cardH, step, nVis; /* compact: the strip's pictures, one every step pixels, nVis at once */
+	SDL_Rect card, panel;     /* compact: the slot's card; gallery: the slots' panel */
+	SDL_Rect group[3];        /* compact: the lists' panels (w 0: none) */
+	SDL_Rect arrow[2];        /* compact: ‹ › over the picture's sides */
+	int infoY, dotsY, dotsX;  /* compact: the slot's name and time, its dots (centres); gallery: the title row */
+	int cardW, cardH, step, nVis; /* gallery: the strip's pictures, one every step pixels, nVis at once */
 	int noteY, cap, rad, picRad, pad, px;
 } PauseGeom;
 
-static float stripFirst, stripShown; /* compact: the first slot shown in the strip, and where it is on its way there */
+static float stripFirst, stripShown; /* gallery: the first slot shown in the strip, and where it is on its way there */
 static int stripFollow = -1;         /* the slot the strip last moved to show */
 
 static PauseGeom pause_geom(int scr) {
@@ -3236,9 +3236,9 @@ static PauseGeom pause_geom(int scr) {
 	g.noteY = (bot + H) / 2;
 	g.cap = mg.cap, g.rad = mg.rad, g.pad = px * 5, g.px = px;
 	g.picRad = mg.rad * 3 / 2;
-	g.compact = !strcmp(cfg->pauseMenu, "compact");
+	g.gallery = !strcmp(cfg->pauseMenu, "gallery");
 	int p = g.pad;
-	if (!g.compact) {
+	if (!g.gallery) {
 		SDL_Rect L = { m, top, (W - m * 2 - gap) * 47 / 100, bot - top };
 		SDL_Rect R = { L.x + L.w + gap, top, W - m - (L.x + L.w + gap), bot - top };
 		g.card = L;
@@ -3285,7 +3285,7 @@ static PauseGeom pause_geom(int scr) {
 		}
 		return g;
 	}
-	/* compact: Restart and Resume along the top, the round buttons along the bottom, the slots between */
+	/* gallery: Restart and Resume along the top, the round buttons along the bottom, the slots between */
 	int rh = px * 20;
 	SDL_Rect rst = { m, top, (W - m * 2 - gap) * 36 / 100, rh };
 	SDL_Rect res = { rst.x + rst.w + gap, top, W - m - (rst.x + rst.w + gap), rh };
@@ -3330,7 +3330,7 @@ static int item_index(int item) {
 		if (menuItems[i] == item) return i;
 	return -1;
 }
-/* compact: slot i's picture in the strip, as it's shown now */
+/* gallery: slot i's picture in the strip, as it's shown now */
 static SDL_Rect strip_card(const PauseGeom* g, int i) {
 	SDL_Rect s = g->r[item_index(M_SLOT)];
 	return (SDL_Rect) { s.x + (int) lroundf((i - stripShown) * g->step), s.y, g->cardW, g->cardH };
@@ -3368,7 +3368,7 @@ static SDL_Color pause_dim(void) {
 }
 
 /* the label a Game page button shows now */
-static const char* item_text(int item, bool compact) {
+static const char* item_text(int item, bool gallery) {
 	static char buf[2][48];
 	static int k;
 	if (item == armedItem) {
@@ -3380,14 +3380,14 @@ static const char* item_text(int item, bool compact) {
 		return buf[k];
 	}
 	if (item == M_UNDO) return tr(undoKind == UNDO_LOAD ? N_("Undo Load"): undoKind == UNDO_SAVE ? N_("Undo Save"): N_("Undo"));
-	if (compact && (item == M_SAVE || item == M_LOAD)) {
+	if (gallery && (item == M_SAVE || item == M_LOAD)) {
 		k ^= 1;
 		snprintf(buf[k], sizeof(buf[k]), item == M_SAVE ? tr("Save to Slot %d") : tr("Load Slot %d"), stateSlot);
 		return buf[k];
 	}
 	if (item == M_SAVE) return tr("Save");
 	if (item == M_LOAD) return tr("Load");
-	if (compact && item == M_SHOT) return tr("Screenshot");
+	if (gallery && item == M_SHOT) return tr("Screenshot");
 	return tr(menuLabels[item]);
 }
 
@@ -3410,7 +3410,7 @@ static void pause_key(int scr, const PauseGeom* g, int i, int cap, int isz, bool
 	/* (asking first: amber, its text dark red; the owner, Dec 7, 2026) */
 	int st = armed ? KEY_WARN : sel ? KEY_SEL : onPanel ? KEY_FLAT : KEY_PLAIN;
 	ui_key(scr, g->r[i], g->rad, st);
-	icon_label(scr, g->r[i], -1, armed ? PI_NONE : item_icon(it), isz, cap, item_text(it, g->compact), armed ? UI_WARN_INK : pause_ink(sel, en, false),
+	icon_label(scr, g->r[i], -1, armed ? PI_NONE : item_icon(it), isz, cap, item_text(it, g->gallery), armed ? UI_WARN_INK : pause_ink(sel, en, false),
 	           sel ? ui_key_mid(KEY_SEL) : onPanel ? ui_accent_color(AC_HEADER) : ui_key_mid(KEY_PLAIN), g->pad);
 }
 
@@ -3457,7 +3457,7 @@ static void draw_game_page(int scr) {
 	int si = item_index(M_SLOT);
 	char name[32];
 	snprintf(name, sizeof(name), tr("Slot %d"), stateSlot);
-	if (!g.compact) {
+	if (!g.gallery) {
 		/* the slot's card */
 		ui_panel(scr, g.card, g.rad);
 		SDL_Rect pic = g.r[si];
@@ -3561,7 +3561,7 @@ static void draw_game_page(int scr) {
 static void game_page_move(int dx, int dy) {
 	PauseGeom g = pause_geom(ui_touch_screen());
 	SDL_Rect c = g.r[menuSel];
-	if (g.compact && menuItems[menuSel] == M_SLOT) c = strip_card(&g, stateSlot); /* (from the strip: where its slot is) */
+	if (g.gallery && menuItems[menuSel] == M_SLOT) c = strip_card(&g, stateSlot); /* (from the strip: where its slot is) */
 	int best = -1;
 	long bestCost = LONG_MAX;
 	for (int i = 0; i < nMenuItems; ++i) {
@@ -3605,7 +3605,7 @@ static bool game_page_touch(const Pointer* p, enum GameExit* exitTo) {
 	if (p->kind == 3) {
 		if (pagePress >= 0 && pagePress == si) {
 			int dx = p->x - pagePressX;
-			if (g.compact) {
+			if (g.gallery) {
 				if (abs(dx) > g.px * 4) pageDragged = true;
 				if (pageDragged) stripShown = stripFirst = SDL_clamp(pagePressFirst - (float) dx / SDL_max(1, g.step), 0.f, 10.f - g.nVis);
 			} else if (abs(dx) > g.px * 16) {
@@ -3617,10 +3617,10 @@ static bool game_page_touch(const Pointer* p, enum GameExit* exitTo) {
 	}
 	if (p->kind != 2) return false;
 	bool done = false;
-	if (pagePress == si && pageDragged && g.compact) stripFirst = roundf(stripShown);
+	if (pagePress == si && pageDragged && g.gallery) stripFirst = roundf(stripShown);
 	if (!ignorePointerUp && !pageDragged && it >= 0 && it == pagePress) {
 		if (it == si) {
-			if (!g.compact) {
+			if (!g.gallery) {
 				if (in_rect(g.arrow[0], p->x, p->y)) slot_step(-1);
 				else if (in_rect(g.arrow[1], p->x, p->y)) slot_step(1);
 				else if (abs(p->y - g.dotsY) < g.px * 6) {
@@ -4020,6 +4020,40 @@ static bool user_load(const char* path) {
 	if (ok && kept) undoKind = UNDO_LOAD;
 	else if (kept) remove(f);
 	return ok;
+}
+/* Auto-load (the owner, Dec 7, 2026): with Save on quit on, the state it
+ * keeps; off, the newest slot saved by hand (the next newest when one won't
+ * load), never the quit save left from when it was on. *slot: the slot it
+ * came from, -1 the quit save. */
+static bool resume_any(void) {
+	if (cfg->autoSave) return file_exists(gp.autoState);
+	for (int i = 0; i < 10; ++i)
+		if (file_exists(gp.slot[i])) return true;
+	return false;
+}
+static bool resume_newest(int* slot) {
+	if (cfg->autoSave) {
+		*slot = -1;
+		return state_load(gp.autoState);
+	}
+	time_t when[10];
+	int who[10], n = 0;
+	for (int i = 0; i < 10; ++i) {
+		struct stat st;
+		if (stat(gp.slot[i], &st) != 0) continue;
+		int k = n++;
+		while (k > 0 && when[k - 1] < st.st_mtime) when[k] = when[k - 1], who[k] = who[k - 1], --k;
+		when[k] = st.st_mtime, who[k] = i;
+	}
+	for (int k = 0; k < n; ++k) {
+		if (state_load(gp.slot[who[k]])) {
+			*slot = who[k];
+			stateSlot = who[k];
+			fprintf(stderr, "auto-load: slot %d, the newest saved by hand (save on quit off)\n", who[k]);
+			return true;
+		}
+	}
+	return false;
 }
 /* Undo Load: back to where the game was; Undo Save: the old state back */
 static bool user_undo(void) {
@@ -5762,6 +5796,7 @@ static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
 	if (!strncmp(key, "smw_", 4)) all = false; /* (SMW-20: one game's rows, kept for it) */
+	if (!strcmp(key, "pause_menu")) all = true;  /* (the app's, not a game's) */
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;
 		ovlSel = 0;
@@ -6112,14 +6147,13 @@ static void take_screenshot(void) {
 	shotCard = false;
 }
 
-/* Save Clip on the Game page, after Achievements (or Take Screenshot), while clips are on */
+/* Save Clip on the Game page, after Take Screenshot, while clips are on */
 static void clip_item(void) {
 	int* p = pages[PG_GAME];
 	int n = pageLen[PG_GAME], at = -1, shot = -1;
 	for (int i = 0; i < n; ++i) {
 		if (p[i] == M_CLIP) at = i;
-		if (p[i] == M_SHOT && shot < 0) shot = i;
-		if (p[i] == M_ACH) shot = i;
+		if (p[i] == M_SHOT) shot = i; /* (Take Screenshot, Save Clip, Achievements: the owner, Dec 7, 2026) */
 	}
 	bool want = clip_available() && cfg->clipSeconds > 0;
 	if (want && at < 0 && shot >= 0 && n < PAGE_ITEMS) {
@@ -6433,6 +6467,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_SCREENS, "map_scale");
 	if (nScreens >= 2) ROW(PG_SCREENS, "screen_gap_mm");
 	ROW(PG_SCREENS, "match_display");
+	ROW(PG_SCREENS, "pause_menu"); /* (the owner, Dec 7, 2026: here too, to try both with the menu open) */
 	ROW(PG_LOOK, "shader");
 	ROW(PG_LOOK, "lcd_strength");
 	ROW(PG_LOOK, "overlays");
@@ -6484,9 +6519,13 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		remove(patchHandoff);
 		patchHandoff[0] = 0;
 		if (!stateWarned) ui_osd(ok ? "Patches changed: carrying on from where you were" : "Patches changed");
-	} else if (cfg->autoLoad && !patchReload && file_exists(gp.autoState)) { /* (not right after switching a patch) */
-		if (state_load(gp.autoState)) {
-			if (!stateWarned && !cfg->barHint) ui_osd("Resumed. Tap or HOME for the menu"); /* (the hint says it, when it's on) */
+	} else if (cfg->autoLoad && !patchReload && resume_any()) { /* (not right after switching a patch) */
+		int from = -1;
+		if (resume_newest(&from)) {
+			if (!stateWarned && !cfg->barHint) { /* (the hint says it, when it's on) */
+				if (from >= 0) ui_osd("Resumed from slot %d. Tap or HOME for the menu", from);
+				else ui_osd("Resumed. Tap or HOME for the menu");
+			}
 		} else if (stateLoadKind == STATE_FILE_OTHER_CORE) {
 			/* (RetroArch's automatic state, from another of its GBA cores) */
 			ui_osd_long("Not resumed: RetroArch's automatic state is from another of its SNES cores. To share states, set RetroArch's SNES core to bsnes.");

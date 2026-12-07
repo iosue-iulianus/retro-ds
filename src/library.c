@@ -2488,6 +2488,15 @@ static int page_settings(int page, const Setting** out, const char** ids) {
 	return n;
 }
 
+/* a row that can't be changed now, greyed out and passed over: why (NULL:
+ * it can). The overlays' style and logo with the overlays off (the owner,
+ * Dec 7, 2026). */
+static const char* set_row_off(const Config* cfg, const char* key) {
+	if ((!strcmp(key, "overlay_style") || !strcmp(key, "bezel_logo")) && cfg->overlays == OVL_OFF) return N_("Overlays are off");
+	return NULL;
+}
+static const SDL_Color C_OFF = { 100, 100, 120, 255 };
+
 /* the App Appearance page's row for SteamGridDB's key */
 #define SP_APPEARANCE 1
 static int sgdb_key_row(void) {
@@ -2672,12 +2681,13 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 		char val[48];
 		config_setting_text(cfg, rows[i], val, sizeof(val));
 		int ax = r.x + r.w - px * 6;
+		bool off = set_row_off(cfg, ids[i]) != NULL;
 		/* (the value keeps at most 55% of the row, the label the rest: either is set smaller to fit) */
 		int vcap = fit_cap(TF_BOLD, px * 5, r.w * 55 / 100, val), vw = ui_font_width(TF_BOLD, vcap, val);
 		int lroom = (ax - px * 16 - vw) - (r.x + px * 6) - px * 8;
-		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, lroom, rows[i]->label), rows[i]->label, C_TEXT, -1);
+		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, lroom, rows[i]->label), rows[i]->label, off ? C_OFF : C_TEXT, -1);
 		ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
-		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, ui_value_color(i == sel), 1);
+		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, off ? C_OFF : ui_value_color(i == sel), 1);
 		ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, r.y + r.h / 2, px * 6, "‹", i == sel ? C_TEXT : C_DIM, 1);
 	}
 	if (n > SET_VIS) {
@@ -2819,8 +2829,9 @@ static bool settings_pages_input(Config* cfg, int ls) {
 		if (back) return false;
 	} else {
 		int dir = 0;
-		if (btn_pressed(B_DOWN)) setSel = (setSel + 1) % (n + 1);
-		if (btn_pressed(B_UP)) setSel = (setSel + n) % (n + 1);
+		/* (greyed-out rows passed over: Back never is) */
+		if (btn_pressed(B_DOWN)) do setSel = (setSel + 1) % (n + 1); while (setSel < n && rows[setSel] && set_row_off(cfg, ids[setSel]));
+		if (btn_pressed(B_UP)) do setSel = (setSel + n) % (n + 1); while (setSel < n && rows[setSel] && set_row_off(cfg, ids[setSel]));
 		set_scroll(n);
 		if (btn_pressed(B_LEFT)) dir = -1;
 		if (btn_pressed(B_RIGHT) || btn_pressed(B_A) || btn_pressed(B_START)) dir = 1;
@@ -2873,6 +2884,7 @@ static bool settings_pages_input(Config* cfg, int ls) {
 		for (int i = setTop; i < setTop + nv; ++i) {
 			SDL_Rect r = set_row(ls, nv, i - setTop);
 			if (!SDL_PointInRect(&q, &r)) continue;
+			if (rows[i] && set_row_off(cfg, ids[i])) continue; /* (greyed out) */
 			setSel = i;
 			if (!rows[i]) {
 				page_action(cfg, ids[i]);

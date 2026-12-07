@@ -7,11 +7,17 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 ## Unreleased
 
 - **A new pause menu Game page**, in two layouts (Settings > App Appearance >
-  Pause menu): Save states, with the slot's picture large and the rest as
-  lists, or Compact, with the slots as a strip of pictures and round
-  buttons for the rest. Each save state now keeps a picture of the game
-  as it was saved. Load and saving over a state ask first, as Restart and
-  Close do, the button turning amber and asking what it's about to do ("Load Slot 2?"). The top screen's Paused label is a glass pill.
+  Pause menu, or the pause menu's Screens tab): Compact, with the slot's
+  picture on a card and the rest as lists, or Gallery, with the slots as a
+  strip of pictures and round buttons for the rest. Each save state now
+  keeps a picture of the game as it was saved. Load and saving over a
+  state ask first, as Restart and Close do, the button turning amber and
+  asking what it's about to do ("Load Slot 2?"). The top screen's Paused
+  label is a glass pill.
+- **Auto-load with Save on quit off** starts from the state you saved
+  last, not from an old quit save.
+- **Settings > In-game:** Overlay style and Bezel logo are greyed out
+  while Overlays are off. "Game names" is now "Game names (list view)".
 - **Art from SteamGridDB on the game list** (optional, online; #37): turn
   on SteamGridDB art in Settings > App Appearance and enter your own API key from
   steamgriddb.com (Preferences > API), and the top screen shows the
