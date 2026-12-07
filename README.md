@@ -110,8 +110,8 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 ## Your whole library
 
 <p align="center">
-  <img src="docs/media/game-list.webp" width="45%" alt="RetroDS's game list: the last game's picture on the top screen, the games' logos on the bottom">
-  <img src="docs/media/pause-menu.webp" width="45%" alt="RetroDS's menu on the game screen: the save slot's card with Save, Load and Undo, then Resume, Restart game, Cheats, Take screenshot and Close RetroDS; Yoshi's Island paused on the other screen">
+  <img src="docs/media/game-list.webp" width="45%" alt="RetroDS's game list in the grid view: A Link to the Past's SteamGridDB art and logo on the top screen with the Play, Quit and Art hints; the games as art tiles below, the dock with Help and Settings">
+  <img src="docs/media/pause-menu.webp" width="45%" alt="RetroDS's menu on the game screen: the save slot's picture with Save, Load and Undo load, then Resume, Restart game, Cheats, Take screenshot, Save clip, Achievements, Close game and Close RetroDS; Yoshi's Island paused on the other screen">
 </p>
 
 Any other SNES or PlayStation game plays on one screen with its logo on the other, and so do other regional releases of the games above. The launcher keeps your last-played game up top so you can jump right back in.
