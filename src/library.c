@@ -1993,12 +1993,12 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		bool sgShown = false;
 		if (sgdb_active(cfg) && cfg->sgdbTiles) {
 			/* the hero as the tile, the logo over it (SteamGridDB's, else the
-			 * ROM's) where the top screen has it; the selected one inside
-			 * its ring, the others a little dimmer */
+			 * ROM's) where the top screen has it; the same size selected or
+			 * not (the selected one has the key's glow round it), the others
+			 * a little dimmer */
 			tile_sgdb(tl, i);
-			int in = on ? (int) (px * 2) : 0;
-			SDL_Rect hr = { t.x + in, t.y + in, t.w - in * 2, t.h - in * 2 };
-			int rad = ui_key_radius(t, (int) (px * 3)) - in; /* (the key's own round corners) */
+			SDL_Rect hr = t;
+			int rad = ui_key_radius(t, (int) (px * 3)); /* (the key's own round corners) */
 			tile_hero(cfg, tl, i, hr.w, hr.h, SDL_max(1, rad));
 			if (tl->heroState == 2) {
 				float fade = SDL_min(1.f, (float) (SDL_GetTicks() - tl->heroAt) / ART_FADE_MS);
