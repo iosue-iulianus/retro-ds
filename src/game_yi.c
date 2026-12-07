@@ -95,6 +95,8 @@ static float kidY, kidV;  /* the pictures' top, in the game's pixels (above it: 
 static int kidFrames;     /* frames since the cutscene began */
 static int kidShown = -1; /* the picture in the texture */
 static SDL_Texture* kidTex[2];
+static SDL_Texture* tapTex[2]; /* YI-22 */
+static bool tapMade;
 static int pressA;     /* YI-15: frames left of the game's A held (START's tap) */
 /* YI-14: the game screen's map without its panel */
 static uint32_t coverPx[YI_FW * YI_COVER_H];
@@ -375,6 +377,7 @@ void yi_close(void) {
 	ui_free_image(coverTex);
 	ui_free_image(liveTex);
 	ui_free_image(kidTex);
+	ui_free_image(tapTex), tapMade = false;
 	free(kidPics), kidPics = NULL, kidState = 0, kidShown = -1;
 	liveOn = false;
 	coverMade = false, coverTop = 0;
@@ -396,7 +399,8 @@ void yi_textures(void) {
 	ui_free_image(coverTex);
 	ui_free_image(liveTex);
 	ui_free_image(kidTex);
-	kidShown = -1;
+	ui_free_image(tapTex);
+	kidShown = -1, tapMade = false;
 	liveDirty = liveOn;
 	coverDirty = coverMade;
 	pageDirty = pagePx != NULL;
@@ -836,7 +840,7 @@ void yi_tick(void) {
 			for (int x = L + 2; x < L + 16 && x < YI_FW; ++x) {
 				uint32_t c = emu.fb[yy * YI_FW + x];
 				int l = (int) (c & 0xFF) + (int) ((c >> 8) & 0xFF) + (int) ((c >> 16) & 0xFF);
-				lum = l > lum ? l : lum;
+				if (l < 3 * 240) lum = l > lum ? l : lum; /* (white left out: the game's L arrow) */
 			}
 		if (L == 0 && R == YI_FW - 1) {
 			yi_map_cover(emu.fb, emu.w, coverLogo, coverLogoW, coverLogoH, &coverTop, coverBase);
@@ -1006,6 +1010,27 @@ void draw_yi(int s) {
 			int x2 = wipeR[y] * pageW / YI_FW;
 			if (x2 && x1 < pageW) ui_fill(s, (SDL_Rect) { pageW - x2, y0, x2, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
 		}
+	}
+	/* YI-22: Tap!, on half of each second */
+	if (!pageLevel && hits.tap[2] > 0 && yi && (SDL_GetTicks() / 500) % 2 == 0) {
+		int tw = 0, th = 0;
+		yi_tap_word(yi, NULL, &tw, &th);
+		for (int i = 0; i < nViews; ++i) {
+			if (tapTex[i]) continue;
+			tapTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, tw, th);
+			if (tapTex[i]) SDL_SetTextureScaleMode(tapTex[i], SDL_ScaleModeNearest), SDL_SetTextureBlendMode(tapTex[i], SDL_BLENDMODE_BLEND);
+			tapMade = false;
+		}
+		if (!tapMade) {
+			uint32_t px[64 * 12];
+			if (tw <= 64) {
+				yi_tap_word(yi, px, &tw, &th);
+				for (int i = 0; i < nViews; ++i)
+					if (tapTex[i]) ui_update_texture(tapTex[i], px, tw * 4);
+				tapMade = true;
+			}
+		}
+		ui_image_part(s, tapTex, (SDL_Rect) { 0, 0, tw, th }, (SDL_Rect) { hits.tap[0], hits.tap[1], hits.tap[2], hits.tap[3] });
 	}
 	if (liveOn && !pageLevel && hits.panel[2] > 0) {
 		for (int i = 0; i < nViews; ++i) {

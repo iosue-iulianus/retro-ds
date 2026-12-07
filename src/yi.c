@@ -846,6 +846,29 @@ static void blit(Pic* dst, const Pic* src, int dx, int dy);
 /* the card's rows (YI-4): w x h in the game's pixels, at k from (x, y) */
 #define CARD_H (24 * 3 + 10 + ROW_H)
 
+/* YI-22: "Tap!" in the tutorial messages' chalk letters (T from "Timer"
+ * and a from "falls" in $25, p from "Jump" and ! from "Mario!" in $2C),
+ * 12 lines (the p's tail), the rest see-through; out NULL: the size only */
+void yi_tap_word(const Yi* y, uint32_t* out, int* w, int* h) {
+	static const int TAP[4][4] = { { PL_MSG, 70, 82, 7 }, { PL_MSG, 168, 34, 7 }, { PL_MSG2, 94, 50, 7 }, { PL_MSG2, 176, 34, 3 } };
+	int tw = -1;
+	for (int i = 0; i < 4; ++i) tw += TAP[i][3] + 1;
+	*w = tw, *h = 12;
+	if (!out || !y) return;
+	memset(out, 0, sizeof(uint32_t) * (size_t) tw * 12);
+	int x = 0;
+	for (int i = 0; i < 4; ++i) {
+		const uint32_t* m = plate(y, TAP[i][0]);
+		uint32_t bg = m[60 * YI_FW + 100];
+		for (int j = 0; j < 12; ++j)
+			for (int q = 0; q < TAP[i][3]; ++q) {
+				uint32_t c2 = m[(TAP[i][2] + j) * YI_FW + TAP[i][1] + q];
+				if (c2 != bg) out[j * tw + x + q] = c2;
+			}
+		x += TAP[i][3] + 1;
+	}
+}
+
 void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiRun* runs, const YiView* v, int w, int h,
                       uint32_t* px, YiHits* hits) {
 	Canvas c = { px, w, h };
@@ -904,30 +927,11 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 	if (v->start) HIT(hits->start, START_CX - 22 - PAN_X, SCORE_CY - 12 - PAN_Y, 43, 24);
 #undef HIT
 
-	/* YI-22: "Tap!" in the message's chalk letters on the board, right of
-	 * the tabs above the panel: the panel's levels, tabs and buttons are
-	 * for touching */
-	{
-		static const int TAP[4][4] = { { PL_MSG, 70, 82, 7 }, { PL_MSG, 168, 34, 7 }, { PL_MSG2, 94, 50, 7 }, { PL_MSG2, 176, 34, 3 } };
-		int tw = -1;
-		for (int i = 0; i < 4; ++i) tw += TAP[i][3] + 1;
-		Pic word = pic_new(tw, 12); /* (12 lines: the p's tail below the line) */
-		if (word.px) {
-			int x = 0;
-			for (int i = 0; i < 4; ++i) {
-				const uint32_t* m = plate(y, TAP[i][0]);
-				uint32_t bg = m[60 * YI_FW + 100];
-				for (int j = 0; j < 12; ++j)
-					for (int q = 0; q < TAP[i][3]; ++q) {
-						uint32_t c2 = m[(TAP[i][2] + j) * YI_FW + TAP[i][1] + q];
-						if (c2 != bg) word.px[j * word.w + x + q] = c2;
-					}
-				x += TAP[i][3] + 1;
-			}
-			put(&c, &word, px0 + (PAN_W - 6 - tw) * kp, py0 - 2 * kp, kp);
-		}
-		pic_free(&word);
-	}
+	/* YI-22: "Tap!" right of the tabs, five of the panel's pixels above
+	 * its top (its picture yi_tap_word, flashing: game_yi.c) */
+	int tapW = 0, tapH = 0;
+	yi_tap_word(y, NULL, &tapW, &tapH);
+	hits->tap[0] = px0 + (PAN_W - 6 - tapW) * kp, hits->tap[1] = py0 - 5 * kp, hits->tap[2] = tapW * kp, hits->tap[3] = tapH * kp;
 
 	/* above it, all at one scale, as big as fits in what's left: a column
 	 * with the Extra and Bonus progress and the lives; the card's rows; the
@@ -936,8 +940,8 @@ void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiR
 	 * bigger (a 4:3 screen), the column and the card, the items in two
 	 * rows under them (the owner, Dec 7, 2026: the 4:3 screen's too small;
 	 * the column's slot picture out, the game shows it) */
-	int zy = frame + kp, zh = py0 - 2 * kp - zy, zx = frame + 16, zw = w - 2 * zx;
-	const int colW = 56, colH = 24 + 6 + 20, rowsW = ROW_W, gap = 10, gapB = 4;
+	int zy = frame, zh = hits->tap[1] - 2 - zy, zx = frame + 16, zw = w - 2 * zx; /* (down to Tap!'s top) */
+	const int colW = 56, colH = 24 + 6 + 20, rowsW = ROW_W, gap = 10, gapB = 0;
 	int k = 1, cols = 9;
 	bool two = false;
 	for (int t = 12; t >= 1 && k == 1; --t) {
@@ -1235,14 +1239,15 @@ void yi_map_cover(const uint32_t* fb, int fbW, const uint8_t* logo, int lw, int 
 	 * from 106 is the game's) */
 	const int PB = YI_COVER_H - 1;
 	for (int i = 0; i < YI_FW * YI_COVER_H; ++i) out[i] = BLACK;
-	/* the paper: the rolls' lightest colour, as the map's own paper */
+	/* the paper: the rolls' lightest colour, as the map's own paper (white
+	 * left out: the game's L arrow is drawn over the left roll) */
 	uint32_t paper = fb[150 * fbW + 8];
 	int best = 0;
 	for (int yy = 120; yy < 190; ++yy) {
 		for (int x = 2; x < 16; ++x) {
 			uint32_t c = fb[yy * fbW + x];
 			int lum = (int) (c & 0xFF) + (int) ((c >> 8) & 0xFF) + (int) ((c >> 16) & 0xFF);
-			if (lum > best) best = lum, paper = c;
+			if (lum > best && lum < 3 * 240) best = lum, paper = c;
 		}
 	}
 	/* the rolls the game shows beside the panel (to x 15 and from 241: the

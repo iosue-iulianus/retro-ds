@@ -109,6 +109,7 @@ typedef struct {
 	int score[4];
 	int start[4];      /* YI-15 */
 	int panel[4];      /* where the panel is: x, y, w, h */
+	int tap[4];        /* YI-22: where Tap! goes (yi_tap_word's picture, at the panel's scale) */
 } YiHits;
 #define YI_PAN_W 229   /* the panel, cut out of the map's picture */
 #define YI_PAN_H 91
@@ -117,6 +118,8 @@ typedef struct {
  * black round it see-through */
 void yi_live_panel(const uint32_t* fb, int fbW, bool chalk, uint32_t* out);
 
+/* YI-22: "Tap!": its size, and its picture into out (w x h, ABGR8888; NULL: the size only) */
+void yi_tap_word(const Yi* y, uint32_t* out, int* w, int* h);
 /* The overworld page (YI-2): w x h screen pixels into px (ABGR8888) */
 void yi_draw_map_page(const Yi* y, const YiState* st, const YiFile* f, const YiRun* runs, const YiView* v, int w, int h,
                       uint32_t* px, YiHits* hits);
