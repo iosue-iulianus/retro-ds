@@ -3462,7 +3462,13 @@ static void draw_game_page(int scr) {
 			ui_font_text(scr, TF_BOLD, g.arrow[k].x + g.arrow[k].w / 2, g.arrow[k].y + g.arrow[k].h / 2, cap * 6 / 5, k ? "›" : "‹", pause_ink(false, true, false), 0);
 		}
 		ui_font_text(scr, TF_BOLD, pic.x + px * 2, g.infoY, cap, name, pause_ink(false, true, false), -1);
-		ui_font_text(scr, TF_BODY, pic.x + pic.w - px * 2, g.infoY, cap * 4 / 5, slotInfo[stateSlot].when, pause_dim(), 1);
+		{
+			/* the date smaller where a long slot name and date would meet (French: "Emplacement 0", "Aujourd'hui, ...") */
+			int room = pic.w - (int) (px * 4) - ui_font_width(TF_BOLD, cap, name) - (int) (px * 3);
+			int wc = cap * 4 / 5, ww = ui_font_width(TF_BODY, wc, slotInfo[stateSlot].when);
+			if (ww > room && ww > 0) wc = SDL_max(cap * 2 / 5, (int) ((long long) wc * room / ww));
+			ui_font_text(scr, TF_BODY, pic.x + pic.w - px * 2, g.infoY, wc, slotInfo[stateSlot].when, pause_dim(), 1);
+		}
 		draw_dots(scr, g.dotsX, g.dotsY, px);
 		for (int i = 0; i < nMenuItems; ++i) {
 			int it = menuItems[i];
