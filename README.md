@@ -39,7 +39,9 @@ Every supported game has a custom second screen built around how that game store
 ## The Legend of Zelda: A Link to the Past
 
 <p align="center">
-  <img src="docs/media/alttp-clip.webp" width="60%" alt="A Link to the Past on both screens: the items screen and the dungeon map taking turns on the top screen while Link explores a dungeon below">
+  <img src="docs/media/alttp-world-map.webp" width="30%" alt="A Link to the Past: the Light World map built from what Link has seen, clouds over the rest, the player's markers on it and the MARKERS pane">
+  <img src="docs/media/alttp-items.webp" width="30%" alt="A Link to the Past: the items screen over the map, in the Ice Palace">
+  <img src="docs/media/alttp-dungeon-map.webp" width="30%" alt="A Link to the Past: a dungeon's map on the top screen">
 </p>
 
 - World map fills in as you explore, with the game's own clouds over undiscovered areas. Pinch or tap to zoom.
@@ -52,7 +54,8 @@ Every supported game has a custom second screen built around how that game store
 ## Super Metroid
 
 <p align="center">
-  <img src="docs/media/super-metroid-clip.webp" width="60%" alt="Super Metroid on both screens: Brinstar's map following Samus on the top screen as she runs through Brinstar below">
+  <img src="docs/media/super-metroid-map.webp" width="45%" alt="Super Metroid: Brinstar's map on the top screen, Samus in a corridor on the bottom screen">
+  <img src="docs/media/super-metroid-samus.webp" width="45%" alt="Super Metroid: the SAMUS equipment page on the top screen">
 </p>
 
 - Live area map drawn straight from the pause screen, updating every room as you go. Drag and fling to scroll.
