@@ -608,7 +608,12 @@ void ff6_battle_view(Emu* e, Ff6BattleView* v) {
 		uint32_t b = 0x7E2EAE + 32 * (uint32_t) s;
 		f->here = (shown >> s & 1) != 0;
 		if (!f->here) continue;
-		f->portrait = emu_read8(e, b);
+		/* the portrait, by the main menu's rule (LoadPortraitGfx): an imp's
+		 * for an imp, Locke's for Locke whatever he's dressed as, else the
+		 * one for the character's graphic. Graphics the game has no
+		 * portrait for (21 on: its table gives Terra's): none */
+		int gfx = emu_read8(e, b), actor = emu_read8(e, 0x7E3ED8 + 2 * (uint32_t) s);
+		f->portrait = (emu_read8(e, b + 15) & 0x20) ? 15 : actor == 1 ? 1 : gfx > 20 ? -1 : gfx;
 		for (int k = 0; k < 6; ++k) f->name[k] = (char) emu_read8(e, b + 1 + (uint32_t) k);
 		f->hp = emu_read16(e, b + 7), f->hpMax = emu_read16(e, b + 9);
 		if (f->hp == 0xFFFF || f->hpMax == 0xFFFF) v->ready = false;

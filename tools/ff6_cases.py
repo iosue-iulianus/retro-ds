@@ -77,7 +77,7 @@ CASES = [
     dict(name="imp", about="Imp status: only Fight, Magic and Item can be chosen",
          save=["party=edgar,locke,terra,sabin", "status=edgar:imp"], turn=0,
          steps=["ff6 page", "ff6 touch command 1", "wait 30", "ff6 page"],
-         expect=[r'command 1 "Tools".* grey', r"ff6 page: commands"],
+         expect=[r'command 1 "Tools".* grey', r"ff6 page: commands", r'fighter: 0 "EDGAR" .* portrait 15 '],
          never=[r"ff6 page: list"],
          note="Edgar is an imp (a small green creature). His Tools command is grey; tapping it does nothing."),
     dict(name="magitek", about="Magitek armour: Terra's eight attacks, the others' four",
@@ -198,6 +198,11 @@ CASES = [
          steps=["ff6 touch def", "until 7E7BCB:01", "until 7E7BCB:00 7E7BC2:05", "ff6 touch command 0", "ff6 trace 20", "ff6 page", "ff6 header"],
          expect=[r"ff6 page: target", r'ff6 header: "Fight"'],
          note="Terra's turn. Tap Def. (she defends). On the next character's turn tap Fight: the window top right reads Fight and the enemy the hand is on, not Def."),
+    dict(name="guests", about="characters the game has no portrait for (an edited save: Kefka in the party)",
+         state="harness-finalf3-battle-leo-kefka", save=[], turn=0,
+         steps=["ff6 page"],
+         expect=[r'fighter: 0 "Leo" .* portrait 16 ', r'fighter: 1 "Jon" .* portrait 1 ', r'fighter: 2 "Banon" .* portrait 17 ', r'fighter: 3 "Kefka" .* portrait -1 '],
+         note="(An edited save, not reachable in the game.) Leo and the others have the portraits the game's menu gives them; Kefka, who has none in the game, shows no portrait rather than Terra's."),
     dict(name="back-attack", about="a back attack: the party on the left",
          save=["party=terra,locke,edgar,sabin"], fight=("0x20", "back"), turn=0,
          steps=["ff6 touch command 0", "ff6 trace 20", "ff6 page", "ff6 touch enemy", "ff6 trace 30", "ff6 action"],
@@ -221,6 +226,9 @@ def run(args, env=None):
 
 
 def state_path(data, name):
+    for c in CASES:   # (a case on a state made another way: its own name)
+        if c["name"] == name and "state" in c:
+            return os.path.join(data, GAME, c["state"] + ".state")
     return os.path.join(data, GAME, "case-%s.state" % name)
 
 
@@ -228,7 +236,7 @@ def make(rom, data, only, out):
     os.makedirs(out, exist_ok=True)
     made = 0
     for c in CASES:
-        if only and c["name"] not in only:
+        if (only and c["name"] not in only) or "state" in c:
             continue
         o = os.path.join(out, c["name"])
         os.makedirs(o, exist_ok=True)
