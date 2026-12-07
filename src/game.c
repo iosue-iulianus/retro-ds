@@ -535,7 +535,7 @@ static int page_tab(int p) {
 	return 0;
 }
 /* Restart Game, Close Game and Close RetroDS ask first: chosen once, the
- * button says "Are You Sure?" (and the note what happens); chosen again,
+ * button asks ("Load Slot 2?", in red; the note says what happens); chosen again,
  * it's done. Another page, another button or closing the menu calls it off. */
 static int armedItem = -1;
 static void rebuild_textures(void);
@@ -3371,7 +3371,14 @@ static SDL_Color pause_dim(void) {
 static const char* item_text(int item, bool compact) {
 	static char buf[2][48];
 	static int k;
-	if (item == armedItem) return tr("Are You Sure?");
+	if (item == armedItem) {
+		/* (asking first: what's about to happen, as a question, in red; the owner, Dec 7, 2026) */
+		k ^= 1;
+		if (item == M_LOAD) snprintf(buf[k], sizeof(buf[k]), tr("Load Slot %d?"), stateSlot);
+		else if (item == M_SAVE) snprintf(buf[k], sizeof(buf[k]), tr("Save over Slot %d?"), stateSlot);
+		else snprintf(buf[k], sizeof(buf[k]), "%s", item == M_RESTART ? tr("Restart?") : item == M_LIBRARY ? tr("Close Game?") : tr("Close RetroDS?"));
+		return buf[k];
+	}
 	if (item == M_UNDO) return tr(undoKind == UNDO_LOAD ? N_("Undo Load"): undoKind == UNDO_SAVE ? N_("Undo Save"): N_("Undo"));
 	if (compact && (item == M_SAVE || item == M_LOAD)) {
 		k ^= 1;
@@ -3399,10 +3406,12 @@ static void icon_label(int scr, SDL_Rect r, int x, int icon, int isz, int cap, c
 /* a key on the Game page: selected (the accent), else plain, or flat on a panel */
 static void pause_key(int scr, const PauseGeom* g, int i, int cap, int isz, bool onPanel) {
 	int it = menuItems[i];
-	bool sel = i == menuSel, en = item_enabled(it);
-	int st = sel ? KEY_SEL : onPanel ? KEY_FLAT : KEY_PLAIN;
+	bool armed = it == armedItem, sel = i == menuSel && !armed, en = item_enabled(it);
+	/* (asking first: amber, its text dark red; the owner, Dec 7, 2026) */
+	int st = armed ? KEY_WARN : sel ? KEY_SEL : onPanel ? KEY_FLAT : KEY_PLAIN;
 	ui_key(scr, g->r[i], g->rad, st);
-	icon_label(scr, g->r[i], -1, it == armedItem ? PI_NONE : item_icon(it), isz, cap, item_text(it, g->compact), pause_ink(sel, en, it == armedItem), sel ? ui_key_mid(KEY_SEL) : onPanel ? ui_accent_color(AC_HEADER) : ui_key_mid(KEY_PLAIN), g->pad);
+	icon_label(scr, g->r[i], -1, armed ? PI_NONE : item_icon(it), isz, cap, item_text(it, g->compact), armed ? UI_WARN_INK : pause_ink(sel, en, false),
+	           sel ? ui_key_mid(KEY_SEL) : onPanel ? ui_accent_color(AC_HEADER) : ui_key_mid(KEY_PLAIN), g->pad);
 }
 
 /* a slot's picture in r: the state's picture, the game's logo for a state
@@ -3473,12 +3482,14 @@ static void draw_game_page(int scr) {
 			for (int i = 0; i < nMenuItems; ++i) {
 				if (item_group(menuItems[i]) != k) continue;
 				SDL_Rect r = g.r[i];
-				bool sel = i == menuSel, en = item_enabled(menuItems[i]);
+				bool sel = i == menuSel && menuItems[i] != armedItem, en = item_enabled(menuItems[i]);
 				if (sel) ui_key(scr, r, g.rad, KEY_SEL);
+				else if (menuItems[i] == armedItem) ui_key(scr, r, g.rad, KEY_WARN);
 				else if (prev >= 0 && prev != menuSel) ui_group_line(scr, r.x + g.pad, r.y, r.w - g.pad * 2);
 				bool red = menuItems[i] == M_EXIT || menuItems[i] == armedItem;
-				icon_label(scr, r, r.x + g.pad, item_icon(menuItems[i]), cap * 3 / 2, cap, item_text(menuItems[i], false), pause_ink(sel, en, red),
-				           sel ? ui_key_mid(KEY_SEL) : ui_accent_color(AC_HEADER), g.pad);
+				bool armed = menuItems[i] == armedItem;
+				icon_label(scr, r, r.x + g.pad, item_icon(menuItems[i]), cap * 3 / 2, cap, item_text(menuItems[i], false), armed ? UI_WARN_INK : pause_ink(sel, en, red),
+				           armed ? UI_WARN : sel ? ui_key_mid(KEY_SEL) : ui_accent_color(AC_HEADER), g.pad);
 				prev = i;
 			}
 		}
@@ -3525,9 +3536,10 @@ static void draw_game_page(int scr) {
 			int it = menuItems[i];
 			if (item_group(it) < 1) continue;
 			SDL_Rect c = g.r[i];
-			bool sel = i == menuSel, en = item_enabled(it), red = it == M_EXIT || it == armedItem;
-			ui_key(scr, c, c.h / 2, sel ? KEY_SEL : KEY_PLAIN);
-			pause_icon(scr, item_icon(it), c, c.w * 45 / 100, pause_ink(sel, en, red && !sel), sel ? ui_key_mid(KEY_SEL) : ui_key_mid(KEY_PLAIN));
+			bool sel = i == menuSel && it != armedItem, en = item_enabled(it), red = it == M_EXIT || it == armedItem;
+			bool armed = it == armedItem;
+			ui_key(scr, c, c.h / 2, armed ? KEY_WARN : sel ? KEY_SEL : KEY_PLAIN);
+			pause_icon(scr, item_icon(it), c, c.w * 45 / 100, armed ? UI_WARN_INK : pause_ink(sel, en, red && !sel), armed ? UI_WARN : sel ? ui_key_mid(KEY_SEL) : ui_key_mid(KEY_PLAIN));
 			int cc = cap * 7 / 10;
 			const char* nm = item_text(it, true);
 			int nw = ui_font_width(TF_BOLD, cc, nm), room = g.hit[i].w - px * 2;
@@ -5883,8 +5895,8 @@ static bool activate(int item, enum GameExit* exitTo) {
 		armedItem = item;
 		const char* lost = cfg->autoSave ? N_("your place is saved"): N_("unsaved progress is lost");
 		if (item == M_RESTART) snprintf(menuNote, sizeof(menuNote), tr("Choose it again to restart: unsaved progress is lost"));
-		else if (item == M_SAVE) snprintf(menuNote, sizeof(menuNote), tr("Choose it again to save over slot %d"), stateSlot);
-		else if (item == M_LOAD) snprintf(menuNote, sizeof(menuNote), tr("Choose it again to load slot %d: Undo Load comes back here"), stateSlot);
+		else if (item == M_SAVE) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to replace it: Undo Save brings it back"));
+		else if (item == M_LOAD) snprintf(menuNote, sizeof(menuNote), "%s", tr("Choose it again to load it: Undo Load comes back here"));
 		else snprintf(menuNote, sizeof(menuNote), tr("Choose it again to close %s: %s"), item == M_EXIT ? "RetroDS" : tr("the game"), lost);
 		return false;
 	}

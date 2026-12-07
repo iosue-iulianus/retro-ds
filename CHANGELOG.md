@@ -11,7 +11,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   lists, or Compact, with the slots as a strip of pictures and round
   buttons for the rest. Each save state now keeps a picture of the game
   as it was saved. Load and saving over a state ask first, as Restart and
-  Close do. The top screen's Paused label is a glass pill.
+  Close do, the button turning amber and asking what it's about to do ("Load Slot 2?"). The top screen's Paused label is a glass pill.
 - **Art from SteamGridDB on the game list** (optional, online; #37): turn
   on SteamGridDB art in Settings > App Appearance and enter your own API key from
   steamgriddb.com (Preferences > API), and the top screen shows the

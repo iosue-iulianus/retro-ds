@@ -3333,15 +3333,16 @@ void ui_key(int screen, SDL_Rect r, int radius, int state) {
 	inKey = true;
 	int rad = SDL_min(ui_key_radius(r, radius), SDL_min(r.w, r.h) / 2);
 	SDL_Color base;
-	if (state == KEY_SEL) {
-		/* a soft glow round the selected one, slowly breathing */
+	if (state == KEY_SEL || state == KEY_WARN) {
+		/* a soft glow round the selected one, slowly breathing (amber: asking first) */
 		int g = SDL_clamp(r.h / 4, 8, 40);
-		SDL_Texture* const* gt = key_glow(r.w, r.h, rad, g, ui_accent_color(AC_SEL_RING));
+		SDL_Texture* const* gt = key_glow(r.w, r.h, rad, g, state == KEY_WARN ? UI_WARN : ui_accent_color(AC_SEL_RING));
 		float t = (float) (SDL_GetTicks() % 2400) / 2400.f;
 		float pulse = 0.55f + 0.45f * (0.5f + 0.5f * sinf(t * 6.2831853f));
 		SDL_Rect gr = { r.x - g, r.y - g, r.w + g * 2, r.h + g * 2 };
 		if (gt) ui_image_alpha(screen, gt, gr.w, gr.h, "stretch", &gr, (Uint8) (255 * pulse));
-		base = ui_accent_color(AC_SEL_MID);
+		base = state == KEY_WARN ? UI_WARN : ui_accent_color(AC_SEL_MID);
+		state = KEY_SEL; /* (the same glass, in amber) */
 	} else if (state == KEY_LIT) {
 		base = ui_accent_color(AC_LIT_MID);
 	} else {

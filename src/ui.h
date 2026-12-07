@@ -175,7 +175,11 @@ uint32_t ui_color_correct(uint32_t abgr);
 /* Filled box with rounded corners (radius in pixels). */
 void ui_fill_round(int screen, SDL_Rect local, SDL_Color c, int radius);
 /* the menus' buttons: a raised key (see ui.c), in the dark or light theme */
-enum { KEY_PLAIN, KEY_SEL, KEY_LIT, KEY_PANEL /* (ui_panel's) */, KEY_FLAT /* (a plain key on a panel: no rim) */ };
+enum { KEY_PLAIN, KEY_SEL, KEY_LIT, KEY_PANEL /* (ui_panel's) */, KEY_FLAT /* (a plain key on a panel: no rim) */,
+       KEY_WARN /* (amber, glowing: a button asking first, "Load Slot 2?") */ };
+/* the amber of KEY_WARN, and the dark red for text on it */
+#define UI_WARN ((SDL_Color) { 245, 166, 35, 255 })
+#define UI_WARN_INK ((SDL_Color) { 150, 10, 10, 255 })
 void ui_key(int screen, SDL_Rect local, int radius, int state);
 /* the corner radius ui_key draws a key of that size with (it asked for radius) */
 int ui_key_radius(SDL_Rect r, int radius);
