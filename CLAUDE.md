@@ -536,7 +536,10 @@ There is no release workflow: a release is made by hand.
   The log's `clips:` line every 300 frames gives its cost.
 - `library.c`, `ui.c`, `config.c`, `paths.c`, `patch.c`: the game
   list, drawing, settings, folders and patches, inherited
-  from GBA DS and mostly system-agnostic.
+  from GBA DS and mostly system-agnostic. Buttons (`ui_key`) are glass
+  since Dec 7, 2026 (the owner: the bevelled keys looked dated): a
+  capsule, or a card with round corners when tall (`ui_key_radius`),
+  each look and size made as a picture once (`key_glass`).
 - `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
   game list's hero art and logos from steamgriddb.com with the player's
   own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;

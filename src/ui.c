@@ -38,6 +38,7 @@ bool btnNow[B_COUNT], btnPrev[B_COUNT];
 volatile int uiQuit;
 
 static Config* cfg;
+static void key_glass_drop(void); /* (the keys' pictures, made again after a renderer reset) */
 static uint64_t ticks;
 static SDL_GameController* pads[8];
 #ifdef __ANDROID__
@@ -551,6 +552,7 @@ void ui_textures_reset(void) {
 	}
 	text_cache_drop();
 	disc_drop();
+	key_glass_drop();
 }
 
 void ui_shutdown(void) {
@@ -3096,39 +3098,120 @@ static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
 	return c;
 }
 
+/* ---- keys (buttons) as glass (the owner, Dec 7, 2026: the bevelled keys
+ * looked dated): a capsule (or, tall, a card with large round corners) of
+ * tinted glass, a soft light along its top, a thin bright rim fading down;
+ * the selected one in the accent colour with a soft halo. Each look and
+ * size made as a picture once (keyGlass), drawn with ui_image. */
+
+int ui_key_radius(SDL_Rect r, int radius) {
+	return r.h <= 140 ? r.h / 2 : SDL_max(radius * 2, r.h / 6);
+}
+
+#define KEY_GLASS 96
+static struct {
+	SDL_Texture* tex[2];
+	int w, h, rad, state, light;
+	SDL_Color base;
+	uint64_t used;
+} keyGlass[KEY_GLASS];
+
+static void key_glass_drop(void) {
+	for (int i = 0; i < KEY_GLASS; ++i) {
+		ui_free_image(keyGlass[i].tex);
+		memset(&keyGlass[i], 0, sizeof(keyGlass[i]));
+	}
+}
+
+/* (straight-alpha "over": colour c at alpha a onto the pixel) */
+static void glass_over(Uint8* p, float r, float g, float b, float a) {
+	float da = p[3] / 255.f, oa = a + da * (1 - a);
+	if (oa <= 0) return;
+	p[0] = (Uint8) SDL_clamp((r * a + p[0] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[1] = (Uint8) SDL_clamp((g * a + p[1] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[2] = (Uint8) SDL_clamp((b * a + p[2] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[3] = (Uint8) SDL_clamp(oa * 255.f, 0.f, 255.f);
+}
+
+static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color base) {
+	int light = themeLight;
+	int victim = -1;
+	for (int i = 0; i < KEY_GLASS; ++i) {
+		if ((keyGlass[i].tex[0] || keyGlass[i].tex[1]) && keyGlass[i].w == w && keyGlass[i].h == h && keyGlass[i].rad == rad && keyGlass[i].state == state &&
+		    keyGlass[i].light == light && !memcmp(&keyGlass[i].base, &base, sizeof(base))) {
+			keyGlass[i].used = ticks + 1;
+			return keyGlass[i].tex;
+		}
+		/* (the least recently drawn goes; never one drawn this frame, which a
+		 * recorded view may still draw) */
+		if (keyGlass[i].used <= ticks && (victim < 0 || keyGlass[i].used < keyGlass[victim].used)) victim = i;
+	}
+	if (victim < 0) return NULL;
+	ui_free_image(keyGlass[victim].tex);
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!s) return NULL;
+	float rim = SDL_max(1.2f, h / 60.f);
+	bool sel = state != KEY_PLAIN;
+	for (int y = 0; y < h; ++y) {
+		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
+		float fy = (y + 0.5f) / h;
+		float cy = SDL_clamp(y + 0.5f, (float) rad, (float) (h - rad));
+		for (int x = 0; x < w; ++x) {
+			/* the distance inside the edge (a box with round corners) */
+			float cx = SDL_clamp(x + 0.5f, (float) rad, (float) (w - rad));
+			float dx = x + 0.5f - cx, dy = y + 0.5f - cy;
+			float in = rad - SDL_sqrtf(dx * dx + dy * dy);
+			if (dx == 0 && dy == 0) in = SDL_min(SDL_min(x + 0.5f, w - x - 0.5f), SDL_min(y + 0.5f, h - y - 0.5f));
+			else if (dx == 0) in = SDL_min(in, SDL_min(x + 0.5f, w - x - 0.5f));
+			else if (dy == 0) in = SDL_min(in, SDL_min(y + 0.5f, h - y - 0.5f));
+			float cover = SDL_clamp(in + 0.5f, 0.f, 1.f);
+			Uint8* p = row + x * 4;
+			p[0] = p[1] = p[2] = p[3] = 0;
+			if (cover <= 0) continue;
+			float edge = SDL_clamp(rim + 0.5f - in, 0.f, 1.f);
+			if (sel) {
+				glass_over(p, base.r, base.g, base.b, 0.94f);                               /* the accent glass */
+				if (fy < 0.5f) glass_over(p, 255, 255, 255, 0.20f * (1 - fy / 0.5f));      /* light along its top */
+				if (edge > 0) glass_over(p, 255, 255, 255, (0.55f - 0.35f * fy) * edge);   /* its rim */
+			} else if (light) {
+				glass_over(p, 255, 255, 255, 0.78f);                                       /* frosted white */
+				if (edge > 0) glass_over(p, 40, 44, 60, (0.10f + 0.14f * fy) * edge);      /* a faint edge, darker below */
+				if (fy < 0.45f) glass_over(p, 255, 255, 255, 0.35f * (1 - fy / 0.45f));
+			} else {
+				glass_over(p, base.r, base.g, base.b, 0.72f);                              /* the tinted glass */
+				if (fy < 0.5f) glass_over(p, 255, 255, 255, 0.07f * (1 - fy / 0.5f));
+				if (edge > 0) glass_over(p, 255, 255, 255, (0.26f - 0.20f * fy) * edge);
+			}
+			p[3] = (Uint8) (p[3] * cover);
+		}
+	}
+	int tw, th;
+	if (!textures_from(s, keyGlass[victim].tex, &tw, &th, true)) return NULL;
+	keyGlass[victim].w = w, keyGlass[victim].h = h, keyGlass[victim].rad = rad, keyGlass[victim].state = state;
+	keyGlass[victim].light = light, keyGlass[victim].base = base, keyGlass[victim].used = ticks + 1;
+	return keyGlass[victim].tex;
+}
+
 void ui_key(int screen, SDL_Rect r, int radius, int state) {
+	if (r.w <= 0 || r.h <= 0) return;
 	inKey = true;
-	int lift = SDL_max(2, SDL_min(r.h / 14, 5));
-	SDL_Color border, rim, hi, lo, edge;
+	int rad = SDL_min(ui_key_radius(r, radius), SDL_min(r.w, r.h) / 2);
+	SDL_Color base;
 	if (state == KEY_SEL) {
-		border = rim = ui_accent_color(AC_SEL_BORDER);
-		hi = ui_accent_color(AC_SEL_HI), lo = ui_accent_color(AC_SEL_LO), edge = ui_accent_color(AC_SEL_EDGE);
-		int e = SDL_max(2, lift);
-		ui_fill_round(screen, (SDL_Rect) { r.x - e, r.y - e, r.w + e * 2, r.h + e * 2 + lift }, ui_accent_color(AC_SEL_RING), radius + e);
+		/* a soft halo round the selected one */
+		SDL_Color ring = ui_accent_color(AC_SEL_RING);
+		int e = SDL_max(2, r.h / 16);
+		ring.a = 110;
+		ui_fill_round(screen, (SDL_Rect) { r.x - e, r.y - e, r.w + e * 2, r.h + e * 2 }, ring, rad + e);
+		base = ui_accent_color(AC_SEL_MID);
 	} else if (state == KEY_LIT) {
-		border = rim = ui_accent_color(AC_LIT_BORDER);
-		hi = ui_accent_color(AC_LIT_HI), lo = ui_accent_color(AC_LIT_LO), edge = ui_accent_color(AC_LIT_EDGE);
-	} else if (themeLight) {
-		border = (SDL_Color) { 171, 173, 181, 255 }, rim = border;
-		hi = (SDL_Color) { 222, 223, 228, 255 }, lo = (SDL_Color) { 190, 192, 199, 255 }, edge = (SDL_Color) { 141, 143, 152, 255 };
+		base = ui_accent_color(AC_LIT_MID);
 	} else {
-		border = (SDL_Color) { 12, 12, 16, 255 }, rim = (SDL_Color) { 94, 95, 107, 255 };
-		hi = (SDL_Color) { 66, 67, 76, 255 }, lo = (SDL_Color) { 44, 45, 52, 255 }, edge = (SDL_Color) { 5, 5, 8, 255 };
+		base = (SDL_Color) { 58, 59, 70, 255 };
 	}
-	/* the edge under the key, then the key: border, rim, the body in two tones, a highlight along the top */
-	ui_fill_round(screen, (SDL_Rect) { r.x, r.y + lift, r.w, r.h }, edge, radius);
-	ui_fill_round(screen, r, border, radius);
-	ui_fill_round(screen, (SDL_Rect) { r.x + 1, r.y + 1, r.w - 2, r.h - 2 }, rim, SDL_max(1, radius - 1));
-	int in = state == KEY_PLAIN && !themeLight ? 2 : 1;
-	ui_fill_round(screen, (SDL_Rect) { r.x + in + 1, r.y + in + 1, r.w - (in + 1) * 2, r.h - (in + 1) * 2 }, lo, SDL_max(1, radius - in - 1));
-	/* (a flat face: only 30% of the way from lo to hi at the top) */
-	hi = (SDL_Color) { lo.r + (hi.r - lo.r) * 3 / 10, lo.g + (hi.g - lo.g) * 3 / 10, lo.b + (hi.b - lo.b) * 3 / 10, 255 };
-	/* the body's gradient from the top: lo, then bands of colour closer to hi, shorter each time */
-	int bh = r.h - (in + 1) * 2, bx = r.x + in + 1, by = r.y + in + 1, bw = r.w - (in + 1) * 2;
-	for (int i = 1; i <= 6; ++i) {
-		SDL_Color m = { (lo.r * (6 - i) + hi.r * i) / 6, (lo.g * (6 - i) + hi.g * i) / 6, (lo.b * (6 - i) + hi.b * i) / 6, 255 };
-		ui_fill_round(screen, (SDL_Rect) { bx, by, bw, bh * (7 - i) * 11 / 100 + 1 }, m, SDL_max(1, radius - in - 1));
-	}
+	SDL_Texture* const* t = key_glass(r.w, r.h, rad, state, base);
+	if (t) ui_image(screen, t, r.w, r.h, "stretch", &r);
+	else ui_fill_round(screen, r, base, rad);
 	inKey = false;
 	key_add(screen, r, state == KEY_PLAIN);
 }

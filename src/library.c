@@ -1221,23 +1221,23 @@ static int glass_bar_top(int scr) {
 	return screens[scr].rect.h - (int) (px * 4) - (int) (px * 15);
 }
 
-/* The hints and a note (a romhack's, "Single screen only") as glass pills
- * along the art screen's bottom, over the art. */
+/* The hints (at the right) and a note (a romhack's, "Single screen only",
+ * at the left) as glass pills along the art screen's bottom, over the art. */
 static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	int m = px * 6, ph = px * 15, py = glass_bar_top(scr), cy = py + ph / 2, in = px * 5;
 	int hw = draw_hints(cfg, scr, 0, cy, false);
-	SDL_Rect hints = { m, py, hw + in * 2, ph };
+	SDL_Rect hints = { r.w - m - hw - in * 2, py, hw + in * 2, ph };
 	draw_glass(scr, hints);
 	draw_hints(cfg, scr, hints.x + in, cy, true);
 	if (note && note[0]) {
-		int right = r.w - m, room = right - (hints.x + hints.w + (int) (px * 6)) - in * 2;
+		int room = hints.x - (int) (px * 6) - m - in * 2;
 		char fitted[400];
 		fit_text(fitted, sizeof(fitted), TF_BODY, px * 4, note, room);
 		int nw = ui_font_width(TF_BODY, px * 4, fitted);
 		if (room > px * 20) {
-			SDL_Rect na = { right - nw - in * 2, py + ph / 6, nw + in * 2, ph - ph / 3 };
+			SDL_Rect na = { m, py + ph / 6, nw + in * 2, ph - ph / 3 };
 			draw_glass(scr, na);
 			ui_font_text(scr, TF_BODY, na.x + na.w / 2, cy, px * 4, fitted, (SDL_Color) { 214, 214, 226, 255 }, 0);
 		}
@@ -1986,8 +1986,9 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			 * ROM's) where the top screen has it; the selected one inside
 			 * its ring, the others a little dimmer */
 			tile_sgdb(tl, i);
-			int in = on ? (int) (px * 2) : 0, rad = (int) (px * 3) - in / 2;
+			int in = on ? (int) (px * 2) : 0;
 			SDL_Rect hr = { t.x + in, t.y + in, t.w - in * 2, t.h - in * 2 };
+			int rad = ui_key_radius(t, (int) (px * 3)) - in; /* (the key's own round corners) */
 			tile_hero(cfg, tl, i, hr.w, hr.h, SDL_max(1, rad));
 			if (tl->heroState == 2) {
 				float fade = SDL_min(1.f, (float) (SDL_GetTicks() - tl->heroAt) / ART_FADE_MS);

@@ -24,6 +24,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   own fits its tile better. The logo on the top screen bobs gently (Logo
   bounce); RetroDS's logo is as big as without the art (or Medium, Small,
   Off); the button hints float over the art as glass pills.
+- **Buttons have a new look** everywhere (the game list, Settings, the
+  menu in a game): glass capsules, the one selected in your color with a
+  soft glow, instead of bevelled keys.
 - **The version number** is no longer on the game list's top screen
   (Settings > System > Updates shows it). Off unless you
   turn it on; each game's art is downloaded once and kept.
