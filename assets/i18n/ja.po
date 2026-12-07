@@ -3188,3 +3188,6 @@ msgstr "オフ：泡の中のベビィマリオが泣きません。カウント
 
 msgid "Off: no beep as the star countdown drops."
 msgstr "オフ：スターのカウントダウンが減るときの音が鳴りません。"
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
+msgstr "ワールドマップではタップできるコース一覧（ゲームのカーソルがそこへ移動）、各コースのベスト記録、残り人数とアイテム。コース中はポーズ画面の集計、タマゴ、カウントダウン。"

@@ -3192,3 +3192,6 @@ msgstr "Off: Baby Mario non piange nella bolla. Il conto alla rovescia suona anc
 
 msgid "Off: no beep as the star countdown drops."
 msgstr "Off: nessun bip mentre scende il conto alla rovescia delle stelle."
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
+msgstr "Sulla mappa del mondo, il pannello dei livelli da toccare (il cursore del gioco ci va), la miglior partita di ogni livello, le vite e gli oggetti; in un livello, il conteggio della schermata di pausa, le uova e il conto alla rovescia."

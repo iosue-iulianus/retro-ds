@@ -2173,6 +2173,8 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 
 static char settingsMsg[320];
 static bool updatesOpen;   /* the Updates panel (Linux), over Settings or the game list */
+static int updScroll, updScrollMax; /* its text scrolled (What's new longer than the panel), pixels */
+static int updDragY = -1, updDragFrom;
 static bool updatesNotice; /* opened by an automatic check */
 static int updatesSel;
 
@@ -2312,6 +2314,7 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "The Legend of Zelda: A Link to the Past", N_("The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.") },
 	{ "Castlevania: Symphony of the Night", N_("The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen.") },
 	{ "Super Mario World", N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar.") },
+	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown.") },
 };
 /* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
  * used) and Supported Games (the games with a second screen, and whether
@@ -3052,7 +3055,7 @@ static void settings_activate(Config* cfg, int row) {
 		foldersOpen = true, foldersSel = 0;
 		return;
 	case ROW_UPDATES:
-		updatesOpen = true, updatesNotice = false, updatesSel = 0;
+		updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
 		return;
 	default:
 		break;
@@ -3443,7 +3446,7 @@ static void settings_activate(Config* cfg, int row) {
 	confirmRow = -1;
 	if (rowKind[row] == ROW_LANGUAGE) {
 		if (config_setting_step(cfg, lang_setting(), 1)) setting_changed(cfg, lang_setting());
-	} else if (rowKind[row] == ROW_UPDATES) updatesOpen = true, updatesNotice = false, updatesSel = 0;
+	} else if (rowKind[row] == ROW_UPDATES) updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
 	else if (rowKind[row] == ROW_STATES) states_switch(cfg);
 	else if (rowKind[row] == ROW_STATES_DIR) states_dir_pick(cfg);
 	else if (rowKind[row] == ROW_PERF) {
@@ -3534,7 +3537,7 @@ static void draw_updates(int scr, int sel) {
 		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, label, C_TEXT);
 	}
-	int tx = g.text.x, tw = g.text.w, y = g.text.y;
+	int tx = g.text.x, tw = g.text.w, y = g.text.y - updScroll;
 	char line[1600];
 	SDL_Rect clip = { screens[scr].rect.x + g.text.x, screens[scr].rect.y + g.text.y, g.text.w, g.text.h };
 	ui_clip(scr, &clip);
@@ -3558,6 +3561,14 @@ static void draw_updates(int scr, int sel) {
 			bool heading = len && line[len - 1] == ':' && !bullet;
 			y = draw_wrapped(scr, tx + (bullet ? px * 3 : 0), y + (heading ? px * 3 : px), tw - (bullet ? px * 3 : 0), px, line,
 			                 heading ? C_TEXT : C_DIM);
+		}
+		/* (longer than the panel: it scrolls, a bar at its right edge says where) */
+		updScrollMax = SDL_max(0, y + updScroll - g.text.y - g.text.h);
+		if (updScroll > updScrollMax) updScroll = updScrollMax;
+		if (updScrollMax > 0) {
+			int all = g.text.h + updScrollMax, bh = SDL_max((int) (px * 6), g.text.h * g.text.h / all);
+			int by = g.text.y + (g.text.h - bh) * updScroll / updScrollMax;
+			ui_fill(scr, (SDL_Rect) { g.text.x + g.text.w - (int) px, by, (int) px, bh }, C_DIM);
 		}
 		break;
 	case UPD_DOWNLOADING:
@@ -3622,6 +3633,12 @@ static bool updates_input(int ls) {
 		if (btn_pressed(B_UP)) updatesSel = (updatesSel + nb - 1) % nb;
 		if (btn_pressed(B_A) || btn_pressed(B_START)) act = ids[updatesSel];
 	}
+	/* What's new longer than the panel: L and R scroll it, as does a drag on it */
+	if (updScrollMax > 0) {
+		float upx = ui_px(ls);
+		if (btn_pressed(B_R)) updScroll = SDL_min(updScrollMax, updScroll + (int) (upx * 30));
+		if (btn_pressed(B_L)) updScroll = SDL_max(0, updScroll - (int) (upx * 30));
+	}
 	if (btn_pressed(B_B) || btn_released(B_HOME)) {
 		act = u.state == UPD_DOWNLOADING ? UB_CANCEL : u.state == UPD_AVAILABLE ? UB_LATER
 		    : u.state == UPD_INSTALLING ? -1
@@ -3632,9 +3649,13 @@ static bool updates_input(int ls) {
 	}
 	Pointer p;
 	while (ui_next_pointer(&p)) {
-		if (p.screen != ls || p.kind != 1) continue;
+		if (p.screen != ls) continue;
 		UpdatesGeom g = updates_geom(ls, nb);
 		SDL_Point pt = { p.x, p.y };
+		if (p.kind == 2) updDragY = -1;
+		if (p.kind == 3 && updDragY >= 0) updScroll = SDL_clamp(updDragFrom + updDragY - p.y, 0, updScrollMax);
+		if (p.kind != 1) continue;
+		if (updScrollMax > 0 && SDL_PointInRect(&pt, &g.text)) updDragY = p.y, updDragFrom = updScroll;
 		for (int i = 0; i < nb; ++i) {
 			if (SDL_PointInRect(&pt, &g.btn[i])) updatesSel = i, act = ids[i];
 		}
@@ -3824,7 +3845,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		/* an automatic check found a new version: ask (on the game list) */
 		if (!updatesOpen && !settingsOpen && update_notice_pending()) {
 			update_notice_seen();
-			updatesOpen = true, updatesNotice = true, updatesSel = 0;
+			updatesOpen = true, updatesNotice = true, updatesSel = 0, updScroll = 0;
 		}
 		if (updatesOpen) {
 			if (!updates_input(ls)) updatesOpen = false;

@@ -3191,3 +3191,6 @@ msgstr "Aus: Baby Mario weint nicht in seiner Blase. Der Countdown piept weiter.
 
 msgid "Off: no beep as the star countdown drops."
 msgstr "Aus: kein Piepen, wenn der Stern-Countdown sinkt."
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
+msgstr "Auf der Weltkarte die Level-Tafel zum Antippen (der Cursor des Spiels geht dorthin), der beste Lauf jedes Levels, deine Leben und Items; im Level die Wertung des Pausenbildschirms, deine Eier und der Countdown."

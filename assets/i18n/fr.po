@@ -3192,3 +3192,6 @@ msgstr "Désactivé : Bébé Mario ne pleure pas dans sa bulle. Le compte à reb
 
 msgid "Off: no beep as the star countdown drops."
 msgstr "Désactivé : aucun bip quand le compte à rebours des étoiles baisse."
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
+msgstr "Sur la carte du monde, le panneau des niveaux à toucher (le curseur du jeu s'y rend), la meilleure partie de chaque niveau, tes vies et objets ; dans un niveau, le décompte de l'écran de pause, tes œufs et le compte à rebours."

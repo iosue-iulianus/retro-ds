@@ -3188,3 +3188,6 @@ msgstr "끄기: 거품 속 베이비 마리오가 울지 않습니다. 카운트
 
 msgid "Off: no beep as the star countdown drops."
 msgstr "끄기: 별 카운트다운이 줄어들 때 소리가 나지 않습니다."
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
+msgstr "월드 맵에서는 탭할 수 있는 레벨 패널(게임 커서가 그곳으로 이동), 레벨별 최고 기록, 남은 목숨과 아이템. 레벨 안에서는 일시정지 화면의 집계, 알, 카운트다운."

@@ -6,6 +6,43 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Super Mario World 2: Yoshi's Island (USA)** has a second screen
+  ([rules](docs/games/yoshis-island.md)):
+  - **On the world map:** the game's own level panel, with its tabs,
+    SCORE and a START button, on the touch screen. Tap a level and the
+    game's cursor walks there with the game's own D-pad presses, the map
+    scrolling as it does for yours; tap a world's tab to change worlds.
+    Each level's card shows the run that set its high score (stars, red
+    coins and flowers, as the pause screen counts them); beside it the
+    100-point progress (n/8), your lives and all 27 items. "Tap!" in the
+    game's chalk letters says the panel is for touching. On the game
+    screen, the panel's place shows the YOSHI'S ISLAND logo on the
+    scroll's paper, rolling up with the scroll when you change worlds.
+  - **In a level:** the pause screen's tally, live (stars, red coins,
+    flowers, total points and high score), with your lives, eggs, coins,
+    the countdown and the pause bar's items. Pausing shows the whole
+    pause screen up top and only its PAUSE title on the game screen.
+  - **The game's transitions on both screens:** the wipe into a level,
+    the star after a door or pipe, the death wipe and the fades, a boss's
+    diagonal wipe (the game's own shape, line for line), and the Toadies
+    carrying Baby Mario off up across both screens.
+  - **Chalkboard or black** behind the pages (This game tab), and
+    switches for **Baby Mario's crying** and **the countdown's beeps**,
+    each On by default. The ROM and your save are untouched.
+  - Everything is drawn from the game's own art, and nothing is written
+    to the game: taps press its buttons.
+- **Super FX and SA-1 games save:** their battery save (Yoshi's Island's,
+  for one) is now kept as a `.srm`, the cartridge's own save memory.
+  Before, their progress was lost when the game closed.
+- **Cheats turn off again:** with more than one code loaded, switching
+  cheats off left all but the last one in the game until it was started
+  again (a bug in bsnes's cheats, fixed in RetroDS's copy). A cheat with
+  several codes (joined with `+`) now works on the Super Nintendo, and
+  codes in capital letters too.
+- **The update window's What's new scrolls** (L and R, or drag it) when
+  a release's notes are longer than the window.
+- **Help > Supported Games** lists Yoshi's Island.
+
 - **Wording, all through the app,** reviewed: button and row names in
   sentence case (Take screenshot, Close game, Map buttons), Settings' page
   names in title case (In-Game, App Appearance, Dual Screens, Speed and

@@ -24,7 +24,7 @@ typedef enum {
 typedef struct {
 	UpdateState state;
 	char version[32];  /* the newer release's, without the v */
-	char notes[1200];  /* its "What's new", as plain text */
+	char notes[4096];  /* its "What's new", as plain text (the panel scrolls it) */
 	char error[400];
 	int percent;       /* download progress */
 	long size;         /* the download's, in bytes */

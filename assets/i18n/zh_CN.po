@@ -3188,3 +3188,6 @@ msgstr "关闭：婴儿马力欧在泡泡里不会哭。倒计时仍会发出提
 
 msgid "Off: no beep as the star countdown drops."
 msgstr "关闭：星星倒计时减少时不发出提示音。"
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
+msgstr "在世界地图上，可点按的关卡面板（游戏光标会移到那里）、每关的最佳记录、剩余人数和道具；在关卡中，暂停画面的统计、蛋和倒计时。"

@@ -77,8 +77,24 @@ against the ROM's exits walk; `check-games.sh --smw`. Retired: the reserve
 tap, boss hits, Yoshi's mouth (SMW-9, 19, 18).
 Parked: the 120 Hz map judder (the bottom screen's present
 blocks 6 to 8 ms at 120 Hz). `scripts/check-games.sh` checks Super
-Metroid's, A Link to the Past's and Super Mario World's second screens and
-RetroAchievements (Symphony of the Night's second screen: #15).
+Metroid's, A Link to the Past's, Super Mario World's and Yoshi's Island's
+second screens and RetroAchievements (Symphony of the Night's second
+screen: #15); `--core` picks the bsnes to run them with.
+**Super Mario World 2: Yoshi's Island** (USA 1.0, branch `yoshis-island`,
+Dec 6 to 7, 2026; `docs/games/yoshis-island.md`, YI-1 to 22): a Super FX
+game, so bsnes's patch hands out the chip's battery RAM as the save (it
+gave none). The second screen is put together from the game's own
+pictures taken on a hidden core copy (YI-7: the glyph sheet once per ROM,
+the player's world panels from a state of the game), `src/yi.c` and
+`game_yi.c`: the overworld page (the world panel to tap, each level's
+best run, RetroDS's own record beside the save, the items), the level
+page (the pause screen's tally live), the game screen's panel covered by
+the logo on the scroll, the game's wipes and fades carried onto the top
+screen (the boss's from its HDMA window table), the Toadies carrying Baby
+Mario up across both screens. Taps press the game's buttons (the D-pad
+walks its cursor, its tabs change world): nothing is written to it. The
+crying and beeps settings are cheat codes (YI-18), and bsnes's cheats had
+a bug fixed in its patch (a code kept lost its undo).
 Much of `src/` is
 GBA DS's (the game list, menus, settings, Android glue); upstream's session
 notes, with the detail on every inherited subsystem, are
@@ -171,7 +187,10 @@ design is in `docs/custom-assets.md`.
    `retrods_hide` (`emu_hide`), which leaves layer 3 out of the picture's
    first lines and one sprite at a place, for Super Mario World's status
    bar when the player hides it (SMW-21; hidden by default since Dec 3,
-   2026, the owner's call; the game itself untouched).
+   2026, the owner's call; the game itself untouched). And a fix (Dec 7,
+   2026): bsnes's `Interface::cheats` lost a kept code's undo and
+   on-state each time a code was added, so cleared cheats stayed in the
+   game; the patch carries both over.
 5. **Framebuffer size is a runtime value:** 256x224 normally, 512 wide in
    hi-res, 239 lines with overscan. Nothing new may assume a fixed size
    (`GBA_W` / `GBA_H` are being retired).
@@ -186,7 +205,8 @@ parts dark; dungeon maps drawn or captured), **3. Chrono Trigger**
 (status screen), then **Final Fantasy IV, V, VI** (party / status
 screens, as the FF Advance profiles do). On the PlayStation, **Symphony
 of the Night** (shipped in v1.0.0, `docs/games/symphony-of-the-night.md`).
-**Super Mario World** shipped in v1.1.0 (`docs/games/super-mario-world.md`).
+**Super Mario World** shipped in v1.1.0 (`docs/games/super-mario-world.md`);
+**Yoshi's Island** is next (`docs/games/yoshis-island.md`).
 GBA DS's pages for the GBA versions of ALttP and FF
 IV/V/VI, and its general rules (GEN-1 and on, the rule format), are kept in
 `docs/reference/gba/` as references; other GBA games' pages are in git
@@ -489,6 +509,13 @@ There is no release workflow: a release is made by hand.
   the game's memory (the collection page with each world's paths, the
   level page, the item falling into the game); `game_smw.c`'s show it in
   a play session, with its settings on the pause menu's This game page.
+- `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
+  battery save read, the hidden copy's runs (the glyph sheet, the
+  player's panels, the logo), the pages put together from the game's own
+  pictures, the map cover, the wipe profile; `game_yi.c` runs them in a
+  play session (a worker thread for the runs, the top screen's modes:
+  page, wipe, window mask, the Toadies, the logo; the cover over the game
+  screen; taps as the game's buttons; YI-18's cheat codes).
 - `sotn.c` / `sotn.h`: Symphony of the Night's second screen, read from
   the game's RAM and video memory (SwanStation's patch): the castle map
   and its cursor, the ROOMS count, the logo from the disc, and
@@ -511,8 +538,8 @@ There is no release workflow: a release is made by hand.
   code (CRC32). Super Metroid and A Link to the Past; Symphony of the
   Night has no profile (`sotn_is` in `sotn.c`).
 - `game.c`: a play session (input, the second screen, pause menu; the
-  four drawn second screens in `game_sm.c`, `game_alttp.c`,
-  `game_smw.c` and `game_sotn.c`, what they share with it in
+  five drawn second screens in `game_sm.c`, `game_alttp.c`,
+  `game_smw.c`, `game_yi.c` and `game_sotn.c`, what they share with it in
   `game_screens.h`; the pause menu's Game page in two layouts,
   `pause_menu` states or compact, `pause_geom`, each slot's picture
   `<state>.png`). The

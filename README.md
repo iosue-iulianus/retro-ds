@@ -8,7 +8,7 @@
 
 <p align="center"><strong>Maps, menus &amp; items on a live second screen.</strong><br>Not a Nintendo DS emulator.</p>
 
-<p align="center"><strong>New in 1.1:</strong> Super Mario World is now supported.</p>
+<p align="center"><strong>New in 1.2:</strong> Super Mario World 2: Yoshi's Island is now supported.</p>
 
 <p align="center">
   <img src="docs/media/zelda-title-sword.webp" width="420" alt="A Link to the Past's title on both screens: the Master Sword falls from the top screen, across the gap, into the game on the bottom screen">
@@ -91,6 +91,22 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 
 [Rules](docs/games/super-mario-world.md) · Super Nintendo · USA
 
+## Super Mario World 2: Yoshi's Island (new in 1.2)
+
+<p align="center">
+  <img src="docs/media/yi-map.webp" width="45%" alt="Yoshi's Island: World 1's level panel, the best run's stars, red coins and flowers and the items on the chalkboard on the top screen; the island map below, the YOSHI'S ISLAND logo where the panel was">
+  <img src="docs/media/yi-level.webp" width="45%" alt="Yoshi's Island: the pause screen's tally live on the top screen with the lives, eggs, coins and the star countdown; Yoshi facing Salvo the Slime below">
+</p>
+
+- On the world map, the game's own level panel moves to the touch screen: tap a level and the game's cursor walks there, map scrolling and all; tap a world's tab to switch worlds; START enters the level.
+- Each level's card shows the run that set your high score: stars, red coins and flowers, as the pause screen counts them. The 100-point progress, your lives and all 27 items sit beside it.
+- In a level, the pause screen's tally is always up: stars, red coins, flowers, points, your eggs and the countdown, live.
+- The game's own transitions carry onto the top screen: level wipes, the star after a door, a boss's wipe, and Baby Mario carried off by the Toadies up across both screens.
+- Options for Baby Mario's crying and the countdown's beeps, each off if you'd rather not hear it.
+- All of it drawn from the game's own art (its panels, chalk letters, pause screen and logo), on a chalkboard or black. Taps press the game's own buttons, so nothing is written to the game.
+
+[Rules](docs/games/yoshis-island.md) · Super Nintendo · USA (1.0)
+
 ## Your whole library
 
 <p align="center">
@@ -152,7 +168,7 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 
 - **Built on libretro cores.** RetroDS runs lightly patched bsnes and SwanStation cores ([`scripts/cores/`](scripts/cores/)) so it can read live RAM and VRAM. After every frame, it renders the second screen from the game's own tiles and data.
 - **No bundled game assets.** RetroDS doesn't ship any copyrighted art. Everything drawn on the second screen comes from your own copy of the game.
-- **Minimal, documented memory writes.** When a tap changes game state, like equipping an item, RetroDS writes the exact same values the game's own menu would, gated to the addresses listed on its rules page, between frames, all or nothing, logged. Symphony of the Night and Super Mario World are read-only.
+- **Minimal, documented memory writes.** When a tap changes game state, like equipping an item, RetroDS writes the exact same values the game's own menu would, gated to the addresses listed on its rules page, between frames, all or nothing, logged. Symphony of the Night, Super Mario World and Yoshi's Island are read-only.
 - **Verified against the original.** Each second screen is spec'd out in its rules page before any code is written, then checked pixel-for-pixel against the game's real screens ([`scripts/check-games.sh`](scripts/check-games.sh)).
 
 The full statement of what goes on the second screen, and why, is [Philosophy](wiki/Philosophy.md).
@@ -164,7 +180,7 @@ Android (arm64) and the Linux desktop, which is used for development and testing
 ```sh
 scripts/setup-host.sh      # SDL2, bsnes and SwanStation, the app and the test harness
 make && make tools         # build/host/retrods, build/host/retrods-harness
-scripts/check-games.sh --alttp ZELDA.sfc --sm METROID.smc   # the second screens' checks
+scripts/check-games.sh --alttp ZELDA.sfc --sm METROID.smc --smw SMW.sfc --yi YI.sfc   # the second screens' checks
 ```
 
 The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)). The harness (`tools/retrods-harness.c`) drives the cores from a script: button presses, states, memory, pictures. [`CLAUDE.md`](CLAUDE.md) has the development notes.
@@ -177,7 +193,7 @@ RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to exp
 
 - **[GBA DS](https://github.com/kyannon/gba-ds)** by kyannon, the Android base RetroDS is built on: the game list, the menus and settings, the two-screen Android app.
 - **The emulators' developers:** [bsnes](https://github.com/bsnes-emu/bsnes) by Near (byuu) and its contributors, and its [libretro port](https://github.com/libretro/bsnes); [SwanStation](https://github.com/libretro/swanstation), libretro's fork of Stenzek's [DuckStation](https://github.com/stenzek/duckstation), and its contributors; [libretro](https://www.libretro.com), whose API lets RetroDS load them.
-- **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3) and [smw](https://github.com/snesrev/smw), IsoFrieze's Super Mario World disassembly ([SMWDisX](https://github.com/IsoFrieze/SMWDisX)), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
+- **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3) and [smw](https://github.com/snesrev/smw), IsoFrieze's Super Mario World disassembly ([SMWDisX](https://github.com/IsoFrieze/SMWDisX)), Raidenthequick and TheGreekBrit's Yoshi's Island disassembly ([yoshisisland-disassembly](https://github.com/brunovalads/yoshisisland-disassembly)), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
 - **[RetroAchievements](https://retroachievements.org)** and its rcheevos library.
 - **[SteamGridDB](https://www.steamgriddb.com)** and the artists who share their work there, for the optional launcher art.
 

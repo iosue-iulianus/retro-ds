@@ -3191,3 +3191,6 @@ msgstr "Apagado: Bebé Mario no llora en su burbuja. La cuenta atrás sigue pita
 
 msgid "Off: no beep as the star countdown drops."
 msgstr "Apagado: sin pitidos mientras baja la cuenta atrás de estrellas."
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
+msgstr "En el mapa del mundo, el panel de niveles para tocar (el cursor del juego va allí), la mejor partida de cada nivel, tus vidas y objetos; en un nivel, el recuento de la pantalla de pausa, tus huevos y la cuenta atrás."

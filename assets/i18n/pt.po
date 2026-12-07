@@ -3192,3 +3192,6 @@ msgstr "Desligado: o Bebê Mario não chora na bolha. A contagem regressiva aind
 
 msgid "Off: no beep as the star countdown drops."
 msgstr "Desligado: sem bipes enquanto a contagem de estrelas cai."
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs and the countdown."
+msgstr "No mapa do mundo, o painel de fases para tocar (o cursor do jogo vai até lá), a melhor partida de cada fase, suas vidas e itens; numa fase, a contagem da tela de pausa, seus ovos e a contagem regressiva."
