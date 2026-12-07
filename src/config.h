@@ -87,6 +87,19 @@ typedef struct Config {
 	char cheatDir[1024]; /* RetroArch .cht folders, ':'-separated (searched two levels deep) */
 	char patchDir[1024]; /* patches, a folder per game in it (GEN-9); default: <assetDir>/patches */
 	char libraryView[8]; /* game list: "list" (names) or "grid" (logos) */
+	/* SteamGridDB (issue #37): the game list's art from steamgriddb.com, with
+	 * the player's own API key (sgdb.c); off by default */
+	bool sgdbOn;          /* steamgriddb */
+	char pauseMenu[12];   /* pause_menu: the Game page as "compact" (the slot's picture on a card, the rest as lists) or "gallery" (the slots as a strip of pictures) */
+	char sgdbLayout[8];   /* steamgriddb_layout: fill (the hero covers the top screen) | banner (all of it across the top) */
+	char sgdbLogo[16];    /* steamgriddb_logo: where the game's logo goes over it: left | bottomcentre | bottomright | centre | topleft | topcentre | right (bottom left, top right) */
+	int sgdbLogoSize;     /* steamgriddb_logo_size: its size, percent of the usual (70 to 150) */
+	bool sgdbBounce;      /* steamgriddb_bounce: the logo bobs gently on the top screen */
+	bool sgdbTiles;       /* steamgriddb_tiles: the grid's tiles are the hero with the logo over it */
+	char sgdbBrand[8];    /* steamgriddb_brand: RetroDS's own logo over it, at the top left | right */
+	int sgdbBrandSize;    /* steamgriddb_brand_size: its size, percent of the one without SteamGridDB: 100, 80, 65 or 0 (off) */
+	bool sgdbSave;        /* steamgriddb_save: the picture of where the game carries on from over it, bottom right */
+	char sgdbKey[80];     /* steamgriddb_key: the API key, instead of the one entered in Settings (never written by RetroDS) */
 	char esConfigDir[512]; /* EmulationStation's config folder (Settings: RetroDS in EmulationStation) */
 	char assetDir[512]; /* logos etc.; default: the data folder */
 	char logoFolder[512]; /* scraped logos, found by the ROM's file name (GEN-11); empty: none */
@@ -115,6 +128,10 @@ typedef struct Config {
 	char smwPanels[8];    /* black, cream */
 	bool smwRunMeter;
 	bool smwHideStatus;   /* SMW-21: the game screen's status bar left out (the bsnes patch) */
+	/* Yoshi's Island's second screen (YI-9) */
+	char yiBackground[8]; /* chalk, black */
+	bool yiCrying;        /* YI-18: Baby Mario's crying (off: the game's code skips it, as a Game Genie would) */
+	bool yiBeeps;         /* YI-18: the countdown's beeps */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */
 	char faceBtn[FACE_BUTTONS][12]; /* what each button gives the game (button_right, _bottom, _top, _left, _l, _r, _dpad_up, _dpad_down, _dpad_left, _dpad_right, _l2, _r2: a, b, x, y, l, r, l2, r2, up, down, left, right, start, select, turbo_a, turbo_b, none); empty: the pad's own */
@@ -178,6 +195,8 @@ void config_kv_update(const char* path, const char* header, int n, const char* c
 void config_kv_remove(const char* path, int n, const char* const keys[]);
 /* The keys a file holds, up to max of size 40: returns how many */
 int config_kv_keys(const char* path, int max, char keys[][40]);
+/* One key = value, as retrods.cfg has it (false: not a key) */
+bool config_set_option(Config* c, const char* key, const char* val);
 /* Loads key=value lines; missing file is not an error. */
 void config_load_file(Config* c, const char* path);
 /* A game's own settings (issue #53): the lines of its file (states/<game>.cfg)

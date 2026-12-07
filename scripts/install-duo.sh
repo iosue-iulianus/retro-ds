@@ -30,8 +30,8 @@ pull() { # pull every file of a folder on the Duo matching a pattern
 		a pull "$1/$f" "$3/" < /dev/null > /dev/null 2>&1 || echo "install-duo: couldn't back up $f" >&2
 	done
 }
-pull /storage/emulated/0/RetroDS/states '\.(state|state\.ra|state\.undo|cfg|smw|alttp1)$' "$out/states"
-pull /storage/emulated/0/ROMs/snes '\.(srm|smw|alttp1)$' "$out/snes"
+pull /storage/emulated/0/RetroDS/states '\.(state|state\.ra|state\.undo|cfg|smw|yi|alttp1)$' "$out/states"
+pull /storage/emulated/0/ROMs/snes '\.(srm|smw|yi|alttp1)$' "$out/snes"
 pull /storage/emulated/0/ROMs/psx '\.(srm|mcd)$' "$out/psx"
 chmod -R a-w "$out"
 echo "install-duo: $(find "$out" -type f | wc -l) files backed up to $out" >&2

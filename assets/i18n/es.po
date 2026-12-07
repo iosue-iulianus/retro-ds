@@ -2430,3 +2430,775 @@ msgstr "Captura borrada"
 
 msgid "Couldn't delete it"
 msgstr "No se pudo borrar"
+
+# Added Dec 7, 2026 (the text review), machine translation
+
+msgid "%u of %u unlocked · %u of %u points · casual"
+msgstr "%u de %u desbloqueados · %u de %u puntos · casual"
+
+msgid "60 fps: smoother clips, bigger files, more work for the device."
+msgstr "60 fps: clips más fluidos, archivos más grandes, más trabajo para el dispositivo."
+
+msgid "A frame around the picture, and on which screens."
+msgstr "Un marco alrededor de la imagen, y en qué pantallas."
+
+msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
+msgstr "A inicia el juego seleccionado. Al cerrar un juego se guarda dónde estás, y al volver a iniciarlo sigue desde ahí (Ajustes > En el juego)."
+
+msgid "A: this game or all games. On a setting, Y changes all games, X removes this game's value"
+msgstr "A: este juego o todos los juegos. En un ajuste, Y cambia todos los juegos, X quita el valor de este juego"
+
+msgid "A: try again."
+msgstr "A: reintentar."
+
+msgid "Also list single-screen games"
+msgstr "Mostrar también juegos de una pantalla"
+
+msgid "Android couldn't install the update%s%s."
+msgstr "Android no pudo instalar la actualización%s%s."
+
+msgid "Android won't install v%s over this copy of RetroDS: it was signed with another key (a test build?). Uninstall RetroDS, then install the new version from github.com/iosue-iulianus/retro-ds/releases. Your files in the RetroDS folder are kept."
+msgstr "Android no instala la v%s sobre esta copia de RetroDS: se firmó con otra clave (¿una versión de prueba?). Desinstala RetroDS e instala la nueva versión desde github.com/iosue-iulianus/retro-ds/releases. Tus archivos de la carpeta RetroDS se conservan."
+
+msgid "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept)."
+msgstr "Android no instala la v%s sobre esta copia de RetroDS: esta copia es una versión de prueba posterior, y Android no vuelve a una versión anterior. Quédate con esta, o desinstala RetroDS e instala la v%s desde github.com/iosue-iulianus/retro-ds/releases (tus archivos de la carpeta RetroDS se conservan)."
+
+msgid "API key"
+msgstr "Clave de API"
+
+msgid "App Appearance"
+msgstr "Apariencia de la app"
+
+msgid "Are you sure?"
+msgstr "¿Seguro?"
+
+msgid "Art"
+msgstr "Arte"
+
+msgid "Art from SteamGridDB (steamgriddb.com), by its contributors."
+msgstr "Arte de SteamGridDB (steamgriddb.com), de sus colaboradores."
+
+msgid "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art."
+msgstr "Arte de steamgriddb.com, con tu propia clave de API. Y en la lista de juegos elige el arte de un juego."
+
+msgid "Banner"
+msgstr "Banner"
+
+msgid "Behind the panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "Detrás de los paneles: el patrón del borde del mapa, el mar del mapa o negro."
+
+msgid "Bezel logo: Off"
+msgstr "Logo del marco: No"
+
+msgid "Bezel logo: On"
+msgstr "Logo del marco: Sí"
+
+msgid "Bottom center"
+msgstr "Abajo en el centro"
+
+msgid "Bottom left"
+msgstr "Abajo a la izquierda"
+
+msgid "Bottom right"
+msgstr "Abajo a la derecha"
+
+msgid "By %s, from SteamGridDB (steamgriddb.com)"
+msgstr "De %s, en SteamGridDB (steamgriddb.com)"
+
+msgid "Cancel (B)"
+msgstr "Cancelar (B)"
+
+msgid "Center"
+msgstr "Centro"
+
+msgid "Choose it again to close RetroDS: unsaved progress is lost"
+msgstr "Elígelo otra vez para cerrar RetroDS: se pierde el progreso sin guardar"
+
+msgid "Choose it again to close RetroDS: your place is saved"
+msgstr "Elígelo otra vez para cerrar RetroDS: tu progreso está guardado"
+
+msgid "Choose it again to close the game: unsaved progress is lost"
+msgstr "Elígelo otra vez para cerrar el juego: se pierde el progreso sin guardar"
+
+msgid "Choose it again to close the game: your place is saved"
+msgstr "Elígelo otra vez para cerrar el juego: tu progreso está guardado"
+
+msgid "Choose it again to delete every game's own settings. Anything else cancels."
+msgstr "Elígelo otra vez para borrar los ajustes propios de cada juego. Cualquier otra cosa cancela."
+
+msgid "Choose it again to load it: Undo comes back here"
+msgstr "Elígelo otra vez para cargarlo: Deshacer te devuelve aquí"
+
+msgid "Choose it again to put every setting back to its default. Anything else cancels."
+msgstr "Elígelo otra vez para devolver cada ajuste a su valor predeterminado. Cualquier otra cosa cancela."
+
+msgid "Choose it again to replace it: Undo brings it back"
+msgstr "Elígelo otra vez para reemplazarlo: Deshacer lo recupera"
+
+msgid "Choose the game: its art is looked up again."
+msgstr "Elige el juego: se vuelve a buscar su arte."
+
+msgid "Clips, rewind, fast forward, sound"
+msgstr "Clips, rebobinar, avance rápido, sonido"
+
+msgid "Close game"
+msgstr "Cerrar juego"
+
+msgid "Close game?"
+msgstr "¿Cerrar juego?"
+
+msgid "Close RetroDS?"
+msgstr "¿Cerrar RetroDS?"
+
+msgid "Compact"
+msgstr "Compacto"
+
+msgid "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture."
+msgstr "Compacto: la imagen de una ranura y listas. Galería: una tira con la imagen de cada ranura."
+
+msgid "Couldn't check for updates%s."
+msgstr "No se pudo buscar actualizaciones%s."
+
+msgid "Couldn't check for updates: %s."
+msgstr "No se pudo buscar actualizaciones: %s."
+
+msgid "Couldn't check for updates: GitHub listed no release."
+msgstr "No se pudo buscar actualizaciones: GitHub no muestra ninguna versión."
+
+msgid "Couldn't download the picture from SteamGridDB."
+msgstr "No se pudo descargar la imagen de SteamGridDB."
+
+msgid "Couldn't download the update: %s."
+msgstr "No se pudo descargar la actualización: %s."
+
+msgid "Couldn't install the update: %s."
+msgstr "No se pudo instalar la actualización: %s."
+
+msgid "Couldn't open the box for the key."
+msgstr "No se pudo abrir el campo para la clave."
+
+msgid "Couldn't start installing the update: %s."
+msgstr "No se pudo empezar a instalar la actualización: %s."
+
+msgid "Couldn't start the download%s."
+msgstr "No se pudo empezar la descarga%s."
+
+msgid "Dark or light menus and game list."
+msgstr "Menús y lista de juegos oscuros o claros."
+
+msgid "Default (%s)"
+msgstr "Predeterminado (%s)"
+
+msgid "Delete per-game settings?"
+msgstr "¿Borrar ajustes por juego?"
+
+msgid "Downloading %s: %s"
+msgstr "Descargando %s: %s"
+
+msgid "Downloading..."
+msgstr "Descargando..."
+
+msgid "Dual Screens"
+msgstr "Dos pantallas"
+
+msgid "Empty"
+msgstr "Vacía"
+
+msgid "Enter the key in the box..."
+msgstr "Escribe la clave en el campo..."
+
+msgid "Fill"
+msgstr "Llenar"
+
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
+msgstr "Llenar: el arte cubre la pantalla de arriba, con los lados cortados. Banner: entero, arriba."
+
+msgid "For this game only. Default follows Settings > App Appearance."
+msgstr "Solo para este juego. Predeterminado sigue Ajustes > Apariencia de la app."
+
+msgid "Gallery"
+msgstr "Galería"
+
+msgid "GAME COMPLETED"
+msgstr "JUEGO COMPLETADO"
+
+msgid "Game list art tiles"
+msgstr "Arte en las casillas de la lista"
+
+msgid "Game logo bounce"
+msgstr "Rebote del logo del juego"
+
+msgid "Game logo position"
+msgstr "Posición del logo del juego"
+
+msgid "Game logo size"
+msgstr "Tamaño del logo del juego"
+
+msgid "Game names (list view)"
+msgstr "Nombres de juegos (vista de lista)"
+
+msgid "General"
+msgstr "General"
+
+msgid "Help"
+msgstr "Ayuda"
+
+msgid "Heroes"
+msgstr "Heroes"
+
+msgid "Hex color"
+msgstr "Color hexadecimal"
+
+msgid "Hide: the score, time and lives only on the second screen, the level to the top."
+msgstr "Ocultar: la puntuación, el tiempo y las vidas solo en la segunda pantalla, el nivel hasta arriba."
+
+msgid "Hold L2 to go back in time (Super Nintendo games)."
+msgstr "Mantén L2 para volver atrás en el tiempo (juegos de Super Nintendo)."
+
+msgid "Hold R2 to play faster (Super Nintendo games)."
+msgstr "Mantén R2 para jugar más rápido (juegos de Super Nintendo)."
+
+msgid "How big the game's logo is over the art."
+msgstr "El tamaño del logo del juego sobre el arte."
+
+msgid "How close Mario is to full speed and to taking off, as in Super Mario Bros. 3."
+msgstr "Lo cerca que está Mario de su velocidad máxima y de despegar, como en Super Mario Bros. 3."
+
+msgid "How fast the turbo buttons press."
+msgstr "La velocidad de los botones turbo."
+
+msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
+msgstr "Cuánto guarda un clip, ambas pantallas y el sonido, en Pictures/RetroDS."
+
+msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "En un juego, toca la pantalla del juego, o pulsa Atrás o L3: guardar y cargar estados (con deshacer), ajustes para este juego o todos, trucos, capturas y clips."
+
+msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "En un juego, toca la pantalla del juego, o pulsa Home o L3: guardar y cargar estados (con deshacer), ajustes para este juego o todos, trucos, capturas y clips."
+
+msgid "In retrods.cfg"
+msgstr "En retrods.cfg"
+
+msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
+msgstr "En la vista de cuadrícula, la casilla de cada juego es su arte, con su logo donde lo pone Posición del logo del juego."
+
+msgid "In use"
+msgstr "En uso"
+
+msgid "In-Game"
+msgstr "En el juego"
+
+msgid "Inner bezel color"
+msgstr "Color del marco interior"
+
+msgid "Key forgotten."
+msgstr "Clave olvidada."
+
+msgid "Key saved."
+msgstr "Clave guardada."
+
+msgid "Language, folders, updates"
+msgstr "Idioma, carpetas, actualizaciones"
+
+msgid "Language, updates, save states"
+msgstr "Idioma, actualizaciones, estados"
+
+msgid "Large"
+msgstr "Grande"
+
+msgid "Larger"
+msgstr "Más grande"
+
+msgid "Layout"
+msgstr "Diseño"
+
+msgid "Let the system decide"
+msgstr "Que decida el sistema"
+
+msgid "List only second-screen games"
+msgstr "Mostrar solo juegos con segunda pantalla"
+
+msgid "Load"
+msgstr "Cargar"
+
+msgid "Load Slot %d"
+msgstr "Cargar ranura %d"
+
+msgid "Load Slot %d?"
+msgstr "¿Cargar ranura %d?"
+
+msgid "Load state"
+msgstr "Cargar estado"
+
+msgid "Load state %d"
+msgstr "Cargar estado %d"
+
+msgid "Loading logo..."
+msgstr "Cargando logo..."
+
+msgid "Logos"
+msgstr "Logos"
+
+msgid "Looking for its art..."
+msgstr "Buscando su arte..."
+
+msgid "Looking for the game on SteamGridDB..."
+msgstr "Buscando el juego en SteamGridDB..."
+
+msgid "Looking on SteamGridDB..."
+msgstr "Buscando en SteamGridDB..."
+
+msgid "Medium"
+msgstr "Mediano"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "No answer from SteamGridDB: is the device online?"
+msgstr "Sin respuesta de SteamGridDB: ¿está conectado el dispositivo?"
+
+msgid "No art"
+msgstr "Sin arte"
+
+msgid "No heroes for this game on SteamGridDB."
+msgstr "No hay heroes para este juego en SteamGridDB."
+
+msgid "No logos for this game on SteamGridDB."
+msgstr "No hay logos para este juego en SteamGridDB."
+
+msgid "No save state yet"
+msgstr "¡aún no hay estado guardado"
+
+msgid "Not in the folder anymore: it's left out"
+msgstr "Ya no está en la carpeta: se deja fuera"
+
+msgid "Not matched on SteamGridDB yet"
+msgstr "Aún no encontrado en SteamGridDB"
+
+msgid "Not matched on SteamGridDB: find the game on the Search tab."
+msgstr "No encontrado en SteamGridDB: busca el juego en la pestaña Buscar."
+
+msgid "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states."
+msgstr "No se reanudó: RetroArch guardó este estado con otro núcleo de SNES. Pon bsnes como núcleo de SNES de RetroArch para compartir estados."
+
+msgid "Not set"
+msgstr "Sin definir"
+
+msgid "Nothing found by that name."
+msgstr "No se encontró nada con ese nombre."
+
+msgid "on the D-pad"
+msgstr "en la cruceta"
+
+msgid "On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar."
+msgstr "En el mapa, tus salidas y los caminos de cada mundo a medida que los encuentras; en un nivel, hasta dónde has llegado, las Monedas Dragón de esta visita, el medidor de carrera y la barra de estado."
+
+msgid "Outer bezel color"
+msgstr "Color del marco exterior"
+
+msgid "Overlay style: Custom"
+msgstr "Estilo de superposición: Personalizado"
+
+msgid "Overlay style: Generated"
+msgstr "Estilo de superposición: Generado"
+
+msgid "Overlays: Both screens"
+msgstr "Superposiciones: Ambas pantallas"
+
+msgid "Overlays: Bottom screen"
+msgstr "Superposiciones: Pantalla inferior"
+
+msgid "Overlays: Top screen"
+msgstr "Superposiciones: Pantalla superior"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Patched, but one of its patches was left out"
+msgstr "Parcheado, pero uno de sus parches se dejó fuera"
+
+msgid "Pause menu"
+msgstr "Menú de pausa"
+
+msgid "Performance: Let the system decide"
+msgstr "Rendimiento: que decida el sistema"
+
+msgid "Performance: Set to max"
+msgstr "Rendimiento: máximo"
+
+msgid "Playing"
+msgstr "Jugar"
+
+msgid "Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API)."
+msgstr "Pon steamgriddb_key = TU CLAVE en retrods.cfg (de steamgriddb.com: Preferences > API)."
+
+msgid "Reset all settings?"
+msgstr "¿Restablecer todos los ajustes?"
+
+msgid "Reset the bezel"
+msgstr "Restablecer el marco"
+
+msgid "Reset to the defaults: %s as the hotkey button"
+msgstr "Valores predeterminados: %s como botón de atajo"
+
+msgid "Restart game"
+msgstr "Reiniciar juego"
+
+msgid "Restart?"
+msgstr "¿Reiniciar?"
+
+msgid "Resumed"
+msgstr "Reanudado"
+
+msgid "Resumed from slot %d"
+msgstr "Reanudado desde la ranura %d"
+
+msgid "RetroAchievements: Sign in"
+msgstr "RetroAchievements: iniciar sesión"
+
+msgid "RetroAchievements: Sign out"
+msgstr "RetroAchievements: cerrar sesión"
+
+msgid "RetroAchievements: Signing in..."
+msgstr "RetroAchievements: iniciando sesión..."
+
+msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
+msgstr "No se encontraron los ajustes de RetroArch, así que las ranuras 0-9 y el estado guardado al salir vuelven a ser de RetroDS."
+
+msgid "RetroArch's state folder"
+msgstr "Carpeta de estados de RetroArch"
+
+msgid "RetroDS can't save in this folder: choose another"
+msgstr "RetroDS no puede guardar en esta carpeta: elige otra"
+
+msgid "RetroDS logo"
+msgstr "Logo de RetroDS"
+
+msgid "RetroDS logo size"
+msgstr "Tamaño del logo de RetroDS"
+
+msgid "RetroDS's own logo over the art. Large: as without SteamGridDB."
+msgstr "El logo de RetroDS sobre el arte. Grande: como sin SteamGridDB."
+
+msgid "Rotation: Automatic"
+msgstr "Rotación: Automática"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Save (A)"
+msgstr "Guardar (A)"
+
+msgid "Save clip"
+msgstr "Guardar clip"
+
+msgid "Save here to come back to this moment"
+msgstr "Guarda aquí para volver a este momento"
+
+msgid "Save over Slot %d?"
+msgstr "¿Sobrescribir ranura %d?"
+
+msgid "Save state"
+msgstr "Guardar estado"
+
+msgid "Save state %d"
+msgstr "Guardar estado %d"
+
+msgid "Save states"
+msgstr "Estados guardados"
+
+msgid "Save states: RetroDS's own"
+msgstr "Estados guardados: propios de RetroDS"
+
+msgid "Save states: Shared with RetroArch"
+msgstr "Estados guardados: compartidos con RetroArch"
+
+msgid "Save to Slot %d"
+msgstr "Guardar en la ranura %d"
+
+msgid "Save-state picture"
+msgstr "Imagen del estado"
+
+msgid "Saved for all games: this game keeps its own value"
+msgstr "Guardado para todos los juegos: este juego mantiene su propio valor"
+
+msgid "Saving %s..."
+msgstr "Guardando %s..."
+
+msgid "Saving, shader, overlays"
+msgstr "Guardado, shader, superposiciones"
+
+msgid "Scanlines on/off"
+msgstr "Scanlines sí/no"
+
+msgid "Screenshot"
+msgstr "Captura"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Search SteamGridDB"
+msgstr "Buscar en SteamGridDB"
+
+msgid "Search SteamGridDB..."
+msgstr "Buscar en SteamGridDB..."
+
+msgid "Search: %s"
+msgstr "Búsqueda: %s"
+
+msgid "Searching..."
+msgstr "Buscando..."
+
+msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
+msgstr "Select o Start pulsados solos siguen llegando al juego. L3 sigue abriendo el menú."
+
+msgid "Set"
+msgstr "Definida"
+
+msgid "Set by steamgriddb_key in retrods.cfg."
+msgstr "Definida por steamgriddb_key en retrods.cfg."
+
+msgid "Set to max"
+msgstr "Poner al máximo"
+
+msgid "Share (Y)"
+msgstr "Compartir (Y)"
+
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
+msgstr "Inicia sesión con tu cuenta de retroachievements.org. RetroDS guarda un token de sesión, no tu contraseña."
+
+msgid "Slot %d"
+msgstr "Ranura %d"
+
+msgid "Slots 0-9 and the state saved on quit are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."
+msgstr "Las ranuras 0-9 y el estado guardado al salir ahora son de RetroArch. Los estados propios de RetroDS se quedan en su carpeta, por si vuelves a cambiar."
+
+msgid "Slots 0-9 and the state saved on quit are now shared with RetroArch, in %s."
+msgstr "Las ranuras 0-9 y el estado guardado al salir ahora se comparten con RetroArch, en %s."
+
+msgid "Slots 0-9 and the state saved on quit are RetroArch's (its SNES core set to bsnes): %s."
+msgstr "Las ranuras 0-9 y el estado guardado al salir son de RetroArch (su núcleo de SNES en bsnes): %s."
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own again. The states saved in RetroArch's folder stay there."
+msgstr "Las ranuras 0-9 y el estado guardado al salir vuelven a ser de RetroDS. Los estados de la carpeta de RetroArch se quedan ahí."
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own. Shared, they're RetroArch's: %s."
+msgstr "Las ranuras 0-9 y el estado guardado al salir son de RetroDS. Compartidos, son de RetroArch: %s."
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own. To share them, choose RetroArch's state folder."
+msgstr "Las ranuras 0-9 y el estado guardado al salir son de RetroDS. Para compartirlos, elige la carpeta de estados de RetroArch."
+
+msgid "Small"
+msgstr "Pequeño"
+
+msgid "Smaller"
+msgstr "Más pequeño"
+
+msgid "Smoother video, one frame more input delay."
+msgstr "Imagen más fluida, un fotograma más de retraso de entrada."
+
+msgid "So what passes from one screen to the other lines up. Automatic: the device's, if known."
+msgstr "Para que lo que pasa de una pantalla a la otra quede alineado. Automático: el del dispositivo, si se conoce."
+
+msgid "Speed and Sound"
+msgstr "Velocidad y sonido"
+
+msgid "Starting a game picks up where you closed it (Save on quit off: from your newest slot)."
+msgstr "Al iniciar un juego sigue donde lo cerraste (con Guardar al salir apagado: desde tu ranura más reciente)."
+
+msgid "SteamGridDB API key"
+msgstr "Clave de API de SteamGridDB"
+
+msgid "SteamGridDB art"
+msgstr "Arte de SteamGridDB"
+
+msgid "SteamGridDB art is off"
+msgstr "El arte de SteamGridDB está desactivado"
+
+msgid "SteamGridDB asks RetroDS to slow down: try again in a while."
+msgstr "SteamGridDB pide a RetroDS que vaya más despacio: inténtalo dentro de un rato."
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
+msgstr "SteamGridDB no aceptó la clave de API: revísala en Ajustes > Apariencia de la app."
+
+msgid "SteamGridDB didn't answer."
+msgstr "SteamGridDB no respondió."
+
+msgid "SteamGridDB key"
+msgstr "Clave de SteamGridDB"
+
+msgid "SteamGridDB's answer couldn't be read."
+msgstr "No se pudo leer la respuesta de SteamGridDB."
+
+msgid "SteamGridDB: %s"
+msgstr "SteamGridDB: %s"
+
+msgid "Submit a bug report"
+msgstr "Enviar un informe de error"
+
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgstr "Los juegos de Super Nintendo van en ROMs/snes, los discos de PlayStation (.cue y .bin) en ROMs/psx, con la BIOS (scph5501.bin) en RetroDS/bios. Las partidas son del tipo estándar: cópialas a un cartucho o tarjeta de memoria y de vuelta."
+
+msgid "Super Nintendo games only: PlayStation games use L2 and R2"
+msgstr "Solo juegos de Super Nintendo: los juegos de PlayStation usan L2 y R2"
+
+msgid "Take screenshot"
+msgstr "Hacer captura"
+
+msgid "That isn't an API key: it's letters and digits, from steamgriddb.com."
+msgstr "Eso no es una clave de API: son letras y números, de steamgriddb.com."
+
+msgid "The bezel's colors and logo, for this game or all games"
+msgstr "Los colores y el logo del marco, para este juego o todos"
+
+msgid "The download was damaged%s. Try again."
+msgstr "La descarga estaba dañada%s. Inténtalo de nuevo."
+
+msgid "The download was incomplete%s. Try again."
+msgstr "La descarga estaba incompleta%s. Inténtalo de nuevo."
+
+msgid "The game list"
+msgstr "La lista de juegos"
+
+msgid "The game's logo bobs gently over the art on the top screen."
+msgstr "El logo del juego se mece suavemente sobre el arte de la pantalla de arriba."
+
+msgid "The game's name, as SteamGridDB knows it."
+msgstr "El nombre del juego, tal como lo conoce SteamGridDB."
+
+msgid "The game's own logo"
+msgstr "El logo propio del juego"
+
+msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other."
+msgstr "Los juegos de la pestaña Juegos compatibles tienen su propia segunda pantalla, dibujada a partir del juego; cualquier otro juego se juega en una pantalla, con su logo en la otra."
+
+msgid "the hero"
+msgstr "el hero"
+
+msgid "the logo"
+msgstr "el logo"
+
+msgid "The menu"
+msgstr "El menú"
+
+msgid "The menus' color for what's selected."
+msgstr "El color de los menús para lo seleccionado."
+
+msgid "The picture from SteamGridDB can't be read."
+msgstr "No se puede leer la imagen de SteamGridDB."
+
+msgid "The picture of where you left off, in the corner of the art."
+msgstr "La imagen de donde lo dejaste, en la esquina del arte."
+
+msgid "The search didn't work."
+msgstr "La búsqueda no funcionó."
+
+msgid "The second screen"
+msgstr "La segunda pantalla"
+
+msgid "The shader is off"
+msgstr "El shader está desactivado"
+
+msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max."
+msgstr "El sistema fija la velocidad, como con sus otros emuladores. Si los juegos van a tirones o el sonido se corta, prueba Poner al máximo."
+
+msgid "Theme, color, menus, art"
+msgstr "Tema, color, menús, arte"
+
+msgid "There isn't enough storage free to install the update."
+msgstr "No hay espacio libre suficiente para instalar la actualización."
+
+msgid "This game has its own value. X or tap Game: use the all-games value"
+msgstr "Este juego tiene su propio valor. X o toca Juego: usar el valor de todos los juegos"
+
+msgid "To list every game: Help (SELECT) > Supported Games."
+msgstr "Para ver todos los juegos: Ayuda (SELECT) > Juegos compatibles."
+
+msgid "Today, %s%s"
+msgstr "Hoy, %s%s"
+
+msgid "Top center"
+msgstr "Arriba en el centro"
+
+msgid "Top left"
+msgstr "Arriba a la izquierda"
+
+msgid "Top right"
+msgstr "Arriba a la derecha"
+
+msgid "Top screen art"
+msgstr "Arte de la pantalla de arriba"
+
+msgid "Type the name, then Enter (Escape to cancel)."
+msgstr "Escribe el nombre y pulsa Intro (Escape para cancelar)."
+
+msgid "Undo load"
+msgstr "Deshacer carga"
+
+msgid "Undo save"
+msgstr "Deshacer guardado"
+
+msgid "Use this folder"
+msgstr "Usar esta carpeta"
+
+msgid "Username"
+msgstr "Usuario"
+
+msgid "Video clips are off"
+msgstr "Los clips de vídeo están desactivados"
+
+msgid "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it."
+msgstr "Dónde va el logo de RetroDS. Con ambos logos arriba a la derecha, el del juego va debajo."
+
+msgid "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture."
+msgstr "Dónde va el logo del juego. Se aparta del logo de RetroDS y de la imagen del estado."
+
+msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
+msgstr "X: lista o cuadrícula. Y: el arte de un juego (con SteamGridDB activado). R2: los botones de abajo, L2 atrás. START: Ajustes. SELECT: esta ayuda."
+
+msgid "Y"
+msgstr "Y"
+
+msgid "Your games and saves"
+msgstr "Tus juegos y partidas"
+
+msgid "Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared."
+msgstr "Tu propia clave, de steamgriddb.com: Preferences > API. Se queda en este dispositivo, sin compartirse."
+
+msgid "Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
+msgstr "Tu propia clave, de steamgriddb.com: Preferences > API. RetroDS la guarda en este dispositivo. Déjala vacía para olvidarla."
+
+msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
+msgstr "Tus propios PNG en la carpeta overlays. Una pantalla sin uno recibe el marco generado en sus colores predeterminados."
+
+msgid "Baby Mario's crying"
+msgstr "Llanto de Bebé Mario"
+
+msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
+msgstr "Detrás de las páginas de la segunda pantalla: la pizarra del juego en su marco de madera, o negro."
+
+msgid "Chalkboard"
+msgstr "Pizarra"
+
+msgid "Countdown beeps"
+msgstr "Pitidos de la cuenta atrás"
+
+msgid "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps."
+msgstr "Apagado: Bebé Mario no llora en su burbuja. La cuenta atrás sigue pitando."
+
+msgid "Off: no beep as the star countdown drops."
+msgstr "Apagado: sin pitidos mientras baja la cuenta atrás de estrellas."
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
+msgstr "En el mapa del mundo, el panel de niveles para tocar (el cursor del juego va allí), la mejor partida de cada nivel, tus vidas y objetos; en un nivel, el recuento de la pantalla de pausa, tus huevos, la cuenta atrás y objetos para tocar y usar."
+
+# Added Dec 7, 2026 (update checks on every open), machine translation
+
+msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
+msgstr "Con la comprobación automática activada, RetroDS busca una versión nueva cada vez que se abre la lista de juegos, y pregunta antes de descargar nada. Las actualizaciones vienen de las versiones publicadas en github.com/iosue-iulianus/retro-ds."
+
+msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "¿Has encontrado un problema? Infórmalo en GitHub: github.com/iosue-iulianus/retro-ds/issues"

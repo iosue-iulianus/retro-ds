@@ -14,12 +14,18 @@
 # bsnes gets scripts/cores/bsnes-memory.patch: libretro's bsnes exposes no
 # memory through retro_get_memory_data, and RetroDS reads work RAM and loads
 # and saves cartridge RAM itself (bsnes writes it only when the game is
-# unloaded); video RAM too, read for maps assembled from the game's own
+# unloaded; a Super FX or SA-1 cartridge's battery RAM, such as Yoshi's
+# Island's, lives in the coprocessor and is given out the same way); video RAM too, read for maps assembled from the game's own
 # screens (A Link to the Past). It also takes states for the same instance (rewind) without
 # synchronizing, so they never move the emulation forward. And it has
 # retrods_hide (exported beside retro_*): layer 3 left out of the picture's
 # first lines and one sprite at a place, for a game's status bar the player
 # hides (Super Mario World, SMW-21); only the picture, never the game.
+# And a fix to its cheats: a code kept when the list is given again kept
+# neither what it replaced nor that it was on, so with more than one code
+# (one is given at a time) clearing them put back only the last, and the
+# rest stayed in the game till it was loaded again (Yoshi's Island's YI-18
+# sounds back on: half a change left in its code).
 #
 # SwanStation (GPLv3, its sources GPLv2 or later) is built with CMake and
 # scripts/cores/swanstation-vram.patch: its libretro port exposes no video

@@ -118,7 +118,11 @@ static uint32_t rgba(uint16_t c) {
 
 static void palette(Emu* e, const uint16_t* v, int id, uint32_t out[16]) {
 	uint16_t cid = emu_read16(e, CLUT_IDS + (uint32_t) id * 2);
-	const uint16_t* c = v + (size_t) (cid >> 6) * VRAM_W + (cid & 63) * 16;
+	/* (a palette's place as the PlayStation reads it: x in 16s, bits 0 to
+	 * 5, and y, bits 6 to 14, 9 bits. Before the game has set the table up
+	 * (a disc booting, not a save state) it can hold anything, 0x8006 on
+	 * the Duo, which unmasked is the row after the last: issue #29) */
+	const uint16_t* c = v + (size_t) ((cid >> 6) & (VRAM_H - 1)) * VRAM_W + (cid & 63) * 16;
 	for (int i = 0; i < 16; ++i) out[i] = rgba(c[i]);
 }
 
@@ -140,8 +144,8 @@ bool sotn_read(Emu* e, SotnView* sv) {
 	sv->inverted = emu_read32(e, STAGE) & 0x20;
 	for (int i = 0; i < 3; ++i) sv->window[i] = (int) emu_read32(e, WINDOW_COLORS + 4 * (uint32_t) i) & 31;
 	sv->roomX = (int) emu_read32(e, TILEMAP_LEFT), sv->roomY = (int) emu_read32(e, TILEMAP_TOP);
-	sv->sqX = sv->roomX + (int) (emu_read32(e, PLAYER_X) >> 8);
-	sv->sqY = sv->roomY + (int) (emu_read32(e, PLAYER_Y) >> 8);
+	sv->sqX = sv->roomX + ((int32_t) emu_read32(e, PLAYER_X) >> 8); /* (signed: it can be just below 0 in a room change) */
+	sv->sqY = sv->roomY + ((int32_t) emu_read32(e, PLAYER_Y) >> 8);
 	/* Select draws the map's 256 x 256 as a 255 x 255 quad from (0, 1)
 	 * of its picture; in the inverted castle turned half round, from
 	 * (255, 240) to (0, -15) */
@@ -272,8 +276,9 @@ void sotn_pane_pixels(const SotnView* v, const SotnLayout* l, uint32_t* px) {
 	/* as the status screen writes ROOMS, and the file screen the
 	 * percentage (rooms x 1000 / 942, in tenths) */
 	char rooms[16], pct[16], line[32];
-	snprintf(rooms, sizeof rooms, "%d", v->rooms);
-	int tenths = v->rooms * 1000 / ROOMS_ALL;
+	int nRooms = v->rooms < 0 ? 0 : v->rooms > 9999999 ? 9999999 : v->rooms; /* (the pane's 7 digits, whatever the RAM says) */
+	snprintf(rooms, sizeof rooms, "%d", nRooms);
+	int tenths = (int) ((long long) nRooms * 1000 / ROOMS_ALL);
 	snprintf(pct, sizeof pct, "%d.%d%%", tenths / 10, tenths % 10);
 	window(v, px, l->paneW, 0, 0, l->paneW, l->paneH, l->paneX, l->paneY);
 	snprintf(line, sizeof line, "ROOMS%*s", PANE_COLS - 5, rooms);

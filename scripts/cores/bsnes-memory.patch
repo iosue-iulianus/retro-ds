@@ -1,19 +1,48 @@
 diff --git a/bsnes/sfc/cartridge/cartridge.cpp b/bsnes/sfc/cartridge/cartridge.cpp
-index b39ceb6..1616073 100644
+index b39ceb66..5e87ba72 100644
 --- a/bsnes/sfc/cartridge/cartridge.cpp
 +++ b/bsnes/sfc/cartridge/cartridge.cpp
-@@ -159,3 +159,9 @@ auto Cartridge::unload() -> void {
+@@ -2,6 +2,8 @@
+ 
+ namespace SuperFamicom {
+ 
++Memory* snesdsBattery = nullptr;  //SNES DS: see the end of this file
++
+ #include "load.cpp"
+ #include "save.cpp"
+ #include "serialization.cpp"
+@@ -156,6 +158,16 @@ auto Cartridge::save() -> void {
+ auto Cartridge::unload() -> void {
+   rom.reset();
+   ram.reset();
++  snesdsBattery = nullptr;  //SNES DS
++}
++
  }
  
- }
-+
 +//SNES DS: the frontend loads and saves cartridge RAM through retro_get_memory_data
++//(the cartridge's own RAM, else a coprocessor's battery-backed RAM: the Super FX's
++//for Yoshi's Island, the SA-1's BW-RAM; set in loadMemory)
 +namespace SuperFamicom {
-+  auto snesdsSaveRAM() -> uint8* { return cartridge.ram.size() ? cartridge.ram.data() : nullptr; }
-+  auto snesdsSaveRAMSize() -> uint { return cartridge.ram.size(); }
-+}
++  static auto snesdsSave() -> Memory* { return cartridge.ram.size() ? &cartridge.ram : snesdsBattery; }
++  auto snesdsSaveRAM() -> uint8* { auto m = snesdsSave(); return m && m->size() ? m->data() : nullptr; }
++  auto snesdsSaveRAMSize() -> uint { auto m = snesdsSave(); return m ? m->size() : 0; }
+ }
+diff --git a/bsnes/sfc/cartridge/load.cpp b/bsnes/sfc/cartridge/load.cpp
+index 21b50de9..d540c48a 100644
+--- a/bsnes/sfc/cartridge/load.cpp
++++ b/bsnes/sfc/cartridge/load.cpp
+@@ -119,6 +119,8 @@ auto Cartridge::loadCartridgeSufamiTurboB(Markup::Node node) -> void {
+ auto Cartridge::loadMemory(Memory& ram, Markup::Node node, bool required) -> void {
+   if(auto memory = game.memory(node)) {
+     ram.allocate(memory->size);
++    //SNES DS: a coprocessor's battery-backed save RAM is what the frontend saves
++    if(memory->type == "RAM" && memory->content == "Save" && memory->nonVolatile && &ram != &cartridge.ram) snesdsBattery = &ram;
+     if(memory->type == "RAM" && !memory->nonVolatile) return;
+     if(memory->type == "RTC" && !memory->nonVolatile) return;
+     if(auto fp = platform->open(pathID(), memory->name(), File::Read, required)) {
 diff --git a/bsnes/sfc/cpu/cpu.cpp b/bsnes/sfc/cpu/cpu.cpp
-index b6fec16..4b57ead 100644
+index b6fec167..4b57ead7 100644
 --- a/bsnes/sfc/cpu/cpu.cpp
 +++ b/bsnes/sfc/cpu/cpu.cpp
 @@ -121,3 +121,9 @@ auto CPU::power(bool reset) -> void {
@@ -26,8 +55,23 @@ index b6fec16..4b57ead 100644
 +  auto snesdsWorkRAM() -> uint8* { return cpu.wram; }
 +  auto snesdsWorkRAMSize() -> uint { return sizeof(cpu.wram); }
 +}
+diff --git a/bsnes/sfc/interface/interface.cpp b/bsnes/sfc/interface/interface.cpp
+index 51d3b9b1..b2ba8f64 100644
+--- a/bsnes/sfc/interface/interface.cpp
++++ b/bsnes/sfc/interface/interface.cpp
+@@ -287,6 +287,10 @@ auto Interface::cheats(const vector<string>& list) -> void {
+     for(auto& oldCode : oldCheat.codes) {
+       if(newCode == oldCode) {
+         found = true;
++        //RetroDS: a code kept keeps what it replaced and whether it's on (a
++        //new list's codes have neither: never put back, cleared, they stayed)
++        newCode.enable = oldCode.enable;
++        newCode.restore = oldCode.restore;
+         break;
+       }
+     }
 diff --git a/bsnes/sfc/ppu-fast/line.cpp b/bsnes/sfc/ppu-fast/line.cpp
-index 7edf7e1..0a189a5 100644
+index 7edf7e18..0a189a55 100644
 --- a/bsnes/sfc/ppu-fast/line.cpp
 +++ b/bsnes/sfc/ppu-fast/line.cpp
 @@ -1,3 +1,9 @@
@@ -50,7 +94,7 @@ index 7edf7e1..0a189a5 100644
    renderObject(io.obj);
    if(io.extbg == 1) renderBackground(io.bg2, Source::BG2);
 diff --git a/bsnes/sfc/ppu-fast/object.cpp b/bsnes/sfc/ppu-fast/object.cpp
-index c0456cf..3eaea42 100644
+index c0456cf4..3eaea428 100644
 --- a/bsnes/sfc/ppu-fast/object.cpp
 +++ b/bsnes/sfc/ppu-fast/object.cpp
 @@ -29,6 +29,7 @@ auto PPU::Line::renderObject(PPU::IO::Object& self) -> void {
@@ -62,7 +106,7 @@ index c0456cf..3eaea42 100644
      if((y >= object.y && y < object.y + height)
      || (object.y + height >= 256 && y < (object.y + height & 255))
 diff --git a/bsnes/sfc/ppu-fast/ppu.cpp b/bsnes/sfc/ppu-fast/ppu.cpp
-index 718a633..1c7cd08 100644
+index 718a6338..1c7cd081 100644
 --- a/bsnes/sfc/ppu-fast/ppu.cpp
 +++ b/bsnes/sfc/ppu-fast/ppu.cpp
 @@ -204,3 +204,13 @@ auto PPU::power(bool reset) -> void {
@@ -80,7 +124,7 @@ index 718a633..1c7cd08 100644
 +  auto snesdsVideoRAMSize() -> uint { return 64 * 1024; }
 +}
 diff --git a/bsnes/target-libretro/libretro.cpp b/bsnes/target-libretro/libretro.cpp
-index 8010816..8bb7713 100644
+index 80108162..8bb77139 100644
 --- a/bsnes/target-libretro/libretro.cpp
 +++ b/bsnes/target-libretro/libretro.cpp
 @@ -637,14 +637,31 @@ RETRO_API void retro_run()
@@ -167,7 +211,7 @@ index 8010816..8bb7713 100644
 +	SuperFamicom::snesdsHideObjY = objY;
 +}
 diff --git a/bsnes/target-libretro/link.T b/bsnes/target-libretro/link.T
-index 9e82b5d..da6cc06 100644
+index 9e82b5dd..da6cc06d 100644
 --- a/bsnes/target-libretro/link.T
 +++ b/bsnes/target-libretro/link.T
 @@ -1,4 +1,4 @@

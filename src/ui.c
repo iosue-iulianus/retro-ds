@@ -10,6 +10,7 @@ void ui_stick_dpad(bool on) {
 #include "android.h"
 #include "clip.h"
 #include "brand.h"
+#include "icons.h"
 #include "font.h"
 #include "textfont.h"
 #include "fonts_data.h"
@@ -38,6 +39,7 @@ bool btnNow[B_COUNT], btnPrev[B_COUNT];
 volatile int uiQuit;
 
 static Config* cfg;
+static void key_glass_drop(void); /* (the keys' pictures, made again after a renderer reset) */
 static uint64_t ticks;
 static SDL_GameController* pads[8];
 #ifdef __ANDROID__
@@ -82,8 +84,8 @@ static uint64_t pipeClock;
 static Pointer pq[PQ];
 static int pqHead, pqTail;
 
-static char osdText[96];
-static uint64_t osdUntil;
+static char osdText[256];
+static uint64_t osdUntil, osdSince;
 
 /* ------------------------------------------------------------- script */
 
@@ -103,6 +105,12 @@ static float swipe[4];
 static int swipeStep = -1;
 static char pendingShot[160];
 static char pendingLoad[160]; /* LOAD:file in an input script (regression tests) */
+
+/* text typed on a keyboard (desktop: the SteamGridDB search; Android has
+ * its own dialog): ui_text_entry */
+static bool textOn;
+static char textBuf[256];
+static int textDone; /* 1 Enter, -1 Escape */
 
 static void script_joy(const char* a);
 static void script_virtual_pad(void);
@@ -137,7 +145,7 @@ void ui_load_script(const char* path) {
 		s->tick = t;
 		s->btns = 0;
 		s->action[0] = 0;
-		if (!strncmp(what, "TAP:", 4) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
+		if (!strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
 		    !strncmp(what, "JOY", 3)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
@@ -215,6 +223,12 @@ static void run_script(void) {
 			snprintf(pendingShot, sizeof(pendingShot), "%s", s->action + 5);
 		} else if (!strncmp(s->action, "LOAD:", 5)) {
 			snprintf(pendingLoad, sizeof(pendingLoad), "%s", s->action + 5);
+		} else if (!strncmp(s->action, "TEXT:", 5)) {
+			/* typed and Enter (_ for a space: a script's words have none) */
+			snprintf(textBuf, sizeof(textBuf), "%s", s->action + 5);
+			for (char* c = textBuf; *c; ++c)
+				if (*c == '_') *c = ' ';
+			textDone = 1;
 		} else if (!strcmp(s->action, "QUIT")) {
 			uiQuit = 1;
 		} else if (!strncmp(s->action, "JOY", 3)) {
@@ -528,6 +542,46 @@ static void disc_drop(void);
 /* After a wake (or a renderer reset): the textures ui.c keeps for itself
  * (the scaling pipeline's, the text images, the disc) are let go, to be
  * made again as they're next needed. */
+SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c */
+/* The menus' picture icons (icons.h), each colour made once */
+#define ICON_TINTS 24
+static struct {
+	int id;
+	SDL_Color c;
+	SDL_Texture* tex[2];
+	int w, h;
+} iconTint[ICON_TINTS];
+static int nIconTint;
+static void icon_drop(void) {
+	for (int i = 0; i < nIconTint; ++i) ui_free_image(iconTint[i].tex);
+	nIconTint = 0;
+}
+void ui_icon(int screen, int id, SDL_Rect box, SDL_Color c) {
+	if (id < 0 || id >= ICON_COUNT) return;
+	int k = -1;
+	for (int i = 0; i < nIconTint; ++i)
+		if (iconTint[i].id == id && iconTint[i].c.r == c.r && iconTint[i].c.g == c.g && iconTint[i].c.b == c.b && iconTint[i].c.a == c.a) k = i;
+	if (k < 0) {
+		if (nIconTint == ICON_TINTS) icon_drop(); /* (full: made again as they're drawn) */
+		SDL_Surface* s = image_load_mem(iconImages[id].png, iconImages[id].size);
+		SDL_Surface* t = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
+		if (s) SDL_FreeSurface(s);
+		if (!t) return;
+		for (int y = 0; y < t->h; ++y) {
+			Uint8* p = (Uint8*) t->pixels + y * t->pitch;
+			for (int x = 0; x < t->w; ++x, p += 4) p[0] = c.r, p[1] = c.g, p[2] = c.b, p[3] = (Uint8) (p[3] * c.a / 255);
+		}
+		k = nIconTint++;
+		iconTint[k].id = id, iconTint[k].c = c;
+		iconTint[k].tex[0] = iconTint[k].tex[1] = NULL;
+		if (!ui_load_surface(t, iconTint[k].tex, &iconTint[k].w, &iconTint[k].h, true)) {
+			--nIconTint;
+			return;
+		}
+	}
+	ui_image(screen, iconTint[k].tex, iconTint[k].w, iconTint[k].h, "stretch", &box);
+}
+
 void ui_textures_reset(void) {
 	for (int v = 0; v < 2; ++v) {
 		for (int i = 0; i < PIPE_CACHE; ++i) {
@@ -539,6 +593,8 @@ void ui_textures_reset(void) {
 	}
 	text_cache_drop();
 	disc_drop();
+	key_glass_drop();
+	icon_drop();
 }
 
 void ui_shutdown(void) {
@@ -1159,7 +1215,23 @@ bool ui_events(void) {
 				if (debug || padLogged++ < 8) fprintf(stderr, "controller button %s\n", SDL_GameControllerGetStringForButton(ev.cbutton.button));
 			}
 			break;
+		case SDL_TEXTINPUT:
+			if (textOn && strlen(textBuf) + strlen(ev.text.text) < sizeof(textBuf)) strcat(textBuf, ev.text.text);
+			break;
 		case SDL_KEYDOWN: {
+			if (textOn) {
+				SDL_Scancode sc = ev.key.keysym.scancode;
+				size_t n = strlen(textBuf);
+				if (sc == SDL_SCANCODE_BACKSPACE) {
+					while (n && ((unsigned char) textBuf[n - 1] & 0xC0) == 0x80) --n; /* (a whole UTF-8 character) */
+					if (n) textBuf[n - 1] = 0;
+				} else if (sc == SDL_SCANCODE_RETURN || sc == SDL_SCANCODE_KP_ENTER) {
+					textDone = 1;
+				} else if (sc == SDL_SCANCODE_ESCAPE) {
+					textDone = -1;
+				}
+				break;
+			}
 			if (!ev.key.repeat) raw_push('k', -1, ev.key.keysym.scancode, 1);
 			static int keysLogged;
 			if (debug || keysLogged++ < 6) fprintf(stderr, "key %s\n", SDL_GetKeyName(ev.key.keysym.sym));
@@ -1276,8 +1348,10 @@ void ui_read_buttons(void) {
 	btnNow[B_LEFT] = phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT];
 	btnNow[B_RIGHT] = phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT];
 
-	/* keyboard (desktop testing, and devices whose HOME key arrives as a key) */
-	const Uint8* k = SDL_GetKeyboardState(NULL);
+	/* keyboard (desktop testing, and devices whose HOME key arrives as a key;
+	 * not while text is typed) */
+	static const Uint8 none[SDL_NUM_SCANCODES];
+	const Uint8* k = textOn ? none : SDL_GetKeyboardState(NULL);
 	if (k[SDL_SCANCODE_X]) btnNow[B_A] = true;
 	if (k[SDL_SCANCODE_Z]) btnNow[B_B] = true;
 	if (k[SDL_SCANCODE_A]) btnNow[B_L] = true;
@@ -1302,6 +1376,24 @@ void ui_read_buttons(void) {
 	for (int i = 0; i < B_COUNT; ++i) {
 		if (scriptBtns & (1u << i)) btnNow[i] = true;
 	}
+}
+
+void ui_text_entry(bool on, const char* initial) {
+	textOn = on;
+	textDone = 0;
+	snprintf(textBuf, sizeof(textBuf), "%s", on && initial ? initial : "");
+	if (on) SDL_StartTextInput();
+	else SDL_StopTextInput();
+}
+
+const char* ui_text_typed(void) {
+	return textBuf;
+}
+
+int ui_text_done(void) {
+	int d = textDone;
+	textDone = 0;
+	return d;
 }
 
 /* ------------------------------------------------------------- drawing */
@@ -1577,7 +1669,7 @@ static bool sw_render(int v) {
 	for (int i = 0; i < rv->nOps; ++i) {
 		DrawOp* o = &rv->ops[i];
 		switch (o->kind) {
-		case OP_IMAGE: ui_image(o->screen, o->tex, o->a, o->b, o->mode, o->hasRect ? &o->r : NULL); break;
+		case OP_IMAGE: ui_image_alpha(o->screen, o->tex, o->a, o->b, o->mode, o->hasRect ? &o->r : NULL, o->col.a); break;
 		case OP_PIXELS: ui_image_pixels_at(o->screen, o->tex, o->a, o->b, o->mode, o->d, o->c); break;
 		case OP_FILL: ui_fill(o->screen, o->r, o->col); break;
 		case OP_ROUND: ui_fill_round(o->screen, o->r, o->col, o->a); break;
@@ -1900,21 +1992,30 @@ void ui_image_part(int screen, SDL_Texture* const* texPerView, SDL_Rect src, SDL
 	SDL_RenderCopy(views[s->view].ren, texPerView[s->view], &src, &dst);
 }
 
-void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal) {
+void ui_image_alpha(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal, Uint8 alpha) {
 	RECORD(screen, OP_IMAGE) {
 		rec_tex(o, texPerView);
 		o->a = w, o->b = h;
+		o->col.a = alpha;
 		snprintf(o->mode, sizeof(o->mode), "%s", mode);
 		if (areaLocal) o->r = *areaLocal, o->hasRect = true;
 		return;
 	}
+	if (!alpha) return;
 	Screen* s = &screens[screen];
 	SDL_Rect area = areaLocal ? *areaLocal : (SDL_Rect) { 0, 0, s->rect.w, s->rect.h };
 	area.x += s->rect.x;
 	area.y += s->rect.y;
 	SDL_Rect dst;
 	fit_rect(&area, w, h, mode, &dst);
-	SDL_RenderCopy(views[s->view].ren, texPerView[s->view], NULL, &dst);
+	SDL_Texture* t = texPerView[s->view];
+	if (alpha != 255) SDL_SetTextureAlphaMod(t, alpha);
+	SDL_RenderCopy(views[s->view].ren, t, NULL, &dst);
+	if (alpha != 255) SDL_SetTextureAlphaMod(t, 255);
+}
+
+void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal) {
+	ui_image_alpha(screen, texPerView, w, h, mode, areaLocal, 255);
 }
 
 
@@ -2768,7 +2869,7 @@ void ui_osd(const char* fmt, ...) {
 	va_start(ap, fmt);
 	vsnprintf(osdText, sizeof(osdText), tr(fmt), ap);
 	va_end(ap);
-	osdUntil = ticks + 120;
+	osdUntil = ticks + 120, osdSince = ticks;
 }
 
 void ui_osd_long(const char* fmt, ...) {
@@ -2776,11 +2877,18 @@ void ui_osd_long(const char* fmt, ...) {
 	va_start(ap, fmt);
 	vsnprintf(osdText, sizeof(osdText), tr(fmt), ap);
 	va_end(ap);
-	osdUntil = ticks + 300;
+	osdUntil = ticks + 300, osdSince = ticks;
 }
 
 const char* ui_osd_text(void) {
 	return ticks < osdUntil ? osdText : NULL;
+}
+
+/* how much of the message shows, 0 .. 1: in over its first frames, out over its last */
+float ui_osd_fade(void) {
+	if (ticks >= osdUntil) return 0;
+	float in = (float) (ticks - osdSince + 1) / 8, out = (float) (osdUntil - ticks) / 24;
+	return SDL_clamp(SDL_min(in, out), 0.f, 1.f);
 }
 
 /* ------------------------------------------------------------ rounded boxes, Futura labels */
@@ -2989,6 +3097,15 @@ void ui_theme(int light) {
 bool ui_theme_light(void) {
 	return themeLight;
 }
+SDL_Color ui_value_color(bool selected) {
+	/* the highlight (a pale tint of the colour: light purple on purple),
+	 * except red's, which is gold (pale red is pink): there the value is red,
+	 * and white on the selected row, red on red not reading */
+	if (strcmp(accents[accentIdx].id, "red")) return ui_accent_color(AC_HI);
+	if (selected) return (SDL_Color) { 255, 255, 255, 255 };
+	return themeLight ? ui_accent_color(AC_SEL_MID) : ui_accent_color(AC_SEL_RING);
+}
+
 SDL_Color ui_key_ink(void) {
 	return themeLight ? (SDL_Color) { 69, 71, 90, 255 } : (SDL_Color) { 238, 240, 255, 255 };
 }
@@ -2998,7 +3115,8 @@ SDL_Color ui_ink_on(SDL_Color bg) {
 SDL_Color ui_key_mid(int state) {
 	if (state == KEY_SEL) return ui_accent_color(AC_SEL_MID);
 	if (state == KEY_LIT) return ui_accent_color(AC_LIT_MID);
-	return themeLight ? (SDL_Color) { 205, 206, 212, 255 } : (SDL_Color) { 53, 54, 62, 255 };
+	/* (the glass key's face over the list's background) */
+	return themeLight ? (SDL_Color) { 247, 247, 250, 255 } : (SDL_Color) { 14, 14, 19, 255 };
 }
 
 /* What was drawn this frame that decides how text on it is coloured, in drawing
@@ -3006,13 +3124,20 @@ SDL_Color ui_key_mid(int state) {
  * enough to be what the text is on (a panel, a selected key): the last one under
  * the text wins, so a panel over the game list isn't "a key" for its text. */
 #define KEYS_MAX 240
-typedef struct { SDL_Rect r; bool plain; } KeyLayer;
+enum { LAYER_DARK, LAYER_PLAIN, LAYER_SEL };
+typedef struct { SDL_Rect r; int kind; } KeyLayer;
 static KeyLayer keyRects[2][KEYS_MAX];
 
-static void key_add(int screen, SDL_Rect r, bool plain) {
-	if (!themeLight || screen < 0 || screen > 1) return;
+static void key_add_kind(int screen, SDL_Rect r, int kind) {
+	if (screen < 0 || screen > 1) return;
 	if (keyCount[screen] >= KEYS_MAX) return;
-	keyRects[screen][keyCount[screen]++] = (KeyLayer) { r, plain };
+	keyRects[screen][keyCount[screen]++] = (KeyLayer) { r, kind };
+}
+static void key_add(int screen, SDL_Rect r, bool plain) {
+	key_add_kind(screen, r, plain ? LAYER_PLAIN : LAYER_DARK);
+}
+void ui_dark_layer(int screen, SDL_Rect r) {
+	key_add_kind(screen, r, LAYER_DARK);
 }
 /* a big opaque fill that isn't a key: a panel, the dimming */
 static void key_layer(int screen, SDL_Rect r, SDL_Color c) {
@@ -3029,15 +3154,25 @@ static void key_layer(int screen, SDL_Rect r, SDL_Color c) {
 }
 
 static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
-	if (!themeLight || screen < 0 || screen > 1) return c;
-	bool in = false;
+	if (screen < 0 || screen > 1) return c;
+	int kind = -1;
 	for (int i = keyCount[screen] - 1; i >= 0; --i) {
 		SDL_Rect r = keyRects[screen][i].r;
 		if (x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y && y <= r.y + r.h) {
-			in = keyRects[screen][i].plain;
+			kind = keyRects[screen][i].kind;
 			break;
 		}
 	}
+	if (kind == LAYER_SEL) {
+		/* grey on the selected key (a tile's second line, a dim arrow):
+		 * white, in either theme (the owner, Dec 7, 2026: grey on red
+		 * didn't read) */
+		int hi = SDL_max(c.r, SDL_max(c.g, c.b)), lo = SDL_min(c.r, SDL_min(c.g, c.b)), lum = (c.r + c.g + c.b) / 3;
+		if (hi - lo < 48 && lum >= 80 && lum < 225) return (SDL_Color) { 240, 240, 246, c.a };
+		return c;
+	}
+	if (!themeLight) return c;
+	bool in = kind == LAYER_PLAIN;
 	if (!in) return c;
 	int lum = (c.r + c.g + c.b) / 3;
 	SDL_Color hiC = ui_accent_color(AC_HI);
@@ -3048,41 +3183,253 @@ static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
 	return c;
 }
 
-void ui_key(int screen, SDL_Rect r, int radius, int state) {
+/* ---- keys (buttons) as glass (the owner, Dec 7, 2026: the bevelled keys
+ * looked dated): a capsule (or, tall, a card with large round corners) of
+ * tinted glass, a soft light along its top, a thin bright rim fading down;
+ * the selected one in the accent colour with a soft halo. Each look and
+ * size made as a picture once (keyGlass), drawn with ui_image. */
+
+int ui_key_radius(SDL_Rect r, int radius) {
+	return r.h <= 140 ? r.h / 2 : SDL_max(radius * 2, r.h / 6);
+}
+
+#define KEY_GLASS 96
+static struct {
+	SDL_Texture* tex[2];
+	int w, h, rad, state, light;
+	SDL_Color base;
+	uint64_t used;
+} keyGlass[KEY_GLASS];
+
+/* the selected key's glow: its shape in the accent colour, fading out over
+ * g pixels round it; made once per size and colour */
+#define KEY_GLOWS 16
+static struct {
+	SDL_Texture* tex[2];
+	int w, h, rad, g;
+	SDL_Color c;
+	uint64_t used;
+} keyGlow[KEY_GLOWS];
+
+static void key_glass_drop(void) {
+	for (int i = 0; i < KEY_GLASS; ++i) {
+		ui_free_image(keyGlass[i].tex);
+		memset(&keyGlass[i], 0, sizeof(keyGlass[i]));
+	}
+	for (int i = 0; i < KEY_GLOWS; ++i) {
+		ui_free_image(keyGlow[i].tex);
+		memset(&keyGlow[i], 0, sizeof(keyGlow[i]));
+	}
+}
+
+/* (straight-alpha "over": colour c at alpha a onto the pixel) */
+static void glass_over(Uint8* p, float r, float g, float b, float a) {
+	float da = p[3] / 255.f, oa = a + da * (1 - a);
+	if (oa <= 0) return;
+	p[0] = (Uint8) SDL_clamp((r * a + p[0] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[1] = (Uint8) SDL_clamp((g * a + p[1] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[2] = (Uint8) SDL_clamp((b * a + p[2] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[3] = (Uint8) SDL_clamp(oa * 255.f, 0.f, 255.f);
+}
+
+static SDL_Texture* const* key_glass(int w, int h, int rad, int state, SDL_Color base) {
+	int light = themeLight;
+	int victim = -1;
+	for (int i = 0; i < KEY_GLASS; ++i) {
+		if ((keyGlass[i].tex[0] || keyGlass[i].tex[1]) && keyGlass[i].w == w && keyGlass[i].h == h && keyGlass[i].rad == rad && keyGlass[i].state == state &&
+		    keyGlass[i].light == light && !memcmp(&keyGlass[i].base, &base, sizeof(base))) {
+			keyGlass[i].used = ticks + 1;
+			return keyGlass[i].tex;
+		}
+		/* (the least recently drawn goes; never one drawn this frame, which a
+		 * recorded view may still draw) */
+		if (keyGlass[i].used <= ticks && (victim < 0 || keyGlass[i].used < keyGlass[victim].used)) victim = i;
+	}
+	if (victim < 0) return NULL;
+	ui_free_image(keyGlass[victim].tex);
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!s) return NULL;
+	float rim = state == KEY_PANEL ? 2.0f : state == KEY_PLAIN && !light ? SDL_max(1.5f, h / 40.f) : SDL_max(1.2f, h / 60.f); /* (a panel's thin; a plain key's as the hint pill's) */
+	float band = SDL_min(h * 0.5f, 140.f) / h; /* (a panel's light along its top: a band, not half of it) */
+	bool sel = state != KEY_PLAIN && state != KEY_PANEL && state != KEY_FLAT;
+	for (int y = 0; y < h; ++y) {
+		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
+		float fy = (y + 0.5f) / h;
+		float cy = SDL_clamp(y + 0.5f, (float) rad, (float) (h - rad));
+		for (int x = 0; x < w; ++x) {
+			/* the distance inside the edge (a box with round corners) */
+			float cx = SDL_clamp(x + 0.5f, (float) rad, (float) (w - rad));
+			float dx = x + 0.5f - cx, dy = y + 0.5f - cy;
+			float in = rad - SDL_sqrtf(dx * dx + dy * dy);
+			if (dx == 0 && dy == 0) in = SDL_min(SDL_min(x + 0.5f, w - x - 0.5f), SDL_min(y + 0.5f, h - y - 0.5f));
+			else if (dx == 0) in = SDL_min(in, SDL_min(x + 0.5f, w - x - 0.5f));
+			else if (dy == 0) in = SDL_min(in, SDL_min(y + 0.5f, h - y - 0.5f));
+			float cover = SDL_clamp(in + 0.5f, 0.f, 1.f);
+			Uint8* p = row + x * 4;
+			p[0] = p[1] = p[2] = p[3] = 0;
+			if (cover <= 0) continue;
+			float edge = SDL_clamp(rim + 0.5f - in, 0.f, 1.f);
+			if (state == KEY_FLAT) {
+				/* a plain key on a panel: as the hint pill's glass, no rim (as
+				 * the panel's rows, which have none) */
+				if (light) {
+					glass_over(p, 40, 44, 60, 0.07f);
+					if (fy < 0.45f) glass_over(p, 255, 255, 255, 0.35f * (1 - fy / 0.45f));
+				} else {
+					glass_over(p, 255, 255, 255, 0.07f);
+					if (fy < 0.55f) glass_over(p, 255, 255, 255, 0.10f * (1 - fy / 0.55f));
+				}
+			} else if (state == KEY_PANEL) {
+				/* a panel as the hint pill: tinted glass with what's behind
+				 * showing, a soft light along its top, a thin bright rim */
+				/* (solid: the owner chose it over see-through, Dec 7, 2026) */
+				if (light) glass_over(p, 250, 250, 253, 1.0f);
+				else glass_over(p, 22, 22, 30, 1.0f);
+				if (fy < band) glass_over(p, 255, 255, 255, (light ? 0.30f : 0.14f) * (1 - fy / band));
+				if (edge > 0) {
+					if (light) glass_over(p, 40, 44, 60, (0.14f + 0.10f * fy) * edge);
+					else glass_over(p, 255, 255, 255, (0.50f - 0.34f * fy) * edge);
+				}
+			} else if (sel) {
+				glass_over(p, base.r, base.g, base.b, 0.94f);                               /* the accent glass */
+				if (fy < 0.5f) glass_over(p, 255, 255, 255, 0.20f * (1 - fy / 0.5f));      /* light along its top */
+				if (edge > 0) glass_over(p, 255, 255, 255, (0.55f - 0.35f * fy) * edge);   /* its rim */
+			} else if (light) {
+				glass_over(p, 255, 255, 255, 0.78f);                                       /* frosted white */
+				if (edge > 0) glass_over(p, 40, 44, 60, (0.10f + 0.14f * fy) * edge);      /* a faint edge, darker below */
+				if (fy < 0.45f) glass_over(p, 255, 255, 255, 0.35f * (1 - fy / 0.45f));
+			} else {
+				/* the hint pill's glass (the owner, Dec 7, 2026: the same colour):
+				 * a dark tint, a soft light along its top, a thin bright rim */
+				glass_over(p, 22, 22, 30, 0.46f);
+				if (fy < 0.55f) glass_over(p, 255, 255, 255, 0.16f * (1 - fy / 0.55f));
+				if (edge > 0) glass_over(p, 255, 255, 255, (0.50f - 0.34f * fy) * edge);
+			}
+			p[3] = (Uint8) (p[3] * cover);
+		}
+	}
+	int tw, th;
+	if (!textures_from(s, keyGlass[victim].tex, &tw, &th, true)) return NULL;
+	keyGlass[victim].w = w, keyGlass[victim].h = h, keyGlass[victim].rad = rad, keyGlass[victim].state = state;
+	keyGlass[victim].light = light, keyGlass[victim].base = base, keyGlass[victim].used = ticks + 1;
+	return keyGlass[victim].tex;
+}
+
+static SDL_Texture* const* key_glow(int w, int h, int rad, int g, SDL_Color c) {
+	int victim = -1;
+	for (int i = 0; i < KEY_GLOWS; ++i) {
+		if ((keyGlow[i].tex[0] || keyGlow[i].tex[1]) && keyGlow[i].w == w && keyGlow[i].h == h && keyGlow[i].rad == rad && keyGlow[i].g == g &&
+		    !memcmp(&keyGlow[i].c, &c, sizeof(c))) {
+			keyGlow[i].used = ticks + 1;
+			return keyGlow[i].tex;
+		}
+		if (keyGlow[i].used <= ticks && (victim < 0 || keyGlow[i].used < keyGlow[victim].used)) victim = i;
+	}
+	if (victim < 0) return NULL;
+	ui_free_image(keyGlow[victim].tex);
+	int W = w + g * 2, H = h + g * 2;
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, W, H, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!s) return NULL;
+	for (int y = 0; y < H; ++y) {
+		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
+		float cy = SDL_clamp(y + 0.5f - g, (float) rad, (float) (h - rad));
+		for (int x = 0; x < W; ++x) {
+			float cx = SDL_clamp(x + 0.5f - g, (float) rad, (float) (w - rad));
+			float dx = x + 0.5f - g - cx, dy = y + 0.5f - g - cy;
+			float out = SDL_sqrtf(dx * dx + dy * dy) - rad; /* (outside the key's shape) */
+			float t = SDL_clamp(1 - out / g, 0.f, 1.f);
+			Uint8* p = row + x * 4;
+			p[0] = c.r, p[1] = c.g, p[2] = c.b;
+			p[3] = (Uint8) (255 * t * t * t * 0.85f);
+		}
+	}
+	int tw, th;
+	if (!textures_from(s, keyGlow[victim].tex, &tw, &th, true)) return NULL;
+	keyGlow[victim].w = w, keyGlow[victim].h = h, keyGlow[victim].rad = rad, keyGlow[victim].g = g;
+	keyGlow[victim].c = c, keyGlow[victim].used = ticks + 1;
+	return keyGlow[victim].tex;
+}
+
+/* the panels drawn this frame, per screen: a plain key on one is KEY_FLAT */
+#define PANELS_MAX 8
+static SDL_Rect panelRects[2][PANELS_MAX];
+static int nPanelRects[2];
+static uint64_t panelTick;
+
+static bool on_panel(int screen, SDL_Rect r) {
+	if (panelTick != ticks) return false;
+	int s = screen & 1;
+	for (int i = 0; i < nPanelRects[s]; ++i) {
+		SDL_Rect p = panelRects[s][i];
+		if (r.x >= p.x && r.y >= p.y && r.x + r.w <= p.x + p.w && r.y + r.h <= p.y + p.h) return true;
+	}
+	return false;
+}
+
+void ui_panel(int screen, SDL_Rect r, int radius) {
+	if (r.w <= 0 || r.h <= 0) return;
+	if (panelTick != ticks) nPanelRects[0] = nPanelRects[1] = 0, panelTick = ticks;
+	if (nPanelRects[screen & 1] < PANELS_MAX) panelRects[screen & 1][nPanelRects[screen & 1]++] = r;
 	inKey = true;
-	int lift = SDL_max(2, SDL_min(r.h / 14, 5));
-	SDL_Color border, rim, hi, lo, edge;
-	if (state == KEY_SEL) {
-		border = rim = ui_accent_color(AC_SEL_BORDER);
-		hi = ui_accent_color(AC_SEL_HI), lo = ui_accent_color(AC_SEL_LO), edge = ui_accent_color(AC_SEL_EDGE);
-		int e = SDL_max(2, lift);
-		ui_fill_round(screen, (SDL_Rect) { r.x - e, r.y - e, r.w + e * 2, r.h + e * 2 + lift }, ui_accent_color(AC_SEL_RING), radius + e);
-	} else if (state == KEY_LIT) {
-		border = rim = ui_accent_color(AC_LIT_BORDER);
-		hi = ui_accent_color(AC_LIT_HI), lo = ui_accent_color(AC_LIT_LO), edge = ui_accent_color(AC_LIT_EDGE);
-	} else if (themeLight) {
-		border = (SDL_Color) { 171, 173, 181, 255 }, rim = border;
-		hi = (SDL_Color) { 222, 223, 228, 255 }, lo = (SDL_Color) { 190, 192, 199, 255 }, edge = (SDL_Color) { 141, 143, 152, 255 };
-	} else {
-		border = (SDL_Color) { 12, 12, 16, 255 }, rim = (SDL_Color) { 94, 95, 107, 255 };
-		hi = (SDL_Color) { 66, 67, 76, 255 }, lo = (SDL_Color) { 44, 45, 52, 255 }, edge = (SDL_Color) { 5, 5, 8, 255 };
-	}
-	/* the edge under the key, then the key: border, rim, the body in two tones, a highlight along the top */
-	ui_fill_round(screen, (SDL_Rect) { r.x, r.y + lift, r.w, r.h }, edge, radius);
-	ui_fill_round(screen, r, border, radius);
-	ui_fill_round(screen, (SDL_Rect) { r.x + 1, r.y + 1, r.w - 2, r.h - 2 }, rim, SDL_max(1, radius - 1));
-	int in = state == KEY_PLAIN && !themeLight ? 2 : 1;
-	ui_fill_round(screen, (SDL_Rect) { r.x + in + 1, r.y + in + 1, r.w - (in + 1) * 2, r.h - (in + 1) * 2 }, lo, SDL_max(1, radius - in - 1));
-	/* (a flat face: only 30% of the way from lo to hi at the top) */
-	hi = (SDL_Color) { lo.r + (hi.r - lo.r) * 3 / 10, lo.g + (hi.g - lo.g) * 3 / 10, lo.b + (hi.b - lo.b) * 3 / 10, 255 };
-	/* the body's gradient from the top: lo, then bands of colour closer to hi, shorter each time */
-	int bh = r.h - (in + 1) * 2, bx = r.x + in + 1, by = r.y + in + 1, bw = r.w - (in + 1) * 2;
-	for (int i = 1; i <= 6; ++i) {
-		SDL_Color m = { (lo.r * (6 - i) + hi.r * i) / 6, (lo.g * (6 - i) + hi.g * i) / 6, (lo.b * (6 - i) + hi.b * i) / 6, 255 };
-		ui_fill_round(screen, (SDL_Rect) { bx, by, bw, bh * (7 - i) * 11 / 100 + 1 }, m, SDL_max(1, radius - in - 1));
-	}
+	/* (rounder than asked: the owner, Dec 7, 2026, once the glass showed it) */
+	int rad = SDL_min(radius * 5 / 2, SDL_min(r.w, r.h) / 2);
+	SDL_Color base = ui_accent_color(AC_HEADER);
+	/* a soft shadow under it */
+	int g = SDL_clamp(r.h / 24, 8, 28);
+	SDL_Texture* const* sh = key_glow(r.w, r.h, rad, g, (SDL_Color) { 0, 0, 0, 255 });
+	SDL_Rect sr = { r.x - g, r.y - g + g / 3, r.w + g * 2, r.h + g * 2 };
+	if (sh) ui_image_alpha(screen, sh, sr.w, sr.h, "stretch", &sr, themeLight ? 70 : 160);
+	SDL_Texture* const* t = key_glass(r.w, r.h, rad, KEY_PANEL, base);
+	if (t) ui_image(screen, t, r.w, r.h, "stretch", &r);
+	else ui_fill_round(screen, r, base, rad);
 	inKey = false;
-	key_add(screen, r, state == KEY_PLAIN);
+	key_add(screen, r, true); /* (text on it as on the panel it was: ink in the light theme) */
+}
+
+void ui_group(int screen, SDL_Rect r, int radius) {
+	if (r.w <= 0 || r.h <= 0) return;
+	inKey = true;
+	int rad = SDL_min(radius, SDL_min(r.w, r.h) / 2);
+	SDL_Color base = { 58, 59, 70, 255 };
+	SDL_Texture* const* t = key_glass(r.w, r.h, rad, KEY_PLAIN, base);
+	if (t) ui_image(screen, t, r.w, r.h, "stretch", &r);
+	else ui_fill_round(screen, r, base, rad);
+	inKey = false;
+	key_add(screen, r, true); /* (text on it as on a plain key: ink in the light theme) */
+}
+
+void ui_group_line(int screen, int x, int y, int w) {
+	ui_fill(screen, (SDL_Rect) { x, y, w, SDL_max(1, (int) (ui_px(screen) / 3)) },
+	        themeLight ? (SDL_Color) { 40, 44, 60, 30 } : (SDL_Color) { 255, 255, 255, 22 });
+}
+
+void ui_key(int screen, SDL_Rect r, int radius, int state) {
+	if (r.w <= 0 || r.h <= 0) return;
+	inKey = true;
+	int rad = SDL_min(ui_key_radius(r, radius), SDL_min(r.w, r.h) / 2);
+	SDL_Color base;
+	int layer = state == KEY_SEL ? LAYER_SEL : state == KEY_PLAIN || state == KEY_FLAT ? LAYER_PLAIN : LAYER_DARK;
+	if (state == KEY_SEL || state == KEY_WARN) {
+		/* a soft glow round the selected one, slowly breathing (amber: asking first) */
+		int g = SDL_clamp(r.h / 4, 8, 40);
+		SDL_Texture* const* gt = key_glow(r.w, r.h, rad, g, state == KEY_WARN ? UI_WARN : ui_accent_color(AC_SEL_RING));
+		float t = (float) (SDL_GetTicks() % 2400) / 2400.f;
+		float pulse = 0.55f + 0.45f * (0.5f + 0.5f * sinf(t * 6.2831853f));
+		SDL_Rect gr = { r.x - g, r.y - g, r.w + g * 2, r.h + g * 2 };
+		if (gt) ui_image_alpha(screen, gt, gr.w, gr.h, "stretch", &gr, (Uint8) (255 * pulse));
+		base = state == KEY_WARN ? UI_WARN : ui_accent_color(AC_SEL_MID);
+		state = KEY_SEL; /* (the same glass, in amber) */
+	} else if (state == KEY_LIT) {
+		base = ui_accent_color(AC_LIT_MID);
+	} else {
+		base = (SDL_Color) { 58, 59, 70, 255 };
+		if (on_panel(screen, r)) state = KEY_FLAT;
+	}
+	SDL_Texture* const* t = key_glass(r.w, r.h, rad, state, base);
+	if (t) ui_image(screen, t, r.w, r.h, "stretch", &r);
+	else ui_fill_round(screen, r, base, rad);
+	inKey = false;
+	key_add_kind(screen, r, layer);
 }
 
 /* ---------------------------------------------------------- text in Barlow

@@ -733,6 +733,13 @@ static void save_open(Emu* e, const char* savePath) {
 	}
 	snprintf(s->path, sizeof(s->path), "%s", savePath);
 	s->size = size;
+	/* (an SNES cartridge's RAM from the player's file alone: bsnes keeps
+	 * its own copy of the last one in its folder and loads it, so with no
+	 * file (a new player, a save deleted to start over) the game found the
+	 * old progress. Without a file, a new cartridge's: bsnes fills it with
+	 * $FF. A PlayStation memory card has a format of its own: left as the
+	 * core has it) */
+	if (e->core->sys->id == SYS_SNES) memset(sram, 0xFF, size);
 	size_t n = 0;
 	uint8_t* b = read_file(savePath, &n);
 	if (b) {
@@ -1488,8 +1495,54 @@ void emu_cheats_clear(Emu* e) {
 	e->core->cheats = 0;
 }
 
+/* One Super Nintendo code as bsnes reads it, into out (lowercase, no
+ * spaces); "7E0DBE:09" (some cheat files) becomes bsnes's "7e0dbe=09".
+ * False: not a form bsnes takes (Game Genie DDDD-DDDD, Pro Action Replay
+ * AAAAAADD, AAAAAA=DD, AAAAAA=CC?DD) */
+static bool snes_code(const char* in, size_t len, char* out, size_t outN) {
+	size_t k = 0;
+	for (size_t i = 0; i < len && k + 1 < outN; ++i) {
+		unsigned char c = (unsigned char) in[i];
+		if (isspace(c)) continue;
+		out[k++] = (char) (c == ':' ? '=' : tolower(c));
+	}
+	out[k] = 0;
+	bool hex = true;
+	for (size_t i = 0; i < k; ++i)
+		if (!isxdigit((unsigned char) out[i]) && out[i] != '-' && out[i] != '=' && out[i] != '?') hex = false;
+	if (!hex) return false;
+	if (k == 8) return !strpbrk(out, "-=?");
+	if (k == 9) return out[4] == '-' || out[6] == '=';
+	return k == 12 && out[6] == '=' && out[9] == '?';
+}
+
 int emu_cheats_add(Emu* e, const char* name, const char* const* codes, int n) {
 	if (!e->core || n <= 0) return 0;
+	if (e->sys && e->sys->id == SYS_SNES) {
+		/* (bsnes reads one code a call: each of a cheat's codes on its own,
+		 * those joined with '+' in a cheat file too) */
+		int given = 0;
+		for (int i = 0; i < n; ++i) {
+			for (const char* p = codes[i]; *p;) {
+				size_t len = strcspn(p, "+");
+				char one[32];
+				if (len && snes_code(p, len, one, sizeof one)) {
+					ENTER(e);
+					e->core->cheat_set(e->core->cheats++, true, one);
+					LEAVE();
+					++given;
+					if (debugLog()) fprintf(stderr, "cheat %s: %s\n", name ? name : "", one);
+				} else if (len) {
+					fprintf(stderr, "cheat %s: \"%.*s\" isn't a code bsnes reads\n", name ? name : "", (int) len, p);
+				}
+				p += len;
+				if (*p == '+') ++p;
+			}
+		}
+		return given;
+	}
+	/* (SwanStation reads a cheat's lines joined with '+': a GameShark code's
+	 * condition and what it guards stay together) */
 	size_t len = 1;
 	for (int i = 0; i < n; ++i) len += strlen(codes[i]) + 1;
 	char* joined = calloc(1, len);

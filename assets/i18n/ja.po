@@ -2427,3 +2427,775 @@ msgstr "スクリーンショットを削除しました"
 
 msgid "Couldn't delete it"
 msgstr "削除できませんでした"
+
+# Added Dec 7, 2026 (the text review), machine translation
+
+msgid "%u of %u unlocked · %u of %u points · casual"
+msgstr "%u / %u 解除 · %u / %u ポイント · カジュアル"
+
+msgid "60 fps: smoother clips, bigger files, more work for the device."
+msgstr "60 fps: クリップがなめらかになり、ファイルが大きく、本体の負荷も増えます。"
+
+msgid "A frame around the picture, and on which screens."
+msgstr "画像のまわりのフレームと、表示する画面。"
+
+msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
+msgstr "A で選んだゲームを開始。ゲームを閉じると今の場所をセーブし、次に開始するとそこから続きます (設定 > ゲーム中)。"
+
+msgid "A: this game or all games. On a setting, Y changes all games, X removes this game's value"
+msgstr "A: このゲームかすべてのゲーム。設定の上で Y はすべてのゲームを変更、X はこのゲームの値を削除"
+
+msgid "A: try again."
+msgstr "A: もう一度。"
+
+msgid "Also list single-screen games"
+msgstr "1 画面のゲームも表示"
+
+msgid "Android couldn't install the update%s%s."
+msgstr "Android がアップデートをインストールできませんでした%s%s。"
+
+msgid "Android won't install v%s over this copy of RetroDS: it was signed with another key (a test build?). Uninstall RetroDS, then install the new version from github.com/iosue-iulianus/retro-ds/releases. Your files in the RetroDS folder are kept."
+msgstr "Android はこの RetroDS に v%s をインストールしません: 別の鍵で署名されています (テストビルド?)。RetroDS をアンインストールしてから、github.com/iosue-iulianus/retro-ds/releases から新しいバージョンをインストールしてください。RetroDS フォルダのファイルは残ります。"
+
+msgid "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept)."
+msgstr "Android はこの RetroDS に v%s をインストールしません: これはそれより後のテストビルドで、Android は以前のビルドに戻せません。このまま使うか、RetroDS をアンインストールして github.com/iosue-iulianus/retro-ds/releases から v%s をインストールしてください (RetroDS フォルダのファイルは残ります)。"
+
+msgid "API key"
+msgstr "API キー"
+
+msgid "App Appearance"
+msgstr "アプリの外観"
+
+msgid "Are you sure?"
+msgstr "よろしいですか？"
+
+msgid "Art"
+msgstr "アート"
+
+msgid "Art from SteamGridDB (steamgriddb.com), by its contributors."
+msgstr "SteamGridDB (steamgriddb.com) のアート、投稿者によるもの。"
+
+msgid "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art."
+msgstr "steamgriddb.com のアートを自分の API キーで。ゲーム一覧で Y を押すとゲームのアートを選べます。"
+
+msgid "Banner"
+msgstr "バナー"
+
+msgid "Behind the panels: the overworld border's pattern, the overworld's sea, or black."
+msgstr "パネルの後ろ: マップの枠の模様、マップの海、または黒。"
+
+msgid "Bezel logo: Off"
+msgstr "ベゼルのロゴ: オフ"
+
+msgid "Bezel logo: On"
+msgstr "ベゼルのロゴ: オン"
+
+msgid "Bottom center"
+msgstr "下中央"
+
+msgid "Bottom left"
+msgstr "左下"
+
+msgid "Bottom right"
+msgstr "右下"
+
+msgid "By %s, from SteamGridDB (steamgriddb.com)"
+msgstr "%s 作、SteamGridDB (steamgriddb.com) より"
+
+msgid "Cancel (B)"
+msgstr "キャンセル (B)"
+
+msgid "Center"
+msgstr "中央"
+
+msgid "Choose it again to close RetroDS: unsaved progress is lost"
+msgstr "もう一度選ぶと RetroDS を終了: セーブしていない進行は失われます"
+
+msgid "Choose it again to close RetroDS: your place is saved"
+msgstr "もう一度選ぶと RetroDS を終了: 今の場所はセーブされます"
+
+msgid "Choose it again to close the game: unsaved progress is lost"
+msgstr "もう一度選ぶとゲームを終了: セーブしていない進行は失われます"
+
+msgid "Choose it again to close the game: your place is saved"
+msgstr "もう一度選ぶとゲームを終了: 今の場所はセーブされます"
+
+msgid "Choose it again to delete every game's own settings. Anything else cancels."
+msgstr "もう一度選ぶと各ゲーム個別の設定を削除します。ほかの操作でキャンセル。"
+
+msgid "Choose it again to load it: Undo comes back here"
+msgstr "もう一度選ぶとロード: 取り消すでここに戻れます"
+
+msgid "Choose it again to put every setting back to its default. Anything else cancels."
+msgstr "もう一度選ぶとすべての設定を初期値に戻します。ほかの操作でキャンセル。"
+
+msgid "Choose it again to replace it: Undo brings it back"
+msgstr "もう一度選ぶと上書き: 取り消すで元に戻せます"
+
+msgid "Choose the game: its art is looked up again."
+msgstr "ゲームを選ぶと、アートをもう一度探します。"
+
+msgid "Clips, rewind, fast forward, sound"
+msgstr "クリップ、巻き戻し、早送り、サウンド"
+
+msgid "Close game"
+msgstr "ゲームを終了"
+
+msgid "Close game?"
+msgstr "ゲームを終了?"
+
+msgid "Close RetroDS?"
+msgstr "RetroDS を終了?"
+
+msgid "Compact"
+msgstr "コンパクト"
+
+msgid "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture."
+msgstr "コンパクト: 1 スロットの画像とリスト。ギャラリー: 全スロットの画像を横に並べます。"
+
+msgid "Couldn't check for updates%s."
+msgstr "アップデートを確認できませんでした%s。"
+
+msgid "Couldn't check for updates: %s."
+msgstr "アップデートを確認できませんでした: %s。"
+
+msgid "Couldn't check for updates: GitHub listed no release."
+msgstr "アップデートを確認できませんでした: GitHub にリリースがありません。"
+
+msgid "Couldn't download the picture from SteamGridDB."
+msgstr "SteamGridDB から画像をダウンロードできませんでした。"
+
+msgid "Couldn't download the update: %s."
+msgstr "アップデートをダウンロードできませんでした: %s。"
+
+msgid "Couldn't install the update: %s."
+msgstr "アップデートをインストールできませんでした: %s。"
+
+msgid "Couldn't open the box for the key."
+msgstr "キーの入力欄を開けませんでした。"
+
+msgid "Couldn't start installing the update: %s."
+msgstr "アップデートのインストールを開始できませんでした: %s。"
+
+msgid "Couldn't start the download%s."
+msgstr "ダウンロードを開始できませんでした%s。"
+
+msgid "Dark or light menus and game list."
+msgstr "メニューとゲーム一覧を暗く、または明るく。"
+
+msgid "Default (%s)"
+msgstr "デフォルト (%s)"
+
+msgid "Delete per-game settings?"
+msgstr "ゲーム別の設定を削除?"
+
+msgid "Downloading %s: %s"
+msgstr "%s をダウンロード中: %s"
+
+msgid "Downloading..."
+msgstr "ダウンロード中..."
+
+msgid "Dual Screens"
+msgstr "2 画面"
+
+msgid "Empty"
+msgstr "空"
+
+msgid "Enter the key in the box..."
+msgstr "入力欄にキーを入力..."
+
+msgid "Fill"
+msgstr "フィル"
+
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
+msgstr "フィル: アートが上画面を覆い、左右が切れます。バナー: 全体を上に横長で。"
+
+msgid "For this game only. Default follows Settings > App Appearance."
+msgstr "このゲームだけ。デフォルトは 設定 > アプリの外観 に従います。"
+
+msgid "Gallery"
+msgstr "ギャラリー"
+
+msgid "GAME COMPLETED"
+msgstr "ゲームクリア"
+
+msgid "Game list art tiles"
+msgstr "ゲーム一覧のアートタイル"
+
+msgid "Game logo bounce"
+msgstr "ゲームロゴの揺れ"
+
+msgid "Game logo position"
+msgstr "ゲームロゴの位置"
+
+msgid "Game logo size"
+msgstr "ゲームロゴの大きさ"
+
+msgid "Game names (list view)"
+msgstr "ゲーム名 (リスト表示)"
+
+msgid "General"
+msgstr "全般"
+
+msgid "Help"
+msgstr "ヘルプ"
+
+msgid "Heroes"
+msgstr "ヒーロー"
+
+msgid "Hex color"
+msgstr "16 進カラー"
+
+msgid "Hide: the score, time and lives only on the second screen, the level to the top."
+msgstr "非表示: スコア、時間、残り人数は 2 画面目だけに、ステージは上まで。"
+
+msgid "Hold L2 to go back in time (Super Nintendo games)."
+msgstr "L2 を押し続けると時間を戻します (スーパーファミコンのゲーム)。"
+
+msgid "Hold R2 to play faster (Super Nintendo games)."
+msgstr "R2 を押し続けると速くプレイします (スーパーファミコンのゲーム)。"
+
+msgid "How big the game's logo is over the art."
+msgstr "アートの上のゲームロゴの大きさ。"
+
+msgid "How close Mario is to full speed and to taking off, as in Super Mario Bros. 3."
+msgstr "マリオがどれだけ最高速と飛び立ちに近いか、スーパーマリオブラザーズ3 のように。"
+
+msgid "How fast the turbo buttons press."
+msgstr "ターボボタンの速さ。"
+
+msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
+msgstr "保存するクリップの長さ。両画面とサウンドを Pictures/RetroDS に。"
+
+msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "ゲーム中にゲーム画面をタップするか、戻るか L3 を押す: ステートのセーブとロード (取り消し可)、このゲームかすべてのゲームの設定、チート、スクリーンショットとクリップ。"
+
+msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "ゲーム中にゲーム画面をタップするか、Home か L3 を押す: ステートのセーブとロード (取り消し可)、このゲームかすべてのゲームの設定、チート、スクリーンショットとクリップ。"
+
+msgid "In retrods.cfg"
+msgstr "retrods.cfg 内"
+
+msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
+msgstr "グリッド表示では、各ゲームのタイルがそのアートになり、ロゴは ゲームロゴの位置 の場所に置かれます。"
+
+msgid "In use"
+msgstr "使用中"
+
+msgid "In-Game"
+msgstr "ゲーム中"
+
+msgid "Inner bezel color"
+msgstr "ベゼル内側の色"
+
+msgid "Key forgotten."
+msgstr "キーを削除しました。"
+
+msgid "Key saved."
+msgstr "キーを保存しました。"
+
+msgid "Language, folders, updates"
+msgstr "言語、フォルダ、アップデート"
+
+msgid "Language, updates, save states"
+msgstr "言語、アップデート、セーブステート"
+
+msgid "Large"
+msgstr "大"
+
+msgid "Larger"
+msgstr "特大"
+
+msgid "Layout"
+msgstr "レイアウト"
+
+msgid "Let the system decide"
+msgstr "システムに任せる"
+
+msgid "List only second-screen games"
+msgstr "2 画面目のあるゲームだけ表示"
+
+msgid "Load"
+msgstr "ロード"
+
+msgid "Load Slot %d"
+msgstr "スロット %d をロード"
+
+msgid "Load Slot %d?"
+msgstr "スロット %d をロード?"
+
+msgid "Load state"
+msgstr "ステートをロード"
+
+msgid "Load state %d"
+msgstr "ステート %d をロード"
+
+msgid "Loading logo..."
+msgstr "ロゴを読み込み中..."
+
+msgid "Logos"
+msgstr "ロゴ"
+
+msgid "Looking for its art..."
+msgstr "アートを探しています..."
+
+msgid "Looking for the game on SteamGridDB..."
+msgstr "SteamGridDB でゲームを探しています..."
+
+msgid "Looking on SteamGridDB..."
+msgstr "SteamGridDB を検索中..."
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "No answer from SteamGridDB: is the device online?"
+msgstr "SteamGridDB から応答がありません: 本体はオンラインですか?"
+
+msgid "No art"
+msgstr "アートなし"
+
+msgid "No heroes for this game on SteamGridDB."
+msgstr "SteamGridDB にこのゲームのヒーローはありません。"
+
+msgid "No logos for this game on SteamGridDB."
+msgstr "SteamGridDB にこのゲームのロゴはありません。"
+
+msgid "No save state yet"
+msgstr "セーブしたステートがありません"
+
+msgid "Not in the folder anymore: it's left out"
+msgstr "フォルダ内にもうありません。外しています"
+
+msgid "Not matched on SteamGridDB yet"
+msgstr "まだ SteamGridDB で見つかっていません"
+
+msgid "Not matched on SteamGridDB: find the game on the Search tab."
+msgstr "SteamGridDB で見つかりません: 検索タブでゲームを探してください。"
+
+msgid "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states."
+msgstr "再開しませんでした: RetroArch がこのステートを別の SNES コアでセーブしています。ステートを共有するには RetroArch の SNES コアを bsnes にしてください。"
+
+msgid "Not set"
+msgstr "未設定"
+
+msgid "Nothing found by that name."
+msgstr "その名前では何も見つかりません。"
+
+msgid "on the D-pad"
+msgstr "十字キーの"
+
+msgid "On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar."
+msgstr "マップではあなたの見つけた出口と各ワールドの道、ステージではどこまで進んだか、今回のドラゴンコイン、ダッシュメーター、ステータスバー。"
+
+msgid "Outer bezel color"
+msgstr "ベゼル外側の色"
+
+msgid "Overlay style: Custom"
+msgstr "オーバーレイのスタイル: カスタム"
+
+msgid "Overlay style: Generated"
+msgstr "オーバーレイのスタイル: 生成"
+
+msgid "Overlays: Both screens"
+msgstr "オーバーレイ: 両方の画面"
+
+msgid "Overlays: Bottom screen"
+msgstr "オーバーレイ: 下の画面"
+
+msgid "Overlays: Top screen"
+msgstr "オーバーレイ: 上の画面"
+
+msgid "Password"
+msgstr "パスワード"
+
+msgid "Patched, but one of its patches was left out"
+msgstr "パッチ済み、ただしパッチの 1 つが除外されました"
+
+msgid "Pause menu"
+msgstr "ポーズメニュー"
+
+msgid "Performance: Let the system decide"
+msgstr "パフォーマンス: システムに任せる"
+
+msgid "Performance: Set to max"
+msgstr "パフォーマンス: 最大"
+
+msgid "Playing"
+msgstr "プレイ"
+
+msgid "Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API)."
+msgstr "retrods.cfg に steamgriddb_key = あなたのキー を書いてください (steamgriddb.com: Preferences > API から)。"
+
+msgid "Reset all settings?"
+msgstr "すべての設定をリセット?"
+
+msgid "Reset the bezel"
+msgstr "ベゼルをリセット"
+
+msgid "Reset to the defaults: %s as the hotkey button"
+msgstr "初期値に戻しました: ホットキーボタンは %s"
+
+msgid "Restart game"
+msgstr "ゲームを再起動"
+
+msgid "Restart?"
+msgstr "リスタート?"
+
+msgid "Resumed"
+msgstr "再開しました"
+
+msgid "Resumed from slot %d"
+msgstr "スロット %d から再開しました"
+
+msgid "RetroAchievements: Sign in"
+msgstr "RetroAchievements: サインイン"
+
+msgid "RetroAchievements: Sign out"
+msgstr "RetroAchievements: サインアウト"
+
+msgid "RetroAchievements: Signing in..."
+msgstr "RetroAchievements: サインイン中..."
+
+msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
+msgstr "RetroArch の設定が見つからないため、スロット 0-9 と終了時のステートは RetroDS のものに戻りました。"
+
+msgid "RetroArch's state folder"
+msgstr "RetroArch のステートフォルダ"
+
+msgid "RetroDS can't save in this folder: choose another"
+msgstr "RetroDS はこのフォルダにセーブできません: 別のフォルダを選んでください"
+
+msgid "RetroDS logo"
+msgstr "RetroDS のロゴ"
+
+msgid "RetroDS logo size"
+msgstr "RetroDS のロゴの大きさ"
+
+msgid "RetroDS's own logo over the art. Large: as without SteamGridDB."
+msgstr "アートの上の RetroDS のロゴ。大: SteamGridDB なしと同じ。"
+
+msgid "Rotation: Automatic"
+msgstr "回転: 自動"
+
+msgid "Save"
+msgstr "セーブ"
+
+msgid "Save (A)"
+msgstr "セーブ (A)"
+
+msgid "Save clip"
+msgstr "クリップを保存"
+
+msgid "Save here to come back to this moment"
+msgstr "ここにセーブしてこの瞬間に戻れます"
+
+msgid "Save over Slot %d?"
+msgstr "スロット %d に上書き?"
+
+msgid "Save state"
+msgstr "ステートをセーブ"
+
+msgid "Save state %d"
+msgstr "ステート %d をセーブ"
+
+msgid "Save states"
+msgstr "セーブステート"
+
+msgid "Save states: RetroDS's own"
+msgstr "ステート: RetroDS 独自"
+
+msgid "Save states: Shared with RetroArch"
+msgstr "ステート: RetroArch と共有"
+
+msgid "Save to Slot %d"
+msgstr "スロット %d にセーブ"
+
+msgid "Save-state picture"
+msgstr "セーブステートの画像"
+
+msgid "Saved for all games: this game keeps its own value"
+msgstr "すべてのゲームに保存: このゲームは個別の値のまま"
+
+msgid "Saving %s..."
+msgstr "%s を保存中..."
+
+msgid "Saving, shader, overlays"
+msgstr "セーブ、シェーダー、オーバーレイ"
+
+msgid "Scanlines on/off"
+msgstr "スキャンライン オン/オフ"
+
+msgid "Screenshot"
+msgstr "スクリーンショット"
+
+msgid "Search"
+msgstr "検索"
+
+msgid "Search SteamGridDB"
+msgstr "SteamGridDB を検索"
+
+msgid "Search SteamGridDB..."
+msgstr "SteamGridDB を検索..."
+
+msgid "Search: %s"
+msgstr "検索: %s"
+
+msgid "Searching..."
+msgstr "検索中..."
+
+msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
+msgstr "Select か Start を単独で押すとゲームに届きます。L3 はメニューを開きます。"
+
+msgid "Set"
+msgstr "設定済み"
+
+msgid "Set by steamgriddb_key in retrods.cfg."
+msgstr "retrods.cfg の steamgriddb_key で設定済み。"
+
+msgid "Set to max"
+msgstr "最大にする"
+
+msgid "Share (Y)"
+msgstr "共有 (Y)"
+
+msgid "Sign in"
+msgstr "サインイン"
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
+msgstr "retroachievements.org のアカウントでサインインしてください。RetroDS はパスワードではなくサインイン用のトークンだけを保存します。"
+
+msgid "Slot %d"
+msgstr "スロット %d"
+
+msgid "Slots 0-9 and the state saved on quit are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."
+msgstr "スロット 0-9 と終了時のステートは RetroArch のものになりました。RetroDS のステートは元に戻すときのためにそのフォルダに残ります。"
+
+msgid "Slots 0-9 and the state saved on quit are now shared with RetroArch, in %s."
+msgstr "スロット 0-9 と終了時のステートを RetroArch と共有しました (%s)。"
+
+msgid "Slots 0-9 and the state saved on quit are RetroArch's (its SNES core set to bsnes): %s."
+msgstr "スロット 0-9 と終了時のステートは RetroArch のものです (SNES コアは bsnes): %s。"
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own again. The states saved in RetroArch's folder stay there."
+msgstr "スロット 0-9 と終了時のステートは RetroDS のものに戻りました。RetroArch のフォルダのステートはそのまま残ります。"
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own. Shared, they're RetroArch's: %s."
+msgstr "スロット 0-9 と終了時のステートは RetroDS のものです。共有すると RetroArch のものに: %s。"
+
+msgid "Slots 0-9 and the state saved on quit are RetroDS's own. To share them, choose RetroArch's state folder."
+msgstr "スロット 0-9 と終了時のステートは RetroDS のものです。共有するには RetroArch のステートフォルダを選んでください。"
+
+msgid "Small"
+msgstr "小"
+
+msgid "Smaller"
+msgstr "特小"
+
+msgid "Smoother video, one frame more input delay."
+msgstr "映像がなめらかに、入力遅延が 1 フレーム増えます。"
+
+msgid "So what passes from one screen to the other lines up. Automatic: the device's, if known."
+msgstr "画面をまたぐものの位置を合わせます。自動: 本体の値 (わかる場合)。"
+
+msgid "Speed and Sound"
+msgstr "速度とサウンド"
+
+msgid "Starting a game picks up where you closed it (Save on quit off: from your newest slot)."
+msgstr "ゲームを開始すると閉じたところから続きます (終了時にセーブ がオフなら最新のスロットから)。"
+
+msgid "SteamGridDB API key"
+msgstr "SteamGridDB の API キー"
+
+msgid "SteamGridDB art"
+msgstr "SteamGridDB のアート"
+
+msgid "SteamGridDB art is off"
+msgstr "SteamGridDB のアートはオフです"
+
+msgid "SteamGridDB asks RetroDS to slow down: try again in a while."
+msgstr "SteamGridDB が RetroDS に間隔を空けるよう求めています: しばらくしてから試してください。"
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
+msgstr "SteamGridDB が API キーを受け付けませんでした: 設定 > アプリの外観 で確認してください。"
+
+msgid "SteamGridDB didn't answer."
+msgstr "SteamGridDB から応答がありません。"
+
+msgid "SteamGridDB key"
+msgstr "SteamGridDB キー"
+
+msgid "SteamGridDB's answer couldn't be read."
+msgstr "SteamGridDB の応答を読めませんでした。"
+
+msgid "SteamGridDB: %s"
+msgstr "SteamGridDB: %s"
+
+msgid "Submit a bug report"
+msgstr "バグ報告を送信"
+
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgstr "スーパーファミコンのゲームは ROMs/snes に、プレイステーションのディスク (.cue と .bin) は ROMs/psx に、BIOS (scph5501.bin) は RetroDS/bios に。セーブデータは標準形式です: カートリッジやメモリーカードとの間でコピーできます。"
+
+msgid "Super Nintendo games only: PlayStation games use L2 and R2"
+msgstr "スーパーファミコンのゲームのみ: プレイステーションのゲームは L2 と R2 を使います"
+
+msgid "Take screenshot"
+msgstr "スクリーンショットを撮る"
+
+msgid "That isn't an API key: it's letters and digits, from steamgriddb.com."
+msgstr "API キーではありません: steamgriddb.com の英数字のキーです。"
+
+msgid "The bezel's colors and logo, for this game or all games"
+msgstr "ベゼルの色とロゴ、このゲームかすべてのゲーム"
+
+msgid "The download was damaged%s. Try again."
+msgstr "ダウンロードが壊れていました%s。もう一度試してください。"
+
+msgid "The download was incomplete%s. Try again."
+msgstr "ダウンロードが不完全でした%s。もう一度試してください。"
+
+msgid "The game list"
+msgstr "ゲーム一覧"
+
+msgid "The game's logo bobs gently over the art on the top screen."
+msgstr "上画面のアートの上でゲームロゴがゆっくり揺れます。"
+
+msgid "The game's name, as SteamGridDB knows it."
+msgstr "SteamGridDB での ゲームの名前。"
+
+msgid "The game's own logo"
+msgstr "ゲーム自身のロゴ"
+
+msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other."
+msgstr "対応ゲーム タブのゲームには、ゲームから描いた専用の 2 画面目があります。ほかのゲームは 1 画面で遊び、もう一方にロゴを表示します。"
+
+msgid "the hero"
+msgstr "ヒーロー"
+
+msgid "the logo"
+msgstr "ロゴ"
+
+msgid "The menu"
+msgstr "メニュー"
+
+msgid "The menus' color for what's selected."
+msgstr "選択中のものを示すメニューの色。"
+
+msgid "The picture from SteamGridDB can't be read."
+msgstr "SteamGridDB の画像を読めません。"
+
+msgid "The picture of where you left off, in the corner of the art."
+msgstr "前回やめた場所の画像を、アートの隅に。"
+
+msgid "The search didn't work."
+msgstr "検索がうまくいきませんでした。"
+
+msgid "The second screen"
+msgstr "2 画面目"
+
+msgid "The shader is off"
+msgstr "シェーダーはオフです"
+
+msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max."
+msgstr "ほかのエミュレータと同様に、システムが速度を決めます。ゲームがカクつく、または音が途切れる場合は「最大にする」を試してください。"
+
+msgid "Theme, color, menus, art"
+msgstr "テーマ、色、メニュー、アート"
+
+msgid "There isn't enough storage free to install the update."
+msgstr "アップデートをインストールする空き容量が足りません。"
+
+msgid "This game has its own value. X or tap Game: use the all-games value"
+msgstr "このゲームは個別の値です。X かゲームをタップ: すべてのゲームの値を使う"
+
+msgid "To list every game: Help (SELECT) > Supported Games."
+msgstr "すべてのゲームを表示: ヘルプ (SELECT) > 対応ゲーム。"
+
+msgid "Today, %s%s"
+msgstr "今日、%s%s"
+
+msgid "Top center"
+msgstr "上中央"
+
+msgid "Top left"
+msgstr "左上"
+
+msgid "Top right"
+msgstr "右上"
+
+msgid "Top screen art"
+msgstr "上画面のアート"
+
+msgid "Type the name, then Enter (Escape to cancel)."
+msgstr "名前を入力して Enter (Escape でキャンセル)。"
+
+msgid "Undo load"
+msgstr "ロードを取り消す"
+
+msgid "Undo save"
+msgstr "セーブを取り消す"
+
+msgid "Use this folder"
+msgstr "このフォルダを使う"
+
+msgid "Username"
+msgstr "ユーザー名"
+
+msgid "Video clips are off"
+msgstr "ビデオクリップはオフです"
+
+msgid "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it."
+msgstr "RetroDS のロゴの位置。両方のロゴが右上なら、ゲームのロゴはその下に。"
+
+msgid "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture."
+msgstr "ゲームロゴの位置。RetroDS のロゴとセーブステートの画像を避けます。"
+
+msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
+msgstr "X: リストかグリッド。Y: ゲームのアート (SteamGridDB オン時)。R2: 下のボタン、L2 で戻る。START: 設定。SELECT: このヘルプ。"
+
+msgid "Y"
+msgstr "Y"
+
+msgid "Your games and saves"
+msgstr "ゲームとセーブデータ"
+
+msgid "Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared."
+msgstr "あなた自身のキー、steamgriddb.com: Preferences > API から。この本体に保存され、共有されません。"
+
+msgid "Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
+msgstr "あなた自身のキー、steamgriddb.com: Preferences > API から。RetroDS はこの本体に保存します。空にすると削除します。"
+
+msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
+msgstr "overlays フォルダにあなたの PNG を。PNG のない画面には、初期色の生成されたベゼルが付きます。"
+
+msgid "Baby Mario's crying"
+msgstr "ベビィマリオの泣き声"
+
+msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
+msgstr "2画面目のページの背景：ゲームの木枠の黒板、または黒。"
+
+msgid "Chalkboard"
+msgstr "黒板"
+
+msgid "Countdown beeps"
+msgstr "カウントダウンの音"
+
+msgid "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps."
+msgstr "オフ：泡の中のベビィマリオが泣きません。カウントダウンの音は鳴ります。"
+
+msgid "Off: no beep as the star countdown drops."
+msgstr "オフ：スターのカウントダウンが減るときの音が鳴りません。"
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
+msgstr "ワールドマップではタップできるコース一覧（ゲームのカーソルがそこへ移動）、各コースのベスト記録、残り人数とアイテム。コース中はポーズ画面の集計、タマゴ、カウントダウン、タップして使えるアイテム。"
+
+# Added Dec 7, 2026 (update checks on every open), machine translation
+
+msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
+msgstr "自動チェックがオンの場合、RetroDS はゲームリストを開くたびに新しいバージョンを確認し、ダウンロードする前に確認を求めます。更新は github.com/iosue-iulianus/retro-ds のリリースから取得します。"
+
+msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "問題が見つかったら、GitHubで報告してください：github.com/iosue-iulianus/retro-ds/issues"

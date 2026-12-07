@@ -11,6 +11,7 @@
 #include "profiles.h"
 #include "smmap.h"
 #include "smw.h"
+#include "yi.h"
 #include "ui.h"
 #include <SDL.h>
 #include <stdbool.h>
@@ -80,6 +81,7 @@ uint32_t alt_keys(uint32_t keys); /* the game's keys, X taken for the map */
 extern bool sot;      /* the game is Symphony of the Night */
 void sot_open(const char* rom);
 void sot_free(void);
+void sot_restart(void); /* Restart Game: the logo, the map page */
 void sot_textures(void);
 void sot_tick(void);
 bool sot_map_shown(void); /* the map is up (else the logo, SOTN-1) */
@@ -106,6 +108,26 @@ uint32_t mw_keys(uint32_t keys);  /* SMW-11: Select held back while the item fal
 void mw_draw_over_game(int s);    /* SMW-11: the item over the game's picture's top */
 void mw_state_block(Blob* b);
 void mw_state_restore(const uint8_t* d, uint32_t n);
+
+/* ---- Yoshi's Island (game_yi.c; src/yi.c, YI-1 to 11) */
+extern bool yiOn;
+void yi_open(const char* rom);
+void yi_close(void);
+void yi_textures(void);
+void yi_tick(void);
+void yi_settings_changed(void);
+void yi_cheat_codes(Emu* e); /* YI-18: the sounds turned off, as codes for the core (after the player's cheats) */
+void game_cheats_apply(void); /* (game.c) the player's cheats and a game's own codes, again */
+bool yi_shown(void);  /* a page is up (else the logo, YI-1) */
+void draw_yi(int s);
+int yi_touch(const Pointer* p);
+bool yi_pause_cover(void); /* YI-12: the game screen shows only the pause screen's title */
+bool yi_map_cover_on(void);  /* YI-14: the game screen's map without its panel */
+void yi_before_frame(uint32_t keys); /* YI-7: the game's state for the panels run, just before a frame */
+uint32_t yi_keys(uint32_t keys);     /* YI-15: START's A for the game */
+void yi_draw_map_cover(int s, SDL_Rect img);
+void yi_state_block(Blob* b);
+void yi_state_restore(const uint8_t* d, uint32_t n);
 
 /* ---- Final Fantasy VI (game_ff6.c; src/ff6.c, FF6-2 to 5) */
 extern bool f6;       /* the game is Final Fantasy VI */

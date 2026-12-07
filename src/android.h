@@ -46,12 +46,13 @@ bool android_pick_folder(void);
 /* 1: a folder was picked (its path in out), -1: cancelled, 0: no answer yet. */
 int android_take_picked_folder(char* out, size_t size);
 
-/* RetroAchievements: an HTTP request through Java (Http.java), from any
- * thread. post NULL: GET. outPath: download to that file (body unused).
- * Returns the HTTP status, or -1 if there was no answer; *body is
- * malloc'd and 0-terminated. */
-int android_http(const char* url, const char* contentType, const char* post, const char* userAgent, const char* outPath,
-                 char** body, size_t* len);
+/* An HTTP request through Java (Http.java), from any thread
+ * (RetroAchievements, updates, SteamGridDB). post NULL: GET. headers: NULL
+ * or "Name: value" lines, each ending in a newline (never logged). outPath:
+ * download to that file (body unused). Returns the HTTP status, or -1 if
+ * there was no answer; *body is malloc'd and 0-terminated. */
+int android_http(const char* url, const char* contentType, const char* post, const char* userAgent, const char* headers,
+                 const char* outPath, char** body, size_t* len);
 /* Updates: stops (true) a download to a file, or lets the next one run. */
 void android_http_cancel(bool on);
 /* Tells Android's media store about a picture or video just written (any
@@ -75,6 +76,12 @@ int android_take_install_result(char* msg, size_t size);
  * answer comes later: 1 entered (user, password), -1 cancelled, 0 none yet. */
 bool android_ra_dialog(const char* user);
 int android_take_ra_credentials(char* user, size_t userSize, char* pass, size_t passSize);
+/* A dialog for a line of text (SteamGridDB's API key, its search): false
+ * if it couldn't open. secret: shown as dots, nothing suggested. The
+ * answer for that id comes later: 1 entered (out), -1 cancelled, 0 none
+ * yet. */
+bool android_text_dialog(int id, const char* title, const char* message, const char* hint, const char* text, bool secret);
+int android_take_text(int id, char* out, size_t size);
 
 /* Performance hint (Android 13+): on the game thread, once; then each
  * frame's work time (excluding the wait for the next frame). */

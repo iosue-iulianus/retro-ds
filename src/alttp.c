@@ -797,7 +797,7 @@ const WriteRange* alttp_write_ranges(int* n) {
 
 int alttp_select(const Alttp* a, const uint8_t* wram, int item, Write* out, int max) {
 	(void) wram;
-	if (item < 1 || item > 20 || max < 12 || !alttp_playing(a)) return 0;
+	if (item < 1 || item > 20 || max < 14 || !alttp_playing(a)) return 0;
 	/* when the game itself would let START open its screen */
 	if (r8(a, R_MENU_CUSTOM) | r8(a, R_IMMOBILE) | r8(a, R_BLOCK_MENU)) return 0;
 	if (!selectable(a, item)) return 0;

@@ -4,7 +4,8 @@
  *   emu.c      the libretro cores (bsnes, SwanStation); system.c per console
  *   library.c  game list (rescans the ROM folders every time it opens)
  *   game.c     play session, pause menu, auto save/resume; the second
- *              screens in game_sm.c, game_alttp.c, game_sotn.c
+ *              screens in game_sm.c, game_alttp.c, game_smw.c,
+ *              game_sotn.c
  *   profiles.c per game; mapcap.c capture on a hidden copy (no game uses it)
  *   ui.c       windows, screens, touch/buttons, drawing
  */

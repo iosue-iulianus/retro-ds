@@ -557,7 +557,15 @@ The Linux updater (`src/update.c`, v1.3.2) runs on Android too
 sha256.c are in CMakeLists):
 
 - **Check:** the same GitHub call (`releases/latest`, stable only), taking
-  the `-android.apk` asset (`ASSET_END`) with its `digest`. `http_get` on
+  the `-android-update.apk` asset with its `digest`, or the `-android.apk`
+  when a release has no update file (`pick_asset`; name, URL, digest and
+  size always from the same asset). The two are the same APK, uploaded
+  twice (CLAUDE.md, "Releasing"): the update file is there so GitHub's
+  download counts tell updates from new installs (issue #35, Dec 6, 2026;
+  versions up to 1.1.1 match `-android.apk` and keep taking the plain
+  one). Tested on the desktop against `tools/update_mock.py --apk APP
+  --update-asset` with `RETRODS_UPDATE_ASSET=android` (docs/TESTING.md,
+  "Updates"). `http_get` on
   Android (http.c) goes through `android_http` / Http.java; a download is
   written as `.part` (the progress bar) and stopped with
   `android_http_cancel()` (Http.cancelDownloads, checked per 64 KB).

@@ -1,0 +1,36 @@
+name: A game for the second screen
+description: A game you'd like RetroDS to give a second screen.
+labels: ["game request"]
+body:
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: Chrono Trigger
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Super Nintendo
+        - PlayStation
+        - Another system
+    validations:
+      required: true
+  - type: textarea
+    id: screen
+    attributes:
+      label: What the second screen could show
+      description: The game's own screens you'd want at a glance (a map, the party, items), and anything you'd do there by touch.
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - Retroid Pocket Duo
+        - AYN Thor
+        - Another device

@@ -1,5 +1,6 @@
 #include "logo.h"
 #include "sotn.h"
+#include "yi.h"
 #include "emu.h"
 #include "profiles.h"
 #ifdef __ANDROID__
@@ -211,6 +212,17 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 		bool ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
 		free(rgba);
 		fprintf(stderr, "logo: %s %dx%d from the disc -> %s\n", gameCode, w, h, ok ? outPng : "not made");
+		return ok;
+	}
+	if (yi_is(gameCode)) {
+		/* YI-13: what the title's day and night pictures share */
+		int w = 0, h = 0;
+		uint8_t* rgba = yi_title_logo(romPath, &w, &h, &cancelAll);
+		char tmp[1100];
+		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
+		bool ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
+		free(rgba);
+		fprintf(stderr, "logo: %s %dx%d from the title's day and night -> %s\n", gameCode, w, h, ok ? outPng : "not made");
 		return ok;
 	}
 	const MapProfile* p = profile_find(gameCode);

@@ -9,7 +9,7 @@ kyannon/gba-ds (GBA DS), now a libretro frontend for Super Nintendo
 both 120 Hz OLED, Qualcomm Q-7790, 8 GB RAM. The game runs on the bottom
 screen; the top screen shows a second screen RetroDS draws itself from the
 game's cartridge or disc and its memory (Super Metroid, A Link to the
-Past, Symphony of the Night), or the game's logo.
+Past, Super Mario World, Symphony of the Night), or the game's logo.
 
 The owner (Joshua) decides what gets built and tests on the device.
 Nothing counts as working until it has run on the Duo.
@@ -53,12 +53,17 @@ logo from the disc, and the game's own menu moved onto the second screen
 and widened, worked with the game's buttons (no memory writes). v1.0.0,
 the first public release, on Nov 25, 2026, then v1.0.1 (PRs #7 and #8:
 the game list's supported-games filter, lists past 256 games);
-`CHANGELOG.md` has the detail. **Next: Final Fantasy VI** (this branch, `ff6`:
-`docs/games/final-fantasy-vi.md`; waiting for the owner's Duo test). Second screens stay
+then v1.0.2 (Nov 28), v1.1.0 (Dec 3, 2026: Super Mario World, video
+clips, RetroAchievements on both systems, casual only), v1.1.1 (Dec 4:
+SotN's crash on a fresh start, #29) and v1.2.0 (Dec 7: Yoshi's Island,
+the glass menus and pause menu, SteamGridDB art); `CHANGELOG.md` has the
+detail.
+**Next: Final Fantasy VI** (this branch, `ff6`:
+`docs/games/final-fantasy-vi.md`; for v1.3). Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
 ALTTP-17, retired).
-**Super Mario World** (branch `smw`, `docs/games/super-mario-world.md`,
-the handoff beside the repo, `handoff-smw.md`; for v1.1): New Super Mario
+**Super Mario World** (PR #30, in v1.1.0; `docs/games/super-mario-world.md`,
+the handoff beside the repo, `handoff-smw.md`): New Super Mario
 Bros.' lower screen in the game's own pieces (`src/smw.c`, `game_smw.c`),
 tried on the Duo through Dec 2, 2026: the collection page (the totals, a
 panel for each world laid out as its paths, branches on rows of their own
@@ -73,8 +78,25 @@ the game's memory; two hand tables (`USA_REGIONS`, `USA_PATHS`), checked
 against the ROM's exits walk; `check-games.sh --smw`. Retired: the reserve
 tap, boss hits, Yoshi's mouth (SMW-9, 19, 18).
 Parked: the 120 Hz map judder (the bottom screen's present
-blocks 6 to 8 ms at 120 Hz). Super Metroid's, A Link to the Past's and
-Final Fantasy VI's checks run with `scripts/check-games.sh` (Symphony of the Night's: #15).
+blocks 6 to 8 ms at 120 Hz). `scripts/check-games.sh` checks Super
+Metroid's, A Link to the Past's, Super Mario World's, Yoshi's Island's
+and Final Fantasy VI's second screens and RetroAchievements (Symphony of the Night's second
+screen: #15); `--core` picks the bsnes to run them with.
+**Super Mario World 2: Yoshi's Island** (USA 1.0, branch `yoshis-island`,
+Dec 6 to 7, 2026; `docs/games/yoshis-island.md`, YI-1 to 22): a Super FX
+game, so bsnes's patch hands out the chip's battery RAM as the save (it
+gave none). The second screen is put together from the game's own
+pictures taken on a hidden core copy (YI-7: the glyph sheet once per ROM,
+the player's world panels from a state of the game), `src/yi.c` and
+`game_yi.c`: the overworld page (the world panel to tap, each level's
+best run, RetroDS's own record beside the save, the items), the level
+page (the pause screen's tally live), the game screen's panel covered by
+the logo on the scroll, the game's wipes and fades carried onto the top
+screen (the boss's from its HDMA window table), the Toadies carrying Baby
+Mario up across both screens. Taps press the game's buttons (the D-pad
+walks its cursor, its tabs change world): nothing is written to it. The
+crying and beeps settings are cheat codes (YI-18), and bsnes's cheats had
+a bug fixed in its patch (a code kept lost its undo).
 Much of `src/` is
 GBA DS's (the game list, menus, settings, Android glue); upstream's session
 notes, with the detail on every inherited subsystem, are
@@ -154,7 +176,8 @@ design is in `docs/custom-assets.md`.
    (`SLUS-00067`, `disc.c`).
 4. **Second screens (updated Nov 25, 2026):** drawn natively from the
    game's ROM and RAM where that's best (Super Metroid's map and SAMUS
-   page, A Link to the Past's items and dungeon maps), assembled from the
+   page, A Link to the Past's items and dungeon maps, Super Mario World's
+   pages), assembled from the
    live game's own pictures (A Link to the Past's overworld), the game's
    own drawing read from video memory (Symphony of the Night's map), the
    game's own screen moved over (Symphony of the Night's menu), the logo.
@@ -166,7 +189,10 @@ design is in `docs/custom-assets.md`.
    `retrods_hide` (`emu_hide`), which leaves layer 3 out of the picture's
    first lines and one sprite at a place, for Super Mario World's status
    bar when the player hides it (SMW-21; hidden by default since Dec 3,
-   2026, the owner's call; the game itself untouched).
+   2026, the owner's call; the game itself untouched). And a fix (Dec 7,
+   2026): bsnes's `Interface::cheats` lost a kept code's undo and
+   on-state each time a code was added, so cleared cheats stayed in the
+   game; the patch carries both over.
 5. **Framebuffer size is a runtime value:** 256x224 normally, 512 wide in
    hi-res, 239 lines with overscan. Nothing new may assume a fixed size
    (`GBA_W` / `GBA_H` are being retired).
@@ -181,6 +207,8 @@ parts dark; dungeon maps drawn or captured), **3. Chrono Trigger**
 (status screen), then **Final Fantasy IV, V, VI** (party / status
 screens, as the FF Advance profiles do). On the PlayStation, **Symphony
 of the Night** (shipped in v1.0.0, `docs/games/symphony-of-the-night.md`).
+**Super Mario World** shipped in v1.1.0 (`docs/games/super-mario-world.md`);
+**Yoshi's Island** is next (`docs/games/yoshis-island.md`).
 GBA DS's pages for the GBA versions of ALttP and FF
 IV/V/VI, and its general rules (GEN-1 and on, the rule format), are kept in
 `docs/reference/gba/` as references; other GBA games' pages are in git
@@ -341,6 +369,51 @@ Device details:
 - Debug logging (`RETRODS_DEBUG`) can't be switched on at runtime on
   Android; the log has the 5-second frame lines and touch lines.
 
+## Releasing (the owner releases; sessions prepare)
+
+There is no release workflow: a release is made by hand.
+
+1. **The release commit** on the branch going into `retrods`: `VERSION`
+   bumped and `CHANGELOG.md`'s Unreleased dated (only there, not before).
+   The pull request merges into `retrods`, whose push runs CI.
+2. **The APK** is that push's Android run (the release-signed build).
+3. **Upload it twice** to a normal release (not a pre-release: GitHub's
+   `releases/latest`, which the updater reads, skips those), once as each
+   name. The `-update.apk` is a copy, so its checksum is the same:
+
+   ```sh
+   cp retrods-vX.Y.Z-android.apk retrods-vX.Y.Z-android-update.apk
+   gh release create vX.Y.Z -R iosue-iulianus/retro-ds --title vX.Y.Z \
+     -F release-notes-vX.Y.Z.md retrods-vX.Y.Z-android.apk retrods-vX.Y.Z-android-update.apk
+   ```
+
+   (or `gh release upload vX.Y.Z` with both files, for a release already
+   made). Players download the plain APK from the Releases page; the in-app
+   updater takes the `-update.apk` (from the version after 1.1.1), so
+   GitHub's download counts tell new installs from updates (issue #35).
+   Versions up to 1.1.1 take the plain one. A release without the update
+   file still updates (the updater falls back to the plain APK), but its
+   counts mix again.
+4. **The release notes** (kept beside the repo as
+   `../release-notes-vX.Y.Z.md`): the app's update dialog shows them as
+   What's new, up to the first `## Install`, `## Checksums` or `## Known`
+   heading, and doesn't scroll, so keep that part to about 8 short lines.
+   The template:
+
+   ```md
+   - **...:** what's new, in a player's words.
+
+   ## Install
+
+   Download `retrods-vX.Y.Z-android.apk` below and open it on the handheld; it installs over the last version, keeping your saves and settings. New to RetroDS? See the [README](https://github.com/iosue-iulianus/retro-ds#readme).
+
+   `retrods-vX.Y.Z-android-update.apk` is the same file, for the app's own updater.
+
+   ## Checksums
+
+   SHA-256 of the APK (both files): `...`
+   ```
+
 ## Testing without the device
 
 - The harness (`build/host/retrods-harness CORE ROM OUTDIR SCRIPT`, commands
@@ -386,7 +459,11 @@ Device details:
   --input-script=SCRIPT [ROM]` (script lines `TICK BUTTONS`, buttons `A B X
   Y START SELECT HOME L R L2 R2 L3`, `HOME+R` save state, `HOME+L` load,
   `L2` held rewinds; `TICK SHOT:file.bmp`, `TICK TAP:x,y` as fractions of
-  the window, `TICK QUIT`). **Always pass `--save_dir` in a scratch folder:**
+  the window, `TICK TEXT:words_with_underscores` typed and Enter, `TICK
+  QUIT`; `TICK -` lets go of every button, so a button pressed twice needs
+  one between). SteamGridDB on the desktop: `--steamgriddb=1` and a key in
+  `<state_dir>/steamgriddb/key.cfg` (`key = ...`, mode 600; never commit
+  it). **Always pass `--save_dir` in a scratch folder:**
   by default battery saves go beside the ROM, and a test once created a
   save file in the owner's ROM folder.
 - Verify visual changes by rendering screenshots and looking at them before
@@ -432,6 +509,17 @@ Device details:
   drivers wait), made on a thread of their own, the seen record's pieces
   compressed on another ahead of its saves, the minute's
   save copied on the game's thread and written on another.
+- `smw.c` / `smw.h`: Super Mario World's second screen from the ROM and
+  the game's memory (the collection page with each world's paths, the
+  level page, the item falling into the game); `game_smw.c`'s show it in
+  a play session, with its settings on the pause menu's This game page.
+- `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
+  battery save read, the hidden copy's runs (the glyph sheet, the
+  player's panels, the logo), the pages put together from the game's own
+  pictures, the map cover, the wipe profile; `game_yi.c` runs them in a
+  play session (a worker thread for the runs, the top screen's modes:
+  page, wipe, window mask, the Toadies, the logo; the cover over the game
+  screen; taps as the game's buttons; YI-18's cheat codes).
 - `sotn.c` / `sotn.h`: Symphony of the Night's second screen, read from
   the game's RAM and video memory (SwanStation's patch): the castle map
   and its cursor, the ROOMS count, the logo from the disc, and
@@ -454,8 +542,11 @@ Device details:
   code (CRC32). Super Metroid and A Link to the Past; Symphony of the
   Night has no profile (`sotn_is` in `sotn.c`).
 - `game.c`: a play session (input, the second screen, pause menu; the
-  three drawn second screens in `game_sm.c`, `game_alttp.c` and
-  `game_sotn.c`, what they share with it in `game_screens.h`). The
+  five drawn second screens in `game_sm.c`, `game_alttp.c`,
+  `game_smw.c`, `game_yi.c` and `game_sotn.c`, what they share with it in
+  `game_screens.h`; the pause menu's Game page in two layouts,
+  `pause_menu` states or compact, `pause_geom`, each slot's picture
+  `<state>.png`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x
   `picH` (256 x 224 or 239). The second screen is an SNES-sized picture
   (`SNES_W` x `SNES_H`).
@@ -478,7 +569,41 @@ Device details:
   The log's `clips:` line every 300 frames gives its cost.
 - `library.c`, `ui.c`, `config.c`, `paths.c`, `patch.c`: the game
   list, drawing, settings, folders and patches, inherited
-  from GBA DS and mostly system-agnostic.
+  from GBA DS and mostly system-agnostic. Buttons (`ui_key`) are glass
+  since Dec 7, 2026 (the owner: the bevelled keys looked dated): a
+  capsule, or a card with round corners when tall (`ui_key_radius`),
+  each look and size made as a picture once (`key_glass`); the selected
+  one's glow breathes (`key_glow`). Lists draw no key per row: the rows'
+  text, `ui_group_line` between them, a key for the selected one (the
+  owner's choice of four mockups, `../ui-mockups/list-styles.png`). The game list's buttons are a dock
+  at the bottom (`dockSel`: R2, or Down from the last row; L2 back): round
+  theme and view buttons, and one pill as the top screen's hints, SELECT
+  Help, START Settings (`dock_pill`); Help has General and Supported Games
+  tabs (`draw_help`). Panels are solid; a plain key on one is `KEY_FLAT`
+  (no rim). Three of the menus' icons are pictures (`assets/icons/`, the owner's,
+  embedded by `tools/embed_icons.py`, drawn in any colour by `ui_icon`);
+  the rest are drawn from rectangles (`draw_tab_icon`).
+- `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
+  game list's hero art and logos from steamgriddb.com with the player's
+  own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;
+  never in the source, the logs or curl's command line: `http_request`
+  gives curl its headers on stdin). Lookups and downloads on a worker
+  thread, decoding on another; each game's art kept in
+  `<state_dir>/steamgriddb/<CODE>/` with `art.cfg`. The picker (Y on the
+  game list) has Heroes, Logos and Search tabs. `library.c`'s
+  `draw_preview_art` draws the top screen (`steamgriddb_layout` fill or
+  banner, `steamgriddb_logo` left, centre or right, `steamgriddb_brand` RetroDS's
+  logo left or right, `steamgriddb_save` the save-state picture, `steamgriddb_logo_size`; a
+  game's own in `<CODE>/look.cfg`, the picker's Layout tab, laid over by
+  `art_cfg`; art kept as it came when it's small enough, else a hero as
+  JPEG and a logo as PNG; `sgdb_progress` on the picker; `steamgriddb_bounce` the logo's bob;
+  `steamgriddb_brand_size` RetroDS's logo (100: as without the art); the
+  hints as glass pills over the art (`draw_glass_bar`, the art to the
+  screen's bottom); no version number on the top screen;
+  `steamgriddb_tiles` the grid's tiles as the hero (cut to the tile,
+  `tile_hero`) with the logo where `tile_logo_rect` puts it; from one
+  game to the next the hero, logo and picture fade: `art_stash`; a game with no hero
+  keeps the same layout over plain black); off, the top screen is as before.
 
 ## Milestones
 
@@ -498,6 +623,8 @@ Device details:
 - **M4:** Chrono Trigger, then the FF status screens.
 - **The PlayStation (SCOPE.md step 1):** SwanStation and Symphony of the
   Night (PR #6, Nov 25, 2026), then v1.0.0.
+- **v1.1 (PR #30, Dec 3, 2026):** Super Mario World, video clips,
+  RetroAchievements on both systems (casual only).
 - Which screen has the game: `swap`, until the player sets it, follows
   the screens' shapes (the one closer to 4:3 gets the game: the Duo's
   bottom screen). `top_screen` only says which display is physically on

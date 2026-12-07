@@ -4,6 +4,208 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
+## v1.2.0 (December 7, 2026)
+
+**Super Mario World 2: Yoshi's Island (USA, 1.0 and Rev 1)** gets its second screen
+([rules](docs/games/yoshis-island.md)).
+
+- **On the world map:** the game's own level panel, with its tabs, SCORE
+  and a START button, on the touch screen. Tap a level and the game's
+  cursor walks there with the game's own D-pad presses, the map scrolling
+  as it does for yours; tap a world's tab to change worlds. Each level's
+  card shows the run that set its high score (stars, red coins and
+  flowers, as the pause screen counts them); beside it the 100-point
+  progress (n/8), your lives and all 27 items. "Tap!" in the game's chalk
+  letters says the panel is for touching. On the game screen, the panel's
+  place shows the YOSHI'S ISLAND logo on the scroll's paper, rolling up
+  with the scroll when you change worlds.
+- **In a level:** the pause screen's tally, live (stars, red coins,
+  flowers, total points and high score), with your lives, eggs, coins,
+  the countdown and the pause bar's items. Pausing shows the whole pause
+  screen up top and only its PAUSE title on the game screen, with all
+  your items in the game's boxes, the one chosen in its ring.
+- **Tap an item to use it:** in the strip, or any of them while paused.
+  The game pauses if it isn't, its cursor walks to the item with its own
+  LEFT and RIGHT presses, and A uses it, as if you'd done it yourself.
+- **The game's transitions on both screens:** the wipe into a level, the
+  star after a door or pipe, the death wipe and the fades, a boss's
+  diagonal wipe (the game's own shape, line for line), and the Toadies
+  carrying Baby Mario off up across both screens.
+- **This game** in the pause menu: chalkboard or black behind the pages,
+  and switches for Baby Mario's crying and the countdown's beeps (both On
+  at first). Turned off, they work like an optional cheat on the running
+  game; the ROM file and your save are untouched.
+- Everything is drawn from the game's own art. Taps press the game's own
+  buttons, so the second screen never writes to the game's memory.
+- The first time it starts, Yoshi's Island takes a few seconds to prepare
+  its screens from the game itself; meanwhile the second screen writes
+  "Loading . . ." on the chalkboard in the game's own letters.
+- **Help > Supported Games** lists it.
+
+**A new look for the menus and the game list.**
+
+- **Glass buttons and panels** everywhere (the game list, Settings, the
+  menu in a game): glass capsules, the one selected in your color with a
+  soft, slowly breathing glow, instead of beveled keys. Lists (the game
+  list, Settings' pages, the art picker's) have no box round every row:
+  just the rows with a faint line between them, the one selected filled;
+  in a game's menu too (its settings pages, Cheats, Patches, Overlays), on
+  a glass panel over the game. Settings and the other panels are solid
+  glass: a light along the top, a bright rim, a soft shadow. Grey text on
+  a selected (colored) button is white, in either mode, and with the red
+  color, settings' values and the scroll bars are red.
+- **A new pause menu Game page**, in two layouts (Settings > App
+  Appearance > Pause menu, or the pause menu's Screens tab): Compact, with
+  the slot's picture on a card and the rest as lists, or Gallery, with the
+  slots as a strip of pictures and round buttons for the rest. Each save
+  state now keeps a picture of the game as it was saved. Load and saving
+  over a state ask first, as Restart and Close do, the button turning
+  amber and asking what it's about to do ("Load Slot 2?"). The top
+  screen's Paused label is a glass pill.
+- **Help** (SELECT on the game list) replaces Supported Games: a General
+  tab on using RetroDS, and the Supported Games tab, whose switch now says
+  what it does ("Also list single-screen games").
+- **The game list's buttons are a dock at the bottom** (the theme and
+  list or grid buttons, round, and one pill: SELECT Help, START
+  Settings), with no bar behind them: R2 goes to it (on Settings), as
+  does Down from the last row; Left and Right move along it, A presses, L2
+  (or Up, or B) goes back to the game you had selected. The button hints
+  on the top screen are glass pills at the bottom right, and the grey
+  strips are gone from it. The picture of where you left off has rounded
+  corners, like the buttons, and the version number has moved to Settings
+  > System > Updates.
+- **Settings' pages are grouped anew:** In-Game (saving, the shader,
+  overlays), App Appearance (light or dark, the color, the menu hint, game
+  names and the SteamGridDB art), Dual Screens (was Screens), Controls,
+  Speed and Sound (with Video clips at the top). New icons for In-Game (a
+  cartridge), App Appearance (a palette) and System (a gear), in Settings
+  and on the pause menu's tabs. Game names is now Game names (list view).
+- **Rows that do nothing are greyed out** and the selection skips them:
+  Overlay style and Bezel logo with Overlays off, Pattern strength with no
+  shader, Clip frame rate with Video clips off, the SteamGridDB rows with
+  its art off, Rewind and Fast forward in PlayStation games (their games
+  use L2 and R2), Second screen scale in Super Metroid and A Link to the
+  Past. Undo save says so on the menu.
+- **The notes under the menu's settings pages** (what a row does) are
+  glass capsules too, and a long one goes onto two lines instead of
+  running past its box.
+- **Messages in a game:** the start-of-game hint is a glass capsule like
+  the Paused label, and in-game messages ("State saved to slot 3", "Slot 2
+  loaded") are centered at the foot of the screen, fade in and out over a
+  soft shadow, and show the menu's own icon for a save, a load, an undo or
+  a resume. Menu hint off no longer leaves a "Tap or HOME for the menu"
+  message at a game's start; "Resumed from slot 3" still shows.
+- **The time and battery in the menu** are on the bottom screen, under
+  the menu, when the game is on the top screen (they were over the game).
+- **The screenshot and clip card** has its buttons where the face buttons
+  are: Share (Y) opens Android's share sheet, Cancel (B) deletes it, Save
+  (A) keeps it.
+- **New defaults:** the game list starts in the logo grid, and the second
+  screen's scale is Fit.
+
+**Art from SteamGridDB on the game list** (optional, online; #37). Off
+unless you turn it on: turn on SteamGridDB art in Settings > App
+Appearance and enter your own API key from steamgriddb.com (Preferences >
+API), and the top screen shows the game's hero art with its logo, and
+where you left off in the bottom right corner. Each game's art is
+downloaded once and kept.
+
+- **Two layouts** (Top screen art: Fill, the art covering the screen, or
+  Banner, all of it across the top), seven places and five sizes for the
+  game's logo (Game logo position and size, with either layout), two
+  places for RetroDS's, and the picture of where you left off can be
+  hidden: all in Settings > App Appearance, and each game can have its
+  own on the art picker's Layout tab.
+- **Moving through the list,** each game's art fades into the next; while
+  art downloads, the art picker says how far it's got. Y on the game list
+  (or a tap on the art) picks another hero or logo, or searches for the
+  right game when the match is wrong.
+- **In the grid view** each tile is the game's art with its logo where the
+  top screen has it (Game list art tiles: On); with Game list art tiles
+  off, the grid uses SteamGridDB's logos, unless the game's own fits its
+  tile better. The logo on the top screen bobs gently (Game logo bounce);
+  RetroDS's logo is as big as without the art (or Medium, Small, Off); the
+  button hints float over the art as glass pills.
+
+**Saves, cheats and updates.**
+
+- **Super FX and SA-1 games save:** their battery save (Yoshi's Island's,
+  for one) is now kept as a `.srm`, the cartridge's own save memory.
+  Before, their progress was lost when the game closed.
+- **A deleted save stays deleted:** with no `.srm` beside a Super
+  Nintendo game (a new player, or a save removed to start over), the game
+  starts with a blank cartridge. Before, bsnes's own copy of the last save
+  came back.
+- **Cheats turn off again:** with more than one code loaded, switching
+  cheats off left all but the last one in the game until it was started
+  again (a bug in bsnes's cheats, fixed in RetroDS's copy). A cheat with
+  several codes (joined with `+`) now works on the Super Nintendo, and
+  codes in capital letters too.
+- **Auto-load with Save on quit off** starts from the state you saved
+  last, not from an old quit save.
+- **A missing PlayStation BIOS is shown again:** the message about it (and
+  about a game that won't open) appears on the game list, where it had
+  been lost.
+- **The scanlines hotkey** turns on Scanlines (it picked a shader that's
+  gone).
+- **Updates are found sooner:** RetroDS looks for a new version each time
+  the game list opens and when you come back to it, not once a day (at
+  most every ten minutes). A version you put off with Later is offered
+  again the next time RetroDS starts.
+- **The update window's What's new scrolls** (L1 and R1, or drag it) when
+  a release's notes are longer than the window.
+- **The in-app updater downloads its own copy of the APK**
+  (`retrods-vX.Y.Z-android-update.apk`, the same file), so the release's
+  download counts tell new players from updates (#35).
+
+**Smaller fixes** (from a code review, #23 to #26):
+
+- **Symphony of the Night:** the map's position for Alucard is right
+  while a room changes (a position just below zero was read as a very
+  large one); the ROOMS count can't run past its pane; the game's sound
+  starts unpaused in a new session after one closed on the menu page; the
+  disc reader stops at a directory entry too short to be one.
+- **A Link to the Past:** the check before an item switch's writes counts
+  all 14 it can make (it counted 12; safe where it's called, now safe
+  everywhere).
+- **RetroArch save states for PlayStation games** are looked for in
+  RetroArch's SwanStation folder, not bsnes's; on ROCKNIX, a game outside
+  its system folders falls back to the Super Nintendo's, not the GBA's.
+- **A game opened from another app** without a file name is kept as a
+  Super Nintendo game (`game.sfc`), not a GBA one.
+- Super Metroid's map plates: the last one is no longer dropped (unused
+  while its own second screen is on).
+- **Help:** the General tab says where to report a problem (GitHub's
+  issues), and Yoshi's Island's entry on Supported Games mentions the item
+  taps.
+
+**Wording, all through the app,** reviewed: button and row names in
+sentence case (Take screenshot, Close game, Map buttons), Settings' page
+names in title case (In-Game, App Appearance, Dual Screens, Speed and
+Sound), American spelling (center, color), and notes made shorter and
+plainer where they had to fit one line. Text that was out of date is
+fixed: the menu is opened with Back on Android, not HOME; the game list's
+empty-list hint, the note for a game's own setting value, the Light/dark
+mode note, the Android permission screen (screenshots and clips are in
+Pictures/RetroDS). The Quit hotkey is now called Close RetroDS, which is
+what it does. Every translation is up to date again (machine translations,
+in all nine languages), and a few strings that stayed English in every
+language are translated now (the game list's buttons, Game completed, the
+updater's messages, the RetroAchievements sign-in dialog).
+
+## v1.1.1 (December 4, 2026)
+
+A bugfix release.
+
+- **Symphony of the Night crashed when started fresh** (no save or save
+  state to resume from): a few seconds into the PlayStation's start-up.
+  Thanks to the Ayn Thor player who reported it (#29).
+- **Restart Game left Symphony of the Night's map up** on the second
+  screen while the game started again; it shows the logo now, as when
+  the game is opened.
+- **Super Mario World** is on the Supported Games card now (it had its
+  second screen since 1.1.0, but the card didn't list it).
+
 ## v1.1.0 (December 3, 2026)
 
 **Video clips** (Android): Save Clip, on the menu's Game page, keeps the

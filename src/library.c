@@ -18,10 +18,12 @@
 #include "update.h"
 #include "clocks.h"
 #include "game.h"
+#include "sgdb.h"
 
 
 #include <ctype.h>
 #include <dirent.h>
+#include <math.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -650,7 +652,7 @@ static int logoW, logoH;
 static bool logoPixel;
 static uint32_t logoGen;
 
-/* built-in images: our logo, button glyphs, "no save state yet!" */
+/* built-in images: our logo, button glyphs, "No save state yet" */
 static SDL_Texture* brandTex[BRAND_COUNT][2];
 static int brandW[BRAND_COUNT], brandH[BRAND_COUNT];
 
@@ -698,9 +700,14 @@ static void fit_text(char* out, size_t outSize, int font, int capPx, const char*
 	}
 }
 
+static SDL_Surface* thumbSurf;
+SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c */
+static void free_round(void);
 static void free_thumbs(void) {
 	ui_free_image(logoTex);
 	ui_free_image(thumbTex);
+	if (thumbSurf) SDL_FreeSurface(thumbSurf), thumbSurf = NULL;
+	free_round();
 }
 
 static void load_thumbs(Config* cfg, int idx) {
@@ -718,7 +725,7 @@ static void load_thumbs(Config* cfg, int idx) {
 	}
 	SDL_Surface* s = SDL_LoadBMP(gp.thumb);
 	if (s) {
-		for (int v = 0; v < nViews; ++v) thumbTex[v] = SDL_CreateTextureFromSurface(views[v].ren, s);
+		thumbSurf = SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0);
 		SDL_FreeSurface(s);
 	}
 }
@@ -738,56 +745,780 @@ static bool continue_label(const GamePaths* gp, char* out, size_t size) {
 	return true;
 }
 
+/* the picture of where the game carries on from (thumbSurf, the BMP as
+ * RGBA32), drawn with its corners rounded as the buttons' are: a texture
+ * made at the size it's drawn, its corners cut smooth in its alpha */
+static SDL_Texture* thumbRound[2];
+static int roundW, roundH, roundR;
+
+static void free_round(void) {
+	ui_free_image(thumbRound);
+	roundW = roundH = roundR = 0;
+}
+
+/* s's corners cut round (radius rad), smooth, in its alpha */
+static void round_alpha(SDL_Surface* s, int rad) {
+	for (int y = 0; y < s->h; ++y) {
+		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
+		int cy = y < rad ? rad : y >= s->h - rad ? s->h - rad : -1;
+		if (cy < 0) continue;
+		for (int x = 0; x < s->w; ++x) {
+			/* (the distance from the corner's circle, in its corner square) */
+			int cx = x < rad ? rad : x >= s->w - rad ? s->w - rad : -1;
+			if (cx < 0) continue;
+			float dx = x + 0.5f - cx, dy = y + 0.5f - cy;
+			float cover = SDL_clamp(rad - SDL_sqrtf(dx * dx + dy * dy) + 0.5f, 0.f, 1.f);
+			row[x * 4 + 3] = (Uint8) (row[x * 4 + 3] * cover);
+		}
+	}
+}
+
+/* s (RGBA32) scaled to cover w x h and cut to it, centred: a new surface */
+static SDL_Surface* cover_surface(const SDL_Surface* s, int w, int h) {
+	float k = SDL_max((float) w / s->w, (float) h / s->h);
+	int sw = SDL_max(w, (int) ceilf(s->w * k)), sh = SDL_max(h, (int) ceilf(s->h * k));
+	SDL_Surface* big = ui_resample(s, sw, sh);
+	SDL_Surface* o = big ? SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32) : NULL;
+	if (o) {
+		int ox = (sw - w) / 2, oy = (sh - h) / 2;
+		for (int y = 0; y < h; ++y) memcpy((Uint8*) o->pixels + (size_t) y * o->pitch, (Uint8*) big->pixels + (size_t) (y + oy) * big->pitch + (size_t) ox * 4, (size_t) w * 4);
+	}
+	if (big) SDL_FreeSurface(big);
+	return o;
+}
+
+/* draws it in a, its corners of radius rad (with a frame f wide in frame,
+ * when f > 0) */
+static void draw_round_thumb_alpha(int scr, SDL_Rect a, int rad, int f, SDL_Color frame, Uint8 alpha) {
+	if (!thumbSurf) return;
+	if (a.w != roundW || a.h != roundH || rad != roundR) {
+		free_round();
+		SDL_Surface* s = ui_resample(thumbSurf, a.w, a.h);
+		if (!s) return;
+		for (int y = 0; y < a.h; ++y) /* (opaque, then the corners cut) */
+			for (int x = 0; x < a.w; ++x) ((Uint8*) s->pixels)[(size_t) y * s->pitch + x * 4 + 3] = 255;
+		round_alpha(s, rad);
+		if (!ui_load_surface(s, thumbRound, &roundW, &roundH, false)) return;
+		roundR = rad;
+	}
+	if (f > 0) ui_fill_round(scr, (SDL_Rect) { a.x - f, a.y - f, a.w + f * 2, a.h + f * 2 }, frame, rad + f);
+	ui_fill_round(scr, a, (SDL_Color) { 0, 0, 0, alpha }, rad);
+	ui_image_alpha(scr, thumbRound, roundW, roundH, "stretch", &a, alpha);
+}
+
+static void draw_round_thumb(int scr, SDL_Rect a, int rad, int f, SDL_Color frame) {
+	draw_round_thumb_alpha(scr, a, rad, f, frame, 255);
+}
+
+/* ---- SteamGridDB's art on the top screen (issue #37): the game's hero,
+ * its logo over it, the picture of where it carries on from in a corner */
+
+typedef struct {
+	SDL_Texture* tex[2];
+	SDL_Texture* shadow[2];
+	int w, h, sw, sh, pad; /* (the shadow covers pad more of the picture's pixels on each side) */
+	char path[1100];
+	long long mtime;
+	bool loading;
+	int maxW, maxH; /* (the size asked of the loader) */
+} ArtPic;
+static ArtPic heroPic, sgLogoPic, brandShade;
+static int artFor = -2;
+static unsigned artGen;
+static SDL_Texture* fadeTex[2][2]; /* a black ramp: [0] to full, [1] to 60% */
+static SDL_Texture* bgFadeTex[2];  /* to the list's background */
+static SDL_Color bgFadeFor;
+
+static void art_free(ArtPic* p) {
+	ui_free_image(p->tex);
+	ui_free_image(p->shadow);
+	memset(p, 0, sizeof(*p));
+}
+
+static ArtPic heroOld, logoOld, thumbOld;
+static void free_glass(void);
+static void free_art(void) {
+	free_glass();
+	art_free(&heroOld);
+	art_free(&logoOld);
+	art_free(&thumbOld);
+	art_free(&heroPic);
+	art_free(&sgLogoPic);
+	art_free(&brandShade);
+	ui_free_image(fadeTex[0]);
+	ui_free_image(fadeTex[1]);
+	ui_free_image(bgFadeTex);
+	artFor = -2;
+}
+
+/* the shadow of s: its shape in black, blurred, pad pixels round it; made
+ * at a quarter size (drawn stretched, which blurs it more) */
+static SDL_Surface* shadow_of(const SDL_Surface* s, int pad) {
+	const int q = 4;
+	int sw = (s->w + pad * 2 + q - 1) / q, sh = (s->h + pad * 2 + q - 1) / q;
+	float* a = calloc((size_t) sw * sh, sizeof(float));
+	float* b = calloc((size_t) sw * sh, sizeof(float));
+	SDL_Surface* o = a && b ? SDL_CreateRGBSurfaceWithFormat(0, sw, sh, 32, SDL_PIXELFORMAT_RGBA32) : NULL;
+	if (!o) {
+		free(a), free(b);
+		return NULL;
+	}
+	for (int y = 0; y < s->h; ++y) {
+		const Uint8* row = (const Uint8*) s->pixels + (size_t) y * s->pitch;
+		float* dst = a + (size_t) ((y + pad) / q) * sw;
+		for (int x = 0; x < s->w; ++x) dst[(x + pad) / q] += row[x * 4 + 3] / (255.f * q * q);
+	}
+	/* a box blur across, then down, twice */
+	const int k = 2;
+	for (int pass = 0; pass < 2; ++pass) {
+		for (int y = 0; y < sh; ++y)
+			for (int x = 0; x < sw; ++x) {
+				float t = 0;
+				for (int d = -k; d <= k; ++d) t += a[(size_t) y * sw + SDL_clamp(x + d, 0, sw - 1)];
+				b[(size_t) y * sw + x] = t / (2 * k + 1);
+			}
+		for (int y = 0; y < sh; ++y)
+			for (int x = 0; x < sw; ++x) {
+				float t = 0;
+				for (int d = -k; d <= k; ++d) t += b[(size_t) SDL_clamp(y + d, 0, sh - 1) * sw + x];
+				a[(size_t) y * sw + x] = t / (2 * k + 1);
+			}
+	}
+	for (int y = 0; y < sh; ++y) {
+		Uint8* row = (Uint8*) o->pixels + (size_t) y * o->pitch;
+		for (int x = 0; x < sw; ++x) {
+			row[x * 4] = row[x * 4 + 1] = row[x * 4 + 2] = 0;
+			row[x * 4 + 3] = (Uint8) SDL_min(255.f, a[(size_t) y * sw + x] * 1.6f * 255.f);
+		}
+	}
+	free(a), free(b);
+	return o;
+}
+
+/* textures of a decoded picture (taken over), with its shadow if asked */
+static void art_set(ArtPic* p, SDL_Surface* s, bool shadow) {
+	if (shadow) {
+		p->pad = SDL_max(2, s->w / 14);
+		SDL_Surface* sh = shadow_of(s, p->pad);
+		if (sh) ui_load_surface(sh, p->shadow, &p->sw, &p->sh, true);
+	}
+	ui_load_surface(s, p->tex, &p->w, &p->h, true);
+}
+
+/* the picture at path (exists: the file is there), asked of the loader when
+ * it's new or changed, its textures made when it's decoded */
+static void art_pic(ArtPic* p, const char* path, bool exists, int maxW, int maxH) {
+	struct stat st;
+	long long mt = exists && stat(path, &st) == 0 ? (long long) st.st_mtime : 0;
+	if (!exists) {
+		if (p->path[0]) art_free(p);
+		return;
+	}
+	if (!strcmp(p->path, path) && mt == p->mtime) return;
+	art_free(p);
+	snprintf(p->path, sizeof(p->path), "%s", path);
+	p->mtime = mt;
+	p->loading = true;
+	p->maxW = maxW, p->maxH = maxH;
+	sgdb_load(path, maxW, maxH);
+}
+
+static void art_poll(ArtPic* p, bool shadow) {
+	if (!p->loading) return;
+	SDL_Surface* s = sgdb_take(p->path, p->maxW, p->maxH);
+	if (s) {
+		p->loading = false;
+		art_set(p, s, shadow);
+	} else if (sgdb_failed(p->path, p->maxW, p->maxH)) {
+		p->loading = false;
+	}
+}
+
+static bool art_ready(const ArtPic* p) {
+	return p->tex[0] || p->tex[1];
+}
+
+/* the name SteamGridDB is searched for */
+static void art_query(int i, char* q, size_t n) {
+	const MapProfile* prof = profile_find(games[i].code);
+	const System* sys = system_for_path(games[i].path);
+	sgdb_query_name(games[i].name, prof ? prof->title : NULL, sys && sys->id == SYS_SNES, q, n);
+}
+
+/* the selected game's art: asked for if it's never been looked up, loaded
+ * when it's on disk (looked at again whenever sgdb.c has news) */
+static void art_update(int sel) {
+	if (sel != artFor || sgdb_generation() != artGen) {
+		artFor = sel, artGen = sgdb_generation();
+		char q[256], path[1100];
+		art_query(sel, q, sizeof(q));
+		sgdb_want(games[sel].code, q);
+		bool h = sgdb_hero_file(games[sel].code, path, sizeof(path));
+		art_pic(&heroPic, path, h, 0, 0);
+		bool l = sgdb_logo_file(games[sel].code, path, sizeof(path));
+		art_pic(&sgLogoPic, path, l, 0, 0);
+	}
+	art_poll(&heroPic, false);
+	art_poll(&sgLogoPic, true);
+}
+
+/* a ramp from clear at the top to colour c (alpha to top) at the bottom */
+static void fade_make(SDL_Texture* tex[2], SDL_Color c, int top) {
+	ui_free_image(tex);
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, 1, 64, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!s) return;
+	for (int y = 0; y < 64; ++y) {
+		Uint8* p = (Uint8*) s->pixels + (size_t) y * s->pitch;
+		float t = y / 63.f;
+		p[0] = c.r, p[1] = c.g, p[2] = c.b, p[3] = (Uint8) (top * t * t * (3 - 2 * t)); /* (smoothstep) */
+	}
+	int w, h;
+	ui_load_surface(s, tex, &w, &h, true);
+}
+
+static void draw_fade(int scr, SDL_Texture* tex[2], SDL_Rect a, Uint8 alpha) {
+	if (tex[0] || tex[1]) ui_image_alpha(scr, tex, 1, 64, "stretch", &a, alpha);
+}
+
+/* a picture with its shadow under it, in a */
+static void draw_shaded(int scr, const ArtPic* p, SDL_Rect a, int drop, Uint8 alpha) {
+	if (p->shadow[0] || p->shadow[1]) {
+		float k = (float) a.w / p->w;
+		int pad = (int) (p->pad * k + 0.5f);
+		SDL_Rect s = { a.x - pad + drop / 2, a.y - pad + drop, a.w + pad * 2, a.h + pad * 2 };
+		ui_image_alpha(scr, p->shadow, p->sw, p->sh, "stretch", &s, alpha);
+	}
+	ui_image_alpha(scr, p->tex, p->w, p->h, "stretch", &a, alpha);
+}
+
+/* ---- the change from one game's art to the next's: what was shown stays
+ * until the new is ready (a moment at most), then the new fades in over
+ * it (the hero, the picture) or across it (the logo, elsewhere on the
+ * screen); with nothing new to show, the old fades out */
+#define ART_FADE_MS 220
+#define ART_WAIT_MS 400 /* (how long the old stays for a new one still being decoded) */
+static float heroA, logoA, thumbA, heroOldA, logoOldA, thumbOldA;
+static char captionOld[120];
+/* where the shown logo and hero were drawn, kept for the old ones' fade:
+ * the next game's own look (its logo's place and size, Fill or Banner)
+ * isn't the old one's */
+static SDL_Rect logoShownRect, logoOldRect;
+static bool heroShownBanner, heroOldBanner;
+static float noStateOldA; /* (the old game had no save state: its "No save state yet") */
+static bool artShown;      /* the art screen was drawn last */
+static int artShownSel = -1;
+static Uint32 artSwitchAt, artLastTick;
+
+static Uint8 alpha_of(float a) {
+	return (Uint8) SDL_clamp((int) (a * 255.f + 0.5f), 0, 255);
+}
+
+/* (the logo the art screen shows: SteamGridDB's, else the ROM's) */
+static bool rom_logo_shown(void) {
+	return !art_ready(&sgLogoPic) && !sgLogoPic.loading && !sgLogoPic.path[0] && (logoTex[0] || logoTex[1]);
+}
+
+/* the selection moved: what's shown becomes the old layer (before
+ * load_thumbs frees the logo and the picture) */
+static void art_stash(void) {
+	if (art_ready(&heroPic) && heroA > 0.01f) {
+		art_free(&heroOld);
+		heroOld = heroPic, heroOldA = heroA;
+		memset(&heroPic, 0, sizeof(heroPic));
+	}
+	if (logoA > 0.01f && (art_ready(&sgLogoPic) || rom_logo_shown())) {
+		art_free(&logoOld);
+		if (art_ready(&sgLogoPic)) {
+			logoOld = sgLogoPic;
+			memset(&sgLogoPic, 0, sizeof(sgLogoPic));
+		} else {
+			logoOld.tex[0] = logoTex[0], logoOld.tex[1] = logoTex[1];
+			logoOld.w = logoW, logoOld.h = logoH;
+			logoTex[0] = logoTex[1] = NULL;
+		}
+		logoOldA = logoA;
+	}
+	noStateOldA = 0;
+	if (thumbA > 0.01f && !thumbSurf) noStateOldA = thumbA;
+	if (thumbA > 0.01f) {
+		art_free(&thumbOld);
+		if (thumbRound[0] || thumbRound[1]) {
+			thumbOld.tex[0] = thumbRound[0], thumbOld.tex[1] = thumbRound[1];
+			thumbOld.w = roundW, thumbOld.h = roundH;
+			thumbRound[0] = thumbRound[1] = NULL;
+			roundW = roundH = roundR = 0;
+		}
+		thumbOldA = thumbA;
+	}
+	logoOldRect = logoShownRect, heroOldBanner = heroShownBanner;
+	heroA = logoA = thumbA = 0;
+	artFor = -2;
+	artSwitchAt = SDL_GetTicks();
+}
+
+/* the old layer's opacity: gone once the new covers it, faded out when
+ * there's no new one (after a moment's wait for one being decoded) */
+static void fade_old(ArtPic* old, float* oldA, bool newReady, float newA, bool newWaiting, bool across, float step) {
+	if (!art_ready(old) && !(old->tex[0] || old->tex[1])) return;
+	if (newReady && newA >= 1) *oldA = 0;
+	else if (newReady && across) *oldA = SDL_min(*oldA, 1 - newA);
+	else if (!newReady && !newWaiting) *oldA -= step;
+	if (*oldA <= 0) art_free(old), *oldA = 0;
+}
+
+/* the note under the game's logo, if any: a romhack or a modified ROM
+ * (GEN-8), patched by a patch file beside it or not (GEN-9) */
+static void game_note(GameEntry* g, char* line, size_t size) {
+	line[0] = 0;
+	uint32_t crc;
+	int patch = PATCH_NONE;
+	if (!game_crc(g, &crc, &patch)) return;
+	const char* name;
+	const char* from = patch == PATCH_APPLIED ? tr(" (patch)"): "";
+	if (patch == PATCH_PARTIAL) {
+		snprintf(line, size, tr("Patched, but one of its patches was left out"));
+	} else if (patch == PATCH_WRONG_ROM) {
+		snprintf(line, size, tr("Patch not applied: %s is for another ROM"), g->patch);
+	} else if (patch == PATCH_UNREADABLE) {
+		snprintf(line, size, tr("Patch not applied: %s can't be read"), g->patch);
+	} else {
+		switch (profile_dump(g->code, crc, &name)) {
+		case DUMP_MOD_TESTED: snprintf(line, size, tr("Romhack: %s%s"), name, from); break;
+		case DUMP_MOD: snprintf(line, size, tr("Romhack: %s%s, untested"), name, from); break;
+		case DUMP_MODIFIED:
+			if (patch == PATCH_APPLIED) snprintf(line, size, tr("Patched: the second screen may not work"));
+			else snprintf(line, size, tr("Modified ROM: the second screen may not work"));
+			break;
+		default: break;
+		}
+	}
+}
+
+/* The button hints, from x along a line at cy (prompts d tall, their words
+ * cap high): A Play, B Quit, and Y Art while SteamGridDB is on. Returns
+ * where they end (draw false: only measures). */
+static int draw_hints(const Config* cfg, int scr, int x, int cy, bool draw) {
+	float px = ui_px(scr);
+	SDL_Color text = C_TEXT; /* (on the dark glass pill) */
+	int d = px * 10, gy = cy - d / 2, cap = px * 5, wordW = px * 18;
+	static const char* const words[3] = { N_("Play"), N_("Quit"), N_("Art") };
+	int n = sgdb_active(cfg) ? 3 : 2;
+	for (int i = 0; i < n; ++i) {
+		if (i == 2) {
+			/* Y: the art picker (a disc and its letter, as the A and B prompts) */
+			SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
+			if (draw) {
+				ui_fill_round(scr, (SDL_Rect) { x, gy, d, d }, disc, d / 2);
+				ui_font_text(scr, TF_BOLD, x + d / 2, cy, d * 11 / 20, "Y", ui_accent_color(AC_SEL_MID), 0);
+			}
+			x += d + px * 2;
+		} else {
+			int bw = brandH[i ? BRAND_BTN_B : BRAND_BTN_A] ? brandW[i ? BRAND_BTN_B : BRAND_BTN_A] * d / brandH[i ? BRAND_BTN_B : BRAND_BTN_A] : d;
+			if (draw) draw_brand(scr, i ? BRAND_BTN_B : BRAND_BTN_A, x, gy, d);
+			x += bw + px * 2;
+		}
+		/* (a word wider than its slot, as in German, makes the slot wider) */
+		int ww = SDL_max(wordW, ui_label_width(scr, cap, words[i]));
+		if (draw) ui_label(scr, x + ww / 2, cy, cap, words[i], text);
+		x += ww + (i < n - 1 ? (int) (px * 8) : 0);
+	}
+	return x;
+}
+
+/* ---- the glass pills along the bottom of the art screen: dark tinted
+ * glass with a soft light along its top, a thin bright rim and a soft
+ * shadow; made as a picture once per size */
+#define GLASS_CACHE 6
+static struct {
+	SDL_Texture* tex[2];
+	SDL_Texture* shadow[2];
+	int w, h, sw, sh, pad;
+	Uint32 used;
+} glass[GLASS_CACHE];
+
+static void free_glass(void) {
+	for (int i = 0; i < GLASS_CACHE; ++i) {
+		ui_free_image(glass[i].tex);
+		ui_free_image(glass[i].shadow);
+		memset(&glass[i], 0, sizeof(glass[i]));
+	}
+}
+
+/* (straight-alpha "over": colour c at alpha a onto the pixel) */
+static void over(Uint8* p, float r, float g, float b, float a) {
+	float da = p[3] / 255.f, oa = a + da * (1 - a);
+	if (oa <= 0) return;
+	p[0] = (Uint8) SDL_clamp((r * a + p[0] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[1] = (Uint8) SDL_clamp((g * a + p[1] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[2] = (Uint8) SDL_clamp((b * a + p[2] * da * (1 - a)) / oa, 0.f, 255.f);
+	p[3] = (Uint8) SDL_clamp(oa * 255.f, 0.f, 255.f);
+}
+
+static int glass_pill(int w, int h) {
+	int victim = 0;
+	for (int i = 0; i < GLASS_CACHE; ++i) {
+		if ((glass[i].tex[0] || glass[i].tex[1]) && glass[i].w == w && glass[i].h == h) {
+			glass[i].used = SDL_GetTicks();
+			return i;
+		}
+		if (glass[i].used < glass[victim].used) victim = i;
+	}
+	ui_free_image(glass[victim].tex);
+	ui_free_image(glass[victim].shadow);
+	memset(&glass[victim], 0, sizeof(glass[victim]));
+	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA32);
+	if (!s) return -1;
+	float rad = h / 2.f, rim = SDL_max(1.5f, h / 40.f);
+	for (int y = 0; y < h; ++y) {
+		Uint8* row = (Uint8*) s->pixels + (size_t) y * s->pitch;
+		float fy = (y + 0.5f) / h;
+		for (int x = 0; x < w; ++x) {
+			/* the distance inside the pill's edge (a stadium: a box with round ends) */
+			float cx = SDL_clamp(x + 0.5f, rad, w - rad), dx = x + 0.5f - cx, dy = y + 0.5f - rad;
+			float in = rad - SDL_sqrtf(dx * dx + dy * dy);
+			float cover = SDL_clamp(in + 0.5f, 0.f, 1.f);
+			Uint8* p = row + x * 4;
+			p[0] = p[1] = p[2] = p[3] = 0;
+			if (cover <= 0) continue;
+			over(p, 22, 22, 30, 0.46f);                                 /* the tinted glass */
+			if (fy < 0.55f) over(p, 255, 255, 255, 0.16f * (1 - fy / 0.55f)); /* light along its top */
+			if (in < rim + 0.5f) over(p, 255, 255, 255, (0.50f - 0.34f * fy) * SDL_clamp(rim + 0.5f - in, 0.f, 1.f)); /* its rim */
+			p[3] = (Uint8) (p[3] * cover);
+		}
+	}
+	glass[victim].pad = SDL_max(2, h / 4);
+	SDL_Surface* sh = shadow_of(s, glass[victim].pad);
+	if (sh) ui_load_surface(sh, glass[victim].shadow, &glass[victim].sw, &glass[victim].sh, true);
+	if (!ui_load_surface(s, glass[victim].tex, &glass[victim].w, &glass[victim].h, true)) return -1;
+	glass[victim].w = w, glass[victim].h = h, glass[victim].used = SDL_GetTicks();
+	return victim;
+}
+
+static void draw_glass(int scr, SDL_Rect a) {
+	int g = glass_pill(a.w, a.h);
+	if (g < 0) return;
+	float px = ui_px(scr);
+	int pad = glass[g].pad, drop = (int) (px * 1.5f);
+	SDL_Rect sr = { a.x - pad, a.y - pad + drop, a.w + pad * 2, a.h + pad * 2 };
+	ui_image_alpha(scr, glass[g].shadow, glass[g].sw, glass[g].sh, "stretch", &sr, 150);
+	ui_image(scr, glass[g].tex, a.w, a.h, "stretch", &a);
+	ui_dark_layer(scr, a); /* (dark in both themes: its text stays light) */
+}
+
+/* the pills' top: the art screen keeps what it shows above it */
+static int glass_bar_top(int scr) {
+	float px = ui_px(scr);
+	return screens[scr].rect.h - (int) (px * 4) - (int) (px * 15);
+}
+
+/* The hints (at the right) and a note (a romhack's, "Single screen only",
+ * at the left) as glass pills along the art screen's bottom, over the art. */
+static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	int m = px * 6, ph = px * 15, py = glass_bar_top(scr), cy = py + ph / 2, in = px * 5;
+	int hw = draw_hints(cfg, scr, 0, cy, false);
+	SDL_Rect hints = { r.w - m - hw - in * 2, py, hw + in * 2, ph };
+	draw_glass(scr, hints);
+	draw_hints(cfg, scr, hints.x + in, cy, true);
+	if (note && note[0]) {
+		int room = hints.x - (int) (px * 6) - m - in * 2;
+		char fitted[400];
+		fit_text(fitted, sizeof(fitted), TF_BODY, px * 4, note, room);
+		int nw = ui_font_width(TF_BODY, px * 4, fitted);
+		if (room > px * 20) {
+			SDL_Rect na = { m, py + ph / 6, nw + in * 2, ph - ph / 3 };
+			draw_glass(scr, na);
+			ui_font_text(scr, TF_BODY, na.x + na.w / 2, cy, px * 4, fitted, (SDL_Color) { 214, 214, 226, 255 }, 0);
+		}
+	}
+}
+
+/* The top screen with SteamGridDB's art (steamgriddb_layout): Fill, the
+ * hero covering the screen above the strip (its sides cut); or Banner, all
+ * of it across the top fading into the background (no hero: the
+ * background). Our logo small at the top left or right (steamgriddb_brand);
+ * the game's logo where steamgriddb_logo puts it (SteamGridDB's, else the
+ * ROM's); the picture of where the game carries on from in the bottom
+ * right corner on a dark plate, with when it was taken (steamgriddb_save).
+ * From one game to the next, each fades (art_stash). */
+static void hero_rect(const ArtPic* p, bool banner, SDL_Rect area, SDL_Rect* d) {
+	if (!banner) {
+		float k = SDL_max((float) area.w / p->w, (float) area.h / p->h);
+		int w = (int) (p->w * k + 0.5f), h = (int) (p->h * k + 0.5f);
+		*d = (SDL_Rect) { (area.w - w) / 2, (area.h - h) / 2, w, h };
+	} else {
+		*d = (SDL_Rect) { 0, 0, area.w, area.w * p->h / p->w };
+	}
+}
+
+static void draw_hero(int scr, const ArtPic* p, bool banner, SDL_Rect area, float px, Uint8 alpha) {
+	SDL_Rect d;
+	hero_rect(p, banner, area, &d);
+	ui_image_alpha(scr, p->tex, p->w, p->h, "stretch", &d, alpha);
+	if (banner) {
+		int bottom = SDL_min(d.h, area.h), f = SDL_min(d.h * 2 / 5, (int) (px * 46));
+		draw_fade(scr, bgFadeTex, (SDL_Rect) { 0, bottom - f, area.w, f }, alpha);
+	}
+}
+
+/* Where the game's logo goes over the art (steamgriddb_logo), as big as
+ * steamgriddb_logo_size makes it: in the screen above the strip, with
+ * either layout (the owner, Dec 7, 2026; at first Banner's were in the
+ * banner); under our logo
+ * when they share a top corner; above the picture's plate when they'd
+ * meet. */
+typedef struct {
+	SDL_Rect screen, plate; /* (plate.w 0: none) */
+	float px;
+	int mx, heroBottom, stripTop, brandBottom;
+	bool brandRight, brandShown;
+} LogoRoom;
+
+static SDL_Rect logo_rect(const Config* cfg, int lw, int lh, const LogoRoom* g) {
+	const char* pos = cfg->sgdbLogo;
+	bool centre = !strcmp(pos, "centre"); /* (the middle) */
+	bool top = !strcmp(pos, "right") || !strcmp(pos, "topleft") || !strcmp(pos, "topcentre");
+	bool right = !strcmp(pos, "right") || !strcmp(pos, "bottomright");
+	bool hmid = centre || !strcmp(pos, "topcentre") || !strcmp(pos, "bottomcentre"); /* (centred across) */
+	bool corner = !hmid;
+	int W = g->screen.w, gapY = (int) (g->px * 13);
+	/* the box: from the top (or under our logo in its corner) down to the
+	 * banner's or the strip's edge (or the plate's top where they'd meet;
+	 * at the bottom centre it keeps clear of the plate by being narrower) */
+	int y0 = 0, y1 = g->heroBottom;
+	if (top && corner && g->brandShown && right == g->brandRight) y0 = g->brandBottom + (int) (g->px * 4) - gapY;
+	int x1 = right ? W : hmid ? W * 3 / 4 : W / 2; /* (the box's right edge, for the plate) */
+	bool bottomMid = hmid && !centre && !top;
+	if (g->plate.w && x1 > g->plate.x && !bottomMid) y1 = SDL_min(y1, g->plate.y - (int) (g->px * 4) + gapY);
+	/* its size: a share of the screen, scaled by the setting, no bigger than the box */
+	int scale = SDL_clamp(cfg->sgdbLogoSize, 50, 200);
+	int maxW = W * (centre ? 48 : 40) / 100 * scale / 100;
+	int maxH = (g->stripTop * (centre ? 42 : 34) / 100) * scale / 100;
+	maxW = SDL_min(maxW, W - g->mx * 2);
+	if (bottomMid && g->plate.w && g->heroBottom > g->plate.y) maxW = SDL_min(maxW, 2 * (g->plate.x - (int) (g->px * 6) - W / 2));
+	maxH = SDL_min(maxH, y1 - y0 - gapY * 2);
+	maxH = SDL_max(maxH, 1);
+	int w = maxW, h = lh * maxW / lw;
+	if (h > maxH) h = maxH, w = lw * maxH / lh;
+	int x = hmid ? (W - w) / 2 : right ? W - g->mx - w : g->mx;
+	int y = centre ? y0 + (y1 - y0 - h) / 2 : top ? y0 + gapY : y1 - gapY - h;
+	return (SDL_Rect) { x, y, w, h };
+}
+
+static void draw_preview_art(Config* cfg, int scr, int sel) {
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	GameEntry* g = &games[sel];
+	bool banner = !strcmp(cfg->sgdbLayout, "banner");
+	Uint32 now = SDL_GetTicks();
+	float step = artLastTick ? SDL_min(1.f, (float) (now - artLastTick) / ART_FADE_MS) : 1.f;
+	artLastTick = now;
+	bool waiting = now - artSwitchAt < ART_WAIT_MS;
+
+	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, banner ? C_BG : (SDL_Color) { 0, 0, 0, 255 });
+	/* (the art to the screen's bottom, the glass pills over it, drawn last;
+	 * the logo and the picture keep above them) */
+	int stripTop = glass_bar_top(scr) - (int) (px * 2);
+	SDL_Rect area = { 0, 0, r.w, r.h };
+	if (!fadeTex[0][0] && !fadeTex[0][1]) fade_make(fadeTex[0], (SDL_Color) { 0, 0, 0, 255 }, 255);
+	if (!fadeTex[1][0] && !fadeTex[1][1]) fade_make(fadeTex[1], (SDL_Color) { 0, 0, 0, 255 }, 150);
+	SDL_Color bg = C_BG;
+	if (banner && (memcmp(&bgFadeFor, &bg, sizeof(bg)) || (!bgFadeTex[0] && !bgFadeTex[1]))) {
+		bgFadeFor = bg;
+		fade_make(bgFadeTex, bg, 255);
+	}
+
+	/* the hero, over the old one */
+	bool heroNew = art_ready(&heroPic);
+	if (heroNew) heroA = SDL_min(1.f, heroA + step);
+	fade_old(&heroOld, &heroOldA, heroNew, heroA, heroPic.loading && waiting, false, step);
+	int heroBottom = stripTop;
+	if (heroNew && banner) {
+		SDL_Rect d;
+		hero_rect(&heroPic, true, area, &d);
+		heroBottom = SDL_min(d.h, stripTop);
+	}
+	SDL_Rect clip = { area.x + r.x, area.y + r.y, area.w, area.h }; /* (ui_clip's are the window's) */
+	ui_clip(scr, &clip);
+	if (art_ready(&heroOld)) draw_hero(scr, &heroOld, heroOldBanner, area, px, alpha_of(heroOldA));
+	heroShownBanner = banner;
+	if (heroNew) draw_hero(scr, &heroPic, banner, area, px, alpha_of(heroA));
+	/* (the lower part darker, for the logo and the picture's caption) */
+	if (!banner) draw_fade(scr, fadeTex[1], (SDL_Rect) { 0, area.h * 11 / 20, area.w, area.h - area.h * 11 / 20 }, 255);
+	ui_clip(scr, NULL);
+
+	int m = px * 6, mx = px * 12;
+	/* our logo at the top left or right (its dark-theme one: it's over art):
+	 * Large, as without SteamGridDB (the same size and place), Small or Off
+	 * (steamgriddb_brand_size) */
+	bool brandRight = !strcmp(cfg->sgdbBrand, "right");
+	int brandBottom = m;
+	int brandH = (int) (px * 18 * 3 / 2 * 4 / 5 * SDL_clamp(cfg->sgdbBrandSize, 0, 100) / 100);
+	if (!art_ready(&brandShade) && brandImages[BRAND_LOGO].png) {
+		SDL_Surface* s = image_load_mem(brandImages[BRAND_LOGO].png, brandImages[BRAND_LOGO].size);
+		SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
+		if (s) SDL_FreeSurface(s);
+		if (c) art_set(&brandShade, c, true);
+	}
+	if (art_ready(&brandShade) && brandH > 0) {
+		int h = brandH, w = brandShade.w * h / brandShade.h;
+		int full = (int) (px * 18 * 3 / 2), y = m + SDL_max(0, (full - h) / 2); /* (Large: where it is without SteamGridDB) */
+		if (cfg->sgdbBrandSize < 100) y = m;
+		draw_shaded(scr, &brandShade, (SDL_Rect) { brandRight ? r.w - m - w : m, y, w, h }, (int) px, 255);
+		brandBottom = y + h;
+	}
+
+	/* the picture's plate, bottom right: always its full size (drawn after the logo) */
+	SDL_Color light = { 228, 228, 238, 255 };
+	int capH = px * 5, pp = px * 3, rad = px * 3;
+	int th = r.h * 36 / 100, tw = th * SNES_W / SNES_H;
+	GamePaths gp;
+	char when[120] = "";
+	game_paths(cfg, g->path, &gp);
+	if (thumbSurf && !continue_label(&gp, when, sizeof(when))) when[0] = 0;
+	bool save = cfg->sgdbSave;
+	int plateW = tw + pp * 2, plateH = th + pp * 2 + capH + (int) (px * 5);
+	SDL_Rect plate = { r.w - mx / 2 - plateW, stripTop - (int) (px * 4) - plateH, plateW, plateH };
+
+	/* the game's logo, across the old one */
+	const ArtPic* lp = art_ready(&sgLogoPic) ? &sgLogoPic : NULL;
+	ArtPic rom = { 0 };
+	if (!lp && rom_logo_shown()) {
+		rom.tex[0] = logoTex[0], rom.tex[1] = logoTex[1], rom.w = logoW, rom.h = logoH;
+		lp = &rom;
+	}
+	if (lp) logoA = SDL_min(1.f, logoA + step);
+	fade_old(&logoOld, &logoOldA, lp != NULL, logoA, sgLogoPic.loading && waiting, true, step);
+	LogoRoom lg = { .screen = r, .px = px, .mx = (int) (px * 16) /* (the logo's margin at the sides) */, .heroBottom = stripTop, .stripTop = stripTop,
+	                .brandBottom = brandBottom, .brandRight = brandRight, .brandShown = brandH > 0, .plate = save ? plate : (SDL_Rect) { 0 } };
+	for (int pass = 0; pass < 2; ++pass) {
+		const ArtPic* p = pass ? lp : (art_ready(&logoOld) ? &logoOld : NULL);
+		if (!p) continue;
+		/* (the old logo where it was; the new one where its game puts it) */
+		SDL_Rect a = pass ? logo_rect(cfg, p->w, p->h, &lg) : logoOldRect;
+		if (pass) logoShownRect = a;
+		if (cfg->sgdbBounce) {
+			/* a slow, gentle bob (steamgriddb_bounce): a few pixels up and down
+			 * every 3.2 seconds, its shadow with it */
+			float t = (float) (SDL_GetTicks() % 3200) / 3200.f;
+			a.y += (int) lroundf(px * 2.2f * sinf(t * 6.2831853f));
+		}
+		draw_shaded(scr, p, a, (int) (px * 1.5f), alpha_of(pass ? logoA : logoOldA));
+	}
+
+	/* the picture of where it carries on from, with its date, over the old one */
+	thumbA = SDL_min(1.f, thumbA + step); /* (no picture: "No save state yet" fades in) */
+	fade_old(&thumbOld, &thumbOldA, true, thumbA, false, false, step);
+	if (save) {
+		ui_fill_round(scr, plate, (SDL_Color) { 0, 0, 0, 170 }, rad + pp);
+		SDL_Rect a = { plate.x + pp, plate.y + pp, tw, th };
+		int capY = a.y + a.h + (int) (px * 5);
+		if (art_ready(&thumbOld)) {
+			ui_image_alpha(scr, thumbOld.tex, thumbOld.w, thumbOld.h, "stretch", &a, alpha_of(thumbOldA));
+			SDL_Color c = light;
+			c.a = alpha_of(thumbOldA * (1 - thumbA));
+			if (captionOld[0]) ui_font_text(scr, TF_BODY, plate.x + plate.w / 2, capY, capH, captionOld, c, 0);
+		}
+		noStateOldA = SDL_min(noStateOldA, 1 - thumbA);
+		if (noStateOldA > 0) {
+			SDL_Color o = light;
+			o.a = alpha_of(noStateOldA);
+			ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, capH, "No save state yet", o, 0);
+		}
+		SDL_Color c = light;
+		c.a = alpha_of(thumbA);
+		if (thumbSurf) {
+			draw_round_thumb_alpha(scr, a, rad, 0, C_DIM, alpha_of(thumbA));
+			if (when[0]) ui_font_text(scr, TF_BODY, plate.x + plate.w / 2, capY, capH, when, c, 0);
+		} else {
+			ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, capH, "No save state yet", c, 0);
+		}
+	}
+	snprintf(captionOld, sizeof(captionOld), "%s", thumbSurf ? when : "");
+
+	/* the hints, and a romhack's note or "Single screen only", as glass
+	 * pills (what SteamGridDB's worker is doing shows on the picker) */
+	char line[400];
+	game_note(g, line, sizeof(line));
+	if (!line[0] && !g->supported) snprintf(line, sizeof(line), "%s", tr("Single screen only: plays normally"));
+	draw_glass_bar(cfg, scr, line);
+}
+
+/* the settings with the game's own look over them (the picker's Layout
+ * tab: sgdb_look_*), read again when the selection or sgdb.c's news changes */
+static Config artCfg;
+static char lookKV[SGDB_LOOK_KEYS][2][40];
+static int nLookKV, lookFor = -2;
+static unsigned lookGen;
+
+static Config* art_cfg(const Config* cfg, int sel) {
+	if (sel != lookFor || sgdb_generation() != lookGen) {
+		lookFor = sel, lookGen = sgdb_generation();
+		nLookKV = 0;
+		for (int i = 0; i < SGDB_LOOK_KEYS; ++i) {
+			if (!sgdb_look_get(games[sel].code, sgdbLookKeys[i], lookKV[nLookKV][1], sizeof(lookKV[0][1]))) continue;
+			snprintf(lookKV[nLookKV][0], sizeof(lookKV[0][0]), "%s", sgdbLookKeys[i]);
+			++nLookKV;
+		}
+	}
+	artCfg = *cfg;
+	for (int i = 0; i < nLookKV; ++i) config_set_option(&artCfg, lookKV[i][0], lookKV[i][1]);
+	return &artCfg;
+}
+
 /* The game list's other screen: our logo top left, the game's own logo top
  * right, the picture of where the game carries on from large in the middle
- * with when it was taken under it, the buttons along the bottom. */
+ * with when it was taken under it, the buttons along the bottom. With
+ * SteamGridDB on and the game's hero downloaded: draw_preview_art. */
 static Config* previewCfg;
 static int previewSel = -1;
 static void draw_preview(Config* cfg, int scr, int sel) {
 	previewCfg = cfg, previewSel = sel;
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
+	load_brand();
+	bool art = nGames > 0 && sel >= 0 && sgdb_active(cfg);
+	if (art && artShown && sel != artShownSel) art_stash(); /* (before load_thumbs frees what's shown) */
+	if (nGames > 0 && sel >= 0) load_thumbs(cfg, sel);
+	artShown = art, artShownSel = sel;
+	if (art) {
+		/* (the art screen for every game while SteamGridDB is on, a hero
+		 * or not: no jumps between the two layouts) */
+		art_update(sel);
+		draw_preview_art(art_cfg(cfg, sel), scr, sel);
+		return;
+	}
+	artFor = -2; /* (looked at again when it's switched on) */
 	/* black, or white in the light theme, as the list's screen */
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
-	load_brand();
 	SDL_Color text = ui_theme_light() ? ui_key_ink() : C_TEXT;
 
 	int m = px * 6;
 	int headH = px * 18;
 	int gameH = headH * 3 / 2;
-	/* strips in the game list header's colour: one behind the logos, one
-	 * behind the button hints */
+	/* the logos along the top, on the background (no strip behind them
+	 * since Dec 7, 2026: the owner's ask) */
 	int topStrip = m * 2 + gameH;
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, topStrip }, C_HEADER);
 	int ourH = gameH * 4 / 5; /* (a little under the game's logo, centred on the strip) */
 	int ourW = draw_brand(scr, ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO, m, m + (gameH - ourH) / 2, ourH);
 
-	/* button hints along the bottom */
-	int ty = r.h - px * 11, d = px * 10, bx = m;
-	int gy = ty + px * 7 / 2 - d / 2;
-	int cap = px * 5, cy = gy + d / 2, wordW = px * 18;
-	ui_fill(scr, (SDL_Rect) { 0, cy - (r.h - cy), r.w, (r.h - cy) * 2 }, C_HEADER);
-	bx += draw_brand(scr, BRAND_BTN_A, bx, gy, d) + px * 2;
-	{ /* (a word wider than its slot, as in German, makes the slot wider) */
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, "Play"));
-		ui_label(scr, bx + ww / 2, cy, cap, "Play", text);
-		bx += ww + px * 8;
-	}
-	bx += draw_brand(scr, BRAND_BTN_B, bx, gy, d) + px * 2;
-	ui_label(scr, bx + SDL_max(wordW, ui_label_width(scr, cap, "Quit")) / 2, cy, cap, "Quit", text);
-
-	{
-		int vpx = SDL_max(1, px / 2);
-		const char* v = "V" RETRODS_VERSION;
-		ui_text(scr, r.w - m - ui_text_width(v, vpx), cy - vpx * 7 / 2, vpx, v, C_DIM);
-	}
+	/* the hints as glass pills, as over the art */
+	int stripTop = glass_bar_top(scr) - (int) (px * 2);
+	draw_glass_bar(cfg, scr, NULL);
 	if (nGames == 0 || sel < 0) {
 		ui_label(scr, r.w / 2, r.h / 2, px * 6, "No games found", text);
 		return;
 	}
 	GameEntry* g = &games[sel];
-	load_thumbs(cfg, sel);
-	if (logoTex[0] || logoTex[1]) {
+	if (sgdb_active(cfg) && art_ready(&sgLogoPic)) {
+		/* SteamGridDB's logo (no hero for this game, or none chosen): it
+		 * comes before the others while SteamGridDB is on */
+		int maxW = r.w - ourW - m * 3;
+		int w = sgLogoPic.w * gameH / sgLogoPic.h, h = gameH;
+		if (w > maxW) w = maxW, h = sgLogoPic.h * maxW / sgLogoPic.w;
+		ui_image(scr, sgLogoPic.tex, sgLogoPic.w, sgLogoPic.h, "stretch", &(SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h });
+	} else if (logoTex[0] || logoTex[1]) {
 		int maxW = r.w - ourW - m * 3;
 		int w = logoW * gameH / logoH, h = gameH;
 		if (w > maxW) w = maxW, h = logoH * maxW / logoW;
@@ -802,53 +1533,28 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	/* (a game with no profile has no logo either: the note goes where a
 	 * game's logo would, at the top right, beside ours) */
 	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
-	/* a romhack, or a modified ROM, under the game's logo (GEN-8), patched
-	 * by a patch file beside it or not (GEN-9) */
-	uint32_t crc;
-	int patch = PATCH_NONE;
-	if (game_crc(g, &crc, &patch)) {
-		const char* name;
-		const char* from = patch == PATCH_APPLIED ? N_(" (patch)"): "";
-		char line[400] = "";
-		if (patch == PATCH_PARTIAL) {
-			snprintf(line, sizeof(line), tr("Patched, but a patch was left out: see Patches in the game's menu"));
-		} else if (patch == PATCH_WRONG_ROM) {
-			snprintf(line, sizeof(line), tr("Patch not applied: %s is for another ROM"), g->patch);
-		} else if (patch == PATCH_UNREADABLE) {
-			snprintf(line, sizeof(line), tr("Patch not applied: %s can't be read"), g->patch);
-		} else {
-			switch (profile_dump(g->code, crc, &name)) {
-			case DUMP_MOD_TESTED: snprintf(line, sizeof(line), tr("Romhack: %s%s"), name, from); break;
-			case DUMP_MOD: snprintf(line, sizeof(line), tr("Romhack: %s%s, untested"), name, from); break;
-			case DUMP_MODIFIED:
-				if (patch == PATCH_APPLIED) snprintf(line, sizeof(line), tr("Patched: the second screen may not work"));
-				else snprintf(line, sizeof(line), tr("Modified ROM: the second screen may not work"));
-				break;
-			default: break;
-			}
-		}
-		if (line[0]) ui_font_text(scr, TF_BODY, r.w - m, topStrip + px * 4, px * 4, line, C_DIM, 1);
-	}
+	char line[400];
+	game_note(g, line, sizeof(line));
+	if (line[0]) ui_font_text(scr, TF_BODY, r.w - m, topStrip + px * 4, px * 4, line, C_DIM, 1);
 
 	/* the picture of where the game carries on from (the game screen only),
-	 * as large as fits between the logos and the hints, its date under it */
+	 * as large as fits between the logos and the hints, its date under it;
+	 * its corners rounded as the buttons' are */
 	int capH = px * 5;
-	int top = topStrip + px * 9, bottom = cy - (r.h - cy) - px * 4 - capH - px * 4;
-	if (thumbTex[0] || thumbTex[1]) {
+	int top = topStrip + px * 9, bottom = stripTop - px * 4 - capH - px * 4;
+	if (thumbSurf) {
 		int aw = r.w - m * 2, ah = bottom - top;
 		int w = aw, h = aw * SNES_H / SNES_W;
 		if (h > ah) h = ah, w = ah * SNES_W / SNES_H;
 		SDL_Rect a = { (r.w - w) / 2, top + (ah - h) / 2, w, h };
 		int f = SDL_max(1, (int) (px / 2)); /* a thin frame, so a dark picture has an edge on the black */
-		ui_fill(scr, (SDL_Rect) { a.x - f, a.y - f, a.w + f * 2, a.h + f * 2 }, C_DIM);
-		ui_fill(scr, a, (SDL_Color) { 0, 0, 0, 255 });
-		ui_image(scr, thumbTex, SNES_W, SNES_H, "stretch", &a);
+		draw_round_thumb(scr, a, (int) (px * 3), f, C_DIM);
 		GamePaths gp;
 		char when[120];
 		game_paths(cfg, g->path, &gp);
 		if (continue_label(&gp, when, sizeof(when))) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, C_DIM, 0);
 	} else {
-		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, "no save state yet!", text);
+		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, "No save state yet", text);
 	}
 }
 
@@ -858,22 +1564,26 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 
 typedef struct {
 	int headerH, listH, m, gap, tileW, tileH, rowH, cols, visibleRows;
+	int dockTop; /* the dock's top: the list scrolls above it */
 } ListGeom;
 
 /* The game list as names (default) or a grid of logos: library_view in
  * <state_dir>/library.cfg, switched by the header button or X. */
 static bool listMode = true;
 
-/* the header's height and its buttons', in ui_px units (on the Duo's bottom
- * screen 140 and 105 px, 10 and 7.5 mm: GBA DS's were 20 and 14) */
-#define HEADER_H 28
+/* The dock's buttons' height, in ui_px units (on the Duo's bottom screen
+ * 105 px, 7.5 mm), and the room it takes at the bottom; the list has the
+ * screen above it (the owner, Dec 7, 2026: the buttons were a header bar
+ * at the top) */
 #define HEADER_BTN 21
+#define DOCK_ROOM (15 + 8) /* (the dock's pill, DOCK_PILL, and room round it) */
 static ListGeom list_geom(int scr) {
 	ListGeom g;
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	g.headerH = px * HEADER_H;
-	g.listH = r.h - g.headerH;
+	g.headerH = px * 2;
+	g.dockTop = r.h - px * DOCK_ROOM;
+	g.listH = g.dockTop - g.headerH;
 	g.m = px * 4;
 	if (listMode) { /* one row per game */
 		g.gap = px * 2;
@@ -902,15 +1612,127 @@ typedef struct {
 	SDL_Texture* logo[2];
 	int w, h;
 	bool tried;
+	/* SteamGridDB's logo (issue #37), when it's on: used where it scales
+	 * well in the tile, else the usual one */
+	SDL_Texture* sg[2];
+	int sgW, sgH;
+	int sgState; /* 0 not looked for, 1 decoding, 2 ready, 3 none or unreadable */
+	unsigned sgGen; /* sgdb_generation() when last looked for */
+	char sgPath[1100];
+	SDL_Texture* sgShadow[2]; /* (its shadow, for over the hero) */
+	int sgSW, sgSH, sgPad;
+	/* the hero, as the tile (steamgriddb_tiles): cut to the tile's size,
+	 * its corners round; let go of when it's far off screen */
+	SDL_Texture* hero[2];
+	int heroW, heroH;
+	int heroState; /* as sgState */
+	unsigned heroGen;
+	Uint32 heroAt; /* (when it came: it fades in) */
+	int heroReqW;  /* (the width asked of the loader) */
+	char heroPath[1100];
+	char pos[16];  /* the logo's place and size over it: the game's own look, else Settings' */
+	int size;
 } Tile;
 static Tile* tiles;
 static int capTiles;
 
+static void tile_hero_free(Tile* tl) {
+	ui_free_image(tl->hero);
+	tl->heroState = 0, tl->heroGen = 0, tl->heroPath[0] = 0;
+}
+
 static void free_tiles(void) {
 	for (int i = 0; i < capTiles; ++i) {
 		ui_free_image(tiles[i].logo);
+		ui_free_image(tiles[i].sg);
+		ui_free_image(tiles[i].sgShadow);
+		tile_hero_free(&tiles[i]);
 		tiles[i].tried = false;
+		tiles[i].sgState = 0, tiles[i].sgGen = 0, tiles[i].sgPath[0] = 0;
 	}
+}
+
+static SDL_Surface* shadow_of(const SDL_Surface* s, int pad);
+static SDL_Surface* cover_surface(const SDL_Surface* s, int w, int h);
+static void round_alpha(SDL_Surface* s, int rad);
+
+static void art_query(int i, char* q, size_t n);
+
+/* a tile's SteamGridDB logo: its art asked for, the logo decoded when it's
+ * on disk (looked for again when sgdb.c has news) */
+static void tile_sgdb(Tile* tl, int i) {
+	if (tl->sgState == 0 || (tl->sgState == 3 && tl->sgGen != sgdb_generation())) {
+		tl->sgGen = sgdb_generation();
+		char q[256];
+		art_query(i, q, sizeof(q));
+		sgdb_want(games[i].code, q);
+		if (sgdb_logo_file(games[i].code, tl->sgPath, sizeof(tl->sgPath))) {
+			sgdb_load(tl->sgPath, 640, 320);
+			tl->sgState = 1;
+		} else {
+			tl->sgState = 3;
+		}
+	}
+	if (tl->sgState == 1) {
+		SDL_Surface* s = sgdb_take(tl->sgPath, 640, 320);
+		if (s) {
+			tl->sgPad = SDL_max(2, s->w / 14);
+			SDL_Surface* sh = shadow_of(s, tl->sgPad);
+			if (sh) ui_load_surface(sh, tl->sgShadow, &tl->sgSW, &tl->sgSH, true);
+			tl->sgState = ui_load_surface(s, tl->sg, &tl->sgW, &tl->sgH, true) ? 2 : 3;
+		} else if (sgdb_failed(tl->sgPath, 640, 320)) {
+			tl->sgState = 3;
+		}
+	}
+}
+
+/* a tile's hero (steamgriddb_tiles): decoded when it's on disk, then cut to
+ * w x h with corners of radius rad; the logo's place and size read then */
+static void tile_hero(const Config* cfg, Tile* tl, int i, int w, int h, int rad) {
+	if (tl->heroState == 0 || (tl->heroState == 3 && tl->heroGen != sgdb_generation())) {
+		tl->heroGen = sgdb_generation();
+		if (sgdb_hero_file(games[i].code, tl->heroPath, sizeof(tl->heroPath))) {
+			tl->heroReqW = w * 5 / 4;
+			sgdb_load(tl->heroPath, tl->heroReqW, 0);
+			tl->heroState = 1;
+		} else {
+			tl->heroState = 3;
+		}
+		snprintf(tl->pos, sizeof(tl->pos), "%s", cfg->sgdbLogo);
+		tl->size = cfg->sgdbLogoSize;
+		char v[40];
+		if (sgdb_look_get(games[i].code, "steamgriddb_logo", v, sizeof(v))) snprintf(tl->pos, sizeof(tl->pos), "%s", v);
+		if (sgdb_look_get(games[i].code, "steamgriddb_logo_size", v, sizeof(v))) tl->size = atoi(v);
+	}
+	if (tl->heroState == 1) {
+		SDL_Surface* s = sgdb_take(tl->heroPath, tl->heroReqW, 0);
+		if (s) {
+			SDL_Surface* c = cover_surface(s, w, h);
+			SDL_FreeSurface(s);
+			if (c) round_alpha(c, rad);
+			tl->heroState = c && ui_load_surface(c, tl->hero, &tl->heroW, &tl->heroH, true) ? 2 : 3;
+			tl->heroAt = SDL_GetTicks();
+		} else if (sgdb_failed(tl->heroPath, tl->heroReqW, 0)) {
+			tl->heroState = 3;
+		}
+	}
+}
+
+/* where the logo goes in an art tile: as on the top screen (pos, size), in
+ * the tile's room */
+static SDL_Rect tile_logo_rect(const char* pos, int size, int lw, int lh, SDL_Rect t, float px) {
+	bool centre = !strcmp(pos, "centre");
+	bool top = !strcmp(pos, "right") || !strcmp(pos, "topleft") || !strcmp(pos, "topcentre");
+	bool right = !strcmp(pos, "right") || !strcmp(pos, "bottomright");
+	bool hmid = centre || !strcmp(pos, "topcentre") || !strcmp(pos, "bottomcentre");
+	int pad = px * 6, scale = SDL_clamp(size, 50, 200);
+	int maxW = SDL_min(t.w * (centre ? 55 : 45) / 100 * scale / 100, t.w - pad * 2);
+	int maxH = SDL_min((t.h - pad * 2) * (centre ? 80 : 62) / 100 * scale / 100, t.h - pad * 2);
+	int w = maxW, h = lh * maxW / lw;
+	if (h > maxH) h = maxH, w = lw * maxH / lh;
+	int x = hmid ? t.x + (t.w - w) / 2 : right ? t.x + t.w - pad - w : t.x + pad;
+	int y = centre ? t.y + (t.h - h) / 2 : top ? t.y + pad : t.y + t.h - pad - h;
+	return (SDL_Rect) { x, y, w, h };
 }
 
 /* room for n games' tiles (new ones empty) */
@@ -926,11 +1748,59 @@ static void tiles_for(int n) {
 
 /* The header: the theme and the list / grid buttons at the left, Supported
  * Games and Settings at the right. */
-static SDL_Rect settings_button(int scr) {
+/* The dock along the bottom: the theme and the list / grid buttons at the
+ * left, round; at the right one glass pill as the top screen's hints,
+ * "SELECT Help  START Settings" (the owner, Dec 7, 2026). R2 (or Down from
+ * the last row) moves to it, dockSel the one chosen (-1: the list has it) */
+static int dockSel = -1;
+enum { DOCK_THEME, DOCK_VIEW, DOCK_HELP, DOCK_SETTINGS, DOCK_N };
+#define DOCK_PILL 15 /* the pill's height in ui_px units: the top screen's hint pill's */
+
+static int dock_h(int scr) {
+	return (int) (ui_px(scr) * DOCK_PILL);
+}
+
+static int dock_y(int scr) {
+	return screens[scr].rect.h - (int) (ui_px(scr) * 4) - dock_h(scr);
+}
+
+/* a white capsule with SELECT or START on it, d high, from x along cy, as
+ * the A and B prompts; returns its width (draw false: only measures) */
+static int draw_prompt(int scr, int x, int cy, int d, const char* word, bool draw) {
+	int cap = d * 9 / 25, w = ui_font_width(TF_BOLD, cap, word) + d * 7 / 10;
+	if (draw) {
+		SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
+		ui_fill_round(scr, (SDL_Rect) { x, cy - d / 2, w, d }, disc, d / 2);
+		ui_font_text(scr, TF_BOLD, x + w / 2, cy, cap, word, ui_accent_color(AC_SEL_MID), 0);
+	}
+	return w;
+}
+
+/* the pill and its two parts: [0] Help (SELECT), [1] Settings (START) */
+typedef struct {
+	SDL_Rect pill, part[2];
+} DockPill;
+static const char* const dockWord[2] = { N_("Help"), N_("Settings") };
+static const char* const dockKey[2] = { "SELECT", "START" };
+
+static DockPill dock_pill(int scr) {
+	DockPill dp;
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
-	int h = px * HEADER_BTN, w = px * 44;
-	return (SDL_Rect) { r.w - w - px * 4, (px * HEADER_H - h) / 2, w, h };
+	int d = px * 10, cap = px * 5, in = px * 5, gap = px * 8, m = px * 6, w[2];
+	for (int k = 0; k < 2; ++k) w[k] = draw_prompt(scr, 0, 0, d, dockKey[k], false) + (int) (px * 2) + SDL_max((int) (px * 14), ui_label_width(scr, cap, dockWord[k]));
+	int ph = dock_h(scr), pw = in * 2 + w[0] + gap + w[1];
+	dp.pill = (SDL_Rect) { r.w - m - pw, dock_y(scr), pw, ph };
+	int x = dp.pill.x + in;
+	for (int k = 0; k < 2; ++k) {
+		dp.part[k] = (SDL_Rect) { x - (int) (px * 3), dp.pill.y + (int) (px * 2), w[k] + (int) (px * 6), ph - (int) (px * 4) };
+		x += w[k] + gap;
+	}
+	return dp;
+}
+
+static SDL_Rect settings_button(int scr) {
+	return dock_pill(scr).part[1];
 }
 
 /* A centred label that fits maxW x maxH: shrunk first; when that would be much smaller than cap and the text has a space, on two lines (as large as fits). Longer translations (French's "Touch or use the D-Pad", "Supported") need it. */
@@ -961,19 +1831,16 @@ static void label_fit(int scr, int cx, int cy, int cap, int maxW, int maxH, cons
 	ui_label(scr, cx, cy + two * 9 / 10, two, b, C_TEXT);
 }
 
-/* left of Settings: Supported Games, the list of games with a second screen */
+/* the pill's other part: Help (its General and Supported Games tabs) */
 static SDL_Rect games_button(int scr) {
-	SDL_Rect sb = settings_button(scr);
-	float px = ui_px(scr);
-	int w = px * 60;
-	return (SDL_Rect) { sb.x - px * 3 - w, sb.y, w, sb.h };
+	return dock_pill(scr).part[0];
 }
 
 /* square button at the left: the dark or light theme */
 static SDL_Rect theme_button(int scr) {
 	float px = ui_px(scr);
-	int h = px * HEADER_BTN;
-	return (SDL_Rect) { px * 4, (px * HEADER_H - h) / 2, h, h };
+	int h = dock_h(scr);
+	return (SDL_Rect) { px * 6, dock_y(scr), h, h };
 }
 
 /* square button right of that: switches between list and grid */
@@ -984,11 +1851,23 @@ static SDL_Rect view_button(int scr) {
 }
 
 /* a moon (the dark theme is on) or a sun (the light one) */
+/* a round dock button: the hint pill's glass, or the accent when chosen;
+ * the colours for its icon (the glass's face, for a cut-out) */
+static void dock_round(int scr, SDL_Rect b, bool chosen, SDL_Color* ink, SDL_Color* mid) {
+	if (chosen) {
+		ui_key(scr, b, b.h / 2, KEY_SEL);
+		*mid = ui_key_mid(KEY_SEL), *ink = ui_ink_on(*mid);
+	} else {
+		draw_glass(scr, b);
+		*ink = (SDL_Color) { 238, 240, 255, 255 };
+		*mid = ui_theme_light() ? (SDL_Color) { 150, 150, 158, 255 } : (SDL_Color) { 16, 16, 21, 255 };
+	}
+}
+
 static void draw_theme_button(int scr) {
 	SDL_Rect b = theme_button(scr);
-	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
-	SDL_Color ink = ui_key_ink(), mid = ui_key_mid(KEY_PLAIN);
+	SDL_Color ink, mid;
+	dock_round(scr, b, dockSel == DOCK_THEME, &ink, &mid);
 	int cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = b.h * 13 / 56;
 	if (!ui_theme_light()) {
 		ui_fill_round(scr, (SDL_Rect) { cx - r, cy - r, r * 2, r * 2 }, ink, r);
@@ -1005,12 +1884,19 @@ static void draw_theme_button(int scr) {
 	}
 }
 
-static void draw_games_button(const Config* cfg, int scr) {
-	SDL_Rect b = games_button(scr);
+/* the pill: SELECT Help, START Settings; the one chosen in the dock lit */
+static void draw_dock_pill(int scr) {
+	DockPill dp = dock_pill(scr);
 	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
-	(void) cfg;
-	label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 2, b.h, tr("Supported Games"));
+	int d = px * 10, cap = px * 5, cy = dp.pill.y + dp.pill.h / 2;
+	draw_glass(scr, dp.pill);
+	for (int k = 0; k < 2; ++k) {
+		if (dockSel == DOCK_HELP + k) ui_key(scr, dp.part[k], dp.part[k].h / 2, KEY_SEL);
+		int x = dp.part[k].x + (int) (px * 3);
+		x += draw_prompt(scr, x, cy, d, dockKey[k], true) + (int) (px * 2);
+		int ww = SDL_max((int) (px * 14), ui_label_width(scr, cap, dockWord[k]));
+		ui_label(scr, x + ww / 2, cy, cap, dockWord[k], C_TEXT);
+	}
 }
 
 /* Four squares (in the list: switch to the grid) or a list, a dot and a
@@ -1018,9 +1904,8 @@ static void draw_games_button(const Config* cfg, int scr) {
  * alone would be a menu's). */
 static void draw_view_button(int scr) {
 	SDL_Rect b = view_button(scr);
-	float px = ui_px(scr);
-	ui_key(scr, b, px * 3, KEY_PLAIN);
-	SDL_Color ink = ui_key_ink();
+	SDL_Color ink, mid;
+	dock_round(scr, b, dockSel == DOCK_VIEW, &ink, &mid);
 	int cx = b.x + b.w / 2, cy = b.y + b.h / 2;
 	if (listMode) {
 		int sq = b.h * 12 / 56, gap = b.h * 6 / 56;
@@ -1098,6 +1983,23 @@ static void storage_check(const Config* cfg) {
 	snprintf(storageMsg, sizeof(storageMsg), tr("Can't save files here: no states, logos or screenshots"));
 }
 
+/* A message a game left on its way back to the list (no BIOS, a ROM that
+ * didn't open): game.c's on-screen message, which only the game drew, so
+ * the player saw nothing. A glass panel over the list's lower part until it
+ * times out. */
+static void draw_notice(int scr) {
+	const char* msg = ui_osd_text();
+	if (!msg) return;
+	SDL_Rect r = screens[scr].rect;
+	float px = ui_px(scr);
+	int cap = px * 4, in = px * 7, w = r.w - (int) (px * 12);
+	int th = ui_font_wrap_height(TF_BODY, w - in * 2, cap, msg);
+	int h = SDL_max((int) (px * 15), th + (int) (px * 8));
+	SDL_Rect a = { (r.w - w) / 2, r.h - (int) (px * (DOCK_ROOM + 4)) - h, w, h };
+	draw_glass(scr, a);
+	ui_font_wrap(scr, TF_BODY, a.x + in, a.y + (h - th) / 2, w - in * 2, cap, msg, C_TEXT);
+}
+
 static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
@@ -1106,7 +2008,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	if (nGames == 0) {
 		ui_label(scr, r.w / 2, r.h / 2 - px * 14, px * 6, cfg->showAll ? "No games found" : "No supported games found", C_TEXT);
 		if (!cfg->showAll)
-			ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * (cfg->psxDir[0] ? 26 : 14), px * 4, tr("Supported Games > Show all games lists every game."), C_DIM, 0);
+			ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * (cfg->psxDir[0] ? 26 : 14), px * 4, tr("To list every game: Help (SELECT) > Supported Games."), C_DIM, 0);
 		char dir[300];
 		fit_text(dir, sizeof(dir), TF_BODY, px * 5, cfg->romDir, r.w - px * 16);
 		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2, px * 5, dir, C_GOLD, 0);
@@ -1119,11 +2021,26 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	logo_progress(&done, &total);
 	bool extracting = done < total;
 	tiles_for(nGames);
+	/* (the list above the dock; the glow round the selected one may reach
+	 * a little past it) */
+	SDL_Rect lclip = { r.x, r.y, r.w, g.dockTop - (int) (px * 1) };
+	ui_clip(scr, &lclip);
 	for (int i = 0; i < nGames && i < capTiles; ++i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
-		if (t.y + t.h <= g.headerH || t.y >= r.h) continue;
+		if (t.y + t.h <= 0 || t.y >= g.dockTop) {
+			/* (an art tile far off screen lets its picture go) */
+			if (!listMode && i < capTiles && tiles[i].heroState && (t.y + t.h < -r.h || t.y > r.h * 2)) tile_hero_free(&tiles[i]);
+			continue;
+		}
 		bool on = i == sel;
-		ui_key(scr, t, px * 3, on ? KEY_SEL : KEY_PLAIN);
+		/* (the dock has the buttons: the selected game a lighter mark) */
+		/* (the list: rows as text with a faint line between them, the
+		 * selected one a key; the grid: every tile a key) */
+		if (listMode && i + 1 < nGames && i != sel && i + 1 != sel) {
+			SDL_Rect a = tile_rect(&g, i + 1, scroll);
+			ui_group_line(scr, t.x + px * 6, (t.y + t.h + a.y) / 2, t.w - px * 12);
+		}
+		if (!listMode || on) ui_key(scr, t, px * 3, on ? (dockSel >= 0 ? KEY_LIT : KEY_SEL) : KEY_PLAIN);
 		if (listMode) {
 			/* name on the left; region flag and "Single screen only" on the right */
 			int right = t.x + t.w - px * 5;
@@ -1155,7 +2072,60 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				}
 			}
 		}
-		if (tl->logo[0] || tl->logo[1]) {
+		bool sgShown = false;
+		if (sgdb_active(cfg) && cfg->sgdbTiles) {
+			/* the hero as the tile, the logo over it (SteamGridDB's, else the
+			 * ROM's) where the top screen has it; the same size selected or
+			 * not (the selected one has the key's glow round it), the others
+			 * a little dimmer */
+			tile_sgdb(tl, i);
+			SDL_Rect hr = t;
+			int rad = ui_key_radius(t, (int) (px * 3)); /* (the key's own round corners) */
+			tile_hero(cfg, tl, i, hr.w, hr.h, SDL_max(1, rad));
+			if (tl->heroState == 2) {
+				float fade = SDL_min(1.f, (float) (SDL_GetTicks() - tl->heroAt) / ART_FADE_MS);
+				ui_image_alpha(scr, tl->hero, tl->heroW, tl->heroH, "stretch", &hr, alpha_of(fade * (on ? 1.f : 0.82f)));
+				SDL_Texture* const* lt = tl->sgState == 2 ? tl->sg : tl->logo;
+				int lw = tl->sgState == 2 ? tl->sgW : tl->w, lh = tl->sgState == 2 ? tl->sgH : tl->h;
+				if ((lt[0] || lt[1]) && lw > 0 && lh > 0) {
+					SDL_Rect a = tile_logo_rect(tl->pos, tl->size, lw, lh, hr, px);
+					if (tl->sgState == 2 && (tl->sgShadow[0] || tl->sgShadow[1])) {
+						int pad = (int) (tl->sgPad * (float) a.w / lw + 0.5f), drop = (int) px;
+						SDL_Rect sr = { a.x - pad + drop / 2, a.y - pad + drop, a.w + pad * 2, a.h + pad * 2 };
+						ui_image_alpha(scr, tl->sgShadow, tl->sgSW, tl->sgSH, "stretch", &sr, alpha_of(fade));
+					}
+					ui_image_alpha(scr, lt, lw, lh, "stretch", &a, alpha_of(fade));
+				}
+				sgShown = true;
+			}
+		}
+		if (!sgShown && sgdb_active(cfg)) {
+			tile_sgdb(tl, i);
+			if (tl->sgState == 2) {
+				/* SteamGridDB's logo, unless it scales poorly here: smaller in
+				 * the tile than the usual one would be (a tall logo in a wide
+				 * tile), or blown up from a small picture. Then the usual one. */
+				int pad = px * 5;
+				int aw = t.w - pad * 2, ah = t.h - pad * 2;
+				int w = aw, h = tl->sgH * aw / tl->sgW;
+				if (h > ah) h = ah, w = tl->sgW * ah / tl->sgH;
+				long long usual = (long long) aw * ah * 3 / 10; /* (with no usual logo: under 30% of the room is small) */
+				if (tl->w > 0 && tl->h > 0) {
+					int uw = aw, uh = tl->h * aw / tl->w;
+					if (uh > ah) uh = ah, uw = tl->w * ah / tl->h;
+					usual = (long long) uw * uh;
+				}
+				bool small = (long long) w * h * 4 < usual * 3;
+				bool blown = w * 2 > tl->sgW * 3;
+				if (!small && !blown) {
+					SDL_Rect a = { t.x + (t.w - w) / 2, t.y + (t.h - h) / 2, w, h };
+					ui_image(scr, tl->sg, tl->sgW, tl->sgH, "stretch", &a);
+					sgShown = true;
+				}
+			}
+		}
+		if (sgShown) {
+		} else if (tl->logo[0] || tl->logo[1]) {
 			/* the logo, as large as fits with some padding, keeping its shape */
 			int pad = px * 5;
 			int aw = t.w - pad * 2, ah = t.h - pad * 2;
@@ -1164,7 +2134,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			SDL_Rect a = { t.x + (t.w - w) / 2, t.y + (t.h - h) / 2, w, h };
 			ui_image(scr, tl->logo, tl->w, tl->h, "stretch", &a);
 		} else if (games[i].supported && extracting) {
-			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 4, "Loading thumbnail...", C_DIM);
+			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 4, "Loading logo...", C_DIM);
 		} else {
 			/* no logo to be had (no map profile, or extraction failed): the name */
 			char line[300];
@@ -1184,27 +2154,27 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
 		}
 	}
-	/* header drawn last so tiles scroll underneath it */
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, g.headerH }, C_HEADER);
+	ui_clip(scr, NULL);
+	/* the dock, floating (no bar behind it) */
 	SDL_Rect sb = settings_button(scr);
 	if (storageMsg[0]) {
 		char line[300];
 		SDL_Rect vb = view_button(scr);
-		int l = vb.x + vb.w + px * 4, rr = games_button(scr).x - px * 4; /* (between the list / grid button and Supported Games) */
+		int l = vb.x + vb.w + px * 4, rr = dock_pill(scr).pill.x - px * 4; /* (between the list / grid button and the pill) */
 		fit_text(line, sizeof(line), TF_BOLD, px * 4, storageMsg, rr - l);
-		ui_font_text(scr, TF_BOLD, (l + rr) / 2, g.headerH / 2, px * 4, line, C_GOLD, 0);
+		ui_font_text(scr, TF_BOLD, (l + rr) / 2, sb.y + sb.h / 2, px * 4, line, C_GOLD, 0);
 	}
 	draw_theme_button(scr);
 	draw_view_button(scr);
-	draw_games_button(cfg, scr);
-	ui_key(scr, sb, px * 3, KEY_PLAIN);
-	label_fit(scr, sb.x + sb.w / 2, sb.y + sb.h / 2, px * 5, sb.w - px * 4, sb.h, tr("Settings"));
+	draw_dock_pill(scr);
 }
 
 /* ------------------------------------------------------------ settings */
 
 static char settingsMsg[320];
 static bool updatesOpen;   /* the Updates panel (Linux), over Settings or the game list */
+static int updScroll, updScrollMax; /* its text scrolled (What's new longer than the panel), pixels */
+static int updDragY = -1, updDragFrom;
 static bool updatesNotice; /* opened by an automatic check */
 static int updatesSel;
 
@@ -1343,44 +2313,107 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "Super Metroid", N_("The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it.") },
 	{ "The Legend of Zelda: A Link to the Past", N_("The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.") },
 	{ "Castlevania: Symphony of the Night", N_("The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen.") },
+	{ "Super Mario World", N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar.") },
+	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use.") },
 	{ "Final Fantasy III (VI)", N_("Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen.") },
 };
-/* the card's two buttons: Show all games / Show supported games only, then Back */
-static SDL_Rect supported_button(int scr, int i) {
+/* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
+ * used) and Supported Games (the games with a second screen, and whether
+ * the list shows the others too); Back. The owner, Dec 7, 2026. */
+static const struct { const char* title; const char* what; } helpTopics[] = {
+	{ N_("Playing"), N_("A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).") },
+#ifdef __ANDROID__
+	/* (Android keeps its HOME button: Back stands in, ui.c) */
+	{ N_("The menu"), N_("In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
+#else
+	{ N_("The menu"), N_("In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
+#endif
+	{ N_("The second screen"), N_("The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.") },
+	{ N_("The game list"), N_("X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.") },
+	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
+};
+static int helpTab; /* 0 General, 1 Supported Games */
+
+static SDL_Rect help_tab(int scr, int i) {
 	float px = ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	int h = px * HEADER_BTN;
-	return (SDL_Rect) { p.x + px * 6, p.y + p.h - px * 6 - h - (1 - i) * (h + px * 4), p.w - px * 12, h };
+	int gap = px * 3, w = (p.w - (int) (px * 12) - gap) / 2;
+	return (SDL_Rect) { p.x + (int) (px * 6) + i * (w + gap), p.y + (int) (px * 6), w, (int) (px * 16) };
 }
 
-static void draw_supported(const Config* cfg, int scr, int sel) {
+/* the buttons along the bottom: [0] the list's switch (Supported Games' tab), [1] Back */
+static SDL_Rect help_button(int scr, int i) {
 	float px = ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	ui_dim(scr, 200);
-	ui_fill_round(scr, p, C_HEADER, px * 4);
-	draw_set_heading(scr, p, "Supported Games", -1);
-	int x = p.x + px * 10, w = p.w - px * 20, y = p.y + px * 30;
-	for (size_t i = 0; i < sizeof(supportedGames) / sizeof(*supportedGames); ++i) {
-		ui_font_text(scr, TF_BOLD, x, y + px * 3, fit_cap(TF_BOLD, px * 6, w, supportedGames[i].title), supportedGames[i].title, C_TEXT, -1);
-		y = draw_wrapped(scr, x, y + px * 9, w, px, tr(supportedGames[i].what), C_DIM) + px * 8;
+	int gap = px * 3, h = px * 16, y = p.y + p.h - (int) (px * 6) - h, x = p.x + (int) (px * 6), w = p.w - (int) (px * 12);
+	int w0 = (w - gap) * 62 / 100;
+	return i == 0 ? (SDL_Rect) { x, y, w0, h } : (SDL_Rect) { x + w0 + gap, y, w - w0 - gap, h };
+}
+
+/* "Also list single-screen games" / "List only second-screen games": the
+ * games list's games without a second screen too, or not (show_all) */
+static const char* help_switch_label(const Config* cfg) {
+	return cfg->showAll ? N_("List only second-screen games") : N_("Also list single-screen games");
+}
+
+static void draw_help(const Config* cfg, int scr, int sel) {
+	float px = ui_px(scr);
+	SDL_Rect p = set_panel(scr);
+	ui_dim(scr, 150);
+	ui_panel(scr, p, px * 4);
+	static const char* const tabName[2] = { N_("General"), N_("Supported Games") };
+	for (int t = 0; t < 2; ++t) {
+		SDL_Rect r = help_tab(scr, t);
+		ui_key(scr, r, px * 3, t == helpTab ? KEY_SEL : KEY_PLAIN);
+		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, px * 5, tabName[t], t == helpTab ? ui_ink_on(ui_key_mid(KEY_SEL)) : C_TEXT);
 	}
-	for (int i = 0; i < 2; ++i) {
-		SDL_Rect b = supported_button(scr, i);
+	int x = p.x + px * 10, w = p.w - px * 20, y = help_tab(scr, 0).y + help_tab(scr, 0).h + px * 8;
+	size_t n = helpTab ? sizeof(supportedGames) / sizeof(*supportedGames) : sizeof(helpTopics) / sizeof(*helpTopics);
+	/* (set smaller, a little at a time, until it fits above the buttons: the
+	 * card doesn't scroll, and the text grows, translated too) */
+	int room = help_button(scr, 0).y - (int) (px * 4) - y;
+	float s = px;
+	for (;;) {
+		int h = 0;
+		for (size_t i = 0; i < n; ++i)
+			h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(helpTab ? supportedGames[i].what : helpTopics[i].what)) + (int) (s * 7);
+		if (h <= room || s < px * 0.6f) break;
+		s *= 0.97f;
+	}
+	for (size_t i = 0; i < n; ++i) {
+		const char* title = helpTab ? supportedGames[i].title : tr(helpTopics[i].title);
+		ui_font_text(scr, TF_BOLD, x, y + s * 3, fit_cap(TF_BOLD, s * 6, w, title), title, C_TEXT, -1);
+		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(helpTab ? supportedGames[i].what : helpTopics[i].what), C_DIM) + s * 7;
+	}
+	for (int i = helpTab ? 0 : 1; i < 2; ++i) {
+		SDL_Rect b = help_button(scr, i);
 		ui_key(scr, b, px * 3, sel == i ? KEY_SEL : KEY_PLAIN);
-		const char* t = i ? tr("Back") : cfg->showAll ? tr("Show supported games only") : tr("Show all games");
-		label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 4, b.h, t);
+		label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 4, b.h, i ? tr("Back") : tr(help_switch_label(cfg)));
 	}
+	/* (General: where to report a problem, beside Back as the settings pages' notes; the owner, Dec 7, 2026) */
+	if (!helpTab) set_notes(scr, p, help_button(scr, 1), tr(N_("Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues")), C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
 }
 
 /* The panel, its buttons (labels[i] on row i; sel == nRows is Back). */
 static void draw_settings_frame(int scr, const SettingsGeom* g, int sel, const char* const* labels) {
 	float px = g->px;
-	ui_dim(scr, 200);
-	ui_fill_round(scr, g->panel, C_HEADER, px * 4);
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
+	ui_panel(scr, g->panel, px * 4);
 	draw_set_heading(scr, g->panel, "System", GAME_ICON_SYSTEM);
+	/* the rows as text, a faint line between one band of them and the next
+	 * (two rows can share a band), the selected one a key; Back a key */
+	for (int i = 0; i + 1 < nRows; ++i) {
+		if (row_slot(i + 1) == row_slot(i)) continue;
+		bool near = false;
+		for (int k = 0; k < nRows; ++k)
+			if (k == sel && (row_slot(k) == row_slot(i) || row_slot(k) == row_slot(i + 1))) near = true;
+		if (near) continue;
+		SDL_Rect a = g->row[i], z = g->row[i + 1];
+		ui_group_line(scr, g->row[0].x + (int) (px * 6), (a.y + a.h + z.y) / 2, g->row[0].w - (int) (px * 12));
+	}
 	for (int i = 0; i <= nRows; ++i) {
 		SDL_Rect b = i < nRows ? g->row[i] : g->back;
-		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
+		if (i == nRows || i == sel) ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		if (i == nRows) {
 			ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, "Back", C_TEXT);
 			continue;
@@ -1438,18 +2471,24 @@ enum { SP_HOME = -1, SP_SYSTEM = 5, SP_COUNT = 6 };
 typedef struct {
 	const char* name;
 	const char* sub;
+	int icon; /* the pause menu's picture for it (game_page_icon) */
 	const char* keys[20];
 } SetPage;
 static const SetPage setPages[SP_SYSTEM] = {
-	{ N_("Games"), N_("Names, saving, logos"), { "name_tags", "save_on_quit", "auto_load", "quick_bar_hint" } },
-	{ "Screens", N_("Which screen, scale, gap"), { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
-	{ N_("Look"), N_("Shader, overlays, theme, color"), { "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo", "theme", "accent" } },
-	{ "Controls", N_("Stick, buttons, hotkeys"), { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
-	{ N_("Speed and sound"), N_("Rewind, fast forward"), { "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance",
+	/* (the owner's grouping and order, Dec 7, 2026: playing; RetroDS itself,
+	 * its look, the menu hint and the game list's names and art; the two
+	 * screens) */
+	{ N_("In-Game"), N_("Saving, shader, overlays"), 0, { "save_on_quit", "auto_load", "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo" } },
+	{ N_("App Appearance"), N_("Theme, color, menus, art"), 2, { "theme", "accent", "quick_bar_hint", "pause_menu", "name_tags", "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles",
+	                                                           "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand",
+	                                                           "steamgriddb_brand_size", "steamgriddb_save" } },
+	{ N_("Dual Screens"), N_("Which screen, scale, gap"), 1, { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
+	{ N_("Controls"), N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
+	{ N_("Speed and Sound"), N_("Clips, rewind, fast forward, sound"), 4, {
 #ifdef __ANDROID__
-	                                                       "clip_seconds", "clip_fps",
+	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
 #endif
-	                                                       NULL } },
+	                                                          "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance", NULL } },
 };
 static int setPage = SP_HOME; /* SP_HOME, a category, or SP_SYSTEM (the older panel) */
 static int setSel;
@@ -1479,6 +2518,66 @@ static int page_settings(int page, const Setting** out, const char** ids) {
 	return n;
 }
 
+/* a row that can't be changed now, greyed out and passed over: why (NULL:
+ * it can). The overlays' style and logo with the overlays off, the
+ * pattern's strength with no shader, SteamGridDB's look with its art off
+ * (the owner, Dec 7, 2026). */
+static const char* set_row_off(const Config* cfg, const char* key) {
+	if ((!strcmp(key, "overlay_style") || !strcmp(key, "bezel_logo")) && cfg->overlays == OVL_OFF) return N_("Overlays are off");
+	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
+	if (!strncmp(key, "steamgriddb_", 12) && !cfg->sgdbOn) return N_("SteamGridDB art is off");
+	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
+	return NULL;
+}
+static const SDL_Color C_OFF = { 100, 100, 120, 255 };
+
+/* the App Appearance page's row for SteamGridDB's key */
+#define SP_APPEARANCE 1
+static int sgdb_key_row(void) {
+	const Setting* rows[20];
+	const char* ids[20];
+	int n = page_settings(SP_APPEARANCE, rows, ids);
+	for (int i = 0; i < n; ++i)
+		if (!rows[i] && !strcmp(ids[i], "@sgdb_key")) return i;
+	return 0;
+}
+
+/* SteamGridDB's key: entered in a dialog on Android (its answer read by
+ * sgdb_key_poll), set in retrods.cfg on the desktop */
+#define TEXT_SGDB_KEY 1
+#ifdef __ANDROID__
+static bool keyDialogPending;
+#endif
+static char keyMsg[200];
+
+static void sgdb_key_action(void) {
+	keyMsg[0] = 0;
+#ifdef __ANDROID__
+	if (sgdb_key_from_config()) return;
+	if (android_text_dialog(TEXT_SGDB_KEY, tr("SteamGridDB API key"),
+	                        tr("Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."),
+	                        tr("API key"), "", true))
+		keyDialogPending = true;
+	else
+		snprintf(keyMsg, sizeof(keyMsg), "%s", tr("Couldn't open the box for the key."));
+#endif
+}
+
+static void sgdb_key_poll(void) {
+#ifdef __ANDROID__
+	if (!keyDialogPending) return;
+	char k[128];
+	int st = android_take_text(TEXT_SGDB_KEY, k, sizeof(k));
+	if (!st) return;
+	keyDialogPending = false;
+	if (st > 0) {
+		if (!sgdb_set_key(k)) snprintf(keyMsg, sizeof(keyMsg), "%s", tr("That isn't an API key: it's letters and digits, from steamgriddb.com."));
+		else snprintf(keyMsg, sizeof(keyMsg), "%s", k[0] ? tr("Key saved.") : tr("Key forgotten."));
+	}
+	memset(k, 0, sizeof(k));
+#endif
+}
+
 /* the game list's other screen as it was, under a screen of its own */
 static void preview_again(int scr) {
 	if (previewCfg) draw_preview(previewCfg, scr, previewSel);
@@ -1487,12 +2586,13 @@ static void preview_again(int scr) {
 static void page_action(Config* cfg, const char* id) {
 	if (!strcmp(id, "@map")) mapper_run(cfg);
 	else if (!strcmp(id, "@hotkeys")) hotkeys_run(cfg, preview_again);
+	else if (!strcmp(id, "@sgdb_key")) sgdb_key_action();
 }
 
 /* the panel, as the older Settings has it */
 static SDL_Rect set_panel(int scr) {
 	SDL_Rect r = screens[scr].rect;
-	int m = (int) ui_px(scr) * 6;
+	int m = (int) ui_px(scr) * 2; /* (near the edges: the list's tiles and dock don't show round it) */
 	return (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
 }
 
@@ -1538,7 +2638,7 @@ static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
 		/* the pause menu's picture for the page, before the title */
 		int is = cap * 2, gap = cap / 2, tw = ui_label_width(scr, cap, title);
 		SDL_Rect ib = { tx - (tw + gap + is) / 2, p.y + px * 11 - is / 2, is, is };
-		game_page_icon(scr, icon, ib, C_TEXT, C_HEADER);
+		game_page_icon(scr, icon, ib, ui_theme_light() ? ui_key_ink() : C_TEXT, C_HEADER); /* (ink on the light theme's pale panel) */
 		tx = ib.x + is + gap + tw / 2;
 	}
 	ui_label(scr, tx, p.y + px * 11, cap, title, C_TEXT);
@@ -1547,22 +2647,22 @@ static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
 static void draw_set_home(int scr, int sel) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	ui_dim(scr, 200);
-	ui_fill_round(scr, p, C_HEADER, px * 4);
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
+	ui_panel(scr, p, px * 4);
 	draw_set_heading(scr, p, "RetroDS Settings", -1);
 	for (int i = 0; i < SET_TILES; ++i) {
 		SDL_Rect t = set_tile(scr, i);
 		ui_key(scr, t, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		const char* name = i < SP_SYSTEM ? setPages[i].name : i == SP_SYSTEM ? "System" : "Back";
-		const char* sub = i < SP_SYSTEM ? setPages[i].sub : i == SP_SYSTEM ? N_("Updates, integrations"): NULL;
+		const char* sub = i < SP_SYSTEM ? setPages[i].sub : i == SP_SYSTEM ? N_("Language, updates, save states"): NULL;
 #ifdef __ANDROID__
-		if (i == SP_SYSTEM) sub = N_("Folders, accounts, updates");
+		if (i == SP_SYSTEM) sub = N_("Language, folders, updates");
 #endif
 		/* the pause menu's picture (not on Back), then the text, all left-aligned in the button */
 		int iw = t.h * 6 / 10, gap = px * 3, x0 = t.x + px * 5, tx = x0 + iw + gap;
 		if (i <= SP_SYSTEM) {
 			SDL_Rect ib = { x0, t.y, iw, t.h };
-			game_page_icon(scr, i == SP_SYSTEM ? GAME_ICON_SYSTEM : i, ib, i == sel || !ui_theme_light() ? C_TEXT : ui_key_ink(), ui_key_mid(i == sel ? KEY_SEL : KEY_PLAIN));
+			game_page_icon(scr, i == SP_SYSTEM ? GAME_ICON_SYSTEM : setPages[i].icon, ib, i == sel || !ui_theme_light() ? C_TEXT : ui_key_ink(), ui_key_mid(i == sel ? KEY_SEL : KEY_PLAIN));
 		}
 		if (i == SET_BACK) { /* (Back, across its row: in the middle) */
 			ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + t.h / 2, px * 6, name, C_TEXT, 0);
@@ -1581,15 +2681,30 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 	const char* ids[20];
 	int n = page_settings(page, rows, ids), nv = setNVis(n);
 	setTop = SDL_clamp(setTop, 0, SDL_max(0, n - SET_VIS));
-	ui_dim(scr, 200);
-	ui_fill_round(scr, p, C_HEADER, px * 4);
-	draw_set_heading(scr, p, setPages[page].name, page);
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
+	ui_panel(scr, p, px * 4);
+	draw_set_heading(scr, p, setPages[page].name, setPages[page].icon);
+	/* the rows as text with a faint line between them, the selected one a
+	 * key; Back a key of its own */
+	for (int s = 0; s + 1 < nv; ++s) {
+		SDL_Rect r0 = set_row(scr, nv, s), r1 = set_row(scr, nv, s + 1);
+		if (setTop + s != sel && setTop + s + 1 != sel) ui_group_line(scr, r0.x + px * 6, (r0.y + r0.h + r1.y) / 2, r0.w - px * 12);
+	}
 	for (int s = 0; s <= nv; ++s) {
 		int i = s == nv ? n : setTop + s;
 		SDL_Rect r = set_row(scr, nv, s);
-		ui_key(scr, r, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
+		if (i == n || i == sel) ui_key(scr, r, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		if (i == n) {
 			ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, px * 5, "Back", C_TEXT);
+			continue;
+		}
+		if (!rows[i] && !strcmp(ids[i], "@sgdb_key")) {
+			/* SteamGridDB's key: whether there's one (never the key itself) */
+			const char* val = sgdb_key_from_config() ? N_("In retrods.cfg") : sgdb_has_key() ? N_("Set") : N_("Not set");
+			int ax = r.x + r.w - px * 6;
+			ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, px * 5, "SteamGridDB key", C_TEXT, -1);
+			ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
+			ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, px * 5, val, ui_value_color(i == sel), 1);
 			continue;
 		}
 		if (!rows[i]) {
@@ -1600,12 +2715,13 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 		char val[48];
 		config_setting_text(cfg, rows[i], val, sizeof(val));
 		int ax = r.x + r.w - px * 6;
+		bool off = set_row_off(cfg, ids[i]) != NULL;
 		/* (the value keeps at most 55% of the row, the label the rest: either is set smaller to fit) */
 		int vcap = fit_cap(TF_BOLD, px * 5, r.w * 55 / 100, val), vw = ui_font_width(TF_BOLD, vcap, val);
 		int lroom = (ax - px * 16 - vw) - (r.x + px * 6) - px * 8;
-		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, lroom, rows[i]->label), rows[i]->label, C_TEXT, -1);
+		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, lroom, rows[i]->label), rows[i]->label, off ? C_OFF : C_TEXT, -1);
 		ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
-		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, C_GOLD, 1);
+		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, off ? C_OFF : ui_value_color(i == sel), 1);
 		ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, r.y + r.h / 2, px * 6, "‹", i == sel ? C_TEXT : C_DIM, 1);
 	}
 	if (n > SET_VIS) {
@@ -1614,12 +2730,27 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 		int bw = px * 2, bx = p.x + p.w - px * 4, th = z.y + z.h - a.y;
 		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, px);
 		int bh = SDL_max(bw * 3, th * SET_VIS / n), by = a.y + (th - bh) * setTop / SDL_max(1, n - SET_VIS);
-		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, C_GOLD, px);
+		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), px);
 	}
 	const char* note = sel >= n ? NULL : rows[sel] ? rows[sel]->note
-	                 : !strcmp(ids[sel], "@map") ? N_("Sets which of this device's buttons does what."): N_("Sets the shortcuts: the hotkey button held with another.");
+	                 : !strcmp(ids[sel], "@map") ? N_("Sets which of this device's buttons does what.")
+	                 : !strcmp(ids[sel], "@sgdb_key") ? NULL
+	                 : N_("Sets the shortcuts: the hotkey button held with another.");
 	if (note) {
 		set_notes(scr, p, set_row(scr, nv, nv), note, C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
+	} else if (sel < n && !rows[sel]) {
+		/* SteamGridDB's key: how to get one, and what went wrong, if anything */
+		char problem[200];
+		sgdb_problem(problem, sizeof(problem));
+		const char* how =
+#ifdef __ANDROID__
+		    sgdb_key_from_config() ? N_("Set by steamgriddb_key in retrods.cfg.") : keyDialogPending ? N_("Enter the key in the box...")
+		                                                                          : N_("Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared.");
+#else
+		    sgdb_key_from_config() ? N_("Set by steamgriddb_key in retrods.cfg.") : N_("Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API).");
+#endif
+		const char* second = keyMsg[0] ? keyMsg : problem[0] ? tr(problem) : NULL;
+		set_notes(scr, p, set_row(scr, nv, nv), how, C_DIM, TF_BODY, second, C_GOLD, TF_BODY);
 	}
 }
 
@@ -1694,8 +2825,8 @@ static void system_action(Config* cfg, int row) {
 	if (confirmRow != row) {
 		confirmRow = row;
 		snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-		         rowKind[row] == ROW_RESET ? tr("Are you sure? Touch it again to put every setting back to its default. Anything else cancels.")
-		                                   : tr("Are you sure? Touch it again to delete every game's own settings. Anything else cancels."));
+		         rowKind[row] == ROW_RESET ? tr("Choose it again to put every setting back to its default. Anything else cancels.")
+		                                   : tr("Choose it again to delete every game's own settings. Anything else cancels."));
 		return;
 	}
 	confirmRow = -1;
@@ -1712,6 +2843,7 @@ static void system_action(Config* cfg, int row) {
 
 /* one frame of input for the pages; false when Settings should close */
 static bool settings_pages_input(Config* cfg, int ls) {
+	sgdb_key_poll();
 	const Setting* rows[20];
 	const char* ids[20];
 	int n = setPage >= 0 && setPage < SP_SYSTEM ? page_settings(setPage, rows, ids) : 0;
@@ -1731,8 +2863,9 @@ static bool settings_pages_input(Config* cfg, int ls) {
 		if (back) return false;
 	} else {
 		int dir = 0;
-		if (btn_pressed(B_DOWN)) setSel = (setSel + 1) % (n + 1);
-		if (btn_pressed(B_UP)) setSel = (setSel + n) % (n + 1);
+		/* (greyed-out rows passed over: Back never is) */
+		if (btn_pressed(B_DOWN)) do setSel = (setSel + 1) % (n + 1); while (setSel < n && rows[setSel] && set_row_off(cfg, ids[setSel]));
+		if (btn_pressed(B_UP)) do setSel = (setSel + n) % (n + 1); while (setSel < n && rows[setSel] && set_row_off(cfg, ids[setSel]));
 		set_scroll(n);
 		if (btn_pressed(B_LEFT)) dir = -1;
 		if (btn_pressed(B_RIGHT) || btn_pressed(B_A) || btn_pressed(B_START)) dir = 1;
@@ -1785,6 +2918,7 @@ static bool settings_pages_input(Config* cfg, int ls) {
 		for (int i = setTop; i < setTop + nv; ++i) {
 			SDL_Rect r = set_row(ls, nv, i - setTop);
 			if (!SDL_PointInRect(&q, &r)) continue;
+			if (rows[i] && set_row_off(cfg, ids[i])) continue; /* (greyed out) */
 			setSel = i;
 			if (!rows[i]) {
 				page_action(cfg, ids[i]);
@@ -1834,10 +2968,10 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	SettingsGeom g = settings_geom(scr);
 	char user[128], err[256];
 	int ra = ra_account(user, sizeof(user), err, sizeof(err));
-	const char* raLabel = ra == RA_ACCOUNT_OK     ? N_("RetroAchievements: Sign Out"):
-	                      ra == RA_ACCOUNT_BUSY   ? N_("RetroAchievements: Signing In..."):
+	const char* raLabel = ra == RA_ACCOUNT_OK     ? N_("RetroAchievements: Sign out"):
+	                      ra == RA_ACCOUNT_BUSY   ? N_("RetroAchievements: Signing in..."):
 	                      ra == RA_ACCOUNT_OFF    ? N_("RetroAchievements: Off"):
-	                                                N_("RetroAchievements: Sign In");
+	                                                N_("RetroAchievements: Sign in");
 	const char* labels[SETTINGS_MAX];
 	for (int i = 0; i < nRows; ++i) {
 		int k = rowKind[i];
@@ -1845,9 +2979,9 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		          : k == ROW_ESDE    ? (esde_integration_on() ? N_("RetroDS in ES-DE: On"): N_("RetroDS in ES-DE: Off"))
 		          : k == ROW_FOLDERS ? "Folders"
 		          : k == ROW_RA      ? raLabel
-		          : k == ROW_ROTATION ? (android_rotation_get() == 1 ? N_("Rotation: Portrait"): android_rotation_get() == 2 ? N_("Rotation: Landscape"): N_("Rotation: Auto"))
-		          : k == ROW_RESET   ? (confirmRow == i ? N_("Are you sure? Reset settings"): N_("Reset settings to defaults"))
-		          : k == ROW_DELCFG  ? (confirmRow == i ? N_("Are you sure? Delete them"): N_("Delete per-game settings"))
+		          : k == ROW_ROTATION ? (android_rotation_get() == 1 ? N_("Rotation: Portrait"): android_rotation_get() == 2 ? N_("Rotation: Landscape"): N_("Rotation: Automatic"))
+		          : k == ROW_RESET   ? (confirmRow == i ? N_("Reset all settings?"): N_("Reset settings to defaults"))
+		          : k == ROW_DELCFG  ? (confirmRow == i ? N_("Delete per-game settings?"): N_("Delete per-game settings"))
 		                             : N_("Updates");
 	}
 	draw_settings_frame(scr, &g, sel, labels);
@@ -1924,7 +3058,7 @@ static void settings_activate(Config* cfg, int row) {
 		foldersOpen = true, foldersSel = 0;
 		return;
 	case ROW_UPDATES:
-		updatesOpen = true, updatesNotice = false, updatesSel = 0;
+		updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
 		return;
 	default:
 		break;
@@ -2069,7 +3203,8 @@ static FoldersGeom folders_geom(int scr, int nb) {
 	/* (the first two, the Super Nintendo's and the PlayStation's folders, side by side on one row) */
 	int rows = nb - 1;
 	int m = px * 6, rowH = rows > 5 ? px * 12 : px * 14, gap = px * 3;
-	g.panel = (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
+	int pm = px * 2; /* (the panel near the edges, as Settings') */
+	g.panel = (SDL_Rect) { pm, pm, r.w - pm * 2, r.h - pm * 2 };
 	int y = g.panel.y + g.panel.h - px * 6;
 	for (int i = nb - 1; i >= 1; --i) {
 		y -= rowH;
@@ -2091,8 +3226,8 @@ static void draw_folders(const Config* cfg, int scr, int sel) {
 	int nb = folders_buttons(cfg, ids);
 	FoldersGeom g = folders_geom(scr, nb);
 	float px = g.px;
-	ui_dim(scr, 200);
-	ui_fill_round(scr, g.panel, C_HEADER, px * 4);
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
+	ui_panel(scr, g.panel, px * 4);
 	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6, "Folders", C_TEXT);
 	for (int i = 0; i < nb; ++i) {
 		SDL_Rect b = g.btn[i];
@@ -2207,11 +3342,11 @@ static void states_text(const Config* cfg, char* out, size_t n) {
 	bool compress;
 	bool found = retroarch_state_dir(cfg, states_rom(), dir, sizeof(dir), &compress);
 	if (!found)
-		snprintf(out, n, tr("Slots 0-9 and the resume point are RetroDS's own. To share them, choose RetroArch's state folder."));
+		snprintf(out, n, tr("Slots 0-9 and the state saved on quit are RetroDS's own. To share them, choose RetroArch's state folder."));
 	else if (strcmp(cfg->stateFolder, "retroarch"))
-		snprintf(out, n, tr("Slots 0-9 and the resume point are RetroDS's own. Shared, they're RetroArch's: %s."), path_tail(dir));
+		snprintf(out, n, tr("Slots 0-9 and the state saved on quit are RetroDS's own. Shared, they're RetroArch's: %s."), path_tail(dir));
 	else
-		snprintf(out, n, tr("Slots 0-9 and the resume point are RetroArch's (its SNES core set to bsnes): %s."), path_tail(dir));
+		snprintf(out, n, tr("Slots 0-9 and the state saved on quit are RetroArch's (its SNES core set to bsnes): %s."), path_tail(dir));
 }
 /* Settings > RetroArch's Folder: its state folder chosen by hand (kept as
  * retroarch_state_dir in library.cfg), or found from its settings again
@@ -2223,20 +3358,20 @@ static void states_dir_pick(Config* cfg) {
 	bool byHand = cfg->raStateDir[0] != 0;
 	/* (opens at the folder now, else where ROCKNIX or BananaOS keep RetroArch's states; else home) */
 	const char* start = found ? dir : file_exists("/storage/roms") ? "/storage/roms/savestates" : "/data/states";
-	FolderPick r = folder_pick("RetroArch's State Folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
+	FolderPick r = folder_pick("RetroArch's state folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
 	                           sizeof(chosen));
 	if (r == FOLDER_CANCEL) return;
 	if (r == FOLDER_CHOSEN) {
 		snprintf(cfg->raStateDir, sizeof(cfg->raStateDir), "%s", chosen);
 		snprintf(cfg->stateFolder, sizeof(cfg->stateFolder), "retroarch");
-		snprintf(settingsMsg, sizeof(settingsMsg), tr("Slots 0-9 and the automatic state are now shared with RetroArch, in %s."), path_tail(chosen));
+		snprintf(settingsMsg, sizeof(settingsMsg), tr("Slots 0-9 and the state saved on quit are now shared with RetroArch, in %s."), path_tail(chosen));
 	} else {
 		cfg->raStateDir[0] = 0;
 		if (retroarch_state_dir(cfg, states_rom(), dir, sizeof(dir), &compress)) {
 			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's state folder is found from its settings again: %s."), path_tail(dir));
 		} else {
 			snprintf(cfg->stateFolder, sizeof(cfg->stateFolder), "retrods");
-			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's settings weren't found, so slots 0-9 and the automatic state are RetroDS's own again."));
+			snprintf(settingsMsg, sizeof(settingsMsg), tr("RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."));
 		}
 	}
 	save_library_cfg(cfg);
@@ -2266,7 +3401,7 @@ static void states_switch(Config* cfg) {
 	save_library_cfg(cfg);
 	fprintf(stderr, "library: save states %s\n", shared ? "in RetroDS's own folder" : "shared with RetroArch");
 	snprintf(settingsMsg, sizeof(settingsMsg), "%s",
-	         shared ? tr("Slots 0-9 and the automatic state are RetroDS's own again. The states saved in RetroArch's folder stay there."): tr("Slots 0-9 and the automatic state are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."));
+	         shared ? tr("Slots 0-9 and the state saved on quit are RetroDS's own again. The states saved in RetroArch's folder stay there."): tr("Slots 0-9 and the state saved on quit are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."));
 }
 
 static void draw_settings(const Config* cfg, int scr, int sel) {
@@ -2279,11 +3414,11 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	states_dir_text(cfg, statesDirText, sizeof(statesDirText));
 	for (int i = 0; i < nRows; ++i) {
 		labels[i] = rowKind[i] == ROW_LANGUAGE ? lang_label(cfg)
-		          : rowKind[i] == ROW_RESET  ? (confirmRow == i ? N_("Are you sure? Reset settings"): N_("Reset settings to defaults"))
-		          : rowKind[i] == ROW_DELCFG ? (confirmRow == i ? N_("Are you sure? Delete them"): N_("Delete per-game settings"))
-		          : rowKind[i] == ROW_STATES ? (shared ? N_("Save States: Shared with RetroArch"): N_("Save States: RetroDS's Own"))
-		          : rowKind[i] == ROW_STATES_DIR ? "RetroArch's State Folder"
-		          : rowKind[i] == ROW_PERF   ? (cfg->perfMax ? N_("Performance: Set to Max"): N_("Performance: Let the System Decide"))
+		          : rowKind[i] == ROW_RESET  ? (confirmRow == i ? N_("Reset all settings?"): N_("Reset settings to defaults"))
+		          : rowKind[i] == ROW_DELCFG ? (confirmRow == i ? N_("Delete per-game settings?"): N_("Delete per-game settings"))
+		          : rowKind[i] == ROW_STATES ? (shared ? N_("Save states: Shared with RetroArch"): N_("Save states: RetroDS's own"))
+		          : rowKind[i] == ROW_STATES_DIR ? "RetroArch's state folder"
+		          : rowKind[i] == ROW_PERF   ? (cfg->perfMax ? N_("Performance: Set to max"): N_("Performance: Let the system decide"))
 		                                     : N_("Updates");
 	}
 	draw_settings_frame(scr, &g, sel, labels);
@@ -2296,7 +3431,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	                   : rowKind[i] == ROW_PERF
 	                       ? (cfg->perfMax ? N_("The processor, memory and graphics run at full speed while RetroDS is open: "
 	                                         "the smoothest play, but the battery runs down faster and the device gets warmer."): N_("The system sets the speed, as for its other emulators. If games stutter or "
-	                                         "the sound breaks up, try Set to Max."))
+	                                         "the sound breaks up, try Set to max."))
 	                       : update_blurb();
 	/* a message from switching a row (settings_activate): in place of its text */
 	bool msg = settingsMsg[0] && settingsMsgRow == i;
@@ -2314,7 +3449,7 @@ static void settings_activate(Config* cfg, int row) {
 	confirmRow = -1;
 	if (rowKind[row] == ROW_LANGUAGE) {
 		if (config_setting_step(cfg, lang_setting(), 1)) setting_changed(cfg, lang_setting());
-	} else if (rowKind[row] == ROW_UPDATES) updatesOpen = true, updatesNotice = false, updatesSel = 0;
+	} else if (rowKind[row] == ROW_UPDATES) updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
 	else if (rowKind[row] == ROW_STATES) states_switch(cfg);
 	else if (rowKind[row] == ROW_STATES_DIR) states_dir_pick(cfg);
 	else if (rowKind[row] == ROW_PERF) {
@@ -2371,8 +3506,9 @@ static UpdatesGeom updates_geom(int scr, int nb) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	g.px = px;
-	int m = px * 6, rowH = px * 15, gap = px * 4;
-	g.panel = (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
+	int rowH = px * 15, gap = px * 4;
+	int pm = px * 2; /* (the panel near the edges, as Settings') */
+	g.panel = (SDL_Rect) { pm, pm, r.w - pm * 2, r.h - pm * 2 };
 	int y = g.panel.y + g.panel.h - px * 6;
 	for (int i = nb - 1; i >= 0; --i) {
 		y -= rowH;
@@ -2392,8 +3528,8 @@ static void draw_updates(int scr, int sel) {
 	int nb = update_buttons(&u, ids);
 	UpdatesGeom g = updates_geom(scr, nb);
 	float px = g.px;
-	ui_dim(scr, 200);
-	ui_fill_round(scr, g.panel, C_HEADER, px * 4);
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
+	ui_panel(scr, g.panel, px * 4);
 	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6,
 	         u.state == UPD_AVAILABLE ? "A new version of RetroDS" : "Updates", C_TEXT);
 	for (int i = 0; i < nb; ++i) {
@@ -2404,7 +3540,7 @@ static void draw_updates(int scr, int sel) {
 		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
 		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, label, C_TEXT);
 	}
-	int tx = g.text.x, tw = g.text.w, y = g.text.y;
+	int tx = g.text.x, tw = g.text.w, y = g.text.y - updScroll;
 	char line[1600];
 	SDL_Rect clip = { screens[scr].rect.x + g.text.x, screens[scr].rect.y + g.text.y, g.text.w, g.text.h };
 	ui_clip(scr, &clip);
@@ -2429,6 +3565,14 @@ static void draw_updates(int scr, int sel) {
 			y = draw_wrapped(scr, tx + (bullet ? px * 3 : 0), y + (heading ? px * 3 : px), tw - (bullet ? px * 3 : 0), px, line,
 			                 heading ? C_TEXT : C_DIM);
 		}
+		/* (longer than the panel: it scrolls, a bar at its right edge says where) */
+		updScrollMax = SDL_max(0, y + updScroll - g.text.y - g.text.h);
+		if (updScroll > updScrollMax) updScroll = updScrollMax;
+		if (updScrollMax > 0) {
+			int all = g.text.h + updScrollMax, bh = SDL_max((int) (px * 6), g.text.h * g.text.h / all);
+			int by = g.text.y + (g.text.h - bh) * updScroll / updScrollMax;
+			ui_fill(scr, (SDL_Rect) { g.text.x + g.text.w - (int) px, by, (int) px, bh }, C_DIM);
+		}
 		break;
 	case UPD_DOWNLOADING:
 	case UPD_INSTALLING:
@@ -2446,7 +3590,7 @@ static void draw_updates(int scr, int sel) {
 #else
 		const char* what = u.state == UPD_DOWNLOADING ? N_("Downloading"): u.state == UPD_INSTALLING ? N_("Installing"): N_("Installed");
 #endif
-		snprintf(line, sizeof(line), u.state == UPD_DONE ? tr("%s v%s. Restarting..."): "%s v%s...", what, u.version);
+		snprintf(line, sizeof(line), u.state == UPD_DONE ? tr("%s v%s. Restarting..."): "%s v%s...", tr(what), u.version);
 		ui_label(scr, g.panel.x + g.panel.w / 2, g.bar.y - px * 10, px * 5, line, C_TEXT);
 		int pc = u.state == UPD_DOWNLOADING ? u.percent : 100;
 		ui_fill(scr, g.bar, C_ROW);
@@ -2471,7 +3615,7 @@ static void draw_updates(int scr, int sel) {
 			y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_DIM);
 		}
 		draw_wrapped(scr, tx, y + px * 3, tw, px,
-		             "With automatic checks on, RetroDS looks for a new version once a day when the game list opens, and asks "
+		             "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks "
 		             "before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.",
 		             C_DIM);
 	}
@@ -2492,6 +3636,12 @@ static bool updates_input(int ls) {
 		if (btn_pressed(B_UP)) updatesSel = (updatesSel + nb - 1) % nb;
 		if (btn_pressed(B_A) || btn_pressed(B_START)) act = ids[updatesSel];
 	}
+	/* What's new longer than the panel: L and R scroll it, as does a drag on it */
+	if (updScrollMax > 0) {
+		float upx = ui_px(ls);
+		if (btn_pressed(B_R)) updScroll = SDL_min(updScrollMax, updScroll + (int) (upx * 30));
+		if (btn_pressed(B_L)) updScroll = SDL_max(0, updScroll - (int) (upx * 30));
+	}
 	if (btn_pressed(B_B) || btn_released(B_HOME)) {
 		act = u.state == UPD_DOWNLOADING ? UB_CANCEL : u.state == UPD_AVAILABLE ? UB_LATER
 		    : u.state == UPD_INSTALLING ? -1
@@ -2502,9 +3652,13 @@ static bool updates_input(int ls) {
 	}
 	Pointer p;
 	while (ui_next_pointer(&p)) {
-		if (p.screen != ls || p.kind != 1) continue;
+		if (p.screen != ls) continue;
 		UpdatesGeom g = updates_geom(ls, nb);
 		SDL_Point pt = { p.x, p.y };
+		if (p.kind == 2) updDragY = -1;
+		if (p.kind == 3 && updDragY >= 0) updScroll = SDL_clamp(updDragFrom + updDragY - p.y, 0, updScrollMax);
+		if (p.kind != 1) continue;
+		if (updScrollMax > 0 && SDL_PointInRect(&pt, &g.text)) updDragY = p.y, updDragFrom = updScroll;
 		for (int i = 0; i < nb; ++i) {
 			if (SDL_PointInRect(&pt, &g.btn[i])) updatesSel = i, act = ids[i];
 		}
@@ -2546,7 +3700,8 @@ static void prioritise(int scr, int sel, int scroll) {
 	SDL_Rect r = screens[scr].rect;
 	for (int i = nGames - 1; i >= 0; --i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
-		if (i != sel && t.y + t.h > g.headerH && t.y < r.h) logo_front(games[i].code, false);
+		if (i != sel && t.y + t.h > g.headerH && t.y < g.dockTop) logo_front(games[i].code, false);
+		(void) r;
 	}
 	if (sel >= 0 && sel < nGames) logo_front(games[sel].code, false);
 }
@@ -2567,8 +3722,21 @@ static int keep_visible(int scr, int sel, int scroll) {
 	return clamp_scroll(scr, scroll);
 }
 
+/* Y on the game list (or a tap on the top screen): SteamGridDB's picker for
+ * the selected game; with SteamGridDB on but no key yet, Settings > App Appearance,
+ * where the key's row is */
+static bool open_art_picker(const Config* cfg, int sel) {
+	if (!cfg->sgdbOn || sel < 0 || sel >= nGames) return false;
+	if (!sgdb_has_key()) return false;
+	char q[256];
+	art_query(sel, q, sizeof(q));
+	sgdb_picker_open(cfg, games[sel].code, games[sel].name, q);
+	return true;
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	storage_check(cfg);
+	sgdb_init(cfg);
 	ui_touch_follow(false); /* (the list stays on its screen, whichever is tapped) */
 
 	/* the last game played (reselected) */
@@ -2614,12 +3782,13 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	bool quit = false;
 	int repeat = 0;
 	bool settingsOpen = false;
-	bool supportedOpen = false; /* the Supported Games panel */
-	int supportedSel = 1;       /* its button: 0 Show all games / supported only, 1 Back */
+	bool supportedOpen = false; /* Help (its General and Supported Games tabs) */
+	int supportedSel = 1;       /* its button: 0 the list's switch (Supported Games), 1 Back */
 	int settingsSel = 0;
 	settingsMsg[0] = 0;
 	updatesOpen = false;
-	update_auto_check(); /* once a day, in the background */
+	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
+	ui_on_foreground(update_auto_check); /* and when RetroDS comes back to the front (a game sets its own) */
 #ifdef RETRODS_UPDATES
 	int restartIn = -1; /* frames until the restart into an installed update */
 #endif
@@ -2680,7 +3849,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		/* an automatic check found a new version: ask (on the game list) */
 		if (!updatesOpen && !settingsOpen && update_notice_pending()) {
 			update_notice_seen();
-			updatesOpen = true, updatesNotice = true, updatesSel = 0;
+			updatesOpen = true, updatesNotice = true, updatesSel = 0, updScroll = 0;
 		}
 		if (updatesOpen) {
 			if (!updates_input(ls)) updatesOpen = false;
@@ -2729,23 +3898,32 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 #endif
 		if (supportedOpen) {
-			/* its button switches between the supported games and all of them
-			 * (show_all, kept for all games), the list made again; Back, B or a
-			 * tap anywhere else closes it */
+			/* Help: L1 / R1 (or a tap) between its tabs; on Supported Games,
+			 * Left / Right between the list's switch (show_all, kept for all
+			 * games, the list made again) and Back; A presses, B, SELECT or a
+			 * tap outside closes it */
 			bool flip = false;
-			if (btn_pressed(B_UP) || btn_pressed(B_DOWN)) supportedSel = !supportedSel;
-			if (btn_pressed(B_A) || btn_pressed(B_START)) {
+			if (btn_pressed(B_L) || btn_pressed(B_R)) helpTab = !helpTab, supportedSel = 1;
+			if (helpTab == 1 && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) supportedSel = !supportedSel;
+			if (!helpTab) supportedSel = 1;
+			if (btn_pressed(B_A)) {
 				if (supportedSel == 0) flip = true;
 				else supportedOpen = false;
 			}
-			if (btn_pressed(B_B) || btn_released(B_HOME)) supportedOpen = false;
+			if (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME)) supportedOpen = false;
 			Pointer sp;
 			while (ui_next_pointer(&sp)) {
 				if (sp.screen != ls || sp.kind != 1) continue;
-				SDL_Rect fb = supported_button(ls, 0);
 				SDL_Point pt = { sp.x, sp.y };
-				if (SDL_PointInRect(&pt, &fb)) flip = true;
-				else supportedOpen = false;
+				SDL_Rect fb = help_button(ls, 0), bb = help_button(ls, 1), panel = set_panel(ls);
+				bool tab = false;
+				for (int t = 0; t < 2; ++t) {
+					SDL_Rect tr_ = help_tab(ls, t);
+					if (SDL_PointInRect(&pt, &tr_)) helpTab = t, supportedSel = 1, tab = true;
+				}
+				if (tab) continue;
+				if (helpTab == 1 && SDL_PointInRect(&pt, &fb)) flip = true;
+				else if (SDL_PointInRect(&pt, &bb) || !SDL_PointInRect(&pt, &panel)) supportedOpen = false;
 			}
 			if (flip) {
 				char keep[sizeof(games[0].path)] = "";
@@ -2767,7 +3945,21 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			pressed = false;
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
-			if (supportedOpen) draw_supported(cfg, ls, supportedSel);
+			if (supportedOpen) draw_help(cfg, ls, supportedSel);
+			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			ui_present();
+			SDL_Delay(15);
+			continue;
+		}
+		if (sgdb_picker_is_open()) {
+			if (!sgdb_picker_input(ls)) {
+				free_tiles(); /* (a logo chosen: the grid's again) */
+				artFor = -2;
+			}
+			pressed = false;
+			ui_clear();
+			draw_list(cfg, ls, sel, scroll);
+			sgdb_picker_draw(ls);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			ui_present();
 			SDL_Delay(15);
@@ -2856,17 +4048,63 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
 			continue;
 		}
+		/* the dock: R2 down to it (on Settings), L2 back up to the game
+		 * selected (in view again); in it Left / Right, A presses, Up or B
+		 * back up too */
+		if (btn_pressed(B_R2)) {
+			if (dockSel < 0) dockSel = DOCK_SETTINGS;
+			continue;
+		}
+		if (btn_pressed(B_L2) && dockSel >= 0) {
+			dockSel = -1;
+			scroll = sel >= 0 ? keep_visible(ls, sel, scroll) : scroll;
+			continue;
+		}
+		if (dockSel >= 0) {
+			if (btn_pressed(B_LEFT)) dockSel = SDL_max(0, dockSel - 1);
+			if (btn_pressed(B_RIGHT)) dockSel = SDL_min(DOCK_N - 1, dockSel + 1);
+			if (btn_pressed(B_UP) || btn_pressed(B_B) || btn_released(B_HOME)) {
+				dockSel = -1;
+				scroll = sel >= 0 ? keep_visible(ls, sel, scroll) : scroll;
+				continue;
+			}
+			if (btn_pressed(B_A)) {
+				if (dockSel == DOCK_THEME) toggle_theme(cfg);
+				else if (dockSel == DOCK_VIEW) toggle_view(cfg), scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
+				else if (dockSel == DOCK_HELP) supportedOpen = true, supportedSel = 1, helpTab = 0;
+				else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0;
+				continue;
+			}
+		}
 		if (btn_pressed(B_SELECT)) {
+			supportedOpen = true, supportedSel = 1, helpTab = 0;
+			continue;
+		}
+		if (btn_pressed(B_START)) {
 			settingsOpen = true;
 			setPage = SP_HOME, setSel = 0;
 			settingsSel = 0;
 			settingsMsg[0] = 0;
 			continue;
 		}
+		if (btn_pressed(B_Y) && cfg->sgdbOn) {
+			if (!open_art_picker(cfg, sel)) {
+				/* (no key yet: where it's entered) */
+				settingsOpen = true;
+				setPage = SP_APPEARANCE, setSel = sgdb_key_row();
+				setTop = SDL_max(0, setSel - SET_VIS + 1);
+			}
+			continue;
+		}
 
-		if (nGames) {
-			/* up/down: a row, left/right: a column, L/R: a screenful */
+		if (nGames && dockSel < 0) {
+			/* up/down: a row, left/right: a column, L/R: a screenful; Down
+			 * from the last row: the dock */
 			int dir = 0;
+			if (btn_pressed(B_DOWN) && (sel < 0 || sel / g.cols == (nGames - 1) / g.cols)) {
+				dockSel = DOCK_SETTINGS;
+				continue;
+			}
 			if (btn_pressed(B_DOWN)) dir = g.cols, repeat = 0;
 			if (btn_pressed(B_UP)) dir = -g.cols, repeat = 0;
 			if (btn_pressed(B_RIGHT)) dir = 1, repeat = 0;
@@ -2883,20 +4121,25 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				if (sel >= nGames) sel = nGames - 1;
 				scroll = keep_visible(ls, sel, scroll);
 			}
-			if (btn_pressed(B_A) || btn_pressed(B_START)) chosen = sel;
+			if (btn_pressed(B_A)) chosen = sel; /* (START: Settings) */
 		}
-		if (btn_pressed(B_B) || btn_released(B_HOME)) quit = true;
+		if (dockSel < 0 && (btn_pressed(B_B) || btn_released(B_HOME))) quit = true;
 
 		Pointer p;
 		while (ui_next_pointer(&p)) {
-			if (p.screen != ls) continue;
+			if (p.screen != ls) {
+				/* a tap on the top screen's art: its picker */
+				if (p.kind == 1 && nScreens > 1 && p.screen == ui_other_screen() && sgdb_active(cfg) && heroPic.path[0] && open_art_picker(cfg, sel)) break;
+				continue;
+			}
 			if (p.kind == 1) {
 				SDL_Rect sb = settings_button(ls), vb = view_button(ls), tb = theme_button(ls), gb = games_button(ls);
 				SDL_Point pt = { p.x, p.y };
 				if (SDL_PointInRect(&pt, &gb)) {
-					/* Supported Games: the list of games with a second screen */
+					/* Help: General, Supported Games */
 					supportedOpen = true;
 					supportedSel = 1;
+					helpTab = 0;
 					pressed = false;
 					break;
 				}
@@ -2929,7 +4172,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			} else if (p.kind == 2 && pressed) {
 				pressed = false;
 				if (dragging) continue;
-				if (p.y >= g.headerH) {
+				if (p.y >= g.headerH && p.y < g.dockTop) {
 					for (int i = 0; i < nGames; ++i) {
 						SDL_Rect t = tile_rect(&g, i, scroll);
 						if (p.x >= t.x && p.x < t.x + t.w && p.y >= t.y && p.y < t.y + t.h) {
@@ -2950,6 +4193,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 
 		ui_clear();
 		draw_list(cfg, ls, sel, scroll);
+		draw_notice(ls);
 		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 		ui_present();
 		SDL_Delay(15);
@@ -2958,6 +4202,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	free_thumbs();
 	free_brand();
 	free_tiles();
+	free_art();
 	if (chosen < 0) return false;
 	snprintf(outPath, outSize, "%s", games[chosen].path);
 	f = fopen(lastFile, "w");

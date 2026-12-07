@@ -3,6 +3,7 @@
 #ifdef RETRODS_UPDATES
 
 #include "http.h"
+#include "i18n.h"
 #include "paths.h"
 #include "sha256.h"
 #ifdef __ANDROID__
@@ -12,6 +13,7 @@
 #include <dirent.h>
 
 #include <SDL.h>
+#include <stdarg.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <libgen.h>
@@ -23,12 +25,20 @@
 #include <unistd.h>
 
 #define DEFAULT_URL "https://api.github.com/repos/iosue-iulianus/retro-ds/releases/latest"
-#define CHECK_EVERY (24 * 60 * 60)
-#ifdef __ANDROID__
-#define ASSET_END "-android.apk" /* retrods-vX.Y.Z-android.apk */
-#else
-#define ASSET_END "-linux-aarch64.zip"
-#endif
+/* Checked whenever the game list opens or RetroDS comes back to the front
+ * (the owner, Dec 7, 2026: a check at 8 a.m. missed a release that
+ * afternoon), but not again within this: GitHub allows sixty unsigned
+ * calls an hour. */
+#define CHECK_GAP (10 * 60)
+/* The release's file: retrods-vX.Y.Z plus one of these. Android's update
+ * file is the same APK as the plain one, uploaded twice: the updater takes
+ * it, so GitHub's download counts tell new installs (the plain APK, from the
+ * Releases page) from updates (issue #35). Versions up to 1.1.1 look for a
+ * name containing "-android.apk", which the update file's doesn't: they keep
+ * taking the plain one. */
+#define ANDROID_UPDATE_END "-android-update.apk"
+#define ANDROID_END "-android.apk"
+#define LINUX_END "-linux-aarch64.zip"
 
 static struct {
 	SDL_mutex* lock;
@@ -39,10 +49,13 @@ static struct {
 	char skip[32];
 	int autoCfg; /* update.cfg's auto (-1: not set; retrods.cfg's update_check decides) */
 	bool autoDefault;
-	bool checkedThisRun, notice, noticeSeen, busy;
+	bool notice, noticeSeen, busy;
+	char noticedVer[32]; /* the version this run has offered already ("Later" waits for the next start) */
 	/* the release found */
 	char assetUrl[512], assetName[128], digest[80];
 	long assetSize;
+	const char* assetEnd;       /* the release file this platform takes */
+	const char* assetUpdateEnd; /* preferred over it when the release has it (Android's), or NULL */
 	volatile bool cancel;
 	char** argv;
 } U;
@@ -221,15 +234,69 @@ static void notes_text(const char* md, char* out, size_t size) {
 	out[n < size ? n : size - 1] = 0;
 }
 
+/* ------------------------------------------------------------ the release's file */
+
+static bool ends_with(const char* s, const char* end) {
+	size_t a = strlen(s), b = strlen(end);
+	return a >= b && !strcmp(s + a - b, end);
+}
+
+typedef struct {
+	char name[128], url[512], digest[80];
+	long size;
+} Asset;
+
+/* From the release's assets array: the update file (U.assetUpdateEnd) if
+ * the release has one, else the plain file (U.assetEnd). Name, URL, digest
+ * and size always come from the same asset. False if neither is there. */
+static bool pick_asset(const char* assets, Asset* out) {
+	Asset plain = {0}, upd = {0};
+	if (assets && *assets == '[') {
+		const char* p = skip_ws(assets + 1);
+		while (*p == '{') {
+			char name[128];
+			if (json_string(json_find(p, "name"), name, sizeof(name)) && !strncmp(name, "retrods-v", 9)) {
+				Asset* a = U.assetUpdateEnd && ends_with(name, U.assetUpdateEnd) ? &upd
+				           : ends_with(name, U.assetEnd)                         ? &plain
+				                                                                 : NULL;
+				if (a && !a->name[0]) {
+					snprintf(a->name, sizeof(a->name), "%s", name);
+					json_string(json_find(p, "browser_download_url"), a->url, sizeof(a->url));
+					json_string(json_find(p, "digest"), a->digest, sizeof(a->digest));
+					const char* sz = json_find(p, "size");
+					if (sz) a->size = atol(sz);
+				}
+			}
+			p = skip_ws(skip_value(p));
+			if (*p != ',') break;
+			p = skip_ws(p + 1);
+		}
+	}
+	*out = upd.url[0] ? upd : plain;
+	return out->url[0] != 0;
+}
+
 /* ------------------------------------------------------------ the worker */
+
+/* the message for the player in their language, the log's in English */
+static void error_text(const char* fmt, ...) {
+	va_list ap, ap2;
+	va_start(ap, fmt);
+	va_copy(ap2, ap);
+	vsnprintf(U.info.error, sizeof(U.info.error), tr(fmt), ap);
+	fprintf(stderr, "update: ");
+	vfprintf(stderr, fmt, ap2);
+	fprintf(stderr, "\n");
+	va_end(ap2);
+	va_end(ap);
+}
 
 static void set_error(const char* fmt, const char* detail) {
 	SDL_LockMutex(U.lock);
 	U.info.state = UPD_ERROR;
-	snprintf(U.info.error, sizeof(U.info.error), fmt, detail ? detail : "");
+	error_text(fmt, detail ? detail : "");
 	U.busy = false;
 	SDL_UnlockMutex(U.lock);
-	fprintf(stderr, "update: %s\n", U.info.error);
 }
 
 static int check_thread(void* ud) {
@@ -242,7 +309,7 @@ static int check_thread(void* ud) {
 	if (code != 200 || !body) {
 		if (code > 0 && !err[0]) snprintf(err, sizeof(err), "the server answered %d", code);
 		free(body);
-		set_error("Couldn't check for updates: %s.", err);
+		set_error(N_("Couldn't check for updates: %s."), err);
 		if (automatic) {
 			SDL_LockMutex(U.lock);
 			U.info.state = UPD_IDLE; /* not worth a word unless asked */
@@ -250,61 +317,47 @@ static int check_thread(void* ud) {
 		}
 		return 0;
 	}
-	char tag[64] = "", name[128];
+	char tag[64] = "";
 	json_string(json_find(body, "tag_name"), tag, sizeof(tag));
 	const char* draft = json_find(body, "draft");
 	const char* pre = json_find(body, "prerelease");
-	const char* assets = json_find(body, "assets");
-	char asset[512] = "", assetName[128] = "", digest[80] = "";
-	long size = 0;
-	if (assets && *assets == '[') {
-		const char* p = skip_ws(assets + 1);
-		while (*p == '{') {
-			if (json_string(json_find(p, "name"), name, sizeof(name)) && !strncmp(name, "retrods-v", 8) &&
-			    strstr(name, ASSET_END)) {
-				snprintf(assetName, sizeof(assetName), "%s", name);
-				json_string(json_find(p, "browser_download_url"), asset, sizeof(asset));
-				json_string(json_find(p, "digest"), digest, sizeof(digest));
-				const char* sz = json_find(p, "size");
-				if (sz) size = atol(sz);
-			}
-			p = skip_ws(skip_value(p));
-			if (*p != ',') break;
-			p = skip_ws(p + 1);
-		}
-	}
+	Asset asset;
+	bool hasAsset = pick_asset(json_find(body, "assets"), &asset);
 	char* notes = malloc(8192);
 	notes[0] = 0;
 	json_string(json_find(body, "body"), notes, 8192);
 	free(body);
 	if (!tag[0]) {
 		free(notes);
-		set_error("Couldn't check for updates: %s.", "the answer had no release in it");
+		set_error(N_("Couldn't check for updates: GitHub listed no release."), NULL);
 		return 0;
 	}
 	SDL_LockMutex(U.lock);
 	U.info.lastCheck = (long) time(NULL);
-	U.checkedThisRun = true;
 	const char* ver = tag[0] == 'v' ? tag + 1 : tag;
-	bool newer = compare_versions(ver, RETRODS_VERSION) > 0 && asset[0] && !(draft && *draft == 't') && !(pre && *pre == 't');
+	bool newer = compare_versions(ver, RETRODS_VERSION) > 0 && hasAsset && !(draft && *draft == 't') && !(pre && *pre == 't');
 	if (newer) {
 		U.info.state = UPD_AVAILABLE;
 		snprintf(U.info.version, sizeof(U.info.version), "%s", ver);
 		notes_text(notes, U.info.notes, sizeof(U.info.notes));
-		snprintf(U.assetUrl, sizeof(U.assetUrl), "%s", asset);
-		snprintf(U.assetName, sizeof(U.assetName), "%s", assetName);
-		snprintf(U.digest, sizeof(U.digest), "%s", digest);
-		U.assetSize = size;
-		U.info.size = size;
+		snprintf(U.assetUrl, sizeof(U.assetUrl), "%s", asset.url);
+		snprintf(U.assetName, sizeof(U.assetName), "%s", asset.name);
+		snprintf(U.digest, sizeof(U.digest), "%s", asset.digest);
+		U.assetSize = asset.size;
+		U.info.size = asset.size;
 		/* the notice: only for automatic checks, and not for a version skipped */
-		if (automatic && strcmp(U.skip, ver) != 0) U.notice = true, U.noticeSeen = false;
+		if (automatic && strcmp(U.skip, ver) != 0 && strcmp(U.noticedVer, ver) != 0) {
+			U.notice = true, U.noticeSeen = false;
+			snprintf(U.noticedVer, sizeof(U.noticedVer), "%s", ver);
+		}
 	} else {
 		U.info.state = automatic ? UPD_IDLE : UPD_LATEST;
 	}
 	U.busy = false;
 	save_state_file();
 	SDL_UnlockMutex(U.lock);
-	fprintf(stderr, "update: latest release %s (this is %s)%s\n", tag, RETRODS_VERSION, newer ? ": newer" : "");
+	fprintf(stderr, "update: latest release %s (this is %s)%s%s\n", tag, RETRODS_VERSION, newer ? ": newer, " : "",
+	        newer ? asset.name : "");
 	free(notes);
 	return 0;
 }
@@ -316,20 +369,14 @@ static void start_check(bool automatic) {
 		return;
 	}
 	U.busy = true;
-	U.checkedThisRun = true;
 	if (!automatic || U.info.state == UPD_IDLE) U.info.state = automatic ? UPD_IDLE : UPD_CHECKING;
 	SDL_UnlockMutex(U.lock);
 	SDL_Thread* t = SDL_CreateThread(check_thread, "update-check", automatic ? (void*) 1 : NULL);
 	if (t) SDL_DetachThread(t);
-	else set_error("Couldn't check for updates%s.", "");
+	else set_error(N_("Couldn't check for updates%s."), "");
 }
 
 /* ------------------------------------------------------------ installing */
-
-static bool ends_with(const char* s, const char* end) {
-	size_t a = strlen(s), b = strlen(end);
-	return a >= b && !strcmp(s + a - b, end);
-}
 
 #ifndef __ANDROID__
 /* RetroDS is released for Android only: the desktop build (development)
@@ -357,20 +404,20 @@ static int install_thread(void* ud) {
 		return 0;
 	}
 	if (code / 100 != 2) {
-		set_error("Couldn't download the update: %s.", err);
+		set_error(N_("Couldn't download the update: %s."), err);
 		return 0;
 	}
 	struct stat st;
 	if (U.assetSize > 0 && (stat(zip, &st) != 0 || st.st_size != U.assetSize)) {
 		unlink(zip);
-		set_error("The download was incomplete%s. Try again.", "");
+		set_error(N_("The download was incomplete%s. Try again."), "");
 		return 0;
 	}
 	if (!strncmp(U.digest, "sha256:", 7)) {
 		char hex[65];
 		if (!sha256_file_hex(zip, hex) || strcasecmp(hex, U.digest + 7) != 0) {
 			unlink(zip);
-			set_error("The download didn't match its checksum%s. Try again.", "");
+			set_error(N_("The download was damaged%s. Try again."), "");
 			return 0;
 		}
 	}
@@ -383,7 +430,7 @@ static int install_thread(void* ud) {
 	bool ok = android_install_apk(zip, err, sizeof(err));
 	unlink(zip);
 	if (!ok) {
-		set_error("Couldn't start installing the update: %s.", err);
+		set_error(N_("Couldn't start installing the update: %s."), err);
 		return 0;
 	}
 	return 0;
@@ -391,7 +438,7 @@ static int install_thread(void* ud) {
 	bool ok = install_zip(zip, err, sizeof(err));
 	unlink(zip);
 	if (!ok) {
-		set_error("Couldn't install the update: %s.", err);
+		set_error(N_("Couldn't install the update: %s."), err);
 		return 0;
 	}
 	SDL_LockMutex(U.lock);
@@ -421,22 +468,21 @@ static void android_poll(void) {
 	}
 	U.info.state = UPD_ERROR;
 	if (st == -3) {
-		snprintf(U.info.error, sizeof(U.info.error),
+		error_text(
 		         "Android won't install v%s over this copy of RetroDS: it was signed with another key (a test build?). "
 		         "Uninstall RetroDS, then install the new version from github.com/iosue-iulianus/retro-ds/releases. Your files in "
 		         "the RetroDS folder are kept.", U.info.version);
 	} else if (st == -5) {
-		snprintf(U.info.error, sizeof(U.info.error),
+		error_text(
 		         "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and "
 		         "Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from "
 		         "github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept).", U.info.version,
 		         U.info.version);
 	} else if (st == -4) {
-		snprintf(U.info.error, sizeof(U.info.error), "There isn't enough storage free to install the update.");
+		error_text("There isn't enough storage free to install the update.");
 	} else {
-		snprintf(U.info.error, sizeof(U.info.error), "Android couldn't install the update%s%s.", msg[0] ? ": " : "", msg);
+		error_text("Android couldn't install the update%s%s.", msg[0] ? ": " : "", msg);
 	}
-	fprintf(stderr, "update: %s\n", U.info.error);
 }
 #endif
 
@@ -461,6 +507,17 @@ void update_init(const Config* cfg, const char* exeDir, int argc, char** argv) {
 	snprintf(U.stateFile, sizeof(U.stateFile), "%s/update.cfg", cfg->stateDir);
 	snprintf(U.workDir, sizeof(U.workDir), "%s/update", cfg->stateDir);
 	snprintf(U.installDir, sizeof(U.installDir), "%s", exeDir);
+#ifdef __ANDROID__
+	U.assetEnd = ANDROID_END;
+	U.assetUpdateEnd = ANDROID_UPDATE_END;
+#else
+	U.assetEnd = LINUX_END;
+	/* for testing Android's choice on the desktop against tools/update_mock.py
+	 * (docs/TESTING.md, "Updates"): the download and checksum run, the
+	 * install stops with "updates install on Android only" */
+	const char* as = getenv("RETRODS_UPDATE_ASSET");
+	if (as && !strcmp(as, "android")) U.assetEnd = ANDROID_END, U.assetUpdateEnd = ANDROID_UPDATE_END;
+#endif
 #ifndef __ANDROID__ /* (Android: the installer replaces the app, which the player opens again) */
 	ssize_t n = readlink("/proc/self/exe", U.exePath, sizeof(U.exePath) - 1);
 	U.exePath[n > 0 ? n : 0] = 0;
@@ -484,9 +541,9 @@ void update_init(const Config* cfg, const char* exeDir, int argc, char** argv) {
 }
 
 void update_auto_check(void) {
-	if (!U.lock || !U.info.autoOn || U.checkedThisRun) return;
+	if (!U.lock || !U.info.autoOn) return;
 	long now = (long) time(NULL);
-	if (U.info.lastCheck > 0 && now - U.info.lastCheck < CHECK_EVERY && now >= U.info.lastCheck) return;
+	if (U.info.lastCheck > 0 && now - U.info.lastCheck < CHECK_GAP && now >= U.info.lastCheck) return;
 	start_check(true);
 }
 
@@ -508,7 +565,7 @@ void update_install(void) {
 	SDL_UnlockMutex(U.lock);
 	SDL_Thread* t = SDL_CreateThread(install_thread, "update-install", NULL);
 	if (t) SDL_DetachThread(t);
-	else set_error("Couldn't start the download%s.", "");
+	else set_error(N_("Couldn't start the download%s."), "");
 }
 
 void update_cancel(void) {
