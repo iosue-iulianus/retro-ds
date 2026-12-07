@@ -88,6 +88,8 @@ Yoshi's Island (docs/games/yoshis-island.md; test-data/yoshis-island):
   yiwalk     YI-15: the D-pad's steps over the slots, the camera back 2 a frame
   yitabs     YI-20: UP onto the game's tabs, LEFT, A: World 2 to World 1
   yicover    YI-14: the cover's paper the same with L held (its white arrow)
+  yiart      YI-7: the glyph run (its pictures pass their checks), the
+             player's panels, both pages drawn with them (about 15 s)
 """
 import argparse
 import os
@@ -914,6 +916,31 @@ def yi_cover(rom, data, out):
     report("yicover", pa == pb and pa != (255, 255, 255), "the paper %s, with L held %s" % (pa, pb))
 
 
+def yi_art(rom, data, out):
+    """YI-7's art: the glyph run on a hidden copy (its pictures pass
+    glyphs_check), the player's world panels from a state of the game, and
+    the overworld and level pages drawn with them (full size, not blank)"""
+    lines = ["load %s/%s/duo-2026-12-06-2122-auto.state" % (data, YI), "wait 2", "yi art", "yi map page",
+             "load %s/%s/duo-2026-12-06-2330-slot0.state" % (data, YI), "wait 2", "yi level level"]
+    text = yi_harness(rom, out, lines, "art")
+    ok = "yi art: glyphs check out" in text and re.search(r"yi art: panels made", text) is not None
+    pages = []
+    for name in ("page", "level"):
+        path = os.path.join(out, name + ".png")
+        if not os.path.exists(path):
+            pages.append("%s missing" % name)
+            ok = False
+            continue
+        a = png(path)
+        colors = len(np.unique(a.reshape(-1, 3)[::97], axis=0))
+        good = a.shape[1] >= 1280 and colors > 20
+        ok = ok and good
+        pages.append("%s %dx%d, %d colors" % (name, a.shape[1], a.shape[0], colors))
+    t = re.search(r"yi art: glyphs made in (\d+) ms", text)
+    report("yiart", ok, "glyphs %s (%s ms), panels %s; %s" % ("check out" if "glyphs check out" in text else "DON'T check out",
+           t.group(1) if t else "?", "made" if "panels made" in text else "NOT made", ", ".join(pages)))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -925,7 +952,7 @@ CHECKS = {
     "raset": ("ra", ra_set),
     "yisave": ("yi", yi_save), "yistate": ("yi", yi_state_check), "yicheats": ("yi", yi_cheats),
     "yiwindow": ("yi", yi_window), "yikey": ("yi", yi_key), "yiwalk": ("yi", yi_walk),
-    "yitabs": ("yi", yi_tabs), "yicover": ("yi", yi_cover),
+    "yitabs": ("yi", yi_tabs), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
 }
 
 
