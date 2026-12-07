@@ -10,6 +10,7 @@ void ui_stick_dpad(bool on) {
 #include "android.h"
 #include "clip.h"
 #include "brand.h"
+#include "icons.h"
 #include "font.h"
 #include "textfont.h"
 #include "fonts_data.h"
@@ -541,6 +542,46 @@ static void disc_drop(void);
 /* After a wake (or a renderer reset): the textures ui.c keeps for itself
  * (the scaling pipeline's, the text images, the disc) are let go, to be
  * made again as they're next needed. */
+SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c */
+/* The menus' picture icons (icons.h), each colour made once */
+#define ICON_TINTS 24
+static struct {
+	int id;
+	SDL_Color c;
+	SDL_Texture* tex[2];
+	int w, h;
+} iconTint[ICON_TINTS];
+static int nIconTint;
+static void icon_drop(void) {
+	for (int i = 0; i < nIconTint; ++i) ui_free_image(iconTint[i].tex);
+	nIconTint = 0;
+}
+void ui_icon(int screen, int id, SDL_Rect box, SDL_Color c) {
+	if (id < 0 || id >= ICON_COUNT) return;
+	int k = -1;
+	for (int i = 0; i < nIconTint; ++i)
+		if (iconTint[i].id == id && iconTint[i].c.r == c.r && iconTint[i].c.g == c.g && iconTint[i].c.b == c.b && iconTint[i].c.a == c.a) k = i;
+	if (k < 0) {
+		if (nIconTint == ICON_TINTS) icon_drop(); /* (full: made again as they're drawn) */
+		SDL_Surface* s = image_load_mem(iconImages[id].png, iconImages[id].size);
+		SDL_Surface* t = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
+		if (s) SDL_FreeSurface(s);
+		if (!t) return;
+		for (int y = 0; y < t->h; ++y) {
+			Uint8* p = (Uint8*) t->pixels + y * t->pitch;
+			for (int x = 0; x < t->w; ++x, p += 4) p[0] = c.r, p[1] = c.g, p[2] = c.b, p[3] = (Uint8) (p[3] * c.a / 255);
+		}
+		k = nIconTint++;
+		iconTint[k].id = id, iconTint[k].c = c;
+		iconTint[k].tex[0] = iconTint[k].tex[1] = NULL;
+		if (!ui_load_surface(t, iconTint[k].tex, &iconTint[k].w, &iconTint[k].h, true)) {
+			--nIconTint;
+			return;
+		}
+	}
+	ui_image(screen, iconTint[k].tex, iconTint[k].w, iconTint[k].h, "stretch", &box);
+}
+
 void ui_textures_reset(void) {
 	for (int v = 0; v < 2; ++v) {
 		for (int i = 0; i < PIPE_CACHE; ++i) {
@@ -553,6 +594,7 @@ void ui_textures_reset(void) {
 	text_cache_drop();
 	disc_drop();
 	key_glass_drop();
+	icon_drop();
 }
 
 void ui_shutdown(void) {

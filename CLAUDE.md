@@ -549,7 +549,9 @@ There is no release workflow: a release is made by hand.
   theme and view buttons, and one pill as the top screen's hints, SELECT
   Help, START Settings (`dock_pill`); Help has General and Supported Games
   tabs (`draw_help`). Panels are solid; a plain key on one is `KEY_FLAT`
-  (no rim).
+  (no rim). Three of the menus' icons are pictures (`assets/icons/`, the owner's,
+  embedded by `tools/embed_icons.py`, drawn in any colour by `ui_icon`);
+  the rest are drawn from rectangles (`draw_tab_icon`).
 - `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
   game list's hero art and logos from steamgriddb.com with the player's
   own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;

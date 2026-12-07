@@ -1,5 +1,6 @@
 /* One play session: the emulator, the second-screen map, and the pause menu. */
 #include "game.h"
+#include "icons.h"
 #include "i18n.h"
 #include "android.h"
 #include "brand.h"
@@ -3054,22 +3055,16 @@ static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Col
 	int size = SDL_min(box.h * 68 / 100, box.w * 80 / 100);
 	SDL_Rect b = box;
 #define F(x, y, w, h, r, c) icon_fill(scr, b, size, x, y, w, h, r, c)
+	/* (pictures, the owner's, Dec 7, 2026: a cartridge between the North
+	 * American and the Japanese / European ones, a palette, a gear) */
+	SDL_Rect pic = { box.x + (box.w - size) / 2, box.y + (box.h - size) / 2, size, size };
 	switch (page) {
-	case PG_GAME: /* a game cartridge: grip ridges along the top, a label */
-		F(3, 2.5f, 18, 19, 2, fg);
-		F(6, 4, 1.4f, 3.5f, 0.5f, bg);
-		F(9, 4, 1.4f, 3.5f, 0.5f, bg);
-		F(13.6f, 4, 1.4f, 3.5f, 0.5f, bg);
-		F(16.6f, 4, 1.4f, 3.5f, 0.5f, bg);
-		F(6, 10, 12, 9, 1, bg);
+	case PG_GAME: /* the Game page, Settings > In-game */
+		ui_icon(scr, ICON_IN_GAME, pic, fg);
 		break;
-	case ICON_SYSTEM: /* a toolbox: Settings > System, and the System page */
+	case ICON_SYSTEM: /* Settings > System, and the System page */
 	case PG_SYSTEM:
-		F(8, 2.5f, 8, 6, 2.5f, fg);
-		F(10, 4.5f, 4, 4, 1, bg);
-		F(3, 8, 18, 13.5f, 2, fg);
-		F(3, 13.2f, 18, 1.4f, 0, bg);
-		F(10.2f, 11.5f, 3.6f, 4.8f, 1, fg);
+		ui_icon(scr, ICON_SYSTEM_GEAR, pic, fg);
 		break;
 	case PG_SCREENS: /* two screens, one over the other */
 		F(4, 1.5f, 16, 9.5f, 1.5f, fg);
@@ -3077,13 +3072,8 @@ static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Col
 		F(4, 13, 16, 9.5f, 1.5f, fg);
 		F(6, 15, 12, 5.5f, 0.5f, bg);
 		break;
-	case PG_LOOK: /* a painter's palette: four wells of paint and the thumb hole */
-		F(1.5f, 3, 21, 18, 9, fg);
-		F(5, 6.5f, 3.4f, 3.4f, 1.7f, bg);
-		F(10.3f, 5, 3.4f, 3.4f, 1.7f, bg);
-		F(15.6f, 6.5f, 3.4f, 3.4f, 1.7f, bg);
-		F(4.2f, 11.8f, 3.4f, 3.4f, 1.7f, bg);
-		F(13.5f, 13.5f, 4.5f, 4.5f, 2.25f, bg);
+	case PG_LOOK: /* a painter's palette: the Look page, Settings > App Appearance */
+		ui_icon(scr, ICON_APPEARANCE, pic, fg);
 		break;
 	case PG_CONTROLS: /* a gamepad */
 		F(1, 6.5f, 22, 12, 6, fg);
