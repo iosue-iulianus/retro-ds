@@ -15,4 +15,6 @@
 set -e
 cd "$(dirname "$0")/.."
 make tools >/dev/null
+# (the soak runs use the sanitizers' harness when it builds: libasan may be missing)
+make tools-asan >/dev/null 2>&1 || true
 exec python3 tools/check_games.py "$@"

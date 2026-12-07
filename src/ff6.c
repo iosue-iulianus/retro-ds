@@ -832,7 +832,31 @@ static void fighter(uint32_t* out, const Ff6Rom* rom, const Ff6BattleView* v, co
 	if (v->gauge) gauge(out, rom, p, f->atb, bx + 6, by + 4);
 }
 
+/* a name from one of the ROM's tables (how many each holds: a number past
+ * its table's end is counted, ff6_range_errors, and its name left blank) */
+int ff6_range_errors;
 static void name_of(const Ff6Rom* rom, uint32_t table, int len, int i, char* out) {
+	static const struct { uint32_t table; int count; } tables[] = {
+		{ 0xD8CEA0, 32 },  /* battle commands */
+		{ 0xCFC050, 384 }, /* monsters */
+		{ 0xE6F567, 54 },  /* spells */
+		{ 0xE6F6E1, 27 },  /* espers */
+		{ 0xD2B300, 256 }, /* items */
+		{ 0xE6F7B9, 175 }, /* attacks, from 51 */
+		{ 0xE6FE8F, 27 },  /* the espers' attacks */
+		{ 0xE6FF9D, 8 },   /* dances */
+		{ 0xCF3C40, 8 },   /* SwdTechs */
+		{ 0xC2ADE1, 32 },  /* statuses */
+	};
+	int count = 0;
+	for (size_t k = 0; k < sizeof tables / sizeof tables[0]; ++k)
+		if (tables[k].table == table) count = tables[k].count;
+	if (i < 0 || i >= count) {
+		++ff6_range_errors;
+		memset(out, (char) CH_BLANK, (size_t) len);
+		out[len] = 0;
+		return;
+	}
 	const uint8_t* nm = at(rom, table + (uint32_t) (len * i));
 	for (int c = 0; c < len; ++c) out[c] = (char) nm[c];
 	out[len] = 0;
@@ -1320,7 +1344,7 @@ static Ff6Step* add_step(Ff6Play* p, uint32_t keys, int need) {
 }
 
 static void drop_steps(Ff6Play* p, const char* why) {
-	if (why && ff6_play_busy(p)) fprintf(stderr, "ff6: %s: dropped at press %d of %d, %s\n", p->stepWhat, p->stepAt + 1, p->nSteps, why);
+	if (why && ff6_play_busy(p)) fprintf(stderr, "ff6: %s: dropped at press %d of %d, %s\n", p->stepWhat, p->stepAt + 1, p->nSteps, why), ++p->dropped;
 	p->nSteps = p->stepAt = p->stepFrame = p->stepWaited = 0;
 }
 
@@ -1476,6 +1500,7 @@ uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys) {
 			char label[96];
 			snprintf(label, sizeof label, "(frame %lu) %s", (unsigned long) e->frames, p->stepWhat);
 			if (emu_apply(e, label, w, n, ok, nOk) != n) {
+				++p->refused;
 				drop_steps(p, "its write was refused");
 				return 0;
 			}

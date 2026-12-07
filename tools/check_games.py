@@ -120,6 +120,10 @@ Final Fantasy VI (FF3 USA 1.0):
              a command with Row's window open, Back and a spell with the
              esper's window open, the esper, an item with another held, a
              Blitz's presses dropped when the menu closes, a greyed command
+  ff6soak    six battles (front, back, pincer, side, two saves' own) played
+             by seeded random taps and pad presses, every frame checked;
+             with the address and undefined-behaviour sanitizers when
+             build/host/retrods-harness-asan is built (make tools-asan)
 """
 import argparse
 import os
@@ -1250,6 +1254,48 @@ def ff6_taps(rom, data, out):
         report("ff6taps", not bad, "%s: %s" % (title, "; ".join(bad) if bad else ", ".join("%s %s" % (key, got[key]) for key in want if key in got) or "as wanted"))
 
 
+# FF6: battles played by seeded random taps and pad presses as the app takes
+# them (the harness's `ff6 soak`), every frame checked: the page is the
+# game's menu's, a button tapped at its middle is that button, a tapped
+# command opens its own menu, no write off FF6-3's list, no name read from
+# past its table in the ROM, no menu state past the game's. With the
+# sanitizers when that harness is built (make tools-asan): a read or write
+# outside an array stops it.
+# (the state to start from, the formation or - for the game's own, the battle's type or "", frames, seed)
+FF6_SOAKS = [
+    ("harness-ff3-3-slot2-world-map", "0x20", "", 4000, 7),
+    ("harness-ff3-3-slot2-world-map", "0x20", "back", 4000, 8),
+    ("harness-ff3-3-slot2-world-map", "0x20", "pincer", 4000, 11),
+    ("harness-ff3-3-slot2-world-map", "0x20", "side", 4000, 12),
+    ("harness-finalf3-slot2-world-map", "-", "", 4000, 9),
+    ("harness-finalf3-slot3-kefkas-tower", "-", "", 6000, 3),
+]
+HARNESS_ASAN = os.path.join(REPO, "build", "host", "retrods-harness-asan")
+
+
+def ff6_soak(rom, data, out):
+    asan = os.path.exists(HARNESS_ASAN) and os.path.getmtime(HARNESS_ASAN) >= os.path.getmtime(os.path.join(REPO, "src", "ff6.c"))
+    for k, (state, formation, kind, frames, seed) in enumerate(FF6_SOAKS):
+        o = os.path.join(out, "soak-%d" % k)
+        os.makedirs(o, exist_ok=True)
+        script = os.path.join(o, "soak.txt")
+        with open(script, "w") as f:
+            f.write("\n".join([ff6_state(data, state), "wait 5", "ff6 fight %s %s" % (formation, kind), "ff6 soak %d %d" % (frames, seed)]) + "\n")
+        r = subprocess.run([HARNESS_ASAN if asan else HARNESS, CORE, rom, o, script], capture_output=True, text=True,
+                           env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+        text = r.stdout + r.stderr
+        with open(os.path.join(o, "soak.log"), "w") as f:
+            f.write(text)
+        m = re.search(r"ff6 soak: (\d+ frames, \d+ taps \(\d+ taken, \d+ dropped before their last press\), \d+ pad presses), (\d+) failures", text)
+        fails = re.findall(r"ff6 soak FAIL \(frame \d+\): (.*)", text)
+        san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
+        ok = r.returncode == 0 and m is not None and m.group(2) == "0" and not san
+        report("ff6soak", ok, "%s, formation %s %s: %s%s%s" % (
+            state[8:], formation, kind or "as the game chose", m.group(1) if m else "didn't run (exit %d)" % r.returncode,
+            ", with the sanitizers" if asan else ", NO sanitizers (make tools-asan)",
+            "; " + "; ".join(([san.group(1)] if san else []) + fails[:3]) if not ok else ""))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -1264,6 +1310,7 @@ CHECKS = {
     "yitabs": ("yi", yi_tabs), "yiitems": ("yi", yi_items), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
     "ff6party": ("ff6", ff6_party), "ff6menus": ("ff6", ff6_menus), "ff6acts": ("ff6", ff6_acts), "ff6pad": ("ff6", ff6_pad),
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
+    "ff6soak": ("ff6", ff6_soak),
 }
 
 

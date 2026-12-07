@@ -74,6 +74,13 @@ build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/em
 	@mkdir -p build/host
 	$(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) -lpng -lz -ldl -lpthread -lm
 
+# The harness with the address and undefined-behaviour sanitizers (the
+# soak runs: check_games.py's ff6soak uses it when it's built)
+tools-asan: build/host/retrods-harness-asan
+build/host/retrods-harness-asan: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ)
+	@mkdir -p build/host
+	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I$(RC_DIR)/include -I$(RC_DIR)/src -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) -lpng -lz -ldl -lpthread -lm
+
 m0: build/host/retrods-harness
 
 clean:

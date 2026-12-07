@@ -50,6 +50,22 @@
  *   ff6 tapnow WHAT [N]    the same tap, the script going on at once
  *   ff6 trace N [KEYS]     N frames (KEYS held), a line each: the game's menu
  *                          queue ($7BC2...) and the page shown
+ *   ff6 fight F [KIND]     the harness only: from the field or the world map,
+ *                          walk till the game picks a random battle and give
+ *                          it formation F (a number; -: its own) before the
+ *                          battle program reads it; KIND front, back, pincer
+ *                          or side forces the battle's type (USA 1.0). Waits
+ *                          till the battle is up; exits 3 if none came
+ *   ff6 status SLOT NAME   a status asked for on a character in battle, as
+ *                          the game's own effects ask (imp, berserk, muddled,
+ *                          sleep, stop, zombie, petrify, wound, morph, ...)
+ *   ff6 soak FRAMES SEED   FRAMES of battle (or till it ends) with seeded
+ *                          random taps and pad presses as the app takes them,
+ *                          checked after every frame: the page is the game's
+ *                          menu's, a button tapped at its middle is that
+ *                          button, a tapped command opens its own menu, no
+ *                          write off FF6-3's list, no name from past its
+ *                          table, no state past the game's; exits 4 on any
  *   cheat CODE|off         give the core a cheat code as the app does
  *                          (emu_cheats_add: "06c64c=d0?80"); off: none
  *   sram OFFSET VAL        write a byte of the battery save's memory (hex), as
@@ -718,6 +734,7 @@ static bool f6on;
 static unsigned long f6ticked = ~0ul; /* the frame the session last read */
 static uint32_t f6px[FF6_BATTLE_W * FF6_BATTLE_H];
 static long f6draws;
+static bool soakFailed; /* (the harness exits 4) */
 
 static void f6_tick(Emu* e) {
 	if (e->frames == f6ticked) return;
@@ -730,6 +747,140 @@ static void f6_start(Emu* e, const char* romPath) {
 	if (!f6rom) f6rom = ff6_rom_load(romPath);
 	if (!f6on) ff6_play_reset(&f6play), f6on = true;
 	f6_tick(e);
+}
+
+static void frame(Emu* e, uint32_t keys);
+
+/* Final Fantasy VI, the harness only (never the app): a battle with a
+ * chosen formation, from the field or the world map. The game is walked
+ * (left and right) till it picks a random battle (it writes the formation
+ * to $11E0 and plays its blur, about half a second, before the battle
+ * program reads it): the formation is replaced meanwhile. kind: 0 as the
+ * game chooses, else the battle type forced (1 front, 2 back, 3 pincer, 4
+ * side) with a cheat on the battle program's own choice (USA 1.0: C2/2E3F,
+ * `lda $2f48`, the formation's possible types, made `lda #type`), taken
+ * off once the battle is up. Returns the frames it took, -1 if no battle
+ * came */
+static int f6_fight(Emu* e, const char* romPath, int formation, int kind) {
+	f6_start(e, romPath);
+	if (ff6_part(e) != FF6_FIELD && ff6_part(e) != FF6_WORLD) return -1;
+	emu_write16(e, 0x7E11E0, 0xFFFF);
+	int n = 0;
+	for (; n < 8000 && emu_read16(e, 0x7E11E0) == 0xFFFF && ff6_part(e) != FF6_BATTLE; ++n) frame(e, (n / 24) % 2 ? K_LEFT : K_RIGHT);
+	if (emu_read16(e, 0x7E11E0) == 0xFFFF) return -1;
+	if (formation >= 0) emu_write16(e, 0x7E11E0, (uint16_t) formation);
+	if (kind >= 1 && kind <= 4 && !strcmp(e->gameCode, FF6_CODE)) {
+		char c[3][16];
+		snprintf(c[0], sizeof c[0], "c22e3f=a9"), snprintf(c[1], sizeof c[1], "c22e40=%02x", 0x08 << kind), snprintf(c[2], sizeof c[2], "c22e41=ea");
+		const char* codes[3] = { c[0], c[1], c[2] };
+		emu_cheats_add(e, "ff6 fight", codes, 3);
+	}
+	for (int i = 0; i < 1500 && !(ff6_part(e) == FF6_BATTLE && f6play.valid); ++i, ++n) frame(e, 0);
+	if (kind) emu_cheats_clear(e);
+	return ff6_part(e) == FF6_BATTLE && f6play.valid ? n : -1;
+}
+
+/* the soak's own dice (seeded: a run can be made again) */
+static uint32_t f6seed = 1;
+static uint32_t f6_rand(void) {
+	f6seed ^= f6seed << 13, f6seed ^= f6seed >> 17, f6seed ^= f6seed << 5;
+	return f6seed;
+}
+
+/* the menu each battle command opens (the disassembly's InitCmdSelectTbl):
+ * what a tap on a command must bring the game to, unless it needs no more
+ * (the menu closes) */
+static int f6_cmd_menu(int cmd) {
+	switch (cmd & 0x7F) {
+	case 0x01: return FF6_MENU_ITEM;
+	case 0x02: case 0x17: return FF6_MENU_MAGIC;
+	case 0x07: return FF6_MENU_BUSHIDO;
+	case 0x08: return FF6_MENU_THROW;
+	case 0x09: return FF6_MENU_TOOLS;
+	case 0x0A: return FF6_MENU_BLITZ;
+	case 0x0C: return FF6_MENU_LORE;
+	case 0x0F: return FF6_MENU_SLOT;
+	case 0x10: return FF6_MENU_RAGE;
+	case 0x13: return FF6_MENU_DANCE;
+	case 0x14: return FF6_MENU_ROW;
+	case 0x15: return FF6_MENU_DEF;
+	case 0x1D: return FF6_MENU_MAGITEK;
+	default: return FF6_MENU_TARGET;
+	}
+}
+
+/* ff6 soak: FRAMES of battle with seeded random taps and pad presses, as
+ * the app would take them, checked after every frame. Returns its failures */
+static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
+	static Ff6Button btn[64];
+	f6_start(e, romPath);
+	f6seed = seed ? seed : 1;
+	int fails = 0, taps = 0, taken = 0, pads = 0, heldFrames = 0, ran = 0, expect = -1, expectLeft = 0, expectSlot = 0, expectFrom = 0;
+	int range0 = ff6_range_errors, dropped0 = f6play.dropped, refused0 = f6play.refused;
+	uint32_t padKey = 0;
+	int padLeft = 0;
+	char expectWhat[64] = "";
+	#define FAIL(...) do { if (++fails <= 20) printf("ff6 soak FAIL (frame %d): ", ran), printf(__VA_ARGS__), printf("\n"); } while (0)
+	for (; ran < frames && ff6_part(e) == FF6_BATTLE; ++ran) {
+		const Ff6Battle* b = &f6play.view.menu;
+		/* something to do, now and then: a tap on a button of the page as
+		 * drawn (or anywhere on it), or a press of the pad */
+		if (!ff6_play_busy(&f6play) && padLeft <= 0 && f6play.valid && f6_rand() % 6 == 0) {
+			uint32_t r = f6_rand() % 100;
+			if (r < 60) {
+				int n = ff6_play_drawn(&f6play) ? ff6_page_buttons(f6rom, &f6play.drawn, btn, 64) : 0, x = (int) (f6_rand() % FF6_BATTLE_W), y = (int) (f6_rand() % FF6_BATTLE_H);
+				const Ff6Button* k = n && r < 55 ? &btn[f6_rand() % (uint32_t) n] : NULL;
+				if (k) x = k->x + k->w / 2, y = k->y + k->h / 2;
+				int arg = -1, hit = ff6_play_tap(&f6play, e, f6rom, x, y, &arg);
+				++taps;
+				if (getenv("FF6_SOAK_LOG")) printf("ff6 soak act (frame %d): tap %d,%d %s %d%s; menu %02X %02X\n", ran, x, y, ff6_hit_name(hit), arg, ff6_play_busy(&f6play) ? " taken" : "", b->menu, b->next);
+				if (k && (hit != k->hit || arg != k->arg) && ff6_play_drawn(&f6play)) FAIL("the button %s %d \"%s\" tapped at its middle hit %s %d", ff6_hit_name(k->hit), k->arg, k->label, ff6_hit_name(hit), arg);
+				if (ff6_play_busy(&f6play)) {
+					++taken;
+					/* a command taken: the menu it must open */
+					if (hit == FF6_HIT_COMMAND && !f6play.drawn.menu.control)
+						expect = f6_cmd_menu(f6play.drawn.menu.cmd[arg & 3]), expectLeft = 150, expectSlot = b->slot, expectFrom = b->shown, snprintf(expectWhat, sizeof expectWhat, "command %02X tapped", f6play.drawn.menu.cmd[arg & 3]);
+					else if (hit == FF6_HIT_ROWCMD || hit == FF6_HIT_DEF)
+						expect = hit == FF6_HIT_DEF ? FF6_MENU_DEF : FF6_MENU_ROW, expectLeft = 150, expectSlot = b->slot, expectFrom = b->shown, snprintf(expectWhat, sizeof expectWhat, "%s tapped", ff6_hit_name(hit));
+				}
+			} else {
+				static const uint32_t pad[] = { K_UP, K_DOWN, K_LEFT, K_RIGHT, K_A, K_B, K_UP, K_DOWN, K_LEFT, K_RIGHT, K_A, K_X, K_Y, K_L, K_R };
+				padKey = pad[f6_rand() % (sizeof pad / sizeof pad[0])], padLeft = 3 + (int) (f6_rand() % 12), ++pads;
+				expect = -1; /* (the player's own press: whatever it opens) */
+				if (getenv("FF6_SOAK_LOG")) printf("ff6 soak act (frame %d): pad %X for %d; menu %02X %02X\n", ran, (unsigned) padKey, padLeft, b->menu, b->next);
+			}
+		}
+		frame(e, padLeft > 0 ? padKey : 0);
+		--padLeft;
+		b = &f6play.view.menu;
+		/* after the frame: the page against the game */
+		if (f6play.valid && b->open && !b->closing && b->shown != FF6_SHOWN_HOLD) {
+			if (f6play.drawn.menu.shown != b->shown || f6play.drawn.menu.slot != b->slot)
+				FAIL("the game's menu is %02X %02X (slot %d), the page %02X (slot %d)", b->menu, b->next, b->slot, f6play.drawn.menu.shown, f6play.drawn.menu.slot);
+			heldFrames = 0;
+		} else if (f6play.valid && b->open && !b->closing && ++heldFrames == 180) {
+			FAIL("the game's menu has been at %02X %02X for 180 frames, a state the page only waits through", b->menu, b->next);
+		}
+		if (b->open && b->menu > 0x41) FAIL("a menu state past the game's table: %02X", b->menu);
+		/* a tapped command's menu */
+		if (expect >= 0) {
+			if (!b->open || b->closing || b->slot != expectSlot || (b->shown == expect && b->menu == expect)) expect = -1;
+			else if (b->shown != FF6_SHOWN_HOLD && b->menu == b->shown && b->shown != FF6_MENU_COMMANDS && b->shown != expect && b->shown != expectFrom) {
+				/* (expectFrom: Row's or Def.'s window the tap began in, closed first) */
+				FAIL("%s: the game went to %02X, not %02X", expectWhat, b->shown, expect);
+				expect = -1;
+			} else if (--expectLeft <= 0) {
+				if (!ff6_play_busy(&f6play) && b->shown == FF6_MENU_COMMANDS) FAIL("%s: the game stayed at the commands", expectWhat);
+				expect = -1;
+			}
+		}
+	}
+	if (ff6_range_errors != range0) FAIL("%d names asked for past their tables' ends", ff6_range_errors - range0);
+	if (f6play.refused != refused0) FAIL("%d writes refused (off FF6-3's list)", f6play.refused - refused0);
+	#undef FAIL
+	printf("ff6 soak: %d frames, %d taps (%d taken, %d dropped before their last press), %d pad presses, %d failures%s\n", ran, taps, taken,
+	       f6play.dropped - dropped0, pads, fails, ff6_part(e) == FF6_BATTLE ? "" : "; the battle ended");
+	return fails;
 }
 
 static void frame(Emu* e, uint32_t keys) {
@@ -1436,6 +1587,42 @@ int main(int argc, char** argv) {
 					if (f6play.valid) printf(" slot %d", f6play.drawn.menu.slot);
 					printf("\n");
 				}
+			} else if (!strcmp(s1, "fight")) {
+				static const char* const kinds[] = { "", "front", "back", "pincer", "side" };
+				int kind = 0, formation = !strcmp(s2, "-") ? -1 : (int) strtol(s2, NULL, 0);
+				for (int k = 1; k < 5; ++k) kind = !strcmp(s3, kinds[k]) ? k : kind;
+				int n = f6_fight(e, rom, formation, kind);
+				printf("ff6 fight %s %s: %s after %d frames; type %d, monsters", s2, s3, n < 0 ? "NO BATTLE" : "a battle", n, emu_read8(e, 0x7E201F));
+				for (uint32_t k = 0; k < 6; ++k) printf(" %04X", emu_read16(e, 0x7E2001 + 2 * k));
+				printf("\n");
+				if (n < 0) {
+					printf("the script stops here (line: %s)\n", p);
+					fflush(stdout);
+					return 3;
+				}
+			} else if (!strcmp(s1, "status")) {
+				/* a status put on a character in battle, as the game's own
+				 * effects do it: its bit in the statuses to set ($3DD4 + 2 x
+				 * the slot: 1, 2; $3DE8: 3, 4), which the battle program takes
+				 * up at its next update */
+				static const struct { const char* name; int byte, bit; } st[] = {
+					{ "dark", 0, 0x01 }, { "zombie", 0, 0x02 }, { "poison", 0, 0x04 }, { "magitek", 0, 0x08 }, { "clear", 0, 0x10 }, { "imp", 0, 0x20 },
+					{ "petrify", 0, 0x40 }, { "wound", 0, 0x80 }, { "condemned", 1, 0x01 }, { "image", 1, 0x04 }, { "mute", 1, 0x08 }, { "berserk", 1, 0x10 },
+					{ "muddled", 1, 0x20 }, { "seizure", 1, 0x40 }, { "sleep", 1, 0x80 }, { "reflect", 2, 0x02 }, { "safe", 2, 0x04 }, { "shell", 2, 0x08 },
+					{ "stop", 2, 0x10 }, { "haste", 2, 0x20 }, { "slow", 2, 0x40 }, { "regen", 2, 0x80 }, { "morph", 3, 0x08 }, { "float", 3, 0x80 },
+				};
+				uint32_t slot = (uint32_t) atoi(s2) & 3;
+				bool found = false;
+				for (size_t k = 0; k < sizeof st / sizeof st[0]; ++k) {
+					if (strcmp(st[k].name, s3)) continue;
+					uint32_t a = (st[k].byte < 2 ? 0x7E3DD4 : 0x7E3DE8) + 2 * slot + (uint32_t) (st[k].byte & 1);
+					emu_write8(e, a, (uint8_t) (emu_read8(e, a) | st[k].bit));
+					found = true;
+				}
+				printf("ff6 status %u %s: %s\n", slot, s3, found ? "asked for" : "NOT A STATUS");
+			} else if (!strcmp(s1, "soak")) {
+				int fails = f6_soak(e, rom, atoi(s2), (uint32_t) strtoul(s3, NULL, 0));
+				if (fails) soakFailed = true;
 			} else if (!strcmp(s1, "list")) {
 				Ff6BattleView v;
 				ff6_battle_view(e, &v);
@@ -1563,5 +1750,5 @@ int main(int argc, char** argv) {
 	fclose(f);
 	emu_close(&inst[1]);
 	emu_close(&inst[0]);
-	return 0;
+	return soakFailed ? 4 : 0;
 }

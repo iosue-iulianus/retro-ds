@@ -278,6 +278,7 @@ typedef struct {
 	Ff6Step steps[FF6_STEPS];
 	int nSteps, stepAt, stepFrame, stepWaited, stepSlot;
 	char stepWhat[64];
+	int dropped, refused; /* taps dropped before their last press; writes emu_apply refused (the checks') */
 } Ff6Play;
 
 void ff6_play_reset(Ff6Play* p);
@@ -310,6 +311,9 @@ typedef struct {
 int ff6_page_buttons(const Ff6Rom* rom, const Ff6BattleView* v, Ff6Button* out, int max);
 const char* ff6_page_name(int page);
 const char* ff6_hit_name(int hit);
+/* how many times a name was asked for past the end of its table in the ROM
+ * (the checks': a monster, spell or item number the game shouldn't hold) */
+extern int ff6_range_errors;
 /* the game's text codes as ASCII (icons: *) */
 void ff6_ascii(const char* in, char* out, int max);
 
