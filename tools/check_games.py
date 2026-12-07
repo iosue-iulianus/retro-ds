@@ -128,6 +128,10 @@ Final Fantasy VI (FF3 USA 1.0):
              a party made by tools/ff6_save.py, loaded through the game's
              Continue, a formation started, a turn waited for), from their
              states: the steps, what the page and the game must show
+  ff6fresh   from power-on with no state and no save, through New Game and
+             the opening to the first battle at Narshe: the commands page
+             for Terra in her Magitek armour, then that battle soaked
+             (about 30 s)
 """
 import argparse
 import os
@@ -1322,6 +1326,34 @@ def ff6_cases(rom, data, out):
             c["name"], c["about"], "; not shown: " + " | ".join(missing) if missing else "", "; shown: " + " | ".join(found) if found else ""))
 
 
+def ff6_fresh(rom, data, out):
+    """from power-on with no state and no save: the title, New Game, the
+    opening's walk to Narshe and its first battle (Symphony of the Night's
+    crash, #29, only showed from a fresh start): the commands page for
+    Terra in her Magitek armour, then the battle soaked"""
+    lines = ["wait 800", "tap A", "wait 60", "ff6 until battle 20000 UP", "until 7E7BCA:01 7E7BC2:05 max=1500", "ff6 page", "ff6 battlepic fresh", "shot fresh-game",
+             "ff6 soak 3000 21", "ff6 part"]
+    asan = os.path.exists(HARNESS_ASAN) and os.path.getmtime(HARNESS_ASAN) >= os.path.getmtime(os.path.join(REPO, "src", "ff6.c"))
+    os.makedirs(out, exist_ok=True)
+    script = os.path.join(out, "fresh.txt")
+    with open(script, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    r = subprocess.run([HARNESS_ASAN if asan else HARNESS, CORE, rom, out, script], capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+    text = r.stdout + r.stderr
+    with open(os.path.join(out, "fresh.log"), "w") as f:
+        f.write(text)
+    m = re.search(r"ff6 until battle: there after (\d+) frames", text)
+    page = re.search(r"ff6 page: (\w+)", text)
+    cmds = re.findall(r'ff6 button: command \d "([^"]*)"', text)
+    party = re.findall(r'ff6 fighter: \d "([^"]*)"', text)
+    soak = re.search(r"ff6 soak: (\d+) frames, .* (\d+) failures", text)
+    san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
+    ok = r.returncode == 0 and m and page and page.group(1) == "commands" and "MagiTek" in cmds and len(party) == 3 and soak and soak.group(2) == "0" and not san
+    report("ff6fresh", bool(ok), "power-on to Narshe's first battle in %s frames: page %s, commands %s, party %s; soak %s%s%s" % (
+        m.group(1) if m else "?", page.group(1) if page else "?", cmds, party, "%s frames, %s failures" % soak.groups() if soak else "didn't run",
+        ", with the sanitizers" if asan else "", "; " + san.group(1) if san else "" if r.returncode == 0 else "; exit %d" % r.returncode))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -1337,6 +1369,7 @@ CHECKS = {
     "ff6party": ("ff6", ff6_party), "ff6menus": ("ff6", ff6_menus), "ff6acts": ("ff6", ff6_acts), "ff6pad": ("ff6", ff6_pad),
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
+    "ff6fresh": ("ff6", ff6_fresh),
 }
 
 

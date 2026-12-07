@@ -50,8 +50,11 @@
  *   ff6 tapnow WHAT [N]    the same tap, the script going on at once
  *   ff6 trace N [KEYS]     N frames (KEYS held), a line each: the game's menu
  *                          queue ($7BC2...) and the page shown
- *   ff6 until PART [MAX]   frames till the game is in PART (field, world, walk:
- *                          either, battle, menu, other); exits 3 after MAX (3000)
+ *   ff6 until PART [MAX] [KEYS]   frames till the game is in PART (field,
+ *                          world, walk: either, battle, menu, other); exits 3
+ *                          after MAX (3000). KEYS: held 40 frames, then A
+ *                          tapped, again and again meanwhile (the opening's
+ *                          walk and messages)
  *   ff6 turn SLOT [MAX]    frames till it's SLOT's turn (0 to 3), anyone whose
  *                          turn comes first defending; exits 3 after MAX (6000)
  *   ff6 action             the action the battle menu last finished choosing
@@ -1613,12 +1616,13 @@ int main(int argc, char** argv) {
 				/* frames till the game is in a part (field, world, walk: either,
 				 * battle, menu, other), at most MAX (3000); exits 3 if it isn't */
 				int max = *s3 ? atoi(s3) : 3000, n = 0;
+				uint32_t walk = *s4 ? parse_keys(s4) : 0; /* (KEYS: held 40 frames, then A tapped, over and over: through an opening's walk and its messages) */
 				for (; n < max; ++n) {
 					Ff6Part pt = ff6_part(e);
 					if ((!strcmp(s2, "field") && pt == FF6_FIELD) || (!strcmp(s2, "world") && pt == FF6_WORLD) || (!strcmp(s2, "battle") && pt == FF6_BATTLE) ||
 					    (!strcmp(s2, "menu") && pt == FF6_MENU) || (!strcmp(s2, "other") && pt == FF6_OTHER) || (!strcmp(s2, "walk") && (pt == FF6_FIELD || pt == FF6_WORLD)))
 						break;
-					frame(e, 0);
+					frame(e, !walk ? 0 : n % 52 < 40 ? walk : n % 52 < 43 ? K_A : 0);
 				}
 				printf("ff6 until %s: %s after %d frames (%s)\n", s2, n < max ? "there" : "TIMED OUT", n, ff6_part_name(ff6_part(e)));
 				if (n >= max) {
