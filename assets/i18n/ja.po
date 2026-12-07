@@ -3171,7 +3171,31 @@ msgstr "あなた自身のキー、steamgriddb.com: Preferences > API から。R
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "overlays フォルダにあなたの PNG を。PNG のない画面には、初期色の生成されたベゼルが付きます。"
 
+msgid "Baby Mario's crying"
+msgstr "ベビィマリオの泣き声"
+
+msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
+msgstr "2画面目のページの背景：ゲームの木枠の黒板、または黒。"
+
+msgid "Chalkboard"
+msgstr "黒板"
+
+msgid "Countdown beeps"
+msgstr "カウントダウンの音"
+
+msgid "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps."
+msgstr "オフ：泡の中のベビィマリオが泣きません。カウントダウンの音は鳴ります。"
+
+msgid "Off: no beep as the star countdown drops."
+msgstr "オフ：スターのカウントダウンが減るときの音が鳴りません。"
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
+msgstr "ワールドマップではタップできるコース一覧（ゲームのカーソルがそこへ移動）、各コースのベスト記録、残り人数とアイテム。コース中はポーズ画面の集計、タマゴ、カウントダウン、タップして使えるアイテム。"
+
 # Added Dec 7, 2026 (update checks on every open), machine translation
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "自動チェックがオンの場合、RetroDS はゲームリストを開くたびに新しいバージョンを確認し、ダウンロードする前に確認を求めます。更新は github.com/iosue-iulianus/retro-ds のリリースから取得します。"
+
+msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "問題が見つかったら、GitHubで報告してください：github.com/iosue-iulianus/retro-ds/issues"

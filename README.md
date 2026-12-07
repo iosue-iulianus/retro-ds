@@ -8,10 +8,11 @@
 
 <p align="center"><strong>Maps, menus &amp; items on a live second screen.</strong><br>Not a Nintendo DS emulator.</p>
 
-<p align="center"><strong>New in 1.1:</strong> Super Mario World is now supported.</p>
+<p align="center"><strong>New in 1.2:</strong> Super Mario World 2: Yoshi's Island is now supported.</p>
 
 <p align="center">
-  <img src="docs/media/zelda-title-sword.webp" width="420" alt="A Link to the Past's title on both screens: the Master Sword falls from the top screen, across the gap, into the game on the bottom screen">
+  <img src="docs/media/game-list-art.webp" width="45%" alt="RetroDS's game list on both screens: moving through the games, each one's art and logo fading into the next on the top screen, the games as art tiles below">
+  <img src="docs/media/zelda-title-sword.webp" width="45%" alt="A Link to the Past's title on both screens: the Master Sword falls from the top screen, across the gap, into the game on the bottom screen">
 </p>
 
 <p align="center">
@@ -31,7 +32,7 @@ RetroDS doesn't rebuild, rewrite or recompile your games for Android. It runs th
 - **Uses the game's own art.** Every second screen is built from the game's own tiles, sprites, and menus, only laid out for touch. Nothing gets redrawn from scratch or tacked on.
 - **One app for your library.** All your SNES and PS1 games sit in one list. Supported games get their custom second screen; everything else plays with its logo on the other screen.
 
-# Four games so far
+# Five games so far
 
 Every supported game has a custom second screen built around how that game stores its data. Everything it shows, and anywhere it writes back to memory, is documented on its rules page in [`docs/games/`](docs/games/).
 
@@ -65,13 +66,12 @@ Every supported game has a custom second screen built around how that game store
 ## Castlevania: Symphony of the Night
 
 <p align="center">
-  <img src="docs/media/sotn-map.webp" width="45%" alt="Symphony of the Night: the castle map in the status screen's window, the logo and the rooms explored on the top screen; Alucard in a save room on the bottom screen">
-  <img src="docs/media/sotn-menu.webp" width="45%" alt="Symphony of the Night: the game's own menu on the top screen, widened; the logo on the bottom screen">
+  <img src="docs/media/sotn-clip.webp" width="60%" alt="Symphony of the Night on both screens: the castle map and the rooms explored counting up on the top screen while Alucard fights through the library below">
 </p>
 
 - Live castle map straight from the game's map screen, with explored room count and completion %. Tap or pinch to zoom.
 - Hit Start or swipe to move the pause menu to the second screen, widened to fit. Play it with the pad as usual; Start, triangle or a swipe back returns to the map.
-- Menu windows automatically match the colour set in the game's System menu.
+- Menu windows automatically match the color set in the game's System menu.
 
 Rewind and fast forward are disabled here since the game uses L2 and R2.
 
@@ -80,8 +80,7 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 ## Super Mario World (new in 1.1)
 
 <p align="center">
-  <img src="docs/media/smw-world.webp" width="45%" alt="Super Mario World: the Forest of Illusion's levels with their exits on the top screen, Mario on the overworld below">
-  <img src="docs/media/smw-level.webp" width="45%" alt="Super Mario World: this visit's Dragon Coins, the strip from start to goal and the status bar on the top screen; Mario in Forest of Illusion 3 below">
+  <img src="docs/media/smw-clip.webp" width="60%" alt="Super Mario World on both screens: the level page, then the Forest of Illusion's levels and exits on the top screen over the overworld below, and on into a level">
 </p>
 
 - On the overworld, tracks every level you've entered and the exits you've found: a star for normal goals, a key for secret exits.
@@ -91,18 +90,35 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 
 [Rules](docs/games/super-mario-world.md) · Super Nintendo · USA
 
+## Super Mario World 2: Yoshi's Island (new in 1.2)
+
+<p align="center">
+  <img src="docs/media/yi-map.webp" width="45%" alt="Yoshi's Island: World 1's level panel with 1-8 chosen, the best run's stars, red coins and flowers, the 100-point progress, lives and items on the chalkboard on the top screen; the island map below, the YOSHI'S ISLAND logo where the panel was">
+  <img src="docs/media/yi-level.webp" width="45%" alt="Yoshi's Island: the pause screen's tally live, with the lives, eggs, coins, star countdown and items on the top screen; Yoshi and Baby Mario in a forest level below">
+</p>
+
+- On the world map, the level panel moves to the second screen. Tap a level to move the cursor there while the map scrolls, tap a world tab to switch worlds, or hit START to jump straight in.
+- Each level shows the run that set your high score (stars, red coins, and flowers), alongside your 100-point progress, lives, and all 27 items.
+- Inside levels, the pause screen's tally stays live with your stars, red coins, flowers, eggs, and star countdown.
+- Tap any item to use it, even mid-level: the game pauses, picks it, and uses it for you. While paused, all your items show above the tally.
+- Level wipes, door stars, boss wipes, and the Toadies carrying Baby Mario off all carry across both screens.
+- Built straight from the game's own panels, chalk letters, and pause screen, over a chalkboard or black background. Taps press the game's normal buttons, so nothing is written to memory.
+- Optional toggles under *This game* let you mute Baby Mario's infamous crying or the countdown beeps without touching your ROM or save. (Using the in-built cheat system: similar to Game Genie)
+
+[Rules](docs/games/yoshis-island.md) · Super Nintendo · USA (1.0 and Rev 1)
+
 ## Your whole library
 
 <p align="center">
-  <img src="docs/media/game-list.webp" width="45%" alt="RetroDS's game list: the last game's picture on the top screen, the games' logos on the bottom">
-  <img src="docs/media/pause-menu.webp" width="45%" alt="RetroDS's menu on the game screen: Resume, Restart Game, Save State, Load State, Undo, Close RetroDS; the game paused on the other screen">
+  <img src="docs/media/game-list.webp" width="45%" alt="RetroDS's game list in the grid view: A Link to the Past's SteamGridDB art and logo on the top screen with the Play, Quit and Art hints; the games as art tiles below, the dock with Help and Settings">
+  <img src="docs/media/pause-menu.webp" width="45%" alt="RetroDS's menu on the game screen: the save slot's picture with Save, Load and Undo load, then Resume, Restart game, Cheats, Take screenshot, Save clip, Achievements, Close game and Close RetroDS; Yoshi's Island paused on the other screen">
 </p>
 
 Any other SNES or PlayStation game plays on one screen with its logo on the other, and so do other regional releases of the games above. The launcher keeps your last-played game up top so you can jump right back in.
 
 **Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > App Appearance and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device and is only sent to SteamGridDB.
 
-Tap the game screen or press HOME for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save Clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2), fast forward (R2) and patches applied as the game loads (IPS, UPS, BPS, xdelta).
+Tap the game screen, or press Back or L3, for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2), fast forward (R2) and patches applied as the game loads (IPS, UPS, BPS, xdelta).
 
 # Move your saves to real hardware
 
@@ -120,7 +136,7 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 **Coming soon: plug in the SD card.**
 
 1. Plug in the SD card from your EverDrive, FXPak, MemCard PRO or PSxMemCard.
-2. RetroDS recognises the device and backs up every save on the card first.
+2. RetroDS recognizes the device and backs up every save on the card first.
 3. Pick a direction: send your RetroDS saves to the card, or bring the card's saves into RetroDS.
 
 # Getting set up
@@ -152,7 +168,7 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 
 - **Built on libretro cores.** RetroDS runs lightly patched bsnes and SwanStation cores ([`scripts/cores/`](scripts/cores/)) so it can read live RAM and VRAM. After every frame, it renders the second screen from the game's own tiles and data.
 - **No bundled game assets.** RetroDS doesn't ship any copyrighted art. Everything drawn on the second screen comes from your own copy of the game.
-- **Minimal, documented memory writes.** When a tap changes game state, like equipping an item, RetroDS writes the exact same values the game's own menu would, gated to the addresses listed on its rules page, between frames, all or nothing, logged. Symphony of the Night and Super Mario World are read-only.
+- **Minimal, documented memory writes.** When a tap changes game state, like equipping an item, RetroDS writes the exact same values the game's own menu would, gated to the addresses listed on its rules page, between frames, all or nothing, logged. Symphony of the Night, Super Mario World and Yoshi's Island are read-only.
 - **Verified against the original.** Each second screen is spec'd out in its rules page before any code is written, then checked pixel-for-pixel against the game's real screens ([`scripts/check-games.sh`](scripts/check-games.sh)).
 
 The full statement of what goes on the second screen, and why, is [Philosophy](wiki/Philosophy.md).
@@ -164,7 +180,7 @@ Android (arm64) and the Linux desktop, which is used for development and testing
 ```sh
 scripts/setup-host.sh      # SDL2, bsnes and SwanStation, the app and the test harness
 make && make tools         # build/host/retrods, build/host/retrods-harness
-scripts/check-games.sh --alttp ZELDA.sfc --sm METROID.smc   # the second screens' checks
+scripts/check-games.sh --alttp ZELDA.sfc --sm METROID.smc --smw SMW.sfc --yi YI.sfc   # the second screens' checks
 ```
 
 The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)). The harness (`tools/retrods-harness.c`) drives the cores from a script: button presses, states, memory, pictures. [`CLAUDE.md`](CLAUDE.md) has the development notes.
@@ -177,7 +193,7 @@ RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to exp
 
 - **[GBA DS](https://github.com/kyannon/gba-ds)** by kyannon, the Android base RetroDS is built on: the game list, the menus and settings, the two-screen Android app.
 - **The emulators' developers:** [bsnes](https://github.com/bsnes-emu/bsnes) by Near (byuu) and its contributors, and its [libretro port](https://github.com/libretro/bsnes); [SwanStation](https://github.com/libretro/swanstation), libretro's fork of Stenzek's [DuckStation](https://github.com/stenzek/duckstation), and its contributors; [libretro](https://www.libretro.com), whose API lets RetroDS load them.
-- **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3) and [smw](https://github.com/snesrev/smw), IsoFrieze's Super Mario World disassembly ([SMWDisX](https://github.com/IsoFrieze/SMWDisX)), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
+- **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3) and [smw](https://github.com/snesrev/smw), IsoFrieze's Super Mario World disassembly ([SMWDisX](https://github.com/IsoFrieze/SMWDisX)), Raidenthequick and TheGreekBrit's Yoshi's Island disassembly ([yoshisisland-disassembly](https://github.com/brunovalads/yoshisisland-disassembly)), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
 - **[RetroAchievements](https://retroachievements.org)** and its rcheevos library.
 - **[SteamGridDB](https://www.steamgriddb.com)** and the artists who share their work there, for the optional launcher art.
 

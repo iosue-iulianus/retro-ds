@@ -3171,7 +3171,31 @@ msgstr "내 키, steamgriddb.com: Preferences > API에서. RetroDS가 이 기기
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "overlays 폴더에 내 PNG를. PNG가 없는 화면은 기본 색의 생성된 베젤을 씁니다."
 
+msgid "Baby Mario's crying"
+msgstr "베이비 마리오 울음소리"
+
+msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
+msgstr "두 번째 화면 페이지의 배경: 게임의 나무 틀 칠판 또는 검은색."
+
+msgid "Chalkboard"
+msgstr "칠판"
+
+msgid "Countdown beeps"
+msgstr "카운트다운 삐 소리"
+
+msgid "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps."
+msgstr "끄기: 거품 속 베이비 마리오가 울지 않습니다. 카운트다운 소리는 그대로입니다."
+
+msgid "Off: no beep as the star countdown drops."
+msgstr "끄기: 별 카운트다운이 줄어들 때 소리가 나지 않습니다."
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
+msgstr "월드 맵에서는 탭할 수 있는 레벨 패널(게임 커서가 그곳으로 이동), 레벨별 최고 기록, 남은 목숨과 아이템. 레벨 안에서는 일시정지 화면의 집계, 알, 카운트다운, 탭해서 쓰는 아이템."
+
 # Added Dec 7, 2026 (update checks on every open), machine translation
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "자동 확인을 켜면 RetroDS가 게임 목록을 열 때마다 새 버전을 확인하고, 다운로드하기 전에 먼저 묻습니다. 업데이트는 github.com/iosue-iulianus/retro-ds에 공개된 버전에서 가져옵니다."
+
+msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "문제를 발견했나요? GitHub에 알려 주세요: github.com/iosue-iulianus/retro-ds/issues"

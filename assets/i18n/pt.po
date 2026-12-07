@@ -3175,7 +3175,31 @@ msgstr "Sua própria chave, do steamgriddb.com: Preferences > API. O RetroDS a g
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "Seus próprios PNGs na pasta overlays. Uma tela sem um recebe a moldura gerada nas cores padrão."
 
+msgid "Baby Mario's crying"
+msgstr "Choro do Bebê Mario"
+
+msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
+msgstr "Atrás das páginas da segunda tela: o quadro-negro do jogo na moldura de madeira, ou preto."
+
+msgid "Chalkboard"
+msgstr "Quadro-negro"
+
+msgid "Countdown beeps"
+msgstr "Bipes da contagem regressiva"
+
+msgid "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps."
+msgstr "Desligado: o Bebê Mario não chora na bolha. A contagem regressiva ainda apita."
+
+msgid "Off: no beep as the star countdown drops."
+msgstr "Desligado: sem bipes enquanto a contagem de estrelas cai."
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
+msgstr "No mapa do mundo, o painel de fases para tocar (o cursor do jogo vai até lá), a melhor partida de cada fase, suas vidas e itens; numa fase, a contagem da tela de pausa, seus ovos, a contagem regressiva e itens para tocar e usar."
+
 # Added Dec 7, 2026 (update checks on every open), machine translation
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "Com a verificação automática ativada, o RetroDS procura uma nova versão sempre que a lista de jogos é aberta e pergunta antes de baixar qualquer coisa. As atualizações vêm das versões publicadas em github.com/iosue-iulianus/retro-ds."
+
+msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "Encontrou um problema? Informe no GitHub: github.com/iosue-iulianus/retro-ds/issues"

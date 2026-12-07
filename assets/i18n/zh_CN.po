@@ -3171,7 +3171,31 @@ msgstr "你自己的密钥，来自 steamgriddb.com：Preferences > API。RetroD
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr "把你自己的 PNG 放在 overlays 文件夹中。没有 PNG 的屏幕使用默认颜色的生成边框。"
 
+msgid "Baby Mario's crying"
+msgstr "婴儿马力欧的哭声"
+
+msgid "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black."
+msgstr "第二屏幕页面的背景：游戏中带木框的黑板，或黑色。"
+
+msgid "Chalkboard"
+msgstr "黑板"
+
+msgid "Countdown beeps"
+msgstr "倒计时提示音"
+
+msgid "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps."
+msgstr "关闭：婴儿马力欧在泡泡里不会哭。倒计时仍会发出提示音。"
+
+msgid "Off: no beep as the star countdown drops."
+msgstr "关闭：星星倒计时减少时不发出提示音。"
+
+msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
+msgstr "在世界地图上，可点按的关卡面板（游戏光标会移到那里）、每关的最佳记录、剩余人数和道具；在关卡中，暂停画面的统计、蛋、倒计时，以及可点按使用的道具。"
+
 # Added Dec 7, 2026 (update checks on every open), machine translation
 
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr "开启自动检查后，RetroDS 每次打开游戏列表时都会查找新版本，下载前会先询问。更新来自 github.com/iosue-iulianus/retro-ds 的发布页。"
+
+msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "发现问题？请在 GitHub 上报告：github.com/iosue-iulianus/retro-ds/issues"

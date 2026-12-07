@@ -6,7 +6,7 @@ Imagine your favourite Super Nintendo and PlayStation games had been made for a 
 
 What this means in practice:
 
-- **The game screen is the game.** It plays as it did on the console, on your buttons, and shows the game's picture as the console drew it. It changes only where the second screen takes something over: Super Metroid's mini-map is covered because the full map is always on the second screen, while Symphony of the Night's menu is on the second screen, the game screen shows the game's logo, and Super Mario World's status bar can move to the second screen if you choose (it's off by default). Each change is listed in the game's rules.
+- **The game screen is the game.** It plays as it did on the console, on your buttons, and shows the game's picture as the console drew it. It changes only where the second screen takes something over: Super Metroid's mini-map is covered because the full map is always on the second screen, while Symphony of the Night's menu is on the second screen, the game screen shows the game's logo, Super Mario World's status bar can move to the second screen if you choose (it's off by default), and Yoshi's Island's world map shows the game's logo on its own scroll where the level panel was, the panel being on the second screen, and its pause screen keeps only its title. Each change is listed in the game's rules.
 - **The second screen is the game's companion.** It shows what the game would have put there: its map, its items, its menu. It's live, and you can touch it.
 - **RetroDS's own screens are separate.** The game list, RetroDS's menu and settings belong to RetroDS, not to the game, and have their own look.
 
@@ -16,7 +16,7 @@ RetroDS runs your own cartridge or disc in an accurate emulator. It isn't a port
 
 What this means in practice:
 
-- **The game is unmodified.** Nothing is patched into it for a second screen, and no rebuilt version runs in its place. Patches you choose yourself (a translation, say) are applied as you asked, and nothing else.
+- **The game is unmodified.** Nothing is patched into it for a second screen, and no rebuilt version runs in its place. Patches you choose yourself (a translation, say) are applied as you asked, and nothing else. The same goes for cheats and for Yoshi's Island's switches for Baby Mario's crying and the countdown's beeps: off unless you turn them on, they change the running game the way a Game Genie would, never the game's file or its save.
 - **Your saves are the console's.** A Super Nintendo game's battery save is the cartridge's save memory, byte for byte; a PlayStation game's is memory card 1, as the console reads it. RetroDS never adds to them or changes their format, so a cart writer, flash cart or memory card adapter puts them back on the real thing.
 - **The second screen never leaves a save the game couldn't have made.** Switch an item from the second screen, then save: it's the save the game's own menu would have made (principle 6).
 - **Save states are RetroDS's own.** They're the emulator's format and stay in RetroDS. The game's own save is the one that travels.
@@ -30,7 +30,7 @@ What this means in practice:
 
 - **The game's screens, rearranged for touch at most.** The second screen shows screens the game already has (its map, its items screen, its menu), in its own art: tiles, colours, fonts and frames from the game itself. They can be laid out for the screen (a whole area's map you can scroll, a menu widened to fill a wide screen), but nothing is invented: no RetroDS panels, fonts or icons, no presentations the game never had.
 - **RetroDS ships no game art.** Everything comes from your copy of the game, as it runs.
-- **Small marks only where touch needs them.** A touch screen sometimes needs something the game never had, such as A Link to the Past's zoom indicator. Those are kept small, in the game's style, and listed in the game's rules.
+- **Small marks only where touch needs them.** A touch screen sometimes needs something the game never had, such as A Link to the Past's zoom indicator. Those are kept small, in the game's style, and listed in the game's rules. Yoshi's Island's "Tap!" is written in the game's own chalk letters.
 - **Pixels at the game's own size.** Pictures are scaled the way the game screen is, by whole pixels, so they look the same on both screens.
 
 ## 4. Useful at a glance, and smooth.
@@ -63,8 +63,8 @@ What this means in practice:
 
 - **Reading is how it knows.** Your position, what you've explored and what you carry come from the game, every frame.
 - **Writing only for something you chose.** When a tap changes the game (switching an item in Super Metroid or A Link to the Past), RetroDS writes exactly what the game's own menu would, between frames, and only to the places listed in the game's rules. The game can't tell the difference, and neither can its save.
-- **Better still, press the game's buttons.** Where the game can do it itself, RetroDS presses its buttons instead of writing: Symphony of the Night's menu is opened and closed with the game's own Start and triangle, and nothing in it is ever written. Super Mario World's reserve item drops with the game's own Select, held back a moment while the item falls from the second screen into the game's.
-- **The game's code runs as it was made.** The emulators are patched only so RetroDS can read the game's memory and video memory, and, in one case you choose (Super Mario World's status bar), to leave a piece of the picture out; the games themselves are never patched for a second screen.
+- **Better still, press the game's buttons.** Where the game can do it itself, RetroDS presses its buttons instead of writing: Symphony of the Night's menu is opened and closed with the game's own Start and triangle, and nothing in it is ever written. Super Mario World's reserve item drops with the game's own Select, held back a moment while the item falls from the second screen into the game's. A tap on a Yoshi's Island level or world presses the game's own D-pad and A, so the game moves its cursor, scrolls its map and changes world itself.
+- **The game's code runs as it was made.** The emulators are patched only so RetroDS can read the game's memory and video memory (and a Super FX game's save, which bsnes didn't hand out), to fix a bug in bsnes's cheats, and, in one case you choose (Super Mario World's status bar), to leave a piece of the picture out; the games themselves are never patched for a second screen.
 
 ## 7. The best way for each game.
 

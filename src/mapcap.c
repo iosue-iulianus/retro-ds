@@ -343,7 +343,7 @@ static void recolor(MapCapture* mc, uint32_t* out) {
 /* The profile's paint (SM-7's plates), onto a cropped picture */
 static void paint(MapCapture* mc, uint32_t* out) {
 	const MapProfile* p = mc->prof;
-	for (int i = 0; i < 10; ++i) {
+	for (int i = 0; i < (int) (sizeof p->paint / sizeof p->paint[0]); ++i) {
 		const __typeof__(p->paint[0])* pt = &p->paint[i];
 		if (pt->page && pt->page != mc->curPage + 1) continue;
 		if (pt->fromDx || pt->fromDy) {

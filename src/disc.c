@@ -80,7 +80,7 @@ static bool read_system_cnf(FILE* f, const Track* t, const uint8_t pvd[2048], ch
 		if (!read_sector(f, t, lba + done / 2048, sec)) return false;
 		for (int at = 0; at < 2048;) {
 			int len = sec[at];
-			if (!len || at + len > 2048) break; /* (the rest of this sector is empty) */
+			if (len < 33 || at + len > 2048) break; /* (the rest of this sector is empty; or a record too short to be one) */
 			int nameN = sec[at + 32];
 			const char* name = (const char*) sec + at + 33;
 			if (nameN >= 10 && 33 + nameN <= len && !strncasecmp(name, "SYSTEM.CNF", 10) && (nameN == 10 || name[10] == ';')) {
@@ -156,7 +156,7 @@ static bool find_entry(FILE* f, const Track* t, uint32_t lba, uint32_t size, con
 		if (!read_sector(f, t, lba + done / 2048, sec)) return false;
 		for (int at = 0; at < 2048;) {
 			int len = sec[at];
-			if (!len || at + len > 2048) break;
+			if (len < 33 || at + len > 2048) break; /* (empty, or too short to be a record) */
 			int n = sec[at + 32];
 			const char* e = (const char*) sec + at + 33;
 			int k = 0;

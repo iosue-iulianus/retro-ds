@@ -113,6 +113,16 @@ static const MapProfile profiles[] = {
 		.logoOnly = true,
 		.logo = { .wait = 600, .minX = 22, .minY = 37, .maxX = 233, .maxY = 105, .rev = 3, .cutOut = true, .trimBlack = true },
 	},
+	/* Super Mario World 2: Yoshi's Island (docs/games/yoshis-island.md):
+	 * the pages are src/game_yi.c's; the logo src/yi.c's (YI-13: what the
+	 * title's day and night pictures share); the steps here only say the
+	 * game has a logo to make (logo_request) */
+	{
+		.codes = { "D138F224", "CF98DDAA" }, /* USA 1.0; USA and Asia Rev 1 */
+		.title = "Super Mario World 2: Yoshi's Island",
+		.logoOnly = true,
+		.logo = { .wait = 400, .pressStart = true, .wait2 = 200, .minX = 30, .minY = 15, .maxX = 216, .maxY = 75, .rev = 5 },
+	},
 };
 
 const MapProfile* profile_find(const char* gameCode) {

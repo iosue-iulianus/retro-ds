@@ -5,7 +5,7 @@ offline (docs/TESTING.md, "Updates"):
   python3 tools/update_mock.py --zip RELEASE.zip | --apk APP.apk
                                [--version 9.9.9] [--port 8098]
                                [--update-asset] [--bad-digest] [--slow]
-                               [--status 200]
+                               [--status 200] [--notes NOTES.md]
 
 then run RetroDS with
   --update-url=http://127.0.0.1:8098/repos/iosue-iulianus/retro-ds/releases/latest
@@ -34,6 +34,7 @@ ap.add_argument("--update-asset", action="store_true")
 ap.add_argument("--bad-digest", action="store_true")
 ap.add_argument("--slow", action="store_true")
 ap.add_argument("--status", type=int, default=200)
+ap.add_argument("--notes", help="the release notes (markdown) to send, a file: the release's own, say")
 args = ap.parse_args()
 if args.update_asset and not args.apk:
     ap.error("--update-asset goes with --apk")
@@ -61,6 +62,9 @@ NOTES = f"""## What's new
 
 Not shown in the app.
 """
+if args.notes:
+    NOTES = open(args.notes).read()
+
 
 
 class H(BaseHTTPRequestHandler):

@@ -147,6 +147,7 @@ static struct {
 	bool have;
 } bugSnap[BUG_SNAPS];
 uint64_t frameCount;
+static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each session) */
 
 static void run_frame(uint32_t keys) {
 	frameKeys = keys;
@@ -901,11 +902,17 @@ static void open_cheats(void) {
 	cheatPressRow = -1;
 }
 
+/* the player's cheats, then a game's own codes (YI-18) */
+void game_cheats_apply(void) {
+	cheats_apply(&cheats, &emu);
+	yi_cheat_codes(&emu);
+}
+
 static void toggle_cheat(int row) {
 	if (row < 0 || row >= nCheatRows || cheatRows[row] < 0) return;
 	Cheat* c = &cheats.items[cheatRows[row]];
 	c->on = !c->on;
-	cheats_apply(&cheats, &emu);
+	game_cheats_apply();
 	cheats_save(&cheats);
 }
 
@@ -3904,6 +3911,7 @@ static void* screen_blob(size_t* n) {
 	if (snapProf && mapShownIdx >= 0) blob_section(&b, "SNAP", snapShown, sizeof(snapShown));
 	alt_state_block(&b);
 	mw_state_block(&b);
+	yi_state_block(&b);
 	*n = b.n;
 	return b.p;
 }
@@ -3999,6 +4007,7 @@ static void screen_restore_apply(void) {
 	}
 	if ((d = blob_find(b, n, "ALTP", &sz))) alt_state_restore(d, sz);
 	if ((d = blob_find(b, n, "SMWE", &sz))) mw_state_restore(d, sz);
+	if ((d = blob_find(b, n, "YIRB", &sz))) yi_state_restore(d, sz);
 	if (debug) fprintf(stderr, "load state: the second screen from it (%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
 	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "");
 }
@@ -5359,6 +5368,7 @@ static int map_touch(const Pointer* p) {
 	if (alt) return alt_touch(p);
 	if (sot) return sot_touch(p);
 	if (mw && mw_shown()) return mw_touch(p);
+	if (yiOn && yi_shown()) return yi_touch(p);
 	const MapProfile* tp = touch_prof();
 	if (!tp || (p->screen == game_screen() && !(mapDrag && p->kind != 1))) return 0;
 	if (p->kind == 1) {
@@ -5698,6 +5708,17 @@ static void draw_game(void) {
 			ui_image_pixels(s, gameTex, picW, picH, cfg->scale, SHADER_ON);
 			draw_hud_hide(s);
 			if (mw) mw_draw_over_game(s);
+			if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, cfg->scale));
+			if (yiOn && yi_pause_cover()) {
+				/* YI-12: the game's pause screen is the second screen's: here
+				 * only its PAUSE title, as the game draws it, in the middle */
+				SDL_Rect img = ui_image_rect(s, picW, picH, cfg->scale);
+				ui_fill(s, img, (SDL_Color) { 0, 0, 0, 255 });
+				float kx = img.w / (float) picW, ky = img.h / (float) picH;
+				int dw = (int) lroundf(YI_TITLE_W * kx), dh = (int) lroundf(YI_TITLE_H * ky);
+				ui_image_part(s, gameTex, (SDL_Rect) { YI_TITLE_X, YI_TITLE_Y, YI_TITLE_W, YI_TITLE_H },
+				              (SDL_Rect) { img.x + (img.w - dw) / 2, img.y + (img.h - dh) / 2, dw, dh });
+			}
 			if (overlay_on(s)) draw_overlay(s, 0);
 			if (cfg->showFps) {
 				/* sized to sit in the empty band above the picture */
@@ -5731,6 +5752,8 @@ static void draw_game(void) {
 			/* SMW-2: the page fills the screen; the few pixels a whole scale leaves at its edges, black */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 			draw_mw(s);
+		} else if (yiOn && yi_shown()) {
+			draw_yi(s); /* (YI-2, YI-6: the page is the screen's size) */
 		} else if (mapShownIdx >= 0 && !logoForced) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, mapW, mapH, cfg->mapScale, SHADER_ON);
@@ -5848,6 +5871,8 @@ static void setting_applied(const Setting* st) {
 		fb_default();
 	} else if (!strncmp(k, "smw_", 4)) {
 		mw_settings_changed();
+	} else if (!strncmp(k, "yi_", 3)) {
+		yi_settings_changed();
 	}
 }
 
@@ -5868,7 +5893,7 @@ static void rows_note(const char* what, bool all, bool kept) {
 static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
-	if (!strncmp(key, "smw_", 4)) all = false; /* (SMW-20: one game's rows, kept for it) */
+	if (!strncmp(key, "smw_", 4) || !strncmp(key, "yi_", 3)) all = false; /* (SMW-20, YI-9: one game's rows, kept for it) */
 	if (!strcmp(key, "pause_menu")) all = true;  /* (the app's, not a game's) */
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;
@@ -6325,6 +6350,7 @@ static void ss_setup(const char* rom, const char* code) {
 		native_open(rom, lp);
 		sot_open(rom);
 		mw_open(rom);
+		yi_open(rom);
 		mc = nat || alt ? NULL : mapcap_create(rom, code, true);
 		if (nat) mapW = SMMAP_W, mapH = SMMAP_H;
 		if (alt) mapW = ALTTP_W, mapH = ALTTP_H;
@@ -6356,6 +6382,7 @@ static void ss_textures(void) {
 	alt_textures();
 	sot_textures();
 	mw_textures();
+	yi_textures();
 }
 
 /* After the device sleeps (or the renderer is reset), the GPU's copies of
@@ -6495,7 +6522,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ra_game_start(&emu, rom);
 	}
 	cheats_load(&cheats, cfg, rom, emu.gameCode, gp.cheats);
-	if (cheats_on(&cheats)) cheats_apply(&cheats, &emu);
+	if (cheats_on(&cheats)) game_cheats_apply();
 	cheatsOpen = false;
 	patchesOpen = false;
 	ovl_close_all();
@@ -6505,6 +6532,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	mc = NULL;
 	gameTexAll = true;
 	frameCount = 0;
+	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
 	mapAnimStart = 0; /* (the last game's count was further on) */
 	menuOpen = false;
 	snprintf(subCode, sizeof(subCode), "%s", emu.gameCode);
@@ -6558,6 +6586,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ROW(PG_THISGAME, "smw_panels");
 		ROW(PG_THISGAME, "smw_run_meter");
 		ROW(PG_THISGAME, "smw_hide_status");
+	}
+	if (yiOn) { /* YI-9, YI-18 */
+		ROW(PG_THISGAME, "yi_background");
+		ROW(PG_THISGAME, "yi_crying");
+		ROW(PG_THISGAME, "yi_beeps");
 	}
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
@@ -7358,17 +7391,17 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		keys = alt_keys(keys); /* ALTTP-1: X is the second screen's */
 		if (sot && nScreens == 2) keys = sot_keys(keys); /* SOTN-6: Start is the pages' */
 		if (mw) keys = mw_keys(keys); /* SMW-11: Select waits while the item falls */
+		if (yiOn) keys = yi_keys(keys); /* YI-15: START presses the game's A */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
-			static bool frozen;
 			bool now = sot && sot_frozen();
-			if (now != frozen && audio) {
+			if (now != sotFrozen && audio) {
 				SDL_PauseAudioDevice(audio, now);
 				if (now) SDL_ClearQueuedAudio(audio);
 				else audioQuietUntil = frameCount + 150;
 			}
-			if (frozen && !now) next = SDL_GetPerformanceCounter() / freq;
-			frozen = now;
+			if (sotFrozen && !now) next = SDL_GetPerformanceCounter() / freq;
+			sotFrozen = now;
 			if (now) {
 				ra_idle();
 				ui_clear();
@@ -7512,6 +7545,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		 * (emu_state_save_live). */
 		if (!rewinding && runs > 0) {
 			bug_tick(keys);
+			if (yiOn) yi_before_frame(keys);
 			if (mapWant && mc && !mapcap_busy(mc) && mapcap_request(mc, &emu, keys)) {
 				sinceMapRequest = 0;
 				lastRoomKey = mapWantKey;
@@ -7703,6 +7737,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (alt) alt_tick();
 		if (sot) sot_tick();
 		if (mw) mw_tick();
+		if (yiOn) yi_tick();
 		if (snapProf) update_snapshot();
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
@@ -7892,6 +7927,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	alt_free(); /* (saves what each file has seen) */
 	sot_free();
 	mw_free(); /* (saves which levels were entered) */
+	yi_close(); /* (and the best runs, YI-10) */
 	emu_rewind_deinit();
 	emu_close(&emu); /* flushes the battery save */
 	for (int i = 0; i < MAP_MAX_FRAMES; ++i) {
