@@ -18,6 +18,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   last, not from an old quit save.
 - **Settings > In-game:** Overlay style and Bezel logo are greyed out
   while Overlays are off. "Game names" is now "Game names (list view)".
+- **Light mode:** the hint pills' words are white again, and grey text on
+  a selected (coloured) button is white, in either mode.
 - **Art from SteamGridDB on the game list** (optional, online; #37): turn
   on SteamGridDB art in Settings > App Appearance and enter your own API key from
   steamgriddb.com (Preferences > API), and the top screen shows the

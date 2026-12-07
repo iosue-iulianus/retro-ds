@@ -3544,7 +3544,8 @@ static void draw_game_page(int scr) {
 			const char* nm = item_text(it, true);
 			int nw = ui_font_width(TF_BOLD, cc, nm), room = g.hit[i].w - px * 2;
 			if (nw > room) cc = cc * room / nw;
-			SDL_Color ink = !en ? C_DIS : red ? pause_ink(false, true, true) : ui_theme_light() ? (SDL_Color) { 52, 54, 70, 255 } : (SDL_Color) { 210, 210, 222, 255 };
+			/* (under the buttons, on the darkened game: light in either theme) */
+			SDL_Color ink = !en ? C_DIS : red ? (SDL_Color) { 255, 112, 112, 255 } : (SDL_Color) { 214, 214, 226, 255 };
 			ui_font_text(scr, TF_BOLD, c.x + c.w / 2, c.y + c.h + px * 2 + cap * 7 / 10, cc, nm, ink, 0);
 		}
 	}

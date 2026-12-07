@@ -3066,13 +3066,20 @@ SDL_Color ui_key_mid(int state) {
  * enough to be what the text is on (a panel, a selected key): the last one under
  * the text wins, so a panel over the game list isn't "a key" for its text. */
 #define KEYS_MAX 240
-typedef struct { SDL_Rect r; bool plain; } KeyLayer;
+enum { LAYER_DARK, LAYER_PLAIN, LAYER_SEL };
+typedef struct { SDL_Rect r; int kind; } KeyLayer;
 static KeyLayer keyRects[2][KEYS_MAX];
 
-static void key_add(int screen, SDL_Rect r, bool plain) {
-	if (!themeLight || screen < 0 || screen > 1) return;
+static void key_add_kind(int screen, SDL_Rect r, int kind) {
+	if (screen < 0 || screen > 1) return;
 	if (keyCount[screen] >= KEYS_MAX) return;
-	keyRects[screen][keyCount[screen]++] = (KeyLayer) { r, plain };
+	keyRects[screen][keyCount[screen]++] = (KeyLayer) { r, kind };
+}
+static void key_add(int screen, SDL_Rect r, bool plain) {
+	key_add_kind(screen, r, plain ? LAYER_PLAIN : LAYER_DARK);
+}
+void ui_dark_layer(int screen, SDL_Rect r) {
+	key_add_kind(screen, r, LAYER_DARK);
 }
 /* a big opaque fill that isn't a key: a panel, the dimming */
 static void key_layer(int screen, SDL_Rect r, SDL_Color c) {
@@ -3089,15 +3096,25 @@ static void key_layer(int screen, SDL_Rect r, SDL_Color c) {
 }
 
 static SDL_Color key_text_color(int screen, int x, int y, SDL_Color c) {
-	if (!themeLight || screen < 0 || screen > 1) return c;
-	bool in = false;
+	if (screen < 0 || screen > 1) return c;
+	int kind = -1;
 	for (int i = keyCount[screen] - 1; i >= 0; --i) {
 		SDL_Rect r = keyRects[screen][i].r;
 		if (x >= r.x - 2 && x <= r.x + r.w + 2 && y >= r.y && y <= r.y + r.h) {
-			in = keyRects[screen][i].plain;
+			kind = keyRects[screen][i].kind;
 			break;
 		}
 	}
+	if (kind == LAYER_SEL) {
+		/* grey on the selected key (a tile's second line, a dim arrow):
+		 * white, in either theme (the owner, Dec 7, 2026: grey on red
+		 * didn't read) */
+		int hi = SDL_max(c.r, SDL_max(c.g, c.b)), lo = SDL_min(c.r, SDL_min(c.g, c.b)), lum = (c.r + c.g + c.b) / 3;
+		if (hi - lo < 48 && lum >= 80 && lum < 225) return (SDL_Color) { 240, 240, 246, c.a };
+		return c;
+	}
+	if (!themeLight) return c;
+	bool in = kind == LAYER_PLAIN;
 	if (!in) return c;
 	int lum = (c.r + c.g + c.b) / 3;
 	SDL_Color hiC = ui_accent_color(AC_HI);
@@ -3333,6 +3350,7 @@ void ui_key(int screen, SDL_Rect r, int radius, int state) {
 	inKey = true;
 	int rad = SDL_min(ui_key_radius(r, radius), SDL_min(r.w, r.h) / 2);
 	SDL_Color base;
+	int layer = state == KEY_SEL ? LAYER_SEL : state == KEY_PLAIN || state == KEY_FLAT ? LAYER_PLAIN : LAYER_DARK;
 	if (state == KEY_SEL || state == KEY_WARN) {
 		/* a soft glow round the selected one, slowly breathing (amber: asking first) */
 		int g = SDL_clamp(r.h / 4, 8, 40);
@@ -3353,7 +3371,7 @@ void ui_key(int screen, SDL_Rect r, int radius, int state) {
 	if (t) ui_image(screen, t, r.w, r.h, "stretch", &r);
 	else ui_fill_round(screen, r, base, rad);
 	inKey = false;
-	key_add(screen, r, state == KEY_PLAIN || state == KEY_FLAT);
+	key_add_kind(screen, r, layer);
 }
 
 /* ---------------------------------------------------------- text in Barlow

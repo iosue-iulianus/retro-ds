@@ -1202,6 +1202,7 @@ static void draw_glass(int scr, SDL_Rect a) {
 	SDL_Rect sr = { a.x - pad, a.y - pad + drop, a.w + pad * 2, a.h + pad * 2 };
 	ui_image_alpha(scr, glass[g].shadow, glass[g].sw, glass[g].sh, "stretch", &sr, 150);
 	ui_image(scr, glass[g].tex, a.w, a.h, "stretch", &a);
+	ui_dark_layer(scr, a); /* (dark in both themes: its text stays light) */
 }
 
 /* the pills' top: the art screen keeps what it shows above it */
