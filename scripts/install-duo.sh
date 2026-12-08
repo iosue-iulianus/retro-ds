@@ -8,9 +8,17 @@
 #   their thumbnails' .ra, undos, per-game .cfg and records; snes/ and psx/:
 #   the battery saves and records beside the ROMs);
 # - then adb install -r (the same signing key: data and settings stay).
-#   scripts/install-duo.sh [APK]   (default: dist/retrods-*-android.apk)
+#   scripts/install-duo.sh [--force "reason"] [APK]   (default: dist/retrods-*-android.apk)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# The suite must have passed on this commit, the tree be clean and the look
+# notes written (scripts/verified.sh); --force "reason" goes ahead and logs it.
+if [ "${1:-}" = "--force" ]; then
+	scripts/verified.sh --force "${2:?--force needs a reason}"
+	shift 2
+else
+	scripts/verified.sh
+fi
 ADB="${ADB:-/mnt/c/ProgramData/chocolatey/bin/adb.exe}"
 apk="${1:-$(ls dist/retrods-*-android.apk 2>/dev/null | head -n 1)}"
 [ -f "$apk" ] || { echo "install-duo: no APK (build one: scripts/build-local.sh)" >&2; exit 1; }

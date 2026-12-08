@@ -17,6 +17,14 @@
 # GITHUB_RUN_NUMBER sets it by hand.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# The suite must have passed on this commit, the tree be clean and the look
+# notes written (scripts/verified.sh); --force "reason" goes ahead and logs it.
+if [ "${1:-}" = "--force" ]; then
+	scripts/verified.sh --force "${2:?--force needs a reason}"
+	shift 2
+else
+	scripts/verified.sh
+fi
 T=$(cd "${RETRODS_TOOLCHAIN:-$PWD/../toolchain}" && pwd)
 export JAVA_HOME="$T/jdk"
 export ANDROID_HOME="$T/android-sdk" ANDROID_SDK_ROOT="$T/android-sdk"
