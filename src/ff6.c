@@ -1303,11 +1303,14 @@ void ff6_play_reset(Ff6Play* p) {
 	memset(p, 0, sizeof(*p));
 	p->listSeen = -2;
 	p->blitzWant = p->bushidoWant = -1;
+	p->look.x = p->look.y = p->look.lx = p->look.ly = -1;
+	for (int k = 0; k < 4; ++k) p->look.cx[k] = p->look.cy[k] = -1;
 }
 
 void ff6_play_idle(Ff6Play* p) {
 	p->valid = false;
 	p->view.menu.open = false;
+	p->look.covered = p->look.seen = false, p->look.seenRun = p->look.unseenRun = 0;
 }
 
 bool ff6_play_busy(const Ff6Play* p) {
@@ -1343,8 +1346,236 @@ bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px) {
 	return false;
 }
 
+/* ---- FF6-2: the cover, by recognition (see ff6.h's Ff6Look) */
+
+/* the luminance of the picture's pixel (x, y), 0 to 255 */
+static int lum_at(const uint32_t* fb, int w, int kx, int ky, int x, int y) {
+	uint32_t c = fb[(size_t) (y * ky) * (size_t) w + (size_t) (x * kx)];
+	return (int) ((c & 255) * 2 + (c >> 8 & 255) * 5 + (c >> 16 & 255)) >> 3;
+}
+
+/* is this glyph (a text code of the fixed-width font) drawn with its top
+ * left at (x, y)? Its lit pixels (the font's colour 3) all brighter, by a
+ * margin, than every other one of its cell (clear, or its shadow, which
+ * the game draws dark: a W has only three clear pixels). Glyphs with too
+ * few of either can't say: `weak` */
+#define LOOK_MARGIN 12
+/* (each glyph's lit and other pixels as bits, row by row, made once a ROM) */
+static uint64_t litBits[256], restBits[256];
+static const Ff6Rom* bitsRom;
+static void glyph_bits(const Ff6Rom* rom) {
+	for (int code = 0; code < 256; ++code) {
+		const uint8_t* t = at(rom, 0xC47FC0 + (uint32_t) code * 16);
+		uint64_t lit = 0, rest = 0;
+		for (int i = 0; i < 64; ++i) {
+			if (pix(t, 2, i & 7, i >> 3) == 3) lit |= 1ull << i;
+			else rest |= 1ull << i;
+		}
+		litBits[code] = lit, restBits[code] = rest;
+	}
+	bitsRom = rom;
+}
+
+static bool glyph_seen(const Ff6Rom* rom, const uint32_t* fb, int w, int kx, int ky, int code, int x, int y, bool* weak) {
+	if (bitsRom != rom) glyph_bits(rom);
+	uint64_t lit = litBits[code & 255], rest = restBits[code & 255];
+	*weak = __builtin_popcountll(lit) < 6 || __builtin_popcountll(rest) < 6;
+	if (*weak) return true;
+	/* (the first lit pixel against the first other one: most places end here) */
+	int l0 = __builtin_ctzll(lit), r0 = __builtin_ctzll(rest);
+	if (lum_at(fb, w, kx, ky, x + (l0 & 7), y + (l0 >> 3)) <= lum_at(fb, w, kx, ky, x + (r0 & 7), y + (r0 >> 3)) + LOOK_MARGIN) return false;
+	int min = 255;
+	for (uint64_t m = lit; m; m &= m - 1) {
+		int i = __builtin_ctzll(m), l = lum_at(fb, w, kx, ky, x + (i & 7), y + (i >> 3));
+		if (l < min) min = l;
+	}
+	for (uint64_t m = rest; m; m &= m - 1) {
+		int i = __builtin_ctzll(m);
+		if (lum_at(fb, w, kx, ky, x + (i & 7), y + (i >> 3)) + LOOK_MARGIN >= min) return false;
+	}
+	return true;
+}
+
+/* a text (the game's codes, n of them) at (x, y): every glyph that can say
+ * is there; how many could say (0: the text says nothing) */
+static int text_seen(const Ff6Rom* rom, const uint32_t* fb, int w, int kx, int ky, const char* s, int n, int x, int y) {
+	int strong = 0;
+	if (x < 0 || y < 0 || x + 8 * n > 256) return 0;
+	for (int k = 0; k < n; ++k) {
+		int code = (uint8_t) s[k];
+		if (code == CH_BLANK || code < 0x80) continue; /* (blank; icons aren't the font's) */
+		bool weak;
+		if (!glyph_seen(rom, fb, w, kx, ky, code, x + 8 * k, y, &weak)) return 0;
+		if (!weak) ++strong;
+	}
+	return strong;
+}
+
+/* the rows of the game's picture where its battle windows' text can be */
+#define LOOK_Y0 FF6_STRIP_Y0
+#define LOOK_Y1 (FF6_STRIP_Y1 + 2)
+
+/* a text looked for all over the strip: first where it was (*x, *y), then
+ * everywhere; where it is, in *x, *y; min: the glyphs that must say so */
+static bool text_find(const Ff6Rom* rom, const uint32_t* fb, int w, int kx, int ky, const char* s, int n, int min, int* x, int* y, long* searches) {
+	if (*x >= 0 && text_seen(rom, fb, w, kx, ky, s, n, *x, *y) >= min) return true;
+	++*searches;
+	for (int yy = LOOK_Y0; yy + 8 <= LOOK_Y1; ++yy) {
+		for (int xx = 0; xx + 8 * n <= 256; ++xx) {
+			if (text_seen(rom, fb, w, kx, ky, s, n, xx, yy) >= min) {
+				*x = xx, *y = yy;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/* how many glyphs of a text can be looked for at all (letters, digits) */
+static int text_weight(const char* s, int n) {
+	int k = 0;
+	for (int i = 0; i < n; ++i) k += (uint8_t) s[i] != CH_BLANK && (uint8_t) s[i] >= 0x80;
+	return k;
+}
+
+bool ff6_look(const Ff6Rom* rom, const Ff6BattleView* v, const uint32_t* fb, int w, int h, Ff6Look* look) {
+	look->seen = look->blank = false, look->what = FF6_SEEN_NONE;
+	++look->looks;
+	if (!rom || !fb || w < 256 || h < 224 || !v->ready) return false;
+	int kx = w / 256, ky = h >= 448 ? 2 : 1;
+	/* the party window: the first character shown whose name can be looked
+	 * for, anywhere in the strip; the others' in their lines under it, 12
+	 * apart, by their place in the party (the game keeps a line for each
+	 * place) */
+	int first = -1, total = 0;
+	for (int s = 0; s < 4; ++s) {
+		if (!v->f[s].here) continue;
+		int wgt = text_weight(v->f[s].name, 6);
+		total += wgt;
+		if (first < 0 && wgt >= 2) first = s;
+	}
+	if (first >= 0 && total >= 3 && text_find(rom, fb, w, kx, ky, v->f[first].name, 6, 2, &look->x, &look->y, &look->searches)) {
+		bool all = true;
+		for (int s = 0; s < 4 && all; ++s) {
+			if (!v->f[s].here || s == first || !text_weight(v->f[s].name, 6)) continue;
+			int y = look->y + 12 * (s - first);
+			if (y + 8 > h / ky) y = -1;
+			all = y >= 0 && text_seen(rom, fb, w, kx, ky, v->f[s].name, 6, look->x, y) >= 1;
+		}
+		if (all) {
+			look->seen = true, look->what = FF6_SEEN_PARTY;
+			return true;
+		}
+	}
+	/* the command window of whose turn it is: every command's name (with
+	 * the Short command set the game's cross of commands lies over the
+	 * party's names, and stays up while a target is chosen and the menu
+	 * closes) */
+	int page = ff6_battle_page(v);
+	if (v->menu.open) {
+		const Ff6Battle* m = &v->menu;
+		int strong = 0;
+		bool all = true;
+		for (int k = 0; k < 4 && all; ++k) {
+			if (m->cmd[k] < 0) continue;
+			char name[16];
+			if (m->control) attack_name(rom, m->cmd[k], name);
+			else name_of(rom, 0xD8CEA0, 7, m->cmd[k], name);
+			int n = (int) strlen(name), wgt = text_weight(name, n);
+			if (!wgt) continue;
+			int min = wgt < 3 ? wgt : 3;
+			all = text_find(rom, fb, w, kx, ky, name, n, min > 2 ? 2 : min, &look->cx[k], &look->cy[k], &look->searches);
+			if (all) strong += text_seen(rom, fb, w, kx, ky, name, n, look->cx[k], look->cy[k]);
+		}
+		if (all && strong >= 3) {
+			look->seen = true, look->what = FF6_SEEN_COMMANDS;
+			return true;
+		}
+	}
+	/* choosing a target for what a list gave: the game may leave the list
+	 * up (a spell for an enemy): the row found there last, still in place */
+	if (!v->menu.open || v->menu.slot != look->rowSlot || (page != FF6_PAGE_LIST && page != FF6_PAGE_TARGET)) look->row[0] = 0;
+	if (page == FF6_PAGE_TARGET && look->row[0] && text_seen(rom, fb, w, kx, ky, look->row, (int) strlen(look->row), look->lx, look->ly) >= 3) {
+		look->seen = true, look->what = FF6_SEEN_LIST;
+		return true;
+	}
+	/* a list the page shows: a row's name near the game's cursor (its
+	 * window holds four lines), or the esper's with its window open */
+	if (page != FF6_PAGE_LIST) return false;
+	char name[16];
+	int menu = v->menu.shown, tried = 0;
+	if (v->listCursor == FF6_ESPER) {
+		++tried;
+		list_name(rom, menu, true, v->esperId, name);
+		int x = -1, y = -1;
+		if (text_weight(name, 8) >= 3 && text_find(rom, fb, w, kx, ky, name, 8, 3, &x, &y, &look->searches)) look->seen = true, look->lx = x, look->ly = y;
+	} else {
+		int line = v->listCursorLine < 0 ? 0 : v->listCursorLine - (v->listEsper ? 1 : 0), cols = v->listCols > 0 ? v->listCols : 1;
+		for (int d = 0; d < 7 && !look->seen; ++d) {
+			int l = line + (d + 1) / 2 * (d % 2 ? 1 : -1); /* (the cursor's line first, then those round it) */
+			for (int c = 0; c < cols && !look->seen; ++c) {
+				int i = l * cols + c;
+				if (l < 0 || i >= v->nList || v->listId[i] == 0xFF) continue;
+				list_name(rom, menu, false, v->listId[i], name);
+				int n = (int) strlen(name), x = -1, y = -1;
+				if (text_weight(name, n) < 3) continue;
+				++tried;
+				if (text_find(rom, fb, w, kx, ky, name, n, 3, &x, &y, &look->searches)) look->seen = true, look->lx = x, look->ly = y;
+			}
+		}
+	}
+	/* Magic's and Lore's lists with no name to find (an esper and no spell
+	 * yet: every place empty): their MP window's "Needed" */
+	if (!look->seen && (menu == FF6_MENU_MAGIC || menu == FF6_MENU_ESPER || menu == FF6_MENU_LORE)) {
+		static const char kNeeded[] = { (char) 0x8D, (char) 0x9E, (char) 0x9E, (char) 0x9D, (char) 0x9E, (char) 0x9D, 0 };
+		int x = -1, y = -1;
+		++tried;
+		snprintf(name, sizeof name, "%s", kNeeded);
+		if (text_find(rom, fb, w, kx, ky, name, 6, 3, &x, &y, &look->searches)) look->seen = true, look->lx = x, look->ly = y;
+	}
+	look->blank = !tried;
+	if (look->seen) {
+		look->what = FF6_SEEN_LIST;
+		snprintf(look->row, sizeof look->row, "%s", name);
+		look->rowSlot = v->menu.slot;
+	}
+	return look->seen;
+}
+
+void ff6_play_look(Ff6Play* p, const Ff6Rom* rom, const uint32_t* fb, int w, int h) {
+	Ff6Look* l = &p->look;
+	if (!p->valid) {
+		/* (as a battle starts: nothing covered, and nothing known yet) */
+		long looks = l->looks, searches = l->searches;
+		memset(l, 0, sizeof(*l));
+		l->x = l->y = l->lx = l->ly = -1, l->looks = looks, l->searches = searches;
+		for (int k = 0; k < 4; ++k) l->cx[k] = l->cy[k] = -1;
+		return;
+	}
+	if (!ff6_play_drawn(p)) {
+		/* (the page is the strip of the game's picture, moved over: nothing
+		 * to recognize and nothing hidden; the cover stays, and is still on
+		 * when a drawn page is back) */
+		l->seen = l->blank = false, l->what = FF6_SEEN_NONE, l->covered = true, l->seenRun = l->unseenRun = 0;
+		return;
+	}
+	/* (nothing looked for while the dialogue window is up, the cover off
+	 * whatever is seen; once the cover is off, the whole strip is searched
+	 * every fourth frame only: what's found is then looked at every frame) */
+	bool skip = p->view.dialogue || (!l->covered && l->unseenRun >= FF6_COVER_OFF && !l->seenRun && l->unseenRun % 4);
+	if (skip) l->seen = l->blank = false, l->what = FF6_SEEN_NONE;
+	if (!skip && ff6_look(rom, &p->view, fb, w, h, l)) {
+		l->unseenRun = 0;
+		if (++l->seenRun >= FF6_COVER_ON) l->covered = true;
+	} else {
+		l->seenRun = 0;
+		if (++l->unseenRun >= FF6_COVER_OFF) l->covered = false;
+	}
+}
+
 bool ff6_play_cover(const Ff6Play* p) {
-	return p->valid && !p->view.dialogue;
+	if (!p->valid || p->view.dialogue) return false;
+	return p->look.covered || !ff6_play_drawn(p);
 }
 
 bool ff6_play_drawn(const Ff6Play* p) {

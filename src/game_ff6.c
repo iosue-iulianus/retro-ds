@@ -92,6 +92,8 @@ void ff6_tick(void) {
 	/* FF6-2: the battle screen, drawn again when anything on it changes */
 	if (part == FF6_BATTLE && rom6 && battlePx) {
 		if (ff6_play_tick(&play, &emu, rom6, battlePx)) bviewDirty = true;
+		/* (FF6-2: what the game's picture shows where the party's list goes) */
+		ff6_play_look(&play, rom6, emu.fb, emu.w, emu.h);
 		/* the party on the game screen: as it is */
 		if (play.valid && stripPx && (!stripValid || memcmp(&play.view, &stripDrawn, sizeof(stripDrawn)))) {
 			ff6_strip_draw(rom6, &play.view, stripPx);
@@ -152,9 +154,10 @@ static void make_tex(SDL_Texture** t, int w, int h);
  * picture is) */
 void ff6_draw_game_cover(int s, SDL_Rect img) {
 	if (!battle_shown() || picH <= 0) return;
-	/* (the game's dialogue window is up where its battle windows were: a
-	 * boss speaking. It's the game screen's: nothing covered) */
-	if (play.valid && !ff6_play_cover(&play)) return;
+	/* (only while the game's picture shows there what RetroDS shows itself:
+	 * not as a battle starts, not over a boss speaking, not over anything
+	 * unrecognized: the game screen stays the game's) */
+	if (!ff6_play_cover(&play)) return;
 	/* (to the picture's bottom: below the windows only their edges' shadow) */
 	int y0 = img.y + FF6_STRIP_Y0 * img.h / picH, y1 = img.y + img.h;
 	ui_fill(s, (SDL_Rect) { img.x, y0, img.w, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });

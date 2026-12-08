@@ -69,6 +69,13 @@
  *   ff6 status SLOT NAME   a status asked for on a character in battle, as
  *                          the game's own effects ask (imp, berserk, muddled,
  *                          sleep, stop, zombie, petrify, wound, morph, ...)
+ *   ff6 episodes NAME      from now on, each run of battle frames in which
+ *                          the party's list doesn't cover the game screen's
+ *                          windows (FF6-2: nothing recognized there, the
+ *                          dialogue window, a battle starting) is printed
+ *                          when it ends (the formation, the frames, why,
+ *                          the menu queue, the graphics script's command)
+ *                          and its middle frame saved as NAME-K.png
  *   ff6 soak FRAMES SEED   FRAMES of battle (or till it ends) with seeded
  *                          random taps and pad presses as the app takes them,
  *                          checked after every frame: the page is the game's
@@ -745,12 +752,135 @@ static unsigned long f6ticked = ~0ul; /* the frame the session last read */
 static uint32_t f6px[FF6_BATTLE_W * FF6_BATTLE_H];
 static long f6draws;
 static bool soakFailed; /* (the harness exits 4) */
+static double f6lookMs; /* (the time spent looking at the game's picture for the cover) */
+
+/* ff6 episodes NAME: every run of battle frames in which the party's list
+ * doesn't cover the game screen's battle windows (an episode: the cover's
+ * recognition saw nothing it knows there, the game's dialogue window is up,
+ * or the battle is starting) is printed when it ends, and the game's
+ * picture from its middle saved as OUTDIR/NAME-K.png. What a person who
+ * knows the game would look at, listed by the game itself: each kind of
+ * episode gets explained from the disassembly (tools/ff6_census.py) */
+#define EP_SAMPLES 16
+typedef struct {
+	unsigned long frame;
+	uint8_t q[4], open, closing, dlg, gfx;
+	uint16_t gfxPtr;
+	bool valid;
+	int page, w, h;
+	uint32_t* px;
+} EpSample;
+static struct {
+	bool on, open;
+	char name[64];
+	int count;              /* episodes ended */
+	unsigned long first, last;
+	int start, dialogue, unseen, menuOpen; /* frames of each reason; frames with someone's menu open and not closing */
+	int stride, nSamples;
+	EpSample samples[EP_SAMPLES], firstState;
+	uint16_t formation;
+} ep;
+
+static void ep_state(Emu* e, EpSample* s) {
+	s->frame = e->frames;
+	for (int j = 0; j < 4; ++j) s->q[j] = emu_read8(e, 0x7E7BC2 + (uint32_t) j);
+	s->open = emu_read8(e, 0x7E7BCA), s->closing = emu_read8(e, 0x7E7BCB), s->dlg = emu_read8(e, 0x7E64D5);
+	/* the battle graphics script's command being run ($76: its pointer into the commands at $2D6E) */
+	s->gfxPtr = emu_read16(e, 0x7E0076);
+	s->gfx = s->gfxPtr >= 0x2D6E && s->gfxPtr < 0x2F00 ? emu_read8(e, 0x7E0000 + s->gfxPtr) : 0xFF;
+	s->valid = f6play.valid;
+	s->page = !f6play.valid ? -1 : !ff6_play_drawn(&f6play) ? FF6_PAGE_GAME : ff6_battle_page(&f6play.drawn);
+}
+
+static void ep_end(const char* how) {
+	if (!ep.open) return;
+	ep.open = false;
+	int n = (int) (ep.last - ep.first + 1), k = ++ep.count;
+	/* the sample nearest the middle */
+	unsigned long mid = ep.first + (unsigned long) n / 2;
+	EpSample* m = &ep.samples[0];
+	for (int i = 1; i < ep.nSamples; ++i) {
+		unsigned long a = ep.samples[i].frame > mid ? ep.samples[i].frame - mid : mid - ep.samples[i].frame, b = m->frame > mid ? m->frame - mid : mid - m->frame;
+		if (a < b) m = &ep.samples[i];
+	}
+	const EpSample* f = &ep.firstState;
+	char path[1200] = "", name[96];
+	if (m->px) {
+		snprintf(name, sizeof name, "%s-%d", ep.name, k);
+		out_path(path, sizeof path, name, ".png");
+		if (!write_png(path, m->px, m->w, m->h, m->w)) path[0] = 0;
+	}
+	printf("ff6 episode %d: formation %04X frames %lu-%lu (%d) %s | reasons start %d dialogue %d unseen %d, a menu open %d | first: valid %d dlg %d menu %02X %02X open %d closing %d page %s gfx %04X:%02X"
+	       " | middle (frame %lu): valid %d dlg %d menu %02X %02X %02X %02X open %d closing %d page %s gfx %04X:%02X | picture %s\n",
+	       k, ep.formation, ep.first, ep.last, n, how, ep.start, ep.dialogue, ep.unseen, ep.menuOpen,
+	       f->valid, f->dlg, f->q[0], f->q[1], f->open, f->closing, f->page < 0 ? "none" : ff6_page_name(f->page), f->gfxPtr, f->gfx,
+	       m->frame, m->valid, m->dlg, m->q[0], m->q[1], m->q[2], m->q[3], m->open, m->closing, m->page < 0 ? "none" : ff6_page_name(m->page), m->gfxPtr, m->gfx, path[0] ? path : "-");
+	for (int i = 0; i < ep.nSamples; ++i) free(ep.samples[i].px), ep.samples[i].px = NULL;
+	ep.nSamples = 0;
+}
+
+/* after a battle frame: the episode this frame belongs to, if any */
+static void ep_frame(Emu* e) {
+	if (!ep.on) return;
+	if (ff6_play_cover(&f6play)) {
+		ep_end("the cover came back");
+		return;
+	}
+	if (!ep.open) {
+		ep.open = true, ep.first = e->frames, ep.start = ep.dialogue = ep.unseen = ep.menuOpen = 0, ep.stride = 1, ep.nSamples = 0;
+		ep.formation = emu_read16(e, 0x7E11E0);
+		ep_state(e, &ep.firstState);
+	}
+	ep.last = e->frames;
+	if (!f6play.valid) ++ep.start;
+	else if (f6play.view.dialogue) ++ep.dialogue;
+	else ++ep.unseen;
+	if (f6play.valid && f6play.view.menu.open && !f6play.view.menu.closing) ++ep.menuOpen;
+	/* its pictures: every stride-th frame, half of them dropped and the
+	 * stride doubled when the samples are full */
+	if ((e->frames - ep.first) % (unsigned long) ep.stride) return;
+	if (ep.nSamples == EP_SAMPLES) {
+		for (int i = 0; i < EP_SAMPLES; i += 2) {
+			free(ep.samples[i + 1].px);
+			EpSample keep = ep.samples[i];
+			ep.samples[i + 1].px = NULL;
+			ep.samples[i / 2] = keep;
+		}
+		for (int i = EP_SAMPLES / 2; i < EP_SAMPLES; ++i) ep.samples[i].px = NULL;
+		ep.nSamples = EP_SAMPLES / 2, ep.stride *= 2;
+		if ((e->frames - ep.first) % (unsigned long) ep.stride) return;
+	}
+	EpSample* s = &ep.samples[ep.nSamples++];
+	ep_state(e, s);
+	s->w = e->w, s->h = e->h;
+	s->px = e->fb ? malloc(sizeof(uint32_t) * (size_t) e->w * (size_t) e->h) : NULL;
+	if (s->px) memcpy(s->px, e->fb, sizeof(uint32_t) * (size_t) e->w * (size_t) e->h);
+}
 
 static void f6_tick(Emu* e) {
 	if (e->frames == f6ticked) return;
 	f6ticked = e->frames;
-	if (ff6_part(e) == FF6_BATTLE) f6draws += ff6_play_tick(&f6play, e, f6rom, f6px);
-	else ff6_play_idle(&f6play);
+	if (ff6_part(e) == FF6_BATTLE) {
+		f6draws += ff6_play_tick(&f6play, e, f6rom, f6px);
+		double t0 = now_ms();
+		ff6_play_look(&f6play, f6rom, e->fb, e->w, e->h);
+		f6lookMs += now_ms() - t0;
+		/* (FF6_LOOK_LOG: a line a frame, what the cover's recognition saw) */
+		static int lookLog = -1;
+		if (lookLog < 0) lookLog = getenv("FF6_LOOK_LOG") != NULL;
+		if (lookLog) {
+			const Ff6Look* l = &f6play.look;
+			printf("ff6 look (frame %lu): menu %02X %02X open %d closing %d dlg %d | page %s | seen %s at %d,%d | cover %s\n", (unsigned long) e->frames,
+			       emu_read8(e, 0x7E7BC2), emu_read8(e, 0x7E7BC3), emu_read8(e, 0x7E7BCA), emu_read8(e, 0x7E7BCB), emu_read8(e, 0x7E64D5),
+			       !f6play.valid ? "none" : !ff6_play_drawn(&f6play) ? "game" : ff6_page_name(ff6_battle_page(&f6play.drawn)),
+			       l->what == FF6_SEEN_PARTY ? "party" : l->what == FF6_SEEN_COMMANDS ? "commands" : l->what == FF6_SEEN_LIST ? "list" : "-", l->what == FF6_SEEN_LIST ? l->lx : l->x, l->what == FF6_SEEN_LIST ? l->ly : l->y,
+			       ff6_play_cover(&f6play) ? "on" : "off");
+		}
+		ep_frame(e);
+	} else {
+		ff6_play_idle(&f6play);
+		ep_end("the battle ended");
+	}
 }
 
 static void f6_start(Emu* e, const char* romPath) {
@@ -827,6 +957,10 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 	f6seed = seed ? seed : 1;
 	int fails = 0, taps = 0, taken = 0, pads = 0, heldFrames = 0, ran = 0, expect = -1, expectLeft = 0, expectSlot = 0, expectFrom = 0;
 	int range0 = ff6_range_errors, dropped0 = f6play.dropped, refused0 = f6play.refused;
+	long looks0 = f6play.look.looks, searches0 = f6play.look.searches;
+	double lookMs0 = f6lookMs;
+	bool wasCovered = ff6_play_cover(&f6play);
+	int coveredFrames = 0, offOnTurn = 0;
 	uint32_t padKey = 0;
 	int padLeft = 0;
 	char expectWhat[64] = "";
@@ -872,6 +1006,15 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 			FAIL("the game's menu has been at %02X %02X for 180 frames, a state the page only waits through", b->menu, b->next);
 		}
 		if (b->open && b->menu > 0x41) FAIL("a menu state past the game's table: %02X", b->menu);
+		/* FF6-2's cover: never over the game's dialogue window; and once on,
+		 * never off on someone's turn (their menu open: a flicker), but for
+		 * a list with nothing in it to recognize */
+		bool cover = ff6_play_cover(&f6play), dlg = emu_read8(e, 0x7E64D5) != 0;
+		coveredFrames += cover;
+		if (cover && dlg) FAIL("the party's list covers the game's dialogue window");
+		if (wasCovered && !cover && f6play.valid && !dlg && b->open && !f6play.look.blank && ++offOnTurn <= 3)
+			FAIL("the party's list came off the game screen on a turn: menu %02X %02X (slot %d), nothing recognized for %d frames", b->menu, b->next, b->slot, f6play.look.unseenRun);
+		wasCovered = cover;
 		/* a tapped command's menu */
 		if (expect >= 0) {
 			if (!b->open || b->closing || b->slot != expectSlot || (b->shown == expect && b->menu == expect)) expect = -1;
@@ -890,6 +1033,8 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 	#undef FAIL
 	printf("ff6 soak: %d frames, %d taps (%d taken, %d dropped before their last press), %d pad presses, %d failures%s\n", ran, taps, taken,
 	       f6play.dropped - dropped0, pads, fails, ff6_part(e) == FF6_BATTLE ? "" : "; the battle ended");
+	printf("ff6 cover: the party's list on the game screen %d of %d frames; the picture looked at %ld times, %ld searches of the whole strip, %.3f ms a frame (host)\n", coveredFrames, ran,
+	       f6play.look.looks - looks0, f6play.look.searches - searches0, ran ? (f6lookMs - lookMs0) / ran : 0.0);
 	return fails;
 }
 
@@ -1687,6 +1832,11 @@ int main(int argc, char** argv) {
 					found = true;
 				}
 				printf("ff6 status %u %s: %s\n", slot, s3, found ? "asked for" : "NOT A STATUS");
+			} else if (!strcmp(s1, "episodes")) {
+				/* the cover's episodes from now on (see ep above): NAME-K.png */
+				f6_start(e, rom);
+				ep.on = true;
+				snprintf(ep.name, sizeof ep.name, "%s", *s2 ? s2 : "episode");
 			} else if (!strcmp(s1, "soak")) {
 				int fails = f6_soak(e, rom, atoi(s2), (uint32_t) strtoul(s3, NULL, 0));
 				if (fails) soakFailed = true;
@@ -1817,5 +1967,6 @@ int main(int argc, char** argv) {
 	fclose(f);
 	emu_close(&inst[1]);
 	emu_close(&inst[0]);
+	ep_end("the script ended");
 	return soakFailed ? 4 : 0;
 }

@@ -246,6 +246,43 @@ int ff6_battle_hands(int* xy, int max);
 #define FF6_STRIP_H 64
 void ff6_strip_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out);
 
+/* FF6-2: is the game showing, where its battle windows are, what RetroDS
+ * shows itself? Looked for in the game's picture, by the shape of the
+ * game's own letters (a glyph's lit pixels brighter than its clear ones:
+ * not by colour, so a yellow name, a grey row or a fade still count):
+ * - the party window: every character shown ($201D), their names one under
+ *   the other 12 lines apart, in the party's order;
+ * - or, on someone's turn, their command window: every command's name
+ *   (the Short command set's cross of commands lies over the party's names,
+ *   through choosing a target too);
+ * - or, with a list open that the page shows (Magic, Item, Rage...), the
+ *   name of a row near the game's cursor (the esper's, its window open;
+ *   "Needed" in Magic's and Lore's MP window when no row has a name);
+ *   and while a target is chosen for what was picked from it, that row
+ *   still where it was (the game leaves the list up for an enemy's turn
+ *   to be picked).
+ * Anything else there (a dialogue window, a message, nothing at all) isn't
+ * recognized, and the cover comes off. */
+typedef struct {
+	bool seen;      /* in this frame's picture */
+	bool blank;     /* nothing to look for: a list open with no name in it (an empty inventory) */
+	int what;       /* what was seen: FF6_SEEN_* */
+	int x, y;       /* where the party's first name was last found (the picture's pixels; -1: not yet) */
+	int cx[4], cy[4]; /* the commands' names */
+	int lx, ly;     /* and a list row's name: */
+	char row[16];   /* the name last found (the game's text codes), whose turn it was */
+	int rowSlot;
+	int seenRun, unseenRun; /* frames in a row seen, not seen */
+	bool covered;   /* the cover's state: off after FF6_COVER_OFF frames not seen, on again after FF6_COVER_ON seen */
+	long looks, searches; /* (the checks': frames looked at, whole-strip searches made) */
+} Ff6Look;
+enum { FF6_SEEN_NONE, FF6_SEEN_PARTY, FF6_SEEN_COMMANDS, FF6_SEEN_LIST };
+#define FF6_COVER_OFF 40
+#define FF6_COVER_ON 3
+/* one frame's look: fb the game's picture (w x h, a pixel 0xAABBGGRR; twice
+ * as wide or high in hi-res or interlace: every other pixel read) */
+bool ff6_look(const Ff6Rom* rom, const Ff6BattleView* v, const uint32_t* fb, int w, int h, Ff6Look* look);
+
 /* ---- FF6-2, FF6-3: a battle's page through a play session, frame by
  * frame: what the app (game_ff6.c) and the harness both run, so the checks
  * test the app's own logic */
@@ -280,6 +317,7 @@ typedef struct {
 	int nSteps, stepAt, stepFrame, stepWaited, stepSlot;
 	char stepWhat[64];
 	int dropped, refused; /* taps dropped before their last press; writes emu_apply refused (the checks') */
+	Ff6Look look;         /* FF6-2: what the game's picture shows where the cover goes (ff6_play_look) */
 } Ff6Play;
 
 void ff6_play_reset(Ff6Play* p);
@@ -291,9 +329,15 @@ bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px);
 /* RetroDS's page is the one to show (else one of the game's own windows is
  * open, Slot's reels: the game's picture's strip, moved over) */
 bool ff6_play_drawn(const Ff6Play* p);
-/* FF6-2: the game screen's battle windows are covered by the party's list
- * (not as a battle starts; not while the game's dialogue window is up in
- * their place: a boss speaking, which waits for A) */
+/* after ff6_play_tick, with the frame's picture (ff6_look's fb, w, h; NULL:
+ * nothing seen): what the game shows where its battle windows are */
+void ff6_play_look(Ff6Play* p, const Ff6Rom* rom, const uint32_t* fb, int w, int h);
+/* FF6-2: the game screen's battle windows are covered by the party's list:
+ * only while the game's picture shows there what RetroDS shows itself
+ * (Ff6Look: its own party window, or the list the page shows), or while
+ * the page below is that strip of the game's picture moved over (Slot's
+ * reels: nothing of it is hidden). Never as a battle starts, nor while the
+ * game's dialogue window is up ($64D5) */
 bool ff6_play_cover(const Ff6Play* p);
 /* a tap's presses are still playing */
 bool ff6_play_busy(const Ff6Play* p);
