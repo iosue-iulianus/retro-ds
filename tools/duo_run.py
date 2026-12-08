@@ -10,7 +10,8 @@ bring back what it showed.
 The same script as scripts/look.sh takes (docs/TESTING.md has its lines):
 keys and touches are put in inside the app, at exact frames, not through
 `adb shell input`. STATE is a test state's name here (pushed for the run),
-"fresh", or "device:slotN" / "device:auto": the state in that slot on the
+"fresh", "list" (no game: the app at its game list), or "device:slotN" /
+"device:auto": the state in that slot on the
 Duo, read where it is and never written.
 
 What a run does:
@@ -273,7 +274,7 @@ def main():
             if st not in before:
                 die("no %s on the Duo" % st)
             args.append("--load-state=" + st)
-        elif a.state != "fresh":
+        elif a.state not in ("fresh", "list"):
             st = games.state(tag, a.state)
             if not st:
                 die("no state %s in %s" % (a.state, games.game_data(tag)))
@@ -284,7 +285,8 @@ def main():
             duo.push(src, "%s/saves/%s.srm" % (RUN, base))
         elif a.device_save:
             duo.sh("cp '%s/%s.srm' '%s/saves/%s.srm'" % (os.path.dirname(rom), base, RUN, base))
-        args.append(rom)
+        if a.state != "list":   # ("list": no game started, the app at its game list)
+            args.append(rom)
         tr = os.path.join(out, "testrun.txt")
         with open(tr, "w") as f:
             f.write("\n".join(args) + "\n")

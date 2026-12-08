@@ -30,6 +30,15 @@
 #include <string.h>
 #include <unistd.h>
 #include <strings.h>
+
+/* a frame of the game list shown: first a test script's SHOT:file.png, both
+ * screens as drawn (in a game the play loop takes it; scripts/duo-run.sh's
+ * pictures of the list and Settings on the Duo) */
+static void list_present(void) {
+	const char* sp = ui_script_shot_png();
+	if (sp) fprintf(stderr, "script: shot %s %s (the game list)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
+	ui_present();
+}
 #include <sys/stat.h>
 #include <time.h>
 #include <sys/resource.h>
@@ -583,7 +592,7 @@ static void scan_progress(void) {
 	}
 		ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 8, px * 4, line, C_DIM, 0);
 	}
-	ui_present();
+	list_present();
 }
 
 /* A ROM folder named after a system (ROMs/snes) brings the other
@@ -3912,7 +3921,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			for (int s = 0; s < nScreens && waiting >= 0; ++s) draw_wait(s, games[waiting].name);
-			ui_present();
+			list_present();
 			SDL_Delay(15);
 			continue;
 		}
@@ -3940,7 +3949,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (settingsOpen && updatesOpen) draw_settings(cfg, ls, settingsSel);
 			if (updatesOpen) draw_updates(ls, updatesSel);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-			ui_present();
+			list_present();
 			SDL_Delay(15);
 			continue;
 		}
@@ -3964,7 +3973,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_settings(cfg, ls, settingsSel);
 			if (foldersOpen) draw_folders(cfg, ls, foldersSel);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-			ui_present();
+			list_present();
 			SDL_Delay(15);
 			continue;
 		}
@@ -4019,7 +4028,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			if (supportedOpen) draw_help(cfg, ls, supportedSel);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-			ui_present();
+			list_present();
 			SDL_Delay(15);
 			continue;
 		}
@@ -4033,7 +4042,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			sgdb_picker_draw(ls);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-			ui_present();
+			list_present();
 			SDL_Delay(15);
 			continue;
 		}
@@ -4058,7 +4067,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else if (settingsOpen && setPage < SP_SYSTEM) draw_set_page(cfg, ls, setPage, setSel);
 			else if (settingsOpen) draw_settings(cfg, ls, settingsSel); /* System, just opened: its panel from the first frame */
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-			ui_present();
+			list_present();
 			SDL_Delay(15);
 			continue;
 		}
@@ -4114,7 +4123,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (settingsOpen) draw_settings(cfg, ls, settingsSel);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			app_bug_frame(cfg); /* (a bug report's picture: the screens as just drawn) */
-			ui_present();
+			list_present();
 			SDL_Delay(15);
 			continue;
 		}
@@ -4270,7 +4279,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		draw_list(cfg, ls, sel, scroll);
 		draw_notice(ls);
 		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-		ui_present();
+		list_present();
 		SDL_Delay(15);
 	}
 	ui_touch_follow(true);
