@@ -608,6 +608,7 @@ void ff6_battle_view(Emu* e, Ff6BattleView* v) {
 	/* (as a battle starts, for about a second, its copies aren't made yet:
 	 * $201D is FF and every HP FFFF) */
 	v->ready = shown && !(shown & 0xF0);
+	v->formation = emu_read16(e, 0x7E11E0);
 	/* the game's party window: the party slot on each of its lines (a
 	 * script may have taken a character out; the game plays some battles'
 	 * characters itself and names none; a lone character in the second
@@ -1350,6 +1351,7 @@ void ff6_play_reset(Ff6Play* p) {
 void ff6_play_idle(Ff6Play* p) {
 	p->valid = false;
 	p->view.menu.open = false;
+	p->offFrames = p->heldFrames = p->pastSaid = 0;
 	p->look.covered = p->look.seen = false, p->look.seenRun = p->look.unseenRun = 0;
 }
 
@@ -1368,6 +1370,19 @@ bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px) {
 	if (!rom || !px || !p->view.ready) {
 		p->valid = false;
 		return false;
+	}
+	/* for the log (a tester's report): a menu state past the game's table,
+	 * or one the page only waits through held for three seconds */
+	if (bat->open && bat->menu > 0x41 && p->pastSaid != bat->menu) {
+		fprintf(stderr, "ff6: the battle menu is in a state past the game's table: %02X %02X (formation %04X, slot %d)\n", bat->menu, bat->next, p->view.formation, bat->slot);
+		p->pastSaid = bat->menu;
+	}
+	if (bat->open && !bat->closing && bat->shown == FF6_SHOWN_HOLD) {
+		if (++p->heldFrames == 180)
+			fprintf(stderr, "ff6: the battle menu has stood at %02X %02X for three seconds, a state the page only waits through (formation %04X, slot %d)\n", bat->menu, bat->next,
+			        p->view.formation, bat->slot);
+	} else {
+		p->heldFrames = 0;
 	}
 	/* the page stays as it is while the game's menu only passes through
 	 * states (a window opening or closing) and while it closes (an action
@@ -1581,7 +1596,14 @@ bool ff6_look(const Ff6Rom* rom, const Ff6BattleView* v, const uint32_t* fb, int
 	return look->seen;
 }
 
+static void play_look(Ff6Play* p, const Ff6Rom* rom, const uint32_t* fb, int w, int h);
+static void cover_log(Ff6Play* p);
 void ff6_play_look(Ff6Play* p, const Ff6Rom* rom, const uint32_t* fb, int w, int h) {
+	play_look(p, rom, fb, w, h);
+	cover_log(p);
+}
+
+static void play_look(Ff6Play* p, const Ff6Rom* rom, const uint32_t* fb, int w, int h) {
 	Ff6Look* l = &p->look;
 	if (!p->valid) {
 		/* (as a battle starts: nothing covered, and nothing known yet) */
@@ -1615,6 +1637,19 @@ void ff6_play_look(Ff6Play* p, const Ff6Rom* rom, const uint32_t* fb, int w, int
 bool ff6_play_cover(const Ff6Play* p) {
 	if (!p->valid || p->view.dialogue) return false;
 	return p->look.covered || !ff6_play_drawn(p);
+}
+
+/* the log's line (FF6-2): the list off the game screen for a second in a
+ * battle that's under way (once each time) */
+static void cover_log(Ff6Play* p) {
+	if (!p->valid || ff6_play_cover(p)) {
+		p->offFrames = 0;
+		return;
+	}
+	if (++p->offFrames != 60) return;
+	const Ff6Battle* m = &p->view.menu;
+	fprintf(stderr, "ff6: the party's list has been off the game screen for a second: formation %04X, menu %02X %02X open %d closing %d, dialogue %d, the party window's lines %d %d %d %d\n",
+	        p->view.formation, m->menu, m->next, m->open, m->closing, p->view.dialogue, p->view.line[0], p->view.line[1], p->view.line[2], p->view.line[3]);
 }
 
 bool ff6_play_drawn(const Ff6Play* p) {

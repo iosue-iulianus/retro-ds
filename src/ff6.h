@@ -186,6 +186,7 @@ typedef struct {
 
 typedef struct {
 	bool ready;        /* the battle's copies are made (not as it starts) */
+	int formation;     /* which battle this is ($11E0: the log's) */
 	bool dialogue;     /* the game's battle dialogue window is up ($64D5; a boss speaking, "Hold it!"): in the battle windows' place, with every menu closed */
 	Ff6Fighter f[4];
 	int line[4];       /* the game's party window: the party slot on each of its four lines ($64D6 + line), -1 an empty one */
@@ -321,6 +322,10 @@ typedef struct {
 	char stepWhat[64];
 	int dropped, refused; /* taps dropped before their last press; writes emu_apply refused (the checks') */
 	Ff6Look look;         /* FF6-2: what the game's picture shows where the cover goes (ff6_play_look) */
+	/* the log's lines (FF6-2): how long the cover has been off, how long
+	 * the menu has stood in a state the page only waits through, the last
+	 * state past the game's table that was said */
+	int offFrames, heldFrames, pastSaid;
 } Ff6Play;
 
 void ff6_play_reset(Ff6Play* p);
