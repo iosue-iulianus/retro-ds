@@ -169,9 +169,12 @@ static struct {
 static bool bugQuick;     /* a report asked for from outside (.capture "report"): made at the loop's top, no note */
 static char bugShot[1500]; /* the report's picture of both screens, due at the next draw */
 
-/* a loop turn begins: the buttons down in it */
+/* a loop turn begins: the buttons down in it. A stay in RetroDS's menu is
+ * one turn, however long it lasts: the game stands still meanwhile, what's
+ * pressed there isn't the game's, and a report made from the menu (its
+ * System page's Submit a bug report) must still reach back to its state */
 static void bug_turn(bool menu) {
-	++bugTurn;
+	if (!(menu && bugTurns[bugTurn & (BUG_TURNS - 1)].menu)) ++bugTurn;
 	uint32_t m = 0;
 	for (int i = 0; i < B_COUNT; ++i)
 		if (btnNow[i]) m |= 1u << i;
@@ -180,6 +183,7 @@ static void bug_turn(bool menu) {
 	bugTurns[bugTurn & (BUG_TURNS - 1)].menu = menu;
 }
 static void bug_pointer(const Pointer* p) {
+	if (bugTurns[bugTurn & (BUG_TURNS - 1)].menu) return; /* (the menu's touches aren't the game's) */
 	bugPtrs[bugPtrN & (BUG_PTRS - 1)].turn = bugTurn;
 	bugPtrs[bugPtrN & (BUG_PTRS - 1)].p = *p;
 	++bugPtrN;
@@ -3075,9 +3079,12 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		const char* key = rowKeys[curPage][i - 1];
 		int cy = r.y + r.h / 2, lc = cap * 9 / 10;
 		if (key[0] == '@') {
-			ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, "Overlay colors and logo", C_TEXT, -1);
+			/* a button: it opens something (Look's overlay colors; System's bug report) */
+			bool bug = !strcmp(key, "@bug");
+			ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, bug ? "Submit a bug report" : "Overlay colors and logo", C_TEXT, -1);
 			ui_font_text(scr, TF_BOLD, r.x + r.w - mg->pad, cy, cap, "›", sel ? C_TEXT : C_DIS, 1);
-			if (sel) note = N_("The bezel's colors and logo, for this game or all games");
+			if (sel) note = bug ? N_("The last 10 seconds of play, your settings and the log, with a note from you. Saved in bug-reports.")
+			                    : N_("The bezel's colors and logo, for this game or all games");
 			continue;
 		}
 		const Setting* st = config_setting(key);
@@ -4269,9 +4276,9 @@ static const char bugReadme[] =
 	"RetroDS bug reports\n"
 	"==================\n"
 	"\n"
-	"Each zip in this folder is one bug report, saved by the quick bar's bug\n"
-	"button or by Submit a Bug Report in the pause menu (Extras), after a\n"
-	"note you can type (or skip) while the game waits. It holds:\n"
+	"Each zip in this folder is one bug report, saved by Submit a bug report\n"
+	"in a game's menu (the last row of its System page), after a note you\n"
+	"can type (or skip) while the game waits. It holds:\n"
 	"\n"
 	"  - GAME-DATE.state           the game at the moment you made the report\n"
 	"  - GAME-DATE-rewound.state   the game about 10 seconds before\n"
@@ -4717,8 +4724,12 @@ static bool bug_report(char* out, size_t outSize) {
 	 * game's picture now (the replay must end on the same one). */
 	{
 		Text r = { 0 };
-		const uint64_t S = bugSnap[pick].turn, E = bugTurn;
+		const uint64_t S = bugSnap[pick].turn;
+		uint64_t E = bugTurn;
 		bool lost = E - S >= BUG_TURNS, menu = false;
+		/* (made from the menu: the replay ends where the menu opened; the
+		 * game's picture is the same now as then) */
+		while (menuOpen && E > S && bugTurns[E & (BUG_TURNS - 1)].menu) --E;
 		text_add(&r, "# RetroDS replay 1\n");
 		text_add(&r, "game %s %s\n", emu.gameCode, gp.base);
 		text_add(&r, "version %s\n", version);
@@ -6032,6 +6043,14 @@ static void row_change(const char* key, int dir, bool all) {
 		ovlPress = -1;
 		return;
 	}
+	if (!strcmp(key, "@bug")) {
+		/* the moment the menu opened and the 10 seconds before it (the game
+		 * has stood still since); then a note, and it's saved (note_done) */
+		char what[200];
+		if (bug_report(what, sizeof(what))) note_open(false);
+		else snprintf(menuNote, sizeof(menuNote), "%s", what);
+		return;
+	}
 	const Setting* st = config_setting(key);
 	if (!st) return;
 	const char* off = row_disabled(key);
@@ -6721,8 +6740,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_SHOT;
 	if (ra_enabled()) pages[PG_GAME][pageLen[PG_GAME]++] = M_ACH;
 	clip_item();
-	/* (Patches and Submit a Bug Report left out, owner, Nov 24, 2026; with
-	 * the quick bar off too, no bug reports from the app for now) */
+	/* (Patches left out, owner, Nov 24, 2026. Submit a bug report: the
+	 * System page's last row, "@bug", since Dec 8, 2026) */
 	if (fromLibrary) pages[PG_GAME][pageLen[PG_GAME]++] = M_LIBRARY;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_EXIT;
 	ui_color_correction(cfg->colorCorrection); /* (Display > Color Correction, for this session's pictures) */
@@ -6778,6 +6797,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_SYSTEM, "frame_buffer");
 	ROW(PG_SYSTEM, "save_on_quit");
 	ROW(PG_SYSTEM, "auto_load");
+	ROW(PG_SYSTEM, "@bug"); /* (Submit a bug report, back in the menu: the owner, Dec 8, 2026; last on the page) */
 #undef ROW
 	set_page(0);
 	slot_pick_newest();

@@ -160,6 +160,35 @@ def check(run, chk):
     if t == "no_log":
         m = re.search(chk["match"], log, re.M)
         return m is None, "the log has %r" % m.group(0) if m else "the log lacks /%s/" % chk["match"]
+    if t == "report":
+        # a bug report the run made (RetroDS/bug-reports/*.zip): "files": the
+        # endings its files must have (and no others), "info": a regular
+        # expression its -info.txt must hold, "replay": tools/replay.py must
+        # end on the report's picture of the game
+        import zipfile
+        zips = run.get("reports", [])
+        if len(zips) != 1:
+            return False, "%d reports made (need one)" % len(zips)
+        with zipfile.ZipFile(zips[0]) as z:
+            names = z.namelist()
+            info = next((z.read(n).decode(errors="replace") for n in names if n.endswith("-info.txt")), "")
+        base = os.path.splitext(os.path.basename(zips[0]))[0]
+        ends = sorted(n[len(base):] if n.startswith(base) else n for n in names)
+        said = ["files %s" % " ".join(ends)]
+        ok = True
+        if "files" in chk and ends != sorted(chk["files"]):
+            ok = False
+            said.append("wanted %s" % " ".join(sorted(chk["files"])))
+        if "info" in chk:
+            hit = re.search(chk["info"], info, re.M | re.S) is not None
+            ok = ok and hit
+            said.append("its info %s /%s/" % ("has" if hit else "lacks", chk["info"]))
+        if chk.get("replay"):
+            import replay
+            got = replay.run(zips[0], out=os.path.join(os.path.dirname(zips[0]), "replayed"), quiet=True)
+            ok = ok and got["same"]
+            said.append("replayed to the same picture (hash %s)" % got["hash"] if got["same"] else "the replay did NOT end on the report's picture")
+        return ok, "; ".join(said)
     tol = chk.get("tol", 0)
     if t in ("same", "differs"):
         ia, ib = region(run, chk["a"]), region(run, chk["b"])

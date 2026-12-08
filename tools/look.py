@@ -253,7 +253,13 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     secs = time.time() - t0
     with open(os.path.join(out, "retrods.log"), "w") as f:
         f.write(log)
-    res = {"shots": {}, "sheets": {}, "windows": {}, "log": log, "secs": secs, "work": work, "code": code, "out": out, "missing": []}
+    res = {"shots": {}, "sheets": {}, "windows": {}, "log": log, "secs": secs, "work": work, "code": code, "out": out, "missing": [], "reports": []}
+    # (the bug reports the run made, kept beside its pictures: tools/replay.py plays one back)
+    made_reports = os.path.join(home, "bug-reports")
+    for z in sorted(os.listdir(made_reports)) if os.path.isdir(made_reports) else []:
+        if z.endswith(".zip"):
+            shutil.copy(os.path.join(made_reports, z), os.path.join(out, z))
+            res["reports"].append(os.path.join(out, z))
     for name, bmp in shots.items():
         if not os.path.exists(bmp):
             res["missing"].append(name)

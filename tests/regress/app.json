@@ -14,8 +14,16 @@
     "+40 SHOT:after"
    ],
    "checks": [
-    {"type": "log", "what": "the hotkey seen", "match": "hotkey: bug report \\(local build\\)"},
-    {"type": "log", "what": "the report saved", "match": "^bug report: \\S+ saved"}
+    {
+     "type": "log",
+     "what": "the hotkey seen",
+     "match": "hotkey: bug report \\(local build\\)"
+    },
+    {
+     "type": "log",
+     "what": "the report saved",
+     "match": "^bug report: \\S+ saved"
+    }
    ]
   },
   {
@@ -31,8 +39,89 @@
     "+40 SHOT:after"
    ],
    "checks": [
-    {"type": "no_log", "what": "no hotkey", "match": "hotkey: bug report"},
-    {"type": "no_log", "what": "no report", "match": "^bug report:"}
+    {
+     "type": "no_log",
+     "what": "no hotkey",
+     "match": "hotkey: bug report"
+    },
+    {
+     "type": "no_log",
+     "what": "no report",
+     "match": "^bug report:"
+    }
+   ]
+  },
+  {
+   "id": "app-bug-report-pause-menu",
+   "rules": [],
+   "expect": "The pause menu's System page ends with Submit a bug report. Chosen (after Mario has walked right for half a second): the note keyboard opens; Q, q typed with the D-pad and Done: back on the System page, 'Bug report saved in bug-reports' under the rows. The report holds the game now and ten seconds back (here: from the state's start), the keys, the info with the note, and the replay file; played back (tools/replay.py) it ends on the same picture of the game, at the moment the menu opened: nothing pressed in the menu is in it.",
+   "state": "harness-file1-overworld",
+   "golden": [],
+   "script": [
+    "60 RIGHT",
+    "+30 -",
+    "+10 HOME",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+10 SHOT:row",
+    "+2 A",
+    "+4 -",
+    "+20 SHOT:note",
+    "+2 A",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+10 SHOT:typed",
+    "+2 A",
+    "+4 -",
+    "+30 SHOT:saved"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the report saved, with the note",
+     "match": "^bug report: \\S+ saved \\(\\d+ frames back, with a note\\)"
+    },
+    {
+     "type": "report",
+     "what": "the report's files, its note, and its replay",
+     "files": [
+      ".state",
+      "-rewound.state",
+      "-keys.txt",
+      "-info.txt",
+      "-replay.txt"
+     ],
+     "info": "== Note from the player\\nQq\\n",
+     "replay": true
+    }
    ]
   }
  ]
