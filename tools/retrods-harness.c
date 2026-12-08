@@ -74,13 +74,22 @@
  *                          party's names and HP, the commands, the enemies'
  *                          names, the open list's rows (ff6 soak checks it
  *                          every frame: a difference that holds 45 frames)
+ *   ff6 where              outside battle: the program running, the field's
+ *                          event script pointer, its control and menu flags,
+ *                          the countdown timer, whether the party screen shows
+ *   ff6 monhp PCT          the harness only: every monster on the field given
+ *                          PCT percent of its most HP (a script's "HP below"
+ *                          moments, its last words)
  *   ff6 episodes NAME      from now on, each run of battle frames in which
  *                          the party's list doesn't cover the game screen's
  *                          windows (FF6-2: nothing recognized there, the
  *                          dialogue window, a battle starting) is printed
  *                          when it ends (the formation, the frames, why,
  *                          the menu queue, the graphics script's command)
- *                          and its middle frame saved as NAME-K.png
+ *                          and its middle frame saved as NAME-K.png; and a
+ *                          line for each staging command the battle's
+ *                          graphics script runs ("ff6 gfx": dialogue,
+ *                          battle events, monsters entering and leaving)
  *   ff6 soak FRAMES SEED   FRAMES of battle (or till it ends) with seeded
  *                          random taps and pad presses as the app takes them,
  *                          checked after every frame: the page is the game's
@@ -781,6 +790,7 @@ static struct {
 	int count;              /* episodes ended */
 	unsigned long first, last;
 	int start, dialogue, unseen, menuOpen; /* frames of each reason; frames with someone's menu open and not closing */
+	int blank;              /* of the unseen ones: frames with nothing to look for (nobody on the party window's lines, an empty list) */
 	int stride, nSamples;
 	EpSample samples[EP_SAMPLES], firstState;
 	uint16_t formation;
@@ -815,31 +825,51 @@ static void ep_end(const char* how) {
 		out_path(path, sizeof path, name, ".png");
 		if (!write_png(path, m->px, m->w, m->h, m->w)) path[0] = 0;
 	}
-	printf("ff6 episode %d: formation %04X frames %lu-%lu (%d) %s | reasons start %d dialogue %d unseen %d, a menu open %d | first: valid %d dlg %d menu %02X %02X open %d closing %d page %s gfx %04X:%02X"
+	printf("ff6 episode %d: formation %04X frames %lu-%lu (%d) %s | reasons start %d dialogue %d unseen %d blank %d, a menu open %d | first: valid %d dlg %d menu %02X %02X open %d closing %d page %s gfx %04X:%02X"
 	       " | middle (frame %lu): valid %d dlg %d menu %02X %02X %02X %02X open %d closing %d page %s gfx %04X:%02X | picture %s\n",
-	       k, ep.formation, ep.first, ep.last, n, how, ep.start, ep.dialogue, ep.unseen, ep.menuOpen,
+	       k, ep.formation, ep.first, ep.last, n, how, ep.start, ep.dialogue, ep.unseen, ep.blank, ep.menuOpen,
 	       f->valid, f->dlg, f->q[0], f->q[1], f->open, f->closing, f->page < 0 ? "none" : ff6_page_name(f->page), f->gfxPtr, f->gfx,
 	       m->frame, m->valid, m->dlg, m->q[0], m->q[1], m->q[2], m->q[3], m->open, m->closing, m->page < 0 ? "none" : ff6_page_name(m->page), m->gfxPtr, m->gfx, path[0] ? path : "-");
 	for (int i = 0; i < ep.nSamples; ++i) free(ep.samples[i].px), ep.samples[i].px = NULL;
 	ep.nSamples = 0;
 }
 
+/* the battle graphics script's staging commands as they run (with `ff6
+ * episodes` on): the script census (tools/ff6_census.py) tells from them
+ * which of a monster's scripted moments were reached. A line when the
+ * command at the script's pointer ($76, into $2D6E on) is one of: 02 an
+ * attack's message, 0A the dialogue window (a `dlg`), 0F a battle event,
+ * 10 a monster's words, 12 the battle changed for another, 13 monsters
+ * entering or leaving; with its data bytes (the first: which) */
+static void gfx_frame(Emu* e) {
+	static uint32_t last = ~0u;
+	uint16_t ptr = emu_read16(e, 0x7E0076);
+	if (ptr < 0x2D6E || ptr >= 0x2F00) return;
+	uint8_t c = emu_read8(e, 0x7E0000 + ptr), b1 = emu_read8(e, 0x7E0001 + ptr);
+	uint32_t key = (uint32_t) ptr << 16 | (uint32_t) c << 8 | b1;
+	if (key == last) return;
+	last = key;
+	if (c == 0x02 || c == 0x0A || c == 0x0F || c == 0x10 || c == 0x12 || c == 0x13)
+		printf("ff6 gfx (frame %lu): %02X %02X %02X %02X\n", (unsigned long) e->frames, c, b1, emu_read8(e, 0x7E0002 + ptr), emu_read8(e, 0x7E0003 + ptr));
+}
+
 /* after a battle frame: the episode this frame belongs to, if any */
 static void ep_frame(Emu* e) {
 	if (!ep.on) return;
+	gfx_frame(e);
 	if (ff6_play_cover(&f6play)) {
 		ep_end("the cover came back");
 		return;
 	}
 	if (!ep.open) {
-		ep.open = true, ep.first = e->frames, ep.start = ep.dialogue = ep.unseen = ep.menuOpen = 0, ep.stride = 1, ep.nSamples = 0;
+		ep.open = true, ep.first = e->frames, ep.start = ep.dialogue = ep.unseen = ep.menuOpen = ep.blank = 0, ep.stride = 1, ep.nSamples = 0;
 		ep.formation = emu_read16(e, 0x7E11E0);
 		ep_state(e, &ep.firstState);
 	}
 	ep.last = e->frames;
 	if (!f6play.valid) ++ep.start;
 	else if (f6play.view.dialogue) ++ep.dialogue;
-	else ++ep.unseen;
+	else ++ep.unseen, ep.blank += f6play.look.blank;
 	if (f6play.valid && f6play.view.menu.open && !f6play.view.menu.closing) ++ep.menuOpen;
 	/* its pictures: every stride-th frame, half of them dropped and the
 	 * stride doubled when the samples are full */
@@ -978,7 +1008,9 @@ static void trim(char* s) {
 	memmove(s, s + a, n - a + 1);
 }
 
-static char f6TextOnlyGame[64]; /* (the last name only the game's window had: said once) */
+static char f6TextOnlyGame[64];
+static bool f6ListWrote; /* a tap just wrote a list's scroll to a row outside the game's window (set by the soak) */
+static long f6ListStale; /* frames the game's list window has shown the rows from before such a tap */ /* (the last name only the game's window had: said once) */
 static int f6_text_check(Emu* e, char why[4][200]) {
 	size_t vn;
 	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
@@ -1043,10 +1075,22 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 			for (int j = 0; j < nr; ++j) dup |= !strcmp(r[j], r[nr]);
 			if (!dup) ++nr;
 		}
+		/* a name RetroDS shows must be in the game's own list of names ($200D:
+		 * four kinds; its window is written from it a little later, so the
+		 * window itself can lag: FlameEater's Balloons are in the list before
+		 * they're in the window) */
 		for (int i = 0; i < nr && !(bad & TEXT_ENEMIES); ++i) {
 			bool in = !r[i][0];
-			for (int j = 0; j < ng; ++j) in |= !strcmp(g[j], r[i]);
-			if (!in) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "RetroDS names \"%s\", the game's window doesn't (it has %d names: \"%s\" ...)", r[i], ng, ng ? g[0] : "");
+			for (int k = 0; k < 4; ++k) {
+				uint16_t id = emu_read16(e, 0x7E200D + 2 * (uint32_t) k);
+				char codes[16], nm[16];
+				if (id == 0xFFFF) continue;
+				ff6_monster_name(f6rom, id & 0x1FF, codes);
+				ff6_ascii(codes, nm, sizeof nm);
+				trim(nm);
+				in |= !strcmp(nm, r[i]);
+			}
+			if (!in) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "RetroDS names \"%s\", the game's list of names ($200D) doesn't hold it (its window has %d names: \"%s\" ...)", r[i], ng, ng ? g[0] : "");
 		}
 		/* (a name the game's window has and RetroDS doesn't isn't a failure:
 		 * the game leaves a name up for a monster that has left the field,
@@ -1065,14 +1109,28 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 		if (m->open && !m->closing && m->menu == FF6_MENU_TARGET && m->shown == FF6_MENU_TARGET) {
 			for (int n = 0; n < 6 && !(bad & TEXT_ENEMIES); ++n) {
 				if (!(m->validMons >> n & 1)) continue;
+				/* (a monster that has died stays in the mask till the battle's over) */
+				if (!(emu_read8(e, 0x7E3AA8 + 2 * (uint32_t) n) & 1) || (emu_read8(e, 0x7E3EEC + 2 * (uint32_t) n) & 0x80)) continue;
 				bool has = false;
 				for (int i = 0; i < view->nEnemies; ++i) has |= view->enemy[i] == n;
 				if (!has) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "the game lets monster %d be targeted ($0092 %02X), RetroDS has no button for it", n, m->validMons);
 			}
 		}
 	}
-	/* the open list: the four rows the game's window shows */
-	if (m->open && !m->closing && ff6_list_menu(m->shown) && m->menu == m->shown && m->shown != FF6_MENU_ESPER && view->listCols > 0) {
+	/* the open list: the four rows the game's window shows. Not after a
+	 * tap of RetroDS's own wrote the list's scroll (a row outside the
+	 * game's window): the game takes its cursor from there but draws its
+	 * window again only when it scrolls itself, so its window shows the
+	 * rows from before till then (f6ListStale, counted) */
+	static int staleMenu = -1, staleSlot = -1, staleTop = -1;
+	if (!m->open || m->shown != staleMenu || m->slot != staleSlot || m->menu == 0x17 || m->menu == 0x18) staleMenu = -1;
+	if (f6ListWrote) {
+		f6ListWrote = false;
+		staleMenu = m->shown, staleSlot = m->slot, staleTop = view->listGameTop;
+	}
+	if (staleMenu >= 0 && view->listGameTop != staleTop) staleMenu = -1; /* (the game scrolled it since) */
+	if (staleMenu >= 0) ++f6ListStale;
+	if (staleMenu < 0 && m->open && !m->closing && ff6_list_menu(m->shown) && m->menu == m->shown && m->shown != FF6_MENU_ESPER && view->listCols > 0) {
 		/* (the ring: the window's top row is in place ($7AFD + 1) % 5, the next rows after it) */
 		int ring0 = (emu_read8(e, 0x7E7AFD) + 1) % 5;
 		for (int r = view->listGameTop; r < view->listGameTop + 4; ++r) {
@@ -1141,6 +1199,7 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 	bool wasCovered = ff6_play_cover(&f6play);
 	int coveredFrames = 0, offOnTurn = 0;
 	int textRun[4] = { 0, 0, 0, 0 }, textFails[4] = { 0, 0, 0, 0 }, textFrames = 0, padEnd = -100;
+	long stale0 = f6ListStale;
 	bool textArmed = f6play.valid && f6play.look.what != FF6_SEEN_NONE;
 	uint32_t padKey = 0;
 	int padLeft = 0;
@@ -1162,6 +1221,11 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 				if (k && (hit != k->hit || arg != k->arg) && ff6_play_drawn(&f6play)) FAIL("the button %s %d \"%s\" tapped at its middle hit %s %d", ff6_hit_name(k->hit), k->arg, k->label, ff6_hit_name(hit), arg);
 				if (ff6_play_busy(&f6play)) {
 					++taken;
+					/* (a list row outside the four lines the game's window shows: the tap writes the list's scroll) */
+					if (hit == FF6_HIT_ROW && arg != FF6_ESPER && ff6_battle_page(&f6play.drawn) == FF6_PAGE_LIST && f6play.drawn.listCols > 0) {
+						int line = arg / f6play.drawn.listCols;
+						if (line < f6play.view.listGameTop || line > f6play.view.listGameTop + 3) f6ListWrote = true;
+					}
 					/* a command taken: the menu it must open (not when the pad was
 					 * pressed just before: the game may still be acting on that) */
 					if (ran - padEnd < 20) expect = -1;
@@ -1196,7 +1260,9 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 		bool cover = ff6_play_cover(&f6play), dlg = emu_read8(e, 0x7E64D5) != 0;
 		coveredFrames += cover;
 		if (cover && dlg) FAIL("the party's list covers the game's dialogue window");
-		if (wasCovered && !cover && f6play.valid && !dlg && b->open && !f6play.look.blank && ++offOnTurn <= 3)
+		/* (in a state that takes the pad: a window that waits to open while
+		 * the game is busy holds the windows half way, and is an episode) */
+		if (wasCovered && !cover && f6play.valid && !dlg && b->open && !b->closing && b->menu == b->shown && !f6play.look.blank && ++offOnTurn <= 3)
 			FAIL("the party's list came off the game screen on a turn: menu %02X %02X (slot %d), nothing recognized for %d frames", b->menu, b->next, b->slot, f6play.look.unseenRun);
 		wasCovered = cover;
 		/* the game's own text against RetroDS's: a difference that holds for
@@ -1235,6 +1301,7 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 	       f6play.dropped - dropped0, pads, fails, ff6_part(e) == FF6_BATTLE ? "" : "; the battle ended");
 	printf("ff6 text: the game's windows in video memory against RetroDS's, %d frames: the party %d, the commands %d, the enemies %d, the open list %d differences that held\n", textFrames,
 	       textFails[0], textFails[1], textFails[2], textFails[3]);
+	if (f6ListStale != stale0) printf("ff6 text note: %ld frames the game's own list window showed the rows from before a tap that went outside it (the game draws it again when it scrolls)\n", f6ListStale - stale0);
 	printf("ff6 cover: the party's list on the game screen %d of %d frames; the picture looked at %ld times, %ld searches of the whole strip, %.3f ms a frame (host)\n", coveredFrames, ran,
 	       f6play.look.looks - looks0, f6play.look.searches - searches0, ran ? (f6lookMs - lookMs0) / ran : 0.0);
 	return fails;
@@ -1791,6 +1858,19 @@ int main(int argc, char** argv) {
 			ff6_battle(e, &b);
 			if (!strcmp(s1, "part")) {
 				printf("ff6 part: %s\n", ff6_part_name(ff6_part(e)));
+			} else if (!strcmp(s1, "where")) {
+				/* outside battle: which program runs, the field's event script
+				 * pointer ($E5 to $E7: CA/0000, the disassembly's NoEvent, when
+				 * none runs), the field's flags (user control off $1EB9 bit 7,
+				 * the main menu off $1EB8), the countdown timer ($1188 bit 4),
+				 * and who the party screen would show */
+				Ff6Party party;
+				ff6_party_read(e, &party);
+				int n = 0;
+				for (int k = 0; k < 4; ++k) n += party.m[k].here;
+				printf("ff6 where: part %s, event %02X%04X, control flags %02X, menu flags %02X, timer %02X, party of %d, the party screen %s\n", ff6_part_name(ff6_part(e)),
+				       emu_read8(e, 0x7E00E7), emu_read16(e, 0x7E00E5), emu_read8(e, 0x7E1EB9), emu_read8(e, 0x7E1EB8), emu_read8(e, 0x7E1188),
+				       n, (ff6_part(e) == FF6_FIELD || ff6_part(e) == FF6_WORLD) && n ? "shows" : "doesn't show (the logo)");
 			} else if (!strcmp(s1, "battle")) {
 				printf("ff6 battle: open %d, menu %02X, slot %d, cursor %d, commands %d%s %d%s %d%s %d%s%s\n", b.open, b.menu, b.slot, b.cursor,
 				       b.cmd[0], b.disabled[0] ? "(grey)" : "", b.cmd[1], b.disabled[1] ? "(grey)" : "", b.cmd[2], b.disabled[2] ? "(grey)" : "",
@@ -2043,6 +2123,18 @@ int main(int argc, char** argv) {
 				for (int k = 0; k < 4; ++k) {
 					if (tb >> k & 1) printf("ff6 text: %s: %s\n", textKinds[k], why[k]);
 				}
+			} else if (!strcmp(s1, "monhp")) {
+				/* the harness only: every monster on the field given PCT percent of
+				 * its most HP (at least 1), to bring a script's "HP below" moments
+				 * and its last words without playing the battle out */
+				int pct = atoi(s2), n = 0;
+				for (int i = 0; i < 6; ++i) {
+					if (!(b.monAlive >> i & 1)) continue;
+					uint32_t max = emu_read16(e, 0x7E3C24 + 2 * (uint32_t) i), hp = max * (uint32_t) pct / 100;
+					emu_write16(e, 0x7E3BFC + 2 * (uint32_t) i, (uint16_t) (hp ? hp : 1));
+					++n;
+				}
+				printf("ff6 monhp %d: %d monsters\n", pct, n);
 			} else if (!strcmp(s1, "episodes")) {
 				/* the cover's episodes from now on (see ep above): NAME-K.png */
 				f6_start(e, rom);

@@ -35,7 +35,14 @@ episode that fits none is `unexplained`: a bug or a question):
     dialogue   the game's battle dialogue window ($64D5: OpenDlgWindow)
     end        the battle over: no enemy left (or the party's), the game
                closes its windows (main.asm: every menu forced closed)
-    ...        (more are added as the census finds and explains them)
+    nobody     the game's party window names nobody (its lines, $64D6, all
+               empty): the battles the game plays the characters in
+               (InitCharMenuOrder: CHAR_AI_FLAG_HIDE_NAMES), or an empty
+               list: nothing to recognize, so nothing is covered
+    between    under half a second more than the 40 frames' grace, while a
+               window waits to open or close (menu states 01, 02, 04, 40,
+               or the menu closing): the game holds its windows half way
+               while it is busy with an attack's animation
 
     ff6_census.py scripts DISASM ROM [--json FILE]
         the monsters' AI scripts (the disassembly's ai_script.asm) read for
@@ -134,7 +141,7 @@ def make_state(rom, data):
 
 
 EPISODE = re.compile(
-    r"ff6 episode (\d+): formation (\w+) frames (\d+)-(\d+) \((\d+)\) (.*?) \| reasons start (\d+) dialogue (\d+) unseen (\d+), a menu open (\d+) \| "
+    r"ff6 episode (\d+): formation (\w+) frames (\d+)-(\d+) \((\d+)\) (.*?) \| reasons start (\d+) dialogue (\d+) unseen (\d+) blank (\d+), a menu open (\d+) \| "
     r"first: valid (\d) dlg (\d) menu (\w\w) (\w\w) open (\d+) closing (\d+) page (\S+) gfx (\w+):(\w\w) \| "
     r"middle \(frame (\d+)\): valid (\d) dlg (\d) menu (\w\w) (\w\w) (\w\w) (\w\w) open (\d+) closing (\d+) page (\S+) gfx (\w+):(\w\w) \| picture (\S+)")
 
@@ -165,9 +172,10 @@ def parse(text):
         g = m.groups()
         rec["episodes"].append(dict(
             n=int(g[0]), formation=int(g[1], 16), first=int(g[2]), last=int(g[3]), frames=int(g[4]), how=g[5], start=int(g[6]), dialogue=int(g[7]), unseen=int(g[8]),
-            menu_open=int(g[9]), f_valid=int(g[10]), f_dlg=int(g[11]), f_menu=g[12] + " " + g[13], f_open=int(g[14]), f_closing=int(g[15]), f_page=g[16], f_gfx=g[18],
-            m_frame=int(g[19]), m_valid=int(g[20]), m_dlg=int(g[21]), m_menu=" ".join(g[22:26]), m_open=int(g[26]), m_closing=int(g[27]), m_page=g[28], m_gfx=g[30],
-            picture=os.path.basename(g[31]) if g[31] != "-" else None))
+            blank=int(g[9]), menu_open=int(g[10]), f_valid=int(g[11]), f_dlg=int(g[12]), f_menu=g[13] + " " + g[14], f_open=int(g[15]), f_closing=int(g[16]), f_page=g[17],
+            f_gfx=g[19], m_frame=int(g[20]), m_valid=int(g[21]), m_dlg=int(g[22]), m_menu=" ".join(g[23:27]), m_open=int(g[27]), m_closing=int(g[28]), m_page=g[29],
+            m_gfx=g[31], picture=os.path.basename(g[32]) if g[32] != "-" else None))
+    rec["gfx"] = sorted(set(re.findall(r"ff6 gfx \(frame \d+\): (\w\w \w\w)", text)))
     san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
     if san:
         rec["sanitizer"] = san.group(1)
@@ -182,6 +190,10 @@ def kind(ep, rec):
         return "start"
     if ep["how"] == "the battle ended":
         return "end"
+    if ep["blank"] * 2 >= ep["unseen"] and ep["unseen"]:
+        return "nobody"
+    if ep["unseen"] <= 30 and (ep["m_menu"][:2] in ("01", "02", "04", "40") or ep["m_closing"] or ep["f_menu"][:2] in ("01", "02", "04", "40")):
+        return "between"
     return "unexplained"
 
 
