@@ -650,7 +650,8 @@ void ff6_battle_view(Emu* e, Ff6BattleView* v) {
 	const ListDef* d = m->open ? list_def(m->shown) : NULL;
 	if (d) {
 		uint32_t c = (uint32_t) m->slot;
-		int at = ((d->scroll ? emu_read8(e, d->scroll + c) : 0) + emu_read8(e, d->y + c)) * d->cols + emu_read8(e, d->x + c);
+		v->listGameTop = d->scroll ? emu_read8(e, d->scroll + c) : 0;
+		int at = (v->listGameTop + emu_read8(e, d->y + c)) * d->cols + emu_read8(e, d->x + c);
 		v->listCols = d->cols;
 		v->listShowVal = d->menu == FF6_MENU_MAGIC || d->menu == FF6_MENU_ITEM || d->menu == FF6_MENU_LORE || d->menu == FF6_MENU_THROW;
 		if (d->menu == FF6_MENU_MAGIC && !emu_read8(e, 0x7E7AE8)) {
@@ -888,6 +889,23 @@ static void list_name(const Ff6Rom* rom, int menu, bool esper, int id, char* out
 	else if (menu == FF6_MENU_RAGE) name_of(rom, 0xCFC050, 10, id, out);
 	else if (menu == FF6_MENU_DANCE) name_of(rom, 0xE6FF9D, 12, id & 7, out);
 	else out[0] = 0;
+}
+
+void ff6_monster_name(const Ff6Rom* rom, int type, char out[16]) {
+	name_of(rom, 0xCFC050, 10, type, out);
+}
+
+void ff6_command_name(const Ff6Rom* rom, const Ff6Battle* m, int k, char out[16]) {
+	out[0] = 0;
+	if (m->cmd[k & 3] < 0) return;
+	if (m->control) attack_name(rom, m->cmd[k & 3], out);
+	else name_of(rom, 0xD8CEA0, 7, m->cmd[k & 3], out);
+}
+
+void ff6_list_row_name(const Ff6Rom* rom, const Ff6BattleView* v, int i, char out[16]) {
+	out[0] = 0;
+	if (i < 0 || i >= v->nList || v->listId[i] == 0xFF) return;
+	list_name(rom, v->menu.shown == FF6_MENU_ESPER ? FF6_MENU_MAGIC : v->menu.shown, false, v->listId[i], out);
 }
 
 void ff6_action_name(const Ff6Rom* rom, const Ff6Battle* m, char name[14]) {

@@ -69,6 +69,11 @@
  *   ff6 status SLOT NAME   a status asked for on a character in battle, as
  *                          the game's own effects ask (imp, berserk, muddled,
  *                          sleep, stop, zombie, petrify, wound, morph, ...)
+ *   ff6 text               the game's own battle windows (their text in video
+ *                          memory) against what RetroDS reads and draws: the
+ *                          party's names and HP, the commands, the enemies'
+ *                          names, the open list's rows (ff6 soak checks it
+ *                          every frame: a difference that holds 45 frames)
  *   ff6 episodes NAME      from now on, each run of battle frames in which
  *                          the party's list doesn't cover the game screen's
  *                          windows (FF6-2: nothing recognized there, the
@@ -920,6 +925,139 @@ static int f6_fight(Emu* e, const char* romPath, int formation, int kind) {
 	return ff6_part(e) == FF6_BATTLE && f6play.valid ? n : -1;
 }
 
+/* ---- the game's own text against RetroDS's (FF6-2): the game's battle
+ * windows are tiles in video memory (a character every 2 bytes, the
+ * game's text codes, 64 bytes a row): words $7800 the top windows (rows 1,
+ * 3, 5, 7: an enemy name at column 2, the party's names at 14, HP at 21),
+ * $7900 the command window's text, $7C00 the open list (five rows of two
+ * tile rows, a ring: list row r in ring place r % 5). Compared after a
+ * frame with what RetroDS reads and draws: the party's names and HP, the
+ * commands of whose turn it is (greyed: the tile's palette 1), the
+ * enemies' names as sets (the game lists each kind once, RetroDS a button
+ * for each monster), the rows of the open list the game's window shows.
+ * Returns the kinds that differ (bits), the first of each described */
+enum { TEXT_PARTY = 1, TEXT_COMMANDS = 2, TEXT_ENEMIES = 4, TEXT_LIST = 8 };
+static const char* textKinds[] = { "the party's names and HP", "the commands", "the enemies' names", "the open list's rows" };
+
+/* a tile row's text as ASCII: n characters from column col of row `row` of the block at VRAM byte `base` */
+static void vram_text(const uint8_t* v, uint32_t base, int row, int col, int n, char* out, size_t max) {
+	char codes[40];
+	if (n > 32) n = 32;
+	for (int i = 0; i < n; ++i) {
+		uint8_t c = v[base + 64 * (uint32_t) row + 2 * (uint32_t) (col + i)];
+		codes[i] = (char) (c ? c : 0xFF);
+	}
+	codes[n] = 0;
+	ff6_ascii(codes, out, (int) max);
+}
+
+static void trim(char* s) {
+	size_t n = strlen(s), a = 0;
+	while (n && s[n - 1] == ' ') s[--n] = 0;
+	while (s[a] == ' ' || s[a] == '*') ++a; /* (padding; an icon) */
+	memmove(s, s + a, n - a + 1);
+}
+
+static int f6_text_check(Emu* e, char why[4][200]) {
+	size_t vn;
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	const Ff6BattleView* view = &f6play.view;
+	const Ff6Battle* m = &view->menu;
+	int bad = 0;
+	if (!v || vn < 0x10000 || !f6play.valid || view->dialogue) return 0;
+	char game[48], ours[48];
+	/* the party */
+	for (int s = 0; s < 4; ++s) {
+		vram_text(v, 0xF000, 1 + 2 * s, 14, 6, game, sizeof game);
+		ours[0] = 0;
+		if (view->f[s].here) ff6_ascii(view->f[s].name, ours, sizeof ours);
+		trim(game), trim(ours);
+		char hp[16];
+		vram_text(v, 0xF000, 1 + 2 * s, 21, 4, hp, sizeof hp);
+		trim(hp);
+		bool nameBad = strcmp(game, ours) != 0, hpBad = view->f[s].here && atoi(hp) != view->f[s].hp;
+		if ((nameBad || hpBad) && !(bad & TEXT_PARTY)) {
+			bad |= TEXT_PARTY;
+			snprintf(why[0], 200, "place %d: the game's window has \"%s\" %s, RetroDS \"%s\" %d", s, game, hp, ours, view->f[s].here ? view->f[s].hp : -1);
+		}
+	}
+	/* the commands, while the command list is up (wherever the game lays
+	 * them: each name somewhere in its command window's text) */
+	if (m->open && !m->closing && m->menu == FF6_MENU_COMMANDS && m->shown == FF6_MENU_COMMANDS) {
+		for (int k = 0; k < 4; ++k) {
+			char codes[16];
+			ff6_command_name(f6rom, m, k, codes);
+			if (!codes[0]) continue;
+			ff6_ascii(codes, ours, sizeof ours);
+			trim(ours);
+			if (!ours[0]) continue;
+			bool found = false, grey = false;
+			for (int row = 0; row < 8 && !found; ++row) {
+				vram_text(v, 0xF200, row, 0, 20, game, sizeof game); /* (the Short set's cross reaches column 19) */
+				const char* at = strstr(game, ours);
+				if (at) found = true, grey = (v[0xF200 + 64 * row + 2 * (int) (at - game) + 1] & 0x1C) == 0x04;
+			}
+			if ((!found || grey != m->disabled[k]) && !(bad & TEXT_COMMANDS)) {
+				bad |= TEXT_COMMANDS;
+				snprintf(why[1], 200, "command %d \"%s\"%s: %s", k, ours, m->disabled[k] ? " (grey)" : "", !found ? "not in the game's command window" : grey ? "grey in the game's" : "not grey in the game's");
+			}
+		}
+	}
+	/* the enemies, as sets of names */
+	{
+		char g[4][16], r[6][16];
+		int ng = 0, nr = 0;
+		for (int k = 0; k < 4; ++k) {
+			vram_text(v, 0xF000, 1 + 2 * k, 2, 10, g[ng], sizeof g[0]);
+			trim(g[ng]);
+			if (g[ng][0]) ++ng;
+		}
+		for (int i = 0; i < view->nEnemies; ++i) {
+			char codes[16];
+			ff6_monster_name(f6rom, m->monType[view->enemy[i]], codes);
+			ff6_ascii(codes, r[nr], sizeof r[0]);
+			trim(r[nr]);
+			bool dup = false;
+			for (int j = 0; j < nr; ++j) dup |= !strcmp(r[j], r[nr]);
+			if (!dup) ++nr;
+		}
+		for (int i = 0; i < nr && !(bad & TEXT_ENEMIES); ++i) {
+			bool in = !r[i][0];
+			for (int j = 0; j < ng; ++j) in |= !strcmp(g[j], r[i]);
+			if (!in) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "RetroDS names \"%s\", the game's window doesn't (it has %d names: \"%s\" ...)", r[i], ng, ng ? g[0] : "");
+		}
+		/* (with none alive the battle is ending: the game leaves its window as it was) */
+		for (int j = 0; j < ng && view->nEnemies && !(bad & TEXT_ENEMIES); ++j) {
+			bool in = false;
+			for (int i = 0; i < nr; ++i) in |= !strcmp(g[j], r[i]);
+			if (!in) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "the game's window names \"%s\", RetroDS has no enemy of that name (%d alive)", g[j], view->nEnemies);
+		}
+	}
+	/* the open list: the four rows the game's window shows */
+	if (m->open && !m->closing && ff6_list_menu(m->shown) && m->menu == m->shown && m->shown != FF6_MENU_ESPER && view->listCols > 0) {
+		for (int r = view->listGameTop; r < view->listGameTop + 4; ++r) {
+			vram_text(v, 0xF800, 1 + 2 * (r % 5), 0, 32, game, sizeof game);
+			for (int c = 0; c < view->listCols; ++c) {
+				int i = r * view->listCols + c;
+				char codes[16];
+				ff6_list_row_name(f6rom, view, i, codes);
+				if (!codes[0]) continue;
+				ff6_ascii(codes, ours, sizeof ours);
+				trim(ours);
+				if (!ours[0]) continue;
+				const char* at = strstr(game, ours);
+				bool grey = at && (v[0xF800 + 64 * (1 + 2 * (r % 5)) + 2 * (int) (at - game) + 1] & 0x1C) == 0x04;
+				if ((!at || grey != view->listOff[i]) && !(bad & TEXT_LIST)) {
+					bad |= TEXT_LIST;
+					snprintf(why[3], 200, "row %d \"%s\"%s: %s (the game's line: \"%s\")", i, ours, view->listOff[i] ? " (grey)" : "",
+					         !at ? "not in the game's list there" : grey ? "grey in the game's" : "not grey in the game's", game);
+				}
+			}
+		}
+	}
+	return bad;
+}
+
 /* the soak's own dice (seeded: a run can be made again) */
 static uint32_t f6seed = 1;
 static uint32_t f6_rand(void) {
@@ -961,6 +1099,7 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 	double lookMs0 = f6lookMs;
 	bool wasCovered = ff6_play_cover(&f6play);
 	int coveredFrames = 0, offOnTurn = 0;
+	int textRun[4] = { 0, 0, 0, 0 }, textFails[4] = { 0, 0, 0, 0 }, textFrames = 0;
 	uint32_t padKey = 0;
 	int padLeft = 0;
 	char expectWhat[64] = "";
@@ -1015,6 +1154,16 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 		if (wasCovered && !cover && f6play.valid && !dlg && b->open && !f6play.look.blank && ++offOnTurn <= 3)
 			FAIL("the party's list came off the game screen on a turn: menu %02X %02X (slot %d), nothing recognized for %d frames", b->menu, b->next, b->slot, f6play.look.unseenRun);
 		wasCovered = cover;
+		/* the game's own text against RetroDS's: a difference that holds for
+		 * 45 frames (the game writes its windows a few frames after its
+		 * memory changes; HP counts) */
+		char why[4][200];
+		int tb = f6_text_check(e, why);
+		++textFrames;
+		for (int k = 0; k < 4; ++k) {
+			if (!(tb >> k & 1)) textRun[k] = 0;
+			else if (++textRun[k] == 45 && ++textFails[k] <= 2) FAIL("%s differ from the game's own windows: %s", textKinds[k], why[k]);
+		}
 		/* a tapped command's menu */
 		if (expect >= 0) {
 			if (!b->open || b->closing || b->slot != expectSlot || (b->shown == expect && b->menu == expect)) expect = -1;
@@ -1033,6 +1182,8 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 	#undef FAIL
 	printf("ff6 soak: %d frames, %d taps (%d taken, %d dropped before their last press), %d pad presses, %d failures%s\n", ran, taps, taken,
 	       f6play.dropped - dropped0, pads, fails, ff6_part(e) == FF6_BATTLE ? "" : "; the battle ended");
+	printf("ff6 text: the game's windows in video memory against RetroDS's, %d frames: the party %d, the commands %d, the enemies %d, the open list %d differences that held\n", textFrames,
+	       textFails[0], textFails[1], textFails[2], textFails[3]);
 	printf("ff6 cover: the party's list on the game screen %d of %d frames; the picture looked at %ld times, %ld searches of the whole strip, %.3f ms a frame (host)\n", coveredFrames, ran,
 	       f6play.look.looks - looks0, f6play.look.searches - searches0, ran ? (f6lookMs - lookMs0) / ran : 0.0);
 	return fails;
@@ -1832,6 +1983,15 @@ int main(int argc, char** argv) {
 					found = true;
 				}
 				printf("ff6 status %u %s: %s\n", slot, s3, found ? "asked for" : "NOT A STATUS");
+			} else if (!strcmp(s1, "text")) {
+				/* the game's own windows' text against RetroDS's, now (f6_text_check) */
+				f6_start(e, rom);
+				char why[4][200];
+				int tb = f6_text_check(e, why);
+				printf("ff6 text: %s\n", tb ? "DIFFERS" : "as the game's own windows");
+				for (int k = 0; k < 4; ++k) {
+					if (tb >> k & 1) printf("ff6 text: %s: %s\n", textKinds[k], why[k]);
+				}
 			} else if (!strcmp(s1, "episodes")) {
 				/* the cover's episodes from now on (see ep above): NAME-K.png */
 				f6_start(e, rom);

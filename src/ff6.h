@@ -204,6 +204,7 @@ typedef struct {
 	uint8_t esperId, esperVal;
 	bool esperOff;
 	int listCursor, listCursorLine, listTop;
+	int listGameTop;    /* the first row the game's own window shows (its scroll: four rows from it) */
 	/* Blitz: the ones known (bits); SwdTech: how many known, the bar (32 a
 	 * level); the one tapped, waiting to be done (-1; the play session's) */
 	int blitzKnown, bushidoKnown, bushidoBar, blitzWant, bushidoWant;
@@ -366,6 +367,12 @@ extern int ff6_range_errors;
 /* what's being done, as the target page's header names it (the command,
  * or the spell, item, esper... chosen), in the game's text codes */
 void ff6_action_name(const Ff6Rom* rom, const Ff6Battle* m, char out[14]);
+/* names as the pages write them, in the game's text codes (the checks
+ * compare them with the game's own windows in video memory): a monster's
+ * (10 letters), command k of whose turn it is, place i of the open list */
+void ff6_monster_name(const Ff6Rom* rom, int type, char out[16]);
+void ff6_command_name(const Ff6Rom* rom, const Ff6Battle* m, int k, char out[16]);
+void ff6_list_row_name(const Ff6Rom* rom, const Ff6BattleView* v, int i, char out[16]);
 /* the game's text codes as ASCII (icons: *) */
 void ff6_ascii(const char* in, char* out, int max);
 
