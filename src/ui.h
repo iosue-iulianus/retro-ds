@@ -78,6 +78,11 @@ extern bool uiGameFirst;
 /* Call once per loop iteration: sway fixups, script ticks. */
 void ui_tick(void);
 uint64_t ui_ticks(void);
+/* The clock for animations and timed things (as SDL_GetPerformanceCounter
+ * and SDL_GetTicks): SDL's, or with RETRODS_SYNC=1 (tests) exactly a game
+ * frame a tick. Not for measuring how long work took. */
+Uint64 ui_clock(void);
+Uint32 ui_clock_ms(void);
 
 /* The two screens' shapes differ (by more than 2%): screen_match can do
  * something. */
@@ -109,6 +114,9 @@ void ui_read_buttons(void);
 
 /* Input script for automated testing (see config_usage). */
 void ui_load_script(const char* path);
+/* how a script's UNTIL and PEEK lines read the game's memory (a play
+ * session's; NULL: none): n bytes at a CPU address, false if it can't */
+void ui_script_reader(bool (*fn)(uint32_t addr, uint8_t* out, int n));
 /* Text typed on a keyboard (desktop; Android uses a dialog): on clears it
  * to initial and starts SDL's text input, the keys no longer acting as
  * buttons; typed is what's there so far; done is 1 after Enter, -1 after

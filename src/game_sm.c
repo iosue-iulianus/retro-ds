@@ -132,7 +132,7 @@ static void native_clamp(float* vx, float* vy, bool stopX[1], bool stopY[1]) {
 
 /* Once a drawn frame: the view moves on (a glide home, a fling) */
 void native_step(void) {
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	float dt = natStepT ? (float) ((double) (now - natStepT) / SDL_GetPerformanceFrequency()) : 0;
 	natStepT = now;
 	dt = SDL_min(dt, 0.1f);
@@ -227,7 +227,7 @@ static void native_tap(int x, int y) {
 int native_touch(const Pointer* p) {
 	if (nScreens != 2) return 0;
 	if (p->screen == game_screen() && !(natDrag && p->kind != 1)) return 0;
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	if (p->kind == 1) {
 		natDrag = natShown;
 		natDragMoved = false;

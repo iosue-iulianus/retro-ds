@@ -361,7 +361,7 @@ static float level_z(int i) {
 /* each drawn frame: the zoom glides to its level, a tap's place to the
  * middle, a fling slows, an untouched view goes home */
 static void sot_step(void) {
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	float dt = stepT ? (float) ((double) (now - stepT) / SDL_GetPerformanceFrequency()) : 0;
 	stepT = now;
 	dt = SDL_min(dt, 0.1f);
@@ -501,7 +501,7 @@ int sot_touch(const Pointer* p) {
 			pinch = false;
 			drag = true, dragMoved = true, tapOk = false;
 			downX = p->x, downY = p->y, downAX = ax, downAY = ay;
-			prevX = (float) p->x, prevY = (float) p->y, prevT = SDL_GetPerformanceCounter();
+			prevX = (float) p->x, prevY = (float) p->y, prevT = ui_clock();
 			velX = velY = 0;
 			return 1;
 		}
@@ -519,7 +519,7 @@ int sot_touch(const Pointer* p) {
 		return 1;
 	}
 	if (p->screen != s && !(drag && p->kind != 1)) return 0;
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	if (p->kind == 1) {
 		focus = false;
 		drag = true, dragMoved = false, tapOk = true;
@@ -665,7 +665,7 @@ void draw_sot(int s) {
 	sot_step();
 	/* the pages slide to where they're going (or follow the finger) */
 	static Uint64 t0;
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	float dt = t0 ? (float) ((double) (now - t0) / SDL_GetPerformanceFrequency()) : 0;
 	t0 = now;
 	if (!pageDrag) {

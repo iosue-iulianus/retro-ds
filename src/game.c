@@ -1815,7 +1815,7 @@ static void draw_note(int scr) {
 		             "Add a note (optional): what happened, and what you expected to happen.", C_DIS);
 	} else {
 		char shown[sizeof(noteText) + 4];
-		snprintf(shown, sizeof(shown), "%s%s", noteText, (SDL_GetTicks() / 500) & 1 ? "|" : "");
+		snprintf(shown, sizeof(shown), "%s%s", noteText, (ui_clock_ms() / 500) & 1 ? "|" : "");
 		ui_font_wrap(scr, TF_BODY, g.field.x + pad, g.field.y + pad / 2, g.field.w - pad * 2, tc, shown, C_TEXT);
 	}
 	ui_clip(scr, NULL);
@@ -1841,7 +1841,7 @@ static int battery_percent(void) {
 	static int pct = -1;
 	static Uint32 last;
 	static bool read;
-	Uint32 now = SDL_GetTicks();
+	Uint32 now = ui_clock_ms();
 	if (read && now - last < 5000) return pct;
 	read = true;
 	last = now;
@@ -2149,7 +2149,7 @@ static void bar_toggle(void) {
 		return;
 	}
 	barOpen = true;
-	barSince = SDL_GetTicks();
+	barSince = ui_clock_ms();
 }
 
 /* pixel art ('X' rows, NULL-ended), as big as fits size, centred on cx, cy */
@@ -2189,10 +2189,10 @@ static void draw_hint(void) {
 			hintState = 2;
 			return;
 		}
-		hintState = 1, hintSince = SDL_GetTicks(), hintShown = 1;
+		hintState = 1, hintSince = ui_clock_ms(), hintShown = 1;
 	}
 	if (menuOpen) hintState = 2, hintShown = 0;
-	if (hintState == 1 && (barOpen || SDL_GetTicks() - hintSince >= 3000)) hintState = 2;
+	if (hintState == 1 && (barOpen || ui_clock_ms() - hintSince >= 3000)) hintState = 2;
 	if (hintState == 2) hintShown = SDL_max(0.0f, hintShown - 0.12f);
 	if (hintShown <= 0) return;
 	int s = ui_touch_screen();
@@ -2263,7 +2263,7 @@ static void draw_rewind(void) {
 static void draw_bar(void) {
 	barShown = barOpen ? SDL_min(1.0f, barShown + 0.25f) : SDL_max(0.0f, barShown - 0.25f);
 	if (barShown <= 0) return;
-	if (barExitArmed && SDL_GetTicks() - barExitArmed > 3000) barExitArmed = 0;
+	if (barExitArmed && ui_clock_ms() - barExitArmed > 3000) barExitArmed = 0;
 	int s = ui_touch_screen();
 	float px = ui_px(s);
 	SDL_Rect b = bar_rect(s);
@@ -2285,7 +2285,7 @@ static void draw_bar(void) {
 		ui_font_text(s, TF_BOLD, c.x + c.w / 2, c.y + c.h / 2, fc, buf[i], G_TEXT, 0);
 	}
 	static const char* const* const art[BB_COUNT] = { icon_save, icon_load, icon_gear, icon_bug, icon_exit };
-	bool lit = barLit >= 0 && SDL_GetTicks() - barLitAt < 1500;
+	bool lit = barLit >= 0 && ui_clock_ms() - barLitAt < 1500;
 	for (int i = 0; i < BB_COUNT; ++i) {
 		SDL_Rect r = bar_button(s, i);
 		bool down = barGesture == G_BTN && barBtn == i;
@@ -2737,7 +2737,7 @@ static void draw_hex(int scr) {
 	SDL_Rect f = hex_field(scr);
 	ui_fill_round(scr, f, (SDL_Color) { 30, 26, 50, 255 }, mg.rad);
 	char shown[16];
-	snprintf(shown, sizeof(shown), "#%s%s", hexText, hexLen < 6 && (SDL_GetTicks() / 500) & 1 ? "|" : "");
+	snprintf(shown, sizeof(shown), "#%s%s", hexText, hexLen < 6 && (ui_clock_ms() / 500) & 1 ? "|" : "");
 	ui_label(scr, f.x + f.w / 2, f.y + f.h / 2, mg.cap * 3 / 2, shown, hexLen ? C_TEXT : C_DIS);
 	bool canDone = hexLen == 6 || hexLen == 3;
 	for (int i = 0; i < 3; ++i) {
@@ -4455,7 +4455,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 		char d[640];
 		text_add(t, "ROM dump: %s\n", dump_text(d, sizeof(d)));
 	}
-	text_add(t, "Running %.1f minutes (%llu frames), %.1f FPS (%.0f%%) when the report was made\n", SDL_GetTicks() / 60000.0,
+	text_add(t, "Running %.1f minutes (%llu frames), %.1f FPS (%.0f%%) when the report was made\n", ui_clock_ms() / 60000.0,
 	         (unsigned long long) frameCount, fps, speedPct);
 	text_add(t, "Second screen: %s\n", mapShownIdx >= 0 ? "map / status picture" : logoOnly ? "logo (logo-only game)" : "logo");
 	if (mc) {
@@ -6333,6 +6333,14 @@ static void remote_capture(void) {
 	}
 }
 
+/* a test script's UNTIL and PEEK lines (ui.c): the game's memory by CPU
+ * address, read between frames (the loop has the core while scripts run) */
+static bool script_read(uint32_t addr, uint8_t* out, int n) {
+	if (!emu.core) return false;
+	for (int i = 0; i < n; ++i) out[i] = emu_read8(&emu, addr + (uint32_t) i);
+	return true;
+}
+
 /* ---------------------------------------------------------------- session */
 
 /* The second screen's set-up for the profile with this code (the game's,
@@ -6633,6 +6641,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	set_page(0);
 	slot_pick_newest();
 
+	ui_script_reader(script_read); /* (a test script's UNTIL and PEEK) */
 	if (cfg->loadState[0]) {
 		if (!state_load(cfg->loadState)) fprintf(stderr, "could not load %s\n", cfg->loadState);
 		cfg->loadState[0] = 0;
@@ -6657,7 +6666,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ui_osd_long("Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.");
 		}
 	}
-	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = SDL_GetTicks(); /* (pinned: up from the start) */
+	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: up from the start) */
 	rewind_setup();
 
 	/* The device runs at a fixed rate. The GBA's own rate follows the game's
@@ -6807,14 +6816,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		{
 			/* back from sleep (frames stopped for over 2 seconds) or the
 			 * renderer reset: the textures again */
-			Uint32 nowT = SDL_GetTicks();
+			Uint32 nowT = ui_clock_ms();
 			bool reset = ui_render_reset();
 			if (reset || (lastLoop && nowT - lastLoop > 2000)) {
 				fprintf(stderr, "frame %llu: %s, pictures rebuilt\n", (unsigned long long) frameCount,
 				        reset ? "renderer reset" : "back after a pause");
 				rebuild_textures();
 			}
-			lastLoop = SDL_GetTicks();
+			lastLoop = ui_clock_ms();
 		}
 		ui_stick_dpad(cfg->leftStickDpad || menuOpen || barShown > 0); /* (#57: off for the game only) */
 		if (!ui_events()) {
@@ -6853,7 +6862,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					if (QUICK_BAR && p.screen == ts && barOpen) {
 						SDL_Rect pin = bar_pin(ts);
 						SDL_Point pt = { p.x, p.y };
-						barSince = SDL_GetTicks();
+						barSince = ui_clock_ms();
 						barBtn = bar_button_at(ts, p.x, p.y);
 						barGesture = barBtn >= 0 ? G_BTN : SDL_PointInRect(&pt, &pin) ? G_PIN : G_TRACK;
 						barGX = p.x, barGY = p.y;
@@ -6870,7 +6879,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					int dy = p.y - barGY;
 					if (!barOpen && dy <= -u * 10) {
 						barOpen = true;
-						barSince = SDL_GetTicks();
+						barSince = ui_clock_ms();
 						barGesture = G_DONE;
 						if (debug) fprintf(stderr, "frame %llu: quick bar up\n", (unsigned long long) frameCount);
 					} else if (barOpen && dy >= u * 10) {
@@ -6882,7 +6891,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					barGesture = G_NONE;
 					if (g == G_BTN && p.screen == ts && bar_button_at(ts, p.x, p.y) == barBtn) {
 						int bb = barBtn;
-						barSince = SDL_GetTicks();
+						barSince = ui_clock_ms();
 						if (bb != BB_EXIT) barExitArmed = 0;
 						if (bb == BB_SAVE) {
 							bool ok = user_save(gp.quick);
@@ -6914,7 +6923,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 						SDL_Point pt = { p.x, p.y };
 						if (SDL_PointInRect(&pt, &pin)) {
 							cfg->barPinned = !cfg->barPinned;
-							barSince = SDL_GetTicks();
+							barSince = ui_clock_ms();
 							save_prefs();
 							ui_osd(cfg->barPinned ? "Pinned: the bar stays up." : "Unpinned: the bar hides after 5 seconds.");
 						}
@@ -7355,7 +7364,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (wasMenu && !menuOpen) {
 			if (noteOpen) note_done(true); /* (closed some other way: saved with what's typed) */
 			suppress_held();
-			if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = SDL_GetTicks(); /* (pinned: back after the menu) */
+			if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: back after the menu) */
 			if (audio) SDL_PauseAudioDevice(audio, 0);
 			next = SDL_GetPerformanceCounter() / freq;
 			fpsT0 = next;
@@ -7804,7 +7813,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (card.open && !menuOpen) card_close(); /* (the menu closed some other way) */
 			if (!menuOpen) remote_capture();
 			ra_draw(nScreens > 1 ? 1 - game_screen() : 0); /* after the screenshot: not in it */
-			if (barOpen && !cfg->barPinned && barGesture == G_NONE && SDL_GetTicks() - barSince > 5000) bar_close();
+			if (barOpen && !cfg->barPinned && barGesture == G_NONE && ui_clock_ms() - barSince > 5000) bar_close();
 			draw_rewind();
 			draw_hint(); /* (under the bar, as it comes up) */
 			draw_bar();
@@ -7919,6 +7928,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	keeper_stop();
 	ahead_stop(); /* before anything else touches the core */
+	ui_script_reader(NULL);
 	ui_on_background(NULL);
 	ui_on_foreground(NULL);
 	ui_sync_view(-1, 1);

@@ -166,7 +166,7 @@ def parse_script(text, tag, out):
 
 
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
-        every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, quiet=False):
+        every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
     "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}."""
     tag = games.tag_of(game)
@@ -195,16 +195,34 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     bios = games.bios_dir()
     if bios:
         os.symlink(os.path.join(bios, "scph5501.bin"), os.path.join(home, "bios", "scph5501.bin"))
+    # the ROM (or the disc's sheet and its tracks) linked into a folder of
+    # the run's own: the app carries a save beside the ROM over into its
+    # save folder, and the owner's are beside theirs
+    romdir = os.path.join(work, "rom")
+    os.makedirs(romdir)
+    names = [os.path.basename(rom)]
+    if rom.lower().endswith(".cue"):
+        names += re.findall(r'FILE\s+"([^"]+)"', open(rom, errors="replace").read())
+    for n in names:
+        os.symlink(os.path.join(os.path.dirname(rom), n), os.path.join(romdir, n))
+    rom = os.path.join(romdir, os.path.basename(rom))
     if save:
         src = save if os.path.exists(save) else os.path.join(games.game_data(tag), save)
         if not os.path.exists(src):
             raise SystemExit("no save %s" % save)
         shutil.copy(src, os.path.join(saves, os.path.splitext(os.path.basename(rom))[0] + ".srm"))
+    if logos:
+        # (the games' logos and Yoshi's Island's glyph sheet as an earlier
+        # run made them: seconds each, the same every time)
+        os.makedirs(os.path.join(home, "states"))
+        shutil.copytree(logos, os.path.join(home, "states", "logos"))
     spath = os.path.join(work, "script.txt")
     with open(spath, "w") as f:
         for t, w in lines:
             f.write("%d %s\n" % (t, w))
-    cmd = [app or APP, "--save_dir=" + saves, "--quick_bar_hint=0", "--screen_gap_mm=%d" % GAP_MM, "--input-script=" + spath]
+    # (audio_auto: with no real sound device the queue "runs dry" by the
+    # machine's timing, and its notice came up over one run in four)
+    cmd = [app or APP, "--save_dir=" + saves, "--quick_bar_hint=0", "--audio_auto=0", "--screen_gap_mm=%d" % GAP_MM, "--input-script=" + spath]
     for k, v in (settings or {}).items():
         cmd.append("--%s=%s" % (k, v))
     if state != "fresh":
@@ -256,6 +274,13 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
             for _, b in frames:
                 if os.path.exists(b):
                     os.remove(b)
+    made = os.path.join(home, "states", "logos")
+    if logos and code == 0 and os.path.isdir(made):
+        for f in os.listdir(made):
+            if not os.path.exists(os.path.join(logos, f)):
+                tmp = os.path.join(logos, ".%s.%d" % (f, os.getpid()))
+                shutil.copy(os.path.join(made, f), tmp)
+                os.replace(tmp, os.path.join(logos, f))
     if not keep_work:
         shutil.rmtree(work, ignore_errors=True)
     return res

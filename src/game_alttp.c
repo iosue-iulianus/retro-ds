@@ -261,7 +261,7 @@ static void alt_compress_tick(void) {
 		else free(altPack.z);
 		altPack.z = NULL;
 	}
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	if (!alt || (double) (now - lastT) / SDL_GetPerformanceFrequency() < 0.5) return;
 	lastT = now;
 	if (!altPack.ground) altPack.ground = malloc((size_t) ALTTP_PIECE * ALTTP_PIECE * 2);
@@ -627,7 +627,7 @@ void alt_tick(void) {
 	if (alttp_in_menu(alt) || alttp_game_over(alt)) altShown = false;
 	else if (alttp_ready(alt)) altShown = true;
 	/* the seen record, now and then while playing */
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	if (!altSavedT) altSavedT = now;
 	if ((double) (now - altSavedT) / SDL_GetPerformanceFrequency() > 60) altSavedT = now, alt_save_start();
 	/* ALTTP-5: the dungeon map, under the items (it blinks as the game's) */
@@ -678,7 +678,7 @@ void alt_tick(void) {
 
 /* Once a drawn frame: the view moves on (a glide back to Link, a fling) */
 void alt_step(void) {
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	float dt = altStepT ? (float) ((double) (now - altStepT) / SDL_GetPerformanceFrequency()) : 0;
 	altStepT = now;
 	dt = SDL_min(dt, 0.1f);
@@ -792,7 +792,7 @@ static void alt_piece_collect(int v) {
 			ui_update_texture(*t, altWOut, n * 4);
 			++mapWork.uploads;
 			if (shownAny) e->flip = !e->flip;
-			e->ver = altWVer, e->madeT = SDL_GetPerformanceCounter();
+			e->ver = altWVer, e->madeT = ui_clock();
 		}
 		altWState = 0;
 	}
@@ -807,7 +807,7 @@ static SDL_Texture* const* alt_piece_tex(int v, int world, int piece, int level,
 	if (e) e->shown = altFrame;
 	SDL_Texture* const* shown = e ? (e->flip ? e->texB : e->tex) : NULL;
 	bool have = shown && shown[v];
-	*want = !have || (e->ver != ver && (double) (SDL_GetPerformanceCounter() - e->madeT) / SDL_GetPerformanceFrequency() >= ALT_REMAKE);
+	*want = !have || (e->ver != ver && (double) (ui_clock() - e->madeT) / SDL_GetPerformanceFrequency() >= ALT_REMAKE);
 	return have ? shown : NULL;
 }
 
@@ -822,7 +822,7 @@ static void alt_piece_ask(int world, int piece, int level, uint32_t ver) {
 			SDL_CondSignal(altWCond);
 			/* (made again no sooner than ALT_REMAKE from now) */
 			AltPiece* e = alt_cache_find(world, piece, level);
-			if (e) e->madeT = SDL_GetPerformanceCounter();
+			if (e) e->madeT = ui_clock();
 		}
 	}
 	SDL_UnlockMutex(altWLock);
@@ -1036,7 +1036,7 @@ void draw_alt(int s) {
 	 * second), whatever the display's rate */
 	SDL_Rect slideImg = ui_image_rect(s, ALTTP_W, ALTTP_H, cfg->mapScale);
 	float slideK = slideImg.h > 0 ? slideImg.h / (float) ALTTP_H : 1, dist = SDL_max(1.f, (float) screens[s].rect.h - slideImg.y);
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	double dt = altSlideT ? (double) (now - altSlideT) / SDL_GetPerformanceFrequency() : 0;
 	altSlideT = now;
 	float to = altPage == 0 ? 1.f : 0.f, step = (float) (SDL_min(dt, 0.1) * 8 * slideK * 60.0988 / dist);
@@ -1281,7 +1281,7 @@ int alt_touch(const Pointer* p) {
 			altPinch = false;
 			altDrag = true, altDragMoved = true, altTapOk = false;
 			altDownX = p->x, altDownY = p->y, altDownVX = altVX, altDownVY = altVY;
-			altPrevX = (float) p->x, altPrevY = (float) p->y, altPrevT = SDL_GetPerformanceCounter();
+			altPrevX = (float) p->x, altPrevY = (float) p->y, altPrevT = ui_clock();
 			altVelX = altVelY = 0;
 			return 1;
 		}
@@ -1299,7 +1299,7 @@ int alt_touch(const Pointer* p) {
 		return 1;
 	}
 	if (p->screen == game_screen() && !(altDrag && p->kind != 1)) return 0;
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	if (p->kind == 1) {
 		altFocus = false; /* (a finger on the map: it's the finger's now) */
 		altDrag = altShown;

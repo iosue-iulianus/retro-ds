@@ -735,7 +735,7 @@ void draw_mw(int s) {
 	if (!pagePx || !composed) return;
 	SDL_Rect r = screens[s].rect;
 	/* the maps glide to where they rest */
-	Uint64 nowT = SDL_GetPerformanceCounter();
+	Uint64 nowT = ui_clock();
 	float dt = stepT ? (float) ((double) (nowT - stepT) / SDL_GetPerformanceFrequency()) : 0;
 	stepT = nowT;
 	if (!drag) {

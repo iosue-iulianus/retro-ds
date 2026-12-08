@@ -564,7 +564,7 @@ static unsigned rom_crc_generation(void) {
 
 static void scan_progress(void) {
 	if (getenv("RETRODS_SYNC") && atoi(getenv("RETRODS_SYNC"))) return; /* (tests: exact frames) */
-	Uint32 now = SDL_GetTicks();
+	Uint32 now = ui_clock_ms();
 	if (now - scanStart < 300 || now - scanDrawn < 100) return;
 	scanDrawn = now;
 	ui_events(); /* (keeps the system from thinking the app has hung) */
@@ -617,7 +617,7 @@ static void scan(Config* cfg) {
 	char* save;
 	nSeenDirs = 0;
 	seenOverflow = false;
-	scanStart = SDL_GetTicks();
+	scanStart = ui_clock_ms();
 	scanDrawn = 0;
 	scanFiles = 0;
 	code_cache_load(cfg);
@@ -640,7 +640,7 @@ static void scan(Config* cfg) {
 	scannedShowAll = cfg->showAll;
 	scannedNameTags = cfg->nameTags;
 	fprintf(stderr, "library: %d game(s), %d file(s) in %d folder(s), %llu ms\n", nGames, scanFiles, nSeenDirs,
-	        (unsigned long long) (SDL_GetTicks() - scanStart));
+	        (unsigned long long) (ui_clock_ms() - scanStart));
 }
 
 /* -------------------------------------------------------------- preview */
@@ -1053,7 +1053,7 @@ static void art_stash(void) {
 	logoOldRect = logoShownRect, heroOldBanner = heroShownBanner;
 	heroA = logoA = thumbA = 0;
 	artFor = -2;
-	artSwitchAt = SDL_GetTicks();
+	artSwitchAt = ui_clock_ms();
 }
 
 /* the old layer's opacity: gone once the new covers it, faded out when
@@ -1158,7 +1158,7 @@ static int glass_pill(int w, int h) {
 	int victim = 0;
 	for (int i = 0; i < GLASS_CACHE; ++i) {
 		if ((glass[i].tex[0] || glass[i].tex[1]) && glass[i].w == w && glass[i].h == h) {
-			glass[i].used = SDL_GetTicks();
+			glass[i].used = ui_clock_ms();
 			return i;
 		}
 		if (glass[i].used < glass[victim].used) victim = i;
@@ -1190,7 +1190,7 @@ static int glass_pill(int w, int h) {
 	SDL_Surface* sh = shadow_of(s, glass[victim].pad);
 	if (sh) ui_load_surface(sh, glass[victim].shadow, &glass[victim].sw, &glass[victim].sh, true);
 	if (!ui_load_surface(s, glass[victim].tex, &glass[victim].w, &glass[victim].h, true)) return -1;
-	glass[victim].w = w, glass[victim].h = h, glass[victim].used = SDL_GetTicks();
+	glass[victim].w = w, glass[victim].h = h, glass[victim].used = ui_clock_ms();
 	return victim;
 }
 
@@ -1311,7 +1311,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	float px = ui_px(scr);
 	GameEntry* g = &games[sel];
 	bool banner = !strcmp(cfg->sgdbLayout, "banner");
-	Uint32 now = SDL_GetTicks();
+	Uint32 now = ui_clock_ms();
 	float step = artLastTick ? SDL_min(1.f, (float) (now - artLastTick) / ART_FADE_MS) : 1.f;
 	artLastTick = now;
 	bool waiting = now - artSwitchAt < ART_WAIT_MS;
@@ -1401,7 +1401,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 		if (cfg->sgdbBounce) {
 			/* a slow, gentle bob (steamgriddb_bounce): a few pixels up and down
 			 * every 3.2 seconds, its shadow with it */
-			float t = (float) (SDL_GetTicks() % 3200) / 3200.f;
+			float t = (float) (ui_clock_ms() % 3200) / 3200.f;
 			a.y += (int) lroundf(px * 2.2f * sinf(t * 6.2831853f));
 		}
 		draw_shaded(scr, p, a, (int) (px * 1.5f), alpha_of(pass ? logoA : logoOldA));
@@ -1711,7 +1711,7 @@ static void tile_hero(const Config* cfg, Tile* tl, int i, int w, int h, int rad)
 			SDL_FreeSurface(s);
 			if (c) round_alpha(c, rad);
 			tl->heroState = c && ui_load_surface(c, tl->hero, &tl->heroW, &tl->heroH, true) ? 2 : 3;
-			tl->heroAt = SDL_GetTicks();
+			tl->heroAt = ui_clock_ms();
 		} else if (sgdb_failed(tl->heroPath, tl->heroReqW, 0)) {
 			tl->heroState = 3;
 		}
@@ -2083,7 +2083,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			int rad = ui_key_radius(t, (int) (px * 3)); /* (the key's own round corners) */
 			tile_hero(cfg, tl, i, hr.w, hr.h, SDL_max(1, rad));
 			if (tl->heroState == 2) {
-				float fade = SDL_min(1.f, (float) (SDL_GetTicks() - tl->heroAt) / ART_FADE_MS);
+				float fade = SDL_min(1.f, (float) (ui_clock_ms() - tl->heroAt) / ART_FADE_MS);
 				ui_image_alpha(scr, tl->hero, tl->heroW, tl->heroH, "stretch", &hr, alpha_of(fade * (on ? 1.f : 0.82f)));
 				SDL_Texture* const* lt = tl->sgState == 2 ? tl->sg : tl->logo;
 				int lw = tl->sgState == 2 ? tl->sgW : tl->w, lh = tl->sgState == 2 ? tl->sgH : tl->h;

@@ -477,6 +477,16 @@ static const struct {
 
 static const char* core_option(const char* key) {
 	if (!key) return NULL;
+	/* The tests' exact mode (RETRODS_SYNC=1, and the harness's
+	 * RETRODS_ENTROPY=none): bsnes fills the console's memory at power-on
+	 * from the system's random numbers, as a real console's is undefined,
+	 * so a boot from power-on differed from run to run (Super Metroid's
+	 * title, one run in six). None: the same memory every time. */
+	if (!strcmp(key, "bsnes_entropy")) {
+		static int fixed = -1;
+		if (fixed < 0) fixed = (getenv("RETRODS_SYNC") && atoi(getenv("RETRODS_SYNC"))) || getenv("RETRODS_ENTROPY") != NULL;
+		if (fixed) return "None";
+	}
 	for (size_t i = 0; i < sizeof(coreOptions) / sizeof(coreOptions[0]); ++i) {
 		if (!strcmp(coreOptions[i].key, key)) return coreOptions[i].value;
 	}

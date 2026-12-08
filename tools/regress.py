@@ -1,36 +1,59 @@
 #!/usr/bin/env python3
-"""RetroDS regression tests.
+"""RetroDS's scenario suite: one set of cases for every game.
 
-Runs the cases in tests/regress/*.json against the fixtures repository
-(kyannon/gba-ds-tests, private: ROMs, save states and approved screenshots)
-and reports which of the games' rules (docs/games/*.md) still hold.
+Each game's cases are data, in tests/regress/<game>.json. A case names the
+rules it checks (docs/games/<game>.md: SM-10, YI-23 ...), says in words
+what to expect, and is one of three kinds:
 
-    tools/regress.py                   run every case
-    tools/regress.py fire-emblem       one game's cases (or a case id, or a glob: 'fe-us-*')
-    tools/regress.py --update CASE...  approve the current pictures as the goldens
-    tools/regress.py --list            list the cases and the rules they check
-    tools/regress.py --changed [BASE]  only the games a change touches (since BASE: by
-                                       default where this branch left origin/dev, plus
-                                       uncommitted changes); shared code runs them all
-    tools/regress.py --uncovered       the rules in docs/games/ no case checks yet, and
-                                       the releases tested only on their logo
+  app      the real app without a screen at the Duo's two screen sizes
+           (tools/look.py), from a test state or a fresh boot, driven by an
+           input script; its pictures compared with approved ones (goldens),
+           its log and pictures with the case's checks
+  harness  a harness script (build/host/retrods-harness), what its output
+           must and must not say (as tools/ff6_cases.py's table)
+  check    one of tools/check_games.py's checks by name: the comparisons
+           with the games' own screens and the Python references
+
+    tools/regress.py                   every case (scripts/check-games.sh runs this)
+    tools/regress.py sm yi-*           one game's cases, case ids or globs
+    tools/regress.py --list            the cases and the rules they check
+    tools/regress.py --uncovered       the rules in docs/games/ no case checks
+    tools/regress.py --changed [BASE]  only the games a change touches (since BASE:
+                                       by default where this branch left
+                                       origin/retrods, plus uncommitted changes)
+    tools/regress.py --update CASE...  approve the cases' pictures as the goldens
+                                       (look at them first: build/regress/index.html)
     tools/regress.py --prune           delete goldens no case uses any more
 
-Options: --fixtures DIR (default $RETRODS_TESTS, else ../gba-ds-tests),
---bin build/host/retrods, --harness build/host/harness, --report DIR
-(default build/regress: index.html with each failure's pictures), -j N
-(default: the CPU count + 1), --shard I/N (the Ith of N even shares of
-the cases, for running on several machines), --json FILE (each case's results, for tools/romhack.py), --any-rom (run
-cases on fixture ROMs that aren't the tested dumps: tools/romhack.py's patched
-ROMs), --paced (at 60 frames a second, drawing
-every frame, as players run it; by default the app runs as fast as it
-can and draws only the frames a screenshot or a touch needs).
+Options: --data DIR (test states and saves: $RETRODS_DATA, else
+../test-data), --golden DIR (default DATA/golden), --report DIR (default
+build/regress: index.html with every case's pictures), -j N, --json FILE,
+--timeout S, --no-stamp, --fast (leave out the cases marked slow).
 
-Every run is deterministic: RETRODS_SYNC=1 makes map captures and logo
-extraction run inline, at the same frames each time, so goldens are
-compared exactly (a case can allow a tolerance). See docs/TESTING.md.
+States, saves and goldens are the games' data and live outside the repo.
+A game whose ROM isn't here is skipped, and said so; a case whose state is
+missing fails. Every run is deterministic (RETRODS_SYNC=1: logos, captures
+and Yoshi's Island's art are made at the same ticks each time), so goldens
+are compared exactly unless the case allows a tolerance.
+
+A full run that passes on a clean tree writes build/verified/<commit>
+(scripts/build-local.sh and install-duo.sh look for it). docs/TESTING.md
+has the case format.
 """
-import argparse, fnmatch, glob, html, json, os, re, shutil, subprocess, sys, tempfile, time, zipfile
+import argparse
+import fnmatch
+import glob
+import hashlib
+import html
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 try:
@@ -38,28 +61,57 @@ try:
 except ImportError:
     sys.exit("regress.py needs Pillow (pip install --break-system-packages pillow)")
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCREEN_W, SCREEN_H = 1024, 768  # each screen in the test window (RETRODS_WINDOW=1024x1536)
-SCREENS = {"game": 0, "second": 1}  # default layout: the game on top
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import games  # noqa: E402
+import look   # noqa: E402
+
+ROOT = games.REPO
+HARNESS = os.path.join(ROOT, "build", "host", "retrods-harness")
+HARNESS_ASAN = os.path.join(ROOT, "build", "host", "retrods-harness-asan")
+APP_ASAN = os.path.join(ROOT, "build", "asan", "retrods")
+CORE = os.path.join(ROOT, "build", "host", "bsnes_libretro.so")
+PSX_CORE = os.path.join(ROOT, "build", "host", "swanstation_libretro.so")
+SCREENS = {"top": ((look.WIN[0] - look.TOP[0]) // 2, 0, look.TOP[0], look.TOP[1]),
+           "bottom": ((look.WIN[0] - look.BOTTOM[0]) // 2, look.TOP[1], look.BOTTOM[0], look.BOTTOM[1])}
+SAN_ERR = re.compile(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*|ERROR: LeakSanitizer[^\n]*)")
 
 
-def load_cases(pattern_list):
+def load_cases(patterns=None):
     cases = []
     for path in sorted(glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))):
-        slug = os.path.splitext(os.path.basename(path))[0]
         spec = json.load(open(path))
+        tag = spec["game"]
         for c in spec["cases"]:
             c = dict(c)
-            c["slug"] = slug
-            c["game"] = spec["game"]
-            c["rulesFile"] = spec.get("rules")
+            c["game"] = tag
+            c["kind"] = "check" if "check" in c else "harness" if "harness" in c else "app"
             cases.append(c)
-    if not pattern_list:
+    ids = [c["id"] for c in cases]
+    dup = sorted({i for i in ids if ids.count(i) > 1})
+    if dup:
+        sys.exit("tests/regress: case ids used twice: %s" % " ".join(dup))
+    if not patterns:
         return cases
+    return [c for c in cases if any(p == c["game"] or fnmatch.fnmatch(c["id"], p) for p in patterns)]
+
+
+def by_hand():
+    """{rule: why}: rules a game's file lists as checked by hand or on the device only"""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))):
+        out.update(json.load(open(path)).get("by_hand", {}))
+    return out
+
+
+def rules_of(tag):
+    """[(id, title, retired)] from the game's page"""
+    doc = os.path.join(ROOT, "docs", "games", games.GAMES[tag][3])
     out = []
-    for c in cases:
-        if any(p == c["slug"] or fnmatch.fnmatch(c["id"], p) for p in pattern_list):
-            out.append(c)
+    for m in re.finditer(r"^\*\*([A-Z0-9]+-\d+)\.(.*)$", open(doc, encoding="utf-8").read(), re.M):
+        rest = m.group(2)
+        t = re.match(r"\s*([^*]*)\*\*(.*)", rest)
+        title, after = (t.group(1).strip().rstrip("."), t.group(2)) if t else ("", rest)
+        out.append((m.group(1), title, "retired" in after[:60].lower()))
     return out
 
 
@@ -69,7 +121,6 @@ def hexrgb(s):
 
 
 def pixels(img):
-    """The image's pixels (Pillow 12+ renamed getdata)."""
     return img.get_flattened_data() if hasattr(img, "get_flattened_data") else img.getdata()
 
 
@@ -77,414 +128,292 @@ def near(a, b, tol):
     return all(abs(x - y) <= tol for x, y in zip(a[:3], b[:3]))
 
 
-class Run:
-    """One case's run: its screenshots (each split into the two screens) and log."""
-
-    def __init__(self, case, workdir):
-        self.case = case
-        self.dir = workdir
-        self.shots = {}
-        self.log = ""
-        self.error = None
-        self.ra_states = None  # a "retroarch" case's stand-in state folder
-
-    def screen(self, shot, name):
-        img = self.shots[shot]
-        y = SCREENS[name] * SCREEN_H
-        return img.crop((0, y, SCREEN_W, y + SCREEN_H))
+def screen_of(window, name):
+    x, y, w, h = SCREENS[name]
+    return window.crop((x, y, x + w, y + h))
 
 
-_testedDumps = {}
-ANY_ROM = False  # --any-rom (tools/romhack.py: a patched ROM in the fixtures on purpose)
+def region(run, spec):
+    """a check's picture: {"shot": name, "screen": "top"|"bottom" (default the
+    window), "rect": [x0, y0, x1, y1] on it (default all)}"""
+    img = run["windows"][spec["shot"]]
+    if spec.get("screen"):
+        img = screen_of(img, spec["screen"])
+    if spec.get("rect"):
+        img = img.crop(tuple(spec["rect"]))
+    return img
 
-
-def dump_error(case, rom):
-    """An error if the fixture ROM isn't the dump its rules file's Dumps row
-    marks tested (a patched or other dump in the fixtures); None if it is, or
-    the rules have no Dumps row yet (tools/make_dumps.py writes them)."""
-    rules = case.get("rulesFile")
-    if not rules or ANY_ROM:
-        return None
-    if rules not in _testedDumps:
-        tested = None
-        for line in open(os.path.join(ROOT, rules), encoding="utf-8"):
-            if line.startswith("| Dumps |") or line.startswith("| Mods |"):
-                tested = tested if tested is not None else {}
-                for part in line.split(" · "):
-                    m = re.search(r"`([A-Z0-9]{4})`", part)
-                    if m:
-                        tested.setdefault(m.group(1), set()).update(re.findall(r"`([0-9a-f]{8})` \(tested\)", part))
-        _testedDumps[rules] = tested
-    tested = _testedDumps[rules]
-    if tested is None:
-        return None
-    with zipfile.ZipFile(rom) as z:
-        crcs = ["%08x" % i.CRC for i in z.infolist() if i.filename.lower().endswith(".gba")]
-    if crcs and crcs[0] in tested.get(case["rom"][:4], set()):  # (CODE+name: a mod, or another dump of it)
-        return None
-    return "fixture roms/%s.zip (CRC32 %s) isn't the tested dump in %s's Dumps row (a patched ROM? tools/make_dumps.py)" % (
-        case["rom"], crcs[0] if crcs else "?", rules)
-
-
-_releaseNames = None
-
-
-def release_name(code):
-    """The release's No-Intro name as RetroDS names its patches folder
-    (profile_release_name: the tested dump's, else the first official one's,
-    the title with its region and languages only), or None."""
-    global _releaseNames
-    if _releaseNames is None:
-        names = {}  # (built whole before it's shared: cases run on several threads)
-        text = open(os.path.join(ROOT, "src", "dumps_data.h"), encoding="utf-8").read()
-        for m in re.finditer(r'\{ "(\w{4})", 0x[0-9a-f]{8}, (true|false), false, "((?:[^"\\]|\\.)*)" \}', text):
-            c, tested, n = m.group(1), m.group(2) == "true", m.group(3)
-            if c not in names or (tested and not names[c][1]):
-                names[c] = (n, tested)
-        _releaseNames = names
-    if code not in _releaseNames:
-        return None
-    n = _releaseNames[code][0]
-    p = n.find("(")
-    if p < 0:
-        return n
-    e = n.index(")", p)
-    keep = e + 1
-    if n[e + 1:e + 3] == " (":
-        e2 = n.find(")", e + 2)
-        if e2 > e + 3 and re.fullmatch(r"[A-Za-z,]+", n[e + 3:e2]):
-            keep = e2 + 1
-    return n[:keep]
-
-
-def patches_on(case):
-    """A case's "patch_on": one file name or a list, in the order applied."""
-    on = case.get("patch_on") or []
-    return [on] if isinstance(on, str) else list(on)
-
-
-def run_app(case, args, workdir):
-    r = Run(case, workdir)
-    rom = os.path.join(args.fixtures, "roms", case["rom"] + ".zip")
-    if not os.path.exists(rom):
-        r.error = "missing ROM fixture roms/%s.zip" % case["rom"]
-        return r
-    r.error = dump_error(case, rom)
-    if r.error:
-        return r
-    statedir = os.path.join(workdir, "state")
-    os.makedirs(statedir)
-    # the ROM in a folder of the case's own: the game writes its battery save
-    # beside it, so nothing lands in the fixtures and every run starts clean
-    romdir = os.path.join(workdir, "rom")
-    os.makedirs(romdir)
-    os.symlink(rom, os.path.join(romdir, case["rom"] + ".zip"))
-    if case.get("patch"):  # a patch file beside the ROM (GEN-9), from the fixtures' patches/
-        pf = os.path.join(args.fixtures, "patches", case["patch"])
-        if not os.path.exists(pf):
-            r.error = "missing patch fixture patches/%s" % case["patch"]
-            return r
-        os.symlink(pf, os.path.join(romdir, case["rom"] + os.path.splitext(pf)[1]))
-    # patches in the game's own folder (GEN-9): "patch_folder" lists the
-    # fixtures' patches/ files put there, "patch_on" the one switched on (or
-    # a list: the ones on, in the order they're applied)
-    patchdir = os.path.join(workdir, "patches")
-    if case.get("patch_folder") or case.get("patch_on") or "patch_separate" in case:
-        name = release_name(case["rom"][:4])
-        if not name:
-            r.error = "no release name for %s (src/dumps_data.h)" % case["rom"][:4]
-            return r
-        folder = os.path.join(patchdir, name)
-        os.makedirs(folder, exist_ok=True)
-        for f in case.get("patch_folder", []) + patches_on(case):
-            pf = os.path.join(args.fixtures, "patches", f)
-            if not os.path.exists(pf):
-                r.error = "missing patch fixture patches/%s" % f
-                return r
-            if not os.path.exists(os.path.join(folder, f)):
-                os.symlink(pf, os.path.join(folder, f))
-        if case.get("patch_on") or "patch_separate" in case:
-            # ("patch_separate": false: the separate battery save and states switches off)
-            sep = 1 if case.get("patch_separate", True) else 0
-            with open(os.path.join(statedir, case["rom"] + ".patches"), "w") as f:
-                f.write("".join("on %s\n" % p for p in patches_on(case)) + "separate_save %d\nseparate_states %d\n" % (sep, sep))
-    # GEN-11: "logo_folder" {name there: fixture under logos/}, the folder
-    # given as --logo_folder (named as a scraper would, to test the lookup);
-    # "own_logo": a fixture under logos/, put as <asset_dir>/logos/CODE.<ext>
-    extra = []
-    if case.get("logo_folder"):
-        lf = os.path.join(workdir, "scraped")
-        os.makedirs(lf)
-        for name, f in case["logo_folder"].items():
-            src = os.path.join(args.fixtures, "logos", f)
-            if not os.path.exists(src):
-                r.error = "missing logo fixture logos/%s" % f
-                return r
-            os.symlink(src, os.path.join(lf, name))
-        extra.append("--logo_folder=" + lf)
-    if case.get("own_logo"):
-        src = os.path.join(args.fixtures, "logos", case["own_logo"])
-        if not os.path.exists(src):
-            r.error = "missing logo fixture logos/%s" % case["own_logo"]
-            return r
-        ad = os.path.join(workdir, "assets")
-        os.makedirs(os.path.join(ad, "logos"))
-        os.symlink(src, os.path.join(ad, "logos", case["rom"][:4] + os.path.splitext(src)[1]))
-        extra.append("--asset_dir=" + ad)
-    # GEN-13: "retroarch" {"cfg": retroarch.cfg's text ("{states}": its state
-    # folder; default: savestate_directory = that folder), "states": {a name in
-    # that folder ("mGBA/AWRE.state3"): a fixture under states/, the last one
-    # listed the newest}}: a stand-in RetroArch, slots shared with it
-    if "retroarch" in case:
-        ra = case["retroarch"]
-        sd = os.path.join(workdir, "retroarch", "states")
-        os.makedirs(sd)
-        cfgfile = os.path.join(workdir, "retroarch", "retroarch.cfg")
-        with open(cfgfile, "w") as f:
-            f.write(ra.get("cfg", 'savestate_directory = "{states}"\n').replace("{states}", sd))
-        names = list(ra.get("states", {}).items())
-        for i, (name, fx) in enumerate(names):
-            src = os.path.join(args.fixtures, "states", fx)
-            if not os.path.exists(src):
-                r.error = "missing state fixture states/%s" % fx
-                return r
-            dst = os.path.join(sd, name)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy(src, dst)  # (a copy: RetroDS may save over it)
-            # (in order, a minute apart, from noon UTC on Jan 1, 2020: slot
-            # labels show the same date on any machine, in any time zone)
-            t = 1577880000 + 60 * i
-            os.utime(dst, (t, t))
-        r.ra_states = sd
-        extra += ["--retroarch_cfg=" + cfgfile, "--state_folder=retroarch"]
-    if case.get("save"):
-        sav = os.path.join(args.fixtures, "saves", case["save"])
-        if not os.path.exists(sav):
-            r.error = "missing save fixture saves/%s" % case["save"]
-            return r
-        shutil.copy(sav, os.path.join(romdir, case["rom"] + ".sav"))
-    rom = os.path.join(romdir, case["rom"] + ".zip")
-    shots = case.get("shots", {"end": case.get("frames", 300)})
-    lines = []
-    for frame, keys in case.get("input", []):
-        if keys.startswith("LOAD:"):  # another state, from the fixtures' states/
-            st = os.path.join(args.fixtures, "states", keys[5:])
-            if not os.path.exists(st):
-                r.error = "missing state fixture states/%s" % keys[5:]
-                return r
-            keys = "LOAD:" + st
-        lines.append((frame, keys))
-    for name, frame in shots.items():
-        lines.append((frame, "SHOT:" + os.path.join(workdir, name + ".bmp")))
-    last = max(f for f, _ in lines) if lines else 1
-    lines.append((last + 1, "QUIT"))
-    lines.sort(key=lambda x: (x[0], x[1].startswith("SHOT")))
-    script = os.path.join(workdir, "input.txt")
-    with open(script, "w") as f:
-        for frame, what in lines:
-            f.write("%d %s\n" % (frame, what))
-    # (the start-up hint is timed in real seconds: off, so the pictures are exact;
-    # overlays off, so the goldens are the games' pictures alone: a case can turn them on)
-    cmd = [args.bin, "--state-dir=" + statedir, "--input-script=" + script, "--quick_bar_hint=0", "--overlays=off", "--patch_dir=" + patchdir] + extra
-    for k, v in case.get("config", {}).items():
-        cmd.append("--%s=%s" % (k, v))
-    if case.get("state"):
-        st = os.path.join(args.fixtures, "states", case["state"])
-        if not os.path.exists(st):
-            r.error = "missing state fixture states/%s" % case["state"]
-            return r
-        cmd.append("--load-state=" + st)
-    if case.get("kind") == "library":  # the game list, with the case's ROM in it
-        cmd.append("--rom_dir=" + romdir)
-    else:
-        cmd.append(rom)
-    # SDL's own software renderer, the same arithmetic on any machine: through
-    # OpenGL (Mesa's llvmpipe, where a machine has it) blended pictures (text,
-    # its shadow, a dimmed map) came out a shade apart from one CPU or Mesa to
-    # another, so goldens made on a session's container failed on GitHub's runners
-    env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy", SDL_RENDER_DRIVER="software",
-               RETRODS_WINDOW="%dx%d" % (SCREEN_W, SCREEN_H * 2), RETRODS_SYNC="1", RETRODS_DEBUG="1",
-               RETRODS_RTC_FIXED="1794934800",
-               # the cartridge clock above is 17:00 UTC; mGBA shows it in the machine's
-               # time zone, so a game that draws its clock (Boktai's, BT-8) read 12:00 on
-               # a session's container (New York) and 17:00 on GitHub's UTC runners: the
-               # zone is pinned (POSIX "EST5": five hours behind, no DST, no tzdata needed)
-               TZ="EST5")
-    if not args.paced:
-        # (as fast as it goes, drawing only the frames a screenshot or a
-        # touch needs: the same pictures, in under half the time)
-        env.update(RETRODS_NOPACE="1", RETRODS_DRAW_SHOTS_ONLY="1")
-    try:
-        p = subprocess.run(cmd, env=env, capture_output=True, text=True, errors="replace", timeout=args.timeout)
-        r.log = p.stdout + p.stderr
-    except subprocess.TimeoutExpired:
-        r.error = "timed out after %d s" % args.timeout
-        return r
-    for name in shots:
-        path = os.path.join(workdir, name + ".bmp")
-        if not os.path.exists(path):
-            tail = [l for l in r.log.strip().splitlines() if l.strip()][-2:]
-            r.error = "no screenshot %s (the app exited early, status %s%s)" % (
-                name, p.returncode, ": " + " / ".join(tail) if tail else "")
-            return r
-        r.shots[name] = Image.open(path).convert("RGB")
-    return r
-
-
-def run_logo(case, args, workdir):
-    """A logo case: extract the release's logo as the app does, keep it as shot 'logo'."""
-    r = Run(case, workdir)
-    rom = os.path.join(args.fixtures, "roms", case["rom"] + ".zip")
-    if not os.path.exists(rom):
-        r.error = "missing ROM fixture roms/%s.zip" % case["rom"]
-        return r
-    r.error = dump_error(case, rom)
-    if r.error:
-        return r
-    os.makedirs(os.path.join(workdir, "rom"))
-    os.symlink(rom, os.path.join(workdir, "rom", case["rom"] + ".zip"))
-    rom = os.path.join(workdir, "rom", case["rom"] + ".zip")
-    script = os.path.join(workdir, "logo.txt")
-    open(script, "w").write("logo logo\n")
-    p = subprocess.run([args.harness, rom, workdir, script], capture_output=True, text=True, errors="replace",
-                       timeout=args.timeout)
-    r.log = p.stdout + p.stderr
-    path = os.path.join(workdir, "logo.png")
-    if "logo: ok" not in r.log or not os.path.exists(path):
-        r.error = "logo extraction failed"
-        return r
-    r.shots["logo"] = Image.open(path).convert("RGBA")
-    return r
-
-
-# ------------------------------------------------------------------ checks
 
 def check(run, chk):
-    """True / False, and a description of what was seen."""
+    """(ok, what was seen)"""
     t = chk["type"]
+    log = run["log"]
     if t == "log":
-        ok = re.search(chk["match"], run.log, re.M) is not None
-        return ok, "log %s /%s/" % ("has" if ok else "lacks", chk["match"])
-    if t in ("file", "no_file"):  # a file in a "retroarch" case's state folder: there, starting with "starts"
-        path = os.path.join(run.ra_states or run.dir, chk["path"])
-        if t == "no_file":
-            return not os.path.exists(path), "%s %s" % (chk["path"], "is there" if os.path.exists(path) else "isn't there")
-        if not os.path.exists(path):
-            return False, "no %s" % chk["path"]
-        want = chk.get("starts", "").encode("latin-1")
-        with open(path, "rb") as f:
-            head = f.read(max(len(want), 8))
-        return head.startswith(want), "%s starts %r" % (chk["path"], head)
+        ok = re.search(chk["match"], log, re.M) is not None
+        return ok, "the log %s /%s/" % ("has" if ok else "lacks", chk["match"])
     if t == "no_log":
-        m = re.search(chk["match"], run.log, re.M)
-        return m is None, "log has %r" % m.group(0) if m else "log lacks /%s/" % chk["match"]
-    tol = chk.get("tol", 12)
+        m = re.search(chk["match"], log, re.M)
+        return m is None, "the log has %r" % m.group(0) if m else "the log lacks /%s/" % chk["match"]
+    tol = chk.get("tol", 0)
     if t in ("same", "differs"):
-        a, b = chk["a"], chk["b"]
-        ia = run.screen(a["shot"], a.get("screen", "second")).crop(tuple(a["rect"]))
-        ib = run.screen(b["shot"], b.get("screen", "second")).crop(tuple(b["rect"]))
+        ia, ib = region(run, chk["a"]), region(run, chk["b"])
         if ia.size != ib.size:
-            return False, "rects differ in size"
+            return False, "the two pictures differ in size (%s, %s)" % (ia.size, ib.size)
         diff = ImageChops.difference(ia, ib)
         changed = sum(1 for p in pixels(diff) if max(p) > tol) / (ia.size[0] * ia.size[1])
-        limit = chk.get("frac", 0.01)
+        limit = chk.get("frac", 0.0 if t == "same" else 0.001)
         if t == "same":
-            return changed <= limit, "%.2f%% of the pixels differ (allowed %.2f%%)" % (changed * 100, limit * 100)
-        return changed > limit, "%.2f%% of the pixels differ (need over %.2f%%)" % (changed * 100, limit * 100)
-    img = run.screen(chk["shot"], chk.get("screen", "second"))
+            return changed <= limit, "%.3f%% of the pixels differ (allowed %.3f%%)" % (changed * 100, limit * 100)
+        return changed > limit, "%.3f%% of the pixels differ (need over %.3f%%)" % (changed * 100, limit * 100)
+    img = region(run, chk)
     if t in ("pixels", "not_pixels"):
         hits, seen = 0, []
         for x, y, c in chk["probes"]:
             px = img.getpixel((x, y))
             hit = near(px, hexrgb(c), tol)
             hits += hit
-            seen.append("(%d,%d)=%02X%02X%02X%s" % (x, y, px[0], px[1], px[2], "" if hit else "≠" + c))
+            seen.append("(%d,%d)=%02X%02X%02X%s" % (x, y, px[0], px[1], px[2], "" if hit else " not " + c))
         need = chk.get("min", len(chk["probes"]))
         if t == "pixels":
-            return hits >= need, "%d/%d probes match (need %d): %s" % (hits, len(chk["probes"]), need, " ".join(seen))
-        return hits == 0, "%d/%d probes match (need 0): %s" % (hits, len(chk["probes"]), " ".join(seen))
+            return hits >= need, "%d of %d probes match (need %d): %s" % (hits, len(chk["probes"]), need, " ".join(seen))
+        return hits == 0, "%d of %d probes match (need none): %s" % (hits, len(chk["probes"]), " ".join(seen))
     if t in ("uniform", "not_uniform"):
-        x0, y0, x1, y1 = chk["rect"]
-        region = img.crop((x0, y0, x1, y1))
         want = hexrgb(chk["color"])
-        px = list(pixels(region))
+        px = list(pixels(img))
         frac = sum(1 for p in px if near(p, want, tol)) / max(1, len(px))
-        need = chk.get("frac", 0.99)
+        need = chk.get("frac", 1.0)
         if t == "uniform":
-            return frac >= need, "%.1f%% of %s is %s (need %.1f%%)" % (frac * 100, chk["rect"], chk["color"], need * 100)
-        return frac < need, "%.1f%% of %s is %s (need under %.1f%%)" % (frac * 100, chk["rect"], chk["color"], need * 100)
+            return frac >= need, "%.2f%% is %s (need %.2f%%)" % (frac * 100, chk["color"], need * 100)
+        return frac < need, "%.2f%% is %s (need under %.2f%%)" % (frac * 100, chk["color"], need * 100)
     return False, "unknown check type %s" % t
 
 
 def golden_path(args, case, shot):
-    return os.path.join(args.fixtures, "golden", case["slug"], case["id"], shot + ".png")
+    return os.path.join(args.golden, case["game"], case["id"], shot + ".png")
 
 
-# a failing case's log lines worth printing with it
-LOG_KEYS = ("renderer: ", "ROM: ", "patches: ", "patch ", "load state: ", "game list: ", "osd: ", "logo: ")
-
-
-def compare_golden(run, args, shot):
-    case = run.case
+def compare_golden(case, args, shot, have, workdir):
     path = golden_path(args, case, shot)
     if not os.path.exists(path):
-        return None, "no golden yet (approve with --update %s)" % case["id"]
-    want = Image.open(path).convert(run.shots[shot].mode)
-    have = run.shots[shot]
+        return None, "no golden yet (look at the picture, then --update %s)" % case["id"]
+    want = Image.open(path).convert("RGB")
     if want.size != have.size:
-        return False, "size %s, golden %s" % (have.size, want.size)
-    if case.get("golden_mask"):  # rects [x0, y0, x1, y1] left out (the app's version number...)
-        want, have = want.copy(), have.copy()
+        return False, "size %s, the golden's %s" % (have.size, want.size)
+    a, b = have, want
+    if case.get("golden_mask"):   # rects left out: [x0, y0, x1, y1] on the window's picture
+        a, b = a.copy(), b.copy()
         for box in case["golden_mask"]:
-            for im in (want, have):
-                im.paste((0,) * len(im.getbands()), tuple(box))
-    diff = ImageChops.difference(have, want)
+            for im in (a, b):
+                im.paste((0, 0, 0), tuple(box))
+    diff = ImageChops.difference(a, b)
     tol = case.get("golden_tol", 0)
     n = sum(1 for p in pixels(diff) if max(p) > tol)
     frac = n / (have.size[0] * have.size[1])
     limit = case.get("golden_frac", 0.0)
     where = ""
-    if n:  # (where they differ: what a log can say of a picture it can't show, as on GitHub)
+    if n:
         box = diff.convert("L").point(lambda v: 255 if v > tol else 0).getbbox()
-        if box: where = ", in x %d-%d, y %d-%d" % (box[0], box[2] - 1, box[1], box[3] - 1)
-    return frac <= limit, "%d pixels differ (%.3f%%, allowed %.3f%%%s)" % (n, frac * 100, limit * 100, where)
+        if box:
+            where = ", in x %d-%d, y %d-%d of the window" % (box[0], box[2] - 1, box[1], box[3] - 1)
+        if frac > limit:
+            look.held(want, 0.5).save(os.path.join(workdir, shot + ".golden.png"))
+            mark = diff.convert("L").point(lambda v: 255 if v > tol else 0).convert("RGB")
+            look.held(mark, 0.5).save(os.path.join(workdir, shot + ".diff.png"))
+    return frac <= limit, "%d pixels differ from the golden (%.4f%%, allowed %.4f%%%s)" % (n, frac * 100, limit * 100, where)
+
+
+def logo_cache():
+    """A folder of the games' logos and Yoshi's Island's glyph sheet as the
+    app made them, kept between runs (each takes seconds to make), under a
+    key of the sources and cores that make them: a change to those makes
+    them again."""
+    h = hashlib.sha1()
+    for f in ("src/logo.c", "src/yi.c", "src/game_yi.c", "src/sotn.c", "src/disc.c", "src/profiles.c", "src/emu.c"):
+        h.update(open(os.path.join(ROOT, f), "rb").read())
+    for core in (CORE, PSX_CORE):
+        if os.path.exists(core):
+            st = os.stat(core)
+            h.update(("%s %d %d" % (os.path.realpath(core), st.st_size, int(st.st_mtime))).encode())
+    d = os.path.join(ROOT, "build", "regress-cache", h.hexdigest()[:12])
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def soak_script(case, rng):
+    """seeded random taps (the second screen, wherever it is, and now and
+    then the game's), swipes and pad presses for a soak: the app's own
+    lines, a picture at the end"""
+    s = case["soak"]
+    ticks, lines, t = s.get("ticks", 3000), [], s.get("start", 30)
+    buttons = s.get("buttons", ["A", "B", "X", "Y", "L", "R", "UP", "DOWN", "LEFT", "RIGHT", "START", "SELECT"])
+    screens = s.get("screens", ["top", "top", "top", "bottom"])
+    while t < ticks:
+        r = rng.random()
+        if r < 0.45:
+            lines.append("%d TAP:%s:%.3f,%.3f" % (t, rng.choice(screens), rng.random(), rng.random()))
+            t += rng.randint(3, 40)
+        elif r < 0.55:
+            sc = rng.choice(screens)
+            lines.append("%d SWIPE:%s:%.3f,%.3f,%.3f,%.3f" % (t, sc, rng.random(), rng.random(), rng.random(), rng.random()))
+            t += rng.randint(8, 40)
+        else:
+            hold = rng.randint(1, 12)
+            lines.append("%d %s" % (t, rng.choice(buttons)))
+            lines.append("%d -" % (t + hold))
+            t += hold + rng.randint(1, 30)
+    lines.append("%d -" % ticks)
+    lines.append("%d SHOT:soak-end" % (ticks + 10))
+    return lines
+
+
+def run_app(case, args, workdir, res):
+    tag = case["game"]
+    script = list(case.get("script", []))
+    env, app = {"RETRODS_DEBUG": "1"}, None
+    if "soak" in case:
+        script += soak_script(case, random.Random(case["soak"].get("seed", 1)))
+        if os.path.exists(APP_ASAN):
+            app = APP_ASAN
+            env.update(ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="print_stacktrace=1",
+                       RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
+            res["notes"].append("with the sanitizers")
+        else:
+            res["notes"].append("NO sanitizers (make app-asan)")
+    env.update(case.get("env", {}))
+    state = case.get("state", "fresh")
+    if state != "fresh" and not games.state(tag, state):
+        res["error"] = "no state %s in %s%s" % (state, games.game_data(tag), " (%s)" % case["made_by"] if case.get("made_by") else "")
+        return
+    cache = logo_cache()
+    r = look.run(tag, state, "\n".join(script), out=workdir, settings=case.get("settings"), save=case.get("save"), raw=False,
+                 timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
+                 every_frame=case.get("every_frame", False))
+    res["log"] = r["log"]
+    if r["code"] != 0:
+        tail = [l for l in r["log"].strip().splitlines() if l.strip()][-2:]
+        res["error"] = "the app exited %s: %s" % (r["code"], " / ".join(tail))
+    san = SAN_ERR.search(r["log"])
+    if san:
+        res["error"] = (res["error"] + "; " if res["error"] else "") + san.group(1)
+    if r["missing"] and not res["error"]:
+        res["error"] = "no picture %s (the app stopped early)" % ", ".join(r["missing"])
+    if res["error"]:
+        return
+    for chk in case.get("checks", []):
+        try:
+            ok, what = check(r, chk)
+        except Exception as e:   # a bad check (a shot's name, a rect) is a failure, not a crash
+            ok, what = False, "the check couldn't run: %s" % e
+        res["checks"].append((chk.get("what", chk["type"]), ok, what))
+    shots = case.get("golden", [n for n in r["windows"] if n != "soak-end"])
+    for shot in shots:
+        if shot not in r["windows"]:
+            res["goldens"].append((shot, False, "no such picture in the run"))
+            continue
+        have = r["windows"][shot]
+        if args.update:
+            dst = golden_path(args, case, shot)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            have.save(dst)
+            res["goldens"].append((shot, True, "approved"))
+        else:
+            res["goldens"].append((shot,) + compare_golden(case, args, shot, have, workdir))
+
+
+def subst(s, case, workdir):
+    return s.replace("{data}", games.game_data(case["game"])).replace("{alldata}", games.data_dir()).replace("{out}", workdir).replace("{repo}", ROOT)
+
+
+def run_harness(case, args, workdir, res):
+    tag = case["game"]
+    rom = games.rom(tag)
+    lines = [subst(l, case, workdir) for l in case["harness"]]
+    for l in lines:
+        m = re.match(r"load (\S+)", l)
+        if m and not os.path.exists(m.group(1)):
+            res["error"] = "no state %s%s" % (m.group(1), " (%s)" % case["made_by"] if case.get("made_by") else "")
+            return
+    script = os.path.join(workdir, "harness.txt")
+    with open(script, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    asan = case.get("sanitize") and os.path.exists(HARNESS_ASAN)
+    if case.get("sanitize"):
+        res["notes"].append("with the sanitizers" if asan else "NO sanitizers (make tools-asan)")
+    core = PSX_CORE if games.GAMES[tag][5] == "psx" else CORE
+    env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")
+    if games.bios_dir():
+        env["RETRODS_BIOS_DIR"] = games.bios_dir()
+    if case.get("save"):
+        env["RETRODS_SAVE"] = case["save"] if os.path.exists(case["save"]) else os.path.join(games.game_data(tag), case["save"])
+    env.update({k: subst(v, case, workdir) for k, v in case.get("env", {}).items()})
+    try:
+        p = subprocess.run([HARNESS_ASAN if asan else HARNESS, core, rom, workdir, script], capture_output=True, text=True,
+                           errors="replace", env=env, timeout=case.get("timeout", args.timeout))
+    except subprocess.TimeoutExpired:
+        res["error"] = "timed out after %d s" % case.get("timeout", args.timeout)
+        return
+    res["log"] = p.stdout + p.stderr
+    san = SAN_ERR.search(res["log"])
+    if p.returncode != 0 or san:
+        res["error"] = "the harness exited %d%s" % (p.returncode, ": " + san.group(1) if san else "")
+        return
+    for e in case.get("expect_log", []):
+        ok = re.search(e, res["log"], re.M) is not None
+        res["checks"].append(("says /%s/" % e, ok, "shown" if ok else "not shown"))
+    for e in case.get("never_log", []):
+        m = re.search(e, res["log"], re.M)
+        res["checks"].append(("never says /%s/" % e, m is None, "shown: %r" % m.group(0) if m else "not shown"))
+
+
+def run_check(case, args, workdir, res):
+    """one of check_games.py's checks, in a process of its own: its report
+    lines are the case's checks"""
+    cmd = [sys.executable, os.path.join(ROOT, "tools", "check_games.py"), "--only", case["check"], "--out", workdir, "--data", games.data_dir()]
+    for tag, g in games.GAMES.items():
+        r = games.rom(tag)
+        if r:
+            cmd += [g[6], r]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=case.get("timeout", args.timeout))
+    except subprocess.TimeoutExpired:
+        res["error"] = "timed out after %d s" % case.get("timeout", args.timeout)
+        return
+    res["log"] = p.stdout + p.stderr
+    n = 0
+    for m in re.finditer(r"^(\S+)\s+(ok|FAIL)\s+(.*)$", p.stdout, re.M):
+        if m.group(1) != case["check"]:
+            continue
+        only = case.get("only")   # (a check that covers several things: the lines this case is about)
+        if only and not re.search(only, m.group(3)):
+            continue
+        n += 1
+        res["checks"].append((m.group(3)[:200], m.group(2) == "ok", "ok" if m.group(2) == "ok" else "FAILED"))
+    if not n:
+        res["error"] = "check_games.py %s reported nothing%s" % (case["check"], ": " + p.stdout.strip().splitlines()[-1] if p.stdout.strip() else "")
 
 
 def evaluate(case, args):
-    workdir = tempfile.mkdtemp(prefix=case["id"] + "-", dir=args.work)
+    workdir = os.path.join(args.work, case["id"])
+    os.makedirs(workdir, exist_ok=True)
     t0 = time.time()
-    run = run_logo(case, args, workdir) if case.get("kind") == "logo" else run_app(case, args, workdir)
-    res = {"case": case, "dir": workdir, "secs": 0, "checks": [], "goldens": [], "error": run.error}
-    if not run.error:
-        for chk in case.get("checks", []):
-            try:
-                ok, what = check(run, chk)
-            except Exception as e:  # a bad check (shot name, rect) is a failure, not a crash
-                ok, what = False, "check failed to run: %s" % e
-            res["checks"].append((chk.get("rule", "?"), chk.get("what", chk["type"]), ok, what))
-        for shot in case.get("golden", list(run.shots)):
-            if args.update:
-                dst = golden_path(args, case, shot)
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                run.shots[shot].save(dst)
-                res["goldens"].append((shot, True, "approved"))
-            else:
-                ok, what = compare_golden(run, args, shot)
-                res["goldens"].append((shot, ok, what))
-                if ok is False:
-                    want = Image.open(golden_path(args, case, shot)).convert(run.shots[shot].mode)
-                    run.shots[shot].save(os.path.join(workdir, shot + ".png"))
-                    want.save(os.path.join(workdir, shot + ".golden.png"))
-                    d = ImageChops.difference(run.shots[shot].convert("RGB"), want.convert("RGB"))
-                    d.point(lambda v: 255 if v else 0).save(os.path.join(workdir, shot + ".diff.png"))
-        for shot, img in run.shots.items():
-            p = os.path.join(workdir, shot + ".png")
-            if not os.path.exists(p):
-                img.save(p)
-    res["log"] = run.log
+    res = {"case": case, "dir": workdir, "checks": [], "goldens": [], "error": None, "log": "", "notes": [], "skipped": None}
+    tag = case["game"]
+    need = [t for t in case.get("needs", [tag])]
+    lacking = [t for t in need if not games.rom(t)]
+    if lacking:
+        res["skipped"] = "no %s ROM here" % ", ".join(lacking)
+    else:
+        try:
+            {"app": run_app, "harness": run_harness, "check": run_check}[case["kind"]](case, args, workdir, res)
+        except SystemExit as e:
+            res["error"] = str(e)
+        except Exception as e:
+            res["error"] = "could not run: %s" % e
     res["secs"] = time.time() - t0
-    res["ok"] = not res["error"] and all(c[2] for c in res["checks"]) and all(g[1] is not False for g in res["goldens"])
+    res["ok"] = not res["error"] and all(c[1] for c in res["checks"]) and all(g[1] is not False for g in res["goldens"])
     res["missing"] = any(g[1] is None for g in res["goldens"])
+    if args.verbose:
+        print("%s %-34s %5.1fs" % ("skip" if res["skipped"] else "ok  " if res["ok"] and not res["missing"] else "new " if res["ok"] else "FAIL", case["id"], res["secs"]), flush=True)
     return res
 
 
@@ -496,205 +425,190 @@ def write_report(results, outdir):
         cdir = os.path.join(outdir, c["id"])
         if os.path.exists(cdir):
             shutil.rmtree(cdir)
-        shutil.copytree(r["dir"], cdir, ignore=shutil.ignore_patterns("*.bmp", "state", "rom", "*.txt"))
-        open(os.path.join(cdir, "retrods.log"), "w").write(r.get("log", ""))
-        status = "pass" if r["ok"] else "FAIL"
+        if os.path.isdir(r["dir"]):
+            shutil.copytree(r["dir"], cdir, ignore=shutil.ignore_patterns("*.bmp", "*.state", "*.ram", "*.vram", "*.srm", "*.sfc", "cache"))
+        else:
+            os.makedirs(cdir)
+        with open(os.path.join(cdir, "log.txt"), "w") as f:
+            f.write(r.get("log", ""))
+        status = "skip" if r["skipped"] else "pass" if r["ok"] and not r["missing"] else "new" if r["ok"] else "FAIL"
         items = []
+        if r["skipped"]:
+            items.append("<li class=miss>skipped: %s</li>" % html.escape(r["skipped"]))
         if r["error"]:
             items.append("<li class=bad>%s</li>" % html.escape(r["error"]))
-        for rule, what, ok, seen in r["checks"]:
-            items.append("<li class=%s><b>%s</b> %s: %s</li>" % ("ok" if ok else "bad", html.escape(rule), html.escape(what), html.escape(seen)))
+        for what, ok, seen in r["checks"]:
+            items.append("<li class=%s>%s: %s</li>" % ("ok" if ok else "bad", html.escape(what), html.escape(seen)))
         pics = []
         for shot, ok, seen in r["goldens"]:
             cls = "ok" if ok else ("miss" if ok is None else "bad")
-            items.append("<li class=%s>golden <b>%s</b>: %s</li>" % (cls, html.escape(shot), html.escape(seen)))
-            for suffix in ("", ".golden", ".diff"):
-                f = shot + suffix + ".png"
-                if os.path.exists(os.path.join(cdir, f)):
-                    pics.append("<figure><img src='%s/%s'><figcaption>%s%s</figcaption></figure>" % (c["id"], f, shot, suffix))
-        rows.append("<section class=%s><h2>%s <small>%s · %s · %.1f s</small></h2><p>%s</p><ul>%s</ul>%s</section>" % (
-            status.lower(), html.escape(c["id"]), html.escape(c["game"]), status, r["secs"],
-            html.escape(c.get("desc", "")), "".join(items), "".join(pics)))
+            items.append("<li class=%s>picture <b>%s</b>: %s</li>" % (cls, html.escape(shot), html.escape(seen)))
+        for f in sorted(os.listdir(cdir)):
+            if f.endswith(".png"):
+                pics.append("<figure><a href='%s/%s'><img src='%s/%s'></a><figcaption>%s</figcaption></figure>" % (c["id"], f, c["id"], f, f[:-4]))
+        rows.append((status, "<section class=%s><h2>%s <small>%s · %s · %s · %.1f s%s</small></h2><p><b>Expect:</b> %s</p><ul>%s</ul>%s<p><a href='%s/log.txt'>log</a></p></section>" % (
+            status.lower(), html.escape(c["id"]), html.escape(games.GAMES[c["game"]][0]), " ".join(c.get("rules", [])), status, r["secs"],
+            " · " + html.escape(", ".join(r["notes"])) if r["notes"] else "", html.escape(c.get("expect", "")), "".join(items), "".join(pics), c["id"])))
+    order = {"FAIL": 0, "new": 1, "skip": 2, "pass": 3}
+    rows.sort(key=lambda x: order[x[0]])
     fails = sum(1 for r in results if not r["ok"])
-    page = """<!doctype html><meta charset=utf-8><title>RetroDS regression</title>
-<style>body{font:14px system-ui;margin:16px;background:#fff;color:#111}section{border-top:1px solid #ccc;padding:8px 0}
-.fail h2{color:#b00}.ok{color:#060}.bad{color:#b00}.miss{color:#a60}img{max-width:256px;image-rendering:pixelated;border:1px solid #ccc}
-figure{display:inline-block;margin:4px}small{font-weight:normal;color:#666}</style>
-<h1>RetroDS regression: %d of %d cases pass</h1>%s""" % (len(results) - fails, len(results), "".join(
-        sorted(rows, key=lambda s: not s.startswith("<section class=fail"))))
-    open(os.path.join(outdir, "index.html"), "w").write(page)
+    page = """<!doctype html><meta charset=utf-8><title>RetroDS scenario suite</title>
+<style>body{font:14px system-ui;margin:16px;background:#111;color:#ddd}section{border-top:1px solid #444;padding:8px 0}
+.fail h2{color:#f66}.new h2{color:#fb5}.ok{color:#7c7}.bad{color:#f66}.miss{color:#fb5}img{max-width:360px;border:1px solid #444}
+figure{display:inline-block;margin:4px;vertical-align:top}small{font-weight:normal;color:#999}a{color:#8bf}</style>
+<h1>RetroDS scenario suite: %d of %d cases pass</h1>%s""" % (len(results) - fails, len(results), "".join(r[1] for r in rows))
+    with open(os.path.join(outdir, "index.html"), "w") as f:
+        f.write(page)
+
+
+def git(*a):
+    return subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True).stdout.strip()
+
+
+def write_stamp(results, scope, secs):
+    """build/verified/<commit>: this commit's passing run (A8: the build and
+    install scripts look for it). Only for a clean tree: a dirty one isn't a commit."""
+    dirty = git("status", "--porcelain")
+    head = git("rev-parse", "HEAD")
+    if dirty:
+        return "no stamp: the tree has uncommitted changes (commit, then run again)"
+    d = os.path.join(ROOT, "build", "verified")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, head), "w") as f:
+        json.dump({"commit": head, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "scope": scope, "seconds": round(secs, 1),
+                   "cases": [r["case"]["id"] for r in results if not r["skipped"]],
+                   "skipped": {r["case"]["id"]: r["skipped"] for r in results if r["skipped"]}}, f, indent=1)
+    return "stamp: build/verified/%s (%s)" % (head[:10], scope)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("only", nargs="*", help="game slugs, case ids or globs")
-    ap.add_argument("--fixtures", default=os.environ.get("RETRODS_TESTS", os.path.join(os.path.dirname(ROOT), "gba-ds-tests")))
-    ap.add_argument("--bin", default=os.path.join(ROOT, "build", "host", "retrods"))
-    ap.add_argument("--harness", default=os.path.join(ROOT, "build", "host", "harness"))
+    ap.add_argument("only", nargs="*", help="games' tags, case ids or globs")
+    ap.add_argument("--data", default=None)
+    ap.add_argument("--golden", default=None)
     ap.add_argument("--report", default=os.path.join(ROOT, "build", "regress"))
     ap.add_argument("--update", action="store_true", help="save the current pictures as the goldens")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--uncovered", action="store_true")
-    ap.add_argument("--prune", action="store_true", help="delete goldens no case uses")
-    ap.add_argument("-j", type=int, default=(os.cpu_count() or 2) + 1)
-    ap.add_argument("--paced", action="store_true",
-                    help="run the app as players do: at 60 frames a second, drawing every frame")
-    ap.add_argument("--timeout", type=int, default=300)
-    ap.add_argument("--changed", nargs="?", const="auto", metavar="BASE",
-                    help="only the games changed since BASE (default: where this branch left origin/dev)")
-    ap.add_argument("--shard", metavar="I/N", help="run the Ith of N shares of the cases (1-based)")
-    ap.add_argument("--fixture-paths", action="store_true",
-                    help="list the fixture files the selected cases need (for a sparse checkout) and stop")
-    ap.add_argument("--games-json", metavar="FILE", help="with --changed: write the games picked (or \"all\") as JSON and stop")
-    ap.add_argument("--json", metavar="FILE", help="also write each case's results as JSON (tools/romhack.py reads it)")
-    ap.add_argument("--any-rom", action="store_true",
-                    help="run cases whose fixture ROM isn't the tested dump (tools/romhack.py's patched ROMs)")
+    ap.add_argument("--prune", action="store_true")
+    ap.add_argument("--changed", nargs="?", const="auto", metavar="BASE")
+    ap.add_argument("--fast", action="store_true", help="leave out the cases marked slow")
+    ap.add_argument("-j", type=int, default=max(2, (os.cpu_count() or 2) - 2))
+    ap.add_argument("--timeout", type=int, default=600)
+    ap.add_argument("--json", metavar="FILE")
+    ap.add_argument("--no-stamp", action="store_true")
+    ap.add_argument("-v", "--verbose", action="store_true", help="print each case as it ends")
     args = ap.parse_args()
-    global ANY_ROM
-    ANY_ROM = args.any_rom
-    args.fixtures = os.path.abspath(args.fixtures)  # (cases run in their own folders)
+    if args.data:
+        os.environ["RETRODS_DATA"] = os.path.abspath(args.data)
+    args.golden = os.path.abspath(args.golden or os.path.join(games.data_dir(), "golden"))
+    scope = "full"
     if args.changed:
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import regress_changed
-        slugs, reasons, base = regress_changed.select(None if args.changed == "auto" else args.changed)
+        tags, reasons, base = regress_changed.select(None if args.changed == "auto" else args.changed)
         print("changed since %s:" % base[:10])
         for r in reasons:
             print("  " + r)
-        picked = "all" if slugs is None else slugs
-        print("games: %s\n" % ("all (shared code changed)" if slugs is None else " ".join(slugs) or "none"))
-        if args.games_json:
-            json.dump(picked, open(args.games_json, "w"))
-            return
-        if slugs is not None:
-            if not slugs:
-                print("Nothing to run: no change affects a game.")
-                return
-            args.only = (args.only or []) + slugs
+        print("games: %s\n" % ("all (shared code changed)" if tags is None else " ".join(tags) or "none"))
+        if tags is not None:
+            if not tags:
+                print("Nothing to run: no change touches a game.")
+                tags = ["-"]
+            args.only = (args.only or []) + tags
+            scope = "changed since %s: %s" % (base[:10], " ".join(tags))
+    elif args.only:
+        scope = "partial: " + " ".join(args.only)
+    if args.fast:
+        scope = ("full" if scope == "full" else scope) + ", without the slow cases"
     cases = load_cases(args.only)
-    if args.shard:
-        i, n = (int(v) for v in args.shard.split("/"))
-        # (dealt round-robin by game then case, so each share gets a mix of slow and quick games)
-        cases = sorted(cases, key=lambda c: (c["slug"], c["id"]))[i - 1::n]
-        if not cases:
-            print("Nothing in share %d of %d." % (i, n))
-            return
+    if args.fast:
+        cases = [c for c in cases if not c.get("slow")]
     if args.prune:
         want = set()
-        for c in load_cases([]):
-            shots = ["logo"] if c.get("kind") == "logo" else c.get("golden", list(c.get("shots", {"end": 0})))
-            want |= {golden_path(args, c, s) for s in shots}
-        gone = [f for f in glob.glob(os.path.join(args.fixtures, "golden", "*", "*", "*.png")) if f not in want]
-        for f in gone:
-            os.remove(f)
-            print("removed", os.path.relpath(f, args.fixtures))
-        for d in glob.glob(os.path.join(args.fixtures, "golden", "*", "*")):
-            if os.path.isdir(d) and not os.listdir(d):
-                os.rmdir(d)
-        print("%d unused goldens removed" % len(gone))
-        return
+        for c in load_cases():
+            want.add(os.path.join(args.golden, c["game"], c["id"]))
+        gone = [d for d in glob.glob(os.path.join(args.golden, "*", "*")) if os.path.isdir(d) and d not in want]
+        for d in gone:
+            shutil.rmtree(d)
+            print("removed", os.path.relpath(d, args.golden))
+        print("%d unused goldens' folders removed" % len(gone))
+        return 0
     if args.uncovered:
+        allc, hand, n = load_cases(), by_hand(), 0
         covered = set()
-        for c in load_cases([]):
-            covered |= set(c.get("rules", [])) | {ch.get("rule") for ch in c.get("checks", [])}
-        n, hand = 0, []
-        for doc in sorted(glob.glob(os.path.join(ROOT, "docs", "games", "*.md"))):
-            for m in re.finditer(r"^\*\*([A-Z0-9]+-\d+)\. ([^*]+)\*\*(.*)$", open(doc).read(), re.M):
-                if "retired" in m.group(3)[:40].lower():
+        for c in allc:
+            covered |= set(c.get("rules", []))
+        handed = []
+        for tag, g in games.GAMES.items():
+            for rid, title, retired in rules_of(tag):
+                if retired:
                     continue
-                by = re.search(r"\*By hand: ([^*]+)\*", m.group(3))
-                if by:
-                    hand.append((m.group(1), m.group(2).rstrip("."), by.group(1)))
-                elif m.group(1) not in covered:
-                    print("%-8s %-28s %s" % (m.group(1), m.group(2).rstrip("."), os.path.basename(doc)))
-                    n += 1
+                if rid in covered:
+                    continue
+                if rid in hand:
+                    handed.append((rid, title, hand[rid]))
+                    continue
+                print("%-9s %-44s %s" % (rid, title[:44], g[3]))
+                n += 1
         print("%d rules without a case" % n)
-        # releases whose only case is their logo: everything else they show is
-        # assumed to work as another release's does
-        thin = []
-        for doc in sorted(glob.glob(os.path.join(ROOT, "docs", "games", "*.md"))):
-            slug = os.path.basename(doc)[:-3]
-            row = next((l for l in open(doc) if l.startswith("| Releases")), "")
-            mine = [c for c in load_cases([]) if c["slug"] == slug]
-            for code in re.findall(r"`([A-Z0-9]{4})`", row):
-                cs = [c for c in mine if c.get("rom") == code]
-                if not cs:
-                    thin.append((code, slug, "no case at all"))
-                elif all(c.get("kind") == "logo" for c in cs):
-                    thin.append((code, slug, "only its logo"))
-        if thin:
-            print("\nReleases tested only on their logo (or not at all):")
-            for code, slug, what in thin:
-                print("%-6s %-36s %s" % (code, slug, what))
-        if hand:
-            print("\nChecked by hand (before a release):")
-            for rid, name, why in hand:
-                print("%-8s %-28s %s" % (rid, name, why))
-        return
-    if not cases:
-        sys.exit("no cases match %s" % " ".join(args.only))
-    if args.fixture_paths:
-        need = set()
-        for c in cases:
-            need.add("roms/%s.zip" % c["rom"])
-            need.add("golden/%s/%s/" % (c["slug"], c["id"]))
-            if c.get("state"):
-                need.add("states/" + c["state"])
-            if c.get("save"):
-                need.add("saves/" + c["save"])
-            for f in ([c["patch"]] if c.get("patch") else []) + c.get("patch_folder", []) + patches_on(c):
-                need.add("patches/" + f)
-            for f in list(c.get("logo_folder", {}).values()) + ([c["own_logo"]] if c.get("own_logo") else []):
-                need.add("logos/" + f)
-            for _, keys in c.get("input", []):
-                if keys.startswith("LOAD:"):
-                    need.add("states/" + keys[5:])
-            for fx in c.get("retroarch", {}).get("states", {}).values():  # (GEN-13's stand-in RetroArch folder)
-                need.add("states/" + fx)
-        print("\n".join(sorted(need)))
-        return
+        if handed:
+            print("\nChecked by hand or on the device only (tests/regress/*.json, by_hand):")
+            for rid, title, why in handed:
+                print("%-9s %-44s %s" % (rid, title[:44], why))
+        fresh = [tag for tag in games.GAMES if not any(c["game"] == tag and c.get("fresh_boot") for c in allc)]
+        if fresh:
+            print("\nGames without a fresh-boot case: %s" % " ".join(fresh))
+        return 0
     if args.list:
         for c in cases:
-            rules = sorted({ch.get("rule", "?") for ch in c.get("checks", [])} | set(c.get("rules", [])))
-            print("%-36s %-5s %s  [%s]" % (c["id"], c["rom"], c.get("desc", ""), " ".join(rules)))
-        return
+            print("%-34s %-8s %-7s %s  [%s]" % (c["id"], c["game"], c["kind"], c.get("expect", "")[:70], " ".join(c.get("rules", []))))
+        print("%d cases" % len(cases))
+        return 0
+    if not cases:
+        if args.changed:
+            return 0
+        sys.exit("no cases match %s" % " ".join(args.only))
     if args.update and not args.only:
-        sys.exit("--update needs the cases to approve (a game, case ids or a glob)")
-    for need in ((args.bin, "make"), (args.harness, "make tools")):
-        if not os.path.exists(need[0]):
-            sys.exit("%s not found: run %s" % need)
-    if not os.path.isdir(os.path.join(args.fixtures, "roms")):
-        sys.exit("fixtures not found at %s (clone kyannon/gba-ds-tests there, or pass --fixtures / set RETRODS_TESTS)" % args.fixtures)
+        sys.exit("--update needs the cases to approve (a game, case ids or a glob), after looking at their pictures")
+    for need, how in ((look.APP, "make"), (HARNESS, "make tools")):
+        if not os.path.exists(need):
+            sys.exit("%s not found: run %s (scripts/setup-host.sh once)" % (need, how))
     args.work = tempfile.mkdtemp(prefix="retrods-regress-")
+    t0 = time.time()
     with ThreadPoolExecutor(max_workers=args.j) as pool:
         results = list(pool.map(lambda c: evaluate(c, args), cases))
+    secs = time.time() - t0
     write_report(results, args.report)
     if args.json:
-        json.dump([{"id": r["case"]["id"], "rom": r["case"]["rom"], "rules": r["case"].get("rules", []), "ok": r["ok"],
-                    "error": r["error"], "checks": [{"rule": a, "what": b, "ok": c, "seen": d} for a, b, c, d in r["checks"]],
-                    "goldens": [{"shot": a, "ok": b, "seen": c} for a, b, c in r["goldens"]]} for r in results],
-                  open(args.json, "w"), indent=1)
+        json.dump([{"id": r["case"]["id"], "game": r["case"]["game"], "rules": r["case"].get("rules", []), "ok": r["ok"], "skipped": r["skipped"],
+                    "error": r["error"], "secs": round(r["secs"], 1), "checks": [{"what": a, "ok": b, "seen": c} for a, b, c in r["checks"]],
+                    "goldens": [{"shot": a, "ok": b, "seen": c} for a, b, c in r["goldens"]]} for r in results], open(args.json, "w"), indent=1)
     fails = [r for r in results if not r["ok"]]
+    new = [r for r in results if r["ok"] and r["missing"]]
+    skipped = [r for r in results if r["skipped"]]
     for r in results:
         c = r["case"]
-        mark = "ok  " if r["ok"] else "FAIL"
-        print("%s %-36s %5.1fs" % (mark, c["id"], r["secs"]))
+        mark = "skip" if r["skipped"] else "ok  " if r["ok"] and not r["missing"] else "new " if r["ok"] else "FAIL"
+        print("%s %-34s %5.1fs  %s%s" % (mark, c["id"], r["secs"], " ".join(c.get("rules", [])), "  (" + ", ".join(r["notes"]) + ")" if r["notes"] else ""))
+        if r["skipped"]:
+            print("       %s" % r["skipped"])
         if r["error"]:
             print("       %s" % r["error"])
-        for rule, what, ok, seen in r["checks"]:
+        for what, ok, seen in r["checks"]:
             if not ok:
-                print("       %s %s: %s" % (rule, what, seen))
+                print("       %s: %s" % (what, seen))
         for shot, ok, seen in r["goldens"]:
             if ok is not True:
-                print("       golden %s: %s" % (shot, seen))
-        if not r["ok"]:  # (what the app said of the ROM, its patches and the state: GitHub's runs keep only this output)
-            for line in (r.get("log") or "").splitlines():
-                if line.startswith(LOG_KEYS):
-                    print("       log: %s" % line[:240])
+                print("       picture %s: %s" % (shot, seen))
     shutil.rmtree(args.work, ignore_errors=True)
-    print("\n%d of %d cases pass%s. Report: %s" % (len(results) - len(fails), len(results),
-          " (goldens approved)" if args.update else "", os.path.join(args.report, "index.html")))
-    sys.exit(1 if fails else 0)
+    print("\n%d of %d cases pass%s%s%s in %.0f s (host). Report: %s" % (
+        len(results) - len(fails), len(results), " (goldens approved)" if args.update else "",
+        ", %d with pictures not approved yet" % len(new) if new else "", ", %d skipped" % len(skipped) if skipped else "",
+        secs, os.path.join(args.report, "index.html")))
+    if not fails and not new and not args.update and not args.no_stamp:
+        print(write_stamp(results, scope, secs))
+    return 1 if fails or new else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

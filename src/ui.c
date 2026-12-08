@@ -91,6 +91,7 @@ static uint64_t osdUntil, osdSince;
 
 typedef struct {
 	long tick;
+	long ran; /* the tick it ran at (the UNTILs before it make that later) */
 	uint32_t btns;
 	char action[160];
 } ScriptLine;
@@ -111,6 +112,18 @@ static char pendingLoad[160]; /* LOAD:file in an input script (regression tests)
 static bool textOn;
 static char textBuf[256];
 static int textDone; /* 1 Enter, -1 Escape */
+
+/* UNTIL:ADDR=VAL,ADDR=VAL...[,max=N] holds the script (the buttons as they
+ * are) until the game's memory has those bytes (addresses as the CPU sees
+ * them, hex; up to N ticks, 3000 if not given), then goes on, every later
+ * line's tick that much later: a fresh boot's "press START until the game
+ * is playing" without counting frames. With press=BUTTONS[,every=N] those
+ * buttons are pressed for 4 ticks of every N (40) while it waits. PEEK:ADDR,N writes N bytes to the
+ * log. Both read through the play session's reader (ui_script_reader). */
+static bool (*scriptRead)(uint32_t addr, uint8_t* out, int n);
+static long scriptShift;      /* ticks the UNTILs so far have taken */
+static long untilSince = -1;  /* the tick the UNTIL being waited on began */
+void ui_script_reader(bool (*fn)(uint32_t addr, uint8_t* out, int n)) { scriptRead = fn; }
 
 static void script_joy(const char* a);
 static void script_virtual_pad(void);
@@ -145,7 +158,7 @@ void ui_load_script(const char* path) {
 		s->tick = t;
 		s->btns = 0;
 		s->action[0] = 0;
-		if (!strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
+		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
 		    !strncmp(what, "JOY", 3)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
@@ -156,12 +169,14 @@ void ui_load_script(const char* path) {
 	script_virtual_pad();
 }
 
-/* RETRODS_DRAW_SHOTS_ONLY (tools/regress.py): nothing needs drawing this
- * frame, as an input script runs with no screenshot due and no touch,
- * swipe, load or joystick line within 30 ticks (the quick bar's layout and
- * hit areas are worked out as it's drawn). The game, map and HUD
- * pictures are still made every frame; only the screens aren't put
- * together. */
+/* RETRODS_DRAW_SHOTS_ONLY (tools/look.py, tools/regress.py): nothing needs
+ * drawing this frame, as an input script runs. The second screens' slides
+ * and glides advance as they're drawn, so what a picture shows depends on
+ * the frames drawn before it: drawn are the 120 ticks leading into each
+ * screenshot, and from 30 ticks before each button, touch or load line to
+ * 90 after it. The long waits between (a boot's UNTIL) aren't. The game,
+ * map and HUD pictures are still made every frame; only the screens aren't
+ * put together. */
 bool ui_scripted(void) { return scriptLen > 0; }
 
 bool ui_script_quiet(void) {
@@ -169,9 +184,17 @@ bool ui_script_quiet(void) {
 	if (on < 0) on = getenv("RETRODS_DRAW_SHOTS_ONLY") != NULL;
 	if (!on || !scriptLen || pendingShot[0] || swipeStep >= 0 || scriptTapUp >= 0) return false;
 	for (int i = 0; i < scriptLen; ++i) {
-		if (!script[i].action[0] || !strncmp(script[i].action, "SHOT:", 5) || !strcmp(script[i].action, "QUIT")) continue;
-		long d = script[i].tick - (long) ticks;
-		if (d > -30 && d < 30) return false;
+		const char* a = script[i].action;
+		if (!strcmp(a, "QUIT") || !strncmp(a, "PEEK:", 5) || !strncmp(a, "UNTIL:", 6)) continue;
+		/* (a line already run: when it ran; one to come: when it's due
+		 * now, and while an UNTIL waits nothing after it is due yet) */
+		if (i >= scriptPos && untilSince >= 0) continue;
+		long d = (i < scriptPos ? script[i].ran : script[i].tick + scriptShift) - (long) ticks;
+		if (!strncmp(a, "SHOT:", 5)) {
+			if (d >= 0 && d <= 120) return false;
+		} else if (d > -90 && d < 30) {
+			return false;
+		}
 	}
 	return true;
 }
@@ -215,10 +238,68 @@ static void push_finger(Uint32 type, float x, float y) {
 	SDL_PushEvent(&ev);
 }
 
+/* an UNTIL line's conditions: 1 met, 0 not yet, -1 can't be read */
+static int until_met(const char* a, long* max, uint32_t* press, long* every) {
+	char buf[160];
+	snprintf(buf, sizeof(buf), "%s", a);
+	int met = 1;
+	char* save = NULL;
+	for (char* t = strtok_r(buf, ",", &save); t; t = strtok_r(NULL, ",", &save)) {
+		unsigned addr = 0, val = 0;
+		if (!strncmp(t, "max=", 4)) {
+			*max = atol(t + 4);
+		} else if (!strncmp(t, "press=", 6)) {
+			*press = parse_btns(t + 6);
+		} else if (!strncmp(t, "every=", 6)) {
+			*every = SDL_max(8, atol(t + 6));
+		} else if (sscanf(t, "%x=%x", &addr, &val) == 2) {
+			uint8_t b = 0;
+			if (!scriptRead || !scriptRead(addr, &b, 1)) return -1;
+			if (b != (uint8_t) val) met = 0;
+		}
+	}
+	return met;
+}
+
 static void run_script(void) {
-	while (scriptPos < scriptLen && script[scriptPos].tick <= (long) ticks) {
-		ScriptLine* s = &script[scriptPos++];
-		if (!strncmp(s->action, "TAP:", 4)) {
+	while (scriptPos < scriptLen && script[scriptPos].tick + scriptShift <= (long) ticks) {
+		ScriptLine* s = &script[scriptPos];
+		if (!strncmp(s->action, "UNTIL:", 6)) {
+			long max = 3000, every = 40;
+			uint32_t press = 0;
+			int met = until_met(s->action + 6, &max, &press, &every);
+			if (untilSince < 0) untilSince = (long) ticks;
+			long waited = (long) ticks - untilSince;
+			if (met == 0 && waited < max) {
+				++scriptShift; /* (this line again next tick, the rest a tick later) */
+				/* press=: those buttons for 4 ticks of every `every` meanwhile */
+				if (press) scriptBtns = waited % every >= every - 4 ? press : 0;
+				break;
+			}
+			if (press) scriptBtns = 0;
+			if (met == 1) fprintf(stderr, "script: %s after %ld ticks\n", s->action, waited);
+			else fprintf(stderr, "script: %s NOT MET after %ld ticks%s\n", s->action, waited, met < 0 ? " (no game to read)" : "");
+			untilSince = -1;
+			s->ran = (long) ticks;
+			++scriptPos;
+			continue;
+		}
+		s->ran = (long) ticks;
+		++scriptPos;
+		if (!strncmp(s->action, "PEEK:", 5)) {
+			unsigned addr = 0;
+			int n = 1;
+			uint8_t b[32];
+			sscanf(s->action + 5, "%x,%d", &addr, &n);
+			n = SDL_clamp(n, 1, 32);
+			if (scriptRead && scriptRead(addr, b, n)) {
+				fprintf(stderr, "script: peek %06X:", addr);
+				for (int i = 0; i < n; ++i) fprintf(stderr, " %02X", b[i]);
+				fputc('\n', stderr);
+			} else {
+				fprintf(stderr, "script: peek %06X: no game to read\n", addr);
+			}
+		} else if (!strncmp(s->action, "TAP:", 4)) {
 			const char* a = s->action + 4;
 			tapScreen = script_screen(&a);
 			sscanf(a, "%f,%f", &tapX, &tapY);
@@ -861,6 +942,24 @@ static void sway_span(void) {
 	char cmd[256];
 	snprintf(cmd, sizeof(cmd), "swaymsg '[pid=%d] fullscreen enable global' >/dev/null 2>&1", (int) getpid());
 	if (system(cmd) != 0) fprintf(stderr, "note: swaymsg global fullscreen failed\n");
+}
+
+/* The clock animations and timed things run on: SDL's, or, in the tests'
+ * exact mode (RETRODS_SYNC=1), one that goes on exactly a game frame each
+ * tick, so a slide, a glide or a blink is at the same place at the same
+ * tick on every run, however fast the machine runs it. */
+static bool clock_sync(void) {
+	static int sync = -1;
+	if (sync < 0) sync = getenv("RETRODS_SYNC") && atoi(getenv("RETRODS_SYNC"));
+	return sync;
+}
+Uint64 ui_clock(void) {
+	if (!clock_sync()) return SDL_GetPerformanceCounter();
+	return (Uint64) ((double) ticks * (double) SDL_GetPerformanceFrequency() / 60.0988);
+}
+Uint32 ui_clock_ms(void) {
+	if (!clock_sync()) return SDL_GetTicks();
+	return (Uint32) ((double) ticks * 1000.0 / 60.0988);
 }
 
 void ui_tick(void) {
@@ -3463,7 +3562,7 @@ void ui_key(int screen, SDL_Rect r, int radius, int state) {
 		/* a soft glow round the selected one, slowly breathing (amber: asking first) */
 		int g = SDL_clamp(r.h / 4, 8, 40);
 		SDL_Texture* const* gt = key_glow(r.w, r.h, rad, g, state == KEY_WARN ? UI_WARN : ui_accent_color(AC_SEL_RING));
-		float t = (float) (SDL_GetTicks() % 2400) / 2400.f;
+		float t = (float) (ui_clock_ms() % 2400) / 2400.f;
 		float pulse = 0.55f + 0.45f * (0.5f + 0.5f * sinf(t * 6.2831853f));
 		SDL_Rect gr = { r.x - g, r.y - g, r.w + g * 2, r.h + g * 2 };
 		if (gt) ui_image_alpha(screen, gt, gr.w, gr.h, "stretch", &gr, (Uint8) (255 * pulse));
