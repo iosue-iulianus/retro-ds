@@ -763,6 +763,7 @@ void ff6_battle_view(Emu* e, Ff6BattleView* v) {
 		}
 		if (m->shown == FF6_MENU_ESPER && v->listEsper) v->listCursor = FF6_ESPER, v->listCursorLine = 0;
 		else if (m->shown != FF6_MENU_ESPER && at < d->rows) v->listCursor = at, v->listCursorLine = (v->listEsper ? 1 : 0) + at / d->cols;
+		v->listLast = last;
 		if (v->listCursor >= 0 && v->listCursor != FF6_ESPER && v->listCursor > last) last = v->listCursor;
 		int rows = last < 0 ? 1 : last / d->cols + 1; /* (whole rows, at least one) */
 		v->nList = rows * d->cols;
@@ -1972,7 +1973,19 @@ uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys) {
 		}
 		return 0; /* (the player's own buttons wait meanwhile) */
 	}
-	if (!ff6_play_busy(p)) return keys;
+	if (!ff6_play_busy(p)) {
+		/* FF6-2's exception (the owner, Dec 9, 2026): the Item list, and
+		 * Throw's, end at their last item for the D-pad too. The game's own
+		 * list has 255 places and its cursor runs on through the empty ones;
+		 * Down isn't passed on once its cursor is on the last line that
+		 * holds something (in the list's own state and in the game's
+		 * scrolling state, where a held Down keeps it going) */
+		const Ff6BattleView* v = &p->view;
+		if ((keys & K_DOWN) && bat->open && !bat->closing && (bat->shown == FF6_MENU_ITEM || bat->shown == FF6_MENU_THROW) && v->listCols > 0 && v->listCursor >= 0 &&
+		    v->listCursor != FF6_ESPER && v->listCursor / v->listCols >= (v->listLast < 0 ? 0 : v->listLast / v->listCols))
+			keys &= ~(uint32_t) K_DOWN;
+		return keys;
+	}
 	/* the menu the tap was for has gone (closing, closed, or another
 	 * character's now): what's left of it isn't pressed */
 	if (!bat->open || bat->closing || bat->slot != p->stepSlot) {

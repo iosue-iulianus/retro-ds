@@ -229,6 +229,7 @@ typedef struct {
 	 * the esper, its window open; -1 none) and line (-1); the first line
 	 * shown (the play session's, FF6_LIST_LINES a page) */
 	int nList, listCols, nLines;
+	int listLast; /* the last place of the list that holds something (-1: none) */
 	uint8_t listId[256], listVal[256]; /* what (spell, item...; FF empty), MP cost or how many */
 	bool listOff[256];  /* greyed: too little MP, not for battle */
 	bool listShowVal;   /* (MP or how many shown) */
