@@ -109,7 +109,6 @@ Before you ask for a review:
 
 - **Games, BIOS files, save states, battery saves, memory cards.** Not as test data, not zipped. Describe a state you used instead ("Crateria, at the ship"), or give the harness script that makes it.
 - **Game graphics.** RetroDS ships no game art: everything on a second screen comes from the player's own copy as it runs.
-- **Custom assets** (`assets/user/`): they're the player's own.
 - **Snes9x**, or any core whose licence isn't compatible with GPLv3. Snes9x is fine for experiments on your own machine, never for the repository or a build.
 - **Signing keys, tokens and passwords.**
 

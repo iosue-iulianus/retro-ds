@@ -140,7 +140,7 @@ bool emu_state_save(Emu* e, void* buf);
  * point to take a state, and if the game reads the controller on the way it
  * reads the keys the core was last given: given the next frame's keys, the
  * state leaves the game exactly where it would have been
- * (docs/M0-results.md). */
+ * (M0's measurements: git show 25d462c:docs/M0-results.md). */
 bool emu_state_save_live(Emu* e, uint32_t nextKeys, void* buf);
 bool emu_state_load(Emu* e, const void* buf);
 

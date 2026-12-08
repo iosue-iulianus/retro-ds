@@ -65,8 +65,7 @@ checked and how, `tools/ff6_cases.py` stages its battles, `tools/ff6_save.py`
 makes their saves). Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
 ALTTP-17, retired).
-**Super Mario World** (PR #30, in v1.1.0; `docs/games/super-mario-world.md`,
-the handoff beside the repo, `handoff-smw.md`): New Super Mario
+**Super Mario World** (PR #30, in v1.1.0; `docs/games/super-mario-world.md`): New Super Mario
 Bros.' lower screen in the game's own pieces (`src/smw.c`, `game_smw.c`),
 tried on the Duo through Dec 2, 2026: the collection page (the totals, a
 panel for each world laid out as its paths, branches on rows of their own
@@ -128,8 +127,9 @@ and dungeons), assembled from what's been seen (ALttP's world), the
 game's own drawing from video memory (SotN's map), the game's own screen
 moved over (SotN's menu), the logo; each checked against the game. (7)
 Keep it simple and testable. (8) Exceptions deliberate and written down.
-The hidden copy (`mapcap.c`) and custom asset mode are no longer in it:
-no game uses the first, the second was never built. How sessions apply it:
+The hidden copy's map capture (`mapcap.c`) is no longer in it: no game
+uses it. (Custom asset mode, a design for user-supplied map pictures,
+was never built and is gone: `git show 25d462c:docs/custom-assets.md`.) How sessions apply it:
 
 - **Check requests against it, and say so.** If a request conflicts with
   a principle, say which and suggest something that fits; if the owner
@@ -144,16 +144,6 @@ no game uses the first, the second was never built. How sessions apply it:
   release notes).
 - **Keep changes small enough to test.** Every change ends with a test
   build and a short note of what to check on the device.
-
-### Custom asset mode
-
-Opt-in per game: only a profile with an `.asset` section uses it, and only
-when the player has put the files in place. RetroDS ships no asset. They
-live in `assets/user/<game>/` (gitignored): never commit, generate or
-download one. Lossless only (PNG or lossless WebP, 1 image pixel = 1 game
-pixel); anything missing or invalid is logged and falls back to the
-game's usual second screen. Position from the live game's RAM. The full
-design is in `docs/custom-assets.md`.
 
 ## Decisions already made (don't re-open without the owner)
 
@@ -184,8 +174,7 @@ design is in `docs/custom-assets.md`.
    live game's own pictures (A Link to the Past's overworld), the game's
    own drawing read from video memory (Symphony of the Night's map), the
    game's own screen moved over (Symphony of the Night's menu), the logo.
-   Capture on the hidden copy and custom asset mode stay in the code, used
-   by no game. No renderer patches (GBA DS's
+   Capture on the hidden copy stays in the code, used by no game. No renderer patches (GBA DS's
    `emu_hud_*`, `emu_hide_*`, `SpriteRule`); covering a piece of the game
    screen (Super Metroid's mini-map) is a frontend draw, listed per game.
    One exception, the owner's (Dec 2, 2026): RetroDS's bsnes patch has
@@ -202,24 +191,19 @@ design is in `docs/custom-assets.md`.
 
 ## Games
 
-Priority (owner, Nov 22, 2026): **1. Super Metroid** (its map and SAMUS
-page drawn natively from ROM and RAM, touch: drag the map, tap items),
-**2. A Link to the Past** (like Super Metroid where its data allows; the
-overworld map assembled from the screens the player has seen, unexplored
-parts dark; dungeon maps drawn or captured), **3. Chrono Trigger**
-(status screen), then **Final Fantasy IV, V, VI** (party / status
-screens, as the FF Advance profiles do). On the PlayStation, **Symphony
-of the Night** (shipped in v1.0.0, `docs/games/symphony-of-the-night.md`).
-**Super Mario World** shipped in v1.1.0 (`docs/games/super-mario-world.md`);
-**Yoshi's Island** is next (`docs/games/yoshis-island.md`).
-GBA DS's pages for the GBA versions of ALttP and FF
-IV/V/VI, and its general rules (GEN-1 and on, the rule format), are kept in
-`docs/reference/gba/` as references; other GBA games' pages are in git
-history (`git show 3b452dc:docs/games/<game>.md`). RetroDS's games get their
-own `docs/games/<game>.md`.
+Shipped: **Super Metroid**, **A Link to the Past** and **Symphony of the
+Night** (v1.0.0), **Super Mario World** (v1.1.0), **Yoshi's Island**
+(v1.2.0). Next: **Final Fantasy VI** (v1.3). After it, the candidates in
+`docs/SCOPE.md` section 4 (Tomba!, Donkey Kong Country 2, Legend of
+Mana...); Chrono Trigger is out (on dual screens already, SCOPE.md 5).
+Each game's rules are its `docs/games/<game>.md`. GBA DS's pages for the
+GBA versions of ALttP and FF IV/V/VI, and its general rules (GEN-1 and on,
+the rule format), are kept in `docs/reference/gba/` as references; other
+GBA games' pages are in git history (`git show 3b452dc:docs/games/<game>.md`).
 
-None of the priority games use SA-1, SuperFX or DSP chips. Super Mario Kart
-(DSP-1: bsnes needs the firmware or HLE) is not a first game.
+Chips: Yoshi's Island's Super FX works (bsnes; RetroDS's patch hands out
+its battery RAM as the save). Super Mario Kart (DSP-1: bsnes needs the
+firmware or HLE) is not a candidate.
 
 ## Conventions
 
@@ -245,12 +229,9 @@ None of the priority games use SA-1, SuperFX or DSP chips. Super Mario Kart
   `snesds*` accessors, and the first-start copy from the "SNES DS" folder
   (`RetroDsActivity.importSnesDs`). GBA DS is named on purpose in the README's credits, this
   file, Philosophy, the changelog's opening, `docs/reference/gba/` and the
-  APK's licence notice; `src/profiles.c`, the dump and mask tables and the
-  GBA tooling docs (`docs/TESTING.md`, `docs/patches.md`) keep "GBA DS" in
-  their prose because they describe GBA DS's games, until the port
-  replaces them. Some development notes inherited from GBA DS (dated ones
-  in `docs/ANDROID.md`, version mentions in comments) now say RetroDS where
-  they meant GBA DS or SNES DS.
+  APK's licence notice. Some comments inherited from GBA DS (version
+  mentions, `src/profiles.c`'s mask tables) still describe GBA DS's games
+  or say RetroDS where they meant GBA DS or SNES DS.
 - **Commits:** small, one idea each, with the session's attribution
   trailers. Write long messages to a file and `git commit -F`. Never
   force-push, never rewrite pushed history.
@@ -671,7 +652,8 @@ There is no release workflow: a release is made by hand.
   copies Super Metroid's state from instance A to B, opens the map on B and
   writes both framebuffers to PNG; bench numbers (fps, serialize cost and
   size, settle time, whether blind frames skip rendering) for bsnes and
-  snes9x in `docs/M0-results.md`. Stop after M0 for review.
+  snes9x (the results: `git show 25d462c:docs/M0-results.md`). Stop
+  after M0 for review.
 - **M1 (agreed Nov 21):** SNES games on one screen, desktop and Android:
   GBA-only features removed first, then the core swap, then Android (the
   core three times), with logos from a third core copy. Stop for review.
@@ -679,11 +661,16 @@ There is no release workflow: a release is made by hand.
   the game on the Duo's bottom screen by default.
 - **M3:** A Link to the Past (overworld map assembled from what the
   player has seen, dungeon maps).
-- **M4:** Chrono Trigger, then the FF status screens.
+- **M4** was Chrono Trigger: dropped (on dual screens already); Final
+  Fantasy VI took its place.
 - **The PlayStation (SCOPE.md step 1):** SwanStation and Symphony of the
   Night (PR #6, Nov 25, 2026), then v1.0.0.
 - **v1.1 (PR #30, Dec 3, 2026):** Super Mario World, video clips,
   RetroAchievements on both systems (casual only).
+- **v1.2 (PR #41, Dec 7, 2026):** Yoshi's Island, the glass menus,
+  SteamGridDB art.
+- **v1.3 (next):** Final Fantasy VI, the toolchain (the suite, `look`,
+  Duo runs, replays), `.chd` and `.pbp` discs (#40).
 - Which screen has the game: `swap`, until the player sets it, follows
   the screens' shapes (the one closer to 4:3 gets the game: the Duo's
   bottom screen). `top_screen` only says which display is physically on

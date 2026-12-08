@@ -148,7 +148,7 @@
  *                          from now on it runs after each of A's frames and
  *                          prints each unlock ("ra: unlocked ID at frame N")
  *   ra list                each achievement's state (and progress)
- *   bench [FRAMES]         the M0 measurements (see docs/M0-results.md)
+ *   bench [FRAMES]         the M0 measurements (git show 25d462c:docs/M0-results.md)
  *   context N              savestate context for both (0 normal,
  *                          1 runahead same instance, 2 same binary)
  *   pattern N              bench's input: 0 none, 1 right/left/jump/stand
