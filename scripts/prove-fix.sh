@@ -23,7 +23,7 @@ if ! git -C "$wt" revert -n "$fix" >/dev/null 2>&1; then
 	echo "prove-fix: $sha doesn't revert cleanly on HEAD (later work builds on it): $(git -C "$wt" diff --name-only --diff-filter=U | tr '\n' ' ')" >&2
 	exit 3
 fi
-ln -s "$root/deps" "$wt/deps"
+ln -sfn "$root/deps" "$wt/deps"
 echo "prove-fix: building HEAD without $sha ($(git log -1 --format=%s "$fix"))" >&2
 make -C "$wt" -j"$(nproc)" >/dev/null 2>&1 || { echo "prove-fix: the tree without $sha doesn't build" >&2; exit 3; }
 make -C "$wt" tools >/dev/null 2>&1

@@ -27,3 +27,5 @@ assets/user/
 *.sfc
 *.smc
 *.state
+# (a worktree's link to another's deps: deps/ above only covers a folder)
+/deps
