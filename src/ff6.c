@@ -357,6 +357,13 @@ bool ff6_control(Emu* e, Ff6Part part) {
 	return false;
 }
 
+bool ff6_ending(Emu* e, const Ff6Rom* rom) {
+	uint32_t pc = emu_read16(e, 0x7E00E5) | (uint32_t) emu_read8(e, 0x7E00E7) << 16;
+	/* (the event scripts are in banks CA to CC) */
+	if (!rom || pc < 0xCA0000 || pc > 0xCCFFFF) return false;
+	return *at(rom, pc) == 0xBA;
+}
+
 bool ff6_walk_tick(Ff6Walk* w, Emu* e, Ff6Part part) {
 	if (part != FF6_FIELD && part != FF6_WORLD) {
 		/* (a battle, the menu: neither a scene nor control; the title and
@@ -1676,7 +1683,7 @@ static void play_look(Ff6Play* p, const Ff6Rom* rom, const uint32_t* fb, int w, 
 	 * whatever is seen; once the cover is off, the whole strip is searched
 	 * every fourth frame only: what's found is then looked at every frame) */
 	bool skip = p->view.dialogue || (!l->covered && l->unseenRun >= FF6_COVER_OFF && !l->seenRun && l->unseenRun % 4);
-	if (skip) l->seen = l->blank = false, l->what = FF6_SEEN_NONE;
+	if (skip) l->seen = false, l->what = FF6_SEEN_NONE; /* (blank as the last look said) */
 	if (!skip && ff6_look(rom, &p->view, fb, w, h, l)) {
 		l->unseenRun = 0;
 		if (++l->seenRun >= FF6_COVER_ON) l->covered = true;

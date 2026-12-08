@@ -1385,6 +1385,21 @@ def ff6_scenes(rom, data, out):
     ok = len(got) == 2 and got[0] == ("yes", "0", "shows") and got[1][0] == "no"
     report("ff6scenes", ok, "a save with control: %s; with an event pointer poked in: control %s" % (
         "the party screen shows" if got and got[0][2] == "shows" else "NO party screen", got[1][0] if len(got) > 1 else "?"))
+    # FF6-4: the menu program running the ending's cinematics isn't a menu.
+    # The ending can't be reached here (no save near it), so its marks are
+    # put in by hand, the harness only: the menu program's NMI handler
+    # ($1501: C3/1387) and the event pointer on a $BA command (any byte BA
+    # in the event scripts' bank does: the function reads that one byte)
+    d = open(rom, "rb").read()
+    d = d[512:] if len(d) % 1024 == 512 else d
+    ba = next(a for a in range(0x0A0000, 0x0AFFFF) if d[a] == 0xBA)
+    other = next(a for a in range(0x0A0000, 0x0AFFFF) if d[a] != 0xBA)
+    seen = []
+    for a in (ba, other):
+        text = harness(rom, out, [walk, "wait 10", "poke 7E1501 2 1387", "poke 7E1503 1 C3", "poke 7E00E5 2 %04X" % (a & 0xFFFF), "poke 7E00E7 1 CA", "ff6 where"], "scenes-ending")
+        seen.append("the ending's cinematics" in text and "part menu" in text)
+    report("ff6scenes", seen == [True, False], "the menu program with the event pointer on command BA: %s; on another command: %s" % (
+        "taken for the ending" if seen[0] else "NOT taken for the ending", "a menu" if not seen[1] else "taken for the ending too"))
 
 
 def update_version(rom, data, out):

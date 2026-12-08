@@ -175,6 +175,10 @@ typedef struct {
 } Ff6Walk;
 #define FF6_SCENE_FRAMES 600
 bool ff6_control(Emu* e, Ff6Part part);
+/* FF6-4: the menu program is running the ending's cinematics, not a menu:
+ * the field's event pointer ($E5 to $E7) stands on its command $BA, which
+ * calls them (the disassembly's EventCmd_ba) */
+bool ff6_ending(Emu* e, const Ff6Rom* rom);
 /* after a frame: does the party screen show now (given a party to show)? */
 bool ff6_walk_tick(Ff6Walk* w, Emu* e, Ff6Part part);
 

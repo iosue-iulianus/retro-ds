@@ -1125,13 +1125,16 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 	 * game's window): the game takes its cursor from there but draws its
 	 * window again only when it scrolls itself, so its window shows the
 	 * rows from before till then (f6ListStale, counted) */
-	static int staleMenu = -1, staleSlot = -1, staleTop = -1;
-	if (!m->open || m->shown != staleMenu || m->slot != staleSlot || m->menu == 0x17 || m->menu == 0x18) staleMenu = -1;
+	static int staleMenu = -1, staleSlot = -1;
+	/* (till that character's menu closes: the game draws a list's four rows
+	 * when it opens it for a turn, and one row for each line it scrolls
+	 * itself, so after such a tap its window can hold rows from before and
+	 * after for the rest of the turn) */
+	if (!m->open || m->slot != staleSlot) staleMenu = -1;
 	if (f6ListWrote) {
 		f6ListWrote = false;
-		staleMenu = m->shown, staleSlot = m->slot, staleTop = view->listGameTop;
+		staleMenu = m->shown, staleSlot = m->slot;
 	}
-	if (staleMenu >= 0 && view->listGameTop != staleTop) staleMenu = -1; /* (the game scrolled it since) */
 	if (staleMenu >= 0) ++f6ListStale;
 	if (staleMenu < 0 && m->open && !m->closing && ff6_list_menu(m->shown) && m->menu == m->shown && m->shown != FF6_MENU_ESPER && view->listCols > 0) {
 		/* (the ring: the window's top row is in place ($7AFD + 1) % 5, the next rows after it) */
@@ -1872,6 +1875,7 @@ int main(int argc, char** argv) {
 				int n = 0;
 				for (int k = 0; k < 4; ++k) n += party.m[k].here;
 				f6_start(e, rom);
+				if (ff6_part(e) == FF6_MENU && ff6_ending(e, f6rom)) printf("ff6 where: the menu program is running the ending's cinematics (the event pointer on command BA): not a menu\n");
 				printf("ff6 where: part %s, event %02X%04X, control flags %02X, menu flags %02X, timer %02X, party of %d, control %s (a scene for %d frames), the party screen %s\n",
 				       ff6_part_name(ff6_part(e)), emu_read8(e, 0x7E00E7), emu_read16(e, 0x7E00E5), emu_read8(e, 0x7E1EB9), emu_read8(e, 0x7E1EB8), emu_read8(e, 0x7E1188),
 				       n, ff6_control(e, ff6_part(e)) ? "yes" : "no", f6walk.scene,

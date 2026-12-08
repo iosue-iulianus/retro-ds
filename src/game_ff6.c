@@ -92,6 +92,8 @@ void ff6_textures(void) {
 void ff6_tick(void) {
 	if (!f6 || !emu.fb) return;
 	part = ff6_part(&emu);
+	/* (FF6-4: the menu program running the ending's cinematics isn't a menu) */
+	if (part == FF6_MENU && rom6 && ff6_ending(&emu, rom6)) part = FF6_OTHER;
 	/* FF6-2: the battle screen, drawn again when anything on it changes */
 	if (part == FF6_BATTLE && rom6 && battlePx) {
 		if (ff6_play_tick(&play, &emu, rom6, battlePx)) bviewDirty = true;
