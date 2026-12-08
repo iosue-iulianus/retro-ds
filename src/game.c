@@ -6752,6 +6752,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ROW(PG_THISGAME, "yi_crying");
 		ROW(PG_THISGAME, "yi_beeps");
 	}
+	if (f6) ROW(PG_THISGAME, "ff6_party_list"); /* FF6-2: the player's way out */
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
 	ROW(PG_CONTROLS, "button_bottom");

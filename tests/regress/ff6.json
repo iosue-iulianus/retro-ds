@@ -4,6 +4,10 @@
  "cases": [
   {"id": "ff6-fresh-boot", "fresh_boot": true, "rules": ["FF6-2"], "check": "ff6fresh", "slow": true,
    "expect": "From power-on with no state and no save, through New Game and the opening to the first battle at Narshe: the commands page for Terra in her Magitek armour, then that battle soaked."},
+  {"id": "ff6-battle-above", "rules": ["FF6-2", "FF6-6"], "state": "case-commands-window", "script": ["60 SHOT:turn"],
+   "expect": "Terra's turn against two Brawlers: the game on the top screen with the party's list (TERRA yellow, four lines of HP, MP and gauges) where its battle windows were, black under it; below, the commands page: Terra's window, Brawler twice, Fight / Morph / Magic / Item with the hand on Fight, Row and Def. at the sides."},
+  {"id": "ff6-party-list-off", "rules": ["FF6-2"], "state": "case-commands-window", "settings": {"ff6_party_list": 0}, "script": ["60 SHOT:off"],
+   "expect": "The same turn with Party list on the game screen set to Off: the game screen as the game draws it (its command window with the hand on Fight, its party window with TERRA yellow and the gauges); the commands page below as before."},
   {"id": "ff6-check-party", "rules": ["FF6-5"], "check": "ff6party", "expect": "The party screen RetroDS draws pixel for pixel as the game's main menu (seven saves)."},
   {"id": "ff6-check-menus", "rules": ["FF6-2", "FF6-3"], "check": "ff6menus", "expect": "A tap on each command opens the game's own menu for it, and the lists read as the game holds them."},
   {"id": "ff6-check-acts", "rules": ["FF6-3"], "check": "ff6acts", "expect": "Taps that act: damage, healing, each Blitz queued as itself, Row and Def., a target the rules don't allow refused."},

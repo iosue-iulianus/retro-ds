@@ -132,6 +132,7 @@ typedef struct Config {
 	bool smwHideStatus;   /* SMW-21: the game screen's status bar left out (the bsnes patch) */
 	/* Yoshi's Island's second screen (YI-9) */
 	char yiBackground[8]; /* chalk, black */
+	bool ff6PartyList;    /* FF6-2: the party's list over the game screen's battle windows (off: the game screen is never covered) */
 	bool yiCrying;        /* YI-18: Baby Mario's crying (off: the game's code skips it, as a Game Genie would) */
 	bool yiBeeps;         /* YI-18: the countdown's beeps */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */

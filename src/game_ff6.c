@@ -157,7 +157,7 @@ void ff6_draw_game_cover(int s, SDL_Rect img) {
 	/* (only while the game's picture shows there what RetroDS shows itself:
 	 * not as a battle starts, not over a boss speaking, not over anything
 	 * unrecognized: the game screen stays the game's) */
-	if (!ff6_play_cover(&play)) return;
+	if (!ff6_play_cover(&play) || !cfg->ff6PartyList) return; /* (or the player has it off) */
 	/* (to the picture's bottom: below the windows only their edges' shadow) */
 	int y0 = img.y + FF6_STRIP_Y0 * img.h / picH, y1 = img.y + img.h;
 	ui_fill(s, (SDL_Rect) { img.x, y0, img.w, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
