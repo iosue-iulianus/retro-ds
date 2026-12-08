@@ -309,6 +309,9 @@
      "frac": 0.5
     }
    ]
-  }
- ]
+  },
+  {"id": "smw-ra-notice", "rules": [], "state": "harness-file1-overworld", "script": ["60 RA_NOTE", "90 SHOT:notice"], "golden": [],
+   "expect": "A RetroAchievements notice in Super Mario World slides in on the second screen, as before (only Final Fantasy VI puts it on the game screen).",
+   "checks": [{"type": "log", "what": "the notice is drawn on the second screen", "match": "script: RA_NOTE: on screen 0 \\(the game's screen is 1\\)|script: RA_NOTE: on screen 1 \\(the game's screen is 0\\)"}]}
+]
 }
