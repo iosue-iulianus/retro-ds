@@ -213,6 +213,18 @@ On Dec 8 (the cover and the census):
 | The ending's cinematics (run by the menu program) would have been shown as a menu | `ff6scenes` (the marks put in by hand: no save reaches the ending) |
 | A test build (1.2.0-ff6) was offered the release it was made from | `app-update-test-build` |
 
+On Dec 8, second round (the owner's checklist on the Duo, and his answers; each with a case that fails without it, `scripts/prove-fix.sh`):
+
+| What was wrong, or asked for | Check |
+|---|---|
+| Outside battle a touch on the second screen opened RetroDS's menu (only the game screen should) | `ff6-touch-outside-battle` |
+| The game's menu opening and closing: the two screens' fades were out of step (the party screen cut to black, the logo cut in) | `ff6-menu-fades` |
+| A list's page arrow took a tap a page; held, it now keeps turning | case hold-arrow, `ff6-hold-arrow` |
+| A boss's speech and the lines at a battle's end took the pad's A; a tap anywhere on the second screen is A there too (the game's own wait-for-a-button mark, `$E9F5`) | cases tap-dialogue, tap-battle-end |
+| With a target that can't be moved (Morph, Rage, Dance, Runic) only the button under the hand confirmed; any target's button does now | case fixed-target |
+| Slot: after the third reel the game waits for an A and shows no sign of it: "Tap or press A" in its window (the one addition to the game's own picture, an exception) | `ff6-slot-hint` |
+| The note of a game's bug report: on Android in the system's own text box (the keyboard's voice typing) | by script on the Duo (no host case can fail for it: the host has no such box; the scripted keyboard path is `app-bug-report-pause-menu`) |
+
 New on Dec 8: the setting **Party list on the game screen** (On / Off, the pause menu's This game page: Off leaves the game's own windows), three log lines for a tester's report (the list off for a second during a turn, a menu state past the game's table, a state held three seconds), and Submit a bug report back on the pause menu and the game list.
 
 On Dec 7 (the audit):
@@ -263,7 +275,7 @@ The battle menu is a queue of states at `$7BC2` (`MENU_INPUT`, 00 to 41). All 66
 | Magic | the Magic list (two columns, gaps for spells not known), MP | list, greyed with too little MP | right | cases mp-short, summon; `ff6acts` |
 | the esper (Summon) | Up from the Magic list's top row | its own line above the spells; tap it | right | case summon, `ff6taps` |
 | X-Magic | the Magic list twice, no esper | list, target, list, target | right | case xmagic |
-| Morph, Revert | target select on Terra herself, A | target page, the hand on Terra; only her button does anything | right | case morph |
+| Morph, Revert | target select on Terra herself, A | target page, the hand on Terra; a tap on any target's button confirms (the owner, Dec 8) | right | cases morph, fixed-target |
 | Steal, Capture, Sketch, Control, Jump, Runic, Mimic, GP Rain, Health, Shock, Possess | straight to target select | target page with the command's name | right for Steal, Control, Jump, Runic (label only), Mimic (label), Shock (label, the Leo state); **untested**: Capture, GP Rain, Health, Possess, Leap | cases steal-runic, sketch-control, jump, gogo |
 | SwdTech | a bar that fills; A at a level | eight buttons and the bar; a tap waits for the bar | right | case swdtech |
 | Blitz | the pad enters a code, A | buttons with the codes; a tap presses the code; a wrong code on the pad does nothing | right | case blitz-wrong, `ff6acts` |
@@ -273,7 +285,7 @@ The battle menu is a queue of states at `$7BC2` (`MENU_INPUT`, 00 to 41). All 66
 | Rage | up to 255, two columns | list, 26 pages | right | case rage-all |
 | Dance | 8, two columns | list | right | case dance |
 | Magitek | Terra's eight, the others' four (gaps) | list | right | case magitek, `ff6fresh` |
-| Slot | the reels | the game's own, a tap is A | stopgap | case slot |
+| Slot | the reels | the game's own window moved over, a tap is A; "Tap or press A" once the three reels have stopped (the owner's decision, Dec 8: it stays the game's own screen) | right | case slot, `ff6-slot-hint` |
 | Row, Def. | Left / Right (L / R held, Short set) | buttons either side of the commands | fixed | `ff6taps`, case commands-short |
 | Gogo's commands | whatever the Status screen gave; SwdTech grey without a sword | as the game's list | right | case gogo |
 | A command the game greys (Imp; no MP...) | the cursor skips it | grey, a tap does nothing | right | case imp, `ff6taps` |
@@ -346,7 +358,7 @@ Done Dec 8, 2026 (the ROM is back beside the others). States made with the Rev 1
 
 Every battle state where RetroDS doesn't draw:
 
-1. **Slot** (Setzer): the reels. A tap anywhere is A.
+1. **Slot** (Setzer): the reels. A tap anywhere is A; one hint of RetroDS's on it when the reels have stopped.
 2. **The weapons in hand** (Up from the Item list's top row): swapping a weapon or shield mid-battle. Pad only.
 3. **Battle dialogue**: on the game screen, as in the game (not moved).
 
@@ -362,13 +374,14 @@ Everything else in battle is drawn. Outside battle the party screen is (FF6-5); 
 
 ## Questions for the owner
 
-1. **Enemies whose names the game hides** (Whelk's head): a button without a name now. Fine, or a mark of RetroDS's own on it?
-2. **The enemies' names on the pages**: by who is on the field and can be targeted (now), or exactly the game's own list (which keeps Wrexsoul's name while he hides, and names an arriving monster seconds late)?
-3. **The party screen during scenes** (FF6-5): the logo after ten seconds of a scene (now), or through every event, short talks too?
-4. **A tap far down a list** leaves the game's own list window stale (limit 1). Scrolling with the pad's presses instead would keep it right and be slower (a long list: seconds).
-5. **Spreading a spell over everyone.** In the game L or R on the target select puts a spell on all enemies or all allies. The pad still does it; touch can't. A button for it on the target page would be a layout change (a mockup first).
-6. **A target that can't be moved** (Morph, Rage, Dance, Runic: the hand is on the character themselves). Only that character's button confirms now. Should any tap on the target page confirm?
-7. **Slot and the weapons in hand** are the game's own picture moved over. Worth drawing (Slot: three reel buttons; the hands: two buttons), or leave?
-8. **Kefka and other characters with no portrait** (edited saves only) show no portrait now instead of Terra's. Fine?
-9. **Five new strings** aren't translated yet (the setting and its note, the game list's bug-report note and its two messages).
-10. **FF6 in v1.3** as a beta, with these limits listed?
+Answered on Dec 8, 2026 (kept here as decisions): a hidden name's button stays without a name; the enemies' names follow who can be targeted; the logo comes after ten seconds of a scene; a far list tap stays as it is (limit 1); no portrait for characters that have none; Slot and the weapons in hand stay the game's own screens (with Slot's one hint); any target confirms a fixed one (built); the in-game bug note in Android's text box (built); translations at the release; no release before the owner has played for some hours.
+
+Open:
+
+1. **The Item list past its last item, on the D-pad.** The game's own list has 255 places and its cursor goes on through the empty ones (seen on the Duo: page 21 of a list of 14); RetroDS's arrows stop at the last page that holds something. (a) Leave the D-pad as the game's (now). (b) RetroDS holds the D-pad's Down back at the last place that holds an item: the two agree, at the price of an exception (a button of the player's not passed on) and of not being able to move an item to an empty place during a battle. (c) Count the pages over the game's whole list (1/51) and let the arrows go on too. Recommended: (b).
+2. **The SwdTech page** (`ui-mockups/ff6-swdtech.png`). The hand stepping from name to name is the bar's level, and reads as a cursor. A: as now. B: the game's own 1 to 8 over the bar (the number reached yellow, as the game's), the techniques numbered, the hand on the one tapped; nothing moves over the buttons. C: as B, the techniques the bar hasn't reached greyed. Recommended: B (grey means "can't be chosen" everywhere else, and these can).
+3. **Spreading a spell over everyone** (`ui-mockups/ff6-target-all.png`; the owner wants the button). A: as now (L or R on the pad). B: an All button top right of the target page; C shows it pressed: All yellow, every enemy marked. D: All above Back. It would be the game's L: a tap spreads the hand over the side it is on, a tap on any target of a side then confirms for that side, All again goes back to one. Shown only for actions the game lets be spread. Recommended: B (D's button is small for a finger).
+4. **The Blitz page and the D-pad.** The D-pad there enters a Blitz's code, as in the game; it doesn't move a hand over the eight buttons. A hand moved by the D-pad with A doing the Blitz under it would take the D-pad away from entering codes (one or the other, or a setting). Recommended: leave it the game's.
+5. **Touch on the game's X menu outside battle.** Not built: it reopens the decision of Nov 27, 2026 (menus outside battle pad only). If wanted: each of the menu's pages has its own cursor rules, so it is a job a page (the main menu's seven commands and four characters first), not one switch.
+6. **RetroAchievements' notices** are drawn on the second screen, which for this game is the touch page: after a state is loaded they cover the window that says whose turn it is for a few seconds (in the clips). Put them on the game screen for this game?
+7. **Spread-all's and SwdTech's mockup paths** are in the code behind two variables (drawing only): to be made real or taken out once picked.
