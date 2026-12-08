@@ -15,7 +15,7 @@ Then show it, the more the better:
 
 - **A video clip** is best for anything that moves. Turn on **Video clips** once (in the game list's Settings > Speed and Sound, or the System tab of RetroDS's menu in a game); after that, **Save clip** in RetroDS's menu (tap the game screen or press HOME) keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in `Pictures/RetroDS`.
 - **A screenshot**: **Take screenshot** in the same menu saves both screens to `Pictures/RetroDS`.
-- **RetroDS's log**: `RetroDS/retrods.log` says what the app was doing (it names your games' files, nothing else about you).
+- **RetroDS's log**: `RetroDS/retrods.log` says what the app was doing (it names your games' files, nothing else about you). RetroDS starts a new one each time it opens, so copy it before opening the app again.
 
 A built-in bug report that records the last seconds of play so the problem can be replayed exactly is coming back to the menu in the next release.
 
