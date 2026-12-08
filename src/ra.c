@@ -500,6 +500,12 @@ static void popup_pop(void) {
 /* why the achievement list is empty, while no game is loaded */
 static char listStatus[300];
 
+static void note(const char* title, const char* desc);
+/* a notice for a test (a script's RA_NOTE line), as the ones this makes itself */
+void ra_test_note(void) {
+	popup_add(POP_NOTE, "RETROACHIEVEMENTS", "A notice for a test", "Where RetroAchievements' notices are drawn.", 0, NULL);
+}
+
 static void note(const char* title, const char* desc) {
 	title = tr(title), desc = tr(desc); /* (the app's own messages; the game's and the server's words stay as they come) */
 	popup_add(POP_NOTE, "RETROACHIEVEMENTS", title, desc, 0, NULL);

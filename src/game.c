@@ -5589,6 +5589,13 @@ static void map_reshow(void) {
 	upload_map_frame(mapShownIdx);
 }
 
+/* the screen RetroAchievements' notices slide in on: the second screen; for
+ * Final Fantasy VI the game's (its second screen is the page being touched,
+ * FF6-6) */
+static int ra_screen(void) {
+	return nScreens > 1 ? (f6 ? game_screen() : 1 - game_screen()) : 0;
+}
+
 /* A touch on the second screen (SM-7): a drag scrolls the map, a tap on
  * the profile's plate switches the page; never the menu. 0: not the
  * second screen's; 1: taken; 2: taken, and the view changed (capture). */
@@ -7104,6 +7111,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_read_buttons();
 		bug_turn(menuOpen);
 		if (ui_script_report()) bugQuick = true; /* (a test script's REPORT line) */
+		if (ui_script_ra_note()) {
+			/* (a test script's RA_NOTE line: a notice as RetroAchievements' own, and where it goes) */
+			ra_test_note();
+			fprintf(stderr, "script: RA_NOTE: on screen %d (the game's screen is %d)\n", ra_screen(), game_screen());
+		}
 		ui_set_pinch(((alt && altPage == 1 && altShown) || (sot && sot_map_shown())) && !menuOpen && nScreens == 2);
 		{
 			const char* ld = ui_script_load();
@@ -8126,7 +8138,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			if (card.open && !menuOpen) card_close(); /* (the menu closed some other way) */
 			if (!menuOpen) remote_capture();
-			ra_draw(nScreens > 1 ? 1 - game_screen() : 0); /* after the screenshot: not in it */
+			/* (after the screenshot: not in it. On the second screen; for Final
+			 * Fantasy VI on the game's: its second screen is the page being
+			 * touched, FF6-6) */
+			ra_draw(ra_screen());
 			if (barOpen && !cfg->barPinned && barGesture == G_NONE && ui_clock_ms() - barSince > 5000) bar_close();
 			draw_rewind();
 			draw_hint(); /* (under the bar, as it comes up) */

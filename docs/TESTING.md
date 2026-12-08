@@ -74,6 +74,7 @@ frame while no menu is open. `+N` means N ticks after the line before.
 | `PINCH:top:x,y,span0,span1` | two fingers round a point, from one span to another |
 | `PTR:kind,screen,x,y[,span]` | one recorded touch event in the screen's pixels (replays) |
 | `SYSTEM_TEXT` | from here a note (a bug report's) is typed in the system's own text box, as without a script: on the Duo a run can then type into it with `adb shell input text` (a script's keys and `TEXT:` lines reach RetroDS's own boxes only) |
+| `RA_NOTE` | a RetroAchievements notice for a test, and a log line saying which screen it is drawn on (`script: RA_NOTE: on screen N (the game's screen is M)`) |
 | `SHOT:name` | a picture of both screens |
 | `SHEET:name,TO,STEP` | (look, cases) a frame sheet: a picture every STEP ticks until TO, on one page |
 | `LOAD:state` | load a state |
