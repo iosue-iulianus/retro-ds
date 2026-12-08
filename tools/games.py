@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""The games RetroDS has a second screen for, as the test tools know them:
+a short tag, the ROM or disc as the owner keeps it, its test data folder,
+its rules page and the rules' prefix. One table for look.py, regress.py,
+replay.py and the Duo scripts.
+
+ROMs and discs are looked for in $RETRODS_ROMS (folders, ':' between),
+then beside the repo, then in the home folder; never anywhere else. Test
+states and saves: $RETRODS_DATA, else ../test-data beside the repo.
+
+    tools/games.py            the table, and what was found
+    tools/games.py sm         one game's ROM path (for shell scripts)
+"""
+import glob
+import os
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BESIDE = os.path.dirname(REPO)
+
+# tag: (name, rom globs, test-data folder, docs/games page, rule prefix, system, check_games.py's option)
+GAMES = {
+    "sm": ("Super Metroid", ["Super Metroid*.smc", "Super Metroid*.sfc"], "super-metroid", "super-metroid.md", "SM", "snes", "--sm"),
+    "alttp": ("A Link to the Past", ["Legend of Zelda*Link to the Past*(USA)*.sfc"], "a-link-to-the-past", "a-link-to-the-past.md", "ALTTP", "snes", "--alttp"),
+    "smw": ("Super Mario World", ["Super Mario World (USA).sfc"], "super-mario-world", "super-mario-world.md", "SMW", "snes", "--smw"),
+    "yi": ("Yoshi's Island", ["Super Mario World 2*Yoshi*(USA).sfc"], "yoshis-island", "yoshis-island.md", "YI", "snes", "--yi"),
+    "ff6": ("Final Fantasy VI", ["Final Fantasy III (USA).sfc"], "final-fantasy-vi", "final-fantasy-vi.md", "FF6", "snes", "--ff6"),
+    "sotn": ("Symphony of the Night", ["Castlevania - Symphony of the Night (USA)/*.cue", "Castlevania - Symphony of the Night (USA).cue"],
+             "symphony-of-the-night", "symphony-of-the-night.md", "SOTN", "psx", "--sotn"),
+}
+
+
+def rom_dirs():
+    dirs = [d for d in os.environ.get("RETRODS_ROMS", "").split(":") if d]
+    return dirs + [BESIDE, os.path.expanduser("~")]
+
+
+def data_dir():
+    return os.environ.get("RETRODS_DATA") or os.path.join(BESIDE, "test-data")
+
+
+def rom(tag):
+    """the game's ROM or .cue, or None when the owner hasn't one here"""
+    for d in rom_dirs():
+        for pat in GAMES[tag][1]:
+            found = sorted(glob.glob(os.path.join(glob.escape(d), pat)))
+            if found:
+                return found[0]
+    return None
+
+
+def game_data(tag):
+    return os.path.join(data_dir(), GAMES[tag][2])
+
+
+def tag_of(path_or_tag):
+    """a tag as given, or the tag whose ROM this path is (None: not a known game)"""
+    if path_or_tag in GAMES:
+        return path_or_tag
+    base = os.path.basename(path_or_tag)
+    import fnmatch
+    for tag, g in GAMES.items():
+        if any(fnmatch.fnmatch(base, os.path.basename(p)) for p in g[1]):
+            return tag
+    return None
+
+
+def state(tag, name):
+    """a test state by name ("crateria-ship", with or without .state), or a path as it is"""
+    if os.path.exists(name):
+        return os.path.abspath(name)
+    for cand in (name, name + ".state"):
+        p = os.path.join(game_data(tag), cand)
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def bios_dir():
+    """the folder holding the PlayStation's scph5501.bin (the owner's, beside the repo)"""
+    for d in rom_dirs():
+        if os.path.exists(os.path.join(d, "scph5501.bin")):
+            return d
+    return None
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        r = rom(sys.argv[1]) if sys.argv[1] in GAMES else None
+        if not r:
+            sys.exit("no ROM for %s" % sys.argv[1])
+        print(r)
+    else:
+        for tag, g in GAMES.items():
+            print("%-6s %-22s %-6s %s" % (tag, g[0], g[4], rom(tag) or "(no ROM here)"))

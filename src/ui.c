@@ -145,7 +145,7 @@ void ui_load_script(const char* path) {
 		s->tick = t;
 		s->btns = 0;
 		s->action[0] = 0;
-		if (!strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
+		if (!strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
 		    !strncmp(what, "JOY", 3)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
@@ -190,6 +190,19 @@ static float pinch[4];  /* a script's PINCH: x, y, the spans from and to */
 static int pinchStep = -1;
 static void queue_pointer(int kind, int view, float px, float py, bool normalized);
 
+/* A script's touches on a screen by name (TAP:top:x,y, SWIPE:bottom:...,
+ * PINCH:top:..., fractions of that screen; PTR:kind,screen,x,y[,span] in
+ * its pixels: a recorded touch, tools/replay.py): straight into the pointer
+ * queue, so the same script runs in one window (the desktop, screens
+ * stacked) and on two displays (Android). top is screens[0]. */
+static int script_screen(const char** a) {
+	if (!strncmp(*a, "top:", 4)) return *a += 4, 0;
+	if (!strncmp(*a, "bottom:", 7)) return *a += 7, 1;
+	return -1;
+}
+static void queue_screen_pointer(int kind, int screen, float fx, float fy, float span);
+static int tapScreen = -1, swipeScreen = -1, pinchScreen = -1;
+
 static void push_finger(Uint32 type, float x, float y) {
 	SDL_Event ev;
 	memset(&ev, 0, sizeof(ev));
@@ -206,18 +219,38 @@ static void run_script(void) {
 	while (scriptPos < scriptLen && script[scriptPos].tick <= (long) ticks) {
 		ScriptLine* s = &script[scriptPos++];
 		if (!strncmp(s->action, "TAP:", 4)) {
-			sscanf(s->action + 4, "%f,%f", &tapX, &tapY);
-			push_finger(SDL_FINGERDOWN, tapX, tapY);
+			const char* a = s->action + 4;
+			tapScreen = script_screen(&a);
+			sscanf(a, "%f,%f", &tapX, &tapY);
+			if (tapScreen >= 0) queue_screen_pointer(1, tapScreen, tapX, tapY, 0);
+			else push_finger(SDL_FINGERDOWN, tapX, tapY);
 			scriptTapUp = (long) ticks + 2;
 		} else if (!strncmp(s->action, "SWIPE:", 6)) {
-			if (sscanf(s->action + 6, "%f,%f,%f,%f", &swipe[0], &swipe[1], &swipe[2], &swipe[3]) == 4) {
-				push_finger(SDL_FINGERDOWN, swipe[0], swipe[1]);
+			const char* a = s->action + 6;
+			int sc = script_screen(&a);
+			if (sscanf(a, "%f,%f,%f,%f", &swipe[0], &swipe[1], &swipe[2], &swipe[3]) == 4) {
+				swipeScreen = sc;
+				if (sc >= 0) queue_screen_pointer(1, sc, swipe[0], swipe[1], 0);
+				else push_finger(SDL_FINGERDOWN, swipe[0], swipe[1]);
 				swipeStep = 0;
 			}
 		} else if (!strncmp(s->action, "PINCH:", 6)) {
-			if (sscanf(s->action + 6, "%f,%f,%f,%f", &pinch[0], &pinch[1], &pinch[2], &pinch[3]) == 4) {
+			const char* a = s->action + 6;
+			int sc = script_screen(&a);
+			if (sscanf(a, "%f,%f,%f,%f", &pinch[0], &pinch[1], &pinch[2], &pinch[3]) == 4) {
+				pinchScreen = sc;
 				pinchStep = 0;
-				queue_pointer(1, 0, pinch[0], pinch[1], true); /* (the first finger) */
+				/* (the first finger) */
+				if (sc >= 0) queue_screen_pointer(1, sc, pinch[0], pinch[1], 0);
+				else queue_pointer(1, 0, pinch[0], pinch[1], true);
+			}
+		} else if (!strncmp(s->action, "PTR:", 4)) {
+			int kind = 0, sc = 0, x = 0, y = 0;
+			float span = 0;
+			if (sscanf(s->action + 4, "%d,%d,%d,%d,%f", &kind, &sc, &x, &y, &span) >= 4 && sc >= 0 && sc < nScreens && (kind < 4 || pinchOn)) {
+				Pointer p = { kind, sc, x, y, span };
+				int next = (pqTail + 1) % PQ;
+				if (next != pqHead) pq[pqTail] = p, pqTail = next;
 			}
 		} else if (!strncmp(s->action, "SHOT:", 5)) {
 			snprintf(pendingShot, sizeof(pendingShot), "%s", s->action + 5);
@@ -241,7 +274,8 @@ static void run_script(void) {
 		float t = ++swipeStep / 4.0f;
 		if (t > 1) t = 1;
 		float x = swipe[0] + (swipe[2] - swipe[0]) * t, y = swipe[1] + (swipe[3] - swipe[1]) * t;
-		push_finger(swipeStep <= 4 ? SDL_FINGERMOTION : SDL_FINGERUP, x, y);
+		if (swipeScreen >= 0) queue_screen_pointer(swipeStep <= 4 ? 3 : 2, swipeScreen, x, y, 0);
+		else push_finger(swipeStep <= 4 ? SDL_FINGERMOTION : SDL_FINGERUP, x, y);
 		if (swipeStep > 4) swipeStep = -1;
 	}
 	if (pinchStep >= 0) {
@@ -250,16 +284,20 @@ static void run_script(void) {
 		int st = ++pinchStep;
 		if (st <= 8) {
 			pinchSpan = pinch[2] + (pinch[3] - pinch[2]) * st / 8.0f;
-			queue_pointer(4, 0, pinch[0], pinch[1], true);
+			if (pinchScreen >= 0) queue_screen_pointer(4, pinchScreen, pinch[0], pinch[1], pinchSpan);
+			else queue_pointer(4, 0, pinch[0], pinch[1], true);
 		} else if (st == 9) {
-			queue_pointer(5, 0, pinch[0], pinch[1], true);
+			if (pinchScreen >= 0) queue_screen_pointer(5, pinchScreen, pinch[0], pinch[1], 0);
+			else queue_pointer(5, 0, pinch[0], pinch[1], true);
 		} else {
-			queue_pointer(2, 0, pinch[0], pinch[1], true);
+			if (pinchScreen >= 0) queue_screen_pointer(2, pinchScreen, pinch[0], pinch[1], 0);
+			else queue_pointer(2, 0, pinch[0], pinch[1], true);
 			pinchStep = -1;
 		}
 	}
 	if (scriptTapUp >= 0 && (long) ticks >= scriptTapUp) {
-		push_finger(SDL_FINGERUP, tapX, tapY);
+		if (tapScreen >= 0) queue_screen_pointer(2, tapScreen, tapX, tapY, 0);
+		else push_finger(SDL_FINGERUP, tapX, tapY);
 		scriptTapUp = -1;
 	}
 }
@@ -922,6 +960,18 @@ static void queue_pointer(int kind, int view, float px, float py, bool normalize
 	}
 	if (p.kind == 1) lastTouchScreen = p.screen;
 #endif
+	int next = (pqTail + 1) % PQ;
+	if (next != pqHead) {
+		pq[pqTail] = p;
+		pqTail = next;
+	}
+}
+
+static void queue_screen_pointer(int kind, int screen, float fx, float fy, float span) {
+	if (screen < 0 || screen >= nScreens || (kind >= 4 && !pinchOn)) return;
+	const SDL_Rect* r = &screens[screen].rect;
+	Pointer p = { kind, screen, SDL_clamp((int) (fx * r->w), 0, r->w - 1), SDL_clamp((int) (fy * r->h), 0, r->h - 1), span * r->w };
+	if (debug) fprintf(stderr, "pointer kind %d screen %d at %d,%d (script)\n", p.kind, p.screen, p.x, p.y);
 	int next = (pqTail + 1) % PQ;
 	if (next != pqHead) {
 		pq[pqTail] = p;
