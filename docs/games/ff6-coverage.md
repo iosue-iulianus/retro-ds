@@ -19,6 +19,8 @@ On the **device** (the Duo, by the session over adb, `scripts/duo-run.sh`; the o
 - **Cost** (the log's five-second windows): three turns with the list on, 60 fps held (60.0 to 60.2), emulating 5.85 ms a frame (worst window 6.14), drawing 1.38 ms (worst 1.82); with the list Off 5.80 and 1.68; walking the world map 5.44 and 1.17. Recognition adds nothing that shows. The only stalls were the runs' own pictures.
 - Earlier that day: both Submit a bug report rows (the pause menu's report pulled and replayed on the PC to the same picture). The night before, on the first build: the commands page with taps through a turn, and Row with the Short command set.
 
+- **The second round's build** (Dec 8, 23:49, commit 9ffa2eb), after the owner's checklist: slot 3's state says GOGO and slot 6 goes Terra's eight attacks, Def., EDGAR's four (as on the host: neither of the owner's two doubts there reproduced); a finger held on the Item list's arrow runs to 14/14 and stops; twelve taps took Whelk's speech to the next turn (eight of them while the game waited); the Slot words show with three reels stopped and not with two; the menu's fades in step at five moments; a tap on the party screen opens nothing. The bug report's note in Android's own text box: opened from the pause menu by a script, typed into from the PC over adb, OK pressed: saved "with a note", the note in the report, the report replayed on the PC to the same picture. The keyboard showed its suggestions and its microphone button there; speaking into it is the owner's to try.
+
 Every run checked the owner's files before and after (606, none changed); the ten staged battles in slots 0 to 9 are byte for byte as they were.
 
 ## How it's checked
