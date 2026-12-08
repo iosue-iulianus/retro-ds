@@ -20,6 +20,8 @@ set -e
 cd "$(dirname "$0")/.."
 make >/dev/null
 make tools >/dev/null
+# (the app as a local build: the cases with "app": "local")
+make app-local >/dev/null
 # (the sanitizers' builds, for the soaks: libasan may be missing)
 make tools-asan >/dev/null 2>&1 || true
 make app-asan >/dev/null 2>&1 || true

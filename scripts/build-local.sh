@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the Android APK here, as CI does (scripts/build-android.sh), for
 # trying a change on the Duo without a push: dist/retrods-vX.Y.Z-android.apk.
-# Then scripts/install-duo.sh puts it on the Duo.
+# Then scripts/install-duo.sh puts it on the Duo. Unlike CI's, it has the
+# local build's extras: HOME + SELECT (Back + Select) saves a bug report.
 #
 # The tools sit beside the repo, in ../toolchain (RETRODS_TOOLCHAIN to put
 # them elsewhere): jdk (a JDK 17 or newer), android-sdk (platform 34 and
@@ -55,4 +56,5 @@ if [ -z "${GITHUB_RUN_NUMBER:-}" ]; then
 	echo "build-local: version code $GITHUB_RUN_NUMBER${vc:+, as installed on the Duo}" >&2
 fi
 
-scripts/build-android.sh
+# a local build: HOME + SELECT (Back + Select) saves a bug report
+RETRODS_LOCAL_BUILD=1 scripts/build-android.sh

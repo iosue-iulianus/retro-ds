@@ -7372,6 +7372,20 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				}
 			}
 		}
+#ifdef RETRODS_LOCAL_BUILD
+		/* (local builds only, scripts/build-local.sh and make LOCAL=1: HOME +
+		 * SELECT saves a bug report, no note, as .capture "report" does; for
+		 * the owner's checklists. CI's builds don't have it.) */
+		if (btnNow[B_HOME] && btn_pressed(B_SELECT) && !menuOpen && modBtn == B_HOME) {
+			bool taken = false;
+			for (int i = 0; i < HK_COUNT; ++i) taken = taken || hkBtn[i] == B_SELECT;
+			if (!taken) {
+				fprintf(stderr, "hotkey: bug report (local build)\n");
+				bugQuick = true;
+				comboUsed = true;
+			}
+		}
+#endif
 		if (btn_released(B_HOME) && !(modBtn == B_HOME && comboUsed)) {
 			if (menuOpen) menuOpen = false;
 			else open_menu();

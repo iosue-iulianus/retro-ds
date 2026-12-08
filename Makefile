@@ -28,6 +28,12 @@ SIDE_DEF   += -DRETRODS_SIDE_CODES='"$(SIDE_CODES)"'
 endif
 endif
 OPTFLAGS   ?= -O2 -g
+# LOCAL=1: a local build's extras (RETRODS_LOCAL_BUILD: HOME + SELECT saves a
+# bug report); scripts/build-local.sh's APK has them, CI's builds never
+LOCAL      ?=
+ifneq ($(LOCAL),)
+SIDE_DEF   += -DRETRODS_LOCAL_BUILD
+endif
 
 override CFLAGS := $(OPTFLAGS) -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \
               -DRETRODS_VERSION='"$(VERSION)"' $(SIDE_DEF) -I$(SDL_PREFIX)/include/SDL2 -D_REENTRANT
@@ -86,12 +92,17 @@ build/host/retrods-harness-asan: tools/retrods-harness.c tools/png.c src/emu.c s
 app-asan:
 	$(MAKE) OUT=build/asan OPTFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
 
+# The app as a local build (LOCAL=1), in build/local (the suite's cases
+# with "app": "local" run it)
+app-local:
+	$(MAKE) OUT=build/local LOCAL=1
+
 m0: build/host/retrods-harness
 
 clean:
 	rm -rf build
 
-.PHONY: all tools tools-asan app-asan m0 clean
+.PHONY: all tools tools-asan app-asan app-local m0 clean
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is
 # only the stand-in fallback face for the font part

@@ -7,6 +7,7 @@
 # Set by android/app/build.gradle from Gradle properties:
 #   RETRODS_SDL_SRC     SDL2 source tree
 #   RETRODS_VERSION     version string
+#   RETRODS_LOCAL_BUILD ON in scripts/build-local.sh's builds (never CI's)
 cmake_minimum_required(VERSION 3.18)
 project(retrods C CXX)
 
@@ -45,5 +46,8 @@ add_library(main SHARED
 set_target_properties(main PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
 target_compile_options(main PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
 target_compile_definitions(main PRIVATE RETRODS_VERSION="${RETRODS_VERSION}" RETRODS_RA)
+if(RETRODS_LOCAL_BUILD)
+	target_compile_definitions(main PRIVATE RETRODS_LOCAL_BUILD)
+endif()
 target_include_directories(main PRIVATE "${RC}/src")
 target_link_libraries(main PRIVATE SDL2::SDL2 rcheevos webpdec z dl android log EGL GLESv2 mediandk m)

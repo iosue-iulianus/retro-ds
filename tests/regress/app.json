@@ -1,0 +1,39 @@
+{
+ "game": "smw",
+ "cases": [
+  {
+   "id": "app-bug-hotkey-local",
+   "rules": [],
+   "app": "local",
+   "expect": "A local build (make LOCAL=1, scripts/build-local.sh's APK): HOME + SELECT on the overworld saves a bug report with no note; the game plays on, no menu opens when HOME is let go, and 'Bug report saved in bug-reports.' shows over it.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "60 HOME",
+    "+4 HOME+SELECT",
+    "+6 -",
+    "+40 SHOT:after"
+   ],
+   "checks": [
+    {"type": "log", "what": "the hotkey seen", "match": "hotkey: bug report \\(local build\\)"},
+    {"type": "log", "what": "the report saved", "match": "^bug report: \\S+ saved"}
+   ]
+  },
+  {
+   "id": "app-bug-hotkey-not-ci",
+   "rules": [],
+   "expect": "The usual build (CI's, make without LOCAL): HOME + SELECT makes no bug report (HOME let go opens the menu, as before).",
+   "golden": [],
+   "state": "harness-file1-overworld",
+   "script": [
+    "60 HOME",
+    "+4 HOME+SELECT",
+    "+6 -",
+    "+40 SHOT:after"
+   ],
+   "checks": [
+    {"type": "no_log", "what": "no hotkey", "match": "hotkey: bug report"},
+    {"type": "no_log", "what": "no report", "match": "^bug report:"}
+   ]
+  }
+ ]
+}

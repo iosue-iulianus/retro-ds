@@ -69,6 +69,7 @@ ROOT = games.REPO
 HARNESS = os.path.join(ROOT, "build", "host", "retrods-harness")
 HARNESS_ASAN = os.path.join(ROOT, "build", "host", "retrods-harness-asan")
 APP_ASAN = os.path.join(ROOT, "build", "asan", "retrods")
+APP_LOCAL = os.path.join(ROOT, "build", "local", "retrods")   # make app-local: a case's "app": "local"
 CORE = os.path.join(ROOT, "build", "host", "bsnes_libretro.so")
 PSX_CORE = os.path.join(ROOT, "build", "host", "swanstation_libretro.so")
 SCREENS = {"top": ((look.WIN[0] - look.TOP[0]) // 2, 0, look.TOP[0], look.TOP[1]),
@@ -283,6 +284,14 @@ def run_app(case, args, workdir, res):
             res["notes"].append("with the sanitizers")
         else:
             res["notes"].append("NO sanitizers (make app-asan)")
+    if case.get("app") == "local":
+        # (a local build's extras, RETRODS_LOCAL_BUILD: scripts/build-local.sh's
+        # APK, make LOCAL=1; never CI's)
+        if not os.path.exists(APP_LOCAL):
+            res["error"] = "no %s (make app-local)" % APP_LOCAL
+            return
+        app = APP_LOCAL
+        env.update(RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
     env.update(case.get("env", {}))
     state = case.get("state", "fresh")
     if state != "fresh" and not games.state(tag, state):
