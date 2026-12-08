@@ -10,6 +10,8 @@
    "expect": "The same turn with Party list on the game screen set to Off: the game screen as the game draws it (its command window with the hand on Fight, its party window with TERRA yellow and the gauges); the commands page below as before."},
   {"id": "ff6-check-scenes", "rules": ["FF6-5", "FF6-1"], "check": "ff6scenes",
    "expect": "From power-on through New Game and the opening's narration and walk (an event script running): the party screen never up, the logo instead, though the party is in memory. On a save with the player in control: the party screen."},
+  {"id": "ff6-check-rev1", "rules": ["FF6-2", "FF6-3"], "check": "ff6rev1", "made_by": "tools/ff6_cases.py make REV1ROM --data ../test-data/rev1; tools/ff6_census.py state REV1ROM --data ../test-data/rev1",
+   "expect": "Rev 1 (C0FA0464), the ROM beside 1.0's: the staged battles that start from a save, from states made with the Rev 1 ROM, each with its steps and what the page and the game must show; then a battle soaked with every check."},
   {"id": "ff6-check-party", "rules": ["FF6-5"], "check": "ff6party", "expect": "The party screen RetroDS draws pixel for pixel as the game's main menu (seven saves)."},
   {"id": "ff6-check-menus", "rules": ["FF6-2", "FF6-3"], "check": "ff6menus", "expect": "A tap on each command opens the game's own menu for it, and the lists read as the game holds them."},
   {"id": "ff6-check-acts", "rules": ["FF6-3"], "check": "ff6acts", "expect": "Taps that act: damage, healing, each Blitz queued as itself, Row and Def., a target the rules don't allow refused."},

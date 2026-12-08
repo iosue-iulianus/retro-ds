@@ -1334,6 +1334,54 @@ def ff6_cases(rom, data, out):
             c["name"], c["about"], "; not shown: " + " | ".join(missing) if missing else "", "; shown: " + " | ".join(found) if found else ""))
 
 
+REV1_NAME = "Final Fantasy III (USA) (Rev 1).sfc"
+
+
+def ff6_rev1(rom, data, out):
+    """Rev 1 (C0FA0464: only the battle code's banks differ from 1.0): the
+    staged battles from states made with the Rev 1 ROM (tools/ff6_cases.py
+    make REV1ROM --data ../test-data/rev1: the cases that start from a
+    save; the ones on a 1.0 state made another way aren't there), and a
+    battle soaked with every check. The ROM is looked for beside 1.0's."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ff6_cases as F
+    rev1 = os.path.join(os.path.dirname(rom), REV1_NAME)
+    rdata = os.path.join(data, "rev1")
+    if not os.path.exists(rev1):
+        report("ff6rev1", False, "no %s beside the 1.0 ROM" % REV1_NAME)
+        return
+    ran = 0
+    for c in F.CASES:
+        path = F.state_path(rdata, c["name"])
+        if "state" in c or c.get("fight", ("", "front"))[1] != "front":
+            continue   # (on a 1.0 state; or a battle type the harness can only force on 1.0)
+        if not os.path.exists(path):
+            report("ff6rev1", False, "%s: no Rev 1 state (tools/ff6_cases.py make REV1ROM --data ../test-data/rev1)" % c["name"])
+            continue
+        try:
+            text = harness(rev1, out, ["load " + path, "wait 2"] + c["steps"], "rev1-" + c["name"])
+        except RuntimeError as ex:
+            report("ff6rev1", False, "%s: %s" % (c["name"], ex))
+            continue
+        ran += 1
+        missing = [e for e in c.get("expect", []) if not re.search(e, text)]
+        found = [e for e in c.get("never", []) if re.search(e, text)]
+        if missing or found:
+            report("ff6rev1", False, "%s (%s)%s%s" % (c["name"], c["about"], "; not shown: " + " | ".join(missing) if missing else "", "; shown: " + " | ".join(found) if found else ""))
+    report("ff6rev1", ran >= 30, "%d staged battles run on Rev 1 (their failures, if any, above)" % ran)
+    walk = os.path.join(rdata, "final-fantasy-vi", "census-walk.state")
+    if not os.path.exists(walk):
+        report("ff6rev1", False, "no census-walk.state for Rev 1 (tools/ff6_census.py state REV1ROM --data ../test-data/rev1)")
+        return
+    try:
+        text = harness(rev1, out, ["load " + walk, "wait 5", "ff6 fight 0x20", "ff6 soak 3000 7"], "rev1-soak")
+    except RuntimeError:   # (a soak with failures exits 4: its log says which)
+        text = open(os.path.join(out, "rev1-soak.log")).read()
+    m = re.search(r"ff6 soak: (\d+ frames, \d+ taps \(\d+ taken, \d+ dropped before their last press\), \d+ pad presses), (\d+) failures", text)
+    fails = re.findall(r"ff6 soak FAIL \(frame \d+\): (.*)", text)
+    report("ff6rev1", m is not None and m.group(2) == "0", "a battle soaked on Rev 1: %s%s" % (m.group(1) if m else "didn't run", "; " + "; ".join(fails[:3]) if fails else ""))
+
+
 def ff6_fresh(rom, data, out):
     """from power-on with no state and no save: the title, New Game, the
     opening's walk to Narshe and its first battle (Symphony of the Night's
@@ -1458,7 +1506,7 @@ CHECKS = {
     "ff6party": ("ff6", ff6_party), "ff6menus": ("ff6", ff6_menus), "ff6acts": ("ff6", ff6_acts), "ff6pad": ("ff6", ff6_pad),
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
-    "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes),
+    "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
 }
 
 
