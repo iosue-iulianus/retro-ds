@@ -6,6 +6,13 @@
 #
 #   scripts/prove-fix.sh FIX_COMMIT CASE [CASE ...]
 #   scripts/prove-fix.sh e4beda3 sotn-fresh-boot
+#   scripts/prove-fix.sh --patch tests/regress/unfix/NAME.patch CASE [CASE ...]
+#
+# --patch: for a fix whose commit can't be taken out by itself any more
+# (later work builds on it), or whose commit also added its case (reverting
+# it takes the case away, and the suite passes for the wrong reason): a
+# diff kept in tests/regress/unfix/ that takes just the fix's code out of
+# HEAD. If it no longer applies, the code it undoes has moved: make it again.
 #
 # The worktree is under /tmp and removed afterwards (KEEP=1 keeps it). It
 # uses this tree's deps and cores, and ../test-data and the ROMs as usual.
@@ -13,18 +20,33 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
-fix="$1"; shift
-[ $# -gt 0 ] || { echo "prove-fix: FIX_COMMIT CASE..." >&2; exit 1; }
-sha="$(git rev-parse --short "$fix")"
+patch=
+if [ "${1:-}" = "--patch" ]; then
+	patch="$(realpath "${2:?--patch needs a file}")"; shift 2
+	[ $# -gt 0 ] || { echo "prove-fix: --patch FILE CASE..." >&2; exit 1; }
+	sha="$(basename "$patch" .patch)"
+else
+	fix="$1"; shift
+	[ $# -gt 0 ] || { echo "prove-fix: FIX_COMMIT CASE..." >&2; exit 1; }
+	sha="$(git rev-parse --short "$fix")"
+fi
 wt="$(mktemp -d /tmp/prove-fix-XXXXXX)"
 trap '[ "${KEEP:-0}" = 1 ] || { git worktree remove --force "$wt" >/dev/null 2>&1 || true; rm -rf "$wt"; }' EXIT
 git worktree add --detach "$wt" HEAD >/dev/null 2>&1
-if ! git -C "$wt" revert -n "$fix" >/dev/null 2>&1; then
-	echo "prove-fix: $sha doesn't revert cleanly on HEAD (later work builds on it): $(git -C "$wt" diff --name-only --diff-filter=U | tr '\n' ' ')" >&2
-	exit 3
+if [ -n "$patch" ]; then
+	if ! git -C "$wt" apply "$patch" >/dev/null 2>&1; then
+		echo "prove-fix: $patch doesn't apply to HEAD (the code it undoes has moved: make the patch again)" >&2
+		exit 3
+	fi
+	echo "prove-fix: building HEAD with $sha.patch applied (the fix's code taken out)" >&2
+else
+	if ! git -C "$wt" revert -n "$fix" >/dev/null 2>&1; then
+		echo "prove-fix: $sha doesn't revert cleanly on HEAD (later work builds on it): $(git -C "$wt" diff --name-only --diff-filter=U | tr '\n' ' ')" >&2
+		exit 3
+	fi
+	echo "prove-fix: building HEAD without $sha ($(git log -1 --format=%s "$fix"))" >&2
 fi
 ln -sfn "$root/deps" "$wt/deps"
-echo "prove-fix: building HEAD without $sha ($(git log -1 --format=%s "$fix"))" >&2
 make -C "$wt" -j"$(nproc)" >/dev/null 2>&1 || { echo "prove-fix: the tree without $sha doesn't build" >&2; exit 3; }
 make -C "$wt" tools >/dev/null 2>&1
 make -C "$wt" app-local >/dev/null 2>&1 || true
