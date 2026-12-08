@@ -6,16 +6,20 @@ The project's owner decides what goes in and tests every change on a dual-screen
 
 ## Reporting a bug
 
-The quickest way to a fix is a bug report made by RetroDS itself:
+[Open a new issue](../../issues/new/choose) with the **Something's wrong** form, give it a short title (the game and what's wrong), and say:
 
-1. Right after the problem shows, open RetroDS's menu (tap the game screen or press HOME) and choose **Submit a Bug Report**. For Super Nintendo games it keeps the last 10 seconds or so of the game, every button pressed, and the end of RetroDS's log, so the problem can be played back exactly as it happened. (For PlayStation games it keeps the log; describe what you did.)
-2. Copy the zip it makes, from the `bug-reports` folder inside the `RetroDS` folder, to a computer or phone.
-3. [Open a new issue](../../issues/new/choose) with the **Something's wrong** form, give it a short title (the game and what's wrong), and drag the zip into the description.
-4. Say which game and release (USA, Japan...), what you were doing, what you expected and what happened instead, your device and RetroDS's version (Settings > System > Updates shows it).
+- which game and release (USA, Japan...), what you were doing, what you expected and what happened instead;
+- your device and RetroDS's version (Settings > System > Updates shows it).
 
-If the problem isn't in a game (the game list, the settings, installing), a normal issue with a screenshot and the steps to get there is fine.
+Then show it, the more the better:
 
-**Never attach games, BIOS files or anything copyrighted.** The bug report leaves your ROM out on purpose.
+- **A video clip** is best for anything that moves. Turn on **Video clips** once (in the game list's Settings > Speed and Sound, or the System tab of RetroDS's menu in a game); after that, **Save clip** in RetroDS's menu (tap the game screen or press HOME) keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in `Pictures/RetroDS`.
+- **A screenshot**: **Take screenshot** in the same menu saves both screens to `Pictures/RetroDS`.
+- **RetroDS's log**: `RetroDS/retrods.log` says what the app was doing (it names your games' files, nothing else about you).
+
+A built-in bug report that records the last seconds of play so the problem can be replayed exactly is coming back to the menu in the next release.
+
+**Never attach games, BIOS files or anything copyrighted.**
 
 ## Asking for a game or a feature
 

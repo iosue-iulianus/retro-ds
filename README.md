@@ -191,7 +191,7 @@ RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to exp
 
 ## Contributing
 
-Bug reports, game requests and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how: the in-app bug report, what makes a game a good fit, building, the rules every second screen follows, testing, and what a pull request needs. Start with [Philosophy](wiki/Philosophy.md): it explains why the second screens look and work the way they do.
+Bug reports, game requests and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how: reporting a bug, what makes a game a good fit, building, the rules every second screen follows, testing, and what a pull request needs. Start with [Philosophy](wiki/Philosophy.md): it explains why the second screens look and work the way they do.
 
 ## Credits
 
