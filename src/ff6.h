@@ -176,7 +176,7 @@ void ff6_party_draw(const Ff6Rom* rom, const Ff6Party* p, uint32_t* out);
 #define FF6_BATTLE_H 240
 
 typedef struct {
-	bool here;
+	bool here;         /* on a line of the game's party window (Ff6BattleView's line[]) */
 	char name[7];
 	int portrait;
 	int hp, hpMax, mp, mpMax;
@@ -188,6 +188,7 @@ typedef struct {
 	bool ready;        /* the battle's copies are made (not as it starts) */
 	bool dialogue;     /* the game's battle dialogue window is up ($64D5; a boss speaking, "Hold it!"): in the battle windows' place, with every menu closed */
 	Ff6Fighter f[4];
+	int line[4];       /* the game's party window: the party slot on each of its four lines ($64D6 + line), -1 an empty one */
 	Ff6Battle menu;
 	/* an open list (Magic, Item, Lore, Rage, Dance, Magitek, Throw,
 	 * Tools), as the game lays it out (so the pad moves its cursor as

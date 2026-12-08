@@ -930,11 +930,15 @@ static int f6_fight(Emu* e, const char* romPath, int formation, int kind) {
  * game's text codes, 64 bytes a row): words $7800 the top windows (rows 1,
  * 3, 5, 7: an enemy name at column 2, the party's names at 14, HP at 21),
  * $7900 the command window's text, $7C00 the open list (five rows of two
- * tile rows, a ring: list row r in ring place r % 5). Compared after a
+ * tile rows, a ring: the window's top row in place ($7AFD + 1) % 5).
+ * Compared after a
  * frame with what RetroDS reads and draws: the party's names and HP, the
  * commands of whose turn it is (greyed: the tile's palette 1), the
- * enemies' names as sets (the game lists each kind once, RetroDS a button
- * for each monster), the rows of the open list the game's window shows.
+ * enemies' names (the game lists each kind once, RetroDS a button for each
+ * monster: a name RetroDS has and the game's window doesn't is a
+ * difference; one only the game has is noted), every monster the game
+ * lets be targeted against the target page's buttons, the rows of the
+ * open list the game's window shows.
  * Returns the kinds that differ (bits), the first of each described */
 enum { TEXT_PARTY = 1, TEXT_COMMANDS = 2, TEXT_ENEMIES = 4, TEXT_LIST = 8 };
 static const char* textKinds[] = { "the party's names and HP", "the commands", "the enemies' names", "the open list's rows" };
@@ -951,6 +955,22 @@ static void vram_text(const uint8_t* v, uint32_t base, int row, int col, int n, 
 	ff6_ascii(codes, out, (int) max);
 }
 
+/* where a name (the game's text codes, as the pages hold it: an icon and
+ * padding round its letters) is in a tile row: the column of its first
+ * letter, -1 if it isn't there. cols: how many columns to look through */
+static int vram_find(const uint8_t* v, uint32_t base, int row, const char* codes, int cols) {
+	int a = 0, n = (int) strlen(codes);
+	while (n && (uint8_t) codes[n - 1] == 0xFF) --n;
+	while (a < n && ((uint8_t) codes[a] == 0xFF || (uint8_t) codes[a] < 0x80)) ++a;
+	if (a >= n) return -1;
+	for (int c = 0; c + (n - a) <= cols; ++c) {
+		bool same = true;
+		for (int i = a; i < n && same; ++i) same = v[base + 64 * (uint32_t) row + 2 * (uint32_t) (c + i - a)] == (uint8_t) codes[i];
+		if (same) return c;
+	}
+	return -1;
+}
+
 static void trim(char* s) {
 	size_t n = strlen(s), a = 0;
 	while (n && s[n - 1] == ' ') s[--n] = 0;
@@ -958,6 +978,7 @@ static void trim(char* s) {
 	memmove(s, s + a, n - a + 1);
 }
 
+static char f6TextOnlyGame[64]; /* (the last name only the game's window had: said once) */
 static int f6_text_check(Emu* e, char why[4][200]) {
 	size_t vn;
 	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
@@ -967,18 +988,20 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 	if (!v || vn < 0x10000 || !f6play.valid || view->dialogue) return 0;
 	char game[48], ours[48];
 	/* the party */
-	for (int s = 0; s < 4; ++s) {
-		vram_text(v, 0xF000, 1 + 2 * s, 14, 6, game, sizeof game);
+	for (int r = 0; r < 4; ++r) {
+		/* (line r of the game's window against the same line of RetroDS's list) */
+		const Ff6Fighter* f = view->line[r] >= 0 ? &view->f[view->line[r]] : NULL;
+		vram_text(v, 0xF000, 1 + 2 * r, 14, 6, game, sizeof game);
 		ours[0] = 0;
-		if (view->f[s].here) ff6_ascii(view->f[s].name, ours, sizeof ours);
+		if (f) ff6_ascii(f->name, ours, sizeof ours);
 		trim(game), trim(ours);
 		char hp[16];
-		vram_text(v, 0xF000, 1 + 2 * s, 21, 4, hp, sizeof hp);
+		vram_text(v, 0xF000, 1 + 2 * r, 21, 4, hp, sizeof hp);
 		trim(hp);
-		bool nameBad = strcmp(game, ours) != 0, hpBad = view->f[s].here && atoi(hp) != view->f[s].hp;
+		bool nameBad = strcmp(game, ours) != 0, hpBad = f && atoi(hp) != f->hp;
 		if ((nameBad || hpBad) && !(bad & TEXT_PARTY)) {
 			bad |= TEXT_PARTY;
-			snprintf(why[0], 200, "place %d: the game's window has \"%s\" %s, RetroDS \"%s\" %d", s, game, hp, ours, view->f[s].here ? view->f[s].hp : -1);
+			snprintf(why[0], 200, "line %d: the game's window has \"%s\" %s, RetroDS \"%s\" %d", r, game, hp, ours, f ? f->hp : -1);
 		}
 	}
 	/* the commands, while the command list is up (wherever the game lays
@@ -993,9 +1016,8 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 			if (!ours[0]) continue;
 			bool found = false, grey = false;
 			for (int row = 0; row < 8 && !found; ++row) {
-				vram_text(v, 0xF200, row, 0, 20, game, sizeof game); /* (the Short set's cross reaches column 19) */
-				const char* at = strstr(game, ours);
-				if (at) found = true, grey = (v[0xF200 + 64 * row + 2 * (int) (at - game) + 1] & 0x1C) == 0x04;
+				int col = vram_find(v, 0xF200, row, codes, 20); /* (the Short set's cross reaches column 19) */
+				if (col >= 0) found = true, grey = (v[0xF200 + 64 * row + 2 * col + 1] & 0x1C) == 0x04;
 			}
 			if ((!found || grey != m->disabled[k]) && !(bad & TEXT_COMMANDS)) {
 				bad |= TEXT_COMMANDS;
@@ -1026,17 +1048,36 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 			for (int j = 0; j < ng; ++j) in |= !strcmp(g[j], r[i]);
 			if (!in) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "RetroDS names \"%s\", the game's window doesn't (it has %d names: \"%s\" ...)", r[i], ng, ng ? g[0] : "");
 		}
-		/* (with none alive the battle is ending: the game leaves its window as it was) */
-		for (int j = 0; j < ng && view->nEnemies && !(bad & TEXT_ENEMIES); ++j) {
+		/* (a name the game's window has and RetroDS doesn't isn't a failure:
+		 * the game leaves a name up for a monster that has left the field,
+		 * as Wrexsoul hidden in a character, and at a battle's end. Counted,
+		 * for the census: f6TextOnlyGame) */
+		for (int j = 0; j < ng && view->nEnemies; ++j) {
 			bool in = false;
 			for (int i = 0; i < nr; ++i) in |= !strcmp(g[j], r[i]);
-			if (!in) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "the game's window names \"%s\", RetroDS has no enemy of that name (%d alive)", g[j], view->nEnemies);
+			if (!in && strcmp(f6TextOnlyGame, g[j])) {
+				snprintf(f6TextOnlyGame, sizeof f6TextOnlyGame, "%s", g[j]);
+				printf("ff6 text note (frame %lu): the game's window names \"%s\", RetroDS has no enemy of that name on the field (%d alive)\n", (unsigned long) e->frames, g[j], view->nEnemies);
+			}
+		}
+		/* what matters to a finger: every monster the game lets be targeted
+		 * now ($0092) has a button on the target page */
+		if (m->open && !m->closing && m->menu == FF6_MENU_TARGET && m->shown == FF6_MENU_TARGET) {
+			for (int n = 0; n < 6 && !(bad & TEXT_ENEMIES); ++n) {
+				if (!(m->validMons >> n & 1)) continue;
+				bool has = false;
+				for (int i = 0; i < view->nEnemies; ++i) has |= view->enemy[i] == n;
+				if (!has) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "the game lets monster %d be targeted ($0092 %02X), RetroDS has no button for it", n, m->validMons);
+			}
 		}
 	}
 	/* the open list: the four rows the game's window shows */
 	if (m->open && !m->closing && ff6_list_menu(m->shown) && m->menu == m->shown && m->shown != FF6_MENU_ESPER && view->listCols > 0) {
+		/* (the ring: the window's top row is in place ($7AFD + 1) % 5, the next rows after it) */
+		int ring0 = (emu_read8(e, 0x7E7AFD) + 1) % 5;
 		for (int r = view->listGameTop; r < view->listGameTop + 4; ++r) {
-			vram_text(v, 0xF800, 1 + 2 * (r % 5), 0, 32, game, sizeof game);
+			int place = (ring0 + r - view->listGameTop) % 5;
+			vram_text(v, 0xF800, 1 + 2 * place, 0, 32, game, sizeof game);
 			for (int c = 0; c < view->listCols; ++c) {
 				int i = r * view->listCols + c;
 				char codes[16];
@@ -1045,8 +1086,8 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 				ff6_ascii(codes, ours, sizeof ours);
 				trim(ours);
 				if (!ours[0]) continue;
-				const char* at = strstr(game, ours);
-				bool grey = at && (v[0xF800 + 64 * (1 + 2 * (r % 5)) + 2 * (int) (at - game) + 1] & 0x1C) == 0x04;
+				int col = vram_find(v, 0xF800, 1 + 2 * place, codes, 32);
+				bool at = col >= 0, grey = at && (v[0xF800 + 64 * (1 + 2 * place) + 2 * col + 1] & 0x1C) == 0x04;
 				if ((!at || grey != view->listOff[i]) && !(bad & TEXT_LIST)) {
 					bad |= TEXT_LIST;
 					snprintf(why[3], 200, "row %d \"%s\"%s: %s (the game's line: \"%s\")", i, ours, view->listOff[i] ? " (grey)" : "",

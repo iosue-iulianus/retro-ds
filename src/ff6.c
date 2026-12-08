@@ -53,9 +53,13 @@ void ff6_battle(Emu* e, Ff6Battle* b) {
 	b->monTarget = emu_read8(e, 0x7E7B7E) & 0x3F;
 	b->monAlive = 0;
 	for (int i = 0; i < 6; ++i) {
-		/* alive: here ($3AA8 + 2n bit 0), not dead (its status, $3EEC + 2n bit 7) */
-		bool here = emu_read8(e, 0x7E3AA8 + 2 * (uint32_t) i) & 1, dead = emu_read8(e, 0x7E3EEC + 2 * (uint32_t) i) & 0x80;
-		if (here && !dead) b->monAlive |= 1 << i;
+		/* alive, by the game's own rule for its name window
+		 * (UpdateMonsterGfxBuf): here ($3AA8 + 2n bit 0), not died or
+		 * escaped ($3A3A's bit), on the field ($3409's: not waiting to
+		 * enter), and not dead, petrified or a zombie ($3EEC + 2n) */
+		bool here = emu_read8(e, 0x7E3AA8 + 2 * (uint32_t) i) & 1, dead = emu_read8(e, 0x7E3EEC + 2 * (uint32_t) i) & 0xC2;
+		bool gone = emu_read8(e, 0x7E3A3A) >> i & 1, in = emu_read8(e, 0x7E3409) >> i & 1;
+		if (here && !dead && !gone && in) b->monAlive |= 1 << i;
 		uint16_t id = emu_read16(e, 0x7E2001 + 2 * (uint32_t) i);
 		b->monType[i] = id == 0xFFFF ? -1 : id & 0x1FF;
 		/* (MONSTER_FLAG::HIDE_NAME: the game leaves it out of its name window) */
@@ -604,11 +608,19 @@ void ff6_battle_view(Emu* e, Ff6BattleView* v) {
 	/* (as a battle starts, for about a second, its copies aren't made yet:
 	 * $201D is FF and every HP FFFF) */
 	v->ready = shown && !(shown & 0xF0);
+	/* the game's party window: the party slot on each of its lines (a
+	 * script may have taken a character out; the game plays some battles'
+	 * characters itself and names none; a lone character in the second
+	 * place is on the first line) */
+	for (int r = 0; r < 4; ++r) {
+		int s = emu_read8(e, 0x7E64D6 + (uint32_t) r);
+		v->line[r] = s < 4 && (shown >> s & 1) ? s : -1;
+		if (v->line[r] >= 0) v->f[v->line[r]].here = true;
+	}
 	for (int s = 0; s < 4; ++s) {
 		Ff6Fighter* f = &v->f[s];
 		/* the battle's own copy for its windows ($2EAE + 32 x slot) */
 		uint32_t b = 0x7E2EAE + 32 * (uint32_t) s;
-		f->here = (shown >> s & 1) != 0;
 		if (!f->here) continue;
 		/* the portrait, by the main menu's rule (LoadPortraitGfx): an imp's
 		 * for an imp, Locke's for Locke whatever he's dressed as, else the
@@ -1302,11 +1314,13 @@ void ff6_strip_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 	battle_pals(rom, v, &p);
 	add_win(0, 0, 30, 6);
 	draw_wins(rom, v->style, v->winPal, out);
-	for (int s = 0, row = 0; s < 4; ++s) {
+	for (int r = 0; r < 4; ++r) {
+		/* (the game's own lines, in its order) */
+		int s = v->line[r];
+		if (s < 0) continue;
 		const Ff6Fighter* f = &v->f[s];
-		if (!f->here) continue;
 		/* (rows 12 pixels apart: tile row 1 and a shift up) */
-		int y = 8 + 12 * row++, ty = (y + 7) / 8;
+		int y = 8 + 12 * r, ty = (y + 7) / 8;
 		textUp = ty * 8 - y;
 		bool turn = v->menu.open && v->menu.slot == s;
 		text(out, rom, f->name, 1, ty, turn ? p.yellow : p.white);
@@ -1469,24 +1483,23 @@ bool ff6_look(const Ff6Rom* rom, const Ff6BattleView* v, const uint32_t* fb, int
 	++look->looks;
 	if (!rom || !fb || w < 256 || h < 224 || !v->ready) return false;
 	int kx = w / 256, ky = h >= 448 ? 2 : 1;
-	/* the party window: the first character shown whose name can be looked
-	 * for, anywhere in the strip; the others' in their lines under it, 12
-	 * apart, by their place in the party (the game keeps a line for each
-	 * place) */
+	/* the party window: the first of its lines whose name can be looked
+	 * for, anywhere in the strip; the other lines' names under it, 12
+	 * apart (the game's own lines: its $64D6) */
 	int first = -1, total = 0;
-	for (int s = 0; s < 4; ++s) {
-		if (!v->f[s].here) continue;
-		int wgt = text_weight(v->f[s].name, 6);
+	for (int r = 0; r < 4; ++r) {
+		if (v->line[r] < 0) continue;
+		int wgt = text_weight(v->f[v->line[r]].name, 6);
 		total += wgt;
-		if (first < 0 && wgt >= 2) first = s;
+		if (first < 0 && wgt >= 2) first = r;
 	}
-	if (first >= 0 && total >= 3 && text_find(rom, fb, w, kx, ky, v->f[first].name, 6, 2, &look->x, &look->y, &look->searches)) {
+	if (first >= 0 && total >= 3 && text_find(rom, fb, w, kx, ky, v->f[v->line[first]].name, 6, 2, &look->x, &look->y, &look->searches)) {
 		bool all = true;
-		for (int s = 0; s < 4 && all; ++s) {
-			if (!v->f[s].here || s == first || !text_weight(v->f[s].name, 6)) continue;
-			int y = look->y + 12 * (s - first);
+		for (int r = 0; r < 4 && all; ++r) {
+			if (v->line[r] < 0 || r == first || !text_weight(v->f[v->line[r]].name, 6)) continue;
+			int y = look->y + 12 * (r - first);
 			if (y + 8 > h / ky) y = -1;
-			all = y >= 0 && text_seen(rom, fb, w, kx, ky, v->f[s].name, 6, look->x, y) >= 1;
+			all = y >= 0 && text_seen(rom, fb, w, kx, ky, v->f[v->line[r]].name, 6, look->x, y) >= 1;
 		}
 		if (all) {
 			look->seen = true, look->what = FF6_SEEN_PARTY;

@@ -220,6 +220,13 @@ CASES = [
          expect=[r"ff6 text: as the game's own windows", r'ff6 button: enemy 0 "Whelk"', r'ff6 button: enemy 1 "" .*hand', r"ff6 action: slot .. command 00 attack .. targets 00 02"],
          never=[r'"Head"'],
          note="Whelk, after the talking. Tap Fight: two enemy buttons, Whelk and one without a name (the head: the game itself doesn't name it; its hand is on the head on the game screen). Tap the nameless one: the character attacks the head."),
+    dict(name="party-lines", about="a character the game's party window leaves out (Vargas blows the party's fourth away: its lines are $64D6)",
+         save=["party=terra,locke,edgar,sabin", "level=60"], fight=("0x1B3", "front"),
+         wait=["ff6 soak 1500 1435", "until 7E64D9:FF max=1500", "until 7E64D5:00 max=3000 keys=A", "wait 120"],
+         steps=["ff6 trace 6", "peek 7E64D6 4", "ff6 text", "ff6 page", "ff6 battlepic party-lines"],
+         expect=[r"peek 7E64D6: 00 01 02 FF", r"ff6 text: as the game's own windows", r'ff6 fighter: 0 "TERRA"', r'ff6 fighter: 2 "EDGAR"'],
+         never=[r'ff6 fighter: 3 '],
+         note="Vargas, once hurt, sends one of the party flying. The game's own list then has three names; so have RetroDS's list on the game screen and its pages."),
     # FF6-2's cover: the party's list on the game screen only while the game's picture shows there what RetroDS shows itself
     dict(name="cover-turn", about="the cover through ordinary turns (Fight on an enemy; an item on a character): never off",
          state="case-commands-window", save=[], turn=0,
