@@ -483,6 +483,21 @@ def git(*a):
     return subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True).stdout.strip()
 
 
+def stamp_rank(scope):
+    """how much of the suite a run's scope covered: 2 the whole suite, 1 the
+    games a change touches, 0 a hand-picked part or one without the slow cases"""
+    if "without the slow cases" in scope or scope.startswith("partial"):
+        return 0
+    return 2 if scope == "full" else 1 if scope.startswith("changed since") else 0
+
+
+def stamp_replaces(old, new):
+    """a new passing run's stamp replaces the commit's old one unless the old
+    covered more (a --fast or partial run after a full pass once took the
+    full pass's stamp away, and scripts/verified.sh refused the commit)"""
+    return stamp_rank(new) >= stamp_rank(old)
+
+
 def write_stamp(results, scope, secs):
     """build/verified/<commit>: this commit's passing run (A8: the build and
     install scripts look for it). Only for a clean tree: a dirty one isn't a commit."""
@@ -492,6 +507,13 @@ def write_stamp(results, scope, secs):
         return "no stamp: the tree has uncommitted changes (commit, then run again)"
     d = os.path.join(ROOT, "build", "verified")
     os.makedirs(d, exist_ok=True)
+    if os.path.exists(os.path.join(d, head)):
+        try:
+            old = json.load(open(os.path.join(d, head))).get("scope", "")
+        except ValueError:
+            old = ""
+        if not stamp_replaces(old, scope):
+            return "stamp kept: this commit already has a wider passing run (%s); this one was %s" % (old, scope)
     with open(os.path.join(d, head), "w") as f:
         json.dump({"commit": head, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "scope": scope, "seconds": round(secs, 1),
                    "cases": [r["case"]["id"] for r in results if not r["skipped"]],
@@ -516,7 +538,15 @@ def main():
     ap.add_argument("--json", metavar="FILE")
     ap.add_argument("--no-stamp", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true", help="print each case as it ends")
+    ap.add_argument("--self-test", action="store_true", help="check the runner's own rules (the stamp's) and stop")
     args = ap.parse_args()
+    if args.self_test:
+        want = [("full", "full, without the slow cases", False), ("full", "partial: sm", False), ("full", "changed since abc: sm", False),
+                ("changed since abc: sm", "partial: sm", False), ("changed since abc: sm", "full", True), ("partial: sm", "full", True),
+                ("full", "full", True), ("", "partial: sm", True), ("full, without the slow cases", "changed since abc: sm", True)]
+        bad = [(o, n) for o, n, r in want if stamp_replaces(o, n) != r]
+        print("self-test: the stamp's rule, %d cases, %s" % (len(want), "ok" if not bad else "WRONG for %s" % bad))
+        return 1 if bad else 0
     if args.data:
         os.environ["RETRODS_DATA"] = os.path.abspath(args.data)
     args.golden = os.path.abspath(args.golden or os.path.join(games.data_dir(), "golden"))

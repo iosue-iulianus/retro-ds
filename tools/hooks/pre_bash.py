@@ -20,6 +20,10 @@ except Exception:
 if data.get("tool_name") != "Bash":
     sys.exit(0)
 cmd = (data.get("tool_input") or {}).get("command", "")
+# only RetroDS's worktrees (gba-ds, gba-ds-*): the session's folder is one,
+# or the command goes into one; other projects' installs are theirs
+if "/gba-ds" not in (data.get("cwd") or "") and not re.search(r"gba-ds", cmd):
+    sys.exit(0)
 # (what the scripts themselves run doesn't come through here: only what's
 # typed. Each command of the line by its first word, so a grep for "gradle"
 # or a path with "install" in it isn't taken for one)

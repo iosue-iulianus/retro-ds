@@ -28,4 +28,5 @@ for a in "$@"; do
 	--alttp|--sm|--smw|--yi|--ff6|--sotn|--only) exec python3 tools/check_games.py "$@" ;;
 	esac
 done
+python3 tools/regress.py --self-test >/dev/null || { python3 tools/regress.py --self-test; exit 1; }
 exec python3 tools/regress.py "$@"

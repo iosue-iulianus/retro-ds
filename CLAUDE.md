@@ -372,6 +372,56 @@ Device details:
 - Debug logging (`RETRODS_DEBUG`) can't be switched on at runtime on
   Android; the log has the 5-second frame lines and touch lines.
 
+## Before anything reaches the owner (the toolchain, Dec 8, 2026)
+
+The owner: "far too many single changes > test on the Duo > that didn't
+work > fix > test again". A session builds, tests on the PC, tests on the
+Duo by itself, looks at the results and fixes, before the owner sees a
+build. The owner picks designs up front from mockups and tests feel and
+taste once, with a checklist. What they find comes back as a report that
+replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
+
+1. **Rule first** (`docs/games/<game>.md`), then the code, then a case
+   (`tests/regress/<game>.json`) that says in words what should be seen.
+2. **Look.** `scripts/look.sh GAME STATE SCRIPT` on every scenario the
+   change touches: both screens at the Duo's sizes, or a frame sheet for
+   anything that moves. Open the pictures at full size and write what you
+   expected and what you saw in `build/look-notes.md`. Not done until
+   that's written.
+3. **The suite.** `scripts/check-games.sh` (about 6 minutes, host;
+   `--changed` for the games the branch touches, `--fast` while working).
+   A pass on a clean tree writes `build/verified/<commit>`. A new picture
+   is approved (`tools/regress.py --update ID`) only after it was looked
+   at. A fix gets a case that fails without it: `scripts/prove-fix.sh
+   COMMIT CASE`.
+4. **Design choices** go to the owner before the build, as mockups from the
+   real code: `tools/mockups.py NAME GAME STATE --vary key=a,b` into
+   `../ui-mockups/`.
+5. **Build and install** only through `scripts/build-local.sh` and
+   `scripts/install-duo.sh`: they refuse unless the suite passed on that
+   commit, the tree is clean and the look notes are newer than the last
+   change to `src/` (`scripts/verified.sh`; `--force "reason"` is logged).
+6. **On the Duo, by the session:** `scripts/duo-run.sh GAME STATE SCRIPT`
+   runs the same scripts inside the app (it wakes the Duo, mutes it, uses
+   `RetroDS/test-run/` and never the owner's states, saves or settings,
+   checks them before and after, and leaves RetroDS closed). Run the
+   scenarios the change touches and read the pictures and the frame times
+   (tagged device).
+7. **Then the owner:** one build, with a checklist of what only a person
+   can judge (feel, taste, anything the scripts can't see).
+8. **What the owner finds** comes back as a bug report (the pause menu's
+   Submit a Bug Report; `scripts/duo-reports.sh` pulls them, `--now` makes
+   one from here): `tools/replay.py REPORT.zip` plays it back on the PC and
+   says whether it ends on the same picture; `--case ID` makes it a case,
+   the owner's note its expectation. The fix isn't done until that case
+   fails without it and passes with it.
+
+The checks in the scripts (and the hooks, if on) are there because
+instructions drift in long sessions and checks don't. They can see that the
+suite ran and a notes file was written, not that the pictures were really
+looked at: skipping is a deliberate act (`--force`, logged), never an
+accident. Don't work round them; if one is wrong, say so and fix the check.
+
 ## Releasing (the owner releases; sessions prepare)
 
 There is no release workflow: a release is made by hand.
@@ -433,6 +483,11 @@ There is no release workflow: a release is made by hand.
   Duo there. The app loads one from a script line `TICK LOAD:path`, and
   `RETRODS_SCREENS=1920x1080,1280x960` (with `RETRODS_WINDOW=1920x2040`)
   stands in for the Duo's two screens.
+- **The suite (since Dec 8, 2026):** `scripts/check-games.sh` with no
+  ROM arguments runs every game's cases (`tools/regress.py`,
+  `tests/regress/`, about 6 minutes on the host); `docs/TESTING.md` has
+  the cases' format, `look`, the input script's lines and the Duo runs.
+  With ROMs named it runs the older checks alone, as below.
 - **The second screens' regression check:** `scripts/check-games.sh
   --alttp ROM --sm ROM --ff6 ROM` (`tools/check_games.py`, about 30 s on the host;
   FF6's: the party screen against the game's menu, every battle command's
