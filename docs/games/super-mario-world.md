@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Releases | USA (this page). Japan, Europe 1.0 and 1.1 are other ROMs with other addresses: not handled yet (IsoFrieze/SMWDisX assembles all of them, for when they are) |
-| Dumps | `B19ED489` "Super Mario World (USA)" (512 KB, no copier header; the ROM SMWDisX's `SMW_U` assembles to) |
+| Dumps | `B19ED489` "Super Mario World (USA)" (tested) (512 KB, no copier header; the ROM SMWDisX's `SMW_U` assembles to) |
 | Profile | `src/profiles.c`: the `B19ED489` entry (the logo; the page is `src/game_smw.c`'s) |
 | Code | `src/smw.c` (the levels, their order and exits from the ROM, their records from the game's memory, the page's drawing), `src/game_smw.c` (the second screen in a play session, the entered record). The Python references: `tools/smw_records.py` (every level's record from the ROM and a save or RAM dump), `tools/smw_save.py` (test saves) |
 | Tests | `scripts/check-games.sh --smw ROM` (`smwlevels`, `smwrows`, `smwpattern`, `smwstatus`, `smwstrip`, `smwbar`: 13 checks) with the files in `test-data/super-mario-world/` (`harness-*`, made in the harness, Dec 1, 2026); the harness's `smw levels`, `smw list NAME [W H]`, `smw level NAME [W H]` (the look from `RETRODS_SMW_LOOK=backdrop,panels,run`, e.g. `pattern,cream,1`), `smw enter TL` |

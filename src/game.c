@@ -1033,7 +1033,7 @@ typedef struct {
 	bool usable;       /* applies to this ROM on its own */
 	ByteRange* ranges; /* (usable) the bytes it changes */
 	int nRanges;
-	/* a patch RetroDS knows (docs/patches.md): the ROMs it's made for, and
+	/* a patch RetroDS knows (src/dumps_data.h: none since Dec 8, 2026), the ROMs it's made for, and
 	 * what to say when it goes on one of them (an optional patch: on
 	 * another patch's result, found when they're tried together) */
 	const KnownPatch* known;
@@ -1166,7 +1166,7 @@ static void patch_describe(const uint8_t* rom, size_t romN, uint32_t romCrc, con
 	uint8_t* out = NULL;
 	size_t outN = 0;
 	int r = pn && rom ? patch_apply(p, pn, rom, romN, &out, &outN) : PATCH_UNREADABLE;
-	/* known (docs/patches.md)? Made for this ROM? */
+	/* known (src/dumps_data.h: none listed)? Made for this ROM? */
 	pi->known = NULL;
 	pi->nBases = 0;
 	pi->baseOk = false;

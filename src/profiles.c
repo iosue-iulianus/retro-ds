@@ -139,7 +139,7 @@ typedef struct {
 	char code[16];
 	uint32_t crc;
 	bool tested;
-	bool mod; /* a romhack or patch (a Mods row), not one of No-Intro's dumps */
+	bool mod; /* (GBA DS's romhacks; RetroDS lists none) */
 	const char* name;
 } KnownDump;
 #include "dumps_data.h"
