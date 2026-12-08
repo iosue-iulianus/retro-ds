@@ -30,6 +30,8 @@ static SDL_Texture* partyTex[2];
 /* FF6-2, FF6-3: the battle screen RetroDS draws and its taps (src/ff6.c's
  * Ff6Play: the page, the list's scroll, the presses a tap makes) */
 static Ff6Play play;
+static bool held;             /* a finger is down on the battle page */
+static int heldX, heldY, heldFrames; /* where (the page's pixels), and for how long */
 static bool bviewDirty;
 static uint32_t* battlePx;
 static SDL_Texture* battleTex[2];
@@ -99,6 +101,8 @@ void ff6_tick(void) {
 		if (ff6_play_tick(&play, &emu, rom6, battlePx)) bviewDirty = true;
 		/* (FF6-2: what the game's picture shows where the party's list goes) */
 		ff6_play_look(&play, rom6, emu.fb, emu.w, emu.h);
+		/* (FF6-2: a finger held on a list's page arrow keeps turning pages) */
+		if (held && ff6_play_hold(&play, &emu, rom6, heldX, heldY, ++heldFrames)) bviewDirty = true;
 		/* the party on the game screen: as it is */
 		if (play.valid && stripPx && (!stripValid || memcmp(&play.view, &stripDrawn, sizeof(stripDrawn)))) {
 			ff6_strip_draw(rom6, &play.view, stripPx);
@@ -108,6 +112,7 @@ void ff6_tick(void) {
 	} else {
 		ff6_play_idle(&play);
 		stripValid = false;
+		held = false;
 	}
 	walkShown = ff6_walk_tick(&walk, &emu, part);
 	/* FF6-5: the party, drawn again when anything it shows has changed */
@@ -277,11 +282,15 @@ int ff6_touch(const Pointer* p) {
 	/* (FF6-6: the second screen never opens RetroDS's menu. Outside battle
 	 * a touch on it does nothing: the party screen, the game's menu, the logo) */
 	if (!battle_shown()) return 1;
-	if (p->kind != 1) return 1;
 	SDL_Rect d = place(p->screen, FF6_BATTLE_W, FF6_BATTLE_H);
 	bool inside = p->x >= d.x && p->y >= d.y && p->x < d.x + d.w && p->y < d.y + d.h;
-	if (battle_drawn() && !inside) return 1;
 	int bx = inside ? (p->x - d.x) * FF6_BATTLE_W / d.w : 0, by = inside ? (p->y - d.y) * FF6_BATTLE_H / d.h : 0;
+	/* (the finger while it stays down: a held page arrow, ff6_tick) */
+	if (p->kind == 2 || !inside) held = false;
+	else if (p->kind == 3 && held) heldX = bx, heldY = by;
+	if (p->kind != 1) return 1;
+	if (battle_drawn() && !inside) return 1;
+	held = inside, heldX = bx, heldY = by, heldFrames = 0;
 	ff6_play_tap(&play, &emu, rom6, bx, by, NULL);
 	return 1;
 }

@@ -371,6 +371,12 @@ bool ff6_play_busy(const Ff6Play* p);
 /* FF6-3: a tap at x, y of the page as drawn (its pixels): the menu's cursor
  * written (emu_apply, the game's list), the presses queued. Returns what
  * was hit (FF6_HIT_*; arg its) */
+/* FF6-2: a finger held on a list's page arrow (x, y on the page, for
+ * `frames` frames now): the pages go on, the next after FF6_HOLD_FIRST
+ * frames and one every FF6_HOLD_EVERY after. True when it turned one. */
+#define FF6_HOLD_FIRST 24
+#define FF6_HOLD_EVERY 8
+bool ff6_play_hold(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int frames);
 int ff6_play_tap(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int* arg);
 /* the keys for the next frame: the queued presses while they play (the
  * player's own held back meanwhile) */

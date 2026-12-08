@@ -48,6 +48,8 @@
  *                          esper, back, status, rowcmd, def, up, down) or at
  *                          `xy X Y`; then frames until its presses have played
  *   ff6 tapnow WHAT [N]    the same tap, the script going on at once
+ *   ff6 hold up|down N     a finger held N frames on a list's page arrow
+ *                          (FF6-2: the pages go on)
  *   ff6 trace N [KEYS]     N frames (KEYS held), a line each: the game's menu
  *                          queue ($7BC2...) and the page shown
  *   ff6 until PART [MAX] [KEYS]   frames till the game is in PART (field,
@@ -2040,6 +2042,25 @@ int main(int argc, char** argv) {
 					/* (tapnow: the script goes on at once, its presses playing as its frames run) */
 					while (!strcmp(s1, "touch") && (ff6_play_busy(&f6play) || f6play.bushidoWant >= 0) && waited < 3000) frame(e, 0), ++waited;
 					printf("ff6 %s %s %s: at %d,%d hit %s %d, %s, %d frames\n", s1, s2, s3, x, y, ff6_hit_name(hit), arg, busy ? "taken" : "nothing", waited);
+				}
+			} else if (!strcmp(s1, "hold")) {
+				/* FF6-2: a finger held N frames on a list's page arrow (up, down),
+				 * as the app's: the tap, then ff6_play_hold a frame at a time */
+				f6_start(e, rom);
+				static Ff6Button btn[64];
+				int n = ff6_page_buttons(f6rom, &f6play.drawn, btn, 64), x = -1, y = -1, turned = 0;
+				for (int k = 0; k < n && x < 0; ++k)
+					if (!strcmp(ff6_hit_name(btn[k].hit), s2)) x = btn[k].x + btn[k].w / 2, y = btn[k].y + btn[k].h / 2;
+				if (x < 0) {
+					printf("ff6 hold %s: not on the page\n", s2);
+				} else {
+					int top = f6play.listTop;
+					ff6_play_tap(&f6play, e, f6rom, x, y, NULL);
+					for (int i = 1; i <= atoi(s3); ++i) {
+						frame(e, 0);
+						turned += ff6_play_hold(&f6play, e, f6rom, x, y, i);
+					}
+					printf("ff6 hold %s %s: the list's top line %d to %d, %d pages turned while held\n", s2, s3, top, f6play.listTop, turned);
 				}
 			} else if (!strcmp(s1, "trace")) {
 				/* N frames (KEYS held), a line each: the game's menu queue and

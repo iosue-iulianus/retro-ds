@@ -1839,6 +1839,16 @@ int ff6_play_tap(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int* argOu
 	return hit;
 }
 
+bool ff6_play_hold(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int frames) {
+	int arg;
+	if (frames < FF6_HOLD_FIRST || (frames - FF6_HOLD_FIRST) % FF6_HOLD_EVERY || !ff6_play_drawn(p)) return false;
+	int hit = ff6_battle_hit(&p->drawn, x, y, &arg);
+	if (hit != FF6_HIT_UP && hit != FF6_HIT_DOWN) return false;
+	int top = p->listTop;
+	ff6_play_tap(p, e, rom, x, y, NULL); /* (as a tap on it: only while the page is the game's menu) */
+	return p->listTop != top;
+}
+
 uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys) {
 	const Ff6Battle* bat = &p->view.menu;
 	if (!ff6_play_busy(p) && p->bushidoWant >= 0 && bat->open && bat->menu == FF6_MENU_BUSHIDO) {
