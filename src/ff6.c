@@ -109,7 +109,22 @@ int ff6_command_writes(const Ff6Battle* b, int row, Write* out) {
 #define T_MANUAL 0x01   /* the cursor can be moved */
 #define T_ONE_SIDE 0x02 /* not to the other side */
 #define T_AUTO 0x10     /* no A needed */
+#define T_MULTI 0x20    /* L or R puts it on everyone of a side */
 #define T_ROULETTE 0x80
+
+/* the target page has its All button: the game lets this action be put on
+ * everyone of a side (its L or R on the target select) */
+static bool target_all(const Ff6Battle* b) {
+	int f = b->targetFlags;
+	return (f & T_MANUAL) && (f & T_MULTI) && !(f & (T_ROULETTE | T_AUTO));
+}
+/* ... and the cursor is on more than one now */
+static bool target_spread(const Ff6Battle* b) {
+	int n = 0;
+	for (int i = 0; i < 6; ++i) n += b->monTarget >> i & 1;
+	for (int s = 0; s < 4; ++s) n += b->partyTarget >> s & 1;
+	return n > 1;
+}
 
 int ff6_target_writes(const Ff6Battle* b, int want, Write* out) {
 	if (!b->open || b->menu != FF6_MENU_TARGET || want < 0 || want > 9) return -1;
@@ -1134,36 +1149,13 @@ int ff6_battle_hit(const Ff6BattleView* v, int x, int y, int* arg) {
 		}
 		if (ty >= ROW_TY) {
 			int j = tx / 8;
-			if (j == 4) return FF6_HIT_BACK;
+			if (j == 4) return target_all(&v->menu) && ty < ROW_TY + 3 ? FF6_HIT_ALL : FF6_HIT_BACK;
 			if (j < 4 && v->f[j].here) return *arg = j, FF6_HIT_PARTY;
 		}
 	}
 	return FF6_HIT_NONE;
 }
 
-/* Mockups for the owner to pick from (tools/mockups.py --env; docs/TESTING.md):
- * drawing only, nothing acts on them. RETRODS_FF6_MOCK_SWD: "numbers" (the
- * game's own 1 to 8 over the bar, the techniques numbered, the hand on the
- * one tapped and nothing moving over the buttons), "light" (the same, the
- * techniques not reached yet grey). RETRODS_FF6_MOCK_ALL: an All button on
- * the target page: "header" (top right), "header-on" (the same, pressed:
- * every enemy marked), "back" (above Back). Unset: the pages as they are. */
-static int mock_swd(void) {
-	static int m = -1;
-	if (m < 0) {
-		const char* e = getenv("RETRODS_FF6_MOCK_SWD");
-		m = !e ? 0 : !strcmp(e, "numbers") ? 1 : !strcmp(e, "light") ? 2 : 0;
-	}
-	return m;
-}
-static int mock_all(void) {
-	static int m = -1;
-	if (m < 0) {
-		const char* e = getenv("RETRODS_FF6_MOCK_ALL");
-		m = !e ? 0 : !strcmp(e, "header") ? 1 : !strcmp(e, "header-on") ? 2 : !strcmp(e, "back") ? 3 : 0;
-	}
-	return m;
-}
 static const char kAll[] = { (char) 0x80, (char) 0xA5, (char) 0xA5, 0 }; /* All */
 
 void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
@@ -1229,12 +1221,12 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 		add_win(ROW_TX(2), ROW_TY, 14, 5);
 		add_win(ROW_TX(4), ROW_TY, 6, 5);
 	} else {
-		int ma = mock_all();
-		if (ma == 1 || ma == 2) add_win(20, 0, 11, 6), add_win(33, 0, 5, 6); /* (mockup: an All button top right) */
-		else add_win(20, 0, 18, 6);
+		add_win(20, 0, 18, 6);
 		for (int i = 0; i < 6; ++i) add_win(GRID_TX(i), GRID_TY(i), 18, 3);
-		for (int j = 0; j < (ma == 3 ? 4 : 5); ++j) add_win(ROW_TX(j), ROW_TY, 6, 5);
-		if (ma == 3) add_win(ROW_TX(4), ROW_TY, 6, 1), add_win(ROW_TX(4), ROW_TY + 3, 6, 2); /* (mockup: All above Back) */
+		for (int j = 0; j < 4; ++j) add_win(ROW_TX(j), ROW_TY, 6, 5);
+		/* Back; above it All, for an action the game lets be put on everyone */
+		if (target_all(m)) add_win(ROW_TX(4), ROW_TY, 6, 1), add_win(ROW_TX(4), ROW_TY + 3, 6, 2);
+		else add_win(ROW_TX(4), ROW_TY, 6, 5);
 	}
 	draw_wins(rom, v->style, v->winPal, out);
 	if (v->f[m->slot].here) fighter(out, rom, v, &p, m->slot, 1, 1);
@@ -1274,7 +1266,7 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 		if (m->cmd[m->cursor & 3] >= 0) {
 			char name[8];
 			name_of(rom, 0xD8CEA0, 7, m->cmd[m->cursor & 3], name);
-			text(out, rom, name, 22, page == FF6_PAGE_BUSHIDO && mock_swd() ? 1 : 2, p.white); /* (mockup: room for the numbers) */
+			text(out, rom, name, 22, page == FF6_PAGE_BUSHIDO ? 1 : 2, p.white); /* (SwdTech: room for its numbers) */
 		}
 		if (page == FF6_PAGE_BLITZ) {
 			/* the Blitzes Sabin knows: the name (attacks from 5D), the code in
@@ -1298,30 +1290,23 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 				++i;
 			}
 		} else {
-			/* the bar, as the game's gauge (its pieces, 0 to 255 over the
-			 * levels known), the techniques Cyan knows (CF/3C40: 12 letters),
-			 * the hand on the bar's level, the one tapped yellow till it comes */
-			int full = v->bushidoKnown * 32, level = v->bushidoBar >> 5, ms = mock_swd();
-			if (ms) {
-				/* (mockup: the game's own line of numbers over a bar two tiles
-				 * a level, the number reached yellow as the game's) */
-				for (int k = 0; k < v->bushidoKnown; ++k) glyph(out, rom, CH_0 + 1 + k, 21 + 2 * k, 3, k == level ? p.yellow : p.white);
-				long_gauge(out, rom, &p, full ? (v->bushidoBar & 0xFF) * 128 / full : 0, 21, 4, 2 * v->bushidoKnown);
-			} else {
-				long_gauge(out, rom, &p, full ? (v->bushidoBar & 0xFF) * 128 / full : 0, 22, 4, 14);
-			}
+			/* the game's own line of numbers (1 to as many as Cyan knows, the
+			 * one the bar has reached yellow, as the game's window) over the
+			 * bar as the game's gauge (its pieces, two tiles a level), the
+			 * techniques (CF/3C40: 12 letters) numbered; the hand on the one
+			 * tapped, yellow till the bar comes to it. Nothing moves over the
+			 * buttons (the owner, Dec 9, 2026: a hand stepping along them with
+			 * the bar read as a cursor) */
+			int full = v->bushidoKnown * 32, level = v->bushidoBar >> 5;
+			for (int k = 0; k < v->bushidoKnown; ++k) glyph(out, rom, CH_0 + 1 + k, 21 + 2 * k, 3, k == level ? p.yellow : p.white);
+			long_gauge(out, rom, &p, full ? (v->bushidoBar & 0xFF) * 128 / full : 0, 21, 4, 2 * v->bushidoKnown);
 			for (int k = 0; k < v->bushidoKnown; ++k) {
 				char name[13];
+				const uint32_t* pal = k == v->bushidoWant ? p.yellow : p.white;
 				name_of(rom, 0xCF3C40, 12, k, name);
-				if (ms) {
-					const uint32_t* pal = k == v->bushidoWant ? p.yellow : ms == 2 && k > level ? p.grey : p.white;
-					glyph(out, rom, CH_0 + 1 + k, LIST_TX(k) + 2, LIST2_TY(k) + 1, pal);
-					text(out, rom, name, LIST_TX(k) + 4, LIST2_TY(k) + 1, pal);
-					if (k == v->bushidoWant) hand(out, rom, LIST_TX(k) * 8, (LIST2_TY(k) + 1) * 8 - 4);
-					continue;
-				}
-				text(out, rom, name, LIST_TX(k) + 2, LIST2_TY(k) + 1, k == v->bushidoWant ? p.yellow : p.white);
-				if (k == level) hand(out, rom, LIST_TX(k) * 8, (LIST2_TY(k) + 1) * 8 - 4);
+				glyph(out, rom, CH_0 + 1 + k, LIST_TX(k) + 2, LIST2_TY(k) + 1, pal);
+				text(out, rom, name, LIST_TX(k) + 4, LIST2_TY(k) + 1, pal);
+				if (k == v->bushidoWant) hand(out, rom, LIST_TX(k) * 8, (LIST2_TY(k) + 1) * 8 - 4);
 			}
 		}
 		text(out, rom, kBack, BACK_TX + 2, BACK_TY + 3, p.white);
@@ -1391,10 +1376,9 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 		ff6_action_name(rom, m, name);
 		text(out, rom, name, 22, 2, p.white);
 	}
-	int covered = 0, at = -1, ma = mock_all();
+	int covered = 0, at = -1;
 	for (int i = 0; i < 6; ++i) covered += m->monTarget >> i & 1, at = m->monTarget >> i & 1 ? i : at;
 	for (int s = 0; s < 4; ++s) covered += m->partyTarget >> s & 1, at = m->partyTarget >> s & 1 ? 8 + s : at;
-	if (ma == 2) covered = 0; /* (mockup: All pressed, no one target named) */
 	if (covered == 1 && at < 8) {
 		char name[11];
 		ff6_enemy_name(rom, m, at, name);
@@ -1409,13 +1393,13 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 			text(out, rom, st, 22, 5, p.teal);
 		}
 	}
-	if (ma == 1 || ma == 2) text(out, rom, kAll, 35, 3, ma == 2 ? p.yellow : p.white);
-	if (ma == 3) text(out, rom, kAll, ROW_TX(4) + 2, ROW_TY + 1, p.white);
+	/* All (yellow while the cursor is on more than one) */
+	if (target_all(m)) text(out, rom, kAll, ROW_TX(4) + 2, ROW_TY + 1, target_spread(m) ? p.yellow : p.white);
 	for (int i = 0; i < v->nEnemies; ++i) {
 		char name[11];
 		ff6_enemy_name(rom, m, v->enemy[i], name);
 		text(out, rom, name, GRID_TX(i) + 5, GRID_TY(i) + 2, p.white);
-		if ((m->monTarget >> v->enemy[i] & 1) || ma == 2) hand(out, rom, (GRID_TX(i) + 2) * 8, (GRID_TY(i) + 2) * 8 - 4);
+		if (m->monTarget >> v->enemy[i] & 1) hand(out, rom, (GRID_TX(i) + 2) * 8, (GRID_TY(i) + 2) * 8 - 4);
 	}
 	for (int s = 0; s < 4; ++s) {
 		if (!v->f[s].here) continue;
@@ -1886,6 +1870,11 @@ int ff6_play_tap(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int* argOu
 		snprintf(what, wn, "Back: B");
 		if (S == FF6_MENU_ESPER) add_step(p, K_DOWN, FF6_MENU_ESPER), add_step(p, K_B, FF6_MENU_MAGIC);
 		else add_step(p, K_B, S);
+	} else if (hit == FF6_HIT_ALL && S == FF6_MENU_TARGET) {
+		/* All: the game's L, which puts the cursor on everyone of the side
+		 * it's on; a tap on a marked target then confirms them all */
+		snprintf(what, wn, "All: L");
+		add_step(p, K_L, FF6_MENU_TARGET);
 	} else if ((hit == FF6_HIT_ENEMY || hit == FF6_HIT_PARTY) && S == FF6_MENU_TARGET) {
 		/* a target: the target cursor (made when the game is choosing one:
 		 * the character's status window may still be opening), A */
@@ -2033,8 +2022,8 @@ const char* ff6_page_name(int page) {
 }
 
 const char* ff6_hit_name(int hit) {
-	static const char* const names[] = { "none", "command", "enemy", "party", "back", "status", "row", "up", "down", "rowcmd", "def", "key" };
-	return hit >= 0 && hit <= FF6_HIT_KEY ? names[hit] : "?";
+	static const char* const names[] = { "none", "command", "enemy", "party", "back", "status", "row", "up", "down", "rowcmd", "def", "key", "all" };
+	return hit >= 0 && hit <= FF6_HIT_ALL ? names[hit] : "?";
 }
 
 void ff6_ascii(const char* in, char* out, int max) {
@@ -2132,7 +2121,12 @@ int ff6_page_buttons(const Ff6Rom* rom, const Ff6BattleView* v, Ff6Button* out, 
 		for (int s = 0; s < 4; ++s) {
 			if (v->f[s].here) button(out, &n, max, FF6_HIT_PARTY, s, ROW_TX(s), ROW_TY, 8, 7, v->f[s].name, NULL);
 		}
-		button(out, &n, max, FF6_HIT_BACK, -1, ROW_TX(4), ROW_TY, 8, 7, kBack, NULL);
+		if (target_all(m)) {
+			button(out, &n, max, FF6_HIT_ALL, -1, ROW_TX(4), ROW_TY, 8, 3, kAll, NULL);
+			button(out, &n, max, FF6_HIT_BACK, -1, ROW_TX(4), ROW_TY + 3, 8, 4, kBack, NULL);
+		} else {
+			button(out, &n, max, FF6_HIT_BACK, -1, ROW_TX(4), ROW_TY, 8, 7, kBack, NULL);
+		}
 	}
 	/* the game's hand: on the buttons the page's hands point at (as drawn) */
 	static uint32_t scratch[FF6_BATTLE_W * FF6_BATTLE_H];

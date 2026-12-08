@@ -262,7 +262,8 @@ int ff6_battle_page(const Ff6BattleView* v);
  * (arg: its monster slot), a character (arg: the party slot), Back, the
  * status window of whose turn it is (on the command page) */
 enum { FF6_HIT_NONE, FF6_HIT_COMMAND, FF6_HIT_ENEMY, FF6_HIT_PARTY, FF6_HIT_BACK, FF6_HIT_STATUS, FF6_HIT_ROW, FF6_HIT_UP, FF6_HIT_DOWN, FF6_HIT_ROWCMD, FF6_HIT_DEF,
-       FF6_HIT_KEY /* (anywhere, while the game waits for a button on its words: A) */ };
+       FF6_HIT_KEY, /* (anywhere, while the game waits for a button on its words: A) */
+       FF6_HIT_ALL /* the target page's All: the game's L (the action over everyone on the cursor's side) */ };
 /* (FF6_HIT_ROW: a place in the list, arg its place in the game's list or
  * FF6_ESPER; Blitz, SwdTech: which) */
 int ff6_battle_hit(const Ff6BattleView* v, int x, int y, int* arg);
