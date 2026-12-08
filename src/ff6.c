@@ -67,6 +67,11 @@ void ff6_battle(Emu* e, Ff6Battle* b) {
 		b->monX[i] = emu_read16(e, 0x7E80C3 + 2 * (uint32_t) i);
 		b->monY[i] = emu_read16(e, 0x7E80CF + 2 * (uint32_t) i);
 	}
+	{
+		/* (an open list's scroll, as the game keeps it for this character) */
+		const ListDef* ld = b->open ? list_def(b->shown) : NULL;
+		b->listScroll = ld && ld->scroll ? emu_read8(e, ld->scroll + (uint32_t) b->slot) : 0;
+	}
 	b->targetFlags = emu_read8(e, 0x7E7A84);
 	b->validParty = emu_read8(e, 0x7E201D) & emu_read8(e, 0x7E61AC) & emu_read8(e, 0x7E61AD) & emu_read8(e, 0x7E6193) & 0x0F;
 	b->validMons = emu_read8(e, 0x7E0092) & 0x3F;
@@ -183,7 +188,13 @@ int ff6_list_writes(const Ff6Battle* b, int index, Write* out) {
 	if (!b->open || !d) return -1;
 	if (index == FF6_ESPER && d->menu == FF6_MENU_MAGIC) index = 0; /* (the top row: Up opens the esper) */
 	else if (index < 0 || index >= d->rows) return -1;
+	/* (a row the game's own window shows, its four from the scroll: the
+	 * scroll is left as it is, so the game's window still shows what its
+	 * cursor is on. A row outside it: the scroll goes to it; the game
+	 * takes its cursor from there but draws its window again only when it
+	 * scrolls itself) */
 	int row = index / d->cols, scroll = row < d->maxScroll ? row : d->maxScroll, n = 0;
+	if (d->scroll && row >= b->listScroll && row <= b->listScroll + 3) scroll = b->listScroll;
 	if (d->scroll) out[n++] = (Write) { d->scroll + c, (uint8_t) scroll };
 	else scroll = 0;
 	out[n++] = (Write) { d->y + c, (uint8_t) (row - scroll) };
@@ -669,7 +680,7 @@ void ff6_battle_view(Emu* e, Ff6BattleView* v) {
 	const ListDef* d = m->open ? list_def(m->shown) : NULL;
 	if (d) {
 		uint32_t c = (uint32_t) m->slot;
-		v->listGameTop = d->scroll ? emu_read8(e, d->scroll + c) : 0;
+		v->listGameTop = m->listScroll;
 		int at = (v->listGameTop + emu_read8(e, d->y + c)) * d->cols + emu_read8(e, d->x + c);
 		v->listCols = d->cols;
 		v->listShowVal = d->menu == FF6_MENU_MAGIC || d->menu == FF6_MENU_ITEM || d->menu == FF6_MENU_LORE || d->menu == FF6_MENU_THROW;
@@ -1557,6 +1568,9 @@ bool ff6_look(const Ff6Rom* rom, const Ff6BattleView* v, const uint32_t* fb, int
 		look->seen = true, look->what = FF6_SEEN_LIST;
 		return true;
 	}
+	/* (nobody on the party window's lines, and no list: nothing to look for.
+	 * The battles the game plays the characters in name none) */
+	if (first < 0 && total == 0 && page != FF6_PAGE_LIST) look->blank = true;
 	/* a list the page shows: a row's name near the game's cursor (its
 	 * window holds four lines), or the esper's with its window open */
 	if (page != FF6_PAGE_LIST) return false;
@@ -1590,6 +1604,14 @@ bool ff6_look(const Ff6Rom* rom, const Ff6BattleView* v, const uint32_t* fb, int
 		++tried;
 		snprintf(name, sizeof name, "%s", kNeeded);
 		if (text_find(rom, fb, w, kx, ky, name, 6, 3, &x, &y, &look->searches)) look->seen = true, look->lx = x, look->ly = y;
+	}
+	/* the row found last, still where it was: after a tap that went to a
+	 * row outside the game's window (FF6-3 writes the list's scroll) the
+	 * game's window shows the rows from before till it scrolls itself; it
+	 * is still the game's list under the cover */
+	if (!look->seen && look->row[0] && text_seen(rom, fb, w, kx, ky, look->row, (int) strlen(look->row), look->lx, look->ly) >= 3) {
+		look->seen = true, look->what = FF6_SEEN_LIST;
+		return true;
 	}
 	look->blank = !tried;
 	if (look->seen) {

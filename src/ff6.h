@@ -48,6 +48,7 @@ typedef struct {
 	bool disabled[4];  /* greyed out: the cursor skips them */
 	bool shortSet;     /* Config's Command set "short" (a cross, not a list) */
 	bool control;      /* Relm controlling a monster: cmd[] are its attacks */
+	int listScroll;    /* an open list's scroll: the first row the game's own window shows (four from it); 0 none */
 	/* choosing a target: who the game's cursor covers */
 	int partyTarget;   /* bits 0-3, the party's slots ($7B7D) */
 	int monTarget;     /* bits 0-5, the monsters ($7B7E) */
