@@ -1,0 +1,13 @@
+diff --git a/src/game.c b/src/game.c
+index d09939d8..2c0dbbd4 100644
+--- a/src/game.c
++++ b/src/game.c
+@@ -5593,7 +5593,7 @@ static void map_reshow(void) {
+  * Final Fantasy VI the game's (its second screen is the page being touched,
+  * FF6-6) */
+ static int ra_screen(void) {
+-	return nScreens > 1 ? (f6 ? game_screen() : 1 - game_screen()) : 0;
++	return nScreens > 1 ? 1 - game_screen() : 0;
+ }
+ 
+ /* A touch on the second screen (SM-7): a drag scrolls the map, a tap on
