@@ -180,6 +180,15 @@ bool ff6_control(Emu* e, Ff6Part part);
  * the field's event pointer ($E5 to $E7) stands on its command $BA, which
  * calls them (the disassembly's EventCmd_ba) */
 bool ff6_ending(Emu* e, const Ff6Rom* rom);
+/* FF6-4, FF6-5: how bright the game has its screen, 0 (black) to 15, for
+ * what RetroDS draws beside it in the game's fades: on the field its
+ * brightness ($4C, sixteenths), on the world map its own ($23); the menu
+ * program fades its palettes instead, so there the brightest thing in its
+ * picture (a menu always has white in it) */
+int ff6_bright(Emu* e, Ff6Part part, const uint32_t* fb, int w, int h);
+/* the menu program is on its way out (its next state `$27` is TERMINATE:
+ * the fade-out under way is its last, not one between two of its pages) */
+bool ff6_menu_closing(Emu* e);
 /* after a frame: does the party screen show now (given a party to show)? */
 bool ff6_walk_tick(Ff6Walk* w, Emu* e, Ff6Part part);
 

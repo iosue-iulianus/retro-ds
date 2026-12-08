@@ -22,6 +22,10 @@ static bool stripDirty, menuDirty;
 static Ff6Rom* rom6;
 static Ff6Party party, partyDrawn;
 static bool partyValid, partyDirty;
+static int bright = 15; /* FF6-5: the game's own brightness now (its fades), for the party screen */
+static int logoBright = 15; /* FF6-4: the logo's, with the menu as it comes up and as it leaves */
+static bool menuUp;         /* the menu has been at its full brightness since it opened */
+static int menuPeak, menuStall; /* the brightest its picture has been (a dark window style and font never reach 15); frames it hasn't risen */
 static Ff6Walk walk;   /* FF6-5: control and scenes (ff6_walk_tick) */
 static bool walkShown; /* the party screen shows now: not during the opening or a long scene */
 static uint32_t* partyPx;
@@ -120,6 +124,21 @@ void ff6_tick(void) {
 		held = false;
 	}
 	walkShown = ff6_walk_tick(&walk, &emu, part);
+	bright = ff6_bright(&emu, part, emu.fb, emu.w, emu.h);
+	/* (the logo fades in with the menu's first picture and out with its last;
+	 * steady through the fades between the menu's own pages) */
+	if (part != FF6_MENU) {
+		menuUp = false, logoBright = 15, menuPeak = menuStall = 0;
+	} else {
+		/* (up: at full, or no brighter for six frames: the player's own
+		 * window and font colours may have nothing white in them) */
+		menuStall = bright > menuPeak ? 0 : menuStall + 1;
+		if (bright > menuPeak) menuPeak = bright;
+		if (bright == 15 || (menuPeak > 0 && menuStall >= 6)) menuUp = true;
+		if (!menuUp) logoBright = bright;
+		else if (ff6_menu_closing(&emu)) logoBright = bright >= menuPeak ? 15 : bright * 15 / menuPeak;
+		else logoBright = 15;
+	}
 	/* FF6-5: the party, drawn again when anything it shows has changed */
 	if ((part == FF6_FIELD || part == FF6_WORLD) && rom6 && partyPx) {
 		ff6_party_read(&emu, &party);
@@ -162,6 +181,12 @@ bool ff6_screen_shown(void) {
 
 bool ff6_cover_game(void) {
 	return menu_shown();
+}
+
+/* FF6-4: the logo on the game screen comes up with the game's menu below
+ * and goes with it */
+void ff6_dim_logo(int s) {
+	if (menu_shown() && logoBright < 15) ui_dim(s, (Uint8) (255 - logoBright * 17));
 }
 
 static void make_tex(SDL_Texture** t, int w, int h);
@@ -247,7 +272,10 @@ void draw_ff6(int s) {
 			}
 			partyDirty = false;
 		}
-		ui_image_part(s, partyTex, (SDL_Rect) { 0, 0, FF6_PIC_W, FF6_PIC_H }, place(s, FF6_PIC_W, FF6_PIC_H));
+		SDL_Rect pr = place(s, FF6_PIC_W, FF6_PIC_H);
+		ui_image_part(s, partyTex, (SDL_Rect) { 0, 0, FF6_PIC_W, FF6_PIC_H }, pr);
+		/* (FF6-5: as bright as the game, through its fades to the menu and back) */
+		if (bright < 15) ui_fill(s, pr, (SDL_Color) { 0, 0, 0, (Uint8) (255 - bright * 17) });
 		return;
 	}
 	if (battle_shown() && !play.valid) {

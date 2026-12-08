@@ -5912,6 +5912,7 @@ static void draw_game(void) {
 			if ((sot && nScreens == 2 && sot_cover_game()) || ff6_cover_game()) {
 				/* SOTN-6, FF6-4: the game's menu is the second screen's: here, the logo */
 				draw_logo_at(s, 0);
+				if (f6) ff6_dim_logo(s);
 				continue;
 			}
 			ui_image_pixels(s, gameTex, picW, picH, cfg->scale, SHADER_ON);

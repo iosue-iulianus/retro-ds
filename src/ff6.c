@@ -361,6 +361,28 @@ bool ff6_control(Emu* e, Ff6Part part) {
 	return false;
 }
 
+bool ff6_menu_closing(Emu* e) {
+	return emu_read8(e, 0x7E0027) == 0xFF;
+}
+
+int ff6_bright(Emu* e, Ff6Part part, const uint32_t* fb, int w, int h) {
+	if (part == FF6_FIELD) return emu_read8(e, 0x7E004C) >> 4;
+	if (part == FF6_WORLD) return emu_read8(e, 0x7E0023) & 0x0F;
+	if (part != FF6_MENU || !fb) return 15;
+	int most = 0;
+	for (int y = 0; y < h; y += 2) {
+		const uint32_t* row = fb + (size_t) y * (size_t) w;
+		for (int x = 0; x < w; x += 2) {
+			uint32_t c = row[x];
+			int r = (int) (c & 0xFF), g = (int) (c >> 8 & 0xFF), b = (int) (c >> 16 & 0xFF);
+			int m = r > g ? r : g;
+			if (b > m) m = b;
+			if (m > most) most = m;
+		}
+	}
+	return most >= 240 ? 15 : most * 15 / 248;
+}
+
 bool ff6_ending(Emu* e, const Ff6Rom* rom) {
 	uint32_t pc = emu_read16(e, 0x7E00E5) | (uint32_t) emu_read8(e, 0x7E00E7) << 16;
 	/* (the event scripts are in banks CA to CC) */

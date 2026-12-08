@@ -147,6 +147,7 @@ void ff6_textures(void);
 void ff6_tick(void);
 bool ff6_screen_shown(void); /* the battle windows or the main menu (else the logo) */
 bool ff6_cover_game(void);   /* FF6-4: the game screen shows the logo */
+void ff6_dim_logo(int s);    /* FF6-4: that logo as bright as the game's menu (its fades) */
 void ff6_draw_game_cover(int s, SDL_Rect img); /* FF6-2: the battle windows covered */
 void draw_ff6(int s);
 int ff6_touch(const Pointer* p);   /* FF6-3 */
