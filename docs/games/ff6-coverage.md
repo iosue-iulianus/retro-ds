@@ -1,27 +1,239 @@
-# Final Fantasy VI: what was checked, case by case
+# Final Fantasy VI: what was checked, and how
 
-An audit of FF6-2 and FF6-3 (the battle pages and touch) against the game's battle code in the disassembly (`everything8215/ff6`, `src/btlgfx/cursor.asm` and `menu.asm`: the menu's states and what each does with the pad), made Dec 7 to 8, 2026 on the host. Rules are in `final-fantasy-vi.md`; this page says, for each case, what the game does, what RetroDS does, and how sure that is.
+Two passes over FF6-2 and FF6-3 (the battle pages, touch, and the party's list on the game screen), both against the game's own code in the disassembly (`everything8215/ff6`):
 
-Verdicts: **right** (checked against the game in the harness, the check named), **fixed** (was wrong, fixed in this pass, the check named), **stopgap** (the game's own picture moved over: works, not drawn by RetroDS), **not covered** (RetroDS does nothing for it; what happens instead), **untested** (should work by how it's built, nobody has run it), **question** (for the owner).
+- **The audit** (Dec 7 to 8, 2026): the battle menu's 66 states and every command, case by case (the tables from "The game's menu states" on).
+- **The census** (Dec 8, 2026): the game used as its own tester. Every formation in the ROM was started and played by seeded random taps and pad presses with two detectors on, in Wait mode, in Active mode and on Rev 1; then every monster whose script stages something (dialogue, monsters entering and leaving, a change of battle) was pushed through its script. What a person who knows the game would have had to look for, the game listed itself.
 
-Everything here is **host** unless it says device. On the **device** (the Duo, build 1.2.0-ff6, Dec 8, 2026, by adb while the owner slept: screenshots of both screens and taps on the bottom one) three things were tried: the commands page and party list with a tap on Fight and on an enemy through to the next character's turn; Whelk's dialogue showing uncovered on the game screen; Row tapped with the Short command set. All as on the host. Cost there: 60 fps held, emulating 7.1 to 7.4 ms a frame, drawing 2.2 to 2.6 ms, the bottom screen redrawn 90 of 300 frames at 0.86 ms each. The owner hasn't tried it yet (`ff6-duo-checklist.md`).
+Rules are in `final-fantasy-vi.md`. Verdicts: **right** (checked against the game, the check named), **fixed** (was wrong, fixed, the check named), **stopgap** (the game's own picture moved over: works, not drawn by RetroDS), **not covered** (RetroDS does nothing for it; what happens instead), **untested** (should work by how it's built, nobody has run it), **limit** (known, written down, not fixed), **question** (for the owner).
+
+Everything here is **host** unless it says device.
+
+On the **device** (the Duo, by the session over adb, `scripts/duo-run.sh`; the owner hasn't tried it yet, `ff6-duo-checklist.md`): the build of Dec 8, 2026 (1.2.0-ff6, commit 38a3f01), pictures of both screens beside the PC's:
+
+- **Whelk's dialogue** (case dialogue): "VICKS: Hold it!" uncovered on the game screen, as on the host; after the talking the party's list is back by itself.
+- **An ordinary turn** (Fight on a Brawler, a picture every 12 ticks from the tap through Terra's attack to Edgar's turn, 31 pictures): the party's list is on the game screen in every one; no blink to the game's own windows.
+- **Party list on the game screen: Off**: the game's own command and party windows, nothing over them; the page below unchanged. As the host's picture.
+- **The opening from power-on** (New Game, ticks 1400 and 2600): the narration above, the logo below; no party screen.
+- **A save on the world map**: the party screen below; with the game's menu open, the menu below and the logo above; back again after B.
+- **Cost** (the log's five-second windows): three turns with the list on, 60 fps held (60.0 to 60.2), emulating 5.85 ms a frame (worst window 6.14), drawing 1.38 ms (worst 1.82); with the list Off 5.80 and 1.68; walking the world map 5.44 and 1.17. Recognition adds nothing that shows. The only stalls were the runs' own pictures.
+- Earlier that day: both Submit a bug report rows (the pause menu's report pulled and replayed on the PC to the same picture). The night before, on the first build: the commands page with taps through a turn, and Row with the Short command set.
+
+Every run checked the owner's files before and after (606, none changed); the ten staged battles in slots 0 to 9 are byte for byte as they were.
 
 ## How it's checked
 
-| Check (`scripts/check-games.sh --ff6 ROM`) | What it does |
+| Check (`scripts/check-games.sh`, cases in `tests/regress/ff6.json`) | What it does |
 |---|---|
 | `ff6states` | the page against the game's menu queue, every frame, through ten flows (1260 frames) |
 | `ff6taps` | twelve taps as the app makes them, against the action the game queued |
-| `ff6cases` | the 35 staged battles of `tools/ff6_cases.py` (a row each: a party made by `tools/ff6_save.py`, loaded through Continue, a formation started): steps, then what the page as text and the game must show |
-| `ff6soak` | ten battles (front, back, pincer, side, six targets, three bosses) played by seeded random taps and pad presses, every frame checked, with the address and undefined-behaviour sanitizers |
+| `ff6cases` | the 46 staged battles of `tools/ff6_cases.py` (a row each: a party made by `tools/ff6_save.py`, loaded through Continue, a formation started): steps, then what the page as text and the game must show, and must not |
+| `ff6soak` | ten battles (front, back, pincer, side, six targets, three bosses) played by seeded random taps and pad presses with both detectors on, with the address and undefined-behaviour sanitizers |
 | `ff6fresh` | power-on with no state and no save, through New Game to Narshe's first battle, then soaked |
+| `ff6scenes` | FF6-5 and FF6-4 outside battle: the opening never shows the party screen; a save with control does, on the field and on the world map; the ending's cinematics aren't taken for a menu |
+| `ff6rev1` | 33 of the staged battles and a soak on Rev 1, from states made with that ROM |
 | `ff6pad`, `ff6menus`, `ff6acts`, `ff6party` | (from November) the pad moves the hand as drawn; each command's menu and list; taps that act; the party screen pixel for pixel |
+| `ff6-battle-above`, `ff6-party-list-off` | the app's own pictures of both screens (goldens): the party's list over the game's windows; with the setting Off, the game's own windows |
 
-The contact sheet (`tools/ff6_cases.py sheet ROM out.png`) shows the game's picture beside the page for every case.
+The two detectors run in every soak (`ff6 soak`), in the harness only:
+
+1. **Episodes** (`ff6 episodes`): every run of frames in which the party's list is off the game screen during a battle, with why (the battle's start, a dialogue window, nothing recognized), what the game's script was doing (`ff6 gfx` lines: its graphics-script commands), and a picture. A soak fails if the list is over a dialogue, or off during an ordinary turn.
+2. **The game's own text** (`ff6 text`): the names in the game's windows, read from video memory (the party's lines, the open menu's commands, the enemies, the open list's rows), against what RetroDS shows; and every monster the game lets be targeted against RetroDS's buttons. A difference that holds 45 frames fails.
+
+The contact sheets: `tools/ff6_cases.py sheet ROM out.png` (the game's picture beside the page for every case) and `tools/ff6_census.py sheet DIR --kind KIND` (every episode's picture). The census itself (`tools/ff6_census.py state`, `formations`, `stage`, `report`) takes half an hour a run and isn't in the suite: run it again after a change to how the cover or the names are told.
+
+## The census
+
+Each formation: `ff6 fight F front` from a walking state with a strong party (level 99, 9999 HP, every spell, an esper), then 1500 frames of soak.
+
+| | USA 1.0, Wait | USA 1.0, Active | Rev 1, Wait |
+|---|---|---|---|
+| Formations started and soaked | 576 of 576 (14 have no monster in the table: `$1F8`, `$20D`, `$233` to `$23E`) | 576 | 576 |
+| Frames; the party's list on the game screen | 836,448; 93.5% | 835,426; 93.5% | 836,657; 93.5% |
+| The party dead at the end | 0 | 0 | 0 |
+| Battles over within the soak | 43 | 48 | 42 |
+| The game's text against RetroDS's, differences that held: party, commands, enemies, list | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| Failures | `$1FA` | `$1FA` | `$1FA` |
+| Recognition's cost, a frame | 0.115 ms | 0.120 ms | 0.099 ms |
+
+(Active's row is the second run, after the detector's fix below; the first had one more failure, `$1A5`.)
+
+**Every run of frames with the list off the game screen** (Wait; the other two runs agree but for one or two short ones), by kind:
+
+| Kind | How many | What it is | Verdict |
+|---|---|---|---|
+| start | 566, in 566 formations, 45 to 275 frames | the battle's start, till the game's own windows are up and recognized | right (FF6-2: nothing covered till then) |
+| dialogue | 17, in 17 formations | a battle that opens on a dialogue or an event: `$180` to `$182`, `$185`, `$186`, `$188`, `$189` (the scripted event battles), `$1B0` Whelk, `$1B4` TunnelArmr, `$1BF` and `$1C0` Tritoch, `$1CE` Wrexsoul, `$1E5`, `$1F1` to `$1F3`, `$202` Kefka | right: every picture looked at on the sheet, the game's dialogue window uncovered in each |
+| nobody | 13, in 5 formations: `$1FB`, `$1FC`, `$1FD`, `$1FE`, `$187` | battles the game plays itself or that name no one in the party window (the Imperial camp's and the opening's scripted fights) | right: nothing of the game's to recognize, so nothing covered |
+| between | 3: `$1D7` (the final battle's first tier), `$1FB`, `$1FC`; 7 to 11 frames | the game holds a window half open while an attack's animation plays, for longer than the 40 frames RetroDS waits before it takes the list off | **limit**: the game's own windows show for 7 to 11 frames (a sixth of a second) |
+
+**What the census found:**
+
+| Formation | What | Verdict |
+|---|---|---|
+| `$1FA` (L.60 Magic alone) | started by force it shows the game's own menu in a state the game never reaches (a lone character in the second place, the menu open on the first): 140 names asked for past their tables' ends. The names come back empty, nothing is read out of bounds (the sanitizer run is clean) | **limit** of the census, not of the app: a scripted battle that can't be started the way the game starts it |
+| `$1A5` (Phunbaba), Active mode | while his Escape plays the game has already marked him gone (`$3A3A`) but its cursor can still land on him; RetroDS has dropped his name and button | right as it is (he leaves 120 frames later); the detector was too strict, fixed |
+| `$1B3` (Vargas) | he blows one of the party away: the game's party window then has three lines, RetroDS still showed four | fixed: the party is the game's own lines (`$64D6`), case party-lines |
+| `$1B0` (Whelk) | RetroDS named the head; the game's window never does (the monster's hide-name flag) | fixed: a button without a name, case hidden-name |
+| several | monsters that had died, escaped or weren't on the field yet still listed | fixed: alive by the game's own rule for its name window (`UpdateMonsterGfxBuf`) |
+| any list longer than four rows | after a tap on a row outside the four the game's window shows, the game moves its cursor there but doesn't draw its list again till it scrolls: its own window shows the rows from before for the rest of that turn | **limit** (seen only with Party list Off: the list on the second screen is right). A tap on a row inside the game's four no longer moves its scroll (fixed) |
+
+## The scripted moments
+
+`tools/ff6_census.py scripts` reads every monster's AI script from the disassembly: 71 of the 384 monsters stage something (117 dialogues, 49 monsters restored, 38 killed, 26 battle events, 25 hidden, 25 shown, 18 battles ended, 4 changes of battle, and the rest). `stage` runs each one's formations with the harness lowering the monsters' HP to 50, 10 and 1 % between soaks, and says which of the script's commands the game then ran (its graphics-script lines).
+
+**84 runs, 199 of 314 scripted moments reached; no failure.** 38 monsters all of theirs, 20 some, 13 none (5 of those are in no formation: Shiva's own script, Chupon on the airship, the second Chadarnook, and two Kefka events). Through all of them the list never covered a dialogue, and the names and buttons matched the game's but for the two things below.
+
+**Monsters that come onto the field during a battle** (the one thing the staging found): the game lets them be targeted (`$2F2F`) well before it makes its list of names again (`$200D`), which it does only when the next action has played out. RetroDS names them, with their buttons, as soon as they can be targeted; the game's own window is late:
+
+| Who | Frames RetroDS named them before the game's window did |
+|---|---|
+| Chaser's Trappers | 164 |
+| Number 128's blades | 194 |
+| Chupon, beside Ultros | 259 |
+| Moe (after Larry or Curley falls) | 407 |
+| Shiva, after Ifrit | 596 |
+
+Waiting for the game's window was tried and dropped: it took a working button away for up to ten seconds. Verdict: right (FF6-3 says so; case entering). The detector counts these frames and fails past fifteen seconds.
+
+**Names the game's window keeps and RetroDS drops** (noted by the detector, not failures): the game leaves a name up for a monster that has left the field (Wrexsoul hidden in a character; Chaser, Air Force, Hidon, Larry, Curley, the blades, Inferno once gone) until it next makes its list. RetroDS has no button for a monster that isn't there.
+
+Each monster's run (formations in hex; "not reached" gives the script's own conditions, which random play with a strong party didn't bring about: a status on a character, a command used on it, a timer, a counter):
+
+| Monster | Formations run | Reached | Not reached (the first few conditions) |
+|---|---|---|---|
+| `$042` M-TekArmor | 019 01B | 0 of 1 | battle_event: if_battle_switch_set 12, 1; if_cmd MAGIC; if_battle_switch_c |
+| `$044` Telstar | 03D | 6 of 6 |  |
+| `$047` Flan | 164 165 | 9 of 9 |  |
+| `$04C` Cactrot | 0DD | 3 of 4 | dlg: always |
+| `$07F` SrBehemoth | 1A8 | 1 of 5 | dlg: if_status_set a character, SLEEP; if_status_clr a character, DEAD |
+| `$0A0` Chaser | 07A 07B | 8 of 8 |  |
+| `$0D1` Vermin | 070 071 | 2 of 2 |  |
+| `$0FF` Pugs | 0EB 23F | 7 of 7 |  |
+| `$100` Whelk | 1B0 | 5 of 5 |  |
+| `$103` Vargas | 1B3 | 1 of 8 | dlg: if_battle_switch_set 0, 0; if_battle_switch_clr 0, 4; if_sta; dlg: if_battle_switch_set 0, 4; if_battle_switch_clr 0, 2; if_sta; dlg: if_monster_timer 50 |
+| `$104` TunnelArmr | 1B4 | 1 of 1 |  |
+| `$107` Dadaluma | 1B6 | 1 of 1 |  |
+| `$108` Shiva | (in no formation) | 0 of 13 | kill_monsters_wait: if_battle_var_greater 3, 5; show_monsters: if_battle_var_greater 3, 5; kill_monsters: if_battle_var_greater 3, 5 |
+| `$109` Ifrit | 1B7 | 13 of 13 |  |
+| `$10A` Number 024 | 1B9 | 0 of 1 | dlg: if_battle_var_greater 3, 3 |
+| `$10D` Crane | 1B8 | 0 of 5 | dlg: if_battle_timer 60; dlg: if_element LIGHTNING; if_battle_var_greater 3, 2 |
+| `$10E` Crane | 1B8 | 0 of 5 | dlg: if_battle_timer 60; dlg: if_element FIRE; if_battle_var_greater 2, 2 |
+| `$110` Umaro | 1BC | 2 of 2 |  |
+| `$111` Guardian | 1BD | 2 of 3 | dlg: if_cmd FIGHT; if_battle_var_greater 1, 2 |
+| `$112` Guardian | 1BE 20E | 1 of 13 | dlg: if_monster_switch_set 1; dlg: if_monster_switch_set 2 |
+| `$113` Air Force | 1CB | 2 of 9 | dlg: if_battle_switch_set 0, 0; if_battle_var_greater 1, 5; dlg: if_battle_switch_set 0, 0; if_battle_var_greater 1, 4; dlg: if_battle_switch_set 0, 0; if_battle_var_greater 1, 3 |
+| `$114` Tritoch | 1BF | 2 of 2 |  |
+| `$115` Tritoch | 1C0 | 2 of 2 |  |
+| `$116` FlameEater | 1C1 | 6 of 6 |  |
+| `$117` AtmaWeapon | 1C2 | 1 of 2 | dlg: if_monster_switch_set 0 |
+| `$118` Nerapa | 1C3 | 1 of 1 |  |
+| `$119` SrBehemoth | 1C4 | 1 of 8 | dlg: if_monster_switch_clr 0; if_status_set a character, REFLECT |
+| `$11A` Kefka | 1C5 232 | 0 of 3 | change_battle: if_battle_id 471; if_num_monsters 1; change_battle: if_battle_id 512; if_num_monsters 1; change_battle: if_battle_id 513; if_num_monsters 1 |
+| `$11E` Chadarnook | 1C8 | 7 of 7 |  |
+| `$120` Larry | 1CC 204 | 2 of 4 | dlg: if_monster_switch_set 0; if_monster_switch_clr 1; if_monster; dlg: if_monster_switch_clr 0; if_monster_switch_clr 2; if_num_mon |
+| `$122` Wrexsoul | 1CE | 1 of 1 |  |
+| `$123` Hidon | 1D0 | 4 of 4 |  |
+| `$124` KatanaSoul | 1D1 | 0 of 1 | dlg: if_monster_switch_clr 0; if_battle_timer 40 |
+| `$127` Doom | 1D4 | 0 of 1 | dlg: if_hp SELF, 32640; if_monster_switch_clr 1 |
+| `$12A` Kefka | 202 | 4 of 4 |  |
+| `$12C` Ultros | 1D9 | 3 of 8 | dlg: if_battle_switch_clr 0, 2; if_monster_timer 10; if_level_gre; dlg: always; dlg: if_self_dead |
+| `$12D` Ultros | 1DA | 29 of 36 | dlg: if_battle_timer 60; dlg: if_self_in_slot MONSTER_2; if_battle_var_greater 3, 16; if_b; dlg: if_self_in_slot MONSTER_4; if_battle_var_greater 3, 14; if_b |
+| `$12E` Ultros | 183 1DB | 7 of 9 | dlg: if_attack TENTACLE; dlg: if_battle_switch_clr 0, 2; if_battle_var_greater 2, 4 |
+| `$12F` Chupon | (in no formation) | 0 of 1 | end_battle: if_self_dead |
+| `$131` Siegfried | 1DF | 3 of 3 |  |
+| `$135` Whelk Head | 1B1 | 2 of 2 |  |
+| `$138` Master Pug | 1E3 | 2 of 2 |  |
+| `$13A` Merchant | 02B | 3 of 4 | battle_event: if_cmd STEAL |
+| `$13B` B.Day Suit | 02A | 1 of 1 |  |
+| `$13F` RightBlade | 1BA | 3 of 3 |  |
+| `$140` Left Blade | 1BA | 3 of 3 |  |
+| `$141` Rough | 1E4 | 3 of 3 |  |
+| `$142` Striker | 1E4 | 3 of 3 |  |
+| `$145` Laser Gun | 1CB | 1 of 1 |  |
+| `$147` MissileBay | 1CB | 1 of 1 |  |
+| `$148` Chadarnook | (in no formation) | 0 of 5 | show_monsters: if_monster_timer 40; kill_monsters: if_monster_timer 40; dlg: if_self_dead |
+| `$14A` Kefka | 1E9 1F9 | 1 of 1 |  |
+| `$14D` Ipooh | 1B3 | 0 of 0 |  |
+| `$150` Gold Drgn | 171 207 | 0 of 1 | dlg: if_battle_var_greater 36, 4; if_battle_switch_clr 0, 0 |
+| `$151` Skull Drgn | 172 208 | 1 of 1 |  |
+| `$152` Blue Drgn | 173 209 | 1 of 1 |  |
+| `$153` Red Dragon | 174 20A | 1 of 5 | dlg: if_monster_switch_clr 0; if_status_set a character, REFLECT |
+| `$154` Piranha | 04F | 6 of 6 |  |
+| `$167` SoulSaver | 1CE | 4 of 4 |  |
+| `$168` Ultros | 1DD | 5 of 7 | dlg: if_monster_switch_set 1; if_monster_switch_clr 4; if_battle_; dlg: if_monster_switch_set 1; if_monster_switch_clr 3; if_battle_ |
+| `$16A` Phunbaba | 1A4 | 0 of 0 |  |
+| `$16C` Phunbaba | 1A6 | 1 of 1 |  |
+| `$16E` TERRA_FLASHBACK | 1F3 | 2 of 2 |  |
+| `$16F` KEFKA_IMP_CAMP | (in no formation) | 0 of 2 | battle_event: if_hit; end_battle: if_hit |
+| `$172` GAU_VELDT | 1F6 | 3 of 6 | dlg: if_battle_switch_clr 13, 1; battle_event: if_item DRIED_MEAT; if_battle_switch_clr 13, 1; battle_event: if_hit |
+| `$173` KEFKA_VS_LEO | 184 | 1 of 3 | battle_event: if_self_dead; end_battle: if_self_dead |
+| `$174` KEFKA_ESPER_GATE | (in no formation) | 0 of 2 | dlg: if_self_dead; end_battle: if_self_dead |
+| `$175` Officer | 028 1FB | 3 of 4 | battle_event: if_cmd STEAL |
+| `$17A` KEFKA_GENJU_MAGICITE | 188 1F1 | 2 of 2 |  |
+| `$17B` EVENT | 180 181 | 8 of 12 | battle_event: if_battle_id $0182; battle_event: if_battle_id $0185; battle_event: if_battle_id $0186 |
+| `$17D` Atma | 1E2 1FF | 1 of 2 | dlg: if_monster_switch_set 0 |
+
+## The special battles
+
+The handoff's list of battles nobody had looked at, and what the census and the staging run say of each:
+
+| Case | What was run | Verdict |
+|---|---|---|
+| A battle that opens on a dialogue (Whelk, Vargas, TunnelArmr, Tritoch, Wrexsoul, Kefka, the event battles) | census: 17 formations, each picture looked at; the Duo (Whelk, below) | right: the dialogue shows uncovered, the list back when it's over (cases dialogue, cover-start) |
+| Wrexsoul (`$1CE`) | census, staged (his 1 moment and SoulSaver's 4 reached) | right. While he hides in a character the game's window still names him; RetroDS lists the SoulSavers, which are what can be targeted (**question** 2) |
+| Monsters entering and leaving (Chaser, Ifrit and Shiva, Number 128, Ultros and Chupon, Larry, Curley and Moe, FlameEater's Balloons, Telstar's Soldiers, Dadaluma's Iron Fists) | staged: all reached | right (above; case entering) |
+| A monster whose name the game hides (Whelk's head and three more) | census, staged (Whelk 5 of 5, his head 2 of 2) | fixed (case hidden-name); **question** 1 |
+| A monster the game lets nobody target (Kefka `$11A`'s `target_off`; an Escape under way) | census `$1C5`, `$232`, `$1A5` | right: its button does nothing while the game's own mask (`$0092`) leaves it out |
+| Ultros's tentacles and his four fights (`$1D9` to `$1DB`, `$1DD`, `$183`) | staged: 44 of 60 moments | right in what was reached |
+| The Phantom Train (`$1B5`) | census | right in a soak; the ghosts as party members (Possess) **untested**: no save has one |
+| The final battle (`$1D7`, `$200`, `$201`, `$202`) | census: each tier soaked alone, clean, in all three runs. The change of tier reached by hand in the harness (`$1D7` with the monsters' HP lowered: the game's change-battle command, on to `$200`): the list comes off the game screen for the whole change (1310 frames) and is back after, the names agree, no failure | right as far as a forced start can tell. In that forced run the game's own windows carried stray tiles after the change; whether a real run has them can't be told without a save at the final battle: **untested** on a real run |
+| The battles the game plays itself (`$1FB` to `$1FE`, `$187`) | census | right: nothing recognized, nothing covered, no buttons that act |
+| `$1FA` | census | **limit**: can't be started by force the way the game starts it |
+| The Colosseum | its formations soaked as ordinary battles | the fight that plays itself there **untested** (needs the Colosseum's event) |
+| Gau on the Veldt (`$1F6`: 3 of 6 moments) | staged | right in what was reached; Leap and the dried meat event **untested** |
+| Relm controlling a monster | case sketch-control (the command) | a Control that takes **untested** |
+| Multi-party battles (Narshe, the Phoenix Cave, Kefka's Tower) | (each battle is an ordinary one; the switching is on the field) | nothing battle-specific to check |
+| Active mode | the whole census | right: 576 formations, as Wait |
+| Rev 1 | the whole census; `ff6rev1` in the suite | right: as 1.0 |
+
+## Found and fixed
+
+On Dec 8 (the cover and the census):
+
+| What was wrong | Check |
+|---|---|
+| The party's list on the game screen was drawn whenever the game's memory said "a battle, no dialogue", so it could cover something the memory doesn't flag (the bug the Duo found twice: a boss's words hidden behind the list). It's now drawn only while the game's own windows are recognized in the game's picture, by their letters (FF6-2) | cases cover-turn, cover-short, cover-wide-names, cover-unflagged, cover-start, cover-magic-empty, cover-items-empty; `scripts/prove-fix.sh` shows both old Duo finds (4577e2f, 1b61eb7) are caught by today's cases (`tests/regress/unfix/`) |
+| A character the game had taken out of its party window (Vargas blows one away) stayed in RetroDS's list | case party-lines |
+| Monsters dead, escaped or not on the field yet were listed and had buttons | `ff6soak`, the census |
+| Whelk's head was named (the game hides its name) | case hidden-name |
+| A tap on a list row the game's window already showed moved the game's scroll | `ff6soak` (the text detector) |
+| A tap on a target while the Lore Roulette spins did nothing | case roulette |
+| From power-on the party screen showed "?????, WEDGE, VICKS" under the opening's narration; it stayed up through long scenes | `ff6scenes` |
+| The ending's cinematics (run by the menu program) would have been shown as a menu | `ff6scenes` (the marks put in by hand: no save reaches the ending) |
+| A test build (1.2.0-ff6) was offered the release it was made from | `app-update-test-build` |
+
+New on Dec 8: the setting **Party list on the game screen** (On / Off, the pause menu's This game page: Off leaves the game's own windows), three log lines for a tester's report (the list off for a second during a turn, a menu state past the game's table, a state held three seconds), and Submit a bug report back on the pause menu and the game list.
+
+On Dec 7 (the audit):
+
+| What was wrong | Since | Check |
+|---|---|---|
+| A list scrolling (the pad held in Item, Magic, Rage...) showed the commands page | Nov 27 | `ff6states` |
+| After a target was chosen the page went back through the list and the commands of the character who had just acted (about 40 frames) | Nov 26 | `ff6states` |
+| Row or Def. tapped with the Short command set started another command (Row: Blitz; Def.: Magic) | Nov 27 | `ff6taps` |
+| A tap on a list or target while the game's window was still opening did nothing | Nov 26 | `ff6taps` |
+| A Blitz's remaining presses went into the commands if the menu closed under them (Fight chosen) | Nov 27 | `ff6taps` |
+| A command tapped with Row's or Def.'s window open did nothing; Back with the esper's window open did nothing | Nov 27 | `ff6taps` |
+| The target page's header said "Def." after another character had defended | Nov 26 | `ff6cases` header |
+| An imp showed their own portrait; Locke in disguise would show the disguise's; a character with no portrait (an edited save) showed Terra's | Nov 26 | `ff6cases` imp, guests |
+| An item picked up with the pad's A showed nothing (then swapped silently) | Nov 27 | `ff6cases` item-held |
+| Battle dialogue (a boss speaking; the game waits for A) was hidden behind the party's list on the game screen | Nov 26 | `ff6cases` dialogue |
+| The Short command set was read from Config, not from the battle's own flag | Nov 27 | `ff6pad`, `ff6taps` |
 
 ## The game's menu states, and what the page does in each
 
-The battle menu is a queue of states at `$7BC2` (`MENU_INPUT`, 00 to 41). All 66 are accounted for (`ff6_menu_shown`):
+The battle menu is a queue of states at `$7BC2` (`MENU_INPUT`, 00 to 41). All 66 are accounted for (`ff6_menu_shown`); a state past the table, or one held three seconds, is written to the log:
 
 | States | The game | The page | Verdict |
 |---|---|---|---|
@@ -39,24 +251,8 @@ The battle menu is a queue of states at `$7BC2` (`MENU_INPUT`, 00 to 41). All 66
 | 0C and 0B, 13 | the weapons in hand (Up from the Item list's top row): swap weapon or shield in battle | the game's own windows moved over; pad only | stopgap (`ff6states`) |
 | 01, 02 | waiting for a window; the next state | the page of the state behind them | fixed (`ff6states`) |
 | 04, 09, 0D, 0F, 10, 12, 14, 15, 19, 1A, 1C, 1D, 1F, 20, 22, 23, 25, 26, 28, 29, 2B, 2C, 2E, 2F, 35, 36 | windows opening and closing (a frame each) | the page stays | right (`ff6states`) |
-| 3B, 3C, 3E | the battle dialogue window (every menu closed) | the party page; the game screen uncovered | fixed (below) |
+| 3B, 3C, 3E | the battle dialogue window (every menu closed) | the party page; the game screen uncovered | fixed |
 | 00, 03, 11 | none; unused | (no menu) | right |
-
-## Found and fixed in this pass
-
-| What was wrong | Since | Check |
-|---|---|---|
-| A list scrolling (the pad held in Item, Magic, Rage...) showed the commands page | Nov 27 | `ff6states` |
-| After a target was chosen the page went back through the list and the commands of the character who had just acted (about 40 frames) | Nov 26 | `ff6states` |
-| Row or Def. tapped with the Short command set started another command (Row: Blitz; Def.: Magic) | Nov 27 | `ff6taps` |
-| A tap on a list or target while the game's window was still opening did nothing | Nov 26 | `ff6taps` |
-| A Blitz's remaining presses went into the commands if the menu closed under them (Fight chosen) | Nov 27 | `ff6taps` |
-| A command tapped with Row's or Def.'s window open did nothing; Back with the esper's window open did nothing | Nov 27 | `ff6taps` |
-| The target page's header said "Def." after another character had defended | Nov 26 | `ff6cases` header |
-| An imp showed their own portrait; Locke in disguise would show the disguise's; a character with no portrait (an edited save) showed Terra's | Nov 26 | `ff6cases` imp, guests |
-| An item picked up with the pad's A showed nothing (then swapped silently) | Nov 27 | `ff6cases` item-held |
-| Battle dialogue (a boss speaking; the game waits for A) was hidden behind the party's list on the game screen | Nov 26 | `ff6cases` dialogue |
-| The Short command set was read from Config, not from the battle's own flag | Nov 27 | `ff6pad`, `ff6taps` |
 
 ## Commands
 
@@ -73,7 +269,8 @@ The battle menu is a queue of states at `$7BC2` (`MENU_INPUT`, 00 to 41). All 66
 | Blitz | the pad enters a code, A | buttons with the codes; a tap presses the code; a wrong code on the pad does nothing | right | case blitz-wrong, `ff6acts` |
 | Tools, Throw | lists of what's carried | list | right | cases tools, throw |
 | Lore | 24, one column, MP | list | right | case lore-all |
-| Rage | up to 255, two columns | list, 51 pages | right | case rage-all |
+| the Lore Roulette | the game's cursor goes round the targets by itself; A stops it | a tap on any target is A: the game picks | fixed | case roulette |
+| Rage | up to 255, two columns | list, 26 pages | right | case rage-all |
 | Dance | 8, two columns | list | right | case dance |
 | Magitek | Terra's eight, the others' four (gaps) | list | right | case magitek, `ff6fresh` |
 | Slot | the reels | the game's own, a tap is A | stopgap | case slot |
@@ -91,64 +288,87 @@ The battle menu is a queue of states at `$7BC2` (`MENU_INPUT`, 00 to 41). All 66
 | Berserk, Muddled | act by themselves | no turn | right | case berserk-muddled |
 | Stop, Sleep, Petrify | no turn | no turn | right | case stop-sleep-petrify |
 | Zombie, Wound | no turn; the dead can be a Fenix Down's target | no turn; the dead character's button works | right | case zombie-wound |
-| A character dies (or the battle ends) with their menu open | the game closes the menu | the page stays till the menu is gone; a tap's presses left are dropped | right for the dropping (`ff6taps`); the rest by `ff6soak` | |
-| Charm, Condemned, a Dance or Rage in progress, Gau after Rage | no menu (or a counter the game draws over the character) | nothing special: no menu, no turn | **untested** | |
-| Colosseum | the fight plays itself | the party page | **untested** | |
+| A character the game takes out of its party window (blown away by Vargas) | three lines | three lines, in the game's order | fixed | case party-lines |
+| A character dies (or the battle ends) with their menu open | the game closes the menu | the page stays till the menu is gone; a tap's presses left are dropped | right (`ff6taps`, `ff6soak`, the census: 133 battles ended under the soak) | |
+| Charm, Condemned, a Dance or Rage in progress, Gau after Rage | no menu (or a counter the game draws over the character) | nothing special: no menu, no turn | **untested** as cases; the census's random play put statuses on the party without a failure | |
 | Guests (Banon, Leo, the ghosts, Vicks and Wedge, the moogles) | commands of their own | as any character; portraits by the menu's rule | right for Vicks and Wedge (`ff6fresh`), Leo's Shock (the Leo state); the rest **untested** | |
 
-## Battle types and special battles
+## Battle types
 
 | Case | Verdict | Shown by |
 |---|---|---|
 | Front, back, pincer, side attack | right: the target page lists every enemy, the party both sides; taps act | cases back-attack, pincer, side-attack; `ff6soak` |
-| Six enemies | right | `ff6soak` ($88) |
-| A battle that starts with dialogue (Whelk, Vargas) | fixed | case dialogue, `ff6soak` |
-| Wrexsoul, Kefka's last form, Ultros, TunnelArmr | no failure in a soak; nobody has looked at their special moments | `ff6soak` |
-| The Phantom Train, the final battle's party switching between tiers, multi-party battles, an enemy hidden or with no name | **untested** | |
-| The start of a battle (about a second) | the logo below, the strip black | right (`ff6fresh`) |
+| Six enemies | right | `ff6soak` (`$88`), the census |
+| The start of a battle (about a second, up to 275 frames for the largest) | the logo below, nothing covered above till the game's windows are recognized | right (`ff6fresh`, case cover-start, the census's 566 starts) |
 
 ## Lists at their edges
 
 | Case | Verdict | Shown by |
 |---|---|---|
-| An empty Item list | right: no buttons, the hand on the first line, Back works | case items-empty |
+| An empty Item list | right: no buttons, the hand on the first line, Back works; nothing to recognize, so the game's (empty) window shows above | cases items-empty, cover-items-empty |
 | A full Item list (255 kinds) | right: 51 pages, stops at the end | case items-full |
 | Items that can't be used in battle | right: grey | `ff6pad` (Sleeping Bag) |
 | Magic with no spell and no esper | right: the game leaves Magic out of the commands | case magic-none |
+| Magic with an esper and no spell | right: recognized by its MP window's "Needed" | case cover-magic-empty |
 | Too little MP | right: grey spells, a grey esper, a tap does nothing | case mp-short |
 | Every Rage, every Lore, every Dance, Blitz, SwdTech | right | cases rage-all, lore-all, dance, blitz-wrong, swdtech |
+| A tap on a row far down a list | right on the second screen; the game's own list window above is stale for that turn (**limit**, seen only with Party list Off) | the text detector's note in every soak |
 
 ## Display
 
 | Case | Verdict | Shown by |
 |---|---|---|
-| 9999 HP, 999 MP, six-letter names | right: nothing touches (the "4-digit HP runs into the label" of November was fixed then, in 1f66dcb) | case limits |
+| 9999 HP, 999 MP, six-letter names | right: nothing touches | case limits |
+| Names of wide letters (WWWWWW) | right: recognized (a W leaves three clear pixels in its cell) | case cover-wide-names |
 | Time gauges | right: the same pieces and fill as the game's, compared by eye at 5x on four characters (only the window's shade behind them differs) | case limits' pictures |
-| Portraits | fixed (above); all fourteen characters' seen on the sheet | sheet |
+| Portraits | fixed; all fourteen characters' seen on the sheet | sheet |
 | Status icons beside a name | **not covered**: not drawn (the target page names a character's first status in words) | |
-| Window style and colours, the font colour | right on the party screen (pixel-exact, `ff6party`); the battle pages read the same bytes; only style 1 was rendered there | |
-| Short or Window command set | right | cases commands-short, commands-window |
-| Battle speed, Wait or Active, cursor memory | nothing to draw: the page follows the game's cursor wherever the game puts it | `ff6soak` runs Wait mode only: Active **untested** |
+| Window style and colours, the font colour | right on the party screen (pixel-exact, `ff6party`); the battle pages read the same bytes; only style 1 was rendered there. Recognition reads the letters' shapes, not their colours | |
+| Short or Window command set | right | cases commands-short, commands-window, cover-short |
+| Battle speed, Wait or Active, cursor memory | nothing to draw: the page follows the game's cursor wherever the game puts it | the census in both modes |
+
+## Outside battle
+
+| Case | Verdict | Shown by |
+|---|---|---|
+| The party screen on the field and the world map, with control (FF6-5) | right | `ff6party` (seven states, pixel for pixel), `ff6scenes` (a field save and a world-map save) |
+| The opening from New Game (the narration, the walk under the credits) | fixed: the logo till the player first has control | `ff6scenes`, look `ff6-opening` |
+| A scene over ten seconds | the logo, the party screen back with control | `ff6scenes` (an event pointer put in by hand); real long scenes and the world map's own cutscenes **untested** |
+| The menu program's screens (FF6-4): the main menu, Item, Config, Save and its confirm window, the title's load screen | right: the game's picture whole on the second screen, the logo on the game screen, nothing of RetroDS's over either | looks `ff6-menus`, `ff6-menus2`, `ff6-load` |
+| Skills, Equip, Relic, Status; shops, the name screens, choosing the parties, the Colosseum's item choice, the final battle's order | the same program: each starts through `OpenMenu`, which sets the interrupt handler RetroDS tells it by (read in the disassembly) | **untested** in the app (no state reaches the last five) |
+| The ending | not a menu (FF6-4) | `ff6scenes`, the marks put in by hand: a real ending **untested** |
 
 ## Rev 1 (`C0FA0464`)
 
-**Not attempted in this pass**: the Rev 1 ROM isn't beside the others (only USA 1.0 is in `~/projects/snes-ds`). Everything new reads work RAM and the same ROM tables as before; the one thing that is 1.0 only is the harness's forced battle type (a cheat on bank C2), which the app never uses. To do when the ROM is back: `tools/ff6_cases.py make REV1ROM --data ../test-data/rev1` and `check-games.sh --ff6 REV1ROM --data ../test-data/rev1`.
+Done Dec 8, 2026 (the ROM is back beside the others). States made with the Rev 1 ROM are in `test-data/rev1/final-fantasy-vi/` (`tools/ff6_cases.py make REV1ROM --data ../test-data/rev1`). In the suite: `ff6rev1`, 33 staged battles and a soak. The whole census ran on it: as 1.0 (the table above). The one thing that is 1.0 only is the harness's forced battle type (a cheat on bank C2), which the app never uses.
 
 ## Where the page falls back to the game's own picture
 
-Every battle state where RetroDS doesn't draw (the owner's question of Dec 7):
+Every battle state where RetroDS doesn't draw:
 
 1. **Slot** (Setzer): the reels. A tap anywhere is A.
 2. **The weapons in hand** (Up from the Item list's top row): swapping a weapon or shield mid-battle. Pad only.
 3. **Battle dialogue**: on the game screen, as in the game (not moved).
 
-Everything else in battle is drawn. Outside battle nothing is, by the owner's decision (FF6-4).
+Everything else in battle is drawn. Outside battle the party screen is (FF6-5); the game's menus aren't, by the owner's decision (FF6-4).
+
+## Known limits
+
+1. After a tap on a list row outside the four the game's window shows, the game's own list window is stale for the rest of that turn (seen only with Party list Off).
+2. When the game holds a window half open through a long animation, its own windows can show in place of the party's list for 7 to 11 frames (three formations in the census).
+3. A monster that enters mid-battle is named up to ten seconds before the game's own window names it (it can be targeted all that while).
+4. Not reached by any run: the ghosts and Possess, a Control that takes, Leap, the Colosseum's own fight, a real final battle's change of tier, a real ending, shops and the name screens in the app.
+5. 115 of the 314 scripted moments weren't reached (their conditions are in the table above).
 
 ## Questions for the owner
 
-1. **Spreading a spell over everyone.** In the game L or R on the target select puts a spell on all enemies or all allies. The pad still does it; touch can't. A button for it on the target page would be a layout change (a mockup first).
-2. **A target that can't be moved** (Morph, Rage, Dance, Runic: the hand is on the character themselves). Only that character's button confirms now; a tap anywhere else does nothing. Should any tap on the target page confirm?
-3. **Slot and the weapons in hand** are the game's own picture moved over. Worth drawing (Slot: three reel buttons; the hands: two buttons), or leave?
-4. **Kefka and other characters with no portrait** (edited saves only) show no portrait now instead of Terra's. Fine?
-5. **The update check** may offer 1.2.0 over this 1.2.0-ff6 test build (same for the Reddit tester's 1.1.1-ff6).
-6. **Rev 1**: its ROM isn't beside the others any more; put it in `~` to have its states made and checked.
+1. **Enemies whose names the game hides** (Whelk's head): a button without a name now. Fine, or a mark of RetroDS's own on it?
+2. **The enemies' names on the pages**: by who is on the field and can be targeted (now), or exactly the game's own list (which keeps Wrexsoul's name while he hides, and names an arriving monster seconds late)?
+3. **The party screen during scenes** (FF6-5): the logo after ten seconds of a scene (now), or through every event, short talks too?
+4. **A tap far down a list** leaves the game's own list window stale (limit 1). Scrolling with the pad's presses instead would keep it right and be slower (a long list: seconds).
+5. **Spreading a spell over everyone.** In the game L or R on the target select puts a spell on all enemies or all allies. The pad still does it; touch can't. A button for it on the target page would be a layout change (a mockup first).
+6. **A target that can't be moved** (Morph, Rage, Dance, Runic: the hand is on the character themselves). Only that character's button confirms now. Should any tap on the target page confirm?
+7. **Slot and the weapons in hand** are the game's own picture moved over. Worth drawing (Slot: three reel buttons; the hands: two buttons), or leave?
+8. **Kefka and other characters with no portrait** (edited saves only) show no portrait now instead of Terra's. Fine?
+9. **Five new strings** aren't translated yet (the setting and its note, the game list's bug-report note and its two messages).
+10. **FF6 in v1.3** as a beta, with these limits listed?

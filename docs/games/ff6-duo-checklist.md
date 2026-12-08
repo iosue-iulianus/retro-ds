@@ -21,6 +21,20 @@ Your own Final Fantasy saves on the Duo were backed up before these went on (`te
 | 8 | A dead character | Tap **Item**, **Fenix Down**, then **LOCKE** at the bottom | Locke (0 HP in the list) gets up. Edgar is a zombie and never gets a turn |
 | 9 | Your party on both sides of the enemies | Tap **Magic**, tap **Cure** (top left), then tap **SABIN** at the bottom | The four names are all there though the characters stand on two sides; Sabin is healed |
 
+## New since the first list (Dec 8)
+
+The list of your four characters under the fight is now drawn only while RetroDS recognizes the game's own windows behind it (by their letters, in the game's picture). These need a person's eye:
+
+| Where | Do this | You should see |
+|---|---|---|
+| Slot 0, or any | Play two or three turns, watching the list under the fight on the top screen | The list stays put through a whole turn. It must not blink to the game's own blue windows and back. At the very start of a battle the game's own windows show for about a second before the list: that's meant |
+| Slot 2 | (the boss that talks, as above) | The speech is never hidden, and the list comes back by itself when the talking ends |
+| Any slot | Open RetroDS's menu, **This game**, set **Party list on the game screen** to **Off**, go back | The top screen now shows the game's own battle windows, nothing over them; the bottom screen's buttons work as before. Set it back to **On**: the list is back |
+| Any slot | In RetroDS's menu: **System**, the last row, **Submit a bug report** | A note screen; when saved it says where (RetroDS/bug-reports). The report holds the ten seconds before the menu opened |
+| The game list | **START** (Settings), **System**, **Submit a bug report** | Android's own text box for the note (this one can't be tried by a script: say if it looks wrong or the keyboard covers it); then "saved" with the folder. It's a report of the app: no game in it |
+| A new game | From the title choose **New Game** and let the opening run | The bottom screen shows the logo through the narration and the walk to Narshe (before: a party screen with "?????"). The party screen comes up when you can first walk |
+| Your own save | **Continue**, pick a save, walk about; open the game's menu with **X** | Walking: your party on the bottom screen. With the game's menu open: the menu itself on the bottom screen, the logo on top |
+
 If you have a minute more, in any slot: tap the window top left (whose turn it is): it skips to the next character who is ready. Tap **Def.** (right edge): the character defends.
 
-What isn't here but was checked on the PC (see `ff6-coverage.md` and the picture sheet): Morph, X-Magic, the esper, Jump, Steal, Throw, Tools, Lore, Dance, an imp, Umaro, statuses that take a turn away, a full and an empty item list, 9999 HP, back and pincer attacks, a fresh start from power-on.
+What isn't here but was checked on the PC (see `ff6-coverage.md` and the picture sheets): every one of the game's 576 enemy groups played by random taps in Wait mode, in Active mode and on Rev 1; the 71 monsters with scripted moments; Morph, X-Magic, the esper, Jump, Steal, Throw, Tools, Lore and its Roulette, Dance, an imp, Umaro, statuses that take a turn away, a full and an empty item list, 9999 HP, back and pincer attacks, a fresh start from power-on.
