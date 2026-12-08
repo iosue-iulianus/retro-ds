@@ -31,7 +31,7 @@ Open an issue with the **A game for the second screen** form ([new issue](../../
 
 ## Before you write code
 
-For anything bigger than a small fix, open an issue first and say what you plan to do. It saves you work on something that won't be merged, and it's where the owner says whether a change fits. Changes to what a game's second screen shows, new games and new systems always start there.
+For anything bigger than a small fix, open an issue first and say what you plan to do. It saves you work on something that won't be merged, and it's where the owner says whether a change fits. Changes to what a game's second screen shows, new games and new systems always start there. Before you start on an issue, check the [project board](https://github.com/users/iosue-iulianus/projects/1): **Next** is what the owner has picked, **In progress**, **Waiting on Duo** and **In review** are taken, and **Backlog** is open for discussion.
 
 ## Building
 
