@@ -293,7 +293,16 @@ for pull requests and releases.
 
 1. **Push the branch.** An open pull request into `retrods` (or a push to
    `retrods`) runs `.github/workflows/android.yml` (the release-signed APK)
-   and the i18n check. If i18n fails, it's almost always shifted line
+   and the i18n check, and a pull request the `no-game-data` check
+   (`.github/workflows/checks.yml`). `retrods` is protected: `apk`,
+   `i18n` and `no-game-data` must pass. The first two run on every pull
+   request and skip themselves when the change can't affect them
+   (`scripts/ci/needed.sh`, its `changes` jobs; a skipped job passes).
+   `no-game-data` (`scripts/ci/no-game-data.sh`, `test` for its
+   self-test, `all` for the whole tree) refuses ROMs, discs, BIOS,
+   states and saves by name or first bytes, pictures and clips outside
+   `scripts/ci/game-data-allow.txt`, files over 2 MB; a new README
+   picture is added there by name. If i18n fails, it's almost always shifted line
    numbers: run `python3 tools/i18n.py all`, commit the `.pot`, push.
 2. **Wait for the Android run of that exact commit.** Each push starts
    two runs (push and pull_request events), so pick the run by commit
