@@ -5,8 +5,8 @@
 | Releases | Japan and USA (one ROM) |
 | Dumps | `D63ED5F8` "Super Metroid (Japan, USA) (En,Ja)" (tested) |
 | Profile | `src/profiles.c`: the `D63ED5F8` entry |
-| Tests | by hand for now: the harness with the states in the owner's test data (Crateria, at the ship and paused) |
-| Status | in progress (M2) |
+| Tests | `scripts/check-games.sh --sm ROM` (`smmap`, `smpage`, `smwrites`: the map and SAMUS page against the game's pause screen, the item switches) with the states in `test-data/super-metroid/`; the harness's `smmap` and `smtoggle` |
+| Status | Shipped in v1.0.0 (Nov 25, 2026); on the Duo since |
 
 What RetroDS does with this game. Each rule is a promise the profile keeps. Change a rule here first when the behaviour is meant to change, then the profile, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 

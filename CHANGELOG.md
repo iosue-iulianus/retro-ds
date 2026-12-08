@@ -4,6 +4,14 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
+## Unreleased
+
+- **The right copy of a game.** RetroDS now knows the clean ROMs of the
+  Super Nintendo games it has a second screen for (Super Metroid, A Link to
+  the Past, Super Mario World and Yoshi's Island 1.0 and Rev
+  1), so the game list says when a copy of one of them is modified or
+  patched and its second screen may not work.
+
 ## v1.2.0 (December 7, 2026)
 
 **Super Mario World 2: Yoshi's Island (USA, 1.0 and Rev 1)** gets its second screen
