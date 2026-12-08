@@ -113,7 +113,11 @@ int ff6_target_writes(const Ff6Battle* b, int want, Write* out) {
 	/* covered already (a spell on all of them, or the one the cursor's on) */
 	if ((party ? b->partyTarget : b->monTarget) & bit) return 0;
 	int f = b->targetFlags;
-	if ((f & T_ROULETTE) || (f & T_AUTO) || !(f & T_MANUAL)) return -1;
+	/* a roulette (the Lore of that name, the only one in the ROM): the
+	 * game's cursor goes round by itself and A stops it, so a tap on any
+	 * target is A alone */
+	if (f & T_ROULETTE) return 0;
+	if ((f & T_AUTO) || !(f & T_MANUAL)) return -1;
 	/* only to the side the cursor's on, for an action kept to one */
 	if ((f & T_ONE_SIDE) && (party ? !b->partyTarget : !b->monTarget)) return -1;
 	/* a target the game would take: present and targetable */
