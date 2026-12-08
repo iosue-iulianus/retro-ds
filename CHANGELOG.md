@@ -11,6 +11,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   for a note, and saves the report in RetroDS's bug-reports folder. On the
   game list: Settings > System, for a problem with the app itself (the
   log, your settings and a picture of the screens, with your note).
+  On Android the note is typed in the system's own text box, so your
+  keyboard's voice typing works for it.
 - **Bug reports hold more.** A game's report now also keeps every touch on
   either screen, the buttons as you pressed them, the settings in use and
   which page the second screen was on, so what happened can be played back

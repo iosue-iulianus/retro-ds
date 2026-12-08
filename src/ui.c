@@ -97,6 +97,7 @@ typedef struct {
 } ScriptLine;
 static ScriptLine* script;
 static int scriptLen, scriptPos;
+static bool scriptSystemText; /* a SYSTEM_TEXT line has run */
 static uint32_t scriptBtns;
 static long scriptTapUp = -1;
 static float tapX, tapY;
@@ -160,7 +161,7 @@ void ui_load_script(const char* path) {
 		s->tick = t;
 		s->btns = 0;
 		s->action[0] = 0;
-		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strcmp(what, "HASH") || !strcmp(what, "REPORT") || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
+		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strcmp(what, "HASH") || !strcmp(what, "SYSTEM_TEXT") || !strcmp(what, "REPORT") || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
 		    !strncmp(what, "JOY", 3)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
@@ -180,6 +181,7 @@ void ui_load_script(const char* path) {
  * map and HUD pictures are still made every frame; only the screens aren't
  * put together. */
 bool ui_scripted(void) { return scriptLen > 0; }
+bool ui_script_text_here(void) { return scriptLen > 0 && !scriptSystemText; }
 
 bool ui_script_quiet(void) {
 	static int on = -1;
@@ -303,7 +305,9 @@ static void run_script(void) {
 		}
 		s->ran = (long) ticks;
 		++scriptPos;
-		if (!strcmp(s->action, "REPORT")) {
+		if (!strcmp(s->action, "SYSTEM_TEXT")) {
+			scriptSystemText = true; /* (from here a note is typed in the system's own text box, as without a script: a Duo run types into it with adb) */
+		} else if (!strcmp(s->action, "REPORT")) {
 			scriptReport = true; /* (a bug report of the last seconds, no note: the play loop makes it) */
 		} else if (!strcmp(s->action, "HASH")) {
 			/* (the game's picture as a number: a replay's end, tools/replay.py) */

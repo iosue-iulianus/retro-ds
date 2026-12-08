@@ -1745,6 +1745,8 @@ static bool noteOpen;
 static bool noteFromBar;   /* the quick bar's button: done closes the menu too */
 static char noteText[241];
 static int noteLen;
+static bool noteAndroid; /* the note is being typed in Android's own text box (its keyboard: voice typing and all), not on RetroDS's keys */
+#define TEXT_NOTE 4      /* (android_text_dialog's id) */
 static bool noteShift;
 static int noteRow, noteCol; /* the key the D-pad is on */
 static int notePressKey = -1;
@@ -3787,7 +3789,7 @@ static void draw_menu(void) {
 		}
 		return;
 	}
-	if (noteOpen) {
+	if (noteOpen && !noteAndroid) { /* (Android's text box: the menu stays as it was under it) */
 		draw_note(scr);
 		if (nScreens > 1) {
 			int o = ui_other_screen();
@@ -4924,6 +4926,28 @@ static void note_open(bool fromBar) {
 	noteRow = 1, noteCol = 0;
 	notePressKey = -1;
 	menuNote[0] = 0;
+	noteAndroid = false;
+#ifdef __ANDROID__
+	/* Android: its own text box, as the game list's report (the owner, Dec 8,
+	 * 2026: the keyboard's voice typing works there). Not in a test's script,
+	 * whose keys reach RetroDS's own (till its SYSTEM_TEXT line) */
+	if (!ui_script_text_here() && android_text_dialog(TEXT_NOTE, tr("Submit a bug report"), tr("What went wrong? A few words help; you can leave it empty."), tr("Note"), "", false))
+		noteAndroid = true;
+#endif
+}
+/* each turn while Android's text box has the note: OK saves the report with
+ * what was typed (nothing is fine), Cancel saves it without a note: the
+ * moment is already taken and can't be had again */
+static void note_poll(void) {
+#ifdef __ANDROID__
+	if (!noteOpen || !noteAndroid) return;
+	char t[256] = "";
+	int st = android_take_text(TEXT_NOTE, t, sizeof(t));
+	if (!st) return;
+	noteAndroid = false;
+	if (st > 0) snprintf(noteText, sizeof(noteText), "%s", t), noteLen = (int) strlen(noteText);
+	note_done(st > 0);
+#endif
 }
 /* Done (keep: with what's typed) or Skip: the report saved; back to the
  * menu, or (from the quick bar) to the game */
@@ -7101,6 +7125,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			else fprintf(stderr, "bug report: %s\n", what);
 		}
 
+		note_poll();
+
 		/* ---- pointer: any tap opens the menu; taps in the menu press buttons */
 		Pointer p;
 		while (ui_next_pointer(&p)) {
@@ -7231,6 +7257,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				}
 				continue;
 			}
+			if (noteOpen && noteAndroid) continue; /* (Android's text box has the note) */
 			if (noteOpen) {
 				int r, c;
 				if (p.kind == 1) {
@@ -7519,6 +7546,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (btn_pressed(B_R)) ra_list_scroll(scr, page);
 			if (btn_pressed(B_B)) close_ach();
 			if (btn_pressed(B_START)) close_ach(), menuOpen = false;
+		} else if (menuOpen && noteOpen && noteAndroid) {
+			/* (Android's text box has the note: nothing here till it answers) */
 		} else if (menuOpen && noteOpen) {
 			/* D-pad (repeating while held) and A on the keys; B deletes (or,
 			 * with nothing typed, skips), X a space, SELECT Shift, START done */

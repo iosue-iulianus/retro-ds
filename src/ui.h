@@ -147,6 +147,10 @@ void ui_sync_view(int view, int every); /* every: refreshes a frame (2 at 120 Hz
 bool ui_script_quiet(void);
 /* an input script is running (tests: frame-exact, so nothing may run frames on its own) */
 bool ui_scripted(void);
+/* a script is running and its notes are typed in RetroDS's own boxes (its
+ * TEXT: lines and buttons reach those): until a SYSTEM_TEXT line, after
+ * which the system's text box is used as without a script */
+bool ui_script_text_here(void);
 /* The refresh rate (Hz) of the display a view is on; 0 if unknown. */
 double ui_display_hz(int view);
 

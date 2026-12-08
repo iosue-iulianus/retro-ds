@@ -132,7 +132,7 @@ Six tabs (Game, Screens, Look, Controls, Fast forward, System; L1 / R1 and taps)
 | **Look** | Shader, Pattern strength, Color correction, LCD ghosting, Overlays, Overlay style (greyed while Overlays is Off), Overlay colors and logo (its own screen), Custom logos (when the game has one) |
 | **Controls** | the Controls category's rows |
 | **Fast forward** | Rewind, Rewind length, Fast forward (greyed out in PlayStation games, whose games use L2 and R2) |
-| **System** | Show FPS, Frame buffer, Save on quit, Auto-load, and last a button, **Submit a bug report** (the owner, Dec 8, 2026: back in the app, bug reports replay on the PC now): the ten seconds before the menu opened, then the note keyboard, saved in `bug-reports` ("Bug report saved in bug-reports" under the rows) |
+| **System** | Show FPS, Frame buffer, Save on quit, Auto-load, and last a button, **Submit a bug report** (the owner, Dec 8, 2026: back in the app, bug reports replay on the PC now): the ten seconds before the menu opened, then the note: on Android in the system's own text box, as the game list's report (the owner, Dec 8, 2026: the keyboard's voice typing works there; OK saves it with what was typed, Cancel without a note, the moment being taken already), elsewhere and in a test's script on RetroDS's note keyboard; saved in `bug-reports` ("Bug report saved in bug-reports" under the rows) |
 
 Every row's value goes round its whole list, one place per step either
 way; for this game, landing on the value for all games takes this game's
