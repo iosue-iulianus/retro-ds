@@ -37,9 +37,17 @@ episode that fits none is `unexplained`: a bug or a question):
                closes its windows (main.asm: every menu forced closed)
     ...        (more are added as the census finds and explains them)
 
-Monster AI scripts and the special battles are `ff6_census.py scripts`
-(see its help). Everything here is the harness's: forced battles and pokes
-never reach the app.
+    ff6_census.py scripts DISASM ROM [--json FILE]
+        the monsters' AI scripts (the disassembly's ai_script.asm) read for
+        every command that stages something beyond an attack (dlg,
+        battle_event, change_battle, monsters entering and leaving,
+        end_battle, recruit_gau, end_veldt, target_on / off, hide_piranha,
+        kefka_head, kefka_death, chars_run_left / right, invincible_on /
+        off, set_status): which monster, in which formations (the ROM's
+        table), under which of the script's conditions (its if_ lines)
+
+Everything here is the harness's: forced battles and pokes never reach the
+app.
 """
 import argparse
 import json
@@ -318,9 +326,105 @@ def sheet(a):
     return 0
 
 
+# ---- the monsters' AI scripts (the disassembly's src/battle/ai_script.asm)
+
+# the commands that stage something (the handoff's list): what a player sees
+# beyond attacks. (kill / show / hide / restore_monsters are the
+# disassembly's names for _op_monster_entry_exit)
+STAGING = ["dlg", "battle_event", "change_battle", "kill_monsters", "kill_monsters_wait", "show_monsters", "hide_monsters", "restore_monsters", "end_battle",
+           "recruit_gau", "end_veldt", "target_on", "target_off", "hide_piranha", "kefka_head", "kefka_death", "chars_run_left", "chars_run_right",
+           "invincible_on", "invincible_off", "set_status"]
+
+
+def monster_enum(disasm):
+    """the disassembly's names for the monsters, in the ROM's order"""
+    names, on = [], False
+    for line in open(os.path.join(disasm, "src", "common", "const.inc"), errors="replace"):
+        t = line.split(";")[0].strip()
+        if t == ".enum MONSTER":
+            on = True
+        elif on and t == ".endenum":
+            break
+        elif on and t:
+            names.append(t.split()[0])
+    return names
+
+
+def ai_scripts(disasm):
+    """every monster's script as its staging commands: {NAME: [(part, [the
+    if_ lines it stands under], command, arguments, the comment after it)]},
+    part "turn" (the script it runs on its turns) or "hit" (its
+    retaliation: run when something is done to it)"""
+    out, name, part, conds, in_block, last = {}, None, "turn", [], False, None
+    for raw in open(os.path.join(disasm, "src", "battle", "ai_script.asm"), errors="replace"):
+        line = raw.rstrip("\n")
+        t = line.split(";")[0].strip()
+        if not t:
+            c = line.strip()
+            if c.startswith(";") and last is not None and not c.startswith("; ---"):
+                last[4] = (last[4] + " " + c[1:].strip()).strip()   # (a dlg's words, in the comment under it)
+            continue
+        w = t.replace(",", " ").split()
+        if w[0] == "ai_script" and len(w) > 1:
+            name, part, conds, in_block, last = w[1], "turn", [], False, None
+            out[name] = []
+            continue
+        if name is None:
+            continue
+        if w[0].startswith("if_") or w[0] == "IF_NEVER":
+            if in_block:
+                conds, in_block = [], False
+            conds.append(t)
+        elif w[0] == "end_if":
+            conds, in_block = [], False
+        elif w[0] == "end":
+            part, conds, in_block = "hit", [], False
+        elif w[0] == "end_retal":
+            conds, in_block = [], False
+        else:
+            in_block = True
+            if w[0] in STAGING:
+                last = [part, list(conds), w[0], " ".join(w[1:]), ""]
+                out[name].append(last)
+                continue
+        last = None
+    return out
+
+
+def scripts(a):
+    disasm, rom = a.args[0], a.args[1]
+    d = rom_bytes(rom)
+    names = monster_enum(disasm)
+    sc = ai_scripts(disasm)
+    where = {}
+    for f in range(FORMATIONS):
+        for n in formation(d, f):
+            where.setdefault(n, []).append(f)
+    rows = []
+    for i, nm in enumerate(names[:384]):
+        cmds = sc.get(nm, [])
+        if cmds:
+            rows.append(dict(monster=i, label=nm, name=monster_name(d, i), formations=sorted(set(where.get(i, []))), commands=[
+                dict(part=c[0], when=c[1], command=c[2], args=c[3], words=c[4]) for c in cmds]))
+    if a.json:
+        with open(a.json, "w") as fh:
+            json.dump(rows, fh, indent=1)
+    count = {}
+    for r in rows:
+        for c in r["commands"]:
+            count[c["command"]] = count.get(c["command"], 0) + 1
+    print("%d of %d monsters' scripts stage something: %s" % (len(rows), len(sc), ", ".join("%s %d" % kv for kv in sorted(count.items(), key=lambda kv: -kv[1]))))
+    print("%d of them are in no formation: %s" % (sum(1 for r in rows if not r["formations"]), " ".join(r["label"] for r in rows if not r["formations"])))
+    for r in rows:
+        print("\n%03X %s (%s): formations %s" % (r["monster"], r["name"] or "(no name)", r["label"], " ".join("%03X" % f for f in r["formations"]) or "none"))
+        for c in r["commands"]:
+            print("    %-4s %-18s %-28s %s%s" % (c["part"], c["command"], c["args"][:28], "; ".join(c["when"]) or "always", ("   \"%s\"" % c["words"][:70]) if c["words"] else ""))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["state", "formations", "report", "sheet"])
+    ap.add_argument("what", choices=["state", "formations", "report", "sheet", "scripts"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--only")
@@ -334,6 +438,7 @@ def main():
     ap.add_argument("--kind")
     ap.add_argument("--max", type=int, default=0)
     ap.add_argument("--md", action="store_true")
+    ap.add_argument("--json", help="scripts: write the list here too")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
     if a.what == "state":
@@ -341,6 +446,8 @@ def main():
     if a.what == "formations":
         a.rom = os.path.abspath(a.args[0])
         return formations(a)
+    if a.what == "scripts":
+        return scripts(a)
     if a.what == "report":
         a.out = a.args[0] if a.args else a.out
         return report(a)
