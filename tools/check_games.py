@@ -1362,6 +1362,31 @@ def ff6_fresh(rom, data, out):
         ", with the sanitizers" if asan else "", "; " + san.group(1) if san else "" if r.returncode == 0 else "; exit %d" % r.returncode))
 
 
+def ff6_scenes(rom, data, out):
+    """FF6-5: when the party screen shows. From power-on through New Game
+    and the opening (an event script runs all the way to Narshe): never,
+    though the party is already in memory; on a save where the player has
+    control: at once; and with a scene's event pointer poked in on that
+    save (the harness only): still there after five seconds, gone after
+    ten, back when control returns."""
+    lines = ["wait 800", "tap A", "wait 60"]
+    for _ in range(12):
+        lines += ["hold UP 40", "tap A", "wait 80", "ff6 where"]
+    text = harness(rom, out, lines, "scenes-opening")
+    got = re.findall(r"ff6 where: part (\w+).*?event (\w+).*?party of (\d).*?the party screen (shows|doesn't show)", text)
+    bad = [g for g in got if g[3] == "shows"]
+    report("ff6scenes", len(got) == 12 and not bad and any(g[2] != "0" for g in got), "the opening: %d looks, the party screen up in %d (a party of %s in memory, event %s)" % (
+        len(got), len(bad), got[-1][2] if got else "?", got[-1][1] if got else "?"))
+    walk = ff6_state(data, "harness-ff3-3-slot3-all-characters")
+    lines = [walk, "wait 10", "ff6 where",
+             "poke 7E00E5 2 9878", "poke 7E00E7 1 CC"]   # (an event pointer as the opening's: the game is not run on from here)
+    text = harness(rom, out, lines + ["ff6 where"], "scenes-walk")
+    got = re.findall(r"ff6 where: .*?control (yes|no) \(a scene for (\d+) frames\), the party screen (shows|doesn't show)", text)
+    ok = len(got) == 2 and got[0] == ("yes", "0", "shows") and got[1][0] == "no"
+    report("ff6scenes", ok, "a save with control: %s; with an event pointer poked in: control %s" % (
+        "the party screen shows" if got and got[0][2] == "shows" else "NO party screen", got[1][0] if len(got) > 1 else "?"))
+
+
 def update_version(rom, data, out):
     """the updater and a test build (VERSION with a -suffix, as 1.2.0-ff6):
     the app at its game list, asking tools/update_mock.py for the latest
@@ -1418,7 +1443,7 @@ CHECKS = {
     "ff6party": ("ff6", ff6_party), "ff6menus": ("ff6", ff6_menus), "ff6acts": ("ff6", ff6_acts), "ff6pad": ("ff6", ff6_pad),
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
-    "ff6fresh": ("ff6", ff6_fresh),
+    "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes),
 }
 
 
