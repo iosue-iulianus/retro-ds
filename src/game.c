@@ -6118,7 +6118,9 @@ static void row_change(const char* key, int dir, bool all) {
 		/* the moment the menu opened and the 10 seconds before it (the game
 		 * has stood still since); then a note, and it's saved (note_done) */
 		char what[200];
-		if (bug_report(what, sizeof(what))) note_open(false);
+		bool ok = bug_report(what, sizeof(what));
+		fprintf(stderr, "menu: Submit a bug report chosen: %s\n", ok ? "the note next" : what);
+		if (ok) note_open(false);
 		else snprintf(menuNote, sizeof(menuNote), "%s", what);
 		return;
 	}
@@ -6241,6 +6243,13 @@ static void rows_touch(const Pointer* p) {
 		rowPressed = -1;
 		ignorePointerUp = false;
 	}
+}
+
+/* a test script's SHOT:file.png: both screens as they are drawn now
+ * (called before a frame is shown: in play, and with the menu open) */
+static void script_shot(void) {
+	const char* sp = ui_script_shot_png();
+	if (sp) fprintf(stderr, "script: shot %s %s (frame %llu)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED", (unsigned long long) frameCount);
 }
 
 /* Returns true if the session should end (*exitTo set). */
@@ -7648,6 +7657,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ui_clear();
 			draw_game();
 			draw_menu();
+			script_shot(); /* (a test's picture of the menu: scripts/duo-run.sh's on the Duo) */
 			ui_present();
 			SDL_Delay(16);
 			next = SDL_GetPerformanceCounter() / freq;
@@ -8095,11 +8105,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			 * for tests, whose frames are counted exactly) */
 			const bool keep = cfg->keepSound && audio && !ff && !rewinding && !noPace && !ui_scripted();
 			if (keep) keeper_arm(keys, audio, want.freq, targetQueued * 3, aheadInFlight ? 1 : 0);
-			{
-				/* a test script's SHOT:file.png: both screens as they are now */
-				const char* sp = ui_script_shot_png();
-				if (sp) fprintf(stderr, "script: shot %s %s (frame %llu)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED", (unsigned long long) frameCount);
-			}
+			script_shot();
 			ui_present();
 			if (keep) {
 				int kept = keeper_disarm();

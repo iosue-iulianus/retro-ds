@@ -74,13 +74,9 @@
     "+4 -",
     "+10 R",
     "+4 -",
-    "+6 DOWN",
+    "+6 UP",
     "+4 -",
-    "+6 DOWN",
-    "+4 -",
-    "+6 DOWN",
-    "+4 -",
-    "+6 DOWN",
+    "+6 UP",
     "+4 -",
     "+10 SHOT:row",
     "+2 A",
@@ -104,6 +100,11 @@
     "+30 SHOT:saved"
    ],
    "checks": [
+    {
+     "type": "log",
+     "what": "the row chosen",
+     "match": "^menu: Submit a bug report chosen: the note next"
+    },
     {
      "type": "log",
      "what": "the report saved, with the note",

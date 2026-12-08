@@ -124,6 +124,8 @@ def run(zip_path, out=None, quiet=False):
     with zipfile.ZipFile(zip_path) as z:
         z.extractall(out)
     rp = [f for f in os.listdir(out) if f.endswith("-replay.txt")]
+    if not rp and os.path.basename(zip_path).startswith("RetroDS-"):
+        raise SystemExit("replay: %s is a report of the app, made on the game list (Settings > System): no game ran, so there is nothing to play back. Its -info.txt has the note, the settings and the log; its -screens.png the screens." % zip_path)
     if not rp:
         raise SystemExit("replay: %s has no -replay.txt (a report from before the toolchain's recorder: play its -keys.txt in the harness)" % zip_path)
     r = parse(open(os.path.join(out, rp[0])).read())
