@@ -6,7 +6,11 @@
 #  1. the tree is clean (what's built is a commit);
 #  2. the suite passed on this very commit: build/verified/<commit>, written
 #     by scripts/check-games.sh (the whole suite, or --changed: the games the
-#     branch touches; not --fast, not a hand-picked part);
+#     branch touches; not --fast, not a hand-picked part). A commit that
+#     changes nothing the suite runs (a hook, the wiki, the Android build
+#     scripts: tools/regress_changed.py's rules) has no run of its own: it
+#     carries the stamp of the last commit the suite passed on, if nothing
+#     the suite runs changed in between (tools/regress.py --carry-stamp);
 #  3. the look pictures were written up: build/look-notes.md exists, isn't
 #     empty, and is newer than the last commit that changed src/ (what was
 #     expected, what was seen, for the scenarios the change touches).
@@ -25,8 +29,11 @@ head="$(git rev-parse HEAD)"
 miss=()
 [ -z "$(git status --porcelain)" ] || miss+=("the tree has uncommitted changes (commit them: what's built must be a commit)")
 stamp="build/verified/$head"
+# (a commit that changed nothing the suite runs carries the last stamp forward)
+carried=
+[ -f "$stamp" ] || carried="$(python3 tools/regress.py --carry-stamp 2>/dev/null || true)"
 if [ ! -f "$stamp" ]; then
-	miss+=("the suite hasn't passed on this commit (${head:0:10}): scripts/check-games.sh (or --changed)")
+	miss+=("the suite hasn't passed on this commit (${head:0:10}): scripts/check-games.sh (or --changed)${carried:+ [$carried]}")
 elif grep -q '"scope": "partial\|without the slow cases' "$stamp"; then
 	miss+=("the suite's run on this commit was only a part ($(grep -o '"scope": "[^"]*"' "$stamp")): scripts/check-games.sh (or --changed)")
 fi
@@ -38,6 +45,7 @@ elif [ "$(stat -c %Y "$notes")" -lt "${last_src:-0}" ]; then
 	miss+=("the look notes ($notes) are older than the last change to src/: look again and write them up")
 fi
 if [ ${#miss[@]} -eq 0 ]; then
+	[ -z "$carried" ] || echo "verified: $carried" >&2
 	exit 0
 fi
 if [ -n "$force" ]; then

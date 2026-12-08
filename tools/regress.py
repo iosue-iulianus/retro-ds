@@ -37,8 +37,11 @@ and Yoshi's Island's art are made at the same ticks each time), so goldens
 are compared exactly unless the case allows a tolerance.
 
 A full run that passes on a clean tree writes build/verified/<commit>
-(scripts/build-local.sh and install-duo.sh look for it). docs/TESTING.md
-has the case format.
+(scripts/build-local.sh and install-duo.sh look for it). A commit that
+changes nothing the suite runs (tools/regress_changed.py's list: a hook,
+the wiki, the Android build scripts) carries the stamp of the last commit
+the suite passed on (--carry-stamp, which scripts/verified.sh calls).
+docs/TESTING.md has the case format.
 """
 import argparse
 import fnmatch
@@ -530,6 +533,117 @@ def write_stamp(results, scope, secs):
     return "stamp: build/verified/%s (%s)" % (head[:10], scope)
 
 
+def carry_stamp(root=ROOT):
+    """A commit that changes nothing the suite runs (a hook, the wiki, the
+    Android build scripts: regress_changed.py's NO_EFFECT) gets no run of
+    its own, so no stamp, and scripts/verified.sh refused it until a full
+    run. Such a commit carries a stamp forward instead: the nearest
+    ancestor of HEAD that has one, when everything changed between that
+    ancestor and HEAD is something the suite doesn't run. The copy says
+    where it came from. Returns (the stamp's path or None, a line to print)."""
+    import regress_changed
+
+    def g(*a):
+        return subprocess.run(["git", "-C", root] + list(a), capture_output=True, text=True).stdout.strip()
+
+    d = os.path.join(root, "build", "verified")
+    head = g("rev-parse", "HEAD")
+    if not head:
+        return None, "no stamp carried: not a git checkout"
+    if os.path.exists(os.path.join(d, head)):
+        return os.path.join(d, head), "stamp: this commit has its own"
+    best, why = None, "no stamp carried: no commit before this one has a stamp"
+    for anc in g("rev-list", "-n", "300", "HEAD").split()[1:]:
+        if not os.path.exists(os.path.join(d, anc)):
+            continue
+        files = [f for f in g("diff", "--name-only", "--no-renames", anc, head).split("\n") if f]
+        if not regress_changed.runs_nothing(files):
+            if not best:
+                run = [f for f in files if not regress_changed.runs_nothing([f])]
+                why = "no stamp carried: since %s (the last commit the suite passed on) %s changed, which the suite runs" % (
+                    anc[:10], ", ".join(run[:4]) + (" and %d more" % (len(run) - 4) if len(run) > 4 else ""))
+            break
+        try:
+            old = json.load(open(os.path.join(d, anc)))
+        except ValueError:
+            continue
+        # (the nearest stamp, unless one further back, still with nothing run in between, was a wider run)
+        if not best or stamp_rank(old.get("scope", "")) > stamp_rank(best[1].get("scope", "")):
+            best = (anc, old, files)
+    if not best:
+        return None, why
+    anc, old, files = best
+    old.update({"commit": head, "carried_from": old.get("carried_from") or anc, "carried_when": time.strftime("%Y-%m-%d %H:%M:%S"), "carried_over": files})
+    with open(os.path.join(d, head), "w") as f:
+        json.dump(old, f, indent=1)
+    return os.path.join(d, head), "stamp carried from %s (%s): nothing the suite runs changed since (%s)" % (
+        old["carried_from"][:10], old.get("scope", ""), ", ".join(files) or "no file")
+
+
+def self_test_carry():
+    """carry_stamp on a throwaway repository: (what, ok) for each check"""
+    import regress_changed
+    out = []
+    for files, want in ((["tools/hooks/stop_check.py"], True), (["CLAUDE.md", "docs/TESTING.md", "wiki/Home.md"], True), ([], True),
+                        (["src/ff6.c"], False), (["docs/games/final-fantasy-vi.md"], False), (["tests/regress/sm.json"], False),
+                        (["tools/regress.py"], False), (["tools/hooks/stop_check.py", "Makefile"], False), (["scripts/verified.sh"], False)):
+        out.append(("runs_nothing(%s) is %s" % (files, want), regress_changed.runs_nothing(files) == want))
+    tmp = tempfile.mkdtemp(prefix="retrods-carry-")
+    try:
+        def g(*a):
+            return subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"] + list(a),
+                                  capture_output=True, text=True).stdout.strip()
+
+        def commit(path, text):
+            os.makedirs(os.path.dirname(os.path.join(tmp, path)), exist_ok=True)
+            with open(os.path.join(tmp, path), "w") as f:
+                f.write(text)
+            g("add", "-A")
+            g("commit", "-q", "-m", path)
+            return g("rev-parse", "HEAD")
+
+        def stamp(c):
+            return os.path.join(tmp, "build", "verified", c)
+
+        g("init", "-q")
+        with open(os.path.join(tmp, ".gitignore"), "w") as f:
+            f.write("build/\n")
+        a = commit("src/game.c", "1")
+        os.makedirs(os.path.join(tmp, "build", "verified"))
+        json.dump({"commit": a, "scope": "full", "cases": ["x"]}, open(stamp(a), "w"))
+        b = commit("tools/hooks/stop_check.py", "1")
+        path, _ = carry_stamp(tmp)
+        got = json.load(open(stamp(b))) if os.path.exists(stamp(b)) else {}
+        out.append(("a hook-only commit carries its parent's stamp", path == stamp(b) and got.get("carried_from") == a and got.get("commit") == b
+                    and got.get("scope") == "full" and got.get("carried_over") == ["tools/hooks/stop_check.py"]))
+        c = commit("CLAUDE.md", "1")
+        path, _ = carry_stamp(tmp)
+        got = json.load(open(stamp(c))) if os.path.exists(stamp(c)) else {}
+        out.append(("a second such commit carries it on, naming the run's own commit", got.get("carried_from") == a and got.get("commit") == c))
+        d = commit("src/game.c", "2")
+        path, why = carry_stamp(tmp)
+        out.append(("a commit that changes src/ carries nothing", path is None and not os.path.exists(stamp(d)) and "src/game.c" in why))
+        e = commit("wiki/Home.md", "1")
+        path, why = carry_stamp(tmp)
+        out.append(("nor does a wiki commit on top of it (src/ changed since the last stamp)", path is None and not os.path.exists(stamp(e))))
+        json.dump({"commit": e, "scope": "partial: sm", "cases": ["x"]}, open(stamp(e), "w"))
+        f2 = commit("README.md", "1")
+        carry_stamp(tmp)
+        got = json.load(open(stamp(f2))) if os.path.exists(stamp(f2)) else {}
+        out.append(("a carried stamp keeps its run's scope (a partial run stays partial)", got.get("scope") == "partial: sm"))
+        json.dump({"commit": e, "scope": "full", "cases": ["x"]}, open(stamp(e), "w"))
+        f3 = commit("wiki/Home.md", "2")
+        carry_stamp(tmp)
+        got = json.load(open(stamp(f3))) if os.path.exists(stamp(f3)) else {}
+        out.append(("a wider run further back wins over a nearer, narrower one", got.get("scope") == "full" and got.get("carried_from") == e))
+        h = commit("docs/games/super-metroid.md", "1")
+        path, _ = carry_stamp(tmp)
+        out.append(("a game's rules page carries nothing (the suite reads it)", path is None and not os.path.exists(stamp(h))))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("only", nargs="*", help="games' tags, case ids or globs")
@@ -548,6 +662,7 @@ def main():
     ap.add_argument("--no-stamp", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true", help="print each case as it ends")
     ap.add_argument("--self-test", action="store_true", help="check the runner's own rules (the stamp's) and stop")
+    ap.add_argument("--carry-stamp", action="store_true", help="give this commit the stamp of the last commit the suite passed on, if nothing the suite runs changed since (scripts/verified.sh does this)")
     args = ap.parse_args()
     if args.self_test:
         want = [("full", "full, without the slow cases", False), ("full", "partial: sm", False), ("full", "changed since abc: sm", False),
@@ -555,7 +670,14 @@ def main():
                 ("full", "full", True), ("", "partial: sm", True), ("full, without the slow cases", "changed since abc: sm", True)]
         bad = [(o, n) for o, n, r in want if stamp_replaces(o, n) != r]
         print("self-test: the stamp's rule, %d cases, %s" % (len(want), "ok" if not bad else "WRONG for %s" % bad))
-        return 1 if bad else 0
+        carry = self_test_carry()
+        wrong = [what for what, ok in carry if not ok]
+        print("self-test: a stamp carried over commits the suite doesn't run, %d cases, %s" % (len(carry), "ok" if not wrong else "WRONG: %s" % "; ".join(wrong)))
+        return 1 if bad or wrong else 0
+    if args.carry_stamp:
+        path, line = carry_stamp()
+        print(line)
+        return 0 if path else 1
     if args.data:
         os.environ["RETRODS_DATA"] = os.path.abspath(args.data)
     args.golden = os.path.abspath(args.golden or os.path.join(games.data_dir(), "golden"))

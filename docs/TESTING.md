@@ -22,7 +22,7 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | `../test-data/<game>/` | test states and saves (never in the repo) |
 | `../test-data/golden/<game>/<case>/` | the approved pictures (never in the repo) |
 | `build/regress/index.html` | the last run's report: every case, what it expected, its pictures |
-| `build/verified/<commit>` | written by a full passing run on a clean tree; the build and install scripts look for it |
+| `build/verified/<commit>` | written by a full passing run on a clean tree; the build and install scripts look for it. A commit that changes nothing the suite runs (a hook, the wiki, the Android build scripts: `tools/regress_changed.py`'s list) carries the last stamp forward (`scripts/verified.sh` does it; `carried_from` in the file names the run's own commit) |
 
 ## Running
 

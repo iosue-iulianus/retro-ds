@@ -62,6 +62,13 @@ def match(path, pats):
     return any(fnmatch.fnmatch(path, p) for p in pats)
 
 
+def runs_nothing(files):
+    """True when none of these changed files can change what the suite runs:
+    each is on the NO_EFFECT list and is no game's own (a game's rules page
+    is under docs/ but the suite reads it, so OWN wins, as in select())"""
+    return all(match(f, NO_EFFECT) and not any(match(f, pats) for pats in OWN.values()) for f in files)
+
+
 def select(base=None):
     base = base or default_base()
     tags, reasons, everything = [], [], False

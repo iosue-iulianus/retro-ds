@@ -390,7 +390,8 @@ replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
    that's written.
 3. **The suite.** `scripts/check-games.sh` (about 6 minutes, host;
    `--changed` for the games the branch touches, `--fast` while working).
-   A pass on a clean tree writes `build/verified/<commit>`. A new picture
+   A pass on a clean tree writes `build/verified/<commit>` (a commit that
+   changes nothing the suite runs carries the last one forward). A new picture
    is approved (`tools/regress.py --update ID`) only after it was looked
    at. A fix gets a case that fails without it: `scripts/prove-fix.sh
    COMMIT CASE`.
