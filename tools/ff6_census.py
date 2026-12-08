@@ -195,6 +195,8 @@ def kind(ep, rec):
     """what an episode is, by what the game was doing (see the top)"""
     if ep["dialogue"] and ep["dialogue"] >= ep["unseen"]:
         return "dialogue"
+    if ep["blank"] * 2 >= ep["unseen"] and ep["unseen"] > 60:
+        return "nobody"
     if ep["start"] and ep["first"] < 400 and not ep["dialogue"]:
         return "start"
     if ep["how"] == "the battle ended":
@@ -285,6 +287,7 @@ def report(a):
     kinds = {}
     for f, r in sorted(res.items()):
         for ep in r["episodes"]:
+            ep["kind"] = kind(ep, r)   # (by the rules as they are now, whenever the run was made)
             kinds.setdefault(ep["kind"], []).append((f, ep))
     ran = [r for r in res.values() if "frames" in r]
     frames = sum(r["frames"] for r in ran)
@@ -322,6 +325,7 @@ def sheet(a):
     tiles = []
     for f, r in sorted(res.items()):
         for ep in r["episodes"]:
+            ep["kind"] = kind(ep, r)
             if a.kind and ep["kind"] != a.kind:
                 continue
             p = os.path.join(a.out, "pics", ep["picture"] or "-")
