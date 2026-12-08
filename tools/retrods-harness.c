@@ -760,6 +760,8 @@ static void ra_cmd(Emu* e, const char* romPath, const char* line, const char* su
  * the app runs it: its queued presses instead of the script's keys while
  * they play */
 static Ff6Play f6play;
+static Ff6Walk f6walk;   /* FF6-5: control and scenes, ticked as the app's */
+static bool f6walkShown;
 static Ff6Rom* f6rom;
 static bool f6on;
 static unsigned long f6ticked = ~0ul; /* the frame the session last read */
@@ -916,6 +918,7 @@ static void f6_tick(Emu* e) {
 		ff6_play_idle(&f6play);
 		ep_end("the battle ended");
 	}
+	f6walkShown = ff6_walk_tick(&f6walk, e, ff6_part(e));
 }
 
 static void f6_start(Emu* e, const char* romPath) {
@@ -1868,9 +1871,11 @@ int main(int argc, char** argv) {
 				ff6_party_read(e, &party);
 				int n = 0;
 				for (int k = 0; k < 4; ++k) n += party.m[k].here;
-				printf("ff6 where: part %s, event %02X%04X, control flags %02X, menu flags %02X, timer %02X, party of %d, the party screen %s\n", ff6_part_name(ff6_part(e)),
-				       emu_read8(e, 0x7E00E7), emu_read16(e, 0x7E00E5), emu_read8(e, 0x7E1EB9), emu_read8(e, 0x7E1EB8), emu_read8(e, 0x7E1188),
-				       n, (ff6_part(e) == FF6_FIELD || ff6_part(e) == FF6_WORLD) && n ? "shows" : "doesn't show (the logo)");
+				f6_start(e, rom);
+				printf("ff6 where: part %s, event %02X%04X, control flags %02X, menu flags %02X, timer %02X, party of %d, control %s (a scene for %d frames), the party screen %s\n",
+				       ff6_part_name(ff6_part(e)), emu_read8(e, 0x7E00E7), emu_read16(e, 0x7E00E5), emu_read8(e, 0x7E1EB9), emu_read8(e, 0x7E1EB8), emu_read8(e, 0x7E1188),
+				       n, ff6_control(e, ff6_part(e)) ? "yes" : "no", f6walk.scene,
+				       (ff6_part(e) == FF6_FIELD || ff6_part(e) == FF6_WORLD) && n && f6walkShown ? "shows" : "doesn't show (the logo)");
 			} else if (!strcmp(s1, "battle")) {
 				printf("ff6 battle: open %d, menu %02X, slot %d, cursor %d, commands %d%s %d%s %d%s %d%s%s\n", b.open, b.menu, b.slot, b.cursor,
 				       b.cmd[0], b.disabled[0] ? "(grey)" : "", b.cmd[1], b.disabled[1] ? "(grey)" : "", b.cmd[2], b.disabled[2] ? "(grey)" : "",

@@ -22,6 +22,8 @@ static bool stripDirty, menuDirty;
 static Ff6Rom* rom6;
 static Ff6Party party, partyDrawn;
 static bool partyValid, partyDirty;
+static Ff6Walk walk;   /* FF6-5: control and scenes (ff6_walk_tick) */
+static bool walkShown; /* the party screen shows now: not during the opening or a long scene */
 static uint32_t* partyPx;
 static SDL_Texture* partyTex[2];
 
@@ -47,6 +49,7 @@ void ff6_open(const char* rom, const char* code) {
 	stripValid = false;
 	partyValid = false;
 	part = FF6_OTHER;
+	memset(&walk, 0, sizeof walk), walkShown = false;
 	if (f6) fprintf(stderr, "ff6: Final Fantasy VI (FF6-1 to 5)\n");
 }
 
@@ -104,6 +107,7 @@ void ff6_tick(void) {
 		ff6_play_idle(&play);
 		stripValid = false;
 	}
+	walkShown = ff6_walk_tick(&walk, &emu, part);
 	/* FF6-5: the party, drawn again when anything it shows has changed */
 	if ((part == FF6_FIELD || part == FF6_WORLD) && rom6 && partyPx) {
 		ff6_party_read(&emu, &party);
@@ -137,7 +141,7 @@ static bool menu_shown(void) {
 
 /* FF6-5: the party screen while walking */
 static bool party_shown(void) {
-	return f6 && nScreens == 2 && (part == FF6_FIELD || part == FF6_WORLD) && partyValid;
+	return f6 && nScreens == 2 && (part == FF6_FIELD || part == FF6_WORLD) && partyValid && walkShown;
 }
 
 bool ff6_screen_shown(void) {

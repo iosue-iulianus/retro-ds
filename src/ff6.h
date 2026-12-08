@@ -163,6 +163,20 @@ typedef struct {
  * own copy of the party's flags while it runs ($0867 + 41 x n), else the
  * save's ($1850). */
 void ff6_party_read(Emu* e, Ff6Party* p);
+/* FF6-5: when the party screen shows. The player has control when the game
+ * itself would open its menu: on the field no event script running, on
+ * the world map nothing under way. The screen comes up with control,
+ * stays through a short scene and gives way to the logo once one has run
+ * FF6_SCENE_FRAMES; nothing shows before the player first has control (the
+ * opening). A session's: reset as a game starts, ticked after each frame */
+typedef struct {
+	bool had;       /* the player has had control since the session began */
+	int scene;      /* frames a scene has run without control */
+} Ff6Walk;
+#define FF6_SCENE_FRAMES 600
+bool ff6_control(Emu* e, Ff6Part part);
+/* after a frame: does the party screen show now (given a party to show)? */
+bool ff6_walk_tick(Ff6Walk* w, Emu* e, Ff6Part part);
 
 /* The party screen as the game's main menu draws it (its command list
  * left out), 256 x 224, ABGR8888 (0xAABBGGRR). */

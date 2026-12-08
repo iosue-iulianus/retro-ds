@@ -348,6 +348,27 @@ static uint16_t rd16(const uint8_t* p) {
 
 #define CHAR_GOGO 12
 
+bool ff6_control(Emu* e, Ff6Part part) {
+	/* the field: its own test before it opens the menu (field/menu.asm):
+	 * no event script running, the pointer at EventScript::NoEvent */
+	if (part == FF6_FIELD) return emu_read16(e, 0x7E00E5) == 0x0000 && emu_read8(e, 0x7E00E7) == 0xCA;
+	/* the world map's (world/move.asm, before X opens the menu) */
+	if (part == FF6_WORLD) return emu_read16(e, 0x7E00E5) == 0 && emu_read16(e, 0x7E00E3) == 0 && !(emu_read8(e, 0x7E00E9) & 0x10);
+	return false;
+}
+
+bool ff6_walk_tick(Ff6Walk* w, Emu* e, Ff6Part part) {
+	if (part != FF6_FIELD && part != FF6_WORLD) {
+		/* (a battle, the menu: neither a scene nor control; the title and
+		 * the scenes in programs of their own: nothing to show) */
+		if (part == FF6_OTHER) w->scene = FF6_SCENE_FRAMES;
+		return false;
+	}
+	if (ff6_control(e, part)) w->had = true, w->scene = 0;
+	else if (w->scene < FF6_SCENE_FRAMES) ++w->scene;
+	return w->had && w->scene < FF6_SCENE_FRAMES;
+}
+
 void ff6_party_read(Emu* e, Ff6Party* p) {
 	memset(p, 0, sizeof(*p));
 	bool field = ff6_part(e) == FF6_FIELD;
