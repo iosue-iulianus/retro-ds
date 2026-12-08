@@ -1,323 +1,166 @@
-# Regression tests
+# Testing
 
-GBA DS's per-game behaviour is written down as numbered rules in
-[`docs/games/`](games/README.md), one file per game. The regression tests
-run the real app on saved game states and check both screens against those
-rules and against approved screenshots ("goldens"). They are the baseline
-for changing a game's profile: a profile change should leave every case
-passing, or come with the rule changes and newly approved goldens that say
-what changed on purpose.
+How RetroDS is tested without the owner's hands: on the PC by the session
+that made the change, then on the Duo by the same session, and only then by
+the owner. The rules each game keeps are in [`docs/games/`](games/), one
+page a game; the tests say which rules they check.
 
-## What's where
+(GBA DS's testing notes, for its GBA games and its private fixtures, are in
+git history: `git show 25d462c:docs/TESTING.md`.)
+
+## The pieces
 
 | | |
 |---|---|
-| `docs/games/*.md` | the rules (e.g. **FE-2. Map windows.**), the releases, the known issues, and the rules not covered yet |
-| `tests/regress/*.json` | the cases, one file per game: which ROM and state, the input, when to take screenshots, which rules it covers and the checks |
-| `tools/regress.py` | the runner |
-| [kyannon/gba-ds-tests](https://github.com/kyannon/gba-ds-tests) (private) | the fixtures: `roms/CODE.zip`, `states/<game>/*.ss`, `saves/*.sav`, `golden/<game>/<case>/<shot>.png` |
-
-ROMs and save states never go in this repository.
+| `scripts/check-games.sh` | **the one command**: builds, then runs the whole suite |
+| `tools/regress.py` | the suite's runner |
+| `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
+| `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case |
+| `scripts/look.sh`, `tools/look.py` | the real app without a screen at the Duo's two screen sizes: both screens in one picture, or a frame sheet |
+| `tools/games.py` | the games' tags, where their ROMs are looked for, their test data and rule prefixes |
+| `build/host/retrods-harness` | two copies of the core driven by a script (`tools/retrods-harness.c`) |
+| `../test-data/<game>/` | test states and saves (never in the repo) |
+| `../test-data/golden/<game>/<case>/` | the approved pictures (never in the repo) |
+| `build/regress/index.html` | the last run's report: every case, what it expected, its pictures |
+| `build/verified/<commit>` | written by a full passing run on a clean tree; the build and install scripts look for it |
 
 ## Running
 
 ```sh
-make && make tools                          # build/host/retrods and harness
-git clone https://github.com/kyannon/gba-ds-tests ../gba-ds-tests
-tools/regress.py                            # every case (once per release; see "When to run what")
-tools/regress.py fire-emblem                # one game
-tools/regress.py 'fe-us-*' som-us-forest    # case ids or globs
-tools/regress.py --list [GAME]              # the cases and the rules they cover
-tools/regress.py --changed [BASE]           # only the games a change touches (below)
-tools/regress.py --uncovered                # rules no case covers yet, the ones checked by hand,
-                                            # and the releases tested only on their logo
-tools/regress.py --prune                    # delete goldens no case uses (after removing or renaming shots)
+scripts/check-games.sh              # everything: about 5 minutes (host)
+scripts/check-games.sh --fast       # without the slow cases (the soaks): about 1 minute
+scripts/check-games.sh --changed    # only the games this branch touches
+scripts/check-games.sh sm 'yi-*'    # games' tags, case ids or globs
+scripts/check-games.sh --list
+scripts/check-games.sh --uncovered  # rules no case checks, those checked by hand, games without a fresh boot
+tools/regress.py --update CASE...   # approve pictures as goldens, after looking at them
 ```
 
-The fixtures are looked for in `../gba-ds-tests`, or `$RETRODS_TESTS`, or
-`--fixtures DIR`. Each run writes `build/regress/index.html`: every case,
-failures first, with each check's result, and for a golden that differs the
-picture, the golden and a diff side by side.
+A game whose ROM isn't here is skipped (and said so); a case whose state is
+missing fails. ROMs are looked for in `$RETRODS_ROMS`, beside the repo, then
+in the home folder, and nowhere else.
 
-The exit status is 0 only when every case passes. Run the suite before
-sending a build that touches `profiles.c`, `game.c`, `mapcap.c`, `emu.c`,
-or `logo.c`.
+## look
 
-### When to run what
+```sh
+scripts/look.sh sm crateria-ship "60 TAP:top:0.78,0.93; 90 SHOT:samus"
+scripts/look.sh yi harness-1-1-bubble "380 SHEET:toadies,500,8" --screen both
+scripts/look.sh sotn fresh "5 UNTIL:8003C734=08,press=START,every=60,max=12000; +60 SHOT:files"
+scripts/look.sh smw harness-all-exits-overworld --set smw_backdrop=black --set smw_panels=cream
+```
 
-Run only the cases the work can affect, and the full suite once per
-release (CLAUDE.md, "Regression tests" has the rule):
+`GAME STATE [SCRIPT]`: a game's tag, a state's name in its test data (or
+`fresh`: power on with no state and no save), and the app's input script,
+inline with `;` or a file. The pictures (in `build/look/`, or `--out`) show
+the Duo as held: the top screen above the bottom at their real sizes, the
+25 mm between them. `tools/look.py --help` has every option.
 
-- game work: the game's own cases (and any new ones for its new rules),
-  plus the cases of shared code the work changed;
-- issues and PRs: only the cases of shared code the fix changed;
-- test builds, the final one before a release included: the same, for
-  what changed since the last build;
-- a release: every case, once, when the owner asks to cut it, on the
-  last commit before the release commit.
+**The rule for every session: after a change, run `look` on the scenarios it
+touches, open the pictures, and write down what you expected and what you
+saw.** Not done until that's written. (Look at the full picture, not a
+thumbnail: a notice across the game screen's bottom was once approved into
+two goldens from a contact sheet.)
 
-### Only what changed
+### Script lines
 
-`--changed [BASE]` (tools/regress_changed.py) runs only the games a change
-touches, the change being BASE (by default where the branch left
-`origin/dev`) against the working tree, uncommitted files included. It
-prints each changed file and what it picked:
+Each line is `TICK WHAT`. A tick is one turn of the app's loop: one game
+frame while no menu is open. `+N` means N ticks after the line before.
 
-- a game's own files (`docs/games/<game>.md`, `tests/regress/<game>.json`):
-  that game;
-- `src/profiles.c`: each changed line goes to the definition it's in (a
-  comment, to the one below it), then to every game whose profile entry
-  uses that definition, directly or through others (`aw_run` reaches a
-  dozen games, `fe_compose` the two Fire Emblems). Regional variants count
-  for their base profile's games. A line in shared machinery (variants,
-  `profile_find`...) runs every game;
-- docs, the wiki, the README, the changelog, VERSION, Android-only code,
-  State Saver: nothing;
-- the app's other sources (`src/*.c`, `*.h`): the games that run the
-  functions changed, from the dependency map (below), or every game when
-  the map isn't there;
-- anything else (the Makefile, build scripts, regress.py): every game.
+| | |
+|---|---|
+| `A`, `B+UP`, `START`, `-` | buttons held from then on (`-` lets go; a button pressed twice needs one between) |
+| `TAP:top:x,y` `TAP:bottom:x,y` | a tap on that screen, at fractions of it (0 to 1) |
+| `SWIPE:top:x0,y0,x1,y1` | a swipe (down, four moves a tick apart, up) |
+| `PINCH:top:x,y,span0,span1` | two fingers round a point, from one span to another |
+| `PTR:kind,screen,x,y[,span]` | one recorded touch event in the screen's pixels (replays) |
+| `SHOT:name` | a picture of both screens |
+| `SHEET:name,TO,STEP` | (look, cases) a frame sheet: a picture every STEP ticks until TO, on one page |
+| `LOAD:state` | load a state |
+| `UNTIL:ADDR=VAL,...[,press=BUTTONS,every=N,max=N]` | wait until the game's memory has those bytes (CPU addresses, hex), every later line that much later; `press=` taps those buttons every N ticks meanwhile: a boot without counting frames |
+| `PEEK:ADDR,N` | write N bytes of the game's memory to the log (`script: peek 7E0998: 08 00`) |
+| `QUIT` | leave |
 
-### Which games run a shared file
+The same lines run on the Duo (`scripts/duo-run.sh`): touches name the
+screen, not a place in a window.
 
-`dependencies.json` in the fixtures repo (`DEPENDENCIES.md` beside it is
-the same thing for reading: per game, the files and functions it runs)
-lists, for every function of `src/`, the games whose cases execute it
-(`"*"`: all of them; `[]`: none does). It's measured: the app is built with
-gcov (`make OUT=build/cov OPTFLAGS="-O0 -g --coverage" build/cov/retrods`)
-and `tools/regress_deps.py measure` runs each game's cases on it
-(`GCOV_PREFIX` keeps the games' counters apart), then `build` merges the
-results into the two files. `--changed` uses it for changes to `src/`:
-
-- a change inside a function: that function's games;
-- a change outside any function (a table, a macro), to a function the map
-  doesn't know (new, renamed), or to a file it knows no function of that
-  runs: every game that runs the file; a header, a file the map doesn't
-  know, or no map at all: every game. It only ever widens, never narrows.
-- `src/profiles.c` keeps its own, finer tracing (above).
-
-`tools/regress_deps.py show GAME` lists the files a game relies on, `show
-FILE` the games that run it, `check` the functions added since the
-measurement. The map goes stale when code starts calling something it
-didn't (the caller's change picks the caller's games; the callee's map
-entry doesn't know them yet): measure again after a release's full run, or
-when `check` lists more than a handful of new functions, and commit the new
-files to the fixtures repo. The cases that fail on the coverage build are
-the ones failing normally (a golden behind the code): the code they ran is
-still recorded.
-
-A change to the fixtures alone isn't seen: name the game, or run them all.
-
-### On GitHub
-
-`.github/workflows/regress.yml` runs the suite on every push to `dev`,
-`android` and `game/*`: the games `--changed` picks since the push's
-previous commit, split over up to six runners (`--shard I/N`), each
-fetching only the fixtures its cases use (`--fixture-paths`, a sparse
-checkout). Only "Run workflow" with "full"
-ticked runs every game: once per release, on the commit before the release
-commit (a "Release vX.Y.Z" commit changes only VERSION and the changelog's
-date, so it runs nothing). The fixtures come in with the repository secret
-`SNES_DS_TESTS_TOKEN` (a fine-grained token, Contents: read-only on
-kyannon/gba-ds-tests). The run's summary lists what was picked and why,
-each share's failures, and the releases tested only on their logo; a
-failing share keeps its report as an artifact for 7 days.
-
-## How a case runs
-
-The app runs headless (`SDL_VIDEODRIVER=offscreen`) in a 1024x1536 window
-(both RG DS Plus screens stacked: the game screen on top), drawn by SDL's
-own software renderer (`SDL_RENDER_DRIVER=software`), with
-`RETRODS_SYNC=1`. The software renderer does the same arithmetic on any
-machine: through OpenGL (Mesa's llvmpipe, where a machine has it)
-blended pictures (text and its shadow, a dimmed map, a menu's panels)
-came out a shade apart from one CPU or Mesa to another, so goldens
-approved on a session's container failed on GitHub's runners, which
-have no OpenGL (71 cases, Nov 11, 2026). That switch makes map captures and logo extraction run
-inline at the frame they're asked for instead of on background threads, so
-every run of a case gives exactly the same pictures. The app also runs
-as fast as it can (`RETRODS_NOPACE=1`) and draws only the frames that need
-it (`RETRODS_DRAW_SHOTS_ONLY=1`: a screenshot's, and those within 30 frames
-of a tap, swipe, state load or joystick line): the game, map and HUD
-pictures are still made every frame, only the screens aren't put
-together, so the pictures are the same as when it draws every frame, in
-under half the time (most of a frame's time went into drawing both
-screens). `--paced` runs it as players do
-instead, at 60 frames a second and drawing every frame: for a case that
-might depend on something timed in real seconds (the quick bar closes
-itself after 5 s). Each case gets a
-fresh state folder, so it also tests the first-run path (logo extraction).
-It runs the app with `--overlays=off`, so goldens are the games' pictures
-without GBA DS's bezel (a case can turn it on in its `config`).
-
-A **logo** case (`"kind": "logo"`) extracts one release's logo the way the
-app does, and compares it with its golden.
-
-A **library** case (`"kind": "library"`) starts the app on the game list
-instead of the game, with the case's ROM the only one in it (`--rom_dir`),
-and takes its shots and input as an app case does (GEN-8: what the panel
-says about the ROM). The game list shows the app's version at the top
-screen's bottom right, so these cases leave it out of the comparison:
-`"golden_mask": [[700, 720, 1024, 768]]` (rects painted over in both
-pictures before they're compared; any case can use it).
-
-A case with `"patch": "FILE"` puts the fixture `patches/FILE` (an IPS, UPS,
-BPS or xdelta) beside its ROM, named as the ROM with the patch's extension, so the app
-applies it as the game starts (GEN-9). `"patch_folder": [FILE, ...]` puts
-fixtures in the game's own patches folder (`<work>/patches/<release name>`,
-the release's No-Intro name as `profile_release_name` gives it), and
-`"patch_on": "FILE"` switches one on there (writing `<rom>.patches`; a list switches on several, in the order they're applied; `"patch_separate": false` turns the separate battery save and states switches off). Every
-app case runs with its own `--patch_dir`.
-
-## Writing a case
+## A case
 
 ```json
-{
- "id": "fe-us-hud",
- "rom": "AE7E",
- "state": "fire-emblem/us-hud.ss",
- "save": "AAME-100-percent.sav",
- "desc": "the unit, goal and terrain windows over the map",
- "rules": ["FE-1", "FE-2", "FE-3"],
- "input": [[150, "START"], [154, "-"]],
- "config": {"layout": "single"},
- "shots": {"start": 60, "page2": 420, "end": 720},
- "checks": [
-  {"rule": "FE-2", "what": "the minimap at the bottom right",
-   "type": "not_uniform", "shot": "start", "screen": "second",
-   "rect": [800, 560, 990, 740], "color": "182438"}
- ]
-}
+{"id": "sm-item-switch", "rules": ["SM-10"],
+ "expect": "On the equipment page a tap on MORPHING BALL switches it off: its name greyed ...",
+ "state": "duo-auto-latest",
+ "script": ["60 TAP:top:0.78,0.93", "90 PEEK:7E09A2,2", "91 SHOT:on", "92 TAP:top:0.74,0.39", "120 PEEK:7E09A2,2", "121 SHOT:off"],
+ "checks": [{"type": "log", "what": "on, then off, in the game's memory", "match": "peek 7E09A2: 04 00\\n(.*\\n)*.*peek 7E09A2: 00 00"}]}
 ```
 
-- `rom` is the release's game code (`roms/<rom>.zip`); `state` is relative
-  to the fixtures' `states/`; `save` (optional) is a battery save from
-  `saves/`, put beside the ROM.
-- `input` is `[frame, buttons]` pairs as in the app's input scripts (`A`,
-  `B+UP`, `-` to release); `config` passes `--key=value` settings.
-  `"LOAD:<game>/<state>.ss"` loads another state at that frame, as a quick
-  load would, with the second screen kept: the way to test a rule about
-  keeping an earlier picture (show it from one state, then load the moment
-  where it must stay).
-- `retroarch` (GEN-13) runs the case with save states shared with a
-  stand-in RetroArch (`--state_folder=retroarch`): `cfg` is its
-  retroarch.cfg's text, where `{states}` is its state folder in the case's
-  own folder (default: `savestate_directory = "{states}"`, so the states go
-  in its `mGBA/` folder); `states` maps names in that folder
-  (`"mGBA/AWRE.state3"`) to fixtures under `states/`, given times a minute
-  apart from noon UTC on Jan 1, 2020 in the order listed (the last the
-  newest, which the pause menu opens on; slot labels read "Jan 1, 2020"
-  anywhere). The RetroArch-format fixtures (`advance-wars/us-retroarch-*.state`)
-  were packed with BananaFront's own `statefile.c`, one around mGBA's
-  libretro core's state, one around bytes that aren't mGBA's (another
-  core's).
-- `shots` names the screenshots and their frames. Every shot is compared
-  with its golden unless the case lists `golden` (the shots to compare).
-  `golden_tol` (per channel) and `golden_frac` (share of pixels) allow
-  slack; the default is an exact match.
-- `rules` lists the rules the case's goldens stand for; each check names
-  the rule it checks. Coordinates are in a screen's own 1024x768 pixels;
-  `screen` is `game` or `second` (the default).
+Every case has an `id`, the `rules` it checks and `expect`: what should be
+seen, in words (the report prints it beside the pictures, and it's what a
+picture is judged against before it's approved). Then one of three kinds:
 
-Check types:
+- **app** (the default): `state` (a name in the game's test data; left out:
+  a fresh boot), `save`, `settings` (as `retrods.cfg`'s), `script`. Every
+  `SHOT` is compared with its golden, exactly (`golden`: only those names;
+  `golden_tol`, `golden_frac`, `golden_mask` to allow for something). Its
+  `checks`: `log` / `no_log` (a regular expression over the app's log:
+  `^write ` is any write to the game), `same` / `differs` (two pictures or
+  parts: `{"shot", "screen": "top"|"bottom", "rect"}`), `pixels`,
+  `uniform`. `"soak": {"ticks": 2500, "seed": 7}` adds seeded random taps,
+  swipes and pad presses, run under the address and undefined-behaviour
+  sanitizers (`make app-asan`). `"fresh_boot": true` marks the game's
+  power-on case (every game has one). `"slow": true` leaves it out of `--fast`.
+- **harness**: `"harness": [lines]` (`{data}` the game's test data, `{out}`
+  the case's folder), `expect_log` and `never_log` (regular expressions),
+  `"sanitize": true` for the sanitizers' harness. A detector that prints a
+  line when RetroDS's page and the game's own text or picture disagree fits
+  here: `never_log` its line.
+- **check**: `"check": "smmap"`: one of `tools/check_games.py`'s checks;
+  each line it reports must be ok (`only`: a pattern for the lines this
+  case is about). A new comparison written in Python goes there as a
+  function, and into a case here.
 
-| type | passes when |
-|---|---|
-| `pixels` / `not_pixels` | at least `min` (default all) / none of `probes` (`[x, y, "RRGGBB"]`) match, within `tol` (default 12) |
-| `uniform` / `not_uniform` | at least / under `frac` (default 0.99) of `rect` (`[x0, y0, x1, y1]`) is `color` |
-| `same` / `differs` | rect `a` of one shot and rect `b` of another differ in at most / more than `frac` (default 1%) of their pixels |
-| `log` / `no_log` | the app's log (`RETRODS_DEBUG=1`) matches / doesn't match the regex `match` (e.g. `map updated`) |
-| `file` / `no_file` | `path` in a `retroarch` case's state folder is there and starts with `starts` (its bytes as Latin-1: `"#RZIPv\u0001#"`, `"RASTATE\u0001"`, `"\u0089PNG"`) / isn't there |
+`"by_hand": {"RULE": "why"}` at the top of a game's file lists rules that
+can't be checked on the PC (they're listed by `--uncovered`, apart).
 
-Rule checks say *why* a picture is right and keep passing through
-harmless changes elsewhere; goldens catch everything else. A case can
-have both, either, or only goldens.
+### Adding one
 
-## Approving changes
+1. The rule first (`docs/games/<game>.md`), if it's new.
+2. Find the scenario with `look`: the state, the script, the picture.
+3. Write the case with what you expect, in words.
+4. Run it (`tools/regress.py ID`), open `build/regress/index.html`, look at
+   each picture at full size against `expect`.
+5. `tools/regress.py --update ID`. Run it twice more: it must pass both.
 
-When a change is meant to alter what a game shows:
+A test state comes from the harness (`save`), from the app
+(`HOME+R`), from the Duo (`scripts/install-duo.sh` backs the owner's up
+into `../test-data/duo-backups/`), or from a bug report (`tools/replay.py`).
 
-1. Change the rule in `docs/games/<game>.md` (retire a rule rather than
-   renumbering: write *retired* and why).
-2. Change the profile.
-3. Run the game's cases, open `build/regress/index.html`, and look at every
-   differing picture.
-4. Approve the new pictures: `tools/regress.py --update <cases>` (it needs
-   case ids, a game or a glob; there is no update-everything). Commit the
-   goldens in the fixtures repository and the rules/cases here, saying in
-   both commit messages which rule changed.
+## Why runs repeat exactly
 
-A golden that changes without a rule changing is a regression until shown
-otherwise.
+`look` and the suite run the app with `RETRODS_SYNC=1`:
 
-## Rules checked by hand
+- logos, map captures and Yoshi's Island's art are made inline or waited
+  for, not on threads that finish when they finish;
+- the clock that slides, glides and blinks run on (`ui_clock`) goes on one
+  game frame a tick, however fast the machine runs;
+- bsnes's power-on memory isn't random;
+- each run has scratch folders of its own (settings, states, saves, the ROM
+  linked in: the app carries a save beside a ROM over into its save folder,
+  so a "fresh" boot beside the owner's ROM wasn't).
 
-A rule the tests can't reach (a link cable, behaviour that never shows on
-the screens) is marked in its game's file with *By hand:* and what to
-check. `tools/regress.py --uncovered` lists them under "Checked by hand";
-go through that list on the device before a release.
+They also run as fast as the machine goes and draw only the frames that
+matter (the 120 ticks into each picture, and round each input): the second
+screens' animations advance as they're drawn. `--every-frame` draws all of
+them; `--paced` runs at the game's speed.
 
-## Adding fixtures
+What this doesn't cover is what only the device has: real touch panels, two
+displays' timing, 120 Hz, the sound, the heat. Those are the Duo runs.
 
-New states come from the device or State Saver (named for what they show,
-per game: `states/<game>/<region>-<what>.ss`). In State Saver, label a state
-with the rule it's for (`AW-4: ...`) and say in the notes what it shows; a
-session turns it into a case, checks the pictures, and moves the rule off the
-game's *Not covered yet* list. A state needs the matching
-ROM in `roms/`: a clean dump, one that's in No-Intro's list (check its CRC32
-against the game's Dumps row; a ROM that isn't there, such as one with a
-colour or QoL patch, makes its cases fail). A new release's ROM goes in, then
-`tools/make_dumps.py --dat DAT` marks it tested (docs/games/README.md,
-"Releases and dumps"). Use the app's own save states or harness `save` states;
-note that a state loads into a fresh run, so a rule about keeping
-something from before (a last picture) needs a case that shows it first:
-input that plays there, or a `LOAD:` of the state from an earlier one. For a release whose saves the game won't read (most European releases
-won't read USA saves), make a state by playing in from a new game.
+## On the Duo
 
-## Updates (Linux)
+See "The device loop" in `CLAUDE.md`: `scripts/duo-run.sh` runs a script
+inside the app on the Duo and pulls its pictures and frame times,
+`scripts/duo-reports.sh` pulls bug reports, and `tools/replay.py` turns one
+into a script and a case for the PC.
 
-The updater (`src/update.c`) is tested against `tools/update_mock.py`, a
-stand-in for GitHub's latest-release API serving a zip you give it:
-
-1. Make a fake release zip laid out like the real one (`retrods/retrods`,
-   `retrods/launch.sh`, `retrods/retrods.cfg`, `GBA DS.sh`, `images/`). A
-   `retrods/retrods` that's a shell script writing a file shows the restart
-   worked.
-2. Copy `build/host/retrods` into an install folder like the device's
-   (`ports/retrods/retrods`, with an old `launch.sh`, a `retrods.cfg` of your
-   own and `ports/GBA DS.sh`).
-3. `python3 tools/update_mock.py --zip release.zip [--slow] [--bad-digest]
-   [--status 404]`, then run that copy headless with
-   `--update-url=http://127.0.0.1:8098/repos/iosue-iulianus/retro-ds/releases/latest`
-   (unset `https_proxy`). With no `states/update.cfg` the automatic check
-   runs at once and the notice appears; `auto = 0` in it tests the Settings
-   path (SELECT, DOWN to Updates, A, A to check).
-4. Check: the new files are in place, `retrods.cfg` is yours, `GBA DS.sh` is
-   the new one (an `images/` folder that wasn't there isn't created), the
-   restart ran with the same arguments, and `states/update/` is empty.
-   `--apk APP.apk` instead of `--zip` serves an Android release (the APK
-   asset); docs/ANDROID.md, "Updates", says how the Android side was tested.
-   `--update-asset` lists the same APK a second time as
-   `retrods-vX.Y.Z-android-update.apk`, the file Android's updater prefers
-   (issue #35). The desktop build makes Android's choice with
-   `RETRODS_UPDATE_ASSET=android` in its environment: it downloads and
-   checks the APK, then stops with "updates install on Android only". The
-   mock prints every request, so its log shows which file was downloaded:
-   with `--update-asset` the `-android-update.apk`, without it the plain
-   `-android.apk`; with `--update-asset --bad-digest` the update stops
-   with "The download didn't match its checksum".
-   `PATH=/nonexistent` tests the libcurl fallback (BananaOS); running a copy
-   from elsewhere with `RETRODS_HOME` set tests launch.sh's copied binary
-   (both copies are replaced).
-
-## Videos from the headless app
-
-A video of both screens with the game's sound (the A Link to the Past title
-sword, Nov 24, 2026): run the headless app with a `TICK SHOT:file.bmp` line
-for every frame wanted and `RETRODS_AUDIO_DUMP=FILE`, which writes the
-playing game's sound as the core makes it (raw 16-bit stereo, the rate in
-the log's "audio dump" line, 48000 Hz for bsnes) from frame 0, one frame's
-worth per frame, however fast the headless run is. Pass `--audio_latency=192`
-so no "sound delay raised" note lands in the pictures. Then with ffmpeg:
-frames at 60 fps, the sound from (first frame - 1) / 60.0988 s, slowed by
-`atempo=0.998356` (60 / 60.0988) to stay in step.
+Results that depend on where they were measured are tagged **host** or
+**device**.

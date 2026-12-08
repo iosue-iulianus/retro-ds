@@ -81,12 +81,17 @@ build/host/retrods-harness-asan: tools/retrods-harness.c tools/png.c src/emu.c s
 	@mkdir -p build/host
 	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I$(RC_DIR)/include -I$(RC_DIR)/src -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) -lpng -lz -ldl -lpthread -lm
 
+# The app with the address and undefined-behaviour sanitizers, in
+# build/asan (the suite's soak cases run it when it's built: regress.py)
+app-asan:
+	$(MAKE) OUT=build/asan OPTFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+
 m0: build/host/retrods-harness
 
 clean:
 	rm -rf build
 
-.PHONY: all tools m0 clean
+.PHONY: all tools tools-asan app-asan m0 clean
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is
 # only the stand-in fallback face for the font part

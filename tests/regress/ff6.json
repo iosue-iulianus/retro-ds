@@ -1,0 +1,18 @@
+{
+ "game": "ff6",
+ "by_hand": {},
+ "cases": [
+  {"id": "ff6-fresh-boot", "fresh_boot": true, "rules": ["FF6-2"], "check": "ff6fresh", "slow": true,
+   "expect": "From power-on with no state and no save, through New Game and the opening to the first battle at Narshe: the commands page for Terra in her Magitek armour, then that battle soaked."},
+  {"id": "ff6-check-party", "rules": ["FF6-5"], "check": "ff6party", "expect": "The party screen RetroDS draws pixel for pixel as the game's main menu (seven saves)."},
+  {"id": "ff6-check-menus", "rules": ["FF6-2", "FF6-3"], "check": "ff6menus", "expect": "A tap on each command opens the game's own menu for it, and the lists read as the game holds them."},
+  {"id": "ff6-check-acts", "rules": ["FF6-3"], "check": "ff6acts", "expect": "Taps that act: damage, healing, each Blitz queued as itself, Row and Def., a target the rules don't allow refused."},
+  {"id": "ff6-check-pad", "rules": ["FF6-2"], "check": "ff6pad", "expect": "The pad on each battle page moves the game's hand the way it was pressed on the page as drawn."},
+  {"id": "ff6-check-states", "rules": ["FF6-2"], "check": "ff6states", "expect": "The page against the game's menu frame by frame, through ten flows."},
+  {"id": "ff6-check-taps", "rules": ["FF6-3"], "check": "ff6taps", "expect": "Taps as the app makes them, against what the game did."},
+  {"id": "ff6-check-cases", "rules": ["FF6-2", "FF6-3"], "check": "ff6cases", "made_by": "tools/ff6_cases.py make ROM",
+   "expect": "The staged battles of tools/ff6_cases.py's table, from their states: the steps, what the page and the game must show."},
+  {"id": "ff6-check-soak", "rules": ["FF6-2", "FF6-3"], "check": "ff6soak", "slow": true,
+   "expect": "Ten battles played by seeded random taps and pad presses, every frame checked, with the sanitizers."}
+ ]
+}
