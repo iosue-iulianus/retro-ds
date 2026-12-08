@@ -10,7 +10,9 @@
 #     changes nothing the suite runs (a hook, the wiki, the Android build
 #     scripts: tools/regress_changed.py's rules) has no run of its own: it
 #     carries the stamp of the last commit the suite passed on, if nothing
-#     the suite runs changed in between (tools/regress.py --carry-stamp);
+#     the suite runs changed in between; and a commit the suite passed on
+#     in another worktree of the repository (after a fast-forward, say) has
+#     that stamp here too (tools/regress.py --carry-stamp does both);
 #  3. the look pictures were written up: build/look-notes.md exists, isn't
 #     empty, and is newer than the last commit that changed src/ (what was
 #     expected, what was seen, for the scenarios the change touches).
@@ -29,7 +31,7 @@ head="$(git rev-parse HEAD)"
 miss=()
 [ -z "$(git status --porcelain)" ] || miss+=("the tree has uncommitted changes (commit them: what's built must be a commit)")
 stamp="build/verified/$head"
-# (a commit that changed nothing the suite runs carries the last stamp forward)
+# (a commit stamped in another worktree, or one that changed nothing the suite runs: its stamp found or carried forward)
 carried=
 [ -f "$stamp" ] || carried="$(python3 tools/regress.py --carry-stamp 2>/dev/null || true)"
 if [ ! -f "$stamp" ]; then

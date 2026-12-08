@@ -40,7 +40,9 @@ A full run that passes on a clean tree writes build/verified/<commit>
 (scripts/build-local.sh and install-duo.sh look for it). A commit that
 changes nothing the suite runs (tools/regress_changed.py's list: a hook,
 the wiki, the Android build scripts) carries the stamp of the last commit
-the suite passed on (--carry-stamp, which scripts/verified.sh calls).
+the suite passed on, and a commit stamped in another worktree of the
+repository is stamped here too (--carry-stamp, which scripts/verified.sh
+calls).
 docs/TESTING.md has the case format.
 """
 import argparse
@@ -533,14 +535,52 @@ def write_stamp(results, scope, secs):
     return "stamp: build/verified/%s (%s)" % (head[:10], scope)
 
 
+def stamp_dirs(root=ROOT):
+    """where a commit's stamp may be: this worktree's build/verified first,
+    then the same folder in the repository's other worktrees. The suite's
+    pass belongs to the commit, wherever it ran (the worktrees share the
+    ROMs, the test data and the goldens beside them): after a fast-forward
+    the commit verified in one worktree was "unverified" in the other."""
+    dirs = [os.path.join(root, "build", "verified")]
+    out = subprocess.run(["git", "-C", root, "worktree", "list", "--porcelain"], capture_output=True, text=True).stdout
+    for line in out.split("\n"):
+        d = os.path.join(line[9:], "build", "verified") if line.startswith("worktree ") else None
+        if d and os.path.isdir(d) and os.path.realpath(d) not in [os.path.realpath(x) for x in dirs]:
+            dirs.append(d)
+    return dirs
+
+
+def find_stamp(commit, dirs):
+    """a commit's stamp among dirs: (path, its contents) of the widest run, the first folder's on a tie; (None, None)"""
+    best = (None, None)
+    for d in dirs:
+        path = os.path.join(d, commit)
+        if not os.path.exists(path):
+            continue
+        try:
+            got = json.load(open(path))
+        except ValueError:
+            continue
+        if best[0] is None or stamp_rank(got.get("scope", "")) > stamp_rank(best[1].get("scope", "")):
+            best = (path, got)
+    return best
+
+
 def carry_stamp(root=ROOT):
-    """A commit that changes nothing the suite runs (a hook, the wiki, the
-    Android build scripts: regress_changed.py's NO_EFFECT) gets no run of
-    its own, so no stamp, and scripts/verified.sh refused it until a full
-    run. Such a commit carries a stamp forward instead: the nearest
-    ancestor of HEAD that has one, when everything changed between that
-    ancestor and HEAD is something the suite doesn't run. The copy says
-    where it came from. Returns (the stamp's path or None, a line to print)."""
+    """Gives HEAD a stamp in this worktree when the suite's pass is already
+    known for it, without a run:
+
+    - the same commit was stamped in another worktree of the repository
+      (stamp_dirs): its stamp is copied here, saying where it was found;
+    - the commit changes nothing the suite runs (a hook, the wiki, the
+      Android build scripts: regress_changed.py's NO_EFFECT), so it has no
+      run of its own: it carries the stamp of the nearest ancestor that has
+      one (in any worktree), when everything changed between that ancestor
+      and HEAD is something the suite doesn't run. The copy says which
+      commit the run was on.
+
+    scripts/verified.sh refused such commits until a full run. Returns (the
+    stamp's path or None, a line to print)."""
     import regress_changed
 
     def g(*a):
@@ -552,9 +592,23 @@ def carry_stamp(root=ROOT):
         return None, "no stamp carried: not a git checkout"
     if os.path.exists(os.path.join(d, head)):
         return os.path.join(d, head), "stamp: this commit has its own"
+    dirs = stamp_dirs(root)
+
+    def keep(old, line):
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, head), "w") as f:
+            json.dump(old, f, indent=1)
+        return os.path.join(d, head), line
+
+    path, old = find_stamp(head, dirs[1:])
+    if path:
+        wt = os.path.dirname(os.path.dirname(os.path.dirname(path)))
+        old["found_in"] = wt
+        return keep(old, "stamp found in %s (%s): the suite passed on this commit there" % (os.path.basename(wt), old.get("scope", "")))
     best, why = None, "no stamp carried: no commit before this one has a stamp"
     for anc in g("rev-list", "-n", "300", "HEAD").split()[1:]:
-        if not os.path.exists(os.path.join(d, anc)):
+        path, old = find_stamp(anc, dirs)
+        if not path:
             continue
         files = [f for f in g("diff", "--name-only", "--no-renames", anc, head).split("\n") if f]
         if not regress_changed.runs_nothing(files):
@@ -563,10 +617,6 @@ def carry_stamp(root=ROOT):
                 why = "no stamp carried: since %s (the last commit the suite passed on) %s changed, which the suite runs" % (
                     anc[:10], ", ".join(run[:4]) + (" and %d more" % (len(run) - 4) if len(run) > 4 else ""))
             break
-        try:
-            old = json.load(open(os.path.join(d, anc)))
-        except ValueError:
-            continue
         # (the nearest stamp, unless one further back, still with nothing run in between, was a wider run)
         if not best or stamp_rank(old.get("scope", "")) > stamp_rank(best[1].get("scope", "")):
             best = (anc, old, files)
@@ -574,10 +624,8 @@ def carry_stamp(root=ROOT):
         return None, why
     anc, old, files = best
     old.update({"commit": head, "carried_from": old.get("carried_from") or anc, "carried_when": time.strftime("%Y-%m-%d %H:%M:%S"), "carried_over": files})
-    with open(os.path.join(d, head), "w") as f:
-        json.dump(old, f, indent=1)
-    return os.path.join(d, head), "stamp carried from %s (%s): nothing the suite runs changed since (%s)" % (
-        old["carried_from"][:10], old.get("scope", ""), ", ".join(files) or "no file")
+    return keep(old, "stamp carried from %s (%s): nothing the suite runs changed since (%s)" % (
+        old["carried_from"][:10], old.get("scope", ""), ", ".join(files) or "no file"))
 
 
 def self_test_carry():
@@ -639,8 +687,35 @@ def self_test_carry():
         h = commit("docs/games/super-metroid.md", "1")
         path, _ = carry_stamp(tmp)
         out.append(("a game's rules page carries nothing (the suite reads it)", path is None and not os.path.exists(stamp(h))))
+        # another worktree of the same repository: the stamps are looked up across them
+        json.dump({"commit": h, "scope": "full", "cases": ["x"]}, open(stamp(h), "w"))
+        other = tmp + "-other"
+        g("worktree", "add", "-q", other, h)
+        path, _ = carry_stamp(other)
+        mine = os.path.join(other, "build", "verified", h)
+        got = json.load(open(mine)) if os.path.exists(mine) else {}
+        out.append(("a commit stamped in one worktree is stamped in another (found, copied, saying where)",
+                    path == mine and got.get("scope") == "full" and got.get("found_in") == tmp and "carried_from" not in got))
+        subprocess.run(["git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "empty"], capture_output=True)
+        with open(os.path.join(other, "CHANGELOG.md"), "w") as f:
+            f.write("1")
+        subprocess.run(["git", "-C", other, "add", "-A"], capture_output=True)
+        subprocess.run(["git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "changelog"], capture_output=True)
+        os.remove(mine)
+        k = subprocess.run(["git", "-C", other, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        path, _ = carry_stamp(other)
+        mine = os.path.join(other, "build", "verified", k)
+        got = json.load(open(mine)) if os.path.exists(mine) else {}
+        out.append(("a changelog commit there carries the stamp its ancestor has in the first worktree", got.get("carried_from") == h and got.get("commit") == k))
+        with open(os.path.join(other, "src", "game.c"), "w") as f:
+            f.write("3")
+        subprocess.run(["git", "-C", other, "add", "-A"], capture_output=True)
+        subprocess.run(["git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "src"], capture_output=True)
+        path, _ = carry_stamp(other)
+        out.append(("a src/ commit there finds and carries nothing", path is None))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(tmp + "-other", ignore_errors=True)
     return out
 
 
@@ -662,7 +737,7 @@ def main():
     ap.add_argument("--no-stamp", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true", help="print each case as it ends")
     ap.add_argument("--self-test", action="store_true", help="check the runner's own rules (the stamp's) and stop")
-    ap.add_argument("--carry-stamp", action="store_true", help="give this commit the stamp of the last commit the suite passed on, if nothing the suite runs changed since (scripts/verified.sh does this)")
+    ap.add_argument("--carry-stamp", action="store_true", help="give this commit its stamp from another worktree, or the stamp of the last commit the suite passed on if nothing the suite runs changed since (scripts/verified.sh does this)")
     args = ap.parse_args()
     if args.self_test:
         want = [("full", "full, without the slow cases", False), ("full", "partial: sm", False), ("full", "changed since abc: sm", False),
@@ -672,8 +747,10 @@ def main():
         print("self-test: the stamp's rule, %d cases, %s" % (len(want), "ok" if not bad else "WRONG for %s" % bad))
         carry = self_test_carry()
         wrong = [what for what, ok in carry if not ok]
-        print("self-test: a stamp carried over commits the suite doesn't run, %d cases, %s" % (len(carry), "ok" if not wrong else "WRONG: %s" % "; ".join(wrong)))
-        return 1 if bad or wrong else 0
+        print("self-test: a stamp carried over commits the suite doesn't run and across worktrees, %d cases, %s" % (len(carry), "ok" if not wrong else "WRONG: %s" % "; ".join(wrong)))
+        hook = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hooks", "stop_check.py"), "--self-test"], capture_output=True, text=True)
+        print((hook.stdout + hook.stderr).strip())
+        return 1 if bad or wrong or hook.returncode else 0
     if args.carry_stamp:
         path, line = carry_stamp()
         print(line)
