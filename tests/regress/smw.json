@@ -279,6 +279,36 @@
      "match": "^write "
     }
    ]
+  },
+  {
+   "id": "smw-sea-finished-game",
+   "rules": [
+    "SMW-20"
+   ],
+   "expect": "A finished game's overworld, in the autumn colours, with Sea as the backdrop: round the panels the game's own sea as the game shows it there, teal with its salmon waves, repeated (it was black: the sea search only took blue).",
+   "state": "harness-all-exits-overworld",
+   "settings": {
+    "smw_backdrop": "sea"
+   },
+   "script": [
+    "90 SHOT:sea"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the backdrop left of the panel isn't black",
+     "shot": "sea",
+     "screen": "top",
+     "rect": [
+      0,
+      150,
+      400,
+      900
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
   }
  ]
 }
