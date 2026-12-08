@@ -242,6 +242,46 @@ firmware or HLE) is not a candidate.
 - **No new dependencies.** Images load with stb_image and libwebp, already
   in the tree.
 
+## Work by issues (Dec 8, 2026, #44)
+
+The same workflow as hakux-ds: open work is GitHub issues, read live,
+not handoff files or checklists kept by hand.
+
+1. **Where a session starts:** `scripts/status.sh` (the main checkout
+   against GitHub, every worktree with its branch and pull request, the
+   build on the Duo and the last one installed from here, the issues
+   labelled `next` and `device-check`, the latest release), then the
+   issue: `gh issue view N -R iosue-iulianus/retro-ds`. `next` marks the
+   owner's pick; `device-check` an issue waiting on the owner with the Duo.
+2. **One issue, one session, one branch and worktree:**
+   `scripts/issue-start.sh N [slug]` makes `<slug>-issue-N` from the
+   latest `origin/retrods` (not tracking it) and its worktree
+   `../retrods-<slug>-issue-N` with `deps` linked (names:
+   `scripts/issue-names.sh`); run again, it prints the worktree. Never
+   work in a worktree another session is using.
+3. **What was learned** goes in `../findings.md` (beside the repository,
+   not public: it can name the owner's files and device), under a heading
+   for its topic, each fact dated and tagged **host** or **device**. An
+   issue points at the sections it needs; read those, not the whole file.
+   What's still to do goes in an issue. No new handoff files: the older
+   `../handoff-*.md` stay until their work is done, then move to
+   `../handoffs-done/`.
+4. **Before the pull request:** `scripts/pr-check.sh` in the worktree
+   (the CI scripts' self-tests, no game data in the branch, the desktop
+   build, the translations, `scripts/check-games.sh` with the player's
+   ROMs found beside the repository or in `~` by their CRC32). It prints
+   the template's **Host:** line with its counts; paste it. `--no-games`
+   only with the reason in the pull request.
+5. **Publish:** `git push -u origin <slug>-issue-N`, then `gh pr create
+   --base retrods` with the template filled in and "Fixes #N" in the
+   description (not in a commit message: that would close the issue the
+   moment the commit reaches `retrods`). Comment on the issue with the
+   pull request's link. Waiting on the Duo: label the issue
+   `device-check`.
+6. **The merge needs the owner's own words for it** ("merge #N"); a
+   general go-ahead isn't one. Afterwards: `git -C ../gba-ds worktree
+   remove ../retrods-<slug>-issue-N` and delete the local branch.
+
 ## Building
 
 - Cores: `scripts/build-cores.sh` (bsnes and SwanStation at pinned
