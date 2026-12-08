@@ -53,6 +53,13 @@ episode that fits none is `unexplained`: a bug or a question):
         off, set_status): which monster, in which formations (the ROM's
         table), under which of the script's conditions (its if_ lines)
 
+    ff6_census.py stage DISASM ROM [--out DIR] [--max N] [-j N]
+        every monster whose script stages something, in up to N (2) of its
+        formations: soaked, the monsters' HP taken down by the harness to
+        a half, a tenth and 1 on the way (a script's "HP below" moments
+        and last words), and which of its staging commands were reached
+        (the battle graphics script's commands seen); DIR/stage.json
+
 Everything here is the harness's: forced battles and pokes never reach the
 app.
 """
@@ -434,9 +441,137 @@ def scripts(a):
     return 0
 
 
+def battle_events(disasm):
+    """the disassembly's names for the battle event scripts, by number"""
+    names, on = {}, False
+    for line in open(os.path.join(disasm, "src", "btlgfx", "battle_event_script.inc"), errors="replace"):
+        m = re.match(r"\s+(\w+)\s*;\s*=\s*(\d+)", line)
+        if m:
+            names[m.group(1)] = int(m.group(2))
+    return names
+
+
+def stage_one(mon, f, a, worker):
+    """one scripted monster's formation, staged: soaked, with the harness's
+    help for its script's conditions (the monsters' HP taken to a half, a
+    tenth and 1, for "HP below" moments and last words; time for timers)"""
+    o = os.path.join(a.out, "work", "w%d" % worker)
+    os.makedirs(o, exist_ok=True)
+    state = os.path.join(a.data, F.GAME, STATE + ".state")
+    tag = "s%03X-%03X" % (mon, f)
+    lines = ["load " + state, "wait 5", "ff6 episodes " + tag, "ff6 fight 0x%X front" % f, "ff6 soak 900 %d" % (a.seed + f),
+             "ff6 monhp 50", "ff6 soak 600 %d" % (a.seed + f + 1), "ff6 monhp 10", "ff6 soak 600 %d" % (a.seed + f + 2),
+             "ff6 monhp 1", "ff6 soak 1800 %d" % (a.seed + f + 3), "ff6 part"]
+    script = os.path.join(o, tag + ".txt")
+    with open(script, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+    try:
+        r = run([HARNESS, CORE, a.rom, o, script], timeout=900)
+        text, code = r.stdout + r.stderr, r.returncode
+    except subprocess.TimeoutExpired:
+        text, code = "TIMEOUT", -9
+    with open(os.path.join(a.out, "logs", tag + ".log"), "w") as fh:
+        fh.write(text)
+    rec = parse(text)
+    rec.update(formation=f, monster=mon, exit=code)
+    rec["fails"] = re.findall(r"ff6 soak FAIL \(frame (\d+)\): (.*)", text)
+    for ep in rec["episodes"]:
+        ep["kind"] = kind(ep, rec)
+        if ep["picture"] and os.path.exists(os.path.join(o, ep["picture"])):
+            os.replace(os.path.join(o, ep["picture"]), os.path.join(a.out, "pics", ep["picture"]))
+    return rec
+
+
+def stage(a):
+    """every monster whose script stages something, in a formation of its
+    own, with what was reached: the dialogue and battle events by the
+    battle graphics script's commands seen ("ff6 gfx": 10 a monster's
+    words with their number, 0F a battle event with its, 12 the battle
+    changed, 13 monsters entering or leaving), the rest by what the run
+    shows (the battle ended)"""
+    disasm, a.rom = a.args[0], os.path.abspath(a.args[1])
+    d = rom_bytes(a.rom)
+    names = monster_enum(disasm)
+    sc = ai_scripts(disasm)
+    events = battle_events(disasm)
+    where = {}
+    for f in range(FORMATIONS):
+        for n in formation(d, f):
+            where.setdefault(n, []).append(f)
+    todo = []
+    for i, nm in enumerate(names[:384]):
+        if sc.get(nm) and where.get(i):
+            if a.only and i not in [int(x, 0) for x in a.only.split(",")]:
+                continue   # (--only: these monsters)
+            for f in sorted(set(where[i]))[:a.max or 2]:   # (its first formations: the same script runs in each)
+                todo.append((i, f))
+    for sub in ("logs", "pics", "work"):
+        os.makedirs(os.path.join(a.out, sub), exist_ok=True)
+    free = list(range(a.j))
+
+    def work(t):
+        w = free.pop()
+        try:
+            return stage_one(t[0], t[1], a, w)
+        finally:
+            free.append(w)
+
+    with ThreadPoolExecutor(max_workers=a.j) as pool:
+        recs = list(pool.map(work, todo))
+    by = {}
+    for r in recs:
+        by.setdefault(r["monster"], []).append(r)
+    rows, reached, total = [], 0, 0
+    for i, nm in enumerate(names[:384]):
+        cmds = sc.get(nm)
+        if not cmds:
+            continue
+        runs = by.get(i, [])
+        gfx = set(g for r in runs for g in r.get("gfx", []))
+        ended = any(r.get("ended") or r.get("part_after") not in (None, "battle") for r in runs)
+        out = []
+        for part, when, cmd, args, words in cmds:
+            got = None
+            if cmd == "dlg":
+                n = int(args.split()[0].replace("$", ""), 16)
+                got = ("10 %02X" % (n & 0xFF)) in gfx
+            elif cmd == "battle_event":
+                got = args.split()[0] in events and ("0F %02X" % events[args.split()[0]]) in gfx
+            elif cmd in ("kill_monsters", "kill_monsters_wait", "show_monsters", "hide_monsters", "restore_monsters"):
+                got = any(g.startswith("13 ") for g in gfx)
+            elif cmd == "change_battle":
+                got = any(g.startswith("12 ") for g in gfx)
+            elif cmd == "end_battle":
+                got = ended
+            total += got is not None
+            reached += bool(got)
+            out.append(dict(part=part, when=when, command=cmd, args=args, words=words, reached=got))
+        rows.append(dict(monster=i, label=nm, name=monster_name(d, i), formations=sorted(set(where.get(i, []))), ran=[r["formation"] for r in runs],
+                         commands=out, gfx=sorted(gfx), fails=[x for r in runs for x in r["fails"]],
+                         episodes=[dict(formation=r["formation"], **{k: ep[k] for k in ("kind", "first", "last", "frames", "picture", "m_menu", "m_gfx")}) for r in runs for ep in r["episodes"]]))
+    with open(os.path.join(a.out, "stage.json"), "w") as fh:
+        json.dump(rows, fh, indent=1)
+    print("%d scripted monsters, %d runs; of %d staging commands that can be told from a run, %d were reached" % (len(rows), len(recs), total, reached))
+    kinds = {}
+    for r in rows:
+        for ep in r["episodes"]:
+            kinds[ep["kind"]] = kinds.get(ep["kind"], 0) + 1
+    print("episodes: %s" % ", ".join("%s %d" % kv for kv in sorted(kinds.items())))
+    nf = sum(1 for r in rows if r["fails"])
+    print("soak failures in %d monsters' runs" % nf)
+    for r in rows:
+        miss = [c for c in r["commands"] if c["reached"] is False]
+        print("%03X %-10s formations run %s: %d of %d reached%s%s" % (
+            r["monster"], r["name"] or r["label"], " ".join("%03X" % f for f in r["ran"]) or ("none: in no formation" if not r["formations"] else "not run"),
+            sum(1 for c in r["commands"] if c["reached"]), sum(1 for c in r["commands"] if c["reached"] is not None),
+            "; not reached: " + "; ".join("%s %s (%s)" % (c["command"], c["args"][:18], "; ".join(c["when"])[:60] or "always") for c in miss[:3]) if miss else "",
+            "; FAILED: " + r["fails"][0][1][:100] if r["fails"] else ""))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["state", "formations", "report", "sheet", "scripts"])
+    ap.add_argument("what", choices=["state", "formations", "report", "sheet", "scripts", "stage"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--only")
@@ -462,6 +597,8 @@ def main():
         return formations(a)
     if a.what == "scripts":
         return scripts(a)
+    if a.what == "stage":
+        return stage(a)
     if a.what == "report":
         a.out = a.args[0] if a.args else a.out
         return report(a)
