@@ -273,7 +273,10 @@ void draw_ff6(int s) {
 /* FF6-3: a tap on the drawn battle screen (on the moved windows, the
  * stopgap while one of the game's own is open: Slot's reels, a tap is A) */
 int ff6_touch(const Pointer* p) {
-	if (!battle_shown() || p->screen == game_screen()) return 0;
+	if (!f6 || nScreens != 2 || p->screen == game_screen()) return 0;
+	/* (FF6-6: the second screen never opens RetroDS's menu. Outside battle
+	 * a touch on it does nothing: the party screen, the game's menu, the logo) */
+	if (!battle_shown()) return 1;
 	if (p->kind != 1) return 1;
 	SDL_Rect d = place(p->screen, FF6_BATTLE_W, FF6_BATTLE_H);
 	bool inside = p->x >= d.x && p->y >= d.y && p->x < d.x + d.w && p->y < d.y + d.h;
