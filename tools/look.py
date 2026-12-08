@@ -166,7 +166,7 @@ def parse_script(text, tag, out):
 
 
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
-        every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None):
+        every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
     "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}."""
     tag = games.tag_of(game)
@@ -187,13 +187,17 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     lines.sort(key=lambda x: (x[0], x[1].startswith("SHOT"), x[1] == "QUIT"))
 
     work = tempfile.mkdtemp(prefix="look-")
-    home = os.path.join(work, "home")
+    # (home: RetroDS's folder from an earlier run, kept by the caller, for
+    # what a second start finds there: its states folder, the cores' cache;
+    # the saves folder is new each run, so a save is there only if given)
+    own_home = home is None
+    home = home or os.path.join(work, "home")
     saves = os.path.join(work, "saves")
-    os.makedirs(os.path.join(home, "bios"))
+    os.makedirs(os.path.join(home, "bios"), exist_ok=True)
     os.makedirs(saves)
     open(os.path.join(work, "retrods.cfg"), "w").close()   # (not the owner's ~/.config/retrods)
     bios = games.bios_dir()
-    if bios:
+    if bios and not os.path.exists(os.path.join(home, "bios", "scph5501.bin")):
         os.symlink(os.path.join(bios, "scph5501.bin"), os.path.join(home, "bios", "scph5501.bin"))
     # the ROM (or the disc's sheet and its tracks) linked into a folder of
     # the run's own: the app carries a save beside the ROM over into its
@@ -211,10 +215,10 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         if not os.path.exists(src):
             raise SystemExit("no save %s" % save)
         shutil.copy(src, os.path.join(saves, os.path.splitext(os.path.basename(rom))[0] + ".srm"))
-    if logos:
+    if logos and not os.path.isdir(os.path.join(home, "states", "logos")):
         # (the games' logos and Yoshi's Island's glyph sheet as an earlier
         # run made them: seconds each, the same every time)
-        os.makedirs(os.path.join(home, "states"))
+        os.makedirs(os.path.join(home, "states"), exist_ok=True)
         shutil.copytree(logos, os.path.join(home, "states", "logos"))
     spath = os.path.join(work, "script.txt")
     with open(spath, "w") as f:

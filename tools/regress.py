@@ -285,9 +285,20 @@ def run_app(case, args, workdir, res):
         res["error"] = "no state %s in %s%s" % (state, games.game_data(tag), " (%s)" % case["made_by"] if case.get("made_by") else "")
         return
     cache = logo_cache()
+    home = None
+    if case.get("before"):
+        # an earlier start of the app in the same RetroDS folder (its states
+        # folder and the cores' cache carry over; its saves don't): what a
+        # later start must not find again ("before": {"save", "state", "script"})
+        b = case["before"]
+        home = os.path.join(workdir, "home")
+        look.run(tag, b.get("state", "fresh"), "\n".join(b.get("script", ["200 SHOT:before"])), out=os.path.join(workdir, "before"),
+                 save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home)
     r = look.run(tag, state, "\n".join(script), out=workdir, settings=case.get("settings"), save=case.get("save"), raw=False,
                  timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
-                 every_frame=case.get("every_frame", False))
+                 every_frame=case.get("every_frame", False), home=home)
+    if home:
+        shutil.rmtree(home, ignore_errors=True)
     res["log"] = r["log"]
     if r["code"] != 0:
         tail = [l for l in r["log"].strip().splitlines() if l.strip()][-2:]
@@ -295,6 +306,9 @@ def run_app(case, args, workdir, res):
     san = SAN_ERR.search(r["log"])
     if san:
         res["error"] = (res["error"] + "; " if res["error"] else "") + san.group(1)
+    m = re.search(r"script: (UNTIL\S*) NOT MET after \d+ ticks", r["log"])
+    if m and not res["error"]:
+        res["error"] = "the game never got there: %s" % m.group(0)
     if r["missing"] and not res["error"]:
         res["error"] = "no picture %s (the app stopped early)" % ", ".join(r["missing"])
     if res["error"]:
