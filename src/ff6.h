@@ -55,6 +55,7 @@ typedef struct {
 	/* the monsters */
 	int monAlive;      /* bits 0-5 (here, $3AA8 + 2n bit 0; not dead, $3EEC + 2n bit 7) */
 	int monType[6];    /* monster numbers ($2001), -1 none */
+	bool slotStopped;  /* Slot: its three reels have stopped ($7B94), the game waiting for an A to go on */
 	int monHide;       /* bits 0-5: the game hides this monster's name (its flags, $3C9D + 2n bit 2: Whelk's head) */
 	int monX[6], monY[6]; /* places on the battlefield ($80C3, $80CF) */
 	/* targeting (the game's checks, cursor.asm's target select) */
@@ -362,6 +363,17 @@ bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px);
 /* RetroDS's page is the one to show (else one of the game's own windows is
  * open, Slot's reels: the game's picture's strip, moved over) */
 bool ff6_play_drawn(const Ff6Play* p);
+/* FF6-2's one addition to the game's own moved windows (the owner, Dec 8,
+ * 2026): Slot's reels all stopped and the game waiting for an A it doesn't
+ * ask for: "Tap or" / "press A" in the game's font, FF6_HINT_W x FF6_HINT_H,
+ * clear round the letters, to go at FF6_HINT_X, FF6_HINT_Y of the game's
+ * picture (in the Slot window, left of the reels) */
+#define FF6_HINT_W 56
+#define FF6_HINT_H 20
+#define FF6_HINT_X 12
+#define FF6_HINT_Y 172
+bool ff6_play_slot_waits(const Ff6Play* p);
+void ff6_slot_hint_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out);
 /* after ff6_play_tick, with the frame's picture (ff6_look's fb, w, h; NULL:
  * nothing seen): what the game shows where its battle windows are */
 void ff6_play_look(Ff6Play* p, const Ff6Rom* rom, const uint32_t* fb, int w, int h);

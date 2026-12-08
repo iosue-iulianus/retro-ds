@@ -39,6 +39,9 @@ static SDL_Texture* battleTex[2];
 static uint32_t* stripPx;
 static SDL_Texture* partyStripTex[2];
 static bool stripPxDirty, stripValid;
+static uint32_t hintPx[FF6_HINT_W * FF6_HINT_H]; /* FF6-2: "Tap or press A" (Slot's reels stopped) */
+static SDL_Texture* hintTex[2];
+static bool hintMade;
 static Ff6BattleView stripDrawn;
 
 void ff6_open(const char* rom, const char* code) {
@@ -74,6 +77,7 @@ void ff6_free(void) {
 	partyValid = false;
 	free_tex(stripTex);
 	free_tex(menuTex);
+	free_tex(hintTex);
 	texW = texH = 0;
 	f6 = false;
 }
@@ -87,6 +91,7 @@ void ff6_textures(void) {
 	stripPxDirty = true;
 	free_tex(stripTex);
 	free_tex(menuTex);
+	free_tex(hintTex);
 	texW = texH = 0; /* (made again with the next frame) */
 }
 
@@ -265,7 +270,29 @@ void draw_ff6(int s) {
 		int rows = FF6_STRIP_Y1 - FF6_STRIP_Y0;
 		make_tex(stripTex, emu.w, rows * kh);
 		if (stripDirty) upload_rows(stripTex, FF6_STRIP_Y0, FF6_STRIP_Y1), stripDirty = false;
-		ui_image_part(s, stripTex, (SDL_Rect) { 0, 0, emu.w, rows * kh }, place_rows(s, rows));
+		SDL_Rect r = place_rows(s, rows);
+		ui_image_part(s, stripTex, (SDL_Rect) { 0, 0, emu.w, rows * kh }, r);
+		/* (the one addition to the game's own picture, FF6-2: Slot's reels
+		 * stopped and the game waiting for an A it doesn't ask for) */
+		if (rom6 && ff6_play_slot_waits(&play)) {
+			for (int i = 0; i < nViews; ++i) {
+				if (hintTex[i]) continue;
+				hintTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, FF6_HINT_W, FF6_HINT_H);
+				if (!hintTex[i]) continue;
+				SDL_SetTextureBlendMode(hintTex[i], SDL_BLENDMODE_BLEND);
+				SDL_SetTextureScaleMode(hintTex[i], SDL_ScaleModeNearest);
+				hintMade = false;
+			}
+			if (!hintMade) {
+				ff6_slot_hint_draw(rom6, &play.view, hintPx);
+				for (int i = 0; i < nViews; ++i) {
+					if (hintTex[i]) ui_update_texture(hintTex[i], hintPx, FF6_HINT_W * 4);
+				}
+				hintMade = true;
+			}
+			ui_image_part(s, hintTex, (SDL_Rect) { 0, 0, FF6_HINT_W, FF6_HINT_H },
+			              (SDL_Rect) { r.x + FF6_HINT_X * r.w / picW, r.y + (FF6_HINT_Y - FF6_STRIP_Y0) * r.h / rows, FF6_HINT_W * r.w / picW, FF6_HINT_H * r.h / rows });
+		}
 	} else if (menu_shown()) {
 		make_tex(menuTex, emu.w, emu.h);
 		if (menuDirty) upload_rows(menuTex, 0, picH), menuDirty = false;

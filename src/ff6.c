@@ -53,6 +53,7 @@ void ff6_battle(Emu* e, Ff6Battle* b) {
 	b->shortSet = emu_read8(e, 0x7E2F2E) != 0;
 	b->partyTarget = emu_read8(e, 0x7E7B7D) & 0x0F;
 	b->monTarget = emu_read8(e, 0x7E7B7E) & 0x3F;
+	b->slotStopped = emu_read8(e, 0x7E7B94) != 0;
 	b->monAlive = 0;
 	for (int i = 0; i < 6; ++i) {
 		/* alive, by the game's own rule for its name window
@@ -1718,6 +1719,26 @@ static void cover_log(Ff6Play* p) {
 	const Ff6Battle* m = &p->view.menu;
 	fprintf(stderr, "ff6: the party's list has been off the game screen for a second: formation %04X, menu %02X %02X open %d closing %d, dialogue %d, the party window's lines %d %d %d %d\n",
 	        p->view.formation, m->menu, m->next, m->open, m->closing, p->view.dialogue, p->view.line[0], p->view.line[1], p->view.line[2], p->view.line[3]);
+}
+
+bool ff6_play_slot_waits(const Ff6Play* p) {
+	const Ff6Battle* m = &p->view.menu;
+	return p->valid && m->open && !m->closing && m->menu == FF6_MENU_SLOT && m->slotStopped && !ff6_play_busy(p);
+}
+
+void ff6_slot_hint_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
+	/* (the game's text codes: "Tap or", "press A") */
+	static const char k1[] = { (char) 0x93, (char) 0x9A, (char) 0xA9, (char) CH_BLANK, (char) 0xA8, (char) 0xAB, 0 };
+	static const char k2[] = { (char) 0xA9, (char) 0xAB, (char) 0x9E, (char) 0xAC, (char) 0xAC, (char) CH_BLANK, (char) 0x80, 0 };
+	canvasW = FF6_HINT_W, canvasH = FF6_HINT_H, winUp = 0, textUp = 0;
+	memset(out, 0, sizeof(uint32_t) * FF6_HINT_W * FF6_HINT_H);
+	if (!rom) return;
+	Pals p;
+	battle_pals(rom, v, &p);
+	text(out, rom, k1, 0, 0, p.white);
+	textUp = 4; /* (the second line 12 pixels down, as the party's lines are apart) */
+	text(out, rom, k2, 0, 2, p.white);
+	textUp = 0;
 }
 
 bool ff6_play_drawn(const Ff6Play* p) {
