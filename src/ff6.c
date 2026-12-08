@@ -27,6 +27,8 @@ const char* ff6_part_name(Ff6Part p) {
 	return p >= 0 && p <= FF6_MENU ? names[p] : "?";
 }
 
+static int list_scroll(Emu* e, int menu, int slot); /* (below, with the lists) */
+
 void ff6_battle(Emu* e, Ff6Battle* b) {
 	memset(b, 0, sizeof(*b));
 	b->open = emu_read8(e, 0x7E7BCA) != 0;
@@ -67,11 +69,8 @@ void ff6_battle(Emu* e, Ff6Battle* b) {
 		b->monX[i] = emu_read16(e, 0x7E80C3 + 2 * (uint32_t) i);
 		b->monY[i] = emu_read16(e, 0x7E80CF + 2 * (uint32_t) i);
 	}
-	{
-		/* (an open list's scroll, as the game keeps it for this character) */
-		const ListDef* ld = b->open ? list_def(b->shown) : NULL;
-		b->listScroll = ld && ld->scroll ? emu_read8(e, ld->scroll + (uint32_t) b->slot) : 0;
-	}
+	/* (an open list's scroll, as the game keeps it for this character) */
+	b->listScroll = b->open ? list_scroll(e, b->shown, b->slot) : 0;
 	b->targetFlags = emu_read8(e, 0x7E7A84);
 	b->validParty = emu_read8(e, 0x7E201D) & emu_read8(e, 0x7E61AC) & emu_read8(e, 0x7E61AD) & emu_read8(e, 0x7E6193) & 0x0F;
 	b->validMons = emu_read8(e, 0x7E0092) & 0x3F;
@@ -180,6 +179,12 @@ int ff6_menu_shown(int menu, int next) {
 
 bool ff6_list_menu(int menu) {
 	return list_def(menu) != NULL;
+}
+
+/* a list's scroll for a character: the first row the game's window shows (0 for a list that doesn't scroll, or no list) */
+static int list_scroll(Emu* e, int menu, int slot) {
+	const ListDef* d = list_def(menu);
+	return d && d->scroll ? emu_read8(e, d->scroll + (uint32_t) slot) : 0;
 }
 
 int ff6_list_writes(const Ff6Battle* b, int index, Write* out) {

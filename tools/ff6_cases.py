@@ -260,7 +260,7 @@ CASES = [
     dict(name="cover-start", about="the cover as a battle starts: nothing covered till the game's windows are recognized",
          state="harness-ff3-3-slot2-world-map", save=[], turn=0,
          steps=["ff6 episodes cover-start", "ff6 fight 0x20 front", "wait 150", "ff6 page"],
-         expect=[r"ff6 episode 1: formation 0020 frames \d+-\d+ \(\d+\) the cover came back \| reasons start \d+ dialogue 0 unseen \d+, a menu open 0 ", r"the game screen's windows covered"],
+         expect=[r"ff6 episode 1: formation 0020 frames \d+-\d+ \(\d+\) the cover came back \| reasons start \d+ dialogue 0 unseen \d+ blank \d+, a menu open 0 ", r"the game screen's windows covered"],
          never=[r"ff6 episode 2:"],
          note="A battle beginning: the game's own windows fade in with its picture; the party's list lies over them about a second later and stays."),
     dict(name="cover-magic-empty", about="the cover over a Magic list with an esper and no spell (no row to recognize: its MP window's \"Needed\")",
