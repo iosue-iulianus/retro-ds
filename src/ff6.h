@@ -349,7 +349,7 @@ typedef struct {
 	/* FF6-3: the game is waiting for a button on its words (a dialogue, a
 	 * battle's last lines: its text's wait mark, the counter $E9F5 running);
 	 * a tap's A playing (frames left of FF6_KEY_FRAMES) */
-	bool waitKey;
+	bool waitKey, keySeen; /* (keySeen: keyCount is from the frame before) */
 	int keyCount, keyFrames;
 } Ff6Play;
 

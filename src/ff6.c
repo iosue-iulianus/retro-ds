@@ -1403,7 +1403,7 @@ void ff6_play_idle(Ff6Play* p) {
 	p->valid = false;
 	p->view.menu.open = false;
 	p->offFrames = p->heldFrames = p->pastSaid = 0;
-	p->waitKey = false, p->keyCount = -1, p->keyFrames = 0;
+	p->waitKey = p->keySeen = false, p->keyFrames = 0;
 	p->look.covered = p->look.seen = false, p->look.seenRun = p->look.unseenRun = 0;
 }
 
@@ -1417,8 +1417,8 @@ bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px) {
 	/* FF6-3: the game waiting for a button on its words: its large text's
 	 * wait mark (DlgTextCmd_07) counts $E9F5 up a frame at a time till A */
 	int kc = emu_read8(e, 0x7EE9F5);
-	p->waitKey = p->keyCount >= 0 && kc != p->keyCount;
-	p->keyCount = kc;
+	p->waitKey = p->keySeen && kc != p->keyCount;
+	p->keyCount = kc, p->keySeen = true;
 	if (!bat->open || bat->menu != FF6_MENU_BUSHIDO) p->bushidoWant = -1;
 	/* the list page's first line (ff6_list_follow) */
 	ff6_list_follow(&p->view, &p->listTop, &p->listSeen, &p->listMenu);
