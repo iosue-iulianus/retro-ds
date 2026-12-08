@@ -12,6 +12,8 @@
    "expect": "Walking, a tap on the second screen (the party screen, below): nothing happens. The game goes on above, the party screen stays below (SABIN, SHADOW, GAU, CYAN, Time, Steps, Gp); RetroDS's menu does not open (it opens from the game screen)."},
   {"id": "ff6-hold-arrow", "rules": ["FF6-2"], "state": "case-rage-all", "script": ["60 TAP:bottom:0.5,0.35", "130 PTR:1,1,384,848", "250 PTR:2,1,384,848", "260 SHOT:held"],
    "expect": "Gau's Rage list with a finger held on the down arrow for two seconds: the page is 15/26 (Mind Candy to Sky Cap), not 2/26: the first page turned at the touch, thirteen more while it was held."},
+  {"id": "ff6-slot-hint", "rules": ["FF6-2"], "state": "case-slot", "script": ["60 TAP:bottom:0.5,0.52", "160 TAP:bottom:0.5,0.5", "230 TAP:bottom:0.5,0.5", "290 SHOT:two", "300 TAP:bottom:0.5,0.5", "420 SHOT:wait"],
+   "expect": "Setzer's Slot, the game's own window moved to the second screen. With two reels stopped (two): the window as the game draws it, nothing added. With all three stopped and the game waiting (wait): the words Tap or / press A in the game's font inside the window, left of the reels; nothing else on it."},
   {"id": "ff6-check-scenes", "rules": ["FF6-5", "FF6-1"], "check": "ff6scenes",
    "expect": "From power-on through New Game and the opening's narration and walk (an event script running): the party screen never up, the logo instead, though the party is in memory. On a save with the player in control: the party screen."},
   {"id": "ff6-check-rev1", "rules": ["FF6-2", "FF6-3"], "check": "ff6rev1", "made_by": "tools/ff6_cases.py make REV1ROM --data ../test-data/rev1; tools/ff6_census.py state REV1ROM --data ../test-data/rev1",
