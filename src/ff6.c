@@ -1140,6 +1140,31 @@ int ff6_battle_hit(const Ff6BattleView* v, int x, int y, int* arg) {
 	return FF6_HIT_NONE;
 }
 
+/* Mockups for the owner to pick from (tools/mockups.py --env; docs/TESTING.md):
+ * drawing only, nothing acts on them. RETRODS_FF6_MOCK_SWD: "numbers" (the
+ * game's own 1 to 8 over the bar, the techniques numbered, the hand on the
+ * one tapped and nothing moving over the buttons), "light" (the same, the
+ * techniques not reached yet grey). RETRODS_FF6_MOCK_ALL: an All button on
+ * the target page: "header" (top right), "header-on" (the same, pressed:
+ * every enemy marked), "back" (above Back). Unset: the pages as they are. */
+static int mock_swd(void) {
+	static int m = -1;
+	if (m < 0) {
+		const char* e = getenv("RETRODS_FF6_MOCK_SWD");
+		m = !e ? 0 : !strcmp(e, "numbers") ? 1 : !strcmp(e, "light") ? 2 : 0;
+	}
+	return m;
+}
+static int mock_all(void) {
+	static int m = -1;
+	if (m < 0) {
+		const char* e = getenv("RETRODS_FF6_MOCK_ALL");
+		m = !e ? 0 : !strcmp(e, "header") ? 1 : !strcmp(e, "header-on") ? 2 : !strcmp(e, "back") ? 3 : 0;
+	}
+	return m;
+}
+static const char kAll[] = { (char) 0x80, (char) 0xA5, (char) 0xA5, 0 }; /* All */
+
 void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 	nHands = 0;
 	canvasW = FF6_BATTLE_W, canvasH = FF6_BATTLE_H, winUp = 0, textUp = 0;
@@ -1203,9 +1228,12 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 		add_win(ROW_TX(2), ROW_TY, 14, 5);
 		add_win(ROW_TX(4), ROW_TY, 6, 5);
 	} else {
-		add_win(20, 0, 18, 6);
+		int ma = mock_all();
+		if (ma == 1 || ma == 2) add_win(20, 0, 11, 6), add_win(33, 0, 5, 6); /* (mockup: an All button top right) */
+		else add_win(20, 0, 18, 6);
 		for (int i = 0; i < 6; ++i) add_win(GRID_TX(i), GRID_TY(i), 18, 3);
-		for (int j = 0; j < 5; ++j) add_win(ROW_TX(j), ROW_TY, 6, 5);
+		for (int j = 0; j < (ma == 3 ? 4 : 5); ++j) add_win(ROW_TX(j), ROW_TY, 6, 5);
+		if (ma == 3) add_win(ROW_TX(4), ROW_TY, 6, 1), add_win(ROW_TX(4), ROW_TY + 3, 6, 2); /* (mockup: All above Back) */
 	}
 	draw_wins(rom, v->style, v->winPal, out);
 	if (v->f[m->slot].here) fighter(out, rom, v, &p, m->slot, 1, 1);
@@ -1245,7 +1273,7 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 		if (m->cmd[m->cursor & 3] >= 0) {
 			char name[8];
 			name_of(rom, 0xD8CEA0, 7, m->cmd[m->cursor & 3], name);
-			text(out, rom, name, 22, 2, p.white);
+			text(out, rom, name, 22, page == FF6_PAGE_BUSHIDO && mock_swd() ? 1 : 2, p.white); /* (mockup: room for the numbers) */
 		}
 		if (page == FF6_PAGE_BLITZ) {
 			/* the Blitzes Sabin knows: the name (attacks from 5D), the code in
@@ -1272,11 +1300,25 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 			/* the bar, as the game's gauge (its pieces, 0 to 255 over the
 			 * levels known), the techniques Cyan knows (CF/3C40: 12 letters),
 			 * the hand on the bar's level, the one tapped yellow till it comes */
-			int full = v->bushidoKnown * 32, level = v->bushidoBar >> 5;
-			long_gauge(out, rom, &p, full ? (v->bushidoBar & 0xFF) * 128 / full : 0, 22, 4, 14);
+			int full = v->bushidoKnown * 32, level = v->bushidoBar >> 5, ms = mock_swd();
+			if (ms) {
+				/* (mockup: the game's own line of numbers over a bar two tiles
+				 * a level, the number reached yellow as the game's) */
+				for (int k = 0; k < v->bushidoKnown; ++k) glyph(out, rom, CH_0 + 1 + k, 21 + 2 * k, 3, k == level ? p.yellow : p.white);
+				long_gauge(out, rom, &p, full ? (v->bushidoBar & 0xFF) * 128 / full : 0, 21, 4, 2 * v->bushidoKnown);
+			} else {
+				long_gauge(out, rom, &p, full ? (v->bushidoBar & 0xFF) * 128 / full : 0, 22, 4, 14);
+			}
 			for (int k = 0; k < v->bushidoKnown; ++k) {
 				char name[13];
 				name_of(rom, 0xCF3C40, 12, k, name);
+				if (ms) {
+					const uint32_t* pal = k == v->bushidoWant ? p.yellow : ms == 2 && k > level ? p.grey : p.white;
+					glyph(out, rom, CH_0 + 1 + k, LIST_TX(k) + 2, LIST2_TY(k) + 1, pal);
+					text(out, rom, name, LIST_TX(k) + 4, LIST2_TY(k) + 1, pal);
+					if (k == v->bushidoWant) hand(out, rom, LIST_TX(k) * 8, (LIST2_TY(k) + 1) * 8 - 4);
+					continue;
+				}
 				text(out, rom, name, LIST_TX(k) + 2, LIST2_TY(k) + 1, k == v->bushidoWant ? p.yellow : p.white);
 				if (k == level) hand(out, rom, LIST_TX(k) * 8, (LIST2_TY(k) + 1) * 8 - 4);
 			}
@@ -1348,9 +1390,10 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 		ff6_action_name(rom, m, name);
 		text(out, rom, name, 22, 2, p.white);
 	}
-	int covered = 0, at = -1;
+	int covered = 0, at = -1, ma = mock_all();
 	for (int i = 0; i < 6; ++i) covered += m->monTarget >> i & 1, at = m->monTarget >> i & 1 ? i : at;
 	for (int s = 0; s < 4; ++s) covered += m->partyTarget >> s & 1, at = m->partyTarget >> s & 1 ? 8 + s : at;
+	if (ma == 2) covered = 0; /* (mockup: All pressed, no one target named) */
 	if (covered == 1 && at < 8) {
 		char name[11];
 		ff6_enemy_name(rom, m, at, name);
@@ -1365,11 +1408,13 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 			text(out, rom, st, 22, 5, p.teal);
 		}
 	}
+	if (ma == 1 || ma == 2) text(out, rom, kAll, 35, 3, ma == 2 ? p.yellow : p.white);
+	if (ma == 3) text(out, rom, kAll, ROW_TX(4) + 2, ROW_TY + 1, p.white);
 	for (int i = 0; i < v->nEnemies; ++i) {
 		char name[11];
 		ff6_enemy_name(rom, m, v->enemy[i], name);
 		text(out, rom, name, GRID_TX(i) + 5, GRID_TY(i) + 2, p.white);
-		if (m->monTarget >> v->enemy[i] & 1) hand(out, rom, (GRID_TX(i) + 2) * 8, (GRID_TY(i) + 2) * 8 - 4);
+		if ((m->monTarget >> v->enemy[i] & 1) || ma == 2) hand(out, rom, (GRID_TX(i) + 2) * 8, (GRID_TY(i) + 2) * 8 - 4);
 	}
 	for (int s = 0; s < 4; ++s) {
 		if (!v->f[s].here) continue;
