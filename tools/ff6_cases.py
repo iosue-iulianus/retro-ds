@@ -101,7 +101,7 @@ CASES = [
          state="case-commands-window", save=[], turn=0,
          steps=["ff6 trace 6", "ff6 monhp 1", "ff6 touch command 0", "ff6 trace 40", "ff6 touch enemy", "wait 260", "ff6 touch command 0", "ff6 trace 40", "ff6 touch enemy", "wait 1160", "ff6 part",
                 "ff6 touch xy 300 20", "wait 100", "ff6 touch xy 300 20", "wait 100", "ff6 touch xy 300 20", "wait 100", "ff6 touch xy 300 20", "wait 400", "ff6 part"],
-         expect=[r"ff6 part: battle\n(.*\n)*.*hit key -1, taken\n(.*\n)*.*ff6 part: field"],
+         expect=[r"ff6 part: battle\n(.*\n)*.*hit key -1, taken.*\n(.*\n)*.*ff6 part: field"],
          note="Both enemies beaten (the harness lowers their HP). The game shows what was won and waits; twenty seconds on it is still waiting. Tap the bottom screen: the lines go on and the battle ends, as with A."),
     dict(name="hold-arrow", about="a finger held on a list's page arrow (Rage's 26 pages): the pages go on, and stop at the last",
          state="case-rage-all", save=[], turn=0,
