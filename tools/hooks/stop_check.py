@@ -16,6 +16,7 @@ goes on and reads the message); if the session stops again it's let go
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -34,15 +35,26 @@ def git(d, *a):
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
+WROTE = re.compile(r"git\s+(-C\s+\S+\s+)?(commit|add|merge|revert|rebase|cherry-pick|rm|mv|apply|am|restore|reset|checkout)\b|sed\s+-i|\.write\(|\bpatch\s|cat\s*>|tee\s")
+
+
 def mine(names):
-    """the worktrees (folder names) this session's transcript has an Edit,
-    Write or Bash call for"""
+    """the worktrees (folder names) this session WROTE in: an Edit, Write or
+    NotebookEdit of a file inside one, or a Bash command naming one that
+    commits or edits files (git's writing verbs, sed -i, a script's
+    .write(, cat > or tee). A session that only read there (cat, git log, a
+    suite's --list) isn't its owner: another session's work in that
+    worktree is that session's to mind."""
     found = set()
     path = data.get("transcript_path") or ""
     try:
         with open(os.path.expanduser(path), errors="replace") as f:
             for line in f:
-                if '"tool_use"' not in line or not any(t in line for t in ('"name":"Edit"', '"name":"Write"', '"name":"Bash"', '"name": "Edit"', '"name": "Write"', '"name": "Bash"', '"name":"NotebookEdit"')):
+                if '"tool_use"' not in line:
+                    continue
+                edit = any(t in line for t in ('"name":"Edit"', '"name":"Write"', '"name":"NotebookEdit"', '"name": "Edit"', '"name": "Write"'))
+                bash = '"name":"Bash"' in line or '"name": "Bash"' in line
+                if not edit and not (bash and WROTE.search(line)):
                     continue
                 for n in names:
                     if n not in found and ("/" + n + "/" in line or "/" + n + '"' in line or "/" + n + " " in line or "/" + n + "\\n" in line):
