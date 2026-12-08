@@ -1,6 +1,6 @@
 roms/
 work/
-deps/
+/deps
 build/
 dist/*.zip
 *.sav
