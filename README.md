@@ -189,6 +189,10 @@ The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.git
 
 RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to explore what could be done with other systems. Once the Super Nintendo was running, it was clear that other systems were within easy reach, and RetroDS became its own project.
 
+## Contributing
+
+Bug reports, game requests and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how: the in-app bug report, what makes a game a good fit, building, the rules every second screen follows, testing, and what a pull request needs. Start with [Philosophy](wiki/Philosophy.md): it explains why the second screens look and work the way they do.
+
 ## Credits
 
 - **[GBA DS](https://github.com/kyannon/gba-ds)** by kyannon, the Android base RetroDS is built on: the game list, the menus and settings, the two-screen Android app.

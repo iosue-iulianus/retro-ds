@@ -8,7 +8,7 @@ The project's owner decides what goes in and tests every change on a dual-screen
 
 The quickest way to a fix is a bug report made by RetroDS itself:
 
-1. Right after the problem shows, open RetroDS's menu (tap the game screen or press HOME) and choose **Submit a Bug Report**. It keeps the last 10 seconds or so of the game: every button pressed and every touch on either screen, the settings that change what happens, which second-screen page was showing, and the end of RetroDS's log. That's enough to play the problem back on a computer exactly as it happened, and to turn it into a test once it's fixed. It works for PlayStation games too.
+1. Right after the problem shows, open RetroDS's menu (tap the game screen or press HOME) and choose **Submit a Bug Report**. For Super Nintendo games it keeps the last 10 seconds or so of the game, every button pressed, and the end of RetroDS's log, so the problem can be played back exactly as it happened. (For PlayStation games it keeps the log; describe what you did.)
 2. Copy the zip it makes, from the `bug-reports` folder inside the `RetroDS` folder, to a computer or phone.
 3. [Open a new issue](../../issues/new/choose) with the **Something's wrong** form, give it a short title (the game and what's wrong), and drag the zip into the description.
 4. Say which game and release (USA, Japan...), what you were doing, what you expected and what happened instead, your device and RetroDS's version (Settings > System > Updates shows it).
@@ -48,8 +48,8 @@ The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.git
 Every supported game has a rules page in [`docs/games/`](docs/games/), written in the player's terms. The order is always the same:
 
 1. **Rules first.** Change or add a rule in `docs/games/<game>.md`. Rules are numbered per game (`SM-7`, `ALTTP-10`, `SOTN-3`) and numbers are never reused: a rule that's dropped stays, marked *retired*, with the date and why.
-2. **Then the code.** Game-specific code lives in its own files: `src/smmap.c` and `src/game_sm.c` for Super Metroid, `src/alttp*.c` and `src/game_alttp.c` for A Link to the Past, `src/smw.c` and `src/game_smw.c` for Super Mario World, `src/yi.c` and `src/game_yi.c` for Yoshi's Island, `src/ff6.c` and `src/game_ff6.c` for Final Fantasy VI, `src/sotn.c` and `src/game_sotn.c` for Symphony of the Night. A Super Nintendo game is keyed by the CRC32 of its ROM (`src/profiles.c`), a PlayStation game by its disc's serial.
-3. **Then the tests.** A case in `tests/regress/<game>.json` that says in words what should be seen and names the rule it checks. A drawn screen is checked against the game's own screen, pixel for pixel. A fix gets a case that fails without it ([`docs/TESTING.md`](docs/TESTING.md) has the format and the tools).
+2. **Then the code.** Game-specific code lives in its own files: `src/smmap.c` and `src/game_sm.c` for Super Metroid, `src/alttp*.c` and `src/game_alttp.c` for A Link to the Past, `src/smw.c` and `src/game_smw.c` for Super Mario World, `src/yi.c` and `src/game_yi.c` for Yoshi's Island, `src/sotn.c` and `src/game_sotn.c` for Symphony of the Night. A Super Nintendo game is keyed by the CRC32 of its ROM (`src/profiles.c`), a PlayStation game by its disc's serial.
+3. **Then the tests.** A drawn screen is checked against the game's own screen, pixel for pixel, with the Python references in `tools/` and the harness (`scripts/check-games.sh`). A fix gets a check that fails without it.
 
 A few rules hold for every game:
 
@@ -61,14 +61,23 @@ A few rules hold for every game:
 
 ## Testing
 
-[`docs/TESTING.md`](docs/TESTING.md) has the detail. In short:
+- **The second screens' check:** `scripts/check-games.sh --sm ROM --alttp ROM --smw ROM --yi ROM` builds the harness and compares the games' second screens with the games' own screens and the Python references (a game whose ROM isn't given is skipped). Run it before any pull request that touches a second screen; `--only NAME` runs one check, `--out DIR` keeps the pictures. Many checks start from test states that live outside the repository (they hold pieces of the games, so they can't be shared): on your machine those will report a missing state. Run what you can and say so in the pull request; the owner runs the whole check before merging.
+- **The harness** (`build/host/retrods-harness CORE ROM OUTDIR SCRIPT`) runs the core frame by frame from a script: load and save states, hold buttons, tap, take pictures, read and write memory. Its commands are listed at the top of `tools/retrods-harness.c`. SNES addresses are written as the CPU sees them (`7E0998`). It's also how to make your own test states.
+- **The app headless:**
 
-- **Look at it.** `scripts/look.sh GAME STATE SCRIPT` runs the real app without a window at a Duo's two screen sizes and writes one picture of both screens as the handheld is held (or a frame sheet for anything that moves). `fresh` as the state powers the game on with no save. Open the pictures at full size; for anything visible, put them in the pull request with a line on what you expected and what you saw.
-- **The suite.** `scripts/check-games.sh` builds everything and runs every game's cases (`tests/regress/`), about 5 minutes; `--changed` runs only the games your branch touches, `--fast` skips the slow ones. Games whose ROM it can't find are skipped. Most cases start from the owner's test states and compare with approved pictures, which aren't in the repository (they come from the games), so on your machine many will say a state is missing: run what you can, say so in the pull request, and the owner runs the whole suite before merging.
-- **The harness** (`build/host/retrods-harness CORE ROM OUTDIR SCRIPT`) runs the core frame by frame from a script: load and save states, hold buttons, wait on the game's memory, take pictures, read and write memory. Its commands are listed at the top of `tools/retrods-harness.c`. SNES addresses are written as the CPU sees them (`7E0998`).
-- **Never let a test write beside your ROMs.** `look` and the suite use scratch folders; if you run the app yourself, always pass `--save_dir` in a scratch folder (by default battery saves are written beside the ROM).
+  ```sh
+  SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=software \
+  RETRODS_WINDOW=1920x2040 RETRODS_SCREENS=1920x1080,1280x960 \
+  build/host/retrods --rom-dir=DIR --state-dir=SCRATCH --save_dir=SCRATCH \
+    --input-script=SCRIPT ROM
+  ```
+
+  `RETRODS_SCREENS` stands in for a Duo's two screens. **Always pass `--save_dir` in a scratch folder**: by default battery saves are written beside the ROM.
+- **Look at it.** For a visual change, render screenshots and look at them before asking anyone to try a build. Put them in the pull request with a line on what you expected and what you saw.
 - **Say where you measured.** Frame rates and timings are tagged *host* or *device*.
 - **On a device**, if you have a dual-screen Android handheld you can install a debug build on: say what you tried and on which device. Before a merge, the owner tries every change on a Retroid Pocket Duo.
+
+Better testing tools (pictures of both screens as held, one command for every game's cases, bug reports that replay touches) are on their way in the next release.
 
 ## Translations
 
@@ -99,9 +108,8 @@ and commit what it changes. The i18n check on pull requests fails otherwise (mos
 Before you ask for a review:
 
 - [ ] `make` and `make tools` build without new warnings
-- [ ] `scripts/check-games.sh --changed` run (what passed, and what couldn't run without the owner's test data)
-- [ ] `look` pictures attached with what you expected and saw, if anything visible changed
-- [ ] a case for what you changed or fixed, in `tests/regress/<game>.json`
+- [ ] `scripts/check-games.sh` run, if a second screen is touched (what passed, and what couldn't run without the owner's test states)
+- [ ] screenshots attached with what you expected and saw, if anything visible changed
 - [ ] `python3 tools/i18n.py all` run, if any player-facing string changed
 - [ ] the game's rules page updated first, if what a game shows changed
 
