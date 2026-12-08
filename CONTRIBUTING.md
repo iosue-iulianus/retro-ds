@@ -45,7 +45,7 @@ make tools                 # build/host/retrods-harness (needs libpng)
 
 The emulators are libretro cores (bsnes, SwanStation), built by `scripts/build-cores.sh` beside the repository with RetroDS's patches from `scripts/cores/`. The app finds its core through `RETRODS_CORE`, or `bsnes_libretro.so` beside the program.
 
-The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)), on every pull request. Pull requests from forks get a debug-signed APK, which won't install over a release build: try your change on the desktop first, and the owner tries a signed build on the device before it's merged.
+The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)), on every pull request that can change the APK (a docs-only one skips the build and still passes: [`scripts/ci/needed.sh`](scripts/ci/needed.sh)). Pull requests from forks get a debug-signed APK, which won't install over a release build: try your change on the desktop first, and the owner tries a signed build on the device before it's merged.
 
 ## Changing a game's second screen
 
@@ -123,6 +123,8 @@ Before you ask for a review:
 - **Game graphics.** RetroDS ships no game art: everything on a second screen comes from the player's own copy as it runs.
 - **Snes9x**, or any core whose licence isn't compatible with GPLv3. Snes9x is fine for experiments on your own machine, never for the repository or a build.
 - **Signing keys, tokens and passwords.**
+
+The `no-game-data` check on every pull request ([`scripts/ci/no-game-data.sh`](scripts/ci/no-game-data.sh)) refuses games' files by name or by their first bytes, pictures and clips, and files over 2 MB. A picture of the project's own (an icon, a README picture the owner wants) goes in [`scripts/ci/game-data-allow.txt`](scripts/ci/game-data-allow.txt) in the same pull request.
 
 ## Licence
 

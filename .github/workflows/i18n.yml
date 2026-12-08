@@ -2,32 +2,40 @@
 # the source and the .po files, the .po files must check out, and the language and
 # font code must pass its tests. Nobody edits src/i18n_data.c by hand: it is made by
 # tools/i18n.py, so a difference here means someone forgot to run it.
+# It runs on every push and pull request, since `i18n` is a required check:
+# the `changes` job decides in seconds whether the change can affect what it
+# checks (assets/i18n/, src/, tools/i18n.py, tools/test_i18n.c, the Makefile,
+# this file: scripts/ci/needed.sh), and a skipped `i18n` counts as passing.
 name: i18n
 
 on:
   push:
-    paths:
-      - 'assets/i18n/**'
-      - 'src/**'
-      - 'tools/i18n.py'
-      - 'tools/test_i18n.c'
-      - 'Makefile'
-      - '.github/workflows/i18n.yml'
   pull_request:
-    paths:
-      - 'assets/i18n/**'
-      - 'src/**'
-      - 'tools/i18n.py'
-      - 'tools/test_i18n.c'
-      - 'Makefile'
-      - '.github/workflows/i18n.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  # whether the change can affect the translations (by hand: always)
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.decide.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: bash scripts/ci/needed.sh ci i18n >> "$GITHUB_OUTPUT"
+
   i18n:
+    needs: changes
+    # it runs if `changes` itself failed: a broken decision builds, never skips
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.needed == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
