@@ -250,7 +250,8 @@ int ff6_battle_page(const Ff6BattleView* v);
 /* what's at x, y on it (its pixels): a command (arg: its row), an enemy
  * (arg: its monster slot), a character (arg: the party slot), Back, the
  * status window of whose turn it is (on the command page) */
-enum { FF6_HIT_NONE, FF6_HIT_COMMAND, FF6_HIT_ENEMY, FF6_HIT_PARTY, FF6_HIT_BACK, FF6_HIT_STATUS, FF6_HIT_ROW, FF6_HIT_UP, FF6_HIT_DOWN, FF6_HIT_ROWCMD, FF6_HIT_DEF };
+enum { FF6_HIT_NONE, FF6_HIT_COMMAND, FF6_HIT_ENEMY, FF6_HIT_PARTY, FF6_HIT_BACK, FF6_HIT_STATUS, FF6_HIT_ROW, FF6_HIT_UP, FF6_HIT_DOWN, FF6_HIT_ROWCMD, FF6_HIT_DEF,
+       FF6_HIT_KEY /* (anywhere, while the game waits for a button on its words: A) */ };
 /* (FF6_HIT_ROW: a place in the list, arg its place in the game's list or
  * FF6_ESPER; Blitz, SwdTech: which) */
 int ff6_battle_hit(const Ff6BattleView* v, int x, int y, int* arg);
@@ -345,6 +346,11 @@ typedef struct {
 	 * the menu has stood in a state the page only waits through, the last
 	 * state past the game's table that was said */
 	int offFrames, heldFrames, pastSaid;
+	/* FF6-3: the game is waiting for a button on its words (a dialogue, a
+	 * battle's last lines: its text's wait mark, the counter $E9F5 running);
+	 * a tap's A playing (frames left of FF6_KEY_FRAMES) */
+	bool waitKey;
+	int keyCount, keyFrames;
 } Ff6Play;
 
 void ff6_play_reset(Ff6Play* p);
@@ -374,6 +380,7 @@ bool ff6_play_busy(const Ff6Play* p);
 /* FF6-2: a finger held on a list's page arrow (x, y on the page, for
  * `frames` frames now): the pages go on, the next after FF6_HOLD_FIRST
  * frames and one every FF6_HOLD_EVERY after. True when it turned one. */
+#define FF6_KEY_FRAMES 12 /* a tap's A while the game waits for a button: held 3 frames, the pad waiting through the rest */
 #define FF6_HOLD_FIRST 24
 #define FF6_HOLD_EVERY 8
 bool ff6_play_hold(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int frames);

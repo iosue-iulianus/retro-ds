@@ -289,7 +289,9 @@ int ff6_touch(const Pointer* p) {
 	if (p->kind == 2 || !inside) held = false;
 	else if (p->kind == 3 && held) heldX = bx, heldY = by;
 	if (p->kind != 1) return 1;
-	if (battle_drawn() && !inside) return 1;
+	/* (beside the page nothing, but while the game waits for a button on
+	 * its words: a tap anywhere on this screen is A, FF6-3) */
+	if (battle_drawn() && !inside && !play.waitKey) return 1;
 	held = inside, heldX = bx, heldY = by, heldFrames = 0;
 	ff6_play_tap(&play, &emu, rom6, bx, by, NULL);
 	return 1;

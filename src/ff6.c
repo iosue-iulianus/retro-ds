@@ -1403,16 +1403,22 @@ void ff6_play_idle(Ff6Play* p) {
 	p->valid = false;
 	p->view.menu.open = false;
 	p->offFrames = p->heldFrames = p->pastSaid = 0;
+	p->waitKey = false, p->keyCount = -1, p->keyFrames = 0;
 	p->look.covered = p->look.seen = false, p->look.seenRun = p->look.unseenRun = 0;
 }
 
 bool ff6_play_busy(const Ff6Play* p) {
-	return p->stepAt < p->nSteps;
+	return p->stepAt < p->nSteps || p->keyFrames > 0;
 }
 
 bool ff6_play_tick(Ff6Play* p, Emu* e, const Ff6Rom* rom, uint32_t* px) {
 	ff6_battle_view(e, &p->view);
 	const Ff6Battle* bat = &p->view.menu;
+	/* FF6-3: the game waiting for a button on its words: its large text's
+	 * wait mark (DlgTextCmd_07) counts $E9F5 up a frame at a time till A */
+	int kc = emu_read8(e, 0x7EE9F5);
+	p->waitKey = p->keyCount >= 0 && kc != p->keyCount;
+	p->keyCount = kc;
 	if (!bat->open || bat->menu != FF6_MENU_BUSHIDO) p->bushidoWant = -1;
 	/* the list page's first line (ff6_list_follow) */
 	ff6_list_follow(&p->view, &p->listTop, &p->listSeen, &p->listMenu);
@@ -1738,7 +1744,15 @@ int ff6_play_tap(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int* argOu
 	const Ff6BattleView* d = &p->drawn;
 	int arg = -1;
 	if (argOut) *argOut = -1;
-	if (ff6_play_busy(p) || !p->valid) return FF6_HIT_NONE; /* (the last tap's presses still playing) */
+	if (ff6_play_busy(p)) return FF6_HIT_NONE; /* (the last tap's presses still playing) */
+	if (p->waitKey) {
+		/* the game waits for a button on its words: the tap is A, wherever it is */
+		p->nSteps = p->stepAt = p->stepFrame = p->stepWaited = 0;
+		p->keyFrames = FF6_KEY_FRAMES;
+		fprintf(stderr, "ff6: the game waits for a button on its words: A\n");
+		return FF6_HIT_KEY;
+	}
+	if (!p->valid) return FF6_HIT_NONE;
 	/* the game must be in, or coming to, the menu the page shows, and it
 	 * the same character's: not closing, not between two menus */
 	int S = d->menu.shown;
@@ -1851,6 +1865,11 @@ bool ff6_play_hold(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int fram
 
 uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys) {
 	const Ff6Battle* bat = &p->view.menu;
+	if (p->keyFrames > 0) {
+		/* a tap's A for the game's wait (the player's own buttons wait meanwhile) */
+		--p->keyFrames;
+		return p->keyFrames >= FF6_KEY_FRAMES - 3 ? K_A : 0;
+	}
 	if (!ff6_play_busy(p) && p->bushidoWant >= 0 && bat->open && bat->menu == FF6_MENU_BUSHIDO) {
 		/* FF6-3: SwdTech: A on the bar's level (32 a level; not in its last
 		 * steps, so the press's frames stay on it) */
@@ -1913,8 +1932,8 @@ const char* ff6_page_name(int page) {
 }
 
 const char* ff6_hit_name(int hit) {
-	static const char* const names[] = { "none", "command", "enemy", "party", "back", "status", "row", "up", "down", "rowcmd", "def" };
-	return hit >= 0 && hit <= FF6_HIT_DEF ? names[hit] : "?";
+	static const char* const names[] = { "none", "command", "enemy", "party", "back", "status", "row", "up", "down", "rowcmd", "def", "key" };
+	return hit >= 0 && hit <= FF6_HIT_KEY ? names[hit] : "?";
 }
 
 void ff6_ascii(const char* in, char* out, int max) {
