@@ -265,7 +265,7 @@ def main():
             f.write("".join("%d %s\n" % (t, w) for t, w in dev_lines))
         duo.push(spath, RUN + "/script.txt")
         args = ["--state-dir=%s/states" % RUN, "--save_dir=%s/saves" % RUN, "--asset_dir=" + RUN, "--input-script=%s/script.txt" % RUN,
-                "--quick_bar_hint=0", "--auto_load=0"]
+                "--quick_bar_hint=0", "--auto_load=0", "--audio_auto=0"]   # (a picture's stall dries the sound queue: its notice kept out of the next pictures)
         for s in a.set:
             args.append("--" + s)
         if a.state.startswith("device:"):
