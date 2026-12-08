@@ -213,6 +213,13 @@ CASES = [
          steps=["ff6 page", "shot dialogue", "until 7E64D5:00 max=3000 keys=A", "until 7E7BCA:01 7E7BC2:05 max=1500", "ff6 page"],
          expect=[r"ff6 page: wait; the game screen's windows shown", r"ff6 page: commands; the game screen's windows covered"],
          note="A boss battle that opens with someone speaking. The words (\"Hold it!\") show at the bottom of the game screen, not hidden behind the party list. Press A to go on; when the talking is over the party list is back."),
+    dict(name="hidden-name", about="an enemy whose name the game hides (Whelk's head: the game's window names Whelk alone)",
+         state="case-dialogue", save=[], turn=0,
+         steps=["ff6 trace 6", "until 7E64D5:00 max=3000 keys=A", "until 7E7BCA:01 7E7BC2:05 max=1500", "wait 30", "ff6 text", "ff6 touch command 0", "ff6 trace 30", "ff6 page", "ff6 header",
+                "ff6 battlepic hidden-name", "ff6 touch enemy 1", "wait 30", "ff6 action"],
+         expect=[r"ff6 text: as the game's own windows", r'ff6 button: enemy 0 "Whelk"', r'ff6 button: enemy 1 "" .*hand', r"ff6 action: slot .. command 00 attack .. targets 00 02"],
+         never=[r'"Head"'],
+         note="Whelk, after the talking. Tap Fight: two enemy buttons, Whelk and one without a name (the head: the game itself doesn't name it; its hand is on the head on the game screen). Tap the nameless one: the character attacks the head."),
     # FF6-2's cover: the party's list on the game screen only while the game's picture shows there what RetroDS shows itself
     dict(name="cover-turn", about="the cover through ordinary turns (Fight on an enemy; an item on a character): never off",
          state="case-commands-window", save=[], turn=0,

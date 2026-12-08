@@ -58,6 +58,8 @@ void ff6_battle(Emu* e, Ff6Battle* b) {
 		if (here && !dead) b->monAlive |= 1 << i;
 		uint16_t id = emu_read16(e, 0x7E2001 + 2 * (uint32_t) i);
 		b->monType[i] = id == 0xFFFF ? -1 : id & 0x1FF;
+		/* (MONSTER_FLAG::HIDE_NAME: the game leaves it out of its name window) */
+		if (emu_read8(e, 0x7E3C9D + 2 * (uint32_t) i) & 0x04) b->monHide |= 1 << i;
 		b->monX[i] = emu_read16(e, 0x7E80C3 + 2 * (uint32_t) i);
 		b->monY[i] = emu_read16(e, 0x7E80CF + 2 * (uint32_t) i);
 	}
@@ -895,6 +897,12 @@ void ff6_monster_name(const Ff6Rom* rom, int type, char out[16]) {
 	name_of(rom, 0xCFC050, 10, type, out);
 }
 
+void ff6_enemy_name(const Ff6Rom* rom, const Ff6Battle* m, int n, char out[16]) {
+	out[0] = 0;
+	if (n < 0 || n > 5 || m->monType[n] < 0 || (m->monHide >> n & 1)) return;
+	name_of(rom, 0xCFC050, 10, m->monType[n], out);
+}
+
 void ff6_command_name(const Ff6Rom* rom, const Ff6Battle* m, int k, char out[16]) {
 	out[0] = 0;
 	if (m->cmd[k & 3] < 0) return;
@@ -1065,7 +1073,7 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 		}
 		for (int i = 0; i < v->nEnemies; ++i) {
 			char name[11];
-			name_of(rom, 0xCFC050, 10, m->monType[v->enemy[i]], name);
+			ff6_enemy_name(rom, m, v->enemy[i], name);
 			text(out, rom, name, 3 + 19 * (i % 2), 17 + 3 * (i / 2), p.white);
 		}
 		return;
@@ -1141,7 +1149,7 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 		}
 		for (int i = 0; i < v->nEnemies; ++i) {
 			char name[11];
-			name_of(rom, 0xCFC050, 10, m->monType[v->enemy[i]], name);
+			ff6_enemy_name(rom, m, v->enemy[i], name);
 			text(out, rom, name, 22, 1 + i, p.white);
 		}
 		return;
@@ -1258,7 +1266,7 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 	for (int s = 0; s < 4; ++s) covered += m->partyTarget >> s & 1, at = m->partyTarget >> s & 1 ? 8 + s : at;
 	if (covered == 1 && at < 8) {
 		char name[11];
-		name_of(rom, 0xCFC050, 10, m->monType[at], name);
+		ff6_enemy_name(rom, m, at, name);
 		text(out, rom, name, 22, 4, p.yellow);
 	} else if (covered == 1 && v->f[at - 8].here) {
 		text(out, rom, v->f[at - 8].name, 22, 4, p.yellow);
@@ -1272,7 +1280,7 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 	}
 	for (int i = 0; i < v->nEnemies; ++i) {
 		char name[11];
-		name_of(rom, 0xCFC050, 10, m->monType[v->enemy[i]], name);
+		ff6_enemy_name(rom, m, v->enemy[i], name);
 		text(out, rom, name, GRID_TX(i) + 5, GRID_TY(i) + 2, p.white);
 		if (m->monTarget >> v->enemy[i] & 1) hand(out, rom, (GRID_TX(i) + 2) * 8, (GRID_TY(i) + 2) * 8 - 4);
 	}
@@ -1878,7 +1886,7 @@ int ff6_page_buttons(const Ff6Rom* rom, const Ff6BattleView* v, Ff6Button* out, 
 		button(out, &n, max, FF6_HIT_BACK, -1, BACK_TX, BACK_TY, 8, 6, kBack, NULL);
 	} else if (page == FF6_PAGE_TARGET) {
 		for (int i = 0; i < v->nEnemies; ++i) {
-			name_of(rom, 0xCFC050, 10, m->monType[v->enemy[i]], name);
+			ff6_enemy_name(rom, m, v->enemy[i], name);
 			button(out, &n, max, FF6_HIT_ENEMY, v->enemy[i], GRID_TX(i), GRID_TY(i), 20, 5, name, NULL);
 		}
 		for (int s = 0; s < 4; ++s) {

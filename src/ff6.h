@@ -54,6 +54,7 @@ typedef struct {
 	/* the monsters */
 	int monAlive;      /* bits 0-5 (here, $3AA8 + 2n bit 0; not dead, $3EEC + 2n bit 7) */
 	int monType[6];    /* monster numbers ($2001), -1 none */
+	int monHide;       /* bits 0-5: the game hides this monster's name (its flags, $3C9D + 2n bit 2: Whelk's head) */
 	int monX[6], monY[6]; /* places on the battlefield ($80C3, $80CF) */
 	/* targeting (the game's checks, cursor.asm's target select) */
 	int targetFlags;   /* the action's ($7A84: TARGET in the disassembly's const.inc) */
@@ -371,6 +372,8 @@ void ff6_action_name(const Ff6Rom* rom, const Ff6Battle* m, char out[14]);
  * compare them with the game's own windows in video memory): a monster's
  * (10 letters), command k of whose turn it is, place i of the open list */
 void ff6_monster_name(const Ff6Rom* rom, int type, char out[16]);
+/* monster n's name as the pages show it: empty when the game hides it */
+void ff6_enemy_name(const Ff6Rom* rom, const Ff6Battle* m, int n, char out[16]);
 void ff6_command_name(const Ff6Rom* rom, const Ff6Battle* m, int k, char out[16]);
 void ff6_list_row_name(const Ff6Rom* rom, const Ff6BattleView* v, int i, char out[16]);
 /* the game's text codes as ASCII (icons: *) */

@@ -1014,7 +1014,7 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 		}
 		for (int i = 0; i < view->nEnemies; ++i) {
 			char codes[16];
-			ff6_monster_name(f6rom, m->monType[view->enemy[i]], codes);
+			ff6_enemy_name(f6rom, m, view->enemy[i], codes); /* (as the pages name it: not at all if the game hides it) */
 			ff6_ascii(codes, r[nr], sizeof r[0]);
 			trim(r[nr]);
 			bool dup = false;
