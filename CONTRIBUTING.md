@@ -8,12 +8,12 @@ The project's owner decides what goes in and tests every change on a dual-screen
 
 The quickest way to a fix is a bug report made by RetroDS itself:
 
-1. Right after the problem shows, open RetroDS's menu (tap the game screen or press HOME) and choose **Submit a Bug Report**. It keeps the last 10 seconds or so of the game: every button pressed and every touch on either screen, the settings that change what happens, which second-screen page was showing, and the end of RetroDS's log. That's enough to play the problem back on a computer exactly as it happened, and to turn it into a test once it's fixed. It works for PlayStation games too.
+1. Right after the problem shows, open RetroDS's menu (tap the game screen or press HOME), go to the **System** tab and choose **Submit a bug report** at the bottom, then say in a line what went wrong. The report keeps the last 10 seconds or so of the game before the menu opened: every button pressed and every touch on either screen, the settings that change what happens, which second-screen page was showing, and the end of RetroDS's log. That's enough to play the problem back on a computer exactly as it happened, and to turn it into a test once it's fixed. It works for PlayStation games too. (For a problem outside a game, in the game list or the settings, **Submit a bug report** is also in the game list's Settings > System: that one holds the log and the settings.)
 2. Copy the zip it makes, from the `bug-reports` folder inside the `RetroDS` folder, to a computer or phone.
 3. [Open a new issue](../../issues/new/choose) with the **Something's wrong** form, give it a short title (the game and what's wrong), and drag the zip into the description.
 4. Say which game and release (USA, Japan...), what you were doing, what you expected and what happened instead, your device and RetroDS's version (Settings > System > Updates shows it).
 
-If the problem isn't in a game (the game list, the settings, installing), a normal issue with a screenshot and the steps to get there is fine.
+A video clip helps too, for anything that moves: turn on **Video clips** once (the game list's Settings > Speed and Sound), then **Save clip** in the menu keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in `Pictures/RetroDS`.
 
 **Never attach games, BIOS files or anything copyrighted.** The bug report leaves your ROM out on purpose.
 
