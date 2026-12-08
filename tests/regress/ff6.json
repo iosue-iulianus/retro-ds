@@ -10,6 +10,8 @@
    "expect": "The same turn with Party list on the game screen set to Off: the game screen as the game draws it (its command window with the hand on Fight, its party window with TERRA yellow and the gauges); the commands page below as before."},
   {"id": "ff6-touch-outside-battle", "rules": ["FF6-6", "FF6-5"], "state": "harness-ff3-3-slot3-all-characters", "script": ["60 TAP:bottom:0.5,0.5", "120 SHOT:walk"],
    "expect": "Walking, a tap on the second screen (the party screen, below): nothing happens. The game goes on above, the party screen stays below (SABIN, SHADOW, GAU, CYAN, Time, Steps, Gp); RetroDS's menu does not open (it opens from the game screen)."},
+  {"id": "ff6-hold-arrow", "rules": ["FF6-2"], "state": "case-rage-all", "script": ["60 TAP:bottom:0.5,0.35", "130 PTR:1,1,384,848", "250 PTR:2,1,384,848", "260 SHOT:held"],
+   "expect": "Gau's Rage list with a finger held on the down arrow for two seconds: the page is 15/26 (Mind Candy to Sky Cap), not 2/26: the first page turned at the touch, thirteen more while it was held."},
   {"id": "ff6-check-scenes", "rules": ["FF6-5", "FF6-1"], "check": "ff6scenes",
    "expect": "From power-on through New Game and the opening's narration and walk (an event script running): the party screen never up, the logo instead, though the party is in memory. On a save with the player in control: the party screen."},
   {"id": "ff6-check-rev1", "rules": ["FF6-2", "FF6-3"], "check": "ff6rev1", "made_by": "tools/ff6_cases.py make REV1ROM --data ../test-data/rev1; tools/ff6_census.py state REV1ROM --data ../test-data/rev1",
