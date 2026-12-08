@@ -5,8 +5,8 @@
 | Releases | USA (this page); Japan 1.0 to 1.2 and Europe have their own ROMs and addresses |
 | Dumps | `777AAC2F` "Legend of Zelda, The - A Link to the Past (USA)" (tested) (MD5 `608c22b8...`, the ROM spannerisms/usdasm assembles to) |
 | Profile | `src/profiles.c`: the `777AAC2F` entry, native (`src/alttp.c`) |
-| Tests | by hand: the harness (`alttp` commands) and the Python references with the test files in `test-data/a-link-to-the-past/` (`harness-*`, made in the harness from `tools/alttp_save.py`'s saves) |
-| Status | M3: every rule built and checked on the host (ALTTP-1 to ALTTP-10); not yet on the Duo |
+| Tests | `scripts/check-games.sh --alttp ROM` (`items`, `dungeon`, `marker`, `pieces`, `writes`) with the states in `test-data/a-link-to-the-past/`; the harness's `alttp` commands and the Python references; `tools/alttp_save.py` makes test saves. ALTTP-14 (the sword across the real gap) is seen on the Duo only |
+| Status | Shipped in v1.0.0 (Nov 25, 2026); on the Duo since |
 
 What RetroDS does with this game. Each rule is a promise the profile keeps. Change a rule here first when the behaviour is meant to change, then the profile, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*. Drafts for the owner's review, all built; checked on the host, not yet on the Duo.
 
