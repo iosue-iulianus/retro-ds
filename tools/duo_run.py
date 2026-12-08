@@ -15,7 +15,8 @@ Duo, read where it is and never written.
 
 What a run does:
  1. stops unless a device is connected and RetroDS isn't the app in front;
- 2. notes the media volume, mutes it, and puts it back at the end;
+ 2. wakes the Duo if it's asleep (and puts it back to sleep at the end),
+    notes the media volume, mutes it, and puts it back at the end;
  3. notes every file of the owner's (RetroDS/states, RetroDS's settings,
     the saves beside the ROMs: name, size, time);
  4. pushes the script (and the state) into RetroDS/test-run/, with a
@@ -98,6 +99,23 @@ class Duo:
 
     def running(self):
         return self.sh("pidof " + PKG).strip() != ""
+
+    def asleep(self):
+        return "mWakefulness=Asleep" in self.sh("dumpsys power | grep mWakefulness=") or "mWakefulness=Dozing" in self.sh("dumpsys power | grep mWakefulness=")
+
+    def wake(self):
+        """screens on (RetroDS waits for its two displays): True if they are"""
+        self.sh("input keyevent KEYCODE_WAKEUP")
+        time.sleep(1.5)
+        self.sh("wm dismiss-keyguard")
+        return not self.asleep()
+
+    def sleep(self):
+        self.sh("input keyevent KEYCODE_SLEEP")
+
+    def battery(self):
+        m = re.search(r"level: (\d+)", self.sh("dumpsys battery"))
+        return int(m.group(1)) if m else 100
 
     def volume(self):
         m = re.search(r"volume is (\d+)", self.sh("cmd media_session volume --stream 3 --get"))
@@ -229,6 +247,11 @@ def main():
         die("no %s ROM under %s on the Duo" % (games.GAMES[tag][0], ROMS))
     base = os.path.splitext(os.path.basename(rom))[0]
 
+    if duo.battery() < 15:
+        die("the Duo's battery is under 15%: not running")
+    was_asleep = duo.asleep()
+    if was_asleep and not duo.wake():
+        die("the Duo is asleep and didn't wake (locked?)")
     vol = duo.volume()
     before = duo.fingerprint()
     report = ["duo-run %s %s on %s, %s" % (tag, a.state, duo.serial, time.strftime("%Y-%m-%d %H:%M:%S"))]
@@ -327,6 +350,11 @@ def main():
                 report.append(l)
         if "NOT MET" in log:
             ok = False
+        # a script's REPORT: the run's own bug reports (in the run's folder), for tools/replay.py
+        for z in duo.sh("ls -1 '%s/bug-reports' 2>/dev/null" % RUN).split("\n"):
+            z = z.strip()
+            if z.endswith(".zip") and duo.pull("%s/bug-reports/%s" % (RUN, z), os.path.join(out, z)):
+                report.append("bug report: %s (tools/replay.py plays it back here)" % os.path.join(out, z))
         report += frame_report(log)
         if a.host and windows:
             h = look.run(tag, a.state if not a.state.startswith("device:") else "fresh", script, out=os.path.join(out, "host"), settings=dict(s.split("=", 1) for s in a.set), save=a.save)
@@ -355,6 +383,9 @@ def main():
         if duo.running():
             duo.sh("am force-stop " + PKG)
         report.append("RetroDS is closed on the Duo" if not duo.running() else "RetroDS is STILL RUNNING on the Duo")
+        if was_asleep:
+            duo.sleep()
+            report.append("the Duo was asleep: woken for the run, asleep again")
         with open(os.path.join(out, "report.txt"), "w") as f:
             f.write("\n".join(report) + "\n")
         print("\n".join(report))
