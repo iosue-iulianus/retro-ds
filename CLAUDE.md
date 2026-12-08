@@ -249,10 +249,13 @@ not handoff files or checklists kept by hand.
 
 1. **Where a session starts:** `scripts/status.sh` (the main checkout
    against GitHub, every worktree with its branch and pull request, the
-   build on the Duo and the last one installed from here, the issues
-   labelled `next` and `device-check`, the latest release), then the
-   issue: `gh issue view N -R iosue-iulianus/retro-ds`. `next` marks the
-   owner's pick; `device-check` an issue waiting on the owner with the Duo.
+   build on the Duo and the last one installed from here, the project
+   board's RetroDS cards in Next, In progress, Waiting on Duo and In
+   review, `--all` for every product, the latest release), then the
+   issue: `gh issue view N -R iosue-iulianus/retro-ds`. The board
+   (GitHub project 1, "RetroDS + hakuX DS") is where the owner picks
+   work (**Next**) and where an issue waits on the owner with the Duo
+   (**Waiting on Duo**); there are no labels for either.
 2. **One issue, one session, one branch and worktree:**
    `scripts/issue-start.sh N [slug]` makes `<slug>-issue-N` from the
    latest `origin/retrods` (not tracking it) and its worktree
@@ -276,8 +279,8 @@ not handoff files or checklists kept by hand.
    --base retrods` with the template filled in and "Fixes #N" in the
    description (not in a commit message: that would close the issue the
    moment the commit reaches `retrods`). Comment on the issue with the
-   pull request's link. Waiting on the Duo: label the issue
-   `device-check`.
+   pull request's link. Waiting on the Duo: move its card to **Waiting
+   on Duo** on the board.
 6. **The merge needs the owner's own words for it** ("merge #N"); a
    general go-ahead isn't one. Afterwards: `git -C ../gba-ds worktree
    remove ../retrods-<slug>-issue-N` and delete the local branch.

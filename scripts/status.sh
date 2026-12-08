@@ -2,15 +2,19 @@
 # RetroDS's state now, read live (nothing here is written by hand; #44): the
 # main checkout against GitHub, every worktree with its branch and pull
 # request, the build on the Duo and the last one installed from here, the
-# issues labelled `next` and `device-check`, the latest release. Where a
-# session starts, with an issue. Run from any checkout of the repository.
-#   scripts/status.sh
+# project board's cards in Next, In progress, Waiting on Duo and In review
+# (RetroDS's, which include the workspace's; --all for every product), the
+# latest release. Where a session starts, with an issue. Run from any
+# checkout of the repository.
+#   scripts/status.sh [--all]
 set -uo pipefail
 repo_dir=$(dirname "$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)")
 ws=$(dirname "$repo_dir")
 gh_repo=iosue-iulianus/retro-ds
 ADB=${ADB:-/mnt/c/ProgramData/chocolatey/bin/adb.exe}
 git=(git -C "$repo_dir")
+board_owner=iosue-iulianus board_num=1 product=RetroDS
+[ "${1:-}" = --all ] && product=
 
 echo "== The main checkout (${repo_dir#$ws/}/)"
 timeout 30 "${git[@]}" fetch -q origin 2>/dev/null || echo "(fetch failed: comparing with the last fetched origin)"
@@ -57,14 +61,21 @@ else
 fi
 
 echo
-echo "== Issues"
-echo "next (the owner's pick):"
-n=$(gh issue list -R "$gh_repo" --label next --json number,title --jq '.[] | "  #\(.number) \(.title)"' 2>/dev/null)
-echo "${n:-  none}"
-echo "waiting on the owner with the Duo (device-check):"
-n=$(gh issue list -R "$gh_repo" --label device-check --json number,title --jq '.[] | "  #\(.number) \(.title)"' 2>/dev/null)
-echo "${n:-  none}"
-echo "open: $(gh issue list -R "$gh_repo" --state open --limit 300 --json number --jq length 2>/dev/null) (gh issue list -R $gh_repo)"
+echo "== The board (project $board_num, \"RetroDS + hakuX DS\"$( [ -n "$product" ] && echo ", $product cards; --all for every product"))"
+if items=$(timeout 30 gh project item-list "$board_num" --owner "$board_owner" --format json --limit 500 2>/dev/null); then
+  for col in Next "In progress" "Waiting on Duo" "In review"; do
+    echo "$col:"
+    n=$(echo "$items" | jq -r --arg col "$col" --arg prod "$product" '
+      .items[] | select(.status == $col and ($prod == "" or .product == $prod)) |
+      "  " + (if .content.type == "DraftIssue" then "draft"
+              else "\(.content.repository | split("/")[1]) #\(.content.number)" end)
+      + " " + .title + (if $prod == "" then " (\(.product // "no product"))" else "" end)')
+    echo "${n:-  none}"
+  done
+else
+  echo "(could not read the board: gh project item-list failed; it needs the project scope, gh auth refresh -s project)"
+fi
+echo "open issues: $(gh issue list -R "$gh_repo" --state open --limit 300 --json number --jq length 2>/dev/null || echo "?") (gh issue list -R $gh_repo)"
 
 echo
 echo "== Latest release"
