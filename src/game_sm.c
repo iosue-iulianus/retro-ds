@@ -30,6 +30,21 @@ static float natDownVX, natDownVY, natPrevX, natPrevY;
 static bool natTapOk; /* the finger came down on the shown map or page */
 static Uint64 natStepT, natPrevT;
 
+typedef struct { int32_t page; float vx, vy; uint8_t haveView, user; } NatView;
+void native_view_block(Blob* b) {
+	if (!nat) return;
+	NatView v = { natPage, natVX, natVY, natHaveView, natUser };
+	blob_section(b, "VWSM", &v, sizeof(v));
+}
+void native_view_restore(const uint8_t* d, uint32_t n) {
+	NatView v;
+	if (!nat || n != sizeof(v)) return;
+	memcpy(&v, d, sizeof(v));
+	natPage = v.page, natVX = v.vx, natVY = v.vy, natHaveView = v.haveView, natUser = v.user;
+	natVelX = natVelY = 0, natDrag = false;
+	natDirty = ~0;
+}
+
 void native_free(void) {
 	smmap_free(nat);
 	nat = NULL;

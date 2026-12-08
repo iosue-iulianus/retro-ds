@@ -60,6 +60,26 @@ static int injectFrames;   /* frames left of a button RetroDS presses for the ga
 static uint32_t injectKey;
 static int injectGap;      /* frames before the next press */
 static bool startHeld;
+typedef struct {
+	float z, ax, ay, pageX;
+	int32_t zoomI, userRoomX, userRoomY, phase, phaseFrames, page, injectFrames, injectGap;
+	uint32_t injectKey;
+	uint8_t viewSet, user, startHeld;
+} SotView;
+void sot_view_block(Blob* b) {
+	if (!sot) return;
+	SotView v = { z, ax, ay, pageX, zoomI, userRoomX, userRoomY, phase, phaseFrames, page, injectFrames, injectGap, injectKey, viewSet, user, startHeld };
+	blob_section(b, "VWSO", &v, sizeof(v));
+}
+void sot_view_restore(const uint8_t* d, uint32_t n) {
+	SotView v;
+	if (!sot || n != sizeof(v)) return;
+	memcpy(&v, d, sizeof(v));
+	z = v.z, ax = v.ax, ay = v.ay, pageX = v.pageX, zoomI = v.zoomI, userRoomX = v.userRoomX, userRoomY = v.userRoomY;
+	phase = v.phase, phaseFrames = v.phaseFrames, page = v.page, injectFrames = v.injectFrames, injectGap = v.injectGap, injectKey = v.injectKey;
+	viewSet = v.viewSet, user = v.user, startHeld = v.startHeld;
+	focus = false;
+}
 /* the game's menu widened (SOTN-7) */
 static uint32_t* widePx;
 static int wideW, wideH;

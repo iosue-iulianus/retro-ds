@@ -105,6 +105,7 @@ static float tapX, tapY;
 static float swipe[4];
 static int swipeStep = -1;
 static char pendingShot[160];
+static char pendingShotPng[160]; /* SHOT:file.png: both screens stacked, taken by the play loop (ui_script_shot_png) */
 static char pendingLoad[160]; /* LOAD:file in an input script (regression tests) */
 
 /* text typed on a keyboard (desktop: the SteamGridDB search; Android has
@@ -123,7 +124,8 @@ static int textDone; /* 1 Enter, -1 Escape */
 static bool (*scriptRead)(uint32_t addr, uint8_t* out, int n);
 static long scriptShift;      /* ticks the UNTILs so far have taken */
 static long untilSince = -1;  /* the tick the UNTIL being waited on began */
-void ui_script_reader(bool (*fn)(uint32_t addr, uint8_t* out, int n)) { scriptRead = fn; }
+static uint32_t (*scriptHash)(void);
+void ui_script_reader(bool (*fn)(uint32_t addr, uint8_t* out, int n), uint32_t (*hash)(void)) { scriptRead = fn, scriptHash = hash; }
 
 static void script_joy(const char* a);
 static void script_virtual_pad(void);
@@ -158,7 +160,7 @@ void ui_load_script(const char* path) {
 		s->tick = t;
 		s->btns = 0;
 		s->action[0] = 0;
-		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
+		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strcmp(what, "HASH") || !strcmp(what, "REPORT") || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
 		    !strncmp(what, "JOY", 3)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
@@ -182,10 +184,10 @@ bool ui_scripted(void) { return scriptLen > 0; }
 bool ui_script_quiet(void) {
 	static int on = -1;
 	if (on < 0) on = getenv("RETRODS_DRAW_SHOTS_ONLY") != NULL;
-	if (!on || !scriptLen || pendingShot[0] || swipeStep >= 0 || scriptTapUp >= 0) return false;
+	if (!on || !scriptLen || pendingShot[0] || pendingShotPng[0] || swipeStep >= 0 || scriptTapUp >= 0) return false;
 	for (int i = 0; i < scriptLen; ++i) {
 		const char* a = script[i].action;
-		if (!strcmp(a, "QUIT") || !strncmp(a, "PEEK:", 5) || !strncmp(a, "UNTIL:", 6)) continue;
+		if (!strcmp(a, "QUIT") || !strcmp(a, "HASH") || !strcmp(a, "REPORT") || !strncmp(a, "PEEK:", 5) || !strncmp(a, "UNTIL:", 6)) continue;
 		/* (a line already run: when it ran; one to come: when it's due
 		 * now, and while an UNTIL waits nothing after it is due yet) */
 		if (i >= scriptPos && untilSince >= 0) continue;
@@ -197,6 +199,21 @@ bool ui_script_quiet(void) {
 		}
 	}
 	return true;
+}
+
+static bool scriptReport;
+bool ui_script_report(void) {
+	bool r = scriptReport;
+	scriptReport = false;
+	return r;
+}
+
+const char* ui_script_shot_png(void) {
+	static char path[160];
+	if (!pendingShotPng[0]) return NULL;
+	snprintf(path, sizeof(path), "%s", pendingShotPng);
+	pendingShotPng[0] = 0;
+	return path;
 }
 
 const char* ui_script_load(void) {
@@ -286,7 +303,12 @@ static void run_script(void) {
 		}
 		s->ran = (long) ticks;
 		++scriptPos;
-		if (!strncmp(s->action, "PEEK:", 5)) {
+		if (!strcmp(s->action, "REPORT")) {
+			scriptReport = true; /* (a bug report of the last seconds, no note: the play loop makes it) */
+		} else if (!strcmp(s->action, "HASH")) {
+			/* (the game's picture as a number: a replay's end, tools/replay.py) */
+			fprintf(stderr, "script: picture hash %08x (tick %ld)\n", scriptHash ? scriptHash() : 0, (long) ticks);
+		} else if (!strncmp(s->action, "PEEK:", 5)) {
 			unsigned addr = 0;
 			int n = 1;
 			uint8_t b[32];
@@ -334,7 +356,11 @@ static void run_script(void) {
 				if (next != pqHead) pq[pqTail] = p, pqTail = next;
 			}
 		} else if (!strncmp(s->action, "SHOT:", 5)) {
-			snprintf(pendingShot, sizeof(pendingShot), "%s", s->action + 5);
+			/* .png: both screens' pictures stacked, as Take Screenshot's (on
+			 * Android each display's own: a window's .bmp has only one) */
+			size_t n = strlen(s->action);
+			if (n > 9 && !strcmp(s->action + n - 4, ".png")) snprintf(pendingShotPng, sizeof(pendingShotPng), "%s", s->action + 5);
+			else snprintf(pendingShot, sizeof(pendingShot), "%s", s->action + 5);
 		} else if (!strncmp(s->action, "LOAD:", 5)) {
 			snprintf(pendingLoad, sizeof(pendingLoad), "%s", s->action + 5);
 		} else if (!strncmp(s->action, "TEXT:", 5)) {

@@ -114,9 +114,15 @@ void ui_read_buttons(void);
 
 /* Input script for automated testing (see config_usage). */
 void ui_load_script(const char* path);
+/* a script's REPORT line ran: a bug report is wanted now (once) */
+bool ui_script_report(void);
+/* a script's SHOT:file.png due now (NULL: none): the play loop takes it
+ * with ui_screenshot_stacked once the screens are drawn */
+const char* ui_script_shot_png(void);
 /* how a script's UNTIL and PEEK lines read the game's memory (a play
- * session's; NULL: none): n bytes at a CPU address, false if it can't */
-void ui_script_reader(bool (*fn)(uint32_t addr, uint8_t* out, int n));
+ * session's; NULL: none): n bytes at a CPU address, false if it can't;
+ * and a HASH line the game's picture as a number */
+void ui_script_reader(bool (*fn)(uint32_t addr, uint8_t* out, int n), uint32_t (*hash)(void));
 /* Text typed on a keyboard (desktop; Android uses a dialog): on clears it
  * to initial and starts SDL's text input, the keys no longer acting as
  * buttons; typed is what's there so far; done is 1 after Enter, -1 after

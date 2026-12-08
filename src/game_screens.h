@@ -71,6 +71,16 @@ void alt_tick(void);
 void alt_step(void);
 void alt_sword_load(void);
 void alt_state_block(Blob* b);
+/* The second screen's own view (which page is up, the zoom, where the
+ * player dragged it to), small: into every state's block, but taken from
+ * one only when a bug report's replay starts from it (replay_start,
+ * tools/replay.py): a replay has to begin on the page the player was on. */
+void native_view_block(Blob* b);
+void native_view_restore(const uint8_t* d, uint32_t n);
+void alt_view_block(Blob* b);
+void alt_view_restore(const uint8_t* d, uint32_t n);
+void sot_view_block(Blob* b);
+void sot_view_restore(const uint8_t* d, uint32_t n);
 void alt_state_restore(const uint8_t* d, uint32_t n);
 void draw_alt(int s);
 void draw_alt_title(int s);

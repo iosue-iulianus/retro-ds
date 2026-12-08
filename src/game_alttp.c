@@ -343,6 +343,21 @@ static void alt_save_seen(void) {
 /* ALTTP-2 in save states: the file's seen record (section "ALTP": the
  * file, 4 bytes, then the record as its own file has it). Loading one adds
  * what it had seen to that file's record; nothing seen is taken away. */
+typedef struct { int32_t page, zoomI, floor, floorLink; float itemsUp, z, vx, vy; uint8_t user; } AltView;
+void alt_view_block(Blob* b) {
+	if (!alt) return;
+	AltView v = { altPage, altZoomI, altFloor, altFloorLink, altItemsUp, altZ, altVX, altVY, altUser };
+	blob_section(b, "VWAL", &v, sizeof(v));
+}
+void alt_view_restore(const uint8_t* d, uint32_t n) {
+	AltView v;
+	if (!alt || n != sizeof(v)) return;
+	memcpy(&v, d, sizeof(v));
+	altPage = v.page, altZoomI = v.zoomI, altFloor = v.floor, altFloorLink = v.floorLink;
+	altItemsUp = v.itemsUp, altZ = v.z, altVX = v.vx, altVY = v.vy, altUser = v.user;
+	altVelX = altVelY = 0, altHaveView = true;
+}
+
 void alt_state_block(Blob* b) {
 	if (!alt || !altFile) return;
 	size_t n = 0;

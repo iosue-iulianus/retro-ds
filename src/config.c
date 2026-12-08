@@ -260,6 +260,8 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("auto_load", autoLoad)
 	BOOL("quick_bar_pinned", barPinned)
 	BOOL("quick_bar_hint", barHint)
+	BOOL("test_run", testRun)
+	BOOL("replay_start", replayStart)
 	BOOL("show_all", showAll)
 	BOOL("left_stick_dpad", leftStickDpad)
 	STR("accent", accent)

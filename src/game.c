@@ -145,7 +145,45 @@ static struct {
 	void* st;
 	uint64_t frame;
 	bool have;
+	uint64_t turn;  /* the loop turn it was taken in (bugTurn) */
+	void* blob;     /* the second screen then (screen_blob), for the report's state */
+	size_t blobN;
 } bugSnap[BUG_SNAPS];
+/* What the player did, for a report that plays back in the app itself
+ * (tools/replay.py): by loop turn (one pass of the play loop: bugTurn), the
+ * buttons as pressed (before the second screens add presses of their own:
+ * a tap that presses the game's buttons is replayed as the tap) and every
+ * touch as the loop took it, on either screen. */
+#define BUG_TURNS 4096 /* loop turns kept (a power of two): over a minute */
+#define BUG_PTRS 4096  /* touch events kept (a power of two) */
+static uint64_t bugTurn, bugPtrN;
+static struct {
+	uint32_t btns;  /* the buttons down (bits by B_*) */
+	uint64_t frame; /* bugFrame as the turn began: the frame it starts */
+	bool menu;      /* RetroDS's menu was open */
+} bugTurns[BUG_TURNS];
+static struct {
+	uint64_t turn;
+	Pointer p;
+} bugPtrs[BUG_PTRS];
+static bool bugQuick;     /* a report asked for from outside (.capture "report"): made at the loop's top, no note */
+static char bugShot[1500]; /* the report's picture of both screens, due at the next draw */
+
+/* a loop turn begins: the buttons down in it */
+static void bug_turn(bool menu) {
+	++bugTurn;
+	uint32_t m = 0;
+	for (int i = 0; i < B_COUNT; ++i)
+		if (btnNow[i]) m |= 1u << i;
+	bugTurns[bugTurn & (BUG_TURNS - 1)].btns = m;
+	bugTurns[bugTurn & (BUG_TURNS - 1)].frame = bugFrame;
+	bugTurns[bugTurn & (BUG_TURNS - 1)].menu = menu;
+}
+static void bug_pointer(const Pointer* p) {
+	bugPtrs[bugPtrN & (BUG_PTRS - 1)].turn = bugTurn;
+	bugPtrs[bugPtrN & (BUG_PTRS - 1)].p = *p;
+	++bugPtrN;
+}
 uint64_t frameCount;
 static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each session) */
 
@@ -163,14 +201,20 @@ static void bug_reset(void) {
 }
 
 /* Between frames (the worker idle): a state a second for the bug log. */
+static void* screen_blob(size_t* n);
+static uint32_t fb_hash(void);
 static void bug_tick(uint32_t nextKeys) {
-	/* (the SNES's only: a PlayStation state is 11 MB, twelve of them too
-	 * much to keep for a report the app can't send now) */
-	if (!emu.core || emu.sys->id != SYS_SNES) return;
+	if (!emu.core) return;
+	/* (a PlayStation state is megabytes: two of them, ten seconds apart,
+	 * so a report goes back ten to twenty seconds; the SNES's twelve, a
+	 * second apart) */
+	const bool big = emu.sys->id != SYS_SNES;
+	const int snaps = big ? 2 : BUG_SNAPS;
+	const uint64_t every = big ? BUG_BACK : BUG_EVERY;
 	int oldest = 0;
 	uint64_t newest = 0;
 	bool any = false;
-	for (int i = 0; i < BUG_SNAPS; ++i) {
+	for (int i = 0; i < snaps; ++i) {
 		if (!bugSnap[i].have) {
 			oldest = i;
 			continue;
@@ -179,12 +223,22 @@ static void bug_tick(uint32_t nextKeys) {
 		any = true;
 		if (bugSnap[oldest].have && bugSnap[i].frame < bugSnap[oldest].frame) oldest = i;
 	}
-	if (any && bugFrame < newest + BUG_EVERY) return;
+	if (any && bugFrame < newest + every) return;
 	if (any && bugFrame == newest) return;
 	if (!bugSnap[oldest].st) bugSnap[oldest].st = malloc(emu_state_size(&emu));
 	if (!bugSnap[oldest].st) return;
+	Uint64 t0 = SDL_GetPerformanceCounter();
 	bugSnap[oldest].have = emu_state_save_live(&emu, nextKeys, bugSnap[oldest].st);
 	bugSnap[oldest].frame = bugFrame;
+	bugSnap[oldest].turn = bugTurn;
+	free(bugSnap[oldest].blob);
+	bugSnap[oldest].blob = screen_blob(&bugSnap[oldest].blobN);
+	if (big) {
+		/* (what the state costs the frame it's taken in: said the first few times) */
+		static int said;
+		if (said < 4) ++said, fprintf(stderr, "bug log: a %s state (%.1f MB) kept in %.1f ms\n", emu.sys->name, emu_state_size(&emu) / 1048576.0,
+		                              (double) (SDL_GetPerformanceCounter() - t0) * 1000.0 / SDL_GetPerformanceFrequency());
+	}
 }
 
 static void* ahead_worker(void* arg) {
@@ -3910,6 +3964,7 @@ static void* screen_blob(size_t* n) {
 	}
 	if (snapProf && mapShownIdx >= 0) blob_section(&b, "SNAP", snapShown, sizeof(snapShown));
 	alt_state_block(&b);
+	native_view_block(&b), alt_view_block(&b), sot_view_block(&b);
 	mw_state_block(&b);
 	yi_state_block(&b);
 	*n = b.n;
@@ -4008,6 +4063,12 @@ static void screen_restore_apply(void) {
 	if ((d = blob_find(b, n, "ALTP", &sz))) alt_state_restore(d, sz);
 	if ((d = blob_find(b, n, "SMWE", &sz))) mw_state_restore(d, sz);
 	if ((d = blob_find(b, n, "YIRB", &sz))) yi_state_restore(d, sz);
+	if (cfg->replayStart) {
+		/* (a bug report's replay: the page, zoom and place the player had) */
+		if ((d = blob_find(b, n, "VWSM", &sz))) native_view_restore(d, sz);
+		if ((d = blob_find(b, n, "VWAL", &sz))) alt_view_restore(d, sz);
+		if ((d = blob_find(b, n, "VWSO", &sz))) sot_view_restore(d, sz);
+	}
 	if (debug) fprintf(stderr, "load state: the second screen from it (%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
 	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "");
 }
@@ -4539,7 +4600,7 @@ static bool bug_report(char* out, size_t outSize) {
 	}
 	uint64_t from = bugSnap[pick].frame, to = bugFrame;
 
-	char dir[1100], stamp[32], base[300], name[4][340], tmp[4][1500], zip[1500];
+	char dir[1100], stamp[32], base[300], name[6][340], tmp[6][1500], zip[1500];
 	snprintf(dir, sizeof(dir), "%s/bug-reports", cfg->assetDir);
 	mkdirs(dir);
 	write_bug_readme(dir);
@@ -4556,7 +4617,9 @@ static bool bug_report(char* out, size_t outSize) {
 	snprintf(name[1], sizeof(name[1]), "%s-rewound.state", base);
 	snprintf(name[2], sizeof(name[2]), "%s-keys.txt", base);
 	snprintf(name[3], sizeof(name[3]), "%s-info.txt", base);
-	for (int i = 0; i < 4; ++i) snprintf(tmp[i], sizeof(tmp[i]), "%s/%s", dir, name[i]);
+	snprintf(name[4], sizeof(name[4]), "%s-replay.txt", base);
+	snprintf(name[5], sizeof(name[5]), "%s-screens.png", base);
+	for (int i = 0; i < 6; ++i) snprintf(tmp[i], sizeof(tmp[i]), "%s/%s", dir, name[i]);
 	snprintf(zip, sizeof(zip), "%s/%s.zip", dir, base);
 
 	/* the game now; then the state from back then, written the same way, and the game put back */
@@ -4564,7 +4627,9 @@ static bool bug_report(char* out, size_t outSize) {
 	size_t sz = emu_state_size(&emu);
 	void* cur = malloc(sz);
 	if (ok && cur && emu_state_save(&emu, cur)) {
-		ok = emu_state_load(&emu, bugSnap[pick].st) && emu_state_save_file(&emu, tmp[1]);
+		/* (with the second screen as it was then: a replay in the app starts from both) */
+		ok = emu_state_load(&emu, bugSnap[pick].st) &&
+		     emu_state_save_file_as(&emu, tmp[1], bugSnap[pick].blob, bugSnap[pick].blob ? bugSnap[pick].blobN : 0, STATE_FORMAT_OWN);
 		emu_state_load(&emu, cur);
 	} else {
 		ok = false;
@@ -4645,10 +4710,64 @@ static bool bug_report(char* out, size_t outSize) {
 	if (inf) fclose(inf);
 	free(info.s);
 
+	/* The replay file (tools/replay.py turns it into an input script for
+	 * the desktop app): from the rewound state's loop turn on, the buttons
+	 * as pressed and every touch by turn, the settings and screens they
+	 * were made with, the keys the game got (to compare) and a hash of the
+	 * game's picture now (the replay must end on the same one). */
+	{
+		Text r = { 0 };
+		const uint64_t S = bugSnap[pick].turn, E = bugTurn;
+		bool lost = E - S >= BUG_TURNS, menu = false;
+		text_add(&r, "# RetroDS replay 1\n");
+		text_add(&r, "game %s %s\n", emu.gameCode, gp.base);
+		text_add(&r, "version %s\n", version);
+		text_add(&r, "system %s\n", emu.sys->id == SYS_SNES ? "snes" : "psx");
+		text_add(&r, "state %s\n", name[1]);
+		if (nScreens == 2) text_add(&r, "screens %dx%d,%dx%d\n", screens[0].rect.w, screens[0].rect.h, screens[1].rect.w, screens[1].rect.h);
+		else text_add(&r, "screens %dx%d\n", screens[0].rect.w, screens[0].rect.h);
+		text_add(&r, "game_screen %d\n", game_screen());
+		text_add(&r, "frame_buffer %d\n", cfg->frameBuffer ? 1 : 0);
+		text_add(&r, "cheats %d\n", cheats_on(&cheats));
+		for (int i = 0; i < config_setting_count(); ++i) {
+			char lines[2][2][24];
+			int n = config_setting_lines(cfg, config_setting_at(i), lines);
+			for (int k = 0; k < n; ++k) text_add(&r, "set %s=%s\n", lines[k][0], lines[k][1]);
+		}
+		text_add(&r, "set screen_gap_mm=%d\n", cfg->screenGapMm);
+		uint32_t pb = ~0u;
+		unsigned pk = ~0u;
+		uint64_t np = bugPtrN > BUG_PTRS ? bugPtrN - BUG_PTRS : 0;
+		while (np < bugPtrN && bugPtrs[np & (BUG_PTRS - 1)].turn <= S) ++np;
+		if (bugPtrN > BUG_PTRS && np == bugPtrN - BUG_PTRS && bugPtrs[np & (BUG_PTRS - 1)].turn > S + 1) lost = true;
+		for (uint64_t t = S; t <= E && !lost; ++t) {
+			const uint32_t b = bugTurns[t & (BUG_TURNS - 1)].btns;
+			const uint64_t f = bugTurns[t & (BUG_TURNS - 1)].frame;
+			if (t > S && bugTurns[t & (BUG_TURNS - 1)].menu) menu = true;
+			/* (turn 0 is the state's: its touches were taken before it) */
+			for (; np < bugPtrN && bugPtrs[np & (BUG_PTRS - 1)].turn == t; ++np) {
+				const Pointer* q = &bugPtrs[np & (BUG_PTRS - 1)].p;
+				text_add(&r, "p %llu %d %d %d %d %.1f\n", (unsigned long long) (t - S), q->kind, q->screen, q->x, q->y, q->span);
+			}
+			if (b != pb) text_add(&r, "b %llu %x\n", (unsigned long long) (t - S), b), pb = b;
+			if (t < E && f < to && f >= from) {
+				unsigned k = bugKeys[f & (BUG_LOG - 1)];
+				if (k != pk) text_add(&r, "k %llu %x\n", (unsigned long long) (t - S), k), pk = k;
+			}
+		}
+		text_add(&r, "menu %d\n", menu ? 1 : 0);
+		if (lost) text_add(&r, "lost 1\n"); /* (the log didn't reach back to the state: too long in a menu, or too many touches) */
+		text_add(&r, "end %llu %08x\n", (unsigned long long) (E - S), fb_hash());
+		FILE* rf = r.s ? fopen(tmp[4], "wb") : NULL;
+		if (!rf || fwrite(r.s, 1, r.n, rf) != r.n) ok = false;
+		if (rf) fclose(rf);
+		free(r.s);
+	}
+
 	/* kept for bug_finish, which zips them with the player's note */
-	int nf = 4;
-	const char* names[4] = { name[0], name[1], name[2], name[3] };
-	const char* paths[4] = { tmp[0], tmp[1], tmp[2], tmp[3] };
+	int nf = 5;
+	const char* names[6] = { name[0], name[1], name[2], name[3], name[4], name[5] };
+	const char* paths[6] = { tmp[0], tmp[1], tmp[2], tmp[3], tmp[4], tmp[5] };
 	if (!ok) {
 		for (int i = 0; i < nf; ++i) remove(paths[i]);
 		fprintf(stderr, "bug report: %s failed\n", zip);
@@ -4658,6 +4777,8 @@ static bool bug_report(char* out, size_t outSize) {
 	bugPend.pending = true;
 	bugPend.nf = nf;
 	bugPend.back = to - from;
+	snprintf(bugPend.names[5], sizeof(bugPend.names[5]), "%s", names[5]);
+	snprintf(bugPend.paths[5], sizeof(bugPend.paths[5]), "%s", paths[5]);
 	for (int i = 0; i < nf; ++i) {
 		snprintf(bugPend.names[i], sizeof(bugPend.names[i]), "%s", names[i]);
 		snprintf(bugPend.paths[i], sizeof(bugPend.paths[i]), "%s", paths[i]);
@@ -4677,6 +4798,8 @@ static bool bug_finish(const char* note, char* out, size_t outSize) {
 	}
 	bugPend.pending = false;
 	bool ok = true;
+	/* (the picture of both screens, when one was taken: a quick report's) */
+	if (bugPend.nf == 5 && file_exists(bugPend.paths[5])) bugPend.nf = 6;
 	uint8_t* data[8] = { 0 };
 	size_t sizes[8] = { 0 };
 	const char* names[8];
@@ -6328,9 +6451,26 @@ static void remote_capture(void) {
 	} else if (!strncmp(what, "shot", 4)) {
 		fprintf(stderr, "remote capture: a screenshot\n");
 		shotPending = true;
+	} else if (!strncmp(what, "report", 6)) {
+		/* (scripts/duo-reports.sh --now: the last seconds as a bug report, no note) */
+		fprintf(stderr, "remote capture: a bug report\n");
+		bugQuick = true;
 	} else {
-		fprintf(stderr, "remote capture: %s? (clip or shot)\n", what);
+		fprintf(stderr, "remote capture: %s? (clip, shot or report)\n", what);
 	}
+}
+
+/* the game's picture as a number (FNV-1a over its pixels): a bug report's
+ * replay ends on it, and a script's HASH line prints it */
+static uint32_t fb_hash(void) {
+	uint32_t h = 2166136261u;
+	if (!emu.core || !emu.fb) return 0;
+	const uint8_t* p = (const uint8_t*) emu.fb;
+	for (size_t i = 0, n = (size_t) emu.w * emu.h * 4; i < n; ++i) {
+		if ((i & 3) == 3) continue; /* (the unused byte) */
+		h = (h ^ p[i]) * 16777619u;
+	}
+	return h;
 }
 
 /* a test script's UNTIL and PEEK lines (ui.c): the game's memory by CPU
@@ -6641,10 +6781,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	set_page(0);
 	slot_pick_newest();
 
-	ui_script_reader(script_read); /* (a test script's UNTIL and PEEK) */
+	ui_script_reader(script_read, fb_hash); /* (a test script's UNTIL, PEEK and HASH) */
 	if (cfg->loadState[0]) {
 		if (!state_load(cfg->loadState)) fprintf(stderr, "could not load %s\n", cfg->loadState);
 		cfg->loadState[0] = 0;
+		/* replay_start (tools/replay.py): the state is a bug report's, taken
+		 * with the frame buffer's next frame already run: the first turn
+		 * doesn't run one of its own, as the turn it was taken in didn't */
+		if (cfg->replayStart && cfg->frameBuffer) aheadReady = true;
 	} else if (patchHandoff[0] && file_exists(patchHandoff)) {
 		/* GEN-9: patches switched without upsetting the saves: on from that very moment */
 		stateNoCheck = true; /* (saved with the ROM before the change, on purpose) */
@@ -6832,15 +6976,33 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		ui_tick();
 		ui_read_buttons();
+		bug_turn(menuOpen);
+		if (ui_script_report()) bugQuick = true; /* (a test script's REPORT line) */
 		ui_set_pinch(((alt && altPage == 1 && altShown) || (sot && sot_map_shown())) && !menuOpen && nScreens == 2);
 		{
 			const char* ld = ui_script_load();
 			if (ld && !state_load(ld)) fprintf(stderr, "could not load %s\n", ld);
 		}
+		/* A bug report asked for from outside (.capture "report", a script's
+		 * REPORT): made here, where the core is the loop's, with no note;
+		 * its picture of both screens at this turn's draw, then it's zipped. */
+		if (bugShot[0]) {
+			/* (the draw that should have taken the picture didn't happen: saved without) */
+			char o[200];
+			bugShot[0] = 0;
+			bug_finish("", o, sizeof(o));
+		}
+		if (bugQuick && !menuOpen) {
+			char what[200];
+			bugQuick = false;
+			if (bug_report(what, sizeof(what))) snprintf(bugShot, sizeof(bugShot), "%s", bugPend.paths[5]);
+			else fprintf(stderr, "bug report: %s\n", what);
+		}
 
 		/* ---- pointer: any tap opens the menu; taps in the menu press buttons */
 		Pointer p;
 		while (ui_next_pointer(&p)) {
+			bug_pointer(&p);
 			if (p.kind == 1) hint_dismiss(); /* (any touch puts the hint away) */
 			if (p.kind >= 4) {
 				if (!menuOpen) map_touch(&p);
@@ -7796,6 +7958,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				shotPending = false;
 				take_screenshot();
 			}
+			if (bugShot[0]) {
+				char o[200];
+				ui_screenshot_stacked(bugShot);
+				bugShot[0] = 0;
+				if (bug_finish("", o, sizeof(o))) ui_osd("Bug report saved in bug-reports.");
+			}
 			if (clipPreview) {
 				/* (the clip's card picture: the screens as Save Clip was chosen, without the menu) */
 				clipPreview = false;
@@ -7821,6 +7989,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			 * for tests, whose frames are counted exactly) */
 			const bool keep = cfg->keepSound && audio && !ff && !rewinding && !noPace && !ui_scripted();
 			if (keep) keeper_arm(keys, audio, want.freq, targetQueued * 3, aheadInFlight ? 1 : 0);
+			{
+				/* a test script's SHOT:file.png: both screens as they are now */
+				const char* sp = ui_script_shot_png();
+				if (sp) fprintf(stderr, "script: shot %s %s (frame %llu)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED", (unsigned long long) frameCount);
+			}
 			ui_present();
 			if (keep) {
 				int kept = keeper_disarm();
@@ -7928,7 +8101,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	keeper_stop();
 	ahead_stop(); /* before anything else touches the core */
-	ui_script_reader(NULL);
+	ui_script_reader(NULL, NULL);
 	ui_on_background(NULL);
 	ui_on_foreground(NULL);
 	ui_sync_view(-1, 1);
