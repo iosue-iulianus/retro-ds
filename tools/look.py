@@ -227,7 +227,9 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
             f.write("%d %s\n" % (t, w))
     # (audio_auto: with no real sound device the queue "runs dry" by the
     # machine's timing, and its notice came up over one run in four)
-    cmd = [app or APP, "--save_dir=" + saves, "--quick_bar_hint=0", "--audio_auto=0", "--screen_gap_mm=%d" % GAP_MM, "--input-script=" + spath]
+    # (update_check: the game list asks GitHub for the latest release as it
+    # opens; a test doesn't go on the network unless its settings say so)
+    cmd = [app or APP, "--save_dir=" + saves, "--quick_bar_hint=0", "--audio_auto=0", "--update_check=0", "--screen_gap_mm=%d" % GAP_MM, "--input-script=" + spath]
     for k, v in (settings or {}).items():
         cmd.append("--%s=%s" % (k, v))
     if state == "list":

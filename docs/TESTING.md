@@ -169,7 +169,10 @@ the app with no game running, Settings > System on the game list (the log,
 the settings and the screens' picture: nothing to replay). Cases:
 `app-bug-report-pause-menu` (its report is replayed by the `report` check)
 and `app-bug-report-game-list` (`"state": "list"` starts the app at its
-game list).
+game list). Runs made by look, the suite and duo-run pass `--update_check=0`:
+the game list asks GitHub for the latest release as it opens, and on the
+Duo its notice took a script's presses (`app-update-test-build`, the check
+`updver`, tests the updater itself against `tools/update_mock.py`).
 
 Results that depend on where they were measured are tagged **host** or
 **device**.

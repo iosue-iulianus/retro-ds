@@ -266,7 +266,8 @@ def main():
             f.write("".join("%d %s\n" % (t, w) for t, w in dev_lines))
         duo.push(spath, RUN + "/script.txt")
         args = ["--state-dir=%s/states" % RUN, "--save_dir=%s/saves" % RUN, "--asset_dir=" + RUN, "--input-script=%s/script.txt" % RUN,
-                "--quick_bar_hint=0", "--auto_load=0", "--audio_auto=0"]   # (a picture's stall dries the sound queue: its notice kept out of the next pictures)
+                "--quick_bar_hint=0", "--auto_load=0", "--audio_auto=0",   # (a picture's stall dries the sound queue: its notice kept out of the next pictures)
+                "--update_check=0"]   # (the game list's update notice would take the script's presses: a test build was offered its own release, and a script started the download)
         for s in a.set:
             args.append("--" + s)
         if a.state.startswith("device:"):

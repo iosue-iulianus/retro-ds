@@ -171,6 +171,12 @@
      "info": "Made from the game list.*== Note from the player\\nthe list scrolls slowly\\n.*== Settings\\n.*scale = "
     }
    ]
+  },
+  {
+   "id": "app-update-test-build",
+   "rules": [],
+   "check": "updver",
+   "expect": "The updater, asked by a test build (VERSION 1.2.0-ff6) at its game list: the latest release 1.2.0 isn't newer (the build was made from it and holds more), 1.2.1 is. tools/update_mock.py stands in for GitHub."
   }
  ]
 }

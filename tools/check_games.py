@@ -56,6 +56,8 @@ Super Mario World:
              the reserve box
 RetroAchievements (src/ra_game.c; any of the SNES ROMs, and --sotn: the
 PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
+  updver     the updater against tools/update_mock.py: a test build (a
+             -suffix in VERSION) isn't offered the release it was made from
   rahash     each game's hash as this script works it out on its own:
              rcheevos' (rhash): MD5 of the ROM without a copier header; of a
              disc's boot program's name and the program (rc_hash_psx)
@@ -140,6 +142,7 @@ import re
 import zlib
 import shutil
 import subprocess
+import time
 import sys
 import tempfile
 
@@ -1359,6 +1362,47 @@ def ff6_fresh(rom, data, out):
         ", with the sanitizers" if asan else "", "; " + san.group(1) if san else "" if r.returncode == 0 else "; exit %d" % r.returncode))
 
 
+def update_version(rom, data, out):
+    """the updater and a test build (VERSION with a -suffix, as 1.2.0-ff6):
+    the app at its game list, asking tools/update_mock.py for the latest
+    release. A release with the build's own numbers isn't newer (it was
+    offered on the Duo each time the list opened); one with higher numbers
+    is. For a release build the first is true anyway."""
+    import socket
+    import zipfile
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    own = open(os.path.join(REPO, "VERSION")).read().strip()
+    base = own.split("-")[0]
+    nums = [int(x) for x in base.split(".")]
+    higher = ".".join(str(n) for n in nums[:-1] + [nums[-1] + 1])
+    os.makedirs(out, exist_ok=True)
+    z = os.path.join(out, "release.zip")
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("readme.txt", "a stand-in release")
+    for ver, want in ((base, False), (higher, True)):
+        with socket.socket() as sk:
+            sk.bind(("127.0.0.1", 0))
+            port = sk.getsockname()[1]
+        srv = subprocess.Popen([sys.executable, os.path.join(REPO, "tools", "update_mock.py"), "--zip", z, "--version", ver, "--port", str(port)],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            for _ in range(50):
+                try:
+                    socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            r = look.run("smw", "list", "400 SHOT:list", out=os.path.join(out, "v" + ver), paced=True,
+                         settings={"update_check": 1, "update_url": "http://127.0.0.1:%d/repos/iosue-iulianus/retro-ds/releases/latest" % port})
+        finally:
+            srv.terminate()
+        m = re.search(r"update: latest release v%s \(this is %s\)(.*)" % (re.escape(ver), re.escape(own)), r["log"])
+        newer = bool(m and ": newer" in m.group(1))
+        report("updver", m is not None and newer == want, "this is %s, the latest release v%s: %s%s" % (
+            own, ver, "no answer from the updater in the log" if not m else "newer" if newer else "not newer", "" if m and newer == want else " (wanted %s)" % ("newer" if want else "not newer")))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -1367,7 +1411,7 @@ CHECKS = {
     "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
     "smwends": ("smw", smw_ends), "smwpaths": ("smw", smw_paths),
     "rahash": ("ra", ra_hash), "ramap": ("smw", ra_map_smw), "raunlock": ("smw", ra_unlock_smw),
-    "raset": ("ra", ra_set),
+    "raset": ("ra", ra_set), "updver": ("smw", update_version),
     "yisave": ("yi", yi_save), "yistate": ("yi", yi_state_check), "yicheats": ("yi", yi_cheats),
     "yiwindow": ("yi", yi_window), "yikey": ("yi", yi_key), "yiwalk": ("yi", yi_walk),
     "yitabs": ("yi", yi_tabs), "yiitems": ("yi", yi_items), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
