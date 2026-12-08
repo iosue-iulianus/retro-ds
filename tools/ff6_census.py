@@ -5,7 +5,7 @@ by seeded random taps and pad presses (`ff6 soak`) with the detectors on,
 so what a person who knows the game would have to look for is listed by
 the game itself.
 
-    ff6_census.py state ROM [--data DIR]
+    ff6_census.py state ROM [--data DIR] [--active]
         makes the state every formation starts from: a strong party
         (level 99, 9999 HP, every spell, an esper) on a map with random
         battles, through the game's own Continue (as tools/ff6_cases.py's):
@@ -17,8 +17,8 @@ the game itself.
         cover's episodes recorded (`ff6 episodes`) and the game's own text
         compared with RetroDS's every frame. DIR/results.json holds what
         happened; DIR/logs/ each run's output; DIR/pics/ each episode's
-        picture. --active: Config's battle mode Active (written to the
-        battle's copy as it starts; default Wait, as the save has it)
+        picture. --active: Config's battle mode Active (the state
+        census-walk-active, made by `state ROM --active`; default Wait)
 
     ff6_census.py report DIR [--md]
         what the runs say: formations that didn't start or killed the
@@ -119,16 +119,18 @@ def run(cmd, env=None, timeout=900):
     return subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, **(env or {})), timeout=timeout)
 
 
-def make_state(rom, data):
-    """the census's starting state: the party's save through Continue"""
+def make_state(rom, data, active=False):
+    """the census's starting state: the party's save through Continue
+    (active: Config's battle mode Active, the state census-walk-active)"""
     o = "/tmp/ff6-census-state"
     os.makedirs(o, exist_ok=True)
     base = os.path.join(data, F.GAME, F.BASE[0])
     srm = os.path.join(o, "census.srm")
-    r = run([sys.executable, os.path.join(HERE, "ff6_save.py"), base, srm, "slot=%d" % F.BASE[1], "chars=%s:%d" % (base, F.BASE[2])] + PARTY)
+    party = [p.replace("config=window,wait,gauge", "config=window,active,gauge") for p in PARTY] if active else PARTY
+    r = run([sys.executable, os.path.join(HERE, "ff6_save.py"), base, srm, "slot=%d" % F.BASE[1], "chars=%s:%d" % (base, F.BASE[2])] + party)
     if r.returncode:
         sys.exit("the save: " + (r.stdout + r.stderr).strip())
-    path = os.path.join(data, F.GAME, STATE + ".state")
+    path = os.path.join(data, F.GAME, STATE + ("-active" if active else "") + ".state")
     if os.path.exists(path):
         os.chmod(path, 0o644)
     script = os.path.join(o, "make.txt")
@@ -204,8 +206,6 @@ def one(f, a, d, worker):
     if not os.path.exists(state):
         state = os.path.join(a.data, F.GAME, a.state + ".state")
     lines = ["load " + state, "wait 5", "ff6 episodes f%03X" % f, "ff6 fight 0x%X front" % f]
-    if a.active:
-        lines += ["poke 7E3A8E 1 00"]   # (hook for the battle's own copy of Wait / Active: see active_poke)
     lines += ["ff6 soak %d %d" % (a.frames, a.seed + f), "ff6 part", "peek 7E2EB5 2", "peek 7E2ED5 2", "peek 7E2EF5 2", "peek 7E2F15 2"]
     script = os.path.join(o, "f%03X.txt" % f)
     with open(script, "w") as fh:
@@ -454,9 +454,11 @@ def main():
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
     if a.what == "state":
-        return make_state(os.path.abspath(a.args[0]), a.data)
+        return make_state(os.path.abspath(a.args[0]), a.data, a.active)
     if a.what == "formations":
         a.rom = os.path.abspath(a.args[0])
+        if a.active and a.state == STATE:
+            a.state = STATE + "-active"
         return formations(a)
     if a.what == "scripts":
         return scripts(a)
