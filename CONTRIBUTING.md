@@ -17,7 +17,7 @@ Then show it, the more the better:
 - **A screenshot**: **Take screenshot** in the same menu saves both screens to `Pictures/RetroDS`.
 - **RetroDS's log**: `RetroDS/retrods.log` says what the app was doing (it names your games' files, nothing else about you). RetroDS starts a new one each time it opens, so copy it before opening the app again.
 
-A built-in bug report that records the last seconds of play so the problem can be replayed exactly is coming back to the menu in the next release.
+A built-in bug report that records the last seconds of play so the problem can be replayed exactly is coming to the menu in the next release.
 
 **Never attach games, BIOS files or anything copyrighted.**
 
