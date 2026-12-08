@@ -118,7 +118,7 @@ Any other SNES or PlayStation game plays on one screen with its logo on the othe
 
 **Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > App Appearance and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device and is only sent to SteamGridDB.
 
-Tap the game screen, or press Back or L3, for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2), fast forward (R2) and patches applied as the game loads (IPS, UPS, BPS, xdelta).
+Tap the game screen, or press Back or L3, for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2) and fast forward (R2).
 
 # Move your saves to real hardware
 
@@ -133,7 +133,7 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 | Super Nintendo | `ROMs/snes/<game>.srm` (battery SRAM) | your SNES via FXPak or EverDrive | RetroArch, MiSTer, Snes9x |
 | PlayStation | `ROMs/psx/<game>.srm` (raw card image: rename it to `.mcd`) | your PSX via MemCard PRO | RetroArch, MiSTer, DuckStation |
 
-**Coming soon: plug in the SD card.**
+**Planned: plug in the SD card.**
 
 1. Plug in the SD card from your EverDrive, FXPak, MemCard PRO or PSxMemCard.
 2. RetroDS recognizes the device and backs up every save on the card first.
@@ -180,14 +180,18 @@ Android (arm64) and the Linux desktop, which is used for development and testing
 ```sh
 scripts/setup-host.sh      # SDL2, bsnes and SwanStation, the app and the test harness
 make && make tools         # build/host/retrods, build/host/retrods-harness
-scripts/check-games.sh --alttp ZELDA.sfc --sm METROID.smc --smw SMW.sfc --yi YI.sfc   # the second screens' checks
+scripts/check-games.sh      # every game's cases (finds your ROMs beside the repo; docs/TESTING.md)
 ```
 
-The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)). The harness (`tools/retrods-harness.c`) drives the cores from a script: button presses, states, memory, pictures. [`CLAUDE.md`](CLAUDE.md) has the development notes.
+The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)). The harness (`tools/retrods-harness.c`) drives the cores from a script: button presses, states, memory, pictures. [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to help, [`docs/TESTING.md`](docs/TESTING.md) how changes are tested, and [`CLAUDE.md`](CLAUDE.md) has the development notes.
 
 # Origins
 
 RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to explore what could be done with other systems. Once the Super Nintendo was running, it was clear that other systems were within easy reach, and RetroDS became its own project.
+
+## Contributing
+
+Bug reports, game requests and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how: the in-app bug report, what makes a game a good fit, building, the rules every second screen follows, testing, and what a pull request needs. Start with [Philosophy](wiki/Philosophy.md): it explains why the second screens look and work the way they do.
 
 ## Credits
 
