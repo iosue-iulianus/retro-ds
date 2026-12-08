@@ -123,6 +123,53 @@
      "replay": true
     }
    ]
+  },
+  {
+   "id": "app-bug-report-game-list",
+   "rules": [],
+   "expect": "The game list's Settings > System has Submit a bug report above Reset settings and Delete per-game settings. Chosen: the row's text asks for what went wrong; 'the list scrolls slowly' typed and Enter: 'Bug report saved in bug-reports' in its place. The report is the app's: the info (made from the game list, the note, the device, every setting, the log's end) and the picture of both screens; no state, no keys.",
+   "state": "list",
+   "golden": [],
+   "script": [
+    "60 START",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+10 SHOT:row",
+    "+2 A",
+    "+4 -",
+    "+10 SHOT:typing",
+    "+2 TEXT:the_list_scrolls_slowly",
+    "+10 SHOT:saved"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the report saved",
+     "match": "^bug report: \\S+RetroDS-\\S+\\.zip saved \\(the app, no game running, with the screens' picture, with a note\\)"
+    },
+    {
+     "type": "report",
+     "what": "the report's files and its note",
+     "files": [
+      "-info.txt",
+      "-screens.png"
+     ],
+     "info": "Made from the game list.*== Note from the player\\nthe list scrolls slowly\\n.*== Settings\\n.*scale = "
+    }
+   ]
   }
  ]
 }

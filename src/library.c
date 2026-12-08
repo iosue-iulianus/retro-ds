@@ -2186,7 +2186,7 @@ static int updatesSel;
 #define SETTINGS_MAX 8
 static int nRows = 1; /* rows shown (Back is row nRows) */
 /* (Hotkeys shares Map Buttons' line: the right half of it, under one text) */
-enum { ROW_MAP, ROW_HOTKEYS, ROW_UPDATES, ROW_FOLDERS, ROW_RA, ROW_ESDE, ROW_PERF, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE };
+enum { ROW_MAP, ROW_HOTKEYS, ROW_UPDATES, ROW_FOLDERS, ROW_RA, ROW_ESDE, ROW_PERF, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE, ROW_BUG };
 static int rowKind[SETTINGS_MAX];
 
 /* System's top row: the interface's language, stepped on each press (the setting is the one in config.c's table) */
@@ -2223,6 +2223,7 @@ static void settings_rows(const Config* cfg) {
 		/* one display (a phone, a Surface Duo): hold the window portrait or landscape (issue #60) */
 		if (android[i] == ROW_RA && android_one_display()) rowKind[nRows++] = ROW_ROTATION;
 	}
+	rowKind[nRows++] = ROW_BUG; /* (Submit a bug report: near the bottom, above Reset | Delete) */
 	rowKind[nRows++] = ROW_RESET;
 	rowKind[nRows++] = ROW_DELCFG;
 #else
@@ -2233,6 +2234,7 @@ static void settings_rows(const Config* cfg) {
 #endif
 	rowKind[nRows++] = ROW_STATES; /* (save states shared with RetroArch: issue #39) */
 	rowKind[nRows++] = ROW_STATES_DIR;
+	rowKind[nRows++] = ROW_BUG;
 	rowKind[nRows++] = ROW_RESET;
 	rowKind[nRows++] = ROW_DELCFG;
 #endif
@@ -2253,6 +2255,66 @@ static const char* update_blurb(void) {
 	static char blurb[160];
 	snprintf(blurb, sizeof(blurb), tr("This is v%s. Look for a new version, and download and install it."), RETRODS_VERSION);
 	return blurb;
+}
+
+/* ---- Submit a bug report, on Settings > System (the owner, Dec 8, 2026):
+ * a report of the app, since no game is running here: the log, the
+ * settings, the screens' picture and a note (game.c's game_app_report). The
+ * picture is taken with the frame after the row is chosen, then the note is
+ * typed: in Android's text box, or (other systems, and a test's script)
+ * typed here and ended with Enter; Esc, or the box's Cancel: no report. */
+#define TEXT_BUG 3 /* (android_text_dialog's id) */
+static int appBug;           /* 0 no; 1 chosen, the picture due; 2 the note being typed here; 3 in Android's box */
+static char appBugShot[1500];
+static int settingsMsgRow; /* (the row settingsMsg is about: defined with each system's panel below) */
+static const char* app_bug_blurb(void) {
+	return N_("The log, your settings and a picture of these screens, with a note from you, saved in bug-reports. "
+	          "A problem in a game is best reported from that game's menu (System).");
+}
+/* what the row's text says while the note is typed here */
+static const char* app_bug_typing(void) {
+	static char line[420];
+	snprintf(line, sizeof(line), "%s %s_", tr("Type what went wrong, then Enter (Esc: no report):"), ui_text_typed());
+	return line;
+}
+/* once the screens are drawn, before they're shown */
+static void app_bug_frame(const Config* cfg) {
+	if (appBug != 1) return;
+	game_app_report_shot(cfg, appBugShot, sizeof(appBugShot));
+	if (!ui_screenshot_stacked(appBugShot)) appBugShot[0] = 0;
+#ifdef __ANDROID__
+	if (!ui_scripted() && android_text_dialog(TEXT_BUG, tr("Submit a bug report"), tr("What went wrong? A few words help; you can leave it empty."), tr("Note"), "", false)) {
+		appBug = 3;
+		return;
+	}
+#endif
+	ui_text_entry(true, "");
+	appBug = 2;
+}
+/* each turn: true while the note is being typed (the panel takes nothing else meanwhile) */
+static bool app_bug_poll(const Config* cfg) {
+	if (appBug < 2) return appBug == 1;
+	char note[256] = "";
+	int st = 0;
+	if (appBug == 3) {
+#ifdef __ANDROID__
+		st = android_take_text(TEXT_BUG, note, sizeof(note));
+#endif
+	} else if ((st = ui_text_done()) != 0) {
+		snprintf(note, sizeof(note), "%s", ui_text_typed());
+		ui_text_entry(false, NULL);
+	}
+	if (!st) return true;
+	appBug = 0;
+	if (st > 0) {
+		char out[200];
+		bool ok = game_app_report(cfg, note, appBugShot, out, sizeof(out));
+		snprintf(settingsMsg, sizeof(settingsMsg), "%s", ok ? tr("Bug report saved in bug-reports") : out);
+	} else {
+		if (appBugShot[0]) remove(appBugShot);
+		snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("No report was made."));
+	}
+	return false;
 }
 
 static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon);
@@ -2391,7 +2453,7 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 		label_fit(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, b.w - px * 4, b.h, i ? tr("Back") : tr(help_switch_label(cfg)));
 	}
 	/* (General: where to report a problem, beside Back as the settings pages' notes; the owner, Dec 7, 2026) */
-	if (!helpTab) set_notes(scr, p, help_button(scr, 1), tr(N_("Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues")), C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
+	if (!helpTab) set_notes(scr, p, help_button(scr, 1), tr(N_("Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues")), C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
 }
 
 /* The panel, its buttons (labels[i] on row i; sel == nRows is Back). */
@@ -2982,6 +3044,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		          : k == ROW_ROTATION ? (android_rotation_get() == 1 ? N_("Rotation: Portrait"): android_rotation_get() == 2 ? N_("Rotation: Landscape"): N_("Rotation: Automatic"))
 		          : k == ROW_RESET   ? (confirmRow == i ? N_("Reset all settings?"): N_("Reset settings to defaults"))
 		          : k == ROW_DELCFG  ? (confirmRow == i ? N_("Delete per-game settings?"): N_("Delete per-game settings"))
+		          : k == ROW_BUG     ? N_("Submit a bug report")
 		                             : N_("Updates");
 	}
 	draw_settings_frame(scr, &g, sel, labels);
@@ -3000,6 +3063,9 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	case ROW_RESET:
 	case ROW_DELCFG:
 		text = NULL; /* (the label says it; asks again before doing it) */
+		break;
+	case ROW_BUG:
+		text = appBug == 2 ? app_bug_typing() : app_bug_blurb();
 		break;
 	case ROW_ROTATION:
 		text = android_rotation_get() == 1 ? N_("Held upright: the two screens one above the other. Either way up."): android_rotation_get() == 2 ? N_("Held on its side: the two screens side by side. Either way round."): N_("Follows how you hold the phone, and Android's own rotation lock.");
@@ -3045,6 +3111,9 @@ static void settings_activate(Config* cfg, int row) {
 	}
 	confirmRow = -1;
 	switch (rowKind[row]) {
+	case ROW_BUG:
+		appBug = 1; /* (the picture with the next frame, then the note) */
+		return;
 	case ROW_LANGUAGE:
 		if (config_setting_step(cfg, lang_setting(), 1)) setting_changed(cfg, lang_setting());
 		return;
@@ -3419,6 +3488,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		          : rowKind[i] == ROW_STATES ? (shared ? N_("Save states: Shared with RetroArch"): N_("Save states: RetroDS's own"))
 		          : rowKind[i] == ROW_STATES_DIR ? "RetroArch's state folder"
 		          : rowKind[i] == ROW_PERF   ? (cfg->perfMax ? N_("Performance: Set to max"): N_("Performance: Let the system decide"))
+		          : rowKind[i] == ROW_BUG    ? N_("Submit a bug report")
 		                                     : N_("Updates");
 	}
 	draw_settings_frame(scr, &g, sel, labels);
@@ -3426,6 +3496,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	int i = sel;
 	const char* text = rowKind[i] == ROW_LANGUAGE ? N_("Automatic follows the system. Text that isn't translated yet stays in English.")
 	                   : rowKind[i] == ROW_RESET || rowKind[i] == ROW_DELCFG ? NULL
+	                   : rowKind[i] == ROW_BUG ? (appBug == 2 ? app_bug_typing() : app_bug_blurb())
 	                   : rowKind[i] == ROW_STATES ? statesText
 	                   : rowKind[i] == ROW_STATES_DIR ? statesDirText
 	                   : rowKind[i] == ROW_PERF
@@ -3450,6 +3521,7 @@ static void settings_activate(Config* cfg, int row) {
 	if (rowKind[row] == ROW_LANGUAGE) {
 		if (config_setting_step(cfg, lang_setting(), 1)) setting_changed(cfg, lang_setting());
 	} else if (rowKind[row] == ROW_UPDATES) updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
+	else if (rowKind[row] == ROW_BUG) appBug = 1; /* (the picture with the next frame, then the note) */
 	else if (rowKind[row] == ROW_STATES) states_switch(cfg);
 	else if (rowKind[row] == ROW_STATES_DIR) states_dir_pick(cfg);
 	else if (rowKind[row] == ROW_PERF) {
@@ -4001,9 +4073,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				scroll = 0;
 				snprintf(settingsMsg, sizeof(settingsMsg), trn("%d game found.", "%d games found.", nGames), nGames);
 			}
+			/* (a bug report's note being typed: nothing else is taken meanwhile) */
+			bool typing = app_bug_poll(cfg);
 			/* rows sharing a slot (Save States | RetroArch's State Folder, Reset | Delete): Left / Right
 			 * between them, Up / Down to the slot above or below (Back's is the last) */
-			{
+			if (!typing) {
 				int sl = row_slot(settingsSel), nSl = row_slot(nRows) + 1;
 				if (settingsSel < nRows && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
 					int other = row_second(settingsSel) ? settingsSel - 1 : (settingsSel + 1 < nRows && row_second(settingsSel + 1) ? settingsSel + 1 : settingsSel);
@@ -4017,14 +4091,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					settingsSel = pick;
 				}
 			}
-			if (btn_pressed(B_A) || btn_pressed(B_START)) {
+			if (!typing && (btn_pressed(B_A) || btn_pressed(B_START))) {
 				if (settingsSel < nRows) settings_activate(cfg, settingsSel);
 				else setPage = SP_HOME, setSel = SP_SYSTEM;
 			}
-			if (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME)) setPage = SP_HOME, setSel = SP_SYSTEM;
+			if (!typing && (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME))) setPage = SP_HOME, setSel = SP_SYSTEM;
 			Pointer p;
 			while (ui_next_pointer(&p)) {
-				if (p.screen != ls || p.kind != 1) continue;
+				if (typing || p.screen != ls || p.kind != 1) continue;
 				SettingsGeom sg = settings_geom(ls);
 				SDL_Point pt = { p.x, p.y };
 				int hit = -1;
@@ -4039,6 +4113,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			if (settingsOpen) draw_settings(cfg, ls, settingsSel);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			app_bug_frame(cfg); /* (a bug report's picture: the screens as just drawn) */
 			ui_present();
 			SDL_Delay(15);
 			continue;

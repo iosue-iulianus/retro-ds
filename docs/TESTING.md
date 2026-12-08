@@ -162,7 +162,14 @@ displays' timing, 120 Hz, the sound, the heat. Those are the Duo runs.
 See "The device loop" in `CLAUDE.md`: `scripts/duo-run.sh` runs a script
 inside the app on the Duo and pulls its pictures and frame times,
 `scripts/duo-reports.sh` pulls bug reports, and `tools/replay.py` turns one
-into a script and a case for the PC.
+into a script and a case for the PC. A player makes one with Submit a bug
+report: the last row of the pause menu's System page (the ten seconds
+before the menu opened; what's pressed in the menu isn't in it), or, for
+the app with no game running, Settings > System on the game list (the log,
+the settings and the screens' picture: nothing to replay). Cases:
+`app-bug-report-pause-menu` (its report is replayed by the `report` check)
+and `app-bug-report-game-list` (`"state": "list"` starts the app at its
+game list).
 
 Results that depend on where they were measured are tagged **host** or
 **device**.

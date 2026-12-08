@@ -4292,6 +4292,11 @@ static const char bugReadme[] =
 	"view's last 10 seconds (GAME-DATE-tall.txt) and the copies themselves\n"
 	"(GAME-DATE-copy0.state, -copy1.state).\n"
 	"\n"
+	"A report made on the game list (Settings > System) is named\n"
+	"RetroDS-DATE.zip: it is about the app, not a game, and holds the info\n"
+	"file (your note, device, settings, the end of the log) and a picture of\n"
+	"the screens.\n"
+	"\n"
 	"With these, the problem can be played back exactly as it happened.\n"
 	"Your game itself (the ROM) is not in the report, and lines of the log\n"
 	"that mention passwords or tokens are left out.\n"
@@ -4476,10 +4481,9 @@ static void log_path(char* out, size_t size) {
 
 /* The report's -info.txt: the device and system, RetroDS's settings, the
  * game and the end of the log (without lines about passwords or tokens). */
-static void bug_info(Text* t, const char* date, uint64_t back) {
-#ifdef RETRODS_VERSION
-	text_add(t, "RetroDS %s bug report, %s\n\n", RETRODS_VERSION, date);
-#endif
+/* a report's info, the parts every report has: the device and system (in
+ * a game: which screen has it) ... */
+static void info_device(Text* t, bool inGame) {
 	text_add(t, "== Device\n");
 	char line[256];
 #ifdef __ANDROID__
@@ -4510,10 +4514,39 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	         SDL_GetCurrentAudioDriver() ? SDL_GetCurrentAudioDriver() : "?");
 	for (int i = 0; i < nScreens; ++i) {
 		text_add(t, "Screen %d: %dx%d%s%s\n", i, screens[i].rect.w, screens[i].rect.h, i == ui_touch_screen() ? ", touch" : "",
-		         i == game_screen() ? ", game" : "");
+		         inGame && i == game_screen() ? ", game" : "");
 	}
 	int pct = battery_percent();
 	if (pct >= 0) text_add(t, "Battery: %d%%\n", pct);
+
+}
+
+/* ... and the end of the log (without lines about passwords or tokens) */
+static void info_log(Text* t) {
+	char line[256];
+	char lp[1024];
+	log_path(lp, sizeof(lp));
+	text_add(t, "\n== The end of the log%s%s\n", lp[0] ? ", " : " (not found)", lp);
+	fflush(stderr);
+	FILE* lf = lp[0] ? fopen(lp, "rb") : NULL;
+	if (!lf) return;
+	fseek(lf, 0, SEEK_END);
+	long n = ftell(lf), keep = 48 * 1024;
+	fseek(lf, n > keep ? n - keep : 0, SEEK_SET);
+	if (n > keep && !fgets(line, sizeof(line), lf)) line[0] = 0; /* (from the next whole line) */
+	char big[1024];
+	while (fgets(big, sizeof(big), lf)) {
+		if (strstr(big, "password") || strstr(big, "token")) continue;
+		text_add(t, "%s", big);
+	}
+	fclose(lf);
+}
+
+static void bug_info(Text* t, const char* date, uint64_t back) {
+#ifdef RETRODS_VERSION
+	text_add(t, "RetroDS %s bug report, %s\n\n", RETRODS_VERSION, date);
+#endif
+	info_device(t, true);
 
 	text_add(t, "\n== Game\n");
 	const MapProfile* prof = profile_find(subCode);
@@ -4557,22 +4590,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	text_add(t, "save_on_quit %d, auto_load %d, quick_bar_pinned %d\n", cfg->autoSave, cfg->autoLoad, cfg->barPinned);
 	text_add(t, "buttons (this game): %s%s\n", fb_describe(), fbSet ? "" : " (the default)");
 
-	char lp[1024];
-	log_path(lp, sizeof(lp));
-	text_add(t, "\n== The end of the log%s%s\n", lp[0] ? ", " : " (not found)", lp);
-	fflush(stderr);
-	FILE* lf = lp[0] ? fopen(lp, "rb") : NULL;
-	if (!lf) return;
-	fseek(lf, 0, SEEK_END);
-	long n = ftell(lf), keep = 48 * 1024;
-	fseek(lf, n > keep ? n - keep : 0, SEEK_SET);
-	if (n > keep && !fgets(line, sizeof(line), lf)) line[0] = 0; /* (from the next whole line) */
-	char big[1024];
-	while (fgets(big, sizeof(big), lf)) {
-		if (strstr(big, "password") || strstr(big, "token")) continue;
-		text_add(t, "%s", big);
-	}
-	fclose(lf);
+	info_log(t);
 }
 
 /* Writes the report; out gets its file name (or why it failed). */
@@ -4842,6 +4860,59 @@ static bool bug_finish(const char* note, char* out, size_t outSize) {
 	        note && note[0] ? ", with a note" : "");
 	if (ok) snprintf(out, outSize, "bug-reports/%s.zip", bugPend.base);
 	else snprintf(out, outSize, tr("Couldn't save the bug report."));
+	return ok;
+}
+
+void game_app_report_shot(const Config* c, char* out, size_t size) {
+	char dir[1100];
+	snprintf(dir, sizeof(dir), "%s/bug-reports", c->assetDir);
+	mkdirs(dir);
+	snprintf(out, size, "%s/.app-screens.png", dir);
+}
+
+bool game_app_report(const Config* c, const char* note, const char* shotPng, char* out, size_t outSize) {
+	char dir[1100], stamp[32], date[64], base[80], names[2][120], zip[1500];
+	snprintf(dir, sizeof(dir), "%s/bug-reports", c->assetDir);
+	mkdirs(dir);
+	write_bug_readme(dir);
+	time_t now = time(NULL);
+	struct tm tm;
+	localtime_r(&now, &tm);
+	strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", &tm);
+	strftime(date, sizeof(date), "%Y-%m-%d %H:%M:%S", &tm);
+	snprintf(base, sizeof(base), "RetroDS-%s", stamp);
+	snprintf(names[0], sizeof(names[0]), "%s-info.txt", base);
+	snprintf(names[1], sizeof(names[1]), "%s-screens.png", base);
+	snprintf(zip, sizeof(zip), "%s/%s.zip", dir, base);
+	Text t = { 0 };
+#ifdef RETRODS_VERSION
+	text_add(&t, "RetroDS %s bug report, %s\n", RETRODS_VERSION, date);
+#endif
+	text_add(&t, "Made from the game list (Settings > System): the app, with no game running. No state and no keys.\n\n");
+	if (note && note[0]) text_add(&t, "== Note from the player\n%s\n\n", note);
+	info_device(&t, false);
+	text_add(&t, "\n== Settings\n");
+	for (int i = 0; i < config_setting_count(); ++i) {
+		char lines[2][2][24];
+		int n = config_setting_lines(c, config_setting_at(i), lines);
+		for (int k = 0; k < n; ++k) text_add(&t, "%s = %s\n", lines[k][0], lines[k][1]);
+	}
+	text_add(&t, "ROM folder: %s\n", c->romDir[0] ? c->romDir : "(not set)");
+	info_log(&t);
+	const char* zn[2] = { names[0], names[1] };
+	uint8_t* data[2] = { (uint8_t*) t.s, NULL };
+	size_t sizes[2] = { t.n, 0 };
+	int nf = 1;
+	if (shotPng && shotPng[0] && (data[1] = read_whole(shotPng, &sizes[1])) != NULL) nf = 2;
+	bool ok = t.s && zip_write(zip, zn, data, sizes, nf);
+	free(data[1]);
+	free(t.s);
+	if (shotPng && shotPng[0]) remove(shotPng);
+	if (!ok) remove(zip);
+	fprintf(stderr, "bug report: %s %s (the app, no game running%s%s)\n", zip, ok ? "saved" : "failed", nf == 2 ? ", with the screens' picture" : "",
+	        note && note[0] ? ", with a note" : "");
+	if (ok) snprintf(out, outSize, "bug-reports/%s.zip", base);
+	else snprintf(out, outSize, "%s", tr("Couldn't save the bug report."));
 	return ok;
 }
 

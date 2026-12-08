@@ -8,8 +8,9 @@ and write pictures of both screens as the player holds them.
     scripts/look.sh sotn fresh tests/look/sotn-boot.txt
 
 GAME   a tag (tools/games.py: sm alttp smw yi ff6 sotn) or a ROM / .cue path
-STATE  a test state's name in ../test-data/<game>/ (or a path), or "fresh":
-       power on with no state (and no save, unless --save)
+STATE  a test state's name in ../test-data/<game>/ (or a path), "fresh":
+       power on with no state (and no save, unless --save), or "list": no
+       game started, the app at its game list (GAME's ROM the one in it)
 SCRIPT the app's input script: a file, or lines given inline with ';'
        between them; none: one picture after 120 ticks. Each line is
        "TICK WHAT", TICK counted in the app's loop turns (one a game frame,
@@ -229,12 +230,17 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     cmd = [app or APP, "--save_dir=" + saves, "--quick_bar_hint=0", "--audio_auto=0", "--screen_gap_mm=%d" % GAP_MM, "--input-script=" + spath]
     for k, v in (settings or {}).items():
         cmd.append("--%s=%s" % (k, v))
-    if state != "fresh":
-        st = games.state(tag, state) if tag else (os.path.abspath(state) if os.path.exists(state) else None)
-        if not st:
-            raise SystemExit("no state %s (in %s)" % (state, games.game_data(tag) if tag else "."))
-        cmd.append("--load-state=" + st)
-    cmd.append(rom)
+    if state == "list":
+        # (no game started: the app opens at its game list, with this run's
+        # ROM folder holding the one game)
+        cmd.append("--rom-dir=" + romdir)
+    else:
+        if state != "fresh":
+            st = games.state(tag, state) if tag else (os.path.abspath(state) if os.path.exists(state) else None)
+            if not st:
+                raise SystemExit("no state %s (in %s)" % (state, games.game_data(tag) if tag else "."))
+            cmd.append("--load-state=" + st)
+        cmd.append(rom)
     env = dict(os.environ, SDL_VIDEODRIVER="offscreen", SDL_AUDIODRIVER="dummy", SDL_RENDER_DRIVER="software",
                RETRODS_SCREENS="%dx%d,%dx%d" % (TOP[0], TOP[1], BOTTOM[0], BOTTOM[1]), RETRODS_WINDOW="%dx%d" % WIN,
                RETRODS_SYNC="1", RETRODS_CONFIG=os.path.join(work, "retrods.cfg"), RETRODS_HOME=home, TZ="EST5")

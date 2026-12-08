@@ -328,7 +328,7 @@ def run_app(case, args, workdir, res):
         env.update(RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
     env.update(case.get("env", {}))
     state = case.get("state", "fresh")
-    if state != "fresh" and not games.state(tag, state):
+    if state not in ("fresh", "list") and not games.state(tag, state):
         res["error"] = "no state %s in %s%s" % (state, games.game_data(tag), " (%s)" % case["made_by"] if case.get("made_by") else "")
         return
     cache = logo_cache()

@@ -6,12 +6,16 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
-- **Bug reports hold more.** A report (the pause menu's Submit a Bug
-  Report) now also keeps every touch on either screen, the buttons as you
-  pressed them, the settings in use and which page the second screen was
-  on, so what happened can be played back exactly on a computer.
-  PlayStation games can make them too (the last ten to twenty seconds;
-  Super Nintendo games the last ten).
+- **Submit a bug report is back.** In a game: the last row of the menu's
+  System page. It keeps the ten seconds before you opened the menu, asks
+  for a note, and saves the report in RetroDS's bug-reports folder. On the
+  game list: Settings > System, for a problem with the app itself (the
+  log, your settings and a picture of the screens, with your note).
+- **Bug reports hold more.** A game's report now also keeps every touch on
+  either screen, the buttons as you pressed them, the settings in use and
+  which page the second screen was on, so what happened can be played back
+  exactly on a computer. PlayStation games can make them too (the last ten
+  to twenty seconds; Super Nintendo games the last ten).
 
 ## v1.2.0 (December 7, 2026)
 
