@@ -23,6 +23,11 @@
      "type": "log",
      "what": "Samus is playable on Ceres",
      "match": "script: peek 7E079F: 06"
+    },
+    {
+     "type": "log",
+     "what": "the ROM is known as the clean dump RetroDS is tested on (the page's Dumps row, tools/make_dumps.py)",
+     "match": "ROM: CRC32 d63ed5f8, the dump RetroDS is tested on"
     }
    ],
    "sanitize": true

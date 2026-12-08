@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Releases | USA 1.0 (this page) and USA and Asia Rev 1 (`CF98DDAA`, from Dec 7, 2026): Rev 1's code is moved about, its memory (work RAM and the Super FX's) the same; the one difference RetroDS meets is YI-18's beeps code, 13 bytes on. Rev 1's checks: `test-data/rev1/yoshis-island/README.md` (16 pass; no boss key or door star state for yikey and yiwindow). Other releases (Europe, Japan) are other ROMs with other addresses: not handled |
-| Dumps | `CF98DDAA` "Super Mario World 2 - Yoshi's Island (USA, Asia) (Rev 1)"; `D138F224` "Super Mario World 2 - Yoshi's Island (USA)" (2 MB, Super FX 2, 32 KB battery RAM; the ROM brunovalads/yoshisisland-disassembly assembles to) |
+| Dumps | `CF98DDAA` "Super Mario World 2 - Yoshi's Island (USA, Asia) (Rev 1)"; `D138F224` "Super Mario World 2 - Yoshi's Island (USA)" (tested) (2 MB, Super FX 2, 32 KB battery RAM; the ROM brunovalads/yoshisisland-disassembly assembles to) |
 | Code | `src/yi.c` (the game's memory and save read, the art sheet made on a hidden copy, the pages drawn), `src/game_yi.c` (the second screen in a play session, the best-run record). `tools/yi_save.py` makes test saves |
 | Tests | `scripts/check-games.sh --yi ROM`; the harness's `yi` commands; test files in `test-data/yoshis-island/` |
 | Status | Built and tried on the Duo by the owner, Dec 6 to 7, 2026 (up to version code 222, with retrods's glass menus merged in): YI-1 to 24, a new player's first start included (the art made during the title and intro, "Loading . . ." about a second); `check-games.sh --yi` (17 checks). For v1.2 |

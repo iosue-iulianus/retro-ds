@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Releases | USA (this page); Japan 1.0 to 1.2 and Europe have their own ROMs and addresses |
-| Dumps | `777AAC2F` "Legend of Zelda, The - A Link to the Past (USA)" (MD5 `608c22b8...`, the ROM spannerisms/usdasm assembles to) |
+| Dumps | `777AAC2F` "Legend of Zelda, The - A Link to the Past (USA)" (tested) (MD5 `608c22b8...`, the ROM spannerisms/usdasm assembles to) |
 | Profile | `src/profiles.c`: the `777AAC2F` entry, native (`src/alttp.c`) |
 | Tests | by hand: the harness (`alttp` commands) and the Python references with the test files in `test-data/a-link-to-the-past/` (`harness-*`, made in the harness from `tools/alttp_save.py`'s saves) |
 | Status | M3: every rule built and checked on the host (ALTTP-1 to ALTTP-10); not yet on the Duo |

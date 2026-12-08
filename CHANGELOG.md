@@ -12,6 +12,11 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   on, so what happened can be played back exactly on a computer.
   PlayStation games can make them too (the last ten to twenty seconds;
   Super Nintendo games the last ten).
+- **The right copy of a game.** RetroDS now knows the clean ROMs of the
+  Super Nintendo games it has a second screen for (Super Metroid, A Link to
+  the Past, Super Mario World, Yoshi's Island 1.0 and Rev 1, Final Fantasy
+  III 1.0 and Rev 1), so the game list says when a copy of one of them is
+  modified or patched and its second screen may not work.
 
 ## v1.2.0 (December 7, 2026)
 
