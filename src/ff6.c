@@ -121,7 +121,10 @@ int ff6_target_writes(const Ff6Battle* b, int want, Write* out) {
 	 * game's cursor goes round by itself and A stops it, so a tap on any
 	 * target is A alone */
 	if (f & T_ROULETTE) return 0;
-	if ((f & T_AUTO) || !(f & T_MANUAL)) return -1;
+	/* a target that can't be moved (Morph, Rage, Dance, Runic: the hand on
+	 * the character themselves), or an automatic one: a tap on any target
+	 * is A alone, which confirms it where it is (the owner, Dec 8, 2026) */
+	if ((f & T_AUTO) || !(f & T_MANUAL)) return 0;
 	/* only to the side the cursor's on, for an action kept to one */
 	if ((f & T_ONE_SIDE) && (party ? !b->partyTarget : !b->monTarget)) return -1;
 	/* a target the game would take: present and targetable */
