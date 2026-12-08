@@ -2,8 +2,11 @@
 # retrods (so a branch is built before it's merged), and by hand from the
 # Actions tab. The APK is attached to the run as an artifact; players only
 # get it from a GitHub release (src/update.c reads releases/latest).
-# Changes to docs alone (Markdown, docs/, wiki/) build nothing: the APK
-# doesn't include them.
+# It runs on every pull request, since `apk` is a required check: a change
+# that can't affect the APK (docs, the issue templates, the workflows and
+# scripts that only check: scripts/ci/needed.sh) skips the build. The
+# `changes` job decides in seconds, and a skipped `apk` counts as passing
+# for retrods's required checks.
 #
 # Signing: the repository secrets ANDROID_KEYSTORE_B64 (the keystore,
 # base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
@@ -14,20 +17,30 @@ name: Android
 on:
   push:
     branches: [retrods]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - 'wiki/**'
   pull_request:
     branches: [retrods]
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - 'wiki/**'
   workflow_dispatch:
 
 jobs:
+  # whether the change can affect the APK (by hand from the Actions tab: always)
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      needed: ${{ steps.decide.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: bash scripts/ci/needed.sh ci apk >> "$GITHUB_OUTPUT"
+
   apk:
+    needs: changes
+    # it runs if `changes` itself failed: a broken decision builds, never skips
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.needed == 'true') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
