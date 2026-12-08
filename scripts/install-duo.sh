@@ -38,3 +38,5 @@ echo "install-duo: $(find "$out" -type f | wc -l) files backed up to $out" >&2
 
 a install -r "$(wslpath -w "$(realpath "$apk")")" | tail -n 1
 a shell dumpsys package io.github.iosue_iulianus.retrods | tr -d '\r' | grep -E "versionCode|lastUpdateTime" | head -n 2
+# for scripts/status.sh: what the Duo has, from which branch and commit
+echo "$(date '+%Y-%m-%d %H:%M') $(basename "$apk") from $(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short HEAD)$(git diff --quiet HEAD -- || echo ' (with changes not committed)')" >> ../duo-installs.log

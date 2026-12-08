@@ -26,6 +26,8 @@ jobs:
         run: |
           bash scripts/ci/no-game-data.sh test
           bash scripts/ci/needed.sh test
+          bash scripts/issue-names.sh test
+          bash scripts/pr-check.sh test
       - name: No game data in the pull request
         env:
           EVENT: ${{ github.event_name }}

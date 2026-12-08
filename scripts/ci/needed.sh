@@ -18,7 +18,7 @@ set -euo pipefail
 
 # apk: files never in the APK; anything else (android.yml itself included) builds.
 # (LICENSE is in the APK: build-android.sh copies it.)
-apk_skip='^(.*\.md|docs/.*|wiki/.*|\.github/ISSUE_TEMPLATE/.*|\.github/workflows/(checks|i18n|triage|wiki)\.yml|scripts/ci/(needed|no-game-data)\.sh|scripts/ci/game-data-allow\.txt)$'
+apk_skip='^(.*\.md|docs/.*|wiki/.*|\.github/ISSUE_TEMPLATE/.*|\.github/workflows/(checks|i18n|triage|wiki)\.yml|scripts/ci/(needed|no-game-data)\.sh|scripts/ci/game-data-allow\.txt|scripts/(issue-names|issue-start|status|pr-check)\.sh)$'
 
 # i18n: only these files can change what it checks
 i18n_need='^(assets/i18n/.*|src/.*|tools/i18n\.py|tools/test_i18n\.c|Makefile|\.github/workflows/i18n\.yml)$'
@@ -61,6 +61,7 @@ selftest() {
   want apk false ".github/ISSUE_TEMPLATE/bug_report.yml" ".github/pull_request_template.md"
   want apk false ".github/workflows/checks.yml" "scripts/ci/no-game-data.sh" "scripts/ci/game-data-allow.txt"
   want apk false ".github/workflows/i18n.yml" ".github/workflows/triage.yml" ".github/workflows/wiki.yml"
+  want apk false "scripts/issue-names.sh" "scripts/issue-start.sh" "scripts/status.sh" "scripts/pr-check.sh"
   want apk true ".github/workflows/android.yml"
   want apk true "README.md" "android/app/src/main/java/io/github/iosue_iulianus/retrods/RetroDsActivity.java"
   want apk true "src/game.c"

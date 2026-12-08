@@ -6,6 +6,9 @@
 
 <!-- Say where each result comes from: host (the desktop build, the harness) or device (which handheld). -->
 
+- **Host:** <!-- the line scripts/pr-check.sh prints, counts included -->
+- **Device:** <!-- which handheld, what you did; or "waiting on the owner's Duo" -->
+
 - [ ] Built and run on the desktop
 - [ ] Tried on a device: <!-- which one, and what you did -->
 - [ ] `scripts/check-games.sh` passes, if a second screen changed
