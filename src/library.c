@@ -2292,7 +2292,7 @@ static void app_bug_frame(const Config* cfg) {
 	game_app_report_shot(cfg, appBugShot, sizeof(appBugShot));
 	if (!ui_screenshot_stacked(appBugShot)) appBugShot[0] = 0;
 #ifdef __ANDROID__
-	if (!ui_script_text_here() && android_text_dialog(TEXT_BUG, tr("Submit a bug report"), tr("What went wrong? A few words help; you can leave it empty."), tr("Note"), "", false)) {
+	if (!ui_script_text_here() && android_note_dialog(TEXT_BUG, tr("Submit a bug report"), tr("What went wrong? A few words help; you can leave it empty."), tr("Note"))) {
 		appBug = 3;
 		return;
 	}

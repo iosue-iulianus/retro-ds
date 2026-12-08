@@ -4931,7 +4931,7 @@ static void note_open(bool fromBar) {
 	/* Android: its own text box, as the game list's report (the owner, Dec 8,
 	 * 2026: the keyboard's voice typing works there). Not in a test's script,
 	 * whose keys reach RetroDS's own (till its SYSTEM_TEXT line) */
-	if (!ui_script_text_here() && android_text_dialog(TEXT_NOTE, tr("Submit a bug report"), tr("What went wrong? A few words help; you can leave it empty."), tr("Note"), "", false))
+	if (!ui_script_text_here() && android_note_dialog(TEXT_NOTE, tr("Submit a bug report"), tr("What went wrong? A few words help; you can leave it empty."), tr("Note")))
 		noteAndroid = true;
 #endif
 }

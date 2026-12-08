@@ -483,7 +483,7 @@ public class RetroDsActivity extends SDLActivity {
      * (SteamGridDB's API key, its search). secret: shown as dots, with no
      * suggestions; the text goes to the native side only.
      */
-    public void textDialog(int id, String title, String message, String hint, String text, boolean secret) {
+    public void textDialog(int id, String title, String message, String hint, String text, boolean secret, boolean prose) {
         final String[] w = words;
         runOnUiThread(() -> {
             int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, getResources().getDisplayMetrics());
@@ -492,10 +492,20 @@ public class RetroDsActivity extends SDLActivity {
             box.setPadding(pad, pad / 2, pad, 0);
             EditText field = new EditText(this);
             field.setHint(hint);
-            field.setSingleLine(true);
-            field.setInputType(secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
-                                      : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-            field.setImeOptions(EditorInfo.IME_ACTION_DONE);
+            if (prose) {
+                /* a note in words (a bug report's): an ordinary text field of a
+                 * few lines, so the keyboard offers what it does in any message
+                 * (suggestions, autocorrect, its microphone for voice typing) */
+                field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                                   | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+                field.setMinLines(1);
+                field.setMaxLines(4);
+            } else {
+                field.setSingleLine(true);
+                field.setInputType(secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                                          : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+                field.setImeOptions(EditorInfo.IME_ACTION_DONE);
+            }
             if (text != null) field.setText(text);
             box.addView(field);
             final boolean[] answered = { false };
