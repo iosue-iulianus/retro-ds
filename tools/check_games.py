@@ -1433,6 +1433,10 @@ def ff6_scenes(rom, data, out):
     ok = len(got) == 2 and got[0] == ("yes", "0", "shows") and got[1][0] == "no"
     report("ff6scenes", ok, "a save with control: %s; with an event pointer poked in: control %s" % (
         "the party screen shows" if got and got[0][2] == "shows" else "NO party screen", got[1][0] if len(got) > 1 else "?"))
+    # the world map's own test ($E5, $E3 zero, $E9 bit 4 clear): a save standing on it
+    text = harness(rom, out, [ff6_state(data, "harness-finalf3-slot2-world-map"), "wait 10", "ff6 where"], "scenes-world")
+    got = re.findall(r"ff6 where: part world map, .*?control (yes|no) .*?the party screen (shows|doesn't show)", text)
+    report("ff6scenes", got == [("yes", "shows")], "a save on the world map: %s" % ("control, the party screen shows" if got == [("yes", "shows")] else "NOT as expected: %s" % (got or text[-200:])))
     # FF6-4: the menu program running the ending's cinematics isn't a menu.
     # The ending can't be reached here (no save near it), so its marks are
     # put in by hand, the harness only: the menu program's NMI handler

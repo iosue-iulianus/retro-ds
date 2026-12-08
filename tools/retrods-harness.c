@@ -1012,6 +1012,8 @@ static void trim(char* s) {
 }
 
 static char f6TextOnlyGame[64];
+static int f6NameEarly, f6NameEarlyMax; /* frames RetroDS has named a monster the game's list of names doesn't hold yet; the longest */
+static char f6NameEarlyWho[16];
 static bool f6ListWrote; /* a tap just wrote a list's scroll to a row outside the game's window (set by the soak) */
 static long f6ListStale; /* frames the game's list window has shown the rows from before such a tap */ /* (the last name only the game's window had: said once) */
 static int f6_text_check(Emu* e, char why[4][200]) {
@@ -1063,7 +1065,13 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 	/* the enemies, as sets of names */
 	{
 		char g[4][16], r[6][16];
+		bool rCan[6] = { false };
 		int ng = 0, nr = 0;
+		/* (a monster that came onto the field during the battle is there, and
+		 * can be targeted, $2F2F, seconds before the game makes its list of
+		 * names again: Chupon 255 frames, Chaser's first Trapper 165. RetroDS
+		 * names it by then, FF6-3: not a difference) */
+		uint8_t canTarget = emu_read8(e, 0x7E2F2F);
 		for (int k = 0; k < 4; ++k) {
 			vram_text(v, 0xF000, 1 + 2 * k, 2, 10, g[ng], sizeof g[0]);
 			trim(g[ng]);
@@ -1074,14 +1082,16 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 			ff6_enemy_name(f6rom, m, view->enemy[i], codes); /* (as the pages name it: not at all if the game hides it) */
 			ff6_ascii(codes, r[nr], sizeof r[0]);
 			trim(r[nr]);
-			bool dup = false;
-			for (int j = 0; j < nr; ++j) dup |= !strcmp(r[j], r[nr]);
-			if (!dup) ++nr;
+			int at = nr;
+			for (int j = 0; j < nr; ++j) at = !strcmp(r[j], r[nr]) ? j : at;
+			rCan[at] |= canTarget >> view->enemy[i] & 1;
+			if (at == nr) ++nr;
 		}
 		/* a name RetroDS shows must be in the game's own list of names ($200D:
 		 * four kinds; its window is written from it a little later, so the
 		 * window itself can lag: FlameEater's Balloons are in the list before
 		 * they're in the window) */
+		bool early = false;
 		for (int i = 0; i < nr && !(bad & TEXT_ENEMIES); ++i) {
 			bool in = !r[i][0];
 			for (int k = 0; k < 4; ++k) {
@@ -1093,8 +1103,17 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 				trim(nm);
 				in |= !strcmp(nm, r[i]);
 			}
+			/* (ahead of the game's list, for a monster it lets be targeted:
+			 * counted, and a difference only past fifteen seconds. The game
+			 * makes its list again when an action has played out: Shiva,
+			 * after Ifrit, 596 frames in the staging run) */
+			if (!in && rCan[i] && f6NameEarly < 900) {
+				early = in = true;
+				if (++f6NameEarly > f6NameEarlyMax) f6NameEarlyMax = f6NameEarly, snprintf(f6NameEarlyWho, sizeof f6NameEarlyWho, "%s", r[i]);
+			}
 			if (!in) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "RetroDS names \"%s\", the game's list of names ($200D) doesn't hold it (its window has %d names: \"%s\" ...)", r[i], ng, ng ? g[0] : "");
 		}
+		if (!early && !(bad & TEXT_ENEMIES)) f6NameEarly = 0;
 		/* (a name the game's window has and RetroDS doesn't isn't a failure:
 		 * the game leaves a name up for a monster that has left the field,
 		 * as Wrexsoul hidden in a character, and at a battle's end. Counted,
@@ -1112,8 +1131,11 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 		if (m->open && !m->closing && m->menu == FF6_MENU_TARGET && m->shown == FF6_MENU_TARGET) {
 			for (int n = 0; n < 6 && !(bad & TEXT_ENEMIES); ++n) {
 				if (!(m->validMons >> n & 1)) continue;
-				/* (a monster that has died stays in the mask till the battle's over) */
+				/* (a monster that has died stays in the mask till the battle's
+				 * over, and one that is leaving, its Escape still playing, is
+				 * already marked gone in $3A3A: formation $1A5 in Active mode) */
 				if (!(emu_read8(e, 0x7E3AA8 + 2 * (uint32_t) n) & 1) || (emu_read8(e, 0x7E3EEC + 2 * (uint32_t) n) & 0x80)) continue;
+				if (emu_read8(e, 0x7E3A3A) >> n & 1) continue;
 				bool has = false;
 				for (int i = 0; i < view->nEnemies; ++i) has |= view->enemy[i] == n;
 				if (!has) bad |= TEXT_ENEMIES, snprintf(why[2], 200, "the game lets monster %d be targeted ($0092 %02X), RetroDS has no button for it", n, m->validMons);
@@ -1206,6 +1228,7 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 	int coveredFrames = 0, offOnTurn = 0;
 	int textRun[4] = { 0, 0, 0, 0 }, textFails[4] = { 0, 0, 0, 0 }, textFrames = 0, padEnd = -100;
 	long stale0 = f6ListStale;
+	int early0 = f6NameEarlyMax;
 	bool textArmed = f6play.valid && f6play.look.what != FF6_SEEN_NONE;
 	uint32_t padKey = 0;
 	int padLeft = 0;
@@ -1307,6 +1330,7 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 	       f6play.dropped - dropped0, pads, fails, ff6_part(e) == FF6_BATTLE ? "" : "; the battle ended");
 	printf("ff6 text: the game's windows in video memory against RetroDS's, %d frames: the party %d, the commands %d, the enemies %d, the open list %d differences that held\n", textFrames,
 	       textFails[0], textFails[1], textFails[2], textFails[3]);
+	if (f6NameEarlyMax > early0) printf("ff6 text note: RetroDS named \"%s\" %d frames before the game's own list of names held it (on the field and to be targeted meanwhile)\n", f6NameEarlyWho, f6NameEarlyMax);
 	if (f6ListStale != stale0) printf("ff6 text note: %ld frames the game's own list window showed the rows from before a tap that went outside it (the game draws it again when it scrolls)\n", f6ListStale - stale0);
 	printf("ff6 cover: the party's list on the game screen %d of %d frames; the picture looked at %ld times, %ld searches of the whole strip, %.3f ms a frame (host)\n", coveredFrames, ran,
 	       f6play.look.looks - looks0, f6play.look.searches - searches0, ran ? (f6lookMs - lookMs0) / ran : 0.0);
