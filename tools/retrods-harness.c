@@ -1099,7 +1099,8 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 	double lookMs0 = f6lookMs;
 	bool wasCovered = ff6_play_cover(&f6play);
 	int coveredFrames = 0, offOnTurn = 0;
-	int textRun[4] = { 0, 0, 0, 0 }, textFails[4] = { 0, 0, 0, 0 }, textFrames = 0;
+	int textRun[4] = { 0, 0, 0, 0 }, textFails[4] = { 0, 0, 0, 0 }, textFrames = 0, padEnd = -100;
+	bool textArmed = f6play.valid && f6play.look.what != FF6_SEEN_NONE;
 	uint32_t padKey = 0;
 	int padLeft = 0;
 	char expectWhat[64] = "";
@@ -1120,8 +1121,10 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 				if (k && (hit != k->hit || arg != k->arg) && ff6_play_drawn(&f6play)) FAIL("the button %s %d \"%s\" tapped at its middle hit %s %d", ff6_hit_name(k->hit), k->arg, k->label, ff6_hit_name(hit), arg);
 				if (ff6_play_busy(&f6play)) {
 					++taken;
-					/* a command taken: the menu it must open */
-					if (hit == FF6_HIT_COMMAND && !f6play.drawn.menu.control)
+					/* a command taken: the menu it must open (not when the pad was
+					 * pressed just before: the game may still be acting on that) */
+					if (ran - padEnd < 20) expect = -1;
+					else if (hit == FF6_HIT_COMMAND && !f6play.drawn.menu.control)
 						expect = f6_cmd_menu(f6play.drawn.menu.cmd[arg & 3]), expectLeft = 150, expectSlot = b->slot, expectFrom = b->shown, snprintf(expectWhat, sizeof expectWhat, "command %02X tapped", f6play.drawn.menu.cmd[arg & 3]);
 					else if (hit == FF6_HIT_ROWCMD || hit == FF6_HIT_DEF)
 						expect = hit == FF6_HIT_DEF ? FF6_MENU_DEF : FF6_MENU_ROW, expectLeft = 150, expectSlot = b->slot, expectFrom = b->shown, snprintf(expectWhat, sizeof expectWhat, "%s tapped", ff6_hit_name(hit));
@@ -1134,6 +1137,7 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 			}
 		}
 		frame(e, padLeft > 0 ? padKey : 0);
+		if (padLeft > 0) padEnd = ran;
 		--padLeft;
 		b = &f6play.view.menu;
 		/* after the frame: the page against the game */
@@ -1158,8 +1162,14 @@ static int f6_soak(Emu* e, const char* romPath, int frames, uint32_t seed) {
 		 * 45 frames (the game writes its windows a few frames after its
 		 * memory changes; HP counts) */
 		char why[4][200];
-		int tb = f6_text_check(e, why);
-		++textFrames;
+		/* (from the first time the game's windows were recognized in its
+		 * picture: as a battle starts RetroDS reads the party and the
+		 * enemies from memory about a second before the game writes them
+		 * into its windows) */
+		if (!f6play.valid) textArmed = false;
+		else if (f6play.look.what != FF6_SEEN_NONE) textArmed = true;
+		int tb = textArmed ? f6_text_check(e, why) : 0;
+		textFrames += textArmed;
 		for (int k = 0; k < 4; ++k) {
 			if (!(tb >> k & 1)) textRun[k] = 0;
 			else if (++textRun[k] == 45 && ++textFails[k] <= 2) FAIL("%s differ from the game's own windows: %s", textKinds[k], why[k]);
