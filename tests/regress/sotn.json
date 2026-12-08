@@ -2,32 +2,184 @@
  "game": "sotn",
  "by_hand": {},
  "cases": [
-  {"id": "sotn-fresh-boot", "fresh_boot": true, "rules": ["SOTN-1", "SOTN-6"],
+  {
+   "id": "sotn-fresh-boot",
+   "fresh_boot": true,
+   "rules": [
+    "SOTN-1",
+    "SOTN-6"
+   ],
    "expect": "From power-on with no memory card (issue #29: this crashed): the BIOS, the title with the logo on the top screen, Start (the game's own there: the title can be started), a new game, a name, and Richter's prologue, playable; the top screen keeps the logo (no rooms explored), and Start in the prologue is the game's (its PAUSE shows).",
-   "script": ["5 UNTIL:8003C734=08,press=START,every=60,max=12000", "+30 SHOT:files", "+30 B", "+4 -", "+120 B", "+4 -", "+120 B", "+4 -", "+120 START", "+4 -", "+200 B", "+4 -", "+300 START", "+4 -",
-              "+100 UNTIL:8003C734=02,press=START,every=90,max=9000", "+1 PEEK:8003C760,2", "+200 SHOT:prologue", "+2 START", "+6 -", "+60 SHOT:paused"],
-   "checks": [{"type": "log", "what": "the prologue is being played, no rooms explored", "match": "script: peek 8003C760: 00 00"},
-              {"type": "no_log", "what": "nothing written to the game", "match": "^write "}], "timeout": 900},
-  {"id": "sotn-map", "rules": ["SOTN-2", "SOTN-3", "SOTN-4"],
+   "script": [
+    "5 UNTIL:8003C734=08,press=START,every=60,max=12000",
+    "+30 SHOT:files",
+    "+30 B",
+    "+4 -",
+    "+120 B",
+    "+4 -",
+    "+120 B",
+    "+4 -",
+    "+120 START",
+    "+4 -",
+    "+200 B",
+    "+4 -",
+    "+300 START",
+    "+4 -",
+    "+100 UNTIL:8003C734=02,press=START,every=90,max=9000",
+    "+1 PEEK:8003C760,2",
+    "+200 SHOT:prologue",
+    "+2 START",
+    "+6 -",
+    "+60 SHOT:paused"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the prologue is being played, no rooms explored",
+     "match": "script: peek 8003C760: 00 00"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "timeout": 900,
+   "sanitize": true
+  },
+  {
+   "id": "sotn-map",
+   "rules": [
+    "SOTN-2",
+    "SOTN-3",
+    "SOTN-4"
+   ],
    "expect": "In the castle (33 rooms): the top screen a window as the game's status screen draws it (navy gradient, white edge), the castle map at the left as explored, the logo at the top right, ROOMS 33 and 3.5% at the bottom right, two page dots; the game's cream cursor closing onto Alucard's square (the sheet over 64 frames).",
-   "state": "duo-auto-2026-11-25-first-save", "script": ["120 SHOT:map", "121 SHEET:cursor,185,8"], "golden": ["map"]},
-  {"id": "sotn-map-later", "rules": ["SOTN-2", "SOTN-4"],
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "120 SHOT:map",
+    "121 SHEET:cursor,185,8"
+   ],
+   "golden": [
+    "map"
+   ]
+  },
+  {
+   "id": "sotn-map-later",
+   "rules": [
+    "SOTN-2",
+    "SOTN-4"
+   ],
    "expect": "The owner's later state: more of the castle explored, ROOMS 139 (the game's own count, $8003C760) and 14.7%.",
-   "state": "duo-auto-2026-11-25-86rooms", "script": ["119 PEEK:8003C760,2", "120 SHOT:map"],
-   "checks": [{"type": "log", "what": "the game's room count is the page's 139", "match": "script: peek 8003C760: 8B 00"}]},
-  {"id": "sotn-zoom", "rules": ["SOTN-5"],
+   "state": "duo-auto-2026-11-25-86rooms",
+   "script": [
+    "119 PEEK:8003C760,2",
+    "120 SHOT:map"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game's room count is the page's 139",
+     "match": "script: peek 8003C760: 8B 00"
+    }
+   ]
+  },
+  {
+   "id": "sotn-zoom",
+   "rules": [
+    "SOTN-5"
+   ],
    "expect": "A tap on the map zooms in, the place tapped gliding to the middle of the window; a tap zoomed in goes back out to the whole castle at its place.",
-   "state": "duo-auto-2026-11-25-first-save", "script": ["120 SHOT:rest", "121 TAP:top:0.2,0.6", "220 SHOT:zoomed", "221 TAP:top:0.4,0.5", "320 SHOT:out"],
-   "checks": [{"type": "differs", "what": "the tap zoomed", "a": {"shot": "rest", "screen": "top"}, "b": {"shot": "zoomed", "screen": "top"}, "frac": 0.005}]},
-  {"id": "sotn-menu-page", "rules": ["SOTN-6", "SOTN-7"],
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "120 SHOT:rest",
+    "121 TAP:top:0.2,0.6",
+    "220 SHOT:zoomed",
+    "221 TAP:top:0.4,0.5",
+    "320 SHOT:out"
+   ],
+   "checks": [
+    {
+     "type": "differs",
+     "what": "the tap zoomed",
+     "a": {
+      "shot": "rest",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "zoomed",
+      "screen": "top"
+     },
+     "frac": 0.005
+    }
+   ]
+  },
+  {
+   "id": "sotn-menu-page",
+   "rules": [
+    "SOTN-6",
+    "SOTN-7"
+   ],
    "expect": "Start goes to the menu page: the game's own menu (Alucard's status) on the top screen at 4:3 with its window carried out sideways to the map window's edges, the game screen showing the logo meanwhile; Start again goes back to the map and the game plays on. The sheets show both changes. Nothing is written to the game.",
-   "state": "duo-auto-2026-11-25-first-save", "script": ["120 SHOT:map", "121 START", "125 -", "126 SHEET:to-menu,326,10", "400 SHOT:menu", "401 START", "405 -", "406 SHEET:to-map,606,10", "700 SHOT:map-again"],
-   "golden": ["map", "menu", "map-again"],
-   "checks": [{"type": "differs", "what": "the menu page isn't the map", "a": {"shot": "map", "screen": "top"}, "b": {"shot": "menu", "screen": "top"}, "frac": 0.05},
-              {"type": "no_log", "what": "nothing written to the game", "match": "^write "}]},
-  {"id": "sotn-soak", "rules": ["SOTN-5", "SOTN-6"], "slow": true,
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "120 SHOT:map",
+    "121 START",
+    "125 -",
+    "126 SHEET:to-menu,326,10",
+    "400 SHOT:menu",
+    "401 START",
+    "405 -",
+    "406 SHEET:to-map,606,10",
+    "700 SHOT:map-again"
+   ],
+   "golden": [
+    "map",
+    "menu",
+    "map-again"
+   ],
+   "checks": [
+    {
+     "type": "differs",
+     "what": "the menu page isn't the map",
+     "a": {
+      "shot": "map",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "menu",
+      "screen": "top"
+     },
+     "frac": 0.05
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "sotn-soak",
+   "rules": [
+    "SOTN-5",
+    "SOTN-6"
+   ],
+   "slow": true,
    "expect": "2000 ticks of seeded random taps, swipes and pad presses in the castle, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
-   "state": "duo-auto-2026-11-25-first-save", "soak": {"ticks": 2000, "seed": 9},
-   "checks": [{"type": "no_log", "what": "nothing written to the game", "match": "^write "}], "timeout": 900}
+   "state": "duo-auto-2026-11-25-first-save",
+   "soak": {
+    "ticks": 2000,
+    "seed": 9
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "timeout": 900
+  }
  ]
 }

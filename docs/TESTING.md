@@ -107,7 +107,9 @@ picture is judged against before it's approved). Then one of three kinds:
   `uniform`. `"soak": {"ticks": 2500, "seed": 7}` adds seeded random taps,
   swipes and pad presses, run under the address and undefined-behaviour
   sanitizers (`make app-asan`). `"fresh_boot": true` marks the game's
-  power-on case (every game has one). `"slow": true` leaves it out of `--fast`.
+  power-on case (every game has one); `"sanitize": true` runs a case under
+  the sanitizers without a soak (the fresh boots do: a read past a buffer
+  crashes on the Duo and does nothing here without them, issue #29). `"slow": true` leaves it out of `--fast`.
 - **harness**: `"harness": [lines]` (`{data}` the game's test data, `{out}`
   the case's folder), `expect_log` and `never_log` (regular expressions),
   `"sanitize": true` for the sanitizers' harness. A detector that prints a

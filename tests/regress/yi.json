@@ -32,7 +32,8 @@
      "what": "nothing written to the game (YI-8)",
      "match": "^write "
     }
-   ]
+   ],
+   "sanitize": true
   },
   {
    "id": "yi-no-save-comes-back",
@@ -63,7 +64,8 @@
    ],
    "settings": {
     "auto_load": 0
-   }
+   },
+   "sanitize": true
   },
   {
    "id": "yi-overworld-page",

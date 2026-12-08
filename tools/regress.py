@@ -272,6 +272,10 @@ def run_app(case, args, workdir, res):
     env, app = {"RETRODS_DEBUG": "1"}, None
     if "soak" in case:
         script += soak_script(case, random.Random(case["soak"].get("seed", 1)))
+    if "soak" in case or case.get("sanitize"):
+        # (the address and undefined-behaviour sanitizers' build: a read past
+        # a buffer's end is a crash on the Duo and nothing at all here without
+        # them: Symphony of the Night's fresh boot, issue #29)
         if os.path.exists(APP_ASAN):
             app = APP_ASAN
             env.update(ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="print_stacktrace=1",

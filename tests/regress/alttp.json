@@ -30,7 +30,8 @@
      "what": "Link is in his house",
      "match": "script: peek 7E0010: 07"
     }
-   ]
+   ],
+   "sanitize": true
   },
   {
    "id": "alttp-items-and-map",

@@ -2,38 +2,229 @@
  "game": "sm",
  "by_hand": {},
  "cases": [
-  {"id": "sm-fresh-boot", "fresh_boot": true, "rules": ["SM-4", "SM-3", "SM-6"],
+  {
+   "id": "sm-fresh-boot",
+   "fresh_boot": true,
+   "rules": [
+    "SM-4",
+    "SM-3",
+    "SM-6"
+   ],
    "expect": "From power-on with no save: the title with the logo (SUPER METROID's lettering on black) on the top screen; START through the file screen, the options and the intro to Ceres Station, Samus playable (game state 8, area 6). On Ceres the top screen still shows the logo (no map there) and the game screen keeps its mini-map.",
-   "script": ["5 UNTIL:7E0998=01,max=2000", "+300 SHOT:title", "+1 UNTIL:7E0998=08,press=START,every=90,max=9000", "+1 PEEK:7E079F,1", "+30 SHOT:ceres"],
-   "checks": [{"type": "log", "what": "Samus is playable on Ceres", "match": "script: peek 7E079F: 06"}]},
-  {"id": "sm-map-at-ship", "rules": ["SM-2", "SM-8", "SM-9", "SM-6"],
+   "script": [
+    "5 UNTIL:7E0998=01,max=2000",
+    "+300 SHOT:title",
+    "+1 UNTIL:7E0998=08,press=START,every=90,max=9000",
+    "+1 PEEK:7E079F,1",
+    "+30 SHOT:ceres"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Samus is playable on Ceres",
+     "match": "script: peek 7E079F: 06"
+    }
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "sm-map-at-ship",
+   "rules": [
+    "SM-2",
+    "SM-8",
+    "SM-9",
+    "SM-6"
+   ],
    "expect": "Top screen: CRATERIA's map in its frame, the landing site's pink column, Samus's marker under it, the SAMUS plate with its pill at the bottom right; no energy row above the frame. Game screen: Samus on her ship, ENERGY 99, the mini-map's corner black.",
-   "state": "crateria-ship", "script": ["60 SHOT:map"]},
-  {"id": "sm-map-explored", "rules": ["SM-8", "SM-9"],
+   "state": "crateria-ship",
+   "script": [
+    "60 SHOT:map"
+   ]
+  },
+  {
+   "id": "sm-map-explored",
+   "rules": [
+    "SM-8",
+    "SM-9"
+   ],
    "expect": "The owner's game in Crateria: explored rooms pink, the map station's rooms blue, the ship, save and map icons, BRINSTAR's elevator label, Samus's marker; the mini-map's corner covered on the game screen.",
-   "state": "duo-auto-latest", "script": ["60 SHOT:map"]},
-  {"id": "sm-samus-page", "rules": ["SM-7", "SM-10"],
+   "state": "duo-auto-latest",
+   "script": [
+    "60 SHOT:map"
+   ]
+  },
+  {
+   "id": "sm-samus-page",
+   "rules": [
+    "SM-7",
+    "SM-10"
+   ],
    "expect": "A tap on the SAMUS plate: the equipment page (the wireframe Samus, SUPPLY, BEAM, SUIT, MISC., BOOTS, all empty in this state) with the MAP plate at the bottom left; a tap on MAP: the map again, the same picture as before the first tap.",
-   "state": "crateria-ship", "script": ["60 SHOT:before", "61 TAP:top:0.78,0.93", "90 SHOT:page", "91 TAP:top:0.14,0.94", "120 SHOT:back"],
-   "checks": [{"type": "differs", "what": "the page isn't the map", "a": {"shot": "before", "screen": "top"}, "b": {"shot": "page", "screen": "top"}, "frac": 0.05}]},
-  {"id": "sm-item-switch", "rules": ["SM-10"],
+   "state": "crateria-ship",
+   "script": [
+    "60 SHOT:before",
+    "61 TAP:top:0.78,0.93",
+    "90 SHOT:page",
+    "91 TAP:top:0.14,0.94",
+    "120 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "differs",
+     "what": "the page isn't the map",
+     "a": {
+      "shot": "before",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "page",
+      "screen": "top"
+     },
+     "frac": 0.05
+    }
+   ]
+  },
+  {
+   "id": "sm-item-switch",
+   "rules": [
+    "SM-10"
+   ],
    "expect": "On the equipment page of the owner's game (Morphing Ball under MISC., lit), a tap on MORPHING BALL switches it off: its name greyed, the equipped items' word ($7E09A2) without bit 4; a second tap switches it back on.",
-   "state": "duo-auto-latest", "script": ["60 TAP:top:0.78,0.93", "90 PEEK:7E09A2,2", "91 SHOT:on", "92 TAP:top:0.74,0.39", "120 PEEK:7E09A2,2", "121 SHOT:off", "122 TAP:top:0.74,0.39", "150 PEEK:7E09A2,2", "151 SHOT:on-again"],
-   "checks": [{"type": "log", "what": "on, off, on in the game's memory", "match": "peek 7E09A2: 04 00\\n(.*\\n)*.*peek 7E09A2: 00 00\\n(.*\\n)*.*peek 7E09A2: 04 00"},
-              {"type": "same", "what": "back on: the page as it was", "a": {"shot": "on", "screen": "top", "rect": [1250, 390, 1600, 450]}, "b": {"shot": "on-again", "screen": "top", "rect": [1250, 390, 1600, 450]}},
-              {"type": "differs", "what": "off: its name greyed", "a": {"shot": "on", "screen": "top", "rect": [1250, 390, 1600, 450]}, "b": {"shot": "off", "screen": "top", "rect": [1250, 390, 1600, 450]}, "frac": 0.02}]},
-  {"id": "sm-map-drag", "rules": ["SM-7"],
+   "state": "duo-auto-latest",
+   "script": [
+    "60 TAP:top:0.78,0.93",
+    "90 PEEK:7E09A2,2",
+    "91 SHOT:on",
+    "92 TAP:top:0.74,0.39",
+    "120 PEEK:7E09A2,2",
+    "121 SHOT:off",
+    "122 TAP:top:0.74,0.39",
+    "150 PEEK:7E09A2,2",
+    "151 SHOT:on-again"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on, off, on in the game's memory",
+     "match": "peek 7E09A2: 04 00\\n(.*\\n)*.*peek 7E09A2: 00 00\\n(.*\\n)*.*peek 7E09A2: 04 00"
+    },
+    {
+     "type": "same",
+     "what": "back on: the page as it was",
+     "a": {
+      "shot": "on",
+      "screen": "top",
+      "rect": [
+       1250,
+       390,
+       1600,
+       450
+      ]
+     },
+     "b": {
+      "shot": "on-again",
+      "screen": "top",
+      "rect": [
+       1250,
+       390,
+       1600,
+       450
+      ]
+     }
+    },
+    {
+     "type": "differs",
+     "what": "off: its name greyed",
+     "a": {
+      "shot": "on",
+      "screen": "top",
+      "rect": [
+       1250,
+       390,
+       1600,
+       450
+      ]
+     },
+     "b": {
+      "shot": "off",
+      "screen": "top",
+      "rect": [
+       1250,
+       390,
+       1600,
+       450
+      ]
+     },
+     "frac": 0.02
+    }
+   ]
+  },
+  {
+   "id": "sm-map-drag",
+   "rules": [
+    "SM-7"
+   ],
    "expect": "A drag on the map moves it with the finger (the rooms further left and up than at rest), and it stays there; the game screen is untouched, no menu opens.",
-   "state": "duo-auto-latest", "script": ["60 SHOT:rest", "61 SWIPE:top:0.55,0.55,0.45,0.45", "140 SHOT:dragged"],
-   "checks": [{"type": "differs", "what": "the map moved", "a": {"shot": "rest", "screen": "top"}, "b": {"shot": "dragged", "screen": "top"}, "frac": 0.01}]},
-  {"id": "sm-check-map", "rules": ["SM-8", "SM-2"], "check": "smmap",
-   "expect": "RetroDS's map pixel for pixel as the game's pause screen (three states) and as tools/sm_map.py's reference."},
-  {"id": "sm-check-page", "rules": ["SM-10"], "check": "smpage",
-   "expect": "The equipment page as the game's own but for its cursor."},
-  {"id": "sm-check-writes", "rules": ["SM-10"], "check": "smwrites",
-   "expect": "Every item switch's writes on the game's list; none while the game is paused."},
-  {"id": "sm-soak", "rules": ["SM-7", "SM-10"], "slow": true,
+   "state": "duo-auto-latest",
+   "script": [
+    "60 SHOT:rest",
+    "61 SWIPE:top:0.55,0.55,0.45,0.45",
+    "140 SHOT:dragged"
+   ],
+   "checks": [
+    {
+     "type": "differs",
+     "what": "the map moved",
+     "a": {
+      "shot": "rest",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "dragged",
+      "screen": "top"
+     },
+     "frac": 0.01
+    }
+   ]
+  },
+  {
+   "id": "sm-check-map",
+   "rules": [
+    "SM-8",
+    "SM-2"
+   ],
+   "check": "smmap",
+   "expect": "RetroDS's map pixel for pixel as the game's pause screen (three states) and as tools/sm_map.py's reference."
+  },
+  {
+   "id": "sm-check-page",
+   "rules": [
+    "SM-10"
+   ],
+   "check": "smpage",
+   "expect": "The equipment page as the game's own but for its cursor."
+  },
+  {
+   "id": "sm-check-writes",
+   "rules": [
+    "SM-10"
+   ],
+   "check": "smwrites",
+   "expect": "Every item switch's writes on the game's list; none while the game is paused."
+  },
+  {
+   "id": "sm-soak",
+   "rules": [
+    "SM-7",
+    "SM-10"
+   ],
+   "slow": true,
    "expect": "2500 ticks of seeded random taps, swipes and pad presses on the owner's game, under the address and undefined-behaviour sanitizers: no crash, no sanitizer report.",
-   "state": "duo-auto-latest", "soak": {"ticks": 2500, "seed": 11}}
+   "state": "duo-auto-latest",
+   "soak": {
+    "ticks": 2500,
+    "seed": 11
+   }
+  }
  ]
 }
