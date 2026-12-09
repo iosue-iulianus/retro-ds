@@ -1510,7 +1510,7 @@ def ff6_final(rom, data, out):
              "tap START", "wait 90", "poke 7E00E1 1 00", "poke 7E00E5 2 0F6D", "poke 7E00E7 1 CA", "wait 430", "ff6 episodes fin"]
     for k in range(12):
         lines += ["poke 7E3BF4 2 270F", "poke 7E3BF6 2 270F", "poke 7E3BF8 2 270F", "poke 7E3BFA 2 270F",
-                  "ff6 monhp 1", "ff6 soak 2400 %d" % (301 + k), "peek 7E11E0 2", "ff6 part"]
+                  "ff6 monhp 1", "ff6 soak 2400 %d" % (301 + k), "peek 7E11E0 2", "ff6 page", "ff6 part"]
     text = harness(rom, out, lines, "final")
     order = "part menu" in text.split("ff6 where: ")[1] if "ff6 where: " in text else False
     soaks = re.findall(r"ff6 soak: (\d+) frames, .*? (\d+) failures", text)
@@ -1524,6 +1524,19 @@ def ff6_final(rom, data, out):
     over = [e for e in re.findall(r"ff6 episode \d+: [^\n]*", text) if "over a dialogue" in e or "ordinary turn" in e]
     ended = "the battle ended" in text and text.rstrip().split("ff6 part: ")[-1].startswith("field")
     bad = [s for s in soaks if s[1] != "0"]
+    # the lineup: who fell in one formation is replaced from the reserves in the next (the game's own; the page's party follows)
+    lineup = {}
+    for lo, hi, block in re.findall(r"peek 7E11E0: (\w\w) (\w\w)\nff6 page: [^\n]*\n((?:ff6 (?:button|fighter)[^\n]*\n)*)", text):
+        who = re.findall(r'ff6 fighter: \d "([^"]+)" hp (\d+)/', block)
+        if len(who) == 4:
+            lineup["$%s%s" % (hi, lo)] = who
+    names = {f: [w[0] for w in who] for f, who in lineup.items()}
+    first, last = names.get("$01D7"), names.get("$0202")
+    fallen = [w[0] for w in lineup.get("$0200", []) if w[1] == "0"]
+    swapped = bool(first and last and first != last and fallen and all(n not in names.get("$0201", fallen) for n in fallen))
+    report("ff6final", swapped, "the lineup: %s; fallen in $0200: %s, in the next formation's party: %s" % (
+        "; ".join("%s %s" % (f, ", ".join(n)) for f, n in names.items()), ", ".join(fallen) or "nobody",
+        ", ".join(n for n in fallen if n in names.get("$0201", [])) or "none of them (replaced from the reserves)"))
     ok = order and soaks and not bad and tiers == ["$01D7", "$0200", "$0201", "$0202"] and any(int(d) > 300 for d in dlg) and not over and ended and diffs and not sum(diffs)
     report("ff6final", bool(ok), "the order menu %s; the final battle's formations %s; %d soaks, %d with failures; Kefka's dialogue uncovered for %s frames; %s%s" % (
         "a menu" if order else "NOT taken for a menu", ", ".join(tiers), len(soaks), len(bad), max([int(d) for d in dlg] or [0]),
