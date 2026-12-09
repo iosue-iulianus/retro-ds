@@ -1410,6 +1410,9 @@ def ff6_fresh(rom, data, out):
         ", with the sanitizers" if asan else "", "; " + san.group(1) if san else "" if r.returncode == 0 else "; exit %d" % r.returncode))
 
 
+FF6_TOWER = "harness-finalf3-slot3-kefkas-tower"
+
+
 def ff6_scenes(rom, data, out):
     """FF6-5: when the party screen shows. From power-on through New Game
     and the opening (an event script runs all the way to Narshe): never,
@@ -1433,10 +1436,29 @@ def ff6_scenes(rom, data, out):
     ok = len(got) == 2 and got[0] == ("yes", "0", "shows") and got[1][0] == "no"
     report("ff6scenes", ok, "a save with control: %s; with an event pointer poked in: control %s" % (
         "the party screen shows" if got and got[0][2] == "shows" else "NO party screen", got[1][0] if len(got) > 1 else "?"))
-    # the world map's own test ($E5, $E3 zero, $E9 bit 4 clear): a save standing on it
+    # the world map's own test ($E7 bit 0: an event script running): a save standing on it
     text = harness(rom, out, [ff6_state(data, "harness-finalf3-slot2-world-map"), "wait 10", "ff6 where"], "scenes-world")
     got = re.findall(r"ff6 where: part world map, .*?control (yes|no) .*?the party screen (shows|doesn't show)", text)
     report("ff6scenes", got == [("yes", "shows")], "a save on the world map: %s" % ("control, the party screen shows" if got == [("yes", "shows")] else "NOT as expected: %s" % (got or text[-200:])))
+    # walking on the world map isn't a scene (two steps held, looked at mid-step)
+    text = harness(rom, out, [ff6_state(data, "harness-finalf3-slot2-world-map"), "wait 10", "ff6 where", "hold LEFT 40", "ff6 where", "hold DOWN 40", "ff6 where"], "scenes-world-walk")
+    got = re.findall(r"ff6 where: part world map, .*?control (yes|no) \(a scene for (\d+) frames\)", text)
+    report("ff6scenes", len(got) == 3 and all(g == ("yes", "0") for g in got), "walking on the world map: control in %d of %d looks (a scene for %s frames at most)" % (
+        sum(g[0] == "yes" for g in got), len(got), max([int(g[1]) for g in got] or [0])))
+    # a scripted airship flight is one: the descent onto Kefka's Tower (its
+    # event's own lines from "Right. We're going in!", CA/01A8, started as the
+    # field starts an event; the harness only), looked at every frame
+    lines = [ff6_state(data, FF6_TOWER), "wait 10", "ff6 where", "ff6 event CA01A8"]
+    for _ in range(4):
+        lines += ["tap A", "wait 28"]
+    for _ in range(130):
+        lines += ["wait 1", "ff6 where"]
+    text = harness(rom, out, lines, "scenes-flight")
+    got = re.findall(r"ff6 where: part world map, .*?control (yes|no) \(a scene for (\d+) frames\)", text)
+    counts = [int(g[1]) for g in got]
+    ok = len(got) > 40 and all(g[0] == "no" for g in got) and counts == sorted(counts) and counts[0] > 100
+    report("ff6scenes", ok, "a scripted airship flight (the descent onto Kefka's Tower): %d looks on the world map, control in %d; the scene's count goes on from the field's (%s to %s)" % (
+        len(got), sum(g[0] == "yes" for g in got), counts[0] if counts else "?", counts[-1] if counts else "?"))
     # FF6-4: the menu program running the ending's cinematics isn't a menu.
     # The ending can't be reached here (no save near it), so its marks are
     # put in by hand, the harness only: the menu program's NMI handler
@@ -1453,8 +1475,6 @@ def ff6_scenes(rom, data, out):
     report("ff6scenes", seen == [True, False], "the menu program with the event pointer on command BA: %s; on another command: %s" % (
         "taken for the ending" if seen[0] else "NOT taken for the ending", "a menu" if not seen[1] else "taken for the ending too"))
 
-
-FF6_TOWER = "harness-finalf3-slot3-kefkas-tower"
 
 
 def ff6_ending(rom, data, out):
@@ -1508,6 +1528,51 @@ def ff6_final(rom, data, out):
     report("ff6final", bool(ok), "the order menu %s; the final battle's formations %s; %d soaks, %d with failures; Kefka's dialogue uncovered for %s frames; %s%s" % (
         "a menu" if order else "NOT taken for a menu", ", ".join(tiers), len(soaks), len(bad), max([int(d) for d in dlg] or [0]),
         "the battle ended" if ended else "the battle did NOT end", "; the game's text against RetroDS's: %d differences that held" % sum(diffs)))
+
+
+def ff6_timing(rom, data, out):
+    """FF6-5's timings on real scenes, reached the game's own way and
+    looked at every frame. (1) The scenario choice (a save at it): Mog walks
+    to Locke and A picks his scenario, a scene of narration and a walk into
+    South Figaro: the party screen stays for the scene's first 600 frames,
+    the logo from then, the party screen back in the very look control
+    returns. (2) Sabin's scenario: nobody in the party during its narration
+    (the logo), the party screen when he stands on the world map. (3) A Tent
+    used on the world map from the game's menu (the harness puts one first
+    in the inventory): a scene under ten seconds through the tent's own map
+    and back, the party screen up throughout."""
+    where = r"ff6 where: part ([\w ]+), .*?party of (\d), control (yes|no) \(a scene for (\d+) frames\), the party screen (shows|doesn't show)"
+    split = ff6_state(data, "harness-ff3-3-slot1-scenario-split")
+
+    def run(tag, walk, n):
+        lines = [split, "wait 10", "ff6 where"] + walk + ["wait 8"]
+        for _ in range(n):
+            lines += ["tap A"] + ["wait 1", "ff6 where"] * 27
+        return re.findall(where, harness(rom, out, lines, tag))
+
+    got = run("timing-locke", ["hold LEFT 48", "wait 4", "hold DOWN 6"], 45)
+    scene = [g for g in got if g[2] == "no"]
+    early = [g for g in scene if int(g[3]) < 600]
+    late = [g for g in scene if int(g[3]) >= 600]
+    last = max([k for k, g in enumerate(got) if g[2] == "no"] or [0])
+    back = got[last + 1] if last + 1 < len(got) else None
+    ok = early and late and all(g[4] == "shows" for g in early) and all(g[4] != "shows" for g in late) and back and back[2] == "yes" and back[4] == "shows"
+    report("ff6timing", bool(ok), "Locke's scenario: the party screen through the scene's first 600 frames (%.1f s; shown in %d of %d looks), the logo for the next %d frames (%.1f s), the party screen %s" % (
+        600 / 60.1, sum(g[4] == "shows" for g in early), len(early), len(late), len(late) / 60.1,
+        "back in the look control returns" if back and back[2] == "yes" and back[4] == "shows" else "NOT back with control"))
+    got = run("timing-sabin", ["hold RIGHT 48", "wait 4", "hold DOWN 6"], 25)
+    none = [g for g in got if g[1] == "0"]
+    world = [g for g in got if g[0] == "world map" and g[2] == "yes"]
+    ok = none and all(g[4] != "shows" for g in none) and world and all(g[4] == "shows" for g in world)
+    report("ff6timing", bool(ok), "Sabin's scenario: nobody in the party for %d frames, the party screen up in %d of them; on the world map with control %d looks, shown in %d" % (
+        len(none), sum(g[4] == "shows" for g in none), len(world), sum(g[4] == "shows" for g in world)))
+    lines = [ff6_state(data, "harness-finalf3-slot2-world-map"), "wait 10", "poke 7E1869 1 F7", "poke 7E1969 1 03", "ff6 where",
+             "tap X", "wait 90", "tap A", "wait 40", "tap A", "wait 20", "tap A", "wait 20", "tap A"] + ["wait 1", "ff6 where"] * 900
+    got = [g for g in re.findall(where, harness(rom, out, lines, "timing-tent")) if g[0] in ("field", "world map")]   # (not the menu's last frames)
+    scene = [int(g[3]) for g in got if g[2] == "no"]
+    ok = scene and 300 < max(scene) < 600 and all(g[4] == "shows" for g in got) and got[-1][0] == "world map" and got[-1][2] == "yes" and any(g[0] == "field" for g in got)
+    report("ff6timing", bool(ok), "a Tent on the world map: a scene of %d frames (%.1f s) through the tent's map and back, the party screen up in %d of %d looks, control on the world map at the end: %s" % (
+        max(scene or [0]), max(scene or [0]) / 60.1, sum(g[4] == "shows" for g in got), len(got), got[-1][2] if got else "?"))
 
 
 def update_version(rom, data, out):
@@ -1567,7 +1632,7 @@ CHECKS = {
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
     "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
-    "ff6ending": ("ff6", ff6_ending), "ff6final": ("ff6", ff6_final),
+    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6final": ("ff6", ff6_final),
 }
 
 
