@@ -296,7 +296,8 @@ stand-in for GitHub's latest-release API serving a zip you give it:
    the new one (an `images/` folder that wasn't there isn't created), the
    restart ran with the same arguments, and `states/update/` is empty.
    `--apk APP.apk` instead of `--zip` serves an Android release (the APK
-   asset); docs/ANDROID.md, "Updates", says how the Android side was tested.
+   asset); docs/ANDROID.md, "Updates", says how the Android side works
+   (how it was first tested: `git show 383d2fe2:docs/ANDROID.md`).
    `--update-asset` lists the same APK a second time as
    `retrods-vX.Y.Z-android-update.apk`, the file Android's updater prefers
    (issue #35). The desktop build makes Android's choice with

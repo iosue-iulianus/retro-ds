@@ -668,14 +668,17 @@ There is no release workflow: a release is made by hand.
   top.
 - Overlays default to Off: the owner doesn't want the bezel (on OLED
   screens the black round the picture is the frame).
-- For the port, left by the rename: ES-DE's integration (`esde.c`) is
-  hidden until RetroDS adds itself to ES-DE's `snes` and `psx` systems
-  (it only ever added itself to `gba`; an entry an earlier version made is
-  taken out at start); links in `android.c` point at
-  wiki pages RetroDS doesn't have yet (Playing, Overlays); the Display
-  theme's hint mentions the web player (a translated string: change it with
-  its translations); the .po files keep translations of removed strings
-  (obsolete, warnings only); three display hints are fuzzy (shown in
-  English) until retranslated; Linux features with ROCKNIX roots (CPU
-  clocks, the volume file); region flags in the game list (SNES game codes
-  carry no region: perhaps from the ROM header's destination code).
+- For the port, left by the rename (re-checked Dec 9, 2026, #47): ES-DE's
+  integration (`esde.c`) is hidden until RetroDS adds itself to ES-DE's
+  `snes` and `psx` systems (it only ever added itself to `gba`; an entry an
+  earlier version made is taken out at start); the wiki has only Home and
+  Philosophy, but the pause menu's "No cheats found (see Cheats in the
+  wiki)" and a comment in `game.c` (`wiki/Overlays.md`) point at pages it
+  doesn't have; the .po files keep about 276 strings the app no longer
+  has, among them the old theme hint that named the web player and the
+  three fuzzy display hints (none of them shown; `tools/i18n.py` could
+  drop them); Linux features with ROCKNIX roots (CPU clocks, the volume
+  file `RETRODS_VOLUME`, `launch.sh`'s `pause_services` and
+  `watch_system`, the battery from `/sys`); region flags in the game list
+  are drawn by the code but never set (SNES game codes carry no region:
+  perhaps from the ROM header's destination code).
