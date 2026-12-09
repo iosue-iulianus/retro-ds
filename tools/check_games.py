@@ -1579,6 +1579,27 @@ def ff6_timing(rom, data, out):
     ok = none and all(g[4] != "shows" for g in none) and world and all(g[4] == "shows" for g in world)
     report("ff6timing", bool(ok), "Sabin's scenario: nobody in the party for %d frames, the party screen up in %d of them; on the world map with control %d looks, shown in %d" % (
         len(none), sum(g[4] == "shows" for g in none), len(world), sum(g[4] == "shows" for g in world)))
+    # (4) the way into Kefka's Tower, the game's own: the airship lifted off
+    # (its wheel's event, CA/F58D), B over the tower (the world map's own
+    # event: the airship goes down), "Right. We're going in!" on the deck,
+    # the party selection (one character put in each group by the pad),
+    # the scene that follows, the first group standing in the tower
+    lines = [ff6_state(data, "harness-ff3-3-slot3-all-characters"), "wait 10", "ff6 where", "ff6 event CAF58D"] + ["wait 1", "ff6 where"] * 300 + ["tap B"] + ["wait 1", "ff6 where"] * 300 + ["tap A"] + ["wait 1", "ff6 where"] * 200
+    for key in ["A", "DOWN", "DOWN", "A", "UP", "A", "DOWN", "RIGHT", "RIGHT", "A", "UP", "A", "DOWN", "RIGHT", "RIGHT", "A", "START"]:
+        lines += ["tap %s" % key] + ["wait 1", "ff6 where"] * 24
+    for _ in range(40):
+        lines += ["tap A"] + ["wait 1", "ff6 where"] * 29
+    got = re.findall(where, harness(rom, out, lines, "timing-tower"))
+    down = [g for g in got[300:420] if g[0] == "world map" and g[2] == "no"]
+    menu = [g for g in got if g[0] == "menu"]
+    after = got[max(k for k, g in enumerate(got) if g[0] == "menu") + 1:] if menu else []
+    early = [g for g in after if g[2] == "no" and int(g[3]) < 600]
+    late = [g for g in after if g[2] == "no" and int(g[3]) >= 600]
+    back = [g for g in after if g[2] == "yes"]
+    ok = (len(down) > 30 and len(menu) > 300 and all(g[4] != "shows" for g in menu) and early and all(g[4] == "shows" for g in early)
+          and late and all(g[4] != "shows" for g in late) and back and all(g[4] == "shows" for g in back) and back[0][0] == "field")
+    report("ff6timing", bool(ok), "into Kefka's Tower from the airship: the airship going down, %d looks without control; the party selection %d looks (the menu below, never the party screen); after it the party screen for %d frames till the scene is ten seconds old, the logo for %d (%.1f s), the party screen back in the tower with control: %s" % (
+        len(down), len(menu), len(early), len(late), len(late) / 60.1, "yes" if back and back[0][4] == "shows" else "NO"))
     lines = [ff6_state(data, "harness-finalf3-slot2-world-map"), "wait 10", "poke 7E1869 1 F7", "poke 7E1969 1 03", "ff6 where",
              "tap X", "wait 90", "tap A", "wait 40", "tap A", "wait 20", "tap A", "wait 20", "tap A"] + ["wait 1", "ff6 where"] * 900
     got = [g for g in re.findall(where, harness(rom, out, lines, "timing-tent")) if g[0] in ("field", "world map")]   # (not the menu's last frames)
@@ -1604,6 +1625,36 @@ def ff6_swap(rom, data, out):
     ok = len(parties) == 4 and len(set(parties[:3])) == 3 and parties[3] == parties[0] and all(len(q) == 4 for q in parties) and len(looks) == 451 and not hidden and scenes < 60
     report("ff6swap", ok, "Y in Kefka's Tower, three presses: the parties read %s; back to the first: %s; the party screen up in %d of %d looks (the longest the game held control back: %d frames)" % (
         " / ".join(",".join(q) for q in parties[:3]), "yes" if len(parties) == 4 and parties[3] == parties[0] else "NO", len(looks) - len(hidden), len(looks), scenes))
+
+
+FF6_WALK = "harness-ff3-3-slot3-all-characters"
+FF6_WHERE = r"ff6 where: part ([\w ]+), .*?party of (\d), control (yes|no) \(a scene for (\d+) frames\), the party screen (shows|doesn't show)"
+
+
+def ff6_looks(n, keys=None):
+    return [("hold %s 1" % keys) if keys else "wait 1", "ff6 where"] * n
+
+
+def ff6_vehicles(rom, data, out):
+    """FF6-5 through the world map's vehicles (Mode 7), looked at every
+    frame. A chocobo: the stable's own event from its Yes (CA/7A41: 80 GP,
+    the ride out of the stable, the world map on the chocobo), ridden, B to
+    get off. The airship: the wheel's own lift-off (CA/F58D), flown, X back
+    to its deck. Both started as the field starts an event (the harness
+    only). The party screen must be up in every look: no scene here is ten
+    seconds long, and the rides themselves are the player's."""
+    lines = [ff6_state(data, FF6_WALK), "wait 10", "ff6 where", "ff6 event CA7A41"] + ff6_looks(500) + ff6_looks(200, "A") + ff6_looks(100, "LEFT") + ["tap B"] + ff6_looks(200) + ff6_looks(60, "DOWN")
+    got = re.findall(FF6_WHERE, harness(rom, out, lines, "vehicles-chocobo"))
+    ride = [g for g in got[430:800] if g[0] == "world map" and g[2] == "yes"]
+    ok = len(got) == 1061 and all(g[4] == "shows" for g in got) and len(ride) > 300 and got[-1][0] == "world map" and got[-1][2] == "yes" and max(int(g[3]) for g in got) < 600
+    report("ff6vehicles", ok, "a chocobo from the stable, ridden and left with B: the party screen up in %d of %d looks; the longest scene %d frames; riding with control in %d looks; on foot with control at the end: %s" % (
+        sum(g[4] == "shows" for g in got), len(got), max([int(g[3]) for g in got] or [0]), len(ride), got[-1][2] if got else "?"))
+    lines = [ff6_state(data, FF6_WALK), "wait 10", "ff6 where", "ff6 event CAF58D"] + ff6_looks(300) + ff6_looks(200, "A") + ff6_looks(120, "LEFT") + ["tap X"] + ff6_looks(240)
+    got = re.findall(FF6_WHERE, harness(rom, out, lines, "vehicles-airship"))
+    fly = [g for g in got[200:620] if g[0] == "world map" and g[2] == "yes"]
+    ok = len(got) == 861 and all(g[4] == "shows" for g in got) and len(fly) > 400 and got[-1][0] == "field" and got[-1][2] == "yes" and max(int(g[3]) for g in got) < 600
+    report("ff6vehicles", ok, "the airship: lift-off, flown, X to its deck: the party screen up in %d of %d looks; the longest scene %d frames; flying with control in %d looks; on the deck with control at the end: %s" % (
+        sum(g[4] == "shows" for g in got), len(got), max([int(g[3]) for g in got] or [0]), len(fly), got[-1][2] if got else "?"))
 
 
 def update_version(rom, data, out):
@@ -1663,7 +1714,7 @@ CHECKS = {
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
     "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
-    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6final": ("ff6", ff6_final),
+    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6vehicles": ("ff6", ff6_vehicles), "ff6final": ("ff6", ff6_final),
 }
 
 
