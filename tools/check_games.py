@@ -1454,6 +1454,62 @@ def ff6_scenes(rom, data, out):
         "taken for the ending" if seen[0] else "NOT taken for the ending", "a menu" if not seen[1] else "taken for the ending too"))
 
 
+FF6_TOWER = "harness-finalf3-slot3-kefkas-tower"
+
+
+def ff6_ending(rom, data, out):
+    """FF6-4: the game's real ending, reached without playing: on a save in
+    Kefka's Tower the field's event pointer is put on the ending's event
+    (CA/1379, GameEnding; the harness only), which hands over to the menu
+    program for the cinematics within a few frames. Every look taken while
+    the menu program runs them must say so, and the party screen never
+    shows."""
+    lines = [ff6_state(data, FF6_TOWER), "wait 10", "poke 7E00E1 1 00", "poke 7E00E5 2 1379", "poke 7E00E7 1 CA"]
+    for _ in range(25):
+        lines += ["tap A", "wait 120", "ff6 where"]
+    text = harness(rom, out, lines, "ending")
+    rows = text.split("ff6 where: ")
+    menu = [k for k, r in enumerate(rows) if r.startswith("part menu")]
+    told = [k for k in menu if "the ending's cinematics" in rows[k - 1]]
+    shown = [r for r in rows if "the party screen shows" in r]
+    report("ff6ending", len(menu) >= 5 and told == menu and not shown,
+           "the ending's event from a save in Kefka's Tower, 3000 frames: the menu program running in %d looks, taken for the ending's cinematics in %d; the party screen shown in %d" % (
+               len(menu), len(told), len(shown)))
+
+
+def ff6_final(rom, data, out):
+    """The final battle the game's own way, without playing: from a save
+    in Kefka's Tower the event pointer goes to the order menu (CA/0F4B,
+    command $9D), START accepts the order, then to the battle command
+    (CA/0F6D: battle 101). The battle is soaked with both detectors; the
+    harness sets the monsters' HP to 1 % before each soak so the game's own
+    script changes the battle (formation $1D7 to $200, $201, $202) and
+    Kefka speaks. No soak may fail, every tier must be seen, his dialogue
+    must be uncovered, and the battle must end."""
+    lines = [ff6_state(data, FF6_TOWER), "wait 10", "poke 7E00E5 2 0F4B", "poke 7E00E7 1 CA", "wait 120", "ff6 where",
+             "tap START", "wait 90", "poke 7E00E1 1 00", "poke 7E00E5 2 0F6D", "poke 7E00E7 1 CA", "wait 430", "ff6 episodes fin"]
+    for k in range(12):
+        lines += ["poke 7E3BF4 2 270F", "poke 7E3BF6 2 270F", "poke 7E3BF8 2 270F", "poke 7E3BFA 2 270F",
+                  "ff6 monhp 1", "ff6 soak 2400 %d" % (301 + k), "peek 7E11E0 2", "ff6 part"]
+    text = harness(rom, out, lines, "final")
+    order = "part menu" in text.split("ff6 where: ")[1] if "ff6 where: " in text else False
+    soaks = re.findall(r"ff6 soak: (\d+) frames, .*? (\d+) failures", text)
+    tiers = []
+    for lo, hi in re.findall(r"peek 7E11E0: (\w\w) (\w\w)", text):
+        f = "$%s%s" % (hi, lo)
+        if f not in tiers:
+            tiers.append(f)
+    diffs = [sum(int(n) for n in d) for d in re.findall(r"the party (\d+), the commands (\d+), the enemies (\d+), the open list (\d+) differences that held", text)]
+    dlg = re.findall(r"ff6 episode \d+: formation 0202 [^\n]*dialogue (\d+)", text)
+    over = [e for e in re.findall(r"ff6 episode \d+: [^\n]*", text) if "over a dialogue" in e or "ordinary turn" in e]
+    ended = "the battle ended" in text and text.rstrip().split("ff6 part: ")[-1].startswith("field")
+    bad = [s for s in soaks if s[1] != "0"]
+    ok = order and soaks and not bad and tiers == ["$01D7", "$0200", "$0201", "$0202"] and any(int(d) > 300 for d in dlg) and not over and ended and diffs and not sum(diffs)
+    report("ff6final", bool(ok), "the order menu %s; the final battle's formations %s; %d soaks, %d with failures; Kefka's dialogue uncovered for %s frames; %s%s" % (
+        "a menu" if order else "NOT taken for a menu", ", ".join(tiers), len(soaks), len(bad), max([int(d) for d in dlg] or [0]),
+        "the battle ended" if ended else "the battle did NOT end", "; the game's text against RetroDS's: %d differences that held" % sum(diffs)))
+
+
 def update_version(rom, data, out):
     """the updater and a test build (VERSION with a -suffix, as 1.2.0-ff6):
     the app at its game list, asking tools/update_mock.py for the latest
@@ -1511,6 +1567,7 @@ CHECKS = {
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
     "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
+    "ff6ending": ("ff6", ff6_ending), "ff6final": ("ff6", ff6_final),
 }
 
 
