@@ -1,5 +1,5 @@
-/* PlayStation discs (see disc.h): the cue sheet's data track, and the
- * ISO 9660 file system on it as far as SYSTEM.CNF. */
+/* PlayStation discs (see disc.h): the first data track of a .cue, .chd
+ * or .pbp, and the ISO 9660 file system on it as far as SYSTEM.CNF. */
 #include "disc.h"
 #include "emu.h"
 
@@ -9,14 +9,39 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <zlib.h>
 
-/* The cue's first track: its file (a path beside the cue) and how its
- * sectors are laid out. */
+#include <libchdr/cdrom.h>
+#include <libchdr/chd.h>
+
+/* A disc as RetroDS reads it: its first track's sectors, from a .cue's
+ * .bin, a .chd (MAME's compressed disc, through libchdr) or a .pbp (the
+ * PSP's eboot: zlib blocks of 16 sectors). A sector's number counts from
+ * the track's start (index 01), as an ISO 9660 block number does. */
+typedef enum { DISC_CUE, DISC_CHD, DISC_PBP } DiscKind;
+
+#define PBP_BLOCK_SECTORS 16
+#define PBP_BLOCK_BYTES (PBP_BLOCK_SECTORS * 2352)
+#define PBP_BLOCKS_MAX 32256 /* (the PSAR's table: about 1 GB of sectors) */
+#define NONE UINT32_MAX
+
 typedef struct {
-	char file[1100];
+	DiscKind kind;
 	int sectorSize; /* 2352 (raw), 2336 (mode 2 without sync) or 2048 */
 	int dataOffset; /* where the 2048 bytes of user data start in one */
-} Track;
+	FILE* f;        /* the .cue's track file, or the .pbp */
+	/* .chd */
+	chd_file* chd;
+	uint8_t* hunk;
+	uint32_t framesPerHunk, firstFrame, frames, hunkNum;
+	/* .pbp */
+	uint32_t* blockAt; /* each block's place in the file */
+	uint16_t* blockSize;
+	uint32_t blocks, blockNum;
+	uint8_t *block, *packed;
+	z_stream z;
+	bool zOpen;
+} Disc;
 
 /* the word after `key` on a cue line, quoted or not */
 static bool cue_value(const char* line, char* out, size_t n) {
@@ -32,10 +57,10 @@ static bool cue_value(const char* line, char* out, size_t n) {
 	return out[0] != 0;
 }
 
-static bool cue_first_track(const char* cuePath, Track* t) {
+/* the .cue's first track: its file (a path beside the cue) opened */
+static bool cue_open(Disc* d, const char* cuePath) {
 	FILE* f = fopen(cuePath, "r");
 	if (!f) return false;
-	memset(t, 0, sizeof(*t));
 	char line[1200], file[1024] = "";
 	bool found = false;
 	while (!found && fgets(line, sizeof line, f)) {
@@ -46,25 +71,167 @@ static bool cue_first_track(const char* cuePath, Track* t) {
 			char mode[32] = "";
 			int num = 0;
 			if (sscanf(p + 5, "%d %31s", &num, mode) != 2) continue;
-			if (!strcasecmp(mode, "MODE2/2352")) t->sectorSize = 2352, t->dataOffset = 24;
-			else if (!strcasecmp(mode, "MODE1/2352")) t->sectorSize = 2352, t->dataOffset = 16;
-			else if (!strcasecmp(mode, "MODE2/2336")) t->sectorSize = 2336, t->dataOffset = 8;
-			else if (!strcasecmp(mode, "MODE1/2048") || !strcasecmp(mode, "MODE2/2048")) t->sectorSize = 2048, t->dataOffset = 0;
+			if (!strcasecmp(mode, "MODE2/2352")) d->sectorSize = 2352, d->dataOffset = 24;
+			else if (!strcasecmp(mode, "MODE1/2352")) d->sectorSize = 2352, d->dataOffset = 16;
+			else if (!strcasecmp(mode, "MODE2/2336")) d->sectorSize = 2336, d->dataOffset = 8;
+			else if (!strcasecmp(mode, "MODE1/2048") || !strcasecmp(mode, "MODE2/2048")) d->sectorSize = 2048, d->dataOffset = 0;
 			else continue; /* (an audio track first: not a game disc) */
 			found = true;
 		}
 	}
 	fclose(f);
 	if (!found) return false;
+	char path[1100];
 	const char* slash = strrchr(cuePath, '/');
-	if (file[0] == '/' || !slash) snprintf(t->file, sizeof t->file, "%s", file);
-	else snprintf(t->file, sizeof t->file, "%.*s/%s", (int) (slash - cuePath), cuePath, file);
+	if (file[0] == '/' || !slash) snprintf(path, sizeof path, "%s", file);
+	else snprintf(path, sizeof path, "%.*s/%s", (int) (slash - cuePath), cuePath, file);
+	d->f = fopen(path, "rb");
+	return d->f != NULL;
+}
+
+/* the .chd's first track, from its track list (chdman's CHT2 lines, or
+ * the older CHTR); its sectors sit in frames of 2448 bytes (the sector
+ * and its subcode), packed into hunks */
+static bool chd_open_disc(Disc* d, const char* path) {
+	if (chd_open(path, CHD_OPEN_READ, NULL, &d->chd) != CHDERR_NONE) return false;
+	const chd_header* h = chd_get_header(d->chd);
+	if (!h->hunkbytes || h->hunkbytes % CD_FRAME_SIZE) return false;
+	d->framesPerHunk = h->hunkbytes / CD_FRAME_SIZE;
+	char meta[256] = "", type[32] = "", sub[32], pgType[32] = "", pgSub[32];
+	int track = 0, frames = 0, pregap = 0, postgap = 0;
+	uint32_t len = 0;
+	if (chd_get_metadata(d->chd, CDROM_TRACK_METADATA2_TAG, 0, meta, sizeof meta - 1, &len, NULL, NULL) == CHDERR_NONE) {
+		meta[len < sizeof meta ? len : sizeof meta - 1] = 0;
+		if (sscanf(meta, "TRACK:%d TYPE:%31s SUBTYPE:%31s FRAMES:%d PREGAP:%d PGTYPE:%31s PGSUB:%31s POSTGAP:%d", &track,
+		           type, sub, &frames, &pregap, pgType, pgSub, &postgap) < 5)
+			return false;
+	} else if (chd_get_metadata(d->chd, CDROM_TRACK_METADATA_TAG, 0, meta, sizeof meta - 1, &len, NULL, NULL) == CHDERR_NONE) {
+		meta[len < sizeof meta ? len : sizeof meta - 1] = 0;
+		if (sscanf(meta, "TRACK:%d TYPE:%31s SUBTYPE:%31s FRAMES:%d", &track, type, sub, &frames) != 4) return false;
+	} else {
+		return false; /* (not a CD) */
+	}
+	if (track != 1 || frames <= 0) return false;
+	if (!strcmp(type, "MODE2_RAW")) d->sectorSize = 2352, d->dataOffset = 24;
+	else if (!strcmp(type, "MODE1_RAW")) d->sectorSize = 2352, d->dataOffset = 16;
+	else if (!strcmp(type, "MODE2") || !strcmp(type, "MODE2_FORM_MIX")) d->sectorSize = 2336, d->dataOffset = 8;
+	else if (!strcmp(type, "MODE1") || !strcmp(type, "MODE2_FORM1")) d->sectorSize = 2048, d->dataOffset = 0;
+	else return false; /* (an audio track first: not a game disc) */
+	/* a pregap kept in the file ("V" in PGTYPE) comes before index 01 */
+	if (pregap > 0 && pgType[0] == 'V') d->firstFrame = (uint32_t) pregap;
+	d->frames = (uint32_t) frames;
+	d->hunk = malloc(h->hunkbytes);
+	d->hunkNum = NONE;
+	return d->hunk != NULL;
+}
+
+static uint32_t le32(const uint8_t* p);
+
+/* the .pbp's first disc (a PSTITLEIMG holds up to five: the first, as a
+ * .cue's first track): its PSISOIMG's table of blocks. Encrypted ones
+ * (the PlayStation Store's own) can't be read, as SwanStation can't. */
+static bool pbp_open(Disc* d, const char* path) {
+	uint8_t b[40];
+	if (!(d->f = fopen(path, "rb")) || fread(b, 1, 40, d->f) != 40 || memcmp(b, "\0PBP", 4)) return false;
+	long psar = (long) le32(b + 36), iso = psar;
+	if (fseek(d->f, psar, SEEK_SET) || fread(b, 1, 16, d->f) != 16) return false;
+	if (!memcmp(b, "PSTITLEIMG000000", 16)) {
+		if (fseek(d->f, psar + 0x200, SEEK_SET) || fread(b, 1, 4, d->f) != 4) return false;
+		if (!memcmp(b, "\0PGD", 4) || !le32(b)) return false;
+		iso = psar + (long) le32(b);
+	}
+	if (fseek(d->f, iso, SEEK_SET) || fread(b, 1, 12, d->f) != 12 || memcmp(b, "PSISOIMG0000", 12)) return false;
+	if (fseek(d->f, iso + 0x400, SEEK_SET) || fread(b, 1, 4, d->f) != 4 || !memcmp(b, "\0PGD", 4)) return false;
+	if (fseek(d->f, iso + 0xBFC, SEEK_SET) || fread(b, 1, 4, d->f) != 4) return false;
+	long data = iso + (long) le32(b);
+	d->blockAt = malloc(PBP_BLOCKS_MAX * sizeof *d->blockAt);
+	d->blockSize = malloc(PBP_BLOCKS_MAX * sizeof *d->blockSize);
+	d->block = malloc(PBP_BLOCK_BYTES);
+	d->packed = malloc(PBP_BLOCK_BYTES);
+	if (!d->blockAt || !d->blockSize || !d->block || !d->packed || fseek(d->f, iso + 0x4000, SEEK_SET)) return false;
+	/* each entry: its place from the data's start, its size, 26 bytes more;
+	 * the table ends at the first empty one */
+	uint8_t e[32];
+	while (d->blocks < PBP_BLOCKS_MAX && fread(e, 1, 32, d->f) == 32) {
+		uint16_t size = (uint16_t) (e[4] | e[5] << 8);
+		if (!size || size > PBP_BLOCK_BYTES) break;
+		d->blockAt[d->blocks] = (uint32_t) (data + le32(e));
+		d->blockSize[d->blocks++] = size;
+	}
+	if (!d->blocks || inflateInit2(&d->z, -MAX_WBITS) != Z_OK) return false;
+	d->zOpen = true;
+	d->sectorSize = 2352, d->dataOffset = 24; /* (raw mode 2 sectors, as SwanStation reads them) */
+	d->blockNum = NONE;
 	return true;
 }
 
-static bool read_sector(FILE* f, const Track* t, uint32_t lba, uint8_t out[2048]) {
-	if (fseek(f, (long) lba * t->sectorSize + t->dataOffset, SEEK_SET)) return false;
-	return fread(out, 1, 2048, f) == 2048;
+static void disc_close(Disc* d) {
+	if (!d) return;
+	if (d->f) fclose(d->f);
+	if (d->chd) chd_close(d->chd);
+	if (d->zOpen) inflateEnd(&d->z);
+	free(d->hunk);
+	free(d->blockAt);
+	free(d->blockSize);
+	free(d->block);
+	free(d->packed);
+	free(d);
+}
+
+/* a disc by its file's extension: .cue, .chd or .pbp; NULL if it can't be read */
+static Disc* disc_open(const char* path) {
+	const char* slash = strrchr(path, '/');
+	const char* dot = strrchr(slash ? slash : path, '.');
+	Disc* d = calloc(1, sizeof *d);
+	if (!d || !dot) {
+		free(d);
+		return NULL;
+	}
+	bool ok = false;
+	if (!strcasecmp(dot, ".chd")) d->kind = DISC_CHD, ok = chd_open_disc(d, path);
+	else if (!strcasecmp(dot, ".pbp")) d->kind = DISC_PBP, ok = pbp_open(d, path);
+	else d->kind = DISC_CUE, ok = cue_open(d, path);
+	if (!ok) {
+		disc_close(d);
+		return NULL;
+	}
+	return d;
+}
+
+static bool read_sector(Disc* d, uint32_t lba, uint8_t out[2048]) {
+	if (d->kind == DISC_CHD) {
+		if (lba >= d->frames) return false;
+		uint32_t frame = d->firstFrame + lba, hunk = frame / d->framesPerHunk;
+		if (hunk != d->hunkNum) {
+			d->hunkNum = NONE;
+			if (chd_read(d->chd, hunk, d->hunk) != CHDERR_NONE) return false;
+			d->hunkNum = hunk;
+		}
+		memcpy(out, d->hunk + (frame % d->framesPerHunk) * CD_FRAME_SIZE + d->dataOffset, 2048);
+		return true;
+	}
+	if (d->kind == DISC_PBP) {
+		uint32_t blk = lba / PBP_BLOCK_SECTORS;
+		if (blk >= d->blocks) return false;
+		if (blk != d->blockNum) {
+			d->blockNum = NONE;
+			uint16_t size = d->blockSize[blk];
+			bool raw = size == PBP_BLOCK_BYTES; /* (stored as it is) */
+			if (fseek(d->f, (long) d->blockAt[blk], SEEK_SET) || fread(raw ? d->block : d->packed, 1, size, d->f) != size)
+				return false;
+			if (!raw) {
+				d->z.next_in = d->packed, d->z.avail_in = size;
+				d->z.next_out = d->block, d->z.avail_out = PBP_BLOCK_BYTES;
+				/* (the last block of a disc can come out short) */
+				if (inflateReset(&d->z) != Z_OK || inflate(&d->z, Z_FINISH) != Z_STREAM_END) return false;
+			}
+			d->blockNum = blk;
+		}
+		memcpy(out, d->block + (lba % PBP_BLOCK_SECTORS) * 2352 + d->dataOffset, 2048);
+		return true;
+	}
+	if (fseek(d->f, (long) lba * d->sectorSize + d->dataOffset, SEEK_SET)) return false;
+	return fread(out, 1, 2048, d->f) == 2048;
 }
 
 static uint32_t le32(const uint8_t* p) {
@@ -72,12 +239,12 @@ static uint32_t le32(const uint8_t* p) {
 }
 
 /* SYSTEM.CNF from the root directory, as text (up to n - 1 bytes) */
-static bool read_system_cnf(FILE* f, const Track* t, const uint8_t pvd[2048], char* out, size_t n) {
+static bool read_system_cnf(Disc* d, const uint8_t pvd[2048], char* out, size_t n) {
 	const uint8_t* root = pvd + 156;
 	uint32_t lba = le32(root + 2), size = le32(root + 10);
 	uint8_t sec[2048];
 	for (uint32_t done = 0; done < size && done < 64 * 2048; done += 2048) {
-		if (!read_sector(f, t, lba + done / 2048, sec)) return false;
+		if (!read_sector(d, lba + done / 2048, sec)) return false;
 		for (int at = 0; at < 2048;) {
 			int len = sec[at];
 			if (len < 33 || at + len > 2048) break; /* (the rest of this sector is empty; or a record too short to be one) */
@@ -86,7 +253,7 @@ static bool read_system_cnf(FILE* f, const Track* t, const uint8_t pvd[2048], ch
 			if (nameN >= 10 && 33 + nameN <= len && !strncasecmp(name, "SYSTEM.CNF", 10) && (nameN == 10 || name[10] == ';')) {
 				uint32_t flba = le32(sec + at + 2), fsize = le32(sec + at + 10);
 				uint8_t data[2048];
-				if (!fsize || !read_sector(f, t, flba, data)) return false;
+				if (!fsize || !read_sector(d, flba, data)) return false;
 				size_t k = fsize < 2048 ? fsize : 2048;
 				if (k > n - 1) k = n - 1;
 				memcpy(out, data, k);
@@ -132,28 +299,26 @@ static bool serial_from_cnf(const char* cnf, char* out, size_t n) {
 	return false;
 }
 
-bool disc_code(const char* cuePath, char* out, size_t n) {
-	Track t;
-	if (!cue_first_track(cuePath, &t)) return false;
-	FILE* f = fopen(t.file, "rb");
-	if (!f) return false;
+bool disc_code(const char* discPath, char* out, size_t n) {
+	Disc* d = disc_open(discPath);
+	if (!d) return false;
 	uint8_t pvd[2048];
-	bool ok = read_sector(f, &t, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5);
+	bool ok = read_sector(d, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5);
 	if (ok) {
 		char cnf[2048];
-		if (!read_system_cnf(f, &t, pvd, cnf, sizeof cnf) || !serial_from_cnf(cnf, out, n))
+		if (!read_system_cnf(d, pvd, cnf, sizeof cnf) || !serial_from_cnf(cnf, out, n))
 			snprintf(out, n, "%08X", emu_crc32(0, pvd, sizeof pvd));
 	}
-	fclose(f);
+	disc_close(d);
 	return ok;
 }
 
 /* the directory entry `name` (no version) in the directory at lba, size */
-static bool find_entry(FILE* f, const Track* t, uint32_t lba, uint32_t size, const char* name, size_t nameN, uint32_t* outLba,
+static bool find_entry(Disc* d, uint32_t lba, uint32_t size, const char* name, size_t nameN, uint32_t* outLba,
                        uint32_t* outSize, bool* dir) {
 	uint8_t sec[2048];
 	for (uint32_t done = 0; done < size && done < 256 * 2048; done += 2048) {
-		if (!read_sector(f, t, lba + done / 2048, sec)) return false;
+		if (!read_sector(d, lba + done / 2048, sec)) return false;
 		for (int at = 0; at < 2048;) {
 			int len = sec[at];
 			if (len < 33 || at + len > 2048) break; /* (empty, or too short to be a record) */
@@ -172,7 +337,7 @@ static bool find_entry(FILE* f, const Track* t, uint32_t lba, uint32_t size, con
 }
 
 /* a file by its path on the disc (directories split by sep, any case, no version) */
-static bool find_path(FILE* f, const Track* t, const uint8_t pvd[2048], const char* path, char sep, uint32_t* lba,
+static bool find_path(Disc* d, const uint8_t pvd[2048], const char* path, char sep, uint32_t* lba,
                       uint32_t* size) {
 	*lba = le32(pvd + 156 + 2), *size = le32(pvd + 156 + 10);
 	bool dir = true;
@@ -180,25 +345,23 @@ static bool find_path(FILE* f, const Track* t, const uint8_t pvd[2048], const ch
 		while (*p == sep) ++p;
 		size_t k = strcspn(p, (char[]) { sep, 0 });
 		if (!k) break;
-		if (!dir || !find_entry(f, t, *lba, *size, p, k, lba, size, &dir)) return false;
+		if (!dir || !find_entry(d, *lba, *size, p, k, lba, size, &dir)) return false;
 		p += k;
 	}
 	return !dir;
 }
 
-uint8_t* disc_read_file(const char* cuePath, const char* path, size_t* n) {
+uint8_t* disc_read_file(const char* discPath, const char* path, size_t* n) {
 	*n = 0;
-	Track t;
-	if (!cue_first_track(cuePath, &t)) return NULL;
-	FILE* f = fopen(t.file, "rb");
-	if (!f) return NULL;
+	Disc* d = disc_open(discPath);
+	if (!d) return NULL;
 	uint8_t pvd[2048], *out = NULL;
 	uint32_t lba, size;
-	if (read_sector(f, &t, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5) &&
-	    find_path(f, &t, pvd, path, '/', &lba, &size) && size && size <= 8u * 1024 * 1024 && (out = malloc(size))) {
+	if (read_sector(d, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5) &&
+	    find_path(d, pvd, path, '/', &lba, &size) && size && size <= 8u * 1024 * 1024 && (out = malloc(size))) {
 		for (uint32_t done = 0; done < size; done += 2048) {
 			uint8_t sec[2048];
-			if (!read_sector(f, &t, lba + done / 2048, sec)) {
+			if (!read_sector(d, lba + done / 2048, sec)) {
 				free(out);
 				out = NULL;
 				break;
@@ -207,7 +370,7 @@ uint8_t* disc_read_file(const char* cuePath, const char* path, size_t* n) {
 		}
 		if (out) *n = size;
 	}
-	fclose(f);
+	disc_close(d);
 	return out;
 }
 
@@ -238,38 +401,36 @@ static bool boot_path_from_cnf(const char* cnf, char* out, size_t n) {
 	return false;
 }
 
-uint8_t* disc_boot_program(const char* cuePath, char* name, size_t nameN, size_t* n) {
+uint8_t* disc_boot_program(const char* discPath, char* name, size_t nameN, size_t* n) {
 	*n = 0;
 	name[0] = 0;
-	Track t;
-	if (!cue_first_track(cuePath, &t)) return NULL;
-	FILE* f = fopen(t.file, "rb");
-	if (!f) return NULL;
+	Disc* d = disc_open(discPath);
+	if (!d) return NULL;
 	uint8_t pvd[2048], sec[2048], *out = NULL;
 	uint32_t lba = 0, size = 0;
 	bool found = false;
-	if (read_sector(f, &t, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5)) {
+	if (read_sector(d, 16, pvd) && pvd[0] == 1 && !memcmp(pvd + 1, "CD001", 5)) {
 		/* SYSTEM.CNF's first sector as text, whatever its size says (as rcheevos) */
 		uint32_t cnf, cnfSize;
 		char text[2048];
-		if (find_path(f, &t, pvd, "SYSTEM.CNF", '\\', &cnf, &cnfSize) && read_sector(f, &t, cnf, sec)) {
+		if (find_path(d, pvd, "SYSTEM.CNF", '\\', &cnf, &cnfSize) && read_sector(d, cnf, sec)) {
 			memcpy(text, sec, 2047);
 			text[2047] = 0;
-			found = boot_path_from_cnf(text, name, nameN) && find_path(f, &t, pvd, name, '\\', &lba, &size);
+			found = boot_path_from_cnf(text, name, nameN) && find_path(d, pvd, name, '\\', &lba, &size);
 		}
 		if (!found) {
 			snprintf(name, nameN, "PSX.EXE");
-			found = find_path(f, &t, pvd, name, '\\', &lba, &size);
+			found = find_path(d, pvd, name, '\\', &lba, &size);
 		}
 	}
-	if (found && read_sector(f, &t, lba, sec)) {
+	if (found && read_sector(d, lba, sec)) {
 		/* a PS-X EXE header gives the program's size without its 2048 bytes */
 		if (!memcmp(sec, "PS-X EXE", 7)) size = le32(sec + 28) + 2048;
 		if (size > 64u * 1024 * 1024) size = 64u * 1024 * 1024;
 		if (size && (out = malloc(size))) {
 			uint32_t done = size < 2048 ? size : 2048;
 			memcpy(out, sec, done);
-			while (done < size && read_sector(f, &t, lba + done / 2048, sec)) {
+			while (done < size && read_sector(d, lba + done / 2048, sec)) {
 				uint32_t k = size - done < 2048 ? size - done : 2048;
 				memcpy(out + done, sec, k);
 				done += k;
@@ -278,6 +439,6 @@ uint8_t* disc_boot_program(const char* cuePath, char* name, size_t nameN, size_t
 		}
 	}
 	if (!out) name[0] = 0;
-	fclose(f);
+	disc_close(d);
 	return out;
 }

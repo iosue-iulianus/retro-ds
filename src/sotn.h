@@ -18,7 +18,7 @@ bool sotn_is(const char* gameCode);
  * from, checked against the logo measured): RGBA, its clear pixels
  * transparent, at its shape on a television (1150 x 484). malloc'd; NULL
  * if it isn't there. */
-uint8_t* sotn_disc_logo(const char* cuePath, int* w, int* h);
+uint8_t* sotn_disc_logo(const char* discPath, int* w, int* h);
 
 /* ---- SOTN-2 to 4: the castle map on the second screen */
 
