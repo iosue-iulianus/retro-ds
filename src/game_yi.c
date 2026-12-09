@@ -1094,10 +1094,7 @@ static void draw_kid(int s) {
 	int g = game_screen();
 	SDL_Rect img = ui_image_rect(g, picH ? picW : YI_FW, picH ? picH : YI_FH, cfg->scale);
 	float k = picH > 0 ? img.h / (float) picH : 1, kx = picW > 0 ? img.w / (float) picW : k;
-	float pt = ui_screen_ppi(s), pb = ui_screen_ppi(g), gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
-#ifdef __ANDROID__
-	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
-#endif
+	float pt = ui_screen_ppi(s), pb = ui_screen_ppi(g), gap = ui_screen_gap_mm();
 	float ratio = pt > 0 && pb > 0 ? pt / pb : 1, gapPx = pt > 0 ? gap / 25.4f * pt : 0;
 	int w = (int) lroundf(p->w * kx * ratio), h = (int) lroundf(p->h * k * ratio);
 	int ty = pageH + (int) lroundf(gapPx + img.y * ratio + kidY * k * ratio);

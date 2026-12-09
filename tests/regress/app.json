@@ -177,6 +177,31 @@
    "rules": [],
    "check": "updver",
    "expect": "The updater, asked by a test build (VERSION 1.2.0-ff6) at its game list: the latest release 1.2.0 isn't newer (the build was made from it and holds more), 1.2.1 is. tools/update_mock.py stands in for GitHub."
+  },
+  {
+   "id": "app-gap-automatic",
+   "rules": [],
+   "state": "harness-file1-overworld",
+   "settings": {
+    "screen_gap_mm": -1
+   },
+   "script": [
+    "60 HOME",
+    "+4 -",
+    "+16 R",
+    "+4 -",
+    "+16 R",
+    "+4 -",
+    "+26 SHOT:screens"
+   ],
+   "expect": "The pause menu's Screens page with Gap between screens on Automatic, at the Duo's sizes: its value reads \"Automatic (Duo: 25 mm)\", the device's own gap that Automatic stands for (a Thor's reads \"Automatic (Thor: 20 mm)\").",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the device and its gap are told by its screens' sizes",
+     "match": "screens: known device, Retroid Pocket Duo \\(the gap between its screens: 25 mm\\)"
+    }
+   ]
   }
  ]
 }

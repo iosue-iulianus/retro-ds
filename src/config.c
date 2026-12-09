@@ -629,8 +629,18 @@ int config_setting_index(const Config* c, const Setting* s) {
 	return -1;
 }
 
+bool ui_known_gap(const char** device, int* mm); /* (ui.c: the device's own gap between its screens, where known) */
+
 void config_setting_text(const Config* c, const Setting* s, char* out, size_t n) {
 	int i = config_setting_index(c, s);
+	/* Gap between screens on Automatic: which device's gap that is, where
+	 * it's known ("Automatic (Duo: 25 mm)"; the owner, Dec 9, 2026) */
+	const char* device;
+	int mm;
+	if (i >= 0 && !strcmp(s->key, "screen_gap_mm") && s->choices[i].ival == -1 && ui_known_gap(&device, &mm)) {
+		snprintf(out, n, "%s (%s: %d mm)", tr(s->choices[i].label), device, mm);
+		return;
+	}
 	if (i >= 0) {
 		const char* label = s->choices[i].label;
 		/* (a machine-translated language's name ends with " (machine translated)", tools/i18n.py: that

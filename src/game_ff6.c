@@ -298,10 +298,7 @@ static void draw_march(int s) {
 	int g = game_screen();
 	SDL_Rect img = ui_image_rect(g, picW, picH, cfg->scale), rs = screens[s].rect, rg = screens[g].rect;
 	float ky = img.h / (float) picH, kx = img.w / (float) picW;
-	float ps = ui_screen_ppi(s), pg = ui_screen_ppi(g), gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
-#ifdef __ANDROID__
-	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
-#endif
+	float ps = ui_screen_ppi(s), pg = ui_screen_ppi(g), gap = ui_screen_gap_mm();
 	float ratio = ps > 0 && pg > 0 ? ps / pg : 1, gapPx = ps > 0 ? gap / 25.4f * ps : 0;
 	float sy = ky * ratio, sx = kx * ratio; /* this screen's pixels to a game pixel */
 	if (sy <= 0 || sx <= 0) return;

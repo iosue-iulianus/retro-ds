@@ -984,9 +984,10 @@ JNIEXPORT void JNICALL Java_io_github_iosue_1iulianus_retrods_SecondScreen_nativ
 	__android_log_print(ANDROID_LOG_INFO, TAG, "display ppi: %.1f (the app's) / %.1f (second)", app, second);
 }
 
-/* The gap between the two screens' pictures (mm) of the devices whose is
- * known: the Retroid Pocket Duo's, 25 (the owner's measure, Nov 22, 2026;
- * the AYN Thor's not known yet); 0 otherwise */
+/* The gap between the two screens' pictures (mm) by the model's name, for
+ * a device ui.c's table didn't tell by its screens' sizes (ui_screen_gap_mm
+ * asks that first: the Duo's 25, the AYN Thor's 20): the Retroid Pocket
+ * Duo's, 25 (the owner's measure, Nov 22, 2026); 0 otherwise */
 int android_screen_gap_mm(void) {
 	char model[PROP_VALUE_MAX] = "";
 	__system_property_get("ro.product.model", model);

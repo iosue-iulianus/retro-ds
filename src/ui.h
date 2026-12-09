@@ -94,6 +94,13 @@ void ui_layout_pictures(void);
 void ui_stick_dpad(bool on);
 /* The pixels per inch of each screen, if known (0 if not). */
 float ui_screen_ppi(int screen);
+/* The gap between the two screens' pictures, mm, for what crosses from one
+ * to the other: the player's setting (screen_gap_mm), else the known
+ * device's (the Duo's 25, the Thor's 20), else 0. */
+float ui_screen_gap_mm(void);
+/* The device's own gap, where known, and its name in a few letters ("Duo",
+ * "Thor"): what the setting's Automatic stands for. False: not known. */
+bool ui_known_gap(const char** device, int* mm);
 int ui_touch_screen(void); /* index into screens[] */
 /* Whether the touch screen follows the last screen touched (Android; on by
  * default). The game list turns it off: a tap on its other screen moved the list there. */

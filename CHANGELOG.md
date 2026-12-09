@@ -6,6 +6,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **AYN Thor: the gap between its screens is known** (20 mm, measured by two
+  players), so what crosses from one screen to the other lines up there
+  without setting it by hand. Gap between screens on Automatic now says
+  which device's gap it uses: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)".
 - **Submit a bug report is back.** In a game: the last row of the menu's
   System page. It keeps the ten seconds before you opened the menu, asks
   for a note, and saves the report in RetroDS's bug-reports folder. On the

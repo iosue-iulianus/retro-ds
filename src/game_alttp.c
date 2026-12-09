@@ -67,10 +67,9 @@ void draw_alt_title(int s) {
 	float k = picH > 0 ? img.h / (float) picH : 1;
 	/* in millimetres across the two screens: each one's pixels per inch
 	 * (the same when not known), the gap between them (screen_gap_mm) */
-	float pt = 0, pb = 0, gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
+	float pt = 0, pb = 0, gap = ui_screen_gap_mm();
 #ifdef __ANDROID__
 	pt = android_display_ppi(screens[s].view), pb = android_display_ppi(screens[g].view);
-	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
 #endif
 	float ratio = pt > 0 && pb > 0 ? pt / pb : 1, kt = k * ratio; /* top screen pixels to a game pixel */
 	float gapPx = pt > 0 ? gap / 25.4f * pt : 0; /* the gap, in the top screen's pixels */

@@ -789,19 +789,25 @@ bool ui_screens_differ(void) {
  * top and bottom screens' resolutions (either way round) and diagonals in
  * inches, for their pixels per inch, which what Android reports doesn't
  * always match. Two with the same resolutions (the Retroid Pocket Duo and
- * Duo Lite): the one nearer what the system reports, else the first. */
+ * Duo Lite): the one nearer what the system reports, else the first.
+ * And the gap between the two screens' pictures in mm, where someone has
+ * measured it (0: not known): the Retroid Pocket Duo's 25 (the owner, Nov
+ * 22, 2026; the Duo Lite taken as the same), the AYN Thor's 20 (two
+ * players with calipers, 20 and 20.4 at its second hinge stop, Dec 9, 2026). */
 static const struct {
 	const char* name;
 	int tw, th; float tin;
 	int bw, bh; float bin;
+	int gapMm;
+	const char* brief; /* its name in a few letters, for the Gap between screens setting's "Automatic (Duo: 25 mm)" */
 } knownDevices[] = {
-	{ "AYN Thor", 1920, 1080, 6.0f, 1240, 1080, 3.92f },
-	{ "Retroid Pocket Duo", 1920, 1080, 5.5f, 1280, 960, 4.5f },
-	{ "Retroid Pocket Duo Lite", 1920, 1080, 5.5f, 1280, 960, 4.2f },
-	{ "AYANEO Pocket DS", 1920, 1080, 7.0f, 1024, 768, 5.0f },
-	{ "Anbernic RG DDS", 1200, 720, 4.7f, 960, 720, 4.0f },
-	{ "Anbernic RG DS Plus", 1024, 768, 4.3f, 1024, 768, 4.3f },
-	{ "Anbernic RG DS", 640, 480, 4.0f, 640, 480, 4.0f },
+	{ "AYN Thor", 1920, 1080, 6.0f, 1240, 1080, 3.92f, 20, "Thor" },
+	{ "Retroid Pocket Duo", 1920, 1080, 5.5f, 1280, 960, 4.5f, 25, "Duo" },
+	{ "Retroid Pocket Duo Lite", 1920, 1080, 5.5f, 1280, 960, 4.2f, 25, "Duo Lite" },
+	{ "AYANEO Pocket DS", 1920, 1080, 7.0f, 1024, 768, 5.0f, 0, NULL },
+	{ "Anbernic RG DDS", 1200, 720, 4.7f, 960, 720, 4.0f, 0, NULL },
+	{ "Anbernic RG DS Plus", 1024, 768, 4.3f, 1024, 768, 4.3f, 0, NULL },
+	{ "Anbernic RG DS", 640, 480, 4.0f, 640, 480, 4.0f, 0, NULL },
 };
 
 static bool same_res(int w, int h, int kw, int kh) {
@@ -824,29 +830,60 @@ static float reported_ppi(int screen) {
 	return ppi >= 80 && ppi <= 1000 ? ppi : 0; /* (anything else is a made-up value) */
 }
 
+/* the known device these two screens are (by their resolutions), or -1 */
+static int known_device(void) {
+	if (nScreens != 2) return -1;
+	const SDL_Rect* t = &screens[0].rect;
+	const SDL_Rect* b = &screens[1].rect;
+	int pick = -1;
+	float best = 1e9f, rb = reported_ppi(1);
+	for (int i = 0; i < (int) SDL_arraysize(knownDevices); ++i) {
+		if (!same_res(t->w, t->h, knownDevices[i].tw, knownDevices[i].th) || !same_res(b->w, b->h, knownDevices[i].bw, knownDevices[i].bh)) continue;
+		float bp = hypotf(knownDevices[i].bw, knownDevices[i].bh) / knownDevices[i].bin;
+		float d = rb > 0 ? fabsf(bp - rb) : (pick < 0 ? 0 : 1e9f);
+		if (d < best) best = d, pick = i;
+	}
+	static int logged = -1;
+	if (pick >= 0 && logged != pick) {
+		logged = pick;
+		if (knownDevices[pick].gapMm) fprintf(stderr, "screens: known device, %s (the gap between its screens: %d mm)\n", knownDevices[pick].name, knownDevices[pick].gapMm);
+		else fprintf(stderr, "screens: known device, %s\n", knownDevices[pick].name);
+	}
+	return pick;
+}
+
 float ui_screen_ppi(int screen) {
 	if (screen < 0 || screen >= nScreens) return 0;
 	float top = 0, bottom = 0;
 	if (cfg->screenPpi[0] && sscanf(cfg->screenPpi, "%f,%f", &top, &bottom) == 2 && top > 0 && bottom > 0) return screen ? bottom : top;
-	if (nScreens == 2) {
-		const SDL_Rect* t = &screens[0].rect;
-		const SDL_Rect* b = &screens[1].rect;
-		int pick = -1;
-		float best = 1e9f, rb = reported_ppi(1);
-		for (int i = 0; i < (int) SDL_arraysize(knownDevices); ++i) {
-			if (!same_res(t->w, t->h, knownDevices[i].tw, knownDevices[i].th) || !same_res(b->w, b->h, knownDevices[i].bw, knownDevices[i].bh)) continue;
-			float bp = hypotf(knownDevices[i].bw, knownDevices[i].bh) / knownDevices[i].bin;
-			float d = rb > 0 ? fabsf(bp - rb) : (pick < 0 ? 0 : 1e9f);
-			if (d < best) best = d, pick = i;
-		}
-		if (pick >= 0) {
-			static int logged = -1;
-			if (logged != pick) logged = pick, fprintf(stderr, "screens: known device, %s\n", knownDevices[pick].name);
-			return screen ? hypotf(knownDevices[pick].bw, knownDevices[pick].bh) / knownDevices[pick].bin
-			              : hypotf(knownDevices[pick].tw, knownDevices[pick].th) / knownDevices[pick].tin;
-		}
+	int pick = known_device();
+	if (pick >= 0) {
+		return screen ? hypotf(knownDevices[pick].bw, knownDevices[pick].bh) / knownDevices[pick].bin
+		              : hypotf(knownDevices[pick].tw, knownDevices[pick].th) / knownDevices[pick].tin;
 	}
 	return reported_ppi(screen);
+}
+
+bool ui_known_gap(const char** device, int* mm) {
+	int pick = known_device();
+	if (pick >= 0 && knownDevices[pick].gapMm > 0) {
+		*device = knownDevices[pick].brief, *mm = knownDevices[pick].gapMm;
+		return true;
+	}
+#ifdef __ANDROID__
+	if (android_screen_gap_mm() > 0) { /* (by the model's name, where the screens' sizes didn't tell: the Duo) */
+		*device = "Duo", *mm = android_screen_gap_mm();
+		return true;
+	}
+#endif
+	return false;
+}
+
+float ui_screen_gap_mm(void) {
+	if (cfg->screenGapMm >= 0) return (float) cfg->screenGapMm; /* (the player's: Gap between screens) */
+	const char* device;
+	int mm;
+	return ui_known_gap(&device, &mm) ? (float) mm : 0;
 }
 
 /* Each screen's pictures fill it, centred (GBA DS's screen shapes and
