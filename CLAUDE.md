@@ -513,7 +513,11 @@ There is no release workflow: a release is made by hand.
   a disc's serial for the PlayStation. Battery saves
   through `RETRO_MEMORY_SAVE_RAM`, written in the background as they
   change. States in RetroArch's RASTATE format with RetroDS's blocks (SDSC:
-  ROM CRC, SDSX: the second screen). Rewind keeps XOR deltas of
+  ROM CRC, SDSX: the second screen); a PlayStation state names its disc
+  file inside SwanStation's part, so one of the same game saved with
+  another file of the disc (`.cue`, `.chd`, `.pbp`) is handed to the core
+  with this disc's path (`psx_state_for_disc`, #40; the file left as it
+  is). Rewind keeps XOR deltas of
   same-instance states (taken without disturbing the game). Snapshots of
   the live game for other copies must use `emu_state_save_live` with the
   next frame's keys (the loop takes map and bug-report snapshots just
