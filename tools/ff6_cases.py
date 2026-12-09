@@ -98,6 +98,66 @@ CASES = [
          expect=[r"ff6 page: target", r'ff6 button: back -1 "Back" at 256,184 64x56'],
          never=[r"ff6 button: all"],
          note="Tap Fight: the target page has Back alone at the bottom right, no All (an attack is on one enemy)."),
+    # reached without playing (the owner's list of Dec 9, 2026): guests, the Colosseum, the Veldt, statuses
+    dict(name="ghost-possess", about="a Phantom Train ghost in the party (the game's own guest, actor 16): Fight, Possess, Item; Possess takes the ghost and its target out of the battle",
+         save=["party=strago,locke,edgar,sabin", "guest=strago:16", "level=strago:30", "hp=strago:900"], turn=0,
+         steps=["ff6 trace 6", "ff6 page", "ff6 text", "ff6 touch command 1", "ff6 trace 30", "ff6 page", "ff6 header", "ff6 touch enemy 0", "wait 30", "ff6 action", "wait 400", "ff6 turn 1", "ff6 text", "ff6 touch command 0", "ff6 trace 30", "ff6 page", "ff6 text"],
+         expect=[r'ff6 button: status -1 "\?\?\?\?\?"', r'command 0 "Fight"', r'command 1 "Possess"', r'command 3 "Item"', r"ff6 page: target", r'ff6 header: "Possess"', r"ff6 action: slot .. command 1C",
+                 r'ff6 fighter: 0 "\?\?\?\?\?" hp 0/', r"ff6 text: as the game's own windows"],
+         never=[r"ff6 text: DIFFERS", r'command 2 "', r'(?s)ff6 action.*ff6 button: enemy 0 "Brawler"'],
+         note="A ghost from the Phantom Train in the first place. Its commands are Fight, Possess and Item. Tap Possess, then an enemy: the ghost and that enemy both vanish; the party's list has three names from then on."),
+    dict(name="control-takes", about="Relm's Control when it takes: her commands become the monster's attacks",
+         save=["party=relm,locke,edgar,sabin", "commands=relm:fight,control,magic,item", "level=relm:99"], fight=("0x04", "front"), turn=0,
+         steps=["ff6 trace 6", "ff6 touch command 1", "ff6 trace 30", "ff6 page", "ff6 header", "ff6 touch enemy 0", "wait 400", "ff6 turn 0", "ff6 page", "ff6 text", "ff6 touch command 0", "ff6 trace 40", "ff6 page", "ff6 text", "ff6 touch enemy", "wait 200", "ff6 text"],
+         expect=[r"ff6 page: target", r'ff6 header: "Control"', r'ff6 button: command 0 "Battle"', r'ff6 button: command 1 "Special"', r"ff6 text: as the game's own windows", r"ff6 touch enemy : .*taken"],
+         never=[r"ff6 text: DIFFERS", r'command \d "Control"\n(.*\n)*.*command 0 "Battle"\n(.*\n)*.*ff6 button: rowcmd'],
+         note="Relm's turn. Tap Control, then the first Lobo: it takes. On her next turn her buttons are the Lobo's own attacks (Battle, Special) and there is no Row or Def.; tap Battle, then a target: the Lobo attacks it."),
+    dict(name="leap-veldt", about="Gau's Leap on the Veldt (the battle's Veldt flag, $11E4 bit 1, set by the harness as the Veldt's battles set it)",
+         save=["party=gau,locke,edgar,sabin"], turn=0, before=["ff6 atfight 0011E4 02"],
+         steps=["ff6 trace 6", "ff6 page", "ff6 text", "ff6 touch command 1", "ff6 trace 40", "ff6 page", "ff6 header", "ff6 touch enemy", "wait 30", "ff6 action", "wait 900", "ff6 part"],
+         expect=[r'command 1 "Leap"', r"ff6 text: as the game's own windows", r'ff6 header: "Leap"', r'party 0 "GAU" .*hand', r"ff6 action: slot .. command 11", r"ff6 part: field"],
+         never=[r"ff6 text: DIFFERS"],
+         note="Gau on the Veldt: his second command is Leap (off the Veldt the game leaves it out). Tap it: the hand is on Gau himself; any target confirms. He leaps away with the monsters and the battle ends."),
+    dict(name="colosseum", about="the Colosseum's fight (formation $23F, the character $0208 and the monster $0206 as its event sets them): the character fights by himself",
+         save=["party=sabin,locke,edgar,terra"], fight=("0x23F", "front"), before=["ff6 atfight 000208 05", "ff6 atfight 000206 20", "ff6 atfight 000207 00", "ff6 atfight 000205 E8"],
+         wait=["wait 120"],
+         steps=["ff6 trace 6", "ff6 episodes colosseum", "peek 7E3A97 1", "ff6 page", "ff6 text", "ff6 soak 1500 7", "ff6 part"],
+         expect=[r"peek 7E3A97: FF", r"ff6 page: wait", r"ff6 text: as the game's own windows", r"ff6 soak: \d+ frames, \d+ taps \(0 taken, .* 0 failures"],
+         never=[r"ff6 soak FAIL", r"ff6 text: DIFFERS", r"ff6 episode \d+: .*dialogue [1-9]"],
+         note="The Colosseum: one character against one monster, and the game plays him (its Colosseum mode, $3A97). The bottom screen shows the waiting page the whole fight; no tap is taken; the party's list on the game screen has his line alone."),
+    dict(name="guest-banon", about="Banon in the party (the game's own actor 14, his starting properties from the ROM): Fight, Health, Item; Health heals the whole party",
+         save=["party=sabin,14,locke,edgar", "guest=14:14", "level=14:30", "hp=14:1500", "hp=sabin:1000/3415"], turn=1,
+         steps=["ff6 trace 6", "ff6 page", "ff6 text", "ff6 touch command 1", "ff6 trace 40", "ff6 page", "ff6 header", "ff6 touch party 0", "wait 300", "ff6 action", "ff6 text"],
+         expect=[r'ff6 button: status -1 "BANON"', r'command 0 "Fight"', r'command 1 "Health"', r'command 3 "Item"', r'ff6 header: "Health"', r"ff6 action: slot .. command 1A attack FF targets 0F 00", r"ff6 text: as the game's own windows"],
+         never=[r"ff6 text: DIFFERS", r'command 2 "'],
+         note="Banon's turn (second place). His commands are Fight, Health and Item, his portrait his own. Tap Health, then anyone: the party is healed."),
+    dict(name="guest-leo", about="Leo in the party (actor 15): Fight, Shock, Item; Shock hits every enemy",
+         save=["party=sabin,14,locke,edgar", "guest=14:15", "level=14:40", "hp=14:2500"], turn=1,
+         steps=["ff6 trace 6", "ff6 page", "ff6 text", "ff6 touch command 1", "ff6 trace 40", "ff6 page", "ff6 header", "ff6 touch enemy", "wait 300", "ff6 action", "ff6 text"],
+         expect=[r'ff6 button: status -1 "LEO"', r'command 1 "Shock"', r'ff6 header: "Shock"', r"ff6 action: slot .. command 1B", r"ff6 text: as the game's own windows"],
+         never=[r"ff6 text: DIFFERS"],
+         note="Leo's turn (second place): Fight, Shock, Item. Tap Shock, then an enemy: every enemy is hit."),
+    dict(name="guest-moogle", about="one of the Narshe moogles in the party (Kupek, actor 18): Fight and Item alone",
+         save=["party=sabin,cyan,locke,edgar", "guest=cyan:18", "level=cyan:20", "hp=cyan:800"], turn=1,
+         steps=["ff6 trace 6", "ff6 page", "ff6 text", "ff6 touch command 0", "ff6 trace 40", "ff6 touch enemy", "wait 200", "ff6 action", "ff6 text"],
+         expect=[r'ff6 button: status -1 "KUPEK"', r'command 0 "Fight"', r'command 3 "Item"', r"ff6 action: slot .. command 00", r"ff6 text: as the game's own windows"],
+         never=[r"ff6 text: DIFFERS", r'command [12] "'],
+         note="Kupek's turn (second place): a moogle with Fight and Item only, Mog's portrait. Tap Fight, then an enemy."),
+    dict(name="window-style", about="a window style and a font colour other than the defaults (Config: window 5, a yellow font)",
+         save=["party=terra,locke,edgar,sabin", "config=window=5", "font=F8D060"], turn=0,
+         steps=["ff6 trace 6", "peek 7E1D4E 1", "peek 7E1D55 2", "ff6 page", "ff6 text", "ff6 episodes window-style", "ff6 touch command 0", "ff6 trace 30", "ff6 touch enemy", "wait 300", "ff6 page", "ff6 text",
+                "ff6 touch command 2", "ff6 trace 40", "ff6 page", "ff6 text"],
+         expect=[r"peek 7E1D4E: .4", r"peek 7E1D55: 5F 33", r"ff6 page: commands; the game screen's windows covered", r"ff6 page: list; the game screen's windows covered", r"ff6 text: as the game's own windows"],
+         never=[r"ff6 text: DIFFERS", r"ff6 episode \d+:", r"windows shown"],
+         note="The player's Config: the fifth window pattern and a yellow font. The pages and the party's list on the game screen are drawn in them; the list still covers the game's windows through a turn (it is told by the letters' shapes, not their colour)."),
+    dict(name="status-charm-condemned", about="statuses the game puts on in battle: Condemned (named on the pages as the game's status window names it) and Charm (no turn while charmed)",
+         state="case-commands-window", save=[], turn=0,
+         steps=["ff6 trace 6", "ff6 status 1 condemned", "ff6 status 2 charm", "ff6 touch def", "ff6 turn 1", "ff6 page", "ff6 touch def", "ff6 trace 400", "ff6 touch def", "ff6 trace 400", "ff6 touch def", "ff6 trace 400",
+                "ff6 soak 600 11"],
+         expect=[r'ff6 fighter: 1 "LOCKE" .* status 15', r"\| page commands slot 3", r"\| page commands slot 0", r"ff6 soak: \d+ frames, .* 0 failures"],
+         never=[r"ff6 soak FAIL", r"\| page commands slot 2"],
+         note="Locke is condemned (the game counts down over his head) and Edgar charmed by an enemy. Edgar never gets a turn while charmed: his name never turns yellow and the commands never show for him. The others' turns come as usual."),
+
     dict(name="blitz-wrong", about="Sabin's Blitz: a wrong code on the pad",
          save=["party=sabin,locke,edgar,terra", "blitzes=all"], turn=0,
          steps=["ff6 touch command 1", "ff6 trace 30", "ff6 page", "tap UP", "tap UP", "tap A", "wait 200", "ff6 action", "ff6 turn 0", "ff6 touch command 1", "ff6 trace 30", "ff6 touch row 0", "wait 30",
@@ -374,7 +434,7 @@ def make(rom, data, only, out):
         os.makedirs(o, exist_ok=True)
         srm = os.path.join(o, "case.srm")
         base = os.path.join(data, GAME, BASE[0])
-        r = run([sys.executable, os.path.join(HERE, "ff6_save.py"), base, srm, "slot=%d" % BASE[1], "chars=%s:%d" % (base, BASE[2])] + c["save"])
+        r = run([sys.executable, os.path.join(HERE, "ff6_save.py"), base, srm, "slot=%d" % BASE[1], "chars=%s:%d" % (base, BASE[2]), "rom=" + rom] + c["save"])
         if r.returncode:
             print("%-20s the save: %s" % (c["name"], (r.stdout + r.stderr).strip()))
             continue
@@ -383,7 +443,7 @@ def make(rom, data, only, out):
         if os.path.exists(path):
             os.chmod(path, 0o644)
         wait = c.get("wait") or ["ff6 turn %d" % c["turn"], "wait 4", "ff6 turn %d" % c["turn"]]   # (wait: something other than a turn)
-        lines = CONTINUE + ["ff6 fight %s %s" % (formation, kind)] + c.get("setup", []) + wait + ["save " + path]
+        lines = CONTINUE + c.get("before", []) + ["ff6 fight %s %s" % (formation, kind)] + c.get("setup", []) + wait + ["save " + path]   # (before: the harness's own setup of the battle, `ff6 atfight`)
         script = os.path.join(o, "make.txt")
         with open(script, "w") as f:
             f.write("\n".join(lines) + "\n")

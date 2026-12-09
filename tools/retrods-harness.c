@@ -68,6 +68,10 @@
  *                          battle program reads it; KIND front, back, pincer
  *                          or side forces the battle's type (USA 1.0). Waits
  *                          till the battle is up; exits 3 if none came
+ *   ff6 atfight ADDR VAL   the harness only: a byte (hex) the next `ff6 fight`
+ *                          writes with its formation, before the battle
+ *                          program reads the battle's setup (the Veldt's flag
+ *                          0011E4 02; the Colosseum's 000205 to 000208)
  *   ff6 status SLOT NAME   a status asked for on a character in battle, as
  *                          the game's own effects ask (imp, berserk, muddled,
  *                          sleep, stop, zombie, petrify, wound, morph, ...)
@@ -941,6 +945,12 @@ static void frame(Emu* e, uint32_t keys);
  * `lda $2f48`, the formation's possible types, made `lda #type`), taken
  * off once the battle is up. Returns the frames it took, -1 if no battle
  * came */
+/* `ff6 atfight`: bytes written with the next forced battle's formation,
+ * when the game has just set the battle up and before the battle program
+ * reads it (the Veldt's flag $11E4, the Colosseum's $0205 to $0208) */
+static struct { uint32_t addr; uint8_t val; } f6AtFight[16];
+static int f6NAtFight;
+
 static int f6_fight(Emu* e, const char* romPath, int formation, int kind) {
 	f6_start(e, romPath);
 	if (ff6_part(e) != FF6_FIELD && ff6_part(e) != FF6_WORLD) return -1;
@@ -949,13 +959,16 @@ static int f6_fight(Emu* e, const char* romPath, int formation, int kind) {
 	for (; n < 8000 && emu_read16(e, 0x7E11E0) == 0xFFFF && ff6_part(e) != FF6_BATTLE; ++n) frame(e, (n / 24) % 2 ? K_LEFT : K_RIGHT);
 	if (emu_read16(e, 0x7E11E0) == 0xFFFF) return -1;
 	if (formation >= 0) emu_write16(e, 0x7E11E0, (uint16_t) formation);
+	for (int i = 0; i < f6NAtFight; ++i) emu_write8(e, f6AtFight[i].addr, f6AtFight[i].val);
+	f6NAtFight = 0;
 	if (kind >= 1 && kind <= 4 && !strcmp(e->gameCode, FF6_CODE)) {
 		char c[3][16];
 		snprintf(c[0], sizeof c[0], "c22e3f=a9"), snprintf(c[1], sizeof c[1], "c22e40=%02x", 0x08 << kind), snprintf(c[2], sizeof c[2], "c22e41=ea");
 		const char* codes[3] = { c[0], c[1], c[2] };
 		emu_cheats_add(e, "ff6 fight", codes, 3);
 	}
-	for (int i = 0; i < 1500 && !(ff6_part(e) == FF6_BATTLE && f6play.valid); ++i, ++n) frame(e, 0);
+	/* (a party of guests made by the save tool can take the field over a thousand frames to hand over) */
+	for (int i = 0; i < 4000 && !(ff6_part(e) == FF6_BATTLE && f6play.valid); ++i, ++n) frame(e, 0);
 	if (kind) emu_cheats_clear(e);
 	return ff6_part(e) == FF6_BATTLE && f6play.valid ? n : -1;
 }
@@ -2148,6 +2161,21 @@ int main(int argc, char** argv) {
 					fflush(stdout);
 					return 3;
 				}
+			} else if (!strcmp(s1, "atfight")) {
+				/* a byte for the next `ff6 fight` to write with its formation */
+				if (f6NAtFight < 16) {
+					f6AtFight[f6NAtFight].addr = (uint32_t) strtoul(s2, NULL, 16);
+					f6AtFight[f6NAtFight++].val = (uint8_t) strtoul(s3, NULL, 16);
+				}
+				printf("ff6 atfight %s %s: with the next battle's formation\n", s2, s3);
+			} else if (!strcmp(s1, "status") && !strcmp(s3, "charm")) {
+				/* charmed, as the game marks it: the character's charm attacker
+				 * ($3395 + 2 x slot) a monster's index (8: the first), that
+				 * monster's charm target ($3394 + 8) the character's */
+				uint32_t slot = (uint32_t) atoi(s2) & 3;
+				emu_write8(e, 0x7E3395 + 2 * slot, 0x08);
+				emu_write8(e, 0x7E339C, (uint8_t) (2 * slot));
+				printf("ff6 status %u charm: asked for\n", slot);
 			} else if (!strcmp(s1, "status")) {
 				/* a status put on a character in battle, as the game's own
 				 * effects do it: its bit in the statuses to set ($3DD4 + 2 x

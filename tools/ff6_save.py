@@ -39,6 +39,15 @@ gau gogo umaro, or a character number 0 to 15; numbers hex with 0x):
     dances=MASK  lores=MASK  blitzes=MASK  swdtechs=MASK   (all, or hex bits)
     config=a,b...       short|window (command set), wait|active, gauge|nogauge,
                         memory|reset (cursor), speed=1..6, window=1..8
+    font=RRGGBB         Config's font colour ($1D55)
+    actor=A:N  graphic=A:N   a character record's actor and graphic bytes
+    rom=PATH            the ROM (for guest=)
+    guest=A:N           the game's own starting properties of actor N (its
+                        CHAR_PROP table, ED/7CA0: 14 Banon, 15 Leo, 16 and 17
+                        the Phantom Train's ghosts, 18 on the moogles) put in
+                        character A's record: actor, graphic, name, commands,
+                        equipment, as the game's event does when a guest
+                        joins. Give level= and hp= after it
     gp=N
 
 Save format (the disassembly, src/menu/save.asm): slot n at (n - 1) x $A00,
@@ -123,6 +132,7 @@ def main():
         b[o], b[o + 1] = v & 0xFF, v >> 8 & 0xFF
 
     party = [i for i in range(16) if b[PARTY + i] & 0x40 and (b[PARTY + i] & 7) == (b[CUR_PARTY] & 7 or 1)]
+    rom = None
     for a in args:
         key, _, val = a.partition("=")
         name, _, rest = val.partition(":")
@@ -236,6 +246,29 @@ def main():
                 else:
                     print("config: what is %s?" % x)
                     return 2
+        elif key == "font":
+            n = int(val, 16)
+            w16(0x1D55 - 0x1600, (n >> 19 & 31) | (n >> 11 & 31) << 5 | (n >> 3 & 31) << 10)
+        elif key == "actor":
+            b[c(who(name))] = num(rest)
+        elif key == "graphic":
+            b[c(who(name)) + 1] = num(rest)
+        elif key == "rom":
+            rom = open(val, "rb").read()
+            rom = rom[512:] if len(rom) % 1024 == 512 else rom
+        elif key == "guest":
+            if rom is None:
+                print("guest= needs rom=PATH before it")
+                return 2
+            n, o = num(rest), c(who(name))
+            prop = rom[0x2D7CA0 + 22 * n:0x2D7CA0 + 22 * n + 22]
+            b[o] = n
+            b[o + 1] = {14: 0x11, 15: 0x10, 16: 0x14, 17: 0x14}.get(n, 0x0A if n >= 18 else b[o + 1])   # (CHAR_GFX: Banon, Leo, the ghost, a moogle)
+            b[o + 2:o + 8] = rom[0x0478C0 + 6 * n:0x0478C0 + 6 * n + 6]
+            b[o + 0x16:o + 0x1A] = prop[2:6]
+            b[o + 0x1E] = 0xFF
+            b[o + 0x1F:o + 0x25] = prop[15:21]
+            b[o + 0x14] = b[o + 0x15] = 0
         elif key == "gp":
             n = num(val)
             b[GP:GP + 3] = bytes([n & 0xFF, n >> 8 & 0xFF, n >> 16 & 0xFF])
