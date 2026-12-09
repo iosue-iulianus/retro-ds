@@ -2,7 +2,7 @@
  *
  *   retrods-harness CORE ROM OUTDIR SCRIPT
  *
- * ROM may be a PlayStation disc (.cue) with its core (SwanStation): then
+ * ROM may be a PlayStation disc (.cue, .chd, .pbp) with its core (SwanStation): then
  * only instance A runs, and RETRODS_BIOS_DIR names the BIOS folder.
  *
  * CORE is copied to OUTDIR/core-a.so and OUTDIR/core-b.so so the two
@@ -81,6 +81,11 @@
  *   smw enter TRANSLEVEL   RetroDS's own record: this level entered (hex)
  *   smw level NAME [W H]   the level page as the second screen shows it
  *                          (NAME.png), and where its pieces are
+ *   disc [NAME]            a PlayStation disc as RetroDS reads it itself
+ *                          (src/disc.c, any of .cue, .chd, .pbp): its code,
+ *                          its boot program (name, size, CRC32) and
+ *                          Symphony of the Night's logo (size, CRC32 of its
+ *                          RGBA; NAME.png when NAME is given)
  *   ra hash                RetroAchievements: the game's hash (src/ra_game.c)
  *   ra peek ADDR [LEN]     LEN bytes of memory as the achievements address
  *                          it (hex: SNES 0 work RAM, 20000 save RAM; PSX 0
@@ -108,6 +113,7 @@
 #include "../src/smw.h"
 #include "../src/yi.h"
 #include "../src/sotn.h"
+#include "../src/disc.h"
 
 #include "rc_client.h"
 
@@ -151,6 +157,24 @@ static uint32_t parse_keys(const char* s) {
 		if (!found) fprintf(stderr, "unknown key %s\n", tok);
 	}
 	return keys;
+}
+
+static void disc_cmd(const char* discPath, const char* name) {
+	char code[32] = "", boot[64] = "";
+	size_t n = 0;
+	printf("disc code %s\n", disc_code(discPath, code, sizeof code) ? code : "(none)");
+	uint8_t* exe = disc_boot_program(discPath, boot, sizeof boot, &n);
+	printf("disc boot %s %zu %08X\n", exe ? boot : "(none)", n, exe ? emu_crc32(0, exe, n) : 0);
+	free(exe);
+	int w = 0, h = 0;
+	uint8_t* logo = sotn_disc_logo(discPath, &w, &h);
+	printf("disc logo %dx%d %08X\n", w, h, logo ? emu_crc32(0, logo, (size_t) w * h * 4) : 0);
+	if (logo && name && *name) {
+		char path[1200];
+		out_path(path, sizeof path, name, ".png");
+		if (!write_png(path, (const uint32_t*) logo, w, h, w)) fprintf(stderr, "can't write %s\n", path);
+	}
+	free(logo);
 }
 
 static void shot(Emu* e, const char* name) {
@@ -1222,6 +1246,8 @@ int main(int argc, char** argv) {
 			smw_cmd(e, rom, s1, s2, s3, s4);
 		} else if (!strcmp(cmd, "ra")) {
 			ra_cmd(e, rom, p, s1, s2, s3);
+		} else if (!strcmp(cmd, "disc")) {
+			disc_cmd(rom, s1);
 		} else if (!strcmp(cmd, "smmap")) {
 			smmap_cmd(e, rom, s1, s2, s3);
 		} else if (!strcmp(cmd, "hide")) {
