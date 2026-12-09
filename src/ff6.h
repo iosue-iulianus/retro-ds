@@ -34,6 +34,10 @@ const char* ff6_part_name(Ff6Part p);
  * edges. */
 #define FF6_STRIP_Y0 150
 #define FF6_STRIP_Y1 214 /* (exclusive) */
+/* (the first row the game's windows draw on: the top row of their tiles,
+ * 150, is see-through and the battlefield shows there, so RetroDS's party
+ * list starts here and hides none of it) */
+#define FF6_COVER_Y0 151
 
 /* FF6-3: the battle menu as touch needs it */
 typedef struct {
@@ -317,7 +321,7 @@ void ff6_list_follow(Ff6BattleView* v, int* top, int* seenLine, int* seenMenu);
 int ff6_battle_hands(int* xy, int max);
 
 /* FF6-2: the party on the game screen, where the game's battle windows
- * were (its rows FF6_STRIP_Y0 to Y1): name, HP, MP, the time gauge */
+ * were (from its row FF6_COVER_Y0): name, HP, MP, the time gauge */
 #define FF6_STRIP_W 256
 #define FF6_STRIP_H 64
 void ff6_strip_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out);
