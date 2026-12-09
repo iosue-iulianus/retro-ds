@@ -1676,6 +1676,13 @@ def ff6_countdown(rom, data, out):
     report("ff6countdown", bool(ok), "a battle with the Floating Continent's countdown running: the page shows %s where the game's window has %s; a soak of %s frames, %s failures, %s text differences that held" % (
         " then ".join("%s:%s" % (a, b) for a, b, c, d in shown) or "NOTHING", " then ".join("%s:%s" % (c, d) for a, b, c, d in shown) or "?",
         soak.group(1) if soak else "?", soak.group(2) if soak else "?", sum(int(n) for n in diffs[0]) if diffs else "?"))
+    # the Opera's five minutes (the rafters; its event's timer command, CA/BA02): the same on the page
+    lines = [ff6_state(data, "census-walk"), "wait 10", "ff6 event CABA02", "wait 30", "ff6 fight 0x20 front", "ff6 trace 150", "ff6 text", "ff6 page"]
+    text = harness(rom, out, lines, "countdown-opera")
+    shown = re.findall(r"ff6 countdown: the page (\d+):(\d\d), the game's window (\d+):(\d\d)", text)
+    ok = len(shown) == 1 and shown[0][0] == "4" and abs(int(shown[0][1]) - int(shown[0][3])) <= 1 and "ff6 text: DIFFERS" not in text
+    report("ff6countdown", ok, "the Opera's countdown in a battle: the page %s, the game's window %s" % (
+        "%s:%s" % shown[0][:2] if shown else "NOTHING", "%s:%s" % shown[0][2:] if shown else "?"))
     lines = [ff6_state(data, "harness-finalf3-slot1-floating-continent"), "wait 10", "ff6 menu cd0", "ff6 event CAE3F5", "wait 200", "peek 7E1189 2", "ff6 menu cd1"]
     text = harness(rom, out, lines, "countdown-walk")
     times = re.findall(r"ff6 menu [^\n]*; time (\d+):(\d\d);", text)
