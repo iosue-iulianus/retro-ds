@@ -10,11 +10,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   `.bin` tracks (#40): they're listed, played, get their second screen,
   logo and RetroAchievements as the `.cue` does. A `.pbp` holding several
   discs plays its first; encrypted ones (the PlayStation Store's own)
-  aren't read. A save state works with the file it was saved with: one
-  saved with the `.cue` doesn't load with a `.chd` of the same game
-  (SwanStation's states name their disc file). Memory card saves go by
-  the file's name, so they carry over when the new file keeps the old
-  one's name.
+  aren't read. Switching a game from `.cue` to `.chd` or `.pbp` (or
+  back) keeps its save states and memory card saves when the new file
+  keeps the old one's name: a state saved with one loads with the other,
+  and the state file itself isn't changed.
 - **The right copy of a game.** RetroDS now knows the clean ROMs of the
   Super Nintendo games it has a second screen for (Super Metroid, A Link to
   the Past, Super Mario World and Yoshi's Island 1.0 and Rev

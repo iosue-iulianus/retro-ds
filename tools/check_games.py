@@ -70,7 +70,10 @@ PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
              once into test-data/symphony-of-the-night/formats from the
              .cue: chdman, tools/make_pbp.py) against the .cue: the same
              code, boot program, logo and hash as RetroDS reads them
-             (src/disc.c), and SwanStation's picture the same at frame 2400
+             (src/disc.c), and SwanStation's picture the same at frame 2400;
+             then the Duo's state saved with the .cue loaded (emu.c's
+             psx_state_for_disc: a state names its disc file) and the
+             picture the same 120 frames on
   raset      the real sets (test-data/retroachievements, fetched Dec 3,
              2026), offline: every official achievement loaded, none
              disabled (each address inside the map), and between the test
@@ -646,21 +649,28 @@ def discs(roms, data, out):
         report("discs", False, "no PlayStation core at %s" % PSX_CORE)
         return
 
+    state = os.path.join(data, "symphony-of-the-night", "duo-auto-2026-11-25-86rooms.state")
+
     def read(disc, tag):
-        text = harness(disc, out, ["disc", "ra hash", "wait 2400", "shot " + tag], tag, core=PSX_CORE,
+        text = harness(disc, out, ["disc", "ra hash", "wait 2400", "shot " + tag,
+                                   "load " + state, "wait 120", "shot " + tag + "-state"], tag, core=PSX_CORE,
                        env={"RETRODS_BIOS_DIR": BIOS_DIR})
         lines = [l for l in text.splitlines() if l.startswith(("disc ", "ra hash"))]
-        return lines, png(os.path.join(out, tag + ".png"))
+        lines.append("state " + ("loaded" if re.search(r"^load .*: ok$", text, re.M) else "NOT loaded"))
+        pics = [png(os.path.join(out, tag + n + ".png")) for n in ("", "-state")]
+        return lines, pics
 
     want, picture = read(cue, "cue")
-    if len(want) != 4 or "(none)" in " ".join(want):
+    if len(want) != 5 or "(none)" in " ".join(want) or "NOT" in want[-1]:
         report("discs", False, "the .cue itself: %s" % "; ".join(want))
         return
     for i, disc in enumerate(disc_copies(cue, data)):
         got, pic = read(disc, "copy%d" % i)
-        same = got == want and pic.shape == picture.shape and (pic == picture).all()
-        report("discs", same, "%s: %s" % (os.path.basename(disc), "the same as the .cue" if same else
-               "; ".join(g for g, w in zip(got + [""] * 4, want) if g != w) or "a different picture at frame 2400"))
+        samePics = [p.shape == q.shape and (p == q).all() for p, q in zip(pic, picture)]
+        same = got == want and all(samePics)
+        report("discs", same, "%s: %s" % (os.path.basename(disc), "the same as the .cue, its state too" if same else
+               "; ".join(g for g, w in zip(got + [""] * 5, want) if g != w) or
+               "a different picture %s" % ("at frame 2400" if not samePics[0] else "after the state")))
 
 
 def peeks(text, cmd):
