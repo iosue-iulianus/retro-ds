@@ -5850,8 +5850,11 @@ static bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha) {
  * 240x160 picture, at half strength (nothing live to show), drawn with the second screen's scaling and the LCD grid.
  * Logos extracted from the ROM are at GBA resolution; a user's own logo
  * that's bigger stays a high-resolution image (logoCanvasTex NULL). */
+static SDL_Texture* logoOverTex[2]; /* (draw_logo_over's, made when first drawn) */
+
 static void make_logo_canvas(void) {
 	ui_free_image(logoCanvasTex);
+	ui_free_image(logoOverTex);
 	bool pixelArt = false;
 	int sub = 1;
 	SDL_Surface* lg = ui_logo_surface(cfg, romPath, emu.gameCode, &pixelArt, &sub);
@@ -5924,18 +5927,45 @@ void draw_logo_at(int s, int dy) {
 /* The game's logo fitted into `area` (Symphony of the Night's map, SOTN-4) */
 /* The game's logo where draw_logo_at puts it and as it shows it (at half
  * strength: LOGO_IDLE), without its black: over whatever the second
- * screen already shows (FF6-7: the march's ground). Only a logo that goes
- * on the canvas at the game's pixels (the game's own, from its title): no
- * other is drawn. */
+ * screen already shows (FF6-7: the march's ground). A picture of its own,
+ * made once at that strength (the same canvas as the black one's, clear
+ * where that is black): a texture's colour set for one draw doesn't reach
+ * a drawing that is recorded and played back later, as on Android, where
+ * the logo came out at full white. Only a logo that goes on the canvas at
+ * the game's pixels (the game's own, from its title): no other is drawn. */
 void draw_logo_over(int s) {
-	if (!(logoTex[0] || logoTex[1]) || !(logoCanvasTex[0] || logoCanvasTex[1]) || logoSub != 1 || logoW > SNES_W || logoH > SNES_H) return;
-	SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
-	SDL_Rect to = { area.x + (SNES_W - logoW) / 2 * area.w / SNES_W, area.y + (SNES_H - logoH) / 2 * area.h / SNES_H, logoW * area.w / SNES_W, logoH * area.h / SNES_H };
-	for (int i = 0; i < 2; ++i)
-		if (logoTex[i]) SDL_SetTextureColorMod(logoTex[i], LOGO_IDLE, LOGO_IDLE, LOGO_IDLE);
-	ui_image(s, logoTex, logoW, logoH, "stretch", &to);
-	for (int i = 0; i < 2; ++i)
-		if (logoTex[i]) SDL_SetTextureColorMod(logoTex[i], 255, 255, 255);
+	if (!(logoCanvasTex[0] || logoCanvasTex[1]) || logoSub != 1) return;
+	if (!logoOverTex[0] && !logoOverTex[1]) {
+		bool pixelArt = false;
+		int sub = 1;
+		SDL_Surface* lg = ui_logo_surface(cfg, romPath, emu.gameCode, &pixelArt, &sub);
+		if (!lg) return;
+		if (sub == 1 && lg->w <= SNES_W && lg->h <= SNES_H) {
+			static uint32_t px[SNES_W * SNES_H];
+			memset(px, 0, sizeof px);
+			int x0 = (SNES_W - lg->w) / 2, y0 = (SNES_H - lg->h) / 2; /* (as logo_draw centres it) */
+			SDL_LockSurface(lg);
+			for (int y = 0; y < lg->h; ++y) {
+				const uint8_t* row = (const uint8_t*) lg->pixels + (size_t) y * lg->pitch;
+				for (int x = 0; x < lg->w; ++x) {
+					const uint8_t* p = row + (size_t) x * 4; /* RGBA32: bytes R, G, B, A */
+					if (!p[3]) continue;
+					px[(y0 + y) * SNES_W + x0 + x] = (uint32_t) p[3] << 24 | (uint32_t) (p[2] * LOGO_IDLE / 255) << 16 |
+					                                 (uint32_t) (p[1] * LOGO_IDLE / 255) << 8 | (uint32_t) (p[0] * LOGO_IDLE / 255); /* ABGR8888 */
+				}
+			}
+			SDL_UnlockSurface(lg);
+			for (int i = 0; i < nViews; ++i) {
+				logoOverTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, SNES_W, SNES_H);
+				if (!logoOverTex[i]) continue;
+				SDL_SetTextureBlendMode(logoOverTex[i], SDL_BLENDMODE_BLEND);
+				ui_update_texture(logoOverTex[i], px, SNES_W * 4);
+			}
+		}
+		SDL_FreeSurface(lg);
+	}
+	if (!logoOverTex[0] && !logoOverTex[1]) return;
+	ui_image_part(s, logoOverTex, (SDL_Rect) { 0, 0, SNES_W, SNES_H }, ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale));
 }
 
 void draw_logo_in(int s, SDL_Rect area) {
@@ -6760,6 +6790,7 @@ static void patches_setup(const char* rom) {
 static void logo_refresh(void) {
 	ui_free_image(logoTex);
 	ui_free_image(logoCanvasTex);
+	ui_free_image(logoOverTex);
 	logoSub = 1;
 	bool got = ui_load_logo(cfg, romPath, emu.gameCode, logoTex, &logoW, &logoH, &logoPixel);
 	logoProvisional = ui_logo_provisional();
@@ -8317,6 +8348,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	slot_pics_free();
 	ui_free_image(logoTex);
 	ui_free_image(logoCanvasTex);
+	ui_free_image(logoOverTex);
 	ui_free_image(overlayTex[0]);
 	ui_free_image(overlayTex[1]);
 	overlayMode[0][0] = overlayMode[1][0] = 0;
