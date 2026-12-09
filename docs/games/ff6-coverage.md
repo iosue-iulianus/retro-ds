@@ -31,11 +31,14 @@ Every run checked the owner's files before and after (606, none changed); the te
 |---|---|
 | `ff6states` | the page against the game's menu queue, every frame, through ten flows (1260 frames) |
 | `ff6taps` | twelve taps as the app makes them, against the action the game queued |
-| `ff6cases` | the 46 staged battles of `tools/ff6_cases.py` (a row each: a party made by `tools/ff6_save.py`, loaded through Continue, a formation started): steps, then what the page as text and the game must show, and must not |
+| `ff6cases` | the 76 staged battles of `tools/ff6_cases.py` (a row each: a party made by `tools/ff6_save.py`, loaded through Continue, a formation started): steps, then what the page as text and the game must show, and must not |
 | `ff6soak` | ten battles (front, back, pincer, side, six targets, three bosses) played by seeded random taps and pad presses with both detectors on, with the address and undefined-behaviour sanitizers |
 | `ff6fresh` | power-on with no state and no save, through New Game to Narshe's first battle, then soaked |
 | `ff6scenes` | FF6-5 and FF6-4 outside battle: the opening never shows the party screen; a save with control does, on the field and on the world map; the ending's cinematics aren't taken for a menu |
-| `ff6rev1` | 33 of the staged battles and a soak on Rev 1, from states made with that ROM |
+| `ff6rev1` | the staged battles that have a state made with the Rev 1 ROM (48 states) and a soak, on Rev 1 |
+| `ff6final`, `ff6ending` | the final battle the game's own way through its four formations; the real ending's first 3000 frames ("Reached without playing") |
+| `ff6timing`, `ff6swap`, `ff6vehicles`, `ff6countdown` | real scenes looked at every frame: when the logo comes and the party screen returns; Y between parties; chocobo and airship; a countdown in battle and on the party screen |
+| `ff6-final-*`, `ff6-menu-*`, `ff6-pause`, `ff6-party-swap`, `ff6-airship-liftoff`, `ff6-countdown-*`, `ff6-opera-prompt` | the app's own pictures of those places (goldens) |
 | `ff6pad`, `ff6menus`, `ff6acts`, `ff6party` | (from November) the pad moves the hand as drawn; each command's menu and list; taps that act; the party screen pixel for pixel |
 | `ff6-battle-above`, `ff6-party-list-off` | the app's own pictures of both screens (goldens): the party's list over the game's windows; with the setting Off, the game's own windows |
 
@@ -81,6 +84,55 @@ Each formation: `ff6 fight F front` from a walking state with a strong party (le
 | `$1B0` (Whelk) | RetroDS named the head; the game's window never does (the monster's hide-name flag) | fixed: a button without a name, case hidden-name |
 | several | monsters that had died, escaped or weren't on the field yet still listed | fixed: alive by the game's own rule for its name window (`UpdateMonsterGfxBuf`) |
 | any list longer than four rows | after a tap on a row outside the four the game's window shows, the game moves its cursor there but doesn't draw its list again till it scrolls: its own window shows the rows from before for the rest of that turn | **limit** (seen only with Party list Off: the list on the second screen is right). A tap on a row inside the game's four no longer moves its scroll (fixed) |
+
+## Reached without playing (Dec 9, 2026)
+
+The places the census and the Duo runs hadn't reached, each got to in the harness: from a state or save in `test-data/final-fantasy-vi/` (the downloads included), a save made by `tools/ff6_save.py`, the pad, or the game's own event started as the field starts one (`ff6 event ADDR`: the same writes as the field's code at C0/480C; the harness only). Each was run, its pictures of both screens taken with Party list Off and looked at (`build/look-notes.md`), and kept as a case. Every lead from outside was checked against the disassembly first.
+
+Through every run below: no game window or boss line was under the party's list; the list never gave way to the game's windows during an ordinary turn; every kind of button on each page was tapped and did what it says; the names, numbers and lists were the game's (`ff6 text`), but for the bugs marked.
+
+| Item | How it was reached | Result | Case |
+|---|---|---|---|
+| A Phantom Train ghost in the party, Possess | a save with the game's own ghost (actor 16's starting properties) in the party | covered | `ghost-possess` |
+| Relm's Control when it takes | Relm at level 99 against a Lobo (formation `$04`) | **bug, fixed**: the target page's header read "Control" for the monster's own attack; covered | `control-takes` |
+| Gau's Leap on the Veldt | the battle's Veldt flag (`$11E4` bit 1) set as the Veldt's battles set it | covered | `leap-veldt` |
+| The Colosseum's fight | formation `$23F` with the character, monster and prize as the Colosseum's event sets them (`$0205` to `$0208`) | covered: the page waits, no tap is taken | `colosseum` |
+| The final battle: the order menu, the changes of formation, Kefka's words | a downloaded save in Kefka's Tower; the field's script pointed at the order menu (CA/0F4B), then at the battle command (CA/0F6D); the monsters' HP lowered so the game's own script changes the battle (`$1D7`, `$200`, `$201`, `$202`) | covered: 12 soaks, no failure, no text differing; the game names none of these monsters, so their buttons have no names (FF6-2) | `ff6-check-final`, `ff6-final-order`, `ff6-final-fight`, `ff6-final-kefka` |
+| The final battle's lineup | the same run: Terra fell in `$200` | covered: the next formation's party has someone from the reserves instead, and the page's party follows | `ff6-check-final` |
+| The ending | the same save, the ending's event (CA/1379), run 90,000 frames to THE END | **bug, fixed**: the menu program plays the ending's cinematics, and RetroDS took them for a menu (the ending would have moved to the second screen under the logo); covered | `ff6-check-ending` |
+| Shops | event command `$9B` (CA/67B7) | covered: the game's screen whole on the second screen, the logo above; the pad works it, a tap does nothing (the owner's rule of Nov 27) | `ff6-menu-shop` |
+| The name screen | `$98` (CA/7EE2) | covered | `ff6-menu-name` |
+| Party selection | `$99` (CA/02DA); and for real on the way into Kefka's Tower | covered | `ff6-menu-party-select`, `ff6-check-timing` |
+| The Colosseum's choice of an item | `$9A` (CB/78DC) | covered | `ff6-menu-colosseum` |
+| The X menu's Skills, Equip, Relic, Status | the pad, from a walking save | covered | `ff6-menu-skills`, `-equip`, `-relic`, `-status` |
+| Guests: Banon, Leo, a moogle | saves with each guest's own starting properties | covered | `guest-banon`, `guest-leo`, `guest-moogle` |
+| Charm and Condemned | put on as the game's effects put them on | covered: Condemned named as the game's status window names it; a charmed character gets no turn | `status-charm-condemned` |
+| A long scene, timed | the scenario choice (a downloaded save standing at it): Mog walks to Locke, A | covered: the party screen through the scene's first 600 frames (10.0 s), the logo for the next 271, the party screen back in the frame Locke can walk | `ff6-check-timing` |
+| A scene with nobody in the party | the same save, Sabin's scenario | covered: the logo; the party screen when he stands on the world map | `ff6-check-timing` |
+| World-map cutscenes, timed | a Tent used from the menu on the world map (9.0 s); the airship going down onto Kefka's Tower (B over the tower); the ending's flights | **bug, fixed**: the world map's test for "the player has control" was the one for opening the menu, false during every step (ten seconds of walking without a stop would have brought the logo) and true during a scripted flight (a long one would never have). Now the game's own flag for a script running (`$E7` bit 0); covered | `ff6-check-scenes`, `ff6-check-timing` |
+| The way into Kefka's Tower | the airship lifted off, B over the tower, "Right. We're going in!", the party selection worked by the pad, the scene after it | covered: the logo once the scene is ten seconds old, the party screen back in the tower | `ff6-check-timing` |
+| A window style and a font colour other than the defaults, in battle | a save with Config's window 5 and a yellow font | covered | `window-style` |
+| X and Y between ready characters | Terra's turn held till everyone is ready, then X, X, Y (the command list's own check: X the next ready character, Y the one before) | covered: the page follows each switch in 17 frames, never blank | `switch-xy` |
+| A target on the other side | three Ghosts (undead): Cure and Fenix Down on a Ghost, Fight on Edgar asleep | covered: a tap on the other side moves the game's cursor across | `other-side` |
+| START pauses | START on a turn | **bug, fixed**: the game draws no word, it halves its whole picture's brightness; the party's list and the page stayed at full brightness. They dim with it now; nothing else changes while paused; covered | `pause`, `ff6-pause` |
+| L and R to run | both held with a target page open, then at the commands | covered: All takes L or R alone, never both; the party runs | `run-lr` |
+| Quick | Terra casts it (its row found by paging: the game's battle list keeps a place for every spell anyone in the party knows) | covered: her commands twice with nobody between | `quick` |
+| Palidor | Terra summons it | covered: the hand on all four of the party; the names stay, nobody's commands come up till they land | `palidor` |
+| Spells that are always on everyone | from the ROM's targeting bytes: Quake, W Wind, Merton (both sides); Quartr, Meteor, Ultima (the enemies). (X-Zone, Warp and Quick can't be moved either.) | covered: no All button, the hand on everyone it hits, any target casts it | `all-only`, `all-only-quake`, `-merton`, `-meteor`, `-quartr`, `-wwind` |
+| Y changing party on the field | the save in Kefka's Tower (three parties), Y three times | covered: both screens to black and back together, the party screen never the logo, the third press back to the first party | `ff6-check-swap`, `ff6-party-swap` |
+| Chocobo and airship (Mode 7) | the stable's own event from its Yes (CA/7A41) and the airship's wheel (CA/F58D; in the app: A at the wheel on the deck), ridden, B and X | covered: the party screen up in all 1061 and 861 frames, fading with the game through each transition | `ff6-check-vehicles`, `ff6-airship-liftoff` |
+| A countdown | the Floating Continent's (its event's own timer commands, CA/E3F5) and the Opera's (CA/BA02): walking, the menu, a battle soaked | **two bugs, fixed**: in a battle the game writes the time left on its enemy window's last line, under the party's list, so it couldn't be seen (the page shows it now); walking, the party screen's Time read 0:05 where the game's menu reads 5:56. Covered | `ff6-check-countdown`, `ff6-countdown-battle`, `ff6-countdown-walk` |
+| The Opera's lyric prompt | the aria's scene from its first line (CA/BB05: it loads its own stage) | covered for the first prompt: on the game screen, uncovered; the logo below; the pad chooses, a tap does nothing | `ff6-opera-prompt` |
+
+**Not reached, and why:**
+
+- Y changing party in Narshe's defence and the Phoenix Cave: no save stands there. The same field command as in Kefka's Tower.
+- The Opera's lines after the first prompt: started without the performance before it, the game's song-timed lyrics didn't come up in the harness run.
+- The countdowns of Tzen's house and Vector's banquet: the same timer command as the two run. (The disassembly has no countdown in the Magitek Factory or in Narshe: the game's shown countdowns are the Opera's, the Floating Continent's, Tzen's and the banquet's two.)
+
+**A tap on another ready character's name** (asked, not built): the game's own input for it exists in the command list only, X for the next ready character and Y for the one before. A tap could press X until that character's commands are up (one to three presses, 17 frames each).
+
+**The known behaviours, still the only ones.** Through all 88 staged checks and every run above the detectors raised three kinds of note and no other: (1) a monster that has just come onto the field is named before the game's own window names it (it can be targeted meanwhile); (2) with Party list Off, after a tap on a row far down a list the game's own list window isn't drawn again till it scrolls: it shows the rows from before, on the target page too and after Back from it (Ultima's row: the game's window blank where the page has the list right); (3) the game leaves a name up for a monster that has left the field (Chaser, Wrexsoul), RetroDS has no button for it.
 
 ## The scripted moments
 
@@ -377,7 +429,7 @@ Everything else in battle is drawn. Outside battle the party screen is (FF6-5); 
 1. After a tap on a list row outside the four the game's window shows, the game's own list window is stale for the rest of that turn (seen only with Party list Off).
 2. When the game holds a window half open through a long animation, its own windows can show in place of the party's list for 7 to 11 frames (three formations in the census).
 3. A monster that enters mid-battle is named up to ten seconds before the game's own window names it (it can be targeted all that while).
-4. Not reached by any run: the ghosts and Possess, a Control that takes, Leap, the Colosseum's own fight, a real final battle's change of tier, a real ending, shops and the name screens in the app.
+4. (Reached since, Dec 9: "Reached without playing".) Still not reached: Y between parties in Narshe and the Phoenix Cave, the Opera's lines after its first prompt.
 5. 115 of the 314 scripted moments weren't reached (their conditions are in the table above).
 
 ## Questions for the owner
