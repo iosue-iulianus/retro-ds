@@ -240,7 +240,7 @@ firmware or HLE) is not a candidate.
   there; don't search other drives for them. Cores are built in
   `../cores/` (beside the repo).
 - **No new dependencies.** Images load with stb_image and libwebp, already
-  in the tree.
+  in the tree; `.chd` discs with libchdr (#40, the owner's issue).
 
 ## Work by issues (Dec 8, 2026, #44)
 
@@ -513,7 +513,11 @@ There is no release workflow: a release is made by hand.
   a disc's serial for the PlayStation. Battery saves
   through `RETRO_MEMORY_SAVE_RAM`, written in the background as they
   change. States in RetroArch's RASTATE format with RetroDS's blocks (SDSC:
-  ROM CRC, SDSX: the second screen). Rewind keeps XOR deltas of
+  ROM CRC, SDSX: the second screen); a PlayStation state names its disc
+  file inside SwanStation's part, so one of the same game saved with
+  another file of the disc (`.cue`, `.chd`, `.pbp`) is handed to the core
+  with this disc's path (`psx_state_for_disc`, #40; the file left as it
+  is). Rewind keeps XOR deltas of
   same-instance states (taken without disturbing the game). Snapshots of
   the live game for other copies must use `emu_state_save_live` with the
   next frame's keys (the loop takes map and bug-report snapshots just
@@ -524,9 +528,13 @@ There is no release workflow: a release is made by hand.
   in the CPU's address space, its rewind keys. A game's system goes by
   its file's extension.
 - `disc.c` / `disc.h`: PlayStation discs as `.cue` sheets with their
-  `.bin` tracks: the first data track's ISO 9660 file system, as far as
-  `SYSTEM.CNF` (the serial) and the files RetroDS reads itself (SotN's
-  logo).
+  `.bin` tracks, `.chd` (libchdr, `third_party/libchdr`) or `.pbp` (the
+  first disc's zlib blocks; encrypted ones refused), by extension, behind
+  one `read_sector` (#40): the first data track's ISO 9660 file system, as
+  far as `SYSTEM.CNF` (the serial), the boot program (the RetroAchievements
+  hash) and the files RetroDS reads itself (SotN's logo). The harness's
+  `disc` prints what it reads; `check_games.py`'s `discs` compares SotN's
+  `.chd` and `.pbp` copies (made once, `tools/make_pbp.py`) with its `.cue`.
 - `smmap.c`: Super Metroid's second screen drawn from the cartridge and
   the game's RAM (map, equipment page, item switching); `game_sm.c`'s
   `native_*` show it in a play session (chrome as a picture, the map's layer and marker as

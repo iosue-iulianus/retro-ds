@@ -48,14 +48,20 @@ RC_OBJ     := $(patsubst $(RC_DIR)/src/%.c,$(OUT)/rcheevos/%.o,$(RC_SRC))
 WEBP_DIR   := third_party/libwebp
 WEBP_SRC   := $(wildcard $(WEBP_DIR)/src/dec/*.c $(WEBP_DIR)/src/dsp/*.c $(WEBP_DIR)/src/utils/*.c)
 WEBP_OBJ   := $(patsubst $(WEBP_DIR)/src/%.c,$(OUT)/libwebp/%.o,$(WEBP_SRC))
+# .chd discs: libchdr (BSD), vendored in third_party/libchdr, built as one file
+# with the system's zlib and its symbols hidden (the SwanStation core has its own)
+CHDR_DIR   := third_party/libchdr
+CHDR_OBJ   := $(OUT)/libchdr.o
+CHDR_FLAGS := -fvisibility=hidden -DWANT_RAW_DATA_SECTOR=1 -DWANT_SUBCODE=1 -DVERIFY_BLOCK_CRC=1 -DCHDR_SYSTEM_ZLIB \
+              -DZSTDLIB_VISIBLE= -DZSTDERRORLIB_VISIBLE=
 
 APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/game.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/update.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c $(CORE_SRC)
 
 all: $(OUT)/retrods
 
-$(OUT)/retrods: $(APP_SRC) src/*.h VERSION $(RC_OBJ) $(WEBP_OBJ)
+$(OUT)/retrods: $(APP_SRC) src/*.h VERSION $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ)
 	@mkdir -p $(OUT)
-	$(CC) $(CFLAGS) -DRETRODS_RA -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(WEBP_DIR) -o $@ $(APP_SRC) $(RC_OBJ) $(WEBP_OBJ) $(LDFLAGS) $(LIBS)
+	$(CC) $(CFLAGS) -DRETRODS_RA -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(WEBP_DIR) -I$(CHDR_DIR)/include -o $@ $(APP_SRC) $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ) $(LDFLAGS) $(LIBS)
 
 $(OUT)/rcheevos/%.o: $(RC_DIR)/src/%.c $(wildcard $(RC_DIR)/include/*.h)
 	@mkdir -p $(dir $@)
@@ -65,14 +71,18 @@ $(OUT)/libwebp/%.o: $(WEBP_DIR)/src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(OPTFLAGS) -std=gnu11 -I$(WEBP_DIR) -c $< -o $@
 
+$(CHDR_OBJ): $(CHDR_DIR)/retrods_unity.c $(wildcard $(CHDR_DIR)/src/*.c $(CHDR_DIR)/src/*.h $(CHDR_DIR)/include/libchdr/*.h)
+	@mkdir -p $(dir $@)
+	$(CC) $(OPTFLAGS) -std=gnu11 $(CHDR_FLAGS) -I$(CHDR_DIR)/include -c $< -o $@
+
 # development tools (host only; need libpng): the harness (tools/retrods-harness.c)
 tools: build/host/retrods-harness
 
 # The harness (tools/retrods-harness.c): two copies of the core driven by a
 # script, for finding a game's addresses and timing captures. Needs libpng.
-build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ)
+build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
 	@mkdir -p build/host
-	$(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) -lpng -lz -ldl -lpthread -lm
+	$(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lz -ldl -lpthread -lm
 
 m0: build/host/retrods-harness
 

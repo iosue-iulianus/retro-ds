@@ -11,7 +11,7 @@
 
 /* The game's RetroAchievements hash (rcheevos' rhash, 32 hex digits and a
  * 0): a Super Nintendo game's is the MD5 of its ROM without a copier
- * header; a PlayStation disc's (a .cue) the MD5 of its boot program's name
+ * header; a PlayStation disc's (a .cue, .chd or .pbp) the MD5 of its boot program's name
  * and the program (rc_hash_psx). False if the game can't be read. */
 bool ra_game_hash(Emu* e, const char* romPath, char out[33]);
 

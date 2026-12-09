@@ -144,7 +144,7 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 | System | Emulator | Games | ROM folder | BIOS |
 |---|---|---|---|---|
 | Super Nintendo | [bsnes](https://github.com/libretro/bsnes) | `.sfc` `.smc` `.swc` `.fig` `.zip` | `ROMs/snes` | not needed |
-| PlayStation | [SwanStation](https://github.com/libretro/swanstation) | `.cue` with its `.bin` tracks | `ROMs/psx` | your own, required: `scph5501.bin` for US games |
+| PlayStation | [SwanStation](https://github.com/libretro/swanstation) | `.cue` with its `.bin` tracks, `.chd`, `.pbp` | `ROMs/psx` | your own, required: `scph5501.bin` for US games |
 
 1. **Install the APK.** Grab `retrods-vX.Y.Z-android.apk` from the [latest release](../../releases/latest) and install it on your handheld (Android asks once to allow installing apps from your browser or file manager). Grant **All files access** so saves live in shared storage.
 2. **Copy over your games.** Drop your games into `ROMs/snes` and `ROMs/psx`. PlayStation games also need your own BIOS in `RetroDS/bios`. Other folders can be chosen in Settings > System > Folders.
@@ -153,7 +153,7 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 /storage/emulated/0/
 ├── ROMs/
 │   ├── snes/        Super Nintendo games (battery saves go beside them, .srm)
-│   └── psx/         PlayStation discs, .cue + .bin (memory card saves beside them, .srm)
+│   └── psx/         PlayStation discs, .cue + .bin, .chd or .pbp (memory card saves beside them, .srm)
 └── RetroDS/
     ├── bios/        scph5501.bin (never included)
     ├── states/      save states, settings for each game, logos
@@ -214,6 +214,7 @@ GPLv3 only ([LICENSE](LICENSE)), as GBA DS. Third-party parts keep their own lic
 - SDL2: zlib licence
 - rcheevos (`third_party/rcheevos`): MIT
 - libwebp (`third_party/libwebp`): BSD 3-clause
+- libchdr (`third_party/libchdr`): BSD 3-clause, with the LZMA SDK (public domain) and zstd (BSD)
 - Barlow and Noto Sans JP / KR / SC / TC subsets (`assets/fonts/`): SIL Open Font License 1.1
 - stb headers (`src/stb_*.h`): public domain or MIT
 - the libretro API header (`src/libretro.h`): MIT

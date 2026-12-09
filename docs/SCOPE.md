@@ -162,7 +162,7 @@ Alongside the games, in rough order:
    moving saves between RetroDS and real hardware.
 2. **Save card import** (planned): saves straight off an EverDrive or FXPak
    and a MemCard PRO or PSxMemCard SD card, backed up first.
-3. **Discs**: `.chd` and `.pbp` as well as `.cue` / `.bin` (#40, for 1.3).
+3. **Discs**: `.chd` and `.pbp` as well as `.cue` / `.bin` (#40, for 1.3: done, `src/disc.c`).
 4. **Open bugs**: 120 Hz pacing (#21), #23 to #25, one game-module table
    (#14).
 5. **A workspace anyone can rebuild**: `docs/WORKSPACE.md`, a bootstrap

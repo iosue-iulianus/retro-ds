@@ -53,9 +53,9 @@ static uint16_t title_hw(const uint8_t* f, int x, int y) {
 	return (uint16_t) (f[o] | f[o + 1] << 8);
 }
 
-uint8_t* sotn_disc_logo(const char* cuePath, int* w, int* h) {
+uint8_t* sotn_disc_logo(const char* discPath, int* w, int* h) {
 	size_t n = 0;
-	uint8_t* f = disc_read_file(cuePath, TITLE_FILE, &n);
+	uint8_t* f = disc_read_file(discPath, TITLE_FILE, &n);
 	if (!f || n != TITLE_FILE_SIZE) {
 		free(f);
 		return NULL;

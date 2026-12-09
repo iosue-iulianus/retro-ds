@@ -3036,8 +3036,8 @@ msgstr "SteamGridDB：%s"
 msgid "Submit a bug report"
 msgstr "提交錯誤報告"
 
-msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
-msgstr "超級任天堂遊戲放在 ROMs/snes，PlayStation 光碟（.cue 和 .bin）放在 ROMs/psx，BIOS (scph5501.bin) 放在 RetroDS/bios。存檔是標準格式：可以複製到卡匣或記憶卡，也可以複製回來。"
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgstr "超級任天堂遊戲放在 ROMs/snes，PlayStation 光碟（.cue 和 .bin、.chd 或 .pbp）放在 ROMs/psx，BIOS (scph5501.bin) 放在 RetroDS/bios。存檔是標準格式：可以複製到卡匣或記憶卡，也可以複製回來。"
 
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr "僅限超級任天堂遊戲：PlayStation 遊戲使用 L2 和 R2"

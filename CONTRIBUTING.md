@@ -96,7 +96,7 @@ and commit what it changes. The i18n check on pull requests fails otherwise (mos
 ## Style
 
 - **Readable over clever.** C (gnu11) that builds without warnings under the Makefile's `-Wall -Wextra`; Python for tools and references.
-- **No new dependencies.** Images load with stb_image and libwebp, already in the tree.
+- **No new dependencies.** Images load with stb_image and libwebp, already in the tree; `.chd` discs with libchdr.
 - **Comments say why**, and what a value means in the game ("`$0998`: the game state, `$08` in play").
 - **Player-facing text** in plain sentence case, short and friendly.
 - **No em dashes** in docs, comments or commit messages: use a colon, a comma or parentheses.

@@ -1,0 +1,6 @@
+libchdr v0.3.0 (rtissera/libchdr 93d8c23), decoder only: src/, include/, deps/lzma-25.01 (LzmaDec, without
+its Asm), deps/zstd-1.5.7 (the single-file decompressor). zlib is the system's (CHDR_SYSTEM_ZLIB), so its
+miniz is left out. Built as one file, retrods_unity.c (in place of its unity.c). The same version SwanStation
+carries (its dep/libchdr, patched there for libretro's file streams; this copy is unpatched).
+BSD 3-clause (LICENSE.txt); LZMA SDK public domain (deps/lzma-25.01/LICENSE); zstd BSD (its file's header);
+dr_flac public domain or MIT-0 (its header).
