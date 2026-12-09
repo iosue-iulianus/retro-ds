@@ -371,8 +371,13 @@ bool ff6_control(Emu* e, Ff6Part part) {
 	/* the field: its own test before it opens the menu (field/menu.asm):
 	 * no event script running, the pointer at EventScript::NoEvent */
 	if (part == FF6_FIELD) return emu_read16(e, 0x7E00E5) == 0x0000 && emu_read8(e, 0x7E00E7) == 0xCA;
-	/* the world map's (world/move.asm, before X opens the menu) */
-	if (part == FF6_WORLD) return emu_read16(e, 0x7E00E5) == 0 && emu_read16(e, 0x7E00E3) == 0 && !(emu_read8(e, 0x7E00E9) & 0x10);
+	/* the world map's (world/move.asm: "branch if an event is running",
+	 * $E7 bit 0, on foot and in a vehicle; the pad is read only when it's
+	 * clear, the script's commands run when it's set)
+	 * (and its picture up, $23: it starts black and sets the flag for a
+	 * script waiting to run before its first picture, two frames after
+	 * its program takes over; a scene that moves to the world map goes on) */
+	if (part == FF6_WORLD) return !(emu_read8(e, 0x7E00E7) & 0x01) && (emu_read8(e, 0x7E0023) & 0x0F);
 	return false;
 }
 
