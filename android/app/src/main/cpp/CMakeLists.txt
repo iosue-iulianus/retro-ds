@@ -55,3 +55,5 @@ target_compile_options(main PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-mis
 target_compile_definitions(main PRIVATE RETRODS_VERSION="${RETRODS_VERSION}" RETRODS_RA)
 target_include_directories(main PRIVATE "${RC}/src")
 target_link_libraries(main PRIVATE SDL2::SDL2 rcheevos webpdec chdr z dl android log EGL GLESv2 mediandk m)
+# (libchdr's own API is exported by its header: kept inside libmain.so, apart from the SwanStation core's libchdr)
+target_link_options(main PRIVATE "-Wl,--exclude-libs,libchdr.a")
