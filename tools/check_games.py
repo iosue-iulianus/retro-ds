@@ -1694,6 +1694,45 @@ def ff6_countdown(rom, data, out):
         ":".join(times[0]) if times else "?", ":".join(times[1]) if len(times) > 1 else "?", frames, want[0], want[1]))
 
 
+def ff6_march(rom, data, out):
+    """FF6-7, from power-on with no state and no save: New Game and the
+    opening by the pad (A through the cliff's talk), then the march left to
+    run. RetroDS's own Mode 7 drawing of the game's ground against the
+    game's picture, on the game's own lines 150 to 223 (below the haze),
+    every frame through the fade in, twenty frames of the middle and the
+    whole fade out: it must be the game's picture pixel for pixel but for
+    the armors and the snow (sprites: about a tenth of those lines), so
+    never under 85 %, and all of it while both are black. Not on before the
+    march, nor after it. The pictures (the game's with the ground carried
+    on 224 lines below) are kept in the output folder."""
+    lines = ["wait 800", "tap A", "wait 60"]
+    for _ in range(99):
+        lines += ["tap A", "wait 58"]
+    lines += ["ff6 march", "wait 255"]
+    lines += ["wait 1", "ff6 march"] * 45 + ["ff6 march march-start", "wait 2700"]
+    lines += ["wait 1", "ff6 march"] * 20 + ["ff6 march march-middle", "wait 4195"]
+    lines += ["ff6 march march-end"] + ["wait 1", "ff6 march"] * 70 + ["ff6 part"]
+    text = harness(rom, out, lines, "march")
+    looks = re.findall(r"ff6 march: (on|off|starting) \(state (\w\w), centre [-\d]+,[-\d]+, brightness (\w\w)\)(?:\nff6 march: the game's lines 150 to 223 drawn by RetroDS: \d+ of \d+ pixels exactly the game's \((\d+\.\d)%\))?", text)
+    on = [g for g in looks if g[0] == "on"]
+    pct = [float(g[3]) for g in on if g[3]]
+    states = []
+    for g in on:
+        if g[1] not in states:
+            states.append(g[1])
+    fade = sorted(set(g[2] for g in on if g[1] == "FF"))
+    first_on = next((k for k, g in enumerate(looks) if g[0] == "on"), -1)
+    last_on = max([k for k, g in enumerate(looks) if g[0] == "on"] or [-1])
+    before = looks[:first_on]
+    after = looks[last_on + 1:]
+    saved = len(re.findall(r"ff6 march [^\n]*\.png: ok", text))
+    ok = (len(on) > 120 and len(pct) == len(on) and min(pct) >= 85.0 and max(pct) == 100.0 and states == ["01", "02", "03", "FF"] and len(fade) >= 12
+          and before and all(g[0] != "on" for g in before) and len(after) >= 5 and all(g[0] == "off" for g in after) and saved == 3
+          and text.rstrip().endswith("ff6 part: field"))
+    report("ff6march", bool(ok), "from power-on to the march: RetroDS's ground on in %d looks (the march's states %s), the game's own lines its picture pixel for pixel in %.1f to %.1f %% of them (the rest the armors and the snow); %d steps of brightness followed through the fade out; off in the %d looks before and the %d after" % (
+        len(on), ", ".join(states), min(pct or [0]), max(pct or [0]), len(fade), len(before), len(after)))
+
+
 def update_version(rom, data, out):
     """the updater and a test build (VERSION with a -suffix, as 1.2.0-ff6):
     the app at its game list, asking tools/update_mock.py for the latest
@@ -1751,7 +1790,7 @@ CHECKS = {
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
     "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
-    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6vehicles": ("ff6", ff6_vehicles), "ff6countdown": ("ff6", ff6_countdown), "ff6final": ("ff6", ff6_final),
+    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6vehicles": ("ff6", ff6_vehicles), "ff6countdown": ("ff6", ff6_countdown), "ff6march": ("ff6", ff6_march), "ff6final": ("ff6", ff6_final),
 }
 
 
