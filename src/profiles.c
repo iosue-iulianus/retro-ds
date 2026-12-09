@@ -72,8 +72,10 @@ static const MapProfile profiles[] = {
 		           { 18, 95, 4, 8, .page = 2, .fromDy = -8 },
 		           { 22, 97, 2, 4, true, 0x000000, .page = 2 } },
 		/* SM-6: the HUD's mini-map, while Samus is played, goes through a
-		 * door, pauses and unpauses (08 to 12), outside Ceres Station */
-		.hide = { { 206, 4, 46, 28 } },
+		 * door, pauses and unpauses (08 to 12), outside Ceres Station:
+		 * its grid dots at x 208 to 248, y 6 to 30 (the play area starts
+		 * on line 31) */
+		.hide = { { 208, 6, 41, 25 } },
 		.hideIf = { { 0x7E0998, 0xFF, 0x08, 1, true, 0x12, true }, { 0x7E079F, 0xFF, 0x00, 1, true, 0x05, true } },
 		/* the title screen, its lettering: its sprites alone (the
 		 * game's main screen layers, $7E0069, set to sprites only for the
@@ -151,7 +153,7 @@ typedef struct {
 	char code[16];
 	uint32_t crc;
 	bool tested;
-	bool mod; /* a romhack or patch (a Mods row), not one of No-Intro's dumps */
+	bool mod; /* (GBA DS's romhacks; RetroDS lists none) */
 	const char* name;
 } KnownDump;
 #include "dumps_data.h"

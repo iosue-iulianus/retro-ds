@@ -1,5 +1,5 @@
 /* Patch files beside a ROM (GEN-9): IPS, UPS, BPS and xdelta, applied in memory.
- * (tools/romhack.py has the same in Python.) A patch is a file a player
+ * A patch is a file a player
  * found somewhere, so every read and write is checked against the sizes. */
 #include "patch.h"
 

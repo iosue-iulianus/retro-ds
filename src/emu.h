@@ -119,7 +119,7 @@ bool emu_bios_present(const System* sys, char* path, size_t n);
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio);
 void emu_close(Emu* e);
 /* Files the game list takes: an SNES ROM (.sfc, .smc, .swc, .fig, a
- * .zip) or a PlayStation disc (.cue) */
+ * .zip) or a PlayStation disc (.cue, .chd, .pbp) */
 bool emu_is_rom_name(const char* name);
 bool emu_is_archive_name(const char* name); /* .zip */
 
@@ -140,7 +140,7 @@ bool emu_state_save(Emu* e, void* buf);
  * point to take a state, and if the game reads the controller on the way it
  * reads the keys the core was last given: given the next frame's keys, the
  * state leaves the game exactly where it would have been
- * (docs/M0-results.md). */
+ * (M0's measurements: git show 25d462c:docs/M0-results.md). */
 bool emu_state_save_live(Emu* e, uint32_t nextKeys, void* buf);
 bool emu_state_load(Emu* e, const void* buf);
 

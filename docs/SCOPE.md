@@ -96,30 +96,40 @@ name on the other.
 | **Super Metroid** | SNES | The area's full map, drawn from the game's data; Samus's equipment page | Drag the map; tap an item or beam to switch it | 1.0.0 |
 | **A Link to the Past** | SNES | The items screen; the world map assembled from what you've seen; dungeon maps | Drag and zoom the map; tap an item to equip it | 1.0.0 |
 | **Symphony of the Night** | PSX | Both castles' maps with map %; the game's own menu, moved over and widened | Drag the map; the menu stays on the pad | 1.0.0 |
+| **Super Mario World** | SNES | Every world laid out as its paths with the exits found; the level's progress strip, Dragon Coins and status | Tap a level for its name; the reserve item falls from the second screen | 1.1.0 |
+| **Yoshi's Island** (1.0, Rev 1) | SNES | The world map's level panel with each level's best run; the pause screen's tally and items | Tap a level or a world; tap an item to use it | 1.2.0 |
 
 Their rules: [Super Metroid](games/super-metroid.md),
 [A Link to the Past](games/a-link-to-the-past.md),
-[Symphony of the Night](games/symphony-of-the-night.md).
+[Symphony of the Night](games/symphony-of-the-night.md),
+[Super Mario World](games/super-mario-world.md),
+[Yoshi's Island](games/yoshis-island.md).
 
 ### In progress
 
 | Game | System | State |
 |---|---|---|
-| **Final Fantasy VI** (FF3 US 1.0, 1.1) | SNES | Branch `ff6`, for 1.1. Battle pages drawn in the DS Chrono Trigger layout (status, commands, every list, targets), touch and pad both drive the game's own cursor. Outside battle the game's menus are moved over, pad only. Source: [everything8215/ff6](https://github.com/everything8215/ff6) (disassembly, GPL-3.0). |
-| **Super Mario World** (USA) | SNES | Branch `smw`. The collection page on the overworld (every level entered, its exits found, in the game's overworld border) is built; the level page (status, the reserve item dropped by a tap, a progress strip, the run meter) is next. Sources: [snesrev/smw](https://github.com/snesrev/smw) (C reimplementation, MIT; a single-screen PC port), [IsoFrieze/SMWDisX](https://github.com/IsoFrieze/SMWDisX) (disassembly). [Rules](games/super-mario-world.md). |
+| **Final Fantasy VI** (FF3 US 1.0, 1.1) | SNES | Branch `ff6`, for 1.3. Battle pages drawn in the DS Chrono Trigger layout (status, commands, every list, targets), touch and pad both drive the game's own cursor; outside battle the game's menus are moved over, pad only. Audited against the disassembly case by case (its rules and coverage pages are on the branch). Source: [everything8215/ff6](https://github.com/everything8215/ff6) (disassembly, GPL-3.0). |
 
 ### Candidates
 
-Super Nintendo first: the platform is done, and most of its library will never
-get a decompilation, let alone a port.
+Super Nintendo and PlayStation alike: a game with a full disassembly or a
+matching decompilation, a second screen the game itself suggests, data the
+game saves itself, and no dual-screen port already. Before a game is
+started, check for an existing dual-screen mod or port (section 3).
 
 | Game | System | Source | Second screen | Touch |
 |---|---|---|---|---|
+| **Tomba! / Tombi!** | PSX | [afsenovilla/Tombi-Decomp](https://github.com/afsenovilla/Tombi-Decomp) (Europe, 96.5% matched), [hansbonini/psx_tomba](https://github.com/hansbonini/psx_tomba) (USA, 78.8%) | The game's own events list (130 quests, open and done) and its map | Look; perhaps page through events |
+| **Donkey Kong Country 2** | SNES | [p4plus2/DKC2-disassembly](https://github.com/p4plus2/DKC2-disassembly) (coverage and licence to check) | KONG letters, banana coins, lives, each level's bonus rooms and DK Coin; the world map with the game's own marks | Look; tap a world |
+| **Legend of Mana** | PSX | [celophi/lom-decomp](https://github.com/celophi/lom-decomp) (100% matched, USA and Japan) | The world map as you've built it by placing lands | Look; the game's menus moved over |
+| **Parasite Eve II** | PSX | [GabeRealB/parasite-eve-2-decomp](https://github.com/GabeRealB/parasite-eve-2-decomp) (100% matched) | The map, status and inventory | Look |
 | **EarthBound** | SNES | [Herringway/ebsrc](https://github.com/Herringway/ebsrc) (disassembly, no licence: reference only). A PC port exists ([Phase-Distorter](https://github.com/TheRunaway5/Phase-Distorter), v0.5, single screen) | The party with its rolling HP and PP meters always in view; the game's own town maps; money, status | Look only |
-| **Harvest Moon** | SNES | [RodoLy/HarvestMoonSnesDecomp](https://github.com/RodoLy/HarvestMoonSnesDecomp) (C rewrite, PolyForm Noncommercial: reference only) | Calendar and festivals, the weather, the farm with its crops and animals, stamina, money | Look only |
 | **Metal Gear Solid** | PSX | [FoxdieTeam/mgs_reversing](https://github.com/FoxdieTeam/mgs_reversing) (no licence: reference only), for the Japanese *Integral*, not the US disc | The Soliton radar; life and grip; the equipped weapon and item | Weapon and item select (what the quick-select writes) |
 
-Not yet, for want of a source: Vagrant Story, Legend of Mana.
+Bigger, and their decompilations not done yet (Dec 2026): Final Fantasy VII
+(about 56%), Final Fantasy VIII (65%), Vagrant Story (50%). Harvest Moon,
+either version, isn't wanted (the owner, Dec 8, 2026).
 
 ## 5. What RetroDS leaves to others
 
@@ -145,19 +155,21 @@ Not yet, for want of a source: Vagrant Story, Legend of Mana.
 
 Alongside the games, in rough order:
 
-1. **Saves to the console, proven.** A check in `check-games` that a save made
+1. **Saves to the console, proven.** A case in the suite that a save made
    after second-screen taps loads the same as one made through the game's own
    menu; and one save each from Super Metroid, A Link to the Past and
    Symphony of the Night tried on the real consoles. Then a short page on
    moving saves between RetroDS and real hardware.
-2. **Open bugs**: 120 Hz pacing (#21), RetroAchievements still on the GBA's
-   memory map (#22), and #23 to #26.
-3. **RetroAchievements hardcore: out of scope** (the owner, Dec 3, 2026).
-   RetroDS plays in casual mode (softcore) only; the second screens' writes,
-   rewind and states stay as they are.
-4. **Docs**: the README's "with more to come" becomes the promises above; the
-   wiki's Home page catches up with 1.0; `docs/M0-results.md` and
-   `docs/reference/gba/` (SNES DS and GBA DS leftovers) go.
+2. **Save card import** (planned): saves straight off an EverDrive or FXPak
+   and a MemCard PRO or PSxMemCard SD card, backed up first.
+3. **Discs**: `.chd` and `.pbp` as well as `.cue` / `.bin` (#40, for 1.3: done, `src/disc.c`).
+4. **Open bugs**: 120 Hz pacing (#21), #23 to #25, one game-module table
+   (#14).
+5. **A workspace anyone can rebuild**: `docs/WORKSPACE.md`, a bootstrap
+   script, and the suite's test states rebuilt from a contributor's own
+   ROMs, so contributors can run the suite.
+6. **RetroAchievements hardcore: out of scope** (the owner, Dec 3, 2026).
+   RetroDS plays in casual mode (softcore) only.
 
 ## 7. Open questions for the owner
 
@@ -165,10 +177,7 @@ Alongside the games, in rough order:
    save on a cartridge, and a Symphony of the Night card on a PlayStation?
    It's the one test only your hardware can do, and the best proof for the
    README.
-2. **After FF6**: EarthBound, Harvest Moon or Super Mario World first? Or a
-   PlayStation game?
+2. **After FF6**: Tomba! or Donkey Kong Country 2 as the next quick one, or
+   Legend of Mana?
 3. **Metal Gear Solid**: is it still wanted, and on which disc? The source is
    for *Integral*; the US disc means finding every address again.
-4. **Hardcore**: settled, out of scope (Dec 3, 2026).
-5. **Discs**: cue/bin only, as now, or CHD too (libchdr, BSD-3, a new
-   dependency)?

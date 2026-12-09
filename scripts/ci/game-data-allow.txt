@@ -1,0 +1,34 @@
+# Files scripts/ci/no-game-data.sh lets through although they're pictures,
+# clips or over 2 MB: the project's own. One shell glob a line (* crosses
+# folders). A new screenshot of a game is the owner's choice: add it by name.
+
+# the app's own pictures (the owner's icons, logo and overlays)
+android/app/src/main/res/*
+assets/brand/*
+assets/icons/*
+assets/overlays/*
+
+# the README's pictures, one by one
+docs/media/alttp-dungeon-map.webp
+docs/media/alttp-items.webp
+docs/media/alttp-world-map.webp
+docs/media/game-list-art.webp
+docs/media/game-list.webp
+docs/media/pause-menu.webp
+docs/media/retrods-logo-dark.png
+docs/media/retrods-logo-light.png
+docs/media/smw-clip.webp
+docs/media/smw-level.webp
+docs/media/smw-world.webp
+docs/media/sotn-clip.webp
+docs/media/sotn-map.webp
+docs/media/sotn-menu.webp
+docs/media/super-metroid-map.webp
+docs/media/super-metroid-samus.webp
+docs/media/yi-level.webp
+docs/media/yi-map.webp
+docs/media/zelda-title-sword.webp
+
+# big files of the project's own: the fonts and their embedded copy
+assets/fonts/*.ttf
+src/fonts_data.c

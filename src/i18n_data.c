@@ -629,7 +629,7 @@ static const char* const lang_de_f624[] = { "Stick, Tasten, Hotkeys" };
 static const char* const lang_de_f625[] = { "Fehlerbericht senden" };
 static const char* const lang_de_f626[] = { "Super-Nintendo-Ordner" };
 static const char* const lang_de_f627[] = { "Super-Nintendo-Spiele werden aus %s gelesen, PlayStation-Spiele aus %s (auch Unterordner)." };
-static const char* const lang_de_f628[] = { "Super-Nintendo-Spiele kommen in ROMs/snes, PlayStation-Discs (.cue und .bin) in ROMs/psx, mit dem BIOS (scph5501.bin) in RetroDS/bios. Die Speicherdaten sind die \303\274bliche Art: Kopiere sie auf ein Modul oder eine Memory Card und zur\303\274ck." };
+static const char* const lang_de_f628[] = { "Super-Nintendo-Spiele kommen in ROMs/snes, PlayStation-Discs (.cue und .bin, .chd oder .pbp) in ROMs/psx, mit dem BIOS (scph5501.bin) in RetroDS/bios. Die Speicherdaten sind die \303\274bliche Art: Kopiere sie auf ein Modul oder eine Memory Card und zur\303\274ck." };
 static const char* const lang_de_f629[] = { "Nur Super-Nintendo-Spiele: PlayStation-Spiele nutzen L2 und R2" };
 static const char* const lang_de_f630[] = { "Unterst\303\274tzte Spiele" };
 static const char* const lang_de_f631[] = { "Nur unterst\303\274tzte Spiele" };
@@ -1412,7 +1412,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Submit a bug report", lang_de_f625, 1 },
 	{ "Super Nintendo folder", lang_de_f626, 1 },
 	{ "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too).", lang_de_f627, 1 },
-	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_de_f628, 1 },
+	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_de_f628, 1 },
 	{ "Super Nintendo games only: PlayStation games use L2 and R2", lang_de_f629, 1 },
 	{ "Supported Games", lang_de_f630, 1 },
 	{ "Supported games only", lang_de_f631, 1 },
@@ -2196,7 +2196,7 @@ static const char* const lang_es_f624[] = { "Stick, botones, atajos" };
 static const char* const lang_es_f625[] = { "Enviar un informe de error" };
 static const char* const lang_es_f626[] = { "Carpeta de Super Nintendo" };
 static const char* const lang_es_f627[] = { "Los juegos de Super Nintendo se leen de %s y los de PlayStation de %s (tambi\303\251n subcarpetas)." };
-static const char* const lang_es_f628[] = { "Los juegos de Super Nintendo van en ROMs/snes, los discos de PlayStation (.cue y .bin) en ROMs/psx, con la BIOS (scph5501.bin) en RetroDS/bios. Las partidas son del tipo est\303\241ndar: c\303\263pialas a un cartucho o tarjeta de memoria y de vuelta." };
+static const char* const lang_es_f628[] = { "Los juegos de Super Nintendo van en ROMs/snes, los discos de PlayStation (.cue y .bin, .chd o .pbp) en ROMs/psx, con la BIOS (scph5501.bin) en RetroDS/bios. Las partidas son del tipo est\303\241ndar: c\303\263pialas a un cartucho o tarjeta de memoria y de vuelta." };
 static const char* const lang_es_f629[] = { "Solo juegos de Super Nintendo: los juegos de PlayStation usan L2 y R2" };
 static const char* const lang_es_f630[] = { "Juegos compatibles" };
 static const char* const lang_es_f631[] = { "Solo juegos compatibles" };
@@ -2979,7 +2979,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Submit a bug report", lang_es_f625, 1 },
 	{ "Super Nintendo folder", lang_es_f626, 1 },
 	{ "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too).", lang_es_f627, 1 },
-	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_es_f628, 1 },
+	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_es_f628, 1 },
 	{ "Super Nintendo games only: PlayStation games use L2 and R2", lang_es_f629, 1 },
 	{ "Supported Games", lang_es_f630, 1 },
 	{ "Supported games only", lang_es_f631, 1 },
@@ -3763,7 +3763,7 @@ static const char* const lang_fr_f624[] = { "Stick, boutons, raccourcis" };
 static const char* const lang_fr_f625[] = { "Envoyer un rapport de bug" };
 static const char* const lang_fr_f626[] = { "Dossier Super Nintendo" };
 static const char* const lang_fr_f627[] = { "Les jeux Super Nintendo sont lus dans %s, les jeux PlayStation dans %s (sous-dossiers compris)." };
-static const char* const lang_fr_f628[] = { "Les jeux Super Nintendo vont dans ROMs/snes, les disques PlayStation (.cue et .bin) dans ROMs/psx, avec le BIOS (scph5501.bin) dans RetroDS/bios. Les sauvegardes sont du type standard : copiez-les vers une cartouche ou une carte m\303\251moire, et inversement." };
+static const char* const lang_fr_f628[] = { "Les jeux Super Nintendo vont dans ROMs/snes, les disques PlayStation (.cue et .bin, .chd ou .pbp) dans ROMs/psx, avec le BIOS (scph5501.bin) dans RetroDS/bios. Les sauvegardes sont du type standard : copiez-les vers une cartouche ou une carte m\303\251moire, et inversement." };
 static const char* const lang_fr_f629[] = { "Jeux Super Nintendo seulement : les jeux PlayStation utilisent L2 et R2" };
 static const char* const lang_fr_f630[] = { "Jeux pris en charge" };
 static const char* const lang_fr_f631[] = { "Jeux pris en charge seulement" };
@@ -4546,7 +4546,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Submit a bug report", lang_fr_f625, 1 },
 	{ "Super Nintendo folder", lang_fr_f626, 1 },
 	{ "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too).", lang_fr_f627, 1 },
-	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_fr_f628, 1 },
+	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_fr_f628, 1 },
 	{ "Super Nintendo games only: PlayStation games use L2 and R2", lang_fr_f629, 1 },
 	{ "Supported Games", lang_fr_f630, 1 },
 	{ "Supported games only", lang_fr_f631, 1 },
@@ -5330,7 +5330,7 @@ static const char* const lang_it_f624[] = { "Stick, pulsanti, scorciatoie" };
 static const char* const lang_it_f625[] = { "Invia una segnalazione di bug" };
 static const char* const lang_it_f626[] = { "Cartella Super Nintendo" };
 static const char* const lang_it_f627[] = { "I giochi Super Nintendo vengono letti da %s, quelli PlayStation da %s (anche le sottocartelle)." };
-static const char* const lang_it_f628[] = { "I giochi Super Nintendo vanno in ROMs/snes, i dischi PlayStation (.cue e .bin) in ROMs/psx, con il BIOS (scph5501.bin) in RetroDS/bios. I salvataggi sono del tipo standard: copiali su una cartuccia o una memory card e ritorno." };
+static const char* const lang_it_f628[] = { "I giochi Super Nintendo vanno in ROMs/snes, i dischi PlayStation (.cue e .bin, .chd o .pbp) in ROMs/psx, con il BIOS (scph5501.bin) in RetroDS/bios. I salvataggi sono del tipo standard: copiali su una cartuccia o una memory card e ritorno." };
 static const char* const lang_it_f629[] = { "Solo giochi Super Nintendo: i giochi PlayStation usano L2 e R2" };
 static const char* const lang_it_f630[] = { "Giochi supportati" };
 static const char* const lang_it_f631[] = { "Solo giochi supportati" };
@@ -6113,7 +6113,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Submit a bug report", lang_it_f625, 1 },
 	{ "Super Nintendo folder", lang_it_f626, 1 },
 	{ "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too).", lang_it_f627, 1 },
-	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_it_f628, 1 },
+	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_it_f628, 1 },
 	{ "Super Nintendo games only: PlayStation games use L2 and R2", lang_it_f629, 1 },
 	{ "Supported Games", lang_it_f630, 1 },
 	{ "Supported games only", lang_it_f631, 1 },
@@ -6897,7 +6897,7 @@ static const char* const lang_ja_f624[] = { "\343\202\271\343\203\206\343\202\24
 static const char* const lang_ja_f625[] = { "\343\203\220\343\202\260\345\240\261\345\221\212\343\202\222\351\200\201\344\277\241" };
 static const char* const lang_ja_f626[] = { "\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263 \343\203\225\343\202\251\343\203\253\343\203\200\343\203\274" };
 static const char* const lang_ja_f627[] = { "\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257 %s \343\201\213\343\202\211\343\200\201PlayStation \343\201\256\343\202\262\343\203\274\343\203\240\343\201\257 %s \343\201\213\343\202\211\350\252\255\343\201\277\350\276\274\343\201\277\343\201\276\343\201\231 (\343\202\265\343\203\226\343\203\225\343\202\251\343\203\253\343\203\200\343\203\274\343\202\202)\343\200\202" };
-static const char* const lang_ja_f628[] = { "\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257 ROMs/snes \343\201\253\343\200\201\343\203\227\343\203\254\343\202\244\343\202\271\343\203\206\343\203\274\343\202\267\343\203\247\343\203\263\343\201\256\343\203\207\343\202\243\343\202\271\343\202\257 (.cue \343\201\250 .bin) \343\201\257 ROMs/psx \343\201\253\343\200\201BIOS (scph5501.bin) \343\201\257 RetroDS/bios \343\201\253\343\200\202\343\202\273\343\203\274\343\203\226\343\203\207\343\203\274\343\202\277\343\201\257\346\250\231\346\272\226\345\275\242\345\274\217\343\201\247\343\201\231: \343\202\253\343\203\274\343\203\210\343\203\252\343\203\203\343\202\270\343\202\204\343\203\241\343\203\242\343\203\252\343\203\274\343\202\253\343\203\274\343\203\211\343\201\250\343\201\256\351\226\223\343\201\247\343\202\263\343\203\224\343\203\274\343\201\247\343\201\215\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f628[] = { "\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257 ROMs/snes \343\201\253\343\200\201\343\203\227\343\203\254\343\202\244\343\202\271\343\203\206\343\203\274\343\202\267\343\203\247\343\203\263\343\201\256\343\203\207\343\202\243\343\202\271\343\202\257 (.cue \343\201\250 .bin\343\200\201.chd \343\201\276\343\201\237\343\201\257 .pbp) \343\201\257 ROMs/psx \343\201\253\343\200\201BIOS (scph5501.bin) \343\201\257 RetroDS/bios \343\201\253\343\200\202\343\202\273\343\203\274\343\203\226\343\203\207\343\203\274\343\202\277\343\201\257\346\250\231\346\272\226\345\275\242\345\274\217\343\201\247\343\201\231: \343\202\253\343\203\274\343\203\210\343\203\252\343\203\203\343\202\270\343\202\204\343\203\241\343\203\242\343\203\252\343\203\274\343\202\253\343\203\274\343\203\211\343\201\250\343\201\256\351\226\223\343\201\247\343\202\263\343\203\224\343\203\274\343\201\247\343\201\215\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f629[] = { "\343\202\271\343\203\274\343\203\221\343\203\274\343\203\225\343\202\241\343\203\237\343\202\263\343\203\263\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\343\201\277: \343\203\227\343\203\254\343\202\244\343\202\271\343\203\206\343\203\274\343\202\267\343\203\247\343\203\263\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257 L2 \343\201\250 R2 \343\202\222\344\275\277\343\201\204\343\201\276\343\201\231" };
 static const char* const lang_ja_f630[] = { "\345\257\276\345\277\234\343\202\262\343\203\274\343\203\240" };
 static const char* const lang_ja_f631[] = { "\345\257\276\345\277\234\343\202\262\343\203\274\343\203\240\343\201\256\343\201\277" };
@@ -7680,7 +7680,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Submit a bug report", lang_ja_f625, 1 },
 	{ "Super Nintendo folder", lang_ja_f626, 1 },
 	{ "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too).", lang_ja_f627, 1 },
-	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_ja_f628, 1 },
+	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_ja_f628, 1 },
 	{ "Super Nintendo games only: PlayStation games use L2 and R2", lang_ja_f629, 1 },
 	{ "Supported Games", lang_ja_f630, 1 },
 	{ "Supported games only", lang_ja_f631, 1 },
@@ -8464,7 +8464,7 @@ static const char* const lang_ko_f624[] = { "\354\212\244\355\213\261, \353\262\
 static const char* const lang_ko_f625[] = { "\353\262\204\352\267\270 \353\263\264\352\263\240\354\204\234 \354\240\234\354\266\234" };
 static const char* const lang_ko_f626[] = { "\354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \355\217\264\353\215\224" };
 static const char* const lang_ko_f627[] = { "\354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \352\262\214\354\236\204\354\235\200 %s\354\227\220\354\204\234, PlayStation \352\262\214\354\236\204\354\235\200 %s\354\227\220\354\204\234 \354\235\275\354\212\265\353\213\210\353\213\244(\355\225\230\354\234\204 \355\217\264\353\215\224 \355\217\254\355\225\250)." };
-static const char* const lang_ko_f628[] = { "\354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \352\262\214\354\236\204\354\235\200 ROMs/snes\354\227\220, \355\224\214\353\240\210\354\235\264\354\212\244\355\205\214\354\235\264\354\205\230 \353\224\224\354\212\244\355\201\254 (.cue\354\231\200 .bin)\353\212\224 ROMs/psx\354\227\220, BIOS (scph5501.bin)\353\212\224 RetroDS/bios\354\227\220 \353\204\243\354\234\274\354\204\270\354\232\224. \354\204\270\354\235\264\353\270\214\353\212\224 \355\221\234\354\244\200 \355\230\225\354\213\235\354\236\205\353\213\210\353\213\244: \354\271\264\355\212\270\353\246\254\354\247\200\353\202\230 \353\251\224\353\252\250\353\246\254 \354\271\264\353\223\234\353\241\234 \353\263\265\354\202\254\355\225\230\352\263\240 \353\213\244\354\213\234 \352\260\200\354\240\270\354\230\254 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f628[] = { "\354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \352\262\214\354\236\204\354\235\200 ROMs/snes\354\227\220, \355\224\214\353\240\210\354\235\264\354\212\244\355\205\214\354\235\264\354\205\230 \353\224\224\354\212\244\355\201\254 (.cue\354\231\200 .bin, .chd \353\230\220\353\212\224 .pbp)\353\212\224 ROMs/psx\354\227\220, BIOS (scph5501.bin)\353\212\224 RetroDS/bios\354\227\220 \353\204\243\354\234\274\354\204\270\354\232\224. \354\204\270\354\235\264\353\270\214\353\212\224 \355\221\234\354\244\200 \355\230\225\354\213\235\354\236\205\353\213\210\353\213\244: \354\271\264\355\212\270\353\246\254\354\247\200\353\202\230 \353\251\224\353\252\250\353\246\254 \354\271\264\353\223\234\353\241\234 \353\263\265\354\202\254\355\225\230\352\263\240 \353\213\244\354\213\234 \352\260\200\354\240\270\354\230\254 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244." };
 static const char* const lang_ko_f629[] = { "\354\212\210\355\215\274 \355\214\250\353\257\270\354\273\264 \352\262\214\354\236\204\353\247\214: \355\224\214\353\240\210\354\235\264\354\212\244\355\205\214\354\235\264\354\205\230 \352\262\214\354\236\204\354\235\200 L2\354\231\200 R2\353\245\274 \354\224\201\353\213\210\353\213\244" };
 static const char* const lang_ko_f630[] = { "\354\247\200\354\233\220 \352\262\214\354\236\204" };
 static const char* const lang_ko_f631[] = { "\354\247\200\354\233\220\353\220\230\353\212\224 \352\262\214\354\236\204\353\247\214" };
@@ -9247,7 +9247,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Submit a bug report", lang_ko_f625, 1 },
 	{ "Super Nintendo folder", lang_ko_f626, 1 },
 	{ "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too).", lang_ko_f627, 1 },
-	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_ko_f628, 1 },
+	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_ko_f628, 1 },
 	{ "Super Nintendo games only: PlayStation games use L2 and R2", lang_ko_f629, 1 },
 	{ "Supported Games", lang_ko_f630, 1 },
 	{ "Supported games only", lang_ko_f631, 1 },
@@ -10031,7 +10031,7 @@ static const char* const lang_pt_f624[] = { "Anal\303\263gico, bot\303\265es, at
 static const char* const lang_pt_f625[] = { "Enviar um relat\303\263rio de bug" };
 static const char* const lang_pt_f626[] = { "Pasta do Super Nintendo" };
 static const char* const lang_pt_f627[] = { "Os jogos de Super Nintendo s\303\243o lidos de %s, os de PlayStation de %s (subpastas tamb\303\251m)." };
-static const char* const lang_pt_f628[] = { "Jogos de Super Nintendo v\303\243o em ROMs/snes, discos de PlayStation (.cue e .bin) em ROMs/psx, com a BIOS (scph5501.bin) em RetroDS/bios. Os saves s\303\243o do tipo padr\303\243o: copie-os para um cartucho ou memory card e de volta." };
+static const char* const lang_pt_f628[] = { "Jogos de Super Nintendo v\303\243o em ROMs/snes, discos de PlayStation (.cue e .bin, .chd ou .pbp) em ROMs/psx, com a BIOS (scph5501.bin) em RetroDS/bios. Os saves s\303\243o do tipo padr\303\243o: copie-os para um cartucho ou memory card e de volta." };
 static const char* const lang_pt_f629[] = { "S\303\263 jogos de Super Nintendo: jogos de PlayStation usam L2 e R2" };
 static const char* const lang_pt_f630[] = { "Jogos compat\303\255veis" };
 static const char* const lang_pt_f631[] = { "S\303\263 jogos suportados" };
@@ -10814,7 +10814,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Submit a bug report", lang_pt_f625, 1 },
 	{ "Super Nintendo folder", lang_pt_f626, 1 },
 	{ "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too).", lang_pt_f627, 1 },
-	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_pt_f628, 1 },
+	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_pt_f628, 1 },
 	{ "Super Nintendo games only: PlayStation games use L2 and R2", lang_pt_f629, 1 },
 	{ "Supported Games", lang_pt_f630, 1 },
 	{ "Supported games only", lang_pt_f631, 1 },
@@ -11598,7 +11598,7 @@ static const char* const lang_zh_CN_f624[] = { "\346\221\207\346\235\206\343\200
 static const char* const lang_zh_CN_f625[] = { "\346\217\220\344\272\244\351\224\231\350\257\257\346\212\245\345\221\212" };
 static const char* const lang_zh_CN_f626[] = { "\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\226\207\344\273\266\345\244\271" };
 static const char* const lang_zh_CN_f627[] = { "\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\270\270\346\210\217\344\273\216 %s \350\257\273\345\217\226\357\274\214PlayStation \346\270\270\346\210\217\344\273\216 %s \350\257\273\345\217\226\357\274\210\345\214\205\346\213\254\345\255\220\346\226\207\344\273\266\345\244\271\357\274\211\343\200\202" };
-static const char* const lang_zh_CN_f628[] = { "\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\270\270\346\210\217\346\224\276\345\234\250 ROMs/snes\357\274\214PlayStation \345\205\211\347\233\230\357\274\210.cue \345\222\214 .bin\357\274\211\346\224\276\345\234\250 ROMs/psx\357\274\214BIOS (scph5501.bin) \346\224\276\345\234\250 RetroDS/bios\343\200\202\345\255\230\346\241\243\346\230\257\346\240\207\345\207\206\346\240\274\345\274\217\357\274\232\345\217\257\344\273\245\345\244\215\345\210\266\345\210\260\345\215\241\345\270\246\346\210\226\350\256\260\345\277\206\345\215\241\357\274\214\344\271\237\345\217\257\344\273\245\345\244\215\345\210\266\345\233\236\346\235\245\343\200\202" };
+static const char* const lang_zh_CN_f628[] = { "\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\270\270\346\210\217\346\224\276\345\234\250 ROMs/snes\357\274\214PlayStation \345\205\211\347\233\230\357\274\210.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\357\274\211\346\224\276\345\234\250 ROMs/psx\357\274\214BIOS (scph5501.bin) \346\224\276\345\234\250 RetroDS/bios\343\200\202\345\255\230\346\241\243\346\230\257\346\240\207\345\207\206\346\240\274\345\274\217\357\274\232\345\217\257\344\273\245\345\244\215\345\210\266\345\210\260\345\215\241\345\270\246\346\210\226\350\256\260\345\277\206\345\215\241\357\274\214\344\271\237\345\217\257\344\273\245\345\244\215\345\210\266\345\233\236\346\235\245\343\200\202" };
 static const char* const lang_zh_CN_f629[] = { "\344\273\205\351\231\220\350\266\205\347\272\247\344\273\273\345\244\251\345\240\202\346\270\270\346\210\217\357\274\232PlayStation \346\270\270\346\210\217\344\275\277\347\224\250 L2 \345\222\214 R2" };
 static const char* const lang_zh_CN_f630[] = { "\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217" };
 static const char* const lang_zh_CN_f631[] = { "\344\273\205\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217" };
@@ -12381,7 +12381,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Submit a bug report", lang_zh_CN_f625, 1 },
 	{ "Super Nintendo folder", lang_zh_CN_f626, 1 },
 	{ "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too).", lang_zh_CN_f627, 1 },
-	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_zh_CN_f628, 1 },
+	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_zh_CN_f628, 1 },
 	{ "Super Nintendo games only: PlayStation games use L2 and R2", lang_zh_CN_f629, 1 },
 	{ "Supported Games", lang_zh_CN_f630, 1 },
 	{ "Supported games only", lang_zh_CN_f631, 1 },
@@ -13165,7 +13165,7 @@ static const char* const lang_zh_TW_f624[] = { "\346\220\226\346\241\277\343\200
 static const char* const lang_zh_TW_f625[] = { "\346\217\220\344\272\244\351\214\257\350\252\244\345\240\261\345\221\212" };
 static const char* const lang_zh_TW_f626[] = { "\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\350\263\207\346\226\231\345\244\276" };
 static const char* const lang_zh_TW_f627[] = { "\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\351\201\212\346\210\262\345\276\236 %s \350\256\200\345\217\226\357\274\214PlayStation \351\201\212\346\210\262\345\276\236 %s \350\256\200\345\217\226\357\274\210\345\214\205\346\213\254\345\255\220\350\263\207\346\226\231\345\244\276\357\274\211\343\200\202" };
-static const char* const lang_zh_TW_f628[] = { "\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\351\201\212\346\210\262\346\224\276\345\234\250 ROMs/snes\357\274\214PlayStation \345\205\211\347\242\237\357\274\210.cue \345\222\214 .bin\357\274\211\346\224\276\345\234\250 ROMs/psx\357\274\214BIOS (scph5501.bin) \346\224\276\345\234\250 RetroDS/bios\343\200\202\345\255\230\346\252\224\346\230\257\346\250\231\346\272\226\346\240\274\345\274\217\357\274\232\345\217\257\344\273\245\350\244\207\350\243\275\345\210\260\345\215\241\345\214\243\346\210\226\350\250\230\346\206\266\345\215\241\357\274\214\344\271\237\345\217\257\344\273\245\350\244\207\350\243\275\345\233\236\344\276\206\343\200\202" };
+static const char* const lang_zh_TW_f628[] = { "\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\351\201\212\346\210\262\346\224\276\345\234\250 ROMs/snes\357\274\214PlayStation \345\205\211\347\242\237\357\274\210.cue \345\222\214 .bin\343\200\201.chd \346\210\226 .pbp\357\274\211\346\224\276\345\234\250 ROMs/psx\357\274\214BIOS (scph5501.bin) \346\224\276\345\234\250 RetroDS/bios\343\200\202\345\255\230\346\252\224\346\230\257\346\250\231\346\272\226\346\240\274\345\274\217\357\274\232\345\217\257\344\273\245\350\244\207\350\243\275\345\210\260\345\215\241\345\214\243\346\210\226\350\250\230\346\206\266\345\215\241\357\274\214\344\271\237\345\217\257\344\273\245\350\244\207\350\243\275\345\233\236\344\276\206\343\200\202" };
 static const char* const lang_zh_TW_f629[] = { "\345\203\205\351\231\220\350\266\205\347\264\232\344\273\273\345\244\251\345\240\202\351\201\212\346\210\262\357\274\232PlayStation \351\201\212\346\210\262\344\275\277\347\224\250 L2 \345\222\214 R2" };
 static const char* const lang_zh_TW_f630[] = { "\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262" };
 static const char* const lang_zh_TW_f631[] = { "\345\203\205\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262" };
@@ -13948,7 +13948,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Submit a bug report", lang_zh_TW_f625, 1 },
 	{ "Super Nintendo folder", lang_zh_TW_f626, 1 },
 	{ "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too).", lang_zh_TW_f627, 1 },
-	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_zh_TW_f628, 1 },
+	{ "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.", lang_zh_TW_f628, 1 },
 	{ "Super Nintendo games only: PlayStation games use L2 and R2", lang_zh_TW_f629, 1 },
 	{ "Supported Games", lang_zh_TW_f630, 1 },
 	{ "Supported games only", lang_zh_TW_f631, 1 },

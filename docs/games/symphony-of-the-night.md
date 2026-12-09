@@ -6,8 +6,8 @@
 | Game code | `SLUS-00067` (the serial its `SYSTEM.CNF` boots: `src/disc.c`) |
 | Core | SwanStation with `scripts/cores/swanstation-vram.patch` (the game's video RAM, 1 MB) |
 | Code | `src/sotn.c` (reading and composing), `src/game_sotn.c` (the second screen) |
-| Tests | the harness with the disc and `RETRODS_BIOS_DIR`; test files in `test-data/symphony-of-the-night/` (`duo-auto-2026-11-25-first-save.state`: Alucard in the first save room, 33 rooms) |
-| Status | SOTN-1 to 4 on the Duo (Nov 25, 2026: the logo didn't come and the game list said single screen: SOTN-1 changed); SOTN-5 built, checked on the host |
+| Tests | the harness with the disc and `RETRODS_BIOS_DIR`; test files in `test-data/symphony-of-the-night/` (`duo-auto-2026-11-25-first-save.state`: Alucard in the first save room, 33 rooms); `scripts/check-games.sh --sotn CUE` runs its RetroAchievements checks, and `discs`: the disc as a `.chd` and a `.pbp` (made once into `test-data/symphony-of-the-night/formats/`) read as the `.cue` is (#40) |
+| Status | Shipped in v1.0.0 (Nov 25, 2026); a fresh start's crash fixed in v1.1.1 (#29) |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused. `Xeeynamo/sotn-decomp` (AGPL-3.0) is a reference for addresses and formats only: no code from it.
 

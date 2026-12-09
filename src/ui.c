@@ -2544,6 +2544,27 @@ static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h
 	SDL_RenderCopy(ren, target, NULL, &dst);
 }
 
+/* How far draw_pixels' smoothing carries a pixel's colour past its edge,
+ * in the image's pixels: none where it scales by nearest (whole sizes); half
+ * a pixel when cfg->smooth scales the image straight up; at the sizes between,
+ * half a pixel of the whole-size copy it's smoothed from (1/(2k)). Kept
+ * beside draw_pixels: the same choices, in the same order. */
+static double pixels_spread(SDL_Renderer* ren, int w, int h, const SDL_Rect* dst, int lcd) {
+	int k = SDL_max(1, SDL_min(dst->w / w, dst->h / h));
+	bool exact = dst->w == w * k && dst->h == h * k;
+	int c = lcd > 1 ? lcd : 1, gw = w / c, gh = h / c;
+	if (!lcd && (exact || cfg->smooth)) return cfg->smooth ? 0.5 : 0;
+	if (lcd && exact && k * c >= 3) return 0;
+	if (lcd && (dst->w < gw * 3 || dst->h < gh * 3)) return pixels_spread(ren, w, h, dst, 0);
+	if (!SDL_RenderTargetSupported(ren)) return 0;
+	return exact ? 0 : 0.5 / k;
+}
+
+double ui_image_pixels_spread(int screen, int w, int h, const char* mode, int lcd) {
+	SDL_Rect dst = ui_image_rect(screen, w, h, mode);
+	return w > 0 && h > 0 && dst.w > 0 && dst.h > 0 ? pixels_spread(views[screens[screen].view].ren, w, h, &dst, lcd) : 0;
+}
+
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode) {
 	SDL_Rect area = screens[screen].pic, dst;
 	fit_rect_at(&area, w, h, mode, screens[screen].align, &dst);

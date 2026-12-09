@@ -65,8 +65,7 @@ checked and how, `tools/ff6_cases.py` stages its battles, `tools/ff6_save.py`
 makes their saves). Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
 ALTTP-17, retired).
-**Super Mario World** (PR #30, in v1.1.0; `docs/games/super-mario-world.md`,
-the handoff beside the repo, `handoff-smw.md`): New Super Mario
+**Super Mario World** (PR #30, in v1.1.0; `docs/games/super-mario-world.md`): New Super Mario
 Bros.' lower screen in the game's own pieces (`src/smw.c`, `game_smw.c`),
 tried on the Duo through Dec 2, 2026: the collection page (the totals, a
 panel for each world laid out as its paths, branches on rows of their own
@@ -128,8 +127,9 @@ and dungeons), assembled from what's been seen (ALttP's world), the
 game's own drawing from video memory (SotN's map), the game's own screen
 moved over (SotN's menu), the logo; each checked against the game. (7)
 Keep it simple and testable. (8) Exceptions deliberate and written down.
-The hidden copy (`mapcap.c`) and custom asset mode are no longer in it:
-no game uses the first, the second was never built. How sessions apply it:
+The hidden copy's map capture (`mapcap.c`) is no longer in it: no game
+uses it. (Custom asset mode, a design for user-supplied map pictures,
+was never built and is gone: `git show 25d462c:docs/custom-assets.md`.) How sessions apply it:
 
 - **Check requests against it, and say so.** If a request conflicts with
   a principle, say which and suggest something that fits; if the owner
@@ -144,16 +144,6 @@ no game uses the first, the second was never built. How sessions apply it:
   release notes).
 - **Keep changes small enough to test.** Every change ends with a test
   build and a short note of what to check on the device.
-
-### Custom asset mode
-
-Opt-in per game: only a profile with an `.asset` section uses it, and only
-when the player has put the files in place. RetroDS ships no asset. They
-live in `assets/user/<game>/` (gitignored): never commit, generate or
-download one. Lossless only (PNG or lossless WebP, 1 image pixel = 1 game
-pixel); anything missing or invalid is logged and falls back to the
-game's usual second screen. Position from the live game's RAM. The full
-design is in `docs/custom-assets.md`.
 
 ## Decisions already made (don't re-open without the owner)
 
@@ -184,8 +174,7 @@ design is in `docs/custom-assets.md`.
    live game's own pictures (A Link to the Past's overworld), the game's
    own drawing read from video memory (Symphony of the Night's map), the
    game's own screen moved over (Symphony of the Night's menu), the logo.
-   Capture on the hidden copy and custom asset mode stay in the code, used
-   by no game. No renderer patches (GBA DS's
+   Capture on the hidden copy stays in the code, used by no game. No renderer patches (GBA DS's
    `emu_hud_*`, `emu_hide_*`, `SpriteRule`); covering a piece of the game
    screen (Super Metroid's mini-map) is a frontend draw, listed per game.
    One exception, the owner's (Dec 2, 2026): RetroDS's bsnes patch has
@@ -202,24 +191,19 @@ design is in `docs/custom-assets.md`.
 
 ## Games
 
-Priority (owner, Nov 22, 2026): **1. Super Metroid** (its map and SAMUS
-page drawn natively from ROM and RAM, touch: drag the map, tap items),
-**2. A Link to the Past** (like Super Metroid where its data allows; the
-overworld map assembled from the screens the player has seen, unexplored
-parts dark; dungeon maps drawn or captured), **3. Chrono Trigger**
-(status screen), then **Final Fantasy IV, V, VI** (party / status
-screens, as the FF Advance profiles do). On the PlayStation, **Symphony
-of the Night** (shipped in v1.0.0, `docs/games/symphony-of-the-night.md`).
-**Super Mario World** shipped in v1.1.0 (`docs/games/super-mario-world.md`);
-**Yoshi's Island** is next (`docs/games/yoshis-island.md`).
-GBA DS's pages for the GBA versions of ALttP and FF
-IV/V/VI, and its general rules (GEN-1 and on, the rule format), are kept in
-`docs/reference/gba/` as references; other GBA games' pages are in git
-history (`git show 3b452dc:docs/games/<game>.md`). RetroDS's games get their
-own `docs/games/<game>.md`.
+Shipped: **Super Metroid**, **A Link to the Past** and **Symphony of the
+Night** (v1.0.0), **Super Mario World** (v1.1.0), **Yoshi's Island**
+(v1.2.0). Next: **Final Fantasy VI** (v1.3). After it, the candidates in
+`docs/SCOPE.md` section 4 (Tomba!, Donkey Kong Country 2, Legend of
+Mana...); Chrono Trigger is out (on dual screens already, SCOPE.md 5).
+Each game's rules are its `docs/games/<game>.md`. GBA DS's pages for the
+GBA versions of ALttP and FF IV/V/VI, and its general rules (GEN-1 and on,
+the rule format), are kept in `docs/reference/gba/` as references; other
+GBA games' pages are in git history (`git show 3b452dc:docs/games/<game>.md`).
 
-None of the priority games use SA-1, SuperFX or DSP chips. Super Mario Kart
-(DSP-1: bsnes needs the firmware or HLE) is not a first game.
+Chips: Yoshi's Island's Super FX works (bsnes; RetroDS's patch hands out
+its battery RAM as the save). Super Mario Kart (DSP-1: bsnes needs the
+firmware or HLE) is not a candidate.
 
 ## Conventions
 
@@ -245,12 +229,9 @@ None of the priority games use SA-1, SuperFX or DSP chips. Super Mario Kart
   `snesds*` accessors, and the first-start copy from the "SNES DS" folder
   (`RetroDsActivity.importSnesDs`). GBA DS is named on purpose in the README's credits, this
   file, Philosophy, the changelog's opening, `docs/reference/gba/` and the
-  APK's licence notice; `src/profiles.c`, the dump and mask tables and the
-  GBA tooling docs (`docs/TESTING.md`, `docs/patches.md`) keep "GBA DS" in
-  their prose because they describe GBA DS's games, until the port
-  replaces them. Some development notes inherited from GBA DS (dated ones
-  in `docs/ANDROID.md`, version mentions in comments) now say RetroDS where
-  they meant GBA DS or SNES DS.
+  APK's licence notice. Some comments inherited from GBA DS (version
+  mentions, `src/profiles.c`'s mask tables) still describe GBA DS's games
+  or say RetroDS where they meant GBA DS or SNES DS.
 - **Commits:** small, one idea each, with the session's attribution
   trailers. Write long messages to a file and `git commit -F`. Never
   force-push, never rewrite pushed history.
@@ -262,7 +243,50 @@ None of the priority games use SA-1, SuperFX or DSP chips. Super Mario Kart
   there; don't search other drives for them. Cores are built in
   `../cores/` (beside the repo).
 - **No new dependencies.** Images load with stb_image and libwebp, already
-  in the tree.
+  in the tree; `.chd` discs with libchdr (#40, the owner's issue).
+
+## Work by issues (Dec 8, 2026, #44)
+
+The same workflow as hakux-ds: open work is GitHub issues, read live,
+not handoff files or checklists kept by hand.
+
+1. **Where a session starts:** `scripts/status.sh` (the main checkout
+   against GitHub, every worktree with its branch and pull request, the
+   build on the Duo and the last one installed from here, the project
+   board's RetroDS cards in Next, In progress, Waiting on Duo and In
+   review, `--all` for every product, the latest release), then the
+   issue: `gh issue view N -R iosue-iulianus/retro-ds`. The board
+   (GitHub project 1, "RetroDS + hakuX DS") is where the owner picks
+   work (**Next**) and where an issue waits on the owner with the Duo
+   (**Waiting on Duo**); there are no labels for either.
+2. **One issue, one session, one branch and worktree:**
+   `scripts/issue-start.sh N [slug]` makes `<slug>-issue-N` from the
+   latest `origin/retrods` (not tracking it) and its worktree
+   `../retrods-<slug>-issue-N` with `deps` linked (names:
+   `scripts/issue-names.sh`); run again, it prints the worktree. Never
+   work in a worktree another session is using.
+3. **What was learned** goes in `../findings.md` (beside the repository,
+   not public: it can name the owner's files and device), under a heading
+   for its topic, each fact dated and tagged **host** or **device**. An
+   issue points at the sections it needs; read those, not the whole file.
+   What's still to do goes in an issue. No new handoff files: the older
+   `../handoff-*.md` stay until their work is done, then move to
+   `../handoffs-done/`.
+4. **Before the pull request:** `scripts/pr-check.sh` in the worktree
+   (the CI scripts' self-tests, no game data in the branch, the desktop
+   build, the translations, `scripts/check-games.sh` with the player's
+   ROMs found beside the repository or in `~` by their CRC32). It prints
+   the template's **Host:** line with its counts; paste it. `--no-games`
+   only with the reason in the pull request.
+5. **Publish:** `git push -u origin <slug>-issue-N`, then `gh pr create
+   --base retrods` with the template filled in and "Fixes #N" in the
+   description (not in a commit message: that would close the issue the
+   moment the commit reaches `retrods`). Comment on the issue with the
+   pull request's link. Waiting on the Duo: move its card to **Waiting
+   on Duo** on the board.
+6. **The merge needs the owner's own words for it** ("merge #N"); a
+   general go-ahead isn't one. Afterwards: `git -C ../gba-ds worktree
+   remove ../retrods-<slug>-issue-N` and delete the local branch.
 
 ## Building
 
@@ -315,7 +339,16 @@ for pull requests and releases.
 
 1. **Push the branch.** An open pull request into `retrods` (or a push to
    `retrods`) runs `.github/workflows/android.yml` (the release-signed APK)
-   and the i18n check. If i18n fails, it's almost always shifted line
+   and the i18n check, and a pull request the `no-game-data` check
+   (`.github/workflows/checks.yml`). `retrods` is protected: `apk`,
+   `i18n` and `no-game-data` must pass. The first two run on every pull
+   request and skip themselves when the change can't affect them
+   (`scripts/ci/needed.sh`, its `changes` jobs; a skipped job passes).
+   `no-game-data` (`scripts/ci/no-game-data.sh`, `test` for its
+   self-test, `all` for the whole tree) refuses ROMs, discs, BIOS,
+   states and saves by name or first bytes, pictures and clips outside
+   `scripts/ci/game-data-allow.txt`, files over 2 MB; a new README
+   picture is added there by name. If i18n fails, it's almost always shifted line
    numbers: run `python3 tools/i18n.py all`, commit the `.pot`, push.
 2. **Wait for the Android run of that exact commit.** Each push starts
    two runs (push and pull_request events), so pick the run by commit
@@ -544,7 +577,11 @@ There is no release workflow: a release is made by hand.
   a disc's serial for the PlayStation. Battery saves
   through `RETRO_MEMORY_SAVE_RAM`, written in the background as they
   change. States in RetroArch's RASTATE format with RetroDS's blocks (SDSC:
-  ROM CRC, SDSX: the second screen). Rewind keeps XOR deltas of
+  ROM CRC, SDSX: the second screen); a PlayStation state names its disc
+  file inside SwanStation's part, so one of the same game saved with
+  another file of the disc (`.cue`, `.chd`, `.pbp`) is handed to the core
+  with this disc's path (`psx_state_for_disc`, #40; the file left as it
+  is). Rewind keeps XOR deltas of
   same-instance states (taken without disturbing the game). Snapshots of
   the live game for other copies must use `emu_state_save_live` with the
   next frame's keys (the loop takes map and bug-report snapshots just
@@ -555,9 +592,13 @@ There is no release workflow: a release is made by hand.
   in the CPU's address space, its rewind keys. A game's system goes by
   its file's extension.
 - `disc.c` / `disc.h`: PlayStation discs as `.cue` sheets with their
-  `.bin` tracks: the first data track's ISO 9660 file system, as far as
-  `SYSTEM.CNF` (the serial) and the files RetroDS reads itself (SotN's
-  logo).
+  `.bin` tracks, `.chd` (libchdr, `third_party/libchdr`) or `.pbp` (the
+  first disc's zlib blocks; encrypted ones refused), by extension, behind
+  one `read_sector` (#40): the first data track's ISO 9660 file system, as
+  far as `SYSTEM.CNF` (the serial), the boot program (the RetroAchievements
+  hash) and the files RetroDS reads itself (SotN's logo). The harness's
+  `disc` prints what it reads; `check_games.py`'s `discs` compares SotN's
+  `.chd` and `.pbp` copies (made once, `tools/make_pbp.py`) with its `.cue`.
 - `smmap.c`: Super Metroid's second screen drawn from the cartridge and
   the game's RAM (map, equipment page, item switching); `game_sm.c`'s
   `native_*` show it in a play session (chrome as a picture, the map's layer and marker as
@@ -674,7 +715,8 @@ There is no release workflow: a release is made by hand.
   copies Super Metroid's state from instance A to B, opens the map on B and
   writes both framebuffers to PNG; bench numbers (fps, serialize cost and
   size, settle time, whether blind frames skip rendering) for bsnes and
-  snes9x in `docs/M0-results.md`. Stop after M0 for review.
+  snes9x (the results: `git show 25d462c:docs/M0-results.md`). Stop
+  after M0 for review.
 - **M1 (agreed Nov 21):** SNES games on one screen, desktop and Android:
   GBA-only features removed first, then the core swap, then Android (the
   core three times), with logos from a third core copy. Stop for review.
@@ -682,25 +724,33 @@ There is no release workflow: a release is made by hand.
   the game on the Duo's bottom screen by default.
 - **M3:** A Link to the Past (overworld map assembled from what the
   player has seen, dungeon maps).
-- **M4:** Chrono Trigger, then the FF status screens.
+- **M4** was Chrono Trigger: dropped (on dual screens already); Final
+  Fantasy VI took its place.
 - **The PlayStation (SCOPE.md step 1):** SwanStation and Symphony of the
   Night (PR #6, Nov 25, 2026), then v1.0.0.
 - **v1.1 (PR #30, Dec 3, 2026):** Super Mario World, video clips,
   RetroAchievements on both systems (casual only).
+- **v1.2 (PR #41, Dec 7, 2026):** Yoshi's Island, the glass menus,
+  SteamGridDB art.
+- **v1.3 (next):** Final Fantasy VI, the toolchain (the suite, `look`,
+  Duo runs, replays), `.chd` and `.pbp` discs (#40).
 - Which screen has the game: `swap`, until the player sets it, follows
   the screens' shapes (the one closer to 4:3 gets the game: the Duo's
   bottom screen). `top_screen` only says which display is physically on
   top.
 - Overlays default to Off: the owner doesn't want the bezel (on OLED
   screens the black round the picture is the frame).
-- For the port, left by the rename: ES-DE's integration (`esde.c`) is
-  hidden until RetroDS adds itself to ES-DE's `snes` and `psx` systems
-  (it only ever added itself to `gba`; an entry an earlier version made is
-  taken out at start); links in `android.c` point at
-  wiki pages RetroDS doesn't have yet (Playing, Overlays); the Display
-  theme's hint mentions the web player (a translated string: change it with
-  its translations); the .po files keep translations of removed strings
-  (obsolete, warnings only); three display hints are fuzzy (shown in
-  English) until retranslated; Linux features with ROCKNIX roots (CPU
-  clocks, the volume file); region flags in the game list (SNES game codes
-  carry no region: perhaps from the ROM header's destination code).
+- For the port, left by the rename (re-checked Dec 9, 2026, #47): ES-DE's
+  integration (`esde.c`) is hidden until RetroDS adds itself to ES-DE's
+  `snes` and `psx` systems (it only ever added itself to `gba`; an entry an
+  earlier version made is taken out at start); the wiki has only Home and
+  Philosophy, but the pause menu's "No cheats found (see Cheats in the
+  wiki)" and a comment in `game.c` (`wiki/Overlays.md`) point at pages it
+  doesn't have; the .po files keep about 276 strings the app no longer
+  has, among them the old theme hint that named the web player and the
+  three fuzzy display hints (none of them shown; `tools/i18n.py` could
+  drop them); Linux features with ROCKNIX roots (CPU clocks, the volume
+  file `RETRODS_VOLUME`, `launch.sh`'s `pause_services` and
+  `watch_system`, the battery from `/sys`); region flags in the game list
+  are drawn by the code but never set (SNES game codes carry no region:
+  perhaps from the ROM header's destination code).

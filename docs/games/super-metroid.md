@@ -5,8 +5,8 @@
 | Releases | Japan and USA (one ROM) |
 | Dumps | `D63ED5F8` "Super Metroid (Japan, USA) (En,Ja)" (tested) |
 | Profile | `src/profiles.c`: the `D63ED5F8` entry |
-| Tests | by hand for now: the harness with the states in the owner's test data (Crateria, at the ship and paused) |
-| Status | in progress (M2) |
+| Tests | `scripts/check-games.sh --sm ROM` (`smmap`, `smpage`, `smwrites`: the map and SAMUS page against the game's pause screen, the item switches) with the states in `test-data/super-metroid/`; the harness's `smmap` and `smtoggle` |
+| Status | Shipped in v1.0.0 (Nov 25, 2026); on the Duo since |
 
 What RetroDS does with this game. Each rule is a promise the profile keeps. Change a rule here first when the behaviour is meant to change, then the profile, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -24,7 +24,7 @@ Every game also follows the general rules GBA DS set out (`docs/reference/gba/RE
 
 **SM-5. A still map.** *Retired Nov 22, 2026: the drawn map (SM-8) blinks as the game's does.* (The map was shown still, each part that blinks on the pause screen (Samus's marker, the scroll arrows, the plates) at its brightest. *(Until Nov 21, 2026's test builds the marker blinked, but the recorded loop was shorter than the game's cycles, 24 and 54 frames, and everything that blinks pulsed too fast.)*)
 
-**SM-6. No mini-map on the game screen.** While the second screen shows the map and Samus is played (going through doors and pausing included), the mini-map in the energy bar's top right corner is covered in black: the second screen's map makes it pointless. Ceres Station, which has no map on the second screen, keeps it. Only what's shown changes: the game, its screenshots and states are as the game draws them. *Exception to "the live game's picture isn't changed" (the owner's choice, Nov 21, 2026).*
+**SM-6. No mini-map on the game screen.** While the second screen shows the map and Samus is played (going through doors and pausing included), the mini-map in the energy bar's top right corner is covered in black: the second screen's map makes it pointless. The cover is the mini-map's own box (x 208 to 248, y 6 to 30) and nothing more: at Pixel Perfect exactly its pixels; at 4:3, where the picture is smoothed between whole sizes, the screen pixels whose middles are in the box and, on a side where the smoothing carries some of the mini-map one screen pixel further, that pixel too (so no faint outline of its grid is left round the cover; on the Duo's bottom screen none of that is play area). *(Until Dec 9, 2026 the cover was 2 pixels bigger each way and 4 to the right, and its last line was the play area's first.)* Ceres Station, which has no map on the second screen, keeps it. Only what's shown changes: the game, its screenshots and states are as the game draws them. *Exception to "the live game's picture isn't changed" (the owner's choice, Nov 21, 2026).*
 
 **SM-7. Touch on the map.** The map rests where SM-9 puts it. A drag on the second screen moves it with the finger, smoothly, at the screen's own refresh rate, as far as the game's own pause screen lets it scroll; it stays where it was dragged until Samus reaches another square of the map, then it glides back. A tap on the SAMUS plate switches to Samus's equipment page (SM-10), MAP on it back. *(Until Nov 22, 2026 the map and the page were captured on the hidden copy, the whole map put together from nine views.)* The scroll arrows aren't shown: the map moves under the finger instead. Tapping the second screen doesn't open the pause menu. The second screen shows the pause screen's bottom row of plates too, as touch targets rather than the game's buttons: tapping SAMUS opens the equipment page, tapping MAP on it goes back. Each page shows only the plate to the other one: the map SAMUS, the equipment page MAP, each with its pill beside it (and the pill's ring, pulsing as on the pause screen), where a small arrow takes the place of the L or R so it doesn't read as the handheld's shoulder button. The rest of the row (the other plate and pill, EXIT / START) isn't drawn. On the equipment page, the line from SUPPLY up to the energy row's reserve tanks (not shown) is taken out. *Exception to "nothing on the second screen needs a tap" (the owner's choice, Nov 21, 2026).*
 
@@ -47,7 +47,7 @@ Every game also follows the general rules GBA DS set out (`docs/reference/gba/RE
 - Start opens the pause screen in about 67 frames (the fade); it has settled by about 76.
 - The whole map: the pause map is a 512 x 256 layer; setting the view (`$7E00B1`, `$7E00B3`, 2 bytes each, any value: the game doesn't hold it to the map's edges) shows any part of it three frames later. Views at x -30, 166, 362 and y -60, 56, 172, each kept from x 30 to 225 and y 60 to 175, cover it.
 - Scrolling the pause map: the D-pad moves it a pixel a frame, in steps of 8 (a tap: 8; a 16-frame hold: 16), up to the edges of the area's map; the view's x grows in `$7E00B1`. Measured with the owner's state after the Map Station.
-- The mini-map: x 208 to 248, y 6 to 30 in the energy bar (covered: 206, 4, 46 x 28).
+- The mini-map: x 208 to 248, y 6 to 30 in the energy bar, grid dots included (41 x 25 pixels, the cover); the energy bar is black round it and the play area starts on line 31. Measured Dec 9, 2026 on four states (at the ship, the owner's game in three rooms).
 - Pause screen page, `$7E0727` (2 bytes): `0000` the map, `0001` the equipment, other values while switching (R from the map: about 30 frames, fading).
 - The map screen is told by its frame and the SAMUS plate at the bottom right (the equipment page has MAP there). Not by the grid: it scrolls with the map.
 

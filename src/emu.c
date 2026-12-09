@@ -27,6 +27,7 @@ typedef struct EmuCore {
 	unsigned pixelFormat;
 	uint8_t* rom; /* the ROM as played, kept while the game is loaded */
 	size_t romSize;
+	char disc[1200]; /* a disc: the path the core was given ("" otherwise) */
 
 	void (*set_environment)(retro_environment_t);
 	void (*set_video_refresh)(retro_video_refresh_t);
@@ -881,6 +882,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 		}
 		e->fileCrc = e->romCrc = emu_crc32(0, e->gameCode, strlen(e->gameCode));
 		snprintf(played, sizeof(played), "%s", romPath);
+		snprintf(c->disc, sizeof(c->disc), "%s", romPath);
 	} else {
 		char patchName[256] = "";
 		c->rom = emu_rom_read_played(romPath, &romN, &e->patch, patchName, &e->fileCrc);
@@ -1330,21 +1332,69 @@ bool emu_state_save_file(Emu* e, const char* path) {
 	return emu_state_save_file_as(e, path, NULL, 0, STATE_FORMAT_OWN);
 }
 
+/* SwanStation's state names the disc file it was saved with (a block
+ * after the machine's state: SWAN_DISC_MAGIC, version, flags, the disc's
+ * number, the path's length and the path; older states only in the
+ * header), and the core refuses the state unless that path, or its file
+ * name, is the disc it's playing. A state of the same game saved with its
+ * disc in another file (a .cue made into a .chd, #40) gets that block
+ * written again with this disc's path, in a copy of the state: the file
+ * stays as it was, and loads with either. NULL when the state needs none
+ * (or isn't SwanStation's, or names no disc, or a disc in a playlist). */
+#define SWAN_STATE_MAGIC 0x43435544u
+#define SWAN_DISC_MAGIC "SWANDISC"
+#define SWAN_HEADER 216 /* (SAVE_STATE_HEADER: the offsets below) */
+static uint8_t* psx_state_for_disc(const uint8_t* s, size_t n, const char* disc) {
+	if (!disc[0] || n < SWAN_HEADER || le32(s) != SWAN_STATE_MAGIC || !le32(s + 168)) return NULL;
+	uint64_t dataEnd = (uint64_t) le32(s + 212) + le32(s + 208);
+	size_t discN = strlen(disc);
+	if (dataEnd + 24 + discN > n) return NULL;
+	const uint8_t* t = s + dataEnd;
+	const char* was;
+	size_t wasN;
+	uint32_t flags = 0;
+	if (!memcmp(t, SWAN_DISC_MAGIC, 8)) {
+		flags = le32(t + 12);
+		if (le32(t + 8) != 1 || (flags & ~1u) || le32(t + 16) || dataEnd + 24 + le32(t + 20) > n) return NULL;
+		was = (const char*) t + 24, wasN = le32(t + 20);
+	} else {
+		if ((uint64_t) le32(s + 172) + le32(s + 168) > n || le32(s + 176)) return NULL;
+		was = (const char*) s + le32(s + 172), wasN = le32(s + 168);
+	}
+	/* (the same file name: the core finds it itself) */
+	const char* name = strrchr(disc, '/') ? strrchr(disc, '/') + 1 : disc;
+	size_t k = wasN;
+	while (k && was[k - 1] != '/' && was[k - 1] != '\\') --k;
+	if (wasN - k == strlen(name) && !memcmp(was + k, name, wasN - k)) return NULL;
+	uint8_t* out = calloc(1, n);
+	if (!out) return NULL;
+	memcpy(out, s, dataEnd);
+	uint8_t* o = out + dataEnd;
+	memcpy(o, SWAN_DISC_MAGIC, 8);
+	put_le32(o + 8, 1), put_le32(o + 12, flags), put_le32(o + 16, 0), put_le32(o + 20, (uint32_t) discN);
+	memcpy(o + 24, disc, discN);
+	fprintf(stderr, "load state: saved with %.*s, given to the core as %s's\n", (int) (wasN - k), was + k, name);
+	return out;
+}
+
 bool emu_state_load_file(Emu* e, const char* path) {
 	StateFile sf;
 	StateFileKind kind;
 	if (!e->core || !state_file_read(path, &sf, &kind)) return false;
 	bool ok = false;
-	if (sf.memN == e->stateSize) {
-		ok = unserialize_in(e, sf.mem, sf.memN);
-	} else if (state_trims(e) && sf.memN < e->stateSize) {
-		uint8_t* whole = calloc(1, e->stateSize);
-		if (whole) {
-			memcpy(whole, sf.mem, sf.memN);
-			ok = unserialize_in(e, whole, e->stateSize);
-			free(whole);
-		}
+	const uint8_t* mem = sf.mem;
+	uint8_t* whole = NULL;
+	if (state_trims(e) && sf.memN < e->stateSize && (whole = calloc(1, e->stateSize))) {
+		memcpy(whole, sf.mem, sf.memN);
+		mem = whole;
 	}
+	if (mem == whole || sf.memN == e->stateSize) {
+		/* (the same game, by RetroDS's own block: its disc's serial) */
+		uint8_t* moved = state_trims(e) && sf.haveCrc && sf.crc == e->romCrc ? psx_state_for_disc(mem, e->stateSize, e->core->disc) : NULL;
+		ok = unserialize_in(e, moved ? moved : mem, e->stateSize);
+		free(moved);
+	}
+	free(whole);
 	if (!ok) fprintf(stderr, "emu: the core didn't take the state %s (%zu bytes, its states %zu)\n", path, sf.memN, e->stateSize);
 	fprintf(stderr, "load state: %s: %s (%s)\n", path, ok ? "loaded" : "not loaded",
 	        kind == STATE_FILE_OWN ? "RetroDS's" : sf.compressed ? "RetroArch's, compressed" : "RetroArch's");

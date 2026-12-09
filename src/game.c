@@ -1091,7 +1091,7 @@ typedef struct {
 	bool usable;       /* applies to this ROM on its own */
 	ByteRange* ranges; /* (usable) the bytes it changes */
 	int nRanges;
-	/* a patch RetroDS knows (docs/patches.md): the ROMs it's made for, and
+	/* a patch RetroDS knows (src/dumps_data.h: none since Dec 8, 2026), the ROMs it's made for, and
 	 * what to say when it goes on one of them (an optional patch: on
 	 * another patch's result, found when they're tried together) */
 	const KnownPatch* known;
@@ -1224,7 +1224,7 @@ static void patch_describe(const uint8_t* rom, size_t romN, uint32_t romCrc, con
 	uint8_t* out = NULL;
 	size_t outN = 0;
 	int r = pn && rom ? patch_apply(p, pn, rom, romN, &out, &outN) : PATCH_UNREADABLE;
-	/* known (docs/patches.md)? Made for this ROM? */
+	/* known (src/dumps_data.h: none listed)? Made for this ROM? */
 	pi->known = NULL;
 	pi->nBases = 0;
 	pi->baseOk = false;
@@ -5689,15 +5689,29 @@ static bool covers_off(void) {
 	return off;
 }
 
-/* The profile's hide rectangles (SM-6), black over the game's picture */
+/* The screen pixels a run of the game's pixels [a, b) shows in, along one
+ * axis (n of them drawn size screen pixels wide): those whose middles are
+ * in it (nearest sampling's choice) and, where the picture is smoothed
+ * (spread, ui_image_pixels_spread), those it bleeds into. *p0 first, *p1
+ * one past the last. */
+static void pic_run(int a, int b, int size, int n, double spread, int* p0, int* p1) {
+	double v0 = (a - spread) * size / n - 0.5, v1 = (b + spread) * size / n - 0.5;
+	*p0 = spread > 0 ? (int) floor(v0) + 1 : (int) ceil(v0);
+	*p1 = (int) ceil(v1);
+}
+
+/* The profile's hide rectangles (SM-6), black over the game's picture:
+ * every screen pixel any of them shows in, and no other */
 static void draw_hud_hide(int s) {
 	const MapProfile* p = mc ? mapcap_profile(mc) : natProf;
 	if (!hudHide || !p || picW <= 0 || picH <= 0) return;
 	SDL_Rect img = ui_image_rect(s, picW, picH, cfg->scale);
+	double spread = ui_image_pixels_spread(s, picW, picH, cfg->scale, SHADER_ON);
 	for (int i = 0; i < 2 && p->hide[i].w > 0; ++i) {
-		int x0 = img.x + p->hide[i].x * img.w / picW, x1 = img.x + (p->hide[i].x + p->hide[i].w) * img.w / picW;
-		int y0 = img.y + p->hide[i].y * img.h / picH, y1 = img.y + (p->hide[i].y + p->hide[i].h) * img.h / picH;
-		ui_fill(s, (SDL_Rect) { x0, y0, x1 - x0, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
+		int x0, x1, y0, y1;
+		pic_run(p->hide[i].x, p->hide[i].x + p->hide[i].w, img.w, picW, spread, &x0, &x1);
+		pic_run(p->hide[i].y, p->hide[i].y + p->hide[i].h, img.h, picH, spread, &y0, &y1);
+		ui_fill(s, (SDL_Rect) { img.x + x0, img.y + y0, x1 - x0, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
 	}
 }
 

@@ -5,8 +5,9 @@
 #include <strings.h>
 
 static const char* const snesExts[] = { "sfc", "smc", "swc", "fig", NULL };
-/* (a disc is its .cue: the .bin files it lists aren't games on their own) */
-static const char* const psxExts[] = { "cue", NULL };
+/* (a disc is its .cue, .chd or .pbp: the .bin files a cue lists aren't
+ * games on their own) */
+static const char* const psxExts[] = { "cue", "chd", "pbp", NULL };
 
 static const System systems[SYS_COUNT] = {
 	[SYS_SNES] = {

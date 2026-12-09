@@ -1,0 +1,39 @@
+# Quick checks on every pull request into retrods (seconds; the build is
+# android.yml, the translations i18n.yml). No game data: the repository is
+# public, so a pull request adding a ROM, a disc, a BIOS, a state, a save, a
+# picture outside the allowlist or a big file fails
+# (scripts/ci/no-game-data.sh, its self-test first; the allowlist is
+# scripts/ci/game-data-allow.txt). The same check as hakux-ds's checks.yml.
+name: Checks
+
+on:
+  pull_request:
+    branches: [retrods]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  no-game-data:
+    runs-on: ubuntu-24.04
+    steps:
+      # the pull request merged into retrods, and retrods before it (its first parent)
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Self-tests
+        run: |
+          bash scripts/ci/no-game-data.sh test
+          bash scripts/ci/needed.sh test
+          bash scripts/issue-names.sh test
+          bash scripts/pr-check.sh test
+      - name: No game data in the pull request
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            bash scripts/ci/no-game-data.sh HEAD^1 HEAD
+          else
+            bash scripts/ci/no-game-data.sh all
+          fi
