@@ -35,6 +35,14 @@ add_library(webpdec STATIC ${WEBP_SRC})
 set_target_properties(webpdec PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
 target_include_directories(webpdec PUBLIC "${WEBP}")
 
+# --- libchdr (.chd discs, BSD), vendored; one file as the Makefile's CHDR_OBJ, the same flags ---
+set(CHDR "${RETRODS_ROOT}/third_party/libchdr")
+add_library(chdr STATIC "${CHDR}/retrods_unity.c")
+set_target_properties(chdr PROPERTIES C_STANDARD 11 C_EXTENSIONS ON C_VISIBILITY_PRESET hidden)
+target_compile_definitions(chdr PRIVATE WANT_RAW_DATA_SECTOR=1 WANT_SUBCODE=1 VERIFY_BLOCK_CRC=1 CHDR_SYSTEM_ZLIB
+	ZSTDLIB_VISIBLE= ZSTDERRORLIB_VISIBLE=)
+target_include_directories(chdr PUBLIC "${CHDR}/include")
+
 # --- RetroDS ---
 set(S "${RETRODS_ROOT}/src")
 add_library(main SHARED
@@ -46,4 +54,4 @@ set_target_properties(main PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
 target_compile_options(main PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
 target_compile_definitions(main PRIVATE RETRODS_VERSION="${RETRODS_VERSION}" RETRODS_RA)
 target_include_directories(main PRIVATE "${RC}/src")
-target_link_libraries(main PRIVATE SDL2::SDL2 rcheevos webpdec z dl android log EGL GLESv2 mediandk m)
+target_link_libraries(main PRIVATE SDL2::SDL2 rcheevos webpdec chdr z dl android log EGL GLESv2 mediandk m)
