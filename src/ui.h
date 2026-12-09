@@ -156,6 +156,9 @@ void ui_image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, c
 void ui_image_pixels_at(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd, int dy);
 /* Where ui_image_pixels puts a w x h image on a screen (screen-local coords). */
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode);
+/* How far ui_image_pixels' smoothing carries a pixel's colour past its
+ * edges on that screen, in the image's pixels (0 at whole sizes). */
+double ui_image_pixels_spread(int screen, int w, int h, const char* mode, int lcd);
 void ui_fill(int screen, SDL_Rect local, SDL_Color c);
 /* Clip drawing to a rectangle (renderer coordinates), or NULL for none. */
 void ui_clip(int screen, const SDL_Rect* clip);
