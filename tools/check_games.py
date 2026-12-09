@@ -1588,6 +1588,24 @@ def ff6_timing(rom, data, out):
         max(scene or [0]), max(scene or [0]) / 60.1, sum(g[4] == "shows" for g in got), len(got), got[-1][2] if got else "?"))
 
 
+def ff6_swap(rom, data, out):
+    """FF6-5: Y on the field changes to the next of the player's parties
+    (a save in Kefka's Tower, three parties). Each press: a short event of
+    the game's own, the party screen up in every look, and a different
+    party read afterwards; three presses come back to the first."""
+    lines = [ff6_state(data, FF6_TOWER), "wait 10", "ff6 where", "ff6 menu swap0"]
+    for k in range(3):
+        lines += ["tap Y"] + ["wait 1", "ff6 where"] * 150 + ["ff6 menu swap%d" % (k + 1)]
+    text = harness(rom, out, lines, "swap")
+    parties = [tuple(re.findall(r"\[\d\] char (\d+)", line)) for line in re.findall(r"ff6 menu [^\n]*", text)]
+    looks = re.findall(r"ff6 where: part (\w+), .*?control (yes|no) \(a scene for (\d+) frames\), the party screen (shows|doesn't show)", text)
+    hidden = [g for g in looks if g[3] != "shows"]
+    scenes = max([int(g[2]) for g in looks] or [0])
+    ok = len(parties) == 4 and len(set(parties[:3])) == 3 and parties[3] == parties[0] and all(len(q) == 4 for q in parties) and len(looks) == 451 and not hidden and scenes < 60
+    report("ff6swap", ok, "Y in Kefka's Tower, three presses: the parties read %s; back to the first: %s; the party screen up in %d of %d looks (the longest the game held control back: %d frames)" % (
+        " / ".join(",".join(q) for q in parties[:3]), "yes" if len(parties) == 4 and parties[3] == parties[0] else "NO", len(looks) - len(hidden), len(looks), scenes))
+
+
 def update_version(rom, data, out):
     """the updater and a test build (VERSION with a -suffix, as 1.2.0-ff6):
     the app at its game list, asking tools/update_mock.py for the latest
@@ -1645,7 +1663,7 @@ CHECKS = {
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
     "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
-    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6final": ("ff6", ff6_final),
+    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6final": ("ff6", ff6_final),
 }
 
 
