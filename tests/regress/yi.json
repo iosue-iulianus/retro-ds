@@ -109,6 +109,20 @@
       ]
      },
      "frac": 0.01
+    },
+    {
+     "type": "cover",
+     "shot": "tap-off",
+     "screen": "bottom",
+     "inside": [
+      [
+       0,
+       0,
+       256,
+       106
+      ]
+     ],
+     "what": "the map's cover lies on the picture's top 106 lines, where the game's panel was, and nothing below them (YI-14)"
     }
    ]
   },

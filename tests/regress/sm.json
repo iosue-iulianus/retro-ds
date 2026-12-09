@@ -39,6 +39,22 @@
    "state": "crateria-ship",
    "script": [
     "60 SHOT:map"
+   ],
+   "checks": [
+    {
+     "type": "cover",
+     "shot": "map",
+     "screen": "bottom",
+     "inside": [
+      [
+       206,
+       4,
+       252,
+       32
+      ]
+     ],
+     "what": "the cover lies on the game's mini-map and nothing else of its picture (SM-6)"
+    }
    ]
   },
   {

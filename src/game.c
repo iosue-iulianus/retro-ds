@@ -5675,6 +5675,20 @@ static void draw_drag_preview(int s) {
 	ui_clip(s, NULL);
 }
 
+/* The suite's cover check (tools/regress.py, a check of type "cover"): with
+ * RETRODS_NO_COVERS=1 nothing RetroDS draws over a part of the game's
+ * picture is drawn (SM-6's rectangles, FF6-2's party list, SMW's item, YI-14's
+ * map cover), so the same frame with and without shows how far each reaches.
+ * A test's switch: no setting, never on a player's device. */
+static bool covers_off(void) {
+	static int off = -1;
+	if (off < 0) {
+		const char* e = getenv("RETRODS_NO_COVERS");
+		off = e && e[0] == '1';
+	}
+	return off;
+}
+
 /* The profile's hide rectangles (SM-6), black over the game's picture */
 static void draw_hud_hide(int s) {
 	const MapProfile* p = mc ? mapcap_profile(mc) : natProf;
@@ -5993,10 +6007,12 @@ static void draw_game(void) {
 				continue;
 			}
 			ui_image_pixels(s, gameTex, picW, picH, cfg->scale, SHADER_ON);
-			draw_hud_hide(s);
-			if (f6) ff6_draw_game_cover(s, ui_image_rect(s, picW, picH, cfg->scale)); /* FF6-2 */
-			if (mw) mw_draw_over_game(s);
-			if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, cfg->scale));
+			if (!covers_off()) {
+				draw_hud_hide(s);
+				if (f6) ff6_draw_game_cover(s, ui_image_rect(s, picW, picH, cfg->scale)); /* FF6-2 */
+				if (mw) mw_draw_over_game(s);
+				if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, cfg->scale));
+			}
 			if (yiOn && yi_pause_cover()) {
 				/* YI-12: the game's pause screen is the second screen's: here
 				 * only its PAUSE title, as the game draws it, in the middle */

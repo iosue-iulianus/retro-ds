@@ -150,6 +150,63 @@ def region(run, spec):
     return img
 
 
+def cover_check(run, chk, tol):
+    """A cover RetroDS draws over part of the game's picture stays on the
+    thing it covers. The case ran twice, the second time with nothing drawn
+    over the game (RETRODS_NO_COVERS=1): where the two pictures of the game's
+    screen differ is the cover. "screen": the game's (top or bottom);
+    "inside": the game's own things the cover is for, boxes [x0, y0, x1, y1]
+    in the game's pixels (x1, y1 excluded); "picture": where the game's
+    picture is on that screen [x, y, w, h] (default: the 4:3 box of the
+    screen's height, centred) and "size" its pixels (default 256 x 224).
+    Outside the boxes the cover may only lie over black (where the game shows
+    nothing); "strict": not even there. "allow": how far past the boxes it
+    may reach, in the game's pixels (default 0.5: the scaled picture's blended
+    edge). Fails too when nothing differs: the cover wasn't up, so nothing
+    was checked."""
+    shot = chk["shot"]
+    if shot not in run.get("uncovered", {}):
+        return False, "no picture %s without the covers" % shot
+    scr = chk.get("screen", "top")
+    on, off = screen_of(run["windows"][shot], scr).convert("RGB"), screen_of(run["uncovered"][shot], scr).convert("RGB")
+    gw, gh = chk.get("size", [256, 224])
+    if chk.get("picture"):
+        px, py, pw, ph = chk["picture"]
+    else:
+        ph = on.size[1]
+        pw = ph * 4 // 3
+        px, py = (on.size[0] - pw) // 2, 0
+    kx, ky = pw / gw, ph / gh
+    mask = ImageChops.difference(on, off).convert("L").point(lambda v: 255 if v > tol else 0)
+    if not mask.getbbox():
+        return False, "the picture is the same with and without the covers: no cover was up"
+    whole = mask.getbbox()
+    if not chk.get("strict"):
+        # (over black the cover hides nothing)
+        dark = off.convert("L").point(lambda v: 255 if v <= 8 else 0)
+        mask = ImageChops.subtract(mask, dark)
+    boxes = []
+    for x0, y0, x1, y1 in chk["inside"]:
+        box = (px + int(x0 * kx), py + int(y0 * ky), px + int(-(-x1 * kx // 1)), py + int(-(-y1 * ky // 1)))
+        boxes.append(box)
+        mask.paste(0, box)
+    out = mask.getbbox()
+    as_game = lambda b: "x %d to %d, y %d to %d" % ((b[0] - px) // kx, (b[2] - 1 - px) // kx, (b[1] - py) // ky, (b[3] - 1 - py) // ky)
+    if not out:
+        return True, "the cover (the game's %s) lies on what it covers and on black only" % as_game(whole)
+    n = sum(1 for v in mask.getdata() if v)
+    u = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    sides, far = [], 0.0
+    for name, d, k in (("above", u[1] - out[1], ky), ("below", out[3] - u[3], ky), ("left", u[0] - out[0], kx), ("right", out[2] - u[2], kx)):
+        if d > 0:
+            sides.append("%d px %s (%.1f of the game's)" % (d, name, d / k))
+            far = max(far, d / k)
+    if sides and far <= chk.get("allow", 0.5):
+        return True, "the cover (the game's %s) lies on what it covers and on black, but for the scaled edge: %s" % (as_game(whole), ", ".join(sides))
+    return False, "the cover hides %d pixels of the game's picture outside what it covers (the game's %s): %s" % (
+        n, as_game(out), ", ".join(sides) or "between its boxes")
+
+
 def check(run, chk):
     """(ok, what was seen)"""
     t = chk["type"]
@@ -190,6 +247,8 @@ def check(run, chk):
             said.append("replayed to the same picture (hash %s)" % got["hash"] if got["same"] else "the replay did NOT end on the report's picture")
         return ok, "; ".join(said)
     tol = chk.get("tol", 0)
+    if t == "cover":
+        return cover_check(run, chk, tol)
     if t in ("same", "differs"):
         ia, ib = region(run, chk["a"]), region(run, chk["b"])
         if ia.size != ib.size:
@@ -360,6 +419,12 @@ def run_app(case, args, workdir, res):
         res["error"] = "no picture %s (the app stopped early)" % ", ".join(r["missing"])
     if res["error"]:
         return
+    if any(c["type"] == "cover" for c in case.get("checks", [])):
+        # (the same run with nothing drawn over the game's picture: cover_check)
+        r2 = look.run(tag, state, "\n".join(script), out=os.path.join(workdir, "uncovered"), settings=case.get("settings"), save=case.get("save"), raw=False,
+                      timeout=case.get("timeout", args.timeout), env_extra=dict(env, RETRODS_NO_COVERS="1"), app=app, logos=cache,
+                      every_frame=case.get("every_frame", False))
+        r["uncovered"] = r2["windows"]
     for chk in case.get("checks", []):
         try:
             ok, what = check(r, chk)
