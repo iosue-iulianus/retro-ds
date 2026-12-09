@@ -1657,6 +1657,36 @@ def ff6_vehicles(rom, data, out):
         sum(g[4] == "shows" for g in got), len(got), max([int(g[3]) for g in got] or [0]), len(fly), got[-1][2] if got else "?"))
 
 
+def ff6_countdown(rom, data, out):
+    """FF6-2 and FF6-5 with one of the game's countdowns running: the
+    Floating Continent's (its event's own two timer commands, CA/E3F5,
+    started as the field starts an event; the harness only). In a battle
+    the game writes the time left on its enemy window's last line, under
+    the party's list: the page must show the same (a second either way),
+    through a soak with both detectors. Walking, the party screen's Time is
+    the countdown's minutes and seconds, as the game's menu shows then."""
+    lines = [ff6_state(data, "census-walk"), "wait 10", "ff6 event CAE3F5", "wait 30", "ff6 where", "ff6 fight 0x20 front", "ff6 trace 150", "ff6 text", "ff6 page",
+             "ff6 soak 1200 77", "ff6 page"]
+    text = harness(rom, out, lines, "countdown-battle")
+    shown = re.findall(r"ff6 countdown: the page (\d+):(\d\d), the game's window (\d+):(\d\d)", text)
+    off = [abs((int(a) * 60 + int(b)) - (int(c) * 60 + int(d))) for a, b, c, d in shown]
+    soak = re.search(r"ff6 soak: (\d+) frames, .* (\d+) failures", text)
+    diffs = re.findall(r"the party (\d+), the commands (\d+), the enemies (\d+), the open list (\d+) differences that held", text)
+    ok = len(shown) == 2 and max(off) <= 1 and int(shown[0][0]) == 5 and soak and soak.group(2) == "0" and diffs and not sum(int(n) for n in diffs[0]) and "ff6 text: DIFFERS" not in text
+    report("ff6countdown", bool(ok), "a battle with the Floating Continent's countdown running: the page shows %s where the game's window has %s; a soak of %s frames, %s failures, %s text differences that held" % (
+        " then ".join("%s:%s" % (a, b) for a, b, c, d in shown) or "NOTHING", " then ".join("%s:%s" % (c, d) for a, b, c, d in shown) or "?",
+        soak.group(1) if soak else "?", soak.group(2) if soak else "?", sum(int(n) for n in diffs[0]) if diffs else "?"))
+    lines = [ff6_state(data, "harness-finalf3-slot1-floating-continent"), "wait 10", "ff6 menu cd0", "ff6 event CAE3F5", "wait 200", "peek 7E1189 2", "ff6 menu cd1"]
+    text = harness(rom, out, lines, "countdown-walk")
+    times = re.findall(r"ff6 menu [^\n]*; time (\d+):(\d\d);", text)
+    left = re.search(r"peek 7E1189: (\w\w) (\w\w)", text)
+    frames = int(left.group(2) + left.group(1), 16) if left else 0
+    want = ("%d" % (frames // 60 // 60), "%02d" % (frames // 60 % 60))
+    ok = len(times) == 2 and times[1] == want and times[0] != times[1] and want[0] == "5"
+    report("ff6countdown", ok, "walking: the party screen's Time %s before, %s with the countdown running (%d frames left: the game's menu shows %s:%s)" % (
+        ":".join(times[0]) if times else "?", ":".join(times[1]) if len(times) > 1 else "?", frames, want[0], want[1]))
+
+
 def update_version(rom, data, out):
     """the updater and a test build (VERSION with a -suffix, as 1.2.0-ff6):
     the app at its game list, asking tools/update_mock.py for the latest
@@ -1714,7 +1744,7 @@ CHECKS = {
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
     "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
-    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6vehicles": ("ff6", ff6_vehicles), "ff6final": ("ff6", ff6_final),
+    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6vehicles": ("ff6", ff6_vehicles), "ff6countdown": ("ff6", ff6_countdown), "ff6final": ("ff6", ff6_final),
 }
 
 
