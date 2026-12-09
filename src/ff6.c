@@ -388,6 +388,9 @@ bool ff6_menu_closing(Emu* e) {
 int ff6_bright(Emu* e, Ff6Part part, const uint32_t* fb, int w, int h) {
 	if (part == FF6_FIELD) return emu_read8(e, 0x7E004C) >> 4;
 	if (part == FF6_WORLD) return emu_read8(e, 0x7E0023) & 0x0F;
+	/* a battle paused (START): the game halves its picture's brightness and
+	 * draws no word (its flag, btlgfx's wBattleIsPaused) */
+	if (part == FF6_BATTLE) return emu_read8(e, 0x7E62AB) ? 7 : 15;
 	if (part != FF6_MENU || !fb) return 15;
 	int most = 0;
 	for (int y = 0; y < h; y += 2) {

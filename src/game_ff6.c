@@ -212,8 +212,10 @@ void ff6_draw_game_cover(int s, SDL_Rect img) {
 		stripPxDirty = false;
 	}
 	int x0 = img.x + (picW - FF6_STRIP_W) / 2 * img.w / picW;
-	ui_image_part(s, partyStripTex, (SDL_Rect) { 0, 0, FF6_STRIP_W, FF6_STRIP_H },
-	              (SDL_Rect) { x0, y0, FF6_STRIP_W * img.w / picW, FF6_STRIP_H * img.h / picH });
+	SDL_Rect to = { x0, y0, FF6_STRIP_W * img.w / picW, FF6_STRIP_H * img.h / picH };
+	ui_image_part(s, partyStripTex, (SDL_Rect) { 0, 0, FF6_STRIP_W, FF6_STRIP_H }, to);
+	/* (FF6-2: paused, as dim as the game's own picture) */
+	if (bright < 15) ui_fill(s, to, (SDL_Color) { 0, 0, 0, (Uint8) (255 - bright * 17) });
 }
 
 static void make_tex(SDL_Texture** t, int w, int h) {
@@ -291,7 +293,9 @@ void draw_ff6(int s) {
 			}
 			bviewDirty = false;
 		}
-		ui_image_part(s, battleTex, (SDL_Rect) { 0, 0, FF6_BATTLE_W, FF6_BATTLE_H }, place(s, FF6_BATTLE_W, FF6_BATTLE_H));
+		SDL_Rect br = place(s, FF6_BATTLE_W, FF6_BATTLE_H);
+		ui_image_part(s, battleTex, (SDL_Rect) { 0, 0, FF6_BATTLE_W, FF6_BATTLE_H }, br);
+		if (bright < 15) ui_fill(s, br, (SDL_Color) { 0, 0, 0, (Uint8) (255 - bright * 17) }); /* (FF6-2: paused) */
 		return;
 	}
 	if (battle_shown()) {
