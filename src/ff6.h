@@ -169,11 +169,18 @@ typedef struct {
  * scale $4000 / (i x 292 >> 8), the picture's line r reading table line
  * r - 24). ff6_march: that scene is on, by its own marks. ff6_march_draw:
  * its ground as the Super Nintendo draws it, for any lines and columns of
- * the game's picture, past its edges too (line 224 on: the lines below
- * its last one), from the game's video memory, palette, centre and
- * brightness of this frame; w x h pixels, ABGR. Reads only. */
+ * the game's picture, past its edges too (line 224 on, the lines below
+ * its last one: eased, below), from the game's video memory, palette,
+ * centre and brightness; w x h pixels, ABGR. Reads only. */
 #define FF6_MARCH_MAX_W 640
 #define FF6_MARCH_MAX_H 480
+/* Past the game's last line the perspective is eased (the owner, Dec 9,
+ * 2026: carried on exactly, the game's wide angle is all giant pixels
+ * there): d lines past line 224 the scale is the game's rule at line
+ * 224 + k ln(1 + d / k). The same scale and slope as the game's at the
+ * seam; the zoom levels off below. */
+#define FF6_MARCH_SEAM 224
+#define FF6_MARCH_EASE 80.0
 /* what the game holds after a frame */
 typedef struct {
 	uint8_t state;              /* the march's state ($19) */

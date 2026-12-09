@@ -1,6 +1,7 @@
 /* Final Fantasy VI (see ff6.h, docs/games/final-fantasy-vi.md). */
 #include "ff6.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -440,6 +441,26 @@ static int march_scale(int i) {
 	return d > 0 ? 0x4000 / d : 0x7FFF;
 }
 
+/* Past the game's last line (FF6_MARCH_SEAM on): the eased scale of each
+ * line, 8.8, and how far the ground has gone by since the seam's line,
+ * 8.8 of a map pixel: a line's advance is the plane's own at its eased
+ * depth (the rule's map line is centre + 14364.5 (r - 127) / (r - 24) for
+ * line r: its slope, 14364.5 x 103 / (r - 24)^2). Worked out once. */
+static int marchScale[FF6_MARCH_MAX_H + 1], marchGone[FF6_MARCH_MAX_H + 1];
+static bool marchEased;
+
+static void march_ease(void) {
+	const double rule = 0x4000 * 256.0 / 292.0; /* (the scale times the lines under the horizon, line 24) */
+	double gone = 0;
+	for (int d = 0; d <= FF6_MARCH_MAX_H; ++d) {
+		double r = FF6_MARCH_SEAM + FF6_MARCH_EASE * log(1.0 + d / FF6_MARCH_EASE);
+		if (d > 0) gone += rule * 103.0 / ((r - 24.0) * (r - 24.0));
+		marchScale[d] = (int) (rule / (r - 24.0) + 0.5);
+		marchGone[d] = (int) (gone + 0.5);
+	}
+	marchEased = true;
+}
+
 bool ff6_march(Emu* e) {
 	/* the cutscene program (its interrupt handler, in work RAM) */
 	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0x7E7233) return false;
@@ -525,10 +546,23 @@ void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
 	 * tile's 64 pixels in the high bytes; the map repeats (M7SEL 0). Video
 	 * memory as it is now: the armors' tracks are written into the map */
 	int hof = m7_s13(m->hofs), vof = m7_s13(m->vofs), hc = m7_s13(m->cx), vc = m7_s13(m->cy);
+	if (!marchEased) march_ease();
+	/* (the seam's line by the game's rule: where the eased lines count from) */
+	int as = march_scale(FF6_MARCH_SEAM - 24);
+	int seam = ((as * (FF6_MARCH_SEAM + 1)) & ~63) + ((as * m7_clip(vof - vc)) & ~63) + (vc << 8);
 	for (int y = 0; y < h; ++y) {
-		int row = line0 + y, a = march_scale(row - 24);
+		int row = line0 + y, a, psy;
+		if (row <= FF6_MARCH_SEAM) {
+			/* the game's own lines (and the seam's), as the PPU works them */
+			a = march_scale(row - 24);
+			psy = ((a * (row + 1)) & ~63) + ((a * m7_clip(vof - vc)) & ~63) + (vc << 8);
+		} else {
+			int d = row - FF6_MARCH_SEAM;
+			if (d > FF6_MARCH_MAX_H) d = FF6_MARCH_MAX_H;
+			a = marchScale[d];
+			psy = seam + marchGone[d];
+		}
 		int psx = ((a * m7_clip(hof - hc)) & ~63) + (hc << 8);
-		int psy = ((a * (row + 1)) & ~63) + ((a * m7_clip(vof - vc)) & ~63) + (vc << 8);
 		int py = psy >> 8;
 		const uint8_t* line = v + 2 * (((py >> 3) & 127) * 128);
 		int sub = (py & 7) * 8;

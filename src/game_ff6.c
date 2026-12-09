@@ -5,7 +5,6 @@
  * src/ff6.c reads the game. */
 #include "game_screens.h"
 #include "ff6.h"
-#include "android.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -288,25 +287,21 @@ static SDL_Rect place_rows(int s, int h) {
 	return (SDL_Rect) { r.x, r.y + (r.h - hh) / 2, r.w, hh };
 }
 
-/* FF6-7: the field carried on from the game screen's last line. The two
- * screens in millimetres, as A Link to the Past's title sword (ALTTP-14):
- * a game pixel as large here as on the game's screen (each display's
- * pixels per inch), the lines under the game picture's margin and the gap
- * between the screens (screen_gap_mm) skipped, the screens taken as
- * centred over each other. */
+/* FF6-7: the field carried on from the game screen's last line: this
+ * screen's top edge is the game's next line (the gap between the screens
+ * isn't counted: the owner, Dec 9, 2026), a game pixel as large here as on
+ * the game's screen (each display's pixels per inch), the screens taken
+ * as centred over each other. */
 static void draw_march(int s) {
 	int g = game_screen();
 	SDL_Rect img = ui_image_rect(g, picW, picH, cfg->scale), rs = screens[s].rect, rg = screens[g].rect;
 	float ky = img.h / (float) picH, kx = img.w / (float) picW;
-	float ps = ui_screen_ppi(s), pg = ui_screen_ppi(g), gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
-#ifdef __ANDROID__
-	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
-#endif
-	float ratio = ps > 0 && pg > 0 ? ps / pg : 1, gapPx = ps > 0 ? gap / 25.4f * ps : 0;
+	float ps = ui_screen_ppi(s), pg = ui_screen_ppi(g);
+	float ratio = ps > 0 && pg > 0 ? ps / pg : 1;
 	float sy = ky * ratio, sx = kx * ratio; /* this screen's pixels to a game pixel */
 	if (sy <= 0 || sx <= 0) return;
 	/* the game's line at this screen's top edge, its column at the left edge */
-	float top = picH + ((rg.h - img.y - img.h) * ratio + gapPx) / sy;
+	float top = FF6_MARCH_SEAM;
 	float left = (rg.w / 2.0f - img.x - rs.w / 2.0f / ratio) / kx;
 	int line0 = (int) floorf(top), col0 = (int) floorf(left);
 	int h = (int) ceilf(top + rs.h / sy) - line0, w = (int) ceilf(left + rs.w / sx) - col0;
