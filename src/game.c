@@ -5435,15 +5435,29 @@ static void draw_drag_preview(int s) {
 	ui_clip(s, NULL);
 }
 
-/* The profile's hide rectangles (SM-6), black over the game's picture */
+/* The screen pixels a run of the game's pixels [a, b) shows in, along one
+ * axis (n of them drawn size screen pixels wide): those whose middles are
+ * in it (nearest sampling's choice) and, where the picture is smoothed
+ * (spread, ui_image_pixels_spread), those it bleeds into. *p0 first, *p1
+ * one past the last. */
+static void pic_run(int a, int b, int size, int n, double spread, int* p0, int* p1) {
+	double v0 = (a - spread) * size / n - 0.5, v1 = (b + spread) * size / n - 0.5;
+	*p0 = spread > 0 ? (int) floor(v0) + 1 : (int) ceil(v0);
+	*p1 = (int) ceil(v1);
+}
+
+/* The profile's hide rectangles (SM-6), black over the game's picture:
+ * every screen pixel any of them shows in, and no other */
 static void draw_hud_hide(int s) {
 	const MapProfile* p = mc ? mapcap_profile(mc) : natProf;
 	if (!hudHide || !p || picW <= 0 || picH <= 0) return;
 	SDL_Rect img = ui_image_rect(s, picW, picH, cfg->scale);
+	double spread = ui_image_pixels_spread(s, picW, picH, cfg->scale, SHADER_ON);
 	for (int i = 0; i < 2 && p->hide[i].w > 0; ++i) {
-		int x0 = img.x + p->hide[i].x * img.w / picW, x1 = img.x + (p->hide[i].x + p->hide[i].w) * img.w / picW;
-		int y0 = img.y + p->hide[i].y * img.h / picH, y1 = img.y + (p->hide[i].y + p->hide[i].h) * img.h / picH;
-		ui_fill(s, (SDL_Rect) { x0, y0, x1 - x0, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
+		int x0, x1, y0, y1;
+		pic_run(p->hide[i].x, p->hide[i].x + p->hide[i].w, img.w, picW, spread, &x0, &x1);
+		pic_run(p->hide[i].y, p->hide[i].y + p->hide[i].h, img.h, picH, spread, &y0, &y1);
+		ui_fill(s, (SDL_Rect) { img.x + x0, img.y + y0, x1 - x0, y1 - y0 }, (SDL_Color) { 0, 0, 0, 255 });
 	}
 }
 
