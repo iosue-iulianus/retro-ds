@@ -5922,6 +5922,21 @@ void draw_logo_at(int s, int dy) {
 }
 
 /* The game's logo fitted into `area` (Symphony of the Night's map, SOTN-4) */
+/* The game's logo where draw_logo_at puts it, without its black: over
+ * whatever the second screen already shows (FF6-7: the march's ground), at
+ * `strength` of 255. Only a logo that goes on the canvas at the game's
+ * pixels (the game's own, from its title): no other is drawn. */
+void draw_logo_over(int s, int strength) {
+	if (!(logoTex[0] || logoTex[1]) || !(logoCanvasTex[0] || logoCanvasTex[1]) || logoSub != 1 || logoW > SNES_W || logoH > SNES_H) return;
+	SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
+	SDL_Rect to = { area.x + (SNES_W - logoW) / 2 * area.w / SNES_W, area.y + (SNES_H - logoH) / 2 * area.h / SNES_H, logoW * area.w / SNES_W, logoH * area.h / SNES_H };
+	for (int i = 0; i < 2; ++i)
+		if (logoTex[i]) SDL_SetTextureAlphaMod(logoTex[i], (Uint8) strength);
+	ui_image(s, logoTex, logoW, logoH, "stretch", &to);
+	for (int i = 0; i < 2; ++i)
+		if (logoTex[i]) SDL_SetTextureAlphaMod(logoTex[i], 255);
+}
+
 void draw_logo_in(int s, SDL_Rect area) {
 	if (!logoTex[0] && !logoTex[1]) return;
 	ui_image(s, logoTex, logoW, logoH, "fit", &area);
