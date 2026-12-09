@@ -399,7 +399,11 @@ int ff6_bright(Emu* e, Ff6Part part, const uint32_t* fb, int w, int h) {
 }
 
 bool ff6_ending(Emu* e, const Ff6Rom* rom) {
-	uint32_t pc = emu_read16(e, 0x7E00E5) | (uint32_t) emu_read8(e, 0x7E00E7) << 16;
+	/* (the field's event pointer as the field saved it before handing over:
+	 * the menu program uses the direct page for itself, the field's copy
+	 * is at $1200, PushDP. Found running the real ending in the harness:
+	 * the live $E5 is the menu program's own by then) */
+	uint32_t pc = emu_read16(e, 0x7E12E5) | (uint32_t) emu_read8(e, 0x7E12E7) << 16;
 	/* (the event scripts are in banks CA to CC) */
 	if (!rom || pc < 0xCA0000 || pc > 0xCCFFFF) return false;
 	return *at(rom, pc) == 0xBA;

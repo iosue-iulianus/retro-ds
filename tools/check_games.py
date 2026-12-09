@@ -1448,7 +1448,7 @@ def ff6_scenes(rom, data, out):
     other = next(a for a in range(0x0A0000, 0x0AFFFF) if d[a] != 0xBA)
     seen = []
     for a in (ba, other):
-        text = harness(rom, out, [walk, "wait 10", "poke 7E1501 2 1387", "poke 7E1503 1 C3", "poke 7E00E5 2 %04X" % (a & 0xFFFF), "poke 7E00E7 1 CA", "ff6 where"], "scenes-ending")
+        text = harness(rom, out, [walk, "wait 10", "poke 7E1501 2 1387", "poke 7E1503 1 C3", "poke 7E12E5 2 %04X" % (a & 0xFFFF), "poke 7E12E7 1 CA", "ff6 where"], "scenes-ending")
         seen.append("the ending's cinematics" in text and "part menu" in text)
     report("ff6scenes", seen == [True, False], "the menu program with the event pointer on command BA: %s; on another command: %s" % (
         "taken for the ending" if seen[0] else "NOT taken for the ending", "a menu" if not seen[1] else "taken for the ending too"))
