@@ -429,6 +429,118 @@ bool ff6_walk_tick(Ff6Walk* w, Emu* e, Ff6Part part) {
 	return w->had && w->scene < FF6_SCENE_FRAMES;
 }
 
+static uint32_t abgr(uint16_t c);
+
+/* FF6-7: the march's table rule, as the game's routine works it out
+ * (world/rotate.asm, UpdateMode7Vars: the 16 bits at $8B, $4000, divided
+ * by the high byte of a count that goes up $124 a line). Past the game's
+ * own 224 lines the count is carried on (the game's stops at 8 bits). */
+static int march_scale(int i) {
+	int d = (i * 292) >> 8;
+	return d > 0 ? 0x4000 / d : 0x7FFF;
+}
+
+bool ff6_march(Emu* e) {
+	/* the cutscene program (its interrupt handler, in work RAM) */
+	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0x7E7233) return false;
+	/* the march's states with the ground up: 1 and 2; 3 and FF its fade out */
+	uint8_t st = emu_read8(e, 0x7E0019);
+	if (st != 1 && st != 2 && st != 3 && st != 0xFF) return false; /* (3 lasts a frame, on the way to FF) */
+	/* its own marks: HDMA channels 2 to 7 on, the Mode 7 scroll, the centre's X */
+	if ((emu_read8(e, 0x7E0031) & 0xFC) != 0xFC) return false;
+	if (emu_read16(e, 0x7E0025) != 0x0080 || emu_read16(e, 0x7E003F) != 0x0100) return false;
+	/* the table as the rule gives it, no rotation (A, B at $3D00 + 4 i; C, D at $4080 + 4 i) */
+	static const int at[] = { 60, 130, 199, 223 };
+	for (size_t k = 0; k < sizeof at / sizeof *at; ++k) {
+		uint32_t i = (uint32_t) at[k];
+		int want = march_scale(at[k]);
+		if (emu_read16(e, 0x7E3D00 + 4 * i) != want || emu_read16(e, 0x7E3D02 + 4 * i) != 0) return false;
+		if (emu_read16(e, 0x7E4080 + 4 * i) != 0 || emu_read16(e, 0x7E4082 + 4 * i) != want) return false;
+	}
+	return true;
+}
+
+/* (the PPU's own: a 13-bit signed register; the difference of two, clipped) */
+static int m7_s13(int v) {
+	v &= 0x1FFF;
+	return v & 0x1000 ? v - 0x2000 : v;
+}
+
+static int m7_clip(int n) {
+	return n & 0x2000 ? (n | ~1023) : (n & 1023);
+}
+
+static void march_read(Emu* e, Ff6March* m) {
+	m->state = emu_read8(e, 0x7E0019);
+	m->hofs = (int16_t) emu_read16(e, 0x7E0025), m->vofs = (int16_t) emu_read16(e, 0x7E0027);
+	m->cx = (int16_t) emu_read16(e, 0x7E003F), m->cy = (int16_t) emu_read16(e, 0x7E0041);
+	m->ini = emu_read8(e, 0x7E0032);
+	size_t wn = 0;
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	for (int i = 0; i < 256; ++i) m->pal[i] = ram && wn >= 0x3200 ? rd16(ram + 0x3000 + 2 * i) : 0;
+}
+
+bool ff6_march_tick(Ff6MarchView* v, Emu* e) {
+	if (!ff6_march(e)) {
+		v->n = 0, v->shown.state = 0;
+		return false;
+	}
+	for (int k = FF6_MARCH_LAG; k > 0; --k) v->read[k] = v->read[k - 1];
+	march_read(e, &v->read[0]);
+	if (v->n <= FF6_MARCH_LAG) ++v->n;
+	if (v->n <= FF6_MARCH_LAG) return false;
+	/* the picture just made: the scroll and palette of two frames ago, the
+	 * brightness of one, the centre of two if the game sent it (its states
+	 * 1 and 2 do, each frame; the fade out doesn't: the last one stays) */
+	const Ff6March* two = &v->read[FF6_MARCH_LAG];
+	const Ff6March* one = &v->read[1];
+	int16_t cx = v->shown.cx, cy = v->shown.cy;
+	bool sent = one->state == 1 || one->state == 2;
+	bool first = v->n == FF6_MARCH_LAG + 1 && v->shown.state == 0;
+	v->shown = *two;
+	if (!sent && !first) v->shown.cx = cx, v->shown.cy = cy;
+	v->shown.ini = one->ini;
+	v->shown.state = 1; /* (a centre has been taken) */
+	return true;
+}
+
+void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out) {
+	size_t vn = 0;
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	if (!v || vn < 0x10000) {
+		for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
+		return;
+	}
+	/* the palette at the game's brightness (the screen off, or 0 to 15) */
+	int bright = m->ini & 0x80 ? 0 : m->ini & 0x0F;
+	uint32_t pal[256];
+	for (int i = 0; i < 256; ++i) {
+		uint16_t c = m->pal[i];
+		/* (as the core's own table of brightness: to the nearest) */
+		int r = ((c & 31) * bright * 2 + 15) / 30, g = ((c >> 5 & 31) * bright * 2 + 15) / 30, b = ((c >> 10 & 31) * bright * 2 + 15) / 30;
+		pal[i] = abgr((uint16_t) (r | g << 5 | b << 10));
+	}
+	/* Mode 7 as the PPU works it (B and C zero: no rotation): the map's
+	 * low bytes at video memory's first 16384 words (128 x 128 tiles), a
+	 * tile's 64 pixels in the high bytes; the map repeats (M7SEL 0). Video
+	 * memory as it is now: the armors' tracks are written into the map */
+	int hof = m7_s13(m->hofs), vof = m7_s13(m->vofs), hc = m7_s13(m->cx), vc = m7_s13(m->cy);
+	for (int y = 0; y < h; ++y) {
+		int row = line0 + y, a = march_scale(row - 24);
+		int psx = ((a * m7_clip(hof - hc)) & ~63) + (hc << 8);
+		int psy = ((a * (row + 1)) & ~63) + ((a * m7_clip(vof - vc)) & ~63) + (vc << 8);
+		int py = psy >> 8;
+		const uint8_t* line = v + 2 * (((py >> 3) & 127) * 128);
+		int sub = (py & 7) * 8;
+		uint32_t* o = out + (size_t) y * (size_t) w;
+		for (int x = 0; x < w; ++x) {
+			int px = (psx + a * (col0 + x)) >> 8;
+			int tile = line[2 * ((px >> 3) & 127)];
+			o[x] = pal[v[2 * (tile * 64 + sub + (px & 7)) + 1]];
+		}
+	}
+}
+
 void ff6_party_read(Emu* e, Ff6Party* p) {
 	memset(p, 0, sizeof(*p));
 	bool field = ff6_part(e) == FF6_FIELD;

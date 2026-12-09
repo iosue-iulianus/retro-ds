@@ -72,6 +72,12 @@
  *                          writes with its formation, before the battle
  *                          program reads the battle's setup (the Veldt's flag
  *                          0011E4 02; the Colosseum's 000205 to 000208)
+ *   ff6 march [NAME]       FF6-7: whether the opening's march is on; with it on,
+ *                          RetroDS's own drawing of its ground against the
+ *                          game's picture on the game's own lines 150 to 223
+ *                          (below the haze: the armors and the snow are the
+ *                          only difference), and OUTDIR/NAME.png: the game's
+ *                          picture with the ground carried on 224 lines below
  *   ff6 event ADDR         the harness only: start the event script at ADDR
  *                          (hex, CA0F4B) the way the field does when the
  *                          party steps on a trigger (C0/480C: the pointer,
@@ -773,6 +779,8 @@ static void ra_cmd(Emu* e, const char* romPath, const char* line, const char* su
  * they play */
 static Ff6Play f6play;
 static Ff6Walk f6walk;   /* FF6-5: control and scenes, ticked as the app's */
+static Ff6MarchView f6March; /* FF6-7: the march, ticked after each frame as the app's */
+static bool f6MarchOn;
 static int f6Countdown = -1; /* FF6-2: the countdown last read in the game's enemy window (seconds), for `ff6 page` */
 static bool f6walkShown;
 static Ff6Rom* f6rom;
@@ -932,6 +940,8 @@ static void f6_tick(Emu* e) {
 		ep_end("the battle ended");
 	}
 	f6walkShown = ff6_walk_tick(&f6walk, e, ff6_part(e));
+	/* (FF6-7: what the picture just made was drawn with) */
+	f6MarchOn = ff6_march_tick(&f6March, e);
 }
 
 static void f6_start(Emu* e, const char* romPath) {
@@ -2182,6 +2192,31 @@ int main(int argc, char** argv) {
 					printf("the script stops here (line: %s)\n", p);
 					fflush(stdout);
 					return 3;
+				}
+			} else if (!strcmp(s1, "march")) {
+				f6_start(e, rom); /* (from here on the march is read after every frame) */
+				bool on = f6MarchOn;
+				printf("ff6 march: %s (state %02X, centre %d,%d, brightness %02X)\n", on ? "on" : ff6_march(e) ? "starting" : "off", emu_read8(e, 0x7E0019),
+				       (int16_t) emu_read16(e, 0x7E003F), (int16_t) emu_read16(e, 0x7E0041), emu_read8(e, 0x7E0032));
+				if (on && e->fb && e->w == 256) {
+					static uint32_t pic[256 * 448];
+					ff6_march_draw(e, &f6March.shown, 0, 0, 256, 448, pic);
+					/* (the game's own lines: its picture against RetroDS's) */
+					int same = 0, all = 0;
+					for (int y = 150; y < 224 && y < e->h; ++y) {
+						for (int x = 0; x < 256; ++x) {
+							uint32_t g = e->fb[(size_t) y * (size_t) e->w + x], o = pic[y * 256 + x];
+							int d0 = abs((int) (g & 0xFF) - (int) (o & 0xFF)), d1 = abs((int) (g >> 8 & 0xFF) - (int) (o >> 8 & 0xFF)), d2 = abs((int) (g >> 16 & 0xFF) - (int) (o >> 16 & 0xFF));
+							++all, same += d0 + d1 + d2 == 0;
+						}
+					}
+					printf("ff6 march: the game's lines 150 to 223 drawn by RetroDS: %d of %d pixels exactly the game's (%.1f%%)\n", same, all, all ? 100.0 * same / all : 0.0);
+					if (s2[0]) {
+						for (int y = 0; y < 224 && y < e->h; ++y) memcpy(pic + y * 256, e->fb + (size_t) y * (size_t) e->w, 256 * 4);
+						char path[1200];
+						out_path(path, sizeof path, s2, ".png");
+						printf("ff6 march %s: %s\n", path, write_png(path, pic, 256, 448, 256) ? "ok" : "FAILED");
+					}
 				}
 			} else if (!strcmp(s1, "event")) {
 				/* start an event as the field's own code does (ff6-disasm

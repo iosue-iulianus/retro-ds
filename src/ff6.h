@@ -163,6 +163,45 @@ typedef struct {
 /* What the party screen is drawn from, read between frames: the field's
  * own copy of the party's flags while it runs ($0867 + 41 x n), else the
  * save's ($1850). */
+/* FF6-7: the opening's march to Narshe. Its ground is a Mode 7 plane with
+ * a table of one scale a line and no rotation (the cutscene program's
+ * magitek march; the world map's UpdateMode7Vars fills the table: line i's
+ * scale $4000 / (i x 292 >> 8), the picture's line r reading table line
+ * r - 24). ff6_march: that scene is on, by its own marks. ff6_march_draw:
+ * its ground as the Super Nintendo draws it, for any lines and columns of
+ * the game's picture, past its edges too (line 224 on: the lines below
+ * its last one), from the game's video memory, palette, centre and
+ * brightness of this frame; w x h pixels, ABGR. Reads only. */
+#define FF6_MARCH_MAX_W 640
+#define FF6_MARCH_MAX_H 480
+/* what the game holds after a frame */
+typedef struct {
+	uint8_t state;              /* the march's state ($19) */
+	int16_t hofs, vofs, cx, cy; /* the Mode 7 scroll ($25, $27) and centre ($3F, $41) */
+	uint8_t ini;                /* the brightness ($32: bit 7 the screen off) */
+	uint16_t pal[256];          /* the palette ($3000) */
+} Ff6March;
+/* The picture the game has just made was drawn with older values than its
+ * work RAM holds after the frame: it works out the next frame's during a
+ * frame, sends them to the PPU at its interrupt, and the core's frame ends
+ * a little after that interrupt. Measured against the game's picture,
+ * frame by frame: the scroll and the palette are those of two frames
+ * before, the brightness of one; the centre of two, sent only by the
+ * march's states 1 and 2 (during its fade out the PPU keeps the last one
+ * while the scroll goes on). ff6_march_tick, after every frame: reads the
+ * game, and puts in `shown` what the picture just made was drawn with, so
+ * the second screen moves and fades in the same frame as the game's.
+ * False: not the march, or not read long enough yet. */
+#define FF6_MARCH_LAG 2
+typedef struct {
+	Ff6March read[FF6_MARCH_LAG + 1]; /* after each frame, the newest first */
+	int n;                            /* frames of the march read so far */
+	Ff6March shown;
+} Ff6MarchView;
+bool ff6_march(Emu* e);
+bool ff6_march_tick(Ff6MarchView* v, Emu* e);
+void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out);
+
 void ff6_party_read(Emu* e, Ff6Party* p);
 /* FF6-5: when the party screen shows. The player has control when the game
  * itself would open its menu: on the field no event script running, on

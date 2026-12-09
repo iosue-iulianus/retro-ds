@@ -5,7 +5,9 @@
  * src/ff6.c reads the game. */
 #include "game_screens.h"
 #include "ff6.h"
+#include "android.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -47,6 +49,13 @@ static uint32_t hintPx[FF6_HINT_W * FF6_HINT_H]; /* FF6-2: "Tap or press A" (Slo
 static SDL_Texture* hintTex[2];
 static bool hintMade;
 static Ff6BattleView stripDrawn;
+/* FF6-7: the opening's march, its ground carried on down this screen */
+static Ff6MarchView march; /* read after each frame (ff6_march_tick) */
+static bool marchOn;       /* the march is on, and what the game's picture shows is known */
+static int marchFrames;    /* frames of the march so far (the log's) */
+static uint32_t* marchPx;
+static SDL_Texture* marchTex[2];
+static int marchW, marchH; /* the texture's size: the lines and columns this screen takes */
 
 void ff6_open(const char* rom, const char* code) {
 	f6 = ff6_is(code);
@@ -59,7 +68,9 @@ void ff6_open(const char* rom, const char* code) {
 	partyValid = false;
 	part = FF6_OTHER;
 	memset(&walk, 0, sizeof walk), walkShown = false;
-	if (f6) fprintf(stderr, "ff6: Final Fantasy VI (FF6-1 to 5)\n");
+	if (f6 && !marchPx) marchPx = malloc(sizeof(uint32_t) * FF6_MARCH_MAX_W * FF6_MARCH_MAX_H);
+	memset(&march, 0, sizeof march), marchOn = false, marchFrames = 0;
+	if (f6) fprintf(stderr, "ff6: Final Fantasy VI (FF6-1 to 7)\n");
 }
 
 static void free_tex(SDL_Texture** t) {
@@ -82,6 +93,9 @@ void ff6_free(void) {
 	free_tex(stripTex);
 	free_tex(menuTex);
 	free_tex(hintTex);
+	free_tex(marchTex);
+	free(marchPx), marchPx = NULL;
+	marchOn = false;
 	texW = texH = 0;
 	f6 = false;
 }
@@ -96,8 +110,11 @@ void ff6_textures(void) {
 	free_tex(stripTex);
 	free_tex(menuTex);
 	free_tex(hintTex);
+	free_tex(marchTex);
 	texW = texH = 0; /* (made again with the next frame) */
 }
+
+static bool march_shown(void);
 
 /* After a frame, the core idle: where the game is, its battle menu */
 void ff6_tick(void) {
@@ -124,6 +141,16 @@ void ff6_tick(void) {
 		held = false;
 	}
 	walkShown = ff6_walk_tick(&walk, &emu, part);
+	/* FF6-7: the march's centre, scroll, brightness and palette, each frame
+	 * (the game's picture of a frame is drawn with those of FF6_MARCH_LAG
+	 * frames before) */
+	marchOn = ff6_march_tick(&march, &emu);
+	if (marchOn) {
+		if (++marchFrames == 1) fprintf(stderr, "ff6: the march's ground %s (FF6-7)\n", march_shown() ? "on the second screen" : "not shown (the game isn't on the screen above)");
+	} else if (march.n == 0) {
+		if (marchFrames) fprintf(stderr, "ff6: the march's ground off after %d frames\n", marchFrames);
+		marchFrames = 0;
+	}
 	bright = ff6_bright(&emu, part, emu.fb, emu.w, emu.h);
 	/* (the logo fades in with the menu's first picture and out with its last;
 	 * steady through the fades between the menu's own pages) */
@@ -175,8 +202,15 @@ static bool party_shown(void) {
 	return f6 && nScreens == 2 && (part == FF6_FIELD || part == FF6_WORLD) && partyValid && walkShown;
 }
 
+/* FF6-7: the march's ground on the second screen: with the game on the
+ * screen above it (the first), and the march read long enough to draw the
+ * frame the game's picture shows */
+static bool march_shown(void) {
+	return f6 && nScreens == 2 && game_screen() == 0 && marchOn && marchPx;
+}
+
 bool ff6_screen_shown(void) {
-	return battle_shown() || menu_shown() || party_shown();
+	return battle_shown() || menu_shown() || party_shown() || march_shown();
 }
 
 bool ff6_cover_game(void) {
@@ -254,9 +288,49 @@ static SDL_Rect place_rows(int s, int h) {
 	return (SDL_Rect) { r.x, r.y + (r.h - hh) / 2, r.w, hh };
 }
 
+/* FF6-7: the field carried on from the game screen's last line. The two
+ * screens in millimetres, as A Link to the Past's title sword (ALTTP-14):
+ * a game pixel as large here as on the game's screen (each display's
+ * pixels per inch), the lines under the game picture's margin and the gap
+ * between the screens (screen_gap_mm) skipped, the screens taken as
+ * centred over each other. */
+static void draw_march(int s) {
+	int g = game_screen();
+	SDL_Rect img = ui_image_rect(g, picW, picH, cfg->scale), rs = screens[s].rect, rg = screens[g].rect;
+	float ky = img.h / (float) picH, kx = img.w / (float) picW;
+	float ps = ui_screen_ppi(s), pg = ui_screen_ppi(g), gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
+#ifdef __ANDROID__
+	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
+#endif
+	float ratio = ps > 0 && pg > 0 ? ps / pg : 1, gapPx = ps > 0 ? gap / 25.4f * ps : 0;
+	float sy = ky * ratio, sx = kx * ratio; /* this screen's pixels to a game pixel */
+	if (sy <= 0 || sx <= 0) return;
+	/* the game's line at this screen's top edge, its column at the left edge */
+	float top = picH + ((rg.h - img.y - img.h) * ratio + gapPx) / sy;
+	float left = (rg.w / 2.0f - img.x - rs.w / 2.0f / ratio) / kx;
+	int line0 = (int) floorf(top), col0 = (int) floorf(left);
+	int h = (int) ceilf(top + rs.h / sy) - line0, w = (int) ceilf(left + rs.w / sx) - col0;
+	if (w > FF6_MARCH_MAX_W) col0 += (w - FF6_MARCH_MAX_W) / 2, w = FF6_MARCH_MAX_W; /* (never, on a handheld: the middle) */
+	if (h > FF6_MARCH_MAX_H) h = FF6_MARCH_MAX_H;
+	if (w <= 0 || h <= 0) return;
+	if (w != marchW || h != marchH) free_tex(marchTex), marchW = w, marchH = h;
+	make_tex(marchTex, w, h);
+	ff6_march_draw(&emu, &march.shown, col0, line0, w, h, marchPx);
+	for (int i = 0; i < nViews; ++i) {
+		if (marchTex[i]) ui_update_texture(marchTex[i], marchPx, w * 4);
+	}
+	ui_fill(s, (SDL_Rect) { 0, 0, rs.w, rs.h }, (SDL_Color) { 0, 0, 0, 255 });
+	ui_image_part(s, marchTex, (SDL_Rect) { 0, 0, w, h },
+	              (SDL_Rect) { (int) lroundf((col0 - left) * sx), (int) lroundf((line0 - top) * sy), (int) lroundf(w * sx), (int) lroundf(h * sy) });
+}
+
 void draw_ff6(int s) {
 	if (!emu.fb || picW <= 0 || picH <= 0) {
 		draw_logo_at(s, 0);
+		return;
+	}
+	if (march_shown()) {
+		draw_march(s);
 		return;
 	}
 	if (texW != emu.w || texH != emu.h) {
