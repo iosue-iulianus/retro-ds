@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the Android APK here, as CI does (scripts/build-android.sh), for
 # trying a change on the Duo without a push: dist/retrods-vX.Y.Z-android.apk.
-# Then scripts/install-duo.sh puts it on the Duo.
+# Then scripts/install-duo.sh puts it on the Duo. Unlike CI's, it has the
+# local build's extras: HOME + SELECT (Back + Select) saves a bug report.
 #
 # The tools sit beside the repo, in ../toolchain (RETRODS_TOOLCHAIN to put
 # them elsewhere): jdk (a JDK 17 or newer), android-sdk (platform 34 and
@@ -17,6 +18,14 @@
 # GITHUB_RUN_NUMBER sets it by hand.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# The suite must have passed on this commit, the tree be clean and the look
+# notes written (scripts/verified.sh); --force "reason" goes ahead and logs it.
+if [ "${1:-}" = "--force" ]; then
+	scripts/verified.sh --force "${2:?--force needs a reason}"
+	shift 2
+else
+	scripts/verified.sh
+fi
 T=$(cd "${RETRODS_TOOLCHAIN:-$PWD/../toolchain}" && pwd)
 export JAVA_HOME="$T/jdk"
 export ANDROID_HOME="$T/android-sdk" ANDROID_SDK_ROOT="$T/android-sdk"
@@ -47,4 +56,5 @@ if [ -z "${GITHUB_RUN_NUMBER:-}" ]; then
 	echo "build-local: version code $GITHUB_RUN_NUMBER${vc:+, as installed on the Duo}" >&2
 fi
 
-scripts/build-android.sh
+# a local build: HOME + SELECT (Back + Select) saves a bug report
+RETRODS_LOCAL_BUILD=1 scripts/build-android.sh

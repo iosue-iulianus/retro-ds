@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""mockups: the same scenario drawn with each option, side by side, from
+the real code at the Duo's sizes, for the owner to pick from before a
+build.
+
+    tools/mockups.py NAME GAME STATE [SCRIPT] --vary key=a,b,c [--vary key2=x,y] [--env KEY=a,b]
+    tools/mockups.py smw-collection smw harness-all-exits-overworld \\
+        --vary smw_backdrop=pattern,sea,black --vary smw_panels=black,cream
+
+GAME, STATE and SCRIPT are look's (scripts/look.sh). Each --vary is a
+setting as retrods.cfg has it and the values to try; with several, every
+combination is drawn. --env varies an environment variable the same way (a
+look that isn't a setting yet: add the code path behind a variable, show
+the options, and make it a setting once one is picked). --save FILE as
+look's.
+
+Out, in ../ui-mockups/NAME/ (beside the repo: game pictures are never
+committed): one picture per option (both screens as held, named by its
+values) and NAME.png, all of them on one page with the values under each.
+The script's last SHOT is the one shown (or the default picture).
+"""
+import argparse
+import itertools
+import os
+import sys
+
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import games  # noqa: E402
+import look   # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("name")
+    ap.add_argument("game")
+    ap.add_argument("state", nargs="?", default="fresh")
+    ap.add_argument("script", nargs="?", default="")
+    ap.add_argument("--vary", action="append", default=[], metavar="key=a,b,c")
+    ap.add_argument("--env", action="append", default=[], metavar="KEY=a,b")
+    ap.add_argument("--save")
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(games.REPO), "ui-mockups"))
+    ap.add_argument("--cols", type=int)
+    a = ap.parse_args()
+    axes = [("set", v.split("=", 1)[0], v.split("=", 1)[1].split(",")) for v in a.vary]
+    axes += [("env", v.split("=", 1)[0], v.split("=", 1)[1].split(",")) for v in a.env]
+    if not axes:
+        sys.exit("mockups: nothing to vary (--vary key=a,b or --env KEY=a,b)")
+    out = os.path.join(a.out, a.name)
+    os.makedirs(out, exist_ok=True)
+    tiles = []
+    for combo in itertools.product(*[ax[2] for ax in axes]):
+        settings = {ax[1]: v for ax, v in zip(axes, combo) if ax[0] == "set"}
+        env = {ax[1]: v for ax, v in zip(axes, combo) if ax[0] == "env"}
+        label = ", ".join("%s = %s" % (ax[1], v) for ax, v in zip(axes, combo))
+        fname = "-".join(v.replace("/", "_") or "none" for v in combo)
+        r = look.run(a.game, a.state, a.script, out=os.path.join(out, ".work-" + fname), settings=settings, save=a.save, env_extra=env)
+        if not r["windows"]:
+            sys.exit("mockups: no picture for %s (see %s/retrods.log)" % (label, r["out"]))
+        win = list(r["windows"].values())[-1]
+        pic = look.held(win, 0.5)
+        pic.save(os.path.join(out, fname + ".png"))
+        tiles.append((label, pic))
+        print(os.path.join(out, fname + ".png"))
+    cols = a.cols or (len(axes[-1][2]) if len(axes) > 1 else min(len(tiles), 4))
+    w, h = tiles[0][1].size
+    k = min(1.0, 640 / w)
+    tw, th = round(w * k), round(h * k)
+    rows = (len(tiles) + cols - 1) // cols
+    page = Image.new("RGB", (cols * (tw + 12) + 12, rows * (th + 34) + 12), (24, 24, 28))
+    d = ImageDraw.Draw(page)
+    for i, (label, pic) in enumerate(tiles):
+        x, y = 12 + (i % cols) * (tw + 12), 12 + (i // cols) * (th + 34)
+        page.paste(pic.resize((tw, th), Image.LANCZOS), (x, y))
+        d.text((x + 2, y + th + 6), "%s.  %s" % (chr(ord("A") + i) if len(tiles) <= 26 else str(i + 1), label), fill=(255, 255, 255))
+    sheet = os.path.join(a.out, a.name + ".png")
+    page.save(sheet)
+    print(sheet)
+    import shutil
+    for f in os.listdir(out):
+        if f.startswith(".work-"):
+            shutil.rmtree(os.path.join(out, f), ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

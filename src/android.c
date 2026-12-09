@@ -636,13 +636,20 @@ static pthread_mutex_t textLock = PTHREAD_MUTEX_INITIALIZER;
 static char textGot[256];
 static int textState, textId; /* 1 entered, -1 cancelled; the dialog's id */
 
+static bool text_dialog(int id, const char* title, const char* message, const char* hint, const char* text, bool secret, bool prose);
 bool android_text_dialog(int id, const char* title, const char* message, const char* hint, const char* text, bool secret) {
+	return text_dialog(id, title, message, hint, text, secret, false);
+}
+bool android_note_dialog(int id, const char* title, const char* message, const char* hint) {
+	return text_dialog(id, title, message, hint, "", false, true);
+}
+static bool text_dialog(int id, const char* title, const char* message, const char* hint, const char* text, bool secret, bool prose) {
 	dialog_words();
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
 	jobject activity = (jobject) SDL_AndroidGetActivity();
 	if (!env || !activity) return false;
 	jclass cls = (*env)->GetObjectClass(env, activity);
-	jmethodID m = (*env)->GetMethodID(env, cls, "textDialog", "(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V");
+	jmethodID m = (*env)->GetMethodID(env, cls, "textDialog", "(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZ)V");
 	bool ok = m != NULL;
 	if (ok) {
 		pthread_mutex_lock(&textLock);
@@ -650,7 +657,7 @@ bool android_text_dialog(int id, const char* title, const char* message, const c
 		pthread_mutex_unlock(&textLock);
 		jstring a = (*env)->NewStringUTF(env, title ? title : ""), b = (*env)->NewStringUTF(env, message ? message : "");
 		jstring c = (*env)->NewStringUTF(env, hint ? hint : ""), d = (*env)->NewStringUTF(env, text ? text : "");
-		(*env)->CallVoidMethod(env, activity, m, (jint) id, a, b, c, d, secret ? JNI_TRUE : JNI_FALSE);
+		(*env)->CallVoidMethod(env, activity, m, (jint) id, a, b, c, d, secret ? JNI_TRUE : JNI_FALSE, prose ? JNI_TRUE : JNI_FALSE);
 		(*env)->DeleteLocalRef(env, a), (*env)->DeleteLocalRef(env, b);
 		(*env)->DeleteLocalRef(env, c), (*env)->DeleteLocalRef(env, d);
 	}
@@ -977,9 +984,10 @@ JNIEXPORT void JNICALL Java_io_github_iosue_1iulianus_retrods_SecondScreen_nativ
 	__android_log_print(ANDROID_LOG_INFO, TAG, "display ppi: %.1f (the app's) / %.1f (second)", app, second);
 }
 
-/* The gap between the two screens' pictures (mm) of the devices whose is
- * known: the Retroid Pocket Duo's, 25 (the owner's measure, Nov 22, 2026;
- * the AYN Thor's not known yet); 0 otherwise */
+/* The gap between the two screens' pictures (mm) by the model's name, for
+ * a device ui.c's table didn't tell by its screens' sizes (ui_screen_gap_mm
+ * asks that first: the Duo's 25, the AYN Thor's 20): the Retroid Pocket
+ * Duo's, 25 (the owner's measure, Nov 22, 2026); 0 otherwise */
 int android_screen_gap_mm(void) {
 	char model[PROP_VALUE_MAX] = "";
 	__system_property_get("ro.product.model", model);

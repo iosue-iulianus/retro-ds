@@ -119,6 +119,8 @@ typedef struct Config {
 	bool autoLoad;        /* load it on launching the game (auto_load) */
 	bool barPinned;       /* the quick bar stays up (quick_bar_pinned) */
 	bool barHint;         /* "Tap the screen to open the menu" at a game's start (quick_bar_hint) */
+	bool replayStart;     /* replay_start: the state loaded at the start is a bug report's rewound one (tools/replay.py) */
+	bool testRun;         /* a scripted run in folders of its own (test_run; scripts/duo-run.sh): the save beside the ROM isn't carried over */
 	bool nameTags;        /* library keeps (USA), (En,Fr) etc. in game names */
 	bool showAll;         /* library lists games without a map profile too */
 	char accent[16];      /* the menus' colour: red | purple | blue | teal | green | orange | pink (accent) */
@@ -130,6 +132,7 @@ typedef struct Config {
 	bool smwHideStatus;   /* SMW-21: the game screen's status bar left out (the bsnes patch) */
 	/* Yoshi's Island's second screen (YI-9) */
 	char yiBackground[8]; /* chalk, black */
+	bool ff6PartyList;    /* FF6-2: the party's list over the game screen's battle windows (off: the game screen is never covered) */
 	bool yiCrying;        /* YI-18: Baby Mario's crying (off: the game's code skips it, as a Game Genie would) */
 	bool yiBeeps;         /* YI-18: the countdown's beeps */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */

@@ -327,6 +327,22 @@ static void* work(void* arg) {
 	return NULL;
 }
 
+/* RETRODS_SYNC=1 (the tests' exact frames, as logo.c and mapcap.c): the
+ * game's thread waits for the art it has just asked for, so a page comes
+ * at the same tick every run. glyphs: the sheet; else the panels. */
+static void sync_wait(bool glyphs) {
+	static int sync = -1;
+	if (sync < 0) sync = getenv("RETRODS_SYNC") && atoi(getenv("RETRODS_SYNC"));
+	if (!sync || !workerOn) return;
+	for (;;) {
+		pthread_mutex_lock(&lock);
+		bool done = glyphs ? doneGlyphs || glyphsFailed : !panelsBusy;
+		pthread_mutex_unlock(&lock);
+		if (done) return;
+		SDL_Delay(2);
+	}
+}
+
 static void start_worker(void) {
 	if (workerOn) return;
 	stopping = cancel = false;
@@ -379,6 +395,7 @@ void yi_open(const char* rom) {
 		wantGlyphs = true;
 		pthread_cond_signal(&cond);
 		pthread_mutex_unlock(&lock);
+		sync_wait(true);
 	}
 	view = (YiView) { .chalk = true, .world = 0, .card = -1, .hand = -1, .tab = -1 };
 	fprintf(stderr, "second screen: drawn by RetroDS (Yoshi's Island's pages)%s\n", yi ? "" : ", the art being made");
@@ -481,6 +498,7 @@ void yi_before_frame(uint32_t keys) {
 	wantFile = st.file, wantFirst = st.world, wantKey = wantedKey, wantPanels = panelsBusy = true;
 	pthread_cond_signal(&cond);
 	pthread_mutex_unlock(&lock);
+	sync_wait(false);
 }
 
 bool yi_map_cover_on(void) {
@@ -1076,10 +1094,7 @@ static void draw_kid(int s) {
 	int g = game_screen();
 	SDL_Rect img = ui_image_rect(g, picH ? picW : YI_FW, picH ? picH : YI_FH, cfg->scale);
 	float k = picH > 0 ? img.h / (float) picH : 1, kx = picW > 0 ? img.w / (float) picW : k;
-	float pt = ui_screen_ppi(s), pb = ui_screen_ppi(g), gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
-#ifdef __ANDROID__
-	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
-#endif
+	float pt = ui_screen_ppi(s), pb = ui_screen_ppi(g), gap = ui_screen_gap_mm();
 	float ratio = pt > 0 && pb > 0 ? pt / pb : 1, gapPx = pt > 0 ? gap / 25.4f * pt : 0;
 	int w = (int) lroundf(p->w * kx * ratio), h = (int) lroundf(p->h * k * ratio);
 	int ty = pageH + (int) lroundf(gapPx + img.y * ratio + kidY * k * ratio);
@@ -1148,7 +1163,7 @@ void draw_yi(int s) {
 		}
 	}
 	/* YI-22: Tap!, on half of each second */
-	if (!pageLevel && hits.tap[2] > 0 && yi && (SDL_GetTicks() / 500) % 2 == 0) {
+	if (!pageLevel && hits.tap[2] > 0 && yi && (ui_clock_ms() / 500) % 2 == 0) {
 		int tw = 0, th = 0;
 		yi_tap_word(yi, NULL, &tw, &th);
 		for (int i = 0; i < nViews; ++i) {

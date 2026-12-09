@@ -5,6 +5,8 @@
  * table ends with an empty entry, which never matches. */
 static const KnownDump knownDumps[] = {
 	{ "777AAC2F", 0x777aac2f, true, false, "Legend of Zelda, The - A Link to the Past (USA)" },
+	{ "A27F1C7A", 0xa27f1c7a, false, false, "Final Fantasy III (USA)" },
+	{ "C0FA0464", 0xc0fa0464, false, false, "Final Fantasy III (USA) (Rev 1)" },
 	{ "B19ED489", 0xb19ed489, true, false, "Super Mario World (USA)" },
 	{ "D63ED5F8", 0xd63ed5f8, true, false, "Super Metroid (Japan, USA) (En,Ja)" },
 	{ "CF98DDAA", 0xcf98ddaa, false, false, "Super Mario World 2 - Yoshi's Island (USA, Asia) (Rev 1)" },

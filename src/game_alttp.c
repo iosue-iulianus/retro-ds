@@ -67,10 +67,9 @@ void draw_alt_title(int s) {
 	float k = picH > 0 ? img.h / (float) picH : 1;
 	/* in millimetres across the two screens: each one's pixels per inch
 	 * (the same when not known), the gap between them (screen_gap_mm) */
-	float pt = 0, pb = 0, gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
+	float pt = 0, pb = 0, gap = ui_screen_gap_mm();
 #ifdef __ANDROID__
 	pt = android_display_ppi(screens[s].view), pb = android_display_ppi(screens[g].view);
-	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
 #endif
 	float ratio = pt > 0 && pb > 0 ? pt / pb : 1, kt = k * ratio; /* top screen pixels to a game pixel */
 	float gapPx = pt > 0 ? gap / 25.4f * pt : 0; /* the gap, in the top screen's pixels */
@@ -261,7 +260,7 @@ static void alt_compress_tick(void) {
 		else free(altPack.z);
 		altPack.z = NULL;
 	}
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	if (!alt || (double) (now - lastT) / SDL_GetPerformanceFrequency() < 0.5) return;
 	lastT = now;
 	if (!altPack.ground) altPack.ground = malloc((size_t) ALTTP_PIECE * ALTTP_PIECE * 2);
@@ -343,6 +342,21 @@ static void alt_save_seen(void) {
 /* ALTTP-2 in save states: the file's seen record (section "ALTP": the
  * file, 4 bytes, then the record as its own file has it). Loading one adds
  * what it had seen to that file's record; nothing seen is taken away. */
+typedef struct { int32_t page, zoomI, floor, floorLink; float itemsUp, z, vx, vy; uint8_t user; } AltView;
+void alt_view_block(Blob* b) {
+	if (!alt) return;
+	AltView v = { altPage, altZoomI, altFloor, altFloorLink, altItemsUp, altZ, altVX, altVY, altUser };
+	blob_section(b, "VWAL", &v, sizeof(v));
+}
+void alt_view_restore(const uint8_t* d, uint32_t n) {
+	AltView v;
+	if (!alt || n != sizeof(v)) return;
+	memcpy(&v, d, sizeof(v));
+	altPage = v.page, altZoomI = v.zoomI, altFloor = v.floor, altFloorLink = v.floorLink;
+	altItemsUp = v.itemsUp, altZ = v.z, altVX = v.vx, altVY = v.vy, altUser = v.user;
+	altVelX = altVelY = 0, altHaveView = true;
+}
+
 void alt_state_block(Blob* b) {
 	if (!alt || !altFile) return;
 	size_t n = 0;
@@ -627,7 +641,7 @@ void alt_tick(void) {
 	if (alttp_in_menu(alt) || alttp_game_over(alt)) altShown = false;
 	else if (alttp_ready(alt)) altShown = true;
 	/* the seen record, now and then while playing */
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	if (!altSavedT) altSavedT = now;
 	if ((double) (now - altSavedT) / SDL_GetPerformanceFrequency() > 60) altSavedT = now, alt_save_start();
 	/* ALTTP-5: the dungeon map, under the items (it blinks as the game's) */
@@ -678,7 +692,7 @@ void alt_tick(void) {
 
 /* Once a drawn frame: the view moves on (a glide back to Link, a fling) */
 void alt_step(void) {
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	float dt = altStepT ? (float) ((double) (now - altStepT) / SDL_GetPerformanceFrequency()) : 0;
 	altStepT = now;
 	dt = SDL_min(dt, 0.1f);
@@ -792,7 +806,7 @@ static void alt_piece_collect(int v) {
 			ui_update_texture(*t, altWOut, n * 4);
 			++mapWork.uploads;
 			if (shownAny) e->flip = !e->flip;
-			e->ver = altWVer, e->madeT = SDL_GetPerformanceCounter();
+			e->ver = altWVer, e->madeT = ui_clock();
 		}
 		altWState = 0;
 	}
@@ -807,7 +821,7 @@ static SDL_Texture* const* alt_piece_tex(int v, int world, int piece, int level,
 	if (e) e->shown = altFrame;
 	SDL_Texture* const* shown = e ? (e->flip ? e->texB : e->tex) : NULL;
 	bool have = shown && shown[v];
-	*want = !have || (e->ver != ver && (double) (SDL_GetPerformanceCounter() - e->madeT) / SDL_GetPerformanceFrequency() >= ALT_REMAKE);
+	*want = !have || (e->ver != ver && (double) (ui_clock() - e->madeT) / SDL_GetPerformanceFrequency() >= ALT_REMAKE);
 	return have ? shown : NULL;
 }
 
@@ -822,7 +836,7 @@ static void alt_piece_ask(int world, int piece, int level, uint32_t ver) {
 			SDL_CondSignal(altWCond);
 			/* (made again no sooner than ALT_REMAKE from now) */
 			AltPiece* e = alt_cache_find(world, piece, level);
-			if (e) e->madeT = SDL_GetPerformanceCounter();
+			if (e) e->madeT = ui_clock();
 		}
 	}
 	SDL_UnlockMutex(altWLock);
@@ -1036,7 +1050,7 @@ void draw_alt(int s) {
 	 * second), whatever the display's rate */
 	SDL_Rect slideImg = ui_image_rect(s, ALTTP_W, ALTTP_H, cfg->mapScale);
 	float slideK = slideImg.h > 0 ? slideImg.h / (float) ALTTP_H : 1, dist = SDL_max(1.f, (float) screens[s].rect.h - slideImg.y);
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	double dt = altSlideT ? (double) (now - altSlideT) / SDL_GetPerformanceFrequency() : 0;
 	altSlideT = now;
 	float to = altPage == 0 ? 1.f : 0.f, step = (float) (SDL_min(dt, 0.1) * 8 * slideK * 60.0988 / dist);
@@ -1281,7 +1295,7 @@ int alt_touch(const Pointer* p) {
 			altPinch = false;
 			altDrag = true, altDragMoved = true, altTapOk = false;
 			altDownX = p->x, altDownY = p->y, altDownVX = altVX, altDownVY = altVY;
-			altPrevX = (float) p->x, altPrevY = (float) p->y, altPrevT = SDL_GetPerformanceCounter();
+			altPrevX = (float) p->x, altPrevY = (float) p->y, altPrevT = ui_clock();
 			altVelX = altVelY = 0;
 			return 1;
 		}
@@ -1299,7 +1313,7 @@ int alt_touch(const Pointer* p) {
 		return 1;
 	}
 	if (p->screen == game_screen() && !(altDrag && p->kind != 1)) return 0;
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	if (p->kind == 1) {
 		altFocus = false; /* (a finger on the map: it's the finger's now) */
 		altDrag = altShown;

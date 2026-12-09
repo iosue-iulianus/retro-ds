@@ -28,6 +28,12 @@ SIDE_DEF   += -DRETRODS_SIDE_CODES='"$(SIDE_CODES)"'
 endif
 endif
 OPTFLAGS   ?= -O2 -g
+# LOCAL=1: a local build's extras (RETRODS_LOCAL_BUILD: HOME + SELECT saves a
+# bug report); scripts/build-local.sh's APK has them, CI's builds never
+LOCAL      ?=
+ifneq ($(LOCAL),)
+SIDE_DEF   += -DRETRODS_LOCAL_BUILD
+endif
 
 override CFLAGS := $(OPTFLAGS) -std=gnu11 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \
               -DRETRODS_VERSION='"$(VERSION)"' $(SIDE_DEF) -I$(SDL_PREFIX)/include/SDL2 -D_REENTRANT
@@ -39,7 +45,7 @@ LDFLAGS    += -Wl,-rpath,$(abspath $(SDL_PREFIX)/lib)
 endif
 LIBS       := -lSDL2 -lz -ldl -lpthread -lm
 
-CORE_SRC   := src/emu.c src/system.c src/disc.c src/sotn.c src/patch.c src/mapcap.c src/profiles.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c
+CORE_SRC   := src/emu.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/mapcap.c src/profiles.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c
 # RetroAchievements: rcheevos (MIT), vendored in third_party/rcheevos
 RC_DIR     := third_party/rcheevos
 RC_SRC     := $(wildcard $(RC_DIR)/src/*.c $(RC_DIR)/src/rapi/*.c $(RC_DIR)/src/rcheevos/*.c) $(RC_DIR)/src/rhash/md5.c
@@ -55,7 +61,7 @@ CHDR_OBJ   := $(OUT)/libchdr.o
 CHDR_FLAGS := -fvisibility=hidden -DWANT_RAW_DATA_SECTOR=1 -DWANT_SUBCODE=1 -DVERIFY_BLOCK_CRC=1 -DCHDR_SYSTEM_ZLIB \
               -DZSTDLIB_VISIBLE= -DZSTDERRORLIB_VISIBLE=
 
-APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/game.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/update.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c $(CORE_SRC)
+APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/game.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/game_ff6.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/update.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c $(CORE_SRC)
 
 all: $(OUT)/retrods
 
@@ -80,16 +86,33 @@ tools: build/host/retrods-harness
 
 # The harness (tools/retrods-harness.c): two copies of the core driven by a
 # script, for finding a game's addresses and timing captures. Needs libpng.
-build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
+build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
 	@mkdir -p build/host
-	$(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lz -ldl -lpthread -lm
+	$(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lz -ldl -lpthread -lm
+
+# The harness with the address and undefined-behaviour sanitizers (the
+# soak runs: check_games.py's ff6soak uses it when it's built)
+tools-asan: build/host/retrods-harness-asan
+build/host/retrods-harness-asan: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
+	@mkdir -p build/host
+	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lz -ldl -lpthread -lm
+
+# The app with the address and undefined-behaviour sanitizers, in
+# build/asan (the suite's soak cases run it when it's built: regress.py)
+app-asan:
+	$(MAKE) OUT=build/asan OPTFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+
+# The app as a local build (LOCAL=1), in build/local (the suite's cases
+# with "app": "local" run it)
+app-local:
+	$(MAKE) OUT=build/local LOCAL=1
 
 m0: build/host/retrods-harness
 
 clean:
 	rm -rf build
 
-.PHONY: all tools m0 clean
+.PHONY: all tools tools-asan app-asan app-local m0 clean
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is
 # only the stand-in fallback face for the font part

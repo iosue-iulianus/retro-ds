@@ -91,11 +91,13 @@ static uint64_t osdUntil, osdSince;
 
 typedef struct {
 	long tick;
+	long ran; /* the tick it ran at (the UNTILs before it make that later) */
 	uint32_t btns;
 	char action[160];
 } ScriptLine;
 static ScriptLine* script;
 static int scriptLen, scriptPos;
+static bool scriptSystemText; /* a SYSTEM_TEXT line has run */
 static uint32_t scriptBtns;
 static long scriptTapUp = -1;
 static float tapX, tapY;
@@ -104,6 +106,7 @@ static float tapX, tapY;
 static float swipe[4];
 static int swipeStep = -1;
 static char pendingShot[160];
+static char pendingShotPng[160]; /* SHOT:file.png: both screens stacked, taken by the play loop (ui_script_shot_png) */
 static char pendingLoad[160]; /* LOAD:file in an input script (regression tests) */
 
 /* text typed on a keyboard (desktop: the SteamGridDB search; Android has
@@ -111,6 +114,19 @@ static char pendingLoad[160]; /* LOAD:file in an input script (regression tests)
 static bool textOn;
 static char textBuf[256];
 static int textDone; /* 1 Enter, -1 Escape */
+
+/* UNTIL:ADDR=VAL,ADDR=VAL...[,max=N] holds the script (the buttons as they
+ * are) until the game's memory has those bytes (addresses as the CPU sees
+ * them, hex; up to N ticks, 3000 if not given), then goes on, every later
+ * line's tick that much later: a fresh boot's "press START until the game
+ * is playing" without counting frames. With press=BUTTONS[,every=N] those
+ * buttons are pressed for 4 ticks of every N (40) while it waits. PEEK:ADDR,N writes N bytes to the
+ * log. Both read through the play session's reader (ui_script_reader). */
+static bool (*scriptRead)(uint32_t addr, uint8_t* out, int n);
+static long scriptShift;      /* ticks the UNTILs so far have taken */
+static long untilSince = -1;  /* the tick the UNTIL being waited on began */
+static uint32_t (*scriptHash)(void);
+void ui_script_reader(bool (*fn)(uint32_t addr, uint8_t* out, int n), uint32_t (*hash)(void)) { scriptRead = fn, scriptHash = hash; }
 
 static void script_joy(const char* a);
 static void script_virtual_pad(void);
@@ -145,7 +161,7 @@ void ui_load_script(const char* path) {
 		s->tick = t;
 		s->btns = 0;
 		s->action[0] = 0;
-		if (!strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
+		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strcmp(what, "HASH") || !strcmp(what, "SYSTEM_TEXT") || !strcmp(what, "RA_NOTE") || !strcmp(what, "REPORT") || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
 		    !strncmp(what, "JOY", 3)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
@@ -156,24 +172,57 @@ void ui_load_script(const char* path) {
 	script_virtual_pad();
 }
 
-/* RETRODS_DRAW_SHOTS_ONLY (tools/regress.py): nothing needs drawing this
- * frame, as an input script runs with no screenshot due and no touch,
- * swipe, load or joystick line within 30 ticks (the quick bar's layout and
- * hit areas are worked out as it's drawn). The game, map and HUD
- * pictures are still made every frame; only the screens aren't put
- * together. */
+/* RETRODS_DRAW_SHOTS_ONLY (tools/look.py, tools/regress.py): nothing needs
+ * drawing this frame, as an input script runs. The second screens' slides
+ * and glides advance as they're drawn, so what a picture shows depends on
+ * the frames drawn before it: drawn are the 120 ticks leading into each
+ * screenshot, and from 30 ticks before each button, touch or load line to
+ * 90 after it. The long waits between (a boot's UNTIL) aren't. The game,
+ * map and HUD pictures are still made every frame; only the screens aren't
+ * put together. */
 bool ui_scripted(void) { return scriptLen > 0; }
+bool ui_script_text_here(void) { return scriptLen > 0 && !scriptSystemText; }
 
 bool ui_script_quiet(void) {
 	static int on = -1;
 	if (on < 0) on = getenv("RETRODS_DRAW_SHOTS_ONLY") != NULL;
-	if (!on || !scriptLen || pendingShot[0] || swipeStep >= 0 || scriptTapUp >= 0) return false;
+	if (!on || !scriptLen || pendingShot[0] || pendingShotPng[0] || swipeStep >= 0 || scriptTapUp >= 0) return false;
 	for (int i = 0; i < scriptLen; ++i) {
-		if (!script[i].action[0] || !strncmp(script[i].action, "SHOT:", 5) || !strcmp(script[i].action, "QUIT")) continue;
-		long d = script[i].tick - (long) ticks;
-		if (d > -30 && d < 30) return false;
+		const char* a = script[i].action;
+		if (!strcmp(a, "QUIT") || !strcmp(a, "HASH") || !strcmp(a, "REPORT") || !strncmp(a, "PEEK:", 5) || !strncmp(a, "UNTIL:", 6)) continue;
+		/* (a line already run: when it ran; one to come: when it's due
+		 * now, and while an UNTIL waits nothing after it is due yet) */
+		if (i >= scriptPos && untilSince >= 0) continue;
+		long d = (i < scriptPos ? script[i].ran : script[i].tick + scriptShift) - (long) ticks;
+		if (!strncmp(a, "SHOT:", 5)) {
+			if (d >= 0 && d <= 120) return false;
+		} else if (d > -90 && d < 30) {
+			return false;
+		}
 	}
 	return true;
+}
+
+static bool scriptReport;
+bool ui_script_report(void) {
+	bool r = scriptReport;
+	scriptReport = false;
+	return r;
+}
+
+static bool scriptRaNote;
+bool ui_script_ra_note(void) {
+	bool r = scriptRaNote;
+	scriptRaNote = false;
+	return r;
+}
+
+const char* ui_script_shot_png(void) {
+	static char path[160];
+	if (!pendingShotPng[0]) return NULL;
+	snprintf(path, sizeof(path), "%s", pendingShotPng);
+	pendingShotPng[0] = 0;
+	return path;
 }
 
 const char* ui_script_load(void) {
@@ -190,6 +239,19 @@ static float pinch[4];  /* a script's PINCH: x, y, the spans from and to */
 static int pinchStep = -1;
 static void queue_pointer(int kind, int view, float px, float py, bool normalized);
 
+/* A script's touches on a screen by name (TAP:top:x,y, SWIPE:bottom:...,
+ * PINCH:top:..., fractions of that screen; PTR:kind,screen,x,y[,span] in
+ * its pixels: a recorded touch, tools/replay.py): straight into the pointer
+ * queue, so the same script runs in one window (the desktop, screens
+ * stacked) and on two displays (Android). top is screens[0]. */
+static int script_screen(const char** a) {
+	if (!strncmp(*a, "top:", 4)) return *a += 4, 0;
+	if (!strncmp(*a, "bottom:", 7)) return *a += 7, 1;
+	return -1;
+}
+static void queue_screen_pointer(int kind, int screen, float fx, float fy, float span);
+static int tapScreen = -1, swipeScreen = -1, pinchScreen = -1;
+
 static void push_finger(Uint32 type, float x, float y) {
 	SDL_Event ev;
 	memset(&ev, 0, sizeof(ev));
@@ -202,25 +264,116 @@ static void push_finger(Uint32 type, float x, float y) {
 	SDL_PushEvent(&ev);
 }
 
+/* an UNTIL line's conditions: 1 met, 0 not yet, -1 can't be read */
+static int until_met(const char* a, long* max, uint32_t* press, long* every) {
+	char buf[160];
+	snprintf(buf, sizeof(buf), "%s", a);
+	int met = 1;
+	char* save = NULL;
+	for (char* t = strtok_r(buf, ",", &save); t; t = strtok_r(NULL, ",", &save)) {
+		unsigned addr = 0, val = 0;
+		if (!strncmp(t, "max=", 4)) {
+			*max = atol(t + 4);
+		} else if (!strncmp(t, "press=", 6)) {
+			*press = parse_btns(t + 6);
+		} else if (!strncmp(t, "every=", 6)) {
+			*every = SDL_max(8, atol(t + 6));
+		} else if (sscanf(t, "%x=%x", &addr, &val) == 2) {
+			uint8_t b = 0;
+			if (!scriptRead || !scriptRead(addr, &b, 1)) return -1;
+			if (b != (uint8_t) val) met = 0;
+		}
+	}
+	return met;
+}
+
 static void run_script(void) {
-	while (scriptPos < scriptLen && script[scriptPos].tick <= (long) ticks) {
-		ScriptLine* s = &script[scriptPos++];
-		if (!strncmp(s->action, "TAP:", 4)) {
-			sscanf(s->action + 4, "%f,%f", &tapX, &tapY);
-			push_finger(SDL_FINGERDOWN, tapX, tapY);
+	while (scriptPos < scriptLen && script[scriptPos].tick + scriptShift <= (long) ticks) {
+		ScriptLine* s = &script[scriptPos];
+		if (!strncmp(s->action, "UNTIL:", 6)) {
+			long max = 3000, every = 40;
+			uint32_t press = 0;
+			int met = until_met(s->action + 6, &max, &press, &every);
+			if (untilSince < 0) untilSince = (long) ticks;
+			long waited = (long) ticks - untilSince;
+			if (met == 0 && waited < max) {
+				++scriptShift; /* (this line again next tick, the rest a tick later) */
+				/* press=: those buttons for 4 ticks of every `every` meanwhile */
+				if (press) scriptBtns = waited % every >= every - 4 ? press : 0;
+				break;
+			}
+			if (press) scriptBtns = 0;
+			if (met == 1) fprintf(stderr, "script: %s after %ld ticks\n", s->action, waited);
+			else fprintf(stderr, "script: %s NOT MET after %ld ticks%s\n", s->action, waited, met < 0 ? " (no game to read)" : "");
+			untilSince = -1;
+			s->ran = (long) ticks;
+			++scriptPos;
+			continue;
+		}
+		s->ran = (long) ticks;
+		++scriptPos;
+		if (!strcmp(s->action, "SYSTEM_TEXT")) {
+			scriptSystemText = true; /* (from here a note is typed in the system's own text box, as without a script: a Duo run types into it with adb) */
+		} else if (!strcmp(s->action, "RA_NOTE")) {
+			scriptRaNote = true; /* (a RetroAchievements notice, to see where it's drawn: the play loop raises it) */
+		} else if (!strcmp(s->action, "REPORT")) {
+			scriptReport = true; /* (a bug report of the last seconds, no note: the play loop makes it) */
+		} else if (!strcmp(s->action, "HASH")) {
+			/* (the game's picture as a number: a replay's end, tools/replay.py) */
+			fprintf(stderr, "script: picture hash %08x (tick %ld)\n", scriptHash ? scriptHash() : 0, (long) ticks);
+		} else if (!strncmp(s->action, "PEEK:", 5)) {
+			unsigned addr = 0;
+			int n = 1;
+			uint8_t b[32];
+			sscanf(s->action + 5, "%x,%d", &addr, &n);
+			n = SDL_clamp(n, 1, 32);
+			if (scriptRead && scriptRead(addr, b, n)) {
+				fprintf(stderr, "script: peek %06X:", addr);
+				for (int i = 0; i < n; ++i) fprintf(stderr, " %02X", b[i]);
+				fputc('\n', stderr);
+			} else {
+				fprintf(stderr, "script: peek %06X: no game to read\n", addr);
+			}
+		} else if (!strncmp(s->action, "TAP:", 4)) {
+			const char* a = s->action + 4;
+			tapScreen = script_screen(&a);
+			sscanf(a, "%f,%f", &tapX, &tapY);
+			if (tapScreen >= 0) queue_screen_pointer(1, tapScreen, tapX, tapY, 0);
+			else push_finger(SDL_FINGERDOWN, tapX, tapY);
 			scriptTapUp = (long) ticks + 2;
 		} else if (!strncmp(s->action, "SWIPE:", 6)) {
-			if (sscanf(s->action + 6, "%f,%f,%f,%f", &swipe[0], &swipe[1], &swipe[2], &swipe[3]) == 4) {
-				push_finger(SDL_FINGERDOWN, swipe[0], swipe[1]);
+			const char* a = s->action + 6;
+			int sc = script_screen(&a);
+			if (sscanf(a, "%f,%f,%f,%f", &swipe[0], &swipe[1], &swipe[2], &swipe[3]) == 4) {
+				swipeScreen = sc;
+				if (sc >= 0) queue_screen_pointer(1, sc, swipe[0], swipe[1], 0);
+				else push_finger(SDL_FINGERDOWN, swipe[0], swipe[1]);
 				swipeStep = 0;
 			}
 		} else if (!strncmp(s->action, "PINCH:", 6)) {
-			if (sscanf(s->action + 6, "%f,%f,%f,%f", &pinch[0], &pinch[1], &pinch[2], &pinch[3]) == 4) {
+			const char* a = s->action + 6;
+			int sc = script_screen(&a);
+			if (sscanf(a, "%f,%f,%f,%f", &pinch[0], &pinch[1], &pinch[2], &pinch[3]) == 4) {
+				pinchScreen = sc;
 				pinchStep = 0;
-				queue_pointer(1, 0, pinch[0], pinch[1], true); /* (the first finger) */
+				/* (the first finger) */
+				if (sc >= 0) queue_screen_pointer(1, sc, pinch[0], pinch[1], 0);
+				else queue_pointer(1, 0, pinch[0], pinch[1], true);
+			}
+		} else if (!strncmp(s->action, "PTR:", 4)) {
+			int kind = 0, sc = 0, x = 0, y = 0;
+			float span = 0;
+			if (sscanf(s->action + 4, "%d,%d,%d,%d,%f", &kind, &sc, &x, &y, &span) >= 4 && sc >= 0 && sc < nScreens && (kind < 4 || pinchOn)) {
+				Pointer p = { kind, sc, x, y, span };
+				int next = (pqTail + 1) % PQ;
+				if (next != pqHead) pq[pqTail] = p, pqTail = next;
 			}
 		} else if (!strncmp(s->action, "SHOT:", 5)) {
-			snprintf(pendingShot, sizeof(pendingShot), "%s", s->action + 5);
+			/* .png: both screens' pictures stacked, as Take Screenshot's (on
+			 * Android each display's own: a window's .bmp has only one) */
+			size_t n = strlen(s->action);
+			if (n > 9 && !strcmp(s->action + n - 4, ".png")) snprintf(pendingShotPng, sizeof(pendingShotPng), "%s", s->action + 5);
+			else snprintf(pendingShot, sizeof(pendingShot), "%s", s->action + 5);
 		} else if (!strncmp(s->action, "LOAD:", 5)) {
 			snprintf(pendingLoad, sizeof(pendingLoad), "%s", s->action + 5);
 		} else if (!strncmp(s->action, "TEXT:", 5)) {
@@ -241,7 +394,8 @@ static void run_script(void) {
 		float t = ++swipeStep / 4.0f;
 		if (t > 1) t = 1;
 		float x = swipe[0] + (swipe[2] - swipe[0]) * t, y = swipe[1] + (swipe[3] - swipe[1]) * t;
-		push_finger(swipeStep <= 4 ? SDL_FINGERMOTION : SDL_FINGERUP, x, y);
+		if (swipeScreen >= 0) queue_screen_pointer(swipeStep <= 4 ? 3 : 2, swipeScreen, x, y, 0);
+		else push_finger(swipeStep <= 4 ? SDL_FINGERMOTION : SDL_FINGERUP, x, y);
 		if (swipeStep > 4) swipeStep = -1;
 	}
 	if (pinchStep >= 0) {
@@ -250,16 +404,20 @@ static void run_script(void) {
 		int st = ++pinchStep;
 		if (st <= 8) {
 			pinchSpan = pinch[2] + (pinch[3] - pinch[2]) * st / 8.0f;
-			queue_pointer(4, 0, pinch[0], pinch[1], true);
+			if (pinchScreen >= 0) queue_screen_pointer(4, pinchScreen, pinch[0], pinch[1], pinchSpan);
+			else queue_pointer(4, 0, pinch[0], pinch[1], true);
 		} else if (st == 9) {
-			queue_pointer(5, 0, pinch[0], pinch[1], true);
+			if (pinchScreen >= 0) queue_screen_pointer(5, pinchScreen, pinch[0], pinch[1], 0);
+			else queue_pointer(5, 0, pinch[0], pinch[1], true);
 		} else {
-			queue_pointer(2, 0, pinch[0], pinch[1], true);
+			if (pinchScreen >= 0) queue_screen_pointer(2, pinchScreen, pinch[0], pinch[1], 0);
+			else queue_pointer(2, 0, pinch[0], pinch[1], true);
 			pinchStep = -1;
 		}
 	}
 	if (scriptTapUp >= 0 && (long) ticks >= scriptTapUp) {
-		push_finger(SDL_FINGERUP, tapX, tapY);
+		if (tapScreen >= 0) queue_screen_pointer(2, tapScreen, tapX, tapY, 0);
+		else push_finger(SDL_FINGERUP, tapX, tapY);
 		scriptTapUp = -1;
 	}
 }
@@ -631,19 +789,25 @@ bool ui_screens_differ(void) {
  * top and bottom screens' resolutions (either way round) and diagonals in
  * inches, for their pixels per inch, which what Android reports doesn't
  * always match. Two with the same resolutions (the Retroid Pocket Duo and
- * Duo Lite): the one nearer what the system reports, else the first. */
+ * Duo Lite): the one nearer what the system reports, else the first.
+ * And the gap between the two screens' pictures in mm, where someone has
+ * measured it (0: not known): the Retroid Pocket Duo's 25 (the owner, Nov
+ * 22, 2026; the Duo Lite taken as the same), the AYN Thor's 20 (two
+ * players with calipers, 20 and 20.4 at its second hinge stop, Dec 9, 2026). */
 static const struct {
 	const char* name;
 	int tw, th; float tin;
 	int bw, bh; float bin;
+	int gapMm;
+	const char* brief; /* its name in a few letters, for the Gap between screens setting's "Automatic (Duo: 25 mm)" */
 } knownDevices[] = {
-	{ "AYN Thor", 1920, 1080, 6.0f, 1240, 1080, 3.92f },
-	{ "Retroid Pocket Duo", 1920, 1080, 5.5f, 1280, 960, 4.5f },
-	{ "Retroid Pocket Duo Lite", 1920, 1080, 5.5f, 1280, 960, 4.2f },
-	{ "AYANEO Pocket DS", 1920, 1080, 7.0f, 1024, 768, 5.0f },
-	{ "Anbernic RG DDS", 1200, 720, 4.7f, 960, 720, 4.0f },
-	{ "Anbernic RG DS Plus", 1024, 768, 4.3f, 1024, 768, 4.3f },
-	{ "Anbernic RG DS", 640, 480, 4.0f, 640, 480, 4.0f },
+	{ "AYN Thor", 1920, 1080, 6.0f, 1240, 1080, 3.92f, 20, "Thor" },
+	{ "Retroid Pocket Duo", 1920, 1080, 5.5f, 1280, 960, 4.5f, 25, "Duo" },
+	{ "Retroid Pocket Duo Lite", 1920, 1080, 5.5f, 1280, 960, 4.2f, 25, "Duo Lite" },
+	{ "AYANEO Pocket DS", 1920, 1080, 7.0f, 1024, 768, 5.0f, 0, NULL },
+	{ "Anbernic RG DDS", 1200, 720, 4.7f, 960, 720, 4.0f, 0, NULL },
+	{ "Anbernic RG DS Plus", 1024, 768, 4.3f, 1024, 768, 4.3f, 0, NULL },
+	{ "Anbernic RG DS", 640, 480, 4.0f, 640, 480, 4.0f, 0, NULL },
 };
 
 static bool same_res(int w, int h, int kw, int kh) {
@@ -666,29 +830,60 @@ static float reported_ppi(int screen) {
 	return ppi >= 80 && ppi <= 1000 ? ppi : 0; /* (anything else is a made-up value) */
 }
 
+/* the known device these two screens are (by their resolutions), or -1 */
+static int known_device(void) {
+	if (nScreens != 2) return -1;
+	const SDL_Rect* t = &screens[0].rect;
+	const SDL_Rect* b = &screens[1].rect;
+	int pick = -1;
+	float best = 1e9f, rb = reported_ppi(1);
+	for (int i = 0; i < (int) SDL_arraysize(knownDevices); ++i) {
+		if (!same_res(t->w, t->h, knownDevices[i].tw, knownDevices[i].th) || !same_res(b->w, b->h, knownDevices[i].bw, knownDevices[i].bh)) continue;
+		float bp = hypotf(knownDevices[i].bw, knownDevices[i].bh) / knownDevices[i].bin;
+		float d = rb > 0 ? fabsf(bp - rb) : (pick < 0 ? 0 : 1e9f);
+		if (d < best) best = d, pick = i;
+	}
+	static int logged = -1;
+	if (pick >= 0 && logged != pick) {
+		logged = pick;
+		if (knownDevices[pick].gapMm) fprintf(stderr, "screens: known device, %s (the gap between its screens: %d mm)\n", knownDevices[pick].name, knownDevices[pick].gapMm);
+		else fprintf(stderr, "screens: known device, %s\n", knownDevices[pick].name);
+	}
+	return pick;
+}
+
 float ui_screen_ppi(int screen) {
 	if (screen < 0 || screen >= nScreens) return 0;
 	float top = 0, bottom = 0;
 	if (cfg->screenPpi[0] && sscanf(cfg->screenPpi, "%f,%f", &top, &bottom) == 2 && top > 0 && bottom > 0) return screen ? bottom : top;
-	if (nScreens == 2) {
-		const SDL_Rect* t = &screens[0].rect;
-		const SDL_Rect* b = &screens[1].rect;
-		int pick = -1;
-		float best = 1e9f, rb = reported_ppi(1);
-		for (int i = 0; i < (int) SDL_arraysize(knownDevices); ++i) {
-			if (!same_res(t->w, t->h, knownDevices[i].tw, knownDevices[i].th) || !same_res(b->w, b->h, knownDevices[i].bw, knownDevices[i].bh)) continue;
-			float bp = hypotf(knownDevices[i].bw, knownDevices[i].bh) / knownDevices[i].bin;
-			float d = rb > 0 ? fabsf(bp - rb) : (pick < 0 ? 0 : 1e9f);
-			if (d < best) best = d, pick = i;
-		}
-		if (pick >= 0) {
-			static int logged = -1;
-			if (logged != pick) logged = pick, fprintf(stderr, "screens: known device, %s\n", knownDevices[pick].name);
-			return screen ? hypotf(knownDevices[pick].bw, knownDevices[pick].bh) / knownDevices[pick].bin
-			              : hypotf(knownDevices[pick].tw, knownDevices[pick].th) / knownDevices[pick].tin;
-		}
+	int pick = known_device();
+	if (pick >= 0) {
+		return screen ? hypotf(knownDevices[pick].bw, knownDevices[pick].bh) / knownDevices[pick].bin
+		              : hypotf(knownDevices[pick].tw, knownDevices[pick].th) / knownDevices[pick].tin;
 	}
 	return reported_ppi(screen);
+}
+
+bool ui_known_gap(const char** device, int* mm) {
+	int pick = known_device();
+	if (pick >= 0 && knownDevices[pick].gapMm > 0) {
+		*device = knownDevices[pick].brief, *mm = knownDevices[pick].gapMm;
+		return true;
+	}
+#ifdef __ANDROID__
+	if (android_screen_gap_mm() > 0) { /* (by the model's name, where the screens' sizes didn't tell: the Duo) */
+		*device = "Duo", *mm = android_screen_gap_mm();
+		return true;
+	}
+#endif
+	return false;
+}
+
+float ui_screen_gap_mm(void) {
+	if (cfg->screenGapMm >= 0) return (float) cfg->screenGapMm; /* (the player's: Gap between screens) */
+	const char* device;
+	int mm;
+	return ui_known_gap(&device, &mm) ? (float) mm : 0;
 }
 
 /* Each screen's pictures fill it, centred (GBA DS's screen shapes and
@@ -709,9 +904,18 @@ static void layout_screens_inner(void);
  * The AYN Thor: the 6" top (2.9 inches tall, against 2.2 on its almost
  * square bottom screen), the map and items below. Two screens of a shape:
  * the first (top or left), as before. */
+bool uiGameFirst; /* the game being played wants the first (top) screen (its profile's gameFirst) */
+
 static void layout_screens(void) {
 	layout_screens_inner();
 	if (nScreens < 2 || cfg->swapChosen) return;
+	if (uiGameFirst) {
+		/* (Final Fantasy VI: the game above, its battle windows and menu
+		 * below, as the DS's Chrono Trigger did; FF6-6) */
+		if (cfg->swap) fprintf(stderr, "screens: the game on the first screen, as this game wants\n");
+		cfg->swap = false;
+		return;
+	}
 	double off[2], tall[2];
 	for (int i = 0; i < 2; ++i) {
 		const SDL_Rect* r = &screens[i].rect;
@@ -816,6 +1020,24 @@ static void sway_span(void) {
 	if (system(cmd) != 0) fprintf(stderr, "note: swaymsg global fullscreen failed\n");
 }
 
+/* The clock animations and timed things run on: SDL's, or, in the tests'
+ * exact mode (RETRODS_SYNC=1), one that goes on exactly a game frame each
+ * tick, so a slide, a glide or a blink is at the same place at the same
+ * tick on every run, however fast the machine runs it. */
+static bool clock_sync(void) {
+	static int sync = -1;
+	if (sync < 0) sync = getenv("RETRODS_SYNC") && atoi(getenv("RETRODS_SYNC"));
+	return sync;
+}
+Uint64 ui_clock(void) {
+	if (!clock_sync()) return SDL_GetPerformanceCounter();
+	return (Uint64) ((double) ticks * (double) SDL_GetPerformanceFrequency() / 60.0988);
+}
+Uint32 ui_clock_ms(void) {
+	if (!clock_sync()) return SDL_GetTicks();
+	return (Uint32) ((double) ticks * 1000.0 / 60.0988);
+}
+
 void ui_tick(void) {
 	++ticks;
 	if (ticks == 2 || ticks == 30 || ticks == 120) sway_span();
@@ -913,6 +1135,18 @@ static void queue_pointer(int kind, int view, float px, float py, bool normalize
 	}
 	if (p.kind == 1) lastTouchScreen = p.screen;
 #endif
+	int next = (pqTail + 1) % PQ;
+	if (next != pqHead) {
+		pq[pqTail] = p;
+		pqTail = next;
+	}
+}
+
+static void queue_screen_pointer(int kind, int screen, float fx, float fy, float span) {
+	if (screen < 0 || screen >= nScreens || (kind >= 4 && !pinchOn)) return;
+	const SDL_Rect* r = &screens[screen].rect;
+	Pointer p = { kind, screen, SDL_clamp((int) (fx * r->w), 0, r->w - 1), SDL_clamp((int) (fy * r->h), 0, r->h - 1), span * r->w };
+	if (debug) fprintf(stderr, "pointer kind %d screen %d at %d,%d (script)\n", p.kind, p.screen, p.x, p.y);
 	int next = (pqTail + 1) % PQ;
 	if (next != pqHead) {
 		pq[pqTail] = p;
@@ -3425,7 +3659,7 @@ void ui_key(int screen, SDL_Rect r, int radius, int state) {
 		/* a soft glow round the selected one, slowly breathing (amber: asking first) */
 		int g = SDL_clamp(r.h / 4, 8, 40);
 		SDL_Texture* const* gt = key_glow(r.w, r.h, rad, g, state == KEY_WARN ? UI_WARN : ui_accent_color(AC_SEL_RING));
-		float t = (float) (SDL_GetTicks() % 2400) / 2400.f;
+		float t = (float) (ui_clock_ms() % 2400) / 2400.f;
 		float pulse = 0.55f + 0.45f * (0.5f + 0.5f * sinf(t * 6.2831853f));
 		SDL_Rect gr = { r.x - g, r.y - g, r.w + g * 2, r.h + g * 2 };
 		if (gt) ui_image_alpha(screen, gt, gr.w, gr.h, "stretch", &gr, (Uint8) (255 * pulse));

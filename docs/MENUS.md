@@ -23,7 +23,7 @@ Its pages are tabs along the top, switched with L1 / R1 or a tap:
 | **Look** | Shader, Pattern strength, Overlays, Overlay style, Overlay colors and logo (a screen of its own) |
 | **Controls** | Left stick as D-pad; what each button gives the game (Right, Bottom, Top and Left buttons, L1, R1, L2, R2, the four D-pad directions); Turbo speed |
 | **Fast forward** | Rewind, Rewind length, Fast forward |
-| **System** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Save on quit, Auto-load |
+| **System** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Save on quit, Auto-load, and last a button, **Submit a bug report**: the ten seconds before the menu opened and a note, saved in RetroDS's bug-reports folder (it replays on the PC: `docs/TESTING.md`) |
 
 The rows are the `ROW(page, key)` list in `game_run_inner`. A page shows
 eight rows and scrolls past that (the D-pad, or a finger dragged). A row
@@ -72,7 +72,7 @@ Cancel (B; deletes it) and Save (A or START). Screenshots and clips go to
 `Pictures/RetroDS` on Android.
 
 Close game is there when the game was started from the game list (not
-from a frontend). Patches and Submit a bug report aren't on the menu.
+from a frontend). Patches isn't on the menu; Submit a bug report is the last row of its System page.
 
 ### This game or all games
 
@@ -107,10 +107,10 @@ and Back; each tile opens a page of rows (`setPages`):
 |---|---|
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
 | **App Appearance** | Light/dark mode, Color, Menu hint, Pause menu, Game names (list view), SteamGridDB art, SteamGridDB key, Top screen art, Game list art tiles, Game logo position, Game logo size, Game logo bounce, RetroDS logo, RetroDS logo size, Save-state picture |
-| **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens, Match display rate |
+| **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
-| **System** | Language, Updates, then on Android Folders, RetroAchievements and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Reset settings to defaults and Delete per-game settings |
+| **System** | Language, Updates, then on Android Folders, RetroAchievements and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
 The SteamGridDB rows after the key are greyed out while SteamGridDB art is
 off; each but the key can also be set for one game on the art picker's

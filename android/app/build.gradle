@@ -13,6 +13,8 @@ def need = { String name ->
 }
 def sdlDir = need("sdlDir")
 def cpuFlags = project.hasProperty("cpuFlags") ? project.property("cpuFlags") : ""
+// -PlocalBuild=1 (scripts/build-local.sh only): a local build's extras
+def localBuild = project.hasProperty("localBuild") && project.property("localBuild") == "1"
 def appVersion = rootProject.file("../VERSION").text.trim()
 def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
 def keystore = System.getenv("RETRODS_KEYSTORE")
@@ -43,7 +45,8 @@ android {
             cmake {
                 arguments "-DANDROID_STL=c++_static",
                         "-DRETRODS_SDL_SRC=${sdlDir}",
-                        "-DRETRODS_VERSION=${appVersion}"
+                        "-DRETRODS_VERSION=${appVersion}",
+                        "-DRETRODS_LOCAL_BUILD=${localBuild ? "ON" : "OFF"}"
             }
         }
     }

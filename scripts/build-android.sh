@@ -87,7 +87,8 @@ cp third_party/libchdr/LICENSE.txt "$LIC/libchdr-LICENSE.txt"
 printf "RetroDS %s is free software under the GNU General Public License, version 3 only (RETRODS-LICENSE.txt).\nIts Super Nintendo emulator is bsnes (c) byuu and contributors, GPLv3 (bsnes-GPLv3.txt), libretro's port with RetroDS's changes:\nhttps://github.com/libretro/bsnes (commit %s; the changes in RetroDS's scripts/cores/)\nIts PlayStation emulator is SwanStation (c) Connor McLaughlin and contributors, GPLv3 (swanstation-GPLv3.txt; what it includes: swanstation-third-party.txt):\nhttps://github.com/libretro/swanstation (commit %s)\nSDL2 (c) Sam Lantinga, zlib licence: https://github.com/libsdl-org/SDL (%s)\nIts text is set in Barlow (c) The Barlow Project Authors, SIL Open Font License 1.1 (Barlow-OFL.txt).\nRetroAchievements support: rcheevos (c) RetroAchievements, MIT (rcheevos-LICENSE.txt), %s.\nWebP images: libwebp (c) Google Inc., BSD 3-clause (libwebp-COPYING.txt, libwebp-PATENTS.txt), v1.6.0.\n.chd discs: libchdr (c) Romain Tisserand, BSD 3-clause (libchdr-LICENSE.txt), v0.3.0, with the LZMA SDK (public domain) and zstd (c) Meta Platforms, BSD.\nRetroDS source: https://github.com/iosue-iulianus/retro-ds\nBased on GBA DS by kyannon (GPLv3): https://github.com/kyannon/gba-ds\n" \
 	"$VERSION" "$(git -C "$CORES/bsnes" rev-parse --short HEAD)" "$(git -C "$SW" rev-parse --short HEAD)" "$SDL_BRANCH" "$(tail -1 third_party/rcheevos/VERSION)" > "$LIC/README.txt"
 
-gradle -p android --no-daemon assembleRelease -PsdlDir="$DEPS/SDL2" -PcpuFlags="$CPU_FLAGS"
+# (RETRODS_LOCAL_BUILD=1: scripts/build-local.sh's, never CI's)
+gradle -p android --no-daemon assembleRelease -PsdlDir="$DEPS/SDL2" -PcpuFlags="$CPU_FLAGS" -PlocalBuild="${RETRODS_LOCAL_BUILD:-0}"
 
 mkdir -p dist
 APK="dist/retrods-v$VERSION-android.apk"

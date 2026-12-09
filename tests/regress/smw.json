@@ -1,0 +1,317 @@
+{
+ "game": "smw",
+ "by_hand": {
+  "SMW-14": "a two-player game isn't designed for: nothing to check but that one player's pages show (every case here is one player)"
+ },
+ "cases": [
+  {
+   "id": "smw-fresh-boot",
+   "fresh_boot": true,
+   "rules": [
+    "SMW-13",
+    "SMW-1",
+    "SMW-2",
+    "SMW-3"
+   ],
+   "expect": "From power-on with no save: at the title the top screen shows the logo (SUPER MARIO WORLD on black); A through the file and player menus and the intro's message to the overworld: the collection page (tabs YOSHI'S HOUSE, the star and 0 OF 96, MARIO and his lives; WORLD 1's panel with Mario alone on it: no level entered yet).",
+   "script": [
+    "5 UNTIL:7E0100=07,max=3000",
+    "+120 SHOT:title",
+    "+1 UNTIL:7E0100=0E,press=A,every=60,max=9000",
+    "+1 PEEK:7E0100,1",
+    "+120 SHOT:overworld"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on the overworld",
+     "match": "script: peek 7E0100: 0E"
+    }
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "smw-collection-all-exits",
+   "rules": [
+    "SMW-2",
+    "SMW-4",
+    "SMW-5",
+    "SMW-6",
+    "SMW-7"
+   ],
+   "expect": "A finished game on Yoshi's Island: the tabs (YOSHI'S HOUSE, the star with 96 OF 96 and the four switches, MARIO x 5), WORLD 1's panel with its levels as the overworld's tiles along their paths, a star under each exit found, Mario on his level; the arrow down at the bottom right: more worlds below.",
+   "state": "harness-all-exits-overworld",
+   "script": [
+    "90 SHOT:page"
+   ]
+  },
+  {
+   "id": "smw-collection-forest",
+   "rules": [
+    "SMW-5",
+    "SMW-7",
+    "SMW-4"
+   ],
+   "expect": "The same game in the Forest of Illusion: the page scrolled to WORLD 5's panel, its levels with stars and the keys of the secret exits found, arrows up and down.",
+   "state": "harness-all-exits-forest-overworld",
+   "script": [
+    "90 SHOT:page"
+   ]
+  },
+  {
+   "id": "smw-level-page",
+   "rules": [
+    "SMW-8",
+    "SMW-10",
+    "SMW-16",
+    "SMW-17",
+    "SMW-21"
+   ],
+   "expect": "In Yoshi's Island 2 at the midway gate with five Dragon Coins: the tabs (the level's name, the totals, MARIO), the five coins lit in their panel, the progress strip with Mario past the midway gate, the goal posts and the star at its end, the status row (the run meter's arrows, 0 in the reserve box's place, TIME, the coins, the score). The game screen has no status bar (hidden by default). Holding Y and RIGHT fills the run meter's arrows as Mario runs.",
+   "state": "harness-yi2-midway-five-coins",
+   "script": [
+    "90 SHOT:page",
+    "91 Y+RIGHT",
+    "150 SHOT:running",
+    "151 -"
+   ],
+   "checks": [
+    {
+     "type": "differs",
+     "what": "the run meter fills",
+     "a": {
+      "shot": "page",
+      "screen": "top",
+      "rect": [
+       0,
+       760,
+       800,
+       1000
+      ]
+     },
+     "b": {
+      "shot": "running",
+      "screen": "top",
+      "rect": [
+       0,
+       760,
+       800,
+       1000
+      ]
+     },
+     "frac": 0.0005
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written to the game (SMW-15)",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "smw-item-falls",
+   "rules": [
+    "SMW-11",
+    "SMW-21"
+   ],
+   "expect": "With a mushroom in reserve (in the level page's box), Select drops it: it falls out of the box down the top screen, across the gap and on into the game screen from its top, where the game's own item carries on (the sheet, every 3 ticks); the box is empty after.",
+   "state": "harness-yi2-reserve-mushroom",
+   "script": [
+    "90 SHOT:before",
+    "91 SELECT",
+    "95 -",
+    "96 SHEET:fall,180,3",
+    "240 SHOT:after"
+   ],
+   "golden": [
+    "before",
+    "after"
+   ],
+   "checks": [
+    {
+     "type": "differs",
+     "what": "the box emptied",
+     "a": {
+      "shot": "before",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "after",
+      "screen": "top"
+     },
+     "frac": 0.0003
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written to the game (SMW-15)",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "smw-status-bar-shown",
+   "rules": [
+    "SMW-21",
+    "SMW-12",
+    "SMW-20"
+   ],
+   "expect": "With Game screen status bar set to Show, the game screen has its own status bar and reserve box, as the game draws them; the level page stays.",
+   "state": "harness-yi2-reserve-mushroom",
+   "settings": {
+    "smw_hide_status": 0
+   },
+   "script": [
+    "90 SHOT:shown"
+   ]
+  },
+  {
+   "id": "smw-look-settings",
+   "rules": [
+    "SMW-20"
+   ],
+   "expect": "Backdrop Black and panels Cream: the collection page on black, its panels cream inside.",
+   "state": "harness-all-exits-overworld",
+   "settings": {
+    "smw_backdrop": "black",
+    "smw_panels": "cream"
+   },
+   "script": [
+    "90 SHOT:page"
+   ]
+  },
+  {
+   "id": "smw-castle-door",
+   "rules": [
+    "SMW-10",
+    "SMW-16"
+   ],
+   "expect": "In #5 Roy's Castle: the progress strip ends at the boss's red door, not a goal tape; no Dragon Coins panel's coins lit.",
+   "state": "harness-roy-castle-start",
+   "script": [
+    "90 SHOT:page"
+   ]
+  },
+  {
+   "id": "smw-check-levels",
+   "rules": [
+    "SMW-3"
+   ],
+   "check": "smwlevels",
+   "expect": "The levels with an exit to record, their order, names and secret exits as tools/smw_records.py reads them from the ROM."
+  },
+  {
+   "id": "smw-check-rows",
+   "rules": [
+    "SMW-2",
+    "SMW-3",
+    "SMW-4"
+   ],
+   "check": "smwrows",
+   "expect": "The collection page's levels for six states as smw_records.py lists them from the same memory."
+  },
+  {
+   "id": "smw-check-pattern",
+   "rules": [
+    "SMW-20"
+   ],
+   "check": "smwpattern",
+   "expect": "With the Pattern backdrop the page's edges pixel for pixel as the game's own overworld border."
+  },
+  {
+   "id": "smw-check-status",
+   "rules": [
+    "SMW-8",
+    "SMW-17"
+   ],
+   "check": "smwstatus",
+   "expect": "The level page's numbers as the game's memory has them."
+  },
+  {
+   "id": "smw-check-strip",
+   "rules": [
+    "SMW-10"
+   ],
+   "check": "smwstrip",
+   "expect": "The progress strip's room, length, midway gate and goal tape as the ROM's."
+  },
+  {
+   "id": "smw-check-bar",
+   "rules": [
+    "SMW-8"
+   ],
+   "check": "smwbar",
+   "expect": "The level page's status pixel for pixel as the game's own status bar on the same frame."
+  },
+  {
+   "id": "smw-check-ends",
+   "rules": [
+    "SMW-10",
+    "SMW-16"
+   ],
+   "check": "smwends",
+   "expect": "What ends a room without a tape: doors, the boss door, a keyhole, as the ROM's."
+  },
+  {
+   "id": "smw-check-paths",
+   "rules": [
+    "SMW-5"
+   ],
+   "check": "smwpaths",
+   "expect": "The worlds' paths table against the ROM's own exits walk."
+  },
+  {
+   "id": "smw-soak",
+   "rules": [
+    "SMW-15",
+    "SMW-1"
+   ],
+   "slow": true,
+   "expect": "2500 ticks of seeded random taps, swipes and pad presses in a level, under the sanitizers: no crash, no sanitizer report, and nothing written to the game.",
+   "state": "harness-yi2-reserve-mushroom",
+   "soak": {
+    "ticks": 2500,
+    "seed": 3
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing written to the game (SMW-15)",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "smw-sea-finished-game",
+   "rules": [
+    "SMW-20"
+   ],
+   "expect": "A finished game's overworld, in the autumn colours, with Sea as the backdrop: round the panels the game's own sea as the game shows it there, teal with its salmon waves, repeated (it was black: the sea search only took blue).",
+   "state": "harness-all-exits-overworld",
+   "settings": {
+    "smw_backdrop": "sea"
+   },
+   "script": [
+    "90 SHOT:sea"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "the backdrop left of the panel isn't black",
+     "shot": "sea",
+     "screen": "top",
+     "rect": [
+      0,
+      150,
+      400,
+      900
+     ],
+     "color": "000000",
+     "frac": 0.5
+    }
+   ]
+  },
+  {"id": "smw-ra-notice", "rules": [], "state": "harness-file1-overworld", "script": ["60 RA_NOTE", "90 SHOT:notice"], "golden": [],
+   "expect": "A RetroAchievements notice in Super Mario World slides in on the second screen, as before (only Final Fantasy VI puts it on the game screen).",
+   "checks": [{"type": "log", "what": "the notice is drawn on the second screen", "match": "script: RA_NOTE: on screen 0 \\(the game's screen is 1\\)|script: RA_NOTE: on screen 1 \\(the game's screen is 0\\)"}]}
+]
+}

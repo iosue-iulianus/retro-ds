@@ -60,6 +60,26 @@ static int injectFrames;   /* frames left of a button RetroDS presses for the ga
 static uint32_t injectKey;
 static int injectGap;      /* frames before the next press */
 static bool startHeld;
+typedef struct {
+	float z, ax, ay, pageX;
+	int32_t zoomI, userRoomX, userRoomY, phase, phaseFrames, page, injectFrames, injectGap;
+	uint32_t injectKey;
+	uint8_t viewSet, user, startHeld;
+} SotView;
+void sot_view_block(Blob* b) {
+	if (!sot) return;
+	SotView v = { z, ax, ay, pageX, zoomI, userRoomX, userRoomY, phase, phaseFrames, page, injectFrames, injectGap, injectKey, viewSet, user, startHeld };
+	blob_section(b, "VWSO", &v, sizeof(v));
+}
+void sot_view_restore(const uint8_t* d, uint32_t n) {
+	SotView v;
+	if (!sot || n != sizeof(v)) return;
+	memcpy(&v, d, sizeof(v));
+	z = v.z, ax = v.ax, ay = v.ay, pageX = v.pageX, zoomI = v.zoomI, userRoomX = v.userRoomX, userRoomY = v.userRoomY;
+	phase = v.phase, phaseFrames = v.phaseFrames, page = v.page, injectFrames = v.injectFrames, injectGap = v.injectGap, injectKey = v.injectKey;
+	viewSet = v.viewSet, user = v.user, startHeld = v.startHeld;
+	focus = false;
+}
 /* the game's menu widened (SOTN-7) */
 static uint32_t* widePx;
 static int wideW, wideH;
@@ -361,7 +381,7 @@ static float level_z(int i) {
 /* each drawn frame: the zoom glides to its level, a tap's place to the
  * middle, a fling slows, an untouched view goes home */
 static void sot_step(void) {
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	float dt = stepT ? (float) ((double) (now - stepT) / SDL_GetPerformanceFrequency()) : 0;
 	stepT = now;
 	dt = SDL_min(dt, 0.1f);
@@ -501,7 +521,7 @@ int sot_touch(const Pointer* p) {
 			pinch = false;
 			drag = true, dragMoved = true, tapOk = false;
 			downX = p->x, downY = p->y, downAX = ax, downAY = ay;
-			prevX = (float) p->x, prevY = (float) p->y, prevT = SDL_GetPerformanceCounter();
+			prevX = (float) p->x, prevY = (float) p->y, prevT = ui_clock();
 			velX = velY = 0;
 			return 1;
 		}
@@ -519,7 +539,7 @@ int sot_touch(const Pointer* p) {
 		return 1;
 	}
 	if (p->screen != s && !(drag && p->kind != 1)) return 0;
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	if (p->kind == 1) {
 		focus = false;
 		drag = true, dragMoved = false, tapOk = true;
@@ -665,7 +685,7 @@ void draw_sot(int s) {
 	sot_step();
 	/* the pages slide to where they're going (or follow the finger) */
 	static Uint64 t0;
-	Uint64 now = SDL_GetPerformanceCounter();
+	Uint64 now = ui_clock();
 	float dt = t0 ? (float) ((double) (now - t0) / SDL_GetPerformanceFrequency()) : 0;
 	t0 = now;
 	if (!pageDrag) {

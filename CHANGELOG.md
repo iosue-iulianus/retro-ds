@@ -6,6 +6,22 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **AYN Thor: the gap between its screens is known** (20 mm, measured by two
+  players), so what crosses from one screen to the other lines up there
+  without setting it by hand. Gap between screens on Automatic now says
+  which device's gap it uses: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)".
+- **Submit a bug report is back.** In a game: the last row of the menu's
+  System page. It keeps the ten seconds before you opened the menu, asks
+  for a note, and saves the report in RetroDS's bug-reports folder. On the
+  game list: Settings > System, for a problem with the app itself (the
+  log, your settings and a picture of the screens, with your note).
+  On Android the note is typed in the system's own text box, so your
+  keyboard's voice typing works for it.
+- **Bug reports hold more.** A game's report now also keeps every touch on
+  either screen, the buttons as you pressed them, the settings in use and
+  which page the second screen was on, so what happened can be played back
+  exactly on a computer. PlayStation games can make them too (the last ten
+  to twenty seconds; Super Nintendo games the last ten).
 - **PlayStation discs as `.chd` and `.pbp`** as well as `.cue` with its
   `.bin` tracks (#40): they're listed, played, get their second screen,
   logo and RetroAchievements as the `.cue` does. A `.pbp` holding several
@@ -16,9 +32,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   and the state file itself isn't changed.
 - **The right copy of a game.** RetroDS now knows the clean ROMs of the
   Super Nintendo games it has a second screen for (Super Metroid, A Link to
-  the Past, Super Mario World and Yoshi's Island 1.0 and Rev
-  1), so the game list says when a copy of one of them is modified or
-  patched and its second screen may not work.
+  the Past, Super Mario World, Yoshi's Island 1.0 and Rev 1, Final Fantasy
+  III 1.0 and Rev 1), so the game list says when a copy of one of them is
+  modified or patched and its second screen may not work.
 
 ## v1.2.0 (December 7, 2026)
 

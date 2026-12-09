@@ -1,0 +1,12 @@
+diff --git a/src/ff6.c b/src/ff6.c
+index a3f3c9d..a2b4e4f 100644
+--- a/src/ff6.c
++++ b/src/ff6.c
+@@ -1226,7 +1226,6 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
+ 				/* an item picked up to be moved (the pad's A on it: a second A on
+ 				 * it uses it, on another swaps the two): the game's second hand
+ 				 * stays on it, 3 pixels to the right of where the cursor's would be */
+-				if (lm == FF6_MENU_ITEM && m->itemHeld && i == m->itemHeldAt && i != v->listCursor) hand(out, rom, b.tx * 8 + 3, (b.ty + 1) * 8 - 4);
+ 				if (esper) break;
+ 			}
+ 		}

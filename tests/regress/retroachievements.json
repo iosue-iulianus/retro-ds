@@ -1,0 +1,9 @@
+{
+ "game": "smw",
+ "cases": [
+  {"id": "ra-hash", "rules": [], "check": "rahash", "needs": ["smw", "sm", "alttp", "sotn"], "expect": "Each game's RetroAchievements hash as worked out independently (the ROM's MD5; the disc's boot program's)."},
+  {"id": "ra-map", "rules": [], "check": "ramap", "needs": ["smw", "sotn"], "expect": "Memory as achievements address it against the game's own (SMW's work RAM and save RAM; SotN's RAM and scratchpad)."},
+  {"id": "ra-unlock", "rules": [], "check": "raunlock", "needs": ["smw", "sotn"], "expect": "rcheevos' client on an offline server with RetroDS's check sets: each achievement unlocks the frame after its memory changes, none before."},
+  {"id": "ra-set", "rules": [], "check": "raset", "needs": ["smw", "sm", "alttp", "sotn"], "expect": "The real sets, offline: every official achievement loaded, none disabled, the expected unlocks between the test states."}
+ ]
+}

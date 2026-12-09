@@ -72,9 +72,17 @@ bool ui_render_reset(void);
 /* ui.c's own textures let go, to be made again (after a wake) */
 void ui_textures_reset(void);
 void ui_layout(void);
+/* the game being played wants the first (top) screen, until the player
+ * chooses (the profile's gameFirst; ui_layout applies it) */
+extern bool uiGameFirst;
 /* Call once per loop iteration: sway fixups, script ticks. */
 void ui_tick(void);
 uint64_t ui_ticks(void);
+/* The clock for animations and timed things (as SDL_GetPerformanceCounter
+ * and SDL_GetTicks): SDL's, or with RETRODS_SYNC=1 (tests) exactly a game
+ * frame a tick. Not for measuring how long work took. */
+Uint64 ui_clock(void);
+Uint32 ui_clock_ms(void);
 
 /* The two screens' shapes differ (by more than 2%): screen_match can do
  * something. */
@@ -86,6 +94,13 @@ void ui_layout_pictures(void);
 void ui_stick_dpad(bool on);
 /* The pixels per inch of each screen, if known (0 if not). */
 float ui_screen_ppi(int screen);
+/* The gap between the two screens' pictures, mm, for what crosses from one
+ * to the other: the player's setting (screen_gap_mm), else the known
+ * device's (the Duo's 25, the Thor's 20), else 0. */
+float ui_screen_gap_mm(void);
+/* The device's own gap, where known, and its name in a few letters ("Duo",
+ * "Thor"): what the setting's Automatic stands for. False: not known. */
+bool ui_known_gap(const char** device, int* mm);
 int ui_touch_screen(void); /* index into screens[] */
 /* Whether the touch screen follows the last screen touched (Android; on by
  * default). The game list turns it off: a tap on its other screen moved the list there. */
@@ -106,6 +121,17 @@ void ui_read_buttons(void);
 
 /* Input script for automated testing (see config_usage). */
 void ui_load_script(const char* path);
+/* a script's REPORT line ran: a bug report is wanted now (once) */
+bool ui_script_report(void);
+/* a test script's RA_NOTE line has run (once): the play loop shows a RetroAchievements notice */
+bool ui_script_ra_note(void);
+/* a script's SHOT:file.png due now (NULL: none): the play loop takes it
+ * with ui_screenshot_stacked once the screens are drawn */
+const char* ui_script_shot_png(void);
+/* how a script's UNTIL and PEEK lines read the game's memory (a play
+ * session's; NULL: none): n bytes at a CPU address, false if it can't;
+ * and a HASH line the game's picture as a number */
+void ui_script_reader(bool (*fn)(uint32_t addr, uint8_t* out, int n), uint32_t (*hash)(void));
 /* Text typed on a keyboard (desktop; Android uses a dialog): on clears it
  * to initial and starts SDL's text input, the keys no longer acting as
  * buttons; typed is what's there so far; done is 1 after Enter, -1 after
@@ -130,6 +156,10 @@ void ui_sync_view(int view, int every); /* every: refreshes a frame (2 at 120 Hz
 bool ui_script_quiet(void);
 /* an input script is running (tests: frame-exact, so nothing may run frames on its own) */
 bool ui_scripted(void);
+/* a script is running and its notes are typed in RetroDS's own boxes (its
+ * TEXT: lines and buttons reach those): until a SYSTEM_TEXT line, after
+ * which the system's text box is used as without a script */
+bool ui_script_text_here(void);
 /* The refresh rate (Hz) of the display a view is on; 0 if unknown. */
 double ui_display_hz(int view);
 

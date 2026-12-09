@@ -118,7 +118,7 @@ void game_paths(const Config* cfg, const char* rom, GamePaths* o) {
 	/* Saves kept in a folder of their own (save_dir; Android's Settings >
 	 * Folders), and none there yet: the one next to the ROM, where they
 	 * were kept before, in either form, is copied over (and left there) */
-	if (!file_exists(o->sav) && cfg->saveDir[0] && strcmp(saveDir, romDir)) {
+	if (!file_exists(o->sav) && cfg->saveDir[0] && strcmp(saveDir, romDir) && !cfg->testRun) {
 		char beside[1100];
 		snprintf(beside, sizeof(beside), "%s/%s.%s", romDir, o->base, ext);
 		if (!file_exists(beside)) snprintf(beside, sizeof(beside), "%s/%s.%s", romDir, o->base, strcmp(ext, "srm") ? "srm" : "sav");

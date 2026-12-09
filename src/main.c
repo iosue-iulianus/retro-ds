@@ -142,6 +142,33 @@ int main(int argc, char** argv) {
 		config_usage(argv[0]);
 		return 1;
 	}
+	{
+		/* A test run asked for from outside (scripts/duo-run.sh, over adb):
+		 * a file .testrun in the app's folder holding command-line
+		 * arguments, one a line (folders of the run's own for states and
+		 * saves, an input script, the game), read once and deleted: this
+		 * start only. */
+		char tr[1100];
+		snprintf(tr, sizeof(tr), "%s/.testrun", exeDir);
+		FILE* tf = fopen(tr, "r");
+		if (tf) {
+			static char lines[40][700];
+			char* av[42];
+			int n = 1;
+			av[0] = argv[0];
+			while (n < 41 && fgets(lines[n - 1], sizeof(lines[0]), tf)) {
+				char* l = lines[n - 1];
+				l[strcspn(l, "\r\n")] = 0;
+				if (l[0] && l[0] != '#') av[n] = l, ++n;
+			}
+			fclose(tf);
+			unlink(tr);
+			av[n] = NULL;
+			fprintf(stderr, "test run: %d argument(s) from .testrun (this start only)\n", n - 1);
+			cfg.testRun = true;
+			if (!config_parse_args(&cfg, n, av)) fprintf(stderr, "test run: an argument wasn't understood\n");
+		}
+	}
 	/* RetroDS's data folder (states/, cheats/, overlays/, logos/...): the
 	 * app's folder, or data_dir, moved there when that changes (paths.c) */
 	char dataDir[480];

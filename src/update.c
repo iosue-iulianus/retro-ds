@@ -110,6 +110,22 @@ static int compare_versions(const char* a, const char* b) {
 	return 0;
 }
 
+/* Is a release newer than the version running? By the numbers alone when
+ * the running one has a -suffix (1.2.0-ff6, a test build made from 1.2.0
+ * with more in it): it is never older than the release it was made from,
+ * so it isn't offered that release (the Duo's test build was, each time
+ * the game list opened). A release with higher numbers is offered. */
+static bool release_newer(const char* release, const char* mine) {
+	if (!strchr(mine, '-')) return compare_versions(release, mine) > 0;
+	int x[5], y[5];
+	parse_version(release, x);
+	parse_version(mine, y);
+	for (int i = 0; i < 4; ++i) {
+		if (x[i] != y[i]) return x[i] > y[i];
+	}
+	return false;
+}
+
 /* ------------------------------------------------------------ JSON, just enough */
 
 static const char* skip_ws(const char* p) {
@@ -335,7 +351,8 @@ static int check_thread(void* ud) {
 	SDL_LockMutex(U.lock);
 	U.info.lastCheck = (long) time(NULL);
 	const char* ver = tag[0] == 'v' ? tag + 1 : tag;
-	bool newer = compare_versions(ver, RETRODS_VERSION) > 0 && hasAsset && !(draft && *draft == 't') && !(pre && *pre == 't');
+	bool newerVer = release_newer(ver, RETRODS_VERSION);
+	bool newer = newerVer && hasAsset && !(draft && *draft == 't') && !(pre && *pre == 't');
 	if (newer) {
 		U.info.state = UPD_AVAILABLE;
 		snprintf(U.info.version, sizeof(U.info.version), "%s", ver);
@@ -356,7 +373,8 @@ static int check_thread(void* ud) {
 	U.busy = false;
 	save_state_file();
 	SDL_UnlockMutex(U.lock);
-	fprintf(stderr, "update: latest release %s (this is %s)%s%s\n", tag, RETRODS_VERSION, newer ? ": newer, " : "",
+	fprintf(stderr, "update: latest release %s (this is %s)%s%s\n", tag, RETRODS_VERSION,
+	        newer ? ": newer, " : newerVer ? ": newer, but nothing here to install it from" : strchr(RETRODS_VERSION, '-') ? ": not newer than this test build" : "",
 	        newer ? asset.name : "");
 	free(notes);
 	return 0;
