@@ -152,7 +152,9 @@ app's data. On the desktop, the update path is tried against
   display 0, the game activity's; the bottom one (1280x960) is display 2,
   the `Presentation`'s. The gap between the pictures is 25 mm
   (`android_screen_gap_mm`, used by Gap between screens' Automatic). Both
-  run at 120 Hz; the second screen's map can judder there (parked).
+  run at 120 Hz; the second screen's map can judder there (#21, open).
+  The sizes are measured: RetroDS's own log on the owner's Duo (Nov 26,
+  2026) and Retroid's specs (1080p and 960p, both AMOLED at 120 Hz).
   Screenshots of each display: `adb exec-out screencap -d ID -p` with the
   ids from `dumpsys SurfaceFlinger --display-id`.
 - **AYN Thor**: two displays, the top 1920x1080 and the bottom 1080x1240;
