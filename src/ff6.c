@@ -1022,6 +1022,13 @@ void ff6_list_row_name(const Ff6Rom* rom, const Ff6BattleView* v, int i, char ou
 void ff6_action_name(const Ff6Rom* rom, const Ff6Battle* m, char name[14]) {
 	/* (Magic and Item: the spell or item chosen, $7A85) */
 	int cmd = m->actionCmd >= 0 ? m->actionCmd : m->cmd[m->cursor & 3], a = m->attack;
+	if (m->control && m->cmd[m->cursor & 3] >= 0) {
+		/* (a monster Relm controls: its attack she chose, not "Control") */
+		char an[16];
+		attack_name(rom, m->cmd[m->cursor & 3], an);
+		snprintf(name, 14, "%s", an);
+		return;
+	}
 	if ((cmd == 0x02 || cmd == 0x17) && a < 54) list_name(rom, FF6_MENU_MAGIC, false, a, name); /* (Magic, X-Magic) */
 	else if (cmd == 0x19 && a < 27) list_name(rom, FF6_MENU_MAGIC, true, a, name); /* (Summon: the esper) */
 	else if ((cmd == 0x01 || cmd == 0x08 || cmd == 0x09) && a < 0xFF) list_name(rom, FF6_MENU_ITEM, false, a, name); /* (Item, Throw, Tools) */
