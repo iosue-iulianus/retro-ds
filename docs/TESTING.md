@@ -106,7 +106,17 @@ picture is judged against before it's approved). Then one of three kinds:
   `checks`: `log` / `no_log` (a regular expression over the app's log:
   `^write ` is any write to the game), `same` / `differs` (two pictures or
   parts: `{"shot", "screen": "top"|"bottom", "rect"}`), `pixels`,
-  `uniform`. `"soak": {"ticks": 2500, "seed": 7}` adds seeded random taps,
+  `uniform`, and `cover`: what RetroDS draws over a part of the game's
+  picture (Super Metroid's mini-map rectangles, FF6's party list, Yoshi's
+  Island's map cover) lies on the thing it's for and nowhere else. The case
+  runs a second time with `RETRODS_NO_COVERS=1` (nothing drawn over the
+  game); where the two pictures of the game's screen differ is the cover,
+  and it must stay inside `inside` (the game's own things, boxes
+  `[x0, y0, x1, y1]` in the game's pixels) or over black, where the game
+  shows nothing (`"strict": true`: not there either; `allow`: the slack in
+  game pixels, 0.5 for the scaled picture's blended edge). It says how far
+  out the cover reaches on each side, in screen and game pixels, and fails
+  when no cover was up. Every case that shows a cover gets one. `"soak": {"ticks": 2500, "seed": 7}` adds seeded random taps,
   swipes and pad presses, run under the address and undefined-behaviour
   sanitizers (`make app-asan`). `"fresh_boot": true` marks the game's
   power-on case (every game has one); `"sanitize": true` runs a case under
