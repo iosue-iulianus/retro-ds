@@ -194,7 +194,10 @@
     "+4 -",
     "+26 SHOT:screens"
    ],
-   "expect": "The pause menu's Screens page with Gap between screens on Automatic, at the Duo's sizes: its value reads \"Automatic (Duo: 25 mm)\", the device's own gap that Automatic stands for (a Thor's reads \"Automatic (Thor: 20 mm)\").",
+   "golden_mask": [
+    [0, 0, 160, 90]
+   ],
+   "expect": "The pause menu's Screens page with Gap between screens on Automatic, at the Duo's sizes: its value reads \"Automatic (Duo: 25 mm)\", the device's own gap that Automatic stands for (a Thor's reads \"Automatic (Thor: 20 mm)\"). The pause bar's time of day, top left, is left out of the comparison.",
    "checks": [
     {
      "type": "log",
