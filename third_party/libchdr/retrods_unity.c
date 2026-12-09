@@ -3,10 +3,10 @@
  * (WANT_RAW_DATA_SECTOR=1, WANT_SUBCODE=1, VERIFY_BLOCK_CRC=1: without the
  * subcode decoded, the hunk's CRC is checked over bytes nobody wrote),
  * CHDR_SYSTEM_ZLIB and symbols hidden but chd.h's own (the Makefile, the
- * Android CMakeLists.txt). The
+ * Android CMakeLists.txt, which hides those too with --exclude-libs). The
  * SwanStation core carries a libchdr too: the desktop program exports
- * nothing, and on Android the core is opened apart from libmain.so, so
- * neither binds to the other's. */
+ * nothing and libmain.so exports none of it, so neither binds to the
+ * other's. */
 #include "deps/lzma-25.01/src/LzmaDec.c"
 #include "deps/zstd-1.5.7/zstddeclib.c"
 
