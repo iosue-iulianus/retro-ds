@@ -21,6 +21,8 @@ On the **device** (the Duo, by the session over adb, `scripts/duo-run.sh`; the o
 
 - **The second round's build** (Dec 8, 23:49, commit 9ffa2eb), after the owner's checklist: slot 3's state says GOGO and slot 6 goes Terra's eight attacks, Def., EDGAR's four (as on the host: neither of the owner's two doubts there reproduced); a finger held on the Item list's arrow runs to 14/14 and stops; twelve taps took Whelk's speech to the next turn (eight of them while the game waited); the Slot words show with three reels stopped and not with two; the menu's fades in step at five moments; a tap on the party screen opens nothing. The bug report's note in Android's own text box: opened from the pause menu by a script, typed into from the PC over adb, OK pressed: saved "with a note", the note in the report, the report replayed on the PC to the same picture. The keyboard showed its suggestions and its microphone button there; speaking into it is the owner's to try.
 
+- **The owner's picks** (the build of Dec 9, 01:15, commit 60dafee): Down held on the D-pad in the Item list stops on the last item (14/14, the game's scroll at `40`, its row 3) and Up goes back; Cure, All, a tap on a marked name: All yellow, the hand on all four, the game's own hands on all four characters, the spell cast; the SwdTech page with its numbers and the hand on the technique tapped; a notice raised by a script at the top of the game screen. All as the host's pictures.
+
 Every run checked the owner's files before and after (606, none changed); the ten staged battles in slots 0 to 9 are byte for byte as they were.
 
 ## How it's checked
