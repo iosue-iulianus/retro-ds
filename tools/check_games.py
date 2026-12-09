@@ -66,6 +66,11 @@ PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
              check sets (tools/ra/*-check.json): each achievement unlocks
              on the frame after its memory changes, none before; SotN's
              also from the game's room count between two states
+  discs      Symphony of the Night's disc as a .chd and a .pbp (#40; made
+             once into test-data/symphony-of-the-night/formats from the
+             .cue: chdman, tools/make_pbp.py) against the .cue: the same
+             code, boot program, logo and hash as RetroDS reads them
+             (src/disc.c), and SwanStation's picture the same at frame 2400
   raset      the real sets (test-data/retroachievements, fetched Dec 3,
              2026), offline: every official achievement loaded, none
              disabled (each address inside the map), and between the test
@@ -608,6 +613,56 @@ def ra_hash(roms, data, out):
         report("rahash", h == want and (tag != "sotn" or want == SOTN_HASH), "%s: %s, this script %s%s" % (tag, h, want, known))
 
 
+def disc_copies(cue, data):
+    """SotN's .chd and .pbp beside the test data, made from the .cue the
+    first time (the .chd needs chdman: without it, only the .pbp)"""
+    fmt = os.path.join(data, "symphony-of-the-night", "formats")
+    stem = os.path.splitext(os.path.basename(cue))[0]
+    os.makedirs(fmt, exist_ok=True)
+    copies = []
+    chd = os.path.join(fmt, stem + ".chd")
+    if not os.path.exists(chd) and shutil.which("chdman"):
+        subprocess.run(["chdman", "createcd", "-i", cue, "-o", chd], capture_output=True)
+    if os.path.exists(chd):
+        copies.append(chd)
+    else:
+        print("%-9s skip .chd (no chdman to make one)" % "discs")
+    for name, extra in ((stem + ".pbp", []), (stem + " (title image).pbp", ["--title-image"])):
+        pbp = os.path.join(fmt, name)
+        if not os.path.exists(pbp):
+            code, text = tool(os.path.join(REPO, "tools", "make_pbp.py"), cue, pbp, "--id", "SLUS00067", *extra)
+            if code:
+                raise RuntimeError("make_pbp.py: " + text)
+        copies.append(pbp)
+    return copies
+
+
+def discs(roms, data, out):
+    cue = dict(roms).get("sotn")
+    if not cue:
+        print("%-9s skip (no --sotn)" % "discs")
+        return
+    if not os.path.exists(PSX_CORE):
+        report("discs", False, "no PlayStation core at %s" % PSX_CORE)
+        return
+
+    def read(disc, tag):
+        text = harness(disc, out, ["disc", "ra hash", "wait 2400", "shot " + tag], tag, core=PSX_CORE,
+                       env={"RETRODS_BIOS_DIR": BIOS_DIR})
+        lines = [l for l in text.splitlines() if l.startswith(("disc ", "ra hash"))]
+        return lines, png(os.path.join(out, tag + ".png"))
+
+    want, picture = read(cue, "cue")
+    if len(want) != 4 or "(none)" in " ".join(want):
+        report("discs", False, "the .cue itself: %s" % "; ".join(want))
+        return
+    for i, disc in enumerate(disc_copies(cue, data)):
+        got, pic = read(disc, "copy%d" % i)
+        same = got == want and pic.shape == picture.shape and (pic == picture).all()
+        report("discs", same, "%s: %s" % (os.path.basename(disc), "the same as the .cue" if same else
+               "; ".join(g for g, w in zip(got + [""] * 4, want) if g != w) or "a different picture at frame 2400"))
+
+
 def peeks(text, cmd):
     return {int(a, 16): bytes.fromhex(b.split("(")[0]) for a, b in re.findall(cmd + r" ([0-9A-F]+):((?: [0-9A-F]{2})*)", text)}
 
@@ -977,7 +1032,7 @@ CHECKS = {
     "smwlevels": ("smw", smw_levels), "smwrows": ("smw", smw_rows), "smwpattern": ("smw", smw_pattern),
     "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
     "smwends": ("smw", smw_ends), "smwpaths": ("smw", smw_paths),
-    "rahash": ("ra", ra_hash), "ramap": ("smw", ra_map_smw), "raunlock": ("smw", ra_unlock_smw),
+    "rahash": ("ra", ra_hash), "discs": ("ra", discs), "ramap": ("smw", ra_map_smw), "raunlock": ("smw", ra_unlock_smw),
     "raset": ("ra", ra_set),
     "yisave": ("yi", yi_save), "yistate": ("yi", yi_state_check), "yicheats": ("yi", yi_cheats),
     "yiwindow": ("yi", yi_window), "yikey": ("yi", yi_key), "yiwalk": ("yi", yi_walk),
