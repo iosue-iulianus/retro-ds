@@ -56,7 +56,8 @@ static int marchFrames;    /* frames of the march so far (the log's) */
 static uint32_t* marchPx;
 static SDL_Texture* marchTex[2];
 static int marchW, marchH; /* the texture's size: the lines and columns this screen takes */
-#define FF6_MARCH_LIT 120  /* the ground's mean brightness (of 255) at which the logo over it is at full strength */
+#define FF6_MARCH_LIT 120  /* the ground's mean brightness (of 255) at which the logo over it is at its brightest */
+#define FF6_MARCH_LOGO 189 /* the logo's brightest over the ground: the credits' letters' own colour (the march's font palette, $62F6: 22 to 24 of 31) */
 
 void ff6_open(const char* rom, const char* code) {
 	f6 = ff6_is(code);
@@ -326,8 +327,10 @@ static void draw_march(int s) {
 	/* The logo stays where it was, the ground under it (the owner, Dec 9,
 	 * 2026). On black it's at half strength, as when there's nothing live
 	 * to show; over the lit snow that would be grey on grey, so it comes
-	 * up to full with the ground's own brightness (and goes back with it
-	 * as the march fades out): no jump at either end. */
+	 * up with the ground's own brightness (and goes back with it as the
+	 * march fades out), as far as the credits' own letters on the game's
+	 * screen and no brighter (the owner: at full it outshone them): no
+	 * jump at either end. */
 	long sum = 0;
 	int n = 0;
 	for (int i = 0; i < w * h; i += 37, ++n) {
@@ -335,8 +338,7 @@ static void draw_march(int s) {
 		sum += (long) ((c & 0xFF) + (c >> 8 & 0xFF) + (c >> 16 & 0xFF));
 	}
 	int lit = n ? (int) (sum / (3 * n)) : 0; /* (0 to about 150: the snow at full) */
-	int strength = 128 + 127 * SDL_min(lit, FF6_MARCH_LIT) / FF6_MARCH_LIT;
-	draw_logo_over(s, strength);
+	draw_logo_over(s, 128 + (FF6_MARCH_LOGO - 128) * SDL_min(lit, FF6_MARCH_LIT) / FF6_MARCH_LIT);
 }
 
 void draw_ff6(int s) {

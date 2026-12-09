@@ -102,7 +102,7 @@ bool sot_frozen(void);       /* SOTN-6: the game stopped for the menu page */
 bool sot_cover_game(void);   /* SOTN-6: the game screen shows the logo */
 int sot_touch(const Pointer* p); /* SOTN-5: tap and pinch zoom, drag */
 void draw_logo_in(int s, SDL_Rect area); /* the game's logo filling area (game.c) */
-void draw_logo_over(int s, int strength); /* the game's logo in its place, no black behind it, at strength of 255 (game.c) */
+void draw_logo_over(int s, int bright); /* the game's logo in its place, no black behind it, its colours at bright of 255 (game.c) */
 
 /* ---- Super Mario World (game_smw.c; src/smw.c, SMW-1 to 7) */
 extern Smw* mw;
