@@ -9,7 +9,7 @@ Rules are in `final-fantasy-vi.md`. Verdicts: **right** (checked against the gam
 
 Everything here is **host** unless it says device.
 
-On the **device** (the Duo, by the session over adb, `scripts/duo-run.sh`; the owner hasn't tried it yet, `ff6-duo-checklist.md`): the build of Dec 8, 2026 (1.2.0-ff6, commit 38a3f01), pictures of both screens beside the PC's:
+On the **device** (the Duo, by the session over adb, `scripts/duo-run.sh`; the owner's own checklist is kept beside the repository, `../showcase/ff6-audit/ff6-duo-checklist.md`, and was first gone through on Dec 8): the build of Dec 8, 2026 (1.2.0-ff6, commit 38a3f01), pictures of both screens beside the PC's:
 
 - **Whelk's dialogue** (case dialogue): "VICKS: Hold it!" uncovered on the game screen, as on the host; after the talking the party's list is back by itself.
 - **An ordinary turn** (Fight on a Brawler, a picture every 12 ticks from the tap through Terra's attack to Edgar's turn, 31 pictures): the party's list is on the game screen in every one; no blink to the game's own windows.
