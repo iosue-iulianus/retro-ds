@@ -469,8 +469,11 @@ void ff6_party_read(Emu* e, Ff6Party* p) {
 	p->style = emu_read8(e, 0x7E1D4E) & 7;
 	for (int k = 0; k < 7; ++k) p->winPal[k] = emu_read16(e, 0x7E1D57 + 14 * (uint32_t) p->style + 2 * (uint32_t) k);
 	p->fontColour = emu_read16(e, 0x7E1D55);
-	if (emu_read8(e, 0x7E1188) & 0x10) { /* (a countdown timer instead) */
-		int s = emu_read16(e, 0x7E1189) / 60 / 60;
+	if (emu_read8(e, 0x7E1188) & 0x10) {
+		/* (a countdown instead, its minutes and seconds where the hours and
+		 * minutes go: the menu's DrawTime divides the frames left by 60
+		 * twice and shows the quotient and the remainder) */
+		int s = emu_read16(e, 0x7E1189) / 60;
 		p->hours = s / 60, p->minutes = s % 60;
 	} else {
 		p->hours = emu_read8(e, 0x7E021B), p->minutes = emu_read8(e, 0x7E021C);
@@ -799,6 +802,9 @@ void ff6_battle_view(Emu* e, Ff6BattleView* v) {
 	}
 	v->dialogue = emu_read8(e, 0x7E64D5) != 0;
 	v->gauge = emu_read8(e, 0x7E2021) & 1;
+	/* a countdown shown in battle (btlgfx's DrawTimer: its copy of timer 0's
+	 * flags, bit 6; the frames left at $1189) */
+	v->timer = (emu_read8(e, 0x7EECEF) & 0x40) ? emu_read16(e, 0x7E1189) / 60 : -1;
 	v->style = emu_read8(e, 0x7E1D4E) & 7;
 	for (int k = 0; k < 7; ++k) v->winPal[k] = emu_read16(e, 0x7E1D57 + 14 * (uint32_t) v->style + 2 * (uint32_t) k);
 	v->fontColour = emu_read16(e, 0x7E1D55);
@@ -1177,6 +1183,16 @@ int ff6_battle_hit(const Ff6BattleView* v, int x, int y, int* arg) {
 
 static const char kAll[] = { (char) 0x80, (char) 0xA5, (char) 0xA5, 0 }; /* All */
 
+/* FF6-2: the countdown as the game writes it on its enemy window's last
+ * line (minutes with no leading zero, a colon, seconds), five places
+ * ending at tx + 4 */
+static void countdown(uint32_t* out, const Ff6Rom* rom, const Ff6BattleView* v, const Pals* p, int tx, int ty) {
+	if (v->timer < 0) return;
+	number(out, rom, (unsigned) (v->timer / 60), 2, false, tx, ty, p->white);
+	text(out, rom, kColon, tx + 2, ty, p->white);
+	number(out, rom, (unsigned) (v->timer % 60), 2, true, tx + 3, ty, p->white);
+}
+
 void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 	nHands = 0;
 	canvasW = FF6_BATTLE_W, canvasH = FF6_BATTLE_H, winUp = 0, textUp = 0;
@@ -1200,6 +1216,7 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 			ff6_enemy_name(rom, m, v->enemy[i], name);
 			text(out, rom, name, 3 + 19 * (i % 2), 17 + 3 * (i / 2), p.white);
 		}
+		countdown(out, rom, v, &p, 32, 26);
 		return;
 	}
 	/* whose turn it is, top left */
@@ -1249,6 +1266,7 @@ void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out) {
 	}
 	draw_wins(rom, v->style, v->winPal, out);
 	if (v->f[m->slot].here) fighter(out, rom, v, &p, m->slot, 1, 1);
+	countdown(out, rom, v, &p, 32, 4); /* (the top right window's last line, on every page) */
 	if (page == FF6_PAGE_COMMANDS) {
 		/* the commands (ROM D8/CEA0: 7 letters each), a button each, greyed
 		 * ones grey; the game's hand on the one its cursor is on */

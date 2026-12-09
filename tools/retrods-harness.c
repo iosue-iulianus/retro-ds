@@ -773,6 +773,7 @@ static void ra_cmd(Emu* e, const char* romPath, const char* line, const char* su
  * they play */
 static Ff6Play f6play;
 static Ff6Walk f6walk;   /* FF6-5: control and scenes, ticked as the app's */
+static int f6Countdown = -1; /* FF6-2: the countdown last read in the game's enemy window (seconds), for `ff6 page` */
 static bool f6walkShown;
 static Ff6Rom* f6rom;
 static bool f6on;
@@ -1096,6 +1097,18 @@ static int f6_text_check(Emu* e, char why[4][200]) {
 		for (int k = 0; k < 4; ++k) {
 			vram_text(v, 0xF000, 1 + 2 * k, 2, 10, g[ng], sizeof g[0]);
 			trim(g[ng]);
+			/* (FF6-2: a countdown on the window's last line, as the game
+			 * writes it each second: RetroDS's must read the same, a second
+			 * either way) */
+			int mm, ss;
+			char tail;
+			if (k == 3 && sscanf(g[ng], "%d:%2d%c", &mm, &ss, &tail) == 2) {
+				int game = mm * 60 + ss, d = view->timer - game;
+				if (view->timer < 0 || d < -1 || d > 1)
+					bad |= TEXT_ENEMIES, snprintf(why[2], 200, "the game's window has the countdown \"%s\", RetroDS %d:%02d", g[ng], view->timer < 0 ? -1 : view->timer / 60, view->timer < 0 ? 0 : view->timer % 60);
+				f6Countdown = game;
+				continue;
+			}
 			if (g[ng][0]) ++ng;
 		}
 		for (int i = 0; i < view->nEnemies; ++i) {
@@ -1938,7 +1951,7 @@ int main(int argc, char** argv) {
 				ff6_party_draw(from, &party, pic);
 				char path[1200];
 				out_path(path, sizeof path, s2, ".png");
-				printf("ff6 menu %s: %s; style %d;", path, write_png(path, pic, FF6_PIC_W, FF6_PIC_H, FF6_PIC_W) ? "ok" : "FAILED", party.style);
+				printf("ff6 menu %s: %s; style %d; time %d:%02d;", path, write_png(path, pic, FF6_PIC_W, FF6_PIC_H, FF6_PIC_W) ? "ok" : "FAILED", party.style, party.hours, party.minutes);
 				for (int k = 0; k < 4; ++k)
 					if (party.m[k].here)
 						printf(" [%d] char %d lv %d hp %d/%d mp %d/%d%s%s", k, party.m[k].id, party.m[k].level, party.m[k].hp, party.m[k].hpMax, party.m[k].mp,
@@ -2035,6 +2048,9 @@ int main(int argc, char** argv) {
 						printf("ff6 fighter: %d \"%s\" hp %d/%d mp %d/%d atb %d portrait %d status %d%s\n", k, nm, f->hp, f->hpMax, f->mp, f->mpMax, f->atb,
 						       f->portrait, f->status, v->menu.open && v->menu.slot == k ? " turn" : "");
 					}
+					/* (FF6-2: the countdown the page shows; the game's own, from
+					 * its window, once `ff6 text` or a soak has read it) */
+					if (v->timer >= 0) printf("ff6 countdown: the page %d:%02d, the game's window %d:%02d\n", v->timer / 60, v->timer % 60, f6Countdown < 0 ? 0 : f6Countdown / 60, f6Countdown < 0 ? 0 : f6Countdown % 60);
 				}
 			} else if (!strcmp(s1, "touch") || !strcmp(s1, "tapnow")) {
 				/* FF6-3: a tap as the app's: on a button of the page as drawn

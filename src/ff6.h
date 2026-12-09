@@ -244,6 +244,7 @@ typedef struct {
 	int enemy[6];      /* the enemies alive, top to bottom on the battlefield: their monster slots */
 	int nEnemies;
 	bool gauge;        /* Config's time gauge on */
+	int timer;         /* FF6-2: the countdown the game shows in battle, seconds left; -1 none */
 	int style;
 	uint16_t winPal[7];
 	uint16_t fontColour;
