@@ -179,7 +179,7 @@ RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to exp
 
 # Contributing
 
-Bug reports, game requests and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how: reporting a bug, what makes a game a good fit, building, the rules every second screen follows, testing, and what a pull request needs. Start with [Philosophy](wiki/Philosophy.md): it explains why the second screens look and work the way they do.
+Bug reports, game requests and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how: the in-app bug report, what makes a game a good fit, building, the rules every second screen follows, testing, and what a pull request needs. Start with [Philosophy](wiki/Philosophy.md): it explains why the second screens look and work the way they do.
 
 ## Building
 
@@ -188,10 +188,10 @@ Android (arm64) and the Linux desktop, which is used for development and testing
 ```sh
 scripts/setup-host.sh      # SDL2, bsnes and SwanStation, the app and the test harness
 make && make tools         # build/host/retrods, build/host/retrods-harness
-scripts/check-games.sh --alttp ZELDA.sfc --sm METROID.smc --smw SMW.sfc --yi YI.sfc   # the second screens' checks
+scripts/check-games.sh      # every game's cases (finds your ROMs beside the repo; docs/TESTING.md)
 ```
 
-The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)). The harness (`tools/retrods-harness.c`) drives the cores from a script: button presses, states, memory, pictures. [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to help, and [`CLAUDE.md`](CLAUDE.md) has the development notes.
+The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.github/workflows/android.yml`](.github/workflows/android.yml)). The harness (`tools/retrods-harness.c`) drives the cores from a script: button presses, states, memory, pictures. [`CONTRIBUTING.md`](CONTRIBUTING.md) says how to help, [`docs/TESTING.md`](docs/TESTING.md) how changes are tested, and [`CLAUDE.md`](CLAUDE.md) has the development notes.
 
 ## Credits
 

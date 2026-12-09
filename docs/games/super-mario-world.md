@@ -6,8 +6,8 @@
 | Dumps | `B19ED489` "Super Mario World (USA)" (tested) (512 KB, no copier header; the ROM SMWDisX's `SMW_U` assembles to) |
 | Profile | `src/profiles.c`: the `B19ED489` entry (the logo; the page is `src/game_smw.c`'s) |
 | Code | `src/smw.c` (the levels, their order and exits from the ROM, their records from the game's memory, the page's drawing), `src/game_smw.c` (the second screen in a play session, the entered record). The Python references: `tools/smw_records.py` (every level's record from the ROM and a save or RAM dump), `tools/smw_save.py` (test saves) |
-| Tests | `scripts/check-games.sh --smw ROM` (`smwlevels`, `smwrows`, `smwpattern`, `smwstatus`, `smwstrip`, `smwbar`, `smwends`, `smwpaths`) with the files in `test-data/super-mario-world/`; the harness's `smw levels`, `smw list NAME [W H]`, `smw level NAME [W H]` (the look from `RETRODS_SMW_LOOK=backdrop,panels,run`, e.g. `pattern,cream,1`), `smw enter TL` |
-| Status | Shipped in v1.1.0 (Dec 3, 2026), after the owner's rounds on the Duo through Dec 3 |
+| Tests | `scripts/check-games.sh smw` (`tests/regress/smw.json`: 19 cases, each naming the rules it checks; the states in `test-data/super-mario-world/`); the harness's `smw levels`, `smw list NAME [W H]`, `smw level NAME [W H]` (the look from `RETRODS_SMW_LOOK=backdrop,panels,run`, e.g. `pattern,cream,1`), `smw enter TL`. SMW-14 (two players) has no case: the case file says why |
+| Status | Shipped in v1.1.0 (Dec 3, 2026), after the owner's rounds on the Duo through Dec 3; the Sea backdrop on a finished game's map fixed Dec 8 |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
