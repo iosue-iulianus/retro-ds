@@ -72,6 +72,12 @@
  *                          writes with its formation, before the battle
  *                          program reads the battle's setup (the Veldt's flag
  *                          0011E4 02; the Colosseum's 000205 to 000208)
+ *   ff6 event ADDR         the harness only: start the event script at ADDR
+ *                          (hex, CA0F4B) the way the field does when the
+ *                          party steps on a trigger (C0/480C: the pointer,
+ *                          the stack with NoEvent at its bottom, the party
+ *                          object "activated"), so its return gives control
+ *                          back. From a state where the player walks
  *   ff6 status SLOT NAME   a status asked for on a character in battle, as
  *                          the game's own effects ask (imp, berserk, muddled,
  *                          sleep, stop, zombie, petrify, wound, morph, ...)
@@ -2161,6 +2167,21 @@ int main(int argc, char** argv) {
 					fflush(stdout);
 					return 3;
 				}
+			} else if (!strcmp(s1, "event")) {
+				/* start an event as the field's own code does (ff6-disasm
+				 * src/field/player.asm, @480c on) */
+				uint32_t a = (uint32_t) strtoul(s2, NULL, 16);
+				uint32_t y = 0x7E0000 + emu_read16(e, 0x7E00DA);   /* (the party object's data) */
+				for (int k = 0; k < 3; ++k) {
+					emu_write8(e, 0x7E00E5 + k, (uint8_t) (a >> 8 * k));
+					emu_write8(e, 0x7E05F4 + k, (uint8_t) (a >> 8 * k));
+				}
+				emu_write8(e, 0x7E0594, 0x00), emu_write8(e, 0x7E0595, 0x00), emu_write8(e, 0x7E0596, 0xCA);   /* NoEvent */
+				emu_write8(e, 0x7E05C7, 0x01);
+				emu_write8(e, 0x7E00E8, 0x03), emu_write8(e, 0x7E00E9, 0x00);
+				emu_write8(e, y + 0x087D, emu_read8(e, y + 0x087C));
+				emu_write8(e, y + 0x087C, 0x04);
+				printf("ff6 event %06X: started as the field starts one\n", a);
 			} else if (!strcmp(s1, "atfight")) {
 				/* a byte for the next `ff6 fight` to write with its formation */
 				if (f6NAtFight < 16) {
