@@ -92,8 +92,10 @@ reads **This game** / **All games**: the lit one is where a change goes.
   this game's own away.
 - A change for all games while this game has its own value is kept for
   the other games; this game keeps its own, and the note says so.
-- Pause menu is always for all games; the This game page's rows are
-  always for this game.
+- Pause menu, Video clips and Clip frame rate are always for all games
+  (the app's, not a game's): a change goes to all games whichever is lit,
+  and they never wear a Game tag. The This game page's rows are always
+  for this game.
 
 The game list's Settings has no bar: everything changed there is for all
 games.

@@ -2955,7 +2955,15 @@ static bool game_has_key(const char* k) {
 		if (!strcmp(gameKeys[i], k)) return true;
 	return false;
 }
+/* rows that are always for all games, whichever of This game / All games is
+ * lit: the app's, not a game's (#66). A game's file can't hold them
+ * (config.c's perGameKeys), so one left there by an older version is no
+ * value of the game's own: no Game tag, nothing for X to take away. */
+static bool row_all_games(const char* k) {
+	return !strcmp(k, "pause_menu") || !strcmp(k, "clip_seconds") || !strcmp(k, "clip_fps");
+}
 static bool game_has(const Setting* st) {
+	if (row_all_games(st->key)) return false;
 	return st->field == SF_FF ? game_has_key("fast_forward") || game_has_key("ff_speed") : game_has_key(st->key);
 }
 
@@ -6215,7 +6223,7 @@ static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
 	if (!strncmp(key, "smw_", 4) || !strncmp(key, "yi_", 3)) all = false; /* (SMW-20, YI-9: one game's rows, kept for it) */
-	if (!strcmp(key, "pause_menu")) all = true;  /* (the app's, not a game's) */
+	if (row_all_games(key)) all = true;
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;
 		ovlSel = 0;
