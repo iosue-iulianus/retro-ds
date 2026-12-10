@@ -60,6 +60,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import games  # noqa: E402
 import look   # noqa: E402
+import regress  # noqa: E402
 
 REPO = games.REPO
 THEMES = ("dark", "light")
@@ -589,7 +590,7 @@ def page_script(run, page, combos):
     raise SystemExit("theme check: run %s has no SHOT:%s" % (run["name"], page))
 
 
-def run_page(run, page, combos, out, work):
+def run_page(run, page, combos, out, work, logos=None):
     """one start of the app for a page: its pictures in every combination"""
     theme, accent = combos[0].split("-")
     settings = {"theme": theme, "accent": accent}
@@ -610,7 +611,8 @@ def run_page(run, page, combos, out, work):
     try:
         script = "\n".join("%d %s" % tw for tw in page_script(run, page, combos))
         r = look.run(run["game"], run["state"], script, out=os.path.join(out, "pages", page), settings=settings,
-                     paced=run.get("paced", False), env_extra={"RETRODS_THEME_AUDIT": "1"}, extra_roms=extra, timeout=300)
+                     paced=run.get("paced", False), env_extra={"RETRODS_THEME_AUDIT": "1"}, extra_roms=extra, timeout=300,
+                     logos=logos)
     finally:
         if srv:
             srv.terminate()
@@ -675,8 +677,16 @@ def main(argv=None):
     # (one start per page, the pages side by side; the longest scripts first)
     jobs = [(name, run) for (name, _), run in pages() if any(fnmatch.fnmatch(name, w) for w in want_pages)]
     jobs.sort(key=lambda j: -len(page_script(j[1], j[0], want_combos)))
+    # (the games' logos as the suite keeps them, made once: a game list page
+    # with none yet made them in every start, about 56 s of CPU each, #87)
+    logos = regress.logo_cache()
+    per_page = {}
+    first = [j for j in jobs if j[1].get("more_games")][:1] if not os.listdir(logos) else []
+    for name, run in first:
+        per_page[name] = run_page(run, name, want_combos, a.out, work, logos)
     with ThreadPoolExecutor(a.j) as ex:
-        per_page = dict(ex.map(lambda j: (j[0], run_page(j[1], j[0], want_combos, a.out, work)), jobs))
+        per_page.update(ex.map(lambda j: (j[0], run_page(j[1], j[0], want_combos, a.out, work, logos)),
+                               [j for j in jobs if j not in first]))
     shutil.rmtree(work, ignore_errors=True)
     known = load_known()
     report, failed, summary, found = [], [], {}, set()
