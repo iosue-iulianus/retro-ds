@@ -33,7 +33,7 @@ static const char* const lang_de_f28[] = { "%u von %u freigeschaltet \302\267 %u
 static const char* const lang_de_f29[] = { ", RetroArch" };
 static const char* const lang_de_f30[] = { "1 Minute" };
 static const char* const lang_de_f31[] = { "1. Beende ES-DE und \303\266ffne es wieder." };
-static const char* const lang_de_f32[] = { "1. Settings > Library & Data > Custom players: Importiere eine Plattformdatei, snes.yaml, dann psx.yaml." };
+static const char* const lang_de_f32[] = { "1. Settings > Library & Data > Platforms > Custom players: Importiere eine Plattformdatei, snes.yaml, dann psx.yaml." };
 static const char* const lang_de_f33[] = { "10 mm" };
 static const char* const lang_de_f34[] = { "10 s" };
 static const char* const lang_de_f35[] = { "128 ms" };
@@ -834,7 +834,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ ", RetroArch", lang_de_f29, 1 },
 	{ "1 minute", lang_de_f30, 1 },
 	{ "1. Quit ES-DE and open it again.", lang_de_f31, 1 },
-	{ "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_de_f32, 1 },
+	{ "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_de_f32, 1 },
 	{ "10 mm", lang_de_f33, 1 },
 	{ "10 s", lang_de_f34, 1 },
 	{ "128 ms", lang_de_f35, 1 },
@@ -1636,7 +1636,7 @@ static const char* const lang_es_f28[] = { "%u de %u desbloqueados \302\267 %u d
 static const char* const lang_es_f29[] = { ", RetroArch" };
 static const char* const lang_es_f30[] = { "1 minuto" };
 static const char* const lang_es_f31[] = { "1. Cierra ES-DE y vuelve a abrirlo." };
-static const char* const lang_es_f32[] = { "1. Settings > Library & Data > Custom players: importa un archivo de plataforma, snes.yaml y luego psx.yaml." };
+static const char* const lang_es_f32[] = { "1. Settings > Library & Data > Platforms > Custom players: importa un archivo de plataforma, snes.yaml y luego psx.yaml." };
 static const char* const lang_es_f33[] = { "10 mm" };
 static const char* const lang_es_f34[] = { "10 s" };
 static const char* const lang_es_f35[] = { "128 ms" };
@@ -2437,7 +2437,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ ", RetroArch", lang_es_f29, 1 },
 	{ "1 minute", lang_es_f30, 1 },
 	{ "1. Quit ES-DE and open it again.", lang_es_f31, 1 },
-	{ "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_es_f32, 1 },
+	{ "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_es_f32, 1 },
 	{ "10 mm", lang_es_f33, 1 },
 	{ "10 s", lang_es_f34, 1 },
 	{ "128 ms", lang_es_f35, 1 },
@@ -3239,7 +3239,7 @@ static const char* const lang_fr_f28[] = { "%u sur %u d\303\251bloqu\303\251s \3
 static const char* const lang_fr_f29[] = { ", RetroArch" };
 static const char* const lang_fr_f30[] = { "1 minute" };
 static const char* const lang_fr_f31[] = { "1. Quitte ES-DE et rouvre-le." };
-static const char* const lang_fr_f32[] = { "1. Settings > Library & Data > Custom players : importe un fichier de plateforme, snes.yaml, puis psx.yaml." };
+static const char* const lang_fr_f32[] = { "1. Settings > Library & Data > Platforms > Custom players : importe un fichier de plateforme, snes.yaml, puis psx.yaml." };
 static const char* const lang_fr_f33[] = { "10 mm" };
 static const char* const lang_fr_f34[] = { "10 s" };
 static const char* const lang_fr_f35[] = { "128 ms" };
@@ -4040,7 +4040,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ ", RetroArch", lang_fr_f29, 1 },
 	{ "1 minute", lang_fr_f30, 1 },
 	{ "1. Quit ES-DE and open it again.", lang_fr_f31, 1 },
-	{ "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_fr_f32, 1 },
+	{ "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_fr_f32, 1 },
 	{ "10 mm", lang_fr_f33, 1 },
 	{ "10 s", lang_fr_f34, 1 },
 	{ "128 ms", lang_fr_f35, 1 },
@@ -4842,7 +4842,7 @@ static const char* const lang_it_f28[] = { "%u di %u sbloccati \302\267 %u di %u
 static const char* const lang_it_f29[] = { ", RetroArch" };
 static const char* const lang_it_f30[] = { "1 minuto" };
 static const char* const lang_it_f31[] = { "1. Chiudi ES-DE e riaprilo." };
-static const char* const lang_it_f32[] = { "1. Settings > Library & Data > Custom players: importa un file di piattaforma, snes.yaml, poi psx.yaml." };
+static const char* const lang_it_f32[] = { "1. Settings > Library & Data > Platforms > Custom players: importa un file di piattaforma, snes.yaml, poi psx.yaml." };
 static const char* const lang_it_f33[] = { "10 mm" };
 static const char* const lang_it_f34[] = { "10 s" };
 static const char* const lang_it_f35[] = { "128 ms" };
@@ -5643,7 +5643,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ ", RetroArch", lang_it_f29, 1 },
 	{ "1 minute", lang_it_f30, 1 },
 	{ "1. Quit ES-DE and open it again.", lang_it_f31, 1 },
-	{ "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_it_f32, 1 },
+	{ "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_it_f32, 1 },
 	{ "10 mm", lang_it_f33, 1 },
 	{ "10 s", lang_it_f34, 1 },
 	{ "128 ms", lang_it_f35, 1 },
@@ -6445,7 +6445,7 @@ static const char* const lang_ja_f28[] = { "%u / %u \350\247\243\351\231\244 \30
 static const char* const lang_ja_f29[] = { "\343\200\201RetroArch" };
 static const char* const lang_ja_f30[] = { "1 \345\210\206" };
 static const char* const lang_ja_f31[] = { "1. ES-DE \343\202\222\347\265\202\344\272\206\343\201\227\343\201\246\343\200\201\343\202\202\343\201\206\344\270\200\345\272\246\351\226\213\343\201\215\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f32[] = { "1. Settings > Library & Data > Custom players\357\274\232\343\203\227\343\203\251\343\203\203\343\203\210\343\203\225\343\202\251\343\203\274\343\203\240\343\203\225\343\202\241\343\202\244\343\203\253\343\202\222\350\252\255\343\201\277\350\276\274\343\201\277\343\201\276\343\201\231\343\200\202snes.yaml\343\200\201\346\254\241\343\201\253 psx.yaml\343\200\202" };
+static const char* const lang_ja_f32[] = { "1. Settings > Library & Data > Platforms > Custom players\357\274\232\343\203\227\343\203\251\343\203\203\343\203\210\343\203\225\343\202\251\343\203\274\343\203\240\343\203\225\343\202\241\343\202\244\343\203\253\343\202\222\350\252\255\343\201\277\350\276\274\343\201\277\343\201\276\343\201\231\343\200\202snes.yaml\343\200\201\346\254\241\343\201\253 psx.yaml\343\200\202" };
 static const char* const lang_ja_f33[] = { "10 mm" };
 static const char* const lang_ja_f34[] = { "10 s" };
 static const char* const lang_ja_f35[] = { "128 ms" };
@@ -7246,7 +7246,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ ", RetroArch", lang_ja_f29, 1 },
 	{ "1 minute", lang_ja_f30, 1 },
 	{ "1. Quit ES-DE and open it again.", lang_ja_f31, 1 },
-	{ "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_ja_f32, 1 },
+	{ "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_ja_f32, 1 },
 	{ "10 mm", lang_ja_f33, 1 },
 	{ "10 s", lang_ja_f34, 1 },
 	{ "128 ms", lang_ja_f35, 1 },
@@ -8048,7 +8048,7 @@ static const char* const lang_ko_f28[] = { "%u / %u \353\213\254\354\204\261 \30
 static const char* const lang_ko_f29[] = { ", RetroArch" };
 static const char* const lang_ko_f30[] = { "1\353\266\204" };
 static const char* const lang_ko_f31[] = { "1. ES-DE\353\245\274 \354\242\205\353\243\214\355\225\230\352\263\240 \353\213\244\354\213\234 \354\227\254\354\204\270\354\232\224." };
-static const char* const lang_ko_f32[] = { "1. Settings > Library & Data > Custom players: \355\224\214\353\236\253\355\217\274 \355\214\214\354\235\274\354\235\204 \352\260\200\354\240\270\354\230\244\354\204\270\354\232\224. snes.yaml, \352\267\270\353\213\244\354\235\214 psx.yaml." };
+static const char* const lang_ko_f32[] = { "1. Settings > Library & Data > Platforms > Custom players: \355\224\214\353\236\253\355\217\274 \355\214\214\354\235\274\354\235\204 \352\260\200\354\240\270\354\230\244\354\204\270\354\232\224. snes.yaml, \352\267\270\353\213\244\354\235\214 psx.yaml." };
 static const char* const lang_ko_f33[] = { "10 mm" };
 static const char* const lang_ko_f34[] = { "10 s" };
 static const char* const lang_ko_f35[] = { "128 ms" };
@@ -8849,7 +8849,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ ", RetroArch", lang_ko_f29, 1 },
 	{ "1 minute", lang_ko_f30, 1 },
 	{ "1. Quit ES-DE and open it again.", lang_ko_f31, 1 },
-	{ "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_ko_f32, 1 },
+	{ "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_ko_f32, 1 },
 	{ "10 mm", lang_ko_f33, 1 },
 	{ "10 s", lang_ko_f34, 1 },
 	{ "128 ms", lang_ko_f35, 1 },
@@ -9651,7 +9651,7 @@ static const char* const lang_pt_f28[] = { "%u de %u desbloqueadas \302\267 %u d
 static const char* const lang_pt_f29[] = { ", RetroArch" };
 static const char* const lang_pt_f30[] = { "1 minuto" };
 static const char* const lang_pt_f31[] = { "1. Feche o ES-DE e abra-o de novo." };
-static const char* const lang_pt_f32[] = { "1. Settings > Library & Data > Custom players: importe um arquivo de plataforma, snes.yaml, depois psx.yaml." };
+static const char* const lang_pt_f32[] = { "1. Settings > Library & Data > Platforms > Custom players: importe um arquivo de plataforma, snes.yaml, depois psx.yaml." };
 static const char* const lang_pt_f33[] = { "10 mm" };
 static const char* const lang_pt_f34[] = { "10 s" };
 static const char* const lang_pt_f35[] = { "128 ms" };
@@ -10452,7 +10452,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ ", RetroArch", lang_pt_f29, 1 },
 	{ "1 minute", lang_pt_f30, 1 },
 	{ "1. Quit ES-DE and open it again.", lang_pt_f31, 1 },
-	{ "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_pt_f32, 1 },
+	{ "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_pt_f32, 1 },
 	{ "10 mm", lang_pt_f33, 1 },
 	{ "10 s", lang_pt_f34, 1 },
 	{ "128 ms", lang_pt_f35, 1 },
@@ -11254,7 +11254,7 @@ static const char* const lang_zh_CN_f28[] = { "\345\267\262\350\247\243\351\224\
 static const char* const lang_zh_CN_f29[] = { "\357\274\214RetroArch" };
 static const char* const lang_zh_CN_f30[] = { "1 \345\210\206\351\222\237" };
 static const char* const lang_zh_CN_f31[] = { "1. \351\200\200\345\207\272 ES-DE \345\206\215\351\207\215\346\226\260\346\211\223\345\274\200\343\200\202" };
-static const char* const lang_zh_CN_f32[] = { "1. Settings > Library & Data > Custom players\357\274\232\345\257\274\345\205\245\345\271\263\345\217\260\346\226\207\344\273\266\357\274\214\345\205\210 snes.yaml\357\274\214\345\206\215 psx.yaml\343\200\202" };
+static const char* const lang_zh_CN_f32[] = { "1. Settings > Library & Data > Platforms > Custom players\357\274\232\345\257\274\345\205\245\345\271\263\345\217\260\346\226\207\344\273\266\357\274\214\345\205\210 snes.yaml\357\274\214\345\206\215 psx.yaml\343\200\202" };
 static const char* const lang_zh_CN_f33[] = { "10 mm" };
 static const char* const lang_zh_CN_f34[] = { "10 \347\247\222" };
 static const char* const lang_zh_CN_f35[] = { "128 \346\257\253\347\247\222" };
@@ -12055,7 +12055,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ ", RetroArch", lang_zh_CN_f29, 1 },
 	{ "1 minute", lang_zh_CN_f30, 1 },
 	{ "1. Quit ES-DE and open it again.", lang_zh_CN_f31, 1 },
-	{ "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_zh_CN_f32, 1 },
+	{ "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_zh_CN_f32, 1 },
 	{ "10 mm", lang_zh_CN_f33, 1 },
 	{ "10 s", lang_zh_CN_f34, 1 },
 	{ "128 ms", lang_zh_CN_f35, 1 },
@@ -12857,7 +12857,7 @@ static const char* const lang_zh_TW_f28[] = { "\345\267\262\350\247\243\351\216\
 static const char* const lang_zh_TW_f29[] = { "\357\274\214RetroArch" };
 static const char* const lang_zh_TW_f30[] = { "1 \345\210\206\351\220\230" };
 static const char* const lang_zh_TW_f31[] = { "1. \347\265\220\346\235\237 ES-DE \345\206\215\351\207\215\346\226\260\351\226\213\345\225\237\343\200\202" };
-static const char* const lang_zh_TW_f32[] = { "1. Settings > Library & Data > Custom players\357\274\232\345\214\257\345\205\245\345\271\263\345\217\260\346\252\224\346\241\210\357\274\214\345\205\210 snes.yaml\357\274\214\345\206\215 psx.yaml\343\200\202" };
+static const char* const lang_zh_TW_f32[] = { "1. Settings > Library & Data > Platforms > Custom players\357\274\232\345\214\257\345\205\245\345\271\263\345\217\260\346\252\224\346\241\210\357\274\214\345\205\210 snes.yaml\357\274\214\345\206\215 psx.yaml\343\200\202" };
 static const char* const lang_zh_TW_f33[] = { "10 mm" };
 static const char* const lang_zh_TW_f34[] = { "10 \347\247\222" };
 static const char* const lang_zh_TW_f35[] = { "128 \346\257\253\347\247\222" };
@@ -13658,7 +13658,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ ", RetroArch", lang_zh_TW_f29, 1 },
 	{ "1 minute", lang_zh_TW_f30, 1 },
 	{ "1. Quit ES-DE and open it again.", lang_zh_TW_f31, 1 },
-	{ "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_zh_TW_f32, 1 },
+	{ "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml.", lang_zh_TW_f32, 1 },
 	{ "10 mm", lang_zh_TW_f33, 1 },
 	{ "10 s", lang_zh_TW_f34, 1 },
 	{ "128 ms", lang_zh_TW_f35, 1 },

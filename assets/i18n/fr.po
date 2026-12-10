@@ -104,8 +104,8 @@ msgstr "1 minute"
 msgid "1. Quit ES-DE and open it again."
 msgstr "1. Quitte ES-DE et rouvre-le."
 
-msgid "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml."
-msgstr "1. Settings > Library & Data > Custom players : importe un fichier de plateforme, snes.yaml, puis psx.yaml."
+msgid "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."
+msgstr "1. Settings > Library & Data > Platforms > Custom players : importe un fichier de plateforme, snes.yaml, puis psx.yaml."
 
 msgid "10 s"
 msgstr "10 s"

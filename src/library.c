@@ -2717,7 +2717,7 @@ static const char* const cocoonSteps[] = {
 	N_("Saves two files to import in Cocoon FE, in this folder:"),
 	"@folder",
 	N_("Then, in Cocoon FE:"),
-	N_("1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml."),
+	N_("1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."),
 	N_("2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."),
 	N_("3. For one game: edit the game, then Player: RetroDS."),
 };

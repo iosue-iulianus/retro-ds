@@ -164,7 +164,7 @@ msgid "1. Quit ES-DE and open it again."
 msgstr ""
 
 #: src/library.c:2720
-msgid "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml."
+msgid "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."
 msgstr ""
 
 #: src/config.c:509
