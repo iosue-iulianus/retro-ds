@@ -167,7 +167,8 @@ def parse_script(text, tag, out):
 
 
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
-        every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None):
+        every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None,
+        extra_roms=None):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
     "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}."""
     tag = games.tag_of(game)
@@ -210,6 +211,13 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         names += re.findall(r'FILE\s+"([^"]+)"', open(rom, errors="replace").read())
     for n in names:
         os.symlink(os.path.join(os.path.dirname(rom), n), os.path.join(romdir, n))
+    # (extra_roms: more games in the run's ROM folder, for a game list with
+    # more than one: tools/theme_check.py)
+    for x in extra_roms or []:
+        xs = [os.path.basename(x)] + (re.findall(r'FILE\s+"([^"]+)"', open(x, errors="replace").read()) if x.lower().endswith(".cue") else [])
+        for n in xs:
+            if not os.path.lexists(os.path.join(romdir, n)):
+                os.symlink(os.path.join(os.path.dirname(x), n), os.path.join(romdir, n))
     rom = os.path.join(romdir, os.path.basename(rom))
     if save:
         src = save if os.path.exists(save) else os.path.join(games.game_data(tag), save)

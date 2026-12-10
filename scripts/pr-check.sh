@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Everything to check before a pull request (#44), run from its branch's
 # worktree: the CI scripts' self-tests, no game data in the branch, the
-# desktop build, the translations (as the i18n check does) and the second
+# desktop build, the translations (as the i18n check does), the second
 # screens' checks (scripts/check-games.sh) with the player's ROMs found
 # beside the repository or in ~ (by their CRC32, CLAUDE.md's game identity;
-# CI can't run these: they're game data). Prints the line for the pull
-# request template's "Host:"; fails when anything failed.
+# CI can't run these: they're game data) and the theme check (every UI page
+# in the 14 Light/dark x Color combinations, tools/theme_check.py, #86).
+# Prints the line for the pull request template's "Host:"; fails when
+# anything failed.
 #
 #   scripts/pr-check.sh [--no-games] [--core SO]
-#     --no-games   skip check-games.sh (say why in the pull request)
+#     --no-games   skip check-games.sh and the theme check (say why in the pull request)
 #     --core SO    the bsnes core (default $RETRODS_CORES/bsnes/bsnes_libretro.so,
 #                  RETRODS_CORES defaulting to ../cores)
 #   scripts/pr-check.sh test   its self-test
@@ -146,6 +148,24 @@ else
     else
       failed+=("check-games ($log/games.log)"); parts+=("check-games ${gp:-?} of ${gt:-?} (${have[*]})")
     fi
+  fi
+fi
+
+step "the theme check (tools/theme_check.py: every UI page in the 14 colour combinations)"
+if [ "$games_on" = 0 ]; then
+  parts+=("themes skipped (--no-games)")
+else
+  python3 tools/theme_check.py > "$log/themes.log" 2>&1; tc=$?
+  grep -E '^(theme check|known to fail|now passes|FAILED)' "$log/themes.log"
+  read -r tp tt < <(sed -n 's/^theme check: \([0-9]*\) of \([0-9]*\) pages passed.*/\1 \2/p' "$log/themes.log") || true
+  nk=$(grep -c '^known to fail' "$log/themes.log")
+  if grep -q '^theme check: no Super Mario World' "$log/themes.log"; then
+    parts+=("themes skipped (no Super Mario World ROM)")
+  elif [ "$tc" = 0 ] && [ -n "${tt:-}" ]; then
+    parts+=("themes $tp of $tt pages ($nk known to fail)")
+  else
+    failed+=("themes ($log/themes.log; build/themes/report.txt, sheets in build/themes/sheets)")
+    parts+=("themes ${tp:-?} of ${tt:-?} pages FAILED")
   fi
 fi
 
