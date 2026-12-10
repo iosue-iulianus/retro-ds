@@ -1017,6 +1017,12 @@ msgstr "Nuevo"
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr "No hay logros para esta ROM (MD5 %s)"
 
+msgid "Their set for this game needs another version of the ROM"
+msgstr "Su set para este juego necesita otra versión de la ROM"
+
+msgid "Not supported by RetroAchievements"
+msgstr "No compatible con RetroAchievements"
+
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "No se encontraron trucos (consulta Trucos en la wiki)"
 

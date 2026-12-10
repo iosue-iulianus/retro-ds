@@ -1,55 +1,76 @@
-# Stand-in RetroAchievements server for testing RetroDS offline (see CLAUDE.md):
-#   python3 tools/ra_mock.py   (needs Pillow; account tester / secret)
-# Minimal stand-in for the RetroAchievements server, for testing RetroDS offline.
-import json, sys, io, urllib.parse, time
+#!/usr/bin/env python3
+"""Stand-in for RetroAchievements' server, for testing what the app says
+when a game loads (check_games.py's raversion, issue #79):
+
+  python3 tools/ra_mock.py --mode unsupported|warning-only|supported [--port 8099]
+
+then run RetroDS with
+  --ra_host=http://127.0.0.1:8099 --ra_username=Test --ra_password=x
+
+Signs in any user and answers achievementsets with one game, whatever the
+hash: "unsupported" as the server answered the Duo for Final Fantasy III
+(USA) 1.0 on Dec 9, 2026 (a stand-in game 1000000341 titled "Unsupported
+Game Version (Final Fantasy VI)" whose only achievements are the server's
+two warnings); "warning-only" the same with the game's own title (only the
+warning says it); "supported" a set with one real achievement that never
+unlocks (Rev 1's case). Every request's r= is printed.
+"""
+import argparse, json, sys, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from PIL import Image, ImageDraw
-HOST = "http://127.0.0.1:8099"
-unlocked = set()
-ACH = [
-  dict(ID=101, Title="Hangar", Description="100% Goals and Cash in the Hangar with any Skater", Points=5, MemAddr="1=1.300.", BadgeName="00101"),
-  dict(ID=102, Title="School II", Description="Get all the gaps in School II", Points=10, MemAddr="1=1.900.", BadgeName="00102"),
-  dict(ID=103, Title="Never", Description="Can't be had", Points=25, MemAddr="0=1", BadgeName="00103"),
-  dict(ID=104, Title="Slow and steady", Description="Play for a while (a measured achievement: shows progress)", Points=3, MemAddr="M:1=1.5000.", BadgeName="00104"),
-  # what the real server adds for clients it doesn't know (RetroDS hides it)
-  dict(ID=101000001, Title="Warning: Unknown Emulator", Description="Hardcore unlocks cannot be earned using this emulator.", Points=0, MemAddr="1=1", BadgeName="00000"),
-] + [dict(ID=110 + i, Title=f"Filler {i}", Description=f"Locked achievement number {i}, to fill the list and test scrolling", Points=i, MemAddr="0=1", BadgeName=f"0011{i}") for i in range(1, 9)]
-log = open("requests.log", "a")
-class H(BaseHTTPRequestHandler):
-    def log_message(self, *a): pass
-    def reply(self, code, body, ctype="application/json"):
-        if isinstance(body, str): body = body.encode()
-        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
-    def do_GET(self):
-        p = urllib.parse.urlparse(self.path)
-        if p.path.startswith("/Badge/") or p.path.startswith("/Images/"):
-            name = p.path.rsplit("/",1)[1]
-            im = Image.new("RGB", (64, 64), (30, 120, 150) if "Images" in p.path else (200, 60, 90))
-            d = ImageDraw.Draw(im); d.ellipse((12, 12, 52, 52), fill=(240, 200, 90)); d.text((22, 26), name[:5], fill=(0, 0, 0))
-            b = io.BytesIO(); im.save(b, "PNG"); time.sleep(0.3); return self.reply(200, b.getvalue(), "image/png")
-        self.handle_rq(urllib.parse.parse_qs(p.query))
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--mode", choices=("unsupported", "warning-only", "supported"), required=True)
+ap.add_argument("--port", type=int, default=8099)
+a = ap.parse_args()
+
+
+def ach(i, title, desc, mem="1=1"):
+    return {"ID": i, "Title": title, "Description": desc, "Flags": 3, "Points": 0 if i > 101000000 else 5,
+            "MemAddr": mem, "Author": "", "BadgeName": "00000", "Created": 0, "Modified": 0}
+
+
+WARNINGS = [
+    ach(101000001, "Warning: Unknown Emulator", "Hardcore unlocks cannot be earned using this emulator."),
+    ach(101000002, "Unsupported Game Version", "This version of the game is known to not work with the defined "
+        "achievements. See the Supported Game Hashes page for this game to find a compatible version."),
+]
+if a.mode == "supported":
+    GID, TITLE, ACHS = 341, "Final Fantasy VI", [ach(1, "A real one", "never", "0xH000000=1_0xH000000=2")]
+elif a.mode == "warning-only":
+    GID, TITLE, ACHS = 1000000341, "Final Fantasy VI", WARNINGS
+else:
+    GID, TITLE, ACHS = 1000000341, "Unsupported Game Version (Final Fantasy VI)", WARNINGS
+SET = {"Success": True, "GameId": GID, "Title": TITLE, "ConsoleId": 3, "ImageIconUrl": "", "RichPresenceGameId": GID,
+       "RichPresencePatch": "", "Sets": [{"AchievementSetId": 1, "GameId": GID, "Title": None, "Type": "core",
+                                         "ImageIconUrl": "", "Achievements": ACHS, "Leaderboards": []}]}
+
+
+class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        n = int(self.headers.get("Content-Length", 0)); data = self.rfile.read(n).decode()
-        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query); q.update(urllib.parse.parse_qs(data))
-        self.handle_rq(q)
-    def handle_rq(self, q):
-        r = q.get("r", [""])[0]
-        log.write(json.dumps({k: (v[0] if k != "p" else "***") for k, v in q.items()}) + " UA=" + str(self.headers.get("User-Agent")) + "\n"); log.flush()
+        n = int(self.headers.get("Content-Length", 0) or 0)
+        body = self.rfile.read(n).decode() if n else urllib.parse.urlsplit(self.path).query
+        r = urllib.parse.parse_qs(body).get("r", [""])[0]
+        answer = {"Success": True}
         if r == "login2":
-            if q.get("u", [""])[0] != "tester" or (q.get("p", [""])[0] != "secret" and q.get("t", [""])[0] != "TOKEN123"):
-                return self.reply(401, json.dumps({"Success": False, "Error": "Invalid user/password combination. Please try again.", "Code": "invalid_credentials"}))
-            return self.reply(200, json.dumps({"Success": True, "User": "tester", "Token": "TOKEN123", "Score": 0, "SoftcoreScore": 40, "Messages": 0, "AvatarUrl": HOST + "/UserPic/tester.png"}))
-        if r == "achievementsets":
-            achs = [dict(a, Flags=3, Author="me", BadgeURL=f"{HOST}/Badge/{a['BadgeName']}.png", BadgeLockedURL=f"{HOST}/Badge/{a['BadgeName']}_lock.png", Created=1, Modified=1) for a in ACH]
-            return self.reply(200, json.dumps({"Success": True, "GameId": 777, "Title": "Tony Hawk's Pro Skater 2", "ConsoleId": 5,
-                "ImageIconUrl": HOST + "/Images/054321.png", "RichPresenceGameId": 777, "RichPresencePatch": "",
-                "Sets": [{"AchievementSetId": 900, "GameId": 777, "Title": None, "Type": "core", "ImageIconUrl": HOST + "/Images/054321.png", "Achievements": achs, "Leaderboards": []}]}))
-        if r == "startsession":
-            return self.reply(200, json.dumps({"Success": True, "Unlocks": [{"ID": i, "When": 1} for i in sorted(unlocked)], "HardcoreUnlocks": [], "ServerNow": int(time.time())}))
-        if r == "awardachievement":
-            unlocked.add(int(q["a"][0]))
-            return self.reply(200, json.dumps({"Success": True, "Score": 0, "SoftcoreScore": 50, "AchievementID": int(q["a"][0]), "AchievementsRemaining": len(ACH) - len(unlocked)}))
-        if r == "ping":
-            return self.reply(200, json.dumps({"Success": True}))
-        return self.reply(200, json.dumps({"Success": False, "Error": "unknown request " + r}))
-ThreadingHTTPServer(("127.0.0.1", 8099), H).serve_forever()
+            answer = {"Success": True, "User": "Test", "Token": "offline", "Score": 0, "SoftcoreScore": 0, "Messages": 0}
+        elif r == "achievementsets":
+            answer = SET
+        elif r == "startsession":
+            answer = {"Success": True, "Unlocks": [], "HardcoreUnlocks": [], "ServerNow": 0}
+        elif r == "ping" and GID > 1000000000:
+            answer = {"Success": False, "Error": "Unknown game."}
+        print("ra_mock: %s" % r, flush=True)
+        data = json.dumps(answer).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    do_GET = do_POST
+
+    def log_message(self, *args):
+        pass
+
+
+ThreadingHTTPServer(("127.0.0.1", a.port), Handler).serve_forever()

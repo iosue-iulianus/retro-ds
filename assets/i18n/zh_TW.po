@@ -1014,6 +1014,12 @@ msgstr "新增"
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr "這個 ROM 沒有成就（MD5 %s）"
 
+msgid "Their set for this game needs another version of the ROM"
+msgstr "他們為這個遊戲做的成就集需要另一個版本的 ROM"
+
+msgid "Not supported by RetroAchievements"
+msgstr "RetroAchievements 不支援"
+
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "沒有找到金手指（見 wiki 的金手指頁）"
 
