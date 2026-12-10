@@ -2588,8 +2588,8 @@ static void preview_again(int scr) {
 }
 
 /* ---- Settings > Integrations (issue #53): other apps RetroDS works with.
- * A list on the left, the chosen one on the right:
- * what it does, its rows (settings or actions), how to use it. One entry
+ * A list on the left, the chosen one on the right: its rows (settings or
+ * actions), then how to use it. One entry
  * per app in integrations[]: SteamGridDB and RetroAchievements to come. */
 static char integMsg[300]; /* what the last action did */
 static bool integOk;
@@ -2598,7 +2598,7 @@ static char esdeMsgBuf[300];
 
 static void cocoon_action(const Config* cfg) {
 	integOk = cocoon_export(cfg->dataDir, cocoonFolder, sizeof(cocoonFolder), integMsg, sizeof(integMsg));
-	if (integOk) snprintf(integMsg, sizeof(integMsg), "%s", tr("Saved snes.yaml and psx.yaml."));
+	if (integOk) snprintf(integMsg, sizeof(integMsg), "%s", tr("Exported snes.yaml and psx.yaml."));
 }
 
 static void esde_action(void) {
@@ -2618,7 +2618,7 @@ static void page_action(Config* cfg, const char* id) {
 static const char* action_label(const char* id) {
 	if (!strcmp(id, "@map")) return N_("Map buttons");
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
-	if (!strcmp(id, "@cocoon")) return N_("Save the player files");
+	if (!strcmp(id, "@cocoon")) return N_("Export player files");
 	if (!strcmp(id, "@esde")) return N_("RetroDS in ES-DE");
 	return id;
 }
@@ -2635,14 +2635,13 @@ static const char* action_off(const char* id) {
 
 typedef struct {
 	const char* name;
-	const char* about;            /* a line under its name */
 	const char* keys[8];          /* its rows: settings, or actions (@...) */
 	const char* const* steps;     /* how to use it: lines; "@folder" is Cocoon's folder; a line starting with a digit is a step */
 	int nSteps;
 } Integration;
 
 static const char* const cocoonSteps[] = {
-	N_("Saves RetroDS as a player for Cocoon FE, in this folder:"),
+	N_("Saves two files to import in Cocoon FE, in this folder:"),
 	"@folder",
 	N_("Then, in Cocoon FE:"),
 	N_("1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml."),
@@ -2657,8 +2656,8 @@ static const char* const esdeSteps[] = {
 };
 #define NSTEPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 static const Integration integrations[] = {
-	{ "Cocoon FE", N_("Start your games in RetroDS from Cocoon FE."), { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
-	{ "ES-DE", N_("Start your games in RetroDS from ES-DE."), { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
+	{ "Cocoon FE", { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
+	{ "ES-DE", { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
 };
 #define N_INTEG ((int) (sizeof(integrations) / sizeof(integrations[0])))
 static int integSel;   /* the integration chosen (N_INTEG: Back) */
@@ -2789,12 +2788,10 @@ static SDL_Rect integ_card(int scr) {
 	int x = l.x + l.w + px * 4;
 	return (SDL_Rect) { x, l.y, p.x + p.w - px * 6 - x, l.h };
 }
-/* where the chosen one's rows start: under its name and line */
+/* where the chosen one's rows start: level with the list */
 static int integ_rows_top(int scr, int i) {
-	int px = (int) ui_px(scr);
-	SDL_Rect c = integ_card(scr);
-	int w = c.w - px * 6;
-	return c.y + px * 14 + ui_font_wrap_height(TF_BODY, w, px * 4, integrations[i].about) + px * 5;
+	(void) i;
+	return integ_card(scr).y;
 }
 static SDL_Rect integ_row(int scr, int i, int k) {
 	int px = (int) ui_px(scr);
@@ -2854,8 +2851,6 @@ static void draw_integrations(const Config* cfg, int scr) {
 	SDL_Rect c = integ_card(scr);
 	ui_group_vline(scr, c.x - px * 2, c.y, c.h); /* (no card: a line between the panes) */
 	int tx = c.x + px * 4, tw = c.w - px * 6;
-	ui_font_text(scr, TF_BOLD, tx, c.y + px * 5, fit_cap(TF_BOLD, px * 7, tw, in->name), in->name, C_TEXT, -1);
-	ui_font_wrap(scr, TF_BODY, tx, c.y + px * 11, tw, px * 4, in->about, C_DIM);
 	const Setting* rows[8];
 	const char* ids[8];
 	int n = integ_rows(i, rows, ids);
