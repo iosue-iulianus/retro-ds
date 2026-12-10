@@ -2492,7 +2492,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
 #endif
 	                                                          "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance", NULL } },
-	{ N_("Integrations"), N_("Cocoon, ES-DE"), GAME_ICON_INTEGRATIONS, { NULL } }, /* (its own layout: integrations[]) */
+	{ N_("Integrations"), N_("Cocoon FE, ES-DE"), GAME_ICON_INTEGRATIONS, { NULL } }, /* (its own layout: integrations[]) */
 };
 static int setPage = SP_HOME; /* SP_HOME, a category, or SP_SYSTEM (the older panel) */
 static int setSel;
@@ -2588,7 +2588,7 @@ static void preview_again(int scr) {
 }
 
 /* ---- Settings > Integrations (issue #53): other apps RetroDS works with.
- * A list on the left (each with how it stands), the chosen one on the right:
+ * A list on the left, the chosen one on the right:
  * what it does, its rows (settings or actions), how to use it. One entry
  * per app in integrations[]: SteamGridDB and RetroAchievements to come. */
 static char integMsg[300]; /* what the last action did */
@@ -2642,9 +2642,9 @@ typedef struct {
 } Integration;
 
 static const char* const cocoonSteps[] = {
-	N_("Saves RetroDS as a player for Cocoon, in this folder:"),
+	N_("Saves RetroDS as a player for Cocoon FE, in this folder:"),
 	"@folder",
-	N_("Then, in Cocoon:"),
+	N_("Then, in Cocoon FE:"),
 	N_("1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml."),
 	N_("2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."),
 	N_("3. For one game: edit the game, then Player: RetroDS."),
@@ -2657,25 +2657,13 @@ static const char* const esdeSteps[] = {
 };
 #define NSTEPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 static const Integration integrations[] = {
-	{ "Cocoon", N_("Start your games in RetroDS from Cocoon."), { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
+	{ "Cocoon FE", N_("Start your games in RetroDS from Cocoon FE."), { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
 	{ "ES-DE", N_("Start your games in RetroDS from ES-DE."), { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
 };
 #define N_INTEG ((int) (sizeof(integrations) / sizeof(integrations[0])))
 static int integSel;   /* the integration chosen (N_INTEG: Back) */
 static int integFocus; /* 0 the list, 1 the chosen one's rows */
 static int integRow;
-
-/* how one stands, for the list */
-static const char* integ_status(const Config* cfg, int i) {
-	if (!strcmp(integrations[i].name, "Cocoon")) {
-		char path[1100];
-		struct stat st;
-		snprintf(path, sizeof(path), "%s/cocoon/psx.yaml", cfg->dataDir);
-		return stat(path, &st) == 0 ? N_("Player files saved") : N_("Not set up");
-	}
-	if (!strcmp(integrations[i].name, "ES-DE")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
-	return NULL;
-}
 
 static int integ_rows(int i, const Setting** out, const char** ids) {
 	int n = 0;
@@ -2788,7 +2776,7 @@ static SDL_Rect integ_list(int scr) {
 static SDL_Rect integ_item(int scr, int i) {
 	int px = (int) ui_px(scr);
 	SDL_Rect l = integ_list(scr);
-	return (SDL_Rect) { l.x, l.y + i * (px * 22 + px * 2), l.w, px * 22 };
+	return (SDL_Rect) { l.x, l.y + i * (px * 16 + px * 2), l.w, px * 16 };
 }
 static SDL_Rect integ_back(int scr) {
 	int px = (int) ui_px(scr);
@@ -2849,16 +2837,13 @@ static void draw_integrations(const Config* cfg, int scr) {
 	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, p, px * 4);
 	draw_set_heading(scr, p, setPages[SP_INTEGRATIONS].name, setPages[SP_INTEGRATIONS].icon);
-	/* the list: names, how each stands; the chosen one a key (lit while its rows have the focus) */
+	/* the list: their names; the chosen one a key (lit while its rows have the focus) */
 	for (int i = 0; i < N_INTEG; ++i) {
 		SDL_Rect r = integ_item(scr, i);
 		bool chosen = i == integSel;
 		if (chosen) ui_key(scr, r, px * 3, integFocus == 0 ? KEY_SEL : KEY_LIT);
 		else if (i + 1 < N_INTEG && i + 1 != integSel) ui_group_line(scr, r.x + px * 4, r.y + r.h + px, r.w - px * 8);
-		int room = r.w - px * 10;
-		const char* status = integ_status(cfg, i);
-		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2 - (status ? px * 4 : 0), fit_cap(TF_BOLD, px * 6, room, integrations[i].name), integrations[i].name, C_TEXT, -1);
-		if (status) ui_font_text(scr, TF_BODY, r.x + px * 5, r.y + r.h / 2 + px * 5, fit_cap(TF_BODY, px * 4, room, tr(status)), status, chosen ? C_TEXT : C_DIM, -1);
+		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, r.w - px * 10, integrations[i].name), integrations[i].name, C_TEXT, -1);
 	}
 	SDL_Rect b = integ_back(scr);
 	ui_key(scr, b, px * 3, integSel == N_INTEG && integFocus == 0 ? KEY_SEL : KEY_PLAIN);
