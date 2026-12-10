@@ -2955,7 +2955,15 @@ static bool game_has_key(const char* k) {
 		if (!strcmp(gameKeys[i], k)) return true;
 	return false;
 }
+/* a row that's always for all games, whichever of This game / All games is
+ * lit: Pause menu, the app's, not a game's. A game's file can't hold it
+ * (config.c's perGameKeys), so one left there is no value of the game's
+ * own: no Game tag, nothing for X to take away. */
+static bool row_all_games(const char* k) {
+	return !strcmp(k, "pause_menu");
+}
 static bool game_has(const Setting* st) {
+	if (row_all_games(st->key)) return false;
 	return st->field == SF_FF ? game_has_key("fast_forward") || game_has_key("ff_speed") : game_has_key(st->key);
 }
 
@@ -3116,10 +3124,16 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		}
 		if (sel) {
 			note = off ? off : has ? N_("This game has its own value. X or tap Game: use the all-games value"): st->note;
+			if (!off && row_all_games(key)) {
+				/* (Pause menu: the app's, not a game's; said before what the row does) */
+				static char both[400];
+				snprintf(both, sizeof(both), "%s %s", tr("Always for all games."), tr(st->note));
+				note = both;
+			}
 		}
 	}
 	if (menuNote[0]) note = menuNote, noteGold = true;
-	else if (rowSel == 0) note = N_("A: this game or all games. On a setting, Y changes all games, X removes this game's value");
+	else if (rowSel == 0) note = scopeAll ? N_("Changes here are saved for all games") : N_("Changes here are saved for this game only");
 	if (n > ROW_VIS) {
 		/* more rows than fit: a bar at the right edge, where the rows are in the list */
 		SDL_Rect a = srow_rect(scr, rowTop + 1), z = srow_rect(scr, rowTop + ROW_VIS);
@@ -6215,7 +6229,7 @@ static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
 	if (!strncmp(key, "smw_", 4) || !strncmp(key, "yi_", 3)) all = false; /* (SMW-20, YI-9: one game's rows, kept for it) */
-	if (!strcmp(key, "pause_menu")) all = true;  /* (the app's, not a game's) */
+	if (row_all_games(key)) all = true;
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;
 		ovlSel = 0;

@@ -79,6 +79,8 @@ from a frontend). Patches isn't on the menu; Submit a bug report is the last row
 Every setting on the Screens, Look, Controls, Fast forward and System
 pages can be changed for this game or for all games. A bar above the rows
 reads **This game** / **All games**: the lit one is where a change goes.
+With the bar selected, the note under the rows says so ("Changes here are
+saved for this game only", or "for all games").
 
 | | for this game | for all games |
 |---|---|---|
@@ -92,8 +94,13 @@ reads **This game** / **All games**: the lit one is where a change goes.
   this game's own away.
 - A change for all games while this game has its own value is kept for
   the other games; this game keeps its own, and the note says so.
-- Pause menu is always for all games; the This game page's rows are
+- Pause menu is always for all games (the app's, not a game's): a change
+  goes to all games whichever is lit, it never wears a Game tag, and its
+  note starts "Always for all games.". The This game page's rows are
   always for this game.
+- Video clips and Clip frame rate are a game's own like the rest (the
+  owner, Dec 10, 2026, #66): each game can keep its own, and clips start
+  with them when the game does.
 
 The game list's Settings has no bar: everything changed there is for all
 games.
@@ -152,7 +159,8 @@ the app.
 
 A game's file only takes the keys in `config.c`'s `perGameKeys`: the ones
 read when a game starts or while it plays (the screens, the look, the
-buttons, rewind and fast forward, Show FPS, Sound delay, Save on quit,
+buttons, rewind and fast forward, Video clips and Clip frame rate, Show
+FPS, Sound delay, Save on quit,
 Auto-load, the This game rows). Anything else in it is ignored, with a
 line in the log. Folders, accounts, updates, hotkeys, the touch panel and
 the app's own look are for all games only.
