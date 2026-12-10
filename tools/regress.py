@@ -27,7 +27,8 @@ what to expect, and is one of three kinds:
 
 Options: --data DIR (test states and saves: $RETRODS_DATA, else
 ../test-data), --golden DIR (default DATA/golden), --report DIR (default
-build/regress: index.html with every case's pictures), -j N, --json FILE,
+build/regress: index.html with every case's pictures), -j/--jobs N (cases
+side by side, the longest first: the cores less one by default), --json FILE,
 --timeout S, --no-stamp, --fast (leave out the cases marked slow).
 
 States, saves and goldens are the games' data and live outside the repo.
@@ -587,6 +588,35 @@ figure{display:inline-block;margin:4px;vertical-align:top}small{font-weight:norm
         f.write(page)
 
 
+TIMES = os.path.join(ROOT, "build", "regress-times.json")   # each case's seconds in the last run that had it
+
+
+def expected_secs(case, times=None):
+    """how long a case should take: its last run's time here, else a guess
+    by its kind (a soak minutes, a check a minute or so, an app case less)"""
+    if times is None:
+        if not hasattr(expected_secs, "times"):
+            try:
+                expected_secs.times = json.load(open(TIMES))
+            except (OSError, ValueError):
+                expected_secs.times = {}
+        times = expected_secs.times
+    if case["id"] in times:
+        return times[case["id"]]
+    return 300 if case.get("slow") else 90 if case["kind"] == "check" else 40
+
+
+def save_times(results):
+    times = dict(getattr(expected_secs, "times", {}))
+    times.update({r["case"]["id"]: round(r["secs"], 1) for r in results if not r["skipped"] and not r["error"]})
+    try:
+        os.makedirs(os.path.dirname(TIMES), exist_ok=True)
+        with open(TIMES, "w") as f:
+            json.dump(times, f, indent=0, sort_keys=True)
+    except OSError:
+        pass
+
+
 def git(*a):
     return subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True).stdout.strip()
 
@@ -825,7 +855,8 @@ def main():
     ap.add_argument("--prune", action="store_true")
     ap.add_argument("--changed", nargs="?", const="auto", metavar="BASE")
     ap.add_argument("--fast", action="store_true", help="leave out the cases marked slow")
-    ap.add_argument("-j", type=int, default=max(2, (os.cpu_count() or 2) - 2))
+    ap.add_argument("-j", "--jobs", dest="j", type=int, default=max(1, (os.cpu_count() or 2) - 1),
+                    help="cases run side by side (default: the cores less one; 1: one after another)")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--json", metavar="FILE")
     ap.add_argument("--no-stamp", action="store_true")
@@ -925,9 +956,14 @@ def main():
             sys.exit("%s not found: run %s (scripts/setup-host.sh once)" % (need, how))
     args.work = tempfile.mkdtemp(prefix="retrods-regress-")
     t0 = time.time()
+    # the longest cases first (#94): in the cases' order a soak started last
+    # kept the run going on one core for minutes; the report keeps their order
+    order = sorted(range(len(cases)), key=lambda i: -expected_secs(cases[i]))
     with ThreadPoolExecutor(max_workers=args.j) as pool:
-        results = list(pool.map(lambda c: evaluate(c, args), cases))
+        done = dict(zip(order, pool.map(lambda i: evaluate(cases[i], args), order)))
+    results = [done[i] for i in range(len(cases))]
     secs = time.time() - t0
+    save_times(results)
     write_report(results, args.report)
     if args.json:
         json.dump([{"id": r["case"]["id"], "game": r["case"]["game"], "rules": r["case"].get("rules", []), "ok": r["ok"], "skipped": r["skipped"],

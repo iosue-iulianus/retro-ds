@@ -7,12 +7,13 @@ references, as each check in docs/games/*.md was first made. Run it before
 merging a branch that touches a second screen (scripts/check-games.sh
 builds the harness first).
 
-    check_games.py --alttp ROM --sm ROM --smw ROM [--yi ROM] --ff6 ROM [--sotn CUE] [--core SO] [--data DIR] [--out DIR] [--only NAME,...]
+    check_games.py --alttp ROM --sm ROM --smw ROM [--yi ROM] --ff6 ROM [--sotn CUE] [--core SO] [--data DIR] [--out DIR] [--only NAME,...] [-j N]
 
 --data: the test states (default ../test-data beside the repo); --out: where
 the harness writes (default a new folder in /tmp, removed when everything
 passes). A game whose ROM isn't given is skipped. Exits 1 if any check
-fails.
+fails. -j/--jobs: checks run side by side, each in a process of its own
+(the cores less one by default; the output in the same order as -j 1).
 
 A Link to the Past:
   items      the items screen's tilemap word for word as the game's
@@ -1901,6 +1902,52 @@ CHECKS = {
 }
 
 
+SOTN_JOB = "ra-sotn"   # (RetroAchievements on Symphony of the Night: ramap's and raunlock's, run once)
+
+
+def run_one(name, a, out):
+    """one check by name, as a serial run does it"""
+    if name == SOTN_JOB:
+        try:
+            ra_sotn(os.path.abspath(a.sotn), a.data, os.path.join(out, "ra-sotn"))
+        except Exception as ex:
+            report("ramap", False, "sotn could not run: %s" % ex)
+        return
+    game, fn = CHECKS[name]
+    if game == "ra":
+        roms = [(t, os.path.abspath(r)) for t, r in (("alttp", a.alttp), ("sm", a.sm), ("smw", a.smw), ("sotn", a.sotn)) if r]
+        try:
+            fn(roms, a.data, os.path.join(out, name))
+        except Exception as ex:
+            report(name, False, "could not run: %s" % ex)
+        return
+    rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw, "yi": a.yi, "ff6": a.ff6}[game]
+    if not rom:
+        print("%-9s skip (no %s ROM given)" % (name, game))
+        return
+    data = os.path.join(a.data, "a-link-to-the-past") if game == "alttp" else a.data
+    try:
+        fn(os.path.abspath(rom), data, os.path.join(out, name))
+    except Exception as ex:   # a check that can't run counts as failed
+        report(name, False, "could not run: %s" % ex)
+
+
+def run_captured(job):
+    """run_one in a worker process: (what it printed, what it reported)"""
+    import io
+    buf = io.StringIO()
+    old = sys.stdout
+    sys.stdout = buf
+    del results[:]
+    try:
+        run_one(*job)
+    except BaseException as ex:   # (whatever happens, the check is reported, not lost)
+        report(job[0], False, "could not run: %s" % ex)
+    finally:
+        sys.stdout = old
+    return buf.getvalue(), list(results)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--alttp", help="A Link to the Past (USA) ROM")
@@ -1913,6 +1960,8 @@ def main():
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--out")
     ap.add_argument("--only", help="comma-separated: " + ",".join(CHECKS))
+    ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1),
+                    help="checks run side by side (default: the cores less one; 1: one after another)")
     a = ap.parse_args()
     global CORE
     if a.core:
@@ -1922,29 +1971,23 @@ def main():
             sys.exit("missing %s: run make tools (scripts/setup-host.sh once)" % p)
     out = a.out or tempfile.mkdtemp(prefix="check-games-")
     names = a.only.split(",") if a.only else list(CHECKS)
-    for name in names:
-        game, fn = CHECKS[name]
-        if game == "ra":
-            roms = [(t, os.path.abspath(r)) for t, r in (("alttp", a.alttp), ("sm", a.sm), ("smw", a.smw), ("sotn", a.sotn)) if r]
-            try:
-                fn(roms, a.data, os.path.join(out, name))
-            except Exception as ex:
-                report(name, False, "could not run: %s" % ex)
-            continue
-        rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw, "yi": a.yi, "ff6": a.ff6}[game]
-        if not rom:
-            print("%-9s skip (no %s ROM given)" % (name, game))
-            continue
-        data = os.path.join(a.data, "a-link-to-the-past") if game == "alttp" else a.data
-        try:
-            fn(os.path.abspath(rom), data, os.path.join(out, name))
-        except Exception as ex:   # a check that can't run counts as failed
-            report(name, False, "could not run: %s" % ex)
+    jobs = [(name, a, out) for name in names]
     if a.sotn and (not a.only or {"ramap", "raunlock"} & set(names)):
-        try:
-            ra_sotn(os.path.abspath(a.sotn), a.data, os.path.join(out, "ra-sotn"))
-        except Exception as ex:
-            report("ramap", False, "sotn could not run: %s" % ex)
+        jobs.append((SOTN_JOB, a, out))
+    if a.jobs <= 1 or len(jobs) == 1:
+        for job in jobs:
+            run_one(*job)
+    else:
+        # each check in a process of its own (a fork: CORE and the options as
+        # set here), its own folder under out as before; what it prints and
+        # reports kept and given out in the order a serial run has (#94)
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=a.jobs, mp_context=multiprocessing.get_context("fork")) as pool:
+            for text, got in pool.map(run_captured, jobs):
+                sys.stdout.write(text)
+                sys.stdout.flush()
+                results.extend(got)
     failed = sum(1 for _, ok in results if not ok)
     print("\n%d of %d checks passed" % (len(results) - failed, len(results)))
     if failed or a.out:

@@ -18,13 +18,15 @@
 #   scripts/check-games.sh --alttp ROM --sm ROM --smw ROM [--yi ROM] --ff6 ROM [--sotn CUE] [--only items,smmap,...]
 set -e
 cd "$(dirname "$0")/.."
-make >/dev/null
-make tools >/dev/null
+# (on every core: on one, a fresh worktree's builds took 3.5 minutes, #94)
+j=-j$(nproc)
+make $j >/dev/null
+make $j tools >/dev/null
 # (the app as a local build: the cases with "app": "local")
-make app-local >/dev/null
+make $j app-local >/dev/null
 # (the sanitizers' builds, for the soaks: libasan may be missing)
-make tools-asan >/dev/null 2>&1 || true
-make app-asan >/dev/null 2>&1 || true
+make $j tools-asan >/dev/null 2>&1 || true
+make $j app-asan >/dev/null 2>&1 || true
 for a in "$@"; do
 	case "$a" in
 	--alttp|--sm|--smw|--yi|--ff6|--sotn|--only) exec python3 tools/check_games.py "$@" ;;

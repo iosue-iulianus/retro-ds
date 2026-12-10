@@ -272,12 +272,18 @@ not handoff files or checklists kept by hand.
    What's still to do goes in an issue. No new handoff files: the older
    `../handoff-*.md` stay until their work is done, then move to
    `../handoffs-done/`.
-4. **Before the pull request:** `scripts/pr-check.sh` in the worktree
-   (the CI scripts' self-tests, no game data in the branch, the desktop
-   build, the translations, `scripts/check-games.sh` with the player's
-   ROMs found beside the repository or in `~` by their CRC32). It prints
-   the template's **Host:** line with its counts; paste it. `--no-games`
-   only with the reason in the pull request.
+4. **Before the pull request:** `scripts/pr-check.sh` in the worktree,
+   on a clean tree (the CI scripts' self-tests, no game data in the
+   branch, the desktop build, the translations, the suite, the theme
+   check). The suite runs once (#94): `check-games.sh --changed`, the
+   games the branch touches, or every game when shared code, the Makefile
+   or the test tools changed (`tools/regress_changed.py` decides);
+   `--full` for every case whatever changed. Its pass leaves the commit's
+   stamp, which the stop hook and `scripts/verified.sh` take: no second run
+   of the suite for the same commit. It prints the template's **Host:**
+   line saying which suite ran ("check-games, changed: sm ff6: ..." or
+   "check-games, full ..."); paste it. `--no-games` only with the reason in
+   the pull request.
 5. **Publish:** `git push -u origin <slug>-issue-N`, then `gh pr create
    --base retrods` with the template filled in and "Fixes #N" in the
    description (not in a commit message: that would close the issue the
@@ -421,8 +427,11 @@ replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
    anything that moves. Open the pictures at full size and write what you
    expected and what you saw in `build/look-notes.md`. Not done until
    that's written.
-3. **The suite.** `scripts/check-games.sh` (about 6 minutes, host;
-   `--changed` for the games the branch touches, `--fast` while working).
+3. **The suite.** `scripts/check-games.sh` (the whole suite, host;
+   `--changed` for the games the branch touches, `--fast` while working;
+   cases run side by side, `-j N`, the cores less one by default). Run it
+   once a commit: `scripts/pr-check.sh` runs it for the pull request and
+   leaves the same stamp.
    A pass on a clean tree writes `build/verified/<commit>` (a commit that
    changes nothing the suite runs carries the last one forward). A new picture
    is approved (`tools/regress.py --update ID`) only after it was looked
@@ -474,8 +483,11 @@ accident. Don't work round them; if one is wrong, say so and fix the check.
 There is no release workflow: a release is made by hand.
 
 1. **The release commit** on the branch going into `retrods`: `VERSION`
-   bumped and `CHANGELOG.md`'s Unreleased dated (only there, not before).
-   The pull request merges into `retrods`, whose push runs CI.
+   bumped and `CHANGELOG.md`'s Unreleased dated (only there, not before),
+   then `scripts/pr-check.sh --full` on it: **the whole suite, always**,
+   before a release (#94), whatever the branch touches; its Host: line in
+   the pull request. The pull request merges into `retrods`, whose push
+   runs CI.
 2. **The APK** is that push's Android run (the release-signed build).
 3. **Upload it twice** to a normal release (not a pre-release: GitHub's
    `releases/latest`, which the updater reads, skips those), once as each
