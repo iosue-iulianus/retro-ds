@@ -10,6 +10,17 @@ Settings (Folders, Hotkeys, Updates), the second display drawn with the GPU
     scripts/setup-host.sh && make     # once
     tools/androidtest/build.sh
 
+It needs nothing beyond the desktop build (no GLES or NDK headers: the
+parts that would, video clips' encoder, are stood in for). It also lays
+the cores out as the APK has them, `build/host/android-cores/libsnes_a.so`
+to `_c` and `libswanstation.so` (copies of `build/host/`'s), where the
+program looks unless `RETRODS_CORE_DIR` says otherwise.
+`scripts/pr-check.sh` builds it when a pull request changes Android-side
+code (`tools/regress_changed.py android`: `android.c` and `.h`, this
+folder, `android/`, the Makefile, the sources with an `#ifdef
+__ANDROID__`) and always with `--full` (#82), so a function added to
+`android.c` without a stand-in here shows there.
+
 Run it like the desktop app, with these on top:
 
     SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=opengles2 \
@@ -25,7 +36,15 @@ Run it like the desktop app, with these on top:
   `SHOT:` captures the activity's window only.
 - `PICKED=PATH`: what Android's folder picker answers (Settings > Folders).
 - `RA_USER` / `RA_PASS`: what the RetroAchievements sign-in box answers.
-  HTTP (RetroAchievements, updates) goes through the `curl` command.
+  HTTP (RetroAchievements, updates, SteamGridDB) goes through the `curl`
+  command, its headers from a file of their own (never on the command line).
+- `STUB_TEXT`: what Android's text boxes answer (SteamGridDB's key and
+  search, a bug report's note); without it they're cancelled.
+- Video clips: available, so their rows (Speed and Sound, the pause menu's
+  System page) and Save Clip show as on a device, but nothing is recorded
+  (`stubs_clip.c`: the encoder is the NDK's); `STUB_CLIPS=0`, unavailable.
+  `STUB_MEDIA=DIR` stands for Pictures/RetroDS (else the state folder's).
+- `STUB_GAP_MM`: the screens' gap Android gives by the model's name (the Duo's).
 - Updates: `--update-url=http://127.0.0.1:8098/repos/iosue-iulianus/retro-ds/releases/latest`
   with `tools/update_mock.py --apk FILE` (unset the proxy variables for
   127.0.0.1). The "installer" copies the APK to `$STUB_INSTALLED` and
@@ -40,3 +59,6 @@ performance. Those need the CI APK on a device.
 
 When android.c gains a function the shared code calls, the link fails
 here with "undefined reference": add a stand-in to `stubs_extra.c`.
+A shared file that includes an NDK header the desktop doesn't have is
+left out of the link by `build.sh` with a stand-in of its own, as
+`src/clip.c` is (`stubs_clip.c`).

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Everything to check before a pull request (#44), run from its branch's
 # worktree: the CI scripts' self-tests, no game data in the branch, the
-# desktop build, the translations (as the i18n check does), the suite
+# desktop build, the desktop Android build (tools/androidtest, #82: CI has
+# no desktop build, so it's kept building here), the translations (as the
+# i18n check does), the suite
 # (scripts/check-games.sh: tools/regress.py's cases, with the ROMs
 # tools/games.py finds beside the repository or in ~; CI can't run these:
 # they're game data) and the theme check (every UI page in the 14
@@ -17,15 +19,18 @@
 # A run of the games a branch touches has short soaks (each soak's first
 # seconds); every game (shared code changed) and --full the whole soaks.
 # The theme check runs when the branch changes what it draws
-# (tools/regress_changed.py's UI list), and always with --full (#96).
+# (tools/regress_changed.py's UI list), and always with --full (#96). The
+# desktop Android build likewise, when the branch changes Android-side code
+# (its ANDROID list and the sources with an #ifdef __ANDROID__, #82).
 #
 # Prints the line for the pull request template's "Host:", saying which
 # suite, which soaks and whether the theme check ran; fails when anything
 # failed.
 #
 #   scripts/pr-check.sh [--full] [--no-games]
-#     --full       every game's cases with the whole soaks, and the theme
-#                  check, whatever the branch touches (a release)
+#     --full       every game's cases with the whole soaks, the theme check
+#                  and the desktop Android build, whatever the branch
+#                  touches (a release)
 #     --no-games   skip the suite and the theme check (say why in the pull request)
 #   scripts/pr-check.sh test   its self-test
 # Same idea as hakux-ds's ds/tools/pr-check.sh.
@@ -96,10 +101,22 @@ if bash scripts/ci/no-game-data.sh "$base" HEAD; then parts+=("no game data"); e
 step "the desktop build"
 if make -j"$(nproc)" > "$log/build.log" 2>&1 && make -j"$(nproc)" tools >> "$log/build.log" 2>&1; then
   w=$(grep -c 'warning:' "$log/build.log")
-  parts+=("build ($w warnings in what was compiled)")
+  parts+=("build ($w warnings in what was compiled)"); built=1
   echo "built; $w warnings in what was compiled ($log/build.log)"
 else
   failed+=("build ($log/build.log)"); parts+=("build FAILED"); tail -n 20 "$log/build.log"
+fi
+# the desktop Android build (#82), about a minute on one core, when the
+# branch changes Android-side code (tools/regress_changed.py android) or
+# with --full: beside the steps below, its result read before the summary
+ab="" askip=0
+if [ "$full" = 0 ] && ! andr=$(python3 tools/regress_changed.py android); then
+  askip=1
+elif [ "${built:-0}" = 1 ]; then
+  [ "$full" = 1 ] || echo "Android-side changes: $(echo $andr)"
+  tools/androidtest/build.sh > "$log/androidtest.log" 2>&1 &
+  ab=$!
+  echo "the desktop Android build (tools/androidtest/build.sh) runs beside the next steps"
 fi
 
 step "ES-DE's files (make test-esde, with ES-DE's lists from ../test-data/es-de)"
@@ -162,6 +179,19 @@ else
     failed+=("themes ($log/themes.log; build/themes/report.txt, sheets in build/themes/sheets)")
     parts+=("themes ${tp:-?} of ${tt:-?} pages FAILED")
   fi
+fi
+
+step "the desktop Android build (tools/androidtest/build.sh)"
+if [ "$askip" = 1 ]; then
+  echo "skipped: nothing Android-side changed (tools/regress_changed.py's ANDROID list, the sources with __ANDROID__; --full builds it)"
+  parts+=("androidtest: skipped (no Android changes)")
+elif [ -z "$ab" ]; then
+  failed+=("androidtest (no desktop build)"); parts+=("androidtest: not built"); echo "not built: the desktop build failed"
+elif wait "$ab"; then
+  parts+=("androidtest: built"); echo "built"
+else
+  failed+=("androidtest ($log/androidtest.log)"); parts+=("androidtest: FAILED")
+  grep -E 'error|undefined reference' "$log/androidtest.log" | head -n 10
 fi
 
 echo

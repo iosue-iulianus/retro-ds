@@ -56,6 +56,41 @@ def ui_changes(base=None):
     return [f for f in changed_files(base) if match(f, UI)], base
 
 
+# what the desktop Android build (tools/androidtest/build.sh) compiles as
+# Android's: android.c's header, its stand-ins, the Java side, the Makefile
+# (the build takes its link command from make), and every source with
+# Android-only code in it (an #ifdef __ANDROID__, found by android_sources:
+# library.c's Android rows, clip.c...). A pull request builds it only when
+# one of these changed (scripts/pr-check.sh, #82); --full and a release
+# always.
+ANDROID = ["src/android.[ch]", "tools/androidtest/*", "android/*", "Makefile"]
+
+
+def android_sources(base):
+    """the sources with __ANDROID__ in them, in the working tree or at base
+    (so a file whose Android code the branch took out counts too)"""
+    found = set()
+    src = os.path.join(ROOT, "src")
+    for name in os.listdir(src):
+        try:
+            if "__ANDROID__" in open(os.path.join(src, name), errors="replace").read():
+                found.add("src/" + name)
+        except (IsADirectoryError, OSError):
+            continue
+    try:
+        found |= set(git("grep", "-l", "__ANDROID__", base, "--", "src").replace(base + ":", "").split())
+    except subprocess.CalledProcessError:
+        pass  # (none at base: git grep exits 1)
+    return found
+
+
+def android_changes(base=None):
+    """the changed files the desktop Android build compiles as Android's, since base: (files, base)"""
+    base = base or default_base()
+    marked = android_sources(base)
+    return [f for f in changed_files(base) if match(f, ANDROID) or f in marked], base
+
+
 def git(*args):
     return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, check=True).stdout
 
@@ -106,11 +141,13 @@ def select(base=None):
 
 
 if __name__ == "__main__":
-    # regress_changed.py ui [BASE]: the UI files changed (one a line), exit 0;
-    # none: exit 1
+    # regress_changed.py ui|android [BASE]: the UI files changed (the theme
+    # check's), or the Android-side ones (the desktop Android build's), one
+    # a line, exit 0; none: exit 1
     import sys
-    if sys.argv[1:2] != ["ui"]:
-        sys.exit("usage: regress_changed.py ui [BASE]")
-    files, base = ui_changes(sys.argv[2] if len(sys.argv) > 2 else None)
+    if sys.argv[1:2] not in (["ui"], ["android"]):
+        sys.exit("usage: regress_changed.py ui|android [BASE]")
+    which = ui_changes if sys.argv[1] == "ui" else android_changes
+    files, base = which(sys.argv[2] if len(sys.argv) > 2 else None)
     print("\n".join(files))
     sys.exit(0 if files else 1)
