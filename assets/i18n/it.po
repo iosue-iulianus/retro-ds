@@ -1021,11 +1021,11 @@ msgstr "Nuovo"
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr "Nessun obiettivo per questa ROM (MD5 %s)"
 
-msgid "Its achievements need another version of the ROM"
-msgstr "I suoi obiettivi richiedono un'altra versione della ROM"
+msgid "Their set for this game needs another version of the ROM"
+msgstr "Il loro set per questo gioco richiede un'altra versione della ROM"
 
-msgid "Unsupported version of this game"
-msgstr "Versione non supportata di questo gioco"
+msgid "Not supported by RetroAchievements"
+msgstr "Non supportato da RetroAchievements"
 
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "Nessun trucco trovato (vedi Cheats nel wiki)"

@@ -766,7 +766,7 @@ static void load_done(int result, const char* error, rc_client_t* c, void* ud) {
 		/* not "no achievements yet": the game has them, for another version
 		 * (the stand-in stays loaded until the game ends; nothing to list) */
 		fprintf(stderr, "ra: the set doesn't support this version (MD5 %s)\n", gameHash);
-		note("Unsupported version of this game", "Its achievements need another version of the ROM");
+		note("Not supported by RetroAchievements", "Their set for this game needs another version of the ROM");
 		return;
 	}
 	gameLoaded = true;

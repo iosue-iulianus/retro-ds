@@ -1260,10 +1260,6 @@ msgstr ""
 msgid "Installing"
 msgstr ""
 
-#: src/ra.c:769
-msgid "Its achievements need another version of the ROM"
-msgstr ""
-
 #: src/game.c:775 src/library.c:751
 msgid "Jan"
 msgstr ""
@@ -1625,6 +1621,10 @@ msgstr ""
 
 #: src/library.c:2774
 msgid "Not set"
+msgstr ""
+
+#: src/ra.c:769
+msgid "Not supported by RetroAchievements"
 msgstr ""
 
 #: src/game.c:4948 src/library.c:2295
@@ -2958,6 +2958,10 @@ msgstr ""
 msgid "the top face button"
 msgstr ""
 
+#: src/ra.c:769
+msgid "Their set for this game needs another version of the ROM"
+msgstr ""
+
 #: src/library.c:2553
 msgid "Theme, color, menus, art"
 msgstr ""
@@ -3098,10 +3102,6 @@ msgstr ""
 
 #: src/game.c:7321
 msgid "Unpinned: the bar hides after 5 seconds."
-msgstr ""
-
-#: src/ra.c:769
-msgid "Unsupported version of this game"
 msgstr ""
 
 #: src/game.c:1208

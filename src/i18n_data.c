@@ -291,93 +291,93 @@ static const char* const lang_de_f286[] = { "Farbe des inneren Rahmens" };
 static const char* const lang_de_f287[] = { "Das Innere der Felder des zweiten Bildschirms." };
 static const char* const lang_de_f288[] = { "Installiert" };
 static const char* const lang_de_f289[] = { "Wird installiert" };
-static const char* const lang_de_f290[] = { "Seine Erfolge brauchen eine andere Version der ROM" };
-static const char* const lang_de_f291[] = { "Jan" };
-static const char* const lang_de_f292[] = { "Jul" };
-static const char* const lang_de_f293[] = { "Jun" };
-static const char* const lang_de_f294[] = { "Spielst\303\244nde neben den Spielen speichern" };
-static const char* const lang_de_f295[] = { "Bleibt in %d s wie es war, wenn nichts gedr\303\274ckt wird" };
-static const char* const lang_de_f296[] = { "F\303\274r alle Spiele beibehalten" };
-static const char* const lang_de_f297[] = { "Schl\303\274ssel vergessen." };
-static const char* const lang_de_f298[] = { "Schl\303\274ssel gespeichert." };
-static const char* const lang_de_f299[] = { "Bekannter %s-Patch, getestet: %s" };
-static const char* const lang_de_f300[] = { "Bekannter %s-Patch, ungetestet: %s. Der zweite Bildschirm funktioniert damit eventuell nicht" };
-static const char* const lang_de_f301[] = { "Bekannter %s-Patch: %s, gemacht f\303\274r %s. Diese ROM ist eine andere Version: Er kann das Spiel kaputt machen" };
-static const char* const lang_de_f302[] = { "Bekannter %s-Patch: %s, gemacht f\303\274r %s: Er kann f\303\274r diese ROM nicht aktiviert werden" };
-static const char* const lang_de_f303[] = { "Bekannter Romhack: %s, ungetestet" };
-static const char* const lang_de_f304[] = { "L1-Taste" };
-static const char* const lang_de_f305[] = { "L2-Taste" };
-static const char* const lang_de_f306[] = { "Sprache" };
-static const char* const lang_de_f307[] = { "Sprache, Ordner, Updates" };
-static const char* const lang_de_f308[] = { "Sprache, Updates, Spielst\303\244nde" };
-static const char* const lang_de_f309[] = { "Gro\303\237" };
-static const char* const lang_de_f310[] = { "Gr\303\266\303\237er" };
-static const char* const lang_de_f311[] = { "Zuletzt gepr\303\274ft: %s." };
-static const char* const lang_de_f312[] = { "Sp\303\244ter" };
-static const char* const lang_de_f313[] = { "Layout" };
-static const char* const lang_de_f314[] = { "Links" };
-static const char* const lang_de_f315[] = { "Linke Taste" };
-static const char* const lang_de_f316[] = { "Bleibt au\303\237en vor: Er ist f\303\274r die unver\303\244nderte ROM gemacht und muss deshalb zuerst kommen (nur ein solcher Patch kann aktiv sein). Schiebe ihn mit X nach oben" };
-static const char* const lang_de_f317[] = { "Linker Stick als Steuerkreuz" };
-static const char* const lang_de_f318[] = { "Linker Stick: links" };
-static const char* const lang_de_f319[] = { "Linker Stick: oben" };
-static const char* const lang_de_f320[] = { "Das System entscheiden lassen" };
-static const char* const lang_de_f321[] = { "Hell" };
-static const char* const lang_de_f322[] = { "Hell-/Dunkelmodus" };
-static const char* const lang_de_f323[] = { "Nur Spiele mit zweitem Bildschirm zeigen" };
-static const char* const lang_de_f324[] = { "Laden" };
-static const char* const lang_de_f325[] = { "Platz %d laden" };
-static const char* const lang_de_f326[] = { "Platz %d laden?" };
-static const char* const lang_de_f327[] = { "Laden fehlgeschlagen" };
-static const char* const lang_de_f328[] = { "Laden fehlgeschlagen." };
-static const char* const lang_de_f329[] = { "Spielstand laden" };
-static const char* const lang_de_f330[] = { "Spielstand %d laden" };
-static const char* const lang_de_f331[] = { "Spiele werden geladen..." };
-static const char* const lang_de_f332[] = { "Logo wird geladen..." };
-static const char* const lang_de_f333[] = { "Erfolge werden geladen..." };
-static const char* const lang_de_f334[] = { "Logos" };
-static const char* const lang_de_f335[] = { "Aussehen" };
-static const char* const lang_de_f336[] = { "Suche seine Bilder..." };
-static const char* const lang_de_f337[] = { "Suche das Spiel auf SteamGridDB..." };
-static const char* const lang_de_f338[] = { "Suche auf SteamGridDB..." };
-static const char* const lang_de_f339[] = { "F\303\274r eine andere Version des Spiels gemacht: Er kann f\303\274r diese ROM nicht aktiviert werden" };
-static const char* const lang_de_f340[] = { "Macht RetroDS in ES-DE zum Emulator f\303\274r Game-Boy-Advance-Spiele. F\303\274r ein nicht unterst\303\274tztes Spiel w\303\244hle in ES-DE einen anderen (Metadaten des Spiels > Alternativer Emulator)." };
-static const char* const lang_de_f341[] = { "Tasten zuweisen" };
-static const char* const lang_de_f342[] = { "M\303\244r" };
-static const char* const lang_de_f343[] = { "Bildwiederholrate angleichen" };
-static const char* const lang_de_f344[] = { "Max.: volle Geschwindigkeit, ein w\303\244rmeres Ger\303\244t und k\303\274rzere Akkulaufzeit." };
-static const char* const lang_de_f345[] = { "Mai" };
-static const char* const lang_de_f346[] = { "Mittel" };
-static const char* const lang_de_f347[] = { "Mittel (15 pro Sekunde)" };
-static const char* const lang_de_f348[] = { "Men\303\274-Hinweis" };
-static const char* const lang_de_f349[] = { "Modifizierte ROM: Der zweite Bildschirm funktioniert eventuell nicht" };
-static const char* const lang_de_f350[] = { "Verschieben" };
-static const char* const lang_de_f351[] = { "Verschieben: Hoch / Runter oder dorthin tippen, dann A (oder erneut tippen). Der weiter unten in der Liste wird sp\303\244ter angewendet" };
-static const char* const lang_de_f352[] = { "Name" };
-static const char* const lang_de_f353[] = { "Neu" };
-static const char* const lang_de_f354[] = { "Keine RetroArch-Spielst\303\244nde hier" };
-static const char* const lang_de_f355[] = { "Keine Erfolge f\303\274r diese ROM (MD5 %s)" };
-static const char* const lang_de_f356[] = { "Keine Antwort von SteamGridDB: Ist das Ger\303\244t online?" };
-static const char* const lang_de_f357[] = { "Kein Bild" };
-static const char* const lang_de_f358[] = { "Keine Cheats gefunden (siehe Cheats im Wiki)" };
-static const char* const lang_de_f359[] = { "Noch kein Clip zum Speichern" };
-static const char* const lang_de_f360[] = { "Kein Controller gefunden" };
-static const char* const lang_de_f361[] = { "Kein Ordner gew\303\244hlt." };
-static const char* const lang_de_f362[] = { "Keine Ordner hierin" };
-static const char* const lang_de_f363[] = { "Kein Spiel hat eigene Einstellungen." };
-static const char* const lang_de_f364[] = { "Keine Spiele gefunden" };
-static const char* const lang_de_f365[] = { "Keine Heroes f\303\274r dieses Spiel auf SteamGridDB." };
-static const char* const lang_de_f366[] = { "Keine Logos f\303\274r dieses Spiel auf SteamGridDB." };
-static const char* const lang_de_f367[] = { "Noch keine Patches hier" };
-static const char* const lang_de_f368[] = { "Noch kein Schnellstand gespeichert." };
-static const char* const lang_de_f369[] = { "Noch kein Spielstand gespeichert" };
-static const char* const lang_de_f370[] = { "Keine unterst\303\274tzten Spiele gefunden" };
-static const char* const lang_de_f371[] = { "Keine" };
-static const char* const lang_de_f372[] = { "Nicht mehr im Ordner: Er bleibt au\303\237en vor" };
-static const char* const lang_de_f373[] = { "Noch nicht auf SteamGridDB gefunden" };
-static const char* const lang_de_f374[] = { "Nicht auf SteamGridDB gefunden: Suche das Spiel im Tab Suche." };
-static const char* const lang_de_f375[] = { "Nicht fortgesetzt: RetroArch hat diesen Stand mit einem anderen SNES-Core gespeichert. Stelle RetroArchs SNES-Core auf bsnes, um Spielst\303\244nde zu teilen." };
-static const char* const lang_de_f376[] = { "Nicht gesetzt" };
+static const char* const lang_de_f290[] = { "Jan" };
+static const char* const lang_de_f291[] = { "Jul" };
+static const char* const lang_de_f292[] = { "Jun" };
+static const char* const lang_de_f293[] = { "Spielst\303\244nde neben den Spielen speichern" };
+static const char* const lang_de_f294[] = { "Bleibt in %d s wie es war, wenn nichts gedr\303\274ckt wird" };
+static const char* const lang_de_f295[] = { "F\303\274r alle Spiele beibehalten" };
+static const char* const lang_de_f296[] = { "Schl\303\274ssel vergessen." };
+static const char* const lang_de_f297[] = { "Schl\303\274ssel gespeichert." };
+static const char* const lang_de_f298[] = { "Bekannter %s-Patch, getestet: %s" };
+static const char* const lang_de_f299[] = { "Bekannter %s-Patch, ungetestet: %s. Der zweite Bildschirm funktioniert damit eventuell nicht" };
+static const char* const lang_de_f300[] = { "Bekannter %s-Patch: %s, gemacht f\303\274r %s. Diese ROM ist eine andere Version: Er kann das Spiel kaputt machen" };
+static const char* const lang_de_f301[] = { "Bekannter %s-Patch: %s, gemacht f\303\274r %s: Er kann f\303\274r diese ROM nicht aktiviert werden" };
+static const char* const lang_de_f302[] = { "Bekannter Romhack: %s, ungetestet" };
+static const char* const lang_de_f303[] = { "L1-Taste" };
+static const char* const lang_de_f304[] = { "L2-Taste" };
+static const char* const lang_de_f305[] = { "Sprache" };
+static const char* const lang_de_f306[] = { "Sprache, Ordner, Updates" };
+static const char* const lang_de_f307[] = { "Sprache, Updates, Spielst\303\244nde" };
+static const char* const lang_de_f308[] = { "Gro\303\237" };
+static const char* const lang_de_f309[] = { "Gr\303\266\303\237er" };
+static const char* const lang_de_f310[] = { "Zuletzt gepr\303\274ft: %s." };
+static const char* const lang_de_f311[] = { "Sp\303\244ter" };
+static const char* const lang_de_f312[] = { "Layout" };
+static const char* const lang_de_f313[] = { "Links" };
+static const char* const lang_de_f314[] = { "Linke Taste" };
+static const char* const lang_de_f315[] = { "Bleibt au\303\237en vor: Er ist f\303\274r die unver\303\244nderte ROM gemacht und muss deshalb zuerst kommen (nur ein solcher Patch kann aktiv sein). Schiebe ihn mit X nach oben" };
+static const char* const lang_de_f316[] = { "Linker Stick als Steuerkreuz" };
+static const char* const lang_de_f317[] = { "Linker Stick: links" };
+static const char* const lang_de_f318[] = { "Linker Stick: oben" };
+static const char* const lang_de_f319[] = { "Das System entscheiden lassen" };
+static const char* const lang_de_f320[] = { "Hell" };
+static const char* const lang_de_f321[] = { "Hell-/Dunkelmodus" };
+static const char* const lang_de_f322[] = { "Nur Spiele mit zweitem Bildschirm zeigen" };
+static const char* const lang_de_f323[] = { "Laden" };
+static const char* const lang_de_f324[] = { "Platz %d laden" };
+static const char* const lang_de_f325[] = { "Platz %d laden?" };
+static const char* const lang_de_f326[] = { "Laden fehlgeschlagen" };
+static const char* const lang_de_f327[] = { "Laden fehlgeschlagen." };
+static const char* const lang_de_f328[] = { "Spielstand laden" };
+static const char* const lang_de_f329[] = { "Spielstand %d laden" };
+static const char* const lang_de_f330[] = { "Spiele werden geladen..." };
+static const char* const lang_de_f331[] = { "Logo wird geladen..." };
+static const char* const lang_de_f332[] = { "Erfolge werden geladen..." };
+static const char* const lang_de_f333[] = { "Logos" };
+static const char* const lang_de_f334[] = { "Aussehen" };
+static const char* const lang_de_f335[] = { "Suche seine Bilder..." };
+static const char* const lang_de_f336[] = { "Suche das Spiel auf SteamGridDB..." };
+static const char* const lang_de_f337[] = { "Suche auf SteamGridDB..." };
+static const char* const lang_de_f338[] = { "F\303\274r eine andere Version des Spiels gemacht: Er kann f\303\274r diese ROM nicht aktiviert werden" };
+static const char* const lang_de_f339[] = { "Macht RetroDS in ES-DE zum Emulator f\303\274r Game-Boy-Advance-Spiele. F\303\274r ein nicht unterst\303\274tztes Spiel w\303\244hle in ES-DE einen anderen (Metadaten des Spiels > Alternativer Emulator)." };
+static const char* const lang_de_f340[] = { "Tasten zuweisen" };
+static const char* const lang_de_f341[] = { "M\303\244r" };
+static const char* const lang_de_f342[] = { "Bildwiederholrate angleichen" };
+static const char* const lang_de_f343[] = { "Max.: volle Geschwindigkeit, ein w\303\244rmeres Ger\303\244t und k\303\274rzere Akkulaufzeit." };
+static const char* const lang_de_f344[] = { "Mai" };
+static const char* const lang_de_f345[] = { "Mittel" };
+static const char* const lang_de_f346[] = { "Mittel (15 pro Sekunde)" };
+static const char* const lang_de_f347[] = { "Men\303\274-Hinweis" };
+static const char* const lang_de_f348[] = { "Modifizierte ROM: Der zweite Bildschirm funktioniert eventuell nicht" };
+static const char* const lang_de_f349[] = { "Verschieben" };
+static const char* const lang_de_f350[] = { "Verschieben: Hoch / Runter oder dorthin tippen, dann A (oder erneut tippen). Der weiter unten in der Liste wird sp\303\244ter angewendet" };
+static const char* const lang_de_f351[] = { "Name" };
+static const char* const lang_de_f352[] = { "Neu" };
+static const char* const lang_de_f353[] = { "Keine RetroArch-Spielst\303\244nde hier" };
+static const char* const lang_de_f354[] = { "Keine Erfolge f\303\274r diese ROM (MD5 %s)" };
+static const char* const lang_de_f355[] = { "Keine Antwort von SteamGridDB: Ist das Ger\303\244t online?" };
+static const char* const lang_de_f356[] = { "Kein Bild" };
+static const char* const lang_de_f357[] = { "Keine Cheats gefunden (siehe Cheats im Wiki)" };
+static const char* const lang_de_f358[] = { "Noch kein Clip zum Speichern" };
+static const char* const lang_de_f359[] = { "Kein Controller gefunden" };
+static const char* const lang_de_f360[] = { "Kein Ordner gew\303\244hlt." };
+static const char* const lang_de_f361[] = { "Keine Ordner hierin" };
+static const char* const lang_de_f362[] = { "Kein Spiel hat eigene Einstellungen." };
+static const char* const lang_de_f363[] = { "Keine Spiele gefunden" };
+static const char* const lang_de_f364[] = { "Keine Heroes f\303\274r dieses Spiel auf SteamGridDB." };
+static const char* const lang_de_f365[] = { "Keine Logos f\303\274r dieses Spiel auf SteamGridDB." };
+static const char* const lang_de_f366[] = { "Noch keine Patches hier" };
+static const char* const lang_de_f367[] = { "Noch kein Schnellstand gespeichert." };
+static const char* const lang_de_f368[] = { "Noch kein Spielstand gespeichert" };
+static const char* const lang_de_f369[] = { "Keine unterst\303\274tzten Spiele gefunden" };
+static const char* const lang_de_f370[] = { "Keine" };
+static const char* const lang_de_f371[] = { "Nicht mehr im Ordner: Er bleibt au\303\237en vor" };
+static const char* const lang_de_f372[] = { "Noch nicht auf SteamGridDB gefunden" };
+static const char* const lang_de_f373[] = { "Nicht auf SteamGridDB gefunden: Suche das Spiel im Tab Suche." };
+static const char* const lang_de_f374[] = { "Nicht fortgesetzt: RetroArch hat diesen Stand mit einem anderen SNES-Core gespeichert. Stelle RetroArchs SNES-Core auf bsnes, um Spielst\303\244nde zu teilen." };
+static const char* const lang_de_f375[] = { "Nicht gesetzt" };
+static const char* const lang_de_f376[] = { "Von RetroAchievements nicht unterst\303\274tzt" };
 static const char* const lang_de_f377[] = { "Nichts" };
 static const char* const lang_de_f378[] = { "Nichts unter diesem Namen gefunden." };
 static const char* const lang_de_f379[] = { "Nichts zugewiesen" };
@@ -675,40 +675,40 @@ static const char* const lang_de_f670[] = { "Der zweite Bildschirm" };
 static const char* const lang_de_f671[] = { "Der Shader ist aus" };
 static const char* const lang_de_f672[] = { "Der \303\274berschriebene Spielstand ist wieder da" };
 static const char* const lang_de_f673[] = { "Das System legt die Geschwindigkeit fest, wie bei seinen anderen Emulatoren. Wenn Spiele ruckeln oder der Ton aussetzt, probiere \342\200\236Auf Maximum setzen\342\200\234." };
-static const char* const lang_de_f674[] = { "Design, Farbe, Men\303\274s, Bilder" };
-static const char* const lang_de_f675[] = { "Es ist nicht genug Speicher frei, um das Update zu installieren." };
-static const char* const lang_de_f676[] = { "Dieser Ordner kann nicht ge\303\266ffnet werden" };
-static const char* const lang_de_f677[] = { "Dieses Spiel" };
-static const char* const lang_de_f678[] = { "Dieses Spiel hat einen eigenen Wert. X oder Spiel antippen: Wert aller Spiele nehmen" };
-static const char* const lang_de_f679[] = { "Dieses Spiel hat noch keine Erfolge" };
-static const char* const lang_de_f680[] = { "Das ist RetroDS v%s." };
-static const char* const lang_de_f681[] = { "Das ist v%s. Sucht nach einer neuen Version und l\303\244dt sie herunter und installiert sie." };
-static const char* const lang_de_f682[] = { "Dieser Spielstand kann nicht gelesen werden" };
-static const char* const lang_de_f683[] = { "Dieser Spielstand wurde %s gespeichert: Er funktioniert eventuell nicht" };
-static const char* const lang_de_f684[] = { "Alle Spiele zeigen: Hilfe (SELECT) > Unterst\303\274tzte Spiele." };
-static const char* const lang_de_f685[] = { "Heute, %s%s" };
-static const char* const lang_de_f686[] = { "Zusammen: %s" };
-static const char* const lang_de_f687[] = { "Obere Taste" };
-static const char* const lang_de_f688[] = { "Oben mittig" };
-static const char* const lang_de_f689[] = { "Oben links" };
-static const char* const lang_de_f690[] = { "Oben rechts" };
-static const char* const lang_de_f691[] = { "Oberer Bildschirm" };
-static const char* const lang_de_f692[] = { "Bild auf dem oberen Bildschirm" };
-static const char* const lang_de_f693[] = { "Turbo SNES A / PSX \342\227\213" };
-static const char* const lang_de_f694[] = { "Turbo SNES B / PSX \342\234\225" };
-static const char* const lang_de_f695[] = { "Turbo-Geschwindigkeit" };
-static const char* const lang_de_f696[] = { "Macht diese ROM zu einer anderen offiziellen Version: %s" };
-static const char* const lang_de_f697[] = { "Gib den Namen ein, dann Enter (Escape zum Abbrechen)." };
-static const char* const lang_de_f698[] = { "R\303\274ckg\303\244ngig" };
-static const char* const lang_de_f699[] = { "R\303\274ckg\303\244ngig fehlgeschlagen" };
-static const char* const lang_de_f700[] = { "Laden r\303\274ckg\303\244ngig" };
-static const char* const lang_de_f701[] = { "Speichern r\303\274ckg\303\244ngig" };
-static const char* const lang_de_f702[] = { "Unbekannte Version dieses Spiels" };
-static const char* const lang_de_f703[] = { "Freigeschaltet" };
-static const char* const lang_de_f704[] = { "Freischaltungen gesendet" };
-static const char* const lang_de_f705[] = { "Freischaltungen werden gesendet, sobald die Verbindung wieder da ist" };
-static const char* const lang_de_f706[] = { "Gel\303\266st: Die Leiste verschwindet nach 5 Sekunden." };
-static const char* const lang_de_f707[] = { "Nicht unterst\303\274tzte Version dieses Spiels" };
+static const char* const lang_de_f674[] = { "Ihr Set f\303\274r dieses Spiel braucht eine andere Version der ROM" };
+static const char* const lang_de_f675[] = { "Design, Farbe, Men\303\274s, Bilder" };
+static const char* const lang_de_f676[] = { "Es ist nicht genug Speicher frei, um das Update zu installieren." };
+static const char* const lang_de_f677[] = { "Dieser Ordner kann nicht ge\303\266ffnet werden" };
+static const char* const lang_de_f678[] = { "Dieses Spiel" };
+static const char* const lang_de_f679[] = { "Dieses Spiel hat einen eigenen Wert. X oder Spiel antippen: Wert aller Spiele nehmen" };
+static const char* const lang_de_f680[] = { "Dieses Spiel hat noch keine Erfolge" };
+static const char* const lang_de_f681[] = { "Das ist RetroDS v%s." };
+static const char* const lang_de_f682[] = { "Das ist v%s. Sucht nach einer neuen Version und l\303\244dt sie herunter und installiert sie." };
+static const char* const lang_de_f683[] = { "Dieser Spielstand kann nicht gelesen werden" };
+static const char* const lang_de_f684[] = { "Dieser Spielstand wurde %s gespeichert: Er funktioniert eventuell nicht" };
+static const char* const lang_de_f685[] = { "Alle Spiele zeigen: Hilfe (SELECT) > Unterst\303\274tzte Spiele." };
+static const char* const lang_de_f686[] = { "Heute, %s%s" };
+static const char* const lang_de_f687[] = { "Zusammen: %s" };
+static const char* const lang_de_f688[] = { "Obere Taste" };
+static const char* const lang_de_f689[] = { "Oben mittig" };
+static const char* const lang_de_f690[] = { "Oben links" };
+static const char* const lang_de_f691[] = { "Oben rechts" };
+static const char* const lang_de_f692[] = { "Oberer Bildschirm" };
+static const char* const lang_de_f693[] = { "Bild auf dem oberen Bildschirm" };
+static const char* const lang_de_f694[] = { "Turbo SNES A / PSX \342\227\213" };
+static const char* const lang_de_f695[] = { "Turbo SNES B / PSX \342\234\225" };
+static const char* const lang_de_f696[] = { "Turbo-Geschwindigkeit" };
+static const char* const lang_de_f697[] = { "Macht diese ROM zu einer anderen offiziellen Version: %s" };
+static const char* const lang_de_f698[] = { "Gib den Namen ein, dann Enter (Escape zum Abbrechen)." };
+static const char* const lang_de_f699[] = { "R\303\274ckg\303\244ngig" };
+static const char* const lang_de_f700[] = { "R\303\274ckg\303\244ngig fehlgeschlagen" };
+static const char* const lang_de_f701[] = { "Laden r\303\274ckg\303\244ngig" };
+static const char* const lang_de_f702[] = { "Speichern r\303\274ckg\303\244ngig" };
+static const char* const lang_de_f703[] = { "Unbekannte Version dieses Spiels" };
+static const char* const lang_de_f704[] = { "Freigeschaltet" };
+static const char* const lang_de_f705[] = { "Freischaltungen gesendet" };
+static const char* const lang_de_f706[] = { "Freischaltungen werden gesendet, sobald die Verbindung wieder da ist" };
+static const char* const lang_de_f707[] = { "Gel\303\266st: Die Leiste verschwindet nach 5 Sekunden." };
 static const char* const lang_de_f708[] = { "Ungetestet: Der zweite Bildschirm funktioniert damit eventuell nicht" };
 static const char* const lang_de_f709[] = { "Oben" };
 static const char* const lang_de_f710[] = { "Bis zu %d Patches k\303\266nnen gleichzeitig aktiv sein" };
@@ -1075,93 +1075,93 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Inside the second screen's panels.", lang_de_f287, 1 },
 	{ "Installed", lang_de_f288, 1 },
 	{ "Installing", lang_de_f289, 1 },
-	{ "Its achievements need another version of the ROM", lang_de_f290, 1 },
-	{ "Jan", lang_de_f291, 1 },
-	{ "Jul", lang_de_f292, 1 },
-	{ "Jun", lang_de_f293, 1 },
-	{ "Keep saves next to the games", lang_de_f294, 1 },
-	{ "Kept as it was in %d s if nothing is pressed", lang_de_f295, 1 },
-	{ "Kept for every game", lang_de_f296, 1 },
-	{ "Key forgotten.", lang_de_f297, 1 },
-	{ "Key saved.", lang_de_f298, 1 },
-	{ "Known %s patch, tested: %s", lang_de_f299, 1 },
-	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_de_f300, 1 },
-	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_de_f301, 1 },
-	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_de_f302, 1 },
-	{ "Known romhack: %s, untested", lang_de_f303, 1 },
-	{ "L1 button", lang_de_f304, 1 },
-	{ "L2 button", lang_de_f305, 1 },
-	{ "Language", lang_de_f306, 1 },
-	{ "Language, folders, updates", lang_de_f307, 1 },
-	{ "Language, updates, save states", lang_de_f308, 1 },
-	{ "Large", lang_de_f309, 1 },
-	{ "Larger", lang_de_f310, 1 },
-	{ "Last checked %s.", lang_de_f311, 1 },
-	{ "Later", lang_de_f312, 1 },
-	{ "Layout", lang_de_f313, 1 },
-	{ "Left", lang_de_f314, 1 },
-	{ "Left button", lang_de_f315, 1 },
-	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_de_f316, 1 },
-	{ "Left stick as D-pad", lang_de_f317, 1 },
-	{ "Left stick: left", lang_de_f318, 1 },
-	{ "Left stick: up", lang_de_f319, 1 },
-	{ "Let the system decide", lang_de_f320, 1 },
-	{ "Light", lang_de_f321, 1 },
-	{ "Light/dark mode", lang_de_f322, 1 },
-	{ "List only second-screen games", lang_de_f323, 1 },
-	{ "Load", lang_de_f324, 1 },
-	{ "Load Slot %d", lang_de_f325, 1 },
-	{ "Load Slot %d?", lang_de_f326, 1 },
-	{ "Load failed", lang_de_f327, 1 },
-	{ "Load failed.", lang_de_f328, 1 },
-	{ "Load state", lang_de_f329, 1 },
-	{ "Load state %d", lang_de_f330, 1 },
-	{ "Loading games...", lang_de_f331, 1 },
-	{ "Loading logo...", lang_de_f332, 1 },
-	{ "Loading the achievements...", lang_de_f333, 1 },
-	{ "Logos", lang_de_f334, 1 },
-	{ "Look", lang_de_f335, 1 },
-	{ "Looking for its art...", lang_de_f336, 1 },
-	{ "Looking for the game on SteamGridDB...", lang_de_f337, 1 },
-	{ "Looking on SteamGridDB...", lang_de_f338, 1 },
-	{ "Made for another version of the game: it can't be switched on for this ROM", lang_de_f339, 1 },
-	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_de_f340, 1 },
-	{ "Map buttons", lang_de_f341, 1 },
-	{ "Mar", lang_de_f342, 1 },
-	{ "Match display rate", lang_de_f343, 1 },
-	{ "Max: full speed, a warmer device and a shorter battery.", lang_de_f344, 1 },
-	{ "May", lang_de_f345, 1 },
-	{ "Medium", lang_de_f346, 1 },
-	{ "Medium (15 a second)", lang_de_f347, 1 },
-	{ "Menu hint", lang_de_f348, 1 },
-	{ "Modified ROM: the second screen may not work", lang_de_f349, 1 },
-	{ "Move", lang_de_f350, 1 },
-	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_de_f351, 1 },
-	{ "Name", lang_de_f352, 1 },
-	{ "New", lang_de_f353, 1 },
-	{ "No RetroArch states here", lang_de_f354, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_de_f355, 1 },
-	{ "No answer from SteamGridDB: is the device online?", lang_de_f356, 1 },
-	{ "No art", lang_de_f357, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_de_f358, 1 },
-	{ "No clip to save yet", lang_de_f359, 1 },
-	{ "No controller found", lang_de_f360, 1 },
-	{ "No folder chosen.", lang_de_f361, 1 },
-	{ "No folders in this one", lang_de_f362, 1 },
-	{ "No game has settings of its own.", lang_de_f363, 1 },
-	{ "No games found", lang_de_f364, 1 },
-	{ "No heroes for this game on SteamGridDB.", lang_de_f365, 1 },
-	{ "No logos for this game on SteamGridDB.", lang_de_f366, 1 },
-	{ "No patches here yet", lang_de_f367, 1 },
-	{ "No quick state saved yet.", lang_de_f368, 1 },
-	{ "No save state yet", lang_de_f369, 1 },
-	{ "No supported games found", lang_de_f370, 1 },
-	{ "None", lang_de_f371, 1 },
-	{ "Not in the folder anymore: it's left out", lang_de_f372, 1 },
-	{ "Not matched on SteamGridDB yet", lang_de_f373, 1 },
-	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_de_f374, 1 },
-	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_de_f375, 1 },
-	{ "Not set", lang_de_f376, 1 },
+	{ "Jan", lang_de_f290, 1 },
+	{ "Jul", lang_de_f291, 1 },
+	{ "Jun", lang_de_f292, 1 },
+	{ "Keep saves next to the games", lang_de_f293, 1 },
+	{ "Kept as it was in %d s if nothing is pressed", lang_de_f294, 1 },
+	{ "Kept for every game", lang_de_f295, 1 },
+	{ "Key forgotten.", lang_de_f296, 1 },
+	{ "Key saved.", lang_de_f297, 1 },
+	{ "Known %s patch, tested: %s", lang_de_f298, 1 },
+	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_de_f299, 1 },
+	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_de_f300, 1 },
+	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_de_f301, 1 },
+	{ "Known romhack: %s, untested", lang_de_f302, 1 },
+	{ "L1 button", lang_de_f303, 1 },
+	{ "L2 button", lang_de_f304, 1 },
+	{ "Language", lang_de_f305, 1 },
+	{ "Language, folders, updates", lang_de_f306, 1 },
+	{ "Language, updates, save states", lang_de_f307, 1 },
+	{ "Large", lang_de_f308, 1 },
+	{ "Larger", lang_de_f309, 1 },
+	{ "Last checked %s.", lang_de_f310, 1 },
+	{ "Later", lang_de_f311, 1 },
+	{ "Layout", lang_de_f312, 1 },
+	{ "Left", lang_de_f313, 1 },
+	{ "Left button", lang_de_f314, 1 },
+	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_de_f315, 1 },
+	{ "Left stick as D-pad", lang_de_f316, 1 },
+	{ "Left stick: left", lang_de_f317, 1 },
+	{ "Left stick: up", lang_de_f318, 1 },
+	{ "Let the system decide", lang_de_f319, 1 },
+	{ "Light", lang_de_f320, 1 },
+	{ "Light/dark mode", lang_de_f321, 1 },
+	{ "List only second-screen games", lang_de_f322, 1 },
+	{ "Load", lang_de_f323, 1 },
+	{ "Load Slot %d", lang_de_f324, 1 },
+	{ "Load Slot %d?", lang_de_f325, 1 },
+	{ "Load failed", lang_de_f326, 1 },
+	{ "Load failed.", lang_de_f327, 1 },
+	{ "Load state", lang_de_f328, 1 },
+	{ "Load state %d", lang_de_f329, 1 },
+	{ "Loading games...", lang_de_f330, 1 },
+	{ "Loading logo...", lang_de_f331, 1 },
+	{ "Loading the achievements...", lang_de_f332, 1 },
+	{ "Logos", lang_de_f333, 1 },
+	{ "Look", lang_de_f334, 1 },
+	{ "Looking for its art...", lang_de_f335, 1 },
+	{ "Looking for the game on SteamGridDB...", lang_de_f336, 1 },
+	{ "Looking on SteamGridDB...", lang_de_f337, 1 },
+	{ "Made for another version of the game: it can't be switched on for this ROM", lang_de_f338, 1 },
+	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_de_f339, 1 },
+	{ "Map buttons", lang_de_f340, 1 },
+	{ "Mar", lang_de_f341, 1 },
+	{ "Match display rate", lang_de_f342, 1 },
+	{ "Max: full speed, a warmer device and a shorter battery.", lang_de_f343, 1 },
+	{ "May", lang_de_f344, 1 },
+	{ "Medium", lang_de_f345, 1 },
+	{ "Medium (15 a second)", lang_de_f346, 1 },
+	{ "Menu hint", lang_de_f347, 1 },
+	{ "Modified ROM: the second screen may not work", lang_de_f348, 1 },
+	{ "Move", lang_de_f349, 1 },
+	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_de_f350, 1 },
+	{ "Name", lang_de_f351, 1 },
+	{ "New", lang_de_f352, 1 },
+	{ "No RetroArch states here", lang_de_f353, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_de_f354, 1 },
+	{ "No answer from SteamGridDB: is the device online?", lang_de_f355, 1 },
+	{ "No art", lang_de_f356, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_de_f357, 1 },
+	{ "No clip to save yet", lang_de_f358, 1 },
+	{ "No controller found", lang_de_f359, 1 },
+	{ "No folder chosen.", lang_de_f360, 1 },
+	{ "No folders in this one", lang_de_f361, 1 },
+	{ "No game has settings of its own.", lang_de_f362, 1 },
+	{ "No games found", lang_de_f363, 1 },
+	{ "No heroes for this game on SteamGridDB.", lang_de_f364, 1 },
+	{ "No logos for this game on SteamGridDB.", lang_de_f365, 1 },
+	{ "No patches here yet", lang_de_f366, 1 },
+	{ "No quick state saved yet.", lang_de_f367, 1 },
+	{ "No save state yet", lang_de_f368, 1 },
+	{ "No supported games found", lang_de_f369, 1 },
+	{ "None", lang_de_f370, 1 },
+	{ "Not in the folder anymore: it's left out", lang_de_f371, 1 },
+	{ "Not matched on SteamGridDB yet", lang_de_f372, 1 },
+	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_de_f373, 1 },
+	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_de_f374, 1 },
+	{ "Not set", lang_de_f375, 1 },
+	{ "Not supported by RetroAchievements", lang_de_f376, 1 },
 	{ "Nothing", lang_de_f377, 1 },
 	{ "Nothing found by that name.", lang_de_f378, 1 },
 	{ "Nothing mapped", lang_de_f379, 1 },
@@ -1459,40 +1459,40 @@ static const I18nEntry lang_de_entries[] = {
 	{ "The shader is off", lang_de_f671, 1 },
 	{ "The state saved over is back", lang_de_f672, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_de_f673, 1 },
-	{ "Theme, color, menus, art", lang_de_f674, 1 },
-	{ "There isn't enough storage free to install the update.", lang_de_f675, 1 },
-	{ "This folder can't be opened", lang_de_f676, 1 },
-	{ "This game", lang_de_f677, 1 },
-	{ "This game has its own value. X or tap Game: use the all-games value", lang_de_f678, 1 },
-	{ "This game has no achievements yet", lang_de_f679, 1 },
-	{ "This is RetroDS v%s.", lang_de_f680, 1 },
-	{ "This is v%s. Look for a new version, and download and install it.", lang_de_f681, 1 },
-	{ "This state can't be read", lang_de_f682, 1 },
-	{ "This state was saved %s: it may not work", lang_de_f683, 1 },
-	{ "To list every game: Help (SELECT) > Supported Games.", lang_de_f684, 1 },
-	{ "Today, %s%s", lang_de_f685, 1 },
-	{ "Together: %s", lang_de_f686, 1 },
-	{ "Top button", lang_de_f687, 1 },
-	{ "Top center", lang_de_f688, 1 },
-	{ "Top left", lang_de_f689, 1 },
-	{ "Top right", lang_de_f690, 1 },
-	{ "Top screen", lang_de_f691, 1 },
-	{ "Top screen art", lang_de_f692, 1 },
-	{ "Turbo SNES A / PSX \342\227\213", lang_de_f693, 1 },
-	{ "Turbo SNES B / PSX \342\234\225", lang_de_f694, 1 },
-	{ "Turbo speed", lang_de_f695, 1 },
-	{ "Turns this ROM into another official release: %s", lang_de_f696, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_de_f697, 1 },
-	{ "Undo", lang_de_f698, 1 },
-	{ "Undo failed", lang_de_f699, 1 },
-	{ "Undo load", lang_de_f700, 1 },
-	{ "Undo save", lang_de_f701, 1 },
-	{ "Unknown version of this game", lang_de_f702, 1 },
-	{ "Unlocked", lang_de_f703, 1 },
-	{ "Unlocks sent", lang_de_f704, 1 },
-	{ "Unlocks will be sent when the connection is back", lang_de_f705, 1 },
-	{ "Unpinned: the bar hides after 5 seconds.", lang_de_f706, 1 },
-	{ "Unsupported version of this game", lang_de_f707, 1 },
+	{ "Their set for this game needs another version of the ROM", lang_de_f674, 1 },
+	{ "Theme, color, menus, art", lang_de_f675, 1 },
+	{ "There isn't enough storage free to install the update.", lang_de_f676, 1 },
+	{ "This folder can't be opened", lang_de_f677, 1 },
+	{ "This game", lang_de_f678, 1 },
+	{ "This game has its own value. X or tap Game: use the all-games value", lang_de_f679, 1 },
+	{ "This game has no achievements yet", lang_de_f680, 1 },
+	{ "This is RetroDS v%s.", lang_de_f681, 1 },
+	{ "This is v%s. Look for a new version, and download and install it.", lang_de_f682, 1 },
+	{ "This state can't be read", lang_de_f683, 1 },
+	{ "This state was saved %s: it may not work", lang_de_f684, 1 },
+	{ "To list every game: Help (SELECT) > Supported Games.", lang_de_f685, 1 },
+	{ "Today, %s%s", lang_de_f686, 1 },
+	{ "Together: %s", lang_de_f687, 1 },
+	{ "Top button", lang_de_f688, 1 },
+	{ "Top center", lang_de_f689, 1 },
+	{ "Top left", lang_de_f690, 1 },
+	{ "Top right", lang_de_f691, 1 },
+	{ "Top screen", lang_de_f692, 1 },
+	{ "Top screen art", lang_de_f693, 1 },
+	{ "Turbo SNES A / PSX \342\227\213", lang_de_f694, 1 },
+	{ "Turbo SNES B / PSX \342\234\225", lang_de_f695, 1 },
+	{ "Turbo speed", lang_de_f696, 1 },
+	{ "Turns this ROM into another official release: %s", lang_de_f697, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_de_f698, 1 },
+	{ "Undo", lang_de_f699, 1 },
+	{ "Undo failed", lang_de_f700, 1 },
+	{ "Undo load", lang_de_f701, 1 },
+	{ "Undo save", lang_de_f702, 1 },
+	{ "Unknown version of this game", lang_de_f703, 1 },
+	{ "Unlocked", lang_de_f704, 1 },
+	{ "Unlocks sent", lang_de_f705, 1 },
+	{ "Unlocks will be sent when the connection is back", lang_de_f706, 1 },
+	{ "Unpinned: the bar hides after 5 seconds.", lang_de_f707, 1 },
 	{ "Untested: the second screen may not work with it", lang_de_f708, 1 },
 	{ "Up", lang_de_f709, 1 },
 	{ "Up to %d patches can be on at once", lang_de_f710, 1 },
@@ -1860,93 +1860,93 @@ static const char* const lang_es_f286[] = { "Color del marco interior" };
 static const char* const lang_es_f287[] = { "El interior de los paneles de la segunda pantalla." };
 static const char* const lang_es_f288[] = { "Instalada" };
 static const char* const lang_es_f289[] = { "Instalando" };
-static const char* const lang_es_f290[] = { "Sus logros necesitan otra versi\303\263n de la ROM" };
-static const char* const lang_es_f291[] = { "Ene" };
-static const char* const lang_es_f292[] = { "Jul" };
-static const char* const lang_es_f293[] = { "Jun" };
-static const char* const lang_es_f294[] = { "Guardar partidas junto a los juegos" };
-static const char* const lang_es_f295[] = { "Se conserva como estaba en %d s si no se pulsa nada" };
-static const char* const lang_es_f296[] = { "Conservado para todos los juegos" };
-static const char* const lang_es_f297[] = { "Clave olvidada." };
-static const char* const lang_es_f298[] = { "Clave guardada." };
-static const char* const lang_es_f299[] = { "Parche %s conocido, probado: %s" };
-static const char* const lang_es_f300[] = { "Parche %s conocido, sin probar: %s. Puede que la segunda pantalla no funcione con \303\251l" };
-static const char* const lang_es_f301[] = { "Parche %s conocido: %s, hecho para %s. Esta ROM es otra versi\303\263n: puede estropear el juego" };
-static const char* const lang_es_f302[] = { "Parche %s conocido: %s, hecho para %s: no se puede activar para esta ROM" };
-static const char* const lang_es_f303[] = { "Romhack conocido: %s, sin probar" };
-static const char* const lang_es_f304[] = { "Bot\303\263n L1" };
-static const char* const lang_es_f305[] = { "Bot\303\263n L2" };
-static const char* const lang_es_f306[] = { "Idioma" };
-static const char* const lang_es_f307[] = { "Idioma, carpetas, actualizaciones" };
-static const char* const lang_es_f308[] = { "Idioma, actualizaciones, estados" };
-static const char* const lang_es_f309[] = { "Grande" };
-static const char* const lang_es_f310[] = { "M\303\241s grande" };
-static const char* const lang_es_f311[] = { "\303\232ltima comprobaci\303\263n: %s." };
-static const char* const lang_es_f312[] = { "M\303\241s tarde" };
-static const char* const lang_es_f313[] = { "Dise\303\261o" };
-static const char* const lang_es_f314[] = { "Izquierda" };
-static const char* const lang_es_f315[] = { "Bot\303\263n izquierdo" };
-static const char* const lang_es_f316[] = { "Se deja fuera donde est\303\241: est\303\241 hecho para la ROM sin cambios, as\303\255 que tiene que ir primero (solo puede haber uno as\303\255 activado). S\303\272belo con X" };
-static const char* const lang_es_f317[] = { "Stick izquierdo como cruceta" };
-static const char* const lang_es_f318[] = { "Stick izquierdo: izquierda" };
-static const char* const lang_es_f319[] = { "Stick izquierdo: arriba" };
-static const char* const lang_es_f320[] = { "Que decida el sistema" };
-static const char* const lang_es_f321[] = { "Claro" };
-static const char* const lang_es_f322[] = { "Modo claro/oscuro" };
-static const char* const lang_es_f323[] = { "Mostrar solo juegos con segunda pantalla" };
-static const char* const lang_es_f324[] = { "Cargar" };
-static const char* const lang_es_f325[] = { "Cargar ranura %d" };
-static const char* const lang_es_f326[] = { "\302\277Cargar ranura %d?" };
-static const char* const lang_es_f327[] = { "Error al cargar" };
-static const char* const lang_es_f328[] = { "Error al cargar." };
-static const char* const lang_es_f329[] = { "Cargar estado" };
-static const char* const lang_es_f330[] = { "Cargar estado %d" };
-static const char* const lang_es_f331[] = { "Cargando juegos..." };
-static const char* const lang_es_f332[] = { "Cargando logo..." };
-static const char* const lang_es_f333[] = { "Cargando los logros..." };
-static const char* const lang_es_f334[] = { "Logos" };
-static const char* const lang_es_f335[] = { "Aspecto" };
-static const char* const lang_es_f336[] = { "Buscando su arte..." };
-static const char* const lang_es_f337[] = { "Buscando el juego en SteamGridDB..." };
-static const char* const lang_es_f338[] = { "Buscando en SteamGridDB..." };
-static const char* const lang_es_f339[] = { "Hecho para otra versi\303\263n del juego: no se puede activar para esta ROM" };
-static const char* const lang_es_f340[] = { "Hace de RetroDS el emulador de juegos de Game Boy Advance en ES-DE. Para un juego que no admite, elige otro en ES-DE (metadatos del juego > Emulador alternativo)." };
-static const char* const lang_es_f341[] = { "Asignar botones" };
-static const char* const lang_es_f342[] = { "Mar" };
-static const char* const lang_es_f343[] = { "Igualar frecuencia de pantalla" };
-static const char* const lang_es_f344[] = { "M\303\241x.: velocidad total, un dispositivo m\303\241s caliente y menos bater\303\255a." };
-static const char* const lang_es_f345[] = { "May" };
-static const char* const lang_es_f346[] = { "Mediano" };
-static const char* const lang_es_f347[] = { "Media (15 por segundo)" };
-static const char* const lang_es_f348[] = { "Aviso del men\303\272" };
-static const char* const lang_es_f349[] = { "ROM modificada: puede que la segunda pantalla no funcione" };
-static const char* const lang_es_f350[] = { "Mover" };
-static const char* const lang_es_f351[] = { "Movi\303\251ndolo: Arriba / Abajo o toca donde va, y luego A (o t\303\263calo de nuevo). El que est\303\241 m\303\241s abajo en la lista se aplica despu\303\251s" };
-static const char* const lang_es_f352[] = { "Nombre" };
-static const char* const lang_es_f353[] = { "Nuevo" };
-static const char* const lang_es_f354[] = { "No hay estados de RetroArch aqu\303\255" };
-static const char* const lang_es_f355[] = { "No hay logros para esta ROM (MD5 %s)" };
-static const char* const lang_es_f356[] = { "Sin respuesta de SteamGridDB: \302\277est\303\241 conectado el dispositivo?" };
-static const char* const lang_es_f357[] = { "Sin arte" };
-static const char* const lang_es_f358[] = { "No se encontraron trucos (consulta Trucos en la wiki)" };
-static const char* const lang_es_f359[] = { "A\303\272n no hay clip para guardar" };
-static const char* const lang_es_f360[] = { "No se encontr\303\263 ning\303\272n mando" };
-static const char* const lang_es_f361[] = { "No se eligi\303\263 ninguna carpeta." };
-static const char* const lang_es_f362[] = { "No hay carpetas en esta" };
-static const char* const lang_es_f363[] = { "Ning\303\272n juego tiene ajustes propios." };
-static const char* const lang_es_f364[] = { "No se encontraron juegos" };
-static const char* const lang_es_f365[] = { "No hay heroes para este juego en SteamGridDB." };
-static const char* const lang_es_f366[] = { "No hay logos para este juego en SteamGridDB." };
-static const char* const lang_es_f367[] = { "A\303\272n no hay parches aqu\303\255" };
-static const char* const lang_es_f368[] = { "A\303\272n no hay un estado r\303\241pido guardado." };
-static const char* const lang_es_f369[] = { "\302\241a\303\272n no hay estado guardado" };
-static const char* const lang_es_f370[] = { "No se encontraron juegos compatibles" };
-static const char* const lang_es_f371[] = { "Ninguno" };
-static const char* const lang_es_f372[] = { "Ya no est\303\241 en la carpeta: se deja fuera" };
-static const char* const lang_es_f373[] = { "A\303\272n no encontrado en SteamGridDB" };
-static const char* const lang_es_f374[] = { "No encontrado en SteamGridDB: busca el juego en la pesta\303\261a Buscar." };
-static const char* const lang_es_f375[] = { "No se reanud\303\263: RetroArch guard\303\263 este estado con otro n\303\272cleo de SNES. Pon bsnes como n\303\272cleo de SNES de RetroArch para compartir estados." };
-static const char* const lang_es_f376[] = { "Sin definir" };
+static const char* const lang_es_f290[] = { "Ene" };
+static const char* const lang_es_f291[] = { "Jul" };
+static const char* const lang_es_f292[] = { "Jun" };
+static const char* const lang_es_f293[] = { "Guardar partidas junto a los juegos" };
+static const char* const lang_es_f294[] = { "Se conserva como estaba en %d s si no se pulsa nada" };
+static const char* const lang_es_f295[] = { "Conservado para todos los juegos" };
+static const char* const lang_es_f296[] = { "Clave olvidada." };
+static const char* const lang_es_f297[] = { "Clave guardada." };
+static const char* const lang_es_f298[] = { "Parche %s conocido, probado: %s" };
+static const char* const lang_es_f299[] = { "Parche %s conocido, sin probar: %s. Puede que la segunda pantalla no funcione con \303\251l" };
+static const char* const lang_es_f300[] = { "Parche %s conocido: %s, hecho para %s. Esta ROM es otra versi\303\263n: puede estropear el juego" };
+static const char* const lang_es_f301[] = { "Parche %s conocido: %s, hecho para %s: no se puede activar para esta ROM" };
+static const char* const lang_es_f302[] = { "Romhack conocido: %s, sin probar" };
+static const char* const lang_es_f303[] = { "Bot\303\263n L1" };
+static const char* const lang_es_f304[] = { "Bot\303\263n L2" };
+static const char* const lang_es_f305[] = { "Idioma" };
+static const char* const lang_es_f306[] = { "Idioma, carpetas, actualizaciones" };
+static const char* const lang_es_f307[] = { "Idioma, actualizaciones, estados" };
+static const char* const lang_es_f308[] = { "Grande" };
+static const char* const lang_es_f309[] = { "M\303\241s grande" };
+static const char* const lang_es_f310[] = { "\303\232ltima comprobaci\303\263n: %s." };
+static const char* const lang_es_f311[] = { "M\303\241s tarde" };
+static const char* const lang_es_f312[] = { "Dise\303\261o" };
+static const char* const lang_es_f313[] = { "Izquierda" };
+static const char* const lang_es_f314[] = { "Bot\303\263n izquierdo" };
+static const char* const lang_es_f315[] = { "Se deja fuera donde est\303\241: est\303\241 hecho para la ROM sin cambios, as\303\255 que tiene que ir primero (solo puede haber uno as\303\255 activado). S\303\272belo con X" };
+static const char* const lang_es_f316[] = { "Stick izquierdo como cruceta" };
+static const char* const lang_es_f317[] = { "Stick izquierdo: izquierda" };
+static const char* const lang_es_f318[] = { "Stick izquierdo: arriba" };
+static const char* const lang_es_f319[] = { "Que decida el sistema" };
+static const char* const lang_es_f320[] = { "Claro" };
+static const char* const lang_es_f321[] = { "Modo claro/oscuro" };
+static const char* const lang_es_f322[] = { "Mostrar solo juegos con segunda pantalla" };
+static const char* const lang_es_f323[] = { "Cargar" };
+static const char* const lang_es_f324[] = { "Cargar ranura %d" };
+static const char* const lang_es_f325[] = { "\302\277Cargar ranura %d?" };
+static const char* const lang_es_f326[] = { "Error al cargar" };
+static const char* const lang_es_f327[] = { "Error al cargar." };
+static const char* const lang_es_f328[] = { "Cargar estado" };
+static const char* const lang_es_f329[] = { "Cargar estado %d" };
+static const char* const lang_es_f330[] = { "Cargando juegos..." };
+static const char* const lang_es_f331[] = { "Cargando logo..." };
+static const char* const lang_es_f332[] = { "Cargando los logros..." };
+static const char* const lang_es_f333[] = { "Logos" };
+static const char* const lang_es_f334[] = { "Aspecto" };
+static const char* const lang_es_f335[] = { "Buscando su arte..." };
+static const char* const lang_es_f336[] = { "Buscando el juego en SteamGridDB..." };
+static const char* const lang_es_f337[] = { "Buscando en SteamGridDB..." };
+static const char* const lang_es_f338[] = { "Hecho para otra versi\303\263n del juego: no se puede activar para esta ROM" };
+static const char* const lang_es_f339[] = { "Hace de RetroDS el emulador de juegos de Game Boy Advance en ES-DE. Para un juego que no admite, elige otro en ES-DE (metadatos del juego > Emulador alternativo)." };
+static const char* const lang_es_f340[] = { "Asignar botones" };
+static const char* const lang_es_f341[] = { "Mar" };
+static const char* const lang_es_f342[] = { "Igualar frecuencia de pantalla" };
+static const char* const lang_es_f343[] = { "M\303\241x.: velocidad total, un dispositivo m\303\241s caliente y menos bater\303\255a." };
+static const char* const lang_es_f344[] = { "May" };
+static const char* const lang_es_f345[] = { "Mediano" };
+static const char* const lang_es_f346[] = { "Media (15 por segundo)" };
+static const char* const lang_es_f347[] = { "Aviso del men\303\272" };
+static const char* const lang_es_f348[] = { "ROM modificada: puede que la segunda pantalla no funcione" };
+static const char* const lang_es_f349[] = { "Mover" };
+static const char* const lang_es_f350[] = { "Movi\303\251ndolo: Arriba / Abajo o toca donde va, y luego A (o t\303\263calo de nuevo). El que est\303\241 m\303\241s abajo en la lista se aplica despu\303\251s" };
+static const char* const lang_es_f351[] = { "Nombre" };
+static const char* const lang_es_f352[] = { "Nuevo" };
+static const char* const lang_es_f353[] = { "No hay estados de RetroArch aqu\303\255" };
+static const char* const lang_es_f354[] = { "No hay logros para esta ROM (MD5 %s)" };
+static const char* const lang_es_f355[] = { "Sin respuesta de SteamGridDB: \302\277est\303\241 conectado el dispositivo?" };
+static const char* const lang_es_f356[] = { "Sin arte" };
+static const char* const lang_es_f357[] = { "No se encontraron trucos (consulta Trucos en la wiki)" };
+static const char* const lang_es_f358[] = { "A\303\272n no hay clip para guardar" };
+static const char* const lang_es_f359[] = { "No se encontr\303\263 ning\303\272n mando" };
+static const char* const lang_es_f360[] = { "No se eligi\303\263 ninguna carpeta." };
+static const char* const lang_es_f361[] = { "No hay carpetas en esta" };
+static const char* const lang_es_f362[] = { "Ning\303\272n juego tiene ajustes propios." };
+static const char* const lang_es_f363[] = { "No se encontraron juegos" };
+static const char* const lang_es_f364[] = { "No hay heroes para este juego en SteamGridDB." };
+static const char* const lang_es_f365[] = { "No hay logos para este juego en SteamGridDB." };
+static const char* const lang_es_f366[] = { "A\303\272n no hay parches aqu\303\255" };
+static const char* const lang_es_f367[] = { "A\303\272n no hay un estado r\303\241pido guardado." };
+static const char* const lang_es_f368[] = { "\302\241a\303\272n no hay estado guardado" };
+static const char* const lang_es_f369[] = { "No se encontraron juegos compatibles" };
+static const char* const lang_es_f370[] = { "Ninguno" };
+static const char* const lang_es_f371[] = { "Ya no est\303\241 en la carpeta: se deja fuera" };
+static const char* const lang_es_f372[] = { "A\303\272n no encontrado en SteamGridDB" };
+static const char* const lang_es_f373[] = { "No encontrado en SteamGridDB: busca el juego en la pesta\303\261a Buscar." };
+static const char* const lang_es_f374[] = { "No se reanud\303\263: RetroArch guard\303\263 este estado con otro n\303\272cleo de SNES. Pon bsnes como n\303\272cleo de SNES de RetroArch para compartir estados." };
+static const char* const lang_es_f375[] = { "Sin definir" };
+static const char* const lang_es_f376[] = { "No compatible con RetroAchievements" };
 static const char* const lang_es_f377[] = { "Nada" };
 static const char* const lang_es_f378[] = { "No se encontr\303\263 nada con ese nombre." };
 static const char* const lang_es_f379[] = { "Nada asignado" };
@@ -2244,40 +2244,40 @@ static const char* const lang_es_f670[] = { "La segunda pantalla" };
 static const char* const lang_es_f671[] = { "El shader est\303\241 desactivado" };
 static const char* const lang_es_f672[] = { "El estado sobrescrito ha vuelto" };
 static const char* const lang_es_f673[] = { "El sistema fija la velocidad, como con sus otros emuladores. Si los juegos van a tirones o el sonido se corta, prueba Poner al m\303\241ximo." };
-static const char* const lang_es_f674[] = { "Tema, color, men\303\272s, arte" };
-static const char* const lang_es_f675[] = { "No hay espacio libre suficiente para instalar la actualizaci\303\263n." };
-static const char* const lang_es_f676[] = { "No se puede abrir esta carpeta" };
-static const char* const lang_es_f677[] = { "Este juego" };
-static const char* const lang_es_f678[] = { "Este juego tiene su propio valor. X o toca Juego: usar el valor de todos los juegos" };
-static const char* const lang_es_f679[] = { "Este juego a\303\272n no tiene logros" };
-static const char* const lang_es_f680[] = { "Esta es RetroDS v%s." };
-static const char* const lang_es_f681[] = { "Esta es v%s. Busca una versi\303\263n nueva, y desc\303\241rgala e inst\303\241lala." };
-static const char* const lang_es_f682[] = { "No se puede leer este estado" };
-static const char* const lang_es_f683[] = { "Este estado se guard\303\263 %s: puede que no funcione" };
-static const char* const lang_es_f684[] = { "Para ver todos los juegos: Ayuda (SELECT) > Juegos compatibles." };
-static const char* const lang_es_f685[] = { "Hoy, %s%s" };
-static const char* const lang_es_f686[] = { "Juntos: %s" };
-static const char* const lang_es_f687[] = { "Bot\303\263n superior" };
-static const char* const lang_es_f688[] = { "Arriba en el centro" };
-static const char* const lang_es_f689[] = { "Arriba a la izquierda" };
-static const char* const lang_es_f690[] = { "Arriba a la derecha" };
-static const char* const lang_es_f691[] = { "Pantalla superior" };
-static const char* const lang_es_f692[] = { "Arte de la pantalla de arriba" };
-static const char* const lang_es_f693[] = { "Turbo SNES A / PSX \342\227\213" };
-static const char* const lang_es_f694[] = { "Turbo SNES B / PSX \342\234\225" };
-static const char* const lang_es_f695[] = { "Velocidad del turbo" };
-static const char* const lang_es_f696[] = { "Convierte esta ROM en otra versi\303\263n oficial: %s" };
-static const char* const lang_es_f697[] = { "Escribe el nombre y pulsa Intro (Escape para cancelar)." };
-static const char* const lang_es_f698[] = { "Deshacer" };
-static const char* const lang_es_f699[] = { "No se pudo deshacer" };
-static const char* const lang_es_f700[] = { "Deshacer carga" };
-static const char* const lang_es_f701[] = { "Deshacer guardado" };
-static const char* const lang_es_f702[] = { "Versi\303\263n desconocida de este juego" };
-static const char* const lang_es_f703[] = { "Desbloqueado" };
-static const char* const lang_es_f704[] = { "Logros enviados" };
-static const char* const lang_es_f705[] = { "Los logros se enviar\303\241n cuando vuelva la conexi\303\263n" };
-static const char* const lang_es_f706[] = { "Suelta: la barra se oculta tras 5 segundos." };
-static const char* const lang_es_f707[] = { "Versi\303\263n no compatible de este juego" };
+static const char* const lang_es_f674[] = { "Su set para este juego necesita otra versi\303\263n de la ROM" };
+static const char* const lang_es_f675[] = { "Tema, color, men\303\272s, arte" };
+static const char* const lang_es_f676[] = { "No hay espacio libre suficiente para instalar la actualizaci\303\263n." };
+static const char* const lang_es_f677[] = { "No se puede abrir esta carpeta" };
+static const char* const lang_es_f678[] = { "Este juego" };
+static const char* const lang_es_f679[] = { "Este juego tiene su propio valor. X o toca Juego: usar el valor de todos los juegos" };
+static const char* const lang_es_f680[] = { "Este juego a\303\272n no tiene logros" };
+static const char* const lang_es_f681[] = { "Esta es RetroDS v%s." };
+static const char* const lang_es_f682[] = { "Esta es v%s. Busca una versi\303\263n nueva, y desc\303\241rgala e inst\303\241lala." };
+static const char* const lang_es_f683[] = { "No se puede leer este estado" };
+static const char* const lang_es_f684[] = { "Este estado se guard\303\263 %s: puede que no funcione" };
+static const char* const lang_es_f685[] = { "Para ver todos los juegos: Ayuda (SELECT) > Juegos compatibles." };
+static const char* const lang_es_f686[] = { "Hoy, %s%s" };
+static const char* const lang_es_f687[] = { "Juntos: %s" };
+static const char* const lang_es_f688[] = { "Bot\303\263n superior" };
+static const char* const lang_es_f689[] = { "Arriba en el centro" };
+static const char* const lang_es_f690[] = { "Arriba a la izquierda" };
+static const char* const lang_es_f691[] = { "Arriba a la derecha" };
+static const char* const lang_es_f692[] = { "Pantalla superior" };
+static const char* const lang_es_f693[] = { "Arte de la pantalla de arriba" };
+static const char* const lang_es_f694[] = { "Turbo SNES A / PSX \342\227\213" };
+static const char* const lang_es_f695[] = { "Turbo SNES B / PSX \342\234\225" };
+static const char* const lang_es_f696[] = { "Velocidad del turbo" };
+static const char* const lang_es_f697[] = { "Convierte esta ROM en otra versi\303\263n oficial: %s" };
+static const char* const lang_es_f698[] = { "Escribe el nombre y pulsa Intro (Escape para cancelar)." };
+static const char* const lang_es_f699[] = { "Deshacer" };
+static const char* const lang_es_f700[] = { "No se pudo deshacer" };
+static const char* const lang_es_f701[] = { "Deshacer carga" };
+static const char* const lang_es_f702[] = { "Deshacer guardado" };
+static const char* const lang_es_f703[] = { "Versi\303\263n desconocida de este juego" };
+static const char* const lang_es_f704[] = { "Desbloqueado" };
+static const char* const lang_es_f705[] = { "Logros enviados" };
+static const char* const lang_es_f706[] = { "Los logros se enviar\303\241n cuando vuelva la conexi\303\263n" };
+static const char* const lang_es_f707[] = { "Suelta: la barra se oculta tras 5 segundos." };
 static const char* const lang_es_f708[] = { "Sin probar: puede que la segunda pantalla no funcione con \303\251l" };
 static const char* const lang_es_f709[] = { "Arriba" };
 static const char* const lang_es_f710[] = { "Se pueden activar hasta %d parches a la vez" };
@@ -2644,93 +2644,93 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Inside the second screen's panels.", lang_es_f287, 1 },
 	{ "Installed", lang_es_f288, 1 },
 	{ "Installing", lang_es_f289, 1 },
-	{ "Its achievements need another version of the ROM", lang_es_f290, 1 },
-	{ "Jan", lang_es_f291, 1 },
-	{ "Jul", lang_es_f292, 1 },
-	{ "Jun", lang_es_f293, 1 },
-	{ "Keep saves next to the games", lang_es_f294, 1 },
-	{ "Kept as it was in %d s if nothing is pressed", lang_es_f295, 1 },
-	{ "Kept for every game", lang_es_f296, 1 },
-	{ "Key forgotten.", lang_es_f297, 1 },
-	{ "Key saved.", lang_es_f298, 1 },
-	{ "Known %s patch, tested: %s", lang_es_f299, 1 },
-	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_es_f300, 1 },
-	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_es_f301, 1 },
-	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_es_f302, 1 },
-	{ "Known romhack: %s, untested", lang_es_f303, 1 },
-	{ "L1 button", lang_es_f304, 1 },
-	{ "L2 button", lang_es_f305, 1 },
-	{ "Language", lang_es_f306, 1 },
-	{ "Language, folders, updates", lang_es_f307, 1 },
-	{ "Language, updates, save states", lang_es_f308, 1 },
-	{ "Large", lang_es_f309, 1 },
-	{ "Larger", lang_es_f310, 1 },
-	{ "Last checked %s.", lang_es_f311, 1 },
-	{ "Later", lang_es_f312, 1 },
-	{ "Layout", lang_es_f313, 1 },
-	{ "Left", lang_es_f314, 1 },
-	{ "Left button", lang_es_f315, 1 },
-	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_es_f316, 1 },
-	{ "Left stick as D-pad", lang_es_f317, 1 },
-	{ "Left stick: left", lang_es_f318, 1 },
-	{ "Left stick: up", lang_es_f319, 1 },
-	{ "Let the system decide", lang_es_f320, 1 },
-	{ "Light", lang_es_f321, 1 },
-	{ "Light/dark mode", lang_es_f322, 1 },
-	{ "List only second-screen games", lang_es_f323, 1 },
-	{ "Load", lang_es_f324, 1 },
-	{ "Load Slot %d", lang_es_f325, 1 },
-	{ "Load Slot %d?", lang_es_f326, 1 },
-	{ "Load failed", lang_es_f327, 1 },
-	{ "Load failed.", lang_es_f328, 1 },
-	{ "Load state", lang_es_f329, 1 },
-	{ "Load state %d", lang_es_f330, 1 },
-	{ "Loading games...", lang_es_f331, 1 },
-	{ "Loading logo...", lang_es_f332, 1 },
-	{ "Loading the achievements...", lang_es_f333, 1 },
-	{ "Logos", lang_es_f334, 1 },
-	{ "Look", lang_es_f335, 1 },
-	{ "Looking for its art...", lang_es_f336, 1 },
-	{ "Looking for the game on SteamGridDB...", lang_es_f337, 1 },
-	{ "Looking on SteamGridDB...", lang_es_f338, 1 },
-	{ "Made for another version of the game: it can't be switched on for this ROM", lang_es_f339, 1 },
-	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_es_f340, 1 },
-	{ "Map buttons", lang_es_f341, 1 },
-	{ "Mar", lang_es_f342, 1 },
-	{ "Match display rate", lang_es_f343, 1 },
-	{ "Max: full speed, a warmer device and a shorter battery.", lang_es_f344, 1 },
-	{ "May", lang_es_f345, 1 },
-	{ "Medium", lang_es_f346, 1 },
-	{ "Medium (15 a second)", lang_es_f347, 1 },
-	{ "Menu hint", lang_es_f348, 1 },
-	{ "Modified ROM: the second screen may not work", lang_es_f349, 1 },
-	{ "Move", lang_es_f350, 1 },
-	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_es_f351, 1 },
-	{ "Name", lang_es_f352, 1 },
-	{ "New", lang_es_f353, 1 },
-	{ "No RetroArch states here", lang_es_f354, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_es_f355, 1 },
-	{ "No answer from SteamGridDB: is the device online?", lang_es_f356, 1 },
-	{ "No art", lang_es_f357, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_es_f358, 1 },
-	{ "No clip to save yet", lang_es_f359, 1 },
-	{ "No controller found", lang_es_f360, 1 },
-	{ "No folder chosen.", lang_es_f361, 1 },
-	{ "No folders in this one", lang_es_f362, 1 },
-	{ "No game has settings of its own.", lang_es_f363, 1 },
-	{ "No games found", lang_es_f364, 1 },
-	{ "No heroes for this game on SteamGridDB.", lang_es_f365, 1 },
-	{ "No logos for this game on SteamGridDB.", lang_es_f366, 1 },
-	{ "No patches here yet", lang_es_f367, 1 },
-	{ "No quick state saved yet.", lang_es_f368, 1 },
-	{ "No save state yet", lang_es_f369, 1 },
-	{ "No supported games found", lang_es_f370, 1 },
-	{ "None", lang_es_f371, 1 },
-	{ "Not in the folder anymore: it's left out", lang_es_f372, 1 },
-	{ "Not matched on SteamGridDB yet", lang_es_f373, 1 },
-	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_es_f374, 1 },
-	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_es_f375, 1 },
-	{ "Not set", lang_es_f376, 1 },
+	{ "Jan", lang_es_f290, 1 },
+	{ "Jul", lang_es_f291, 1 },
+	{ "Jun", lang_es_f292, 1 },
+	{ "Keep saves next to the games", lang_es_f293, 1 },
+	{ "Kept as it was in %d s if nothing is pressed", lang_es_f294, 1 },
+	{ "Kept for every game", lang_es_f295, 1 },
+	{ "Key forgotten.", lang_es_f296, 1 },
+	{ "Key saved.", lang_es_f297, 1 },
+	{ "Known %s patch, tested: %s", lang_es_f298, 1 },
+	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_es_f299, 1 },
+	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_es_f300, 1 },
+	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_es_f301, 1 },
+	{ "Known romhack: %s, untested", lang_es_f302, 1 },
+	{ "L1 button", lang_es_f303, 1 },
+	{ "L2 button", lang_es_f304, 1 },
+	{ "Language", lang_es_f305, 1 },
+	{ "Language, folders, updates", lang_es_f306, 1 },
+	{ "Language, updates, save states", lang_es_f307, 1 },
+	{ "Large", lang_es_f308, 1 },
+	{ "Larger", lang_es_f309, 1 },
+	{ "Last checked %s.", lang_es_f310, 1 },
+	{ "Later", lang_es_f311, 1 },
+	{ "Layout", lang_es_f312, 1 },
+	{ "Left", lang_es_f313, 1 },
+	{ "Left button", lang_es_f314, 1 },
+	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_es_f315, 1 },
+	{ "Left stick as D-pad", lang_es_f316, 1 },
+	{ "Left stick: left", lang_es_f317, 1 },
+	{ "Left stick: up", lang_es_f318, 1 },
+	{ "Let the system decide", lang_es_f319, 1 },
+	{ "Light", lang_es_f320, 1 },
+	{ "Light/dark mode", lang_es_f321, 1 },
+	{ "List only second-screen games", lang_es_f322, 1 },
+	{ "Load", lang_es_f323, 1 },
+	{ "Load Slot %d", lang_es_f324, 1 },
+	{ "Load Slot %d?", lang_es_f325, 1 },
+	{ "Load failed", lang_es_f326, 1 },
+	{ "Load failed.", lang_es_f327, 1 },
+	{ "Load state", lang_es_f328, 1 },
+	{ "Load state %d", lang_es_f329, 1 },
+	{ "Loading games...", lang_es_f330, 1 },
+	{ "Loading logo...", lang_es_f331, 1 },
+	{ "Loading the achievements...", lang_es_f332, 1 },
+	{ "Logos", lang_es_f333, 1 },
+	{ "Look", lang_es_f334, 1 },
+	{ "Looking for its art...", lang_es_f335, 1 },
+	{ "Looking for the game on SteamGridDB...", lang_es_f336, 1 },
+	{ "Looking on SteamGridDB...", lang_es_f337, 1 },
+	{ "Made for another version of the game: it can't be switched on for this ROM", lang_es_f338, 1 },
+	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_es_f339, 1 },
+	{ "Map buttons", lang_es_f340, 1 },
+	{ "Mar", lang_es_f341, 1 },
+	{ "Match display rate", lang_es_f342, 1 },
+	{ "Max: full speed, a warmer device and a shorter battery.", lang_es_f343, 1 },
+	{ "May", lang_es_f344, 1 },
+	{ "Medium", lang_es_f345, 1 },
+	{ "Medium (15 a second)", lang_es_f346, 1 },
+	{ "Menu hint", lang_es_f347, 1 },
+	{ "Modified ROM: the second screen may not work", lang_es_f348, 1 },
+	{ "Move", lang_es_f349, 1 },
+	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_es_f350, 1 },
+	{ "Name", lang_es_f351, 1 },
+	{ "New", lang_es_f352, 1 },
+	{ "No RetroArch states here", lang_es_f353, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_es_f354, 1 },
+	{ "No answer from SteamGridDB: is the device online?", lang_es_f355, 1 },
+	{ "No art", lang_es_f356, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_es_f357, 1 },
+	{ "No clip to save yet", lang_es_f358, 1 },
+	{ "No controller found", lang_es_f359, 1 },
+	{ "No folder chosen.", lang_es_f360, 1 },
+	{ "No folders in this one", lang_es_f361, 1 },
+	{ "No game has settings of its own.", lang_es_f362, 1 },
+	{ "No games found", lang_es_f363, 1 },
+	{ "No heroes for this game on SteamGridDB.", lang_es_f364, 1 },
+	{ "No logos for this game on SteamGridDB.", lang_es_f365, 1 },
+	{ "No patches here yet", lang_es_f366, 1 },
+	{ "No quick state saved yet.", lang_es_f367, 1 },
+	{ "No save state yet", lang_es_f368, 1 },
+	{ "No supported games found", lang_es_f369, 1 },
+	{ "None", lang_es_f370, 1 },
+	{ "Not in the folder anymore: it's left out", lang_es_f371, 1 },
+	{ "Not matched on SteamGridDB yet", lang_es_f372, 1 },
+	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_es_f373, 1 },
+	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_es_f374, 1 },
+	{ "Not set", lang_es_f375, 1 },
+	{ "Not supported by RetroAchievements", lang_es_f376, 1 },
 	{ "Nothing", lang_es_f377, 1 },
 	{ "Nothing found by that name.", lang_es_f378, 1 },
 	{ "Nothing mapped", lang_es_f379, 1 },
@@ -3028,40 +3028,40 @@ static const I18nEntry lang_es_entries[] = {
 	{ "The shader is off", lang_es_f671, 1 },
 	{ "The state saved over is back", lang_es_f672, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_es_f673, 1 },
-	{ "Theme, color, menus, art", lang_es_f674, 1 },
-	{ "There isn't enough storage free to install the update.", lang_es_f675, 1 },
-	{ "This folder can't be opened", lang_es_f676, 1 },
-	{ "This game", lang_es_f677, 1 },
-	{ "This game has its own value. X or tap Game: use the all-games value", lang_es_f678, 1 },
-	{ "This game has no achievements yet", lang_es_f679, 1 },
-	{ "This is RetroDS v%s.", lang_es_f680, 1 },
-	{ "This is v%s. Look for a new version, and download and install it.", lang_es_f681, 1 },
-	{ "This state can't be read", lang_es_f682, 1 },
-	{ "This state was saved %s: it may not work", lang_es_f683, 1 },
-	{ "To list every game: Help (SELECT) > Supported Games.", lang_es_f684, 1 },
-	{ "Today, %s%s", lang_es_f685, 1 },
-	{ "Together: %s", lang_es_f686, 1 },
-	{ "Top button", lang_es_f687, 1 },
-	{ "Top center", lang_es_f688, 1 },
-	{ "Top left", lang_es_f689, 1 },
-	{ "Top right", lang_es_f690, 1 },
-	{ "Top screen", lang_es_f691, 1 },
-	{ "Top screen art", lang_es_f692, 1 },
-	{ "Turbo SNES A / PSX \342\227\213", lang_es_f693, 1 },
-	{ "Turbo SNES B / PSX \342\234\225", lang_es_f694, 1 },
-	{ "Turbo speed", lang_es_f695, 1 },
-	{ "Turns this ROM into another official release: %s", lang_es_f696, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_es_f697, 1 },
-	{ "Undo", lang_es_f698, 1 },
-	{ "Undo failed", lang_es_f699, 1 },
-	{ "Undo load", lang_es_f700, 1 },
-	{ "Undo save", lang_es_f701, 1 },
-	{ "Unknown version of this game", lang_es_f702, 1 },
-	{ "Unlocked", lang_es_f703, 1 },
-	{ "Unlocks sent", lang_es_f704, 1 },
-	{ "Unlocks will be sent when the connection is back", lang_es_f705, 1 },
-	{ "Unpinned: the bar hides after 5 seconds.", lang_es_f706, 1 },
-	{ "Unsupported version of this game", lang_es_f707, 1 },
+	{ "Their set for this game needs another version of the ROM", lang_es_f674, 1 },
+	{ "Theme, color, menus, art", lang_es_f675, 1 },
+	{ "There isn't enough storage free to install the update.", lang_es_f676, 1 },
+	{ "This folder can't be opened", lang_es_f677, 1 },
+	{ "This game", lang_es_f678, 1 },
+	{ "This game has its own value. X or tap Game: use the all-games value", lang_es_f679, 1 },
+	{ "This game has no achievements yet", lang_es_f680, 1 },
+	{ "This is RetroDS v%s.", lang_es_f681, 1 },
+	{ "This is v%s. Look for a new version, and download and install it.", lang_es_f682, 1 },
+	{ "This state can't be read", lang_es_f683, 1 },
+	{ "This state was saved %s: it may not work", lang_es_f684, 1 },
+	{ "To list every game: Help (SELECT) > Supported Games.", lang_es_f685, 1 },
+	{ "Today, %s%s", lang_es_f686, 1 },
+	{ "Together: %s", lang_es_f687, 1 },
+	{ "Top button", lang_es_f688, 1 },
+	{ "Top center", lang_es_f689, 1 },
+	{ "Top left", lang_es_f690, 1 },
+	{ "Top right", lang_es_f691, 1 },
+	{ "Top screen", lang_es_f692, 1 },
+	{ "Top screen art", lang_es_f693, 1 },
+	{ "Turbo SNES A / PSX \342\227\213", lang_es_f694, 1 },
+	{ "Turbo SNES B / PSX \342\234\225", lang_es_f695, 1 },
+	{ "Turbo speed", lang_es_f696, 1 },
+	{ "Turns this ROM into another official release: %s", lang_es_f697, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_es_f698, 1 },
+	{ "Undo", lang_es_f699, 1 },
+	{ "Undo failed", lang_es_f700, 1 },
+	{ "Undo load", lang_es_f701, 1 },
+	{ "Undo save", lang_es_f702, 1 },
+	{ "Unknown version of this game", lang_es_f703, 1 },
+	{ "Unlocked", lang_es_f704, 1 },
+	{ "Unlocks sent", lang_es_f705, 1 },
+	{ "Unlocks will be sent when the connection is back", lang_es_f706, 1 },
+	{ "Unpinned: the bar hides after 5 seconds.", lang_es_f707, 1 },
 	{ "Untested: the second screen may not work with it", lang_es_f708, 1 },
 	{ "Up", lang_es_f709, 1 },
 	{ "Up to %d patches can be on at once", lang_es_f710, 1 },
@@ -3429,93 +3429,93 @@ static const char* const lang_fr_f286[] = { "Couleur du cadre int\303\251rieur" 
 static const char* const lang_fr_f287[] = { "L'int\303\251rieur des panneaux du deuxi\303\250me \303\251cran." };
 static const char* const lang_fr_f288[] = { "Install\303\251e" };
 static const char* const lang_fr_f289[] = { "Installation" };
-static const char* const lang_fr_f290[] = { "Ses succ\303\250s demandent une autre version de la ROM" };
-static const char* const lang_fr_f291[] = { "janv." };
-static const char* const lang_fr_f292[] = { "juil." };
-static const char* const lang_fr_f293[] = { "juin" };
-static const char* const lang_fr_f294[] = { "Garder les sauvegardes \303\240 c\303\264t\303\251 des jeux" };
-static const char* const lang_fr_f295[] = { "Conserv\303\251 tel qu'avant dans %d s si rien n'est press\303\251" };
-static const char* const lang_fr_f296[] = { "Conserv\303\251 pour tous les jeux" };
-static const char* const lang_fr_f297[] = { "Cl\303\251 oubli\303\251e." };
-static const char* const lang_fr_f298[] = { "Cl\303\251 enregistr\303\251e." };
-static const char* const lang_fr_f299[] = { "Patch %s connu, test\303\251 : %s" };
-static const char* const lang_fr_f300[] = { "Patch %s connu, non test\303\251 : %s. Le deuxi\303\250me \303\251cran peut ne pas fonctionner avec lui" };
-static const char* const lang_fr_f301[] = { "Patch %s connu : %s, con\303\247u pour %s. Cette ROM est une autre version : il peut casser le jeu" };
-static const char* const lang_fr_f302[] = { "Patch %s connu : %s, con\303\247u pour %s : il ne peut pas \303\252tre activ\303\251 pour cette ROM" };
-static const char* const lang_fr_f303[] = { "Romhack connu : %s, non test\303\251" };
-static const char* const lang_fr_f304[] = { "Bouton L1" };
-static const char* const lang_fr_f305[] = { "Bouton L2" };
-static const char* const lang_fr_f306[] = { "Langue" };
-static const char* const lang_fr_f307[] = { "Langue, dossiers, mises \303\240 jour" };
-static const char* const lang_fr_f308[] = { "Langue, mises \303\240 jour, \303\251tats" };
-static const char* const lang_fr_f309[] = { "Grand" };
-static const char* const lang_fr_f310[] = { "Plus grand" };
-static const char* const lang_fr_f311[] = { "Derni\303\250re v\303\251rification : %s." };
-static const char* const lang_fr_f312[] = { "Plus tard" };
-static const char* const lang_fr_f313[] = { "Disposition" };
-static const char* const lang_fr_f314[] = { "Gauche" };
-static const char* const lang_fr_f315[] = { "Bouton de gauche" };
-static const char* const lang_fr_f316[] = { "Laiss\303\251 de c\303\264t\303\251 l\303\240 o\303\271 il est : il est con\303\247u pour la ROM non modifi\303\251e, il doit donc \303\252tre en premier (un seul patch de ce genre peut \303\252tre activ\303\251). Montez-le avec X" };
-static const char* const lang_fr_f317[] = { "Stick gauche comme croix directionnelle" };
-static const char* const lang_fr_f318[] = { "Stick gauche : gauche" };
-static const char* const lang_fr_f319[] = { "Stick gauche : haut" };
-static const char* const lang_fr_f320[] = { "Laisser le syst\303\250me d\303\251cider" };
-static const char* const lang_fr_f321[] = { "Clair" };
-static const char* const lang_fr_f322[] = { "Mode clair/sombre" };
-static const char* const lang_fr_f323[] = { "Afficher seulement les jeux \303\240 deux \303\251crans" };
-static const char* const lang_fr_f324[] = { "Charger" };
-static const char* const lang_fr_f325[] = { "Charger l'emplacement %d" };
-static const char* const lang_fr_f326[] = { "Charger l'emplacement %d ?" };
-static const char* const lang_fr_f327[] = { "\303\211chec du chargement" };
-static const char* const lang_fr_f328[] = { "\303\211chec du chargement." };
-static const char* const lang_fr_f329[] = { "Charger l'\303\251tat" };
-static const char* const lang_fr_f330[] = { "Charger l'\303\251tat %d" };
-static const char* const lang_fr_f331[] = { "Chargement des jeux..." };
-static const char* const lang_fr_f332[] = { "Chargement du logo..." };
-static const char* const lang_fr_f333[] = { "Chargement des succ\303\250s..." };
-static const char* const lang_fr_f334[] = { "Logos" };
-static const char* const lang_fr_f335[] = { "Apparence" };
-static const char* const lang_fr_f336[] = { "Recherche de ses visuels..." };
-static const char* const lang_fr_f337[] = { "Recherche du jeu sur SteamGridDB..." };
-static const char* const lang_fr_f338[] = { "Recherche sur SteamGridDB..." };
-static const char* const lang_fr_f339[] = { "Con\303\247u pour une autre version du jeu : il ne peut pas \303\252tre activ\303\251 pour cette ROM" };
-static const char* const lang_fr_f340[] = { "Fait de RetroDS l'\303\251mulateur des jeux Game Boy Advance dans ES-DE. Pour un jeu qu'il ne g\303\250re pas, choisissez-en un autre dans ES-DE (m\303\251tadonn\303\251es du jeu > \303\211mulateur alternatif)." };
-static const char* const lang_fr_f341[] = { "Assigner les boutons" };
-static const char* const lang_fr_f342[] = { "mars" };
-static const char* const lang_fr_f343[] = { "Suivre la fr\303\251quence d'affichage" };
-static const char* const lang_fr_f344[] = { "Max : pleine vitesse, un appareil plus chaud et une batterie plus courte." };
-static const char* const lang_fr_f345[] = { "mai" };
-static const char* const lang_fr_f346[] = { "Moyen" };
-static const char* const lang_fr_f347[] = { "Moyenne (15 par seconde)" };
-static const char* const lang_fr_f348[] = { "Aide du menu" };
-static const char* const lang_fr_f349[] = { "ROM modifi\303\251e : le deuxi\303\250me \303\251cran peut ne pas fonctionner" };
-static const char* const lang_fr_f350[] = { "D\303\251placer" };
-static const char* const lang_fr_f351[] = { "D\303\251placement : Haut / Bas ou touchez l'endroit voulu, puis A (ou touchez-le \303\240 nouveau). Celui qui est plus bas dans la liste est appliqu\303\251 apr\303\250s" };
-static const char* const lang_fr_f352[] = { "Nom" };
-static const char* const lang_fr_f353[] = { "Nouveau" };
-static const char* const lang_fr_f354[] = { "Aucun \303\251tat RetroArch ici" };
-static const char* const lang_fr_f355[] = { "Aucun succ\303\250s pour cette ROM (MD5 %s)" };
-static const char* const lang_fr_f356[] = { "Pas de r\303\251ponse de SteamGridDB : l'appareil est-il en ligne ?" };
-static const char* const lang_fr_f357[] = { "Aucun visuel" };
-static const char* const lang_fr_f358[] = { "Aucun code de triche trouv\303\251 (voir Cheats dans le wiki)" };
-static const char* const lang_fr_f359[] = { "Pas encore de clip \303\240 enregistrer" };
-static const char* const lang_fr_f360[] = { "Aucune manette trouv\303\251e" };
-static const char* const lang_fr_f361[] = { "Aucun dossier choisi." };
-static const char* const lang_fr_f362[] = { "Aucun dossier dans celui-ci" };
-static const char* const lang_fr_f363[] = { "Aucun jeu n'a de r\303\251glages propres." };
-static const char* const lang_fr_f364[] = { "Aucun jeu trouv\303\251" };
-static const char* const lang_fr_f365[] = { "Aucun hero pour ce jeu sur SteamGridDB." };
-static const char* const lang_fr_f366[] = { "Aucun logo pour ce jeu sur SteamGridDB." };
-static const char* const lang_fr_f367[] = { "Pas encore de patchs ici" };
-static const char* const lang_fr_f368[] = { "Aucun \303\251tat rapide enregistr\303\251 pour l'instant." };
-static const char* const lang_fr_f369[] = { "Pas encore d'\303\251tat sauvegard\303\251" };
-static const char* const lang_fr_f370[] = { "Aucun jeu pris en charge trouv\303\251" };
-static const char* const lang_fr_f371[] = { "Aucun" };
-static const char* const lang_fr_f372[] = { "Plus dans le dossier : il est laiss\303\251 de c\303\264t\303\251" };
-static const char* const lang_fr_f373[] = { "Pas encore trouv\303\251 sur SteamGridDB" };
-static const char* const lang_fr_f374[] = { "Pas trouv\303\251 sur SteamGridDB : cherchez le jeu dans l'onglet Recherche." };
-static const char* const lang_fr_f375[] = { "Pas de reprise : RetroArch a sauvegard\303\251 cet \303\251tat avec un autre c\305\223ur SNES. R\303\251glez le c\305\223ur SNES de RetroArch sur bsnes pour partager les \303\251tats." };
-static const char* const lang_fr_f376[] = { "Non d\303\251fini" };
+static const char* const lang_fr_f290[] = { "janv." };
+static const char* const lang_fr_f291[] = { "juil." };
+static const char* const lang_fr_f292[] = { "juin" };
+static const char* const lang_fr_f293[] = { "Garder les sauvegardes \303\240 c\303\264t\303\251 des jeux" };
+static const char* const lang_fr_f294[] = { "Conserv\303\251 tel qu'avant dans %d s si rien n'est press\303\251" };
+static const char* const lang_fr_f295[] = { "Conserv\303\251 pour tous les jeux" };
+static const char* const lang_fr_f296[] = { "Cl\303\251 oubli\303\251e." };
+static const char* const lang_fr_f297[] = { "Cl\303\251 enregistr\303\251e." };
+static const char* const lang_fr_f298[] = { "Patch %s connu, test\303\251 : %s" };
+static const char* const lang_fr_f299[] = { "Patch %s connu, non test\303\251 : %s. Le deuxi\303\250me \303\251cran peut ne pas fonctionner avec lui" };
+static const char* const lang_fr_f300[] = { "Patch %s connu : %s, con\303\247u pour %s. Cette ROM est une autre version : il peut casser le jeu" };
+static const char* const lang_fr_f301[] = { "Patch %s connu : %s, con\303\247u pour %s : il ne peut pas \303\252tre activ\303\251 pour cette ROM" };
+static const char* const lang_fr_f302[] = { "Romhack connu : %s, non test\303\251" };
+static const char* const lang_fr_f303[] = { "Bouton L1" };
+static const char* const lang_fr_f304[] = { "Bouton L2" };
+static const char* const lang_fr_f305[] = { "Langue" };
+static const char* const lang_fr_f306[] = { "Langue, dossiers, mises \303\240 jour" };
+static const char* const lang_fr_f307[] = { "Langue, mises \303\240 jour, \303\251tats" };
+static const char* const lang_fr_f308[] = { "Grand" };
+static const char* const lang_fr_f309[] = { "Plus grand" };
+static const char* const lang_fr_f310[] = { "Derni\303\250re v\303\251rification : %s." };
+static const char* const lang_fr_f311[] = { "Plus tard" };
+static const char* const lang_fr_f312[] = { "Disposition" };
+static const char* const lang_fr_f313[] = { "Gauche" };
+static const char* const lang_fr_f314[] = { "Bouton de gauche" };
+static const char* const lang_fr_f315[] = { "Laiss\303\251 de c\303\264t\303\251 l\303\240 o\303\271 il est : il est con\303\247u pour la ROM non modifi\303\251e, il doit donc \303\252tre en premier (un seul patch de ce genre peut \303\252tre activ\303\251). Montez-le avec X" };
+static const char* const lang_fr_f316[] = { "Stick gauche comme croix directionnelle" };
+static const char* const lang_fr_f317[] = { "Stick gauche : gauche" };
+static const char* const lang_fr_f318[] = { "Stick gauche : haut" };
+static const char* const lang_fr_f319[] = { "Laisser le syst\303\250me d\303\251cider" };
+static const char* const lang_fr_f320[] = { "Clair" };
+static const char* const lang_fr_f321[] = { "Mode clair/sombre" };
+static const char* const lang_fr_f322[] = { "Afficher seulement les jeux \303\240 deux \303\251crans" };
+static const char* const lang_fr_f323[] = { "Charger" };
+static const char* const lang_fr_f324[] = { "Charger l'emplacement %d" };
+static const char* const lang_fr_f325[] = { "Charger l'emplacement %d ?" };
+static const char* const lang_fr_f326[] = { "\303\211chec du chargement" };
+static const char* const lang_fr_f327[] = { "\303\211chec du chargement." };
+static const char* const lang_fr_f328[] = { "Charger l'\303\251tat" };
+static const char* const lang_fr_f329[] = { "Charger l'\303\251tat %d" };
+static const char* const lang_fr_f330[] = { "Chargement des jeux..." };
+static const char* const lang_fr_f331[] = { "Chargement du logo..." };
+static const char* const lang_fr_f332[] = { "Chargement des succ\303\250s..." };
+static const char* const lang_fr_f333[] = { "Logos" };
+static const char* const lang_fr_f334[] = { "Apparence" };
+static const char* const lang_fr_f335[] = { "Recherche de ses visuels..." };
+static const char* const lang_fr_f336[] = { "Recherche du jeu sur SteamGridDB..." };
+static const char* const lang_fr_f337[] = { "Recherche sur SteamGridDB..." };
+static const char* const lang_fr_f338[] = { "Con\303\247u pour une autre version du jeu : il ne peut pas \303\252tre activ\303\251 pour cette ROM" };
+static const char* const lang_fr_f339[] = { "Fait de RetroDS l'\303\251mulateur des jeux Game Boy Advance dans ES-DE. Pour un jeu qu'il ne g\303\250re pas, choisissez-en un autre dans ES-DE (m\303\251tadonn\303\251es du jeu > \303\211mulateur alternatif)." };
+static const char* const lang_fr_f340[] = { "Assigner les boutons" };
+static const char* const lang_fr_f341[] = { "mars" };
+static const char* const lang_fr_f342[] = { "Suivre la fr\303\251quence d'affichage" };
+static const char* const lang_fr_f343[] = { "Max : pleine vitesse, un appareil plus chaud et une batterie plus courte." };
+static const char* const lang_fr_f344[] = { "mai" };
+static const char* const lang_fr_f345[] = { "Moyen" };
+static const char* const lang_fr_f346[] = { "Moyenne (15 par seconde)" };
+static const char* const lang_fr_f347[] = { "Aide du menu" };
+static const char* const lang_fr_f348[] = { "ROM modifi\303\251e : le deuxi\303\250me \303\251cran peut ne pas fonctionner" };
+static const char* const lang_fr_f349[] = { "D\303\251placer" };
+static const char* const lang_fr_f350[] = { "D\303\251placement : Haut / Bas ou touchez l'endroit voulu, puis A (ou touchez-le \303\240 nouveau). Celui qui est plus bas dans la liste est appliqu\303\251 apr\303\250s" };
+static const char* const lang_fr_f351[] = { "Nom" };
+static const char* const lang_fr_f352[] = { "Nouveau" };
+static const char* const lang_fr_f353[] = { "Aucun \303\251tat RetroArch ici" };
+static const char* const lang_fr_f354[] = { "Aucun succ\303\250s pour cette ROM (MD5 %s)" };
+static const char* const lang_fr_f355[] = { "Pas de r\303\251ponse de SteamGridDB : l'appareil est-il en ligne ?" };
+static const char* const lang_fr_f356[] = { "Aucun visuel" };
+static const char* const lang_fr_f357[] = { "Aucun code de triche trouv\303\251 (voir Cheats dans le wiki)" };
+static const char* const lang_fr_f358[] = { "Pas encore de clip \303\240 enregistrer" };
+static const char* const lang_fr_f359[] = { "Aucune manette trouv\303\251e" };
+static const char* const lang_fr_f360[] = { "Aucun dossier choisi." };
+static const char* const lang_fr_f361[] = { "Aucun dossier dans celui-ci" };
+static const char* const lang_fr_f362[] = { "Aucun jeu n'a de r\303\251glages propres." };
+static const char* const lang_fr_f363[] = { "Aucun jeu trouv\303\251" };
+static const char* const lang_fr_f364[] = { "Aucun hero pour ce jeu sur SteamGridDB." };
+static const char* const lang_fr_f365[] = { "Aucun logo pour ce jeu sur SteamGridDB." };
+static const char* const lang_fr_f366[] = { "Pas encore de patchs ici" };
+static const char* const lang_fr_f367[] = { "Aucun \303\251tat rapide enregistr\303\251 pour l'instant." };
+static const char* const lang_fr_f368[] = { "Pas encore d'\303\251tat sauvegard\303\251" };
+static const char* const lang_fr_f369[] = { "Aucun jeu pris en charge trouv\303\251" };
+static const char* const lang_fr_f370[] = { "Aucun" };
+static const char* const lang_fr_f371[] = { "Plus dans le dossier : il est laiss\303\251 de c\303\264t\303\251" };
+static const char* const lang_fr_f372[] = { "Pas encore trouv\303\251 sur SteamGridDB" };
+static const char* const lang_fr_f373[] = { "Pas trouv\303\251 sur SteamGridDB : cherchez le jeu dans l'onglet Recherche." };
+static const char* const lang_fr_f374[] = { "Pas de reprise : RetroArch a sauvegard\303\251 cet \303\251tat avec un autre c\305\223ur SNES. R\303\251glez le c\305\223ur SNES de RetroArch sur bsnes pour partager les \303\251tats." };
+static const char* const lang_fr_f375[] = { "Non d\303\251fini" };
+static const char* const lang_fr_f376[] = { "Non pris en charge par RetroAchievements" };
 static const char* const lang_fr_f377[] = { "Rien" };
 static const char* const lang_fr_f378[] = { "Rien trouv\303\251 sous ce nom." };
 static const char* const lang_fr_f379[] = { "Rien d'assign\303\251" };
@@ -3813,40 +3813,40 @@ static const char* const lang_fr_f670[] = { "Le deuxi\303\250me \303\251cran" };
 static const char* const lang_fr_f671[] = { "Le shader est d\303\251sactiv\303\251" };
 static const char* const lang_fr_f672[] = { "L\342\200\231\303\251tat \303\251cras\303\251 est de retour" };
 static const char* const lang_fr_f673[] = { "Le syst\303\250me r\303\250gle la vitesse, comme pour ses autres \303\251mulateurs. Si les jeux saccadent ou si le son se coupe, essayez Mettre au max." };
-static const char* const lang_fr_f674[] = { "Th\303\250me, couleur, menus, visuels" };
-static const char* const lang_fr_f675[] = { "Pas assez d'espace libre pour installer la mise \303\240 jour." };
-static const char* const lang_fr_f676[] = { "Ce dossier ne peut pas \303\252tre ouvert" };
-static const char* const lang_fr_f677[] = { "Ce jeu" };
-static const char* const lang_fr_f678[] = { "Ce jeu a sa propre valeur. X ou touchez Jeu : prendre la valeur de tous les jeux" };
-static const char* const lang_fr_f679[] = { "Ce jeu n'a pas encore de succ\303\250s" };
-static const char* const lang_fr_f680[] = { "Voici RetroDS v%s." };
-static const char* const lang_fr_f681[] = { "Voici la v%s. Recherche une nouvelle version, puis la t\303\251l\303\251charge et l'installe." };
-static const char* const lang_fr_f682[] = { "Cet \303\251tat est illisible" };
-static const char* const lang_fr_f683[] = { "Cet \303\251tat a \303\251t\303\251 sauvegard\303\251 %s : il peut ne pas fonctionner" };
-static const char* const lang_fr_f684[] = { "Pour afficher tous les jeux : Aide (SELECT) > Jeux pris en charge." };
-static const char* const lang_fr_f685[] = { "Aujourd'hui, %s%s" };
-static const char* const lang_fr_f686[] = { "Ensemble : %s" };
-static const char* const lang_fr_f687[] = { "Bouton du haut" };
-static const char* const lang_fr_f688[] = { "En haut au centre" };
-static const char* const lang_fr_f689[] = { "En haut \303\240 gauche" };
-static const char* const lang_fr_f690[] = { "En haut \303\240 droite" };
-static const char* const lang_fr_f691[] = { "\303\211cran du haut" };
-static const char* const lang_fr_f692[] = { "Visuel de l'\303\251cran du haut" };
-static const char* const lang_fr_f693[] = { "Turbo SNES A / PSX \342\227\213" };
-static const char* const lang_fr_f694[] = { "Turbo SNES B / PSX \342\234\225" };
-static const char* const lang_fr_f695[] = { "Vitesse du turbo" };
-static const char* const lang_fr_f696[] = { "Transforme cette ROM en une autre version officielle : %s" };
-static const char* const lang_fr_f697[] = { "Tapez le nom, puis Entr\303\251e (\303\211chap pour annuler)." };
-static const char* const lang_fr_f698[] = { "Annuler" };
-static const char* const lang_fr_f699[] = { "Impossible d\342\200\231annuler" };
-static const char* const lang_fr_f700[] = { "Annuler le chargement" };
-static const char* const lang_fr_f701[] = { "Annuler la sauvegarde" };
-static const char* const lang_fr_f702[] = { "Version inconnue de ce jeu" };
-static const char* const lang_fr_f703[] = { "D\303\251bloqu\303\251" };
-static const char* const lang_fr_f704[] = { "Succ\303\250s envoy\303\251s" };
-static const char* const lang_fr_f705[] = { "Les succ\303\250s seront envoy\303\251s quand la connexion reviendra" };
-static const char* const lang_fr_f706[] = { "D\303\251tach\303\251e : la barre se masque apr\303\250s 5 secondes." };
-static const char* const lang_fr_f707[] = { "Version non prise en charge de ce jeu" };
+static const char* const lang_fr_f674[] = { "Leur set pour ce jeu demande une autre version de la ROM" };
+static const char* const lang_fr_f675[] = { "Th\303\250me, couleur, menus, visuels" };
+static const char* const lang_fr_f676[] = { "Pas assez d'espace libre pour installer la mise \303\240 jour." };
+static const char* const lang_fr_f677[] = { "Ce dossier ne peut pas \303\252tre ouvert" };
+static const char* const lang_fr_f678[] = { "Ce jeu" };
+static const char* const lang_fr_f679[] = { "Ce jeu a sa propre valeur. X ou touchez Jeu : prendre la valeur de tous les jeux" };
+static const char* const lang_fr_f680[] = { "Ce jeu n'a pas encore de succ\303\250s" };
+static const char* const lang_fr_f681[] = { "Voici RetroDS v%s." };
+static const char* const lang_fr_f682[] = { "Voici la v%s. Recherche une nouvelle version, puis la t\303\251l\303\251charge et l'installe." };
+static const char* const lang_fr_f683[] = { "Cet \303\251tat est illisible" };
+static const char* const lang_fr_f684[] = { "Cet \303\251tat a \303\251t\303\251 sauvegard\303\251 %s : il peut ne pas fonctionner" };
+static const char* const lang_fr_f685[] = { "Pour afficher tous les jeux : Aide (SELECT) > Jeux pris en charge." };
+static const char* const lang_fr_f686[] = { "Aujourd'hui, %s%s" };
+static const char* const lang_fr_f687[] = { "Ensemble : %s" };
+static const char* const lang_fr_f688[] = { "Bouton du haut" };
+static const char* const lang_fr_f689[] = { "En haut au centre" };
+static const char* const lang_fr_f690[] = { "En haut \303\240 gauche" };
+static const char* const lang_fr_f691[] = { "En haut \303\240 droite" };
+static const char* const lang_fr_f692[] = { "\303\211cran du haut" };
+static const char* const lang_fr_f693[] = { "Visuel de l'\303\251cran du haut" };
+static const char* const lang_fr_f694[] = { "Turbo SNES A / PSX \342\227\213" };
+static const char* const lang_fr_f695[] = { "Turbo SNES B / PSX \342\234\225" };
+static const char* const lang_fr_f696[] = { "Vitesse du turbo" };
+static const char* const lang_fr_f697[] = { "Transforme cette ROM en une autre version officielle : %s" };
+static const char* const lang_fr_f698[] = { "Tapez le nom, puis Entr\303\251e (\303\211chap pour annuler)." };
+static const char* const lang_fr_f699[] = { "Annuler" };
+static const char* const lang_fr_f700[] = { "Impossible d\342\200\231annuler" };
+static const char* const lang_fr_f701[] = { "Annuler le chargement" };
+static const char* const lang_fr_f702[] = { "Annuler la sauvegarde" };
+static const char* const lang_fr_f703[] = { "Version inconnue de ce jeu" };
+static const char* const lang_fr_f704[] = { "D\303\251bloqu\303\251" };
+static const char* const lang_fr_f705[] = { "Succ\303\250s envoy\303\251s" };
+static const char* const lang_fr_f706[] = { "Les succ\303\250s seront envoy\303\251s quand la connexion reviendra" };
+static const char* const lang_fr_f707[] = { "D\303\251tach\303\251e : la barre se masque apr\303\250s 5 secondes." };
 static const char* const lang_fr_f708[] = { "Non test\303\251 : le deuxi\303\250me \303\251cran peut ne pas fonctionner avec lui" };
 static const char* const lang_fr_f709[] = { "Haut" };
 static const char* const lang_fr_f710[] = { "Jusqu'\303\240 %d patchs peuvent \303\252tre activ\303\251s en m\303\252me temps" };
@@ -4213,93 +4213,93 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Inside the second screen's panels.", lang_fr_f287, 1 },
 	{ "Installed", lang_fr_f288, 1 },
 	{ "Installing", lang_fr_f289, 1 },
-	{ "Its achievements need another version of the ROM", lang_fr_f290, 1 },
-	{ "Jan", lang_fr_f291, 1 },
-	{ "Jul", lang_fr_f292, 1 },
-	{ "Jun", lang_fr_f293, 1 },
-	{ "Keep saves next to the games", lang_fr_f294, 1 },
-	{ "Kept as it was in %d s if nothing is pressed", lang_fr_f295, 1 },
-	{ "Kept for every game", lang_fr_f296, 1 },
-	{ "Key forgotten.", lang_fr_f297, 1 },
-	{ "Key saved.", lang_fr_f298, 1 },
-	{ "Known %s patch, tested: %s", lang_fr_f299, 1 },
-	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_fr_f300, 1 },
-	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_fr_f301, 1 },
-	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_fr_f302, 1 },
-	{ "Known romhack: %s, untested", lang_fr_f303, 1 },
-	{ "L1 button", lang_fr_f304, 1 },
-	{ "L2 button", lang_fr_f305, 1 },
-	{ "Language", lang_fr_f306, 1 },
-	{ "Language, folders, updates", lang_fr_f307, 1 },
-	{ "Language, updates, save states", lang_fr_f308, 1 },
-	{ "Large", lang_fr_f309, 1 },
-	{ "Larger", lang_fr_f310, 1 },
-	{ "Last checked %s.", lang_fr_f311, 1 },
-	{ "Later", lang_fr_f312, 1 },
-	{ "Layout", lang_fr_f313, 1 },
-	{ "Left", lang_fr_f314, 1 },
-	{ "Left button", lang_fr_f315, 1 },
-	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_fr_f316, 1 },
-	{ "Left stick as D-pad", lang_fr_f317, 1 },
-	{ "Left stick: left", lang_fr_f318, 1 },
-	{ "Left stick: up", lang_fr_f319, 1 },
-	{ "Let the system decide", lang_fr_f320, 1 },
-	{ "Light", lang_fr_f321, 1 },
-	{ "Light/dark mode", lang_fr_f322, 1 },
-	{ "List only second-screen games", lang_fr_f323, 1 },
-	{ "Load", lang_fr_f324, 1 },
-	{ "Load Slot %d", lang_fr_f325, 1 },
-	{ "Load Slot %d?", lang_fr_f326, 1 },
-	{ "Load failed", lang_fr_f327, 1 },
-	{ "Load failed.", lang_fr_f328, 1 },
-	{ "Load state", lang_fr_f329, 1 },
-	{ "Load state %d", lang_fr_f330, 1 },
-	{ "Loading games...", lang_fr_f331, 1 },
-	{ "Loading logo...", lang_fr_f332, 1 },
-	{ "Loading the achievements...", lang_fr_f333, 1 },
-	{ "Logos", lang_fr_f334, 1 },
-	{ "Look", lang_fr_f335, 1 },
-	{ "Looking for its art...", lang_fr_f336, 1 },
-	{ "Looking for the game on SteamGridDB...", lang_fr_f337, 1 },
-	{ "Looking on SteamGridDB...", lang_fr_f338, 1 },
-	{ "Made for another version of the game: it can't be switched on for this ROM", lang_fr_f339, 1 },
-	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_fr_f340, 1 },
-	{ "Map buttons", lang_fr_f341, 1 },
-	{ "Mar", lang_fr_f342, 1 },
-	{ "Match display rate", lang_fr_f343, 1 },
-	{ "Max: full speed, a warmer device and a shorter battery.", lang_fr_f344, 1 },
-	{ "May", lang_fr_f345, 1 },
-	{ "Medium", lang_fr_f346, 1 },
-	{ "Medium (15 a second)", lang_fr_f347, 1 },
-	{ "Menu hint", lang_fr_f348, 1 },
-	{ "Modified ROM: the second screen may not work", lang_fr_f349, 1 },
-	{ "Move", lang_fr_f350, 1 },
-	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_fr_f351, 1 },
-	{ "Name", lang_fr_f352, 1 },
-	{ "New", lang_fr_f353, 1 },
-	{ "No RetroArch states here", lang_fr_f354, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_fr_f355, 1 },
-	{ "No answer from SteamGridDB: is the device online?", lang_fr_f356, 1 },
-	{ "No art", lang_fr_f357, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_fr_f358, 1 },
-	{ "No clip to save yet", lang_fr_f359, 1 },
-	{ "No controller found", lang_fr_f360, 1 },
-	{ "No folder chosen.", lang_fr_f361, 1 },
-	{ "No folders in this one", lang_fr_f362, 1 },
-	{ "No game has settings of its own.", lang_fr_f363, 1 },
-	{ "No games found", lang_fr_f364, 1 },
-	{ "No heroes for this game on SteamGridDB.", lang_fr_f365, 1 },
-	{ "No logos for this game on SteamGridDB.", lang_fr_f366, 1 },
-	{ "No patches here yet", lang_fr_f367, 1 },
-	{ "No quick state saved yet.", lang_fr_f368, 1 },
-	{ "No save state yet", lang_fr_f369, 1 },
-	{ "No supported games found", lang_fr_f370, 1 },
-	{ "None", lang_fr_f371, 1 },
-	{ "Not in the folder anymore: it's left out", lang_fr_f372, 1 },
-	{ "Not matched on SteamGridDB yet", lang_fr_f373, 1 },
-	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_fr_f374, 1 },
-	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_fr_f375, 1 },
-	{ "Not set", lang_fr_f376, 1 },
+	{ "Jan", lang_fr_f290, 1 },
+	{ "Jul", lang_fr_f291, 1 },
+	{ "Jun", lang_fr_f292, 1 },
+	{ "Keep saves next to the games", lang_fr_f293, 1 },
+	{ "Kept as it was in %d s if nothing is pressed", lang_fr_f294, 1 },
+	{ "Kept for every game", lang_fr_f295, 1 },
+	{ "Key forgotten.", lang_fr_f296, 1 },
+	{ "Key saved.", lang_fr_f297, 1 },
+	{ "Known %s patch, tested: %s", lang_fr_f298, 1 },
+	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_fr_f299, 1 },
+	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_fr_f300, 1 },
+	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_fr_f301, 1 },
+	{ "Known romhack: %s, untested", lang_fr_f302, 1 },
+	{ "L1 button", lang_fr_f303, 1 },
+	{ "L2 button", lang_fr_f304, 1 },
+	{ "Language", lang_fr_f305, 1 },
+	{ "Language, folders, updates", lang_fr_f306, 1 },
+	{ "Language, updates, save states", lang_fr_f307, 1 },
+	{ "Large", lang_fr_f308, 1 },
+	{ "Larger", lang_fr_f309, 1 },
+	{ "Last checked %s.", lang_fr_f310, 1 },
+	{ "Later", lang_fr_f311, 1 },
+	{ "Layout", lang_fr_f312, 1 },
+	{ "Left", lang_fr_f313, 1 },
+	{ "Left button", lang_fr_f314, 1 },
+	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_fr_f315, 1 },
+	{ "Left stick as D-pad", lang_fr_f316, 1 },
+	{ "Left stick: left", lang_fr_f317, 1 },
+	{ "Left stick: up", lang_fr_f318, 1 },
+	{ "Let the system decide", lang_fr_f319, 1 },
+	{ "Light", lang_fr_f320, 1 },
+	{ "Light/dark mode", lang_fr_f321, 1 },
+	{ "List only second-screen games", lang_fr_f322, 1 },
+	{ "Load", lang_fr_f323, 1 },
+	{ "Load Slot %d", lang_fr_f324, 1 },
+	{ "Load Slot %d?", lang_fr_f325, 1 },
+	{ "Load failed", lang_fr_f326, 1 },
+	{ "Load failed.", lang_fr_f327, 1 },
+	{ "Load state", lang_fr_f328, 1 },
+	{ "Load state %d", lang_fr_f329, 1 },
+	{ "Loading games...", lang_fr_f330, 1 },
+	{ "Loading logo...", lang_fr_f331, 1 },
+	{ "Loading the achievements...", lang_fr_f332, 1 },
+	{ "Logos", lang_fr_f333, 1 },
+	{ "Look", lang_fr_f334, 1 },
+	{ "Looking for its art...", lang_fr_f335, 1 },
+	{ "Looking for the game on SteamGridDB...", lang_fr_f336, 1 },
+	{ "Looking on SteamGridDB...", lang_fr_f337, 1 },
+	{ "Made for another version of the game: it can't be switched on for this ROM", lang_fr_f338, 1 },
+	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_fr_f339, 1 },
+	{ "Map buttons", lang_fr_f340, 1 },
+	{ "Mar", lang_fr_f341, 1 },
+	{ "Match display rate", lang_fr_f342, 1 },
+	{ "Max: full speed, a warmer device and a shorter battery.", lang_fr_f343, 1 },
+	{ "May", lang_fr_f344, 1 },
+	{ "Medium", lang_fr_f345, 1 },
+	{ "Medium (15 a second)", lang_fr_f346, 1 },
+	{ "Menu hint", lang_fr_f347, 1 },
+	{ "Modified ROM: the second screen may not work", lang_fr_f348, 1 },
+	{ "Move", lang_fr_f349, 1 },
+	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_fr_f350, 1 },
+	{ "Name", lang_fr_f351, 1 },
+	{ "New", lang_fr_f352, 1 },
+	{ "No RetroArch states here", lang_fr_f353, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_fr_f354, 1 },
+	{ "No answer from SteamGridDB: is the device online?", lang_fr_f355, 1 },
+	{ "No art", lang_fr_f356, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_fr_f357, 1 },
+	{ "No clip to save yet", lang_fr_f358, 1 },
+	{ "No controller found", lang_fr_f359, 1 },
+	{ "No folder chosen.", lang_fr_f360, 1 },
+	{ "No folders in this one", lang_fr_f361, 1 },
+	{ "No game has settings of its own.", lang_fr_f362, 1 },
+	{ "No games found", lang_fr_f363, 1 },
+	{ "No heroes for this game on SteamGridDB.", lang_fr_f364, 1 },
+	{ "No logos for this game on SteamGridDB.", lang_fr_f365, 1 },
+	{ "No patches here yet", lang_fr_f366, 1 },
+	{ "No quick state saved yet.", lang_fr_f367, 1 },
+	{ "No save state yet", lang_fr_f368, 1 },
+	{ "No supported games found", lang_fr_f369, 1 },
+	{ "None", lang_fr_f370, 1 },
+	{ "Not in the folder anymore: it's left out", lang_fr_f371, 1 },
+	{ "Not matched on SteamGridDB yet", lang_fr_f372, 1 },
+	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_fr_f373, 1 },
+	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_fr_f374, 1 },
+	{ "Not set", lang_fr_f375, 1 },
+	{ "Not supported by RetroAchievements", lang_fr_f376, 1 },
 	{ "Nothing", lang_fr_f377, 1 },
 	{ "Nothing found by that name.", lang_fr_f378, 1 },
 	{ "Nothing mapped", lang_fr_f379, 1 },
@@ -4597,40 +4597,40 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "The shader is off", lang_fr_f671, 1 },
 	{ "The state saved over is back", lang_fr_f672, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_fr_f673, 1 },
-	{ "Theme, color, menus, art", lang_fr_f674, 1 },
-	{ "There isn't enough storage free to install the update.", lang_fr_f675, 1 },
-	{ "This folder can't be opened", lang_fr_f676, 1 },
-	{ "This game", lang_fr_f677, 1 },
-	{ "This game has its own value. X or tap Game: use the all-games value", lang_fr_f678, 1 },
-	{ "This game has no achievements yet", lang_fr_f679, 1 },
-	{ "This is RetroDS v%s.", lang_fr_f680, 1 },
-	{ "This is v%s. Look for a new version, and download and install it.", lang_fr_f681, 1 },
-	{ "This state can't be read", lang_fr_f682, 1 },
-	{ "This state was saved %s: it may not work", lang_fr_f683, 1 },
-	{ "To list every game: Help (SELECT) > Supported Games.", lang_fr_f684, 1 },
-	{ "Today, %s%s", lang_fr_f685, 1 },
-	{ "Together: %s", lang_fr_f686, 1 },
-	{ "Top button", lang_fr_f687, 1 },
-	{ "Top center", lang_fr_f688, 1 },
-	{ "Top left", lang_fr_f689, 1 },
-	{ "Top right", lang_fr_f690, 1 },
-	{ "Top screen", lang_fr_f691, 1 },
-	{ "Top screen art", lang_fr_f692, 1 },
-	{ "Turbo SNES A / PSX \342\227\213", lang_fr_f693, 1 },
-	{ "Turbo SNES B / PSX \342\234\225", lang_fr_f694, 1 },
-	{ "Turbo speed", lang_fr_f695, 1 },
-	{ "Turns this ROM into another official release: %s", lang_fr_f696, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_fr_f697, 1 },
-	{ "Undo", lang_fr_f698, 1 },
-	{ "Undo failed", lang_fr_f699, 1 },
-	{ "Undo load", lang_fr_f700, 1 },
-	{ "Undo save", lang_fr_f701, 1 },
-	{ "Unknown version of this game", lang_fr_f702, 1 },
-	{ "Unlocked", lang_fr_f703, 1 },
-	{ "Unlocks sent", lang_fr_f704, 1 },
-	{ "Unlocks will be sent when the connection is back", lang_fr_f705, 1 },
-	{ "Unpinned: the bar hides after 5 seconds.", lang_fr_f706, 1 },
-	{ "Unsupported version of this game", lang_fr_f707, 1 },
+	{ "Their set for this game needs another version of the ROM", lang_fr_f674, 1 },
+	{ "Theme, color, menus, art", lang_fr_f675, 1 },
+	{ "There isn't enough storage free to install the update.", lang_fr_f676, 1 },
+	{ "This folder can't be opened", lang_fr_f677, 1 },
+	{ "This game", lang_fr_f678, 1 },
+	{ "This game has its own value. X or tap Game: use the all-games value", lang_fr_f679, 1 },
+	{ "This game has no achievements yet", lang_fr_f680, 1 },
+	{ "This is RetroDS v%s.", lang_fr_f681, 1 },
+	{ "This is v%s. Look for a new version, and download and install it.", lang_fr_f682, 1 },
+	{ "This state can't be read", lang_fr_f683, 1 },
+	{ "This state was saved %s: it may not work", lang_fr_f684, 1 },
+	{ "To list every game: Help (SELECT) > Supported Games.", lang_fr_f685, 1 },
+	{ "Today, %s%s", lang_fr_f686, 1 },
+	{ "Together: %s", lang_fr_f687, 1 },
+	{ "Top button", lang_fr_f688, 1 },
+	{ "Top center", lang_fr_f689, 1 },
+	{ "Top left", lang_fr_f690, 1 },
+	{ "Top right", lang_fr_f691, 1 },
+	{ "Top screen", lang_fr_f692, 1 },
+	{ "Top screen art", lang_fr_f693, 1 },
+	{ "Turbo SNES A / PSX \342\227\213", lang_fr_f694, 1 },
+	{ "Turbo SNES B / PSX \342\234\225", lang_fr_f695, 1 },
+	{ "Turbo speed", lang_fr_f696, 1 },
+	{ "Turns this ROM into another official release: %s", lang_fr_f697, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_fr_f698, 1 },
+	{ "Undo", lang_fr_f699, 1 },
+	{ "Undo failed", lang_fr_f700, 1 },
+	{ "Undo load", lang_fr_f701, 1 },
+	{ "Undo save", lang_fr_f702, 1 },
+	{ "Unknown version of this game", lang_fr_f703, 1 },
+	{ "Unlocked", lang_fr_f704, 1 },
+	{ "Unlocks sent", lang_fr_f705, 1 },
+	{ "Unlocks will be sent when the connection is back", lang_fr_f706, 1 },
+	{ "Unpinned: the bar hides after 5 seconds.", lang_fr_f707, 1 },
 	{ "Untested: the second screen may not work with it", lang_fr_f708, 1 },
 	{ "Up", lang_fr_f709, 1 },
 	{ "Up to %d patches can be on at once", lang_fr_f710, 1 },
@@ -4998,93 +4998,93 @@ static const char* const lang_it_f286[] = { "Colore della cornice interna" };
 static const char* const lang_it_f287[] = { "L'interno dei pannelli del secondo schermo." };
 static const char* const lang_it_f288[] = { "Installata" };
 static const char* const lang_it_f289[] = { "Installazione in corso" };
-static const char* const lang_it_f290[] = { "I suoi obiettivi richiedono un'altra versione della ROM" };
-static const char* const lang_it_f291[] = { "gen" };
-static const char* const lang_it_f292[] = { "lug" };
-static const char* const lang_it_f293[] = { "giu" };
-static const char* const lang_it_f294[] = { "Tieni i salvataggi accanto ai giochi" };
-static const char* const lang_it_f295[] = { "Resta com'era tra %d s se non si preme nulla" };
-static const char* const lang_it_f296[] = { "Mantenuto per tutti i giochi" };
-static const char* const lang_it_f297[] = { "Chiave dimenticata." };
-static const char* const lang_it_f298[] = { "Chiave salvata." };
-static const char* const lang_it_f299[] = { "Patch %s nota, testata: %s" };
-static const char* const lang_it_f300[] = { "Patch %s nota, non testata: %s. Il secondo schermo potrebbe non funzionare con essa" };
-static const char* const lang_it_f301[] = { "Patch %s nota: %s, fatta per %s. Questa ROM \303\250 un'altra versione: potrebbe rompere il gioco" };
-static const char* const lang_it_f302[] = { "Patch %s nota: %s, fatta per %s: non pu\303\262 essere attivata per questa ROM" };
-static const char* const lang_it_f303[] = { "Romhack noto: %s, non testato" };
-static const char* const lang_it_f304[] = { "Tasto L1" };
-static const char* const lang_it_f305[] = { "Tasto L2" };
-static const char* const lang_it_f306[] = { "Lingua" };
-static const char* const lang_it_f307[] = { "Lingua, cartelle, aggiornamenti" };
-static const char* const lang_it_f308[] = { "Lingua, aggiornamenti, stati" };
-static const char* const lang_it_f309[] = { "Grande" };
-static const char* const lang_it_f310[] = { "Pi\303\271 grande" };
-static const char* const lang_it_f311[] = { "Ultimo controllo: %s." };
-static const char* const lang_it_f312[] = { "Pi\303\271 tardi" };
-static const char* const lang_it_f313[] = { "Layout" };
-static const char* const lang_it_f314[] = { "Sinistra" };
-static const char* const lang_it_f315[] = { "Tasto a sinistra" };
-static const char* const lang_it_f316[] = { "Lasciata fuori dove si trova: \303\250 fatta per la ROM non modificata, quindi deve venire per prima (pu\303\262 essere attiva una sola patch di questo tipo). Spostala su con X" };
-static const char* const lang_it_f317[] = { "Stick sinistro come croce direzionale" };
-static const char* const lang_it_f318[] = { "Stick sinistro: sinistra" };
-static const char* const lang_it_f319[] = { "Stick sinistro: su" };
-static const char* const lang_it_f320[] = { "Decide il sistema" };
-static const char* const lang_it_f321[] = { "Chiaro" };
-static const char* const lang_it_f322[] = { "Modalit\303\240 chiara/scura" };
-static const char* const lang_it_f323[] = { "Mostra solo i giochi con secondo schermo" };
-static const char* const lang_it_f324[] = { "Carica" };
-static const char* const lang_it_f325[] = { "Carica slot %d" };
-static const char* const lang_it_f326[] = { "Caricare lo slot %d?" };
-static const char* const lang_it_f327[] = { "Caricamento non riuscito" };
-static const char* const lang_it_f328[] = { "Caricamento non riuscito." };
-static const char* const lang_it_f329[] = { "Carica stato" };
-static const char* const lang_it_f330[] = { "Carica stato %d" };
-static const char* const lang_it_f331[] = { "Caricamento dei giochi..." };
-static const char* const lang_it_f332[] = { "Caricamento del logo..." };
-static const char* const lang_it_f333[] = { "Caricamento degli obiettivi..." };
-static const char* const lang_it_f334[] = { "Loghi" };
-static const char* const lang_it_f335[] = { "Aspetto" };
-static const char* const lang_it_f336[] = { "Ricerca delle sue immagini..." };
-static const char* const lang_it_f337[] = { "Ricerca del gioco su SteamGridDB..." };
-static const char* const lang_it_f338[] = { "Ricerca su SteamGridDB..." };
-static const char* const lang_it_f339[] = { "Fatta per un'altra versione del gioco: non pu\303\262 essere attivata per questa ROM" };
-static const char* const lang_it_f340[] = { "Rende RetroDS l'emulatore per i giochi Game Boy Advance in ES-DE. Per un gioco che non supporta, scegline un altro in ES-DE (metadati del gioco > Emulatore alternativo)." };
-static const char* const lang_it_f341[] = { "Assegna pulsanti" };
-static const char* const lang_it_f342[] = { "mar" };
-static const char* const lang_it_f343[] = { "Abbina la frequenza dello schermo" };
-static const char* const lang_it_f344[] = { "Max: piena velocit\303\240, un dispositivo pi\303\271 caldo e una batteria pi\303\271 corta." };
-static const char* const lang_it_f345[] = { "mag" };
-static const char* const lang_it_f346[] = { "Medio" };
-static const char* const lang_it_f347[] = { "Media (15 al secondo)" };
-static const char* const lang_it_f348[] = { "Suggerimento menu" };
-static const char* const lang_it_f349[] = { "ROM modificata: il secondo schermo potrebbe non funzionare" };
-static const char* const lang_it_f350[] = { "Sposta" };
-static const char* const lang_it_f351[] = { "Spostamento: Su / Gi\303\271 oppure tocca dove va, poi A (o toccalo di nuovo). Quello pi\303\271 in basso nell'elenco viene applicato dopo" };
-static const char* const lang_it_f352[] = { "Nome" };
-static const char* const lang_it_f353[] = { "Nuovo" };
-static const char* const lang_it_f354[] = { "Nessuno stato RetroArch qui" };
-static const char* const lang_it_f355[] = { "Nessun obiettivo per questa ROM (MD5 %s)" };
-static const char* const lang_it_f356[] = { "Nessuna risposta da SteamGridDB: il dispositivo \303\250 online?" };
-static const char* const lang_it_f357[] = { "Nessuna immagine" };
-static const char* const lang_it_f358[] = { "Nessun trucco trovato (vedi Cheats nel wiki)" };
-static const char* const lang_it_f359[] = { "Ancora nessuna clip da salvare" };
-static const char* const lang_it_f360[] = { "Nessun controller trovato" };
-static const char* const lang_it_f361[] = { "Nessuna cartella scelta." };
-static const char* const lang_it_f362[] = { "Nessuna cartella in questa" };
-static const char* const lang_it_f363[] = { "Nessun gioco ha impostazioni proprie." };
-static const char* const lang_it_f364[] = { "Nessun gioco trovato" };
-static const char* const lang_it_f365[] = { "Nessun hero per questo gioco su SteamGridDB." };
-static const char* const lang_it_f366[] = { "Nessun logo per questo gioco su SteamGridDB." };
-static const char* const lang_it_f367[] = { "Ancora nessuna patch qui" };
-static const char* const lang_it_f368[] = { "Nessuno stato rapido salvato finora." };
-static const char* const lang_it_f369[] = { "Nessuno stato salvato" };
-static const char* const lang_it_f370[] = { "Nessun gioco supportato trovato" };
-static const char* const lang_it_f371[] = { "Nessuna" };
-static const char* const lang_it_f372[] = { "Non pi\303\271 nella cartella: viene lasciata fuori" };
-static const char* const lang_it_f373[] = { "Non ancora trovato su SteamGridDB" };
-static const char* const lang_it_f374[] = { "Non trovato su SteamGridDB: cerca il gioco nella scheda Cerca." };
-static const char* const lang_it_f375[] = { "Non ripreso: RetroArch ha salvato questo stato con un altro core SNES. Imposta bsnes come core SNES di RetroArch per condividere gli stati." };
-static const char* const lang_it_f376[] = { "Non impostata" };
+static const char* const lang_it_f290[] = { "gen" };
+static const char* const lang_it_f291[] = { "lug" };
+static const char* const lang_it_f292[] = { "giu" };
+static const char* const lang_it_f293[] = { "Tieni i salvataggi accanto ai giochi" };
+static const char* const lang_it_f294[] = { "Resta com'era tra %d s se non si preme nulla" };
+static const char* const lang_it_f295[] = { "Mantenuto per tutti i giochi" };
+static const char* const lang_it_f296[] = { "Chiave dimenticata." };
+static const char* const lang_it_f297[] = { "Chiave salvata." };
+static const char* const lang_it_f298[] = { "Patch %s nota, testata: %s" };
+static const char* const lang_it_f299[] = { "Patch %s nota, non testata: %s. Il secondo schermo potrebbe non funzionare con essa" };
+static const char* const lang_it_f300[] = { "Patch %s nota: %s, fatta per %s. Questa ROM \303\250 un'altra versione: potrebbe rompere il gioco" };
+static const char* const lang_it_f301[] = { "Patch %s nota: %s, fatta per %s: non pu\303\262 essere attivata per questa ROM" };
+static const char* const lang_it_f302[] = { "Romhack noto: %s, non testato" };
+static const char* const lang_it_f303[] = { "Tasto L1" };
+static const char* const lang_it_f304[] = { "Tasto L2" };
+static const char* const lang_it_f305[] = { "Lingua" };
+static const char* const lang_it_f306[] = { "Lingua, cartelle, aggiornamenti" };
+static const char* const lang_it_f307[] = { "Lingua, aggiornamenti, stati" };
+static const char* const lang_it_f308[] = { "Grande" };
+static const char* const lang_it_f309[] = { "Pi\303\271 grande" };
+static const char* const lang_it_f310[] = { "Ultimo controllo: %s." };
+static const char* const lang_it_f311[] = { "Pi\303\271 tardi" };
+static const char* const lang_it_f312[] = { "Layout" };
+static const char* const lang_it_f313[] = { "Sinistra" };
+static const char* const lang_it_f314[] = { "Tasto a sinistra" };
+static const char* const lang_it_f315[] = { "Lasciata fuori dove si trova: \303\250 fatta per la ROM non modificata, quindi deve venire per prima (pu\303\262 essere attiva una sola patch di questo tipo). Spostala su con X" };
+static const char* const lang_it_f316[] = { "Stick sinistro come croce direzionale" };
+static const char* const lang_it_f317[] = { "Stick sinistro: sinistra" };
+static const char* const lang_it_f318[] = { "Stick sinistro: su" };
+static const char* const lang_it_f319[] = { "Decide il sistema" };
+static const char* const lang_it_f320[] = { "Chiaro" };
+static const char* const lang_it_f321[] = { "Modalit\303\240 chiara/scura" };
+static const char* const lang_it_f322[] = { "Mostra solo i giochi con secondo schermo" };
+static const char* const lang_it_f323[] = { "Carica" };
+static const char* const lang_it_f324[] = { "Carica slot %d" };
+static const char* const lang_it_f325[] = { "Caricare lo slot %d?" };
+static const char* const lang_it_f326[] = { "Caricamento non riuscito" };
+static const char* const lang_it_f327[] = { "Caricamento non riuscito." };
+static const char* const lang_it_f328[] = { "Carica stato" };
+static const char* const lang_it_f329[] = { "Carica stato %d" };
+static const char* const lang_it_f330[] = { "Caricamento dei giochi..." };
+static const char* const lang_it_f331[] = { "Caricamento del logo..." };
+static const char* const lang_it_f332[] = { "Caricamento degli obiettivi..." };
+static const char* const lang_it_f333[] = { "Loghi" };
+static const char* const lang_it_f334[] = { "Aspetto" };
+static const char* const lang_it_f335[] = { "Ricerca delle sue immagini..." };
+static const char* const lang_it_f336[] = { "Ricerca del gioco su SteamGridDB..." };
+static const char* const lang_it_f337[] = { "Ricerca su SteamGridDB..." };
+static const char* const lang_it_f338[] = { "Fatta per un'altra versione del gioco: non pu\303\262 essere attivata per questa ROM" };
+static const char* const lang_it_f339[] = { "Rende RetroDS l'emulatore per i giochi Game Boy Advance in ES-DE. Per un gioco che non supporta, scegline un altro in ES-DE (metadati del gioco > Emulatore alternativo)." };
+static const char* const lang_it_f340[] = { "Assegna pulsanti" };
+static const char* const lang_it_f341[] = { "mar" };
+static const char* const lang_it_f342[] = { "Abbina la frequenza dello schermo" };
+static const char* const lang_it_f343[] = { "Max: piena velocit\303\240, un dispositivo pi\303\271 caldo e una batteria pi\303\271 corta." };
+static const char* const lang_it_f344[] = { "mag" };
+static const char* const lang_it_f345[] = { "Medio" };
+static const char* const lang_it_f346[] = { "Media (15 al secondo)" };
+static const char* const lang_it_f347[] = { "Suggerimento menu" };
+static const char* const lang_it_f348[] = { "ROM modificata: il secondo schermo potrebbe non funzionare" };
+static const char* const lang_it_f349[] = { "Sposta" };
+static const char* const lang_it_f350[] = { "Spostamento: Su / Gi\303\271 oppure tocca dove va, poi A (o toccalo di nuovo). Quello pi\303\271 in basso nell'elenco viene applicato dopo" };
+static const char* const lang_it_f351[] = { "Nome" };
+static const char* const lang_it_f352[] = { "Nuovo" };
+static const char* const lang_it_f353[] = { "Nessuno stato RetroArch qui" };
+static const char* const lang_it_f354[] = { "Nessun obiettivo per questa ROM (MD5 %s)" };
+static const char* const lang_it_f355[] = { "Nessuna risposta da SteamGridDB: il dispositivo \303\250 online?" };
+static const char* const lang_it_f356[] = { "Nessuna immagine" };
+static const char* const lang_it_f357[] = { "Nessun trucco trovato (vedi Cheats nel wiki)" };
+static const char* const lang_it_f358[] = { "Ancora nessuna clip da salvare" };
+static const char* const lang_it_f359[] = { "Nessun controller trovato" };
+static const char* const lang_it_f360[] = { "Nessuna cartella scelta." };
+static const char* const lang_it_f361[] = { "Nessuna cartella in questa" };
+static const char* const lang_it_f362[] = { "Nessun gioco ha impostazioni proprie." };
+static const char* const lang_it_f363[] = { "Nessun gioco trovato" };
+static const char* const lang_it_f364[] = { "Nessun hero per questo gioco su SteamGridDB." };
+static const char* const lang_it_f365[] = { "Nessun logo per questo gioco su SteamGridDB." };
+static const char* const lang_it_f366[] = { "Ancora nessuna patch qui" };
+static const char* const lang_it_f367[] = { "Nessuno stato rapido salvato finora." };
+static const char* const lang_it_f368[] = { "Nessuno stato salvato" };
+static const char* const lang_it_f369[] = { "Nessun gioco supportato trovato" };
+static const char* const lang_it_f370[] = { "Nessuna" };
+static const char* const lang_it_f371[] = { "Non pi\303\271 nella cartella: viene lasciata fuori" };
+static const char* const lang_it_f372[] = { "Non ancora trovato su SteamGridDB" };
+static const char* const lang_it_f373[] = { "Non trovato su SteamGridDB: cerca il gioco nella scheda Cerca." };
+static const char* const lang_it_f374[] = { "Non ripreso: RetroArch ha salvato questo stato con un altro core SNES. Imposta bsnes come core SNES di RetroArch per condividere gli stati." };
+static const char* const lang_it_f375[] = { "Non impostata" };
+static const char* const lang_it_f376[] = { "Non supportato da RetroAchievements" };
 static const char* const lang_it_f377[] = { "Niente" };
 static const char* const lang_it_f378[] = { "Niente trovato con quel nome." };
 static const char* const lang_it_f379[] = { "Niente assegnato" };
@@ -5382,40 +5382,40 @@ static const char* const lang_it_f670[] = { "Il secondo schermo" };
 static const char* const lang_it_f671[] = { "Lo shader \303\250 spento" };
 static const char* const lang_it_f672[] = { "Lo stato sovrascritto \303\250 tornato" };
 static const char* const lang_it_f673[] = { "Il sistema imposta la velocit\303\240, come per i suoi altri emulatori. Se i giochi scattano o l'audio si interrompe, prova Imposta al massimo." };
-static const char* const lang_it_f674[] = { "Tema, colore, menu, immagini" };
-static const char* const lang_it_f675[] = { "Non c'\303\250 abbastanza spazio libero per installare l'aggiornamento." };
-static const char* const lang_it_f676[] = { "Questa cartella non pu\303\262 essere aperta" };
-static const char* const lang_it_f677[] = { "Questo gioco" };
-static const char* const lang_it_f678[] = { "Questo gioco ha un suo valore. X o tocca Gioco: usa il valore di tutti i giochi" };
-static const char* const lang_it_f679[] = { "Questo gioco non ha ancora obiettivi" };
-static const char* const lang_it_f680[] = { "Questa \303\250 RetroDS v%s." };
-static const char* const lang_it_f681[] = { "Questa \303\250 la v%s. Cerca una nuova versione, poi la scarica e la installa." };
-static const char* const lang_it_f682[] = { "Questo stato non pu\303\262 essere letto" };
-static const char* const lang_it_f683[] = { "Questo stato \303\250 stato salvato %s: potrebbe non funzionare" };
-static const char* const lang_it_f684[] = { "Per vedere tutti i giochi: Aiuto (SELECT) > Giochi supportati." };
-static const char* const lang_it_f685[] = { "Oggi, %s%s" };
-static const char* const lang_it_f686[] = { "Insieme: %s" };
-static const char* const lang_it_f687[] = { "Tasto in alto" };
-static const char* const lang_it_f688[] = { "In alto al centro" };
-static const char* const lang_it_f689[] = { "In alto a sinistra" };
-static const char* const lang_it_f690[] = { "In alto a destra" };
-static const char* const lang_it_f691[] = { "Schermo in alto" };
-static const char* const lang_it_f692[] = { "Immagine dello schermo superiore" };
-static const char* const lang_it_f693[] = { "Turbo SNES A / PSX \342\227\213" };
-static const char* const lang_it_f694[] = { "Turbo SNES B / PSX \342\234\225" };
-static const char* const lang_it_f695[] = { "Velocit\303\240 del turbo" };
-static const char* const lang_it_f696[] = { "Trasforma questa ROM in un'altra versione ufficiale: %s" };
-static const char* const lang_it_f697[] = { "Scrivi il nome, poi Invio (Esc per annullare)." };
-static const char* const lang_it_f698[] = { "Annulla" };
-static const char* const lang_it_f699[] = { "Annullamento non riuscito" };
-static const char* const lang_it_f700[] = { "Annulla caricamento" };
-static const char* const lang_it_f701[] = { "Annulla salvataggio" };
-static const char* const lang_it_f702[] = { "Versione sconosciuta di questo gioco" };
-static const char* const lang_it_f703[] = { "Sbloccato" };
-static const char* const lang_it_f704[] = { "Sblocchi inviati" };
-static const char* const lang_it_f705[] = { "Gli sblocchi verranno inviati quando torner\303\240 la connessione" };
-static const char* const lang_it_f706[] = { "Sganciata: la barra si nasconde dopo 5 secondi." };
-static const char* const lang_it_f707[] = { "Versione non supportata di questo gioco" };
+static const char* const lang_it_f674[] = { "Il loro set per questo gioco richiede un'altra versione della ROM" };
+static const char* const lang_it_f675[] = { "Tema, colore, menu, immagini" };
+static const char* const lang_it_f676[] = { "Non c'\303\250 abbastanza spazio libero per installare l'aggiornamento." };
+static const char* const lang_it_f677[] = { "Questa cartella non pu\303\262 essere aperta" };
+static const char* const lang_it_f678[] = { "Questo gioco" };
+static const char* const lang_it_f679[] = { "Questo gioco ha un suo valore. X o tocca Gioco: usa il valore di tutti i giochi" };
+static const char* const lang_it_f680[] = { "Questo gioco non ha ancora obiettivi" };
+static const char* const lang_it_f681[] = { "Questa \303\250 RetroDS v%s." };
+static const char* const lang_it_f682[] = { "Questa \303\250 la v%s. Cerca una nuova versione, poi la scarica e la installa." };
+static const char* const lang_it_f683[] = { "Questo stato non pu\303\262 essere letto" };
+static const char* const lang_it_f684[] = { "Questo stato \303\250 stato salvato %s: potrebbe non funzionare" };
+static const char* const lang_it_f685[] = { "Per vedere tutti i giochi: Aiuto (SELECT) > Giochi supportati." };
+static const char* const lang_it_f686[] = { "Oggi, %s%s" };
+static const char* const lang_it_f687[] = { "Insieme: %s" };
+static const char* const lang_it_f688[] = { "Tasto in alto" };
+static const char* const lang_it_f689[] = { "In alto al centro" };
+static const char* const lang_it_f690[] = { "In alto a sinistra" };
+static const char* const lang_it_f691[] = { "In alto a destra" };
+static const char* const lang_it_f692[] = { "Schermo in alto" };
+static const char* const lang_it_f693[] = { "Immagine dello schermo superiore" };
+static const char* const lang_it_f694[] = { "Turbo SNES A / PSX \342\227\213" };
+static const char* const lang_it_f695[] = { "Turbo SNES B / PSX \342\234\225" };
+static const char* const lang_it_f696[] = { "Velocit\303\240 del turbo" };
+static const char* const lang_it_f697[] = { "Trasforma questa ROM in un'altra versione ufficiale: %s" };
+static const char* const lang_it_f698[] = { "Scrivi il nome, poi Invio (Esc per annullare)." };
+static const char* const lang_it_f699[] = { "Annulla" };
+static const char* const lang_it_f700[] = { "Annullamento non riuscito" };
+static const char* const lang_it_f701[] = { "Annulla caricamento" };
+static const char* const lang_it_f702[] = { "Annulla salvataggio" };
+static const char* const lang_it_f703[] = { "Versione sconosciuta di questo gioco" };
+static const char* const lang_it_f704[] = { "Sbloccato" };
+static const char* const lang_it_f705[] = { "Sblocchi inviati" };
+static const char* const lang_it_f706[] = { "Gli sblocchi verranno inviati quando torner\303\240 la connessione" };
+static const char* const lang_it_f707[] = { "Sganciata: la barra si nasconde dopo 5 secondi." };
 static const char* const lang_it_f708[] = { "Non testata: il secondo schermo potrebbe non funzionare con essa" };
 static const char* const lang_it_f709[] = { "Su" };
 static const char* const lang_it_f710[] = { "Si possono attivare fino a %d patch alla volta" };
@@ -5782,93 +5782,93 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Inside the second screen's panels.", lang_it_f287, 1 },
 	{ "Installed", lang_it_f288, 1 },
 	{ "Installing", lang_it_f289, 1 },
-	{ "Its achievements need another version of the ROM", lang_it_f290, 1 },
-	{ "Jan", lang_it_f291, 1 },
-	{ "Jul", lang_it_f292, 1 },
-	{ "Jun", lang_it_f293, 1 },
-	{ "Keep saves next to the games", lang_it_f294, 1 },
-	{ "Kept as it was in %d s if nothing is pressed", lang_it_f295, 1 },
-	{ "Kept for every game", lang_it_f296, 1 },
-	{ "Key forgotten.", lang_it_f297, 1 },
-	{ "Key saved.", lang_it_f298, 1 },
-	{ "Known %s patch, tested: %s", lang_it_f299, 1 },
-	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_it_f300, 1 },
-	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_it_f301, 1 },
-	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_it_f302, 1 },
-	{ "Known romhack: %s, untested", lang_it_f303, 1 },
-	{ "L1 button", lang_it_f304, 1 },
-	{ "L2 button", lang_it_f305, 1 },
-	{ "Language", lang_it_f306, 1 },
-	{ "Language, folders, updates", lang_it_f307, 1 },
-	{ "Language, updates, save states", lang_it_f308, 1 },
-	{ "Large", lang_it_f309, 1 },
-	{ "Larger", lang_it_f310, 1 },
-	{ "Last checked %s.", lang_it_f311, 1 },
-	{ "Later", lang_it_f312, 1 },
-	{ "Layout", lang_it_f313, 1 },
-	{ "Left", lang_it_f314, 1 },
-	{ "Left button", lang_it_f315, 1 },
-	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_it_f316, 1 },
-	{ "Left stick as D-pad", lang_it_f317, 1 },
-	{ "Left stick: left", lang_it_f318, 1 },
-	{ "Left stick: up", lang_it_f319, 1 },
-	{ "Let the system decide", lang_it_f320, 1 },
-	{ "Light", lang_it_f321, 1 },
-	{ "Light/dark mode", lang_it_f322, 1 },
-	{ "List only second-screen games", lang_it_f323, 1 },
-	{ "Load", lang_it_f324, 1 },
-	{ "Load Slot %d", lang_it_f325, 1 },
-	{ "Load Slot %d?", lang_it_f326, 1 },
-	{ "Load failed", lang_it_f327, 1 },
-	{ "Load failed.", lang_it_f328, 1 },
-	{ "Load state", lang_it_f329, 1 },
-	{ "Load state %d", lang_it_f330, 1 },
-	{ "Loading games...", lang_it_f331, 1 },
-	{ "Loading logo...", lang_it_f332, 1 },
-	{ "Loading the achievements...", lang_it_f333, 1 },
-	{ "Logos", lang_it_f334, 1 },
-	{ "Look", lang_it_f335, 1 },
-	{ "Looking for its art...", lang_it_f336, 1 },
-	{ "Looking for the game on SteamGridDB...", lang_it_f337, 1 },
-	{ "Looking on SteamGridDB...", lang_it_f338, 1 },
-	{ "Made for another version of the game: it can't be switched on for this ROM", lang_it_f339, 1 },
-	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_it_f340, 1 },
-	{ "Map buttons", lang_it_f341, 1 },
-	{ "Mar", lang_it_f342, 1 },
-	{ "Match display rate", lang_it_f343, 1 },
-	{ "Max: full speed, a warmer device and a shorter battery.", lang_it_f344, 1 },
-	{ "May", lang_it_f345, 1 },
-	{ "Medium", lang_it_f346, 1 },
-	{ "Medium (15 a second)", lang_it_f347, 1 },
-	{ "Menu hint", lang_it_f348, 1 },
-	{ "Modified ROM: the second screen may not work", lang_it_f349, 1 },
-	{ "Move", lang_it_f350, 1 },
-	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_it_f351, 1 },
-	{ "Name", lang_it_f352, 1 },
-	{ "New", lang_it_f353, 1 },
-	{ "No RetroArch states here", lang_it_f354, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_it_f355, 1 },
-	{ "No answer from SteamGridDB: is the device online?", lang_it_f356, 1 },
-	{ "No art", lang_it_f357, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_it_f358, 1 },
-	{ "No clip to save yet", lang_it_f359, 1 },
-	{ "No controller found", lang_it_f360, 1 },
-	{ "No folder chosen.", lang_it_f361, 1 },
-	{ "No folders in this one", lang_it_f362, 1 },
-	{ "No game has settings of its own.", lang_it_f363, 1 },
-	{ "No games found", lang_it_f364, 1 },
-	{ "No heroes for this game on SteamGridDB.", lang_it_f365, 1 },
-	{ "No logos for this game on SteamGridDB.", lang_it_f366, 1 },
-	{ "No patches here yet", lang_it_f367, 1 },
-	{ "No quick state saved yet.", lang_it_f368, 1 },
-	{ "No save state yet", lang_it_f369, 1 },
-	{ "No supported games found", lang_it_f370, 1 },
-	{ "None", lang_it_f371, 1 },
-	{ "Not in the folder anymore: it's left out", lang_it_f372, 1 },
-	{ "Not matched on SteamGridDB yet", lang_it_f373, 1 },
-	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_it_f374, 1 },
-	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_it_f375, 1 },
-	{ "Not set", lang_it_f376, 1 },
+	{ "Jan", lang_it_f290, 1 },
+	{ "Jul", lang_it_f291, 1 },
+	{ "Jun", lang_it_f292, 1 },
+	{ "Keep saves next to the games", lang_it_f293, 1 },
+	{ "Kept as it was in %d s if nothing is pressed", lang_it_f294, 1 },
+	{ "Kept for every game", lang_it_f295, 1 },
+	{ "Key forgotten.", lang_it_f296, 1 },
+	{ "Key saved.", lang_it_f297, 1 },
+	{ "Known %s patch, tested: %s", lang_it_f298, 1 },
+	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_it_f299, 1 },
+	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_it_f300, 1 },
+	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_it_f301, 1 },
+	{ "Known romhack: %s, untested", lang_it_f302, 1 },
+	{ "L1 button", lang_it_f303, 1 },
+	{ "L2 button", lang_it_f304, 1 },
+	{ "Language", lang_it_f305, 1 },
+	{ "Language, folders, updates", lang_it_f306, 1 },
+	{ "Language, updates, save states", lang_it_f307, 1 },
+	{ "Large", lang_it_f308, 1 },
+	{ "Larger", lang_it_f309, 1 },
+	{ "Last checked %s.", lang_it_f310, 1 },
+	{ "Later", lang_it_f311, 1 },
+	{ "Layout", lang_it_f312, 1 },
+	{ "Left", lang_it_f313, 1 },
+	{ "Left button", lang_it_f314, 1 },
+	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_it_f315, 1 },
+	{ "Left stick as D-pad", lang_it_f316, 1 },
+	{ "Left stick: left", lang_it_f317, 1 },
+	{ "Left stick: up", lang_it_f318, 1 },
+	{ "Let the system decide", lang_it_f319, 1 },
+	{ "Light", lang_it_f320, 1 },
+	{ "Light/dark mode", lang_it_f321, 1 },
+	{ "List only second-screen games", lang_it_f322, 1 },
+	{ "Load", lang_it_f323, 1 },
+	{ "Load Slot %d", lang_it_f324, 1 },
+	{ "Load Slot %d?", lang_it_f325, 1 },
+	{ "Load failed", lang_it_f326, 1 },
+	{ "Load failed.", lang_it_f327, 1 },
+	{ "Load state", lang_it_f328, 1 },
+	{ "Load state %d", lang_it_f329, 1 },
+	{ "Loading games...", lang_it_f330, 1 },
+	{ "Loading logo...", lang_it_f331, 1 },
+	{ "Loading the achievements...", lang_it_f332, 1 },
+	{ "Logos", lang_it_f333, 1 },
+	{ "Look", lang_it_f334, 1 },
+	{ "Looking for its art...", lang_it_f335, 1 },
+	{ "Looking for the game on SteamGridDB...", lang_it_f336, 1 },
+	{ "Looking on SteamGridDB...", lang_it_f337, 1 },
+	{ "Made for another version of the game: it can't be switched on for this ROM", lang_it_f338, 1 },
+	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_it_f339, 1 },
+	{ "Map buttons", lang_it_f340, 1 },
+	{ "Mar", lang_it_f341, 1 },
+	{ "Match display rate", lang_it_f342, 1 },
+	{ "Max: full speed, a warmer device and a shorter battery.", lang_it_f343, 1 },
+	{ "May", lang_it_f344, 1 },
+	{ "Medium", lang_it_f345, 1 },
+	{ "Medium (15 a second)", lang_it_f346, 1 },
+	{ "Menu hint", lang_it_f347, 1 },
+	{ "Modified ROM: the second screen may not work", lang_it_f348, 1 },
+	{ "Move", lang_it_f349, 1 },
+	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_it_f350, 1 },
+	{ "Name", lang_it_f351, 1 },
+	{ "New", lang_it_f352, 1 },
+	{ "No RetroArch states here", lang_it_f353, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_it_f354, 1 },
+	{ "No answer from SteamGridDB: is the device online?", lang_it_f355, 1 },
+	{ "No art", lang_it_f356, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_it_f357, 1 },
+	{ "No clip to save yet", lang_it_f358, 1 },
+	{ "No controller found", lang_it_f359, 1 },
+	{ "No folder chosen.", lang_it_f360, 1 },
+	{ "No folders in this one", lang_it_f361, 1 },
+	{ "No game has settings of its own.", lang_it_f362, 1 },
+	{ "No games found", lang_it_f363, 1 },
+	{ "No heroes for this game on SteamGridDB.", lang_it_f364, 1 },
+	{ "No logos for this game on SteamGridDB.", lang_it_f365, 1 },
+	{ "No patches here yet", lang_it_f366, 1 },
+	{ "No quick state saved yet.", lang_it_f367, 1 },
+	{ "No save state yet", lang_it_f368, 1 },
+	{ "No supported games found", lang_it_f369, 1 },
+	{ "None", lang_it_f370, 1 },
+	{ "Not in the folder anymore: it's left out", lang_it_f371, 1 },
+	{ "Not matched on SteamGridDB yet", lang_it_f372, 1 },
+	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_it_f373, 1 },
+	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_it_f374, 1 },
+	{ "Not set", lang_it_f375, 1 },
+	{ "Not supported by RetroAchievements", lang_it_f376, 1 },
 	{ "Nothing", lang_it_f377, 1 },
 	{ "Nothing found by that name.", lang_it_f378, 1 },
 	{ "Nothing mapped", lang_it_f379, 1 },
@@ -6166,40 +6166,40 @@ static const I18nEntry lang_it_entries[] = {
 	{ "The shader is off", lang_it_f671, 1 },
 	{ "The state saved over is back", lang_it_f672, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_it_f673, 1 },
-	{ "Theme, color, menus, art", lang_it_f674, 1 },
-	{ "There isn't enough storage free to install the update.", lang_it_f675, 1 },
-	{ "This folder can't be opened", lang_it_f676, 1 },
-	{ "This game", lang_it_f677, 1 },
-	{ "This game has its own value. X or tap Game: use the all-games value", lang_it_f678, 1 },
-	{ "This game has no achievements yet", lang_it_f679, 1 },
-	{ "This is RetroDS v%s.", lang_it_f680, 1 },
-	{ "This is v%s. Look for a new version, and download and install it.", lang_it_f681, 1 },
-	{ "This state can't be read", lang_it_f682, 1 },
-	{ "This state was saved %s: it may not work", lang_it_f683, 1 },
-	{ "To list every game: Help (SELECT) > Supported Games.", lang_it_f684, 1 },
-	{ "Today, %s%s", lang_it_f685, 1 },
-	{ "Together: %s", lang_it_f686, 1 },
-	{ "Top button", lang_it_f687, 1 },
-	{ "Top center", lang_it_f688, 1 },
-	{ "Top left", lang_it_f689, 1 },
-	{ "Top right", lang_it_f690, 1 },
-	{ "Top screen", lang_it_f691, 1 },
-	{ "Top screen art", lang_it_f692, 1 },
-	{ "Turbo SNES A / PSX \342\227\213", lang_it_f693, 1 },
-	{ "Turbo SNES B / PSX \342\234\225", lang_it_f694, 1 },
-	{ "Turbo speed", lang_it_f695, 1 },
-	{ "Turns this ROM into another official release: %s", lang_it_f696, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_it_f697, 1 },
-	{ "Undo", lang_it_f698, 1 },
-	{ "Undo failed", lang_it_f699, 1 },
-	{ "Undo load", lang_it_f700, 1 },
-	{ "Undo save", lang_it_f701, 1 },
-	{ "Unknown version of this game", lang_it_f702, 1 },
-	{ "Unlocked", lang_it_f703, 1 },
-	{ "Unlocks sent", lang_it_f704, 1 },
-	{ "Unlocks will be sent when the connection is back", lang_it_f705, 1 },
-	{ "Unpinned: the bar hides after 5 seconds.", lang_it_f706, 1 },
-	{ "Unsupported version of this game", lang_it_f707, 1 },
+	{ "Their set for this game needs another version of the ROM", lang_it_f674, 1 },
+	{ "Theme, color, menus, art", lang_it_f675, 1 },
+	{ "There isn't enough storage free to install the update.", lang_it_f676, 1 },
+	{ "This folder can't be opened", lang_it_f677, 1 },
+	{ "This game", lang_it_f678, 1 },
+	{ "This game has its own value. X or tap Game: use the all-games value", lang_it_f679, 1 },
+	{ "This game has no achievements yet", lang_it_f680, 1 },
+	{ "This is RetroDS v%s.", lang_it_f681, 1 },
+	{ "This is v%s. Look for a new version, and download and install it.", lang_it_f682, 1 },
+	{ "This state can't be read", lang_it_f683, 1 },
+	{ "This state was saved %s: it may not work", lang_it_f684, 1 },
+	{ "To list every game: Help (SELECT) > Supported Games.", lang_it_f685, 1 },
+	{ "Today, %s%s", lang_it_f686, 1 },
+	{ "Together: %s", lang_it_f687, 1 },
+	{ "Top button", lang_it_f688, 1 },
+	{ "Top center", lang_it_f689, 1 },
+	{ "Top left", lang_it_f690, 1 },
+	{ "Top right", lang_it_f691, 1 },
+	{ "Top screen", lang_it_f692, 1 },
+	{ "Top screen art", lang_it_f693, 1 },
+	{ "Turbo SNES A / PSX \342\227\213", lang_it_f694, 1 },
+	{ "Turbo SNES B / PSX \342\234\225", lang_it_f695, 1 },
+	{ "Turbo speed", lang_it_f696, 1 },
+	{ "Turns this ROM into another official release: %s", lang_it_f697, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_it_f698, 1 },
+	{ "Undo", lang_it_f699, 1 },
+	{ "Undo failed", lang_it_f700, 1 },
+	{ "Undo load", lang_it_f701, 1 },
+	{ "Undo save", lang_it_f702, 1 },
+	{ "Unknown version of this game", lang_it_f703, 1 },
+	{ "Unlocked", lang_it_f704, 1 },
+	{ "Unlocks sent", lang_it_f705, 1 },
+	{ "Unlocks will be sent when the connection is back", lang_it_f706, 1 },
+	{ "Unpinned: the bar hides after 5 seconds.", lang_it_f707, 1 },
 	{ "Untested: the second screen may not work with it", lang_it_f708, 1 },
 	{ "Up", lang_it_f709, 1 },
 	{ "Up to %d patches can be on at once", lang_it_f710, 1 },
@@ -6567,93 +6567,93 @@ static const char* const lang_ja_f286[] = { "\343\203\231\343\202\274\343\203\25
 static const char* const lang_ja_f287[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\343\203\221\343\203\215\343\203\253\343\201\256\345\206\205\345\201\264\343\200\202" };
 static const char* const lang_ja_f288[] = { "\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\346\270\210\343\201\277" };
 static const char* const lang_ja_f289[] = { "\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\344\270\255" };
-static const char* const lang_ja_f290[] = { "\345\256\237\347\270\276\343\201\253\343\201\257\345\210\245\343\201\256\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\201\256 ROM \343\201\214\345\277\205\350\246\201\343\201\247\343\201\231" };
-static const char* const lang_ja_f291[] = { "1\346\234\210" };
-static const char* const lang_ja_f292[] = { "7\346\234\210" };
-static const char* const lang_ja_f293[] = { "6\346\234\210" };
-static const char* const lang_ja_f294[] = { "\343\202\273\343\203\274\343\203\226\343\202\222\343\202\262\343\203\274\343\203\240\343\201\256\351\232\243\343\201\253\344\277\235\345\255\230" };
-static const char* const lang_ja_f295[] = { "\344\275\225\343\202\202\346\212\274\343\201\225\343\201\252\343\201\221\343\202\214\343\201\260 %d \347\247\222\345\276\214\343\201\253\345\205\203\343\201\253\346\210\273\343\202\212\343\201\276\343\201\231" };
-static const char* const lang_ja_f296[] = { "\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\247\344\277\235\346\214\201" };
-static const char* const lang_ja_f297[] = { "\343\202\255\343\203\274\343\202\222\345\211\212\351\231\244\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
-static const char* const lang_ja_f298[] = { "\343\202\255\343\203\274\343\202\222\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
-static const char* const lang_ja_f299[] = { "\346\227\242\347\237\245\343\201\256 %s \343\203\221\343\203\203\343\203\201\343\200\201\345\213\225\344\275\234\347\242\272\350\252\215\346\270\210\343\201\277: %s" };
-static const char* const lang_ja_f300[] = { "\346\227\242\347\237\245\343\201\256 %s \343\203\221\343\203\203\343\203\201\343\200\201\346\234\252\347\242\272\350\252\215: %s\343\200\2022 \347\224\273\351\235\242\347\233\256\343\201\214\345\213\225\343\201\213\343\201\252\343\201\204\345\240\264\345\220\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
-static const char* const lang_ja_f301[] = { "\346\227\242\347\237\245\343\201\256 %s \343\203\221\343\203\203\343\203\201: %s (%s \347\224\250)\343\200\202\343\201\223\343\201\256 ROM \343\201\257\345\210\245\343\201\256\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\201\247\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\201\214\345\243\212\343\202\214\343\202\213\345\217\257\350\203\275\346\200\247\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
-static const char* const lang_ja_f302[] = { "\346\227\242\347\237\245\343\201\256 %s \343\203\221\343\203\203\343\203\201: %s (%s \347\224\250)\343\200\202\343\201\223\343\201\256 ROM \343\201\247\343\201\257\346\234\211\345\212\271\343\201\253\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f303[] = { "\346\227\242\347\237\245\343\201\256 ROM \343\203\217\343\203\203\343\202\257: %s\343\200\201\346\234\252\347\242\272\350\252\215" };
-static const char* const lang_ja_f304[] = { "L1 \343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f305[] = { "L2 \343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f306[] = { "\350\250\200\350\252\236" };
-static const char* const lang_ja_f307[] = { "\350\250\200\350\252\236\343\200\201\343\203\225\343\202\251\343\203\253\343\203\200\343\200\201\343\202\242\343\203\203\343\203\227\343\203\207\343\203\274\343\203\210" };
-static const char* const lang_ja_f308[] = { "\350\250\200\350\252\236\343\200\201\343\202\242\343\203\203\343\203\227\343\203\207\343\203\274\343\203\210\343\200\201\343\202\273\343\203\274\343\203\226\343\202\271\343\203\206\343\203\274\343\203\210" };
-static const char* const lang_ja_f309[] = { "\345\244\247" };
-static const char* const lang_ja_f310[] = { "\347\211\271\345\244\247" };
-static const char* const lang_ja_f311[] = { "\346\234\200\347\265\202\347\242\272\350\252\215: %s\343\200\202" };
-static const char* const lang_ja_f312[] = { "\343\201\202\343\201\250\343\201\247" };
-static const char* const lang_ja_f313[] = { "\343\203\254\343\202\244\343\202\242\343\202\246\343\203\210" };
-static const char* const lang_ja_f314[] = { "\345\267\246" };
-static const char* const lang_ja_f315[] = { "\345\267\246\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f316[] = { "\347\217\276\347\212\266\343\201\256\343\201\276\343\201\276\345\244\226\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231\343\200\202\345\205\203\343\201\256 ROM \347\224\250\343\201\253\344\275\234\343\202\211\343\202\214\343\201\246\343\201\204\343\202\213\343\201\237\343\202\201\346\234\200\345\210\235\343\201\253\351\201\251\347\224\250\343\201\231\343\202\213\345\277\205\350\246\201\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231 (\343\201\235\343\201\256\343\202\210\343\201\206\343\201\252\343\203\221\343\203\203\343\203\201\343\201\257 1 \343\201\244\343\201\240\343\201\221\343\202\252\343\203\263\343\201\253\343\201\247\343\201\215\343\201\276\343\201\231)\343\200\202X \343\201\247\344\270\212\343\201\270\347\247\273\345\213\225\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
-static const char* const lang_ja_f317[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\345\215\201\345\255\227\343\202\255\343\203\274\343\201\253" };
-static const char* const lang_ja_f318[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257: \345\267\246" };
-static const char* const lang_ja_f319[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257: \344\270\212" };
-static const char* const lang_ja_f320[] = { "\343\202\267\343\202\271\343\203\206\343\203\240\343\201\253\344\273\273\343\201\233\343\202\213" };
-static const char* const lang_ja_f321[] = { "\343\203\251\343\202\244\343\203\210" };
-static const char* const lang_ja_f322[] = { "\343\203\251\343\202\244\343\203\210 / \343\203\200\343\203\274\343\202\257\343\203\242\343\203\274\343\203\211" };
-static const char* const lang_ja_f323[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\343\201\202\343\202\213\343\202\262\343\203\274\343\203\240\343\201\240\343\201\221\350\241\250\347\244\272" };
-static const char* const lang_ja_f324[] = { "\343\203\255\343\203\274\343\203\211" };
-static const char* const lang_ja_f325[] = { "\343\202\271\343\203\255\343\203\203\343\203\210 %d \343\202\222\343\203\255\343\203\274\343\203\211" };
-static const char* const lang_ja_f326[] = { "\343\202\271\343\203\255\343\203\203\343\203\210 %d \343\202\222\343\203\255\343\203\274\343\203\211?" };
-static const char* const lang_ja_f327[] = { "\343\203\255\343\203\274\343\203\211\345\244\261\346\225\227" };
-static const char* const lang_ja_f328[] = { "\343\203\255\343\203\274\343\203\211\343\201\253\345\244\261\346\225\227\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
-static const char* const lang_ja_f329[] = { "\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\343\203\255\343\203\274\343\203\211" };
-static const char* const lang_ja_f330[] = { "\343\202\271\343\203\206\343\203\274\343\203\210 %d \343\202\222\343\203\255\343\203\274\343\203\211" };
-static const char* const lang_ja_f331[] = { "\343\202\262\343\203\274\343\203\240\343\202\222\350\252\255\343\201\277\350\276\274\343\201\277\344\270\255..." };
-static const char* const lang_ja_f332[] = { "\343\203\255\343\202\264\343\202\222\350\252\255\343\201\277\350\276\274\343\201\277\344\270\255..." };
-static const char* const lang_ja_f333[] = { "\345\256\237\347\270\276\343\202\222\350\252\255\343\201\277\350\276\274\343\201\277\344\270\255..." };
-static const char* const lang_ja_f334[] = { "\343\203\255\343\202\264" };
-static const char* const lang_ja_f335[] = { "\350\246\213\343\201\237\347\233\256" };
-static const char* const lang_ja_f336[] = { "\343\202\242\343\203\274\343\203\210\343\202\222\346\216\242\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231..." };
-static const char* const lang_ja_f337[] = { "SteamGridDB \343\201\247\343\202\262\343\203\274\343\203\240\343\202\222\346\216\242\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231..." };
-static const char* const lang_ja_f338[] = { "SteamGridDB \343\202\222\346\244\234\347\264\242\344\270\255..." };
-static const char* const lang_ja_f339[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\345\210\245\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\347\224\250\343\201\253\344\275\234\343\202\211\343\202\214\343\201\246\343\201\212\343\202\212\343\200\201\343\201\223\343\201\256 ROM \343\201\247\343\201\257\346\234\211\345\212\271\343\201\253\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f340[] = { "RetroDS \343\202\222 ES-DE \343\201\256\343\202\262\343\203\274\343\203\240\343\203\234\343\203\274\343\202\244\343\202\242\343\203\211\343\203\220\343\203\263\343\202\271\347\224\250\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\343\201\253\343\201\227\343\201\276\343\201\231\343\200\202\351\235\236\345\257\276\345\277\234\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257 ES-DE (\343\202\262\343\203\274\343\203\240\343\201\256\343\203\241\343\202\277\343\203\207\343\203\274\343\202\277 > \344\273\243\346\233\277\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277) \343\201\247\345\210\245\343\201\256\343\202\202\343\201\256\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f341[] = { "\343\203\234\343\202\277\343\203\263\345\211\262\343\202\212\345\275\223\343\201\246" };
-static const char* const lang_ja_f342[] = { "3\346\234\210" };
-static const char* const lang_ja_f343[] = { "\350\241\250\347\244\272\343\203\254\343\203\274\343\203\210\343\201\253\345\220\210\343\202\217\343\201\233\343\202\213" };
-static const char* const lang_ja_f344[] = { "\346\234\200\345\244\247: \343\203\225\343\203\253\343\202\271\343\203\224\343\203\274\343\203\211\343\200\202\347\253\257\346\234\253\343\201\257\347\206\261\343\201\217\343\201\252\343\202\212\343\200\201\343\203\220\343\203\203\343\203\206\343\203\252\343\203\274\343\201\256\346\214\201\343\201\241\343\201\257\347\237\255\343\201\217\343\201\252\343\202\212\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f345[] = { "5\346\234\210" };
-static const char* const lang_ja_f346[] = { "\344\270\255" };
-static const char* const lang_ja_f347[] = { "\346\231\256\351\200\232 (\346\257\216\347\247\222 15 \345\233\236)" };
-static const char* const lang_ja_f348[] = { "\343\203\241\343\203\213\343\203\245\343\203\274\343\201\256\343\203\222\343\203\263\343\203\210" };
-static const char* const lang_ja_f349[] = { "\346\224\271\351\200\240 ROM: 2 \347\224\273\351\235\242\347\233\256\343\201\214\345\213\225\343\201\213\343\201\252\343\201\204\345\240\264\345\220\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
-static const char* const lang_ja_f350[] = { "\347\247\273\345\213\225" };
-static const char* const lang_ja_f351[] = { "\347\247\273\345\213\225\344\270\255: \344\270\212 / \344\270\213 \343\201\276\343\201\237\343\201\257\347\247\273\345\213\225\345\205\210\343\202\222\343\202\277\343\203\203\343\203\227\343\201\227\343\200\201A (\343\202\202\343\201\206\344\270\200\345\272\246\343\202\277\343\203\203\343\203\227\343\201\247\343\202\202\345\217\257)\343\200\202\343\203\252\343\202\271\343\203\210\343\201\247\344\270\213\343\201\253\343\201\202\343\202\213\343\202\202\343\201\256\343\201\214\345\276\214\343\201\213\343\202\211\351\201\251\347\224\250\343\201\225\343\202\214\343\201\276\343\201\231" };
-static const char* const lang_ja_f352[] = { "\345\220\215\345\211\215" };
-static const char* const lang_ja_f353[] = { "\346\226\260\350\246\217" };
-static const char* const lang_ja_f354[] = { "\343\201\223\343\201\223\343\201\253 RetroArch \343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f355[] = { "\343\201\223\343\201\256 ROM \343\201\253\343\201\257\345\256\237\347\270\276\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223 (MD5 %s)" };
-static const char* const lang_ja_f356[] = { "SteamGridDB \343\201\213\343\202\211\345\277\234\347\255\224\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223: \346\234\254\344\275\223\343\201\257\343\202\252\343\203\263\343\203\251\343\202\244\343\203\263\343\201\247\343\201\231\343\201\213?" };
-static const char* const lang_ja_f357[] = { "\343\202\242\343\203\274\343\203\210\343\201\252\343\201\227" };
-static const char* const lang_ja_f358[] = { "\343\203\201\343\203\274\343\203\210\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223 (Wiki \343\201\256\343\200\214\343\203\201\343\203\274\343\203\210\343\200\215\343\202\222\345\217\202\347\205\247)" };
-static const char* const lang_ja_f359[] = { "\344\277\235\345\255\230\343\201\247\343\201\215\343\202\213\343\202\257\343\203\252\343\203\203\343\203\227\343\201\257\343\201\276\343\201\240\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f360[] = { "\343\202\263\343\203\263\343\203\210\343\203\255\343\203\274\343\203\251\343\203\274\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f361[] = { "\343\203\225\343\202\251\343\203\253\343\203\200\343\201\214\351\201\270\346\212\236\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f362[] = { "\343\201\223\343\201\256\344\270\255\343\201\253\343\203\225\343\202\251\343\203\253\343\203\200\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f363[] = { "\347\213\254\350\207\252\343\201\256\350\250\255\345\256\232\343\202\222\346\214\201\343\201\244\343\202\262\343\203\274\343\203\240\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f364[] = { "\343\202\262\343\203\274\343\203\240\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f365[] = { "SteamGridDB \343\201\253\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\343\203\222\343\203\274\343\203\255\343\203\274\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f366[] = { "SteamGridDB \343\201\253\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\343\203\255\343\202\264\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f367[] = { "\343\203\221\343\203\203\343\203\201\343\201\257\343\201\276\343\201\240\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f368[] = { "\343\202\257\343\202\244\343\203\203\343\202\257\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\343\201\276\343\201\240\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f369[] = { "\343\202\273\343\203\274\343\203\226\343\201\227\343\201\237\343\202\271\343\203\206\343\203\274\343\203\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f370[] = { "\345\257\276\345\277\234\343\202\262\343\203\274\343\203\240\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f371[] = { "\343\201\252\343\201\227" };
-static const char* const lang_ja_f372[] = { "\343\203\225\343\202\251\343\203\253\343\203\200\345\206\205\343\201\253\343\202\202\343\201\206\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202\345\244\226\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231" };
-static const char* const lang_ja_f373[] = { "\343\201\276\343\201\240 SteamGridDB \343\201\247\350\246\213\343\201\244\343\201\213\343\201\243\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f374[] = { "SteamGridDB \343\201\247\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223: \346\244\234\347\264\242\343\202\277\343\203\226\343\201\247\343\202\262\343\203\274\343\203\240\343\202\222\346\216\242\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f375[] = { "\345\206\215\351\226\213\343\201\227\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237: RetroArch \343\201\214\343\201\223\343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\210\245\343\201\256 SNES \343\202\263\343\202\242\343\201\247\343\202\273\343\203\274\343\203\226\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231\343\200\202\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\205\261\346\234\211\343\201\231\343\202\213\343\201\253\343\201\257 RetroArch \343\201\256 SNES \343\202\263\343\202\242\343\202\222 bsnes \343\201\253\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f376[] = { "\346\234\252\350\250\255\345\256\232" };
+static const char* const lang_ja_f290[] = { "1\346\234\210" };
+static const char* const lang_ja_f291[] = { "7\346\234\210" };
+static const char* const lang_ja_f292[] = { "6\346\234\210" };
+static const char* const lang_ja_f293[] = { "\343\202\273\343\203\274\343\203\226\343\202\222\343\202\262\343\203\274\343\203\240\343\201\256\351\232\243\343\201\253\344\277\235\345\255\230" };
+static const char* const lang_ja_f294[] = { "\344\275\225\343\202\202\346\212\274\343\201\225\343\201\252\343\201\221\343\202\214\343\201\260 %d \347\247\222\345\276\214\343\201\253\345\205\203\343\201\253\346\210\273\343\202\212\343\201\276\343\201\231" };
+static const char* const lang_ja_f295[] = { "\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\247\344\277\235\346\214\201" };
+static const char* const lang_ja_f296[] = { "\343\202\255\343\203\274\343\202\222\345\211\212\351\231\244\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
+static const char* const lang_ja_f297[] = { "\343\202\255\343\203\274\343\202\222\344\277\235\345\255\230\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
+static const char* const lang_ja_f298[] = { "\346\227\242\347\237\245\343\201\256 %s \343\203\221\343\203\203\343\203\201\343\200\201\345\213\225\344\275\234\347\242\272\350\252\215\346\270\210\343\201\277: %s" };
+static const char* const lang_ja_f299[] = { "\346\227\242\347\237\245\343\201\256 %s \343\203\221\343\203\203\343\203\201\343\200\201\346\234\252\347\242\272\350\252\215: %s\343\200\2022 \347\224\273\351\235\242\347\233\256\343\201\214\345\213\225\343\201\213\343\201\252\343\201\204\345\240\264\345\220\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
+static const char* const lang_ja_f300[] = { "\346\227\242\347\237\245\343\201\256 %s \343\203\221\343\203\203\343\203\201: %s (%s \347\224\250)\343\200\202\343\201\223\343\201\256 ROM \343\201\257\345\210\245\343\201\256\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\201\247\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\201\214\345\243\212\343\202\214\343\202\213\345\217\257\350\203\275\346\200\247\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
+static const char* const lang_ja_f301[] = { "\346\227\242\347\237\245\343\201\256 %s \343\203\221\343\203\203\343\203\201: %s (%s \347\224\250)\343\200\202\343\201\223\343\201\256 ROM \343\201\247\343\201\257\346\234\211\345\212\271\343\201\253\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f302[] = { "\346\227\242\347\237\245\343\201\256 ROM \343\203\217\343\203\203\343\202\257: %s\343\200\201\346\234\252\347\242\272\350\252\215" };
+static const char* const lang_ja_f303[] = { "L1 \343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f304[] = { "L2 \343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f305[] = { "\350\250\200\350\252\236" };
+static const char* const lang_ja_f306[] = { "\350\250\200\350\252\236\343\200\201\343\203\225\343\202\251\343\203\253\343\203\200\343\200\201\343\202\242\343\203\203\343\203\227\343\203\207\343\203\274\343\203\210" };
+static const char* const lang_ja_f307[] = { "\350\250\200\350\252\236\343\200\201\343\202\242\343\203\203\343\203\227\343\203\207\343\203\274\343\203\210\343\200\201\343\202\273\343\203\274\343\203\226\343\202\271\343\203\206\343\203\274\343\203\210" };
+static const char* const lang_ja_f308[] = { "\345\244\247" };
+static const char* const lang_ja_f309[] = { "\347\211\271\345\244\247" };
+static const char* const lang_ja_f310[] = { "\346\234\200\347\265\202\347\242\272\350\252\215: %s\343\200\202" };
+static const char* const lang_ja_f311[] = { "\343\201\202\343\201\250\343\201\247" };
+static const char* const lang_ja_f312[] = { "\343\203\254\343\202\244\343\202\242\343\202\246\343\203\210" };
+static const char* const lang_ja_f313[] = { "\345\267\246" };
+static const char* const lang_ja_f314[] = { "\345\267\246\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f315[] = { "\347\217\276\347\212\266\343\201\256\343\201\276\343\201\276\345\244\226\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231\343\200\202\345\205\203\343\201\256 ROM \347\224\250\343\201\253\344\275\234\343\202\211\343\202\214\343\201\246\343\201\204\343\202\213\343\201\237\343\202\201\346\234\200\345\210\235\343\201\253\351\201\251\347\224\250\343\201\231\343\202\213\345\277\205\350\246\201\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231 (\343\201\235\343\201\256\343\202\210\343\201\206\343\201\252\343\203\221\343\203\203\343\203\201\343\201\257 1 \343\201\244\343\201\240\343\201\221\343\202\252\343\203\263\343\201\253\343\201\247\343\201\215\343\201\276\343\201\231)\343\200\202X \343\201\247\344\270\212\343\201\270\347\247\273\345\213\225\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
+static const char* const lang_ja_f316[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257\343\202\222\345\215\201\345\255\227\343\202\255\343\203\274\343\201\253" };
+static const char* const lang_ja_f317[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257: \345\267\246" };
+static const char* const lang_ja_f318[] = { "\345\267\246\343\202\271\343\203\206\343\202\243\343\203\203\343\202\257: \344\270\212" };
+static const char* const lang_ja_f319[] = { "\343\202\267\343\202\271\343\203\206\343\203\240\343\201\253\344\273\273\343\201\233\343\202\213" };
+static const char* const lang_ja_f320[] = { "\343\203\251\343\202\244\343\203\210" };
+static const char* const lang_ja_f321[] = { "\343\203\251\343\202\244\343\203\210 / \343\203\200\343\203\274\343\202\257\343\203\242\343\203\274\343\203\211" };
+static const char* const lang_ja_f322[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\343\201\202\343\202\213\343\202\262\343\203\274\343\203\240\343\201\240\343\201\221\350\241\250\347\244\272" };
+static const char* const lang_ja_f323[] = { "\343\203\255\343\203\274\343\203\211" };
+static const char* const lang_ja_f324[] = { "\343\202\271\343\203\255\343\203\203\343\203\210 %d \343\202\222\343\203\255\343\203\274\343\203\211" };
+static const char* const lang_ja_f325[] = { "\343\202\271\343\203\255\343\203\203\343\203\210 %d \343\202\222\343\203\255\343\203\274\343\203\211?" };
+static const char* const lang_ja_f326[] = { "\343\203\255\343\203\274\343\203\211\345\244\261\346\225\227" };
+static const char* const lang_ja_f327[] = { "\343\203\255\343\203\274\343\203\211\343\201\253\345\244\261\346\225\227\343\201\227\343\201\276\343\201\227\343\201\237\343\200\202" };
+static const char* const lang_ja_f328[] = { "\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\343\203\255\343\203\274\343\203\211" };
+static const char* const lang_ja_f329[] = { "\343\202\271\343\203\206\343\203\274\343\203\210 %d \343\202\222\343\203\255\343\203\274\343\203\211" };
+static const char* const lang_ja_f330[] = { "\343\202\262\343\203\274\343\203\240\343\202\222\350\252\255\343\201\277\350\276\274\343\201\277\344\270\255..." };
+static const char* const lang_ja_f331[] = { "\343\203\255\343\202\264\343\202\222\350\252\255\343\201\277\350\276\274\343\201\277\344\270\255..." };
+static const char* const lang_ja_f332[] = { "\345\256\237\347\270\276\343\202\222\350\252\255\343\201\277\350\276\274\343\201\277\344\270\255..." };
+static const char* const lang_ja_f333[] = { "\343\203\255\343\202\264" };
+static const char* const lang_ja_f334[] = { "\350\246\213\343\201\237\347\233\256" };
+static const char* const lang_ja_f335[] = { "\343\202\242\343\203\274\343\203\210\343\202\222\346\216\242\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231..." };
+static const char* const lang_ja_f336[] = { "SteamGridDB \343\201\247\343\202\262\343\203\274\343\203\240\343\202\222\346\216\242\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231..." };
+static const char* const lang_ja_f337[] = { "SteamGridDB \343\202\222\346\244\234\347\264\242\344\270\255..." };
+static const char* const lang_ja_f338[] = { "\343\202\262\343\203\274\343\203\240\343\201\256\345\210\245\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\347\224\250\343\201\253\344\275\234\343\202\211\343\202\214\343\201\246\343\201\212\343\202\212\343\200\201\343\201\223\343\201\256 ROM \343\201\247\343\201\257\346\234\211\345\212\271\343\201\253\343\201\247\343\201\215\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f339[] = { "RetroDS \343\202\222 ES-DE \343\201\256\343\202\262\343\203\274\343\203\240\343\203\234\343\203\274\343\202\244\343\202\242\343\203\211\343\203\220\343\203\263\343\202\271\347\224\250\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\343\201\253\343\201\227\343\201\276\343\201\231\343\200\202\351\235\236\345\257\276\345\277\234\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257 ES-DE (\343\202\262\343\203\274\343\203\240\343\201\256\343\203\241\343\202\277\343\203\207\343\203\274\343\202\277 > \344\273\243\346\233\277\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277) \343\201\247\345\210\245\343\201\256\343\202\202\343\201\256\343\202\222\351\201\270\343\202\223\343\201\247\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f340[] = { "\343\203\234\343\202\277\343\203\263\345\211\262\343\202\212\345\275\223\343\201\246" };
+static const char* const lang_ja_f341[] = { "3\346\234\210" };
+static const char* const lang_ja_f342[] = { "\350\241\250\347\244\272\343\203\254\343\203\274\343\203\210\343\201\253\345\220\210\343\202\217\343\201\233\343\202\213" };
+static const char* const lang_ja_f343[] = { "\346\234\200\345\244\247: \343\203\225\343\203\253\343\202\271\343\203\224\343\203\274\343\203\211\343\200\202\347\253\257\346\234\253\343\201\257\347\206\261\343\201\217\343\201\252\343\202\212\343\200\201\343\203\220\343\203\203\343\203\206\343\203\252\343\203\274\343\201\256\346\214\201\343\201\241\343\201\257\347\237\255\343\201\217\343\201\252\343\202\212\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f344[] = { "5\346\234\210" };
+static const char* const lang_ja_f345[] = { "\344\270\255" };
+static const char* const lang_ja_f346[] = { "\346\231\256\351\200\232 (\346\257\216\347\247\222 15 \345\233\236)" };
+static const char* const lang_ja_f347[] = { "\343\203\241\343\203\213\343\203\245\343\203\274\343\201\256\343\203\222\343\203\263\343\203\210" };
+static const char* const lang_ja_f348[] = { "\346\224\271\351\200\240 ROM: 2 \347\224\273\351\235\242\347\233\256\343\201\214\345\213\225\343\201\213\343\201\252\343\201\204\345\240\264\345\220\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
+static const char* const lang_ja_f349[] = { "\347\247\273\345\213\225" };
+static const char* const lang_ja_f350[] = { "\347\247\273\345\213\225\344\270\255: \344\270\212 / \344\270\213 \343\201\276\343\201\237\343\201\257\347\247\273\345\213\225\345\205\210\343\202\222\343\202\277\343\203\203\343\203\227\343\201\227\343\200\201A (\343\202\202\343\201\206\344\270\200\345\272\246\343\202\277\343\203\203\343\203\227\343\201\247\343\202\202\345\217\257)\343\200\202\343\203\252\343\202\271\343\203\210\343\201\247\344\270\213\343\201\253\343\201\202\343\202\213\343\202\202\343\201\256\343\201\214\345\276\214\343\201\213\343\202\211\351\201\251\347\224\250\343\201\225\343\202\214\343\201\276\343\201\231" };
+static const char* const lang_ja_f351[] = { "\345\220\215\345\211\215" };
+static const char* const lang_ja_f352[] = { "\346\226\260\350\246\217" };
+static const char* const lang_ja_f353[] = { "\343\201\223\343\201\223\343\201\253 RetroArch \343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f354[] = { "\343\201\223\343\201\256 ROM \343\201\253\343\201\257\345\256\237\347\270\276\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223 (MD5 %s)" };
+static const char* const lang_ja_f355[] = { "SteamGridDB \343\201\213\343\202\211\345\277\234\347\255\224\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223: \346\234\254\344\275\223\343\201\257\343\202\252\343\203\263\343\203\251\343\202\244\343\203\263\343\201\247\343\201\231\343\201\213?" };
+static const char* const lang_ja_f356[] = { "\343\202\242\343\203\274\343\203\210\343\201\252\343\201\227" };
+static const char* const lang_ja_f357[] = { "\343\203\201\343\203\274\343\203\210\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223 (Wiki \343\201\256\343\200\214\343\203\201\343\203\274\343\203\210\343\200\215\343\202\222\345\217\202\347\205\247)" };
+static const char* const lang_ja_f358[] = { "\344\277\235\345\255\230\343\201\247\343\201\215\343\202\213\343\202\257\343\203\252\343\203\203\343\203\227\343\201\257\343\201\276\343\201\240\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f359[] = { "\343\202\263\343\203\263\343\203\210\343\203\255\343\203\274\343\203\251\343\203\274\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f360[] = { "\343\203\225\343\202\251\343\203\253\343\203\200\343\201\214\351\201\270\346\212\236\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f361[] = { "\343\201\223\343\201\256\344\270\255\343\201\253\343\203\225\343\202\251\343\203\253\343\203\200\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f362[] = { "\347\213\254\350\207\252\343\201\256\350\250\255\345\256\232\343\202\222\346\214\201\343\201\244\343\202\262\343\203\274\343\203\240\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f363[] = { "\343\202\262\343\203\274\343\203\240\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f364[] = { "SteamGridDB \343\201\253\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\343\203\222\343\203\274\343\203\255\343\203\274\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f365[] = { "SteamGridDB \343\201\253\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\343\203\255\343\202\264\343\201\257\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f366[] = { "\343\203\221\343\203\203\343\203\201\343\201\257\343\201\276\343\201\240\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f367[] = { "\343\202\257\343\202\244\343\203\203\343\202\257\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\343\201\276\343\201\240\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f368[] = { "\343\202\273\343\203\274\343\203\226\343\201\227\343\201\237\343\202\271\343\203\206\343\203\274\343\203\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f369[] = { "\345\257\276\345\277\234\343\202\262\343\203\274\343\203\240\343\201\214\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f370[] = { "\343\201\252\343\201\227" };
+static const char* const lang_ja_f371[] = { "\343\203\225\343\202\251\343\203\253\343\203\200\345\206\205\343\201\253\343\202\202\343\201\206\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202\345\244\226\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231" };
+static const char* const lang_ja_f372[] = { "\343\201\276\343\201\240 SteamGridDB \343\201\247\350\246\213\343\201\244\343\201\213\343\201\243\343\201\246\343\201\204\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f373[] = { "SteamGridDB \343\201\247\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223: \346\244\234\347\264\242\343\202\277\343\203\226\343\201\247\343\202\262\343\203\274\343\203\240\343\202\222\346\216\242\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f374[] = { "\345\206\215\351\226\213\343\201\227\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237: RetroArch \343\201\214\343\201\223\343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\210\245\343\201\256 SNES \343\202\263\343\202\242\343\201\247\343\202\273\343\203\274\343\203\226\343\201\227\343\201\246\343\201\204\343\201\276\343\201\231\343\200\202\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\205\261\346\234\211\343\201\231\343\202\213\343\201\253\343\201\257 RetroArch \343\201\256 SNES \343\202\263\343\202\242\343\202\222 bsnes \343\201\253\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
+static const char* const lang_ja_f375[] = { "\346\234\252\350\250\255\345\256\232" };
+static const char* const lang_ja_f376[] = { "RetroAchievements \351\235\236\345\257\276\345\277\234" };
 static const char* const lang_ja_f377[] = { "\343\201\252\343\201\227" };
 static const char* const lang_ja_f378[] = { "\343\201\235\343\201\256\345\220\215\345\211\215\343\201\247\343\201\257\344\275\225\343\202\202\350\246\213\343\201\244\343\201\213\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
 static const char* const lang_ja_f379[] = { "\346\234\252\345\211\262\343\202\212\345\275\223\343\201\246" };
@@ -6951,40 +6951,40 @@ static const char* const lang_ja_f670[] = { "2 \347\224\273\351\235\242\347\233\
 static const char* const lang_ja_f671[] = { "\343\202\267\343\202\247\343\203\274\343\203\200\343\203\274\343\201\257\343\202\252\343\203\225\343\201\247\343\201\231" };
 static const char* const lang_ja_f672[] = { "\344\270\212\346\233\270\343\201\215\343\201\225\343\202\214\343\201\237\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\205\203\343\201\253\346\210\273\343\201\227\343\201\276\343\201\227\343\201\237" };
 static const char* const lang_ja_f673[] = { "\343\201\273\343\201\213\343\201\256\343\202\250\343\203\237\343\203\245\343\203\254\343\203\274\343\202\277\343\201\250\345\220\214\346\247\230\343\201\253\343\200\201\343\202\267\343\202\271\343\203\206\343\203\240\343\201\214\351\200\237\345\272\246\343\202\222\346\261\272\343\202\201\343\201\276\343\201\231\343\200\202\343\202\262\343\203\274\343\203\240\343\201\214\343\202\253\343\202\257\343\201\244\343\201\217\343\200\201\343\201\276\343\201\237\343\201\257\351\237\263\343\201\214\351\200\224\345\210\207\343\202\214\343\202\213\345\240\264\345\220\210\343\201\257\343\200\214\346\234\200\345\244\247\343\201\253\343\201\231\343\202\213\343\200\215\343\202\222\350\251\246\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204\343\200\202" };
-static const char* const lang_ja_f674[] = { "\343\203\206\343\203\274\343\203\236\343\200\201\350\211\262\343\200\201\343\203\241\343\203\213\343\203\245\343\203\274\343\200\201\343\202\242\343\203\274\343\203\210" };
-static const char* const lang_ja_f675[] = { "\343\202\242\343\203\203\343\203\227\343\203\207\343\203\274\343\203\210\343\202\222\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\343\201\231\343\202\213\347\251\272\343\201\215\345\256\271\351\207\217\343\201\214\350\266\263\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
-static const char* const lang_ja_f676[] = { "\343\201\223\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\201\257\351\226\213\343\201\221\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f677[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240" };
-static const char* const lang_ja_f678[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257\345\200\213\345\210\245\343\201\256\345\200\244\343\201\247\343\201\231\343\200\202X \343\201\213\343\202\262\343\203\274\343\203\240\343\202\222\343\202\277\343\203\203\343\203\227: \343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\345\200\244\343\202\222\344\275\277\343\201\206" };
-static const char* const lang_ja_f679[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\253\343\201\257\343\201\276\343\201\240\345\256\237\347\270\276\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f680[] = { "RetroDS v%s \343\201\247\343\201\231\343\200\202" };
-static const char* const lang_ja_f681[] = { "v%s \343\201\247\343\201\231\343\200\202\346\226\260\343\201\227\343\201\204\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\202\222\347\242\272\350\252\215\343\201\227\343\200\201\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211\343\201\227\343\201\246\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\343\201\227\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f682[] = { "\343\201\223\343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\350\252\255\343\201\277\350\276\274\343\202\201\343\201\276\343\201\233\343\202\223" };
-static const char* const lang_ja_f683[] = { "\343\201\223\343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257 %s \343\201\253\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\276\343\201\227\343\201\237\343\200\202\345\213\225\344\275\234\343\201\227\343\201\252\343\201\204\345\217\257\350\203\275\346\200\247\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
-static const char* const lang_ja_f684[] = { "\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\202\222\350\241\250\347\244\272: \343\203\230\343\203\253\343\203\227 (SELECT) > \345\257\276\345\277\234\343\202\262\343\203\274\343\203\240\343\200\202" };
-static const char* const lang_ja_f685[] = { "\344\273\212\346\227\245\343\200\201%s%s" };
-static const char* const lang_ja_f686[] = { "\345\220\214\346\231\202: %s" };
-static const char* const lang_ja_f687[] = { "\344\270\212\343\203\234\343\202\277\343\203\263" };
-static const char* const lang_ja_f688[] = { "\344\270\212\344\270\255\345\244\256" };
-static const char* const lang_ja_f689[] = { "\345\267\246\344\270\212" };
-static const char* const lang_ja_f690[] = { "\345\217\263\344\270\212" };
-static const char* const lang_ja_f691[] = { "\344\270\212\347\224\273\351\235\242" };
-static const char* const lang_ja_f692[] = { "\344\270\212\347\224\273\351\235\242\343\201\256\343\202\242\343\203\274\343\203\210" };
-static const char* const lang_ja_f693[] = { "\343\202\277\343\203\274\343\203\234 SNES A / PSX \342\227\213" };
-static const char* const lang_ja_f694[] = { "\343\202\277\343\203\274\343\203\234 SNES B / PSX \342\234\225" };
-static const char* const lang_ja_f695[] = { "\343\202\277\343\203\274\343\203\234\351\200\237\345\272\246" };
-static const char* const lang_ja_f696[] = { "\343\201\223\343\201\256 ROM \343\202\222\345\210\245\343\201\256\345\205\254\345\274\217\343\203\252\343\203\252\343\203\274\343\202\271\343\201\253\343\201\227\343\201\276\343\201\231: %s" };
-static const char* const lang_ja_f697[] = { "\345\220\215\345\211\215\343\202\222\345\205\245\345\212\233\343\201\227\343\201\246 Enter (Escape \343\201\247\343\202\255\343\203\243\343\203\263\343\202\273\343\203\253)\343\200\202" };
-static const char* const lang_ja_f698[] = { "\345\217\226\343\202\212\346\266\210\343\201\231" };
-static const char* const lang_ja_f699[] = { "\345\217\226\343\202\212\346\266\210\343\201\233\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237" };
-static const char* const lang_ja_f700[] = { "\343\203\255\343\203\274\343\203\211\343\202\222\345\217\226\343\202\212\346\266\210\343\201\231" };
-static const char* const lang_ja_f701[] = { "\343\202\273\343\203\274\343\203\226\343\202\222\345\217\226\343\202\212\346\266\210\343\201\231" };
-static const char* const lang_ja_f702[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\344\270\215\346\230\216\343\201\252\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263" };
-static const char* const lang_ja_f703[] = { "\350\247\243\351\231\244\346\270\210\343\201\277" };
-static const char* const lang_ja_f704[] = { "\350\247\243\351\231\244\343\202\222\351\200\201\344\277\241\343\201\227\343\201\276\343\201\227\343\201\237" };
-static const char* const lang_ja_f705[] = { "\346\216\245\347\266\232\343\201\214\346\210\273\343\201\243\343\201\237\343\202\211\350\247\243\351\231\244\343\202\222\351\200\201\344\277\241\343\201\227\343\201\276\343\201\231" };
-static const char* const lang_ja_f706[] = { "\345\233\272\345\256\232\350\247\243\351\231\244: \343\203\220\343\203\274\343\201\257 5 \347\247\222\345\276\214\343\201\253\351\232\240\343\202\214\343\201\276\343\201\231\343\200\202" };
-static const char* const lang_ja_f707[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\351\235\236\345\257\276\345\277\234\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263" };
+static const char* const lang_ja_f674[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\343\202\273\343\203\203\343\203\210\343\201\253\343\201\257\345\210\245\343\201\256\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\201\256 ROM \343\201\214\345\277\205\350\246\201\343\201\247\343\201\231" };
+static const char* const lang_ja_f675[] = { "\343\203\206\343\203\274\343\203\236\343\200\201\350\211\262\343\200\201\343\203\241\343\203\213\343\203\245\343\203\274\343\200\201\343\202\242\343\203\274\343\203\210" };
+static const char* const lang_ja_f676[] = { "\343\202\242\343\203\203\343\203\227\343\203\207\343\203\274\343\203\210\343\202\222\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\343\201\231\343\202\213\347\251\272\343\201\215\345\256\271\351\207\217\343\201\214\350\266\263\343\202\212\343\201\276\343\201\233\343\202\223\343\200\202" };
+static const char* const lang_ja_f677[] = { "\343\201\223\343\201\256\343\203\225\343\202\251\343\203\253\343\203\200\343\201\257\351\226\213\343\201\221\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f678[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240" };
+static const char* const lang_ja_f679[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\257\345\200\213\345\210\245\343\201\256\345\200\244\343\201\247\343\201\231\343\200\202X \343\201\213\343\202\262\343\203\274\343\203\240\343\202\222\343\202\277\343\203\203\343\203\227: \343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\345\200\244\343\202\222\344\275\277\343\201\206" };
+static const char* const lang_ja_f680[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\253\343\201\257\343\201\276\343\201\240\345\256\237\347\270\276\343\201\214\343\201\202\343\202\212\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f681[] = { "RetroDS v%s \343\201\247\343\201\231\343\200\202" };
+static const char* const lang_ja_f682[] = { "v%s \343\201\247\343\201\231\343\200\202\346\226\260\343\201\227\343\201\204\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263\343\202\222\347\242\272\350\252\215\343\201\227\343\200\201\343\203\200\343\202\246\343\203\263\343\203\255\343\203\274\343\203\211\343\201\227\343\201\246\343\202\244\343\203\263\343\202\271\343\203\210\343\203\274\343\203\253\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f683[] = { "\343\201\223\343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257\350\252\255\343\201\277\350\276\274\343\202\201\343\201\276\343\201\233\343\202\223" };
+static const char* const lang_ja_f684[] = { "\343\201\223\343\201\256\343\202\271\343\203\206\343\203\274\343\203\210\343\201\257 %s \343\201\253\343\202\273\343\203\274\343\203\226\343\201\225\343\202\214\343\201\276\343\201\227\343\201\237\343\200\202\345\213\225\344\275\234\343\201\227\343\201\252\343\201\204\345\217\257\350\203\275\346\200\247\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
+static const char* const lang_ja_f685[] = { "\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\202\222\350\241\250\347\244\272: \343\203\230\343\203\253\343\203\227 (SELECT) > \345\257\276\345\277\234\343\202\262\343\203\274\343\203\240\343\200\202" };
+static const char* const lang_ja_f686[] = { "\344\273\212\346\227\245\343\200\201%s%s" };
+static const char* const lang_ja_f687[] = { "\345\220\214\346\231\202: %s" };
+static const char* const lang_ja_f688[] = { "\344\270\212\343\203\234\343\202\277\343\203\263" };
+static const char* const lang_ja_f689[] = { "\344\270\212\344\270\255\345\244\256" };
+static const char* const lang_ja_f690[] = { "\345\267\246\344\270\212" };
+static const char* const lang_ja_f691[] = { "\345\217\263\344\270\212" };
+static const char* const lang_ja_f692[] = { "\344\270\212\347\224\273\351\235\242" };
+static const char* const lang_ja_f693[] = { "\344\270\212\347\224\273\351\235\242\343\201\256\343\202\242\343\203\274\343\203\210" };
+static const char* const lang_ja_f694[] = { "\343\202\277\343\203\274\343\203\234 SNES A / PSX \342\227\213" };
+static const char* const lang_ja_f695[] = { "\343\202\277\343\203\274\343\203\234 SNES B / PSX \342\234\225" };
+static const char* const lang_ja_f696[] = { "\343\202\277\343\203\274\343\203\234\351\200\237\345\272\246" };
+static const char* const lang_ja_f697[] = { "\343\201\223\343\201\256 ROM \343\202\222\345\210\245\343\201\256\345\205\254\345\274\217\343\203\252\343\203\252\343\203\274\343\202\271\343\201\253\343\201\227\343\201\276\343\201\231: %s" };
+static const char* const lang_ja_f698[] = { "\345\220\215\345\211\215\343\202\222\345\205\245\345\212\233\343\201\227\343\201\246 Enter (Escape \343\201\247\343\202\255\343\203\243\343\203\263\343\202\273\343\203\253)\343\200\202" };
+static const char* const lang_ja_f699[] = { "\345\217\226\343\202\212\346\266\210\343\201\231" };
+static const char* const lang_ja_f700[] = { "\345\217\226\343\202\212\346\266\210\343\201\233\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237" };
+static const char* const lang_ja_f701[] = { "\343\203\255\343\203\274\343\203\211\343\202\222\345\217\226\343\202\212\346\266\210\343\201\231" };
+static const char* const lang_ja_f702[] = { "\343\202\273\343\203\274\343\203\226\343\202\222\345\217\226\343\202\212\346\266\210\343\201\231" };
+static const char* const lang_ja_f703[] = { "\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\344\270\215\346\230\216\343\201\252\343\203\220\343\203\274\343\202\270\343\203\247\343\203\263" };
+static const char* const lang_ja_f704[] = { "\350\247\243\351\231\244\346\270\210\343\201\277" };
+static const char* const lang_ja_f705[] = { "\350\247\243\351\231\244\343\202\222\351\200\201\344\277\241\343\201\227\343\201\276\343\201\227\343\201\237" };
+static const char* const lang_ja_f706[] = { "\346\216\245\347\266\232\343\201\214\346\210\273\343\201\243\343\201\237\343\202\211\350\247\243\351\231\244\343\202\222\351\200\201\344\277\241\343\201\227\343\201\276\343\201\231" };
+static const char* const lang_ja_f707[] = { "\345\233\272\345\256\232\350\247\243\351\231\244: \343\203\220\343\203\274\343\201\257 5 \347\247\222\345\276\214\343\201\253\351\232\240\343\202\214\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f708[] = { "\346\234\252\347\242\272\350\252\215: 2 \347\224\273\351\235\242\347\233\256\343\201\214\345\213\225\343\201\213\343\201\252\343\201\204\345\240\264\345\220\210\343\201\214\343\201\202\343\202\212\343\201\276\343\201\231" };
 static const char* const lang_ja_f709[] = { "\344\270\212" };
 static const char* const lang_ja_f710[] = { "\345\220\214\346\231\202\343\201\253\343\202\252\343\203\263\343\201\253\343\201\247\343\201\215\343\202\213\343\203\221\343\203\203\343\203\201\343\201\257\346\234\200\345\244\247 %d \345\200\213\343\201\247\343\201\231" };
@@ -7351,93 +7351,93 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Inside the second screen's panels.", lang_ja_f287, 1 },
 	{ "Installed", lang_ja_f288, 1 },
 	{ "Installing", lang_ja_f289, 1 },
-	{ "Its achievements need another version of the ROM", lang_ja_f290, 1 },
-	{ "Jan", lang_ja_f291, 1 },
-	{ "Jul", lang_ja_f292, 1 },
-	{ "Jun", lang_ja_f293, 1 },
-	{ "Keep saves next to the games", lang_ja_f294, 1 },
-	{ "Kept as it was in %d s if nothing is pressed", lang_ja_f295, 1 },
-	{ "Kept for every game", lang_ja_f296, 1 },
-	{ "Key forgotten.", lang_ja_f297, 1 },
-	{ "Key saved.", lang_ja_f298, 1 },
-	{ "Known %s patch, tested: %s", lang_ja_f299, 1 },
-	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_ja_f300, 1 },
-	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_ja_f301, 1 },
-	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_ja_f302, 1 },
-	{ "Known romhack: %s, untested", lang_ja_f303, 1 },
-	{ "L1 button", lang_ja_f304, 1 },
-	{ "L2 button", lang_ja_f305, 1 },
-	{ "Language", lang_ja_f306, 1 },
-	{ "Language, folders, updates", lang_ja_f307, 1 },
-	{ "Language, updates, save states", lang_ja_f308, 1 },
-	{ "Large", lang_ja_f309, 1 },
-	{ "Larger", lang_ja_f310, 1 },
-	{ "Last checked %s.", lang_ja_f311, 1 },
-	{ "Later", lang_ja_f312, 1 },
-	{ "Layout", lang_ja_f313, 1 },
-	{ "Left", lang_ja_f314, 1 },
-	{ "Left button", lang_ja_f315, 1 },
-	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_ja_f316, 1 },
-	{ "Left stick as D-pad", lang_ja_f317, 1 },
-	{ "Left stick: left", lang_ja_f318, 1 },
-	{ "Left stick: up", lang_ja_f319, 1 },
-	{ "Let the system decide", lang_ja_f320, 1 },
-	{ "Light", lang_ja_f321, 1 },
-	{ "Light/dark mode", lang_ja_f322, 1 },
-	{ "List only second-screen games", lang_ja_f323, 1 },
-	{ "Load", lang_ja_f324, 1 },
-	{ "Load Slot %d", lang_ja_f325, 1 },
-	{ "Load Slot %d?", lang_ja_f326, 1 },
-	{ "Load failed", lang_ja_f327, 1 },
-	{ "Load failed.", lang_ja_f328, 1 },
-	{ "Load state", lang_ja_f329, 1 },
-	{ "Load state %d", lang_ja_f330, 1 },
-	{ "Loading games...", lang_ja_f331, 1 },
-	{ "Loading logo...", lang_ja_f332, 1 },
-	{ "Loading the achievements...", lang_ja_f333, 1 },
-	{ "Logos", lang_ja_f334, 1 },
-	{ "Look", lang_ja_f335, 1 },
-	{ "Looking for its art...", lang_ja_f336, 1 },
-	{ "Looking for the game on SteamGridDB...", lang_ja_f337, 1 },
-	{ "Looking on SteamGridDB...", lang_ja_f338, 1 },
-	{ "Made for another version of the game: it can't be switched on for this ROM", lang_ja_f339, 1 },
-	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_ja_f340, 1 },
-	{ "Map buttons", lang_ja_f341, 1 },
-	{ "Mar", lang_ja_f342, 1 },
-	{ "Match display rate", lang_ja_f343, 1 },
-	{ "Max: full speed, a warmer device and a shorter battery.", lang_ja_f344, 1 },
-	{ "May", lang_ja_f345, 1 },
-	{ "Medium", lang_ja_f346, 1 },
-	{ "Medium (15 a second)", lang_ja_f347, 1 },
-	{ "Menu hint", lang_ja_f348, 1 },
-	{ "Modified ROM: the second screen may not work", lang_ja_f349, 1 },
-	{ "Move", lang_ja_f350, 1 },
-	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_ja_f351, 1 },
-	{ "Name", lang_ja_f352, 1 },
-	{ "New", lang_ja_f353, 1 },
-	{ "No RetroArch states here", lang_ja_f354, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_ja_f355, 1 },
-	{ "No answer from SteamGridDB: is the device online?", lang_ja_f356, 1 },
-	{ "No art", lang_ja_f357, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_ja_f358, 1 },
-	{ "No clip to save yet", lang_ja_f359, 1 },
-	{ "No controller found", lang_ja_f360, 1 },
-	{ "No folder chosen.", lang_ja_f361, 1 },
-	{ "No folders in this one", lang_ja_f362, 1 },
-	{ "No game has settings of its own.", lang_ja_f363, 1 },
-	{ "No games found", lang_ja_f364, 1 },
-	{ "No heroes for this game on SteamGridDB.", lang_ja_f365, 1 },
-	{ "No logos for this game on SteamGridDB.", lang_ja_f366, 1 },
-	{ "No patches here yet", lang_ja_f367, 1 },
-	{ "No quick state saved yet.", lang_ja_f368, 1 },
-	{ "No save state yet", lang_ja_f369, 1 },
-	{ "No supported games found", lang_ja_f370, 1 },
-	{ "None", lang_ja_f371, 1 },
-	{ "Not in the folder anymore: it's left out", lang_ja_f372, 1 },
-	{ "Not matched on SteamGridDB yet", lang_ja_f373, 1 },
-	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_ja_f374, 1 },
-	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_ja_f375, 1 },
-	{ "Not set", lang_ja_f376, 1 },
+	{ "Jan", lang_ja_f290, 1 },
+	{ "Jul", lang_ja_f291, 1 },
+	{ "Jun", lang_ja_f292, 1 },
+	{ "Keep saves next to the games", lang_ja_f293, 1 },
+	{ "Kept as it was in %d s if nothing is pressed", lang_ja_f294, 1 },
+	{ "Kept for every game", lang_ja_f295, 1 },
+	{ "Key forgotten.", lang_ja_f296, 1 },
+	{ "Key saved.", lang_ja_f297, 1 },
+	{ "Known %s patch, tested: %s", lang_ja_f298, 1 },
+	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_ja_f299, 1 },
+	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_ja_f300, 1 },
+	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_ja_f301, 1 },
+	{ "Known romhack: %s, untested", lang_ja_f302, 1 },
+	{ "L1 button", lang_ja_f303, 1 },
+	{ "L2 button", lang_ja_f304, 1 },
+	{ "Language", lang_ja_f305, 1 },
+	{ "Language, folders, updates", lang_ja_f306, 1 },
+	{ "Language, updates, save states", lang_ja_f307, 1 },
+	{ "Large", lang_ja_f308, 1 },
+	{ "Larger", lang_ja_f309, 1 },
+	{ "Last checked %s.", lang_ja_f310, 1 },
+	{ "Later", lang_ja_f311, 1 },
+	{ "Layout", lang_ja_f312, 1 },
+	{ "Left", lang_ja_f313, 1 },
+	{ "Left button", lang_ja_f314, 1 },
+	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_ja_f315, 1 },
+	{ "Left stick as D-pad", lang_ja_f316, 1 },
+	{ "Left stick: left", lang_ja_f317, 1 },
+	{ "Left stick: up", lang_ja_f318, 1 },
+	{ "Let the system decide", lang_ja_f319, 1 },
+	{ "Light", lang_ja_f320, 1 },
+	{ "Light/dark mode", lang_ja_f321, 1 },
+	{ "List only second-screen games", lang_ja_f322, 1 },
+	{ "Load", lang_ja_f323, 1 },
+	{ "Load Slot %d", lang_ja_f324, 1 },
+	{ "Load Slot %d?", lang_ja_f325, 1 },
+	{ "Load failed", lang_ja_f326, 1 },
+	{ "Load failed.", lang_ja_f327, 1 },
+	{ "Load state", lang_ja_f328, 1 },
+	{ "Load state %d", lang_ja_f329, 1 },
+	{ "Loading games...", lang_ja_f330, 1 },
+	{ "Loading logo...", lang_ja_f331, 1 },
+	{ "Loading the achievements...", lang_ja_f332, 1 },
+	{ "Logos", lang_ja_f333, 1 },
+	{ "Look", lang_ja_f334, 1 },
+	{ "Looking for its art...", lang_ja_f335, 1 },
+	{ "Looking for the game on SteamGridDB...", lang_ja_f336, 1 },
+	{ "Looking on SteamGridDB...", lang_ja_f337, 1 },
+	{ "Made for another version of the game: it can't be switched on for this ROM", lang_ja_f338, 1 },
+	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_ja_f339, 1 },
+	{ "Map buttons", lang_ja_f340, 1 },
+	{ "Mar", lang_ja_f341, 1 },
+	{ "Match display rate", lang_ja_f342, 1 },
+	{ "Max: full speed, a warmer device and a shorter battery.", lang_ja_f343, 1 },
+	{ "May", lang_ja_f344, 1 },
+	{ "Medium", lang_ja_f345, 1 },
+	{ "Medium (15 a second)", lang_ja_f346, 1 },
+	{ "Menu hint", lang_ja_f347, 1 },
+	{ "Modified ROM: the second screen may not work", lang_ja_f348, 1 },
+	{ "Move", lang_ja_f349, 1 },
+	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_ja_f350, 1 },
+	{ "Name", lang_ja_f351, 1 },
+	{ "New", lang_ja_f352, 1 },
+	{ "No RetroArch states here", lang_ja_f353, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_ja_f354, 1 },
+	{ "No answer from SteamGridDB: is the device online?", lang_ja_f355, 1 },
+	{ "No art", lang_ja_f356, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_ja_f357, 1 },
+	{ "No clip to save yet", lang_ja_f358, 1 },
+	{ "No controller found", lang_ja_f359, 1 },
+	{ "No folder chosen.", lang_ja_f360, 1 },
+	{ "No folders in this one", lang_ja_f361, 1 },
+	{ "No game has settings of its own.", lang_ja_f362, 1 },
+	{ "No games found", lang_ja_f363, 1 },
+	{ "No heroes for this game on SteamGridDB.", lang_ja_f364, 1 },
+	{ "No logos for this game on SteamGridDB.", lang_ja_f365, 1 },
+	{ "No patches here yet", lang_ja_f366, 1 },
+	{ "No quick state saved yet.", lang_ja_f367, 1 },
+	{ "No save state yet", lang_ja_f368, 1 },
+	{ "No supported games found", lang_ja_f369, 1 },
+	{ "None", lang_ja_f370, 1 },
+	{ "Not in the folder anymore: it's left out", lang_ja_f371, 1 },
+	{ "Not matched on SteamGridDB yet", lang_ja_f372, 1 },
+	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_ja_f373, 1 },
+	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_ja_f374, 1 },
+	{ "Not set", lang_ja_f375, 1 },
+	{ "Not supported by RetroAchievements", lang_ja_f376, 1 },
 	{ "Nothing", lang_ja_f377, 1 },
 	{ "Nothing found by that name.", lang_ja_f378, 1 },
 	{ "Nothing mapped", lang_ja_f379, 1 },
@@ -7735,40 +7735,40 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "The shader is off", lang_ja_f671, 1 },
 	{ "The state saved over is back", lang_ja_f672, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_ja_f673, 1 },
-	{ "Theme, color, menus, art", lang_ja_f674, 1 },
-	{ "There isn't enough storage free to install the update.", lang_ja_f675, 1 },
-	{ "This folder can't be opened", lang_ja_f676, 1 },
-	{ "This game", lang_ja_f677, 1 },
-	{ "This game has its own value. X or tap Game: use the all-games value", lang_ja_f678, 1 },
-	{ "This game has no achievements yet", lang_ja_f679, 1 },
-	{ "This is RetroDS v%s.", lang_ja_f680, 1 },
-	{ "This is v%s. Look for a new version, and download and install it.", lang_ja_f681, 1 },
-	{ "This state can't be read", lang_ja_f682, 1 },
-	{ "This state was saved %s: it may not work", lang_ja_f683, 1 },
-	{ "To list every game: Help (SELECT) > Supported Games.", lang_ja_f684, 1 },
-	{ "Today, %s%s", lang_ja_f685, 1 },
-	{ "Together: %s", lang_ja_f686, 1 },
-	{ "Top button", lang_ja_f687, 1 },
-	{ "Top center", lang_ja_f688, 1 },
-	{ "Top left", lang_ja_f689, 1 },
-	{ "Top right", lang_ja_f690, 1 },
-	{ "Top screen", lang_ja_f691, 1 },
-	{ "Top screen art", lang_ja_f692, 1 },
-	{ "Turbo SNES A / PSX \342\227\213", lang_ja_f693, 1 },
-	{ "Turbo SNES B / PSX \342\234\225", lang_ja_f694, 1 },
-	{ "Turbo speed", lang_ja_f695, 1 },
-	{ "Turns this ROM into another official release: %s", lang_ja_f696, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_ja_f697, 1 },
-	{ "Undo", lang_ja_f698, 1 },
-	{ "Undo failed", lang_ja_f699, 1 },
-	{ "Undo load", lang_ja_f700, 1 },
-	{ "Undo save", lang_ja_f701, 1 },
-	{ "Unknown version of this game", lang_ja_f702, 1 },
-	{ "Unlocked", lang_ja_f703, 1 },
-	{ "Unlocks sent", lang_ja_f704, 1 },
-	{ "Unlocks will be sent when the connection is back", lang_ja_f705, 1 },
-	{ "Unpinned: the bar hides after 5 seconds.", lang_ja_f706, 1 },
-	{ "Unsupported version of this game", lang_ja_f707, 1 },
+	{ "Their set for this game needs another version of the ROM", lang_ja_f674, 1 },
+	{ "Theme, color, menus, art", lang_ja_f675, 1 },
+	{ "There isn't enough storage free to install the update.", lang_ja_f676, 1 },
+	{ "This folder can't be opened", lang_ja_f677, 1 },
+	{ "This game", lang_ja_f678, 1 },
+	{ "This game has its own value. X or tap Game: use the all-games value", lang_ja_f679, 1 },
+	{ "This game has no achievements yet", lang_ja_f680, 1 },
+	{ "This is RetroDS v%s.", lang_ja_f681, 1 },
+	{ "This is v%s. Look for a new version, and download and install it.", lang_ja_f682, 1 },
+	{ "This state can't be read", lang_ja_f683, 1 },
+	{ "This state was saved %s: it may not work", lang_ja_f684, 1 },
+	{ "To list every game: Help (SELECT) > Supported Games.", lang_ja_f685, 1 },
+	{ "Today, %s%s", lang_ja_f686, 1 },
+	{ "Together: %s", lang_ja_f687, 1 },
+	{ "Top button", lang_ja_f688, 1 },
+	{ "Top center", lang_ja_f689, 1 },
+	{ "Top left", lang_ja_f690, 1 },
+	{ "Top right", lang_ja_f691, 1 },
+	{ "Top screen", lang_ja_f692, 1 },
+	{ "Top screen art", lang_ja_f693, 1 },
+	{ "Turbo SNES A / PSX \342\227\213", lang_ja_f694, 1 },
+	{ "Turbo SNES B / PSX \342\234\225", lang_ja_f695, 1 },
+	{ "Turbo speed", lang_ja_f696, 1 },
+	{ "Turns this ROM into another official release: %s", lang_ja_f697, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_ja_f698, 1 },
+	{ "Undo", lang_ja_f699, 1 },
+	{ "Undo failed", lang_ja_f700, 1 },
+	{ "Undo load", lang_ja_f701, 1 },
+	{ "Undo save", lang_ja_f702, 1 },
+	{ "Unknown version of this game", lang_ja_f703, 1 },
+	{ "Unlocked", lang_ja_f704, 1 },
+	{ "Unlocks sent", lang_ja_f705, 1 },
+	{ "Unlocks will be sent when the connection is back", lang_ja_f706, 1 },
+	{ "Unpinned: the bar hides after 5 seconds.", lang_ja_f707, 1 },
 	{ "Untested: the second screen may not work with it", lang_ja_f708, 1 },
 	{ "Up", lang_ja_f709, 1 },
 	{ "Up to %d patches can be on at once", lang_ja_f710, 1 },
@@ -8136,93 +8136,93 @@ static const char* const lang_ko_f286[] = { "\354\225\210\354\252\275 \353\262\2
 static const char* const lang_ko_f287[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264 \355\214\250\353\204\220\354\235\230 \354\225\210\354\252\275." };
 static const char* const lang_ko_f288[] = { "\354\204\244\354\271\230\353\220\250" };
 static const char* const lang_ko_f289[] = { "\354\204\244\354\271\230 \354\244\221" };
-static const char* const lang_ko_f290[] = { "\354\227\205\354\240\201\354\227\220\353\212\224 \353\213\244\353\245\270 \353\262\204\354\240\204\354\235\230 ROM\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f291[] = { "1\354\233\224" };
-static const char* const lang_ko_f292[] = { "7\354\233\224" };
-static const char* const lang_ko_f293[] = { "6\354\233\224" };
-static const char* const lang_ko_f294[] = { "\354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260\353\245\274 \352\262\214\354\236\204 \354\230\206\354\227\220 \353\263\264\352\264\200" };
-static const char* const lang_ko_f295[] = { "\354\225\204\353\254\264\352\262\203\353\217\204 \353\210\204\353\245\264\354\247\200 \354\225\212\354\234\274\353\251\264 %d\354\264\210 \355\233\204 \354\233\220\353\236\230\353\214\200\353\241\234 \354\234\240\354\247\200\353\220\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f296[] = { "\353\252\250\353\223\240 \352\262\214\354\236\204\354\227\220 \354\234\240\354\247\200\353\220\250" };
-static const char* const lang_ko_f297[] = { "\355\202\244\353\245\274 \354\247\200\354\233\240\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f298[] = { "\355\202\244\353\245\274 \354\240\200\354\236\245\355\226\210\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f299[] = { "\354\225\214\353\240\244\354\247\204 %s \355\214\250\354\271\230, \355\205\214\354\212\244\355\212\270\353\220\250: %s" };
-static const char* const lang_ko_f300[] = { "\354\225\214\353\240\244\354\247\204 %s \355\214\250\354\271\230, \355\205\214\354\212\244\355\212\270 \354\225\210 \353\220\250: %s. \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f301[] = { "\354\225\214\353\240\244\354\247\204 %s \355\214\250\354\271\230: %s (%s\354\232\251). \354\235\264 ROM\354\235\200 \353\213\244\353\245\270 \353\262\204\354\240\204\354\236\205\353\213\210\353\213\244. \352\262\214\354\236\204\354\235\264 \353\247\235\352\260\200\354\247\210 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f302[] = { "\354\225\214\353\240\244\354\247\204 %s \355\214\250\354\271\230: %s (%s\354\232\251). \354\235\264 ROM\354\227\220\354\204\234\353\212\224 \354\274\244 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f303[] = { "\354\225\214\353\240\244\354\247\204 \353\241\254\355\225\265: %s, \355\205\214\354\212\244\355\212\270 \354\225\210 \353\220\250" };
-static const char* const lang_ko_f304[] = { "L1 \353\262\204\355\212\274" };
-static const char* const lang_ko_f305[] = { "L2 \353\262\204\355\212\274" };
-static const char* const lang_ko_f306[] = { "\354\226\270\354\226\264" };
-static const char* const lang_ko_f307[] = { "\354\226\270\354\226\264, \355\217\264\353\215\224, \354\227\205\353\215\260\354\235\264\355\212\270" };
-static const char* const lang_ko_f308[] = { "\354\226\270\354\226\264, \354\227\205\353\215\260\354\235\264\355\212\270, \354\203\201\355\203\234 \354\240\200\354\236\245" };
-static const char* const lang_ko_f309[] = { "\355\201\254\352\262\214" };
-static const char* const lang_ko_f310[] = { "\353\215\224 \355\201\254\352\262\214" };
-static const char* const lang_ko_f311[] = { "\353\247\210\354\247\200\353\247\211 \355\231\225\354\235\270: %s." };
-static const char* const lang_ko_f312[] = { "\353\202\230\354\244\221\354\227\220" };
-static const char* const lang_ko_f313[] = { "\353\240\210\354\235\264\354\225\204\354\233\203" };
-static const char* const lang_ko_f314[] = { "\354\231\274\354\252\275" };
-static const char* const lang_ko_f315[] = { "\354\231\274\354\252\275 \353\262\204\355\212\274" };
-static const char* const lang_ko_f316[] = { "\354\236\210\353\212\224 \354\236\220\353\246\254\354\227\220\354\204\234 \354\240\234\354\231\270\353\220\250: \353\263\200\352\262\275\353\220\230\354\247\200 \354\225\212\354\235\200 ROM\354\232\251\354\234\274\353\241\234 \353\247\214\353\223\244\354\226\264\354\240\270 \352\260\200\354\236\245 \353\250\274\354\240\200 \354\231\200\354\225\274 \355\225\251\353\213\210\353\213\244 (\354\235\264\353\237\260 \355\214\250\354\271\230\353\212\224 \355\225\230\353\202\230\353\247\214 \354\274\244 \354\210\230 \354\236\210\354\235\214). X\353\241\234 \354\234\204\353\241\234 \354\230\256\352\270\260\354\204\270\354\232\224" };
-static const char* const lang_ko_f317[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261\354\235\204 \354\213\255\354\236\220\355\202\244\353\241\234" };
-static const char* const lang_ko_f318[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261: \354\231\274\354\252\275" };
-static const char* const lang_ko_f319[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261: \354\234\204" };
-static const char* const lang_ko_f320[] = { "\354\213\234\354\212\244\355\205\234\354\235\264 \352\262\260\354\240\225" };
-static const char* const lang_ko_f321[] = { "\353\260\235\354\235\214" };
-static const char* const lang_ko_f322[] = { "\353\260\235\354\235\200/\354\226\264\353\221\220\354\232\264 \353\252\250\353\223\234" };
-static const char* const lang_ko_f323[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\210\353\212\224 \352\262\214\354\236\204\353\247\214 \355\221\234\354\213\234" };
-static const char* const lang_ko_f324[] = { "\353\266\210\353\237\254\354\230\244\352\270\260" };
-static const char* const lang_ko_f325[] = { "\354\212\254\353\241\257 %d \353\266\210\353\237\254\354\230\244\352\270\260" };
-static const char* const lang_ko_f326[] = { "\354\212\254\353\241\257 %d\354\235\204(\353\245\274) \353\266\210\353\237\254\354\230\254\352\271\214\354\232\224?" };
-static const char* const lang_ko_f327[] = { "\353\266\210\353\237\254\354\230\244\352\270\260 \354\213\244\355\214\250" };
-static const char* const lang_ko_f328[] = { "\353\266\210\353\237\254\354\230\244\352\270\260\354\227\220 \354\213\244\355\214\250\355\226\210\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f329[] = { "\354\203\201\355\203\234 \353\266\210\353\237\254\354\230\244\352\270\260" };
-static const char* const lang_ko_f330[] = { "\354\203\201\355\203\234 %d \353\266\210\353\237\254\354\230\244\352\270\260" };
-static const char* const lang_ko_f331[] = { "\352\262\214\354\236\204\354\235\204 \353\266\210\353\237\254\354\230\244\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f332[] = { "\353\241\234\352\263\240 \353\266\210\353\237\254\354\230\244\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f333[] = { "\354\227\205\354\240\201\354\235\204 \353\266\210\353\237\254\354\230\244\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f334[] = { "\353\241\234\352\263\240" };
-static const char* const lang_ko_f335[] = { "\353\252\250\354\226\221" };
-static const char* const lang_ko_f336[] = { "\354\225\204\355\212\270\353\245\274 \354\260\276\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f337[] = { "SteamGridDB\354\227\220\354\204\234 \352\262\214\354\236\204\354\235\204 \354\260\276\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f338[] = { "SteamGridDB\354\227\220\354\204\234 \354\260\276\353\212\224 \354\244\221..." };
-static const char* const lang_ko_f339[] = { "\352\262\214\354\236\204\354\235\230 \353\213\244\353\245\270 \353\262\204\354\240\204\354\232\251\354\234\274\353\241\234 \353\247\214\353\223\244\354\226\264\354\240\270 \354\235\264 ROM\354\227\220\354\204\234\353\212\224 \354\274\244 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f340[] = { "ES-DE\354\227\220\354\204\234 RetroDS\353\245\274 \352\262\214\354\236\204\353\263\264\354\235\264 \354\226\264\353\223\234\353\260\264\354\212\244 \352\262\214\354\236\204\354\232\251 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260\353\241\234 \353\247\214\353\223\255\353\213\210\353\213\244. \354\247\200\354\233\220\355\225\230\354\247\200 \354\225\212\353\212\224 \352\262\214\354\236\204\354\235\200 ES-DE\354\227\220\354\204\234 \353\213\244\353\245\270 \352\262\203\354\235\204 \354\204\240\355\203\235\355\225\230\354\204\270\354\232\224 (\352\262\214\354\236\204 \353\251\224\355\203\200\353\215\260\354\235\264\355\204\260 > \353\214\200\354\262\264 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260)." };
-static const char* const lang_ko_f341[] = { "\353\262\204\355\212\274 \353\247\244\355\225\221" };
-static const char* const lang_ko_f342[] = { "3\354\233\224" };
-static const char* const lang_ko_f343[] = { "\355\231\224\353\251\264 \354\243\274\354\202\254\354\234\250 \353\247\236\354\266\224\352\270\260" };
-static const char* const lang_ko_f344[] = { "\354\265\234\353\214\200: \354\265\234\352\263\240 \354\206\215\353\217\204, \352\270\260\352\270\260\352\260\200 \353\215\224 \353\234\250\352\261\260\354\233\214\354\247\200\352\263\240 \353\260\260\355\204\260\353\246\254\352\260\200 \353\215\224 \353\271\250\353\246\254 \353\213\263\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f345[] = { "5\354\233\224" };
-static const char* const lang_ko_f346[] = { "\353\263\264\355\206\265" };
-static const char* const lang_ko_f347[] = { "\353\263\264\355\206\265 (\354\264\210\353\213\271 15\355\232\214)" };
-static const char* const lang_ko_f348[] = { "\353\251\224\353\211\264 \354\225\210\353\202\264" };
-static const char* const lang_ko_f349[] = { "\354\210\230\354\240\225\353\220\234 ROM: \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f350[] = { "\354\235\264\353\217\231" };
-static const char* const lang_ko_f351[] = { "\354\235\264\353\217\231 \354\244\221: \354\234\204 / \354\225\204\353\236\230 \353\230\220\353\212\224 \352\260\210 \354\234\204\354\271\230\353\245\274 \353\210\204\353\245\270 \353\222\244 A (\353\230\220\353\212\224 \353\213\244\354\213\234 \353\210\204\353\245\264\352\270\260). \353\252\251\353\241\235\354\227\220\354\204\234 \354\225\204\353\236\230\354\227\220 \354\236\210\353\212\224 \352\262\203\354\235\264 \353\202\230\354\244\221\354\227\220 \354\240\201\354\232\251\353\220\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f352[] = { "\354\235\264\353\246\204" };
-static const char* const lang_ko_f353[] = { "\354\203\210\353\241\234 \353\247\214\353\223\244\352\270\260" };
-static const char* const lang_ko_f354[] = { "\354\227\254\352\270\260\354\227\220 RetroArch \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f355[] = { "\354\235\264 ROM\354\227\220\353\212\224 \354\227\205\354\240\201\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244 (MD5 %s)" };
-static const char* const lang_ko_f356[] = { "SteamGridDB\352\260\200 \354\235\221\353\213\265\355\225\230\354\247\200 \354\225\212\354\212\265\353\213\210\353\213\244: \352\270\260\352\270\260\352\260\200 \354\230\250\353\235\274\354\235\270\354\235\270\352\260\200\354\232\224?" };
-static const char* const lang_ko_f357[] = { "\354\225\204\355\212\270 \354\227\206\354\235\214" };
-static const char* const lang_ko_f358[] = { "\354\271\230\355\212\270\353\245\274 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244 (\354\234\204\355\202\244\354\235\230 Cheats \354\260\270\354\241\260)" };
-static const char* const lang_ko_f359[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\355\225\240 \355\201\264\353\246\275\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f360[] = { "\354\273\250\355\212\270\353\241\244\353\237\254\353\245\274 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f361[] = { "\354\204\240\355\203\235\355\225\234 \355\217\264\353\215\224\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f362[] = { "\354\235\264 \355\217\264\353\215\224 \354\225\210\354\227\220 \355\217\264\353\215\224\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f363[] = { "\354\236\220\354\262\264 \354\204\244\354\240\225\354\235\264 \354\236\210\353\212\224 \352\262\214\354\236\204\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f364[] = { "\352\262\214\354\236\204\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f365[] = { "SteamGridDB\354\227\220 \354\235\264 \352\262\214\354\236\204\354\235\230 \355\236\210\354\226\264\353\241\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f366[] = { "SteamGridDB\354\227\220 \354\235\264 \352\262\214\354\236\204\354\235\230 \353\241\234\352\263\240\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f367[] = { "\354\225\204\354\247\201 \354\227\254\352\270\260\354\227\220 \355\214\250\354\271\230\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f368[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\353\220\234 \353\271\240\353\245\270 \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
-static const char* const lang_ko_f369[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\353\220\234 \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f370[] = { "\354\247\200\354\233\220 \352\262\214\354\236\204\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f371[] = { "\354\227\206\354\235\214" };
-static const char* const lang_ko_f372[] = { "\353\215\224 \354\235\264\354\203\201 \355\217\264\353\215\224\354\227\220 \354\227\206\354\235\214: \354\240\234\354\231\270\353\220\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f373[] = { "\354\225\204\354\247\201 SteamGridDB\354\227\220\354\204\234 \354\260\276\354\247\200 \353\252\273\355\225\250" };
-static const char* const lang_ko_f374[] = { "SteamGridDB\354\227\220\354\204\234 \354\260\276\354\247\200 \353\252\273\355\226\210\354\212\265\353\213\210\353\213\244: \352\262\200\354\203\211 \355\203\255\354\227\220\354\204\234 \352\262\214\354\236\204\354\235\204 \354\260\276\354\234\274\354\204\270\354\232\224." };
-static const char* const lang_ko_f375[] = { "\354\235\264\354\226\264\354\204\234 \355\225\230\354\247\200 \354\225\212\354\235\214: RetroArch\352\260\200 \354\235\264 \354\203\201\355\203\234\353\245\274 \353\213\244\353\245\270 SNES \354\275\224\354\226\264\353\241\234 \354\240\200\354\236\245\355\226\210\354\212\265\353\213\210\353\213\244. \354\203\201\355\203\234\353\245\274 \352\263\265\354\234\240\355\225\230\353\240\244\353\251\264 RetroArch\354\235\230 SNES \354\275\224\354\226\264\353\245\274 bsnes\353\241\234 \354\204\244\354\240\225\355\225\230\354\204\270\354\232\224." };
-static const char* const lang_ko_f376[] = { "\354\204\244\354\240\225 \354\225\210 \353\220\250" };
+static const char* const lang_ko_f290[] = { "1\354\233\224" };
+static const char* const lang_ko_f291[] = { "7\354\233\224" };
+static const char* const lang_ko_f292[] = { "6\354\233\224" };
+static const char* const lang_ko_f293[] = { "\354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260\353\245\274 \352\262\214\354\236\204 \354\230\206\354\227\220 \353\263\264\352\264\200" };
+static const char* const lang_ko_f294[] = { "\354\225\204\353\254\264\352\262\203\353\217\204 \353\210\204\353\245\264\354\247\200 \354\225\212\354\234\274\353\251\264 %d\354\264\210 \355\233\204 \354\233\220\353\236\230\353\214\200\353\241\234 \354\234\240\354\247\200\353\220\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f295[] = { "\353\252\250\353\223\240 \352\262\214\354\236\204\354\227\220 \354\234\240\354\247\200\353\220\250" };
+static const char* const lang_ko_f296[] = { "\355\202\244\353\245\274 \354\247\200\354\233\240\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f297[] = { "\355\202\244\353\245\274 \354\240\200\354\236\245\355\226\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f298[] = { "\354\225\214\353\240\244\354\247\204 %s \355\214\250\354\271\230, \355\205\214\354\212\244\355\212\270\353\220\250: %s" };
+static const char* const lang_ko_f299[] = { "\354\225\214\353\240\244\354\247\204 %s \355\214\250\354\271\230, \355\205\214\354\212\244\355\212\270 \354\225\210 \353\220\250: %s. \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f300[] = { "\354\225\214\353\240\244\354\247\204 %s \355\214\250\354\271\230: %s (%s\354\232\251). \354\235\264 ROM\354\235\200 \353\213\244\353\245\270 \353\262\204\354\240\204\354\236\205\353\213\210\353\213\244. \352\262\214\354\236\204\354\235\264 \353\247\235\352\260\200\354\247\210 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f301[] = { "\354\225\214\353\240\244\354\247\204 %s \355\214\250\354\271\230: %s (%s\354\232\251). \354\235\264 ROM\354\227\220\354\204\234\353\212\224 \354\274\244 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f302[] = { "\354\225\214\353\240\244\354\247\204 \353\241\254\355\225\265: %s, \355\205\214\354\212\244\355\212\270 \354\225\210 \353\220\250" };
+static const char* const lang_ko_f303[] = { "L1 \353\262\204\355\212\274" };
+static const char* const lang_ko_f304[] = { "L2 \353\262\204\355\212\274" };
+static const char* const lang_ko_f305[] = { "\354\226\270\354\226\264" };
+static const char* const lang_ko_f306[] = { "\354\226\270\354\226\264, \355\217\264\353\215\224, \354\227\205\353\215\260\354\235\264\355\212\270" };
+static const char* const lang_ko_f307[] = { "\354\226\270\354\226\264, \354\227\205\353\215\260\354\235\264\355\212\270, \354\203\201\355\203\234 \354\240\200\354\236\245" };
+static const char* const lang_ko_f308[] = { "\355\201\254\352\262\214" };
+static const char* const lang_ko_f309[] = { "\353\215\224 \355\201\254\352\262\214" };
+static const char* const lang_ko_f310[] = { "\353\247\210\354\247\200\353\247\211 \355\231\225\354\235\270: %s." };
+static const char* const lang_ko_f311[] = { "\353\202\230\354\244\221\354\227\220" };
+static const char* const lang_ko_f312[] = { "\353\240\210\354\235\264\354\225\204\354\233\203" };
+static const char* const lang_ko_f313[] = { "\354\231\274\354\252\275" };
+static const char* const lang_ko_f314[] = { "\354\231\274\354\252\275 \353\262\204\355\212\274" };
+static const char* const lang_ko_f315[] = { "\354\236\210\353\212\224 \354\236\220\353\246\254\354\227\220\354\204\234 \354\240\234\354\231\270\353\220\250: \353\263\200\352\262\275\353\220\230\354\247\200 \354\225\212\354\235\200 ROM\354\232\251\354\234\274\353\241\234 \353\247\214\353\223\244\354\226\264\354\240\270 \352\260\200\354\236\245 \353\250\274\354\240\200 \354\231\200\354\225\274 \355\225\251\353\213\210\353\213\244 (\354\235\264\353\237\260 \355\214\250\354\271\230\353\212\224 \355\225\230\353\202\230\353\247\214 \354\274\244 \354\210\230 \354\236\210\354\235\214). X\353\241\234 \354\234\204\353\241\234 \354\230\256\352\270\260\354\204\270\354\232\224" };
+static const char* const lang_ko_f316[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261\354\235\204 \354\213\255\354\236\220\355\202\244\353\241\234" };
+static const char* const lang_ko_f317[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261: \354\231\274\354\252\275" };
+static const char* const lang_ko_f318[] = { "\354\231\274\354\252\275 \354\212\244\355\213\261: \354\234\204" };
+static const char* const lang_ko_f319[] = { "\354\213\234\354\212\244\355\205\234\354\235\264 \352\262\260\354\240\225" };
+static const char* const lang_ko_f320[] = { "\353\260\235\354\235\214" };
+static const char* const lang_ko_f321[] = { "\353\260\235\354\235\200/\354\226\264\353\221\220\354\232\264 \353\252\250\353\223\234" };
+static const char* const lang_ko_f322[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\210\353\212\224 \352\262\214\354\236\204\353\247\214 \355\221\234\354\213\234" };
+static const char* const lang_ko_f323[] = { "\353\266\210\353\237\254\354\230\244\352\270\260" };
+static const char* const lang_ko_f324[] = { "\354\212\254\353\241\257 %d \353\266\210\353\237\254\354\230\244\352\270\260" };
+static const char* const lang_ko_f325[] = { "\354\212\254\353\241\257 %d\354\235\204(\353\245\274) \353\266\210\353\237\254\354\230\254\352\271\214\354\232\224?" };
+static const char* const lang_ko_f326[] = { "\353\266\210\353\237\254\354\230\244\352\270\260 \354\213\244\355\214\250" };
+static const char* const lang_ko_f327[] = { "\353\266\210\353\237\254\354\230\244\352\270\260\354\227\220 \354\213\244\355\214\250\355\226\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f328[] = { "\354\203\201\355\203\234 \353\266\210\353\237\254\354\230\244\352\270\260" };
+static const char* const lang_ko_f329[] = { "\354\203\201\355\203\234 %d \353\266\210\353\237\254\354\230\244\352\270\260" };
+static const char* const lang_ko_f330[] = { "\352\262\214\354\236\204\354\235\204 \353\266\210\353\237\254\354\230\244\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f331[] = { "\353\241\234\352\263\240 \353\266\210\353\237\254\354\230\244\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f332[] = { "\354\227\205\354\240\201\354\235\204 \353\266\210\353\237\254\354\230\244\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f333[] = { "\353\241\234\352\263\240" };
+static const char* const lang_ko_f334[] = { "\353\252\250\354\226\221" };
+static const char* const lang_ko_f335[] = { "\354\225\204\355\212\270\353\245\274 \354\260\276\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f336[] = { "SteamGridDB\354\227\220\354\204\234 \352\262\214\354\236\204\354\235\204 \354\260\276\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f337[] = { "SteamGridDB\354\227\220\354\204\234 \354\260\276\353\212\224 \354\244\221..." };
+static const char* const lang_ko_f338[] = { "\352\262\214\354\236\204\354\235\230 \353\213\244\353\245\270 \353\262\204\354\240\204\354\232\251\354\234\274\353\241\234 \353\247\214\353\223\244\354\226\264\354\240\270 \354\235\264 ROM\354\227\220\354\204\234\353\212\224 \354\274\244 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f339[] = { "ES-DE\354\227\220\354\204\234 RetroDS\353\245\274 \352\262\214\354\236\204\353\263\264\354\235\264 \354\226\264\353\223\234\353\260\264\354\212\244 \352\262\214\354\236\204\354\232\251 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260\353\241\234 \353\247\214\353\223\255\353\213\210\353\213\244. \354\247\200\354\233\220\355\225\230\354\247\200 \354\225\212\353\212\224 \352\262\214\354\236\204\354\235\200 ES-DE\354\227\220\354\204\234 \353\213\244\353\245\270 \352\262\203\354\235\204 \354\204\240\355\203\235\355\225\230\354\204\270\354\232\224 (\352\262\214\354\236\204 \353\251\224\355\203\200\353\215\260\354\235\264\355\204\260 > \353\214\200\354\262\264 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260)." };
+static const char* const lang_ko_f340[] = { "\353\262\204\355\212\274 \353\247\244\355\225\221" };
+static const char* const lang_ko_f341[] = { "3\354\233\224" };
+static const char* const lang_ko_f342[] = { "\355\231\224\353\251\264 \354\243\274\354\202\254\354\234\250 \353\247\236\354\266\224\352\270\260" };
+static const char* const lang_ko_f343[] = { "\354\265\234\353\214\200: \354\265\234\352\263\240 \354\206\215\353\217\204, \352\270\260\352\270\260\352\260\200 \353\215\224 \353\234\250\352\261\260\354\233\214\354\247\200\352\263\240 \353\260\260\355\204\260\353\246\254\352\260\200 \353\215\224 \353\271\250\353\246\254 \353\213\263\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f344[] = { "5\354\233\224" };
+static const char* const lang_ko_f345[] = { "\353\263\264\355\206\265" };
+static const char* const lang_ko_f346[] = { "\353\263\264\355\206\265 (\354\264\210\353\213\271 15\355\232\214)" };
+static const char* const lang_ko_f347[] = { "\353\251\224\353\211\264 \354\225\210\353\202\264" };
+static const char* const lang_ko_f348[] = { "\354\210\230\354\240\225\353\220\234 ROM: \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f349[] = { "\354\235\264\353\217\231" };
+static const char* const lang_ko_f350[] = { "\354\235\264\353\217\231 \354\244\221: \354\234\204 / \354\225\204\353\236\230 \353\230\220\353\212\224 \352\260\210 \354\234\204\354\271\230\353\245\274 \353\210\204\353\245\270 \353\222\244 A (\353\230\220\353\212\224 \353\213\244\354\213\234 \353\210\204\353\245\264\352\270\260). \353\252\251\353\241\235\354\227\220\354\204\234 \354\225\204\353\236\230\354\227\220 \354\236\210\353\212\224 \352\262\203\354\235\264 \353\202\230\354\244\221\354\227\220 \354\240\201\354\232\251\353\220\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f351[] = { "\354\235\264\353\246\204" };
+static const char* const lang_ko_f352[] = { "\354\203\210\353\241\234 \353\247\214\353\223\244\352\270\260" };
+static const char* const lang_ko_f353[] = { "\354\227\254\352\270\260\354\227\220 RetroArch \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f354[] = { "\354\235\264 ROM\354\227\220\353\212\224 \354\227\205\354\240\201\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244 (MD5 %s)" };
+static const char* const lang_ko_f355[] = { "SteamGridDB\352\260\200 \354\235\221\353\213\265\355\225\230\354\247\200 \354\225\212\354\212\265\353\213\210\353\213\244: \352\270\260\352\270\260\352\260\200 \354\230\250\353\235\274\354\235\270\354\235\270\352\260\200\354\232\224?" };
+static const char* const lang_ko_f356[] = { "\354\225\204\355\212\270 \354\227\206\354\235\214" };
+static const char* const lang_ko_f357[] = { "\354\271\230\355\212\270\353\245\274 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244 (\354\234\204\355\202\244\354\235\230 Cheats \354\260\270\354\241\260)" };
+static const char* const lang_ko_f358[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\355\225\240 \355\201\264\353\246\275\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f359[] = { "\354\273\250\355\212\270\353\241\244\353\237\254\353\245\274 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f360[] = { "\354\204\240\355\203\235\355\225\234 \355\217\264\353\215\224\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f361[] = { "\354\235\264 \355\217\264\353\215\224 \354\225\210\354\227\220 \355\217\264\353\215\224\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f362[] = { "\354\236\220\354\262\264 \354\204\244\354\240\225\354\235\264 \354\236\210\353\212\224 \352\262\214\354\236\204\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f363[] = { "\352\262\214\354\236\204\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f364[] = { "SteamGridDB\354\227\220 \354\235\264 \352\262\214\354\236\204\354\235\230 \355\236\210\354\226\264\353\241\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f365[] = { "SteamGridDB\354\227\220 \354\235\264 \352\262\214\354\236\204\354\235\230 \353\241\234\352\263\240\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f366[] = { "\354\225\204\354\247\201 \354\227\254\352\270\260\354\227\220 \355\214\250\354\271\230\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f367[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\353\220\234 \353\271\240\353\245\270 \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f368[] = { "\354\225\204\354\247\201 \354\240\200\354\236\245\353\220\234 \354\203\201\355\203\234\352\260\200 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f369[] = { "\354\247\200\354\233\220 \352\262\214\354\236\204\354\235\204 \354\260\276\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f370[] = { "\354\227\206\354\235\214" };
+static const char* const lang_ko_f371[] = { "\353\215\224 \354\235\264\354\203\201 \355\217\264\353\215\224\354\227\220 \354\227\206\354\235\214: \354\240\234\354\231\270\353\220\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f372[] = { "\354\225\204\354\247\201 SteamGridDB\354\227\220\354\204\234 \354\260\276\354\247\200 \353\252\273\355\225\250" };
+static const char* const lang_ko_f373[] = { "SteamGridDB\354\227\220\354\204\234 \354\260\276\354\247\200 \353\252\273\355\226\210\354\212\265\353\213\210\353\213\244: \352\262\200\354\203\211 \355\203\255\354\227\220\354\204\234 \352\262\214\354\236\204\354\235\204 \354\260\276\354\234\274\354\204\270\354\232\224." };
+static const char* const lang_ko_f374[] = { "\354\235\264\354\226\264\354\204\234 \355\225\230\354\247\200 \354\225\212\354\235\214: RetroArch\352\260\200 \354\235\264 \354\203\201\355\203\234\353\245\274 \353\213\244\353\245\270 SNES \354\275\224\354\226\264\353\241\234 \354\240\200\354\236\245\355\226\210\354\212\265\353\213\210\353\213\244. \354\203\201\355\203\234\353\245\274 \352\263\265\354\234\240\355\225\230\353\240\244\353\251\264 RetroArch\354\235\230 SNES \354\275\224\354\226\264\353\245\274 bsnes\353\241\234 \354\204\244\354\240\225\355\225\230\354\204\270\354\232\224." };
+static const char* const lang_ko_f375[] = { "\354\204\244\354\240\225 \354\225\210 \353\220\250" };
+static const char* const lang_ko_f376[] = { "RetroAchievements\354\227\220\354\204\234 \354\247\200\354\233\220\355\225\230\354\247\200 \354\225\212\354\235\214" };
 static const char* const lang_ko_f377[] = { "\354\227\206\354\235\214" };
 static const char* const lang_ko_f378[] = { "\352\267\270 \354\235\264\353\246\204\354\234\274\353\241\234 \354\260\276\354\235\200 \352\262\203\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244." };
 static const char* const lang_ko_f379[] = { "\355\225\240\353\213\271\353\220\234 \352\262\203 \354\227\206\354\235\214" };
@@ -8520,40 +8520,40 @@ static const char* const lang_ko_f670[] = { "\353\221\220 \353\262\210\354\247\2
 static const char* const lang_ko_f671[] = { "\354\205\260\354\235\264\353\215\224\352\260\200 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244" };
 static const char* const lang_ko_f672[] = { "\353\215\256\354\226\264\354\223\264 \354\203\201\355\203\234\353\245\274 \353\220\230\353\217\214\353\240\270\354\212\265\353\213\210\353\213\244" };
 static const char* const lang_ko_f673[] = { "\354\213\234\354\212\244\355\205\234\354\235\264 \353\213\244\353\245\270 \354\227\220\353\256\254\353\240\210\354\235\264\355\204\260\354\231\200 \353\247\210\354\260\254\352\260\200\354\247\200\353\241\234 \354\206\215\353\217\204\353\245\274 \354\240\225\355\225\251\353\213\210\353\213\244. \352\262\214\354\236\204\354\235\264 \353\201\212\352\270\260\352\261\260\353\202\230 \354\206\214\353\246\254\352\260\200 \353\266\210\354\225\210\354\240\225\355\225\230\353\251\264 \354\265\234\353\214\200\353\241\234 \354\204\244\354\240\225\354\235\204 \354\213\234\353\217\204\355\225\230\354\204\270\354\232\224." };
-static const char* const lang_ko_f674[] = { "\355\205\214\353\247\210, \354\203\211, \353\251\224\353\211\264, \354\225\204\355\212\270" };
-static const char* const lang_ko_f675[] = { "\354\227\205\353\215\260\354\235\264\355\212\270\353\245\274 \354\204\244\354\271\230\355\225\240 \354\240\200\354\236\245 \352\263\265\352\260\204\354\235\264 \353\266\200\354\241\261\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f676[] = { "\354\235\264 \355\217\264\353\215\224\353\245\274 \354\227\264 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f677[] = { "\354\235\264 \352\262\214\354\236\204" };
-static const char* const lang_ko_f678[] = { "\354\235\264 \352\262\214\354\236\204\354\235\200 \354\236\220\352\270\260 \352\260\222\354\235\264 \354\236\210\354\212\265\353\213\210\353\213\244. X \353\230\220\353\212\224 \352\262\214\354\236\204 \355\203\255: \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \352\260\222 \354\202\254\354\232\251" };
-static const char* const lang_ko_f679[] = { "\354\235\264 \352\262\214\354\236\204\354\227\220\353\212\224 \354\225\204\354\247\201 \354\227\205\354\240\201\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f680[] = { "RetroDS v%s\354\236\205\353\213\210\353\213\244." };
-static const char* const lang_ko_f681[] = { "\355\230\204\354\236\254 v%s\354\236\205\353\213\210\353\213\244. \354\203\210 \353\262\204\354\240\204\354\235\204 \355\231\225\354\235\270\355\225\230\352\263\240 \353\213\244\354\232\264\353\241\234\353\223\234\355\225\230\354\227\254 \354\204\244\354\271\230\355\225\251\353\213\210\353\213\244." };
-static const char* const lang_ko_f682[] = { "\354\235\264 \354\203\201\355\203\234\353\212\224 \354\235\275\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f683[] = { "\354\235\264 \354\203\201\355\203\234\353\212\224 %s\354\227\220 \354\240\200\354\236\245\353\220\230\354\227\210\354\212\265\353\213\210\353\213\244: \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f684[] = { "\353\252\250\353\223\240 \352\262\214\354\236\204 \353\263\264\352\270\260: \353\217\204\354\233\200\353\247\220 (SELECT) > \354\247\200\354\233\220 \352\262\214\354\236\204." };
-static const char* const lang_ko_f685[] = { "\354\230\244\353\212\230, %s%s" };
-static const char* const lang_ko_f686[] = { "\355\225\250\352\273\230: %s" };
-static const char* const lang_ko_f687[] = { "\354\234\204 \353\262\204\355\212\274" };
-static const char* const lang_ko_f688[] = { "\354\234\204 \352\260\200\354\232\264\353\215\260" };
-static const char* const lang_ko_f689[] = { "\354\231\274\354\252\275 \354\234\204" };
-static const char* const lang_ko_f690[] = { "\354\230\244\353\245\270\354\252\275 \354\234\204" };
-static const char* const lang_ko_f691[] = { "\354\234\204 \355\231\224\353\251\264" };
-static const char* const lang_ko_f692[] = { "\354\234\204 \355\231\224\353\251\264 \354\225\204\355\212\270" };
-static const char* const lang_ko_f693[] = { "\355\204\260\353\263\264 SNES A / PSX \342\227\213" };
-static const char* const lang_ko_f694[] = { "\355\204\260\353\263\264 SNES B / PSX \342\234\225" };
-static const char* const lang_ko_f695[] = { "\355\204\260\353\263\264 \354\206\215\353\217\204" };
-static const char* const lang_ko_f696[] = { "\354\235\264 ROM\354\235\204 \353\213\244\353\245\270 \352\263\265\354\213\235 \353\262\204\354\240\204\354\234\274\353\241\234 \353\260\224\352\277\211\353\213\210\353\213\244: %s" };
-static const char* const lang_ko_f697[] = { "\354\235\264\353\246\204\354\235\204 \354\236\205\353\240\245\355\225\230\352\263\240 Enter (Escape\353\241\234 \354\267\250\354\206\214)." };
-static const char* const lang_ko_f698[] = { "\354\267\250\354\206\214" };
-static const char* const lang_ko_f699[] = { "\354\267\250\354\206\214\355\225\230\354\247\200 \353\252\273\355\226\210\354\212\265\353\213\210\353\213\244" };
-static const char* const lang_ko_f700[] = { "\353\266\210\353\237\254\354\230\244\352\270\260 \354\267\250\354\206\214" };
-static const char* const lang_ko_f701[] = { "\354\240\200\354\236\245 \354\267\250\354\206\214" };
-static const char* const lang_ko_f702[] = { "\354\235\264 \352\262\214\354\236\204\354\235\230 \354\225\214 \354\210\230 \354\227\206\353\212\224 \353\262\204\354\240\204" };
-static const char* const lang_ko_f703[] = { "\353\213\254\354\204\261\355\225\250" };
-static const char* const lang_ko_f704[] = { "\353\213\254\354\204\261 \353\202\264\354\227\255\354\235\204 \354\240\204\354\206\241\355\225\250" };
-static const char* const lang_ko_f705[] = { "\354\227\260\352\262\260\354\235\264 \353\217\214\354\225\204\354\230\244\353\251\264 \353\213\254\354\204\261 \353\202\264\354\227\255\354\235\204 \354\240\204\354\206\241\355\225\251\353\213\210\353\213\244" };
-static const char* const lang_ko_f706[] = { "\352\263\240\354\240\225 \355\225\264\354\240\234\353\220\250: \353\260\224\352\260\200 5\354\264\210 \355\233\204 \354\210\250\352\262\250\354\247\221\353\213\210\353\213\244." };
-static const char* const lang_ko_f707[] = { "\354\247\200\354\233\220\353\220\230\354\247\200 \354\225\212\353\212\224 \354\235\264 \352\262\214\354\236\204\354\235\230 \353\262\204\354\240\204" };
+static const char* const lang_ko_f674[] = { "\354\235\264 \352\262\214\354\236\204\354\235\230 \354\204\270\355\212\270\354\227\220\353\212\224 \353\213\244\353\245\270 \353\262\204\354\240\204\354\235\230 ROM\354\235\264 \355\225\204\354\232\224\355\225\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f675[] = { "\355\205\214\353\247\210, \354\203\211, \353\251\224\353\211\264, \354\225\204\355\212\270" };
+static const char* const lang_ko_f676[] = { "\354\227\205\353\215\260\354\235\264\355\212\270\353\245\274 \354\204\244\354\271\230\355\225\240 \354\240\200\354\236\245 \352\263\265\352\260\204\354\235\264 \353\266\200\354\241\261\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f677[] = { "\354\235\264 \355\217\264\353\215\224\353\245\274 \354\227\264 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f678[] = { "\354\235\264 \352\262\214\354\236\204" };
+static const char* const lang_ko_f679[] = { "\354\235\264 \352\262\214\354\236\204\354\235\200 \354\236\220\352\270\260 \352\260\222\354\235\264 \354\236\210\354\212\265\353\213\210\353\213\244. X \353\230\220\353\212\224 \352\262\214\354\236\204 \355\203\255: \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \352\260\222 \354\202\254\354\232\251" };
+static const char* const lang_ko_f680[] = { "\354\235\264 \352\262\214\354\236\204\354\227\220\353\212\224 \354\225\204\354\247\201 \354\227\205\354\240\201\354\235\264 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f681[] = { "RetroDS v%s\354\236\205\353\213\210\353\213\244." };
+static const char* const lang_ko_f682[] = { "\355\230\204\354\236\254 v%s\354\236\205\353\213\210\353\213\244. \354\203\210 \353\262\204\354\240\204\354\235\204 \355\231\225\354\235\270\355\225\230\352\263\240 \353\213\244\354\232\264\353\241\234\353\223\234\355\225\230\354\227\254 \354\204\244\354\271\230\355\225\251\353\213\210\353\213\244." };
+static const char* const lang_ko_f683[] = { "\354\235\264 \354\203\201\355\203\234\353\212\224 \354\235\275\354\235\204 \354\210\230 \354\227\206\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f684[] = { "\354\235\264 \354\203\201\355\203\234\353\212\224 %s\354\227\220 \354\240\200\354\236\245\353\220\230\354\227\210\354\212\265\353\213\210\353\213\244: \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f685[] = { "\353\252\250\353\223\240 \352\262\214\354\236\204 \353\263\264\352\270\260: \353\217\204\354\233\200\353\247\220 (SELECT) > \354\247\200\354\233\220 \352\262\214\354\236\204." };
+static const char* const lang_ko_f686[] = { "\354\230\244\353\212\230, %s%s" };
+static const char* const lang_ko_f687[] = { "\355\225\250\352\273\230: %s" };
+static const char* const lang_ko_f688[] = { "\354\234\204 \353\262\204\355\212\274" };
+static const char* const lang_ko_f689[] = { "\354\234\204 \352\260\200\354\232\264\353\215\260" };
+static const char* const lang_ko_f690[] = { "\354\231\274\354\252\275 \354\234\204" };
+static const char* const lang_ko_f691[] = { "\354\230\244\353\245\270\354\252\275 \354\234\204" };
+static const char* const lang_ko_f692[] = { "\354\234\204 \355\231\224\353\251\264" };
+static const char* const lang_ko_f693[] = { "\354\234\204 \355\231\224\353\251\264 \354\225\204\355\212\270" };
+static const char* const lang_ko_f694[] = { "\355\204\260\353\263\264 SNES A / PSX \342\227\213" };
+static const char* const lang_ko_f695[] = { "\355\204\260\353\263\264 SNES B / PSX \342\234\225" };
+static const char* const lang_ko_f696[] = { "\355\204\260\353\263\264 \354\206\215\353\217\204" };
+static const char* const lang_ko_f697[] = { "\354\235\264 ROM\354\235\204 \353\213\244\353\245\270 \352\263\265\354\213\235 \353\262\204\354\240\204\354\234\274\353\241\234 \353\260\224\352\277\211\353\213\210\353\213\244: %s" };
+static const char* const lang_ko_f698[] = { "\354\235\264\353\246\204\354\235\204 \354\236\205\353\240\245\355\225\230\352\263\240 Enter (Escape\353\241\234 \354\267\250\354\206\214)." };
+static const char* const lang_ko_f699[] = { "\354\267\250\354\206\214" };
+static const char* const lang_ko_f700[] = { "\354\267\250\354\206\214\355\225\230\354\247\200 \353\252\273\355\226\210\354\212\265\353\213\210\353\213\244" };
+static const char* const lang_ko_f701[] = { "\353\266\210\353\237\254\354\230\244\352\270\260 \354\267\250\354\206\214" };
+static const char* const lang_ko_f702[] = { "\354\240\200\354\236\245 \354\267\250\354\206\214" };
+static const char* const lang_ko_f703[] = { "\354\235\264 \352\262\214\354\236\204\354\235\230 \354\225\214 \354\210\230 \354\227\206\353\212\224 \353\262\204\354\240\204" };
+static const char* const lang_ko_f704[] = { "\353\213\254\354\204\261\355\225\250" };
+static const char* const lang_ko_f705[] = { "\353\213\254\354\204\261 \353\202\264\354\227\255\354\235\204 \354\240\204\354\206\241\355\225\250" };
+static const char* const lang_ko_f706[] = { "\354\227\260\352\262\260\354\235\264 \353\217\214\354\225\204\354\230\244\353\251\264 \353\213\254\354\204\261 \353\202\264\354\227\255\354\235\204 \354\240\204\354\206\241\355\225\251\353\213\210\353\213\244" };
+static const char* const lang_ko_f707[] = { "\352\263\240\354\240\225 \355\225\264\354\240\234\353\220\250: \353\260\224\352\260\200 5\354\264\210 \355\233\204 \354\210\250\352\262\250\354\247\221\353\213\210\353\213\244." };
 static const char* const lang_ko_f708[] = { "\355\205\214\354\212\244\355\212\270\353\220\230\354\247\200 \354\225\212\354\235\214: \353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264\354\235\264 \354\236\221\353\217\231\355\225\230\354\247\200 \354\225\212\354\235\204 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
 static const char* const lang_ko_f709[] = { "\354\234\204" };
 static const char* const lang_ko_f710[] = { "\355\225\234 \353\262\210\354\227\220 \354\265\234\353\214\200 %d\352\260\234\354\235\230 \355\214\250\354\271\230\353\245\274 \354\274\244 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244" };
@@ -8920,93 +8920,93 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Inside the second screen's panels.", lang_ko_f287, 1 },
 	{ "Installed", lang_ko_f288, 1 },
 	{ "Installing", lang_ko_f289, 1 },
-	{ "Its achievements need another version of the ROM", lang_ko_f290, 1 },
-	{ "Jan", lang_ko_f291, 1 },
-	{ "Jul", lang_ko_f292, 1 },
-	{ "Jun", lang_ko_f293, 1 },
-	{ "Keep saves next to the games", lang_ko_f294, 1 },
-	{ "Kept as it was in %d s if nothing is pressed", lang_ko_f295, 1 },
-	{ "Kept for every game", lang_ko_f296, 1 },
-	{ "Key forgotten.", lang_ko_f297, 1 },
-	{ "Key saved.", lang_ko_f298, 1 },
-	{ "Known %s patch, tested: %s", lang_ko_f299, 1 },
-	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_ko_f300, 1 },
-	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_ko_f301, 1 },
-	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_ko_f302, 1 },
-	{ "Known romhack: %s, untested", lang_ko_f303, 1 },
-	{ "L1 button", lang_ko_f304, 1 },
-	{ "L2 button", lang_ko_f305, 1 },
-	{ "Language", lang_ko_f306, 1 },
-	{ "Language, folders, updates", lang_ko_f307, 1 },
-	{ "Language, updates, save states", lang_ko_f308, 1 },
-	{ "Large", lang_ko_f309, 1 },
-	{ "Larger", lang_ko_f310, 1 },
-	{ "Last checked %s.", lang_ko_f311, 1 },
-	{ "Later", lang_ko_f312, 1 },
-	{ "Layout", lang_ko_f313, 1 },
-	{ "Left", lang_ko_f314, 1 },
-	{ "Left button", lang_ko_f315, 1 },
-	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_ko_f316, 1 },
-	{ "Left stick as D-pad", lang_ko_f317, 1 },
-	{ "Left stick: left", lang_ko_f318, 1 },
-	{ "Left stick: up", lang_ko_f319, 1 },
-	{ "Let the system decide", lang_ko_f320, 1 },
-	{ "Light", lang_ko_f321, 1 },
-	{ "Light/dark mode", lang_ko_f322, 1 },
-	{ "List only second-screen games", lang_ko_f323, 1 },
-	{ "Load", lang_ko_f324, 1 },
-	{ "Load Slot %d", lang_ko_f325, 1 },
-	{ "Load Slot %d?", lang_ko_f326, 1 },
-	{ "Load failed", lang_ko_f327, 1 },
-	{ "Load failed.", lang_ko_f328, 1 },
-	{ "Load state", lang_ko_f329, 1 },
-	{ "Load state %d", lang_ko_f330, 1 },
-	{ "Loading games...", lang_ko_f331, 1 },
-	{ "Loading logo...", lang_ko_f332, 1 },
-	{ "Loading the achievements...", lang_ko_f333, 1 },
-	{ "Logos", lang_ko_f334, 1 },
-	{ "Look", lang_ko_f335, 1 },
-	{ "Looking for its art...", lang_ko_f336, 1 },
-	{ "Looking for the game on SteamGridDB...", lang_ko_f337, 1 },
-	{ "Looking on SteamGridDB...", lang_ko_f338, 1 },
-	{ "Made for another version of the game: it can't be switched on for this ROM", lang_ko_f339, 1 },
-	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_ko_f340, 1 },
-	{ "Map buttons", lang_ko_f341, 1 },
-	{ "Mar", lang_ko_f342, 1 },
-	{ "Match display rate", lang_ko_f343, 1 },
-	{ "Max: full speed, a warmer device and a shorter battery.", lang_ko_f344, 1 },
-	{ "May", lang_ko_f345, 1 },
-	{ "Medium", lang_ko_f346, 1 },
-	{ "Medium (15 a second)", lang_ko_f347, 1 },
-	{ "Menu hint", lang_ko_f348, 1 },
-	{ "Modified ROM: the second screen may not work", lang_ko_f349, 1 },
-	{ "Move", lang_ko_f350, 1 },
-	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_ko_f351, 1 },
-	{ "Name", lang_ko_f352, 1 },
-	{ "New", lang_ko_f353, 1 },
-	{ "No RetroArch states here", lang_ko_f354, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_ko_f355, 1 },
-	{ "No answer from SteamGridDB: is the device online?", lang_ko_f356, 1 },
-	{ "No art", lang_ko_f357, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_ko_f358, 1 },
-	{ "No clip to save yet", lang_ko_f359, 1 },
-	{ "No controller found", lang_ko_f360, 1 },
-	{ "No folder chosen.", lang_ko_f361, 1 },
-	{ "No folders in this one", lang_ko_f362, 1 },
-	{ "No game has settings of its own.", lang_ko_f363, 1 },
-	{ "No games found", lang_ko_f364, 1 },
-	{ "No heroes for this game on SteamGridDB.", lang_ko_f365, 1 },
-	{ "No logos for this game on SteamGridDB.", lang_ko_f366, 1 },
-	{ "No patches here yet", lang_ko_f367, 1 },
-	{ "No quick state saved yet.", lang_ko_f368, 1 },
-	{ "No save state yet", lang_ko_f369, 1 },
-	{ "No supported games found", lang_ko_f370, 1 },
-	{ "None", lang_ko_f371, 1 },
-	{ "Not in the folder anymore: it's left out", lang_ko_f372, 1 },
-	{ "Not matched on SteamGridDB yet", lang_ko_f373, 1 },
-	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_ko_f374, 1 },
-	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_ko_f375, 1 },
-	{ "Not set", lang_ko_f376, 1 },
+	{ "Jan", lang_ko_f290, 1 },
+	{ "Jul", lang_ko_f291, 1 },
+	{ "Jun", lang_ko_f292, 1 },
+	{ "Keep saves next to the games", lang_ko_f293, 1 },
+	{ "Kept as it was in %d s if nothing is pressed", lang_ko_f294, 1 },
+	{ "Kept for every game", lang_ko_f295, 1 },
+	{ "Key forgotten.", lang_ko_f296, 1 },
+	{ "Key saved.", lang_ko_f297, 1 },
+	{ "Known %s patch, tested: %s", lang_ko_f298, 1 },
+	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_ko_f299, 1 },
+	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_ko_f300, 1 },
+	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_ko_f301, 1 },
+	{ "Known romhack: %s, untested", lang_ko_f302, 1 },
+	{ "L1 button", lang_ko_f303, 1 },
+	{ "L2 button", lang_ko_f304, 1 },
+	{ "Language", lang_ko_f305, 1 },
+	{ "Language, folders, updates", lang_ko_f306, 1 },
+	{ "Language, updates, save states", lang_ko_f307, 1 },
+	{ "Large", lang_ko_f308, 1 },
+	{ "Larger", lang_ko_f309, 1 },
+	{ "Last checked %s.", lang_ko_f310, 1 },
+	{ "Later", lang_ko_f311, 1 },
+	{ "Layout", lang_ko_f312, 1 },
+	{ "Left", lang_ko_f313, 1 },
+	{ "Left button", lang_ko_f314, 1 },
+	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_ko_f315, 1 },
+	{ "Left stick as D-pad", lang_ko_f316, 1 },
+	{ "Left stick: left", lang_ko_f317, 1 },
+	{ "Left stick: up", lang_ko_f318, 1 },
+	{ "Let the system decide", lang_ko_f319, 1 },
+	{ "Light", lang_ko_f320, 1 },
+	{ "Light/dark mode", lang_ko_f321, 1 },
+	{ "List only second-screen games", lang_ko_f322, 1 },
+	{ "Load", lang_ko_f323, 1 },
+	{ "Load Slot %d", lang_ko_f324, 1 },
+	{ "Load Slot %d?", lang_ko_f325, 1 },
+	{ "Load failed", lang_ko_f326, 1 },
+	{ "Load failed.", lang_ko_f327, 1 },
+	{ "Load state", lang_ko_f328, 1 },
+	{ "Load state %d", lang_ko_f329, 1 },
+	{ "Loading games...", lang_ko_f330, 1 },
+	{ "Loading logo...", lang_ko_f331, 1 },
+	{ "Loading the achievements...", lang_ko_f332, 1 },
+	{ "Logos", lang_ko_f333, 1 },
+	{ "Look", lang_ko_f334, 1 },
+	{ "Looking for its art...", lang_ko_f335, 1 },
+	{ "Looking for the game on SteamGridDB...", lang_ko_f336, 1 },
+	{ "Looking on SteamGridDB...", lang_ko_f337, 1 },
+	{ "Made for another version of the game: it can't be switched on for this ROM", lang_ko_f338, 1 },
+	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_ko_f339, 1 },
+	{ "Map buttons", lang_ko_f340, 1 },
+	{ "Mar", lang_ko_f341, 1 },
+	{ "Match display rate", lang_ko_f342, 1 },
+	{ "Max: full speed, a warmer device and a shorter battery.", lang_ko_f343, 1 },
+	{ "May", lang_ko_f344, 1 },
+	{ "Medium", lang_ko_f345, 1 },
+	{ "Medium (15 a second)", lang_ko_f346, 1 },
+	{ "Menu hint", lang_ko_f347, 1 },
+	{ "Modified ROM: the second screen may not work", lang_ko_f348, 1 },
+	{ "Move", lang_ko_f349, 1 },
+	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_ko_f350, 1 },
+	{ "Name", lang_ko_f351, 1 },
+	{ "New", lang_ko_f352, 1 },
+	{ "No RetroArch states here", lang_ko_f353, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_ko_f354, 1 },
+	{ "No answer from SteamGridDB: is the device online?", lang_ko_f355, 1 },
+	{ "No art", lang_ko_f356, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_ko_f357, 1 },
+	{ "No clip to save yet", lang_ko_f358, 1 },
+	{ "No controller found", lang_ko_f359, 1 },
+	{ "No folder chosen.", lang_ko_f360, 1 },
+	{ "No folders in this one", lang_ko_f361, 1 },
+	{ "No game has settings of its own.", lang_ko_f362, 1 },
+	{ "No games found", lang_ko_f363, 1 },
+	{ "No heroes for this game on SteamGridDB.", lang_ko_f364, 1 },
+	{ "No logos for this game on SteamGridDB.", lang_ko_f365, 1 },
+	{ "No patches here yet", lang_ko_f366, 1 },
+	{ "No quick state saved yet.", lang_ko_f367, 1 },
+	{ "No save state yet", lang_ko_f368, 1 },
+	{ "No supported games found", lang_ko_f369, 1 },
+	{ "None", lang_ko_f370, 1 },
+	{ "Not in the folder anymore: it's left out", lang_ko_f371, 1 },
+	{ "Not matched on SteamGridDB yet", lang_ko_f372, 1 },
+	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_ko_f373, 1 },
+	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_ko_f374, 1 },
+	{ "Not set", lang_ko_f375, 1 },
+	{ "Not supported by RetroAchievements", lang_ko_f376, 1 },
 	{ "Nothing", lang_ko_f377, 1 },
 	{ "Nothing found by that name.", lang_ko_f378, 1 },
 	{ "Nothing mapped", lang_ko_f379, 1 },
@@ -9304,40 +9304,40 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "The shader is off", lang_ko_f671, 1 },
 	{ "The state saved over is back", lang_ko_f672, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_ko_f673, 1 },
-	{ "Theme, color, menus, art", lang_ko_f674, 1 },
-	{ "There isn't enough storage free to install the update.", lang_ko_f675, 1 },
-	{ "This folder can't be opened", lang_ko_f676, 1 },
-	{ "This game", lang_ko_f677, 1 },
-	{ "This game has its own value. X or tap Game: use the all-games value", lang_ko_f678, 1 },
-	{ "This game has no achievements yet", lang_ko_f679, 1 },
-	{ "This is RetroDS v%s.", lang_ko_f680, 1 },
-	{ "This is v%s. Look for a new version, and download and install it.", lang_ko_f681, 1 },
-	{ "This state can't be read", lang_ko_f682, 1 },
-	{ "This state was saved %s: it may not work", lang_ko_f683, 1 },
-	{ "To list every game: Help (SELECT) > Supported Games.", lang_ko_f684, 1 },
-	{ "Today, %s%s", lang_ko_f685, 1 },
-	{ "Together: %s", lang_ko_f686, 1 },
-	{ "Top button", lang_ko_f687, 1 },
-	{ "Top center", lang_ko_f688, 1 },
-	{ "Top left", lang_ko_f689, 1 },
-	{ "Top right", lang_ko_f690, 1 },
-	{ "Top screen", lang_ko_f691, 1 },
-	{ "Top screen art", lang_ko_f692, 1 },
-	{ "Turbo SNES A / PSX \342\227\213", lang_ko_f693, 1 },
-	{ "Turbo SNES B / PSX \342\234\225", lang_ko_f694, 1 },
-	{ "Turbo speed", lang_ko_f695, 1 },
-	{ "Turns this ROM into another official release: %s", lang_ko_f696, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_ko_f697, 1 },
-	{ "Undo", lang_ko_f698, 1 },
-	{ "Undo failed", lang_ko_f699, 1 },
-	{ "Undo load", lang_ko_f700, 1 },
-	{ "Undo save", lang_ko_f701, 1 },
-	{ "Unknown version of this game", lang_ko_f702, 1 },
-	{ "Unlocked", lang_ko_f703, 1 },
-	{ "Unlocks sent", lang_ko_f704, 1 },
-	{ "Unlocks will be sent when the connection is back", lang_ko_f705, 1 },
-	{ "Unpinned: the bar hides after 5 seconds.", lang_ko_f706, 1 },
-	{ "Unsupported version of this game", lang_ko_f707, 1 },
+	{ "Their set for this game needs another version of the ROM", lang_ko_f674, 1 },
+	{ "Theme, color, menus, art", lang_ko_f675, 1 },
+	{ "There isn't enough storage free to install the update.", lang_ko_f676, 1 },
+	{ "This folder can't be opened", lang_ko_f677, 1 },
+	{ "This game", lang_ko_f678, 1 },
+	{ "This game has its own value. X or tap Game: use the all-games value", lang_ko_f679, 1 },
+	{ "This game has no achievements yet", lang_ko_f680, 1 },
+	{ "This is RetroDS v%s.", lang_ko_f681, 1 },
+	{ "This is v%s. Look for a new version, and download and install it.", lang_ko_f682, 1 },
+	{ "This state can't be read", lang_ko_f683, 1 },
+	{ "This state was saved %s: it may not work", lang_ko_f684, 1 },
+	{ "To list every game: Help (SELECT) > Supported Games.", lang_ko_f685, 1 },
+	{ "Today, %s%s", lang_ko_f686, 1 },
+	{ "Together: %s", lang_ko_f687, 1 },
+	{ "Top button", lang_ko_f688, 1 },
+	{ "Top center", lang_ko_f689, 1 },
+	{ "Top left", lang_ko_f690, 1 },
+	{ "Top right", lang_ko_f691, 1 },
+	{ "Top screen", lang_ko_f692, 1 },
+	{ "Top screen art", lang_ko_f693, 1 },
+	{ "Turbo SNES A / PSX \342\227\213", lang_ko_f694, 1 },
+	{ "Turbo SNES B / PSX \342\234\225", lang_ko_f695, 1 },
+	{ "Turbo speed", lang_ko_f696, 1 },
+	{ "Turns this ROM into another official release: %s", lang_ko_f697, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_ko_f698, 1 },
+	{ "Undo", lang_ko_f699, 1 },
+	{ "Undo failed", lang_ko_f700, 1 },
+	{ "Undo load", lang_ko_f701, 1 },
+	{ "Undo save", lang_ko_f702, 1 },
+	{ "Unknown version of this game", lang_ko_f703, 1 },
+	{ "Unlocked", lang_ko_f704, 1 },
+	{ "Unlocks sent", lang_ko_f705, 1 },
+	{ "Unlocks will be sent when the connection is back", lang_ko_f706, 1 },
+	{ "Unpinned: the bar hides after 5 seconds.", lang_ko_f707, 1 },
 	{ "Untested: the second screen may not work with it", lang_ko_f708, 1 },
 	{ "Up", lang_ko_f709, 1 },
 	{ "Up to %d patches can be on at once", lang_ko_f710, 1 },
@@ -9705,93 +9705,93 @@ static const char* const lang_pt_f286[] = { "Cor da moldura interna" };
 static const char* const lang_pt_f287[] = { "O interior dos pain\303\251is da segunda tela." };
 static const char* const lang_pt_f288[] = { "Instalada" };
 static const char* const lang_pt_f289[] = { "Instalando" };
-static const char* const lang_pt_f290[] = { "As conquistas precisam de outra vers\303\243o da ROM" };
-static const char* const lang_pt_f291[] = { "jan" };
-static const char* const lang_pt_f292[] = { "jul" };
-static const char* const lang_pt_f293[] = { "jun" };
-static const char* const lang_pt_f294[] = { "Manter os saves ao lado dos jogos" };
-static const char* const lang_pt_f295[] = { "Mantido como estava em %d s se nada for pressionado" };
-static const char* const lang_pt_f296[] = { "Mantido para todos os jogos" };
-static const char* const lang_pt_f297[] = { "Chave esquecida." };
-static const char* const lang_pt_f298[] = { "Chave salva." };
-static const char* const lang_pt_f299[] = { "Patch %s conhecido, testado: %s" };
-static const char* const lang_pt_f300[] = { "Patch %s conhecido, n\303\243o testado: %s. A segunda tela pode n\303\243o funcionar com ele" };
-static const char* const lang_pt_f301[] = { "Patch %s conhecido: %s, feito para %s. Esta ROM \303\251 outra vers\303\243o: ele pode quebrar o jogo" };
-static const char* const lang_pt_f302[] = { "Patch %s conhecido: %s, feito para %s: n\303\243o pode ser ativado para esta ROM" };
-static const char* const lang_pt_f303[] = { "Romhack conhecido: %s, n\303\243o testado" };
-static const char* const lang_pt_f304[] = { "Bot\303\243o L1" };
-static const char* const lang_pt_f305[] = { "Bot\303\243o L2" };
-static const char* const lang_pt_f306[] = { "Idioma" };
-static const char* const lang_pt_f307[] = { "Idioma, pastas, atualiza\303\247\303\265es" };
-static const char* const lang_pt_f308[] = { "Idioma, atualiza\303\247\303\265es, estados" };
-static const char* const lang_pt_f309[] = { "Grande" };
-static const char* const lang_pt_f310[] = { "Maior" };
-static const char* const lang_pt_f311[] = { "\303\232ltima verifica\303\247\303\243o: %s." };
-static const char* const lang_pt_f312[] = { "Mais tarde" };
-static const char* const lang_pt_f313[] = { "Layout" };
-static const char* const lang_pt_f314[] = { "Esquerda" };
-static const char* const lang_pt_f315[] = { "Bot\303\243o da esquerda" };
-static const char* const lang_pt_f316[] = { "Deixado de fora onde est\303\241: foi feito para a ROM sem altera\303\247\303\265es, ent\303\243o precisa ser o primeiro (s\303\263 um patch assim pode estar ativado). Suba-o com X" };
-static const char* const lang_pt_f317[] = { "Anal\303\263gico esquerdo como direcional" };
-static const char* const lang_pt_f318[] = { "Anal\303\263gico esquerdo: esquerda" };
-static const char* const lang_pt_f319[] = { "Anal\303\263gico esquerdo: cima" };
-static const char* const lang_pt_f320[] = { "Deixar o sistema decidir" };
-static const char* const lang_pt_f321[] = { "Claro" };
-static const char* const lang_pt_f322[] = { "Modo claro/escuro" };
-static const char* const lang_pt_f323[] = { "Mostrar s\303\263 jogos com segunda tela" };
-static const char* const lang_pt_f324[] = { "Carregar" };
-static const char* const lang_pt_f325[] = { "Carregar slot %d" };
-static const char* const lang_pt_f326[] = { "Carregar slot %d?" };
-static const char* const lang_pt_f327[] = { "Falha ao carregar" };
-static const char* const lang_pt_f328[] = { "Falha ao carregar." };
-static const char* const lang_pt_f329[] = { "Carregar estado" };
-static const char* const lang_pt_f330[] = { "Carregar estado %d" };
-static const char* const lang_pt_f331[] = { "Carregando jogos..." };
-static const char* const lang_pt_f332[] = { "Carregando logo..." };
-static const char* const lang_pt_f333[] = { "Carregando as conquistas..." };
-static const char* const lang_pt_f334[] = { "Logos" };
-static const char* const lang_pt_f335[] = { "Apar\303\252ncia" };
-static const char* const lang_pt_f336[] = { "Procurando a arte..." };
-static const char* const lang_pt_f337[] = { "Procurando o jogo no SteamGridDB..." };
-static const char* const lang_pt_f338[] = { "Procurando no SteamGridDB..." };
-static const char* const lang_pt_f339[] = { "Feito para outra vers\303\243o do jogo: n\303\243o pode ser ativado para esta ROM" };
-static const char* const lang_pt_f340[] = { "Faz do RetroDS o emulador de jogos de Game Boy Advance no ES-DE. Para um jogo que ele n\303\243o suporta, escolha outro no ES-DE (metadados do jogo > Emulador alternativo)." };
-static const char* const lang_pt_f341[] = { "Mapear bot\303\265es" };
-static const char* const lang_pt_f342[] = { "mar" };
-static const char* const lang_pt_f343[] = { "Igualar taxa de atualiza\303\247\303\243o" };
-static const char* const lang_pt_f344[] = { "M\303\241x.: velocidade total, um dispositivo mais quente e bateria mais curta." };
-static const char* const lang_pt_f345[] = { "mai" };
-static const char* const lang_pt_f346[] = { "M\303\251dio" };
-static const char* const lang_pt_f347[] = { "M\303\251dia (15 por segundo)" };
-static const char* const lang_pt_f348[] = { "Dica do menu" };
-static const char* const lang_pt_f349[] = { "ROM modificada: a segunda tela pode n\303\243o funcionar" };
-static const char* const lang_pt_f350[] = { "Mover" };
-static const char* const lang_pt_f351[] = { "Movendo: Cima / Baixo ou toque onde ele vai, depois A (ou toque nele de novo). O que est\303\241 mais abaixo na lista \303\251 aplicado depois" };
-static const char* const lang_pt_f352[] = { "Nome" };
-static const char* const lang_pt_f353[] = { "Novo" };
-static const char* const lang_pt_f354[] = { "Nenhum estado do RetroArch aqui" };
-static const char* const lang_pt_f355[] = { "Nenhuma conquista para esta ROM (MD5 %s)" };
-static const char* const lang_pt_f356[] = { "Sem resposta do SteamGridDB: o aparelho est\303\241 online?" };
-static const char* const lang_pt_f357[] = { "Sem arte" };
-static const char* const lang_pt_f358[] = { "Nenhum cheat encontrado (veja Cheats na wiki)" };
-static const char* const lang_pt_f359[] = { "Ainda n\303\243o h\303\241 clipe para salvar" };
-static const char* const lang_pt_f360[] = { "Nenhum controle encontrado" };
-static const char* const lang_pt_f361[] = { "Nenhuma pasta escolhida." };
-static const char* const lang_pt_f362[] = { "Nenhuma pasta nesta" };
-static const char* const lang_pt_f363[] = { "Nenhum jogo tem configura\303\247\303\265es pr\303\263prias." };
-static const char* const lang_pt_f364[] = { "Nenhum jogo encontrado" };
-static const char* const lang_pt_f365[] = { "Nenhum hero para este jogo no SteamGridDB." };
-static const char* const lang_pt_f366[] = { "Nenhum logo para este jogo no SteamGridDB." };
-static const char* const lang_pt_f367[] = { "Ainda n\303\243o h\303\241 patches aqui" };
-static const char* const lang_pt_f368[] = { "Nenhum estado r\303\241pido salvo ainda." };
-static const char* const lang_pt_f369[] = { "Nenhum estado salvo ainda" };
-static const char* const lang_pt_f370[] = { "Nenhum jogo compat\303\255vel encontrado" };
-static const char* const lang_pt_f371[] = { "Nenhum" };
-static const char* const lang_pt_f372[] = { "N\303\243o est\303\241 mais na pasta: fica de fora" };
-static const char* const lang_pt_f373[] = { "Ainda n\303\243o encontrado no SteamGridDB" };
-static const char* const lang_pt_f374[] = { "N\303\243o encontrado no SteamGridDB: procure o jogo na aba Buscar." };
-static const char* const lang_pt_f375[] = { "N\303\243o retomado: o RetroArch salvou este estado com outro n\303\272cleo de SNES. Defina o n\303\272cleo de SNES do RetroArch como bsnes para compartilhar estados." };
-static const char* const lang_pt_f376[] = { "N\303\243o definida" };
+static const char* const lang_pt_f290[] = { "jan" };
+static const char* const lang_pt_f291[] = { "jul" };
+static const char* const lang_pt_f292[] = { "jun" };
+static const char* const lang_pt_f293[] = { "Manter os saves ao lado dos jogos" };
+static const char* const lang_pt_f294[] = { "Mantido como estava em %d s se nada for pressionado" };
+static const char* const lang_pt_f295[] = { "Mantido para todos os jogos" };
+static const char* const lang_pt_f296[] = { "Chave esquecida." };
+static const char* const lang_pt_f297[] = { "Chave salva." };
+static const char* const lang_pt_f298[] = { "Patch %s conhecido, testado: %s" };
+static const char* const lang_pt_f299[] = { "Patch %s conhecido, n\303\243o testado: %s. A segunda tela pode n\303\243o funcionar com ele" };
+static const char* const lang_pt_f300[] = { "Patch %s conhecido: %s, feito para %s. Esta ROM \303\251 outra vers\303\243o: ele pode quebrar o jogo" };
+static const char* const lang_pt_f301[] = { "Patch %s conhecido: %s, feito para %s: n\303\243o pode ser ativado para esta ROM" };
+static const char* const lang_pt_f302[] = { "Romhack conhecido: %s, n\303\243o testado" };
+static const char* const lang_pt_f303[] = { "Bot\303\243o L1" };
+static const char* const lang_pt_f304[] = { "Bot\303\243o L2" };
+static const char* const lang_pt_f305[] = { "Idioma" };
+static const char* const lang_pt_f306[] = { "Idioma, pastas, atualiza\303\247\303\265es" };
+static const char* const lang_pt_f307[] = { "Idioma, atualiza\303\247\303\265es, estados" };
+static const char* const lang_pt_f308[] = { "Grande" };
+static const char* const lang_pt_f309[] = { "Maior" };
+static const char* const lang_pt_f310[] = { "\303\232ltima verifica\303\247\303\243o: %s." };
+static const char* const lang_pt_f311[] = { "Mais tarde" };
+static const char* const lang_pt_f312[] = { "Layout" };
+static const char* const lang_pt_f313[] = { "Esquerda" };
+static const char* const lang_pt_f314[] = { "Bot\303\243o da esquerda" };
+static const char* const lang_pt_f315[] = { "Deixado de fora onde est\303\241: foi feito para a ROM sem altera\303\247\303\265es, ent\303\243o precisa ser o primeiro (s\303\263 um patch assim pode estar ativado). Suba-o com X" };
+static const char* const lang_pt_f316[] = { "Anal\303\263gico esquerdo como direcional" };
+static const char* const lang_pt_f317[] = { "Anal\303\263gico esquerdo: esquerda" };
+static const char* const lang_pt_f318[] = { "Anal\303\263gico esquerdo: cima" };
+static const char* const lang_pt_f319[] = { "Deixar o sistema decidir" };
+static const char* const lang_pt_f320[] = { "Claro" };
+static const char* const lang_pt_f321[] = { "Modo claro/escuro" };
+static const char* const lang_pt_f322[] = { "Mostrar s\303\263 jogos com segunda tela" };
+static const char* const lang_pt_f323[] = { "Carregar" };
+static const char* const lang_pt_f324[] = { "Carregar slot %d" };
+static const char* const lang_pt_f325[] = { "Carregar slot %d?" };
+static const char* const lang_pt_f326[] = { "Falha ao carregar" };
+static const char* const lang_pt_f327[] = { "Falha ao carregar." };
+static const char* const lang_pt_f328[] = { "Carregar estado" };
+static const char* const lang_pt_f329[] = { "Carregar estado %d" };
+static const char* const lang_pt_f330[] = { "Carregando jogos..." };
+static const char* const lang_pt_f331[] = { "Carregando logo..." };
+static const char* const lang_pt_f332[] = { "Carregando as conquistas..." };
+static const char* const lang_pt_f333[] = { "Logos" };
+static const char* const lang_pt_f334[] = { "Apar\303\252ncia" };
+static const char* const lang_pt_f335[] = { "Procurando a arte..." };
+static const char* const lang_pt_f336[] = { "Procurando o jogo no SteamGridDB..." };
+static const char* const lang_pt_f337[] = { "Procurando no SteamGridDB..." };
+static const char* const lang_pt_f338[] = { "Feito para outra vers\303\243o do jogo: n\303\243o pode ser ativado para esta ROM" };
+static const char* const lang_pt_f339[] = { "Faz do RetroDS o emulador de jogos de Game Boy Advance no ES-DE. Para um jogo que ele n\303\243o suporta, escolha outro no ES-DE (metadados do jogo > Emulador alternativo)." };
+static const char* const lang_pt_f340[] = { "Mapear bot\303\265es" };
+static const char* const lang_pt_f341[] = { "mar" };
+static const char* const lang_pt_f342[] = { "Igualar taxa de atualiza\303\247\303\243o" };
+static const char* const lang_pt_f343[] = { "M\303\241x.: velocidade total, um dispositivo mais quente e bateria mais curta." };
+static const char* const lang_pt_f344[] = { "mai" };
+static const char* const lang_pt_f345[] = { "M\303\251dio" };
+static const char* const lang_pt_f346[] = { "M\303\251dia (15 por segundo)" };
+static const char* const lang_pt_f347[] = { "Dica do menu" };
+static const char* const lang_pt_f348[] = { "ROM modificada: a segunda tela pode n\303\243o funcionar" };
+static const char* const lang_pt_f349[] = { "Mover" };
+static const char* const lang_pt_f350[] = { "Movendo: Cima / Baixo ou toque onde ele vai, depois A (ou toque nele de novo). O que est\303\241 mais abaixo na lista \303\251 aplicado depois" };
+static const char* const lang_pt_f351[] = { "Nome" };
+static const char* const lang_pt_f352[] = { "Novo" };
+static const char* const lang_pt_f353[] = { "Nenhum estado do RetroArch aqui" };
+static const char* const lang_pt_f354[] = { "Nenhuma conquista para esta ROM (MD5 %s)" };
+static const char* const lang_pt_f355[] = { "Sem resposta do SteamGridDB: o aparelho est\303\241 online?" };
+static const char* const lang_pt_f356[] = { "Sem arte" };
+static const char* const lang_pt_f357[] = { "Nenhum cheat encontrado (veja Cheats na wiki)" };
+static const char* const lang_pt_f358[] = { "Ainda n\303\243o h\303\241 clipe para salvar" };
+static const char* const lang_pt_f359[] = { "Nenhum controle encontrado" };
+static const char* const lang_pt_f360[] = { "Nenhuma pasta escolhida." };
+static const char* const lang_pt_f361[] = { "Nenhuma pasta nesta" };
+static const char* const lang_pt_f362[] = { "Nenhum jogo tem configura\303\247\303\265es pr\303\263prias." };
+static const char* const lang_pt_f363[] = { "Nenhum jogo encontrado" };
+static const char* const lang_pt_f364[] = { "Nenhum hero para este jogo no SteamGridDB." };
+static const char* const lang_pt_f365[] = { "Nenhum logo para este jogo no SteamGridDB." };
+static const char* const lang_pt_f366[] = { "Ainda n\303\243o h\303\241 patches aqui" };
+static const char* const lang_pt_f367[] = { "Nenhum estado r\303\241pido salvo ainda." };
+static const char* const lang_pt_f368[] = { "Nenhum estado salvo ainda" };
+static const char* const lang_pt_f369[] = { "Nenhum jogo compat\303\255vel encontrado" };
+static const char* const lang_pt_f370[] = { "Nenhum" };
+static const char* const lang_pt_f371[] = { "N\303\243o est\303\241 mais na pasta: fica de fora" };
+static const char* const lang_pt_f372[] = { "Ainda n\303\243o encontrado no SteamGridDB" };
+static const char* const lang_pt_f373[] = { "N\303\243o encontrado no SteamGridDB: procure o jogo na aba Buscar." };
+static const char* const lang_pt_f374[] = { "N\303\243o retomado: o RetroArch salvou este estado com outro n\303\272cleo de SNES. Defina o n\303\272cleo de SNES do RetroArch como bsnes para compartilhar estados." };
+static const char* const lang_pt_f375[] = { "N\303\243o definida" };
+static const char* const lang_pt_f376[] = { "N\303\243o suportado pelo RetroAchievements" };
 static const char* const lang_pt_f377[] = { "Nada" };
 static const char* const lang_pt_f378[] = { "Nada encontrado com esse nome." };
 static const char* const lang_pt_f379[] = { "Nada mapeado" };
@@ -10089,40 +10089,40 @@ static const char* const lang_pt_f670[] = { "A segunda tela" };
 static const char* const lang_pt_f671[] = { "O shader est\303\241 desligado" };
 static const char* const lang_pt_f672[] = { "O estado sobrescrito voltou" };
 static const char* const lang_pt_f673[] = { "O sistema define a velocidade, como para os outros emuladores dele. Se os jogos travarem ou o som falhar, tente Definir no m\303\241ximo." };
-static const char* const lang_pt_f674[] = { "Tema, cor, menus, arte" };
-static const char* const lang_pt_f675[] = { "N\303\243o h\303\241 espa\303\247o livre suficiente para instalar a atualiza\303\247\303\243o." };
-static const char* const lang_pt_f676[] = { "Esta pasta n\303\243o pode ser aberta" };
-static const char* const lang_pt_f677[] = { "Este jogo" };
-static const char* const lang_pt_f678[] = { "Este jogo tem seu pr\303\263prio valor. X ou toque em Jogo: usar o valor de todos os jogos" };
-static const char* const lang_pt_f679[] = { "Este jogo ainda n\303\243o tem conquistas" };
-static const char* const lang_pt_f680[] = { "Este \303\251 o RetroDS v%s." };
-static const char* const lang_pt_f681[] = { "Esta \303\251 a v%s. Procura uma nova vers\303\243o, e a baixa e instala." };
-static const char* const lang_pt_f682[] = { "Este estado n\303\243o pode ser lido" };
-static const char* const lang_pt_f683[] = { "Este estado foi salvo %s: pode n\303\243o funcionar" };
-static const char* const lang_pt_f684[] = { "Para mostrar todos os jogos: Ajuda (SELECT) > Jogos compat\303\255veis." };
-static const char* const lang_pt_f685[] = { "Hoje, %s%s" };
-static const char* const lang_pt_f686[] = { "Juntos: %s" };
-static const char* const lang_pt_f687[] = { "Bot\303\243o de cima" };
-static const char* const lang_pt_f688[] = { "Em cima no centro" };
-static const char* const lang_pt_f689[] = { "Em cima \303\240 esquerda" };
-static const char* const lang_pt_f690[] = { "Em cima \303\240 direita" };
-static const char* const lang_pt_f691[] = { "Tela de cima" };
-static const char* const lang_pt_f692[] = { "Arte da tela de cima" };
-static const char* const lang_pt_f693[] = { "Turbo SNES A / PSX \342\227\213" };
-static const char* const lang_pt_f694[] = { "Turbo SNES B / PSX \342\234\225" };
-static const char* const lang_pt_f695[] = { "Velocidade do turbo" };
-static const char* const lang_pt_f696[] = { "Transforma esta ROM em outra vers\303\243o oficial: %s" };
-static const char* const lang_pt_f697[] = { "Digite o nome e depois Enter (Esc para cancelar)." };
-static const char* const lang_pt_f698[] = { "Desfazer" };
-static const char* const lang_pt_f699[] = { "N\303\243o foi poss\303\255vel desfazer" };
-static const char* const lang_pt_f700[] = { "Desfazer carregamento" };
-static const char* const lang_pt_f701[] = { "Desfazer salvamento" };
-static const char* const lang_pt_f702[] = { "Vers\303\243o desconhecida deste jogo" };
-static const char* const lang_pt_f703[] = { "Desbloqueado" };
-static const char* const lang_pt_f704[] = { "Desbloqueios enviados" };
-static const char* const lang_pt_f705[] = { "Os desbloqueios ser\303\243o enviados quando a conex\303\243o voltar" };
-static const char* const lang_pt_f706[] = { "Solta: a barra se esconde ap\303\263s 5 segundos." };
-static const char* const lang_pt_f707[] = { "Vers\303\243o n\303\243o suportada deste jogo" };
+static const char* const lang_pt_f674[] = { "O set deles para este jogo precisa de outra vers\303\243o da ROM" };
+static const char* const lang_pt_f675[] = { "Tema, cor, menus, arte" };
+static const char* const lang_pt_f676[] = { "N\303\243o h\303\241 espa\303\247o livre suficiente para instalar a atualiza\303\247\303\243o." };
+static const char* const lang_pt_f677[] = { "Esta pasta n\303\243o pode ser aberta" };
+static const char* const lang_pt_f678[] = { "Este jogo" };
+static const char* const lang_pt_f679[] = { "Este jogo tem seu pr\303\263prio valor. X ou toque em Jogo: usar o valor de todos os jogos" };
+static const char* const lang_pt_f680[] = { "Este jogo ainda n\303\243o tem conquistas" };
+static const char* const lang_pt_f681[] = { "Este \303\251 o RetroDS v%s." };
+static const char* const lang_pt_f682[] = { "Esta \303\251 a v%s. Procura uma nova vers\303\243o, e a baixa e instala." };
+static const char* const lang_pt_f683[] = { "Este estado n\303\243o pode ser lido" };
+static const char* const lang_pt_f684[] = { "Este estado foi salvo %s: pode n\303\243o funcionar" };
+static const char* const lang_pt_f685[] = { "Para mostrar todos os jogos: Ajuda (SELECT) > Jogos compat\303\255veis." };
+static const char* const lang_pt_f686[] = { "Hoje, %s%s" };
+static const char* const lang_pt_f687[] = { "Juntos: %s" };
+static const char* const lang_pt_f688[] = { "Bot\303\243o de cima" };
+static const char* const lang_pt_f689[] = { "Em cima no centro" };
+static const char* const lang_pt_f690[] = { "Em cima \303\240 esquerda" };
+static const char* const lang_pt_f691[] = { "Em cima \303\240 direita" };
+static const char* const lang_pt_f692[] = { "Tela de cima" };
+static const char* const lang_pt_f693[] = { "Arte da tela de cima" };
+static const char* const lang_pt_f694[] = { "Turbo SNES A / PSX \342\227\213" };
+static const char* const lang_pt_f695[] = { "Turbo SNES B / PSX \342\234\225" };
+static const char* const lang_pt_f696[] = { "Velocidade do turbo" };
+static const char* const lang_pt_f697[] = { "Transforma esta ROM em outra vers\303\243o oficial: %s" };
+static const char* const lang_pt_f698[] = { "Digite o nome e depois Enter (Esc para cancelar)." };
+static const char* const lang_pt_f699[] = { "Desfazer" };
+static const char* const lang_pt_f700[] = { "N\303\243o foi poss\303\255vel desfazer" };
+static const char* const lang_pt_f701[] = { "Desfazer carregamento" };
+static const char* const lang_pt_f702[] = { "Desfazer salvamento" };
+static const char* const lang_pt_f703[] = { "Vers\303\243o desconhecida deste jogo" };
+static const char* const lang_pt_f704[] = { "Desbloqueado" };
+static const char* const lang_pt_f705[] = { "Desbloqueios enviados" };
+static const char* const lang_pt_f706[] = { "Os desbloqueios ser\303\243o enviados quando a conex\303\243o voltar" };
+static const char* const lang_pt_f707[] = { "Solta: a barra se esconde ap\303\263s 5 segundos." };
 static const char* const lang_pt_f708[] = { "N\303\243o testado: a segunda tela pode n\303\243o funcionar com ele" };
 static const char* const lang_pt_f709[] = { "Cima" };
 static const char* const lang_pt_f710[] = { "At\303\251 %d patches podem estar ativados ao mesmo tempo" };
@@ -10489,93 +10489,93 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Inside the second screen's panels.", lang_pt_f287, 1 },
 	{ "Installed", lang_pt_f288, 1 },
 	{ "Installing", lang_pt_f289, 1 },
-	{ "Its achievements need another version of the ROM", lang_pt_f290, 1 },
-	{ "Jan", lang_pt_f291, 1 },
-	{ "Jul", lang_pt_f292, 1 },
-	{ "Jun", lang_pt_f293, 1 },
-	{ "Keep saves next to the games", lang_pt_f294, 1 },
-	{ "Kept as it was in %d s if nothing is pressed", lang_pt_f295, 1 },
-	{ "Kept for every game", lang_pt_f296, 1 },
-	{ "Key forgotten.", lang_pt_f297, 1 },
-	{ "Key saved.", lang_pt_f298, 1 },
-	{ "Known %s patch, tested: %s", lang_pt_f299, 1 },
-	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_pt_f300, 1 },
-	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_pt_f301, 1 },
-	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_pt_f302, 1 },
-	{ "Known romhack: %s, untested", lang_pt_f303, 1 },
-	{ "L1 button", lang_pt_f304, 1 },
-	{ "L2 button", lang_pt_f305, 1 },
-	{ "Language", lang_pt_f306, 1 },
-	{ "Language, folders, updates", lang_pt_f307, 1 },
-	{ "Language, updates, save states", lang_pt_f308, 1 },
-	{ "Large", lang_pt_f309, 1 },
-	{ "Larger", lang_pt_f310, 1 },
-	{ "Last checked %s.", lang_pt_f311, 1 },
-	{ "Later", lang_pt_f312, 1 },
-	{ "Layout", lang_pt_f313, 1 },
-	{ "Left", lang_pt_f314, 1 },
-	{ "Left button", lang_pt_f315, 1 },
-	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_pt_f316, 1 },
-	{ "Left stick as D-pad", lang_pt_f317, 1 },
-	{ "Left stick: left", lang_pt_f318, 1 },
-	{ "Left stick: up", lang_pt_f319, 1 },
-	{ "Let the system decide", lang_pt_f320, 1 },
-	{ "Light", lang_pt_f321, 1 },
-	{ "Light/dark mode", lang_pt_f322, 1 },
-	{ "List only second-screen games", lang_pt_f323, 1 },
-	{ "Load", lang_pt_f324, 1 },
-	{ "Load Slot %d", lang_pt_f325, 1 },
-	{ "Load Slot %d?", lang_pt_f326, 1 },
-	{ "Load failed", lang_pt_f327, 1 },
-	{ "Load failed.", lang_pt_f328, 1 },
-	{ "Load state", lang_pt_f329, 1 },
-	{ "Load state %d", lang_pt_f330, 1 },
-	{ "Loading games...", lang_pt_f331, 1 },
-	{ "Loading logo...", lang_pt_f332, 1 },
-	{ "Loading the achievements...", lang_pt_f333, 1 },
-	{ "Logos", lang_pt_f334, 1 },
-	{ "Look", lang_pt_f335, 1 },
-	{ "Looking for its art...", lang_pt_f336, 1 },
-	{ "Looking for the game on SteamGridDB...", lang_pt_f337, 1 },
-	{ "Looking on SteamGridDB...", lang_pt_f338, 1 },
-	{ "Made for another version of the game: it can't be switched on for this ROM", lang_pt_f339, 1 },
-	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_pt_f340, 1 },
-	{ "Map buttons", lang_pt_f341, 1 },
-	{ "Mar", lang_pt_f342, 1 },
-	{ "Match display rate", lang_pt_f343, 1 },
-	{ "Max: full speed, a warmer device and a shorter battery.", lang_pt_f344, 1 },
-	{ "May", lang_pt_f345, 1 },
-	{ "Medium", lang_pt_f346, 1 },
-	{ "Medium (15 a second)", lang_pt_f347, 1 },
-	{ "Menu hint", lang_pt_f348, 1 },
-	{ "Modified ROM: the second screen may not work", lang_pt_f349, 1 },
-	{ "Move", lang_pt_f350, 1 },
-	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_pt_f351, 1 },
-	{ "Name", lang_pt_f352, 1 },
-	{ "New", lang_pt_f353, 1 },
-	{ "No RetroArch states here", lang_pt_f354, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_pt_f355, 1 },
-	{ "No answer from SteamGridDB: is the device online?", lang_pt_f356, 1 },
-	{ "No art", lang_pt_f357, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_pt_f358, 1 },
-	{ "No clip to save yet", lang_pt_f359, 1 },
-	{ "No controller found", lang_pt_f360, 1 },
-	{ "No folder chosen.", lang_pt_f361, 1 },
-	{ "No folders in this one", lang_pt_f362, 1 },
-	{ "No game has settings of its own.", lang_pt_f363, 1 },
-	{ "No games found", lang_pt_f364, 1 },
-	{ "No heroes for this game on SteamGridDB.", lang_pt_f365, 1 },
-	{ "No logos for this game on SteamGridDB.", lang_pt_f366, 1 },
-	{ "No patches here yet", lang_pt_f367, 1 },
-	{ "No quick state saved yet.", lang_pt_f368, 1 },
-	{ "No save state yet", lang_pt_f369, 1 },
-	{ "No supported games found", lang_pt_f370, 1 },
-	{ "None", lang_pt_f371, 1 },
-	{ "Not in the folder anymore: it's left out", lang_pt_f372, 1 },
-	{ "Not matched on SteamGridDB yet", lang_pt_f373, 1 },
-	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_pt_f374, 1 },
-	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_pt_f375, 1 },
-	{ "Not set", lang_pt_f376, 1 },
+	{ "Jan", lang_pt_f290, 1 },
+	{ "Jul", lang_pt_f291, 1 },
+	{ "Jun", lang_pt_f292, 1 },
+	{ "Keep saves next to the games", lang_pt_f293, 1 },
+	{ "Kept as it was in %d s if nothing is pressed", lang_pt_f294, 1 },
+	{ "Kept for every game", lang_pt_f295, 1 },
+	{ "Key forgotten.", lang_pt_f296, 1 },
+	{ "Key saved.", lang_pt_f297, 1 },
+	{ "Known %s patch, tested: %s", lang_pt_f298, 1 },
+	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_pt_f299, 1 },
+	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_pt_f300, 1 },
+	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_pt_f301, 1 },
+	{ "Known romhack: %s, untested", lang_pt_f302, 1 },
+	{ "L1 button", lang_pt_f303, 1 },
+	{ "L2 button", lang_pt_f304, 1 },
+	{ "Language", lang_pt_f305, 1 },
+	{ "Language, folders, updates", lang_pt_f306, 1 },
+	{ "Language, updates, save states", lang_pt_f307, 1 },
+	{ "Large", lang_pt_f308, 1 },
+	{ "Larger", lang_pt_f309, 1 },
+	{ "Last checked %s.", lang_pt_f310, 1 },
+	{ "Later", lang_pt_f311, 1 },
+	{ "Layout", lang_pt_f312, 1 },
+	{ "Left", lang_pt_f313, 1 },
+	{ "Left button", lang_pt_f314, 1 },
+	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_pt_f315, 1 },
+	{ "Left stick as D-pad", lang_pt_f316, 1 },
+	{ "Left stick: left", lang_pt_f317, 1 },
+	{ "Left stick: up", lang_pt_f318, 1 },
+	{ "Let the system decide", lang_pt_f319, 1 },
+	{ "Light", lang_pt_f320, 1 },
+	{ "Light/dark mode", lang_pt_f321, 1 },
+	{ "List only second-screen games", lang_pt_f322, 1 },
+	{ "Load", lang_pt_f323, 1 },
+	{ "Load Slot %d", lang_pt_f324, 1 },
+	{ "Load Slot %d?", lang_pt_f325, 1 },
+	{ "Load failed", lang_pt_f326, 1 },
+	{ "Load failed.", lang_pt_f327, 1 },
+	{ "Load state", lang_pt_f328, 1 },
+	{ "Load state %d", lang_pt_f329, 1 },
+	{ "Loading games...", lang_pt_f330, 1 },
+	{ "Loading logo...", lang_pt_f331, 1 },
+	{ "Loading the achievements...", lang_pt_f332, 1 },
+	{ "Logos", lang_pt_f333, 1 },
+	{ "Look", lang_pt_f334, 1 },
+	{ "Looking for its art...", lang_pt_f335, 1 },
+	{ "Looking for the game on SteamGridDB...", lang_pt_f336, 1 },
+	{ "Looking on SteamGridDB...", lang_pt_f337, 1 },
+	{ "Made for another version of the game: it can't be switched on for this ROM", lang_pt_f338, 1 },
+	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_pt_f339, 1 },
+	{ "Map buttons", lang_pt_f340, 1 },
+	{ "Mar", lang_pt_f341, 1 },
+	{ "Match display rate", lang_pt_f342, 1 },
+	{ "Max: full speed, a warmer device and a shorter battery.", lang_pt_f343, 1 },
+	{ "May", lang_pt_f344, 1 },
+	{ "Medium", lang_pt_f345, 1 },
+	{ "Medium (15 a second)", lang_pt_f346, 1 },
+	{ "Menu hint", lang_pt_f347, 1 },
+	{ "Modified ROM: the second screen may not work", lang_pt_f348, 1 },
+	{ "Move", lang_pt_f349, 1 },
+	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_pt_f350, 1 },
+	{ "Name", lang_pt_f351, 1 },
+	{ "New", lang_pt_f352, 1 },
+	{ "No RetroArch states here", lang_pt_f353, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_pt_f354, 1 },
+	{ "No answer from SteamGridDB: is the device online?", lang_pt_f355, 1 },
+	{ "No art", lang_pt_f356, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_pt_f357, 1 },
+	{ "No clip to save yet", lang_pt_f358, 1 },
+	{ "No controller found", lang_pt_f359, 1 },
+	{ "No folder chosen.", lang_pt_f360, 1 },
+	{ "No folders in this one", lang_pt_f361, 1 },
+	{ "No game has settings of its own.", lang_pt_f362, 1 },
+	{ "No games found", lang_pt_f363, 1 },
+	{ "No heroes for this game on SteamGridDB.", lang_pt_f364, 1 },
+	{ "No logos for this game on SteamGridDB.", lang_pt_f365, 1 },
+	{ "No patches here yet", lang_pt_f366, 1 },
+	{ "No quick state saved yet.", lang_pt_f367, 1 },
+	{ "No save state yet", lang_pt_f368, 1 },
+	{ "No supported games found", lang_pt_f369, 1 },
+	{ "None", lang_pt_f370, 1 },
+	{ "Not in the folder anymore: it's left out", lang_pt_f371, 1 },
+	{ "Not matched on SteamGridDB yet", lang_pt_f372, 1 },
+	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_pt_f373, 1 },
+	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_pt_f374, 1 },
+	{ "Not set", lang_pt_f375, 1 },
+	{ "Not supported by RetroAchievements", lang_pt_f376, 1 },
 	{ "Nothing", lang_pt_f377, 1 },
 	{ "Nothing found by that name.", lang_pt_f378, 1 },
 	{ "Nothing mapped", lang_pt_f379, 1 },
@@ -10873,40 +10873,40 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "The shader is off", lang_pt_f671, 1 },
 	{ "The state saved over is back", lang_pt_f672, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_pt_f673, 1 },
-	{ "Theme, color, menus, art", lang_pt_f674, 1 },
-	{ "There isn't enough storage free to install the update.", lang_pt_f675, 1 },
-	{ "This folder can't be opened", lang_pt_f676, 1 },
-	{ "This game", lang_pt_f677, 1 },
-	{ "This game has its own value. X or tap Game: use the all-games value", lang_pt_f678, 1 },
-	{ "This game has no achievements yet", lang_pt_f679, 1 },
-	{ "This is RetroDS v%s.", lang_pt_f680, 1 },
-	{ "This is v%s. Look for a new version, and download and install it.", lang_pt_f681, 1 },
-	{ "This state can't be read", lang_pt_f682, 1 },
-	{ "This state was saved %s: it may not work", lang_pt_f683, 1 },
-	{ "To list every game: Help (SELECT) > Supported Games.", lang_pt_f684, 1 },
-	{ "Today, %s%s", lang_pt_f685, 1 },
-	{ "Together: %s", lang_pt_f686, 1 },
-	{ "Top button", lang_pt_f687, 1 },
-	{ "Top center", lang_pt_f688, 1 },
-	{ "Top left", lang_pt_f689, 1 },
-	{ "Top right", lang_pt_f690, 1 },
-	{ "Top screen", lang_pt_f691, 1 },
-	{ "Top screen art", lang_pt_f692, 1 },
-	{ "Turbo SNES A / PSX \342\227\213", lang_pt_f693, 1 },
-	{ "Turbo SNES B / PSX \342\234\225", lang_pt_f694, 1 },
-	{ "Turbo speed", lang_pt_f695, 1 },
-	{ "Turns this ROM into another official release: %s", lang_pt_f696, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_pt_f697, 1 },
-	{ "Undo", lang_pt_f698, 1 },
-	{ "Undo failed", lang_pt_f699, 1 },
-	{ "Undo load", lang_pt_f700, 1 },
-	{ "Undo save", lang_pt_f701, 1 },
-	{ "Unknown version of this game", lang_pt_f702, 1 },
-	{ "Unlocked", lang_pt_f703, 1 },
-	{ "Unlocks sent", lang_pt_f704, 1 },
-	{ "Unlocks will be sent when the connection is back", lang_pt_f705, 1 },
-	{ "Unpinned: the bar hides after 5 seconds.", lang_pt_f706, 1 },
-	{ "Unsupported version of this game", lang_pt_f707, 1 },
+	{ "Their set for this game needs another version of the ROM", lang_pt_f674, 1 },
+	{ "Theme, color, menus, art", lang_pt_f675, 1 },
+	{ "There isn't enough storage free to install the update.", lang_pt_f676, 1 },
+	{ "This folder can't be opened", lang_pt_f677, 1 },
+	{ "This game", lang_pt_f678, 1 },
+	{ "This game has its own value. X or tap Game: use the all-games value", lang_pt_f679, 1 },
+	{ "This game has no achievements yet", lang_pt_f680, 1 },
+	{ "This is RetroDS v%s.", lang_pt_f681, 1 },
+	{ "This is v%s. Look for a new version, and download and install it.", lang_pt_f682, 1 },
+	{ "This state can't be read", lang_pt_f683, 1 },
+	{ "This state was saved %s: it may not work", lang_pt_f684, 1 },
+	{ "To list every game: Help (SELECT) > Supported Games.", lang_pt_f685, 1 },
+	{ "Today, %s%s", lang_pt_f686, 1 },
+	{ "Together: %s", lang_pt_f687, 1 },
+	{ "Top button", lang_pt_f688, 1 },
+	{ "Top center", lang_pt_f689, 1 },
+	{ "Top left", lang_pt_f690, 1 },
+	{ "Top right", lang_pt_f691, 1 },
+	{ "Top screen", lang_pt_f692, 1 },
+	{ "Top screen art", lang_pt_f693, 1 },
+	{ "Turbo SNES A / PSX \342\227\213", lang_pt_f694, 1 },
+	{ "Turbo SNES B / PSX \342\234\225", lang_pt_f695, 1 },
+	{ "Turbo speed", lang_pt_f696, 1 },
+	{ "Turns this ROM into another official release: %s", lang_pt_f697, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_pt_f698, 1 },
+	{ "Undo", lang_pt_f699, 1 },
+	{ "Undo failed", lang_pt_f700, 1 },
+	{ "Undo load", lang_pt_f701, 1 },
+	{ "Undo save", lang_pt_f702, 1 },
+	{ "Unknown version of this game", lang_pt_f703, 1 },
+	{ "Unlocked", lang_pt_f704, 1 },
+	{ "Unlocks sent", lang_pt_f705, 1 },
+	{ "Unlocks will be sent when the connection is back", lang_pt_f706, 1 },
+	{ "Unpinned: the bar hides after 5 seconds.", lang_pt_f707, 1 },
 	{ "Untested: the second screen may not work with it", lang_pt_f708, 1 },
 	{ "Up", lang_pt_f709, 1 },
 	{ "Up to %d patches can be on at once", lang_pt_f710, 1 },
@@ -11274,93 +11274,93 @@ static const char* const lang_zh_CN_f286[] = { "\350\276\271\346\241\206\345\206
 static const char* const lang_zh_CN_f287[] = { "\345\211\257\345\261\217\351\235\242\346\235\277\347\232\204\345\206\205\351\203\250\343\200\202" };
 static const char* const lang_zh_CN_f288[] = { "\345\267\262\345\256\211\350\243\205" };
 static const char* const lang_zh_CN_f289[] = { "\346\255\243\345\234\250\345\256\211\350\243\205" };
-static const char* const lang_zh_CN_f290[] = { "\345\256\203\347\232\204\346\210\220\345\260\261\351\234\200\350\246\201\345\217\246\344\270\200\344\270\252\347\211\210\346\234\254\347\232\204 ROM" };
-static const char* const lang_zh_CN_f291[] = { "1\346\234\210" };
-static const char* const lang_zh_CN_f292[] = { "7\346\234\210" };
-static const char* const lang_zh_CN_f293[] = { "6\346\234\210" };
-static const char* const lang_zh_CN_f294[] = { "\345\255\230\346\241\243\346\224\276\345\234\250\346\270\270\346\210\217\346\227\201\350\276\271" };
-static const char* const lang_zh_CN_f295[] = { "%d \347\247\222\345\206\205\346\262\241\346\234\211\346\214\211\351\224\256\345\260\261\344\277\235\346\214\201\345\216\237\346\240\267" };
-static const char* const lang_zh_CN_f296[] = { "\345\257\271\346\211\200\346\234\211\346\270\270\346\210\217\351\203\275\346\234\211\346\225\210" };
-static const char* const lang_zh_CN_f297[] = { "\345\267\262\345\210\240\351\231\244\345\257\206\351\222\245\343\200\202" };
-static const char* const lang_zh_CN_f298[] = { "\345\267\262\344\277\235\345\255\230\345\257\206\351\222\245\343\200\202" };
-static const char* const lang_zh_CN_f299[] = { "\345\267\262\347\237\245 %s \350\241\245\344\270\201\357\274\214\345\267\262\346\265\213\350\257\225\357\274\232%s" };
-static const char* const lang_zh_CN_f300[] = { "\345\267\262\347\237\245 %s \350\241\245\344\270\201\357\274\214\346\234\252\346\265\213\350\257\225\357\274\232%s\343\200\202\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
-static const char* const lang_zh_CN_f301[] = { "\345\267\262\347\237\245 %s \350\241\245\344\270\201\357\274\232%s\357\274\214\344\270\272 %s \345\210\266\344\275\234\343\200\202\350\277\231\344\270\252 ROM \346\230\257\345\217\246\344\270\200\344\270\252\347\211\210\346\234\254\357\274\232\345\217\257\350\203\275\346\212\212\346\270\270\346\210\217\345\274\204\345\235\217" };
-static const char* const lang_zh_CN_f302[] = { "\345\267\262\347\237\245 %s \350\241\245\344\270\201\357\274\232%s\357\274\214\344\270\272 %s \345\210\266\344\275\234\357\274\232\344\270\215\350\203\275\347\273\231\350\277\231\344\270\252 ROM \345\274\200\345\220\257" };
-static const char* const lang_zh_CN_f303[] = { "\345\267\262\347\237\245\346\224\271\347\211\210\357\274\232%s\357\274\214\346\234\252\346\265\213\350\257\225" };
-static const char* const lang_zh_CN_f304[] = { "L1 \351\224\256" };
-static const char* const lang_zh_CN_f305[] = { "L2 \351\224\256" };
-static const char* const lang_zh_CN_f306[] = { "\350\257\255\350\250\200" };
-static const char* const lang_zh_CN_f307[] = { "\350\257\255\350\250\200\343\200\201\346\226\207\344\273\266\345\244\271\343\200\201\346\233\264\346\226\260" };
-static const char* const lang_zh_CN_f308[] = { "\350\257\255\350\250\200\343\200\201\346\233\264\346\226\260\343\200\201\347\212\266\346\200\201" };
-static const char* const lang_zh_CN_f309[] = { "\345\244\247" };
-static const char* const lang_zh_CN_f310[] = { "\346\233\264\345\244\247" };
-static const char* const lang_zh_CN_f311[] = { "\344\270\212\346\254\241\346\243\200\346\237\245\357\274\232%s\343\200\202" };
-static const char* const lang_zh_CN_f312[] = { "\347\250\215\345\220\216" };
-static const char* const lang_zh_CN_f313[] = { "\345\270\203\345\261\200" };
-static const char* const lang_zh_CN_f314[] = { "\345\267\246" };
-static const char* const lang_zh_CN_f315[] = { "\345\267\246\346\214\211\351\224\256" };
-static const char* const lang_zh_CN_f316[] = { "\347\216\260\345\234\250\347\232\204\344\275\215\347\275\256\344\274\232\350\242\253\350\267\263\350\277\207\357\274\232\345\256\203\346\230\257\347\273\231\346\234\252\346\224\271\345\212\250\347\232\204 ROM \345\201\232\347\232\204\357\274\214\345\277\205\351\241\273\346\216\222\347\254\254\344\270\200\357\274\210\350\277\231\347\247\215\350\241\245\344\270\201\345\217\252\350\203\275\345\274\200\344\270\200\344\270\252\357\274\211\343\200\202\346\214\211 X \345\276\200\344\270\212\347\247\273" };
-static const char* const lang_zh_CN_f317[] = { "\345\267\246\346\221\207\346\235\206\345\275\223\345\215\201\345\255\227\351\224\256" };
-static const char* const lang_zh_CN_f318[] = { "\345\267\246\346\221\207\346\235\206\357\274\232\345\267\246" };
-static const char* const lang_zh_CN_f319[] = { "\345\267\246\346\221\207\346\235\206\357\274\232\344\270\212" };
-static const char* const lang_zh_CN_f320[] = { "\347\224\261\347\263\273\347\273\237\345\206\263\345\256\232" };
-static const char* const lang_zh_CN_f321[] = { "\346\265\205\350\211\262" };
-static const char* const lang_zh_CN_f322[] = { "\346\265\205\350\211\262/\346\267\261\350\211\262\346\250\241\345\274\217" };
-static const char* const lang_zh_CN_f323[] = { "\345\217\252\346\230\276\347\244\272\346\234\211\345\211\257\345\261\217\347\232\204\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f324[] = { "\350\257\273\345\217\226" };
-static const char* const lang_zh_CN_f325[] = { "\350\257\273\345\217\226\345\255\230\346\241\243\344\275\215 %d" };
-static const char* const lang_zh_CN_f326[] = { "\350\257\273\345\217\226\345\255\230\346\241\243\344\275\215 %d\357\274\237" };
-static const char* const lang_zh_CN_f327[] = { "\350\257\273\345\217\226\345\244\261\350\264\245" };
-static const char* const lang_zh_CN_f328[] = { "\350\257\273\345\217\226\345\244\261\350\264\245\343\200\202" };
-static const char* const lang_zh_CN_f329[] = { "\350\257\273\345\217\226\347\212\266\346\200\201" };
-static const char* const lang_zh_CN_f330[] = { "\350\257\273\345\217\226\347\212\266\346\200\201 %d" };
-static const char* const lang_zh_CN_f331[] = { "\346\255\243\345\234\250\350\275\275\345\205\245\346\270\270\346\210\217\342\200\246" };
-static const char* const lang_zh_CN_f332[] = { "\346\255\243\345\234\250\345\212\240\350\275\275\345\276\275\346\240\207..." };
-static const char* const lang_zh_CN_f333[] = { "\346\255\243\345\234\250\350\275\275\345\205\245\346\210\220\345\260\261\342\200\246" };
-static const char* const lang_zh_CN_f334[] = { "\345\276\275\346\240\207" };
-static const char* const lang_zh_CN_f335[] = { "\345\244\226\350\247\202" };
-static const char* const lang_zh_CN_f336[] = { "\346\255\243\345\234\250\346\237\245\346\211\276\345\233\276\347\211\207..." };
-static const char* const lang_zh_CN_f337[] = { "\346\255\243\345\234\250 SteamGridDB \344\270\212\346\237\245\346\211\276\346\270\270\346\210\217..." };
-static const char* const lang_zh_CN_f338[] = { "\346\255\243\345\234\250 SteamGridDB \344\270\212\346\237\245\346\211\276..." };
-static const char* const lang_zh_CN_f339[] = { "\344\270\272\345\217\246\344\270\200\344\270\252\347\211\210\346\234\254\347\232\204\346\270\270\346\210\217\345\210\266\344\275\234\357\274\232\344\270\215\350\203\275\347\273\231\350\277\231\344\270\252 ROM \345\274\200\345\220\257" };
-static const char* const lang_zh_CN_f340[] = { "\350\256\251 RetroDS \346\210\220\344\270\272 ES-DE \344\270\255 Game Boy Advance \346\270\270\346\210\217\347\232\204\346\250\241\346\213\237\345\231\250\343\200\202\351\201\207\345\210\260\345\256\203\344\270\215\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217\357\274\214\345\234\250 ES-DE \351\207\214\345\217\246\351\200\211\344\270\200\344\270\252\357\274\210\346\270\270\346\210\217\345\205\203\346\225\260\346\215\256 > \346\233\277\344\273\243\346\250\241\346\213\237\345\231\250\357\274\211\343\200\202" };
-static const char* const lang_zh_CN_f341[] = { "\346\214\211\351\224\256\346\230\240\345\260\204" };
-static const char* const lang_zh_CN_f342[] = { "3\346\234\210" };
-static const char* const lang_zh_CN_f343[] = { "\345\214\271\351\205\215\345\261\217\345\271\225\345\210\267\346\226\260\347\216\207" };
-static const char* const lang_zh_CN_f344[] = { "\346\234\200\351\253\230\357\274\232\345\205\250\351\200\237\357\274\214\346\234\272\345\231\250\346\233\264\347\203\255\343\200\201\346\233\264\350\264\271\347\224\265\343\200\202" };
-static const char* const lang_zh_CN_f345[] = { "5\346\234\210" };
-static const char* const lang_zh_CN_f346[] = { "\344\270\255" };
-static const char* const lang_zh_CN_f347[] = { "\344\270\255\357\274\210\346\257\217\347\247\222 15 \346\254\241\357\274\211" };
-static const char* const lang_zh_CN_f348[] = { "\350\217\234\345\215\225\346\217\220\347\244\272" };
-static const char* const lang_zh_CN_f349[] = { "\344\277\256\346\224\271\350\277\207\347\232\204 ROM\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
-static const char* const lang_zh_CN_f350[] = { "\347\247\273\345\212\250" };
-static const char* const lang_zh_CN_f351[] = { "\347\247\273\345\212\250\357\274\232\344\270\212/\344\270\213\346\210\226\347\202\271\345\256\203\350\246\201\345\216\273\347\232\204\344\275\215\347\275\256\357\274\214\347\204\266\345\220\216\346\214\211 A\357\274\210\346\210\226\345\206\215\347\202\271\344\270\200\346\254\241\357\274\211\343\200\202\345\210\227\350\241\250\351\207\214\351\235\240\344\270\213\347\232\204\350\241\245\344\270\201\345\220\216\345\272\224\347\224\250" };
-static const char* const lang_zh_CN_f352[] = { "\345\220\215\347\247\260" };
-static const char* const lang_zh_CN_f353[] = { "\346\226\260\345\242\236" };
-static const char* const lang_zh_CN_f354[] = { "\350\277\231\351\207\214\346\262\241\346\234\211 RetroArch \345\215\263\346\227\266\345\255\230\346\241\243" };
-static const char* const lang_zh_CN_f355[] = { "\350\277\231\344\270\252 ROM \346\262\241\346\234\211\346\210\220\345\260\261\357\274\210MD5 %s\357\274\211" };
-static const char* const lang_zh_CN_f356[] = { "SteamGridDB \346\262\241\346\234\211\345\223\215\345\272\224\357\274\232\350\256\276\345\244\207\350\201\224\347\275\221\344\272\206\345\220\227\357\274\237" };
-static const char* const lang_zh_CN_f357[] = { "\346\227\240\345\233\276\347\211\207" };
-static const char* const lang_zh_CN_f358[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\351\207\221\346\211\213\346\214\207\357\274\210\350\247\201 wiki \347\232\204\351\207\221\346\211\213\346\214\207\351\241\265\357\274\211" };
-static const char* const lang_zh_CN_f359[] = { "\350\277\230\346\262\241\346\234\211\345\217\257\344\277\235\345\255\230\347\232\204\347\211\207\346\256\265" };
-static const char* const lang_zh_CN_f360[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\216\247\345\210\266\345\231\250" };
-static const char* const lang_zh_CN_f361[] = { "\346\262\241\346\234\211\351\200\211\346\213\251\346\226\207\344\273\266\345\244\271\343\200\202" };
-static const char* const lang_zh_CN_f362[] = { "\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271\351\207\214\346\262\241\346\234\211\345\255\220\346\226\207\344\273\266\345\244\271" };
-static const char* const lang_zh_CN_f363[] = { "\346\262\241\346\234\211\346\270\270\346\210\217\344\277\235\345\255\230\350\207\252\345\267\261\347\232\204\350\256\276\347\275\256\343\200\202" };
-static const char* const lang_zh_CN_f364[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f365[] = { "SteamGridDB \344\270\212\346\262\241\346\234\211\350\277\231\344\270\252\346\270\270\346\210\217\347\232\204\346\250\252\345\271\205\345\233\276\343\200\202" };
-static const char* const lang_zh_CN_f366[] = { "SteamGridDB \344\270\212\346\262\241\346\234\211\350\277\231\344\270\252\346\270\270\346\210\217\347\232\204\345\276\275\346\240\207\343\200\202" };
-static const char* const lang_zh_CN_f367[] = { "\350\277\231\351\207\214\350\277\230\346\262\241\346\234\211\350\241\245\344\270\201" };
-static const char* const lang_zh_CN_f368[] = { "\350\277\230\346\262\241\346\234\211\345\277\253\351\200\237\345\255\230\346\241\243\343\200\202" };
-static const char* const lang_zh_CN_f369[] = { "\350\277\230\346\262\241\346\234\211\347\212\266\346\200\201" };
-static const char* const lang_zh_CN_f370[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f371[] = { "\346\227\240" };
-static const char* const lang_zh_CN_f372[] = { "\345\267\262\344\270\215\345\234\250\346\226\207\344\273\266\345\244\271\351\207\214\357\274\232\344\274\232\350\242\253\350\267\263\350\277\207" };
-static const char* const lang_zh_CN_f373[] = { "\345\260\232\346\234\252\345\234\250 SteamGridDB \344\270\212\345\214\271\351\205\215" };
-static const char* const lang_zh_CN_f374[] = { "\346\234\252\345\234\250 SteamGridDB \344\270\212\345\214\271\351\205\215\357\274\232\345\234\250\342\200\234\346\220\234\347\264\242\342\200\235\346\240\207\347\255\276\344\270\255\346\237\245\346\211\276\346\270\270\346\210\217\343\200\202" };
-static const char* const lang_zh_CN_f375[] = { "\346\234\252\347\273\247\347\273\255\357\274\232RetroArch \347\224\250\345\217\246\344\270\200\344\270\252 SNES \346\240\270\345\277\203\344\277\235\345\255\230\344\272\206\350\277\231\344\270\252\347\212\266\346\200\201\343\200\202\350\246\201\345\205\261\344\272\253\347\212\266\346\200\201\357\274\214\350\257\267\346\212\212 RetroArch \347\232\204 SNES \346\240\270\345\277\203\350\256\276\344\270\272 bsnes\343\200\202" };
-static const char* const lang_zh_CN_f376[] = { "\346\234\252\350\256\276\347\275\256" };
+static const char* const lang_zh_CN_f290[] = { "1\346\234\210" };
+static const char* const lang_zh_CN_f291[] = { "7\346\234\210" };
+static const char* const lang_zh_CN_f292[] = { "6\346\234\210" };
+static const char* const lang_zh_CN_f293[] = { "\345\255\230\346\241\243\346\224\276\345\234\250\346\270\270\346\210\217\346\227\201\350\276\271" };
+static const char* const lang_zh_CN_f294[] = { "%d \347\247\222\345\206\205\346\262\241\346\234\211\346\214\211\351\224\256\345\260\261\344\277\235\346\214\201\345\216\237\346\240\267" };
+static const char* const lang_zh_CN_f295[] = { "\345\257\271\346\211\200\346\234\211\346\270\270\346\210\217\351\203\275\346\234\211\346\225\210" };
+static const char* const lang_zh_CN_f296[] = { "\345\267\262\345\210\240\351\231\244\345\257\206\351\222\245\343\200\202" };
+static const char* const lang_zh_CN_f297[] = { "\345\267\262\344\277\235\345\255\230\345\257\206\351\222\245\343\200\202" };
+static const char* const lang_zh_CN_f298[] = { "\345\267\262\347\237\245 %s \350\241\245\344\270\201\357\274\214\345\267\262\346\265\213\350\257\225\357\274\232%s" };
+static const char* const lang_zh_CN_f299[] = { "\345\267\262\347\237\245 %s \350\241\245\344\270\201\357\274\214\346\234\252\346\265\213\350\257\225\357\274\232%s\343\200\202\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
+static const char* const lang_zh_CN_f300[] = { "\345\267\262\347\237\245 %s \350\241\245\344\270\201\357\274\232%s\357\274\214\344\270\272 %s \345\210\266\344\275\234\343\200\202\350\277\231\344\270\252 ROM \346\230\257\345\217\246\344\270\200\344\270\252\347\211\210\346\234\254\357\274\232\345\217\257\350\203\275\346\212\212\346\270\270\346\210\217\345\274\204\345\235\217" };
+static const char* const lang_zh_CN_f301[] = { "\345\267\262\347\237\245 %s \350\241\245\344\270\201\357\274\232%s\357\274\214\344\270\272 %s \345\210\266\344\275\234\357\274\232\344\270\215\350\203\275\347\273\231\350\277\231\344\270\252 ROM \345\274\200\345\220\257" };
+static const char* const lang_zh_CN_f302[] = { "\345\267\262\347\237\245\346\224\271\347\211\210\357\274\232%s\357\274\214\346\234\252\346\265\213\350\257\225" };
+static const char* const lang_zh_CN_f303[] = { "L1 \351\224\256" };
+static const char* const lang_zh_CN_f304[] = { "L2 \351\224\256" };
+static const char* const lang_zh_CN_f305[] = { "\350\257\255\350\250\200" };
+static const char* const lang_zh_CN_f306[] = { "\350\257\255\350\250\200\343\200\201\346\226\207\344\273\266\345\244\271\343\200\201\346\233\264\346\226\260" };
+static const char* const lang_zh_CN_f307[] = { "\350\257\255\350\250\200\343\200\201\346\233\264\346\226\260\343\200\201\347\212\266\346\200\201" };
+static const char* const lang_zh_CN_f308[] = { "\345\244\247" };
+static const char* const lang_zh_CN_f309[] = { "\346\233\264\345\244\247" };
+static const char* const lang_zh_CN_f310[] = { "\344\270\212\346\254\241\346\243\200\346\237\245\357\274\232%s\343\200\202" };
+static const char* const lang_zh_CN_f311[] = { "\347\250\215\345\220\216" };
+static const char* const lang_zh_CN_f312[] = { "\345\270\203\345\261\200" };
+static const char* const lang_zh_CN_f313[] = { "\345\267\246" };
+static const char* const lang_zh_CN_f314[] = { "\345\267\246\346\214\211\351\224\256" };
+static const char* const lang_zh_CN_f315[] = { "\347\216\260\345\234\250\347\232\204\344\275\215\347\275\256\344\274\232\350\242\253\350\267\263\350\277\207\357\274\232\345\256\203\346\230\257\347\273\231\346\234\252\346\224\271\345\212\250\347\232\204 ROM \345\201\232\347\232\204\357\274\214\345\277\205\351\241\273\346\216\222\347\254\254\344\270\200\357\274\210\350\277\231\347\247\215\350\241\245\344\270\201\345\217\252\350\203\275\345\274\200\344\270\200\344\270\252\357\274\211\343\200\202\346\214\211 X \345\276\200\344\270\212\347\247\273" };
+static const char* const lang_zh_CN_f316[] = { "\345\267\246\346\221\207\346\235\206\345\275\223\345\215\201\345\255\227\351\224\256" };
+static const char* const lang_zh_CN_f317[] = { "\345\267\246\346\221\207\346\235\206\357\274\232\345\267\246" };
+static const char* const lang_zh_CN_f318[] = { "\345\267\246\346\221\207\346\235\206\357\274\232\344\270\212" };
+static const char* const lang_zh_CN_f319[] = { "\347\224\261\347\263\273\347\273\237\345\206\263\345\256\232" };
+static const char* const lang_zh_CN_f320[] = { "\346\265\205\350\211\262" };
+static const char* const lang_zh_CN_f321[] = { "\346\265\205\350\211\262/\346\267\261\350\211\262\346\250\241\345\274\217" };
+static const char* const lang_zh_CN_f322[] = { "\345\217\252\346\230\276\347\244\272\346\234\211\345\211\257\345\261\217\347\232\204\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f323[] = { "\350\257\273\345\217\226" };
+static const char* const lang_zh_CN_f324[] = { "\350\257\273\345\217\226\345\255\230\346\241\243\344\275\215 %d" };
+static const char* const lang_zh_CN_f325[] = { "\350\257\273\345\217\226\345\255\230\346\241\243\344\275\215 %d\357\274\237" };
+static const char* const lang_zh_CN_f326[] = { "\350\257\273\345\217\226\345\244\261\350\264\245" };
+static const char* const lang_zh_CN_f327[] = { "\350\257\273\345\217\226\345\244\261\350\264\245\343\200\202" };
+static const char* const lang_zh_CN_f328[] = { "\350\257\273\345\217\226\347\212\266\346\200\201" };
+static const char* const lang_zh_CN_f329[] = { "\350\257\273\345\217\226\347\212\266\346\200\201 %d" };
+static const char* const lang_zh_CN_f330[] = { "\346\255\243\345\234\250\350\275\275\345\205\245\346\270\270\346\210\217\342\200\246" };
+static const char* const lang_zh_CN_f331[] = { "\346\255\243\345\234\250\345\212\240\350\275\275\345\276\275\346\240\207..." };
+static const char* const lang_zh_CN_f332[] = { "\346\255\243\345\234\250\350\275\275\345\205\245\346\210\220\345\260\261\342\200\246" };
+static const char* const lang_zh_CN_f333[] = { "\345\276\275\346\240\207" };
+static const char* const lang_zh_CN_f334[] = { "\345\244\226\350\247\202" };
+static const char* const lang_zh_CN_f335[] = { "\346\255\243\345\234\250\346\237\245\346\211\276\345\233\276\347\211\207..." };
+static const char* const lang_zh_CN_f336[] = { "\346\255\243\345\234\250 SteamGridDB \344\270\212\346\237\245\346\211\276\346\270\270\346\210\217..." };
+static const char* const lang_zh_CN_f337[] = { "\346\255\243\345\234\250 SteamGridDB \344\270\212\346\237\245\346\211\276..." };
+static const char* const lang_zh_CN_f338[] = { "\344\270\272\345\217\246\344\270\200\344\270\252\347\211\210\346\234\254\347\232\204\346\270\270\346\210\217\345\210\266\344\275\234\357\274\232\344\270\215\350\203\275\347\273\231\350\277\231\344\270\252 ROM \345\274\200\345\220\257" };
+static const char* const lang_zh_CN_f339[] = { "\350\256\251 RetroDS \346\210\220\344\270\272 ES-DE \344\270\255 Game Boy Advance \346\270\270\346\210\217\347\232\204\346\250\241\346\213\237\345\231\250\343\200\202\351\201\207\345\210\260\345\256\203\344\270\215\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217\357\274\214\345\234\250 ES-DE \351\207\214\345\217\246\351\200\211\344\270\200\344\270\252\357\274\210\346\270\270\346\210\217\345\205\203\346\225\260\346\215\256 > \346\233\277\344\273\243\346\250\241\346\213\237\345\231\250\357\274\211\343\200\202" };
+static const char* const lang_zh_CN_f340[] = { "\346\214\211\351\224\256\346\230\240\345\260\204" };
+static const char* const lang_zh_CN_f341[] = { "3\346\234\210" };
+static const char* const lang_zh_CN_f342[] = { "\345\214\271\351\205\215\345\261\217\345\271\225\345\210\267\346\226\260\347\216\207" };
+static const char* const lang_zh_CN_f343[] = { "\346\234\200\351\253\230\357\274\232\345\205\250\351\200\237\357\274\214\346\234\272\345\231\250\346\233\264\347\203\255\343\200\201\346\233\264\350\264\271\347\224\265\343\200\202" };
+static const char* const lang_zh_CN_f344[] = { "5\346\234\210" };
+static const char* const lang_zh_CN_f345[] = { "\344\270\255" };
+static const char* const lang_zh_CN_f346[] = { "\344\270\255\357\274\210\346\257\217\347\247\222 15 \346\254\241\357\274\211" };
+static const char* const lang_zh_CN_f347[] = { "\350\217\234\345\215\225\346\217\220\347\244\272" };
+static const char* const lang_zh_CN_f348[] = { "\344\277\256\346\224\271\350\277\207\347\232\204 ROM\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
+static const char* const lang_zh_CN_f349[] = { "\347\247\273\345\212\250" };
+static const char* const lang_zh_CN_f350[] = { "\347\247\273\345\212\250\357\274\232\344\270\212/\344\270\213\346\210\226\347\202\271\345\256\203\350\246\201\345\216\273\347\232\204\344\275\215\347\275\256\357\274\214\347\204\266\345\220\216\346\214\211 A\357\274\210\346\210\226\345\206\215\347\202\271\344\270\200\346\254\241\357\274\211\343\200\202\345\210\227\350\241\250\351\207\214\351\235\240\344\270\213\347\232\204\350\241\245\344\270\201\345\220\216\345\272\224\347\224\250" };
+static const char* const lang_zh_CN_f351[] = { "\345\220\215\347\247\260" };
+static const char* const lang_zh_CN_f352[] = { "\346\226\260\345\242\236" };
+static const char* const lang_zh_CN_f353[] = { "\350\277\231\351\207\214\346\262\241\346\234\211 RetroArch \345\215\263\346\227\266\345\255\230\346\241\243" };
+static const char* const lang_zh_CN_f354[] = { "\350\277\231\344\270\252 ROM \346\262\241\346\234\211\346\210\220\345\260\261\357\274\210MD5 %s\357\274\211" };
+static const char* const lang_zh_CN_f355[] = { "SteamGridDB \346\262\241\346\234\211\345\223\215\345\272\224\357\274\232\350\256\276\345\244\207\350\201\224\347\275\221\344\272\206\345\220\227\357\274\237" };
+static const char* const lang_zh_CN_f356[] = { "\346\227\240\345\233\276\347\211\207" };
+static const char* const lang_zh_CN_f357[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\351\207\221\346\211\213\346\214\207\357\274\210\350\247\201 wiki \347\232\204\351\207\221\346\211\213\346\214\207\351\241\265\357\274\211" };
+static const char* const lang_zh_CN_f358[] = { "\350\277\230\346\262\241\346\234\211\345\217\257\344\277\235\345\255\230\347\232\204\347\211\207\346\256\265" };
+static const char* const lang_zh_CN_f359[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\216\247\345\210\266\345\231\250" };
+static const char* const lang_zh_CN_f360[] = { "\346\262\241\346\234\211\351\200\211\346\213\251\346\226\207\344\273\266\345\244\271\343\200\202" };
+static const char* const lang_zh_CN_f361[] = { "\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271\351\207\214\346\262\241\346\234\211\345\255\220\346\226\207\344\273\266\345\244\271" };
+static const char* const lang_zh_CN_f362[] = { "\346\262\241\346\234\211\346\270\270\346\210\217\344\277\235\345\255\230\350\207\252\345\267\261\347\232\204\350\256\276\347\275\256\343\200\202" };
+static const char* const lang_zh_CN_f363[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f364[] = { "SteamGridDB \344\270\212\346\262\241\346\234\211\350\277\231\344\270\252\346\270\270\346\210\217\347\232\204\346\250\252\345\271\205\345\233\276\343\200\202" };
+static const char* const lang_zh_CN_f365[] = { "SteamGridDB \344\270\212\346\262\241\346\234\211\350\277\231\344\270\252\346\270\270\346\210\217\347\232\204\345\276\275\346\240\207\343\200\202" };
+static const char* const lang_zh_CN_f366[] = { "\350\277\231\351\207\214\350\277\230\346\262\241\346\234\211\350\241\245\344\270\201" };
+static const char* const lang_zh_CN_f367[] = { "\350\277\230\346\262\241\346\234\211\345\277\253\351\200\237\345\255\230\346\241\243\343\200\202" };
+static const char* const lang_zh_CN_f368[] = { "\350\277\230\346\262\241\346\234\211\347\212\266\346\200\201" };
+static const char* const lang_zh_CN_f369[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f370[] = { "\346\227\240" };
+static const char* const lang_zh_CN_f371[] = { "\345\267\262\344\270\215\345\234\250\346\226\207\344\273\266\345\244\271\351\207\214\357\274\232\344\274\232\350\242\253\350\267\263\350\277\207" };
+static const char* const lang_zh_CN_f372[] = { "\345\260\232\346\234\252\345\234\250 SteamGridDB \344\270\212\345\214\271\351\205\215" };
+static const char* const lang_zh_CN_f373[] = { "\346\234\252\345\234\250 SteamGridDB \344\270\212\345\214\271\351\205\215\357\274\232\345\234\250\342\200\234\346\220\234\347\264\242\342\200\235\346\240\207\347\255\276\344\270\255\346\237\245\346\211\276\346\270\270\346\210\217\343\200\202" };
+static const char* const lang_zh_CN_f374[] = { "\346\234\252\347\273\247\347\273\255\357\274\232RetroArch \347\224\250\345\217\246\344\270\200\344\270\252 SNES \346\240\270\345\277\203\344\277\235\345\255\230\344\272\206\350\277\231\344\270\252\347\212\266\346\200\201\343\200\202\350\246\201\345\205\261\344\272\253\347\212\266\346\200\201\357\274\214\350\257\267\346\212\212 RetroArch \347\232\204 SNES \346\240\270\345\277\203\350\256\276\344\270\272 bsnes\343\200\202" };
+static const char* const lang_zh_CN_f375[] = { "\346\234\252\350\256\276\347\275\256" };
+static const char* const lang_zh_CN_f376[] = { "RetroAchievements \344\270\215\346\224\257\346\214\201" };
 static const char* const lang_zh_CN_f377[] = { "\346\227\240" };
 static const char* const lang_zh_CN_f378[] = { "\346\262\241\346\234\211\346\211\276\345\210\260\350\277\231\344\270\252\345\220\215\345\255\227\347\232\204\347\273\223\346\236\234\343\200\202" };
 static const char* const lang_zh_CN_f379[] = { "\346\262\241\346\234\211\346\230\240\345\260\204\344\273\273\344\275\225\346\214\211\351\224\256" };
@@ -11658,40 +11658,40 @@ static const char* const lang_zh_CN_f670[] = { "\345\211\257\345\261\217" };
 static const char* const lang_zh_CN_f671[] = { "\347\224\273\351\235\242\346\273\244\351\225\234\345\267\262\345\205\263\351\227\255" };
 static const char* const lang_zh_CN_f672[] = { "\350\242\253\350\246\206\347\233\226\347\232\204\345\255\230\346\241\243\345\267\262\346\201\242\345\244\215" };
 static const char* const lang_zh_CN_f673[] = { "\347\224\261\347\263\273\347\273\237\345\206\263\345\256\232\351\200\237\345\272\246\357\274\214\345\222\214\345\256\203\347\232\204\345\205\266\344\273\226\346\250\241\346\213\237\345\231\250\344\270\200\346\240\267\343\200\202\345\246\202\346\236\234\346\270\270\346\210\217\345\215\241\351\241\277\346\210\226\345\243\260\351\237\263\346\226\255\346\226\255\347\273\255\347\273\255\357\274\214\345\217\257\344\273\245\350\257\225\350\257\225\342\200\234\350\256\276\344\270\272\346\234\200\351\253\230\342\200\235\343\200\202" };
-static const char* const lang_zh_CN_f674[] = { "\344\270\273\351\242\230\343\200\201\351\242\234\350\211\262\343\200\201\350\217\234\345\215\225\343\200\201\345\233\276\347\211\207" };
-static const char* const lang_zh_CN_f675[] = { "\345\255\230\345\202\250\347\251\272\351\227\264\344\270\215\350\266\263\357\274\214\346\227\240\346\263\225\345\256\211\350\243\205\346\233\264\346\226\260\343\200\202" };
-static const char* const lang_zh_CN_f676[] = { "\346\227\240\346\263\225\346\211\223\345\274\200\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271" };
-static const char* const lang_zh_CN_f677[] = { "\346\234\254\346\270\270\346\210\217" };
-static const char* const lang_zh_CN_f678[] = { "\346\234\254\346\270\270\346\210\217\346\234\211\350\207\252\345\267\261\347\232\204\345\200\274\343\200\202\346\214\211 X \346\210\226\347\202\271\346\214\211\342\200\234\346\270\270\346\210\217\342\200\235\357\274\232\344\275\277\347\224\250\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\345\200\274" };
-static const char* const lang_zh_CN_f679[] = { "\350\277\231\344\270\252\346\270\270\346\210\217\350\277\230\346\262\241\346\234\211\346\210\220\345\260\261" };
-static const char* const lang_zh_CN_f680[] = { "\350\277\231\346\230\257 RetroDS v%s\343\200\202" };
-static const char* const lang_zh_CN_f681[] = { "\350\277\231\346\230\257 v%s\343\200\202\345\217\257\344\273\245\346\237\245\346\211\276\346\226\260\347\211\210\346\234\254\357\274\214\347\204\266\345\220\216\344\270\213\350\275\275\345\271\266\345\256\211\350\243\205\343\200\202" };
-static const char* const lang_zh_CN_f682[] = { "\346\227\240\346\263\225\350\257\273\345\217\226\350\277\231\344\270\252\347\212\266\346\200\201" };
-static const char* const lang_zh_CN_f683[] = { "\350\277\231\344\270\252\347\212\266\346\200\201\346\230\257\347\224\250%s\344\277\235\345\255\230\347\232\204\357\274\232\345\217\257\350\203\275\346\227\240\346\263\225\344\275\277\347\224\250" };
-static const char* const lang_zh_CN_f684[] = { "\346\230\276\347\244\272\346\211\200\346\234\211\346\270\270\346\210\217\357\274\232\345\270\256\345\212\251 (SELECT) > \346\224\257\346\214\201\347\232\204\346\270\270\346\210\217\343\200\202" };
-static const char* const lang_zh_CN_f685[] = { "\344\273\212\345\244\251\357\274\214%s%s" };
-static const char* const lang_zh_CN_f686[] = { "\344\270\200\350\265\267\357\274\232%s" };
-static const char* const lang_zh_CN_f687[] = { "\344\270\212\346\214\211\351\224\256" };
-static const char* const lang_zh_CN_f688[] = { "\351\241\266\351\203\250\345\261\205\344\270\255" };
-static const char* const lang_zh_CN_f689[] = { "\345\267\246\344\270\212" };
-static const char* const lang_zh_CN_f690[] = { "\345\217\263\344\270\212" };
-static const char* const lang_zh_CN_f691[] = { "\344\270\212\345\261\217" };
-static const char* const lang_zh_CN_f692[] = { "\344\270\212\345\261\217\345\233\276\347\211\207" };
-static const char* const lang_zh_CN_f693[] = { "\350\277\236\345\217\221 SNES A / PSX \342\227\213" };
-static const char* const lang_zh_CN_f694[] = { "\350\277\236\345\217\221 SNES B / PSX \342\234\225" };
-static const char* const lang_zh_CN_f695[] = { "\350\277\236\345\217\221\351\200\237\345\272\246" };
-static const char* const lang_zh_CN_f696[] = { "\346\212\212\350\277\231\344\270\252 ROM \345\217\230\346\210\220\345\217\246\344\270\200\344\270\252\345\256\230\346\226\271\347\211\210\346\234\254\357\274\232%s" };
-static const char* const lang_zh_CN_f697[] = { "\350\276\223\345\205\245\345\220\215\347\247\260\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210\346\214\211 Escape \345\217\226\346\266\210\357\274\211\343\200\202" };
-static const char* const lang_zh_CN_f698[] = { "\346\222\244\351\224\200" };
-static const char* const lang_zh_CN_f699[] = { "\346\227\240\346\263\225\346\222\244\351\224\200" };
-static const char* const lang_zh_CN_f700[] = { "\346\222\244\351\224\200\350\257\273\345\217\226" };
-static const char* const lang_zh_CN_f701[] = { "\346\222\244\351\224\200\344\277\235\345\255\230" };
-static const char* const lang_zh_CN_f702[] = { "\350\277\231\344\270\252\346\270\270\346\210\217\347\232\204\347\211\210\346\234\254\346\234\252\347\237\245" };
-static const char* const lang_zh_CN_f703[] = { "\345\267\262\350\247\243\351\224\201" };
-static const char* const lang_zh_CN_f704[] = { "\350\247\243\351\224\201\350\256\260\345\275\225\345\267\262\345\217\221\351\200\201" };
-static const char* const lang_zh_CN_f705[] = { "\346\201\242\345\244\215\350\201\224\347\275\221\345\220\216\345\260\206\345\217\221\351\200\201\350\247\243\351\224\201\350\256\260\345\275\225" };
-static const char* const lang_zh_CN_f706[] = { "\345\267\262\345\217\226\346\266\210\345\233\272\345\256\232\357\274\232\345\277\253\346\215\267\346\240\217 5 \347\247\222\345\220\216\351\232\220\350\227\217\343\200\202" };
-static const char* const lang_zh_CN_f707[] = { "\344\270\215\345\217\227\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217\347\211\210\346\234\254" };
+static const char* const lang_zh_CN_f674[] = { "\344\273\226\344\273\254\344\270\272\350\277\231\344\270\252\346\270\270\346\210\217\345\201\232\347\232\204\346\210\220\345\260\261\351\233\206\351\234\200\350\246\201\345\217\246\344\270\200\344\270\252\347\211\210\346\234\254\347\232\204 ROM" };
+static const char* const lang_zh_CN_f675[] = { "\344\270\273\351\242\230\343\200\201\351\242\234\350\211\262\343\200\201\350\217\234\345\215\225\343\200\201\345\233\276\347\211\207" };
+static const char* const lang_zh_CN_f676[] = { "\345\255\230\345\202\250\347\251\272\351\227\264\344\270\215\350\266\263\357\274\214\346\227\240\346\263\225\345\256\211\350\243\205\346\233\264\346\226\260\343\200\202" };
+static const char* const lang_zh_CN_f677[] = { "\346\227\240\346\263\225\346\211\223\345\274\200\350\277\231\344\270\252\346\226\207\344\273\266\345\244\271" };
+static const char* const lang_zh_CN_f678[] = { "\346\234\254\346\270\270\346\210\217" };
+static const char* const lang_zh_CN_f679[] = { "\346\234\254\346\270\270\346\210\217\346\234\211\350\207\252\345\267\261\347\232\204\345\200\274\343\200\202\346\214\211 X \346\210\226\347\202\271\346\214\211\342\200\234\346\270\270\346\210\217\342\200\235\357\274\232\344\275\277\347\224\250\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\345\200\274" };
+static const char* const lang_zh_CN_f680[] = { "\350\277\231\344\270\252\346\270\270\346\210\217\350\277\230\346\262\241\346\234\211\346\210\220\345\260\261" };
+static const char* const lang_zh_CN_f681[] = { "\350\277\231\346\230\257 RetroDS v%s\343\200\202" };
+static const char* const lang_zh_CN_f682[] = { "\350\277\231\346\230\257 v%s\343\200\202\345\217\257\344\273\245\346\237\245\346\211\276\346\226\260\347\211\210\346\234\254\357\274\214\347\204\266\345\220\216\344\270\213\350\275\275\345\271\266\345\256\211\350\243\205\343\200\202" };
+static const char* const lang_zh_CN_f683[] = { "\346\227\240\346\263\225\350\257\273\345\217\226\350\277\231\344\270\252\347\212\266\346\200\201" };
+static const char* const lang_zh_CN_f684[] = { "\350\277\231\344\270\252\347\212\266\346\200\201\346\230\257\347\224\250%s\344\277\235\345\255\230\347\232\204\357\274\232\345\217\257\350\203\275\346\227\240\346\263\225\344\275\277\347\224\250" };
+static const char* const lang_zh_CN_f685[] = { "\346\230\276\347\244\272\346\211\200\346\234\211\346\270\270\346\210\217\357\274\232\345\270\256\345\212\251 (SELECT) > \346\224\257\346\214\201\347\232\204\346\270\270\346\210\217\343\200\202" };
+static const char* const lang_zh_CN_f686[] = { "\344\273\212\345\244\251\357\274\214%s%s" };
+static const char* const lang_zh_CN_f687[] = { "\344\270\200\350\265\267\357\274\232%s" };
+static const char* const lang_zh_CN_f688[] = { "\344\270\212\346\214\211\351\224\256" };
+static const char* const lang_zh_CN_f689[] = { "\351\241\266\351\203\250\345\261\205\344\270\255" };
+static const char* const lang_zh_CN_f690[] = { "\345\267\246\344\270\212" };
+static const char* const lang_zh_CN_f691[] = { "\345\217\263\344\270\212" };
+static const char* const lang_zh_CN_f692[] = { "\344\270\212\345\261\217" };
+static const char* const lang_zh_CN_f693[] = { "\344\270\212\345\261\217\345\233\276\347\211\207" };
+static const char* const lang_zh_CN_f694[] = { "\350\277\236\345\217\221 SNES A / PSX \342\227\213" };
+static const char* const lang_zh_CN_f695[] = { "\350\277\236\345\217\221 SNES B / PSX \342\234\225" };
+static const char* const lang_zh_CN_f696[] = { "\350\277\236\345\217\221\351\200\237\345\272\246" };
+static const char* const lang_zh_CN_f697[] = { "\346\212\212\350\277\231\344\270\252 ROM \345\217\230\346\210\220\345\217\246\344\270\200\344\270\252\345\256\230\346\226\271\347\211\210\346\234\254\357\274\232%s" };
+static const char* const lang_zh_CN_f698[] = { "\350\276\223\345\205\245\345\220\215\347\247\260\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210\346\214\211 Escape \345\217\226\346\266\210\357\274\211\343\200\202" };
+static const char* const lang_zh_CN_f699[] = { "\346\222\244\351\224\200" };
+static const char* const lang_zh_CN_f700[] = { "\346\227\240\346\263\225\346\222\244\351\224\200" };
+static const char* const lang_zh_CN_f701[] = { "\346\222\244\351\224\200\350\257\273\345\217\226" };
+static const char* const lang_zh_CN_f702[] = { "\346\222\244\351\224\200\344\277\235\345\255\230" };
+static const char* const lang_zh_CN_f703[] = { "\350\277\231\344\270\252\346\270\270\346\210\217\347\232\204\347\211\210\346\234\254\346\234\252\347\237\245" };
+static const char* const lang_zh_CN_f704[] = { "\345\267\262\350\247\243\351\224\201" };
+static const char* const lang_zh_CN_f705[] = { "\350\247\243\351\224\201\350\256\260\345\275\225\345\267\262\345\217\221\351\200\201" };
+static const char* const lang_zh_CN_f706[] = { "\346\201\242\345\244\215\350\201\224\347\275\221\345\220\216\345\260\206\345\217\221\351\200\201\350\247\243\351\224\201\350\256\260\345\275\225" };
+static const char* const lang_zh_CN_f707[] = { "\345\267\262\345\217\226\346\266\210\345\233\272\345\256\232\357\274\232\345\277\253\346\215\267\346\240\217 5 \347\247\222\345\220\216\351\232\220\350\227\217\343\200\202" };
 static const char* const lang_zh_CN_f708[] = { "\346\234\252\346\265\213\350\257\225\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
 static const char* const lang_zh_CN_f709[] = { "\344\270\212" };
 static const char* const lang_zh_CN_f710[] = { "\346\234\200\345\244\232\345\217\257\345\220\214\346\227\266\345\274\200\345\220\257 %d \344\270\252\350\241\245\344\270\201" };
@@ -12058,93 +12058,93 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Inside the second screen's panels.", lang_zh_CN_f287, 1 },
 	{ "Installed", lang_zh_CN_f288, 1 },
 	{ "Installing", lang_zh_CN_f289, 1 },
-	{ "Its achievements need another version of the ROM", lang_zh_CN_f290, 1 },
-	{ "Jan", lang_zh_CN_f291, 1 },
-	{ "Jul", lang_zh_CN_f292, 1 },
-	{ "Jun", lang_zh_CN_f293, 1 },
-	{ "Keep saves next to the games", lang_zh_CN_f294, 1 },
-	{ "Kept as it was in %d s if nothing is pressed", lang_zh_CN_f295, 1 },
-	{ "Kept for every game", lang_zh_CN_f296, 1 },
-	{ "Key forgotten.", lang_zh_CN_f297, 1 },
-	{ "Key saved.", lang_zh_CN_f298, 1 },
-	{ "Known %s patch, tested: %s", lang_zh_CN_f299, 1 },
-	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_zh_CN_f300, 1 },
-	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_zh_CN_f301, 1 },
-	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_zh_CN_f302, 1 },
-	{ "Known romhack: %s, untested", lang_zh_CN_f303, 1 },
-	{ "L1 button", lang_zh_CN_f304, 1 },
-	{ "L2 button", lang_zh_CN_f305, 1 },
-	{ "Language", lang_zh_CN_f306, 1 },
-	{ "Language, folders, updates", lang_zh_CN_f307, 1 },
-	{ "Language, updates, save states", lang_zh_CN_f308, 1 },
-	{ "Large", lang_zh_CN_f309, 1 },
-	{ "Larger", lang_zh_CN_f310, 1 },
-	{ "Last checked %s.", lang_zh_CN_f311, 1 },
-	{ "Later", lang_zh_CN_f312, 1 },
-	{ "Layout", lang_zh_CN_f313, 1 },
-	{ "Left", lang_zh_CN_f314, 1 },
-	{ "Left button", lang_zh_CN_f315, 1 },
-	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_zh_CN_f316, 1 },
-	{ "Left stick as D-pad", lang_zh_CN_f317, 1 },
-	{ "Left stick: left", lang_zh_CN_f318, 1 },
-	{ "Left stick: up", lang_zh_CN_f319, 1 },
-	{ "Let the system decide", lang_zh_CN_f320, 1 },
-	{ "Light", lang_zh_CN_f321, 1 },
-	{ "Light/dark mode", lang_zh_CN_f322, 1 },
-	{ "List only second-screen games", lang_zh_CN_f323, 1 },
-	{ "Load", lang_zh_CN_f324, 1 },
-	{ "Load Slot %d", lang_zh_CN_f325, 1 },
-	{ "Load Slot %d?", lang_zh_CN_f326, 1 },
-	{ "Load failed", lang_zh_CN_f327, 1 },
-	{ "Load failed.", lang_zh_CN_f328, 1 },
-	{ "Load state", lang_zh_CN_f329, 1 },
-	{ "Load state %d", lang_zh_CN_f330, 1 },
-	{ "Loading games...", lang_zh_CN_f331, 1 },
-	{ "Loading logo...", lang_zh_CN_f332, 1 },
-	{ "Loading the achievements...", lang_zh_CN_f333, 1 },
-	{ "Logos", lang_zh_CN_f334, 1 },
-	{ "Look", lang_zh_CN_f335, 1 },
-	{ "Looking for its art...", lang_zh_CN_f336, 1 },
-	{ "Looking for the game on SteamGridDB...", lang_zh_CN_f337, 1 },
-	{ "Looking on SteamGridDB...", lang_zh_CN_f338, 1 },
-	{ "Made for another version of the game: it can't be switched on for this ROM", lang_zh_CN_f339, 1 },
-	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_zh_CN_f340, 1 },
-	{ "Map buttons", lang_zh_CN_f341, 1 },
-	{ "Mar", lang_zh_CN_f342, 1 },
-	{ "Match display rate", lang_zh_CN_f343, 1 },
-	{ "Max: full speed, a warmer device and a shorter battery.", lang_zh_CN_f344, 1 },
-	{ "May", lang_zh_CN_f345, 1 },
-	{ "Medium", lang_zh_CN_f346, 1 },
-	{ "Medium (15 a second)", lang_zh_CN_f347, 1 },
-	{ "Menu hint", lang_zh_CN_f348, 1 },
-	{ "Modified ROM: the second screen may not work", lang_zh_CN_f349, 1 },
-	{ "Move", lang_zh_CN_f350, 1 },
-	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_zh_CN_f351, 1 },
-	{ "Name", lang_zh_CN_f352, 1 },
-	{ "New", lang_zh_CN_f353, 1 },
-	{ "No RetroArch states here", lang_zh_CN_f354, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_zh_CN_f355, 1 },
-	{ "No answer from SteamGridDB: is the device online?", lang_zh_CN_f356, 1 },
-	{ "No art", lang_zh_CN_f357, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_zh_CN_f358, 1 },
-	{ "No clip to save yet", lang_zh_CN_f359, 1 },
-	{ "No controller found", lang_zh_CN_f360, 1 },
-	{ "No folder chosen.", lang_zh_CN_f361, 1 },
-	{ "No folders in this one", lang_zh_CN_f362, 1 },
-	{ "No game has settings of its own.", lang_zh_CN_f363, 1 },
-	{ "No games found", lang_zh_CN_f364, 1 },
-	{ "No heroes for this game on SteamGridDB.", lang_zh_CN_f365, 1 },
-	{ "No logos for this game on SteamGridDB.", lang_zh_CN_f366, 1 },
-	{ "No patches here yet", lang_zh_CN_f367, 1 },
-	{ "No quick state saved yet.", lang_zh_CN_f368, 1 },
-	{ "No save state yet", lang_zh_CN_f369, 1 },
-	{ "No supported games found", lang_zh_CN_f370, 1 },
-	{ "None", lang_zh_CN_f371, 1 },
-	{ "Not in the folder anymore: it's left out", lang_zh_CN_f372, 1 },
-	{ "Not matched on SteamGridDB yet", lang_zh_CN_f373, 1 },
-	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_zh_CN_f374, 1 },
-	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_zh_CN_f375, 1 },
-	{ "Not set", lang_zh_CN_f376, 1 },
+	{ "Jan", lang_zh_CN_f290, 1 },
+	{ "Jul", lang_zh_CN_f291, 1 },
+	{ "Jun", lang_zh_CN_f292, 1 },
+	{ "Keep saves next to the games", lang_zh_CN_f293, 1 },
+	{ "Kept as it was in %d s if nothing is pressed", lang_zh_CN_f294, 1 },
+	{ "Kept for every game", lang_zh_CN_f295, 1 },
+	{ "Key forgotten.", lang_zh_CN_f296, 1 },
+	{ "Key saved.", lang_zh_CN_f297, 1 },
+	{ "Known %s patch, tested: %s", lang_zh_CN_f298, 1 },
+	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_zh_CN_f299, 1 },
+	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_zh_CN_f300, 1 },
+	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_zh_CN_f301, 1 },
+	{ "Known romhack: %s, untested", lang_zh_CN_f302, 1 },
+	{ "L1 button", lang_zh_CN_f303, 1 },
+	{ "L2 button", lang_zh_CN_f304, 1 },
+	{ "Language", lang_zh_CN_f305, 1 },
+	{ "Language, folders, updates", lang_zh_CN_f306, 1 },
+	{ "Language, updates, save states", lang_zh_CN_f307, 1 },
+	{ "Large", lang_zh_CN_f308, 1 },
+	{ "Larger", lang_zh_CN_f309, 1 },
+	{ "Last checked %s.", lang_zh_CN_f310, 1 },
+	{ "Later", lang_zh_CN_f311, 1 },
+	{ "Layout", lang_zh_CN_f312, 1 },
+	{ "Left", lang_zh_CN_f313, 1 },
+	{ "Left button", lang_zh_CN_f314, 1 },
+	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_zh_CN_f315, 1 },
+	{ "Left stick as D-pad", lang_zh_CN_f316, 1 },
+	{ "Left stick: left", lang_zh_CN_f317, 1 },
+	{ "Left stick: up", lang_zh_CN_f318, 1 },
+	{ "Let the system decide", lang_zh_CN_f319, 1 },
+	{ "Light", lang_zh_CN_f320, 1 },
+	{ "Light/dark mode", lang_zh_CN_f321, 1 },
+	{ "List only second-screen games", lang_zh_CN_f322, 1 },
+	{ "Load", lang_zh_CN_f323, 1 },
+	{ "Load Slot %d", lang_zh_CN_f324, 1 },
+	{ "Load Slot %d?", lang_zh_CN_f325, 1 },
+	{ "Load failed", lang_zh_CN_f326, 1 },
+	{ "Load failed.", lang_zh_CN_f327, 1 },
+	{ "Load state", lang_zh_CN_f328, 1 },
+	{ "Load state %d", lang_zh_CN_f329, 1 },
+	{ "Loading games...", lang_zh_CN_f330, 1 },
+	{ "Loading logo...", lang_zh_CN_f331, 1 },
+	{ "Loading the achievements...", lang_zh_CN_f332, 1 },
+	{ "Logos", lang_zh_CN_f333, 1 },
+	{ "Look", lang_zh_CN_f334, 1 },
+	{ "Looking for its art...", lang_zh_CN_f335, 1 },
+	{ "Looking for the game on SteamGridDB...", lang_zh_CN_f336, 1 },
+	{ "Looking on SteamGridDB...", lang_zh_CN_f337, 1 },
+	{ "Made for another version of the game: it can't be switched on for this ROM", lang_zh_CN_f338, 1 },
+	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_zh_CN_f339, 1 },
+	{ "Map buttons", lang_zh_CN_f340, 1 },
+	{ "Mar", lang_zh_CN_f341, 1 },
+	{ "Match display rate", lang_zh_CN_f342, 1 },
+	{ "Max: full speed, a warmer device and a shorter battery.", lang_zh_CN_f343, 1 },
+	{ "May", lang_zh_CN_f344, 1 },
+	{ "Medium", lang_zh_CN_f345, 1 },
+	{ "Medium (15 a second)", lang_zh_CN_f346, 1 },
+	{ "Menu hint", lang_zh_CN_f347, 1 },
+	{ "Modified ROM: the second screen may not work", lang_zh_CN_f348, 1 },
+	{ "Move", lang_zh_CN_f349, 1 },
+	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_zh_CN_f350, 1 },
+	{ "Name", lang_zh_CN_f351, 1 },
+	{ "New", lang_zh_CN_f352, 1 },
+	{ "No RetroArch states here", lang_zh_CN_f353, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_zh_CN_f354, 1 },
+	{ "No answer from SteamGridDB: is the device online?", lang_zh_CN_f355, 1 },
+	{ "No art", lang_zh_CN_f356, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_zh_CN_f357, 1 },
+	{ "No clip to save yet", lang_zh_CN_f358, 1 },
+	{ "No controller found", lang_zh_CN_f359, 1 },
+	{ "No folder chosen.", lang_zh_CN_f360, 1 },
+	{ "No folders in this one", lang_zh_CN_f361, 1 },
+	{ "No game has settings of its own.", lang_zh_CN_f362, 1 },
+	{ "No games found", lang_zh_CN_f363, 1 },
+	{ "No heroes for this game on SteamGridDB.", lang_zh_CN_f364, 1 },
+	{ "No logos for this game on SteamGridDB.", lang_zh_CN_f365, 1 },
+	{ "No patches here yet", lang_zh_CN_f366, 1 },
+	{ "No quick state saved yet.", lang_zh_CN_f367, 1 },
+	{ "No save state yet", lang_zh_CN_f368, 1 },
+	{ "No supported games found", lang_zh_CN_f369, 1 },
+	{ "None", lang_zh_CN_f370, 1 },
+	{ "Not in the folder anymore: it's left out", lang_zh_CN_f371, 1 },
+	{ "Not matched on SteamGridDB yet", lang_zh_CN_f372, 1 },
+	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_zh_CN_f373, 1 },
+	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_zh_CN_f374, 1 },
+	{ "Not set", lang_zh_CN_f375, 1 },
+	{ "Not supported by RetroAchievements", lang_zh_CN_f376, 1 },
 	{ "Nothing", lang_zh_CN_f377, 1 },
 	{ "Nothing found by that name.", lang_zh_CN_f378, 1 },
 	{ "Nothing mapped", lang_zh_CN_f379, 1 },
@@ -12442,40 +12442,40 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "The shader is off", lang_zh_CN_f671, 1 },
 	{ "The state saved over is back", lang_zh_CN_f672, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_zh_CN_f673, 1 },
-	{ "Theme, color, menus, art", lang_zh_CN_f674, 1 },
-	{ "There isn't enough storage free to install the update.", lang_zh_CN_f675, 1 },
-	{ "This folder can't be opened", lang_zh_CN_f676, 1 },
-	{ "This game", lang_zh_CN_f677, 1 },
-	{ "This game has its own value. X or tap Game: use the all-games value", lang_zh_CN_f678, 1 },
-	{ "This game has no achievements yet", lang_zh_CN_f679, 1 },
-	{ "This is RetroDS v%s.", lang_zh_CN_f680, 1 },
-	{ "This is v%s. Look for a new version, and download and install it.", lang_zh_CN_f681, 1 },
-	{ "This state can't be read", lang_zh_CN_f682, 1 },
-	{ "This state was saved %s: it may not work", lang_zh_CN_f683, 1 },
-	{ "To list every game: Help (SELECT) > Supported Games.", lang_zh_CN_f684, 1 },
-	{ "Today, %s%s", lang_zh_CN_f685, 1 },
-	{ "Together: %s", lang_zh_CN_f686, 1 },
-	{ "Top button", lang_zh_CN_f687, 1 },
-	{ "Top center", lang_zh_CN_f688, 1 },
-	{ "Top left", lang_zh_CN_f689, 1 },
-	{ "Top right", lang_zh_CN_f690, 1 },
-	{ "Top screen", lang_zh_CN_f691, 1 },
-	{ "Top screen art", lang_zh_CN_f692, 1 },
-	{ "Turbo SNES A / PSX \342\227\213", lang_zh_CN_f693, 1 },
-	{ "Turbo SNES B / PSX \342\234\225", lang_zh_CN_f694, 1 },
-	{ "Turbo speed", lang_zh_CN_f695, 1 },
-	{ "Turns this ROM into another official release: %s", lang_zh_CN_f696, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_zh_CN_f697, 1 },
-	{ "Undo", lang_zh_CN_f698, 1 },
-	{ "Undo failed", lang_zh_CN_f699, 1 },
-	{ "Undo load", lang_zh_CN_f700, 1 },
-	{ "Undo save", lang_zh_CN_f701, 1 },
-	{ "Unknown version of this game", lang_zh_CN_f702, 1 },
-	{ "Unlocked", lang_zh_CN_f703, 1 },
-	{ "Unlocks sent", lang_zh_CN_f704, 1 },
-	{ "Unlocks will be sent when the connection is back", lang_zh_CN_f705, 1 },
-	{ "Unpinned: the bar hides after 5 seconds.", lang_zh_CN_f706, 1 },
-	{ "Unsupported version of this game", lang_zh_CN_f707, 1 },
+	{ "Their set for this game needs another version of the ROM", lang_zh_CN_f674, 1 },
+	{ "Theme, color, menus, art", lang_zh_CN_f675, 1 },
+	{ "There isn't enough storage free to install the update.", lang_zh_CN_f676, 1 },
+	{ "This folder can't be opened", lang_zh_CN_f677, 1 },
+	{ "This game", lang_zh_CN_f678, 1 },
+	{ "This game has its own value. X or tap Game: use the all-games value", lang_zh_CN_f679, 1 },
+	{ "This game has no achievements yet", lang_zh_CN_f680, 1 },
+	{ "This is RetroDS v%s.", lang_zh_CN_f681, 1 },
+	{ "This is v%s. Look for a new version, and download and install it.", lang_zh_CN_f682, 1 },
+	{ "This state can't be read", lang_zh_CN_f683, 1 },
+	{ "This state was saved %s: it may not work", lang_zh_CN_f684, 1 },
+	{ "To list every game: Help (SELECT) > Supported Games.", lang_zh_CN_f685, 1 },
+	{ "Today, %s%s", lang_zh_CN_f686, 1 },
+	{ "Together: %s", lang_zh_CN_f687, 1 },
+	{ "Top button", lang_zh_CN_f688, 1 },
+	{ "Top center", lang_zh_CN_f689, 1 },
+	{ "Top left", lang_zh_CN_f690, 1 },
+	{ "Top right", lang_zh_CN_f691, 1 },
+	{ "Top screen", lang_zh_CN_f692, 1 },
+	{ "Top screen art", lang_zh_CN_f693, 1 },
+	{ "Turbo SNES A / PSX \342\227\213", lang_zh_CN_f694, 1 },
+	{ "Turbo SNES B / PSX \342\234\225", lang_zh_CN_f695, 1 },
+	{ "Turbo speed", lang_zh_CN_f696, 1 },
+	{ "Turns this ROM into another official release: %s", lang_zh_CN_f697, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_zh_CN_f698, 1 },
+	{ "Undo", lang_zh_CN_f699, 1 },
+	{ "Undo failed", lang_zh_CN_f700, 1 },
+	{ "Undo load", lang_zh_CN_f701, 1 },
+	{ "Undo save", lang_zh_CN_f702, 1 },
+	{ "Unknown version of this game", lang_zh_CN_f703, 1 },
+	{ "Unlocked", lang_zh_CN_f704, 1 },
+	{ "Unlocks sent", lang_zh_CN_f705, 1 },
+	{ "Unlocks will be sent when the connection is back", lang_zh_CN_f706, 1 },
+	{ "Unpinned: the bar hides after 5 seconds.", lang_zh_CN_f707, 1 },
 	{ "Untested: the second screen may not work with it", lang_zh_CN_f708, 1 },
 	{ "Up", lang_zh_CN_f709, 1 },
 	{ "Up to %d patches can be on at once", lang_zh_CN_f710, 1 },
@@ -12843,93 +12843,93 @@ static const char* const lang_zh_TW_f286[] = { "\351\202\212\346\241\206\345\205
 static const char* const lang_zh_TW_f287[] = { "\345\211\257\345\261\217\351\235\242\346\235\277\347\232\204\345\205\247\351\203\250\343\200\202" };
 static const char* const lang_zh_TW_f288[] = { "\345\267\262\345\256\211\350\243\235" };
 static const char* const lang_zh_TW_f289[] = { "\346\255\243\345\234\250\345\256\211\350\243\235" };
-static const char* const lang_zh_TW_f290[] = { "\345\256\203\347\232\204\346\210\220\345\260\261\351\234\200\350\246\201\345\217\246\344\270\200\345\200\213\347\211\210\346\234\254\347\232\204 ROM" };
-static const char* const lang_zh_TW_f291[] = { "1\346\234\210" };
-static const char* const lang_zh_TW_f292[] = { "7\346\234\210" };
-static const char* const lang_zh_TW_f293[] = { "6\346\234\210" };
-static const char* const lang_zh_TW_f294[] = { "\345\255\230\346\252\224\346\224\276\345\234\250\351\201\212\346\210\262\346\227\201\351\202\212" };
-static const char* const lang_zh_TW_f295[] = { "%d \347\247\222\345\205\247\346\262\222\346\234\211\346\214\211\351\215\265\345\260\261\344\277\235\346\214\201\345\216\237\346\250\243" };
-static const char* const lang_zh_TW_f296[] = { "\345\260\215\346\211\200\346\234\211\351\201\212\346\210\262\351\203\275\346\234\211\346\225\210" };
-static const char* const lang_zh_TW_f297[] = { "\345\267\262\345\210\252\351\231\244\351\207\221\351\221\260\343\200\202" };
-static const char* const lang_zh_TW_f298[] = { "\345\267\262\345\204\262\345\255\230\351\207\221\351\221\260\343\200\202" };
-static const char* const lang_zh_TW_f299[] = { "\345\267\262\347\237\245 %s \350\243\234\344\270\201\357\274\214\345\267\262\346\270\254\350\251\246\357\274\232%s" };
-static const char* const lang_zh_TW_f300[] = { "\345\267\262\347\237\245 %s \350\243\234\344\270\201\357\274\214\346\234\252\346\270\254\350\251\246\357\274\232%s\343\200\202\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
-static const char* const lang_zh_TW_f301[] = { "\345\267\262\347\237\245 %s \350\243\234\344\270\201\357\274\232%s\357\274\214\347\202\272 %s \350\243\275\344\275\234\343\200\202\351\200\231\345\200\213 ROM \346\230\257\345\217\246\344\270\200\345\200\213\347\211\210\346\234\254\357\274\232\345\217\257\350\203\275\346\212\212\351\201\212\346\210\262\345\274\204\345\243\236" };
-static const char* const lang_zh_TW_f302[] = { "\345\267\262\347\237\245 %s \350\243\234\344\270\201\357\274\232%s\357\274\214\347\202\272 %s \350\243\275\344\275\234\357\274\232\344\270\215\350\203\275\347\265\246\351\200\231\345\200\213 ROM \351\226\213\345\225\237" };
-static const char* const lang_zh_TW_f303[] = { "\345\267\262\347\237\245\346\224\271\347\211\210\357\274\232%s\357\274\214\346\234\252\346\270\254\350\251\246" };
-static const char* const lang_zh_TW_f304[] = { "L1 \351\215\265" };
-static const char* const lang_zh_TW_f305[] = { "L2 \351\215\265" };
-static const char* const lang_zh_TW_f306[] = { "\350\252\236\350\250\200" };
-static const char* const lang_zh_TW_f307[] = { "\350\252\236\350\250\200\343\200\201\350\263\207\346\226\231\345\244\276\343\200\201\346\233\264\346\226\260" };
-static const char* const lang_zh_TW_f308[] = { "\350\252\236\350\250\200\343\200\201\346\233\264\346\226\260\343\200\201\347\213\200\346\205\213" };
-static const char* const lang_zh_TW_f309[] = { "\345\244\247" };
-static const char* const lang_zh_TW_f310[] = { "\346\233\264\345\244\247" };
-static const char* const lang_zh_TW_f311[] = { "\344\270\212\346\254\241\346\252\242\346\237\245\357\274\232%s\343\200\202" };
-static const char* const lang_zh_TW_f312[] = { "\347\250\215\345\276\214" };
-static const char* const lang_zh_TW_f313[] = { "\347\211\210\351\235\242" };
-static const char* const lang_zh_TW_f314[] = { "\345\267\246" };
-static const char* const lang_zh_TW_f315[] = { "\345\267\246\346\214\211\351\215\265" };
-static const char* const lang_zh_TW_f316[] = { "\347\217\276\345\234\250\347\232\204\344\275\215\347\275\256\346\234\203\350\242\253\350\267\263\351\201\216\357\274\232\345\256\203\346\230\257\347\265\246\346\234\252\346\224\271\345\213\225\347\232\204 ROM \345\201\232\347\232\204\357\274\214\345\277\205\351\240\210\346\216\222\347\254\254\344\270\200\357\274\210\351\200\231\347\250\256\350\243\234\344\270\201\345\217\252\350\203\275\351\226\213\344\270\200\345\200\213\357\274\211\343\200\202\346\214\211 X \345\276\200\344\270\212\347\247\273" };
-static const char* const lang_zh_TW_f317[] = { "\345\267\246\346\220\226\346\241\277\347\225\266\345\215\201\345\255\227\351\215\265" };
-static const char* const lang_zh_TW_f318[] = { "\345\267\246\346\220\226\346\241\277\357\274\232\345\267\246" };
-static const char* const lang_zh_TW_f319[] = { "\345\267\246\346\220\226\346\241\277\357\274\232\344\270\212" };
-static const char* const lang_zh_TW_f320[] = { "\347\224\261\347\263\273\347\265\261\346\261\272\345\256\232" };
-static const char* const lang_zh_TW_f321[] = { "\346\267\272\350\211\262" };
-static const char* const lang_zh_TW_f322[] = { "\346\267\272\350\211\262/\346\267\261\350\211\262\346\250\241\345\274\217" };
-static const char* const lang_zh_TW_f323[] = { "\345\217\252\351\241\257\347\244\272\346\234\211\345\211\257\345\261\217\347\232\204\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f324[] = { "\350\256\200\345\217\226" };
-static const char* const lang_zh_TW_f325[] = { "\350\256\200\345\217\226\345\255\230\346\252\224\346\254\204\344\275\215 %d" };
-static const char* const lang_zh_TW_f326[] = { "\350\256\200\345\217\226\345\255\230\346\252\224\346\254\204\344\275\215 %d\357\274\237" };
-static const char* const lang_zh_TW_f327[] = { "\350\256\200\345\217\226\345\244\261\346\225\227" };
-static const char* const lang_zh_TW_f328[] = { "\350\256\200\345\217\226\345\244\261\346\225\227\343\200\202" };
-static const char* const lang_zh_TW_f329[] = { "\350\256\200\345\217\226\347\213\200\346\205\213" };
-static const char* const lang_zh_TW_f330[] = { "\350\256\200\345\217\226\347\213\200\346\205\213 %d" };
-static const char* const lang_zh_TW_f331[] = { "\346\255\243\345\234\250\350\274\211\345\205\245\351\201\212\346\210\262\342\200\246" };
-static const char* const lang_zh_TW_f332[] = { "\346\255\243\345\234\250\350\274\211\345\205\245\346\250\231\350\252\214..." };
-static const char* const lang_zh_TW_f333[] = { "\346\255\243\345\234\250\350\274\211\345\205\245\346\210\220\345\260\261\342\200\246" };
-static const char* const lang_zh_TW_f334[] = { "\346\250\231\350\252\214" };
-static const char* const lang_zh_TW_f335[] = { "\345\244\226\350\247\200" };
-static const char* const lang_zh_TW_f336[] = { "\346\255\243\345\234\250\345\260\213\346\211\276\345\234\226\347\211\207..." };
-static const char* const lang_zh_TW_f337[] = { "\346\255\243\345\234\250 SteamGridDB \344\270\212\345\260\213\346\211\276\351\201\212\346\210\262..." };
-static const char* const lang_zh_TW_f338[] = { "\346\255\243\345\234\250 SteamGridDB \344\270\212\345\260\213\346\211\276..." };
-static const char* const lang_zh_TW_f339[] = { "\347\202\272\345\217\246\344\270\200\345\200\213\347\211\210\346\234\254\347\232\204\351\201\212\346\210\262\350\243\275\344\275\234\357\274\232\344\270\215\350\203\275\347\265\246\351\200\231\345\200\213 ROM \351\226\213\345\225\237" };
-static const char* const lang_zh_TW_f340[] = { "\350\256\223 RetroDS \346\210\220\347\202\272 ES-DE \344\270\255 Game Boy Advance \351\201\212\346\210\262\347\232\204\346\250\241\346\223\254\345\231\250\343\200\202\351\201\207\345\210\260\345\256\203\344\270\215\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262\357\274\214\345\234\250 ES-DE \350\243\241\345\217\246\351\201\270\344\270\200\345\200\213\357\274\210\351\201\212\346\210\262\345\276\214\350\250\255\350\263\207\346\226\231 > \346\233\277\344\273\243\346\250\241\346\223\254\345\231\250\357\274\211\343\200\202" };
-static const char* const lang_zh_TW_f341[] = { "\346\214\211\351\215\265\345\260\215\346\230\240" };
-static const char* const lang_zh_TW_f342[] = { "3\346\234\210" };
-static const char* const lang_zh_TW_f343[] = { "\345\214\271\351\205\215\350\236\242\345\271\225\351\207\215\346\226\260\346\225\264\347\220\206\347\216\207" };
-static const char* const lang_zh_TW_f344[] = { "\346\234\200\351\253\230\357\274\232\345\205\250\351\200\237\357\274\214\346\251\237\345\231\250\346\233\264\347\206\261\343\200\201\346\233\264\350\262\273\351\233\273\343\200\202" };
-static const char* const lang_zh_TW_f345[] = { "5\346\234\210" };
-static const char* const lang_zh_TW_f346[] = { "\344\270\255" };
-static const char* const lang_zh_TW_f347[] = { "\344\270\255\357\274\210\346\257\217\347\247\222 15 \346\254\241\357\274\211" };
-static const char* const lang_zh_TW_f348[] = { "\351\201\270\345\226\256\346\217\220\347\244\272" };
-static const char* const lang_zh_TW_f349[] = { "\344\277\256\346\224\271\351\201\216\347\232\204 ROM\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
-static const char* const lang_zh_TW_f350[] = { "\347\247\273\345\213\225" };
-static const char* const lang_zh_TW_f351[] = { "\347\247\273\345\213\225\357\274\232\344\270\212/\344\270\213\346\210\226\351\273\236\345\256\203\350\246\201\345\216\273\347\232\204\344\275\215\347\275\256\357\274\214\347\204\266\345\276\214\346\214\211 A\357\274\210\346\210\226\345\206\215\351\273\236\344\270\200\346\254\241\357\274\211\343\200\202\345\210\227\350\241\250\350\243\241\351\235\240\344\270\213\347\232\204\350\243\234\344\270\201\345\276\214\346\207\211\347\224\250" };
-static const char* const lang_zh_TW_f352[] = { "\345\220\215\347\250\261" };
-static const char* const lang_zh_TW_f353[] = { "\346\226\260\345\242\236" };
-static const char* const lang_zh_TW_f354[] = { "\351\200\231\350\243\241\346\262\222\346\234\211 RetroArch \345\215\263\346\231\202\345\255\230\346\252\224" };
-static const char* const lang_zh_TW_f355[] = { "\351\200\231\345\200\213 ROM \346\262\222\346\234\211\346\210\220\345\260\261\357\274\210MD5 %s\357\274\211" };
-static const char* const lang_zh_TW_f356[] = { "SteamGridDB \346\262\222\346\234\211\345\233\236\346\207\211\357\274\232\350\243\235\347\275\256\351\200\243\344\270\212\347\266\262\350\267\257\344\272\206\345\227\216\357\274\237" };
-static const char* const lang_zh_TW_f357[] = { "\347\204\241\345\234\226\347\211\207" };
-static const char* const lang_zh_TW_f358[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\351\207\221\346\211\213\346\214\207\357\274\210\350\246\213 wiki \347\232\204\351\207\221\346\211\213\346\214\207\351\240\201\357\274\211" };
-static const char* const lang_zh_TW_f359[] = { "\351\202\204\346\262\222\346\234\211\345\217\257\345\204\262\345\255\230\347\232\204\347\211\207\346\256\265" };
-static const char* const lang_zh_TW_f360[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\346\216\247\345\210\266\345\231\250" };
-static const char* const lang_zh_TW_f361[] = { "\346\262\222\346\234\211\351\201\270\346\223\207\350\263\207\346\226\231\345\244\276\343\200\202" };
-static const char* const lang_zh_TW_f362[] = { "\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276\350\243\241\346\262\222\346\234\211\345\255\220\350\263\207\346\226\231\345\244\276" };
-static const char* const lang_zh_TW_f363[] = { "\346\262\222\346\234\211\351\201\212\346\210\262\345\204\262\345\255\230\350\207\252\345\267\261\347\232\204\350\250\255\345\256\232\343\200\202" };
-static const char* const lang_zh_TW_f364[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f365[] = { "SteamGridDB \344\270\212\346\262\222\346\234\211\351\200\231\345\200\213\351\201\212\346\210\262\347\232\204\346\251\253\345\271\205\345\234\226\343\200\202" };
-static const char* const lang_zh_TW_f366[] = { "SteamGridDB \344\270\212\346\262\222\346\234\211\351\200\231\345\200\213\351\201\212\346\210\262\347\232\204\346\250\231\350\252\214\343\200\202" };
-static const char* const lang_zh_TW_f367[] = { "\351\200\231\350\243\241\351\202\204\346\262\222\346\234\211\350\243\234\344\270\201" };
-static const char* const lang_zh_TW_f368[] = { "\351\202\204\346\262\222\346\234\211\345\277\253\351\200\237\345\255\230\346\252\224\343\200\202" };
-static const char* const lang_zh_TW_f369[] = { "\351\202\204\346\262\222\346\234\211\345\215\263\346\231\202\345\255\230\346\252\224" };
-static const char* const lang_zh_TW_f370[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f371[] = { "\347\204\241" };
-static const char* const lang_zh_TW_f372[] = { "\345\267\262\344\270\215\345\234\250\350\263\207\346\226\231\345\244\276\350\243\241\357\274\232\346\234\203\350\242\253\350\267\263\351\201\216" };
-static const char* const lang_zh_TW_f373[] = { "\345\260\232\346\234\252\345\234\250 SteamGridDB \344\270\212\351\205\215\345\260\215" };
-static const char* const lang_zh_TW_f374[] = { "\346\234\252\345\234\250 SteamGridDB \344\270\212\351\205\215\345\260\215\357\274\232\345\234\250\343\200\214\346\220\234\345\260\213\343\200\215\345\210\206\351\240\201\344\270\255\345\260\213\346\211\276\351\201\212\346\210\262\343\200\202" };
-static const char* const lang_zh_TW_f375[] = { "\346\234\252\347\271\274\347\272\214\357\274\232RetroArch \347\224\250\345\217\246\344\270\200\345\200\213 SNES \346\240\270\345\277\203\345\204\262\345\255\230\344\272\206\351\200\231\345\200\213\347\213\200\346\205\213\343\200\202\350\246\201\345\205\261\347\224\250\347\213\200\346\205\213\357\274\214\350\253\213\346\212\212 RetroArch \347\232\204 SNES \346\240\270\345\277\203\350\250\255\347\202\272 bsnes\343\200\202" };
-static const char* const lang_zh_TW_f376[] = { "\346\234\252\350\250\255\345\256\232" };
+static const char* const lang_zh_TW_f290[] = { "1\346\234\210" };
+static const char* const lang_zh_TW_f291[] = { "7\346\234\210" };
+static const char* const lang_zh_TW_f292[] = { "6\346\234\210" };
+static const char* const lang_zh_TW_f293[] = { "\345\255\230\346\252\224\346\224\276\345\234\250\351\201\212\346\210\262\346\227\201\351\202\212" };
+static const char* const lang_zh_TW_f294[] = { "%d \347\247\222\345\205\247\346\262\222\346\234\211\346\214\211\351\215\265\345\260\261\344\277\235\346\214\201\345\216\237\346\250\243" };
+static const char* const lang_zh_TW_f295[] = { "\345\260\215\346\211\200\346\234\211\351\201\212\346\210\262\351\203\275\346\234\211\346\225\210" };
+static const char* const lang_zh_TW_f296[] = { "\345\267\262\345\210\252\351\231\244\351\207\221\351\221\260\343\200\202" };
+static const char* const lang_zh_TW_f297[] = { "\345\267\262\345\204\262\345\255\230\351\207\221\351\221\260\343\200\202" };
+static const char* const lang_zh_TW_f298[] = { "\345\267\262\347\237\245 %s \350\243\234\344\270\201\357\274\214\345\267\262\346\270\254\350\251\246\357\274\232%s" };
+static const char* const lang_zh_TW_f299[] = { "\345\267\262\347\237\245 %s \350\243\234\344\270\201\357\274\214\346\234\252\346\270\254\350\251\246\357\274\232%s\343\200\202\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
+static const char* const lang_zh_TW_f300[] = { "\345\267\262\347\237\245 %s \350\243\234\344\270\201\357\274\232%s\357\274\214\347\202\272 %s \350\243\275\344\275\234\343\200\202\351\200\231\345\200\213 ROM \346\230\257\345\217\246\344\270\200\345\200\213\347\211\210\346\234\254\357\274\232\345\217\257\350\203\275\346\212\212\351\201\212\346\210\262\345\274\204\345\243\236" };
+static const char* const lang_zh_TW_f301[] = { "\345\267\262\347\237\245 %s \350\243\234\344\270\201\357\274\232%s\357\274\214\347\202\272 %s \350\243\275\344\275\234\357\274\232\344\270\215\350\203\275\347\265\246\351\200\231\345\200\213 ROM \351\226\213\345\225\237" };
+static const char* const lang_zh_TW_f302[] = { "\345\267\262\347\237\245\346\224\271\347\211\210\357\274\232%s\357\274\214\346\234\252\346\270\254\350\251\246" };
+static const char* const lang_zh_TW_f303[] = { "L1 \351\215\265" };
+static const char* const lang_zh_TW_f304[] = { "L2 \351\215\265" };
+static const char* const lang_zh_TW_f305[] = { "\350\252\236\350\250\200" };
+static const char* const lang_zh_TW_f306[] = { "\350\252\236\350\250\200\343\200\201\350\263\207\346\226\231\345\244\276\343\200\201\346\233\264\346\226\260" };
+static const char* const lang_zh_TW_f307[] = { "\350\252\236\350\250\200\343\200\201\346\233\264\346\226\260\343\200\201\347\213\200\346\205\213" };
+static const char* const lang_zh_TW_f308[] = { "\345\244\247" };
+static const char* const lang_zh_TW_f309[] = { "\346\233\264\345\244\247" };
+static const char* const lang_zh_TW_f310[] = { "\344\270\212\346\254\241\346\252\242\346\237\245\357\274\232%s\343\200\202" };
+static const char* const lang_zh_TW_f311[] = { "\347\250\215\345\276\214" };
+static const char* const lang_zh_TW_f312[] = { "\347\211\210\351\235\242" };
+static const char* const lang_zh_TW_f313[] = { "\345\267\246" };
+static const char* const lang_zh_TW_f314[] = { "\345\267\246\346\214\211\351\215\265" };
+static const char* const lang_zh_TW_f315[] = { "\347\217\276\345\234\250\347\232\204\344\275\215\347\275\256\346\234\203\350\242\253\350\267\263\351\201\216\357\274\232\345\256\203\346\230\257\347\265\246\346\234\252\346\224\271\345\213\225\347\232\204 ROM \345\201\232\347\232\204\357\274\214\345\277\205\351\240\210\346\216\222\347\254\254\344\270\200\357\274\210\351\200\231\347\250\256\350\243\234\344\270\201\345\217\252\350\203\275\351\226\213\344\270\200\345\200\213\357\274\211\343\200\202\346\214\211 X \345\276\200\344\270\212\347\247\273" };
+static const char* const lang_zh_TW_f316[] = { "\345\267\246\346\220\226\346\241\277\347\225\266\345\215\201\345\255\227\351\215\265" };
+static const char* const lang_zh_TW_f317[] = { "\345\267\246\346\220\226\346\241\277\357\274\232\345\267\246" };
+static const char* const lang_zh_TW_f318[] = { "\345\267\246\346\220\226\346\241\277\357\274\232\344\270\212" };
+static const char* const lang_zh_TW_f319[] = { "\347\224\261\347\263\273\347\265\261\346\261\272\345\256\232" };
+static const char* const lang_zh_TW_f320[] = { "\346\267\272\350\211\262" };
+static const char* const lang_zh_TW_f321[] = { "\346\267\272\350\211\262/\346\267\261\350\211\262\346\250\241\345\274\217" };
+static const char* const lang_zh_TW_f322[] = { "\345\217\252\351\241\257\347\244\272\346\234\211\345\211\257\345\261\217\347\232\204\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f323[] = { "\350\256\200\345\217\226" };
+static const char* const lang_zh_TW_f324[] = { "\350\256\200\345\217\226\345\255\230\346\252\224\346\254\204\344\275\215 %d" };
+static const char* const lang_zh_TW_f325[] = { "\350\256\200\345\217\226\345\255\230\346\252\224\346\254\204\344\275\215 %d\357\274\237" };
+static const char* const lang_zh_TW_f326[] = { "\350\256\200\345\217\226\345\244\261\346\225\227" };
+static const char* const lang_zh_TW_f327[] = { "\350\256\200\345\217\226\345\244\261\346\225\227\343\200\202" };
+static const char* const lang_zh_TW_f328[] = { "\350\256\200\345\217\226\347\213\200\346\205\213" };
+static const char* const lang_zh_TW_f329[] = { "\350\256\200\345\217\226\347\213\200\346\205\213 %d" };
+static const char* const lang_zh_TW_f330[] = { "\346\255\243\345\234\250\350\274\211\345\205\245\351\201\212\346\210\262\342\200\246" };
+static const char* const lang_zh_TW_f331[] = { "\346\255\243\345\234\250\350\274\211\345\205\245\346\250\231\350\252\214..." };
+static const char* const lang_zh_TW_f332[] = { "\346\255\243\345\234\250\350\274\211\345\205\245\346\210\220\345\260\261\342\200\246" };
+static const char* const lang_zh_TW_f333[] = { "\346\250\231\350\252\214" };
+static const char* const lang_zh_TW_f334[] = { "\345\244\226\350\247\200" };
+static const char* const lang_zh_TW_f335[] = { "\346\255\243\345\234\250\345\260\213\346\211\276\345\234\226\347\211\207..." };
+static const char* const lang_zh_TW_f336[] = { "\346\255\243\345\234\250 SteamGridDB \344\270\212\345\260\213\346\211\276\351\201\212\346\210\262..." };
+static const char* const lang_zh_TW_f337[] = { "\346\255\243\345\234\250 SteamGridDB \344\270\212\345\260\213\346\211\276..." };
+static const char* const lang_zh_TW_f338[] = { "\347\202\272\345\217\246\344\270\200\345\200\213\347\211\210\346\234\254\347\232\204\351\201\212\346\210\262\350\243\275\344\275\234\357\274\232\344\270\215\350\203\275\347\265\246\351\200\231\345\200\213 ROM \351\226\213\345\225\237" };
+static const char* const lang_zh_TW_f339[] = { "\350\256\223 RetroDS \346\210\220\347\202\272 ES-DE \344\270\255 Game Boy Advance \351\201\212\346\210\262\347\232\204\346\250\241\346\223\254\345\231\250\343\200\202\351\201\207\345\210\260\345\256\203\344\270\215\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262\357\274\214\345\234\250 ES-DE \350\243\241\345\217\246\351\201\270\344\270\200\345\200\213\357\274\210\351\201\212\346\210\262\345\276\214\350\250\255\350\263\207\346\226\231 > \346\233\277\344\273\243\346\250\241\346\223\254\345\231\250\357\274\211\343\200\202" };
+static const char* const lang_zh_TW_f340[] = { "\346\214\211\351\215\265\345\260\215\346\230\240" };
+static const char* const lang_zh_TW_f341[] = { "3\346\234\210" };
+static const char* const lang_zh_TW_f342[] = { "\345\214\271\351\205\215\350\236\242\345\271\225\351\207\215\346\226\260\346\225\264\347\220\206\347\216\207" };
+static const char* const lang_zh_TW_f343[] = { "\346\234\200\351\253\230\357\274\232\345\205\250\351\200\237\357\274\214\346\251\237\345\231\250\346\233\264\347\206\261\343\200\201\346\233\264\350\262\273\351\233\273\343\200\202" };
+static const char* const lang_zh_TW_f344[] = { "5\346\234\210" };
+static const char* const lang_zh_TW_f345[] = { "\344\270\255" };
+static const char* const lang_zh_TW_f346[] = { "\344\270\255\357\274\210\346\257\217\347\247\222 15 \346\254\241\357\274\211" };
+static const char* const lang_zh_TW_f347[] = { "\351\201\270\345\226\256\346\217\220\347\244\272" };
+static const char* const lang_zh_TW_f348[] = { "\344\277\256\346\224\271\351\201\216\347\232\204 ROM\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
+static const char* const lang_zh_TW_f349[] = { "\347\247\273\345\213\225" };
+static const char* const lang_zh_TW_f350[] = { "\347\247\273\345\213\225\357\274\232\344\270\212/\344\270\213\346\210\226\351\273\236\345\256\203\350\246\201\345\216\273\347\232\204\344\275\215\347\275\256\357\274\214\347\204\266\345\276\214\346\214\211 A\357\274\210\346\210\226\345\206\215\351\273\236\344\270\200\346\254\241\357\274\211\343\200\202\345\210\227\350\241\250\350\243\241\351\235\240\344\270\213\347\232\204\350\243\234\344\270\201\345\276\214\346\207\211\347\224\250" };
+static const char* const lang_zh_TW_f351[] = { "\345\220\215\347\250\261" };
+static const char* const lang_zh_TW_f352[] = { "\346\226\260\345\242\236" };
+static const char* const lang_zh_TW_f353[] = { "\351\200\231\350\243\241\346\262\222\346\234\211 RetroArch \345\215\263\346\231\202\345\255\230\346\252\224" };
+static const char* const lang_zh_TW_f354[] = { "\351\200\231\345\200\213 ROM \346\262\222\346\234\211\346\210\220\345\260\261\357\274\210MD5 %s\357\274\211" };
+static const char* const lang_zh_TW_f355[] = { "SteamGridDB \346\262\222\346\234\211\345\233\236\346\207\211\357\274\232\350\243\235\347\275\256\351\200\243\344\270\212\347\266\262\350\267\257\344\272\206\345\227\216\357\274\237" };
+static const char* const lang_zh_TW_f356[] = { "\347\204\241\345\234\226\347\211\207" };
+static const char* const lang_zh_TW_f357[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\351\207\221\346\211\213\346\214\207\357\274\210\350\246\213 wiki \347\232\204\351\207\221\346\211\213\346\214\207\351\240\201\357\274\211" };
+static const char* const lang_zh_TW_f358[] = { "\351\202\204\346\262\222\346\234\211\345\217\257\345\204\262\345\255\230\347\232\204\347\211\207\346\256\265" };
+static const char* const lang_zh_TW_f359[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\346\216\247\345\210\266\345\231\250" };
+static const char* const lang_zh_TW_f360[] = { "\346\262\222\346\234\211\351\201\270\346\223\207\350\263\207\346\226\231\345\244\276\343\200\202" };
+static const char* const lang_zh_TW_f361[] = { "\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276\350\243\241\346\262\222\346\234\211\345\255\220\350\263\207\346\226\231\345\244\276" };
+static const char* const lang_zh_TW_f362[] = { "\346\262\222\346\234\211\351\201\212\346\210\262\345\204\262\345\255\230\350\207\252\345\267\261\347\232\204\350\250\255\345\256\232\343\200\202" };
+static const char* const lang_zh_TW_f363[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f364[] = { "SteamGridDB \344\270\212\346\262\222\346\234\211\351\200\231\345\200\213\351\201\212\346\210\262\347\232\204\346\251\253\345\271\205\345\234\226\343\200\202" };
+static const char* const lang_zh_TW_f365[] = { "SteamGridDB \344\270\212\346\262\222\346\234\211\351\200\231\345\200\213\351\201\212\346\210\262\347\232\204\346\250\231\350\252\214\343\200\202" };
+static const char* const lang_zh_TW_f366[] = { "\351\200\231\350\243\241\351\202\204\346\262\222\346\234\211\350\243\234\344\270\201" };
+static const char* const lang_zh_TW_f367[] = { "\351\202\204\346\262\222\346\234\211\345\277\253\351\200\237\345\255\230\346\252\224\343\200\202" };
+static const char* const lang_zh_TW_f368[] = { "\351\202\204\346\262\222\346\234\211\345\215\263\346\231\202\345\255\230\346\252\224" };
+static const char* const lang_zh_TW_f369[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f370[] = { "\347\204\241" };
+static const char* const lang_zh_TW_f371[] = { "\345\267\262\344\270\215\345\234\250\350\263\207\346\226\231\345\244\276\350\243\241\357\274\232\346\234\203\350\242\253\350\267\263\351\201\216" };
+static const char* const lang_zh_TW_f372[] = { "\345\260\232\346\234\252\345\234\250 SteamGridDB \344\270\212\351\205\215\345\260\215" };
+static const char* const lang_zh_TW_f373[] = { "\346\234\252\345\234\250 SteamGridDB \344\270\212\351\205\215\345\260\215\357\274\232\345\234\250\343\200\214\346\220\234\345\260\213\343\200\215\345\210\206\351\240\201\344\270\255\345\260\213\346\211\276\351\201\212\346\210\262\343\200\202" };
+static const char* const lang_zh_TW_f374[] = { "\346\234\252\347\271\274\347\272\214\357\274\232RetroArch \347\224\250\345\217\246\344\270\200\345\200\213 SNES \346\240\270\345\277\203\345\204\262\345\255\230\344\272\206\351\200\231\345\200\213\347\213\200\346\205\213\343\200\202\350\246\201\345\205\261\347\224\250\347\213\200\346\205\213\357\274\214\350\253\213\346\212\212 RetroArch \347\232\204 SNES \346\240\270\345\277\203\350\250\255\347\202\272 bsnes\343\200\202" };
+static const char* const lang_zh_TW_f375[] = { "\346\234\252\350\250\255\345\256\232" };
+static const char* const lang_zh_TW_f376[] = { "RetroAchievements \344\270\215\346\224\257\346\217\264" };
 static const char* const lang_zh_TW_f377[] = { "\347\204\241" };
 static const char* const lang_zh_TW_f378[] = { "\346\262\222\346\234\211\346\211\276\345\210\260\351\200\231\345\200\213\345\220\215\347\250\261\347\232\204\347\265\220\346\236\234\343\200\202" };
 static const char* const lang_zh_TW_f379[] = { "\346\262\222\346\234\211\345\260\215\346\230\240\344\273\273\344\275\225\346\214\211\351\215\265" };
@@ -13227,40 +13227,40 @@ static const char* const lang_zh_TW_f670[] = { "\345\211\257\345\261\217" };
 static const char* const lang_zh_TW_f671[] = { "\347\225\253\351\235\242\346\277\276\351\217\241\345\267\262\351\227\234\351\226\211" };
 static const char* const lang_zh_TW_f672[] = { "\350\242\253\350\246\206\345\257\253\347\232\204\345\255\230\346\252\224\345\267\262\345\276\251\345\216\237" };
 static const char* const lang_zh_TW_f673[] = { "\347\224\261\347\263\273\347\265\261\346\261\272\345\256\232\351\200\237\345\272\246\357\274\214\345\222\214\345\256\203\347\232\204\345\205\266\344\273\226\346\250\241\346\223\254\345\231\250\344\270\200\346\250\243\343\200\202\345\246\202\346\236\234\351\201\212\346\210\262\345\215\241\351\240\223\346\210\226\350\201\262\351\237\263\346\226\267\346\226\267\347\272\214\347\272\214\357\274\214\345\217\257\344\273\245\350\251\246\350\251\246\342\200\234\350\250\255\347\202\272\346\234\200\351\253\230\342\200\235\343\200\202" };
-static const char* const lang_zh_TW_f674[] = { "\344\270\273\351\241\214\343\200\201\351\241\217\350\211\262\343\200\201\351\201\270\345\226\256\343\200\201\345\234\226\347\211\207" };
-static const char* const lang_zh_TW_f675[] = { "\345\204\262\345\255\230\347\251\272\351\226\223\344\270\215\350\266\263\357\274\214\347\204\241\346\263\225\345\256\211\350\243\235\346\233\264\346\226\260\343\200\202" };
-static const char* const lang_zh_TW_f676[] = { "\347\204\241\346\263\225\351\226\213\345\225\237\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276" };
-static const char* const lang_zh_TW_f677[] = { "\346\234\254\351\201\212\346\210\262" };
-static const char* const lang_zh_TW_f678[] = { "\346\234\254\351\201\212\346\210\262\346\234\211\350\207\252\345\267\261\347\232\204\345\200\274\343\200\202\346\214\211 X \346\210\226\351\273\236\346\214\211\343\200\214\351\201\212\346\210\262\343\200\215\357\274\232\344\275\277\347\224\250\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\345\200\274" };
-static const char* const lang_zh_TW_f679[] = { "\351\200\231\345\200\213\351\201\212\346\210\262\351\202\204\346\262\222\346\234\211\346\210\220\345\260\261" };
-static const char* const lang_zh_TW_f680[] = { "\351\200\231\346\230\257 RetroDS v%s\343\200\202" };
-static const char* const lang_zh_TW_f681[] = { "\351\200\231\346\230\257 v%s\343\200\202\345\217\257\344\273\245\346\237\245\350\251\242\346\226\260\347\211\210\346\234\254\357\274\214\347\204\266\345\276\214\344\270\213\350\274\211\344\270\246\345\256\211\350\243\235\343\200\202" };
-static const char* const lang_zh_TW_f682[] = { "\347\204\241\346\263\225\350\256\200\345\217\226\351\200\231\345\200\213\347\213\200\346\205\213" };
-static const char* const lang_zh_TW_f683[] = { "\351\200\231\345\200\213\347\213\200\346\205\213\346\230\257\347\224\250%s\345\204\262\345\255\230\347\232\204\357\274\232\345\217\257\350\203\275\347\204\241\346\263\225\344\275\277\347\224\250" };
-static const char* const lang_zh_TW_f684[] = { "\351\241\257\347\244\272\346\211\200\346\234\211\351\201\212\346\210\262\357\274\232\350\252\252\346\230\216 (SELECT) > \346\224\257\346\217\264\347\232\204\351\201\212\346\210\262\343\200\202" };
-static const char* const lang_zh_TW_f685[] = { "\344\273\212\345\244\251\357\274\214%s%s" };
-static const char* const lang_zh_TW_f686[] = { "\344\270\200\350\265\267\357\274\232%s" };
-static const char* const lang_zh_TW_f687[] = { "\344\270\212\346\214\211\351\215\265" };
-static const char* const lang_zh_TW_f688[] = { "\351\240\202\351\203\250\347\275\256\344\270\255" };
-static const char* const lang_zh_TW_f689[] = { "\345\267\246\344\270\212" };
-static const char* const lang_zh_TW_f690[] = { "\345\217\263\344\270\212" };
-static const char* const lang_zh_TW_f691[] = { "\344\270\212\345\261\217" };
-static const char* const lang_zh_TW_f692[] = { "\344\270\212\345\261\217\345\234\226\347\211\207" };
-static const char* const lang_zh_TW_f693[] = { "\351\200\243\347\231\274 SNES A / PSX \342\227\213" };
-static const char* const lang_zh_TW_f694[] = { "\351\200\243\347\231\274 SNES B / PSX \342\234\225" };
-static const char* const lang_zh_TW_f695[] = { "\351\200\243\347\231\274\351\200\237\345\272\246" };
-static const char* const lang_zh_TW_f696[] = { "\346\212\212\351\200\231\345\200\213 ROM \350\256\212\346\210\220\345\217\246\344\270\200\345\200\213\345\256\230\346\226\271\347\211\210\346\234\254\357\274\232%s" };
-static const char* const lang_zh_TW_f697[] = { "\350\274\270\345\205\245\345\220\215\347\250\261\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210\346\214\211 Escape \345\217\226\346\266\210\357\274\211\343\200\202" };
-static const char* const lang_zh_TW_f698[] = { "\345\276\251\345\216\237" };
-static const char* const lang_zh_TW_f699[] = { "\347\204\241\346\263\225\345\276\251\345\216\237" };
-static const char* const lang_zh_TW_f700[] = { "\345\276\251\345\216\237\350\256\200\345\217\226" };
-static const char* const lang_zh_TW_f701[] = { "\345\276\251\345\216\237\345\204\262\345\255\230" };
-static const char* const lang_zh_TW_f702[] = { "\351\200\231\345\200\213\351\201\212\346\210\262\347\232\204\347\211\210\346\234\254\346\234\252\347\237\245" };
-static const char* const lang_zh_TW_f703[] = { "\345\267\262\350\247\243\351\216\226" };
-static const char* const lang_zh_TW_f704[] = { "\350\247\243\351\216\226\350\250\230\351\214\204\345\267\262\345\202\263\351\200\201" };
-static const char* const lang_zh_TW_f705[] = { "\346\201\242\345\276\251\351\200\243\347\267\232\345\276\214\345\260\207\345\202\263\351\200\201\350\247\243\351\216\226\350\250\230\351\214\204" };
-static const char* const lang_zh_TW_f706[] = { "\345\267\262\345\217\226\346\266\210\345\233\272\345\256\232\357\274\232\345\277\253\346\215\267\346\254\204 5 \347\247\222\345\276\214\351\232\261\350\227\217\343\200\202" };
-static const char* const lang_zh_TW_f707[] = { "\344\270\215\345\217\227\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262\347\211\210\346\234\254" };
+static const char* const lang_zh_TW_f674[] = { "\344\273\226\345\200\221\347\202\272\351\200\231\345\200\213\351\201\212\346\210\262\345\201\232\347\232\204\346\210\220\345\260\261\351\233\206\351\234\200\350\246\201\345\217\246\344\270\200\345\200\213\347\211\210\346\234\254\347\232\204 ROM" };
+static const char* const lang_zh_TW_f675[] = { "\344\270\273\351\241\214\343\200\201\351\241\217\350\211\262\343\200\201\351\201\270\345\226\256\343\200\201\345\234\226\347\211\207" };
+static const char* const lang_zh_TW_f676[] = { "\345\204\262\345\255\230\347\251\272\351\226\223\344\270\215\350\266\263\357\274\214\347\204\241\346\263\225\345\256\211\350\243\235\346\233\264\346\226\260\343\200\202" };
+static const char* const lang_zh_TW_f677[] = { "\347\204\241\346\263\225\351\226\213\345\225\237\351\200\231\345\200\213\350\263\207\346\226\231\345\244\276" };
+static const char* const lang_zh_TW_f678[] = { "\346\234\254\351\201\212\346\210\262" };
+static const char* const lang_zh_TW_f679[] = { "\346\234\254\351\201\212\346\210\262\346\234\211\350\207\252\345\267\261\347\232\204\345\200\274\343\200\202\346\214\211 X \346\210\226\351\273\236\346\214\211\343\200\214\351\201\212\346\210\262\343\200\215\357\274\232\344\275\277\347\224\250\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\345\200\274" };
+static const char* const lang_zh_TW_f680[] = { "\351\200\231\345\200\213\351\201\212\346\210\262\351\202\204\346\262\222\346\234\211\346\210\220\345\260\261" };
+static const char* const lang_zh_TW_f681[] = { "\351\200\231\346\230\257 RetroDS v%s\343\200\202" };
+static const char* const lang_zh_TW_f682[] = { "\351\200\231\346\230\257 v%s\343\200\202\345\217\257\344\273\245\346\237\245\350\251\242\346\226\260\347\211\210\346\234\254\357\274\214\347\204\266\345\276\214\344\270\213\350\274\211\344\270\246\345\256\211\350\243\235\343\200\202" };
+static const char* const lang_zh_TW_f683[] = { "\347\204\241\346\263\225\350\256\200\345\217\226\351\200\231\345\200\213\347\213\200\346\205\213" };
+static const char* const lang_zh_TW_f684[] = { "\351\200\231\345\200\213\347\213\200\346\205\213\346\230\257\347\224\250%s\345\204\262\345\255\230\347\232\204\357\274\232\345\217\257\350\203\275\347\204\241\346\263\225\344\275\277\347\224\250" };
+static const char* const lang_zh_TW_f685[] = { "\351\241\257\347\244\272\346\211\200\346\234\211\351\201\212\346\210\262\357\274\232\350\252\252\346\230\216 (SELECT) > \346\224\257\346\217\264\347\232\204\351\201\212\346\210\262\343\200\202" };
+static const char* const lang_zh_TW_f686[] = { "\344\273\212\345\244\251\357\274\214%s%s" };
+static const char* const lang_zh_TW_f687[] = { "\344\270\200\350\265\267\357\274\232%s" };
+static const char* const lang_zh_TW_f688[] = { "\344\270\212\346\214\211\351\215\265" };
+static const char* const lang_zh_TW_f689[] = { "\351\240\202\351\203\250\347\275\256\344\270\255" };
+static const char* const lang_zh_TW_f690[] = { "\345\267\246\344\270\212" };
+static const char* const lang_zh_TW_f691[] = { "\345\217\263\344\270\212" };
+static const char* const lang_zh_TW_f692[] = { "\344\270\212\345\261\217" };
+static const char* const lang_zh_TW_f693[] = { "\344\270\212\345\261\217\345\234\226\347\211\207" };
+static const char* const lang_zh_TW_f694[] = { "\351\200\243\347\231\274 SNES A / PSX \342\227\213" };
+static const char* const lang_zh_TW_f695[] = { "\351\200\243\347\231\274 SNES B / PSX \342\234\225" };
+static const char* const lang_zh_TW_f696[] = { "\351\200\243\347\231\274\351\200\237\345\272\246" };
+static const char* const lang_zh_TW_f697[] = { "\346\212\212\351\200\231\345\200\213 ROM \350\256\212\346\210\220\345\217\246\344\270\200\345\200\213\345\256\230\346\226\271\347\211\210\346\234\254\357\274\232%s" };
+static const char* const lang_zh_TW_f698[] = { "\350\274\270\345\205\245\345\220\215\347\250\261\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210\346\214\211 Escape \345\217\226\346\266\210\357\274\211\343\200\202" };
+static const char* const lang_zh_TW_f699[] = { "\345\276\251\345\216\237" };
+static const char* const lang_zh_TW_f700[] = { "\347\204\241\346\263\225\345\276\251\345\216\237" };
+static const char* const lang_zh_TW_f701[] = { "\345\276\251\345\216\237\350\256\200\345\217\226" };
+static const char* const lang_zh_TW_f702[] = { "\345\276\251\345\216\237\345\204\262\345\255\230" };
+static const char* const lang_zh_TW_f703[] = { "\351\200\231\345\200\213\351\201\212\346\210\262\347\232\204\347\211\210\346\234\254\346\234\252\347\237\245" };
+static const char* const lang_zh_TW_f704[] = { "\345\267\262\350\247\243\351\216\226" };
+static const char* const lang_zh_TW_f705[] = { "\350\247\243\351\216\226\350\250\230\351\214\204\345\267\262\345\202\263\351\200\201" };
+static const char* const lang_zh_TW_f706[] = { "\346\201\242\345\276\251\351\200\243\347\267\232\345\276\214\345\260\207\345\202\263\351\200\201\350\247\243\351\216\226\350\250\230\351\214\204" };
+static const char* const lang_zh_TW_f707[] = { "\345\267\262\345\217\226\346\266\210\345\233\272\345\256\232\357\274\232\345\277\253\346\215\267\346\254\204 5 \347\247\222\345\276\214\351\232\261\350\227\217\343\200\202" };
 static const char* const lang_zh_TW_f708[] = { "\346\234\252\346\270\254\350\251\246\357\274\232\345\211\257\345\261\217\345\217\257\350\203\275\344\270\215\350\265\267\344\275\234\347\224\250" };
 static const char* const lang_zh_TW_f709[] = { "\344\270\212" };
 static const char* const lang_zh_TW_f710[] = { "\346\234\200\345\244\232\345\217\257\345\220\214\346\231\202\351\226\213\345\225\237 %d \345\200\213\350\243\234\344\270\201" };
@@ -13627,93 +13627,93 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Inside the second screen's panels.", lang_zh_TW_f287, 1 },
 	{ "Installed", lang_zh_TW_f288, 1 },
 	{ "Installing", lang_zh_TW_f289, 1 },
-	{ "Its achievements need another version of the ROM", lang_zh_TW_f290, 1 },
-	{ "Jan", lang_zh_TW_f291, 1 },
-	{ "Jul", lang_zh_TW_f292, 1 },
-	{ "Jun", lang_zh_TW_f293, 1 },
-	{ "Keep saves next to the games", lang_zh_TW_f294, 1 },
-	{ "Kept as it was in %d s if nothing is pressed", lang_zh_TW_f295, 1 },
-	{ "Kept for every game", lang_zh_TW_f296, 1 },
-	{ "Key forgotten.", lang_zh_TW_f297, 1 },
-	{ "Key saved.", lang_zh_TW_f298, 1 },
-	{ "Known %s patch, tested: %s", lang_zh_TW_f299, 1 },
-	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_zh_TW_f300, 1 },
-	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_zh_TW_f301, 1 },
-	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_zh_TW_f302, 1 },
-	{ "Known romhack: %s, untested", lang_zh_TW_f303, 1 },
-	{ "L1 button", lang_zh_TW_f304, 1 },
-	{ "L2 button", lang_zh_TW_f305, 1 },
-	{ "Language", lang_zh_TW_f306, 1 },
-	{ "Language, folders, updates", lang_zh_TW_f307, 1 },
-	{ "Language, updates, save states", lang_zh_TW_f308, 1 },
-	{ "Large", lang_zh_TW_f309, 1 },
-	{ "Larger", lang_zh_TW_f310, 1 },
-	{ "Last checked %s.", lang_zh_TW_f311, 1 },
-	{ "Later", lang_zh_TW_f312, 1 },
-	{ "Layout", lang_zh_TW_f313, 1 },
-	{ "Left", lang_zh_TW_f314, 1 },
-	{ "Left button", lang_zh_TW_f315, 1 },
-	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_zh_TW_f316, 1 },
-	{ "Left stick as D-pad", lang_zh_TW_f317, 1 },
-	{ "Left stick: left", lang_zh_TW_f318, 1 },
-	{ "Left stick: up", lang_zh_TW_f319, 1 },
-	{ "Let the system decide", lang_zh_TW_f320, 1 },
-	{ "Light", lang_zh_TW_f321, 1 },
-	{ "Light/dark mode", lang_zh_TW_f322, 1 },
-	{ "List only second-screen games", lang_zh_TW_f323, 1 },
-	{ "Load", lang_zh_TW_f324, 1 },
-	{ "Load Slot %d", lang_zh_TW_f325, 1 },
-	{ "Load Slot %d?", lang_zh_TW_f326, 1 },
-	{ "Load failed", lang_zh_TW_f327, 1 },
-	{ "Load failed.", lang_zh_TW_f328, 1 },
-	{ "Load state", lang_zh_TW_f329, 1 },
-	{ "Load state %d", lang_zh_TW_f330, 1 },
-	{ "Loading games...", lang_zh_TW_f331, 1 },
-	{ "Loading logo...", lang_zh_TW_f332, 1 },
-	{ "Loading the achievements...", lang_zh_TW_f333, 1 },
-	{ "Logos", lang_zh_TW_f334, 1 },
-	{ "Look", lang_zh_TW_f335, 1 },
-	{ "Looking for its art...", lang_zh_TW_f336, 1 },
-	{ "Looking for the game on SteamGridDB...", lang_zh_TW_f337, 1 },
-	{ "Looking on SteamGridDB...", lang_zh_TW_f338, 1 },
-	{ "Made for another version of the game: it can't be switched on for this ROM", lang_zh_TW_f339, 1 },
-	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_zh_TW_f340, 1 },
-	{ "Map buttons", lang_zh_TW_f341, 1 },
-	{ "Mar", lang_zh_TW_f342, 1 },
-	{ "Match display rate", lang_zh_TW_f343, 1 },
-	{ "Max: full speed, a warmer device and a shorter battery.", lang_zh_TW_f344, 1 },
-	{ "May", lang_zh_TW_f345, 1 },
-	{ "Medium", lang_zh_TW_f346, 1 },
-	{ "Medium (15 a second)", lang_zh_TW_f347, 1 },
-	{ "Menu hint", lang_zh_TW_f348, 1 },
-	{ "Modified ROM: the second screen may not work", lang_zh_TW_f349, 1 },
-	{ "Move", lang_zh_TW_f350, 1 },
-	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_zh_TW_f351, 1 },
-	{ "Name", lang_zh_TW_f352, 1 },
-	{ "New", lang_zh_TW_f353, 1 },
-	{ "No RetroArch states here", lang_zh_TW_f354, 1 },
-	{ "No achievements for this ROM (MD5 %s)", lang_zh_TW_f355, 1 },
-	{ "No answer from SteamGridDB: is the device online?", lang_zh_TW_f356, 1 },
-	{ "No art", lang_zh_TW_f357, 1 },
-	{ "No cheats found (see Cheats in the wiki)", lang_zh_TW_f358, 1 },
-	{ "No clip to save yet", lang_zh_TW_f359, 1 },
-	{ "No controller found", lang_zh_TW_f360, 1 },
-	{ "No folder chosen.", lang_zh_TW_f361, 1 },
-	{ "No folders in this one", lang_zh_TW_f362, 1 },
-	{ "No game has settings of its own.", lang_zh_TW_f363, 1 },
-	{ "No games found", lang_zh_TW_f364, 1 },
-	{ "No heroes for this game on SteamGridDB.", lang_zh_TW_f365, 1 },
-	{ "No logos for this game on SteamGridDB.", lang_zh_TW_f366, 1 },
-	{ "No patches here yet", lang_zh_TW_f367, 1 },
-	{ "No quick state saved yet.", lang_zh_TW_f368, 1 },
-	{ "No save state yet", lang_zh_TW_f369, 1 },
-	{ "No supported games found", lang_zh_TW_f370, 1 },
-	{ "None", lang_zh_TW_f371, 1 },
-	{ "Not in the folder anymore: it's left out", lang_zh_TW_f372, 1 },
-	{ "Not matched on SteamGridDB yet", lang_zh_TW_f373, 1 },
-	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_zh_TW_f374, 1 },
-	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_zh_TW_f375, 1 },
-	{ "Not set", lang_zh_TW_f376, 1 },
+	{ "Jan", lang_zh_TW_f290, 1 },
+	{ "Jul", lang_zh_TW_f291, 1 },
+	{ "Jun", lang_zh_TW_f292, 1 },
+	{ "Keep saves next to the games", lang_zh_TW_f293, 1 },
+	{ "Kept as it was in %d s if nothing is pressed", lang_zh_TW_f294, 1 },
+	{ "Kept for every game", lang_zh_TW_f295, 1 },
+	{ "Key forgotten.", lang_zh_TW_f296, 1 },
+	{ "Key saved.", lang_zh_TW_f297, 1 },
+	{ "Known %s patch, tested: %s", lang_zh_TW_f298, 1 },
+	{ "Known %s patch, untested: %s. The second screen may not work with it", lang_zh_TW_f299, 1 },
+	{ "Known %s patch: %s, made for %s. This ROM is another version: it may break the game", lang_zh_TW_f300, 1 },
+	{ "Known %s patch: %s, made for %s: it can't be switched on for this ROM", lang_zh_TW_f301, 1 },
+	{ "Known romhack: %s, untested", lang_zh_TW_f302, 1 },
+	{ "L1 button", lang_zh_TW_f303, 1 },
+	{ "L2 button", lang_zh_TW_f304, 1 },
+	{ "Language", lang_zh_TW_f305, 1 },
+	{ "Language, folders, updates", lang_zh_TW_f306, 1 },
+	{ "Language, updates, save states", lang_zh_TW_f307, 1 },
+	{ "Large", lang_zh_TW_f308, 1 },
+	{ "Larger", lang_zh_TW_f309, 1 },
+	{ "Last checked %s.", lang_zh_TW_f310, 1 },
+	{ "Later", lang_zh_TW_f311, 1 },
+	{ "Layout", lang_zh_TW_f312, 1 },
+	{ "Left", lang_zh_TW_f313, 1 },
+	{ "Left button", lang_zh_TW_f314, 1 },
+	{ "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X", lang_zh_TW_f315, 1 },
+	{ "Left stick as D-pad", lang_zh_TW_f316, 1 },
+	{ "Left stick: left", lang_zh_TW_f317, 1 },
+	{ "Left stick: up", lang_zh_TW_f318, 1 },
+	{ "Let the system decide", lang_zh_TW_f319, 1 },
+	{ "Light", lang_zh_TW_f320, 1 },
+	{ "Light/dark mode", lang_zh_TW_f321, 1 },
+	{ "List only second-screen games", lang_zh_TW_f322, 1 },
+	{ "Load", lang_zh_TW_f323, 1 },
+	{ "Load Slot %d", lang_zh_TW_f324, 1 },
+	{ "Load Slot %d?", lang_zh_TW_f325, 1 },
+	{ "Load failed", lang_zh_TW_f326, 1 },
+	{ "Load failed.", lang_zh_TW_f327, 1 },
+	{ "Load state", lang_zh_TW_f328, 1 },
+	{ "Load state %d", lang_zh_TW_f329, 1 },
+	{ "Loading games...", lang_zh_TW_f330, 1 },
+	{ "Loading logo...", lang_zh_TW_f331, 1 },
+	{ "Loading the achievements...", lang_zh_TW_f332, 1 },
+	{ "Logos", lang_zh_TW_f333, 1 },
+	{ "Look", lang_zh_TW_f334, 1 },
+	{ "Looking for its art...", lang_zh_TW_f335, 1 },
+	{ "Looking for the game on SteamGridDB...", lang_zh_TW_f336, 1 },
+	{ "Looking on SteamGridDB...", lang_zh_TW_f337, 1 },
+	{ "Made for another version of the game: it can't be switched on for this ROM", lang_zh_TW_f338, 1 },
+	{ "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator).", lang_zh_TW_f339, 1 },
+	{ "Map buttons", lang_zh_TW_f340, 1 },
+	{ "Mar", lang_zh_TW_f341, 1 },
+	{ "Match display rate", lang_zh_TW_f342, 1 },
+	{ "Max: full speed, a warmer device and a shorter battery.", lang_zh_TW_f343, 1 },
+	{ "May", lang_zh_TW_f344, 1 },
+	{ "Medium", lang_zh_TW_f345, 1 },
+	{ "Medium (15 a second)", lang_zh_TW_f346, 1 },
+	{ "Menu hint", lang_zh_TW_f347, 1 },
+	{ "Modified ROM: the second screen may not work", lang_zh_TW_f348, 1 },
+	{ "Move", lang_zh_TW_f349, 1 },
+	{ "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later", lang_zh_TW_f350, 1 },
+	{ "Name", lang_zh_TW_f351, 1 },
+	{ "New", lang_zh_TW_f352, 1 },
+	{ "No RetroArch states here", lang_zh_TW_f353, 1 },
+	{ "No achievements for this ROM (MD5 %s)", lang_zh_TW_f354, 1 },
+	{ "No answer from SteamGridDB: is the device online?", lang_zh_TW_f355, 1 },
+	{ "No art", lang_zh_TW_f356, 1 },
+	{ "No cheats found (see Cheats in the wiki)", lang_zh_TW_f357, 1 },
+	{ "No clip to save yet", lang_zh_TW_f358, 1 },
+	{ "No controller found", lang_zh_TW_f359, 1 },
+	{ "No folder chosen.", lang_zh_TW_f360, 1 },
+	{ "No folders in this one", lang_zh_TW_f361, 1 },
+	{ "No game has settings of its own.", lang_zh_TW_f362, 1 },
+	{ "No games found", lang_zh_TW_f363, 1 },
+	{ "No heroes for this game on SteamGridDB.", lang_zh_TW_f364, 1 },
+	{ "No logos for this game on SteamGridDB.", lang_zh_TW_f365, 1 },
+	{ "No patches here yet", lang_zh_TW_f366, 1 },
+	{ "No quick state saved yet.", lang_zh_TW_f367, 1 },
+	{ "No save state yet", lang_zh_TW_f368, 1 },
+	{ "No supported games found", lang_zh_TW_f369, 1 },
+	{ "None", lang_zh_TW_f370, 1 },
+	{ "Not in the folder anymore: it's left out", lang_zh_TW_f371, 1 },
+	{ "Not matched on SteamGridDB yet", lang_zh_TW_f372, 1 },
+	{ "Not matched on SteamGridDB: find the game on the Search tab.", lang_zh_TW_f373, 1 },
+	{ "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.", lang_zh_TW_f374, 1 },
+	{ "Not set", lang_zh_TW_f375, 1 },
+	{ "Not supported by RetroAchievements", lang_zh_TW_f376, 1 },
 	{ "Nothing", lang_zh_TW_f377, 1 },
 	{ "Nothing found by that name.", lang_zh_TW_f378, 1 },
 	{ "Nothing mapped", lang_zh_TW_f379, 1 },
@@ -14011,40 +14011,40 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "The shader is off", lang_zh_TW_f671, 1 },
 	{ "The state saved over is back", lang_zh_TW_f672, 1 },
 	{ "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max.", lang_zh_TW_f673, 1 },
-	{ "Theme, color, menus, art", lang_zh_TW_f674, 1 },
-	{ "There isn't enough storage free to install the update.", lang_zh_TW_f675, 1 },
-	{ "This folder can't be opened", lang_zh_TW_f676, 1 },
-	{ "This game", lang_zh_TW_f677, 1 },
-	{ "This game has its own value. X or tap Game: use the all-games value", lang_zh_TW_f678, 1 },
-	{ "This game has no achievements yet", lang_zh_TW_f679, 1 },
-	{ "This is RetroDS v%s.", lang_zh_TW_f680, 1 },
-	{ "This is v%s. Look for a new version, and download and install it.", lang_zh_TW_f681, 1 },
-	{ "This state can't be read", lang_zh_TW_f682, 1 },
-	{ "This state was saved %s: it may not work", lang_zh_TW_f683, 1 },
-	{ "To list every game: Help (SELECT) > Supported Games.", lang_zh_TW_f684, 1 },
-	{ "Today, %s%s", lang_zh_TW_f685, 1 },
-	{ "Together: %s", lang_zh_TW_f686, 1 },
-	{ "Top button", lang_zh_TW_f687, 1 },
-	{ "Top center", lang_zh_TW_f688, 1 },
-	{ "Top left", lang_zh_TW_f689, 1 },
-	{ "Top right", lang_zh_TW_f690, 1 },
-	{ "Top screen", lang_zh_TW_f691, 1 },
-	{ "Top screen art", lang_zh_TW_f692, 1 },
-	{ "Turbo SNES A / PSX \342\227\213", lang_zh_TW_f693, 1 },
-	{ "Turbo SNES B / PSX \342\234\225", lang_zh_TW_f694, 1 },
-	{ "Turbo speed", lang_zh_TW_f695, 1 },
-	{ "Turns this ROM into another official release: %s", lang_zh_TW_f696, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_zh_TW_f697, 1 },
-	{ "Undo", lang_zh_TW_f698, 1 },
-	{ "Undo failed", lang_zh_TW_f699, 1 },
-	{ "Undo load", lang_zh_TW_f700, 1 },
-	{ "Undo save", lang_zh_TW_f701, 1 },
-	{ "Unknown version of this game", lang_zh_TW_f702, 1 },
-	{ "Unlocked", lang_zh_TW_f703, 1 },
-	{ "Unlocks sent", lang_zh_TW_f704, 1 },
-	{ "Unlocks will be sent when the connection is back", lang_zh_TW_f705, 1 },
-	{ "Unpinned: the bar hides after 5 seconds.", lang_zh_TW_f706, 1 },
-	{ "Unsupported version of this game", lang_zh_TW_f707, 1 },
+	{ "Their set for this game needs another version of the ROM", lang_zh_TW_f674, 1 },
+	{ "Theme, color, menus, art", lang_zh_TW_f675, 1 },
+	{ "There isn't enough storage free to install the update.", lang_zh_TW_f676, 1 },
+	{ "This folder can't be opened", lang_zh_TW_f677, 1 },
+	{ "This game", lang_zh_TW_f678, 1 },
+	{ "This game has its own value. X or tap Game: use the all-games value", lang_zh_TW_f679, 1 },
+	{ "This game has no achievements yet", lang_zh_TW_f680, 1 },
+	{ "This is RetroDS v%s.", lang_zh_TW_f681, 1 },
+	{ "This is v%s. Look for a new version, and download and install it.", lang_zh_TW_f682, 1 },
+	{ "This state can't be read", lang_zh_TW_f683, 1 },
+	{ "This state was saved %s: it may not work", lang_zh_TW_f684, 1 },
+	{ "To list every game: Help (SELECT) > Supported Games.", lang_zh_TW_f685, 1 },
+	{ "Today, %s%s", lang_zh_TW_f686, 1 },
+	{ "Together: %s", lang_zh_TW_f687, 1 },
+	{ "Top button", lang_zh_TW_f688, 1 },
+	{ "Top center", lang_zh_TW_f689, 1 },
+	{ "Top left", lang_zh_TW_f690, 1 },
+	{ "Top right", lang_zh_TW_f691, 1 },
+	{ "Top screen", lang_zh_TW_f692, 1 },
+	{ "Top screen art", lang_zh_TW_f693, 1 },
+	{ "Turbo SNES A / PSX \342\227\213", lang_zh_TW_f694, 1 },
+	{ "Turbo SNES B / PSX \342\234\225", lang_zh_TW_f695, 1 },
+	{ "Turbo speed", lang_zh_TW_f696, 1 },
+	{ "Turns this ROM into another official release: %s", lang_zh_TW_f697, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_zh_TW_f698, 1 },
+	{ "Undo", lang_zh_TW_f699, 1 },
+	{ "Undo failed", lang_zh_TW_f700, 1 },
+	{ "Undo load", lang_zh_TW_f701, 1 },
+	{ "Undo save", lang_zh_TW_f702, 1 },
+	{ "Unknown version of this game", lang_zh_TW_f703, 1 },
+	{ "Unlocked", lang_zh_TW_f704, 1 },
+	{ "Unlocks sent", lang_zh_TW_f705, 1 },
+	{ "Unlocks will be sent when the connection is back", lang_zh_TW_f706, 1 },
+	{ "Unpinned: the bar hides after 5 seconds.", lang_zh_TW_f707, 1 },
 	{ "Untested: the second screen may not work with it", lang_zh_TW_f708, 1 },
 	{ "Up", lang_zh_TW_f709, 1 },
 	{ "Up to %d patches can be on at once", lang_zh_TW_f710, 1 },

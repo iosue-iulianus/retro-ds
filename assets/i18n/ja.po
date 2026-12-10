@@ -1017,11 +1017,11 @@ msgstr "新規"
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr "この ROM には実績がありません (MD5 %s)"
 
-msgid "Its achievements need another version of the ROM"
-msgstr "実績には別のバージョンの ROM が必要です"
+msgid "Their set for this game needs another version of the ROM"
+msgstr "このゲームのセットには別のバージョンの ROM が必要です"
 
-msgid "Unsupported version of this game"
-msgstr "このゲームの非対応バージョン"
+msgid "Not supported by RetroAchievements"
+msgstr "RetroAchievements 非対応"
 
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "チートが見つかりません (Wiki の「チート」を参照)"

@@ -77,8 +77,8 @@ PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
              psx_state_for_disc: a state names its disc file) and the
              picture the same 120 frames on
   raversion  the app against tools/ra_mock.py (FF6 1.0 and Rev 1): a
-             version the set is known not to work with says so ("Unsupported
-             version of this game"), not "no achievements yet" (#79)
+             version the set is known not to work with says so ("Not supported
+             by RetroAchievements"), not "no achievements yet" (#79)
   raset      the real sets (test-data/retroachievements, fetched Dec 3,
              2026), offline: every official achievement loaded, none
              disabled (each address inside the map), and between the test

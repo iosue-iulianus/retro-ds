@@ -8,7 +8,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 - **RetroAchievements says when a version isn't supported.** A game whose
   achievements are known not to work with your copy (Final Fantasy III 1.0:
-  its set needs Rev 1) now says "Unsupported version of this game" when it
+  its set needs Rev 1) now says "Not supported by RetroAchievements" when it
   starts, not "This game has no achievements yet". The game plays as usual,
   with no achievements.
 - **AYN Thor: the gap between its screens is known** (20 mm, measured by two
