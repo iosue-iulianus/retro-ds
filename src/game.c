@@ -8285,6 +8285,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					keptTotal += kept;
 				}
 			}
+		} else {
+			ra_undrawn_frame();
 		}
 		Uint64 drawT1 = SDL_GetPerformanceCounter();
 		drawTicks += drawT1 - drawT0;

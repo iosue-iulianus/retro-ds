@@ -403,7 +403,29 @@ static void* worker_main(void* arg) {
 	return NULL;
 }
 
+/* The tests' exact mode (RETRODS_SYNC=1, as logo.c and library.c): the
+ * call made now, on this thread, so a set loads (and its notice comes up)
+ * on the same frame every run, however busy the machine is; the answer
+ * still reaches rc_client through pump(), on the next frame, as the
+ * worker's do. Never on a device. */
+static bool sync_mode(void) {
+	static int sync = -1;
+	if (sync < 0) sync = getenv("RETRODS_SYNC") && atoi(getenv("RETRODS_SYNC"));
+	return sync;
+}
+
 static void submit(Job* j, bool download, bool front) {
+	if (sync_mode()) {
+		run_job(j);
+		if (download) {
+			job_free(j);
+		} else {
+			pthread_mutex_lock(&qLock);
+			push(&done, j, false);
+			pthread_mutex_unlock(&qLock);
+		}
+		return;
+	}
 	pthread_mutex_lock(&qLock);
 	if (!workerUp) {
 		workerUp = pthread_create(&worker, NULL, worker_main, NULL) == 0;
@@ -533,18 +555,32 @@ static const SDL_Color P_BG = { 30, 26, 52, 245 }, P_EDGE = { 150, 120, 210, 255
 
 #define POP_IN_MS 250
 
-void ra_draw(int s) {
+static Uint32 popup_life(const Popup* p) {
+	return p->kind == POP_UNLOCK ? 5000 : 4500;
+}
+
+/* The first notice's clock, on the animations' clock (a frame a tick in the
+ * tests' exact mode): it only runs while the notice is on screen (not under
+ * the pause menu), so it's moved on each play frame, drawn or not; a notice
+ * whose time is up goes */
+static void popup_clock(void) {
 	if (!nPopups) return;
 	Popup* p = &popups[0];
-	Uint32 now = SDL_GetTicks();
-	/* the clock only runs while it's on screen (not under the pause menu) */
+	Uint32 now = ui_clock_ms();
 	if (p->lastMs) p->shownMs += SDL_min(now - p->lastMs, 100u);
 	p->lastMs = now;
-	Uint32 life = p->kind == POP_UNLOCK ? 5000 : 4500;
-	if (p->shownMs >= life) {
-		popup_pop();
-		return;
-	}
+	if (p->shownMs >= popup_life(p)) popup_pop();
+}
+
+void ra_undrawn_frame(void) {
+	popup_clock();
+}
+
+void ra_draw(int s) {
+	popup_clock();
+	if (!nPopups) return;
+	Popup* p = &popups[0];
+	Uint32 life = popup_life(p);
 	if (!p->texTried && p->badge[0] && file_exists(p->badge)) {
 		p->texTried = true;
 		ui_load_image(p->badge, p->tex, &p->texW, &p->texH, true);

@@ -13,7 +13,7 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | | |
 |---|---|
 | `scripts/check-games.sh` | **the one command**: builds, then runs the whole suite |
-| `scripts/pr-check.sh` | before a pull request: the build, the translations, the suite once (the games the branch touches, or all of them when shared code changed; `--full` every case, always before a release) and the theme check; its Host: line says which suite ran |
+| `scripts/pr-check.sh` | before a pull request: the build, the translations, the suite once (the games the branch touches with short soaks, or all of them with the whole soaks when shared code changed; `--full` every case, always before a release) and the theme check when the branch changes what it draws (always with `--full`); its Host: line says which suite and soaks ran, and whether the theme check did |
 | `tools/regress.py` | the suite's runner |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
 | `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case |
@@ -44,7 +44,10 @@ games by `tools/regress_changed.py`: a game's own sources, rules page,
 cases and tools run that game; shared code (`src/game.c`, `ui.c`, `emu.c`
 ...), the Makefile, the cores' patches, the harness and the suite itself
 run every game; the wiki, the docs and the Android build run nothing. A
-pass on a clean tree, `--changed` or whole, stamps the commit, and
+`--soaks short|full`: a soak's first seconds (300 ticks of the same
+seeded script; FF6's battles a tenth as long), or the whole of it; short is
+the default for a `--changed` run that picks some games, full for every
+other run. A pass on a clean tree, `--changed` or whole, stamps the commit, and
 `scripts/pr-check.sh` runs the same: one run a commit, not one for the
 stop hook and another for the pull request (#94).
 
@@ -199,7 +202,7 @@ The 14 pictures of each page, side by side, are in
 Findings the owner left for an issue to fix are in
 `tests/theme-known.json` under that issue: reported, not failing; any other
 finding fails the run, and one no longer found is reported, to take off
-the list. `scripts/pr-check.sh` runs the check. It needs Super Mario World
+the list. `scripts/pr-check.sh` runs the check when the branch changes what it draws (`tools/regress_changed.py`'s `UI` list: the UI sources, fonts, icons, text and the check itself), and always with `--full`. It needs Super Mario World
 (USA); the other games, where found, fill the game list. The screenshot
 card stands for the clip card (clips are Android only).
 

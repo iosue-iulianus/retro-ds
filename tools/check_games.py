@@ -1358,9 +1358,15 @@ FF6_SOAKS = [
 HARNESS_ASAN = os.path.join(REPO, "build", "host", "retrods-harness-asan")
 
 
+FF6_SHORT_SOAK = 10   # RETRODS_SOAKS=short (regress.py's short soaks, #96): each battle's first tenth
+
+
 def ff6_soak(rom, data, out):
     asan = os.path.exists(HARNESS_ASAN) and os.path.getmtime(HARNESS_ASAN) >= os.path.getmtime(os.path.join(REPO, "src", "ff6.c"))
+    short = os.environ.get("RETRODS_SOAKS") == "short"
     for k, (state, formation, kind, frames, seed) in enumerate(FF6_SOAKS):
+        if short:
+            frames //= FF6_SHORT_SOAK
         o = os.path.join(out, "soak-%d" % k)
         os.makedirs(o, exist_ok=True)
         script = os.path.join(o, "soak.txt")
@@ -1375,8 +1381,8 @@ def ff6_soak(rom, data, out):
         fails = re.findall(r"ff6 soak FAIL \(frame \d+\): (.*)", text)
         san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
         ok = r.returncode == 0 and m is not None and m.group(2) == "0" and not san
-        report("ff6soak", ok, "%s, formation %s %s: %s%s%s" % (
-            state[8:], formation, kind or "as the game chose", m.group(1) if m else "didn't run (exit %d)" % r.returncode,
+        report("ff6soak", ok, "%s, formation %s %s%s: %s%s%s" % (
+            state[8:], formation, kind or "as the game chose", " (short)" if short else "", m.group(1) if m else "didn't run (exit %d)" % r.returncode,
             ", with the sanitizers" if asan else ", NO sanitizers (make tools-asan)",
             "; " + "; ".join(([san.group(1)] if san else []) + fails[:3]) if not ok else ""))
 

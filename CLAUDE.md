@@ -278,11 +278,16 @@ not handoff files or checklists kept by hand.
    check). The suite runs once (#94): `check-games.sh --changed`, the
    games the branch touches, or every game when shared code, the Makefile
    or the test tools changed (`tools/regress_changed.py` decides);
-   `--full` for every case whatever changed. Its pass leaves the commit's
+   `--full` for every case whatever changed. A run of the games a branch
+   touches has short soaks (each soak's first seconds); every game and
+   `--full` the whole soaks. The theme check runs when the branch changes
+   what it draws (`regress_changed.py`'s `UI` list), always with `--full`
+   (#96). Its pass leaves the commit's
    stamp, which the stop hook and `scripts/verified.sh` take: no second run
    of the suite for the same commit. It prints the template's **Host:**
-   line saying which suite ran ("check-games, changed: sm ff6: ..." or
-   "check-games, full ..."); paste it. `--no-games` only with the reason in
+   line saying which suite and soaks ran ("check-games, changed: sm ff6:
+   ..., soaks: short" or "check-games, full ..., soaks: full") and whether
+   the theme check did ("themes: skipped (no UI changes)"); paste it. `--no-games` only with the reason in
    the pull request.
 5. **Publish:** `git push -u origin <slug>-issue-N`, then `gh pr create
    --base retrods` with the template filled in and "Fixes #N" in the
@@ -438,7 +443,7 @@ replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
    at. A fix gets a case that fails without it: `scripts/prove-fix.sh
    COMMIT CASE`.
    **The theme check** (`tools/theme_check.py`, #86; `scripts/pr-check.sh`
-   runs it): every UI page RetroDS draws, in all 14 Light/dark x Color
+   runs it when the branch changes what it draws, and with `--full`): every UI page RetroDS draws, in all 14 Light/dark x Color
    combinations, against WCAG's contrast floors (4.5:1 text, 3:1 large text
    and icons), the selected item told apart, no fixed colour outside the
    theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
@@ -485,7 +490,8 @@ There is no release workflow: a release is made by hand.
 1. **The release commit** on the branch going into `retrods`: `VERSION`
    bumped and `CHANGELOG.md`'s Unreleased dated (only there, not before),
    then `scripts/pr-check.sh --full` on it: **the whole suite, always**,
-   before a release (#94), whatever the branch touches; its Host: line in
+   before a release (#94), whatever the branch touches, with the whole
+   soaks and the theme check (#96); its Host: line in
    the pull request. The pull request merges into `retrods`, whose push
    runs CI.
 2. **The APK** is that push's Android run (the release-signed build).

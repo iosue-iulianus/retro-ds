@@ -334,12 +334,19 @@ def logo_cache():
     return d
 
 
-def soak_script(case, rng):
+SHORT_SOAK_TICKS = 300   # a short soak (#96): the same seeded script cut to this, about 30 s with the sanitizers (host)
+
+
+def soak_script(case, rng, short=False):
     """seeded random taps (the second screen, wherever it is, and now and
     then the game's), swipes and pad presses for a soak: the app's own
-    lines, a picture at the end"""
+    lines, a picture at the end. short: the same script's start
+    (SHORT_SOAK_TICKS, or the case's "short_ticks"), enough for a crash or
+    a detector firing; the whole soak with --soaks full"""
     s = case["soak"]
     ticks, lines, t = s.get("ticks", 3000), [], s.get("start", 30)
+    if short:
+        ticks = min(ticks, s.get("short_ticks", SHORT_SOAK_TICKS))
     buttons = s.get("buttons", ["A", "B", "X", "Y", "L", "R", "UP", "DOWN", "LEFT", "RIGHT", "START", "SELECT"])
     screens = s.get("screens", ["top", "top", "top", "bottom"])
     while t < ticks:
@@ -366,7 +373,9 @@ def run_app(case, args, workdir, res):
     script = list(case.get("script", []))
     env, app = {"RETRODS_DEBUG": "1"}, None
     if "soak" in case:
-        script += soak_script(case, random.Random(case["soak"].get("seed", 1)))
+        short = args.soaks == "short"
+        script += soak_script(case, random.Random(case["soak"].get("seed", 1)), short)
+        res["notes"].append("short soak" if short else "full soak")
     if "soak" in case or case.get("sanitize"):
         # (the address and undefined-behaviour sanitizers' build: a read past
         # a buffer's end is a crash on the Duo and nothing at all here without
@@ -500,8 +509,9 @@ def run_check(case, args, workdir, res):
         r = games.rom(tag)
         if r:
             cmd += [g[6], r]
+    env = dict(os.environ, RETRODS_SOAKS=args.soaks)   # (its soaks, ff6soak: short or full, #96)
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=case.get("timeout", args.timeout))
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=case.get("timeout", args.timeout), env=env)
     except subprocess.TimeoutExpired:
         res["error"] = "timed out after %d s" % case.get("timeout", args.timeout)
         return
@@ -601,14 +611,28 @@ def expected_secs(case, times=None):
             except (OSError, ValueError):
                 expected_secs.times = {}
         times = expected_secs.times
-    if case["id"] in times:
-        return times[case["id"]]
+    if time_key(case) in times:
+        return times[time_key(case)]
+    if time_key(case) != case["id"]:
+        return 30
     return 300 if case.get("slow") else 90 if case["kind"] == "check" else 40
+
+
+def is_soak(case):
+    return "soak" in case or case.get("check") == "ff6soak"
+
+
+def time_key(case):
+    """a case's name in the times file: a short soak's apart from its whole run's"""
+    return case["id"] + (":short" if is_soak(case) and SOAKS[0] == "short" else "")
+
+
+SOAKS = ["full"]   # (this run's --soaks, for time_key)
 
 
 def save_times(results):
     times = dict(getattr(expected_secs, "times", {}))
-    times.update({r["case"]["id"]: round(r["secs"], 1) for r in results if not r["skipped"] and not r["error"]})
+    times.update({time_key(r["case"]): round(r["secs"], 1) for r in results if not r["skipped"] and not r["error"]})
     try:
         os.makedirs(os.path.dirname(TIMES), exist_ok=True)
         with open(TIMES, "w") as f:
@@ -855,6 +879,8 @@ def main():
     ap.add_argument("--prune", action="store_true")
     ap.add_argument("--changed", nargs="?", const="auto", metavar="BASE")
     ap.add_argument("--fast", action="store_true", help="leave out the cases marked slow")
+    ap.add_argument("--soaks", choices=("short", "full"), default=None,
+                    help="the soaks whole, or their first seconds (default: short for a --changed run of some games, full otherwise)")
     ap.add_argument("-j", "--jobs", dest="j", type=int, default=max(1, (os.cpu_count() or 2) - 1),
                     help="cases run side by side (default: the cores less one; 1: one after another)")
     ap.add_argument("--timeout", type=int, default=600)
@@ -867,7 +893,9 @@ def main():
     if args.self_test:
         want = [("full", "full, without the slow cases", False), ("full", "partial: sm", False), ("full", "changed since abc: sm", False),
                 ("changed since abc: sm", "partial: sm", False), ("changed since abc: sm", "full", True), ("partial: sm", "full", True),
-                ("full", "full", True), ("", "partial: sm", True), ("full, without the slow cases", "changed since abc: sm", True)]
+                ("full", "full", True), ("", "partial: sm", True), ("full, without the slow cases", "changed since abc: sm", True),
+                ("changed since abc: sm, short soaks", "changed since abc: sm", True), ("full", "changed since abc: sm, short soaks", False),
+                ("changed since abc: sm, short soaks", "full", True)]
         bad = [(o, n) for o, n, r in want if stamp_replaces(o, n) != r]
         print("self-test: the stamp's rule, %d cases, %s" % (len(want), "ok" if not bad else "WRONG for %s" % bad))
         carry = self_test_carry()
@@ -899,6 +927,14 @@ def main():
             scope = "changed since %s: %s" % (base[:10], " ".join(tags))
     elif args.only:
         scope = "partial: " + " ".join(args.only)
+    if args.soaks is None:
+        # (#96: a pull request touching some games runs their soaks' first
+        # seconds; every game, --full and a release the whole soaks)
+        args.soaks = "short" if scope.startswith("changed since") else "full"
+    SOAKS[0] = args.soaks
+    print("soaks: %s" % args.soaks)
+    if args.soaks == "short":
+        scope += ", short soaks"
     if args.fast:
         scope = ("full" if scope == "full" else scope) + ", without the slow cases"
     cases = load_cases(args.only)
