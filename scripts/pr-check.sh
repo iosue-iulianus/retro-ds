@@ -156,13 +156,13 @@ if [ "$games_on" = 0 ]; then
   parts+=("themes skipped (--no-games)")
 else
   python3 tools/theme_check.py > "$log/themes.log" 2>&1; tc=$?
-  grep -E '^(theme check|known to fail|now passes|FAILED)' "$log/themes.log"
+  grep -E '^(theme check|no longer found|FAILED)' "$log/themes.log"
   read -r tp tt < <(sed -n 's/^theme check: \([0-9]*\) of \([0-9]*\) pages passed.*/\1 \2/p' "$log/themes.log") || true
-  nk=$(grep -c '^known to fail' "$log/themes.log")
+  nk=$(sed -n 's/^theme check: .*, \([0-9]*\) known findings.*/\1/p' "$log/themes.log")
   if grep -q '^theme check: no Super Mario World' "$log/themes.log"; then
     parts+=("themes skipped (no Super Mario World ROM)")
   elif [ "$tc" = 0 ] && [ -n "${tt:-}" ]; then
-    parts+=("themes $tp of $tt pages ($nk known to fail)")
+    parts+=("themes $tp of $tt pages (${nk:-0} known findings, tests/theme-known.json)")
   else
     failed+=("themes ($log/themes.log; build/themes/report.txt, sheets in build/themes/sheets)")
     parts+=("themes ${tp:-?} of ${tt:-?} pages FAILED")
