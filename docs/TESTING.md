@@ -13,6 +13,7 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | | |
 |---|---|
 | `scripts/check-games.sh` | **the one command**: builds, then runs the whole suite |
+| `scripts/pr-check.sh` | before a pull request: the build, the translations, the suite once (the games the branch touches, or all of them when shared code changed; `--full` every case, always before a release) and the theme check; its Host: line says which suite ran |
 | `tools/regress.py` | the suite's runner |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
 | `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case |
@@ -23,7 +24,7 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | `../test-data/<game>/` | test states and saves (never in the repo) |
 | `../test-data/golden/<game>/<case>/` | the approved pictures (never in the repo) |
 | `build/regress/index.html` | the last run's report: every case, what it expected, its pictures |
-| `build/verified/<commit>` | written by a full passing run on a clean tree; the build and install scripts look for it. A commit that changes nothing the suite runs (a hook, the wiki, the Android build scripts: `tools/regress_changed.py`'s list) carries the last stamp forward, and a commit stamped in another worktree of the repository is stamped here too (`scripts/verified.sh` does both; `carried_from` in the file names the run's own commit, `found_in` the worktree) |
+| `build/verified/<commit>` | written by a passing run on a clean tree (the whole suite or `--changed`, by itself or from `scripts/pr-check.sh`); the build and install scripts look for it. A commit that changes nothing the suite runs (a hook, the wiki, the Android build scripts: `tools/regress_changed.py`'s list) carries the last stamp forward, and a commit stamped in another worktree of the repository is stamped here too (`scripts/verified.sh` does both; `carried_from` in the file names the run's own commit, `found_in` the worktree) |
 
 ## Running
 
@@ -36,6 +37,16 @@ scripts/check-games.sh --list
 scripts/check-games.sh --uncovered  # rules no case checks, those checked by hand, games without a fresh boot
 tools/regress.py --update CASE...   # approve pictures as goldens, after looking at them
 ```
+
+Cases run side by side (`-j N`, the cores less one by default; each in a
+folder of its own, the report in the cases' order). `--changed` picks the
+games by `tools/regress_changed.py`: a game's own sources, rules page,
+cases and tools run that game; shared code (`src/game.c`, `ui.c`, `emu.c`
+...), the Makefile, the cores' patches, the harness and the suite itself
+run every game; the wiki, the docs and the Android build run nothing. A
+pass on a clean tree, `--changed` or whole, stamps the commit, and
+`scripts/pr-check.sh` runs the same: one run a commit, not one for the
+stop hook and another for the pull request (#94).
 
 A game whose ROM isn't here is skipped (and said so); a case whose state is
 missing fails. ROMs are looked for in `$RETRODS_ROMS`, beside the repo, then
