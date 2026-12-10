@@ -720,13 +720,13 @@ static int nIconTint;
 #define AUDIT_MAX 4000
 typedef struct {
 	char kind; /* t text (bitmap font), l label (Barlow), i icon, k key, p panel, g group, f fill */
-	int screen, state, size;
+	int screen, state, size, inactive;
 	SDL_Rect r;
 	SDL_Color c;
 	char text[80];
 } AuditItem;
 static AuditItem* audit;
-static int nAudit, auditOn = -1;
+static int nAudit, auditOn = -1, auditInactive;
 static bool audit_on(void) {
 	if (auditOn < 0) {
 		auditOn = getenv("RETRODS_THEME_AUDIT") != NULL;
@@ -738,7 +738,7 @@ static bool audit_on(void) {
 static void audit_add(char kind, int screen, SDL_Rect r, SDL_Color c, int state, int size, const char* text) {
 	if (!audit_on() || nAudit >= AUDIT_MAX || screen < 0 || screen >= nScreens) return;
 	AuditItem* a = &audit[nAudit++];
-	a->kind = kind, a->screen = screen, a->r = r, a->c = c, a->state = state, a->size = size;
+	a->kind = kind, a->screen = screen, a->r = r, a->c = c, a->state = state, a->size = size, a->inactive = auditInactive;
 	a->text[0] = 0;
 	if (text) {
 		/* (one line, no quotes: the check reads it back by spaces) */
@@ -757,8 +757,8 @@ static void audit_write(const char* shot) {
 	for (int s = 0; s < nScreens; ++s) fprintf(f, "screen %d %d %d %d %d\n", s, screens[s].rect.x, screens[s].rect.y, screens[s].rect.w, screens[s].rect.h);
 	for (int i = 0; i < nAudit; ++i) {
 		AuditItem* a = &audit[i];
-		fprintf(f, "%c %d %d %d %d %d %d %d %d %d %d %d %s\n", a->kind, a->screen, a->r.x, a->r.y, a->r.w, a->r.h, a->c.r, a->c.g, a->c.b, a->c.a,
-		        a->state, a->size, a->text);
+		fprintf(f, "%c %d %d %d %d %d %d %d %d %d %d %d %d %s\n", a->kind, a->screen, a->r.x, a->r.y, a->r.w, a->r.h, a->c.r, a->c.g, a->c.b, a->c.a,
+		        a->state, a->size, a->inactive, a->text);
 	}
 	fclose(f);
 }
@@ -766,6 +766,14 @@ static void audit_write(const char* shot) {
 #else
 #define AUDIT(...) ((void) 0)
 #endif
+
+void ui_inactive(bool on) {
+#ifndef __ANDROID__
+	auditInactive = on;
+#else
+	(void) on;
+#endif
+}
 
 static void icon_drop(void) {
 	for (int i = 0; i < nIconTint; ++i) ui_free_image(iconTint[i].tex);

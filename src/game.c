@@ -3105,6 +3105,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		if (off && !strcmp(key, "frame_buffer")) snprintf(val, sizeof(val), tr("Always on here"));
 		bool has = game_has(st);
 		SDL_Color vc = off ? C_DIS : ui_value_color(sel);
+		ui_inactive(off != NULL);
 		ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, st->label, off ? C_DIS : C_TEXT, -1);
 		int lw = ui_font_width(TF_BOLD, lc, st->label);
 		int ax = r.x + r.w - mg->pad;
@@ -3113,6 +3114,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		ui_font_text(scr, TF_BOLD, ax - cap, cy, lc, val, vc, 1);
 		int bx = ax - cap * 2 - vw;
 		ui_font_text(scr, TF_BOLD, bx, cy, cap, "‹", sel ? C_TEXT : C_DIS, 1);
+		ui_inactive(false);
 		rowBack[i] = (SDL_Rect) { bx - cap * 2, r.y, cap * 3, r.h };
 		if (has) {
 			/* the Game tag, after the label */
@@ -3533,8 +3535,10 @@ static void pause_key(int scr, const PauseGeom* g, int i, int cap, int isz, bool
 	/* (asking first: amber, its text dark red; the owner, Dec 7, 2026) */
 	int st = armed ? KEY_WARN : sel ? KEY_SEL : onPanel ? KEY_FLAT : KEY_PLAIN;
 	ui_key(scr, g->r[i], g->rad, st);
+	ui_inactive(!en);
 	icon_label(scr, g->r[i], -1, armed ? PI_NONE : item_icon(it), isz, cap, item_text(it, g->gallery), armed ? UI_WARN_INK : pause_ink(sel, en, false),
 	           sel ? ui_key_mid(KEY_SEL) : onPanel ? ui_accent_color(AC_HEADER) : ui_key_mid(KEY_PLAIN), g->pad);
+	ui_inactive(false);
 }
 
 /* a slot's picture in r: the state's picture, the game's logo for a state
@@ -3617,8 +3621,10 @@ static void draw_game_page(int scr) {
 				else if (prev >= 0 && prev != menuSel) ui_group_line(scr, r.x + g.pad, r.y, r.w - g.pad * 2);
 				bool red = menuItems[i] == M_EXIT || menuItems[i] == armedItem;
 				bool armed = menuItems[i] == armedItem;
+				ui_inactive(!en);
 				icon_label(scr, r, r.x + g.pad, item_icon(menuItems[i]), cap * 3 / 2, cap, item_text(menuItems[i], false), armed ? UI_WARN_INK : pause_ink(sel, en, red),
 				           armed ? UI_WARN : sel ? ui_key_mid(KEY_SEL) : ui_accent_color(AC_HEADER), g.pad);
+				ui_inactive(false);
 				prev = i;
 			}
 		}
@@ -3668,6 +3674,7 @@ static void draw_game_page(int scr) {
 			bool sel = i == menuSel && it != armedItem, en = item_enabled(it), red = it == M_EXIT || it == armedItem;
 			bool armed = it == armedItem;
 			ui_key(scr, c, c.h / 2, armed ? KEY_WARN : sel ? KEY_SEL : KEY_PLAIN);
+			ui_inactive(!en);
 			pause_icon(scr, item_icon(it), c, c.w * 45 / 100, armed ? UI_WARN_INK : pause_ink(sel, en, red && !sel), armed ? UI_WARN : sel ? ui_key_mid(KEY_SEL) : ui_key_mid(KEY_PLAIN));
 			int cc = cap * 7 / 10;
 			const char* nm = item_text(it, true);
@@ -3676,6 +3683,7 @@ static void draw_game_page(int scr) {
 			/* (under the buttons, on the darkened game: light in either theme) */
 			SDL_Color ink = !en ? C_DIS : red ? (SDL_Color) { 255, 112, 112, 255 } : (SDL_Color) { 214, 214, 226, 255 };
 			ui_font_text(scr, TF_BOLD, c.x + c.w / 2, c.y + c.h + px * 2 + cap * 7 / 10, cc, nm, ink, 0);
+			ui_inactive(false);
 		}
 	}
 	(void) gap;
