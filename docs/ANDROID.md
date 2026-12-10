@@ -175,4 +175,5 @@ for the Java side (`build/host/retrods-android`): the second display at any
 size (`STUB_SECOND=WxH`, or `none` for one display, with a hinge), the
 folder picker, the sign-in box, the update path, the menus' Android-only
 rows (Video clips, Folders, Rotation). `scripts/pr-check.sh` builds it
-before every pull request. Its README says how.
+when a pull request changes Android-side code, and with `--full`. Its
+README says how.

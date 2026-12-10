@@ -15,8 +15,11 @@ parts that would, video clips' encoder, are stood in for). It also lays
 the cores out as the APK has them, `build/host/android-cores/libsnes_a.so`
 to `_c` and `libswanstation.so` (copies of `build/host/`'s), where the
 program looks unless `RETRODS_CORE_DIR` says otherwise.
-`scripts/pr-check.sh` builds it before every pull request (#82), so a
-function added to `android.c` without a stand-in here shows there.
+`scripts/pr-check.sh` builds it when a pull request changes Android-side
+code (`tools/regress_changed.py android`: `android.c` and `.h`, this
+folder, `android/`, the Makefile, the sources with an `#ifdef
+__ANDROID__`) and always with `--full` (#82), so a function added to
+`android.c` without a stand-in here shows there.
 
 Run it like the desktop app, with these on top:
 
