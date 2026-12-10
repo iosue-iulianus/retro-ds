@@ -2934,7 +2934,7 @@ static void draw_set_row(const Config* cfg, int scr, SDL_Rect r, const Setting* 
 	if (!st) {
 		const char* val = !strcmp(id, "@sgdb_key") ? (sgdb_key_from_config() ? N_("In retrods.cfg") : sgdb_has_key() ? N_("Set") : N_("Not set"))
 		                                            : action_value(id);
-		const char* label = !strcmp(id, "@sgdb_key") ? "SteamGridDB key" : action_label(id);
+		const char* label = !strcmp(id, "@sgdb_key") ? N_("SteamGridDB key") : action_label(id);
 		bool off = action_off(id) != NULL;
 		int vw = val ? ui_font_width(TF_BOLD, px * 5, tr(val)) + px * 8 : 0;
 		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, ax - vw - px * 4 - (r.x + px * 6), tr(label)), label, off ? C_OFF : C_TEXT, -1);

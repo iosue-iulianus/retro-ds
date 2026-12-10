@@ -2716,6 +2716,10 @@ msgstr ""
 msgid "SteamGridDB didn't answer."
 msgstr ""
 
+#: src/library.c:2937
+msgid "SteamGridDB key"
+msgstr ""
+
 #: src/sgdb.c:724
 msgid "SteamGridDB's answer couldn't be read."
 msgstr ""
