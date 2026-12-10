@@ -444,9 +444,10 @@ replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
    COMMIT CASE`.
    **The theme check** (`tools/theme_check.py`, #86; `scripts/pr-check.sh`
    runs it when the branch changes what it draws, and with `--full`): every UI page RetroDS draws, in all 14 Light/dark x Color
-   combinations, against WCAG's contrast floors (4.5:1 text, 3:1 large text
-   and icons), the selected item told apart, no fixed colour outside the
-   theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
+   combinations (one start per page, the colours switched live), against
+   what's hard to read (the owner, Dec 10, 2026, #87: text under 3:1,
+   icons under 2:1; not WCAG's 4.5:1), the selected item told apart, no
+   fixed colour outside the theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
    page or component isn't done until it's in the check (a run's script
    and its `MARKS` in `RUNS`) and passes**, its sheet looked at. A greyed-out
    control is drawn inside `ui_inactive(true)` / `(false)`. Findings left
