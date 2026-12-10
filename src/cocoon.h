@@ -3,7 +3,7 @@
  * Cocoon lists the emulators it can start for each platform as "players",
  * from its own platform files (android/<platform>.yaml in its repository).
  * It also imports a platform file as custom players (Cocoon: Settings >
- * Library & Data > Custom players, Select). cocoon_export writes two such
+ * Library & Data > Custom players, import). cocoon_export writes two such
  * files, snes.yaml and psx.yaml, each holding RetroDS's player alone, into
  * <data folder>/cocoon, for the player to import (Settings > Integrations >
  * Add RetroDS to Cocoon). The player is the one proposed for Cocoon's own

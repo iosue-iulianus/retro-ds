@@ -2621,9 +2621,9 @@ static void draw_cocoon_steps(int scr, SDL_Rect area) {
 		N_("Saves RetroDS as a player for Cocoon, in this folder:"),
 		NULL, /* the folder */
 		N_("Then, in Cocoon:"),
-		N_("1. Settings > Library & Data > Custom players: press Select and import snes.yaml, then psx.yaml."),
+		N_("1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml."),
 		N_("2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."),
-		N_("3. For one game: press Y on the game, Edit, then Player: RetroDS."),
+		N_("3. For one game: edit the game, then Player: RetroDS."),
 	};
 	int n = (int) (sizeof(steps) / sizeof(steps[0]));
 	int px = (int) ui_px(scr), gap = px * 3;
