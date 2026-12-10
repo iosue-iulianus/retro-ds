@@ -327,6 +327,7 @@ static const char* const perGameKeys[] = {
 	"button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
 	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "yi_background", "yi_crying", "yi_beeps",
 	"ff6_party_list",
+	"clip_seconds", "clip_fps", /* (#66: the owner, Dec 10, 2026: each game its own) */
 };
 
 bool config_key_per_game(const char* key) {

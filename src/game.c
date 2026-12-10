@@ -2955,12 +2955,12 @@ static bool game_has_key(const char* k) {
 		if (!strcmp(gameKeys[i], k)) return true;
 	return false;
 }
-/* rows that are always for all games, whichever of This game / All games is
- * lit: the app's, not a game's (#66). A game's file can't hold them
- * (config.c's perGameKeys), so one left there by an older version is no
- * value of the game's own: no Game tag, nothing for X to take away. */
+/* a row that's always for all games, whichever of This game / All games is
+ * lit: Pause menu, the app's, not a game's. A game's file can't hold it
+ * (config.c's perGameKeys), so one left there is no value of the game's
+ * own: no Game tag, nothing for X to take away. */
 static bool row_all_games(const char* k) {
-	return !strcmp(k, "pause_menu") || !strcmp(k, "clip_seconds") || !strcmp(k, "clip_fps");
+	return !strcmp(k, "pause_menu");
 }
 static bool game_has(const Setting* st) {
 	if (row_all_games(st->key)) return false;
@@ -3055,12 +3055,9 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		SDL_Rect r = srow_rect(scr, 0);
 		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, tr("Saved for this game"), C_DIS);
 	}
-	/* (on a row that's always for all games the bar shows All games, whichever
-	 * is chosen: where its change goes; the choice is back on the next row) */
-	bool shownAll = scopeAll || (rowSel > 0 && rowSel <= n && row_all_games(rowKeys[curPage][rowSel - 1]));
 	for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h) {
 		SDL_Rect r = scope_rect(scr, h);
-		bool on = (h == 1) == shownAll;
+		bool on = (h == 1) == scopeAll;
 		ui_key(scr, r, rad, on ? (rowSel == 0 ? KEY_SEL : KEY_LIT) : KEY_PLAIN);
 		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, h ? "All games" : "This game", on ? (rowSel == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT))) : C_DIS);
 	}
@@ -3128,7 +3125,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		if (sel) {
 			note = off ? off : has ? N_("This game has its own value. X or tap Game: use the all-games value"): st->note;
 			if (!off && row_all_games(key)) {
-				/* (#66: the app's, not a game's; said before what the row does) */
+				/* (Pause menu: the app's, not a game's; said before what the row does) */
 				static char both[400];
 				snprintf(both, sizeof(both), "%s %s", tr("Always for all games."), tr(st->note));
 				note = both;
