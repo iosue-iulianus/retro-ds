@@ -141,12 +141,12 @@ msgstr ""
 msgid "%s, Select, Start or L3. Tap to keep it as it is"
 msgstr ""
 
-#: src/ra.c:788
+#: src/ra.c:824
 #, c-format
 msgid "%u of %u achievements unlocked"
 msgstr ""
 
-#: src/ra.c:1162
+#: src/ra.c:1198
 #, c-format
 msgid "%u of %u unlocked · %u of %u points · casual"
 msgstr ""
@@ -315,7 +315,7 @@ msgstr ""
 msgid "A: try again."
 msgstr ""
 
-#: src/ra.c:823
+#: src/ra.c:859
 msgid "ACHIEVEMENT UNLOCKED"
 msgstr ""
 
@@ -327,7 +327,7 @@ msgstr ""
 msgid "Add a note (optional): what happened, and what you expected to happen."
 msgstr ""
 
-#: src/ra.c:786 src/ra.c:831
+#: src/ra.c:822 src/ra.c:867
 #, c-format
 msgid "All %u achievements unlocked"
 msgstr ""
@@ -478,7 +478,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: src/ra.c:843
+#: src/ra.c:879
 msgid "Back online"
 msgstr ""
 
@@ -634,7 +634,7 @@ msgstr ""
 msgid "Check now"
 msgstr ""
 
-#: src/ra.c:699
+#: src/ra.c:735
 msgid "Check ra_username and ra_password in retrods.cfg"
 msgstr ""
 
@@ -806,7 +806,7 @@ msgstr ""
 msgid "Couldn't check for updates: GitHub listed no release."
 msgstr ""
 
-#: src/ra.c:676
+#: src/ra.c:712
 msgid "Couldn't connect"
 msgstr ""
 
@@ -837,7 +837,7 @@ msgstr ""
 msgid "Couldn't keep that choice."
 msgstr ""
 
-#: src/ra.c:761
+#: src/ra.c:797
 msgid "Couldn't load the achievements"
 msgstr ""
 
@@ -1111,7 +1111,7 @@ msgstr ""
 msgid "Game"
 msgstr ""
 
-#: src/ra.c:832
+#: src/ra.c:868
 msgid "GAME COMPLETED"
 msgstr ""
 
@@ -1498,7 +1498,7 @@ msgstr ""
 msgid "Loading logo..."
 msgstr ""
 
-#: src/ra.c:979 src/ra.c:1151
+#: src/ra.c:1015 src/ra.c:1187
 msgid "Loading the achievements..."
 msgstr ""
 
@@ -1582,7 +1582,7 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/ra.c:758
+#: src/ra.c:794
 #, c-format
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr ""
@@ -1683,7 +1683,7 @@ msgstr ""
 msgid "Not set"
 msgstr ""
 
-#: src/ra.c:769
+#: src/ra.c:805
 msgid "Not supported by RetroAchievements"
 msgstr ""
 
@@ -1732,7 +1732,7 @@ msgstr ""
 msgid "off"
 msgstr ""
 
-#: src/ra.c:992
+#: src/ra.c:1028
 msgid "Off while a patch is on"
 msgstr ""
 
@@ -1752,7 +1752,7 @@ msgstr ""
 msgid "Off: the left stick does nothing in games."
 msgstr ""
 
-#: src/ra.c:840
+#: src/ra.c:876
 msgid "Offline"
 msgstr ""
 
@@ -1930,7 +1930,7 @@ msgstr ""
 msgid "Playing"
 msgstr ""
 
-#: src/ra.c:676
+#: src/ra.c:712
 msgid "Playing without achievements this time"
 msgstr ""
 
@@ -1942,11 +1942,11 @@ msgstr ""
 msgid "PM"
 msgstr ""
 
-#: src/ra.c:590 src/ra.c:1222
+#: src/ra.c:626 src/ra.c:1258
 msgid "point"
 msgstr ""
 
-#: src/ra.c:590 src/ra.c:1222
+#: src/ra.c:626 src/ra.c:1258
 msgid "points"
 msgstr ""
 
@@ -2098,19 +2098,19 @@ msgstr ""
 msgid "Resumed from slot %d"
 msgstr ""
 
-#: src/ra.c:926
+#: src/ra.c:962
 msgid "RetroAchievements couldn't start"
 msgstr ""
 
-#: src/ra.c:992
+#: src/ra.c:1028
 msgid "RetroAchievements doesn't allow patched games"
 msgstr ""
 
-#: src/ra.c:1151
+#: src/ra.c:1187
 msgid "RetroAchievements is off"
 msgstr ""
 
-#: src/ra.c:790
+#: src/ra.c:826
 msgid "RETROACHIEVEMENTS · CASUAL"
 msgstr ""
 
@@ -2553,7 +2553,7 @@ msgstr ""
 msgid "Sign in"
 msgstr ""
 
-#: src/ra.c:699
+#: src/ra.c:735
 msgid "Sign in again in the game list's Settings"
 msgstr ""
 
@@ -2561,7 +2561,7 @@ msgstr ""
 msgid "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
 msgstr ""
 
-#: src/ra.c:699
+#: src/ra.c:735
 msgid "Sign-in failed"
 msgstr ""
 
@@ -3027,7 +3027,7 @@ msgstr ""
 msgid "the top face button"
 msgstr ""
 
-#: src/ra.c:769
+#: src/ra.c:805
 msgid "Their set for this game needs another version of the ROM"
 msgstr ""
 
@@ -3055,7 +3055,7 @@ msgstr ""
 msgid "This game has its own value. X or tap Game: use the all-games value"
 msgstr ""
 
-#: src/ra.c:784 src/ra.c:1160
+#: src/ra.c:820 src/ra.c:1196
 msgid "This game has no achievements yet"
 msgstr ""
 
@@ -3157,19 +3157,19 @@ msgstr ""
 msgid "Undo save"
 msgstr ""
 
-#: src/ra.c:759
+#: src/ra.c:795
 msgid "Unknown version of this game"
 msgstr ""
 
-#: src/ra.c:1222
+#: src/ra.c:1258
 msgid "Unlocked"
 msgstr ""
 
-#: src/ra.c:843
+#: src/ra.c:879
 msgid "Unlocks sent"
 msgstr ""
 
-#: src/ra.c:840
+#: src/ra.c:876
 msgid "Unlocks will be sent when the connection is back"
 msgstr ""
 
