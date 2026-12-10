@@ -5,7 +5,8 @@
 # (scripts/check-games.sh: tools/regress.py's cases, with the ROMs
 # tools/games.py finds beside the repository or in ~; CI can't run these:
 # they're game data) and the theme check (every UI page in the 14
-# Light/dark x Color combinations, tools/theme_check.py, #86).
+# Light/dark x Color combinations, tools/theme_check.py, #86), and that
+# every game, file and page is in the suite (tools/suite_check.py, #99).
 #
 # The suite runs once (#94): the games the branch touches (check-games.sh
 # --changed: tools/regress_changed.py decides, and shared code, the
@@ -81,12 +82,23 @@ step() { echo; echo "== $1"; }
 
 step "self-tests"
 st=0 sn=0
-for s in "scripts/ci/no-game-data.sh test" "scripts/ci/needed.sh test" "scripts/issue-names.sh test" "scripts/pr-check.sh test"; do
+for s in "bash scripts/ci/no-game-data.sh test" "bash scripts/ci/needed.sh test" "bash scripts/issue-names.sh test" "bash scripts/pr-check.sh test" \
+         "python3 tools/suite_check.py test"; do
   sn=$((sn + 1))
-  if bash $s > "$log/selftest.log" 2>&1; then st=$((st + 1)); else failed+=("self-test: $s"); tail -n 5 "$log/selftest.log"; fi
+  if $s > "$log/selftest.log" 2>&1; then st=$((st + 1)); else failed+=("self-test: $s"); tail -n 5 "$log/selftest.log"; fi
 done
 echo "$st of $sn passed"
 parts+=("self-tests $st of $sn")
+
+step "every game, file and page in the suite (tools/suite_check.py, #99)"
+if python3 tools/suite_check.py > "$log/suite-check.log" 2>&1; then
+  nw=$(grep -c '^warn ' "$log/suite-check.log")
+  grep '^warn ' "$log/suite-check.log"
+  parts+=("suite check passed$([ "$nw" != 0 ] && echo " ($nw warnings)")"); echo "passed ($nw warnings)"
+else
+  failed+=("suite check ($log/suite-check.log: what's missing, docs/TESTING.md's Adding a game to the suite)"); parts+=("suite check FAILED")
+  grep -E '^(FAIL|warn) |^Traceback|Error' "$log/suite-check.log"
+fi
 
 step "no game data in the branch"
 base=$(git merge-base origin/retrods HEAD)
@@ -103,7 +115,7 @@ else
 fi
 
 step "ES-DE's files (make test-esde, with ES-DE's lists from ../test-data/es-de)"
-if make test-esde > "$log/esde.log" 2>&1; then
+if make -j"$(nproc)" test-esde > "$log/esde.log" 2>&1; then
   n=$(sed -n 's/^\([0-9]* of [0-9]*\) passed$/\1/p' "$log/esde.log" | tail -n 1)
   grep -q '^skipped' "$log/esde.log" && n="$n, ES-DE's own lists not found"
   parts+=("ES-DE $n"); echo "passed ($n)"
@@ -114,7 +126,7 @@ fi
 step "translations (as CI's i18n check)"
 if python3 tools/i18n.py test > "$log/i18n.log" 2>&1 && python3 tools/i18n.py all >> "$log/i18n.log" 2>&1 &&
    git diff --exit-code --quiet -- assets/i18n/retrods.pot src/i18n_data.c src/i18n_data.h &&
-   make test-i18n >> "$log/i18n.log" 2>&1; then
+   make -j"$(nproc)" test-i18n >> "$log/i18n.log" 2>&1; then
   parts+=("i18n passed"); echo "passed"
 else
   failed+=("i18n ($log/i18n.log; tools/i18n.py all and commit what it changes)"); parts+=("i18n FAILED")
