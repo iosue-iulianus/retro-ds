@@ -8,8 +8,11 @@ untracked files included. Each changed file is one of:
   and its own tools: that game;
 - something that can't change what the tests run (the wiki, the README, the
   changelog, other docs, Android-only code, the release scripts): nothing;
-- anything else (shared code, the Makefile, the test tools themselves):
-  every game.
+- shared (SHARED: the app's own code every game runs, the Makefile, the
+  test tools themselves): every game;
+- a file on no list: every game too, but tools/suite_check.py fails on
+  it (#99): each file under src/ and tools/ is on one list, so a new
+  game's files can't fall outside the selection unnoticed.
 
 select() returns (tags, or None for every game; the reasons; the base).
 RetroDS's replacement for GBA DS's gcov map (regress_deps.py, in git
@@ -34,8 +37,34 @@ OWN["smw"] += ["src/ra.c", "src/ra_game.[ch]", "tools/ra/*", "tools/ra_mock.py",
 
 # what can't change what the suite runs
 NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "VERSION", "LICENSE", "android/*", "src/android.[ch]", "docs/*", "assets/brand/*",
-             ".github/*", "scripts/build-android.sh", "scripts/build-local.sh", "scripts/install-duo.sh", "scripts/duo-*.sh", "dist/*",
-             "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*", "po/*", "i18n/*"]
+             ".github/*", "scripts/build-android.sh", "scripts/build-local.sh", "scripts/install-duo.sh", "scripts/duo-*.sh",
+             "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*",
+             # (tools the suite doesn't run: by hand, for research or for the owner's mockups)
+             "tools/explore_bits.py", "tools/sharkport.py", "tools/ramdiff.py", "tools/logo_transparent.py", "tools/mockups.py",
+             "tools/suite_check.py"]
+
+# the folders whose every file must be on a list (tools/suite_check.py);
+# anything else outside them (scripts/, tests/, third_party/...) not named
+# above is shared
+CHECKED = ("src/", "tools/")
+
+# shared: what every game runs (the app's own code, the core's loader, the
+# game list and menus), the build, and the suite's own tools. A change to
+# one runs every game. Named one by one (#99): a new file goes on a game's
+# OWN list, here or on NO_EFFECT, or tools/suite_check.py fails.
+SHARED = ["Makefile",
+          # the app
+          "src/bezel.[ch]", "src/bezel_logo.c", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]",
+          "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/emu.[ch]", "src/esde.[ch]", "src/folderpick.[ch]", "src/font.[ch]",
+          "src/fonts_data.[ch]", "src/game.[ch]", "src/game_screens.h", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
+          "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/libretro.h", "src/logo.[ch]", "src/main.c",
+          "src/mapcap.[ch]", "src/mapper.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/sgdb.[ch]",
+          "src/sgdb_ui.c", "src/sha256.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
+          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/writes.h",
+          # the harness, the test programs and the suite's tools
+          "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/androidtest/*",
+          "tools/check_games.py", "tools/duo_run.py", "tools/games.py", "tools/look.py", "tools/regress.py", "tools/replay.py",
+          "tools/sheet.py", "tools/theme_check.py", "tools/update_mock.py"]
 
 
 # what the theme check (tools/theme_check.py) draws or runs: every UI page
@@ -99,9 +128,12 @@ def select(base=None):
             reasons.append("%s: %s" % (f, " ".join(mine)))
         elif match(f, NO_EFFECT):
             reasons.append("%s: nothing to run" % f)
-        else:
+        elif match(f, SHARED) or not f.startswith(CHECKED):
             everything = True
             reasons.append("%s: shared, every game" % f)
+        else:
+            everything = True
+            reasons.append("%s: on no list (tools/regress_changed.py), every game" % f)
     return (None if everything else tags), reasons, base
 
 
