@@ -2790,10 +2790,12 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 		/* (the value keeps at most 55% of the row, the label the rest: either is set smaller to fit) */
 		int vcap = fit_cap(TF_BOLD, px * 5, r.w * 55 / 100, val), vw = ui_font_width(TF_BOLD, vcap, val);
 		int lroom = (ax - px * 16 - vw) - (r.x + px * 6) - px * 8;
+		ui_inactive(off);
 		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, lroom, rows[i]->label), rows[i]->label, off ? C_OFF : C_TEXT, -1);
 		ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
 		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, off ? C_OFF : ui_value_color(i == sel), 1);
 		ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, r.y + r.h / 2, px * 6, "‹", i == sel ? C_TEXT : C_DIM, 1);
+		ui_inactive(false);
 	}
 	if (n > SET_VIS) {
 		/* more rows than fit: a bar down the panel's right edge */

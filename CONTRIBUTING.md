@@ -67,6 +67,7 @@ A few rules hold for every game:
 
 - **Look at it.** `scripts/look.sh GAME STATE SCRIPT` runs the real app without a window at a Duo's two screen sizes and writes one picture of both screens as the handheld is held (or a frame sheet for anything that moves). `fresh` as the state powers the game on with no save. Open the pictures at full size; for anything visible, put them in the pull request with a line on what you expected and what you saw.
 - **The suite.** `scripts/check-games.sh` builds everything and runs every game's cases (`tests/regress/`), about 5 minutes; `--changed` runs only the games your branch touches, `--fast` skips the slow ones. Games whose ROM it can't find are skipped. Most cases start from the owner's test states and compare with approved pictures, which aren't in the repository (they come from the games), so on your machine many will say a state is missing: run what you can, say so in the pull request, and the owner runs the whole suite before merging.
+- **The theme check.** `tools/theme_check.py` opens every UI page RetroDS draws in all 14 combinations of Light/dark mode and Color, and checks text contrast (WCAG's 4.5:1, 3:1 for large text and icons), that the selected item stands out, and that nothing keeps a fixed colour outside the theme; it writes a contact sheet per page to `build/themes/sheets/`. It needs Super Mario World (USA). A new page or component (a menu, a notice, a card) isn't done until it's added to the check and passes: add a run's script and the page's mark in its `RUNS`, and draw a greyed-out control between `ui_inactive(true)` and `ui_inactive(false)`.
 - **The harness** (`build/host/retrods-harness CORE ROM OUTDIR SCRIPT`) runs the core frame by frame from a script: load and save states, hold buttons, wait on the game's memory, take pictures, read and write memory. Its commands are listed at the top of `tools/retrods-harness.c`. SNES addresses are written as the CPU sees them (`7E0998`).
 - **Never let a test write beside your ROMs.** `look` and the suite use scratch folders; if you run the app yourself, always pass `--save_dir` in a scratch folder (by default battery saves are written beside the ROM).
 - **Say where you measured.** Frame rates and timings are tagged *host* or *device*.
@@ -103,6 +104,7 @@ Before you ask for a review:
 - [ ] `make` and `make tools` build without new warnings
 - [ ] `scripts/check-games.sh --changed` run (what passed, and what couldn't run without the owner's test data)
 - [ ] `look` pictures attached with what you expected and saw, if anything visible changed
+- [ ] `tools/theme_check.py` run, if a menu, notice or other UI page changed or was added (a new one added to it)
 - [ ] a case for what you changed or fixed, in `tests/regress/<game>.json`
 - [ ] `python3 tools/i18n.py all` run, if any player-facing string changed
 - [ ] the game's rules page updated first, if what a game shows changed

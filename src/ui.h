@@ -240,6 +240,10 @@ enum { AC_BG, AC_HEADER, AC_ROW, AC_BTN, AC_BTN_SEL, AC_EDGE, AC_HI, AC_HI_INK, 
 void ui_accent(const char* id);              /* by its name in the config ("red"...); unknown: red */
 SDL_Color ui_accent_color(int role);
 bool ui_theme_light(void);
+/* What's drawn until ui_inactive(false) is a control greyed out because it
+ * can't be used now: the theme check (issue #86) leaves it out of its contrast
+ * floors, as WCAG leaves out inactive controls. Nothing else changes. */
+void ui_inactive(bool on);
 SDL_Color ui_key_ink(void);
 /* a setting's value on its row: the highlight colour; with red, red (white
  * on the selected row) instead of red's gold (the owner, Dec 7, 2026) */

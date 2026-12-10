@@ -710,12 +710,78 @@ static struct {
 	int w, h;
 } iconTint[ICON_TINTS];
 static int nIconTint;
+/* The theme check (issue #86, tools/theme_check.py): with RETRODS_THEME_AUDIT
+ * set, what a frame drew that the theme decides (text, icons, keys, panels,
+ * fills) is noted, and written beside each SHOT's picture as <picture>.draws,
+ * one line each: its kind, screen, rect (in the screen's pixels), colour and
+ * what else it has. The check measures each against the picture's own pixels
+ * under it. The desktop only; nothing is noted without the variable. */
+#ifndef __ANDROID__
+#define AUDIT_MAX 4000
+typedef struct {
+	char kind; /* t text (bitmap font), l label (Barlow), i icon, k key, p panel, g group, f fill */
+	int screen, state, size, inactive;
+	SDL_Rect r;
+	SDL_Color c;
+	char text[80];
+} AuditItem;
+static AuditItem* audit;
+static int nAudit, auditOn = -1, auditInactive;
+static bool audit_on(void) {
+	if (auditOn < 0) {
+		auditOn = getenv("RETRODS_THEME_AUDIT") != NULL;
+		if (auditOn) audit = calloc(AUDIT_MAX, sizeof(*audit));
+		if (!audit) auditOn = 0;
+	}
+	return auditOn;
+}
+static void audit_add(char kind, int screen, SDL_Rect r, SDL_Color c, int state, int size, const char* text) {
+	if (!audit_on() || nAudit >= AUDIT_MAX || screen < 0 || screen >= nScreens) return;
+	AuditItem* a = &audit[nAudit++];
+	a->kind = kind, a->screen = screen, a->r = r, a->c = c, a->state = state, a->size = size, a->inactive = auditInactive;
+	a->text[0] = 0;
+	if (text) {
+		/* (one line, no quotes: the check reads it back by spaces) */
+		int n = 0;
+		for (const char* p = text; *p && n < (int) sizeof(a->text) - 1; ++p) a->text[n++] = *p == '\n' || *p == '\r' || *p == '\t' ? ' ' : *p;
+		a->text[n] = 0;
+	}
+}
+static void audit_write(const char* shot) {
+	if (!audit_on()) return;
+	char path[600];
+	snprintf(path, sizeof(path), "%s.draws", shot);
+	FILE* f = fopen(path, "w");
+	if (!f) return;
+	fprintf(f, "theme %s\n", ui_theme_light() ? "light" : "dark");
+	for (int s = 0; s < nScreens; ++s) fprintf(f, "screen %d %d %d %d %d\n", s, screens[s].rect.x, screens[s].rect.y, screens[s].rect.w, screens[s].rect.h);
+	for (int i = 0; i < nAudit; ++i) {
+		AuditItem* a = &audit[i];
+		fprintf(f, "%c %d %d %d %d %d %d %d %d %d %d %d %d %s\n", a->kind, a->screen, a->r.x, a->r.y, a->r.w, a->r.h, a->c.r, a->c.g, a->c.b, a->c.a,
+		        a->state, a->size, a->inactive, a->text);
+	}
+	fclose(f);
+}
+#define AUDIT(...) audit_add(__VA_ARGS__)
+#else
+#define AUDIT(...) ((void) 0)
+#endif
+
+void ui_inactive(bool on) {
+#ifndef __ANDROID__
+	auditInactive = on;
+#else
+	(void) on;
+#endif
+}
+
 static void icon_drop(void) {
 	for (int i = 0; i < nIconTint; ++i) ui_free_image(iconTint[i].tex);
 	nIconTint = 0;
 }
 void ui_icon(int screen, int id, SDL_Rect box, SDL_Color c) {
 	if (id < 0 || id >= ICON_COUNT) return;
+	AUDIT('i', screen, box, c, id, 0, NULL);
 	int k = -1;
 	for (int i = 0; i < nIconTint; ++i)
 		if (iconTint[i].id == id && iconTint[i].c.r == c.r && iconTint[i].c.g == c.g && iconTint[i].c.b == c.b && iconTint[i].c.a == c.a) k = i;
@@ -1947,6 +2013,7 @@ static bool sw_render(int v) {
  * (the block fills in the op) and return instead of drawing. */
 #define RECORD(screen, kind) DrawOp* o = rec(screen, kind); if (o)
 
+
 void ui_clip(int screen, const SDL_Rect* clip) {
 	RECORD(screen, clip ? OP_CLIP : OP_NOCLIP) {
 		if (clip) o->r = *clip;
@@ -1960,6 +2027,9 @@ static bool inKey;
 static void key_layer(int screen, SDL_Rect r, SDL_Color c);
 void ui_clear(void) {
 	keyCount[0] = keyCount[1] = 0;
+#ifndef __ANDROID__
+	nAudit = 0;
+#endif
 	for (int i = 0; i < nViews; ++i) {
 		if (views[i].retained) continue; /* keeps its last picture; see sw_render */
 		SDL_SetRenderDrawColor(views[i].ren, 0, 0, 0, 255);
@@ -2085,6 +2155,9 @@ void ui_present(void) {
 	}
 	if (pendingShot[0]) {
 		ui_screenshot(pendingShot);
+#ifndef __ANDROID__
+		audit_write(pendingShot);
+#endif
 		pendingShot[0] = 0;
 	}
 #ifdef __ANDROID__
@@ -2571,8 +2644,10 @@ SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode) {
 	return dst;
 }
 
+static bool inRound;
 void ui_fill(int screen, SDL_Rect r, SDL_Color c) {
 	if (!inKey) key_layer(screen, r, c);
+	if (!inKey && !inRound) AUDIT('f', screen, r, c, 0, 0, NULL);
 	RECORD(screen, OP_FILL) {
 		o->r = r, o->col = c;
 		return;
@@ -2599,6 +2674,7 @@ int ui_text_width(const char* s, int px) {
 }
 
 void ui_text(int screen, int x, int y, int px, const char* str, SDL_Color c) {
+	AUDIT('t', screen, ((SDL_Rect) { x, y, ui_text_width(str, px), 7 * px }), c, 0, px, str);
 	RECORD(screen, OP_TEXT) {
 		o->a = x, o->b = y, o->c = px, o->col = c;
 		snprintf(o->text, sizeof(o->text), "%s", str);
@@ -3177,19 +3253,23 @@ static SDL_Texture* disc_texture(int view) {
 
 void ui_fill_round(int screen, SDL_Rect r, SDL_Color c, int radius) {
 	if (!inKey) key_layer(screen, r, c);
+	if (!inKey) AUDIT('f', screen, r, c, 1, 0, NULL);
 	RECORD(screen, OP_ROUND) {
 		o->r = r, o->col = c, o->a = radius;
 		return;
 	}
 	radius = SDL_min(radius, SDL_min(r.w, r.h) / 2);
+	inRound = true;
 	if (radius <= 0) {
 		ui_fill(screen, r, c);
+		inRound = false;
 		return;
 	}
 	/* the middle as three non-overlapping rects (so translucent fills stay even) */
 	ui_fill(screen, (SDL_Rect) { r.x + radius, r.y, r.w - 2 * radius, r.h }, c);
 	ui_fill(screen, (SDL_Rect) { r.x, r.y + radius, radius, r.h - 2 * radius }, c);
 	ui_fill(screen, (SDL_Rect) { r.x + r.w - radius, r.y + radius, radius, r.h - 2 * radius }, c);
+	inRound = false;
 	Screen* s = &screens[screen];
 	SDL_Texture* t = disc_texture(s->view);
 	if (!t) return;
@@ -3620,6 +3700,7 @@ void ui_panel(int screen, SDL_Rect r, int radius) {
 	/* (rounder than asked: the owner, Dec 7, 2026, once the glass showed it) */
 	int rad = SDL_min(radius * 5 / 2, SDL_min(r.w, r.h) / 2);
 	SDL_Color base = ui_accent_color(AC_HEADER);
+	AUDIT('p', screen, r, base, KEY_PANEL, 0, NULL);
 	/* a soft shadow under it */
 	int g = SDL_clamp(r.h / 24, 8, 28);
 	SDL_Texture* const* sh = key_glow(r.w, r.h, rad, g, (SDL_Color) { 0, 0, 0, 255 });
@@ -3637,6 +3718,7 @@ void ui_group(int screen, SDL_Rect r, int radius) {
 	inKey = true;
 	int rad = SDL_min(radius, SDL_min(r.w, r.h) / 2);
 	SDL_Color base = { 58, 59, 70, 255 };
+	AUDIT('g', screen, r, ui_key_mid(KEY_PLAIN), KEY_PLAIN, 0, NULL);
 	SDL_Texture* const* t = key_glass(r.w, r.h, rad, KEY_PLAIN, base);
 	if (t) ui_image(screen, t, r.w, r.h, "stretch", &r);
 	else ui_fill_round(screen, r, base, rad);
@@ -3651,6 +3733,7 @@ void ui_group_line(int screen, int x, int y, int w) {
 
 void ui_key(int screen, SDL_Rect r, int radius, int state) {
 	if (r.w <= 0 || r.h <= 0) return;
+	AUDIT('k', screen, r, state == KEY_WARN ? UI_WARN : ui_key_mid(state), state, 0, NULL);
 	inKey = true;
 	int rad = SDL_min(ui_key_radius(r, radius), SDL_min(r.w, r.h) / 2);
 	SDL_Color base;
@@ -3774,6 +3857,13 @@ int ui_font_width(int font, int capPx, const char* text) {
 static void font_text_raw(int screen, int font, int x, int cy, int capPx, const char* text, SDL_Color c, int align) {
 	if (!text || !text[0] || capPx <= 0) return;
 	c = key_text_color(screen, x, cy, c);
+#ifndef __ANDROID__
+	if (audit_on()) {
+		int w = text_width(font, capPx, text);
+		int left = align < 0 ? x : align > 0 ? x - w : x - w / 2;
+		AUDIT('l', screen, ((SDL_Rect) { left, cy - capPx / 2, w, capPx }), c, font, capPx, text);
+	}
+#endif
 	RECORD(screen, OP_LABEL) {
 		o->a = x, o->b = cy, o->c = capPx, o->d = font | ((align + 1) << 4), o->col = c;
 		snprintf(o->text, sizeof(o->text), "%s", text);
