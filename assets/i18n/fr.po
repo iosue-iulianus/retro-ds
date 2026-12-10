@@ -1021,6 +1021,12 @@ msgstr "Nouveau"
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr "Aucun succès pour cette ROM (MD5 %s)"
 
+msgid "Its achievements need another version of the ROM"
+msgstr "Ses succès demandent une autre version de la ROM"
+
+msgid "Unsupported version of this game"
+msgstr "Version non prise en charge de ce jeu"
+
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "Aucun code de triche trouvé (voir Cheats dans le wiki)"
 

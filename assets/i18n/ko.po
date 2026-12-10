@@ -1017,6 +1017,12 @@ msgstr "새로 만들기"
 msgid "No achievements for this ROM (MD5 %s)"
 msgstr "이 ROM에는 업적이 없습니다 (MD5 %s)"
 
+msgid "Its achievements need another version of the ROM"
+msgstr "업적에는 다른 버전의 ROM이 필요합니다"
+
+msgid "Unsupported version of this game"
+msgstr "지원되지 않는 이 게임의 버전"
+
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr "치트를 찾을 수 없습니다 (위키의 Cheats 참조)"
 

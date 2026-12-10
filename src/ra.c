@@ -728,6 +728,26 @@ static void apply_progress(const char* statePath) {
 	free(buf);
 }
 
+/* A ROM the game's set is known not to work with (Final Fantasy III (USA)
+ * 1.0, issue #79): the server answers with a stand-in game, "Unsupported
+ * Game Version (Final Fantasy VI)", whose only achievements are its
+ * warnings, one titled "Unsupported Game Version". */
+#define UNSUPPORTED "Unsupported Game Version"
+static bool unsupported_version(const rc_client_game_t* g) {
+	if (g && g->title && !strncmp(g->title, UNSUPPORTED, strlen(UNSUPPORTED))) return true;
+	bool found = false;
+	rc_client_achievement_list_t* list =
+	    rc_client_create_achievement_list(client, RC_CLIENT_ACHIEVEMENT_CATEGORY_CORE, RC_CLIENT_ACHIEVEMENT_LIST_GROUPING_LOCK_STATE);
+	for (uint32_t i = 0; list && i < list->num_buckets && !found; ++i) {
+		for (uint32_t j = 0; j < list->buckets[i].num_achievements && !found; ++j) {
+			const rc_client_achievement_t* a = list->buckets[i].achievements[j];
+			found = a->id >= WARNING_ID && !strncmp(a->title, UNSUPPORTED, strlen(UNSUPPORTED));
+		}
+	}
+	if (list) rc_client_destroy_achievement_list(list);
+	return found;
+}
+
 static void load_done(int result, const char* error, rc_client_t* c, void* ud) {
 	(void) c, (void) ud;
 	if (!gameWanted) return; /* ended meanwhile */
@@ -740,6 +760,13 @@ static void load_done(int result, const char* error, rc_client_t* c, void* ud) {
 		} else {
 			note("Couldn't load the achievements", error && *error ? error : rc_error_str(result));
 		}
+		return;
+	}
+	if (unsupported_version(rc_client_get_game_info(client))) {
+		/* not "no achievements yet": the game has them, for another version
+		 * (the stand-in stays loaded until the game ends; nothing to list) */
+		fprintf(stderr, "ra: the set doesn't support this version (MD5 %s)\n", gameHash);
+		note("Unsupported version of this game", "Its achievements need another version of the ROM");
 		return;
 	}
 	gameLoaded = true;
