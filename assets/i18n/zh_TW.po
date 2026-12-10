@@ -97,6 +97,12 @@ msgstr "，RetroArch"
 msgid "1 minute"
 msgstr "1 分鐘"
 
+msgid "1. Quit ES-DE and open it again."
+msgstr "1. 結束 ES-DE 再重新開啟。"
+
+msgid "1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml."
+msgstr "1. Settings > Library & Data > Custom players：匯入平台檔案，先 snes.yaml，再 psx.yaml。"
+
 msgid "10 s"
 msgstr "10 秒"
 
@@ -112,8 +118,17 @@ msgstr "192 毫秒"
 msgid "2 minutes"
 msgstr "2 分鐘"
 
+msgid "2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."
+msgstr "2. 整個平台：Settings > Library & Data > Platforms，選擇平台，然後 Default Player：RetroDS。"
+
+msgid "2. For one game: edit the game's metadata, then Alternative emulator."
+msgstr "2. 單一遊戲：編輯該遊戲的中繼資料，然後 Alternative emulator。"
+
 msgid "2x"
 msgstr "2x"
+
+msgid "3. For one game: edit the game, then Player: RetroDS."
+msgstr "3. 單一遊戲：編輯該遊戲，然後 Player：RetroDS。"
 
 msgid "30 s"
 msgstr "30 秒"
@@ -400,8 +415,62 @@ msgstr "靠近間隙"
 msgid "Closing a game saves where you are."
 msgstr "關閉遊戲時會儲存當前位置。"
 
+msgid "Cocoon FE, ES-DE"
+msgstr "Cocoon FE、ES-DE"
+
 msgid "Color"
 msgstr "強調色"
+
+msgid "Couldn't find %s. If it was moved or renamed, rescan your games in the app you started it from."
+msgstr "找不到 %s。如果它被移動或改名了，請在你啟動它的應用程式裡重新掃描遊戲。"
+
+msgid "Couldn't make the folder %s."
+msgstr "無法建立資料夾 %s。"
+
+msgid "Couldn't open %s."
+msgstr "無法開啟 %s。"
+
+msgid "Couldn't write %s.yaml in %s."
+msgstr "無法將 %s.yaml 寫入 %s。"
+
+msgid "ES-DE isn't installed"
+msgstr "未安裝 ES-DE"
+
+msgid "Export player files"
+msgstr "匯出播放器檔案"
+
+msgid "Exported snes.yaml and psx.yaml."
+msgstr "已匯出 snes.yaml 和 psx.yaml。"
+
+msgid "In ES-DE:"
+msgstr "在 ES-DE 中："
+
+msgid "Integrations"
+msgstr "整合"
+
+msgid "Not installed"
+msgstr "未安裝"
+
+msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
+msgstr "讓 RetroDS 成為 ES-DE 中超級任天堂和 PlayStation 遊戲的第一個模擬器。ES-DE 的其他模擬器仍會保留。"
+
+msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
+msgstr "RetroDS 無法執行 %s：它執行超級任天堂和 PlayStation 遊戲。"
+
+msgid "RetroDS in ES-DE"
+msgstr "ES-DE 中的 RetroDS"
+
+msgid "RetroDS is now ES-DE's first emulator for Super Nintendo and PlayStation games. Quit ES-DE and open it again to see it."
+msgstr "RetroDS 現在是 ES-DE 中超級任天堂和 PlayStation 遊戲的第一個模擬器。結束 ES-DE 再重新開啟即可看到。"
+
+msgid "RetroDS is out of ES-DE's emulator lists. Quit ES-DE and open it again to see it."
+msgstr "RetroDS 已從 ES-DE 的模擬器清單中移除。結束 ES-DE 再重新開啟即可看到。"
+
+msgid "Saves two files to import in Cocoon FE, in this folder:"
+msgstr "將兩個要匯入 Cocoon FE 的檔案儲存到這個資料夾："
+
+msgid "Then, in Cocoon FE:"
+msgstr "然後，在 Cocoon FE 中："
 
 msgid "color"
 msgstr "顏色"
@@ -444,9 +513,6 @@ msgstr "無法儲存這個選擇。"
 
 msgid "Couldn't load the achievements"
 msgstr "無法載入成就"
-
-msgid "Couldn't load the game"
-msgstr "無法載入遊戲"
 
 msgid "Couldn't move RetroDS's files, they stay in %s"
 msgstr "無法移動 RetroDS 的檔案，它們仍在 %s"
@@ -703,18 +769,6 @@ msgstr "RetroDS 在 EmulationStation 中：關"
 msgid "RetroDS in EmulationStation: On"
 msgstr "RetroDS 在 EmulationStation 中：開"
 
-msgid "RetroDS in ES-DE: Off"
-msgstr "RetroDS 在 ES-DE 中：關"
-
-msgid "RetroDS in ES-DE: On"
-msgstr "RetroDS 在 ES-DE 中：開"
-
-msgid "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it."
-msgstr "RetroDS 現在是 ES-DE 的 Game Boy Advance 模擬器。退出 ES-DE 再開啟就能看到。"
-
-msgid "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it."
-msgstr "RetroDS 已從 ES-DE 的模擬器列表中移除。退出 ES-DE 再開啟就能看到。"
-
 msgid "RetroDS Logo: Hide"
 msgstr "RetroDS 標誌：隱藏"
 
@@ -943,9 +997,6 @@ msgstr "正在載入預覽圖…"
 
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "為另一個版本的遊戲製作：不能給這個 ROM 開啟"
-
-msgid "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator)."
-msgstr "讓 RetroDS 成為 ES-DE 中 Game Boy Advance 遊戲的模擬器。遇到它不支援的遊戲，在 ES-DE 裡另選一個（遊戲後設資料 > 替代模擬器）。"
 
 msgid "Map"
 msgstr "地圖"
