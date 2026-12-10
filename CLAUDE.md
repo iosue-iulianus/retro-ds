@@ -428,6 +428,16 @@ replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
    is approved (`tools/regress.py --update ID`) only after it was looked
    at. A fix gets a case that fails without it: `scripts/prove-fix.sh
    COMMIT CASE`.
+   **The theme check** (`tools/theme_check.py`, #86; `scripts/pr-check.sh`
+   runs it): every UI page RetroDS draws, in all 14 Light/dark x Color
+   combinations, against WCAG's contrast floors (4.5:1 text, 3:1 large text
+   and icons), the selected item told apart, no fixed colour outside the
+   theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
+   page or component isn't done until it's in the check (a run's script
+   and its `MARKS` in `RUNS`) and passes**, its sheet looked at. A greyed-out
+   control is drawn inside `ui_inactive(true)` / `(false)`. Findings left
+   for an issue to fix are in `tests/theme-known.json` (`--write-known #N`),
+   only with the owner's word.
 4. **Design choices** go to the owner before the build, as mockups from the
    real code: `tools/mockups.py NAME GAME STATE --vary key=a,b` into
    `../ui-mockups/`.

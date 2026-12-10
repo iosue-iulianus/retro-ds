@@ -17,6 +17,7 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
 | `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case |
 | `scripts/look.sh`, `tools/look.py` | the real app without a screen at the Duo's two screen sizes: both screens in one picture, or a frame sheet |
+| `tools/theme_check.py` | the theme check: every UI page in the 14 Light/dark x Color combinations (below); `tests/theme-known.json` the findings left for an issue |
 | `tools/games.py` | the games' tags, where their ROMs are looked for, their test data and rule prefixes |
 | `build/host/retrods-harness` | two copies of the core driven by a script (`tools/retrods-harness.c`) |
 | `../test-data/<game>/` | test states and saves (never in the repo) |
@@ -147,6 +148,49 @@ can't be checked on the PC (they're listed by `--uncovered`, apart).
 A test state comes from the harness (`save`), from the app
 (`HOME+R`), from the Duo (`scripts/install-duo.sh` backs the owner's up
 into `../test-data/duo-backups/`), or from a bug report (`tools/replay.py`).
+
+## The theme check
+
+```sh
+tools/theme_check.py                      # every page in all 14 combinations: about 5 minutes (host)
+tools/theme_check.py --pages 'pause-*' --combos dark-red,light-teal
+tools/theme_check.py --list               # the pages and what opens each
+tools/theme_check.py test                 # its self-test
+```
+
+Every UI page RetroDS draws (the game list as a grid and as names,
+Settings and each category, Help, the update notice, the pause menu in
+Compact and Gallery with every tab, a confirmation in amber, the This
+game / All games bar, cheats, the screenshot card, the app's notice,
+RetroAchievements' notices and list) is opened by script through `look`
+in each combination of Light/dark mode (`theme`) and Color (`accent`).
+With `RETRODS_THEME_AUDIT` set the app writes, beside each picture, what
+that frame drew that the theme decides (text, icons, keys, panels, fills,
+with their rect and colour: `ui.c`'s `audit_add`), and the check measures
+each against the picture's own pixels:
+
+- **contrast:** text against what's right beside its letters (an outline
+  counts), WCAG's 4.5:1, 3:1 for large text (18 pt, or 14 pt bold, a CSS
+  pixel taken as a dp) and for icons and arrows. A control drawn inside
+  `ui_inactive(true)` / `(false)` (greyed out: it can't be used now) is
+  left out, as WCAG leaves out inactive controls. Text covered by a later
+  panel, or not in the picture, is passed over.
+- **selected:** a selected (or amber) key's face differs from every plain
+  key's on its screen (3:1, or 25 in CIELAB).
+- **fixed colours:** a surface the same in light and dark, or a coloured
+  one the same in all seven colours (the theme's own amber and the red of
+  Close RetroDS aside).
+- **the page is there:** each page names a piece of its text (`MARKS`); a
+  page that didn't open, or a notice already gone, fails.
+
+The 14 pictures of each page, side by side, are in
+`build/themes/sheets/<page>.png`, the findings in `build/themes/report.txt`.
+Findings the owner left for an issue to fix are in
+`tests/theme-known.json` under that issue: reported, not failing; any other
+finding fails the run, and one no longer found is reported, to take off
+the list. `scripts/pr-check.sh` runs the check. It needs Super Mario World
+(USA); the other games, where found, fill the game list. The screenshot
+card stands for the clip card (clips are Android only).
 
 ## Why runs repeat exactly
 

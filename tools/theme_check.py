@@ -29,14 +29,16 @@ audit_add), with its rect and colour. Per page and combination:
              in the code). Black dims and the amber of a button asking first
              (UI_WARN) are the theme's own.
 
-Pages known to fail, with the issue that fixes them, are KNOWN below: they
-are reported but don't fail the run; once one passes, the run says to take
-it off the list. Pictures and contact sheets (the 14 side by side, a page
+Findings known and left for an issue to fix are in tests/theme-known.json
+(--write-known #N records a run's): they are reported but don't fail the
+run; any other finding fails it, and a known one no longer found is
+reported, to take off the list. Pictures and contact sheets (the 14 side by side, a page
 each: build/themes/sheets/<page>.png) and report.txt go to --out
 (default build/themes). The ROMs: tools/games.py (Super Mario World for the
 game's pages; the other games, where found, fill the game list).
 """
 import argparse
+import re
 import colorsys
 import fnmatch
 import json
@@ -70,12 +72,68 @@ UI_WARN = (245, 166, 35)   # ui.h
 # and the red of Close game / Close RetroDS (game.c)
 OWN = {UI_WARN, (150, 10, 10), (255, 112, 112), (200, 44, 44)}
 
-# Pages known to fail, and the issue that fixes each: reported, not failing.
-KNOWN = {
-    "ra-notice": "#84: the RetroAchievements notices' fixed purple palette (ra.c's P_*)",
-    "ra-loaded": "#84: the RetroAchievements notices' fixed purple palette (ra.c's P_*)",
-    "ra-list": "#84: the achievements list over the game picture",
+# What each page must have drawn (its text, as the audit notes it): a page
+# that didn't open, or a notice already gone, fails instead of passing empty
+MARKS = {
+    "list-grid": "Settings",
+    "list-list": "Super Mario World",
+    "settings": "App Appearance",
+    "settings-in-game": "Save on quit",
+    "settings-appearance": "Light/dark mode",
+    "settings-screens": "Game screen",
+    "settings-controls": "Left stick as D-pad",
+    "settings-speed": "Show FPS",
+    "settings-system": "Updates",
+    "help": "Playing",
+    "help-games": "Super Metroid",
+    "update": "Update now",
+    "ra-loaded": "Final Fantasy VI",
+    "ra-notice": "A notice for a test",
+    "pause-game": "Resume",
+    "pause-slot": "Slot 0",
+    "pause-confirm": "Restart?",
+    "pause-this-game": "Second screen backdrop",
+    "pause-screens": "Game screen",
+    "pause-bar": "All games",
+    "pause-look": "Shader",
+    "pause-controls": "Left stick as D-pad",
+    "pause-fast-forward": "Rewind",
+    "pause-system": "Show FPS",
+    "cheats": "Infinite lives",
+    "screenshot-card": "Save (A)",
+    "notice": "Screenshot deleted",
+    "gallery-game": "Save to Slot 0",
+    "gallery-slot": "Save to Slot 0",
+    "gallery-buttons": "Screenshot",
+    "ra-list": "A real one",
 }
+
+# What the check found and is known: tests/theme-known.json, each finding (its
+# combination, what and where, without the measured numbers) with the issue
+# that fixes it. Known findings are reported and don't fail the run; any
+# other does. A known one no longer found is reported, to take off the list.
+KNOWN_FILE = os.path.join(REPO, "tests", "theme-known.json")
+
+
+def signature(page, msg):
+    """a finding without its measured numbers and colours: stable between runs"""
+    m = re.sub(r"contrast [\d.]+:1 < [\d.]+: ", "contrast: ", msg)
+    m = re.sub(r", #[0-9a-f]{6} on #[0-9a-f]{6}", "", m)
+    m = re.sub(r" \(#[0-9a-f]{6}\)", "", m)
+    m = re.sub(r": [\d.]+:1, difference [\d.]+$", "", m)
+    m = re.sub(r", #[0-9a-f]{6}$", "", m)
+    return "%s: %s" % (page, m)
+
+
+def load_known():
+    """{signature: issue}"""
+    if not os.path.exists(KNOWN_FILE):
+        return {}
+    out = {}
+    for issue, sigs in json.load(open(KNOWN_FILE)).get("known", {}).items():
+        for sg in sigs:
+            out[sg] = issue
+    return out
 
 # A test .cht for the cheats page (RetroArch's format)
 CHEATS = """cheats = 3
@@ -132,7 +190,7 @@ RUNS = [
         "script": ["240 SHOT:update"],
     },
     {
-        "name": "pause", "game": "smw", "state": "harness-file1-overworld", "mock": "ra", "cheats": True,
+        "name": "pause", "game": "smw", "state": "harness-file1-overworld", "mock": "ra", "cheats": True, "paced": True,
         "pages": [
             ("ra-loaded", "RetroAchievements' notice as the game's set loads (tools/ra_mock.py)"),
             ("ra-notice", "a RetroAchievements notice (RA_NOTE)"),
@@ -150,7 +208,7 @@ RUNS = [
             ("screenshot-card", "Take screenshot's card: the picture, Cancel and Save"),
             ("notice", "the app's notice over the game (Screenshot deleted)"),
         ],
-        "script": ["100 SHOT:ra-loaded", "200 RA_NOTE", "+30 SHOT:ra-notice", "+200 HOME", "+4 -", "+20 SHOT:pause-game"] +
+        "script": ["50 SHOT:ra-loaded", "200 RA_NOTE", "+30 SHOT:ra-notice", "+200 HOME", "+4 -", "+20 SHOT:pause-game"] +
                   press("DOWN") + press("A") + ["+10 SHOT:pause-confirm"] + press("UP") +
                   press("LEFT") + ["+10 SHOT:pause-slot"] + press("R") + ["+16 SHOT:pause-this-game"] +
                   press("R") + ["+16 SHOT:pause-screens"] + press("UP") + ["+10 SHOT:pause-bar"] +
@@ -170,7 +228,7 @@ RUNS = [
             ("ra-list", "the achievements list (Achievements, tools/ra_mock.py's set)"),
         ],
         "script": ["200 HOME", "+4 -", "+20 SHOT:gallery-game"] + press("DOWN") + press("DOWN") +
-                  ["+10 SHOT:gallery-slot"] + press("DOWN") + press("RIGHT") + ["+10 SHOT:gallery-buttons"] +
+                  ["+10 SHOT:gallery-slot"] + press("DOWN") + ["+10 SHOT:gallery-buttons"] +
                   press("RIGHT") + press("A") + ["+30 SHOT:ra-list"],
     },
 ]
@@ -566,12 +624,13 @@ def main(argv=None):
     ap.add_argument("-j", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--json")
+    ap.add_argument("--write-known", metavar="ISSUE", help="record every finding of this run in tests/theme-known.json under ISSUE (#N)")
     a = ap.parse_args(argv)
     if a.what == "test":
         return self_test()
     if a.list:
         for (name, what), run in pages():
-            print("%-22s %s  (run %s%s)" % (name, what, run["name"], ", known: " + KNOWN[name] if name in KNOWN else ""))
+            print("%-22s %s  (run %s)" % (name, what, run["name"]))
         return 0
     if not os.path.exists(look.APP):
         sys.exit("no %s: run make" % look.APP)
@@ -591,7 +650,8 @@ def main(argv=None):
     shutil.rmtree(work, ignore_errors=True)
     ppi_top, ppi_bottom = look.ppi(look.TOP), look.ppi(look.BOTTOM)
     ppi_of = lambda sr: ppi_top if (sr[2], sr[3]) == look.TOP[:2] else ppi_bottom
-    report, failed, known_failed, known_passed, summary = [], [], [], [], {}
+    known = load_known()
+    report, failed, summary, found = [], [], {}, set()
     per_page = {}
     for (run, combo), r in results:
         for name, _ in run["pages"]:
@@ -608,33 +668,57 @@ def main(argv=None):
                 fails.append("%s: no picture (the app stopped early? %s/retrods.log)" % (combo, r["out"]))
                 continue
             shots[combo] = w
+            mark = MARKS.get(name)
+            if mark and not any(l.rstrip("\n").endswith(" " + mark) for l in open(dp, encoding="utf-8", errors="replace")):
+                fails.append("%s: the page isn't there ('%s' wasn't drawn): %s" % (combo, mark, os.path.join(r["out"], name + ".png")))
             f, info, items, screens, px = check_shot(w, dp, ppi_of)
             fails += ["%s: %s" % (combo, x) for x in f]
             by_combo[combo], screens_of[combo], px_of[combo] = keyed(items), screens, px
         fails += check_fixed(by_combo, screens_of, px_of)
         contact_sheet(name, shots, os.path.join(a.out, "sheets", name + ".png"))
-        summary[name] = {"what": what, "failures": fails, "known": KNOWN.get(name)}
-        report.append("== %s: %s\n%s" % (name, what, "\n".join("  " + x for x in fails) if fails else "  passed"))
-        if fails:
-            (known_failed if name in KNOWN else failed).append(name)
-        elif name in KNOWN:
-            known_passed.append(name)
+        new, old = [], []
+        for x in fails:
+            sg = signature(name, x)
+            found.add(sg)
+            # (a page that didn't open is never a known finding)
+            (old if sg in known and "isn't there" not in x and "no picture" not in x else new).append(x)
+        summary[name] = {"what": what, "new": new, "known": old}
+        lines = ["  " + x for x in new] + ["  known (%s): %s" % (known[signature(name, x)], x) for x in old]
+        report.append("== %s: %s\n%s" % (name, what, "\n".join(lines) if lines else "  passed"))
+        if new:
+            failed.append(name)
     with open(os.path.join(a.out, "report.txt"), "w") as f:
         f.write("\n".join(report) + "\n")
     if a.json:
         json.dump(summary, open(a.json, "w"), indent=1)
+    if a.write_known:
+        data = json.load(open(KNOWN_FILE)) if os.path.exists(KNOWN_FILE) else {}
+        data.setdefault("about", "tools/theme_check.py's findings known and left for an issue to fix (#86): reported, not failing")
+        data.setdefault("known", {})
+        have = {sg for sigs in data["known"].values() for sg in sigs}
+        add = sorted(sg for sg in found if sg not in have and "isn't there" not in sg and "no picture" not in sg)
+        data["known"].setdefault(a.write_known, [])
+        data["known"][a.write_known] += add
+        with open(KNOWN_FILE, "w") as f:
+            json.dump(data, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        print("theme check: %d findings recorded under %s in %s" % (len(add), a.write_known, KNOWN_FILE))
+        return 0
     n = len(summary)
     print("\n".join(report))
     print()
-    print("theme check: %d of %d pages passed in %d combinations (%.0f s, host); sheets: %s" % (
-        n - len(failed) - len(known_failed), n, len(want_combos), time.time() - t0, os.path.join(a.out, "sheets")))
-    for p in known_failed:
-        print("known to fail: %s (%s)" % (p, KNOWN[p]))
-    for p in known_passed:
-        print("now passes, take it off KNOWN: %s" % p)
+    nk = sum(len(v["known"]) for v in summary.values())
+    print("theme check: %d of %d pages passed in %d combinations, %d known findings (%.0f s, host); sheets: %s" % (
+        n - len(failed), n, len(want_combos), nk, time.time() - t0, os.path.join(a.out, "sheets")))
+    ran = set(summary)
+    # (a finding across the combinations is only judged when all 14 ran)
+    gone = sorted(sg for sg in known if sg.split(": ")[0] in ran and sg not in found and
+                  (sg.split(": ")[1] in want_combos or len(want_combos) == len(COMBOS)))
+    for sg in gone:
+        print("no longer found, take it off tests/theme-known.json: %s" % sg)
     for p in failed:
         print("FAILED: %s" % p)
-    return 1 if failed or known_passed else 0
+    return 1 if failed else 0
 
 
 # ------------------------------------------------------------------ self-test
