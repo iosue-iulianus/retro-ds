@@ -97,6 +97,12 @@ msgstr "、RetroArch"
 msgid "1 minute"
 msgstr "1 分"
 
+msgid "1. Quit ES-DE and open it again."
+msgstr "1. ES-DE を終了して、もう一度開きます。"
+
+msgid "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."
+msgstr "1. Settings > Library & Data > Platforms > Custom players：プラットフォームファイルを読み込みます。snes.yaml、次に psx.yaml。"
+
 msgid "10 s"
 msgstr "10 s"
 
@@ -112,8 +118,17 @@ msgstr "192 ms"
 msgid "2 minutes"
 msgstr "2 分"
 
+msgid "2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."
+msgstr "2. プラットフォーム全体：Settings > Library & Data > Platforms でプラットフォームを選び、Default Player：RetroDS。"
+
+msgid "2. For one game: edit the game's metadata, then Alternative emulator."
+msgstr "2. 1本のゲームだけ：ゲームのメタデータを編集し、Alternative emulator。"
+
 msgid "2x"
 msgstr "2x"
+
+msgid "3. For one game: edit the game, then Player: RetroDS."
+msgstr "3. 1本のゲームだけ：ゲームを編集し、Player：RetroDS。"
 
 msgid "30 s"
 msgstr "30 s"
@@ -400,8 +415,62 @@ msgstr "隙間に寄せる"
 msgid "Closing a game saves where you are."
 msgstr "ゲームを閉じると現在位置がセーブされます。"
 
+msgid "Cocoon FE, ES-DE"
+msgstr "Cocoon FE、ES-DE"
+
 msgid "Color"
 msgstr "色"
+
+msgid "Couldn't find %s. If it was moved or renamed, rescan your games in the app you started it from."
+msgstr "%s が見つかりません。移動または名前を変更した場合は、起動したアプリでゲームを再スキャンしてください。"
+
+msgid "Couldn't make the folder %s."
+msgstr "フォルダー %s を作成できませんでした。"
+
+msgid "Couldn't open %s."
+msgstr "%s を開けませんでした。"
+
+msgid "Couldn't write %s.yaml in %s."
+msgstr "%s.yaml を %s に書き込めませんでした。"
+
+msgid "ES-DE isn't installed"
+msgstr "ES-DE がインストールされていません"
+
+msgid "Export player files"
+msgstr "プレイヤーファイルを書き出す"
+
+msgid "Exported snes.yaml and psx.yaml."
+msgstr "snes.yaml と psx.yaml を書き出しました。"
+
+msgid "In ES-DE:"
+msgstr "ES-DE で："
+
+msgid "Integrations"
+msgstr "連携"
+
+msgid "Not installed"
+msgstr "未インストール"
+
+msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
+msgstr "スーパーファミコンと プレイステーション のゲームで、RetroDS を ES-DE のエミュレーターの最初にします。ES-DE のほかのエミュレーターはそのまま残ります。"
+
+msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
+msgstr "RetroDS は %s を遊べません：スーパーファミコンと プレイステーション のゲームを遊べます。"
+
+msgid "RetroDS in ES-DE"
+msgstr "ES-DE で RetroDS"
+
+msgid "RetroDS is now ES-DE's first emulator for Super Nintendo and PlayStation games. Quit ES-DE and open it again to see it."
+msgstr "RetroDS がスーパーファミコンと プレイステーション のゲームで ES-DE の最初のエミュレーターになりました。ES-DE を終了して開き直すと反映されます。"
+
+msgid "RetroDS is out of ES-DE's emulator lists. Quit ES-DE and open it again to see it."
+msgstr "RetroDS を ES-DE のエミュレーター一覧から外しました。ES-DE を終了して開き直すと反映されます。"
+
+msgid "Saves two files to import in Cocoon FE, in this folder:"
+msgstr "Cocoon FE に読み込むファイルを2つ、このフォルダーに保存します："
+
+msgid "Then, in Cocoon FE:"
+msgstr "次に、Cocoon FE で："
 
 msgid "color"
 msgstr "色"
@@ -444,9 +513,6 @@ msgstr "その選択を保持できませんでした。"
 
 msgid "Couldn't load the achievements"
 msgstr "実績を読み込めませんでした"
-
-msgid "Couldn't load the game"
-msgstr "ゲームを読み込めませんでした"
 
 msgid "Couldn't move RetroDS's files, they stay in %s"
 msgstr "RetroDS のファイルを移動できませんでした。%s に残っています"
@@ -703,18 +769,6 @@ msgstr "EmulationStation で RetroDS: オフ"
 msgid "RetroDS in EmulationStation: On"
 msgstr "EmulationStation で RetroDS: オン"
 
-msgid "RetroDS in ES-DE: Off"
-msgstr "ES-DE で RetroDS: オフ"
-
-msgid "RetroDS in ES-DE: On"
-msgstr "ES-DE で RetroDS: オン"
-
-msgid "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it."
-msgstr "RetroDS が ES-DE のゲームボーイアドバンス用エミュレータになりました。反映するには ES-DE を終了してもう一度開いてください。"
-
-msgid "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it."
-msgstr "RetroDS が ES-DE のエミュレータ一覧から外れました。反映するには ES-DE を終了してもう一度開いてください。"
-
 msgid "RetroDS Logo: Hide"
 msgstr "RetroDS ロゴ: 非表示"
 
@@ -946,9 +1000,6 @@ msgstr "機械翻訳"
 
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "ゲームの別バージョン用に作られており、この ROM では有効にできません"
-
-msgid "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator)."
-msgstr "RetroDS を ES-DE のゲームボーイアドバンス用エミュレータにします。非対応のゲームは ES-DE (ゲームのメタデータ > 代替エミュレータ) で別のものを選んでください。"
 
 msgid "Map"
 msgstr "マップ"

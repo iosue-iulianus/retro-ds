@@ -301,18 +301,41 @@ public class LauncherActivity extends Activity {
         logIntent(c, in);
         for (String k : ROM_EXTRAS) {
             Object v = extra(in, k);
-            if (v instanceof Uri) return fromUri(c, (Uri) v);
+            if (v instanceof Uri) return fromUriOrName(c, (Uri) v);
             if (v instanceof String && !((String) v).isEmpty()) {
                 String str = (String) v;
-                return str.startsWith("file:") || str.startsWith("content:") ? fromUri(c, Uri.parse(str)) : str;
+                return str.startsWith("file:") || str.startsWith("content:") ? fromUriOrName(c, Uri.parse(str)) : str;
             }
         }
-        if (in.getData() != null) return fromUri(c, in.getData());
+        if (in.getData() != null) return fromUriOrName(c, in.getData());
         /* some send the file as ClipData only */
         if (in.getClipData() != null && in.getClipData().getItemCount() > 0 && in.getClipData().getItemAt(0).getUri() != null) {
-            return fromUri(c, in.getClipData().getItemAt(0).getUri());
+            return fromUriOrName(c, in.getClipData().getItemAt(0).getUri());
         }
         return null;
+    }
+
+    /** The game as a file, or else where it was meant to be (or its name):
+     * the game then says it couldn't find it, rather than the game list
+     * opening with nothing said (#53: a frontend's list from before the file
+     * was renamed). */
+    private static String fromUriOrName(Context c, Uri u) {
+        String got = fromUri(c, u);
+        if (got != null) return got;
+        String wanted = null;
+        if ("com.android.externalstorage.documents".equals(u.getAuthority())) {
+            try {
+                wanted = documentIdToPath(DocumentsContract.getDocumentId(u));
+            } catch (IllegalArgumentException e) {
+                /* not a document */
+            }
+        }
+        if (wanted == null) {
+            String last = u.getLastPathSegment();
+            if (last != null) wanted = last.substring(last.lastIndexOf('/') + 1);
+        }
+        launchLog(c, "couldn't read " + u + (wanted != null ? "; passing on " + wanted : ""));
+        return wanted;
     }
 
     private static String fromUri(Context c, Uri u) {

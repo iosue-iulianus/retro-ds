@@ -107,8 +107,9 @@ games.
 
 ## The game list's Settings
 
-START on the game list, or the dock's pill. The first page is six tiles
-and Back; each tile opens a page of rows (`setPages`):
+START on the game list, or the dock's pill. The first page is seven tiles
+and Back; each tile opens a page of rows (`setPages`), Integrations a page
+of its own (below):
 
 | Category | Rows |
 |---|---|
@@ -117,6 +118,7 @@ and Back; each tile opens a page of rows (`setPages`):
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
+| **Integrations** | Cocoon FE (Export player files), ES-DE (RetroDS in ES-DE) |
 | **System** | Language, Updates, then on Android Folders, RetroAchievements and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
 The SteamGridDB rows after the key are greyed out while SteamGridDB art is
@@ -128,8 +130,16 @@ from `prefs.cfg` (folders and other files untouched). **Delete per-game
 settings** deletes every `states/*.cfg` except `prefs.cfg`, `library.cfg`,
 `hotkeys.cfg` and `update.cfg`. Both ask first, as the pause menu does.
 
-ES-DE's integration row is left out until RetroDS adds itself to ES-DE's
-`snes` and `psx` systems (`esde.c`).
+**Integrations** (#53, the owner's layout, Dec 10, 2026): the apps RetroDS
+works with, listed on the left (`integrations[]` in `library.c`, one entry
+each: its rows and its steps), Back under them; the chosen one on the right:
+its rows (settings or actions, drawn as other pages' rows), then how to use
+it, then what the last action did. Up and down move in the list, right or A
+goes to its rows, left or B comes back. The steps name what to do in the
+other app, never its buttons (they depend on the device). Cocoon FE's Export
+player files writes `RetroDS/cocoon/snes.yaml` and `psx.yaml` (`cocoon.c`);
+ES-DE's switch edits ES-DE's `custom_systems` (`esde.c`), greyed out when
+ES-DE isn't installed. SteamGridDB and RetroAchievements are to move here.
 
 ## Where settings are kept
 

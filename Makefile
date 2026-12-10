@@ -61,7 +61,7 @@ CHDR_OBJ   := $(OUT)/libchdr.o
 CHDR_FLAGS := -fvisibility=hidden -DWANT_RAW_DATA_SECTOR=1 -DWANT_SUBCODE=1 -DVERIFY_BLOCK_CRC=1 -DCHDR_SYSTEM_ZLIB \
               -DZSTDLIB_VISIBLE= -DZSTDERRORLIB_VISIBLE=
 
-APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/game.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/game_ff6.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/update.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c $(CORE_SRC)
+APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/game.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/game_ff6.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/update.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c src/cocoon.c src/esde.c $(CORE_SRC)
 
 all: $(OUT)/retrods
 
@@ -112,7 +112,16 @@ m0: build/host/retrods-harness
 clean:
 	rm -rf build
 
-.PHONY: all tools tools-asan app-asan app-local m0 clean
+.PHONY: test-esde all tools tools-asan app-asan app-local m0 clean
+
+# tests for RetroDS in ES-DE (tools/test_esde.c, issue #53): esde.c's edits, and its
+# copies of ES-DE's own systems against ES-DE's lists (ESDE_DIR: es_systems.xml and
+# es_systems_saf.xml from ES-DE's APK; skipped if they aren't there)
+ESDE_DIR ?= ../test-data/es-de/3.5.0
+test-esde: tools/test_esde.c src/esde.c
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $(OUT)/test-esde $^
+	$(OUT)/test-esde $(ESDE_DIR)
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is
 # only the stand-in fallback face for the font part

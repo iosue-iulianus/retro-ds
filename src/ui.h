@@ -225,6 +225,8 @@ void ui_group(int screen, SDL_Rect r, int radius);
  * bright rim, a soft shadow (the owner, Dec 7, 2026). */
 void ui_panel(int screen, SDL_Rect r, int radius);
 void ui_group_line(int screen, int x, int y, int w);
+/* the same line, upright (between two panes: Settings > Integrations) */
+void ui_group_vline(int screen, int x, int y, int h);
 /* something dark drawn here (a glass pill): text over it keeps its colour in the light theme */
 void ui_dark_layer(int screen, SDL_Rect r);
 /* one of the menus' picture icons (icons.h ICON_*) in colour c, filling box */

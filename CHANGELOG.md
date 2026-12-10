@@ -6,6 +6,18 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Settings > Integrations** (#53), for the apps RetroDS works with: a
+  list on the left, the chosen one on the right with how to use it.
+  - **Cocoon FE:** Export player files saves `snes.yaml` and `psx.yaml` in
+    `RetroDS/cocoon`; import them in Cocoon FE as custom players, then
+    pick RetroDS as a platform's default player or for one game.
+  - **ES-DE:** RetroDS in ES-DE makes RetroDS the first emulator for ES-DE's
+    Super Nintendo and PlayStation games (ES-DE's others stay); switching it
+    off takes RetroDS out again. It was hidden since it only knew Game Boy
+    Advance games, from GBA DS; what that put in ES-DE is taken out.
+- **A game another app sends that doesn't open** now says why on the game
+  list (couldn't find it, not a kind of game RetroDS plays, couldn't open
+  it) instead of RetroDS opening its list with nothing said, or closing.
 - **RetroAchievements says when a version isn't supported.** A game whose
   achievements are known not to work with your copy (Final Fantasy III 1.0:
   its set needs Rev 1) now says "Not supported by RetroAchievements" when it

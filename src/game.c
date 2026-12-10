@@ -3217,6 +3217,13 @@ static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Col
 		icon_tri(scr, b, size, 2.5f, 5, 9.5f, 14, 1, fg);
 		icon_tri(scr, b, size, 12, 5, 9.5f, 14, 1, fg);
 		break;
+	case GAME_ICON_INTEGRATIONS: /* a plug: Settings > Integrations (other apps) */
+		F(7, 1.5f, 2.8f, 6.5f, 1, fg);
+		F(14.2f, 1.5f, 2.8f, 6.5f, 1, fg);
+		F(4, 7, 16, 8.5f, 3, fg);
+		F(8, 14, 8, 4.5f, 2, fg);
+		F(10.6f, 17.5f, 2.8f, 5, 1, fg);
+		break;
 	}
 #undef F
 }
@@ -6890,16 +6897,32 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	game_keys_reload();
 	patches_setup(rom); /* GEN-9: the patches folder, what's on, and the plan every core opens the ROM with */
 	const System* sys = system_for_path(rom);
+	/* (a game that doesn't open: back to the list with why; one a frontend
+	 * sent as well, rather than quitting with nothing said, #53) */
+	enum GameExit notOpened = fromLibrary ? GAME_TO_LIBRARY : GAME_NOT_OPENED;
+	const char* name = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
+	struct stat romSt;
+	if (stat(rom, &romSt) != 0) {
+		/* (a frontend's list from before the file was renamed or moved: Cocoon FE sent one) */
+		fprintf(stderr, "game: %s isn't there\n", rom);
+		ui_osd_long("Couldn't find %s. If it was moved or renamed, rescan your games in the app you started it from.", name);
+		return notOpened;
+	}
+	if (!sys) {
+		fprintf(stderr, "game: %s isn't a kind of game RetroDS plays\n", rom);
+		ui_osd_long("RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games.", name);
+		return notOpened;
+	}
 	char biosPath[1200];
-	if (sys && !emu_bios_present(sys, biosPath, sizeof(biosPath))) {
+	if (!emu_bios_present(sys, biosPath, sizeof(biosPath))) {
 		/* (the player's own BIOS, never shipped) */
 		fprintf(stderr, "game: no BIOS, %s isn't there\n", biosPath);
 		ui_osd_long("%s games need the BIOS %s: put it in %s", sys->name, sys->bios, emu_bios_dir());
-		return fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP;
+		return notOpened;
 	}
 	if (!emu_open(&emu, rom, gp.sav, true)) {
-		ui_osd("Couldn't load the game");
-		return fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP;
+		ui_osd_long("Couldn't open %s.", name);
+		return notOpened;
 	}
 	fprintf(stderr, "game %s (%s), save %s\n", gp.base, emu.gameCode, gp.sav);
 	{

@@ -18,8 +18,11 @@ version of this page: `git show 383d2fe2:docs/ANDROID.md`.
   play straight away comes as an intent extra (`rom`, also `ROM`, `path`,
   `file`, `bootPath` and other names frontends use) or as the intent's data
   (`VIEW` with a `file://` or `content://` URI, a bare path too). A file
-  another app only shares through a provider is copied in first. What
-  frontends sent and what came of it goes to `launch.log`.
+  another app only shares through a provider is copied in first. One it
+  can't read at all is passed on by where it was meant to be (or its name),
+  so the game list says it couldn't find it rather than opening with
+  nothing said (#53: Cocoon FE sent a file under a name it no longer had).
+  What frontends sent and what came of it goes to `launch.log`.
 - **`RetroDsActivity`**: the game (SDL's activity). It runs in a task of
   its own (`singleTask`, its own `taskAffinity`) and is started on the
   default display, since GammaOS put the launcher's task on either display.

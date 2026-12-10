@@ -100,6 +100,12 @@ msgstr ", RetroArch"
 msgid "1 minute"
 msgstr "1 Minute"
 
+msgid "1. Quit ES-DE and open it again."
+msgstr "1. Beende ES-DE und öffne es wieder."
+
+msgid "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."
+msgstr "1. Settings > Library & Data > Platforms > Custom players: Importiere eine Plattformdatei, snes.yaml, dann psx.yaml."
+
 msgid "10 s"
 msgstr "10 s"
 
@@ -115,8 +121,17 @@ msgstr "192 ms"
 msgid "2 minutes"
 msgstr "2 Minuten"
 
+msgid "2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."
+msgstr "2. Für eine ganze Plattform: Settings > Library & Data > Platforms, wähle die Plattform, dann Default Player: RetroDS."
+
+msgid "2. For one game: edit the game's metadata, then Alternative emulator."
+msgstr "2. Für ein einzelnes Spiel: Bearbeite die Metadaten des Spiels, dann Alternative emulator."
+
 msgid "2x"
 msgstr "2x"
+
+msgid "3. For one game: edit the game, then Player: RetroDS."
+msgstr "3. Für ein einzelnes Spiel: Bearbeite das Spiel, dann Player: RetroDS."
 
 msgid "30 s"
 msgstr "30 s"
@@ -403,8 +418,62 @@ msgstr "Nah an der Lücke"
 msgid "Closing a game saves where you are."
 msgstr "Beim Beenden eines Spiels wird deine Position gespeichert."
 
+msgid "Cocoon FE, ES-DE"
+msgstr "Cocoon FE, ES-DE"
+
 msgid "Color"
 msgstr "Farbe"
+
+msgid "Couldn't find %s. If it was moved or renamed, rescan your games in the app you started it from."
+msgstr "%s wurde nicht gefunden. Wenn es verschoben oder umbenannt wurde, lass deine Spiele in der App neu suchen, aus der du es gestartet hast."
+
+msgid "Couldn't make the folder %s."
+msgstr "Der Ordner %s konnte nicht angelegt werden."
+
+msgid "Couldn't open %s."
+msgstr "%s konnte nicht geöffnet werden."
+
+msgid "Couldn't write %s.yaml in %s."
+msgstr "%s.yaml konnte nicht in %s geschrieben werden."
+
+msgid "ES-DE isn't installed"
+msgstr "ES-DE ist nicht installiert"
+
+msgid "Export player files"
+msgstr "Player-Dateien exportieren"
+
+msgid "Exported snes.yaml and psx.yaml."
+msgstr "snes.yaml und psx.yaml exportiert."
+
+msgid "In ES-DE:"
+msgstr "In ES-DE:"
+
+msgid "Integrations"
+msgstr "Integrationen"
+
+msgid "Not installed"
+msgstr "Nicht installiert"
+
+msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
+msgstr "Setzt RetroDS an die erste Stelle der Emulatoren von ES-DE für Super-Nintendo- und PlayStation-Spiele. Die anderen Emulatoren von ES-DE bleiben."
+
+msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
+msgstr "RetroDS spielt %s nicht: Es spielt Super-Nintendo- und PlayStation-Spiele."
+
+msgid "RetroDS in ES-DE"
+msgstr "RetroDS in ES-DE"
+
+msgid "RetroDS is now ES-DE's first emulator for Super Nintendo and PlayStation games. Quit ES-DE and open it again to see it."
+msgstr "RetroDS ist jetzt der erste Emulator von ES-DE für Super-Nintendo- und PlayStation-Spiele. Beende ES-DE und öffne es wieder, um es zu sehen."
+
+msgid "RetroDS is out of ES-DE's emulator lists. Quit ES-DE and open it again to see it."
+msgstr "RetroDS ist aus den Emulatorlisten von ES-DE entfernt. Beende ES-DE und öffne es wieder, um es zu sehen."
+
+msgid "Saves two files to import in Cocoon FE, in this folder:"
+msgstr "Speichert zwei Dateien zum Importieren in Cocoon FE, in diesem Ordner:"
+
+msgid "Then, in Cocoon FE:"
+msgstr "Dann, in Cocoon FE:"
 
 msgid "color"
 msgstr "Farbe"
@@ -447,9 +516,6 @@ msgstr "Die Auswahl konnte nicht gespeichert werden."
 
 msgid "Couldn't load the achievements"
 msgstr "Die Erfolge konnten nicht geladen werden"
-
-msgid "Couldn't load the game"
-msgstr "Das Spiel konnte nicht geladen werden"
 
 msgid "Couldn't move RetroDS's files, they stay in %s"
 msgstr "Die Dateien von RetroDS konnten nicht verschoben werden, sie bleiben in %s"
@@ -706,18 +772,6 @@ msgstr "RetroDS in EmulationStation: Aus"
 msgid "RetroDS in EmulationStation: On"
 msgstr "RetroDS in EmulationStation: An"
 
-msgid "RetroDS in ES-DE: Off"
-msgstr "RetroDS in ES-DE: Aus"
-
-msgid "RetroDS in ES-DE: On"
-msgstr "RetroDS in ES-DE: An"
-
-msgid "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it."
-msgstr "RetroDS ist jetzt der Emulator von ES-DE für Game-Boy-Advance-Spiele. Beende ES-DE und öffne es erneut, um es zu sehen."
-
-msgid "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it."
-msgstr "RetroDS ist nicht mehr in der Emulatorliste von ES-DE. Beende ES-DE und öffne es erneut, um es zu sehen."
-
 msgid "RetroDS Logo: Hide"
 msgstr "RetroDS-Logo: Ausblenden"
 
@@ -946,9 +1000,6 @@ msgstr "Vorschaubild wird geladen..."
 
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "Für eine andere Version des Spiels gemacht: Er kann für diese ROM nicht aktiviert werden"
-
-msgid "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator)."
-msgstr "Macht RetroDS in ES-DE zum Emulator für Game-Boy-Advance-Spiele. Für ein nicht unterstütztes Spiel wähle in ES-DE einen anderen (Metadaten des Spiels > Alternativer Emulator)."
 
 msgid "Map"
 msgstr "Karte"

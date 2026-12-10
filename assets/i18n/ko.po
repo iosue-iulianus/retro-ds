@@ -97,6 +97,12 @@ msgstr ", RetroArch"
 msgid "1 minute"
 msgstr "1분"
 
+msgid "1. Quit ES-DE and open it again."
+msgstr "1. ES-DE를 종료하고 다시 여세요."
+
+msgid "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."
+msgstr "1. Settings > Library & Data > Platforms > Custom players: 플랫폼 파일을 가져오세요. snes.yaml, 그다음 psx.yaml."
+
 msgid "10 s"
 msgstr "10 s"
 
@@ -112,8 +118,17 @@ msgstr "192 ms"
 msgid "2 minutes"
 msgstr "2분"
 
+msgid "2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."
+msgstr "2. 플랫폼 전체: Settings > Library & Data > Platforms에서 플랫폼을 고른 뒤 Default Player: RetroDS."
+
+msgid "2. For one game: edit the game's metadata, then Alternative emulator."
+msgstr "2. 게임 하나만: 게임의 메타데이터를 편집한 뒤 Alternative emulator."
+
 msgid "2x"
 msgstr "2x"
+
+msgid "3. For one game: edit the game, then Player: RetroDS."
+msgstr "3. 게임 하나만: 게임을 편집한 뒤 Player: RetroDS."
 
 msgid "30 s"
 msgstr "30 s"
@@ -400,8 +415,62 @@ msgstr "틈에 가깝게"
 msgid "Closing a game saves where you are."
 msgstr "게임을 닫으면 현재 위치가 저장됩니다."
 
+msgid "Cocoon FE, ES-DE"
+msgstr "Cocoon FE, ES-DE"
+
 msgid "Color"
 msgstr "색상"
+
+msgid "Couldn't find %s. If it was moved or renamed, rescan your games in the app you started it from."
+msgstr "%s을(를) 찾을 수 없습니다. 옮기거나 이름을 바꿨다면 실행한 앱에서 게임을 다시 검색하세요."
+
+msgid "Couldn't make the folder %s."
+msgstr "%s 폴더를 만들 수 없습니다."
+
+msgid "Couldn't open %s."
+msgstr "%s을(를) 열 수 없습니다."
+
+msgid "Couldn't write %s.yaml in %s."
+msgstr "%s.yaml을(를) %s에 쓸 수 없습니다."
+
+msgid "ES-DE isn't installed"
+msgstr "ES-DE가 설치되어 있지 않습니다"
+
+msgid "Export player files"
+msgstr "플레이어 파일 내보내기"
+
+msgid "Exported snes.yaml and psx.yaml."
+msgstr "snes.yaml과 psx.yaml을 내보냈습니다."
+
+msgid "In ES-DE:"
+msgstr "ES-DE에서:"
+
+msgid "Integrations"
+msgstr "연동"
+
+msgid "Not installed"
+msgstr "설치되지 않음"
+
+msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
+msgstr "슈퍼 패미컴과 플레이스테이션 게임에서 RetroDS를 ES-DE 에뮬레이터의 맨 앞에 둡니다. ES-DE의 다른 에뮬레이터는 그대로 남습니다."
+
+msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
+msgstr "RetroDS는 %s을(를) 플레이할 수 없습니다: 슈퍼 패미컴과 플레이스테이션 게임을 플레이합니다."
+
+msgid "RetroDS in ES-DE"
+msgstr "ES-DE에서 RetroDS"
+
+msgid "RetroDS is now ES-DE's first emulator for Super Nintendo and PlayStation games. Quit ES-DE and open it again to see it."
+msgstr "이제 RetroDS가 슈퍼 패미컴과 플레이스테이션 게임에서 ES-DE의 첫 번째 에뮬레이터입니다. ES-DE를 종료하고 다시 열면 보입니다."
+
+msgid "RetroDS is out of ES-DE's emulator lists. Quit ES-DE and open it again to see it."
+msgstr "RetroDS를 ES-DE의 에뮬레이터 목록에서 뺐습니다. ES-DE를 종료하고 다시 열면 보입니다."
+
+msgid "Saves two files to import in Cocoon FE, in this folder:"
+msgstr "Cocoon FE에서 가져올 파일 두 개를 이 폴더에 저장합니다:"
+
+msgid "Then, in Cocoon FE:"
+msgstr "그다음, Cocoon FE에서:"
 
 msgid "color"
 msgstr "색상"
@@ -444,9 +513,6 @@ msgstr "그 선택을 유지할 수 없었습니다."
 
 msgid "Couldn't load the achievements"
 msgstr "업적을 불러올 수 없었습니다"
-
-msgid "Couldn't load the game"
-msgstr "게임을 불러올 수 없었습니다"
 
 msgid "Couldn't move RetroDS's files, they stay in %s"
 msgstr "RetroDS 파일을 옮길 수 없어 %s에 남아 있습니다"
@@ -703,18 +769,6 @@ msgstr "EmulationStation의 RetroDS: 끔"
 msgid "RetroDS in EmulationStation: On"
 msgstr "EmulationStation의 RetroDS: 켬"
 
-msgid "RetroDS in ES-DE: Off"
-msgstr "ES-DE의 RetroDS: 끔"
-
-msgid "RetroDS in ES-DE: On"
-msgstr "ES-DE의 RetroDS: 켬"
-
-msgid "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it."
-msgstr "이제 RetroDS가 ES-DE의 게임보이 어드밴스 에뮬레이터입니다. 확인하려면 ES-DE를 종료한 뒤 다시 여세요."
-
-msgid "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it."
-msgstr "RetroDS가 ES-DE의 에뮬레이터 목록에서 빠졌습니다. 확인하려면 ES-DE를 종료한 뒤 다시 여세요."
-
 msgid "RetroDS Logo: Hide"
 msgstr "RetroDS 로고: 숨김"
 
@@ -946,9 +1000,6 @@ msgstr "기계 번역"
 
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "게임의 다른 버전용으로 만들어져 이 ROM에서는 켤 수 없습니다"
-
-msgid "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator)."
-msgstr "ES-DE에서 RetroDS를 게임보이 어드밴스 게임용 에뮬레이터로 만듭니다. 지원하지 않는 게임은 ES-DE에서 다른 것을 선택하세요 (게임 메타데이터 > 대체 에뮬레이터)."
 
 msgid "Map"
 msgstr "지도"

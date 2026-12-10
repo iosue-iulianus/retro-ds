@@ -83,6 +83,7 @@ MARKS = {
     "settings-screens": "Game screen",
     "settings-controls": "Left stick as D-pad",
     "settings-speed": "Show FPS",
+    "settings-integrations": "Export player files",
     "settings-system": "Updates",
     "help": "Playing",
     "help-games": "Super Metroid",
@@ -165,12 +166,13 @@ RUNS = [
         "pages": [
             ("list-grid", "the game list as a grid of tiles, the first selected"),
             ("list-list", "the game list as names (X), the first selected"),
-            ("settings", "Settings' first page: six tiles and Back"),
+            ("settings", "Settings' first page: seven tiles and Back"),
             ("settings-in-game", "Settings > In-Game"),
             ("settings-appearance", "Settings > App Appearance"),
             ("settings-screens", "Settings > Dual Screens"),
             ("settings-controls", "Settings > Controls"),
             ("settings-speed", "Settings > Speed and Sound"),
+            ("settings-integrations", "Settings > Integrations, Cocoon FE chosen (#53)"),
             ("settings-system", "Settings > System"),
             ("help", "Help (SELECT): General"),
             ("help-games", "Help: Supported Games"),
@@ -181,7 +183,8 @@ RUNS = [
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-screens"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-controls"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-speed"] + press("B") +
-                  press("RIGHT") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("B") +
+                  press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
                   press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
     },
     {
