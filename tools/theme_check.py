@@ -84,6 +84,7 @@ MARKS = {
     "settings-controls": "Left stick as D-pad",
     "settings-speed": "Show FPS",
     "settings-integrations": "Export player files",
+    "settings-integrations-esde": "RetroDS in ES-DE",
     "settings-system": "Updates",
     "help": "Playing",
     "help-games": "Super Metroid",
@@ -160,6 +161,11 @@ def press(b, gap=10):
 
 # The runs: each opens its pages in turn, a SHOT each (the page's name).
 # Every page: (name, what it is). "mock": a stand-in server the run needs.
+# tools/suite_check.py (#99) finds the source's pages here by what they are:
+# "Settings > NAME" (each Settings tile), "the NAME page" (each pause menu
+# page), "Help...: NAME" (each Help tab), "Settings > Integrations, NAME
+# chosen" (each integration), "NAME:" (each pause menu layout). A page added
+# to one of those lists in the source and not here fails it.
 RUNS = [
     {
         "name": "list", "game": "smw", "state": "list", "more_games": True,
@@ -173,6 +179,7 @@ RUNS = [
             ("settings-controls", "Settings > Controls"),
             ("settings-speed", "Settings > Speed and Sound"),
             ("settings-integrations", "Settings > Integrations, Cocoon FE chosen (#53)"),
+            ("settings-integrations-esde", "Settings > Integrations, ES-DE chosen (not installed here: its row greyed)"),
             ("settings-system", "Settings > System"),
             ("help", "Help (SELECT): General"),
             ("help-games", "Help: Supported Games"),
@@ -183,7 +190,7 @@ RUNS = [
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-screens"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-controls"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-speed"] + press("B") +
-                  press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
                   press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
     },
