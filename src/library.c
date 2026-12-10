@@ -2651,7 +2651,7 @@ static const char* const cocoonSteps[] = {
 };
 static const char* const esdeSteps[] = {
 	N_("Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."),
-	N_("Then, in ES-DE:"),
+	N_("In ES-DE:"),
 	N_("1. Quit ES-DE and open it again."),
 	N_("2. For one game: edit the game's metadata, then Alternative emulator."),
 };
