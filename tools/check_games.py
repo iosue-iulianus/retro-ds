@@ -76,6 +76,9 @@ PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
              then the Duo's state saved with the .cue loaded (emu.c's
              psx_state_for_disc: a state names its disc file) and the
              picture the same 120 frames on
+  raversion  the app against tools/ra_mock.py (FF6 1.0 and Rev 1): a
+             version the set is known not to work with says so ("Unsupported
+             version of this game"), not "no achievements yet" (#79)
   raset      the real sets (test-data/retroachievements, fetched Dec 3,
              2026), offline: every official achievement loaded, none
              disabled (each address inside the map), and between the test
@@ -1798,6 +1801,45 @@ def ff6_march(rom, data, out):
         len(on), ", ".join(states), min(pct or [0]), max(pct or [0]), len(fade), len(before), len(after)))
 
 
+def ra_version(rom, data, out):
+    """what the app says when RetroAchievements' set doesn't support the
+    player's version (issue #79: Final Fantasy III 1.0, whose set needs Rev
+    1): the app headless against tools/ra_mock.py, answering as the server
+    did on the Duo. 1.0 as it answered (a stand-in game titled "Unsupported
+    Game Version (...)"), the same with only the warning achievement saying
+    so, and Rev 1 with a set: the first two say the version isn't
+    supported (not "no achievements yet"), the third loads its set."""
+    import socket
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    rev1 = os.path.join(os.path.dirname(rom), REV1_NAME)
+    for mode, game in (("unsupported", rom), ("warning-only", rom), ("supported", rev1)):
+        if not os.path.exists(game):
+            report("raversion", False, "%s: no %s" % (mode, game))
+            continue
+        with socket.socket() as sk:
+            sk.bind(("127.0.0.1", 0))
+            port = sk.getsockname()[1]
+        srv = subprocess.Popen([sys.executable, os.path.join(REPO, "tools", "ra_mock.py"), "--mode", mode, "--port", str(port)],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            for _ in range(50):
+                try:
+                    socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            r = look.run(game, "fresh", "240 SHOT:notice", out=os.path.join(out, mode), paced=True,
+                         settings={"ra_host": "http://127.0.0.1:%d" % port, "ra_username": "Test", "ra_password": "x"})
+        finally:
+            srv.terminate()
+        said = "the set doesn't support this version" in r["log"]
+        loaded = re.search(r"^ra: Final Fantasy VI \(game 341\)", r["log"], re.M) is not None
+        ok = (said and not loaded) if mode != "supported" else (loaded and not said)
+        report("raversion", ok, "%s: %s" % (mode, "says the version isn't supported" if said else
+                                             "the set loaded" if loaded else "neither in the log"))
+
+
 def update_version(rom, data, out):
     """the updater and a test build (VERSION with a -suffix, as 1.2.0-ff6):
     the app at its game list, asking tools/update_mock.py for the latest
@@ -1847,7 +1889,7 @@ CHECKS = {
     "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
     "smwends": ("smw", smw_ends), "smwpaths": ("smw", smw_paths),
     "rahash": ("ra", ra_hash), "discs": ("ra", discs), "ramap": ("smw", ra_map_smw), "raunlock": ("smw", ra_unlock_smw),
-    "raset": ("ra", ra_set), "updver": ("smw", update_version),
+    "raset": ("ra", ra_set), "raversion": ("ff6", ra_version), "updver": ("smw", update_version),
     "yisave": ("yi", yi_save), "yistate": ("yi", yi_state_check), "yicheats": ("yi", yi_cheats),
     "yiwindow": ("yi", yi_window), "yikey": ("yi", yi_key), "yiwalk": ("yi", yi_walk),
     "yitabs": ("yi", yi_tabs), "yiitems": ("yi", yi_items), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
