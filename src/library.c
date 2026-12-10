@@ -2595,8 +2595,10 @@ static bool integOk;
 static char cocoonFolder[600] = "RetroDS/cocoon";
 static char esdeMsgBuf[300];
 
+/* (into the data folder as used: cfg->dataDir is only the data_dir setting, empty unless
+ * the player set one, so on Android the files went for /cocoon and weren't written) */
 static void cocoon_action(const Config* cfg) {
-	integOk = cocoon_export(cfg->dataDir, cocoonFolder, sizeof(cocoonFolder), integMsg, sizeof(integMsg));
+	integOk = cocoon_export(cfg->assetDir, cocoonFolder, sizeof(cocoonFolder), integMsg, sizeof(integMsg));
 	if (integOk) snprintf(integMsg, sizeof(integMsg), "%s", tr("Exported snes.yaml and psx.yaml."));
 }
 
