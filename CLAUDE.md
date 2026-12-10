@@ -276,8 +276,8 @@ not handoff files or checklists kept by hand.
    `../handoffs-done/`.
 4. **Before the pull request:** `scripts/pr-check.sh` in the worktree,
    on a clean tree (the CI scripts' self-tests, no game data in the
-   branch, the desktop build, the translations, the suite, the theme
-   check). The suite runs once (#94): `check-games.sh --changed`, the
+   branch, the desktop build and the desktop Android build,
+   `tools/androidtest/`, the translations, the suite, the theme check). The suite runs once (#94): `check-games.sh --changed`, the
    games the branch touches, or every game when shared code, the Makefile
    or the test tools changed (`tools/regress_changed.py` decides);
    `--full` for every case whatever changed. A run of the games a branch

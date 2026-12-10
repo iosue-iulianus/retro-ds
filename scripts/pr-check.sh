@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Everything to check before a pull request (#44), run from its branch's
 # worktree: the CI scripts' self-tests, no game data in the branch, the
-# desktop build, the translations (as the i18n check does), the suite
+# desktop build and the desktop Android build (tools/androidtest, #82: CI
+# has no desktop build, so it's kept building here), the translations (as
+# the i18n check does), the suite
 # (scripts/check-games.sh: tools/regress.py's cases, with the ROMs
 # tools/games.py finds beside the repository or in ~; CI can't run these:
 # they're game data) and the theme check (every UI page in the 14
@@ -96,10 +98,18 @@ if bash scripts/ci/no-game-data.sh "$base" HEAD; then parts+=("no game data"); e
 step "the desktop build"
 if make -j"$(nproc)" > "$log/build.log" 2>&1 && make -j"$(nproc)" tools >> "$log/build.log" 2>&1; then
   w=$(grep -c 'warning:' "$log/build.log")
-  parts+=("build ($w warnings in what was compiled)")
+  parts+=("build ($w warnings in what was compiled)"); built=1
   echo "built; $w warnings in what was compiled ($log/build.log)"
 else
   failed+=("build ($log/build.log)"); parts+=("build FAILED"); tail -n 20 "$log/build.log"
+fi
+# the desktop Android build (#82), about a minute on one core: beside the
+# steps below, its result read before the summary
+ab=""
+if [ "${built:-0}" = 1 ]; then
+  tools/androidtest/build.sh > "$log/androidtest.log" 2>&1 &
+  ab=$!
+  echo "the desktop Android build (tools/androidtest/build.sh) runs beside the next steps"
 fi
 
 step "ES-DE's files (make test-esde, with ES-DE's lists from ../test-data/es-de)"
@@ -162,6 +172,16 @@ else
     failed+=("themes ($log/themes.log; build/themes/report.txt, sheets in build/themes/sheets)")
     parts+=("themes ${tp:-?} of ${tt:-?} pages FAILED")
   fi
+fi
+
+step "the desktop Android build (tools/androidtest/build.sh)"
+if [ -z "$ab" ]; then
+  failed+=("androidtest (no desktop build)"); parts+=("androidtest not built"); echo "not built: the desktop build failed"
+elif wait "$ab"; then
+  parts+=("androidtest built"); echo "built"
+else
+  failed+=("androidtest ($log/androidtest.log)"); parts+=("androidtest FAILED")
+  grep -E 'error|undefined reference' "$log/androidtest.log" | head -n 10
 fi
 
 echo
