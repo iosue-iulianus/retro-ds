@@ -38,6 +38,24 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "VERSION", "LIC
              "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*", "po/*", "i18n/*"]
 
 
+# what the theme check (tools/theme_check.py) draws or runs: every UI page
+# RetroDS draws (the game list, settings, the pause menu, RetroAchievements'
+# notices and list, the cards) with their colours, fonts, icons and text,
+# and the check itself. A pull request runs the theme check only when one of
+# these changed (scripts/pr-check.sh, #96); --full and a release always.
+UI = ["src/ui.[ch]", "src/library.c", "src/game.c", "src/game_screens.h", "src/game_smw.c", "src/config.[ch]", "src/ra.[ch]",
+      "src/sgdb_ui.c", "src/folderpick.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c",
+      "src/font.[ch]", "src/textfont.[ch]", "src/fonts_data.[ch]", "src/icons.h", "src/icons_data.c", "src/brand.h", "src/brand_data.c",
+      "src/i18n.[ch]", "src/i18n_data.[ch]", "assets/fonts/*", "assets/icons/*", "assets/i18n/*",
+      "Makefile", "tools/theme_check.py", "tools/look.py", "tools/ra_mock.py", "tests/theme-known.json"]
+
+
+def ui_changes(base=None):
+    """the changed files the theme check draws (UI), since base: (files, base)"""
+    base = base or default_base()
+    return [f for f in changed_files(base) if match(f, UI)], base
+
+
 def git(*args):
     return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True, check=True).stdout
 
@@ -85,3 +103,14 @@ def select(base=None):
             everything = True
             reasons.append("%s: shared, every game" % f)
     return (None if everything else tags), reasons, base
+
+
+if __name__ == "__main__":
+    # regress_changed.py ui [BASE]: the UI files changed (one a line), exit 0;
+    # none: exit 1
+    import sys
+    if sys.argv[1:2] != ["ui"]:
+        sys.exit("usage: regress_changed.py ui [BASE]")
+    files, base = ui_changes(sys.argv[2] if len(sys.argv) > 2 else None)
+    print("\n".join(files))
+    sys.exit(0 if files else 1)
