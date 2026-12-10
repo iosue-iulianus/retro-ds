@@ -211,7 +211,8 @@ RUNS = [
             ("screenshot-card", "Take screenshot's card: the picture, Cancel and Save"),
             ("notice", "the app's notice over the game (Screenshot deleted)"),
         ],
-        "script": ["50 SHOT:ra-loaded", "200 RA_NOTE", "+30 SHOT:ra-notice", "+200 HOME", "+4 -", "+20 SHOT:pause-game"] +
+        # (RA_NOTE after the set-loaded notice has gone: 4.5 s, 270 ticks on the exact clock, from about tick 40)
+        "script": ["50 SHOT:ra-loaded", "340 RA_NOTE", "+30 SHOT:ra-notice", "+200 HOME", "+4 -", "+20 SHOT:pause-game"] +
                   press("DOWN") + press("A") + ["+10 SHOT:pause-confirm"] + press("UP") +
                   press("LEFT") + ["+10 SHOT:pause-slot"] + press("R") + ["+16 SHOT:pause-this-game"] +
                   press("R") + ["+16 SHOT:pause-screens"] + press("UP") + ["+10 SHOT:pause-bar"] +
