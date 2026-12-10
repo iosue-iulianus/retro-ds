@@ -685,13 +685,27 @@ def compile_c(langs, pot):
 # ------------------------------------------------------------------ commands
 
 
+def write_if_changed(path, text):
+    """write the file only when its text changes: a file rewritten the same
+    still looked new to make, so every build after pr-check.sh's i18n step
+    compiled the app three times over (125 s, #96)"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            if f.read() == text:
+                return False
+    except OSError:
+        pass
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return True
+
+
 def do_pot(write=True):
     msgs = extract_all()
     text = write_pot(msgs, POT)
     if write:
         os.makedirs(I18N, exist_ok=True)
-        with open(POT, "w", encoding="utf-8") as f:
-            f.write(text)
+        write_if_changed(POT, text)
     return msgs, text
 
 
@@ -720,10 +734,8 @@ def do_compile():
         raise Err("fix the errors above first")
     langs.sort(key=lambda L: L.code)
     c, h = compile_c(langs, msgs)
-    for path, text in ((OUT_C, c), (OUT_H, h)):
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
-    print("wrote src/i18n_data.c and src/i18n_data.h (%d languages)" % len(langs))
+    wrote = [os.path.basename(path) for path, text in ((OUT_C, c), (OUT_H, h)) if write_if_changed(path, text)]
+    print("%s (%d languages)" % ("wrote " + " and ".join("src/" + w for w in wrote) if wrote else "src/i18n_data.c and .h unchanged", len(langs)))
 
 
 def self_test():
