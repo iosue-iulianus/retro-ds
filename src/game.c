@@ -3055,9 +3055,12 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		SDL_Rect r = srow_rect(scr, 0);
 		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, tr("Saved for this game"), C_DIS);
 	}
+	/* (on a row that's always for all games the bar shows All games, whichever
+	 * is chosen: where its change goes; the choice is back on the next row) */
+	bool shownAll = scopeAll || (rowSel > 0 && rowSel <= n && row_all_games(rowKeys[curPage][rowSel - 1]));
 	for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h) {
 		SDL_Rect r = scope_rect(scr, h);
-		bool on = (h == 1) == scopeAll;
+		bool on = (h == 1) == shownAll;
 		ui_key(scr, r, rad, on ? (rowSel == 0 ? KEY_SEL : KEY_LIT) : KEY_PLAIN);
 		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, h ? "All games" : "This game", on ? (rowSel == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT))) : C_DIS);
 	}
@@ -3124,10 +3127,16 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		}
 		if (sel) {
 			note = off ? off : has ? N_("This game has its own value. X or tap Game: use the all-games value"): st->note;
+			if (!off && row_all_games(key)) {
+				/* (#66: the app's, not a game's; said before what the row does) */
+				static char both[400];
+				snprintf(both, sizeof(both), "%s %s", tr("Always for all games."), tr(st->note));
+				note = both;
+			}
 		}
 	}
 	if (menuNote[0]) note = menuNote, noteGold = true;
-	else if (rowSel == 0) note = N_("A: this game or all games. On a setting, Y changes all games, X removes this game's value");
+	else if (rowSel == 0) note = scopeAll ? N_("Changes here are saved for all games") : N_("Changes here are saved for this game only");
 	if (n > ROW_VIS) {
 		/* more rows than fit: a bar at the right edge, where the rows are in the list */
 		SDL_Rect a = srow_rect(scr, rowTop + 1), z = srow_rect(scr, rowTop + ROW_VIS);

@@ -79,6 +79,8 @@ from a frontend). Patches isn't on the menu; Submit a bug report is the last row
 Every setting on the Screens, Look, Controls, Fast forward and System
 pages can be changed for this game or for all games. A bar above the rows
 reads **This game** / **All games**: the lit one is where a change goes.
+With the bar selected, the note under the rows says so ("Changes here are
+saved for this game only", or "for all games").
 
 | | for this game | for all games |
 |---|---|---|
@@ -94,7 +96,9 @@ reads **This game** / **All games**: the lit one is where a change goes.
   the other games; this game keeps its own, and the note says so.
 - Pause menu, Video clips and Clip frame rate are always for all games
   (the app's, not a game's): a change goes to all games whichever is lit,
-  and they never wear a Game tag. The This game page's rows are always
+  and they never wear a Game tag. While one of them is selected the bar
+  shows All games lit, and its note starts "Always for all games."; on
+  the next row the bar is as it was. The This game page's rows are always
   for this game.
 
 The game list's Settings has no bar: everything changed there is for all
