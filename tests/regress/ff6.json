@@ -67,7 +67,7 @@
    "expect": "The staged battles of tools/ff6_cases.py's table, from their states: the steps, what the page and the game must show."},
   {"id": "ff6-ra-version", "rules": [], "check": "raversion",
    "expect": "RetroAchievements on 1.0, whose set needs Rev 1 (the server's answer from the Duo, Dec 9, 2026, played by tools/ra_mock.py): the game screen says Not supported by RetroAchievements, not This game has no achievements yet; Rev 1 loads its set (#79)."},
-  {"id": "ff6-check-soak", "rules": ["FF6-2", "FF6-3"], "check": "ff6soak", "slow": true,
-   "expect": "Ten battles played by seeded random taps and pad presses, every frame checked, with the sanitizers."}
+  {"id": "ff6-check-soak", "rules": ["FF6-2", "FF6-3"], "check": "ff6soak", "slow": true, "parts": 10,
+   "expect": "Ten battles played by seeded random taps and pad presses, every frame checked, with the sanitizers; a case each (parts), side by side."}
  ]
 }

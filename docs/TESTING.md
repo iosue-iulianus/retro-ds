@@ -146,7 +146,10 @@ picture is judged against before it's approved). Then one of three kinds:
 - **check**: `"check": "smmap"`: one of `tools/check_games.py`'s checks;
   each line it reports must be ok (`only`: a pattern for the lines this
   case is about). A new comparison written in Python goes there as a
-  function, and into a case here.
+  function, and into a case here. `"parts": N` makes one entry N cases
+  (`ID-0` to `ID-N-1`), each run with `RETRODS_PART=k` and
+  `RETRODS_PARTS=N`, for a check that does N independent things the
+  suite should place side by side: FF6's soak, a battle each (#99).
 
 `"by_hand": {"RULE": "why"}` at the top of a game's file lists rules that
 can't be checked on the PC (they're listed by `--uncovered`, apart).
@@ -197,7 +200,10 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    to change that), `--full` and a release all of it, so `ticks` must be
    more than the short length. A soak written as a check
    (`tools/check_games.py`'s `ff6soak`) reads `RETRODS_SOAKS` for its two
-   lengths and is on `tools/regress.py`'s `SOAK_CHECKS`.
+   lengths and is on `tools/regress.py`'s `SOAK_CHECKS`; one made of
+   independent runs is split with `"parts"` (FF6's ten battles, ten
+   cases) and reads `RETRODS_PART`, and still counts as the game's one
+   soak.
 7. **Its pages.** A page RetroDS draws for it (a Settings tile, a pause
    menu page, a Help tab, an integration, a pause menu layout) is a run's
    page in `tools/theme_check.py`'s `RUNS`, described as the source names
