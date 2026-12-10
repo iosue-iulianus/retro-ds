@@ -3138,6 +3138,13 @@ static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Col
 		icon_tri(scr, b, size, 2.5f, 5, 9.5f, 14, 1, fg);
 		icon_tri(scr, b, size, 12, 5, 9.5f, 14, 1, fg);
 		break;
+	case GAME_ICON_INTEGRATIONS: /* a plug: Settings > Integrations (other apps) */
+		F(7, 1.5f, 2.8f, 6.5f, 1, fg);
+		F(14.2f, 1.5f, 2.8f, 6.5f, 1, fg);
+		F(4, 7, 16, 8.5f, 3, fg);
+		F(8, 14, 8, 4.5f, 2, fg);
+		F(10.6f, 17.5f, 2.8f, 5, 1, fg);
+		break;
 	}
 #undef F
 }

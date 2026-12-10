@@ -10,6 +10,7 @@
 #include "emu.h"
 #include "system.h"
 #include "sotn.h"
+#include "cocoon.h"
 #include "esde.h"
 #include "hotkeys.h"
 #include "folderpick.h"
@@ -2462,9 +2463,12 @@ static void draw_system_note(int scr, const SettingsGeom* g, const char* text, S
  * The rows come from config.c's settings table; a change is kept in
  * states/prefs.cfg, for all games (a game's own file is for the pause menu).
  * System is the older panel: RetroDS in EmulationStation / BananaOS's list,
- * Map Buttons, Hotkeys, Updates, and on Android Folders and RetroAchievements. */
-enum { SP_HOME = -1, SP_SYSTEM = 5, SP_COUNT = 6 };
-/* the home's tiles: the categories, System, then Back across the last row */
+ * Map Buttons, Hotkeys, Updates, and on Android Folders and RetroAchievements.
+ * Integrations: other apps (the owner, Dec 10, 2026, issue #53): Cocoon for
+ * now; RetroAchievements and SteamGridDB to move there. */
+enum { SP_HOME = -1, SP_INTEGRATIONS = 5, SP_SYSTEM = 6, SP_COUNT = 7 };
+/* the home's tiles: the categories, System, then Back (across the last row
+ * when it's alone in it) */
 #define SET_TILES (SP_SYSTEM + 2)
 #define SET_BACK (SET_TILES - 1)
 typedef struct {
@@ -2488,6 +2492,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
 #endif
 	                                                          "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance", NULL } },
+	{ N_("Integrations"), N_("Cocoon"), GAME_ICON_INTEGRATIONS, { "@cocoon" } },
 };
 static int setPage = SP_HOME; /* SP_HOME, a category, or SP_SYSTEM (the older panel) */
 static int setSel;
@@ -2582,10 +2587,62 @@ static void preview_again(int scr) {
 	if (previewCfg) draw_preview(previewCfg, scr, previewSel);
 }
 
+/* Integrations > Add RetroDS to Cocoon: the two files written, what came of it */
+static char cocoonFolder[600] = "RetroDS/cocoon";
+static char cocoonMsg[300];
+static bool cocoonOk;
+
+static void cocoon_action(const Config* cfg) {
+	cocoonOk = cocoon_export(cfg->dataDir, cocoonFolder, sizeof(cocoonFolder), cocoonMsg, sizeof(cocoonMsg));
+	if (cocoonOk) snprintf(cocoonMsg, sizeof(cocoonMsg), "%s", tr("Saved snes.yaml and psx.yaml."));
+}
+
 static void page_action(Config* cfg, const char* id) {
 	if (!strcmp(id, "@map")) mapper_run(cfg);
 	else if (!strcmp(id, "@hotkeys")) hotkeys_run(cfg, preview_again);
 	else if (!strcmp(id, "@sgdb_key")) sgdb_key_action();
+	else if (!strcmp(id, "@cocoon")) cocoon_action(cfg);
+}
+
+/* a row that opens a screen or does something: its name */
+static const char* action_label(const char* id) {
+	if (!strcmp(id, "@map")) return N_("Map buttons");
+	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
+	if (!strcmp(id, "@cocoon")) return N_("Add RetroDS to Cocoon");
+	return id;
+}
+
+/* Integrations, Cocoon chosen: how to use the files, in the room under the
+ * rows (the note beside Back is too small for it) */
+static void draw_cocoon_steps(int scr, SDL_Rect area) {
+	/* (the folder on a line of its own, set smaller if it's long: a path
+	 * has no spaces to wrap at) */
+	const char* steps[] = {
+		N_("Saves RetroDS as a player for Cocoon, in this folder:"),
+		NULL, /* the folder */
+		N_("Then, in Cocoon:"),
+		N_("1. Settings > Library & Data > Custom players: press Select and import snes.yaml, then psx.yaml."),
+		N_("2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."),
+		N_("3. For one game: press Y on the game, Edit, then Player: RetroDS."),
+	};
+	int n = (int) (sizeof(steps) / sizeof(steps[0]));
+	int px = (int) ui_px(scr), gap = px * 3;
+	int cap = px * 5;
+	for (;; cap = cap * 9 / 10) {
+		int h = 0;
+		for (int i = 0; i < n; ++i) h += (steps[i] ? ui_font_wrap_height(TF_BODY, area.w, cap, steps[i]) : cap * 2 + gap) + (i > 2 ? gap : 0);
+		if (h <= area.h || cap * 100 < px * 5 * 55) break;
+	}
+	int y = area.y;
+	for (int i = 0; i < n; ++i) {
+		if (i > 2) y += gap;
+		if (!steps[i]) {
+			ui_font_text(scr, TF_BOLD, area.x, y + cap, fit_cap(TF_BOLD, cap, area.w, cocoonFolder), cocoonFolder, C_TEXT, -1);
+			y += cap * 2 + gap;
+			continue;
+		}
+		y = ui_font_wrap(scr, TF_BODY, area.x, y, area.w, cap, steps[i], i < 3 ? C_DIM : C_TEXT);
+	}
 }
 
 /* the panel, as the older Settings has it */
@@ -2663,7 +2720,7 @@ static void draw_set_home(int scr, int sel) {
 			SDL_Rect ib = { x0, t.y, iw, t.h };
 			game_page_icon(scr, i == SP_SYSTEM ? GAME_ICON_SYSTEM : setPages[i].icon, ib, i == sel || !ui_theme_light() ? C_TEXT : ui_key_ink(), ui_key_mid(i == sel ? KEY_SEL : KEY_PLAIN));
 		}
-		if (i == SET_BACK) { /* (Back, across its row: in the middle) */
+		if (i == SET_BACK) { /* (Back: in the middle) */
 			ui_font_text(scr, TF_BOLD, t.x + t.w / 2, t.y + t.h / 2, px * 6, name, C_TEXT, 0);
 			continue;
 		}
@@ -2707,7 +2764,7 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 			continue;
 		}
 		if (!rows[i]) {
-			ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, px * 5, !strcmp(ids[i], "@map") ? "Map buttons" : "Hotkeys", C_TEXT, -1);
+			ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, px * 5, action_label(ids[i]), C_TEXT, -1);
 			ui_font_text(scr, TF_BOLD, r.x + r.w - px * 6, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
 			continue;
 		}
@@ -2730,6 +2787,15 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, px);
 		int bh = SDL_max(bw * 3, th * SET_VIS / n), by = a.y + (th - bh) * setTop / SDL_max(1, n - SET_VIS);
 		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), px);
+	}
+	if (sel < n && !rows[sel] && !strcmp(ids[sel], "@cocoon")) {
+		/* the steps under the rows; beside Back, what the last press did */
+		SDL_Rect last = set_row(scr, nv, nv - 1), back = set_row(scr, nv, nv);
+		SDL_Rect area = { p.x + px * 8, last.y + last.h + px * 8, p.w - px * 16, 0 };
+		area.h = back.y - px * 6 - area.y;
+		draw_cocoon_steps(scr, area);
+		if (cocoonMsg[0]) set_notes(scr, p, back, cocoonMsg, cocoonOk ? C_GOLD : C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
+		return;
 	}
 	const char* note = sel >= n ? NULL : rows[sel] ? rows[sel]->note
 	                 : !strcmp(ids[sel], "@map") ? N_("Sets which of this device's buttons does what.")
@@ -2849,9 +2915,16 @@ static bool settings_pages_input(Config* cfg, int ls) {
 	bool back = btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME);
 	if (setPage == SP_HOME) {
 		/* (two columns; Back alone across the last row) */
-		if (btn_pressed(B_DOWN)) setSel = setSel == SET_BACK ? 0 : SDL_min(setSel + 2, SET_BACK);
-		if (btn_pressed(B_UP)) setSel = setSel == SET_BACK ? SET_BACK - 2 : setSel < 2 ? SET_BACK : setSel - 2;
-		if ((btn_pressed(B_RIGHT) || btn_pressed(B_LEFT)) && setSel != SET_BACK) setSel ^= 1;
+		if (SET_TILES % 2 == 0) {
+			/* (a full grid: Back beside System) */
+			if (btn_pressed(B_DOWN)) setSel = setSel + 2 < SET_TILES ? setSel + 2 : setSel % 2;
+			if (btn_pressed(B_UP)) setSel = setSel >= 2 ? setSel - 2 : SET_TILES - 2 + setSel % 2;
+			if (btn_pressed(B_RIGHT) || btn_pressed(B_LEFT)) setSel ^= 1;
+		} else {
+			if (btn_pressed(B_DOWN)) setSel = setSel == SET_BACK ? 0 : SDL_min(setSel + 2, SET_BACK);
+			if (btn_pressed(B_UP)) setSel = setSel == SET_BACK ? SET_BACK - 2 : setSel < 2 ? SET_BACK : setSel - 2;
+			if ((btn_pressed(B_RIGHT) || btn_pressed(B_LEFT)) && setSel != SET_BACK) setSel ^= 1;
+		}
 		if (btn_pressed(B_A) || btn_pressed(B_START)) {
 			if (setSel == SET_BACK) return false;
 			setPage = setSel;
@@ -4071,7 +4144,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				if (dockSel == DOCK_THEME) toggle_theme(cfg);
 				else if (dockSel == DOCK_VIEW) toggle_view(cfg), scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
 				else if (dockSel == DOCK_HELP) supportedOpen = true, supportedSel = 1, helpTab = 0;
-				else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0;
+				else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0, cocoonMsg[0] = 0;
 				continue;
 			}
 		}
@@ -4084,6 +4157,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			setPage = SP_HOME, setSel = 0;
 			settingsSel = 0;
 			settingsMsg[0] = 0;
+			cocoonMsg[0] = 0;
 			continue;
 		}
 		if (btn_pressed(B_Y) && cfg->sgdbOn) {
