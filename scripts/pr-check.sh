@@ -113,6 +113,15 @@ else
   failed+=("build ($log/build.log)"); parts+=("build FAILED"); tail -n 20 "$log/build.log"
 fi
 
+step "ES-DE's files (make test-esde, with ES-DE's lists from ../test-data/es-de)"
+if make test-esde > "$log/esde.log" 2>&1; then
+  n=$(sed -n 's/^\([0-9]* of [0-9]*\) passed$/\1/p' "$log/esde.log" | tail -n 1)
+  grep -q '^skipped' "$log/esde.log" && n="$n, ES-DE's own lists not found"
+  parts+=("ES-DE $n"); echo "passed ($n)"
+else
+  failed+=("test-esde ($log/esde.log)"); parts+=("ES-DE FAILED"); grep FAIL "$log/esde.log" | head
+fi
+
 step "translations (as CI's i18n check)"
 if python3 tools/i18n.py test > "$log/i18n.log" 2>&1 && python3 tools/i18n.py all >> "$log/i18n.log" 2>&1 &&
    git diff --exit-code --quiet -- assets/i18n/retrods.pot src/i18n_data.c src/i18n_data.h &&

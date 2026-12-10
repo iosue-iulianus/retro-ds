@@ -2187,7 +2187,7 @@ static int updatesSel;
 #define SETTINGS_MAX 8
 static int nRows = 1; /* rows shown (Back is row nRows) */
 /* (Hotkeys shares Map Buttons' line: the right half of it, under one text) */
-enum { ROW_MAP, ROW_HOTKEYS, ROW_UPDATES, ROW_FOLDERS, ROW_RA, ROW_ESDE, ROW_PERF, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE };
+enum { ROW_MAP, ROW_HOTKEYS, ROW_UPDATES, ROW_FOLDERS, ROW_RA, ROW_PERF, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE };
 static int rowKind[SETTINGS_MAX];
 
 /* System's top row: the interface's language, stepped on each press (the setting is the one in config.c's table) */
@@ -2217,8 +2217,7 @@ static void settings_rows(const Config* cfg) {
 	nRows = 0;
 	rowKind[nRows++] = ROW_LANGUAGE;
 	rowKind[nRows++] = ROW_UPDATES;
-	/* RetroDS in ES-DE's emulator list (esde.c): not offered until it adds
-	 * itself to ES-DE's snes and psx systems (it still knows only gba) */
+	/* (RetroDS in ES-DE: Settings > Integrations) */
 	for (size_t i = 0; i < sizeof(android) / sizeof(android[0]); ++i) {
 		rowKind[nRows++] = android[i];
 		/* one display (a phone, a Surface Duo): hold the window portrait or landscape (issue #60) */
@@ -3243,7 +3242,6 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	for (int i = 0; i < nRows; ++i) {
 		int k = rowKind[i];
 		labels[i] = k == ROW_LANGUAGE ? lang_label(cfg)
-		          : k == ROW_ESDE    ? (esde_integration_on() ? N_("RetroDS in ES-DE: On"): N_("RetroDS in ES-DE: Off"))
 		          : k == ROW_FOLDERS ? "Folders"
 		          : k == ROW_RA      ? raLabel
 		          : k == ROW_ROTATION ? (android_rotation_get() == 1 ? N_("Rotation: Portrait"): android_rotation_get() == 2 ? N_("Rotation: Landscape"): N_("Rotation: Automatic"))
@@ -3259,10 +3257,6 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	switch (rowKind[sel]) {
 	case ROW_LANGUAGE:
 		text = N_("Automatic follows the system. Text that isn't translated yet stays in English.");
-		break;
-	case ROW_ESDE:
-		text = N_("Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, "
-		       "choose another in ES-DE (the game's metadata > Alternative emulator).");
 		break;
 	case ROW_RESET:
 	case ROW_DELCFG:
@@ -3314,9 +3308,6 @@ static void settings_activate(Config* cfg, int row) {
 	switch (rowKind[row]) {
 	case ROW_LANGUAGE:
 		if (config_setting_step(cfg, lang_setting(), 1)) setting_changed(cfg, lang_setting());
-		return;
-	case ROW_ESDE:
-		esde_integration_set(!esde_integration_on(), settingsMsg, sizeof(settingsMsg));
 		return;
 	case ROW_ROTATION:
 		android_rotation_set((android_rotation_get() + 1) % 3);

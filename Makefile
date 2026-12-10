@@ -89,7 +89,16 @@ m0: build/host/retrods-harness
 clean:
 	rm -rf build
 
-.PHONY: all tools m0 clean
+.PHONY: test-esde all tools m0 clean
+
+# tests for RetroDS in ES-DE (tools/test_esde.c, issue #53): esde.c's edits, and its
+# copies of ES-DE's own systems against ES-DE's lists (ESDE_DIR: es_systems.xml and
+# es_systems_saf.xml from ES-DE's APK; skipped if they aren't there)
+ESDE_DIR ?= ../test-data/es-de/3.5.0
+test-esde: tools/test_esde.c src/esde.c
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $(OUT)/test-esde $^
+	$(OUT)/test-esde $(ESDE_DIR)
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is
 # only the stand-in fallback face for the font part
