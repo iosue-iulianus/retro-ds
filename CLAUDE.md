@@ -58,8 +58,11 @@ clips, RetroAchievements on both systems, casual only), v1.1.1 (Dec 4:
 SotN's crash on a fresh start, #29) and v1.2.0 (Dec 7: Yoshi's Island,
 the glass menus and pause menu, SteamGridDB art); `CHANGELOG.md` has the
 detail.
-**Next: Final Fantasy VI** (branch `ff6`, `docs/games/final-fantasy-vi.md`
-there). Second screens stay
+**Next: Final Fantasy VI** (this branch, `ff6`:
+`docs/games/final-fantasy-vi.md`; for v1.3; audited against the
+disassembly Dec 7 to 8, 2026: `docs/games/ff6-coverage.md` says what was
+checked and how, `tools/ff6_cases.py` stages its battles, `tools/ff6_save.py`
+makes their saves). Second screens stay
 within the game's own design (the owner took out ALttP's grove panorama:
 ALTTP-17, retired).
 **Super Mario World** (PR #30, in v1.1.0; `docs/games/super-mario-world.md`): New Super Mario
@@ -78,8 +81,8 @@ against the ROM's exits walk; `check-games.sh --smw`. Retired: the reserve
 tap, boss hits, Yoshi's mouth (SMW-9, 19, 18).
 Parked: the 120 Hz map judder (the bottom screen's present
 blocks 6 to 8 ms at 120 Hz). `scripts/check-games.sh` checks Super
-Metroid's, A Link to the Past's, Super Mario World's and Yoshi's Island's
-second screens and RetroAchievements (Symphony of the Night's second
+Metroid's, A Link to the Past's, Super Mario World's, Yoshi's Island's
+and Final Fantasy VI's second screens and RetroAchievements (Symphony of the Night's second
 screen: #15); `--core` picks the bsnes to run them with.
 **Super Mario World 2: Yoshi's Island** (USA 1.0, branch `yoshis-island`,
 Dec 6 to 7, 2026; `docs/games/yoshis-island.md`, YI-1 to 22): a Super FX
@@ -402,6 +405,70 @@ Device details:
 - Debug logging (`RETRODS_DEBUG`) can't be switched on at runtime on
   Android; the log has the 5-second frame lines and touch lines.
 
+## Before anything reaches the owner (the toolchain, Dec 8, 2026)
+
+The owner: "far too many single changes > test on the Duo > that didn't
+work > fix > test again". A session builds, tests on the PC, tests on the
+Duo by itself, looks at the results and fixes, before the owner sees a
+build. The owner picks designs up front from mockups and tests feel and
+taste once, with a checklist. What they find comes back as a report that
+replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
+
+1. **Rule first** (`docs/games/<game>.md`), then the code, then a case
+   (`tests/regress/<game>.json`) that says in words what should be seen.
+2. **Look.** `scripts/look.sh GAME STATE SCRIPT` on every scenario the
+   change touches: both screens at the Duo's sizes, or a frame sheet for
+   anything that moves. Open the pictures at full size and write what you
+   expected and what you saw in `build/look-notes.md`. Not done until
+   that's written.
+3. **The suite.** `scripts/check-games.sh` (about 6 minutes, host;
+   `--changed` for the games the branch touches, `--fast` while working).
+   A pass on a clean tree writes `build/verified/<commit>` (a commit that
+   changes nothing the suite runs carries the last one forward). A new picture
+   is approved (`tools/regress.py --update ID`) only after it was looked
+   at. A fix gets a case that fails without it: `scripts/prove-fix.sh
+   COMMIT CASE`.
+   **The theme check** (`tools/theme_check.py`, #86; `scripts/pr-check.sh`
+   runs it): every UI page RetroDS draws, in all 14 Light/dark x Color
+   combinations, against WCAG's contrast floors (4.5:1 text, 3:1 large text
+   and icons), the selected item told apart, no fixed colour outside the
+   theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
+   page or component isn't done until it's in the check (a run's script
+   and its `MARKS` in `RUNS`) and passes**, its sheet looked at. A greyed-out
+   control is drawn inside `ui_inactive(true)` / `(false)`. Findings left
+   for an issue to fix are in `tests/theme-known.json` (`--write-known #N`),
+   only with the owner's word.
+4. **Design choices** go to the owner before the build, as mockups from the
+   real code: `tools/mockups.py NAME GAME STATE --vary key=a,b` into
+   `../ui-mockups/`.
+5. **Build and install** only through `scripts/build-local.sh` and
+   `scripts/install-duo.sh`: they refuse unless the suite passed on that
+   commit, the tree is clean and the look notes are newer than the last
+   change to `src/` (`scripts/verified.sh`; `--force "reason"` is logged).
+6. **On the Duo, by the session:** `scripts/duo-run.sh GAME STATE SCRIPT`
+   runs the same scripts inside the app (it wakes the Duo, mutes it, uses
+   `RetroDS/test-run/` and never the owner's states, saves or settings,
+   checks them before and after, and leaves RetroDS closed). Run the
+   scenarios the change touches and read the pictures and the frame times
+   (tagged device).
+7. **Then the owner:** one build, with a checklist of what only a person
+   can judge (feel, taste, anything the scripts can't see).
+8. **What the owner finds** comes back as a bug report (Submit a bug
+   report, the last row of the pause menu's System page; in a local build
+   also HOME + SELECT, no note; the game list's Settings > System has one
+   for the app itself, with no game to replay; `scripts/duo-reports.sh`
+   pulls them, `--now` makes
+   one from here): `tools/replay.py REPORT.zip` plays it back on the PC and
+   says whether it ends on the same picture; `--case ID` makes it a case,
+   the owner's note its expectation. The fix isn't done until that case
+   fails without it and passes with it.
+
+The checks in the scripts (and the hooks, if on) are there because
+instructions drift in long sessions and checks don't. They can see that the
+suite ran and a notes file was written, not that the pictures were really
+looked at: skipping is a deliberate act (`--force`, logged), never an
+accident. Don't work round them; if one is wrong, say so and fix the check.
+
 ## Releasing (the owner releases; sessions prepare)
 
 There is no release workflow: a release is made by hand.
@@ -463,8 +530,15 @@ There is no release workflow: a release is made by hand.
   Duo there. The app loads one from a script line `TICK LOAD:path`, and
   `RETRODS_SCREENS=1920x1080,1280x960` (with `RETRODS_WINDOW=1920x2040`)
   stands in for the Duo's two screens.
+- **The suite (since Dec 8, 2026):** `scripts/check-games.sh` with no
+  ROM arguments runs every game's cases (`tools/regress.py`,
+  `tests/regress/`, about 6 minutes on the host); `docs/TESTING.md` has
+  the cases' format, `look`, the input script's lines and the Duo runs.
+  With ROMs named it runs the older checks alone, as below.
 - **The second screens' regression check:** `scripts/check-games.sh
-  --alttp ROM --sm ROM` (`tools/check_games.py`, about 15 s on the host)
+  --alttp ROM --sm ROM --ff6 ROM` (`tools/check_games.py`, about 30 s on the host;
+  FF6's: the party screen against the game's menu, every battle command's
+  menu and list, taps that act)
   builds the harness and compares both games' second screens with the
   games' own screens and the Python references: ALttP's items screen,
   dungeon map, Link's marker, the GPU map pieces (with the owner's seen

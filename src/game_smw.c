@@ -335,10 +335,7 @@ static DropGeo drop_geo(void) {
 	d.img = ui_image_rect(g, picW, picH, cfg->scale);
 	d.k = picH > 0 ? d.img.h / (float) picH : 1;
 	d.kx = picW > 0 ? d.img.w / (float) picW : d.k;
-	float pt = ui_screen_ppi(1 - g), pb = ui_screen_ppi(g), gap = cfg->screenGapMm >= 0 ? (float) cfg->screenGapMm : 0;
-#ifdef __ANDROID__
-	if (cfg->screenGapMm < 0) gap = (float) android_screen_gap_mm();
-#endif
+	float pt = ui_screen_ppi(1 - g), pb = ui_screen_ppi(g), gap = ui_screen_gap_mm();
 	d.ratio = pt > 0 && pb > 0 ? pt / pb : 1;
 	d.gapPx = pt > 0 ? gap / 25.4f * pt : 0;
 	return d;
@@ -735,7 +732,7 @@ void draw_mw(int s) {
 	if (!pagePx || !composed) return;
 	SDL_Rect r = screens[s].rect;
 	/* the maps glide to where they rest */
-	Uint64 nowT = SDL_GetPerformanceCounter();
+	Uint64 nowT = ui_clock();
 	float dt = stepT ? (float) ((double) (nowT - stepT) / SDL_GetPerformanceFrequency()) : 0;
 	stepT = nowT;
 	if (!drag) {

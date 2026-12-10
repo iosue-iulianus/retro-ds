@@ -7,7 +7,7 @@ references, as each check in docs/games/*.md was first made. Run it before
 merging a branch that touches a second screen (scripts/check-games.sh
 builds the harness first).
 
-    check_games.py --alttp ROM --sm ROM --smw ROM [--yi ROM] [--sotn CUE] [--core SO] [--data DIR] [--out DIR] [--only NAME,...]
+    check_games.py --alttp ROM --sm ROM --smw ROM [--yi ROM] --ff6 ROM [--sotn CUE] [--core SO] [--data DIR] [--out DIR] [--only NAME,...]
 
 --data: the test states (default ../test-data beside the repo); --out: where
 the harness writes (default a new folder in /tmp, removed when everything
@@ -56,6 +56,8 @@ Super Mario World:
              the reserve box
 RetroAchievements (src/ra_game.c; any of the SNES ROMs, and --sotn: the
 PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
+  updver     the updater against tools/update_mock.py: a test build (a
+             -suffix in VERSION) isn't offered the release it was made from
   rahash     each game's hash as this script works it out on its own:
              rcheevos' (rhash): MD5 of the ROM without a copier header; of a
              disc's boot program's name and the program (rc_hash_psx)
@@ -74,6 +76,9 @@ PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
              then the Duo's state saved with the .cue loaded (emu.c's
              psx_state_for_disc: a state names its disc file) and the
              picture the same 120 frames on
+  raversion  the app against tools/ra_mock.py (FF6 1.0 and Rev 1): a
+             version the set is known not to work with says so ("Not supported
+             by RetroAchievements"), not "no achievements yet" (#79)
   raset      the real sets (test-data/retroachievements, fetched Dec 3,
              2026), offline: every official achievement loaded, none
              disabled (each address inside the map), and between the test
@@ -100,6 +105,47 @@ Yoshi's Island (docs/games/yoshis-island.md; test-data/yoshis-island):
   yicover    YI-14: the cover's paper the same with L held (its white arrow)
   yiart      YI-7: the glyph run (its pictures pass their checks), the
              player's panels, both pages drawn with them (about 15 s)
+
+Final Fantasy VI (FF3 USA 1.0):
+  ff6party   the party screen RetroDS draws pixel for pixel as the game's
+             main menu (seven saves; not the menu's command list, which it
+             leaves out, nor the clock's minute, which ticks while the menu
+             opens)
+  ff6menus   a tap on each command opens the game's own menu for it, and
+             the lists read as the game holds them (the commands put in the
+             battle's command list where the test party hasn't them)
+  ff6acts    taps that act: Fire's damage, Cure's healing, each Blitz
+             queued as itself, Row and Def. queued, a target the game's
+             rules don't allow refused
+  ff6pad     the pad on each battle page moves the game's hand the way it
+             was pressed on the page as drawn (the game's cursor drives it):
+             the command column and Row / Def. (Window set), the Short set's
+             cross, each list (Magic and its esper, Item, Lore, Rage, Dance,
+             Magitek, Throw, Tools) scrolling a line at a time
+  ff6states  the page against the game's menu frame by frame, through ten
+             flows (lists scrolling, an item used through to the next turn,
+             Cure and Back, the esper's window, Row and Def., the weapons
+             in hand, Slot, X, Blitz, SwdTech): the page for the state the
+             game's menu queue is in or coming to, unchanged while it only
+             passes or closes, the character's whose menu it is
+  ff6taps    taps as the app makes them, against what the game did: Row and
+             Def. with either command set, a tap while a window still opens,
+             a command with Row's window open, Back and a spell with the
+             esper's window open, the esper, an item with another held, a
+             Blitz's presses dropped when the menu closes, a greyed command
+  ff6soak    ten battles (front, back, pincer, side, two saves' own, six
+             Bombs, Vargas, Wrexsoul, Kefka's last form) played
+             by seeded random taps and pad presses, every frame checked;
+             with the address and undefined-behaviour sanitizers when
+             build/host/retrods-harness-asan is built (make tools-asan)
+  ff6cases   the staged battles of tools/ff6_cases.py's table (a row each:
+             a party made by tools/ff6_save.py, loaded through the game's
+             Continue, a formation started, a turn waited for), from their
+             states: the steps, what the page and the game must show
+  ff6fresh   from power-on with no state and no save, through New Game and
+             the opening to the first battle at Narshe: the commands page
+             for Terra in her Magitek armour, then that battle soaked
+             (about 30 s)
 """
 import argparse
 import os
@@ -107,6 +153,7 @@ import re
 import zlib
 import shutil
 import subprocess
+import time
 import sys
 import tempfile
 
@@ -1035,6 +1082,805 @@ def yi_art(rom, data, out):
            t.group(1) if t else "?", "made" if "panels made" in text else "NOT made", ", ".join(pages)))
 
 
+# ---- Final Fantasy VI ----
+
+FF6_PARTY_STATES = ["narshe-gate", "ff3-3-slot1-scenario-split", "ff3-3-slot2-world-map", "ff3-3-slot3-all-characters",
+                    "finalf3-slot1-floating-continent", "finalf3-slot2-world-map", "finalf3-slot3-kefkas-tower"]
+FF6_CMDBOX = (168, 0, 256, 131)   # the main menu's command list (x0, y0, x1, y1), left out of the party screen
+FF6_MINUTE = (232, 143, 240, 151)  # the clock's minute digit
+FF6_SABIN = "harness-ff3-3-battle-behemoth-sabin"  # Sabin's turn: Edgar, Sabin, Terra, Shadow v Behemoth, 2 Misfits
+FF6_TERRA = "harness-ff3-3-battle-behemoth-terra"  # the same battle, Terra's turn
+
+
+def ff6_party(rom, data, out):
+    lines = []
+    for s in FF6_PARTY_STATES:
+        lines += ["load %s/final-fantasy-vi/harness-%s.state" % (data, s), "wait 2", "ff6 menu ours-" + s, "tap X", "wait 90", "shot game-" + s]
+    harness(rom, out, lines, "ff6party")
+    for s in FF6_PARTY_STATES:
+        a, b = png(os.path.join(out, "ours-%s.png" % s)), png(os.path.join(out, "game-%s.png" % s))
+        d = (a != b).any(2)
+        for x0, y0, x1, y1 in (FF6_CMDBOX, FF6_MINUTE):
+            d[y0:y1, x0:x1] = False
+        n = int(d.sum())
+        report("ff6party", n == 0, "%s: RetroDS's party screen vs the game's menu, %d pixels differ" % (s, n))
+
+
+def ff6_state(data, name):
+    return "load %s/final-fantasy-vi/%s.state" % (data, name)
+
+
+def ff6_menus(rom, data, out):
+    # (command number, the menu the game opens, rows its list should hold: -1 not a list)
+    cases = [(0x00, 0x38, -1), (0x0A, 0x3D, -1), (0x02, 0x0E, 15), (0x01, 0x0A, 64), (0x08, 0x2D, 13), (0x09, 0x30, 2),
+             (0x10, 0x1E, 10), (0x13, 0x21, 1), (0x0C, 0x1B, 3), (0x1D, 0x2A, 4), (0x07, 0x37, -1), (0x0F, 0x08, -1)]
+    lines = []
+    for cmd, _, _ in cases:
+        # (Fight is Sabin's first; the others put in his second slot of the battle's command list,
+        # $202E + 12 + 3, where the list's own targeting doesn't matter)
+        if cmd == 0x00:
+            lines += [ff6_state(data, FF6_SABIN), "ff6 cmd 0", "wait 30", "ff6 battle", "ff6 list"]
+        else:
+            lines += [ff6_state(data, FF6_SABIN), "poke 7E203D 1 %02X" % cmd, "poke 7E203E 1 00", "ff6 cmd 1", "wait 30", "ff6 battle", "ff6 list"]
+    text = harness(rom, out, lines, "ff6menus")
+    menus = re.findall(r"ff6 battle: open (\d), menu ([0-9A-F]{2})", text)
+    lists = re.findall(r"ff6 list: menu ([0-9A-F]{2}), (\d+) rows", text)
+    bad = []
+    for (cmd, menu, rows), (op, got), (_, n) in zip(cases, menus, lists):
+        if op != "1" or int(got, 16) != menu or (rows >= 0 and int(n) != rows):
+            bad.append("%02X: menu %s, %s rows (wanted %02X, %d)" % (cmd, got, n, menu, rows))
+    report("ff6menus", len(menus) == len(cases) and not bad, "%d commands opened their menus%s" % (len(cases) - len(bad), "; not: " + "; ".join(bad) if bad else ""))
+
+
+def ff6_acts(rom, data, out):
+    lines = [ff6_state(data, FF6_SABIN), "peek 7E3BFC 2", "ff6 cmd 2", "wait 20", "ff6 row 9", "wait 20", "ff6 target 4", "wait 240", "peek 7E3BFC 2"]
+    lines += [ff6_state(data, FF6_TERRA), "peek 7E3BFA 2", "ff6 cmd 2", "wait 20", "ff6 row 0", "wait 40", "ff6 target 3", "wait 300", "peek 7E3BFA 2"]
+    for k in range(4):
+        lines += [ff6_state(data, FF6_SABIN), "ff6 cmd 1", "wait 20", "ff6 blitz %d" % k, "wait 10", "peek 7E2BAE 3"]
+    for d in ("LEFT", "RIGHT"):
+        lines += [ff6_state(data, FF6_SABIN), "tap " + d, "wait 4", "tap A", "wait 10", "peek 7E2BAE 3"]
+    lines += [ff6_state(data, FF6_SABIN), "poke 7E203D 1 0C", "poke 7E203E 1 00", "ff6 cmd 1", "wait 30", "ff6 row 7", "wait 30", "ff6 target 1"]
+    text = harness(rom, out, lines, "ff6acts")
+    hp = [int(b + a, 16) for a, b in re.findall(r"peek 7E3BF[AC]: ([0-9A-F]{2}) ([0-9A-F]{2})", text)]
+    report("ff6acts", len(hp) == 4 and hp[1] < hp[0], "Magic > Fire > Behemoth: HP %s" % (" > ".join(map(str, hp[:2]))))
+    report("ff6acts", len(hp) == 4 and hp[3] > hp[2], "Magic > Cure > Shadow: HP %s" % (" > ".join(map(str, hp[2:]))))
+    acts = re.findall(r"peek 7E2BAE: FF ([0-9A-F]{2}) ([0-9A-F]{2})", text)
+    want = [("0A", "%02X" % k) for k in range(4)] + [("14", None), ("15", None)]
+    ok = len(acts) == len(want) and all(c == wc and (wa is None or a == wa) for (c, a), (wc, wa) in zip(acts, want))
+    report("ff6acts", ok, "Blitzes, Row, Def. queued: %s" % ", ".join("%s %s" % x for x in acts))
+    refused = re.search(r"ff6 target 1: -1 writes", text) is not None
+    report("ff6acts", refused, "a lore kept to the enemies, tapped on a character: %s" % ("refused" if refused else "NOT refused"))
+
+
+# FF6-2: the pad against the page. Each case: a start (commands put in Sabin's
+# second slot where the test party hasn't them; the list opened), then presses;
+# after each, the page drawn and where its hand is (in a list, from the list's
+# top: its first line shown x 24 added).
+FF6_PAD = [
+    ("command column, Row, Def.", [], ["DOWN", "DOWN", "DOWN", "UP", "UP", "UP", "LEFT", "RIGHT", "RIGHT", "LEFT"]),
+    ("Short set's cross, Row (L), Def. (R)", ["SHORT"], ["LEFT", "RIGHT", "UP", "DOWN", "UP", "L", "R"]),
+    ("Magic and its esper", ["cmd 2"], ["RIGHT", "DOWN", "DOWN", "DOWN", "DOWN", "DOWN", "LEFT", "UP", "UP", "UP", "UP", "UP", "UP", "DOWN"]),
+    ("Item", ["cmd 3"], ["DOWN"] * 7 + ["UP"] * 3 + ["LEFT", "RIGHT"]),
+    ("Lore", ["poke 7E203D 1 0C", "cmd 1"], ["DOWN"] * 6 + ["UP", "LEFT", "RIGHT"]),
+    ("Rage", ["poke 7E203D 1 10", "cmd 1"], ["RIGHT", "DOWN", "DOWN", "LEFT", "UP"]),
+    ("Dance", ["poke 7E203D 1 13", "cmd 1"], ["RIGHT", "DOWN", "LEFT", "UP"]),
+    ("Magitek", ["poke 7E203D 1 1D", "cmd 1"], ["RIGHT", "DOWN", "LEFT", "UP"]),
+    ("Throw", ["poke 7E203D 1 08", "cmd 1"], ["DOWN"] * 6 + ["UP", "LEFT", "RIGHT"]),
+    ("Tools", ["poke 7E203D 1 09", "cmd 1"], ["RIGHT", "DOWN", "LEFT", "UP"]),
+]
+
+
+def ff6_pad(rom, data, out):
+    cfg = int(re.search(r"peek 7E1D4D: ([0-9A-F]{2})", harness(rom, out, [ff6_state(data, FF6_SABIN), "peek 7E1D4D 1"], "ff6pad-cfg")).group(1), 16)
+    lines = []
+    for k, (_, setup, presses) in enumerate(FF6_PAD):
+        lines += [ff6_state(data, FF6_SABIN)]
+        for st in setup:
+            if st == "SHORT":   # (Config's Command set: short, the battle's own copy of it)
+                lines += ["poke 7E2F2E 1 01", "wait 2"]
+            elif st.startswith("cmd"):
+                lines += ["poke 7E203E 1 00", "ff6 " + st, "wait 30"]
+            else:
+                lines += [st]
+        lines += ["ff6 battlepic pad%d-0" % k]
+        for j, key in enumerate(presses):
+            # (the Short set's Row and Def. stay open while L or R is held: the page drawn
+            # then, and a pause after for the window to close)
+            if key in ("L", "R"):
+                lines += ["hold %s 20" % key, "ff6 battlepic pad%d-%d" % (k, j + 1), "wait 30"]
+            else:
+                lines += ["tap " + key, "wait 24", "ff6 battlepic pad%d-%d" % (k, j + 1)]
+    text = harness(rom, out, lines, "ff6pad")
+    hands = {}
+    taps = []
+    for name, page, menu, top, xy, hit, arg, cur, lcur in re.findall(
+            r"ff6 hand \S*?pad(\d+-\d+): page (\d+) menu ([0-9A-F]{2}) top (\d+):((?: -?\d+,-?\d+)*) \| hit (-?\d+) (-?\d+) \| cursor (\d+) list (-?\d+)", text):
+        pts = [tuple(map(int, q.split(","))) for q in xy.split()]
+        hands[name] = (int(page), menu, int(top), pts)
+        # a tap where the hand points hits the button of the game's cursor (FF6_HIT_COMMAND 1,
+        # FF6_HIT_ROW 6, FF6_HIT_ROWCMD 9, FF6_HIT_DEF 10; a list's empty place: nothing)
+        hit, arg = int(hit), int(arg)
+        want = {"05": (1, int(cur)), "24": (9, -1), "27": (10, -1)}.get(menu) if page == "1" else None
+        if page == "3":
+            want = (6, int(lcur)) if (hit, arg) != (0, -1) else (0, -1)
+        if want and (hit, arg) != want:
+            taps.append("%s: hit %d %d, wanted %d %d" % (name, hit, arg, want[0], want[1]))
+    for k, (title, _, presses) in enumerate(FF6_PAD):
+        bad = []
+        for j, key in enumerate(presses):
+            a, b = hands.get("%d-%d" % (k, j)), hands.get("%d-%d" % (k, j + 1))
+            if not a or not b or len(a[3]) != 1 or len(b[3]) != 1:
+                bad.append("%s: %s hands" % (key, "no" if not a or not b else "%d/%d" % (len(a[3]), len(b[3]))))
+                continue
+            (ax, ay), (bx, by) = a[3][0], b[3][0]
+            lst = a[0] == 3 and b[0] == 3   # (FF6_PAGE_LIST: from the list's top)
+            if lst:
+                ay += a[2] * 24
+                by += b[2] * 24
+            dx, dy = bx - ax, by - ay
+            if key == "UP":
+                ok = dy < 0
+            elif key == "DOWN":
+                ok = dy > 0
+            elif key in ("LEFT", "L"):
+                ok = dx < 0 or (lst and dy < 0)   # (a list's wrap: the line before's last column, as the game's)
+            else:
+                ok = dx > 0 or (lst and dy > 0)
+            # (Row's and Def.'s windows: the press opened them)
+            want = {"LEFT": "24", "L": "24", "RIGHT": "27", "R": "27"}.get(key) if a[1] == "05" and b[1] in ("24", "27") else None
+            if want and b[1] != want:
+                ok = False
+            if key in ("L", "R") and b[1] != {"L": "24", "R": "27"}[key]:
+                ok = False
+            if not ok:
+                bad.append("%s moved %+d,%+d (menu %s > %s)" % (key, dx, dy, a[1], b[1]))
+        report("ff6pad", not bad, "%s: %d presses%s" % (title, len(presses), "; " + "; ".join(bad) if bad else " as shown"))
+    report("ff6pad", not taps and len(hands) > 0, "a tap where the hand is hits the game's cursor's button, %d pages%s" % (len(hands), "; " + "; ".join(taps) if taps else ""))
+
+
+# FF6-2: the page against the game's menu, frame by frame. The game's battle
+# menu is a queue of states at $7BC2 (the disassembly's MENU_INPUT): the ones
+# that take the pad (a page each), and ones that only pass (a window opening
+# or closing, 01 waiting for it with the state to come behind it, a list
+# scrolling a line: 17 / 18). The page must be the one for the state the
+# queue is in or coming to, stay as it was while the queue only passes and
+# while the menu closes ($7BCB: an action chosen), and be the character's
+# whose menu it is.
+FF6_PAGE_OF = {0x05: "commands", 0x24: "commands", 0x27: "commands", 0x38: "target", 0x41: "target",
+               0x0E: "list 0E", 0x16: "list 0E", 0x0A: "list 0A", 0x1B: "list 1B", 0x1E: "list 1E", 0x21: "list 21",
+               0x2A: "list 2A", 0x2D: "list 2D", 0x30: "list 30", 0x3D: "blitz", 0x37: "swdtech",
+               0x08: "game", 0x32: "game", 0x39: "game", 0x07: "game", 0x3A: "game", 0x34: "game", 0x0C: "game"}
+FF6_PASSING = (0x01, 0x02, 0x17, 0x18, 0x31)
+# (what to do from Sabin's turn; `sabin2 CMD`: that command put in his second place)
+FF6_FLOWS = [
+    ("Item: the list scrolled down and up", ["ff6 touch command 3", "ff6 trace 30", "ff6 trace 90 DOWN", "ff6 trace 12", "ff6 trace 60 UP", "ff6 trace 12"]),
+    ("Item: a Tonic on Shadow, to the next turn", ["ff6 touch command 3", "ff6 trace 30", "ff6 touch row 2", "ff6 trace 40", "ff6 touch party 3", "ff6 trace 110"]),
+    ("Magic: Cure, Back, the esper's window, Back", ["ff6 touch command 2", "ff6 trace 30", "ff6 touch row 0", "ff6 trace 40", "ff6 touch back", "ff6 trace 40",
+                                                 "tap UP", "ff6 trace 30", "tap DOWN", "ff6 trace 30", "ff6 touch back", "ff6 trace 30"]),
+    ("Fight: a target, Back", ["ff6 touch command 0", "ff6 trace 20", "ff6 touch back", "ff6 trace 20"]),
+    ("Fight: Behemoth, to the next turn", ["ff6 touch command 0", "ff6 trace 20", "ff6 touch enemy 0", "ff6 trace 110"]),
+    ("Row's and Def.'s windows", ["tap LEFT", "ff6 trace 30", "tap RIGHT", "ff6 trace 30", "tap RIGHT", "ff6 trace 30", "tap LEFT", "ff6 trace 30"]),
+    ("Item: the weapons in hand (Up from the top), back down", ["ff6 touch command 3", "ff6 trace 30", "tap UP", "ff6 trace 40", "tap DOWN", "ff6 trace 40"]),
+    ("Slot: the reels, Back", ["sabin2 0F", "ff6 touch command 1", "ff6 trace 80", "tap B", "ff6 trace 80"]),
+    ("X: the next character", ["tap X", "ff6 trace 80"]),
+    ("Blitz, Back; SwdTech, Back", ["ff6 touch command 1", "ff6 trace 20", "ff6 touch back", "ff6 trace 20", "sabin2 07", "ff6 touch command 1", "ff6 trace 30",
+                                    "ff6 touch back", "ff6 trace 30"]),
+]
+
+
+def ff6_states(rom, data, out):
+    for k, (title, steps) in enumerate(FF6_FLOWS):
+        lines = [ff6_state(data, FF6_SABIN), "ff6 page"]
+        for st in steps:
+            if st.startswith("sabin2"):
+                lines += ["poke 7E203D 1 %s" % st.split()[1], "poke 7E203E 1 00"]
+            elif st.startswith("tap "):   # (a press, its frames traced too)
+                lines += ["ff6 trace 3 " + st.split()[1], "ff6 trace 9"]
+            else:
+                lines += [st]
+        text = harness(rom, out, lines, "ff6states-%d" % k)
+        bad, n, prev = [], 0, None
+        for q0, q1, q2, op, closing, slot, page in re.findall(
+                r"ff6 trace: menu (\w\w) (\w\w) (\w\w) open (\d) closing (\d) slot (\d) \| page (.*)", text):
+            n += 1
+            q = [int(q0, 16), int(q1, 16), int(q2, 16)]
+            i = 0
+            while i < 2 and q[i] in FF6_PASSING:
+                i += 1
+            want = FF6_PAGE_OF.get(q[i])
+            m = re.match(r"(\w+(?: [0-9A-F]{2})?)(?: slot (\d))?$", page)
+            kind, pslot = m.group(1), m.group(2)
+            if op == "1":
+                if closing == "1" or want is None:
+                    if prev is not None and page != prev:
+                        bad.append("frame %d: menu %s %s%s: the page changed, %s > %s" % (n, q0, q1, " closing" if closing == "1" else "", prev, page))
+                elif kind != want or (kind != "game" and pslot != slot):
+                    bad.append("frame %d: menu %s %s (slot %s): page %s, wanted %s" % (n, q0, q1, slot, page, want))
+            prev = page
+        report("ff6states", n > 0 and not bad, "%s: %d frames%s" % (title, n, ", %d wrong; %s" % (len(bad), "; ".join(bad[:3])) if bad else ", the page as the game's menu"))
+
+
+def ff6_taps(rom, data, out):
+    """FF6-3: taps as the app makes them (ff6 touch), against what the game
+    did: the action it queued ($2BAE: the character's slot or FF, the
+    command, the attack), the menu it's in ($7BC2), the attack chosen ($7A85)"""
+    sabin = ff6_state(data, FF6_SABIN)
+    short = ["poke 7E2F2E 1 01", "wait 2"]   # (the battle's own copy of Config's Command set: short)
+    end = ["wait 30", "peek 7E7BC2 1", "peek 7E7A85 1", "peek 7E2BAE 3", "peek 7E2686 1", "peek 7E2690 1"]
+    cases = [
+        # (title, script, what must hold: menu, attack, action bytes, a line the log must have / must not have)
+        ("Row tapped, the Window set", [sabin, "ff6 touch rowcmd"], dict(action="FF 14")),
+        ("Def. tapped, the Window set", [sabin, "ff6 touch def"], dict(action="FF 15")),
+        ("Row tapped, the Short set (L held through the A)", [sabin] + short + ["ff6 touch rowcmd"], dict(action="FF 14")),
+        ("Def. tapped, the Short set", [sabin] + short + ["ff6 touch def"], dict(action="FF 15")),
+        ("a spell tapped while its window still opens", [sabin, "ff6 touch command 2", "ff6 touch row 0"], dict(menu="38", attack="2D")),
+        ("a command tapped with Row's window open (the pad's Left)", [sabin, "tap LEFT", "wait 12", "ff6 touch command 2"], dict(menu="0E")),
+        ("Back with the esper's window open", [sabin, "ff6 touch command 2", "wait 20", "tap UP", "wait 20", "ff6 touch back"], dict(menu="05")),
+        ("the esper tapped in the Magic list", [sabin, "ff6 touch command 2", "wait 20", "ff6 touch esper"], dict(menu="38", action="FF 19")),
+        ("a spell tapped with the esper's window open", [sabin, "ff6 touch command 2", "wait 20", "tap UP", "wait 20", "ff6 touch row 0"], dict(menu="38", attack="2D")),
+        ("an item tapped with another held (the pad's A on the first)", [sabin, "ff6 touch command 3", "wait 20", "tap A", "wait 8", "ff6 touch row 2"],
+         dict(menu="38", attack="E8", items="F6 E8")),   # (the Tonic used; the Sleeping Bag and it not swapped)
+        ("a Blitz's presses dropped when the menu closes under them", [sabin, "ff6 touch command 1", "wait 20", "ff6 tapnow row 3", "wait 14", "poke 7E7BCB 1 01", "wait 90"],
+         dict(log="dropped at press", action3="FF 0A FF")),   # (Blitz opened, no Blitz chosen)
+        ("a greyed command isn't taken", [sabin, "poke 7E203B 1 80", "wait 2", "ff6 touch command 0"], dict(menu="05", log="hit command 0, nothing")),
+    ]
+    for k, (title, script, want) in enumerate(cases):
+        text = harness(rom, out, script + end, "ff6taps-%d" % k)
+        peek = lambda a, n=1: (re.findall(r"peek %s: ((?:\w\w ?){%d})" % (a, n), text) or ["?"])[-1].strip()
+        got = dict(menu=peek("7E7BC2"), attack=peek("7E7A85"), action=peek("7E2BAE", 3)[:5], action3=peek("7E2BAE", 3), items=peek("7E2686") + " " + peek("7E2690"))
+        bad = ["%s %s, wanted %s" % (key, got[key], v) for key, v in want.items() if key in got and got[key] != v]
+        if "log" in want and want["log"] not in text:
+            bad.append("no '%s'" % want["log"])
+        report("ff6taps", not bad, "%s: %s" % (title, "; ".join(bad) if bad else ", ".join("%s %s" % (key, got[key]) for key in want if key in got) or "as wanted"))
+
+
+# FF6: battles played by seeded random taps and pad presses as the app takes
+# them (the harness's `ff6 soak`), every frame checked: the page is the
+# game's menu's, a button tapped at its middle is that button, a tapped
+# command opens its own menu, no write off FF6-3's list, no name read from
+# past its table in the ROM, no menu state past the game's. With the
+# sanitizers when that harness is built (make tools-asan): a read or write
+# outside an array stops it.
+# (the state to start from, the formation or - for the game's own, the battle's type or "", frames, seed)
+FF6_SOAKS = [
+    ("harness-ff3-3-slot2-world-map", "0x20", "", 4000, 7),
+    ("harness-ff3-3-slot2-world-map", "0x20", "back", 4000, 8),
+    ("harness-ff3-3-slot2-world-map", "0x20", "pincer", 4000, 11),
+    ("harness-ff3-3-slot2-world-map", "0x20", "side", 4000, 12),
+    ("harness-finalf3-slot2-world-map", "-", "", 4000, 9),
+    ("harness-finalf3-slot3-kefkas-tower", "-", "", 6000, 3),
+    ("harness-ff3-3-slot2-world-map", "0x88", "front", 4000, 5),    # six Bombs: six targets
+    ("harness-ff3-3-slot2-world-map", "0x1B3", "front", 4000, 6),   # Vargas: dialogue, an event
+    ("harness-ff3-3-slot2-world-map", "0x1CE", "front", 4000, 13),  # Wrexsoul
+    ("harness-ff3-3-slot2-world-map", "0x202", "front", 4000, 14),  # Kefka, the last battle's last form
+]
+HARNESS_ASAN = os.path.join(REPO, "build", "host", "retrods-harness-asan")
+
+
+def ff6_soak(rom, data, out):
+    asan = os.path.exists(HARNESS_ASAN) and os.path.getmtime(HARNESS_ASAN) >= os.path.getmtime(os.path.join(REPO, "src", "ff6.c"))
+    for k, (state, formation, kind, frames, seed) in enumerate(FF6_SOAKS):
+        o = os.path.join(out, "soak-%d" % k)
+        os.makedirs(o, exist_ok=True)
+        script = os.path.join(o, "soak.txt")
+        with open(script, "w") as f:
+            f.write("\n".join([ff6_state(data, state), "wait 5", "ff6 fight %s %s" % (formation, kind), "ff6 soak %d %d" % (frames, seed)]) + "\n")
+        r = subprocess.run([HARNESS_ASAN if asan else HARNESS, CORE, rom, o, script], capture_output=True, text=True,
+                           env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+        text = r.stdout + r.stderr
+        with open(os.path.join(o, "soak.log"), "w") as f:
+            f.write(text)
+        m = re.search(r"ff6 soak: (\d+ frames, \d+ taps \(\d+ taken, \d+ dropped before their last press\), \d+ pad presses), (\d+) failures", text)
+        fails = re.findall(r"ff6 soak FAIL \(frame \d+\): (.*)", text)
+        san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
+        ok = r.returncode == 0 and m is not None and m.group(2) == "0" and not san
+        report("ff6soak", ok, "%s, formation %s %s: %s%s%s" % (
+            state[8:], formation, kind or "as the game chose", m.group(1) if m else "didn't run (exit %d)" % r.returncode,
+            ", with the sanitizers" if asan else ", NO sanitizers (make tools-asan)",
+            "; " + "; ".join(([san.group(1)] if san else []) + fails[:3]) if not ok else ""))
+
+
+def ff6_cases(rom, data, out):
+    """every staged battle of tools/ff6_cases.py's table, from its state
+    (made by `ff6_cases.py make`): the case's steps, then what the page as
+    text and the game's memory must show, and must not"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ff6_cases as F
+    for c in F.CASES:
+        path = F.state_path(data, c["name"])
+        if not os.path.exists(path):
+            report("ff6cases", False, "%s: no state (tools/ff6_cases.py make ROM)" % c["name"])
+            continue
+        try:
+            text = harness(rom, out, ["load " + path, "wait 2"] + c["steps"], "case-" + c["name"])
+        except RuntimeError as ex:
+            report("ff6cases", False, "%s (%s): %s" % (c["name"], c["about"], ex))
+            continue
+        missing = [e for e in c.get("expect", []) if not re.search(e, text)]
+        found = [e for e in c.get("never", []) if re.search(e, text)]
+        report("ff6cases", not missing and not found, "%s (%s)%s%s" % (
+            c["name"], c["about"], "; not shown: " + " | ".join(missing) if missing else "", "; shown: " + " | ".join(found) if found else ""))
+
+
+REV1_NAME = "Final Fantasy III (USA) (Rev 1).sfc"
+
+
+def ff6_rev1(rom, data, out):
+    """Rev 1 (C0FA0464: only the battle code's banks differ from 1.0): the
+    staged battles from states made with the Rev 1 ROM (tools/ff6_cases.py
+    make REV1ROM --data ../test-data/rev1: the cases that start from a
+    save; the ones on a 1.0 state made another way aren't there), and a
+    battle soaked with every check. The ROM is looked for beside 1.0's."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ff6_cases as F
+    rev1 = os.path.join(os.path.dirname(rom), REV1_NAME)
+    rdata = os.path.join(data, "rev1")
+    if not os.path.exists(rev1):
+        report("ff6rev1", False, "no %s beside the 1.0 ROM" % REV1_NAME)
+        return
+    ran = 0
+    for c in F.CASES:
+        path = F.state_path(rdata, c["name"])
+        if "state" in c or c.get("fight", ("", "front"))[1] != "front":
+            continue   # (on a 1.0 state; or a battle type the harness can only force on 1.0)
+        if not os.path.exists(path):
+            report("ff6rev1", False, "%s: no Rev 1 state (tools/ff6_cases.py make REV1ROM --data ../test-data/rev1)" % c["name"])
+            continue
+        try:
+            text = harness(rev1, out, ["load " + path, "wait 2"] + c["steps"], "rev1-" + c["name"])
+        except RuntimeError as ex:
+            report("ff6rev1", False, "%s: %s" % (c["name"], ex))
+            continue
+        ran += 1
+        missing = [e for e in c.get("expect", []) if not re.search(e, text)]
+        found = [e for e in c.get("never", []) if re.search(e, text)]
+        if missing or found:
+            report("ff6rev1", False, "%s (%s)%s%s" % (c["name"], c["about"], "; not shown: " + " | ".join(missing) if missing else "", "; shown: " + " | ".join(found) if found else ""))
+    report("ff6rev1", ran >= 30, "%d staged battles run on Rev 1 (their failures, if any, above)" % ran)
+    walk = os.path.join(rdata, "final-fantasy-vi", "census-walk.state")
+    if not os.path.exists(walk):
+        report("ff6rev1", False, "no census-walk.state for Rev 1 (tools/ff6_census.py state REV1ROM --data ../test-data/rev1)")
+        return
+    try:
+        text = harness(rev1, out, ["load " + walk, "wait 5", "ff6 fight 0x20", "ff6 soak 3000 7"], "rev1-soak")
+    except RuntimeError:   # (a soak with failures exits 4: its log says which)
+        text = open(os.path.join(out, "rev1-soak.log")).read()
+    m = re.search(r"ff6 soak: (\d+ frames, \d+ taps \(\d+ taken, \d+ dropped before their last press\), \d+ pad presses), (\d+) failures", text)
+    fails = re.findall(r"ff6 soak FAIL \(frame \d+\): (.*)", text)
+    report("ff6rev1", m is not None and m.group(2) == "0", "a battle soaked on Rev 1: %s%s" % (m.group(1) if m else "didn't run", "; " + "; ".join(fails[:3]) if fails else ""))
+
+
+def ff6_fresh(rom, data, out):
+    """from power-on with no state and no save: the title, New Game, the
+    opening's walk to Narshe and its first battle (Symphony of the Night's
+    crash, #29, only showed from a fresh start): the commands page for
+    Terra in her Magitek armour, then the battle soaked"""
+    lines = ["wait 800", "tap A", "wait 60", "ff6 until battle 20000 UP", "until 7E7BCA:01 7E7BC2:05 max=1500", "ff6 page", "ff6 battlepic fresh", "shot fresh-game",
+             "ff6 soak 3000 21", "ff6 part"]
+    asan = os.path.exists(HARNESS_ASAN) and os.path.getmtime(HARNESS_ASAN) >= os.path.getmtime(os.path.join(REPO, "src", "ff6.c"))
+    os.makedirs(out, exist_ok=True)
+    script = os.path.join(out, "fresh.txt")
+    with open(script, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    r = subprocess.run([HARNESS_ASAN if asan else HARNESS, CORE, rom, out, script], capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+    text = r.stdout + r.stderr
+    with open(os.path.join(out, "fresh.log"), "w") as f:
+        f.write(text)
+    m = re.search(r"ff6 until battle: there after (\d+) frames", text)
+    page = re.search(r"ff6 page: (\w+)", text)
+    cmds = re.findall(r'ff6 button: command \d "([^"]*)"', text)
+    party = re.findall(r'ff6 fighter: \d "([^"]*)"', text)
+    soak = re.search(r"ff6 soak: (\d+) frames, .* (\d+) failures", text)
+    san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
+    ok = r.returncode == 0 and m and page and page.group(1) == "commands" and "MagiTek" in cmds and len(party) == 3 and soak and soak.group(2) == "0" and not san
+    report("ff6fresh", bool(ok), "power-on to Narshe's first battle in %s frames: page %s, commands %s, party %s; soak %s%s%s" % (
+        m.group(1) if m else "?", page.group(1) if page else "?", cmds, party, "%s frames, %s failures" % soak.groups() if soak else "didn't run",
+        ", with the sanitizers" if asan else "", "; " + san.group(1) if san else "" if r.returncode == 0 else "; exit %d" % r.returncode))
+
+
+FF6_TOWER = "harness-finalf3-slot3-kefkas-tower"
+
+
+def ff6_scenes(rom, data, out):
+    """FF6-5: when the party screen shows. From power-on through New Game
+    and the opening (an event script runs all the way to Narshe): never,
+    though the party is already in memory; on a save where the player has
+    control: at once; and with a scene's event pointer poked in on that
+    save (the harness only): still there after five seconds, gone after
+    ten, back when control returns."""
+    lines = ["wait 800", "tap A", "wait 60"]
+    for _ in range(12):
+        lines += ["hold UP 40", "tap A", "wait 80", "ff6 where"]
+    text = harness(rom, out, lines, "scenes-opening")
+    got = re.findall(r"ff6 where: part (\w+).*?event (\w+).*?party of (\d).*?the party screen (shows|doesn't show)", text)
+    bad = [g for g in got if g[3] == "shows"]
+    report("ff6scenes", len(got) == 12 and not bad and any(g[2] != "0" for g in got), "the opening: %d looks, the party screen up in %d (a party of %s in memory, event %s)" % (
+        len(got), len(bad), got[-1][2] if got else "?", got[-1][1] if got else "?"))
+    walk = ff6_state(data, "harness-ff3-3-slot3-all-characters")
+    lines = [walk, "wait 10", "ff6 where",
+             "poke 7E00E5 2 9878", "poke 7E00E7 1 CC"]   # (an event pointer as the opening's: the game is not run on from here)
+    text = harness(rom, out, lines + ["ff6 where"], "scenes-walk")
+    got = re.findall(r"ff6 where: .*?control (yes|no) \(a scene for (\d+) frames\), the party screen (shows|doesn't show)", text)
+    ok = len(got) == 2 and got[0] == ("yes", "0", "shows") and got[1][0] == "no"
+    report("ff6scenes", ok, "a save with control: %s; with an event pointer poked in: control %s" % (
+        "the party screen shows" if got and got[0][2] == "shows" else "NO party screen", got[1][0] if len(got) > 1 else "?"))
+    # the world map's own test ($E7 bit 0: an event script running): a save standing on it
+    text = harness(rom, out, [ff6_state(data, "harness-finalf3-slot2-world-map"), "wait 10", "ff6 where"], "scenes-world")
+    got = re.findall(r"ff6 where: part world map, .*?control (yes|no) .*?the party screen (shows|doesn't show)", text)
+    report("ff6scenes", got == [("yes", "shows")], "a save on the world map: %s" % ("control, the party screen shows" if got == [("yes", "shows")] else "NOT as expected: %s" % (got or text[-200:])))
+    # walking on the world map isn't a scene (two steps held, looked at mid-step)
+    text = harness(rom, out, [ff6_state(data, "harness-finalf3-slot2-world-map"), "wait 10", "ff6 where", "hold LEFT 40", "ff6 where", "hold DOWN 40", "ff6 where"], "scenes-world-walk")
+    got = re.findall(r"ff6 where: part world map, .*?control (yes|no) \(a scene for (\d+) frames\)", text)
+    report("ff6scenes", len(got) == 3 and all(g == ("yes", "0") for g in got), "walking on the world map: control in %d of %d looks (a scene for %s frames at most)" % (
+        sum(g[0] == "yes" for g in got), len(got), max([int(g[1]) for g in got] or [0])))
+    # a scripted airship flight is one: the descent onto Kefka's Tower (its
+    # event's own lines from "Right. We're going in!", CA/01A8, started as the
+    # field starts an event; the harness only), looked at every frame
+    lines = [ff6_state(data, FF6_TOWER), "wait 10", "ff6 where", "ff6 event CA01A8"]
+    for _ in range(4):
+        lines += ["tap A", "wait 28"]
+    for _ in range(130):
+        lines += ["wait 1", "ff6 where"]
+    text = harness(rom, out, lines, "scenes-flight")
+    got = re.findall(r"ff6 where: part world map, .*?control (yes|no) \(a scene for (\d+) frames\)", text)
+    counts = [int(g[1]) for g in got]
+    ok = len(got) > 40 and all(g[0] == "no" for g in got) and counts == sorted(counts) and counts[0] > 100
+    report("ff6scenes", ok, "a scripted airship flight (the descent onto Kefka's Tower): %d looks on the world map, control in %d; the scene's count goes on from the field's (%s to %s)" % (
+        len(got), sum(g[0] == "yes" for g in got), counts[0] if counts else "?", counts[-1] if counts else "?"))
+    # FF6-4: the menu program running the ending's cinematics isn't a menu.
+    # The ending can't be reached here (no save near it), so its marks are
+    # put in by hand, the harness only: the menu program's NMI handler
+    # ($1501: C3/1387) and the event pointer on a $BA command (any byte BA
+    # in the event scripts' bank does: the function reads that one byte)
+    d = open(rom, "rb").read()
+    d = d[512:] if len(d) % 1024 == 512 else d
+    ba = next(a for a in range(0x0A0000, 0x0AFFFF) if d[a] == 0xBA)
+    other = next(a for a in range(0x0A0000, 0x0AFFFF) if d[a] != 0xBA)
+    seen = []
+    for a in (ba, other):
+        text = harness(rom, out, [walk, "wait 10", "poke 7E1501 2 1387", "poke 7E1503 1 C3", "poke 7E12E5 2 %04X" % (a & 0xFFFF), "poke 7E12E7 1 CA", "ff6 where"], "scenes-ending")
+        seen.append("the ending's cinematics" in text and "part menu" in text)
+    report("ff6scenes", seen == [True, False], "the menu program with the event pointer on command BA: %s; on another command: %s" % (
+        "taken for the ending" if seen[0] else "NOT taken for the ending", "a menu" if not seen[1] else "taken for the ending too"))
+
+
+
+def ff6_ending(rom, data, out):
+    """FF6-4: the game's real ending, reached without playing: on a save in
+    Kefka's Tower the field's event pointer is put on the ending's event
+    (CA/1379, GameEnding; the harness only), which hands over to the menu
+    program for the cinematics within a few frames. Every look taken while
+    the menu program runs them must say so, and the party screen never
+    shows."""
+    lines = [ff6_state(data, FF6_TOWER), "wait 10", "poke 7E00E1 1 00", "poke 7E00E5 2 1379", "poke 7E00E7 1 CA"]
+    for _ in range(25):
+        lines += ["tap A", "wait 120", "ff6 where"]
+    text = harness(rom, out, lines, "ending")
+    rows = text.split("ff6 where: ")
+    menu = [k for k, r in enumerate(rows) if r.startswith("part menu")]
+    told = [k for k in menu if "the ending's cinematics" in rows[k - 1]]
+    shown = [r for r in rows if "the party screen shows" in r]
+    report("ff6ending", len(menu) >= 5 and told == menu and not shown,
+           "the ending's event from a save in Kefka's Tower, 3000 frames: the menu program running in %d looks, taken for the ending's cinematics in %d; the party screen shown in %d" % (
+               len(menu), len(told), len(shown)))
+
+
+def ff6_final(rom, data, out):
+    """The final battle the game's own way, without playing: from a save
+    in Kefka's Tower the event pointer goes to the order menu (CA/0F4B,
+    command $9D), START accepts the order, then to the battle command
+    (CA/0F6D: battle 101). The battle is soaked with both detectors; the
+    harness sets the monsters' HP to 1 % before each soak so the game's own
+    script changes the battle (formation $1D7 to $200, $201, $202) and
+    Kefka speaks. No soak may fail, every tier must be seen, his dialogue
+    must be uncovered, and the battle must end."""
+    lines = [ff6_state(data, FF6_TOWER), "wait 10", "poke 7E00E5 2 0F4B", "poke 7E00E7 1 CA", "wait 120", "ff6 where",
+             "tap START", "wait 90", "poke 7E00E1 1 00", "poke 7E00E5 2 0F6D", "poke 7E00E7 1 CA", "wait 430", "ff6 episodes fin"]
+    for k in range(12):
+        lines += ["poke 7E3BF4 2 270F", "poke 7E3BF6 2 270F", "poke 7E3BF8 2 270F", "poke 7E3BFA 2 270F",
+                  "ff6 monhp 1", "ff6 soak 2400 %d" % (301 + k), "peek 7E11E0 2", "ff6 page", "ff6 part"]
+    text = harness(rom, out, lines, "final")
+    order = "part menu" in text.split("ff6 where: ")[1] if "ff6 where: " in text else False
+    soaks = re.findall(r"ff6 soak: (\d+) frames, .*? (\d+) failures", text)
+    tiers = []
+    for lo, hi in re.findall(r"peek 7E11E0: (\w\w) (\w\w)", text):
+        f = "$%s%s" % (hi, lo)
+        if f not in tiers:
+            tiers.append(f)
+    diffs = [sum(int(n) for n in d) for d in re.findall(r"the party (\d+), the commands (\d+), the enemies (\d+), the open list (\d+) differences that held", text)]
+    dlg = re.findall(r"ff6 episode \d+: formation 0202 [^\n]*dialogue (\d+)", text)
+    over = [e for e in re.findall(r"ff6 episode \d+: [^\n]*", text) if "over a dialogue" in e or "ordinary turn" in e]
+    ended = "the battle ended" in text and text.rstrip().split("ff6 part: ")[-1].startswith("field")
+    bad = [s for s in soaks if s[1] != "0"]
+    # the lineup: who fell in one formation is replaced from the reserves in the next (the game's own; the page's party follows)
+    lineup = {}
+    for lo, hi, block in re.findall(r"peek 7E11E0: (\w\w) (\w\w)\nff6 page: [^\n]*\n((?:ff6 (?:button|fighter)[^\n]*\n)*)", text):
+        who = re.findall(r'ff6 fighter: \d "([^"]+)" hp (\d+)/', block)
+        if len(who) == 4:
+            lineup["$%s%s" % (hi, lo)] = who
+    names = {f: [w[0] for w in who] for f, who in lineup.items()}
+    first, last = names.get("$01D7"), names.get("$0202")
+    fallen = [w[0] for w in lineup.get("$0200", []) if w[1] == "0"]
+    swapped = bool(first and last and first != last and fallen and all(n not in names.get("$0201", fallen) for n in fallen))
+    report("ff6final", swapped, "the lineup: %s; fallen in $0200: %s, in the next formation's party: %s" % (
+        "; ".join("%s %s" % (f, ", ".join(n)) for f, n in names.items()), ", ".join(fallen) or "nobody",
+        ", ".join(n for n in fallen if n in names.get("$0201", [])) or "none of them (replaced from the reserves)"))
+    ok = order and soaks and not bad and tiers == ["$01D7", "$0200", "$0201", "$0202"] and any(int(d) > 300 for d in dlg) and not over and ended and diffs and not sum(diffs)
+    report("ff6final", bool(ok), "the order menu %s; the final battle's formations %s; %d soaks, %d with failures; Kefka's dialogue uncovered for %s frames; %s%s" % (
+        "a menu" if order else "NOT taken for a menu", ", ".join(tiers), len(soaks), len(bad), max([int(d) for d in dlg] or [0]),
+        "the battle ended" if ended else "the battle did NOT end", "; the game's text against RetroDS's: %d differences that held" % sum(diffs)))
+
+
+def ff6_timing(rom, data, out):
+    """FF6-5's timings on real scenes, reached the game's own way and
+    looked at every frame. (1) The scenario choice (a save at it): Mog walks
+    to Locke and A picks his scenario, a scene of narration and a walk into
+    South Figaro: the party screen stays for the scene's first 600 frames,
+    the logo from then, the party screen back in the very look control
+    returns. (2) Sabin's scenario: nobody in the party during its narration
+    (the logo), the party screen when he stands on the world map. (3) A Tent
+    used on the world map from the game's menu (the harness puts one first
+    in the inventory): a scene under ten seconds through the tent's own map
+    and back, the party screen up throughout."""
+    where = r"ff6 where: part ([\w ]+), .*?party of (\d), control (yes|no) \(a scene for (\d+) frames\), the party screen (shows|doesn't show)"
+    split = ff6_state(data, "harness-ff3-3-slot1-scenario-split")
+
+    def run(tag, walk, n):
+        lines = [split, "wait 10", "ff6 where"] + walk + ["wait 8"]
+        for _ in range(n):
+            lines += ["tap A"] + ["wait 1", "ff6 where"] * 27
+        return re.findall(where, harness(rom, out, lines, tag))
+
+    got = run("timing-locke", ["hold LEFT 48", "wait 4", "hold DOWN 6"], 45)
+    scene = [g for g in got if g[2] == "no"]
+    early = [g for g in scene if int(g[3]) < 600]
+    late = [g for g in scene if int(g[3]) >= 600]
+    last = max([k for k, g in enumerate(got) if g[2] == "no"] or [0])
+    back = got[last + 1] if last + 1 < len(got) else None
+    ok = early and late and all(g[4] == "shows" for g in early) and all(g[4] != "shows" for g in late) and back and back[2] == "yes" and back[4] == "shows"
+    report("ff6timing", bool(ok), "Locke's scenario: the party screen through the scene's first 600 frames (%.1f s; shown in %d of %d looks), the logo for the next %d frames (%.1f s), the party screen %s" % (
+        600 / 60.1, sum(g[4] == "shows" for g in early), len(early), len(late), len(late) / 60.1,
+        "back in the look control returns" if back and back[2] == "yes" and back[4] == "shows" else "NOT back with control"))
+    got = run("timing-sabin", ["hold RIGHT 48", "wait 4", "hold DOWN 6"], 25)
+    none = [g for g in got if g[1] == "0"]
+    world = [g for g in got if g[0] == "world map" and g[2] == "yes"]
+    ok = none and all(g[4] != "shows" for g in none) and world and all(g[4] == "shows" for g in world)
+    report("ff6timing", bool(ok), "Sabin's scenario: nobody in the party for %d frames, the party screen up in %d of them; on the world map with control %d looks, shown in %d" % (
+        len(none), sum(g[4] == "shows" for g in none), len(world), sum(g[4] == "shows" for g in world)))
+    # (4) the way into Kefka's Tower, the game's own: the airship lifted off
+    # (its wheel's event, CA/F58D), B over the tower (the world map's own
+    # event: the airship goes down), "Right. We're going in!" on the deck,
+    # the party selection (one character put in each group by the pad),
+    # the scene that follows, the first group standing in the tower
+    lines = [ff6_state(data, "harness-ff3-3-slot3-all-characters"), "wait 10", "ff6 where", "ff6 event CAF58D"] + ["wait 1", "ff6 where"] * 300 + ["tap B"] + ["wait 1", "ff6 where"] * 300 + ["tap A"] + ["wait 1", "ff6 where"] * 200
+    for key in ["A", "DOWN", "DOWN", "A", "UP", "A", "DOWN", "RIGHT", "RIGHT", "A", "UP", "A", "DOWN", "RIGHT", "RIGHT", "A", "START"]:
+        lines += ["tap %s" % key] + ["wait 1", "ff6 where"] * 24
+    for _ in range(40):
+        lines += ["tap A"] + ["wait 1", "ff6 where"] * 29
+    got = re.findall(where, harness(rom, out, lines, "timing-tower"))
+    down = [g for g in got[300:420] if g[0] == "world map" and g[2] == "no"]
+    menu = [g for g in got if g[0] == "menu"]
+    after = got[max(k for k, g in enumerate(got) if g[0] == "menu") + 1:] if menu else []
+    early = [g for g in after if g[2] == "no" and int(g[3]) < 600]
+    late = [g for g in after if g[2] == "no" and int(g[3]) >= 600]
+    back = [g for g in after if g[2] == "yes"]
+    ok = (len(down) > 30 and len(menu) > 300 and all(g[4] != "shows" for g in menu) and early and all(g[4] == "shows" for g in early)
+          and late and all(g[4] != "shows" for g in late) and back and all(g[4] == "shows" for g in back) and back[0][0] == "field")
+    report("ff6timing", bool(ok), "into Kefka's Tower from the airship: the airship going down, %d looks without control; the party selection %d looks (the menu below, never the party screen); after it the party screen for %d frames till the scene is ten seconds old, the logo for %d (%.1f s), the party screen back in the tower with control: %s" % (
+        len(down), len(menu), len(early), len(late), len(late) / 60.1, "yes" if back and back[0][4] == "shows" else "NO"))
+    lines = [ff6_state(data, "harness-finalf3-slot2-world-map"), "wait 10", "poke 7E1869 1 F7", "poke 7E1969 1 03", "ff6 where",
+             "tap X", "wait 90", "tap A", "wait 40", "tap A", "wait 20", "tap A", "wait 20", "tap A"] + ["wait 1", "ff6 where"] * 900
+    got = [g for g in re.findall(where, harness(rom, out, lines, "timing-tent")) if g[0] in ("field", "world map")]   # (not the menu's last frames)
+    scene = [int(g[3]) for g in got if g[2] == "no"]
+    ok = scene and 300 < max(scene) < 600 and all(g[4] == "shows" for g in got) and got[-1][0] == "world map" and got[-1][2] == "yes" and any(g[0] == "field" for g in got)
+    report("ff6timing", bool(ok), "a Tent on the world map: a scene of %d frames (%.1f s) through the tent's map and back, the party screen up in %d of %d looks, control on the world map at the end: %s" % (
+        max(scene or [0]), max(scene or [0]) / 60.1, sum(g[4] == "shows" for g in got), len(got), got[-1][2] if got else "?"))
+
+
+def ff6_swap(rom, data, out):
+    """FF6-5: Y on the field changes to the next of the player's parties
+    (a save in Kefka's Tower, three parties). Each press: a short event of
+    the game's own, the party screen up in every look, and a different
+    party read afterwards; three presses come back to the first."""
+    lines = [ff6_state(data, FF6_TOWER), "wait 10", "ff6 where", "ff6 menu swap0"]
+    for k in range(3):
+        lines += ["tap Y"] + ["wait 1", "ff6 where"] * 150 + ["ff6 menu swap%d" % (k + 1)]
+    text = harness(rom, out, lines, "swap")
+    parties = [tuple(re.findall(r"\[\d\] char (\d+)", line)) for line in re.findall(r"ff6 menu [^\n]*", text)]
+    looks = re.findall(r"ff6 where: part (\w+), .*?control (yes|no) \(a scene for (\d+) frames\), the party screen (shows|doesn't show)", text)
+    hidden = [g for g in looks if g[3] != "shows"]
+    scenes = max([int(g[2]) for g in looks] or [0])
+    ok = len(parties) == 4 and len(set(parties[:3])) == 3 and parties[3] == parties[0] and all(len(q) == 4 for q in parties) and len(looks) == 451 and not hidden and scenes < 60
+    report("ff6swap", ok, "Y in Kefka's Tower, three presses: the parties read %s; back to the first: %s; the party screen up in %d of %d looks (the longest the game held control back: %d frames)" % (
+        " / ".join(",".join(q) for q in parties[:3]), "yes" if len(parties) == 4 and parties[3] == parties[0] else "NO", len(looks) - len(hidden), len(looks), scenes))
+
+
+FF6_WALK = "harness-ff3-3-slot3-all-characters"
+FF6_WHERE = r"ff6 where: part ([\w ]+), .*?party of (\d), control (yes|no) \(a scene for (\d+) frames\), the party screen (shows|doesn't show)"
+
+
+def ff6_looks(n, keys=None):
+    return [("hold %s 1" % keys) if keys else "wait 1", "ff6 where"] * n
+
+
+def ff6_vehicles(rom, data, out):
+    """FF6-5 through the world map's vehicles (Mode 7), looked at every
+    frame. A chocobo: the stable's own event from its Yes (CA/7A41: 80 GP,
+    the ride out of the stable, the world map on the chocobo), ridden, B to
+    get off. The airship: the wheel's own lift-off (CA/F58D), flown, X back
+    to its deck. Both started as the field starts an event (the harness
+    only). The party screen must be up in every look: no scene here is ten
+    seconds long, and the rides themselves are the player's."""
+    lines = [ff6_state(data, FF6_WALK), "wait 10", "ff6 where", "ff6 event CA7A41"] + ff6_looks(500) + ff6_looks(200, "A") + ff6_looks(100, "LEFT") + ["tap B"] + ff6_looks(200) + ff6_looks(60, "DOWN")
+    got = re.findall(FF6_WHERE, harness(rom, out, lines, "vehicles-chocobo"))
+    ride = [g for g in got[430:800] if g[0] == "world map" and g[2] == "yes"]
+    ok = len(got) == 1061 and all(g[4] == "shows" for g in got) and len(ride) > 300 and got[-1][0] == "world map" and got[-1][2] == "yes" and max(int(g[3]) for g in got) < 600
+    report("ff6vehicles", ok, "a chocobo from the stable, ridden and left with B: the party screen up in %d of %d looks; the longest scene %d frames; riding with control in %d looks; on foot with control at the end: %s" % (
+        sum(g[4] == "shows" for g in got), len(got), max([int(g[3]) for g in got] or [0]), len(ride), got[-1][2] if got else "?"))
+    lines = [ff6_state(data, FF6_WALK), "wait 10", "ff6 where", "ff6 event CAF58D"] + ff6_looks(300) + ff6_looks(200, "A") + ff6_looks(120, "LEFT") + ["tap X"] + ff6_looks(240)
+    got = re.findall(FF6_WHERE, harness(rom, out, lines, "vehicles-airship"))
+    fly = [g for g in got[200:620] if g[0] == "world map" and g[2] == "yes"]
+    ok = len(got) == 861 and all(g[4] == "shows" for g in got) and len(fly) > 400 and got[-1][0] == "field" and got[-1][2] == "yes" and max(int(g[3]) for g in got) < 600
+    report("ff6vehicles", ok, "the airship: lift-off, flown, X to its deck: the party screen up in %d of %d looks; the longest scene %d frames; flying with control in %d looks; on the deck with control at the end: %s" % (
+        sum(g[4] == "shows" for g in got), len(got), max([int(g[3]) for g in got] or [0]), len(fly), got[-1][2] if got else "?"))
+
+
+def ff6_countdown(rom, data, out):
+    """FF6-2 and FF6-5 with one of the game's countdowns running: the
+    Floating Continent's (its event's own two timer commands, CA/E3F5,
+    started as the field starts an event; the harness only). In a battle
+    the game writes the time left on its enemy window's last line, under
+    the party's list: the page must show the same (a second either way),
+    through a soak with both detectors. Walking, the party screen's Time is
+    the countdown's minutes and seconds, as the game's menu shows then."""
+    lines = [ff6_state(data, "census-walk"), "wait 10", "ff6 event CAE3F5", "wait 30", "ff6 where", "ff6 fight 0x20 front", "ff6 trace 150", "ff6 text", "ff6 page",
+             "ff6 soak 1200 77", "ff6 page"]
+    text = harness(rom, out, lines, "countdown-battle")
+    shown = re.findall(r"ff6 countdown: the page (\d+):(\d\d), the game's window (\d+):(\d\d)", text)
+    off = [abs((int(a) * 60 + int(b)) - (int(c) * 60 + int(d))) for a, b, c, d in shown]
+    soak = re.search(r"ff6 soak: (\d+) frames, .* (\d+) failures", text)
+    diffs = re.findall(r"the party (\d+), the commands (\d+), the enemies (\d+), the open list (\d+) differences that held", text)
+    ok = len(shown) == 2 and max(off) <= 1 and int(shown[0][0]) == 5 and soak and soak.group(2) == "0" and diffs and not sum(int(n) for n in diffs[0]) and "ff6 text: DIFFERS" not in text
+    report("ff6countdown", bool(ok), "a battle with the Floating Continent's countdown running: the page shows %s where the game's window has %s; a soak of %s frames, %s failures, %s text differences that held" % (
+        " then ".join("%s:%s" % (a, b) for a, b, c, d in shown) or "NOTHING", " then ".join("%s:%s" % (c, d) for a, b, c, d in shown) or "?",
+        soak.group(1) if soak else "?", soak.group(2) if soak else "?", sum(int(n) for n in diffs[0]) if diffs else "?"))
+    # the Opera's five minutes (the rafters; its event's timer command, CA/BA02): the same on the page
+    lines = [ff6_state(data, "census-walk"), "wait 10", "ff6 event CABA02", "wait 30", "ff6 fight 0x20 front", "ff6 trace 150", "ff6 text", "ff6 page"]
+    text = harness(rom, out, lines, "countdown-opera")
+    shown = re.findall(r"ff6 countdown: the page (\d+):(\d\d), the game's window (\d+):(\d\d)", text)
+    ok = len(shown) == 1 and shown[0][0] == "4" and abs(int(shown[0][1]) - int(shown[0][3])) <= 1 and "ff6 text: DIFFERS" not in text
+    report("ff6countdown", ok, "the Opera's countdown in a battle: the page %s, the game's window %s" % (
+        "%s:%s" % shown[0][:2] if shown else "NOTHING", "%s:%s" % shown[0][2:] if shown else "?"))
+    lines = [ff6_state(data, "harness-finalf3-slot1-floating-continent"), "wait 10", "ff6 menu cd0", "ff6 event CAE3F5", "wait 200", "peek 7E1189 2", "ff6 menu cd1"]
+    text = harness(rom, out, lines, "countdown-walk")
+    times = re.findall(r"ff6 menu [^\n]*; time (\d+):(\d\d);", text)
+    left = re.search(r"peek 7E1189: (\w\w) (\w\w)", text)
+    frames = int(left.group(2) + left.group(1), 16) if left else 0
+    want = ("%d" % (frames // 60 // 60), "%02d" % (frames // 60 % 60))
+    ok = len(times) == 2 and times[1] == want and times[0] != times[1] and want[0] == "5"
+    report("ff6countdown", ok, "walking: the party screen's Time %s before, %s with the countdown running (%d frames left: the game's menu shows %s:%s)" % (
+        ":".join(times[0]) if times else "?", ":".join(times[1]) if len(times) > 1 else "?", frames, want[0], want[1]))
+
+
+def ff6_march(rom, data, out):
+    """FF6-7, from power-on with no state and no save: New Game and the
+    opening by the pad (A through the cliff's talk), then the march left to
+    run. RetroDS's own Mode 7 drawing of the game's ground against the
+    game's picture, on the game's own lines 150 to 223 (below the haze),
+    every frame through the fade in, twenty frames of the middle and the
+    whole fade out: it must be the game's picture pixel for pixel but for
+    the armors and the snow (sprites: about a tenth of those lines), so
+    never under 85 %, and all of it while both are black. Not on before the
+    march, nor after it. The pictures (the game's with the ground carried
+    on 224 lines below) are kept in the output folder."""
+    lines = ["wait 800", "tap A", "wait 60"]
+    for _ in range(99):
+        lines += ["tap A", "wait 58"]
+    lines += ["ff6 march", "wait 255"]
+    lines += ["wait 1", "ff6 march"] * 45 + ["ff6 march march-start", "wait 2700"]
+    lines += ["wait 1", "ff6 march"] * 20 + ["ff6 march march-middle", "wait 4195"]
+    lines += ["ff6 march march-end"] + ["wait 1", "ff6 march"] * 70 + ["ff6 part"]
+    text = harness(rom, out, lines, "march")
+    looks = re.findall(r"ff6 march: (on|off|starting) \(state (\w\w), centre [-\d]+,[-\d]+, brightness (\w\w)\)(?:\nff6 march: the game's lines 150 to 223 drawn by RetroDS: \d+ of \d+ pixels exactly the game's \((\d+\.\d)%\))?", text)
+    on = [g for g in looks if g[0] == "on"]
+    pct = [float(g[3]) for g in on if g[3]]
+    states = []
+    for g in on:
+        if g[1] not in states:
+            states.append(g[1])
+    fade = sorted(set(g[2] for g in on if g[1] == "FF"))
+    first_on = next((k for k, g in enumerate(looks) if g[0] == "on"), -1)
+    last_on = max([k for k, g in enumerate(looks) if g[0] == "on"] or [-1])
+    before = looks[:first_on]
+    after = looks[last_on + 1:]
+    saved = len(re.findall(r"ff6 march [^\n]*\.png: ok", text))
+    ok = (len(on) > 120 and len(pct) == len(on) and min(pct) >= 85.0 and max(pct) == 100.0 and states == ["01", "02", "03", "FF"] and len(fade) >= 12
+          and before and all(g[0] != "on" for g in before) and len(after) >= 5 and all(g[0] == "off" for g in after) and saved == 3
+          and text.rstrip().endswith("ff6 part: field"))
+    report("ff6march", bool(ok), "from power-on to the march: RetroDS's ground on in %d looks (the march's states %s), the game's own lines its picture pixel for pixel in %.1f to %.1f %% of them (the rest the armors and the snow); %d steps of brightness followed through the fade out; off in the %d looks before and the %d after" % (
+        len(on), ", ".join(states), min(pct or [0]), max(pct or [0]), len(fade), len(before), len(after)))
+
+
+def ra_version(rom, data, out):
+    """what the app says when RetroAchievements' set doesn't support the
+    player's version (issue #79: Final Fantasy III 1.0, whose set needs Rev
+    1): the app headless against tools/ra_mock.py, answering as the server
+    did on the Duo. 1.0 as it answered (a stand-in game titled "Unsupported
+    Game Version (...)"), the same with only the warning achievement saying
+    so, and Rev 1 with a set: the first two say the version isn't
+    supported (not "no achievements yet"), the third loads its set."""
+    import socket
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    rev1 = os.path.join(os.path.dirname(rom), REV1_NAME)
+    for mode, game in (("unsupported", rom), ("warning-only", rom), ("supported", rev1)):
+        if not os.path.exists(game):
+            report("raversion", False, "%s: no %s" % (mode, game))
+            continue
+        with socket.socket() as sk:
+            sk.bind(("127.0.0.1", 0))
+            port = sk.getsockname()[1]
+        srv = subprocess.Popen([sys.executable, os.path.join(REPO, "tools", "ra_mock.py"), "--mode", mode, "--port", str(port)],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            for _ in range(50):
+                try:
+                    socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            r = look.run(game, "fresh", "240 SHOT:notice", out=os.path.join(out, mode), paced=True,
+                         settings={"ra_host": "http://127.0.0.1:%d" % port, "ra_username": "Test", "ra_password": "x"})
+        finally:
+            srv.terminate()
+        said = "the set doesn't support this version" in r["log"]
+        loaded = re.search(r"^ra: Final Fantasy VI \(game 341\)", r["log"], re.M) is not None
+        ok = (said and not loaded) if mode != "supported" else (loaded and not said)
+        report("raversion", ok, "%s: %s" % (mode, "says the version isn't supported" if said else
+                                             "the set loaded" if loaded else "neither in the log"))
+
+
+def update_version(rom, data, out):
+    """the updater and a test build (VERSION with a -suffix, as 1.2.0-ff6):
+    the app at its game list, asking tools/update_mock.py for the latest
+    release. A release with the build's own numbers isn't newer (it was
+    offered on the Duo each time the list opened); one with higher numbers
+    is. For a release build the first is true anyway."""
+    import socket
+    import zipfile
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    own = open(os.path.join(REPO, "VERSION")).read().strip()
+    base = own.split("-")[0]
+    nums = [int(x) for x in base.split(".")]
+    higher = ".".join(str(n) for n in nums[:-1] + [nums[-1] + 1])
+    os.makedirs(out, exist_ok=True)
+    z = os.path.join(out, "release.zip")
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("readme.txt", "a stand-in release")
+    for ver, want in ((base, False), (higher, True)):
+        with socket.socket() as sk:
+            sk.bind(("127.0.0.1", 0))
+            port = sk.getsockname()[1]
+        srv = subprocess.Popen([sys.executable, os.path.join(REPO, "tools", "update_mock.py"), "--zip", z, "--version", ver, "--port", str(port)],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            for _ in range(50):
+                try:
+                    socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            r = look.run("smw", "list", "400 SHOT:list", out=os.path.join(out, "v" + ver), paced=True,
+                         settings={"update_check": 1, "update_url": "http://127.0.0.1:%d/repos/iosue-iulianus/retro-ds/releases/latest" % port})
+        finally:
+            srv.terminate()
+        m = re.search(r"update: latest release v%s \(this is %s\)(.*)" % (re.escape(ver), re.escape(own)), r["log"])
+        newer = bool(m and ": newer" in m.group(1))
+        report("updver", m is not None and newer == want, "this is %s, the latest release v%s: %s%s" % (
+            own, ver, "no answer from the updater in the log" if not m else "newer" if newer else "not newer", "" if m and newer == want else " (wanted %s)" % ("newer" if want else "not newer")))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -1043,10 +1889,15 @@ CHECKS = {
     "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
     "smwends": ("smw", smw_ends), "smwpaths": ("smw", smw_paths),
     "rahash": ("ra", ra_hash), "discs": ("ra", discs), "ramap": ("smw", ra_map_smw), "raunlock": ("smw", ra_unlock_smw),
-    "raset": ("ra", ra_set),
+    "raset": ("ra", ra_set), "raversion": ("ff6", ra_version), "updver": ("smw", update_version),
     "yisave": ("yi", yi_save), "yistate": ("yi", yi_state_check), "yicheats": ("yi", yi_cheats),
     "yiwindow": ("yi", yi_window), "yikey": ("yi", yi_key), "yiwalk": ("yi", yi_walk),
     "yitabs": ("yi", yi_tabs), "yiitems": ("yi", yi_items), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),
+    "ff6party": ("ff6", ff6_party), "ff6menus": ("ff6", ff6_menus), "ff6acts": ("ff6", ff6_acts), "ff6pad": ("ff6", ff6_pad),
+    "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
+    "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
+    "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
+    "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6vehicles": ("ff6", ff6_vehicles), "ff6countdown": ("ff6", ff6_countdown), "ff6march": ("ff6", ff6_march), "ff6final": ("ff6", ff6_final),
 }
 
 
@@ -1058,6 +1909,7 @@ def main():
     ap.add_argument("--yi", help="Super Mario World 2: Yoshi's Island (USA) ROM")
     ap.add_argument("--core", help="the bsnes core (default build/host/bsnes_libretro.so)")
     ap.add_argument("--sotn", help="Castlevania: Symphony of the Night (USA) .cue (RetroAchievements checks)")
+    ap.add_argument("--ff6", help="Final Fantasy III (USA) 1.0 ROM")
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--out")
     ap.add_argument("--only", help="comma-separated: " + ",".join(CHECKS))
@@ -1079,7 +1931,7 @@ def main():
             except Exception as ex:
                 report(name, False, "could not run: %s" % ex)
             continue
-        rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw, "yi": a.yi}[game]
+        rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw, "yi": a.yi, "ff6": a.ff6}[game]
         if not rom:
             print("%-9s skip (no %s ROM given)" % (name, game))
             continue

@@ -7,6 +7,7 @@
 # Set by android/app/build.gradle from Gradle properties:
 #   RETRODS_SDL_SRC     SDL2 source tree
 #   RETRODS_VERSION     version string
+#   RETRODS_LOCAL_BUILD ON in scripts/build-local.sh's builds (never CI's)
 cmake_minimum_required(VERSION 3.18)
 project(retrods C CXX)
 
@@ -46,13 +47,16 @@ target_include_directories(chdr PUBLIC "${CHDR}/include")
 # --- RetroDS ---
 set(S "${RETRODS_ROOT}/src")
 add_library(main SHARED
-	${S}/main.c ${S}/config.c ${S}/font.c ${S}/ui.c ${S}/library.c ${S}/game.c ${S}/game_sm.c ${S}/game_alttp.c ${S}/game_sotn.c ${S}/game_smw.c ${S}/game_yi.c ${S}/paths.c ${S}/image.c ${S}/mapper.c ${S}/hotkeys.c ${S}/folderpick.c
+	${S}/main.c ${S}/config.c ${S}/font.c ${S}/ui.c ${S}/library.c ${S}/game.c ${S}/game_sm.c ${S}/game_alttp.c ${S}/game_sotn.c ${S}/game_smw.c ${S}/game_yi.c ${S}/game_ff6.c ${S}/paths.c ${S}/image.c ${S}/mapper.c ${S}/hotkeys.c ${S}/folderpick.c
 	${S}/brand_data.c ${S}/icons_data.c ${S}/bezel.c ${S}/bezel_logo.c ${S}/logo.c ${S}/cheats.c ${S}/esde.c ${S}/textfont.c ${S}/fonts_data.c ${S}/i18n.c ${S}/i18n_data.c
-	${S}/emu.c ${S}/system.c ${S}/disc.c ${S}/sotn.c ${S}/patch.c ${S}/mapcap.c ${S}/smmap.c ${S}/alttp.c ${S}/alttp_dungeon.c ${S}/smw.c ${S}/yi.c ${S}/profiles.c ${S}/ra.c ${S}/ra_game.c ${S}/update.c ${S}/http.c ${S}/sha256.c
+	${S}/emu.c ${S}/system.c ${S}/disc.c ${S}/sotn.c ${S}/ff6.c ${S}/patch.c ${S}/mapcap.c ${S}/smmap.c ${S}/alttp.c ${S}/alttp_dungeon.c ${S}/smw.c ${S}/yi.c ${S}/profiles.c ${S}/ra.c ${S}/ra_game.c ${S}/update.c ${S}/http.c ${S}/sha256.c
 	${S}/android.c ${S}/clip.c ${S}/sgdb.c ${S}/sgdb_ui.c ${S}/cocoon.c)
 set_target_properties(main PROPERTIES C_STANDARD 11 C_EXTENSIONS ON)
 target_compile_options(main PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
 target_compile_definitions(main PRIVATE RETRODS_VERSION="${RETRODS_VERSION}" RETRODS_RA)
+if(RETRODS_LOCAL_BUILD)
+	target_compile_definitions(main PRIVATE RETRODS_LOCAL_BUILD)
+endif()
 target_include_directories(main PRIVATE "${RC}/src")
 target_link_libraries(main PRIVATE SDL2::SDL2 rcheevos webpdec chdr z dl android log EGL GLESv2 mediandk m)
 # (libchdr's own API is exported by its header: kept inside libmain.so, apart from the SwanStation core's libchdr)

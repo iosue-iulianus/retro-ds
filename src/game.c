@@ -145,7 +145,49 @@ static struct {
 	void* st;
 	uint64_t frame;
 	bool have;
+	uint64_t turn;  /* the loop turn it was taken in (bugTurn) */
+	void* blob;     /* the second screen then (screen_blob), for the report's state */
+	size_t blobN;
 } bugSnap[BUG_SNAPS];
+/* What the player did, for a report that plays back in the app itself
+ * (tools/replay.py): by loop turn (one pass of the play loop: bugTurn), the
+ * buttons as pressed (before the second screens add presses of their own:
+ * a tap that presses the game's buttons is replayed as the tap) and every
+ * touch as the loop took it, on either screen. */
+#define BUG_TURNS 4096 /* loop turns kept (a power of two): over a minute */
+#define BUG_PTRS 4096  /* touch events kept (a power of two) */
+static uint64_t bugTurn, bugPtrN;
+static struct {
+	uint32_t btns;  /* the buttons down (bits by B_*) */
+	uint64_t frame; /* bugFrame as the turn began: the frame it starts */
+	bool menu;      /* RetroDS's menu was open */
+} bugTurns[BUG_TURNS];
+static struct {
+	uint64_t turn;
+	Pointer p;
+} bugPtrs[BUG_PTRS];
+static bool bugQuick;     /* a report asked for from outside (.capture "report"): made at the loop's top, no note */
+static char bugShot[1500]; /* the report's picture of both screens, due at the next draw */
+
+/* a loop turn begins: the buttons down in it. A stay in RetroDS's menu is
+ * one turn, however long it lasts: the game stands still meanwhile, what's
+ * pressed there isn't the game's, and a report made from the menu (its
+ * System page's Submit a bug report) must still reach back to its state */
+static void bug_turn(bool menu) {
+	if (!(menu && bugTurns[bugTurn & (BUG_TURNS - 1)].menu)) ++bugTurn;
+	uint32_t m = 0;
+	for (int i = 0; i < B_COUNT; ++i)
+		if (btnNow[i]) m |= 1u << i;
+	bugTurns[bugTurn & (BUG_TURNS - 1)].btns = m;
+	bugTurns[bugTurn & (BUG_TURNS - 1)].frame = bugFrame;
+	bugTurns[bugTurn & (BUG_TURNS - 1)].menu = menu;
+}
+static void bug_pointer(const Pointer* p) {
+	if (bugTurns[bugTurn & (BUG_TURNS - 1)].menu) return; /* (the menu's touches aren't the game's) */
+	bugPtrs[bugPtrN & (BUG_PTRS - 1)].turn = bugTurn;
+	bugPtrs[bugPtrN & (BUG_PTRS - 1)].p = *p;
+	++bugPtrN;
+}
 uint64_t frameCount;
 static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each session) */
 
@@ -163,14 +205,20 @@ static void bug_reset(void) {
 }
 
 /* Between frames (the worker idle): a state a second for the bug log. */
+static void* screen_blob(size_t* n);
+static uint32_t fb_hash(void);
 static void bug_tick(uint32_t nextKeys) {
-	/* (the SNES's only: a PlayStation state is 11 MB, twelve of them too
-	 * much to keep for a report the app can't send now) */
-	if (!emu.core || emu.sys->id != SYS_SNES) return;
+	if (!emu.core) return;
+	/* (a PlayStation state is megabytes: two of them, ten seconds apart,
+	 * so a report goes back ten to twenty seconds; the SNES's twelve, a
+	 * second apart) */
+	const bool big = emu.sys->id != SYS_SNES;
+	const int snaps = big ? 2 : BUG_SNAPS;
+	const uint64_t every = big ? BUG_BACK : BUG_EVERY;
 	int oldest = 0;
 	uint64_t newest = 0;
 	bool any = false;
-	for (int i = 0; i < BUG_SNAPS; ++i) {
+	for (int i = 0; i < snaps; ++i) {
 		if (!bugSnap[i].have) {
 			oldest = i;
 			continue;
@@ -179,12 +227,22 @@ static void bug_tick(uint32_t nextKeys) {
 		any = true;
 		if (bugSnap[oldest].have && bugSnap[i].frame < bugSnap[oldest].frame) oldest = i;
 	}
-	if (any && bugFrame < newest + BUG_EVERY) return;
+	if (any && bugFrame < newest + every) return;
 	if (any && bugFrame == newest) return;
 	if (!bugSnap[oldest].st) bugSnap[oldest].st = malloc(emu_state_size(&emu));
 	if (!bugSnap[oldest].st) return;
+	Uint64 t0 = SDL_GetPerformanceCounter();
 	bugSnap[oldest].have = emu_state_save_live(&emu, nextKeys, bugSnap[oldest].st);
 	bugSnap[oldest].frame = bugFrame;
+	bugSnap[oldest].turn = bugTurn;
+	free(bugSnap[oldest].blob);
+	bugSnap[oldest].blob = screen_blob(&bugSnap[oldest].blobN);
+	if (big) {
+		/* (what the state costs the frame it's taken in: said the first few times) */
+		static int said;
+		if (said < 4) ++said, fprintf(stderr, "bug log: a %s state (%.1f MB) kept in %.1f ms\n", emu.sys->name, emu_state_size(&emu) / 1048576.0,
+		                              (double) (SDL_GetPerformanceCounter() - t0) * 1000.0 / SDL_GetPerformanceFrequency());
+	}
 }
 
 static void* ahead_worker(void* arg) {
@@ -1687,6 +1745,8 @@ static bool noteOpen;
 static bool noteFromBar;   /* the quick bar's button: done closes the menu too */
 static char noteText[241];
 static int noteLen;
+static bool noteAndroid; /* the note is being typed in Android's own text box (its keyboard: voice typing and all), not on RetroDS's keys */
+#define TEXT_NOTE 4      /* (android_text_dialog's id) */
 static bool noteShift;
 static int noteRow, noteCol; /* the key the D-pad is on */
 static int notePressKey = -1;
@@ -1815,7 +1875,7 @@ static void draw_note(int scr) {
 		             "Add a note (optional): what happened, and what you expected to happen.", C_DIS);
 	} else {
 		char shown[sizeof(noteText) + 4];
-		snprintf(shown, sizeof(shown), "%s%s", noteText, (SDL_GetTicks() / 500) & 1 ? "|" : "");
+		snprintf(shown, sizeof(shown), "%s%s", noteText, (ui_clock_ms() / 500) & 1 ? "|" : "");
 		ui_font_wrap(scr, TF_BODY, g.field.x + pad, g.field.y + pad / 2, g.field.w - pad * 2, tc, shown, C_TEXT);
 	}
 	ui_clip(scr, NULL);
@@ -1841,7 +1901,7 @@ static int battery_percent(void) {
 	static int pct = -1;
 	static Uint32 last;
 	static bool read;
-	Uint32 now = SDL_GetTicks();
+	Uint32 now = ui_clock_ms();
 	if (read && now - last < 5000) return pct;
 	read = true;
 	last = now;
@@ -2149,7 +2209,7 @@ static void bar_toggle(void) {
 		return;
 	}
 	barOpen = true;
-	barSince = SDL_GetTicks();
+	barSince = ui_clock_ms();
 }
 
 /* pixel art ('X' rows, NULL-ended), as big as fits size, centred on cx, cy */
@@ -2189,10 +2249,10 @@ static void draw_hint(void) {
 			hintState = 2;
 			return;
 		}
-		hintState = 1, hintSince = SDL_GetTicks(), hintShown = 1;
+		hintState = 1, hintSince = ui_clock_ms(), hintShown = 1;
 	}
 	if (menuOpen) hintState = 2, hintShown = 0;
-	if (hintState == 1 && (barOpen || SDL_GetTicks() - hintSince >= 3000)) hintState = 2;
+	if (hintState == 1 && (barOpen || ui_clock_ms() - hintSince >= 3000)) hintState = 2;
 	if (hintState == 2) hintShown = SDL_max(0.0f, hintShown - 0.12f);
 	if (hintShown <= 0) return;
 	int s = ui_touch_screen();
@@ -2263,7 +2323,7 @@ static void draw_rewind(void) {
 static void draw_bar(void) {
 	barShown = barOpen ? SDL_min(1.0f, barShown + 0.25f) : SDL_max(0.0f, barShown - 0.25f);
 	if (barShown <= 0) return;
-	if (barExitArmed && SDL_GetTicks() - barExitArmed > 3000) barExitArmed = 0;
+	if (barExitArmed && ui_clock_ms() - barExitArmed > 3000) barExitArmed = 0;
 	int s = ui_touch_screen();
 	float px = ui_px(s);
 	SDL_Rect b = bar_rect(s);
@@ -2285,7 +2345,7 @@ static void draw_bar(void) {
 		ui_font_text(s, TF_BOLD, c.x + c.w / 2, c.y + c.h / 2, fc, buf[i], G_TEXT, 0);
 	}
 	static const char* const* const art[BB_COUNT] = { icon_save, icon_load, icon_gear, icon_bug, icon_exit };
-	bool lit = barLit >= 0 && SDL_GetTicks() - barLitAt < 1500;
+	bool lit = barLit >= 0 && ui_clock_ms() - barLitAt < 1500;
 	for (int i = 0; i < BB_COUNT; ++i) {
 		SDL_Rect r = bar_button(s, i);
 		bool down = barGesture == G_BTN && barBtn == i;
@@ -2737,7 +2797,7 @@ static void draw_hex(int scr) {
 	SDL_Rect f = hex_field(scr);
 	ui_fill_round(scr, f, (SDL_Color) { 30, 26, 50, 255 }, mg.rad);
 	char shown[16];
-	snprintf(shown, sizeof(shown), "#%s%s", hexText, hexLen < 6 && (SDL_GetTicks() / 500) & 1 ? "|" : "");
+	snprintf(shown, sizeof(shown), "#%s%s", hexText, hexLen < 6 && (ui_clock_ms() / 500) & 1 ? "|" : "");
 	ui_label(scr, f.x + f.w / 2, f.y + f.h / 2, mg.cap * 3 / 2, shown, hexLen ? C_TEXT : C_DIS);
 	bool canDone = hexLen == 6 || hexLen == 3;
 	for (int i = 0; i < 3; ++i) {
@@ -2895,7 +2955,15 @@ static bool game_has_key(const char* k) {
 		if (!strcmp(gameKeys[i], k)) return true;
 	return false;
 }
+/* a row that's always for all games, whichever of This game / All games is
+ * lit: Pause menu, the app's, not a game's. A game's file can't hold it
+ * (config.c's perGameKeys), so one left there is no value of the game's
+ * own: no Game tag, nothing for X to take away. */
+static bool row_all_games(const char* k) {
+	return !strcmp(k, "pause_menu");
+}
 static bool game_has(const Setting* st) {
+	if (row_all_games(st->key)) return false;
 	return st->field == SF_FF ? game_has_key("fast_forward") || game_has_key("ff_speed") : game_has_key(st->key);
 }
 
@@ -3021,9 +3089,12 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		const char* key = rowKeys[curPage][i - 1];
 		int cy = r.y + r.h / 2, lc = cap * 9 / 10;
 		if (key[0] == '@') {
-			ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, "Overlay colors and logo", C_TEXT, -1);
+			/* a button: it opens something (Look's overlay colors; System's bug report) */
+			bool bug = !strcmp(key, "@bug");
+			ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, bug ? "Submit a bug report" : "Overlay colors and logo", C_TEXT, -1);
 			ui_font_text(scr, TF_BOLD, r.x + r.w - mg->pad, cy, cap, "›", sel ? C_TEXT : C_DIS, 1);
-			if (sel) note = N_("The bezel's colors and logo, for this game or all games");
+			if (sel) note = bug ? N_("The last 10 seconds of play, your settings and the log, with a note from you. Saved in bug-reports.")
+			                    : N_("The bezel's colors and logo, for this game or all games");
 			continue;
 		}
 		const Setting* st = config_setting(key);
@@ -3034,6 +3105,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		if (off && !strcmp(key, "frame_buffer")) snprintf(val, sizeof(val), tr("Always on here"));
 		bool has = game_has(st);
 		SDL_Color vc = off ? C_DIS : ui_value_color(sel);
+		ui_inactive(off != NULL);
 		ui_font_text(scr, TF_BOLD, r.x + mg->pad, cy, lc, st->label, off ? C_DIS : C_TEXT, -1);
 		int lw = ui_font_width(TF_BOLD, lc, st->label);
 		int ax = r.x + r.w - mg->pad;
@@ -3042,6 +3114,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		ui_font_text(scr, TF_BOLD, ax - cap, cy, lc, val, vc, 1);
 		int bx = ax - cap * 2 - vw;
 		ui_font_text(scr, TF_BOLD, bx, cy, cap, "‹", sel ? C_TEXT : C_DIS, 1);
+		ui_inactive(false);
 		rowBack[i] = (SDL_Rect) { bx - cap * 2, r.y, cap * 3, r.h };
 		if (has) {
 			/* the Game tag, after the label */
@@ -3053,10 +3126,16 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		}
 		if (sel) {
 			note = off ? off : has ? N_("This game has its own value. X or tap Game: use the all-games value"): st->note;
+			if (!off && row_all_games(key)) {
+				/* (Pause menu: the app's, not a game's; said before what the row does) */
+				static char both[400];
+				snprintf(both, sizeof(both), "%s %s", tr("Always for all games."), tr(st->note));
+				note = both;
+			}
 		}
 	}
 	if (menuNote[0]) note = menuNote, noteGold = true;
-	else if (rowSel == 0) note = N_("A: this game or all games. On a setting, Y changes all games, X removes this game's value");
+	else if (rowSel == 0) note = scopeAll ? N_("Changes here are saved for all games") : N_("Changes here are saved for this game only");
 	if (n > ROW_VIS) {
 		/* more rows than fit: a bar at the right edge, where the rows are in the list */
 		SDL_Rect a = srow_rect(scr, rowTop + 1), z = srow_rect(scr, rowTop + ROW_VIS);
@@ -3463,8 +3542,10 @@ static void pause_key(int scr, const PauseGeom* g, int i, int cap, int isz, bool
 	/* (asking first: amber, its text dark red; the owner, Dec 7, 2026) */
 	int st = armed ? KEY_WARN : sel ? KEY_SEL : onPanel ? KEY_FLAT : KEY_PLAIN;
 	ui_key(scr, g->r[i], g->rad, st);
+	ui_inactive(!en);
 	icon_label(scr, g->r[i], -1, armed ? PI_NONE : item_icon(it), isz, cap, item_text(it, g->gallery), armed ? UI_WARN_INK : pause_ink(sel, en, false),
 	           sel ? ui_key_mid(KEY_SEL) : onPanel ? ui_accent_color(AC_HEADER) : ui_key_mid(KEY_PLAIN), g->pad);
+	ui_inactive(false);
 }
 
 /* a slot's picture in r: the state's picture, the game's logo for a state
@@ -3547,8 +3628,10 @@ static void draw_game_page(int scr) {
 				else if (prev >= 0 && prev != menuSel) ui_group_line(scr, r.x + g.pad, r.y, r.w - g.pad * 2);
 				bool red = menuItems[i] == M_EXIT || menuItems[i] == armedItem;
 				bool armed = menuItems[i] == armedItem;
+				ui_inactive(!en);
 				icon_label(scr, r, r.x + g.pad, item_icon(menuItems[i]), cap * 3 / 2, cap, item_text(menuItems[i], false), armed ? UI_WARN_INK : pause_ink(sel, en, red),
 				           armed ? UI_WARN : sel ? ui_key_mid(KEY_SEL) : ui_accent_color(AC_HEADER), g.pad);
+				ui_inactive(false);
 				prev = i;
 			}
 		}
@@ -3598,6 +3681,7 @@ static void draw_game_page(int scr) {
 			bool sel = i == menuSel && it != armedItem, en = item_enabled(it), red = it == M_EXIT || it == armedItem;
 			bool armed = it == armedItem;
 			ui_key(scr, c, c.h / 2, armed ? KEY_WARN : sel ? KEY_SEL : KEY_PLAIN);
+			ui_inactive(!en);
 			pause_icon(scr, item_icon(it), c, c.w * 45 / 100, armed ? UI_WARN_INK : pause_ink(sel, en, red && !sel), armed ? UI_WARN : sel ? ui_key_mid(KEY_SEL) : ui_key_mid(KEY_PLAIN));
 			int cc = cap * 7 / 10;
 			const char* nm = item_text(it, true);
@@ -3606,6 +3690,7 @@ static void draw_game_page(int scr) {
 			/* (under the buttons, on the darkened game: light in either theme) */
 			SDL_Color ink = !en ? C_DIS : red ? (SDL_Color) { 255, 112, 112, 255 } : (SDL_Color) { 214, 214, 226, 255 };
 			ui_font_text(scr, TF_BOLD, c.x + c.w / 2, c.y + c.h + px * 2 + cap * 7 / 10, cc, nm, ink, 0);
+			ui_inactive(false);
 		}
 	}
 	(void) gap;
@@ -3733,7 +3818,7 @@ static void draw_menu(void) {
 		}
 		return;
 	}
-	if (noteOpen) {
+	if (noteOpen && !noteAndroid) { /* (Android's text box: the menu stays as it was under it) */
 		draw_note(scr);
 		if (nScreens > 1) {
 			int o = ui_other_screen();
@@ -3917,6 +4002,7 @@ static void* screen_blob(size_t* n) {
 	}
 	if (snapProf && mapShownIdx >= 0) blob_section(&b, "SNAP", snapShown, sizeof(snapShown));
 	alt_state_block(&b);
+	native_view_block(&b), alt_view_block(&b), sot_view_block(&b);
 	mw_state_block(&b);
 	yi_state_block(&b);
 	*n = b.n;
@@ -4015,6 +4101,12 @@ static void screen_restore_apply(void) {
 	if ((d = blob_find(b, n, "ALTP", &sz))) alt_state_restore(d, sz);
 	if ((d = blob_find(b, n, "SMWE", &sz))) mw_state_restore(d, sz);
 	if ((d = blob_find(b, n, "YIRB", &sz))) yi_state_restore(d, sz);
+	if (cfg->replayStart) {
+		/* (a bug report's replay: the page, zoom and place the player had) */
+		if ((d = blob_find(b, n, "VWSM", &sz))) native_view_restore(d, sz);
+		if ((d = blob_find(b, n, "VWAL", &sz))) alt_view_restore(d, sz);
+		if ((d = blob_find(b, n, "VWSO", &sz))) sot_view_restore(d, sz);
+	}
 	if (debug) fprintf(stderr, "load state: the second screen from it (%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
 	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "");
 }
@@ -4215,9 +4307,9 @@ static const char bugReadme[] =
 	"RetroDS bug reports\n"
 	"==================\n"
 	"\n"
-	"Each zip in this folder is one bug report, saved by the quick bar's bug\n"
-	"button or by Submit a Bug Report in the pause menu (Extras), after a\n"
-	"note you can type (or skip) while the game waits. It holds:\n"
+	"Each zip in this folder is one bug report, saved by Submit a bug report\n"
+	"in a game's menu (the last row of its System page), after a note you\n"
+	"can type (or skip) while the game waits. It holds:\n"
 	"\n"
 	"  - GAME-DATE.state           the game at the moment you made the report\n"
 	"  - GAME-DATE-rewound.state   the game about 10 seconds before\n"
@@ -4230,6 +4322,11 @@ static const char bugReadme[] =
 	"(GAME-DATE-tall.png, with the two extra copies' own pictures), the\n"
 	"view's last 10 seconds (GAME-DATE-tall.txt) and the copies themselves\n"
 	"(GAME-DATE-copy0.state, -copy1.state).\n"
+	"\n"
+	"A report made on the game list (Settings > System) is named\n"
+	"RetroDS-DATE.zip: it is about the app, not a game, and holds the info\n"
+	"file (your note, device, settings, the end of the log) and a picture of\n"
+	"the screens.\n"
 	"\n"
 	"With these, the problem can be played back exactly as it happened.\n"
 	"Your game itself (the ROM) is not in the report, and lines of the log\n"
@@ -4415,10 +4512,9 @@ static void log_path(char* out, size_t size) {
 
 /* The report's -info.txt: the device and system, RetroDS's settings, the
  * game and the end of the log (without lines about passwords or tokens). */
-static void bug_info(Text* t, const char* date, uint64_t back) {
-#ifdef RETRODS_VERSION
-	text_add(t, "RetroDS %s bug report, %s\n\n", RETRODS_VERSION, date);
-#endif
+/* a report's info, the parts every report has: the device and system (in
+ * a game: which screen has it) ... */
+static void info_device(Text* t, bool inGame) {
 	text_add(t, "== Device\n");
 	char line[256];
 #ifdef __ANDROID__
@@ -4449,10 +4545,39 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	         SDL_GetCurrentAudioDriver() ? SDL_GetCurrentAudioDriver() : "?");
 	for (int i = 0; i < nScreens; ++i) {
 		text_add(t, "Screen %d: %dx%d%s%s\n", i, screens[i].rect.w, screens[i].rect.h, i == ui_touch_screen() ? ", touch" : "",
-		         i == game_screen() ? ", game" : "");
+		         inGame && i == game_screen() ? ", game" : "");
 	}
 	int pct = battery_percent();
 	if (pct >= 0) text_add(t, "Battery: %d%%\n", pct);
+
+}
+
+/* ... and the end of the log (without lines about passwords or tokens) */
+static void info_log(Text* t) {
+	char line[256];
+	char lp[1024];
+	log_path(lp, sizeof(lp));
+	text_add(t, "\n== The end of the log%s%s\n", lp[0] ? ", " : " (not found)", lp);
+	fflush(stderr);
+	FILE* lf = lp[0] ? fopen(lp, "rb") : NULL;
+	if (!lf) return;
+	fseek(lf, 0, SEEK_END);
+	long n = ftell(lf), keep = 48 * 1024;
+	fseek(lf, n > keep ? n - keep : 0, SEEK_SET);
+	if (n > keep && !fgets(line, sizeof(line), lf)) line[0] = 0; /* (from the next whole line) */
+	char big[1024];
+	while (fgets(big, sizeof(big), lf)) {
+		if (strstr(big, "password") || strstr(big, "token")) continue;
+		text_add(t, "%s", big);
+	}
+	fclose(lf);
+}
+
+static void bug_info(Text* t, const char* date, uint64_t back) {
+#ifdef RETRODS_VERSION
+	text_add(t, "RetroDS %s bug report, %s\n\n", RETRODS_VERSION, date);
+#endif
+	info_device(t, true);
 
 	text_add(t, "\n== Game\n");
 	const MapProfile* prof = profile_find(subCode);
@@ -4462,7 +4587,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 		char d[640];
 		text_add(t, "ROM dump: %s\n", dump_text(d, sizeof(d)));
 	}
-	text_add(t, "Running %.1f minutes (%llu frames), %.1f FPS (%.0f%%) when the report was made\n", SDL_GetTicks() / 60000.0,
+	text_add(t, "Running %.1f minutes (%llu frames), %.1f FPS (%.0f%%) when the report was made\n", ui_clock_ms() / 60000.0,
 	         (unsigned long long) frameCount, fps, speedPct);
 	text_add(t, "Second screen: %s\n", mapShownIdx >= 0 ? "map / status picture" : logoOnly ? "logo (logo-only game)" : "logo");
 	if (mc) {
@@ -4496,22 +4621,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	text_add(t, "save_on_quit %d, auto_load %d, quick_bar_pinned %d\n", cfg->autoSave, cfg->autoLoad, cfg->barPinned);
 	text_add(t, "buttons (this game): %s%s\n", fb_describe(), fbSet ? "" : " (the default)");
 
-	char lp[1024];
-	log_path(lp, sizeof(lp));
-	text_add(t, "\n== The end of the log%s%s\n", lp[0] ? ", " : " (not found)", lp);
-	fflush(stderr);
-	FILE* lf = lp[0] ? fopen(lp, "rb") : NULL;
-	if (!lf) return;
-	fseek(lf, 0, SEEK_END);
-	long n = ftell(lf), keep = 48 * 1024;
-	fseek(lf, n > keep ? n - keep : 0, SEEK_SET);
-	if (n > keep && !fgets(line, sizeof(line), lf)) line[0] = 0; /* (from the next whole line) */
-	char big[1024];
-	while (fgets(big, sizeof(big), lf)) {
-		if (strstr(big, "password") || strstr(big, "token")) continue;
-		text_add(t, "%s", big);
-	}
-	fclose(lf);
+	info_log(t);
 }
 
 /* Writes the report; out gets its file name (or why it failed). */
@@ -4546,7 +4656,7 @@ static bool bug_report(char* out, size_t outSize) {
 	}
 	uint64_t from = bugSnap[pick].frame, to = bugFrame;
 
-	char dir[1100], stamp[32], base[300], name[4][340], tmp[4][1500], zip[1500];
+	char dir[1100], stamp[32], base[300], name[6][340], tmp[6][1500], zip[1500];
 	snprintf(dir, sizeof(dir), "%s/bug-reports", cfg->assetDir);
 	mkdirs(dir);
 	write_bug_readme(dir);
@@ -4563,7 +4673,9 @@ static bool bug_report(char* out, size_t outSize) {
 	snprintf(name[1], sizeof(name[1]), "%s-rewound.state", base);
 	snprintf(name[2], sizeof(name[2]), "%s-keys.txt", base);
 	snprintf(name[3], sizeof(name[3]), "%s-info.txt", base);
-	for (int i = 0; i < 4; ++i) snprintf(tmp[i], sizeof(tmp[i]), "%s/%s", dir, name[i]);
+	snprintf(name[4], sizeof(name[4]), "%s-replay.txt", base);
+	snprintf(name[5], sizeof(name[5]), "%s-screens.png", base);
+	for (int i = 0; i < 6; ++i) snprintf(tmp[i], sizeof(tmp[i]), "%s/%s", dir, name[i]);
 	snprintf(zip, sizeof(zip), "%s/%s.zip", dir, base);
 
 	/* the game now; then the state from back then, written the same way, and the game put back */
@@ -4571,7 +4683,9 @@ static bool bug_report(char* out, size_t outSize) {
 	size_t sz = emu_state_size(&emu);
 	void* cur = malloc(sz);
 	if (ok && cur && emu_state_save(&emu, cur)) {
-		ok = emu_state_load(&emu, bugSnap[pick].st) && emu_state_save_file(&emu, tmp[1]);
+		/* (with the second screen as it was then: a replay in the app starts from both) */
+		ok = emu_state_load(&emu, bugSnap[pick].st) &&
+		     emu_state_save_file_as(&emu, tmp[1], bugSnap[pick].blob, bugSnap[pick].blob ? bugSnap[pick].blobN : 0, STATE_FORMAT_OWN);
 		emu_state_load(&emu, cur);
 	} else {
 		ok = false;
@@ -4652,10 +4766,68 @@ static bool bug_report(char* out, size_t outSize) {
 	if (inf) fclose(inf);
 	free(info.s);
 
+	/* The replay file (tools/replay.py turns it into an input script for
+	 * the desktop app): from the rewound state's loop turn on, the buttons
+	 * as pressed and every touch by turn, the settings and screens they
+	 * were made with, the keys the game got (to compare) and a hash of the
+	 * game's picture now (the replay must end on the same one). */
+	{
+		Text r = { 0 };
+		const uint64_t S = bugSnap[pick].turn;
+		uint64_t E = bugTurn;
+		bool lost = E - S >= BUG_TURNS, menu = false;
+		/* (made from the menu: the replay ends where the menu opened; the
+		 * game's picture is the same now as then) */
+		while (menuOpen && E > S && bugTurns[E & (BUG_TURNS - 1)].menu) --E;
+		text_add(&r, "# RetroDS replay 1\n");
+		text_add(&r, "game %s %s\n", emu.gameCode, gp.base);
+		text_add(&r, "version %s\n", version);
+		text_add(&r, "system %s\n", emu.sys->id == SYS_SNES ? "snes" : "psx");
+		text_add(&r, "state %s\n", name[1]);
+		if (nScreens == 2) text_add(&r, "screens %dx%d,%dx%d\n", screens[0].rect.w, screens[0].rect.h, screens[1].rect.w, screens[1].rect.h);
+		else text_add(&r, "screens %dx%d\n", screens[0].rect.w, screens[0].rect.h);
+		text_add(&r, "game_screen %d\n", game_screen());
+		text_add(&r, "frame_buffer %d\n", cfg->frameBuffer ? 1 : 0);
+		text_add(&r, "cheats %d\n", cheats_on(&cheats));
+		for (int i = 0; i < config_setting_count(); ++i) {
+			char lines[2][2][24];
+			int n = config_setting_lines(cfg, config_setting_at(i), lines);
+			for (int k = 0; k < n; ++k) text_add(&r, "set %s=%s\n", lines[k][0], lines[k][1]);
+		}
+		text_add(&r, "set screen_gap_mm=%d\n", cfg->screenGapMm);
+		uint32_t pb = ~0u;
+		unsigned pk = ~0u;
+		uint64_t np = bugPtrN > BUG_PTRS ? bugPtrN - BUG_PTRS : 0;
+		while (np < bugPtrN && bugPtrs[np & (BUG_PTRS - 1)].turn <= S) ++np;
+		if (bugPtrN > BUG_PTRS && np == bugPtrN - BUG_PTRS && bugPtrs[np & (BUG_PTRS - 1)].turn > S + 1) lost = true;
+		for (uint64_t t = S; t <= E && !lost; ++t) {
+			const uint32_t b = bugTurns[t & (BUG_TURNS - 1)].btns;
+			const uint64_t f = bugTurns[t & (BUG_TURNS - 1)].frame;
+			if (t > S && bugTurns[t & (BUG_TURNS - 1)].menu) menu = true;
+			/* (turn 0 is the state's: its touches were taken before it) */
+			for (; np < bugPtrN && bugPtrs[np & (BUG_PTRS - 1)].turn == t; ++np) {
+				const Pointer* q = &bugPtrs[np & (BUG_PTRS - 1)].p;
+				text_add(&r, "p %llu %d %d %d %d %.1f\n", (unsigned long long) (t - S), q->kind, q->screen, q->x, q->y, q->span);
+			}
+			if (b != pb) text_add(&r, "b %llu %x\n", (unsigned long long) (t - S), b), pb = b;
+			if (t < E && f < to && f >= from) {
+				unsigned k = bugKeys[f & (BUG_LOG - 1)];
+				if (k != pk) text_add(&r, "k %llu %x\n", (unsigned long long) (t - S), k), pk = k;
+			}
+		}
+		text_add(&r, "menu %d\n", menu ? 1 : 0);
+		if (lost) text_add(&r, "lost 1\n"); /* (the log didn't reach back to the state: too long in a menu, or too many touches) */
+		text_add(&r, "end %llu %08x\n", (unsigned long long) (E - S), fb_hash());
+		FILE* rf = r.s ? fopen(tmp[4], "wb") : NULL;
+		if (!rf || fwrite(r.s, 1, r.n, rf) != r.n) ok = false;
+		if (rf) fclose(rf);
+		free(r.s);
+	}
+
 	/* kept for bug_finish, which zips them with the player's note */
-	int nf = 4;
-	const char* names[4] = { name[0], name[1], name[2], name[3] };
-	const char* paths[4] = { tmp[0], tmp[1], tmp[2], tmp[3] };
+	int nf = 5;
+	const char* names[6] = { name[0], name[1], name[2], name[3], name[4], name[5] };
+	const char* paths[6] = { tmp[0], tmp[1], tmp[2], tmp[3], tmp[4], tmp[5] };
 	if (!ok) {
 		for (int i = 0; i < nf; ++i) remove(paths[i]);
 		fprintf(stderr, "bug report: %s failed\n", zip);
@@ -4665,6 +4837,8 @@ static bool bug_report(char* out, size_t outSize) {
 	bugPend.pending = true;
 	bugPend.nf = nf;
 	bugPend.back = to - from;
+	snprintf(bugPend.names[5], sizeof(bugPend.names[5]), "%s", names[5]);
+	snprintf(bugPend.paths[5], sizeof(bugPend.paths[5]), "%s", paths[5]);
 	for (int i = 0; i < nf; ++i) {
 		snprintf(bugPend.names[i], sizeof(bugPend.names[i]), "%s", names[i]);
 		snprintf(bugPend.paths[i], sizeof(bugPend.paths[i]), "%s", paths[i]);
@@ -4684,6 +4858,8 @@ static bool bug_finish(const char* note, char* out, size_t outSize) {
 	}
 	bugPend.pending = false;
 	bool ok = true;
+	/* (the picture of both screens, when one was taken: a quick report's) */
+	if (bugPend.nf == 5 && file_exists(bugPend.paths[5])) bugPend.nf = 6;
 	uint8_t* data[8] = { 0 };
 	size_t sizes[8] = { 0 };
 	const char* names[8];
@@ -4718,6 +4894,59 @@ static bool bug_finish(const char* note, char* out, size_t outSize) {
 	return ok;
 }
 
+void game_app_report_shot(const Config* c, char* out, size_t size) {
+	char dir[1100];
+	snprintf(dir, sizeof(dir), "%s/bug-reports", c->assetDir);
+	mkdirs(dir);
+	snprintf(out, size, "%s/.app-screens.png", dir);
+}
+
+bool game_app_report(const Config* c, const char* note, const char* shotPng, char* out, size_t outSize) {
+	char dir[1100], stamp[32], date[64], base[80], names[2][120], zip[1500];
+	snprintf(dir, sizeof(dir), "%s/bug-reports", c->assetDir);
+	mkdirs(dir);
+	write_bug_readme(dir);
+	time_t now = time(NULL);
+	struct tm tm;
+	localtime_r(&now, &tm);
+	strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", &tm);
+	strftime(date, sizeof(date), "%Y-%m-%d %H:%M:%S", &tm);
+	snprintf(base, sizeof(base), "RetroDS-%s", stamp);
+	snprintf(names[0], sizeof(names[0]), "%s-info.txt", base);
+	snprintf(names[1], sizeof(names[1]), "%s-screens.png", base);
+	snprintf(zip, sizeof(zip), "%s/%s.zip", dir, base);
+	Text t = { 0 };
+#ifdef RETRODS_VERSION
+	text_add(&t, "RetroDS %s bug report, %s\n", RETRODS_VERSION, date);
+#endif
+	text_add(&t, "Made from the game list (Settings > System): the app, with no game running. No state and no keys.\n\n");
+	if (note && note[0]) text_add(&t, "== Note from the player\n%s\n\n", note);
+	info_device(&t, false);
+	text_add(&t, "\n== Settings\n");
+	for (int i = 0; i < config_setting_count(); ++i) {
+		char lines[2][2][24];
+		int n = config_setting_lines(c, config_setting_at(i), lines);
+		for (int k = 0; k < n; ++k) text_add(&t, "%s = %s\n", lines[k][0], lines[k][1]);
+	}
+	text_add(&t, "ROM folder: %s\n", c->romDir[0] ? c->romDir : "(not set)");
+	info_log(&t);
+	const char* zn[2] = { names[0], names[1] };
+	uint8_t* data[2] = { (uint8_t*) t.s, NULL };
+	size_t sizes[2] = { t.n, 0 };
+	int nf = 1;
+	if (shotPng && shotPng[0] && (data[1] = read_whole(shotPng, &sizes[1])) != NULL) nf = 2;
+	bool ok = t.s && zip_write(zip, zn, data, sizes, nf);
+	free(data[1]);
+	free(t.s);
+	if (shotPng && shotPng[0]) remove(shotPng);
+	if (!ok) remove(zip);
+	fprintf(stderr, "bug report: %s %s (the app, no game running%s%s)\n", zip, ok ? "saved" : "failed", nf == 2 ? ", with the screens' picture" : "",
+	        note && note[0] ? ", with a note" : "");
+	if (ok) snprintf(out, outSize, "bug-reports/%s.zip", base);
+	else snprintf(out, outSize, "%s", tr("Couldn't save the bug report."));
+	return ok;
+}
+
 static void note_open(bool fromBar) {
 	noteOpen = true;
 	noteFromBar = fromBar;
@@ -4726,6 +4955,28 @@ static void note_open(bool fromBar) {
 	noteRow = 1, noteCol = 0;
 	notePressKey = -1;
 	menuNote[0] = 0;
+	noteAndroid = false;
+#ifdef __ANDROID__
+	/* Android: its own text box, as the game list's report (the owner, Dec 8,
+	 * 2026: the keyboard's voice typing works there). Not in a test's script,
+	 * whose keys reach RetroDS's own (till its SYSTEM_TEXT line) */
+	if (!ui_script_text_here() && android_note_dialog(TEXT_NOTE, tr("Submit a bug report"), tr("What went wrong? A few words help; you can leave it empty."), tr("Note")))
+		noteAndroid = true;
+#endif
+}
+/* each turn while Android's text box has the note: OK saves the report with
+ * what was typed (nothing is fine), Cancel saves it without a note: the
+ * moment is already taken and can't be had again */
+static void note_poll(void) {
+#ifdef __ANDROID__
+	if (!noteOpen || !noteAndroid) return;
+	char t[256] = "";
+	int st = android_take_text(TEXT_NOTE, t, sizeof(t));
+	if (!st) return;
+	noteAndroid = false;
+	if (st > 0) snprintf(noteText, sizeof(noteText), "%s", t), noteLen = (int) strlen(noteText);
+	note_done(st > 0);
+#endif
 }
 /* Done (keep: with what's typed) or Skip: the report saved; back to the
  * menu, or (from the quick bar) to the game */
@@ -5367,6 +5618,13 @@ static void map_reshow(void) {
 	upload_map_frame(mapShownIdx);
 }
 
+/* the screen RetroAchievements' notices slide in on: the second screen; for
+ * Final Fantasy VI the game's (its second screen is the page being touched,
+ * FF6-6) */
+static int ra_screen(void) {
+	return nScreens > 1 ? (f6 ? game_screen() : 1 - game_screen()) : 0;
+}
+
 /* A touch on the second screen (SM-7): a drag scrolls the map, a tap on
  * the profile's plate switches the page; never the menu. 0: not the
  * second screen's; 1: taken; 2: taken, and the view changed (capture). */
@@ -5374,6 +5632,10 @@ static int map_touch(const Pointer* p) {
 	if (nat) return native_touch(p);
 	if (alt) return alt_touch(p);
 	if (sot) return sot_touch(p);
+	if (f6) {
+		int t = ff6_touch(p);
+		if (t) return t;
+	}
 	if (mw && mw_shown()) return mw_touch(p);
 	if (yiOn && yi_shown()) return yi_touch(p);
 	const MapProfile* tp = touch_prof();
@@ -5440,6 +5702,20 @@ static void draw_drag_preview(int s) {
 	SDL_Rect moved = { in.x + dragX - dragX0, in.y + dragY - dragY0, in.w, in.h };
 	ui_image_part(s, mapTex, src, moved);
 	ui_clip(s, NULL);
+}
+
+/* The suite's cover check (tools/regress.py, a check of type "cover"): with
+ * RETRODS_NO_COVERS=1 nothing RetroDS draws over a part of the game's
+ * picture is drawn (SM-6's rectangles, FF6-2's party list, SMW's item, YI-14's
+ * map cover), so the same frame with and without shows how far each reaches.
+ * A test's switch: no setting, never on a player's device. */
+static bool covers_off(void) {
+	static int off = -1;
+	if (off < 0) {
+		const char* e = getenv("RETRODS_NO_COVERS");
+		off = e && e[0] == '1';
+	}
+	return off;
 }
 
 /* The screen pixels a run of the game's pixels [a, b) shows in, along one
@@ -5631,8 +5907,11 @@ static bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha) {
  * 240x160 picture, at half strength (nothing live to show), drawn with the second screen's scaling and the LCD grid.
  * Logos extracted from the ROM are at GBA resolution; a user's own logo
  * that's bigger stays a high-resolution image (logoCanvasTex NULL). */
+static SDL_Texture* logoOverTex[2]; /* (draw_logo_over's, made when first drawn) */
+
 static void make_logo_canvas(void) {
 	ui_free_image(logoCanvasTex);
+	ui_free_image(logoOverTex);
 	bool pixelArt = false;
 	int sub = 1;
 	SDL_Surface* lg = ui_logo_surface(cfg, romPath, emu.gameCode, &pixelArt, &sub);
@@ -5703,6 +5982,49 @@ void draw_logo_at(int s, int dy) {
 }
 
 /* The game's logo fitted into `area` (Symphony of the Night's map, SOTN-4) */
+/* The game's logo where draw_logo_at puts it and as it shows it (at half
+ * strength: LOGO_IDLE), without its black: over whatever the second
+ * screen already shows (FF6-7: the march's ground). A picture of its own,
+ * made once at that strength (the same canvas as the black one's, clear
+ * where that is black): a texture's colour set for one draw doesn't reach
+ * a drawing that is recorded and played back later, as on Android, where
+ * the logo came out at full white. Only a logo that goes on the canvas at
+ * the game's pixels (the game's own, from its title): no other is drawn. */
+void draw_logo_over(int s) {
+	if (!(logoCanvasTex[0] || logoCanvasTex[1]) || logoSub != 1) return;
+	if (!logoOverTex[0] && !logoOverTex[1]) {
+		bool pixelArt = false;
+		int sub = 1;
+		SDL_Surface* lg = ui_logo_surface(cfg, romPath, emu.gameCode, &pixelArt, &sub);
+		if (!lg) return;
+		if (sub == 1 && lg->w <= SNES_W && lg->h <= SNES_H) {
+			static uint32_t px[SNES_W * SNES_H];
+			memset(px, 0, sizeof px);
+			int x0 = (SNES_W - lg->w) / 2, y0 = (SNES_H - lg->h) / 2; /* (as logo_draw centres it) */
+			SDL_LockSurface(lg);
+			for (int y = 0; y < lg->h; ++y) {
+				const uint8_t* row = (const uint8_t*) lg->pixels + (size_t) y * lg->pitch;
+				for (int x = 0; x < lg->w; ++x) {
+					const uint8_t* p = row + (size_t) x * 4; /* RGBA32: bytes R, G, B, A */
+					if (!p[3]) continue;
+					px[(y0 + y) * SNES_W + x0 + x] = (uint32_t) p[3] << 24 | (uint32_t) (p[2] * LOGO_IDLE / 255) << 16 |
+					                                 (uint32_t) (p[1] * LOGO_IDLE / 255) << 8 | (uint32_t) (p[0] * LOGO_IDLE / 255); /* ABGR8888 */
+				}
+			}
+			SDL_UnlockSurface(lg);
+			for (int i = 0; i < nViews; ++i) {
+				logoOverTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, SNES_W, SNES_H);
+				if (!logoOverTex[i]) continue;
+				SDL_SetTextureBlendMode(logoOverTex[i], SDL_BLENDMODE_BLEND);
+				ui_update_texture(logoOverTex[i], px, SNES_W * 4);
+			}
+		}
+		SDL_FreeSurface(lg);
+	}
+	if (!logoOverTex[0] && !logoOverTex[1]) return;
+	ui_image_part(s, logoOverTex, (SDL_Rect) { 0, 0, SNES_W, SNES_H }, ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale));
+}
+
 void draw_logo_in(int s, SDL_Rect area) {
 	if (!logoTex[0] && !logoTex[1]) return;
 	ui_image(s, logoTex, logoW, logoH, "fit", &area);
@@ -5721,15 +6043,19 @@ static void draw_game(void) {
 				if (overlay_on(s)) draw_overlay(s, 1);
 				continue;
 			}
-			if (sot && nScreens == 2 && sot_cover_game()) {
-				/* SOTN-6: the game's menu is the second screen's: here, the logo */
+			if ((sot && nScreens == 2 && sot_cover_game()) || ff6_cover_game()) {
+				/* SOTN-6, FF6-4: the game's menu is the second screen's: here, the logo */
 				draw_logo_at(s, 0);
+				if (f6) ff6_dim_logo(s);
 				continue;
 			}
 			ui_image_pixels(s, gameTex, picW, picH, cfg->scale, SHADER_ON);
-			draw_hud_hide(s);
-			if (mw) mw_draw_over_game(s);
-			if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, cfg->scale));
+			if (!covers_off()) {
+				draw_hud_hide(s);
+				if (f6) ff6_draw_game_cover(s, ui_image_rect(s, picW, picH, cfg->scale)); /* FF6-2 */
+				if (mw) mw_draw_over_game(s);
+				if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, cfg->scale));
+			}
 			if (yiOn && yi_pause_cover()) {
 				/* YI-12: the game's pause screen is the second screen's: here
 				 * only its PAUSE title, as the game draws it, in the middle */
@@ -5769,6 +6095,9 @@ static void draw_game(void) {
 		} else if (sot && sot_screen_shown()) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 			draw_sot(s);
+		} else if (f6 && ff6_screen_shown()) {
+			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
+			draw_ff6(s);
 		} else if (mw && mw_shown()) {
 			/* SMW-2: the page fills the screen; the few pixels a whole scale leaves at its edges, black */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
@@ -5915,11 +6244,21 @@ static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
 	if (!strncmp(key, "smw_", 4) || !strncmp(key, "yi_", 3)) all = false; /* (SMW-20, YI-9: one game's rows, kept for it) */
-	if (!strcmp(key, "pause_menu")) all = true;  /* (the app's, not a game's) */
+	if (row_all_games(key)) all = true;
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;
 		ovlSel = 0;
 		ovlPress = -1;
+		return;
+	}
+	if (!strcmp(key, "@bug")) {
+		/* the moment the menu opened and the 10 seconds before it (the game
+		 * has stood still since); then a note, and it's saved (note_done) */
+		char what[200];
+		bool ok = bug_report(what, sizeof(what));
+		fprintf(stderr, "menu: Submit a bug report chosen: %s\n", ok ? "the note next" : what);
+		if (ok) note_open(false);
+		else snprintf(menuNote, sizeof(menuNote), "%s", what);
 		return;
 	}
 	const Setting* st = config_setting(key);
@@ -6041,6 +6380,13 @@ static void rows_touch(const Pointer* p) {
 		rowPressed = -1;
 		ignorePointerUp = false;
 	}
+}
+
+/* a test script's SHOT:file.png: both screens as they are drawn now
+ * (called before a frame is shown: in play, and with the menu open) */
+static void script_shot(void) {
+	const char* sp = ui_script_shot_png();
+	if (sp) fprintf(stderr, "script: shot %s %s (frame %llu)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED", (unsigned long long) frameCount);
 }
 
 /* Returns true if the session should end (*exitTo set). */
@@ -6341,9 +6687,34 @@ static void remote_capture(void) {
 	} else if (!strncmp(what, "shot", 4)) {
 		fprintf(stderr, "remote capture: a screenshot\n");
 		shotPending = true;
+	} else if (!strncmp(what, "report", 6)) {
+		/* (scripts/duo-reports.sh --now: the last seconds as a bug report, no note) */
+		fprintf(stderr, "remote capture: a bug report\n");
+		bugQuick = true;
 	} else {
-		fprintf(stderr, "remote capture: %s? (clip or shot)\n", what);
+		fprintf(stderr, "remote capture: %s? (clip, shot or report)\n", what);
 	}
+}
+
+/* the game's picture as a number (FNV-1a over its pixels): a bug report's
+ * replay ends on it, and a script's HASH line prints it */
+static uint32_t fb_hash(void) {
+	uint32_t h = 2166136261u;
+	if (!emu.core || !emu.fb) return 0;
+	const uint8_t* p = (const uint8_t*) emu.fb;
+	for (size_t i = 0, n = (size_t) emu.w * emu.h * 4; i < n; ++i) {
+		if ((i & 3) == 3) continue; /* (the unused byte) */
+		h = (h ^ p[i]) * 16777619u;
+	}
+	return h;
+}
+
+/* a test script's UNTIL and PEEK lines (ui.c): the game's memory by CPU
+ * address, read between frames (the loop has the core while scripts run) */
+static bool script_read(uint32_t addr, uint8_t* out, int n) {
+	if (!emu.core) return false;
+	for (int i = 0; i < n; ++i) out[i] = emu_read8(&emu, addr + (uint32_t) i);
+	return true;
 }
 
 /* ---------------------------------------------------------------- session */
@@ -6370,12 +6741,15 @@ static void ss_setup(const char* rom, const char* code) {
 		const MapProfile* lp = profile_find(code);
 		native_open(rom, lp);
 		sot_open(rom);
+		ff6_open(rom, code);
 		mw_open(rom);
 		yi_open(rom);
-		mc = nat || alt ? NULL : mapcap_create(rom, code, true);
+		mc = nat || alt || f6 ? NULL : mapcap_create(rom, code, true);
 		if (nat) mapW = SMMAP_W, mapH = SMMAP_H;
 		if (alt) mapW = ALTTP_W, mapH = ALTTP_H;
 		logoOnly = lp && lp->logoOnly;
+		uiGameFirst = lp && lp->gameFirst;
+		if (uiGameFirst) ui_layout(); /* (FF6-6: the game on the first screen, unless the player chose) */
 		/* (another system's games: the logo until their own second screen
 		 * exists; owner, Nov 25, 2026) */
 		if (!lp && emu.sys && emu.sys->id != SYS_SNES) logoOnly = true;
@@ -6402,6 +6776,7 @@ static void ss_textures(void) {
 	native_textures();
 	alt_textures();
 	sot_textures();
+	ff6_textures();
 	mw_textures();
 	yi_textures();
 }
@@ -6474,6 +6849,7 @@ static void patches_setup(const char* rom) {
 static void logo_refresh(void) {
 	ui_free_image(logoTex);
 	ui_free_image(logoCanvasTex);
+	ui_free_image(logoOverTex);
 	logoSub = 1;
 	bool got = ui_load_logo(cfg, romPath, emu.gameCode, logoTex, &logoW, &logoH, &logoPixel);
 	logoProvisional = ui_logo_provisional();
@@ -6598,8 +6974,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_SHOT;
 	if (ra_enabled()) pages[PG_GAME][pageLen[PG_GAME]++] = M_ACH;
 	clip_item();
-	/* (Patches and Submit a Bug Report left out, owner, Nov 24, 2026; with
-	 * the quick bar off too, no bug reports from the app for now) */
+	/* (Patches left out, owner, Nov 24, 2026. Submit a bug report: the
+	 * System page's last row, "@bug", since Dec 8, 2026) */
 	if (fromLibrary) pages[PG_GAME][pageLen[PG_GAME]++] = M_LIBRARY;
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_EXIT;
 	ui_color_correction(cfg->colorCorrection); /* (Display > Color Correction, for this session's pictures) */
@@ -6629,6 +7005,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ROW(PG_THISGAME, "yi_crying");
 		ROW(PG_THISGAME, "yi_beeps");
 	}
+	if (f6) ROW(PG_THISGAME, "ff6_party_list"); /* FF6-2: the player's way out */
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
 	ROW(PG_CONTROLS, "button_bottom");
@@ -6654,13 +7031,19 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ROW(PG_SYSTEM, "frame_buffer");
 	ROW(PG_SYSTEM, "save_on_quit");
 	ROW(PG_SYSTEM, "auto_load");
+	ROW(PG_SYSTEM, "@bug"); /* (Submit a bug report, back in the menu: the owner, Dec 8, 2026; last on the page) */
 #undef ROW
 	set_page(0);
 	slot_pick_newest();
 
+	ui_script_reader(script_read, fb_hash); /* (a test script's UNTIL, PEEK and HASH) */
 	if (cfg->loadState[0]) {
 		if (!state_load(cfg->loadState)) fprintf(stderr, "could not load %s\n", cfg->loadState);
 		cfg->loadState[0] = 0;
+		/* replay_start (tools/replay.py): the state is a bug report's, taken
+		 * with the frame buffer's next frame already run: the first turn
+		 * doesn't run one of its own, as the turn it was taken in didn't */
+		if (cfg->replayStart && cfg->frameBuffer) aheadReady = true;
 	} else if (patchHandoff[0] && file_exists(patchHandoff)) {
 		/* GEN-9: patches switched without upsetting the saves: on from that very moment */
 		stateNoCheck = true; /* (saved with the ROM before the change, on purpose) */
@@ -6682,7 +7065,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ui_osd_long("Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.");
 		}
 	}
-	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = SDL_GetTicks(); /* (pinned: up from the start) */
+	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: up from the start) */
 	rewind_setup();
 
 	/* The device runs at a fixed rate. The GBA's own rate follows the game's
@@ -6832,14 +7215,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		{
 			/* back from sleep (frames stopped for over 2 seconds) or the
 			 * renderer reset: the textures again */
-			Uint32 nowT = SDL_GetTicks();
+			Uint32 nowT = ui_clock_ms();
 			bool reset = ui_render_reset();
 			if (reset || (lastLoop && nowT - lastLoop > 2000)) {
 				fprintf(stderr, "frame %llu: %s, pictures rebuilt\n", (unsigned long long) frameCount,
 				        reset ? "renderer reset" : "back after a pause");
 				rebuild_textures();
 			}
-			lastLoop = SDL_GetTicks();
+			lastLoop = ui_clock_ms();
 		}
 		ui_stick_dpad(cfg->leftStickDpad || menuOpen || barShown > 0); /* (#57: off for the game only) */
 		if (!ui_events()) {
@@ -6848,15 +7231,40 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		ui_tick();
 		ui_read_buttons();
+		bug_turn(menuOpen);
+		if (ui_script_report()) bugQuick = true; /* (a test script's REPORT line) */
+		if (ui_script_ra_note()) {
+			/* (a test script's RA_NOTE line: a notice as RetroAchievements' own, and where it goes) */
+			ra_test_note();
+			fprintf(stderr, "script: RA_NOTE: on screen %d (the game's screen is %d)\n", ra_screen(), game_screen());
+		}
 		ui_set_pinch(((alt && altPage == 1 && altShown) || (sot && sot_map_shown())) && !menuOpen && nScreens == 2);
 		{
 			const char* ld = ui_script_load();
 			if (ld && !state_load(ld)) fprintf(stderr, "could not load %s\n", ld);
 		}
+		/* A bug report asked for from outside (.capture "report", a script's
+		 * REPORT): made here, where the core is the loop's, with no note;
+		 * its picture of both screens at this turn's draw, then it's zipped. */
+		if (bugShot[0]) {
+			/* (the draw that should have taken the picture didn't happen: saved without) */
+			char o[200];
+			bugShot[0] = 0;
+			bug_finish("", o, sizeof(o));
+		}
+		if (bugQuick && !menuOpen) {
+			char what[200];
+			bugQuick = false;
+			if (bug_report(what, sizeof(what))) snprintf(bugShot, sizeof(bugShot), "%s", bugPend.paths[5]);
+			else fprintf(stderr, "bug report: %s\n", what);
+		}
+
+		note_poll();
 
 		/* ---- pointer: any tap opens the menu; taps in the menu press buttons */
 		Pointer p;
 		while (ui_next_pointer(&p)) {
+			bug_pointer(&p);
 			if (p.kind == 1) hint_dismiss(); /* (any touch puts the hint away) */
 			if (p.kind >= 4) {
 				if (!menuOpen) map_touch(&p);
@@ -6878,7 +7286,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					if (QUICK_BAR && p.screen == ts && barOpen) {
 						SDL_Rect pin = bar_pin(ts);
 						SDL_Point pt = { p.x, p.y };
-						barSince = SDL_GetTicks();
+						barSince = ui_clock_ms();
 						barBtn = bar_button_at(ts, p.x, p.y);
 						barGesture = barBtn >= 0 ? G_BTN : SDL_PointInRect(&pt, &pin) ? G_PIN : G_TRACK;
 						barGX = p.x, barGY = p.y;
@@ -6895,7 +7303,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					int dy = p.y - barGY;
 					if (!barOpen && dy <= -u * 10) {
 						barOpen = true;
-						barSince = SDL_GetTicks();
+						barSince = ui_clock_ms();
 						barGesture = G_DONE;
 						if (debug) fprintf(stderr, "frame %llu: quick bar up\n", (unsigned long long) frameCount);
 					} else if (barOpen && dy >= u * 10) {
@@ -6907,7 +7315,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					barGesture = G_NONE;
 					if (g == G_BTN && p.screen == ts && bar_button_at(ts, p.x, p.y) == barBtn) {
 						int bb = barBtn;
-						barSince = SDL_GetTicks();
+						barSince = ui_clock_ms();
 						if (bb != BB_EXIT) barExitArmed = 0;
 						if (bb == BB_SAVE) {
 							bool ok = user_save(gp.quick);
@@ -6939,7 +7347,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 						SDL_Point pt = { p.x, p.y };
 						if (SDL_PointInRect(&pt, &pin)) {
 							cfg->barPinned = !cfg->barPinned;
-							barSince = SDL_GetTicks();
+							barSince = ui_clock_ms();
 							save_prefs();
 							ui_osd(cfg->barPinned ? "Pinned: the bar stays up." : "Unpinned: the bar hides after 5 seconds.");
 						}
@@ -6983,6 +7391,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				}
 				continue;
 			}
+			if (noteOpen && noteAndroid) continue; /* (Android's text box has the note) */
 			if (noteOpen) {
 				int r, c;
 				if (p.kind == 1) {
@@ -7226,6 +7635,20 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				}
 			}
 		}
+#ifdef RETRODS_LOCAL_BUILD
+		/* (local builds only, scripts/build-local.sh and make LOCAL=1: HOME +
+		 * SELECT saves a bug report, no note, as .capture "report" does; for
+		 * the owner's checklists. CI's builds don't have it.) */
+		if (btnNow[B_HOME] && btn_pressed(B_SELECT) && !menuOpen && modBtn == B_HOME) {
+			bool taken = false;
+			for (int i = 0; i < HK_COUNT; ++i) taken = taken || hkBtn[i] == B_SELECT;
+			if (!taken) {
+				fprintf(stderr, "hotkey: bug report (local build)\n");
+				bugQuick = true;
+				comboUsed = true;
+			}
+		}
+#endif
 		if (btn_released(B_HOME) && !(modBtn == B_HOME && comboUsed)) {
 			if (menuOpen) menuOpen = false;
 			else open_menu();
@@ -7257,6 +7680,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (btn_pressed(B_R)) ra_list_scroll(scr, page);
 			if (btn_pressed(B_B)) close_ach();
 			if (btn_pressed(B_START)) close_ach(), menuOpen = false;
+		} else if (menuOpen && noteOpen && noteAndroid) {
+			/* (Android's text box has the note: nothing here till it answers) */
 		} else if (menuOpen && noteOpen) {
 			/* D-pad (repeating while held) and A on the keys; B deletes (or,
 			 * with nothing typed, skips), X a space, SELECT Shift, START done */
@@ -7380,7 +7805,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (wasMenu && !menuOpen) {
 			if (noteOpen) note_done(true); /* (closed some other way: saved with what's typed) */
 			suppress_held();
-			if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = SDL_GetTicks(); /* (pinned: back after the menu) */
+			if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: back after the menu) */
 			if (audio) SDL_PauseAudioDevice(audio, 0);
 			next = SDL_GetPerformanceCounter() / freq;
 			fpsT0 = next;
@@ -7396,6 +7821,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ui_clear();
 			draw_game();
 			draw_menu();
+			script_shot(); /* (a test's picture of the menu: scripts/duo-run.sh's on the Duo) */
 			ui_present();
 			SDL_Delay(16);
 			next = SDL_GetPerformanceCounter() / freq;
@@ -7427,6 +7853,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (comboPulse[1] > 0) keys |= K_START, --comboPulse[1];
 		keys = alt_keys(keys); /* ALTTP-1: X is the second screen's */
 		if (sot && nScreens == 2) keys = sot_keys(keys); /* SOTN-6: Start is the pages' */
+		if (f6) keys = ff6_keys(keys); /* FF6-3: the presses a tap makes */
 		if (mw) keys = mw_keys(keys); /* SMW-11: Select waits while the item falls */
 		if (yiOn) keys = yi_keys(keys); /* YI-15: START presses the game's A */
 		{
@@ -7773,6 +8200,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (nat) native_tick();
 		if (alt) alt_tick();
 		if (sot) sot_tick();
+		if (f6) ff6_tick();
 		if (mw) mw_tick();
 		if (yiOn) yi_tick();
 		if (snapProf) update_snapshot();
@@ -7810,6 +8238,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				shotPending = false;
 				take_screenshot();
 			}
+			if (bugShot[0]) {
+				char o[200];
+				ui_screenshot_stacked(bugShot);
+				bugShot[0] = 0;
+				if (bug_finish("", o, sizeof(o))) ui_osd("Bug report saved in bug-reports.");
+			}
 			if (clipPreview) {
 				/* (the clip's card picture: the screens as Save Clip was chosen, without the menu) */
 				clipPreview = false;
@@ -7826,8 +8260,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			if (card.open && !menuOpen) card_close(); /* (the menu closed some other way) */
 			if (!menuOpen) remote_capture();
-			ra_draw(nScreens > 1 ? 1 - game_screen() : 0); /* after the screenshot: not in it */
-			if (barOpen && !cfg->barPinned && barGesture == G_NONE && SDL_GetTicks() - barSince > 5000) bar_close();
+			/* (after the screenshot: not in it. On the second screen; for Final
+			 * Fantasy VI on the game's: its second screen is the page being
+			 * touched, FF6-6) */
+			ra_draw(ra_screen());
+			if (barOpen && !cfg->barPinned && barGesture == G_NONE && ui_clock_ms() - barSince > 5000) bar_close();
 			draw_rewind();
 			draw_hint(); /* (under the bar, as it comes up) */
 			draw_bar();
@@ -7835,6 +8272,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			 * for tests, whose frames are counted exactly) */
 			const bool keep = cfg->keepSound && audio && !ff && !rewinding && !noPace && !ui_scripted();
 			if (keep) keeper_arm(keys, audio, want.freq, targetQueued * 3, aheadInFlight ? 1 : 0);
+			script_shot();
 			ui_present();
 			if (keep) {
 				int kept = keeper_disarm();
@@ -7942,6 +8380,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	keeper_stop();
 	ahead_stop(); /* before anything else touches the core */
+	ui_script_reader(NULL, NULL);
 	ui_on_background(NULL);
 	ui_on_foreground(NULL);
 	ui_sync_view(-1, 1);
@@ -7963,6 +8402,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	native_free();
 	alt_free(); /* (saves what each file has seen) */
 	sot_free();
+	ff6_free();
+	if (uiGameFirst) uiGameFirst = false, ui_layout(); /* (the screens as for every game again) */
 	mw_free(); /* (saves which levels were entered) */
 	yi_close(); /* (and the best runs, YI-10) */
 	emu_rewind_deinit();
@@ -7982,6 +8423,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	slot_pics_free();
 	ui_free_image(logoTex);
 	ui_free_image(logoCanvasTex);
+	ui_free_image(logoOverTex);
 	ui_free_image(overlayTex[0]);
 	ui_free_image(overlayTex[1]);
 	overlayMode[0][0] = overlayMode[1][0] = 0;

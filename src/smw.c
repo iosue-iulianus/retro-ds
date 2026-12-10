@@ -270,6 +270,7 @@ struct Smw {
 	uint32_t sbcol[4][4];     /* the status bar's palettes (colour 0: see-through) */
 	uint32_t sea[16 * 16];    /* the overworld's open sea, as the game showed it (SMW-20) */
 	bool haveSea;
+	int seaWait;    /* frames before the sea is looked for again (none found: a finished game's autumn map once had none) */
 	uint32_t tileSeen[SMW_TILES][16 * 32]; /* each level's overworld tiles (and the one above) as last seen on its own map */
 	bool tileOk[SMW_TILES];
 	uint16_t stripe[32 * 32]; /* the border as the game lays it out (0: nothing) */
@@ -1400,10 +1401,13 @@ static void backdrop(const Smw* s, Pic p, const SmwLook* look, bool inLevel, con
 bool smw_art(Smw* s, const uint8_t* vram, const uint8_t* wram) {
 	int mode = wram[RAM_MODE];
 	if (mode != 0x0E && mode != 0x14) return s->art;
-	/* the sea: the 16 x 16 the overworld's layer 2 has most of, of the sea's blue (the open
-	 * sea, on Yoshi's Island's map and the main map), as the game shows it */
+	/* the sea (SMW-20): the overworld's open sea, as the game shows it now: the
+	 * 16 x 16 at layer 2's top left (open sea on Yoshi's Island's map and the
+	 * main map), else the commonest one; water, so blue over red (blue in
+	 * the game's usual colours, teal in a finished game's autumn ones) */
 	int sub = wram[RAM_SUBMAP + (wram[RAM_PLAYER] & 1)];
-	if (mode == 0x0E && !s->haveSea && sub <= 1) {
+	if (s->seaWait > 0) --s->seaWait;
+	if (mode == 0x0E && !s->haveSea && sub <= 1 && s->seaWait == 0) {
 		static uint64_t keys[32 * 32];
 		for (int i = 0; i < 32 * 32; ++i) {
 			int bx = (i & 31) * 2, by = (i >> 5) * 2;
@@ -1415,7 +1419,6 @@ bool smw_art(Smw* s, const uint8_t* vram, const uint8_t* wram) {
 			}
 			keys[i] = k;
 		}
-		/* the most common block that is the sea's blue (blue over red and green) */
 		static int count[32 * 32];
 		for (int i = 0; i < 32 * 32; ++i) { /* (a million compares, once, the first time a map is seen) */
 			count[i] = 0;
@@ -1423,22 +1426,25 @@ bool smw_art(Smw* s, const uint8_t* vram, const uint8_t* wram) {
 		}
 		Pic q = pic(s->sea, 16, 16);
 		uint32_t back = colour((uint16_t) (wram[RAM_BACK_AREA] | wram[RAM_BACK_AREA + 1] << 8));
-		for (int tries = 0; tries < 8; ++tries) {
+		for (int tries = 0; tries < 9; ++tries) {
 			int best = -1;
-			for (int i = 0; i < 32 * 32; ++i)
-				if (count[i] > 0 && (best < 0 || count[i] > count[best])) best = i;
+			if (tries == 0) best = 0; /* (the top left first) */
+			else
+				for (int i = 0; i < 32 * 32; ++i)
+					if (count[i] > 0 && (best < 0 || count[i] > count[best])) best = i;
 			if (best < 0) break;
 			for (int i = 0; i < 16 * 16; ++i) s->sea[i] = back;
 			for (int t = 0; t < 4; ++t) bg_tile(s, q, vram, wram, (uint16_t) (keys[best] >> (48 - 16 * t)), (t & 1) * 8, (t >> 1) * 8, 1, false);
 			long r = 0, g = 0, bl = 0;
 			for (int i = 0; i < 16 * 16; ++i) r += s->sea[i] & 0xFF, g += (s->sea[i] >> 8) & 0xFF, bl += (s->sea[i] >> 16) & 0xFF;
-			if (bl > r && bl > g) {
+			if (bl > r) {
 				s->haveSea = true;
 				break;
 			}
 			for (int i = 0; i < 32 * 32; ++i)
 				if (keys[i] == keys[best]) count[i] = 0;
 		}
+		if (!s->haveSea) s->seaWait = 60; /* (a million compares: not every frame) */
 	}
 	s->art = true;
 	return true;

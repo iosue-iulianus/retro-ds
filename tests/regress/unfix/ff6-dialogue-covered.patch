@@ -1,0 +1,14 @@
+diff --git a/src/ff6.c b/src/ff6.c
+index a3f3c9d..176ea93 100644
+--- a/src/ff6.c
++++ b/src/ff6.c
+@@ -1592,8 +1592,7 @@ void ff6_play_look(Ff6Play* p, const Ff6Rom* rom, const uint32_t* fb, int w, int
+ }
+ 
+ bool ff6_play_cover(const Ff6Play* p) {
+-	if (!p->valid || p->view.dialogue) return false;
+-	return p->look.covered || !ff6_play_drawn(p);
++	return p->valid;
+ }
+ 
+ bool ff6_play_drawn(const Ff6Play* p) {

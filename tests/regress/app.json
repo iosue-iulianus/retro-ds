@@ -1,0 +1,210 @@
+{
+ "game": "smw",
+ "cases": [
+  {
+   "id": "app-bug-hotkey-local",
+   "rules": [],
+   "app": "local",
+   "expect": "A local build (make LOCAL=1, scripts/build-local.sh's APK): HOME + SELECT on the overworld saves a bug report with no note; the game plays on, no menu opens when HOME is let go, and 'Bug report saved in bug-reports.' shows over it.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "60 HOME",
+    "+4 HOME+SELECT",
+    "+6 -",
+    "+40 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the hotkey seen",
+     "match": "hotkey: bug report \\(local build\\)"
+    },
+    {
+     "type": "log",
+     "what": "the report saved",
+     "match": "^bug report: \\S+ saved"
+    }
+   ]
+  },
+  {
+   "id": "app-bug-hotkey-not-ci",
+   "rules": [],
+   "expect": "The usual build (CI's, make without LOCAL): HOME + SELECT makes no bug report (HOME let go opens the menu, as before).",
+   "golden": [],
+   "state": "harness-file1-overworld",
+   "script": [
+    "60 HOME",
+    "+4 HOME+SELECT",
+    "+6 -",
+    "+40 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no hotkey",
+     "match": "hotkey: bug report"
+    },
+    {
+     "type": "no_log",
+     "what": "no report",
+     "match": "^bug report:"
+    }
+   ]
+  },
+  {
+   "id": "app-bug-report-pause-menu",
+   "rules": [],
+   "expect": "The pause menu's System page ends with Submit a bug report. Chosen (after Mario has walked right for half a second): the note keyboard opens; Q, q typed with the D-pad and Done: back on the System page, 'Bug report saved in bug-reports' under the rows. The report holds the game now and ten seconds back (here: from the state's start), the keys, the info with the note, and the replay file; played back (tools/replay.py) it ends on the same picture of the game, at the moment the menu opened: nothing pressed in the menu is in it.",
+   "state": "harness-file1-overworld",
+   "golden": [],
+   "script": [
+    "60 RIGHT",
+    "+30 -",
+    "+10 HOME",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+6 UP",
+    "+4 -",
+    "+6 UP",
+    "+4 -",
+    "+10 SHOT:row",
+    "+2 A",
+    "+4 -",
+    "+20 SHOT:note",
+    "+2 A",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+10 SHOT:typed",
+    "+2 A",
+    "+4 -",
+    "+30 SHOT:saved"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the row chosen",
+     "match": "^menu: Submit a bug report chosen: the note next"
+    },
+    {
+     "type": "log",
+     "what": "the report saved, with the note",
+     "match": "^bug report: \\S+ saved \\(\\d+ frames back, with a note\\)"
+    },
+    {
+     "type": "report",
+     "what": "the report's files, its note, and its replay",
+     "files": [
+      ".state",
+      "-rewound.state",
+      "-keys.txt",
+      "-info.txt",
+      "-replay.txt"
+     ],
+     "info": "== Note from the player\\nQq\\n",
+     "replay": true
+    }
+   ]
+  },
+  {
+   "id": "app-bug-report-game-list",
+   "rules": [],
+   "expect": "The game list's Settings > System has Submit a bug report above Reset settings and Delete per-game settings. Chosen: the row's text asks for what went wrong; 'the list scrolls slowly' typed and Enter: 'Bug report saved in bug-reports' in its place. The report is the app's: the info (made from the game list, the note, the device, every setting, the log's end) and the picture of both screens; no state, no keys.",
+   "state": "list",
+   "golden": [],
+   "script": [
+    "60 START",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+10 SHOT:row",
+    "+2 A",
+    "+4 -",
+    "+10 SHOT:typing",
+    "+2 TEXT:the_list_scrolls_slowly",
+    "+10 SHOT:saved"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the report saved",
+     "match": "^bug report: \\S+RetroDS-\\S+\\.zip saved \\(the app, no game running, with the screens' picture, with a note\\)"
+    },
+    {
+     "type": "report",
+     "what": "the report's files and its note",
+     "files": [
+      "-info.txt",
+      "-screens.png"
+     ],
+     "info": "Made from the game list.*== Note from the player\\nthe list scrolls slowly\\n.*== Settings\\n.*scale = "
+    }
+   ]
+  },
+  {
+   "id": "app-update-test-build",
+   "rules": [],
+   "check": "updver",
+   "expect": "The updater, asked by a test build (VERSION 1.2.0-ff6) at its game list: the latest release 1.2.0 isn't newer (the build was made from it and holds more), 1.2.1 is. tools/update_mock.py stands in for GitHub."
+  },
+  {
+   "id": "app-gap-automatic",
+   "rules": [],
+   "state": "harness-file1-overworld",
+   "settings": {
+    "screen_gap_mm": -1
+   },
+   "script": [
+    "60 HOME",
+    "+4 -",
+    "+16 R",
+    "+4 -",
+    "+16 R",
+    "+4 -",
+    "+26 SHOT:screens"
+   ],
+   "golden_mask": [
+    [0, 0, 160, 90]
+   ],
+   "expect": "The pause menu's Screens page with Gap between screens on Automatic, at the Duo's sizes: its value reads \"Automatic (Duo: 25 mm)\", the device's own gap that Automatic stands for (a Thor's reads \"Automatic (Thor: 20 mm)\"). The pause bar's time of day, top left, is left out of the comparison.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the device and its gap are told by its screens' sizes",
+     "match": "screens: known device, Retroid Pocket Duo \\(the gap between its screens: 25 mm\\)"
+    }
+   ]
+  }
+ ]
+}

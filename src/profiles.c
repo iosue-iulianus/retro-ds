@@ -103,6 +103,18 @@ static const MapProfile profiles[] = {
 		           * sprites beside it left out) */
 		          .dropPokeAddr = 0x7E001C, .dropPokeVal = 0x10, .dropRects = { { 48, 62, 96, 78 }, { 64, 38, 80, 166 } } },
 	},
+	/* Final Fantasy VI, as Final Fantasy III in the USA
+	 * (docs/games/final-fantasy-vi.md): its battle windows and main menu
+	 * moved to the second screen by src/game_ff6.c, the logo elsewhere */
+	{
+		.codes = { "A27F1C7A", "C0FA0464" }, /* USA 1.0, 1.1 (Rev 1: its battle code moved, not what RetroDS reads) */
+		.title = "Final Fantasy III",
+		.logoOnly = true,
+		.gameFirst = true, /* FF6-6: the game above, its windows below */
+		/* FF6-1: the US splash's lettering (power-on to frame 500), its
+		 * navy round it trimmed */
+		.logo = { .wait = 500, .minX = 24, .minY = 60, .maxX = 237, .maxY = 130, .rev = 1, .trimBlack = true, .trimRgb = 0x181821 },
+	},
 	/* Super Mario World (docs/games/super-mario-world.md): the collection
 	 * page drawn by RetroDS (src/smw.c, game_smw.c) on the overworld; the
 	 * logo elsewhere (SMW-13): SUPER MARIO WORLD from the title screen

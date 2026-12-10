@@ -71,6 +71,16 @@ void alt_tick(void);
 void alt_step(void);
 void alt_sword_load(void);
 void alt_state_block(Blob* b);
+/* The second screen's own view (which page is up, the zoom, where the
+ * player dragged it to), small: into every state's block, but taken from
+ * one only when a bug report's replay starts from it (replay_start,
+ * tools/replay.py): a replay has to begin on the page the player was on. */
+void native_view_block(Blob* b);
+void native_view_restore(const uint8_t* d, uint32_t n);
+void alt_view_block(Blob* b);
+void alt_view_restore(const uint8_t* d, uint32_t n);
+void sot_view_block(Blob* b);
+void sot_view_restore(const uint8_t* d, uint32_t n);
 void alt_state_restore(const uint8_t* d, uint32_t n);
 void draw_alt(int s);
 void draw_alt_title(int s);
@@ -92,6 +102,7 @@ bool sot_frozen(void);       /* SOTN-6: the game stopped for the menu page */
 bool sot_cover_game(void);   /* SOTN-6: the game screen shows the logo */
 int sot_touch(const Pointer* p); /* SOTN-5: tap and pinch zoom, drag */
 void draw_logo_in(int s, SDL_Rect area); /* the game's logo filling area (game.c) */
+void draw_logo_over(int s); /* the game's logo in its place and at its usual strength, no black behind it (game.c) */
 
 /* ---- Super Mario World (game_smw.c; src/smw.c, SMW-1 to 7) */
 extern Smw* mw;
@@ -128,5 +139,19 @@ uint32_t yi_keys(uint32_t keys);     /* YI-15: START's A for the game */
 void yi_draw_map_cover(int s, SDL_Rect img);
 void yi_state_block(Blob* b);
 void yi_state_restore(const uint8_t* d, uint32_t n);
+
+/* ---- Final Fantasy VI (game_ff6.c; src/ff6.c, FF6-2 to 5) */
+extern bool f6;       /* the game is Final Fantasy VI */
+void ff6_open(const char* rom, const char* code);
+void ff6_free(void);
+void ff6_textures(void);
+void ff6_tick(void);
+bool ff6_screen_shown(void); /* the battle windows or the main menu (else the logo) */
+bool ff6_cover_game(void);   /* FF6-4: the game screen shows the logo */
+void ff6_dim_logo(int s);    /* FF6-4: that logo as bright as the game's menu (its fades) */
+void ff6_draw_game_cover(int s, SDL_Rect img); /* FF6-2: the battle windows covered */
+void draw_ff6(int s);
+int ff6_touch(const Pointer* p);   /* FF6-3 */
+uint32_t ff6_keys(uint32_t keys);  /* FF6-3: the presses a tap makes */
 
 #endif
