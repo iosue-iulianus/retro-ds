@@ -262,7 +262,9 @@ not handoff files or checklists kept by hand.
 2. **One issue, one session, one branch and worktree:**
    `scripts/issue-start.sh N [slug]` makes `<slug>-issue-N` from the
    latest `origin/retrods` (not tracking it) and its worktree
-   `../retrods-<slug>-issue-N` with `deps` linked (names:
+   `../retrods-<slug>-issue-N` with `deps` and the cores
+   (`build/host/*_libretro.so`, as `setup-host.sh` links them) linked
+   (names:
    `scripts/issue-names.sh`); run again, it prints the worktree. Never
    work in a worktree another session is using.
 3. **What was learned** goes in `../findings.md` (beside the repository,
