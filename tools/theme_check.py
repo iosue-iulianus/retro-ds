@@ -621,7 +621,8 @@ def main(argv=None):
     ap.add_argument("--pages", default="*", help="page names or globs, ',' between")
     ap.add_argument("--combos", default="*", help="combinations (dark-red ...) or globs, ',' between")
     ap.add_argument("--out", default=os.path.join(REPO, "build", "themes"))
-    ap.add_argument("-j", type=int, default=max(1, (os.cpu_count() or 2) // 2))
+    ap.add_argument("-j", "--jobs", dest="j", type=int, default=max(1, (os.cpu_count() or 2) - 1),
+                    help="runs side by side (default: the cores less one; #94: 575 s at 6, 378 s at 11 on 12, host)")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--json")
     ap.add_argument("--write-known", metavar="ISSUE", help="record every finding of this run in tests/theme-known.json under ISSUE (#N)")

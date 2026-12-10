@@ -29,7 +29,7 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 ## Running
 
 ```sh
-scripts/check-games.sh              # everything: about 5 minutes (host)
+scripts/check-games.sh              # everything: about 7 minutes (host, 6 cores; 38 one at a time)
 scripts/check-games.sh --fast       # without the slow cases (the soaks): about 1 minute
 scripts/check-games.sh --changed    # only the games this branch touches
 scripts/check-games.sh sm 'yi-*'    # games' tags, case ids or globs
