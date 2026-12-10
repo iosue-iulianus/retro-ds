@@ -161,7 +161,7 @@ void ui_load_script(const char* path) {
 		s->tick = t;
 		s->btns = 0;
 		s->action[0] = 0;
-		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strcmp(what, "HASH") || !strcmp(what, "SYSTEM_TEXT") || !strcmp(what, "RA_NOTE") || !strcmp(what, "REPORT") || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
+		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strcmp(what, "HASH") || !strcmp(what, "SYSTEM_TEXT") || !strcmp(what, "RA_NOTE") || !strncmp(what, "THEME:", 6) || !strcmp(what, "REPORT") || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
 		    !strncmp(what, "JOY", 3)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
@@ -314,6 +314,14 @@ static void run_script(void) {
 		++scriptPos;
 		if (!strcmp(s->action, "SYSTEM_TEXT")) {
 			scriptSystemText = true; /* (from here a note is typed in the system's own text box, as without a script: a Duo run types into it with adb) */
+		} else if (!strncmp(s->action, "THEME:", 6)) {
+			/* THEME:light-teal: Light/dark mode and Color for what's drawn
+			 * from here, as Settings puts them to use, not kept (the theme
+			 * check, tools/theme_check.py: one start for all 14) */
+			char t[16] = "", acc[16] = "";
+			sscanf(s->action + 6, "%15[^-]-%15s", t, acc);
+			ui_accent(acc);
+			ui_theme(!strcmp(t, "light"));
 		} else if (!strcmp(s->action, "RA_NOTE")) {
 			scriptRaNote = true; /* (a RetroAchievements notice, to see where it's drawn: the play loop raises it) */
 		} else if (!strcmp(s->action, "REPORT")) {
