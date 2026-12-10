@@ -3796,6 +3796,45 @@ static void draw_menu(void) {
 		if (nScreens > 1) draw_paused_label(ui_other_screen());
 		return;
 	}
+	if (achOpen && ra_browser_look()) {
+		/* (issue #84's mockups: Back, then the filters between L1 and R1, or the title) */
+		MenuGeom mg = menu_geom(scr);
+		cap = mg.cap;
+		rad = mg.rad;
+		SDL_Rect b = { mg.margin, mg.tabY, mg.w / 5, mg.h };
+		ui_key(scr, b, rad, KEY_PLAIN);
+		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, tr("Back"), C_TEXT);
+		char labels[3][48];
+		int cur = ra_browser_tabs(labels);
+		if (ra_browser_look() == 3 || cur < 0) {
+			SDL_Rect t = { b.x + b.w + mg.gap, b.y, mg.margin + mg.w - (b.x + b.w + mg.gap), b.h };
+			ui_key(scr, t, rad, KEY_LIT);
+			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, tr("Achievements"), ui_ink_on(ui_key_mid(KEY_LIT)));
+		} else {
+			int gw = mg.prompt, gh = gw * 16 / 25;
+			int x0 = b.x + b.w + mg.gap, x1 = mg.margin + mg.w;
+			SDL_Rect g0 = { x0, b.y + (b.h - gh) / 2, gw, gh }, g1 = { x1 - gw, b.y + (b.h - gh) / 2, gw, gh };
+			if (shoulderTex[0][0] || shoulderTex[0][1]) {
+				ui_image(scr, shoulderTex[0], shoulderW, shoulderH, "stretch", &g0);
+				ui_image(scr, shoulderTex[1], shoulderW, shoulderH, "stretch", &g1);
+			}
+			int tx = x0 + gw + mg.gap, avail = x1 - gw - mg.gap - tx - mg.gap * 2;
+			for (int t = 0; t < 3; ++t) {
+				SDL_Rect k = { tx + t * (avail / 3 + mg.gap), b.y, avail / 3, b.h };
+				ui_key(scr, k, rad, t == cur ? KEY_LIT : KEY_PLAIN);
+				int c2 = SDL_min(cap * 4 / 5, cap);
+				while (c2 > 4 && ui_font_width(TF_BOLD, c2, labels[t]) > k.w - mg.pad) --c2;
+				ui_font_text(scr, TF_BOLD, k.x + k.w / 2, k.y + k.h / 2, c2, labels[t], t == cur ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT, 0);
+			}
+		}
+		SDL_Rect area = { mg.margin, mg.top, mg.w, screens[scr].rect.h - mg.top - mg.margin };
+		ra_browser_draw(scr, area);
+		if (nScreens > 1) {
+			int o = ui_other_screen();
+			if (!ra_browser_draw_other(o)) draw_paused_label(o);
+		}
+		return;
+	}
 	if (achOpen) {
 		cap = menu_geom(scr).cap;
 		rad = menu_geom(scr).rad;
@@ -5615,7 +5654,9 @@ static void map_reshow(void) {
  * Final Fantasy VI the game's (its second screen is the page being touched,
  * FF6-6) */
 static int ra_screen(void) {
-	return nScreens > 1 ? (f6 ? game_screen() : 1 - game_screen()) : 0;
+	static int onGame = -1; /* (RETRODS_RA_SCREEN=game: on the game's screen as for FF6, for issue #84's mockups) */
+	if (onGame < 0) onGame = getenv("RETRODS_RA_SCREEN") && !strcmp(getenv("RETRODS_RA_SCREEN"), "game");
+	return nScreens > 1 ? (f6 || onGame ? game_screen() : 1 - game_screen()) : 0;
 }
 
 /* A touch on the second screen (SM-7): a drag scrolls the map, a tap on
@@ -7210,9 +7251,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_read_buttons();
 		bug_turn(menuOpen);
 		if (ui_script_report()) bugQuick = true; /* (a test script's REPORT line) */
-		if (ui_script_ra_note()) {
+		const char* raNoteKind = ui_script_ra_note();
+		if (raNoteKind) {
 			/* (a test script's RA_NOTE line: a notice as RetroAchievements' own, and where it goes) */
-			ra_test_note();
+			ra_test_note(raNoteKind);
 			fprintf(stderr, "script: RA_NOTE: on screen %d (the game's screen is %d)\n", ra_screen(), game_screen());
 		}
 		ui_set_pinch(((alt && altPage == 1 && altShown) || (sot && sot_map_shown())) && !menuOpen && nScreens == 2);
