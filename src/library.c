@@ -2492,7 +2492,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
 #endif
 	                                                          "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance", NULL } },
-	{ N_("Integrations"), N_("Cocoon"), GAME_ICON_INTEGRATIONS, { "@cocoon" } },
+	{ N_("Integrations"), N_("Cocoon, ES-DE"), GAME_ICON_INTEGRATIONS, { NULL } }, /* (its own layout: integrations[]) */
 };
 static int setPage = SP_HOME; /* SP_HOME, a category, or SP_SYSTEM (the older panel) */
 static int setSel;
@@ -2587,14 +2587,23 @@ static void preview_again(int scr) {
 	if (previewCfg) draw_preview(previewCfg, scr, previewSel);
 }
 
-/* Integrations > Add RetroDS to Cocoon: the two files written, what came of it */
+/* ---- Settings > Integrations (issue #53): other apps RetroDS works with.
+ * A list on the left (each with how it stands), the chosen one on the right:
+ * what it does, its rows (settings or actions), how to use it. One entry
+ * per app in integrations[]: SteamGridDB and RetroAchievements to come. */
+static char integMsg[300]; /* what the last action did */
+static bool integOk;
 static char cocoonFolder[600] = "RetroDS/cocoon";
-static char cocoonMsg[300];
-static bool cocoonOk;
+static char esdeMsgBuf[300];
 
 static void cocoon_action(const Config* cfg) {
-	cocoonOk = cocoon_export(cfg->dataDir, cocoonFolder, sizeof(cocoonFolder), cocoonMsg, sizeof(cocoonMsg));
-	if (cocoonOk) snprintf(cocoonMsg, sizeof(cocoonMsg), "%s", tr("Saved snes.yaml and psx.yaml."));
+	integOk = cocoon_export(cfg->dataDir, cocoonFolder, sizeof(cocoonFolder), integMsg, sizeof(integMsg));
+	if (integOk) snprintf(integMsg, sizeof(integMsg), "%s", tr("Saved snes.yaml and psx.yaml."));
+}
+
+static void esde_action(void) {
+	integOk = esde_integration_set(!esde_integration_on(), esdeMsgBuf, sizeof(esdeMsgBuf));
+	snprintf(integMsg, sizeof(integMsg), "%s", esdeMsgBuf);
 }
 
 static void page_action(Config* cfg, const char* id) {
@@ -2602,49 +2611,87 @@ static void page_action(Config* cfg, const char* id) {
 	else if (!strcmp(id, "@hotkeys")) hotkeys_run(cfg, preview_again);
 	else if (!strcmp(id, "@sgdb_key")) sgdb_key_action();
 	else if (!strcmp(id, "@cocoon")) cocoon_action(cfg);
+	else if (!strcmp(id, "@esde") && esde_present()) esde_action();
 }
 
 /* a row that opens a screen or does something: its name */
 static const char* action_label(const char* id) {
 	if (!strcmp(id, "@map")) return N_("Map buttons");
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
-	if (!strcmp(id, "@cocoon")) return N_("Add RetroDS to Cocoon");
+	if (!strcmp(id, "@cocoon")) return N_("Save the player files");
+	if (!strcmp(id, "@esde")) return N_("RetroDS in ES-DE");
 	return id;
 }
-
-/* Integrations, Cocoon chosen: how to use the files, in the room under the
- * rows (the note beside Back is too small for it) */
-static void draw_cocoon_steps(int scr, SDL_Rect area) {
-	/* (the folder on a line of its own, set smaller if it's long: a path
-	 * has no spaces to wrap at) */
-	const char* steps[] = {
-		N_("Saves RetroDS as a player for Cocoon, in this folder:"),
-		NULL, /* the folder */
-		N_("Then, in Cocoon:"),
-		N_("1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml."),
-		N_("2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."),
-		N_("3. For one game: edit the game, then Player: RetroDS."),
-	};
-	int n = (int) (sizeof(steps) / sizeof(steps[0]));
-	int px = (int) ui_px(scr), gap = px * 3;
-	int cap = px * 5;
-	for (;; cap = cap * 9 / 10) {
-		int h = 0;
-		for (int i = 0; i < n; ++i) h += (steps[i] ? ui_font_wrap_height(TF_BODY, area.w, cap, steps[i]) : cap * 2 + gap) + (i > 2 ? gap : 0);
-		if (h <= area.h || cap * 100 < px * 5 * 55) break;
-	}
-	int y = area.y;
-	for (int i = 0; i < n; ++i) {
-		if (i > 2) y += gap;
-		if (!steps[i]) {
-			ui_font_text(scr, TF_BOLD, area.x, y + cap, fit_cap(TF_BOLD, cap, area.w, cocoonFolder), cocoonFolder, C_TEXT, -1);
-			y += cap * 2 + gap;
-			continue;
-		}
-		y = ui_font_wrap(scr, TF_BODY, area.x, y, area.w, cap, steps[i], i < 3 ? C_DIM : C_TEXT);
-	}
+/* its value, if it shows one */
+static const char* action_value(const char* id) {
+	if (!strcmp(id, "@esde")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
+	return NULL;
+}
+/* why it can't be used now (greyed out), or NULL */
+static const char* action_off(const char* id) {
+	if (!strcmp(id, "@esde") && !esde_present()) return N_("ES-DE isn't installed");
+	return NULL;
 }
 
+typedef struct {
+	const char* name;
+	const char* about;            /* a line under its name */
+	const char* keys[8];          /* its rows: settings, or actions (@...) */
+	const char* const* steps;     /* how to use it: lines; "@folder" is Cocoon's folder; a line starting with a digit is a step */
+	int nSteps;
+} Integration;
+
+static const char* const cocoonSteps[] = {
+	N_("Saves RetroDS as a player for Cocoon, in this folder:"),
+	"@folder",
+	N_("Then, in Cocoon:"),
+	N_("1. Settings > Library & Data > Custom players: import a platform file, snes.yaml, then psx.yaml."),
+	N_("2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."),
+	N_("3. For one game: edit the game, then Player: RetroDS."),
+};
+static const char* const esdeSteps[] = {
+	N_("Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."),
+	N_("Then, in ES-DE:"),
+	N_("1. Quit ES-DE and open it again."),
+	N_("2. For one game: edit the game's metadata, then Alternative emulator."),
+};
+#define NSTEPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
+static const Integration integrations[] = {
+	{ "Cocoon", N_("Start your games in RetroDS from Cocoon."), { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
+	{ "ES-DE", N_("Start your games in RetroDS from ES-DE."), { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
+};
+#define N_INTEG ((int) (sizeof(integrations) / sizeof(integrations[0])))
+static int integSel;   /* the integration chosen (N_INTEG: Back) */
+static int integFocus; /* 0 the list, 1 the chosen one's rows */
+static int integRow;
+
+/* how one stands, for the list */
+static const char* integ_status(const Config* cfg, int i) {
+	if (!strcmp(integrations[i].name, "Cocoon")) {
+		char path[1100];
+		struct stat st;
+		snprintf(path, sizeof(path), "%s/cocoon/psx.yaml", cfg->dataDir);
+		return stat(path, &st) == 0 ? N_("Player files saved") : N_("Not set up");
+	}
+	if (!strcmp(integrations[i].name, "ES-DE")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
+	return NULL;
+}
+
+static int integ_rows(int i, const Setting** out, const char** ids) {
+	int n = 0;
+	for (int k = 0; k < 8 && integrations[i].keys[k]; ++k) {
+		const char* key = integrations[i].keys[k];
+		const Setting* st = key[0] == '@' ? NULL : config_setting(key);
+		if (key[0] != '@' && !st) continue;
+		ids[n] = key;
+		out[n++] = st;
+	}
+	return n;
+}
+
+static void integ_open(void) {
+	integSel = 0, integFocus = 0, integRow = 0, integMsg[0] = 0;
+}
 /* the panel, as the older Settings has it */
 static SDL_Rect set_panel(int scr) {
 	SDL_Rect r = screens[scr].rect;
@@ -2730,6 +2777,204 @@ static void draw_set_home(int scr, int sel) {
 	}
 }
 
+/* Integrations' layout: the list (a third of the panel) with Back under it,
+ * the chosen one on a card to its right */
+static SDL_Rect integ_list(int scr) {
+	int px = (int) ui_px(scr);
+	SDL_Rect p = set_panel(scr);
+	int top = p.y + px * 22;
+	return (SDL_Rect) { p.x + px * 6, top, (p.w - px * 12) * 33 / 100, p.y + p.h - px * 6 - top };
+}
+static SDL_Rect integ_item(int scr, int i) {
+	int px = (int) ui_px(scr);
+	SDL_Rect l = integ_list(scr);
+	return (SDL_Rect) { l.x, l.y + i * (px * 22 + px * 2), l.w, px * 22 };
+}
+static SDL_Rect integ_back(int scr) {
+	int px = (int) ui_px(scr);
+	SDL_Rect l = integ_list(scr);
+	return (SDL_Rect) { l.x, l.y + l.h - px * 14, l.w, px * 14 };
+}
+static SDL_Rect integ_card(int scr) {
+	int px = (int) ui_px(scr);
+	SDL_Rect p = set_panel(scr), l = integ_list(scr);
+	int x = l.x + l.w + px * 4;
+	return (SDL_Rect) { x, l.y, p.x + p.w - px * 6 - x, l.h };
+}
+/* where the chosen one's rows start: under its name and line */
+static int integ_rows_top(int scr, int i) {
+	int px = (int) ui_px(scr);
+	SDL_Rect c = integ_card(scr);
+	int w = c.w - px * 6;
+	return c.y + px * 14 + ui_font_wrap_height(TF_BODY, w, px * 4, integrations[i].about) + px * 5;
+}
+static SDL_Rect integ_row(int scr, int i, int k) {
+	int px = (int) ui_px(scr);
+	SDL_Rect c = integ_card(scr);
+	return (SDL_Rect) { c.x, integ_rows_top(scr, i) + k * (px * 16 + px * 2), c.w, px * 16 };
+}
+
+static void draw_set_row(const Config* cfg, int scr, SDL_Rect r, const Setting* st, const char* id, bool sel);
+
+/* how to use it, filling area (set smaller until it fits) */
+static void draw_integ_steps(int scr, SDL_Rect area, const Integration* in) {
+	int px = (int) ui_px(scr), gap = px * 3;
+	int cap = px * 5;
+	for (;; cap = cap * 9 / 10) {
+		int h = 0;
+		for (int i = 0; i < in->nSteps; ++i) {
+			const char* t = in->steps[i];
+			h += (!strcmp(t, "@folder") ? cap * 2 : ui_font_wrap_height(TF_BODY, area.w, cap, t)) + (i && strcmp(t, "@folder") ? gap : 0);
+		}
+		if (h <= area.h || cap * 100 < px * 5 * 55) break;
+	}
+	int y = area.y;
+	for (int i = 0; i < in->nSteps; ++i) {
+		const char* t = in->steps[i];
+		bool step = t[0] >= '1' && t[0] <= '9';
+		if (i && strcmp(t, "@folder")) y += gap;
+		if (!strcmp(t, "@folder")) {
+			/* (on a line of its own, set smaller if it's long: a path has no spaces to wrap at) */
+			ui_font_text(scr, TF_BOLD, area.x, y + cap, fit_cap(TF_BOLD, cap, area.w, cocoonFolder), cocoonFolder, C_TEXT, -1);
+			y += cap * 2;
+			continue;
+		}
+		y = ui_font_wrap(scr, TF_BODY, area.x, y, area.w, cap, t, step ? C_TEXT : C_DIM);
+	}
+}
+
+static void draw_integrations(const Config* cfg, int scr) {
+	int px = (int) ui_px(scr);
+	SDL_Rect p = set_panel(scr);
+	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
+	ui_panel(scr, p, px * 4);
+	draw_set_heading(scr, p, setPages[SP_INTEGRATIONS].name, setPages[SP_INTEGRATIONS].icon);
+	/* the list: names, how each stands; the chosen one a key (lit while its rows have the focus) */
+	for (int i = 0; i < N_INTEG; ++i) {
+		SDL_Rect r = integ_item(scr, i);
+		bool chosen = i == integSel;
+		if (chosen) ui_key(scr, r, px * 3, integFocus == 0 ? KEY_SEL : KEY_LIT);
+		else if (i + 1 < N_INTEG && i + 1 != integSel) ui_group_line(scr, r.x + px * 4, r.y + r.h + px, r.w - px * 8);
+		int room = r.w - px * 10;
+		const char* status = integ_status(cfg, i);
+		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2 - (status ? px * 4 : 0), fit_cap(TF_BOLD, px * 6, room, integrations[i].name), integrations[i].name, C_TEXT, -1);
+		if (status) ui_font_text(scr, TF_BODY, r.x + px * 5, r.y + r.h / 2 + px * 5, fit_cap(TF_BODY, px * 4, room, tr(status)), status, chosen ? C_TEXT : C_DIM, -1);
+	}
+	SDL_Rect b = integ_back(scr);
+	ui_key(scr, b, px * 3, integSel == N_INTEG && integFocus == 0 ? KEY_SEL : KEY_PLAIN);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, "Back", C_TEXT);
+	/* the chosen one (Back chosen: the last one shown) */
+	int i = SDL_min(integSel, N_INTEG - 1);
+	const Integration* in = &integrations[i];
+	SDL_Rect c = integ_card(scr);
+	ui_group_vline(scr, c.x - px * 2, c.y, c.h); /* (no card: a line between the panes) */
+	int tx = c.x + px * 4, tw = c.w - px * 6;
+	ui_font_text(scr, TF_BOLD, tx, c.y + px * 5, fit_cap(TF_BOLD, px * 7, tw, in->name), in->name, C_TEXT, -1);
+	ui_font_wrap(scr, TF_BODY, tx, c.y + px * 11, tw, px * 4, in->about, C_DIM);
+	const Setting* rows[8];
+	const char* ids[8];
+	int n = integ_rows(i, rows, ids);
+	for (int k = 0; k < n; ++k) {
+		SDL_Rect r = integ_row(scr, i, k);
+		bool sel = integFocus == 1 && k == integRow;
+		if (sel) ui_key(scr, r, px * 3, KEY_SEL);
+		draw_set_row(cfg, scr, r, rows[k], ids[k], sel);
+	}
+	/* how to use it, then what the last action did */
+	SDL_Rect last = n ? integ_row(scr, i, n - 1) : (SDL_Rect) { c.x, integ_rows_top(scr, i), 0, 0 };
+	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, tw, px * 4, integMsg) + px * 4 : 0;
+	SDL_Rect area = { tx, last.y + last.h + px * 7, tw, 0 };
+	area.h = c.y + c.h - px * 5 - msgH - area.y;
+	draw_integ_steps(scr, area, in);
+	if (integMsg[0]) ui_font_wrap(scr, TF_BODY, tx, c.y + c.h - px * 4 - msgH + px * 3, tw, px * 4, integMsg, integOk ? C_GOLD : C_DIM);
+}
+
+static void setting_changed(Config* cfg, const Setting* st);
+
+/* one frame of input for Integrations; false when Settings should close */
+static bool integrations_input(Config* cfg, int ls) {
+	const Setting* rows[8];
+	const char* ids[8];
+	int cur = SDL_min(integSel, N_INTEG - 1);
+	int n = integ_rows(cur, rows, ids);
+	bool back = btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME);
+	int was = integSel;
+	if (integFocus == 0) {
+		if (btn_pressed(B_DOWN)) integSel = (integSel + 1) % (N_INTEG + 1);
+		if (btn_pressed(B_UP)) integSel = (integSel + N_INTEG) % (N_INTEG + 1);
+		if (btn_pressed(B_A) || btn_pressed(B_START) || btn_pressed(B_RIGHT)) {
+			if (integSel == N_INTEG) {
+				if (!btn_pressed(B_RIGHT)) setSel = setPage, setPage = SP_HOME;
+			} else if (n > 0) {
+				integFocus = 1, integRow = 0;
+			}
+		}
+		if (back) setSel = setPage, setPage = SP_HOME;
+	} else {
+		if (btn_pressed(B_DOWN)) integRow = (integRow + 1) % n;
+		if (btn_pressed(B_UP)) integRow = (integRow + n - 1) % n;
+		const char* id = ids[integRow];
+		if (btn_pressed(B_A) || btn_pressed(B_START) || (btn_pressed(B_RIGHT) && rows[integRow])) {
+			if (!rows[integRow]) page_action(cfg, id);
+			else if (!set_row_off(cfg, id) && config_setting_step(cfg, rows[integRow], 1)) setting_changed(cfg, rows[integRow]);
+		} else if (btn_pressed(B_LEFT) && rows[integRow]) {
+			if (!set_row_off(cfg, id) && config_setting_step(cfg, rows[integRow], -1)) setting_changed(cfg, rows[integRow]);
+		} else if (btn_pressed(B_LEFT) || back) {
+			integFocus = 0;
+		}
+	}
+	Pointer pt;
+	while (ui_next_pointer(&pt)) {
+		if (pt.screen != ls || pt.kind != 1) continue;
+		SDL_Point q = { pt.x, pt.y };
+		SDL_Rect panel = set_panel(ls), b = integ_back(ls);
+		if (SDL_PointInRect(&q, &b) || !SDL_PointInRect(&q, &panel)) {
+			setSel = setPage, setPage = SP_HOME;
+			continue;
+		}
+		for (int i = 0; i < N_INTEG; ++i) {
+			SDL_Rect r = integ_item(ls, i);
+			if (SDL_PointInRect(&q, &r)) integSel = i, integFocus = 0;
+		}
+		for (int k = 0; k < n; ++k) {
+			SDL_Rect r = integ_row(ls, cur, k);
+			if (!SDL_PointInRect(&q, &r)) continue;
+			integFocus = 1, integRow = k;
+			if (!rows[k]) page_action(cfg, ids[k]);
+			else if (!set_row_off(cfg, ids[k]) && config_setting_step(cfg, rows[k], 1)) setting_changed(cfg, rows[k]);
+		}
+	}
+	if (integSel != was) integMsg[0] = 0;
+	return true;
+}
+
+/* one row of a page (its key, if selected, already drawn): a setting with
+ * its value, SteamGridDB's key, or an action (with its value, if it has one) */
+static void draw_set_row(const Config* cfg, int scr, SDL_Rect r, const Setting* st, const char* id, bool sel) {
+	int px = (int) ui_px(scr), ax = r.x + r.w - px * 6;
+	if (!st) {
+		const char* val = !strcmp(id, "@sgdb_key") ? (sgdb_key_from_config() ? N_("In retrods.cfg") : sgdb_has_key() ? N_("Set") : N_("Not set"))
+		                                            : action_value(id);
+		const char* label = !strcmp(id, "@sgdb_key") ? "SteamGridDB key" : action_label(id);
+		bool off = action_off(id) != NULL;
+		int vw = val ? ui_font_width(TF_BOLD, px * 5, tr(val)) + px * 8 : 0;
+		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, ax - vw - px * 4 - (r.x + px * 6), tr(label)), label, off ? C_OFF : C_TEXT, -1);
+		ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", sel ? C_TEXT : C_DIM, 1);
+		if (val) ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, px * 5, val, off ? C_OFF : ui_value_color(sel), 1);
+		return;
+	}
+	char val[48];
+	config_setting_text(cfg, st, val, sizeof(val));
+	bool off = set_row_off(cfg, id) != NULL;
+	/* (the value keeps at most 55% of the row, the label the rest: either is set smaller to fit) */
+	int vcap = fit_cap(TF_BOLD, px * 5, r.w * 55 / 100, val), vw = ui_font_width(TF_BOLD, vcap, val);
+	int lroom = (ax - px * 16 - vw) - (r.x + px * 6) - px * 8;
+	ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, lroom, st->label), st->label, off ? C_OFF : C_TEXT, -1);
+	ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", sel ? C_TEXT : C_DIM, 1);
+	ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, off ? C_OFF : ui_value_color(sel), 1);
+	ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, r.y + r.h / 2, px * 6, "‹", sel ? C_TEXT : C_DIM, 1);
+}
+
 static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
@@ -2754,31 +2999,7 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 			ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, px * 5, "Back", C_TEXT);
 			continue;
 		}
-		if (!rows[i] && !strcmp(ids[i], "@sgdb_key")) {
-			/* SteamGridDB's key: whether there's one (never the key itself) */
-			const char* val = sgdb_key_from_config() ? N_("In retrods.cfg") : sgdb_has_key() ? N_("Set") : N_("Not set");
-			int ax = r.x + r.w - px * 6;
-			ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, px * 5, "SteamGridDB key", C_TEXT, -1);
-			ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
-			ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, px * 5, val, ui_value_color(i == sel), 1);
-			continue;
-		}
-		if (!rows[i]) {
-			ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, px * 5, action_label(ids[i]), C_TEXT, -1);
-			ui_font_text(scr, TF_BOLD, r.x + r.w - px * 6, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
-			continue;
-		}
-		char val[48];
-		config_setting_text(cfg, rows[i], val, sizeof(val));
-		int ax = r.x + r.w - px * 6;
-		bool off = set_row_off(cfg, ids[i]) != NULL;
-		/* (the value keeps at most 55% of the row, the label the rest: either is set smaller to fit) */
-		int vcap = fit_cap(TF_BOLD, px * 5, r.w * 55 / 100, val), vw = ui_font_width(TF_BOLD, vcap, val);
-		int lroom = (ax - px * 16 - vw) - (r.x + px * 6) - px * 8;
-		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, lroom, rows[i]->label), rows[i]->label, off ? C_OFF : C_TEXT, -1);
-		ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", i == sel ? C_TEXT : C_DIM, 1);
-		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, vcap, val, off ? C_OFF : ui_value_color(i == sel), 1);
-		ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, r.y + r.h / 2, px * 6, "‹", i == sel ? C_TEXT : C_DIM, 1);
+		draw_set_row(cfg, scr, r, rows[i], ids[i], i == sel);
 	}
 	if (n > SET_VIS) {
 		/* more rows than fit: a bar down the panel's right edge */
@@ -2787,15 +3008,6 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 		ui_fill_round(scr, (SDL_Rect) { bx, a.y, bw, th }, (SDL_Color) { 60, 56, 84, 255 }, px);
 		int bh = SDL_max(bw * 3, th * SET_VIS / n), by = a.y + (th - bh) * setTop / SDL_max(1, n - SET_VIS);
 		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), px);
-	}
-	if (sel < n && !rows[sel] && !strcmp(ids[sel], "@cocoon")) {
-		/* the steps under the rows; beside Back, what the last press did */
-		SDL_Rect last = set_row(scr, nv, nv - 1), back = set_row(scr, nv, nv);
-		SDL_Rect area = { p.x + px * 8, last.y + last.h + px * 8, p.w - px * 16, 0 };
-		area.h = back.y - px * 6 - area.y;
-		draw_cocoon_steps(scr, area);
-		if (cocoonMsg[0]) set_notes(scr, p, back, cocoonMsg, cocoonOk ? C_GOLD : C_DIM, TF_BODY, NULL, C_DIM, TF_BODY);
-		return;
 	}
 	const char* note = sel >= n ? NULL : rows[sel] ? rows[sel]->note
 	                 : !strcmp(ids[sel], "@map") ? N_("Sets which of this device's buttons does what.")
@@ -2909,6 +3121,7 @@ static void system_action(Config* cfg, int row) {
 /* one frame of input for the pages; false when Settings should close */
 static bool settings_pages_input(Config* cfg, int ls) {
 	sgdb_key_poll();
+	if (setPage == SP_INTEGRATIONS) return integrations_input(cfg, ls);
 	const Setting* rows[20];
 	const char* ids[20];
 	int n = setPage >= 0 && setPage < SP_SYSTEM ? page_settings(setPage, rows, ids) : 0;
@@ -2931,6 +3144,7 @@ static bool settings_pages_input(Config* cfg, int ls) {
 			setSel = 0;
 			setTop = 0;
 			if (setPage == SP_SYSTEM) settings_rows(cfg), confirmRow = -1;
+			if (setPage == SP_INTEGRATIONS) integ_open();
 		}
 		if (back) return false;
 	} else {
@@ -2974,6 +3188,7 @@ static bool settings_pages_input(Config* cfg, int ls) {
 				setSel = 0;
 				setTop = 0;
 				if (setPage == SP_SYSTEM) settings_rows(cfg), confirmRow = -1;
+			if (setPage == SP_INTEGRATIONS) integ_open();
 			}
 			continue;
 		}
@@ -4055,6 +4270,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
 			if (settingsOpen && setPage == SP_HOME) draw_set_home(ls, setSel);
+			else if (settingsOpen && setPage == SP_INTEGRATIONS) draw_integrations(cfg, ls);
 			else if (settingsOpen && setPage < SP_SYSTEM) draw_set_page(cfg, ls, setPage, setSel);
 			else if (settingsOpen) draw_settings(cfg, ls, settingsSel); /* System, just opened: its panel from the first frame */
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
@@ -4144,7 +4360,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				if (dockSel == DOCK_THEME) toggle_theme(cfg);
 				else if (dockSel == DOCK_VIEW) toggle_view(cfg), scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
 				else if (dockSel == DOCK_HELP) supportedOpen = true, supportedSel = 1, helpTab = 0;
-				else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0, cocoonMsg[0] = 0;
+				else settingsOpen = true, setPage = SP_HOME, setSel = 0, settingsSel = 0, settingsMsg[0] = 0, integMsg[0] = 0;
 				continue;
 			}
 		}
@@ -4157,7 +4373,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			setPage = SP_HOME, setSel = 0;
 			settingsSel = 0;
 			settingsMsg[0] = 0;
-			cocoonMsg[0] = 0;
+			integMsg[0] = 0;
 			continue;
 		}
 		if (btn_pressed(B_Y) && cfg->sgdbOn) {

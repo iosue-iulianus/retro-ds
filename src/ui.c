@@ -3415,6 +3415,11 @@ void ui_group_line(int screen, int x, int y, int w) {
 	        themeLight ? (SDL_Color) { 40, 44, 60, 30 } : (SDL_Color) { 255, 255, 255, 22 });
 }
 
+void ui_group_vline(int screen, int x, int y, int h) {
+	ui_fill(screen, (SDL_Rect) { x, y, SDL_max(1, (int) (ui_px(screen) / 3)), h },
+	        themeLight ? (SDL_Color) { 40, 44, 60, 30 } : (SDL_Color) { 255, 255, 255, 22 });
+}
+
 void ui_key(int screen, SDL_Rect r, int radius, int state) {
 	if (r.w <= 0 || r.h <= 0) return;
 	inKey = true;
