@@ -622,6 +622,12 @@ There is no release workflow: a release is made by hand.
   (no rim). Three of the menus' icons are pictures (`assets/icons/`, the owner's,
   embedded by `tools/embed_icons.py`, drawn in any colour by `ui_icon`);
   the rest are drawn from rectangles (`draw_tab_icon`).
+- Settings > Integrations (#53): `library.c`'s `integrations[]`, one entry
+  per app (a list on the left, the chosen one's rows and steps on the
+  right). `cocoon.c`: Cocoon FE's custom players, `RetroDS/cocoon/snes.yaml`
+  and `psx.yaml`. `esde.c`: RetroDS first in ES-DE's `snes` and `psx`
+  (`custom_systems`, copies of ES-DE 3.5.0's own entries; `make test-esde`
+  against ES-DE's lists in `../test-data/es-de/`).
 - `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
   game list's hero art and logos from steamgriddb.com with the player's
   own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;
@@ -676,10 +682,7 @@ There is no release workflow: a release is made by hand.
   top.
 - Overlays default to Off: the owner doesn't want the bezel (on OLED
   screens the black round the picture is the frame).
-- For the port, left by the rename (re-checked Dec 9, 2026, #47): ES-DE's
-  integration (`esde.c`) is hidden until RetroDS adds itself to ES-DE's
-  `snes` and `psx` systems (it only ever added itself to `gba`; an entry an
-  earlier version made is taken out at start); the wiki has only Home and
+- For the port, left by the rename (re-checked Dec 9, 2026, #47): the wiki has only Home and
   Philosophy, but the pause menu's "No cheats found (see Cheats in the
   wiki)" and a comment in `game.c` (`wiki/Overlays.md`) point at pages it
   doesn't have; the .po files keep about 276 strings the app no longer

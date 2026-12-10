@@ -164,6 +164,13 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 
 3. **Launch and play.** RetroDS checks for updates each time the game list opens, and can install them in-app without touching your games, saves, or save states (Settings > System > Updates to check now or switch it off).
 
+**Starting your games from another app (optional).** Settings > Integrations sets RetroDS up in two frontends:
+
+- **Cocoon FE:** choose Export player files. It saves `snes.yaml` and `psx.yaml` in `RetroDS/cocoon`. In Cocoon FE, import both as custom players (Settings > Library & Data > Custom players), then make RetroDS a platform's Default Player (Settings > Library & Data > Platforms) or one game's Player (edit the game).
+- **ES-DE:** switch on RetroDS in ES-DE, then quit ES-DE and open it again. RetroDS is the first emulator for its Super Nintendo and PlayStation games, and ES-DE's other emulators are still there (edit a game's metadata, then Alternative emulator, to use another for one game). Switching it off takes RetroDS out again.
+
+Any other frontend can start a game with `io.github.iosue_iulianus.retrods/.LauncherActivity`, a `VIEW` intent and the game's file or `content://` URI.
+
 # How it actually works
 
 - **Built on libretro cores.** RetroDS runs lightly patched bsnes and SwanStation cores ([`scripts/cores/`](scripts/cores/)) so it can read live RAM and VRAM. After every frame, it renders the second screen from the game's own tiles and data.
