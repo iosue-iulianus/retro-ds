@@ -354,7 +354,8 @@
    "save": "duo-2026-12-06-2330.srm",
    "soak": {
     "ticks": 2500,
-    "seed": 7
+    "seed": 7,
+    "chunks": 3
    },
    "checks": [
     {

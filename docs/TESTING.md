@@ -46,7 +46,9 @@ cases and tools run that game; shared code (`src/game.c`, `ui.c`, `emu.c`
 ...), the Makefile, the cores' patches, the harness and the suite itself
 run every game; the wiki, the docs and the Android build run nothing. A
 `--soaks short|full`: a soak's first seconds (300 ticks of the same
-seeded script; FF6's battles a tenth as long), or the whole of it; short is
+seeded script, one case a game; FF6's battles a tenth as long, side by
+side in one case), or the whole of it, in chunks of about a minute side
+by side (each soak's `"chunks"`, FF6's `"parts"`: #99); short is
 the default for a `--changed` run that picks some games, full for every
 other run. A pass on a clean tree, `--changed` or whole, stamps the commit, and
 `scripts/pr-check.sh` runs the same: one run a commit, not one for the
@@ -132,9 +134,12 @@ picture is judged against before it's approved). Then one of three kinds:
   shows nothing (`"strict": true`: not there either; `allow`: the slack in
   game pixels, 0.5 for the scaled picture's blended edge). It says how far
   out the cover reaches on each side, in screen and game pixels, and fails
-  when no cover was up. Every case that shows a cover gets one. `"soak": {"ticks": 2500, "seed": 7}` adds seeded random taps,
+  when no cover was up. Every case that shows a cover gets one. `"soak": {"ticks": 2500, "seed": 7, "chunks": 3}` adds seeded random taps,
   swipes and pad presses, run under the address and undefined-behaviour
-  sanitizers (`make app-asan`). `"fresh_boot": true` marks the game's
+  sanitizers (`make app-asan`); a full run plays it as `chunks` cases
+  side by side (`yi-soak-0` to `-2`: the ticks divided among them, from
+  the same state, seeds 7, 8, 9), a short run as one case.
+  `"fresh_boot": true` marks the game's
   power-on case (every game has one); `"sanitize": true` runs a case under
   the sanitizers without a soak (the fresh boots do: a read past a buffer
   crashes on the Duo and does nothing here without them, issue #29). `"slow": true` leaves it out of `--fast`.
@@ -195,10 +200,14 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    that isn't retired named by a case's `rules`, or on the file's
    `by_hand` with why (`YI-10`, `YI-24`); a fresh boot (`yi-fresh-boot`:
    `"fresh_boot": true`, `"sanitize": true`).
-6. **Its soak**: `yi-soak`, `"soak": {"ticks": 2500, "seed": 7}`,
-   `"slow": true`. A pull request runs its first 300 ticks (`short_ticks`
-   to change that), `--full` and a release all of it, so `ticks` must be
-   more than the short length. A soak written as a check
+6. **Its soak**: `yi-soak`, `"soak": {"ticks": 2500, "seed": 7, "chunks": 3}`,
+   `"slow": true`. A pull request runs its first 300 ticks as one case
+   (`short_ticks` to change that), `--full` and a release all of it, so
+   `ticks` must be more than the short length. On a full run it plays as
+   `chunks` cases side by side, each its share of the ticks with its own
+   seed; choose `chunks` so each takes about a minute on a full run (the
+   last full run's soak time divided by 60, rounded up): the check warns
+   when a chunk took more than 75 s. A soak written as a check
    (`tools/check_games.py`'s `ff6soak`) reads `RETRODS_SOAKS` for its two
    lengths and is on `tools/regress.py`'s `SOAK_CHECKS`; one made of
    independent runs is split with `"parts"` (FF6's ten battles, ten

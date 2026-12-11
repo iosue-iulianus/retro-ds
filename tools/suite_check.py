@@ -17,8 +17,8 @@ Fails when:
            retired) is named by no case and isn't on the file's by_hand
            list, or a case names a rule no page has
   soaks    a game has no soak, or its soak is no longer than a short one
-           (a check case split with "parts" counts once: its check must
-           read RETRODS_PART)
+           (a soak split in "chunks", or a check case in "parts", counts
+           once; a split check must read RETRODS_PART)
            (the app's soaks: "ticks" over "short_ticks", regress.py's
            SHORT_SOAK_TICKS by default; a check's: on regress.py's
            SOAK_CHECKS and reading RETRODS_SOAKS for its two lengths)
@@ -33,7 +33,9 @@ Fails when:
 
 Warns (doesn't fail) when:
   - a case has no recorded time in any worktree (build/regress-times.json:
-    the suite runs the longest first; until its first run it is guessed);
+    the suite runs the longest first; until its first run it is guessed),
+    or a soak case took over SOAK_CHUNK_MAX s on its last full run (split
+    it into more chunks);
   - a script under scripts/ or tools/ runs make without -j, or a tool
     under tools/ runs the app, the harness or a build with nothing side by
     side (no --jobs, no pool) and no "serial:" comment saying why;
@@ -132,12 +134,13 @@ def rules(text):
     return out
 
 
-def all_cases(d):
-    """every case as the suite runs it (a case with "parts" as its N)"""
+def all_cases(d, raw=False):
+    """every case as a full run of the suite runs it (a soak's chunks, a
+    check's parts as their N); raw: as the files have them (a soak one)"""
     import regress
     out = []
     for spec in d["cases"].values():
-        for c in regress.expand(spec.get("cases", [])):
+        for c in (spec.get("cases", []) if raw else regress.expand(spec.get("cases", []), "full")):
             c = dict(c)
             c["game"] = spec.get("game")
             out.append(c)
@@ -223,7 +226,7 @@ def check_function_reads(text, check, var):
 
 
 def check_soaks(d, fail, warn):
-    cases = all_cases(d)
+    cases = all_cases(d, raw=True)   # (a soak split in chunks or parts is still one)
     for tag in d["games"]:
         mine = [c for c in cases if c["game"] == tag and is_soak(c, d)]
         if not mine:
@@ -243,6 +246,10 @@ def check_soaks(d, fail, warn):
         for c in spec.get("cases", []):
             if c.get("parts") and "check" in c and not check_function_reads(d["check_games"], c["check"], "RETRODS_PART"):
                 fail("soaks: %s has \"parts\" but its check %s doesn't read RETRODS_PART: each part would run the whole" % (c["id"], c["check"]))
+    for c in cases:
+        n = c.get("soak", {}).get("chunks")
+        if n is not None and (not isinstance(n, int) or n < 1):
+            fail("soaks: %s's \"chunks\" is %r: a count, 1 or more" % (c["id"], n))
     for c in cases:
         if "soak" in c.get("check", "") and c["check"] not in d["soak_checks"]:
             fail("soaks: %s's check %s is a soak not on tools/regress.py's SOAK_CHECKS (its short run's time is kept apart there)" % (c["id"], c["check"]))
@@ -294,7 +301,12 @@ def check_times(d, fail, warn):
             continue   # (skipped here: never timed)
         if c["id"] not in d["times"] and c["id"] + ":short" not in d["times"]:
             warn("times: %s has no recorded time (build/regress-times.json in any worktree): ordered by a guess until it has run" % c["id"])
+        elif is_soak(c, d) and d["times"].get(c["id"], 0) > SOAK_CHUNK_MAX:
+            warn("times: %s took %.0f s on its last full run: more than %d s for one soak case, so the run waits on it; "
+                 "split it more (its soak's \"chunks\", or a check's \"parts\")" % (c["id"], d["times"][c["id"]], SOAK_CHUNK_MAX))
 
+
+SOAK_CHUNK_MAX = 75   # (#99: each soak case about 60 s on a full run, with some slack)
 
 MAKE = re.compile(r"(?:^|[;&|(!]|\b(?:then|do|else|if|while|until)\b)\s*make\b([^;&|>]*)")
 RUNNER = re.compile(r"look\.run\(|\bHARNESS\b|retrods-harness(?!\.c)|\[\s*[\"']make[\"']")
@@ -384,7 +396,13 @@ def self_test():
     def no_time(d):
         d["times"] = {"sm-soak": 100.0}
         d["roms"] = {t: True for t in d["roms"]}
-    expect("a case with no recorded time", no_time, "alttp-soak has no recorded time", "warn")
+    expect("a case with no recorded time", no_time, "sm-fresh-boot has no recorded time", "warn")
+
+    def slow_chunk(d):
+        d["times"] = {"sm-soak-%d" % k: 30.0 for k in range(20)}
+        d["times"]["sm-soak-2"] = 140.0
+    expect("a soak chunk over a minute", slow_chunk, "sm-soak-2 took 140 s", "warn")
+    expect("chunks that aren't a count", lambda d: [c["soak"].__setitem__("chunks", 0) for c in d["cases"]["sm.json"]["cases"] if "soak" in c], "sm-soak's \"chunks\" is 0")
     # make in a string, or with -j: nothing new at all
     d = copy.deepcopy(base)
     d["scripts"]["scripts/new.sh"] = "echo \"(make tools)\"\nmake -j8 tools\n"

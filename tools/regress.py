@@ -83,22 +83,39 @@ SCREENS = {"top": ((look.WIN[0] - look.TOP[0]) // 2, 0, look.TOP[0], look.TOP[1]
 SAN_ERR = re.compile(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*|ERROR: LeakSanitizer[^\n]*)")
 
 
-def expand(cases):
-    """a check case with "parts": N is N cases, ID-0 to ID-N-1, each run with
-    RETRODS_PART=k and RETRODS_PARTS=N (the check runs its part k: FF6's
-    soak, a battle each, #99), so the suite places each among the others"""
+def expand(cases, soaks=None):
+    """The cases as a run of these soaks (short or full; this run's by
+    default) runs them (#99): a soak's whole run in chunks side by side, so
+    the suite's scheduler places each among the other cases.
+
+    - an app soak with "chunks": N is N cases, ID-0 to ID-N-1, each the
+      soak's ticks / N from the same state with its own seed (seed + k);
+    - a check case with "parts": N is N cases, each run with RETRODS_PART=k
+      and RETRODS_PARTS=N (the check runs its part k: FF6's soak, a battle
+      each).
+
+    A short run (a pull request's) keeps a soak one case, its first ticks
+    (FF6's: every battle's first tenth, side by side in that one case)."""
+    soaks = soaks or SOAKS[0]
     out = []
     for c in cases:
-        n = c.get("parts")
-        if not n:
+        n = c.get("parts") or c.get("soak", {}).get("chunks")
+        if not n or (soaks == "short" and is_soak(c)):
             out.append(c)
             continue
         for k in range(n):
-            p = dict(c)
-            del p["parts"]
-            p["id"] = "%s-%d" % (c["id"], k)
-            p["env"] = dict(c.get("env", {}), RETRODS_PART=str(k), RETRODS_PARTS=str(n))
-            p["expect"] = "Part %d of %d: %s" % (k + 1, n, c.get("expect", ""))
+            p = json.loads(json.dumps(c))
+            p.pop("parts", None)
+            p["id"], p["base_id"] = "%s-%d" % (c["id"], k), c["id"]
+            if "soak" in c:
+                s = p["soak"]
+                del s["chunks"]
+                s["ticks"] = -(-c["soak"].get("ticks", 3000) // n)
+                s["seed"] = c["soak"].get("seed", 1) + k
+                p["expect"] = "Chunk %d of %d (%d ticks, seed %d): %s" % (k + 1, n, s["ticks"], s["seed"], c.get("expect", ""))
+            else:
+                p["env"] = dict(c.get("env", {}), RETRODS_PART=str(k), RETRODS_PARTS=str(n))
+                p["expect"] = "Part %d of %d: %s" % (k + 1, n, c.get("expect", ""))
             out.append(p)
     return out
 
@@ -119,7 +136,7 @@ def load_cases(patterns=None):
         sys.exit("tests/regress: case ids used twice: %s" % " ".join(dup))
     if not patterns:
         return cases
-    return [c for c in cases if any(p == c["game"] or fnmatch.fnmatch(c["id"], p) for p in patterns)]
+    return [c for c in cases if any(p == c["game"] or fnmatch.fnmatch(c["id"], p) or p == c.get("base_id") for p in patterns)]
 
 
 def by_hand():
@@ -354,7 +371,7 @@ def logo_cache():
     return d
 
 
-SHORT_SOAK_TICKS = 300   # a short soak (#96): the same seeded script cut to this, about 30 s with the sanitizers (host)
+SHORT_SOAK_TICKS = 300   # a short soak (#96): the same seeded script cut to this, about 30 s with the sanitizers (host); one case, chunks or not (expand)
 
 
 def soak_script(case, rng, short=False):
