@@ -323,13 +323,17 @@ typedef struct {
 } FrameStat;
 static FrameStat fsBefore, fsWipe, fsClose, fsExit;
 static double frame_period(void);
+/* (a late frame said with where the animation was: what moved, what stood still) */
+static const char* fsWhere;
 static void fs_note(FrameStat* f) {
 	Uint64 n = SDL_GetPerformanceCounter();
 	if (f->last) {
 		double ms = (double) (n - f->last) * 1000.0 / SDL_GetPerformanceFrequency();
 		f->sum += ms, ++f->n;
 		if (ms > f->worst) f->worst = ms;
-		if (ms > frame_period() * 1000.0 * 1.5) ++f->late;
+		if (ms > frame_period() * 1000.0 * 1.5) {
+			if (++f->late <= 6) fprintf(stderr, "frames: late, %.1f ms, %s\n", ms, fsWhere ? fsWhere : "");
+		}
 	}
 	f->last = n;
 }
@@ -473,6 +477,9 @@ void wipe_draw_full(void) {
 		}
 		return;
 	}
+	static char where[64];
+	snprintf(where, sizeof where, k < 0 ? "the logo fading in" : k < 1 ? "the band moving (%.0f%% there)" : "the band standing at the left edge", k * 100);
+	fsWhere = where;
 	band_before((float) SDL_min(k, 1.0), k > 1 && pulsing ? (t - fade - pre) : 0, q, &c);
 	quad_on_screens(q, c);
 }
