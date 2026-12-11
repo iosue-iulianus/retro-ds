@@ -54,9 +54,14 @@ bool wipe_emu_open(Emu* e, const char* rom, const char* savePath);
 void wipe_pump(void);
 /* Before the game's first frame: the animation until the band is up at the left edge */
 void wipe_wait_band(void);
-/* The game's frame is drawn (draw_game): the wipe over it, from the game's
- * first frame on (it starts then); nothing once it's done */
-void wipe_draw_over_game(void);
+/* The game's first frame is run: the wipe is due (false: none, or the
+ * animation is off). wipe_play_over_game then plays it at the display's
+ * rate, the game held on that frame: draw() draws the game's screens
+ * (after ui_clear); it returns with the plain game drawn, not presented. */
+bool wipe_wipe_due(void);
+void wipe_play_over_game(void (*draw)(void));
+/* A frame's wait while an animation plays on the list (the display's rate) */
+void wipe_pace(void);
 
 /* Closing a game to the list: the game's screens as now drawn (without its
  * menu) are kept, then the list's first frames show the band going back

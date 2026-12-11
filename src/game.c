@@ -8295,7 +8295,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			 * for tests, whose frames are counted exactly) */
 			const bool keep = cfg->keepSound && audio && !ff && !rewinding && !noPace && !ui_scripted();
 			if (keep) keeper_arm(keys, audio, want.freq, targetQueued * 3, aheadInFlight ? 1 : 0);
-			wipe_draw_over_game(); /* (#95: the band's wipe, from the first frame) */
+			if (wipe_wipe_due()) {
+				/* #95: the band's wipe over the game's first frame, at the
+				 * display's rate; the game (and its sound) held until it's done */
+				if (audio) SDL_PauseAudioDevice(audio, 1);
+				wipe_play_over_game(draw_game);
+				if (audio) SDL_PauseAudioDevice(audio, 0);
+				audioQuietUntil = frameCount + 150;
+			}
 			script_shot();
 			ui_present();
 			if (keep) {

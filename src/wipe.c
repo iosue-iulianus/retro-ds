@@ -498,6 +498,12 @@ static void sleep_until(Uint64 at) {
 	struct timespec ts = { 0, (long) (s * 1e9) };
 	nanosleep(&ts, NULL);
 }
+/* the tests' clock (RETRODS_SYNC: a game frame a tick): no waiting for real time */
+static bool test_clock(void) {
+	static int sync = -1;
+	if (sync < 0) sync = getenv("RETRODS_SYNC") && atoi(getenv("RETRODS_SYNC"));
+	return sync;
+}
 static Uint64 nextFrame;
 void wipe_pump(void) {
 	if (kind != W_START || !animate) return;
@@ -563,30 +569,69 @@ void wipe_wait_band(void) {
 		frame();
 		next += per;
 		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
-		if (!ui_scripted()) sleep_until(next);
+		if (!test_clock()) sleep_until(next);
 	}
 }
 
-void wipe_draw_over_game(void) {
-	if (kind != W_START) return;
-	if (!animate) {
-		finish();
-		return;
-	}
+/* The wipe over the game's first frame (held: the game starts when the
+ * band's gone), at the display's rate: each frame draw() draws the game,
+ * then the band and the list right of it. Ends with the plain game drawn,
+ * not yet presented. */
+static bool wipe_over_game(void) {
 	double t = now_s();
 	if (wipeAt < 0) wipeAt = t, fs_report(&fsBefore, "the start, until the wipe");
 	fs_note(&fsWipe);
 	float k = (float) ((t - wipeAt) / wipeLen);
 	if (k >= 1) {
-		fs_report(&fsWipe, "the start's wipe (the game's frames)");
+		fs_report(&fsWipe, "the start's wipe");
 		finish();
-		return;
+		return false;
 	}
 	plane_update();
 	SDL_FPoint b[4];
 	tall(wipe_dx(k), 0, b);
 	snap_beside(b[1], b[2], true); /* (what's still the list: right of the band) */
 	quad_on_screens(b, ui_accent_color(AC_SEL_MID));
+	return true;
+}
+
+bool wipe_wipe_due(void) {
+	if (kind != W_START) return false;
+	if (!animate) {
+		finish();
+		return false;
+	}
+	return true;
+}
+
+void wipe_play_over_game(void (*draw)(void)) {
+	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
+	Uint64 next = SDL_GetPerformanceCounter();
+	for (;;) {
+		Pointer p;
+		if (!ui_events()) uiQuit = 1;
+		while (ui_next_pointer(&p)) {
+		}
+		ui_clear();
+		draw();
+		if (!wipe_over_game() || uiQuit) return;
+		const char* sp = ui_script_shot_png();
+		if (sp) fprintf(stderr, "script: shot %s %s (the game's start)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
+		ui_present();
+		if (ui_scripted()) ui_tick();
+		next += per;
+		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
+		if (!test_clock()) sleep_until(next);
+	}
+}
+
+void wipe_pace(void) {
+	static Uint64 next;
+	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
+	Uint64 n = SDL_GetPerformanceCounter();
+	if (next < n || next > n + per * 2) next = n;
+	next += per;
+	if (!test_clock()) sleep_until(next);
 }
 
 /* ---- closing a game */
@@ -678,7 +723,7 @@ void wipe_crt(Config* c) {
 		ui_present();
 		next += per;
 		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
-		if (!ui_scripted()) sleep_until(next);
+		if (!test_clock()) sleep_until(next);
 	}
 	fs_report(&fsCrt, "closing RetroDS");
 	ui_clear();

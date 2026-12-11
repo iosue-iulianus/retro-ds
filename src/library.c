@@ -4215,7 +4215,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				ui_clear();
 				wipe_draw_full();
 				list_present();
-				SDL_Delay(8);
+				wipe_pace();
 				continue;
 			}
 			ui_clear();
@@ -4586,7 +4586,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		if (wipe_snapshot_due()) wipe_snapshot(); /* (#95: the list as the band leaves it) */
 		wipe_draw_over_list();                    /* (#95: a game just closed: the band going back) */
 		list_present();
-		SDL_Delay(wipe_active() ? 8 : 15);
+		if (wipe_active()) wipe_pace();
+		else SDL_Delay(15);
 	}
 	if (quit && !osQuit && !uiQuit && chosen < 0) {
 		/* closing RetroDS: the screens switch off as a CRT's (#95) */
