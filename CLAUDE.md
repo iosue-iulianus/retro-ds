@@ -275,7 +275,9 @@ not handoff files or checklists kept by hand.
    `../handoff-*.md` stay until their work is done, then move to
    `../handoffs-done/`.
 4. **Before the pull request:** `scripts/pr-check.sh` in the worktree,
-   on a clean tree (the CI scripts' self-tests, `tools/suite_check.py`,
+   once, after the owner's Duo feedback is in (before a Duo build,
+   `--quick`: #106, a quick stamp isn't enough for the pull request), on
+   a clean tree (the CI scripts' self-tests, `tools/suite_check.py`,
    no game data in the branch, the desktop build, the desktop Android
    build (`tools/androidtest/`, when Android-side code changed: #82), the
    translations, the suite, the theme check). `tools/suite_check.py` (#99)
@@ -441,13 +443,17 @@ replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
    anything that moves. Open the pictures at full size and write what you
    expected and what you saw in `build/look-notes.md`. Not done until
    that's written.
-3. **The suite.** `scripts/check-games.sh` (the whole suite, host;
-   `--changed` for the games the branch touches, `--fast` while working;
-   cases run side by side, `-j N`, the cores less one by default). Run it
-   once a commit: `scripts/pr-check.sh` runs it for the pull request and
-   leaves the same stamp.
+3. **The suite.** Before a Duo build, `scripts/pr-check.sh --quick` (#106,
+   a few minutes: the build, the suite on the games the branch touches, or
+   every game when shared code changed, with short soaks, no theme check;
+   its stamp is marked quick). **The full `scripts/pr-check.sh` runs once,
+   before the pull request,** after the owner's Duo feedback is in.
+   While working: `scripts/check-games.sh` (`--changed` for the games the
+   branch touches, `--fast` without the soaks; cases run side by side,
+   `-j N`, the cores less one by default).
    A pass on a clean tree writes `build/verified/<commit>` (a commit that
-   changes nothing the suite runs carries the last one forward). A new picture
+   changes nothing the suite runs carries the last one forward; quick or
+   full: `scripts/verified.sh --full` takes only the full one). A new picture
    is approved (`tools/regress.py --update ID`) only after it was looked
    at. A fix gets a case that fails without it: `scripts/prove-fix.sh
    COMMIT CASE`.
@@ -467,8 +473,9 @@ replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
    `../ui-mockups/`.
 5. **Build and install** only through `scripts/build-local.sh` and
    `scripts/install-duo.sh`: they refuse unless the suite passed on that
-   commit, the tree is clean and the look notes are newer than the last
-   change to `src/` (`scripts/verified.sh`; `--force "reason"` is logged).
+   commit (the quick check's stamp is enough), the tree is clean and the
+   look notes are newer than the last change to `src/`
+   (`scripts/verified.sh`; `--force "reason"` is logged).
 6. **On the Duo, by the session:** `scripts/duo-run.sh GAME STATE SCRIPT`
    runs the same scripts inside the app (it wakes the Duo, mutes it, uses
    `RetroDS/test-run/` and never the owner's states, saves or settings,

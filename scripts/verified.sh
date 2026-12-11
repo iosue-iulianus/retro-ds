@@ -6,7 +6,10 @@
 #  1. the tree is clean (what's built is a commit);
 #  2. the suite passed on this very commit: build/verified/<commit>, written
 #     by scripts/check-games.sh (the whole suite, or --changed: the games the
-#     branch touches; not --fast, not a hand-picked part). A commit that
+#     branch touches; not --fast, not a hand-picked part). A quick run's
+#     stamp (scripts/pr-check.sh --quick, #106) is enough for a Duo build;
+#     with --full, only a full one is (a pull request: scripts/pr-check.sh
+#     without --quick). A commit that
 #     changes nothing the suite runs (a hook, the wiki, the Android build
 #     scripts: tools/regress_changed.py's rules) has no run of its own: it
 #     carries the stamp of the last commit the suite passed on, if nothing
@@ -18,6 +21,7 @@
 #     expected, what was seen, for the scenarios the change touches).
 #
 #   scripts/verified.sh                    says what's missing, exits 1
+#   scripts/verified.sh --full             the same, a quick stamp not enough
 #   scripts/verified.sh --force "reason"   passes anyway, and logs the reason
 #                                          (build/verified/forced.log)
 #
@@ -25,7 +29,8 @@
 # really looked at: it makes skipping a deliberate act, not an impossible one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-force=
+force= full=
+[ "${1:-}" = "--full" ] && { full=1; shift; }
 [ "${1:-}" = "--force" ] && force="${2:-}"
 head="$(git rev-parse HEAD)"
 miss=()
@@ -38,6 +43,8 @@ if [ ! -f "$stamp" ]; then
 	miss+=("the suite hasn't passed on this commit (${head:0:10}): scripts/check-games.sh (or --changed)${carried:+ [$carried]}")
 elif grep -q '"scope": "partial\|without the slow cases' "$stamp"; then
 	miss+=("the suite's run on this commit was only a part ($(grep -o '"scope": "[^"]*"' "$stamp")): scripts/check-games.sh (or --changed)")
+elif [ -n "$full" ] && grep -Eq '"scope": "(full, short soaks|[^"]*, quick")' "$stamp"; then
+	miss+=("the suite's run on this commit was the quick one ($(grep -o '"scope": "[^"]*"' "$stamp")): a pull request needs the full check, scripts/pr-check.sh")
 fi
 notes=build/look-notes.md
 last_src="$(git log -1 --format=%ct -- src/ 2>/dev/null || echo 0)"

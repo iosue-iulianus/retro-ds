@@ -24,11 +24,20 @@
 # desktop Android build likewise, when the branch changes Android-side code
 # (its ANDROID list and the sources with an #ifdef __ANDROID__, #82).
 #
+# --quick (#106) is the check before a Duo build, a few minutes: the same
+# steps, but the suite's soaks short even when every game runs (shared code
+# changed) and no theme check; its stamp is marked quick, which
+# scripts/install-duo.sh and the stop hook take and a pull request doesn't
+# (scripts/verified.sh --full). The full check runs once, before the pull
+# request, after the owner's Duo feedback is in.
+#
 # Prints the line for the pull request template's "Host:", saying which
 # suite, which soaks and whether the theme check ran; fails when anything
 # failed.
 #
-#   scripts/pr-check.sh [--full] [--no-games]
+#   scripts/pr-check.sh [--quick | --full] [--no-games]
+#     --quick      before a Duo build: short soaks for every game, no theme
+#                  check; the Host: line starts "quick check" (not for a PR)
 #     --full       every game's cases with the whole soaks, the theme check
 #                  and the desktop Android build, whatever the branch
 #                  touches (a release)
@@ -71,15 +80,18 @@ selftest() {
 
 [ "${1:-}" = test ] && { selftest; exit; }
 
-games_on=1 full=0
+games_on=1 full=0 quick=0
 while [ $# -gt 0 ]; do
   case $1 in
     --no-games) games_on=0; shift ;;
     --full) full=1; shift ;;
+    --quick) quick=1; shift ;;
     *) echo "pr-check: unknown option $1" >&2; exit 2 ;;
   esac
 done
+[ "$full$quick" = 11 ] && { echo "pr-check: --quick or --full, not both" >&2; exit 2; }
 cd "$root"
+t0=$(date +%s)
 log=$(mktemp -d)
 failed=()
 parts=()
@@ -156,6 +168,7 @@ if [ "$games_on" = 0 ]; then
 else
   [ -z "$(git status --porcelain)" ] || echo "(the tree isn't clean: no stamp for this run; commit, then run again)"
   if [ "$full" = 1 ]; then sargs=(); else sargs=(--changed); fi
+  [ "$quick" = 0 ] || sargs+=(--quick)
   scripts/check-games.sh "${sargs[@]}" > "$log/games.log" 2>&1; gc=$?
   grep -E '^(changed since|games:|soaks:|Nothing to run|FAIL|new |skip |       )|cases pass|^stamp|^no stamp' "$log/games.log"
   scope=$(suite_scope < "$log/games.log")
@@ -174,6 +187,9 @@ fi
 step "the theme check (tools/theme_check.py: every UI page in the 14 colour combinations)"
 if [ "$games_on" = 0 ]; then
   parts+=("themes skipped (--no-games)")
+elif [ "$quick" = 1 ]; then
+  echo "skipped: the quick check (the full check runs it before the pull request)"
+  parts+=("themes: skipped (quick)")
 elif [ "$full" = 0 ] && ! ui=$(python3 tools/regress_changed.py ui); then
   echo "skipped: nothing the theme check draws changed (tools/regress_changed.py's UI list; --full runs it)"
   parts+=("themes: skipped (no UI changes)")
@@ -206,8 +222,17 @@ else
   grep -E 'error|undefined reference' "$log/androidtest.log" | head -n 10
 fi
 
+# (#106: with --no-games, say whether this commit's stamp is a pull request's)
+if [ "$quick" = 0 ] && [ "$games_on" = 0 ]; then
+  st="build/verified/$(git rev-parse HEAD)"
+  [ -f "$st" ] || python3 tools/regress.py --carry-stamp > /dev/null 2>&1 || true
+  if [ ! -f "$st" ]; then echo; echo "note: the suite hasn't passed on this commit; a pull request needs the full check"
+  elif grep -Eq '"scope": "(full, short soaks|[^"]*, quick")' "$st"; then echo; echo "note: this commit has only the quick check's stamp; a pull request needs the full check"
+  fi
+fi
 echo
-echo "Host: ${parts[0]}$(printf '; %s' "${parts[@]:1}")"
+echo "($(( $(date +%s) - t0 )) s in all)"
+echo "Host: $([ "$quick" = 1 ] && echo "quick check (before the Duo, not for a pull request): ")${parts[0]}$(printf '; %s' "${parts[@]:1}")"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "FAILED: $(printf '%s; ' "${failed[@]}")" >&2
   exit 1
