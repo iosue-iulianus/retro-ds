@@ -4,15 +4,15 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: src/library.c:1108
+#: src/library.c:1109
 msgid " (patch)"
 msgstr ""
 
-#: src/library.c:3980
+#: src/library.c:4150
 msgid " Checking for a new version..."
 msgstr ""
 
-#: src/library.c:3981
+#: src/library.c:4151
 msgid " It's the newest version."
 msgstr ""
 
@@ -28,21 +28,21 @@ msgstr ""
 msgid "\"Tap the screen to open the menu\" at a game's start."
 msgstr ""
 
-#: src/library.c:591
+#: src/library.c:592
 #, c-format
 msgid "%d file checked"
 msgid_plural "%d files checked"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/library.c:592
+#: src/library.c:593
 #, c-format
 msgid "%d game found"
 msgid_plural "%d games found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/library.c:4268 src/library.c:4385
+#: src/library.c:4438 src/library.c:4555
 #, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
@@ -76,7 +76,7 @@ msgstr[1] ""
 msgid "%s"
 msgstr ""
 
-#: src/library.c:3759
+#: src/library.c:3929
 #, c-format
 msgid "%s %s. Choose another if RetroArch keeps its states somewhere else."
 msgstr ""
@@ -111,17 +111,17 @@ msgstr ""
 msgid "%s opens the menu: press another button"
 msgstr ""
 
-#: src/library.c:3334
+#: src/library.c:3504
 #, c-format
 msgid "%s Saves (%s) are kept in %s."
 msgstr ""
 
-#: src/library.c:3335
+#: src/library.c:3505
 #, c-format
 msgid "%s Saves (%s) are kept next to the games."
 msgstr ""
 
-#: src/library.c:3967
+#: src/library.c:4137
 #, c-format
 msgid "%s v%s. Restarting..."
 msgstr ""
@@ -131,7 +131,7 @@ msgstr ""
 msgid "%s was %s's: that has no button now"
 msgstr ""
 
-#: src/library.c:593
+#: src/library.c:594
 #, c-format
 msgid "%s, %s"
 msgstr ""
@@ -167,11 +167,11 @@ msgstr ""
 msgid "1 s"
 msgstr ""
 
-#: src/library.c:2755
+#: src/library.c:2601
 msgid "1. Quit ES-DE and open it again."
 msgstr ""
 
-#: src/library.c:2748
+#: src/library.c:2594
 msgid "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."
 msgstr ""
 
@@ -207,11 +207,11 @@ msgstr ""
 msgid "2 minutes"
 msgstr ""
 
-#: src/library.c:2749
+#: src/library.c:2595
 msgid "2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."
 msgstr ""
 
-#: src/library.c:2756
+#: src/library.c:2602
 msgid "2. For one game: edit the game's metadata, then Alternative emulator."
 msgstr ""
 
@@ -227,7 +227,7 @@ msgstr ""
 msgid "2x"
 msgstr ""
 
-#: src/library.c:2750
+#: src/library.c:2596
 msgid "3. For one game: edit the game, then Player: RetroDS."
 msgstr ""
 
@@ -303,11 +303,11 @@ msgstr ""
 msgid "A frame around the picture, and on which screens."
 msgstr ""
 
-#: src/library.c:3628
+#: src/library.c:3798
 msgid "A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it."
 msgstr ""
 
-#: src/library.c:3907
+#: src/library.c:4077
 msgid "A new version of RetroDS"
 msgstr ""
 
@@ -315,11 +315,11 @@ msgstr ""
 msgid "A pattern over every pixel, on both screens."
 msgstr ""
 
-#: src/library.c:3330
+#: src/library.c:3500
 msgid "a psx folder beside it"
 msgstr ""
 
-#: src/library.c:2423
+#: src/library.c:2424
 msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
 msgstr ""
 
@@ -352,7 +352,7 @@ msgstr ""
 msgid "Already the value for all games"
 msgstr ""
 
-#: src/library.c:2455
+#: src/library.c:2456
 msgid "Also list single-screen games"
 msgstr ""
 
@@ -373,7 +373,7 @@ msgstr ""
 msgid "Always on, applied first (RetroArch's way: a patch named as the ROM). %s"
 msgstr ""
 
-#: src/game.c:788 src/library.c:774
+#: src/game.c:788 src/library.c:775
 msgid "AM"
 msgstr ""
 
@@ -404,15 +404,15 @@ msgstr ""
 msgid "Another emulator's"
 msgstr ""
 
-#: src/library.c:2662
+#: src/library.c:2707
 msgid "API key"
 msgstr ""
 
-#: src/library.c:2584
+#: src/library.c:2633
 msgid "App Appearance"
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Apr"
 msgstr ""
 
@@ -438,7 +438,7 @@ msgstr ""
 msgid "Are you sure? Save your game first. A: restart now. B: call it off"
 msgstr ""
 
-#: src/library.c:1135
+#: src/library.c:1136
 msgid "Art"
 msgstr ""
 
@@ -458,7 +458,7 @@ msgstr ""
 msgid "As the game started"
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Aug"
 msgstr ""
 
@@ -466,19 +466,19 @@ msgstr ""
 msgid "Auto-load"
 msgstr ""
 
-#: src/config.c:513 src/config.c:533 src/library.c:3732
+#: src/config.c:513 src/config.c:533 src/library.c:3902
 msgid "Automatic"
 msgstr ""
 
-#: src/library.c:3911
+#: src/library.c:4081
 msgid "Automatic checks: Off"
 msgstr ""
 
-#: src/library.c:3911
+#: src/library.c:4081
 msgid "Automatic checks: On"
 msgstr ""
 
-#: src/config.c:536 src/library.c:3366 src/library.c:3799
+#: src/config.c:536 src/library.c:3536 src/library.c:3969
 msgid "Automatic follows the system. Text that isn't translated yet stays in English."
 msgstr ""
 
@@ -502,7 +502,7 @@ msgstr ""
 msgid "Banner"
 msgstr ""
 
-#: src/library.c:2417
+#: src/library.c:2418
 msgid "Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen."
 msgstr ""
 
@@ -562,7 +562,7 @@ msgstr ""
 msgid "Bug Report"
 msgstr ""
 
-#: src/game.c:5007 src/library.c:2349
+#: src/game.c:5007 src/library.c:2350
 msgid "Bug report saved in bug-reports"
 msgstr ""
 
@@ -600,7 +600,7 @@ msgstr ""
 msgid "Can't rewind further"
 msgstr ""
 
-#: src/library.c:2021
+#: src/library.c:2022
 msgid "Can't save files here: no states, logos or screenshots"
 msgstr ""
 
@@ -642,7 +642,7 @@ msgstr ""
 msgid "Cheats"
 msgstr ""
 
-#: src/library.c:3911
+#: src/library.c:4081
 msgid "Check now"
 msgstr ""
 
@@ -650,7 +650,7 @@ msgstr ""
 msgid "Check ra_username and ra_password in retrods.cfg"
 msgstr ""
 
-#: src/library.c:3614
+#: src/library.c:3784
 msgid "Choose a folder in Android's file picker..."
 msgstr ""
 
@@ -670,7 +670,7 @@ msgstr ""
 msgid "Choose it again to close the game: your place is saved"
 msgstr ""
 
-#: src/library.c:3191
+#: src/library.c:3361
 msgid "Choose it again to delete every game's own settings. Anything else cancels."
 msgstr ""
 
@@ -678,7 +678,7 @@ msgstr ""
 msgid "Choose it again to load it: Undo comes back here"
 msgstr ""
 
-#: src/library.c:3190
+#: src/library.c:3360
 msgid "Choose it again to put every setting back to its default. Anything else cancels."
 msgstr ""
 
@@ -690,11 +690,11 @@ msgstr ""
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr ""
 
-#: src/library.c:3606
+#: src/library.c:3776
 msgid "Choose RetroDS folder"
 msgstr ""
 
-#: src/library.c:3605
+#: src/library.c:3775
 msgid "Choose save folder"
 msgstr ""
 
@@ -712,7 +712,7 @@ msgstr ""
 msgid "Chosen folder not found, files not moved: %s"
 msgstr ""
 
-#: src/library.c:3760
+#: src/library.c:3930
 msgid "Chosen here:"
 msgstr ""
 
@@ -732,7 +732,7 @@ msgstr ""
 msgid "Clip saved"
 msgstr ""
 
-#: src/library.c:2589
+#: src/library.c:2636
 msgid "Clips, rewind, fast forward, sound"
 msgstr ""
 
@@ -756,7 +756,7 @@ msgstr ""
 msgid "Closing a game saves where you are."
 msgstr ""
 
-#: src/library.c:2594
+#: src/library.c:2641
 msgid "Cocoon FE, ES-DE"
 msgstr ""
 
@@ -776,7 +776,7 @@ msgstr ""
 msgid "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture."
 msgstr ""
 
-#: src/library.c:3958
+#: src/library.c:4128
 #, c-format
 msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it again afterwards. If Android asks first, allow RetroDS to install apps."
 msgstr ""
@@ -785,17 +785,17 @@ msgstr ""
 msgid "Connect a controller and try again."
 msgstr ""
 
-#: src/library.c:773
+#: src/library.c:774
 #, c-format
 msgid "Continue: %s %d, %d"
 msgstr ""
 
-#: src/library.c:774
+#: src/library.c:775
 #, c-format
 msgid "Continue: %s %d, %d:%02d %s"
 msgstr ""
 
-#: src/library.c:2588
+#: src/library.c:2635
 msgid "Controls"
 msgstr ""
 
@@ -845,7 +845,7 @@ msgstr ""
 msgid "Couldn't install the update: %s."
 msgstr ""
 
-#: src/library.c:3489 src/library.c:3500
+#: src/library.c:3659 src/library.c:3670
 msgid "Couldn't keep that choice."
 msgstr ""
 
@@ -868,15 +868,15 @@ msgstr ""
 msgid "Couldn't open %s."
 msgstr ""
 
-#: src/library.c:2665
+#: src/library.c:2710
 msgid "Couldn't open the box for the key."
 msgstr ""
 
-#: src/library.c:3665
+#: src/library.c:3835
 msgid "Couldn't open the file picker."
 msgstr ""
 
-#: src/library.c:3444
+#: src/library.c:3614
 msgid "Couldn't open the sign-in box."
 msgstr ""
 
@@ -888,7 +888,7 @@ msgstr ""
 msgid "Couldn't save the bug report."
 msgstr ""
 
-#: src/library.c:3391
+#: src/library.c:3561
 #, c-format
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr ""
@@ -948,7 +948,7 @@ msgstr ""
 msgid "Dark or light menus and game list."
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Dec"
 msgstr ""
 
@@ -961,20 +961,20 @@ msgstr ""
 msgid "Del"
 msgstr ""
 
-#: src/library.c:3355 src/library.c:3789
+#: src/library.c:3525 src/library.c:3959
 msgid "Delete per-game settings"
 msgstr ""
 
-#: src/library.c:3355 src/library.c:3789
+#: src/library.c:3525 src/library.c:3959
 msgid "Delete per-game settings?"
 msgstr ""
 
-#: src/library.c:3201
+#: src/library.c:3371
 #, c-format
 msgid "Deleted the settings of %d games."
 msgstr ""
 
-#: src/library.c:3201
+#: src/library.c:3371
 msgid "Deleted the settings of 1 game."
 msgstr ""
 
@@ -990,7 +990,7 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
-#: src/library.c:3963 src/library.c:3965
+#: src/library.c:4133 src/library.c:4135
 msgid "Downloading"
 msgstr ""
 
@@ -1003,11 +1003,11 @@ msgstr ""
 msgid "Downloading..."
 msgstr ""
 
-#: src/library.c:2587
+#: src/library.c:2634
 msgid "Dual Screens"
 msgstr ""
 
-#: src/library.c:3397
+#: src/library.c:3567
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."
 msgstr ""
 
@@ -1019,19 +1019,19 @@ msgstr ""
 msgid "English"
 msgstr ""
 
-#: src/library.c:3517
+#: src/library.c:3687
 msgid "Enter both your username and your password."
 msgstr ""
 
-#: src/library.c:3109
+#: src/library.c:3027
 msgid "Enter the key in the box..."
 msgstr ""
 
-#: src/library.c:3383
+#: src/library.c:3553
 msgid "Enter your account in the sign-in box..."
 msgstr ""
 
-#: src/library.c:2733
+#: src/library.c:2778
 msgid "ES-DE isn't installed"
 msgstr ""
 
@@ -1043,11 +1043,11 @@ msgstr ""
 msgid "Every button was skipped, so nothing changed."
 msgstr ""
 
-#: src/library.c:2722
+#: src/library.c:2767
 msgid "Export player files"
 msgstr ""
 
-#: src/library.c:2702
+#: src/library.c:2747
 msgid "Exported snes.yaml and psx.yaml."
 msgstr ""
 
@@ -1067,7 +1067,7 @@ msgstr ""
 msgid "Fast forwarding..."
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Feb"
 msgstr ""
 
@@ -1079,7 +1079,7 @@ msgstr ""
 msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
 msgstr ""
 
-#: src/library.c:4067
+#: src/library.c:4237
 msgid "First run only. B: back"
 msgstr ""
 
@@ -1087,11 +1087,11 @@ msgstr ""
 msgid "Fit"
 msgstr ""
 
-#: src/library.c:3602
+#: src/library.c:3772
 msgid "Folders"
 msgstr ""
 
-#: src/library.c:3376
+#: src/library.c:3546
 msgid "Follows how you hold the phone, and Android's own rotation lock."
 msgstr ""
 
@@ -1099,7 +1099,7 @@ msgstr ""
 msgid "For this game only. Default follows Settings > App Appearance."
 msgstr ""
 
-#: src/library.c:2493
+#: src/library.c:2494
 msgid "Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues"
 msgstr ""
 
@@ -1111,7 +1111,7 @@ msgstr ""
 msgid "Frames a second above the game, all the time."
 msgstr ""
 
-#: src/library.c:3760
+#: src/library.c:3930
 msgid "From RetroArch's settings:"
 msgstr ""
 
@@ -1179,7 +1179,7 @@ msgstr ""
 msgid "Gap between screens"
 msgstr ""
 
-#: src/library.c:2463
+#: src/library.c:2464
 msgid "General"
 msgstr ""
 
@@ -1195,15 +1195,15 @@ msgstr ""
 msgid "Green"
 msgstr ""
 
-#: src/library.c:3376
+#: src/library.c:3546
 msgid "Held on its side: the two screens side by side. Either way round."
 msgstr ""
 
-#: src/library.c:3376
+#: src/library.c:3546
 msgid "Held upright: the two screens one above the other. Either way up."
 msgstr ""
 
-#: src/library.c:1821
+#: src/library.c:1822
 msgid "Help"
 msgstr ""
 
@@ -1243,7 +1243,7 @@ msgstr ""
 msgid "Hotkey button"
 msgstr ""
 
-#: src/hotkeys.c:96 src/library.c:2721
+#: src/hotkeys.c:96 src/library.c:2766
 msgid "Hotkeys"
 msgstr ""
 
@@ -1283,15 +1283,15 @@ msgstr ""
 msgid "In a game, hold the hotkey button and press another"
 msgstr ""
 
-#: src/library.c:2426
+#: src/library.c:2427
 msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr ""
 
-#: src/library.c:2428
+#: src/library.c:2429
 msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr ""
 
-#: src/library.c:2754
+#: src/library.c:2600
 msgid "In ES-DE:"
 msgstr ""
 
@@ -1300,7 +1300,7 @@ msgstr ""
 msgid "In patches/%s"
 msgstr ""
 
-#: src/library.c:3037
+#: src/library.c:3212
 msgid "In retrods.cfg"
 msgstr ""
 
@@ -1312,7 +1312,7 @@ msgstr ""
 msgid "In use"
 msgstr ""
 
-#: src/library.c:2583
+#: src/library.c:2632
 msgid "In-Game"
 msgstr ""
 
@@ -1324,31 +1324,31 @@ msgstr ""
 msgid "Inside the second screen's panels."
 msgstr ""
 
-#: src/library.c:3965
+#: src/library.c:4135
 msgid "Installed"
 msgstr ""
 
-#: src/library.c:3963 src/library.c:3965
+#: src/library.c:4133 src/library.c:4135
 msgid "Installing"
 msgstr ""
 
-#: src/library.c:2594
+#: src/library.c:2641
 msgid "Integrations"
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Jan"
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Jul"
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Jun"
 msgstr ""
 
-#: src/library.c:3605
+#: src/library.c:3775
 msgid "Keep saves next to the games"
 msgstr ""
 
@@ -1361,11 +1361,11 @@ msgstr ""
 msgid "Kept for every game"
 msgstr ""
 
-#: src/library.c:2678
+#: src/library.c:2723
 msgid "Key forgotten."
 msgstr ""
 
-#: src/library.c:2678
+#: src/library.c:2723
 msgid "Key saved."
 msgstr ""
 
@@ -1402,15 +1402,15 @@ msgstr ""
 msgid "L2 button"
 msgstr ""
 
-#: src/config.c:536 src/library.c:2236
+#: src/config.c:536 src/library.c:2237
 msgid "Language"
 msgstr ""
 
-#: src/library.c:2850
+#: src/library.c:2894
 msgid "Language, folders, updates"
 msgstr ""
 
-#: src/library.c:2848
+#: src/library.c:2892
 msgid "Language, updates, save states"
 msgstr ""
 
@@ -1422,12 +1422,12 @@ msgstr ""
 msgid "Larger"
 msgstr ""
 
-#: src/library.c:3988
+#: src/library.c:4158
 #, c-format
 msgid "Last checked %s."
 msgstr ""
 
-#: src/library.c:3913
+#: src/library.c:4083
 msgid "Later"
 msgstr ""
 
@@ -1463,6 +1463,14 @@ msgstr ""
 msgid "Let the system decide"
 msgstr ""
 
+#: src/library.c:2615
+msgid "Library Art"
+msgstr ""
+
+#: src/library.c:2616
+msgid "Library Logos"
+msgstr ""
+
 #: src/config.c:491
 msgid "Light"
 msgstr ""
@@ -1471,7 +1479,7 @@ msgstr ""
 msgid "Light/dark mode"
 msgstr ""
 
-#: src/library.c:2455
+#: src/library.c:2456
 msgid "List only second-screen games"
 msgstr ""
 
@@ -1506,11 +1514,11 @@ msgstr ""
 msgid "Load state %d"
 msgstr ""
 
-#: src/library.c:587
+#: src/library.c:588
 msgid "Loading games..."
 msgstr ""
 
-#: src/library.c:2175
+#: src/library.c:2176
 msgid "Loading logo..."
 msgstr ""
 
@@ -1546,11 +1554,11 @@ msgstr ""
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr ""
 
-#: src/library.c:2720 src/mapper.c:242
+#: src/library.c:2765 src/mapper.c:242
 msgid "Map buttons"
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Mar"
 msgstr ""
 
@@ -1562,7 +1570,7 @@ msgstr ""
 msgid "Max: full speed, a warmer device and a shorter battery."
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "May"
 msgstr ""
 
@@ -1578,7 +1586,11 @@ msgstr ""
 msgid "Menu hint"
 msgstr ""
 
-#: src/library.c:1121
+#: src/library.c:2614
+msgid "Menus"
+msgstr ""
+
+#: src/library.c:1122
 msgid "Modified ROM: the second screen may not work"
 msgstr ""
 
@@ -1623,7 +1635,7 @@ msgstr ""
 msgid "No controller found"
 msgstr ""
 
-#: src/library.c:3527
+#: src/library.c:3697
 msgid "No folder chosen."
 msgstr ""
 
@@ -1631,11 +1643,11 @@ msgstr ""
 msgid "No folders in this one"
 msgstr ""
 
-#: src/library.c:3201
+#: src/library.c:3371
 msgid "No game has settings of its own."
 msgstr ""
 
-#: src/library.c:1548 src/library.c:2047
+#: src/library.c:1549 src/library.c:2048
 msgid "No games found"
 msgstr ""
 
@@ -1655,7 +1667,7 @@ msgstr ""
 msgid "No quick state saved yet."
 msgstr ""
 
-#: src/library.c:2352
+#: src/library.c:2353
 msgid "No report was made."
 msgstr ""
 
@@ -1663,11 +1675,11 @@ msgstr ""
 msgid "No RetroArch states here"
 msgstr ""
 
-#: src/library.c:1464 src/library.c:1472 src/library.c:1595
+#: src/library.c:1465 src/library.c:1473 src/library.c:1596
 msgid "No save state yet"
 msgstr ""
 
-#: src/library.c:2047
+#: src/library.c:2048
 msgid "No supported games found"
 msgstr ""
 
@@ -1679,7 +1691,7 @@ msgstr ""
 msgid "Not in the folder anymore: it's left out"
 msgstr ""
 
-#: src/library.c:2728
+#: src/library.c:2773
 msgid "Not installed"
 msgstr ""
 
@@ -1695,7 +1707,7 @@ msgstr ""
 msgid "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states."
 msgstr ""
 
-#: src/library.c:3037
+#: src/library.c:3212
 msgid "Not set"
 msgstr ""
 
@@ -1703,7 +1715,7 @@ msgstr ""
 msgid "Not supported by RetroAchievements"
 msgstr ""
 
-#: src/game.c:4979 src/library.c:2323
+#: src/game.c:4979 src/library.c:2324
 msgid "Note"
 msgstr ""
 
@@ -1728,7 +1740,7 @@ msgstr ""
 msgid "Nothing to report yet."
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Nov"
 msgstr ""
 
@@ -1736,7 +1748,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Oct"
 msgstr ""
 
@@ -1776,7 +1788,7 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: src/config.c:496 src/game.c:1053 src/library.c:2728
+#: src/config.c:496 src/game.c:1053 src/library.c:2773
 msgid "On"
 msgstr ""
 
@@ -1788,11 +1800,11 @@ msgstr ""
 msgid "on the D-pad"
 msgstr ""
 
-#: src/library.c:2415
+#: src/library.c:2416
 msgid "On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar."
 msgstr ""
 
-#: src/library.c:2416
+#: src/library.c:2417
 msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
 msgstr ""
 
@@ -1832,7 +1844,7 @@ msgstr ""
 msgid "Overlays"
 msgstr ""
 
-#: src/game.c:3017 src/library.c:2629
+#: src/game.c:3017 src/library.c:2685
 msgid "Overlays are off"
 msgstr ""
 
@@ -1864,21 +1876,21 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
-#: src/library.c:1114
+#: src/library.c:1115
 #, c-format
 msgid "Patch not applied: %s can't be read"
 msgstr ""
 
-#: src/library.c:1112
+#: src/library.c:1113
 #, c-format
 msgid "Patch not applied: %s is for another ROM"
 msgstr ""
 
-#: src/library.c:1110
+#: src/library.c:1111
 msgid "Patched, but one of its patches was left out"
 msgstr ""
 
-#: src/library.c:1120
+#: src/library.c:1121
 msgid "Patched: the second screen may not work"
 msgstr ""
 
@@ -1918,11 +1930,11 @@ msgstr ""
 msgid "Performance"
 msgstr ""
 
-#: src/library.c:3792
+#: src/library.c:3962
 msgid "Performance: Let the system decide"
 msgstr ""
 
-#: src/library.c:3792
+#: src/library.c:3962
 msgid "Performance: Set to max"
 msgstr ""
 
@@ -1942,11 +1954,11 @@ msgstr ""
 msgid "Plain"
 msgstr ""
 
-#: src/library.c:1135
+#: src/library.c:1136
 msgid "Play"
 msgstr ""
 
-#: src/library.c:2423
+#: src/library.c:2424
 msgid "Playing"
 msgstr ""
 
@@ -1954,11 +1966,11 @@ msgstr ""
 msgid "Playing without achievements this time"
 msgstr ""
 
-#: src/library.c:3605
+#: src/library.c:3775
 msgid "PlayStation folder"
 msgstr ""
 
-#: src/game.c:788 src/library.c:774
+#: src/game.c:788 src/library.c:775
 msgid "PM"
 msgstr ""
 
@@ -1970,7 +1982,7 @@ msgstr ""
 msgid "points"
 msgstr ""
 
-#: src/library.c:4063
+#: src/library.c:4233
 msgid "Preparing the game..."
 msgstr ""
 
@@ -2028,11 +2040,11 @@ msgstr ""
 msgid "Put .ips, .ups, .bps or .xdelta files in %s"
 msgstr ""
 
-#: src/library.c:3112
+#: src/library.c:3030
 msgid "Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API)."
 msgstr ""
 
-#: src/library.c:2753
+#: src/library.c:2599
 msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
 msgstr ""
 
@@ -2044,7 +2056,7 @@ msgstr ""
 msgid "Quick save state"
 msgstr ""
 
-#: src/library.c:1135
+#: src/library.c:1136
 msgid "Quit"
 msgstr ""
 
@@ -2068,11 +2080,11 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: src/library.c:3354 src/library.c:3788
+#: src/library.c:3524 src/library.c:3958
 msgid "Reset all settings?"
 msgstr ""
 
-#: src/library.c:3354 src/library.c:3788
+#: src/library.c:3524 src/library.c:3958
 msgid "Reset settings to defaults"
 msgstr ""
 
@@ -2134,40 +2146,40 @@ msgstr ""
 msgid "RETROACHIEVEMENTS · CASUAL"
 msgstr ""
 
-#: src/library.c:3345
+#: src/library.c:3515
 msgid "RetroAchievements: Off"
 msgstr ""
 
-#: src/library.c:3346
+#: src/library.c:3516
 msgid "RetroAchievements: Sign in"
 msgstr ""
 
-#: src/library.c:3343
+#: src/library.c:3513
 msgid "RetroAchievements: Sign out"
 msgstr ""
 
-#: src/library.c:3344
+#: src/library.c:3514
 msgid "RetroAchievements: Signing in..."
 msgstr ""
 
-#: src/library.c:3757
+#: src/library.c:3927
 msgid "RetroArch's settings weren't found here: choose the folder where it keeps its save states."
 msgstr ""
 
-#: src/library.c:3745
+#: src/library.c:3915
 msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
 msgstr ""
 
-#: src/library.c:3732
+#: src/library.c:3902
 msgid "RetroArch's state folder"
 msgstr ""
 
-#: src/library.c:3742
+#: src/library.c:3912
 #, c-format
 msgid "RetroArch's state folder is found from its settings again: %s."
 msgstr ""
 
-#: src/library.c:3498 src/library.c:3537
+#: src/library.c:3668 src/library.c:3707
 msgid "RetroDS can't save files there: allow it All files access in Android's settings, or choose another folder."
 msgstr ""
 
@@ -2184,7 +2196,7 @@ msgstr ""
 msgid "RetroDS draws this game's second screen to fit"
 msgstr ""
 
-#: src/library.c:2723
+#: src/library.c:2768
 msgid "RetroDS in ES-DE"
 msgstr ""
 
@@ -2204,35 +2216,35 @@ msgstr ""
 msgid "RetroDS logo size"
 msgstr ""
 
-#: src/library.c:2843
+#: src/library.c:2887
 msgid "RetroDS Settings"
 msgstr ""
 
-#: src/library.c:3924
+#: src/library.c:4094
 #, c-format
 msgid "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install it: Android asks you to confirm. Your games, saves, states and settings are kept."
 msgstr ""
 
-#: src/library.c:3928
+#: src/library.c:4098
 #, c-format
 msgid "RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart into it; your games, saves, states and settings are kept."
 msgstr ""
 
-#: src/library.c:3493
+#: src/library.c:3663
 msgid "RetroDS's files are kept there already."
 msgstr ""
 
-#: src/library.c:3503
+#: src/library.c:3673
 #, c-format
 msgid "RetroDS's files go to %s the next time it starts: close RetroDS and open it again."
 msgstr ""
 
-#: src/library.c:3622
+#: src/library.c:3792
 #, c-format
 msgid "RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start."
 msgstr ""
 
-#: src/library.c:3624
+#: src/library.c:3794
 #, c-format
 msgid "RetroDS's own files (states, settings, cheats, overlays) are in %s."
 msgstr ""
@@ -2261,25 +2273,25 @@ msgstr ""
 msgid "Right button"
 msgstr ""
 
-#: src/library.c:1117
+#: src/library.c:1118
 #, c-format
 msgid "Romhack: %s%s"
 msgstr ""
 
-#: src/library.c:1118
+#: src/library.c:1119
 #, c-format
 msgid "Romhack: %s%s, untested"
 msgstr ""
 
-#: src/library.c:3353
+#: src/library.c:3523
 msgid "Rotation: Automatic"
 msgstr ""
 
-#: src/library.c:3353
+#: src/library.c:3523
 msgid "Rotation: Landscape"
 msgstr ""
 
-#: src/library.c:3353
+#: src/library.c:3523
 msgid "Rotation: Portrait"
 msgstr ""
 
@@ -2315,11 +2327,11 @@ msgstr ""
 msgid "Save failed."
 msgstr ""
 
-#: src/library.c:3605
+#: src/library.c:3775
 msgid "Save files: .sav"
 msgstr ""
 
-#: src/library.c:3605
+#: src/library.c:3775
 msgid "Save files: .srm (RetroArch's)"
 msgstr ""
 
@@ -2349,11 +2361,11 @@ msgstr ""
 msgid "Save states"
 msgstr ""
 
-#: src/library.c:3790
+#: src/library.c:3960
 msgid "Save states: RetroDS's own"
 msgstr ""
 
-#: src/library.c:3790
+#: src/library.c:3960
 msgid "Save states: Shared with RetroArch"
 msgstr ""
 
@@ -2386,15 +2398,15 @@ msgstr ""
 msgid "Saved for when a patch is on"
 msgstr ""
 
-#: src/library.c:2745
+#: src/library.c:2591
 msgid "Saves two files to import in Cocoon FE, in this folder:"
 msgstr ""
 
-#: src/library.c:3670
+#: src/library.c:3840
 msgid "Saves will be kept next to the games."
 msgstr ""
 
-#: src/library.c:3542
+#: src/library.c:3712
 msgid "Saves will be kept there."
 msgstr ""
 
@@ -2407,7 +2419,7 @@ msgstr ""
 msgid "Saving the clip..."
 msgstr ""
 
-#: src/library.c:2583
+#: src/library.c:2632
 msgid "Saving, shader, overlays"
 msgstr ""
 
@@ -2480,7 +2492,7 @@ msgstr ""
 msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
 msgstr ""
 
-#: src/game.c:786 src/library.c:772
+#: src/game.c:786 src/library.c:773
 msgid "Sep"
 msgstr ""
 
@@ -2492,11 +2504,11 @@ msgstr ""
 msgid "Separate save states"
 msgstr ""
 
-#: src/library.c:3037
+#: src/library.c:3212
 msgid "Set"
 msgstr ""
 
-#: src/library.c:3109 src/library.c:3112
+#: src/library.c:3027 src/library.c:3030
 msgid "Set by steamgriddb_key in retrods.cfg."
 msgstr ""
 
@@ -2509,19 +2521,19 @@ msgstr ""
 msgid "Set to max"
 msgstr ""
 
-#: src/library.c:3100
+#: src/library.c:3019
 msgid "Sets the shortcuts: the hotkey button held with another."
 msgstr ""
 
-#: src/library.c:3098
+#: src/library.c:3018
 msgid "Sets which of this device's buttons does what."
 msgstr ""
 
-#: src/library.c:1821
+#: src/library.c:1822
 msgid "Settings"
 msgstr ""
 
-#: src/library.c:3197
+#: src/library.c:3367
 msgid "Settings are back to their defaults."
 msgstr ""
 
@@ -2585,25 +2597,25 @@ msgstr ""
 msgid "Sign-in failed"
 msgstr ""
 
-#: src/library.c:3385
+#: src/library.c:3555
 #, c-format
 msgid "Signed in as %s. Achievements are earned in casual mode."
 msgstr ""
 
-#: src/library.c:3441
+#: src/library.c:3611
 msgid "Signed out of RetroAchievements."
 msgstr ""
 
-#: src/library.c:3387
+#: src/library.c:3557
 #, c-format
 msgid "Signing in as %s..."
 msgstr ""
 
-#: src/library.c:2092 src/library.c:2095 src/library.c:2189 src/library.c:2192
+#: src/library.c:2093 src/library.c:2096 src/library.c:2190 src/library.c:2193
 msgid "Single screen only"
 msgstr ""
 
-#: src/library.c:1481 src/library.c:1573
+#: src/library.c:1482 src/library.c:1574
 msgid "Single screen only: plays normally"
 msgstr ""
 
@@ -2611,7 +2623,7 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
-#: src/library.c:3913
+#: src/library.c:4083
 msgid "Skip this version"
 msgstr ""
 
@@ -2630,30 +2642,30 @@ msgstr ""
 msgid "Slot %d loaded"
 msgstr ""
 
-#: src/library.c:3775
+#: src/library.c:3945
 msgid "Slots 0-9 and the state saved on quit are now RetroArch's. RetroDS's own states stay in its folder, for when this is switched back."
 msgstr ""
 
-#: src/library.c:3738
+#: src/library.c:3908
 #, c-format
 msgid "Slots 0-9 and the state saved on quit are now shared with RetroArch, in %s."
 msgstr ""
 
-#: src/library.c:3720
+#: src/library.c:3890
 #, c-format
 msgid "Slots 0-9 and the state saved on quit are RetroArch's (its SNES core set to bsnes): %s."
 msgstr ""
 
-#: src/library.c:3775
+#: src/library.c:3945
 msgid "Slots 0-9 and the state saved on quit are RetroDS's own again. The states saved in RetroArch's folder stay there."
 msgstr ""
 
-#: src/library.c:3718
+#: src/library.c:3888
 #, c-format
 msgid "Slots 0-9 and the state saved on quit are RetroDS's own. Shared, they're RetroArch's: %s."
 msgstr ""
 
-#: src/library.c:3716
+#: src/library.c:3886
 msgid "Slots 0-9 and the state saved on quit are RetroDS's own. To share them, choose RetroArch's state folder."
 msgstr ""
 
@@ -2723,7 +2735,7 @@ msgstr ""
 msgid "Space"
 msgstr ""
 
-#: src/library.c:2589
+#: src/library.c:2636
 msgid "Speed and Sound"
 msgstr ""
 
@@ -2748,7 +2760,7 @@ msgstr ""
 msgid "State saved."
 msgstr ""
 
-#: src/library.c:2660
+#: src/library.c:2705
 msgid "SteamGridDB API key"
 msgstr ""
 
@@ -2756,7 +2768,7 @@ msgstr ""
 msgid "SteamGridDB art"
 msgstr ""
 
-#: src/library.c:2631
+#: src/library.c:2687
 msgid "SteamGridDB art is off"
 msgstr ""
 
@@ -2772,7 +2784,7 @@ msgstr ""
 msgid "SteamGridDB didn't answer."
 msgstr ""
 
-#: src/library.c:3039
+#: src/library.c:3214
 msgid "SteamGridDB key"
 msgstr ""
 
@@ -2785,7 +2797,7 @@ msgstr ""
 msgid "SteamGridDB: %s"
 msgstr ""
 
-#: src/library.c:2588
+#: src/library.c:2635
 msgid "Stick, buttons, hotkeys"
 msgstr ""
 
@@ -2793,16 +2805,16 @@ msgstr ""
 msgid "Submit a bug report"
 msgstr ""
 
-#: src/library.c:3605
+#: src/library.c:3775
 msgid "Super Nintendo folder"
 msgstr ""
 
-#: src/library.c:3333
+#: src/library.c:3503
 #, c-format
 msgid "Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."
 msgstr ""
 
-#: src/library.c:2432
+#: src/library.c:2433
 msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
 msgstr ""
 
@@ -2810,7 +2822,7 @@ msgstr ""
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr ""
 
-#: src/library.c:2463
+#: src/library.c:2464
 msgid "Supported Games"
 msgstr ""
 
@@ -2826,11 +2838,11 @@ msgstr ""
 msgid "Swap screens"
 msgstr ""
 
-#: src/library.c:3394
+#: src/library.c:3564
 msgid "Switched off in retrods.cfg (retroachievements = 0)."
 msgstr ""
 
-#: src/library.c:2501
+#: src/library.c:2502
 msgid "System"
 msgstr ""
 
@@ -2871,7 +2883,7 @@ msgstr ""
 msgid "Tested romhack: %s"
 msgstr ""
 
-#: src/library.c:2677
+#: src/library.c:2722
 msgid "That isn't an API key: it's letters and digits, from steamgriddb.com."
 msgstr ""
 
@@ -2884,7 +2896,7 @@ msgstr ""
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr ""
 
-#: src/library.c:3495
+#: src/library.c:3665
 msgid "That's inside RetroDS's own folder: choose one outside it."
 msgstr ""
 
@@ -2892,7 +2904,7 @@ msgstr ""
 msgid "That's the hotkey button: press another"
 msgstr ""
 
-#: src/library.c:2412
+#: src/library.c:2413
 msgid "The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."
 msgstr ""
 
@@ -2908,7 +2920,7 @@ msgstr ""
 msgid "the button that opens RetroDS's menu (Home, Menu or Function)"
 msgstr ""
 
-#: src/library.c:2414
+#: src/library.c:2415
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr ""
 
@@ -2922,7 +2934,7 @@ msgstr ""
 msgid "The download was incomplete%s. Try again."
 msgstr ""
 
-#: src/library.c:2431
+#: src/library.c:2432
 msgid "The game list"
 msgstr ""
 
@@ -2938,7 +2950,7 @@ msgstr ""
 msgid "The game's own logo"
 msgstr ""
 
-#: src/library.c:2430
+#: src/library.c:2431
 msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other."
 msgstr ""
 
@@ -2951,7 +2963,7 @@ msgstr ""
 msgid "The hotkey button can be %s, Select, Start or L3"
 msgstr ""
 
-#: src/library.c:2413
+#: src/library.c:2414
 msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
 msgstr ""
 
@@ -2967,7 +2979,7 @@ msgstr ""
 msgid "the left shoulder button"
 msgstr ""
 
-#: src/library.c:2308
+#: src/library.c:2309
 msgid "The log, your settings and a picture of these screens, with a note from you, saved in bug-reports. A problem in a game is best reported from that game's menu (System)."
 msgstr ""
 
@@ -2975,7 +2987,7 @@ msgstr ""
 msgid "the logo"
 msgstr ""
 
-#: src/library.c:2426 src/library.c:2428
+#: src/library.c:2427 src/library.c:2429
 msgid "The menu"
 msgstr ""
 
@@ -2999,7 +3011,7 @@ msgstr ""
 msgid "The picture of where you left off, in the corner of the art."
 msgstr ""
 
-#: src/library.c:3805
+#: src/library.c:3975
 msgid "The processor, memory and graphics run at full speed while RetroDS is open: the smoothest play, but the battery runs down faster and the device gets warmer."
 msgstr ""
 
@@ -3027,11 +3039,11 @@ msgstr ""
 msgid "the second right shoulder button"
 msgstr ""
 
-#: src/library.c:2430
+#: src/library.c:2431
 msgid "The second screen"
 msgstr ""
 
-#: src/game.c:3018 src/library.c:2630
+#: src/game.c:3018 src/library.c:2686
 msgid "The shader is off"
 msgstr ""
 
@@ -3043,7 +3055,7 @@ msgstr ""
 msgid "The state saved over is back"
 msgstr ""
 
-#: src/library.c:3806
+#: src/library.c:3976
 msgid "The system sets the speed, as for its other emulators. If games stutter or the sound breaks up, try Set to max."
 msgstr ""
 
@@ -3055,11 +3067,15 @@ msgstr ""
 msgid "Their set for this game needs another version of the ROM"
 msgstr ""
 
-#: src/library.c:2584
+#: src/library.c:2613
+msgid "Theme"
+msgstr ""
+
+#: src/library.c:2633
 msgid "Theme, color, menus, art"
 msgstr ""
 
-#: src/library.c:2747
+#: src/library.c:2593
 msgid "Then, in Cocoon FE:"
 msgstr ""
 
@@ -3083,12 +3099,12 @@ msgstr ""
 msgid "This game has no achievements yet"
 msgstr ""
 
-#: src/library.c:3979
+#: src/library.c:4149
 #, c-format
 msgid "This is RetroDS v%s."
 msgstr ""
 
-#: src/library.c:2293
+#: src/library.c:2294
 #, c-format
 msgid "This is v%s. Look for a new version, and download and install it."
 msgstr ""
@@ -3102,7 +3118,7 @@ msgstr ""
 msgid "This state was saved %s: it may not work"
 msgstr ""
 
-#: src/library.c:2049
+#: src/library.c:2050
 msgid "To list every game: Help (SELECT) > Supported Games."
 msgstr ""
 
@@ -3161,7 +3177,7 @@ msgstr ""
 msgid "Type the name, then Enter (Escape to cancel)."
 msgstr ""
 
-#: src/library.c:2314
+#: src/library.c:2315
 msgid "Type what went wrong, then Enter (Esc: no report):"
 msgstr ""
 
@@ -3219,11 +3235,11 @@ msgstr ""
 msgid "Up to %s"
 msgstr ""
 
-#: src/library.c:3913
+#: src/library.c:4083
 msgid "Update now"
 msgstr ""
 
-#: src/library.c:3357 src/library.c:3794 src/library.c:3907
+#: src/library.c:3527 src/library.c:3964 src/library.c:4077
 msgid "Updates"
 msgstr ""
 
@@ -3243,7 +3259,7 @@ msgstr ""
 msgid "Video clips"
 msgstr ""
 
-#: src/game.c:3019 src/library.c:2632
+#: src/game.c:3019 src/library.c:2688
 msgid "Video clips are off"
 msgstr ""
 
@@ -3300,15 +3316,15 @@ msgstr ""
 msgid "What the top face button gives the game."
 msgstr ""
 
-#: src/game.c:4979 src/library.c:2323
+#: src/game.c:4979 src/library.c:2324
 msgid "What went wrong? A few words help; you can leave it empty."
 msgstr ""
 
-#: src/library.c:3379
+#: src/library.c:3549
 msgid "Where games are read from, and the folder their saves are kept in."
 msgstr ""
 
-#: src/library.c:3379
+#: src/library.c:3549
 msgid "Where games are read from. Their saves are kept next to them."
 msgstr ""
 
@@ -3324,7 +3340,7 @@ msgstr ""
 msgid "Which screen the game is on."
 msgstr ""
 
-#: src/library.c:2587
+#: src/library.c:2634
 msgid "Which screen, scale, gap"
 msgstr ""
 
@@ -3354,7 +3370,7 @@ msgstr ""
 msgid "with another version of the game (other patches, or another ROM)"
 msgstr ""
 
-#: src/library.c:3991
+#: src/library.c:4161
 msgid "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds."
 msgstr ""
 
@@ -3375,23 +3391,23 @@ msgstr ""
 msgid "without the patches on"
 msgstr ""
 
-#: src/library.c:2431
+#: src/library.c:2432
 msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
 msgstr ""
 
-#: src/library.c:1143
+#: src/library.c:1144
 msgid "Y"
 msgstr ""
 
-#: src/library.c:2432
+#: src/library.c:2433
 msgid "Your games and saves"
 msgstr ""
 
-#: src/library.c:3110
+#: src/library.c:3028
 msgid "Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared."
 msgstr ""
 
-#: src/library.c:2661
+#: src/library.c:2706
 msgid "Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
 msgstr ""
 
@@ -3399,10 +3415,10 @@ msgstr ""
 msgid "Your own PNGs in the overlays folder. A screen without one gets the generated bezel in its default colors."
 msgstr ""
 
-#: src/game.c:3132 src/game.c:3617 src/library.c:3059 src/sgdb_ui.c:441
+#: src/game.c:3132 src/game.c:3617 src/library.c:3240 src/sgdb_ui.c:441
 msgid "‹"
 msgstr ""
 
-#: src/game.c:3111 src/game.c:3128 src/game.c:3617 src/library.c:2531 ...
+#: src/game.c:3111 src/game.c:3128 src/game.c:3617 src/library.c:2532 ...
 msgid "›"
 msgstr ""
