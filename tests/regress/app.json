@@ -262,7 +262,7 @@
    ]
   },
   {
-   "id": "app-close-crt",
+   "id": "app-close-retrods",
    "rules": [],
    "state": "list",
    "settings": {
@@ -271,15 +271,15 @@
    "script": [
     "30 B",
     "+1 -",
-    "+3 SHOT:squeezing",
-    "+9 SHOT:line"
+    "+7 SHOT:entering",
+    "+15 SHOT:wiping"
    ],
-   "expect": "#95, closing RetroDS from the list (B): at squeezing, each screen's picture squeezed towards a horizontal line through its middle and brightened, black above and below; at line, a thin bright white line across the middle of each screen, shrinking to a dot.",
+   "expect": "#95, closing RetroDS from the list (B), the owner's way (Dec 11, 2026: no CRT switch-off): at entering, the tall red band leaning right has come in from the right edge, the list still left of it and black right of it; at wiping, the band further left (across the bottom screen's left half), the list's left part left of it, black everywhere right of it.",
    "checks": [
     {
      "type": "log",
-     "what": "the screens switched off",
-     "match": "closing: the screens switch off"
+     "what": "the band wipes RetroDS away",
+     "match": "closing: the band wipes RetroDS away"
     }
    ]
   },

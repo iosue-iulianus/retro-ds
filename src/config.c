@@ -22,7 +22,6 @@ void config_defaults(Config* c) {
 	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
 	strcpy(c->accent, "red");
 	strcpy(c->startAnim, "paced");
-	c->crtOnExit = true;
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
 	c->shaderLast = SH_SCANLINES; /* (the one shader left) */
@@ -271,7 +270,6 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("accent", accent)
 	STR("game_start_animation", startAnim)
 	BOOL("game_start_animation_test", startAnimTest)
-	BOOL("crt_on_exit", crtOnExit)
 	if (!strcmp(key, "theme")) {
 		c->lightTheme = !strcmp(val, "light") || parse_bool(val);
 		return true;
@@ -581,7 +579,6 @@ static const Setting settingsTable[] = {
 	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected." },
 	{ "game_start_animation", "Game start animation", SF_STR, OFFB(startAnim), ARR(chStartAnim), 0, 0, 0, NULL,
 	  "The slanted band that wipes from the game list to a game and back, in your Color. Paced to loading: as long as the game takes to load." },
-	{ "crt_on_exit", "CRT effect", SF_BOOL, OFFB(crtOnExit), ARR(chOnOff), 0, 0, 0, NULL, "When you close RetroDS, both screens switch off like an old CRT TV." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
 	{ "button_right", "Right button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },
 	{ "button_bottom", "Bottom button", SF_STR, OFFB(faceBtn[1]), ARR(chFace), 0, 0, 0, NULL, "What the bottom face button gives the game." },

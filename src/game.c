@@ -8425,11 +8425,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	ahead_stop(); /* before anything else touches the core */
 	if (!uiQuit && (exitTo == GAME_TO_LIBRARY || exitTo == GAME_QUIT_APP)) {
 		/* #95: the game's screens as they are, without the menu: the band
-		 * wipes them back to the list, or they switch off as a CRT's */
+		 * wipes them back to the list, or away as RetroDS closes */
 		ui_clear();
 		draw_game();
 		if (exitTo == GAME_TO_LIBRARY) wipe_close(cfg);
-		else wipe_crt(cfg);
+		else wipe_exit(cfg);
 	}
 	ui_script_reader(NULL, NULL);
 	ui_on_background(NULL);

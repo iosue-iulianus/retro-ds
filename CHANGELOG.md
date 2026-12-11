@@ -11,8 +11,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   the game, in your Color, two ways picked at random. It takes as long as
   the game takes to load (RetroDS remembers each game's last load), and the
   game loads while it plays. Closing a game plays it backwards over the
-  game list. Closing RetroDS switches the screens off like an old TV
-  (CRT effect, in App Appearance > Menus, turns that off).
+  game list, and closing RetroDS wipes it away the same way.
 - **Settings > Integrations** (#53), for the apps RetroDS works with: a
   list on the left, the chosen one on the right with how to use it.
   - **Cocoon FE:** Export player files saves `snes.yaml` and `psx.yaml` in

@@ -1,7 +1,8 @@
 /* Starting and closing a game (#95): the RetroDS logo's slanted underline
  * leaves the logo, becomes a tall slanted band across both screens and
  * wipes left to right with the game behind it (the sizzle reels' wipe);
- * closing a game, the same backwards; closing RetroDS, a CRT switching off.
+ * closing a game, the same backwards; closing RetroDS, the band wiping
+ * right to left, black behind it.
  *
  * Both screens are one plane, in millimetres (each screen's pixels per
  * inch, the gap between them: ui_screen_gap_mm), so the band's slant runs
@@ -10,8 +11,7 @@
  * edge pulsing, until the game's first frame is there. Its colour is the
  * player's Color (red, the logo's, by default).
  *
- * Settings: game_start_animation (paced | 1.5 | 1 | 0.5 | off) and
- * crt_on_exit (on | off). In a
+ * Setting: game_start_animation (paced | 1.5 | 1 | 0.5 | off). In a
  * scripted run it's off unless game_start_animation_test is on (look and
  * duo-run pictures of it); then the scripts' ticks go on through it. */
 #ifndef RETRODS_WIPE_H
@@ -70,9 +70,9 @@ void wipe_pace(void);
 void wipe_close(Config* c);
 void wipe_draw_over_list(void);
 
-/* Closing RetroDS: the screens as now drawn squeeze to a line, a dot, then
- * nothing (about 0.4 s); returns when it's done. Its own setting,
- * crt_on_exit (the owner, Dec 11, 2026), not game_start_animation's. */
-void wipe_crt(Config* c);
+/* Closing RetroDS: the band wipes the screens as now drawn away, right to
+ * left, black behind it, and leaves by the left edge (the owner, Dec 11,
+ * 2026: no CRT switch-off); returns when it's done. */
+void wipe_exit(Config* c);
 
 #endif

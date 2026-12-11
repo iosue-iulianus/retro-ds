@@ -318,7 +318,7 @@ typedef struct {
 	int n, late;
 	double sum, worst;
 } FrameStat;
-static FrameStat fsBefore, fsWipe, fsClose, fsCrt;
+static FrameStat fsBefore, fsWipe, fsClose, fsExit;
 static double frame_period(void);
 static void fs_note(FrameStat* f) {
 	Uint64 n = SDL_GetPerformanceCounter();
@@ -679,46 +679,36 @@ void wipe_draw_over_list(void) {
 	quad_on_screens(q, c);
 }
 
-/* ---- closing RetroDS: a CRT switching off */
-void wipe_crt(Config* c) {
-	if (!c->crtOnExit || scripted_off(c) || !nScreens) return;
-	SDL_Texture* pic[2][2] = { { NULL, NULL }, { NULL, NULL } };
-	int w[2] = { 0, 0 }, h[2] = { 0, 0 };
-	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, pic[s], &w[s], &h[s]);
-	fprintf(stderr, "closing: the screens switch off\n");
-	const double squeeze = 0.18, shrink = 0.12, out = 0.12;
+/* ---- closing RetroDS: the band wipes it away, right to left */
+void wipe_exit(Config* c) {
+	if (!strcmp(c->startAnim, "off") || scripted_off(c) || !nScreens) return;
+	finish();
+	wcfg = c;
+	fromList = true;
+	lengths(false);
+	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
+	fprintf(stderr, "closing: the band wipes RetroDS away\n");
+	plane_update();
+	/* from off the right edge to off the left one, at the wipe's speed */
+	float from = wipe_dx(1), to = -(band_w() + (over() + planeH) * LEAN * 1.5f);
+	double len = wipeLen * (from - to) / from;
 	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
 	Uint64 start = ui_clock(), next = SDL_GetPerformanceCounter();
 	for (;;) {
 		double t = (double) (ui_clock() - start) / SDL_GetPerformanceFrequency();
-		if (t > squeeze + shrink + out) break;
-		fs_note(&fsCrt);
-		ui_events();
+		if (t > len) break;
+		fs_note(&fsExit);
+		if (!ui_events()) uiQuit = 1;
 		if (ui_scripted()) ui_tick();
 		ui_clear();
+		SDL_FPoint b[4];
+		tall(lerpf(from, to, ease((float) (t / len))), 0, b);
 		for (int s = 0; s < nScreens && s < 2; ++s) {
 			SDL_Rect r = screens[s].rect;
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-			float line = SDL_max(2.f, r.h * 0.006f);
-			if (t < squeeze) {
-				/* the picture squeezed to a bright line */
-				float k = ease_in((float) (t / squeeze));
-				float hh = lerpf((float) r.h, line, k);
-				SDL_Rect a = { 0, (int) ((r.h - hh) / 2), r.w, SDL_max(1, (int) hh) };
-				if (pic[s][0] || pic[s][1]) ui_image_alpha(s, pic[s], w[s], h[s], "stretch", &a, 255);
-				ui_fill(s, a, (SDL_Color) { 255, 255, 255, (Uint8) (230 * k) });
-			} else if (t < squeeze + shrink) {
-				/* the line to a dot */
-				float k = ease((float) ((t - squeeze) / shrink));
-				float ww = lerpf((float) r.w, line * 2, k);
-				ui_fill(s, (SDL_Rect) { (int) ((r.w - ww) / 2), (int) ((r.h - line) / 2), (int) ww, (int) line }, (SDL_Color) { 255, 255, 255, 255 });
-			} else {
-				/* the dot fades */
-				float k = clamp01((float) ((t - squeeze - shrink) / out));
-				int d = (int) (line * 2);
-				ui_fill_round(s, (SDL_Rect) { (r.w - d) / 2, (r.h - d) / 2, d, d }, (SDL_Color) { 255, 255, 255, (Uint8) (255 * (1 - k)) }, d / 2);
-			}
 		}
+		snap_beside(b[0], b[3], false); /* (what was there, left of the band; black behind it) */
+		quad_on_screens(b, ui_accent_color(AC_SEL_MID));
 		const char* sp = ui_script_shot_png();
 		if (sp) fprintf(stderr, "script: shot %s %s (closing RetroDS)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
 		ui_present();
@@ -726,8 +716,8 @@ void wipe_crt(Config* c) {
 		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
 		if (!test_clock()) sleep_until(next);
 	}
-	fs_report(&fsCrt, "closing RetroDS");
+	fs_report(&fsExit, "closing RetroDS");
+	free_snaps();
 	ui_clear();
 	ui_present();
-	for (int s = 0; s < 2; ++s) ui_free_image(pic[s]);
 }
