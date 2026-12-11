@@ -341,7 +341,9 @@ static void fs_report(FrameStat* f, const char* what) {
 static void free_snaps(void) {
 	for (int s = 0; s < 2; ++s) ui_free_image(snap[s]);
 }
+static void anim_sync(bool on);
 static void finish(void) {
+	anim_sync(false);
 	kind = W_IDLE;
 	free_snaps();
 	brandBare = false;
@@ -505,6 +507,23 @@ static bool test_clock(void) {
 	if (sync < 0) sync = getenv("RETRODS_SYNC") && atoi(getenv("RETRODS_SYNC"));
 	return sync;
 }
+/* An animation frame's wait, after its present: in step with the top
+ * screen's refresh (the game activity's: the second display's window can't
+ * wait for one), as the play loop presents; where the present didn't wait
+ * (no vsync), the rest of a refresh by the clock. Off again with
+ * anim_sync(false) for the game list, which doesn't. */
+static bool synced;
+static void anim_sync(bool on) {
+	if (on == synced) return;
+	synced = on;
+	ui_sync_view(on && nScreens ? screens[0].view : -1, 1);
+}
+static void frame_wait(Uint64* last) {
+	Uint64 n = SDL_GetPerformanceCounter(), per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
+	if (!test_clock() && *last && n - *last < per * 6 / 10) sleep_until(*last + per), n = SDL_GetPerformanceCounter();
+	*last = n;
+}
+
 static Uint64 nextFrame;
 void wipe_pump(void) {
 	if (kind != W_START || !animate) return;
@@ -534,17 +553,15 @@ bool wipe_emu_open(Emu* e, const char* rom, const char* savePath) {
 	pthread_t th;
 	OpenJob j = { e, rom, savePath, false, false };
 	if (kind == W_START && animate && pthread_create(&th, NULL, open_thread, &j) == 0) {
-		const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
-		Uint64 next = SDL_GetPerformanceCounter();
+		Uint64 last = 0;
+		anim_sync(true);
 		while (!__atomic_load_n(&j.done, __ATOMIC_ACQUIRE)) {
 			frame_ticked(false);
-			next += per;
-			if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
-			sleep_until(next);
+			frame_wait(&last);
 		}
 		pthread_join(th, NULL);
 		ok = j.ok;
-		nextFrame = next;
+		nextFrame = last + (Uint64) (frame_period() * SDL_GetPerformanceFrequency() * 0.9);
 	} else {
 		ok = emu_open(e, rom, savePath, true);
 	}
@@ -564,13 +581,11 @@ void wipe_wait_band(void) {
 		if (!ui_scripted()) save_load(ms);
 	}
 	if (!animate) return;
-	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
-	Uint64 next = SDL_GetPerformanceCounter();
+	Uint64 last = 0;
+	anim_sync(true);
 	while (now_s() < fade + pre && !uiQuit) {
 		frame();
-		next += per;
-		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
-		if (!test_clock()) sleep_until(next);
+		frame_wait(&last);
 	}
 }
 
@@ -606,8 +621,8 @@ bool wipe_wipe_due(void) {
 }
 
 void wipe_play_over_game(void (*draw)(void)) {
-	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
-	Uint64 next = SDL_GetPerformanceCounter();
+	Uint64 last = 0;
+	anim_sync(true);
 	for (;;) {
 		Pointer p;
 		if (!ui_events()) uiQuit = 1;
@@ -620,19 +635,14 @@ void wipe_play_over_game(void (*draw)(void)) {
 		if (sp) fprintf(stderr, "script: shot %s %s (the game's start)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
 		ui_present();
 		if (ui_scripted()) ui_tick();
-		next += per;
-		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
-		if (!test_clock()) sleep_until(next);
+		frame_wait(&last);
 	}
 }
 
 void wipe_pace(void) {
-	static Uint64 next;
-	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
-	Uint64 n = SDL_GetPerformanceCounter();
-	next += per;
-	if (next < n || next > n + per * 2) next = n; /* (late: no wait at all) */
-	if (!test_clock()) sleep_until(next);
+	static Uint64 last;
+	anim_sync(true);
+	frame_wait(&last);
 }
 
 /* ---- closing a game */
@@ -692,8 +702,8 @@ void wipe_exit(Config* c) {
 	/* from off the right edge to off the left one, at the wipe's speed */
 	float from = wipe_dx(1), to = -(band_w() + (over() + planeH) * LEAN * 1.5f);
 	double len = wipeLen * (from - to) / from;
-	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
-	Uint64 start = ui_clock(), next = SDL_GetPerformanceCounter();
+	Uint64 start = ui_clock(), last = 0;
+	anim_sync(true);
 	for (;;) {
 		double t = (double) (ui_clock() - start) / SDL_GetPerformanceFrequency();
 		if (t > len) break;
@@ -712,9 +722,7 @@ void wipe_exit(Config* c) {
 		const char* sp = ui_script_shot_png();
 		if (sp) fprintf(stderr, "script: shot %s %s (closing RetroDS)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
 		ui_present();
-		next += per;
-		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
-		if (!test_clock()) sleep_until(next);
+		frame_wait(&last);
 	}
 	fs_report(&fsExit, "closing RetroDS");
 	free_snaps();

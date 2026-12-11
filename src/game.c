@@ -7185,6 +7185,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	enum GameExit exitTo = GAME_QUIT_APP;
 	bool done = false;
 	bool wasMenu = false;
+	bool wipedNow = false; /* (#95: this turn played the start's wipe: its time isn't a stall or a slow frame) */
 
 	/* #95: the game's loaded: the band up at the left edge before its first frame */
 	wipe_wait_band();
@@ -7212,7 +7213,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			const LoopMarks* p = &loopCur;
 			int queueMs = audio ? (int) (SDL_GetQueuedAudioSize(audio) / 4 * 1000 / want.freq) : 0;
 			double gap = p->valid ? (double) (t - p->top) * msPer : 0;
-			if (gap > STALL_MS && gap < 5000) {
+			if (gap > STALL_MS && gap < 5000 && !wipedNow) {
 				++stallCount;
 				if (gap > stallWorst) stallWorst = gap;
 				if (stallLogged < STALL_LINES) {
@@ -7232,6 +7233,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				}
 			}
 			loopCur = (LoopMarks) { .top = t, .cpuMs = thread_cpu_ms(), .preempt = thread_preemptions(), .queueMs = queueMs, .frame = (unsigned long long) frameCount };
+			wipedNow = false;
 		}
 		ahead_sync(); /* the core is the loop's again */
 		loopCur.synced = SDL_GetPerformanceCounter();
@@ -8311,6 +8313,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				if (audio) SDL_PauseAudioDevice(audio, 1);
 				wipe_play_over_game(draw_game);
 				if (audio) SDL_PauseAudioDevice(audio, 0);
+				wipedNow = true; /* (its time isn't this frame's: no slow frame noted) */
 				audioQuietUntil = frameCount + 150;
 			}
 			script_shot();
@@ -8345,8 +8348,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			double total = (double) (drawT1 - workT0) * msPer;
 			/* matched, each frame includes the wait for the display's refresh:
 			 * only one that missed its refresh (about two frames long) is slow */
-			if (!ff && !rewinding && pacedHz > 0 && total > frameSec * 1000.0 * 1.4) ++pacedMisses;
-			if (!ff && total > frameSec * 1000.0 * (pacedHz > 0 ? 1.4 : 1.0)) {
+			if (!ff && !rewinding && !wipedNow && pacedHz > 0 && total > frameSec * 1000.0 * 1.4) ++pacedMisses;
+			if (!ff && !wipedNow && total > frameSec * 1000.0 * (pacedHz > 0 ? 1.4 : 1.0)) {
 				SlowFrame f = { total, (double) (emuT0 - workT0) * msPer, (double) (emuT1 - emuT0 - raT) * msPer, (double) raT * msPer,
 					            (double) (drawT0 - emuT1) * msPer, (double) (drawT1 - drawT0) * msPer, 0, 0, 0,
 					            (unsigned long long) frameCount };

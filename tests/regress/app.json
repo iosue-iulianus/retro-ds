@@ -252,7 +252,7 @@
     "30 SHOT:turning",
     "72 SHOT:wiping"
    ],
-   "expect": "#95, a game sent by a frontend (no list), the turning way: at logo, both screens black and RetroDS's logo fading in at the top right of the top screen; at turning, the underline out of the logo, turned partway to the band's slant, on its way down and to the left; at wiping, the tall red band partway across both screens, the game left of it, black right of it, the logo still at the top right if the band hasn't reached it.",
+   "expect": "#95, a game sent by a frontend (no list), the turning way: at logo, both screens black and RetroDS's logo fading in at the top left of the top screen (always there: the owner, Dec 11, 2026); at turning, the underline out of the logo, turned partway to the band's slant, on its way down and to the left; at wiping, the tall red band partway across both screens, the game left of it, black right of it.",
    "checks": [
     {
      "type": "log",
