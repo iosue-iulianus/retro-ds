@@ -644,6 +644,16 @@ static const SDL_Color C_DIS = { 100, 100, 120, 255 };
 static Cheats cheats;
 static SDL_Rect tab_rect(int scr, int t);
 static SDL_Rect ach_area(int scr);
+static SDL_Color pause_dim(void);
+/* a short line over the game's picture ("Saved for this game", the cheats'
+ * count): on a plain key, which follows the theme (#87: no grey reads on
+ * every game's picture) */
+static void over_game_text(int scr, int x, int y, int cap, const char* text, int align) {
+	int w = ui_font_width(TF_BODY, cap, text) + cap * 2, h = cap * 2;
+	int x0 = align < 0 ? x - cap : align > 0 ? x - w + cap : x - w / 2;
+	ui_key(scr, (SDL_Rect) { x0, y - h / 2, w, h }, h / 2, KEY_PLAIN);
+	ui_font_text(scr, TF_BODY, x, y, cap, text, C_TEXT, align);
+}
 
 /* Every label a pause-menu button can show, for sizing the text so the
  * widest fits (item_label gives the current one). */
@@ -1005,7 +1015,7 @@ static void draw_cheats(int scr) {
 	/* top: Back box (where the Game tab is) and the title */
 	SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 	ui_fill_round(scr, b, C_BTN, rad);
-	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", ui_ink_on(C_BTN));
 	ui_fill_round(scr, t, C_BTN_EDGE, rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Cheats", ui_ink_on(C_BTN_EDGE));
 	/* (the list on a glass panel: rows as text, a faint line between them) */
@@ -1033,9 +1043,14 @@ static void draw_cheats(int scr) {
 		fit_text(line, sizeof(line), TF_BODY, tcap, c->desc, nameW);
 		ui_font_text(scr, TF_BODY, g.x + px * 4, y + g.rowH / 2, tcap, line, C_TEXT, -1);
 		SDL_Rect pill = { g.x + g.w - pillW - px * 3, y + px * 2, pillW, g.rowH - px * 4 };
-		ui_fill_round(scr, pill, c->on ? (SDL_Color) { 64, 168, 112, 255 } : (SDL_Color) { 60, 56, 84, 255 }, px * 2);
+		/* (On green, Off dark, or pale in the light theme; each pill's ink
+		 * as given, not the light theme's ink for text on its panel: #87) */
+		bool pale = !c->on && ui_theme_light();
+		SDL_Color pc = c->on ? (SDL_Color) { 64, 168, 112, 255 } : pale ? (SDL_Color) { 205, 206, 214, 255 } : (SDL_Color) { 60, 56, 84, 255 };
+		ui_fill_round(scr, pill, pc, px * 2);
+		if (!pale) ui_dark_layer(scr, pill);
 		ui_label(scr, pill.x + pill.w / 2, pill.y + pill.h / 2, tcap, c->on ? "On" : "Off",
-		         c->on ? C_TEXT : (SDL_Color) { 160, 156, 184, 255 });
+		         c->on || pale ? ui_ink_on(pc) : (SDL_Color) { 160, 156, 184, 255 });
 	}
 	ui_clip(scr, NULL);
 	/* scroll bar */
@@ -1054,7 +1069,7 @@ static void draw_cheats(int scr) {
 	}
 	char count[48];
 	snprintf(count, sizeof(count), tr("%d on"), cheats_on(&cheats));
-	ui_font_text(scr, TF_BODY, r.w - px * 4, r.h - g.tpx * 5, tcap, count, C_DIS, 1);
+	over_game_text(scr, r.w - px * 4, r.h - g.tpx * 5, tcap, count, 1);
 }
 
 /* ---------------------------------------------------------------- patches screen (GEN-9)
@@ -1655,7 +1670,7 @@ static void draw_patches(int scr) {
 	int rad = menu_geom(scr).rad, cap = menu_geom(scr).cap;
 	SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 	ui_fill_round(scr, b, C_BTN, rad);
-	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", ui_ink_on(C_BTN));
 	ui_fill_round(scr, t, C_BTN_EDGE, rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Patches", ui_ink_on(C_BTN_EDGE));
 	/* (the list on a glass panel: rows as text, a faint line between them) */
@@ -2690,7 +2705,7 @@ static void draw_ovl_menu(int scr) {
 	int rad = mg.rad, cap = mg.cap;
 	SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 	ui_fill_round(scr, b, C_BTN, rad);
-	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", ui_ink_on(C_BTN));
 	ui_fill_round(scr, t, C_BTN_EDGE, rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Overlays", ui_ink_on(C_BTN_EDGE));
 	int rows[8], n = ovl_rows(rows);
@@ -2791,7 +2806,7 @@ static void draw_hex(int scr) {
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 12, 10, 22, 255 });
 	SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 	ui_fill_round(scr, b, C_BTN, mg.rad);
-	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, mg.cap, "Back", C_TEXT);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, mg.cap, "Back", ui_ink_on(C_BTN));
 	ui_fill_round(scr, t, C_BTN_EDGE, mg.rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, mg.cap, "Hex color", ui_ink_on(C_BTN_EDGE));
 	SDL_Rect f = hex_field(scr);
@@ -3053,13 +3068,13 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 	/* the bar (This game's rows are kept for this game: a line saying so) */
 	if (curPage == PG_THISGAME) {
 		SDL_Rect r = srow_rect(scr, 0);
-		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, tr("Saved for this game"), C_DIS);
+		over_game_text(scr, r.x + r.w / 2, r.y + r.h / 2, cap, tr("Saved for this game"), 0);
 	}
 	for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h) {
 		SDL_Rect r = scope_rect(scr, h);
 		bool on = (h == 1) == scopeAll;
 		ui_key(scr, r, rad, on ? (rowSel == 0 ? KEY_SEL : KEY_LIT) : KEY_PLAIN);
-		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, h ? "All games" : "This game", on ? (rowSel == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT))) : C_DIS);
+		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, h ? "All games" : "This game", on ? (rowSel == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT))) : pause_dim());
 	}
 	const char* note = NULL;
 	bool noteGold = false;
@@ -3574,7 +3589,7 @@ static void draw_slot_pic(int scr, const PauseGeom* g, int i, SDL_Rect r, int ri
 		return;
 	}
 	int c = bigEmpty ? g->cap : g->cap * 4 / 5;
-	SDL_Color ink = ui_theme_light() ? (SDL_Color) { 150, 152, 166, 255 } : (SDL_Color) { 96, 96, 112, 255 };
+	SDL_Color ink = pause_dim(); /* (the menu's secondary grey: #87) */
 	ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2 - (bigEmpty ? c : 0), c, tr("Empty"), ink, 0);
 	if (bigEmpty) {
 		/* (between the arrows) */
@@ -3808,7 +3823,7 @@ static void draw_menu(void) {
 		rad = menu_geom(scr).rad;
 		SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 		ui_fill_round(scr, b, C_BTN, rad);
-		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
+		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT); /* (#84's to change) */
 		ui_fill_round(scr, t, C_BTN_EDGE, rad);
 		ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Achievements", ui_ink_on(C_BTN_EDGE));
 		ra_list_draw(scr, ach_area(scr));
