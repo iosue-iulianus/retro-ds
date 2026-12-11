@@ -32,6 +32,7 @@ has its picture), both.png (the two side by side), verdict.txt.
 
 Exits 0 when the replay reached the report's picture, 1 when not.
 """
+# serial: one report is one run of the app
 import argparse
 import json
 import os

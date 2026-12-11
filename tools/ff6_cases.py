@@ -7,7 +7,7 @@ in the harness, a chosen formation started (ff6 fight), statuses asked for,
 and the turn of the character the case is about waited for. The state at
 that point is kept in test-data/final-fantasy-vi/case-NAME.state.
 
-    ff6_cases.py make ROM [--data DIR] [--only NAME,...]   make the states
+    ff6_cases.py make ROM [--data DIR] [--only NAME,...] [-j N]   make the states (side by side)
     ff6_cases.py sheet ROM OUT.png [--data DIR] [--only ...]
                                  the game's picture beside RetroDS's page
                                  for every case, in one image
@@ -516,20 +516,20 @@ def state_path(data, name):
     return os.path.join(data, GAME, "case-%s.state" % name)
 
 
-def make(rom, data, only, out):
+def make(rom, data, only, out, jobs=1):
+    """each case's state, made in the harness from its save: the cases side
+    by side (jobs), each in its own folder and to its own state"""
     os.makedirs(out, exist_ok=True)
-    made = 0
-    for c in CASES:
-        if (only and c["name"] not in only) or "state" in c:
-            continue
+    todo = [c for c in CASES if not ((only and c["name"] not in only) or "state" in c)]
+
+    def one(c):
         o = os.path.join(out, c["name"])
         os.makedirs(o, exist_ok=True)
         srm = os.path.join(o, "case.srm")
         base = os.path.join(data, GAME, BASE[0])
         r = run([sys.executable, os.path.join(HERE, "ff6_save.py"), base, srm, "slot=%d" % BASE[1], "chars=%s:%d" % (base, BASE[2]), "rom=" + rom] + c["save"])
         if r.returncode:
-            print("%-20s the save: %s" % (c["name"], (r.stdout + r.stderr).strip()))
-            continue
+            return False, "%-20s the save: %s" % (c["name"], (r.stdout + r.stderr).strip())
         formation, kind = c.get("fight", ("0x20", "front"))   # (the type forced: the game's own choice is random)
         path = state_path(data, c["name"])
         if os.path.exists(path):
@@ -544,8 +544,14 @@ def make(rom, data, only, out):
         with open(os.path.join(o, "make.log"), "w") as f:
             f.write(text)
         ok = r.returncode == 0 and os.path.exists(path)
-        made += ok
-        print("%-20s %s" % (c["name"], "made" if ok else "FAILED: " + (re.findall(r".*(?:TIMED OUT|NO BATTLE|NOT THEIR TURN).*", text) or [text[-200:]])[0]))
+        return ok, "%-20s %s" % (c["name"], "made" if ok else "FAILED: " + (re.findall(r".*(?:TIMED OUT|NO BATTLE|NOT THEIR TURN).*", text) or [text[-200:]])[0])
+
+    from concurrent.futures import ThreadPoolExecutor
+    made = 0
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        for ok, line in pool.map(one, todo):   # (said in the table's order)
+            made += ok
+            print(line, flush=True)
     return 0 if made else 1
 
 
@@ -592,6 +598,7 @@ def main():
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--only")
     ap.add_argument("--out", default="/tmp/ff6-cases")
+    ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1), help="states made side by side (default: the cores less one)")
     a = ap.parse_args()
     only = a.only.split(",") if a.only else None
     if a.what == "list":
@@ -599,7 +606,7 @@ def main():
             print("%-20s %s\n%20s %s" % (c["name"], c["about"], "", c["note"]))
         return 0
     if a.what == "make":
-        return make(os.path.abspath(a.rom), a.data, only, a.out)
+        return make(os.path.abspath(a.rom), a.data, only, a.out, a.jobs)
     return sheet(os.path.abspath(a.rom), a.data, only, a.png, a.out)
 
 

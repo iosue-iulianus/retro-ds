@@ -42,6 +42,7 @@ What a run does:
 Out: build/duo-run/GAME-STATE/ (or --out): NAME.png, NAME.raw.png (the
 app's own stacked picture), retrods.log, report.txt.
 """
+# serial: one Duo, and RetroDS runs one game at a time on it
 import argparse
 import fnmatch
 import os

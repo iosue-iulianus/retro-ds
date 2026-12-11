@@ -10,5 +10,5 @@
 # pictures, and write down what you expected and what you saw.
 set -e
 cd "$(dirname "$0")/.."
-make >/dev/null
+make -j"$(nproc)" >/dev/null
 exec python3 tools/look.py "$@"

@@ -15,6 +15,7 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | `scripts/check-games.sh` | **the one command**: builds, then runs the whole suite |
 | `scripts/pr-check.sh` | before a pull request: the build, the translations, the suite once (the games the branch touches with short soaks, or all of them with the whole soaks when shared code changed; `--full` every case, always before a release) and the theme check when the branch changes what it draws (always with `--full`); its Host: line says which suite and soaks ran, and whether the theme check did |
 | `tools/regress.py` | the suite's runner |
+| `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, a file under `src/` or `tools/` is on no list for `--changed`, or a page RetroDS draws is left out of the theme check; `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
 | `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case |
 | `scripts/look.sh`, `tools/look.py` | the real app without a screen at the Duo's two screen sizes: both screens in one picture, or a frame sheet |
@@ -162,6 +163,55 @@ can't be checked on the PC (they're listed by `--uncovered`, apart).
 A test state comes from the harness (`save`), from the app
 (`HOME+R`), from the Duo (`scripts/install-duo.sh` backs the owner's up
 into `../test-data/duo-backups/`), or from a bug report (`tools/replay.py`).
+
+## Adding a game to the suite
+
+A new game follows the suite's patterns from its first pull request: its
+cases run side by side, `--changed` picks it from its own files, its soak
+is short on a pull request and whole before a release, its pages are in
+the theme check. `tools/suite_check.py` checks each step below and fails,
+naming what's missing, so nothing depends on remembering them
+(`scripts/pr-check.sh` runs it; `tools/suite_check.py test` makes each
+failure on purpose and sees it found). Yoshi's Island as the example:
+
+1. **The table.** Its row in `tools/games.py`'s `GAMES`: tag, name, ROM,
+   test data folder, rules page, rule prefix, system (one of
+   `src/system.c`'s), `check_games.py`'s option:
+   `"yi": ("Yoshi's Island", ["Super Mario World 2*Yoshi*(USA).sfc"], "yoshis-island", "yoshis-island.md", "YI", "snes", "--yi")`.
+2. **Its rules page**, `docs/games/yoshis-island.md`, each rule
+   `**YI-1. Title.**` (a rules page with no game in the table fails).
+3. **Help's Supported Games list** (`src/library.c`'s `supportedGames`)
+   names it: each of the table's games is on it, and nothing else.
+4. **Its files** on `tools/regress_changed.py`'s lists, so `--changed`
+   runs it from them: `OWN["yi"]` has `src/yi.[ch]`, `src/game_yi.c`, the
+   rules page, `tests/regress/yi.json` and `tools/yi_*.py`. Every file
+   under `src/` and `tools/` is on one list: a game's `OWN`, `SHARED`
+   (every game runs it: a change to it runs them all) or `NO_EFFECT`
+   (nothing the suite runs). A game's `src/game_<x>.c` is always its own.
+5. **Its cases**, `tests/regress/yi.json` with `"game": "yi"`: every rule
+   that isn't retired named by a case's `rules`, or on the file's
+   `by_hand` with why (`YI-10`, `YI-24`); a fresh boot (`yi-fresh-boot`:
+   `"fresh_boot": true`, `"sanitize": true`).
+6. **Its soak**: `yi-soak`, `"soak": {"ticks": 2500, "seed": 7}`,
+   `"slow": true`. A pull request runs its first 300 ticks (`short_ticks`
+   to change that), `--full` and a release all of it, so `ticks` must be
+   more than the short length. A soak written as a check
+   (`tools/check_games.py`'s `ff6soak`) reads `RETRODS_SOAKS` for its two
+   lengths and is on `tools/regress.py`'s `SOAK_CHECKS`.
+7. **Its pages.** A page RetroDS draws for it (a Settings tile, a pause
+   menu page, a Help tab, an integration, a pause menu layout) is a run's
+   page in `tools/theme_check.py`'s `RUNS`, described as the source names
+   it ("Settings > NAME", "the NAME page", "Help: NAME", "Settings >
+   Integrations, NAME chosen", "NAME:") with its `MARKS`. Its settings on
+   the This game page are drawn by the same code as Super Mario World's
+   (`pause-this-game`).
+8. **Run it.** `scripts/check-games.sh yi` twice: it must pass both. Its
+   cases' times are recorded (`build/regress-times.json`, read from every
+   worktree) for the longest-first order; a case with none is a warning.
+9. **On every core.** A new script or runner takes `-j/--jobs` (the cores
+   less one by default) and builds with `make -j"$(nproc)"`; one that must
+   run one thing at a time says why in a `serial:` comment
+   (`tools/duo_run.py`: one Duo). The check warns about any other.
 
 ## The theme check
 

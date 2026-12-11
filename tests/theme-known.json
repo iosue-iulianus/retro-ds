@@ -819,7 +819,13 @@
    "settings: light-teal: contrast: 'Cocoon FE, ES-DE' (screen 1 at 801,647)",
    "settings: light-teal: contrast: 'Language, updates, save states' (screen 1 at 191,852)",
    "help-games: dark-green: contrast: 'Back' (screen 1 at 974,868)",
-   "help: dark-green: contrast: 'Back' (screen 1 at 974,868)"
+   "help: dark-green: contrast: 'Back' (screen 1 at 974,868)",
+   "settings-integrations-esde: dark-green: contrast: 'ES-DE' (screen 1 at 65,238)",
+   "settings-integrations-esde: dark-red: contrast: 'ES-DE' (screen 1 at 65,238)",
+   "settings-integrations-esde: dark-teal: contrast: 'ES-DE' (screen 1 at 65,238)",
+   "settings-integrations-esde: light-green: contrast: 'ES-DE' (screen 1 at 65,238)",
+   "settings-integrations-esde: light-red: contrast: 'ES-DE' (screen 1 at 65,238)",
+   "settings-integrations-esde: light-teal: contrast: 'ES-DE' (screen 1 at 65,238)"
   ]
  }
 }
