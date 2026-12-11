@@ -220,6 +220,7 @@ public class LauncherActivity extends Activity {
                 launchLog(this, "couldn't start the game: " + e);
             }
             finish();
+            overridePendingTransition(0, 0);
             return;
         }
         /* A task of its own (see taskAffinity in the manifest): started inside
@@ -228,7 +229,9 @@ public class LauncherActivity extends Activity {
         game.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Log.i(TAG, "launcher on display " + getWindowManager().getDefaultDisplay().getDisplayId()
                 + ", starting the game on display " + Display.DEFAULT_DISPLAY);
-        ActivityOptions options = ActivityOptions.makeBasic();
+        /* (no window animation: Android slid the game's new task in from the
+         * right, a light edge on it; #95's band is the start's animation) */
+        ActivityOptions options = ActivityOptions.makeCustomAnimation(this, 0, 0);
         options.setLaunchDisplayId(Display.DEFAULT_DISPLAY);
         try {
             startActivity(game, options.toBundle());
@@ -241,6 +244,7 @@ public class LauncherActivity extends Activity {
             }
         }
         finish();
+        overridePendingTransition(0, 0);
     }
 
     /** Another display besides the main one (RG DS, AYN Thor, Retroid Pocket

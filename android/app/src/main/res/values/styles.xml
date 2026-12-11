@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The game's activities: black, and no window animation when they
+         open (Android slid RetroDS's window in from the right, with a light
+         edge, when a frontend started a game: the owner, Dec 11, 2026; #95's
+         own band is the start's animation) -->
+    <style name="RetroDS.Game" parent="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
