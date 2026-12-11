@@ -262,7 +262,9 @@ not handoff files or checklists kept by hand.
 2. **One issue, one session, one branch and worktree:**
    `scripts/issue-start.sh N [slug]` makes `<slug>-issue-N` from the
    latest `origin/retrods` (not tracking it) and its worktree
-   `../retrods-<slug>-issue-N` with `deps` linked (names:
+   `../retrods-<slug>-issue-N` with `deps` and the cores
+   (`build/host/*_libretro.so`, as `setup-host.sh` links them) linked
+   (names:
    `scripts/issue-names.sh`); run again, it prints the worktree. Never
    work in a worktree another session is using.
 3. **What was learned** goes in `../findings.md` (beside the repository,
@@ -273,16 +275,23 @@ not handoff files or checklists kept by hand.
    `../handoff-*.md` stay until their work is done, then move to
    `../handoffs-done/`.
 4. **Before the pull request:** `scripts/pr-check.sh` in the worktree,
-   on a clean tree (the CI scripts' self-tests, no game data in the
-   branch, the desktop build, the translations, the suite, the theme
-   check). The suite runs once (#94): `check-games.sh --changed`, the
+   on a clean tree (the CI scripts' self-tests, `tools/suite_check.py`,
+   no game data in the branch, the desktop build, the desktop Android
+   build (`tools/androidtest/`, when Android-side code changed: #82), the
+   translations, the suite, the theme check). `tools/suite_check.py` (#99)
+   fails, naming what's missing, when a game, a file under `src/` or
+   `tools/` or a page RetroDS draws is outside the suite's patterns: a new
+   game follows `docs/TESTING.md`'s "Adding a game to the suite". The suite runs once (#94): `check-games.sh --changed`, the
    games the branch touches, or every game when shared code, the Makefile
    or the test tools changed (`tools/regress_changed.py` decides);
    `--full` for every case whatever changed. A run of the games a branch
    touches has short soaks (each soak's first seconds); every game and
    `--full` the whole soaks. The theme check runs when the branch changes
    what it draws (`regress_changed.py`'s `UI` list), always with `--full`
-   (#96). Its pass leaves the commit's
+   (#96); the desktop Android build when it changes Android-side code
+   (its `ANDROID` list and the sources with an `#ifdef __ANDROID__`),
+   always with `--full` (#82): "androidtest: skipped (no Android
+   changes)" on the Host: line otherwise. Its pass leaves the commit's
    stamp, which the stop hook and `scripts/verified.sh` take: no second run
    of the suite for the same commit. It prints the template's **Host:**
    line saying which suite and soaks ran ("check-games, changed: sm ff6:
@@ -492,7 +501,8 @@ There is no release workflow: a release is made by hand.
    bumped and `CHANGELOG.md`'s Unreleased dated (only there, not before),
    then `scripts/pr-check.sh --full` on it: **the whole suite, always**,
    before a release (#94), whatever the branch touches, with the whole
-   soaks and the theme check (#96); its Host: line in
+   soaks, the theme check (#96) and the desktop Android build (#82); its
+   Host: line in
    the pull request. The pull request merges into `retrods`, whose push
    runs CI.
 2. **The APK** is that push's Android run (the release-signed build).

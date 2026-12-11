@@ -173,4 +173,7 @@ app's data. On the desktop, the update path is tried against
 `tools/androidtest/` builds the desktop app with `__ANDROID__` and stand-ins
 for the Java side (`build/host/retrods-android`): the second display at any
 size (`STUB_SECOND=WxH`, or `none` for one display, with a hinge), the
-folder picker, the sign-in box, the update path. Its README says how.
+folder picker, the sign-in box, the update path, the menus' Android-only
+rows (Video clips, Folders, Rotation). `scripts/pr-check.sh` builds it
+when a pull request changes Android-side code, and with `--full`. Its
+README says how.

@@ -601,15 +601,28 @@ figure{display:inline-block;margin:4px;vertical-align:top}small{font-weight:norm
 TIMES = os.path.join(ROOT, "build", "regress-times.json")   # each case's seconds in the last run that had it
 
 
+def recorded_times(root=ROOT):
+    """{case: seconds}: this worktree's last runs, with the cases it hasn't
+    run taken from the repository's other worktrees (#99: a fresh worktree's
+    first run ordered by the times measured elsewhere, not by guesses)"""
+    out = {}
+    for d in stamp_dirs(root):
+        try:
+            got = json.load(open(os.path.join(os.path.dirname(d), "regress-times.json")))
+        except (OSError, ValueError):
+            continue
+        for k, v in got.items():
+            out.setdefault(k, v)
+    return out
+
+
 def expected_secs(case, times=None):
-    """how long a case should take: its last run's time here, else a guess
-    by its kind (a soak minutes, a check a minute or so, an app case less)"""
+    """how long a case should take: its last run's time (recorded_times),
+    else a guess by its kind (a soak minutes, a check a minute or so, an app
+    case less)"""
     if times is None:
         if not hasattr(expected_secs, "times"):
-            try:
-                expected_secs.times = json.load(open(TIMES))
-            except (OSError, ValueError):
-                expected_secs.times = {}
+            expected_secs.times = recorded_times()
         times = expected_secs.times
     if time_key(case) in times:
         return times[time_key(case)]
@@ -618,8 +631,13 @@ def expected_secs(case, times=None):
     return 300 if case.get("slow") else 90 if case["kind"] == "check" else 40
 
 
+# the checks (tools/check_games.py) that are soaks: each reads RETRODS_SOAKS
+# for its short and full lengths (tools/suite_check.py looks)
+SOAK_CHECKS = ["ff6soak"]
+
+
 def is_soak(case):
-    return "soak" in case or case.get("check") == "ff6soak"
+    return "soak" in case or case.get("check") in SOAK_CHECKS
 
 
 def time_key(case):
@@ -631,7 +649,10 @@ SOAKS = ["full"]   # (this run's --soaks, for time_key)
 
 
 def save_times(results):
-    times = dict(getattr(expected_secs, "times", {}))
+    try:
+        times = json.load(open(TIMES))   # (this worktree's own: the others' stay theirs)
+    except (OSError, ValueError):
+        times = {}
     times.update({time_key(r["case"]): round(r["secs"], 1) for r in results if not r["skipped"] and not r["error"]})
     try:
         os.makedirs(os.path.dirname(TIMES), exist_ok=True)

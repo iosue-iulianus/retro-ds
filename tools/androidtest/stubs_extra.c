@@ -1,6 +1,6 @@
+#define _GNU_SOURCE /* (sched_setaffinity: before any header) */
 #include "android.h"
 void android_second_set_interval(int i) { (void) i; }
-#define _GNU_SOURCE
 #include <sched.h>
 #include <stdio.h>
 void android_set_pinning(bool on) { (void) on; }
@@ -36,3 +36,42 @@ bool android_one_display(void) {
 }
 int android_rotation_get(void) { return stubRotation; }
 void android_rotation_set(int mode) { stubRotation = mode; }
+
+/* Java's touches (their own event type): none here, touches come as SDL's */
+Uint32 android_touch_event(void) { return 0; }
+void android_touch_pos(const SDL_Event* ev, float* x, float* y) { (void) ev, *x = 0, *y = 0; }
+/* the screens' gap by the model's name (the Duo's): STUB_GAP_MM, else none */
+int android_screen_gap_mm(void) { return getenv("STUB_GAP_MM") ? atoi(getenv("STUB_GAP_MM")) : 0; }
+
+/* screenshots and clips: STUB_MEDIA as Pictures/RetroDS, else the state
+ * folder's as on the desktop; media store and share sheet logged */
+bool android_media_dir(bool video, char* out, size_t size) {
+	(void) video;
+	const char* d = getenv("STUB_MEDIA");
+	if (!d || !*d) return false;
+	snprintf(out, size, "%s", d);
+	return true;
+}
+void android_media_scan(const char* path, const char* mime) { fprintf(stderr, "stub: media scan %s (%s)\n", path, mime); }
+void android_share(const char* path, const char* mime) { fprintf(stderr, "stub: share %s (%s)\n", path, mime); }
+
+/* Android's text dialogs (SteamGridDB's key and search, a bug report's
+ * note): each answers at once with STUB_TEXT, or is cancelled without it */
+static int textAsked = -1;
+bool android_text_dialog(int id, const char* title, const char* message, const char* hint, const char* text, bool secret) {
+	(void) message, (void) hint, (void) text, (void) secret;
+	fprintf(stderr, "stub: text dialog %d: %s\n", id, title);
+	textAsked = id;
+	return true;
+}
+bool android_note_dialog(int id, const char* title, const char* message, const char* hint) {
+	return android_text_dialog(id, title, message, hint, "", false);
+}
+int android_take_text(int id, char* out, size_t size) {
+	if (id != textAsked) return 0;
+	textAsked = -1;
+	const char* t = getenv("STUB_TEXT");
+	if (!t) return -1;
+	snprintf(out, size, "%s", t);
+	return 1;
+}

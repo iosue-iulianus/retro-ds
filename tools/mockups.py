@@ -23,6 +23,7 @@ import argparse
 import itertools
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image, ImageDraw
 
@@ -42,6 +43,7 @@ def main():
     ap.add_argument("--save")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(games.REPO), "ui-mockups"))
     ap.add_argument("--cols", type=int)
+    ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1), help="options drawn side by side (default: the cores less one)")
     a = ap.parse_args()
     axes = [("set", v.split("=", 1)[0], v.split("=", 1)[1].split(",")) for v in a.vary]
     axes += [("env", v.split("=", 1)[0], v.split("=", 1)[1].split(",")) for v in a.env]
@@ -49,20 +51,28 @@ def main():
         sys.exit("mockups: nothing to vary (--vary key=a,b or --env KEY=a,b)")
     out = os.path.join(a.out, a.name)
     os.makedirs(out, exist_ok=True)
-    tiles = []
-    for combo in itertools.product(*[ax[2] for ax in axes]):
+
+    def draw(combo):
         settings = {ax[1]: v for ax, v in zip(axes, combo) if ax[0] == "set"}
         env = {ax[1]: v for ax, v in zip(axes, combo) if ax[0] == "env"}
         label = ", ".join("%s = %s" % (ax[1], v) for ax, v in zip(axes, combo))
         fname = "-".join(v.replace("/", "_") or "none" for v in combo)
         r = look.run(a.game, a.state, a.script, out=os.path.join(out, ".work-" + fname), settings=settings, save=a.save, env_extra=env)
         if not r["windows"]:
-            sys.exit("mockups: no picture for %s (see %s/retrods.log)" % (label, r["out"]))
+            return label, None, "mockups: no picture for %s (see %s/retrods.log)" % (label, r["out"])
         win = list(r["windows"].values())[-1]
         pic = look.held(win, 0.5)
         pic.save(os.path.join(out, fname + ".png"))
-        tiles.append((label, pic))
-        print(os.path.join(out, fname + ".png"))
+        return label, pic, os.path.join(out, fname + ".png")
+
+    # (each option its own run of the app, side by side; the page keeps their order)
+    with ThreadPoolExecutor(max_workers=a.jobs) as pool:
+        drawn = list(pool.map(draw, itertools.product(*[ax[2] for ax in axes])))
+    for label, pic, said in drawn:
+        if pic is None:
+            sys.exit(said)
+        print(said)
+    tiles = [(label, pic) for label, pic, _ in drawn]
     cols = a.cols or (len(axes[-1][2]) if len(axes) > 1 else min(len(tiles), 4))
     w, h = tiles[0][1].size
     k = min(1.0, 640 / w)
