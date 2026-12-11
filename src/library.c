@@ -2611,7 +2611,7 @@ static const PaneGroup integrations[] = {
  * RetroAchievements' look (#84) goes in a group of its own. */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation", "crt_on_exit" }, NULL, 0, true },
+	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, true },
 	{ N_("Library Art"), { "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
 };
@@ -2917,24 +2917,27 @@ static SDL_Rect pane_list(int scr) {
 	SDL_Rect p = set_panel(scr);
 	int top = p.y + px * 22, ng, w = 0, room = p.w - px * 12;
 	const PaneGroup* gs = page_groups(setPage, &ng);
-	for (int i = 0; i < ng; ++i) w = SDL_max(w, ui_font_width(TF_BOLD, px * 5, tr(gs[i].name)) + px * 12);
+	for (int i = 0; i < ng; ++i) w = SDL_max(w, ui_font_width(TF_BOLD, px * 5, tr(gs[i].name)) + px * 15);
 	w = SDL_clamp(w, room * 24 / 100, room * 33 / 100);
 	return (SDL_Rect) { p.x + px * 6, top, w, p.y + p.h - px * 6 - top };
 }
+/* the left pane's keys end this far (layout units) short of the line between
+ * the panes (the owner, Dec 11, 2026: they were too close to it) */
+#define PANE_GAP 3
 static SDL_Rect pane_item(int scr, int i) {
 	int px = (int) ui_px(scr);
 	SDL_Rect l = pane_list(scr);
-	return (SDL_Rect) { l.x, l.y + i * (px * 16 + px * 2), l.w, px * 16 };
+	return (SDL_Rect) { l.x, l.y + i * (px * 16 + px * 2), l.w - PANE_GAP * px, px * 16 };
 }
 static SDL_Rect pane_back(int scr) {
 	int px = (int) ui_px(scr);
 	SDL_Rect l = pane_list(scr);
-	return (SDL_Rect) { l.x, l.y + l.h - px * 14, l.w, px * 14 };
+	return (SDL_Rect) { l.x, l.y + l.h - px * 14, l.w - PANE_GAP * px, px * 14 };
 }
 static SDL_Rect pane_card(int scr) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr), l = pane_list(scr);
-	int x = l.x + l.w + px * 4;
+	int x = l.x + l.w + px * 3;
 	return (SDL_Rect) { x, l.y, p.x + p.w - px * 6 - x, l.h };
 }
 /* the right pane's row slot s (level with the groups) */
@@ -4760,11 +4763,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		else SDL_Delay(15);
 	}
 	if (quit && !osQuit && !uiQuit && chosen < 0) {
-		/* closing RetroDS: the screens switch off as a CRT's (#95) */
+		/* closing RetroDS: the band wipes it away, right to left (#95) */
 		ui_clear();
 		draw_list(cfg, ls, sel, scroll);
 		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-		wipe_crt(cfg);
+		wipe_exit(cfg);
 	}
 	ui_touch_follow(true);
 	free_thumbs();
