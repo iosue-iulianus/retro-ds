@@ -170,8 +170,7 @@
    "state": "duo-auto-2026-11-25-first-save",
    "soak": {
     "ticks": 2000,
-    "seed": 9,
-    "chunks": 3
+    "seed": 9
    },
    "checks": [
     {

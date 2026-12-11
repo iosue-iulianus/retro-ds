@@ -398,8 +398,7 @@
    "state": "harness-pendants-outside",
    "soak": {
     "ticks": 2500,
-    "seed": 5,
-    "chunks": 5
+    "seed": 5
    }
   }
  ]

@@ -270,8 +270,7 @@
    "state": "harness-yi2-reserve-mushroom",
    "soak": {
     "ticks": 2500,
-    "seed": 3,
-    "chunks": 4
+    "seed": 3
    },
    "checks": [
     {

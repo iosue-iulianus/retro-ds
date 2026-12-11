@@ -244,8 +244,7 @@
    "state": "duo-auto-latest",
    "soak": {
     "ticks": 2500,
-    "seed": 11,
-    "chunks": 7
+    "seed": 11
    }
   }
  ]
