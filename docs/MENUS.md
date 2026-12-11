@@ -114,7 +114,7 @@ and Back; each tile opens a page of rows (`setPages`), or two panes
 | Category | Rows |
 |---|---|
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
-| **App Appearance** | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation, CRT effect), **Library Art** (SteamGridDB art, SteamGridDB key, Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo, RetroDS logo size) |
+| **App Appearance** | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation, CRT effect), **Library Art** (SteamGridDB art, SteamGridDB key, Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |

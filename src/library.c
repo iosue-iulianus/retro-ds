@@ -1269,7 +1269,7 @@ static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
 /* The top screen with SteamGridDB's art (steamgriddb_layout): Fill, the
  * hero covering the screen above the strip (its sides cut); or Banner, all
  * of it across the top fading into the background (no hero: the
- * background). Our logo small at the top left or right (steamgriddb_brand);
+ * background). Our logo small at the top left, or none (steamgriddb_brand);
  * the game's logo where steamgriddb_logo puts it (SteamGridDB's, else the
  * ROM's); the picture of where the game carries on from in the bottom
  * right corner on a dark plate, with when it was taken (steamgriddb_save).
@@ -1384,9 +1384,9 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	/* our logo at the top left or right (its dark-theme one: it's over art):
 	 * Large, as without SteamGridDB (the same size and place), Small or Off
 	 * (steamgriddb_brand_size) */
-	bool brandRight = !strcmp(cfg->sgdbBrand, "right");
+	bool brandRight = false; /* (always top left since Dec 11, 2026: the owner) */
 	int brandBottom = m;
-	int brandH = (int) (px * 18 * 3 / 2 * 4 / 5 * SDL_clamp(cfg->sgdbBrandSize, 0, 100) / 100);
+	int brandH = config_brand_on(cfg) ? (int) (px * 18 * 3 / 2 * 4 / 5 * SDL_clamp(cfg->sgdbBrandSize, 0, 100) / 100) : 0;
 	if (!art_ready(&brandShade) && brandImages[BRAND_LOGO].png) {
 		SDL_Surface* s = image_load_mem(brandImages[BRAND_LOGO].png, brandImages[BRAND_LOGO].size);
 		SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;

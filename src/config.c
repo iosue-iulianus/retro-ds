@@ -35,7 +35,7 @@ void config_defaults(Config* c) {
 	strcpy(c->pauseMenu, "compact");
 	strcpy(c->sgdbLayout, "fill");
 	strcpy(c->sgdbLogo, "left");
-	strcpy(c->sgdbBrand, "left");
+	strcpy(c->sgdbBrand, "on");
 	c->sgdbSave = true;
 	c->sgdbLogoSize = 100;
 	c->sgdbBounce = true;
@@ -301,7 +301,12 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("pause_menu", pauseMenu)
 	STR("steamgriddb_layout", sgdbLayout)
 	STR("steamgriddb_logo", sgdbLogo)
-	STR("steamgriddb_brand", sgdbBrand)
+	if (!strcmp(key, "steamgriddb_brand")) {
+		/* (On or Off since Dec 11, 2026, always at the top left: the owner;
+		 * before, its place, Top left or Top right: either is On) */
+		snprintf(c->sgdbBrand, sizeof(c->sgdbBrand), "%s", !strcmp(val, "off") ? "off" : "on");
+		return true;
+	}
 	BOOL("steamgriddb_save", sgdbSave)
 	INT("steamgriddb_logo_size", sgdbLogoSize)
 	BOOL("steamgriddb_bounce", sgdbBounce)
@@ -498,8 +503,8 @@ static const SettingChoice chStartAnim[] = { { "paced", "Paced to loading", 0 },
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chPauseMenu[] = { { "compact", "Compact", 0 }, { "gallery", "Gallery", 0 } };
 static const SettingChoice chSgdbLayout[] = { { "fill", "Fill", 0 }, { "banner", "Banner", 0 } };
-static const SettingChoice chSgdbBrandSize[] = { { "100", "Large", 100 }, { "80", "Medium", 80 }, { "65", "Small", 65 }, { "0", "Off", 0 } };
-static const SettingChoice chSgdbBrand[] = { { "left", "Top left", 0 }, { "right", "Top right", 0 } };
+static const SettingChoice chSgdbBrandSize[] = { { "100", "Large", 100 }, { "80", "Medium", 80 }, { "65", "Small", 65 } };
+static const SettingChoice chSgdbBrand[] = { { "on", "On", 0 }, { "off", "Off", 0 } };
 static const SettingChoice chSgdbLogo[] = { { "left", "Bottom left", 0 }, { "bottomcentre", "Bottom center", 0 }, { "bottomright", "Bottom right", 0 },
 	                                            { "centre", "Center", 0 },
 	                                            { "topleft", "Top left", 0 }, { "topcentre", "Top center", 0 }, { "right", "Top right", 0 } };
@@ -550,7 +555,7 @@ static const Setting settingsTable[] = {
 	{ "steamgriddb_logo_size", "Game logo size", SF_INT, OFFB(sgdbLogoSize), ARR(chSgdbLogoSize), 0, 0, 0, NULL, "How big the game's logo is over the art." },
 	{ "steamgriddb_save", "Save-state picture", SF_BOOL, OFFB(sgdbSave), ARR(chOnOff), 0, 0, 0, NULL, "The picture of where you left off, in the corner of the art." },
 	{ "steamgriddb_brand_size", "RetroDS logo size", SF_INT, OFFB(sgdbBrandSize), ARR(chSgdbBrandSize), 0, 0, 0, NULL, "RetroDS's own logo over the art. Large: as without SteamGridDB." },
-	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it." },
+	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "RetroDS's own logo at the top left, over the art." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "4:3: as on a TV. Pixel Perfect: square pixels at a whole size, the sharpest." },
 	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },

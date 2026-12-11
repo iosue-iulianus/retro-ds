@@ -394,11 +394,12 @@ void wipe_start(Config* c, const char* rom, bool list) {
 	snapDue = animate && list;
 	barScr = -1;
 	if (animate && !list) {
-		/* from a frontend: black, the logo at the top right at Settings' size (Off: none) */
+		/* from a frontend: black, the logo at the top left (always: the owner,
+		 * Dec 11, 2026) at Settings' size (Off: none) */
 		int scr = 0;
 		float px = ui_px(scr);
 		int m = (int) (px * 6), full = (int) (px * 18 * 3 / 2);
-		int h = (int) (full * 4 / 5 * SDL_clamp(c->sgdbBrandSize, 0, 100) / 100);
+		int h = config_brand_on(c) ? (int) (full * 4 / 5 * SDL_clamp(c->sgdbBrandSize, 0, 100) / 100) : 0;
 		SDL_Rect r = screens[scr].rect;
 		SDL_Surface* pic = SDL_CreateRGBSurfaceWithFormat(0, r.w, r.h, 32, SDL_PIXELFORMAT_RGBA32);
 		SDL_Surface* s = h > 0 ? wipe_bare_logo(false) : NULL;
@@ -408,7 +409,7 @@ void wipe_start(Config* c, const char* rom, bool list) {
 			if (s) {
 				int w = s->w * h / s->h, y = m + SDL_max(0, (full - h) / 2);
 				if (c->sgdbBrandSize < 100) y = m;
-				barScr = scr, barLogo = (SDL_Rect) { r.w - m - w, y, w, h };
+				barScr = scr, barLogo = (SDL_Rect) { m, y, w, h };
 				SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_BLEND);
 				SDL_BlitScaled(s, NULL, pic, &barLogo);
 			}
