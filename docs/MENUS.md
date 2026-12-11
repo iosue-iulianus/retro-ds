@@ -147,7 +147,13 @@ rows scrolls them. A row too narrow for its label and value (the Thor's
 bottom screen) sets both smaller alike.
 
 **App Appearance** (#93, the owner's groups, Dec 11, 2026): Theme, Menus,
-Library Art, Library Logos (the table above). SteamGridDB's art switch and
+Library Art, Library Logos (the table above). Under Menus' rows, a
+picture of the pause menu in the layout set (Compact or Gallery), in the
+theme's light or dark, centred in the pane: it changes as Pause menu is
+stepped, and a tap on it sets the other layout. The pictures are static
+(the owner, Dec 11, 2026): the real menu drawn on the PC as Android shows
+it, over a black game screen, `assets/menus/` embedded by
+`tools/embed_menus.py`. SteamGridDB's art switch and
 key move to Integrations with #90; the game start animation (#95) goes in
 Menus, RetroAchievements' look (#84) in a group of its own. Y on the game
 list with SteamGridDB on and no key opens it at the key's row.

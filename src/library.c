@@ -7,6 +7,7 @@
 #include "ui.h"
 #include "logo.h"
 #include "brand.h"
+#include "menus.h"
 #include "emu.h"
 #include "system.h"
 #include "sotn.h"
@@ -2553,6 +2554,7 @@ typedef struct {
 	const char* keys[PANE_KEYS];
 	const char* const* steps;
 	int nSteps;
+	bool pausePics; /* the pause menu's two layouts as pictures under the rows (Menus, #93) */
 } PaneGroup;
 #define NSTEPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
@@ -2581,7 +2583,7 @@ static const PaneGroup integrations[] = {
  * RetroAchievements' look (#84) in a group of its own. */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags" } },
+	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags" }, NULL, 0, true },
 	{ N_("Library Art"), { "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
 };
@@ -2955,6 +2957,33 @@ static void draw_pane_steps(int scr, SDL_Rect area, const PaneGroup* in) {
 	}
 }
 
+/* The Menus group's picture of the pause menu (the owner, Dec 11, 2026):
+ * the layout set (Compact or Gallery), in the theme's light or dark, as large
+ * as the pane's foot allows; it changes as the Pause menu row is stepped, and
+ * a tap on it sets the other one. */
+static SDL_Texture* menuPicTex[MENU_PIC_COUNT][2];
+static int menuPicW, menuPicH;
+static bool pause_gallery(const Config* cfg) {
+	return !strcmp(cfg->pauseMenu, "gallery");
+}
+/* its place under nv rows: 4:3, centred in the pane across and in the room
+ * between the note (two lines kept) and the pane's foot */
+static SDL_Rect pane_pic(int scr, int nv) {
+	int px = (int) ui_px(scr);
+	SDL_Rect c = pane_card(scr), last = pane_row(scr, nv - 1);
+	int top = last.y + last.h + px * 26, bottom = c.y + c.h - px * 4;
+	int w = c.w - px * 8, h = w * 3 / 4;
+	if (h > bottom - top) h = SDL_max(px * 20, bottom - top), w = h * 4 / 3;
+	return (SDL_Rect) { c.x + (c.w - w) / 2, top + (bottom - top - h) / 2, w, h };
+}
+static void draw_pause_pic(const Config* cfg, int scr, int nv) {
+	bool light = ui_theme_light();
+	int id = pause_gallery(cfg) ? (light ? MENU_PIC_GALLERY_LIGHT : MENU_PIC_GALLERY_DARK) : (light ? MENU_PIC_COMPACT_LIGHT : MENU_PIC_COMPACT_DARK);
+	if (!menuPicTex[id][0] && !menuPicTex[id][1]) ui_load_png(menuImages[id].png, menuImages[id].size, menuPicTex[id], &menuPicW, &menuPicH);
+	SDL_Rect r = pane_pic(scr, nv);
+	ui_image(scr, menuPicTex[id], menuPicW, menuPicH, "stretch", &r);
+}
+
 /* a row's note: what it does (NULL: none) */
 static const char* row_note(const Setting* st, const char* id) {
 	if (st) return st->note;
@@ -3029,6 +3058,10 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, tw, px * 4, integMsg) + px * 4 : 0;
 	SDL_Rect area = { tx, last.y + last.h + px * 7, tw, 0 };
 	area.h = c.y + c.h - px * 5 - msgH - area.y;
+	if (g->pausePics) {
+		draw_pause_pic(cfg, scr, nv);
+		area.h = pane_pic(scr, nv).y - px * 6 - area.y;
+	}
 	if (g->nSteps) {
 		draw_pane_steps(scr, area, g);
 	} else if (n && pane_usable(cfg, g) < 0) {
@@ -3120,6 +3153,14 @@ static bool pane_input(Config* cfg, int ls) {
 			SDL_Rect r = pane_item(ls, i);
 			if (SDL_PointInRect(&q, &r) && i != paneSel) paneSel = i, paneFocus = 0, paneRow = 0, paneTop = 0;
 			else if (SDL_PointInRect(&q, &r)) paneFocus = 0;
+		}
+		SDL_Rect pic = pane_pic(ls, nv);
+		if (paneSel < ng && g->pausePics && SDL_PointInRect(&q, &pic)) {
+			/* the picture: the other layout set, the Pause menu row chosen */
+			const Setting* st = config_setting("pause_menu");
+			for (int k = 0; k < n; ++k)
+				if (rows[k] == st) paneFocus = 1, paneRow = k;
+			if (st && config_set_option(cfg, "pause_menu", pause_gallery(cfg) ? "compact" : "gallery")) setting_changed(cfg, st);
 		}
 		for (int s = 0; s < nv && paneSel < ng; ++s) {
 			int k = paneTop + s;
