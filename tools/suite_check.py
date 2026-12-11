@@ -92,7 +92,7 @@ def collect():
         "docs": {os.path.basename(p): read(os.path.relpath(p, ROOT)) for p in glob.glob(os.path.join(ROOT, "docs", "games", "*.md"))},
         "cases": {os.path.basename(p): json.load(open(p)) for p in glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))},
         "own": copy.deepcopy(regress_changed.OWN), "shared": list(regress_changed.SHARED), "no_effect": list(regress_changed.NO_EFFECT),
-        "ui": list(regress_changed.UI), "checked": regress_changed.CHECKED,
+        "ui": list(regress_changed.UI), "android": list(regress_changed.ANDROID), "checked": regress_changed.CHECKED,
         "files": git_files(*regress_changed.CHECKED), "all_files": git_files(),
         "systems": re.findall(r'\.key\s*=\s*"(\w+)"', system_c),
         "supported": re.findall(r'\{\s*"([^"]+)",', block(lib, "supportedGames[] =")),
@@ -255,7 +255,7 @@ def check_files(d, fail, warn):
             fail("files: %s is on none of tools/regress_changed.py's lists: a game's OWN (its own file), SHARED (every game runs it) "
                  "or NO_EFFECT (nothing the suite runs)" % f)
     named = [("OWN[%s]" % t, p) for t, pats in d["own"].items() for p in pats] + [("SHARED", p) for p in d["shared"]] + \
-            [("NO_EFFECT", p) for p in d["no_effect"]] + [("UI", p) for p in d["ui"]]
+            [("NO_EFFECT", p) for p in d["no_effect"]] + [("UI", p) for p in d["ui"]] + [("ANDROID", p) for p in d["android"]]
     for where, p in named:
         if not any(match(f, [p]) for f in d["all_files"]):
             warn("files: tools/regress_changed.py's %s has %s, which matches no file" % (where, p))
