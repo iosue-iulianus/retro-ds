@@ -91,6 +91,7 @@ frame while no menu is open. `+N` means N ticks after the line before.
 | `PTR:kind,screen,x,y[,span]` | one recorded touch event in the screen's pixels (replays) |
 | `SYSTEM_TEXT` | from here a note (a bug report's) is typed in the system's own text box, as without a script: on the Duo a run can then type into it with `adb shell input text` (a script's keys and `TEXT:` lines reach RetroDS's own boxes only) |
 | `RA_NOTE` | a RetroAchievements notice for a test, and a log line saying which screen it is drawn on (`script: RA_NOTE: on screen N (the game's screen is M)`) |
+| `THEME:light-teal` | Light/dark mode and Color for what's drawn from here, as Settings puts them to use, not kept (the theme check) |
 | `SHOT:name` | a picture of both screens |
 | `SHEET:name,TO,STEP` | (look, cases) a frame sheet: a picture every STEP ticks until TO, on one page |
 | `LOAD:state` | load a state |
@@ -226,16 +227,20 @@ Every UI page RetroDS draws (the game list as a grid and as names,
 Settings and each category, Help, the update notice, the pause menu in
 Compact and Gallery with every tab, a confirmation in amber, the This
 game / All games bar, cheats, the screenshot card, the app's notice,
-RetroAchievements' notices and list) is opened by script through `look`
-in each combination of Light/dark mode (`theme`) and Color (`accent`).
+RetroAchievements' notices and list) is opened by script through `look`,
+once per page, and pictured in each combination of Light/dark mode
+(`theme`) and Color (`accent`), switched live by the script's
+`THEME:dark-red` line as Settings puts them to use (#87: one start per page,
+not fourteen).
 With `RETRODS_THEME_AUDIT` set the app writes, beside each picture, what
 that frame drew that the theme decides (text, icons, keys, panels, fills,
 with their rect and colour: `ui.c`'s `audit_add`), and the check measures
 each against the picture's own pixels:
 
 - **contrast:** text against what's right beside its letters (an outline
-  counts), WCAG's 4.5:1, 3:1 for large text (18 pt, or 14 pt bold, a CSS
-  pixel taken as a dp) and for icons and arrows. A control drawn inside
+  counts), failed only where it's hard to read (the owner, Dec 10, 2026,
+  #87; not WCAG's 4.5:1): text under 3:1, icons and arrows under 2:1.
+  Anything above passes and isn't listed. A control drawn inside
   `ui_inactive(true)` / `(false)` (greyed out: it can't be used now) is
   left out, as WCAG leaves out inactive controls. Text covered by a later
   panel, or not in the picture, is passed over.
