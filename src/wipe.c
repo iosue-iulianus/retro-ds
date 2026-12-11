@@ -44,7 +44,8 @@ static Uint64 pressReal; /* the press (the real clock: the load's length) */
 static double pre, wipeLen, fade;
 static double wipeAt = -1; /* when the wipe began (seconds from t0); -1 not yet */
 static bool warmed;      /* the wipe's first frame drawn, the band still: the clock starts after it */
-static bool pulsing;     /* the band waits for the core to open: its edge pulses (not while the main thread works) */
+static bool pulsing;
+static int drawnSince;   /* frames of the start drawn since its clock started */     /* the band waits for the core to open: its edge pulses (not while the main thread works) */
 static bool snapDue;
 static SDL_Texture* snap[2][2];
 static int snapW[2], snapH[2];
@@ -385,7 +386,7 @@ void wipe_start(Config* c, const char* rom, bool list) {
 	fromList = list;
 	const char* base = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
 	snprintf(romName, sizeof romName, "%s", base);
-	t0 = ui_clock();
+	t0 = ui_clock(), drawnSince = 0;
 	pressReal = SDL_GetPerformanceCounter();
 	timed = true;
 	openMs = 0;
@@ -434,7 +435,7 @@ void wipe_snapshot(void) {
 	snapDue = false;
 	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
 	barScr = brandScr, barLogo = brandRect;
-	t0 = ui_clock(); /* (the fall starts from the picture kept) */
+	t0 = ui_clock(), drawnSince = 0; /* (the fall starts from the picture kept) */
 }
 
 void wipe_cancel(void) {
@@ -449,6 +450,7 @@ bool wipe_active(void) {
 void wipe_draw_full(void) {
 	if (kind != W_START || !animate) return;
 	fs_note(&fsBefore);
+	++drawnSince;
 	plane_update();
 	double t = now_s();
 	/* (from a frontend, the logo fades in: its picture over black) */
@@ -557,6 +559,9 @@ bool wipe_emu_open(Emu* e, const char* rom, const char* savePath) {
 	if (kind == W_START && animate && pthread_create(&th, NULL, open_thread, &j) == 0) {
 		Uint64 last = 0;
 		anim_sync(true);
+		/* (reading the screens back and the list's hand-over to the game held
+		 * the first frames: none of the fall drawn yet, it starts from here) */
+		if (!drawnSince) t0 = ui_clock();
 		pulsing = true;
 		while (!__atomic_load_n(&j.done, __ATOMIC_ACQUIRE)) {
 			frame_ticked(false);
