@@ -43,6 +43,8 @@ static Uint64 t0;        /* the press (ui_clock) */
 static Uint64 pressReal; /* the press (the real clock: the load's length) */
 static double pre, wipeLen, fade;
 static double wipeAt = -1; /* when the wipe began (seconds from t0); -1 not yet */
+static bool warmed;      /* the wipe's first frame drawn, the band still: the clock starts after it */
+static bool pulsing;     /* the band waits for the core to open: its edge pulses (not while the main thread works) */
 static bool snapDue;
 static SDL_Texture* snap[2][2];
 static int snapW[2], snapH[2];
@@ -389,7 +391,7 @@ void wipe_start(Config* c, const char* rom, bool list) {
 	openMs = 0;
 	animate = strcmp(c->startAnim, "off") && !scripted_off(c) && nScreens >= 1;
 	kind = W_START;
-	wipeAt = -1;
+	wipeAt = -1, warmed = pulsing = false;
 	turning = pick_turning(c);
 	plane_update();
 	lengths(true);
@@ -469,7 +471,7 @@ void wipe_draw_full(void) {
 		}
 		return;
 	}
-	band_before((float) SDL_min(k, 1.0), k > 1 ? (t - fade - pre) : 0, q, &c);
+	band_before((float) SDL_min(k, 1.0), k > 1 && pulsing ? (t - fade - pre) : 0, q, &c);
 	quad_on_screens(q, c);
 }
 
@@ -555,8 +557,18 @@ bool wipe_emu_open(Emu* e, const char* rom, const char* savePath) {
 	if (kind == W_START && animate && pthread_create(&th, NULL, open_thread, &j) == 0) {
 		Uint64 last = 0;
 		anim_sync(true);
+		pulsing = true;
 		while (!__atomic_load_n(&j.done, __ATOMIC_ACQUIRE)) {
 			frame_ticked(false);
+			frame_wait(&last);
+		}
+		pulsing = false;
+		/* the band's fall and change played out before the game's
+		 * main-thread start (its logo, its second screen, its state, the
+		 * sound): a frame those hold up is one where the band stands still
+		 * at the left edge, not one where it moves */
+		while (now_s() < fade + pre && !uiQuit) {
+			frame_ticked(true);
 			frame_wait(&last);
 		}
 		pthread_join(th, NULL);
@@ -595,9 +607,12 @@ void wipe_wait_band(void) {
  * not yet presented. */
 static bool wipe_over_game(void) {
 	double t = now_s();
-	if (wipeAt < 0) wipeAt = t, fs_report(&fsBefore, "the start, until the wipe");
-	fs_note(&fsWipe);
-	float k = (float) ((t - wipeAt) / wipeLen);
+	if (wipeAt < 0 && warmed) wipeAt = t;
+	/* (the first frame with the game behind: its textures' first use, the
+	 * band still; the wipe's clock starts at the next) */
+	if (!warmed) warmed = true, fs_report(&fsBefore, "the start, until the wipe");
+	else fs_note(&fsWipe);
+	float k = wipeAt < 0 ? 0 : (float) ((t - wipeAt) / wipeLen);
 	if (k >= 1) {
 		fs_report(&fsWipe, "the start's wipe");
 		finish();
