@@ -144,6 +144,7 @@ static uint64_t bugFrame, bugStart;
 static uint16_t bugKeys[BUG_LOG];
 static struct {
 	void* st;
+	size_t stN;     /* st's size: the game's state size when it was made (a later game's may be bigger) */
 	uint64_t frame;
 	bool have;
 	uint64_t turn;  /* the loop turn it was taken in (bugTurn) */
@@ -230,7 +231,16 @@ static void bug_tick(uint32_t nextKeys) {
 	}
 	if (any && bugFrame < newest + every) return;
 	if (any && bugFrame == newest) return;
-	if (!bugSnap[oldest].st) bugSnap[oldest].st = malloc(emu_state_size(&emu));
+	/* (sized for this game: the buffers outlive a game, and one closed for
+	 * the list may have had smaller states. Yoshi's Island's after Super
+	 * Mario World's were written 31 KB past their end: a crash on the Duo) */
+	size_t need = emu_state_size(&emu);
+	if (bugSnap[oldest].st && bugSnap[oldest].stN != need) {
+		fprintf(stderr, "bug log: a state is now %zu bytes, not %zu: its buffer made again\n", need, bugSnap[oldest].stN);
+		free(bugSnap[oldest].st);
+		bugSnap[oldest].st = NULL;
+	}
+	if (!bugSnap[oldest].st) bugSnap[oldest].st = malloc(need), bugSnap[oldest].stN = need;
 	if (!bugSnap[oldest].st) return;
 	Uint64 t0 = SDL_GetPerformanceCounter();
 	bugSnap[oldest].have = emu_state_save_live(&emu, nextKeys, bugSnap[oldest].st);
