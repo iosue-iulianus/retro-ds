@@ -143,6 +143,8 @@ Final Fantasy VI (FF3 USA 1.0):
              a party made by tools/ff6_save.py, loaded through the game's
              Continue, a formation started, a turn waited for), from their
              states: the steps, what the page and the game must show
+             (RETRODS_CHECK_PART=k/n: every n-th row from the k-th, as the
+             suite's five ff6-check-cases-* run it side by side)
   ff6fresh   from power-on with no state and no save, through New Game and
              the opening to the first battle at Narshe: the commands page
              for Terra in her Magitek armour, then that battle soaked
@@ -1387,13 +1389,26 @@ def ff6_soak(rom, data, out):
             "; " + "; ".join(([san.group(1)] if san else []) + fails[:3]) if not ok else ""))
 
 
+def check_part():
+    """(k, n): this run's share of a check split into parts (RETRODS_CHECK_PART=k/n,
+    tools/regress.py from a case's "part", #106): the rows whose index modulo n
+    is k - 1; (1, 1) is the whole check"""
+    m = re.fullmatch(r"(\d+)/(\d+)", os.environ.get("RETRODS_CHECK_PART", ""))
+    if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+        return 1, 1
+    return int(m.group(1)), int(m.group(2))
+
+
 def ff6_cases(rom, data, out):
     """every staged battle of tools/ff6_cases.py's table, from its state
     (made by `ff6_cases.py make`): the case's steps, then what the page as
     text and the game's memory must show, and must not"""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import ff6_cases as F
-    for c in F.CASES:
+    k, n = check_part()
+    for i, c in enumerate(F.CASES):
+        if i % n != k - 1:
+            continue
         path = F.state_path(data, c["name"])
         if not os.path.exists(path):
             report("ff6cases", False, "%s: no state (tools/ff6_cases.py make ROM)" % c["name"])

@@ -510,6 +510,9 @@ def run_check(case, args, workdir, res):
         if r:
             cmd += [g[6], r]
     env = dict(os.environ, RETRODS_SOAKS=args.soaks)   # (its soaks, ff6soak: short or full, #96)
+    if "part" in case:
+        # (a long check split into cases that run side by side, #106: "part": [k, n], its k-th share of n)
+        env["RETRODS_CHECK_PART"] = "%d/%d" % tuple(case["part"])
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=case.get("timeout", args.timeout), env=env)
     except subprocess.TimeoutExpired:

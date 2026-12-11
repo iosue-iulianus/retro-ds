@@ -155,7 +155,13 @@ picture is judged against before it's approved). Then one of three kinds:
 - **check**: `"check": "smmap"`: one of `tools/check_games.py`'s checks;
   each line it reports must be ok (`only`: a pattern for the lines this
   case is about). A new comparison written in Python goes there as a
-  function, and into a case here.
+  function, and into a case here. A long check over a table of rows can be
+  split into cases that run side by side (#106): `"part": [k, n]` on each,
+  k from 1 to n, and its function takes its share with `check_part()`
+  (every n-th row from the k-th); `tools/suite_check.py` fails if a part is
+  missing or the function doesn't take its share. FF6's staged battles run
+  as `ff6-check-cases-1` to `5`, about 35 s each (one case, 263 s, set the
+  quick check's length).
 
 `"by_hand": {"RULE": "why"}` at the top of a game's file lists rules that
 can't be checked on the PC (they're listed by `--uncovered`, apart).
