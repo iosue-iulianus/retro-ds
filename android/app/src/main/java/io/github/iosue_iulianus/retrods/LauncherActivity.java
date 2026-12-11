@@ -204,6 +204,9 @@ public class LauncherActivity extends Activity {
          * running gets the request where it is. */
         boolean here = now != null ? now instanceof RetroDsHereActivity : !hasSecondDisplay() && isTaskRoot();
         Intent game = new Intent(this, here ? RetroDsHereActivity.class : RetroDsActivity.class);
+        /* (no window animation: Android slid the game's window in from the
+         * right, a light edge on it, before #95's own animation) */
+        game.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         if (rom != null) {
             launchLog(this, "game from the launch request: " + rom);
             game.putExtra("rom", rom);
