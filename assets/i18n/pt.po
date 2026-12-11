@@ -3260,3 +3260,15 @@ msgstr "Com a verificação automática ativada, o RetroDS procura uma nova vers
 
 msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
 msgstr "Encontrou um problema? Informe no GitHub: github.com/iosue-iulianus/retro-ds/issues"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Menus"
+msgstr "Menus"
+
+msgid "Library Art"
+msgstr "Arte da biblioteca"
+
+msgid "Library Logos"
+msgstr "Logos da biblioteca"

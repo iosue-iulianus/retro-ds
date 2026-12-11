@@ -2575,20 +2575,15 @@ static const PaneGroup integrations[] = {
 	{ "Cocoon FE", { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
 	{ "ES-DE", { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
 };
-/* App Appearance (#93): its rows in groups. SteamGridDB's switch and key stay
- * with its art until they move to Integrations (#90). */
+/* App Appearance (#93, the owner's grouping, Dec 11, 2026): its rows in
+ * groups. SteamGridDB's switch and key stay with its art until they move to
+ * Integrations (#90); the game start animation (#95) goes in Menus, and
+ * RetroAchievements' look (#84) in a group of its own. */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
 	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags" } },
-	{ N_("Game list art"), { "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_logo", "steamgriddb_logo_size",
-	                         "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size", "steamgriddb_save" } },
-};
-/* (the mockup's other grouping, RETRODS_APPEARANCE_SPLIT: the art's logos a group of their own) */
-static const PaneGroup appearanceSplit[] = {
-	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags" } },
-	{ N_("Game list art"), { "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
-	{ N_("Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
+	{ N_("Library Art"), { "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
+	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
 };
 #define NGROUPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
@@ -2618,8 +2613,6 @@ static const SetPage setPages[SP_SYSTEM] = {
 /* a two-pane page's groups (n: how many), or NULL for a page of rows */
 static const PaneGroup* page_groups(int page, int* n) {
 	if (page < 0 || page >= SP_SYSTEM || !setPages[page].groups) return *n = 0, NULL;
-	if (page == SP_APPEARANCE && getenv("RETRODS_APPEARANCE_SPLIT") && atoi(getenv("RETRODS_APPEARANCE_SPLIT")))
-		return *n = NGROUPS(appearanceSplit), appearanceSplit;
 	*n = setPages[page].nGroups;
 	return setPages[page].groups;
 }
@@ -2768,14 +2761,18 @@ static int pane_rows(const PaneGroup* g, const Setting** out, const char** ids) 
 static bool pane_row_off(const Config* cfg, const Setting* st, const char* id) {
 	return st && set_row_off(cfg, id);
 }
-/* the first row that can be changed (greyed-out ones passed over) */
-static int pane_first(const Config* cfg, const PaneGroup* g) {
+/* the first row that can be changed (greyed-out ones passed over), or -1:
+ * none can */
+static int pane_usable(const Config* cfg, const PaneGroup* g) {
 	const Setting* rows[PANE_KEYS];
 	const char* ids[PANE_KEYS];
 	int n = pane_rows(g, rows, ids);
 	for (int k = 0; k < n; ++k)
 		if (!pane_row_off(cfg, rows[k], ids[k])) return k;
-	return 0;
+	return -1;
+}
+static int pane_first(const Config* cfg, const PaneGroup* g) {
+	return SDL_max(0, pane_usable(cfg, g));
 }
 /* a page opened: its first group, the groups' list chosen (as the pause menu
  * opens on its first page) */
@@ -2992,7 +2989,8 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 		bool chosen = i == paneSel;
 		if (chosen) ui_key(scr, r, px * 3, paneFocus == 0 ? KEY_SEL : KEY_LIT);
 		else if (i + 1 < ng && i + 1 != paneSel) ui_group_line(scr, r.x + px * 4, r.y + r.h + px, r.w - px * 8);
-		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, r.w - px * 10, tr(gs[i].name)), gs[i].name, C_TEXT, -1);
+		SDL_Color ink = chosen && paneFocus == 1 ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT; /* (on the lit key: as the pause menu's tabs) */
+		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2, fit_cap(TF_BOLD, px * 5, r.w - px * 10, tr(gs[i].name)), gs[i].name, ink, -1);
 	}
 	SDL_Rect b = pane_back(scr);
 	ui_key(scr, b, px * 3, paneSel == ng && paneFocus == 0 ? KEY_SEL : KEY_PLAIN);
@@ -3033,6 +3031,9 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	area.h = c.y + c.h - px * 5 - msgH - area.y;
 	if (g->nSteps) {
 		draw_pane_steps(scr, area, g);
+	} else if (n && pane_usable(cfg, g) < 0) {
+		/* (every row greyed out, as Library Logos with SteamGridDB's art off: why) */
+		ui_font_wrap(scr, TF_BODY, tx, area.y, tw, px * 4, tr(set_row_off(cfg, ids[0])), C_DIM);
 	} else if (paneFocus == 1 && paneRow < n) {
 		const char* t1 = row_note(rows[paneRow], ids[paneRow]);
 		const char* t2 = NULL;
@@ -3070,6 +3071,7 @@ static bool pane_input(Config* cfg, int ls) {
 	if ((btn_pressed(B_L) || btn_pressed(B_R)) && paneSel < ng) {
 		paneSel = (paneSel + (btn_pressed(B_R) ? 1 : ng - 1)) % ng;
 		g = &gs[paneSel], n = pane_rows(g, rows, ids);
+		if (pane_usable(cfg, g) < 0) paneFocus = 0; /* (nothing to change there) */
 		paneRow = paneFocus ? pane_first(cfg, g) : 0, paneTop = 0;
 	} else if (paneFocus == 0) {
 		if (btn_pressed(B_DOWN)) paneSel = (paneSel + 1) % (ng + 1);
@@ -3078,7 +3080,7 @@ static bool pane_input(Config* cfg, int ls) {
 		if (btn_pressed(B_A) || btn_pressed(B_START) || btn_pressed(B_RIGHT)) {
 			if (paneSel == ng) {
 				if (!btn_pressed(B_RIGHT)) setSel = setPage, setPage = SP_HOME;
-			} else if (n > 0) {
+			} else if (n > 0 && pane_usable(cfg, g) >= 0) {
 				paneFocus = 1, paneRow = pane_first(cfg, g), paneTop = 0;
 			}
 		}
