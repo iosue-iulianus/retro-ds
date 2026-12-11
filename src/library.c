@@ -2611,7 +2611,7 @@ static const PaneGroup integrations[] = {
  * RetroAchievements' look (#84) goes in a group of its own. */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, true },
+	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation", "crt_on_exit" }, NULL, 0, true },
 	{ N_("Library Art"), { "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
 };

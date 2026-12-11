@@ -680,7 +680,7 @@ void wipe_draw_over_list(void) {
 
 /* ---- closing RetroDS: a CRT switching off */
 void wipe_crt(Config* c) {
-	if (!strcmp(c->startAnim, "off") || scripted_off(c) || !nScreens) return;
+	if (!c->crtOnExit || scripted_off(c) || !nScreens) return;
 	SDL_Texture* pic[2][2] = { { NULL, NULL }, { NULL, NULL } };
 	int w[2] = { 0, 0 }, h[2] = { 0, 0 };
 	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, pic[s], &w[s], &h[s]);

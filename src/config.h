@@ -126,6 +126,7 @@ typedef struct Config {
 	char accent[16];      /* the menus' colour: red | purple | blue | teal | green | orange | pink (accent) */
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
 	char startAnim[8];    /* game_start_animation (#95): paced | 1.5 | 1 | 0.5 | off: the band's wipe when a game starts or closes */
+	bool crtOnExit;       /* crt_on_exit (#95): closing RetroDS, both screens switch off as an old TV's */
 	bool startAnimTest;   /* game_start_animation_test: the animation in a scripted run too (look, duo-run; off otherwise) */
 	/* Super Mario World's second screen (SMW-20): only that game shows these rows */
 	char smwBackdrop[8];  /* game, sea, pattern, black */

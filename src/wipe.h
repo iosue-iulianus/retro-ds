@@ -10,7 +10,8 @@
  * edge pulsing, until the game's first frame is there. Its colour is the
  * player's Color (red, the logo's, by default).
  *
- * Setting: game_start_animation (paced | 1.5 | 1 | 0.5 | off). In a
+ * Settings: game_start_animation (paced | 1.5 | 1 | 0.5 | off) and
+ * crt_on_exit (on | off). In a
  * scripted run it's off unless game_start_animation_test is on (look and
  * duo-run pictures of it); then the scripts' ticks go on through it. */
 #ifndef RETRODS_WIPE_H
@@ -70,7 +71,8 @@ void wipe_close(Config* c);
 void wipe_draw_over_list(void);
 
 /* Closing RetroDS: the screens as now drawn squeeze to a line, a dot, then
- * nothing (about 0.4 s); returns when it's done. */
+ * nothing (about 0.4 s); returns when it's done. Its own setting,
+ * crt_on_exit (the owner, Dec 11, 2026), not game_start_animation's. */
 void wipe_crt(Config* c);
 
 #endif
