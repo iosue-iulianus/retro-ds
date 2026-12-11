@@ -6,6 +6,12 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Starting a game** (#95): RetroDS's logo's slanted underline drops
+  out of the logo, becomes a tall band across both screens and wipes to
+  the game, in your Color, two ways picked at random. It takes as long as
+  the game takes to load (RetroDS remembers each game's last load), and the
+  game loads while it plays. Closing a game plays it backwards over the
+  game list; closing RetroDS switches the screens off like an old TV.
 - **Settings > Integrations** (#53), for the apps RetroDS works with: a
   list on the left, the chosen one on the right with how to use it.
   - **Cocoon FE:** Export player files saves `snes.yaml` and `psx.yaml` in

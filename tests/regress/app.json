@@ -205,6 +205,107 @@
      "match": "screens: known device, Retroid Pocket Duo \\(the gap between its screens: 25 mm\\)"
     }
    ]
+  },
+  {
+   "id": "app-start-wipe-drop",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "RETRODS_WIPE_WAY": "drop"
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "50 SHOT:falling",
+    "70 SHOT:band",
+    "90 SHOT:wiping"
+   ],
+   "expect": "#95, a game started from the list, the flat way: at falling, RetroDS's logo at the top left without its underline and the underline, flat and red, partway down the top screen; at band, a tall red band leaning right (its top to the right) at the left edge, the list as it was behind it; at wiping, the band partway across both screens, the game (its first frames, black) left of it and the list still right of it.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the flat way",
+     "match": "start: the band, drop, then skew"
+    },
+    {
+     "type": "log",
+     "what": "the load timed",
+     "match": "start: .* loaded \\d+ ms after it was chosen"
+    }
+   ]
+  },
+  {
+   "id": "app-start-wipe-turn-frontend",
+   "rules": [],
+   "state": "fresh",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "RETRODS_WIPE_WAY": "turn"
+   },
+   "script": [
+    "8 SHOT:logo",
+    "30 SHOT:turning",
+    "72 SHOT:wiping"
+   ],
+   "expect": "#95, a game sent by a frontend (no list), the turning way: at logo, both screens black and RetroDS's logo fading in at the top right of the top screen; at turning, the underline out of the logo, turned partway to the band's slant, on its way down and to the left; at wiping, the tall red band partway across both screens, the game left of it, black right of it, the logo still at the top right if the band hasn't reached it.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the turning way",
+     "match": "start: the band, drop and turn"
+    }
+   ]
+  },
+  {
+   "id": "app-close-crt",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "script": [
+    "30 B",
+    "+1 -",
+    "+3 SHOT:squeezing",
+    "+9 SHOT:line"
+   ],
+   "expect": "#95, closing RetroDS from the list (B): at squeezing, each screen's picture squeezed towards a horizontal line through its middle and brightened, black above and below; at line, a thin bright white line across the middle of each screen, shrinking to a dot.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the screens switched off",
+     "match": "closing: the screens switch off"
+    }
+   ]
+  },
+  {
+   "id": "app-start-no-animation-in-scripts",
+   "rules": [],
+   "state": "list",
+   "script": [
+    "30 A",
+    "+1 -",
+    "40 SHOT:game"
+   ],
+   "expect": "#95: a scripted run (every other case) without game_start_animation_test has no animation: the game starts at once, as before.",
+   "golden": [],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no band",
+     "match": "start: the band"
+    },
+    {
+     "type": "log",
+     "what": "the load still timed",
+     "match": "start: .* loaded \\d+ ms after it was chosen"
+    }
+   ]
   }
  ]
 }

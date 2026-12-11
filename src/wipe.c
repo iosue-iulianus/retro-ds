@@ -442,18 +442,22 @@ void wipe_draw_full(void) {
 	quad_on_screens(q, c);
 }
 
-/* a frame of the start now, presented; with a script, its tick goes on */
-static void frame(void) {
+/* a frame of the start now, presented; with a script, its tick goes on
+ * (tick: not while the core opens, whose length isn't the same twice) */
+static void frame_ticked(bool tick) {
 	Pointer p;
 	if (!ui_events()) uiQuit = 1;
 	while (ui_next_pointer(&p)) {
 	}
-	if (ui_scripted()) ui_tick();
+	if (tick && ui_scripted()) ui_tick();
 	ui_clear();
 	wipe_draw_full();
 	const char* sp = ui_script_shot_png();
 	if (sp) fprintf(stderr, "script: shot %s %s (the game's start)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
 	ui_present();
+}
+static void frame(void) {
+	frame_ticked(true);
 }
 static double frame_period(void) {
 	double hz = nScreens ? ui_display_hz(screens[0].view) : 0;
@@ -498,7 +502,7 @@ bool wipe_emu_open(Emu* e, const char* rom, const char* savePath) {
 		const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
 		Uint64 next = SDL_GetPerformanceCounter();
 		while (!__atomic_load_n(&j.done, __ATOMIC_ACQUIRE)) {
-			frame();
+			frame_ticked(false);
 			next += per;
 			if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
 			sleep_until(next);
@@ -603,6 +607,7 @@ void wipe_crt(Config* c) {
 	SDL_Texture* pic[2][2] = { { NULL, NULL }, { NULL, NULL } };
 	int w[2] = { 0, 0 }, h[2] = { 0, 0 };
 	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, pic[s], &w[s], &h[s]);
+	fprintf(stderr, "closing: the screens switch off\n");
 	const double squeeze = 0.18, shrink = 0.12, out = 0.12;
 	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
 	Uint64 start = ui_clock(), next = SDL_GetPerformanceCounter();
