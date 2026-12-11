@@ -75,3 +75,26 @@ int android_take_text(int id, char* out, size_t size) {
 	snprintf(out, size, "%s", t);
 	return 1;
 }
+
+/* secret.h's Android storage (RetroDsActivity.secretLoad / secretSave, the
+ * Keystore): kept in memory for the run, the log saying only which (#90) */
+#define STUB_SECRETS 8
+static struct { char id[120]; char text[1024]; } stubSecrets[STUB_SECRETS];
+bool android_secret_load(const char* id, char* out, size_t n) {
+	out[0] = 0;
+	for (int i = 0; i < STUB_SECRETS; ++i)
+		if (!strcmp(stubSecrets[i].id, id) && stubSecrets[i].text[0]) return snprintf(out, n, "%s", stubSecrets[i].text), true;
+	return false;
+}
+bool android_secret_save(const char* id, const char* text) {
+	int free_ = -1;
+	for (int i = 0; i < STUB_SECRETS; ++i) {
+		if (!strcmp(stubSecrets[i].id, id)) free_ = i;
+		else if (free_ < 0 && !stubSecrets[i].id[0]) free_ = i;
+	}
+	if (free_ < 0) return false;
+	snprintf(stubSecrets[free_].id, sizeof(stubSecrets[free_].id), "%s", text[0] ? id : "");
+	snprintf(stubSecrets[free_].text, sizeof(stubSecrets[free_].text), "%s", text);
+	fprintf(stderr, "stub: secret %s %s\n", id, text[0] ? "kept" : "forgotten");
+	return true;
+}
