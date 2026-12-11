@@ -311,6 +311,33 @@ static void save_load(double ms) {
 	rename(tmp, path);
 }
 
+/* ---- frame times (the log's "frames:" lines, device runs): each frame
+ * drawn, the time since the one before; late, half a refresh over */
+typedef struct {
+	Uint64 last;
+	int n, late;
+	double sum, worst;
+} FrameStat;
+static FrameStat fsBefore, fsWipe, fsClose, fsCrt;
+static double frame_period(void);
+static void fs_note(FrameStat* f) {
+	Uint64 n = SDL_GetPerformanceCounter();
+	if (f->last) {
+		double ms = (double) (n - f->last) * 1000.0 / SDL_GetPerformanceFrequency();
+		f->sum += ms, ++f->n;
+		if (ms > f->worst) f->worst = ms;
+		if (ms > frame_period() * 1000.0 * 1.5) ++f->late;
+	}
+	f->last = n;
+}
+static void fs_report(FrameStat* f, const char* what) {
+	if (f->n) {
+		fprintf(stderr, "frames: %s, %d drawn for a %.0f Hz display, %.1f ms apart on average, worst %.1f ms, %d late\n", what, f->n + 1,
+		        1.0 / frame_period(), f->sum / f->n, f->worst, f->late);
+	}
+	memset(f, 0, sizeof *f);
+}
+
 static void free_snaps(void) {
 	for (int s = 0; s < 2; ++s) ui_free_image(snap[s]);
 }
@@ -416,6 +443,7 @@ bool wipe_active(void) {
 /* the start, until the wipe: the kept list (or black and the logo), the band */
 void wipe_draw_full(void) {
 	if (kind != W_START || !animate) return;
+	fs_note(&fsBefore);
 	plane_update();
 	double t = now_s();
 	/* (from a frontend, the logo fades in: its picture over black) */
@@ -546,9 +574,11 @@ void wipe_draw_over_game(void) {
 		return;
 	}
 	double t = now_s();
-	if (wipeAt < 0) wipeAt = t;
+	if (wipeAt < 0) wipeAt = t, fs_report(&fsBefore, "the start, until the wipe");
+	fs_note(&fsWipe);
 	float k = (float) ((t - wipeAt) / wipeLen);
 	if (k >= 1) {
+		fs_report(&fsWipe, "the start's wipe (the game's frames)");
 		finish();
 		return;
 	}
@@ -577,6 +607,7 @@ void wipe_close(Config* c) {
 void wipe_draw_over_list(void) {
 	if (kind != W_CLOSE) return;
 	if (!t0) t0 = ui_clock();
+	fs_note(&fsClose);
 	plane_update();
 	double t = now_s();
 	SDL_Color ac = ui_accent_color(AC_SEL_MID);
@@ -590,6 +621,7 @@ void wipe_draw_over_list(void) {
 	}
 	double k = 1 - (t - wipeLen) / pre;
 	if (k <= 0) {
+		fs_report(&fsClose, "closing a game (the list's frames)");
 		finish();
 		return;
 	}
@@ -614,6 +646,7 @@ void wipe_crt(Config* c) {
 	for (;;) {
 		double t = (double) (ui_clock() - start) / SDL_GetPerformanceFrequency();
 		if (t > squeeze + shrink + out) break;
+		fs_note(&fsCrt);
 		ui_events();
 		if (ui_scripted()) ui_tick();
 		ui_clear();
@@ -647,6 +680,7 @@ void wipe_crt(Config* c) {
 		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
 		if (!ui_scripted()) sleep_until(next);
 	}
+	fs_report(&fsCrt, "closing RetroDS");
 	ui_clear();
 	ui_present();
 	for (int s = 0; s < 2; ++s) ui_free_image(pic[s]);
