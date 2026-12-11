@@ -83,32 +83,12 @@ SCREENS = {"top": ((look.WIN[0] - look.TOP[0]) // 2, 0, look.TOP[0], look.TOP[1]
 SAN_ERR = re.compile(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*|ERROR: LeakSanitizer[^\n]*)")
 
 
-def expand(cases):
-    """a check case with "parts": N is N cases, ID-0 to ID-N-1, each run with
-    RETRODS_PART=k and RETRODS_PARTS=N (the check runs its part k: FF6's
-    soak, a battle each, #99), so the suite places each among the others"""
-    out = []
-    for c in cases:
-        n = c.get("parts")
-        if not n:
-            out.append(c)
-            continue
-        for k in range(n):
-            p = dict(c)
-            del p["parts"]
-            p["id"] = "%s-%d" % (c["id"], k)
-            p["env"] = dict(c.get("env", {}), RETRODS_PART=str(k), RETRODS_PARTS=str(n))
-            p["expect"] = "Part %d of %d: %s" % (k + 1, n, c.get("expect", ""))
-            out.append(p)
-    return out
-
-
 def load_cases(patterns=None):
     cases = []
     for path in sorted(glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))):
         spec = json.load(open(path))
         tag = spec["game"]
-        for c in expand(spec["cases"]):
+        for c in spec["cases"]:
             c = dict(c)
             c["game"] = tag
             c["kind"] = "check" if "check" in c else "harness" if "harness" in c else "app"
@@ -529,7 +509,7 @@ def run_check(case, args, workdir, res):
         r = games.rom(tag)
         if r:
             cmd += [g[6], r]
-    env = dict(os.environ, RETRODS_SOAKS=args.soaks, **case.get("env", {}))   # (its soaks, ff6soak: short or full, #96; its part, #99)
+    env = dict(os.environ, RETRODS_SOAKS=args.soaks)   # (its soaks, ff6soak: short or full, #96)
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=case.get("timeout", args.timeout), env=env)
     except subprocess.TimeoutExpired:

@@ -136,9 +136,7 @@ Final Fantasy VI (FF3 USA 1.0):
              Blitz's presses dropped when the menu closes, a greyed command
   ff6soak    ten battles (front, back, pincer, side, two saves' own, six
              Bombs, Vargas, Wrexsoul, Kefka's last form) played
-             by seeded random taps and pad presses, every frame checked
-             (RETRODS_PART=k: battle k alone, as the suite runs them, a
-             case each; else all ten side by side);
+             by seeded random taps and pad presses, every frame checked;
              with the address and undefined-behaviour sanitizers when
              build/host/retrods-harness-asan is built (make tools-asan)
   ff6cases   the staged battles of tools/ff6_cases.py's table (a row each:
@@ -1363,50 +1361,30 @@ HARNESS_ASAN = os.path.join(REPO, "build", "host", "retrods-harness-asan")
 FF6_SHORT_SOAK = 10   # RETRODS_SOAKS=short (regress.py's short soaks, #96): each battle's first tenth
 
 
-def ff6_soak_one(rom, data, out, k, asan, short):
-    """one of FF6_SOAKS's battles: (ok, its report line)"""
-    state, formation, kind, frames, seed = FF6_SOAKS[k]
-    if short:
-        frames //= FF6_SHORT_SOAK
-    o = os.path.join(out, "soak-%d" % k)
-    os.makedirs(o, exist_ok=True)
-    script = os.path.join(o, "soak.txt")
-    with open(script, "w") as f:
-        f.write("\n".join([ff6_state(data, state), "wait 5", "ff6 fight %s %s" % (formation, kind), "ff6 soak %d %d" % (frames, seed)]) + "\n")
-    r = subprocess.run([HARNESS_ASAN if asan else HARNESS, CORE, rom, o, script], capture_output=True, text=True,
-                       env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
-    text = r.stdout + r.stderr
-    with open(os.path.join(o, "soak.log"), "w") as f:
-        f.write(text)
-    m = re.search(r"ff6 soak: (\d+ frames, \d+ taps \(\d+ taken, \d+ dropped before their last press\), \d+ pad presses), (\d+) failures", text)
-    fails = re.findall(r"ff6 soak FAIL \(frame \d+\): (.*)", text)
-    san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
-    ok = r.returncode == 0 and m is not None and m.group(2) == "0" and not san
-    return ok, "%s, formation %s %s%s: %s%s%s" % (
-        state[8:], formation, kind or "as the game chose", " (short)" if short else "", m.group(1) if m else "didn't run (exit %d)" % r.returncode,
-        ", with the sanitizers" if asan else ", NO sanitizers (make tools-asan)",
-        "; " + "; ".join(([san.group(1)] if san else []) + fails[:3]) if not ok else "")
-
-
 def ff6_soak(rom, data, out):
-    """FF6_SOAKS's battles. The suite runs each as a case of its own (#99:
-    tests/regress/ff6.json's "parts", RETRODS_PART=k of RETRODS_PARTS), so
-    its scheduler places them among the other cases; by hand, all of them
-    side by side"""
     asan = os.path.exists(HARNESS_ASAN) and os.path.getmtime(HARNESS_ASAN) >= os.path.getmtime(os.path.join(REPO, "src", "ff6.c"))
     short = os.environ.get("RETRODS_SOAKS") == "short"
-    part, parts = os.environ.get("RETRODS_PART"), os.environ.get("RETRODS_PARTS")
-    if part is not None:
-        if parts and int(parts) != len(FF6_SOAKS):
-            report("ff6soak", False, "the case has %s parts and the soak %d battles: tests/regress/ff6.json's \"parts\" is %d" % (parts, len(FF6_SOAKS), len(FF6_SOAKS)))
-            return
-        todo = [int(part)]
-    else:
-        todo = list(range(len(FF6_SOAKS)))
-    from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=max(1, min(len(todo), (os.cpu_count() or 2) - 1))) as pool:
-        for ok, line in pool.map(lambda k: ff6_soak_one(rom, data, out, k, asan, short), todo):   # (said in the table's order)
-            report("ff6soak", ok, line)
+    for k, (state, formation, kind, frames, seed) in enumerate(FF6_SOAKS):
+        if short:
+            frames //= FF6_SHORT_SOAK
+        o = os.path.join(out, "soak-%d" % k)
+        os.makedirs(o, exist_ok=True)
+        script = os.path.join(o, "soak.txt")
+        with open(script, "w") as f:
+            f.write("\n".join([ff6_state(data, state), "wait 5", "ff6 fight %s %s" % (formation, kind), "ff6 soak %d %d" % (frames, seed)]) + "\n")
+        r = subprocess.run([HARNESS_ASAN if asan else HARNESS, CORE, rom, o, script], capture_output=True, text=True,
+                           env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+        text = r.stdout + r.stderr
+        with open(os.path.join(o, "soak.log"), "w") as f:
+            f.write(text)
+        m = re.search(r"ff6 soak: (\d+ frames, \d+ taps \(\d+ taken, \d+ dropped before their last press\), \d+ pad presses), (\d+) failures", text)
+        fails = re.findall(r"ff6 soak FAIL \(frame \d+\): (.*)", text)
+        san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
+        ok = r.returncode == 0 and m is not None and m.group(2) == "0" and not san
+        report("ff6soak", ok, "%s, formation %s %s%s: %s%s%s" % (
+            state[8:], formation, kind or "as the game chose", " (short)" if short else "", m.group(1) if m else "didn't run (exit %d)" % r.returncode,
+            ", with the sanitizers" if asan else ", NO sanitizers (make tools-asan)",
+            "; " + "; ".join(([san.group(1)] if san else []) + fails[:3]) if not ok else ""))
 
 
 def ff6_cases(rom, data, out):

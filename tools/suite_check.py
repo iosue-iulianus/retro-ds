@@ -17,8 +17,6 @@ Fails when:
            retired) is named by no case and isn't on the file's by_hand
            list, or a case names a rule no page has
   soaks    a game has no soak, or its soak is no longer than a short one
-           (a check case split with "parts" counts once: its check must
-           read RETRODS_PART)
            (the app's soaks: "ticks" over "short_ticks", regress.py's
            SHORT_SOAK_TICKS by default; a check's: on regress.py's
            SOAK_CHECKS and reading RETRODS_SOAKS for its two lengths)
@@ -133,11 +131,9 @@ def rules(text):
 
 
 def all_cases(d):
-    """every case as the suite runs it (a case with "parts" as its N)"""
-    import regress
     out = []
     for spec in d["cases"].values():
-        for c in regress.expand(spec.get("cases", [])):
+        for c in spec.get("cases", []):
             c = dict(c)
             c["game"] = spec.get("game")
             out.append(c)
@@ -239,10 +235,6 @@ def check_soaks(d, fail, warn):
                     fail("soaks: %s's check %s isn't in tools/check_games.py's table" % (c["id"], c["check"]))
                 elif not reads:
                     fail("soaks: %s's check %s doesn't read RETRODS_SOAKS: no short length for a pull request's run" % (c["id"], c["check"]))
-    for spec in d["cases"].values():
-        for c in spec.get("cases", []):
-            if c.get("parts") and "check" in c and not check_function_reads(d["check_games"], c["check"], "RETRODS_PART"):
-                fail("soaks: %s has \"parts\" but its check %s doesn't read RETRODS_PART: each part would run the whole" % (c["id"], c["check"]))
     for c in cases:
         if "soak" in c.get("check", "") and c["check"] not in d["soak_checks"]:
             fail("soaks: %s's check %s is a soak not on tools/regress.py's SOAK_CHECKS (its short run's time is kept apart there)" % (c["id"], c["check"]))
@@ -367,7 +359,6 @@ def self_test():
                 c["soak"]["ticks"] = 200
     expect("a soak no longer than a short one", short_soak, "no short length")
     expect("a soak check not reading RETRODS_SOAKS", lambda d: d.__setitem__("check_games", d["check_games"].replace("RETRODS_SOAKS", "X")), "doesn't read RETRODS_SOAKS")
-    expect("parts on a check that doesn't run one", lambda d: d.__setitem__("check_games", d["check_games"].replace("RETRODS_PART", "X")), "doesn't read RETRODS_PART")
     expect("a soak check off SOAK_CHECKS", lambda d: d["soak_checks"].clear(), "ff6soak is a soak not on tools/regress.py's SOAK_CHECKS")
     expect("a new src/ file on no list", lambda d: d["files"].append("src/newgame.c"), "src/newgame.c is on none")
     expect("a new game screen shared", lambda d: (d["files"].append("src/game_ct.c"), d["shared"].append("src/game_ct.c")), "src/game_ct.c (a game's second screen)")
