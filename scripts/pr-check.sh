@@ -95,7 +95,7 @@ t0=$(date +%s)
 log=$(mktemp -d)
 failed=()
 parts=()
-step() { echo; echo "== $1"; }
+step() { echo; echo "== $1   [$(( $(date +%s) - t0 )) s in]"; }
 
 step "self-tests"
 st=0 sn=0
