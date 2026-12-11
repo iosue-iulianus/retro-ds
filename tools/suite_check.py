@@ -24,10 +24,11 @@ Fails when:
            lists (a game's OWN, SHARED, NO_EFFECT), so --changed can't place it
   pages    a page RetroDS draws isn't in the theme check (tools/theme_check.py's
            RUNS, each page with its MARKS): every Settings page, pause menu
-           page, Help tab, integration and pause menu layout the source lists,
-           found by the page's description in RUNS ("Settings > NAME", "the
-           NAME page", "Help...: NAME", "Settings > Integrations, NAME chosen",
-           "NAME:" for a layout)
+           page, Help tab, integration, App Appearance group and pause menu
+           layout the source lists, found by the page's description in RUNS
+           ("Settings > NAME", "the NAME page", "Help...: NAME", "Settings >
+           Integrations, NAME chosen", "Settings > App Appearance, NAME
+           chosen", "NAME:" for a layout)
 
 Warns (doesn't fail) when:
   - a case has no recorded time in any worktree (build/regress-times.json:
@@ -99,6 +100,7 @@ def collect():
                           re.findall(r'i == SP_SYSTEM \? "([^"]+)"', lib)[:1],
         "help_tabs": re.findall(r'"([^"]+)"', block(lib, "tabName[2] =").split("\n")[0]),
         "integrations": re.findall(r'\{\s*"([^"]+)",', block(lib, "integrations[] =")),
+        "appearance_groups": re.findall(r'\{\s*N_\("([^"]+)"\),', block(lib, "appearanceGroups[] =")),
         "pause_pages": re.findall(r'"([^"]+)"', block(game_c, "pageNames[N_PAGES] =").split("\n")[0]),
         "pause_layouts": re.findall(r'\{\s*"\w+",\s*"([^"]+)"', block(config_c, "chPauseMenu[] =").split("\n")[0]),
         "theme_pages": [(p[0], p[1]) for r in theme_check.RUNS for p in r["pages"]],
@@ -273,6 +275,7 @@ def check_pages(d, fail, warn):
     need("the pause menu page", d["pause_pages"], r"\bthe %s page\b", "the %s page", "src/game.c's pageNames")
     need("the Help tab", d["help_tabs"], r"Help[^:]*: %s\b", "Help: %s", "src/library.c's tabName")
     need("the integration", d["integrations"], r"Settings > Integrations, %s chosen", "Settings > Integrations, %s chosen", "src/library.c's integrations")
+    need("the App Appearance group", d["appearance_groups"], r"Settings > App Appearance, %s chosen", "Settings > App Appearance, %s chosen", "src/library.c's appearanceGroups")
     need("the pause menu layout", d["pause_layouts"], r"\b%s:", "%s: ...", "src/config.c's chPauseMenu")
 
 
@@ -367,6 +370,7 @@ def self_test():
     expect("a new Settings page", lambda d: d["settings_pages"].append("Cloud"), "'Cloud'")
     expect("a new pause menu page", lambda d: d["pause_pages"].append("Map"), "'Map'")
     expect("a new integration", lambda d: d["integrations"].append("Daijisho"), "'Daijisho'")
+    expect("a new App Appearance group", lambda d: d["appearance_groups"].append("Achievements"), "'Achievements'")
     expect("a new pause menu layout", lambda d: d["pause_layouts"].append("Carousel"), "'Carousel'")
     expect("a theme page without MARKS", lambda d: d["marks"].pop("help"), "help has no MARKS")
     expect("make without -j", lambda d: d["scripts"].__setitem__("scripts/new.sh", "#!/bin/sh\ncd x && make tools >/dev/null\n"), "scripts/new.sh:2", "warn")

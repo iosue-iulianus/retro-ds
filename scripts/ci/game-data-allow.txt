@@ -6,6 +6,7 @@
 android/app/src/main/res/*
 assets/brand/*
 assets/icons/*
+assets/menus/*
 assets/overlays/*
 
 # the README's pictures, one by one

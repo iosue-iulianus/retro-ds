@@ -3256,3 +3256,15 @@ msgstr "자동 확인을 켜면 RetroDS가 게임 목록을 열 때마다 새 �
 
 msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
 msgstr "문제를 발견했나요? GitHub에 알려 주세요: github.com/iosue-iulianus/retro-ds/issues"
+
+msgid "Theme"
+msgstr "테마"
+
+msgid "Menus"
+msgstr "메뉴"
+
+msgid "Library Art"
+msgstr "라이브러리 아트"
+
+msgid "Library Logos"
+msgstr "라이브러리 로고"

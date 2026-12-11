@@ -725,9 +725,12 @@ There is no release workflow: a release is made by hand.
   (no rim). Three of the menus' icons are pictures (`assets/icons/`, the owner's,
   embedded by `tools/embed_icons.py`, drawn in any colour by `ui_icon`);
   the rest are drawn from rectangles (`draw_tab_icon`).
-- Settings > Integrations (#53): `library.c`'s `integrations[]`, one entry
-  per app (a list on the left, the chosen one's rows and steps on the
-  right). `cocoon.c`: Cocoon FE's custom players, `RetroDS/cocoon/snes.yaml`
+- Settings' two-pane pages (#53's layout, shared since #93): a `SetPage`
+  with `groups` (`PaneGroup`: a name, rows, steps), drawn by
+  `draw_pane_page` and worked by `pane_input` (the groups on the left, the
+  chosen one's rows and steps or note on the right). App Appearance's
+  `appearanceGroups[]` (Theme, Menus, Library Art, Library Logos) and
+  Integrations' `integrations[]` (#53), one group per app. `cocoon.c`: Cocoon FE's custom players, `RetroDS/cocoon/snes.yaml`
   and `psx.yaml`. `esde.c`: RetroDS first in ES-DE's `snes` and `psx`
   (`custom_systems`, copies of ES-DE 3.5.0's own entries; `make test-esde`
   against ES-DE's lists in `../test-data/es-de/`).

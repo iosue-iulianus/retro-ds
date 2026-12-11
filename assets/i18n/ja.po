@@ -3256,3 +3256,15 @@ msgstr "自動チェックがオンの場合、RetroDS はゲームリストを�
 
 msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
 msgstr "問題が見つかったら、GitHubで報告してください：github.com/iosue-iulianus/retro-ds/issues"
+
+msgid "Theme"
+msgstr "テーマ"
+
+msgid "Menus"
+msgstr "メニュー"
+
+msgid "Library Art"
+msgstr "ライブラリのアート"
+
+msgid "Library Logos"
+msgstr "ライブラリのロゴ"

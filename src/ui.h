@@ -282,6 +282,8 @@ float ui_px(int screen); /* the layout unit: screen height / 192 (4 at 768), at 
 bool ui_load_image(const char* path, SDL_Texture* out[2], int* w, int* h, bool smooth);
 /* Textures of a picture made in memory (taken over: freed here). */
 bool ui_load_surface(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool smooth);
+/* A picture built into the app (a PNG in memory), smooth-scaled. */
+bool ui_load_png(const unsigned char* png, size_t size, SDL_Texture* out[2], int* w, int* h);
 /* One of the built-in images (BRAND_* in brand.h), smooth-scaled. */
 bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h);
 /* A button prompt (BRAND_BTN_*) with its disc and its letter in these colours. */

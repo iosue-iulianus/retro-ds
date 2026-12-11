@@ -3256,3 +3256,15 @@ msgstr "开启自动检查后，RetroDS 每次打开游戏列表时都会查找�
 
 msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
 msgstr "发现问题？请在 GitHub 上报告：github.com/iosue-iulianus/retro-ds/issues"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "Menus"
+msgstr "菜单"
+
+msgid "Library Art"
+msgstr "游戏库图片"
+
+msgid "Library Logos"
+msgstr "游戏库标志"

@@ -83,6 +83,9 @@ MARKS = {
     "settings": "App Appearance",
     "settings-in-game": "Save on quit",
     "settings-appearance": "Light/dark mode",
+    "settings-appearance-menus": "Pause menu",
+    "settings-appearance-art": "Top screen art",
+    "settings-appearance-logos": "RetroDS logo size",
     "settings-screens": "Game screen",
     "settings-controls": "Left stick as D-pad",
     "settings-speed": "Show FPS",
@@ -177,7 +180,10 @@ RUNS = [
             ("list-list", "the game list as names (X), the first selected"),
             ("settings", "Settings' first page: seven tiles and Back"),
             ("settings-in-game", "Settings > In-Game"),
-            ("settings-appearance", "Settings > App Appearance"),
+            ("settings-appearance", "Settings > App Appearance, Theme chosen (two panes, #93)"),
+            ("settings-appearance-menus", "Settings > App Appearance, Menus chosen, its rows selected"),
+            ("settings-appearance-art", "Settings > App Appearance, Library Art chosen (SteamGridDB off: its rows greyed)"),
+            ("settings-appearance-logos", "Settings > App Appearance, Library Logos chosen (every row greyed, and why)"),
             ("settings-screens", "Settings > Dual Screens"),
             ("settings-controls", "Settings > Controls"),
             ("settings-speed", "Settings > Speed and Sound"),
@@ -189,7 +195,9 @@ RUNS = [
         ],
         "script": ["60 SHOT:list-grid"] + press("X") + ["+10 SHOT:list-list"] + press("START") +
                   ["+16 SHOT:settings"] + press("A") + ["+16 SHOT:settings-in-game"] + press("B") +
-                  press("RIGHT") + press("A") + ["+16 SHOT:settings-appearance"] + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:settings-appearance"] + press("DOWN") + press("RIGHT") +
+                  ["+10 SHOT:settings-appearance-menus"] + press("R") + ["+10 SHOT:settings-appearance-art"] +
+                  press("R") + ["+10 SHOT:settings-appearance-logos"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-screens"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-controls"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-speed"] + press("B") +
