@@ -629,8 +629,8 @@ void wipe_pace(void) {
 	static Uint64 next;
 	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
 	Uint64 n = SDL_GetPerformanceCounter();
-	if (next < n || next > n + per * 2) next = n;
 	next += per;
+	if (next < n || next > n + per * 2) next = n; /* (late: no wait at all) */
 	if (!test_clock()) sleep_until(next);
 }
 
