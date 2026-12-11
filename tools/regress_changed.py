@@ -60,7 +60,7 @@ SHARED = ["Makefile",
           "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/libretro.h", "src/logo.[ch]", "src/main.c",
           "src/mapcap.[ch]", "src/mapper.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/sgdb.[ch]",
           "src/sgdb_ui.c", "src/sha256.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
-          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/writes.h",
+          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/wipe.[ch]", "src/writes.h",
           # the harness, the test programs and the suite's tools
           "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/androidtest/*",
           "tools/check_games.py", "tools/duo_run.py", "tools/games.py", "tools/look.py", "tools/regress.py", "tools/replay.py",
@@ -73,7 +73,7 @@ SHARED = ["Makefile",
 # and the check itself. A pull request runs the theme check only when one of
 # these changed (scripts/pr-check.sh, #96); --full and a release always.
 UI = ["src/ui.[ch]", "src/library.c", "src/game.c", "src/game_screens.h", "src/game_smw.c", "src/config.[ch]", "src/ra.[ch]",
-      "src/sgdb_ui.c", "src/folderpick.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c",
+      "src/sgdb_ui.c", "src/folderpick.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c", "src/wipe.[ch]",
       "src/font.[ch]", "src/textfont.[ch]", "src/fonts_data.[ch]", "src/icons.h", "src/icons_data.c", "src/brand.h", "src/brand_data.c",
       "src/i18n.[ch]", "src/i18n_data.[ch]", "assets/fonts/*", "assets/icons/*", "assets/i18n/*",
       "Makefile", "tools/theme_check.py", "tools/look.py", "tools/ra_mock.py", "tests/theme-known.json"]

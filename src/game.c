@@ -13,6 +13,7 @@
 #include "sotn.h"
 #include "hotkeys.h"
 #include "paths.h"
+#include "wipe.h"
 #include "ui.h"
 #include "bezel.h"
 #include "ra.h"
@@ -6890,6 +6891,7 @@ enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
 		ui_layout_pictures();
 	}
 	enum GameExit x = game_run_inner(c, rom, fromLibrary);
+	wipe_cancel(); /* (#95: a game that didn't open: no band waiting for it) */
 	ui_stick_dpad(true);
 	/* back to the settings for all games (with what was changed for them meanwhile) */
 	const unsigned char *b = (const unsigned char*) &before, *a = (const unsigned char*) &after;
@@ -6916,6 +6918,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	 * sent as well, rather than quitting with nothing said, #53) */
 	enum GameExit notOpened = fromLibrary ? GAME_TO_LIBRARY : GAME_NOT_OPENED;
 	const char* name = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
+	if (!fromLibrary) wipe_start(cfg, rom, false); /* #95: from a frontend, the logo on black, then the band */
 	struct stat romSt;
 	if (stat(rom, &romSt) != 0) {
 		/* (a frontend's list from before the file was renamed or moved: Cocoon FE sent one) */
@@ -6935,7 +6938,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_osd_long("%s games need the BIOS %s: put it in %s", sys->name, sys->bios, emu_bios_dir());
 		return notOpened;
 	}
-	if (!emu_open(&emu, rom, gp.sav, true)) {
+	if (!wipe_emu_open(&emu, rom, gp.sav)) { /* (#95: the band moves on while the core opens) */
 		ui_osd_long("Couldn't open %s.", name);
 		return notOpened;
 	}
@@ -6949,6 +6952,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	} else {
 		ra_game_start(&emu, rom);
 	}
+	wipe_pump();
 	cheats_load(&cheats, cfg, rom, emu.gameCode, gp.cheats);
 	if (cheats_on(&cheats)) game_cheats_apply();
 	cheatsOpen = false;
@@ -6976,6 +6980,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	logoSub = 1;
 	if (ui_load_logo(cfg, rom, emu.gameCode, logoTex, &logoW, &logoH, &logoPixel)) make_logo_canvas();
 	logoProvisional = ui_logo_provisional();
+	wipe_pump();
 
 	memset(pageLen, 0, sizeof(pageLen));
 	memset(rowN, 0, sizeof(rowN));
@@ -7081,6 +7086,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 	}
 	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: up from the start) */
+	wipe_pump();
 	rewind_setup();
 
 	/* The device runs at a fixed rate. The GBA's own rate follows the game's
@@ -7170,6 +7176,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	bool done = false;
 	bool wasMenu = false;
 
+	/* #95: the game's loaded: the band up at the left edge before its first frame */
+	wipe_wait_band();
 	pacedFallback = false; /* (a new game: matched again, if it's on) */
 	pacing_update();
 	const double freq = (double) SDL_GetPerformanceFrequency();
@@ -8287,6 +8295,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			 * for tests, whose frames are counted exactly) */
 			const bool keep = cfg->keepSound && audio && !ff && !rewinding && !noPace && !ui_scripted();
 			if (keep) keeper_arm(keys, audio, want.freq, targetQueued * 3, aheadInFlight ? 1 : 0);
+			wipe_draw_over_game(); /* (#95: the band's wipe, from the first frame) */
 			script_shot();
 			ui_present();
 			if (keep) {
@@ -8397,6 +8406,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	keeper_stop();
 	ahead_stop(); /* before anything else touches the core */
+	if (!uiQuit && (exitTo == GAME_TO_LIBRARY || exitTo == GAME_QUIT_APP)) {
+		/* #95: the game's screens as they are, without the menu: the band
+		 * wipes them back to the list, or they switch off as a CRT's */
+		ui_clear();
+		draw_game();
+		if (exitTo == GAME_TO_LIBRARY) wipe_close(cfg);
+		else wipe_crt(cfg);
+	}
 	ui_script_reader(NULL, NULL);
 	ui_on_background(NULL);
 	ui_on_foreground(NULL);

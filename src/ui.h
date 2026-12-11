@@ -190,6 +190,9 @@ SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode);
  * edges on that screen, in the image's pixels (0 at whole sizes). */
 double ui_image_pixels_spread(int screen, int w, int h, const char* mode, int lcd);
 void ui_fill(int screen, SDL_Rect local, SDL_Color c);
+/* A filled quadrilateral, its points in screen-local pixels in order round
+ * it (they may lie outside the screen: it's clipped to it) */
+void ui_fill_quad(int screen, const SDL_FPoint p[4], SDL_Color c);
 /* Clip drawing to a rectangle (renderer coordinates), or NULL for none. */
 void ui_clip(int screen, const SDL_Rect* clip);
 /* SDL_UpdateTexture (whole texture) that ui.c notices: use it for anything
@@ -319,6 +322,9 @@ void ui_logo_queue(const Config* c, const char* rom, const char* code);
 SDL_Surface* ui_resample(const SDL_Surface* s, int w, int h);
 
 void ui_screenshot(const char* path);
+/* A screen as now drawn (call before ui_present), as textures (one per
+ * view, freed with ui_free_image) of its size */
+bool ui_snapshot_screen(int screen, SDL_Texture* out[2], int* w, int* h);
 /* An input script's LOAD:file, once (NULL if none is due): the play session
  * loads that state as a quick load would, the second screen kept. */
 const char* ui_script_load(void);

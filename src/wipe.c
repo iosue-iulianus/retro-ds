@@ -1,0 +1,648 @@
+/* Starting and closing a game (#95): see wipe.h. The motion follows the
+ * owner's mockups (the workspace's ui-mockups/game-start-wipe/make2.py to
+ * make6.py): the band leans as the reels' does (its top 12 degrees to the
+ * right), the underline either drops flat and then skews into the band at
+ * the left edge, or turns to the band's slant as it falls, then stretches
+ * into it; picked at random each time. */
+#include "wipe.h"
+
+#include "brand.h"
+#include "ui.h"
+
+#include <math.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c */
+
+#define LEAN 0.21255656f /* tan(12 degrees): the band's sides, from upright */
+#define LOGO_RED ((SDL_Color) { 224, 13, 29, 255 }) /* the underline as the logo has it */
+/* the underline in the logo's picture (assets/brand/retrods-logo.png,
+ * 1826 x 734): its top edge from x 18 to 1175 at y 563, its bottom from 8 to
+ * 1165 at y 620 (it leans a little, as the band does) */
+#define LOGO_W 1826.f
+#define LOGO_H 734.f
+static const SDL_FPoint underline[4] = { { 18, 563 }, { 1175, 563 }, { 1165, 620 }, { 8, 620 } };
+
+/* the shortest form (seconds): the fall and the change into the band, the wipe */
+#define PRE_MIN 0.75
+#define WIPE_LEN 0.45
+#define PRE_MAX 2.05 /* (paced: with the wipe, about 2.5 s at most) */
+#define FADE_LEN 0.25 /* from a frontend: the logo fading in first */
+
+enum { W_IDLE, W_START, W_CLOSE };
+static int kind = W_IDLE;
+static Config* wcfg;
+static bool animate;     /* drawn (the setting isn't Off) */
+static bool turning;     /* drop and turn (else drop, then skew) */
+static bool fromList;
+static Uint64 t0;        /* the press (ui_clock) */
+static Uint64 pressReal; /* the press (the real clock: the load's length) */
+static double pre, wipeLen, fade;
+static double wipeAt = -1; /* when the wipe began (seconds from t0); -1 not yet */
+static bool snapDue;
+static SDL_Texture* snap[2][2];
+static int snapW[2], snapH[2];
+static bool brandBare;
+/* where the list last drew RetroDS's logo, and the underline taken from it */
+static int brandScr = -1;
+static SDL_Rect brandRect;
+static int barScr = -1;
+static SDL_Rect barLogo; /* the logo's rect the bar was taken from (or goes back to) */
+static char romName[256];
+static bool timed; /* the load's length still to be logged */
+static double openMs;
+
+static double now_s(void) {
+	return (double) (ui_clock() - t0) / (double) SDL_GetPerformanceFrequency();
+}
+static float clamp01(float t) {
+	return t < 0 ? 0 : t > 1 ? 1 : t;
+}
+static float ease(float t) { /* smooth in and out */
+	t = clamp01(t);
+	return t * t * (3 - 2 * t);
+}
+static float ease_in(float t) { /* a fall: slow, then fast */
+	t = clamp01(t);
+	return t * t;
+}
+static float lerpf(float a, float b, float k) {
+	return a + (b - a) * k;
+}
+static SDL_Color mix_color(SDL_Color a, SDL_Color b, float k) {
+	return (SDL_Color) { (Uint8) lerpf(a.r, b.r, k), (Uint8) lerpf(a.g, b.g, k), (Uint8) lerpf(a.b, b.b, k), 255 };
+}
+
+/* ---- the plane: both screens in millimetres, centred on each other, the
+ * gap between them (as ALTTP-14's sword crosses it) */
+typedef struct {
+	float x0, y0, mm; /* the screen's top left in the plane, mm per pixel */
+} Place;
+static Place place[2];
+static float planeL, planeR, planeH;
+
+static void plane_update(void) {
+	float ppi[2];
+	bool known = true;
+	for (int s = 0; s < nScreens && s < 2; ++s) {
+		ppi[s] = ui_screen_ppi(s);
+		if (ppi[s] <= 0) known = false;
+	}
+	float y = 0;
+	planeL = 0, planeR = 0;
+	for (int s = 0; s < nScreens && s < 2; ++s) {
+		float mm = known ? 25.4f / ppi[s] : 0.1f; /* (not known: the same pitch for both) */
+		float w = screens[s].rect.w * mm, h = screens[s].rect.h * mm;
+		if (s) y += ui_screen_gap_mm();
+		place[s] = (Place) { -w / 2, y, mm };
+		planeL = SDL_min(planeL, -w / 2), planeR = SDL_max(planeR, w / 2);
+		y += h;
+	}
+	planeH = y;
+}
+static SDL_FPoint to_screen(int s, SDL_FPoint p) {
+	return (SDL_FPoint) { (p.x - place[s].x0) / place[s].mm, (p.y - place[s].y0) / place[s].mm };
+}
+static SDL_FPoint to_plane(int s, SDL_FPoint p) {
+	return (SDL_FPoint) { place[s].x0 + p.x * place[s].mm, place[s].y0 + p.y * place[s].mm };
+}
+static void quad_on_screens(const SDL_FPoint q[4], SDL_Color c) {
+	for (int s = 0; s < nScreens && s < 2; ++s) {
+		SDL_FPoint p[4];
+		for (int i = 0; i < 4; ++i) p[i] = to_screen(s, q[i]);
+		ui_fill_quad(s, p, c);
+	}
+}
+/* The kept pictures on one side of a slanted edge (the band's: top and
+ * bottom, in the plane), right of it (right) or left: in strips, each
+ * reaching under the band by its slant, so the band drawn over them hides
+ * their steps (no textured triangles: SDL's software renderer drops some) */
+#define STRIP 12
+static void snap_beside(SDL_FPoint top, SDL_FPoint bottom, bool right) {
+	for (int s = 0; s < nScreens && s < 2; ++s) {
+		SDL_FPoint a = to_screen(s, top), b = to_screen(s, bottom);
+		SDL_Rect r = screens[s].rect;
+		bool kept = snap[s][0] || snap[s][1];
+		for (int y = 0; y < r.h; y += STRIP) {
+			int h = SDL_min(STRIP, r.h - y);
+			/* the edge's x at the strip's top and bottom (it leans: lower is further left) */
+			float x0 = a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y), x1 = a.x + (b.x - a.x) * (y + h - a.y) / (b.y - a.y);
+			int x = right ? (int) floorf(SDL_min(x0, x1)) : (int) ceilf(SDL_max(x0, x1));
+			SDL_Rect d = right ? (SDL_Rect) { SDL_max(0, x), y, r.w - SDL_max(0, x), h } : (SDL_Rect) { 0, y, SDL_min(r.w, x), h };
+			if (d.w <= 0) continue;
+			if (kept) ui_image_part(s, snap[s], (SDL_Rect) { d.x * snapW[s] / r.w, d.y * snapH[s] / r.h, d.w * snapW[s] / r.w, d.h * snapH[s] / r.h }, d);
+			else ui_fill(s, d, (SDL_Color) { 0, 0, 0, 255 });
+		}
+	}
+}
+
+/* the band: its width and how far it reaches past the plane's top and bottom */
+static float band_w(void) {
+	return (planeR - planeL) * 0.177f; /* (340 of the mockups' 1920) */
+}
+static float over(void) {
+	return planeH * 0.07f;
+}
+/* a parallelogram from x0 to x1 (measured at height yc), y0 to y1, leaning as the band */
+static void para(float x0, float x1, float y0, float y1, float yc, SDL_FPoint q[4]) {
+	float a = -(y0 - yc) * LEAN, b = -(y1 - yc) * LEAN;
+	q[0] = (SDL_FPoint) { x0 + a, y0 }, q[1] = (SDL_FPoint) { x1 + a, y0 };
+	q[2] = (SDL_FPoint) { x1 + b, y1 }, q[3] = (SDL_FPoint) { x0 + b, y1 };
+}
+/* the tall band with its left edge at the plane's left edge (at mid height), moved dx */
+static void tall(float dx, float extraW, SDL_FPoint q[4]) {
+	para(planeL + dx, planeL + dx + band_w() + extraW, -over(), planeH + over(), planeH / 2, q);
+}
+/* a bar centred at cx, cy, turned phi from flat (anticlockwise as seen) */
+static void bar_at(float cx, float cy, float len, float th, float phi, SDL_FPoint q[4]) {
+	float ux = cosf(phi), uy = -sinf(phi), px = sinf(phi), py = cosf(phi);
+	float hl = len / 2, ht = th / 2;
+	q[0] = (SDL_FPoint) { cx + ux * hl - px * ht, cy + uy * hl - py * ht };
+	q[1] = (SDL_FPoint) { cx + ux * hl + px * ht, cy + uy * hl + py * ht };
+	q[2] = (SDL_FPoint) { cx - ux * hl + px * ht, cy - uy * hl + py * ht };
+	q[3] = (SDL_FPoint) { cx - ux * hl - px * ht, cy - uy * hl - py * ht };
+}
+static void mix_quad(const SDL_FPoint a[4], const SDL_FPoint b[4], float k, SDL_FPoint q[4]) {
+	for (int i = 0; i < 4; ++i) q[i] = (SDL_FPoint) { lerpf(a[i].x, b[i].x, k), lerpf(a[i].y, b[i].y, k) };
+}
+
+/* the underline as drawn on the list (in the plane): its four corners,
+ * false with no logo shown */
+static bool underline_quad(int scr, SDL_Rect logo, SDL_FPoint q[4]) {
+	if (scr < 0 || scr >= nScreens || logo.w <= 0) return false;
+	for (int i = 0; i < 4; ++i) {
+		SDL_FPoint p = { logo.x + underline[i].x * logo.w / LOGO_W, logo.y + underline[i].y * logo.h / LOGO_H };
+		q[i] = to_plane(scr, p);
+	}
+	return true;
+}
+
+/* The band before the wipe, k from 0 (the underline in the logo) to 1 (the
+ * tall band at the left edge); held: past 1, its edge pulsing. */
+static void band_before(float k, double held, SDL_FPoint q[4], SDL_Color* c) {
+	SDL_Color ac = ui_accent_color(AC_SEL_MID);
+	SDL_FPoint u[4];
+	float pulse = held > 0 ? band_w() * 0.05f * (0.5f - 0.5f * cosf((float) held * 2 * (float) M_PI / 1.2f)) : 0;
+	SDL_FPoint t[4];
+	tall(0, pulse, t);
+	if (!underline_quad(barScr, barLogo, u)) {
+		/* no logo: the band comes in from the left edge on its own */
+		tall(-(band_w() + over() * LEAN * 2 + planeH * LEAN) * (1 - ease(k)), pulse, q);
+		*c = ac;
+		return;
+	}
+	*c = mix_color(LOGO_RED, ac, ease(k * 2));
+	float split = turning ? 0.69f : 0.62f; /* (the fall; the rest the change into the band) */
+	float uyc = (u[0].y + u[3].y) / 2;
+	if (!turning) {
+		/* drops flat to low on its screen, then skews into the band */
+		Place* pl = &place[barScr];
+		float drop = pl->y0 + screens[barScr].rect.h * pl->mm * (980.f / 1080.f) - uyc;
+		/* (and crosses to the left edge as it falls, where it starts from a logo on the right) */
+		float ucx = (u[0].x + u[1].x + u[2].x + u[3].x) / 4, len = (u[1].x - u[0].x + u[2].x - u[3].x) / 2;
+		float across = SDL_min(0.f, planeL + band_w() * 0.1f + len / 2 - (uyc + drop - planeH / 2) * LEAN - ucx);
+		if (k < split) {
+			float f = k / split, d = drop * ease_in(f), x = across * ease(f);
+			for (int i = 0; i < 4; ++i) q[i] = (SDL_FPoint) { u[i].x + x, u[i].y + d };
+		} else {
+			SDL_FPoint dropped[4];
+			for (int i = 0; i < 4; ++i) dropped[i] = (SDL_FPoint) { u[i].x + across, u[i].y + drop };
+			mix_quad(dropped, t, ease((k - split) / (1 - split)), q);
+		}
+		return;
+	}
+	/* turns to the band's slant as it falls, drifting to the left edge, then stretches into the band */
+	float bcx = (u[0].x + u[1].x + u[2].x + u[3].x) / 4, len = (u[1].x - u[0].x + u[2].x - u[3].x) / 2, th = u[3].y - u[0].y;
+	/* (it lands low on its own screen, on the band's middle line: the
+	 * plane's middle is in the gap between the screens) */
+	Place* pl = &place[barScr];
+	float ecy = pl->y0 + screens[barScr].rect.h * pl->mm * 0.8f;
+	float ecx = planeL + band_w() / 2 - (ecy - planeH / 2) * LEAN;
+	const float slant = (float) M_PI / 2 - 12 * (float) M_PI / 180;
+	if (k < split) {
+		float f = k / split;
+		bar_at(lerpf(bcx, ecx, ease(f)), lerpf(uyc, ecy, ease_in(f)), len, th, slant * ease(f), q);
+	} else {
+		SDL_FPoint turned[4];
+		bar_at(ecx, ecy, len, th, slant, turned);
+		mix_quad(turned, t, ease((k - split) / (1 - split)), q);
+	}
+}
+
+/* how far the band has gone in the wipe (k 0 to 1): off the right edge at 1 */
+static float wipe_dx(float k) {
+	/* (gone: its left edge past each screen's right edge, at that screen's
+	 * bottom, where the lean puts it furthest left) */
+	float end = 0;
+	for (int s = 0; s < nScreens && s < 2; ++s) {
+		float right = place[s].x0 + screens[s].rect.w * place[s].mm, bottom = place[s].y0 + screens[s].rect.h * place[s].mm;
+		end = SDL_max(end, right - planeL + (bottom - planeH / 2) * LEAN);
+	}
+	return end * ease(k);
+}
+
+/* ---- the logo's picture without its underline */
+SDL_Surface* wipe_bare_logo(bool light) {
+	const BrandImage* b = &brandImages[light ? BRAND_LOGO_LIGHT : BRAND_LOGO];
+	SDL_Surface* s = image_load_mem(b->png, b->size);
+	SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
+	if (s) SDL_FreeSurface(s);
+	if (!c) return NULL;
+	float ky = c->h / LOGO_H, kx = c->w / LOGO_W;
+	int y0 = (int) (556 * ky), y1 = (int) ceilf(626 * ky), x1 = (int) ceilf(1190 * kx);
+	for (int y = SDL_max(0, y0); y < SDL_min(c->h, y1); ++y) {
+		Uint8* p = (Uint8*) c->pixels + (size_t) y * c->pitch;
+		for (int x = 0; x < SDL_min(c->w, x1); ++x) p[x * 4 + 3] = 0;
+	}
+	return c;
+}
+
+void wipe_brand_at(int screen, SDL_Rect logo) {
+	brandScr = screen, brandRect = logo;
+}
+bool wipe_brand_bare(void) {
+	if (kind == W_START) return snapDue;
+	return kind == W_CLOSE && animate;
+}
+
+/* ---- each game's last load (Paced to loading): <state_dir>/load-times.cfg */
+static void load_times_path(char* out, size_t n) {
+	snprintf(out, n, "%s/load-times.cfg", wcfg->stateDir);
+}
+static double last_load(void) {
+	char path[1100], line[400];
+	load_times_path(path, sizeof path);
+	FILE* f = fopen(path, "r");
+	double ms = 0;
+	while (f && fgets(line, sizeof line, f)) {
+		char* tab = strchr(line, '\t');
+		if (!tab) continue;
+		tab[strcspn(tab, "\r\n")] = 0;
+		if (!strcmp(tab + 1, romName)) ms = atof(line);
+	}
+	if (f) fclose(f);
+	return ms / 1000.0;
+}
+static void save_load(double ms) {
+	char path[1100], tmp[1110], line[400];
+	load_times_path(path, sizeof path);
+	snprintf(tmp, sizeof tmp, "%s.new", path);
+	FILE* in = fopen(path, "r");
+	FILE* out = fopen(tmp, "w");
+	if (!out) {
+		if (in) fclose(in);
+		return;
+	}
+	while (in && fgets(line, sizeof line, in)) {
+		char* tab = strchr(line, '\t');
+		if (!tab) continue;
+		char name[300];
+		snprintf(name, sizeof name, "%s", tab + 1);
+		name[strcspn(name, "\r\n")] = 0;
+		if (strcmp(name, romName)) fputs(line, out);
+	}
+	if (in) fclose(in);
+	fprintf(out, "%.0f\t%s\n", ms, romName);
+	fclose(out);
+	rename(tmp, path);
+}
+
+static void free_snaps(void) {
+	for (int s = 0; s < 2; ++s) ui_free_image(snap[s]);
+}
+static void finish(void) {
+	kind = W_IDLE;
+	free_snaps();
+	brandBare = false;
+}
+
+/* the lengths: the setting's, or paced to the game's last load */
+static void lengths(bool start) {
+	const char* v = wcfg->startAnim;
+	double k = 1;
+	if (!strcmp(v, "1.5")) k = 1.5 / (PRE_MIN + WIPE_LEN);
+	else if (!strcmp(v, "1")) k = 1.0 / (PRE_MIN + WIPE_LEN);
+	else if (!strcmp(v, "0.5")) k = 0.5 / (PRE_MIN + WIPE_LEN);
+	pre = PRE_MIN * k, wipeLen = WIPE_LEN * k;
+	fade = start && !fromList ? FADE_LEN * k : 0;
+	if (start && !strcmp(v, "paced")) {
+		double last = last_load();
+		pre = SDL_clamp(last - fade, PRE_MIN, PRE_MAX);
+	}
+}
+
+/* which way this time: at random (a test picks with RETRODS_WIPE_WAY=turn or drop) */
+static bool pick_turning(Config* c) {
+	static bool seeded;
+	if (!seeded) seeded = true, srand((unsigned) time(NULL) ^ (unsigned) SDL_GetPerformanceCounter());
+	const char* w = getenv("RETRODS_WIPE_WAY");
+	if (c->startAnimTest && w) return !strcmp(w, "turn");
+	return rand() & 1;
+}
+
+static bool scripted_off(Config* c) {
+	return ui_scripted() && !c->startAnimTest;
+}
+
+void wipe_start(Config* c, const char* rom, bool list) {
+	finish();
+	wcfg = c;
+	fromList = list;
+	const char* base = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
+	snprintf(romName, sizeof romName, "%s", base);
+	t0 = ui_clock();
+	pressReal = SDL_GetPerformanceCounter();
+	timed = true;
+	openMs = 0;
+	animate = strcmp(c->startAnim, "off") && !scripted_off(c) && nScreens >= 1;
+	kind = W_START;
+	wipeAt = -1;
+	turning = pick_turning(c);
+	plane_update();
+	lengths(true);
+	snapDue = animate && list;
+	barScr = -1;
+	if (animate && !list) {
+		/* from a frontend: black, the logo at the top right at Settings' size (Off: none) */
+		int scr = 0;
+		float px = ui_px(scr);
+		int m = (int) (px * 6), full = (int) (px * 18 * 3 / 2);
+		int h = (int) (full * 4 / 5 * SDL_clamp(c->sgdbBrandSize, 0, 100) / 100);
+		SDL_Rect r = screens[scr].rect;
+		SDL_Surface* pic = SDL_CreateRGBSurfaceWithFormat(0, r.w, r.h, 32, SDL_PIXELFORMAT_RGBA32);
+		SDL_Surface* s = h > 0 ? wipe_bare_logo(false) : NULL;
+		if (pic) {
+			/* (kept as the list's picture is: black, the logo without its underline) */
+			SDL_FillRect(pic, NULL, SDL_MapRGBA(pic->format, 0, 0, 0, 255));
+			if (s) {
+				int w = s->w * h / s->h, y = m + SDL_max(0, (full - h) / 2);
+				if (c->sgdbBrandSize < 100) y = m;
+				barScr = scr, barLogo = (SDL_Rect) { r.w - m - w, y, w, h };
+				SDL_SetSurfaceBlendMode(s, SDL_BLENDMODE_BLEND);
+				SDL_BlitScaled(s, NULL, pic, &barLogo);
+			}
+			ui_load_surface(pic, snap[scr], &snapW[scr], &snapH[scr], true);
+		}
+		if (s) SDL_FreeSurface(s);
+	}
+	if (animate) fprintf(stderr, "start: the band, %s, %.2f s to the band and %.2f s wiping%s\n", turning ? "drop and turn" : "drop, then skew", pre, wipeLen,
+	                     !strcmp(c->startAnim, "paced") ? " (paced to the last load)" : "");
+}
+
+bool wipe_snapshot_due(void) {
+	return kind == W_START && snapDue;
+}
+
+void wipe_snapshot(void) {
+	if (!snapDue) return;
+	snapDue = false;
+	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
+	barScr = brandScr, barLogo = brandRect;
+	t0 = ui_clock(); /* (the fall starts from the picture kept) */
+}
+
+void wipe_cancel(void) {
+	if (kind == W_START) finish();
+}
+
+bool wipe_active(void) {
+	return kind != W_IDLE && animate;
+}
+
+/* the start, until the wipe: the kept list (or black and the logo), the band */
+void wipe_draw_full(void) {
+	if (kind != W_START || !animate) return;
+	plane_update();
+	double t = now_s();
+	/* (from a frontend, the logo fades in: its picture over black) */
+	Uint8 a = fade > 0 ? (Uint8) (255 * ease((float) (t / fade))) : 255;
+	for (int s = 0; s < nScreens && s < 2; ++s) {
+		SDL_Rect r = screens[s].rect;
+		ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
+		if (snap[s][0] || snap[s][1]) ui_image_alpha(s, snap[s], snapW[s], snapH[s], "stretch", &(SDL_Rect) { 0, 0, r.w, r.h }, a);
+	}
+	double k = (t - fade) / pre;
+	SDL_FPoint q[4];
+	SDL_Color c;
+	if (k < 0) {
+		/* (fading in: the underline still in the logo) */
+		SDL_FPoint u[4];
+		if (underline_quad(barScr, barLogo, u)) {
+			c = LOGO_RED;
+			c.a = (Uint8) (255 * ease((float) (t / fade)));
+			quad_on_screens(u, c);
+		}
+		return;
+	}
+	band_before((float) SDL_min(k, 1.0), k > 1 ? (t - fade - pre) : 0, q, &c);
+	quad_on_screens(q, c);
+}
+
+/* a frame of the start now, presented; with a script, its tick goes on */
+static void frame(void) {
+	Pointer p;
+	if (!ui_events()) uiQuit = 1;
+	while (ui_next_pointer(&p)) {
+	}
+	if (ui_scripted()) ui_tick();
+	ui_clear();
+	wipe_draw_full();
+	const char* sp = ui_script_shot_png();
+	if (sp) fprintf(stderr, "script: shot %s %s (the game's start)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
+	ui_present();
+}
+static double frame_period(void) {
+	double hz = nScreens ? ui_display_hz(screens[0].view) : 0;
+	return 1.0 / (hz >= 30 ? hz : 60);
+}
+static void sleep_until(Uint64 at) {
+	Uint64 n = SDL_GetPerformanceCounter();
+	if (at <= n) return;
+	double s = (double) (at - n) / SDL_GetPerformanceFrequency();
+	struct timespec ts = { 0, (long) (s * 1e9) };
+	nanosleep(&ts, NULL);
+}
+static Uint64 nextFrame;
+void wipe_pump(void) {
+	if (kind != W_START || !animate) return;
+	Uint64 n = SDL_GetPerformanceCounter();
+	if (n < nextFrame && !ui_scripted()) return;
+	frame();
+	nextFrame = SDL_GetPerformanceCounter() + (Uint64) (frame_period() * SDL_GetPerformanceFrequency() * 0.9);
+}
+
+typedef struct {
+	Emu* e;
+	const char* rom;
+	const char* sav;
+	bool ok;
+	volatile bool done;
+} OpenJob;
+static void* open_thread(void* arg) {
+	OpenJob* j = arg;
+	j->ok = emu_open(j->e, j->rom, j->sav, true);
+	__atomic_store_n(&j->done, true, __ATOMIC_RELEASE);
+	return NULL;
+}
+
+bool wipe_emu_open(Emu* e, const char* rom, const char* savePath) {
+	Uint64 a = SDL_GetPerformanceCounter();
+	bool ok;
+	pthread_t th;
+	OpenJob j = { e, rom, savePath, false, false };
+	if (kind == W_START && animate && pthread_create(&th, NULL, open_thread, &j) == 0) {
+		const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
+		Uint64 next = SDL_GetPerformanceCounter();
+		while (!__atomic_load_n(&j.done, __ATOMIC_ACQUIRE)) {
+			frame();
+			next += per;
+			if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
+			sleep_until(next);
+		}
+		pthread_join(th, NULL);
+		ok = j.ok;
+		nextFrame = next;
+	} else {
+		ok = emu_open(e, rom, savePath, true);
+	}
+	openMs = (double) (SDL_GetPerformanceCounter() - a) * 1000.0 / SDL_GetPerformanceFrequency();
+	if (!ok && kind == W_START) finish();
+	return ok;
+}
+
+void wipe_wait_band(void) {
+	if (kind != W_START) return;
+	if (timed) {
+		/* the game is loaded (its first frame next): the load's length from
+		 * the press, the band's wait not in it (Paced to loading) */
+		timed = false;
+		double ms = (double) (SDL_GetPerformanceCounter() - pressReal) * 1000.0 / SDL_GetPerformanceFrequency();
+		fprintf(stderr, "start: %s loaded %.0f ms after it was chosen (the core opened in %.0f ms)\n", romName, ms, openMs);
+		if (!ui_scripted()) save_load(ms);
+	}
+	if (!animate) return;
+	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
+	Uint64 next = SDL_GetPerformanceCounter();
+	while (now_s() < fade + pre && !uiQuit) {
+		frame();
+		next += per;
+		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
+		if (!ui_scripted()) sleep_until(next);
+	}
+}
+
+void wipe_draw_over_game(void) {
+	if (kind != W_START) return;
+	if (!animate) {
+		finish();
+		return;
+	}
+	double t = now_s();
+	if (wipeAt < 0) wipeAt = t;
+	float k = (float) ((t - wipeAt) / wipeLen);
+	if (k >= 1) {
+		finish();
+		return;
+	}
+	plane_update();
+	SDL_FPoint b[4];
+	tall(wipe_dx(k), 0, b);
+	snap_beside(b[1], b[2], true); /* (what's still the list: right of the band) */
+	quad_on_screens(b, ui_accent_color(AC_SEL_MID));
+}
+
+/* ---- closing a game */
+void wipe_close(Config* c) {
+	finish();
+	wcfg = c;
+	animate = strcmp(c->startAnim, "off") && !scripted_off(c);
+	if (!animate) return;
+	fromList = true;
+	turning = pick_turning(c);
+	lengths(false);
+	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
+	kind = W_CLOSE;
+	t0 = 0; /* (from the list's first frame) */
+	fprintf(stderr, "close: the band back, %s\n", turning ? "turning" : "skewing");
+}
+
+void wipe_draw_over_list(void) {
+	if (kind != W_CLOSE) return;
+	if (!t0) t0 = ui_clock();
+	plane_update();
+	double t = now_s();
+	SDL_Color ac = ui_accent_color(AC_SEL_MID);
+	if (t < wipeLen) {
+		/* the band wipes back, right to left: the game left of it */
+		SDL_FPoint b[4];
+		tall(wipe_dx(1 - (float) (t / wipeLen)), 0, b);
+		snap_beside(b[0], b[3], false);
+		quad_on_screens(b, ac);
+		return;
+	}
+	double k = 1 - (t - wipeLen) / pre;
+	if (k <= 0) {
+		finish();
+		return;
+	}
+	/* then back into the logo where the list draws it (or out at the left, with none) */
+	barScr = brandScr, barLogo = brandRect;
+	SDL_FPoint q[4];
+	SDL_Color c;
+	band_before((float) k, 0, q, &c);
+	quad_on_screens(q, c);
+}
+
+/* ---- closing RetroDS: a CRT switching off */
+void wipe_crt(Config* c) {
+	if (!strcmp(c->startAnim, "off") || scripted_off(c) || !nScreens) return;
+	SDL_Texture* pic[2][2] = { { NULL, NULL }, { NULL, NULL } };
+	int w[2] = { 0, 0 }, h[2] = { 0, 0 };
+	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, pic[s], &w[s], &h[s]);
+	const double squeeze = 0.18, shrink = 0.12, out = 0.12;
+	const Uint64 per = (Uint64) (frame_period() * SDL_GetPerformanceFrequency());
+	Uint64 start = ui_clock(), next = SDL_GetPerformanceCounter();
+	for (;;) {
+		double t = (double) (ui_clock() - start) / SDL_GetPerformanceFrequency();
+		if (t > squeeze + shrink + out) break;
+		ui_events();
+		if (ui_scripted()) ui_tick();
+		ui_clear();
+		for (int s = 0; s < nScreens && s < 2; ++s) {
+			SDL_Rect r = screens[s].rect;
+			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
+			float line = SDL_max(2.f, r.h * 0.006f);
+			if (t < squeeze) {
+				/* the picture squeezed to a bright line */
+				float k = ease_in((float) (t / squeeze));
+				float hh = lerpf((float) r.h, line, k);
+				SDL_Rect a = { 0, (int) ((r.h - hh) / 2), r.w, SDL_max(1, (int) hh) };
+				if (pic[s][0] || pic[s][1]) ui_image_alpha(s, pic[s], w[s], h[s], "stretch", &a, 255);
+				ui_fill(s, a, (SDL_Color) { 255, 255, 255, (Uint8) (230 * k) });
+			} else if (t < squeeze + shrink) {
+				/* the line to a dot */
+				float k = ease((float) ((t - squeeze) / shrink));
+				float ww = lerpf((float) r.w, line * 2, k);
+				ui_fill(s, (SDL_Rect) { (int) ((r.w - ww) / 2), (int) ((r.h - line) / 2), (int) ww, (int) line }, (SDL_Color) { 255, 255, 255, 255 });
+			} else {
+				/* the dot fades */
+				float k = clamp01((float) ((t - squeeze - shrink) / out));
+				int d = (int) (line * 2);
+				ui_fill_round(s, (SDL_Rect) { (r.w - d) / 2, (r.h - d) / 2, d, d }, (SDL_Color) { 255, 255, 255, (Uint8) (255 * (1 - k)) }, d / 2);
+			}
+		}
+		const char* sp = ui_script_shot_png();
+		if (sp) fprintf(stderr, "script: shot %s %s (closing RetroDS)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
+		ui_present();
+		next += per;
+		if (next < SDL_GetPerformanceCounter()) next = SDL_GetPerformanceCounter();
+		if (!ui_scripted()) sleep_until(next);
+	}
+	ui_clear();
+	ui_present();
+	for (int s = 0; s < 2; ++s) ui_free_image(pic[s]);
+}
