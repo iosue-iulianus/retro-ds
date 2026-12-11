@@ -3268,3 +3268,48 @@ msgstr "ライブラリのアート"
 
 msgid "Library Logos"
 msgstr "ライブラリのロゴ"
+
+msgid "Account"
+msgstr "アカウント"
+
+msgid "Achievements, art, frontends"
+msgstr "実績、アート、フロントエンド"
+
+msgid "For this game only. Default follows Settings > Look and Feel."
+msgstr "このゲームだけ。既定は 設定 > 見た目と操作感 に従います。"
+
+msgid "Look and Feel"
+msgstr "見た目と操作感"
+
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgid "Signing in..."
+msgstr "サインイン中..."
+
+msgid "SteamGridDB art is off: switch it on in Settings > Integrations."
+msgstr "SteamGridDB のアートはオフです: 設定 > 連携 でオンにしてください。"
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
+msgstr "SteamGridDB が API キーを受け付けませんでした: 設定 > 連携 で確認してください。"
+
+msgid "Switched off in retrods.cfg"
+msgstr "retrods.cfg でオフ"
+
+msgid "Theme, menus, art, animation"
+msgstr "テーマ、メニュー、アート、アニメーション"
+
+msgid "Type or paste your key, then Enter (Esc: cancel):"
+msgstr "キーを入力または貼り付けて Enter (Esc: キャンセル):"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. It's kept on this device, not shared."
+msgstr "あなた自身のキー、steamgriddb.com: プロフィール > Preferences > API から。この本体に保存され、共有されません。"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
+msgstr "あなた自身のキー、steamgriddb.com: プロフィール > Preferences > API から。RetroDS はこの本体に保存します。空にすると消去します。"
+
+msgid "Your password, then Enter (Esc: cancel):"
+msgstr "パスワードを入力して Enter (Esc: キャンセル):"
+
+msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
+msgstr "retroachievements.org のユーザー名を入力して Enter (Esc: キャンセル):"

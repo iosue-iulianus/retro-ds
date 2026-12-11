@@ -3271,3 +3271,48 @@ msgstr "Arte de la biblioteca"
 
 msgid "Library Logos"
 msgstr "Logos de la biblioteca"
+
+msgid "Account"
+msgstr "Cuenta"
+
+msgid "Achievements, art, frontends"
+msgstr "Logros, arte, frontends"
+
+msgid "For this game only. Default follows Settings > Look and Feel."
+msgstr "Solo para este juego. Por defecto sigue Ajustes > Aspecto y sensación."
+
+msgid "Look and Feel"
+msgstr "Aspecto y sensación"
+
+msgid "Sign out"
+msgstr "Cerrar sesión"
+
+msgid "Signing in..."
+msgstr "Iniciando sesión..."
+
+msgid "SteamGridDB art is off: switch it on in Settings > Integrations."
+msgstr "El arte de SteamGridDB está desactivado: actívalo en Ajustes > Integraciones."
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
+msgstr "SteamGridDB no aceptó la clave de API: revísala en Ajustes > Integraciones."
+
+msgid "Switched off in retrods.cfg"
+msgstr "Desactivado en retrods.cfg"
+
+msgid "Theme, menus, art, animation"
+msgstr "Tema, menús, arte, animación"
+
+msgid "Type or paste your key, then Enter (Esc: cancel):"
+msgstr "Escribe o pega tu clave, luego Intro (Esc: cancelar):"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. It's kept on this device, not shared."
+msgstr "Tu propia clave, de steamgriddb.com: tu perfil > Preferences > API. Se queda en este dispositivo, sin compartirse."
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
+msgstr "Tu propia clave, de steamgriddb.com: tu perfil > Preferences > API. RetroDS la guarda en este dispositivo. Déjala vacía para olvidarla."
+
+msgid "Your password, then Enter (Esc: cancel):"
+msgstr "Tu contraseña, luego Intro (Esc: cancelar):"
+
+msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
+msgstr "Tu nombre de usuario de retroachievements.org, luego Intro (Esc: cancelar):"
