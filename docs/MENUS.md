@@ -114,7 +114,7 @@ and Back; each tile opens a page of rows (`setPages`), or two panes
 | Category | Rows |
 |---|---|
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
-| **App Appearance** | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view)), **Library Art** (SteamGridDB art, SteamGridDB key, Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo, RetroDS logo size) |
+| **App Appearance** | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation), **Library Art** (SteamGridDB art, SteamGridDB key, Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
@@ -154,8 +154,11 @@ stepped, and a tap on it sets the other layout. The pictures are static
 (the owner, Dec 11, 2026): the real menu drawn on the PC as Android shows
 it, over a black game screen, `assets/menus/` embedded by
 `tools/embed_menus.py`. SteamGridDB's art switch and
-key move to Integrations with #90; the game start animation (#95) goes in
-Menus, RetroAchievements' look (#84) in a group of its own. Y on the game
+key move to Integrations with #90; RetroAchievements' look (#84) goes in a
+group of its own. **Game start animation** (#95): Paced to loading (the
+default: as long as the game's last load took, 1.2 s at least and about
+2.5 s at most), 1.5 s, 1 s, 0.5 s, Off (no band when a game starts or
+closes, or when RetroDS closes). Y on the game
 list with SteamGridDB on and no key opens it at the key's row.
 
 **Integrations** (#53): the apps RetroDS works with, a group each

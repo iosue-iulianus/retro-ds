@@ -7,6 +7,7 @@
 #include "ui.h"
 #include "logo.h"
 #include "brand.h"
+#include "wipe.h"
 #include "menus.h"
 #include "emu.h"
 #include "system.h"
@@ -686,7 +687,11 @@ static void load_brand(void) {
 	}
 }
 
+/* #95: RetroDS's logo without its underline, while the underline is out as the band */
+static SDL_Texture* bareTex[2][2];
+static int bareW[2], bareH[2];
 static void free_brand(void) {
+	for (int i = 0; i < 2; ++i) ui_free_image(bareTex[i]);
 	for (int i = 0; i < BRAND_COUNT; ++i) ui_free_image(brandTex[i]);
 }
 
@@ -695,6 +700,21 @@ static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (!brandTex[id][0] && !brandTex[id][1]) return 0;
 	int w = brandW[id] * h / brandH[id];
 	SDL_Rect a = { x, y, w, h };
+	if (id == BRAND_LOGO || id == BRAND_LOGO_LIGHT) {
+		/* (#95: where the underline leaves from and comes back to) */
+		wipe_brand_at(scr, a);
+		int l = id == BRAND_LOGO_LIGHT;
+		if (wipe_brand_bare()) {
+			if (!bareTex[l][0] && !bareTex[l][1]) {
+				SDL_Surface* b = wipe_bare_logo(l);
+				if (b) ui_load_surface(b, bareTex[l], &bareW[l], &bareH[l], true);
+			}
+			if (bareTex[l][0] || bareTex[l][1]) {
+				ui_image(scr, bareTex[l], bareW[l], bareH[l], "stretch", &a);
+				return w;
+			}
+		}
+	}
 	ui_image(scr, brandTex[id], brandW[id], brandH[id], "stretch", &a);
 	return w;
 }
@@ -833,7 +853,7 @@ typedef struct {
 	bool loading;
 	int maxW, maxH; /* (the size asked of the loader) */
 } ArtPic;
-static ArtPic heroPic, sgLogoPic, brandShade;
+static ArtPic heroPic, sgLogoPic, brandShade, brandShadeBare; /* (brandShadeBare: without its underline, #95) */
 static int artFor = -2;
 static unsigned artGen;
 static SDL_Texture* fadeTex[2][2]; /* a black ramp: [0] to full, [1] to 60% */
@@ -856,6 +876,7 @@ static void free_art(void) {
 	art_free(&heroPic);
 	art_free(&sgLogoPic);
 	art_free(&brandShade);
+	art_free(&brandShadeBare);
 	ui_free_image(fadeTex[0]);
 	ui_free_image(fadeTex[1]);
 	ui_free_image(bgFadeTex);
@@ -1248,7 +1269,7 @@ static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
 /* The top screen with SteamGridDB's art (steamgriddb_layout): Fill, the
  * hero covering the screen above the strip (its sides cut); or Banner, all
  * of it across the top fading into the background (no hero: the
- * background). Our logo small at the top left or right (steamgriddb_brand);
+ * background). Our logo small at the top left, or none (steamgriddb_brand);
  * the game's logo where steamgriddb_logo puts it (SteamGridDB's, else the
  * ROM's); the picture of where the game carries on from in the bottom
  * right corner on a dark plate, with when it was taken (steamgriddb_save).
@@ -1363,9 +1384,9 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	/* our logo at the top left or right (its dark-theme one: it's over art):
 	 * Large, as without SteamGridDB (the same size and place), Small or Off
 	 * (steamgriddb_brand_size) */
-	bool brandRight = !strcmp(cfg->sgdbBrand, "right");
+	bool brandRight = false; /* (always top left since Dec 11, 2026: the owner) */
 	int brandBottom = m;
-	int brandH = (int) (px * 18 * 3 / 2 * 4 / 5 * SDL_clamp(cfg->sgdbBrandSize, 0, 100) / 100);
+	int brandH = config_brand_on(cfg) ? (int) (px * 18 * 3 / 2 * 4 / 5 * SDL_clamp(cfg->sgdbBrandSize, 0, 100) / 100) : 0;
 	if (!art_ready(&brandShade) && brandImages[BRAND_LOGO].png) {
 		SDL_Surface* s = image_load_mem(brandImages[BRAND_LOGO].png, brandImages[BRAND_LOGO].size);
 		SDL_Surface* c = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0) : NULL;
@@ -1376,7 +1397,13 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 		int h = brandH, w = brandShade.w * h / brandShade.h;
 		int full = (int) (px * 18 * 3 / 2), y = m + SDL_max(0, (full - h) / 2); /* (Large: where it is without SteamGridDB) */
 		if (cfg->sgdbBrandSize < 100) y = m;
-		draw_shaded(scr, &brandShade, (SDL_Rect) { brandRight ? r.w - m - w : m, y, w, h }, (int) px, 255);
+		SDL_Rect at = { brandRight ? r.w - m - w : m, y, w, h };
+		wipe_brand_at(scr, at);
+		if (wipe_brand_bare() && !art_ready(&brandShadeBare)) {
+			SDL_Surface* b = wipe_bare_logo(false);
+			if (b) art_set(&brandShadeBare, b, true);
+		}
+		draw_shaded(scr, wipe_brand_bare() && art_ready(&brandShadeBare) ? &brandShadeBare : &brandShade, at, (int) px, 255);
 		brandBottom = y + h;
 	}
 
@@ -1486,6 +1513,7 @@ static Config* previewCfg;
 static int previewSel = -1;
 static void draw_preview(Config* cfg, int scr, int sel) {
 	previewCfg = cfg, previewSel = sel;
+	wipe_brand_at(-1, (SDL_Rect) { 0, 0, 0, 0 }); /* (not drawn, unless it is below) */
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	load_brand();
@@ -2579,11 +2607,11 @@ static const PaneGroup integrations[] = {
 };
 /* App Appearance (#93, the owner's grouping, Dec 11, 2026): its rows in
  * groups. SteamGridDB's switch and key stay with its art until they move to
- * Integrations (#90); the game start animation (#95) goes in Menus, and
- * RetroAchievements' look (#84) in a group of its own. */
+ * Integrations (#90); the game start animation (#95) is in Menus, and
+ * RetroAchievements' look (#84) goes in a group of its own. */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags" }, NULL, 0, true },
+	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, true },
 	{ N_("Library Art"), { "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
 };
@@ -2889,24 +2917,27 @@ static SDL_Rect pane_list(int scr) {
 	SDL_Rect p = set_panel(scr);
 	int top = p.y + px * 22, ng, w = 0, room = p.w - px * 12;
 	const PaneGroup* gs = page_groups(setPage, &ng);
-	for (int i = 0; i < ng; ++i) w = SDL_max(w, ui_font_width(TF_BOLD, px * 5, tr(gs[i].name)) + px * 12);
+	for (int i = 0; i < ng; ++i) w = SDL_max(w, ui_font_width(TF_BOLD, px * 5, tr(gs[i].name)) + px * 15);
 	w = SDL_clamp(w, room * 24 / 100, room * 33 / 100);
 	return (SDL_Rect) { p.x + px * 6, top, w, p.y + p.h - px * 6 - top };
 }
+/* the left pane's keys end this far (layout units) short of the line between
+ * the panes (the owner, Dec 11, 2026: they were too close to it) */
+#define PANE_GAP 3
 static SDL_Rect pane_item(int scr, int i) {
 	int px = (int) ui_px(scr);
 	SDL_Rect l = pane_list(scr);
-	return (SDL_Rect) { l.x, l.y + i * (px * 16 + px * 2), l.w, px * 16 };
+	return (SDL_Rect) { l.x, l.y + i * (px * 16 + px * 2), l.w - PANE_GAP * px, px * 16 };
 }
 static SDL_Rect pane_back(int scr) {
 	int px = (int) ui_px(scr);
 	SDL_Rect l = pane_list(scr);
-	return (SDL_Rect) { l.x, l.y + l.h - px * 14, l.w, px * 14 };
+	return (SDL_Rect) { l.x, l.y + l.h - px * 14, l.w - PANE_GAP * px, px * 14 };
 }
 static SDL_Rect pane_card(int scr) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr), l = pane_list(scr);
-	int x = l.x + l.w + px * 4;
+	int x = l.x + l.w + px * 3;
 	return (SDL_Rect) { x, l.y, p.x + p.w - px * 6 - x, l.h };
 }
 /* the right pane's row slot s (level with the groups) */
@@ -4295,7 +4326,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	int waiting = -1; /* chosen, but its logo or map border isn't made yet */
 	int prioSel = -2, prioScroll = -1; /* the queue last ordered for these */
 	logo_pause(false); /* (back from a game: the rest of the logos) */
-	bool quit = false;
+	bool quit = false, osQuit = false; /* (osQuit: the system's, not the player's) */
 	int repeat = 0;
 	bool settingsOpen = false;
 	bool supportedOpen = false; /* Help (its General and Supported Games tabs) */
@@ -4324,7 +4355,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			free_tiles();
 		}
 		if (!ui_events()) {
-			quit = true;
+			quit = osQuit = true;
 			break;
 		}
 		ui_tick();
@@ -4351,7 +4382,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			Pointer p;
 			while (ui_next_pointer(&p)) {
 			}
-			if (btn_pressed(B_B) || btn_released(B_HOME)) waiting = -1, logo_pause(false);
+			if (btn_pressed(B_B) || btn_released(B_HOME)) waiting = -1, logo_pause(false), wipe_cancel();
+			if (waiting >= 0 && wipe_active()) {
+				/* (#95: the start's band, waiting at the left edge for the game's logo) */
+				ui_clear();
+				wipe_draw_full();
+				list_present();
+				wipe_pace();
+				continue;
+			}
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
@@ -4706,6 +4745,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 
 		if (chosen >= 0) {
+			wipe_start(cfg, games[chosen].path, true); /* (#95: the band, from the logo drawn next) */
 			/* (its own jobs first, and nothing else started meanwhile) */
 			logo_pause(true);
 			logo_front(games[chosen].code, true);
@@ -4716,8 +4756,18 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		draw_list(cfg, ls, sel, scroll);
 		draw_notice(ls);
 		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+		if (wipe_snapshot_due()) wipe_snapshot(); /* (#95: the list as the band leaves it) */
+		wipe_draw_over_list();                    /* (#95: a game just closed: the band going back) */
 		list_present();
-		SDL_Delay(15);
+		if (wipe_active()) wipe_pace();
+		else SDL_Delay(15);
+	}
+	if (quit && !osQuit && !uiQuit && chosen < 0) {
+		/* closing RetroDS: the band wipes it away, right to left (#95) */
+		ui_clear();
+		draw_list(cfg, ls, sel, scroll);
+		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+		wipe_exit(cfg);
 	}
 	ui_touch_follow(true);
 	free_thumbs();

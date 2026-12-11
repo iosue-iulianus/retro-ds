@@ -1,0 +1,78 @@
+/* Starting and closing a game (#95): the RetroDS logo's slanted underline
+ * leaves the logo, becomes a tall slanted band across both screens and
+ * wipes left to right with the game behind it (the sizzle reels' wipe);
+ * closing a game, the same backwards; closing RetroDS, the band wiping
+ * right to left, black behind it.
+ *
+ * Both screens are one plane, in millimetres (each screen's pixels per
+ * inch, the gap between them: ui_screen_gap_mm), so the band's slant runs
+ * on across the gap. The game loads while the underline falls: its core is
+ * opened on a thread of its own (wipe_emu_open) and the band waits, its
+ * edge pulsing, until the game's first frame is there. Its colour is the
+ * player's Color (red, the logo's, by default).
+ *
+ * Setting: game_start_animation (paced | 1.5 | 1 | 0.5 | off). In a
+ * scripted run it's off unless game_start_animation_test is on (look and
+ * duo-run pictures of it); then the scripts' ticks go on through it. */
+#ifndef RETRODS_WIPE_H
+#define RETRODS_WIPE_H
+
+#include "config.h"
+#include "emu.h"
+
+#include <SDL.h>
+#include <stdbool.h>
+
+/* The game list says where it drew RetroDS's logo this frame (the whole
+ * picture's rect on that screen; screen < 0: not drawn), so the underline
+ * leaves from where it is and comes back to it. */
+void wipe_brand_at(int screen, SDL_Rect logo);
+/* RetroDS's logo is to be drawn without its underline now (it's out, as the bar) */
+bool wipe_brand_bare(void);
+/* The logo's picture without its underline (light: the light theme's), RGBA32, the caller's */
+SDL_Surface* wipe_bare_logo(bool light);
+
+/* A game was chosen (on the list: fromList; or sent by a frontend). The
+ * time of the press is the load's start (the log's "start:" line and, for
+ * Paced to loading, the next start's length). On the list, call it before
+ * the frame that's drawn next: that frame is drawn with the bare logo and
+ * kept as the picture the band wipes away (wipe_snapshot_due). */
+void wipe_start(Config* c, const char* rom, bool fromList);
+/* the list's frame now drawn is the one to keep (call before presenting it) */
+bool wipe_snapshot_due(void);
+void wipe_snapshot(void);
+/* The start was called off (B while the list waited for the game's logo) */
+void wipe_cancel(void);
+/* An animation is playing (or waiting to) */
+bool wipe_active(void);
+/* The whole picture of the start before the wipe (the kept list or black,
+ * the band): draw it in place of anything else, then present */
+void wipe_draw_full(void);
+/* Opens the game's core as emu_open does; while the animation plays, on a
+ * thread of its own with the animation drawn meanwhile. */
+bool wipe_emu_open(Emu* e, const char* rom, const char* savePath);
+/* Between slow steps of a game's start: one frame of the animation, if one is due */
+void wipe_pump(void);
+/* Before the game's first frame: the animation until the band is up at the left edge */
+void wipe_wait_band(void);
+/* The game's first frame is run: the wipe is due (false: none, or the
+ * animation is off). wipe_play_over_game then plays it at the display's
+ * rate, the game held on that frame: draw() draws the game's screens
+ * (after ui_clear); it returns with the plain game drawn, not presented. */
+bool wipe_wipe_due(void);
+void wipe_play_over_game(void (*draw)(void));
+/* A frame's wait while an animation plays on the list (the display's rate) */
+void wipe_pace(void);
+
+/* Closing a game to the list: the game's screens as now drawn (without its
+ * menu) are kept, then the list's first frames show the band going back
+ * (wipe_draw_over_list, after the list is drawn, before presenting). */
+void wipe_close(Config* c);
+void wipe_draw_over_list(void);
+
+/* Closing RetroDS: the band wipes the screens as now drawn away, right to
+ * left, black behind it, and leaves by the left edge (the owner, Dec 11,
+ * 2026: no CRT switch-off); returns when it's done. */
+void wipe_exit(Config* c);
+
+#endif

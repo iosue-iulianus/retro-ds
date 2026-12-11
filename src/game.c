@@ -13,6 +13,7 @@
 #include "sotn.h"
 #include "hotkeys.h"
 #include "paths.h"
+#include "wipe.h"
 #include "ui.h"
 #include "bezel.h"
 #include "ra.h"
@@ -143,6 +144,7 @@ static uint64_t bugFrame, bugStart;
 static uint16_t bugKeys[BUG_LOG];
 static struct {
 	void* st;
+	size_t stN;     /* st's size: the game's state size when it was made (a later game's may be bigger) */
 	uint64_t frame;
 	bool have;
 	uint64_t turn;  /* the loop turn it was taken in (bugTurn) */
@@ -229,7 +231,16 @@ static void bug_tick(uint32_t nextKeys) {
 	}
 	if (any && bugFrame < newest + every) return;
 	if (any && bugFrame == newest) return;
-	if (!bugSnap[oldest].st) bugSnap[oldest].st = malloc(emu_state_size(&emu));
+	/* (sized for this game: the buffers outlive a game, and one closed for
+	 * the list may have had smaller states. Yoshi's Island's after Super
+	 * Mario World's were written 31 KB past their end: a crash on the Duo) */
+	size_t need = emu_state_size(&emu);
+	if (bugSnap[oldest].st && bugSnap[oldest].stN != need) {
+		fprintf(stderr, "bug log: a state is now %zu bytes, not %zu: its buffer made again\n", need, bugSnap[oldest].stN);
+		free(bugSnap[oldest].st);
+		bugSnap[oldest].st = NULL;
+	}
+	if (!bugSnap[oldest].st) bugSnap[oldest].st = malloc(need), bugSnap[oldest].stN = need;
 	if (!bugSnap[oldest].st) return;
 	Uint64 t0 = SDL_GetPerformanceCounter();
 	bugSnap[oldest].have = emu_state_save_live(&emu, nextKeys, bugSnap[oldest].st);
@@ -6890,6 +6901,7 @@ enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
 		ui_layout_pictures();
 	}
 	enum GameExit x = game_run_inner(c, rom, fromLibrary);
+	wipe_cancel(); /* (#95: a game that didn't open: no band waiting for it) */
 	ui_stick_dpad(true);
 	/* back to the settings for all games (with what was changed for them meanwhile) */
 	const unsigned char *b = (const unsigned char*) &before, *a = (const unsigned char*) &after;
@@ -6916,6 +6928,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	 * sent as well, rather than quitting with nothing said, #53) */
 	enum GameExit notOpened = fromLibrary ? GAME_TO_LIBRARY : GAME_NOT_OPENED;
 	const char* name = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
+	if (!fromLibrary) wipe_start(cfg, rom, false); /* #95: from a frontend, the logo on black, then the band */
 	struct stat romSt;
 	if (stat(rom, &romSt) != 0) {
 		/* (a frontend's list from before the file was renamed or moved: Cocoon FE sent one) */
@@ -6935,7 +6948,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_osd_long("%s games need the BIOS %s: put it in %s", sys->name, sys->bios, emu_bios_dir());
 		return notOpened;
 	}
-	if (!emu_open(&emu, rom, gp.sav, true)) {
+	if (!wipe_emu_open(&emu, rom, gp.sav)) { /* (#95: the band moves on while the core opens) */
 		ui_osd_long("Couldn't open %s.", name);
 		return notOpened;
 	}
@@ -6949,6 +6962,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	} else {
 		ra_game_start(&emu, rom);
 	}
+	wipe_pump();
 	cheats_load(&cheats, cfg, rom, emu.gameCode, gp.cheats);
 	if (cheats_on(&cheats)) game_cheats_apply();
 	cheatsOpen = false;
@@ -6976,6 +6990,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	logoSub = 1;
 	if (ui_load_logo(cfg, rom, emu.gameCode, logoTex, &logoW, &logoH, &logoPixel)) make_logo_canvas();
 	logoProvisional = ui_logo_provisional();
+	wipe_pump();
 
 	memset(pageLen, 0, sizeof(pageLen));
 	memset(rowN, 0, sizeof(rowN));
@@ -7081,6 +7096,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 	}
 	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: up from the start) */
+	wipe_pump();
 	rewind_setup();
 
 	/* The device runs at a fixed rate. The GBA's own rate follows the game's
@@ -7169,7 +7185,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	enum GameExit exitTo = GAME_QUIT_APP;
 	bool done = false;
 	bool wasMenu = false;
+	bool wipedNow = false; /* (#95: this turn played the start's wipe: its time isn't a stall or a slow frame) */
 
+	/* #95: the game's loaded: the band up at the left edge before its first frame */
+	wipe_wait_band();
 	pacedFallback = false; /* (a new game: matched again, if it's on) */
 	pacing_update();
 	const double freq = (double) SDL_GetPerformanceFrequency();
@@ -7194,7 +7213,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			const LoopMarks* p = &loopCur;
 			int queueMs = audio ? (int) (SDL_GetQueuedAudioSize(audio) / 4 * 1000 / want.freq) : 0;
 			double gap = p->valid ? (double) (t - p->top) * msPer : 0;
-			if (gap > STALL_MS && gap < 5000) {
+			if (gap > STALL_MS && gap < 5000 && !wipedNow) {
 				++stallCount;
 				if (gap > stallWorst) stallWorst = gap;
 				if (stallLogged < STALL_LINES) {
@@ -7214,6 +7233,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				}
 			}
 			loopCur = (LoopMarks) { .top = t, .cpuMs = thread_cpu_ms(), .preempt = thread_preemptions(), .queueMs = queueMs, .frame = (unsigned long long) frameCount };
+			wipedNow = false;
 		}
 		ahead_sync(); /* the core is the loop's again */
 		loopCur.synced = SDL_GetPerformanceCounter();
@@ -8287,6 +8307,15 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			 * for tests, whose frames are counted exactly) */
 			const bool keep = cfg->keepSound && audio && !ff && !rewinding && !noPace && !ui_scripted();
 			if (keep) keeper_arm(keys, audio, want.freq, targetQueued * 3, aheadInFlight ? 1 : 0);
+			if (wipe_wipe_due()) {
+				/* #95: the band's wipe over the game's first frame, at the
+				 * display's rate; the game (and its sound) held until it's done */
+				if (audio) SDL_PauseAudioDevice(audio, 1);
+				wipe_play_over_game(draw_game);
+				if (audio) SDL_PauseAudioDevice(audio, 0);
+				wipedNow = true; /* (its time isn't this frame's: no slow frame noted) */
+				audioQuietUntil = frameCount + 150;
+			}
 			script_shot();
 			ui_present();
 			if (keep) {
@@ -8319,8 +8348,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			double total = (double) (drawT1 - workT0) * msPer;
 			/* matched, each frame includes the wait for the display's refresh:
 			 * only one that missed its refresh (about two frames long) is slow */
-			if (!ff && !rewinding && pacedHz > 0 && total > frameSec * 1000.0 * 1.4) ++pacedMisses;
-			if (!ff && total > frameSec * 1000.0 * (pacedHz > 0 ? 1.4 : 1.0)) {
+			if (!ff && !rewinding && !wipedNow && pacedHz > 0 && total > frameSec * 1000.0 * 1.4) ++pacedMisses;
+			if (!ff && !wipedNow && total > frameSec * 1000.0 * (pacedHz > 0 ? 1.4 : 1.0)) {
 				SlowFrame f = { total, (double) (emuT0 - workT0) * msPer, (double) (emuT1 - emuT0 - raT) * msPer, (double) raT * msPer,
 					            (double) (drawT0 - emuT1) * msPer, (double) (drawT1 - drawT0) * msPer, 0, 0, 0,
 					            (unsigned long long) frameCount };
@@ -8397,6 +8426,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	keeper_stop();
 	ahead_stop(); /* before anything else touches the core */
+	if (!uiQuit && (exitTo == GAME_TO_LIBRARY || exitTo == GAME_QUIT_APP)) {
+		/* #95: the game's screens as they are, without the menu: the band
+		 * wipes them back to the list, or away as RetroDS closes */
+		ui_clear();
+		draw_game();
+		if (exitTo == GAME_TO_LIBRARY) wipe_close(cfg);
+		else wipe_exit(cfg);
+	}
 	ui_script_reader(NULL, NULL);
 	ui_on_background(NULL);
 	ui_on_foreground(NULL);
