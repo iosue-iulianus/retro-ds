@@ -630,6 +630,54 @@ JNIEXPORT void JNICALL Java_io_github_iosue_1iulianus_retrods_RetroDsActivity_na
 	if (p) (*env)->ReleaseStringUTFChars(env, pass, p);
 }
 
+/* ---- secrets (secret.h): RetroDsActivity.secretLoad / secretSave. Called on
+ * the main thread or a worker; never logged. */
+bool android_secret_load(const char* id, char* out, size_t n) {
+	out[0] = 0;
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "secretLoad", "(Ljava/lang/String;)Ljava/lang/String;");
+	bool ok = false;
+	if (m) {
+		jstring jid = (*env)->NewStringUTF(env, id);
+		jstring r = (jstring) (*env)->CallObjectMethod(env, activity, m, jid);
+		if (!(*env)->ExceptionCheck(env) && r) {
+			const char* t = (*env)->GetStringUTFChars(env, r, NULL);
+			if (t) {
+				snprintf(out, n, "%s", t);
+				ok = out[0] != 0;
+				(*env)->ReleaseStringUTFChars(env, r, t);
+			}
+		}
+		if (r) (*env)->DeleteLocalRef(env, r);
+		(*env)->DeleteLocalRef(env, jid);
+	}
+	if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env), ok = false;
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return ok;
+}
+
+bool android_secret_save(const char* id, const char* text) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "secretSave", "(Ljava/lang/String;Ljava/lang/String;)Z");
+	bool ok = false;
+	if (m) {
+		jstring jid = (*env)->NewStringUTF(env, id), jt = (*env)->NewStringUTF(env, text ? text : "");
+		ok = (*env)->CallBooleanMethod(env, activity, m, jid, jt) == JNI_TRUE;
+		(*env)->DeleteLocalRef(env, jid), (*env)->DeleteLocalRef(env, jt);
+	}
+	if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env), ok = false;
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return ok;
+}
+
 /* ---- a line of text (SteamGridDB's API key and search): RetroDsActivity.textDialog */
 
 static pthread_mutex_t textLock = PTHREAD_MUTEX_INITIALIZER;

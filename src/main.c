@@ -18,6 +18,7 @@
 #include "paths.h"
 #include "ui.h"
 #include "ra.h"
+#include "sgdb.h"
 #include "update.h"
 #include "clocks.h"
 #include "i18n.h"
@@ -262,6 +263,7 @@ int main(int argc, char** argv) {
 	ui_language_changed(); /* (the fonts the language's script needs) */
 	ui_accent(cfg.accent);
 	ui_theme(cfg.lightTheme);
+	sgdb_take_config_key(&cfg); /* (retrods.cfg's key into RetroDS's own storage, #90) */
 	ra_init(&cfg); /* signs in to RetroAchievements in the background */
 	update_init(&cfg, exeDir, argc, argv);
 #ifdef __ANDROID__

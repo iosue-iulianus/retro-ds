@@ -507,6 +507,15 @@ public class RetroDsActivity extends SDLActivity {
     /** the text entered, or null when cancelled */
     static native void nativeText(int id, String text);
 
+    /** Called by the native side (secret.h): a secret kept for the player, encrypted (Secrets). */
+    public String secretLoad(String id) {
+        return Secrets.load(this, id);
+    }
+
+    public boolean secretSave(String id, String text) {
+        return Secrets.save(this, id, text);
+    }
+
     /**
      * Called by the native side (game thread): a dialog for a line of text
      * (SteamGridDB's API key, its search). secret: shown as dots, with no

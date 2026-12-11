@@ -1,5 +1,17 @@
 #include "http.h"
 
+#include <string.h>
+#include <strings.h>
+
+bool http_secure_url(const char* url) {
+	if (!url) return false;
+	if (!strncasecmp(url, "https://", 8)) return true;
+	if (strncasecmp(url, "http://", 7)) return false;
+	const char* h = url + 7;
+	size_t n = strcspn(h, ":/?#");
+	return (n == 9 && !strncmp(h, "127.0.0.1", 9)) || (n == 9 && !strncasecmp(h, "localhost", 9));
+}
+
 #if !defined(__ANDROID__)
 
 #include <SDL.h>
@@ -11,6 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -56,6 +69,13 @@ static int curl_program(const char* url, const char* ua, const char* headers, in
 	argv[n++] = tmo;
 	argv[n++] = "-A";
 	argv[n++] = (char*) ua;
+	if (!strncasecmp(url, "https://", 8)) {
+		/* (https only, redirects too: never downgraded to plain http) */
+		argv[n++] = "--proto";
+		argv[n++] = "=https";
+		argv[n++] = "--proto-redir";
+		argv[n++] = "=https";
+	}
 	if (headers) {
 		/* (read from stdin, so no header's value, a key, shows on the command line) */
 		argv[n++] = "-K";
@@ -220,7 +240,7 @@ static struct {
 } lc;
 enum {
 	LC_WRITEDATA = 10001, LC_URL = 10002, LC_TIMEOUT = 13, LC_USERAGENT = 10018, LC_HTTPHEADER = 10023,
-	LC_FOLLOWLOCATION = 52, LC_NOSIGNAL = 99, LC_CAINFO = 10065, LC_WRITEFUNCTION = 20011, LC_INFO_RESPONSE_CODE = 0x200002
+	LC_FOLLOWLOCATION = 52, LC_PROTOCOLS = 181, LC_REDIR_PROTOCOLS = 182, LC_PROTO_HTTPS = 2, LC_NOSIGNAL = 99, LC_CAINFO = 10065, LC_WRITEFUNCTION = 20011, LC_INFO_RESPONSE_CODE = 0x200002
 };
 static SDL_mutex* lcLock;
 
@@ -287,6 +307,7 @@ static int libcurl_get(const char* url, const char* ua, const char* headers, int
 	}
 	lc.easy_setopt(c, LC_URL, url);
 	lc.easy_setopt(c, LC_FOLLOWLOCATION, 1L);
+	if (!strncasecmp(url, "https://", 8)) lc.easy_setopt(c, LC_PROTOCOLS, LC_PROTO_HTTPS), lc.easy_setopt(c, LC_REDIR_PROTOCOLS, LC_PROTO_HTTPS);
 	lc.easy_setopt(c, LC_TIMEOUT, (long) timeout);
 	lc.easy_setopt(c, LC_NOSIGNAL, 1L);
 	lc.easy_setopt(c, LC_USERAGENT, ua);
@@ -332,6 +353,10 @@ int http_request(const char* url, const char* userAgent, const char* headers, in
 	char dummy[8];
 	if (!err) err = dummy, errSize = sizeof(dummy);
 	err[0] = 0;
+	if (headers && !http_secure_url(url)) {
+		snprintf(err, errSize, "not sent: a key goes over https only");
+		return -1;
+	}
 	if (body) *body = NULL;
 	char part[1200] = "";
 	if (outPath) snprintf(part, sizeof(part), "%s.part", outPath);
@@ -396,6 +421,10 @@ int http_request(const char* url, const char* userAgent, const char* headers, in
 	char dummy[8];
 	if (!err) err = dummy, errSize = sizeof(dummy);
 	err[0] = 0;
+	if (headers && !http_secure_url(url)) {
+		snprintf(err, errSize, "not sent: a key goes over https only");
+		return -1;
+	}
 	/* (doesn't touch the updater's cancel: http_get's downloads are the updater's) */
 	int code = android_http(url, NULL, NULL, userAgent, headers, outPath, body, len);
 	if (outPath && (code / 100 != 2 || (cancel && *cancel))) {

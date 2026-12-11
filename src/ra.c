@@ -2,6 +2,8 @@
 #ifdef RETRODS_RA
 
 #include "ra.h"
+#include "secret.h"
+#include "http.h"
 #include "ra_game.h"
 #include "i18n.h"
 #include "paths.h"
@@ -96,6 +98,12 @@ static void push(Job** list, Job* j, bool front) {
 /* Android has no curl: the request goes through Java (android.c, Http.java),
  * from this worker thread. */
 static void run_job(Job* j) {
+	if (!j->outPath && !http_secure_url(j->url)) {
+		/* (every server call carries the password or the token: https only, #90) */
+		fprintf(stderr, "ra: not sent: the server isn't https (ra_host)\n");
+		j->status = RC_API_SERVER_RESPONSE_CLIENT_ERROR;
+		return;
+	}
 	if (j->outPath) {
 		if (android_http(j->url, NULL, NULL, userAgent, NULL, j->outPath, NULL, NULL) / 100 != 2) {
 			fprintf(stderr, "ra: download failed: %s\n", j->url);
@@ -197,7 +205,7 @@ static struct {
 } lc;
 enum {
 	LC_WRITEDATA = 10001, LC_URL = 10002, LC_TIMEOUT = 13, LC_POSTFIELDS = 10015, LC_USERAGENT = 10018,
-	LC_HTTPHEADER = 10023, LC_FAILONERROR = 45, LC_FOLLOWLOCATION = 52, LC_POSTFIELDSIZE = 60, LC_NOSIGNAL = 99,
+	LC_HTTPHEADER = 10023, LC_FAILONERROR = 45, LC_FOLLOWLOCATION = 52, LC_PROTOCOLS = 181, LC_REDIR_PROTOCOLS = 182, LC_PROTO_HTTPS = 2, LC_POSTFIELDSIZE = 60, LC_NOSIGNAL = 99,
 	LC_CAINFO = 10065, LC_WRITEFUNCTION = 20011, LC_INFO_RESPONSE_CODE = 0x200002
 };
 
@@ -277,6 +285,7 @@ static void run_job_libcurl(Job* j) {
 	}
 	lc.easy_setopt(c, LC_URL, j->url);
 	lc.easy_setopt(c, LC_FOLLOWLOCATION, 1L);
+	if (!strncasecmp(j->url, "https://", 8)) lc.easy_setopt(c, LC_PROTOCOLS, LC_PROTO_HTTPS), lc.easy_setopt(c, LC_REDIR_PROTOCOLS, LC_PROTO_HTTPS);
 	lc.easy_setopt(c, LC_TIMEOUT, 30L);
 	lc.easy_setopt(c, LC_NOSIGNAL, 1L);
 	lc.easy_setopt(c, LC_USERAGENT, userAgent);
@@ -311,6 +320,12 @@ static void run_job_libcurl(Job* j) {
 }
 
 static void run_job(Job* j) {
+	if (!j->outPath && !http_secure_url(j->url)) {
+		/* (every server call carries the password or the token: https only, #90) */
+		fprintf(stderr, "ra: not sent: the server isn't https (ra_host)\n");
+		j->status = RC_API_SERVER_RESPONSE_CLIENT_ERROR;
+		return;
+	}
 	if (!have_curl_program()) {
 		run_job_libcurl(j);
 		return;
@@ -324,6 +339,13 @@ static void run_job(Job* j) {
 	argv[n++] = "30";
 	argv[n++] = "-A";
 	argv[n++] = userAgent;
+	if (!strncasecmp(j->url, "https://", 8)) {
+		/* (https only, redirects too: never downgraded to plain http) */
+		argv[n++] = "--proto";
+		argv[n++] = "=https";
+		argv[n++] = "--proto-redir";
+		argv[n++] = "=https";
+	}
 	if (j->outPath) {
 		char tmp[1200];
 		snprintf(tmp, sizeof(tmp), "%s.part", j->outPath);
@@ -670,17 +692,12 @@ static void log_message(const char* msg, const rc_client_t* c) {
 
 static void save_token(const char* user, const char* token) {
 	if (!token || !*token || !strcmp(token, savedToken)) return;
-	char path[1200];
+	char path[1200], text[600];
 	snprintf(path, sizeof(path), "%s/login.cfg", cacheDir);
-	int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
-	if (fd < 0) return;
-	FILE* f = fdopen(fd, "w");
-	if (!f) {
-		close(fd);
-		return;
-	}
-	fprintf(f, "# RetroAchievements sign-in, kept so the password isn't sent every time\nuser = %s\ntoken = %s\n", user, token);
-	fclose(f);
+	snprintf(text, sizeof(text), "# RetroAchievements sign-in, kept so the password isn't sent every time\nuser = %s\ntoken = %s\n", user, token);
+	bool ok = secret_write("ra-login", path, text);
+	memset(text, 0, sizeof(text));
+	if (!ok) return;
 	snprintf(savedUser, sizeof(savedUser), "%s", user);
 	snprintf(savedToken, sizeof(savedToken), "%s", token);
 }
@@ -697,6 +714,14 @@ static void login_done(int result, const char* error, rc_client_t* c, void* ud) 
 		fprintf(stderr, "ra: signed in as %s\n", u && u->display_name ? u->display_name : raUser);
 		if (u) save_token(u->username ? u->username : raUser, u->token);
 		memset(raPass, 0, sizeof(raPass)); /* the token does from here on */
+		if (cfg->raPasswordFrom[0] && savedToken[0]) {
+			/* (signed in with retrods.cfg's password: the token kept, the password taken out of the file, #90) */
+			static const char* const keys[] = { "ra_username", "ra_password" };
+			config_kv_remove(cfg->raPasswordFrom, 2, keys);
+			fprintf(stderr, "ra: ra_password moved out of %s: the sign-in token is kept instead\n", cfg->raPasswordFrom);
+			((Config*) cfg)->raPasswordFrom[0] = 0;
+			memset(((Config*) cfg)->raPassword, 0, sizeof(cfg->raPassword));
+		}
 		if (gameWanted) begin_load();
 		return;
 	}
@@ -885,16 +910,16 @@ static void on_event(const rc_client_event_t* ev, rc_client_t* c) {
 
 /* <state_dir>/ra/login.cfg: the account last signed in, and its token */
 static void read_saved_login(void) {
-	char path[1200], line[512];
+	char path[1200], text[800];
 	savedUser[0] = savedToken[0] = 0;
 	snprintf(path, sizeof(path), "%s/login.cfg", cacheDir);
-	FILE* f = fopen(path, "r");
-	while (f && fgets(line, sizeof(line), f)) {
-		line[strcspn(line, "\r\n")] = 0;
-		if (!strncmp(line, "user = ", 7)) snprintf(savedUser, sizeof(savedUser), "%s", line + 7);
-		if (!strncmp(line, "token = ", 8)) snprintf(savedToken, sizeof(savedToken), "%s", line + 8);
+	if (secret_read("ra-login", path, text, sizeof(text))) {
+		for (char *sp = NULL, *line = strtok_r(text, "\r\n", &sp); line; line = strtok_r(NULL, "\r\n", &sp)) {
+			if (!strncmp(line, "user = ", 7)) snprintf(savedUser, sizeof(savedUser), "%s", line + 7);
+			if (!strncmp(line, "token = ", 8)) snprintf(savedToken, sizeof(savedToken), "%s", line + 8);
+		}
 	}
-	if (f) fclose(f);
+	memset(text, 0, sizeof(text));
 }
 
 static bool client_setup(void) {
@@ -983,7 +1008,7 @@ void ra_sign_out(void) {
 	memset(raPass, 0, sizeof(raPass));
 	char path[1200];
 	snprintf(path, sizeof(path), "%s/login.cfg", cacheDir);
-	unlink(path);
+	secret_write("ra-login", path, "");
 }
 
 void ra_shutdown(void) {
