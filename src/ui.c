@@ -1528,6 +1528,16 @@ bool ui_events(void) {
 					textDone = 1;
 				} else if (sc == SDL_SCANCODE_ESCAPE) {
 					textDone = -1;
+				} else if (sc == SDL_SCANCODE_V && (ev.key.keysym.mod & KMOD_CTRL) && SDL_HasClipboardText()) {
+					/* pasted (an API key is long to type); the clipboard's copy wiped once used */
+					char* clip = SDL_GetClipboardText();
+					if (clip) {
+						size_t k = strlen(clip);
+						while (k && (clip[k - 1] == '\n' || clip[k - 1] == '\r' || clip[k - 1] == ' ')) --k;
+						if (n + k < sizeof(textBuf)) memcpy(textBuf + n, clip, k), textBuf[n + k] = 0;
+						SDL_memset(clip, 0, strlen(clip));
+						SDL_free(clip);
+					}
 				}
 				break;
 			}

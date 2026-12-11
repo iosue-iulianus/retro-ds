@@ -3224,7 +3224,7 @@ static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Col
 		F(4, 13, 16, 9.5f, 1.5f, fg);
 		F(6, 15, 12, 5.5f, 0.5f, bg);
 		break;
-	case PG_LOOK: /* a painter's palette: the Look page, Settings > App Appearance */
+	case PG_LOOK: /* a painter's palette: the Look page, Settings > Look and Feel */
 		ui_icon(scr, ICON_APPEARANCE, pic, fg);
 		break;
 	case PG_CONTROLS: /* a gamepad */

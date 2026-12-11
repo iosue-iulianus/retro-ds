@@ -2220,12 +2220,12 @@ static int updatesSel;
 /* Settings: a row of buttons, each with its text below, then Back.
  * Linux: RetroDS in EmulationStation (ROCKNIX) or in BananaOS's list, where
  * there's one; Map Buttons and Hotkeys; Performance, where RetroDS can set
- * the clock governors (clocks.c); Updates. Android: Folders,
- * RetroAchievements, Map Buttons and Hotkeys, Updates. */
+ * the clock governors (clocks.c); Updates. Android: Folders, Updates
+ * (RetroAchievements' sign-in is on Integrations since #90). */
 #define SETTINGS_MAX 8
 static int nRows = 1; /* rows shown (Back is row nRows) */
 /* (Hotkeys shares Map Buttons' line: the right half of it, under one text) */
-enum { ROW_MAP, ROW_HOTKEYS, ROW_UPDATES, ROW_FOLDERS, ROW_RA, ROW_PERF, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE, ROW_BUG };
+enum { ROW_MAP, ROW_HOTKEYS, ROW_UPDATES, ROW_FOLDERS, ROW_PERF, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE, ROW_BUG };
 static int rowKind[SETTINGS_MAX];
 
 /* System's top row: the interface's language, stepped on each press (the setting is the one in config.c's table) */
@@ -2251,7 +2251,7 @@ static int row_of(int kind) {
 static void settings_rows(const Config* cfg) {
 #ifdef __ANDROID__
 	(void) cfg;
-	static const int android[] = { ROW_FOLDERS, ROW_RA };
+	static const int android[] = { ROW_FOLDERS }; /* (RetroAchievements: Settings > Integrations, #90) */
 	nRows = 0;
 	rowKind[nRows++] = ROW_LANGUAGE;
 	rowKind[nRows++] = ROW_UPDATES;
@@ -2259,7 +2259,7 @@ static void settings_rows(const Config* cfg) {
 	for (size_t i = 0; i < sizeof(android) / sizeof(android[0]); ++i) {
 		rowKind[nRows++] = android[i];
 		/* one display (a phone, a Surface Duo): hold the window portrait or landscape (issue #60) */
-		if (android[i] == ROW_RA && android_one_display()) rowKind[nRows++] = ROW_ROTATION;
+		if (android[i] == ROW_FOLDERS && android_one_display()) rowKind[nRows++] = ROW_ROTATION;
 	}
 	rowKind[nRows++] = ROW_BUG; /* (Submit a bug report: near the bottom, above Reset | Delete) */
 	rowKind[nRows++] = ROW_RESET;
@@ -2563,10 +2563,10 @@ static void draw_system_note(int scr, const SettingsGeom* g, const char* text, S
  * The rows come from config.c's settings table; a change is kept in
  * states/prefs.cfg, for all games (a game's own file is for the pause menu).
  * System is the older panel: RetroDS in EmulationStation / BananaOS's list,
- * Map Buttons, Hotkeys, Updates, and on Android Folders and RetroAchievements.
- * Integrations: other apps (the owner, Dec 10, 2026, issue #53): Cocoon for
- * now; RetroAchievements and SteamGridDB to move there. */
-enum { SP_HOME = -1, SP_APPEARANCE = 1, SP_INTEGRATIONS = 5, SP_SYSTEM = 6, SP_COUNT = 7 };
+ * Map Buttons, Hotkeys, Updates, and on Android Folders.
+ * Integrations: other apps and services (the owner, Dec 10, 2026, issue #53):
+ * RetroAchievements, SteamGridDB, Cocoon FE, ES-DE (#90). */
+enum { SP_HOME = -1, SP_INTEGRATIONS = 5, SP_SYSTEM = 6, SP_COUNT = 7 };
 /* the home's tiles: the categories, System, then Back (across the last row
  * when it's alone in it) */
 #define SET_TILES (SP_SYSTEM + 2)
@@ -2586,7 +2586,10 @@ typedef struct {
 } PaneGroup;
 #define NSTEPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
-/* Integrations (the owner, Dec 10, 2026, issue #53): one group per app */
+/* Integrations (the owner, Dec 10, 2026, issue #53): one group per app or
+ * service, in the owner's order (Dec 11, 2026, #90): RetroAchievements'
+ * sign-in, SteamGridDB's switch and key (its art's look stays in Look and
+ * Feel), then the frontends */
 static const char* const cocoonSteps[] = {
 	N_("Saves two files to import in Cocoon FE, in this folder:"),
 	"@folder",
@@ -2602,17 +2605,19 @@ static const char* const esdeSteps[] = {
 	N_("2. For one game: edit the game's metadata, then Alternative emulator."),
 };
 static const PaneGroup integrations[] = {
+	{ "RetroAchievements", { "@ra" } },
+	{ "SteamGridDB", { "steamgriddb", "@sgdb_key" } },
 	{ "Cocoon FE", { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
 	{ "ES-DE", { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
 };
-/* App Appearance (#93, the owner's grouping, Dec 11, 2026): its rows in
- * groups. SteamGridDB's switch and key stay with its art until they move to
- * Integrations (#90); the game start animation (#95) is in Menus, and
- * RetroAchievements' look (#84) goes in a group of its own. */
+/* Look and Feel (App Appearance until #90; #93, the owner's grouping, Dec
+ * 11, 2026): its rows in groups. SteamGridDB's art's look is here, its switch
+ * and key on Integrations (#90); the game start animation (#95) is in Menus,
+ * and RetroAchievements' look (#84) goes in a group of its own. */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
 	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, true },
-	{ N_("Library Art"), { "steamgriddb", "@sgdb_key", "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
+	{ N_("Library Art"), { "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
 };
 #define NGROUPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
@@ -2630,7 +2635,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 	 * its look, the menu hint and the game list's names and art; the two
 	 * screens) */
 	{ N_("In-Game"), N_("Saving, shader, overlays"), 0, { "save_on_quit", "auto_load", "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo" } },
-	{ N_("App Appearance"), N_("Theme, color, menus, art"), 2, { NULL }, appearanceGroups, NGROUPS(appearanceGroups) },
+	{ N_("Look and Feel"), N_("Theme, menus, art, animation"), 2, { NULL }, appearanceGroups, NGROUPS(appearanceGroups) },
 	{ N_("Dual Screens"), N_("Which screen, scale, gap"), 1, { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
 	{ N_("Controls"), N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
 	{ N_("Speed and Sound"), N_("Clips, rewind, fast forward, sound"), 4, {
@@ -2638,7 +2643,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
 #endif
 	                                                          "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance", NULL } },
-	{ N_("Integrations"), N_("Cocoon FE, ES-DE"), GAME_ICON_INTEGRATIONS, { NULL }, integrations, NGROUPS(integrations) },
+	{ N_("Integrations"), N_("Achievements, art, frontends"), GAME_ICON_INTEGRATIONS, { NULL }, integrations, NGROUPS(integrations) },
 };
 /* a two-pane page's groups (n: how many), or NULL for a page of rows */
 static const PaneGroup* page_groups(int page, int* n) {
@@ -2680,11 +2685,11 @@ static int page_settings(int page, const Setting** out, const char** ids) {
 /* a row that can't be changed now, greyed out and passed over: why (NULL:
  * it can). The overlays' style and logo with the overlays off, the
  * pattern's strength with no shader, SteamGridDB's look with its art off
- * (the owner, Dec 7, 2026). */
+ * (the owner, Dec 7, 2026; switched on in Integrations since #90). */
 static const char* set_row_off(const Config* cfg, const char* key) {
 	if ((!strcmp(key, "overlay_style") || !strcmp(key, "bezel_logo")) && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
-	if (!strncmp(key, "steamgriddb_", 12) && !cfg->sgdbOn) return N_("SteamGridDB art is off");
+	if (!strncmp(key, "steamgriddb_", 12) && !cfg->sgdbOn) return N_("SteamGridDB art is off: switch it on in Settings > Integrations.");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
 	return NULL;
 }
@@ -2693,37 +2698,196 @@ static const SDL_Color C_OFF = { 100, 100, 120, 255 };
 /* SteamGridDB's key: entered in a dialog on Android (its answer read by
  * sgdb_key_poll), set in retrods.cfg on the desktop */
 #define TEXT_SGDB_KEY 1
+/* Typed here (the desktop, and a test's script: ui_text_entry), what for:
+ * the key, or RetroAchievements' user name, then its password. Shown as
+ * dots, never logged; the typed text cleared once used. */
+enum { TYPING_NONE, TYPING_KEY, TYPING_RA_USER, TYPING_RA_PASS };
+static int typing;
+static char typedUser[128];
 #ifdef __ANDROID__
 static bool keyDialogPending;
 #endif
 static char keyMsg[200];
 
+/* what's typed so far, as dots (a secret) or as it is, with the cursor */
+static const char* typed_shown(bool secret) {
+	static char line[300];
+	const char* t = ui_text_typed();
+	size_t n = 0;
+	if (secret) {
+		for (const char* c = t; *c && n + 4 < sizeof(line); ++c)
+			if (((unsigned char) *c & 0xC0) != 0x80) n += (size_t) snprintf(line + n, sizeof(line) - n, "\xE2\x80\xA2"); /* (one dot a character) */
+	} else {
+		n = (size_t) snprintf(line, sizeof(line) - 2, "%s", t);
+		if (n > sizeof(line) - 3) n = sizeof(line) - 3;
+	}
+	snprintf(line + n, sizeof(line) - n, "_");
+	return line;
+}
+static void typing_start(int what) {
+	typing = what;
+	ui_text_entry(true, "");
+}
+static void typing_stop(void) {
+	typing = TYPING_NONE;
+	ui_text_entry(false, NULL); /* (clears what was typed) */
+}
+
 static void sgdb_key_action(void) {
 	keyMsg[0] = 0;
-#ifdef __ANDROID__
 	if (sgdb_key_from_config()) return;
-	if (android_text_dialog(TEXT_SGDB_KEY, tr("SteamGridDB API key"),
-	                        tr("Your own key, from steamgriddb.com: Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."),
-	                        tr("API key"), "", true))
-		keyDialogPending = true;
-	else
-		snprintf(keyMsg, sizeof(keyMsg), "%s", tr("Couldn't open the box for the key."));
+#ifdef __ANDROID__
+	if (!ui_script_text_here()) {
+		if (android_text_dialog(TEXT_SGDB_KEY, tr("SteamGridDB API key"),
+		                        tr("Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."),
+		                        tr("API key"), "", true))
+			keyDialogPending = true;
+		else
+			snprintf(keyMsg, sizeof(keyMsg), "%s", tr("Couldn't open the box for the key."));
+		return;
+	}
 #endif
+	typing_start(TYPING_KEY);
+}
+
+/* a key entered (empty: forget it) */
+static void sgdb_key_entered(const char* k) {
+	if (!sgdb_set_key(k)) snprintf(keyMsg, sizeof(keyMsg), "%s", tr("That isn't an API key: it's letters and digits, from steamgriddb.com."));
+	else snprintf(keyMsg, sizeof(keyMsg), "%s", k[0] ? tr("Key saved.") : tr("Key forgotten."));
 }
 
 static void sgdb_key_poll(void) {
-#ifdef __ANDROID__
-	if (!keyDialogPending) return;
 	char k[128];
-	int st = android_take_text(TEXT_SGDB_KEY, k, sizeof(k));
-	if (!st) return;
-	keyDialogPending = false;
-	if (st > 0) {
-		if (!sgdb_set_key(k)) snprintf(keyMsg, sizeof(keyMsg), "%s", tr("That isn't an API key: it's letters and digits, from steamgriddb.com."));
-		else snprintf(keyMsg, sizeof(keyMsg), "%s", k[0] ? tr("Key saved.") : tr("Key forgotten."));
+#ifdef __ANDROID__
+	if (keyDialogPending) {
+		int st = android_take_text(TEXT_SGDB_KEY, k, sizeof(k));
+		if (!st) return;
+		keyDialogPending = false;
+		if (st > 0) sgdb_key_entered(k);
+		memset(k, 0, sizeof(k));
+		return;
 	}
-	memset(k, 0, sizeof(k));
 #endif
+	if (typing != TYPING_KEY) return;
+	int d = ui_text_done();
+	if (!d) return;
+	snprintf(k, sizeof(k), "%s", ui_text_typed());
+	typing_stop();
+	if (d > 0) sgdb_key_entered(k);
+	memset(k, 0, sizeof(k));
+}
+
+/* RetroAchievements' account (Integrations, #90; System's until then): one
+ * row, Sign in or Sign out with the user name; the account asked for in a
+ * dialog on Android (android.c, RetroDsActivity, its answer read by
+ * ra_dialog_poll), typed here elsewhere (the user name, then the password);
+ * ra.c keeps a token, not the password. */
+static char raMsg[200];
+static bool raMsgOk;
+#ifdef __ANDROID__
+static bool raDialogPending;
+#endif
+
+static int ra_row_state(char* user, size_t n) {
+	char err[256];
+	return ra_account(user, n, err, sizeof(err));
+}
+
+static void ra_action(void) {
+	char user[128], err[256];
+	int ra = ra_account(user, sizeof(user), err, sizeof(err));
+	raMsg[0] = 0, raMsgOk = true;
+	if (ra == RA_ACCOUNT_OK) {
+		ra_sign_out();
+		snprintf(raMsg, sizeof(raMsg), "%s", tr("Signed out of RetroAchievements."));
+	} else if (ra == RA_ACCOUNT_NONE || ra == RA_ACCOUNT_FAILED) {
+#ifdef __ANDROID__
+		if (!ui_script_text_here()) {
+			if (android_ra_dialog(user)) raDialogPending = true;
+			else snprintf(raMsg, sizeof(raMsg), "%s", tr("Couldn't open the sign-in box.")), raMsgOk = false;
+			return;
+		}
+#endif
+		typing_start(TYPING_RA_USER);
+	}
+}
+
+static void ra_dialog_poll(void) {
+	char user[128], pass[256];
+#ifdef __ANDROID__
+	if (raDialogPending) {
+		int st = android_take_ra_credentials(user, sizeof(user), pass, sizeof(pass));
+		if (st) raDialogPending = false;
+		if (st > 0 && user[0] && pass[0]) ra_sign_in(user, pass);
+		else if (st > 0) snprintf(raMsg, sizeof(raMsg), "%s", tr("Enter both your username and your password.")), raMsgOk = false;
+		memset(pass, 0, sizeof(pass));
+		return;
+	}
+#endif
+	if (typing != TYPING_RA_USER && typing != TYPING_RA_PASS) return;
+	int d = ui_text_done();
+	if (!d) return;
+	if (d < 0) {
+		typing_stop();
+		memset(typedUser, 0, sizeof(typedUser));
+		return;
+	}
+	if (typing == TYPING_RA_USER) {
+		snprintf(typedUser, sizeof(typedUser), "%s", ui_text_typed());
+		if (!typedUser[0]) {
+			typing_stop();
+			return;
+		}
+		typing_start(TYPING_RA_PASS);
+		return;
+	}
+	snprintf(user, sizeof(user), "%s", typedUser);
+	snprintf(pass, sizeof(pass), "%s", ui_text_typed());
+	typing_stop();
+	memset(typedUser, 0, sizeof(typedUser));
+	if (pass[0]) ra_sign_in(user, pass);
+	else snprintf(raMsg, sizeof(raMsg), "%s", tr("Enter both your username and your password.")), raMsgOk = false;
+	memset(pass, 0, sizeof(pass));
+}
+
+/* its notes: the account's state (line), and what went wrong or what the
+ * last press did (second), if anything */
+static void ra_notes(const char** first, const char** second, char* line, size_t n) {
+	char user[128], err[256];
+	int ra = ra_account(user, sizeof(user), err, sizeof(err));
+	*second = raMsg[0] ? raMsg : NULL;
+	if (typing == TYPING_RA_USER || typing == TYPING_RA_PASS) {
+		bool pw = typing == TYPING_RA_PASS;
+		snprintf(line, n, "%s %s", pw ? tr("Your password, then Enter (Esc: cancel):") : tr("Your retroachievements.org username, then Enter (Esc: cancel):"),
+		         typed_shown(pw));
+		*first = line, *second = NULL;
+		return;
+	}
+#ifdef __ANDROID__
+	if (raDialogPending) {
+		snprintf(line, n, "%s", tr("Enter your account in the sign-in box..."));
+		*first = line;
+		return;
+	}
+#endif
+	if (ra == RA_ACCOUNT_OK) {
+		snprintf(line, n, tr("Signed in as %s. Achievements are earned in casual mode."), user);
+	} else if (ra == RA_ACCOUNT_BUSY) {
+		snprintf(line, n, tr("Signing in as %s..."), user);
+	} else if (ra == RA_ACCOUNT_FAILED) {
+		size_t k = strlen(err);
+		while (k && (err[k - 1] == '.' || err[k - 1] == ' ')) err[--k] = 0; /* the server's own full stop */
+		snprintf(line, n, tr("Couldn't sign in as %s%s%s. Sign in to try again."), user, err[0] ? ": " : "", err);
+		*first = NULL, *second = line; /* (in gold: something to put right) */
+		return;
+	} else if (ra == RA_ACCOUNT_OFF) {
+		snprintf(line, n, "%s", tr("Switched off in retrods.cfg (retroachievements = 0)."));
+	} else {
+		snprintf(line, n, "%s",
+		         tr("Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token, "
+		         "not your password."));
+	}
+	*first = line;
 }
 
 /* the game list's other screen as it was, under a screen of its own */
@@ -2731,10 +2895,10 @@ static void preview_again(int scr) {
 	if (previewCfg) draw_preview(previewCfg, scr, previewSel);
 }
 
-/* ---- Two-pane pages (#53's layout; App Appearance too since #93): the
+/* ---- Two-pane pages (#53's layout; Look and Feel too since #93): the
  * groups on the left, the chosen one's rows on the right, then its steps or
- * the selected row's note. Integrations: other apps RetroDS works with, a
- * group per app; SteamGridDB and RetroAchievements to come (#90). */
+ * the selected row's note. Integrations: other apps and services RetroDS
+ * works with, a group each. */
 static char integMsg[300]; /* what the last action did */
 static bool integOk;
 static char cocoonFolder[600] = "RetroDS/cocoon";
@@ -2756,6 +2920,7 @@ static void page_action(Config* cfg, const char* id) {
 	if (!strcmp(id, "@map")) mapper_run(cfg);
 	else if (!strcmp(id, "@hotkeys")) hotkeys_run(cfg, preview_again);
 	else if (!strcmp(id, "@sgdb_key")) sgdb_key_action();
+	else if (!strcmp(id, "@ra")) ra_action();
 	else if (!strcmp(id, "@cocoon")) cocoon_action(cfg);
 	else if (!strcmp(id, "@esde") && esde_present()) esde_action();
 }
@@ -2766,16 +2931,31 @@ static const char* action_label(const char* id) {
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
 	if (!strcmp(id, "@cocoon")) return N_("Export player files");
 	if (!strcmp(id, "@esde")) return N_("RetroDS in ES-DE");
+	if (!strcmp(id, "@ra")) {
+		char user[128];
+		int ra = ra_row_state(user, sizeof(user));
+		return ra == RA_ACCOUNT_OK ? N_("Sign out") : ra == RA_ACCOUNT_BUSY ? N_("Signing in...") : ra == RA_ACCOUNT_OFF ? N_("Account") : N_("Sign in");
+	}
 	return id;
 }
 /* its value, if it shows one */
 static const char* action_value(const char* id) {
 	if (!strcmp(id, "@esde")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
+	if (!strcmp(id, "@ra")) {
+		/* (signed in: the user name, as the account's own words, not translated) */
+		static char user[128];
+		int ra = ra_row_state(user, sizeof(user));
+		return ra == RA_ACCOUNT_OK ? user : ra == RA_ACCOUNT_OFF ? N_("Off") : NULL;
+	}
 	return NULL;
 }
 /* why it can't be used now (greyed out), or NULL */
 static const char* action_off(const char* id) {
 	if (!strcmp(id, "@esde") && !esde_present()) return N_("ES-DE isn't installed");
+	if (!strcmp(id, "@ra")) {
+		char user[128];
+		if (ra_row_state(user, sizeof(user)) == RA_ACCOUNT_OFF) return N_("Switched off in retrods.cfg");
+	}
 	return NULL;
 }
 
@@ -2807,7 +2987,7 @@ static int pane_first(const Config* cfg, const PaneGroup* g) {
 /* a page opened: its first group, the groups' list chosen (as the pause menu
  * opens on its first page) */
 static void pane_open(void) {
-	paneSel = 0, paneFocus = 0, paneRow = 0, paneTop = 0, integMsg[0] = 0;
+	paneSel = 0, paneFocus = 0, paneRow = 0, paneTop = 0, integMsg[0] = 0, raMsg[0] = 0, keyMsg[0] = 0;
 }
 /* a page opened at one of its rows (id), the rows chosen */
 static void pane_open_at(int page, const char* id) {
@@ -2910,7 +3090,7 @@ static void draw_set_home(int scr, int sel) {
 }
 
 /* the two panes: the groups with Back under them, as wide as their longest
- * name (a quarter to a third of the panel: the Thor's narrower screen leaves
+ * name (a quarter to two fifths of the panel: the Thor's narrower screen leaves
  * the rows room), the chosen one's rows to their right */
 static SDL_Rect pane_list(int scr) {
 	int px = (int) ui_px(scr);
@@ -2918,7 +3098,7 @@ static SDL_Rect pane_list(int scr) {
 	int top = p.y + px * 22, ng, w = 0, room = p.w - px * 12;
 	const PaneGroup* gs = page_groups(setPage, &ng);
 	for (int i = 0; i < ng; ++i) w = SDL_max(w, ui_font_width(TF_BOLD, px * 5, tr(gs[i].name)) + px * 15);
-	w = SDL_clamp(w, room * 24 / 100, room * 33 / 100);
+	w = SDL_clamp(w, room * 24 / 100, room * 40 / 100); /* (to 40%: RetroAchievements whole on the Thor, #90) */
 	return (SDL_Rect) { p.x + px * 6, top, w, p.y + p.h - px * 6 - top };
 }
 /* the left pane's keys end this far (layout units) short of the line between
@@ -3024,15 +3204,19 @@ static const char* row_note(const Setting* st, const char* id) {
 }
 /* SteamGridDB's key row's notes: how to get one, and what went wrong, if anything */
 static void sgdb_key_notes(const char** how, const char** second, char* problem, size_t n) {
+	static char line[400];
 	sgdb_problem(problem, n);
-	*how =
-#ifdef __ANDROID__
-	    sgdb_key_from_config() ? N_("Set by steamgriddb_key in retrods.cfg.") : keyDialogPending ? N_("Enter the key in the box...")
-	                                                                          : N_("Your own key, from steamgriddb.com: Preferences > API. It's kept on this device, not shared.");
-#else
-	    sgdb_key_from_config() ? N_("Set by steamgriddb_key in retrods.cfg.") : N_("Put steamgriddb_key = YOUR KEY in retrods.cfg (from steamgriddb.com: Preferences > API).");
-#endif
 	*second = keyMsg[0] ? keyMsg : problem[0] ? tr(problem) : NULL;
+	if (typing == TYPING_KEY) {
+		snprintf(line, sizeof(line), "%s %s", tr("Type or paste your key, then Enter (Esc: cancel):"), typed_shown(true));
+		*how = line, *second = NULL;
+		return;
+	}
+	*how = sgdb_key_from_config() ? N_("Set by steamgriddb_key in retrods.cfg.")
+#ifdef __ANDROID__
+	     : keyDialogPending ? N_("Enter the key in the box...")
+#endif
+	     : N_("Your own key, from steamgriddb.com: your profile > Preferences > API. It's kept on this device, not shared.");
 }
 
 static void draw_pane_page(const Config* cfg, int scr, int page) {
@@ -3101,8 +3285,9 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	} else if (paneFocus == 1 && paneRow < n) {
 		const char* t1 = row_note(rows[paneRow], ids[paneRow]);
 		const char* t2 = NULL;
-		char problem[200];
+		char problem[400];
 		if (!rows[paneRow] && !strcmp(ids[paneRow], "@sgdb_key")) sgdb_key_notes(&t1, &t2, problem, sizeof(problem));
+		if (!rows[paneRow] && !strcmp(ids[paneRow], "@ra")) ra_notes(&t1, &t2, problem, sizeof(problem));
 		int y = area.y;
 		if (t1) y = ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t1, C_DIM) + px * 3;
 		if (t2) ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t2, C_GOLD);
@@ -3123,6 +3308,7 @@ static void pane_use(Config* cfg, const Setting* st, const char* id, int dir) {
 
 /* one frame of input for a two-pane page; false when Settings should close */
 static bool pane_input(Config* cfg, int ls) {
+	if (typing) return true; /* (a key or an account being typed: the keyboard's, until Enter or Esc) */
 	int ng;
 	const PaneGroup* gs = page_groups(setPage, &ng);
 	const Setting* rows[PANE_KEYS];
@@ -3203,7 +3389,7 @@ static bool pane_input(Config* cfg, int ls) {
 			pane_use(cfg, rows[k], ids[k], d);
 		}
 	}
-	if (paneSel != was) integMsg[0] = 0;
+	if (paneSel != was) integMsg[0] = 0, raMsg[0] = 0;
 	return true;
 }
 
@@ -3379,6 +3565,7 @@ static void system_action(Config* cfg, int row) {
 /* one frame of input for the pages; false when Settings should close */
 static bool settings_pages_input(Config* cfg, int ls) {
 	sgdb_key_poll();
+	ra_dialog_poll();
 	if (setPage >= 0 && setPage < SP_SYSTEM && setPages[setPage].groups) return pane_input(cfg, ls);
 	const Setting* rows[20];
 	const char* ids[20];
@@ -3479,10 +3666,8 @@ static bool settings_pages_input(Config* cfg, int ls) {
 
 #ifdef __ANDROID__
 /* Android: the ROM and save folders (Folders, a panel of its own), chosen
- * with Android's folder picker (android.c), kept in <state_dir>/library.cfg;
- * the RetroAchievements account, signed in with a dialog (android.c,
- * RetroDsActivity) and kept as a token by ra.c. */
-static bool pickPending, raDialogPending;
+ * with Android's folder picker (android.c), kept in <state_dir>/library.cfg. */
+static bool pickPending;
 static int pickFor; /* PICK_ROMS, PICK_PSX, PICK_SAVES or PICK_DATA: what the picker's folder is for */
 enum { PICK_ROMS, PICK_PSX, PICK_SAVES, PICK_DATA };
 static int settingsMsgRow; /* the row settingsMsg is about: shown in place of its text */
@@ -3511,18 +3696,11 @@ static void folders_text(const Config* cfg, char* line, size_t n) {
 static void draw_settings(const Config* cfg, int scr, int sel) {
 	if (sel != confirmRow) confirmRow = -1; /* moved off the row: no longer asked */
 	SettingsGeom g = settings_geom(scr);
-	char user[128], err[256];
-	int ra = ra_account(user, sizeof(user), err, sizeof(err));
-	const char* raLabel = ra == RA_ACCOUNT_OK     ? N_("RetroAchievements: Sign out"):
-	                      ra == RA_ACCOUNT_BUSY   ? N_("RetroAchievements: Signing in..."):
-	                      ra == RA_ACCOUNT_OFF    ? N_("RetroAchievements: Off"):
-	                                                N_("RetroAchievements: Sign in");
 	const char* labels[SETTINGS_MAX];
 	for (int i = 0; i < nRows; ++i) {
 		int k = rowKind[i];
 		labels[i] = k == ROW_LANGUAGE ? lang_label(cfg)
 		          : k == ROW_FOLDERS ? "Folders"
-		          : k == ROW_RA      ? raLabel
 		          : k == ROW_ROTATION ? (android_rotation_get() == 1 ? N_("Rotation: Portrait"): android_rotation_get() == 2 ? N_("Rotation: Landscape"): N_("Rotation: Automatic"))
 		          : k == ROW_RESET   ? (confirmRow == i ? N_("Reset all settings?"): N_("Reset settings to defaults"))
 		          : k == ROW_DELCFG  ? (confirmRow == i ? N_("Delete per-game settings?"): N_("Delete per-game settings"))
@@ -3550,27 +3728,6 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		break;
 	case ROW_FOLDERS:
 		text = cfg->saveDir[0] ? N_("Where games are read from, and the folder their saves are kept in."): N_("Where games are read from. Their saves are kept next to them.");
-		break;
-	case ROW_RA:
-		if (raDialogPending) {
-			snprintf(line, sizeof(line), tr("Enter your account in the sign-in box..."));
-		} else if (ra == RA_ACCOUNT_OK) {
-			snprintf(line, sizeof(line), tr("Signed in as %s. Achievements are earned in casual mode."), user);
-		} else if (ra == RA_ACCOUNT_BUSY) {
-			snprintf(line, sizeof(line), tr("Signing in as %s..."), user);
-		} else if (ra == RA_ACCOUNT_FAILED) {
-			size_t n = strlen(err);
-			while (n && (err[n - 1] == '.' || err[n - 1] == ' ')) err[--n] = 0; /* the server's own full stop */
-			snprintf(line, sizeof(line), tr("Couldn't sign in as %s%s%s. Sign in to try again."), user, err[0] ? ": " : "", err);
-			col = C_GOLD;
-		} else if (ra == RA_ACCOUNT_OFF) {
-			snprintf(line, sizeof(line), tr("Switched off in retrods.cfg (retroachievements = 0)."));
-		} else {
-			snprintf(line, sizeof(line),
-			         tr("Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token, "
-			         "not your password."));
-		}
-		text = line;
 		break;
 	default:
 		text = update_blurb();
@@ -3606,15 +3763,6 @@ static void settings_activate(Config* cfg, int row) {
 		return;
 	default:
 		break;
-	}
-	char user[128], err[256];
-	int ra = ra_account(user, sizeof(user), err, sizeof(err));
-	if (ra == RA_ACCOUNT_OK) {
-		ra_sign_out();
-		snprintf(settingsMsg, sizeof(settingsMsg), tr("Signed out of RetroAchievements."));
-	} else if (ra == RA_ACCOUNT_NONE || ra == RA_ACCOUNT_FAILED) {
-		if (android_ra_dialog(user)) raDialogPending = true;
-		else snprintf(settingsMsg, sizeof(settingsMsg), tr("Couldn't open the sign-in box."));
 	}
 }
 
@@ -3678,18 +3826,9 @@ static void data_folder_picked(const char* path) {
 	}
 }
 
-/* Answers from the folder picker and the sign-in box, once they come.
+/* Answers from the folder picker, once they come.
  * True if the ROM folder changed. */
 static bool settings_poll(Config* cfg) {
-	if (raDialogPending) {
-		settingsMsgRow = row_of(ROW_RA);
-		char user[128], pass[256];
-		int st = android_take_ra_credentials(user, sizeof(user), pass, sizeof(pass));
-		if (st) raDialogPending = false;
-		if (st > 0 && user[0] && pass[0]) ra_sign_in(user, pass);
-		else if (st > 0) snprintf(settingsMsg, sizeof(settingsMsg), tr("Enter both your username and your password."));
-		memset(pass, 0, sizeof(pass));
-	}
 	if (!pickPending) return false;
 	char path[1024];
 	int st = android_take_picked_folder(path, sizeof(path));
@@ -4270,8 +4409,8 @@ static int keep_visible(int scr, int sel, int scroll) {
 }
 
 /* Y on the game list (or a tap on the top screen): SteamGridDB's picker for
- * the selected game; with SteamGridDB on but no key yet, Settings > App Appearance,
- * where the key's row is */
+ * the selected game; with SteamGridDB on but no key yet, Settings > Integrations,
+ * where the key's row is (#90) */
 static bool open_art_picker(const Config* cfg, int sel) {
 	if (!cfg->sgdbOn || sel < 0 || sel >= nGames) return false;
 	if (!sgdb_has_key()) return false;
@@ -4651,8 +4790,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (!open_art_picker(cfg, sel)) {
 				/* (no key yet: where it's entered) */
 				settingsOpen = true;
-				setPage = SP_APPEARANCE, setSel = 0;
-				pane_open_at(SP_APPEARANCE, "@sgdb_key");
+				setPage = SP_INTEGRATIONS, setSel = 0;
+				pane_open_at(SP_INTEGRATIONS, "@sgdb_key");
 			}
 			continue;
 		}

@@ -80,7 +80,7 @@ OWN = {UI_WARN, (150, 10, 10), (255, 112, 112), (200, 44, 44)}
 MARKS = {
     "list-grid": "Settings",
     "list-list": "Super Mario World",
-    "settings": "App Appearance",
+    "settings": "Look and Feel",
     "settings-in-game": "Save on quit",
     "settings-appearance": "Light/dark mode",
     "settings-appearance-menus": "Pause menu",
@@ -89,7 +89,9 @@ MARKS = {
     "settings-screens": "Game screen",
     "settings-controls": "Left stick as D-pad",
     "settings-speed": "Show FPS",
-    "settings-integrations": "Export player files",
+    "settings-integrations": "Sign in",
+    "settings-integrations-sgdb": "SteamGridDB key",
+    "settings-integrations-cocoon": "Export player files",
     "settings-integrations-esde": "RetroDS in ES-DE",
     "settings-system": "Updates",
     "help": "Playing",
@@ -180,14 +182,16 @@ RUNS = [
             ("list-list", "the game list as names (X), the first selected"),
             ("settings", "Settings' first page: seven tiles and Back"),
             ("settings-in-game", "Settings > In-Game"),
-            ("settings-appearance", "Settings > App Appearance, Theme chosen (two panes, #93)"),
-            ("settings-appearance-menus", "Settings > App Appearance, Menus chosen, its rows selected"),
-            ("settings-appearance-art", "Settings > App Appearance, Library Art chosen (SteamGridDB off: its rows greyed)"),
-            ("settings-appearance-logos", "Settings > App Appearance, Library Logos chosen (every row greyed, and why)"),
+            ("settings-appearance", "Settings > Look and Feel, Theme chosen (two panes, #93)"),
+            ("settings-appearance-menus", "Settings > Look and Feel, Menus chosen, its rows selected"),
+            ("settings-appearance-art", "Settings > Look and Feel, Library Art chosen (SteamGridDB off: every row greyed, and why)"),
+            ("settings-appearance-logos", "Settings > Look and Feel, Library Logos chosen (every row greyed, and why)"),
             ("settings-screens", "Settings > Dual Screens"),
             ("settings-controls", "Settings > Controls"),
             ("settings-speed", "Settings > Speed and Sound"),
-            ("settings-integrations", "Settings > Integrations, Cocoon FE chosen (#53)"),
+            ("settings-integrations", "Settings > Integrations, RetroAchievements chosen (signed out: Sign in, #90)"),
+            ("settings-integrations-sgdb", "Settings > Integrations, SteamGridDB chosen (its switch and key, #90)"),
+            ("settings-integrations-cocoon", "Settings > Integrations, Cocoon FE chosen (#53)"),
             ("settings-integrations-esde", "Settings > Integrations, ES-DE chosen (not installed here: its row greyed)"),
             ("settings-system", "Settings > System"),
             ("help", "Help (SELECT): General"),
@@ -201,7 +205,8 @@ RUNS = [
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-screens"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-controls"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-speed"] + press("B") +
-                  press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("DOWN") + ["+10 SHOT:settings-integrations-sgdb"] +
+                  press("DOWN") + ["+10 SHOT:settings-integrations-cocoon"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
                   press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
     },
