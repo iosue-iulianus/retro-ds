@@ -510,6 +510,9 @@ def run_check(case, args, workdir, res):
         if r:
             cmd += [g[6], r]
     env = dict(os.environ, RETRODS_SOAKS=args.soaks)   # (its soaks, ff6soak: short or full, #96)
+    if "part" in case:
+        # (a long check split into cases that run side by side, #106: "part": [k, n], its k-th share of n)
+        env["RETRODS_CHECK_PART"] = "%d/%d" % tuple(case["part"])
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=case.get("timeout", args.timeout), env=env)
     except subprocess.TimeoutExpired:
@@ -667,11 +670,22 @@ def git(*a):
 
 
 def stamp_rank(scope):
-    """how much of the suite a run's scope covered: 2 the whole suite, 1 the
-    games a change touches, 0 a hand-picked part or one without the slow cases"""
+    """how much of the suite a run's scope covered: 3 the whole suite, 2 the
+    games a change touches, 1 a quick run (#106: --quick, or every game with
+    short soaks: before a Duo build, not a pull request), 0 a hand-picked
+    part or one without the slow cases"""
     if "without the slow cases" in scope or scope.startswith("partial"):
         return 0
-    return 2 if scope == "full" else 1 if scope.startswith("changed since") else 0
+    if scope.endswith(", quick") or scope.startswith("full, short soaks"):
+        return 1
+    return 3 if scope == "full" else 2 if scope.startswith("changed since") else 0
+
+
+def stamp_kind(scope):
+    """a stamp's kind (#106): "full" for what a pull request takes (the whole
+    suite, or the games a change touches as scripts/pr-check.sh runs them),
+    "quick" for a run that's enough for a Duo build, "partial" otherwise"""
+    return {3: "full", 2: "full", 1: "quick"}.get(stamp_rank(scope), "partial")
 
 
 def stamp_replaces(old, new):
@@ -698,10 +712,10 @@ def write_stamp(results, scope, secs):
         if not stamp_replaces(old, scope):
             return "stamp kept: this commit already has a wider passing run (%s); this one was %s" % (old, scope)
     with open(os.path.join(d, head), "w") as f:
-        json.dump({"commit": head, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "scope": scope, "seconds": round(secs, 1),
+        json.dump({"commit": head, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "scope": scope, "kind": stamp_kind(scope), "seconds": round(secs, 1),
                    "cases": [r["case"]["id"] for r in results if not r["skipped"]],
                    "skipped": {r["case"]["id"]: r["skipped"] for r in results if r["skipped"]}}, f, indent=1)
-    return "stamp: build/verified/%s (%s)" % (head[:10], scope)
+    return "stamp: build/verified/%s (%s; %s)" % (head[:10], stamp_kind(scope), scope)
 
 
 def stamp_dirs(root=ROOT):
@@ -902,6 +916,8 @@ def main():
     ap.add_argument("--fast", action="store_true", help="leave out the cases marked slow")
     ap.add_argument("--soaks", choices=("short", "full"), default=None,
                     help="the soaks whole, or their first seconds (default: short for a --changed run of some games, full otherwise)")
+    ap.add_argument("--quick", action="store_true",
+                    help="short soaks whatever the scope; its stamp is marked quick: enough for a Duo build, not a pull request (#106)")
     ap.add_argument("-j", "--jobs", dest="j", type=int, default=max(1, (os.cpu_count() or 2) - 1),
                     help="cases run side by side (default: the cores less one; 1: one after another)")
     ap.add_argument("--timeout", type=int, default=600)
@@ -916,7 +932,16 @@ def main():
                 ("changed since abc: sm", "partial: sm", False), ("changed since abc: sm", "full", True), ("partial: sm", "full", True),
                 ("full", "full", True), ("", "partial: sm", True), ("full, without the slow cases", "changed since abc: sm", True),
                 ("changed since abc: sm, short soaks", "changed since abc: sm", True), ("full", "changed since abc: sm, short soaks", False),
-                ("changed since abc: sm, short soaks", "full", True)]
+                ("changed since abc: sm, short soaks", "full", True),
+                # (#106: a quick stamp never takes a full one's place, and a full run replaces it)
+                ("full", "full, short soaks, quick", False), ("changed since abc: sm, short soaks", "full, short soaks, quick", False),
+                ("full, short soaks, quick", "changed since abc: sm, short soaks", True), ("full, short soaks, quick", "full", True),
+                ("partial: sm", "full, short soaks, quick", True), ("full, short soaks, quick", "full, without the slow cases", False)]
+        kinds = [("full", "full"), ("changed since abc: sm, short soaks", "full"), ("full, short soaks, quick", "quick"),
+                 ("changed since abc: sm, short soaks, quick", "quick"), ("full, short soaks", "quick"), ("partial: sm", "partial"),
+                 ("full, without the slow cases", "partial")]
+        bad_kinds = [(sc, k) for sc, k in kinds if stamp_kind(sc) != k]
+        print("self-test: the stamp's kind, %d cases, %s" % (len(kinds), "ok" if not bad_kinds else "WRONG for %s" % bad_kinds))
         bad = [(o, n) for o, n, r in want if stamp_replaces(o, n) != r]
         print("self-test: the stamp's rule, %d cases, %s" % (len(want), "ok" if not bad else "WRONG for %s" % bad))
         carry = self_test_carry()
@@ -924,7 +949,7 @@ def main():
         print("self-test: a stamp carried over commits the suite doesn't run and across worktrees, %d cases, %s" % (len(carry), "ok" if not wrong else "WRONG: %s" % "; ".join(wrong)))
         hook = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hooks", "stop_check.py"), "--self-test"], capture_output=True, text=True)
         print((hook.stdout + hook.stderr).strip())
-        return 1 if bad or wrong or hook.returncode else 0
+        return 1 if bad or bad_kinds or wrong or hook.returncode else 0
     if args.carry_stamp:
         path, line = carry_stamp()
         print(line)
@@ -948,6 +973,8 @@ def main():
             scope = "changed since %s: %s" % (base[:10], " ".join(tags))
     elif args.only:
         scope = "partial: " + " ".join(args.only)
+    if args.quick:
+        args.soaks = "short"   # (#106: every game's soaks short too, before a Duo build)
     if args.soaks is None:
         # (#96: a pull request touching some games runs their soaks' first
         # seconds; every game, --full and a release the whole soaks)
@@ -956,6 +983,8 @@ def main():
     print("soaks: %s" % args.soaks)
     if args.soaks == "short":
         scope += ", short soaks"
+    if args.quick:
+        scope += ", quick"
     if args.fast:
         scope = ("full" if scope == "full" else scope) + ", without the slow cases"
     cases = load_cases(args.only)

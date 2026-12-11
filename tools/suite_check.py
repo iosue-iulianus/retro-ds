@@ -20,6 +20,9 @@ Fails when:
            (the app's soaks: "ticks" over "short_ticks", regress.py's
            SHORT_SOAK_TICKS by default; a check's: on regress.py's
            SOAK_CHECKS and reading RETRODS_SOAKS for its two lengths)
+  parts    a check split into cases side by side ("part": [k, n], #106)
+           isn't parts 1 to n each once, or its function doesn't take its
+           share (check_part())
   files    a file under src/ or tools/ is on none of tools/regress_changed.py's
            lists (a game's OWN, SHARED, NO_EFFECT), so --changed can't place it
   pages    a page RetroDS draws isn't in the theme check (tools/theme_check.py's
@@ -242,6 +245,24 @@ def check_soaks(d, fail, warn):
             fail("soaks: %s's check %s is a soak not on tools/regress.py's SOAK_CHECKS (its short run's time is kept apart there)" % (c["id"], c["check"]))
 
 
+def check_parts(d, fail, warn):
+    """a check split into cases run side by side (#106: "part": [k, n]):
+    its parts are 1 to n, each once, and its function takes its share"""
+    split = {}
+    for c in all_cases(d):
+        if "part" in c:
+            split.setdefault(c["check"], []).append(c)
+    for check, cs in sorted(split.items()):
+        ns = {c["part"][1] for c in cs}
+        ks = sorted(c["part"][0] for c in cs)
+        if len(ns) != 1 or ks != list(range(1, max(ns) + 1)):
+            fail("parts: %s's cases (%s) aren't parts 1 to n of one n, each once (got %s): a share of its rows would go unchecked"
+                 % (check, " ".join(c["id"] for c in cs), " ".join("%d/%d" % tuple(c["part"]) for c in cs)))
+        reads = check_function_reads(d["check_games"], check, "check_part()")
+        if not reads:
+            fail("parts: %s is split into parts but its function in tools/check_games.py doesn't take its share (check_part()): each part would run every row" % check)
+
+
 def check_files(d, fail, warn):
     lists = list(d["own"].values()) + [d["shared"], d["no_effect"]]
     for f in d["files"]:
@@ -310,7 +331,7 @@ def check_serial(d, fail, warn):
                      "and no \"serial:\" comment saying why" % f)
 
 
-CHECKS = [check_games, check_cases, check_soaks, check_files, check_pages, check_times, check_serial]
+CHECKS = [check_games, check_cases, check_soaks, check_parts, check_files, check_pages, check_times, check_serial]
 
 
 def run_checks(d):
@@ -363,6 +384,10 @@ def self_test():
     expect("a soak no longer than a short one", short_soak, "no short length")
     expect("a soak check not reading RETRODS_SOAKS", lambda d: d.__setitem__("check_games", d["check_games"].replace("RETRODS_SOAKS", "X")), "doesn't read RETRODS_SOAKS")
     expect("a soak check off SOAK_CHECKS", lambda d: d["soak_checks"].clear(), "ff6soak is a soak not on tools/regress.py's SOAK_CHECKS")
+    def drop_part(d):
+        d["cases"]["ff6.json"]["cases"] = [c for c in d["cases"]["ff6.json"]["cases"] if c.get("part", [0])[0] != 3]
+    expect("a part of a split check removed", drop_part, "aren't parts 1 to n")
+    expect("a split check not taking its share", lambda d: d.__setitem__("check_games", d["check_games"].replace("check_part()", "x()")), "doesn't take its share")
     expect("a new src/ file on no list", lambda d: d["files"].append("src/newgame.c"), "src/newgame.c is on none")
     expect("a new game screen shared", lambda d: (d["files"].append("src/game_ct.c"), d["shared"].append("src/game_ct.c")), "src/game_ct.c (a game's second screen)")
     expect("a new tool on no list", lambda d: d["files"].append("tools/ct_map.py"), "tools/ct_map.py is on none")

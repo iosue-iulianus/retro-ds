@@ -9,6 +9,9 @@
 #   scripts/check-games.sh                 every case (a pass on a clean
 #                                          tree writes build/verified/<commit>)
 #   scripts/check-games.sh --changed       only the games this branch touches
+#   scripts/check-games.sh --changed --quick  the same with short soaks even
+#                                          for every game: a stamp marked quick,
+#                                          for a Duo build (#106)
 #   scripts/check-games.sh --fast          without the slow cases (soaks)
 #   scripts/check-games.sh sm 'yi-*'       games' tags, case ids or globs
 #   scripts/check-games.sh --uncovered     the rules no case checks

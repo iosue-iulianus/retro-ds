@@ -13,7 +13,8 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | | |
 |---|---|
 | `scripts/check-games.sh` | **the one command**: builds, then runs the whole suite |
-| `scripts/pr-check.sh` | before a pull request: the build, the translations, the suite once (the games the branch touches with short soaks, or all of them with the whole soaks when shared code changed; `--full` every case, always before a release) and the theme check when the branch changes what it draws (always with `--full`); its Host: line says which suite and soaks ran, and whether the theme check did |
+| `scripts/pr-check.sh --quick` | before a Duo build (#106), a few minutes: the same steps with every soak short, even when shared code changed, and no theme check; its stamp is marked quick, enough for `scripts/install-duo.sh` and the stop hook, not for a pull request |
+| `scripts/pr-check.sh` | before a pull request, once, after the owner's Duo feedback is in: the build, the translations, the suite once (the games the branch touches with short soaks, or all of them with the whole soaks when shared code changed; `--full` every case, always before a release) and the theme check when the branch changes what it draws (always with `--full`); its Host: line says which suite and soaks ran, and whether the theme check did |
 | `tools/regress.py` | the suite's runner |
 | `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, a file under `src/` or `tools/` is on no list for `--changed`, or a page RetroDS draws is left out of the theme check; `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
@@ -25,7 +26,7 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | `../test-data/<game>/` | test states and saves (never in the repo) |
 | `../test-data/golden/<game>/<case>/` | the approved pictures (never in the repo) |
 | `build/regress/index.html` | the last run's report: every case, what it expected, its pictures |
-| `build/verified/<commit>` | written by a passing run on a clean tree (the whole suite or `--changed`, by itself or from `scripts/pr-check.sh`); the build and install scripts look for it. A commit that changes nothing the suite runs (a hook, the wiki, the Android build scripts: `tools/regress_changed.py`'s list) carries the last stamp forward, and a commit stamped in another worktree of the repository is stamped here too (`scripts/verified.sh` does both; `carried_from` in the file names the run's own commit, `found_in` the worktree) |
+| `build/verified/<commit>` | written by a passing run on a clean tree (the whole suite or `--changed`, by itself or from `scripts/pr-check.sh`); the build and install scripts look for it. Its `kind` is `full` (what a pull request takes) or `quick` (`--quick`, or every game with short soaks: enough for a Duo build; `scripts/verified.sh --full` refuses it), and a quick run never replaces a full stamp. A commit that changes nothing the suite runs (a hook, the wiki, the Android build scripts: `tools/regress_changed.py`'s list) carries the last stamp forward, and a commit stamped in another worktree of the repository is stamped here too (`scripts/verified.sh` does both; `carried_from` in the file names the run's own commit, `found_in` the worktree) |
 
 ## Running
 
@@ -33,6 +34,7 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 scripts/check-games.sh              # everything: about 7 minutes (host, 6 cores; 38 one at a time)
 scripts/check-games.sh --fast       # without the slow cases (the soaks): about 1 minute
 scripts/check-games.sh --changed    # only the games this branch touches
+scripts/check-games.sh --changed --quick  # the same, every soak short: a quick stamp
 scripts/check-games.sh sm 'yi-*'    # games' tags, case ids or globs
 scripts/check-games.sh --list
 scripts/check-games.sh --uncovered  # rules no case checks, those checked by hand, games without a fresh boot
@@ -51,6 +53,12 @@ the default for a `--changed` run that picks some games, full for every
 other run. A pass on a clean tree, `--changed` or whole, stamps the commit, and
 `scripts/pr-check.sh` runs the same: one run a commit, not one for the
 stop hook and another for the pull request (#94).
+
+**When each runs (#106):** a build goes to the Duo after
+`scripts/pr-check.sh --quick` and the session's own Duo run; the full
+`scripts/pr-check.sh` runs once, before the pull request, after the owner's
+Duo feedback is in (the owner, Dec 11, 2026: the full run before every Duo
+build, about 12 minutes when shared code changed, was mostly thrown away).
 
 A game whose ROM isn't here is skipped (and said so); a case whose state is
 missing fails. ROMs are looked for in `$RETRODS_ROMS`, beside the repo, then
@@ -147,7 +155,13 @@ picture is judged against before it's approved). Then one of three kinds:
 - **check**: `"check": "smmap"`: one of `tools/check_games.py`'s checks;
   each line it reports must be ok (`only`: a pattern for the lines this
   case is about). A new comparison written in Python goes there as a
-  function, and into a case here.
+  function, and into a case here. A long check over a table of rows can be
+  split into cases that run side by side (#106): `"part": [k, n]` on each,
+  k from 1 to n, and its function takes its share with `check_part()`
+  (every n-th row from the k-th); `tools/suite_check.py` fails if a part is
+  missing or the function doesn't take its share. FF6's staged battles run
+  as `ff6-check-cases-1` to `5`, about 35 s each (one case, 263 s, set the
+  quick check's length).
 
 `"by_hand": {"RULE": "why"}` at the top of a game's file lists rules that
 can't be checked on the PC (they're listed by `--uncovered`, apart).
