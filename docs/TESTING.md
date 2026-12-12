@@ -8,6 +8,80 @@ page a game; the tests say which rules they check.
 (GBA DS's testing notes, for its GBA games and its private fixtures, are in
 git history: `git show 25d462c:docs/TESTING.md`.)
 
+## Before anything reaches the owner
+
+The owner: "far too many single changes > test on the Duo > that didn't
+work > fix > test again". A session builds, tests on the PC, tests on the
+Duo by itself, looks at the results and fixes, before the owner sees a
+build. The owner picks designs up front from mockups and tests feel and
+taste once, with a checklist. What they find comes back as a report that
+replays on the PC and becomes a test. `CLAUDE.md` has these steps in
+short; this is each in full, and the rest of the page the tools.
+
+1. **Rule first** (`docs/games/<game>.md`), then the code, then a case
+   (`tests/regress/<game>.json`) that says in words what should be seen.
+2. **Look.** `scripts/look.sh GAME STATE SCRIPT` on every scenario the
+   change touches: both screens at the Duo's sizes, or a frame sheet for
+   anything that moves. Open the pictures at full size and write what you
+   expected and what you saw in `build/look-notes.md`. Not done until
+   that's written.
+3. **The suite.** Before a Duo build, `scripts/pr-check.sh --quick` (#106,
+   a few minutes: the build, the suite on the games the branch touches, or
+   every game when shared code changed, with short soaks, no theme check;
+   its stamp is marked quick). **The full `scripts/pr-check.sh` runs once,
+   before the pull request,** after the owner's Duo feedback is in.
+   While working: `scripts/check-games.sh` (`--changed` for the games the
+   branch touches, `--fast` without the soaks; cases run side by side,
+   `-j N`, the cores less one by default).
+   A pass on a clean tree writes `build/verified/<commit>` (a commit that
+   changes nothing the suite runs carries the last one forward; quick or
+   full: `scripts/verified.sh --full` takes only the full one). A new picture
+   is approved (`tools/regress.py --update ID`) only after it was looked
+   at. A fix gets a case that fails without it: `scripts/prove-fix.sh
+   COMMIT CASE`.
+   **The theme check** (`tools/theme_check.py`, #86; `scripts/pr-check.sh`
+   runs it when the branch changes what it draws, and with `--full`): every UI page RetroDS draws, in all 14 Light/dark x Color
+   combinations (one start per page, the colours switched live), against
+   what's hard to read (the owner, Dec 10, 2026, #87: text under 3:1,
+   icons under 2:1; not WCAG's 4.5:1), the selected item told apart, no
+   fixed colour outside the theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
+   page or component isn't done until it's in the check (a run's script
+   and its `MARKS` in `RUNS`) and passes**, its sheet looked at. A greyed-out
+   control is drawn inside `ui_inactive(true)` / `(false)`. Findings left
+   for an issue to fix are in `tests/theme-known.json` (`--write-known #N`),
+   only with the owner's word.
+4. **Design choices** go to the owner before the build, as mockups from the
+   real code: `tools/mockups.py NAME GAME STATE --vary key=a,b` into
+   `../ui-mockups/`.
+5. **Build and install** only through `scripts/build-local.sh` and
+   `scripts/install-duo.sh`: they refuse unless the suite passed on that
+   commit (the quick check's stamp is enough), the tree is clean and the
+   look notes are newer than the last change to `src/`
+   (`scripts/verified.sh`; `--force "reason"` is logged).
+6. **On the Duo, by the session:** `scripts/duo-run.sh GAME STATE SCRIPT`
+   runs the same scripts inside the app (it wakes the Duo, mutes it, uses
+   `RetroDS/test-run/` and never the owner's states, saves or settings,
+   checks them before and after, and leaves RetroDS closed). Run the
+   scenarios the change touches and read the pictures and the frame times
+   (tagged device).
+7. **Then the owner:** one build, with a checklist of what only a person
+   can judge (feel, taste, anything the scripts can't see).
+8. **What the owner finds** comes back as a bug report (Submit a bug
+   report, the last row of the pause menu's System page; in a local build
+   also HOME + SELECT, no note; the game list's Settings > System has one
+   for the app itself, with no game to replay; `scripts/duo-reports.sh`
+   pulls them, `--now` makes
+   one from here): `tools/replay.py REPORT.zip` plays it back on the PC and
+   says whether it ends on the same picture; `--case ID` makes it a case,
+   the owner's note its expectation. The fix isn't done until that case
+   fails without it and passes with it.
+
+The checks in the scripts (and the hooks, if on) are there because
+instructions drift in long sessions and checks don't. They can see that the
+suite ran and a notes file was written, not that the pictures were really
+looked at: skipping is a deliberate act (`--force`, logged), never an
+accident. Don't work round them; if one is wrong, say so and fix the check.
+
 ## The pieces
 
 | | |
@@ -63,6 +137,52 @@ build, about 12 minutes when shared code changed, was mostly thrown away).
 A game whose ROM isn't here is skipped (and said so); a case whose state is
 missing fails. ROMs are looked for in `$RETRODS_ROMS`, beside the repo, then
 in the home folder, and nowhere else.
+
+## Before a pull request
+
+`scripts/pr-check.sh` in the worktree, once, after the owner's Duo
+feedback is in, on a clean tree. A quick stamp (`--quick`, #106) is enough
+for a Duo build, not for the pull request. What it runs:
+
+- the CI scripts' self-tests, `tools/suite_check.py`, no game data in the
+  branch, the desktop build, the translations;
+- **the suite, once** (#94): `check-games.sh --changed`, the games the
+  branch touches, or every game when shared code, the Makefile or the test
+  tools changed (`tools/regress_changed.py` decides); `--full` for every
+  case whatever changed. A run of the games a branch touches has short
+  soaks (each soak's first seconds); every game and `--full` the whole
+  soaks;
+- **the theme check** when the branch changes what it draws
+  (`regress_changed.py`'s `UI` list), always with `--full` (#96);
+- **the desktop Android build** (`tools/androidtest/`) when the branch
+  changes Android-side code (its `ANDROID` list and the sources with an
+  `#ifdef __ANDROID__`), always with `--full` (#82): "androidtest: skipped
+  (no Android changes)" on the Host: line otherwise.
+
+`tools/suite_check.py` (#99) fails, naming what's missing, when a game, a
+file under `src/` or `tools/` or a page RetroDS draws is outside the
+suite's patterns: a new game follows [Adding a game to the
+suite](#adding-a-game-to-the-suite).
+
+Its pass leaves the commit's stamp, which the stop hook and
+`scripts/verified.sh` take: no second run of the suite for the same
+commit. It prints the pull request template's **Host:** line saying which
+suite and soaks ran ("check-games, changed: sm ff6: ..., soaks: short" or
+"check-games, full ..., soaks: full") and whether the theme check did
+("themes: skipped (no UI changes)"); paste it. `--no-games` only with the
+reason in the pull request.
+
+**Before a release** (#94): `scripts/pr-check.sh --full` on the release
+commit, always: the whole suite whatever the branch touches, with the
+whole soaks, the theme check and the desktop Android build
+(`docs/RELEASING.md`).
+
+**On the whole PC** (the owner, Dec 10, 2026): builds use
+`make -j"$(nproc)"`, runners take `-j/--jobs` (the cores less one by
+default), independent cases run side by side, the longest first. A day
+was lost merging two pull requests while the suite ran on one core and
+repeated itself. Anything that must run one thing at a time says why in a
+`serial:` comment (`tools/duo_run.py`: one Duo).
 
 ## look
 
@@ -293,6 +413,66 @@ the list. `scripts/pr-check.sh` runs the check when the branch changes what it d
 (USA); the other games, where found, fill the game list. The screenshot
 card stands for the clip card (clips are Android only).
 
+## The harness, and the app by hand
+
+- The harness (`build/host/retrods-harness CORE ROM OUTDIR SCRIPT`, commands
+  at the top of `tools/retrods-harness.c`) runs two copies of the core frame
+  by frame: `load/save`, `wait`, `hold`, `tap`, `shot`, `peek`, `poke`,
+  `dumpram`, `copy`, `mapcap` (a capture on copy B, timed), `bench`. SNES
+  addresses are written as the CPU sees them (`7E0998`). `RETRODS_SAVE`
+  gives copy A a battery save (copied into OUTDIR first).
+- Test states and saves live outside the repo, in
+  `~/projects/snes-ds/test-data/<game>/` (Super Metroid:
+  `crateria-ship.state`, playing at the ship, and
+  `crateria-pause-map.state`; A Link to the Past: `harness-*`, made in the
+  harness). Never delete them; copy new ones from the
+  Duo there. The app loads one from a script line `TICK LOAD:path`, and
+  `RETRODS_SCREENS=1920x1080,1280x960` (with `RETRODS_WINDOW=1920x2040`)
+  stands in for the Duo's two screens.
+- With no ROM arguments `scripts/check-games.sh` runs the suite (above);
+  with ROMs named it runs the older checks alone, as below. `--core`
+  picks the bsnes to run them with.
+- **The second screens' regression check:** `scripts/check-games.sh
+  --alttp ROM --sm ROM --ff6 ROM` (`tools/check_games.py`, about 30 s on the host;
+  FF6's: the party screen against the game's menu, every battle command's
+  menu and list, taps that act)
+  builds the harness and compares both games' second screens with the
+  games' own screens and the Python references: ALttP's items screen,
+  dungeon map, Link's marker, the GPU map pieces (with the owner's seen
+  record, `test-data/a-link-to-the-past/duo-seen-2026-11-23.alttp1`),
+  the writes; Super Metroid's map, SAMUS page and item switches. Run it
+  before merging anything that touches a second screen; `--only NAME`
+  for one check, `--out DIR` to keep the pictures.
+- **RetroAchievements without the server:** `check-games.sh --sotn CUE`
+  (with any SNES ROM) runs `rahash` (each game's hash against this
+  script's own rcheevos-style hash), `ramap` (memory as achievements
+  address it against the game's) and `raunlock` (rcheevos' client on an
+  offline server with RetroDS's check sets, `tools/ra/*-check.json`:
+  each achievement unlocks the frame after its memory changes) and
+  `raset` (the real sets, fetched once with the owner's account into
+  `test-data/retroachievements/`: all loaded, none disabled, the expected
+  unlocks between test states). The
+  harness's `ra hash`, `ra peek`, `ra load PATCH`, `ra list` do the same
+  by hand. Never real credentials or tokens in tests or logs.
+- `tools/ramdiff.py` (RAM dumps with a screen open vs closed) carries over.
+- The app runs headless: `SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy
+  SDL_RENDER_DRIVER=software RETRODS_WINDOW=1024x1536 build/host/retrods
+  --rom-dir=DIR --state-dir=DIR --save_dir=DIR --quick_bar_hint=0
+  --input-script=SCRIPT [ROM]` (script lines `TICK BUTTONS`, buttons `A B X
+  Y START SELECT HOME L R L2 R2 L3`, `HOME+R` save state, `HOME+L` load,
+  `L2` held rewinds; `TICK SHOT:file.bmp`, `TICK TAP:x,y` as fractions of
+  the window, `TICK TEXT:words_with_underscores` typed and Enter, `TICK
+  QUIT`; `TICK -` lets go of every button, so a button pressed twice needs
+  one between). SteamGridDB on the desktop: `--steamgriddb=1` and a key in
+  `<state_dir>/steamgriddb/key.cfg` (`key = ...`, mode 600; never commit
+  it). **Always pass `--save_dir` in a scratch folder:**
+  by default battery saves go beside the ROM, and a test once created a
+  save file in the owner's ROM folder.
+- Verify visual changes by rendering screenshots and looking at them before
+  sending a build.
+- Results that depend on where they were measured (fps, timings) are
+  always tagged **host** or **device**.
+
 ## Why runs repeat exactly
 
 `look` and the suite run the app with `RETRODS_SYNC=1`:
@@ -316,7 +496,7 @@ displays' timing, 120 Hz, the sound, the heat. Those are the Duo runs.
 
 ## On the Duo
 
-See "The device loop" in `CLAUDE.md`: `scripts/duo-run.sh` runs a script
+See [`docs/DEVICE.md`](DEVICE.md): `scripts/duo-run.sh` runs a script
 inside the app on the Duo and pulls its pictures and frame times,
 `scripts/duo-reports.sh` pulls bug reports, and `tools/replay.py` turns one
 into a script and a case for the PC. A player makes one with Submit a bug

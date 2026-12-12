@@ -1,0 +1,89 @@
+# Releasing
+
+The owner releases; sessions prepare. Read this when an issue is a
+release, or changes the updater or the release notes.
+
+There is no release workflow: a release is made by hand. Nothing is
+tagged, published or announced without the owner's word for that release.
+
+**The next release is v2.0** (the owner, Dec 12, 2026): Final Fantasy VI
+and the redesign (Look and Feel, Integrations, the achievement banners and
+page, the game start animation) together, as one release (#54). The owner
+plays Final Fantasy VI for some hours before it ships.
+
+## The steps
+
+1. **The release commit** on the branch going into `retrods`: `VERSION`
+   bumped and `CHANGELOG.md`'s Unreleased dated (only there, not before),
+   then `scripts/pr-check.sh --full` on it: **the whole suite, always**,
+   before a release (#94), whatever the branch touches, with the whole
+   soaks, the theme check (#96) and the desktop Android build (#82); its
+   Host: line in
+   the pull request. The pull request merges into `retrods`, whose push
+   runs CI.
+2. **The APK** is that push's Android run (the release-signed build).
+3. **Upload it twice** to a normal release (not a pre-release: GitHub's
+   `releases/latest`, which the updater reads, skips those), once as each
+   name. The `-update.apk` is a copy, so its checksum is the same:
+
+   ```sh
+   cp retrods-vX.Y.Z-android.apk retrods-vX.Y.Z-android-update.apk
+   gh release create vX.Y.Z -R iosue-iulianus/retro-ds --title vX.Y.Z \
+     -F release-notes-vX.Y.Z.md retrods-vX.Y.Z-android.apk retrods-vX.Y.Z-android-update.apk
+   ```
+
+   (or `gh release upload vX.Y.Z` with both files, for a release already
+   made). Players download the plain APK from the Releases page; the in-app
+   updater takes the `-update.apk` (from the version after 1.1.1), so
+   GitHub's download counts tell new installs from updates (issue #35).
+   Versions up to 1.1.1 take the plain one. A release without the update
+   file still updates (the updater falls back to the plain APK), but its
+   counts mix again.
+4. **The release notes** are kept outside the repository, one file a
+   release: `../notes/release-notes/release-notes-vX.Y.Z.md`. The app's
+   update dialog shows them as What's new, up to the first `## Install`,
+   `## Checksums` or `## Known` heading, and doesn't scroll, so keep that
+   part to about 8 short lines, in a player's words. Preview it in the
+   app's update dialog before the release (`tools/update_mock.py --notes
+   FILE`). The
+   template:
+
+   ```md
+   - **...:** what's new, in a player's words.
+
+   ## Install
+
+   Download `retrods-vX.Y.Z-android.apk` below and open it on the handheld; it installs over the last version, keeping your saves and settings. New to RetroDS? See the [README](https://github.com/iosue-iulianus/retro-ds#readme).
+
+   `retrods-vX.Y.Z-android-update.apk` is the same file, for the app's own updater.
+
+   ## Checksums
+
+   SHA-256 of the APK (both files): `...`
+   ```
+
+## Things to know
+
+- **`VERSION` is bumped only in the release commit,** and
+  `CHANGELOG.md`'s Unreleased dated only there: so a build made
+  before the release never carries the release's version.
+- **A normal release, never a pre-release:** GitHub's `releases/latest`,
+  which the updater reads, skips pre-releases.
+- **The same signing key for every release** (it is SNES DS's, kept on
+  purpose): a build signed with another key can't install over the last
+  one, and players would have to uninstall and lose their states.
+- **Download counts** split new installs from updates only from the
+  release after the one that added the update file (v1.2.0 on).
+- **The updater checks** each time the game list opens and each time the
+  app comes back to the front, at most every ten minutes (the owner, Dec
+  7, 2026: a daily check missed a release made the same afternoon). Don't
+  bring a daily limit back. A version put off with Later is offered once
+  a run.
+- **To test the updater end to end,** the Duo is put on the last public
+  release and left to offer the new one itself. On the desktop:
+  `RETRODS_UPDATE_ASSET=android` and `tools/update_mock.py --apk X
+  --update-asset` (the suite's `app-update-test-build` and `updver`).
+- **Say what's untested** in the notes: the AYN Thor is checked on the PC
+  at its sizes only, unless a player with one has tried the build.
+- **Finished outputs** (the APKs, clips, reels) are the owner's to
+  publish; footage and media stay outside the repository.

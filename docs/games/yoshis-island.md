@@ -76,6 +76,14 @@ Look only: nothing on the panel changes the game. When the player goes into a le
 
 **YI-11. The core.** The game keeps its save in the Super FX chip's 32 KB battery RAM. RetroDS's bsnes patch gives that RAM to RetroDS as the game's save (it gave a Super FX or SA-1 game none before, so their progress was lost). *(Commit b4bd2e5, Dec 6, 2026.)*
 
+## Decided by the owner
+
+1. **Why this game** (Dec 6, 2026): a quick one after Super Mario World's overworld routes proved hard. Its world select is a fixed grid (no routes to work out), the game saves each level's score itself, and it has a full disassembly.
+2. **The art comes from a hidden core copy** (YI-7; agreed Dec 6, 2026): the game's own pictures, taken once and kept. The copies are closed after each run (the owner asked what they cost).
+3. **No fourth core copy** (Dec 7, 2026): running the art's steps side by side on another copy was tried, to make the first start faster, and taken out. Instead the run takes the messages first and the second screen writes "Loading . . ." in the game's own chalk (YI-24), and the run waits on the game's modes, not on fixed counts of frames.
+4. **One tap uses an item** (Dec 7, 2026: YI-23), the game paused and unpaused by it, and all 27 boxes while paused.
+5. **No world scores on the level page** (Dec 7, 2026): the tally larger while playing, the items in that space while paused.
+
 ## Measured
 
 - Host: 1-1, 3.24 ms a frame (308 fps), about 1.2 times Super Metroid's heaviest; two copies at once 3.87 ms a frame pair. Device: not yet.
@@ -90,6 +98,5 @@ Look only: nothing on the panel changes the game. When the player goes into a le
 ## Not done
 
 - Level names (YI-4): the game draws them with the Super FX in a proportional font RetroDS doesn't read yet.
-- Using an item from the second screen (by the game's own pause presses).
-- Other releases (USA Rev 1 if there is one, Europe, Japan): other ROMs, other addresses; they show the logo.
+- Other releases (Europe, Japan): other ROMs, other addresses; they show the logo.
 - A save from another emulator or a real cartridge tried (the owner's EverDrive X5 has no Super FX).

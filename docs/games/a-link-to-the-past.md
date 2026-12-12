@@ -62,7 +62,12 @@ GBA DS's page for the GBA version (`docs/reference/gba/zelda-a-link-to-the-past.
 
 1. **Decided (Nov 22, 2026):** the map from the game's own screens (ALTTP-2), the world map's clouds for unseen parts (light / dark), the items screen by default and X for the map (ALTTP-1), the items at the bottom right (ALTTP-10). CLAUDE.md and Philosophy already say "assembled from what the player has seen".
 2. **Zoom.** *(Revised Nov 22, 2026 after the first Duo test: ALTTP-3.)* Half, one, two or four world pixels to a screen pixel, starting at two; farther out the ground averaged. Which one it starts at is the owner's choice.
-3. **What "seen" survives.** Seen parts are kept per file slot. Loading an older save state keeps what was seen since (it's what the player knows); erasing a file or starting a new game on it clears it. Is that right?
+3. **Decided (Nov 22, 2026): not the game's own Mode 7 map.** The first plan showed the game's map art, uncovered as Link walked; the owner chose the world made from the game's own screens, with the map's clouds over what hasn't been seen.
+4. **Decided (Nov 22, 2026): the clouds are the game's own.** Clouds drawn by RetroDS ("just circles", "nothing like the game's own clouds") and small clouds drifting over the found map were tried and taken out. The edge of what's seen keeps the game's puffs.
+5. **The dungeon map's floor list blinks both shown floors, as the game's own does** (looked at Nov 22, 2026, when only Link's floor was expected to blink; left as the game draws it).
+6. **Decided (Nov 25, 2026): no grove panorama** (ALTTP-17, retired): "It goes beyond the design of the original game." The grove shows the logo like the other special areas.
+7. **Parked (Nov 22 to 24, 2026): the map's judder at 120 Hz** (#21; `docs/DEVICE.md`). The owner plays at 60 Hz.
+8. **What "seen" survives.** Seen parts are kept per file slot. Loading an older save state keeps what was seen since (it's what the player knows); erasing a file or starting a new game on it clears it. Is that right?
 
 ## How it's found (measured in the harness, Nov 22, 2026)
 

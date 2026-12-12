@@ -95,9 +95,18 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 The title: the US splash ("FINAL FANTASY III, ©1994 Square") takes no input; the title proper, over the clouds after it, leaves for New Game / Continue on A only (`$06` bit 7).
 
-## Planned (not built)
+## Decided by the owner
 
-- **The battle's lists, drawn** (Magic, Item, Blitz, Rage, Dance, Slots, Tools, Lore...: each a FF6-2 fallback until then), touched as the commands are.
-- **The main menu, drawn** (to replace FF6-4): its pages laid out for touch.
-- **More touch in battle**: the Magic and Item lists, Row and Defend.
+1. **The game above, its menus below, touch to fight** (Nov 26, 2026): the DS's Chrono Trigger's arrangement, in Final Fantasy VI's own windows, font and art: pages of big buttons, one tap to attack with no confirming, the party's list on the game screen where the battle windows were. The lists are in RetroDS's own status-and-buttons look, not Chrono Trigger's list layout (Nov 27).
+2. **Drawn, not moved over** (Nov 26, 2026): the first version moved the game's battle windows onto the second screen. "That's the whole point of RetroDS, drawing our own screen with data and art from the game": a drawn page can be laid out for the screen and touched anywhere.
+3. **A tap writes the menu's cursor, then presses A** (Nov 27, 2026: FF6-3's write exception; the first version walked the cursor there with D-pad presses). The game still chooses through its own code, with its sounds and checks.
+4. **The pad is never remapped** (Nov 27, 2026): it drives the game's own cursor, so the pages are laid out the way that cursor moves.
+5. **Menus outside battle are the game's own picture, pad only** (Nov 27, 2026: FF6-4), after a drawn, touchable main menu was tried: "the ff6 menus are super complex and we're asking for bugs". Confirmed Dec 8, 2026; touch on the X menu is looked into in #62, not built.
+6. **No monsters' art on the target page** (Nov 27, 2026): "straying too far from intention". The second screen's pages stay menu-like (windows, names, buttons); the grid of names stays, and the pad not matching it there is accepted for now.
+7. **The disassembly is the judge, not a tester** (Dec 8, 2026): the owner doesn't know the game well enough to spot a wrong line by eye. So the party's list covers the game screen only while the game's own party window is recognised there (FF6-2), every formation and scripted monster is run (`docs/games/ff6-coverage.md`), and where RetroDS isn't sure the game's own picture shows.
+8. **Kept the game's own** (Dec 8, 2026): Slot's reels and the weapons in hand, nothing redrawn. A tap is A while the game waits on its words; any target's button confirms a target that can't be moved.
+9. **The owner's picks from mockups** (Dec 9, 2026): the Item and Throw lists end at their last item for the D-pad too; the SwdTech page shows the game's 1 to 8 over the bar; All is above Back on the target page; the Blitz page's D-pad stays the game's code entry; RetroAchievements' notices are on the game screen for this game.
+
+## Still open
+
 - **The target page and the pad**: a layout where the pad's moves (by the monsters' places) match what's shown, within the design (FF6-2).

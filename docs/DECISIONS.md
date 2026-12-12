@@ -1,0 +1,328 @@
+# Decisions
+
+The owner's decisions that cut across the project, each dated, with the
+reason in a line. Read the part your task touches before proposing
+something it already settles; a decision here is reopened only by the
+owner. A decision about one game is in that game's page (`docs/games/`),
+beside the rule it made; what gets built next is `docs/SCOPE.md` and the
+issues.
+
+When the owner decides something new that outlasts its issue, add it here
+(or to the game's page), dated, with the reason in their words where there
+are any.
+
+## What RetroDS is
+
+- **The core** (Dec 12, 2026): *"We love these games, and we build their
+  second screens from the games themselves."* The reason the project
+  exists: respect for the games, against a flood of cheap copies. New
+  ideas and games are judged by it: can the second screen be built from
+  the game itself?
+- **The real game, not a port** (Nov 29, 2026). RetroDS runs the
+  unmodified game in an emulator. A save from RetroDS goes back onto the
+  real cartridge or memory card, and that must stay true: nothing may
+  change a save file's bytes or format, and writes do only what the
+  game's own menus would. Why: original saves, your own dumps and
+  real-hardware fidelity are what ports can't offer.
+- **Games, not systems** (Nov 29, 2026). A game is picked for itself; a
+  new decompilation is a reason to build a second screen (it is RetroDS's
+  map of the game's memory), unless a good dual-screen port already
+  exists. Super Nintendo first, PlayStation kept. Dropped: the Nintendo
+  64 and the GameCube (`docs/SCOPE.md` 5). The original Xbox is a
+  separate project (Nov 27, 2026).
+- **RetroDS stays with its own games** (Dec 12, 2026). Considered and set
+  aside: an all-in-one launcher, a tab of other dual-screen ports, a DS
+  and 3DS tab starting other emulators, a news and downloads hub. Why:
+  the owner's time ("it would become a full-time job"), and RetroDS's
+  edge is the depth and testing of each game, which frontends don't do
+  and RetroDS already works with (Cocoon FE, ES-DE). Steer new ideas
+  toward depth; revisit only on real demand from players.
+- **Check for an existing second screen first** (Nov 29, 2026). Before a
+  game is started, look for a dual-screen mod or port of it. One that
+  players are happy with is a reason to leave the game to it, but doesn't
+  rule the game out by itself. **Silent Hill** was dropped for that (Nov
+  29) and is back on the list (Dec 8, 2026, #59): the existing port's
+  source isn't published, and RetroDS would do it in the open, with the
+  original disc.
+- **Not wanted:** Harvest Moon, either version (Dec 8, 2026). Chrono
+  Trigger (on dual screens already). The Wind Waker (shelved Nov 26,
+  2026: a native HD port already puts its second screen on these
+  handhelds). Super Mario Kart (DSP-1: bsnes needs the firmware or HLE).
+- **No romhack support** (Dec 8, 2026). A game is known by its clean
+  dump's CRC32, and its second screen is built and tested against that
+  dump. Patches the player chooses still apply; that isn't advertised,
+  and GBA DS's romhack tables and tools are gone.
+- **RetroAchievements: casual only** (Dec 3, 2026). Hardcore is out of
+  scope: the second screens write to games (SM-10, ALTTP-10), hold
+  buttons (SMW-11), and the app has rewind and states; hardcore would
+  need all of it locked. Rules that say "off in hardcore" are moot. Both
+  systems are in scope.
+- **RetroDS no longer follows GBA DS** (Dec 9, 2026; #45 closed as not
+  planned). The `upstream` remote is kept for reference only: no syncs,
+  no checks for its fixes.
+- **Never say there is no second emulator** (Dec 3, 2026). A hidden core
+  copy makes art (every logo, Yoshi's Island's panels), and a future
+  game may use one for its second screen. Safe to say, in the README, the
+  site and reels: the second screen is drawn after every frame, from the
+  game's own art, from the player's own copy; RetroDS ships no game art.
+- **The next release is v2.0** (Dec 12, 2026): Final Fantasy VI and the
+  redesign launch together (#54). (Dec 7's naming had the menu redesign
+  and Yoshi's Island as 1.2, not 2.0; that release is out.)
+
+## Second screens
+
+- **RetroDS draws its own second screens,** from the game's memory and
+  its own art (tiles, fonts, palettes, portraits from the ROM or disc), so
+  they can be laid out for the screen and touched anywhere (Nov 21, 2026,
+  for Super Metroid; Nov 26, 2026: "That's the whole point of RetroDS").
+  Moving the game's own picture over is a stopgap, or the choice where
+  redrawing asks for bugs (Symphony of the Night's menu, Final Fantasy
+  VI's menus outside battle). GBA DS's rules "no touch on the second
+  screen", "no rebuilding screens from memory" and "capture first" don't
+  bind RetroDS (Nov 22, 2026).
+- **Stay within the game's own design** (Nov 25, 2026). A Link to the
+  Past's grove panorama (the grove across both screens, a logo coming
+  down) was built, tried on the Duo and taken out: "It goes beyond the
+  design of the original game." And Final Fantasy VI's target page drawn
+  as the battlefield with the monsters' own sprites (Nov 27, 2026):
+  "straying too far from intention". Propose the version closest to
+  something the game itself does; flag anything that invents behaviour
+  before building it, and build its smallest form first.
+- **Moments across both screens, matched in real space, are welcome**
+  where they are the game's own animation: A Link to the Past's title
+  sword falling across the gap (Nov 22, 2026: "probably the coolest thing
+  we've ever done"), Super Mario World's item, Yoshi's Island's Toadies.
+  Worth looking for in each new game.
+- **Touch, not hotkeys,** for the second screen (Nov 21, 2026).
+- **Press the game's buttons rather than write** where the game can do it
+  itself; a write is a listed exception, for something the player chose,
+  through the one gate (`emu_apply`), all of a batch or none, logged (Nov
+  23, 2026).
+- **The capture machinery stays** (`mapcap.c`, the hidden copy, three
+  core copies; Nov 23, 2026), used by no game today: an option for a game
+  whose second screen isn't drawn. Custom asset mode (player-supplied map
+  pictures) was never built and is gone:
+  `git show 25d462c:docs/custom-assets.md`.
+- **Art and facts come from the decompilation and the ROM's data, not
+  from playing** (Dec 2, 2026: "you have access to the decompilation, why
+  are you trying to play the game"). The harness verifies; it doesn't
+  discover.
+- **Places no run has reached are the session's to reach** (Dec 9, 2026):
+  a state, a save, the harness's presses, or memory writes the
+  disassembly backs; then a suite case. The owner doesn't know every game
+  and shouldn't be the one to find its rare places; their checklist holds
+  only what a script can't judge (feel, taste, sound, long play). A lead
+  from an outside review is checked against the disassembly first.
+- **No bezel** (Nov 21, 2026): overlays default to Off. On OLED screens
+  the black round the picture is the frame. Don't add frames or chrome
+  round pictures; judge a layout by how the picture fills the black
+  screen.
+- **The game goes on the screen closer to 4:3** until the player sets it
+  (Nov 21, 2026).
+- **A second screen follows the screen it is on:** the owner swaps
+  screens, so a page sizes itself for either (Dec 2, 2026).
+- **One renderer patch, the owner's exception** (Dec 2, 2026):
+  `retrods_hide` in bsnes's patch, for Super Mario World's status bar when
+  the player hides it (SMW-21); hidden by default since Dec 3, 2026. The
+  game itself is untouched. No other renderer patches.
+- **Cheat codes as a game's settings, an exception** (Dec 6, 2026):
+  Yoshi's Island's crying and beeps switches (YI-18). Off unless the
+  player turns them on; never the game's file or its save.
+- **The PlayStation** (Nov 25, 2026): rewind and fast forward are off for
+  its games (L2 and R2 go to the game); the BIOS is the player's own, in
+  RetroDS's `bios/` folder, never shipped or committed; PlayStation games
+  sit in the same game list, with no tags; analog is off; a game without
+  a second screen of its own shows its logo. A state saved with another
+  file of the same disc (`.cue`, `.chd`, `.pbp`) just loads; there is no
+  "convert your states?" menu (Dec 9, 2026, #40).
+- **A Link to the Past's seen map belongs to each save file** (Nov 22,
+  2026), as do the player's markers. US ROMs first; other regions when
+  asked for.
+
+## The app's look and menus
+
+The menus as they are today are `docs/MENUS.md`; this is why.
+
+- **RetroDS's own screens are its own** (the game list, menus, settings),
+  and may look modern; the game's screens stay the game's. The owner's UI
+  pass (Nov 24, 2026): the game list's top screen with a small RetroDS
+  banner, the game's logo and the Continue picture large; the font
+  Barlow (Jost's italics were "too italicised"); Save state and Load
+  state big, each with Undo (a load keeps the game as it was, a save over
+  a slot keeps the old one); the accent red by default, the logo's red
+  exactly (`#E00D1D`), no pale tints of it; surfaces neutral for every
+  accent (OLED black in dark, white in light); GBA DS's quick bar off
+  ("looks really bad"): a tap, L3 or the hotkey opens the pause menu.
+- **Glass menus** (Dec 7, 2026: the bevelled keys looked dated). Buttons
+  are glass capsules, the selected one in the accent with a breathing
+  glow. Lists draw no key per row: text rows with faint lines, a key for
+  the selected one (the owner's pick of four mockups). The game list's
+  buttons are a dock at the bottom; SELECT is Help, START is Settings.
+  Panels are solid. In-game messages are plain centred text with a fade,
+  not pills.
+- **The pause menu's Game page in two layouts** (Dec 7, 2026): the owner
+  couldn't choose between the mockups, so both are a setting (Compact,
+  the default, and Gallery). Load and Save-over confirm, the button
+  naming the action as a question ("Load Slot 2?") in amber.
+- **Auto-load** (Dec 7, 2026): the quit save if Save on quit is on, else
+  the newest hand-saved slot.
+- **A setting follows the tab that is lit** (Dec 10, 2026, #66): with
+  This game chosen, a change is this game's. No control changes scope on
+  its own, and none shows a choice it then ignores.
+- **Settings' pages** (Dec 7, 2026; Dec 11 to 12, #93, #90): In-Game,
+  Look and Feel (App Appearance until #90), Dual Screens, Controls, Speed
+  and Sound, Integrations, System. Look and Feel in groups: Theme, Menus,
+  Library Art, Library Logos, Achievements. A change there shows on the
+  top screen as it is stepped (#105).
+- **Integrations** (Dec 10, 2026, #53; Dec 12, #90): what connects
+  RetroDS to other apps, a group each, in the order RetroAchievements,
+  SteamGridDB, Cocoon FE, ES-DE. Steps for another app say what to do
+  ("edit the game", a menu path), never which button to press: those
+  depend on the device and the player's mapping. A game started from a
+  frontend has only Close RetroDS on its pause menu, no Close game.
+- **The player's secrets** (Dec 12, 2026, #90): the RetroAchievements
+  token and the SteamGridDB key are kept encrypted (Android's Keystore; a
+  0600 file on the desktop), sent over https only, never in a log, a
+  header line or a command line; RetroDS moved them out of `retrods.cfg`
+  itself. No instruction tells a player to edit `retrods.cfg` or press
+  Ctrl+V: handheld players have no keyboard. Android's text boxes stay on
+  the top screen (`docs/DEVICE.md`).
+- **Text** (Dec 7, 2026): sentence case, Title Case for Settings' page
+  names, US spelling; the rules are in `CONTRIBUTING.md`'s Style. Casing
+  changes are batched: each costs a pass through nine languages.
+- **Update checks** on every game list open and every return to the app,
+  at most every ten minutes (Dec 7, 2026): a daily check missed a release
+  made the same afternoon.
+- **Two APKs a release** (Dec 6, 2026, #35): the updater takes the
+  `-update.apk`, so GitHub's download counts tell new installs from
+  updates (`docs/RELEASING.md`).
+- **Video clips** (Dec 3, 2026, #28): off by default; the last 15 s, 30 s
+  or minute; 30 fps (the default) or 60; with sound; both screens stacked
+  with the README pictures' band between them; clips and screenshots both
+  in `Pictures/RetroDS`, told to the media store (the owner turned down
+  `Movies/RetroDS` and a folder of RetroDS's own). Why: capturing play
+  without a capture card. Five-minute clips only if asked for (they need
+  a real ring buffer and a lower bitrate).
+- **SteamGridDB art** (Dec 6 to 7, 2026, #37): off by default; each
+  player enters their own key (the repository is public, so none ships);
+  the hero with the game's logo over it on the game list's top screen,
+  Fill or Banner (the owner liked both layouts, so both are settings),
+  the logo's place and size settings too; when it's on with a key, its
+  logo comes before every other; the grid falls back to the ROM's own
+  logo where SteamGridDB's scales poorly in a tile; a picker per game,
+  with a search. Static PNG and JPEG only; the list never waits on the
+  network. Cocoon FE's version is admired and closed: look, don't copy.
+  This is the game list, RetroDS's own screen, so it doesn't touch "stay
+  within the game's design".
+- **Submit a bug report** (Dec 8, 2026): the last row of the pause menu's
+  System page, and Settings > System on the game list for the app itself.
+  It came back because players had no way to report (it went with the
+  quick bar on Nov 24). Its note uses Android's own text box, so the
+  keyboard's voice typing works; no speech model of RetroDS's own. In a
+  local build HOME + SELECT also makes one, with no note, for the owner's
+  checklists.
+- **RetroAchievements' notices and page** (Dec 10 to 12, 2026, #84): the
+  owner wanted choice, not one look. Banner style (Corner card, the
+  default, Card, Pill), Banner position (six places; top right the
+  default), the Achievements page as a List (the default) or a Grid;
+  these are look, so they are in Look and Feel, and Integrations keeps
+  the sign-in. Subsets are shown, a chip per set. Unlock sounds (Dec 12):
+  common and rare (fewer than 1 in 10 players), Green by default, Blue or
+  Off.
+- **The game start animation** (Dec 10, 2026, #95): the reels' slanted
+  red wipe across both screens when a game starts and closes, two
+  variants picked at random, paced to the game's load by default.
+- **Menu haptics** (Dec 11, 2026, #109): a tick on every D-pad move, as
+  the best Android frontends do, using Android's own built-in tick, not
+  an effect of RetroDS's.
+- **The theme check's floors, relaxed** (Dec 10, 2026, #87): it fails
+  only what is hard to read, text under 3:1 and icons under 2:1, and a
+  selected item that can't be told from the rest; not WCAG's 4.5:1.
+  "We're splitting hairs: a simple emulator for a few hundred people."
+- **Help's General tab asks players to report issues on GitHub** (Dec 7,
+  2026).
+
+## How the work is done
+
+- **The owner decides what gets built** and tests on the device; nothing
+  counts as working until it has run on the Duo.
+- **A session tests and looks before the owner does** (Dec 8, 2026): "far
+  too many single changes > test on the Duo > that didn't work > fix >
+  test again". Most of what the Duo found could be reproduced on the PC.
+  The owner is asked for design picks (from mockups, before the build)
+  and for feel and taste, once, with a checklist. The checks are in
+  scripts and hooks, not only in instructions, because instructions drift
+  in long sessions (`docs/TESTING.md`).
+- **Design choices are picked from rendered pictures** before anything is
+  built (Dec 2, 2026, after Super Mario World's first pages "lost the
+  plot visually"): mockups from the real code, the options lettered.
+- **One build for a finished set** (Nov 22, 2026): no build, push or
+  install after each step ("That will take forever"). Local builds (Dec
+  3, 2026) are for iterating on small fixes; CI is for pull requests and
+  releases.
+- **Open work is GitHub issues, on the board** (Dec 8, 2026): one issue,
+  one full session, one branch `<slug>-issue-<N>` and its worktree. No
+  handoff files. A merge needs the owner's own words for it.
+- **Builds and tests use the whole PC** (Dec 10, 2026): in parallel by
+  default, serial only with a reason written beside it. A day was lost
+  merging two pull requests while the suite ran on one core and repeated
+  itself.
+- **The suite runs once a pull request** (#94), and the quick check is
+  enough before a Duo build (Dec 11, 2026, #106): the full run before
+  every Duo build, about 12 minutes when shared code changed, was mostly
+  thrown away.
+- **A question for the owner states its recommendation first** (Dec 8,
+  2026), so that "yes" means one thing; where the choice changes what's
+  on screen, as lettered mockups.
+- **An issue's "decision" is checked against the owner's own words**
+  before building (Dec 10, 2026, #66): one had inverted the bug, and two
+  builds went to the Duo for nothing. State the bug as the owner sees it
+  first.
+- **A checklist for the owner's sitting with the Duo stays outside the
+  repository** (Dec 9, 2026): it is rewritten each round, not
+  documentation. The coverage page and the rules stay in.
+- **Nothing posted on GitHub names another project's issues, pull
+  requests or people** without the owner's approval (Dec 9, 2026): GitHub
+  adds a "mentioned this" link on their side that can't be removed.
+- **No new process** (tools, boards, files, conventions) without the
+  owner asking (Dec 8, 2026): finish what's on the board first.
+- **Tooling fitted to the work** (Dec 8, 2026): a second screen needs a
+  memory map, not a matching decompilation, so RetroDS builds its own
+  small tools (the harness, the suite, `look`, replays) and doesn't wait
+  for decompilations to finish.
+
+## How RetroDS got here
+
+`CHANGELOG.md` has each release; this is the order of the work before and
+between them.
+
+- **Nov 21, 2026:** a fork of GBA DS v1.5.6 (`3b452dc`) as SNES DS. **M0**
+  (host only): the libretro `emu.c` with two instances, a harness that
+  copies Super Metroid's state to the second and opens its map, bench
+  numbers for bsnes and snes9x (`git show 25d462c:docs/M0-results.md`).
+  **M1:** SNES games on one screen, desktop and Android: GBA-only
+  features removed, the core swapped for bsnes, the core packed three
+  times, logos from a third copy.
+- **Nov 24, 2026:** **M2** (PR #3), Super Metroid's second screen (its
+  own map, the SAMUS page, touch; the game on the Duo's bottom screen),
+  and **M3** (PR #4), A Link to the Past (the overworld assembled from
+  what the player has seen, dungeon maps, the items), merged after the
+  owner tried them on the Duo; `game.c`'s two second screens split out
+  (PR #5). The rename to RetroDS, on the new main line `retrods`. The
+  owner's UI pass, and A Link to the Past's second round.
+- **Nov 25, 2026:** the PlayStation (PR #6): SwanStation, discs, and
+  Symphony of the Night. **v1.0.0**, the first public release; the
+  repository made public. M4 was to be Chrono Trigger: dropped, Final
+  Fantasy VI took its place.
+- **Nov 26 to 28, 2026:** v1.0.1 (the supported-games filter, lists past
+  256 games), v1.0.2.
+- **Dec 3 to 4, 2026:** **v1.1.0** (PR #30): Super Mario World, video
+  clips, RetroAchievements on both systems. v1.1.1: Symphony of the
+  Night's crash on a fresh start (#29).
+- **Dec 7, 2026:** **v1.2.0** (PR #41): Yoshi's Island, the glass menus
+  and the new pause menu, SteamGridDB art.
+- **Dec 8 to 12, 2026:** the toolchain (the suite, `look`, Duo runs,
+  replays), work by issues, Final Fantasy VI audited against its
+  disassembly and merged (PR #80), `.chd` and `.pbp` discs (#40),
+  Integrations, Look and Feel, RetroAchievements' own look, the game
+  start animation. Next: v2.0.

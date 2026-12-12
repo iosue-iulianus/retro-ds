@@ -43,6 +43,15 @@ Back on the map page (a swipe, Start, or △ at the menu's top, or the game clos
 
 **SOTN-8.** *Retired (Nov 25, 2026).* The menu's parts spread across the widened window (sideways, by whole steps of the dither, only what's drawn moving; built for the status page, Relics and Equip). Tried on the Duo and taken out by the owner: the sub-screens' blinking cursors kept them jumping and Relics looked wrong, so they went back to centred; then the status page's columns jumped between centred and spread at every move to a sub-screen and back (the game's windows animate over it, and it can only be spread while still; kept spread through the animation, it tore). The menu page is the game's own picture of its menu, widened (SOTN-7), as the game lays it out. A menu laid out by RetroDS would have to be drawn by it from the game's memory (as Super Metroid's and A Link to the Past's screens are), equipping still done by pressing the game's buttons (its own equip routine keeps the inventory and the special cases right, and recalculates the stats, `make_all`, which the game runs only at set moments: browsing and confirming in its equip menu, a hit, a level, a load).
 
+## Decided by the owner
+
+1. **The menu page is the game's own picture, widened only** (Nov 25, 2026: SOTN-7), after the spread was tried and retired (SOTN-8). Of a rebuilt menu (which would write to the game) or the game's own moved over, the game's own.
+2. **No touch on the menu page** (Nov 25, 2026): it is worked with the pad, as it always was, and has no Back button. If touch comes later it presses the game's own buttons (the game's own equip routine), never writes.
+3. **No setting for which screen the menu is on** (Nov 25, 2026).
+4. **Start is RetroDS's only in the castle** (Nov 28, 2026: SOTN-6).
+5. **Tested from a fresh boot too** (Dec 4, 2026, #29): the game crashed a few seconds into any fresh start from v1.0.0 to v1.1.0, unseen, because every test resumed from a state.
+6. Not checked yet: the inverted castle; the Spells and Familiars pages.
+
 ## How it's found (measured in the harness, Nov 25, 2026)
 
 | What | Where | Notes |
