@@ -433,7 +433,12 @@ void sgdb_picker_draw(int scr) {
 		ui_label(scr, g.tabs[t].x + g.tabs[t].w / 2, g.tabs[t].y + g.tabs[t].h / 2, tabCap, tabName[t], t == P.tab ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
 	}
 	for (int k = 0; k < 2; ++k) {
-		if (!shoulderTex[k][0] && !shoulderTex[k][1]) ui_load_brand(k ? BRAND_BTN_R1 : BRAND_BTN_L1, shoulderTex[k], &shoulderW, &shoulderH);
+		/* (the pause menu's art; in the light theme the key light grey, where a white one is lost on the white panel) */
+		int id = k ? BRAND_BTN_R1 : BRAND_BTN_L1;
+		if (!shoulderTex[k][0] && !shoulderTex[k][1]) {
+			if (ui_theme_light()) ui_load_brand_inked(id, ui_key_mid(KEY_PLAIN), (SDL_Color) { 16, 32, 96, 255 }, shoulderTex[k], &shoulderW, &shoulderH);
+			else ui_load_brand(id, shoulderTex[k], &shoulderW, &shoulderH);
+		}
 		if (shoulderTex[k][0] || shoulderTex[k][1]) ui_image(scr, shoulderTex[k], shoulderW, shoulderH, "stretch", &g.shoulder[k]);
 	}
 

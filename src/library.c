@@ -692,12 +692,17 @@ static void load_brand(void) {
 	if (lightFor != (int) ui_theme_light() || memcmp(&ink, &inkFor, sizeof(ink))) {
 		ui_free_image(brandTex[BRAND_BTN_A]);
 		ui_free_image(brandTex[BRAND_BTN_B]);
+		ui_free_image(brandTex[BRAND_BTN_L1]);
+		ui_free_image(brandTex[BRAND_BTN_R1]);
 		lightFor = ui_theme_light(), inkFor = ink;
 	}
 	SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
 	for (int i = 0; i < BRAND_COUNT; ++i) {
 		if (brandTex[i][0] || brandTex[i][1]) continue;
 		if (i == BRAND_BTN_A || i == BRAND_BTN_B) ui_load_brand_inked(i, disc, ink, brandTex[i], &brandW[i], &brandH[i]);
+		/* (L1 and R1, by the tabs and in the hint pill, #107: the pause menu's art; in the light
+		 * theme the key the same light grey, where a white one is lost on the white panel) */
+		else if ((i == BRAND_BTN_L1 || i == BRAND_BTN_R1) && ui_theme_light()) ui_load_brand_inked(i, disc, (SDL_Color) { 16, 32, 96, 255 }, brandTex[i], &brandW[i], &brandH[i]);
 		else ui_load_brand(i, brandTex[i], &brandW[i], &brandH[i]);
 	}
 }
