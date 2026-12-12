@@ -304,9 +304,10 @@ RUNS = [
     },
     {
         "name": "ra-notice-card", "game": "smw", "state": "harness-file1-overworld", "ra_offline": True,
+        "settings": {"ra_banner_style": "card", "ra_banner_position": "top_center"},
         "env": {"RETRODS_RA_NOTE_SET": "6583"},   # (the Bonus subset)
         "pages": [
-            ("ra-notice-card", "a notice, Card (the default) at the top center: an unlock"),
+            ("ra-notice-card", "a notice, Card at the top center: an unlock"),
             ("ra-notice-card-subset", "Card: a subset completed (Bonus)"),
         ],
         "script": ["300 RA_NOTE:unlock", "+20 SHOT:ra-notice-card", "+10 RA_NOTE:done", "+20 SHOT:ra-notice-card-subset"],
@@ -319,9 +320,8 @@ RUNS = [
     },
     {
         "name": "ra-notice-corner", "game": "smw", "state": "harness-file1-overworld", "ra_offline": True,
-        "settings": {"ra_banner_style": "corner", "ra_banner_position": "top_right"},
         "pages": [
-            ("ra-notice-corner", "a notice, Corner card, at the top right: an unlock, the set's progress"),
+            ("ra-notice-corner", "a notice, Corner card at the top right (the defaults): an unlock, the set's progress"),
             ("ra-notice-corner-note", "Corner card: a status note (the sign-in)"),
         ],
         "script": ["300 RA_NOTE:unlock", "+20 SHOT:ra-notice-corner", "+10 RA_NOTE:note", "+20 SHOT:ra-notice-corner-note"],

@@ -49,12 +49,16 @@
    "id": "ra-notice-card",
    "rules": [],
    "ra_offline": true,
-   "expect": "Banner style Card at Top center (the defaults): an unlock as a glass card at the top middle of the second screen (Super Mario World's page), in the theme's colours: Bomb Torizo's badge in a ring of the accent, 'Achievement unlocked' above the title, 'Defeat the Bomb Torizo' under it, '5 points' on a key of the accent.",
+   "expect": "Banner style Card at Top center: an unlock as a glass card at the top middle of the second screen (Super Mario World's page), in the theme's colours: Bomb Torizo's badge in a ring of the accent, 'Achievement unlocked' above the title, 'Defeat the Bomb Torizo' under it, '5 points' on a key of the accent.",
    "state": "harness-file1-overworld",
    "script": [
     "300 RA_NOTE:unlock",
     "+20 SHOT:card"
-   ]
+   ],
+   "settings": {
+    "ra_banner_style": "card",
+    "ra_banner_position": "top_center"
+   }
   },
   {
    "id": "ra-notice-pill",
@@ -75,11 +79,7 @@
    "id": "ra-notice-corner",
    "rules": [],
    "ra_offline": true,
-   "settings": {
-    "ra_banner_style": "corner",
-    "ra_banner_position": "top_right"
-   },
-   "expect": "Banner style Corner card at Top right: a card at the second screen's top right: the badge large, 'Achievement unlocked' and '5 points', the title and description, and along the bottom the set's progress, '11 of 69 · 69 of 651 points', with its bar.",
+   "expect": "Banner style Corner card at Top right (the defaults, the owner's, Dec 12, 2026): a card at the second screen's top right: the badge large, 'Achievement unlocked' and '5 points', the title and description, and along the bottom the set's progress, '11 of 69 · 69 of 651 points', with its bar.",
    "state": "harness-file1-overworld",
    "script": [
     "300 RA_NOTE:unlock",
@@ -94,14 +94,18 @@
     "RETRODS_RA_NOTE_ID": "193524",
     "RETRODS_RA_NOTE_SET": "6583"
    },
-   "expect": "Subsets: an unlock from Super Metroid's Bonus subset is named ('Achievement unlocked · Bonus', BotWin!); the Bonus subset completed has its own notice: 'Set completed', 'Bonus', its bar full ('65 of 65').",
+   "expect": "Subsets: an unlock from Super Metroid's Bonus subset is named ('Achievement unlocked · Bonus', BotWin!); the Bonus subset completed has its own notice: 'Set completed', 'Bonus', its bar full ('65 of 65'). (Card at Top center, as its pictures were approved.)",
    "state": "harness-file1-overworld",
    "script": [
     "300 RA_NOTE:unlock",
     "+20 SHOT:unlock",
     "+10 RA_NOTE:done",
     "+20 SHOT:done"
-   ]
+   ],
+   "settings": {
+    "ra_banner_style": "card",
+    "ra_banner_position": "top_center"
+   }
   },
   {
    "id": "ra-page-list",
@@ -348,7 +352,7 @@
   {
    "id": "ra-settings",
    "rules": [],
-   "expect": "Settings > Integrations > RetroAchievements has Sign in and 'Banner style: Look and Feel'; choosing that row opens Look and Feel at its Achievements group, Banner style selected (Card), with Banner position (Top center) and Achievements page (List).",
+   "expect": "Settings > Integrations > RetroAchievements has Sign in and 'Banner style: Look and Feel'; choosing that row opens Look and Feel at its Achievements group, Banner style selected (Corner card, the default), with Banner position (Top right) and Achievements page (List).",
    "state": "list",
    "script": [
     "60 START",

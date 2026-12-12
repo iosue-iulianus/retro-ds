@@ -22,8 +22,8 @@ void config_defaults(Config* c) {
 	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
 	strcpy(c->accent, "red");
 	strcpy(c->startAnim, "paced");
-	strcpy(c->raBannerStyle, "card");
-	strcpy(c->raBannerPos, "top_center");
+	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
+	strcpy(c->raBannerPos, "top_right");
 	strcpy(c->raPage, "list");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);

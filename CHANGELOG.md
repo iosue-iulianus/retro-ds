@@ -10,9 +10,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   pause menu's Achievements follow your Light/dark mode and Color, with no
   colours of their own.
   - **Notices** three ways, Settings > Look and Feel > Achievements:
-    **Banner style** Card (the default), Pill (one line) or Corner card
-    (larger, with the set's progress), and **Banner position**, top or
-    bottom, left, center (the default, top center) or right.
+    **Banner style** Corner card (the default: larger, with the set's
+    progress), Card or Pill (one line), and **Banner position**, top or
+    bottom, left, center or right (the default, top right).
   - **The achievements page** as a **List** (the default; with two screens
     the selected one large on the second, with the set's latest unlocks)
     or a **Grid** of badges (**Achievements page**, same group). All,

@@ -117,13 +117,14 @@ opens at Settings > Integrations, RetroAchievements' row.
 a set completed, a status note such as the sign-in's) are drawn on the
 second screen (Final Fantasy VI's on the game screen, FF6-6), for about
 five seconds, their clock stopped under the pause menu. **Banner style**:
-**Card** (the default: the badge in a ring of the accent, the kind above
-the title, the description, the points on a key of the accent; the set's
-progress for a recognized game), **Pill** (one line: the badge, the
-title, the points or Completed on a small key of the accent) or **Corner
-card** (the badge large, the title and the description on up to two lines
-each, the set's progress along the bottom). **Banner position**: top or
-bottom, left, center (the default, top center) or right; a notice slides
+**Corner card** (the default: the badge large, the title and the
+description on up to two lines each, the set's progress along the
+bottom), **Card** (the badge in a ring of the accent, the kind above the
+title, the description, the points on a key of the accent; the set's
+progress for a recognized game) or **Pill** (one line: the badge, the
+title, the points or Completed on a small key of the accent). **Banner
+position**: top or bottom, left, center or right (the default, top right;
+the owner's defaults, Dec 12, 2026); a notice slides
 in from above or below, a Corner card at the left or right from its side.
 An unlock from a subset says which ("Achievement unlocked · Bonus"); a
 subset completed has its own "Set completed" with its name, the game's own

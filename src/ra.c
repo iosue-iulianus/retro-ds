@@ -745,7 +745,7 @@ static float ease_in(const Popup* p, Uint32 life) {
 
 /* Banner position: its column (0 left, 1 center, 2 right) and whether at the bottom */
 static void banner_pos(int* col, bool* bottom) {
-	const char* v = cfg ? cfg->raBannerPos : "top_center";
+	const char* v = cfg ? cfg->raBannerPos : "top_right";
 	*bottom = !strncmp(v, "bottom", 6);
 	*col = strstr(v, "left") ? 0 : strstr(v, "right") ? 2 : 1;
 }
@@ -968,7 +968,7 @@ void ra_draw(int s) {
 		p->texTried = true;
 		ui_load_image(p->badge, p->tex, &p->texW, &p->texH, false); /* (pixel art: sharp when large) */
 	}
-	const char* st = cfg ? cfg->raBannerStyle : "card";
+	const char* st = cfg ? cfg->raBannerStyle : "corner";
 	if (!strcmp(st, "pill")) style_pill(s, p, life);
 	else if (!strcmp(st, "corner")) style_corner(s, p, life);
 	else style_card(s, p, life);
