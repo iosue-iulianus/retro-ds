@@ -18,6 +18,7 @@
 #include "folderpick.h"
 #include "mapper.h"
 #include "ra.h"
+#include "sound.h"
 #include "update.h"
 #include "clocks.h"
 #include "game.h"
@@ -37,10 +38,24 @@
 /* a frame of the game list shown: first a test script's SHOT:file.png, both
  * screens as drawn (in a game the play loop takes it; scripts/duo-run.sh's
  * pictures of the list and Settings on the Duo) */
+static void list_frames(bool shown);
+static void list_mark(int part);
+/* the game list's pace: a frame every 60th of a second, however long the
+ * frame took (it slept a fixed 15 ms, so a frame's work made it longer, #98) */
+static void list_wait(void) {
+	static Uint64 next;
+	Uint64 now = SDL_GetPerformanceCounter(), hz = SDL_GetPerformanceFrequency(), period = hz / 60;
+	if (!next || now > next + period) next = now; /* (a long frame, or the first: from now) */
+	next += period;
+	if (next > now) SDL_Delay((Uint32) ((next - now) * 1000 / hz));
+}
 static void list_present(void) {
 	const char* sp = ui_script_shot_png();
 	if (sp) fprintf(stderr, "script: shot %s %s (the game list)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
+	list_frames(false);
 	ui_present();
+	list_frames(true);
+	list_mark(3);
 }
 #include <sys/stat.h>
 #include <time.h>
@@ -741,31 +756,75 @@ static void free_thumbs(void) {
 	free_round();
 }
 
+/* the shown game's date under its picture ("Continue: ..."), worked out with
+ * its picture: game_paths makes folders and looks for older files, slow on
+ * Android's shared storage, too slow for every frame (#98: 5 ms a frame) */
+static char thumbWhen[120];
+static bool continue_label(const char* autoState, const char* thumb, char* out, size_t size);
+
+/* each game's two paths the list needs, worked out once while the list is
+ * open (game_paths is slow on Android, #98): forgotten with the list's
+ * games (thumbs_forget) */
+typedef struct {
+	char thumb[1024], autoState[1024];
+	bool have;
+} ThumbPaths;
+static ThumbPaths* thumbPaths;
+static int nThumbPaths;
+static bool thumbsArt; /* load_thumbs left the ROM's logo out: SteamGridDB's shows */
+
+static void thumbs_forget(void) {
+	thumbFor = -2;
+	free(thumbPaths), thumbPaths = NULL, nThumbPaths = 0;
+}
+
+static const ThumbPaths* thumb_paths(Config* cfg, int idx) {
+	if (nThumbPaths != nGames) {
+		free(thumbPaths);
+		thumbPaths = calloc((size_t) nGames, sizeof(ThumbPaths));
+		nThumbPaths = thumbPaths ? nGames : 0;
+	}
+	static ThumbPaths one;
+	ThumbPaths* t = idx < nThumbPaths ? &thumbPaths[idx] : &one;
+	if (!t->have || t == &one) {
+		GamePaths gp;
+		game_paths(cfg, games[idx].path, &gp);
+		snprintf(t->thumb, sizeof(t->thumb), "%s", gp.thumb);
+		snprintf(t->autoState, sizeof(t->autoState), "%s", gp.autoState);
+		t->have = true;
+	}
+	return t;
+}
+
 static void load_thumbs(Config* cfg, int idx) {
 	if (idx == thumbFor) return;
 	thumbFor = idx;
 	free_thumbs();
+	thumbWhen[0] = 0;
 	if (idx < 0 || idx >= nGames) return;
-	GamePaths gp;
-	game_paths(cfg, games[idx].path, &gp);
-	if (ui_load_logo(cfg, games[idx].path, games[idx].code, logoTex, &logoW, &logoH, &logoPixel)) {
+	const ThumbPaths* gp = thumb_paths(cfg, idx);
+	/* (SteamGridDB's logo shown instead: the ROM's isn't decoded) */
+	char sgLogo[1100];
+	thumbsArt = sgdb_active(cfg) && sgdb_logo_file(games[idx].code, sgLogo, sizeof(sgLogo));
+	if (!thumbsArt && ui_load_logo(cfg, games[idx].path, games[idx].code, logoTex, &logoW, &logoH, &logoPixel)) {
 		/* drawn at a fixed height rather than a whole-number scale, so filter it */
 		for (int v = 0; v < 2; ++v) {
 			if (logoTex[v]) SDL_SetTextureScaleMode(logoTex[v], SDL_ScaleModeLinear);
 		}
 	}
-	SDL_Surface* s = SDL_LoadBMP(gp.thumb);
+	SDL_Surface* s = SDL_LoadBMP(gp->thumb);
 	if (s) {
 		thumbSurf = SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0);
 		SDL_FreeSurface(s);
+		if (!continue_label(gp->autoState, gp->thumb, thumbWhen, sizeof(thumbWhen))) thumbWhen[0] = 0;
 	}
 }
 
 /* "Continue: Nov 24, 7:14 PM" (or the year, when it isn't this year's):
  * when the picture of where the game carries on from was taken */
-static bool continue_label(const GamePaths* gp, char* out, size_t size) {
+static bool continue_label(const char* autoState, const char* thumb, char* out, size_t size) {
 	struct stat st;
-	if (stat(gp->autoState, &st) != 0 && stat(gp->thumb, &st) != 0) return false;
+	if (stat(autoState, &st) != 0 && stat(thumb, &st) != 0) return false;
 	struct tm t, now;
 	time_t n = time(NULL);
 	localtime_r(&st.st_mtime, &t);
@@ -832,14 +891,12 @@ static void draw_round_thumb_alpha(int scr, SDL_Rect a, int rad, int f, SDL_Colo
 		if (!ui_load_surface(s, thumbRound, &roundW, &roundH, false)) return;
 		roundR = rad;
 	}
+	frame.a = (Uint8) (frame.a * alpha / 255);
 	if (f > 0) ui_fill_round(scr, (SDL_Rect) { a.x - f, a.y - f, a.w + f * 2, a.h + f * 2 }, frame, rad + f);
 	ui_fill_round(scr, a, (SDL_Color) { 0, 0, 0, alpha }, rad);
 	ui_image_alpha(scr, thumbRound, roundW, roundH, "stretch", &a, alpha);
 }
 
-static void draw_round_thumb(int scr, SDL_Rect a, int rad, int f, SDL_Color frame) {
-	draw_round_thumb_alpha(scr, a, rad, f, frame, 255);
-}
 
 /* ---- SteamGridDB's art on the top screen (issue #37): the game's hero,
  * its logo over it, the picture of where it carries on from in a corner */
@@ -866,13 +923,273 @@ static void art_free(ArtPic* p) {
 	memset(p, 0, sizeof(*p));
 }
 
-static ArtPic heroOld, logoOld, thumbOld;
+/* ---- the change from one game's art to the next's (#98): the hero
+ * cross-fades (the old going while the new comes in, at once), the logo
+ * with a reverse zoom (the new from a little larger down to its size, the
+ * old shrinking a little as it goes), the picture of where the game
+ * carries on from and its date with the hero; eased as the game start
+ * animation is (wipe_ease), so RetroDS's motion is all alike. What fades
+ * out goes back to the cache below, and the games either side of the
+ * selection (more ahead, the way it's moving) are decoded into it ahead,
+ * so a change needn't wait. Moving through the list faster than a change
+ * (the D-pad held), the art stays and changes once the selection rests:
+ * the games passed aren't faded in. */
+#define ART_HERO_MS 340
+#define ART_LOGO_MS 280
+#define ART_WAIT_MS 250 /* (the old stays this long at most for a new one still being decoded) */
+#define ART_SKIP_MS 160 /* moves closer together than this, or the D-pad's repeats: passing through ... */
+#define ART_REST_MS 120 /* ... and the art changes once the selection has rested this long */
+#define ART_HELD_MS 450 /* (or this long, the D-pad still held: at the list's end) */
+static bool listRepeat; /* the selection's last move was the held D-pad's repeat */
+static bool listHeld;   /* the D-pad is held */
+#define ART_OUTS 2      /* the old ones still going (a new change during one) */
+static bool art_ready(const ArtPic* p);
+
+typedef struct {
+	ArtPic pic;        /* (its textures; a ROM logo's or the picture's have no path) */
+	float from;        /* its opacity when it began going */
+	Uint32 at;         /* when (0: waiting for the new one) */
+	SDL_Rect rect;     /* where it was drawn */
+	bool banner;       /* (a hero: as Banner) */
+	char caption[120]; /* (the picture: its date, at cap) */
+	SDL_Point cap;
+	int capH, textH;
+	bool noState; /* (no picture: "No save state yet", textH high, in rect's middle) */
+	SDL_Color capC, textC;
+} ArtOut;
+typedef struct {
+	Uint32 ms;
+	bool started; /* the shown one's coming in, since at */
+	Uint32 at;
+	ArtOut out[ART_OUTS]; /* the old ones, the oldest first */
+	int nOut;
+} ArtFade;
+static ArtFade heroF = { ART_HERO_MS }, logoF = { ART_LOGO_MS }, thumbF = { ART_HERO_MS };
+static Uint32 artSwitchAt;
+
+static float fade_k(Uint32 at, Uint32 ms, Uint32 now) {
+	return at ? SDL_clamp((float) (now - at) / ms, 0.f, 1.f) : 0.f;
+}
+/* the shown one's opacity (and how far its coming in is) */
+static float fade_in_a(const ArtFade* f, Uint32 now) {
+	return f->started ? wipe_ease(fade_k(f->at, f->ms, now)) : 0.f;
+}
+/* an old one's opacity: plainly across the new (dissolve false: logos and
+ * words, elsewhere or crossing), or staying longer under a new picture in
+ * the same place (dissolve: the hero, the save picture), so the two don't
+ * dip to the background between them */
+static float fade_out_a(const ArtFade* f, const ArtOut* o, Uint32 now, bool dissolve) {
+	if (!o->at) return o->from;
+	float e = wipe_ease(fade_k(o->at, f->ms, now));
+	return o->from * (dissolve ? 1 - e * e * e : 1 - e);
+}
+
+/* the words with a picture (its date, "No save state yet"): the old ones
+ * go in the first half of the change, the new come in the second, so the
+ * two never cross over each other */
+static float words_out_a(const ArtFade* f, const ArtOut* o, Uint32 now) {
+	return o->at ? o->from * (1 - wipe_ease(fade_k(o->at, f->ms, now) * 2)) : o->from;
+}
+static float words_in_a(const ArtFade* f, Uint32 now) {
+	return f->started ? wipe_ease(fade_k(f->at, f->ms, now) * 2 - 1) : 0.f;
+}
+
+/* the decoded pictures kept: the old ones gone, the neighbours' ahead */
+#define ART_CACHE 10
+static struct {
+	ArtPic pic;
+	bool shadow;
+	Uint32 used;
+} artCache[ART_CACHE];
+
+static void cache_free(void) {
+	for (int i = 0; i < ART_CACHE; ++i) art_free(&artCache[i].pic);
+}
+/* a slot for another: a free one, else the least lately used */
+static int cache_slot(void) {
+	int v = 0;
+	for (int i = 0; i < ART_CACHE; ++i) {
+		if (!artCache[i].pic.path[0]) return i;
+		if (artCache[i].used < artCache[v].used) v = i;
+	}
+	art_free(&artCache[v].pic);
+	return v;
+}
+/* p (taken over) kept, if it's SteamGridDB's (decoded or still being):
+ * else freed */
+static void cache_give(ArtPic* p, bool shadow) {
+	if (p->path[0] && (art_ready(p) || p->loading)) {
+		for (int i = 0; i < ART_CACHE; ++i) /* (an older copy of it goes) */
+			if (!strcmp(artCache[i].pic.path, p->path)) art_free(&artCache[i].pic);
+		int i = cache_slot();
+		artCache[i].pic = *p, artCache[i].shadow = shadow, artCache[i].used = ui_clock_ms();
+	} else {
+		art_free(p);
+	}
+	memset(p, 0, sizeof(*p));
+}
+/* the picture at path out of the cache into p, if it's there (decoded or being) */
+static bool cache_take(ArtPic* p, const char* path, long long mtime) {
+	for (int i = 0; i < ART_CACHE; ++i) {
+		if (strcmp(artCache[i].pic.path, path) || artCache[i].pic.mtime != mtime) continue;
+		*p = artCache[i].pic;
+		memset(&artCache[i], 0, sizeof(artCache[i]));
+		return true;
+	}
+	return false;
+}
+static bool art_held(const ArtPic* p, const char* path) {
+	return p->path[0] && !strcmp(p->path, path);
+}
+/* the picture at path decoded ahead into the cache, unless it's there or shown */
+static void cache_want(const char* path, bool shadow) {
+	struct stat st;
+	if (stat(path, &st) != 0) return;
+	if (art_held(&heroPic, path) || art_held(&sgLogoPic, path)) return;
+	for (int i = 0; i < ART_CACHE; ++i)
+		if (!strcmp(artCache[i].pic.path, path) && artCache[i].pic.mtime == (long long) st.st_mtime) {
+			artCache[i].used = ui_clock_ms();
+			return;
+		}
+	int i = cache_slot();
+	ArtPic* p = &artCache[i].pic;
+	snprintf(p->path, sizeof(p->path), "%s", path);
+	p->mtime = (long long) st.st_mtime;
+	p->loading = true;
+	artCache[i].shadow = shadow, artCache[i].used = ui_clock_ms();
+	sgdb_load(path, 0, 0);
+}
+static void art_poll(ArtPic* p, bool shadow);
+/* the cache's pictures decoded meanwhile made textures: one a frame (a
+ * hero's upload, a logo's shadow), so no frame takes them all */
+static void cache_poll(void) {
+	for (int i = 0; i < ART_CACHE; ++i) {
+		if (!artCache[i].pic.loading) continue;
+		art_poll(&artCache[i].pic, artCache[i].shadow);
+		if (art_ready(&artCache[i].pic)) return;
+	}
+}
+
+/* The game list's frames while it moves (#98), in the log every 5 seconds
+ * the selection moved in: how many, the time between them (the mean and
+ * the worst), how many came late (over 1.5 times the mean), the most work
+ * one took before it was shown (input and drawing), and the memory the art
+ * takes (the pictures decoded, as textures on each screen's renderer) and
+ * the app's. */
+static unsigned listMoves; /* the selection's moves (draw_preview_screen) */
+/* where a frame's time goes (the game list by itself): input and the rest
+ * of the loop, the list drawn, the top screen drawn, presenting both, the
+ * wait before the next */
+enum { LP_INPUT, LP_LIST, LP_TOP, LP_PRESENT, LP_WAIT, LP_N };
+static double partSum[LP_N], partMax[LP_N];
+static unsigned partN;
+static Uint64 partAt;
+static void list_mark(int part) {
+	Uint64 now = SDL_GetPerformanceCounter();
+	if (partAt) {
+		double ms = (double) (now - partAt) * 1000.0 / SDL_GetPerformanceFrequency();
+		partSum[part] += ms, partMax[part] = SDL_max(partMax[part], ms);
+		if (part == LP_INPUT) ++partN;
+	}
+	partAt = now;
+}
+static long long art_bytes(const ArtPic* p) {
+	return art_ready(p) ? (long long) p->w * p->h * 4 * nViews : 0;
+}
+static void list_frames(bool shown) {
+	static Uint64 lastShown, lastReturn, windowAt;
+	static unsigned movesAt, n, late;
+	static double sum, worst, worstWork, gaps[1024];
+	Uint64 now = SDL_GetPerformanceCounter(), hz = SDL_GetPerformanceFrequency();
+	if (shown) {
+		lastReturn = now;
+		return;
+	}
+	if (!windowAt) windowAt = now;
+	if (lastReturn) worstWork = SDL_max(worstWork, (double) (now - lastReturn) * 1000.0 / hz);
+	if (lastShown) {
+		double gap = (double) (now - lastShown) * 1000.0 / hz;
+		if (n < 1024) gaps[n] = gap;
+		++n, sum += gap, worst = SDL_max(worst, gap);
+	}
+	lastShown = now;
+	if ((double) (now - windowAt) / hz < 5.0) return;
+	if (listMoves != movesAt && n) {
+		double mean = sum / n;
+		late = 0;
+		for (unsigned i = 0; i < SDL_min(n, 1024u); ++i) late += gaps[i] > mean * 1.5;
+		long long art = 0;
+		int pics = 0;
+		for (int i = 0; i < ART_CACHE; ++i) art += art_bytes(&artCache[i].pic), pics += art_ready(&artCache[i].pic);
+		art += art_bytes(&heroPic) + art_bytes(&sgLogoPic);
+		long rss = 0;
+		FILE* f = fopen("/proc/self/statm", "r");
+		if (f) {
+			long size;
+			if (fscanf(f, "%ld %ld", &size, &rss) != 2) rss = 0;
+			fclose(f);
+		}
+		fprintf(stderr, "list: %u frames in 5 s, %u moves: between them %.1f ms, worst %.1f ms, %u late (over %.1f ms); most work %.1f ms; art %d pictures kept, %.1f MB; rss %.0f MB\n", n,
+		        listMoves - movesAt, mean, worst, late, mean * 1.5, worstWork, pics, art / 1048576.0, rss * (double) sysconf(_SC_PAGESIZE) / 1048576.0);
+		static const char* const names[LP_N] = { "input", "list", "top", "present", "wait" };
+		char parts[300] = "";
+		size_t k = 0;
+		for (int i = 0; i < LP_N && partN; ++i)
+			k += (size_t) snprintf(parts + k, sizeof(parts) - k, "%s%s %.1f/%.1f", i ? ", " : "", names[i], partSum[i] / partN, partMax[i]);
+		if (partN) fprintf(stderr, "list: a frame's parts, mean/worst ms: %s\n", parts);
+	}
+	memset(partSum, 0, sizeof(partSum)), memset(partMax, 0, sizeof(partMax)), partN = 0;
+	movesAt = listMoves, windowAt = now, n = 0, sum = worst = worstWork = 0;
+}
+
+static void fade_out_free(ArtFade* f, int i, bool shadow) {
+	cache_give(&f->out[i].pic, shadow);
+	memmove(&f->out[i], &f->out[i + 1], sizeof(ArtOut) * (size_t) (f->nOut - i - 1));
+	--f->nOut;
+}
+/* a new old one (the faintest goes when there are too many), opacity a now */
+static ArtOut* fade_push(ArtFade* f, float a, bool shadow) {
+	if (f->nOut == ART_OUTS) fade_out_free(f, 0, shadow);
+	ArtOut* o = &f->out[f->nOut++];
+	memset(o, 0, sizeof(*o));
+	o->from = a;
+	return o;
+}
+/* the old ones gone by now let go of */
+static void fade_prune(ArtFade* f, Uint32 now, bool shadow) {
+	for (int i = 0; i < f->nOut;) {
+		if (f->out[i].at && now - f->out[i].at >= f->ms) fade_out_free(f, i, shadow);
+		else ++i;
+	}
+}
+/* The new one comes in when it's ready, the old ones going with it; with
+ * none coming (or after ART_WAIT_MS of waiting) they go by themselves.
+ * Returns whether the change has begun. */
+static bool fade_begin(ArtFade* f, bool ready, bool coming, Uint32 now) {
+	if (ready && !f->started) f->started = true, f->at = now;
+	bool go = f->started || !coming || now - artSwitchAt >= ART_WAIT_MS;
+	for (int i = 0; go && i < f->nOut; ++i)
+		if (!f->out[i].at) f->out[i].at = now;
+	return go;
+}
+static void fades_free(void) {
+	ArtFade* fs[3] = { &heroF, &logoF, &thumbF };
+	for (int k = 0; k < 3; ++k) {
+		while (fs[k]->nOut) fade_out_free(fs[k], 0, false);
+		fs[k]->started = false;
+	}
+}
+/* r scaled by k about its middle */
+static SDL_Rect scale_rect(SDL_Rect r, float k) {
+	int w = (int) lroundf(r.w * k), h = (int) lroundf(r.h * k);
+	return (SDL_Rect) { r.x + (r.w - w) / 2, r.y + (r.h - h) / 2, w, h };
+}
+
 static void free_glass(void);
 static void free_art(void) {
 	free_glass();
-	art_free(&heroOld);
-	art_free(&logoOld);
-	art_free(&thumbOld);
+	fades_free();
+	cache_free();
 	art_free(&heroPic);
 	art_free(&sgLogoPic);
 	art_free(&brandShade);
@@ -937,22 +1254,40 @@ static void art_set(ArtPic* p, SDL_Surface* s, bool shadow) {
 	ui_load_surface(s, p->tex, &p->w, &p->h, true);
 }
 
-/* the picture at path (exists: the file is there), asked of the loader when
- * it's new or changed, its textures made when it's decoded */
-static void art_pic(ArtPic* p, const char* path, bool exists, int maxW, int maxH) {
+static SDL_Rect logoShownRect; /* where the shown logo was drawn (an old one stays there) */
+static bool heroShownBanner;    /* the shown hero drawn as Banner */
+
+/* the shown picture p let go of: going (an old one, where it was) if it's
+ * shown, else back to the cache */
+static void art_drop(ArtPic* p, ArtFade* f, bool shadow) {
+	float a = fade_in_a(f, ui_clock_ms());
+	if (art_ready(p) && a > 0.01f) {
+		ArtOut* o = fade_push(f, a, shadow);
+		o->pic = *p, o->rect = logoShownRect, o->banner = heroShownBanner;
+		memset(p, 0, sizeof(*p));
+	} else {
+		cache_give(p, shadow);
+	}
+	f->started = false;
+}
+
+/* the picture at path (exists: the file is there), out of the cache or
+ * asked of the loader when it's new or changed, its textures made when
+ * it's decoded; what was there goes (art_drop) */
+static void art_pic(ArtPic* p, ArtFade* f, bool shadow, const char* path, bool exists) {
 	struct stat st;
 	long long mt = exists && stat(path, &st) == 0 ? (long long) st.st_mtime : 0;
 	if (!exists) {
-		if (p->path[0]) art_free(p);
+		if (p->path[0]) art_drop(p, f, shadow);
 		return;
 	}
 	if (!strcmp(p->path, path) && mt == p->mtime) return;
-	art_free(p);
+	if (p->path[0]) art_drop(p, f, shadow);
+	if (cache_take(p, path, mt)) return;
 	snprintf(p->path, sizeof(p->path), "%s", path);
 	p->mtime = mt;
 	p->loading = true;
-	p->maxW = maxW, p->maxH = maxH;
-	sgdb_load(path, maxW, maxH);
+	sgdb_load(path, 0, 0);
 }
 
 static void art_poll(ArtPic* p, bool shadow) {
@@ -986,12 +1321,31 @@ static void art_update(int sel) {
 		art_query(sel, q, sizeof(q));
 		sgdb_want(games[sel].code, q);
 		bool h = sgdb_hero_file(games[sel].code, path, sizeof(path));
-		art_pic(&heroPic, path, h, 0, 0);
+		art_pic(&heroPic, &heroF, false, path, h);
 		bool l = sgdb_logo_file(games[sel].code, path, sizeof(path));
-		art_pic(&sgLogoPic, path, l, 0, 0);
+		art_pic(&sgLogoPic, &logoF, true, path, l);
 	}
 	art_poll(&heroPic, false);
 	art_poll(&sgLogoPic, true);
+	cache_poll();
+}
+
+/* the art of the games near sel decoded ahead: the way the list moved
+ * (step: the last move) first, then either side */
+static void art_ahead(int sel, int step) {
+	int d = step ? step : 1;
+	int want[7] = { sel + d, sel + d * 2, sel - d, sel + 1, sel - 1, sel + 2, sel - 2 };
+	int done[4], n = 0;
+	for (int i = 0; i < 7 && n < 4; ++i) {
+		int k = want[i];
+		bool dup = k == sel || k < 0 || k >= nGames;
+		for (int j = 0; j < n && !dup; ++j) dup = done[j] == k;
+		if (dup) continue;
+		done[n++] = k;
+		char path[1100];
+		if (sgdb_hero_file(games[k].code, path, sizeof(path))) cache_want(path, false);
+		if (sgdb_logo_file(games[k].code, path, sizeof(path))) cache_want(path, true);
+	}
 }
 
 /* a ramp from clear at the top to colour c (alpha to top) at the bottom */
@@ -1023,23 +1377,17 @@ static void draw_shaded(int scr, const ArtPic* p, SDL_Rect a, int drop, Uint8 al
 	ui_image_alpha(scr, p->tex, p->w, p->h, "stretch", &a, alpha);
 }
 
-/* ---- the change from one game's art to the next's: what was shown stays
- * until the new is ready (a moment at most), then the new fades in over
- * it (the hero, the picture) or across it (the logo, elsewhere on the
- * screen); with nothing new to show, the old fades out */
-#define ART_FADE_MS 220
-#define ART_WAIT_MS 400 /* (how long the old stays for a new one still being decoded) */
-static float heroA, logoA, thumbA, heroOldA, logoOldA, thumbOldA;
-static char captionOld[120];
-/* where the shown logo and hero were drawn, kept for the old ones' fade:
- * the next game's own look (its logo's place and size, Fill or Banner)
- * isn't the old one's */
-static SDL_Rect logoShownRect, logoOldRect;
-static bool heroShownBanner, heroOldBanner;
-static float noStateOldA; /* (the old game had no save state: its "No save state yet") */
-static bool artShown;      /* the art screen was drawn last */
-static int artShownSel = -1;
-static Uint32 artSwitchAt, artLastTick;
+/* what the shown picture of where the game carries on from was drawn as
+ * (an old one stays there: art_stash) */
+static SDL_Rect thumbShownRect;
+static char captionShown[120];
+static SDL_Point capShownAt;
+static int capShownH, noStateShownH;
+static bool noStateShown;
+static SDL_Color capShownC, noStateShownC;
+static int artShownSel = -1; /* the game whose art the top screen shows */
+static int shownSel = -1;     /* the game it's to show (the selection, once it rests) */
+static const char* previewNote; /* the note pill's line, over the game's own (Look and Feel, #105) */
 
 static Uint8 alpha_of(float a) {
 	return (Uint8) SDL_clamp((int) (a * 255.f + 0.5f), 0, 255);
@@ -1050,52 +1398,78 @@ static bool rom_logo_shown(void) {
 	return !art_ready(&sgLogoPic) && !sgLogoPic.loading && !sgLogoPic.path[0] && (logoTex[0] || logoTex[1]);
 }
 
-/* the selection moved: what's shown becomes the old layer (before
- * load_thumbs frees the logo and the picture) */
+/* another game shown: what's shown begins to go (before load_thumbs frees
+ * the logo and the picture) */
 static void art_stash(void) {
-	if (art_ready(&heroPic) && heroA > 0.01f) {
-		art_free(&heroOld);
-		heroOld = heroPic, heroOldA = heroA;
-		memset(&heroPic, 0, sizeof(heroPic));
+	Uint32 now = ui_clock_ms();
+	art_drop(&heroPic, &heroF, false);
+	float la = fade_in_a(&logoF, now);
+	if (rom_logo_shown() && la > 0.01f) {
+		ArtOut* o = fade_push(&logoF, la, true);
+		o->pic.tex[0] = logoTex[0], o->pic.tex[1] = logoTex[1];
+		o->pic.w = logoW, o->pic.h = logoH;
+		o->rect = logoShownRect;
+		logoTex[0] = logoTex[1] = NULL;
 	}
-	if (logoA > 0.01f && (art_ready(&sgLogoPic) || rom_logo_shown())) {
-		art_free(&logoOld);
-		if (art_ready(&sgLogoPic)) {
-			logoOld = sgLogoPic;
-			memset(&sgLogoPic, 0, sizeof(sgLogoPic));
-		} else {
-			logoOld.tex[0] = logoTex[0], logoOld.tex[1] = logoTex[1];
-			logoOld.w = logoW, logoOld.h = logoH;
-			logoTex[0] = logoTex[1] = NULL;
-		}
-		logoOldA = logoA;
-	}
-	noStateOldA = 0;
-	if (thumbA > 0.01f && !thumbSurf) noStateOldA = thumbA;
-	if (thumbA > 0.01f) {
-		art_free(&thumbOld);
+	art_drop(&sgLogoPic, &logoF, true);
+	logoF.started = false;
+	float ta = fade_in_a(&thumbF, now);
+	if (ta > 0.01f && thumbShownRect.w) {
+		ArtOut* o = fade_push(&thumbF, ta, false);
 		if (thumbRound[0] || thumbRound[1]) {
-			thumbOld.tex[0] = thumbRound[0], thumbOld.tex[1] = thumbRound[1];
-			thumbOld.w = roundW, thumbOld.h = roundH;
+			o->pic.tex[0] = thumbRound[0], o->pic.tex[1] = thumbRound[1];
+			o->pic.w = roundW, o->pic.h = roundH;
 			thumbRound[0] = thumbRound[1] = NULL;
 			roundW = roundH = roundR = 0;
 		}
-		thumbOldA = thumbA;
+		o->rect = thumbShownRect;
+		snprintf(o->caption, sizeof(o->caption), "%s", captionShown);
+		o->cap = capShownAt, o->capH = capShownH, o->capC = capShownC;
+		o->noState = noStateShown, o->textH = noStateShownH, o->textC = noStateShownC;
 	}
-	logoOldRect = logoShownRect, heroOldBanner = heroShownBanner;
-	heroA = logoA = thumbA = 0;
+	thumbF.started = false;
+	thumbShownRect.w = 0, captionShown[0] = 0, noStateShown = false;
 	artFor = -2;
-	artSwitchAt = ui_clock_ms();
+	artSwitchAt = now;
 }
 
-/* the old layer's opacity: gone once the new covers it, faded out when
- * there's no new one (after a moment's wait for one being decoded) */
-static void fade_old(ArtPic* old, float* oldA, bool newReady, float newA, bool newWaiting, bool across, float step) {
-	if (!art_ready(old) && !(old->tex[0] || old->tex[1])) return;
-	if (newReady && newA >= 1) *oldA = 0;
-	else if (newReady && across) *oldA = SDL_min(*oldA, 1 - newA);
-	else if (!newReady && !newWaiting) *oldA -= step;
-	if (*oldA <= 0) art_free(old), *oldA = 0;
+/* the old pictures of where the games carry on from, going: each picture
+ * (its rounded texture where it was), its date, or "No save state yet"
+ * (unless the new one says it too: noStateNow, the words just stay).
+ * Returns whether an old one said it. */
+static bool draw_thumb_outs(int scr, Uint32 now, bool noStateNow) {
+	bool said = false;
+	for (int i = 0; i < thumbF.nOut; ++i) {
+		const ArtOut* o = &thumbF.out[i];
+		/* (staying under a new picture; plainly going with none coming) */
+		if (art_ready(&o->pic)) ui_image_alpha(scr, o->pic.tex, o->pic.w, o->pic.h, "stretch", &o->rect, alpha_of(fade_out_a(&thumbF, o, now, !noStateNow)));
+		float wa = words_out_a(&thumbF, o, now);
+		SDL_Color c = o->capC;
+		c.a = alpha_of(wa);
+		if (o->caption[0]) ui_font_text(scr, TF_BODY, o->cap.x, o->cap.y, o->capH, o->caption, c, 0);
+		SDL_Color t = o->textC;
+		t.a = alpha_of(wa);
+		said |= o->noState;
+		if (o->noState && !noStateNow) ui_font_text(scr, TF_BOLD, o->rect.x + o->rect.w / 2, o->rect.y + o->rect.h / 2, o->textH, "No save state yet", t, 0);
+	}
+	return said;
+}
+
+/* the old logos going, each shrinking a little where it was (its shadow
+ * under it when it has one) */
+static void draw_shaded(int scr, const ArtPic* p, SDL_Rect a, int drop, Uint8 alpha);
+static void draw_logo_outs(int scr, Uint32 now, int drop) {
+	for (int i = 0; i < logoF.nOut; ++i) {
+		const ArtOut* o = &logoF.out[i];
+		float e = wipe_ease(fade_k(o->at, logoF.ms, now));
+		draw_shaded(scr, &o->pic, scale_rect(o->rect, 1 - 0.05f * e), drop, alpha_of(fade_out_a(&logoF, o, now, false)));
+	}
+}
+/* the shown logo coming in: from 110 % down to its size as it appears */
+static void draw_logo_in(int scr, const ArtPic* p, SDL_Rect a, Uint32 now, int drop) {
+	float e = fade_in_a(&logoF, now);
+	logoShownRect = a;
+	draw_shaded(scr, p, scale_rect(a, 1.10f - 0.10f * e), drop, alpha_of(e));
 }
 
 /* the note under the game's logo, if any: a romhack or a modified ROM
@@ -1245,7 +1619,9 @@ static int glass_bar_top(int scr) {
 
 /* The hints (at the right) and a note (a romhack's, "Single screen only",
  * at the left) as glass pills along the art screen's bottom, over the art. */
+static bool lookSample; /* a Look and Feel row's sample is drawn over the top screen: no glass pills under it */
 static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
+	if (lookSample) return; /* (a sample notice where they'd be, Look and Feel, #105) */
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	int m = px * 6, ph = px * 15, py = glass_bar_top(scr), cy = py + ph / 2, in = px * 5;
@@ -1344,9 +1720,9 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	GameEntry* g = &games[sel];
 	bool banner = !strcmp(cfg->sgdbLayout, "banner");
 	Uint32 now = ui_clock_ms();
-	float step = artLastTick ? SDL_min(1.f, (float) (now - artLastTick) / ART_FADE_MS) : 1.f;
-	artLastTick = now;
-	bool waiting = now - artSwitchAt < ART_WAIT_MS;
+	fade_prune(&heroF, now, false);
+	fade_prune(&logoF, now, true);
+	fade_prune(&thumbF, now, false);
 
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, banner ? C_BG : (SDL_Color) { 0, 0, 0, 255 });
 	/* (the art to the screen's bottom, the glass pills over it, drawn last;
@@ -1361,10 +1737,11 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 		fade_make(bgFadeTex, bg, 255);
 	}
 
-	/* the hero, over the old one */
+	/* the hero, coming in over the old one going; the picture of where the
+	 * game carries on from and its date with it */
 	bool heroNew = art_ready(&heroPic);
-	if (heroNew) heroA = SDL_min(1.f, heroA + step);
-	fade_old(&heroOld, &heroOldA, heroNew, heroA, heroPic.loading && waiting, false, step);
+	bool changing = fade_begin(&heroF, heroNew, heroPic.loading, now);
+	fade_begin(&thumbF, changing, !changing, now);
 	int heroBottom = stripTop;
 	if (heroNew && banner) {
 		SDL_Rect d;
@@ -1373,9 +1750,10 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 	SDL_Rect clip = { area.x + r.x, area.y + r.y, area.w, area.h }; /* (ui_clip's are the window's) */
 	ui_clip(scr, &clip);
-	if (art_ready(&heroOld)) draw_hero(scr, &heroOld, heroOldBanner, area, px, alpha_of(heroOldA));
+	for (int i = 0; i < heroF.nOut; ++i)
+		draw_hero(scr, &heroF.out[i].pic, heroF.out[i].banner, area, px, alpha_of(fade_out_a(&heroF, &heroF.out[i], now, heroNew)));
 	heroShownBanner = banner;
-	if (heroNew) draw_hero(scr, &heroPic, banner, area, px, alpha_of(heroA));
+	if (heroNew) draw_hero(scr, &heroPic, banner, area, px, alpha_of(fade_in_a(&heroF, now)));
 	/* (the lower part darker, for the logo and the picture's caption) */
 	if (!banner) draw_fade(scr, fadeTex[1], (SDL_Rect) { 0, area.h * 11 / 20, area.w, area.h - area.h * 11 / 20 }, 255);
 	ui_clip(scr, NULL);
@@ -1411,76 +1789,62 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	SDL_Color light = { 228, 228, 238, 255 };
 	int capH = px * 5, pp = px * 3, rad = px * 3;
 	int th = r.h * 36 / 100, tw = th * SNES_W / SNES_H;
-	GamePaths gp;
-	char when[120] = "";
-	game_paths(cfg, g->path, &gp);
-	if (thumbSurf && !continue_label(&gp, when, sizeof(when))) when[0] = 0;
+	char when[120];
+	snprintf(when, sizeof(when), "%s", thumbSurf ? thumbWhen : "");
 	bool save = cfg->sgdbSave;
 	int plateW = tw + pp * 2, plateH = th + pp * 2 + capH + (int) (px * 5);
 	SDL_Rect plate = { r.w - mx / 2 - plateW, stripTop - (int) (px * 4) - plateH, plateW, plateH };
 
-	/* the game's logo, across the old one */
+	/* the game's logo, coming in across the old one going (a reverse zoom) */
 	const ArtPic* lp = art_ready(&sgLogoPic) ? &sgLogoPic : NULL;
 	ArtPic rom = { 0 };
 	if (!lp && rom_logo_shown()) {
 		rom.tex[0] = logoTex[0], rom.tex[1] = logoTex[1], rom.w = logoW, rom.h = logoH;
 		lp = &rom;
 	}
-	if (lp) logoA = SDL_min(1.f, logoA + step);
-	fade_old(&logoOld, &logoOldA, lp != NULL, logoA, sgLogoPic.loading && waiting, true, step);
+	fade_begin(&logoF, lp != NULL, sgLogoPic.loading, now);
 	LogoRoom lg = { .screen = r, .px = px, .mx = (int) (px * 16) /* (the logo's margin at the sides) */, .heroBottom = stripTop, .stripTop = stripTop,
 	                .brandBottom = brandBottom, .brandRight = brandRight, .brandShown = brandH > 0, .plate = save ? plate : (SDL_Rect) { 0 } };
-	for (int pass = 0; pass < 2; ++pass) {
-		const ArtPic* p = pass ? lp : (art_ready(&logoOld) ? &logoOld : NULL);
-		if (!p) continue;
-		/* (the old logo where it was; the new one where its game puts it) */
-		SDL_Rect a = pass ? logo_rect(cfg, p->w, p->h, &lg) : logoOldRect;
-		if (pass) logoShownRect = a;
-		if (cfg->sgdbBounce) {
-			/* a slow, gentle bob (steamgriddb_bounce): a few pixels up and down
-			 * every 3.2 seconds, its shadow with it */
-			float t = (float) (ui_clock_ms() % 3200) / 3200.f;
-			a.y += (int) lroundf(px * 2.2f * sinf(t * 6.2831853f));
-		}
-		draw_shaded(scr, p, a, (int) (px * 1.5f), alpha_of(pass ? logoA : logoOldA));
+	/* (a slow, gentle bob, steamgriddb_bounce: a few pixels up and down
+	 * every 3.2 seconds, its shadow with it; the old ones still) */
+	int bob = cfg->sgdbBounce ? (int) lroundf(px * 2.2f * sinf((float) (now % 3200) / 3200.f * 6.2831853f)) : 0;
+	draw_logo_outs(scr, now, (int) (px * 1.5f));
+	if (lp) {
+		SDL_Rect a = logo_rect(cfg, lp->w, lp->h, &lg);
+		draw_logo_in(scr, lp, (SDL_Rect) { a.x, a.y + bob, a.w, a.h }, now, (int) (px * 1.5f));
+		logoShownRect = a;
 	}
 
 	/* the picture of where it carries on from, with its date, over the old one */
-	thumbA = SDL_min(1.f, thumbA + step); /* (no picture: "No save state yet" fades in) */
-	fade_old(&thumbOld, &thumbOldA, true, thumbA, false, false, step);
 	if (save) {
 		ui_fill_round(scr, plate, (SDL_Color) { 0, 0, 0, 170 }, rad + pp);
 		SDL_Rect a = { plate.x + pp, plate.y + pp, tw, th };
 		int capY = a.y + a.h + (int) (px * 5);
-		if (art_ready(&thumbOld)) {
-			ui_image_alpha(scr, thumbOld.tex, thumbOld.w, thumbOld.h, "stretch", &a, alpha_of(thumbOldA));
-			SDL_Color c = light;
-			c.a = alpha_of(thumbOldA * (1 - thumbA));
-			if (captionOld[0]) ui_font_text(scr, TF_BODY, plate.x + plate.w / 2, capY, capH, captionOld, c, 0);
-		}
-		noStateOldA = SDL_min(noStateOldA, 1 - thumbA);
-		if (noStateOldA > 0) {
-			SDL_Color o = light;
-			o.a = alpha_of(noStateOldA);
-			ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, capH, "No save state yet", o, 0);
-		}
+		bool said = draw_thumb_outs(scr, now, !thumbSurf);
+		float ta = fade_in_a(&thumbF, now);
 		SDL_Color c = light;
-		c.a = alpha_of(thumbA);
+		c.a = alpha_of(words_in_a(&thumbF, now));
 		if (thumbSurf) {
-			draw_round_thumb_alpha(scr, a, rad, 0, C_DIM, alpha_of(thumbA));
+			draw_round_thumb_alpha(scr, a, rad, 0, C_DIM, alpha_of(ta));
 			if (when[0]) ui_font_text(scr, TF_BODY, plate.x + plate.w / 2, capY, capH, when, c, 0);
 		} else {
+			c.a = said ? 255 : c.a;
 			ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, capH, "No save state yet", c, 0);
 		}
+		thumbShownRect = a;
+		snprintf(captionShown, sizeof(captionShown), "%s", thumbSurf ? when : "");
+		capShownAt = (SDL_Point) { plate.x + plate.w / 2, capY }, capShownH = capH, capShownC = light;
+		noStateShown = !thumbSurf, noStateShownH = capH, noStateShownC = light;
+	} else {
+		thumbShownRect.w = 0;
 	}
-	snprintf(captionOld, sizeof(captionOld), "%s", thumbSurf ? when : "");
 
 	/* the hints, and a romhack's note or "Single screen only", as glass
 	 * pills (what SteamGridDB's worker is doing shows on the picker) */
 	char line[400];
 	game_note(g, line, sizeof(line));
 	if (!line[0] && !g->supported) snprintf(line, sizeof(line), "%s", tr("Single screen only: plays normally"));
-	draw_glass_bar(cfg, scr, line);
+	draw_glass_bar(cfg, scr, previewNote ? previewNote : line);
 }
 
 /* the settings with the game's own look over them (the picker's Layout
@@ -1505,27 +1869,121 @@ static Config* art_cfg(const Config* cfg, int sel) {
 	return &artCfg;
 }
 
+/* ---- Look and Feel's previews (#105): while its page is open, the top
+ * screen shows each row's change as it's stepped. Settings' values are
+ * shown over the selected game's own look (the art picker's Layout,
+ * art_cfg), with a line saying what the game keeps; a row with nothing of
+ * its own on the game list's top screen draws a sample of what it changes
+ * there, over the rest: a line in lookPreviews. */
+typedef void (*LookPreview)(const Config* cfg, int scr);
+typedef struct {
+	const char* key;  /* the row's setting (config.c's key) */
+	LookPreview draw; /* drawn over the top screen while that row is chosen */
+} LookPreviewRow;
+/* an Unlock sound row's sound (key: its setting; another: nothing), heard
+ * as it's stepped and with X, the sample notice coming in with it */
+static void unlock_sound_play(const Config* cfg, const char* key) {
+	bool rare = !strcmp(key, "ra_unlock_sound_rare");
+	if (!rare && strcmp(key, "ra_unlock_sound_common")) return;
+	sound_preview(sound_for(rare ? cfg->raSoundRare : cfg->raSoundCommon, rare), -1);
+	ra_sample_replay();
+}
+
+/* (RetroAchievements' notices: a sample one, where and as they'd show, #84) */
+static void ra_notice_preview(const Config* cfg, int scr) {
+	ra_draw_sample(scr, cfg);
+}
+static const LookPreviewRow lookPreviews[] = {
+	{ "ra_banner_style", ra_notice_preview },
+	{ "ra_banner_position", ra_notice_preview },
+	{ "ra_unlock_sound_common", ra_notice_preview },
+	{ "ra_unlock_sound_rare", ra_notice_preview },
+	{ NULL, NULL },
+};
+static bool lookOpen;       /* Look and Feel was drawn this frame (draw_pane_page) */
+static const char* lookRow; /* its chosen row's key (NULL: the groups chosen) */
+static Config* previewCfg;
+static int previewSel = -1;
+
+/* the line for the note pill while Look and Feel is open: no hero for the
+ * Top screen art row to show, or that the selected game keeps its own (its
+ * look.cfg: the chosen row, or others) */
+static const char* look_note(int sel) {
+	static char line[300];
+	if (!lookRow || strncmp(lookRow, "steamgriddb_", 12)) return NULL; /* (only the art's rows have a game's own) */
+	if (lookRow && !strcmp(lookRow, "steamgriddb_layout") && !art_ready(&heroPic) && !heroPic.loading)
+		return tr("No SteamGridDB hero for this game: Top screen art shows on games with one.");
+	art_cfg(previewCfg, sel); /* (lookKV: the game's own) */
+	if (!nLookKV) return NULL;
+	for (int i = 0; i < nLookKV; ++i) {
+		const Setting* st = config_setting(lookKV[i][0]);
+		if (!st || strcmp(lookKV[i][0], lookRow)) continue;
+		snprintf(line, sizeof(line), tr("This game keeps its own %s (Art, Layout). Settings' shown here."), tr(st->label));
+		return line;
+	}
+	return tr("This game keeps some of its own look (Art, Layout). Settings' shown here.");
+}
+
+/* the chosen row's sample, if it has one */
+static bool look_has_preview(void) {
+	for (int i = 0; lookRow && lookPreviews[i].key; ++i)
+		if (!strcmp(lookPreviews[i].key, lookRow)) return true;
+	return false;
+}
+static void look_preview(const Config* cfg, int scr) {
+	for (int i = 0; lookRow && lookPreviews[i].key; ++i)
+		if (!strcmp(lookPreviews[i].key, lookRow)) lookPreviews[i].draw(cfg, scr);
+}
+
 /* The game list's other screen: our logo top left, the game's own logo top
  * right, the picture of where the game carries on from large in the middle
  * with when it was taken under it, the buttons along the bottom. With
  * SteamGridDB on and the game's hero downloaded: draw_preview_art. */
-static Config* previewCfg;
-static int previewSel = -1;
+static void draw_preview_screen(Config* cfg, int scr, int sel, bool look);
 static void draw_preview(Config* cfg, int scr, int sel) {
+	bool look = lookOpen;
+	lookOpen = false; /* (set again by the next frame's Look and Feel) */
+	sound_preview_idle(); /* (an Unlock sound played: its device closed once done) */
+	if (!look) lookRow = NULL;
+	lookSample = look && look_has_preview();
+	draw_preview_screen(cfg, scr, sel, look);
+	previewNote = NULL;
+	if (look) look_preview(cfg, scr);
+}
+static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	previewCfg = cfg, previewSel = sel;
 	wipe_brand_at(-1, (SDL_Rect) { 0, 0, 0, 0 }); /* (not drawn, unless it is below) */
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	load_brand();
 	bool art = nGames > 0 && sel >= 0 && sgdb_active(cfg);
-	if (art && artShown && sel != artShownSel) art_stash(); /* (before load_thumbs frees what's shown) */
+	/* the game shown: the selection, at once when it moved by itself;
+	 * moving through the list (moves closer than ART_SKIP_MS) the art stays
+	 * until the selection rests (#98). Its neighbours' art decoded ahead. */
+	static int lastSel = -2;
+	static Uint32 movedAt;
+	Uint32 now = ui_clock_ms();
+	if (sel != lastSel) {
+		bool passing = lastSel >= 0 && sel >= 0 && (listRepeat || now - movedAt < ART_SKIP_MS);
+		if (art && sel >= 0) art_ahead(sel, lastSel >= 0 ? sel - lastSel : 1);
+		lastSel = sel, movedAt = now;
+		++listMoves;
+		if (!passing) shownSel = sel;
+	}
+	if (shownSel != sel && now - movedAt >= (listHeld ? ART_HELD_MS : ART_REST_MS)) shownSel = sel;
+	if (shownSel >= nGames) shownSel = sel;
+	if (shownSel != artShownSel && artShownSel >= 0) art_stash(); /* (before load_thumbs frees what's shown) */
+	artShownSel = shownSel;
+	sel = shownSel;
+	if (thumbFor >= 0 && thumbsArt && !art) thumbFor = -2; /* (the ROM's logo needed again) */
 	if (nGames > 0 && sel >= 0) load_thumbs(cfg, sel);
-	artShown = art, artShownSel = sel;
 	if (art) {
 		/* (the art screen for every game while SteamGridDB is on, a hero
 		 * or not: no jumps between the two layouts) */
 		art_update(sel);
-		draw_preview_art(art_cfg(cfg, sel), scr, sel);
+		/* (Look and Feel open: Settings' values, not the game's own) */
+		previewNote = look ? look_note(sel) : NULL;
+		draw_preview_art(look ? cfg : art_cfg(cfg, sel), scr, sel);
 		return;
 	}
 	artFor = -2; /* (looked at again when it's switched on) */
@@ -1550,20 +2008,20 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		return;
 	}
 	GameEntry* g = &games[sel];
-	if (sgdb_active(cfg) && art_ready(&sgLogoPic)) {
-		/* SteamGridDB's logo (no hero for this game, or none chosen): it
-		 * comes before the others while SteamGridDB is on */
-		int maxW = r.w - ourW - m * 3;
-		int w = sgLogoPic.w * gameH / sgLogoPic.h, h = gameH;
-		if (w > maxW) w = maxW, h = sgLogoPic.h * maxW / sgLogoPic.w;
-		ui_image(scr, sgLogoPic.tex, sgLogoPic.w, sgLogoPic.h, "stretch", &(SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h });
-	} else if (logoTex[0] || logoTex[1]) {
+	/* (as over the art, #98: the logo with a reverse zoom, the picture and
+	 * its date cross-faded) */
+	fade_prune(&logoF, now, true);
+	fade_prune(&thumbF, now, false);
+	draw_logo_outs(scr, now, 0);
+	if (logoTex[0] || logoTex[1]) {
+		fade_begin(&logoF, true, false, now);
 		int maxW = r.w - ourW - m * 3;
 		int w = logoW * gameH / logoH, h = gameH;
 		if (w > maxW) w = maxW, h = logoH * maxW / logoW;
-		SDL_Rect a = { r.w - m - w, m + (gameH - h) / 2, w, h };
-		ui_image(scr, logoTex, logoW, logoH, "stretch", &a);
+		ArtPic rom = { .tex = { logoTex[0], logoTex[1] }, .w = logoW, .h = logoH };
+		draw_logo_in(scr, &rom, (SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h }, now, 0);
 	} else if (g->supported) {
+		fade_begin(&logoF, false, false, now);
 		/* no logo for it yet (or none extracted for this game): its name in its place */
 		const MapProfile* prof = profile_find(g->code);
 		int maxW = r.w - ourW - m * 3;
@@ -1581,20 +2039,29 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	 * its corners rounded as the buttons' are */
 	int capH = px * 5;
 	int top = topStrip + px * 9, bottom = stripTop - px * 4 - capH - px * 4;
+	fade_begin(&thumbF, true, false, now);
+	bool said = draw_thumb_outs(scr, now, !thumbSurf);
+	float ta = fade_in_a(&thumbF, now);
+	SDL_Color dim = C_DIM, ink = text;
+	dim.a = alpha_of(words_in_a(&thumbF, now)), ink.a = said ? 255 : dim.a;
+	int aw = r.w - m * 2, ah = bottom - top;
+	int w = aw, h = aw * SNES_H / SNES_W;
+	if (h > ah) h = ah, w = ah * SNES_W / SNES_H;
+	SDL_Rect a = { (r.w - w) / 2, top + (ah - h) / 2, w, h };
+	char when[120] = "";
 	if (thumbSurf) {
-		int aw = r.w - m * 2, ah = bottom - top;
-		int w = aw, h = aw * SNES_H / SNES_W;
-		if (h > ah) h = ah, w = ah * SNES_W / SNES_H;
-		SDL_Rect a = { (r.w - w) / 2, top + (ah - h) / 2, w, h };
 		int f = SDL_max(1, (int) (px / 2)); /* a thin frame, so a dark picture has an edge on the black */
-		draw_round_thumb(scr, a, (int) (px * 3), f, C_DIM);
-		GamePaths gp;
-		char when[120];
-		game_paths(cfg, g->path, &gp);
-		if (continue_label(&gp, when, sizeof(when))) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, C_DIM, 0);
+		draw_round_thumb_alpha(scr, a, (int) (px * 3), f, C_DIM, alpha_of(ta));
+		snprintf(when, sizeof(when), "%s", thumbWhen);
+		if (when[0]) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, dim, 0);
 	} else {
-		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, "No save state yet", text);
+		a = (SDL_Rect) { a.x, top, a.w, bottom - top }; /* (its words in the middle) */
+		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, "No save state yet", ink);
 	}
+	thumbShownRect = a;
+	snprintf(captionShown, sizeof(captionShown), "%s", when);
+	capShownAt = (SDL_Point) { r.w / 2, a.y + a.h + (int) (px * 6) }, capShownH = capH, capShownC = C_DIM;
+	noStateShown = !thumbSurf, noStateShownH = px * 7, noStateShownC = text;
 }
 
 /* -------------------------------------------------------------- list: a grid of logos */
@@ -2122,7 +2589,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			int rad = ui_key_radius(t, (int) (px * 3)); /* (the key's own round corners) */
 			tile_hero(cfg, tl, i, hr.w, hr.h, SDL_max(1, rad));
 			if (tl->heroState == 2) {
-				float fade = SDL_min(1.f, (float) (ui_clock_ms() - tl->heroAt) / ART_FADE_MS);
+				float fade = wipe_ease((float) (ui_clock_ms() - tl->heroAt) / ART_HERO_MS); /* (as the top screen's, #98) */
 				ui_image_alpha(scr, tl->hero, tl->heroW, tl->heroH, "stretch", &hr, alpha_of(fade * (on ? 1.f : 0.82f)));
 				SDL_Texture* const* lt = tl->sgState == 2 ? tl->sg : tl->logo;
 				int lw = tl->sgState == 2 ? tl->sgW : tl->w, lh = tl->sgState == 2 ? tl->sgH : tl->h;
@@ -2566,7 +3033,7 @@ static void draw_system_note(int scr, const SettingsGeom* g, const char* text, S
  * Map Buttons, Hotkeys, Updates, and on Android Folders.
  * Integrations: other apps and services (the owner, Dec 10, 2026, issue #53):
  * RetroAchievements, SteamGridDB, Cocoon FE, ES-DE (#90). */
-enum { SP_HOME = -1, SP_INTEGRATIONS = 5, SP_SYSTEM = 6, SP_COUNT = 7 };
+enum { SP_HOME = -1, SP_LOOK = 1, SP_INTEGRATIONS = 5, SP_SYSTEM = 6, SP_COUNT = 7 };
 /* the home's tiles: the categories, System, then Back (across the last row
  * when it's alone in it) */
 #define SET_TILES (SP_SYSTEM + 2)
@@ -2577,12 +3044,14 @@ enum { SP_HOME = -1, SP_INTEGRATIONS = 5, SP_SYSTEM = 6, SP_COUNT = 7 };
  * use it (steps: lines; "@folder" is Cocoon's folder; a line starting with a
  * digit is a step) or, without steps, the selected row's note. */
 #define PANE_KEYS 12
+enum { PICS_NONE, PICS_PAUSE, PICS_RA };
 typedef struct {
 	const char* name;
 	const char* keys[PANE_KEYS];
 	const char* const* steps;
 	int nSteps;
-	bool pausePics; /* the pause menu's two layouts as pictures under the rows (Menus, #93) */
+	int pics; /* a picture under the rows of what they change, its two layouts: PICS_PAUSE the pause
+	           * menu's (Menus, #93), PICS_RA the achievements page's (Achievements, #105) */
 } PaneGroup;
 #define NSTEPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
@@ -2616,10 +3085,10 @@ static const PaneGroup integrations[] = {
  * and RetroAchievements' look in a group of its own (#84). */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, true },
+	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, PICS_PAUSE },
 	{ N_("Library Art"), { "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
-	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_page" } },
+	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_unlock_sound_common", "ra_unlock_sound_rare", "ra_page" }, NULL, 0, PICS_RA },
 };
 #define NGROUPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
@@ -3180,7 +3649,8 @@ static void draw_pane_steps(int scr, SDL_Rect area, const PaneGroup* in) {
 /* The Menus group's picture of the pause menu (the owner, Dec 11, 2026):
  * the layout set (Compact or Gallery), in the theme's light or dark, as large
  * as the pane's foot allows; it changes as the Pause menu row is stepped, and
- * a tap on it sets the other one. */
+ * a tap on it sets the other one. The Achievements group's the same, of the
+ * achievements page (List or Grid, the Achievements page row; #105). */
 static SDL_Texture* menuPicTex[MENU_PIC_COUNT][2];
 static int menuPicW, menuPicH;
 static bool pause_gallery(const Config* cfg) {
@@ -3196,9 +3666,20 @@ static SDL_Rect pane_pic(int scr, int nv) {
 	if (h > bottom - top) h = SDL_max(px * 20, bottom - top), w = h * 4 / 3;
 	return (SDL_Rect) { c.x + (c.w - w) / 2, top + (bottom - top - h) / 2, w, h };
 }
-static void draw_pause_pic(const Config* cfg, int scr, int nv) {
+static bool ra_grid(const Config* cfg) {
+	return !strcmp(cfg->raPage, "grid");
+}
+/* the setting a group's picture shows, and its other value (a tap's) */
+static const char* pics_key(int pics) {
+	return pics == PICS_RA ? "ra_page" : "pause_menu";
+}
+static const char* pics_other(const Config* cfg, int pics) {
+	return pics == PICS_RA ? (ra_grid(cfg) ? "list" : "grid") : (pause_gallery(cfg) ? "compact" : "gallery");
+}
+static void draw_pane_pic(const Config* cfg, int scr, int nv, int pics) {
 	bool light = ui_theme_light();
-	int id = pause_gallery(cfg) ? (light ? MENU_PIC_GALLERY_LIGHT : MENU_PIC_GALLERY_DARK) : (light ? MENU_PIC_COMPACT_LIGHT : MENU_PIC_COMPACT_DARK);
+	int id = pics == PICS_RA ? (ra_grid(cfg) ? (light ? MENU_PIC_RA_GRID_LIGHT : MENU_PIC_RA_GRID_DARK) : (light ? MENU_PIC_RA_LIST_LIGHT : MENU_PIC_RA_LIST_DARK))
+	         : pause_gallery(cfg) ? (light ? MENU_PIC_GALLERY_LIGHT : MENU_PIC_GALLERY_DARK) : (light ? MENU_PIC_COMPACT_LIGHT : MENU_PIC_COMPACT_DARK);
 	if (!menuPicTex[id][0] && !menuPicTex[id][1]) ui_load_png(menuImages[id].png, menuImages[id].size, menuPicTex[id], &menuPicW, &menuPicH);
 	SDL_Rect r = pane_pic(scr, nv);
 	ui_image(scr, menuPicTex[id], menuPicW, menuPicH, "stretch", &r);
@@ -3262,6 +3743,9 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	const char* ids[PANE_KEYS];
 	int n = pane_rows(g, rows, ids), nv = pane_nvis(scr, n);
 	paneTop = SDL_clamp(paneTop, 0, SDL_max(0, n - nv));
+	/* (Look and Feel: its chosen row previewed on the top screen, #105) */
+	lookOpen = page == SP_LOOK;
+	lookRow = lookOpen && paneFocus == 1 && paneSel < ng && paneRow < n ? ids[paneRow] : NULL;
 	for (int s = 0; s + 1 < nv; ++s) {
 		SDL_Rect r0 = pane_row(scr, s);
 		bool selNext = paneFocus == 1 && (paneTop + s == paneRow || paneTop + s + 1 == paneRow);
@@ -3287,8 +3771,8 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, tw, px * 4, integMsg) + px * 4 : 0;
 	SDL_Rect area = { tx, last.y + last.h + px * 7, tw, 0 };
 	area.h = c.y + c.h - px * 5 - msgH - area.y;
-	if (g->pausePics) {
-		draw_pause_pic(cfg, scr, nv);
+	if (g->pics) {
+		draw_pane_pic(cfg, scr, nv, g->pics);
 		area.h = pane_pic(scr, nv).y - px * 6 - area.y;
 	}
 	if (g->nSteps) {
@@ -3371,6 +3855,7 @@ static bool pane_input(Config* cfg, int ls) {
 			for (int t = 0; t < n && ((paneRow = (paneRow + n - 1) % n), pane_row_off(cfg, rows[paneRow], ids[paneRow])); ++t) {}
 		const Setting* st = rows[paneRow];
 		const char* id = ids[paneRow];
+		if (btn_pressed(B_X) && st) unlock_sound_play(cfg, st->key); /* (heard again) */
 		if (btn_pressed(B_A) || btn_pressed(B_START) || (btn_pressed(B_RIGHT) && st)) pane_use(cfg, st, id, 1);
 		else if (btn_pressed(B_LEFT) && st) pane_use(cfg, st, id, -1);
 		else if (btn_pressed(B_LEFT) || back) paneFocus = 0;
@@ -3400,12 +3885,12 @@ static bool pane_input(Config* cfg, int ls) {
 			else if (SDL_PointInRect(&q, &r)) paneFocus = 0;
 		}
 		SDL_Rect pic = pane_pic(ls, nv);
-		if (paneSel < ng && g->pausePics && SDL_PointInRect(&q, &pic)) {
-			/* the picture: the other layout set, the Pause menu row chosen */
-			const Setting* st = config_setting("pause_menu");
+		if (paneSel < ng && g->pics && SDL_PointInRect(&q, &pic)) {
+			/* the picture: the other layout set, its row chosen */
+			const Setting* st = config_setting(pics_key(g->pics));
 			for (int k = 0; k < n; ++k)
 				if (rows[k] == st) paneFocus = 1, paneRow = k;
-			if (st && config_set_option(cfg, "pause_menu", pause_gallery(cfg) ? "compact" : "gallery")) setting_changed(cfg, st);
+			if (st && config_set_option(cfg, pics_key(g->pics), pics_other(cfg, g->pics))) setting_changed(cfg, st);
 		}
 		for (int s = 0; s < nv && paneSel < ng; ++s) {
 			int k = paneTop + s;
@@ -3516,6 +4001,8 @@ static void setting_changed(Config* cfg, const Setting* st) {
 	if (!strcmp(st->key, "performance")) clocks_set(cfg->perfMax);
 	if (!strcmp(st->key, "language")) i18n_set(cfg->language), ui_language_changed();
 	if (!strcmp(st->key, "theme")) ui_theme(cfg->lightTheme);
+	unlock_sound_play(cfg, st->key); /* (an Unlock sound row: its sound, the sample notice coming in with it) */
+	if (!strncmp(st->key, "ra_banner_", 10)) ra_sample_replay(); /* (the sample notice comes in again, as stepped) */
 	if (!strcmp(st->key, "accent")) ui_accent(cfg->accent), ui_theme(cfg->lightTheme);
 	if (!strcmp(st->key, "show_all") || !strcmp(st->key, "name_tags")) setRescan = true;
 	fprintf(stderr, "setting: %s = %s (all games)\n", lines[0][0], lines[0][1]);
@@ -4483,7 +4970,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		fprintf(stderr, "library: %d game(s), folders unchanged\n", nGames);
 	}
-	thumbFor = -2;
+	thumbs_forget();
 
 	int sel = nGames ? 0 : -1;
 	for (int i = 0; i < nGames; ++i) {
@@ -4531,7 +5018,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		if (logo_generation() != logoGen) { /* a logo finished extracting */
 			logoGen = logo_generation();
-			thumbFor = -2;
+			thumbs_forget();
 			free_tiles();
 		}
 		if (!ui_events()) {
@@ -4615,7 +5102,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				free_thumbs();
 				free_tiles();
 				scan(cfg);
-				thumbFor = -2;
+				thumbs_forget();
 				sel = nGames ? 0 : -1;
 				scroll = 0;
 				snprintf(settingsMsg, sizeof(settingsMsg), trn("%d game found.", "%d games found.", nGames), nGames);
@@ -4669,7 +5156,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				free_thumbs();
 				free_tiles();
 				scan(cfg);
-				thumbFor = -2;
+				thumbs_forget();
 				sel = nGames ? 0 : -1;
 				for (int i = 0; i < nGames && keep[0]; ++i)
 					if (!strcmp(games[i].path, keep)) sel = i;
@@ -4708,7 +5195,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					free_thumbs();
 					free_tiles();
 					scan(cfg);
-					thumbFor = -2;
+					thumbs_forget();
 					sel = nGames ? 0 : -1;
 					scroll = 0;
 				}
@@ -4732,7 +5219,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				free_thumbs();
 				free_tiles();
 				scan(cfg);
-				thumbFor = -2;
+				thumbs_forget();
 				sel = nGames ? 0 : -1;
 				scroll = 0;
 				snprintf(settingsMsg, sizeof(settingsMsg), trn("%d game found.", "%d games found.", nGames), nGames);
@@ -4850,9 +5337,12 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (btn_pressed(B_RIGHT)) dir = 1, repeat = 0;
 			if (btn_pressed(B_LEFT)) dir = -1, repeat = 0;
 			bool held = btnNow[B_DOWN] || btnNow[B_UP] || btnNow[B_LEFT] || btnNow[B_RIGHT];
+			if (dir) listRepeat = false;
 			if (held && ++repeat > 18 && repeat % 6 == 0) {
 				dir = btnNow[B_DOWN] ? g.cols : btnNow[B_UP] ? -g.cols : btnNow[B_RIGHT] ? 1 : -1;
+				listRepeat = true; /* (the top screen's art waits for the selection to rest, #98) */
 			}
+			listHeld = held;
 			if (btn_pressed(B_R)) dir = g.cols * g.visibleRows;
 			if (btn_pressed(B_L)) dir = -g.cols * g.visibleRows;
 			if (dir) {
@@ -4932,15 +5422,19 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (logo_busy(games[chosen].code) || logo_busy(NULL)) waiting = chosen, chosen = -1;
 		}
 
+		list_mark(LP_INPUT);
 		ui_clear();
 		draw_list(cfg, ls, sel, scroll);
 		draw_notice(ls);
+		list_mark(LP_LIST);
 		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+		list_mark(LP_TOP);
 		if (wipe_snapshot_due()) wipe_snapshot(); /* (#95: the list as the band leaves it) */
 		wipe_draw_over_list();                    /* (#95: a game just closed: the band going back) */
 		list_present();
 		if (wipe_active()) wipe_pace();
-		else SDL_Delay(15);
+		else list_wait();
+		list_mark(LP_WAIT);
 	}
 	if (quit && !osQuit && !uiQuit && chosen < 0) {
 		/* closing RetroDS: the band wipes it away, right to left (#95) */

@@ -25,6 +25,8 @@ void config_defaults(Config* c) {
 	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
 	strcpy(c->raBannerPos, "top_right");
 	strcpy(c->raPage, "list");
+	strcpy(c->raSoundCommon, "green"); /* (the owner, Dec 12, 2026) */
+	strcpy(c->raSoundRare, "green");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
 	c->shaderLast = SH_SCANLINES; /* (the one shader left) */
@@ -276,6 +278,8 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("ra_banner_style", raBannerStyle)
 	STR("ra_banner_position", raBannerPos)
 	STR("ra_page", raPage)
+	STR("ra_unlock_sound_common", raSoundCommon)
+	STR("ra_unlock_sound_rare", raSoundRare)
 	if (!strcmp(key, "theme")) {
 		c->lightTheme = !strcmp(val, "light") || parse_bool(val);
 		return true;
@@ -513,6 +517,7 @@ static const SettingChoice chRaBanner[] = { { "card", "Card", 0 }, { "pill", "Pi
 static const SettingChoice chRaBannerPos[] = { { "top_left", "Top left", 0 },       { "top_center", "Top center", 0 },       { "top_right", "Top right", 0 },
                                                { "bottom_left", "Bottom left", 0 }, { "bottom_center", "Bottom center", 0 }, { "bottom_right", "Bottom right", 0 } };
 static const SettingChoice chRaPage[] = { { "list", "List", 0 }, { "grid", "Grid", 0 } };
+static const SettingChoice chRaSound[] = { { "off", "Off", 0 }, { "green", "Green", 0 }, { "blue", "Blue", 0 } };
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chPauseMenu[] = { { "compact", "Compact", 0 }, { "gallery", "Gallery", 0 } };
 static const SettingChoice chSgdbLayout[] = { { "fill", "Fill", 0 }, { "banner", "Banner", 0 } };
@@ -561,7 +566,7 @@ static const Setting settingsTable[] = {
 	{ "quick_bar_hint", "Menu hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Tap the screen to open the menu\" at a game's start." },
 	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art." },
 	{ "pause_menu", "Pause menu", SF_STR, OFFB(pauseMenu), ARR(chPauseMenu), 0, 0, 0, NULL, "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture." },
-	{ "steamgriddb_layout", "Top screen art", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top." },
+	{ "steamgriddb_layout", "Top screen art", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero." },
 	{ "steamgriddb_logo", "Game logo position", SF_STR, OFFB(sgdbLogo), ARR(chSgdbLogo), 0, 0, 0, NULL, "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture." },
 	{ "steamgriddb_bounce", "Game logo bounce", SF_BOOL, OFFB(sgdbBounce), ARR(chOnOff), 0, 0, 0, NULL, "The game's logo bobs gently over the art on the top screen." },
 	{ "steamgriddb_tiles", "Game list art tiles", SF_BOOL, OFFB(sgdbTiles), ARR(chOnOff), 0, 0, 0, NULL, "In the grid view, each game's tile is its art with its logo where Game logo position puts it." },
@@ -600,6 +605,10 @@ static const Setting settingsTable[] = {
 	  "Where RetroAchievements' notices show on the second screen." },
 	{ "ra_page", "Achievements page", SF_STR, OFFB(raPage), ARR(chRaPage), 0, 0, 0, NULL,
 	  "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges." },
+	{ "ra_unlock_sound_common", "Unlock sound (common)", SF_STR, OFFB(raSoundCommon), ARR(chRaSound), 0, 0, 0, NULL,
+	  "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it." },
+	{ "ra_unlock_sound_rare", "Unlock sound (rare)", SF_STR, OFFB(raSoundRare), ARR(chRaSound), 0, 0, 0, NULL,
+	  "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
 	{ "button_right", "Right button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },
 	{ "button_bottom", "Bottom button", SF_STR, OFFB(faceBtn[1]), ARR(chFace), 0, 0, 0, NULL, "What the bottom face button gives the game." },

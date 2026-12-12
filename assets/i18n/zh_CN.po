@@ -2664,8 +2664,8 @@ msgstr "在输入框中输入密钥..."
 msgid "Fill"
 msgstr "填满"
 
-msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
-msgstr "填满：图片覆盖上屏，两侧裁掉。横幅：完整显示在顶部。"
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
+msgstr "填满：图片覆盖上屏，两侧裁掉。横幅：完整显示在顶部。仅限有SteamGridDB主图的游戏。"
 
 msgid "For this game only. Default follows Settings > App Appearance."
 msgstr "仅本游戏。默认跟随 设置 > 应用外观。"
@@ -3344,6 +3344,15 @@ msgstr "使用你的 retroachievements.org 账户在休闲模式下获得成就�
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
 msgstr "使用你的 retroachievements.org 账户在休闲模式下获得成就。RetroDS 在这台电脑上保存仅你可读的登录令牌。"
 
+msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
+msgstr "此游戏没有SteamGridDB主图：“上屏图片”在有主图的游戏上显示。"
+
+msgid "This game keeps its own %s (Art, Layout). Settings' shown here."
+msgstr "此游戏保留自己的%s（图片，布局）。这里显示的是设置的值。"
+
+msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
+msgstr "此游戏保留部分自己的外观（图片，布局）。这里显示的是设置的值。"
+
 msgid "%.1f%% of players have it"
 msgstr "%.1f%% 的玩家拥有"
 
@@ -3487,3 +3496,27 @@ msgstr "解锁于 %s"
 
 msgid "Where RetroAchievements' notices show on the second screen."
 msgstr "RetroAchievements 通知在第二屏上显示的位置。"
+
+msgid "Sample achievement"
+msgstr "示例成就"
+
+msgid "Your notices look like this, here."
+msgstr "你的通知是这样的，显示在这里。"
+
+msgid "Unlock sound"
+msgstr "解锁音效"
+
+msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
+msgstr "每次解锁成就时播放音效，稀有成就（不到十分之一的玩家拥有）的音效更隆重。绿色和蓝色是两套音效。"
+
+msgid "Unlock sound (common)"
+msgstr "解锁音效（普通）"
+
+msgid "Unlock sound (rare)"
+msgstr "解锁音效（稀有）"
+
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
+msgstr "解锁成就时的音效。绿色和蓝色是两套音效。按X播放。"
+
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
+msgstr "稀有成就的音效：不到十分之一的玩家拥有。按X播放。"

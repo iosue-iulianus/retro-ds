@@ -2667,8 +2667,8 @@ msgstr "Escribe la clave en el campo..."
 msgid "Fill"
 msgstr "Llenar"
 
-msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
-msgstr "Llenar: el arte cubre la pantalla de arriba, con los lados cortados. Banner: entero, arriba."
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
+msgstr "Llenar: el arte cubre la pantalla de arriba, con los lados cortados. Banner: entero, arriba. Solo en juegos con un hero de SteamGridDB."
 
 msgid "For this game only. Default follows Settings > App Appearance."
 msgstr "Solo para este juego. Predeterminado sigue Ajustes > Apariencia de la app."
@@ -3347,6 +3347,15 @@ msgstr "Consigue logros en modo casual con tu cuenta de retroachievements.org. R
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
 msgstr "Consigue logros en modo casual con tu cuenta de retroachievements.org. RetroDS guarda un token de sesión en este ordenador, legible solo por ti."
 
+msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
+msgstr "Este juego no tiene hero de SteamGridDB: «Arte de la pantalla de arriba» se ve en juegos que lo tienen."
+
+msgid "This game keeps its own %s (Art, Layout). Settings' shown here."
+msgstr "Este juego conserva su propio valor de %s (Arte, Diseño). Aquí se ven los Ajustes."
+
+msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
+msgstr "Este juego conserva parte de su propio aspecto (Arte, Diseño). Aquí se ven los Ajustes."
+
 msgid "%.1f%% of players have it"
 msgstr "Lo tiene el %.1f%% de los jugadores"
 
@@ -3490,3 +3499,27 @@ msgstr "Desbloqueado el %s"
 
 msgid "Where RetroAchievements' notices show on the second screen."
 msgstr "Dónde aparecen los avisos de RetroAchievements en la segunda pantalla."
+
+msgid "Sample achievement"
+msgstr "Logro de ejemplo"
+
+msgid "Your notices look like this, here."
+msgstr "Así se ven tus avisos, aquí."
+
+msgid "Unlock sound"
+msgstr "Sonido de logro"
+
+msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
+msgstr "Un sonido con cada logro, uno mayor si es raro (lo tiene menos de 1 de cada 10 jugadores). Verde y Azul son dos juegos de sonidos."
+
+msgid "Unlock sound (common)"
+msgstr "Sonido de logro (común)"
+
+msgid "Unlock sound (rare)"
+msgstr "Sonido de logro (raro)"
+
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
+msgstr "El sonido al conseguir un logro. Verde y Azul son dos juegos de sonidos. X lo reproduce."
+
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
+msgstr "El sonido cuando es raro: lo tiene menos de 1 de cada 10 jugadores. X lo reproduce."

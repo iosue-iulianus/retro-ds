@@ -6,6 +6,24 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Smoother game list art** (#98): moving through the list, the top
+  screen's art changes at once: the hero cross-fades, the game's logo comes
+  in with a reverse zoom, the save picture and its date go with the hero.
+  The games either side are ready ahead, so nothing waits; holding the
+  D-pad, the art stays and changes where you stop. The same with
+  SteamGridDB off and on the art tiles. The list's top screen keeps a
+  steady 60 frames a second on the Retroid Pocket Duo (it was about 45
+  with art on).
+- **Look and Feel shows what you change** (#105): stepping a row shows it
+  on the top screen, with Settings' value over a game's own look (a line
+  says when the game keeps its own). Achievements' Banner style and
+  position show a sample notice where yours would be; the Achievements
+  page row has pictures of List and Grid, as Pause menu has.
+- **Unlock sounds**: Look and Feel > Achievements has **Unlock sound
+  (common)** and **Unlock sound (rare)**, Green (the default), Blue or
+  Off; rare is fewer than 1 in 10 players having it. X plays a row's
+  sound, the sample notice coming in with it.
+
 - **RetroAchievements in RetroDS's own look** (#84): the notices and the
   pause menu's Achievements follow your Light/dark mode and Color, with no
   colours of their own.

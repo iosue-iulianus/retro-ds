@@ -43,6 +43,11 @@ void ra_state_saved(const char* statePath);
 void ra_state_loaded(const char* statePath);
 /* The notices, on the given screen, in Look and Feel's Banner style and at its Banner position (#84). */
 void ra_draw(int screen);
+/* A sample notice, at rest (not sliding), on the given screen in c's Banner
+ * style and position: Look and Feel's preview of those rows (#105). */
+void ra_draw_sample(int screen, const Config* c);
+/* the sample comes in again, sliding as an unlock's does (an Unlock sound heard, a banner row stepped) */
+void ra_sample_replay(void);
 /* a play frame the tests didn't draw (RETRODS_DRAW_SHOTS_ONLY): the
  * notice's time goes on as if it had been */
 void ra_undrawn_frame(void);
@@ -87,6 +92,8 @@ static inline void ra_reset(void) {}
 static inline void ra_state_saved(const char* statePath) { (void) statePath; }
 static inline void ra_state_loaded(const char* statePath) { (void) statePath; }
 static inline void ra_draw(int screen) { (void) screen; }
+static inline void ra_draw_sample(int screen, const Config* c) { (void) screen, (void) c; }
+static inline void ra_sample_replay(void) {}
 static inline void ra_undrawn_frame(void) {}
 static inline void ra_test_note(const char* kind) { (void) kind; }
 static inline bool ra_enabled(void) { return false; }

@@ -352,7 +352,7 @@
   {
    "id": "ra-settings",
    "rules": [],
-   "expect": "Settings > Integrations > RetroAchievements has Sign in and 'Banner style: Look and Feel'; choosing that row opens Look and Feel at its Achievements group, Banner style selected (Corner card, the default), with Banner position (Top right) and Achievements page (List).",
+   "expect": "Settings > Integrations > RetroAchievements has Sign in and 'Banner style: Look and Feel'; choosing that row opens Look and Feel at its Achievements group, Banner style selected (Corner card, the default), with Banner position (Top right), Unlock sound (common) and (rare) (Green) and Achievements page (List); the top screen shows a sample notice, a Corner card at the top right, with no glass pills, and the List page's picture is under the rows (#105).",
    "state": "list",
    "script": [
     "60 START",

@@ -38,6 +38,10 @@ What a run does:
 --set k=v      a setting for the run
 --timeout S    how long to wait for the script to end (default: from its length)
 --keep         leave RetroDS/test-run on the Duo afterwards (for a look)
+--sgdb-art     the game list with the owner's SteamGridDB art (#98): its
+               pictures and looks copied on the Duo into the run's folder
+               (read there, never written), SteamGridDB on with a stand-in
+               key (nothing is downloaded: every game's art is there)
 --ra-offline   RetroAchievements offline, as the PC's cases (#84): Super
                Metroid's set and badges pushed into the run's folder, the
                app answering the server itself (nothing sent, the owner's
@@ -213,6 +217,7 @@ def main():
     ap.add_argument("--host", action="store_true")
     ap.add_argument("--timeout", type=int)
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--sgdb-art", action="store_true")
     ap.add_argument("--ra-offline", action="store_true")
     ap.add_argument("--ra-signed-out", action="store_true")
     a = ap.parse_args()
@@ -275,6 +280,11 @@ def main():
         args = ["--state-dir=%s/states" % RUN, "--save_dir=%s/saves" % RUN, "--asset_dir=" + RUN, "--input-script=%s/script.txt" % RUN,
                 "--quick_bar_hint=0", "--auto_load=0", "--audio_auto=0",   # (a picture's stall dries the sound queue: its notice kept out of the next pictures)
                 "--update_check=0"]   # (the game list's update notice would take the script's presses: a test build was offered its own release, and a script started the download)
+        if a.sgdb_art:
+            duo.sh("mkdir -p '%s/states/steamgriddb' && cd '%s/states/steamgriddb' && for d in *; do [ -d \"$d\" ] || continue; "
+                   "mkdir -p '%s/states/steamgriddb/'\"$d\"; for f in art.cfg look.cfg hero.png hero.jpg hero.webp logo.png logo.webp; do "
+                   "[ -f \"$d/$f\" ] && cp \"$d/$f\" '%s/states/steamgriddb/'\"$d/$f\"; done; done; true" % (RUN, HOME, RUN, RUN), check=True)
+            args += ["--steamgriddb=1", "--steamgriddb_key=offlinetestkey1"]
         for s in a.set:
             args.append("--" + s)
         if a.state.startswith("device:"):

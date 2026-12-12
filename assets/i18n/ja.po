@@ -2664,8 +2664,8 @@ msgstr "入力欄にキーを入力..."
 msgid "Fill"
 msgstr "フィル"
 
-msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
-msgstr "フィル: アートが上画面を覆い、左右が切れます。バナー: 全体を上に横長で。"
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
+msgstr "フィル: アートが上画面を覆い、左右が切れます。バナー: 全体を上に横長で。 SteamGridDBのヒーロー画像があるゲームのみ。"
 
 msgid "For this game only. Default follows Settings > App Appearance."
 msgstr "このゲームだけ。デフォルトは 設定 > アプリの外観 に従います。"
@@ -3344,6 +3344,15 @@ msgstr "retroachievements.org のアカウントで、カジュアルモード�
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
 msgstr "retroachievements.org のアカウントで、カジュアルモードで実績を獲得します。RetroDS はこのパソコンにあなただけが読めるサインイントークンを保存します。"
 
+msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
+msgstr "このゲームにはSteamGridDBのヒーロー画像がありません:「上画面のアート」はヒーロー画像のあるゲームで表示されます。"
+
+msgid "This game keeps its own %s (Art, Layout). Settings' shown here."
+msgstr "このゲームは%sを独自に設定しています(アート、レイアウト)。ここでは設定の値を表示しています。"
+
+msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
+msgstr "このゲームは見た目の一部を独自に設定しています(アート、レイアウト)。ここでは設定の値を表示しています。"
+
 msgid "%.1f%% of players have it"
 msgstr "プレイヤーの%.1f%%が獲得"
 
@@ -3487,3 +3496,27 @@ msgstr "%sに解除"
 
 msgid "Where RetroAchievements' notices show on the second screen."
 msgstr "RetroAchievementsの通知を2画面目のどこに表示するか。"
+
+msgid "Sample achievement"
+msgstr "サンプルの実績"
+
+msgid "Your notices look like this, here."
+msgstr "通知はこの見た目で、ここに出ます。"
+
+msgid "Unlock sound"
+msgstr "解除の音"
+
+msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
+msgstr "実績の解除ごとに音が鳴り、レア(持っているプレイヤーが10人に1人未満)ならより大きな音になります。グリーンとブルーは2種類の音のセットです。"
+
+msgid "Unlock sound (common)"
+msgstr "解除の音(通常)"
+
+msgid "Unlock sound (rare)"
+msgstr "解除の音(レア)"
+
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
+msgstr "実績を解除したときの音です。グリーンとブルーは2種類の音のセットです。Xで再生します。"
+
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
+msgstr "レアな実績のときの音です(持っているプレイヤーが10人に1人未満)。Xで再生します。"

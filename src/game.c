@@ -16,6 +16,7 @@
 #include "wipe.h"
 #include "ui.h"
 #include "bezel.h"
+#include "sound.h"
 #include "ra.h"
 #include "logo.h"
 #include <ctype.h>
@@ -7142,6 +7143,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	/* RETRODS_AUDIO_SAMPLES: testing only (SDL's dummy driver keeps exact time
 	 * only when the buffer is a whole number of milliseconds, e.g. 480) */
 	want.samples = getenv("RETRODS_AUDIO_SAMPLES") ? atoi(getenv("RETRODS_AUDIO_SAMPLES")) : 512;
+	sound_preview_stop(); /* (Settings' Unlock sound, on a device of its own) */
 	SDL_AudioDeviceID audio = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
 #if !defined(__ANDROID__)
 	if (!audio && getenv("AUDIODEV")) {
@@ -8153,6 +8155,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 							bytes += 4;
 						}
 					}
+					sound_mix(conv, bytes / 4); /* (an unlock's sound, RetroAchievements' notices) */
 					clip_audio(conv, bytes / 4); /* (as played, before the volume) */
 					int vol = ui_volume();
 					if (vol < 100) {

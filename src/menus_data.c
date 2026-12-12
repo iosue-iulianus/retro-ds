@@ -15652,9 +15652,18 @@ static const unsigned char menu_pic_gallery_light_png[73978] = {
 	56, 223, 102, 95, 212, 92, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
 };
 
+extern const unsigned char menu_pic_ra_list_dark_png[90333];
+extern const unsigned char menu_pic_ra_list_light_png[87929];
+extern const unsigned char menu_pic_ra_grid_dark_png[74911];
+extern const unsigned char menu_pic_ra_grid_light_png[72880];
+
 const MenuImage menuImages[MENU_PIC_COUNT] = {
 	{ menu_pic_compact_dark_png, sizeof(menu_pic_compact_dark_png) },
 	{ menu_pic_compact_light_png, sizeof(menu_pic_compact_light_png) },
 	{ menu_pic_gallery_dark_png, sizeof(menu_pic_gallery_dark_png) },
 	{ menu_pic_gallery_light_png, sizeof(menu_pic_gallery_light_png) },
+	{ menu_pic_ra_list_dark_png, sizeof(menu_pic_ra_list_dark_png) },
+	{ menu_pic_ra_list_light_png, sizeof(menu_pic_ra_list_light_png) },
+	{ menu_pic_ra_grid_dark_png, sizeof(menu_pic_ra_grid_dark_png) },
+	{ menu_pic_ra_grid_light_png, sizeof(menu_pic_ra_grid_light_png) },
 };

@@ -69,6 +69,9 @@ static float ease(float t) { /* smooth in and out */
 	t = clamp01(t);
 	return t * t * (3 - 2 * t);
 }
+float wipe_ease(float t) {
+	return ease(t);
+}
 static float ease_in(float t) { /* a fall: slow, then fast */
 	t = clamp01(t);
 	return t * t;

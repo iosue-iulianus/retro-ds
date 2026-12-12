@@ -1,6 +1,7 @@
 /* RetroAchievements (see ra.h). */
 #ifdef RETRODS_RA
 
+#include "sound.h"
 #include "ra.h"
 #include "secret.h"
 #include "http.h"
@@ -563,6 +564,7 @@ typedef struct {
 	uint32_t setId; /* its id, 0 the game's own set */
 	char title[160], desc[300];
 	int points;
+	float rarity; /* (an unlock: the share of players who have it, %; 0 not known) */
 	char badge[1200];
 	SDL_Texture* tex[2];
 	int texW, texH;
@@ -949,6 +951,13 @@ static void popup_clock(void) {
 	if (!nPopups) return;
 	Popup* p = &popups[0];
 	Uint32 now = ui_clock_ms();
+	/* an unlock's sound as it comes on screen (Unlock sound; the rare one
+	 * under 10% of players, as consoles have it) */
+	if (!p->lastMs && p->kind == POP_UNLOCK && cfg)
+	{
+		bool rare = p->rarity > 0 && p->rarity < 10.f;
+		sound_play(sound_for(rare ? cfg->raSoundRare : cfg->raSoundCommon, rare));
+	}
 	if (p->lastMs) p->shownMs += SDL_min(now - p->lastMs, 100u);
 	p->lastMs = now;
 	if (offHold) p->shownMs = SDL_min(SDL_max(p->shownMs, POP_IN_MS), popup_life(p) - POP_IN_MS);
@@ -972,6 +981,31 @@ void ra_draw(int s) {
 	if (!strcmp(st, "pill")) style_pill(s, p, life);
 	else if (!strcmp(st, "corner")) style_corner(s, p, life);
 	else style_card(s, p, life);
+}
+
+static Uint32 sampleFrom; /* (when the sample began coming in; 0: at rest) */
+void ra_sample_replay(void) {
+	sampleFrom = ui_clock_ms();
+	if (!sampleFrom) sampleFrom = 1;
+}
+
+void ra_draw_sample(int s, const Config* c) {
+	static Popup sample;
+	sample.kind = POP_UNLOCK;
+	snprintf(sample.title, sizeof(sample.title), "%s", tr("Sample achievement"));
+	snprintf(sample.desc, sizeof(sample.desc), "%s", tr("Your notices look like this, here."));
+	sample.points = 10;
+	/* (at rest, slid in; replayed: coming in as an unlock does, then at rest) */
+	sample.shownMs = sampleFrom ? SDL_min(ui_clock_ms() - sampleFrom, 2000u) : 2000;
+	if (sample.shownMs >= 2000) sampleFrom = 0;
+	const Config* was = cfg;
+	cfg = c; /* (the style and position being stepped) */
+	Uint32 life = popup_life(&sample);
+	const char* st = c->raBannerStyle;
+	if (!strcmp(st, "pill")) style_pill(s, &sample, life);
+	else if (!strcmp(st, "corner")) style_corner(s, &sample, life);
+	else style_card(s, &sample, life);
+	cfg = was;
 }
 
 /* ------------------------------------------------------------ the client */
@@ -1233,6 +1267,7 @@ static void unlock_popup(const rc_client_achievement_t* a) {
 	char set[96];
 	uint32_t sid = ach_subset(a->id, set, sizeof(set));
 	popup_add(POP_UNLOCK, set, sid, a->title, a->description, (int) a->points, a->badge_url);
+	if (nPopups) popups[nPopups - 1].rarity = a->rarity;
 }
 
 static void begin_load(void) {
