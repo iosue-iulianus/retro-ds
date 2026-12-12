@@ -31,6 +31,9 @@ void wipe_brand_at(int screen, SDL_Rect logo);
 bool wipe_brand_bare(void);
 /* The logo's picture without its underline (light: the light theme's), RGBA32, the caller's */
 SDL_Surface* wipe_bare_logo(bool light);
+/* The band's easing (smooth in and out, t from 0 to 1): RetroDS's other
+ * motion uses it too, so it all moves alike (the game list's art, #98) */
+float wipe_ease(float t);
 
 /* A game was chosen (on the list: fromList; or sent by a frontend). The
  * time of the press is the load's start (the log's "start:" line and, for
