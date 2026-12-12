@@ -1,0 +1,380 @@
+# Architecture
+
+How RetroDS is put together: the cores, what each game's second screen is
+made from, a map of `src/`, how it builds, and what is still GBA DS's.
+Read it when a task touches code you don't know yet; `CLAUDE.md` has the
+few facts every change depends on.
+
+RetroDS is a libretro frontend: Super Nintendo games run in bsnes and
+PlayStation games in SwanStation, on dual-screen handhelds. One screen
+shows the game; the other shows a second screen RetroDS draws itself from
+the game's cartridge or disc and its memory, or the game's logo.
+
+## The cores
+
+- **`emu.c` is written against the libretro API, not against one core.**
+  The core is a swappable `.so`. Releases ship bsnes and SwanStation (both
+  GPLv3, as RetroDS is). Snes9x is for experiments on your own machine
+  only: its licence is non-commercial and not GPL-compatible, so it is
+  never distributed, committed or bundled.
+- **Core copies, not instances.** bsnes and snes9x keep their state in
+  globals, so each running game (the live one, the hidden copy, the
+  logo's) is a separately loaded copy of the core (`system.c`'s
+  `coreCopies`: 3 for the Super Nintendo, 1 for the PlayStation). Android:
+  bsnes built once and packed under three sonames (`libsnes_a.so`,
+  `libsnes_b.so`, `libsnes_c.so`), SwanStation once (`libswanstation.so`),
+  each `dlopen`ed. Linux host: the same `.so` copied to several paths.
+  A `fork()` per capture is fine for host experiments and never used on
+  Android: forking a multithreaded ART/SDL process keeps only the calling
+  thread and can deadlock.
+- **The cores are patched only to read** (`scripts/cores/`):
+  `bsnes-memory.patch` hands out the game's memory and video RAM (fast PPU
+  only) and a Super FX or SA-1 cartridge's battery RAM as the save (bsnes
+  gave none, so Yoshi's Island never saved), and
+  `swanstation-vram.patch` the PlayStation's video memory. Two things in
+  bsnes's patch go further, both written down in `docs/DECISIONS.md`:
+  `retrods_hide` (`emu_hide`), which leaves layer 3 out of the picture's
+  first lines and one sprite at a place, for Super Mario World's status
+  bar when the player hides it (SMW-21); and a fix to
+  `Interface::cheats`, which lost a kept code's undo and on-state each
+  time a code was added, so cleared cheats stayed in the game. Its
+  accessors are still named `snesds*`.
+- **Game identity.** Super Nintendo: the CRC32 of the ROM with any
+  512-byte copier header stripped (file size % 1024 == 512), not the
+  internal header checksum. PlayStation: the disc's serial from its
+  `SYSTEM.CNF` (`SLUS-00067`, `disc.c`).
+- **The picture's size is a runtime value:** 256x224 normally, 512 wide in
+  hi-res, 239 lines with overscan, and the PlayStation's own sizes.
+  Nothing new may assume a fixed size (`GBA_W` / `GBA_H` are being
+  retired).
+
+## How a second screen is made
+
+Each game gets whichever way fits it (Philosophy 7), and each is checked
+against the game's own screen:
+
+- **Drawn from the game's ROM and RAM:** Super Metroid's map and SAMUS
+  page, A Link to the Past's items and dungeon maps, Super Mario World's
+  pages, Final Fantasy VI's battle pages.
+- **Assembled from the live game's own pictures:** A Link to the Past's
+  overworld, from the ground layer in video RAM as Link sees it.
+- **The game's own drawing read from video memory:** Symphony of the
+  Night's castle map.
+- **The game's own pictures taken on a hidden core copy:** Yoshi's
+  Island's glyph sheet and world panels (YI-7), and every game's logo.
+- **The game's own screen moved over:** Symphony of the Night's menu,
+  Final Fantasy VI's menus outside battle.
+- **The logo,** when nothing else fits.
+
+Capture on the hidden copy (`mapcap.c`) stays in the code, used by no
+game. There are no renderer patches (GBA DS's `emu_hud_*`, `emu_hide_*`,
+`SpriteRule` are gone); covering a piece of the game screen (Super
+Metroid's mini-map) is a frontend draw, listed in the game's rules.
+
+## The games, in short
+
+Each game's rules, addresses and data formats are its page in
+`docs/games/`; this is only what the code does, to find your way.
+
+- **Super Metroid** (`src/smmap.c`, `game_sm.c`; the profile's `native`).
+  The map and SAMUS page are drawn from the ROM and RAM, pixel-exact
+  against the game's pause screen (`tools/sm_map.py`, the harness's
+  `smmap` and `smtoggle`), scrolled on the GPU (drag, fling, glide). A tap
+  on an item on the SAMUS page switches it (the write exception, SM-10);
+  the reserve mode switch isn't done. No hidden copy runs for it.
+- **A Link to the Past** (`src/alttp.c`, `alttp_dungeon.c`,
+  `game_alttp.c`; ALTTP-1 to 17). The items screen (tap to select, a write
+  exception) with the zoom pane; X for the map. Outdoors the world is
+  assembled from the game's own ground layer as Link sees it (video RAM, a
+  core patch; the strips by area boundaries taken during the scroll), the
+  game's own clouds over the rest with a puffy edge, Link's sprite
+  walking, the world map's goal markers, the player's own markers, pinch
+  and tap zoom over the whole top screen. In dungeons, the dungeon map as
+  the game draws it (tiles decompressed from the ROM, its background
+  black). The items slide over the map with the game's own sounds. The
+  logo in special areas, at game over and the menus. At the title the
+  sword falls from the top screen into the game's across the gap between
+  the screens (`screen_gap_mm`).
+- **Symphony of the Night** (`src/sotn.c`, `game_sotn.c`; SOTN-1 to 8).
+  The castle map as the game draws it with a ROOMS pane, the logo from the
+  disc, and the game's own menu moved onto the second screen and widened,
+  worked with the game's buttons (no memory writes). Discs as `.cue` /
+  `.bin`, `.chd` or `.pbp`, with the player's `scph5501.bin`.
+- **Super Mario World** (`src/smw.c`, `game_smw.c`;
+  `docs/games/super-mario-world.md`). New Super Mario Bros.' lower screen
+  in the game's own pieces. The collection page: the totals, a panel for
+  each world laid out as its paths, branches on rows of their own once
+  found (from `USA_PATHS`), the levels entered as the overworld's own
+  tiles, Mario on his. The level page: the progress strip with what ends
+  the room, Mario and Yoshi as the game draws them, this visit's Dragon
+  Coins with the run meter, the status at the game screen's size. The
+  item falls from the second screen into the game's (SMW-11, Select held
+  back a moment), and the game screen's status bar is off on request
+  (SMW-21, `retrods_hide`). Its settings are on the pause menu's This game
+  page (SMW-20). Read from the ROM and the game's memory; two hand tables
+  (`USA_REGIONS`, `USA_PATHS`), checked against the ROM's exits walk.
+  Retired: the reserve tap, boss hits, Yoshi's mouth (SMW-9, 19, 18).
+- **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
+  `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
+  together from the game's own pictures taken on a hidden core copy (YI-7:
+  the glyph sheet once per ROM, the player's world panels from a state of
+  the game): the overworld page (the world panel to tap, each level's best
+  run, RetroDS's own record beside the save, the items), the level page
+  (the pause screen's tally live), the game screen's panel covered by the
+  logo on the scroll, the game's wipes and fades carried onto the top
+  screen (the boss's from its HDMA window table), the Toadies carrying
+  Baby Mario up across both screens. Taps press the game's buttons (the
+  D-pad walks its cursor, its tabs change world): nothing is written to
+  it. The crying and beeps settings are cheat codes (YI-18).
+- **Final Fantasy VI** (`src/ff6.c`, `game_ff6.c`;
+  `docs/games/final-fantasy-vi.md`). The game on the first screen, its
+  battle menus below as touch pages drawn from the game's data; menus
+  outside battle are the game's own picture, pad only. Audited against the
+  disassembly: `docs/games/ff6-coverage.md` says what was checked and how,
+  `tools/ff6_cases.py` stages its battles, `tools/ff6_save.py` makes their
+  saves, `tools/ff6_census.py` runs every formation.
+
+Chips: Yoshi's Island's Super FX works. Super Mario Kart (DSP-1: bsnes
+needs the firmware or HLE) is not a candidate.
+
+Which screen has the game: `swap`, until the player sets it, follows the
+screens' shapes (the one closer to 4:3 gets the game: the Duo's bottom
+screen). `top_screen` only says which display is physically on top.
+
+## src/
+
+- `emu.c` / `emu.h`: the libretro loader. A pool of core copies per
+  system (up to `EMU_CORES` = 3: the game, the map's hidden copy, the
+  logo's; the PlayStation has one); each `emu_open` takes a free one. The
+  ROM as played (copier header stripped, patches applied, from a `.zip`
+  too) is cached by CRC32 and loaded from there; a disc is given to the
+  core by its path. Game codes are that ROM file's CRC32 as 8 hex digits,
+  a disc's serial for the PlayStation. Battery saves
+  through `RETRO_MEMORY_SAVE_RAM`, written in the background as they
+  change. States in RetroArch's RASTATE format with RetroDS's blocks (SDSC:
+  ROM CRC, SDSX: the second screen); a PlayStation state names its disc
+  file inside SwanStation's part, so one of the same game saved with
+  another file of the disc (`.cue`, `.chd`, `.pbp`) is handed to the core
+  with this disc's path (`psx_state_for_disc`, #40; the file left as it
+  is). Rewind keeps XOR deltas of
+  same-instance states (taken without disturbing the game). Snapshots of
+  the live game for other copies must use `emu_state_save_live` with the
+  next frame's keys (the loop takes map and bug-report snapshots just
+  before a frame for that).
+- `system.c` / `system.h`: what differs between the consoles (kept
+  small): each system's file extensions, whether its core takes a path,
+  its BIOS and the BIOS's MD5, its core copies, where its work RAM sits
+  in the CPU's address space, its rewind keys. A game's system goes by
+  its file's extension.
+- `disc.c` / `disc.h`: PlayStation discs as `.cue` sheets with their
+  `.bin` tracks, `.chd` (libchdr, `third_party/libchdr`) or `.pbp` (the
+  first disc's zlib blocks; encrypted ones refused), by extension, behind
+  one `read_sector` (#40): the first data track's ISO 9660 file system, as
+  far as `SYSTEM.CNF` (the serial), the boot program (the RetroAchievements
+  hash) and the files RetroDS reads itself (SotN's logo). The harness's
+  `disc` prints what it reads; `check_games.py`'s `discs` compares SotN's
+  `.chd` and `.pbp` copies (made once, `tools/make_pbp.py`) with its `.cue`.
+- `smmap.c`: Super Metroid's second screen drawn from the cartridge and
+  the game's RAM (map, equipment page, item switching); `game_sm.c`'s
+  `native_*` show it in a play session (chrome as a picture, the map's layer and marker as
+  textures at screen-pixel offsets).
+- `alttp.c`, `alttp_dungeon.c`: A Link to the Past's second screen (the
+  items screen, the world map from the game's screens and its seen record,
+  the dungeon map, the title sword's place); `game_alttp.c`'s `alt_*`
+  show it in a play session:
+  the map as 512 x 512 pieces on the GPU (two textures each, written by
+  turns: a texture the GPU is drawing from is never written, which made
+  drivers wait), made on a thread of their own, the seen record's pieces
+  compressed on another ahead of its saves, the minute's
+  save copied on the game's thread and written on another.
+- `smw.c` / `smw.h`: Super Mario World's second screen from the ROM and
+  the game's memory (the collection page with each world's paths, the
+  level page, the item falling into the game); `game_smw.c`'s show it in
+  a play session, with its settings on the pause menu's This game page.
+- `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
+  battery save read, the hidden copy's runs (the glyph sheet, the
+  player's panels, the logo), the pages put together from the game's own
+  pictures, the map cover, the wipe profile; `game_yi.c` runs them in a
+  play session (a worker thread for the runs, the top screen's modes:
+  page, wipe, window mask, the Toadies, the logo; the cover over the game
+  screen; taps as the game's buttons; YI-18's cheat codes).
+- `sotn.c` / `sotn.h`: Symphony of the Night's second screen, read from
+  the game's RAM and video memory (SwanStation's patch): the castle map
+  and its cursor, the ROOMS count, the logo from the disc, and
+  `sotn_widen`, the game's menu widened to the second screen.
+  `game_sotn.c`'s `sot_*` show it in a play session: the map pane, and a
+  page across the game's own menu, opened and worked with its buttons
+  (no memory writes).
+- `writes.h`, `emu_apply` (`emu.c`): the only way the second screen writes
+  to a game (SM-10, ALTTP-10): full SNES addresses, each checked against
+  the game's list (`smmap_write_ranges`, `alttp_write_ranges`), all of a
+  batch or none, each byte logged old>new. The Python references are
+  `tools/alttp_items.py`, `alttp_world.py`, `alttp_gfx.py`,
+  `alttp_dungeon.py`; `tools/alttp_save.py` makes test saves.
+- `mapcap.c`: map capture on the hidden copy in a background thread
+  (no game uses it now: both draw their own; kept for games that won't,
+  the owner's choice, Nov 23, 2026), on a
+  normalized 256x224 picture (hi-res and interlaced ones halved): profiles
+  give coordinates on the SNES screen.
+- `profiles.c/.h`: everything game-specific (`MapProfile`), keyed by game
+  code (CRC32). Super Metroid and A Link to the Past; Symphony of the
+  Night has no profile (`sotn_is` in `sotn.c`).
+- `game.c`: a play session (input, the second screen, pause menu; the
+  five drawn second screens in `game_sm.c`, `game_alttp.c`,
+  `game_smw.c`, `game_yi.c` and `game_sotn.c`, what they share with it in
+  `game_screens.h`; the pause menu's Game page in two layouts,
+  `pause_menu` states or compact, `pause_geom`, each slot's picture
+  `<state>.png`). The
+  game's picture is `texW` x `texH` as the core draws it, shown as `picW` x
+  `picH` (256 x 224 or 239). The second screen is an SNES-sized picture
+  (`SNES_W` x `SNES_H`).
+- `logo.c`: the logo as a title-screen snapshot (the profile's `logo`
+  steps and box), made on the third core copy.
+- `android.c`: Android glue; already knows the Duo (`top_screen` picks the
+  larger display; `screen_ppi` knows both panels).
+- `ra.c`: RetroAchievements (rcheevos' `rc_client`, casual only: sign-in,
+  server calls on a worker thread, popups, the list); `ra_game.c` what it
+  needs from the game, testable without it: the hash (SNES: the ROM's MD5;
+  PlayStation: the boot program's, `disc_boot_program`) and the memory
+  map (rcheevos' `consoleinfo.c`).
+- `clip.c`: video clips (issue #28, Android, off by default): each
+  screen's picture copied to a texture as `ui.c` draws it, both drawn 30
+  or 60 times a second onto the H.264 encoder's surface (a recordable EGL
+  context of its own, sharing SDL's textures; the encoder made on a
+  thread of its own), AAC from the sound as it's queued; the last 15 s,
+  30 s or a minute kept encoded in memory, Save Clip muxes them to
+  Pictures/RetroDS (screenshots go there too) and tells the media store.
+  The log's `clips:` line every 300 frames gives its cost.
+- `library.c`, `ui.c`, `config.c`, `paths.c`, `patch.c`: the game
+  list, drawing, settings, folders and patches, inherited
+  from GBA DS and mostly system-agnostic. Buttons (`ui_key`) are glass
+  since Dec 7, 2026 (the owner: the bevelled keys looked dated): a
+  capsule, or a card with round corners when tall (`ui_key_radius`),
+  each look and size made as a picture once (`key_glass`); the selected
+  one's glow breathes (`key_glow`). Lists draw no key per row: the rows'
+  text, `ui_group_line` between them, a key for the selected one (the
+  owner's choice of four mockups, `../ui-mockups/list-styles.png`). The game list's buttons are a dock
+  at the bottom (`dockSel`: R2, or Down from the last row; L2 back): round
+  theme and view buttons, and one pill as the top screen's hints, SELECT
+  Help, START Settings (`dock_pill`); Help has General and Supported Games
+  tabs (`draw_help`). Panels are solid; a plain key on one is `KEY_FLAT`
+  (no rim). Three of the menus' icons are pictures (`assets/icons/`, the owner's,
+  embedded by `tools/embed_icons.py`, drawn in any colour by `ui_icon`);
+  the rest are drawn from rectangles (`draw_tab_icon`).
+- Settings' two-pane pages (#53's layout, shared since #93): a `SetPage`
+  with `groups` (`PaneGroup`: a name, rows, steps), drawn by
+  `draw_pane_page` and worked by `pane_input` (the groups on the left, the
+  chosen one's rows and steps or note on the right). Look and Feel's
+  (App Appearance until #90) `appearanceGroups[]` (Theme, Menus, Library
+  Art, Library Logos) and Integrations' `integrations[]` (#53, #90:
+  RetroAchievements, SteamGridDB, Cocoon FE, ES-DE), one group per app.
+  `secret.c`: the player's secrets (RetroAchievements' token, SteamGridDB's
+  key), encrypted with an Android Keystore key in the app's own no-backup
+  folder (`Secrets.java`), 0600 files on the desktop; `retrods.cfg`'s
+  `ra_password` and `steamgriddb_key` moved there and out of the file;
+  credentials go over https only (`http_secure_url`). `cocoon.c`: Cocoon FE's custom players, `RetroDS/cocoon/snes.yaml`
+  and `psx.yaml`. `esde.c`: RetroDS first in ES-DE's `snes` and `psx`
+  (`custom_systems`, copies of ES-DE 3.5.0's own entries; `make test-esde`
+  against ES-DE's lists in `../test-data/es-de/`).
+- `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
+  game list's hero art and logos from steamgriddb.com with the player's
+  own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;
+  never in the source, the logs or curl's command line: `http_request`
+  gives curl its headers on stdin). Lookups and downloads on a worker
+  thread, decoding on another; each game's art kept in
+  `<state_dir>/steamgriddb/<CODE>/` with `art.cfg`. The picker (Y on the
+  game list) has Heroes, Logos and Search tabs. `library.c`'s
+  `draw_preview_art` draws the top screen (`steamgriddb_layout` fill or
+  banner, `steamgriddb_logo` left, centre or right, `steamgriddb_brand` RetroDS's
+  logo left or right, `steamgriddb_save` the save-state picture, `steamgriddb_logo_size`; a
+  game's own in `<CODE>/look.cfg`, the picker's Layout tab, laid over by
+  `art_cfg`; art kept as it came when it's small enough, else a hero as
+  JPEG and a logo as PNG; `sgdb_progress` on the picker; `steamgriddb_bounce` the logo's bob;
+  `steamgriddb_brand_size` RetroDS's logo (100: as without the art); the
+  hints as glass pills over the art (`draw_glass_bar`, the art to the
+  screen's bottom); no version number on the top screen;
+  `steamgriddb_tiles` the grid's tiles as the hero (cut to the tile,
+  `tile_hero`) with the logo where `tile_logo_rect` puts it; from one
+  game to the next the hero, logo and picture fade: `art_stash`; a game with no hero
+  keeps the same layout over plain black); off, the top screen is as before.
+
+## Building
+
+- Cores: `scripts/build-cores.sh` (bsnes and SwanStation at pinned
+  commits with `scripts/cores/bsnes-memory.patch` and
+  `scripts/cores/swanstation-vram.patch`, into `../cores`; `snes9x` also
+  builds snes9x for local experiments; `android` builds both with the NDK).
+- Desktop: `scripts/setup-host.sh` once (SDL2 into `deps/`, the cores, the
+  app, the harness, and `build/host/bsnes_libretro.so` and
+  `swanstation_libretro.so` linked to the cores),
+  then `make` (`build/host/retrods`) and `make tools`
+  (`build/host/retrods-harness`). Host builds run with the SDL in `deps/`
+  (rpath). The app finds bsnes in `RETRODS_CORE`, else
+  `bsnes_libretro.so` beside the program, and SwanStation in
+  `RETRODS_PSX_CORE`, else `swanstation_libretro.so`, and copies each
+  into `<state_dir>/cache/` once per core copy. PlayStation games need
+  the player's `scph5501.bin` in `bios/` in the data folder
+  (`RetroDS/bios` on Android).
+- Android: `scripts/build-android.sh` (SDL2, the cores with the NDK, bsnes
+  packed three times as `libsnes_{a,b,c}.so` with their own sonames by
+  patchelf, SwanStation once as `libswanstation.so`, extracted to `nativeLibraryDir`, passed as `RETRODS_CORE_DIR`). It needs
+  the SDK and NDK, so it runs on GitHub Actions
+  (`.github/workflows/android.yml`: pushes to `retrods`, pull requests into
+  it, "Run workflow"); release-signed with the repo's secrets (the key is
+  in the owner's `~/.config/snes-ds-signing/`). Getting it onto the Duo:
+  `docs/DEVICE.md`.
+- Platforms: Android and the Linux desktop only.
+
+`CONTRIBUTING.md` has the short version for a first build.
+
+## Names
+
+The app is RetroDS everywhere: binary `retrods`, `retrods.cfg`,
+`RETRODS_*` variables and macros, Android package and application ID
+`io.github.iosue_iulianus.retrods` (JNI names write its `_` as `_1`:
+`Java_io_github_iosue_1iulianus_retrods_...`), classes `RetroDsActivity`
+and `RetroDsHereActivity`, the "RetroDS" folder on Android. The logo and
+icon are the owner's (`assets/brand/source/`; `tools/logo_transparent.py`
+and `tools/make_brand.py --logo-only` for the app's banner,
+`tools/make_icon.py` for the launcher icon).
+
+Kept from SNES DS on purpose, so old installs and states keep working: the
+signing key (alias `snesds`), the state blocks `SDSC` / `SDSX` (old states
+load), the bsnes patch's `snesds*` accessors, and the first-start copy
+from the "SNES DS" folder (`RetroDsActivity.importSnesDs`).
+
+GBA DS is named on purpose in the README's credits, `CLAUDE.md`,
+Philosophy, the changelog's opening, `docs/reference/gba/` and the APK's
+licence notice.
+
+## Inherited from GBA DS
+
+Much of `src/` is GBA DS's (the game list, menus, settings, Android
+glue). Its own session notes, with the detail on every inherited
+subsystem, are `git show 3b452dc:CLAUDE.md` (GBA DS v1.5.6, the commit
+RetroDS starts from). RetroDS no longer follows GBA DS (the owner, Dec 9,
+2026): the `upstream` remote is kept for reference only.
+
+GBA DS's pages for the GBA versions of A Link to the Past and Final
+Fantasy IV, V and VI, and its general rules (GEN-1 and on, the rule
+format), are kept in `docs/reference/gba/` as references; other GBA
+games' pages are in git history (`git show 3b452dc:docs/games/<game>.md`).
+
+Some comments inherited from GBA DS (version mentions, `src/profiles.c`'s
+mask tables) still describe GBA DS's games or say RetroDS where they
+meant GBA DS or SNES DS.
+
+Left by the rename, still to tidy (re-checked Dec 9, 2026, #47):
+
+- The wiki has only Home and Philosophy, but the pause menu's "No cheats
+  found (see Cheats in the wiki)" and a comment in `game.c`
+  (`wiki/Overlays.md`) point at pages it doesn't have.
+- The `.po` files keep about 276 strings the app no longer has, among
+  them the old theme hint that named the web player and the three fuzzy
+  display hints (none of them shown; `tools/i18n.py` could drop them).
+- Linux features with ROCKNIX roots: CPU clocks, the volume file
+  `RETRODS_VOLUME`, `launch.sh`'s `pause_services` and `watch_system`, the
+  battery from `/sys`.
+- Region flags in the game list are drawn by the code but never set (SNES
+  game codes carry no region: perhaps from the ROM header's destination
+  code).
