@@ -1030,17 +1030,6 @@ enum { LP_INPUT, LP_LIST, LP_TOP, LP_PRESENT, LP_WAIT, LP_N };
 static double partSum[LP_N], partMax[LP_N];
 static unsigned partN;
 static Uint64 partAt;
-/* (temporary, #98: the top screen's pieces) */
-static double topSum[11], topMax[11];
-static Uint64 topAt;
-static void top_mark(int i) {
-	Uint64 now = SDL_GetPerformanceCounter();
-	if (i > 0 && topAt) {
-		double ms = (double) (now - topAt) * 1000.0 / SDL_GetPerformanceFrequency();
-		topSum[i] += ms, topMax[i] = SDL_max(topMax[i], ms);
-	}
-	topAt = now;
-}
 static void list_mark(int part) {
 	Uint64 now = SDL_GetPerformanceCounter();
 	if (partAt) {
@@ -1094,10 +1083,6 @@ static void list_frames(bool shown) {
 		for (int i = 0; i < LP_N && partN; ++i)
 			k += (size_t) snprintf(parts + k, sizeof(parts) - k, "%s%s %.1f/%.1f", i ? ", " : "", names[i], partSum[i] / partN, partMax[i]);
 		if (partN) fprintf(stderr, "list: a frame's parts, mean/worst ms: %s\n", parts);
-		k = 0;
-		for (int i = 1; i < 11 && partN; ++i) k += (size_t) snprintf(parts + k, sizeof(parts) - k, " %d:%.2f/%.1f", i, topSum[i] / partN, topMax[i]);
-		if (partN) fprintf(stderr, "list: the top screen's pieces:%s\n", parts);
-		memset(topSum, 0, sizeof(topSum)), memset(topMax, 0, sizeof(topMax));
 	}
 	memset(partSum, 0, sizeof(partSum)), memset(partMax, 0, sizeof(partMax)), partN = 0;
 	movesAt = listMoves, windowAt = now, n = 0, sum = worst = worstWork = 0;
@@ -1683,7 +1668,6 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	fade_prune(&logoF, now, true);
 	fade_prune(&thumbF, now, false);
 
-	top_mark(3); /* (art_cfg, the start) */
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, banner ? C_BG : (SDL_Color) { 0, 0, 0, 255 });
 	/* (the art to the screen's bottom, the glass pills over it, drawn last;
 	 * the logo and the picture keep above them) */
@@ -1718,7 +1702,6 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	if (!banner) draw_fade(scr, fadeTex[1], (SDL_Rect) { 0, area.h * 11 / 20, area.w, area.h - area.h * 11 / 20 }, 255);
 	ui_clip(scr, NULL);
 
-	top_mark(4); /* (the hero) */
 	int m = px * 6, mx = px * 12;
 	/* our logo at the top left or right (its dark-theme one: it's over art):
 	 * Large, as without SteamGridDB (the same size and place), Small or Off
@@ -1746,7 +1729,6 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 		brandBottom = y + h;
 	}
 
-	top_mark(5); /* (our logo) */
 	/* the picture's plate, bottom right: always its full size (drawn after the logo) */
 	SDL_Color light = { 228, 228, 238, 255 };
 	int capH = px * 5, pp = px * 3, rad = px * 3;
@@ -1759,7 +1741,6 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	int plateW = tw + pp * 2, plateH = th + pp * 2 + capH + (int) (px * 5);
 	SDL_Rect plate = { r.w - mx / 2 - plateW, stripTop - (int) (px * 4) - plateH, plateW, plateH };
 
-	top_mark(6); /* (game_paths, continue_label) */
 	/* the game's logo, coming in across the old one going (a reverse zoom) */
 	const ArtPic* lp = art_ready(&sgLogoPic) ? &sgLogoPic : NULL;
 	ArtPic rom = { 0 };
@@ -1780,7 +1761,6 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 		logoShownRect = a;
 	}
 
-	top_mark(7); /* (the logo) */
 	/* the picture of where it carries on from, with its date, over the old one */
 	if (save) {
 		ui_fill_round(scr, plate, (SDL_Color) { 0, 0, 0, 170 }, rad + pp);
@@ -1805,15 +1785,12 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 		thumbShownRect.w = 0;
 	}
 
-	top_mark(8); /* (the plate) */
 	/* the hints, and a romhack's note or "Single screen only", as glass
 	 * pills (what SteamGridDB's worker is doing shows on the picker) */
 	char line[400];
 	game_note(g, line, sizeof(line));
 	if (!line[0] && !g->supported) snprintf(line, sizeof(line), "%s", tr("Single screen only: plays normally"));
-	top_mark(9); /* (game_note) */
 	draw_glass_bar(cfg, scr, previewNote ? previewNote : line);
-	top_mark(10); /* (the glass bar) */
 }
 
 /* the settings with the game's own look over them (the picker's Layout
@@ -1901,7 +1878,6 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	load_brand();
-	top_mark(0);
 	bool art = nGames > 0 && sel >= 0 && sgdb_active(cfg);
 	/* the game shown: the selection, at once when it moved by itself;
 	 * moving through the list (moves closer than ART_SKIP_MS) the art stays
@@ -1922,12 +1898,10 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	artShownSel = shownSel;
 	sel = shownSel;
 	if (nGames > 0 && sel >= 0) load_thumbs(cfg, sel);
-	top_mark(1); /* (the switch, load_thumbs) */
 	if (art) {
 		/* (the art screen for every game while SteamGridDB is on, a hero
 		 * or not: no jumps between the two layouts) */
 		art_update(sel);
-		top_mark(2); /* (art_update) */
 		/* (Look and Feel open: Settings' values, not the game's own) */
 		previewNote = look ? look_note(sel) : NULL;
 		draw_preview_art(look ? cfg : art_cfg(cfg, sel), scr, sel);
