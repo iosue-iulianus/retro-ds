@@ -166,7 +166,18 @@ games.
 
 START on the game list, or the dock's pill. The first page is seven tiles
 and Back; each tile opens a page of rows (`setPages`), or two panes
-(Look and Feel and Integrations, below):
+(Look and Feel and Integrations, below).
+
+**Back is at the bottom left of every page** (#107, the owner's pick of
+three places from mockups at the Duo's and the Thor's sizes, Dec 12, 2026;
+it was bottom right on some pages and bottom left on others): at the left
+of the first page's last row, System beside it; under a two-pane page's
+groups; on a page of rows, System, Help and the art picker a key at the
+bottom left, the page's note (Help's switch, the picker's credit) to its
+right. The Folders and Updates panels are a column of buttons, Back the
+last. B goes back from anywhere, and a tap outside the panel.
+
+The pages:
 
 | Category | Rows |
 |---|---|
@@ -195,8 +206,9 @@ chosen one on the right: its rows (settings or actions, drawn as other
 pages' rows; they scroll when they don't fit), then how to use it (its
 steps) or the chosen row's note, then what the last action did. Up and
 down move in the list, right or A goes to its rows, left on an action or
-B comes back (left and right step a setting); L1 / R1 change group from
-either pane, as the pause menu's pages. Greyed-out rows are passed over; a
+B comes back (left and right step a setting). L1 / R1 do nothing here
+(the owner, Dec 12, 2026, #107: the groups aren't a bar of tabs; they
+changed group from #93 until then). Greyed-out rows are passed over; a
 group with every row greyed out says why and isn't entered. The page opens
 on its first group, as the pause menu opens on its first page. Touch: a
 group, a row (the value's left part steps back), a finger dragged down the

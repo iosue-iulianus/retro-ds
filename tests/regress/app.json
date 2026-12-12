@@ -140,6 +140,8 @@
     "+4 -",
     "+6 DOWN",
     "+4 -",
+    "+6 RIGHT",
+    "+4 -",
     "+6 A",
     "+4 -",
     "+10 DOWN",
@@ -316,7 +318,7 @@
    "id": "app-hints-follow-settings",
    "rules": [],
    "state": "list",
-   "expect": "#107: the hint pill at the top screen's bottom right follows what's open on the list's screen. The game list: A Play, B Quit. START: Settings' first page, A Choose, B Back; four ticks into the change the old hints are going and the pill is between its two widths (mid), then at rest (home). A on In-Game: its first row a setting, A Change, B Back. B, RIGHT, A: Look and Feel, its groups chosen, A Choose, B Back and no L1 R1 (a two-pane page shows none). B, B: the game list's again. SELECT: Help's General, B Back, L1 R1 Tabs, the L1 and R1 keys at either end of its two tabs; R1: Supported Games, A Choose first.",
+   "expect": "#107: the hint pill at the top screen's bottom right follows what's open on the list's screen. The game list: A Play, B Quit. START: Settings' first page (Back at the left of its last row, System beside it), A Choose, B Back; four ticks into the change the old hints are going and the pill is between its two widths (mid), then at rest (home). A on In-Game: its first row a setting, A Change, B Back; Back at the bottom left, the row's note to its right. B, RIGHT, A: Look and Feel, its groups chosen, A Choose, B Back and no L1 R1 (a two-pane page shows none); R1 there changes nothing (r1: the same picture). B, B: the game list's again. SELECT: Help's General, B Back, L1 R1 Tabs, the L1 and R1 keys at either end of its two tabs, Back at the bottom left; R1: Supported Games, A Choose first, the list's switch right of Back.",
    "script": [
     "60 SHOT:list",
     "+2 START",
@@ -333,6 +335,9 @@
     "+6 A",
     "+4 -",
     "+25 SHOT:panes",
+    "+2 R",
+    "+4 -",
+    "+25 SHOT:r1",
     "+2 B",
     "+4 -",
     "+6 B",
@@ -429,6 +434,30 @@
        1080
       ]
      }
+    },
+    {
+     "type": "same",
+     "what": "R1 on a two-pane page does nothing: the first group's rows still (the selected key's glow breathes, so only the rows are compared)",
+     "a": {
+      "shot": "panes",
+      "screen": "bottom",
+      "rect": [
+       420,
+       150,
+       1260,
+       500
+      ]
+     },
+     "b": {
+      "shot": "r1",
+      "screen": "bottom",
+      "rect": [
+       420,
+       150,
+       1260,
+       500
+      ]
+     }
     }
    ]
   },
@@ -444,7 +473,13 @@
     "+4 -",
     "+6 A",
     "+4 -",
-    "+6 L",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
     "+4 -",
     "+6 RIGHT",
     "+4 -",

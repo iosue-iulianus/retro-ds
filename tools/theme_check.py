@@ -214,15 +214,15 @@ RUNS = [
         "script": ["60 SHOT:list-grid"] + press("X") + ["+10 SHOT:list-list"] + press("START") +
                   ["+16 SHOT:settings"] + press("A") + ["+16 SHOT:settings-in-game"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-appearance"] + press("DOWN") + press("RIGHT") +
-                  ["+10 SHOT:settings-appearance-menus"] + press("R") + ["+10 SHOT:settings-appearance-art"] +
-                  press("R") + ["+10 SHOT:settings-appearance-logos"] +
-                  press("R") + ["+10 SHOT:settings-appearance-achievements"] + press("B") +
+                  ["+10 SHOT:settings-appearance-menus"] + press("B") + press("DOWN") + ["+10 SHOT:settings-appearance-art"] +
+                  press("DOWN") + ["+10 SHOT:settings-appearance-logos"] +
+                  press("DOWN") + ["+10 SHOT:settings-appearance-achievements"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-screens"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-controls"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-speed"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("DOWN") + ["+10 SHOT:settings-integrations-sgdb"] +
                   press("DOWN") + ["+10 SHOT:settings-integrations-cocoon"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
-                  press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
+                  press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
                   press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
     },
     {

@@ -2905,26 +2905,11 @@ static SDL_Rect set_row(int scr, int n, int i);
 static SDL_Rect set_row_gap(int scr, int n, int i, int gapAt);
 static SDL_Rect set_row_gaps(int scr, int n, int i, int gaps);
 
-/* ---- #107's mockups, for the owner to pick from: where Back goes on
- * Settings' pages (RETRODS_MOCK_BACK: right, left or top; none: as it was).
- * What isn't picked goes, with this, before the pull request. */
-enum { BACK_TODAY, BACK_RIGHT, BACK_LEFT, BACK_TOP };
-static int back_at(void) {
-	static int at = -1;
-	if (at < 0) {
-		const char* e = SDL_getenv("RETRODS_MOCK_BACK");
-		at = !e ? BACK_TODAY : !strcmp(e, "right") ? BACK_RIGHT : !strcmp(e, "left") ? BACK_LEFT : !strcmp(e, "top") ? BACK_TOP : BACK_TODAY;
-	}
-	return at;
-}
-/* Back at the left of a page's heading strip (BACK_TOP) */
+/* Back is at the bottom left of every Settings page (#107, the owner's pick
+ * of three places, Dec 12, 2026): under a two-pane page's groups, and on the
+ * other pages a key this size, the page's note to its right. */
 #define BACK_W 40
 #define BACK_H 14
-static SDL_Rect back_top(int scr) {
-	int px = (int) ui_px(scr);
-	SDL_Rect p = set_panel(scr);
-	return (SDL_Rect) { p.x + px * 6, p.y + px * 11 - px * BACK_H / 2, px * 32, px * BACK_H };
-}
 
 /* The L1 and R1 keys at either end of a row of tabs (#107), as the pause
  * menu's tab bar has them: the art is 25:16, 9/10 of the tabs' height wide.
@@ -3094,22 +3079,20 @@ static int helpTab; /* 0 General, 1 Supported Games */
 static SDL_Rect help_tab(int scr, int i) {
 	float px = ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	/* (between the L1 and R1 keys, #107; with Back at the top, after it) */
+	/* (between the L1 and R1 keys, #107) */
 	int h = px * 16, x0 = p.x + (int) (px * 6) + shoulder_w(scr, h), x1 = p.x + p.w - (int) (px * 6) - shoulder_w(scr, h);
-	if (back_at() == BACK_TOP) x0 += (int) px * 32 + (int) px * 3;
 	int gap = px * 3, w = (x1 - x0 - gap) / 2;
 	return (SDL_Rect) { x0 + i * (w + gap), p.y + (int) (px * 6), w, h };
 }
 
-/* the buttons along the bottom: [0] the list's switch (Supported Games' tab), [1] Back */
+/* the buttons along the bottom: [1] Back, at the left as on every page (#107), then [0] the list's
+ * switch (Supported Games' tab) */
 static SDL_Rect help_button(int scr, int i) {
 	float px = ui_px(scr);
 	SDL_Rect p = set_panel(scr);
 	int gap = px * 3, h = px * 16, y = p.y + p.h - (int) (px * 6) - h, x = p.x + (int) (px * 6), w = p.w - (int) (px * 12);
 	int w0 = (w - gap) * 62 / 100;
-	if (back_at() == BACK_TOP) return i == 0 ? (SDL_Rect) { x, y, w, h } : (SDL_Rect) { x, p.y + (int) (px * 6), (int) px * 32, h };
-	if (back_at() == BACK_LEFT) return i == 0 ? (SDL_Rect) { x + w - w0, y, w0, h } : (SDL_Rect) { x, y, w - w0 - gap, h };
-	return i == 0 ? (SDL_Rect) { x, y, w0, h } : (SDL_Rect) { x + w0 + gap, y, w - w0 - gap, h };
+	return i == 0 ? (SDL_Rect) { x + w - w0, y, w0, h } : (SDL_Rect) { x, y, w - w0 - gap, h };
 }
 
 /* "Also list single-screen games" / "List only second-screen games": the
@@ -3138,7 +3121,6 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 	/* (set smaller, a little at a time, until it fits above the buttons: the
 	 * card doesn't scroll, and the text grows, translated too) */
 	int room = help_button(scr, 0).y - (int) (px * 4) - y;
-	if (back_at() == BACK_TOP && !helpTab) room = p.y + p.h - (int) (px * 26) - y; /* (General: its note along the bottom) */
 	float s = px;
 	for (;;) {
 		int h = 0;
@@ -3200,19 +3182,11 @@ static void draw_settings_frame(int scr, const SettingsGeom* g, int sel, const c
 	}
 }
 
-/* a page's helper text: beside Back (to its left, wrapped), the block centred on Back's height;
+/* a page's helper text: beside Back (to its right, wrapped), the block centred on Back's height;
  * a second part (bold) goes under the first */
 static void set_notes(int scr, SDL_Rect panel, SDL_Rect back, const char* t1, SDL_Color c1, int f1, const char* t2, SDL_Color c2, int f2) {
 	int px = (int) ui_px(scr), cap = px * 4;
-	int x = panel.x + px * 8, w = back.x - px * 4 - x;
-	if (back.y < panel.y + panel.h / 2) {
-		/* (Back in the heading: the whole strip along the bottom) */
-		w = panel.w - px * 16;
-		back = (SDL_Rect) { panel.x, panel.y + panel.h - px * 5 - px * BACK_H, 0, px * BACK_H };
-	} else if (back.x < panel.x + panel.w / 3) {
-		/* (Back at the left: to its right) */
-		x = back.x + back.w + px * 4, w = panel.x + panel.w - px * 8 - x;
-	}
+	int x = back.x + back.w + px * 4, w = panel.x + panel.w - px * 8 - x;
 	int gap = t1 && t2 ? px * 3 : 0;
 	/* (the block is centred on Back's height and may use the room down to the panel's edge: a longer text,
 	 * as in German, is set smaller until it fits, then wrapped) */
@@ -3697,36 +3671,36 @@ static SDL_Rect set_panel(int scr) {
 	return (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
 }
 
-/* home: 2 x 4 tiles, the categories, System, Back */
+/* home: 2 x 4 tiles, the categories, then Back at the left of the last row (as on every page, #107)
+ * and System beside it. tile_slot: a tile's place in the grid, by rows; slot_tile: the tile there. */
+static int tile_slot(int i) {
+	return i == SET_BACK ? SP_SYSTEM : i == SP_SYSTEM ? SET_BACK : i;
+}
+static int slot_tile(int slot) {
+	return tile_slot(slot); /* (the two change places) */
+}
 static SDL_Rect set_tile(int scr, int i) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
 	int top = p.y + px * 22, gap = px * 4, rows = 4;
 	int w = (p.w - px * 12 - gap) / 2, h = (p.y + p.h - px * 6 - top - gap * (rows - 1)) / rows;
 	if (i == SET_BACK && SET_TILES % 2) return (SDL_Rect) { p.x + px * 6, top + (i / 2) * (h + gap), w * 2 + gap, h }; /* (alone in its row: across it) */
-	if (back_at() == BACK_TOP) {
-		/* (Back in the heading; System alone in the last row, across it) */
-		if (i == SET_BACK) return back_top(scr);
-		if (i == SP_SYSTEM) return (SDL_Rect) { p.x + px * 6, top + (i / 2) * (h + gap), w * 2 + gap, h };
-	}
-	if (back_at() == BACK_LEFT && i >= SP_SYSTEM) i = i == SET_BACK ? SP_SYSTEM : SET_BACK; /* (Back at the left of the last row) */
+	i = tile_slot(i);
 	return (SDL_Rect) { p.x + px * 6 + (i % 2) * (w + gap), top + (i / 2) * (h + gap), w, h };
 }
 
-/* a page: n rows, then Back, at the right of the strip under the rows (the note
- * flows round it). gapAt: a row with a little more room above it (System: before
+/* a page: n rows, then Back, at the left of the strip under the rows (the note
+ * to its right). gapAt: a row with a little more room above it (System: before
  * Reset settings), or -1 */
 static SDL_Rect set_row_gaps(int scr, int n, int i, int gaps) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
 	int top = p.y + px * 22, gap = px * 2, extra = px * 6;
 	int nGaps = __builtin_popcount(gaps & ((1 << n) - 1)); /* (a bit per slot with room before it) */
-	int backW = px * 40, backH = px * 14, strip = px * 28;
+	int backW = px * BACK_W, backH = px * BACK_H, strip = px * 28;
 	int avail = p.y + p.h - px * 5 - strip - top - extra * nGaps;
 	int h = SDL_min(px * 18, avail / SDL_max(1, n) - gap);
-	if (i == n && back_at() == BACK_TOP) return back_top(scr);
-	if (i == n && back_at() == BACK_LEFT) return (SDL_Rect) { p.x + px * 6, p.y + p.h - px * 5 - backH, backW, backH };
-	if (i == n) return (SDL_Rect) { p.x + p.w - px * 6 - backW, p.y + p.h - px * 5 - backH, backW, backH };
+	if (i == n) return (SDL_Rect) { p.x + px * 6, p.y + p.h - px * 5 - backH, backW, backH };
 	int before = __builtin_popcount(gaps & ((2 << i) - 1) & ((1 << n) - 1));
 	return (SDL_Rect) { p.x + px * 6, top + i * (h + gap) + before * extra, p.w - px * 12, h };
 }
@@ -3741,7 +3715,6 @@ static SDL_Rect set_row(int scr, int n, int i) {
 static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
 	int px = (int) ui_px(scr), cap = px * 10;
 	int w = ui_label_width(scr, cap, title), maxW = p.w - px * 12;
-	if (back_at() == BACK_TOP) maxW = p.w - 2 * (px * 6 + back_top(scr).w + px * 4) - (icon >= 0 ? cap * 5 / 2 : 0); /* (centred, clear of Back) */
 	if (w > maxW) cap = cap * maxW / w;
 	int tx = p.x + p.w / 2;
 	if (icon >= 0) {
@@ -3806,10 +3779,8 @@ static SDL_Rect pane_item(int scr, int i) {
 }
 static SDL_Rect pane_back(int scr) {
 	int px = (int) ui_px(scr);
-	SDL_Rect p = set_panel(scr), l = pane_list(scr);
-	if (back_at() == BACK_TOP) return back_top(scr);
-	if (back_at() == BACK_RIGHT) return (SDL_Rect) { p.x + p.w - px * 6 - px * BACK_W, p.y + p.h - px * 5 - px * BACK_H, px * BACK_W, px * BACK_H };
-	return (SDL_Rect) { l.x, l.y + l.h - px * 14, l.w - PANE_GAP * px, px * 14 };
+	SDL_Rect l = pane_list(scr);
+	return (SDL_Rect) { l.x, l.y + l.h - px * BACK_H, l.w - PANE_GAP * px, px * BACK_H };
 }
 static SDL_Rect pane_card(int scr) {
 	int px = (int) ui_px(scr);
@@ -3883,24 +3854,7 @@ static SDL_Rect pane_pic(int scr, int nv) {
 	int top = last.y + last.h + px * 26, bottom = c.y + c.h - px * 4;
 	int w = c.w - px * 8, h = w * 3 / 4;
 	if (h > bottom - top) h = SDL_max(px * 20, bottom - top), w = h * 4 / 3;
-	SDL_Rect r = { c.x + (c.w - w) / 2, top + (bottom - top - h) / 2, w, h };
-	if (back_at() == BACK_RIGHT) {
-		/* (Back at the pane's bottom right: the picture beside it, in the middle of the room to its left) */
-		SDL_Rect b = pane_back(scr);
-		int room = b.x - px * 4 - c.x;
-		if (r.x + r.w > b.x - px * 4 && r.y + r.h > b.y - px * 3) {
-			/* (beside Back, or above it: whichever leaves it larger) */
-			int besideW = SDL_min(r.w, room), aboveH = SDL_min(h, b.y - px * 3 - top);
-			if (besideW >= aboveH * 4 / 3) {
-				if (r.w > room) r.w = room, r.h = room * 3 / 4, r.y = top + (bottom - top - r.h) / 2;
-				r.x = c.x + (room - r.w) / 2;
-			} else {
-				r.h = SDL_max(px * 20, aboveH), r.w = r.h * 4 / 3;
-				r.x = c.x + (c.w - r.w) / 2, r.y = top + (b.y - px * 3 - top - r.h) / 2;
-			}
-		}
-	}
-	return r;
+	return (SDL_Rect) { c.x + (c.w - w) / 2, top + (bottom - top - h) / 2, w, h };
 }
 static bool ra_grid(const Config* cfg) {
 	return !strcmp(cfg->raPage, "grid");
@@ -3979,7 +3933,7 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	/* the chosen one (Back chosen: the last one shown) */
 	const PaneGroup* g = &gs[SDL_min(paneSel, ng - 1)];
 	SDL_Rect c = pane_card(scr);
-	ui_group_vline(scr, c.x - px * 2, c.y, pane_list(scr).h); /* (no card: a line between the panes) */
+	ui_group_vline(scr, c.x - px * 2, c.y, c.h); /* (no card: a line between the panes) */
 	int tx = c.x + px * 4, tw = c.w - px * 6;
 	const Setting* rows[PANE_KEYS];
 	const char* ids[PANE_KEYS];
@@ -4010,11 +3964,9 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	}
 	/* under the rows: how to use it, or the chosen row's note; then what the last action did */
 	SDL_Rect last = n ? pane_row(scr, nv - 1) : (SDL_Rect) { c.x, c.y, 0, 0 };
-	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, back_at() == BACK_RIGHT ? pane_back(scr).x - px * 4 - tx : tw, px * 4, integMsg) + px * 4 : 0;
+	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, tw, px * 4, integMsg) + px * 4 : 0;
 	SDL_Rect area = { tx, last.y + last.h + px * 7, tw, 0 };
 	area.h = c.y + c.h - px * 5 - msgH - area.y;
-	int msgW = tw;
-	if (back_at() == BACK_RIGHT) area.h -= px * (BACK_H + 3), msgW = pane_back(scr).x - px * 4 - tx; /* (clear of Back) */
 	if (g->pics) {
 		draw_pane_pic(cfg, scr, nv, g->pics);
 		area.h = pane_pic(scr, nv).y - px * 6 - area.y;
@@ -4034,7 +3986,7 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 		if (t1) y = ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t1, C_DIM) + px * 3;
 		if (t2) ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t2, C_GOLD);
 	}
-	if (integMsg[0]) ui_font_wrap(scr, TF_BODY, tx, c.y + c.h - px * 4 - msgH + px * 3, msgW, px * 4, integMsg, integOk ? C_GOLD : C_DIM);
+	if (integMsg[0]) ui_font_wrap(scr, TF_BODY, tx, c.y + c.h - px * 4 - msgH + px * 3, tw, px * 4, integMsg, integOk ? C_GOLD : C_DIM);
 }
 
 static void setting_changed(Config* cfg, const Setting* st);
@@ -4094,13 +4046,8 @@ static bool pane_input(Config* cfg, int ls) {
 	int n = pane_rows(g, rows, ids);
 	bool back = btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME);
 	int was = paneSel;
-	/* L1 / R1: the group before or after, wherever the focus is (as the pause menu's pages) */
-	if ((btn_pressed(B_L) || btn_pressed(B_R)) && paneSel < ng) {
-		paneSel = (paneSel + (btn_pressed(B_R) ? 1 : ng - 1)) % ng;
-		g = &gs[paneSel], n = pane_rows(g, rows, ids);
-		if (pane_usable(cfg, g) < 0) paneFocus = 0; /* (nothing to change there) */
-		paneRow = paneFocus ? pane_first(cfg, g) : 0, paneTop = 0;
-	} else if (paneFocus == 0) {
+	/* (L1 / R1 do nothing here: the groups aren't a bar of tabs; the owner, Dec 12, 2026, #107) */
+	if (paneFocus == 0) {
 		if (btn_pressed(B_DOWN)) paneSel = (paneSel + 1) % (ng + 1);
 		if (btn_pressed(B_UP)) paneSel = (paneSel + ng) % (ng + 1);
 		if (paneSel != was) paneRow = 0, paneTop = 0;
@@ -4359,10 +4306,12 @@ static bool settings_pages_input(Config* cfg, int ls) {
 	if (setPage == SP_HOME) {
 		/* (two columns; Back alone across the last row) */
 		if (SET_TILES % 2 == 0) {
-			/* (a full grid: Back beside System) */
-			if (btn_pressed(B_DOWN)) setSel = setSel + 2 < SET_TILES ? setSel + 2 : setSel % 2;
-			if (btn_pressed(B_UP)) setSel = setSel >= 2 ? setSel - 2 : SET_TILES - 2 + setSel % 2;
-			if (btn_pressed(B_RIGHT) || btn_pressed(B_LEFT)) setSel ^= 1;
+			/* (a full grid: Back beside System; moved by the tiles' places) */
+			int slot = tile_slot(setSel);
+			if (btn_pressed(B_DOWN)) slot = slot + 2 < SET_TILES ? slot + 2 : slot % 2;
+			if (btn_pressed(B_UP)) slot = slot >= 2 ? slot - 2 : SET_TILES - 2 + slot % 2;
+			if (btn_pressed(B_RIGHT) || btn_pressed(B_LEFT)) slot ^= 1;
+			setSel = slot_tile(slot);
 		} else {
 			if (btn_pressed(B_DOWN)) setSel = setSel == SET_BACK ? 0 : SDL_min(setSel + 2, SET_BACK);
 			if (btn_pressed(B_UP)) setSel = setSel == SET_BACK ? SET_BACK - 2 : setSel < 2 ? SET_BACK : setSel - 2;

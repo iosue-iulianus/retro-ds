@@ -169,6 +169,16 @@ The menus as they are today are `docs/MENUS.md`; this is why.
 - **A setting follows the tab that is lit** (Dec 10, 2026, #66): with
   This game chosen, a change is this game's. No control changes scope on
   its own, and none shows a choice it then ignores.
+- **Back, the hint pill and L1 / R1 in Settings** (Dec 11 to 12, 2026,
+  #107). Back is at the bottom left of every Settings page (the owner's
+  pick of bottom right, bottom left and top left, from mockups at the
+  Duo's and the Thor's sizes; it had been in two places). The hint pill
+  shows the controls of the page that's open, with X Preview on the Unlock
+  sound rows, and its changes are animated, not swapped. The L1 and R1
+  keys sit at either end of a bar of tabs (Help, the art picker), as the
+  pause menu's; the two-pane pages have no L1 / R1, shown or working
+  ("dual pane menus shouldn't have l1 r1": their groups are a list, not
+  tabs).
 - **Settings' pages** (Dec 7, 2026; Dec 11 to 12, #93, #90): In-Game,
   Look and Feel (App Appearance until #90), Dual Screens, Controls, Speed
   and Sound, Integrations, System. Look and Feel in groups: Theme, Menus,

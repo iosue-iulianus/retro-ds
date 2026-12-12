@@ -4,9 +4,10 @@
  * pulled from the game itself), Layout (this game's own art layout, logo
  * position and size, RetroDS's logo and save-state picture, each as in
  * Settings or its own) and Search (SteamGridDB's games by name, for when
- * RetroDS matched the wrong one or none). L and R or a tap switch tabs,
- * the D-pad moves (and on Layout, left and right change), A or a tap
- * chooses, B or Back closes. */
+ * RetroDS matched the wrong one or none). L1 and R1 (their keys at either
+ * end of the tabs, #107) or a tap switch tabs, the D-pad moves (and on
+ * Layout, left and right change), A or a tap chooses, B or Back (bottom
+ * left) closes. */
 #include "sgdb.h"
 
 #include "brand.h"
@@ -156,10 +157,11 @@ static Geom geom(int scr) {
 	for (int i = 0; i < TABS; ++i) g.tabs[i] = (SDL_Rect) { tx + i * (tw + tg), ty, tw, th };
 	g.shoulder[0] = (SDL_Rect) { x, ty + (th - sh) / 2, sw, sh };
 	g.shoulder[1] = (SDL_Rect) { g.tabs[TABS - 1].x + tw + tg, ty + (th - sh) / 2, sw, sh };
-	g.back = (SDL_Rect) { x, g.panel.y + g.panel.h - in - px * 16, w, px * 16 };
-	g.credit = (SDL_Rect) { x, g.back.y - px * 12, w, px * 10 };
+	/* Back at the bottom left, as on every Settings page (#107), the credit to its right */
+	g.back = (SDL_Rect) { x, g.panel.y + g.panel.h - in - px * 14, px * 40, px * 14 };
+	g.credit = (SDL_Rect) { g.back.x + g.back.w + px * 4, g.back.y, w - g.back.w - px * 4, g.back.h };
 	int cy = ty + th + px * 4;
-	g.content = (SDL_Rect) { x, cy, w, g.credit.y - px * 2 - cy };
+	g.content = (SDL_Rect) { x, cy, w, g.back.y - px * 4 - cy };
 	g.gap = px * 3;
 	if (P.tab == TAB_HEROES) {
 		g.cols = 2;
@@ -547,7 +549,7 @@ void sgdb_picker_draw(int scr) {
 	}
 	if (!status) status = N_("Art from SteamGridDB (steamgriddb.com), by its contributors.");
 	fit_line(fitted, sizeof(fitted), TF_BODY, px * 4, tr(status), g.credit.w);
-	ui_font_text(scr, TF_BODY, g.credit.x + g.credit.w / 2, g.credit.y + g.credit.h / 2, px * 4, fitted, C_DIM, 0);
+	ui_font_text(scr, TF_BODY, g.credit.x, g.credit.y + g.credit.h / 2, px * 4, fitted, C_DIM, -1);
 
 	ui_key(scr, g.back, px * 3, KEY_PLAIN);
 	ui_label(scr, g.back.x + g.back.w / 2, g.back.y + g.back.h / 2, px * 5, "Back", text);
