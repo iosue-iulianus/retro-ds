@@ -25,8 +25,8 @@ void config_defaults(Config* c) {
 	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
 	strcpy(c->raBannerPos, "top_right");
 	strcpy(c->raPage, "list");
-	strcpy(c->raSoundCommon, "off");
-	strcpy(c->raSoundRare, "off");
+	strcpy(c->raSoundCommon, "green"); /* (the owner, Dec 12, 2026) */
+	strcpy(c->raSoundRare, "green");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
 	c->shaderLast = SH_SCANLINES; /* (the one shader left) */
