@@ -25,8 +25,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   (#90), first in its list: the RetroAchievements sign-in (from System)
   and SteamGridDB art's switch and key (from App Appearance). App
   Appearance is now **Look and Feel**; SteamGridDB art's look stays there.
-  The sign-in and key boxes, and their keyboard, open on the screen with
-  the menus. On a computer they're typed in Settings instead of written in
+  On a computer they're typed in Settings instead of written in
   `retrods.cfg`.
 - **Your sign-in and key are kept safer** (#90): on Android the
   RetroAchievements token and the SteamGridDB key are encrypted with a key

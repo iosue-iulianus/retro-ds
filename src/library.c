@@ -3210,7 +3210,7 @@ static void sgdb_key_notes(const char** how, const char** second, char* problem,
 	sgdb_problem(problem, n);
 	*second = keyMsg[0] ? keyMsg : problem[0] ? tr(problem) : NULL;
 	if (typing == TYPING_KEY) {
-		snprintf(line, sizeof(line), "%s %s", tr("Type your key, then Enter (Esc: cancel):"), typed_shown(false)); /* (as Android shows it) */
+		snprintf(line, sizeof(line), "%s %s", tr("Type your key, then Enter (Esc: cancel):"), typed_shown(true));
 		*how = line, *second = NULL;
 		return;
 	}
