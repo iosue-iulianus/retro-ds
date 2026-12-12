@@ -123,7 +123,10 @@ with Super Metroid's real set, its base set and Bonus subset
 `badges/`: `tools/games.py`'s `ra_offline_env`), on any game. The
 achievements page logs its state (`ra: page: set 1 of 2 (Super Metroid),
 all, sorted by set: 69 shown, 4620 selected`, `ra: page: 343 selected`)
-for cases to check.
+for cases to check. On the Duo, `scripts/duo-run.sh ... --ra-offline` (or
+`--ra-signed-out`) pushes the same set and badges into the run's folder and
+sets the variables through `.testrun` (a line `RETRODS_NAME=value` there
+sets that variable for the run): the owner's account isn't used.
 
 ## A case
 
