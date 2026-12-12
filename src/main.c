@@ -148,7 +148,8 @@ int main(int argc, char** argv) {
 		 * a file .testrun in the app's folder holding command-line
 		 * arguments, one a line (folders of the run's own for states and
 		 * saves, an input script, the game), read once and deleted: this
-		 * start only. */
+		 * start only. A line RETRODS_NAME=value sets that variable, as the
+		 * PC's tests do (RetroAchievements offline, #84). */
 		char tr[1100];
 		snprintf(tr, sizeof(tr), "%s/.testrun", exeDir);
 		FILE* tf = fopen(tr, "r");
@@ -160,6 +161,13 @@ int main(int argc, char** argv) {
 			while (n < 41 && fgets(lines[n - 1], sizeof(lines[0]), tf)) {
 				char* l = lines[n - 1];
 				l[strcspn(l, "\r\n")] = 0;
+				char* eq = strchr(l, '=');
+				if (!strncmp(l, "RETRODS_", 8) && eq && eq > l && !strchr(l, ' ') && l[0] != '-') {
+					*eq = 0;
+					setenv(l, eq + 1, 1);
+					fprintf(stderr, "test run: %s set\n", l);
+					continue;
+				}
 				if (l[0] && l[0] != '#') av[n] = l, ++n;
 			}
 			fclose(tf);
@@ -277,6 +285,7 @@ int main(int argc, char** argv) {
 		while ((x = game_run(&cfg, cfg.rom, false)) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", cfg.rom);
 		/* (a game a frontend sent that didn't open: the game list, saying why) */
 		if (x == GAME_NOT_OPENED && !uiQuit) toList = true, cfg.rom[0] = 0;
+		if (x == GAME_TO_INTEGRATIONS && !uiQuit) toList = true, cfg.rom[0] = 0, library_open_integrations();
 	}
 	if (toList) {
 		char rom[1024];
@@ -285,6 +294,7 @@ int main(int argc, char** argv) {
 			enum GameExit x;
 			while ((x = game_run(&cfg, rom, true)) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", rom);
 			if (x == GAME_QUIT_APP) break;
+			if (x == GAME_TO_INTEGRATIONS) library_open_integrations();
 		}
 	}
 	logo_shutdown();

@@ -655,6 +655,7 @@ static const SDL_Color C_DIS = { 100, 100, 120, 255 };
 static Cheats cheats;
 static SDL_Rect tab_rect(int scr, int t);
 static SDL_Rect ach_area(int scr);
+static SDL_Rect ach_box(int scr, int i);
 static SDL_Color pause_dim(void);
 /* a short line over the game's picture ("Saved for this game", the cheats'
  * count): on a plain key, which follows the theme (#87: no grey reads on
@@ -909,8 +910,7 @@ static bool cheatsOpen;
 /* "Achievements" (RetroAchievements signed in): the list from ra.c, under
  * the same Back / title boxes. D-pad scrolls, L/R a page, B back. */
 static bool achOpen;
-static int achPressY, achPressScroll;
-static bool achPressed;
+static bool achPressed; /* (a finger down on the page, not the header) */
 static int cheatSel;                 /* row index */
 static int cheatScroll;              /* pixels */
 static int cheatRows[CHEAT_MAX_FILES + 1024], nCheatRows; /* >= 0 cheat index, < 0 file header (-1 - file) */
@@ -3830,17 +3830,40 @@ static void draw_menu(void) {
 		return;
 	}
 	if (achOpen) {
-		cap = menu_geom(scr).cap;
-		rad = menu_geom(scr).rad;
-		SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
-		ui_fill_round(scr, b, C_BTN, rad);
-		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT); /* (#84's to change) */
-		ui_fill_round(scr, t, C_BTN_EDGE, rad);
-		ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Achievements", ui_ink_on(C_BTN_EDGE));
-		ra_list_draw(scr, ach_area(scr));
+		/* the achievements page (#84): Back, then All / Unlocked / Locked
+		 * between L1 and R1 (or the title, with no list to filter) */
+		MenuGeom mg = menu_geom(scr);
+		cap = mg.cap;
+		rad = mg.rad;
+		SDL_Rect b = ach_box(scr, 0);
+		ui_key(scr, b, rad, KEY_PLAIN);
+		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, tr("Back"), C_TEXT);
+		char labels[3][48];
+		int cur = ra_page_tabs(labels);
+		if (cur < 0) {
+			SDL_Rect t = { b.x + b.w + mg.gap, b.y, mg.margin + mg.w - (b.x + b.w + mg.gap), b.h };
+			ui_key(scr, t, rad, KEY_LIT);
+			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, tr("Achievements"), ui_ink_on(ui_key_mid(KEY_LIT)));
+		} else {
+			int gw = mg.prompt, gh = gw * 16 / 25;
+			SDL_Rect t0 = ach_box(scr, 1), t2 = ach_box(scr, 3);
+			SDL_Rect g0 = { t0.x - mg.gap - gw, b.y + (b.h - gh) / 2, gw, gh }, g1 = { t2.x + t2.w + mg.gap, b.y + (b.h - gh) / 2, gw, gh };
+			if (shoulderTex[0][0] || shoulderTex[0][1]) {
+				ui_image(scr, shoulderTex[0], shoulderW, shoulderH, "stretch", &g0);
+				ui_image(scr, shoulderTex[1], shoulderW, shoulderH, "stretch", &g1);
+			}
+			for (int t = 0; t < 3; ++t) {
+				SDL_Rect k = ach_box(scr, t + 1);
+				ui_key(scr, k, rad, t == cur ? KEY_LIT : KEY_PLAIN);
+				int c2 = cap * 4 / 5;
+				while (c2 > 4 && ui_font_width(TF_BOLD, c2, labels[t]) > k.w - mg.pad) --c2;
+				ui_font_text(scr, TF_BOLD, k.x + k.w / 2, k.y + k.h / 2, c2, labels[t], t == cur ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT, 0);
+			}
+		}
+		ra_page_draw(scr, ach_area(scr));
 		if (nScreens > 1) {
 			int o = ui_other_screen();
-			draw_paused_label(o);
+			if (!ra_page_draw_other(o)) draw_paused_label(o);
 		}
 		return;
 	}
@@ -6147,15 +6170,23 @@ static void draw_game(void) {
 }
 
 static void close_ach(void) {
-	if (achOpen) ra_list_close();
+	if (achOpen) ra_page_close();
 	achOpen = false;
 }
 
-/* the list's area: below the Back / title boxes */
+/* the page's area: below the header */
 static SDL_Rect ach_area(int scr) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	return (SDL_Rect) { px * 4, px * 25, r.w - px * 8, r.h - px * 27 };
+	MenuGeom mg = menu_geom(scr);
+	return (SDL_Rect) { mg.margin, mg.top, mg.w, screens[scr].rect.h - mg.top - mg.margin };
+}
+/* the header's boxes: 0 Back, 1 to 3 the filters (between the L1 / R1 prompts) */
+static SDL_Rect ach_box(int scr, int i) {
+	MenuGeom mg = menu_geom(scr);
+	SDL_Rect b = { mg.margin, mg.tabY, mg.w / 5, mg.h };
+	if (!i) return b;
+	int x0 = b.x + b.w + mg.gap * 2 + mg.prompt, x1 = mg.margin + mg.w - mg.prompt - mg.gap;
+	int w = (x1 - x0 - mg.gap * 2) / 3;
+	return (SDL_Rect) { x0 + (i - 1) * (w + mg.gap), b.y, w, b.h };
 }
 
 static void open_menu(void) {
@@ -6441,7 +6472,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		if (save_clip()) clipCard = clipPreview = true; /* (its picture from the next frame, without the menu) */
 		break;
 	case M_ACH:
-		ra_list_open();
+		ra_page_open();
 		achOpen = true;
 		achPressed = false;
 		break;
@@ -7268,9 +7299,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_read_buttons();
 		bug_turn(menuOpen);
 		if (ui_script_report()) bugQuick = true; /* (a test script's REPORT line) */
-		if (ui_script_ra_note()) {
+		const char* raNoteKind = ui_script_ra_note();
+		if (raNoteKind) {
 			/* (a test script's RA_NOTE line: a notice as RetroAchievements' own, and where it goes) */
-			ra_test_note();
+			ra_test_note(raNoteKind);
 			fprintf(stderr, "script: RA_NOTE: on screen %d (the game's screen is %d)\n", ra_screen(), game_screen());
 		}
 		ui_set_pinch(((alt && altPage == 1 && altShown) || (sot && sot_map_shown())) && !menuOpen && nScreens == 2);
@@ -7409,20 +7441,30 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				continue;
 			}
 			if (achOpen) {
+				SDL_Point q = { p.x, p.y };
 				if (p.kind == 1) {
-					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
+					SDL_Rect bk = ach_box(p.screen, 0);
+					if (SDL_PointInRect(&q, &bk)) {
 						close_ach(); /* Back */
 						ignorePointerUp = true;
 						continue;
 					}
+					char labels[3][48];
+					bool tabs = ra_page_tabs(labels) >= 0;
+					for (int t = 1; t <= 3 && tabs; ++t) {
+						SDL_Rect k = ach_box(p.screen, t);
+						if (SDL_PointInRect(&q, &k)) ra_page_filter(t - 1), tabs = false, ignorePointerUp = true;
+					}
+					if (!tabs) continue;
 					achPressed = true;
-					achPressY = p.y;
-					achPressScroll = ra_list_scroll_pos();
-				} else if (p.kind == 3 && achPressed) {
-					ra_list_set_scroll(p.screen, achPressScroll - (p.y - achPressY));
-				} else if (p.kind == 2) {
-					achPressed = false;
-					ignorePointerUp = false;
+				}
+				if (!achPressed) continue;
+				if (p.kind == 2) achPressed = false, ignorePointerUp = false;
+				int r = ra_page_touch(p.screen, ach_area(p.screen), p.kind, p.x, p.y, nScreens > 1);
+				if (r == RA_PAGE_CLOSE) close_ach();
+				if (r == RA_PAGE_INTEGRATIONS) {
+					exitTo = GAME_TO_INTEGRATIONS;
+					done = true;
 				}
 				continue;
 			}
@@ -7703,18 +7745,25 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			else if (btn_pressed(B_Y)) card_act(CARD_SHARE);
 #endif
 		} else if (menuOpen && achOpen) {
-			int scr = ui_touch_screen();
-			static int held[2];
-			for (int k = 0; k < 2; ++k) {
-				int b = k ? B_DOWN : B_UP;
-				held[k] = btnNow[b] ? held[k] + 1 : 0;
-				if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) ra_list_scroll(scr, (k ? 1 : -1) * ra_list_step(scr));
+			/* the achievements page (#84): the D-pad repeating while held, as the Game page's */
+			static int held[4];
+			static const int dirs[4] = { B_UP, B_DOWN, B_LEFT, B_RIGHT }, keys[4] = { RA_KEY_UP, RA_KEY_DOWN, RA_KEY_LEFT, RA_KEY_RIGHT };
+			int r = RA_PAGE_USED;
+			bool two = nScreens > 1;
+			for (int k = 0; k < 4; ++k) {
+				held[k] = btnNow[dirs[k]] ? held[k] + 1 : 0;
+				if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) r = ra_page_key(keys[k], two);
 			}
-			int page = ach_area(scr).h * 3 / 4;
-			if (btn_pressed(B_L)) ra_list_scroll(scr, -page);
-			if (btn_pressed(B_R)) ra_list_scroll(scr, page);
-			if (btn_pressed(B_B)) close_ach();
+			static const int btns[7] = { B_L, B_R, B_L2, B_R2, B_Y, B_A, B_B },
+			                 bkeys[7] = { RA_KEY_L1, RA_KEY_R1, RA_KEY_L2, RA_KEY_R2, RA_KEY_Y, RA_KEY_A, RA_KEY_B };
+			for (int k = 0; k < 7 && r == RA_PAGE_USED; ++k)
+				if (btn_pressed(btns[k])) r = ra_page_key(bkeys[k], two);
+			if (r == RA_PAGE_CLOSE) close_ach();
 			if (btn_pressed(B_START)) close_ach(), menuOpen = false;
+			if (r == RA_PAGE_INTEGRATIONS) {
+				exitTo = GAME_TO_INTEGRATIONS;
+				break;
+			}
 		} else if (menuOpen && noteOpen && noteAndroid) {
 			/* (Android's text box has the note: nothing here till it answers) */
 		} else if (menuOpen && noteOpen) {
@@ -8426,12 +8475,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	keeper_stop();
 	ahead_stop(); /* before anything else touches the core */
-	if (!uiQuit && (exitTo == GAME_TO_LIBRARY || exitTo == GAME_QUIT_APP)) {
+	if (!uiQuit && (exitTo == GAME_TO_LIBRARY || exitTo == GAME_TO_INTEGRATIONS || exitTo == GAME_QUIT_APP)) {
 		/* #95: the game's screens as they are, without the menu: the band
 		 * wipes them back to the list, or away as RetroDS closes */
 		ui_clear();
 		draw_game();
-		if (exitTo == GAME_TO_LIBRARY) wipe_close(cfg);
+		if (exitTo != GAME_QUIT_APP) wipe_close(cfg);
 		else wipe_exit(cfg);
 	}
 	ui_script_reader(NULL, NULL);

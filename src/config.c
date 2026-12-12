@@ -22,6 +22,9 @@ void config_defaults(Config* c) {
 	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
 	strcpy(c->accent, "red");
 	strcpy(c->startAnim, "paced");
+	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
+	strcpy(c->raBannerPos, "top_right");
+	strcpy(c->raPage, "list");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
 	c->shaderLast = SH_SCANLINES; /* (the one shader left) */
@@ -270,6 +273,9 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("accent", accent)
 	STR("game_start_animation", startAnim)
 	BOOL("game_start_animation_test", startAnimTest)
+	STR("ra_banner_style", raBannerStyle)
+	STR("ra_banner_position", raBannerPos)
+	STR("ra_page", raPage)
 	if (!strcmp(key, "theme")) {
 		c->lightTheme = !strcmp(val, "light") || parse_bool(val);
 		return true;
@@ -503,6 +509,10 @@ static const SettingChoice chAccent[] = {
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
 };
 static const SettingChoice chStartAnim[] = { { "paced", "Paced to loading", 0 }, { "1.5", "1.5 s", 0 }, { "1", "1 s", 0 }, { "0.5", "0.5 s", 0 }, { "off", "Off", 0 } };
+static const SettingChoice chRaBanner[] = { { "card", "Card", 0 }, { "pill", "Pill", 0 }, { "corner", "Corner card", 0 } };
+static const SettingChoice chRaBannerPos[] = { { "top_left", "Top left", 0 },       { "top_center", "Top center", 0 },       { "top_right", "Top right", 0 },
+                                               { "bottom_left", "Bottom left", 0 }, { "bottom_center", "Bottom center", 0 }, { "bottom_right", "Bottom right", 0 } };
+static const SettingChoice chRaPage[] = { { "list", "List", 0 }, { "grid", "Grid", 0 } };
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chPauseMenu[] = { { "compact", "Compact", 0 }, { "gallery", "Gallery", 0 } };
 static const SettingChoice chSgdbLayout[] = { { "fill", "Fill", 0 }, { "banner", "Banner", 0 } };
@@ -584,6 +594,12 @@ static const Setting settingsTable[] = {
 	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected." },
 	{ "game_start_animation", "Game start animation", SF_STR, OFFB(startAnim), ARR(chStartAnim), 0, 0, 0, NULL,
 	  "The slanted band that wipes from the game list to a game and back, in your Color. Paced to loading: as long as the game takes to load." },
+	{ "ra_banner_style", "Banner style", SF_STR, OFFB(raBannerStyle), ARR(chRaBanner), 0, 0, 0, NULL,
+	  "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress." },
+	{ "ra_banner_position", "Banner position", SF_STR, OFFB(raBannerPos), ARR(chRaBannerPos), 0, 0, 0, NULL,
+	  "Where RetroAchievements' notices show on the second screen." },
+	{ "ra_page", "Achievements page", SF_STR, OFFB(raPage), ARR(chRaPage), 0, 0, 0, NULL,
+	  "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
 	{ "button_right", "Right button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },
 	{ "button_bottom", "Bottom button", SF_STR, OFFB(faceBtn[1]), ARR(chFace), 0, 0, 0, NULL, "What the bottom face button gives the game." },

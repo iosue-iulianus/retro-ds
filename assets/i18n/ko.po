@@ -3352,3 +3352,147 @@ msgstr "이 게임은 %s 값을 따로 유지합니다(아트, 레이아웃). �
 
 msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
 msgstr "이 게임은 모습의 일부를 따로 유지합니다(아트, 레이아웃). 여기에는 설정 값이 보입니다."
+
+msgid "%.1f%% of players have it"
+msgstr "플레이어의 %.1f%%가 달성"
+
+msgid "%d point"
+msgstr "%d점"
+
+msgid "%d points"
+msgstr "%d점"
+
+msgid "%s %d of %d"
+msgstr "%s %d/%d"
+
+msgid "%u of %u"
+msgstr "%u/%u"
+
+msgid "%u of %u unlocked · %u of %u points"
+msgstr "%u/%u 달성 · %u/%u점"
+
+msgid "%u of %u · %u of %u points"
+msgstr "%u/%u · %u/%u점"
+
+msgid "%u point"
+msgstr "%u점"
+
+msgid "%u points"
+msgstr "%u점"
+
+msgid "Achievement unlocked"
+msgstr "업적 달성"
+
+msgid "Achievement unlocked · %s"
+msgstr "업적 달성 · %s"
+
+msgid "Achievements on, casual mode"
+msgstr "업적 켜짐, 캐주얼 모드"
+
+msgid "Achievements page"
+msgstr "업적 페이지"
+
+msgid "All %d"
+msgstr "전체 %d"
+
+msgid "Banner position"
+msgstr "알림 위치"
+
+msgid "Banner style"
+msgstr "알림 스타일"
+
+msgid "Card"
+msgstr "카드"
+
+msgid "Completed"
+msgstr "완료"
+
+msgid "Corner card"
+msgstr "코너 카드"
+
+msgid "Every achievement in %s"
+msgstr "%s의 모든 업적"
+
+msgid "Every achievement in the set"
+msgstr "세트의 모든 업적"
+
+msgid "Everything in this set is unlocked"
+msgstr "이 세트는 모두 달성함"
+
+msgid "Game completed"
+msgstr "게임 완료"
+
+msgid "Grid"
+msgstr "그리드"
+
+msgid "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress."
+msgstr "RetroAchievements 알림의 모양. 카드: 배지, 제목, 설명. 알약: 한 줄. 코너 카드: 더 크고 세트 진행 상황 포함."
+
+msgid "Integrations is in the game list's Settings. Choose it again to close the game and go there."
+msgstr "연동은 게임 목록의 설정에 있습니다. 다시 선택하면 게임을 닫고 그곳으로 갑니다."
+
+msgid "List"
+msgstr "목록"
+
+msgid "Locked"
+msgstr "미달성"
+
+msgid "Locked %d"
+msgstr "미달성 %d"
+
+msgid "Most points"
+msgstr "점수 높은 순"
+
+msgid "None yet in this set"
+msgstr "이 세트에서 아직 없음"
+
+msgid "Not signed in"
+msgstr "로그인하지 않음"
+
+msgid "Nothing unlocked in this set yet"
+msgstr "이 세트에서 아직 달성한 것이 없음"
+
+msgid "Open Integrations"
+msgstr "연동 열기"
+
+msgid "Pill"
+msgstr "알약"
+
+msgid "Progress %s"
+msgstr "진행 %s"
+
+msgid "Recently unlocked"
+msgstr "최근 달성"
+
+msgid "RetroAchievements · casual"
+msgstr "RetroAchievements · 캐주얼"
+
+msgid "Set completed"
+msgstr "세트 완료"
+
+msgid "Set order"
+msgstr "세트 순서"
+
+msgid "Sign in again in Settings > Integrations"
+msgstr "설정 > 연동에서 다시 로그인하세요"
+
+msgid "Sign in to RetroAchievements on Settings > Integrations. The game keeps running without achievements."
+msgstr "설정 > 연동에서 RetroAchievements에 로그인하세요. 게임은 업적 없이 계속됩니다."
+
+msgid "Sort: %s"
+msgstr "정렬: %s"
+
+msgid "The notices' style and position, and the achievements page, are in Look and Feel's Achievements."
+msgstr "알림의 스타일과 위치, 업적 페이지는 모양과 느낌 > 업적에 있습니다."
+
+msgid "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges."
+msgstr "일시정지 메뉴의 업적. 목록: 행, 고른 것을 두 번째 화면에 크게. 그리드: 배지."
+
+msgid "Unlocked %d"
+msgstr "달성함 %d"
+
+msgid "Unlocked %s"
+msgstr "%s에 달성"
+
+msgid "Where RetroAchievements' notices show on the second screen."
+msgstr "RetroAchievements 알림이 두 번째 화면의 어디에 나올지."

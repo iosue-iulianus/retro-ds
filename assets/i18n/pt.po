@@ -3356,3 +3356,147 @@ msgstr "Este jogo mantém o próprio valor de %s (Arte, Layout). Aqui aparecem a
 
 msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
 msgstr "Este jogo mantém parte da própria aparência (Arte, Layout). Aqui aparecem as Configurações."
+
+msgid "%.1f%% of players have it"
+msgstr "%.1f%% dos jogadores têm"
+
+msgid "%d point"
+msgstr "%d ponto"
+
+msgid "%d points"
+msgstr "%d pontos"
+
+msgid "%s %d of %d"
+msgstr "%s %d de %d"
+
+msgid "%u of %u"
+msgstr "%u de %u"
+
+msgid "%u of %u unlocked · %u of %u points"
+msgstr "%u de %u desbloqueadas · %u de %u pontos"
+
+msgid "%u of %u · %u of %u points"
+msgstr "%u de %u · %u de %u pontos"
+
+msgid "%u point"
+msgstr "%u ponto"
+
+msgid "%u points"
+msgstr "%u pontos"
+
+msgid "Achievement unlocked"
+msgstr "Conquista desbloqueada"
+
+msgid "Achievement unlocked · %s"
+msgstr "Conquista desbloqueada · %s"
+
+msgid "Achievements on, casual mode"
+msgstr "Conquistas ativas, modo casual"
+
+msgid "Achievements page"
+msgstr "Página de conquistas"
+
+msgid "All %d"
+msgstr "Todas %d"
+
+msgid "Banner position"
+msgstr "Posição do aviso"
+
+msgid "Banner style"
+msgstr "Estilo do aviso"
+
+msgid "Card"
+msgstr "Cartão"
+
+msgid "Completed"
+msgstr "Concluído"
+
+msgid "Corner card"
+msgstr "Cartão no canto"
+
+msgid "Every achievement in %s"
+msgstr "Todas as conquistas de %s"
+
+msgid "Every achievement in the set"
+msgstr "Todas as conquistas do conjunto"
+
+msgid "Everything in this set is unlocked"
+msgstr "Tudo neste conjunto está desbloqueado"
+
+msgid "Game completed"
+msgstr "Jogo concluído"
+
+msgid "Grid"
+msgstr "Grade"
+
+msgid "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress."
+msgstr "Como os avisos do RetroAchievements aparecem. Cartão: o emblema, o título e a descrição. Pílula: uma linha. Cartão no canto: maior, com o progresso do conjunto."
+
+msgid "Integrations is in the game list's Settings. Choose it again to close the game and go there."
+msgstr "Integrações fica nas configurações da lista de jogos. Escolha de novo para fechar o jogo e ir até lá."
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Locked"
+msgstr "Bloqueada"
+
+msgid "Locked %d"
+msgstr "Bloqueadas %d"
+
+msgid "Most points"
+msgstr "Mais pontos"
+
+msgid "None yet in this set"
+msgstr "Nenhuma ainda neste conjunto"
+
+msgid "Not signed in"
+msgstr "Sem sessão iniciada"
+
+msgid "Nothing unlocked in this set yet"
+msgstr "Nada desbloqueado ainda neste conjunto"
+
+msgid "Open Integrations"
+msgstr "Abrir Integrações"
+
+msgid "Pill"
+msgstr "Pílula"
+
+msgid "Progress %s"
+msgstr "Progresso %s"
+
+msgid "Recently unlocked"
+msgstr "Desbloqueadas recentemente"
+
+msgid "RetroAchievements · casual"
+msgstr "RetroAchievements · casual"
+
+msgid "Set completed"
+msgstr "Conjunto concluído"
+
+msgid "Set order"
+msgstr "Ordem do conjunto"
+
+msgid "Sign in again in Settings > Integrations"
+msgstr "Entre de novo em Configurações > Integrações"
+
+msgid "Sign in to RetroAchievements on Settings > Integrations. The game keeps running without achievements."
+msgstr "Entre no RetroAchievements em Configurações > Integrações. O jogo continua sem conquistas."
+
+msgid "Sort: %s"
+msgstr "Ordem: %s"
+
+msgid "The notices' style and position, and the achievements page, are in Look and Feel's Achievements."
+msgstr "O estilo e a posição dos avisos, e a página de conquistas, ficam em Aparência e sensação > Conquistas."
+
+msgid "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges."
+msgstr "As conquistas do menu de pausa. Lista: linhas, a escolhida em destaque na segunda tela. Grade: os emblemas."
+
+msgid "Unlocked %d"
+msgstr "Desbloqueadas %d"
+
+msgid "Unlocked %s"
+msgstr "Desbloqueada em %s"
+
+msgid "Where RetroAchievements' notices show on the second screen."
+msgstr "Onde os avisos do RetroAchievements aparecem na segunda tela."

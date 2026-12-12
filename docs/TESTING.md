@@ -98,7 +98,7 @@ frame while no menu is open. `+N` means N ticks after the line before.
 | `PINCH:top:x,y,span0,span1` | two fingers round a point, from one span to another |
 | `PTR:kind,screen,x,y[,span]` | one recorded touch event in the screen's pixels (replays) |
 | `SYSTEM_TEXT` | from here a note (a bug report's) is typed in the system's own text box, as without a script: on the Duo a run can then type into it with `adb shell input text` (a script's keys and `TEXT:` lines reach RetroDS's own boxes only) |
-| `RA_NOTE` | a RetroAchievements notice for a test, and a log line saying which screen it is drawn on (`script: RA_NOTE: on screen N (the game's screen is M)`) |
+| `RA_NOTE` | a RetroAchievements notice for a test, and a log line saying which screen it is drawn on (`script: RA_NOTE: on screen N (the game's screen is M)`); `RA_NOTE:unlock`, `:game`, `:done`, `:note` each kind with the loaded set's data (below: the unlock is `RETRODS_RA_NOTE_ID`'s, else `RETRODS_RA_UNLOCKED`'s first; `:done` a subset's with `RETRODS_RA_NOTE_SET`, its id) |
 | `THEME:light-teal` | Light/dark mode and Color for what's drawn from here, as Settings puts them to use, not kept (the theme check) |
 | `SHOT:name` | a picture of both screens |
 | `SHEET:name,TO,STEP` | (look, cases) a frame sheet: a picture every STEP ticks until TO, on one page |
@@ -109,6 +109,24 @@ frame while no menu is open. `+N` means N ticks after the line before.
 
 The same lines run on the Duo (`scripts/duo-run.sh`): touches name the
 screen, not a place in a window.
+
+**RetroAchievements offline** (#84): `RETRODS_RA_OFFLINE=SET.json` makes the
+app answer RetroAchievements' server itself (`ra.c`: nothing is sent
+anywhere): a made-up player signs in, the game's set is the file (the
+server's achievementsets answer), `RETRODS_RA_UNLOCKED` (ids, most recent
+first) are unlocked already, badges are read from `RETRODS_RA_BADGES` and
+none downloaded; `RETRODS_RA_HOLD=1` keeps a notice up, fully in, for a
+picture; `RETRODS_RA_SIGNED_OUT=1` refuses the sign-in. A case's
+`"ra_offline": true` (or `"signed_out"`) and the theme check's runs use it
+with Super Metroid's real set, its base set and Bonus subset
+(`../test-data/retroachievements/sm-2026-12-03.json`, its badges in
+`badges/`: `tools/games.py`'s `ra_offline_env`), on any game. The
+achievements page logs its state (`ra: page: set 1 of 2 (Super Metroid),
+all, sorted by set: 69 shown, 4620 selected`, `ra: page: 343 selected`)
+for cases to check. On the Duo, `scripts/duo-run.sh ... --ra-offline` (or
+`--ra-signed-out`) pushes the same set and badges into the run's folder and
+sets the variables through `.testrun` (a line `RETRODS_NAME=value` there
+sets that variable for the run): the owner's account isn't used.
 
 ## A case
 

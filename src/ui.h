@@ -124,7 +124,7 @@ void ui_load_script(const char* path);
 /* a script's REPORT line ran: a bug report is wanted now (once) */
 bool ui_script_report(void);
 /* a test script's RA_NOTE line has run (once): the play loop shows a RetroAchievements notice */
-bool ui_script_ra_note(void);
+const char* ui_script_ra_note(void); /* NULL, or the kind after RA_NOTE: ("" for none) */
 /* a script's SHOT:file.png due now (NULL: none): the play loop takes it
  * with ui_screenshot_stacked once the screens are drawn */
 const char* ui_script_shot_png(void);

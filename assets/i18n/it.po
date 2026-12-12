@@ -3356,3 +3356,147 @@ msgstr "Questo gioco mantiene il proprio valore di %s (Immagini, Layout). Qui si
 
 msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
 msgstr "Questo gioco mantiene in parte il proprio aspetto (Immagini, Layout). Qui si vedono le Impostazioni."
+
+msgid "%.1f%% of players have it"
+msgstr "Lo ha il %.1f%% dei giocatori"
+
+msgid "%d point"
+msgstr "%d punto"
+
+msgid "%d points"
+msgstr "%d punti"
+
+msgid "%s %d of %d"
+msgstr "%s %d di %d"
+
+msgid "%u of %u"
+msgstr "%u di %u"
+
+msgid "%u of %u unlocked · %u of %u points"
+msgstr "%u di %u sbloccati · %u di %u punti"
+
+msgid "%u of %u · %u of %u points"
+msgstr "%u di %u · %u di %u punti"
+
+msgid "%u point"
+msgstr "%u punto"
+
+msgid "%u points"
+msgstr "%u punti"
+
+msgid "Achievement unlocked"
+msgstr "Obiettivo sbloccato"
+
+msgid "Achievement unlocked · %s"
+msgstr "Obiettivo sbloccato · %s"
+
+msgid "Achievements on, casual mode"
+msgstr "Obiettivi attivi, modalità casual"
+
+msgid "Achievements page"
+msgstr "Pagina degli obiettivi"
+
+msgid "All %d"
+msgstr "Tutti %d"
+
+msgid "Banner position"
+msgstr "Posizione dei banner"
+
+msgid "Banner style"
+msgstr "Stile dei banner"
+
+msgid "Card"
+msgstr "Scheda"
+
+msgid "Completed"
+msgstr "Completato"
+
+msgid "Corner card"
+msgstr "Scheda d'angolo"
+
+msgid "Every achievement in %s"
+msgstr "Ogni obiettivo di %s"
+
+msgid "Every achievement in the set"
+msgstr "Ogni obiettivo del set"
+
+msgid "Everything in this set is unlocked"
+msgstr "In questo set è tutto sbloccato"
+
+msgid "Game completed"
+msgstr "Gioco completato"
+
+msgid "Grid"
+msgstr "Griglia"
+
+msgid "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress."
+msgstr "L'aspetto degli avvisi di RetroAchievements. Scheda: il badge, il titolo e la descrizione. Pillola: una riga. Scheda d'angolo: più grande, con l'avanzamento del set."
+
+msgid "Integrations is in the game list's Settings. Choose it again to close the game and go there."
+msgstr "Integrazioni è nelle impostazioni della lista dei giochi. Sceglilo di nuovo per chiudere il gioco e andarci."
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Locked"
+msgstr "Bloccato"
+
+msgid "Locked %d"
+msgstr "Bloccati %d"
+
+msgid "Most points"
+msgstr "Più punti"
+
+msgid "None yet in this set"
+msgstr "Ancora nessuno in questo set"
+
+msgid "Not signed in"
+msgstr "Accesso non effettuato"
+
+msgid "Nothing unlocked in this set yet"
+msgstr "Ancora niente sbloccato in questo set"
+
+msgid "Open Integrations"
+msgstr "Apri Integrazioni"
+
+msgid "Pill"
+msgstr "Pillola"
+
+msgid "Progress %s"
+msgstr "Avanzamento %s"
+
+msgid "Recently unlocked"
+msgstr "Sbloccati di recente"
+
+msgid "RetroAchievements · casual"
+msgstr "RetroAchievements · casual"
+
+msgid "Set completed"
+msgstr "Set completato"
+
+msgid "Set order"
+msgstr "Ordine del set"
+
+msgid "Sign in again in Settings > Integrations"
+msgstr "Accedi di nuovo in Impostazioni > Integrazioni"
+
+msgid "Sign in to RetroAchievements on Settings > Integrations. The game keeps running without achievements."
+msgstr "Accedi a RetroAchievements in Impostazioni > Integrazioni. Il gioco continua senza obiettivi."
+
+msgid "Sort: %s"
+msgstr "Ordine: %s"
+
+msgid "The notices' style and position, and the achievements page, are in Look and Feel's Achievements."
+msgstr "Lo stile e la posizione degli avvisi, e la pagina degli obiettivi, sono in Aspetto e sensazione > Obiettivi."
+
+msgid "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges."
+msgstr "Gli obiettivi del menu di pausa. Lista: righe, quello scelto in grande sul secondo schermo. Griglia: i badge."
+
+msgid "Unlocked %d"
+msgstr "Sbloccati %d"
+
+msgid "Unlocked %s"
+msgstr "Sbloccato il %s"
+
+msgid "Where RetroAchievements' notices show on the second screen."
+msgstr "Dove compaiono gli avvisi di RetroAchievements sul secondo schermo."

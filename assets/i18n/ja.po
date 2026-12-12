@@ -3352,3 +3352,147 @@ msgstr "このゲームは%sを独自に設定しています(アート、レイ
 
 msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
 msgstr "このゲームは見た目の一部を独自に設定しています(アート、レイアウト)。ここでは設定の値を表示しています。"
+
+msgid "%.1f%% of players have it"
+msgstr "プレイヤーの%.1f%%が獲得"
+
+msgid "%d point"
+msgstr "%dポイント"
+
+msgid "%d points"
+msgstr "%dポイント"
+
+msgid "%s %d of %d"
+msgstr "%s %d/%d"
+
+msgid "%u of %u"
+msgstr "%u/%u"
+
+msgid "%u of %u unlocked · %u of %u points"
+msgstr "%u/%u 解除 · %u/%u ポイント"
+
+msgid "%u of %u · %u of %u points"
+msgstr "%u/%u · %u/%u ポイント"
+
+msgid "%u point"
+msgstr "%uポイント"
+
+msgid "%u points"
+msgstr "%uポイント"
+
+msgid "Achievement unlocked"
+msgstr "実績を解除"
+
+msgid "Achievement unlocked · %s"
+msgstr "実績を解除 · %s"
+
+msgid "Achievements on, casual mode"
+msgstr "実績オン、カジュアルモード"
+
+msgid "Achievements page"
+msgstr "実績ページ"
+
+msgid "All %d"
+msgstr "すべて %d"
+
+msgid "Banner position"
+msgstr "通知の位置"
+
+msgid "Banner style"
+msgstr "通知のスタイル"
+
+msgid "Card"
+msgstr "カード"
+
+msgid "Completed"
+msgstr "コンプリート"
+
+msgid "Corner card"
+msgstr "コーナーカード"
+
+msgid "Every achievement in %s"
+msgstr "%sのすべての実績"
+
+msgid "Every achievement in the set"
+msgstr "セットのすべての実績"
+
+msgid "Everything in this set is unlocked"
+msgstr "このセットはすべて解除済み"
+
+msgid "Game completed"
+msgstr "ゲームをコンプリート"
+
+msgid "Grid"
+msgstr "グリッド"
+
+msgid "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress."
+msgstr "RetroAchievementsの通知の見た目。カード：バッジ、タイトル、説明。ピル：1行。コーナーカード：大きめで、セットの進行状況つき。"
+
+msgid "Integrations is in the game list's Settings. Choose it again to close the game and go there."
+msgstr "連携はゲームリストの設定にあります。もう一度選ぶとゲームを終了してそこへ移動します。"
+
+msgid "List"
+msgstr "リスト"
+
+msgid "Locked"
+msgstr "未解除"
+
+msgid "Locked %d"
+msgstr "未解除 %d"
+
+msgid "Most points"
+msgstr "ポイントが多い順"
+
+msgid "None yet in this set"
+msgstr "このセットではまだありません"
+
+msgid "Not signed in"
+msgstr "サインインしていません"
+
+msgid "Nothing unlocked in this set yet"
+msgstr "このセットではまだ何も解除していません"
+
+msgid "Open Integrations"
+msgstr "連携を開く"
+
+msgid "Pill"
+msgstr "ピル"
+
+msgid "Progress %s"
+msgstr "進行状況 %s"
+
+msgid "Recently unlocked"
+msgstr "最近解除した実績"
+
+msgid "RetroAchievements · casual"
+msgstr "RetroAchievements · カジュアル"
+
+msgid "Set completed"
+msgstr "セットをコンプリート"
+
+msgid "Set order"
+msgstr "セットの順"
+
+msgid "Sign in again in Settings > Integrations"
+msgstr "設定 > 連携でもう一度サインインしてください"
+
+msgid "Sign in to RetroAchievements on Settings > Integrations. The game keeps running without achievements."
+msgstr "設定 > 連携でRetroAchievementsにサインインしてください。ゲームは実績なしで続きます。"
+
+msgid "Sort: %s"
+msgstr "並び順: %s"
+
+msgid "The notices' style and position, and the achievements page, are in Look and Feel's Achievements."
+msgstr "通知のスタイルと位置、実績ページは見た目と操作感 > 実績にあります。"
+
+msgid "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges."
+msgstr "ポーズメニューの実績。リスト：行の一覧、選んだものを2画面目に大きく表示。グリッド：バッジの一覧。"
+
+msgid "Unlocked %d"
+msgstr "解除済み %d"
+
+msgid "Unlocked %s"
+msgstr "%sに解除"
+
+msgid "Where RetroAchievements' notices show on the second screen."
+msgstr "RetroAchievementsの通知を2画面目のどこに表示するか。"

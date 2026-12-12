@@ -42,6 +42,10 @@ What a run does:
                pictures and looks copied on the Duo into the run's folder
                (read there, never written), SteamGridDB on with a stand-in
                key (nothing is downloaded: every game's art is there)
+--ra-offline   RetroAchievements offline, as the PC's cases (#84): Super
+               Metroid's set and badges pushed into the run's folder, the
+               app answering the server itself (nothing sent, the owner's
+               account untouched); --ra-signed-out with the sign-in refused
 
 Out: build/duo-run/GAME-STATE/ (or --out): NAME.png, NAME.raw.png (the
 app's own stacked picture), retrods.log, report.txt.
@@ -214,6 +218,8 @@ def main():
     ap.add_argument("--timeout", type=int)
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--sgdb-art", action="store_true")
+    ap.add_argument("--ra-offline", action="store_true")
+    ap.add_argument("--ra-signed-out", action="store_true")
     a = ap.parse_args()
     tag = games.tag_of(a.game)
     if tag not in games.GAMES:
@@ -299,6 +305,17 @@ def main():
             duo.sh("cp '%s/%s.srm' '%s/saves/%s.srm'" % (os.path.dirname(rom), base, RUN, base))
         if a.state != "list":   # ("list": no game started, the app at its game list)
             args.append(rom)
+        if a.ra_offline or a.ra_signed_out:
+            # (RetroAchievements offline: games.ra_offline_env's set and
+            # badges, pushed; the variables as .testrun lines, main.c)
+            ra = games.ra_offline_env(signed_out=a.ra_signed_out)
+            if not ra:
+                die("no RetroAchievements test data (%s/retroachievements)" % games.data_dir())
+            duo.push(ra["RETRODS_RA_OFFLINE"], RUN + "/in/ra-set.json")
+            duo.push(ra["RETRODS_RA_BADGES"], RUN + "/in/")   # (the folder: in/badges)
+            ra["RETRODS_RA_OFFLINE"] = RUN + "/in/ra-set.json"
+            ra["RETRODS_RA_BADGES"] = RUN + "/in/badges"
+            args += ["%s=%s" % kv for kv in ra.items()]
         tr = os.path.join(out, "testrun.txt")
         with open(tr, "w") as f:
             f.write("\n".join(args) + "\n")
