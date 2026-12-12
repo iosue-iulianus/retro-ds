@@ -145,6 +145,10 @@ typedef struct Config {
 	 * in (the game list's Settings, or ra_username below), 1, 0 */
 	char raMode[8];
 	char raUser[128], raPassword[256]; /* instead of the Settings' sign-in */
+	/* the file ra_password / steamgriddb_key came from, empty if none or the
+	 * command line: RetroDS moves them out of it into its own storage (#90:
+	 * the password once signed in, as a token; the key as it is) */
+	char raPasswordFrom[1100], sgdbKeyFrom[1100];
 	char raHost[256];     /* testing: another server */
 	bool updateCheck;     /* look for a new release once a day (the game list's Settings can switch it) */
 	char updateUrl[256];  /* testing: the release API to ask instead of GitHub's */

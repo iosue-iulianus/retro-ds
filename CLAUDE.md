@@ -735,9 +735,15 @@ There is no release workflow: a release is made by hand.
 - Settings' two-pane pages (#53's layout, shared since #93): a `SetPage`
   with `groups` (`PaneGroup`: a name, rows, steps), drawn by
   `draw_pane_page` and worked by `pane_input` (the groups on the left, the
-  chosen one's rows and steps or note on the right). App Appearance's
-  `appearanceGroups[]` (Theme, Menus, Library Art, Library Logos) and
-  Integrations' `integrations[]` (#53), one group per app. `cocoon.c`: Cocoon FE's custom players, `RetroDS/cocoon/snes.yaml`
+  chosen one's rows and steps or note on the right). Look and Feel's
+  (App Appearance until #90) `appearanceGroups[]` (Theme, Menus, Library
+  Art, Library Logos) and Integrations' `integrations[]` (#53, #90:
+  RetroAchievements, SteamGridDB, Cocoon FE, ES-DE), one group per app.
+  `secret.c`: the player's secrets (RetroAchievements' token, SteamGridDB's
+  key), encrypted with an Android Keystore key in the app's own no-backup
+  folder (`Secrets.java`), 0600 files on the desktop; `retrods.cfg`'s
+  `ra_password` and `steamgriddb_key` moved there and out of the file;
+  credentials go over https only (`http_secure_url`). `cocoon.c`: Cocoon FE's custom players, `RetroDS/cocoon/snes.yaml`
   and `psx.yaml`. `esde.c`: RetroDS first in ES-DE's `snes` and `psx`
   (`custom_systems`, copies of ES-DE 3.5.0's own entries; `make test-esde`
   against ES-DE's lists in `../test-data/es-de/`).

@@ -21,6 +21,10 @@
 void sgdb_init(const Config* cfg);
 /* On (steamgriddb = 1) with a key. */
 bool sgdb_active(const Config* cfg);
+/* A key in retrods.cfg (steamgriddb_key) moved into RetroDS's own storage
+ * (secret.h: encrypted on Android) and taken out of the file, as if entered
+ * in Settings (#90). Before sgdb_init; the command line's stays as it is. */
+void sgdb_take_config_key(Config* cfg);
 bool sgdb_has_key(void);
 /* The key comes from retrods.cfg (steamgriddb_key), not from Settings. */
 bool sgdb_key_from_config(void);
@@ -33,7 +37,7 @@ unsigned sgdb_generation(void);
 /* The last problem, for the player ("" none): a key refused, no answer. */
 void sgdb_problem(char* out, size_t n);
 /* the problem when the key is refused: nothing to try again until it changes */
-#define SGDB_KEY_REFUSED "SteamGridDB didn't accept the API key: check it in Settings > App Appearance."
+#define SGDB_KEY_REFUSED "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
 
 /* The name to search SteamGridDB for: the profile's title when the game
  * has one, else its name in the list with region tags left out and a

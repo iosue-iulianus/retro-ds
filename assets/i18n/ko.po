@@ -3268,3 +3268,78 @@ msgstr "라이브러리 아트"
 
 msgid "Library Logos"
 msgstr "라이브러리 로고"
+
+msgid "Account"
+msgstr "계정"
+
+msgid "Achievements, art, frontends"
+msgstr "업적, 아트, 프런트엔드"
+
+msgid "For this game only. Default follows Settings > Look and Feel."
+msgstr "이 게임만. 기본값은 설정 > 모양과 느낌을 따릅니다."
+
+msgid "Look and Feel"
+msgstr "모양과 느낌"
+
+msgid "Sign out"
+msgstr "로그아웃"
+
+msgid "Signing in..."
+msgstr "로그인하는 중..."
+
+msgid "SteamGridDB art is off: switch it on in Settings > Integrations."
+msgstr "SteamGridDB 아트가 꺼져 있습니다: 설정 > 연동에서 켜세요."
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
+msgstr "SteamGridDB가 API 키를 받지 않았습니다: 설정 > 연동에서 확인하세요."
+
+msgid "Switched off in retrods.cfg"
+msgstr "retrods.cfg에서 꺼짐"
+
+msgid "Theme, menus, art, animation"
+msgstr "테마, 메뉴, 아트, 애니메이션"
+
+
+
+
+msgid "Your password, then Enter (Esc: cancel):"
+msgstr "비밀번호를 입력하고 Enter (Esc: 취소):"
+
+msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
+msgstr "retroachievements.org 사용자 이름을 입력하고 Enter (Esc: 취소):"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "키를 입력하고 Enter (Esc: 취소):"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it."
+msgstr "내 키, steamgriddb.com: 내 프로필 > Preferences > API에서. RetroDS가 이 기기에 암호화해 보관합니다. 비워 두면 지웁니다."
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device."
+msgstr "내 키, steamgriddb.com: 내 프로필 > Preferences > API에서. RetroDS가 이 기기에 암호화해 보관합니다."
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
+msgstr "내 키, steamgriddb.com: 내 프로필 > Preferences > API에서. RetroDS가 이 컴퓨터에 나만 읽을 수 있게 보관합니다."
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "retroachievements.org 계정으로 로그인합니다. RetroDS는 이 기기에 암호화한 로그인 토큰을 보관합니다."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "retroachievements.org 계정으로 캐주얼 모드에서 업적을 달성하세요. RetroDS는 이 기기에 암호화한 로그인 토큰을 보관합니다."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
+msgstr "retroachievements.org 계정으로 캐주얼 모드에서 업적을 달성하세요. RetroDS는 이 컴퓨터에 나만 읽을 수 있는 로그인 토큰을 보관합니다."

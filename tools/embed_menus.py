@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Embeds the pause menu's pictures in src/menus_data.c, for Settings > App
-Appearance's Menus group (#93: the owner's "static pictures" of the two
+"""Embeds the pause menu's pictures in src/menus_data.c, for Settings > Look
+and Feel's Menus group (#93: the owner's "static pictures" of the two
 layouts, Compact and Gallery, in the dark and light themes, red).
 
     tools/embed_menus.py

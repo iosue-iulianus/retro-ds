@@ -22,4 +22,10 @@ int http_get(const char* url, const char* userAgent, int timeoutSec, const char*
 int http_request(const char* url, const char* userAgent, const char* headers, int timeoutSec, const char* outPath, char** body,
                  size_t* len, char* err, size_t errSize, volatile bool* cancel);
 
+/* A credential (an API key, a password, a sign-in token) may go to url:
+ * it's https, or plain http to this machine only (the tests' stand-in
+ * servers). http_request refuses headers to any other url, and RetroDS's
+ * requests over https never follow a redirect to plain http (#90). */
+bool http_secure_url(const char* url);
+
 #endif

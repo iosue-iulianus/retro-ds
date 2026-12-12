@@ -3271,3 +3271,78 @@ msgstr "Bibliotheksbilder"
 
 msgid "Library Logos"
 msgstr "Bibliothekslogos"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "Achievements, art, frontends"
+msgstr "Erfolge, Bilder, Frontends"
+
+msgid "For this game only. Default follows Settings > Look and Feel."
+msgstr "Nur für dieses Spiel. Standard folgt Einstellungen > Aussehen und Gefühl."
+
+msgid "Look and Feel"
+msgstr "Aussehen und Gefühl"
+
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgid "Signing in..."
+msgstr "Anmeldung läuft..."
+
+msgid "SteamGridDB art is off: switch it on in Settings > Integrations."
+msgstr "SteamGridDB-Bilder sind aus: schalte sie unter Einstellungen > Integrationen ein."
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
+msgstr "SteamGridDB hat den API-Schlüssel nicht angenommen: prüfe ihn unter Einstellungen > Integrationen."
+
+msgid "Switched off in retrods.cfg"
+msgstr "In retrods.cfg ausgeschaltet"
+
+msgid "Theme, menus, art, animation"
+msgstr "Design, Menüs, Bilder, Animation"
+
+
+
+
+msgid "Your password, then Enter (Esc: cancel):"
+msgstr "Dein Passwort, dann Enter (Esc: abbrechen):"
+
+msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
+msgstr "Dein Benutzername bei retroachievements.org, dann Enter (Esc: abbrechen):"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "Tippe deinen Schlüssel ein, dann Enter (Esc: abbrechen):"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it."
+msgstr "Dein eigener Schlüssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn verschlüsselt auf diesem Gerät. Leer lassen, um ihn zu vergessen."
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device."
+msgstr "Dein eigener Schlüssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn verschlüsselt auf diesem Gerät."
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
+msgstr "Dein eigener Schlüssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn auf diesem Computer, nur für dich lesbar."
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "Melde dich mit deinem retroachievements.org-Konto an. RetroDS speichert ein verschlüsseltes Anmelde-Token auf diesem Gerät."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "Schalte Erfolge im Casual-Modus mit deinem retroachievements.org-Konto frei. RetroDS speichert ein verschlüsseltes Anmelde-Token auf diesem Gerät."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
+msgstr "Schalte Erfolge im Casual-Modus mit deinem retroachievements.org-Konto frei. RetroDS speichert ein Anmelde-Token auf diesem Computer, nur für dich lesbar."

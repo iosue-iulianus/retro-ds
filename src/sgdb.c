@@ -6,6 +6,7 @@
  * PNG or WebP) without nsfw, humor or epilepsy tags. Only the API calls
  * carry the key: the CDN's downloads don't. */
 #include "sgdb.h"
+#include "secret.h"
 
 #include "http.h"
 #include "i18n.h"
@@ -83,19 +84,36 @@ void sgdb_init(const Config* cfg) {
 		else fprintf(stderr, "sgdb: steamgriddb_key isn't a key (letters and digits): not used\n");
 	}
 	if (!key[0]) {
-		char path[1200], line[200];
+		char path[1200], text[400];
 		key_path(path, sizeof(path));
-		FILE* f = fopen(path, "r");
-		while (f && fgets(line, sizeof(line), f)) {
-			line[strcspn(line, "\r\n")] = 0;
-			if (!strncmp(line, "key = ", 6) && key_ok(line + 6)) snprintf(key, sizeof(key), "%.79s", line + 6);
+		if (secret_read("steamgriddb-key", path, text, sizeof(text))) {
+			for (char *sp = NULL, *line = strtok_r(text, "\r\n", &sp); line; line = strtok_r(NULL, "\r\n", &sp))
+				if (!strncmp(line, "key = ", 6) && key_ok(line + 6)) snprintf(key, sizeof(key), "%.79s", line + 6);
 		}
-		if (f) fclose(f);
-		memset(line, 0, sizeof(line));
+		memset(text, 0, sizeof(text));
 	}
 	if (strcmp(was, key)) keyBad = false, problem[0] = 0, forget_asked();
 	memset(was, 0, sizeof(was));
 	pthread_mutex_unlock(&L);
+}
+
+void sgdb_take_config_key(Config* cfg) {
+	if (!cfg->sgdbKey[0] || !cfg->sgdbKeyFrom[0] || !key_ok(cfg->sgdbKey)) return;
+	char path[1200], text[300];
+	pthread_mutex_lock(&L);
+	snprintf(dir, sizeof(dir), "%s/steamgriddb", cfg->stateDir);
+	mkdirs(dir);
+	key_path(path, sizeof(path));
+	pthread_mutex_unlock(&L);
+	snprintf(text, sizeof(text), "# SteamGridDB API key (steamgriddb.com: your profile > Preferences > API), entered in Settings\nkey = %s\n", cfg->sgdbKey);
+	bool ok = secret_write("steamgriddb-key", path, text);
+	memset(text, 0, sizeof(text));
+	if (!ok) return; /* (left in retrods.cfg, and used from there) */
+	static const char* const keys[] = { "steamgriddb_key" };
+	config_kv_remove(cfg->sgdbKeyFrom, 1, keys);
+	fprintf(stderr, "sgdb: steamgriddb_key moved out of %s into RetroDS's own storage\n", cfg->sgdbKeyFrom);
+	memset(cfg->sgdbKey, 0, sizeof(cfg->sgdbKey));
+	cfg->sgdbKeyFrom[0] = 0;
 }
 
 bool sgdb_has_key(void) {
@@ -121,13 +139,12 @@ bool sgdb_set_key(const char* k) {
 	key_path(path, sizeof(path));
 	bool ok = true;
 	if (!k[0]) {
-		unlink(path);
+		ok = secret_write("steamgriddb-key", path, "");
 	} else {
-		int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0600);
-		FILE* f = fd >= 0 ? fdopen(fd, "w") : NULL;
-		if (!f && fd >= 0) close(fd);
-		ok = f && fprintf(f, "# SteamGridDB API key (steamgriddb.com > Preferences > API), entered in Settings\nkey = %s\n", k) > 0;
-		if (f) ok = fclose(f) == 0 && ok;
+		char text[300];
+		snprintf(text, sizeof(text), "# SteamGridDB API key (steamgriddb.com: your profile > Preferences > API), entered in Settings\nkey = %s\n", k);
+		ok = secret_write("steamgriddb-key", path, text);
+		memset(text, 0, sizeof(text));
 	}
 	if (ok && !keyFromCfg) {
 		snprintf(key, sizeof(key), "%s", k);
@@ -657,7 +674,7 @@ static int api_get(const char* path, char** body) {
 		pthread_mutex_lock(&L);
 		keyBad = true;
 		pthread_mutex_unlock(&L);
-		set_problem(N_("SteamGridDB didn't accept the API key: check it in Settings > App Appearance."));
+		set_problem(N_("SteamGridDB didn't accept the API key: check it in Settings > Integrations."));
 		/* (SGDB_KEY_REFUSED, written out for the translations) */
 	} else if (code < 0) {
 		set_problem(N_("No answer from SteamGridDB: is the device online?"));

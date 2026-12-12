@@ -380,8 +380,11 @@ static int load_file(Config* c, const char* path, bool game) {
 			fprintf(stderr, "%s: unknown option '%s'\n", path, key);
 		} else {
 			++applied;
+			if (!game && !strcmp(key, "ra_password")) snprintf(c->raPasswordFrom, sizeof(c->raPasswordFrom), "%s", val[0] ? path : "");
+			if (!game && !strcmp(key, "steamgriddb_key")) snprintf(c->sgdbKeyFrom, sizeof(c->sgdbKeyFrom), "%s", val[0] ? path : "");
 		}
 	}
+	memset(line, 0, sizeof(line)); /* (a password or key read) */
 	fclose(f);
 	return applied;
 }
@@ -425,6 +428,8 @@ bool config_parse_args(Config* c, int argc, char** argv) {
 				fprintf(stderr, "unknown option %s\n", a);
 				return false;
 			}
+			if (!strcmp(key, "ra_password")) c->raPasswordFrom[0] = 0; /* (the command line's: no file to take it out of) */
+			if (!strcmp(key, "steamgriddb_key")) c->sgdbKeyFrom[0] = 0;
 			if (nCliKeys < (int) (sizeof(cliKeys) / sizeof(cliKeys[0]))) snprintf(cliKeys[nCliKeys++], sizeof(cliKeys[0]), "%s", key);
 		} else {
 			snprintf(c->rom, sizeof(c->rom), "%s", a);

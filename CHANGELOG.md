@@ -21,6 +21,18 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
     Super Nintendo and PlayStation games (ES-DE's others stay); switching it
     off takes RetroDS out again. It was hidden since it only knew Game Boy
     Advance games, from GBA DS; what that put in ES-DE is taken out.
+- **Settings > Integrations has RetroAchievements and SteamGridDB too**
+  (#90), first in its list: the RetroAchievements sign-in (from System)
+  and SteamGridDB art's switch and key (from App Appearance). App
+  Appearance is now **Look and Feel**; SteamGridDB art's look stays there.
+  On a computer they're typed in Settings instead of written in
+  `retrods.cfg`.
+- **Your sign-in and key are kept safer** (#90): on Android the
+  RetroAchievements token and the SteamGridDB key are encrypted with a key
+  in Android's Keystore and kept in RetroDS's own storage, not the RetroDS
+  folder other apps can read (moved there the first time). A password or
+  key in `retrods.cfg` is moved out of it the same way. They go over https
+  only, and never to the log or a bug report.
 - **A game another app sends that doesn't open** now says why on the game
   list (couldn't find it, not a kind of game RetroDS plays, couldn't open
   it) instead of RetroDS opening its list with nothing said, or closing.

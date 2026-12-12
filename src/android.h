@@ -76,6 +76,12 @@ int android_take_install_result(char* msg, size_t size);
  * answer comes later: 1 entered (user, password), -1 cancelled, 0 none yet. */
 bool android_ra_dialog(const char* user);
 int android_take_ra_credentials(char* user, size_t userSize, char* pass, size_t passSize);
+/* A secret (secret.h) in the app's own storage, encrypted with a Keystore
+ * key (RetroDsActivity.secretLoad / secretSave, Secrets.java). id: letters,
+ * digits and '-'. Load: false if there's none or it can't be read; save: ""
+ * deletes it. */
+bool android_secret_load(const char* id, char* out, size_t n);
+bool android_secret_save(const char* id, const char* text);
 /* A dialog for a line of text (SteamGridDB's API key, its search): false
  * if it couldn't open. secret: shown as dots, nothing suggested. The
  * answer for that id comes later: 1 entered (out), -1 cancelled, 0 none

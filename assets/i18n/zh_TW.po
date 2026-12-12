@@ -3268,3 +3268,78 @@ msgstr "遊戲庫圖片"
 
 msgid "Library Logos"
 msgstr "遊戲庫標誌"
+
+msgid "Account"
+msgstr "帳戶"
+
+msgid "Achievements, art, frontends"
+msgstr "成就、圖片、前端"
+
+msgid "For this game only. Default follows Settings > Look and Feel."
+msgstr "僅限此遊戲。預設跟隨 設定 > 外觀與手感。"
+
+msgid "Look and Feel"
+msgstr "外觀與手感"
+
+msgid "Sign out"
+msgstr "登出"
+
+msgid "Signing in..."
+msgstr "正在登入…"
+
+msgid "SteamGridDB art is off: switch it on in Settings > Integrations."
+msgstr "SteamGridDB 圖片已關閉：請在 設定 > 整合 中開啟。"
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
+msgstr "SteamGridDB 不接受該 API 金鑰：請在 設定 > 整合 中檢查。"
+
+msgid "Switched off in retrods.cfg"
+msgstr "已在 retrods.cfg 中關閉"
+
+msgid "Theme, menus, art, animation"
+msgstr "主題、選單、圖片、動畫"
+
+
+
+
+msgid "Your password, then Enter (Esc: cancel):"
+msgstr "你的密碼，然後按 Enter（Esc：取消）："
+
+msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
+msgstr "你的 retroachievements.org 使用者名稱，然後按 Enter（Esc：取消）："
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "輸入你的金鑰，然後按 Enter（Esc：取消）："
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it."
+msgstr "你自己的金鑰，來自 steamgriddb.com：你的個人檔案 > Preferences > API。RetroDS 會將其加密保存在這台裝置上。留空即可刪除。"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device."
+msgstr "你自己的金鑰，來自 steamgriddb.com：你的個人檔案 > Preferences > API。RetroDS 會將其加密保存在這台裝置上。"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
+msgstr "你自己的金鑰，來自 steamgriddb.com：你的個人檔案 > Preferences > API。RetroDS 會將其保存在這台電腦上，僅你可讀。"
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "使用你的 retroachievements.org 帳戶登入。RetroDS 會在這台裝置上保存加密的登入權杖。"
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "使用你的 retroachievements.org 帳戶在休閒模式下取得成就。RetroDS 會在這台裝置上保存加密的登入權杖。"
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
+msgstr "使用你的 retroachievements.org 帳戶在休閒模式下取得成就。RetroDS 會在這台電腦上保存僅你可讀的登入權杖。"
