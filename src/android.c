@@ -589,7 +589,7 @@ void android_rotation_set(int mode) {
 static void dialog_words(void) {
 	char w[1200];
 	snprintf(w, sizeof(w), "%s\n%s\n%s\n%s\n%s\n%s", tr("OK"), tr("Cancel"), tr("Sign in"), tr("Username"), tr("Password"),
-	         tr("Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."));
+	         tr("Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."));
 	call_activity("dialogWords", w);
 	/* (and where it opens: the display the menus are on, #90) */
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();

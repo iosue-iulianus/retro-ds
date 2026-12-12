@@ -453,7 +453,7 @@ public class RetroDsActivity extends SDLActivity {
     /* the dialogs' words in RetroDS's language (the native side's dialog_words):
      * OK, Cancel, Sign in, Username, Password, the sign-in message */
     private volatile String[] words = { "OK", "Cancel", "Sign in", "Username", "Password",
-            "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password." };
+            "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device." };
 
     public void dialogWords(String lines) {
         String[] w = lines.split("\n", -1);
@@ -506,30 +506,56 @@ public class RetroDsActivity extends SDLActivity {
         return d;
     }
 
-    /** the field focused and the keyboard asked for, once the box is up (its display's) */
-    private static void showKeyboard(Context ctx, EditText field) {
-        field.requestFocus();
-        field.postDelayed(() -> {
-            android.view.inputmethod.InputMethodManager imm =
-                    (android.view.inputmethod.InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) imm.showSoftInput(field, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
-        }, 150);
+    private static final int DIALOG_THEME = android.R.style.Theme_DeviceDefault_Dialog_Alert;
+
+    /**
+     * How every box sits (#90, the owner, Dec 12, 2026): at the top of its
+     * screen, so the keyboard (which comes up with a tap on a field, or A on
+     * it, once the box has been read) doesn't cover it; and when it closes,
+     * the controls back to the game list.
+     */
+    private void placeBox(AlertDialog d, Context ctx) {
+        Window w = d.getWindow();
+        w.setGravity(android.view.Gravity.TOP | android.view.Gravity.CENTER_HORIZONTAL);
+        WindowManager.LayoutParams lp = w.getAttributes();
+        lp.y = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, ctx.getResources().getDisplayMetrics());
+        w.setAttributes(lp);
+        w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
+    }
+
+    /**
+     * A box on the second display took Android's input there with it; when it
+     * closes nothing on that display takes keys (the second screen's window
+     * never does), so the controls stopped reaching RetroDS until the top
+     * screen was touched (the owner, Dec 12, 2026). Bringing RetroDS's task to
+     * the front moves Android's input back to its display.
+     */
+    private void controlsBack() {
+        if (!dialogOnSecond) return;
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            if (am != null) am.moveTaskToFront(getTaskId(), 0);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "controls back after a box: " + e.getClass().getSimpleName());
+        }
     }
 
     public void raSignInDialog(String user) {
         final String[] w = words;
         runOnUiThread(() -> showDialog(ctx -> {
-            int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, ctx.getResources().getDisplayMetrics());
-            LinearLayout box = new LinearLayout(ctx);
+            AlertDialog.Builder b = new AlertDialog.Builder(ctx, DIALOG_THEME);
+            Context tc = b.getContext(); /* (the dialog's theme: the fields' text light on its dark) */
+            int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, tc.getResources().getDisplayMetrics());
+            LinearLayout box = new LinearLayout(tc);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(pad, pad / 2, pad, 0);
-            EditText name = new EditText(ctx);
+            EditText name = new EditText(tc);
             name.setHint(w[3]);
             name.setSingleLine(true);
             name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             name.setImeOptions(EditorInfo.IME_ACTION_NEXT);
             if (user != null) name.setText(user);
-            EditText pass = new EditText(ctx);
+            EditText pass = new EditText(tc);
             pass.setHint(w[4]);
             pass.setSingleLine(true);
             pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -537,8 +563,7 @@ public class RetroDsActivity extends SDLActivity {
             box.addView(name);
             box.addView(pass);
             final boolean[] answered = { false };
-            AlertDialog d = new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("RetroAchievements")
+            AlertDialog d = b.setTitle("RetroAchievements")
                     .setMessage(w[5])
                     .setView(box)
                     .setPositiveButton(w[2], (dialog, which) -> {
@@ -552,9 +577,10 @@ public class RetroDsActivity extends SDLActivity {
                     .create();
             d.setOnDismissListener(dialog -> {
                 if (!answered[0]) nativeRaCredentials(null, null); /* BACK, or a tap outside */
+                controlsBack();
             });
-            d.setOnShowListener(dialog -> showKeyboard(ctx, name.getText().length() > 0 ? pass : name));
-            d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE); /* (the keyboard with the box) */
+            d.setOnShowListener(dialog -> (name.getText().length() > 0 ? pass : name).requestFocus());
+            placeBox(d, tc);
             return d;
         }));
     }
@@ -581,11 +607,13 @@ public class RetroDsActivity extends SDLActivity {
     public void textDialog(int id, String title, String message, String hint, String text, boolean secret, boolean prose) {
         final String[] w = words;
         runOnUiThread(() -> showDialog(ctx -> {
-            int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, ctx.getResources().getDisplayMetrics());
-            LinearLayout box = new LinearLayout(ctx);
+            AlertDialog.Builder b = new AlertDialog.Builder(ctx, DIALOG_THEME);
+            Context tc = b.getContext(); /* (the dialog's theme: the field's text light on its dark) */
+            int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, tc.getResources().getDisplayMetrics());
+            LinearLayout box = new LinearLayout(tc);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(pad, pad / 2, pad, 0);
-            EditText field = new EditText(ctx);
+            EditText field = new EditText(tc);
             field.setHint(hint);
             if (prose) {
                 /* a note in words (a bug report's): an ordinary text field of a
@@ -608,8 +636,7 @@ public class RetroDsActivity extends SDLActivity {
             if (text != null) field.setText(text);
             box.addView(field);
             final boolean[] answered = { false };
-            AlertDialog d = new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(title)
+            AlertDialog d = b.setTitle(title)
                     .setMessage(message)
                     .setView(box)
                     .setPositiveButton(w[0], (dialog, which) -> {
@@ -623,12 +650,13 @@ public class RetroDsActivity extends SDLActivity {
                     .create();
             d.setOnDismissListener(dialog -> {
                 if (!answered[0]) nativeText(id, null); /* BACK, or a tap outside */
+                controlsBack();
             });
             d.setOnShowListener(dialog -> {
+                field.requestFocus();
                 field.selectAll();
-                showKeyboard(ctx, field);
             });
-            d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE); /* (the keyboard with the box) */
+            placeBox(d, tc);
             return d;
         }));
     }

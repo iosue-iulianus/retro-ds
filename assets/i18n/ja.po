@@ -3334,3 +3334,12 @@ msgstr "あなた自身のキー、steamgriddb.com: プロフィール > Prefere
 
 msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
 msgstr "あなた自身のキー、steamgriddb.com: プロフィール > Preferences > API から。RetroDS はこのパソコンにあなただけが読める形で保存します。"
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "retroachievements.org のアカウントでサインインします。RetroDS はこの本体に暗号化したサインイントークンを保存します。"
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "retroachievements.org のアカウントで、カジュアルモードで実績を獲得します。RetroDS はこの本体に暗号化したサインイントークンを保存します。"
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
+msgstr "retroachievements.org のアカウントで、カジュアルモードで実績を獲得します。RetroDS はこのパソコンにあなただけが読めるサインイントークンを保存します。"

@@ -2883,9 +2883,11 @@ static void ra_notes(const char** first, const char** second, char* line, size_t
 	} else if (ra == RA_ACCOUNT_OFF) {
 		snprintf(line, n, "%s", tr("Switched off in retrods.cfg (retroachievements = 0)."));
 	} else {
-		snprintf(line, n, "%s",
-		         tr("Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token, "
-		         "not your password."));
+#ifdef __ANDROID__
+		snprintf(line, n, "%s", tr("Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."));
+#else
+		snprintf(line, n, "%s", tr("Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."));
+#endif
 	}
 	*first = line;
 }

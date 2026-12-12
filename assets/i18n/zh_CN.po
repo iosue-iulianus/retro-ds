@@ -3334,3 +3334,12 @@ msgstr "你自己的密钥，来自 steamgriddb.com：你的个人资料 > Prefe
 
 msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
 msgstr "你自己的密钥，来自 steamgriddb.com：你的个人资料 > Preferences > API。RetroDS 将其保存在这台电脑上，仅你可读。"
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "使用你的 retroachievements.org 账户登录。RetroDS 在这台设备上保存加密的登录令牌。"
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "使用你的 retroachievements.org 账户在休闲模式下获得成就。RetroDS 在这台设备上保存加密的登录令牌。"
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
+msgstr "使用你的 retroachievements.org 账户在休闲模式下获得成就。RetroDS 在这台电脑上保存仅你可读的登录令牌。"

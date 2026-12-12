@@ -153,7 +153,10 @@ on, Esc to cancel); RetroDS keeps the token the server gives back, never
 the password. SteamGridDB key asks for the key the same way. Android's
 boxes (these, the art picker's search, a bug report's note) and their
 keyboard open on the display the menus are on (the Duo's bottom screen:
-the owner, Dec 12, 2026), the keyboard asked for as they open. The key
+the owner, Dec 12, 2026), at the top of the screen so the keyboard (a
+tap on a field, or A on it) doesn't cover them; when one closes, RetroDS's
+task is brought to the front so the controls come back to it
+(`controlsBack`, the REORDER_TASKS permission). The key
 shows as typed (a visible password: no suggestions, no learning), so its
 32 characters can be checked. Both are kept by `secret.c` (`secret.h`): on
 Android encrypted with a key in Android's Keystore, in the app's own

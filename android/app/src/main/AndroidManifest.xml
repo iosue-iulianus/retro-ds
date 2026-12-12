@@ -16,6 +16,9 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- (RetroDsActivity.controlsBack: the controls back to RetroDS's display after a box on the
+         second one closes, #90; a normal permission, granted at install) -->
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
     <!-- RetroAchievements and updates (granted without asking) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Settings > Updates hands the new APK to Android's installer (which asks

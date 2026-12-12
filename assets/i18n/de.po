@@ -3337,3 +3337,12 @@ msgstr "Dein eigener Schlüssel, von steamgriddb.com: dein Profil > Preferences 
 
 msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
 msgstr "Dein eigener Schlüssel, von steamgriddb.com: dein Profil > Preferences > API. RetroDS speichert ihn auf diesem Computer, nur für dich lesbar."
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "Melde dich mit deinem retroachievements.org-Konto an. RetroDS speichert ein verschlüsseltes Anmelde-Token auf diesem Gerät."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "Schalte Erfolge im Casual-Modus mit deinem retroachievements.org-Konto frei. RetroDS speichert ein verschlüsseltes Anmelde-Token auf diesem Gerät."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
+msgstr "Schalte Erfolge im Casual-Modus mit deinem retroachievements.org-Konto frei. RetroDS speichert ein Anmelde-Token auf diesem Computer, nur für dich lesbar."

@@ -3334,3 +3334,12 @@ msgstr "내 키, steamgriddb.com: 내 프로필 > Preferences > API에서. Retro
 
 msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
 msgstr "내 키, steamgriddb.com: 내 프로필 > Preferences > API에서. RetroDS가 이 컴퓨터에 나만 읽을 수 있게 보관합니다."
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "retroachievements.org 계정으로 로그인합니다. RetroDS는 이 기기에 암호화한 로그인 토큰을 보관합니다."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "retroachievements.org 계정으로 캐주얼 모드에서 업적을 달성하세요. RetroDS는 이 기기에 암호화한 로그인 토큰을 보관합니다."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
+msgstr "retroachievements.org 계정으로 캐주얼 모드에서 업적을 달성하세요. RetroDS는 이 컴퓨터에 나만 읽을 수 있는 로그인 토큰을 보관합니다."
