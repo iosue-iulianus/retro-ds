@@ -759,7 +759,41 @@ static void free_thumbs(void) {
  * its picture: game_paths makes folders and looks for older files, slow on
  * Android's shared storage, too slow for every frame (#98: 5 ms a frame) */
 static char thumbWhen[120];
-static bool continue_label(const GamePaths* gp, char* out, size_t size);
+static bool continue_label(const char* autoState, const char* thumb, char* out, size_t size);
+
+/* each game's two paths the list needs, worked out once while the list is
+ * open (game_paths is slow on Android, #98): forgotten with the list's
+ * games (thumbs_forget) */
+typedef struct {
+	char thumb[1024], autoState[1024];
+	bool have;
+} ThumbPaths;
+static ThumbPaths* thumbPaths;
+static int nThumbPaths;
+static bool thumbsArt; /* load_thumbs left the ROM's logo out: SteamGridDB's shows */
+
+static void thumbs_forget(void) {
+	thumbFor = -2;
+	free(thumbPaths), thumbPaths = NULL, nThumbPaths = 0;
+}
+
+static const ThumbPaths* thumb_paths(Config* cfg, int idx) {
+	if (nThumbPaths != nGames) {
+		free(thumbPaths);
+		thumbPaths = calloc((size_t) nGames, sizeof(ThumbPaths));
+		nThumbPaths = thumbPaths ? nGames : 0;
+	}
+	static ThumbPaths one;
+	ThumbPaths* t = idx < nThumbPaths ? &thumbPaths[idx] : &one;
+	if (!t->have || t == &one) {
+		GamePaths gp;
+		game_paths(cfg, games[idx].path, &gp);
+		snprintf(t->thumb, sizeof(t->thumb), "%s", gp.thumb);
+		snprintf(t->autoState, sizeof(t->autoState), "%s", gp.autoState);
+		t->have = true;
+	}
+	return t;
+}
 
 static void load_thumbs(Config* cfg, int idx) {
 	if (idx == thumbFor) return;
@@ -767,27 +801,29 @@ static void load_thumbs(Config* cfg, int idx) {
 	free_thumbs();
 	thumbWhen[0] = 0;
 	if (idx < 0 || idx >= nGames) return;
-	GamePaths gp;
-	game_paths(cfg, games[idx].path, &gp);
-	if (ui_load_logo(cfg, games[idx].path, games[idx].code, logoTex, &logoW, &logoH, &logoPixel)) {
+	const ThumbPaths* gp = thumb_paths(cfg, idx);
+	/* (SteamGridDB's logo shown instead: the ROM's isn't decoded) */
+	char sgLogo[1100];
+	thumbsArt = sgdb_active(cfg) && sgdb_logo_file(games[idx].code, sgLogo, sizeof(sgLogo));
+	if (!thumbsArt && ui_load_logo(cfg, games[idx].path, games[idx].code, logoTex, &logoW, &logoH, &logoPixel)) {
 		/* drawn at a fixed height rather than a whole-number scale, so filter it */
 		for (int v = 0; v < 2; ++v) {
 			if (logoTex[v]) SDL_SetTextureScaleMode(logoTex[v], SDL_ScaleModeLinear);
 		}
 	}
-	SDL_Surface* s = SDL_LoadBMP(gp.thumb);
+	SDL_Surface* s = SDL_LoadBMP(gp->thumb);
 	if (s) {
 		thumbSurf = SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0);
 		SDL_FreeSurface(s);
-		if (!continue_label(&gp, thumbWhen, sizeof(thumbWhen))) thumbWhen[0] = 0;
+		if (!continue_label(gp->autoState, gp->thumb, thumbWhen, sizeof(thumbWhen))) thumbWhen[0] = 0;
 	}
 }
 
 /* "Continue: Nov 24, 7:14 PM" (or the year, when it isn't this year's):
  * when the picture of where the game carries on from was taken */
-static bool continue_label(const GamePaths* gp, char* out, size_t size) {
+static bool continue_label(const char* autoState, const char* thumb, char* out, size_t size) {
 	struct stat st;
-	if (stat(gp->autoState, &st) != 0 && stat(gp->thumb, &st) != 0) return false;
+	if (stat(autoState, &st) != 0 && stat(thumb, &st) != 0) return false;
 	struct tm t, now;
 	time_t n = time(NULL);
 	localtime_r(&st.st_mtime, &t);
@@ -1912,6 +1948,7 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	if (shownSel != artShownSel && artShownSel >= 0) art_stash(); /* (before load_thumbs frees what's shown) */
 	artShownSel = shownSel;
 	sel = shownSel;
+	if (thumbFor >= 0 && thumbsArt && !art) thumbFor = -2; /* (the ROM's logo needed again) */
 	if (nGames > 0 && sel >= 0) load_thumbs(cfg, sel);
 	if (art) {
 		/* (the art screen for every game while SteamGridDB is on, a hero
@@ -4889,7 +4926,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		fprintf(stderr, "library: %d game(s), folders unchanged\n", nGames);
 	}
-	thumbFor = -2;
+	thumbs_forget();
 
 	int sel = nGames ? 0 : -1;
 	for (int i = 0; i < nGames; ++i) {
@@ -4937,7 +4974,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		if (logo_generation() != logoGen) { /* a logo finished extracting */
 			logoGen = logo_generation();
-			thumbFor = -2;
+			thumbs_forget();
 			free_tiles();
 		}
 		if (!ui_events()) {
@@ -5021,7 +5058,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				free_thumbs();
 				free_tiles();
 				scan(cfg);
-				thumbFor = -2;
+				thumbs_forget();
 				sel = nGames ? 0 : -1;
 				scroll = 0;
 				snprintf(settingsMsg, sizeof(settingsMsg), trn("%d game found.", "%d games found.", nGames), nGames);
@@ -5075,7 +5112,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				free_thumbs();
 				free_tiles();
 				scan(cfg);
-				thumbFor = -2;
+				thumbs_forget();
 				sel = nGames ? 0 : -1;
 				for (int i = 0; i < nGames && keep[0]; ++i)
 					if (!strcmp(games[i].path, keep)) sel = i;
@@ -5114,7 +5151,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					free_thumbs();
 					free_tiles();
 					scan(cfg);
-					thumbFor = -2;
+					thumbs_forget();
 					sel = nGames ? 0 : -1;
 					scroll = 0;
 				}
@@ -5138,7 +5175,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				free_thumbs();
 				free_tiles();
 				scan(cfg);
-				thumbFor = -2;
+				thumbs_forget();
 				sel = nGames ? 0 : -1;
 				scroll = 0;
 				snprintf(settingsMsg, sizeof(settingsMsg), trn("%d game found.", "%d games found.", nGames), nGames);
