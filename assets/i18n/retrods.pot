@@ -404,7 +404,7 @@ msgstr ""
 msgid "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept)."
 msgstr ""
 
-#: src/android.c:495
+#: src/android.c:494
 msgid "Android's installer couldn't be reached"
 msgstr ""
 
@@ -613,7 +613,7 @@ msgstr ""
 msgid "Can't save in the chosen folder, files not moved: %s"
 msgstr ""
 
-#: src/android.c:591 src/folderpick.c:203 src/game.c:2809 src/mapper.c:271
+#: src/android.c:590 src/folderpick.c:203 src/game.c:2809 src/mapper.c:271
 msgid "Cancel"
 msgstr ""
 
@@ -1792,7 +1792,7 @@ msgstr ""
 msgid "Offline"
 msgstr ""
 
-#: src/android.c:591 src/game.c:2811
+#: src/android.c:590 src/game.c:2811
 msgid "OK"
 msgstr ""
 
@@ -1880,7 +1880,7 @@ msgstr ""
 msgid "Party list on the game screen"
 msgstr ""
 
-#: src/android.c:591
+#: src/android.c:590
 msgid "Password"
 msgstr ""
 
@@ -2573,7 +2573,7 @@ msgstr ""
 msgid "Show FPS"
 msgstr ""
 
-#: src/android.c:591 src/library.c:2939
+#: src/android.c:590 src/library.c:2939
 msgid "Sign in"
 msgstr ""
 
@@ -2581,7 +2581,7 @@ msgstr ""
 msgid "Sign in again in the game list's Settings"
 msgstr ""
 
-#: src/android.c:592
+#: src/android.c:591
 msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
 msgstr ""
 
@@ -3259,7 +3259,7 @@ msgstr ""
 msgid "Used from the next time the game starts"
 msgstr ""
 
-#: src/android.c:591
+#: src/android.c:590
 msgid "Username"
 msgstr ""
 
