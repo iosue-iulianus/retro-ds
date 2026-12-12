@@ -77,8 +77,7 @@ fix > test again"). The owner is asked only for what a person must judge.
    mockups from the real code (`tools/mockups.py`), each question leading
    with one recommendation.
 4. **`scripts/pr-check.sh --quick`, then build and install** with the two
-   scripts, once the set the owner asked for is done (the quick check runs
-   the suite: don't run it first).
+   scripts, once the set the owner asked for is done.
 5. **Run it on the Duo yourself** (`scripts/duo-run.sh`) and open the
    device's own pictures: Android has shown a different picture from the PC.
 6. **Then the owner:** one build, with a checklist (kept outside the
