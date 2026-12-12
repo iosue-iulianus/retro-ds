@@ -1,4 +1,5 @@
 #include "folderpick.h"
+#include "haptics.h"
 #include "i18n.h"
 
 #include "ui.h"
@@ -322,6 +323,7 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 			}
 		}
 
+		haptics_menu(HP_FOLDER_PICKER, v->sel, v->sel < 0 ? v->btn : 0); /* (#109: a folder's row, or a button under them) */
 		ui_clear();
 		for (int s = 0; s < nScreens; ++s) draw(s, v, title, showCount, autoLabel);
 		ui_present();

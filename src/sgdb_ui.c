@@ -9,6 +9,7 @@
  * Layout, left and right change), A or a tap chooses, B or Back (bottom
  * left) closes. */
 #include "sgdb.h"
+#include "haptics.h"
 
 #include "brand.h"
 #include "i18n.h"
@@ -75,6 +76,11 @@ static void free_thumbs(void) {
 }
 
 bool sgdb_picker_is_open(void) {
+	return P.open;
+}
+
+bool sgdb_picker_where(int* tab, int* item) {
+	*tab = P.tab, *item = P.sel;
 	return P.open;
 }
 
@@ -242,6 +248,7 @@ static void look_step(int i, int dir) {
 	if (!st) return;
 	at = (at + dir + n) % n;
 	sgdb_look_set(P.code, sgdbLookKeys[i], at ? st->choices[at - 1].value : "");
+	haptics_tick(); /* (a value stepped, #109) */
 }
 
 static void activate(int i) {

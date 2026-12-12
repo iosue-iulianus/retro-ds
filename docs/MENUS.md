@@ -182,7 +182,7 @@ The pages:
 | Category | Rows |
 |---|---|
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
-| **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
+| **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation, Haptics), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
@@ -281,6 +281,48 @@ ES-DE's switch edits ES-DE's `custom_systems` (`esde.c`), greyed out when
 ES-DE isn't installed. RetroAchievements' group has its sign-in and a row,
 **Banner style: Look and Feel**, that opens Look and Feel at its
 Achievements group (its look is there, as SteamGridDB's art's is; #84).
+
+## Haptics
+
+A light tick under the thumb as the selection moves through RetroDS's
+menus, as Android's frontends give (#109; the owner, Dec 11, 2026). It is
+Android's own built-in tick, not an effect of RetroDS's, so each device
+plays the one tuned for it (on the Duo a buzz of about 25 to 30 ms).
+**Haptics** (Settings > Look and Feel > Menus; On by default, for all
+games) switches it off; on a device that can't vibrate the row isn't
+there (as Performance, where the device's clocks can't be set). What was
+measured on the Duo is in the issue.
+
+- **One move, one tick:** the D-pad to another game, tile, group, row,
+  button, key or slot, in the game list (grid and names) and its dock,
+  Settings (its first page, the pages of rows, the two-pane pages, System,
+  Folders, Updates, Hotkeys), Help, the art picker, and the pause menu
+  (its tabs and rows, the Game page and its slot card, cheats, patches,
+  overlays, the achievements page, the note's and the color's keys). A
+  press that moves nothing (Up on the first game) gives none. A tap that
+  chooses something else ticks as the D-pad does.
+- **Another page is a tick too:** a tile opened, Back, L1 / R1 to another
+  tab, the pause menu opening.
+- **A value stepped is a tick:** Left / Right or A on a setting, X taking
+  this game's value away, a cheat switched.
+- **A jump is a tick for each step it passes:** L1 / R1 down a screenful of
+  the game list, 45 ms apart, eight at most, each cutting off the one
+  before; the same when the achievements page opens on the row it was left
+  on, one for each row down to it.
+- **A held D-pad** ticks once for each item it moves to, never two less
+  than 40 ms apart.
+- **Nothing while a game plays** (a game's own rumble, if it has any,
+  would be the core's), and nothing for what changes by itself (a list
+  that arrives, an update's notice opening).
+
+In the code no menu ticks where its selection changes: each tells
+`haptics.c` what's selected once a frame, and a change since the frame
+before is the tick (`docs/ARCHITECTURE.md`). A new menu or page calls
+`haptics_menu` from its loop and is done. A scripted run (the suite,
+`look`, a Duo run) logs each request, `haptics: 3 ticks (menu 1.0, item
+4,0)`: the menu (`HP_*`) and its part, the item's row and column. On the
+desktop the row is there only in a scripted run; `RETRODS_HAPTICS=0` or
+`1` says whether the device "vibrates".
 
 ## Where settings are kept
 

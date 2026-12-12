@@ -3535,3 +3535,9 @@ msgstr "分頁"
 
 msgid "Preview"
 msgstr "預覽"
+
+msgid "Haptics"
+msgstr "觸覺回饋"
+
+msgid "A light tick as you move through the menus."
+msgstr "在選單中移動時輕微震動。"

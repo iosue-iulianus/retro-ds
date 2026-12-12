@@ -117,6 +117,8 @@ void sgdb_look_set(const char* code, const char* key, const char* value);
  * cfg: the settings (the Layout tab's "As in Settings") */
 void sgdb_picker_open(const Config* cfg, const char* code, const char* gameName, const char* query);
 bool sgdb_picker_is_open(void);
+/* its tab and the item chosen there (menu haptics, #109); false: it isn't open */
+bool sgdb_picker_where(int* tab, int* item);
 /* what's chosen there is a setting A steps (its Layout tab), not a choice A makes: the hint pill's word (#107) */
 bool sgdb_picker_on_setting(void);
 /* a frame's input: false once it's closed */

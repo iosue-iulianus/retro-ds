@@ -117,6 +117,10 @@ void ui_on_background(void (*fn)(void));
 /* Called from ui_events when the app is back in the foreground. NULL: nothing. */
 void ui_on_foreground(void (*fn)(void));
 bool ui_next_pointer(Pointer* p);
+/* The player did something this turn of the loop: a button is down or was
+ * just let go, or a touch was handed out (ui_next_pointer). What changes
+ * without it (a list arriving, a notice opening) isn't the player's move. */
+bool ui_input_now(void);
 void ui_read_buttons(void);
 
 /* Input script for automated testing (see config_usage). */

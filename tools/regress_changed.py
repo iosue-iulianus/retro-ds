@@ -56,7 +56,7 @@ SHARED = ["Makefile",
           # the app
           "src/bezel.[ch]", "src/bezel_logo.c", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]",
           "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/emu.[ch]", "src/esde.[ch]", "src/folderpick.[ch]", "src/font.[ch]",
-          "src/fonts_data.[ch]", "src/game.[ch]", "src/game_screens.h", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
+          "src/fonts_data.[ch]", "src/game.[ch]", "src/game_screens.h", "src/haptics.[ch]", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
           "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/libretro.h", "src/logo.[ch]", "src/main.c",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c", "assets/sounds/*", "tools/embed_sounds.py",
           "src/mapcap.[ch]", "src/mapper.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/secret.[ch]", "src/sgdb.[ch]",

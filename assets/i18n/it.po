@@ -3539,3 +3539,9 @@ msgstr "Schede"
 
 msgid "Preview"
 msgstr "Anteprima"
+
+msgid "Haptics"
+msgstr "Feedback aptico"
+
+msgid "A light tick as you move through the menus."
+msgstr "Un leggero tocco mentre ti sposti nei menu."

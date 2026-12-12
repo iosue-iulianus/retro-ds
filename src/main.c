@@ -13,6 +13,7 @@
 #include "config.h"
 #include "esde.h"
 #include "game.h"
+#include "haptics.h"
 #include "library.h"
 #include "logo.h"
 #include "paths.h"
@@ -268,6 +269,7 @@ int main(int argc, char** argv) {
 	i18n_init(cfg.language);
 
 	if (!ui_init(&cfg, true)) return 1;
+	haptics_init(&cfg);
 	ui_language_changed(); /* (the fonts the language's script needs) */
 	ui_accent(cfg.accent);
 	ui_theme(cfg.lightTheme);

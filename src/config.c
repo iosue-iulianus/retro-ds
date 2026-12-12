@@ -78,6 +78,7 @@ void config_defaults(Config* c) {
 	c->autoSave = true;
 	c->autoLoad = true;
 	c->barHint = true;
+	c->haptics = true;
 	c->updateCheck = true;
 	c->showAll = false;
 	c->nameTags = false;
@@ -268,6 +269,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("auto_load", autoLoad)
 	BOOL("quick_bar_pinned", barPinned)
 	BOOL("quick_bar_hint", barHint)
+	BOOL("haptics", haptics)
 	BOOL("test_run", testRun)
 	BOOL("replay_start", replayStart)
 	BOOL("show_all", showAll)
@@ -565,6 +567,7 @@ static const Setting settingsTable[] = {
 	{ "auto_load", "Auto-load", SF_BOOL, OFFB(autoLoad), ARR(chOnOff), 0, 0, 0, NULL, "Starting a game picks up where you closed it (Save on quit off: from your newest slot)." },
 	{ "quick_bar_hint", "Menu hint", SF_BOOL, OFFB(barHint), ARR(chOnOff), 0, 0, 0, NULL, "\"Tap the screen to open the menu\" at a game's start." },
 	{ "steamgriddb", "SteamGridDB art", SF_BOOL, OFFB(sgdbOn), ARR(chOnOff), 0, 0, 0, NULL, "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art." },
+	{ "haptics", "Haptics", SF_BOOL, OFFB(haptics), ARR(chOnOff), 0, 0, 0, NULL, "A light tick as you move through the menus." },
 	{ "pause_menu", "Pause menu", SF_STR, OFFB(pauseMenu), ARR(chPauseMenu), 0, 0, 0, NULL, "Compact: one slot's picture and lists. Gallery: a strip of every slot's picture." },
 	{ "steamgriddb_layout", "Top screen art", SF_STR, OFFB(sgdbLayout), ARR(chSgdbLayout), 0, 0, 0, NULL, "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero." },
 	{ "steamgriddb_logo", "Game logo position", SF_STR, OFFB(sgdbLogo), ARR(chSgdbLogo), 0, 0, 0, NULL, "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture." },
