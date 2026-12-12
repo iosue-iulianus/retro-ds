@@ -41,9 +41,9 @@ are any.
   game is started, look for a dual-screen mod or port of it. One that
   players are happy with is a reason to leave the game to it, but doesn't
   rule the game out by itself. **Silent Hill** was dropped for that (Nov
-  29) and is back on the list (Dec 8, 2026, #59): the existing mod is
-  closed, though built on GPL work, and RetroDS would do it in the open
-  with the original disc.
+  29) and is back on the list (Dec 8, 2026, #59): the existing port's
+  source isn't published, and RetroDS would do it in the open, with the
+  original disc.
 - **Not wanted:** Harvest Moon, either version (Dec 8, 2026). Chrono
   Trigger (on dual screens already). The Wind Waker (shelved Nov 26,
   2026: a native HD port already puts its second screen on these

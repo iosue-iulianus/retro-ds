@@ -4,7 +4,8 @@ How the Android side of RetroDS works. The game, the menus and the second
 screens are the same C as on the desktop; Android adds a small Java layer
 (`android/app/src/main/java/io/github/iosue_iulianus/retrods/`), the glue
 in `src/android.c`, and the APK build (`scripts/build-android.sh`; how to
-get it onto a device: `CLAUDE.md`, "The device loop").
+get it onto a device, and what has gone wrong there before:
+[`docs/DEVICE.md`](DEVICE.md)).
 
 The story of how it got here (GBA DS's Android port: GammaOS, the
 milestones, the measurements behind the performance choices) is the old
@@ -91,6 +92,17 @@ Touches on both displays come through Java (`nativeTouch`,
 Duo, SDL's own finger positions were rewritten by its renderer's viewport
 and came out wrong.
 
+**Draw calls are recorded and played back later** on Android (`RECORD(...)`
+in `ui.c`), so an SDL texture colour or alpha mod set round one `ui_*` call
+and put back after it never reaches the picture: pass it through the op
+(`ui_image_alpha`). The desktop draws at once and doesn't show the bug.
+
+**Android's own text boxes** (a sign-in, a key, a bug report's note) open on
+the game activity's display, the top screen: on the second display the
+keyboard never came up and the controls didn't come back after closing.
+Their fields use the `AlertDialog.Builder`'s themed context (else dark grey
+on dark grey).
+
 In the background (Home, the app switcher, another app on top) the
 second screen is hidden (`onStop`) and shown again (`onStart`): Android
 leaves a `Presentation` up otherwise, showing RetroDS's last picture and
@@ -161,7 +173,8 @@ app's data. On the desktop, the update path is tried against
   Screenshots of each display: `adb exec-out screencap -d ID -p` with the
   ids from `dumpsys SurfaceFlinger --display-id`.
 - **AYN Thor**: two displays, the top 1920x1080 and the bottom 1080x1240;
-  its gap isn't known yet. No device here: checked at its sizes on the
+  the gap between the pictures is 20 mm (two players' measures, Dec 9,
+  2026). No device here: checked at its sizes on the
   desktop (`docs/devices.csv`).
 - **Anbernic RG DS and RG DS Plus** (GammaOS, GBA DS's devices): Android
   opens apps on display 0, the bottom touchscreen, so the game activity is
