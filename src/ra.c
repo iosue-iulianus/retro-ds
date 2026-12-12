@@ -463,7 +463,7 @@ static void submit(Job* j, bool download, bool front) {
  * signs in with a made-up token, the game's set is that file (the server's
  * achievementsets answer: ../test-data/retroachievements/), and the ids in
  * RETRODS_RA_UNLOCKED (comma-separated, most recent first) are unlocked
- * already, a few hours apart back from now. Badges come from
+ * already, five hours apart back from Dec 10, 2026, 18:00 UTC. Badges come from
  * RETRODS_RA_BADGES (a folder of the server's badge files, only read);
  * none is downloaded. RETRODS_RA_HOLD=1 keeps a notice up, fully in, for a
  * picture. */
@@ -486,12 +486,12 @@ static void offline_server(const rc_api_request_t* req, rc_client_server_callbac
 		out = offSet ? offSet : "{\"Success\":false,\"Error\":\"no set\"}";
 	} else if (r && !strncmp(r + 2, "startsession", 12)) {
 		const char* ids = getenv("RETRODS_RA_UNLOCKED");
-		long now = (long) time(NULL);
+		long now = (long) time(NULL), when = 1796925600L; /* (Dec 10, 2026, 18:00 UTC: fixed, so the dates in pictures stay the same) */
 		int n = snprintf(body, sizeof(body), "{\"Success\":true,\"Unlocks\":[");
 		int k = 0;
 		for (const char* p = ids; p && *p && n < (int) sizeof(body) - 80;) {
 			unsigned long id = strtoul(p, (char**) &p, 10);
-			if (id) n += snprintf(body + n, sizeof(body) - (size_t) n, "%s{\"ID\":%lu,\"When\":%ld}", k ? "," : "", id, now - 3600L * 5 * k - 120), ++k;
+			if (id) n += snprintf(body + n, sizeof(body) - (size_t) n, "%s{\"ID\":%lu,\"When\":%ld}", k ? "," : "", id, when - 3600L * 5 * k), ++k;
 			if (*p == ',') ++p;
 			else if (*p) break;
 		}
@@ -546,13 +546,22 @@ static void fetch_badge(const char* url, bool soon) {
 	submit(j, true, soon);
 }
 
-/* ------------------------------------------------------------ popups */
+/* ------------------------------------------------------------ notices
+ *
+ * RetroAchievements' notices (#84): an unlock, the game recognized, a set
+ * completed, a status note. In the player's theme (Light/dark mode, Color:
+ * glass, Barlow, the accent; no colours of their own), in the style and at
+ * the place Look and Feel's Achievements group says (ra_banner_style,
+ * ra_banner_position), on the screen game.c gives (ra_screen: the second
+ * screen; Final Fantasy VI's game screen). */
 
 enum { POP_UNLOCK, POP_GAME, POP_DONE, POP_NOTE }; /* NOTE: a status message, no badge */
 
 typedef struct {
 	int kind;
-	char kicker[64], title[160], desc[300];
+	char set[96];   /* a subset's name (an unlock or a completion in it), else "" */
+	uint32_t setId; /* its id, 0 the game's own set */
+	char title[160], desc[300];
 	int points;
 	char badge[1200];
 	SDL_Texture* tex[2];
@@ -565,12 +574,13 @@ typedef struct {
 static Popup popups[MAX_POPUPS];
 static int nPopups;
 
-static void popup_add(int kind, const char* kicker, const char* title, const char* desc, int points, const char* badgeUrl) {
+static void popup_add(int kind, const char* set, uint32_t setId, const char* title, const char* desc, int points, const char* badgeUrl) {
 	if (nPopups == MAX_POPUPS) return;
 	Popup* p = &popups[nPopups++];
 	memset(p, 0, sizeof(*p));
 	p->kind = kind;
-	snprintf(p->kicker, sizeof(p->kicker), "%s", kicker);
+	snprintf(p->set, sizeof(p->set), "%s", set ? set : "");
+	p->setId = setId;
 	snprintf(p->title, sizeof(p->title), "%s", title ? title : "");
 	snprintf(p->desc, sizeof(p->desc), "%s", desc ? desc : "");
 	p->points = points;
@@ -586,12 +596,12 @@ static void popup_pop(void) {
 	--nPopups;
 }
 
-/* why the achievement list is empty, while no game is loaded */
+/* why the achievements page is empty, while no game is loaded */
 static char listStatus[300];
 
 static void note(const char* title, const char* desc);
 static void game_popup(void);
-static void done_popup(void);
+static void done_popup(uint32_t subsetId);
 static void unlock_popup(const rc_client_achievement_t* a);
 /* a notice for a test (a script's RA_NOTE line), as the ones this makes
  * itself, in place of any showing */
@@ -600,7 +610,9 @@ void ra_test_note(const char* kind) {
 	if (!strcmp(kind, "game")) {
 		game_popup();
 	} else if (!strcmp(kind, "done")) {
-		done_popup();
+		/* RETRODS_RA_NOTE_SET: a subset's (its id) */
+		const char* set = getenv("RETRODS_RA_NOTE_SET");
+		done_popup(set ? (uint32_t) strtoul(set, NULL, 10) : 0);
 	} else if (!strcmp(kind, "unlock")) {
 		/* the most recently unlocked (RETRODS_RA_UNLOCKED's first), or RETRODS_RA_NOTE_ID */
 		const char* id = getenv("RETRODS_RA_NOTE_ID");
@@ -608,16 +620,15 @@ void ra_test_note(const char* kind) {
 		const rc_client_achievement_t* a = id && client ? rc_client_get_achievement_info(client, (uint32_t) strtoul(id, NULL, 10)) : NULL;
 		if (a) unlock_popup(a);
 	} else if (!strcmp(kind, "note")) {
-		/* (issue #84's mockups: worded for the sign-in on Settings > Integrations, #90) */
-		popup_add(POP_NOTE, "RETROACHIEVEMENTS", tr("Sign-in failed"), tr("Sign in again in Settings > Integrations"), 0, NULL);
+		note("Sign-in failed", "Sign in again in Settings > Integrations");
 	} else {
-		popup_add(POP_NOTE, "RETROACHIEVEMENTS", "A notice for a test", "Where RetroAchievements' notices are drawn.", 0, NULL);
+		popup_add(POP_NOTE, NULL, 0, "A notice for a test", "Where RetroAchievements' notices are drawn.", 0, NULL);
 	}
 }
 
 static void note(const char* title, const char* desc) {
 	title = tr(title), desc = tr(desc); /* (the app's own messages; the game's and the server's words stay as they come) */
-	popup_add(POP_NOTE, "RETROACHIEVEMENTS", title, desc, 0, NULL);
+	popup_add(POP_NOTE, NULL, 0, title, desc, 0, NULL);
 	snprintf(listStatus, sizeof(listStatus), "%s. %s", title, desc);
 }
 
@@ -636,25 +647,7 @@ static void fit(char* out, size_t n, int font, int cap, const char* s, int maxW)
 	}
 }
 
-static const SDL_Color P_BG = { 30, 26, 52, 245 }, P_EDGE = { 150, 120, 210, 255 }, P_GOLD = { 232, 200, 120, 255 },
-                       P_TEXT = { 236, 236, 244, 255 }, P_DIM = { 176, 176, 204, 255 }, P_NAVY = { 16, 32, 96, 255 },
-                       P_SHADOW = { 0, 0, 0, 90 }, P_BLANK = { 52, 46, 84, 255 };
-
-#define POP_IN_MS 250
-
-/* ---- Issue #84's mockups: the notices in RetroDS's own look, three ways
- * (RETRODS_RA_LOOK=a, b or c; unset: as they are). In the player's theme
- * (Light/dark mode, Color): glass, Barlow, the accent colour; no colours of
- * their own. For the owner to pick from: the others go once one is. */
-static int ra_look(void) {
-	static int look = -1;
-	if (look < 0) {
-		const char* v = getenv("RETRODS_RA_LOOK");
-		look = v && *v >= 'a' && *v <= 'c' ? *v - 'a' + 1 : 0;
-	}
-	return look;
-}
-
+/* the theme's colours for what's drawn here (on its glass panels and keys) */
 static SDL_Color th_ink(void) {
 	return ui_theme_light() ? (SDL_Color) { 28, 30, 44, 255 } : (SDL_Color) { 240, 241, 250, 255 };
 }
@@ -666,26 +659,33 @@ static SDL_Color th_track(void) {
 }
 /* the accent as text on a panel (the highlight; red's red) */
 static SDL_Color th_accent_text(void) {
-	return ui_theme_light() ? ui_accent_color(AC_SEL_MID) : ui_value_color(false);
+	return ui_value_color(false); /* (ui.c inks it for the light theme) */
 }
+static const SDL_Color WHITE = { 255, 255, 255, 255 };
 
-static const char* kicker_of(const Popup* p) {
+static void kicker_of(const Popup* p, char* out, size_t n) {
 	switch (p->kind) {
-	case POP_UNLOCK: return tr("Achievement unlocked");
-	case POP_GAME: return tr("RetroAchievements \xC2\xB7 casual");
-	case POP_DONE: return tr("Game completed");
-	default: return "RetroAchievements";
+	case POP_UNLOCK:
+		if (p->set[0]) snprintf(out, n, tr("Achievement unlocked \xC2\xB7 %s"), p->set);
+		else snprintf(out, n, "%s", tr("Achievement unlocked"));
+		break;
+	case POP_GAME: snprintf(out, n, "%s", tr("RetroAchievements \xC2\xB7 casual")); break;
+	case POP_DONE: snprintf(out, n, "%s", p->set[0] ? tr("Set completed") : tr("Game completed")); break;
+	default: snprintf(out, n, "RetroAchievements"); break;
 	}
 }
 
-/* the set's progress: unlocked, of, points, of (false: no game) */
-static bool set_progress(unsigned* got, unsigned* of, unsigned* pts, unsigned* ptsOf) {
+/* a set's progress (0: the game's own): unlocked, of, points, of; false: no game */
+static bool set_progress(uint32_t setId, unsigned* got, unsigned* of, unsigned* pts, unsigned* ptsOf) {
+	*got = 0, *of = 1, *pts = 0, *ptsOf = 0;
 	if (!client || !rc_client_is_game_loaded(client)) return false;
 	rc_client_user_game_summary_t sum;
-	rc_client_get_user_game_summary(client, &sum);
+	if (setId) rc_client_get_user_subset_summary(client, setId, &sum);
+	else rc_client_get_user_game_summary(client, &sum);
 	*got = sum.num_unlocked_achievements, *of = sum.num_core_achievements;
 	*pts = sum.points_unlocked, *ptsOf = sum.points_core;
-	return *of > 0;
+	if (!*of) return *of = 1, false;
+	return true;
 }
 
 static void progress_bar(int s, SDL_Rect r, float frac) {
@@ -695,15 +695,15 @@ static void progress_bar(int s, SDL_Rect r, float frac) {
 	if (f.w > 0) ui_fill_round(s, f, ui_accent_color(AC_SEL_MID), r.h / 2);
 }
 
-/* the badge (or the game's icon) in a ring of the accent (an unlock) or a faint one */
-static void draw_badge(int s, Popup* p, SDL_Rect b, bool ring) {
+/* a badge picture (or a blank) in a ring of the accent (unlocked) or a faint one */
+static void badge_in_ring(int s, SDL_Texture* const* tex, int tw, int th, SDL_Rect b, bool ring) {
 	int e = SDL_max(2, b.w / 30);
 	ui_fill_round(s, (SDL_Rect) { b.x - e, b.y - e, b.w + e * 2, b.h + e * 2 }, ring ? ui_accent_color(AC_SEL_RING) : th_track(), e * 3);
-	if (p->tex[0] || p->tex[1]) ui_image(s, p->tex, p->texW, p->texH, "stretch", &b);
+	if (tex[0] || tex[1]) ui_image(s, tex, tw, th, "stretch", &b);
 	else ui_fill_round(s, b, th_track(), e * 2);
 }
 
-/* up to two lines of wrapped text, the second cut with "..." */
+/* up to two lines of wrapped text, the second cut with "..."; s < 0 only counts them */
 static int wrap2(int s, int font, int x, int y, int cap, const char* text, int maxW, SDL_Color c, int lineH) {
 	char first[320];
 	snprintf(first, sizeof(first), "%s", text);
@@ -711,59 +711,86 @@ static int wrap2(int s, int font, int x, int y, int cap, const char* text, int m
 		if (s >= 0) ui_font_text(s, font, x, y, cap, first, c, -1);
 		return 1;
 	}
-	/* the most words that fit on the first line */
-	size_t cut = 0;
+	size_t cut = 0; /* the most words that fit on the first line */
 	for (size_t i = 0; first[i]; ++i) {
 		if (first[i] != ' ') continue;
-		char t = first[i];
 		first[i] = 0;
 		bool fits = ui_font_width(font, cap, first) <= maxW;
-		first[i] = t;
+		first[i] = ' ';
 		if (!fits) break;
 		cut = i;
 	}
+	char line[320];
 	if (!cut) {
-		char line[320];
 		fit(line, sizeof(line), font, cap, text, maxW);
 		if (s >= 0) ui_font_text(s, font, x, y, cap, line, c, -1);
 		return 1;
 	}
-	if (s < 0) return 2; /* (only counting) */
+	if (s < 0) return 2;
 	first[cut] = 0;
 	ui_font_text(s, font, x, y, cap, first, c, -1);
-	char line[320];
 	fit(line, sizeof(line), font, cap, first + cut + 1, maxW);
 	ui_font_text(s, font, x, y + lineH, cap, line, c, -1);
 	return 2;
 }
 
-static float ease_in(Popup* p, Uint32 life) {
+#define POP_IN_MS 250
+
+static float ease_in(const Popup* p, Uint32 life) {
 	Uint32 k = SDL_min(p->shownMs, life - p->shownMs);
 	if (k >= POP_IN_MS) return 1.f;
 	float e = (float) k / POP_IN_MS;
 	return 1 - (1 - e) * (1 - e);
 }
 
-/* A: the card as it is, in the player's theme: glass, the badge ringed in the
- * accent, the points on a key of the accent, the set's progress under a
- * recognized game */
-static void look_card(int s, Popup* p, Uint32 life) {
+/* Banner position: its column (0 left, 1 center, 2 right) and whether at the bottom */
+static void banner_pos(int* col, bool* bottom) {
+	const char* v = cfg ? cfg->raBannerPos : "top_center";
+	*bottom = !strncmp(v, "bottom", 6);
+	*col = strstr(v, "left") ? 0 : strstr(v, "right") ? 2 : 1;
+}
+
+/* where a w x h notice goes on screen s, sliding in: from above or below,
+ * or (sideways, at the left or right) from its side */
+static SDL_Point banner_at(int s, int w, int h, float f, const Popup* p, Uint32 life, bool sideways) {
+	SDL_Rect r = screens[s].rect;
+	int col;
+	bool bottom;
+	banner_pos(&col, &bottom);
+	int m = (int) (18 * f + 0.5f);
+	int x = col == 0 ? m : col == 2 ? r.w - w - m : (r.w - w) / 2;
+	int y = bottom ? r.h - h - m : m;
+	float e = ease_in(p, life);
+	if (sideways && col != 1) {
+		int out = col == 0 ? -w - m : r.w + m;
+		x = (int) (out + (x - out) * e);
+	} else {
+		int out = bottom ? r.h + m : -h - m;
+		y = (int) (out + (y - out) * e);
+	}
+	return (SDL_Point) { x, y };
+}
+
+/* Card: the badge ringed in the accent, the kind above the title, the
+ * description, the points on a key of the accent; a recognized game or a
+ * completed set shows the set's progress as a bar */
+static void style_card(int s, Popup* p, Uint32 life) {
 	SDL_Rect r = screens[s].rect;
 	float f = SDL_min(r.w / 1024.0f, r.h / 768.0f);
 #define F(v) ((int) ((v) * f + 0.5f))
-	int cw = F(760), ch = F(116);
-	int x = (r.w - cw) / 2, y0 = F(16);
-	int y = (int) (-ch - F(30) + (y0 + ch + F(30)) * ease_in(p, life));
+	int cw = SDL_min(F(760), r.w - F(36)), ch = F(116);
+	SDL_Point at = banner_at(s, cw, ch, f, p, life, false);
+	int x = at.x, y = at.y;
 	ui_panel(s, (SDL_Rect) { x, y, cw, ch }, F(14));
 	int tx = x + F(30);
 	if (p->kind != POP_NOTE) {
 		int b = F(80);
-		draw_badge(s, p, (SDL_Rect) { x + F(18), y + (ch - b) / 2, b, b }, p->kind == POP_UNLOCK || p->kind == POP_DONE);
+		badge_in_ring(s, p->tex, p->texW, p->texH, (SDL_Rect) { x + F(18), y + (ch - b) / 2, b, b }, p->kind == POP_UNLOCK || p->kind == POP_DONE);
 		tx = x + F(18) + b + F(20);
 	}
 	int right = x + cw - F(26);
-	unsigned got = 0, of = 1, pts = 0, ptsOf = 0;
-	bool prog = set_progress(&got, &of, &pts, &ptsOf);
+	unsigned got, of, pts, ptsOf;
+	bool prog = set_progress(p->setId, &got, &of, &pts, &ptsOf);
 	if (p->kind == POP_DONE) got = of, pts = ptsOf; /* (only ever shown with the set complete) */
 	char line[320];
 	if (p->kind == POP_UNLOCK) {
@@ -771,10 +798,12 @@ static void look_card(int s, Popup* p, Uint32 life) {
 		int cap = F(15), kw = ui_font_width(TF_BOLD, cap, line) + F(36), kh = F(44);
 		SDL_Rect k = { x + cw - kw - F(20), y + (ch - kh) / 2, kw, kh };
 		ui_key(s, k, kh / 2, KEY_SEL);
-		ui_font_text(s, TF_BOLD, k.x + kw / 2, k.y + kh / 2, cap, line, (SDL_Color) { 255, 255, 255, 255 }, 0);
+		ui_font_text(s, TF_BOLD, k.x + kw / 2, k.y + kh / 2, cap, line, WHITE, 0);
 		right = k.x - F(18);
 	}
-	fit(line, sizeof(line), TF_BOLD, F(13), kicker_of(p), right - tx);
+	char kick[160];
+	kicker_of(p, kick, sizeof(kick));
+	fit(line, sizeof(line), TF_BOLD, F(13), kick, right - tx);
 	ui_font_text(s, TF_BOLD, tx, y + F(26), F(13), line, th_accent_text(), -1);
 	fit(line, sizeof(line), TF_BOLD, F(24), p->title, right - tx);
 	ui_font_text(s, TF_BOLD, tx, y + F(57), F(24), line, th_ink(), -1);
@@ -782,7 +811,7 @@ static void look_card(int s, Popup* p, Uint32 life) {
 		snprintf(line, sizeof(line), tr("%u of %u unlocked \xC2\xB7 %u of %u points"), got, of, pts, ptsOf);
 		int lw = ui_font_width(TF_BODY, F(13), line);
 		ui_font_text(s, TF_BODY, right, y + F(90), F(13), line, th_dim(), 1);
-		progress_bar(s, (SDL_Rect) { tx, y + F(86), right - tx - lw - F(18), F(8) }, (float) got / of);
+		progress_bar(s, (SDL_Rect) { tx, y + F(86), SDL_max(F(20), right - tx - lw - F(18)), F(8) }, (float) got / of);
 	} else {
 		int cap = F(15);
 		while (cap > F(11) && ui_font_width(TF_BODY, cap, p->desc) > right - tx) --cap;
@@ -792,40 +821,41 @@ static void look_card(int s, Popup* p, Uint32 life) {
 #undef F
 }
 
-/* B: a pill, one line, as the Paused pill and the game list's hints: the
- * badge, the title, the points on a small key of the accent (the
- * description is in the list) */
-static void look_pill(int s, Popup* p, Uint32 life) {
+/* Pill: one line as the Paused pill: the badge, the title, the points (or
+ * how far, or Completed) on a small key of the accent; the description is
+ * on the achievements page */
+static void style_pill(int s, Popup* p, Uint32 life) {
 	SDL_Rect r = screens[s].rect;
 	float f = SDL_min(r.w / 1024.0f, r.h / 768.0f);
 #define F(v) ((int) ((v) * f + 0.5f))
 	int h = F(64), b = F(44), cap = F(19), gap = F(14);
-	unsigned got = 0, of = 1, pts = 0, ptsOf = 0;
-	bool prog = set_progress(&got, &of, &pts, &ptsOf);
-	if (p->kind == POP_DONE) got = of, pts = ptsOf; /* (only ever shown with the set complete) */
-	char title[200], tag[64] = "", sub[120] = "";
-	snprintf(title, sizeof(title), "%s", p->title);
+	unsigned got, of, pts, ptsOf;
+	bool prog = set_progress(p->setId, &got, &of, &pts, &ptsOf);
+	char tag[64] = "", sub[160] = "";
 	switch (p->kind) {
-	case POP_UNLOCK: snprintf(tag, sizeof(tag), "+%d", p->points); break;
-	case POP_GAME: if (prog) snprintf(sub, sizeof(sub), tr("%u of %u"), got, of); break;
+	case POP_UNLOCK:
+		snprintf(tag, sizeof(tag), "+%d", p->points);
+		if (p->set[0]) snprintf(sub, sizeof(sub), "%s", p->set);
+		break;
+	case POP_GAME:
+		if (prog) snprintf(sub, sizeof(sub), tr("%u of %u"), got, of);
+		break;
 	case POP_DONE: snprintf(tag, sizeof(tag), "%s", tr("Completed")); break;
 	default: snprintf(sub, sizeof(sub), "%s", p->desc); break;
 	}
-	int maxW = r.w - F(80);
+	int maxW = r.w - F(60);
 	int tagCap = F(15), tagW = tag[0] ? ui_font_width(TF_BOLD, tagCap, tag) + F(28) : 0;
 	int subCap = F(15);
 	int lead = p->kind == POP_NOTE ? F(26) : F(10) + b + gap;
 	int fixed = lead + F(26) + (tagW ? tagW + gap : 0);
 	int subW = sub[0] ? ui_font_width(TF_BODY, subCap, sub) + gap : 0;
-	if (fixed + subW + ui_font_width(TF_BOLD, cap, title) > maxW) {
-		subW = SDL_min(subW, (maxW - fixed) / 2);
-	}
+	if (fixed + subW + ui_font_width(TF_BOLD, cap, p->title) > maxW) subW = SDL_min(subW, (maxW - fixed) / 2);
 	char line[320];
-	fit(line, sizeof(line), TF_BOLD, cap, title, maxW - fixed - subW);
+	fit(line, sizeof(line), TF_BOLD, cap, p->title, maxW - fixed - subW);
 	int tw = ui_font_width(TF_BOLD, cap, line);
 	int w = fixed + tw + subW;
-	int x = (r.w - w) / 2, y0 = F(18);
-	int y = (int) (-h - F(30) + (y0 + h + F(30)) * ease_in(p, life));
+	SDL_Point at = banner_at(s, w, h, f, p, life, false);
+	int x = at.x, y = at.y;
 	ui_key(s, (SDL_Rect) { x, y, w, h }, h / 2, KEY_PLAIN);
 	int cx = x + F(10);
 	if (p->kind != POP_NOTE) {
@@ -849,50 +879,52 @@ static void look_pill(int s, Popup* p, Uint32 life) {
 		int kh = F(36);
 		SDL_Rect k = { cx, y + (h - kh) / 2, tagW, kh };
 		ui_key(s, k, kh / 2, KEY_SEL);
-		ui_font_text(s, TF_BOLD, k.x + tagW / 2, k.y + kh / 2, tagCap, tag, (SDL_Color) { 255, 255, 255, 255 }, 0);
+		ui_font_text(s, TF_BOLD, k.x + tagW / 2, k.y + kh / 2, tagCap, tag, WHITE, 0);
 	}
 #undef F
 }
 
-/* C: a card in the top right corner, sliding in from the side: the badge
- * large, the title and description on two lines each, the set's progress
- * along the bottom (each unlock moves it on) */
-static void look_corner(int s, Popup* p, Uint32 life) {
+/* Corner card: the badge large, the title and the description on up to two
+ * lines each, the set's progress along the bottom (each unlock moves it
+ * on); slides in from its side at the left or right */
+static void style_corner(int s, Popup* p, Uint32 life) {
 	SDL_Rect r = screens[s].rect;
 	float f = SDL_min(r.w / 1024.0f, r.h / 768.0f);
 #define F(v) ((int) ((v) * f + 0.5f))
-	int cw = F(440), pad = F(20), b = F(92);
-	unsigned got = 0, of = 1, pts = 0, ptsOf = 0;
-	bool prog = set_progress(&got, &of, &pts, &ptsOf);
-	if (p->kind == POP_DONE) got = of, pts = ptsOf; /* (only ever shown with the set complete) */
+	int cw = SDL_min(F(440), r.w - F(36)), pad = F(20), b = F(92);
+	unsigned got, of, pts, ptsOf;
+	bool prog = set_progress(p->setId, &got, &of, &pts, &ptsOf);
+	if (p->kind == POP_DONE) got = of, pts = ptsOf;
 	bool foot = prog && p->kind != POP_NOTE;
-	int tw0 = cw - pad * 2 - (p->kind != POP_NOTE ? b + F(18) : 0);
-	const char* desc = p->desc;
+	int tw = cw - pad * 2 - (p->kind != POP_NOTE ? b + F(18) : 0);
 	char d2[200];
-	if (p->kind == POP_GAME || p->kind == POP_DONE) {
-		snprintf(d2, sizeof(d2), "%s", p->kind == POP_DONE ? tr("Every achievement in the set") : tr("Achievements on, casual mode"));
+	const char* desc = p->desc;
+	if (p->kind == POP_GAME) desc = tr("Achievements on, casual mode");
+	else if (p->kind == POP_DONE) {
+		if (p->set[0]) snprintf(d2, sizeof(d2), tr("Every achievement in %s"), p->set);
+		else snprintf(d2, sizeof(d2), "%s", tr("Every achievement in the set"));
 		desc = d2;
 	}
-	int nT = wrap2(-1, TF_BOLD, 0, 0, F(19), p->title, tw0, th_ink(), 0), nD = wrap2(-1, TF_BODY, 0, 0, F(13), desc, tw0, th_ink(), 0);
+	int nT = wrap2(-1, TF_BOLD, 0, 0, F(19), p->title, tw, th_ink(), 0), nD = wrap2(-1, TF_BODY, 0, 0, F(13), desc, tw, th_ink(), 0);
 	int textH = F(10) + F(30) + nT * F(30) + nD * F(24) - F(8);
 	int ch = pad + SDL_max(p->kind != POP_NOTE ? b : 0, textH) + (foot ? F(40) : 0) + pad;
-	int x0 = r.w - cw - F(18), y = F(18);
-	int x = (int) (r.w + F(20) - (r.w + F(20) - x0) * ease_in(p, life));
+	SDL_Point at = banner_at(s, cw, ch, f, p, life, true);
+	int x = at.x, y = at.y;
 	ui_panel(s, (SDL_Rect) { x, y, cw, ch }, F(12));
 	int tx = x + pad;
 	if (p->kind != POP_NOTE) {
-		draw_badge(s, p, (SDL_Rect) { x + pad, y + pad, b, b }, p->kind == POP_UNLOCK || p->kind == POP_DONE);
+		badge_in_ring(s, p->tex, p->texW, p->texH, (SDL_Rect) { x + pad, y + pad, b, b }, p->kind == POP_UNLOCK || p->kind == POP_DONE);
 		tx += b + F(18);
 	}
-	int tw = x + cw - pad - tx;
-	char line[320];
+	char line[320], kick[160];
+	kicker_of(p, kick, sizeof(kick));
 	int ky = y + pad + F(10);
-	fit(line, sizeof(line), TF_BOLD, F(12), kicker_of(p), tw - (p->kind == POP_UNLOCK ? F(80) : 0));
+	char pl[32] = "";
+	if (p->kind == POP_UNLOCK) snprintf(pl, sizeof(pl), p->points == 1 ? tr("%d point") : tr("%d points"), p->points);
+	int plW = pl[0] ? ui_font_width(TF_BOLD, F(12), pl) + F(12) : 0;
+	fit(line, sizeof(line), TF_BOLD, F(12), kick, tw - plW);
 	ui_font_text(s, TF_BOLD, tx, ky, F(12), line, th_accent_text(), -1);
-	if (p->kind == POP_UNLOCK) {
-		snprintf(line, sizeof(line), p->points == 1 ? tr("%d point") : tr("%d points"), p->points);
-		ui_font_text(s, TF_BOLD, x + cw - pad, ky, F(12), line, th_accent_text(), 1);
-	}
+	if (pl[0]) ui_font_text(s, TF_BOLD, x + cw - pad, ky, F(12), pl, th_accent_text(), 1);
 	int n = wrap2(s, TF_BOLD, tx, ky + F(30), F(19), p->title, tw, th_ink(), F(30));
 	wrap2(s, TF_BODY, tx, ky + F(30) + n * F(30) + F(2), F(13), desc, tw, th_dim(), F(24));
 	if (foot) {
@@ -900,7 +932,7 @@ static void look_corner(int s, Popup* p, Uint32 life) {
 		snprintf(line, sizeof(line), tr("%u of %u \xC2\xB7 %u of %u points"), got, of, pts, ptsOf);
 		ui_font_text(s, TF_BODY, x + cw - pad, fy, F(12), line, th_dim(), 1);
 		int lw = ui_font_width(TF_BODY, F(12), line);
-		progress_bar(s, (SDL_Rect) { x + pad, fy - F(4), cw - pad * 2 - lw - F(16), F(8) }, (float) got / of);
+		progress_bar(s, (SDL_Rect) { x + pad, fy - F(4), SDL_max(F(20), cw - pad * 2 - lw - F(16)), F(8) }, (float) got / of);
 	}
 #undef F
 }
@@ -934,68 +966,17 @@ void ra_draw(int s) {
 	Uint32 life = popup_life(p);
 	if (!p->texTried && p->badge[0] && file_exists(p->badge)) {
 		p->texTried = true;
-		ui_load_image(p->badge, p->tex, &p->texW, &p->texH, true);
+		ui_load_image(p->badge, p->tex, &p->texW, &p->texH, false); /* (pixel art: sharp when large) */
 	}
-
-	switch (ra_look()) {
-	case 1: look_card(s, p, life); return;
-	case 2: look_pill(s, p, life); return;
-	case 3: look_corner(s, p, life); return;
-	}
-	/* the approved mockup is 1024x768: everything scales from there */
-	SDL_Rect r = screens[s].rect;
-	float f = SDL_min(r.w / 1024.0f, r.h / 768.0f);
-#define F(v) ((int) ((v) * f + 0.5f))
-	int cw = F(820), ch = F(116);
-	int x = (r.w - cw) / 2, y = F(14);
-	/* slide down from above the screen, and back up at the end */
-	Uint32 t = p->shownMs, left = life - p->shownMs;
-	Uint32 k = SDL_min(t, left);
-	if (k < POP_IN_MS) {
-		float e = (float) k / POP_IN_MS;
-		e = 1 - (1 - e) * (1 - e);
-		y = (int) (-ch - F(10) + (y + ch + F(10)) * e);
-	}
-	ui_fill_round(s, (SDL_Rect) { x, y + F(6), cw, ch }, P_SHADOW, F(22));
-	ui_fill_round(s, (SDL_Rect) { x, y, cw, ch }, P_EDGE, F(22));
-	ui_fill_round(s, (SDL_Rect) { x + F(3), y + F(3), cw - F(6), ch - F(6) }, P_BG, F(19));
-
-	int tx = x + F(28);
-	if (p->kind != POP_NOTE) {
-		int b = F(88), bx = x + F(14), by = y + (ch - b) / 2;
-		ui_fill_round(s, (SDL_Rect) { bx - F(3), by - F(3), b + F(6), b + F(6) }, P_GOLD, F(9)); /* square badges: corners stay inside */
-		if (p->tex[0] || p->tex[1]) {
-			SDL_Rect a = { bx, by, b, b };
-			ui_image(s, p->tex, p->texW, p->texH, "stretch", &a);
-		} else {
-			ui_fill_round(s, (SDL_Rect) { bx, by, b, b }, P_BLANK, F(6));
-		}
-		tx = bx + b + F(20);
-	}
-	int right = x + cw - F(24);
-	if (p->kind == POP_UNLOCK) {
-		int pw = F(80), px0 = x + cw - pw - F(18), py0 = y + (ch - pw) / 2;
-		ui_fill_round(s, (SDL_Rect) { px0, py0, pw, pw }, P_GOLD, F(18));
-		char num[16];
-		snprintf(num, sizeof(num), "%d", p->points);
-		ui_font_text(s, TF_BOLD, px0 + pw / 2, py0 + F(30), F(30), num, P_NAVY, 0);
-		ui_font_text(s, TF_BODY, px0 + pw / 2, py0 + F(61), F(12), p->points == 1 ? "point" : "points", P_NAVY, 0);
-		right = px0 - F(16);
-	}
-	char line[320];
-	fit(line, sizeof(line), TF_BOLD, F(13), p->kicker, right - tx);
-	ui_font_text(s, TF_BOLD, tx, y + F(27), F(13), line, P_GOLD, -1);
-	fit(line, sizeof(line), TF_BOLD, F(24), p->title, right - tx);
-	ui_font_text(s, TF_BOLD, tx, y + F(59), F(24), line, P_TEXT, -1);
-	/* the description: smaller to fit on one line, then cut */
-	int cap = F(15);
-	while (cap > F(11) && ui_font_width(TF_BODY, cap, p->desc) > right - tx) --cap;
-	fit(line, sizeof(line), TF_BODY, cap, p->desc, right - tx);
-	ui_font_text(s, TF_BODY, tx, y + F(94), cap, line, P_DIM, -1);
-#undef F
+	const char* st = cfg ? cfg->raBannerStyle : "card";
+	if (!strcmp(st, "pill")) style_pill(s, p, life);
+	else if (!strcmp(st, "corner")) style_corner(s, p, life);
+	else style_card(s, p, life);
 }
 
 /* ------------------------------------------------------------ the client */
+
+static void page_reset(void); /* (the achievements page's, below) */
 
 static Emu* emu;
 static char gameHash[33];
@@ -1174,6 +1155,10 @@ static void load_done(int result, const char* error, rc_client_t* c, void* ud) {
 	rc_client_get_user_game_summary(client, &sum);
 	fprintf(stderr, "ra: %s (game %u): %u of %u achievements, %u of %u points\n", g ? g->title : "?", g ? g->id : 0,
 	        sum.num_unlocked_achievements, sum.num_core_achievements, sum.points_unlocked, sum.points_core);
+	rc_client_subset_list_t* subs = rc_client_create_subset_list(client);
+	for (uint32_t i = 1; subs && i < subs->num_subsets; ++i)
+		fprintf(stderr, "ra: subset %u \"%s\": %u achievements\n", subs->subsets[i]->id, subs->subsets[i]->title ? subs->subsets[i]->title : "", subs->subsets[i]->num_achievements);
+	if (subs) rc_client_destroy_subset_list(subs);
 	game_popup();
 	/* the badges, so popups have them right away */
 	rc_client_achievement_list_t* list =
@@ -1192,6 +1177,28 @@ static void load_done(int result, const char* error, rc_client_t* c, void* ud) {
 	}
 }
 
+/* the set an achievement is in: 0 and "" for the game's own, else the
+ * subset's id and name (into name) */
+static uint32_t ach_subset(uint32_t id, char* name, size_t n) {
+	name[0] = 0;
+	uint32_t found = 0;
+	rc_client_achievement_list_t* list =
+	    rc_client_create_achievement_list(client, RC_CLIENT_ACHIEVEMENT_CATEGORY_CORE, RC_CLIENT_ACHIEVEMENT_LIST_GROUPING_LOCK_STATE);
+	for (uint32_t b = 0; list && b < list->num_buckets && !found; ++b)
+		for (uint32_t j = 0; j < list->buckets[b].num_achievements; ++j)
+			if (list->buckets[b].achievements[j]->id == id) found = list->buckets[b].subset_id;
+	if (list) rc_client_destroy_achievement_list(list);
+	/* (the game's own set is the first subset) */
+	rc_client_subset_list_t* subs = rc_client_create_subset_list(client);
+	bool core = !subs || !subs->num_subsets || subs->subsets[0]->id == found || !found;
+	if (!core) {
+		const rc_client_subset_t* sub = rc_client_get_subset_info(client, found);
+		snprintf(name, n, "%s", sub && sub->title ? sub->title : "");
+	}
+	if (subs) rc_client_destroy_subset_list(subs);
+	return core ? 0 : found;
+}
+
 /* the game recognized: its title, badge and how far the player is */
 static void game_popup(void) {
 	if (!client || !gameLoaded) return;
@@ -1206,21 +1213,26 @@ static void game_popup(void) {
 	} else {
 		snprintf(desc, sizeof(desc), tr("%u of %u achievements unlocked"), sum.num_unlocked_achievements, sum.num_core_achievements);
 	}
-	popup_add(POP_GAME, tr("RETROACHIEVEMENTS \xC2\xB7 CASUAL"), g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
+	popup_add(POP_GAME, NULL, 0, g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
 }
 
-static void done_popup(void) {
+/* a set completed: the game's own (subsetId 0), or a subset, by its name */
+static void done_popup(uint32_t subsetId) {
 	if (!client || !gameLoaded) return;
 	const rc_client_game_t* g = rc_client_get_game_info(client);
 	rc_client_user_game_summary_t sum;
-	rc_client_get_user_game_summary(client, &sum);
-	char desc[120];
+	const rc_client_subset_t* sub = subsetId ? rc_client_get_subset_info(client, subsetId) : NULL;
+	if (sub) rc_client_get_user_subset_summary(client, subsetId, &sum);
+	else rc_client_get_user_game_summary(client, &sum);
+	char desc[160];
 	snprintf(desc, sizeof(desc), tr("All %u achievements unlocked"), sum.num_core_achievements);
-	popup_add(POP_DONE, N_("GAME COMPLETED"), g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
+	popup_add(POP_DONE, sub ? sub->title : NULL, sub ? subsetId : 0, sub && sub->title ? sub->title : g ? g->title : "", desc, 0, g ? g->badge_url : NULL);
 }
 
 static void unlock_popup(const rc_client_achievement_t* a) {
-	popup_add(POP_UNLOCK, tr("ACHIEVEMENT UNLOCKED"), a->title, a->description, (int) a->points, a->badge_url);
+	char set[96];
+	uint32_t sid = ach_subset(a->id, set, sizeof(set));
+	popup_add(POP_UNLOCK, set, sid, a->title, a->description, (int) a->points, a->badge_url);
 }
 
 static void begin_load(void) {
@@ -1242,7 +1254,10 @@ static void on_event(const rc_client_event_t* ev, rc_client_t* c) {
 		break;
 	}
 	case RC_CLIENT_EVENT_GAME_COMPLETED:
-		done_popup();
+		done_popup(0);
+		break;
+	case RC_CLIENT_EVENT_SUBSET_COMPLETED:
+		done_popup(ev->subset ? ev->subset->id : 0);
 		break;
 	case RC_CLIENT_EVENT_SERVER_ERROR:
 		fprintf(stderr, "ra: server error (%s): %s\n", ev->server_error->api ? ev->server_error->api : "?",
@@ -1408,6 +1423,7 @@ void ra_game_start(Emu* e, const char* romPath) {
 	gameWanted = true;
 	pendingProgress[0] = 0;
 	nPopups = 0;
+	page_reset();
 	snprintf(listStatus, sizeof(listStatus), tr("Loading the achievements..."));
 	if (ra_game_hash(e, romPath, gameHash)) fprintf(stderr, "ra: game hash %s\n", gameHash);
 	else fprintf(stderr, "ra: can't read the game for its hash\n");
@@ -1425,11 +1441,9 @@ void ra_game_patched(void) {
 	fprintf(stderr, "ra: off, the game is patched\n");
 }
 
-void ra_list_close(void);
-
 void ra_game_end(void) {
 	if (!client) return;
-	ra_list_close();
+	ra_page_close();
 	pump();
 	if (gameLoaded || rc_client_is_game_loaded(client)) rc_client_unload_game(client);
 	gameWanted = gameLoaded = false;
@@ -1484,296 +1498,255 @@ void ra_state_loaded(const char* statePath) {
 	else if (gameWanted) snprintf(pendingProgress, sizeof(pendingProgress), "%s", statePath);
 }
 
-/* ------------------------------------------------------------ achievement list */
-
-/* The pause menu's Achievements page: rc_client's list grouped by progress
- * (recently unlocked, almost there, locked, unlocked...), each with its
- * badge, description and points. Scrolls by D-pad, L/R or dragging. */
-typedef struct {
-	const char* heading;                /* a bucket label, or NULL for an achievement */
-	const rc_client_achievement_t* ach;
-	SDL_Texture* tex[2];
-	int texW, texH;
-	bool texTried;
-	char path[1200];
-} ListRow;
-
-static rc_client_achievement_list_t* achList;
-static ListRow* rows;
-static int nRows;
-static int listScroll, listViewH = 1;
-
-bool ra_enabled(void) {
-	return client != NULL;
-}
-
-static void browser_close(void);
-void ra_list_close(void) {
-	browser_close();
-	for (int i = 0; i < nRows; ++i) ui_free_image(rows[i].tex);
-	free(rows);
-	rows = NULL;
-	nRows = 0;
-	if (achList) rc_client_destroy_achievement_list(achList);
-	achList = NULL;
-}
-
-void ra_list_open(void) {
-	ra_list_close();
-	listScroll = 0;
-	if (!client || !gameLoaded) return;
-	achList = rc_client_create_achievement_list(client, RC_CLIENT_ACHIEVEMENT_CATEGORY_CORE, RC_CLIENT_ACHIEVEMENT_LIST_GROUPING_PROGRESS);
-	if (!achList) return;
-	int n = 0;
-	for (uint32_t b = 0; b < achList->num_buckets; ++b) n += 1 + (int) achList->buckets[b].num_achievements;
-	rows = calloc((size_t) n, sizeof(*rows));
-	if (!rows) return;
-	for (uint32_t b = 0; b < achList->num_buckets; ++b) {
-		const rc_client_achievement_bucket_t* bk = &achList->buckets[b];
-		if (!bk->num_achievements) continue;
-		int head = nRows;
-		rows[nRows++].heading = bk->label ? bk->label : "";
-		for (uint32_t j = 0; j < bk->num_achievements; ++j) {
-			if (bk->achievements[j]->id >= WARNING_ID) continue;
-			ListRow* r = &rows[nRows++];
-			r->ach = bk->achievements[j];
-			const char* url = r->ach->unlocked ? r->ach->badge_url : r->ach->badge_locked_url;
-			if (url && *url) {
-				badge_path(url, r->path, sizeof(r->path));
-				fetch_badge(url, false);
-			}
-		}
-		if (nRows == head + 1) { /* only warnings: no heading either */
-			nRows = head;
-			memset(&rows[head], 0, sizeof(*rows));
-		}
-	}
-}
-
-static int row_h(float px, const ListRow* r) {
-	return r->heading ? px * 13 : px * 23;
-}
-
-static int list_total(float px) {
-	int t = 0;
-	for (int i = 0; i < nRows; ++i) t += row_h(px, &rows[i]);
-	return t;
-}
-
-void ra_list_scroll(int scr, int dy) {
-	int maxS = SDL_max(0, list_total(ui_px(scr)) - listViewH);
-	listScroll = SDL_clamp(listScroll + dy, 0, maxS);
-}
-
-int ra_list_step(int scr) {
-	return ui_px(scr) * 23;
-}
-
-int ra_list_scroll_pos(void) {
-	return listScroll;
-}
-
-void ra_list_set_scroll(int scr, int y) {
-	listScroll = 0;
-	ra_list_scroll(scr, y);
-}
-
-void ra_list_draw(int s, SDL_Rect a) {
-	float px = ui_px(s);
-	SDL_Rect sr = screens[s].rect;
-	if (!client || !gameLoaded || !achList) {
-		const char* msg = !client ? N_("RetroAchievements is off"): listStatus[0] ? listStatus : N_("Loading the achievements...");
-		ui_font_wrap(s, TF_BODY, a.x + px * 6, a.y + a.h / 3, a.w - px * 12, px * 5, msg, P_DIM);
-		return;
-	}
-	/* summary */
-	rc_client_user_game_summary_t sum;
-	rc_client_get_user_game_summary(client, &sum);
-	char line[400];
-	if (!sum.num_core_achievements) {
-		snprintf(line, sizeof(line), tr("This game has no achievements yet"));
-	} else {
-		snprintf(line, sizeof(line), tr("%u of %u unlocked \xC2\xB7 %u of %u points \xC2\xB7 casual"), sum.num_unlocked_achievements,
-		         sum.num_core_achievements, sum.points_unlocked, sum.points_core);
-	}
-	ui_font_text(s, TF_BODY, a.x + a.w / 2, a.y + px * 5, px * 4, line, P_GOLD, 0);
-	int top = a.y + px * 12;
-	listViewH = a.y + a.h - top;
-	ra_list_scroll(s, 0); /* keep in range */
-
-	SDL_Rect clip = { sr.x + a.x, sr.y + top, a.w, listViewH };
-	ui_clip(s, &clip);
-	int y = top - listScroll;
-	int rightW = px * 26; /* points / state column */
-	for (int i = 0; i < nRows; ++i) {
-		ListRow* r = &rows[i];
-		int h = row_h(px, r);
-		if (y + h <= top || y >= top + listViewH) {
-			y += h;
-			continue;
-		}
-		if (r->heading) {
-			fit(line, sizeof(line), TF_BOLD, px * 4, r->heading, a.w - px * 4);
-			ui_font_text(s, TF_BOLD, a.x + px * 2, y + px * 8, px * 4, line, P_GOLD, -1);
-			y += h;
-			continue;
-		}
-		const rc_client_achievement_t* ach = r->ach;
-		SDL_Rect box = { a.x, y + px, a.w, h - px * 2 };
-		ui_fill_round(s, box, (SDL_Color) { 34, 30, 58, 240 }, px * 3);
-		/* badge */
-		int b = px * 17, bx = box.x + px * 2, by = box.y + (box.h - b) / 2;
-		if (ach->unlocked) ui_fill_round(s, (SDL_Rect) { bx - px / 2 - 1, by - px / 2 - 1, b + px + 2, b + px + 2 }, P_GOLD, px * 2);
-		if (!r->texTried && r->path[0] && file_exists(r->path)) {
-			r->texTried = true;
-			ui_load_image(r->path, r->tex, &r->texW, &r->texH, true);
-		}
-		if (r->tex[0] || r->tex[1]) {
-			SDL_Rect ba = { bx, by, b, b };
-			ui_image(s, r->tex, r->texW, r->texH, "stretch", &ba);
-		} else {
-			ui_fill_round(s, (SDL_Rect) { bx, by, b, b }, P_BLANK, px * 2);
-		}
-		/* title and description */
-		int tx = bx + b + px * 5, tw = box.x + box.w - rightW - tx;
-		fit(line, sizeof(line), TF_BOLD, px * 5, ach->title, tw);
-		ui_font_text(s, TF_BOLD, tx, box.y + px * 13 / 2, px * 5, line, ach->unlocked ? P_TEXT : P_DIM, -1);
-		int cap = px * 4;
-		while (cap > px * 3 && ui_font_width(TF_BODY, cap, ach->description) > tw) --cap;
-		fit(line, sizeof(line), TF_BODY, cap, ach->description, tw);
-		ui_font_text(s, TF_BODY, tx, box.y + px * 14, cap, line, P_DIM, -1);
-		/* progress bar for measured achievements */
-		if (!ach->unlocked && ach->measured_progress[0] && ach->measured_percent > 0) {
-			SDL_Rect bar = { tx, box.y + px * 18, tw - px * 4, SDL_max(2, px * 3 / 4) };
-			ui_fill_round(s, bar, P_BLANK, bar.h / 2);
-			bar.w = (int) (bar.w * SDL_min(ach->measured_percent, 100.0f) / 100.0f);
-			if (bar.w > 0) ui_fill_round(s, bar, P_EDGE, bar.h / 2);
-		}
-		/* points, then unlocked / progress */
-		int rx = box.x + box.w - px * 5;
-		snprintf(line, sizeof(line), "%u", ach->points);
-		ui_font_text(s, TF_BOLD, rx, box.y + px * 13 / 2, px * 6, line, ach->unlocked ? P_GOLD : P_DIM, 1);
-		const char* sub = ach->unlocked ? N_("Unlocked"): ach->measured_progress[0] ? ach->measured_progress : ach->points == 1 ? N_("point"): N_("points");
-		ui_font_text(s, TF_BODY, rx, box.y + px * 14, px * 3, sub,
-		             ach->unlocked ? (SDL_Color) { 120, 210, 150, 255 } : P_DIM, 1);
-		y += h;
-	}
-	ui_clip(s, NULL);
-	/* scroll bar */
-	int total = list_total(px), maxS = total - listViewH;
-	if (maxS > 0) {
-		int bh = SDL_max(px * 6, listViewH * listViewH / total);
-		int byy = top + (listViewH - bh) * listScroll / maxS;
-		ui_fill_round(s, (SDL_Rect) { sr.w - px * 3, byy, px * 2, bh }, P_EDGE, px);
-	}
-}
-
-/* ------------------------------------------------------------ issue #84's browser mockups
+/* ------------------------------------------------------------ the achievements page
  *
- * RETRODS_ACH_LOOK=a, b or c draws the achievements page one of three ways
- * (unset: the list as it is): a, a list with the selected one's detail on the
- * second screen; b, a grid of badges; c, sections that open in place. For
- * the owner to pick from; the pad and touch for them are described beside
- * the pictures, not built. RETRODS_ACH_SEL (an achievement's id),
- * RETRODS_ACH_FILTER (all, unlocked, locked) and RETRODS_ACH_SORT (set,
- * recent, points) stand in for what the player would have chosen. */
+ * The pause menu's Achievements (#84; docs/MENUS.md). Look and Feel's
+ * Achievements page setting (ra_page) picks List (rows; with two screens
+ * the selected one large on the second, with the set's latest unlocks) or
+ * Grid (the badges; the second screen shows the set). game.c draws the
+ * header (Back, then All / Unlocked / Locked between L1 and R1) and passes
+ * the buttons and fingers on. A game with subsets has a chip per set (L2 /
+ * R2). The set, filter, sort and each set's selection are kept until the
+ * game closes. Not signed in: says so, with Open Integrations (which closes
+ * the game, asking first: Integrations is the game list's Settings). */
 typedef struct {
 	const rc_client_achievement_t* a;
 	SDL_Texture* tex[2];
 	int texW, texH;
 	bool texTried;
 	char path[1200];
-} BItem;
+} PItem;
 
-static BItem* bItems;
-static int nB, bSel, bFilter, bSort;
-static int bAll, bUnlocked;
-static rc_client_achievement_list_t* bList;
+#define MAX_SETS 8
+typedef struct {
+	uint32_t id; /* the subset's id; the game's own set first */
+	char title[96];
+	PItem* items;
+	int n, unlocked;
+} PSet;
 
-int ra_browser_look(void) {
-	static int look = -1;
-	if (look < 0) {
-		const char* v = getenv("RETRODS_ACH_LOOK");
-		look = v && *v >= 'a' && *v <= 'c' ? *v - 'a' + 1 : 0;
+static rc_client_achievement_list_t* pList;
+static PSet pSets[MAX_SETS];
+static int nPSets;
+static bool pOpen;
+/* kept until the game closes (ra_game_start) */
+static int pSet, pFilter, pSort;
+static uint32_t pSelId[MAX_SETS];
+/* the view: the set's items after the filter and sort */
+static int* pView;
+static int nView, pSel;
+static int pScroll;      /* pixels the rows or badges are scrolled */
+static bool pEnsure;     /* bring the selected one into view at the next draw */
+static bool pCard;       /* the selected one as a card over the page */
+static bool pAsk;        /* Open Integrations asked first (amber) */
+static int pDragY, pDragScroll, pDownX, pDownY;
+static int pGridCols = 1; /* the grid's columns as last drawn (the D-pad's Up and Down) */
+static bool pDrag, pDown;
+static SDL_Texture* gameTex[2];
+static int gameW, gameH;
+static bool gameTried;
+
+static void pitem_free(PItem* it) {
+	ui_free_image(it->tex);
+}
+
+static void page_free(void) {
+	for (int s = 0; s < nPSets; ++s) {
+		for (int i = 0; i < pSets[s].n; ++i) pitem_free(&pSets[s].items[i]);
+		free(pSets[s].items);
 	}
-	return look;
+	memset(pSets, 0, sizeof(pSets));
+	nPSets = 0;
+	free(pView);
+	pView = NULL;
+	nView = 0;
+	if (pList) rc_client_destroy_achievement_list(pList);
+	pList = NULL;
+	ui_free_image(gameTex);
+	gameTried = false;
 }
 
 static int cmp_set(const void* x, const void* y) {
-	const BItem *a = x, *b = y;
+	const PItem *a = x, *b = y;
 	return a->a < b->a ? -1 : a->a > b->a; /* (rc_client keeps a set's achievements in one array, in the set's order) */
 }
-static int cmp_recent(const void* x, const void* y) {
-	const BItem *a = x, *b = y;
-	if (a->a->unlocked != b->a->unlocked) return a->a->unlocked ? -1 : 1;
-	if (a->a->unlock_time != b->a->unlock_time) return a->a->unlock_time > b->a->unlock_time ? -1 : 1;
-	return cmp_set(x, y);
+
+static const PSet* cur_set(void) {
+	return nPSets ? &pSets[SDL_clamp(pSet, 0, nPSets - 1)] : NULL;
 }
-static int cmp_points(const void* x, const void* y) {
-	const BItem *a = x, *b = y;
-	if (a->a->points != b->a->points) return a->a->points > b->a->points ? -1 : 1;
-	return cmp_set(x, y);
+static PItem* view_item(int i) {
+	const PSet* s = cur_set();
+	return s && i >= 0 && i < nView ? &s->items[pView[i]] : NULL;
 }
 
-/* a bucket of the game's own set (not a bonus set's: that one would want a page of its own, as the summary counts it apart) */
-static bool own_set(uint32_t subsetId) {
-	const rc_client_game_t* g = rc_client_get_game_info(client);
-	const rc_client_subset_t* sub = subsetId ? rc_client_get_subset_info(client, subsetId) : NULL;
-	return !g || !sub || !sub->title || !g->title || !strcmp(sub->title, g->title);
-}
-
-static void browser_close(void) {
-	for (int i = 0; i < nB; ++i) ui_free_image(bItems[i].tex);
-	free(bItems);
-	bItems = NULL;
-	nB = 0;
-	if (bList) rc_client_destroy_achievement_list(bList);
-	bList = NULL;
-}
-
-static void browser_open(void) {
-	browser_close();
-	if (!client || !gameLoaded) return;
-	bList = rc_client_create_achievement_list(client, RC_CLIENT_ACHIEVEMENT_CATEGORY_CORE, RC_CLIENT_ACHIEVEMENT_LIST_GROUPING_LOCK_STATE);
-	if (!bList) return;
-	const char* f = getenv("RETRODS_ACH_FILTER");
-	bFilter = f && !strcmp(f, "unlocked") ? 1 : f && !strcmp(f, "locked") ? 2 : 0;
-	const char* so = getenv("RETRODS_ACH_SORT");
-	bSort = so && !strcmp(so, "recent") ? 1 : so && !strcmp(so, "points") ? 2 : 0;
-	int n = 0;
-	for (uint32_t b = 0; b < bList->num_buckets; ++b) n += (int) bList->buckets[b].num_achievements;
-	bItems = calloc((size_t) SDL_max(n, 1), sizeof(*bItems));
-	bAll = bUnlocked = 0;
-	for (uint32_t b = 0; b < bList->num_buckets; ++b) {
-		if (!own_set(bList->buckets[b].subset_id)) continue;
-		for (uint32_t j = 0; j < bList->buckets[b].num_achievements; ++j) {
-			const rc_client_achievement_t* a = bList->buckets[b].achievements[j];
-			if (a->id >= WARNING_ID) continue;
-			++bAll;
-			if (a->unlocked) ++bUnlocked;
-			if ((bFilter == 1 && !a->unlocked) || (bFilter == 2 && a->unlocked)) continue;
-			BItem* it = &bItems[nB++];
-			it->a = a;
-			const char* url = a->unlocked ? a->badge_url : a->badge_locked_url;
-			if (url && *url) badge_path(url, it->path, sizeof(it->path));
-		}
+/* the view rebuilt (a set, filter or sort chosen), the selection kept by id */
+static void view_build(void) {
+	free(pView);
+	pView = NULL;
+	nView = pSel = 0;
+	const PSet* s = cur_set();
+	if (!s || !s->n) return;
+	pView = malloc(sizeof(int) * (size_t) s->n);
+	for (int i = 0; i < s->n; ++i) {
+		bool u = s->items[i].a->unlocked;
+		if ((pFilter == 1 && !u) || (pFilter == 2 && u)) continue;
+		pView[nView++] = i;
 	}
-	qsort(bItems, (size_t) nB, sizeof(*bItems), bSort == 1 ? cmp_recent : bSort == 2 ? cmp_points : cmp_set);
-	bSel = 0;
-	const char* sel = getenv("RETRODS_ACH_SEL");
-	for (int i = 0; sel && i < nB; ++i)
-		if (bItems[i].a->id == strtoul(sel, NULL, 10)) bSel = i;
+	/* (insertion sort: stable, and sets are small) */
+	for (int i = 1; i < nView; ++i) {
+		int v = pView[i], j = i;
+		while (j > 0) {
+			const rc_client_achievement_t *a = s->items[v].a, *b = s->items[pView[j - 1]].a;
+			bool before = false;
+			if (pSort == 1) before = (a->unlocked && !b->unlocked) || (a->unlocked && b->unlocked && a->unlock_time > b->unlock_time);
+			else if (pSort == 2) before = a->points > b->points;
+			if (!before) break;
+			pView[j] = pView[j - 1];
+			--j;
+		}
+		pView[j] = v;
+	}
+	for (int i = 0; i < nView; ++i)
+		if (s->items[pView[i]].a->id == pSelId[pSet]) pSel = i;
+	pEnsure = true;
+	static const char* const filters[] = { "all", "unlocked", "locked" }, *const sorts[] = { "set", "recent", "points" };
+	fprintf(stderr, "ra: page: set %d of %d (%s), %s, sorted by %s: %d shown, %u selected\n", pSet + 1, nPSets, s->title, filters[pFilter],
+	        sorts[pSort], nView, nView ? s->items[pView[pSel]].a->id : 0);
 }
 
-static void b_tex(BItem* it) {
+static void sel_set(int i) {
+	if (!nView) return;
+	pSel = SDL_clamp(i, 0, nView - 1);
+	pSelId[pSet] = view_item(pSel)->a->id;
+	fprintf(stderr, "ra: page: %u selected\n", pSelId[pSet]);
+	pEnsure = true;
+	pAsk = false;
+}
+
+/* a bucket of the game's own set, or which subset (its index in pSets) */
+static int set_index(uint32_t subsetId) {
+	for (int s = 0; s < nPSets; ++s)
+		if (pSets[s].id == subsetId) return s;
+	return -1;
+}
+
+bool ra_enabled(void) {
+	return client != NULL;
+}
+
+void ra_page_open(void) {
+	page_free();
+	pOpen = true;
+	pCard = pAsk = pDrag = pDown = false;
+	pScroll = 0;
+	if (!client || !gameLoaded) return;
+	/* the sets, the game's own first */
+	rc_client_subset_list_t* subs = rc_client_create_subset_list(client);
+	for (uint32_t i = 0; subs && i < subs->num_subsets && nPSets < MAX_SETS; ++i) {
+		PSet* s = &pSets[nPSets++];
+		s->id = subs->subsets[i]->id;
+		snprintf(s->title, sizeof(s->title), "%s", subs->subsets[i]->title ? subs->subsets[i]->title : "");
+	}
+	if (subs) rc_client_destroy_subset_list(subs);
+	pList = rc_client_create_achievement_list(client, RC_CLIENT_ACHIEVEMENT_CATEGORY_CORE, RC_CLIENT_ACHIEVEMENT_LIST_GROUPING_LOCK_STATE);
+	if (!pList) return;
+	if (!nPSets) { /* (no subset list: one set) */
+		nPSets = 1;
+		const rc_client_game_t* g = rc_client_get_game_info(client);
+		snprintf(pSets[0].title, sizeof(pSets[0].title), "%s", g && g->title ? g->title : "");
+	}
+	for (int pass = 0; pass < 2; ++pass) {
+		for (uint32_t b = 0; b < pList->num_buckets; ++b) {
+			const rc_client_achievement_bucket_t* bk = &pList->buckets[b];
+			int si = nPSets == 1 ? 0 : set_index(bk->subset_id);
+			if (si < 0) si = 0;
+			PSet* s = &pSets[si];
+			for (uint32_t j = 0; j < bk->num_achievements; ++j) {
+				const rc_client_achievement_t* a = bk->achievements[j];
+				if (a->id >= WARNING_ID) continue;
+				if (!pass) {
+					++s->n; /* (counted first) */
+					continue;
+				}
+				PItem* it = &s->items[s->unlocked++]; /* (unlocked used as the fill count here, recounted below) */
+				memset(it, 0, sizeof(*it));
+				it->a = a;
+				const char* url = a->unlocked ? a->badge_url : a->badge_locked_url;
+				if (url && *url) {
+					badge_path(url, it->path, sizeof(it->path));
+					fetch_badge(url, false);
+				}
+			}
+		}
+		if (!pass)
+			for (int s = 0; s < nPSets; ++s) pSets[s].items = calloc((size_t) SDL_max(1, pSets[s].n), sizeof(PItem)), pSets[s].unlocked = 0;
+	}
+	for (int s = 0; s < nPSets; ++s) {
+		qsort(pSets[s].items, (size_t) pSets[s].n, sizeof(PItem), cmp_set);
+		pSets[s].unlocked = 0;
+		for (int i = 0; i < pSets[s].n; ++i) pSets[s].unlocked += pSets[s].items[i].a->unlocked;
+	}
+	/* (sets with nothing in them left out: a subset of leaderboards only) */
+	int k = 0;
+	for (int s = 0; s < nPSets; ++s) {
+		if (!pSets[s].n && s) {
+			free(pSets[s].items);
+			continue;
+		}
+		pSets[k++] = pSets[s];
+	}
+	nPSets = k;
+	pSet = SDL_clamp(pSet, 0, nPSets - 1);
+	/* (tests: RETRODS_ACH_SET, _FILTER, _SORT and _SEL stand for what the player chose) */
+	const char* e;
+	if ((e = getenv("RETRODS_ACH_SET"))) pSet = SDL_clamp(atoi(e), 0, nPSets - 1);
+	if ((e = getenv("RETRODS_ACH_FILTER"))) pFilter = !strcmp(e, "unlocked") ? 1 : !strcmp(e, "locked") ? 2 : 0;
+	if ((e = getenv("RETRODS_ACH_SORT"))) pSort = !strcmp(e, "recent") ? 1 : !strcmp(e, "points") ? 2 : 0;
+	if ((e = getenv("RETRODS_ACH_SEL"))) pSelId[pSet] = (uint32_t) strtoul(e, NULL, 10);
+	view_build();
+}
+
+void ra_page_close(void) {
+	page_free();
+	pOpen = false;
+	pCard = pAsk = false;
+}
+
+/* the page's state back to its start (a new game) */
+static void page_reset(void) {
+	pSet = pFilter = pSort = 0;
+	memset(pSelId, 0, sizeof(pSelId));
+}
+
+static bool grid_view(void) {
+	return cfg && !strcmp(cfg->raPage, "grid");
+}
+
+int ra_page_tabs(char labels[3][48]) {
+	const PSet* s = cur_set();
+	if (!client || !gameLoaded || !s) return -1;
+	snprintf(labels[0], 48, tr("All %d"), s->n);
+	snprintf(labels[1], 48, tr("Unlocked %d"), s->unlocked);
+	snprintf(labels[2], 48, tr("Locked %d"), s->n - s->unlocked);
+	return pFilter;
+}
+
+void ra_page_filter(int f) {
+	if (f == pFilter || f < 0 || f > 2) return;
+	pFilter = f;
+	pCard = pAsk = false;
+	view_build();
+}
+
+static void item_tex(PItem* it) {
 	if (!it->texTried && it->path[0] && file_exists(it->path)) {
 		it->texTried = true;
-		ui_load_image(it->path, it->tex, &it->texW, &it->texH, true);
+		ui_load_image(it->path, it->tex, &it->texW, &it->texH, false); /* (pixel art: sharp when large) */
 	}
 }
 
-static void b_badge(int s, BItem* it, SDL_Rect r, bool dimLocked) {
-	b_tex(it);
+static void item_badge(int s, PItem* it, SDL_Rect r, bool dimLocked) {
+	item_tex(it);
 	if (it->tex[0] || it->tex[1]) {
 		if (dimLocked && !it->a->unlocked) ui_image_alpha(s, it->tex, it->texW, it->texH, "stretch", &r, 150);
 		else ui_image(s, it->tex, it->texW, it->texH, "stretch", &r);
@@ -1791,79 +1764,143 @@ static void date_of(time_t t, char* out, size_t n) {
 	snprintf(out, n, tr("Unlocked %s"), d);
 }
 
-/* the tabs the game screen's header shows for a and b: All, Unlocked, Locked with their counts */
-int ra_browser_tabs(char labels[3][48]) {
-	if (!client || !gameLoaded) return -1;
-	snprintf(labels[0], 48, tr("All %d"), bAll);
-	snprintf(labels[1], 48, tr("Unlocked %d"), bUnlocked);
-	snprintf(labels[2], 48, tr("Locked %d"), bAll - bUnlocked);
-	return bFilter;
+/* the set's id for rc_client's summaries: 0 for the game's own */
+static uint32_t cur_set_id(void) {
+	return pSet > 0 && nPSets > 1 ? pSets[pSet].id : 0;
 }
 
-/* the set's summary: the game's icon, its title, a bar, n of m and the points */
-static void b_summary(int s, SDL_Rect r, int cap, bool icon) {
-	unsigned got = 0, of = 1, pts = 0, ptsOf = 0;
-	set_progress(&got, &of, &pts, &ptsOf);
-	const rc_client_game_t* g = client ? rc_client_get_game_info(client) : NULL;
-	int x = r.x;
-	static SDL_Texture* gTex[2];
-	static int gW, gH;
-	static bool gTried;
-	if (icon) {
-		if (!gTried && g && g->badge_url) {
-			char path[1200];
-			badge_path(g->badge_url, path, sizeof(path));
-			gTried = true;
-			if (file_exists(path)) ui_load_image(path, gTex, &gW, &gH, true);
-		}
-		SDL_Rect b = { r.x, r.y, r.h, r.h };
-		if (gTex[0] || gTex[1]) ui_image(s, gTex, gW, gH, "stretch", &b);
-		x += r.h + cap * 3 / 2;
+/* The page's places, from its area: the sets' chips, the summary line,
+ * the sort key, then the rows or the badges (and Grid's detail bar). */
+typedef struct {
+	float px;
+	SDL_Rect chips, sum, sort, list, detail;
+	int rowH, cell, gap, cols;
+} PageGeom;
+
+static PageGeom page_geom(int s, SDL_Rect a) {
+	PageGeom g;
+	float px = g.px = ui_px(s);
+	int y = a.y;
+	g.chips = (SDL_Rect) { a.x, y, a.w, nPSets > 1 ? (int) (px * 11) : 0 };
+	if (nPSets > 1) y += px * 14;
+	g.sum = (SDL_Rect) { a.x, y, a.w, (int) (px * 12) };
+	int yw = px * 12;
+	g.sort = (SDL_Rect) { a.x + a.w - px * 2 - yw, y + (int) (px * 4) - (int) (px * 9) / 2, yw, (int) (px * 9) };
+	y += px * 15;
+	g.rowH = px * 19;
+	g.gap = px * 3;
+	g.detail = (SDL_Rect) { 0, 0, 0, 0 };
+	if (grid_view()) {
+		int detH = px * 30;
+		g.detail = (SDL_Rect) { a.x, a.y + a.h - detH, a.w, detH };
+		g.list = (SDL_Rect) { a.x + px * 2, y, a.w - px * 6, g.detail.y - px * 4 - y };
+		g.cell = px * 22;
+		g.cols = SDL_max(1, (g.list.w + g.gap) / (g.cell + g.gap));
+		g.cell = (g.list.w + g.gap) / g.cols - g.gap;
+	} else {
+		g.list = (SDL_Rect) { a.x, y, a.w - px * 4, a.y + a.h - y };
+		g.cell = g.cols = 0;
 	}
-	int w = r.x + r.w - x;
-	char line[200];
-	fit(line, sizeof(line), TF_BOLD, cap, g ? g->title : "", w);
-	int barH = SDL_max(4, cap / 2);
-	ui_font_text(s, TF_BOLD, x, r.y + cap * 4 / 5, cap, line, th_ink(), -1);
-	snprintf(line, sizeof(line), tr("%u of %u unlocked \xC2\xB7 %u of %u points"), got, of, pts, ptsOf);
-	ui_font_text(s, TF_BODY, x, (r.y + cap * 8 / 5 + r.y + r.h - barH) / 2, cap * 3 / 4, line, th_dim(), -1);
-	progress_bar(s, (SDL_Rect) { x, r.y + r.h - barH, w, barH }, (float) got / of);
+	return g;
 }
 
-/* A: the list. Rows as the settings pages': the badge, the title, the
- * description, the points; the selected one a key of the accent. */
-static void b_list(int s, SDL_Rect a) {
-	float px = ui_px(s);
-	int top = a.y;
-	/* the summary and the sort */
-	int cap = px * 4;
-	unsigned got = 0, of = 1, pts = 0, ptsOf = 0;
-	set_progress(&got, &of, &pts, &ptsOf);
+/* how tall the rows or badges are in all, and where item i is (list-local y) */
+static int content_h(const PageGeom* g) {
+	if (g->cols) return ((nView + g->cols - 1) / g->cols) * (g->cell + g->gap);
+	return nView * g->rowH;
+}
+static SDL_Rect item_rect(const PageGeom* g, int i) {
+	if (g->cols) {
+		int x0 = g->list.x + (g->list.w - (g->cols * (g->cell + g->gap) - g->gap)) / 2;
+		return (SDL_Rect) { x0 + (i % g->cols) * (g->cell + g->gap), g->list.y + (i / g->cols) * (g->cell + g->gap) - pScroll, g->cell, g->cell };
+	}
+	return (SDL_Rect) { g->list.x, g->list.y + i * g->rowH - pScroll, g->list.w, g->rowH - (int) g->px };
+}
+static void scroll_clamp(const PageGeom* g) {
+	pScroll = SDL_clamp(pScroll, 0, SDL_max(0, content_h(g) - g->list.h));
+}
+static void scroll_to_sel(const PageGeom* g) {
+	SDL_Rect r = item_rect(g, pSel);
+	int top = r.y + pScroll - g->list.y, h = g->cols ? g->cell : g->rowH;
+	if (top < pScroll) pScroll = top;
+	if (top + h > pScroll + g->list.h) pScroll = top + h - g->list.h;
+	scroll_clamp(g);
+}
+
+static void draw_scrollbar(int s, const PageGeom* g) {
+	int total = content_h(g);
+	if (total <= g->list.h) return;
+	int bh = SDL_max(g->px * 6, g->list.h * g->list.h / total);
+	int y = g->list.y + (g->list.h - bh) * pScroll / SDL_max(1, total - g->list.h);
+	ui_fill_round(s, (SDL_Rect) { g->list.x + g->list.w + (int) (g->px * 2), y, SDL_max(2, (int) g->px), bh }, th_dim(), g->px / 2);
+}
+
+/* small text keys for buttons the prompts' art doesn't have (L2, R2, Y) */
+static void button_key(int s, SDL_Rect k, const char* label) {
+	ui_key(s, k, k.h / 2, KEY_FLAT);
+	ui_font_text(s, TF_BOLD, k.x + k.w / 2, k.y + k.h / 2, k.h * 45 / 100, label, th_ink(), 0);
+}
+
+static SDL_Rect chip_rect(const PageGeom* g, int i) {
+	float px = g->px;
+	int kw = px * 11, x0 = g->chips.x + kw + px * 3, w = g->chips.w - (kw + px * 3) * 2;
+	int cw = (w - (int) (px * 3) * (nPSets - 1)) / nPSets;
+	return (SDL_Rect) { x0 + i * (cw + (int) (px * 3)), g->chips.y, cw, g->chips.h };
+}
+
+static void draw_chips(int s, const PageGeom* g) {
+	if (nPSets < 2) return;
+	float px = g->px;
+	int kw = px * 11, kh = g->chips.h * 3 / 4;
+	button_key(s, (SDL_Rect) { g->chips.x, g->chips.y + (g->chips.h - kh) / 2, kw, kh }, "L2");
+	button_key(s, (SDL_Rect) { g->chips.x + g->chips.w - kw, g->chips.y + (g->chips.h - kh) / 2, kw, kh }, "R2");
+	for (int i = 0; i < nPSets; ++i) {
+		SDL_Rect r = chip_rect(g, i);
+		bool on = i == pSet;
+		ui_key(s, r, r.h / 2, on ? KEY_LIT : KEY_PLAIN);
+		char line[160], lab[160];
+		snprintf(lab, sizeof(lab), tr("%s %d of %d"), pSets[i].title, pSets[i].unlocked, pSets[i].n);
+		int cap = px * 4;
+		fit(line, sizeof(line), TF_BOLD, cap, lab, r.w - px * 6);
+		ui_font_text(s, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2, cap, line, on ? ui_ink_on(ui_key_mid(KEY_LIT)) : th_ink(), 0);
+	}
+}
+
+static const char* const sortNames[] = { N_("Set order"), N_("Recently unlocked"), N_("Most points") };
+
+static void draw_summary(int s, const PageGeom* g) {
+	float px = g->px;
+	unsigned got, of, pts, ptsOf;
+	set_progress(cur_set_id(), &got, &of, &pts, &ptsOf);
 	char line[300];
+	int cap = px * 4, cy = g->sum.y + px * 4;
 	snprintf(line, sizeof(line), tr("%u of %u unlocked \xC2\xB7 %u of %u points"), got, of, pts, ptsOf);
-	ui_font_text(s, TF_BODY, a.x + px * 2, top + cap, cap, line, th_dim(), -1);
-	const char* sorts[] = { N_("Set order"), N_("Recently unlocked"), N_("Most points") };
-	snprintf(line, sizeof(line), tr("Sort: %s"), tr(sorts[bSort]));
-	int yk = px * 9, yw = ui_font_width(TF_BOLD, cap, "Y") + px * 4;
-	ui_font_text(s, TF_BODY, a.x + a.w - px * 2 - yw - px * 3, top + cap, cap, line, th_dim(), 1);
-	ui_key(s, (SDL_Rect) { a.x + a.w - px * 2 - yw, top + cap - yk / 2, yw, yk }, yk / 2, KEY_FLAT);
-	ui_font_text(s, TF_BOLD, a.x + a.w - px * 2 - yw / 2, top + cap, cap * 4 / 5, "Y", th_ink(), 0);
-	progress_bar(s, (SDL_Rect) { a.x + px * 2, top + cap * 2 + px * 2, a.w - px * 4, SDL_max(3, (int) (px * 1.2f)) }, (float) got / of);
-	int y = top + cap * 2 + px * 7;
-	int rowH = px * 19, bs = px * 14;
-	int vis = (a.y + a.h - y) / rowH;
-	int first = SDL_clamp(bSel - vis / 2, 0, SDL_max(0, nB - vis));
-	for (int i = first; i < nB && i < first + vis; ++i) {
-		BItem* it = &bItems[i];
-		SDL_Rect row = { a.x, y, a.w - px * 4, rowH - px };
-		bool sel = i == bSel;
+	ui_font_text(s, TF_BODY, g->sum.x + px * 2, cy, cap, line, th_dim(), -1);
+	button_key(s, g->sort, "Y");
+	snprintf(line, sizeof(line), tr("Sort: %s"), tr(sortNames[pSort]));
+	ui_font_text(s, TF_BODY, g->sort.x - px * 3, cy, cap, line, th_dim(), 1);
+	progress_bar(s, (SDL_Rect) { g->sum.x + px * 2, g->sum.y + px * 10, g->sum.w - px * 4, SDL_max(3, (int) (px * 1.2f)) }, (float) got / of);
+}
+
+/* List: the badge, the title, the description, the points; the selected row a key of the accent */
+static void draw_rows(int s, const PageGeom* g) {
+	float px = g->px;
+	SDL_Rect sr = screens[s].rect;
+	SDL_Rect clip = { sr.x + g->list.x, sr.y + g->list.y, g->list.w + (int) (px * 4), g->list.h };
+	ui_clip(s, &clip);
+	char line[300];
+	int bs = px * 14;
+	for (int i = 0; i < nView; ++i) {
+		SDL_Rect row = item_rect(g, i);
+		if (row.y + row.h < g->list.y || row.y > g->list.y + g->list.h) continue;
+		PItem* it = view_item(i);
+		bool sel = i == pSel;
 		if (sel) ui_key(s, row, row.h / 2, KEY_SEL);
-		else if (i > first) ui_group_line(s, row.x + px * 6, y - px / 2, row.w - px * 12);
+		else if (i) ui_group_line(s, row.x + px * 6, row.y - px / 2, row.w - px * 12);
 		int bx = row.x + px * 5, by = row.y + (row.h - bs) / 2;
-		b_badge(s, it, (SDL_Rect) { bx, by, bs, bs }, false);
+		item_badge(s, it, (SDL_Rect) { bx, by, bs, bs }, false);
 		int tx = bx + bs + px * 4, rw = px * 24, tw = row.x + row.w - rw - tx;
-		SDL_Color ink = sel ? (SDL_Color) { 255, 255, 255, 255 } : th_ink();
-		SDL_Color dim = sel ? (SDL_Color) { 255, 255, 255, 210 } : th_dim();
+		SDL_Color ink = sel ? WHITE : th_ink(), dim = sel ? (SDL_Color) { 255, 255, 255, 215 } : th_dim();
 		fit(line, sizeof(line), TF_BOLD, px * 4, it->a->title, tw);
 		ui_font_text(s, TF_BOLD, tx, row.y + row.h * 36 / 100, px * 4, line, it->a->unlocked || sel ? ink : dim, -1);
 		fit(line, sizeof(line), TF_BODY, px * 3, it->a->description, tw);
@@ -1871,91 +1908,35 @@ static void b_list(int s, SDL_Rect a) {
 		int rx = row.x + row.w - px * 7;
 		snprintf(line, sizeof(line), "%u", it->a->points);
 		ui_font_text(s, TF_BOLD, rx, row.y + row.h * 36 / 100, px * 5, line, ink, 1);
-		const char* sub = it->a->unlocked ? tr("Unlocked") : it->a->points == 1 ? tr("point") : tr("points");
+		const char* sub = it->a->unlocked ? tr("Unlocked") : it->a->measured_progress[0] ? it->a->measured_progress : it->a->points == 1 ? tr("point") : tr("points");
 		ui_font_text(s, TF_BODY, rx, row.y + row.h * 72 / 100, px * 3, sub, sel ? dim : it->a->unlocked ? th_accent_text() : dim, 1);
-		y += rowH;
 	}
-	/* where in the list */
-	if (nB > vis) {
-		int trackY = top + cap * 2 + px * 7, trackH = vis * rowH;
-		int bh = SDL_max(px * 6, trackH * vis / nB), byy = trackY + (trackH - bh) * first / SDL_max(1, nB - vis);
-		ui_fill_round(s, (SDL_Rect) { a.x + a.w - px * 2, byy, px, bh }, th_dim(), px / 2);
-	}
+	ui_clip(s, NULL);
+	draw_scrollbar(s, g);
 }
 
-/* A's second screen: the selected achievement large */
-static void b_detail(int o) {
-	if (!nB) return;
-	BItem* it = &bItems[bSel];
-	SDL_Rect r = screens[o].rect;
-	float px = ui_px(o);
-	ui_dim(o, 200);
-	SDL_Rect p = { px * 8, px * 8, r.w - px * 16, r.h - px * 16 };
-	ui_panel(o, p, px * 6);
-	int bs = SDL_min(p.h * 46 / 100, p.w / 4);
-	SDL_Rect b = { p.x + px * 10, p.y + px * 12, bs, bs };
-	int e = SDL_max(2, bs / 40);
-	if (it->a->unlocked) ui_fill_round(o, (SDL_Rect) { b.x - e, b.y - e, b.w + e * 2, b.h + e * 2 }, ui_accent_color(AC_SEL_RING), e * 3);
-	b_badge(o, it, b, false);
-	int tx = b.x + bs + px * 12, tw = p.x + p.w - px * 10 - tx;
-	char line[300];
-	int y = b.y + px * 4;
-	ui_font_text(o, TF_BOLD, tx, y, px * 4, it->a->unlocked ? tr("Unlocked") : tr("Locked"), th_accent_text(), -1);
-	y += px * 12;
-	y += wrap2(o, TF_BOLD, tx, y, px * 7, it->a->title, tw, th_ink(), px * 13) * px * 13;
-	y = ui_font_wrap(o, TF_BODY, tx, y - px * 2, tw, px * 4, it->a->description, th_dim());
-	y += px * 6;
-	/* points, and when or how far */
-	snprintf(line, sizeof(line), it->a->points == 1 ? tr("%u point") : tr("%u points"), it->a->points);
-	int kh = px * 11, kw = ui_font_width(TF_BOLD, px * 4, line) + px * 10;
-	ui_key(o, (SDL_Rect) { tx, y, kw, kh }, kh / 2, KEY_SEL);
-	ui_font_text(o, TF_BOLD, tx + kw / 2, y + kh / 2, px * 4, line, (SDL_Color) { 255, 255, 255, 255 }, 0);
-	if (it->a->unlocked) date_of(it->a->unlock_time, line, sizeof(line));
-	else if (it->a->measured_progress[0]) snprintf(line, sizeof(line), tr("Progress %s"), it->a->measured_progress);
-	else line[0] = 0;
-	ui_font_text(o, TF_BODY, tx + kw + px * 6, y + kh / 2, px * 4, line, th_ink(), -1);
-	y += kh + px * 8;
-	if (it->a->rarity > 0) {
-		snprintf(line, sizeof(line), tr("%.1f%% of players have it"), it->a->rarity);
-		ui_font_text(o, TF_BODY, tx, y, px * 4, line, th_dim(), -1);
+/* Grid: the badges, the locked ones in their locked art, the selected one
+ * in a key of the accent, its detail in a bar along the bottom */
+static void draw_grid(int s, const PageGeom* g) {
+	float px = g->px;
+	SDL_Rect sr = screens[s].rect;
+	int e = px * 2;
+	SDL_Rect clip = { sr.x + g->list.x - e, sr.y + g->list.y - e, g->list.w + e * 2 + (int) (px * 4), g->list.h + e * 2 };
+	ui_clip(s, &clip);
+	for (int i = 0; i < nView; ++i) {
+		SDL_Rect b = item_rect(g, i);
+		if (b.y + b.h < g->list.y - e || b.y > g->list.y + g->list.h + e) continue;
+		if (i == pSel) ui_key(s, (SDL_Rect) { b.x - e, b.y - e, b.w + e * 2, b.h + e * 2 }, px * 3, KEY_SEL);
+		item_badge(s, view_item(i), b, true);
 	}
-	/* the set along the bottom */
-	b_summary(o, (SDL_Rect) { p.x + px * 10, p.y + p.h - px * 26, p.w - px * 20, px * 16 }, px * 4, true);
-}
-
-/* B: a grid of badges, the selected one in a ring of the accent, its
- * detail along the bottom */
-static void b_grid(int s, SDL_Rect a) {
-	float px = ui_px(s);
-	int detH = px * 30;
-	SDL_Rect g = { a.x + px * 2, a.y + px * 2, a.w - px * 4, a.h - detH - px * 6 };
-	int cell = px * 22, gap = px * 3;
-	int cols = SDL_max(1, (g.w + gap) / (cell + gap));
-	cell = (g.w + gap) / cols - gap;
-	int rows = SDL_max(1, (g.h + gap) / (cell + gap));
-	int selRow = bSel / cols, totalRows = (nB + cols - 1) / cols;
-	int firstRow = SDL_clamp(selRow - rows / 2, 0, SDL_max(0, totalRows - rows));
-	int x0 = g.x + (g.w - (cols * (cell + gap) - gap)) / 2;
-	for (int i = firstRow * cols; i < nB && i < (firstRow + rows) * cols; ++i) {
-		int c = i % cols, rr = i / cols - firstRow;
-		SDL_Rect b = { x0 + c * (cell + gap), g.y + rr * (cell + gap), cell, cell };
-		if (i == bSel) {
-			int e = px * 2;
-			ui_key(s, (SDL_Rect) { b.x - e, b.y - e, b.w + e * 2, b.h + e * 2 }, px * 3, KEY_SEL);
-		}
-		b_badge(s, &bItems[i], b, true);
-	}
-	if (totalRows > rows) {
-		int trackH = rows * (cell + gap) - gap, bh = SDL_max(px * 6, trackH * rows / totalRows);
-		int byy = g.y + (trackH - bh) * firstRow / SDL_max(1, totalRows - rows);
-		ui_fill_round(s, (SDL_Rect) { a.x + a.w - px * 1, byy, px, bh }, th_dim(), px / 2);
-	}
-	if (!nB) return;
-	BItem* it = &bItems[bSel];
-	SDL_Rect d = { a.x, a.y + a.h - detH, a.w, detH };
+	ui_clip(s, NULL);
+	draw_scrollbar(s, g);
+	PItem* it = view_item(pSel);
+	if (!it) return;
+	SDL_Rect d = g->detail;
 	ui_key(s, d, px * 4, KEY_FLAT);
-	int bs = detH - px * 10;
-	b_badge(s, it, (SDL_Rect) { d.x + px * 5, d.y + px * 5, bs, bs }, false);
+	int bs = d.h - px * 10;
+	item_badge(s, it, (SDL_Rect) { d.x + px * 5, d.y + px * 5, bs, bs }, false);
 	int tx = d.x + px * 10 + bs, rw = px * 30, tw = d.x + d.w - rw - tx;
 	char line[300];
 	fit(line, sizeof(line), TF_BOLD, px * 5, it->a->title, tw);
@@ -1969,178 +1950,287 @@ static void b_grid(int s, SDL_Rect a) {
 	ui_font_text(s, TF_BODY, rx, d.y + px * 17, px * 3, line, th_dim(), 1);
 }
 
-/* B's second screen: the set, and the latest unlocks */
-static void b_set_page(int o) {
+/* the set's five latest unlocks, newest first, under "Recently unlocked" */
+static void draw_recent(int o, SDL_Rect r, float px) {
+	ui_font_text(o, TF_BOLD, r.x, r.y + px * 2, px * 4, tr("Recently unlocked"), th_accent_text(), -1);
+	const PSet* set = cur_set();
+	PItem* last[5];
+	int n = 0;
+	for (int k = 0; set && k < 5; ++k) {
+		PItem* best = NULL;
+		for (int i = 0; i < set->n; ++i) {
+			PItem* it = &set->items[i];
+			bool used = false;
+			for (int j = 0; j < n; ++j) used |= last[j] == it;
+			if (!it->a->unlocked || used) continue;
+			if (!best || it->a->unlock_time > best->a->unlock_time) best = it;
+		}
+		if (!best) break;
+		last[n++] = best;
+	}
+	int y = r.y + px * 8;
+	if (!n) {
+		ui_font_text(o, TF_BODY, r.x, y + px * 4, px * 4, tr("None yet in this set"), th_dim(), -1);
+		return;
+	}
+	int cw = r.w / 5, bs = SDL_min(cw - px * 8, r.y + r.h - y - px * 10);
+	for (int k = 0; k < n; ++k) {
+		int cx = r.x + k * cw + cw / 2;
+		/* (each its unlocked picture: the set's items have the picture of their state, unlocked here) */
+		item_badge(o, last[k], (SDL_Rect) { cx - bs / 2, y, bs, bs }, false);
+		char line[200];
+		fit(line, sizeof(line), TF_BOLD, px * 3, last[k]->a->title, cw - px * 4);
+		ui_font_text(o, TF_BOLD, cx, y + bs + px * 5, px * 3, line, th_ink(), 0);
+	}
+}
+
+/* the selected one large in r: its badge, whether unlocked, title,
+ * description, points, when or how far, how many players have it */
+static void draw_detail(int s, SDL_Rect p, PItem* it, float px, int bottomRoom) {
+	int bs = SDL_min((p.h - bottomRoom) * 60 / 100, p.w / 4);
+	SDL_Rect b = { p.x + px * 10, p.y + px * 12, bs, bs };
+	int e = SDL_max(2, bs / 40);
+	if (it->a->unlocked) ui_fill_round(s, (SDL_Rect) { b.x - e, b.y - e, b.w + e * 2, b.h + e * 2 }, ui_accent_color(AC_SEL_RING), e * 3);
+	item_badge(s, it, b, false);
+	int tx = b.x + bs + px * 12, tw = p.x + p.w - px * 10 - tx;
+	char line[300];
+	int y = b.y + px * 4;
+	ui_font_text(s, TF_BOLD, tx, y, px * 4, it->a->unlocked ? tr("Unlocked") : tr("Locked"), th_accent_text(), -1);
+	y += px * 12;
+	y += wrap2(s, TF_BOLD, tx, y, px * 7, it->a->title, tw, th_ink(), px * 13) * px * 13;
+	y = ui_font_wrap(s, TF_BODY, tx, y - px * 2, tw, px * 4, it->a->description, th_dim());
+	y += px * 6;
+	snprintf(line, sizeof(line), it->a->points == 1 ? tr("%u point") : tr("%u points"), it->a->points);
+	int kh = px * 11, kw = ui_font_width(TF_BOLD, px * 4, line) + px * 10;
+	ui_key(s, (SDL_Rect) { tx, y, kw, kh }, kh / 2, KEY_SEL);
+	ui_font_text(s, TF_BOLD, tx + kw / 2, y + kh / 2, px * 4, line, WHITE, 0);
+	if (it->a->unlocked) date_of(it->a->unlock_time, line, sizeof(line));
+	else if (it->a->measured_progress[0]) snprintf(line, sizeof(line), tr("Progress %s"), it->a->measured_progress);
+	else line[0] = 0;
+	ui_font_text(s, TF_BODY, tx + kw + px * 6, y + kh / 2, px * 4, line, th_ink(), -1);
+	y += kh + px * 8;
+	if (it->a->rarity > 0) {
+		snprintf(line, sizeof(line), tr("%.1f%% of players have it"), it->a->rarity);
+		ui_font_text(s, TF_BODY, tx, y, px * 4, line, th_dim(), -1);
+	}
+}
+
+/* the set: the game's badge, the set's name, its progress and points */
+static void draw_set_summary(int s, SDL_Rect r, int cap) {
+	unsigned got, of, pts, ptsOf;
+	set_progress(cur_set_id(), &got, &of, &pts, &ptsOf);
+	const rc_client_game_t* g = client ? rc_client_get_game_info(client) : NULL;
+	if (!gameTried && g && g->badge_url) {
+		char path[1200];
+		badge_path(g->badge_url, path, sizeof(path));
+		gameTried = true;
+		if (file_exists(path)) ui_load_image(path, gameTex, &gameW, &gameH, false); /* (pixel art: sharp when large) */
+	}
+	SDL_Rect b = { r.x, r.y, r.h, r.h };
+	if (gameTex[0] || gameTex[1]) ui_image(s, gameTex, gameW, gameH, "stretch", &b);
+	int x = r.x + r.h + cap * 3 / 2, w = r.x + r.w - x;
+	char line[200];
+	const PSet* set = cur_set();
+	if (set && nPSets > 1 && pSet > 0) snprintf(line, sizeof(line), "%s \xC2\xB7 %s", g && g->title ? g->title : "", set->title);
+	else snprintf(line, sizeof(line), "%s", g && g->title ? g->title : "");
+	char fitted[200];
+	fit(fitted, sizeof(fitted), TF_BOLD, cap, line, w);
+	int barH = SDL_max(4, cap / 2);
+	ui_font_text(s, TF_BOLD, x, r.y + cap * 4 / 5, cap, fitted, th_ink(), -1);
+	snprintf(line, sizeof(line), tr("%u of %u unlocked \xC2\xB7 %u of %u points"), got, of, pts, ptsOf);
+	ui_font_text(s, TF_BODY, x, (r.y + cap * 8 / 5 + r.y + r.h - barH) / 2, cap * 3 / 4, line, th_dim(), -1);
+	progress_bar(s, (SDL_Rect) { x, r.y + r.h - barH, w, barH }, (float) got / of);
+}
+
+/* not signed in: what's wrong, and the key to where it's fixed */
+static SDL_Rect signin_key(int s, SDL_Rect a, int* textY) {
+	float px = ui_px(s);
+	int cx = a.x + a.w / 2, y = a.y + a.h * 30 / 100;
+	const char* why = tr("Sign in to RetroAchievements on Settings > Integrations. The game keeps running without achievements.");
+	int w = SDL_min(a.w - px * 20, px * 150);
+	int yy = y + px * 8 + ui_font_wrap_height(TF_BODY, w, px * 4, why);
+	const char* lab = pAsk ? tr("Close game?") : tr("Open Integrations");
+	int kh = px * 14, kw = ui_font_width(TF_BOLD, px * 5, lab) + px * 16;
+	if (textY) *textY = y;
+	return (SDL_Rect) { cx - kw / 2, yy + px * 8, kw, kh };
+}
+
+static bool signed_out(void) {
+	return client && loginState != LOGIN_OK && loginState != LOGIN_BUSY;
+}
+
+static void draw_signed_out(int s, SDL_Rect a) {
+	float px = ui_px(s);
+	int cx = a.x + a.w / 2, y;
+	SDL_Rect k = signin_key(s, a, &y);
+	ui_font_text(s, TF_BOLD, cx, y, px * 6, tr("Not signed in"), th_ink(), 0);
+	int w = SDL_min(a.w - px * 20, px * 150);
+	ui_font_wrap(s, TF_BODY, cx - w / 2, y + px * 8, w, px * 4,
+	             tr("Sign in to RetroAchievements on Settings > Integrations. The game keeps running without achievements."), th_dim());
+	ui_key(s, k, k.h / 2, pAsk ? KEY_WARN : KEY_SEL);
+	ui_font_text(s, TF_BOLD, cx, k.y + k.h / 2, px * 5, pAsk ? tr("Close game?") : tr("Open Integrations"), pAsk ? UI_WARN_INK : WHITE, 0);
+	if (pAsk) {
+		ui_font_wrap(s, TF_BODY, cx - w / 2, k.y + k.h + px * 6, w, px * 7 / 2,
+		             tr("Integrations is in the game list's Settings. Choose it again to close the game and go there."), th_dim());
+	}
+}
+
+void ra_page_draw(int s, SDL_Rect a) {
+	float px = ui_px(s);
+	ui_panel(s, a, px * 4); /* (as the Game page's cards) */
+	SDL_Rect in = { a.x + px * 3, a.y + px * 3, a.w - px * 6, a.h - px * 6 };
+	if (!client || !gameLoaded) {
+		if (signed_out()) {
+			draw_signed_out(s, in);
+		} else {
+			const char* msg = !client ? tr("RetroAchievements is off") : listStatus[0] ? listStatus : tr("Loading the achievements...");
+			ui_font_wrap(s, TF_BODY, in.x + px * 6, in.y + in.h / 3, in.w - px * 12, px * 5, msg, th_dim());
+		}
+		return;
+	}
+	if (!nView && !nPSets) {
+		ui_font_wrap(s, TF_BODY, in.x + px * 6, in.y + in.h / 3, in.w - px * 12, px * 5, tr("This game has no achievements yet"), th_dim());
+		return;
+	}
+	PageGeom g = page_geom(s, in);
+	pGridCols = SDL_max(1, g.cols);
+	if (pEnsure && nView) scroll_to_sel(&g), pEnsure = false;
+	scroll_clamp(&g);
+	draw_chips(s, &g);
+	draw_summary(s, &g);
+	if (!nView) {
+		const char* msg = pFilter == 1 ? tr("Nothing unlocked in this set yet") : tr("Everything in this set is unlocked");
+		ui_font_text(s, TF_BODY, g.list.x + g.list.w / 2, g.list.y + g.list.h / 3, px * 4, msg, th_dim(), 0);
+	} else if (g.cols) {
+		draw_grid(s, &g);
+	} else {
+		draw_rows(s, &g);
+	}
+	if (pCard && view_item(pSel)) {
+		/* (the selected one large over the page: one screen's List, or Grid's A; the header stays) */
+		SDL_Rect c = { a.x + px * 2, a.y + px * 2, a.w - px * 4, a.h - px * 4 };
+		ui_panel(s, c, px * 4);
+		draw_detail(s, c, view_item(pSel), px, 0);
+	}
+}
+
+bool ra_page_draw_other(int o) {
+	if (!client || !gameLoaded || !nPSets) return false;
 	SDL_Rect r = screens[o].rect;
 	float px = ui_px(o);
 	ui_dim(o, 200);
 	SDL_Rect p = { px * 8, px * 8, r.w - px * 16, r.h - px * 16 };
 	ui_panel(o, p, px * 6);
-	b_summary(o, (SDL_Rect) { p.x + px * 10, p.y + px * 10, p.w - px * 20, px * 36 }, px * 7, true);
-	int y = p.y + px * 62;
-	ui_font_text(o, TF_BOLD, p.x + px * 10, y, px * 4, tr("Recently unlocked"), th_accent_text(), -1);
-	y += px * 8;
-	/* the last five unlocked, newest first (whatever the page's filter) */
-	static BItem last[5];
-	static int nLast = -1;
-	if (nLast < 0) {
-		nLast = 0;
-		for (int k = 0; k < 5; ++k) {
-			const rc_client_achievement_t* best = NULL;
-			for (uint32_t b = 0; bList && b < bList->num_buckets; ++b) {
-				if (!own_set(bList->buckets[b].subset_id)) continue;
-				for (uint32_t j = 0; j < bList->buckets[b].num_achievements; ++j) {
-					const rc_client_achievement_t* a = bList->buckets[b].achievements[j];
-					bool used = false;
-					for (int q = 0; q < nLast; ++q) used |= last[q].a == a;
-					if (!a->unlocked || used || a->id >= WARNING_ID) continue;
-					if (!best || a->unlock_time > best->unlock_time) best = a;
-				}
-			}
-			if (!best) break;
-			memset(&last[nLast], 0, sizeof(last[0]));
-			last[nLast].a = best;
-			badge_path(best->badge_url, last[nLast].path, sizeof(last[0].path));
-			++nLast;
-		}
+	int recentH = SDL_min(px * 46, p.h * 42 / 100);
+	SDL_Rect rec = { p.x + px * 10, p.y + p.h - recentH - px * 6, p.w - px * 20, recentH };
+	if (grid_view()) {
+		draw_set_summary(o, (SDL_Rect) { p.x + px * 10, p.y + px * 10, p.w - px * 20, px * 36 }, px * 7);
+	} else if (view_item(pSel)) {
+		draw_detail(o, p, view_item(pSel), px, recentH + px * 6);
 	}
-	int cw = (p.w - px * 20) / 5, bs = SDL_min(cw - px * 8, p.y + p.h - y - px * 26);
-	for (int k = 0; k < nLast; ++k) {
-		BItem* it = &last[k];
-		int cx = p.x + px * 10 + k * cw + cw / 2;
-		b_badge(o, it, (SDL_Rect) { cx - bs / 2, y, bs, bs }, false);
-		char line[200];
-		fit(line, sizeof(line), TF_BOLD, px * 3, it->a->title, cw - px * 4);
-		ui_font_text(o, TF_BOLD, cx, y + bs + px * 6, px * 3, line, th_ink(), 0);
-	}
+	draw_recent(o, rec, px);
+	return true;
 }
 
-/* C: sections as rc_client groups them (recently unlocked, almost there,
- * locked, unlocked), the set's summary on top; the selected row opens in
- * place with all it has */
-static void b_sections(int s, SDL_Rect a) {
-	float px = ui_px(s);
-	SDL_Rect sum = { a.x, a.y, a.w, px * 20 };
-	b_summary(s, (SDL_Rect) { sum.x + px * 2, sum.y + px * 2, sum.w - px * 4, sum.h - px * 4 }, px * 9 / 2, true);
-	if (!client || !gameLoaded) return;
-	static rc_client_achievement_list_t* groups;
-	if (!groups) groups = rc_client_create_achievement_list(client, RC_CLIENT_ACHIEVEMENT_CATEGORY_CORE, RC_CLIENT_ACHIEVEMENT_LIST_GROUPING_PROGRESS);
-	if (!groups) return;
-	const rc_client_achievement_t* selA = nB ? bItems[bSel].a : NULL;
-	/* the rows to show: from the selected one's section, so it's in view */
-	int y = sum.y + sum.h + px * 5, bottom = a.y + a.h;
-	int rowH = px * 14, bs = px * 10, openH = px * 44;
-	bool started = false;
-	char line[300];
-	for (uint32_t b = 0; b < groups->num_buckets && y < bottom; ++b) {
-		const rc_client_achievement_bucket_t* bk = &groups->buckets[b];
-		if (!own_set(bk->subset_id)) continue;
-		bool has = false;
-		for (uint32_t j = 0; j < bk->num_achievements; ++j) has |= bk->achievements[j] == selA;
-		if (!started && !has && b + 1 < groups->num_buckets) {
-			/* (sections before the selected one's: only the ones that fit above it) */
-			if (bk->bucket_type != RC_CLIENT_ACHIEVEMENT_BUCKET_RECENTLY_UNLOCKED) continue;
-		}
-		started = true;
-		int n = 0;
-		for (uint32_t j = 0; j < bk->num_achievements; ++j) n += bk->achievements[j]->id < WARNING_ID;
-		if (!n) continue;
-		const char* label = bk->bucket_type == RC_CLIENT_ACHIEVEMENT_BUCKET_RECENTLY_UNLOCKED ? tr("Recently unlocked")
-		                  : bk->bucket_type == RC_CLIENT_ACHIEVEMENT_BUCKET_ALMOST_THERE        ? tr("Almost there")
-		                  : bk->bucket_type == RC_CLIENT_ACHIEVEMENT_BUCKET_UNLOCKED            ? tr("Unlocked")
-		                  : bk->bucket_type == RC_CLIENT_ACHIEVEMENT_BUCKET_LOCKED              ? tr("Locked")
-		                                                                                         : (bk->label ? bk->label : "");
-		snprintf(line, sizeof(line), "%s  %d", label, n);
-		ui_font_text(s, TF_BOLD, a.x + px * 3, y + px * 4, px * 7 / 2, line, th_accent_text(), -1);
-		y += px * 10;
-		int firstJ = 0;
-		if (has) { /* start a little above the selected one */
-			for (uint32_t j = 0; j < bk->num_achievements; ++j) if (bk->achievements[j] == selA) firstJ = SDL_max(0, (int) j - 1);
-		}
-		for (uint32_t j = (uint32_t) firstJ; j < bk->num_achievements && y < bottom; ++j) {
-			const rc_client_achievement_t* ach = bk->achievements[j];
-			if (ach->id >= WARNING_ID) continue;
-			BItem* it = NULL;
-			for (int i = 0; i < nB; ++i) if (bItems[i].a->id == ach->id) it = &bItems[i];
-			if (!it) continue;
-			bool open = ach == selA;
-			if (open) {
-				SDL_Rect row = { a.x, y, a.w, openH };
-				ui_key(s, row, px * 6, KEY_SEL);
-				SDL_Color w = { 255, 255, 255, 255 }, wd = { 255, 255, 255, 215 };
-				int obs = openH - px * 10;
-				b_badge(s, it, (SDL_Rect) { row.x + px * 5, row.y + px * 5, obs, obs }, false);
-				int tx = row.x + px * 12 + obs, tw = row.x + row.w - px * 6 - tx;
-				fit(line, sizeof(line), TF_BOLD, px * 5, ach->title, tw - px * 30);
-				ui_font_text(s, TF_BOLD, tx, row.y + px * 9, px * 5, line, w, -1);
-				snprintf(line, sizeof(line), ach->points == 1 ? tr("%u point") : tr("%u points"), ach->points);
-				ui_font_text(s, TF_BOLD, row.x + row.w - px * 6, row.y + px * 9, px * 4, line, w, 1);
-				wrap2(s, TF_BODY, tx, row.y + px * 19, px * 7 / 2, ach->description, tw, wd, px * 8);
-				if (ach->unlocked) date_of(ach->unlock_time, line, sizeof(line));
-				else snprintf(line, sizeof(line), "%s", ach->measured_progress[0] ? ach->measured_progress : tr("Locked"));
-				char r2[100] = "";
-				if (ach->rarity > 0) snprintf(r2, sizeof(r2), tr(" \xC2\xB7 %.1f%% of players have it"), ach->rarity);
-				strncat(line, r2, sizeof(line) - strlen(line) - 1);
-				ui_font_text(s, TF_BODY, tx, row.y + openH - px * 7, px * 3, line, wd, -1);
-				y += openH + px;
-				continue;
-			}
-			ui_group_line(s, a.x + px * 4, y, a.w - px * 8);
-			b_badge(s, it, (SDL_Rect) { a.x + px * 4, y + (rowH - bs) / 2, bs, bs }, false);
-			int tx = a.x + px * 8 + bs, tw = a.x + a.w - px * 20 - tx;
-			fit(line, sizeof(line), TF_BOLD, px * 4, ach->title, tw);
-			ui_font_text(s, TF_BOLD, tx, y + rowH / 2, px * 4, line, ach->unlocked ? th_ink() : th_dim(), -1);
-			snprintf(line, sizeof(line), "%u", ach->points);
-			ui_font_text(s, TF_BOLD, a.x + a.w - px * 5, y + rowH / 2, px * 4, line, ach->unlocked ? th_accent_text() : th_dim(), 1);
-			y += rowH;
-		}
-		y += px * 3;
-	}
-}
-
-/* the game screen's page below the header game.c draws */
-void ra_browser_draw(int s, SDL_Rect a) {
-	if (!bItems && !bList) browser_open();
-	float px = ui_px(s);
+/* the page's buttons (game.c's): RA_KEY_* */
+int ra_page_key(int key, bool twoScreens) {
 	if (!client || !gameLoaded) {
-		/* (issue #84's mockups: signed out, or the sign-in refused: say so,
-		 * and a key to where it's fixed, Settings > Integrations (#53, #90)) */
-		ui_panel(s, a, px * 4);
-		bool out = loginState != LOGIN_OK;
-		int cx = a.x + a.w / 2, y = a.y + a.h * 30 / 100;
-		ui_font_text(s, TF_BOLD, cx, y, px * 6, out ? tr("Not signed in") : tr("Loading the achievements..."), th_ink(), 0);
-		if (!out) return;
-		const char* why = tr("Sign in to RetroAchievements on Settings > Integrations. The game keeps running without achievements.");
-		int w = SDL_min(a.w - px * 20, px * 150);
-		int yy = ui_font_wrap(s, TF_BODY, cx - w / 2, y + px * 8, w, px * 4, why, th_dim());
-		const char* lab = tr("Open Integrations");
-		int kh = px * 14, kw = ui_font_width(TF_BOLD, px * 5, lab) + px * 16;
-		SDL_Rect k = { cx - kw / 2, yy + px * 8, kw, kh };
-		ui_key(s, k, kh / 2, KEY_SEL);
-		ui_font_text(s, TF_BOLD, cx, k.y + kh / 2, px * 5, lab, (SDL_Color) { 255, 255, 255, 255 }, 0);
-		return;
+		if (!signed_out()) return key == RA_KEY_B ? RA_PAGE_CLOSE : RA_PAGE_USED;
+		if (key == RA_KEY_A) {
+			if (pAsk) return pAsk = false, RA_PAGE_INTEGRATIONS;
+			pAsk = true;
+			return RA_PAGE_USED;
+		}
+		if (key == RA_KEY_B && pAsk) return pAsk = false, RA_PAGE_USED;
+		pAsk = false;
+		return key == RA_KEY_B ? RA_PAGE_CLOSE : RA_PAGE_USED;
 	}
-	ui_panel(s, a, px * 4); /* (as the Game page's cards) */
-	a = (SDL_Rect) { a.x + px * 3, a.y + px * 3, a.w - px * 6, a.h - px * 6 };
-	switch (ra_browser_look()) {
-	case 1: b_list(s, a); break;
-	case 2: b_grid(s, a); break;
-	default: b_sections(s, a); break;
+	if (pCard) {
+		if (key == RA_KEY_B || key == RA_KEY_A) pCard = false;
+		return RA_PAGE_USED;
 	}
+	bool grid = grid_view();
+	int cols = grid ? pGridCols : 1;
+	switch (key) {
+	case RA_KEY_UP: sel_set(pSel - cols); break;
+	case RA_KEY_DOWN: sel_set(pSel + cols); break;
+	case RA_KEY_LEFT: if (grid) sel_set(pSel - 1); break;
+	case RA_KEY_RIGHT: if (grid) sel_set(pSel + 1); break;
+	case RA_KEY_L1: ra_page_filter((pFilter + 2) % 3); break;
+	case RA_KEY_R1: ra_page_filter((pFilter + 1) % 3); break;
+	case RA_KEY_L2:
+	case RA_KEY_R2:
+		if (nPSets > 1) {
+			pSet = (pSet + (key == RA_KEY_R2 ? 1 : nPSets - 1)) % nPSets;
+			view_build();
+		}
+		break;
+	case RA_KEY_Y:
+		pSort = (pSort + 1) % 3;
+		view_build();
+		break;
+	case RA_KEY_A:
+		if (nView && (grid || !twoScreens)) pCard = true, fprintf(stderr, "ra: page: %u as a card\n", view_item(pSel)->a->id);
+		break;
+	case RA_KEY_B: return RA_PAGE_CLOSE;
+	}
+	return RA_PAGE_USED;
 }
 
-/* the second screen while it's open: false leaves it to the menu (Paused) */
-bool ra_browser_draw_other(int o) {
-	if (!client || !gameLoaded || !nB) return false;
-	switch (ra_browser_look()) {
-	case 1: b_detail(o); return true;
-	case 2: b_set_page(o); return true;
-	default: return false;
+/* a finger on the page: kind 1 down, 3 moved, 2 up (game.c's Pointer) */
+int ra_page_touch(int s, SDL_Rect a, int kind, int x, int y, bool twoScreens) {
+	float px = ui_px(s);
+	SDL_Rect in = { a.x + px * 3, a.y + px * 3, a.w - px * 6, a.h - px * 6 };
+	SDL_Point q = { x, y };
+	if (!client || !gameLoaded) {
+		if (kind != 2 || !signed_out()) return RA_PAGE_USED;
+		SDL_Rect k = signin_key(s, in, NULL);
+		if (SDL_PointInRect(&q, &k)) return ra_page_key(RA_KEY_A, twoScreens);
+		pAsk = false;
+		return RA_PAGE_USED;
 	}
-}
-
-void ra_browser_close(void) {
-	browser_close();
+	if (pCard) {
+		if (kind == 2) pCard = false;
+		return RA_PAGE_USED;
+	}
+	PageGeom g = page_geom(s, in);
+	if (kind == 1) {
+		pDown = true, pDrag = false;
+		pDownX = x, pDownY = pDragY = y, pDragScroll = pScroll;
+		return RA_PAGE_USED;
+	}
+	if (kind == 3 && pDown) {
+		if (abs(y - pDownY) > px * 3) pDrag = true;
+		if (pDrag) pScroll = pDragScroll - (y - pDragY), scroll_clamp(&g);
+		return RA_PAGE_USED;
+	}
+	if (kind != 2 || !pDown) return RA_PAGE_USED;
+	pDown = false;
+	if (pDrag) return RA_PAGE_USED;
+	for (int i = 0; i < nPSets && nPSets > 1; ++i) {
+		SDL_Rect c = chip_rect(&g, i);
+		if (SDL_PointInRect(&q, &c) && i != pSet) {
+			pSet = i;
+			view_build();
+			return RA_PAGE_USED;
+		}
+	}
+	SDL_Rect sk = g.sort;
+	sk.x -= px * 40, sk.w += px * 40; /* (the words beside it too) */
+	if (SDL_PointInRect(&q, &sk)) return ra_page_key(RA_KEY_Y, twoScreens);
+	if (!SDL_PointInRect(&q, &g.list)) {
+		if (g.cols && SDL_PointInRect(&q, &g.detail) && nView) pCard = true;
+		return RA_PAGE_USED;
+	}
+	for (int i = 0; i < nView; ++i) {
+		SDL_Rect r = item_rect(&g, i);
+		if (!SDL_PointInRect(&q, &r)) continue;
+		/* a tap selects; a tap on the selected one opens it (Grid, or List with one screen) */
+		if (i == pSel && (g.cols || !twoScreens)) pCard = true;
+		else sel_set(i);
+		break;
+	}
+	return RA_PAGE_USED;
 }
 
 #endif

@@ -86,6 +86,7 @@ MARKS = {
     "settings-appearance-menus": "Pause menu",
     "settings-appearance-art": "Top screen art",
     "settings-appearance-logos": "RetroDS logo size",
+    "settings-appearance-achievements": "Banner position",
     "settings-screens": "Game screen",
     "settings-controls": "Left stick as D-pad",
     "settings-speed": "Show FPS",
@@ -116,6 +117,18 @@ MARKS = {
     "gallery-slot": "Save to Slot 0",
     "gallery-buttons": "Screenshot",
     "ra-list": "A real one",
+    "ra-page-list": "Overwhelmed Ridley",
+    "ra-page-subset": "Bonus 0 of 65",
+    "ra-page-sorted": "Sort: Most points",
+    "ra-page-grid": "Overwhelmed Ridley",
+    "ra-page-grid-card": "17.5% of players have it",
+    "ra-page-signed-out": "Not signed in",
+    "ra-page-signed-out-ask": "Close game?",
+    "ra-notice-card": "Achievement unlocked",
+    "ra-notice-card-subset": "Set completed",
+    "ra-notice-pill": "Bomb Torizo",
+    "ra-notice-corner": "Achievement unlocked",
+    "ra-notice-corner-note": "Sign-in failed",
 }
 
 # What the check found and is known: tests/theme-known.json, each finding (its
@@ -186,6 +199,7 @@ RUNS = [
             ("settings-appearance-menus", "Settings > Look and Feel, Menus chosen, its rows selected"),
             ("settings-appearance-art", "Settings > Look and Feel, Library Art chosen (SteamGridDB off: every row greyed, and why)"),
             ("settings-appearance-logos", "Settings > Look and Feel, Library Logos chosen (every row greyed, and why)"),
+            ("settings-appearance-achievements", "Settings > Look and Feel, Achievements chosen (Banner style, Banner position, Achievements page; #84)"),
             ("settings-screens", "Settings > Dual Screens"),
             ("settings-controls", "Settings > Controls"),
             ("settings-speed", "Settings > Speed and Sound"),
@@ -201,7 +215,8 @@ RUNS = [
                   ["+16 SHOT:settings"] + press("A") + ["+16 SHOT:settings-in-game"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-appearance"] + press("DOWN") + press("RIGHT") +
                   ["+10 SHOT:settings-appearance-menus"] + press("R") + ["+10 SHOT:settings-appearance-art"] +
-                  press("R") + ["+10 SHOT:settings-appearance-logos"] + press("B") +
+                  press("R") + ["+10 SHOT:settings-appearance-logos"] +
+                  press("R") + ["+10 SHOT:settings-appearance-achievements"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-screens"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-controls"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-speed"] + press("B") +
@@ -257,6 +272,59 @@ RUNS = [
         "script": ["200 HOME", "+4 -", "+20 SHOT:gallery-game"] + press("DOWN") + press("DOWN") +
                   ["+10 SHOT:gallery-slot"] + press("DOWN") + ["+10 SHOT:gallery-buttons"] +
                   press("RIGHT") + press("A") + ["+30 SHOT:ra-list"],
+    },
+    # RetroAchievements' notices and achievements page (#84): offline, Super
+    # Metroid's set (its base set and the Bonus subset) and badges
+    {
+        "name": "ra-page", "game": "smw", "state": "harness-file1-overworld", "ra_offline": True,
+        "pages": [
+            ("ra-page-list", "the achievements page, List: the first selected, the second screen its detail and the set's latest unlocks"),
+            ("ra-page-subset", "List: the Bonus subset chosen (R2), the third selected"),
+            ("ra-page-sorted", "List: Locked (R1 twice), sorted by points (Y)"),
+        ],
+        "script": ["200 HOME", "+4 -", "+16 -"] + press("DOWN") + press("DOWN") + press("DOWN") + press("A") + ["+30 SHOT:ra-page-list"] + press("R2") + press("DOWN") + press("DOWN") +
+                  ["+10 SHOT:ra-page-subset"] + press("L2") + press("R") + press("R") + press("Y") + press("Y") + ["+10 SHOT:ra-page-sorted"],
+    },
+    {
+        "name": "ra-grid", "game": "smw", "state": "harness-file1-overworld", "ra_offline": True,
+        "settings": {"ra_page": "grid"},
+        "pages": [
+            ("ra-page-grid", "the achievements page, Grid: the first selected, its detail bar; the second screen the set"),
+            ("ra-page-grid-card", "Grid: the selected one as a card (A)"),
+        ],
+        "script": ["200 HOME", "+4 -", "+16 -"] + press("DOWN") + press("DOWN") + press("DOWN") + press("A") + ["+30 SHOT:ra-page-grid"] + press("A") + ["+10 SHOT:ra-page-grid-card"],
+    },
+    {
+        "name": "ra-signed-out", "game": "smw", "state": "harness-file1-overworld", "ra_offline": "signed_out",
+        "pages": [
+            ("ra-page-signed-out", "the achievements page signed out: Open Integrations"),
+            ("ra-page-signed-out-ask", "signed out: Open Integrations asking first (Close game?, in amber)"),
+        ],
+        "script": ["200 HOME", "+4 -", "+16 -"] + press("DOWN") + press("DOWN") + press("DOWN") + press("A") + ["+30 SHOT:ra-page-signed-out"] + press("A") + ["+10 SHOT:ra-page-signed-out-ask"],
+    },
+    {
+        "name": "ra-notice-card", "game": "smw", "state": "harness-file1-overworld", "ra_offline": True,
+        "env": {"RETRODS_RA_NOTE_SET": "6583"},   # (the Bonus subset)
+        "pages": [
+            ("ra-notice-card", "a notice, Card (the default) at the top center: an unlock"),
+            ("ra-notice-card-subset", "Card: a subset completed (Bonus)"),
+        ],
+        "script": ["300 RA_NOTE:unlock", "+20 SHOT:ra-notice-card", "+10 RA_NOTE:done", "+20 SHOT:ra-notice-card-subset"],
+    },
+    {
+        "name": "ra-notice-pill", "game": "smw", "state": "harness-file1-overworld", "ra_offline": True,
+        "settings": {"ra_banner_style": "pill", "ra_banner_position": "bottom_left"},
+        "pages": [("ra-notice-pill", "a notice, Pill, at the bottom left: an unlock")],
+        "script": ["300 RA_NOTE:unlock", "+20 SHOT:ra-notice-pill"],
+    },
+    {
+        "name": "ra-notice-corner", "game": "smw", "state": "harness-file1-overworld", "ra_offline": True,
+        "settings": {"ra_banner_style": "corner", "ra_banner_position": "top_right"},
+        "pages": [
+            ("ra-notice-corner", "a notice, Corner card, at the top right: an unlock, the set's progress"),
+            ("ra-notice-corner-note", "Corner card: a status note (the sign-in)"),
+        ],
+        "script": ["300 RA_NOTE:unlock", "+20 SHOT:ra-notice-corner", "+10 RA_NOTE:note", "+20 SHOT:ra-notice-corner-note"],
     },
 ]
 
@@ -630,8 +698,13 @@ def run_page(run, page, combos, out, work, logos=None):
         settings.update(more)
     try:
         script = "\n".join("%d %s" % tw for tw in page_script(run, page, combos))
+        env = {"RETRODS_THEME_AUDIT": "1"}
+        if run.get("ra_offline"):
+            # (RetroAchievements offline: Super Metroid's set and badges, games.ra_offline_env; #84)
+            env.update(games.ra_offline_env(signed_out=run["ra_offline"] == "signed_out"))
+        env.update(run.get("env", {}))
         r = look.run(run["game"], run["state"], script, out=os.path.join(out, "pages", page), settings=settings,
-                     paced=run.get("paced", False), env_extra={"RETRODS_THEME_AUDIT": "1"}, extra_roms=extra, timeout=300,
+                     paced=run.get("paced", False), env_extra=env, extra_roms=extra, timeout=300,
                      logos=logos)
     finally:
         if srv:

@@ -2605,7 +2605,7 @@ static const char* const esdeSteps[] = {
 	N_("2. For one game: edit the game's metadata, then Alternative emulator."),
 };
 static const PaneGroup integrations[] = {
-	{ "RetroAchievements", { "@ra" } },
+	{ "RetroAchievements", { "@ra", "@ra_look" } }, /* (its look is Look and Feel's: a row that goes there, #84) */
 	{ "SteamGridDB", { "steamgriddb", "@sgdb_key" } },
 	{ "Cocoon FE", { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
 	{ "ES-DE", { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
@@ -2613,12 +2613,13 @@ static const PaneGroup integrations[] = {
 /* Look and Feel (App Appearance until #90; #93, the owner's grouping, Dec
  * 11, 2026): its rows in groups. SteamGridDB's art's look is here, its switch
  * and key on Integrations (#90); the game start animation (#95) is in Menus,
- * and RetroAchievements' look (#84) goes in a group of its own. */
+ * and RetroAchievements' look in a group of its own (#84). */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
 	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, true },
 	{ N_("Library Art"), { "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
+	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_page" } },
 };
 #define NGROUPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
@@ -2918,8 +2919,12 @@ static void esde_action(void) {
 	snprintf(integMsg, sizeof(integMsg), "%s", esdeMsgBuf);
 }
 
+/* a row that opens another two-pane page at one of its rows: done at the
+ * next frame's input (pane_input), not in the middle of this one's */
+static const char* paneJump;
 static void page_action(Config* cfg, const char* id) {
-	if (!strcmp(id, "@map")) mapper_run(cfg);
+	if (!strcmp(id, "@ra_look")) paneJump = "ra_banner_style";
+	else if (!strcmp(id, "@map")) mapper_run(cfg);
 	else if (!strcmp(id, "@hotkeys")) hotkeys_run(cfg, preview_again);
 	else if (!strcmp(id, "@sgdb_key")) sgdb_key_action();
 	else if (!strcmp(id, "@ra")) ra_action();
@@ -2933,6 +2938,7 @@ static const char* action_label(const char* id) {
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
 	if (!strcmp(id, "@cocoon")) return N_("Export player files");
 	if (!strcmp(id, "@esde")) return N_("RetroDS in ES-DE");
+	if (!strcmp(id, "@ra_look")) return N_("Banner style");
 	if (!strcmp(id, "@ra")) {
 		char user[128];
 		int ra = ra_row_state(user, sizeof(user));
@@ -2943,6 +2949,7 @@ static const char* action_label(const char* id) {
 /* its value, if it shows one */
 static const char* action_value(const char* id) {
 	if (!strcmp(id, "@esde")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
+	if (!strcmp(id, "@ra_look")) return N_("Look and Feel");
 	if (!strcmp(id, "@ra")) {
 		/* (signed in: the user name, as the account's own words, not translated) */
 		static char user[128];
@@ -3202,6 +3209,7 @@ static const char* row_note(const Setting* st, const char* id) {
 	if (st) return st->note;
 	if (!strcmp(id, "@map")) return N_("Sets which of this device's buttons does what.");
 	if (!strcmp(id, "@hotkeys")) return N_("Sets the shortcuts: the hotkey button held with another.");
+	if (!strcmp(id, "@ra_look")) return N_("The notices' style and position, and the achievements page, are in Look and Feel's Achievements.");
 	return NULL;
 }
 /* SteamGridDB's key row's notes: how to get one, and what went wrong, if anything */
@@ -3314,6 +3322,20 @@ static void pane_use(Config* cfg, const Setting* st, const char* id, int dir) {
 
 /* one frame of input for a two-pane page; false when Settings should close */
 static bool pane_input(Config* cfg, int ls) {
+	if (paneJump) {
+		/* (a row that goes to another page's row: Integrations' Banner style to Look and Feel, #84) */
+		for (int p = 0; p < SP_SYSTEM; ++p) {
+			int ng = 0;
+			const PaneGroup* gs = page_groups(p, &ng);
+			for (int i = 0; i < ng; ++i)
+				for (int k = 0; k < PANE_KEYS && gs[i].keys[k]; ++k)
+					if (!strcmp(gs[i].keys[k], paneJump)) setPage = p;
+		}
+		pane_open_at(setPage, paneJump);
+		fprintf(stderr, "settings: to %s's row %s\n", setPages[setPage].name, paneJump);
+		paneJump = NULL;
+		return true;
+	}
 	if (typing) return true; /* (a key or an account being typed: the keyboard's, until Enter or Esc) */
 	int ng;
 	const PaneGroup* gs = page_groups(setPage, &ng);
@@ -4426,6 +4448,11 @@ static bool open_art_picker(const Config* cfg, int sel) {
 	return true;
 }
 
+static bool openIntegrations;
+void library_open_integrations(void) {
+	openIntegrations = true;
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	storage_check(cfg);
 	sgdb_init(cfg);
@@ -4479,6 +4506,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	int settingsSel = 0;
 	settingsMsg[0] = 0;
 	updatesOpen = false;
+	if (openIntegrations) {
+		/* (a game closed to sign in to RetroAchievements: Integrations at its row, #84) */
+		openIntegrations = false;
+		fprintf(stderr, "library: Settings > Integrations, RetroAchievements (a game closed to sign in)\n");
+		settingsOpen = true;
+		setPage = SP_INTEGRATIONS, setSel = 0;
+		pane_open_at(SP_INTEGRATIONS, "@ra");
+	}
 	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
 	ui_on_foreground(update_auto_check); /* and when RetroDS comes back to the front (a game sets its own) */
 #ifdef RETRODS_UPDATES

@@ -76,6 +76,26 @@ def state(tag, name):
     return None
 
 
+# RetroAchievements offline for the tests (#84): Super Metroid's real set
+# (its base set and the Bonus subset) and its badges, served by the app itself
+# (ra.c's RETRODS_RA_OFFLINE: nothing is sent anywhere), with these unlocked
+RA_UNLOCKED = "1824,1823,654,1827,1825,1852,647,344,343,1822,4620"
+
+
+def ra_offline_env(unlocked=RA_UNLOCKED, signed_out=False, hold=True):
+    """the environment for the app's offline RetroAchievements, or {} without the test data"""
+    d = os.path.join(data_dir(), "retroachievements")
+    st, badges = os.path.join(d, "sm-2026-12-03.json"), os.path.join(d, "badges")
+    if not os.path.exists(st):
+        return {}
+    env = {"RETRODS_RA_OFFLINE": st, "RETRODS_RA_BADGES": badges, "RETRODS_RA_UNLOCKED": unlocked}
+    if hold:
+        env["RETRODS_RA_HOLD"] = "1"
+    if signed_out:
+        env["RETRODS_RA_SIGNED_OUT"] = "1"
+    return env
+
+
 def bios_dir():
     """the folder holding the PlayStation's scph5501.bin (the owner's, beside the repo)"""
     for d in rom_dirs():

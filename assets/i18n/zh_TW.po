@@ -3343,3 +3343,147 @@ msgstr "使用你的 retroachievements.org 帳戶在休閒模式下取得成就�
 
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
 msgstr "使用你的 retroachievements.org 帳戶在休閒模式下取得成就。RetroDS 會在這台電腦上保存僅你可讀的登入權杖。"
+
+msgid "%.1f%% of players have it"
+msgstr "%.1f%% 的玩家擁有"
+
+msgid "%d point"
+msgstr "%d 分"
+
+msgid "%d points"
+msgstr "%d 分"
+
+msgid "%s %d of %d"
+msgstr "%s %d/%d"
+
+msgid "%u of %u"
+msgstr "%u/%u"
+
+msgid "%u of %u unlocked · %u of %u points"
+msgstr "已解鎖 %u/%u · %u/%u 分"
+
+msgid "%u of %u · %u of %u points"
+msgstr "%u/%u · %u/%u 分"
+
+msgid "%u point"
+msgstr "%u 分"
+
+msgid "%u points"
+msgstr "%u 分"
+
+msgid "Achievement unlocked"
+msgstr "成就已解鎖"
+
+msgid "Achievement unlocked · %s"
+msgstr "成就已解鎖 · %s"
+
+msgid "Achievements on, casual mode"
+msgstr "成就已開啟，休閒模式"
+
+msgid "Achievements page"
+msgstr "成就頁面"
+
+msgid "All %d"
+msgstr "全部 %d"
+
+msgid "Banner position"
+msgstr "通知位置"
+
+msgid "Banner style"
+msgstr "通知樣式"
+
+msgid "Card"
+msgstr "卡片"
+
+msgid "Completed"
+msgstr "已完成"
+
+msgid "Corner card"
+msgstr "角落卡片"
+
+msgid "Every achievement in %s"
+msgstr "%s 的全部成就"
+
+msgid "Every achievement in the set"
+msgstr "該組的全部成就"
+
+msgid "Everything in this set is unlocked"
+msgstr "該組已全部解鎖"
+
+msgid "Game completed"
+msgstr "遊戲已完成"
+
+msgid "Grid"
+msgstr "格狀"
+
+msgid "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress."
+msgstr "RetroAchievements 通知的樣式。卡片：徽章、標題和說明。膠囊：一行。角落卡片：更大，顯示該組的進度。"
+
+msgid "Integrations is in the game list's Settings. Choose it again to close the game and go there."
+msgstr "整合在遊戲清單的設定中。再選一次即可退出遊戲並前往。"
+
+msgid "List"
+msgstr "清單"
+
+msgid "Locked"
+msgstr "未解鎖"
+
+msgid "Locked %d"
+msgstr "未解鎖 %d"
+
+msgid "Most points"
+msgstr "分數最多"
+
+msgid "None yet in this set"
+msgstr "該組還沒有"
+
+msgid "Not signed in"
+msgstr "未登入"
+
+msgid "Nothing unlocked in this set yet"
+msgstr "該組還沒有解鎖任何成就"
+
+msgid "Open Integrations"
+msgstr "開啟整合"
+
+msgid "Pill"
+msgstr "膠囊"
+
+msgid "Progress %s"
+msgstr "進度 %s"
+
+msgid "Recently unlocked"
+msgstr "最近解鎖"
+
+msgid "RetroAchievements · casual"
+msgstr "RetroAchievements · 休閒"
+
+msgid "Set completed"
+msgstr "該組已完成"
+
+msgid "Set order"
+msgstr "組內順序"
+
+msgid "Sign in again in Settings > Integrations"
+msgstr "請在設定 > 整合中重新登入"
+
+msgid "Sign in to RetroAchievements on Settings > Integrations. The game keeps running without achievements."
+msgstr "請在設定 > 整合中登入 RetroAchievements。遊戲會在沒有成就的情況下繼續。"
+
+msgid "Sort: %s"
+msgstr "排序：%s"
+
+msgid "The notices' style and position, and the achievements page, are in Look and Feel's Achievements."
+msgstr "通知的樣式和位置以及成就頁面位於外觀與手感 > 成就。"
+
+msgid "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges."
+msgstr "暫停選單的成就。清單：逐行顯示，選取的在第二螢幕放大顯示。格狀：徽章。"
+
+msgid "Unlocked %d"
+msgstr "已解鎖 %d"
+
+msgid "Unlocked %s"
+msgstr "解鎖於 %s"
+
+msgid "Where RetroAchievements' notices show on the second screen."
+msgstr "RetroAchievements 通知在第二螢幕上顯示的位置。"

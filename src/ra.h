@@ -41,7 +41,7 @@ void ra_reset(void);
 /* Save states: the achievement progress goes in <state>.ra beside them. */
 void ra_state_saved(const char* statePath);
 void ra_state_loaded(const char* statePath);
-/* Popups, at the top of the given screen. */
+/* The notices, on the given screen, in Look and Feel's Banner style and at its Banner position (#84). */
 void ra_draw(int screen);
 /* a play frame the tests didn't draw (RETRODS_DRAW_SHOTS_ONLY): the
  * notice's time goes on as if it had been */
@@ -50,23 +50,24 @@ void ra_undrawn_frame(void);
  * "done" or "note" with the loaded set's data (RETRODS_RA_OFFLINE), "" a
  * plain one */
 void ra_test_note(const char* kind);
-/* Signed in (or trying): the pause menu offers the achievement list. */
+/* Signed in (or trying): the pause menu offers the achievements page. */
 bool ra_enabled(void);
-/* The achievement list, drawn in a screen-local area; scrolls in pixels. */
-void ra_list_open(void);
-void ra_list_close(void);
-void ra_list_draw(int screen, SDL_Rect area);
-void ra_list_scroll(int screen, int dy);
-int ra_list_step(int screen); /* one achievement's height */
-int ra_list_scroll_pos(void);
-void ra_list_set_scroll(int screen, int y);
-/* Issue #84's mockups of the achievements page (RETRODS_ACH_LOOK): which
- * (0: none), the header's tabs, the page below it, the second screen */
-int ra_browser_look(void);
-int ra_browser_tabs(char labels[3][48]);
-void ra_browser_draw(int screen, SDL_Rect area);
-bool ra_browser_draw_other(int screen);
-void ra_browser_close(void);
+/* The pause menu's achievements page (#84, docs/MENUS.md): opened, closed;
+ * the header's tabs (All, Unlocked, Locked with their counts; the one lit,
+ * or -1: no list to filter, signed out or loading); a tab chosen; the page
+ * drawn in the game screen's area under the header; the second screen
+ * (false: nothing of the page's, the menu's Paused); the buttons and the
+ * fingers, each answering RA_PAGE_*. */
+enum { RA_KEY_UP, RA_KEY_DOWN, RA_KEY_LEFT, RA_KEY_RIGHT, RA_KEY_L1, RA_KEY_R1, RA_KEY_L2, RA_KEY_R2, RA_KEY_Y, RA_KEY_A, RA_KEY_B };
+enum { RA_PAGE_USED, RA_PAGE_CLOSE /* back to the Game page */, RA_PAGE_INTEGRATIONS /* close the game for Settings > Integrations */ };
+void ra_page_open(void);
+void ra_page_close(void);
+int ra_page_tabs(char labels[3][48]);
+void ra_page_filter(int filter);
+void ra_page_draw(int screen, SDL_Rect area);
+bool ra_page_draw_other(int screen);
+int ra_page_key(int key, bool twoScreens);
+int ra_page_touch(int screen, SDL_Rect area, int kind, int x, int y, bool twoScreens);
 /* The Settings screen's sign-in (Android): the account's state, its user
  * name and the last error; signing in with a password (in the background:
  * watch ra_account, and call ra_idle meanwhile); signing out (forgets the
@@ -89,18 +90,19 @@ static inline void ra_draw(int screen) { (void) screen; }
 static inline void ra_undrawn_frame(void) {}
 static inline void ra_test_note(const char* kind) { (void) kind; }
 static inline bool ra_enabled(void) { return false; }
-static inline void ra_list_open(void) {}
-static inline void ra_list_close(void) {}
-static inline void ra_list_draw(int screen, SDL_Rect area) { (void) screen, (void) area; }
-static inline void ra_list_scroll(int screen, int dy) { (void) screen, (void) dy; }
-static inline int ra_list_step(int screen) { (void) screen; return 1; }
-static inline int ra_list_scroll_pos(void) { return 0; }
-static inline void ra_list_set_scroll(int screen, int y) { (void) screen, (void) y; }
-static inline int ra_browser_look(void) { return 0; }
-static inline int ra_browser_tabs(char labels[3][48]) { (void) labels; return 0; }
-static inline void ra_browser_draw(int screen, SDL_Rect area) { (void) screen, (void) area; }
-static inline bool ra_browser_draw_other(int screen) { (void) screen; return false; }
-static inline void ra_browser_close(void) {}
+enum { RA_KEY_UP, RA_KEY_DOWN, RA_KEY_LEFT, RA_KEY_RIGHT, RA_KEY_L1, RA_KEY_R1, RA_KEY_L2, RA_KEY_R2, RA_KEY_Y, RA_KEY_A, RA_KEY_B };
+enum { RA_PAGE_USED, RA_PAGE_CLOSE, RA_PAGE_INTEGRATIONS };
+static inline void ra_page_open(void) {}
+static inline void ra_page_close(void) {}
+static inline int ra_page_tabs(char labels[3][48]) { (void) labels; return -1; }
+static inline void ra_page_filter(int filter) { (void) filter; }
+static inline void ra_page_draw(int screen, SDL_Rect area) { (void) screen, (void) area; }
+static inline bool ra_page_draw_other(int screen) { (void) screen; return false; }
+static inline int ra_page_key(int key, bool twoScreens) { (void) key, (void) twoScreens; return RA_PAGE_CLOSE; }
+static inline int ra_page_touch(int screen, SDL_Rect area, int kind, int x, int y, bool twoScreens) {
+	(void) screen, (void) area, (void) kind, (void) x, (void) y, (void) twoScreens;
+	return RA_PAGE_USED;
+}
 static inline int ra_account(char* user, size_t userSize, char* msg, size_t msgSize) {
 	if (userSize) user[0] = 0;
 	if (msgSize) msg[0] = 0;

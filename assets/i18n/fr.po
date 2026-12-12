@@ -3347,3 +3347,147 @@ msgstr "Débloquez des succès en mode casual avec votre compte retroachievement
 
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
 msgstr "Débloquez des succès en mode casual avec votre compte retroachievements.org. RetroDS garde un jeton de connexion sur cet ordinateur, lisible par vous seul."
+
+msgid "%.1f%% of players have it"
+msgstr "%.1f%% des joueurs l'ont"
+
+msgid "%d point"
+msgstr "%d point"
+
+msgid "%d points"
+msgstr "%d points"
+
+msgid "%s %d of %d"
+msgstr "%s %d sur %d"
+
+msgid "%u of %u"
+msgstr "%u sur %u"
+
+msgid "%u of %u unlocked · %u of %u points"
+msgstr "%u sur %u débloqués · %u sur %u points"
+
+msgid "%u of %u · %u of %u points"
+msgstr "%u sur %u · %u sur %u points"
+
+msgid "%u point"
+msgstr "%u point"
+
+msgid "%u points"
+msgstr "%u points"
+
+msgid "Achievement unlocked"
+msgstr "Succès débloqué"
+
+msgid "Achievement unlocked · %s"
+msgstr "Succès débloqué · %s"
+
+msgid "Achievements on, casual mode"
+msgstr "Succès activés, mode casual"
+
+msgid "Achievements page"
+msgstr "Page des succès"
+
+msgid "All %d"
+msgstr "Tous %d"
+
+msgid "Banner position"
+msgstr "Position des bannières"
+
+msgid "Banner style"
+msgstr "Style des bannières"
+
+msgid "Card"
+msgstr "Carte"
+
+msgid "Completed"
+msgstr "Terminé"
+
+msgid "Corner card"
+msgstr "Carte d'angle"
+
+msgid "Every achievement in %s"
+msgstr "Tous les succès de %s"
+
+msgid "Every achievement in the set"
+msgstr "Tous les succès de la série"
+
+msgid "Everything in this set is unlocked"
+msgstr "Tout est débloqué dans cette série"
+
+msgid "Game completed"
+msgstr "Jeu terminé"
+
+msgid "Grid"
+msgstr "Grille"
+
+msgid "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress."
+msgstr "L'aspect des notifications de RetroAchievements. Carte : le badge, le titre et la description. Pilule : une ligne. Carte d'angle : plus grande, avec la progression de la série."
+
+msgid "Integrations is in the game list's Settings. Choose it again to close the game and go there."
+msgstr "Intégrations se trouve dans les paramètres de la liste des jeux. Choisissez-le à nouveau pour fermer le jeu et y aller."
+
+msgid "List"
+msgstr "Liste"
+
+msgid "Locked"
+msgstr "Verrouillé"
+
+msgid "Locked %d"
+msgstr "Verrouillés %d"
+
+msgid "Most points"
+msgstr "Le plus de points"
+
+msgid "None yet in this set"
+msgstr "Aucun pour l'instant dans cette série"
+
+msgid "Not signed in"
+msgstr "Non connecté"
+
+msgid "Nothing unlocked in this set yet"
+msgstr "Rien de débloqué dans cette série pour l'instant"
+
+msgid "Open Integrations"
+msgstr "Ouvrir Intégrations"
+
+msgid "Pill"
+msgstr "Pilule"
+
+msgid "Progress %s"
+msgstr "Progression %s"
+
+msgid "Recently unlocked"
+msgstr "Débloqués récemment"
+
+msgid "RetroAchievements · casual"
+msgstr "RetroAchievements · casual"
+
+msgid "Set completed"
+msgstr "Série terminée"
+
+msgid "Set order"
+msgstr "Ordre de la série"
+
+msgid "Sign in again in Settings > Integrations"
+msgstr "Reconnectez-vous dans Paramètres > Intégrations"
+
+msgid "Sign in to RetroAchievements on Settings > Integrations. The game keeps running without achievements."
+msgstr "Connectez-vous à RetroAchievements dans Paramètres > Intégrations. Le jeu continue sans succès."
+
+msgid "Sort: %s"
+msgstr "Tri : %s"
+
+msgid "The notices' style and position, and the achievements page, are in Look and Feel's Achievements."
+msgstr "Le style et la position des notifications, et la page des succès, sont dans Apparence et ressenti > Succès."
+
+msgid "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges."
+msgstr "Les succès du menu pause. Liste : des lignes, celui choisi en grand sur le second écran. Grille : les badges."
+
+msgid "Unlocked %d"
+msgstr "Débloqués %d"
+
+msgid "Unlocked %s"
+msgstr "Débloqué le %s"
+
+msgid "Where RetroAchievements' notices show on the second screen."
+msgstr "Où les notifications de RetroAchievements apparaissent sur le second écran."

@@ -277,6 +277,7 @@ int main(int argc, char** argv) {
 		while ((x = game_run(&cfg, cfg.rom, false)) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", cfg.rom);
 		/* (a game a frontend sent that didn't open: the game list, saying why) */
 		if (x == GAME_NOT_OPENED && !uiQuit) toList = true, cfg.rom[0] = 0;
+		if (x == GAME_TO_INTEGRATIONS && !uiQuit) toList = true, cfg.rom[0] = 0, library_open_integrations();
 	}
 	if (toList) {
 		char rom[1024];
@@ -285,6 +286,7 @@ int main(int argc, char** argv) {
 			enum GameExit x;
 			while ((x = game_run(&cfg, rom, true)) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", rom);
 			if (x == GAME_QUIT_APP) break;
+			if (x == GAME_TO_INTEGRATIONS) library_open_integrations();
 		}
 	}
 	logo_shutdown();

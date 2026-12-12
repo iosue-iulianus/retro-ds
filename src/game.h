@@ -11,6 +11,7 @@ enum GameExit {
 	GAME_TO_LIBRARY,
 	GAME_RELOAD, /* start the same ROM again (a patch switched on or off, GEN-9) */
 	GAME_NOT_OPENED, /* a game given at start (a frontend's) didn't open: the game list, with why (#53) */
+	GAME_TO_INTEGRATIONS, /* closed to sign in: the game list at Settings > Integrations (#84) */
 };
 
 /* Plays one game until the player exits. fromLibrary adds a "Game list" menu item. */

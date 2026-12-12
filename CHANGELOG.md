@@ -6,6 +6,26 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **RetroAchievements in RetroDS's own look** (#84): the notices and the
+  pause menu's Achievements follow your Light/dark mode and Color, with no
+  colours of their own.
+  - **Notices** three ways, Settings > Look and Feel > Achievements:
+    **Banner style** Card (the default), Pill (one line) or Corner card
+    (larger, with the set's progress), and **Banner position**, top or
+    bottom, left, center (the default, top center) or right.
+  - **The achievements page** as a **List** (the default; with two screens
+    the selected one large on the second, with the set's latest unlocks)
+    or a **Grid** of badges (**Achievements page**, same group). All,
+    Unlocked and Locked (L1 / R1), sorted by the set's order, recently
+    unlocked or points (Y), a detail for each; your place is kept until
+    the game closes.
+  - **Subsets** (Super Metroid's Bonus set beside its own): a chip per set
+    (L2 / R2); an unlock from a subset says which, and completing one has
+    its own notice.
+  - Not signed in, the page says so, with **Open Integrations**: it closes
+    the game (asking first) and opens Settings > Integrations at
+    RetroAchievements' sign-in. Integrations' RetroAchievements has a row,
+    Banner style: Look and Feel, that goes to the new settings.
 - **Starting a game** (#95): RetroDS's logo's slanted underline drops
   out of the logo, becomes a tall band across both screens and wipes to
   the game, in your Color, two ways picked at random. It takes as long as

@@ -1,9 +1,384 @@
 {
  "game": "smw",
  "cases": [
-  {"id": "ra-hash", "rules": [], "check": "rahash", "needs": ["smw", "sm", "alttp", "sotn"], "expect": "Each game's RetroAchievements hash as worked out independently (the ROM's MD5; the disc's boot program's)."},
-  {"id": "ra-map", "rules": [], "check": "ramap", "needs": ["smw", "sotn"], "expect": "Memory as achievements address it against the game's own (SMW's work RAM and save RAM; SotN's RAM and scratchpad)."},
-  {"id": "ra-unlock", "rules": [], "check": "raunlock", "needs": ["smw", "sotn"], "expect": "rcheevos' client on an offline server with RetroDS's check sets: each achievement unlocks the frame after its memory changes, none before."},
-  {"id": "ra-set", "rules": [], "check": "raset", "needs": ["smw", "sm", "alttp", "sotn"], "expect": "The real sets, offline: every official achievement loaded, none disabled, the expected unlocks between the test states."}
+  {
+   "id": "ra-hash",
+   "rules": [],
+   "check": "rahash",
+   "needs": [
+    "smw",
+    "sm",
+    "alttp",
+    "sotn"
+   ],
+   "expect": "Each game's RetroAchievements hash as worked out independently (the ROM's MD5; the disc's boot program's)."
+  },
+  {
+   "id": "ra-map",
+   "rules": [],
+   "check": "ramap",
+   "needs": [
+    "smw",
+    "sotn"
+   ],
+   "expect": "Memory as achievements address it against the game's own (SMW's work RAM and save RAM; SotN's RAM and scratchpad)."
+  },
+  {
+   "id": "ra-unlock",
+   "rules": [],
+   "check": "raunlock",
+   "needs": [
+    "smw",
+    "sotn"
+   ],
+   "expect": "rcheevos' client on an offline server with RetroDS's check sets: each achievement unlocks the frame after its memory changes, none before."
+  },
+  {
+   "id": "ra-set",
+   "rules": [],
+   "check": "raset",
+   "needs": [
+    "smw",
+    "sm",
+    "alttp",
+    "sotn"
+   ],
+   "expect": "The real sets, offline: every official achievement loaded, none disabled, the expected unlocks between the test states."
+  },
+  {
+   "id": "ra-notice-card",
+   "rules": [],
+   "ra_offline": true,
+   "expect": "Banner style Card at Top center (the defaults): an unlock as a glass card at the top middle of the second screen (Super Mario World's page), in the theme's colours: Bomb Torizo's badge in a ring of the accent, 'Achievement unlocked' above the title, 'Defeat the Bomb Torizo' under it, '5 points' on a key of the accent.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "300 RA_NOTE:unlock",
+    "+20 SHOT:card"
+   ]
+  },
+  {
+   "id": "ra-notice-pill",
+   "rules": [],
+   "ra_offline": true,
+   "settings": {
+    "ra_banner_style": "pill",
+    "ra_banner_position": "bottom_left"
+   },
+   "expect": "Banner style Pill at Bottom left: one line in a glass pill at the second screen's bottom left: the badge, 'Bomb Torizo', '+5' on a small key of the accent; no description.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "300 RA_NOTE:unlock",
+    "+20 SHOT:pill"
+   ]
+  },
+  {
+   "id": "ra-notice-corner",
+   "rules": [],
+   "ra_offline": true,
+   "settings": {
+    "ra_banner_style": "corner",
+    "ra_banner_position": "top_right"
+   },
+   "expect": "Banner style Corner card at Top right: a card at the second screen's top right: the badge large, 'Achievement unlocked' and '5 points', the title and description, and along the bottom the set's progress, '11 of 69 · 69 of 651 points', with its bar.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "300 RA_NOTE:unlock",
+    "+20 SHOT:corner"
+   ]
+  },
+  {
+   "id": "ra-notice-subset",
+   "rules": [],
+   "ra_offline": true,
+   "env": {
+    "RETRODS_RA_NOTE_ID": "193524",
+    "RETRODS_RA_NOTE_SET": "6583"
+   },
+   "expect": "Subsets: an unlock from Super Metroid's Bonus subset is named ('Achievement unlocked · Bonus', BotWin!); the Bonus subset completed has its own notice: 'Set completed', 'Bonus', its bar full ('65 of 65').",
+   "state": "harness-file1-overworld",
+   "script": [
+    "300 RA_NOTE:unlock",
+    "+20 SHOT:unlock",
+    "+10 RA_NOTE:done",
+    "+20 SHOT:done"
+   ]
+  },
+  {
+   "id": "ra-page-list",
+   "rules": [],
+   "ra_offline": true,
+   "expect": "The pause menu's Achievements, List (the default): Back, All 69 / Unlocked 11 / Locked 58 between L1 and R1; the chips Super Metroid 11 of 69 and Bonus 0 of 65 between L2 and R2; '11 of 69 unlocked · 69 of 651 points', the sort (Set order, Y); rows with badge, title, description and points, the first selected. The second screen: Overwhelmed Ridley large (Unlocked, its date, 10 points, how many players have it) and Recently unlocked with five badges, newest first (Bomb Torizo first). The pause bar's time of day, top left, is left out of the comparison.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the page opened on the game's own set",
+     "match": "ra: page: set 1 of 2 \\(Super Metroid\\), all, sorted by set: 69 shown, 4620 selected"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "ra-page-list-keys",
+   "rules": [],
+   "ra_offline": true,
+   "expect": "List's buttons: Down twice selects the third row (Why Can't Metroid Crawl?, large on the second screen); R2 the Bonus subset (65, none unlocked: the second screen's Recently unlocked says 'None yet in this set'); L2 back to Super Metroid with its selection kept; R1 twice Locked 58; Y twice sorts by Most points (Professional Escape, 50, first). The pause bar's time of day, top left, is left out of the comparison.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 SHOT:third",
+    "+10 R2",
+    "+4 -",
+    "+10 SHOT:bonus",
+    "+10 L2",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 Y",
+    "+4 -",
+    "+10 Y",
+    "+4 -",
+    "+10 SHOT:sorted"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Down twice",
+     "match": "ra: page: 343 selected"
+    },
+    {
+     "type": "log",
+     "what": "the Bonus subset",
+     "match": "ra: page: set 2 of 2 \\(Bonus\\), all, sorted by set: 65 shown"
+    },
+    {
+     "type": "log",
+     "what": "back to the game's set, the third still selected",
+     "match": "ra: page: set 1 of 2 \\(Super Metroid\\), all, sorted by set: 69 shown, 343 selected"
+    },
+    {
+     "type": "log",
+     "what": "Locked, most points",
+     "match": "ra: page: set 1 of 2 \\(Super Metroid\\), locked, sorted by points: 58 shown"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "ra-page-grid",
+   "rules": [],
+   "ra_offline": true,
+   "settings": {
+    "ra_page": "grid"
+   },
+   "expect": "Achievements page Grid: the badges nine across, the locked ones in their grey locked art, the selected one in a key of the accent, its detail in a bar along the bottom; the second screen the set (Super Metroid, 11 of 69, the bar) and Recently unlocked. Right then Down select the 11th (Snore Spawn), A opens it as a card over the page (the header stays). The pause bar's time of day, top left, is left out of the comparison.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:grid",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 SHOT:card"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Right, Down: the badge below",
+     "match": "ra: page: 1827 selected"
+    },
+    {
+     "type": "log",
+     "what": "A: the card",
+     "match": "ra: page: 1827 as a card"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "ra-page-touch",
+   "rules": [],
+   "ra_offline": true,
+   "expect": "Touch on the List page: a tap on the Bonus chip chooses the subset; a tap on its second row selects It's A Livin'. The pause bar's time of day, top left, is left out of the comparison.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 TAP:bottom:0.711,0.167",
+    "+20 TAP:bottom:0.5,0.424",
+    "+20 SHOT:touched"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the chip",
+     "match": "ra: page: set 2 of 2 \\(Bonus\\)"
+    },
+    {
+     "type": "log",
+     "what": "the row",
+     "match": "ra: page: 193525 selected"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "ra-page-signed-out",
+   "rules": [],
+   "ra_offline": "signed_out",
+   "expect": "Signed out (the sign-in refused): the page says 'Not signed in', that the sign-in is on Settings > Integrations, and Open Integrations on a key of the accent. A asks first (the key amber, 'Close game?', a line saying why); A again closes the game and opens the game list at Settings > Integrations, RetroAchievements chosen (its Sign in, and Banner style: Look and Feel). The pause bar's time of day, top left, is left out of the comparison.",
+   "state": "harness-file1-overworld",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:page",
+    "+10 A",
+    "+4 -",
+    "+10 SHOT:ask",
+    "+10 A",
+    "+4 -",
+    "+80 SHOT:integrations"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "left for Integrations",
+     "match": "library: Settings > Integrations, RetroAchievements \\(a game closed to sign in\\)"
+    }
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "ra-settings",
+   "rules": [],
+   "expect": "Settings > Integrations > RetroAchievements has Sign in and 'Banner style: Look and Feel'; choosing that row opens Look and Feel at its Achievements group, Banner style selected (Card), with Banner position (Top center) and Achievements page (List).",
+   "state": "list",
+   "script": [
+    "60 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 SHOT:integrations",
+    "+10 A",
+    "+4 -",
+    "+16 SHOT:look"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the row went to Look and Feel",
+     "match": "settings: to Look and Feel's row ra_banner_style"
+    }
+   ]
+  }
  ]
 }
