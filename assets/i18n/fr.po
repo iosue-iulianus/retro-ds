@@ -3359,3 +3359,9 @@ msgstr "RetroDS garde un jeton de connexion, chiffré sur cet appareil, jamais v
 
 msgid "RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."
 msgstr "RetroDS garde un jeton de connexion, lisible par vous seul, jamais votre mot de passe. Les deux ne vont qu'à RetroAchievements, en https."
+
+msgid "3. Type it on the other screen, then Enter."
+msgstr "3. Tapez-la sur l'autre écran, puis Entrée."
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "Tapez votre clé, puis Entrée (Échap : annuler) :"

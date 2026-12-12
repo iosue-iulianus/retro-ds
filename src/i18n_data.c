@@ -53,7 +53,7 @@ static const char* const lang_de_f48[] = { "25 mm" };
 static const char* const lang_de_f49[] = { "2x" };
 static const char* const lang_de_f50[] = { "3. Gib ihn im Feld auf dem anderen Bildschirm ein (32 Buchstaben und Ziffern), dann OK." };
 static const char* const lang_de_f51[] = { "3. F\303\274r ein einzelnes Spiel: Bearbeite das Spiel, dann Player: RetroDS." };
-static const char* const lang_de_f52[] = { "3. Tippe ihn auf dem anderen Bildschirm ein oder f\303\274ge ihn ein (Strg+V), dann Enter." };
+static const char* const lang_de_f52[] = { "3. Tippe ihn auf dem anderen Bildschirm ein, dann Enter." };
 static const char* const lang_de_f53[] = { "30 fps" };
 static const char* const lang_de_f54[] = { "30 mm" };
 static const char* const lang_de_f55[] = { "30 s" };
@@ -732,8 +732,8 @@ static const char* const lang_de_f727[] = { "Turbo SNES A / PSX \342\227\213" };
 static const char* const lang_de_f728[] = { "Turbo SNES B / PSX \342\234\225" };
 static const char* const lang_de_f729[] = { "Turbo-Geschwindigkeit" };
 static const char* const lang_de_f730[] = { "Macht diese ROM zu einer anderen offiziellen Version: %s" };
-static const char* const lang_de_f731[] = { "Tippe oder f\303\274ge deinen Schl\303\274ssel ein, dann Enter (Esc: abbrechen):" };
-static const char* const lang_de_f732[] = { "Gib den Namen ein, dann Enter (Escape zum Abbrechen)." };
+static const char* const lang_de_f731[] = { "Gib den Namen ein, dann Enter (Escape zum Abbrechen)." };
+static const char* const lang_de_f732[] = { "Tippe deinen Schl\303\274ssel ein, dann Enter (Esc: abbrechen):" };
 static const char* const lang_de_f733[] = { "R\303\274ckg\303\244ngig" };
 static const char* const lang_de_f734[] = { "R\303\274ckg\303\244ngig fehlgeschlagen" };
 static const char* const lang_de_f735[] = { "Laden r\303\274ckg\303\244ngig" };
@@ -873,7 +873,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "2x", lang_de_f49, 1 },
 	{ "3. Enter it in the box on the other screen (32 letters and digits), then OK.", lang_de_f50, 1 },
 	{ "3. For one game: edit the game, then Player: RetroDS.", lang_de_f51, 1 },
-	{ "3. Type it on the other screen, or paste it (Ctrl+V), then Enter.", lang_de_f52, 1 },
+	{ "3. Type it on the other screen, then Enter.", lang_de_f52, 1 },
 	{ "30 fps", lang_de_f53, 1 },
 	{ "30 mm", lang_de_f54, 1 },
 	{ "30 s", lang_de_f55, 1 },
@@ -1552,8 +1552,8 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Turbo SNES B / PSX \342\234\225", lang_de_f728, 1 },
 	{ "Turbo speed", lang_de_f729, 1 },
 	{ "Turns this ROM into another official release: %s", lang_de_f730, 1 },
-	{ "Type or paste your key, then Enter (Esc: cancel):", lang_de_f731, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_de_f732, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_de_f731, 1 },
+	{ "Type your key, then Enter (Esc: cancel):", lang_de_f732, 1 },
 	{ "Undo", lang_de_f733, 1 },
 	{ "Undo failed", lang_de_f734, 1 },
 	{ "Undo load", lang_de_f735, 1 },
@@ -1694,7 +1694,7 @@ static const char* const lang_es_f48[] = { "25 mm" };
 static const char* const lang_es_f49[] = { "2x" };
 static const char* const lang_es_f50[] = { "3. Escr\303\255bela en el cuadro de la otra pantalla (32 letras y cifras), luego Aceptar." };
 static const char* const lang_es_f51[] = { "3. Para un solo juego: edita el juego y luego Player: RetroDS." };
-static const char* const lang_es_f52[] = { "3. Escr\303\255bela en la otra pantalla o p\303\251gala (Ctrl+V), luego Intro." };
+static const char* const lang_es_f52[] = { "3. Escr\303\255bela en la otra pantalla, luego Intro." };
 static const char* const lang_es_f53[] = { "30 fps" };
 static const char* const lang_es_f54[] = { "30 mm" };
 static const char* const lang_es_f55[] = { "30 s" };
@@ -2373,8 +2373,8 @@ static const char* const lang_es_f727[] = { "Turbo SNES A / PSX \342\227\213" };
 static const char* const lang_es_f728[] = { "Turbo SNES B / PSX \342\234\225" };
 static const char* const lang_es_f729[] = { "Velocidad del turbo" };
 static const char* const lang_es_f730[] = { "Convierte esta ROM en otra versi\303\263n oficial: %s" };
-static const char* const lang_es_f731[] = { "Escribe o pega tu clave, luego Intro (Esc: cancelar):" };
-static const char* const lang_es_f732[] = { "Escribe el nombre y pulsa Intro (Escape para cancelar)." };
+static const char* const lang_es_f731[] = { "Escribe el nombre y pulsa Intro (Escape para cancelar)." };
+static const char* const lang_es_f732[] = { "Escribe tu clave, luego Intro (Esc: cancelar):" };
 static const char* const lang_es_f733[] = { "Deshacer" };
 static const char* const lang_es_f734[] = { "No se pudo deshacer" };
 static const char* const lang_es_f735[] = { "Deshacer carga" };
@@ -2514,7 +2514,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "2x", lang_es_f49, 1 },
 	{ "3. Enter it in the box on the other screen (32 letters and digits), then OK.", lang_es_f50, 1 },
 	{ "3. For one game: edit the game, then Player: RetroDS.", lang_es_f51, 1 },
-	{ "3. Type it on the other screen, or paste it (Ctrl+V), then Enter.", lang_es_f52, 1 },
+	{ "3. Type it on the other screen, then Enter.", lang_es_f52, 1 },
 	{ "30 fps", lang_es_f53, 1 },
 	{ "30 mm", lang_es_f54, 1 },
 	{ "30 s", lang_es_f55, 1 },
@@ -3193,8 +3193,8 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Turbo SNES B / PSX \342\234\225", lang_es_f728, 1 },
 	{ "Turbo speed", lang_es_f729, 1 },
 	{ "Turns this ROM into another official release: %s", lang_es_f730, 1 },
-	{ "Type or paste your key, then Enter (Esc: cancel):", lang_es_f731, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_es_f732, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_es_f731, 1 },
+	{ "Type your key, then Enter (Esc: cancel):", lang_es_f732, 1 },
 	{ "Undo", lang_es_f733, 1 },
 	{ "Undo failed", lang_es_f734, 1 },
 	{ "Undo load", lang_es_f735, 1 },
@@ -3335,7 +3335,7 @@ static const char* const lang_fr_f48[] = { "25 mm" };
 static const char* const lang_fr_f49[] = { "2x" };
 static const char* const lang_fr_f50[] = { "3. Saisissez-la dans la bo\303\256te de l'autre \303\251cran (32 lettres et chiffres), puis OK." };
 static const char* const lang_fr_f51[] = { "3. Pour un seul jeu : modifie le jeu, puis Player : RetroDS." };
-static const char* const lang_fr_f52[] = { "3. Tapez-la sur l'autre \303\251cran, ou collez-la (Ctrl+V), puis Entr\303\251e." };
+static const char* const lang_fr_f52[] = { "3. Tapez-la sur l'autre \303\251cran, puis Entr\303\251e." };
 static const char* const lang_fr_f53[] = { "30 i/s" };
 static const char* const lang_fr_f54[] = { "30 mm" };
 static const char* const lang_fr_f55[] = { "30 s" };
@@ -4014,8 +4014,8 @@ static const char* const lang_fr_f727[] = { "Turbo SNES A / PSX \342\227\213" };
 static const char* const lang_fr_f728[] = { "Turbo SNES B / PSX \342\234\225" };
 static const char* const lang_fr_f729[] = { "Vitesse du turbo" };
 static const char* const lang_fr_f730[] = { "Transforme cette ROM en une autre version officielle : %s" };
-static const char* const lang_fr_f731[] = { "Tapez ou collez votre cl\303\251, puis Entr\303\251e (\303\211chap : annuler) :" };
-static const char* const lang_fr_f732[] = { "Tapez le nom, puis Entr\303\251e (\303\211chap pour annuler)." };
+static const char* const lang_fr_f731[] = { "Tapez le nom, puis Entr\303\251e (\303\211chap pour annuler)." };
+static const char* const lang_fr_f732[] = { "Tapez votre cl\303\251, puis Entr\303\251e (\303\211chap : annuler) :" };
 static const char* const lang_fr_f733[] = { "Annuler" };
 static const char* const lang_fr_f734[] = { "Impossible d\342\200\231annuler" };
 static const char* const lang_fr_f735[] = { "Annuler le chargement" };
@@ -4155,7 +4155,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "2x", lang_fr_f49, 1 },
 	{ "3. Enter it in the box on the other screen (32 letters and digits), then OK.", lang_fr_f50, 1 },
 	{ "3. For one game: edit the game, then Player: RetroDS.", lang_fr_f51, 1 },
-	{ "3. Type it on the other screen, or paste it (Ctrl+V), then Enter.", lang_fr_f52, 1 },
+	{ "3. Type it on the other screen, then Enter.", lang_fr_f52, 1 },
 	{ "30 fps", lang_fr_f53, 1 },
 	{ "30 mm", lang_fr_f54, 1 },
 	{ "30 s", lang_fr_f55, 1 },
@@ -4834,8 +4834,8 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Turbo SNES B / PSX \342\234\225", lang_fr_f728, 1 },
 	{ "Turbo speed", lang_fr_f729, 1 },
 	{ "Turns this ROM into another official release: %s", lang_fr_f730, 1 },
-	{ "Type or paste your key, then Enter (Esc: cancel):", lang_fr_f731, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_fr_f732, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_fr_f731, 1 },
+	{ "Type your key, then Enter (Esc: cancel):", lang_fr_f732, 1 },
 	{ "Undo", lang_fr_f733, 1 },
 	{ "Undo failed", lang_fr_f734, 1 },
 	{ "Undo load", lang_fr_f735, 1 },
@@ -4976,7 +4976,7 @@ static const char* const lang_it_f48[] = { "25 mm" };
 static const char* const lang_it_f49[] = { "2x" };
 static const char* const lang_it_f50[] = { "3. Inseriscila nella casella sull'altro schermo (32 lettere e cifre), poi OK." };
 static const char* const lang_it_f51[] = { "3. Per un solo gioco: modifica il gioco, poi Player: RetroDS." };
-static const char* const lang_it_f52[] = { "3. Scrivila sull'altro schermo o incollala (Ctrl+V), poi Invio." };
+static const char* const lang_it_f52[] = { "3. Scrivila sull'altro schermo, poi Invio." };
 static const char* const lang_it_f53[] = { "30 fps" };
 static const char* const lang_it_f54[] = { "30 mm" };
 static const char* const lang_it_f55[] = { "30 s" };
@@ -5655,8 +5655,8 @@ static const char* const lang_it_f727[] = { "Turbo SNES A / PSX \342\227\213" };
 static const char* const lang_it_f728[] = { "Turbo SNES B / PSX \342\234\225" };
 static const char* const lang_it_f729[] = { "Velocit\303\240 del turbo" };
 static const char* const lang_it_f730[] = { "Trasforma questa ROM in un'altra versione ufficiale: %s" };
-static const char* const lang_it_f731[] = { "Scrivi o incolla la tua chiave, poi Invio (Esc: annulla):" };
-static const char* const lang_it_f732[] = { "Scrivi il nome, poi Invio (Esc per annullare)." };
+static const char* const lang_it_f731[] = { "Scrivi il nome, poi Invio (Esc per annullare)." };
+static const char* const lang_it_f732[] = { "Scrivi la tua chiave, poi Invio (Esc: annulla):" };
 static const char* const lang_it_f733[] = { "Annulla" };
 static const char* const lang_it_f734[] = { "Annullamento non riuscito" };
 static const char* const lang_it_f735[] = { "Annulla caricamento" };
@@ -5796,7 +5796,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "2x", lang_it_f49, 1 },
 	{ "3. Enter it in the box on the other screen (32 letters and digits), then OK.", lang_it_f50, 1 },
 	{ "3. For one game: edit the game, then Player: RetroDS.", lang_it_f51, 1 },
-	{ "3. Type it on the other screen, or paste it (Ctrl+V), then Enter.", lang_it_f52, 1 },
+	{ "3. Type it on the other screen, then Enter.", lang_it_f52, 1 },
 	{ "30 fps", lang_it_f53, 1 },
 	{ "30 mm", lang_it_f54, 1 },
 	{ "30 s", lang_it_f55, 1 },
@@ -6475,8 +6475,8 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Turbo SNES B / PSX \342\234\225", lang_it_f728, 1 },
 	{ "Turbo speed", lang_it_f729, 1 },
 	{ "Turns this ROM into another official release: %s", lang_it_f730, 1 },
-	{ "Type or paste your key, then Enter (Esc: cancel):", lang_it_f731, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_it_f732, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_it_f731, 1 },
+	{ "Type your key, then Enter (Esc: cancel):", lang_it_f732, 1 },
 	{ "Undo", lang_it_f733, 1 },
 	{ "Undo failed", lang_it_f734, 1 },
 	{ "Undo load", lang_it_f735, 1 },
@@ -6617,7 +6617,7 @@ static const char* const lang_ja_f48[] = { "25 mm" };
 static const char* const lang_ja_f49[] = { "2x" };
 static const char* const lang_ja_f50[] = { "3. \343\202\202\343\201\206\344\270\200\346\226\271\343\201\256\347\224\273\351\235\242\343\201\256\343\203\234\343\203\203\343\202\257\343\202\271\343\201\253\345\205\245\345\212\233\343\201\227 (\350\213\261\346\225\260\345\255\227 32 \346\226\207\345\255\227)\343\200\201OK \343\202\222\346\212\274\343\201\227\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f51[] = { "3. 1\346\234\254\343\201\256\343\202\262\343\203\274\343\203\240\343\201\240\343\201\221\357\274\232\343\202\262\343\203\274\343\203\240\343\202\222\347\267\250\351\233\206\343\201\227\343\200\201Player\357\274\232RetroDS\343\200\202" };
-static const char* const lang_ja_f52[] = { "3. \343\202\202\343\201\206\344\270\200\346\226\271\343\201\256\347\224\273\351\235\242\343\201\247\345\205\245\345\212\233\343\201\231\343\202\213\343\201\213\350\262\274\343\202\212\344\273\230\343\201\221 (Ctrl+V)\343\200\201Enter \343\202\222\346\212\274\343\201\227\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f52[] = { "3. \343\202\202\343\201\206\344\270\200\346\226\271\343\201\256\347\224\273\351\235\242\343\201\247\345\205\245\345\212\233\343\201\227\343\200\201Enter \343\202\222\346\212\274\343\201\227\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f53[] = { "30 fps" };
 static const char* const lang_ja_f54[] = { "30 mm" };
 static const char* const lang_ja_f55[] = { "30 s" };
@@ -7296,8 +7296,8 @@ static const char* const lang_ja_f727[] = { "\343\202\277\343\203\274\343\203\23
 static const char* const lang_ja_f728[] = { "\343\202\277\343\203\274\343\203\234 SNES B / PSX \342\234\225" };
 static const char* const lang_ja_f729[] = { "\343\202\277\343\203\274\343\203\234\351\200\237\345\272\246" };
 static const char* const lang_ja_f730[] = { "\343\201\223\343\201\256 ROM \343\202\222\345\210\245\343\201\256\345\205\254\345\274\217\343\203\252\343\203\252\343\203\274\343\202\271\343\201\253\343\201\227\343\201\276\343\201\231: %s" };
-static const char* const lang_ja_f731[] = { "\343\202\255\343\203\274\343\202\222\345\205\245\345\212\233\343\201\276\343\201\237\343\201\257\350\262\274\343\202\212\344\273\230\343\201\221\343\201\246 Enter (Esc: \343\202\255\343\203\243\343\203\263\343\202\273\343\203\253):" };
-static const char* const lang_ja_f732[] = { "\345\220\215\345\211\215\343\202\222\345\205\245\345\212\233\343\201\227\343\201\246 Enter (Escape \343\201\247\343\202\255\343\203\243\343\203\263\343\202\273\343\203\253)\343\200\202" };
+static const char* const lang_ja_f731[] = { "\345\220\215\345\211\215\343\202\222\345\205\245\345\212\233\343\201\227\343\201\246 Enter (Escape \343\201\247\343\202\255\343\203\243\343\203\263\343\202\273\343\203\253)\343\200\202" };
+static const char* const lang_ja_f732[] = { "\343\202\255\343\203\274\343\202\222\345\205\245\345\212\233\343\201\227\343\201\246 Enter (Esc: \343\202\255\343\203\243\343\203\263\343\202\273\343\203\253):" };
 static const char* const lang_ja_f733[] = { "\345\217\226\343\202\212\346\266\210\343\201\231" };
 static const char* const lang_ja_f734[] = { "\345\217\226\343\202\212\346\266\210\343\201\233\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237" };
 static const char* const lang_ja_f735[] = { "\343\203\255\343\203\274\343\203\211\343\202\222\345\217\226\343\202\212\346\266\210\343\201\231" };
@@ -7437,7 +7437,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "2x", lang_ja_f49, 1 },
 	{ "3. Enter it in the box on the other screen (32 letters and digits), then OK.", lang_ja_f50, 1 },
 	{ "3. For one game: edit the game, then Player: RetroDS.", lang_ja_f51, 1 },
-	{ "3. Type it on the other screen, or paste it (Ctrl+V), then Enter.", lang_ja_f52, 1 },
+	{ "3. Type it on the other screen, then Enter.", lang_ja_f52, 1 },
 	{ "30 fps", lang_ja_f53, 1 },
 	{ "30 mm", lang_ja_f54, 1 },
 	{ "30 s", lang_ja_f55, 1 },
@@ -8116,8 +8116,8 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Turbo SNES B / PSX \342\234\225", lang_ja_f728, 1 },
 	{ "Turbo speed", lang_ja_f729, 1 },
 	{ "Turns this ROM into another official release: %s", lang_ja_f730, 1 },
-	{ "Type or paste your key, then Enter (Esc: cancel):", lang_ja_f731, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_ja_f732, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_ja_f731, 1 },
+	{ "Type your key, then Enter (Esc: cancel):", lang_ja_f732, 1 },
 	{ "Undo", lang_ja_f733, 1 },
 	{ "Undo failed", lang_ja_f734, 1 },
 	{ "Undo load", lang_ja_f735, 1 },
@@ -8258,7 +8258,7 @@ static const char* const lang_ko_f48[] = { "25 mm" };
 static const char* const lang_ko_f49[] = { "2x" };
 static const char* const lang_ko_f50[] = { "3. \353\213\244\353\245\270 \355\231\224\353\251\264\354\235\230 \354\203\201\354\236\220\354\227\220 \354\236\205\353\240\245\355\225\230\352\263\240(\354\230\201\353\254\270\354\236\220\354\231\200 \354\210\253\354\236\220 32\354\236\220) \355\231\225\354\235\270\354\235\204 \353\210\204\353\246\205\353\213\210\353\213\244." };
 static const char* const lang_ko_f51[] = { "3. \352\262\214\354\236\204 \355\225\230\353\202\230\353\247\214: \352\262\214\354\236\204\354\235\204 \355\216\270\354\247\221\355\225\234 \353\222\244 Player: RetroDS." };
-static const char* const lang_ko_f52[] = { "3. \353\213\244\353\245\270 \355\231\224\353\251\264\354\227\220\354\204\234 \354\236\205\353\240\245\355\225\230\352\261\260\353\202\230 \353\266\231\354\227\254 \353\204\243\352\263\240(Ctrl+V) Enter\353\245\274 \353\210\204\353\246\205\353\213\210\353\213\244." };
+static const char* const lang_ko_f52[] = { "3. \353\213\244\353\245\270 \355\231\224\353\251\264\354\227\220\354\204\234 \354\236\205\353\240\245\355\225\230\352\263\240 Enter\353\245\274 \353\210\204\353\246\205\353\213\210\353\213\244." };
 static const char* const lang_ko_f53[] = { "30fps" };
 static const char* const lang_ko_f54[] = { "30 mm" };
 static const char* const lang_ko_f55[] = { "30 s" };
@@ -8937,8 +8937,8 @@ static const char* const lang_ko_f727[] = { "\355\204\260\353\263\264 SNES A / P
 static const char* const lang_ko_f728[] = { "\355\204\260\353\263\264 SNES B / PSX \342\234\225" };
 static const char* const lang_ko_f729[] = { "\355\204\260\353\263\264 \354\206\215\353\217\204" };
 static const char* const lang_ko_f730[] = { "\354\235\264 ROM\354\235\204 \353\213\244\353\245\270 \352\263\265\354\213\235 \353\262\204\354\240\204\354\234\274\353\241\234 \353\260\224\352\277\211\353\213\210\353\213\244: %s" };
-static const char* const lang_ko_f731[] = { "\355\202\244\353\245\274 \354\236\205\353\240\245\355\225\230\352\261\260\353\202\230 \353\266\231\354\227\254 \353\204\243\352\263\240 Enter (Esc: \354\267\250\354\206\214):" };
-static const char* const lang_ko_f732[] = { "\354\235\264\353\246\204\354\235\204 \354\236\205\353\240\245\355\225\230\352\263\240 Enter (Escape\353\241\234 \354\267\250\354\206\214)." };
+static const char* const lang_ko_f731[] = { "\354\235\264\353\246\204\354\235\204 \354\236\205\353\240\245\355\225\230\352\263\240 Enter (Escape\353\241\234 \354\267\250\354\206\214)." };
+static const char* const lang_ko_f732[] = { "\355\202\244\353\245\274 \354\236\205\353\240\245\355\225\230\352\263\240 Enter (Esc: \354\267\250\354\206\214):" };
 static const char* const lang_ko_f733[] = { "\354\267\250\354\206\214" };
 static const char* const lang_ko_f734[] = { "\354\267\250\354\206\214\355\225\230\354\247\200 \353\252\273\355\226\210\354\212\265\353\213\210\353\213\244" };
 static const char* const lang_ko_f735[] = { "\353\266\210\353\237\254\354\230\244\352\270\260 \354\267\250\354\206\214" };
@@ -9078,7 +9078,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "2x", lang_ko_f49, 1 },
 	{ "3. Enter it in the box on the other screen (32 letters and digits), then OK.", lang_ko_f50, 1 },
 	{ "3. For one game: edit the game, then Player: RetroDS.", lang_ko_f51, 1 },
-	{ "3. Type it on the other screen, or paste it (Ctrl+V), then Enter.", lang_ko_f52, 1 },
+	{ "3. Type it on the other screen, then Enter.", lang_ko_f52, 1 },
 	{ "30 fps", lang_ko_f53, 1 },
 	{ "30 mm", lang_ko_f54, 1 },
 	{ "30 s", lang_ko_f55, 1 },
@@ -9757,8 +9757,8 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Turbo SNES B / PSX \342\234\225", lang_ko_f728, 1 },
 	{ "Turbo speed", lang_ko_f729, 1 },
 	{ "Turns this ROM into another official release: %s", lang_ko_f730, 1 },
-	{ "Type or paste your key, then Enter (Esc: cancel):", lang_ko_f731, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_ko_f732, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_ko_f731, 1 },
+	{ "Type your key, then Enter (Esc: cancel):", lang_ko_f732, 1 },
 	{ "Undo", lang_ko_f733, 1 },
 	{ "Undo failed", lang_ko_f734, 1 },
 	{ "Undo load", lang_ko_f735, 1 },
@@ -9899,7 +9899,7 @@ static const char* const lang_pt_f48[] = { "25 mm" };
 static const char* const lang_pt_f49[] = { "2x" };
 static const char* const lang_pt_f50[] = { "3. Digite-a na caixa da outra tela (32 letras e n\303\272meros), depois OK." };
 static const char* const lang_pt_f51[] = { "3. Para um s\303\263 jogo: edite o jogo, depois Player: RetroDS." };
-static const char* const lang_pt_f52[] = { "3. Digite-a na outra tela ou cole-a (Ctrl+V), depois Enter." };
+static const char* const lang_pt_f52[] = { "3. Digite-a na outra tela, depois Enter." };
 static const char* const lang_pt_f53[] = { "30 fps" };
 static const char* const lang_pt_f54[] = { "30 mm" };
 static const char* const lang_pt_f55[] = { "30 s" };
@@ -10578,8 +10578,8 @@ static const char* const lang_pt_f727[] = { "Turbo SNES A / PSX \342\227\213" };
 static const char* const lang_pt_f728[] = { "Turbo SNES B / PSX \342\234\225" };
 static const char* const lang_pt_f729[] = { "Velocidade do turbo" };
 static const char* const lang_pt_f730[] = { "Transforma esta ROM em outra vers\303\243o oficial: %s" };
-static const char* const lang_pt_f731[] = { "Digite ou cole sua chave, depois Enter (Esc: cancelar):" };
-static const char* const lang_pt_f732[] = { "Digite o nome e depois Enter (Esc para cancelar)." };
+static const char* const lang_pt_f731[] = { "Digite o nome e depois Enter (Esc para cancelar)." };
+static const char* const lang_pt_f732[] = { "Digite sua chave, depois Enter (Esc: cancelar):" };
 static const char* const lang_pt_f733[] = { "Desfazer" };
 static const char* const lang_pt_f734[] = { "N\303\243o foi poss\303\255vel desfazer" };
 static const char* const lang_pt_f735[] = { "Desfazer carregamento" };
@@ -10719,7 +10719,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "2x", lang_pt_f49, 1 },
 	{ "3. Enter it in the box on the other screen (32 letters and digits), then OK.", lang_pt_f50, 1 },
 	{ "3. For one game: edit the game, then Player: RetroDS.", lang_pt_f51, 1 },
-	{ "3. Type it on the other screen, or paste it (Ctrl+V), then Enter.", lang_pt_f52, 1 },
+	{ "3. Type it on the other screen, then Enter.", lang_pt_f52, 1 },
 	{ "30 fps", lang_pt_f53, 1 },
 	{ "30 mm", lang_pt_f54, 1 },
 	{ "30 s", lang_pt_f55, 1 },
@@ -11398,8 +11398,8 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Turbo SNES B / PSX \342\234\225", lang_pt_f728, 1 },
 	{ "Turbo speed", lang_pt_f729, 1 },
 	{ "Turns this ROM into another official release: %s", lang_pt_f730, 1 },
-	{ "Type or paste your key, then Enter (Esc: cancel):", lang_pt_f731, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_pt_f732, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_pt_f731, 1 },
+	{ "Type your key, then Enter (Esc: cancel):", lang_pt_f732, 1 },
 	{ "Undo", lang_pt_f733, 1 },
 	{ "Undo failed", lang_pt_f734, 1 },
 	{ "Undo load", lang_pt_f735, 1 },
@@ -11540,7 +11540,7 @@ static const char* const lang_zh_CN_f48[] = { "25 mm" };
 static const char* const lang_zh_CN_f49[] = { "2x" };
 static const char* const lang_zh_CN_f50[] = { "3. \345\234\250\345\217\246\344\270\200\344\270\252\345\261\217\345\271\225\347\232\204\350\276\223\345\205\245\346\241\206\344\270\255\350\276\223\345\205\245\357\274\21032 \344\270\252\345\255\227\346\257\215\345\222\214\346\225\260\345\255\227\357\274\211\357\274\214\347\204\266\345\220\216\346\214\211\347\241\256\345\256\232\343\200\202" };
 static const char* const lang_zh_CN_f51[] = { "3. \345\215\225\344\270\252\346\270\270\346\210\217\357\274\232\347\274\226\350\276\221\350\257\245\346\270\270\346\210\217\357\274\214\347\204\266\345\220\216 Player\357\274\232RetroDS\343\200\202" };
-static const char* const lang_zh_CN_f52[] = { "3. \345\234\250\345\217\246\344\270\200\344\270\252\345\261\217\345\271\225\344\270\212\350\276\223\345\205\245\346\210\226\347\262\230\350\264\264\357\274\210Ctrl+V\357\274\211\357\274\214\347\204\266\345\220\216\346\214\211 Enter\343\200\202" };
+static const char* const lang_zh_CN_f52[] = { "3. \345\234\250\345\217\246\344\270\200\344\270\252\345\261\217\345\271\225\344\270\212\350\276\223\345\205\245\357\274\214\347\204\266\345\220\216\346\214\211 Enter\343\200\202" };
 static const char* const lang_zh_CN_f53[] = { "30 \345\270\247" };
 static const char* const lang_zh_CN_f54[] = { "30 mm" };
 static const char* const lang_zh_CN_f55[] = { "30 \347\247\222" };
@@ -12219,8 +12219,8 @@ static const char* const lang_zh_CN_f727[] = { "\350\277\236\345\217\221 SNES A 
 static const char* const lang_zh_CN_f728[] = { "\350\277\236\345\217\221 SNES B / PSX \342\234\225" };
 static const char* const lang_zh_CN_f729[] = { "\350\277\236\345\217\221\351\200\237\345\272\246" };
 static const char* const lang_zh_CN_f730[] = { "\346\212\212\350\277\231\344\270\252 ROM \345\217\230\346\210\220\345\217\246\344\270\200\344\270\252\345\256\230\346\226\271\347\211\210\346\234\254\357\274\232%s" };
-static const char* const lang_zh_CN_f731[] = { "\350\276\223\345\205\245\346\210\226\347\262\230\350\264\264\344\275\240\347\232\204\345\257\206\351\222\245\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
-static const char* const lang_zh_CN_f732[] = { "\350\276\223\345\205\245\345\220\215\347\247\260\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210\346\214\211 Escape \345\217\226\346\266\210\357\274\211\343\200\202" };
+static const char* const lang_zh_CN_f731[] = { "\350\276\223\345\205\245\345\220\215\347\247\260\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210\346\214\211 Escape \345\217\226\346\266\210\357\274\211\343\200\202" };
+static const char* const lang_zh_CN_f732[] = { "\350\276\223\345\205\245\344\275\240\347\232\204\345\257\206\351\222\245\357\274\214\347\204\266\345\220\216\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
 static const char* const lang_zh_CN_f733[] = { "\346\222\244\351\224\200" };
 static const char* const lang_zh_CN_f734[] = { "\346\227\240\346\263\225\346\222\244\351\224\200" };
 static const char* const lang_zh_CN_f735[] = { "\346\222\244\351\224\200\350\257\273\345\217\226" };
@@ -12360,7 +12360,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "2x", lang_zh_CN_f49, 1 },
 	{ "3. Enter it in the box on the other screen (32 letters and digits), then OK.", lang_zh_CN_f50, 1 },
 	{ "3. For one game: edit the game, then Player: RetroDS.", lang_zh_CN_f51, 1 },
-	{ "3. Type it on the other screen, or paste it (Ctrl+V), then Enter.", lang_zh_CN_f52, 1 },
+	{ "3. Type it on the other screen, then Enter.", lang_zh_CN_f52, 1 },
 	{ "30 fps", lang_zh_CN_f53, 1 },
 	{ "30 mm", lang_zh_CN_f54, 1 },
 	{ "30 s", lang_zh_CN_f55, 1 },
@@ -13039,8 +13039,8 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Turbo SNES B / PSX \342\234\225", lang_zh_CN_f728, 1 },
 	{ "Turbo speed", lang_zh_CN_f729, 1 },
 	{ "Turns this ROM into another official release: %s", lang_zh_CN_f730, 1 },
-	{ "Type or paste your key, then Enter (Esc: cancel):", lang_zh_CN_f731, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_zh_CN_f732, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_zh_CN_f731, 1 },
+	{ "Type your key, then Enter (Esc: cancel):", lang_zh_CN_f732, 1 },
 	{ "Undo", lang_zh_CN_f733, 1 },
 	{ "Undo failed", lang_zh_CN_f734, 1 },
 	{ "Undo load", lang_zh_CN_f735, 1 },
@@ -13181,7 +13181,7 @@ static const char* const lang_zh_TW_f48[] = { "25 mm" };
 static const char* const lang_zh_TW_f49[] = { "2x" };
 static const char* const lang_zh_TW_f50[] = { "3. \345\234\250\345\217\246\344\270\200\345\200\213\350\236\242\345\271\225\347\232\204\350\274\270\345\205\245\346\241\206\344\270\255\350\274\270\345\205\245\357\274\21032 \345\200\213\345\255\227\346\257\215\345\222\214\346\225\270\345\255\227\357\274\211\357\274\214\347\204\266\345\276\214\346\214\211\347\242\272\345\256\232\343\200\202" };
 static const char* const lang_zh_TW_f51[] = { "3. \345\226\256\344\270\200\351\201\212\346\210\262\357\274\232\347\267\250\350\274\257\350\251\262\351\201\212\346\210\262\357\274\214\347\204\266\345\276\214 Player\357\274\232RetroDS\343\200\202" };
-static const char* const lang_zh_TW_f52[] = { "3. \345\234\250\345\217\246\344\270\200\345\200\213\350\236\242\345\271\225\344\270\212\350\274\270\345\205\245\346\210\226\350\262\274\344\270\212\357\274\210Ctrl+V\357\274\211\357\274\214\347\204\266\345\276\214\346\214\211 Enter\343\200\202" };
+static const char* const lang_zh_TW_f52[] = { "3. \345\234\250\345\217\246\344\270\200\345\200\213\350\236\242\345\271\225\344\270\212\350\274\270\345\205\245\357\274\214\347\204\266\345\276\214\346\214\211 Enter\343\200\202" };
 static const char* const lang_zh_TW_f53[] = { "30 \345\271\200" };
 static const char* const lang_zh_TW_f54[] = { "30 mm" };
 static const char* const lang_zh_TW_f55[] = { "30 \347\247\222" };
@@ -13860,8 +13860,8 @@ static const char* const lang_zh_TW_f727[] = { "\351\200\243\347\231\274 SNES A 
 static const char* const lang_zh_TW_f728[] = { "\351\200\243\347\231\274 SNES B / PSX \342\234\225" };
 static const char* const lang_zh_TW_f729[] = { "\351\200\243\347\231\274\351\200\237\345\272\246" };
 static const char* const lang_zh_TW_f730[] = { "\346\212\212\351\200\231\345\200\213 ROM \350\256\212\346\210\220\345\217\246\344\270\200\345\200\213\345\256\230\346\226\271\347\211\210\346\234\254\357\274\232%s" };
-static const char* const lang_zh_TW_f731[] = { "\350\274\270\345\205\245\346\210\226\350\262\274\344\270\212\344\275\240\347\232\204\351\207\221\351\221\260\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
-static const char* const lang_zh_TW_f732[] = { "\350\274\270\345\205\245\345\220\215\347\250\261\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210\346\214\211 Escape \345\217\226\346\266\210\357\274\211\343\200\202" };
+static const char* const lang_zh_TW_f731[] = { "\350\274\270\345\205\245\345\220\215\347\250\261\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210\346\214\211 Escape \345\217\226\346\266\210\357\274\211\343\200\202" };
+static const char* const lang_zh_TW_f732[] = { "\350\274\270\345\205\245\344\275\240\347\232\204\351\207\221\351\221\260\357\274\214\347\204\266\345\276\214\346\214\211 Enter\357\274\210Esc\357\274\232\345\217\226\346\266\210\357\274\211\357\274\232" };
 static const char* const lang_zh_TW_f733[] = { "\345\276\251\345\216\237" };
 static const char* const lang_zh_TW_f734[] = { "\347\204\241\346\263\225\345\276\251\345\216\237" };
 static const char* const lang_zh_TW_f735[] = { "\345\276\251\345\216\237\350\256\200\345\217\226" };
@@ -14001,7 +14001,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "2x", lang_zh_TW_f49, 1 },
 	{ "3. Enter it in the box on the other screen (32 letters and digits), then OK.", lang_zh_TW_f50, 1 },
 	{ "3. For one game: edit the game, then Player: RetroDS.", lang_zh_TW_f51, 1 },
-	{ "3. Type it on the other screen, or paste it (Ctrl+V), then Enter.", lang_zh_TW_f52, 1 },
+	{ "3. Type it on the other screen, then Enter.", lang_zh_TW_f52, 1 },
 	{ "30 fps", lang_zh_TW_f53, 1 },
 	{ "30 mm", lang_zh_TW_f54, 1 },
 	{ "30 s", lang_zh_TW_f55, 1 },
@@ -14680,8 +14680,8 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Turbo SNES B / PSX \342\234\225", lang_zh_TW_f728, 1 },
 	{ "Turbo speed", lang_zh_TW_f729, 1 },
 	{ "Turns this ROM into another official release: %s", lang_zh_TW_f730, 1 },
-	{ "Type or paste your key, then Enter (Esc: cancel):", lang_zh_TW_f731, 1 },
-	{ "Type the name, then Enter (Escape to cancel).", lang_zh_TW_f732, 1 },
+	{ "Type the name, then Enter (Escape to cancel).", lang_zh_TW_f731, 1 },
+	{ "Type your key, then Enter (Esc: cancel):", lang_zh_TW_f732, 1 },
 	{ "Undo", lang_zh_TW_f733, 1 },
 	{ "Undo failed", lang_zh_TW_f734, 1 },
 	{ "Undo load", lang_zh_TW_f735, 1 },

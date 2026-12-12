@@ -3355,3 +3355,9 @@ msgstr "RetroDS 只保存加密在这台设备上的登录令牌，从不保存�
 
 msgid "RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."
 msgstr "RetroDS 只保存仅你可读的登录令牌，从不保存你的密码。两者都只通过 https 发送给 RetroAchievements。"
+
+msgid "3. Type it on the other screen, then Enter."
+msgstr "3. 在另一个屏幕上输入，然后按 Enter。"
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "输入你的密钥，然后按 Enter（Esc：取消）："

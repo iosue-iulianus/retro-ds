@@ -3359,3 +3359,9 @@ msgstr "RetroDS tiene un token di accesso, cifrato su questo dispositivo, mai la
 
 msgid "RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."
 msgstr "RetroDS tiene un token di accesso, leggibile solo da te, mai la tua password. Entrambi vanno solo a RetroAchievements, via https."
+
+msgid "3. Type it on the other screen, then Enter."
+msgstr "3. Scrivila sull'altro schermo, poi Invio."
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "Scrivi la tua chiave, poi Invio (Esc: annulla):"

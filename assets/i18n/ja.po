@@ -3355,3 +3355,9 @@ msgstr "RetroDS が保存するのはこの本体に暗号化したサインイ�
 
 msgid "RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."
 msgstr "RetroDS が保存するのはあなただけが読めるサインイントークンだけで、パスワードは保存しません。どちらも RetroAchievements にだけ https で送られます。"
+
+msgid "3. Type it on the other screen, then Enter."
+msgstr "3. もう一方の画面で入力し、Enter を押します。"
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "キーを入力して Enter (Esc: キャンセル):"

@@ -150,8 +150,12 @@ bottom screen) sets both smaller alike.
 asks for the username and password (Android: a sign-in box with the
 password as dots; elsewhere typed here, the password as dots, Enter to go
 on, Esc to cancel); RetroDS keeps the token the server gives back, never
-the password. SteamGridDB key asks for the key the same way (pasting works,
-Ctrl+V on the desktop). Both are kept by `secret.c` (`secret.h`): on
+the password. SteamGridDB key asks for the key the same way. Android's
+boxes (these, the art picker's search, a bug report's note) and their
+keyboard open on the display the menus are on (the Duo's bottom screen:
+the owner, Dec 12, 2026); while an account or a key is entered, a window
+over the game list's art on the other screen says what to enter and where
+to get it (`draw_entry_help`; on the desktop too, while it's typed). Both are kept by `secret.c` (`secret.h`): on
 Android encrypted with a key in Android's Keystore, in the app's own
 no-backup folder, not in the RetroDS folder other apps can read; on the
 desktop in a file only its owner can read (`ra/login.cfg`,

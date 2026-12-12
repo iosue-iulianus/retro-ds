@@ -3355,3 +3355,9 @@ msgstr "RetroDS는 이 기기에 암호화한 로그인 토큰만 보관하고 �
 
 msgid "RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."
 msgstr "RetroDS는 나만 읽을 수 있는 로그인 토큰만 보관하고 비밀번호는 보관하지 않습니다. 둘 다 RetroAchievements에만 https로 보내집니다."
+
+msgid "3. Type it on the other screen, then Enter."
+msgstr "3. 다른 화면에서 입력하고 Enter를 누릅니다."
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "키를 입력하고 Enter (Esc: 취소):"
