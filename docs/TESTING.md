@@ -430,7 +430,8 @@ card stands for the clip card (clips are Android only).
   `RETRODS_SCREENS=1920x1080,1280x960` (with `RETRODS_WINDOW=1920x2040`)
   stands in for the Duo's two screens.
 - With no ROM arguments `scripts/check-games.sh` runs the suite (above);
-  with ROMs named it runs the older checks alone, as below.
+  with ROMs named it runs the older checks alone, as below. `--core`
+  picks the bsnes to run them with.
 - **The second screens' regression check:** `scripts/check-games.sh
   --alttp ROM --sm ROM --ff6 ROM` (`tools/check_games.py`, about 30 s on the host;
   FF6's: the party screen against the game's menu, every battle command's

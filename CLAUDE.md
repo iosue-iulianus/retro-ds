@@ -117,8 +117,8 @@ check, anything touching the owner's states, saves or settings.
   change: it has to load on the console.
 - **The game screen is the game:** it changes only where the second screen
   takes something over, listed in the game's page (a `cover` check). **When
-  unsure, show less** (the logo, the last good picture): wrong is worse than
-  nothing new.
+  unsure, show less** (the logo, the last good picture) and say what you
+  couldn't do: wrong is worse than nothing new.
 - **The suite runs once a commit, on the whole PC:** the quick check before
   a Duo build, the full `scripts/pr-check.sh` once before the pull request,
   `--full` before a release. Anything serial says why. (Full runs before
