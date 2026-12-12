@@ -2664,8 +2664,8 @@ msgstr "입력란에 키를 입력하세요..."
 msgid "Fill"
 msgstr "채우기"
 
-msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
-msgstr "채우기: 아트가 위 화면을 덮고 양옆이 잘립니다. 배너: 전체를 위쪽에 가로로."
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
+msgstr "채우기: 아트가 위 화면을 덮고 양옆이 잘립니다. 배너: 전체를 위쪽에 가로로. SteamGridDB 히어로 이미지가 있는 게임에서만."
 
 msgid "For this game only. Default follows Settings > App Appearance."
 msgstr "이 게임만. 기본값은 설정 > 앱 모양을 따릅니다."
@@ -3343,3 +3343,12 @@ msgstr "retroachievements.org 계정으로 캐주얼 모드에서 업적을 달�
 
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
 msgstr "retroachievements.org 계정으로 캐주얼 모드에서 업적을 달성하세요. RetroDS는 이 컴퓨터에 나만 읽을 수 있는 로그인 토큰을 보관합니다."
+
+msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
+msgstr "이 게임에는 SteamGridDB 히어로 이미지가 없습니다: '위 화면 아트'는 이미지가 있는 게임에서 보입니다."
+
+msgid "This game keeps its own %s (Art, Layout). Settings' shown here."
+msgstr "이 게임은 %s 값을 따로 유지합니다(아트, 레이아웃). 여기에는 설정 값이 보입니다."
+
+msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
+msgstr "이 게임은 모습의 일부를 따로 유지합니다(아트, 레이아웃). 여기에는 설정 값이 보입니다."

@@ -2664,8 +2664,8 @@ msgstr "入力欄にキーを入力..."
 msgid "Fill"
 msgstr "フィル"
 
-msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
-msgstr "フィル: アートが上画面を覆い、左右が切れます。バナー: 全体を上に横長で。"
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
+msgstr "フィル: アートが上画面を覆い、左右が切れます。バナー: 全体を上に横長で。 SteamGridDBのヒーロー画像があるゲームのみ。"
 
 msgid "For this game only. Default follows Settings > App Appearance."
 msgstr "このゲームだけ。デフォルトは 設定 > アプリの外観 に従います。"
@@ -3343,3 +3343,12 @@ msgstr "retroachievements.org のアカウントで、カジュアルモード�
 
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
 msgstr "retroachievements.org のアカウントで、カジュアルモードで実績を獲得します。RetroDS はこのパソコンにあなただけが読めるサインイントークンを保存します。"
+
+msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
+msgstr "このゲームにはSteamGridDBのヒーロー画像がありません:「上画面のアート」はヒーロー画像のあるゲームで表示されます。"
+
+msgid "This game keeps its own %s (Art, Layout). Settings' shown here."
+msgstr "このゲームは%sを独自に設定しています(アート、レイアウト)。ここでは設定の値を表示しています。"
+
+msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
+msgstr "このゲームは見た目の一部を独自に設定しています(アート、レイアウト)。ここでは設定の値を表示しています。"

@@ -2667,8 +2667,8 @@ msgstr "Gib den Schlüssel im Feld ein..."
 msgid "Fill"
 msgstr "Füllen"
 
-msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
-msgstr "Füllen: Das Bild bedeckt den oberen Bildschirm, die Seiten abgeschnitten. Banner: ganz, oben quer."
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
+msgstr "Füllen: Das Bild bedeckt den oberen Bildschirm, die Seiten abgeschnitten. Banner: ganz, oben quer. Nur bei Spielen mit einem SteamGridDB-Hero-Bild."
 
 msgid "For this game only. Default follows Settings > App Appearance."
 msgstr "Nur für dieses Spiel. Standard folgt Einstellungen > App-Darstellung."
@@ -3346,3 +3346,12 @@ msgstr "Schalte Erfolge im Casual-Modus mit deinem retroachievements.org-Konto f
 
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
 msgstr "Schalte Erfolge im Casual-Modus mit deinem retroachievements.org-Konto frei. RetroDS speichert ein Anmelde-Token auf diesem Computer, nur für dich lesbar."
+
+msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
+msgstr "Kein SteamGridDB-Hero-Bild für dieses Spiel: „Bild auf dem oberen Bildschirm“ zeigt sich bei Spielen mit einem."
+
+msgid "This game keeps its own %s (Art, Layout). Settings' shown here."
+msgstr "Dieses Spiel behält eigene Werte für %s (Bilder, Layout). Hier gezeigt: die Einstellungen."
+
+msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
+msgstr "Dieses Spiel behält teils sein eigenes Aussehen (Bilder, Layout). Hier gezeigt: die Einstellungen."

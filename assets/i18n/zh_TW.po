@@ -2664,8 +2664,8 @@ msgstr "在輸入框中輸入金鑰..."
 msgid "Fill"
 msgstr "填滿"
 
-msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top."
-msgstr "填滿：圖片覆蓋上屏，兩側裁掉。橫幅：完整顯示在頂部。"
+msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
+msgstr "填滿：圖片覆蓋上屏，兩側裁掉。橫幅：完整顯示在頂部。僅限有SteamGridDB主圖的遊戲。"
 
 msgid "For this game only. Default follows Settings > App Appearance."
 msgstr "僅本遊戲。預設跟隨 設定 > App 外觀。"
@@ -3343,3 +3343,12 @@ msgstr "使用你的 retroachievements.org 帳戶在休閒模式下取得成就�
 
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
 msgstr "使用你的 retroachievements.org 帳戶在休閒模式下取得成就。RetroDS 會在這台電腦上保存僅你可讀的登入權杖。"
+
+msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
+msgstr "此遊戲沒有SteamGridDB主圖：「上屏圖片」在有主圖的遊戲上顯示。"
+
+msgid "This game keeps its own %s (Art, Layout). Settings' shown here."
+msgstr "此遊戲保留自己的%s（圖片，版面）。這裡顯示的是設定的值。"
+
+msgid "This game keeps some of its own look (Art, Layout). Settings' shown here."
+msgstr "此遊戲保留部分自己的外觀（圖片，版面）。這裡顯示的是設定的值。"
