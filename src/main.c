@@ -18,6 +18,7 @@
 #include "paths.h"
 #include "ui.h"
 #include "ra.h"
+#include "sgdb.h"
 #include "update.h"
 #include "clocks.h"
 #include "i18n.h"
@@ -262,6 +263,7 @@ int main(int argc, char** argv) {
 	ui_language_changed(); /* (the fonts the language's script needs) */
 	ui_accent(cfg.accent);
 	ui_theme(cfg.lightTheme);
+	sgdb_take_config_key(&cfg); /* (retrods.cfg's key into RetroDS's own storage, #90) */
 	ra_init(&cfg); /* signs in to RetroAchievements in the background */
 	update_init(&cfg, exeDir, argc, argv);
 #ifdef __ANDROID__
@@ -269,9 +271,14 @@ int main(int argc, char** argv) {
 #endif
 	if (cfg.inputScript[0]) ui_load_script(cfg.inputScript);
 
+	bool toList = !cfg.rom[0];
 	if (cfg.rom[0]) {
-		while (game_run(&cfg, cfg.rom, false) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", cfg.rom);
-	} else {
+		enum GameExit x;
+		while ((x = game_run(&cfg, cfg.rom, false)) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", cfg.rom);
+		/* (a game a frontend sent that didn't open: the game list, saying why) */
+		if (x == GAME_NOT_OPENED && !uiQuit) toList = true, cfg.rom[0] = 0;
+	}
+	if (toList) {
 		char rom[1024];
 		while (!uiQuit && library_run(&cfg, rom, sizeof(rom))) {
 			fprintf(stderr, "starting %s\n", rom);

@@ -7,12 +7,13 @@ references, as each check in docs/games/*.md was first made. Run it before
 merging a branch that touches a second screen (scripts/check-games.sh
 builds the harness first).
 
-    check_games.py --alttp ROM --sm ROM --smw ROM [--yi ROM] --ff6 ROM [--sotn CUE] [--core SO] [--data DIR] [--out DIR] [--only NAME,...]
+    check_games.py --alttp ROM --sm ROM --smw ROM [--yi ROM] --ff6 ROM [--sotn CUE] [--core SO] [--data DIR] [--out DIR] [--only NAME,...] [-j N]
 
 --data: the test states (default ../test-data beside the repo); --out: where
 the harness writes (default a new folder in /tmp, removed when everything
 passes). A game whose ROM isn't given is skipped. Exits 1 if any check
-fails.
+fails. -j/--jobs: checks run side by side, each in a process of its own
+(the cores less one by default; the output in the same order as -j 1).
 
 A Link to the Past:
   items      the items screen's tilemap word for word as the game's
@@ -142,6 +143,8 @@ Final Fantasy VI (FF3 USA 1.0):
              a party made by tools/ff6_save.py, loaded through the game's
              Continue, a formation started, a turn waited for), from their
              states: the steps, what the page and the game must show
+             (RETRODS_CHECK_PART=k/n: every n-th row from the k-th, as the
+             suite's five ff6-check-cases-* run it side by side)
   ff6fresh   from power-on with no state and no save, through New Game and
              the opening to the first battle at Narshe: the commands page
              for Terra in her Magitek armour, then that battle soaked
@@ -1357,9 +1360,15 @@ FF6_SOAKS = [
 HARNESS_ASAN = os.path.join(REPO, "build", "host", "retrods-harness-asan")
 
 
+FF6_SHORT_SOAK = 10   # RETRODS_SOAKS=short (regress.py's short soaks, #96): each battle's first tenth
+
+
 def ff6_soak(rom, data, out):
     asan = os.path.exists(HARNESS_ASAN) and os.path.getmtime(HARNESS_ASAN) >= os.path.getmtime(os.path.join(REPO, "src", "ff6.c"))
+    short = os.environ.get("RETRODS_SOAKS") == "short"
     for k, (state, formation, kind, frames, seed) in enumerate(FF6_SOAKS):
+        if short:
+            frames //= FF6_SHORT_SOAK
         o = os.path.join(out, "soak-%d" % k)
         os.makedirs(o, exist_ok=True)
         script = os.path.join(o, "soak.txt")
@@ -1374,10 +1383,20 @@ def ff6_soak(rom, data, out):
         fails = re.findall(r"ff6 soak FAIL \(frame \d+\): (.*)", text)
         san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
         ok = r.returncode == 0 and m is not None and m.group(2) == "0" and not san
-        report("ff6soak", ok, "%s, formation %s %s: %s%s%s" % (
-            state[8:], formation, kind or "as the game chose", m.group(1) if m else "didn't run (exit %d)" % r.returncode,
+        report("ff6soak", ok, "%s, formation %s %s%s: %s%s%s" % (
+            state[8:], formation, kind or "as the game chose", " (short)" if short else "", m.group(1) if m else "didn't run (exit %d)" % r.returncode,
             ", with the sanitizers" if asan else ", NO sanitizers (make tools-asan)",
             "; " + "; ".join(([san.group(1)] if san else []) + fails[:3]) if not ok else ""))
+
+
+def check_part():
+    """(k, n): this run's share of a check split into parts (RETRODS_CHECK_PART=k/n,
+    tools/regress.py from a case's "part", #106): the rows whose index modulo n
+    is k - 1; (1, 1) is the whole check"""
+    m = re.fullmatch(r"(\d+)/(\d+)", os.environ.get("RETRODS_CHECK_PART", ""))
+    if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+        return 1, 1
+    return int(m.group(1)), int(m.group(2))
 
 
 def ff6_cases(rom, data, out):
@@ -1386,7 +1405,10 @@ def ff6_cases(rom, data, out):
     text and the game's memory must show, and must not"""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import ff6_cases as F
-    for c in F.CASES:
+    k, n = check_part()
+    for i, c in enumerate(F.CASES):
+        if i % n != k - 1:
+            continue
         path = F.state_path(data, c["name"])
         if not os.path.exists(path):
             report("ff6cases", False, "%s: no state (tools/ff6_cases.py make ROM)" % c["name"])
@@ -1901,6 +1923,52 @@ CHECKS = {
 }
 
 
+SOTN_JOB = "ra-sotn"   # (RetroAchievements on Symphony of the Night: ramap's and raunlock's, run once)
+
+
+def run_one(name, a, out):
+    """one check by name, as a serial run does it"""
+    if name == SOTN_JOB:
+        try:
+            ra_sotn(os.path.abspath(a.sotn), a.data, os.path.join(out, "ra-sotn"))
+        except Exception as ex:
+            report("ramap", False, "sotn could not run: %s" % ex)
+        return
+    game, fn = CHECKS[name]
+    if game == "ra":
+        roms = [(t, os.path.abspath(r)) for t, r in (("alttp", a.alttp), ("sm", a.sm), ("smw", a.smw), ("sotn", a.sotn)) if r]
+        try:
+            fn(roms, a.data, os.path.join(out, name))
+        except Exception as ex:
+            report(name, False, "could not run: %s" % ex)
+        return
+    rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw, "yi": a.yi, "ff6": a.ff6}[game]
+    if not rom:
+        print("%-9s skip (no %s ROM given)" % (name, game))
+        return
+    data = os.path.join(a.data, "a-link-to-the-past") if game == "alttp" else a.data
+    try:
+        fn(os.path.abspath(rom), data, os.path.join(out, name))
+    except Exception as ex:   # a check that can't run counts as failed
+        report(name, False, "could not run: %s" % ex)
+
+
+def run_captured(job):
+    """run_one in a worker process: (what it printed, what it reported)"""
+    import io
+    buf = io.StringIO()
+    old = sys.stdout
+    sys.stdout = buf
+    del results[:]
+    try:
+        run_one(*job)
+    except BaseException as ex:   # (whatever happens, the check is reported, not lost)
+        report(job[0], False, "could not run: %s" % ex)
+    finally:
+        sys.stdout = old
+    return buf.getvalue(), list(results)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--alttp", help="A Link to the Past (USA) ROM")
@@ -1913,6 +1981,8 @@ def main():
     ap.add_argument("--data", default=os.path.join(os.path.dirname(REPO), "test-data"))
     ap.add_argument("--out")
     ap.add_argument("--only", help="comma-separated: " + ",".join(CHECKS))
+    ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1),
+                    help="checks run side by side (default: the cores less one; 1: one after another)")
     a = ap.parse_args()
     global CORE
     if a.core:
@@ -1922,29 +1992,23 @@ def main():
             sys.exit("missing %s: run make tools (scripts/setup-host.sh once)" % p)
     out = a.out or tempfile.mkdtemp(prefix="check-games-")
     names = a.only.split(",") if a.only else list(CHECKS)
-    for name in names:
-        game, fn = CHECKS[name]
-        if game == "ra":
-            roms = [(t, os.path.abspath(r)) for t, r in (("alttp", a.alttp), ("sm", a.sm), ("smw", a.smw), ("sotn", a.sotn)) if r]
-            try:
-                fn(roms, a.data, os.path.join(out, name))
-            except Exception as ex:
-                report(name, False, "could not run: %s" % ex)
-            continue
-        rom = {"alttp": a.alttp, "sm": a.sm, "smw": a.smw, "yi": a.yi, "ff6": a.ff6}[game]
-        if not rom:
-            print("%-9s skip (no %s ROM given)" % (name, game))
-            continue
-        data = os.path.join(a.data, "a-link-to-the-past") if game == "alttp" else a.data
-        try:
-            fn(os.path.abspath(rom), data, os.path.join(out, name))
-        except Exception as ex:   # a check that can't run counts as failed
-            report(name, False, "could not run: %s" % ex)
+    jobs = [(name, a, out) for name in names]
     if a.sotn and (not a.only or {"ramap", "raunlock"} & set(names)):
-        try:
-            ra_sotn(os.path.abspath(a.sotn), a.data, os.path.join(out, "ra-sotn"))
-        except Exception as ex:
-            report("ramap", False, "sotn could not run: %s" % ex)
+        jobs.append((SOTN_JOB, a, out))
+    if a.jobs <= 1 or len(jobs) == 1:
+        for job in jobs:
+            run_one(*job)
+    else:
+        # each check in a process of its own (a fork: CORE and the options as
+        # set here), its own folder under out as before; what it prints and
+        # reports kept and given out in the order a serial run has (#94)
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=a.jobs, mp_context=multiprocessing.get_context("fork")) as pool:
+            for text, got in pool.map(run_captured, jobs):
+                sys.stdout.write(text)
+                sys.stdout.flush()
+                results.extend(got)
     failed = sum(1 for _, ok in results if not ok)
     print("\n%d of %d checks passed" % (len(results) - failed, len(results)))
     if failed or a.out:

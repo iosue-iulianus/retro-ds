@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 
 /* Look > Overlay style: RetroDS's own bezel drawn by the app in the
  * player's colours (bezel.c), or the player's PNGs in overlays/ (a screen
@@ -96,8 +97,8 @@ typedef struct Config {
 	int sgdbLogoSize;     /* steamgriddb_logo_size: its size, percent of the usual (70 to 150) */
 	bool sgdbBounce;      /* steamgriddb_bounce: the logo bobs gently on the top screen */
 	bool sgdbTiles;       /* steamgriddb_tiles: the grid's tiles are the hero with the logo over it */
-	char sgdbBrand[8];    /* steamgriddb_brand: RetroDS's own logo over it, at the top left | right */
-	int sgdbBrandSize;    /* steamgriddb_brand_size: its size, percent of the one without SteamGridDB: 100, 80, 65 or 0 (off) */
+	char sgdbBrand[8];    /* steamgriddb_brand: RetroDS's own logo over it (always at the top left): on | off */
+	int sgdbBrandSize;    /* steamgriddb_brand_size: its size, percent of the one without SteamGridDB: 100, 80 or 65 (0, from before: off) */
 	bool sgdbSave;        /* steamgriddb_save: the picture of where the game carries on from over it, bottom right */
 	char sgdbKey[80];     /* steamgriddb_key: the API key, instead of the one entered in Settings (never written by RetroDS) */
 	char esConfigDir[512]; /* EmulationStation's config folder (Settings: RetroDS in EmulationStation) */
@@ -125,6 +126,8 @@ typedef struct Config {
 	bool showAll;         /* library lists games without a map profile too */
 	char accent[16];      /* the menus' colour: red | purple | blue | teal | green | orange | pink (accent) */
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
+	char startAnim[8];    /* game_start_animation (#95): paced | 1.5 | 1 | 0.5 | off: the band's wipe when a game starts or closes */
+	bool startAnimTest;   /* game_start_animation_test: the animation in a scripted run too (look, duo-run; off otherwise) */
 	/* Super Mario World's second screen (SMW-20): only that game shows these rows */
 	char smwBackdrop[8];  /* game, sea, pattern, black */
 	char smwPanels[8];    /* black, cream */
@@ -142,6 +145,10 @@ typedef struct Config {
 	 * in (the game list's Settings, or ra_username below), 1, 0 */
 	char raMode[8];
 	char raUser[128], raPassword[256]; /* instead of the Settings' sign-in */
+	/* the file ra_password / steamgriddb_key came from, empty if none or the
+	 * command line: RetroDS moves them out of it into its own storage (#90:
+	 * the password once signed in, as a token; the key as it is) */
+	char raPasswordFrom[1100], sgdbKeyFrom[1100];
 	char raHost[256];     /* testing: another server */
 	bool updateCheck;     /* look for a new release once a day (the game list's Settings can switch it) */
 	char updateUrl[256];  /* testing: the release API to ask instead of GitHub's */
@@ -211,5 +218,10 @@ bool config_key_per_game(const char* key);
 /* Parses --key=value / --flag arguments and an optional ROM path. Returns false on error. */
 bool config_parse_args(Config* c, int argc, char** argv);
 void config_usage(const char* argv0);
+
+/* RetroDS's own logo is shown over the art (steamgriddb_brand On, and a size) */
+static inline bool config_brand_on(const Config* c) {
+	return strcmp(c->sgdbBrand, "off") && c->sgdbBrandSize > 0;
+}
 
 #endif

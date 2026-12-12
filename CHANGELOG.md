@@ -6,6 +6,36 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Starting a game** (#95): RetroDS's logo's slanted underline drops
+  out of the logo, becomes a tall band across both screens and wipes to
+  the game, in your Color, two ways picked at random. It takes as long as
+  the game takes to load (RetroDS remembers each game's last load), and the
+  game loads while it plays. Closing a game plays it backwards over the
+  game list, and closing RetroDS wipes it away the same way.
+- **Settings > Integrations** (#53), for the apps RetroDS works with: a
+  list on the left, the chosen one on the right with how to use it.
+  - **Cocoon FE:** Export player files saves `snes.yaml` and `psx.yaml` in
+    `RetroDS/cocoon`; import them in Cocoon FE as custom players, then
+    pick RetroDS as a platform's default player or for one game.
+  - **ES-DE:** RetroDS in ES-DE makes RetroDS the first emulator for ES-DE's
+    Super Nintendo and PlayStation games (ES-DE's others stay); switching it
+    off takes RetroDS out again. It was hidden since it only knew Game Boy
+    Advance games, from GBA DS; what that put in ES-DE is taken out.
+- **Settings > Integrations has RetroAchievements and SteamGridDB too**
+  (#90), first in its list: the RetroAchievements sign-in (from System)
+  and SteamGridDB art's switch and key (from App Appearance). App
+  Appearance is now **Look and Feel**; SteamGridDB art's look stays there.
+  On a computer they're typed in Settings instead of written in
+  `retrods.cfg`.
+- **Your sign-in and key are kept safer** (#90): on Android the
+  RetroAchievements token and the SteamGridDB key are encrypted with a key
+  in Android's Keystore and kept in RetroDS's own storage, not the RetroDS
+  folder other apps can read (moved there the first time). A password or
+  key in `retrods.cfg` is moved out of it the same way. They go over https
+  only, and never to the log or a bug report.
+- **A game another app sends that doesn't open** now says why on the game
+  list (couldn't find it, not a kind of game RetroDS plays, couldn't open
+  it) instead of RetroDS opening its list with nothing said, or closing.
 - **RetroAchievements says when a version isn't supported.** A game whose
   achievements are known not to work with your copy (Final Fantasy III 1.0:
   its set needs Rev 1) now says "Not supported by RetroAchievements" when it

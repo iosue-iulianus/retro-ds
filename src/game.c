@@ -13,6 +13,7 @@
 #include "sotn.h"
 #include "hotkeys.h"
 #include "paths.h"
+#include "wipe.h"
 #include "ui.h"
 #include "bezel.h"
 #include "ra.h"
@@ -143,6 +144,7 @@ static uint64_t bugFrame, bugStart;
 static uint16_t bugKeys[BUG_LOG];
 static struct {
 	void* st;
+	size_t stN;     /* st's size: the game's state size when it was made (a later game's may be bigger) */
 	uint64_t frame;
 	bool have;
 	uint64_t turn;  /* the loop turn it was taken in (bugTurn) */
@@ -229,7 +231,16 @@ static void bug_tick(uint32_t nextKeys) {
 	}
 	if (any && bugFrame < newest + every) return;
 	if (any && bugFrame == newest) return;
-	if (!bugSnap[oldest].st) bugSnap[oldest].st = malloc(emu_state_size(&emu));
+	/* (sized for this game: the buffers outlive a game, and one closed for
+	 * the list may have had smaller states. Yoshi's Island's after Super
+	 * Mario World's were written 31 KB past their end: a crash on the Duo) */
+	size_t need = emu_state_size(&emu);
+	if (bugSnap[oldest].st && bugSnap[oldest].stN != need) {
+		fprintf(stderr, "bug log: a state is now %zu bytes, not %zu: its buffer made again\n", need, bugSnap[oldest].stN);
+		free(bugSnap[oldest].st);
+		bugSnap[oldest].st = NULL;
+	}
+	if (!bugSnap[oldest].st) bugSnap[oldest].st = malloc(need), bugSnap[oldest].stN = need;
 	if (!bugSnap[oldest].st) return;
 	Uint64 t0 = SDL_GetPerformanceCounter();
 	bugSnap[oldest].have = emu_state_save_live(&emu, nextKeys, bugSnap[oldest].st);
@@ -644,6 +655,16 @@ static const SDL_Color C_DIS = { 100, 100, 120, 255 };
 static Cheats cheats;
 static SDL_Rect tab_rect(int scr, int t);
 static SDL_Rect ach_area(int scr);
+static SDL_Color pause_dim(void);
+/* a short line over the game's picture ("Saved for this game", the cheats'
+ * count): on a plain key, which follows the theme (#87: no grey reads on
+ * every game's picture) */
+static void over_game_text(int scr, int x, int y, int cap, const char* text, int align) {
+	int w = ui_font_width(TF_BODY, cap, text) + cap * 2, h = cap * 2;
+	int x0 = align < 0 ? x - cap : align > 0 ? x - w + cap : x - w / 2;
+	ui_key(scr, (SDL_Rect) { x0, y - h / 2, w, h }, h / 2, KEY_PLAIN);
+	ui_font_text(scr, TF_BODY, x, y, cap, text, C_TEXT, align);
+}
 
 /* Every label a pause-menu button can show, for sizing the text so the
  * widest fits (item_label gives the current one). */
@@ -1005,7 +1026,7 @@ static void draw_cheats(int scr) {
 	/* top: Back box (where the Game tab is) and the title */
 	SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 	ui_fill_round(scr, b, C_BTN, rad);
-	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", ui_ink_on(C_BTN));
 	ui_fill_round(scr, t, C_BTN_EDGE, rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Cheats", ui_ink_on(C_BTN_EDGE));
 	/* (the list on a glass panel: rows as text, a faint line between them) */
@@ -1033,9 +1054,14 @@ static void draw_cheats(int scr) {
 		fit_text(line, sizeof(line), TF_BODY, tcap, c->desc, nameW);
 		ui_font_text(scr, TF_BODY, g.x + px * 4, y + g.rowH / 2, tcap, line, C_TEXT, -1);
 		SDL_Rect pill = { g.x + g.w - pillW - px * 3, y + px * 2, pillW, g.rowH - px * 4 };
-		ui_fill_round(scr, pill, c->on ? (SDL_Color) { 64, 168, 112, 255 } : (SDL_Color) { 60, 56, 84, 255 }, px * 2);
+		/* (On green, Off dark, or pale in the light theme; each pill's ink
+		 * as given, not the light theme's ink for text on its panel: #87) */
+		bool pale = !c->on && ui_theme_light();
+		SDL_Color pc = c->on ? (SDL_Color) { 64, 168, 112, 255 } : pale ? (SDL_Color) { 205, 206, 214, 255 } : (SDL_Color) { 60, 56, 84, 255 };
+		ui_fill_round(scr, pill, pc, px * 2);
+		if (!pale) ui_dark_layer(scr, pill);
 		ui_label(scr, pill.x + pill.w / 2, pill.y + pill.h / 2, tcap, c->on ? "On" : "Off",
-		         c->on ? C_TEXT : (SDL_Color) { 160, 156, 184, 255 });
+		         c->on || pale ? ui_ink_on(pc) : (SDL_Color) { 160, 156, 184, 255 });
 	}
 	ui_clip(scr, NULL);
 	/* scroll bar */
@@ -1054,7 +1080,7 @@ static void draw_cheats(int scr) {
 	}
 	char count[48];
 	snprintf(count, sizeof(count), tr("%d on"), cheats_on(&cheats));
-	ui_font_text(scr, TF_BODY, r.w - px * 4, r.h - g.tpx * 5, tcap, count, C_DIS, 1);
+	over_game_text(scr, r.w - px * 4, r.h - g.tpx * 5, tcap, count, 1);
 }
 
 /* ---------------------------------------------------------------- patches screen (GEN-9)
@@ -1655,7 +1681,7 @@ static void draw_patches(int scr) {
 	int rad = menu_geom(scr).rad, cap = menu_geom(scr).cap;
 	SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 	ui_fill_round(scr, b, C_BTN, rad);
-	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", ui_ink_on(C_BTN));
 	ui_fill_round(scr, t, C_BTN_EDGE, rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Patches", ui_ink_on(C_BTN_EDGE));
 	/* (the list on a glass panel: rows as text, a faint line between them) */
@@ -2690,7 +2716,7 @@ static void draw_ovl_menu(int scr) {
 	int rad = mg.rad, cap = mg.cap;
 	SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 	ui_fill_round(scr, b, C_BTN, rad);
-	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", ui_ink_on(C_BTN));
 	ui_fill_round(scr, t, C_BTN_EDGE, rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Overlays", ui_ink_on(C_BTN_EDGE));
 	int rows[8], n = ovl_rows(rows);
@@ -2791,7 +2817,7 @@ static void draw_hex(int scr) {
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 12, 10, 22, 255 });
 	SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 	ui_fill_round(scr, b, C_BTN, mg.rad);
-	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, mg.cap, "Back", C_TEXT);
+	ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, mg.cap, "Back", ui_ink_on(C_BTN));
 	ui_fill_round(scr, t, C_BTN_EDGE, mg.rad);
 	ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, mg.cap, "Hex color", ui_ink_on(C_BTN_EDGE));
 	SDL_Rect f = hex_field(scr);
@@ -3053,13 +3079,13 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 	/* the bar (This game's rows are kept for this game: a line saying so) */
 	if (curPage == PG_THISGAME) {
 		SDL_Rect r = srow_rect(scr, 0);
-		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, tr("Saved for this game"), C_DIS);
+		over_game_text(scr, r.x + r.w / 2, r.y + r.h / 2, cap, tr("Saved for this game"), 0);
 	}
 	for (int h = 0; h < 2 && curPage != PG_THISGAME; ++h) {
 		SDL_Rect r = scope_rect(scr, h);
 		bool on = (h == 1) == scopeAll;
 		ui_key(scr, r, rad, on ? (rowSel == 0 ? KEY_SEL : KEY_LIT) : KEY_PLAIN);
-		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, h ? "All games" : "This game", on ? (rowSel == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT))) : C_DIS);
+		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, h ? "All games" : "This game", on ? (rowSel == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT))) : pause_dim());
 	}
 	const char* note = NULL;
 	bool noteGold = false;
@@ -3198,7 +3224,7 @@ static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Col
 		F(4, 13, 16, 9.5f, 1.5f, fg);
 		F(6, 15, 12, 5.5f, 0.5f, bg);
 		break;
-	case PG_LOOK: /* a painter's palette: the Look page, Settings > App Appearance */
+	case PG_LOOK: /* a painter's palette: the Look page, Settings > Look and Feel */
 		ui_icon(scr, ICON_APPEARANCE, pic, fg);
 		break;
 	case PG_CONTROLS: /* a gamepad */
@@ -3216,6 +3242,13 @@ static void draw_tab_icon(int scr, int page, SDL_Rect box, SDL_Color fg, SDL_Col
 	case PG_FF: /* fast forward */
 		icon_tri(scr, b, size, 2.5f, 5, 9.5f, 14, 1, fg);
 		icon_tri(scr, b, size, 12, 5, 9.5f, 14, 1, fg);
+		break;
+	case GAME_ICON_INTEGRATIONS: /* a plug: Settings > Integrations (other apps) */
+		F(7, 1.5f, 2.8f, 6.5f, 1, fg);
+		F(14.2f, 1.5f, 2.8f, 6.5f, 1, fg);
+		F(4, 7, 16, 8.5f, 3, fg);
+		F(8, 14, 8, 4.5f, 2, fg);
+		F(10.6f, 17.5f, 2.8f, 5, 1, fg);
 		break;
 	}
 #undef F
@@ -3567,7 +3600,7 @@ static void draw_slot_pic(int scr, const PauseGeom* g, int i, SDL_Rect r, int ri
 		return;
 	}
 	int c = bigEmpty ? g->cap : g->cap * 4 / 5;
-	SDL_Color ink = ui_theme_light() ? (SDL_Color) { 150, 152, 166, 255 } : (SDL_Color) { 96, 96, 112, 255 };
+	SDL_Color ink = pause_dim(); /* (the menu's secondary grey: #87) */
 	ui_font_text(scr, TF_BOLD, r.x + r.w / 2, r.y + r.h / 2 - (bigEmpty ? c : 0), c, tr("Empty"), ink, 0);
 	if (bigEmpty) {
 		/* (between the arrows) */
@@ -3840,7 +3873,7 @@ static void draw_menu(void) {
 		rad = menu_geom(scr).rad;
 		SDL_Rect b = tab_rect(scr, 0), t = tab_rect(scr, 1);
 		ui_fill_round(scr, b, C_BTN, rad);
-		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT);
+		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, "Back", C_TEXT); /* (#84's to change) */
 		ui_fill_round(scr, t, C_BTN_EDGE, rad);
 		ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, "Achievements", ui_ink_on(C_BTN_EDGE));
 		ra_list_draw(scr, ach_area(scr));
@@ -6909,6 +6942,7 @@ enum GameExit game_run(Config* c, const char* rom, bool fromLibrary) {
 		ui_layout_pictures();
 	}
 	enum GameExit x = game_run_inner(c, rom, fromLibrary);
+	wipe_cancel(); /* (#95: a game that didn't open: no band waiting for it) */
 	ui_stick_dpad(true);
 	/* back to the settings for all games (with what was changed for them meanwhile) */
 	const unsigned char *b = (const unsigned char*) &before, *a = (const unsigned char*) &after;
@@ -6931,16 +6965,33 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	game_keys_reload();
 	patches_setup(rom); /* GEN-9: the patches folder, what's on, and the plan every core opens the ROM with */
 	const System* sys = system_for_path(rom);
+	/* (a game that doesn't open: back to the list with why; one a frontend
+	 * sent as well, rather than quitting with nothing said, #53) */
+	enum GameExit notOpened = fromLibrary ? GAME_TO_LIBRARY : GAME_NOT_OPENED;
+	const char* name = strrchr(rom, '/') ? strrchr(rom, '/') + 1 : rom;
+	if (!fromLibrary) wipe_start(cfg, rom, false); /* #95: from a frontend, the logo on black, then the band */
+	struct stat romSt;
+	if (stat(rom, &romSt) != 0) {
+		/* (a frontend's list from before the file was renamed or moved: Cocoon FE sent one) */
+		fprintf(stderr, "game: %s isn't there\n", rom);
+		ui_osd_long("Couldn't find %s. If it was moved or renamed, rescan your games in the app you started it from.", name);
+		return notOpened;
+	}
+	if (!sys) {
+		fprintf(stderr, "game: %s isn't a kind of game RetroDS plays\n", rom);
+		ui_osd_long("RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games.", name);
+		return notOpened;
+	}
 	char biosPath[1200];
-	if (sys && !emu_bios_present(sys, biosPath, sizeof(biosPath))) {
+	if (!emu_bios_present(sys, biosPath, sizeof(biosPath))) {
 		/* (the player's own BIOS, never shipped) */
 		fprintf(stderr, "game: no BIOS, %s isn't there\n", biosPath);
 		ui_osd_long("%s games need the BIOS %s: put it in %s", sys->name, sys->bios, emu_bios_dir());
-		return fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP;
+		return notOpened;
 	}
-	if (!emu_open(&emu, rom, gp.sav, true)) {
-		ui_osd("Couldn't load the game");
-		return fromLibrary ? GAME_TO_LIBRARY : GAME_QUIT_APP;
+	if (!wipe_emu_open(&emu, rom, gp.sav)) { /* (#95: the band moves on while the core opens) */
+		ui_osd_long("Couldn't open %s.", name);
+		return notOpened;
 	}
 	fprintf(stderr, "game %s (%s), save %s\n", gp.base, emu.gameCode, gp.sav);
 	{
@@ -6952,6 +7003,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	} else {
 		ra_game_start(&emu, rom);
 	}
+	wipe_pump();
 	cheats_load(&cheats, cfg, rom, emu.gameCode, gp.cheats);
 	if (cheats_on(&cheats)) game_cheats_apply();
 	cheatsOpen = false;
@@ -6979,6 +7031,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	logoSub = 1;
 	if (ui_load_logo(cfg, rom, emu.gameCode, logoTex, &logoW, &logoH, &logoPixel)) make_logo_canvas();
 	logoProvisional = ui_logo_provisional();
+	wipe_pump();
 
 	memset(pageLen, 0, sizeof(pageLen));
 	memset(rowN, 0, sizeof(rowN));
@@ -7084,6 +7137,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 	}
 	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: up from the start) */
+	wipe_pump();
 	rewind_setup();
 
 	/* The device runs at a fixed rate. The GBA's own rate follows the game's
@@ -7172,7 +7226,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	enum GameExit exitTo = GAME_QUIT_APP;
 	bool done = false;
 	bool wasMenu = false;
+	bool wipedNow = false; /* (#95: this turn played the start's wipe: its time isn't a stall or a slow frame) */
 
+	/* #95: the game's loaded: the band up at the left edge before its first frame */
+	wipe_wait_band();
 	pacedFallback = false; /* (a new game: matched again, if it's on) */
 	pacing_update();
 	const double freq = (double) SDL_GetPerformanceFrequency();
@@ -7197,7 +7254,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			const LoopMarks* p = &loopCur;
 			int queueMs = audio ? (int) (SDL_GetQueuedAudioSize(audio) / 4 * 1000 / want.freq) : 0;
 			double gap = p->valid ? (double) (t - p->top) * msPer : 0;
-			if (gap > STALL_MS && gap < 5000) {
+			if (gap > STALL_MS && gap < 5000 && !wipedNow) {
 				++stallCount;
 				if (gap > stallWorst) stallWorst = gap;
 				if (stallLogged < STALL_LINES) {
@@ -7217,6 +7274,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				}
 			}
 			loopCur = (LoopMarks) { .top = t, .cpuMs = thread_cpu_ms(), .preempt = thread_preemptions(), .queueMs = queueMs, .frame = (unsigned long long) frameCount };
+			wipedNow = false;
 		}
 		ahead_sync(); /* the core is the loop's again */
 		loopCur.synced = SDL_GetPerformanceCounter();
@@ -8291,6 +8349,15 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			 * for tests, whose frames are counted exactly) */
 			const bool keep = cfg->keepSound && audio && !ff && !rewinding && !noPace && !ui_scripted();
 			if (keep) keeper_arm(keys, audio, want.freq, targetQueued * 3, aheadInFlight ? 1 : 0);
+			if (wipe_wipe_due()) {
+				/* #95: the band's wipe over the game's first frame, at the
+				 * display's rate; the game (and its sound) held until it's done */
+				if (audio) SDL_PauseAudioDevice(audio, 1);
+				wipe_play_over_game(draw_game);
+				if (audio) SDL_PauseAudioDevice(audio, 0);
+				wipedNow = true; /* (its time isn't this frame's: no slow frame noted) */
+				audioQuietUntil = frameCount + 150;
+			}
 			script_shot();
 			ui_present();
 			if (keep) {
@@ -8304,6 +8371,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					keptTotal += kept;
 				}
 			}
+		} else {
+			ra_undrawn_frame();
 		}
 		Uint64 drawT1 = SDL_GetPerformanceCounter();
 		drawTicks += drawT1 - drawT0;
@@ -8321,8 +8390,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			double total = (double) (drawT1 - workT0) * msPer;
 			/* matched, each frame includes the wait for the display's refresh:
 			 * only one that missed its refresh (about two frames long) is slow */
-			if (!ff && !rewinding && pacedHz > 0 && total > frameSec * 1000.0 * 1.4) ++pacedMisses;
-			if (!ff && total > frameSec * 1000.0 * (pacedHz > 0 ? 1.4 : 1.0)) {
+			if (!ff && !rewinding && !wipedNow && pacedHz > 0 && total > frameSec * 1000.0 * 1.4) ++pacedMisses;
+			if (!ff && !wipedNow && total > frameSec * 1000.0 * (pacedHz > 0 ? 1.4 : 1.0)) {
 				SlowFrame f = { total, (double) (emuT0 - workT0) * msPer, (double) (emuT1 - emuT0 - raT) * msPer, (double) raT * msPer,
 					            (double) (drawT0 - emuT1) * msPer, (double) (drawT1 - drawT0) * msPer, 0, 0, 0,
 					            (unsigned long long) frameCount };
@@ -8399,6 +8468,14 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	keeper_stop();
 	ahead_stop(); /* before anything else touches the core */
+	if (!uiQuit && (exitTo == GAME_TO_LIBRARY || exitTo == GAME_QUIT_APP)) {
+		/* #95: the game's screens as they are, without the menu: the band
+		 * wipes them back to the list, or away as RetroDS closes */
+		ui_clear();
+		draw_game();
+		if (exitTo == GAME_TO_LIBRARY) wipe_close(cfg);
+		else wipe_exit(cfg);
+	}
 	ui_script_reader(NULL, NULL);
 	ui_on_background(NULL);
 	ui_on_foreground(NULL);

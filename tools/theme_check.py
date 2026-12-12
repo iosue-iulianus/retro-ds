@@ -8,16 +8,18 @@ red, purple, blue, teal, green, orange, pink), 14 combinations.
     tools/theme_check.py --list          the pages and what opens each
     tools/theme_check.py test            its self-test (no app, no ROM)
 
-Each run is the real app without a screen (tools/look.py) with
-RETRODS_THEME_AUDIT set: beside each picture the app writes what that frame
-drew that the theme decides (text, icons, keys, panels, fills: ui.c's
+Each page is one start of the real app without a screen (tools/look.py) with
+RETRODS_THEME_AUDIT set: it opens the page once, then takes its picture in
+each combination in turn, switched live (the script's THEME: line, as
+Settings puts them to use; #87). Beside each picture the app writes what that
+frame drew that the theme decides (text, icons, keys, panels, fills: ui.c's
 audit_add), with its rect and colour. Per page and combination:
 
   contrast   every piece of text against what is behind it, measured on the
              picture: the text's colour as drawn (its alpha over the
              background) against the middle colour of a ring round it.
-             WCAG's floors: 4.5:1 for body text, 3:1 for large text (18 pt,
-             or 14 pt bold, taking a CSS pixel as an Android dp) and icons.
+             The floors are what's hard to read (the owner, Dec 10, 2026, #87;
+             not WCAG's 4.5:1): 3:1 for text, 2:1 for icons and signs.
              Text that isn't in the picture (covered, scrolled away) is passed over.
   selected   on a screen with a selected key (or an amber one asking first)
              and plain keys: the selected one's face differs from every plain
@@ -58,13 +60,14 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import games  # noqa: E402
 import look   # noqa: E402
+import regress  # noqa: E402
 
 REPO = games.REPO
 THEMES = ("dark", "light")
 ACCENTS = ("red", "purple", "blue", "teal", "green", "orange", "pink")   # config.c's chAccent
 COMBOS = ["%s-%s" % (t, a) for t in THEMES for a in ACCENTS]
 
-BODY, LARGE, ICON, SELECTED = 4.5, 3.0, 3.0, 3.0
+TEXT, ICON, SELECTED = 3.0, 2.0, 3.0
 SELECTED_DE = 25.0
 UI_WARN = (245, 166, 35)   # ui.h
 # the theme's own fixed colours, which mean the same in every colour: the
@@ -77,12 +80,19 @@ OWN = {UI_WARN, (150, 10, 10), (255, 112, 112), (200, 44, 44)}
 MARKS = {
     "list-grid": "Settings",
     "list-list": "Super Mario World",
-    "settings": "App Appearance",
+    "settings": "Look and Feel",
     "settings-in-game": "Save on quit",
     "settings-appearance": "Light/dark mode",
+    "settings-appearance-menus": "Pause menu",
+    "settings-appearance-art": "Top screen art",
+    "settings-appearance-logos": "RetroDS logo size",
     "settings-screens": "Game screen",
     "settings-controls": "Left stick as D-pad",
     "settings-speed": "Show FPS",
+    "settings-integrations": "Sign in",
+    "settings-integrations-sgdb": "SteamGridDB key",
+    "settings-integrations-cocoon": "Export player files",
+    "settings-integrations-esde": "RetroDS in ES-DE",
     "settings-system": "Updates",
     "help": "Playing",
     "help-games": "Super Metroid",
@@ -159,29 +169,45 @@ def press(b, gap=10):
 
 # The runs: each opens its pages in turn, a SHOT each (the page's name).
 # Every page: (name, what it is). "mock": a stand-in server the run needs.
+# tools/suite_check.py (#99) finds the source's pages here by what they are:
+# "Settings > NAME" (each Settings tile), "the NAME page" (each pause menu
+# page), "Help...: NAME" (each Help tab), "Settings > Integrations, NAME
+# chosen" (each integration), "NAME:" (each pause menu layout). A page added
+# to one of those lists in the source and not here fails it.
 RUNS = [
     {
         "name": "list", "game": "smw", "state": "list", "more_games": True,
         "pages": [
             ("list-grid", "the game list as a grid of tiles, the first selected"),
             ("list-list", "the game list as names (X), the first selected"),
-            ("settings", "Settings' first page: six tiles and Back"),
+            ("settings", "Settings' first page: seven tiles and Back"),
             ("settings-in-game", "Settings > In-Game"),
-            ("settings-appearance", "Settings > App Appearance"),
+            ("settings-appearance", "Settings > Look and Feel, Theme chosen (two panes, #93)"),
+            ("settings-appearance-menus", "Settings > Look and Feel, Menus chosen, its rows selected"),
+            ("settings-appearance-art", "Settings > Look and Feel, Library Art chosen (SteamGridDB off: every row greyed, and why)"),
+            ("settings-appearance-logos", "Settings > Look and Feel, Library Logos chosen (every row greyed, and why)"),
             ("settings-screens", "Settings > Dual Screens"),
             ("settings-controls", "Settings > Controls"),
             ("settings-speed", "Settings > Speed and Sound"),
+            ("settings-integrations", "Settings > Integrations, RetroAchievements chosen (signed out: Sign in, #90)"),
+            ("settings-integrations-sgdb", "Settings > Integrations, SteamGridDB chosen (its switch and key, #90)"),
+            ("settings-integrations-cocoon", "Settings > Integrations, Cocoon FE chosen (#53)"),
+            ("settings-integrations-esde", "Settings > Integrations, ES-DE chosen (not installed here: its row greyed)"),
             ("settings-system", "Settings > System"),
             ("help", "Help (SELECT): General"),
             ("help-games", "Help: Supported Games"),
         ],
         "script": ["60 SHOT:list-grid"] + press("X") + ["+10 SHOT:list-list"] + press("START") +
                   ["+16 SHOT:settings"] + press("A") + ["+16 SHOT:settings-in-game"] + press("B") +
-                  press("RIGHT") + press("A") + ["+16 SHOT:settings-appearance"] + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:settings-appearance"] + press("DOWN") + press("RIGHT") +
+                  ["+10 SHOT:settings-appearance-menus"] + press("R") + ["+10 SHOT:settings-appearance-art"] +
+                  press("R") + ["+10 SHOT:settings-appearance-logos"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-screens"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-controls"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-speed"] + press("B") +
-                  press("RIGHT") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("DOWN") + ["+10 SHOT:settings-integrations-sgdb"] +
+                  press("DOWN") + ["+10 SHOT:settings-integrations-cocoon"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
+                  press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
                   press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
     },
     {
@@ -208,7 +234,8 @@ RUNS = [
             ("screenshot-card", "Take screenshot's card: the picture, Cancel and Save"),
             ("notice", "the app's notice over the game (Screenshot deleted)"),
         ],
-        "script": ["50 SHOT:ra-loaded", "200 RA_NOTE", "+30 SHOT:ra-notice", "+200 HOME", "+4 -", "+20 SHOT:pause-game"] +
+        # (RA_NOTE after the set-loaded notice has gone: 4.5 s, 270 ticks on the exact clock, from about tick 40)
+        "script": ["50 SHOT:ra-loaded", "340 RA_NOTE", "+30 SHOT:ra-notice", "+200 HOME", "+4 -", "+20 SHOT:pause-game"] +
                   press("DOWN") + press("A") + ["+10 SHOT:pause-confirm"] + press("UP") +
                   press("LEFT") + ["+10 SHOT:pause-slot"] + press("R") + ["+16 SHOT:pause-this-game"] +
                   press("R") + ["+16 SHOT:pause-screens"] + press("UP") + ["+10 SHOT:pause-bar"] +
@@ -320,14 +347,6 @@ def ring(px, item, screens, inner, width):
     return block[~inside.reshape(-1)]
 
 
-def text_large(item, ppi):
-    """WCAG's large text: 18 pt, or 14 pt bold; a CSS pixel taken as an Android dp (1/160 in)"""
-    cap = item["size"] * (7 if item["kind"] == "t" else 1)
-    em_dp = cap / 0.70 / ppi * 160.0      # (Barlow's capitals are 0.70 of its em)
-    bold = item["kind"] == "l" and item["state"] == 0   # (TF_BOLD)
-    return em_dp >= 24.0 or (bold and em_dp >= 18.67)
-
-
 def dilate(m, n):
     """a mask grown by n pixels (a square)"""
     out = m.copy()
@@ -341,7 +360,7 @@ def dilate(m, n):
     return out
 
 
-def measure_text(px, item, screens, ppi):
+def measure_text(px, item, screens):
     """{"ratio", "need", "fg", "bg"} or None (not in the picture). The
     background is what is right beside the letters (an outline or a shadow
     round them counts, as WCAG has it), or, when the letters can't be told
@@ -375,10 +394,7 @@ def measure_text(px, item, screens, ppi):
         if band.sum() >= 10:
             bg = np.median(area[band], axis=0)
             fg = c * a + bg * (1 - a)
-    if item["kind"] == "i" or item["text"].strip() in GLYPHS:
-        need = ICON
-    else:
-        need = LARGE if text_large(item, ppi) else BODY
+    need = ICON if item["kind"] == "i" or item["text"].strip() in GLYPHS else TEXT
     return {"ratio": ratio(fg, bg), "need": need, "fg": tuple(int(v) for v in fg), "bg": tuple(int(v) for v in bg)}
 
 
@@ -396,7 +412,7 @@ def face(px, item, screens):
 
 
 SURFACES = "fpgk"
-# text that is a sign, not words (a row's arrows): held to the icons' 3:1
+# text that is a sign, not words (a row's arrows): held to the icons' floor
 GLYPHS = {"\u2039", "\u203a", "<", ">", "\u2190", "\u2192"}
 
 
@@ -433,7 +449,7 @@ def uncovered(items):
     return out
 
 
-def check_shot(png_window, draws_path, ppi_of):
+def check_shot(png_window, draws_path):
     """one page in one combination: (failures [str], measures {...}, items)"""
     theme, screens, all_items = parse_draws(draws_path)
     items = uncovered(all_items)
@@ -446,7 +462,7 @@ def check_shot(png_window, draws_path, ppi_of):
             continue   # (greyed out: WCAG leaves inactive controls out; ui_inactive)
         if it["color"][3] < 128:
             continue   # (a shadow or glow under text, not text to read)
-        m = measure_text(px, it, screens, ppi_of(screens[it["screen"]]))
+        m = measure_text(px, it, screens)
         if not m:
             continue
         texts.append((it, m))
@@ -566,12 +582,41 @@ def start_mock(kind, work):
     return srv, settings
 
 
-def run_one(run, combo, out, work):
-    theme, accent = combo.split("-")
+# One combination's picture to the next: the THEME: line, then the picture
+# two ticks later (glass keys and text are made again as they're drawn); 14
+# of them fit inside a notice's few seconds. Each catches the selected key's
+# breathing glow (outside the key) at another moment: measured on the same
+# moment (a whole breath, 144 ticks, apart) the pictures were the same as
+# fresh starts' to the pixel, but one page took 283 s instead of 36 (#87,
+# host), and the measures read a key's face and the text on it, not its glow
+STEP, SETTLE = 4, 2
+
+
+def page_script(run, page, combos):
+    """the run's script up to the page's picture, the other pictures left out,
+    then the page in each combination: [(tick, what)] with ticks counted
+    from the start, shots named after their combination"""
+    lines, tick = [], 0
+    for ln in run["script"]:
+        t, what = ln.split(None, 1)
+        tick = tick + int(t[1:]) if t.startswith("+") else int(t)
+        if what == "SHOT:" + page:
+            out = lines + [(tick, "SHOT:" + combos[0])]
+            for i, c in enumerate(combos[1:], 1):
+                out += [(tick + i * STEP - SETTLE, "THEME:" + c), (tick + i * STEP, "SHOT:" + c)]
+            return out
+        if not what.startswith("SHOT:"):
+            lines.append((tick, what))
+    raise SystemExit("theme check: run %s has no SHOT:%s" % (run["name"], page))
+
+
+def run_page(run, page, combos, out, work, logos=None):
+    """one start of the app for a page: its pictures in every combination"""
+    theme, accent = combos[0].split("-")
     settings = {"theme": theme, "accent": accent}
     settings.update(run.get("settings", {}))
     if run.get("cheats"):
-        d = os.path.join(work, "cheats-" + combo + "-" + run["name"])
+        d = os.path.join(work, "cheats-" + page)
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "Super Mario World (USA).cht"), "w") as f:
             f.write(CHEATS)
@@ -584,8 +629,10 @@ def run_one(run, combo, out, work):
         srv, more = start_mock(run["mock"], work)
         settings.update(more)
     try:
-        r = look.run(run["game"], run["state"], "\n".join(run["script"]), out=os.path.join(out, combo, run["name"]), settings=settings,
-                     paced=run.get("paced", False), env_extra={"RETRODS_THEME_AUDIT": "1"}, extra_roms=extra, timeout=300)
+        script = "\n".join("%d %s" % tw for tw in page_script(run, page, combos))
+        r = look.run(run["game"], run["state"], script, out=os.path.join(out, "pages", page), settings=settings,
+                     paced=run.get("paced", False), env_extra={"RETRODS_THEME_AUDIT": "1"}, extra_roms=extra, timeout=300,
+                     logos=logos)
     finally:
         if srv:
             srv.terminate()
@@ -621,10 +668,12 @@ def main(argv=None):
     ap.add_argument("--pages", default="*", help="page names or globs, ',' between")
     ap.add_argument("--combos", default="*", help="combinations (dark-red ...) or globs, ',' between")
     ap.add_argument("--out", default=os.path.join(REPO, "build", "themes"))
-    ap.add_argument("-j", type=int, default=max(1, (os.cpu_count() or 2) // 2))
+    ap.add_argument("-j", "--jobs", dest="j", type=int, default=max(1, (os.cpu_count() or 2) - 1),
+                    help="runs side by side (default: the cores less one; #94: 575 s at 6, 378 s at 11 on 12, host)")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--json")
-    ap.add_argument("--write-known", metavar="ISSUE", help="record every finding of this run in tests/theme-known.json under ISSUE (#N)")
+    ap.add_argument("--write-known", metavar="ISSUE", help="record every new finding of this run in tests/theme-known.json under ISSUE (#N); "
+                    "a run of every page in all 14 also takes off what it no longer finds")
     a = ap.parse_args(argv)
     if a.what == "test":
         return self_test()
@@ -636,7 +685,8 @@ def main(argv=None):
         sys.exit("no %s: run make" % look.APP)
     want_pages = [p.strip() for p in a.pages.split(",")]
     want_combos = [c for c in COMBOS if any(fnmatch.fnmatch(c, p.strip()) for p in a.combos.split(","))]
-    runs = [r for r in RUNS if any(fnmatch.fnmatch(p[0], w) for p in r["pages"] for w in want_pages)]
+    if not want_combos:
+        sys.exit("theme check: no combination matches %s" % a.combos)
     if not games.rom("smw"):
         print("theme check: no Super Mario World (USA) ROM here (tools/games.py): skipped")
         return 0
@@ -644,34 +694,38 @@ def main(argv=None):
     os.makedirs(os.path.join(a.out, "sheets"))
     work = tempfile.mkdtemp(prefix="themes-")
     t0 = time.time()
-    jobs = [(r, c) for r in runs for c in want_combos]
+    # (one start per page, the pages side by side; the longest scripts first)
+    jobs = [(name, run) for (name, _), run in pages() if any(fnmatch.fnmatch(name, w) for w in want_pages)]
+    jobs.sort(key=lambda j: -len(page_script(j[1], j[0], want_combos)))
+    # (the games' logos as the suite keeps them, made once: a game list page
+    # with none yet made them in every start, about 56 s of CPU each, #87)
+    logos = regress.logo_cache()
+    per_page = {}
+    first = [j for j in jobs if j[1].get("more_games")][:1] if not os.listdir(logos) else []
+    for name, run in first:
+        per_page[name] = run_page(run, name, want_combos, a.out, work, logos)
     with ThreadPoolExecutor(a.j) as ex:
-        results = list(ex.map(lambda rc: (rc, run_one(rc[0], rc[1], a.out, work)), jobs))
+        per_page.update(ex.map(lambda j: (j[0], run_page(j[1], j[0], want_combos, a.out, work, logos)),
+                               [j for j in jobs if j not in first]))
     shutil.rmtree(work, ignore_errors=True)
-    ppi_top, ppi_bottom = look.ppi(look.TOP), look.ppi(look.BOTTOM)
-    ppi_of = lambda sr: ppi_top if (sr[2], sr[3]) == look.TOP[:2] else ppi_bottom
     known = load_known()
     report, failed, summary, found = [], [], {}, set()
-    per_page = {}
-    for (run, combo), r in results:
-        for name, _ in run["pages"]:
-            per_page.setdefault(name, {})[combo] = (r, run)
     for (name, what), run in pages():
-        if name not in per_page or not any(fnmatch.fnmatch(name, w) for w in want_pages):
+        if name not in per_page:
             continue
+        r = per_page[name]
         shots, by_combo, screens_of, px_of, fails = {}, {}, {}, {}, []
         for combo in want_combos:
-            r, _ = per_page[name][combo]
-            w = r["windows"].get(name)
-            dp = os.path.join(r["out"], name + ".bmp.draws")
+            w = r["windows"].get(combo)
+            dp = os.path.join(r["out"], combo + ".bmp.draws")
             if w is None or not os.path.exists(dp):
                 fails.append("%s: no picture (the app stopped early? %s/retrods.log)" % (combo, r["out"]))
                 continue
             shots[combo] = w
             mark = MARKS.get(name)
             if mark and not any(l.rstrip("\n").endswith(" " + mark) for l in open(dp, encoding="utf-8", errors="replace")):
-                fails.append("%s: the page isn't there ('%s' wasn't drawn): %s" % (combo, mark, os.path.join(r["out"], name + ".png")))
-            f, info, items, screens, px = check_shot(w, dp, ppi_of)
+                fails.append("%s: the page isn't there ('%s' wasn't drawn): %s" % (combo, mark, os.path.join(r["out"], combo + ".png")))
+            f, info, items, screens, px = check_shot(w, dp)
             fails += ["%s: %s" % (combo, x) for x in f]
             by_combo[combo], screens_of[combo], px_of[combo] = keyed(items), screens, px
         fails += check_fixed(by_combo, screens_of, px_of)
@@ -695,10 +749,17 @@ def main(argv=None):
         data = json.load(open(KNOWN_FILE)) if os.path.exists(KNOWN_FILE) else {}
         data.setdefault("about", "tools/theme_check.py's findings known and left for an issue to fix (#86): reported, not failing")
         data.setdefault("known", {})
+        # (a run of every page in all 14: what it no longer finds comes off, under any issue)
+        if len(want_combos) == len(COMBOS) and want_pages == ["*"]:
+            for iss in list(data["known"]):
+                data["known"][iss] = [sg for sg in data["known"][iss] if sg in found]
+                if not data["known"][iss]:
+                    del data["known"][iss]
         have = {sg for sigs in data["known"].values() for sg in sigs}
         add = sorted(sg for sg in found if sg not in have and "isn't there" not in sg and "no picture" not in sg)
-        data["known"].setdefault(a.write_known, [])
-        data["known"][a.write_known] += add
+        if add:
+            data["known"].setdefault(a.write_known, [])
+            data["known"][a.write_known] += add
         with open(KNOWN_FILE, "w") as f:
             json.dump(data, f, indent=1, ensure_ascii=False)
             f.write("\n")
@@ -737,22 +798,33 @@ def self_test():
     ok("grey isn't", saturated((140, 140, 172)), False)
     tmp = tempfile.mkdtemp(prefix="theme-test-")
     try:
-        # a 200x100 screen: grey text on dark grey (fails), white text on black (passes), a hidden one
+        # a 200x100 screen: grey text on dark grey (2.1:1, fails), white text
+        # on black (passes), grey at 3.6:1 (passes: over the 3:1 floor), an
+        # icon at 2.1:1 (passes: over 2:1), a hidden one
         img = Image.new("RGB", (200, 100), (0, 0, 0))
         d = ImageDraw.Draw(img)
         d.rectangle((0, 50, 199, 99), fill=(40, 40, 40))
         d.rectangle((20, 10, 80, 22), fill=(255, 255, 255))     # "text" as a block
         d.rectangle((20, 65, 80, 77), fill=(90, 90, 90))
+        d.rectangle((120, 65, 180, 77), fill=(125, 125, 125))
+        d.rectangle((100, 0, 199, 49), fill=(40, 40, 40))
+        d.rectangle((120, 10, 132, 22), fill=(90, 90, 90))
         draws = os.path.join(tmp, "a.draws")
         with open(draws, "w") as f:
             f.write("theme dark\nscreen 0 0 0 200 100\n")
             f.write("l 0 20 10 61 13 255 255 255 255 1 13 0 Bright\n")
             f.write("l 0 20 65 61 13 90 90 90 255 1 13 0 Dim\n")
+            f.write("l 0 120 65 61 13 125 125 125 255 1 13 0 Grey\n")
+            f.write("i 0 120 10 13 13 90 90 90 255 3 13 0 \n")
             f.write("l 0 120 30 40 13 255 0 0 255 1 13 0 Hidden\n")
             f.write("l 0 20 65 61 13 90 90 90 255 1 13 1 Greyed\n")
-        fl, info, items, screens, px = check_shot(img, draws, lambda s: 355.6)
-        ok("two texts measured, the hidden one passed over", info["texts"], 2)
-        ok("the dim one fails", len(fl) == 1 and "'Dim'" in fl[0], True)
+        fl, info, items, screens, px = check_shot(img, draws)
+        ok("four measured, the hidden one passed over", info["texts"], 4)
+        ok("only the dim one fails", len(fl) == 1 and "'Dim'" in fl[0], True)
+        # one start per page: the script up to the page, then each combination
+        run = {"name": "t", "script": ["50 SHOT:one", "+10 A", "+4 -", "+16 SHOT:two", "+10 B"]}
+        ok("the page's script", page_script(run, "two", ["dark-red", "light-teal"]),
+           [(60, "A"), (64, "-"), (80, "SHOT:dark-red"), (80 + STEP - SETTLE, "THEME:light-teal"), (80 + STEP, "SHOT:light-teal")])
         # fixed colours: a panel the same in light and dark
         it = {"kind": "p", "screen": 0, "rect": (0, 0, 100, 50), "color": (30, 26, 52, 255), "state": 3, "size": 0, "text": ""}
         pic = np.zeros((100, 200, 3), dtype=np.uint8)

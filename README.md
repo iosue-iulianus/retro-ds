@@ -116,7 +116,7 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 
 Any other SNES or PlayStation game plays on one screen with its logo on the other, and so do other regional releases of the games above. The launcher keeps your last-played game up top so you can jump right back in.
 
-**Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > App Appearance and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device and is only sent to SteamGridDB.
+**Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > Integrations and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (your profile > Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device (encrypted on Android) and is only sent to SteamGridDB, over https.
 
 Tap the game screen, or press Back or L3, for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2) and fast forward (R2).
 
@@ -163,6 +163,13 @@ Play Super Metroid on the bus, copy the save to a flash cart, and finish it on y
 ```
 
 3. **Launch and play.** RetroDS checks for updates each time the game list opens, and can install them in-app without touching your games, saves, or save states (Settings > System > Updates to check now or switch it off).
+
+**Starting your games from another app (optional).** Settings > Integrations sets RetroDS up in two frontends:
+
+- **Cocoon FE:** choose Export player files. It saves `snes.yaml` and `psx.yaml` in `RetroDS/cocoon`. In Cocoon FE, import both as custom players (Settings > Library & Data > Platforms > Custom players), then make RetroDS a platform's Default Player (Settings > Library & Data > Platforms) or one game's Player (edit the game).
+- **ES-DE:** switch on RetroDS in ES-DE, then quit ES-DE and open it again. RetroDS is the first emulator for its Super Nintendo and PlayStation games, and ES-DE's other emulators are still there (edit a game's metadata, then Alternative emulator, to use another for one game). Switching it off takes RetroDS out again.
+
+Any other frontend can start a game with `io.github.iosue_iulianus.retrods/.LauncherActivity`, a `VIEW` intent and the game's file or `content://` URI.
 
 # How it actually works
 

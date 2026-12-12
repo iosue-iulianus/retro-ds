@@ -15,45 +15,68 @@
  * game then work (they don't with a content link, %ROMPROVIDER%) */
 #define CMD_LINE "        " CMD_OPEN "%EMULATOR_RETRODS% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom%=%ROM%</command>\n"
 
-#define COPY_MARK "retrods: ES-DE's own gba entry"
-#define COPY_NOTE                                                                                              \
-	"        <!-- " COPY_MARK ", copied by RetroDS (Settings > RetroDS in ES-DE) with RetroDS put first.\n" \
-	"             RetroDS brings it up to date when it starts, and takes it out when that's switched off. -->\n"
+/* the mark in a copy RetroDS made of one of ES-DE's own systems ("... snes entry") */
+#define COPY_MARK "retrods: ES-DE's own "
 
-/* ES-DE's own gba system for Android (resources/systems/android/es_systems.xml,
- * ES-DE 3.4, Sep 2026). With RetroArch in SAF mode its RetroArch lines end
- * in %ROMSAF% instead (es_systems_saf.xml: the only difference).
- * GBA DS's, kept as the template for RetroDS's snes and psx entries: not
- * used while the setting is hidden (esde.h). */
-static const char* const GBA_BODY =
-	"        <fullname>Nintendo Game Boy Advance</fullname>\n"
-	"        <path>%ROMPATH%/gba</path>\n"
-	"        <extension>.agb .AGB .bin .BIN .cgb .CGB .dmg .DMG .gb .GB .gba .GBA .gbc .GBC .gbx .GBX .sgb .SGB .7z .7Z .zip .ZIP</extension>\n"
+/* ES-DE's own snes and psx systems for Android (resources/systems/android/
+ * es_systems.xml, ES-DE 3.5.0, from the APK on the Duo, Dec 10, 2026), with
+ * RetroDS's line put first. With RetroArch in SAF mode its RetroArch lines
+ * end in %ROMSAF% instead (es_systems_saf.xml: the only difference). */
+static const char* const SNES_BODY =
+	"        <fullname>Nintendo SNES (Super Nintendo)</fullname>\n"
+	"        <path>%ROMPATH%/snes</path>\n"
+	"        <extension>.bin .BIN .bml .BML .bs .BS .bsx .BSX .dx2 .DX2 .fig .FIG .gd3 .GD3 .gd7 .GD7 .mgd .MGD .sfc .SFC .smc .SMC .st .ST .swc .SWC .7z .7Z .zip .ZIP</extension>\n"
 	CMD_LINE
-#define RA(label, core) \
-	"        <command label=\"" label "\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg " \
-	"%EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/" core "_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
-	RA("mGBA", "mgba")
-	RA("VBA-M", "vbam")
-	RA("VBA Next", "vba_next")
-	RA("gpSP", "gpsp")
-	RA("NooDS", "noods")
-	"        <command label=\"NooDS (Standalone)\">%EMULATOR_NOODS% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_LaunchPath%=%ROM%</command>\n"
-	RA("SkyEmu", "skyemu")
-	"        <command label=\"SkyEmu (Standalone)\">%EMULATOR_SKYEMU% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%</command>\n"
-	RA("MesenCE", "mesen2")
-	"        <command label=\"GBA.emu (Standalone)\">%EMULATOR_GBA-EMU% %DATA%=%ROMPROVIDER%</command>\n"
-	"        <command label=\"My Boy! (Standalone)\">%EMULATOR_MY-BOY% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%</command>\n"
-	"        <command label=\"Linkboy (Standalone)\">%EMULATOR_LINKBOY% %ACTION%=android.intent.action.VIEW %DATA%=%ROMSAF%</command>\n"
-	"        <command label=\"Pizza Boy GBA (Standalone)\">%EMULATOR_PIZZA-BOY-GBA% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRA_rom_uri%=%ROMSAF%</command>\n"
-#undef RA
-	"        <platform>gba</platform>\n"
-	"        <theme>gba</theme>\n";
+	"        <command label=\"Snes9x - Current\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/snes9x_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"Snes9x 2010\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/snes9x2010_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"Snes9x 2005 Plus\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/snes9x2005_plus_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"Snes9x EX+ (Standalone)\">%EMULATOR_SNES9X-EXPLUS% %DATA%=%ROMSAF%</command>\n"
+	"        <command label=\"bsnes\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/bsnes_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"bsnes-hd\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/bsnes_hd_beta_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"bsnes-jg\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/bsnes-jg_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"bsnes-mercury Accuracy\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/bsnes_mercury_accuracy_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"Beetle Supafaust\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/mednafen_supafaust_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"Mesen-S\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/mesen-s_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"MesenCE\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/mesen2_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <platform>snes</platform>\n"
+	"        <theme>snes</theme>\n"
+	;
+
+static const char* const PSX_BODY =
+	"        <fullname>Sony PlayStation</fullname>\n"
+	"        <path>%ROMPATH%/psx</path>\n"
+	"        <extension>.bin .BIN .cbn .CBN .ccd .CCD .chd .CHD .cue .CUE .ecm .ECM .exe .EXE .img .IMG .iso .ISO .m3u .M3U .mdf .MDF .mds .MDS .minipsf .MINIPSF .pbp .PBP .psexe .PSEXE .psf .PSF .toc .TOC .z .Z .znx .ZNX .7z .7Z .zip .ZIP</extension>\n"
+	CMD_LINE
+	"        <command label=\"Beetle PSX\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/mednafen_psx_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"Beetle PSX HW\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/mednafen_psx_hw_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"PCSX ReARMed\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/pcsx_rearmed_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"SwanStation\">%EMULATOR_RETROARCH% %EXTRA_CONFIGFILE%=%EXTERNALDATA%/Android/data/%ANDROIDPACKAGE%/files/retroarch.cfg %EXTRA_LIBRETRO%=%INTERNALDATA%/%ANDROIDPACKAGE%/cores/swanstation_libretro_android.so %EXTRA_ROM%=%ROM%</command>\n"
+	"        <command label=\"DuckStation (Standalone)\">%EMULATOR_DUCKSTATION% %ACTIVITY_CLEAR_TASK% %ACTIVITY_CLEAR_TOP% %EXTRABOOL_resumeState%=false %EXTRA_bootPath%=%ROMSAF%</command>\n"
+	"        <command label=\"ARMSX1 (Standalone)\">%EMULATOR_ARMSX1% %DATA%=%ROMSAF%</command>\n"
+	"        <command label=\"ePSXe (Standalone)\">%EMULATOR_EPSXE% %ACTION%=android.intent.action.MAIN %EXTRA_com.epsxe.ePSXe.isoName%=%ROM%</command>\n"
+	"        <command label=\"FPseNG (Standalone)\">%EMULATOR_FPSE-NG% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%</command>\n"
+	"        <command label=\"FPse (Standalone)\">%EMULATOR_FPSE% %ACTION%=android.intent.action.VIEW %DATA%=%ROMPROVIDER%</command>\n"
+	"        <platform>psx</platform>\n"
+	"        <theme>psx</theme>\n"
+	;
+
+static const struct {
+	const char* name;
+	const char* body;
+} systems[] = {
+	{ "snes", SNES_BODY },
+	{ "psx", PSX_BODY },
+};
+#define N_SYSTEMS ((int) (sizeof(systems) / sizeof(systems[0])))
+
+/* earlier versions (GBA DS's integration) put RetroDS in ES-DE's gba system:
+ * taken out wherever it's found */
+static const char* const OLD_SYSTEMS[] = { "gba" };
 
 #define RULE_OPEN "<emulator name=\"RETRODS\">"
 static const char* const RULE =
 	"    " RULE_OPEN "\n"
-	"        <!-- retrods: RetroDS, added by RetroDS (Settings > RetroDS in ES-DE); switching that off takes it out -->\n"
+	"        <!-- retrods: RetroDS, added by RetroDS (Settings > Integrations > ES-DE); switching that off takes it out -->\n"
 	"        <rule type=\"androidpackage\">\n"
 	"            <entry>io.github.iosue_iulianus.retrods/.LauncherActivity</entry>\n"
 	"        </rule>\n"
@@ -80,13 +103,18 @@ static void puts_(Buf* b, const char* s) {
 	put(b, s, strlen(s));
 }
 
-/* The gba system, its RetroArch lines in SAF mode if asked (one string) */
-static char* gba_system(bool saf) {
+/* One of the systems, its RetroArch lines in SAF mode if asked (one string) */
+static char* system_text(int i, bool saf) {
 	Buf b = { 0 };
 	puts_(&b, "    <system>\n");
-	puts_(&b, COPY_NOTE);
-	puts_(&b, "        <name>gba</name>\n");
-	const char* p = GBA_BODY;
+	puts_(&b, "        <!-- " COPY_MARK);
+	puts_(&b, systems[i].name);
+	puts_(&b, " entry, copied by RetroDS (Settings > Integrations > ES-DE) with RetroDS put first.\n"
+	          "             RetroDS brings it up to date when it starts, and takes it out when that's switched off. -->\n");
+	puts_(&b, "        <name>");
+	puts_(&b, systems[i].name);
+	puts_(&b, "</name>\n");
+	const char* p = systems[i].body;
 	const char* ra = "%EXTRA_ROM%=%ROM%</command>";
 	for (const char* q; saf && (q = strstr(p, ra)); p = q + strlen(ra)) {
 		put(&b, p, (size_t) (q - p));
@@ -182,28 +210,27 @@ static size_t before_close(const char* m, const char* close) {
 
 /* ------------------------------------------------------------ es_systems.xml */
 
-char* esde_systems_add(const char* xml, bool saf) {
-	char* sys = gba_system(saf);
-	if (!xml || !xml[strspn(xml, " \t\r\n")]) {
-		Buf b = { 0 };
-		puts_(&b, "<?xml version=\"1.0\"?>\n"
-		          "<!-- ES-DE's custom systems: these replace ES-DE's own systems of the same name -->\n"
-		          "<systemList>\n");
-		puts_(&b, sys);
-		puts_(&b, "</systemList>\n");
-		free(sys);
-		return b.s;
-	}
+/* whether [from, to) of xml is a copy RetroDS made (its mark is in a comment:
+ * looked for in the text itself) */
+static bool is_copy(const char* xml, size_t from, size_t to, const char* name) {
+	char mark[64];
+	snprintf(mark, sizeof(mark), COPY_MARK "%s entry", name);
+	const char* m = strstr(xml + from, mark);
+	return m && (size_t) (m - xml) < to;
+}
+
+/* xml with RetroDS in system i (ES-DE's own copied in, if the file hasn't
+ * that system), or NULL if it can't be (no </systemList>) */
+static char* add_one(const char* xml, int i, bool saf) {
+	char* sys = system_text(i, saf);
 	char* m = masked(xml);
 	char* out = NULL;
 	size_t from, to;
-	if (find_elem(m, "<system", "</system>", NULL, "gba", &from, &to)) {
-		/* (the marker is in a comment: looked for in the text itself) */
-		const char* mark = strstr(xml + from, COPY_MARK);
-		if (mark && (size_t) (mark - xml) < to) {
+	if (find_elem(m, "<system", "</system>", NULL, systems[i].name, &from, &to)) {
+		if (is_copy(xml, from, to, systems[i].name)) {
 			out = splice(xml, from, to, sys); /* RetroDS's copy: brought up to date */
 		} else {
-			/* the player's own gba entry: RetroDS's line first among its emulators */
+			/* the player's own entry: RetroDS's line first among its emulators */
 			const char* own = strstr(m + from, CMD_OPEN);
 			if (own && (size_t) (own - m) < to) {
 				size_t a = line_start(m, (size_t) (own - m));
@@ -221,7 +248,28 @@ char* esde_systems_add(const char* xml, bool saf) {
 	}
 	free(m);
 	free(sys);
-	return changed(xml, out);
+	return out;
+}
+
+/* xml with RetroDS out of the system called name (RetroDS's copy taken out
+ * whole, or its line out of the player's own), or a copy of xml */
+static char* remove_one(const char* xml, const char* name) {
+	char* m = masked(xml);
+	char* out = NULL;
+	size_t from, to;
+	if (find_elem(m, "<system", "</system>", NULL, name, &from, &to)) {
+		if (is_copy(xml, from, to, name)) {
+			out = splice(xml, from, to, "");
+		} else {
+			const char* own = strstr(m + from, CMD_OPEN);
+			if (own && (size_t) (own - m) < to) {
+				size_t a = line_start(m, (size_t) (own - m));
+				out = splice(xml, a, line_after(m, a), "");
+			}
+		}
+	}
+	free(m);
+	return out ? out : strdup(xml);
 }
 
 /* "" when nothing's left but the frame (the file can go) */
@@ -236,25 +284,74 @@ static char* empty_if_bare(char* out, const char* elem) {
 	return out;
 }
 
+char* esde_systems_add(const char* xml, bool saf) {
+	char* cur;
+	if (!xml || !xml[strspn(xml, " \t\r\n")]) {
+		cur = strdup("<?xml version=\"1.0\"?>\n"
+		             "<!-- ES-DE's custom systems: these replace ES-DE's own systems of the same name -->\n"
+		             "<systemList>\n"
+		             "</systemList>\n");
+	} else {
+		cur = strdup(xml);
+	}
+	for (size_t k = 0; k < sizeof(OLD_SYSTEMS) / sizeof(OLD_SYSTEMS[0]); ++k) {
+		char* next = remove_one(cur, OLD_SYSTEMS[k]);
+		free(cur);
+		cur = next;
+	}
+	for (int i = 0; i < N_SYSTEMS; ++i) {
+		char* next = add_one(cur, i, saf);
+		if (!next) { /* (not a system list ES-DE could read either: left as it is) */
+			free(cur);
+			return NULL;
+		}
+		free(cur);
+		cur = next;
+	}
+	return changed(xml, cur);
+}
+
 char* esde_systems_remove(const char* xml) {
 	if (!xml) return NULL;
+	char* cur = strdup(xml);
+	for (int i = 0; i < N_SYSTEMS; ++i) {
+		char* next = remove_one(cur, systems[i].name);
+		free(cur);
+		cur = next;
+	}
+	for (size_t k = 0; k < sizeof(OLD_SYSTEMS) / sizeof(OLD_SYSTEMS[0]); ++k) {
+		char* next = remove_one(cur, OLD_SYSTEMS[k]);
+		free(cur);
+		cur = next;
+	}
+	return empty_if_bare(changed(xml, cur), "<system");
+}
+
+/* RetroDS's line in the system called name */
+static bool has_retrods(const char* xml, const char* name) {
 	char* m = masked(xml);
-	char* out = NULL;
 	size_t from, to;
-	if (find_elem(m, "<system", "</system>", NULL, "gba", &from, &to)) {
-		const char* mark = strstr(xml + from, COPY_MARK);
-		if (mark && (size_t) (mark - xml) < to) {
-			out = splice(xml, from, to, "");
-		} else {
-			const char* own = strstr(m + from, CMD_OPEN);
-			if (own && (size_t) (own - m) < to) {
-				size_t a = line_start(m, (size_t) (own - m));
-				out = splice(xml, a, line_after(m, a), "");
-			}
-		}
+	bool on = false;
+	if (find_elem(m, "<system", "</system>", NULL, name, &from, &to)) {
+		const char* c = strstr(m + from, CMD_OPEN);
+		on = c && (size_t) (c - m) < to;
 	}
 	free(m);
-	return empty_if_bare(changed(xml, out), "<system");
+	return on;
+}
+
+bool esde_systems_on(const char* xml) {
+	if (!xml) return false;
+	for (int i = 0; i < N_SYSTEMS; ++i)
+		if (has_retrods(xml, systems[i].name)) return true;
+	return false;
+}
+
+static bool old_systems_on(const char* xml) {
+	if (!xml) return false;
+	for (size_t k = 0; k < sizeof(OLD_SYSTEMS) / sizeof(OLD_SYSTEMS[0]); ++k)
+		if (has_retrods(xml, OLD_SYSTEMS[k])) return true;
+	return false;
 }
 
 /* ------------------------------------------------------------ es_find_rules.xml */
@@ -403,21 +500,17 @@ bool esde_present(void) {
 	return esde_dir() != NULL;
 }
 
+static char* systems_file(const char* dir) {
+	char p[700];
+	snprintf(p, sizeof(p), "%s/custom_systems/es_systems.xml", dir);
+	return read_file(p);
+}
+
 bool esde_integration_on(void) {
 	const char* dir = esde_dir();
 	if (!dir) return false;
-	char p[700];
-	snprintf(p, sizeof(p), "%s/custom_systems/es_systems.xml", dir);
-	char* s = read_file(p);
-	if (!s) return false;
-	char* m = masked(s);
-	size_t from, to;
-	bool on = false;
-	if (find_elem(m, "<system", "</system>", NULL, "gba", &from, &to)) {
-		const char* c = strstr(m + from, CMD_OPEN);
-		on = c && (size_t) (c - m) < to;
-	}
-	free(m);
+	char* s = systems_file(dir);
+	bool on = esde_systems_on(s);
 	free(s);
 	return on;
 }
@@ -425,7 +518,7 @@ bool esde_integration_on(void) {
 bool esde_integration_set(bool on, char* msg, size_t msgSize) {
 	const char* dir = esde_dir();
 	if (!dir) {
-		snprintf(msg, msgSize, tr("ES-DE's folder wasn't found."));
+		snprintf(msg, msgSize, "%s", tr("ES-DE's folder wasn't found."));
 		return false;
 	}
 	bool ok;
@@ -440,18 +533,25 @@ bool esde_integration_set(bool on, char* msg, size_t msgSize) {
 	if (!ok)
 		snprintf(msg, msgSize, tr("Couldn't change the files in %s/custom_systems: allow RetroDS All files access in Android's settings."), dir);
 	else if (on)
-		snprintf(msg, msgSize, tr("RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it."));
+		snprintf(msg, msgSize, "%s", tr("RetroDS is now ES-DE's first emulator for Super Nintendo and PlayStation games. Quit ES-DE and open it again to see it."));
 	else
-		snprintf(msg, msgSize, tr("RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it."));
+		snprintf(msg, msgSize, "%s", tr("RetroDS is out of ES-DE's emulator lists. Quit ES-DE and open it again to see it."));
 	return ok;
 }
 
 void esde_integration_refresh(void) {
-	if (!esde_integration_on()) return;
-	/* For now RetroDS knows only ES-DE's gba system, which isn't its own:
-	 * what an earlier version put in ES-DE is taken out, and the setting
-	 * isn't offered (library.c) until snes and psx are done. */
+	const char* dir = esde_dir();
+	if (!dir) return;
+	char* s = systems_file(dir);
+	bool on = esde_systems_on(s), old = old_systems_on(s);
+	free(s);
 	char msg[256];
-	esde_integration_set(false, msg, sizeof(msg));
-	fprintf(stderr, "esde: RetroDS taken out of ES-DE's gba system\n");
+	if (on) {
+		/* brought up to date (ES-DE's RetroArch SAF mode may have changed; an
+		 * older version's gba line goes) */
+		esde_integration_set(true, msg, sizeof(msg));
+	} else if (old) {
+		esde_integration_set(false, msg, sizeof(msg));
+		fprintf(stderr, "esde: RetroDS taken out of ES-DE's gba system (an earlier version's)\n");
+	}
 }

@@ -2,8 +2,11 @@
 # One issue, one session, one branch, one worktree (#44): makes the branch
 # <slug>-issue-<N> from the latest origin/retrods and its worktree
 # retrods-<slug>-issue-<N> beside the repository (scripts/issue-names.sh),
-# with deps/ linked as in the others. Run again for an issue already
-# started: prints its worktree. Run from any checkout of the repository.
+# with deps/ linked as in the others and the cores linked into build/host/
+# as scripts/setup-host.sh does (the app, the harness and the suite read
+# them there: ${RETRODS_CORES:-../cores}). Run again for an issue already
+# started: prints its worktree (and makes any link missing there). Run from
+# any checkout of the repository.
 #   scripts/issue-start.sh N [slug]   (slug: a few words of the issue's title by default)
 set -euo pipefail
 repo_dir=$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)
@@ -15,8 +18,20 @@ git=(git -C "$repo_dir")
 n=${1:?usage: scripts/issue-start.sh ISSUE [slug]}
 [[ $n =~ ^[0-9]+$ ]] || { echo "issue-start: $n is not an issue number" >&2; exit 2; }
 
+cores=${RETRODS_CORES:-$ws/cores}
+# deps/ and the cores, as in the other worktrees (made only where missing)
+link_deps() {
+  [ -e "$1/deps" ] || ln -s ../gba-ds/deps "$1/deps"
+  mkdir -p "$1/build/host"
+  [ -e "$1/build/host/bsnes_libretro.so" ] || ln -sf "$cores/bsnes/bsnes_libretro.so" "$1/build/host/bsnes_libretro.so"
+  [ -e "$1/build/host/swanstation_libretro.so" ] ||
+    ln -sf "$cores/swanstation/build-host/swanstation_libretro.so" "$1/build/host/swanstation_libretro.so"
+  [ -e "$cores/bsnes/bsnes_libretro.so" ] || echo "issue-start: no cores in $cores yet: scripts/build-cores.sh from the main checkout" >&2
+}
+
 wt=$("${git[@]}" worktree list --porcelain | sed -n 's/^worktree //p' | issue_find "$n" || true)
 if [ -n "$wt" ]; then
+  link_deps "$wt"
   echo "issue #$n already started: $wt (branch $(git -C "$wt" rev-parse --abbrev-ref HEAD))"
   exit 0
 fi
@@ -37,7 +52,7 @@ else
   # --no-track: a bare `git push` must never aim at retrods
   "${git[@]}" worktree add -q --no-track -b "$branch" "$wt" origin/retrods
 fi
-[ -e "$wt/deps" ] || ln -s ../gba-ds/deps "$wt/deps"
+link_deps "$wt"
 
 cat <<EOT
 issue #$n: branch $branch, worktree $wt

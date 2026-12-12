@@ -138,7 +138,7 @@
     "+4 -",
     "+6 DOWN",
     "+4 -",
-    "+6 RIGHT",
+    "+6 DOWN",
     "+4 -",
     "+6 A",
     "+4 -",
@@ -203,6 +203,107 @@
      "type": "log",
      "what": "the device and its gap are told by its screens' sizes",
      "match": "screens: known device, Retroid Pocket Duo \\(the gap between its screens: 25 mm\\)"
+    }
+   ]
+  },
+  {
+   "id": "app-start-wipe-drop",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "RETRODS_WIPE_WAY": "drop"
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "50 SHOT:falling",
+    "70 SHOT:band",
+    "90 SHOT:wiping"
+   ],
+   "expect": "#95, a game started from the list, the flat way: at falling, RetroDS's logo at the top left without its underline and the underline, flat and red, partway down the top screen; at band, a tall red band leaning right (its top to the right) at the left edge, the list as it was behind it; at wiping, the band partway across both screens, the game (its first frames, black) left of it and the list still right of it.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the flat way",
+     "match": "start: the band, drop, then skew"
+    },
+    {
+     "type": "log",
+     "what": "the load timed",
+     "match": "start: .* loaded \\d+ ms after it was chosen"
+    }
+   ]
+  },
+  {
+   "id": "app-start-wipe-turn-frontend",
+   "rules": [],
+   "state": "fresh",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "RETRODS_WIPE_WAY": "turn"
+   },
+   "script": [
+    "8 SHOT:logo",
+    "30 SHOT:turning",
+    "72 SHOT:wiping"
+   ],
+   "expect": "#95, a game sent by a frontend (no list), the turning way: at logo, both screens black and RetroDS's logo fading in at the top left of the top screen (always there: the owner, Dec 11, 2026); at turning, the underline out of the logo, turned partway to the band's slant, on its way down and to the left; at wiping, the tall red band partway across both screens, the game left of it, black right of it.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the turning way",
+     "match": "start: the band, drop and turn"
+    }
+   ]
+  },
+  {
+   "id": "app-close-retrods",
+   "rules": [],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "script": [
+    "30 B",
+    "+1 -",
+    "+7 SHOT:entering",
+    "+15 SHOT:wiping"
+   ],
+   "expect": "#95, closing RetroDS from the list (B), the owner's way (Dec 11, 2026: no CRT switch-off): at entering, the tall red band leaning right has come in from the right edge, the list still left of it and black right of it; at wiping, the band further left (across the bottom screen's left half), the list's left part left of it, black everywhere right of it.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the band wipes RetroDS away",
+     "match": "closing: the band wipes RetroDS away"
+    }
+   ]
+  },
+  {
+   "id": "app-start-no-animation-in-scripts",
+   "rules": [],
+   "state": "list",
+   "script": [
+    "30 A",
+    "+1 -",
+    "40 SHOT:game"
+   ],
+   "expect": "#95: a scripted run (every other case) without game_start_animation_test has no animation: the game starts at once, as before.",
+   "golden": [],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no band",
+     "match": "start: the band"
+    },
+    {
+     "type": "log",
+     "what": "the load still timed",
+     "match": "start: .* loaded \\d+ ms after it was chosen"
     }
    ]
   }

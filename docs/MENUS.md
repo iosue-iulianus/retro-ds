@@ -40,7 +40,7 @@ YI-9, YI-18). Each game's page in `docs/games/` says what they do.
 
 ### The Game page
 
-Two layouts, the **Pause menu** setting (Settings > App Appearance, or
+Two layouts, the **Pause menu** setting (Settings > Look and Feel, or
 Screens here; always for all games; `pause_geom`):
 
 - **Compact** (the default): on the left a card with the selected save
@@ -107,20 +107,22 @@ games.
 
 ## The game list's Settings
 
-START on the game list, or the dock's pill. The first page is six tiles
-and Back; each tile opens a page of rows (`setPages`):
+START on the game list, or the dock's pill. The first page is seven tiles
+and Back; each tile opens a page of rows (`setPages`), or two panes
+(Look and Feel and Integrations, below):
 
 | Category | Rows |
 |---|---|
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
-| **App Appearance** | Light/dark mode, Color, Menu hint, Pause menu, Game names (list view), SteamGridDB art, SteamGridDB key, Top screen art, Game list art tiles, Game logo position, Game logo size, Game logo bounce, RetroDS logo, RetroDS logo size, Save-state picture |
+| **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
-| **System** | Language, Updates, then on Android Folders, RetroAchievements and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
+| **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE) |
+| **System** | Language, Updates, then on Android Folders and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
-The SteamGridDB rows after the key are greyed out while SteamGridDB art is
-off; each but the key can also be set for one game on the art picker's
+Library Art's and Library Logos' rows are greyed out while SteamGridDB art
+(Integrations) is off, the group saying where to switch it on; each but the key can also be set for one game on the art picker's
 Layout tab (Y on the game list), kept in `steamgriddb/<CODE>/look.cfg`.
 
 **Reset settings to defaults** removes every key of the settings table
@@ -128,8 +130,58 @@ from `prefs.cfg` (folders and other files untouched). **Delete per-game
 settings** deletes every `states/*.cfg` except `prefs.cfg`, `library.cfg`,
 `hotkeys.cfg` and `update.cfg`. Both ask first, as the pause menu does.
 
-ES-DE's integration row is left out until RetroDS adds itself to ES-DE's
-`snes` and `psx` systems (`esde.c`).
+**Two panes** (#53's layout, the owner's, Dec 10, 2026; one page for both
+since #93): a page's groups listed on the left (a `SetPage`'s `groups`,
+`PaneGroup` in `library.c`: its name, rows and steps), as wide as the
+longest name (a quarter to two fifths of the panel), Back under them; the
+chosen one on the right: its rows (settings or actions, drawn as other
+pages' rows; they scroll when they don't fit), then how to use it (its
+steps) or the chosen row's note, then what the last action did. Up and
+down move in the list, right or A goes to its rows, left on an action or
+B comes back (left and right step a setting); L1 / R1 change group from
+either pane, as the pause menu's pages. Greyed-out rows are passed over; a
+group with every row greyed out says why and isn't entered. The page opens
+on its first group, as the pause menu opens on its first page. Touch: a
+group, a row (the value's left part steps back), a finger dragged down the
+rows scrolls them. A row too narrow for its label and value (the Thor's
+bottom screen) sets both smaller alike.
+
+**Integrations' accounts and keys** (#90): RetroAchievements' Sign in
+asks for the username and password (Android: a sign-in box with the
+password as dots; elsewhere typed here, the password as dots, Enter to go
+on, Esc to cancel); RetroDS keeps the token the server gives back, never
+the password. SteamGridDB key asks for the key the same way. Both are kept by `secret.c` (`secret.h`): on
+Android encrypted with a key in Android's Keystore, in the app's own
+no-backup folder, not in the RetroDS folder other apps can read; on the
+desktop in a file only its owner can read (`ra/login.cfg`,
+`steamgriddb/key.cfg`). A key or password in `retrods.cfg`
+(`steamgriddb_key`, `ra_password`) is moved there by RetroDS and taken out
+of the file (the password once it has signed in, as its token). Neither is
+written to the log or a bug report, and both go over https only (a plain
+http server is refused, except this machine's for the tests).
+
+**Look and Feel** (#93, the owner's groups, Dec 11, 2026; App Appearance
+until #90, renamed as it holds how the app feels too): Theme, Menus,
+Library Art, Library Logos (the table above). Under Menus' rows, a
+picture of the pause menu in the layout set (Compact or Gallery), in the
+theme's light or dark, centred in the pane: it changes as Pause menu is
+stepped, and a tap on it sets the other layout. The pictures are static
+(the owner, Dec 11, 2026): the real menu drawn on the PC as Android shows
+it, over a black game screen, `assets/menus/` embedded by
+`tools/embed_menus.py`. SteamGridDB's art switch and
+key are on Integrations (#90); RetroAchievements' look (#84) goes in a
+group of its own. **Game start animation** (#95): Paced to loading (the
+default: as long as the game's last load took, 1.2 s at least and about
+2.5 s at most), 1.5 s, 1 s, 0.5 s, Off (no band when a game starts or
+closes, or when RetroDS closes). Y on the game
+list with SteamGridDB on and no key opens it at the key's row.
+
+**Integrations** (#53): the apps RetroDS works with, a group each
+(`integrations[]`). The steps name what to do in the
+other app, never its buttons (they depend on the device). Cocoon FE's Export
+player files writes `RetroDS/cocoon/snes.yaml` and `psx.yaml` (`cocoon.c`);
+ES-DE's switch edits ES-DE's `custom_systems` (`esde.c`), greyed out when
+ES-DE isn't installed. SteamGridDB and RetroAchievements are to move here.
 
 ## Where settings are kept
 

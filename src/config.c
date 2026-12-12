@@ -21,6 +21,7 @@ void config_defaults(Config* c) {
 	strcpy(c->scale, "4:3");
 	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
 	strcpy(c->accent, "red");
+	strcpy(c->startAnim, "paced");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
 	c->shaderLast = SH_SCANLINES; /* (the one shader left) */
@@ -33,7 +34,7 @@ void config_defaults(Config* c) {
 	strcpy(c->pauseMenu, "compact");
 	strcpy(c->sgdbLayout, "fill");
 	strcpy(c->sgdbLogo, "left");
-	strcpy(c->sgdbBrand, "left");
+	strcpy(c->sgdbBrand, "on");
 	c->sgdbSave = true;
 	c->sgdbLogoSize = 100;
 	c->sgdbBounce = true;
@@ -267,6 +268,8 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("show_all", showAll)
 	BOOL("left_stick_dpad", leftStickDpad)
 	STR("accent", accent)
+	STR("game_start_animation", startAnim)
+	BOOL("game_start_animation_test", startAnimTest)
 	if (!strcmp(key, "theme")) {
 		c->lightTheme = !strcmp(val, "light") || parse_bool(val);
 		return true;
@@ -296,7 +299,12 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("pause_menu", pauseMenu)
 	STR("steamgriddb_layout", sgdbLayout)
 	STR("steamgriddb_logo", sgdbLogo)
-	STR("steamgriddb_brand", sgdbBrand)
+	if (!strcmp(key, "steamgriddb_brand")) {
+		/* (On or Off since Dec 11, 2026, always at the top left: the owner;
+		 * before, its place, Top left or Top right: either is On) */
+		snprintf(c->sgdbBrand, sizeof(c->sgdbBrand), "%s", !strcmp(val, "off") ? "off" : "on");
+		return true;
+	}
 	BOOL("steamgriddb_save", sgdbSave)
 	INT("steamgriddb_logo_size", sgdbLogoSize)
 	BOOL("steamgriddb_bounce", sgdbBounce)
@@ -372,8 +380,11 @@ static int load_file(Config* c, const char* path, bool game) {
 			fprintf(stderr, "%s: unknown option '%s'\n", path, key);
 		} else {
 			++applied;
+			if (!game && !strcmp(key, "ra_password")) snprintf(c->raPasswordFrom, sizeof(c->raPasswordFrom), "%s", val[0] ? path : "");
+			if (!game && !strcmp(key, "steamgriddb_key")) snprintf(c->sgdbKeyFrom, sizeof(c->sgdbKeyFrom), "%s", val[0] ? path : "");
 		}
 	}
+	memset(line, 0, sizeof(line)); /* (a password or key read) */
 	fclose(f);
 	return applied;
 }
@@ -417,6 +428,8 @@ bool config_parse_args(Config* c, int argc, char** argv) {
 				fprintf(stderr, "unknown option %s\n", a);
 				return false;
 			}
+			if (!strcmp(key, "ra_password")) c->raPasswordFrom[0] = 0; /* (the command line's: no file to take it out of) */
+			if (!strcmp(key, "steamgriddb_key")) c->sgdbKeyFrom[0] = 0;
 			if (nCliKeys < (int) (sizeof(cliKeys) / sizeof(cliKeys[0]))) snprintf(cliKeys[nCliKeys++], sizeof(cliKeys[0]), "%s", key);
 		} else {
 			snprintf(c->rom, sizeof(c->rom), "%s", a);
@@ -489,11 +502,12 @@ static const SettingChoice chTheme[] = { { "dark", "Dark", 0 }, { "light", "Ligh
 static const SettingChoice chAccent[] = {
 	{ "red", "Red", 0 }, { "purple", "Purple", 0 }, { "blue", "Blue", 0 }, { "teal", "Teal", 0 }, { "green", "Green", 0 }, { "orange", "Orange", 0 }, { "pink", "Pink", 0 },
 };
+static const SettingChoice chStartAnim[] = { { "paced", "Paced to loading", 0 }, { "1.5", "1.5 s", 0 }, { "1", "1 s", 0 }, { "0.5", "0.5 s", 0 }, { "off", "Off", 0 } };
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chPauseMenu[] = { { "compact", "Compact", 0 }, { "gallery", "Gallery", 0 } };
 static const SettingChoice chSgdbLayout[] = { { "fill", "Fill", 0 }, { "banner", "Banner", 0 } };
-static const SettingChoice chSgdbBrandSize[] = { { "100", "Large", 100 }, { "80", "Medium", 80 }, { "65", "Small", 65 }, { "0", "Off", 0 } };
-static const SettingChoice chSgdbBrand[] = { { "left", "Top left", 0 }, { "right", "Top right", 0 } };
+static const SettingChoice chSgdbBrandSize[] = { { "100", "Large", 100 }, { "80", "Medium", 80 }, { "65", "Small", 65 } };
+static const SettingChoice chSgdbBrand[] = { { "on", "On", 0 }, { "off", "Off", 0 } };
 static const SettingChoice chSgdbLogo[] = { { "left", "Bottom left", 0 }, { "bottomcentre", "Bottom center", 0 }, { "bottomright", "Bottom right", 0 },
 	                                            { "centre", "Center", 0 },
 	                                            { "topleft", "Top left", 0 }, { "topcentre", "Top center", 0 }, { "right", "Top right", 0 } };
@@ -544,7 +558,7 @@ static const Setting settingsTable[] = {
 	{ "steamgriddb_logo_size", "Game logo size", SF_INT, OFFB(sgdbLogoSize), ARR(chSgdbLogoSize), 0, 0, 0, NULL, "How big the game's logo is over the art." },
 	{ "steamgriddb_save", "Save-state picture", SF_BOOL, OFFB(sgdbSave), ARR(chOnOff), 0, 0, 0, NULL, "The picture of where you left off, in the corner of the art." },
 	{ "steamgriddb_brand_size", "RetroDS logo size", SF_INT, OFFB(sgdbBrandSize), ARR(chSgdbBrandSize), 0, 0, 0, NULL, "RetroDS's own logo over the art. Large: as without SteamGridDB." },
-	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "Where RetroDS's own logo goes. With both logos at the top right, the game's goes under it." },
+	{ "steamgriddb_brand", "RetroDS logo", SF_STR, OFFB(sgdbBrand), ARR(chSgdbBrand), 0, 0, 0, NULL, "RetroDS's own logo at the top left, over the art." },
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "4:3: as on a TV. Pixel Perfect: square pixels at a whole size, the sharpest." },
 	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
@@ -568,6 +582,8 @@ static const Setting settingsTable[] = {
 	{ "smw_run_meter", "Run meter", SF_BOOL, OFFB(smwRunMeter), ARR(chOnOff), 0, 0, 0, NULL, "How close Mario is to full speed and to taking off, as in Super Mario Bros. 3." },
 	{ "theme", "Light/dark mode", SF_BOOL, OFFB(lightTheme), ARR(chTheme), 0, 0, 0, NULL, "Dark or light menus and game list." },
 	{ "accent", "Color", SF_STR, OFFB(accent), ARR(chAccent), 0, 0, 0, NULL, "The menus' color for what's selected." },
+	{ "game_start_animation", "Game start animation", SF_STR, OFFB(startAnim), ARR(chStartAnim), 0, 0, 0, NULL,
+	  "The slanted band that wipes from the game list to a game and back, in your Color. Paced to loading: as long as the game takes to load." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
 	{ "button_right", "Right button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },
 	{ "button_bottom", "Bottom button", SF_STR, OFFB(faceBtn[1]), ARR(chFace), 0, 0, 0, NULL, "What the bottom face button gives the game." },

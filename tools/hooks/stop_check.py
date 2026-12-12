@@ -348,8 +348,9 @@ def main():
         if git(wt, "diff", "--name-only", "origin/retrods", "HEAD", "--", "src/"):
             todo.append("%s: %s changed src/ and the suite hasn't passed on it" % (name, head[:10]))
     if todo:
-        print("Before stopping: " + "; ".join(todo) + ". Run scripts/check-games.sh --changed there (and look at the pictures, "
-              "build/look-notes.md), or say in your last message why it wasn't run.", file=sys.stderr)
+        print("Before stopping: " + "; ".join(todo) + ". Run scripts/pr-check.sh --quick there (a few minutes, enough for a Duo build), or scripts/pr-check.sh if the pull "
+              "request is next (its suite run leaves the stamp: one run, not two), look at the pictures (build/look-notes.md), or say in your "
+              "last message why it wasn't run.", file=sys.stderr)
         return 2
     return 0
 

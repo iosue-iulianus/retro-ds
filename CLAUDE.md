@@ -262,7 +262,9 @@ not handoff files or checklists kept by hand.
 2. **One issue, one session, one branch and worktree:**
    `scripts/issue-start.sh N [slug]` makes `<slug>-issue-N` from the
    latest `origin/retrods` (not tracking it) and its worktree
-   `../retrods-<slug>-issue-N` with `deps` linked (names:
+   `../retrods-<slug>-issue-N` with `deps` and the cores
+   (`build/host/*_libretro.so`, as `setup-host.sh` links them) linked
+   (names:
    `scripts/issue-names.sh`); run again, it prints the worktree. Never
    work in a worktree another session is using.
 3. **What was learned** goes in `../findings.md` (beside the repository,
@@ -272,12 +274,32 @@ not handoff files or checklists kept by hand.
    What's still to do goes in an issue. No new handoff files: the older
    `../handoff-*.md` stay until their work is done, then move to
    `../handoffs-done/`.
-4. **Before the pull request:** `scripts/pr-check.sh` in the worktree
-   (the CI scripts' self-tests, no game data in the branch, the desktop
-   build, the translations, `scripts/check-games.sh` with the player's
-   ROMs found beside the repository or in `~` by their CRC32). It prints
-   the template's **Host:** line with its counts; paste it. `--no-games`
-   only with the reason in the pull request.
+4. **Before the pull request:** `scripts/pr-check.sh` in the worktree,
+   once, after the owner's Duo feedback is in (before a Duo build,
+   `--quick`: #106, a quick stamp isn't enough for the pull request), on
+   a clean tree (the CI scripts' self-tests, `tools/suite_check.py`,
+   no game data in the branch, the desktop build, the desktop Android
+   build (`tools/androidtest/`, when Android-side code changed: #82), the
+   translations, the suite, the theme check). `tools/suite_check.py` (#99)
+   fails, naming what's missing, when a game, a file under `src/` or
+   `tools/` or a page RetroDS draws is outside the suite's patterns: a new
+   game follows `docs/TESTING.md`'s "Adding a game to the suite". The suite runs once (#94): `check-games.sh --changed`, the
+   games the branch touches, or every game when shared code, the Makefile
+   or the test tools changed (`tools/regress_changed.py` decides);
+   `--full` for every case whatever changed. A run of the games a branch
+   touches has short soaks (each soak's first seconds); every game and
+   `--full` the whole soaks. The theme check runs when the branch changes
+   what it draws (`regress_changed.py`'s `UI` list), always with `--full`
+   (#96); the desktop Android build when it changes Android-side code
+   (its `ANDROID` list and the sources with an `#ifdef __ANDROID__`),
+   always with `--full` (#82): "androidtest: skipped (no Android
+   changes)" on the Host: line otherwise. Its pass leaves the commit's
+   stamp, which the stop hook and `scripts/verified.sh` take: no second run
+   of the suite for the same commit. It prints the template's **Host:**
+   line saying which suite and soaks ran ("check-games, changed: sm ff6:
+   ..., soaks: short" or "check-games, full ..., soaks: full") and whether
+   the theme check did ("themes: skipped (no UI changes)"); paste it. `--no-games` only with the reason in
+   the pull request.
 5. **Publish:** `git push -u origin <slug>-issue-N`, then `gh pr create
    --base retrods` with the template filled in and "Fixes #N" in the
    description (not in a commit message: that would close the issue the
@@ -421,18 +443,26 @@ replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
    anything that moves. Open the pictures at full size and write what you
    expected and what you saw in `build/look-notes.md`. Not done until
    that's written.
-3. **The suite.** `scripts/check-games.sh` (about 6 minutes, host;
-   `--changed` for the games the branch touches, `--fast` while working).
+3. **The suite.** Before a Duo build, `scripts/pr-check.sh --quick` (#106,
+   a few minutes: the build, the suite on the games the branch touches, or
+   every game when shared code changed, with short soaks, no theme check;
+   its stamp is marked quick). **The full `scripts/pr-check.sh` runs once,
+   before the pull request,** after the owner's Duo feedback is in.
+   While working: `scripts/check-games.sh` (`--changed` for the games the
+   branch touches, `--fast` without the soaks; cases run side by side,
+   `-j N`, the cores less one by default).
    A pass on a clean tree writes `build/verified/<commit>` (a commit that
-   changes nothing the suite runs carries the last one forward). A new picture
+   changes nothing the suite runs carries the last one forward; quick or
+   full: `scripts/verified.sh --full` takes only the full one). A new picture
    is approved (`tools/regress.py --update ID`) only after it was looked
    at. A fix gets a case that fails without it: `scripts/prove-fix.sh
    COMMIT CASE`.
    **The theme check** (`tools/theme_check.py`, #86; `scripts/pr-check.sh`
-   runs it): every UI page RetroDS draws, in all 14 Light/dark x Color
-   combinations, against WCAG's contrast floors (4.5:1 text, 3:1 large text
-   and icons), the selected item told apart, no fixed colour outside the
-   theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
+   runs it when the branch changes what it draws, and with `--full`): every UI page RetroDS draws, in all 14 Light/dark x Color
+   combinations (one start per page, the colours switched live), against
+   what's hard to read (the owner, Dec 10, 2026, #87: text under 3:1,
+   icons under 2:1; not WCAG's 4.5:1), the selected item told apart, no
+   fixed colour outside the theme; a contact sheet per page in `build/themes/sheets/`. **A new UI
    page or component isn't done until it's in the check (a run's script
    and its `MARKS` in `RUNS`) and passes**, its sheet looked at. A greyed-out
    control is drawn inside `ui_inactive(true)` / `(false)`. Findings left
@@ -443,8 +473,9 @@ replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
    `../ui-mockups/`.
 5. **Build and install** only through `scripts/build-local.sh` and
    `scripts/install-duo.sh`: they refuse unless the suite passed on that
-   commit, the tree is clean and the look notes are newer than the last
-   change to `src/` (`scripts/verified.sh`; `--force "reason"` is logged).
+   commit (the quick check's stamp is enough), the tree is clean and the
+   look notes are newer than the last change to `src/`
+   (`scripts/verified.sh`; `--force "reason"` is logged).
 6. **On the Duo, by the session:** `scripts/duo-run.sh GAME STATE SCRIPT`
    runs the same scripts inside the app (it wakes the Duo, mutes it, uses
    `RetroDS/test-run/` and never the owner's states, saves or settings,
@@ -474,8 +505,13 @@ accident. Don't work round them; if one is wrong, say so and fix the check.
 There is no release workflow: a release is made by hand.
 
 1. **The release commit** on the branch going into `retrods`: `VERSION`
-   bumped and `CHANGELOG.md`'s Unreleased dated (only there, not before).
-   The pull request merges into `retrods`, whose push runs CI.
+   bumped and `CHANGELOG.md`'s Unreleased dated (only there, not before),
+   then `scripts/pr-check.sh --full` on it: **the whole suite, always**,
+   before a release (#94), whatever the branch touches, with the whole
+   soaks, the theme check (#96) and the desktop Android build (#82); its
+   Host: line in
+   the pull request. The pull request merges into `retrods`, whose push
+   runs CI.
 2. **The APK** is that push's Android run (the release-signed build).
 3. **Upload it twice** to a normal release (not a pre-release: GitHub's
    `releases/latest`, which the updater reads, skips those), once as each
@@ -696,6 +732,21 @@ There is no release workflow: a release is made by hand.
   (no rim). Three of the menus' icons are pictures (`assets/icons/`, the owner's,
   embedded by `tools/embed_icons.py`, drawn in any colour by `ui_icon`);
   the rest are drawn from rectangles (`draw_tab_icon`).
+- Settings' two-pane pages (#53's layout, shared since #93): a `SetPage`
+  with `groups` (`PaneGroup`: a name, rows, steps), drawn by
+  `draw_pane_page` and worked by `pane_input` (the groups on the left, the
+  chosen one's rows and steps or note on the right). Look and Feel's
+  (App Appearance until #90) `appearanceGroups[]` (Theme, Menus, Library
+  Art, Library Logos) and Integrations' `integrations[]` (#53, #90:
+  RetroAchievements, SteamGridDB, Cocoon FE, ES-DE), one group per app.
+  `secret.c`: the player's secrets (RetroAchievements' token, SteamGridDB's
+  key), encrypted with an Android Keystore key in the app's own no-backup
+  folder (`Secrets.java`), 0600 files on the desktop; `retrods.cfg`'s
+  `ra_password` and `steamgriddb_key` moved there and out of the file;
+  credentials go over https only (`http_secure_url`). `cocoon.c`: Cocoon FE's custom players, `RetroDS/cocoon/snes.yaml`
+  and `psx.yaml`. `esde.c`: RetroDS first in ES-DE's `snes` and `psx`
+  (`custom_systems`, copies of ES-DE 3.5.0's own entries; `make test-esde`
+  against ES-DE's lists in `../test-data/es-de/`).
 - `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
   game list's hero art and logos from steamgriddb.com with the player's
   own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;
@@ -750,10 +801,7 @@ There is no release workflow: a release is made by hand.
   top.
 - Overlays default to Off: the owner doesn't want the bezel (on OLED
   screens the black round the picture is the frame).
-- For the port, left by the rename (re-checked Dec 9, 2026, #47): ES-DE's
-  integration (`esde.c`) is hidden until RetroDS adds itself to ES-DE's
-  `snes` and `psx` systems (it only ever added itself to `gba`; an entry an
-  earlier version made is taken out at start); the wiki has only Home and
+- For the port, left by the rename (re-checked Dec 9, 2026, #47): the wiki has only Home and
   Philosophy, but the pause menu's "No cheats found (see Cheats in the
   wiki)" and a comment in `game.c` (`wiki/Overlays.md`) point at pages it
   doesn't have; the .po files keep about 276 strings the app no longer

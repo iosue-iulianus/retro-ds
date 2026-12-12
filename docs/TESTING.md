@@ -13,7 +13,10 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | | |
 |---|---|
 | `scripts/check-games.sh` | **the one command**: builds, then runs the whole suite |
+| `scripts/pr-check.sh --quick` | before a Duo build (#106), a few minutes: the same steps with every soak short, even when shared code changed, and no theme check; its stamp is marked quick, enough for `scripts/install-duo.sh` and the stop hook, not for a pull request |
+| `scripts/pr-check.sh` | before a pull request, once, after the owner's Duo feedback is in: the build, the translations, the suite once (the games the branch touches with short soaks, or all of them with the whole soaks when shared code changed; `--full` every case, always before a release) and the theme check when the branch changes what it draws (always with `--full`); its Host: line says which suite and soaks ran, and whether the theme check did |
 | `tools/regress.py` | the suite's runner |
+| `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, a file under `src/` or `tools/` is on no list for `--changed`, or a page RetroDS draws is left out of the theme check; `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
 | `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case |
 | `scripts/look.sh`, `tools/look.py` | the real app without a screen at the Duo's two screen sizes: both screens in one picture, or a frame sheet |
@@ -23,19 +26,39 @@ git history: `git show 25d462c:docs/TESTING.md`.)
 | `../test-data/<game>/` | test states and saves (never in the repo) |
 | `../test-data/golden/<game>/<case>/` | the approved pictures (never in the repo) |
 | `build/regress/index.html` | the last run's report: every case, what it expected, its pictures |
-| `build/verified/<commit>` | written by a full passing run on a clean tree; the build and install scripts look for it. A commit that changes nothing the suite runs (a hook, the wiki, the Android build scripts: `tools/regress_changed.py`'s list) carries the last stamp forward, and a commit stamped in another worktree of the repository is stamped here too (`scripts/verified.sh` does both; `carried_from` in the file names the run's own commit, `found_in` the worktree) |
+| `build/verified/<commit>` | written by a passing run on a clean tree (the whole suite or `--changed`, by itself or from `scripts/pr-check.sh`); the build and install scripts look for it. Its `kind` is `full` (what a pull request takes) or `quick` (`--quick`, or every game with short soaks: enough for a Duo build; `scripts/verified.sh --full` refuses it), and a quick run never replaces a full stamp. A commit that changes nothing the suite runs (a hook, the wiki, the Android build scripts: `tools/regress_changed.py`'s list) carries the last stamp forward, and a commit stamped in another worktree of the repository is stamped here too (`scripts/verified.sh` does both; `carried_from` in the file names the run's own commit, `found_in` the worktree) |
 
 ## Running
 
 ```sh
-scripts/check-games.sh              # everything: about 5 minutes (host)
+scripts/check-games.sh              # everything: about 7 minutes (host, 6 cores; 38 one at a time)
 scripts/check-games.sh --fast       # without the slow cases (the soaks): about 1 minute
 scripts/check-games.sh --changed    # only the games this branch touches
+scripts/check-games.sh --changed --quick  # the same, every soak short: a quick stamp
 scripts/check-games.sh sm 'yi-*'    # games' tags, case ids or globs
 scripts/check-games.sh --list
 scripts/check-games.sh --uncovered  # rules no case checks, those checked by hand, games without a fresh boot
 tools/regress.py --update CASE...   # approve pictures as goldens, after looking at them
 ```
+
+Cases run side by side (`-j N`, the cores less one by default; each in a
+folder of its own, the report in the cases' order). `--changed` picks the
+games by `tools/regress_changed.py`: a game's own sources, rules page,
+cases and tools run that game; shared code (`src/game.c`, `ui.c`, `emu.c`
+...), the Makefile, the cores' patches, the harness and the suite itself
+run every game; the wiki, the docs and the Android build run nothing. A
+`--soaks short|full`: a soak's first seconds (300 ticks of the same
+seeded script; FF6's battles a tenth as long), or the whole of it; short is
+the default for a `--changed` run that picks some games, full for every
+other run. A pass on a clean tree, `--changed` or whole, stamps the commit, and
+`scripts/pr-check.sh` runs the same: one run a commit, not one for the
+stop hook and another for the pull request (#94).
+
+**When each runs (#106):** a build goes to the Duo after
+`scripts/pr-check.sh --quick` and the session's own Duo run; the full
+`scripts/pr-check.sh` runs once, before the pull request, after the owner's
+Duo feedback is in (the owner, Dec 11, 2026: the full run before every Duo
+build, about 12 minutes when shared code changed, was mostly thrown away).
 
 A game whose ROM isn't here is skipped (and said so); a case whose state is
 missing fails. ROMs are looked for in `$RETRODS_ROMS`, beside the repo, then
@@ -76,6 +99,7 @@ frame while no menu is open. `+N` means N ticks after the line before.
 | `PTR:kind,screen,x,y[,span]` | one recorded touch event in the screen's pixels (replays) |
 | `SYSTEM_TEXT` | from here a note (a bug report's) is typed in the system's own text box, as without a script: on the Duo a run can then type into it with `adb shell input text` (a script's keys and `TEXT:` lines reach RetroDS's own boxes only) |
 | `RA_NOTE` | a RetroAchievements notice for a test, and a log line saying which screen it is drawn on (`script: RA_NOTE: on screen N (the game's screen is M)`) |
+| `THEME:light-teal` | Light/dark mode and Color for what's drawn from here, as Settings puts them to use, not kept (the theme check) |
 | `SHOT:name` | a picture of both screens |
 | `SHEET:name,TO,STEP` | (look, cases) a frame sheet: a picture every STEP ticks until TO, on one page |
 | `LOAD:state` | load a state |
@@ -131,7 +155,13 @@ picture is judged against before it's approved). Then one of three kinds:
 - **check**: `"check": "smmap"`: one of `tools/check_games.py`'s checks;
   each line it reports must be ok (`only`: a pattern for the lines this
   case is about). A new comparison written in Python goes there as a
-  function, and into a case here.
+  function, and into a case here. A long check over a table of rows can be
+  split into cases that run side by side (#106): `"part": [k, n]` on each,
+  k from 1 to n, and its function takes its share with `check_part()`
+  (every n-th row from the k-th); `tools/suite_check.py` fails if a part is
+  missing or the function doesn't take its share. FF6's staged battles run
+  as `ff6-check-cases-1` to `5`, about 35 s each (one case, 263 s, set the
+  quick check's length).
 
 `"by_hand": {"RULE": "why"}` at the top of a game's file lists rules that
 can't be checked on the PC (they're listed by `--uncovered`, apart).
@@ -149,6 +179,55 @@ A test state comes from the harness (`save`), from the app
 (`HOME+R`), from the Duo (`scripts/install-duo.sh` backs the owner's up
 into `../test-data/duo-backups/`), or from a bug report (`tools/replay.py`).
 
+## Adding a game to the suite
+
+A new game follows the suite's patterns from its first pull request: its
+cases run side by side, `--changed` picks it from its own files, its soak
+is short on a pull request and whole before a release, its pages are in
+the theme check. `tools/suite_check.py` checks each step below and fails,
+naming what's missing, so nothing depends on remembering them
+(`scripts/pr-check.sh` runs it; `tools/suite_check.py test` makes each
+failure on purpose and sees it found). Yoshi's Island as the example:
+
+1. **The table.** Its row in `tools/games.py`'s `GAMES`: tag, name, ROM,
+   test data folder, rules page, rule prefix, system (one of
+   `src/system.c`'s), `check_games.py`'s option:
+   `"yi": ("Yoshi's Island", ["Super Mario World 2*Yoshi*(USA).sfc"], "yoshis-island", "yoshis-island.md", "YI", "snes", "--yi")`.
+2. **Its rules page**, `docs/games/yoshis-island.md`, each rule
+   `**YI-1. Title.**` (a rules page with no game in the table fails).
+3. **Help's Supported Games list** (`src/library.c`'s `supportedGames`)
+   names it: each of the table's games is on it, and nothing else.
+4. **Its files** on `tools/regress_changed.py`'s lists, so `--changed`
+   runs it from them: `OWN["yi"]` has `src/yi.[ch]`, `src/game_yi.c`, the
+   rules page, `tests/regress/yi.json` and `tools/yi_*.py`. Every file
+   under `src/` and `tools/` is on one list: a game's `OWN`, `SHARED`
+   (every game runs it: a change to it runs them all) or `NO_EFFECT`
+   (nothing the suite runs). A game's `src/game_<x>.c` is always its own.
+5. **Its cases**, `tests/regress/yi.json` with `"game": "yi"`: every rule
+   that isn't retired named by a case's `rules`, or on the file's
+   `by_hand` with why (`YI-10`, `YI-24`); a fresh boot (`yi-fresh-boot`:
+   `"fresh_boot": true`, `"sanitize": true`).
+6. **Its soak**: `yi-soak`, `"soak": {"ticks": 2500, "seed": 7}`,
+   `"slow": true`. A pull request runs its first 300 ticks (`short_ticks`
+   to change that), `--full` and a release all of it, so `ticks` must be
+   more than the short length. A soak written as a check
+   (`tools/check_games.py`'s `ff6soak`) reads `RETRODS_SOAKS` for its two
+   lengths and is on `tools/regress.py`'s `SOAK_CHECKS`.
+7. **Its pages.** A page RetroDS draws for it (a Settings tile, a pause
+   menu page, a Help tab, an integration, a pause menu layout) is a run's
+   page in `tools/theme_check.py`'s `RUNS`, described as the source names
+   it ("Settings > NAME", "the NAME page", "Help: NAME", "Settings >
+   Integrations, NAME chosen", "NAME:") with its `MARKS`. Its settings on
+   the This game page are drawn by the same code as Super Mario World's
+   (`pause-this-game`).
+8. **Run it.** `scripts/check-games.sh yi` twice: it must pass both. Its
+   cases' times are recorded (`build/regress-times.json`, read from every
+   worktree) for the longest-first order; a case with none is a warning.
+9. **On every core.** A new script or runner takes `-j/--jobs` (the cores
+   less one by default) and builds with `make -j"$(nproc)"`; one that must
+   run one thing at a time says why in a `serial:` comment
+   (`tools/duo_run.py`: one Duo). The check warns about any other.
+
 ## The theme check
 
 ```sh
@@ -162,16 +241,20 @@ Every UI page RetroDS draws (the game list as a grid and as names,
 Settings and each category, Help, the update notice, the pause menu in
 Compact and Gallery with every tab, a confirmation in amber, the This
 game / All games bar, cheats, the screenshot card, the app's notice,
-RetroAchievements' notices and list) is opened by script through `look`
-in each combination of Light/dark mode (`theme`) and Color (`accent`).
+RetroAchievements' notices and list) is opened by script through `look`,
+once per page, and pictured in each combination of Light/dark mode
+(`theme`) and Color (`accent`), switched live by the script's
+`THEME:dark-red` line as Settings puts them to use (#87: one start per page,
+not fourteen).
 With `RETRODS_THEME_AUDIT` set the app writes, beside each picture, what
 that frame drew that the theme decides (text, icons, keys, panels, fills,
 with their rect and colour: `ui.c`'s `audit_add`), and the check measures
 each against the picture's own pixels:
 
 - **contrast:** text against what's right beside its letters (an outline
-  counts), WCAG's 4.5:1, 3:1 for large text (18 pt, or 14 pt bold, a CSS
-  pixel taken as a dp) and for icons and arrows. A control drawn inside
+  counts), failed only where it's hard to read (the owner, Dec 10, 2026,
+  #87; not WCAG's 4.5:1): text under 3:1, icons and arrows under 2:1.
+  Anything above passes and isn't listed. A control drawn inside
   `ui_inactive(true)` / `(false)` (greyed out: it can't be used now) is
   left out, as WCAG leaves out inactive controls. Text covered by a later
   panel, or not in the picture, is passed over.
@@ -188,7 +271,7 @@ The 14 pictures of each page, side by side, are in
 Findings the owner left for an issue to fix are in
 `tests/theme-known.json` under that issue: reported, not failing; any other
 finding fails the run, and one no longer found is reported, to take off
-the list. `scripts/pr-check.sh` runs the check. It needs Super Mario World
+the list. `scripts/pr-check.sh` runs the check when the branch changes what it draws (`tools/regress_changed.py`'s `UI` list: the UI sources, fonts, icons, text and the check itself), and always with `--full`. It needs Super Mario World
 (USA); the other games, where found, fill the game list. The screenshot
 card stands for the clip card (clips are Android only).
 

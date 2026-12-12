@@ -190,6 +190,9 @@ SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode);
  * edges on that screen, in the image's pixels (0 at whole sizes). */
 double ui_image_pixels_spread(int screen, int w, int h, const char* mode, int lcd);
 void ui_fill(int screen, SDL_Rect local, SDL_Color c);
+/* A filled quadrilateral, its points in screen-local pixels in order round
+ * it (they may lie outside the screen: it's clipped to it) */
+void ui_fill_quad(int screen, const SDL_FPoint p[4], SDL_Color c);
 /* Clip drawing to a rectangle (renderer coordinates), or NULL for none. */
 void ui_clip(int screen, const SDL_Rect* clip);
 /* SDL_UpdateTexture (whole texture) that ui.c notices: use it for anything
@@ -225,6 +228,8 @@ void ui_group(int screen, SDL_Rect r, int radius);
  * bright rim, a soft shadow (the owner, Dec 7, 2026). */
 void ui_panel(int screen, SDL_Rect r, int radius);
 void ui_group_line(int screen, int x, int y, int w);
+/* the same line, upright (between two panes: Settings > Integrations) */
+void ui_group_vline(int screen, int x, int y, int h);
 /* something dark drawn here (a glass pill): text over it keeps its colour in the light theme */
 void ui_dark_layer(int screen, SDL_Rect r);
 /* one of the menus' picture icons (icons.h ICON_*) in colour c, filling box */
@@ -280,6 +285,8 @@ float ui_px(int screen); /* the layout unit: screen height / 192 (4 at 768), at 
 bool ui_load_image(const char* path, SDL_Texture* out[2], int* w, int* h, bool smooth);
 /* Textures of a picture made in memory (taken over: freed here). */
 bool ui_load_surface(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool smooth);
+/* A picture built into the app (a PNG in memory), smooth-scaled. */
+bool ui_load_png(const unsigned char* png, size_t size, SDL_Texture* out[2], int* w, int* h);
 /* One of the built-in images (BRAND_* in brand.h), smooth-scaled. */
 bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h);
 /* A button prompt (BRAND_BTN_*) with its disc and its letter in these colours. */
@@ -317,6 +324,9 @@ void ui_logo_queue(const Config* c, const char* rom, const char* code);
 SDL_Surface* ui_resample(const SDL_Surface* s, int w, int h);
 
 void ui_screenshot(const char* path);
+/* A screen as now drawn (call before ui_present), as textures (one per
+ * view, freed with ui_free_image) of its size */
+bool ui_snapshot_screen(int screen, SDL_Texture* out[2], int* w, int* h);
 /* An input script's LOAD:file, once (NULL if none is due): the play session
  * loads that state as a quick load would, the second screen kept. */
 const char* ui_script_load(void);

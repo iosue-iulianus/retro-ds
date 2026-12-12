@@ -161,7 +161,7 @@ void ui_load_script(const char* path) {
 		s->tick = t;
 		s->btns = 0;
 		s->action[0] = 0;
-		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strcmp(what, "HASH") || !strcmp(what, "SYSTEM_TEXT") || !strcmp(what, "RA_NOTE") || !strncmp(what, "RA_NOTE:", 8) || !strcmp(what, "REPORT") || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
+		if (!strncmp(what, "UNTIL:", 6) || !strncmp(what, "PEEK:", 5) || !strcmp(what, "HASH") || !strcmp(what, "SYSTEM_TEXT") || !strcmp(what, "RA_NOTE") || !strncmp(what, "RA_NOTE:", 8) || !strncmp(what, "THEME:", 6) || !strcmp(what, "REPORT") || !strncmp(what, "PTR:", 4) || !strncmp(what, "TAP:", 4) || !strncmp(what, "TEXT:", 5) || !strncmp(what, "SWIPE:", 6) || !strncmp(what, "PINCH:", 6) || !strncmp(what, "SHOT:", 5) || !strncmp(what, "LOAD:", 5) || !strcmp(what, "QUIT") ||
 		    !strncmp(what, "JOY", 3)) {
 			snprintf(s->action, sizeof(s->action), "%s", what);
 		} else {
@@ -315,6 +315,14 @@ static void run_script(void) {
 		++scriptPos;
 		if (!strcmp(s->action, "SYSTEM_TEXT")) {
 			scriptSystemText = true; /* (from here a note is typed in the system's own text box, as without a script: a Duo run types into it with adb) */
+		} else if (!strncmp(s->action, "THEME:", 6)) {
+			/* THEME:light-teal: Light/dark mode and Color for what's drawn
+			 * from here, as Settings puts them to use, not kept (the theme
+			 * check, tools/theme_check.py: one start for all 14) */
+			char t[16] = "", acc[16] = "";
+			sscanf(s->action + 6, "%15[^-]-%15s", t, acc);
+			ui_accent(acc);
+			ui_theme(!strcmp(t, "light"));
 		} else if (!strncmp(s->action, "RA_NOTE", 7)) {
 			/* (a RetroAchievements notice, to see where it's drawn: the play loop
 			 * raises it; RA_NOTE:unlock, :game, :done or :note for each kind) */
@@ -1524,6 +1532,16 @@ bool ui_events(void) {
 					textDone = 1;
 				} else if (sc == SDL_SCANCODE_ESCAPE) {
 					textDone = -1;
+				} else if (sc == SDL_SCANCODE_V && (ev.key.keysym.mod & KMOD_CTRL) && SDL_HasClipboardText()) {
+					/* pasted (an API key is long to type); the clipboard's copy wiped once used */
+					char* clip = SDL_GetClipboardText();
+					if (clip) {
+						size_t k = strlen(clip);
+						while (k && (clip[k - 1] == '\n' || clip[k - 1] == '\r' || clip[k - 1] == ' ')) --k;
+						if (n + k < sizeof(textBuf)) memcpy(textBuf + n, clip, k), textBuf[n + k] = 0;
+						SDL_memset(clip, 0, strlen(clip));
+						SDL_free(clip);
+					}
 				}
 				break;
 			}
@@ -1840,7 +1858,7 @@ static void font_text_raw(int screen, int font, int x, int cy, int capPx, const 
  * showing the last picture. The second screen is drawn by the GPU into the
  * second display's window (android_second_begin/_end) or, failing that, by
  * a software renderer into views[1].surf. */
-enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_PART };
+enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_PART, OP_QUAD };
 typedef struct {
 	int kind, screen;
 	SDL_Texture* const* tex; /* per-view array, as passed in */
@@ -1852,6 +1870,7 @@ typedef struct {
 	SDL_Color col;
 	char mode[16];
 	char text[256];
+	float q[8]; /* OP_QUAD: its four points */
 } DrawOp;
 #ifdef __ANDROID__
 typedef struct {
@@ -1973,6 +1992,7 @@ static bool sw_render(int v) {
 		case OP_CLIP: ui_clip(o->screen, &o->r); break;
 		case OP_NOCLIP: ui_clip(o->screen, NULL); break;
 		case OP_PART: ui_image_part(o->screen, o->tex, (SDL_Rect) { o->a, o->b, o->c, o->d }, o->r); break;
+		case OP_QUAD: ui_fill_quad(o->screen, (const SDL_FPoint*) o->q, o->col); break;
 		}
 	}
 	replaying = false;
@@ -2292,6 +2312,50 @@ void ui_image_part(int screen, SDL_Texture* const* texPerView, SDL_Rect src, SDL
 	SDL_Rect dst = { dstLocal.x + s->rect.x, dstLocal.y + s->rect.y, dstLocal.w, dstLocal.h };
 	SDL_SetTextureScaleMode(texPerView[s->view], SDL_ScaleModeNearest);
 	SDL_RenderCopy(views[s->view].ren, texPerView[s->view], &src, &dst);
+}
+
+/* A quadrilateral (#95's band and what it uncovers): two triangles,
+ * clipped to the screen (its points may lie far outside it); with a
+ * texture, uv says where each point is in it (0 to 1), c its alpha */
+/* one edge of a convex polygon's clip (Sutherland-Hodgman): what's on the
+ * inside of the line axis = at (axis 0: x, 1: y; below: the side below it) */
+static int quad_clip(const SDL_FPoint* in, int n, SDL_FPoint* out, int axis, float at, bool below) {
+	int m = 0;
+	for (int i = 0; i < n; ++i) {
+		const SDL_FPoint *a = &in[i], *b = &in[(i + 1) % n];
+		float da = (axis ? a->y : a->x) - at, db = (axis ? b->y : b->x) - at;
+		bool ina = below ? da <= 0 : da >= 0, inb = below ? db <= 0 : db >= 0;
+		if (ina) out[m++] = *a;
+		if (ina != inb) {
+			float t = da / (da - db);
+			out[m++] = (SDL_FPoint) { a->x + (b->x - a->x) * t, a->y + (b->y - a->y) * t };
+		}
+	}
+	return m;
+}
+
+/* A filled quadrilateral (#95's band), cut to the screen (its points may
+ * lie far outside it), drawn as a fan of triangles */
+void ui_fill_quad(int screen, const SDL_FPoint p[4], SDL_Color c) {
+	RECORD(screen, OP_QUAD) {
+		memcpy(o->q, p, sizeof(SDL_FPoint) * 4);
+		o->col = c;
+		return;
+	}
+	Screen* s = &screens[screen];
+	SDL_FPoint a[12], b[12];
+	int n = 4;
+	memcpy(a, p, sizeof(SDL_FPoint) * 4);
+	n = quad_clip(a, n, b, 0, 0, false);
+	n = quad_clip(b, n, a, 0, (float) s->rect.w, true);
+	n = quad_clip(a, n, b, 1, 0, false);
+	n = quad_clip(b, n, a, 1, (float) s->rect.h, true);
+	if (n < 3) return;
+	SDL_Vertex v[12];
+	int idx[30], k = 0;
+	for (int i = 0; i < n; ++i) v[i] = (SDL_Vertex) { { a[i].x + s->rect.x, a[i].y + s->rect.y }, c, { 0, 0 } };
+	for (int i = 1; i + 1 < n; ++i) idx[k++] = 0, idx[k++] = i, idx[k++] = i + 1;
+	SDL_RenderGeometry(views[s->view].ren, NULL, v, n, idx, k);
 }
 
 void ui_image_alpha(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal, Uint8 alpha) {
@@ -2739,6 +2803,10 @@ bool ui_load_surface(SDL_Surface* s, SDL_Texture* out[2], int* w, int* h, bool s
 	return textures_from(s, out, w, h, smooth);
 }
 
+bool ui_load_png(const unsigned char* png, size_t size, SDL_Texture* out[2], int* w, int* h) {
+	return textures_from(image_load_mem(png, size), out, w, h, true);
+}
+
 bool ui_load_brand(int id, SDL_Texture* out[2], int* w, int* h) {
 	return textures_from(image_load_mem(brandImages[id].png, brandImages[id].size), out, w, h, true);
 }
@@ -3132,6 +3200,34 @@ int stbi_write_png(char const* filename, int w, int h, int comp, const void* dat
 
 bool ui_screenshot_stacked(const char* pngPath) {
 	return ui_screenshot_stacked_keep(pngPath, NULL, NULL, NULL);
+}
+
+bool ui_snapshot_screen(int screen, SDL_Texture* out[2], int* w, int* h) {
+	out[0] = out[1] = NULL;
+	if (screen < 0 || screen >= nScreens) return false;
+	SDL_Rect r = screens[screen].rect;
+	SDL_Surface* sf = SDL_CreateRGBSurfaceWithFormat(0, r.w, r.h, 32, SDL_PIXELFORMAT_ABGR8888);
+	if (!sf) return false;
+	bool ok;
+#ifdef __ANDROID__
+	if (views[screens[screen].view].retained) {
+		/* drawn now (otherwise at ui_present), read back while it's drawn */
+		swReadDst = sf->pixels, swReadRect = r, swReadPitch = sf->pitch, swReadOk = false;
+		sw_render(screens[screen].view);
+		ok = swReadOk;
+		swReadDst = NULL;
+	} else
+#endif
+		ok = SDL_RenderReadPixels(views[screens[screen].view].ren, &r, SDL_PIXELFORMAT_ABGR8888, sf->pixels, sf->pitch) == 0;
+	if (!ok) {
+		SDL_FreeSurface(sf);
+		return false;
+	}
+	for (int y = 0; y < r.h; ++y) {
+		Uint8* px = (Uint8*) sf->pixels + (size_t) y * sf->pitch;
+		for (int x = 0; x < r.w; ++x) px[x * 4 + 3] = 255;
+	}
+	return textures_from(sf, out, w, h, true);
 }
 
 bool ui_screenshot_stacked_keep(const char* pngPath, unsigned char** keep, int* keepW, int* keepH) {
@@ -3732,6 +3828,11 @@ void ui_group(int screen, SDL_Rect r, int radius) {
 
 void ui_group_line(int screen, int x, int y, int w) {
 	ui_fill(screen, (SDL_Rect) { x, y, w, SDL_max(1, (int) (ui_px(screen) / 3)) },
+	        themeLight ? (SDL_Color) { 40, 44, 60, 30 } : (SDL_Color) { 255, 255, 255, 22 });
+}
+
+void ui_group_vline(int screen, int x, int y, int h) {
+	ui_fill(screen, (SDL_Rect) { x, y, SDL_max(1, (int) (ui_px(screen) / 3)), h },
 	        themeLight ? (SDL_Color) { 40, 44, 60, 30 } : (SDL_Color) { 255, 255, 255, 22 });
 }
 

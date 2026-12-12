@@ -101,6 +101,12 @@ msgstr ", RetroArch"
 msgid "1 minute"
 msgstr "1 minute"
 
+msgid "1. Quit ES-DE and open it again."
+msgstr "1. Quitte ES-DE et rouvre-le."
+
+msgid "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."
+msgstr "1. Settings > Library & Data > Platforms > Custom players : importe un fichier de plateforme, snes.yaml, puis psx.yaml."
+
 msgid "10 s"
 msgstr "10 s"
 
@@ -116,8 +122,17 @@ msgstr "192 ms"
 msgid "2 minutes"
 msgstr "2 minutes"
 
+msgid "2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."
+msgstr "2. Pour toute une plateforme : Settings > Library & Data > Platforms, choisis la plateforme, puis Default Player : RetroDS."
+
+msgid "2. For one game: edit the game's metadata, then Alternative emulator."
+msgstr "2. Pour un seul jeu : modifie les métadonnées du jeu, puis Alternative emulator."
+
 msgid "2x"
 msgstr "2x"
+
+msgid "3. For one game: edit the game, then Player: RetroDS."
+msgstr "3. Pour un seul jeu : modifie le jeu, puis Player : RetroDS."
 
 msgid "30 s"
 msgstr "30 s"
@@ -404,8 +419,62 @@ msgstr "Au plus près de l'écart"
 msgid "Closing a game saves where you are."
 msgstr "Fermer un jeu sauvegarde l'endroit où vous en êtes."
 
+msgid "Cocoon FE, ES-DE"
+msgstr "Cocoon FE, ES-DE"
+
 msgid "Color"
 msgstr "Couleur"
+
+msgid "Couldn't find %s. If it was moved or renamed, rescan your games in the app you started it from."
+msgstr "%s introuvable. S'il a été déplacé ou renommé, relance la recherche de tes jeux dans l'app qui l'a lancé."
+
+msgid "Couldn't make the folder %s."
+msgstr "Impossible de créer le dossier %s."
+
+msgid "Couldn't open %s."
+msgstr "Impossible d'ouvrir %s."
+
+msgid "Couldn't write %s.yaml in %s."
+msgstr "Impossible d'écrire %s.yaml dans %s."
+
+msgid "ES-DE isn't installed"
+msgstr "ES-DE n'est pas installé"
+
+msgid "Export player files"
+msgstr "Exporter les fichiers de lecteur"
+
+msgid "Exported snes.yaml and psx.yaml."
+msgstr "snes.yaml et psx.yaml exportés."
+
+msgid "In ES-DE:"
+msgstr "Dans ES-DE :"
+
+msgid "Integrations"
+msgstr "Intégrations"
+
+msgid "Not installed"
+msgstr "Non installé"
+
+msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
+msgstr "Place RetroDS en premier parmi les émulateurs d'ES-DE pour les jeux Super Nintendo et PlayStation. Les autres émulateurs d'ES-DE restent."
+
+msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
+msgstr "RetroDS ne lit pas %s : il lit les jeux Super Nintendo et PlayStation."
+
+msgid "RetroDS in ES-DE"
+msgstr "RetroDS dans ES-DE"
+
+msgid "RetroDS is now ES-DE's first emulator for Super Nintendo and PlayStation games. Quit ES-DE and open it again to see it."
+msgstr "RetroDS est maintenant le premier émulateur d'ES-DE pour les jeux Super Nintendo et PlayStation. Quitte ES-DE et rouvre-le pour le voir."
+
+msgid "RetroDS is out of ES-DE's emulator lists. Quit ES-DE and open it again to see it."
+msgstr "RetroDS n'est plus dans les listes d'émulateurs d'ES-DE. Quitte ES-DE et rouvre-le pour le voir."
+
+msgid "Saves two files to import in Cocoon FE, in this folder:"
+msgstr "Enregistre deux fichiers à importer dans Cocoon FE, dans ce dossier :"
+
+msgid "Then, in Cocoon FE:"
+msgstr "Ensuite, dans Cocoon FE :"
 
 msgid "color"
 msgstr "couleur"
@@ -448,9 +517,6 @@ msgstr "Impossible de conserver ce choix."
 
 msgid "Couldn't load the achievements"
 msgstr "Impossible de charger les succès"
-
-msgid "Couldn't load the game"
-msgstr "Impossible de charger le jeu"
 
 msgid "Couldn't move RetroDS's files, they stay in %s"
 msgstr "Impossible de déplacer les fichiers de RetroDS, ils restent dans %s"
@@ -707,18 +773,6 @@ msgstr "RetroDS dans EmulationStation : Non"
 msgid "RetroDS in EmulationStation: On"
 msgstr "RetroDS dans EmulationStation : Oui"
 
-msgid "RetroDS in ES-DE: Off"
-msgstr "RetroDS dans ES-DE : Non"
-
-msgid "RetroDS in ES-DE: On"
-msgstr "RetroDS dans ES-DE : Oui"
-
-msgid "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it."
-msgstr "RetroDS est maintenant l'émulateur d'ES-DE pour les jeux Game Boy Advance. Quittez ES-DE et rouvrez-le pour le voir."
-
-msgid "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it."
-msgstr "RetroDS n'est plus dans la liste des émulateurs d'ES-DE. Quittez ES-DE et rouvrez-le pour le voir."
-
 msgid "RetroDS Logo: Hide"
 msgstr "Logo RetroDS : Masquer"
 
@@ -950,9 +1004,6 @@ msgstr "traduction automatique"
 
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "Conçu pour une autre version du jeu : il ne peut pas être activé pour cette ROM"
-
-msgid "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator)."
-msgstr "Fait de RetroDS l'émulateur des jeux Game Boy Advance dans ES-DE. Pour un jeu qu'il ne gère pas, choisissez-en un autre dans ES-DE (métadonnées du jeu > Émulateur alternatif)."
 
 msgid "Map"
 msgstr "Carte"
@@ -3209,3 +3260,90 @@ msgstr "Quand la vérification automatique est activée, RetroDS cherche une nou
 
 msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
 msgstr "Un problème ? Signale-le sur GitHub : github.com/iosue-iulianus/retro-ds/issues"
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Menus"
+msgstr "Menus"
+
+msgid "Library Art"
+msgstr "Images de la bibliothèque"
+
+msgid "Library Logos"
+msgstr "Logos de la bibliothèque"
+
+msgid "Account"
+msgstr "Compte"
+
+msgid "Achievements, art, frontends"
+msgstr "Succès, visuels, frontends"
+
+msgid "For this game only. Default follows Settings > Look and Feel."
+msgstr "Pour ce jeu seulement. Par défaut : Réglages > Apparence et ressenti."
+
+msgid "Look and Feel"
+msgstr "Apparence et ressenti"
+
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgid "Signing in..."
+msgstr "Connexion..."
+
+msgid "SteamGridDB art is off: switch it on in Settings > Integrations."
+msgstr "Les visuels SteamGridDB sont désactivés : activez-les dans Réglages > Intégrations."
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
+msgstr "SteamGridDB n'a pas accepté la clé d'API : vérifiez-la dans Réglages > Intégrations."
+
+msgid "Switched off in retrods.cfg"
+msgstr "Désactivé dans retrods.cfg"
+
+msgid "Theme, menus, art, animation"
+msgstr "Thème, menus, visuels, animation"
+
+
+
+
+msgid "Your password, then Enter (Esc: cancel):"
+msgstr "Votre mot de passe, puis Entrée (Échap : annuler) :"
+
+msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
+msgstr "Votre nom d'utilisateur retroachievements.org, puis Entrée (Échap : annuler) :"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "Tapez votre clé, puis Entrée (Échap : annuler) :"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it."
+msgstr "Votre propre clé, depuis steamgriddb.com : votre profil > Preferences > API. RetroDS la garde chiffrée sur cet appareil. Laissez vide pour l'oublier."
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device."
+msgstr "Votre propre clé, depuis steamgriddb.com : votre profil > Preferences > API. RetroDS la garde chiffrée sur cet appareil."
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
+msgstr "Votre propre clé, depuis steamgriddb.com : votre profil > Preferences > API. RetroDS la garde sur cet ordinateur, lisible par vous seul."
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "Connectez-vous avec votre compte retroachievements.org. RetroDS garde un jeton de connexion chiffré sur cet appareil."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "Débloquez des succès en mode casual avec votre compte retroachievements.org. RetroDS garde un jeton de connexion chiffré sur cet appareil."
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
+msgstr "Débloquez des succès en mode casual avec votre compte retroachievements.org. RetroDS garde un jeton de connexion sur cet ordinateur, lisible par vous seul."

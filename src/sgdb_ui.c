@@ -440,7 +440,7 @@ void sgdb_picker_draw(int scr) {
 			ui_font_text(scr, TF_BOLD, ax - px * 8, t.y + t.h / 2, px * 5, val, at ? ui_value_color(i == P.sel) : (i == P.sel ? ink : C_DIM), 1);
 			ui_font_text(scr, TF_BOLD, ax - px * 16 - vw, t.y + t.h / 2, px * 6, "‹", ink, 1);
 		}
-		status = N_("For this game only. Default follows Settings > App Appearance.");
+		status = N_("For this game only. Default follows Settings > Look and Feel.");
 	} else if (P.tab == TAB_SEARCH) {
 		for (int i = 0; i < n; ++i) {
 			SDL_Rect t = item_rect(&g, i);

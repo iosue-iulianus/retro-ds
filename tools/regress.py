@@ -27,7 +27,8 @@ what to expect, and is one of three kinds:
 
 Options: --data DIR (test states and saves: $RETRODS_DATA, else
 ../test-data), --golden DIR (default DATA/golden), --report DIR (default
-build/regress: index.html with every case's pictures), -j N, --json FILE,
+build/regress: index.html with every case's pictures), -j/--jobs N (cases
+side by side, the longest first: the cores less one by default), --json FILE,
 --timeout S, --no-stamp, --fast (leave out the cases marked slow).
 
 States, saves and goldens are the games' data and live outside the repo.
@@ -333,12 +334,19 @@ def logo_cache():
     return d
 
 
-def soak_script(case, rng):
+SHORT_SOAK_TICKS = 300   # a short soak (#96): the same seeded script cut to this, about 30 s with the sanitizers (host)
+
+
+def soak_script(case, rng, short=False):
     """seeded random taps (the second screen, wherever it is, and now and
     then the game's), swipes and pad presses for a soak: the app's own
-    lines, a picture at the end"""
+    lines, a picture at the end. short: the same script's start
+    (SHORT_SOAK_TICKS, or the case's "short_ticks"), enough for a crash or
+    a detector firing; the whole soak with --soaks full"""
     s = case["soak"]
     ticks, lines, t = s.get("ticks", 3000), [], s.get("start", 30)
+    if short:
+        ticks = min(ticks, s.get("short_ticks", SHORT_SOAK_TICKS))
     buttons = s.get("buttons", ["A", "B", "X", "Y", "L", "R", "UP", "DOWN", "LEFT", "RIGHT", "START", "SELECT"])
     screens = s.get("screens", ["top", "top", "top", "bottom"])
     while t < ticks:
@@ -365,7 +373,9 @@ def run_app(case, args, workdir, res):
     script = list(case.get("script", []))
     env, app = {"RETRODS_DEBUG": "1"}, None
     if "soak" in case:
-        script += soak_script(case, random.Random(case["soak"].get("seed", 1)))
+        short = args.soaks == "short"
+        script += soak_script(case, random.Random(case["soak"].get("seed", 1)), short)
+        res["notes"].append("short soak" if short else "full soak")
     if "soak" in case or case.get("sanitize"):
         # (the address and undefined-behaviour sanitizers' build: a read past
         # a buffer's end is a crash on the Duo and nothing at all here without
@@ -499,8 +509,12 @@ def run_check(case, args, workdir, res):
         r = games.rom(tag)
         if r:
             cmd += [g[6], r]
+    env = dict(os.environ, RETRODS_SOAKS=args.soaks)   # (its soaks, ff6soak: short or full, #96)
+    if "part" in case:
+        # (a long check split into cases that run side by side, #106: "part": [k, n], its k-th share of n)
+        env["RETRODS_CHECK_PART"] = "%d/%d" % tuple(case["part"])
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=case.get("timeout", args.timeout))
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=case.get("timeout", args.timeout), env=env)
     except subprocess.TimeoutExpired:
         res["error"] = "timed out after %d s" % case.get("timeout", args.timeout)
         return
@@ -587,16 +601,91 @@ figure{display:inline-block;margin:4px;vertical-align:top}small{font-weight:norm
         f.write(page)
 
 
+TIMES = os.path.join(ROOT, "build", "regress-times.json")   # each case's seconds in the last run that had it
+
+
+def recorded_times(root=ROOT):
+    """{case: seconds}: this worktree's last runs, with the cases it hasn't
+    run taken from the repository's other worktrees (#99: a fresh worktree's
+    first run ordered by the times measured elsewhere, not by guesses)"""
+    out = {}
+    for d in stamp_dirs(root):
+        try:
+            got = json.load(open(os.path.join(os.path.dirname(d), "regress-times.json")))
+        except (OSError, ValueError):
+            continue
+        for k, v in got.items():
+            out.setdefault(k, v)
+    return out
+
+
+def expected_secs(case, times=None):
+    """how long a case should take: its last run's time (recorded_times),
+    else a guess by its kind (a soak minutes, a check a minute or so, an app
+    case less)"""
+    if times is None:
+        if not hasattr(expected_secs, "times"):
+            expected_secs.times = recorded_times()
+        times = expected_secs.times
+    if time_key(case) in times:
+        return times[time_key(case)]
+    if time_key(case) != case["id"]:
+        return 30
+    return 300 if case.get("slow") else 90 if case["kind"] == "check" else 40
+
+
+# the checks (tools/check_games.py) that are soaks: each reads RETRODS_SOAKS
+# for its short and full lengths (tools/suite_check.py looks)
+SOAK_CHECKS = ["ff6soak"]
+
+
+def is_soak(case):
+    return "soak" in case or case.get("check") in SOAK_CHECKS
+
+
+def time_key(case):
+    """a case's name in the times file: a short soak's apart from its whole run's"""
+    return case["id"] + (":short" if is_soak(case) and SOAKS[0] == "short" else "")
+
+
+SOAKS = ["full"]   # (this run's --soaks, for time_key)
+
+
+def save_times(results):
+    try:
+        times = json.load(open(TIMES))   # (this worktree's own: the others' stay theirs)
+    except (OSError, ValueError):
+        times = {}
+    times.update({time_key(r["case"]): round(r["secs"], 1) for r in results if not r["skipped"] and not r["error"]})
+    try:
+        os.makedirs(os.path.dirname(TIMES), exist_ok=True)
+        with open(TIMES, "w") as f:
+            json.dump(times, f, indent=0, sort_keys=True)
+    except OSError:
+        pass
+
+
 def git(*a):
     return subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True).stdout.strip()
 
 
 def stamp_rank(scope):
-    """how much of the suite a run's scope covered: 2 the whole suite, 1 the
-    games a change touches, 0 a hand-picked part or one without the slow cases"""
+    """how much of the suite a run's scope covered: 3 the whole suite, 2 the
+    games a change touches, 1 a quick run (#106: --quick, or every game with
+    short soaks: before a Duo build, not a pull request), 0 a hand-picked
+    part or one without the slow cases"""
     if "without the slow cases" in scope or scope.startswith("partial"):
         return 0
-    return 2 if scope == "full" else 1 if scope.startswith("changed since") else 0
+    if scope.endswith(", quick") or scope.startswith("full, short soaks"):
+        return 1
+    return 3 if scope == "full" else 2 if scope.startswith("changed since") else 0
+
+
+def stamp_kind(scope):
+    """a stamp's kind (#106): "full" for what a pull request takes (the whole
+    suite, or the games a change touches as scripts/pr-check.sh runs them),
+    "quick" for a run that's enough for a Duo build, "partial" otherwise"""
+    return {3: "full", 2: "full", 1: "quick"}.get(stamp_rank(scope), "partial")
 
 
 def stamp_replaces(old, new):
@@ -623,10 +712,10 @@ def write_stamp(results, scope, secs):
         if not stamp_replaces(old, scope):
             return "stamp kept: this commit already has a wider passing run (%s); this one was %s" % (old, scope)
     with open(os.path.join(d, head), "w") as f:
-        json.dump({"commit": head, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "scope": scope, "seconds": round(secs, 1),
+        json.dump({"commit": head, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "scope": scope, "kind": stamp_kind(scope), "seconds": round(secs, 1),
                    "cases": [r["case"]["id"] for r in results if not r["skipped"]],
                    "skipped": {r["case"]["id"]: r["skipped"] for r in results if r["skipped"]}}, f, indent=1)
-    return "stamp: build/verified/%s (%s)" % (head[:10], scope)
+    return "stamp: build/verified/%s (%s; %s)" % (head[:10], stamp_kind(scope), scope)
 
 
 def stamp_dirs(root=ROOT):
@@ -825,7 +914,12 @@ def main():
     ap.add_argument("--prune", action="store_true")
     ap.add_argument("--changed", nargs="?", const="auto", metavar="BASE")
     ap.add_argument("--fast", action="store_true", help="leave out the cases marked slow")
-    ap.add_argument("-j", type=int, default=max(2, (os.cpu_count() or 2) - 2))
+    ap.add_argument("--soaks", choices=("short", "full"), default=None,
+                    help="the soaks whole, or their first seconds (default: short for a --changed run of some games, full otherwise)")
+    ap.add_argument("--quick", action="store_true",
+                    help="short soaks whatever the scope; its stamp is marked quick: enough for a Duo build, not a pull request (#106)")
+    ap.add_argument("-j", "--jobs", dest="j", type=int, default=max(1, (os.cpu_count() or 2) - 1),
+                    help="cases run side by side (default: the cores less one; 1: one after another)")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--json", metavar="FILE")
     ap.add_argument("--no-stamp", action="store_true")
@@ -836,7 +930,18 @@ def main():
     if args.self_test:
         want = [("full", "full, without the slow cases", False), ("full", "partial: sm", False), ("full", "changed since abc: sm", False),
                 ("changed since abc: sm", "partial: sm", False), ("changed since abc: sm", "full", True), ("partial: sm", "full", True),
-                ("full", "full", True), ("", "partial: sm", True), ("full, without the slow cases", "changed since abc: sm", True)]
+                ("full", "full", True), ("", "partial: sm", True), ("full, without the slow cases", "changed since abc: sm", True),
+                ("changed since abc: sm, short soaks", "changed since abc: sm", True), ("full", "changed since abc: sm, short soaks", False),
+                ("changed since abc: sm, short soaks", "full", True),
+                # (#106: a quick stamp never takes a full one's place, and a full run replaces it)
+                ("full", "full, short soaks, quick", False), ("changed since abc: sm, short soaks", "full, short soaks, quick", False),
+                ("full, short soaks, quick", "changed since abc: sm, short soaks", True), ("full, short soaks, quick", "full", True),
+                ("partial: sm", "full, short soaks, quick", True), ("full, short soaks, quick", "full, without the slow cases", False)]
+        kinds = [("full", "full"), ("changed since abc: sm, short soaks", "full"), ("full, short soaks, quick", "quick"),
+                 ("changed since abc: sm, short soaks, quick", "quick"), ("full, short soaks", "quick"), ("partial: sm", "partial"),
+                 ("full, without the slow cases", "partial")]
+        bad_kinds = [(sc, k) for sc, k in kinds if stamp_kind(sc) != k]
+        print("self-test: the stamp's kind, %d cases, %s" % (len(kinds), "ok" if not bad_kinds else "WRONG for %s" % bad_kinds))
         bad = [(o, n) for o, n, r in want if stamp_replaces(o, n) != r]
         print("self-test: the stamp's rule, %d cases, %s" % (len(want), "ok" if not bad else "WRONG for %s" % bad))
         carry = self_test_carry()
@@ -844,7 +949,7 @@ def main():
         print("self-test: a stamp carried over commits the suite doesn't run and across worktrees, %d cases, %s" % (len(carry), "ok" if not wrong else "WRONG: %s" % "; ".join(wrong)))
         hook = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hooks", "stop_check.py"), "--self-test"], capture_output=True, text=True)
         print((hook.stdout + hook.stderr).strip())
-        return 1 if bad or wrong or hook.returncode else 0
+        return 1 if bad or bad_kinds or wrong or hook.returncode else 0
     if args.carry_stamp:
         path, line = carry_stamp()
         print(line)
@@ -868,6 +973,18 @@ def main():
             scope = "changed since %s: %s" % (base[:10], " ".join(tags))
     elif args.only:
         scope = "partial: " + " ".join(args.only)
+    if args.quick:
+        args.soaks = "short"   # (#106: every game's soaks short too, before a Duo build)
+    if args.soaks is None:
+        # (#96: a pull request touching some games runs their soaks' first
+        # seconds; every game, --full and a release the whole soaks)
+        args.soaks = "short" if scope.startswith("changed since") else "full"
+    SOAKS[0] = args.soaks
+    print("soaks: %s" % args.soaks)
+    if args.soaks == "short":
+        scope += ", short soaks"
+    if args.quick:
+        scope += ", quick"
     if args.fast:
         scope = ("full" if scope == "full" else scope) + ", without the slow cases"
     cases = load_cases(args.only)
@@ -925,9 +1042,14 @@ def main():
             sys.exit("%s not found: run %s (scripts/setup-host.sh once)" % (need, how))
     args.work = tempfile.mkdtemp(prefix="retrods-regress-")
     t0 = time.time()
+    # the longest cases first (#94): in the cases' order a soak started last
+    # kept the run going on one core for minutes; the report keeps their order
+    order = sorted(range(len(cases)), key=lambda i: -expected_secs(cases[i]))
     with ThreadPoolExecutor(max_workers=args.j) as pool:
-        results = list(pool.map(lambda c: evaluate(c, args), cases))
+        done = dict(zip(order, pool.map(lambda i: evaluate(cases[i], args), order)))
+    results = [done[i] for i in range(len(cases))]
     secs = time.time() - t0
+    save_times(results)
     write_report(results, args.report)
     if args.json:
         json.dump([{"id": r["case"]["id"], "game": r["case"]["game"], "rules": r["case"].get("rules", []), "ok": r["ok"], "skipped": r["skipped"],

@@ -26,6 +26,9 @@ import android.util.TypedValue;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
@@ -148,11 +151,37 @@ public class RetroDsActivity extends SDLActivity {
         setRequestedOrientation(orientationWanted());
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        hideBarsNow();
+        /* (SDL's onCreate queues setWindowStyle(false), which shows them until
+         * the native side's fullscreen window exists: hidden again after it) */
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(this::hideBarsNow);
         LauncherActivity.launchLog(this, mBrokenLibraries ? "native libraries didn't load (SDL shows why)" : "native libraries loaded");
         if (!mBrokenLibraries) openSecondScreen();
         IntentFilter f = new IntentFilter(INSTALL_STATUS);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(installStatus, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(installStatus, f);
+    }
+
+    /** The status and navigation bars hidden from the window's first frame
+     * (SDL hides them only once its window is made: they showed over black
+     * for a moment at each start, the owner, Dec 11, 2026) */
+    @SuppressWarnings("deprecation")
+    private void hideBarsNow() {
+        Window w = getWindow();
+        w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        w.clearFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
+        w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        mFullscreenModeActive = true; /* (SDL's own listener keeps them hidden from here) */
+        if (Build.VERSION.SDK_INT >= 30) {
+            w.setDecorFitsSystemWindows(false);
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.systemBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        }
     }
 
     /**
@@ -424,7 +453,7 @@ public class RetroDsActivity extends SDLActivity {
     /* the dialogs' words in RetroDS's language (the native side's dialog_words):
      * OK, Cancel, Sign in, Username, Password, the sign-in message */
     private volatile String[] words = { "OK", "Cancel", "Sign in", "Username", "Password",
-            "Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password." };
+            "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device." };
 
     public void dialogWords(String lines) {
         String[] w = lines.split("\n", -1);
@@ -434,17 +463,19 @@ public class RetroDsActivity extends SDLActivity {
     public void raSignInDialog(String user) {
         final String[] w = words;
         runOnUiThread(() -> {
+            AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+            Context tc = b.getContext(); /* (the dialog's dark theme for the fields too: their text was dark grey on its dark grey, #90) */
             int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, getResources().getDisplayMetrics());
-            LinearLayout box = new LinearLayout(this);
+            LinearLayout box = new LinearLayout(tc);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(pad, pad / 2, pad, 0);
-            EditText name = new EditText(this);
+            EditText name = new EditText(tc);
             name.setHint(w[3]);
             name.setSingleLine(true);
             name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             name.setImeOptions(EditorInfo.IME_ACTION_NEXT);
             if (user != null) name.setText(user);
-            EditText pass = new EditText(this);
+            EditText pass = new EditText(tc);
             pass.setHint(w[4]);
             pass.setSingleLine(true);
             pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -452,8 +483,7 @@ public class RetroDsActivity extends SDLActivity {
             box.addView(name);
             box.addView(pass);
             final boolean[] answered = { false };
-            AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("RetroAchievements")
+            AlertDialog d = b.setTitle("RetroAchievements")
                     .setMessage(w[5])
                     .setView(box)
                     .setPositiveButton(w[2], (dialog, which) -> {
@@ -478,6 +508,15 @@ public class RetroDsActivity extends SDLActivity {
     /** the text entered, or null when cancelled */
     static native void nativeText(int id, String text);
 
+    /** Called by the native side (secret.h): a secret kept for the player, encrypted (Secrets). */
+    public String secretLoad(String id) {
+        return Secrets.load(this, id);
+    }
+
+    public boolean secretSave(String id, String text) {
+        return Secrets.save(this, id, text);
+    }
+
     /**
      * Called by the native side (game thread): a dialog for a line of text
      * (SteamGridDB's API key, its search). secret: shown as dots, with no
@@ -486,11 +525,13 @@ public class RetroDsActivity extends SDLActivity {
     public void textDialog(int id, String title, String message, String hint, String text, boolean secret, boolean prose) {
         final String[] w = words;
         runOnUiThread(() -> {
+            AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+            Context tc = b.getContext(); /* (the dialog's dark theme for the fields too: their text was dark grey on its dark grey, #90) */
             int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, getResources().getDisplayMetrics());
-            LinearLayout box = new LinearLayout(this);
+            LinearLayout box = new LinearLayout(tc);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(pad, pad / 2, pad, 0);
-            EditText field = new EditText(this);
+            EditText field = new EditText(tc);
             field.setHint(hint);
             if (prose) {
                 /* a note in words (a bug report's): an ordinary text field of a
@@ -509,8 +550,7 @@ public class RetroDsActivity extends SDLActivity {
             if (text != null) field.setText(text);
             box.addView(field);
             final boolean[] answered = { false };
-            AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(title)
+            AlertDialog d = b.setTitle(title)
                     .setMessage(message)
                     .setView(box)
                     .setPositiveButton(w[0], (dialog, which) -> {

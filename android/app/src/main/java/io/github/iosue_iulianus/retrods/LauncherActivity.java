@@ -204,6 +204,9 @@ public class LauncherActivity extends Activity {
          * running gets the request where it is. */
         boolean here = now != null ? now instanceof RetroDsHereActivity : !hasSecondDisplay() && isTaskRoot();
         Intent game = new Intent(this, here ? RetroDsHereActivity.class : RetroDsActivity.class);
+        /* (no window animation: Android slid the game's window in from the
+         * right, a light edge on it, before #95's own animation) */
+        game.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         if (rom != null) {
             launchLog(this, "game from the launch request: " + rom);
             game.putExtra("rom", rom);
@@ -220,6 +223,7 @@ public class LauncherActivity extends Activity {
                 launchLog(this, "couldn't start the game: " + e);
             }
             finish();
+            overridePendingTransition(0, 0);
             return;
         }
         /* A task of its own (see taskAffinity in the manifest): started inside
@@ -228,7 +232,9 @@ public class LauncherActivity extends Activity {
         game.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Log.i(TAG, "launcher on display " + getWindowManager().getDefaultDisplay().getDisplayId()
                 + ", starting the game on display " + Display.DEFAULT_DISPLAY);
-        ActivityOptions options = ActivityOptions.makeBasic();
+        /* (no window animation: Android slid the game's new task in from the
+         * right, a light edge on it; #95's band is the start's animation) */
+        ActivityOptions options = ActivityOptions.makeCustomAnimation(this, 0, 0);
         options.setLaunchDisplayId(Display.DEFAULT_DISPLAY);
         try {
             startActivity(game, options.toBundle());
@@ -241,6 +247,7 @@ public class LauncherActivity extends Activity {
             }
         }
         finish();
+        overridePendingTransition(0, 0);
     }
 
     /** Another display besides the main one (RG DS, AYN Thor, Retroid Pocket
@@ -301,18 +308,41 @@ public class LauncherActivity extends Activity {
         logIntent(c, in);
         for (String k : ROM_EXTRAS) {
             Object v = extra(in, k);
-            if (v instanceof Uri) return fromUri(c, (Uri) v);
+            if (v instanceof Uri) return fromUriOrName(c, (Uri) v);
             if (v instanceof String && !((String) v).isEmpty()) {
                 String str = (String) v;
-                return str.startsWith("file:") || str.startsWith("content:") ? fromUri(c, Uri.parse(str)) : str;
+                return str.startsWith("file:") || str.startsWith("content:") ? fromUriOrName(c, Uri.parse(str)) : str;
             }
         }
-        if (in.getData() != null) return fromUri(c, in.getData());
+        if (in.getData() != null) return fromUriOrName(c, in.getData());
         /* some send the file as ClipData only */
         if (in.getClipData() != null && in.getClipData().getItemCount() > 0 && in.getClipData().getItemAt(0).getUri() != null) {
-            return fromUri(c, in.getClipData().getItemAt(0).getUri());
+            return fromUriOrName(c, in.getClipData().getItemAt(0).getUri());
         }
         return null;
+    }
+
+    /** The game as a file, or else where it was meant to be (or its name):
+     * the game then says it couldn't find it, rather than the game list
+     * opening with nothing said (#53: a frontend's list from before the file
+     * was renamed). */
+    private static String fromUriOrName(Context c, Uri u) {
+        String got = fromUri(c, u);
+        if (got != null) return got;
+        String wanted = null;
+        if ("com.android.externalstorage.documents".equals(u.getAuthority())) {
+            try {
+                wanted = documentIdToPath(DocumentsContract.getDocumentId(u));
+            } catch (IllegalArgumentException e) {
+                /* not a document */
+            }
+        }
+        if (wanted == null) {
+            String last = u.getLastPathSegment();
+            if (last != null) wanted = last.substring(last.lastIndexOf('/') + 1);
+        }
+        launchLog(c, "couldn't read " + u + (wanted != null ? "; passing on " + wanted : ""));
+        return wanted;
     }
 
     private static String fromUri(Context c, Uri u) {

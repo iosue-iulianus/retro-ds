@@ -97,6 +97,12 @@ msgstr "，RetroArch"
 msgid "1 minute"
 msgstr "1 分钟"
 
+msgid "1. Quit ES-DE and open it again."
+msgstr "1. 退出 ES-DE 再重新打开。"
+
+msgid "1. Settings > Library & Data > Platforms > Custom players: import a platform file, snes.yaml, then psx.yaml."
+msgstr "1. Settings > Library & Data > Platforms > Custom players：导入平台文件，先 snes.yaml，再 psx.yaml。"
+
 msgid "10 s"
 msgstr "10 秒"
 
@@ -112,8 +118,17 @@ msgstr "192 毫秒"
 msgid "2 minutes"
 msgstr "2 分钟"
 
+msgid "2. For a whole platform: Settings > Library & Data > Platforms, choose the platform, then Default Player: RetroDS."
+msgstr "2. 整个平台：Settings > Library & Data > Platforms，选择平台，然后 Default Player：RetroDS。"
+
+msgid "2. For one game: edit the game's metadata, then Alternative emulator."
+msgstr "2. 单个游戏：编辑该游戏的元数据，然后 Alternative emulator。"
+
 msgid "2x"
 msgstr "2x"
+
+msgid "3. For one game: edit the game, then Player: RetroDS."
+msgstr "3. 单个游戏：编辑该游戏，然后 Player：RetroDS。"
 
 msgid "30 s"
 msgstr "30 秒"
@@ -400,8 +415,62 @@ msgstr "靠近间隙"
 msgid "Closing a game saves where you are."
 msgstr "关闭游戏时会保存当前位置。"
 
+msgid "Cocoon FE, ES-DE"
+msgstr "Cocoon FE、ES-DE"
+
 msgid "Color"
 msgstr "强调色"
+
+msgid "Couldn't find %s. If it was moved or renamed, rescan your games in the app you started it from."
+msgstr "找不到 %s。如果它被移动或改名了，请在你启动它的应用里重新扫描游戏。"
+
+msgid "Couldn't make the folder %s."
+msgstr "无法创建文件夹 %s。"
+
+msgid "Couldn't open %s."
+msgstr "无法打开 %s。"
+
+msgid "Couldn't write %s.yaml in %s."
+msgstr "无法将 %s.yaml 写入 %s。"
+
+msgid "ES-DE isn't installed"
+msgstr "未安装 ES-DE"
+
+msgid "Export player files"
+msgstr "导出播放器文件"
+
+msgid "Exported snes.yaml and psx.yaml."
+msgstr "已导出 snes.yaml 和 psx.yaml。"
+
+msgid "In ES-DE:"
+msgstr "在 ES-DE 中："
+
+msgid "Integrations"
+msgstr "集成"
+
+msgid "Not installed"
+msgstr "未安装"
+
+msgid "Puts RetroDS first among ES-DE's emulators for Super Nintendo and PlayStation games. ES-DE's other emulators stay."
+msgstr "让 RetroDS 成为 ES-DE 中超级任天堂和 PlayStation 游戏的首个模拟器。ES-DE 的其他模拟器仍然保留。"
+
+msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
+msgstr "RetroDS 不能运行 %s：它运行超级任天堂和 PlayStation 游戏。"
+
+msgid "RetroDS in ES-DE"
+msgstr "ES-DE 中的 RetroDS"
+
+msgid "RetroDS is now ES-DE's first emulator for Super Nintendo and PlayStation games. Quit ES-DE and open it again to see it."
+msgstr "RetroDS 现在是 ES-DE 中超级任天堂和 PlayStation 游戏的首个模拟器。退出 ES-DE 再重新打开即可看到。"
+
+msgid "RetroDS is out of ES-DE's emulator lists. Quit ES-DE and open it again to see it."
+msgstr "RetroDS 已从 ES-DE 的模拟器列表中移除。退出 ES-DE 再重新打开即可看到。"
+
+msgid "Saves two files to import in Cocoon FE, in this folder:"
+msgstr "将两个要导入 Cocoon FE 的文件保存到这个文件夹："
+
+msgid "Then, in Cocoon FE:"
+msgstr "然后，在 Cocoon FE 中："
 
 msgid "color"
 msgstr "颜色"
@@ -444,9 +513,6 @@ msgstr "无法保存这个选择。"
 
 msgid "Couldn't load the achievements"
 msgstr "无法载入成就"
-
-msgid "Couldn't load the game"
-msgstr "无法载入游戏"
 
 msgid "Couldn't move RetroDS's files, they stay in %s"
 msgstr "无法移动 RetroDS 的文件，它们仍在 %s"
@@ -703,18 +769,6 @@ msgstr "RetroDS 在 EmulationStation 中：关"
 msgid "RetroDS in EmulationStation: On"
 msgstr "RetroDS 在 EmulationStation 中：开"
 
-msgid "RetroDS in ES-DE: Off"
-msgstr "RetroDS 在 ES-DE 中：关"
-
-msgid "RetroDS in ES-DE: On"
-msgstr "RetroDS 在 ES-DE 中：开"
-
-msgid "RetroDS is now ES-DE's emulator for Game Boy Advance games. Quit ES-DE and open it again to see it."
-msgstr "RetroDS 现在是 ES-DE 的 Game Boy Advance 模拟器。退出 ES-DE 再打开就能看到。"
-
-msgid "RetroDS is out of ES-DE's emulator list. Quit ES-DE and open it again to see it."
-msgstr "RetroDS 已从 ES-DE 的模拟器列表中移除。退出 ES-DE 再打开就能看到。"
-
 msgid "RetroDS Logo: Hide"
 msgstr "RetroDS 徽标：隐藏"
 
@@ -943,9 +997,6 @@ msgstr "正在载入预览图…"
 
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr "为另一个版本的游戏制作：不能给这个 ROM 开启"
-
-msgid "Makes RetroDS the emulator for Game Boy Advance games in ES-DE. For a game it doesn't support, choose another in ES-DE (the game's metadata > Alternative emulator)."
-msgstr "让 RetroDS 成为 ES-DE 中 Game Boy Advance 游戏的模拟器。遇到它不支持的游戏，在 ES-DE 里另选一个（游戏元数据 > 替代模拟器）。"
 
 msgid "Map"
 msgstr "地图"
@@ -3205,3 +3256,90 @@ msgstr "开启自动检查后，RetroDS 每次打开游戏列表时都会查找�
 
 msgid "Found a problem? Please report it on GitHub: github.com/iosue-iulianus/retro-ds/issues"
 msgstr "发现问题？请在 GitHub 上报告：github.com/iosue-iulianus/retro-ds/issues"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "Menus"
+msgstr "菜单"
+
+msgid "Library Art"
+msgstr "游戏库图片"
+
+msgid "Library Logos"
+msgstr "游戏库标志"
+
+msgid "Account"
+msgstr "账户"
+
+msgid "Achievements, art, frontends"
+msgstr "成就、图片、前端"
+
+msgid "For this game only. Default follows Settings > Look and Feel."
+msgstr "仅限此游戏。默认跟随 设置 > 外观与手感。"
+
+msgid "Look and Feel"
+msgstr "外观与手感"
+
+msgid "Sign out"
+msgstr "退出登录"
+
+msgid "Signing in..."
+msgstr "正在登录…"
+
+msgid "SteamGridDB art is off: switch it on in Settings > Integrations."
+msgstr "SteamGridDB 图片已关闭：请在 设置 > 集成 中打开。"
+
+msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
+msgstr "SteamGridDB 不接受该 API 密钥：请在 设置 > 集成 中检查。"
+
+msgid "Switched off in retrods.cfg"
+msgstr "已在 retrods.cfg 中关闭"
+
+msgid "Theme, menus, art, animation"
+msgstr "主题、菜单、图片、动画"
+
+
+
+
+msgid "Your password, then Enter (Esc: cancel):"
+msgstr "你的密码，然后按 Enter（Esc：取消）："
+
+msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
+msgstr "你的 retroachievements.org 用户名，然后按 Enter（Esc：取消）："
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+msgid "Type your key, then Enter (Esc: cancel):"
+msgstr "输入你的密钥，然后按 Enter（Esc：取消）："
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it."
+msgstr "你自己的密钥，来自 steamgriddb.com：你的个人资料 > Preferences > API。RetroDS 将其加密保存在这台设备上。留空即可删除。"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device."
+msgstr "你自己的密钥，来自 steamgriddb.com：你的个人资料 > Preferences > API。RetroDS 将其加密保存在这台设备上。"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
+msgstr "你自己的密钥，来自 steamgriddb.com：你的个人资料 > Preferences > API。RetroDS 将其保存在这台电脑上，仅你可读。"
+
+msgid "Sign in with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "使用你的 retroachievements.org 账户登录。RetroDS 在这台设备上保存加密的登录令牌。"
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
+msgstr "使用你的 retroachievements.org 账户在休闲模式下获得成就。RetroDS 在这台设备上保存加密的登录令牌。"
+
+msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps a sign-in token on this computer, readable only by you."
+msgstr "使用你的 retroachievements.org 账户在休闲模式下获得成就。RetroDS 在这台电脑上保存仅你可读的登录令牌。"

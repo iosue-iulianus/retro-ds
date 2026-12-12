@@ -28,7 +28,7 @@
         android:allowBackup="false"
         android:hardwareAccelerated="true"
         android:requestLegacyExternalStorage="true"
-        android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+        android:theme="@style/RetroDS.Game">
 
         <activity
             android:name=".LauncherActivity"

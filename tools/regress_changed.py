@@ -8,8 +8,11 @@ untracked files included. Each changed file is one of:
   and its own tools: that game;
 - something that can't change what the tests run (the wiki, the README, the
   changelog, other docs, Android-only code, the release scripts): nothing;
-- anything else (shared code, the Makefile, the test tools themselves):
-  every game.
+- shared (SHARED: the app's own code every game runs, the Makefile, the
+  test tools themselves): every game;
+- a file on no list: every game too, but tools/suite_check.py fails on
+  it (#99): each file under src/ and tools/ is on one list, so a new
+  game's files can't fall outside the selection unnoticed.
 
 select() returns (tags, or None for every game; the reasons; the base).
 RetroDS's replacement for GBA DS's gcov map (regress_deps.py, in git
@@ -34,8 +37,89 @@ OWN["smw"] += ["src/ra.c", "src/ra_game.[ch]", "tools/ra/*", "tools/ra_mock.py",
 
 # what can't change what the suite runs
 NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "VERSION", "LICENSE", "android/*", "src/android.[ch]", "docs/*", "assets/brand/*",
-             ".github/*", "scripts/build-android.sh", "scripts/build-local.sh", "scripts/install-duo.sh", "scripts/duo-*.sh", "dist/*",
-             "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*", "po/*", "i18n/*"]
+             ".github/*", "scripts/build-android.sh", "scripts/build-local.sh", "scripts/install-duo.sh", "scripts/duo-*.sh",
+             "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*",
+             # (tools the suite doesn't run: by hand, for research or for the owner's mockups)
+             "tools/explore_bits.py", "tools/sharkport.py", "tools/ramdiff.py", "tools/logo_transparent.py", "tools/mockups.py",
+             "tools/suite_check.py"]
+
+# the folders whose every file must be on a list (tools/suite_check.py);
+# anything else outside them (scripts/, tests/, third_party/...) not named
+# above is shared
+CHECKED = ("src/", "tools/")
+
+# shared: what every game runs (the app's own code, the core's loader, the
+# game list and menus), the build, and the suite's own tools. A change to
+# one runs every game. Named one by one (#99): a new file goes on a game's
+# OWN list, here or on NO_EFFECT, or tools/suite_check.py fails.
+SHARED = ["Makefile",
+          # the app
+          "src/bezel.[ch]", "src/bezel_logo.c", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]",
+          "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/emu.[ch]", "src/esde.[ch]", "src/folderpick.[ch]", "src/font.[ch]",
+          "src/fonts_data.[ch]", "src/game.[ch]", "src/game_screens.h", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
+          "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/libretro.h", "src/logo.[ch]", "src/main.c",
+          "src/menus.h", "src/menus_data.c",
+          "src/mapcap.[ch]", "src/mapper.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/secret.[ch]", "src/sgdb.[ch]",
+          "src/sgdb_ui.c", "src/sha256.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
+          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/wipe.[ch]", "src/writes.h",
+          # the harness, the test programs and the suite's tools
+          "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/androidtest/*",
+          "tools/check_games.py", "tools/duo_run.py", "tools/games.py", "tools/look.py", "tools/regress.py", "tools/replay.py",
+          "tools/sheet.py", "tools/theme_check.py", "tools/update_mock.py"]
+
+
+# what the theme check (tools/theme_check.py) draws or runs: every UI page
+# RetroDS draws (the game list, settings, the pause menu, RetroAchievements'
+# notices and list, the cards) with their colours, fonts, icons and text,
+# and the check itself. A pull request runs the theme check only when one of
+# these changed (scripts/pr-check.sh, #96); --full and a release always.
+UI = ["src/ui.[ch]", "src/library.c", "src/game.c", "src/game_screens.h", "src/game_smw.c", "src/config.[ch]", "src/ra.[ch]",
+      "src/sgdb_ui.c", "src/folderpick.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c", "src/wipe.[ch]",
+      "src/font.[ch]", "src/textfont.[ch]", "src/fonts_data.[ch]", "src/icons.h", "src/icons_data.c", "src/brand.h", "src/brand_data.c",
+      "src/menus.h", "src/menus_data.c", "assets/menus/*", "tools/embed_menus.py",
+      "src/i18n.[ch]", "src/i18n_data.[ch]", "assets/fonts/*", "assets/icons/*", "assets/i18n/*",
+      "Makefile", "tools/theme_check.py", "tools/look.py", "tools/ra_mock.py", "tests/theme-known.json"]
+
+
+def ui_changes(base=None):
+    """the changed files the theme check draws (UI), since base: (files, base)"""
+    base = base or default_base()
+    return [f for f in changed_files(base) if match(f, UI)], base
+
+
+# what the desktop Android build (tools/androidtest/build.sh) compiles as
+# Android's: android.c's header, its stand-ins, the Java side, the Makefile
+# (the build takes its link command from make), and every source with
+# Android-only code in it (an #ifdef __ANDROID__, found by android_sources:
+# library.c's Android rows, clip.c...). A pull request builds it only when
+# one of these changed (scripts/pr-check.sh, #82); --full and a release
+# always.
+ANDROID = ["src/android.[ch]", "tools/androidtest/*", "android/*", "Makefile"]
+
+
+def android_sources(base):
+    """the sources with __ANDROID__ in them, in the working tree or at base
+    (so a file whose Android code the branch took out counts too)"""
+    found = set()
+    src = os.path.join(ROOT, "src")
+    for name in os.listdir(src):
+        try:
+            if "__ANDROID__" in open(os.path.join(src, name), errors="replace").read():
+                found.add("src/" + name)
+        except (IsADirectoryError, OSError):
+            continue
+    try:
+        found |= set(git("grep", "-l", "__ANDROID__", base, "--", "src").replace(base + ":", "").split())
+    except subprocess.CalledProcessError:
+        pass  # (none at base: git grep exits 1)
+    return found
+
+
+def android_changes(base=None):
+    """the changed files the desktop Android build compiles as Android's, since base: (files, base)"""
+    base = base or default_base()
+    marked = android_sources(base)
+    return [f for f in changed_files(base) if match(f, ANDROID) or f in marked], base
 
 
 def git(*args):
@@ -81,7 +165,23 @@ def select(base=None):
             reasons.append("%s: %s" % (f, " ".join(mine)))
         elif match(f, NO_EFFECT):
             reasons.append("%s: nothing to run" % f)
-        else:
+        elif match(f, SHARED) or not f.startswith(CHECKED):
             everything = True
             reasons.append("%s: shared, every game" % f)
+        else:
+            everything = True
+            reasons.append("%s: on no list (tools/regress_changed.py), every game" % f)
     return (None if everything else tags), reasons, base
+
+
+if __name__ == "__main__":
+    # regress_changed.py ui|android [BASE]: the UI files changed (the theme
+    # check's), or the Android-side ones (the desktop Android build's), one
+    # a line, exit 0; none: exit 1
+    import sys
+    if sys.argv[1:2] not in (["ui"], ["android"]):
+        sys.exit("usage: regress_changed.py ui|android [BASE]")
+    which = ui_changes if sys.argv[1] == "ui" else android_changes
+    files, base = which(sys.argv[2] if len(sys.argv) > 2 else None)
+    print("\n".join(files))
+    sys.exit(0 if files else 1)
