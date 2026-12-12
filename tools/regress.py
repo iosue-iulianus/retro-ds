@@ -395,6 +395,13 @@ def run_app(case, args, workdir, res):
             return
         app = APP_LOCAL
         env.update(RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
+    if case.get("ra_offline"):
+        # (RetroAchievements offline: Super Metroid's set and badges, games.ra_offline_env; #84)
+        ra = games.ra_offline_env(signed_out=case["ra_offline"] == "signed_out")
+        if not ra:
+            res["error"] = "no RetroAchievements test data (%s/retroachievements)" % games.data_dir()
+            return
+        env.update(ra)
     env.update(case.get("env", {}))
     state = case.get("state", "fresh")
     if state not in ("fresh", "list") and not games.state(tag, state):

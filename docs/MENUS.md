@@ -74,6 +74,63 @@ Cancel (B; deletes it) and Save (A or START). Screenshots and clips go to
 Close game is there when the game was started from the game list (not
 from a frontend). Patches isn't on the menu; Submit a bug report is the last row of its System page.
 
+### Achievements
+
+The Game page's Achievements (with RetroAchievements on: `ra.c`'s page,
+`game.c` draws its header; #84, the owner's picks, Dec 10, 2026). Two
+layouts, the **Achievements page** setting (Settings > Look and Feel >
+Achievements, for all games; `ra_page`):
+
+- **List** (the default): rows as the settings pages': the badge, the
+  title, the description, the points ("Unlocked" in the accent under
+  them, or the achievement's progress where RetroAchievements gives it);
+  the selected row a key of the accent. With two screens, the second shows
+  the selected one large (its badge, Unlocked or Locked, the title, the
+  whole description, the points, the date it was unlocked or its
+  progress, how many players have it) and, along its bottom, the set's
+  **Recently unlocked**: its five latest, newest first. With one screen, A
+  (or a tap on the selected row) opens that as a card over the page.
+- **Grid**: the badges, the locked ones in their locked art, the selected
+  one in a key of the accent, its title, description, points and date in a
+  bar along the bottom. A (or a tap on the selected badge, or on the bar)
+  opens it as a card. The second screen shows the set: the game's badge,
+  its name, how many and how many points, a bar, and Recently unlocked.
+
+Along the top: Back, then **All / Unlocked / Locked** with their counts
+between the L1 / R1 prompts (L1 / R1 or a tap); under them, for a game
+with subsets (Super Metroid's Bonus set beside its own), a **chip per
+set** with how many are unlocked (L2 / R2 or a tap); the set's progress
+and points, and the sort: **Set order**, **Recently unlocked**, **Most
+points** (Y, or a tap on it). The D-pad moves (Up and Down in List, all
+four in Grid; held, it repeats), a finger dragged scrolls, B goes back to
+the Game page (B closes a card first). The set, the filter, the sort and
+each set's selection are kept until the game closes.
+
+Not signed in (the sign-in refused or never made): "Not signed in", that
+the sign-in is on Settings > Integrations, and **Open Integrations**.
+Integrations is in the game list's Settings, not the pause menu, so it
+asks first as Close game does (amber, "Close game?"); chosen again, the
+game closes as Close game would (Save on quit as set) and the game list
+opens at Settings > Integrations, RetroAchievements' row.
+
+**The notices** (an unlock, the game recognized with how far the player is,
+a set completed, a status note such as the sign-in's) are drawn on the
+second screen (Final Fantasy VI's on the game screen, FF6-6), for about
+five seconds, their clock stopped under the pause menu. **Banner style**:
+**Corner card** (the default: the badge large, the title and the
+description on up to two lines each, the set's progress along the
+bottom), **Card** (the badge in a ring of the accent, the kind above the
+title, the description, the points on a key of the accent; the set's
+progress for a recognized game) or **Pill** (one line: the badge, the
+title, the points or Completed on a small key of the accent). **Banner
+position**: top or bottom, left, center or right (the default, top right;
+the owner's defaults, Dec 12, 2026); a notice slides
+in from above or below, a Corner card at the left or right from its side.
+An unlock from a subset says which ("Achievement unlocked · Bonus"); a
+subset completed has its own "Set completed" with its name, the game's own
+set "Game completed". All of it in the player's Light/dark mode and Color,
+with no colours of its own.
+
 ### This game or all games
 
 Every setting on the Screens, Look, Controls, Fast forward and System
@@ -114,11 +171,11 @@ and Back; each tile opens a page of rows (`setPages`), or two panes
 | Category | Rows |
 |---|---|
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
-| **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)) |
+| **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
-| **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE) |
+| **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE) |
 | **System** | Language, Updates, then on Android Folders and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
 Library Art's and Library Logos' rows are greyed out while SteamGridDB art
@@ -169,8 +226,9 @@ stepped, and a tap on it sets the other layout. The pictures are static
 (the owner, Dec 11, 2026): the real menu drawn on the PC as Android shows
 it, over a black game screen, `assets/menus/` embedded by
 `tools/embed_menus.py`. SteamGridDB's art switch and
-key are on Integrations (#90); RetroAchievements' look (#84) goes in a
-group of its own. **Game start animation** (#95): Paced to loading (the
+key are on Integrations (#90); RetroAchievements' look is its own group,
+**Achievements** (#84): Banner style, Banner position, Achievements page
+(the pause menu's Achievements, above). **Game start animation** (#95): Paced to loading (the
 default: as long as the game's last load took, 1.2 s at least and about
 2.5 s at most), 1.5 s, 1 s, 0.5 s, Off (no band when a game starts or
 closes, or when RetroDS closes). Y on the game
@@ -181,7 +239,9 @@ list with SteamGridDB on and no key opens it at the key's row.
 other app, never its buttons (they depend on the device). Cocoon FE's Export
 player files writes `RetroDS/cocoon/snes.yaml` and `psx.yaml` (`cocoon.c`);
 ES-DE's switch edits ES-DE's `custom_systems` (`esde.c`), greyed out when
-ES-DE isn't installed. SteamGridDB and RetroAchievements are to move here.
+ES-DE isn't installed. RetroAchievements' group has its sign-in and a row,
+**Banner style: Look and Feel**, that opens Look and Feel at its
+Achievements group (its look is there, as SteamGridDB's art's is; #84).
 
 ## Where settings are kept
 

@@ -395,7 +395,7 @@ def self_test():
     expect("a new Settings page", lambda d: d["settings_pages"].append("Cloud"), "'Cloud'")
     expect("a new pause menu page", lambda d: d["pause_pages"].append("Map"), "'Map'")
     expect("a new integration", lambda d: d["integrations"].append("Daijisho"), "'Daijisho'")
-    expect("a new Look and Feel group", lambda d: d["appearance_groups"].append("Achievements"), "'Achievements'")
+    expect("a new Look and Feel group", lambda d: d["appearance_groups"].append("Sounds"), "'Sounds'")
     expect("a new pause menu layout", lambda d: d["pause_layouts"].append("Carousel"), "'Carousel'")
     expect("a theme page without MARKS", lambda d: d["marks"].pop("help"), "help has no MARKS")
     expect("make without -j", lambda d: d["scripts"].__setitem__("scripts/new.sh", "#!/bin/sh\ncd x && make tools >/dev/null\n"), "scripts/new.sh:2", "warn")

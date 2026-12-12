@@ -9,5 +9,8 @@
 /* Shows the game list (rescanned from cfg->romDir every time it opens).
  * Returns true with the chosen ROM in outPath, or false to quit the app. */
 bool library_run(Config* cfg, char* outPath, size_t outSize);
+/* The next library_run opens at Settings > Integrations, RetroAchievements'
+ * sign-in (a game closed from its achievements page to sign in, #84). */
+void library_open_integrations(void);
 
 #endif
