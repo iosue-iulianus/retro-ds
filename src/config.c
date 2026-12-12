@@ -25,7 +25,8 @@ void config_defaults(Config* c) {
 	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
 	strcpy(c->raBannerPos, "top_right");
 	strcpy(c->raPage, "list");
-	strcpy(c->raSound, "off");
+	strcpy(c->raSoundCommon, "off");
+	strcpy(c->raSoundRare, "off");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
 	c->shaderLast = SH_SCANLINES; /* (the one shader left) */
@@ -277,7 +278,8 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("ra_banner_style", raBannerStyle)
 	STR("ra_banner_position", raBannerPos)
 	STR("ra_page", raPage)
-	STR("ra_unlock_sound", raSound)
+	STR("ra_unlock_sound_common", raSoundCommon)
+	STR("ra_unlock_sound_rare", raSoundRare)
 	if (!strcmp(key, "theme")) {
 		c->lightTheme = !strcmp(val, "light") || parse_bool(val);
 		return true;
@@ -603,8 +605,10 @@ static const Setting settingsTable[] = {
 	  "Where RetroAchievements' notices show on the second screen." },
 	{ "ra_page", "Achievements page", SF_STR, OFFB(raPage), ARR(chRaPage), 0, 0, 0, NULL,
 	  "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges." },
-	{ "ra_unlock_sound", "Unlock sound", SF_STR, OFFB(raSound), ARR(chRaSound), 0, 0, 0, NULL,
-	  "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds." },
+	{ "ra_unlock_sound_common", "Unlock sound (common)", SF_STR, OFFB(raSoundCommon), ARR(chRaSound), 0, 0, 0, NULL,
+	  "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it." },
+	{ "ra_unlock_sound_rare", "Unlock sound (rare)", SF_STR, OFFB(raSoundRare), ARR(chRaSound), 0, 0, 0, NULL,
+	  "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
 	{ "button_right", "Right button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },
 	{ "button_bottom", "Bottom button", SF_STR, OFFB(faceBtn[1]), ARR(chFace), 0, 0, 0, NULL, "What the bottom face button gives the game." },

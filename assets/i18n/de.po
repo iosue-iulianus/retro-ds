@@ -3511,3 +3511,15 @@ msgstr "Freischaltton"
 
 msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
 msgstr "Ein Ton bei jedem freigeschalteten Erfolg, ein größerer, wenn er selten ist (weniger als 1 von 10 Spielern hat ihn). Grün und Blau sind zwei Klangsätze."
+
+msgid "Unlock sound (common)"
+msgstr "Freischaltton (häufig)"
+
+msgid "Unlock sound (rare)"
+msgstr "Freischaltton (selten)"
+
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
+msgstr "Der Ton, wenn du einen Erfolg freischaltest. Grün und Blau sind zwei Klangsätze. X spielt ihn ab."
+
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
+msgstr "Der Ton bei einem seltenen: weniger als 1 von 10 Spielern hat ihn. X spielt ihn ab."

@@ -3512,3 +3512,15 @@ msgstr "Suono di sblocco"
 
 msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
 msgstr "Un suono a ogni obiettivo, uno più grande se è raro (ce l'ha meno di 1 giocatore su 10). Verde e Blu sono due serie di suoni."
+
+msgid "Unlock sound (common)"
+msgstr "Suono di sblocco (comune)"
+
+msgid "Unlock sound (rare)"
+msgstr "Suono di sblocco (raro)"
+
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
+msgstr "Il suono quando sblocchi un obiettivo. Verde e Blu sono due serie di suoni. X lo riproduce."
+
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
+msgstr "Il suono quando è raro: ce l'ha meno di 1 giocatore su 10. X lo riproduce."

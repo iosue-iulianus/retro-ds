@@ -3508,3 +3508,15 @@ msgstr "달성 소리"
 
 msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
 msgstr "도전 과제를 달성할 때마다 소리가 나고, 희귀하면(달성한 플레이어가 10명 중 1명 미만) 더 큰 소리가 납니다. 그린과 블루는 두 가지 소리 세트입니다."
+
+msgid "Unlock sound (common)"
+msgstr "달성 소리(일반)"
+
+msgid "Unlock sound (rare)"
+msgstr "달성 소리(희귀)"
+
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
+msgstr "도전 과제를 달성할 때의 소리입니다. 그린과 블루는 두 가지 소리 세트입니다. X로 재생합니다."
+
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
+msgstr "희귀한 도전 과제일 때의 소리입니다(달성한 플레이어가 10명 중 1명 미만). X로 재생합니다."

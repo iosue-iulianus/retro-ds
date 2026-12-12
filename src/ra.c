@@ -954,7 +954,10 @@ static void popup_clock(void) {
 	/* an unlock's sound as it comes on screen (Unlock sound; the rare one
 	 * under 10% of players, as consoles have it) */
 	if (!p->lastMs && p->kind == POP_UNLOCK && cfg)
-		sound_play(sound_for(cfg->raSound, p->rarity > 0 && p->rarity < 10.f));
+	{
+		bool rare = p->rarity > 0 && p->rarity < 10.f;
+		sound_play(sound_for(rare ? cfg->raSoundRare : cfg->raSoundCommon, rare));
+	}
 	if (p->lastMs) p->shownMs += SDL_min(now - p->lastMs, 100u);
 	p->lastMs = now;
 	if (offHold) p->shownMs = SDL_min(SDL_max(p->shownMs, POP_IN_MS), popup_life(p) - POP_IN_MS);
@@ -980,13 +983,21 @@ void ra_draw(int s) {
 	else style_card(s, p, life);
 }
 
+static Uint32 sampleFrom; /* (when the sample began coming in; 0: at rest) */
+void ra_sample_replay(void) {
+	sampleFrom = ui_clock_ms();
+	if (!sampleFrom) sampleFrom = 1;
+}
+
 void ra_draw_sample(int s, const Config* c) {
 	static Popup sample;
 	sample.kind = POP_UNLOCK;
 	snprintf(sample.title, sizeof(sample.title), "%s", tr("Sample achievement"));
 	snprintf(sample.desc, sizeof(sample.desc), "%s", tr("Your notices look like this, here."));
 	sample.points = 10;
-	sample.shownMs = 2000; /* (at rest: slid in) */
+	/* (at rest, slid in; replayed: coming in as an unlock does, then at rest) */
+	sample.shownMs = sampleFrom ? SDL_min(ui_clock_ms() - sampleFrom, 2000u) : 2000;
+	if (sample.shownMs >= 2000) sampleFrom = 0;
 	const Config* was = cfg;
 	cfg = c; /* (the style and position being stepped) */
 	Uint32 life = popup_life(&sample);

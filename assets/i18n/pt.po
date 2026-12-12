@@ -3512,3 +3512,15 @@ msgstr "Som de conquista"
 
 msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
 msgstr "Um som a cada conquista, um maior quando é rara (menos de 1 em cada 10 jogadores tem). Verde e Azul são dois conjuntos de sons."
+
+msgid "Unlock sound (common)"
+msgstr "Som de conquista (comum)"
+
+msgid "Unlock sound (rare)"
+msgstr "Som de conquista (rara)"
+
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
+msgstr "O som ao desbloquear uma conquista. Verde e Azul são dois conjuntos de sons. X toca o som."
+
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
+msgstr "O som quando é rara: menos de 1 em cada 10 jogadores tem. X toca o som."

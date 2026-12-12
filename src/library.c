@@ -1880,6 +1880,15 @@ typedef struct {
 	const char* key;  /* the row's setting (config.c's key) */
 	LookPreview draw; /* drawn over the top screen while that row is chosen */
 } LookPreviewRow;
+/* an Unlock sound row's sound (key: its setting; another: nothing), heard
+ * as it's stepped and with X, the sample notice coming in with it */
+static void unlock_sound_play(const Config* cfg, const char* key) {
+	bool rare = !strcmp(key, "ra_unlock_sound_rare");
+	if (!rare && strcmp(key, "ra_unlock_sound_common")) return;
+	sound_preview(sound_for(rare ? cfg->raSoundRare : cfg->raSoundCommon, rare), -1);
+	ra_sample_replay();
+}
+
 /* (RetroAchievements' notices: a sample one, where and as they'd show, #84) */
 static void ra_notice_preview(const Config* cfg, int scr) {
 	ra_draw_sample(scr, cfg);
@@ -1887,7 +1896,8 @@ static void ra_notice_preview(const Config* cfg, int scr) {
 static const LookPreviewRow lookPreviews[] = {
 	{ "ra_banner_style", ra_notice_preview },
 	{ "ra_banner_position", ra_notice_preview },
-	{ "ra_unlock_sound", ra_notice_preview },
+	{ "ra_unlock_sound_common", ra_notice_preview },
+	{ "ra_unlock_sound_rare", ra_notice_preview },
 	{ NULL, NULL },
 };
 static bool lookOpen;       /* Look and Feel was drawn this frame (draw_pane_page) */
@@ -3078,7 +3088,7 @@ static const PaneGroup appearanceGroups[] = {
 	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, PICS_PAUSE },
 	{ N_("Library Art"), { "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
-	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_unlock_sound", "ra_page" }, NULL, 0, PICS_RA },
+	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_unlock_sound_common", "ra_unlock_sound_rare", "ra_page" }, NULL, 0, PICS_RA },
 };
 #define NGROUPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
@@ -3845,6 +3855,7 @@ static bool pane_input(Config* cfg, int ls) {
 			for (int t = 0; t < n && ((paneRow = (paneRow + n - 1) % n), pane_row_off(cfg, rows[paneRow], ids[paneRow])); ++t) {}
 		const Setting* st = rows[paneRow];
 		const char* id = ids[paneRow];
+		if (btn_pressed(B_X) && st) unlock_sound_play(cfg, st->key); /* (heard again) */
 		if (btn_pressed(B_A) || btn_pressed(B_START) || (btn_pressed(B_RIGHT) && st)) pane_use(cfg, st, id, 1);
 		else if (btn_pressed(B_LEFT) && st) pane_use(cfg, st, id, -1);
 		else if (btn_pressed(B_LEFT) || back) paneFocus = 0;
@@ -3990,7 +4001,8 @@ static void setting_changed(Config* cfg, const Setting* st) {
 	if (!strcmp(st->key, "performance")) clocks_set(cfg->perfMax);
 	if (!strcmp(st->key, "language")) i18n_set(cfg->language), ui_language_changed();
 	if (!strcmp(st->key, "theme")) ui_theme(cfg->lightTheme);
-	if (!strcmp(st->key, "ra_unlock_sound")) sound_preview(sound_for(cfg->raSound, false), sound_for(cfg->raSound, true)); /* (its common, then its rare) */
+	unlock_sound_play(cfg, st->key); /* (an Unlock sound row: its sound, the sample notice coming in with it) */
+	if (!strncmp(st->key, "ra_banner_", 10)) ra_sample_replay(); /* (the sample notice comes in again, as stepped) */
 	if (!strcmp(st->key, "accent")) ui_accent(cfg->accent), ui_theme(cfg->lightTheme);
 	if (!strcmp(st->key, "show_all") || !strcmp(st->key, "name_tags")) setRescan = true;
 	fprintf(stderr, "setting: %s = %s (all games)\n", lines[0][0], lines[0][1]);
