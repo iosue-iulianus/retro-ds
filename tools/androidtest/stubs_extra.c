@@ -54,6 +54,9 @@ bool android_media_dir(bool video, char* out, size_t size) {
 }
 void android_media_scan(const char* path, const char* mime) { fprintf(stderr, "stub: media scan %s (%s)\n", path, mime); }
 void android_share(const char* path, const char* mime) { fprintf(stderr, "stub: share %s (%s)\n", path, mime); }
+/* menu haptics (#109): a vibrator unless STUB_VIBRATOR=0; the ticks asked for logged */
+bool android_has_vibrator(void) { return !getenv("STUB_VIBRATOR") || atoi(getenv("STUB_VIBRATOR")); }
+void android_menu_ticks(int n, int delayMs, int gapMs) { fprintf(stderr, "stub: menu ticks %d, in %d ms, %d ms apart\n", n, delayMs, gapMs); }
 
 /* Android's text dialogs (SteamGridDB's key and search, a bug report's
  * note): each answers at once with STUB_TEXT, or is cancelled without it */

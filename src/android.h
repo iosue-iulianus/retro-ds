@@ -60,6 +60,12 @@ void android_http_cancel(bool on);
 void android_media_scan(const char* path, const char* mime);
 /* Android's share sheet for a picture or video already written */
 void android_share(const char* path, const char* mime);
+/* Menu haptics (#109, haptics.c): whether the device can vibrate; n of
+ * Android's built-in ticks, the first after delayMs, then one every gapMs,
+ * those still to play from the call before dropped first (n 0: only that).
+ * From the game's thread; they play from a timer on Java's UI thread. */
+bool android_has_vibrator(void);
+void android_menu_ticks(int n, int delayMs, int gapMs);
 /* Where screenshots and clips go: Pictures/RetroDS on the shared storage
  * (made if need be); false if it can't be written */
 bool android_media_dir(bool video, char* out, size_t size);

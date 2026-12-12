@@ -40,6 +40,15 @@ version of this page: `git show 383d2fe2:docs/ANDROID.md`.
   from native threads through `android.c` (Android has no curl, and this
   way the system's certificates are used).
 
+**Menu haptics** (#109, `docs/MENUS.md`): `RetroDsActivity.menuTicks(n,
+delayMs, gapMs)` plays n of Android's built-in ticks
+(`VibrationEffect.EFFECT_TICK`, the touch usage, so Android's own touch
+feedback setting applies and a new tick cuts off the one before) from a
+timer on the UI thread; `hasVibrator()` says whether the device can.
+Before Android 10 there is no built-in tick: a 20 ms buzz. Which ticks and
+when is the native side's (`haptics.c`). What a device played is in its
+own log: `adb shell dumpsys vibrator_manager`.
+
 Start a game by hand: `adb shell am start -n
 io.github.iosue_iulianus.retrods/.LauncherActivity --es rom
 /storage/emulated/0/ROMs/snes/GAME.sfc`.

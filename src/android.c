@@ -430,6 +430,39 @@ void android_media_scan(const char* path, const char* mime) {
 	(*env)->DeleteLocalRef(env, activity);
 }
 
+/* ------------------------------------------------------------ menu haptics */
+
+bool android_has_vibrator(void) {
+	static int has = -1; /* (asked once: a device doesn't grow one) */
+	if (has >= 0) return has;
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "hasVibrator", "()Z");
+	bool r = m && (*env)->CallBooleanMethod(env, activity, m) == JNI_TRUE;
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		r = false;
+	}
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	fprintf(stderr, "haptics: %s\n", r ? "the device vibrates" : "no vibrator");
+	return (has = r);
+}
+
+void android_menu_ticks(int n, int delayMs, int gapMs) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "menuTicks", "(III)V");
+	if (m) (*env)->CallVoidMethod(env, activity, m, (jint) n, (jint) delayMs, (jint) gapMs);
+	if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+}
+
 void android_share(const char* path, const char* mime) {
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
 	jobject activity = (jobject) SDL_AndroidGetActivity();
