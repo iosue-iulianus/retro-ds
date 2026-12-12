@@ -881,8 +881,11 @@ static void art_free(ArtPic* p) {
 #define ART_HERO_MS 340
 #define ART_LOGO_MS 280
 #define ART_WAIT_MS 250 /* (the old stays this long at most for a new one still being decoded) */
-#define ART_SKIP_MS 160 /* moves closer together than this: passing through ... */
+#define ART_SKIP_MS 160 /* moves closer together than this, or the D-pad's repeats: passing through ... */
 #define ART_REST_MS 120 /* ... and the art changes once the selection has rested this long */
+#define ART_HELD_MS 450 /* (or this long, the D-pad still held: at the list's end) */
+static bool listRepeat; /* the selection's last move was the held D-pad's repeat */
+static bool listHeld;   /* the D-pad is held */
 #define ART_OUTS 2      /* the old ones still going (a new change during one) */
 static bool art_ready(const ArtPic* p);
 
@@ -1858,13 +1861,13 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	static Uint32 movedAt;
 	Uint32 now = ui_clock_ms();
 	if (sel != lastSel) {
-		bool passing = lastSel >= 0 && sel >= 0 && now - movedAt < ART_SKIP_MS;
+		bool passing = lastSel >= 0 && sel >= 0 && (listRepeat || now - movedAt < ART_SKIP_MS);
 		if (art && sel >= 0) art_ahead(sel, lastSel >= 0 ? sel - lastSel : 1);
 		lastSel = sel, movedAt = now;
 		++listMoves;
 		if (!passing) shownSel = sel;
 	}
-	if (shownSel != sel && now - movedAt >= ART_REST_MS) shownSel = sel;
+	if (shownSel != sel && now - movedAt >= (listHeld ? ART_HELD_MS : ART_REST_MS)) shownSel = sel;
 	if (shownSel >= nGames) shownSel = sel;
 	if (shownSel != artShownSel && artShownSel >= 0) art_stash(); /* (before load_thumbs frees what's shown) */
 	artShownSel = shownSel;
@@ -5180,9 +5183,12 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (btn_pressed(B_RIGHT)) dir = 1, repeat = 0;
 			if (btn_pressed(B_LEFT)) dir = -1, repeat = 0;
 			bool held = btnNow[B_DOWN] || btnNow[B_UP] || btnNow[B_LEFT] || btnNow[B_RIGHT];
+			if (dir) listRepeat = false;
 			if (held && ++repeat > 18 && repeat % 6 == 0) {
 				dir = btnNow[B_DOWN] ? g.cols : btnNow[B_UP] ? -g.cols : btnNow[B_RIGHT] ? 1 : -1;
+				listRepeat = true; /* (the top screen's art waits for the selection to rest, #98) */
 			}
+			listHeld = held;
 			if (btn_pressed(B_R)) dir = g.cols * g.visibleRows;
 			if (btn_pressed(B_L)) dir = -g.cols * g.visibleRows;
 			if (dir) {
