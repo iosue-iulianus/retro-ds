@@ -951,7 +951,7 @@ static void popup_clock(void) {
 	if (!nPopups) return;
 	Popup* p = &popups[0];
 	Uint32 now = ui_clock_ms();
-	/* an unlock's sound as it comes on screen (Notice sound; the rare one
+	/* an unlock's sound as it comes on screen (Unlock sound; the rare one
 	 * under 10% of players, as consoles have it) */
 	if (!p->lastMs && p->kind == POP_UNLOCK && cfg)
 		sound_play(sound_for(cfg->raSound, p->rarity > 0 && p->rarity < 10.f));

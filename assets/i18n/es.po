@@ -3506,8 +3506,8 @@ msgstr "Logro de ejemplo"
 msgid "Your notices look like this, here."
 msgstr "Así se ven tus avisos, aquí."
 
-msgid "Notice sound"
-msgstr "Sonido de aviso"
+msgid "Unlock sound"
+msgstr "Sonido de logro"
 
 msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
 msgstr "Un sonido con cada logro, uno mayor si es raro (lo tiene menos de 1 de cada 10 jugadores). Verde y Azul son dos juegos de sonidos."

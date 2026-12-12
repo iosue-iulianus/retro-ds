@@ -3503,8 +3503,8 @@ msgstr "示例成就"
 msgid "Your notices look like this, here."
 msgstr "你的通知是这样的，显示在这里。"
 
-msgid "Notice sound"
-msgstr "通知音效"
+msgid "Unlock sound"
+msgstr "解锁音效"
 
 msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
 msgstr "每次解锁成就时播放音效，稀有成就（不到十分之一的玩家拥有）的音效更隆重。绿色和蓝色是两套音效。"

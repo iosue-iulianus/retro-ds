@@ -277,7 +277,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("ra_banner_style", raBannerStyle)
 	STR("ra_banner_position", raBannerPos)
 	STR("ra_page", raPage)
-	STR("ra_notice_sound", raSound)
+	STR("ra_unlock_sound", raSound)
 	if (!strcmp(key, "theme")) {
 		c->lightTheme = !strcmp(val, "light") || parse_bool(val);
 		return true;
@@ -603,7 +603,7 @@ static const Setting settingsTable[] = {
 	  "Where RetroAchievements' notices show on the second screen." },
 	{ "ra_page", "Achievements page", SF_STR, OFFB(raPage), ARR(chRaPage), 0, 0, 0, NULL,
 	  "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges." },
-	{ "ra_notice_sound", "Notice sound", SF_STR, OFFB(raSound), ARR(chRaSound), 0, 0, 0, NULL,
+	{ "ra_unlock_sound", "Unlock sound", SF_STR, OFFB(raSound), ARR(chRaSound), 0, 0, 0, NULL,
 	  "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
 	{ "button_right", "Right button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },

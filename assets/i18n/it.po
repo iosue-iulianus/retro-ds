@@ -3507,8 +3507,8 @@ msgstr "Obiettivo d'esempio"
 msgid "Your notices look like this, here."
 msgstr "I tuoi avvisi sono così, qui."
 
-msgid "Notice sound"
-msgstr "Suono degli avvisi"
+msgid "Unlock sound"
+msgstr "Suono di sblocco"
 
 msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
 msgstr "Un suono a ogni obiettivo, uno più grande se è raro (ce l'ha meno di 1 giocatore su 10). Verde e Blu sono due serie di suoni."

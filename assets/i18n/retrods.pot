@@ -1888,10 +1888,6 @@ msgstr ""
 msgid "Nothing unlocked in this set yet"
 msgstr ""
 
-#: src/config.c:606
-msgid "Notice sound"
-msgstr ""
-
 #: src/game.c:798 src/library.c:832
 msgid "Nov"
 msgstr ""
@@ -3410,6 +3406,10 @@ msgstr ""
 
 #: src/ra.c:1158
 msgid "Unknown version of this game"
+msgstr ""
+
+#: src/config.c:606
+msgid "Unlock sound"
 msgstr ""
 
 #: src/ra.c:1935 src/ra.c:2022

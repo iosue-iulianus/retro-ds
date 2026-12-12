@@ -3506,8 +3506,8 @@ msgstr "Beispiel-Erfolg"
 msgid "Your notices look like this, here."
 msgstr "So sehen deine Hinweise aus, hier."
 
-msgid "Notice sound"
-msgstr "Hinweiston"
+msgid "Unlock sound"
+msgstr "Freischaltton"
 
 msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
 msgstr "Ein Ton bei jedem freigeschalteten Erfolg, ein größerer, wenn er selten ist (weniger als 1 von 10 Spielern hat ihn). Grün und Blau sind zwei Klangsätze."

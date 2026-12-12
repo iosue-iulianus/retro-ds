@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Embeds RetroDS's own sounds in the app: RetroAchievements' unlock sounds,
-for Look and Feel's Notice sound (the owner's, Dec 12, 2026: two sets, Green
+for Look and Feel's Unlock sound (the owner's, Dec 12, 2026: two sets, Green
 and Blue, each a common unlock and a rare one, under 10% of players).
 
     tools/embed_sounds.py
