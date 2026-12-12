@@ -1040,6 +1040,7 @@ static float noStateOldA; /* (the old game had no save state: its "No save state
 static bool artShown;      /* the art screen was drawn last */
 static int artShownSel = -1;
 static Uint32 artSwitchAt, artLastTick;
+static const char* previewNote; /* the note pill's line, over the game's own (Look and Feel, #105) */
 
 static Uint8 alpha_of(float a) {
 	return (Uint8) SDL_clamp((int) (a * 255.f + 0.5f), 0, 255);
@@ -1480,7 +1481,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	char line[400];
 	game_note(g, line, sizeof(line));
 	if (!line[0] && !g->supported) snprintf(line, sizeof(line), "%s", tr("Single screen only: plays normally"));
-	draw_glass_bar(cfg, scr, line);
+	draw_glass_bar(cfg, scr, previewNote ? previewNote : line);
 }
 
 /* the settings with the game's own look over them (the picker's Layout
@@ -1505,13 +1506,64 @@ static Config* art_cfg(const Config* cfg, int sel) {
 	return &artCfg;
 }
 
+/* ---- Look and Feel's previews (#105): while its page is open, the top
+ * screen shows each row's change as it's stepped. Settings' values are
+ * shown over the selected game's own look (the art picker's Layout,
+ * art_cfg), with a line saying what the game keeps; a row with nothing of
+ * its own on the game list's top screen draws a sample of what it changes
+ * there, over the rest: a line in lookPreviews. */
+typedef void (*LookPreview)(const Config* cfg, int scr);
+typedef struct {
+	const char* key;  /* the row's setting (config.c's key) */
+	LookPreview draw; /* drawn over the top screen while that row is chosen */
+} LookPreviewRow;
+static const LookPreviewRow lookPreviews[] = {
+	/* (one line a row, for example { "ra_notice_style", ra_notice_preview }) */
+	{ NULL, NULL },
+};
+static bool lookOpen;       /* Look and Feel was drawn this frame (draw_pane_page) */
+static const char* lookRow; /* its chosen row's key (NULL: the groups chosen) */
+static Config* previewCfg;
+static int previewSel = -1;
+
+/* the line for the note pill while Look and Feel is open: no hero for the
+ * Top screen art row to show, or that the selected game keeps its own (its
+ * look.cfg: the chosen row, or others) */
+static const char* look_note(int sel) {
+	static char line[300];
+	if (lookRow && !strcmp(lookRow, "steamgriddb_layout") && !art_ready(&heroPic) && !heroPic.loading)
+		return tr("No SteamGridDB hero for this game: Top screen art shows on games with one.");
+	art_cfg(previewCfg, sel); /* (lookKV: the game's own) */
+	if (!nLookKV) return NULL;
+	for (int i = 0; lookRow && i < nLookKV; ++i) {
+		const Setting* st = config_setting(lookKV[i][0]);
+		if (!st || strcmp(lookKV[i][0], lookRow)) continue;
+		snprintf(line, sizeof(line), tr("This game keeps its own %s (Art, Layout). Settings' shown here."), tr(st->label));
+		return line;
+	}
+	return tr("This game keeps some of its own look (Art, Layout). Settings' shown here.");
+}
+
+/* the chosen row's sample, if it has one */
+static void look_preview(const Config* cfg, int scr) {
+	for (int i = 0; lookRow && lookPreviews[i].key; ++i)
+		if (!strcmp(lookPreviews[i].key, lookRow)) lookPreviews[i].draw(cfg, scr);
+}
+
 /* The game list's other screen: our logo top left, the game's own logo top
  * right, the picture of where the game carries on from large in the middle
  * with when it was taken under it, the buttons along the bottom. With
  * SteamGridDB on and the game's hero downloaded: draw_preview_art. */
-static Config* previewCfg;
-static int previewSel = -1;
+static void draw_preview_screen(Config* cfg, int scr, int sel, bool look);
 static void draw_preview(Config* cfg, int scr, int sel) {
+	bool look = lookOpen;
+	lookOpen = false; /* (set again by the next frame's Look and Feel) */
+	if (!look) lookRow = NULL;
+	draw_preview_screen(cfg, scr, sel, look);
+	previewNote = NULL;
+	if (look) look_preview(cfg, scr);
+}
+static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	previewCfg = cfg, previewSel = sel;
 	wipe_brand_at(-1, (SDL_Rect) { 0, 0, 0, 0 }); /* (not drawn, unless it is below) */
 	SDL_Rect r = screens[scr].rect;
@@ -1525,7 +1577,9 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 		/* (the art screen for every game while SteamGridDB is on, a hero
 		 * or not: no jumps between the two layouts) */
 		art_update(sel);
-		draw_preview_art(art_cfg(cfg, sel), scr, sel);
+		/* (Look and Feel open: Settings' values, not the game's own) */
+		previewNote = look ? look_note(sel) : NULL;
+		draw_preview_art(look ? cfg : art_cfg(cfg, sel), scr, sel);
 		return;
 	}
 	artFor = -2; /* (looked at again when it's switched on) */
@@ -2566,7 +2620,7 @@ static void draw_system_note(int scr, const SettingsGeom* g, const char* text, S
  * Map Buttons, Hotkeys, Updates, and on Android Folders.
  * Integrations: other apps and services (the owner, Dec 10, 2026, issue #53):
  * RetroAchievements, SteamGridDB, Cocoon FE, ES-DE (#90). */
-enum { SP_HOME = -1, SP_INTEGRATIONS = 5, SP_SYSTEM = 6, SP_COUNT = 7 };
+enum { SP_HOME = -1, SP_LOOK = 1, SP_INTEGRATIONS = 5, SP_SYSTEM = 6, SP_COUNT = 7 };
 /* the home's tiles: the categories, System, then Back (across the last row
  * when it's alone in it) */
 #define SET_TILES (SP_SYSTEM + 2)
@@ -3254,6 +3308,9 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	const char* ids[PANE_KEYS];
 	int n = pane_rows(g, rows, ids), nv = pane_nvis(scr, n);
 	paneTop = SDL_clamp(paneTop, 0, SDL_max(0, n - nv));
+	/* (Look and Feel: its chosen row previewed on the top screen, #105) */
+	lookOpen = page == SP_LOOK;
+	lookRow = lookOpen && paneFocus == 1 && paneSel < ng && paneRow < n ? ids[paneRow] : NULL;
 	for (int s = 0; s + 1 < nv; ++s) {
 		SDL_Rect r0 = pane_row(scr, s);
 		bool selNext = paneFocus == 1 && (paneTop + s == paneRow || paneTop + s + 1 == paneRow);
