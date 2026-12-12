@@ -974,6 +974,23 @@ void ra_draw(int s) {
 	else style_card(s, p, life);
 }
 
+void ra_draw_sample(int s, const Config* c) {
+	static Popup sample;
+	sample.kind = POP_UNLOCK;
+	snprintf(sample.title, sizeof(sample.title), "%s", tr("Sample achievement"));
+	snprintf(sample.desc, sizeof(sample.desc), "%s", tr("Your notices look like this, here."));
+	sample.points = 10;
+	sample.shownMs = 2000; /* (at rest: slid in) */
+	const Config* was = cfg;
+	cfg = c; /* (the style and position being stepped) */
+	Uint32 life = popup_life(&sample);
+	const char* st = c->raBannerStyle;
+	if (!strcmp(st, "pill")) style_pill(s, &sample, life);
+	else if (!strcmp(st, "corner")) style_corner(s, &sample, life);
+	else style_card(s, &sample, life);
+	cfg = was;
+}
+
 /* ------------------------------------------------------------ the client */
 
 static void page_reset(void); /* (the achievements page's, below) */

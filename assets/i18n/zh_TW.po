@@ -3496,3 +3496,9 @@ msgstr "解鎖於 %s"
 
 msgid "Where RetroAchievements' notices show on the second screen."
 msgstr "RetroAchievements 通知在第二螢幕上顯示的位置。"
+
+msgid "Sample achievement"
+msgstr "範例成就"
+
+msgid "Your notices look like this, here."
+msgstr "你的通知是這樣的，顯示在這裡。"

@@ -3499,3 +3499,9 @@ msgstr "Freigeschaltet am %s"
 
 msgid "Where RetroAchievements' notices show on the second screen."
 msgstr "Wo die Meldungen von RetroAchievements auf dem zweiten Bildschirm erscheinen."
+
+msgid "Sample achievement"
+msgstr "Beispiel-Erfolg"
+
+msgid "Your notices look like this, here."
+msgstr "So sehen deine Hinweise aus, hier."

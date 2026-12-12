@@ -1618,7 +1618,9 @@ static int glass_bar_top(int scr) {
 
 /* The hints (at the right) and a note (a romhack's, "Single screen only",
  * at the left) as glass pills along the art screen's bottom, over the art. */
+static bool lookSample; /* a Look and Feel row's sample is drawn over the top screen: no glass pills under it */
 static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
+	if (lookSample) return; /* (a sample notice where they'd be, Look and Feel, #105) */
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	int m = px * 6, ph = px * 15, py = glass_bar_top(scr), cy = py + ph / 2, in = px * 5;
@@ -1877,8 +1879,13 @@ typedef struct {
 	const char* key;  /* the row's setting (config.c's key) */
 	LookPreview draw; /* drawn over the top screen while that row is chosen */
 } LookPreviewRow;
+/* (RetroAchievements' notices: a sample one, where and as they'd show, #84) */
+static void ra_notice_preview(const Config* cfg, int scr) {
+	ra_draw_sample(scr, cfg);
+}
 static const LookPreviewRow lookPreviews[] = {
-	/* (one line a row, for example { "ra_notice_style", ra_notice_preview }) */
+	{ "ra_banner_style", ra_notice_preview },
+	{ "ra_banner_position", ra_notice_preview },
 	{ NULL, NULL },
 };
 static bool lookOpen;       /* Look and Feel was drawn this frame (draw_pane_page) */
@@ -1891,11 +1898,12 @@ static int previewSel = -1;
  * look.cfg: the chosen row, or others) */
 static const char* look_note(int sel) {
 	static char line[300];
+	if (!lookRow || strncmp(lookRow, "steamgriddb_", 12)) return NULL; /* (only the art's rows have a game's own) */
 	if (lookRow && !strcmp(lookRow, "steamgriddb_layout") && !art_ready(&heroPic) && !heroPic.loading)
 		return tr("No SteamGridDB hero for this game: Top screen art shows on games with one.");
 	art_cfg(previewCfg, sel); /* (lookKV: the game's own) */
 	if (!nLookKV) return NULL;
-	for (int i = 0; lookRow && i < nLookKV; ++i) {
+	for (int i = 0; i < nLookKV; ++i) {
 		const Setting* st = config_setting(lookKV[i][0]);
 		if (!st || strcmp(lookKV[i][0], lookRow)) continue;
 		snprintf(line, sizeof(line), tr("This game keeps its own %s (Art, Layout). Settings' shown here."), tr(st->label));
@@ -1905,6 +1913,11 @@ static const char* look_note(int sel) {
 }
 
 /* the chosen row's sample, if it has one */
+static bool look_has_preview(void) {
+	for (int i = 0; lookRow && lookPreviews[i].key; ++i)
+		if (!strcmp(lookPreviews[i].key, lookRow)) return true;
+	return false;
+}
 static void look_preview(const Config* cfg, int scr) {
 	for (int i = 0; lookRow && lookPreviews[i].key; ++i)
 		if (!strcmp(lookPreviews[i].key, lookRow)) lookPreviews[i].draw(cfg, scr);
@@ -1919,6 +1932,7 @@ static void draw_preview(Config* cfg, int scr, int sel) {
 	bool look = lookOpen;
 	lookOpen = false; /* (set again by the next frame's Look and Feel) */
 	if (!look) lookRow = NULL;
+	lookSample = look && look_has_preview();
 	draw_preview_screen(cfg, scr, sel, look);
 	previewNote = NULL;
 	if (look) look_preview(cfg, scr);
@@ -3017,12 +3031,14 @@ enum { SP_HOME = -1, SP_LOOK = 1, SP_INTEGRATIONS = 5, SP_SYSTEM = 6, SP_COUNT =
  * use it (steps: lines; "@folder" is Cocoon's folder; a line starting with a
  * digit is a step) or, without steps, the selected row's note. */
 #define PANE_KEYS 12
+enum { PICS_NONE, PICS_PAUSE, PICS_RA };
 typedef struct {
 	const char* name;
 	const char* keys[PANE_KEYS];
 	const char* const* steps;
 	int nSteps;
-	bool pausePics; /* the pause menu's two layouts as pictures under the rows (Menus, #93) */
+	int pics; /* a picture under the rows of what they change, its two layouts: PICS_PAUSE the pause
+	           * menu's (Menus, #93), PICS_RA the achievements page's (Achievements, #105) */
 } PaneGroup;
 #define NSTEPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
@@ -3056,10 +3072,10 @@ static const PaneGroup integrations[] = {
  * and RetroAchievements' look in a group of its own (#84). */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, true },
+	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, PICS_PAUSE },
 	{ N_("Library Art"), { "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
-	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_page" } },
+	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_page" }, NULL, 0, PICS_RA },
 };
 #define NGROUPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
@@ -3620,7 +3636,8 @@ static void draw_pane_steps(int scr, SDL_Rect area, const PaneGroup* in) {
 /* The Menus group's picture of the pause menu (the owner, Dec 11, 2026):
  * the layout set (Compact or Gallery), in the theme's light or dark, as large
  * as the pane's foot allows; it changes as the Pause menu row is stepped, and
- * a tap on it sets the other one. */
+ * a tap on it sets the other one. The Achievements group's the same, of the
+ * achievements page (List or Grid, the Achievements page row; #105). */
 static SDL_Texture* menuPicTex[MENU_PIC_COUNT][2];
 static int menuPicW, menuPicH;
 static bool pause_gallery(const Config* cfg) {
@@ -3636,9 +3653,20 @@ static SDL_Rect pane_pic(int scr, int nv) {
 	if (h > bottom - top) h = SDL_max(px * 20, bottom - top), w = h * 4 / 3;
 	return (SDL_Rect) { c.x + (c.w - w) / 2, top + (bottom - top - h) / 2, w, h };
 }
-static void draw_pause_pic(const Config* cfg, int scr, int nv) {
+static bool ra_grid(const Config* cfg) {
+	return !strcmp(cfg->raPage, "grid");
+}
+/* the setting a group's picture shows, and its other value (a tap's) */
+static const char* pics_key(int pics) {
+	return pics == PICS_RA ? "ra_page" : "pause_menu";
+}
+static const char* pics_other(const Config* cfg, int pics) {
+	return pics == PICS_RA ? (ra_grid(cfg) ? "list" : "grid") : (pause_gallery(cfg) ? "compact" : "gallery");
+}
+static void draw_pane_pic(const Config* cfg, int scr, int nv, int pics) {
 	bool light = ui_theme_light();
-	int id = pause_gallery(cfg) ? (light ? MENU_PIC_GALLERY_LIGHT : MENU_PIC_GALLERY_DARK) : (light ? MENU_PIC_COMPACT_LIGHT : MENU_PIC_COMPACT_DARK);
+	int id = pics == PICS_RA ? (ra_grid(cfg) ? (light ? MENU_PIC_RA_GRID_LIGHT : MENU_PIC_RA_GRID_DARK) : (light ? MENU_PIC_RA_LIST_LIGHT : MENU_PIC_RA_LIST_DARK))
+	         : pause_gallery(cfg) ? (light ? MENU_PIC_GALLERY_LIGHT : MENU_PIC_GALLERY_DARK) : (light ? MENU_PIC_COMPACT_LIGHT : MENU_PIC_COMPACT_DARK);
 	if (!menuPicTex[id][0] && !menuPicTex[id][1]) ui_load_png(menuImages[id].png, menuImages[id].size, menuPicTex[id], &menuPicW, &menuPicH);
 	SDL_Rect r = pane_pic(scr, nv);
 	ui_image(scr, menuPicTex[id], menuPicW, menuPicH, "stretch", &r);
@@ -3730,8 +3758,8 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, tw, px * 4, integMsg) + px * 4 : 0;
 	SDL_Rect area = { tx, last.y + last.h + px * 7, tw, 0 };
 	area.h = c.y + c.h - px * 5 - msgH - area.y;
-	if (g->pausePics) {
-		draw_pause_pic(cfg, scr, nv);
+	if (g->pics) {
+		draw_pane_pic(cfg, scr, nv, g->pics);
 		area.h = pane_pic(scr, nv).y - px * 6 - area.y;
 	}
 	if (g->nSteps) {
@@ -3843,12 +3871,12 @@ static bool pane_input(Config* cfg, int ls) {
 			else if (SDL_PointInRect(&q, &r)) paneFocus = 0;
 		}
 		SDL_Rect pic = pane_pic(ls, nv);
-		if (paneSel < ng && g->pausePics && SDL_PointInRect(&q, &pic)) {
-			/* the picture: the other layout set, the Pause menu row chosen */
-			const Setting* st = config_setting("pause_menu");
+		if (paneSel < ng && g->pics && SDL_PointInRect(&q, &pic)) {
+			/* the picture: the other layout set, its row chosen */
+			const Setting* st = config_setting(pics_key(g->pics));
 			for (int k = 0; k < n; ++k)
 				if (rows[k] == st) paneFocus = 1, paneRow = k;
-			if (st && config_set_option(cfg, "pause_menu", pause_gallery(cfg) ? "compact" : "gallery")) setting_changed(cfg, st);
+			if (st && config_set_option(cfg, pics_key(g->pics), pics_other(cfg, g->pics))) setting_changed(cfg, st);
 		}
 		for (int s = 0; s < nv && paneSel < ng; ++s) {
 			int k = paneTop + s;

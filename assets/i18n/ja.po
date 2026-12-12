@@ -3496,3 +3496,9 @@ msgstr "%sに解除"
 
 msgid "Where RetroAchievements' notices show on the second screen."
 msgstr "RetroAchievementsの通知を2画面目のどこに表示するか。"
+
+msgid "Sample achievement"
+msgstr "サンプルの実績"
+
+msgid "Your notices look like this, here."
+msgstr "通知はこの見た目で、ここに出ます。"

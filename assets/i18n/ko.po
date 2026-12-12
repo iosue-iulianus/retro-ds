@@ -3496,3 +3496,9 @@ msgstr "%s에 달성"
 
 msgid "Where RetroAchievements' notices show on the second screen."
 msgstr "RetroAchievements 알림이 두 번째 화면의 어디에 나올지."
+
+msgid "Sample achievement"
+msgstr "샘플 도전 과제"
+
+msgid "Your notices look like this, here."
+msgstr "알림은 이런 모습으로 여기에 나옵니다."

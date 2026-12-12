@@ -3500,3 +3500,9 @@ msgstr "Desbloqueada em %s"
 
 msgid "Where RetroAchievements' notices show on the second screen."
 msgstr "Onde os avisos do RetroAchievements aparecem na segunda tela."
+
+msgid "Sample achievement"
+msgstr "Conquista de exemplo"
+
+msgid "Your notices look like this, here."
+msgstr "Seus avisos ficam assim, aqui."
