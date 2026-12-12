@@ -2890,6 +2890,68 @@ static void ra_notes(const char** first, const char** second, char* line, size_t
 	*first = line;
 }
 
+/* While an account or a key is being entered (Android's box, or typed here),
+ * the other screen says what to enter and where to get it (#90, the owner,
+ * Dec 12, 2026: the box and its keyboard on the menus' screen, the
+ * instructions on the other). False when nothing is being entered. */
+static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon);
+static SDL_Rect set_panel(int scr);
+static bool draw_entry_help(int scr) {
+	bool key = typing == TYPING_KEY, ra = typing == TYPING_RA_USER || typing == TYPING_RA_PASS;
+#ifdef __ANDROID__
+	key = key || keyDialogPending, ra = ra || raDialogPending;
+#endif
+	if (!key && !ra) return false;
+	static const char* const keyLines[] = {
+		N_("Your own free key, from steamgriddb.com:"),
+		N_("1. Sign in at steamgriddb.com, on a phone or a computer."),
+		N_("2. Open your profile > Preferences > API, and generate a key."),
+#ifdef __ANDROID__
+		N_("3. Enter it in the box on the other screen (32 letters and digits), then OK."),
+		N_("RetroDS keeps it encrypted on this device and sends it only to SteamGridDB, over https."),
+#else
+		N_("3. Type it on the other screen, or paste it (Ctrl+V), then Enter."),
+		N_("RetroDS keeps it on this computer, readable only by you, and sends it only to SteamGridDB, over https."),
+#endif
+	};
+	static const char* const raLines[] = {
+		N_("Sign in with your retroachievements.org account:"),
+#ifdef __ANDROID__
+		N_("1. Your username and your password, in the box on the other screen, then Sign in."),
+#else
+		N_("1. Your username, then Enter; your password, then Enter, on the other screen."),
+#endif
+		N_("2. No account yet? Make one for free at retroachievements.org."),
+		N_("Achievements are earned in casual mode."),
+#ifdef __ANDROID__
+		N_("RetroDS keeps a sign-in token, encrypted on this device, never your password. Both go only to RetroAchievements, over https."),
+#else
+		N_("RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."),
+#endif
+	};
+	const char* const* lines = key ? keyLines : raLines;
+	int n = key ? (int) (sizeof(keyLines) / sizeof(keyLines[0])) : (int) (sizeof(raLines) / sizeof(raLines[0]));
+	int px = (int) ui_px(scr);
+	SDL_Rect p = set_panel(scr);
+	ui_dim(scr, 150);
+	ui_panel(scr, p, px * 4);
+	draw_set_heading(scr, p, key ? "SteamGridDB" : "RetroAchievements", GAME_ICON_INTEGRATIONS);
+	SDL_Rect area = { p.x + px * 10, p.y + px * 26, p.w - px * 20, p.h - px * 32 };
+	/* (as large as fits: set smaller until every line does) */
+	int cap = px * 7, gap = px * 5, h = 0;
+	for (;; cap = cap * 9 / 10, gap = gap * 9 / 10) {
+		h = 0;
+		for (int i = 0; i < n; ++i) h += ui_font_wrap_height(TF_BODY, area.w, cap, lines[i]) + (i ? gap : 0);
+		if (h <= area.h || cap * 100 < px * 7 * 45) break;
+	}
+	int y = area.y + SDL_max(0, (area.h - h) / 2); /* (the lines in the middle of the panel) */
+	for (int i = 0; i < n; ++i) {
+		bool step = lines[i][0] >= '1' && lines[i][0] <= '9';
+		y = ui_font_wrap(scr, step ? TF_BOLD : TF_BODY, area.x, y, area.w, cap, lines[i], step ? C_TEXT : C_DIM) + gap;
+	}
+	return true;
+}
+
 /* the game list's other screen as it was, under a screen of its own */
 static void preview_again(int scr) {
 	if (previewCfg) draw_preview(previewCfg, scr, previewSel);
@@ -4680,7 +4742,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else if (settingsOpen && setPage < SP_SYSTEM && setPages[setPage].groups) draw_pane_page(cfg, ls, setPage);
 			else if (settingsOpen && setPage < SP_SYSTEM) draw_set_page(cfg, ls, setPage, setSel);
 			else if (settingsOpen) draw_settings(cfg, ls, settingsSel); /* System, just opened: its panel from the first frame */
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			if (nScreens > 1 && !draw_entry_help(ui_other_screen())) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
 			SDL_Delay(15);
 			continue;

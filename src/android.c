@@ -11,6 +11,7 @@
 #include "emu.h"
 #include "paths.h"
 #include "profiles.h"
+#include "ui.h"
 
 #include <EGL/egl.h>
 #include <android/log.h>
@@ -590,6 +591,16 @@ static void dialog_words(void) {
 	snprintf(w, sizeof(w), "%s\n%s\n%s\n%s\n%s\n%s", tr("OK"), tr("Cancel"), tr("Sign in"), tr("Username"), tr("Password"),
 	         tr("Sign in with your retroachievements.org account. RetroDS keeps a sign-in token, not your password."));
 	call_activity("dialogWords", w);
+	/* (and where it opens: the display the menus are on, #90) */
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "dialogsOnSecond", "(Z)V");
+	if (m) (*env)->CallVoidMethod(env, activity, m, screens[ui_touch_screen()].view == 1 ? JNI_TRUE : JNI_FALSE);
+	if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
 }
 
 bool android_ra_dialog(const char* user) {

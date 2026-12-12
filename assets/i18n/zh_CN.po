@@ -3313,3 +3313,45 @@ msgstr "你的密码，然后按 Enter（Esc：取消）："
 
 msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
 msgstr "你的 retroachievements.org 用户名，然后按 Enter（Esc：取消）："
+
+msgid "Your own free key, from steamgriddb.com:"
+msgstr "你自己的免费密钥，来自 steamgriddb.com："
+
+msgid "1. Sign in at steamgriddb.com, on a phone or a computer."
+msgstr "1. 在手机或电脑上登录 steamgriddb.com。"
+
+msgid "2. Open your profile > Preferences > API, and generate a key."
+msgstr "2. 打开你的个人资料 > Preferences > API，生成一个密钥。"
+
+msgid "3. Enter it in the box on the other screen (32 letters and digits), then OK."
+msgstr "3. 在另一个屏幕的输入框中输入（32 个字母和数字），然后按确定。"
+
+msgid "RetroDS keeps it encrypted on this device and sends it only to SteamGridDB, over https."
+msgstr "RetroDS 将其加密保存在这台设备上，只通过 https 发送给 SteamGridDB。"
+
+msgid "3. Type it on the other screen, or paste it (Ctrl+V), then Enter."
+msgstr "3. 在另一个屏幕上输入或粘贴（Ctrl+V），然后按 Enter。"
+
+msgid "RetroDS keeps it on this computer, readable only by you, and sends it only to SteamGridDB, over https."
+msgstr "RetroDS 将其保存在这台电脑上，仅你可读，只通过 https 发送给 SteamGridDB。"
+
+msgid "Sign in with your retroachievements.org account:"
+msgstr "使用你的 retroachievements.org 账户登录："
+
+msgid "1. Your username and your password, in the box on the other screen, then Sign in."
+msgstr "1. 在另一个屏幕的输入框中输入用户名和密码，然后按登录。"
+
+msgid "1. Your username, then Enter; your password, then Enter, on the other screen."
+msgstr "1. 在另一个屏幕上输入用户名后按 Enter，再输入密码后按 Enter。"
+
+msgid "2. No account yet? Make one for free at retroachievements.org."
+msgstr "2. 还没有账户？在 retroachievements.org 免费注册一个。"
+
+msgid "Achievements are earned in casual mode."
+msgstr "成就在休闲模式下获得。"
+
+msgid "RetroDS keeps a sign-in token, encrypted on this device, never your password. Both go only to RetroAchievements, over https."
+msgstr "RetroDS 只保存加密在这台设备上的登录令牌，从不保存你的密码。两者都只通过 https 发送给 RetroAchievements。"
+
+msgid "RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."
+msgstr "RetroDS 只保存仅你可读的登录令牌，从不保存你的密码。两者都只通过 https 发送给 RetroAchievements。"

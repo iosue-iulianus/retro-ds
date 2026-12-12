@@ -460,20 +460,66 @@ public class RetroDsActivity extends SDLActivity {
         if (w.length == words.length) words = w;
     }
 
+    /* ------------------------------------------------------------ where the dialogs open */
+
+    /* Set by the native side before each dialog: the menus are on the second
+     * display (the Duo's bottom screen), so the dialog and its keyboard open
+     * there, beside what they're for, not on the other screen (#90, the
+     * owner, Dec 12, 2026) */
+    private volatile boolean dialogOnSecond;
+
+    public void dialogsOnSecond(boolean onSecond) {
+        dialogOnSecond = onSecond;
+    }
+
+    /** the context a dialog is made in: the second display's, or this activity's */
+    private Context dialogContext() {
+        SecondScreen s = second;
+        return dialogOnSecond && s != null && s.isShowing() ? s.getContext() : this;
+    }
+
+    /**
+     * Shows a dialog made by make in dialogContext(): on the second display a
+     * window attached to the second screen's (whose token it borrows: it has
+     * no activity there), else as usual. If the second display refuses it,
+     * it's made again here, so the native side always gets its answer.
+     */
+    private AlertDialog showDialog(java.util.function.Function<Context, AlertDialog> make) {
+        Context ctx = dialogContext();
+        if (ctx != this) {
+            AlertDialog d = make.apply(ctx);
+            try {
+                Window w = d.getWindow();
+                WindowManager.LayoutParams lp = w.getAttributes();
+                lp.type = WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG;
+                lp.token = second.getWindow().getDecorView().getWindowToken();
+                w.setAttributes(lp);
+                d.show();
+                return d;
+            } catch (RuntimeException e) {
+                Log.w(TAG, "dialog on the second display: " + e.getClass().getSimpleName() + ": shown on this one");
+                d.setOnDismissListener(null);
+            }
+        }
+        AlertDialog d = make.apply(this);
+        d.show();
+        return d;
+    }
+
     public void raSignInDialog(String user) {
         final String[] w = words;
-        runOnUiThread(() -> {
-            int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, getResources().getDisplayMetrics());
-            LinearLayout box = new LinearLayout(this);
+        runOnUiThread(() -> showDialog(ctx -> {
+            int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, ctx.getResources().getDisplayMetrics());
+            LinearLayout box = new LinearLayout(ctx);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(pad, pad / 2, pad, 0);
-            EditText name = new EditText(this);
+            EditText name = new EditText(ctx);
             name.setHint(w[3]);
             name.setSingleLine(true);
             name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             name.setImeOptions(EditorInfo.IME_ACTION_NEXT);
             if (user != null) name.setText(user);
-            EditText pass = new EditText(this);
+            EditText pass = new EditText(ctx);
             pass.setHint(w[4]);
             pass.setSingleLine(true);
             pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
@@ -481,7 +527,7 @@ public class RetroDsActivity extends SDLActivity {
             box.addView(name);
             box.addView(pass);
             final boolean[] answered = { false };
-            AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            AlertDialog d = new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("RetroAchievements")
                     .setMessage(w[5])
                     .setView(box)
@@ -497,9 +543,10 @@ public class RetroDsActivity extends SDLActivity {
             d.setOnDismissListener(dialog -> {
                 if (!answered[0]) nativeRaCredentials(null, null); /* BACK, or a tap outside */
             });
-            d.show();
-            (name.getText().length() > 0 ? pass : name).requestFocus();
-        });
+            d.setOnShowListener(dialog -> (name.getText().length() > 0 ? pass : name).requestFocus());
+            d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE); /* (the keyboard with the box) */
+            return d;
+        }));
     }
 
     /* ------------------------------------------------------------ a line of text */
@@ -523,12 +570,12 @@ public class RetroDsActivity extends SDLActivity {
      */
     public void textDialog(int id, String title, String message, String hint, String text, boolean secret, boolean prose) {
         final String[] w = words;
-        runOnUiThread(() -> {
-            int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, getResources().getDisplayMetrics());
-            LinearLayout box = new LinearLayout(this);
+        runOnUiThread(() -> showDialog(ctx -> {
+            int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, ctx.getResources().getDisplayMetrics());
+            LinearLayout box = new LinearLayout(ctx);
             box.setOrientation(LinearLayout.VERTICAL);
             box.setPadding(pad, pad / 2, pad, 0);
-            EditText field = new EditText(this);
+            EditText field = new EditText(ctx);
             field.setHint(hint);
             if (prose) {
                 /* a note in words (a bug report's): an ordinary text field of a
@@ -547,7 +594,7 @@ public class RetroDsActivity extends SDLActivity {
             if (text != null) field.setText(text);
             box.addView(field);
             final boolean[] answered = { false };
-            AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            AlertDialog d = new AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle(title)
                     .setMessage(message)
                     .setView(box)
@@ -563,10 +610,13 @@ public class RetroDsActivity extends SDLActivity {
             d.setOnDismissListener(dialog -> {
                 if (!answered[0]) nativeText(id, null); /* BACK, or a tap outside */
             });
-            d.show();
-            field.requestFocus();
-            field.selectAll();
-        });
+            d.setOnShowListener(dialog -> {
+                field.requestFocus();
+                field.selectAll();
+            });
+            d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE); /* (the keyboard with the box) */
+            return d;
+        }));
     }
 
     /** Called by the native side (any thread): tells Android's media store about

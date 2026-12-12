@@ -3316,3 +3316,45 @@ msgstr "Tu contraseña, luego Intro (Esc: cancelar):"
 
 msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
 msgstr "Tu nombre de usuario de retroachievements.org, luego Intro (Esc: cancelar):"
+
+msgid "Your own free key, from steamgriddb.com:"
+msgstr "Tu propia clave gratuita, de steamgriddb.com:"
+
+msgid "1. Sign in at steamgriddb.com, on a phone or a computer."
+msgstr "1. Inicia sesión en steamgriddb.com, en un teléfono o un ordenador."
+
+msgid "2. Open your profile > Preferences > API, and generate a key."
+msgstr "2. Abre tu perfil > Preferences > API y genera una clave."
+
+msgid "3. Enter it in the box on the other screen (32 letters and digits), then OK."
+msgstr "3. Escríbela en el cuadro de la otra pantalla (32 letras y cifras), luego Aceptar."
+
+msgid "RetroDS keeps it encrypted on this device and sends it only to SteamGridDB, over https."
+msgstr "RetroDS la guarda cifrada en este dispositivo y solo la envía a SteamGridDB, por https."
+
+msgid "3. Type it on the other screen, or paste it (Ctrl+V), then Enter."
+msgstr "3. Escríbela en la otra pantalla o pégala (Ctrl+V), luego Intro."
+
+msgid "RetroDS keeps it on this computer, readable only by you, and sends it only to SteamGridDB, over https."
+msgstr "RetroDS la guarda en este ordenador, legible solo por ti, y solo la envía a SteamGridDB, por https."
+
+msgid "Sign in with your retroachievements.org account:"
+msgstr "Inicia sesión con tu cuenta de retroachievements.org:"
+
+msgid "1. Your username and your password, in the box on the other screen, then Sign in."
+msgstr "1. Tu usuario y tu contraseña, en el cuadro de la otra pantalla, luego Iniciar sesión."
+
+msgid "1. Your username, then Enter; your password, then Enter, on the other screen."
+msgstr "1. Tu usuario, luego Intro; tu contraseña, luego Intro, en la otra pantalla."
+
+msgid "2. No account yet? Make one for free at retroachievements.org."
+msgstr "2. ¿Aún no tienes cuenta? Créala gratis en retroachievements.org."
+
+msgid "Achievements are earned in casual mode."
+msgstr "Los logros se consiguen en modo casual."
+
+msgid "RetroDS keeps a sign-in token, encrypted on this device, never your password. Both go only to RetroAchievements, over https."
+msgstr "RetroDS guarda un token de sesión, cifrado en este dispositivo, nunca tu contraseña. Ambos van solo a RetroAchievements, por https."
+
+msgid "RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."
+msgstr "RetroDS guarda un token de sesión, legible solo por ti, nunca tu contraseña. Ambos van solo a RetroAchievements, por https."
