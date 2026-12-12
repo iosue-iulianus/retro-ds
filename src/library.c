@@ -37,10 +37,13 @@
 /* a frame of the game list shown: first a test script's SHOT:file.png, both
  * screens as drawn (in a game the play loop takes it; scripts/duo-run.sh's
  * pictures of the list and Settings on the Duo) */
+static void list_frames(bool shown);
 static void list_present(void) {
 	const char* sp = ui_script_shot_png();
 	if (sp) fprintf(stderr, "script: shot %s %s (the game list)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
+	list_frames(false);
 	ui_present();
+	list_frames(true);
 }
 #include <sys/stat.h>
 #include <time.h>
@@ -1008,6 +1011,55 @@ static void cache_poll(void) {
 	}
 }
 
+/* The game list's frames while it moves (#98), in the log every 5 seconds
+ * the selection moved in: how many, the time between them (the mean and
+ * the worst), how many came late (over 1.5 times the mean), the most work
+ * one took before it was shown (input and drawing), and the memory the art
+ * takes (the pictures decoded, as textures on each screen's renderer) and
+ * the app's. */
+static unsigned listMoves; /* the selection's moves (draw_preview_screen) */
+static long long art_bytes(const ArtPic* p) {
+	return art_ready(p) ? (long long) p->w * p->h * 4 * nViews : 0;
+}
+static void list_frames(bool shown) {
+	static Uint64 lastShown, lastReturn, windowAt;
+	static unsigned movesAt, n, late;
+	static double sum, worst, worstWork, gaps[1024];
+	Uint64 now = SDL_GetPerformanceCounter(), hz = SDL_GetPerformanceFrequency();
+	if (shown) {
+		lastReturn = now;
+		return;
+	}
+	if (!windowAt) windowAt = now;
+	if (lastReturn) worstWork = SDL_max(worstWork, (double) (now - lastReturn) * 1000.0 / hz);
+	if (lastShown) {
+		double gap = (double) (now - lastShown) * 1000.0 / hz;
+		if (n < 1024) gaps[n] = gap;
+		++n, sum += gap, worst = SDL_max(worst, gap);
+	}
+	lastShown = now;
+	if ((double) (now - windowAt) / hz < 5.0) return;
+	if (listMoves != movesAt && n) {
+		double mean = sum / n;
+		late = 0;
+		for (unsigned i = 0; i < SDL_min(n, 1024u); ++i) late += gaps[i] > mean * 1.5;
+		long long art = 0;
+		int pics = 0;
+		for (int i = 0; i < ART_CACHE; ++i) art += art_bytes(&artCache[i].pic), pics += art_ready(&artCache[i].pic);
+		art += art_bytes(&heroPic) + art_bytes(&sgLogoPic);
+		long rss = 0;
+		FILE* f = fopen("/proc/self/statm", "r");
+		if (f) {
+			long size;
+			if (fscanf(f, "%ld %ld", &size, &rss) != 2) rss = 0;
+			fclose(f);
+		}
+		fprintf(stderr, "list: %u frames in 5 s, %u moves: between them %.1f ms, worst %.1f ms, %u late (over %.1f ms); most work %.1f ms; art %d pictures kept, %.1f MB; rss %.0f MB\n", n,
+		        listMoves - movesAt, mean, worst, late, mean * 1.5, worstWork, pics, art / 1048576.0, rss * (double) sysconf(_SC_PAGESIZE) / 1048576.0);
+	}
+	movesAt = listMoves, windowAt = now, n = 0, sum = worst = worstWork = 0;
+}
+
 static void fade_out_free(ArtFade* f, int i, bool shadow) {
 	cache_give(&f->out[i].pic, shadow);
 	memmove(&f->out[i], &f->out[i + 1], sizeof(ArtOut) * (size_t) (f->nOut - i - 1));
@@ -1809,6 +1861,7 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 		bool passing = lastSel >= 0 && sel >= 0 && now - movedAt < ART_SKIP_MS;
 		if (art && sel >= 0) art_ahead(sel, lastSel >= 0 ? sel - lastSel : 1);
 		lastSel = sel, movedAt = now;
+		++listMoves;
 		if (!passing) shownSel = sel;
 	}
 	if (shownSel != sel && now - movedAt >= ART_REST_MS) shownSel = sel;
