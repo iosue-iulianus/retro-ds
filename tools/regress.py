@@ -417,9 +417,11 @@ def run_app(case, args, workdir, res):
         home = os.path.join(workdir, "home")
         look.run(tag, b.get("state", "fresh"), "\n".join(b.get("script", ["200 SHOT:before"])), out=os.path.join(workdir, "before"),
                  save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home)
+    # ("more_games": the other games' ROMs, where found, in the game list too, as the theme check's list has)
+    extra = [x for x in (games.rom(t) for t in ("sm", "alttp", "yi", "ff6") if t != tag) if x] if case.get("more_games") else None
     r = look.run(tag, state, "\n".join(script), out=workdir, settings=case.get("settings"), save=case.get("save"), raw=False,
                  timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
-                 every_frame=case.get("every_frame", False), home=home)
+                 every_frame=case.get("every_frame", False), home=home, extra_roms=extra)
     if home:
         shutil.rmtree(home, ignore_errors=True)
     res["log"] = r["log"]

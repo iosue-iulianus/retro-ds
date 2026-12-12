@@ -541,6 +541,269 @@
      }
     }
    ]
+  },
+  {
+   "id": "app-haptics-game-list",
+   "rules": [],
+   "expect": "#109, menu haptics on the game list of five games (docs/MENUS.md, Haptics). Up on the first game moves nothing: no tick. X (the list as names): one. Down a game: one. R1 jumps down the three games left: three ticks. L1 back up the four: four, and Down on the very next turn of the loop is one more, held back so it isn't under 40 ms after the last. Down held: one tick for each game it moves to (three), none once it rests on the last. Down from the last row to the dock: one; Up back to the game: one. Nothing else ticks.",
+   "state": "list",
+   "more_games": true,
+   "needs": [
+    "smw",
+    "sm",
+    "alttp",
+    "yi",
+    "ff6"
+   ],
+   "golden": [],
+   "script": [
+    "60 UP",
+    "+4 -",
+    "+6 X",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+20 L",
+    "+1 DOWN",
+    "+3 -",
+    "+20 DOWN",
+    "+50 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 UP",
+    "+4 -",
+    "+10 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the ticks asked for, and no others",
+     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 3\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 4\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick,\\ held\\ back\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 2\\.0,\\ item\\ 0,3\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
+    }
+   ]
+  },
+  {
+   "id": "app-haptics-settings",
+   "rules": [],
+   "expect": "#109: Settings ticks once for each move: START (its first page), Right (Look and Feel's tile), A (the page), Down (Menus), A (its rows), Down four times to Haptics, the last of Menus' rows, On (row: its note 'A light tick as you move through the menus.'). Left switches it Off: no tick for that, nor for Up and Down after it. A switches it On again: a tick. Then one each for B to the groups, B to the first page and B to the game list.",
+   "state": "list",
+   "golden": [
+    "row"
+   ],
+   "script": [
+    "60 START",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+10 SHOT:row",
+    "+4 LEFT",
+    "+4 -",
+    "+6 UP",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 SHOT:off",
+    "+4 A",
+    "+4 -",
+    "+6 B",
+    "+4 -",
+    "+6 B",
+    "+4 -",
+    "+6 B",
+    "+4 -",
+    "+10 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "switched off, then on again",
+     "match": "setting: haptics = 0 \\(all games\\)\\n(.*\\n)*setting: haptics = 1 \\(all games\\)"
+    },
+    {
+     "type": "log",
+     "what": "the ticks asked for, and no others",
+     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.35,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 6\\.33,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 4\\.0,\\ item\\ 0,1\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
+    },
+    {
+     "type": "differs",
+     "what": "the row reads Off, then On",
+     "a": {
+      "shot": "row",
+      "screen": "bottom"
+     },
+     "b": {
+      "shot": "off",
+      "screen": "bottom"
+     },
+     "frac": 0.0005
+    }
+   ]
+  },
+  {
+   "id": "app-haptics-no-vibrator",
+   "rules": [],
+   "expect": "#109: on a device that can't vibrate (RETRODS_HAPTICS=0 here) Look and Feel's Menus has no Haptics row: four rows, Game start animation the last (chosen here), the pause menu's picture under them. Nothing asks for a tick.",
+   "state": "list",
+   "env": {
+    "RETRODS_HAPTICS": "0"
+   },
+   "golden": [
+    "rows"
+   ],
+   "script": [
+    "60 START",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+10 SHOT:rows"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no tick asked for",
+     "match": "^haptics:"
+    }
+   ]
+  },
+  {
+   "id": "app-haptics-off",
+   "rules": [],
+   "expect": "#109: with Haptics off (Settings > Look and Feel > Menus) nothing ticks: the game list, Settings, the pause menu opened in a game.",
+   "state": "harness-file1-overworld",
+   "settings": {
+    "haptics": "0"
+   },
+   "golden": [],
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no tick asked for",
+     "match": "^haptics:"
+    }
+   ]
+  },
+  {
+   "id": "app-haptics-pause-menu",
+   "rules": [],
+   "expect": "#109: nothing ticks while the game plays (Down, A before the menu opens). The pause menu opening: one tick. Down on the Game page: one each. R1 to the next tab: one; Down a row: one; Right steps the row's value: one. L1 back to the Game page: one. B closes the menu: none, and none for the D-pad in the game after it.",
+   "state": "harness-file1-overworld",
+   "golden": [],
+   "script": [
+    "120 DOWN",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+70 HOME",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 L",
+    "+4 -",
+    "+10 B",
+    "+4 -",
+    "+30 DOWN",
+    "+4 -",
+    "+10 LEFT",
+    "+4 -",
+    "+10 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the ticks asked for, and no others",
+     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 7,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.7,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.7,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.7,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
+    }
+   ]
+  },
+  {
+   "id": "app-haptics-achievements",
+   "rules": [],
+   "expect": "#109: the pause menu's achievements page (Super Metroid's set, offline). Opened on its first row: one tick. Down held: one for each row it moves to, to the sixth. B back to the Game page: one. A opens the page again on the row it was left on, five rows down: five ticks (a tick for each row down to it). R1 to Unlocked, the same achievement still chosen five rows down: five.",
+   "state": "harness-file1-overworld",
+   "ra_offline": true,
+   "golden": [],
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+30 -",
+    "+10 B",
+    "+4 -",
+    "+20 A",
+    "+4 -",
+    "+20 R",
+    "+4 -",
+    "+20 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the ticks asked for, and no others",
+     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 7,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 8,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 8,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 5\\ ticks\\ \\(menu\\ 21\\.1,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 5\\ ticks\\ \\(menu\\ 21\\.3,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
+    }
+   ]
   }
  ]
 }

@@ -263,7 +263,9 @@ seen, in words (the report prints it beside the pictures, and it's what a
 picture is judged against before it's approved). Then one of three kinds:
 
 - **app** (the default): `state` (a name in the game's test data; left out:
-  a fresh boot), `save`, `settings` (as `retrods.cfg`'s), `script`. Every
+  a fresh boot), `save`, `settings` (as `retrods.cfg`'s), `script`. With
+  `"state": "list"`, `"more_games": true` puts the other games' ROMs, where
+  found, in the game list too (#109: a list long enough to jump down). Every
   `SHOT` is compared with its golden, exactly (`golden`: only those names;
   `golden_tol`, `golden_frac`, `golden_mask` to allow for something). Its
   `checks`: `log` / `no_log` (a regular expression over the app's log:
