@@ -3299,14 +3299,8 @@ msgstr "已在 retrods.cfg 中關閉"
 msgid "Theme, menus, art, animation"
 msgstr "主題、選單、圖片、動畫"
 
-msgid "Type or paste your key, then Enter (Esc: cancel):"
-msgstr "輸入或貼上你的金鑰，然後按 Enter（Esc：取消）："
 
-msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. It's kept on this device, not shared."
-msgstr "你自己的金鑰，來自 steamgriddb.com：你的個人檔案 > Preferences > API。它保存在這台裝置上，不會共用。"
 
-msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
-msgstr "你自己的金鑰，來自 steamgriddb.com：你的個人檔案 > Preferences > API。RetroDS 會將其保存在這台裝置上。留空即可刪除。"
 
 msgid "Your password, then Enter (Esc: cancel):"
 msgstr "你的密碼，然後按 Enter（Esc：取消）："
@@ -3314,50 +3308,29 @@ msgstr "你的密碼，然後按 Enter（Esc：取消）："
 msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
 msgstr "你的 retroachievements.org 使用者名稱，然後按 Enter（Esc：取消）："
 
-msgid "Your own free key, from steamgriddb.com:"
-msgstr "你自己的免費金鑰，來自 steamgriddb.com："
 
-msgid "1. Sign in at steamgriddb.com, on a phone or a computer."
-msgstr "1. 在手機或電腦上登入 steamgriddb.com。"
 
-msgid "2. Open your profile > Preferences > API, and generate a key."
-msgstr "2. 開啟你的個人檔案 > Preferences > API，產生一組金鑰。"
 
-msgid "3. Enter it in the box on the other screen (32 letters and digits), then OK."
-msgstr "3. 在另一個螢幕的輸入框中輸入（32 個字母和數字），然後按確定。"
 
-msgid "RetroDS keeps it encrypted on this device and sends it only to SteamGridDB, over https."
-msgstr "RetroDS 會將其加密保存在這台裝置上，只透過 https 傳送給 SteamGridDB。"
 
-msgid "3. Type it on the other screen, or paste it (Ctrl+V), then Enter."
-msgstr "3. 在另一個螢幕上輸入或貼上（Ctrl+V），然後按 Enter。"
 
-msgid "RetroDS keeps it on this computer, readable only by you, and sends it only to SteamGridDB, over https."
-msgstr "RetroDS 會將其保存在這台電腦上，僅你可讀，只透過 https 傳送給 SteamGridDB。"
 
-msgid "Sign in with your retroachievements.org account:"
-msgstr "使用你的 retroachievements.org 帳戶登入："
 
-msgid "1. Your username and your password, in the box on the other screen, then Sign in."
-msgstr "1. 在另一個螢幕的輸入框中輸入使用者名稱和密碼，然後按登入。"
 
-msgid "1. Your username, then Enter; your password, then Enter, on the other screen."
-msgstr "1. 在另一個螢幕上輸入使用者名稱後按 Enter，再輸入密碼後按 Enter。"
 
-msgid "2. No account yet? Make one for free at retroachievements.org."
-msgstr "2. 還沒有帳戶？在 retroachievements.org 免費註冊一個。"
 
-msgid "Achievements are earned in casual mode."
-msgstr "成就在休閒模式下取得。"
 
-msgid "RetroDS keeps a sign-in token, encrypted on this device, never your password. Both go only to RetroAchievements, over https."
-msgstr "RetroDS 只保存加密在這台裝置上的登入權杖，從不保存你的密碼。兩者都只透過 https 傳送給 RetroAchievements。"
 
-msgid "RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."
-msgstr "RetroDS 只保存僅你可讀的登入權杖，從不保存你的密碼。兩者都只透過 https 傳送給 RetroAchievements。"
 
-msgid "3. Type it on the other screen, then Enter."
-msgstr "3. 在另一個螢幕上輸入，然後按 Enter。"
 
 msgid "Type your key, then Enter (Esc: cancel):"
 msgstr "輸入你的金鑰，然後按 Enter（Esc：取消）："
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it."
+msgstr "你自己的金鑰，來自 steamgriddb.com：你的個人檔案 > Preferences > API。RetroDS 會將其加密保存在這台裝置上。留空即可刪除。"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device."
+msgstr "你自己的金鑰，來自 steamgriddb.com：你的個人檔案 > Preferences > API。RetroDS 會將其加密保存在這台裝置上。"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
+msgstr "你自己的金鑰，來自 steamgriddb.com：你的個人檔案 > Preferences > API。RetroDS 會將其保存在這台電腦上，僅你可讀。"

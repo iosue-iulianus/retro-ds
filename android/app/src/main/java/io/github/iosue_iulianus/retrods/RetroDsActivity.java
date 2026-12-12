@@ -506,6 +506,16 @@ public class RetroDsActivity extends SDLActivity {
         return d;
     }
 
+    /** the field focused and the keyboard asked for, once the box is up (its display's) */
+    private static void showKeyboard(Context ctx, EditText field) {
+        field.requestFocus();
+        field.postDelayed(() -> {
+            android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) ctx.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(field, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+        }, 150);
+    }
+
     public void raSignInDialog(String user) {
         final String[] w = words;
         runOnUiThread(() -> showDialog(ctx -> {
@@ -543,7 +553,7 @@ public class RetroDsActivity extends SDLActivity {
             d.setOnDismissListener(dialog -> {
                 if (!answered[0]) nativeRaCredentials(null, null); /* BACK, or a tap outside */
             });
-            d.setOnShowListener(dialog -> (name.getText().length() > 0 ? pass : name).requestFocus());
+            d.setOnShowListener(dialog -> showKeyboard(ctx, name.getText().length() > 0 ? pass : name));
             d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE); /* (the keyboard with the box) */
             return d;
         }));
@@ -565,8 +575,8 @@ public class RetroDsActivity extends SDLActivity {
 
     /**
      * Called by the native side (game thread): a dialog for a line of text
-     * (SteamGridDB's API key, its search). secret: shown as dots, with no
-     * suggestions; the text goes to the native side only.
+     * (SteamGridDB's API key, its search). secret: shown as typed, kept out of
+     * the keyboard's suggestions and learning; the text goes to the native side only.
      */
     public void textDialog(int id, String title, String message, String hint, String text, boolean secret, boolean prose) {
         final String[] w = words;
@@ -587,7 +597,11 @@ public class RetroDsActivity extends SDLActivity {
                 field.setMaxLines(4);
             } else {
                 field.setSingleLine(true);
-                field.setInputType(secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
+                /* (a secret, an API key: shown as typed, so 32 characters can be checked, and kept out of
+                 * the keyboard's suggestions and learning; a password-style field first in its box got no
+                 * keyboard on the Duo's bottom screen, Dec 12, 2026) */
+                field.setInputType(secret ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                                            | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                                           : InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
                 field.setImeOptions(EditorInfo.IME_ACTION_DONE);
             }
@@ -611,8 +625,8 @@ public class RetroDsActivity extends SDLActivity {
                 if (!answered[0]) nativeText(id, null); /* BACK, or a tap outside */
             });
             d.setOnShowListener(dialog -> {
-                field.requestFocus();
                 field.selectAll();
+                showKeyboard(ctx, field);
             });
             d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE); /* (the keyboard with the box) */
             return d;

@@ -3299,14 +3299,8 @@ msgstr "retrods.cfg でオフ"
 msgid "Theme, menus, art, animation"
 msgstr "テーマ、メニュー、アート、アニメーション"
 
-msgid "Type or paste your key, then Enter (Esc: cancel):"
-msgstr "キーを入力または貼り付けて Enter (Esc: キャンセル):"
 
-msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. It's kept on this device, not shared."
-msgstr "あなた自身のキー、steamgriddb.com: プロフィール > Preferences > API から。この本体に保存され、共有されません。"
 
-msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this device. Leave it empty to forget it."
-msgstr "あなた自身のキー、steamgriddb.com: プロフィール > Preferences > API から。RetroDS はこの本体に保存します。空にすると消去します。"
 
 msgid "Your password, then Enter (Esc: cancel):"
 msgstr "パスワードを入力して Enter (Esc: キャンセル):"
@@ -3314,50 +3308,29 @@ msgstr "パスワードを入力して Enter (Esc: キャンセル):"
 msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
 msgstr "retroachievements.org のユーザー名を入力して Enter (Esc: キャンセル):"
 
-msgid "Your own free key, from steamgriddb.com:"
-msgstr "あなた自身の無料キー、steamgriddb.com から:"
 
-msgid "1. Sign in at steamgriddb.com, on a phone or a computer."
-msgstr "1. スマートフォンかパソコンで steamgriddb.com にサインインします。"
 
-msgid "2. Open your profile > Preferences > API, and generate a key."
-msgstr "2. プロフィール > Preferences > API を開き、キーを作成します。"
 
-msgid "3. Enter it in the box on the other screen (32 letters and digits), then OK."
-msgstr "3. もう一方の画面のボックスに入力し (英数字 32 文字)、OK を押します。"
 
-msgid "RetroDS keeps it encrypted on this device and sends it only to SteamGridDB, over https."
-msgstr "RetroDS はキーをこの本体に暗号化して保存し、SteamGridDB にだけ https で送ります。"
 
-msgid "3. Type it on the other screen, or paste it (Ctrl+V), then Enter."
-msgstr "3. もう一方の画面で入力するか貼り付け (Ctrl+V)、Enter を押します。"
 
-msgid "RetroDS keeps it on this computer, readable only by you, and sends it only to SteamGridDB, over https."
-msgstr "RetroDS はキーをこのパソコンにあなただけが読める形で保存し、SteamGridDB にだけ https で送ります。"
 
-msgid "Sign in with your retroachievements.org account:"
-msgstr "retroachievements.org のアカウントでサインインします:"
 
-msgid "1. Your username and your password, in the box on the other screen, then Sign in."
-msgstr "1. もう一方の画面のボックスにユーザー名とパスワードを入力し、サインインを押します。"
 
-msgid "1. Your username, then Enter; your password, then Enter, on the other screen."
-msgstr "1. もう一方の画面で、ユーザー名を入力して Enter、パスワードを入力して Enter。"
 
-msgid "2. No account yet? Make one for free at retroachievements.org."
-msgstr "2. アカウントがない場合は retroachievements.org で無料で作れます。"
 
-msgid "Achievements are earned in casual mode."
-msgstr "実績はカジュアルモードで獲得します。"
 
-msgid "RetroDS keeps a sign-in token, encrypted on this device, never your password. Both go only to RetroAchievements, over https."
-msgstr "RetroDS が保存するのはこの本体に暗号化したサインイントークンだけで、パスワードは保存しません。どちらも RetroAchievements にだけ https で送られます。"
 
-msgid "RetroDS keeps a sign-in token, readable only by you, never your password. Both go only to RetroAchievements, over https."
-msgstr "RetroDS が保存するのはあなただけが読めるサインイントークンだけで、パスワードは保存しません。どちらも RetroAchievements にだけ https で送られます。"
 
-msgid "3. Type it on the other screen, then Enter."
-msgstr "3. もう一方の画面で入力し、Enter を押します。"
 
 msgid "Type your key, then Enter (Esc: cancel):"
 msgstr "キーを入力して Enter (Esc: キャンセル):"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device. Leave it empty to forget it."
+msgstr "あなた自身のキー、steamgriddb.com: プロフィール > Preferences > API から。RetroDS はこの本体に暗号化して保存します。空にすると消去します。"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it encrypted on this device."
+msgstr "あなた自身のキー、steamgriddb.com: プロフィール > Preferences > API から。RetroDS はこの本体に暗号化して保存します。"
+
+msgid "Your own key, from steamgriddb.com: your profile > Preferences > API. RetroDS keeps it on this computer, readable only by you."
+msgstr "あなた自身のキー、steamgriddb.com: プロフィール > Preferences > API から。RetroDS はこのパソコンにあなただけが読める形で保存します。"

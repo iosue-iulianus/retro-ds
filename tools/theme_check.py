@@ -90,9 +90,7 @@ MARKS = {
     "settings-controls": "Left stick as D-pad",
     "settings-speed": "Show FPS",
     "settings-integrations": "Sign in",
-    "settings-entry-ra": "2. No account yet? Make one for free at retroachievements.org.",
     "settings-integrations-sgdb": "SteamGridDB key",
-    "settings-entry-key": "2. Open your profile > Preferences > API, and generate a key.",
     "settings-integrations-cocoon": "Export player files",
     "settings-integrations-esde": "RetroDS in ES-DE",
     "settings-system": "Updates",
@@ -192,9 +190,7 @@ RUNS = [
             ("settings-controls", "Settings > Controls"),
             ("settings-speed", "Settings > Speed and Sound"),
             ("settings-integrations", "Settings > Integrations, RetroAchievements chosen (signed out: Sign in, #90)"),
-            ("settings-entry-ra", "RetroAchievements' sign-in being typed: the instructions on the other screen (#90)"),
             ("settings-integrations-sgdb", "Settings > Integrations, SteamGridDB chosen (its switch and key, #90)"),
-            ("settings-entry-key", "SteamGridDB's key being typed: the instructions on the other screen (#90)"),
             ("settings-integrations-cocoon", "Settings > Integrations, Cocoon FE chosen (#53)"),
             ("settings-integrations-esde", "Settings > Integrations, ES-DE chosen (not installed here: its row greyed)"),
             ("settings-system", "Settings > System"),
@@ -209,9 +205,7 @@ RUNS = [
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-screens"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-controls"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-speed"] + press("B") +
-                  press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("A") + press("A") + ["+10 SHOT:settings-entry-ra", "+4 TEXT:"] +
-                  press("LEFT") + press("DOWN") + ["+10 SHOT:settings-integrations-sgdb"] +
-                  press("A") + press("DOWN") + press("A") + ["+10 SHOT:settings-entry-key", "+4 TEXT:"] + press("LEFT") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:settings-integrations"] + press("DOWN") + ["+10 SHOT:settings-integrations-sgdb"] +
                   press("DOWN") + ["+10 SHOT:settings-integrations-cocoon"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
                   press("LEFT") + press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
                   press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
