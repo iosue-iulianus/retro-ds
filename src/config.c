@@ -25,6 +25,7 @@ void config_defaults(Config* c) {
 	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
 	strcpy(c->raBannerPos, "top_right");
 	strcpy(c->raPage, "list");
+	strcpy(c->raSound, "off");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
 	c->shaderLast = SH_SCANLINES; /* (the one shader left) */
@@ -276,6 +277,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("ra_banner_style", raBannerStyle)
 	STR("ra_banner_position", raBannerPos)
 	STR("ra_page", raPage)
+	STR("ra_notice_sound", raSound)
 	if (!strcmp(key, "theme")) {
 		c->lightTheme = !strcmp(val, "light") || parse_bool(val);
 		return true;
@@ -513,6 +515,7 @@ static const SettingChoice chRaBanner[] = { { "card", "Card", 0 }, { "pill", "Pi
 static const SettingChoice chRaBannerPos[] = { { "top_left", "Top left", 0 },       { "top_center", "Top center", 0 },       { "top_right", "Top right", 0 },
                                                { "bottom_left", "Bottom left", 0 }, { "bottom_center", "Bottom center", 0 }, { "bottom_right", "Bottom right", 0 } };
 static const SettingChoice chRaPage[] = { { "list", "List", 0 }, { "grid", "Grid", 0 } };
+static const SettingChoice chRaSound[] = { { "off", "Off", 0 }, { "green", "Green", 0 }, { "blue", "Blue", 0 } };
 static const SettingChoice chOnOff[] = { { "0", "Off", 0 }, { "1", "On", 1 } };
 static const SettingChoice chPauseMenu[] = { { "compact", "Compact", 0 }, { "gallery", "Gallery", 0 } };
 static const SettingChoice chSgdbLayout[] = { { "fill", "Fill", 0 }, { "banner", "Banner", 0 } };
@@ -600,6 +603,8 @@ static const Setting settingsTable[] = {
 	  "Where RetroAchievements' notices show on the second screen." },
 	{ "ra_page", "Achievements page", SF_STR, OFFB(raPage), ARR(chRaPage), 0, 0, 0, NULL,
 	  "The pause menu's Achievements. List: rows, the selected one large on the second screen. Grid: the badges." },
+	{ "ra_notice_sound", "Notice sound", SF_STR, OFFB(raSound), ARR(chRaSound), 0, 0, 0, NULL,
+	  "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds." },
 	{ "left_stick_dpad", "Left stick as D-pad", SF_BOOL, OFFB(leftStickDpad), ARR(chOnOff), 0, 0, 0, NULL, "Off: the left stick does nothing in games." },
 	{ "button_right", "Right button", SF_STR, OFFB(faceBtn[0]), ARR(chFace), 0, 0, 0, NULL, "What the right face button gives the game." },
 	{ "button_bottom", "Bottom button", SF_STR, OFFB(faceBtn[1]), ARR(chFace), 0, 0, 0, NULL, "What the bottom face button gives the game." },

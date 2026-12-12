@@ -1,6 +1,7 @@
 /* RetroAchievements (see ra.h). */
 #ifdef RETRODS_RA
 
+#include "sound.h"
 #include "ra.h"
 #include "secret.h"
 #include "http.h"
@@ -563,6 +564,7 @@ typedef struct {
 	uint32_t setId; /* its id, 0 the game's own set */
 	char title[160], desc[300];
 	int points;
+	float rarity; /* (an unlock: the share of players who have it, %; 0 not known) */
 	char badge[1200];
 	SDL_Texture* tex[2];
 	int texW, texH;
@@ -949,6 +951,10 @@ static void popup_clock(void) {
 	if (!nPopups) return;
 	Popup* p = &popups[0];
 	Uint32 now = ui_clock_ms();
+	/* an unlock's sound as it comes on screen (Notice sound; the rare one
+	 * under 10% of players, as consoles have it) */
+	if (!p->lastMs && p->kind == POP_UNLOCK && cfg)
+		sound_play(sound_for(cfg->raSound, p->rarity > 0 && p->rarity < 10.f));
 	if (p->lastMs) p->shownMs += SDL_min(now - p->lastMs, 100u);
 	p->lastMs = now;
 	if (offHold) p->shownMs = SDL_min(SDL_max(p->shownMs, POP_IN_MS), popup_life(p) - POP_IN_MS);
@@ -1250,6 +1256,7 @@ static void unlock_popup(const rc_client_achievement_t* a) {
 	char set[96];
 	uint32_t sid = ach_subset(a->id, set, sizeof(set));
 	popup_add(POP_UNLOCK, set, sid, a->title, a->description, (int) a->points, a->badge_url);
+	if (nPopups) popups[nPopups - 1].rarity = a->rarity;
 }
 
 static void begin_load(void) {

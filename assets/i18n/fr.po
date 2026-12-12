@@ -3506,3 +3506,9 @@ msgstr "Succès d'exemple"
 
 msgid "Your notices look like this, here."
 msgstr "Tes notifications ressemblent à ça, ici."
+
+msgid "Notice sound"
+msgstr "Son des notifications"
+
+msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
+msgstr "Un son à chaque succès, un plus grand s'il est rare (moins d'1 joueur sur 10 l'a). Vert et Bleu sont deux jeux de sons."

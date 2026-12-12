@@ -3502,3 +3502,9 @@ msgstr "샘플 도전 과제"
 
 msgid "Your notices look like this, here."
 msgstr "알림은 이런 모습으로 여기에 나옵니다."
+
+msgid "Notice sound"
+msgstr "알림 소리"
+
+msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
+msgstr "도전 과제를 달성할 때마다 소리가 나고, 희귀하면(달성한 플레이어가 10명 중 1명 미만) 더 큰 소리가 납니다. 그린과 블루는 두 가지 소리 세트입니다."

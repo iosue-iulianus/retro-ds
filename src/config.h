@@ -131,6 +131,7 @@ typedef struct Config {
 	char raBannerStyle[8];  /* ra_banner_style (#84): card | pill | corner: how RetroAchievements' notices look */
 	char raBannerPos[16];   /* ra_banner_position (#84): top_left | top_center | top_right | bottom_left | bottom_center | bottom_right */
 	char raPage[8];         /* ra_page (#84): list | grid: the achievements page in the pause menu */
+	char raSound[8];        /* ra_notice_sound: off | green | blue: an unlock's sound, its common one or its rare one (under 10% of players) */
 	/* Super Mario World's second screen (SMW-20): only that game shows these rows */
 	char smwBackdrop[8];  /* game, sea, pattern, black */
 	char smwPanels[8];    /* black, cream */

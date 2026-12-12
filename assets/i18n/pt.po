@@ -3506,3 +3506,9 @@ msgstr "Conquista de exemplo"
 
 msgid "Your notices look like this, here."
 msgstr "Seus avisos ficam assim, aqui."
+
+msgid "Notice sound"
+msgstr "Som do aviso"
+
+msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
+msgstr "Um som a cada conquista, um maior quando é rara (menos de 1 em cada 10 jogadores tem). Verde e Azul são dois conjuntos de sons."

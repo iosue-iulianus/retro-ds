@@ -3502,3 +3502,9 @@ msgstr "サンプルの実績"
 
 msgid "Your notices look like this, here."
 msgstr "通知はこの見た目で、ここに出ます。"
+
+msgid "Notice sound"
+msgstr "通知の音"
+
+msgid "A sound with each unlock, a bigger one when it's rare (fewer than 1 in 10 players have it). Green and Blue are two sets of sounds."
+msgstr "実績の解除ごとに音が鳴り、レア(持っているプレイヤーが10人に1人未満)ならより大きな音になります。グリーンとブルーは2種類の音のセットです。"

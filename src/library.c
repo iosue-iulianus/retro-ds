@@ -18,6 +18,7 @@
 #include "folderpick.h"
 #include "mapper.h"
 #include "ra.h"
+#include "sound.h"
 #include "update.h"
 #include "clocks.h"
 #include "game.h"
@@ -1886,6 +1887,7 @@ static void ra_notice_preview(const Config* cfg, int scr) {
 static const LookPreviewRow lookPreviews[] = {
 	{ "ra_banner_style", ra_notice_preview },
 	{ "ra_banner_position", ra_notice_preview },
+	{ "ra_notice_sound", ra_notice_preview },
 	{ NULL, NULL },
 };
 static bool lookOpen;       /* Look and Feel was drawn this frame (draw_pane_page) */
@@ -1931,6 +1933,7 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look);
 static void draw_preview(Config* cfg, int scr, int sel) {
 	bool look = lookOpen;
 	lookOpen = false; /* (set again by the next frame's Look and Feel) */
+	sound_preview_idle(); /* (a Notice sound played: its device closed once done) */
 	if (!look) lookRow = NULL;
 	lookSample = look && look_has_preview();
 	draw_preview_screen(cfg, scr, sel, look);
@@ -3075,7 +3078,7 @@ static const PaneGroup appearanceGroups[] = {
 	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, PICS_PAUSE },
 	{ N_("Library Art"), { "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
-	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_page" }, NULL, 0, PICS_RA },
+	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_notice_sound", "ra_page" }, NULL, 0, PICS_RA },
 };
 #define NGROUPS(a) ((int) (sizeof(a) / sizeof((a)[0])))
 
@@ -3987,6 +3990,7 @@ static void setting_changed(Config* cfg, const Setting* st) {
 	if (!strcmp(st->key, "performance")) clocks_set(cfg->perfMax);
 	if (!strcmp(st->key, "language")) i18n_set(cfg->language), ui_language_changed();
 	if (!strcmp(st->key, "theme")) ui_theme(cfg->lightTheme);
+	if (!strcmp(st->key, "ra_notice_sound")) sound_preview(sound_for(cfg->raSound, false), sound_for(cfg->raSound, true)); /* (its common, then its rare) */
 	if (!strcmp(st->key, "accent")) ui_accent(cfg->accent), ui_theme(cfg->lightTheme);
 	if (!strcmp(st->key, "show_all") || !strcmp(st->key, "name_tags")) setRescan = true;
 	fprintf(stderr, "setting: %s = %s (all games)\n", lines[0][0], lines[0][1]);
