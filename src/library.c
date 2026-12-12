@@ -1500,41 +1500,10 @@ static void game_note(GameEntry* g, char* line, size_t size) {
 	}
 }
 
-/* The button hints, from x along a line at cy (prompts d tall, their words
- * cap high): A Play, B Quit, and Y Art while SteamGridDB is on. Returns
- * where they end (draw false: only measures). */
-static int draw_hints(const Config* cfg, int scr, int x, int cy, bool draw) {
-	float px = ui_px(scr);
-	SDL_Color text = C_TEXT; /* (on the dark glass pill) */
-	int d = px * 10, gy = cy - d / 2, cap = px * 5, wordW = px * 18;
-	static const char* const words[3] = { N_("Play"), N_("Quit"), N_("Art") };
-	int n = sgdb_active(cfg) ? 3 : 2;
-	for (int i = 0; i < n; ++i) {
-		if (i == 2) {
-			/* Y: the art picker (a disc and its letter, as the A and B prompts) */
-			SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
-			if (draw) {
-				ui_fill_round(scr, (SDL_Rect) { x, gy, d, d }, disc, d / 2);
-				ui_font_text(scr, TF_BOLD, x + d / 2, cy, d * 11 / 20, "Y", ui_accent_color(AC_SEL_MID), 0);
-			}
-			x += d + px * 2;
-		} else {
-			int bw = brandH[i ? BRAND_BTN_B : BRAND_BTN_A] ? brandW[i ? BRAND_BTN_B : BRAND_BTN_A] * d / brandH[i ? BRAND_BTN_B : BRAND_BTN_A] : d;
-			if (draw) draw_brand(scr, i ? BRAND_BTN_B : BRAND_BTN_A, x, gy, d);
-			x += bw + px * 2;
-		}
-		/* (a word wider than its slot, as in German, makes the slot wider) */
-		int ww = SDL_max(wordW, ui_label_width(scr, cap, words[i]));
-		if (draw) ui_label(scr, x + ww / 2, cy, cap, words[i], text);
-		x += ww + (i < n - 1 ? (int) (px * 8) : 0);
-	}
-	return x;
-}
-
 /* ---- the glass pills along the bottom of the art screen: dark tinted
  * glass with a soft light along its top, a thin bright rim and a soft
  * shadow; made as a picture once per size */
-#define GLASS_CACHE 6
+#define GLASS_CACHE 12 /* (the hint pill's widths, one a Settings page, #107; the dock's; a note's) */
 static struct {
 	SDL_Texture* tex[2];
 	SDL_Texture* shadow[2];
@@ -1617,18 +1586,194 @@ static int glass_bar_top(int scr) {
 	return screens[scr].rect.h - (int) (px * 4) - (int) (px * 15);
 }
 
-/* The hints (at the right) and a note (a romhack's, "Single screen only",
- * at the left) as glass pills along the art screen's bottom, over the art. */
-static bool lookSample; /* a Look and Feel row's sample is drawn over the top screen: no glass pills under it */
-static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
-	if (lookSample) return; /* (a sample notice where they'd be, Look and Feel, #105) */
+/* The pill while its width changes (#107): cut from the picture of a wider
+ * one (fullW), its left end and then the rest, so no picture is made for
+ * each width on the way (a pill's middle is the same all along). */
+static void draw_glass_cut(int scr, SDL_Rect a, int fullW) {
+	if (fullW <= a.w || a.w < a.h * 2) {
+		draw_glass(scr, a);
+		return;
+	}
+	int g = glass_pill(fullW, a.h);
+	if (g < 0) return;
+	float px = ui_px(scr);
+	int pad = glass[g].pad, drop = (int) (px * 1.5f), cut = a.x + a.h; /* (past the round end, and its shadow's) */
+	SDL_Rect o = screens[scr].rect;
+	for (int part = 0; part < 2; ++part) {
+		SDL_Rect full = { part ? a.x + a.w - fullW : a.x, a.y, fullW, a.h };
+		SDL_Rect clip = part ? (SDL_Rect) { o.x + cut, o.y, a.x + a.w + pad * 2 - cut, o.h } : (SDL_Rect) { o.x + a.x - pad * 2, o.y, cut - (a.x - pad * 2), o.h };
+		ui_clip(scr, &clip); /* (ui_clip's are the window's) */
+		SDL_Rect sr = { full.x - pad, full.y - pad + drop, full.w + pad * 2, full.h + pad * 2 };
+		ui_image_alpha(scr, glass[g].shadow, glass[g].sw, glass[g].sh, "stretch", &sr, 150);
+		ui_image(scr, glass[g].tex, full.w, full.h, "stretch", &full);
+	}
+	ui_clip(scr, NULL);
+	ui_dark_layer(scr, a);
+}
+
+/* ---- The hint pill (#107, the owner, Dec 12, 2026): the controls of what's
+ * open on the list's screen, at the art screen's bottom right: the game
+ * list's (A Play, B Quit, and Y Art while SteamGridDB is on), or a Settings
+ * page's own (A Change, B Back, X Preview on an Unlock sound row; L1 R1
+ * Tabs where there's a bar of tabs: Help, the art picker). Whoever draws the list's screen says which with hint(), before the
+ * art screen is drawn; nothing said: the game list's. A change is animated,
+ * eased as the art's (#98): the old ones go in its first half and the new
+ * come in its second, each sliding a little, and the pill's width eases to
+ * the new one's. */
+enum { HK_A, HK_B, HK_X, HK_Y, HK_LR /* (the L1 and R1 keys, side by side) */ };
+#define HINT_MAX 5
+#define HINT_MS 220
+typedef struct {
+	int key;
+	const char* word;
+} Hint;
+typedef struct {
+	Hint h[HINT_MAX];
+	int n;
+} HintSet;
+static HintSet hintsAsked;
+static struct {
+	HintSet now, old;
+	Uint32 at;   /* when now took old's place (0: at rest) */
+	int fromW;   /* the pill's width then */
+	float fromA; /* and how far in the old ones were */
+	int scr;
+	SDL_Rect rect[HINT_MAX]; /* where now's are, each with its word (a tap's) */
+} hintPill = { .scr = -1 };
+
+static void hints_begin(void) {
+	hintsAsked.n = 0;
+}
+static void hint(int key, const char* word) {
+	if (hintsAsked.n < HINT_MAX) hintsAsked.h[hintsAsked.n++] = (Hint) { key, word };
+}
+static bool hints_same(const HintSet* a, const HintSet* b) {
+	if (a->n != b->n) return false;
+	for (int i = 0; i < a->n; ++i)
+		if (a->h[i].key != b->h[i].key || strcmp(a->h[i].word, b->h[i].word)) return false;
+	return true;
+}
+
+/* A set's hints from x along a line at cy (the prompts d tall, their words
+ * cap high), moved dy and at opacity a. Returns where they end (draw false:
+ * only measures); rects: where each is, its word too. */
+static int hints_draw(int scr, const HintSet* set, int x, int cy, int dy, float a, bool draw, SDL_Rect* rects) {
+	float px = ui_px(scr);
+	Uint8 al = alpha_of(a);
+	draw = draw && al > 0;
+	SDL_Color text = C_TEXT; /* (on the dark glass pill) */
+	text.a = al;
+	int d = px * 10, gy = cy - d / 2 + dy, cap = px * 5, wordW = px * 18;
+	for (int i = 0; i < set->n; ++i) {
+		int key = set->h[i].key, x0 = x;
+		if (key == HK_A || key == HK_B) {
+			int id = key == HK_B ? BRAND_BTN_B : BRAND_BTN_A, bw = brandH[id] ? brandW[id] * d / brandH[id] : d;
+			SDL_Rect g = { x, gy, bw, d };
+			if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
+			x += bw + px * 2;
+		} else if (key == HK_LR) {
+			/* the pause menu's L1 and R1 keys (25:16), a little under the discs' height */
+			int gh = d * 4 / 5, gw = gh * 25 / 16;
+			for (int k = 0; k < 2; ++k) {
+				int id = k ? BRAND_BTN_R1 : BRAND_BTN_L1;
+				SDL_Rect g = { x, cy - gh / 2 + dy, gw, gh };
+				if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
+				x += gw + (k ? px * 2 : px);
+			}
+		} else {
+			/* X, Y: a disc and its letter, as the A and B prompts */
+			SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 }, ink = ui_accent_color(AC_SEL_MID);
+			disc.a = ink.a = al;
+			if (draw) {
+				ui_fill_round(scr, (SDL_Rect) { x, gy, d, d }, disc, d / 2);
+				ui_font_text(scr, TF_BOLD, x + d / 2, cy + dy, d * 11 / 20, key == HK_X ? "X" : "Y", ink, 0);
+			}
+			x += d + px * 2;
+		}
+		/* (a word wider than its slot, as in German, makes the slot wider) */
+		int ww = SDL_max(wordW, ui_label_width(scr, cap, set->h[i].word));
+		if (draw) ui_label(scr, x + ww / 2, cy + dy, cap, set->h[i].word, text);
+		x += ww;
+		if (rects) rects[i] = (SDL_Rect) { x0, cy - d / 2, x - x0, d };
+		if (i < set->n - 1) x += (int) (px * 8);
+	}
+	return x;
+}
+
+/* The pill, with what was asked for (or the game list's): its place, as
+ * wide as it is now. */
+static SDL_Rect draw_hint_pill(const Config* cfg, int scr) {
+	HintSet want = hintsAsked;
+	hintsAsked.n = 0;
+	if (!want.n) {
+		want.h[want.n++] = (Hint) { HK_A, N_("Play") };
+		want.h[want.n++] = (Hint) { HK_B, N_("Quit") };
+		if (sgdb_active(cfg)) want.h[want.n++] = (Hint) { HK_Y, N_("Art") }; /* (the art picker) */
+	}
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	int m = px * 6, ph = px * 15, py = glass_bar_top(scr), cy = py + ph / 2, in = px * 5;
-	int hw = draw_hints(cfg, scr, 0, cy, false);
-	SDL_Rect hints = { r.w - m - hw - in * 2, py, hw + in * 2, ph };
-	draw_glass(scr, hints);
-	draw_hints(cfg, scr, hints.x + in, cy, true);
+	Uint32 now = ui_clock_ms();
+	if (!hintPill.now.n || hintPill.scr != scr) {
+		hintPill.now = want, hintPill.at = 0, hintPill.scr = scr; /* (the first: just there) */
+	} else if (!hints_same(&want, &hintPill.now)) {
+		/* a change: from the pill as it is, a change under way too */
+		float k = hintPill.at ? fade_k(hintPill.at, HINT_MS, now) : 1;
+		int wasW = hints_draw(scr, &hintPill.now, 0, cy, 0, 1, false, NULL) + in * 2;
+		hintPill.fromW = hintPill.at ? (int) (hintPill.fromW + (wasW - hintPill.fromW) * wipe_ease(k)) : wasW;
+		hintPill.fromA = hintPill.at ? wipe_ease(k * 2 - 1) : 1;
+		hintPill.old = hintPill.now, hintPill.now = want;
+		hintPill.at = now ? now : 1;
+		/* (for the tests: what the pill says now) */
+		static const char* const keyName[] = { "A", "B", "X", "Y", "L1 R1" };
+		char line[200] = "";
+		for (int i = 0; i < want.n; ++i) snprintf(line + strlen(line), sizeof(line) - strlen(line), "%s%s %s", i ? ", " : "", keyName[want.h[i].key], want.h[i].word);
+		fprintf(stderr, "hints: %s\n", line);
+	}
+	float k = hintPill.at ? fade_k(hintPill.at, HINT_MS, now) : 1;
+	if (k >= 1) hintPill.at = 0;
+	int nowW = hints_draw(scr, &hintPill.now, 0, cy, 0, 1, false, NULL) + in * 2;
+	int w = hintPill.at ? (int) (hintPill.fromW + (nowW - hintPill.fromW) * wipe_ease(k)) : nowW;
+	SDL_Rect pill = { r.w - m - w, py, w, ph };
+	if (!hintPill.at) {
+		draw_glass(scr, pill);
+		hints_draw(scr, &hintPill.now, pill.x + in, cy, 0, 1, true, hintPill.rect);
+		return pill;
+	}
+	draw_glass_cut(scr, pill, SDL_max(nowW, hintPill.fromW));
+	/* (each set where its own pill has it, from the right; nothing past the pill's ends) */
+	SDL_Rect clip = { r.x + pill.x + (int) (px * 2), r.y + pill.y, pill.w - (int) (px * 4), pill.h };
+	ui_clip(scr, &clip);
+	int slide = px * 3, oldW = hints_draw(scr, &hintPill.old, 0, cy, 0, 1, false, NULL) + in * 2;
+	float out = wipe_ease(k * 2), into = wipe_ease(k * 2 - 1);
+	hints_draw(scr, &hintPill.old, r.w - m - oldW + in, cy, (int) (-slide * out), hintPill.fromA * (1 - out), true, NULL);
+	hints_draw(scr, &hintPill.now, r.w - m - nowW + in, cy, (int) (slide * (1 - into)), into, true, hintPill.rect);
+	ui_clip(scr, NULL);
+	return pill;
+}
+
+/* a tap on one of the pill's hints: its key (HK_*), or -1 */
+static int hint_tapped(const Pointer* pt) {
+	if (pt->kind != 1 || nScreens < 2 || pt->screen != hintPill.scr) return -1;
+	SDL_Point q = { pt->x, pt->y };
+	for (int i = 0; i < hintPill.now.n; ++i) {
+		SDL_Rect a = hintPill.rect[i];
+		int grow = a.h / 4; /* (a finger's: the pill's height) */
+		a.y -= grow, a.h += grow * 2;
+		if (SDL_PointInRect(&q, &a)) return hintPill.now.h[i].key;
+	}
+	return -1;
+}
+
+/* The hint pill (at the right) and a note (a romhack's, "Single screen
+ * only", at the left) as glass pills along the art screen's bottom, over the
+ * art. */
+static bool lookSample; /* a Look and Feel row's sample is drawn over the top screen: no note pill under it */
+static void draw_glass_bar(const Config* cfg, int scr, const char* note) {
+	float px = ui_px(scr);
+	int m = px * 6, ph = px * 15, py = glass_bar_top(scr), cy = py + ph / 2, in = px * 5;
+	SDL_Rect hints = draw_hint_pill(cfg, scr);
+	if (lookSample) return; /* (a sample notice where the note would be, Look and Feel, #105) */
 	if (note && note[0]) {
 		int room = hints.x - (int) (px * 6) - m - in * 2;
 		char fitted[400];
@@ -1882,16 +2027,20 @@ typedef struct {
 } LookPreviewRow;
 /* an Unlock sound row's sound (key: its setting; another: nothing), heard
  * as it's stepped and with X, the sample notice coming in with it */
+static bool unlock_sound_row(const char* key) {
+	return !strcmp(key, "ra_unlock_sound_rare") || !strcmp(key, "ra_unlock_sound_common");
+}
 static void unlock_sound_play(const Config* cfg, const char* key) {
 	bool rare = !strcmp(key, "ra_unlock_sound_rare");
-	if (!rare && strcmp(key, "ra_unlock_sound_common")) return;
+	if (!unlock_sound_row(key)) return;
 	sound_preview(sound_for(rare ? cfg->raSoundRare : cfg->raSoundCommon, rare), -1);
 	ra_sample_replay();
 }
 
-/* (RetroAchievements' notices: a sample one, where and as they'd show, #84) */
+/* (RetroAchievements' notices: a sample one, where and as they'd show, #84;
+ * one along the bottom above the hint pill, which a game's screen hasn't) */
 static void ra_notice_preview(const Config* cfg, int scr) {
-	ra_draw_sample(scr, cfg);
+	ra_draw_sample(scr, cfg, screens[scr].rect.h - glass_bar_top(scr) + (int) (ui_px(scr) * 3));
 }
 static const LookPreviewRow lookPreviews[] = {
 	{ "ra_banner_style", ra_notice_preview },
@@ -2755,6 +2904,47 @@ static SDL_Rect set_panel(int scr);
 static SDL_Rect set_row(int scr, int n, int i);
 static SDL_Rect set_row_gap(int scr, int n, int i, int gapAt);
 static SDL_Rect set_row_gaps(int scr, int n, int i, int gaps);
+
+/* ---- #107's mockups, for the owner to pick from: where Back goes on
+ * Settings' pages (RETRODS_MOCK_BACK: right, left or top; none: as it was).
+ * What isn't picked goes, with this, before the pull request. */
+enum { BACK_TODAY, BACK_RIGHT, BACK_LEFT, BACK_TOP };
+static int back_at(void) {
+	static int at = -1;
+	if (at < 0) {
+		const char* e = SDL_getenv("RETRODS_MOCK_BACK");
+		at = !e ? BACK_TODAY : !strcmp(e, "right") ? BACK_RIGHT : !strcmp(e, "left") ? BACK_LEFT : !strcmp(e, "top") ? BACK_TOP : BACK_TODAY;
+	}
+	return at;
+}
+/* Back at the left of a page's heading strip (BACK_TOP) */
+#define BACK_W 40
+#define BACK_H 14
+static SDL_Rect back_top(int scr) {
+	int px = (int) ui_px(scr);
+	SDL_Rect p = set_panel(scr);
+	return (SDL_Rect) { p.x + px * 6, p.y + px * 11 - px * BACK_H / 2, px * 32, px * BACK_H };
+}
+
+/* The L1 and R1 keys at either end of a row of tabs (#107), as the pause
+ * menu's tab bar has them: the art is 25:16, 9/10 of the tabs' height wide.
+ * shoulder_w: the room one takes beside the tabs, its gap too. */
+static int shoulder_w(int scr, int tabH) {
+	return tabH * 9 / 10 + (int) ui_px(scr) * 3;
+}
+static void draw_shoulder(int scr, int which, int cx, int cy, int tabH) {
+	load_brand();
+	int id = which ? BRAND_BTN_R1 : BRAND_BTN_L1, gw = tabH * 9 / 10, gh = gw * 16 / 25;
+	if (!brandH[id]) return;
+	SDL_Rect a = { cx - gw / 2, cy - gh / 2, gw, gh };
+	ui_image(scr, brandTex[id], brandW[id], brandH[id], "stretch", &a);
+}
+/* (left of the first tab, right of the last) */
+static void draw_shoulders(int scr, SDL_Rect first, SDL_Rect last) {
+	int gw = first.h * 9 / 10, gap = (int) ui_px(scr) * 3;
+	draw_shoulder(scr, 0, first.x - gap - gw + gw / 2, first.y + first.h / 2, first.h);
+	draw_shoulder(scr, 1, last.x + last.w + gap + gw / 2, last.y + last.h / 2, last.h);
+}
 /* the Updates row's text: this version, and what the row does */
 static const char* update_blurb(void) {
 	static char blurb[160];
@@ -2904,8 +3094,11 @@ static int helpTab; /* 0 General, 1 Supported Games */
 static SDL_Rect help_tab(int scr, int i) {
 	float px = ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	int gap = px * 3, w = (p.w - (int) (px * 12) - gap) / 2;
-	return (SDL_Rect) { p.x + (int) (px * 6) + i * (w + gap), p.y + (int) (px * 6), w, (int) (px * 16) };
+	/* (between the L1 and R1 keys, #107; with Back at the top, after it) */
+	int h = px * 16, x0 = p.x + (int) (px * 6) + shoulder_w(scr, h), x1 = p.x + p.w - (int) (px * 6) - shoulder_w(scr, h);
+	if (back_at() == BACK_TOP) x0 += (int) px * 32 + (int) px * 3;
+	int gap = px * 3, w = (x1 - x0 - gap) / 2;
+	return (SDL_Rect) { x0 + i * (w + gap), p.y + (int) (px * 6), w, h };
 }
 
 /* the buttons along the bottom: [0] the list's switch (Supported Games' tab), [1] Back */
@@ -2914,6 +3107,8 @@ static SDL_Rect help_button(int scr, int i) {
 	SDL_Rect p = set_panel(scr);
 	int gap = px * 3, h = px * 16, y = p.y + p.h - (int) (px * 6) - h, x = p.x + (int) (px * 6), w = p.w - (int) (px * 12);
 	int w0 = (w - gap) * 62 / 100;
+	if (back_at() == BACK_TOP) return i == 0 ? (SDL_Rect) { x, y, w, h } : (SDL_Rect) { x, p.y + (int) (px * 6), (int) px * 32, h };
+	if (back_at() == BACK_LEFT) return i == 0 ? (SDL_Rect) { x + w - w0, y, w0, h } : (SDL_Rect) { x, y, w - w0 - gap, h };
 	return i == 0 ? (SDL_Rect) { x, y, w0, h } : (SDL_Rect) { x + w0 + gap, y, w - w0 - gap, h };
 }
 
@@ -2929,16 +3124,21 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 	ui_dim(scr, 150);
 	ui_panel(scr, p, px * 4);
 	static const char* const tabName[2] = { N_("General"), N_("Supported Games") };
+	/* (both names at one size, the longer one's when it must be set smaller: the Thor's narrower screen) */
+	int tabCap = px * 5;
+	for (int t = 0; t < 2; ++t) tabCap = SDL_min(tabCap, fit_cap(TF_BOLD, px * 5, help_tab(scr, t).w - (int) (px * 6), tr(tabName[t])));
 	for (int t = 0; t < 2; ++t) {
 		SDL_Rect r = help_tab(scr, t);
 		ui_key(scr, r, px * 3, t == helpTab ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, px * 5, tabName[t], t == helpTab ? ui_ink_on(ui_key_mid(KEY_SEL)) : C_TEXT);
+		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, tabCap, tabName[t], t == helpTab ? ui_ink_on(ui_key_mid(KEY_SEL)) : C_TEXT);
 	}
+	draw_shoulders(scr, help_tab(scr, 0), help_tab(scr, 1));
 	int x = p.x + px * 10, w = p.w - px * 20, y = help_tab(scr, 0).y + help_tab(scr, 0).h + px * 8;
 	size_t n = helpTab ? sizeof(supportedGames) / sizeof(*supportedGames) : sizeof(helpTopics) / sizeof(*helpTopics);
 	/* (set smaller, a little at a time, until it fits above the buttons: the
 	 * card doesn't scroll, and the text grows, translated too) */
 	int room = help_button(scr, 0).y - (int) (px * 4) - y;
+	if (back_at() == BACK_TOP && !helpTab) room = p.y + p.h - (int) (px * 26) - y; /* (General: its note along the bottom) */
 	float s = px;
 	for (;;) {
 		int h = 0;
@@ -3005,6 +3205,14 @@ static void draw_settings_frame(int scr, const SettingsGeom* g, int sel, const c
 static void set_notes(int scr, SDL_Rect panel, SDL_Rect back, const char* t1, SDL_Color c1, int f1, const char* t2, SDL_Color c2, int f2) {
 	int px = (int) ui_px(scr), cap = px * 4;
 	int x = panel.x + px * 8, w = back.x - px * 4 - x;
+	if (back.y < panel.y + panel.h / 2) {
+		/* (Back in the heading: the whole strip along the bottom) */
+		w = panel.w - px * 16;
+		back = (SDL_Rect) { panel.x, panel.y + panel.h - px * 5 - px * BACK_H, 0, px * BACK_H };
+	} else if (back.x < panel.x + panel.w / 3) {
+		/* (Back at the left: to its right) */
+		x = back.x + back.w + px * 4, w = panel.x + panel.w - px * 8 - x;
+	}
 	int gap = t1 && t2 ? px * 3 : 0;
 	/* (the block is centred on Back's height and may use the room down to the panel's edge: a longer text,
 	 * as in German, is set smaller until it fits, then wrapped) */
@@ -3496,6 +3704,12 @@ static SDL_Rect set_tile(int scr, int i) {
 	int top = p.y + px * 22, gap = px * 4, rows = 4;
 	int w = (p.w - px * 12 - gap) / 2, h = (p.y + p.h - px * 6 - top - gap * (rows - 1)) / rows;
 	if (i == SET_BACK && SET_TILES % 2) return (SDL_Rect) { p.x + px * 6, top + (i / 2) * (h + gap), w * 2 + gap, h }; /* (alone in its row: across it) */
+	if (back_at() == BACK_TOP) {
+		/* (Back in the heading; System alone in the last row, across it) */
+		if (i == SET_BACK) return back_top(scr);
+		if (i == SP_SYSTEM) return (SDL_Rect) { p.x + px * 6, top + (i / 2) * (h + gap), w * 2 + gap, h };
+	}
+	if (back_at() == BACK_LEFT && i >= SP_SYSTEM) i = i == SET_BACK ? SP_SYSTEM : SET_BACK; /* (Back at the left of the last row) */
 	return (SDL_Rect) { p.x + px * 6 + (i % 2) * (w + gap), top + (i / 2) * (h + gap), w, h };
 }
 
@@ -3510,6 +3724,8 @@ static SDL_Rect set_row_gaps(int scr, int n, int i, int gaps) {
 	int backW = px * 40, backH = px * 14, strip = px * 28;
 	int avail = p.y + p.h - px * 5 - strip - top - extra * nGaps;
 	int h = SDL_min(px * 18, avail / SDL_max(1, n) - gap);
+	if (i == n && back_at() == BACK_TOP) return back_top(scr);
+	if (i == n && back_at() == BACK_LEFT) return (SDL_Rect) { p.x + px * 6, p.y + p.h - px * 5 - backH, backW, backH };
 	if (i == n) return (SDL_Rect) { p.x + p.w - px * 6 - backW, p.y + p.h - px * 5 - backH, backW, backH };
 	int before = __builtin_popcount(gaps & ((2 << i) - 1) & ((1 << n) - 1));
 	return (SDL_Rect) { p.x + px * 6, top + i * (h + gap) + before * extra, p.w - px * 12, h };
@@ -3525,6 +3741,7 @@ static SDL_Rect set_row(int scr, int n, int i) {
 static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
 	int px = (int) ui_px(scr), cap = px * 10;
 	int w = ui_label_width(scr, cap, title), maxW = p.w - px * 12;
+	if (back_at() == BACK_TOP) maxW = p.w - 2 * (px * 6 + back_top(scr).w + px * 4) - (icon >= 0 ? cap * 5 / 2 : 0); /* (centred, clear of Back) */
 	if (w > maxW) cap = cap * maxW / w;
 	int tx = p.x + p.w / 2;
 	if (icon >= 0) {
@@ -3589,7 +3806,9 @@ static SDL_Rect pane_item(int scr, int i) {
 }
 static SDL_Rect pane_back(int scr) {
 	int px = (int) ui_px(scr);
-	SDL_Rect l = pane_list(scr);
+	SDL_Rect p = set_panel(scr), l = pane_list(scr);
+	if (back_at() == BACK_TOP) return back_top(scr);
+	if (back_at() == BACK_RIGHT) return (SDL_Rect) { p.x + p.w - px * 6 - px * BACK_W, p.y + p.h - px * 5 - px * BACK_H, px * BACK_W, px * BACK_H };
 	return (SDL_Rect) { l.x, l.y + l.h - px * 14, l.w - PANE_GAP * px, px * 14 };
 }
 static SDL_Rect pane_card(int scr) {
@@ -3664,7 +3883,24 @@ static SDL_Rect pane_pic(int scr, int nv) {
 	int top = last.y + last.h + px * 26, bottom = c.y + c.h - px * 4;
 	int w = c.w - px * 8, h = w * 3 / 4;
 	if (h > bottom - top) h = SDL_max(px * 20, bottom - top), w = h * 4 / 3;
-	return (SDL_Rect) { c.x + (c.w - w) / 2, top + (bottom - top - h) / 2, w, h };
+	SDL_Rect r = { c.x + (c.w - w) / 2, top + (bottom - top - h) / 2, w, h };
+	if (back_at() == BACK_RIGHT) {
+		/* (Back at the pane's bottom right: the picture beside it, in the middle of the room to its left) */
+		SDL_Rect b = pane_back(scr);
+		int room = b.x - px * 4 - c.x;
+		if (r.x + r.w > b.x - px * 4 && r.y + r.h > b.y - px * 3) {
+			/* (beside Back, or above it: whichever leaves it larger) */
+			int besideW = SDL_min(r.w, room), aboveH = SDL_min(h, b.y - px * 3 - top);
+			if (besideW >= aboveH * 4 / 3) {
+				if (r.w > room) r.w = room, r.h = room * 3 / 4, r.y = top + (bottom - top - r.h) / 2;
+				r.x = c.x + (room - r.w) / 2;
+			} else {
+				r.h = SDL_max(px * 20, aboveH), r.w = r.h * 4 / 3;
+				r.x = c.x + (c.w - r.w) / 2, r.y = top + (b.y - px * 3 - top - r.h) / 2;
+			}
+		}
+	}
+	return r;
 }
 static bool ra_grid(const Config* cfg) {
 	return !strcmp(cfg->raPage, "grid");
@@ -3687,6 +3923,12 @@ static void draw_pane_pic(const Config* cfg, int scr, int nv, int pics) {
 
 /* a row's note: what it does (NULL: none) */
 static const char* row_note(const Setting* st, const char* id) {
+	if (st && unlock_sound_row(st->key) && nScreens < 2) {
+		/* (one screen: no hint pill to say it) */
+		static char line[300];
+		snprintf(line, sizeof(line), "%s %s", tr(st->note), tr("X plays it."));
+		return line;
+	}
 	if (st) return st->note;
 	if (!strcmp(id, "@map")) return N_("Sets which of this device's buttons does what.");
 	if (!strcmp(id, "@hotkeys")) return N_("Sets the shortcuts: the hotkey button held with another.");
@@ -3737,7 +3979,7 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	/* the chosen one (Back chosen: the last one shown) */
 	const PaneGroup* g = &gs[SDL_min(paneSel, ng - 1)];
 	SDL_Rect c = pane_card(scr);
-	ui_group_vline(scr, c.x - px * 2, c.y, c.h); /* (no card: a line between the panes) */
+	ui_group_vline(scr, c.x - px * 2, c.y, pane_list(scr).h); /* (no card: a line between the panes) */
 	int tx = c.x + px * 4, tw = c.w - px * 6;
 	const Setting* rows[PANE_KEYS];
 	const char* ids[PANE_KEYS];
@@ -3768,9 +4010,11 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	}
 	/* under the rows: how to use it, or the chosen row's note; then what the last action did */
 	SDL_Rect last = n ? pane_row(scr, nv - 1) : (SDL_Rect) { c.x, c.y, 0, 0 };
-	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, tw, px * 4, integMsg) + px * 4 : 0;
+	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, back_at() == BACK_RIGHT ? pane_back(scr).x - px * 4 - tx : tw, px * 4, integMsg) + px * 4 : 0;
 	SDL_Rect area = { tx, last.y + last.h + px * 7, tw, 0 };
 	area.h = c.y + c.h - px * 5 - msgH - area.y;
+	int msgW = tw;
+	if (back_at() == BACK_RIGHT) area.h -= px * (BACK_H + 3), msgW = pane_back(scr).x - px * 4 - tx; /* (clear of Back) */
 	if (g->pics) {
 		draw_pane_pic(cfg, scr, nv, g->pics);
 		area.h = pane_pic(scr, nv).y - px * 6 - area.y;
@@ -3790,7 +4034,7 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 		if (t1) y = ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t1, C_DIM) + px * 3;
 		if (t2) ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t2, C_GOLD);
 	}
-	if (integMsg[0]) ui_font_wrap(scr, TF_BODY, tx, c.y + c.h - px * 4 - msgH + px * 3, tw, px * 4, integMsg, integOk ? C_GOLD : C_DIM);
+	if (integMsg[0]) ui_font_wrap(scr, TF_BODY, tx, c.y + c.h - px * 4 - msgH + px * 3, msgW, px * 4, integMsg, integOk ? C_GOLD : C_DIM);
 }
 
 static void setting_changed(Config* cfg, const Setting* st);
@@ -3802,6 +4046,27 @@ static void pane_use(Config* cfg, const Setting* st, const char* id, int dir) {
 	} else if (!set_row_off(cfg, id) && config_setting_step(cfg, st, dir)) {
 		setting_changed(cfg, st);
 	}
+}
+
+/* The hint pill's for the Settings page that's open (#107) */
+static void settings_hints(void) {
+	hints_begin();
+	int ng;
+	const PaneGroup* gs = page_groups(setPage, &ng);
+	const Setting* rows[20];
+	const char* ids[20];
+	const Setting* st = NULL; /* (the chosen row's setting, if it's one) */
+	if (gs && paneFocus == 1 && paneSel < ng) {
+		int n = pane_rows(&gs[paneSel], rows, ids);
+		if (paneRow < n) st = rows[paneRow];
+	} else if (!gs && setPage >= 0 && setPage < SP_SYSTEM) {
+		int n = page_settings(setPage, rows, ids);
+		if (setSel < n) st = rows[setSel];
+	}
+	hint(HK_A, st ? N_("Change") : N_("Choose"));
+	hint(HK_B, N_("Back"));
+	if (st && unlock_sound_row(st->key)) hint(HK_X, N_("Preview")); /* (its sound, and the sample notice coming in) */
+	/* (no L1 R1 on a two-pane page: its groups aren't a bar of tabs; the owner, Dec 12, 2026) */
 }
 
 /* one frame of input for a two-pane page; false when Settings should close */
@@ -3863,6 +4128,11 @@ static bool pane_input(Config* cfg, int ls) {
 	if (paneSel < ng) pane_scroll(ls, n);
 	Pointer pt;
 	while (ui_next_pointer(&pt)) {
+		/* (the hint pill's X Preview, on the other screen: as X) */
+		if (hint_tapped(&pt) == HK_X && paneFocus == 1 && paneRow < n && rows[paneRow]) {
+			fprintf(stderr, "hints: X Preview tapped\n");
+			unlock_sound_play(cfg, rows[paneRow]->key);
+		}
 		if (pt.screen != ls) continue;
 		int nv = pane_nvis(ls, n);
 		if (pt.kind == 3 && n > nv) {
@@ -5089,6 +5359,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			if (settingsOpen && updatesOpen) draw_settings(cfg, ls, settingsSel);
 			if (updatesOpen) draw_updates(ls, updatesSel);
+			if (updatesOpen) hints_begin(), hint(HK_A, N_("Choose")), hint(HK_B, N_("Back"));
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
 			SDL_Delay(15);
@@ -5113,6 +5384,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			draw_settings(cfg, ls, settingsSel);
 			if (foldersOpen) draw_folders(cfg, ls, foldersSel);
+			hints_begin(), hint(HK_A, N_("Choose")), hint(HK_B, N_("Back"));
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
 			SDL_Delay(15);
@@ -5168,6 +5440,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
 			if (supportedOpen) draw_help(cfg, ls, supportedSel);
+			if (supportedOpen) {
+				hints_begin();
+				if (helpTab) hint(HK_A, N_("Choose")); /* (the list's switch, or Back; General has only Back) */
+				hint(HK_B, N_("Back")), hint(HK_LR, N_("Tabs"));
+			}
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
 			SDL_Delay(15);
@@ -5182,6 +5459,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
 			sgdb_picker_draw(ls);
+			if (sgdb_picker_is_open()) hints_begin(), hint(HK_A, sgdb_picker_on_setting() ? N_("Change") : N_("Choose")), hint(HK_B, N_("Back")), hint(HK_LR, N_("Tabs"));
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
 			SDL_Delay(15);
@@ -5208,6 +5486,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else if (settingsOpen && setPage < SP_SYSTEM && setPages[setPage].groups) draw_pane_page(cfg, ls, setPage);
 			else if (settingsOpen && setPage < SP_SYSTEM) draw_set_page(cfg, ls, setPage, setSel);
 			else if (settingsOpen) draw_settings(cfg, ls, settingsSel); /* System, just opened: its panel from the first frame */
+			if (settingsOpen) settings_hints();
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
 			SDL_Delay(15);
@@ -5263,6 +5542,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
 			if (settingsOpen) draw_settings(cfg, ls, settingsSel);
+			if (settingsOpen) settings_hints();
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			app_bug_frame(cfg); /* (a bug report's picture: the screens as just drawn) */
 			list_present();

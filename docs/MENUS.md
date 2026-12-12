@@ -203,6 +203,33 @@ group, a row (the value's left part steps back), a finger dragged down the
 rows scrolls them. A row too narrow for its label and value (the Thor's
 bottom screen) sets both smaller alike.
 
+**The hint pill** (#107, the owner, Dec 12, 2026): with two screens, the
+pill at the bottom right of the other screen shows the controls of what's
+open on the list's screen (`hint()`, `draw_hint_pill` in `library.c`):
+
+| Open | The pill |
+|---|---|
+| the game list | A Play, B Quit, and Y Art with SteamGridDB on |
+| Settings' first page, System, Updates, Folders | A Choose, B Back |
+| a page of rows, a two-pane page | A Change on a setting (A Choose on a group, an action or Back), B Back |
+| Look and Feel's Unlock sound rows | A Change, B Back, X Preview |
+| Help | B Back, L1 R1 Tabs (A Choose first on Supported Games) |
+| the art picker | A Choose (A Change on Layout), B Back, L1 R1 Tabs |
+
+**X Preview** plays the row's sound with the sample notice coming in: X, or
+a tap on it in the pill. A change of the pill is animated, about 0.2 s
+(`HINT_MS`), eased as the art's changes are: the old hints fade and slide
+out in its first half, the new ones in during its second, and the pill's
+width eases to the new one's. A sample notice along the bottom sits above
+the pill. With one screen there is no pill, and the Unlock sound rows'
+notes end "X plays it."
+
+**L1 / R1 beside the tabs** (#107, the owner, Dec 11, 2026): Help's tabs
+and the art picker's have the L1 and R1 keys at either end, as the pause
+menu's tab bar does; L1 / R1 switch tabs, and a tap on a tab still does.
+The two-pane pages show none, by their groups or in the pill (the owner,
+Dec 12, 2026: their groups aren't a bar of tabs).
+
 **Integrations' accounts and keys** (#90): RetroAchievements' Sign in
 asks for the username and password (Android: a sign-in box with the
 password as dots; elsewhere typed here, the password as dots, Enter to go

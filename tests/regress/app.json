@@ -195,7 +195,12 @@
     "+26 SHOT:screens"
    ],
    "golden_mask": [
-    [0, 0, 160, 90]
+    [
+     0,
+     0,
+     160,
+     90
+    ]
    ],
    "expect": "The pause menu's Screens page with Gap between screens on Automatic, at the Duo's sizes: its value reads \"Automatic (Duo: 25 mm)\", the device's own gap that Automatic stands for (a Thor's reads \"Automatic (Thor: 20 mm)\"). The pause bar's time of day, top left, is left out of the comparison.",
    "checks": [
@@ -304,6 +309,201 @@
      "type": "log",
      "what": "the load still timed",
      "match": "start: .* loaded \\d+ ms after it was chosen"
+    }
+   ]
+  },
+  {
+   "id": "app-hints-follow-settings",
+   "rules": [],
+   "state": "list",
+   "expect": "#107: the hint pill at the top screen's bottom right follows what's open on the list's screen. The game list: A Play, B Quit. START: Settings' first page, A Choose, B Back; four ticks into the change the old hints are going and the pill is between its two widths (mid), then at rest (home). A on In-Game: its first row a setting, A Change, B Back. B, RIGHT, A: Look and Feel, its groups chosen, A Choose, B Back and no L1 R1 (a two-pane page shows none). B, B: the game list's again. SELECT: Help's General, B Back, L1 R1 Tabs, the L1 and R1 keys at either end of its two tabs; R1: Supported Games, A Choose first.",
+   "script": [
+    "60 SHOT:list",
+    "+2 START",
+    "+4 SHOT:mid",
+    "+1 -",
+    "+25 SHOT:home",
+    "+2 A",
+    "+4 -",
+    "+25 SHOT:rows",
+    "+2 B",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+25 SHOT:panes",
+    "+2 B",
+    "+4 -",
+    "+6 B",
+    "+4 -",
+    "+25 SHOT:list-again",
+    "+2 SELECT",
+    "+4 -",
+    "+25 SHOT:help",
+    "+2 R",
+    "+4 -",
+    "+25 SHOT:help-games"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the pill's hints, in order",
+     "match": "hints: A Choose, B Back\\n(.*\\n)*hints: A Change, B Back\\n(.*\\n)*hints: A Choose, B Back\\n(.*\\n)*hints: A Play, B Quit\\n(.*\\n)*hints: B Back, L1 R1 Tabs\\n(.*\\n)*hints: A Choose, B Back, L1 R1 Tabs"
+    },
+    {
+     "type": "no_log",
+     "what": "no L1 R1 on a Settings page",
+     "match": "hints: A Ch\\w+, B Back, L1 R1 Tabs\\n(.*\\n)*hints: A Play"
+    },
+    {
+     "type": "differs",
+     "what": "mid-change the pill is neither the game list's",
+     "a": {
+      "shot": "list",
+      "screen": "top",
+      "rect": [
+       1100,
+       960,
+       1920,
+       1080
+      ]
+     },
+     "b": {
+      "shot": "mid",
+      "screen": "top",
+      "rect": [
+       1100,
+       960,
+       1920,
+       1080
+      ]
+     },
+     "frac": 0.002
+    },
+    {
+     "type": "differs",
+     "what": "nor Settings' yet",
+     "a": {
+      "shot": "mid",
+      "screen": "top",
+      "rect": [
+       1100,
+       960,
+       1920,
+       1080
+      ]
+     },
+     "b": {
+      "shot": "home",
+      "screen": "top",
+      "rect": [
+       1100,
+       960,
+       1920,
+       1080
+      ]
+     },
+     "frac": 0.002
+    },
+    {
+     "type": "same",
+     "what": "back on the game list, the pill as it was",
+     "a": {
+      "shot": "list",
+      "screen": "top",
+      "rect": [
+       1100,
+       960,
+       1920,
+       1080
+      ]
+     },
+     "b": {
+      "shot": "list-again",
+      "screen": "top",
+      "rect": [
+       1100,
+       960,
+       1920,
+       1080
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "app-hints-x-preview",
+   "rules": [],
+   "state": "list",
+   "expect": "#107: on Look and Feel's Achievements, Unlock sound (common), the pill reads A Change, B Back, X Preview, and the row's note no longer says X plays it. A tap on X Preview in the pill (the top screen) plays the row's sound, the sample notice coming in again (tapped, four ticks on: partly in), as X does.",
+   "script": [
+    "60 START",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+6 L",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+140 SHOT:row",
+    "+2 TAP:top:0.89,0.94",
+    "+4 SHOT:tapped",
+    "+140 SHOT:rest"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the pill's hints on the row",
+     "match": "hints: A Change, B Back, X Preview"
+    },
+    {
+     "type": "log",
+     "what": "the tap plays the sound",
+     "match": "hints: X Preview tapped\\n(.*\\n)*?sound: preview"
+    },
+    {
+     "type": "differs",
+     "what": "the sample notice comes in again",
+     "a": {
+      "shot": "row",
+      "screen": "top",
+      "rect": [
+       1100,
+       0,
+       1920,
+       300
+      ]
+     },
+     "b": {
+      "shot": "tapped",
+      "screen": "top",
+      "rect": [
+       1100,
+       0,
+       1920,
+       300
+      ]
+     },
+     "frac": 0.002
+    },
+    {
+     "type": "same",
+     "what": "and comes to rest as it was",
+     "a": {
+      "shot": "row",
+      "screen": "top"
+     },
+     "b": {
+      "shot": "rest",
+      "screen": "top"
+     }
     }
    ]
   }

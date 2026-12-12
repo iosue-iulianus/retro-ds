@@ -9,6 +9,7 @@
  * chooses, B or Back closes. */
 #include "sgdb.h"
 
+#include "brand.h"
 #include "i18n.h"
 #include "ui.h"
 #ifdef __ANDROID__
@@ -60,6 +61,10 @@ static struct {
 	unsigned seen;    /* sgdb_generation() last read */
 } P;
 
+/* the L1 and R1 keys at either end of the tabs (#107), as the pause menu's tab bar has them */
+static SDL_Texture* shoulderTex[2][2];
+static int shoulderW, shoulderH;
+
 static void free_thumbs(void) {
 	for (int k = 0; k < SGDB_KINDS; ++k)
 		for (int i = 0; i < 50; ++i) {
@@ -70,6 +75,10 @@ static void free_thumbs(void) {
 
 bool sgdb_picker_is_open(void) {
 	return P.open;
+}
+
+bool sgdb_picker_on_setting(void) {
+	return P.open && P.tab == TAB_LAYOUT;
 }
 
 static void refresh(void) {
@@ -120,6 +129,8 @@ static void close_picker(void) {
 	if (P.typing) ui_text_entry(false, NULL);
 	sgdb_list_close();
 	free_thumbs();
+	ui_free_image(shoulderTex[0]);
+	ui_free_image(shoulderTex[1]);
 	P.open = false;
 }
 
@@ -127,6 +138,7 @@ static void close_picker(void) {
 
 typedef struct {
 	SDL_Rect panel, head, tabs[TABS], content, credit, back;
+	SDL_Rect shoulder[2]; /* the L1 and R1 keys, left of the first tab and right of the last */
 	int px, cols, tileW, tileH, gap, rowH;
 } Geom;
 
@@ -138,8 +150,12 @@ static Geom geom(int scr) {
 	g.panel = (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
 	int in = px * 5, x = g.panel.x + in, w = g.panel.w - in * 2;
 	g.head = (SDL_Rect) { x, g.panel.y + in, w, px * 12 };
-	int ty = g.head.y + g.head.h + px * 3, th = px * 16, tg = px * 3, tw = (w - tg * (TABS - 1)) / TABS;
-	for (int i = 0; i < TABS; ++i) g.tabs[i] = (SDL_Rect) { x + i * (tw + tg), ty, tw, th };
+	/* the tabs between the L1 and R1 keys (25:16, 9/10 of the tabs' height wide) */
+	int ty = g.head.y + g.head.h + px * 3, th = px * 16, tg = px * 3, sw = th * 9 / 10, sh = sw * 16 / 25;
+	int tx = x + sw + tg, tw = (w - (sw + tg) * 2 - tg * (TABS - 1)) / TABS;
+	for (int i = 0; i < TABS; ++i) g.tabs[i] = (SDL_Rect) { tx + i * (tw + tg), ty, tw, th };
+	g.shoulder[0] = (SDL_Rect) { x, ty + (th - sh) / 2, sw, sh };
+	g.shoulder[1] = (SDL_Rect) { g.tabs[TABS - 1].x + tw + tg, ty + (th - sh) / 2, sw, sh };
 	g.back = (SDL_Rect) { x, g.panel.y + g.panel.h - in - px * 16, w, px * 16 };
 	g.credit = (SDL_Rect) { x, g.back.y - px * 12, w, px * 10 };
 	int cy = ty + th + px * 4;
@@ -404,9 +420,19 @@ void sgdb_picker_draw(int scr) {
 	ui_font_text(scr, TF_BOLD, g.head.x, g.head.y + g.head.h / 2, px * 6, line, text, -1);
 
 	static const char* const tabName[TABS] = { N_("Heroes"), N_("Logos"), N_("Layout"), N_("Search") };
+	/* (the names at one size, the longest one's when it must be set smaller) */
+	int tabCap = px * 5;
+	for (int t = 0; t < TABS; ++t) {
+		int tw = ui_font_width(TF_BOLD, px * 5, tr(tabName[t])), room = g.tabs[t].w - px * 4;
+		if (tw > room && tw > 0) tabCap = SDL_min(tabCap, SDL_max(px * 5 * room / tw, px * 5 * 45 / 100));
+	}
 	for (int t = 0; t < TABS; ++t) {
 		ui_key(scr, g.tabs[t], px * 3, t == P.tab ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, g.tabs[t].x + g.tabs[t].w / 2, g.tabs[t].y + g.tabs[t].h / 2, px * 5, tabName[t], t == P.tab ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
+		ui_label(scr, g.tabs[t].x + g.tabs[t].w / 2, g.tabs[t].y + g.tabs[t].h / 2, tabCap, tabName[t], t == P.tab ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
+	}
+	for (int k = 0; k < 2; ++k) {
+		if (!shoulderTex[k][0] && !shoulderTex[k][1]) ui_load_brand(k ? BRAND_BTN_R1 : BRAND_BTN_L1, shoulderTex[k], &shoulderW, &shoulderH);
+		if (shoulderTex[k][0] || shoulderTex[k][1]) ui_image(scr, shoulderTex[k], shoulderW, shoulderH, "stretch", &g.shoulder[k]);
 	}
 
 	/* the tab's items */

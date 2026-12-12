@@ -3515,8 +3515,23 @@ msgstr "解除の音(通常)"
 msgid "Unlock sound (rare)"
 msgstr "解除の音(レア)"
 
-msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
-msgstr "実績を解除したときの音です。グリーンとブルーは2種類の音のセットです。Xで再生します。"
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds."
+msgstr "実績を解除したときの音です。グリーンとブルーは2種類の音のセットです。"
 
-msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
-msgstr "レアな実績のときの音です(持っているプレイヤーが10人に1人未満)。Xで再生します。"
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it."
+msgstr "レアな実績のときの音です(持っているプレイヤーが10人に1人未満)。"
+
+msgid "X plays it."
+msgstr "Xで再生します。"
+
+msgid "Choose"
+msgstr "決定"
+
+msgid "Change"
+msgstr "変更"
+
+msgid "Tabs"
+msgstr "タブ"
+
+msgid "Preview"
+msgstr "プレビュー"
