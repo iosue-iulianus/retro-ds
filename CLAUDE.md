@@ -63,9 +63,9 @@ scripts/pr-check.sh                    # once, before the pull request
 python3 tools/i18n.py all              # after a player-facing string changed or moved
 ```
 
-**From a change to the owner,** in this order (the owner, Dec 8, 2026: "far
-too many single changes > test on the Duo > that didn't work > fix > test
-again"). The owner is asked only for what a person must judge.
+**Before anything reaches the owner,** in this order (the owner, Dec 8,
+2026: "far too many single changes > test on the Duo > that didn't work >
+fix > test again"). The owner is asked only for what a person must judge.
 
 1. **Rule first** (`docs/games/<game>.md`, in the player's terms), then the
    code, then a case (`tests/regress/<game>.json`) saying in words what

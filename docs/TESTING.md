@@ -8,15 +8,15 @@ page a game; the tests say which rules they check.
 (GBA DS's testing notes, for its GBA games and its private fixtures, are in
 git history: `git show 25d462c:docs/TESTING.md`.)
 
-## From a change to the owner
+## Before anything reaches the owner
 
 The owner: "far too many single changes > test on the Duo > that didn't
 work > fix > test again". A session builds, tests on the PC, tests on the
 Duo by itself, looks at the results and fixes, before the owner sees a
 build. The owner picks designs up front from mockups and tests feel and
 taste once, with a checklist. What they find comes back as a report that
-replays on the PC and becomes a test. `docs/TESTING.md` has the detail.
-`CLAUDE.md` has these steps in short; this is each in full.
+replays on the PC and becomes a test. `CLAUDE.md` has these steps in
+short; this is each in full, and the rest of the page the tools.
 
 1. **Rule first** (`docs/games/<game>.md`), then the code, then a case
    (`tests/regress/<game>.json`) that says in words what should be seen.
