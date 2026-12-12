@@ -93,7 +93,7 @@ for pull requests and releases.
    `gh run view ID --json status` until `completed`.
 3. **Download it** into the scratchpad: `gh run download ID -R
    iosue-iulianus/retro-ds` gives `retrods-vX-android/*.apk`.
-4. **Check RetroDS isn't in use.** `adb.exe -s 192.168.0.217:PORT shell
+4. **Check RetroDS isn't in use.** `adb.exe -s IP:PORT shell
    'dumpsys activity activities | grep -E "ResumedActivity:"'`: if
    `RetroDsActivity` is resumed the owner is playing; wait (or ask). A
    cached process in the background is fine (it auto-saves on leaving).
@@ -148,10 +148,10 @@ with the logo; top and bottom: one screen; webp: the README's kind);
 
 ## Device details
 
-- adb is Windows' (`/mnt/c/ProgramData/chocolatey/bin/adb.exe`, WSL
-  with mirrored networking). The Duo is at 192.168.0.217; the port
-  changes whenever wireless debugging restarts (`adb.exe mdns services`
-  or `adb.exe devices`).
+- adb is Windows' (`adb.exe`, run from WSL with mirrored networking;
+  the scripts take another from `ADB`). The Duo's address and port are
+  what `adb.exe devices` lists (`adb.exe mdns services` when it isn't
+  connected yet); the port changes whenever wireless debugging restarts.
 - Paths on the device: `/storage/emulated/0/RetroDS/` (log
   `retrods.log`, `states/`, `launch.log`, `bios/`), ROMs in
   `/storage/emulated/0/ROMs/snes/` and `/storage/emulated/0/ROMs/psx/`.
