@@ -38,12 +38,14 @@
  * screens as drawn (in a game the play loop takes it; scripts/duo-run.sh's
  * pictures of the list and Settings on the Duo) */
 static void list_frames(bool shown);
+static void list_mark(int part);
 static void list_present(void) {
 	const char* sp = ui_script_shot_png();
 	if (sp) fprintf(stderr, "script: shot %s %s (the game list)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
 	list_frames(false);
 	ui_present();
 	list_frames(true);
+	list_mark(3);
 }
 #include <sys/stat.h>
 #include <time.h>
@@ -1021,6 +1023,22 @@ static void cache_poll(void) {
  * takes (the pictures decoded, as textures on each screen's renderer) and
  * the app's. */
 static unsigned listMoves; /* the selection's moves (draw_preview_screen) */
+/* where a frame's time goes (the game list by itself): input and the rest
+ * of the loop, the list drawn, the top screen drawn, presenting both, the
+ * wait before the next */
+enum { LP_INPUT, LP_LIST, LP_TOP, LP_PRESENT, LP_WAIT, LP_N };
+static double partSum[LP_N], partMax[LP_N];
+static unsigned partN;
+static Uint64 partAt;
+static void list_mark(int part) {
+	Uint64 now = SDL_GetPerformanceCounter();
+	if (partAt) {
+		double ms = (double) (now - partAt) * 1000.0 / SDL_GetPerformanceFrequency();
+		partSum[part] += ms, partMax[part] = SDL_max(partMax[part], ms);
+		if (part == LP_INPUT) ++partN;
+	}
+	partAt = now;
+}
 static long long art_bytes(const ArtPic* p) {
 	return art_ready(p) ? (long long) p->w * p->h * 4 * nViews : 0;
 }
@@ -1059,7 +1077,14 @@ static void list_frames(bool shown) {
 		}
 		fprintf(stderr, "list: %u frames in 5 s, %u moves: between them %.1f ms, worst %.1f ms, %u late (over %.1f ms); most work %.1f ms; art %d pictures kept, %.1f MB; rss %.0f MB\n", n,
 		        listMoves - movesAt, mean, worst, late, mean * 1.5, worstWork, pics, art / 1048576.0, rss * (double) sysconf(_SC_PAGESIZE) / 1048576.0);
+		static const char* const names[LP_N] = { "input", "list", "top", "present", "wait" };
+		char parts[300] = "";
+		size_t k = 0;
+		for (int i = 0; i < LP_N && partN; ++i)
+			k += (size_t) snprintf(parts + k, sizeof(parts) - k, "%s%s %.1f/%.1f", i ? ", " : "", names[i], partSum[i] / partN, partMax[i]);
+		if (partN) fprintf(stderr, "list: a frame's parts, mean/worst ms: %s\n", parts);
 	}
+	memset(partSum, 0, sizeof(partSum)), memset(partMax, 0, sizeof(partMax)), partN = 0;
 	movesAt = listMoves, windowAt = now, n = 0, sum = worst = worstWork = 0;
 }
 
@@ -5303,15 +5328,19 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (logo_busy(games[chosen].code) || logo_busy(NULL)) waiting = chosen, chosen = -1;
 		}
 
+		list_mark(LP_INPUT);
 		ui_clear();
 		draw_list(cfg, ls, sel, scroll);
 		draw_notice(ls);
+		list_mark(LP_LIST);
 		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+		list_mark(LP_TOP);
 		if (wipe_snapshot_due()) wipe_snapshot(); /* (#95: the list as the band leaves it) */
 		wipe_draw_over_list();                    /* (#95: a game just closed: the band going back) */
 		list_present();
 		if (wipe_active()) wipe_pace();
 		else SDL_Delay(15);
+		list_mark(LP_WAIT);
 	}
 	if (quit && !osQuit && !uiQuit && chosen < 0) {
 		/* closing RetroDS: the band wipes it away, right to left (#95) */
