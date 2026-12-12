@@ -67,8 +67,9 @@ A game gets a module when all four hold:
    again, not a reason to give up on it.
 3. **Nobody already gives it a good second screen.** Check first for a
    dual-screen port or mod on Android handhelds. If one exists and players
-   are happy with it, leave the game to it (Silent Hill: TheYellowBee's
-   native Android port). A single-screen PC port doesn't count: Super Metroid
+   are happy with it, leave the game to it; one whose source isn't published
+   doesn't rule a game out by itself (Silent Hill, section 5). A
+   single-screen PC port doesn't count: Super Metroid
    and A Link to the Past have snesrev's `sm` and `zelda3`, and still got a
    module, because neither is the real game and neither has a second screen.
 4. **It runs on a core RetroDS has, or can add cheaply.** Accurate, handing
@@ -142,9 +143,11 @@ either version, isn't wanted (the owner, Dec 8, 2026).
   HD GamePad screen on Android (ZeldaWWHDRecomp); Dolphin's libretro core
   needs GPU rendering too.
 - **Xbox**: a separate project (hakuX), not RetroDS.
-- **Silent Hill**: dropped Nov 29, 2026. TheYellowBee's native Android port,
+- **Silent Hill**: dropped Nov 29, 2026: TheYellowBee's native Android port,
   built from the decompilation, already has the map, status and items on a
-  second screen.
+  second screen. Back on the list since Dec 8, 2026 (#59): that port's
+  source isn't published, and RetroDS would do it in the open, with the
+  original disc.
 - **Chrono Trigger**: already on dual screens, more than once (the DS
   version, and builds of it for dual-screen devices). It stays the design
   reference for FF6's battle pages.
