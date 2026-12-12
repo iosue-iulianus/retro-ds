@@ -39,6 +39,15 @@
  * pictures of the list and Settings on the Duo) */
 static void list_frames(bool shown);
 static void list_mark(int part);
+/* the game list's pace: a frame every 60th of a second, however long the
+ * frame took (it slept a fixed 15 ms, so a frame's work made it longer, #98) */
+static void list_wait(void) {
+	static Uint64 next;
+	Uint64 now = SDL_GetPerformanceCounter(), hz = SDL_GetPerformanceFrequency(), period = hz / 60;
+	if (!next || now > next + period) next = now; /* (a long frame, or the first: from now) */
+	next += period;
+	if (next > now) SDL_Delay((Uint32) ((next - now) * 1000 / hz));
+}
 static void list_present(void) {
 	const char* sp = ui_script_shot_png();
 	if (sp) fprintf(stderr, "script: shot %s %s (the game list)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
@@ -746,10 +755,17 @@ static void free_thumbs(void) {
 	free_round();
 }
 
+/* the shown game's date under its picture ("Continue: ..."), worked out with
+ * its picture: game_paths makes folders and looks for older files, slow on
+ * Android's shared storage, too slow for every frame (#98: 5 ms a frame) */
+static char thumbWhen[120];
+static bool continue_label(const GamePaths* gp, char* out, size_t size);
+
 static void load_thumbs(Config* cfg, int idx) {
 	if (idx == thumbFor) return;
 	thumbFor = idx;
 	free_thumbs();
+	thumbWhen[0] = 0;
 	if (idx < 0 || idx >= nGames) return;
 	GamePaths gp;
 	game_paths(cfg, games[idx].path, &gp);
@@ -763,6 +779,7 @@ static void load_thumbs(Config* cfg, int idx) {
 	if (s) {
 		thumbSurf = SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGBA32, 0);
 		SDL_FreeSurface(s);
+		if (!continue_label(&gp, thumbWhen, sizeof(thumbWhen))) thumbWhen[0] = 0;
 	}
 }
 
@@ -1733,10 +1750,8 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	SDL_Color light = { 228, 228, 238, 255 };
 	int capH = px * 5, pp = px * 3, rad = px * 3;
 	int th = r.h * 36 / 100, tw = th * SNES_W / SNES_H;
-	GamePaths gp;
-	char when[120] = "";
-	game_paths(cfg, g->path, &gp);
-	if (thumbSurf && !continue_label(&gp, when, sizeof(when))) when[0] = 0;
+	char when[120];
+	snprintf(when, sizeof(when), "%s", thumbSurf ? thumbWhen : "");
 	bool save = cfg->sgdbSave;
 	int plateW = tw + pp * 2, plateH = th + pp * 2 + capH + (int) (px * 5);
 	SDL_Rect plate = { r.w - mx / 2 - plateW, stripTop - (int) (px * 4) - plateH, plateW, plateH };
@@ -1973,10 +1988,8 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	if (thumbSurf) {
 		int f = SDL_max(1, (int) (px / 2)); /* a thin frame, so a dark picture has an edge on the black */
 		draw_round_thumb_alpha(scr, a, (int) (px * 3), f, C_DIM, alpha_of(ta));
-		GamePaths gp;
-		game_paths(cfg, g->path, &gp);
-		if (continue_label(&gp, when, sizeof(when))) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, dim, 0);
-		else when[0] = 0;
+		snprintf(when, sizeof(when), "%s", thumbWhen);
+		if (when[0]) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, dim, 0);
 	} else {
 		a = (SDL_Rect) { a.x, top, a.w, bottom - top }; /* (its words in the middle) */
 		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, "No save state yet", ink);
@@ -5339,7 +5352,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		wipe_draw_over_list();                    /* (#95: a game just closed: the band going back) */
 		list_present();
 		if (wipe_active()) wipe_pace();
-		else SDL_Delay(15);
+		else list_wait();
 		list_mark(LP_WAIT);
 	}
 	if (quit && !osQuit && !uiQuit && chosen < 0) {
