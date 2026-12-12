@@ -3515,8 +3515,23 @@ msgstr "解鎖音效（普通）"
 msgid "Unlock sound (rare)"
 msgstr "解鎖音效（稀有）"
 
-msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
-msgstr "解鎖成就時的音效。綠色和藍色是兩套音效。按X播放。"
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds."
+msgstr "解鎖成就時的音效。綠色和藍色是兩套音效。"
 
-msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
-msgstr "稀有成就的音效：不到十分之一的玩家擁有。按X播放。"
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it."
+msgstr "稀有成就的音效：不到十分之一的玩家擁有。"
+
+msgid "X plays it."
+msgstr "按X播放。"
+
+msgid "Choose"
+msgstr "選擇"
+
+msgid "Change"
+msgstr "變更"
+
+msgid "Tabs"
+msgstr "分頁"
+
+msgid "Preview"
+msgstr "預覽"

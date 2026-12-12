@@ -3519,8 +3519,23 @@ msgstr "Son des succès (courant)"
 msgid "Unlock sound (rare)"
 msgstr "Son des succès (rare)"
 
-msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
-msgstr "Le son quand tu débloques un succès. Vert et Bleu sont deux jeux de sons. X le joue."
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds."
+msgstr "Le son quand tu débloques un succès. Vert et Bleu sont deux jeux de sons."
 
-msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
-msgstr "Le son quand il est rare : moins d'1 joueur sur 10 l'a. X le joue."
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it."
+msgstr "Le son quand il est rare : moins d'1 joueur sur 10 l'a."
+
+msgid "X plays it."
+msgstr "X le joue."
+
+msgid "Choose"
+msgstr "Choisir"
+
+msgid "Change"
+msgstr "Modifier"
+
+msgid "Tabs"
+msgstr "Onglets"
+
+msgid "Preview"
+msgstr "Aperçu"

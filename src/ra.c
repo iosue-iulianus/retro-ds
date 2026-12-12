@@ -754,6 +754,7 @@ static void banner_pos(int* col, bool* bottom) {
 
 /* where a w x h notice goes on screen s, sliding in: from above or below,
  * or (sideways, at the left or right) from its side */
+static int sampleRoom; /* a sample's (ra_draw_sample): what it keeps clear along the screen's bottom */
 static SDL_Point banner_at(int s, int w, int h, float f, const Popup* p, Uint32 life, bool sideways) {
 	SDL_Rect r = screens[s].rect;
 	int col;
@@ -761,7 +762,7 @@ static SDL_Point banner_at(int s, int w, int h, float f, const Popup* p, Uint32 
 	banner_pos(&col, &bottom);
 	int m = (int) (18 * f + 0.5f);
 	int x = col == 0 ? m : col == 2 ? r.w - w - m : (r.w - w) / 2;
-	int y = bottom ? r.h - h - m : m;
+	int y = bottom ? r.h - h - SDL_max(m, sampleRoom) : m;
 	float e = ease_in(p, life);
 	if (sideways && col != 1) {
 		int out = col == 0 ? -w - m : r.w + m;
@@ -989,7 +990,7 @@ void ra_sample_replay(void) {
 	if (!sampleFrom) sampleFrom = 1;
 }
 
-void ra_draw_sample(int s, const Config* c) {
+void ra_draw_sample(int s, const Config* c, int bottomRoom) {
 	static Popup sample;
 	sample.kind = POP_UNLOCK;
 	snprintf(sample.title, sizeof(sample.title), "%s", tr("Sample achievement"));
@@ -1002,9 +1003,11 @@ void ra_draw_sample(int s, const Config* c) {
 	cfg = c; /* (the style and position being stepped) */
 	Uint32 life = popup_life(&sample);
 	const char* st = c->raBannerStyle;
+	sampleRoom = bottomRoom;
 	if (!strcmp(st, "pill")) style_pill(s, &sample, life);
 	else if (!strcmp(st, "corner")) style_corner(s, &sample, life);
 	else style_card(s, &sample, life);
+	sampleRoom = 0;
 	cfg = was;
 }
 

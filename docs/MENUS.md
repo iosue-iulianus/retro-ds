@@ -166,7 +166,18 @@ games.
 
 START on the game list, or the dock's pill. The first page is seven tiles
 and Back; each tile opens a page of rows (`setPages`), or two panes
-(Look and Feel and Integrations, below):
+(Look and Feel and Integrations, below).
+
+**Back is at the bottom left of every page** (#107, the owner's pick of
+three places from mockups at the Duo's and the Thor's sizes, Dec 12, 2026;
+it was bottom right on some pages and bottom left on others): at the left
+of the first page's last row, System beside it; under a two-pane page's
+groups; on a page of rows, System, Help and the art picker a key at the
+bottom left, the page's note (Help's switch, the picker's credit) to its
+right. The Folders and Updates panels are a column of buttons, Back the
+last. B goes back from anywhere, and a tap outside the panel.
+
+The pages:
 
 | Category | Rows |
 |---|---|
@@ -195,13 +206,41 @@ chosen one on the right: its rows (settings or actions, drawn as other
 pages' rows; they scroll when they don't fit), then how to use it (its
 steps) or the chosen row's note, then what the last action did. Up and
 down move in the list, right or A goes to its rows, left on an action or
-B comes back (left and right step a setting); L1 / R1 change group from
-either pane, as the pause menu's pages. Greyed-out rows are passed over; a
+B comes back (left and right step a setting). L1 / R1 do nothing here
+(the owner, Dec 12, 2026, #107: the groups aren't a bar of tabs; they
+changed group from #93 until then). Greyed-out rows are passed over; a
 group with every row greyed out says why and isn't entered. The page opens
 on its first group, as the pause menu opens on its first page. Touch: a
 group, a row (the value's left part steps back), a finger dragged down the
 rows scrolls them. A row too narrow for its label and value (the Thor's
 bottom screen) sets both smaller alike.
+
+**The hint pill** (#107, the owner, Dec 12, 2026): with two screens, the
+pill at the bottom right of the other screen shows the controls of what's
+open on the list's screen (`hint()`, `draw_hint_pill` in `library.c`):
+
+| Open | The pill |
+|---|---|
+| the game list | A Play, B Quit, and Y Art with SteamGridDB on |
+| Settings' first page, System, Updates, Folders | A Choose, B Back |
+| a page of rows, a two-pane page | A Change on a setting (A Choose on a group, an action or Back), B Back |
+| Look and Feel's Unlock sound rows | A Change, B Back, X Preview |
+| Help | B Back, L1 R1 Tabs (A Choose first on Supported Games) |
+| the art picker | A Choose (A Change on Layout), B Back, L1 R1 Tabs |
+
+**X Preview** plays the row's sound with the sample notice coming in: X, or
+a tap on it in the pill. A change of the pill is animated, about 0.2 s
+(`HINT_MS`), eased as the art's changes are: the old hints fade and slide
+out in its first half, the new ones in during its second, and the pill's
+width eases to the new one's. A sample notice along the bottom sits above
+the pill. With one screen there is no pill, and the Unlock sound rows'
+notes end "X plays it."
+
+**L1 / R1 beside the tabs** (#107, the owner, Dec 11, 2026): Help's tabs
+and the art picker's have the L1 and R1 keys at either end, as the pause
+menu's tab bar does; L1 / R1 switch tabs, and a tap on a tab still does.
+The two-pane pages show none, by their groups or in the pill (the owner,
+Dec 12, 2026: their groups aren't a bar of tabs).
 
 **Integrations' accounts and keys** (#90): RetroAchievements' Sign in
 asks for the username and password (Android: a sign-in box with the

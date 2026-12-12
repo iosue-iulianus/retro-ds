@@ -4,11 +4,13 @@
  * pulled from the game itself), Layout (this game's own art layout, logo
  * position and size, RetroDS's logo and save-state picture, each as in
  * Settings or its own) and Search (SteamGridDB's games by name, for when
- * RetroDS matched the wrong one or none). L and R or a tap switch tabs,
- * the D-pad moves (and on Layout, left and right change), A or a tap
- * chooses, B or Back closes. */
+ * RetroDS matched the wrong one or none). L1 and R1 (their keys at either
+ * end of the tabs, #107) or a tap switch tabs, the D-pad moves (and on
+ * Layout, left and right change), A or a tap chooses, B or Back (bottom
+ * left) closes. */
 #include "sgdb.h"
 
+#include "brand.h"
 #include "i18n.h"
 #include "ui.h"
 #ifdef __ANDROID__
@@ -60,6 +62,10 @@ static struct {
 	unsigned seen;    /* sgdb_generation() last read */
 } P;
 
+/* the L1 and R1 keys at either end of the tabs (#107), as the pause menu's tab bar has them */
+static SDL_Texture* shoulderTex[2][2];
+static int shoulderW, shoulderH;
+
 static void free_thumbs(void) {
 	for (int k = 0; k < SGDB_KINDS; ++k)
 		for (int i = 0; i < 50; ++i) {
@@ -70,6 +76,10 @@ static void free_thumbs(void) {
 
 bool sgdb_picker_is_open(void) {
 	return P.open;
+}
+
+bool sgdb_picker_on_setting(void) {
+	return P.open && P.tab == TAB_LAYOUT;
 }
 
 static void refresh(void) {
@@ -120,6 +130,8 @@ static void close_picker(void) {
 	if (P.typing) ui_text_entry(false, NULL);
 	sgdb_list_close();
 	free_thumbs();
+	ui_free_image(shoulderTex[0]);
+	ui_free_image(shoulderTex[1]);
 	P.open = false;
 }
 
@@ -127,6 +139,7 @@ static void close_picker(void) {
 
 typedef struct {
 	SDL_Rect panel, head, tabs[TABS], content, credit, back;
+	SDL_Rect shoulder[2]; /* the L1 and R1 keys, left of the first tab and right of the last */
 	int px, cols, tileW, tileH, gap, rowH;
 } Geom;
 
@@ -138,12 +151,17 @@ static Geom geom(int scr) {
 	g.panel = (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
 	int in = px * 5, x = g.panel.x + in, w = g.panel.w - in * 2;
 	g.head = (SDL_Rect) { x, g.panel.y + in, w, px * 12 };
-	int ty = g.head.y + g.head.h + px * 3, th = px * 16, tg = px * 3, tw = (w - tg * (TABS - 1)) / TABS;
-	for (int i = 0; i < TABS; ++i) g.tabs[i] = (SDL_Rect) { x + i * (tw + tg), ty, tw, th };
-	g.back = (SDL_Rect) { x, g.panel.y + g.panel.h - in - px * 16, w, px * 16 };
-	g.credit = (SDL_Rect) { x, g.back.y - px * 12, w, px * 10 };
+	/* the tabs between the L1 and R1 keys (25:16, 9/10 of the tabs' height wide) */
+	int ty = g.head.y + g.head.h + px * 3, th = px * 16, tg = px * 3, sw = th * 9 / 10, sh = sw * 16 / 25;
+	int tx = x + sw + tg, tw = (w - (sw + tg) * 2 - tg * (TABS - 1)) / TABS;
+	for (int i = 0; i < TABS; ++i) g.tabs[i] = (SDL_Rect) { tx + i * (tw + tg), ty, tw, th };
+	g.shoulder[0] = (SDL_Rect) { x, ty + (th - sh) / 2, sw, sh };
+	g.shoulder[1] = (SDL_Rect) { g.tabs[TABS - 1].x + tw + tg, ty + (th - sh) / 2, sw, sh };
+	/* Back at the bottom left, as on every Settings page (#107), the credit to its right */
+	g.back = (SDL_Rect) { x, g.panel.y + g.panel.h - in - px * 14, px * 40, px * 14 };
+	g.credit = (SDL_Rect) { g.back.x + g.back.w + px * 4, g.back.y, w - g.back.w - px * 4, g.back.h };
 	int cy = ty + th + px * 4;
-	g.content = (SDL_Rect) { x, cy, w, g.credit.y - px * 2 - cy };
+	g.content = (SDL_Rect) { x, cy, w, g.back.y - px * 4 - cy };
 	g.gap = px * 3;
 	if (P.tab == TAB_HEROES) {
 		g.cols = 2;
@@ -404,9 +422,24 @@ void sgdb_picker_draw(int scr) {
 	ui_font_text(scr, TF_BOLD, g.head.x, g.head.y + g.head.h / 2, px * 6, line, text, -1);
 
 	static const char* const tabName[TABS] = { N_("Heroes"), N_("Logos"), N_("Layout"), N_("Search") };
+	/* (the names at one size, the longest one's when it must be set smaller) */
+	int tabCap = px * 5;
+	for (int t = 0; t < TABS; ++t) {
+		int tw = ui_font_width(TF_BOLD, px * 5, tr(tabName[t])), room = g.tabs[t].w - px * 4;
+		if (tw > room && tw > 0) tabCap = SDL_min(tabCap, SDL_max(px * 5 * room / tw, px * 5 * 45 / 100));
+	}
 	for (int t = 0; t < TABS; ++t) {
 		ui_key(scr, g.tabs[t], px * 3, t == P.tab ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, g.tabs[t].x + g.tabs[t].w / 2, g.tabs[t].y + g.tabs[t].h / 2, px * 5, tabName[t], t == P.tab ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
+		ui_label(scr, g.tabs[t].x + g.tabs[t].w / 2, g.tabs[t].y + g.tabs[t].h / 2, tabCap, tabName[t], t == P.tab ? ui_ink_on(ui_key_mid(KEY_SEL)) : text);
+	}
+	for (int k = 0; k < 2; ++k) {
+		/* (the pause menu's art; in the light theme the key light grey, where a white one is lost on the white panel) */
+		int id = k ? BRAND_BTN_R1 : BRAND_BTN_L1;
+		if (!shoulderTex[k][0] && !shoulderTex[k][1]) {
+			if (ui_theme_light()) ui_load_brand_inked(id, ui_key_mid(KEY_PLAIN), (SDL_Color) { 16, 32, 96, 255 }, shoulderTex[k], &shoulderW, &shoulderH);
+			else ui_load_brand(id, shoulderTex[k], &shoulderW, &shoulderH);
+		}
+		if (shoulderTex[k][0] || shoulderTex[k][1]) ui_image(scr, shoulderTex[k], shoulderW, shoulderH, "stretch", &g.shoulder[k]);
 	}
 
 	/* the tab's items */
@@ -521,7 +554,7 @@ void sgdb_picker_draw(int scr) {
 	}
 	if (!status) status = N_("Art from SteamGridDB (steamgriddb.com), by its contributors.");
 	fit_line(fitted, sizeof(fitted), TF_BODY, px * 4, tr(status), g.credit.w);
-	ui_font_text(scr, TF_BODY, g.credit.x + g.credit.w / 2, g.credit.y + g.credit.h / 2, px * 4, fitted, C_DIM, 0);
+	ui_font_text(scr, TF_BODY, g.credit.x, g.credit.y + g.credit.h / 2, px * 4, fitted, C_DIM, -1);
 
 	ui_key(scr, g.back, px * 3, KEY_PLAIN);
 	ui_label(scr, g.back.x + g.back.w / 2, g.back.y + g.back.h / 2, px * 5, "Back", text);

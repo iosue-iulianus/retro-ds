@@ -3518,8 +3518,23 @@ msgstr "Sonido de logro (común)"
 msgid "Unlock sound (rare)"
 msgstr "Sonido de logro (raro)"
 
-msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds. X plays it."
-msgstr "El sonido al conseguir un logro. Verde y Azul son dos juegos de sonidos. X lo reproduce."
+msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds."
+msgstr "El sonido al conseguir un logro. Verde y Azul son dos juegos de sonidos."
 
-msgid "The sound when it's a rare one: fewer than 1 in 10 players have it. X plays it."
-msgstr "El sonido cuando es raro: lo tiene menos de 1 de cada 10 jugadores. X lo reproduce."
+msgid "The sound when it's a rare one: fewer than 1 in 10 players have it."
+msgstr "El sonido cuando es raro: lo tiene menos de 1 de cada 10 jugadores."
+
+msgid "X plays it."
+msgstr "X lo reproduce."
+
+msgid "Choose"
+msgstr "Elegir"
+
+msgid "Change"
+msgstr "Cambiar"
+
+msgid "Tabs"
+msgstr "Pestañas"
+
+msgid "Preview"
+msgstr "Vista previa"
