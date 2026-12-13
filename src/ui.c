@@ -2135,6 +2135,14 @@ static void present_time(int view, int every) {
 	 * refresh ahead started the steps again at a new phase every few
 	 * seconds, a frame shown one refresh and the next three) */
 	if (target < now + period / 4) target = now + period * every, ++presentRestarts;
+	/* midway between two of the display's refreshes: a frame is shown at the
+	 * first refresh after its time, and a time near one (the steps' phase was
+	 * anyone's) gave now and then a frame one refresh and the next three */
+	int64_t at = android_refresh_time();
+	if (at > 0) {
+		int64_t off = ((target - at) % period + period) % period;
+		target += period / 2 - off;
+	}
 	android_second_restore(); /* (SDL's surface current) */
 	android_present_at(target);
 }

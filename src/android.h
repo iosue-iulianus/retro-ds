@@ -154,6 +154,10 @@ void android_second_set_interval(int interval);
  * frames a steady two refreshes apart where the driver refuses a swap
  * interval of 2 (the Duo's, issue #21). False if it can't be. */
 bool android_present_at(int64_t ns);
+/* a time the display refreshes (shows a new frame), CLOCK_MONOTONIC ns,
+ * recent; 0 if not known (before Android 13). Refreshes come a whole
+ * period apart from it. */
+int64_t android_refresh_time(void);
 
 #endif
 #endif

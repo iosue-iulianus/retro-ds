@@ -14,6 +14,8 @@
 
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
+#include <android/choreographer.h>
+#include <android/looper.h>
 #include <android/log.h>
 #include <dlfcn.h>
 #include <errno.h>
@@ -1029,6 +1031,40 @@ void android_second_restore(void) {
 	onSurf2 = false;
 	tRestore += SDL_GetPerformanceCounter() - t0;
 	++nRestore;
+}
+
+/* The display's refresh times, from Choreographer's vsync callback (Android
+ * 13 on: looked up at run time, minSdk is 26), polled on the calling thread's
+ * own looper without waiting. */
+typedef struct AChoreographerFrameCallbackData AChoreoData;
+static size_t (*cbPreferred)(const AChoreoData*);
+static int64_t (*cbExpected)(const AChoreoData*, size_t);
+static int64_t refreshAt; /* a refresh's expected present time (CLOCK_MONOTONIC ns), 0: none yet */
+static bool refreshPosted;
+
+static void on_vsync(const AChoreoData* d, void* data) {
+	(void) data;
+	refreshPosted = false;
+	refreshAt = cbExpected(d, cbPreferred(d));
+}
+
+int64_t android_refresh_time(void) {
+	static int state; /* 0: not looked yet, 1: on, -1: not available */
+	static AChoreographer* choreo;
+	static void (*post)(AChoreographer*, void (*)(const AChoreoData*, void*), void*);
+	if (state == 0) {
+		void* lib = dlopen("libandroid.so", RTLD_NOW);
+		post = lib ? dlsym(lib, "AChoreographer_postVsyncCallback") : NULL;
+		cbPreferred = lib ? dlsym(lib, "AChoreographerFrameCallbackData_getPreferredFrameTimelineIndex") : NULL;
+		cbExpected = lib ? dlsym(lib, "AChoreographerFrameCallbackData_getFrameTimelineExpectedPresentationTimeNanos") : NULL;
+		if (post && cbPreferred && cbExpected) ALooper_prepare(0), choreo = AChoreographer_getInstance();
+		state = choreo ? 1 : -1;
+		fprintf(stderr, "display refresh times: %s\n", choreo ? "from Choreographer" : "not available (before Android 13)");
+	}
+	if (state < 0) return 0;
+	if (!refreshPosted) post(choreo, on_vsync, NULL), refreshPosted = true;
+	ALooper_pollOnce(0, NULL, NULL, NULL);
+	return refreshAt;
 }
 
 bool android_present_at(int64_t ns) {
