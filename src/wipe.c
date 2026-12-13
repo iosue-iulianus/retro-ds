@@ -433,20 +433,6 @@ void wipe_start(Config* c, const char* rom, bool list) {
 	                     !strcmp(c->startAnim, "paced") ? " (paced to the last load)" : "");
 }
 
-bool wipe_setup_start(Config* c) {
-	wipe_start(c, "setup", true);
-	timed = false; /* (no game loaded: nothing for Paced to loading, no load in the log) */
-	if (animate) fprintf(stderr, "setup: done, the band wipes to the game list\n");
-	return animate;
-}
-
-void wipe_setup_play(void (*draw)(void)) {
-	if (kind != W_START || !animate) return;
-	wipe_wait_band();
-	if (!uiQuit) wipe_play_over_game(draw);
-	finish();
-}
-
 bool wipe_snapshot_due(void) {
 	return kind == W_START && snapDue;
 }
@@ -731,6 +717,41 @@ void wipe_draw_over_list(void) {
 	SDL_Color c;
 	band_before((float) k, 0, q, &c);
 	quad_on_screens(q, c);
+}
+
+/* ---- the setup's end: the band wipes it away, left to right, the game list behind */
+void wipe_setup_end(Config* c, void (*draw)(void)) {
+	if (!strcmp(c->startAnim, "off") || scripted_off(c) || !nScreens) return;
+	finish();
+	wcfg = c;
+	fromList = true;
+	lengths(false);
+	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
+	fprintf(stderr, "setup: done, the band wipes it away to the game list\n");
+	plane_update();
+	/* from off the left edge to off the right one, at the wipe's speed (closing RetroDS's, the other way) */
+	float from = -(band_w() + (over() + planeH) * LEAN * 1.5f), to = wipe_dx(1);
+	double len = wipeLen * (to - from) / to;
+	Uint64 start = ui_clock(), last = 0;
+	anim_sync(true);
+	for (;;) {
+		double t = (double) (ui_clock() - start) / SDL_GetPerformanceFrequency();
+		if (t > len) break;
+		if (!ui_events()) uiQuit = 1;
+		if (ui_scripted()) ui_tick();
+		ui_clear();
+		draw();
+		SDL_FPoint b[4];
+		tall(lerpf(from, to, ease((float) (t / len))), 0, b);
+		snap_beside(b[1], b[2], true); /* (the setup, right of the band; the list left of it) */
+		quad_on_screens(b, ui_accent_color(AC_SEL_MID));
+		const char* sp = ui_script_shot_png();
+		if (sp) fprintf(stderr, "script: shot %s %s (the setup's end)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
+		ui_present();
+		frame_wait(&last);
+	}
+	free_snaps();
+	anim_sync(false);
 }
 
 /* ---- closing RetroDS: the band wipes it away, right to left */

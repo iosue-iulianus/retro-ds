@@ -5683,12 +5683,10 @@ static void setup_end_list(void) {
 }
 static void setup_frame(Config* cfg, int ls, int sel, int scroll);
 static void setup_end(Config* cfg, int ls, int sel, int scroll) {
-	if (!wipe_setup_start(cfg)) return;
 	ui_clear();
-	setup_frame(cfg, ls, sel, scroll); /* (the setup's last page, the logo now without its underline) */
-	wipe_snapshot();
+	setup_frame(cfg, ls, sel, scroll); /* (the setup's last page, kept: the band wipes it away) */
 	suEndCfg = cfg, suEndLs = ls, suEndSel = sel, suEndScroll = scroll;
-	wipe_setup_play(setup_end_list);
+	wipe_setup_end(cfg, setup_end_list);
 }
 
 /* one frame of the setup as it rests: its page on the list's screen, its picture on the other */

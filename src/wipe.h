@@ -68,13 +68,13 @@ void wipe_play_over_game(void (*draw)(void));
 void wipe_pace(void);
 
 /* The setup's end (#81; the owner, Dec 13, 2026: "the same branded wipe
- * across both screens we do for game start"): as a game's start from the
- * list, with the game list behind the band in place of a game. Call
- * wipe_setup_start, draw the setup's last frame (its logo now without its
- * underline) and wipe_snapshot it, then wipe_setup_play: draw() draws the
- * game list (after ui_clear). False: no animation (Off, or a scripted run). */
-bool wipe_setup_start(Config* c);
-void wipe_setup_play(void (*draw)(void));
+ * across both screens we do for game start", then "forget the drop of the
+ * bar from the logo and just do the wipe"): the band comes in from the left
+ * edge and wipes the screens as now drawn away, left to right, the game list
+ * behind it (draw() draws it, after ui_clear), and leaves by the right edge.
+ * Returns when it's done; nothing with Off (Game start animation) or in a
+ * scripted run, as a game's start. */
+void wipe_setup_end(Config* c, void (*draw)(void));
 
 /* Closing a game to the list: the game's screens as now drawn (without its
  * menu) are kept, then the list's first frames show the band going back
