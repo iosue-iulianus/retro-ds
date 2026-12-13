@@ -219,15 +219,22 @@ screen). `top_screen` only says which display is physically on top.
 - `profiles.c/.h`: everything game-specific (`MapProfile`), keyed by game
   code (CRC32). Super Metroid and A Link to the Past; Symphony of the
   Night has no profile (`sotn_is` in `sotn.c`).
-- `game.c`: a play session (input, the second screen, pause menu; the
-  five drawn second screens in `game_sm.c`, `game_alttp.c`,
-  `game_smw.c`, `game_yi.c` and `game_sotn.c`, what they share with it in
-  `game_screens.h`; the pause menu's Game page in two layouts,
-  `pause_menu` states or compact, `pause_geom`, each slot's picture
-  `<state>.png`). The
+- `game.c`: a play session (the loop: emulation, pacing, input, states,
+  bug reports, the quick bar; the drawn second screens in `game_sm.c`,
+  `game_alttp.c`, `game_smw.c`, `game_yi.c`, `game_ff6.c` and
+  `game_sotn.c`, what they share with it in `game_screens.h`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x
   `picH` (256 x 224 or 239). The second screen is an SNES-sized picture
   (`SNES_W` x `SNES_H`).
+- `pause_menu.c`: the pause menu (#103), drawn and driven from
+  `game.c`'s loop (`draw_menu`, `menu_touch`, `menu_pad`): its pages and
+  rows, the Game page in two layouts (`pause_menu` states or compact,
+  `pause_geom`, each slot's picture `<state>.png`), the screens it opens
+  (cheats, patches, overlays and the colour picker, the bug report's
+  note) and the card after a screenshot or a clip; what it shares with
+  `game.c` in `pause_menu.h`. A change to it alone runs every game's cases
+  with short soaks and the theme check, not every full soak
+  (`tools/regress_changed.py`'s MENU).
 - `logo.c`: the logo as a title-screen snapshot (the profile's `logo`
   steps and box), made on the third core copy.
 - `android.c`: Android glue; already knows the Duo (`top_screen` picks the
@@ -279,7 +286,7 @@ screen). `top_screen` only says which display is physically on top.
 - `haptics.c`: menu haptics (#109): a tick as the selection moves through
   the menus. No menu ticks where its selection changes: each tells what's
   selected once a frame (`haptics_menu`; `list_haptics` in `library.c`,
-  `menu_haptics` in `game.c`), and a change since the frame before is the
+  `menu_haptics` in `pause_menu.c`), and a change since the frame before is the
   tick; a value stepped asks for one (`haptics_tick`); while a game plays,
   `haptics_none`. How many and when is worked out there (a scripted run
   logs it); Android only plays them (`RetroDsActivity.menuTicks`).

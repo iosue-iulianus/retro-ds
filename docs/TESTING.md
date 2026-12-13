@@ -120,7 +120,9 @@ folder of its own, the report in the cases' order). `--changed` picks the
 games by `tools/regress_changed.py`: a game's own sources, rules page,
 cases and tools run that game; shared code (`src/game.c`, `ui.c`, `emu.c`
 ...), the Makefile, the cores' patches, the harness and the suite itself
-run every game; the wiki, the docs and the Android build run nothing. A
+run every game; the pause menu (`src/pause_menu.c`, #103) every game too,
+but with short soaks, as a change to some games is run; the wiki, the docs
+and the Android build run nothing. A
 `--soaks short|full`: a soak's first seconds (300 ticks of the same
 seeded script; FF6's battles a tenth as long), or the whole of it; short is
 the default for a `--changed` run that picks some games, full for every
