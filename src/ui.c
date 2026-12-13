@@ -1954,6 +1954,12 @@ static bool swReadOk;
 /* Replays view v's recorded calls if they changed (or a screenshot needs
  * them). True if it now shows a new picture. Once per frame per view
  * (ui_present, or earlier for a screenshot). */
+#ifdef __ANDROID__
+static bool presentTimed;
+static int syncApplied, syncEveryApplied;
+static void present_time(int view, int every);
+#endif
+
 static bool sw_render(int v) {
 	Retained* rv = &ret[v];
 	if (rv->state) return rv->state == 1;
@@ -2030,6 +2036,9 @@ static bool sw_render(int v) {
 		android_second_end(); /* stays the current surface until the other view draws */
 		SDL_RenderSetViewport(ren, NULL); /* (queued: applies on the next draw, the game screen's) */
 	} else {
+#ifdef __ANDROID__
+		if (presentTimed && v == syncApplied) present_time(v, syncEveryApplied); /* (the game activity's screen is presented here on Android, issue #21) */
+#endif
 		SDL_RenderPresent(ren);
 	}
 	rv->lastSig = sig;
@@ -2103,9 +2112,57 @@ void ui_present_budget(int first, Uint64 frameStart, double ms) {
 #endif
 }
 
-/* (a swap interval of `every` on the current GL context, after SDL's 1) */
-static void sync_every(int every) {
-	if (every > 1 && SDL_GL_SetSwapInterval(every) != 0) fprintf(stderr, "swap interval %d: %s\n", every, SDL_GetError());
+/* (a swap interval of `every` on the current GL context, after SDL's 1;
+ * false if the driver refused it: the Duo's does, EGL_BAD_PARAMETER) */
+static bool sync_every(int every) {
+	if (every > 1 && SDL_GL_SetSwapInterval(every) != 0) {
+		fprintf(stderr, "swap interval %d: %s\n", every, SDL_GetError());
+		return false;
+	}
+	return true;
+}
+
+#ifdef __ANDROID__
+/* Refused, a swap interval of 1 showed each frame at the first refresh after
+ * it was ready, and the game loop's clock alone kept them two apart: now and
+ * then a frame got one refresh, or three (judder at 120 Hz, issue #21). So
+ * each frame is given a time to be shown instead, a steady `every` refreshes
+ * after the last; a frame later than that starts the steps again from now. */
+static bool presentTimed; /* frames are being given a time to be shown (declared above sw_render) */
+static int presentRestarts; /* times the steps started again (for the log) */
+
+static void present_time(int view, int every) {
+	static int64_t target;
+	double hz = ui_display_hz(view);
+	if (hz <= 0) return;
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	int64_t now = (int64_t) ts.tv_sec * 1000000000 + ts.tv_nsec, period = (int64_t) (1e9 / hz);
+	target += period * every;
+	/* (a whole frame ahead when starting again: a frame ready a few ms later
+	 * than the last, as emulating and drawing vary, keeps its step; half a
+	 * refresh ahead started the steps again at a new phase every few
+	 * seconds, a frame shown one refresh and the next three) */
+	if (target < now + period / 4) target = now + period * every, ++presentRestarts;
+	/* midway between two of the display's refreshes: a frame is shown at the
+	 * first refresh after its time, and a time near one (the steps' phase was
+	 * anyone's) gave now and then a frame one refresh and the next three */
+	int64_t at = android_refresh_time();
+	if (at > 0) {
+		int64_t off = ((target - at) % period + period) % period;
+		target += period / 2 - off;
+	}
+	android_second_restore(); /* (SDL's surface current) */
+	android_present_at(target);
+}
+#endif
+
+bool ui_present_timed(void) {
+#ifdef __ANDROID__
+	return presentTimed;
+#else
+	return false;
+#endif
 }
 
 void ui_sync_view(int view, int every) {
@@ -2133,12 +2190,12 @@ void ui_sync_view(int view, int every) {
  * sway, its exact rate (outputs' current modes, in mHz; when the window
  * spans several, the slowest); otherwise SDL's, a whole number. */
 double ui_display_hz(int view) {
-	static double cached = -1;
+	static double cached[2] = { -1, -1 }; /* (each view's: they can be on different displays, issue #21) */
 	if (view < 0 || view >= nViews || !views[view].win) return 0;
 	if (getenv("RETRODS_DISPLAY_HZ")) return atof(getenv("RETRODS_DISPLAY_HZ")); /* testing */
 	double hz = 0;
 #ifndef __ANDROID__
-	if (cached >= 0) return cached;
+	if (view < 2 && cached[view] >= 0) return cached[view];
 	if (getenv("SWAYSOCK")) {
 		FILE* f = popen("swaymsg -r -t get_outputs 2>/dev/null", "r");
 		if (f) {
@@ -2165,7 +2222,7 @@ double ui_display_hz(int view) {
 		if (d >= 0 && SDL_GetCurrentDisplayMode(d, &m) == 0 && m.refresh_rate > 0) hz = m.refresh_rate;
 	}
 #ifndef __ANDROID__
-	cached = hz;
+	if (view < 2) cached[view] = hz;
 #else
 	(void) cached;
 #endif
@@ -2212,12 +2269,13 @@ void ui_present(void) {
 			else if (views[i].ren) {
 				SDL_RenderSetVSync(views[i].ren, syncWant == i ? 1 : 0);
 				/* (SDL's own surface current: android_second_restore above) */
-				if (syncWant == i) sync_every(syncEvery);
+				if (syncWant == i) presentTimed = !sync_every(syncEvery) && syncEvery > 1;
 			}
 		}
+		if (syncWant < 0 || syncEvery <= 1) presentTimed = false;
 		fprintf(stderr, "presenting %s in step with its display\n",
 		        syncWant < 0 ? "no screen" : syncWant == screens[0].view ? "the top screen" : "the bottom screen");
-		if (syncEvery > 1 && syncWant >= 0) fprintf(stderr, "  every %d refreshes\n", syncEvery);
+		if (syncEvery > 1 && syncWant >= 0) fprintf(stderr, "  every %d refreshes%s\n", syncEvery, presentTimed ? ", each frame given its time to be shown" : "");
 		syncApplied = syncWant, syncEveryApplied = syncEvery;
 	}
 	clipMode = clip_frame_mode();
@@ -2229,8 +2287,11 @@ void ui_present(void) {
 		lastPresentMs[i] = 0;
 		/* (a cheap redraw isn't put off: it saves the frame nothing, and a
 		 * second screen that moves with the game would move at half its rate) */
+		/* (the frame's time so far less the first present's: that one waits for its
+		 * display's refresh when in step with it, which is no work, and counted it
+		 * put the second screen off on nearly every frame: issue #21) */
 		if (k > 0 && budgetFirst >= 0 && views[i].retained && !pendingShot[0] && !clip_wants_view(i) && deferred < 3 && viewMs[i] > 2.0 &&
-		    (double) (vt0 - budgetStart) * 1000.0 / (double) SDL_GetPerformanceFrequency() > budgetMs &&
+		    (double) (vt0 - budgetStart) * 1000.0 / (double) SDL_GetPerformanceFrequency() - lastPresentMs[order[0]] > budgetMs &&
 		    ops_sig(&ret[i]) != ret[i].lastSig) {
 			/* over budget: this view's change waits a frame (lastSig unchanged, so it's redrawn next time) */
 			++deferred;
@@ -2239,6 +2300,7 @@ void ui_present(void) {
 		}
 		if (k > 0) deferred = 0;
 		if (!views[i].retained) {
+			if (presentTimed && i == syncApplied) present_time(i, syncEveryApplied);
 			SDL_RenderPresent(views[i].ren);
 			lastRedraws |= 1 << i;
 		} else if (sw_render(i) && (lastRedraws |= 1 << i, views[i].surf)) {
@@ -2266,6 +2328,8 @@ void ui_present(void) {
 		}
 		if (handover) fprintf(stderr, "software second screen: handing over %.2f ms per frame\n", handover * ms / frames);
 		if (deferCount) fprintf(stderr, "%d redraw(s) of the other screen put off a frame (frame over budget)\n", deferCount);
+		if (presentTimed) fprintf(stderr, "frames given their time to be shown: started again %d time(s)\n", presentRestarts);
+		presentRestarts = 0;
 		deferCount = 0;
 		android_second_log_timing(frames);
 		handover = 0;

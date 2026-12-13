@@ -149,6 +149,15 @@ void android_second_log_timing(int frames);
  * _begin): 1 shows every frame posted, in order; 0 only the latest at each
  * refresh, dropping any that came too late. */
 void android_second_set_interval(int interval);
+/* The next frame presented on SDL's own window surface (the game activity's)
+ * is shown no sooner than ns on CLOCK_MONOTONIC (eglPresentationTimeANDROID):
+ * frames a steady two refreshes apart where the driver refuses a swap
+ * interval of 2 (the Duo's, issue #21). False if it can't be. */
+bool android_present_at(int64_t ns);
+/* a time the display refreshes (shows a new frame), CLOCK_MONOTONIC ns,
+ * recent; 0 if not known (before Android 13). Refreshes come a whole
+ * period apart from it. */
+int64_t android_refresh_time(void);
 
 #endif
 #endif

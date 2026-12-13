@@ -68,6 +68,7 @@ void config_defaults(Config* c) {
 	strcpy(c->bezelOuter, "102060");
 	c->mapInterval = 60;
 	c->sway = true;
+	c->matchDisplay = true; /* (the game at the display's rate, as RetroArch's default: the owner, Dec 13, 2026, #75) */
 	c->audioLatency = 64;
 	c->audioAuto = true;
 	c->keepSound = true;

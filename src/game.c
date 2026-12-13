@@ -17,6 +17,7 @@
 #include "ui.h"
 #include "bezel.h"
 #include "sound.h"
+#include "audiorate.h"
 #include "haptics.h"
 #include "ra.h"
 #include "logo.h"
@@ -5286,6 +5287,7 @@ static int clipRate; /* the sound's rate for video clips (0: none) */
 static double pacedHz;    /* the game's rate when matched to a display (its refresh / pacedEvery), else 0 */
 static int pacedView = -1, pacedEvery = 1; /* the view presented in step, and every how many refreshes */
 static double audioSpeed = 1.0; /* emulated time per real time */
+static AudioRate audioRate; /* the sound's small change of rate (audiorate.h), learnt over the run */
 
 /* ---- Keeping the game and its sound going while a frame's present is held
  * up (issue #50). On one player's RG DS Plus (ROCKNIX, a second SD card),
@@ -5531,6 +5533,7 @@ static void swap_screens(void) {
 	cfg->swap = !cfg->swap;
 	cfg->swapChosen = true;
 	commit_current("swap"); /* (the layer in force: this game's own, or all games') */
+	pacing_update(); /* (paced by the game's screen's display: it moved, issue #21) */
 }
 
 /* Display > Shader, or the shader hotkey: the pattern over the pixels */
@@ -6269,6 +6272,7 @@ static void setting_applied(const Setting* st) {
 			game_tex_fit(emu.w, emu.h);
 			for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], emu.fb, emu.w * 4);
 		}
+		pacing_update(); /* (issue #21) */
 	} else if (!strcmp(k, "match_display")) {
 		pacedFallback = false;
 		pacing_update();
@@ -8181,17 +8185,13 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				static int16_t conv[8192 * 2];
 				int bytes;
 				while ((bytes = SDL_AudioStreamGet(audioConv, conv, sizeof(conv))) > 0) {
-					/* Paced by the display, the loop can't slow down or speed up to
-					 * keep the sound queue level, so the sound gives: a sample frame
-					 * dropped or repeated per chunk (at most ~0.1%, inaudible) while
-					 * the queue is a quarter off its target. */
-					if (pacedHz > 0 && bytes >= 8) {
+					/* The loop's pace is the display's more often than its own clock's
+					 * (matched, and on the Duo even when not): the sound gives
+					 * instead, kept level by a small change of rate (issue #75). */
+					if (!ff && !rewinding && bytes >= 8) {
+						static double carry;
 						int q = (int) (SDL_GetQueuedAudioSize(audio) / 4);
-						if (q > targetQueued * 5 / 4) bytes -= 4;
-						else if (q < targetQueued * 3 / 4 && bytes + 4 <= (int) sizeof(conv)) {
-							memcpy((char*) conv + bytes, (char*) conv + bytes - 4, 4);
-							bytes += 4;
-						}
+						bytes = audio_stretch(conv, bytes / 4, (int) sizeof(conv) / 4, audio_stretch_ratio(&audioRate, q, targetQueued), &carry) * 4;
 					}
 					sound_mix(conv, bytes / 4); /* (an unlock's sound, RetroAchievements' notices) */
 					clip_audio(conv, bytes / 4); /* (as played, before the volume) */
@@ -8353,8 +8353,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ui_sync_view(pacedHz > 0 ? pacedView : cfg->vsync ? screens[game_screen()].view : -1, pacedHz > 0 ? pacedEvery : 1); /* Match Display Rate; vsync: testing (docs/ANDROID.md) */
 			{
 				/* the other screen's redraw waits a frame if this one is past 70% of its time */
-				static double budget = -1;
-				if (budget < 0) budget = getenv("RETRODS_DRAW_BUDGET") ? atof(getenv("RETRODS_DRAW_BUDGET")) : frameSec * 1000.0 * 0.7;
+				/* (from this game's frame time: a PAL game's is longer, issue #21) */
+				double budget = getenv("RETRODS_DRAW_BUDGET") ? atof(getenv("RETRODS_DRAW_BUDGET")) : frameSec * 1000.0 * 0.7;
 				ui_present_budget(ff ? -1 : screens[game_screen()].view, workT0, budget);
 			}
 			ui_clear();
@@ -8413,7 +8413,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				if (kept) {
 					/* those frames are the game's time since: the next one is
 					 * due a frame after the last of them */
-					next += kept * (pacedHz > 0 ? frameSec / 1.005 : frameSec);
+					next += kept * (pacedHz > 0 && !ui_present_timed() ? frameSec / 1.005 : frameSec);
 					frameCount += (unsigned) kept;
 					loopCur.kept = kept;
 					keptTotal += kept;
@@ -8493,7 +8493,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		/* fast-forward is paced too: ff_speed frames per real frame. Matched to
 		 * the display, presenting in step with it sets the pace; the clock runs
 		 * a little faster, as a limit for when the display doesn't make us wait. */
-		next += pacedHz > 0 ? frameSec / 1.005 : frameSec;
+		next += pacedHz > 0 && !ui_present_timed() ? frameSec / 1.005 : frameSec;
 		if (audio) {
 			int queued = (int) (SDL_GetQueuedAudioSize(audio) / 4);
 			if (queued > targetQueued * 3 / 2) next += frameSec * 0.015;

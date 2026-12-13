@@ -157,6 +157,8 @@ double ui_last_present_ms(int view);
  * (the one the game is on: each frame is shown, none dropped when one comes
  * a little late); -1 for none. Elsewhere: nothing. */
 void ui_sync_view(int view, int every); /* every: refreshes a frame (2 at 120 Hz) */
+/* frames given a time to be shown (the swap interval refused, Android): the loop keeps the game's exact time */
+bool ui_present_timed(void);
 bool ui_script_quiet(void);
 /* an input script is running (tests: frame-exact, so nothing may run frames on its own) */
 bool ui_scripted(void);
