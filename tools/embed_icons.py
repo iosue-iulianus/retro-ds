@@ -7,7 +7,7 @@ The sources are assets/icons/*.png: white shapes on transparency, any size,
 square (the owner's, Dec 7, 2026, made with Gemini). Each is kept as its
 alpha only, made ICON_PX square, and drawn by ui_icon in whatever colour
 the menu needs (white, the light theme's grey). Other icons are still
-drawn from rectangles in game.c (draw_tab_icon).
+drawn from rectangles in pause_menu.c (draw_tab_icon).
 
 Needs Pillow.
 """

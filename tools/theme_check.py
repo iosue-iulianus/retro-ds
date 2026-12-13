@@ -72,7 +72,7 @@ SELECTED_DE = 25.0
 UI_WARN = (245, 166, 35)   # ui.h
 # the theme's own fixed colours, which mean the same in every colour: the
 # amber of a button asking first and its ink (ui.h's UI_WARN, UI_WARN_INK),
-# and the red of Close game / Close RetroDS (game.c)
+# and the red of Close game / Close RetroDS (pause_menu.c)
 OWN = {UI_WARN, (150, 10, 10), (255, 112, 112), (200, 44, 44)}
 
 # What each page must have drawn (its text, as the audit notes it): a page
