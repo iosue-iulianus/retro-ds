@@ -152,6 +152,13 @@ else
   failed+=("test-esde ($log/esde.log)"); parts+=("ES-DE FAILED"); grep FAIL "$log/esde.log" | head
 fi
 
+step "the sound queue's rate control (make test-audiorate: half an hour at the Duo's paces, issue #75)"
+if make test-audiorate > "$log/audiorate.log" 2>&1; then
+  parts+=("sound rate passed"); echo "passed"
+else
+  failed+=("test-audiorate ($log/audiorate.log)"); parts+=("sound rate FAILED"); grep FAIL "$log/audiorate.log" | head
+fi
+
 step "translations (as CI's i18n check)"
 if python3 tools/i18n.py test > "$log/i18n.log" 2>&1 && python3 tools/i18n.py all >> "$log/i18n.log" 2>&1 &&
    git diff --exit-code --quiet -- assets/i18n/retrods.pot src/i18n_data.c src/i18n_data.h &&

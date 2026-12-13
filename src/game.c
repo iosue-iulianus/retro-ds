@@ -17,6 +17,7 @@
 #include "ui.h"
 #include "bezel.h"
 #include "sound.h"
+#include "audiorate.h"
 #include "haptics.h"
 #include "ra.h"
 #include "logo.h"
@@ -5286,6 +5287,7 @@ static int clipRate; /* the sound's rate for video clips (0: none) */
 static double pacedHz;    /* the game's rate when matched to a display (its refresh / pacedEvery), else 0 */
 static int pacedView = -1, pacedEvery = 1; /* the view presented in step, and every how many refreshes */
 static double audioSpeed = 1.0; /* emulated time per real time */
+static AudioRate audioRate; /* the sound's small change of rate (audiorate.h), learnt over the run */
 
 /* ---- Keeping the game and its sound going while a frame's present is held
  * up (issue #50). On one player's RG DS Plus (ROCKNIX, a second SD card),
@@ -8181,17 +8183,13 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				static int16_t conv[8192 * 2];
 				int bytes;
 				while ((bytes = SDL_AudioStreamGet(audioConv, conv, sizeof(conv))) > 0) {
-					/* Paced by the display, the loop can't slow down or speed up to
-					 * keep the sound queue level, so the sound gives: a sample frame
-					 * dropped or repeated per chunk (at most ~0.1%, inaudible) while
-					 * the queue is a quarter off its target. */
-					if (pacedHz > 0 && bytes >= 8) {
+					/* The loop's pace is the display's more often than its own clock's
+					 * (matched, and on the Duo even when not): the sound gives
+					 * instead, kept level by a small change of rate (issue #75). */
+					if (!ff && !rewinding && bytes >= 8) {
+						static double carry;
 						int q = (int) (SDL_GetQueuedAudioSize(audio) / 4);
-						if (q > targetQueued * 5 / 4) bytes -= 4;
-						else if (q < targetQueued * 3 / 4 && bytes + 4 <= (int) sizeof(conv)) {
-							memcpy((char*) conv + bytes, (char*) conv + bytes - 4, 4);
-							bytes += 4;
-						}
+						bytes = audio_stretch(conv, bytes / 4, (int) sizeof(conv) / 4, audio_stretch_ratio(&audioRate, q, targetQueued), &carry) * 4;
 					}
 					sound_mix(conv, bytes / 4); /* (an unlock's sound, RetroAchievements' notices) */
 					clip_audio(conv, bytes / 4); /* (as played, before the volume) */
