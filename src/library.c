@@ -701,9 +701,10 @@ static void load_brand(void) {
 	for (int i = 0; i < BRAND_COUNT; ++i) {
 		if (brandTex[i][0] || brandTex[i][1]) continue;
 		if (i == BRAND_BTN_A || i == BRAND_BTN_B) ui_load_brand_inked(i, disc, ink, brandTex[i], &brandW[i], &brandH[i]);
-		/* (L1 and R1, by the tabs and in the hint pill, #107: the pause menu's art; in the light
-		 * theme the key the same light grey, where a white one is lost on the white panel) */
-		else if ((i == BRAND_BTN_L1 || i == BRAND_BTN_R1) && ui_theme_light()) ui_load_brand_inked(i, disc, (SDL_Color) { 16, 32, 96, 255 }, brandTex[i], &brandW[i], &brandH[i]);
+		/* (L1 and R1, by the tabs and in the hint pill, #107: as A and B, their letters in the
+		 * menus' colour, the owner, Dec 13, 2026, #123; in the light theme the key the same
+		 * light grey, where a white one is lost on the white panel) */
+		else if (i == BRAND_BTN_L1 || i == BRAND_BTN_R1) ui_load_brand_inked(i, disc, ink, brandTex[i], &brandW[i], &brandH[i]);
 		else ui_load_brand(i, brandTex[i], &brandW[i], &brandH[i]);
 	}
 }
