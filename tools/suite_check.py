@@ -84,7 +84,7 @@ def collect():
     """what the checks look at, read once: a dict the self-test changes"""
     import regress       # (Pillow)
     import theme_check   # (numpy)
-    lib, game_c, config_c, system_c = read("src/library.c"), read("src/game.c"), read("src/config.c"), read("src/system.c")
+    lib, menu_c, config_c, system_c = read("src/library.c"), read("src/pause_menu.c"), read("src/config.c"), read("src/system.c")
     scripts = {}
     for f in git_files("scripts", "tools"):
         if f.endswith(".sh") or f.endswith(".py"):
@@ -104,7 +104,7 @@ def collect():
         "help_tabs": re.findall(r'"([^"]+)"', block(lib, "tabName[2] =").split("\n")[0]),
         "integrations": re.findall(r'^\s*\{\s*"([^"]+)",', block(lib, "integrations[] ="), re.M),  # (a group's name, not its rows: { "SteamGridDB", { "steamgriddb", ...)
         "appearance_groups": re.findall(r'\{\s*N_\("([^"]+)"\),', block(lib, "appearanceGroups[] =")),
-        "pause_pages": re.findall(r'"([^"]+)"', block(game_c, "pageNames[N_PAGES] =").split("\n")[0]),
+        "pause_pages": re.findall(r'"([^"]+)"', block(menu_c, "pageNames[N_PAGES] =").split("\n")[0]),
         "pause_layouts": re.findall(r'\{\s*"\w+",\s*"([^"]+)"', block(config_c, "chPauseMenu[] =").split("\n")[0]),
         "theme_pages": [(p[0], p[1]) for r in theme_check.RUNS for p in r["pages"]],
         "marks": dict(theme_check.MARKS),
@@ -293,7 +293,7 @@ def check_pages(d, fail, warn):
                 fail("pages: %s %r (%s) isn't in the theme check: no page in tools/theme_check.py's RUNS described as \"%s\"" % (
                     what, it, where, shown % it))
     need("the Settings page", d["settings_pages"], r"Settings > %s\b", "Settings > %s", "src/library.c's Settings tiles: setPages and System")
-    need("the pause menu page", d["pause_pages"], r"\bthe %s page\b", "the %s page", "src/game.c's pageNames")
+    need("the pause menu page", d["pause_pages"], r"\bthe %s page\b", "the %s page", "src/pause_menu.c's pageNames")
     need("the Help tab", d["help_tabs"], r"Help[^:]*: %s\b", "Help: %s", "src/library.c's tabName")
     need("the integration", d["integrations"], r"Settings > Integrations, %s chosen", "Settings > Integrations, %s chosen", "src/library.c's integrations")
     need("the Look and Feel group", d["appearance_groups"], r"Settings > Look and Feel, %s chosen", "Settings > Look and Feel, %s chosen", "src/library.c's appearanceGroups")
