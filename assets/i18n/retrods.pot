@@ -47,7 +47,7 @@ msgid_plural "%d games found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/library.c:6066 src/library.c:6102 src/library.c:6234
+#: src/library.c:6078 src/library.c:6114 src/library.c:6246
 #, c-format
 msgid "%d game found."
 msgid_plural "%d games found."
@@ -369,10 +369,6 @@ msgstr ""
 
 #: src/library.c:3081
 msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
-msgstr ""
-
-#: src/library.c:5229
-msgid "A supported game has a second screen of its own, drawn from the game: its map, items and menus, there to touch. The list is in Help > Supported Games: SELECT on the game list."
 msgstr ""
 
 #: src/sgdb_ui.c:516 src/sgdb_ui.c:547
@@ -723,7 +719,7 @@ msgstr ""
 msgid "Chalkboard"
 msgstr ""
 
-#: src/library.c:4041 src/library.c:6192
+#: src/library.c:4041 src/library.c:6204
 msgid "Change"
 msgstr ""
 
@@ -752,7 +748,7 @@ msgstr ""
 msgid "Check ra_username and ra_password in retrods.cfg"
 msgstr ""
 
-#: src/library.c:4041 src/library.c:5753 src/library.c:6049 src/library.c:6074 ...
+#: src/library.c:4041 src/library.c:5765 src/library.c:6061 src/library.c:6086 ...
 msgid "Choose"
 msgstr ""
 
@@ -1100,7 +1096,7 @@ msgstr ""
 msgid "Deleted the settings of 1 game."
 msgstr ""
 
-#: src/game.c:1837 src/game.c:2657 src/hotkeys.c:104 src/library.c:5570
+#: src/game.c:1837 src/game.c:2657 src/hotkeys.c:104 src/library.c:5582
 msgid "Done"
 msgstr ""
 
@@ -1176,10 +1172,6 @@ msgstr ""
 
 #: src/mapper.c:401
 msgid "Every button was skipped, so nothing changed."
-msgstr ""
-
-#: src/library.c:5230
-msgid "Every other game plays on one screen, its logo on the other."
 msgstr ""
 
 #: src/ra.c:2140
@@ -1266,7 +1258,7 @@ msgstr ""
 msgid "Gallery"
 msgstr ""
 
-#: src/game.c:3152 src/game.c:3155 src/library.c:5544
+#: src/game.c:3152 src/game.c:3155 src/library.c:5556
 msgid "Game"
 msgstr ""
 
@@ -1370,7 +1362,7 @@ msgstr ""
 msgid "Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."
 msgstr ""
 
-#: src/library.c:5620
+#: src/library.c:5632
 msgid "Here, on this screen"
 msgstr ""
 
@@ -1790,7 +1782,7 @@ msgstr ""
 msgid "Map buttons"
 msgstr ""
 
-#: src/library.c:5620
+#: src/library.c:5632
 msgid "Maps, items and menus here"
 msgstr ""
 
@@ -1854,7 +1846,7 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/library.c:5570
+#: src/library.c:5582
 msgid "Next"
 msgstr ""
 
@@ -2805,7 +2797,7 @@ msgstr ""
 msgid "Searching..."
 msgstr ""
 
-#: src/library.c:5544
+#: src/library.c:5556
 msgid "Second screen"
 msgstr ""
 
@@ -2996,7 +2988,7 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
-#: src/library.c:5567
+#: src/library.c:5579
 msgid "Skip setup"
 msgstr ""
 
@@ -3121,7 +3113,7 @@ msgstr ""
 msgid "Speed and Sound"
 msgstr ""
 
-#: src/config.c:553 src/library.c:5570
+#: src/config.c:553 src/library.c:5582
 msgid "Start"
 msgstr ""
 
@@ -3183,7 +3175,7 @@ msgstr ""
 msgid "SteamGridDB: %s"
 msgstr ""
 
-#: src/library.c:5602
+#: src/library.c:5614
 #, c-format
 msgid "Step %d of %d"
 msgstr ""
@@ -3221,8 +3213,12 @@ msgstr ""
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr ""
 
-#: src/library.c:3124
+#: src/library.c:3124 src/library.c:5228
 msgid "Supported Games"
+msgstr ""
+
+#: src/library.c:5229
+msgid "Supported games have a second screen drawn from the games own art, there to touch. The list is in Help -> Supported games."
 msgstr ""
 
 #: src/config.c:536
@@ -3249,7 +3245,7 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: src/library.c:6176 src/library.c:6192
+#: src/library.c:6188 src/library.c:6204
 msgid "Tabs"
 msgstr ""
 
@@ -3345,7 +3341,7 @@ msgstr ""
 msgid "The folders your games are in (rom_dir and rom_dir_psx in retrods.cfg). Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp."
 msgstr ""
 
-#: src/library.c:5619
+#: src/library.c:5631
 msgid "The game"
 msgstr ""
 
@@ -3470,7 +3466,7 @@ msgstr ""
 msgid "the second right shoulder button"
 msgstr ""
 
-#: src/library.c:3088 src/library.c:5619
+#: src/library.c:3088 src/library.c:5631
 msgid "The second screen"
 msgstr ""
 
@@ -3500,10 +3496,6 @@ msgstr ""
 
 #: src/library.c:4486
 msgid "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates."
-msgstr ""
-
-#: src/library.c:5228
-msgid "The supported games"
 msgstr ""
 
 #: src/library.c:4885
