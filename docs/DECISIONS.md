@@ -278,7 +278,15 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   dialog (Dec 13): Allow lit in the accent, Not now beside it (not lit: it
   shouldn't be the inviting choice). All files access stays the permission:
   folder-by-folder grants give no paths, and the app's own folder is
-  deleted on uninstall.
+  deleted on uninstall. An **Xbox folder** (Dec 13), tagged Beta, under
+  the Super Nintendo and PlayStation folders on Your games and in
+  Settings > System > Folders: RetroDS passes it to RetroDX, which sets up
+  and starts NFL 2K5 (#128, in 2.0). A written exception to "RetroDS stays
+  with its own games" and "the original Xbox is a separate project": the
+  owner's sibling app, handed one folder, as Cocoon FE and ES-DE are
+  worked with. The page says so in one line, with no date. Folders became
+  a page in the setup's design (Dec 13: "getting too large for those big
+  buttons").
 - **Menu haptics** (Dec 11, 2026, #109): a tick on every D-pad move, as
   the best Android frontends do, using Android's own built-in tick, not
   an effect of RetroDS's.

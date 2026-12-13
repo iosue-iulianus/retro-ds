@@ -1284,6 +1284,30 @@
      "match": "setup: Your files\\n(.*\\n)*setup: All files access: not now\\n(.*\\n)*setup: Welcome to RetroDS"
     }
    ]
+  },
+  {
+   "id": "app-setup-xbox",
+   "rules": [],
+   "expect": "#81's Xbox folder (the owner, Dec 13 and 14, 2026; #128): Your games (setup_step=3) has Xbox games under the Super Nintendo and PlayStation rows, a Beta tag (a small lit key of the accent) beside its name and its folder's own name as the value (xbox). The page names .xiso or .iso and says nothing of where folders are set. Here (the PC) the folder rows are greyed and Next is chosen, so the line on RetroDX, shown only while the Xbox row is chosen (on Android), isn't there.",
+   "state": "list",
+   "settings": {
+    "setup_show": "1",
+    "setup_step": "3",
+    "rom_dir_xbox": "/storage/emulated/0/ROMs/xbox"
+   },
+   "golden": [
+    "games"
+   ],
+   "script": [
+    "60 SHOT:games"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on Your games",
+     "match": "setup: Your games"
+    }
+   ]
   }
  ]
 }

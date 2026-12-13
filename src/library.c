@@ -2606,7 +2606,7 @@ static void save_library_cfg(const Config* cfg) {
 	/* (Settings > RetroArch's Folder: one chosen by hand, or empty: found from RetroArch's settings) */
 	fprintf(f, "retroarch_state_dir = %s\n", cfg->raStateDir);
 #ifdef __ANDROID__
-	fprintf(f, "rom_dir = %s\nrom_dir_psx = %s\n", cfg->romDir, cfg->psxDir);
+	fprintf(f, "rom_dir = %s\nrom_dir_psx = %s\nrom_dir_xbox = %s\n", cfg->romDir, cfg->psxDir, cfg->xboxDir);
 	/* (Settings > Folders; empty: next to the games) */
 	fprintf(f, "save_dir = %s\nsave_ext = %s\n", cfg->saveDir, cfg->saveExt[0] ? cfg->saveExt : "sav");
 #endif
@@ -3360,9 +3360,28 @@ static const char* set_row_off(const Config* cfg, const char* key) {
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
 	if (!strncmp(key, "steamgriddb_", 12) && !cfg->sgdbOn) return N_("SteamGridDB art is off: switch it on in Settings > Integrations.");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
+#ifndef __ANDROID__
+	if (!strcmp(key, "rom_dir_xbox")) return N_("Can't be changed here"); /* (as the other folders here) */
+#endif
 	return NULL;
 }
 static const SDL_Color C_OFF = { 100, 100, 120, 255 };
+
+/* "Beta" on a small lit key of the player's Color beside a name, its left edge at x, centred on cy:
+ * the Xbox folder (the owner, Dec 13, 2026, #128). Its width. */
+static int draw_beta_tag(int scr, int x, int cy, int capPx) {
+	int px = (int) ui_px(scr), cap = capPx * 8 / 10;
+	const char* t = tr("Beta");
+	int h = cap * 2, w = ui_font_width(TF_BOLD, cap, t) + px * 5;
+	SDL_Rect r = { x, cy - h / 2, w, h };
+	ui_key(scr, r, h / 2, KEY_LIT);
+	ui_font_text(scr, TF_BOLD, x + w / 2, cy, cap, t, ui_ink_on(ui_key_mid(KEY_LIT)), 0);
+	return w;
+}
+/* a setting that wears the Beta tag */
+static bool setting_beta(const char* key) {
+	return key && !strcmp(key, "rom_dir_xbox");
+}
 
 /* SteamGridDB's key: entered in a dialog on Android (its answer read by
  * sgdb_key_poll), set in retrods.cfg on the desktop */
@@ -3604,9 +3623,16 @@ static const Config* suCfg; /* (the setup's settings, for its rows' values: #81)
 static const char* setup_action_label(const char* id);
 static const char* setup_action_value(const char* id);
 static const char* setup_action_off(const char* id);
+#ifdef __ANDROID__
+static const char* folders_label(const char* id);
+static const char* folders_value(const Config* cfg, const char* id);
+#endif
 /* a row that opens a screen or does something: its name */
 static const char* action_label(const char* id) {
 	if (setup_action_label(id)) return setup_action_label(id);
+#ifdef __ANDROID__
+	if (folders_label(id)) return folders_label(id); /* (Settings > System > Folders' rows) */
+#endif
 	if (!strcmp(id, "@map")) return N_("Map buttons");
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
 	if (!strcmp(id, "@cocoon")) return N_("Export player files");
@@ -3622,6 +3648,9 @@ static const char* action_label(const char* id) {
 /* its value, if it shows one */
 static const char* action_value(const char* id) {
 	if (setup_action_value(id)) return setup_action_value(id);
+#ifdef __ANDROID__
+	if (suCfg && folders_value(suCfg, id)) return folders_value(suCfg, id);
+#endif
 	if (!strcmp(id, "@esde")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
 	if (!strcmp(id, "@ra_look")) return N_("Look and Feel");
 	if (!strcmp(id, "@ra")) {
@@ -4164,6 +4193,21 @@ static void draw_set_row(const Config* cfg, int scr, SDL_Rect r, const Setting* 
 		ui_inactive(false);
 		return;
 	}
+	if (st->field == SF_DIR) {
+		/* a folder (the Xbox games'): its name, Beta, the folder's own name, "›": A opens the picker */
+		char val[120];
+		config_setting_text(cfg, st, val, sizeof(val));
+		bool off = set_row_off(cfg, id) != NULL;
+		int vw = ui_font_width(TF_BOLD, px * 5, val) + px * 8, lx = r.x + px * 6;
+		int cap = fit_cap(TF_BOLD, px * 5, ax - vw - px * 30 - lx, st->label);
+		ui_inactive(off);
+		ui_font_text(scr, TF_BOLD, lx, r.y + r.h / 2, cap, st->label, off ? C_OFF : C_TEXT, -1);
+		if (setting_beta(st->key)) draw_beta_tag(scr, lx + ui_font_width(TF_BOLD, cap, tr(st->label)) + px * 3, r.y + r.h / 2, px * 5);
+		ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", sel ? C_TEXT : C_DIM, 1);
+		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, px * 5, val, off ? C_OFF : ui_value_color(sel), 1);
+		ui_inactive(false);
+		return;
+	}
 	char val[48];
 	config_setting_text(cfg, st, val, sizeof(val));
 	bool off = set_row_off(cfg, id) != NULL;
@@ -4263,6 +4307,7 @@ static int reset_settings(Config* cfg) {
 	int n = 0;
 	for (int i = 0; i < config_setting_count() && n < 200; ++i) {
 		const Setting* st = config_setting_at(i);
+		if (st->field == SF_DIR) continue; /* (folders are library.cfg's: untouched, as the other folders) */
 		config_setting_copy(cfg, &def, st);
 		snprintf(names[n], sizeof(names[n]), "%s", st->key);
 		keys[n] = names[n];
@@ -4428,7 +4473,7 @@ static bool settings_pages_input(Config* cfg, int ls) {
  * with Android's folder picker (android.c), kept in <state_dir>/library.cfg. */
 static bool pickPending;
 static int pickFor; /* PICK_ROMS, PICK_PSX, PICK_SAVES or PICK_DATA: what the picker's folder is for */
-enum { PICK_ROMS, PICK_PSX, PICK_SAVES, PICK_DATA };
+enum { PICK_ROMS, PICK_PSX, PICK_SAVES, PICK_DATA, PICK_XBOX };
 static int settingsMsgRow; /* the row settingsMsg is about: shown in place of its text */
 static bool foldersOpen;
 static int foldersSel;
@@ -4438,20 +4483,6 @@ static bool srm_saves(const Config* cfg) {
 }
 
 /* "Games are read from ... Saves are kept in ..." (the Folders panel's) */
-static void folders_text(const Config* cfg, char* line, size_t n) {
-	char dirs[sizeof(cfg->romDir)];
-	snprintf(dirs, sizeof(dirs), "%s", cfg->romDir);
-	for (char* p = dirs; *p; ++p) {
-		if (*p == ':') *p = ' ';
-	}
-	const char* psx = cfg->psxDir[0] ? cfg->psxDir : tr("a psx folder beside it");
-	const char* type = srm_saves(cfg) ? ".srm" : ".sav";
-	char games[2400];
-	snprintf(games, sizeof(games), tr("Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."), dirs, psx);
-	if (cfg->saveDir[0]) snprintf(line, n, tr("%s Saves (%s) are kept in %s."), games, type, cfg->saveDir);
-	else snprintf(line, n, tr("%s Saves (%s) are kept next to the games."), games, type);
-}
-
 static void draw_settings(const Config* cfg, int scr, int sel) {
 	if (sel != confirmRow) confirmRow = -1; /* moved off the row: no longer asked */
 	SettingsGeom g = settings_geom(scr);
@@ -4621,124 +4652,157 @@ static bool settings_poll(Config* cfg) {
 		fprintf(stderr, "library: saves in %s\n", path);
 		return false;
 	}
+	if (pickFor == PICK_XBOX) {
+		/* (kept for RetroDX, #128: no games of RetroDS's own there to list) */
+		snprintf(cfg->xboxDir, sizeof(cfg->xboxDir), "%s", path);
+		save_library_cfg(cfg);
+		snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Xbox games: RetroDS keeps that folder."));
+		fprintf(stderr, "library: the Xbox games' folder is %s\n", path);
+		return false;
+	}
 	if (pickFor == PICK_PSX) snprintf(cfg->psxDir, sizeof(cfg->psxDir), "%s", path);
 	else snprintf(cfg->romDir, sizeof(cfg->romDir), "%s", path);
 	save_library_cfg(cfg);
 	return true;
 }
 
-/* ------------------------------------------------------------ Settings > Folders (Android) */
+/* ------------------------------------------------------------ Settings > System > Folders (Android)
+ * A page in the setup's design (the owner, Dec 13, 2026: "pull from the setup wizard's design
+ * instead": the big buttons no longer fitted once the Xbox folder came): its heading, a line on
+ * what it's for, a row a folder or choice with its value (as Settings' rows, the setup's Your
+ * games too), the chosen row's note and what the last pick did, Back at the bottom left (#107). */
 
-enum { FB_ROMS, FB_PSX, FB_SAVES, FB_BESIDE, FB_TYPE, FB_DATA, FB_BACK };
+enum { FB_ROMS, FB_PSX, FB_XBOX, FB_SAVES, FB_BESIDE, FB_TYPE, FB_DATA, FB_N };
+static const char* const folderIds[FB_N] = { "@fd_snes", "@fd_psx", "rom_dir_xbox", "@fd_saves", "@fd_beside", "@fd_type", "@fd_data" };
 
-static int folders_buttons(const Config* cfg, int* ids) {
+/* the rows shown: Keep saves next to the games only with a save folder chosen */
+static int folders_rows(const Config* cfg, int* ids) {
 	int n = 0;
-	ids[n++] = FB_ROMS, ids[n++] = FB_PSX, ids[n++] = FB_SAVES;
-	if (cfg->saveDir[0]) ids[n++] = FB_BESIDE;
-	ids[n++] = FB_TYPE, ids[n++] = FB_DATA, ids[n++] = FB_BACK;
+	for (int k = 0; k < FB_N; ++k)
+		if (k != FB_BESIDE || cfg->saveDir[0]) ids[n++] = k;
 	return n;
 }
 
-typedef struct {
-	SDL_Rect panel, text, btn[7];
-	float px;
-} FoldersGeom;
-
-static FoldersGeom folders_geom(int scr, int nb) {
-	FoldersGeom g;
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	g.px = px;
-	/* (the first two, the Super Nintendo's and the PlayStation's folders, side by side on one row) */
-	int rows = nb - 1;
-	int m = px * 6, rowH = rows > 5 ? px * 12 : px * 14, gap = px * 3;
-	int pm = px * 2; /* (the panel near the edges, as Settings') */
-	g.panel = (SDL_Rect) { pm, pm, r.w - pm * 2, r.h - pm * 2 };
-	int y = g.panel.y + g.panel.h - px * 6;
-	for (int i = nb - 1; i >= 1; --i) {
-		y -= rowH;
-		g.btn[i] = (SDL_Rect) { g.panel.x + px * 6, y, g.panel.w - px * 12, rowH };
-		if (i == 1) {
-			int half = (g.btn[1].w - gap) / 2;
-			g.btn[0] = (SDL_Rect) { g.btn[1].x, y, half, rowH };
-			g.btn[1].x += half + gap, g.btn[1].w -= half + gap;
-		}
-		y -= gap;
+/* the rows' labels, values and notes (draw_set_row asks action_label / action_value) */
+static const char* folders_label(const char* id) {
+	if (!strcmp(id, "@fd_snes")) return N_("Super Nintendo games");
+	if (!strcmp(id, "@fd_psx")) return N_("PlayStation games");
+	if (!strcmp(id, "@fd_saves")) return N_("Saves");
+	if (!strcmp(id, "@fd_beside")) return N_("Keep saves next to the games");
+	if (!strcmp(id, "@fd_type")) return N_("Save files");
+	if (!strcmp(id, "@fd_data")) return N_("RetroDS folder");
+	return NULL;
+}
+static const char* folders_value(const Config* cfg, const char* id) {
+	static char v[3][160];
+	const char* d = NULL;
+	int slot = 0;
+	if (!strcmp(id, "@fd_snes")) d = cfg->romDir, slot = 0;
+	else if (!strcmp(id, "@fd_psx")) {
+		if (!cfg->psxDir[0]) return N_("Beside the Super Nintendo's");
+		d = cfg->psxDir, slot = 1;
+	} else if (!strcmp(id, "@fd_saves")) {
+		if (!cfg->saveDir[0]) return N_("Next to the games");
+		d = cfg->saveDir, slot = 2;
+	} else if (!strcmp(id, "@fd_type")) return srm_saves(cfg) ? N_(".srm (RetroArch's)") : N_(".sav");
+	else if (!strcmp(id, "@fd_data")) d = android_home() ? android_home() : "RetroDS", slot = 2; /* (Saves' slot: the two aren't drawn as one row) */
+	else return NULL;
+	if (!d[0]) return N_("Not chosen");
+	/* (a folder by its own name; the Super Nintendo's can be several, ':' between them: the first) */
+	char one[1024];
+	snprintf(one, sizeof(one), "%s", d);
+	one[strcspn(one, ":")] = 0;
+	const char* t = strrchr(one, '/');
+	snprintf(v[slot], sizeof(v[slot]), "%.*s", (int) sizeof(v[slot]) - 1, t && t[1] ? t + 1 : one);
+	return v[slot];
+}
+static const char* folders_note(const Config* cfg, int k, char* buf, size_t n) {
+	switch (k) {
+	case FB_ROMS: snprintf(buf, n, tr("Super Nintendo games are read from %s (subfolders too)."), cfg->romDir); return buf;
+	case FB_PSX: return cfg->psxDir[0] ? (snprintf(buf, n, tr("PlayStation games are read from %s (subfolders too)."), cfg->psxDir), buf) : tr("PlayStation games are read from a psx folder beside the Super Nintendo's.");
+	case FB_XBOX: return tr(config_setting("rom_dir_xbox")->note);
+	case FB_SAVES: return cfg->saveDir[0] ? (snprintf(buf, n, tr("Battery saves are kept in %s."), cfg->saveDir), buf) : tr("Battery saves are kept next to the games, as a cartridge's would be on a flash cart.");
+	case FB_BESIDE: return tr("Back to saves next to the games.");
+	case FB_TYPE: return tr("A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it.");
+	case FB_DATA: {
+		char want[1024];
+		const char* home = android_home();
+		if (home && data_folder_wanted(want, sizeof(want)) && strcmp(want, home))
+			snprintf(buf, n, tr("RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start."), home, want);
+		else
+			snprintf(buf, n, tr("RetroDS's own files (states, settings, cheats, overlays) are in %s."), home ? home : "RetroDS");
+		return buf;
 	}
-	int top = g.panel.y + px * 22;
-	g.text = (SDL_Rect) { g.panel.x + px * 8, top, g.panel.w - px * 16, y - top - px * 2 };
+	}
+	return NULL;
+}
+
+/* the page's parts: the rows from under the line at the top, Back at the bottom left */
+typedef struct {
+	SDL_Rect panel, back;
+	int textY, rowsY, x, w, px;
+} FoldersGeom;
+static const char* folders_intro(void) {
+	return tr(N_("Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."));
+}
+static FoldersGeom folders_geom(int scr) {
+	FoldersGeom g;
+	int px = (int) ui_px(scr);
+	g.px = px;
+	g.panel = set_panel(scr);
+	g.back = (SDL_Rect) { g.panel.x + px * 6, g.panel.y + g.panel.h - px * 5 - px * BACK_H, px * BACK_W, px * BACK_H };
+	g.textY = g.panel.y + px * 22;
+	g.x = g.panel.x + px * 10, g.w = g.panel.w - px * 20;
+	g.rowsY = g.textY + ui_font_wrap_height(TF_BODY, g.w, px * 4, folders_intro()) + px * 4;
 	return g;
+}
+/* row i of n: as the setup's (16 tall, 2 apart), closer where seven don't fit above the notes */
+static SDL_Rect folders_row(const FoldersGeom* g, int i, int n) {
+	int px = g->px, room = g->back.y - px * 26 - g->rowsY;
+	int step = SDL_min(px * 18, room / SDL_max(1, n)), h = step - px * 2;
+	return (SDL_Rect) { g->panel.x + px * 6, g->rowsY + i * step, g->panel.w - px * 12, h };
 }
 
 static void draw_folders(const Config* cfg, int scr, int sel) {
-	int ids[7];
-	int nb = folders_buttons(cfg, ids);
-	FoldersGeom g = folders_geom(scr, nb);
-	float px = g.px;
+	suCfg = cfg; /* (for the rows' values) */
+	int ids[FB_N];
+	int n = folders_rows(cfg, ids);
+	FoldersGeom g = folders_geom(scr);
+	int px = g.px;
 	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, g.panel, px * 4);
-	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6, "Folders", C_TEXT);
-	for (int i = 0; i < nb; ++i) {
-		SDL_Rect b = g.btn[i];
-		const char* label = ids[i] == FB_ROMS   ? N_("Super Nintendo folder"): ids[i] == FB_PSX ? N_("PlayStation folder"): ids[i] == FB_SAVES  ? N_("Choose save folder"): ids[i] == FB_BESIDE ? N_("Keep saves next to the games"): ids[i] == FB_TYPE   ? (srm_saves(cfg) ? N_("Save files: .srm (RetroArch's)"): N_("Save files: .sav"))
-		                  : ids[i] == FB_DATA   ? N_("Choose RetroDS folder"): "Back";
-		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, label, C_TEXT);
+	draw_set_heading(scr, g.panel, "Folders", -1);
+	ui_font_wrap(scr, TF_BODY, g.x, g.textY, g.w, px * 4, folders_intro(), C_TEXT);
+	for (int i = 0; i < n; ++i) {
+		SDL_Rect r = folders_row(&g, i, n);
+		const char* id = folderIds[ids[i]];
+		bool s = sel == i;
+		if (i + 1 < n && !s && sel != i + 1) ui_group_line(scr, r.x + px * 6, r.y + r.h + px, r.w - px * 12);
+		if (s) ui_key(scr, r, px * 3, KEY_SEL);
+		draw_set_row(cfg, scr, r, id[0] == '@' ? NULL : config_setting(id), id, s);
 	}
-	int tx = g.text.x, tw = g.text.w, y = g.text.y;
-	SDL_Rect clip = { screens[scr].rect.x + g.text.x, screens[scr].rect.y + g.text.y, g.text.w, g.text.h };
-	ui_clip(scr, &clip);
-	char line[1600];
-	if (pickPending) snprintf(line, sizeof(line), tr("Choose a folder in Android's file picker..."));
-	else folders_text(cfg, line, sizeof(line));
-	y = draw_wrapped(scr, tx, y, tw, px, line, C_TEXT);
-	/* RetroDS's own folder, and where it's going */
-	char want[1024];
-	const char* home = android_home();
-	if (home) {
-		if (data_folder_wanted(want, sizeof(want)) && strcmp(want, home))
-			snprintf(line, sizeof(line), tr("RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start."), home, want);
-		else
-			snprintf(line, sizeof(line), tr("RetroDS's own files (states, settings, cheats, overlays) are in %s."), home);
-		y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_TEXT);
-	}
-	if (settingsMsg[0]) y = draw_wrapped(scr, tx, y + px * 3, tw, px, settingsMsg, C_GOLD);
-	draw_wrapped(scr, tx, y + px * 3, tw, px,
-	             "A game's save already next to it, or in the other type, is copied over the first time you play it. "
-	             ".srm is the type RetroArch uses: choose its saves folder too to share each game's save with it.",
-	             C_DIM);
-	ui_clip(scr, NULL);
+	/* under the rows: the chosen row's note, or the picker under way, then what the last pick did */
+	SDL_Rect last = folders_row(&g, n - 1, n);
+	int y = last.y + last.h + px * 5;
+	char buf[1600];
+	const char* note = pickPending ? tr("Choose a folder in Android's file picker...") : sel < n ? folders_note(cfg, ids[sel], buf, sizeof(buf)) : NULL;
+	if (note) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, note, C_DIM) + px * 2;
+	if (settingsMsg[0]) ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, settingsMsg, C_GOLD);
+	ui_key(scr, g.back, px * 3, sel == n ? KEY_SEL : KEY_PLAIN);
+	ui_label(scr, g.back.x + g.back.w / 2, g.back.y + g.back.h / 2, px * 5, "Back", C_TEXT);
 }
 
-/* One step of the Folders panel; false once it's closed. */
-static bool folders_input(Config* cfg, int ls) {
-	int ids[7];
-	int nb = folders_buttons(cfg, ids);
-	if (foldersSel >= nb) foldersSel = nb - 1;
-	int act = -1;
-	if (btn_pressed(B_DOWN)) foldersSel = (foldersSel + 1) % nb;
-	if (btn_pressed(B_UP)) foldersSel = (foldersSel + nb - 1) % nb;
-	if ((btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && foldersSel <= 1) foldersSel = !foldersSel; /* (the two side by side) */
-	if (btn_pressed(B_A) || btn_pressed(B_START)) act = ids[foldersSel];
-	if (btn_pressed(B_B) || btn_released(B_HOME)) act = FB_BACK;
-	Pointer p;
-	while (ui_next_pointer(&p)) {
-		if (p.screen != ls || p.kind != 1) continue;
-		FoldersGeom g = folders_geom(ls, nb);
-		SDL_Point pt = { p.x, p.y };
-		for (int i = 0; i < nb; ++i) {
-			if (SDL_PointInRect(&pt, &g.btn[i])) foldersSel = i, act = ids[i];
-		}
-		if (act < 0 && !SDL_PointInRect(&pt, &g.panel)) act = FB_BACK;
-	}
-	if (act >= 0 && act != FB_BACK) settingsMsg[0] = 0;
-	switch (act) {
+/* a row used: Android's folder picker for a folder, the other two choices */
+static bool folders_use(Config* cfg, int k) {
+	settingsMsg[0] = 0;
+	switch (k) {
 	case FB_ROMS:
 	case FB_PSX:
+	case FB_XBOX:
 	case FB_SAVES:
 	case FB_DATA:
 		if (pickPending) break;
-		pickFor = act == FB_ROMS ? PICK_ROMS : act == FB_PSX ? PICK_PSX : act == FB_SAVES ? PICK_SAVES : PICK_DATA;
+		pickFor = k == FB_ROMS ? PICK_ROMS : k == FB_PSX ? PICK_PSX : k == FB_XBOX ? PICK_XBOX : k == FB_SAVES ? PICK_SAVES : PICK_DATA;
 		if (android_pick_folder()) pickPending = true;
 		else snprintf(settingsMsg, sizeof(settingsMsg), tr("Couldn't open the file picker."));
 		break;
@@ -4747,18 +4811,45 @@ static bool folders_input(Config* cfg, int ls) {
 		save_library_cfg(cfg);
 		snprintf(settingsMsg, sizeof(settingsMsg), tr("Saves will be kept next to the games."));
 		fprintf(stderr, "library: saves next to the games\n");
-		foldersSel = 1;
 		break;
 	case FB_TYPE:
 		snprintf(cfg->saveExt, sizeof(cfg->saveExt), "%s", srm_saves(cfg) ? "sav" : "srm");
 		save_library_cfg(cfg);
+		haptics_tick(); /* (a value stepped) */
 		fprintf(stderr, "library: saves as .%s\n", cfg->saveExt);
 		break;
-	case FB_BACK:
-		settingsMsg[0] = 0;
-		return false;
-	default:
-		break;
+	}
+	return true;
+}
+
+/* One step of the Folders page; false once it's closed. */
+static bool folders_input(Config* cfg, int ls) {
+	int ids[FB_N];
+	int n = folders_rows(cfg, ids);
+	if (foldersSel > n) foldersSel = n;
+	if (btn_pressed(B_DOWN)) foldersSel = (foldersSel + 1) % (n + 1);
+	if (btn_pressed(B_UP)) foldersSel = (foldersSel + n) % (n + 1);
+	if (foldersSel < n && ids[foldersSel] == FB_TYPE && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) folders_use(cfg, FB_TYPE);
+	if (btn_pressed(B_A) || btn_pressed(B_START)) {
+		if (foldersSel == n) return settingsMsg[0] = 0, false;
+		folders_use(cfg, ids[foldersSel]);
+		if (ids[foldersSel] == FB_BESIDE) foldersSel = 3; /* (the row's gone: Saves) */
+	}
+	if (btn_pressed(B_B) || btn_released(B_HOME)) return settingsMsg[0] = 0, false;
+	Pointer p;
+	while (ui_next_pointer(&p)) {
+		if (p.screen != ls || p.kind != 1) continue;
+		FoldersGeom g = folders_geom(ls);
+		SDL_Point pt = { p.x, p.y };
+		if (SDL_PointInRect(&pt, &g.back) || !SDL_PointInRect(&pt, &g.panel)) return settingsMsg[0] = 0, false;
+		for (int i = 0; i < n; ++i) {
+			SDL_Rect r = folders_row(&g, i, n);
+			if (!SDL_PointInRect(&pt, &r)) continue;
+			foldersSel = i;
+			folders_use(cfg, ids[i]);
+			if (ids[i] == FB_BESIDE) foldersSel = 3;
+			break;
+		}
 	}
 	return true;
 }
@@ -5220,11 +5311,11 @@ static const SetupStep setupSteps[SU_COUNT] = {
 	  { "theme", "accent" }, N_("Later: Settings > Look and Feel > Theme."), SUP_ICON, 2 },
 	{ N_("Your games"),
 #ifdef __ANDROID__
-	  N_("Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp."),
-	  { "@su_snes", "@su_psx", "@su_bios" }, N_("Later: Settings > System > Folders."), SUP_ICON, 0 },
+	  N_("Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."),
+	  { "@su_snes", "@su_psx", "rom_dir_xbox", "@su_bios" }, N_("Later: Settings > System > Folders."), SUP_ICON, 0 },
 #else
-	  N_("The folders your games are in (rom_dir and rom_dir_psx in retrods.cfg). Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp."),
-	  { "@su_snes", "@su_psx", "@su_bios" }, N_("Later: retrods.cfg."), SUP_ICON, 0 },
+	  N_("The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."),
+	  { "@su_snes", "@su_psx", "rom_dir_xbox", "@su_bios" }, NULL, SUP_ICON, 0 }, /* (no words on where they're set here: the owner, Dec 14, 2026) */
 #endif
 	{ N_("The game's screen"),
 	  N_("RetroDS picked the bottom screen for the game: its picture is biggest there. The second screen goes on the other one."), /* (setup_text: the top, or the player's) */
@@ -5368,7 +5459,7 @@ static const char* setup_action_value(const char* id) {
 }
 static const char* setup_action_off(const char* id) {
 #ifndef __ANDROID__
-	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) return N_("Set in retrods.cfg");
+	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) return N_("Can't be changed here");
 #endif
 #ifndef RETRODS_UPDATES
 	if (!strcmp(id, "@su_updates")) return N_("Updates come with RetroDS's releases");
@@ -5400,6 +5491,17 @@ static bool setup_row_off(const Config* cfg, const Setting* st, const char* id) 
  * only once it's other than RetroDS's pick: back to the pick, it's the pick again (a game
  * that wants the other screen, Final Fantasy VI, keeps it; FF6-6). */
 static void setup_use(Config* cfg, const Setting* st, const char* id, int dir) {
+	if (st && st->field == SF_DIR) {
+		/* the Xbox games' folder: Android's folder picker, as the other two (kept for RetroDX, #128) */
+		if (dir < 0 || set_row_off(cfg, st->key)) return;
+#ifdef __ANDROID__
+		if (pickPending) return;
+		pickFor = PICK_XBOX;
+		if (android_pick_folder()) pickPending = true;
+		else snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open the file picker.")), suMsgOk = false;
+#endif
+		return;
+	}
 	if (st && !strcmp(st->key, "swap") && !suSwapChosen) {
 		if (!config_setting_step(cfg, st, dir)) return;
 		if (cfg->swap == suPickedBottom) {
@@ -5528,6 +5630,10 @@ static void draw_setup(const Config* cfg, int scr) {
 		                 : suBios == 2 ? tr("A scph5501.bin is there, but not the dump RetroDS is tested with: games may not start.")
 		                               : tr("PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios.");
 		y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, line, suBios == 1 ? C_GOLD : C_TEXT) + px * 3;
+		/* the Xbox folder (Beta): what it's for, in one line, no date (the owner, Dec 13, 2026, #128),
+		 * while its row is the one chosen (the owner, Dec 14, 2026) */
+		if (setupSel < n && rows[setupSel] && !strcmp(rows[setupSel]->key, "rom_dir_xbox"))
+			y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(N_("Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.")), C_DIM) + px * 3;
 	}
 	if (setupSel < n && !rows[setupSel]) {
 		const char* t1 = NULL, * t2 = NULL;

@@ -206,11 +206,13 @@ The pages:
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
 | **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE) |
-| **System** | Language, Updates, then on Android Folders and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Setup (the first start's setup again: below), Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
+| **System** | Language, Updates, then on Android Folders (a page in the setup's design, below) and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Setup (the first start's setup again: below), Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
 Library Art's and Library Logos' rows are greyed out while SteamGridDB art
 (Integrations) is off, the group saying where to switch it on; each but the key can also be set for one game on the art picker's
 Layout tab (Y on the game list), kept in `steamgriddb/<CODE>/look.cfg`.
+
+**Folders** (Android; the owner, Dec 13, 2026: a page in the setup's design, its rows as Settings' and the setup's, once the big buttons didn't fit with the Xbox folder): a line on what it's for, then Super Nintendo games, PlayStation games, Xbox games (**Beta**), Saves (a folder, or next to the games), Keep saves next to the games (with a save folder chosen), Save files (.sav or .srm, stepped) and RetroDS folder, each with its value; A on a folder opens Android's folder picker. Under the rows the chosen row's note and what the last pick did; Back at the bottom left. The **Beta** tag is a small lit key of the player's Color beside the name (`draw_beta_tag`). The Xbox folder is a row of the settings table of its own kind, `SF_DIR` (a folder: chosen, not stepped; kept in `library.cfg` with the other folders, not in `prefs.cfg`; left out of a bug report's settings and of Reset settings).
 
 **Reset settings to defaults** removes every key of the settings table
 from `prefs.cfg` (folders and other files untouched). **Delete per-game
@@ -322,7 +324,7 @@ The steps, in order (`setupSteps` in `library.c`):
 | **Your files** | none: Not now and Allow along the bottom | Android, until All files access is allowed: why RetroDS needs it, the warning; Allow (lit) opens Android's page, and back with it allowed RetroDS starts again in the RetroDS folder, the setup there at Welcome; Not now is remembered (docs/ANDROID.md) |
 | **Welcome to RetroDS** | none | RetroDS's core, and that each step can be skipped |
 | **Your look** | Light/dark mode, Color | first, so the rest is in the player's look |
-| **Your games** | Super Nintendo games, PlayStation games (Android's folder picker, as Folders'), PlayStation BIOS | whether `scph5501.bin` is in RetroDS/bios and the right dump, by its MD5 (`system.c`'s): Found, Another dump or Not found; A looks again |
+| **Your games** | Super Nintendo games, PlayStation games (Android's folder picker, as Folders'), Xbox games (**Beta**, `rom_dir_xbox`: kept for RetroDX, which sets up and starts NFL 2K5, #128), PlayStation BIOS | whether `scph5501.bin` is in RetroDS/bios and the right dump, by its MD5 (`system.c`'s): Found, Another dump or Not found; A looks again |
 | **The game's screen** | Game screen | with two screens only: what RetroDS picked (`layout_screens`), a drawing of the device's two screens, the game's lit, and on the other screen which one it is. Kept only once it differs from RetroDS's pick: stepped back to the pick, `swap` leaves `prefs.cfg`, so a game that wants the other screen (Final Fantasy VI, FF6-6) keeps it |
 | **Supported Games** | Games shown | the owner's words (Dec 13, 2026): what a second screen is and where the list is (Help, Supported Games); under the row, the supported games listed, as Help's list has them |
 | **The pause menu** | Pause menu | how to open it; its picture (Look and Feel's), Compact or Gallery |

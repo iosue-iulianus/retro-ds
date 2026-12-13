@@ -84,6 +84,7 @@ typedef struct Config {
 	char raCfg[512];      /* RetroArch's retroarch.cfg (retroarch_cfg; default: looked for) */
 	char romDir[1024]; /* library folders, ':'-separated (Settings > Folders: the Super Nintendo's) */
 	char psxDir[1024]; /* the PlayStation games' folder (Settings > Folders); empty: a "psx" folder beside a "snes" one in romDir */
+	char xboxDir[1024]; /* rom_dir_xbox: the Xbox games' folder (the setup, Settings > Folders; Beta): RetroDS keeps it for RetroDX (#128); empty: none */
 	char screenshotDir[512]; /* "Take Screenshot" saves here */
 	char cheatDir[1024]; /* RetroArch .cht folders, ':'-separated (searched two levels deep) */
 	char patchDir[1024]; /* patches, a folder per game in it (GEN-9); default: <assetDir>/patches */
@@ -179,7 +180,7 @@ void config_defaults(Config* c);
  * rows, from this table. A setting is a bool, an int or a string in Config
  * with a list of choices (each with the text retrods.cfg uses), or a number
  * in a range; fast forward is two keys in one row. */
-enum { SF_BOOL, SF_INT, SF_STR, SF_FF };
+enum { SF_BOOL, SF_INT, SF_STR, SF_FF, SF_DIR }; /* (SF_DIR: a folder, chosen in Android's picker, kept in library.cfg: #81) */
 typedef struct {
 	const char* value; /* as retrods.cfg writes it */
 	const char* label; /* as the menu says it */
