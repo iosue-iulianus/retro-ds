@@ -24,6 +24,8 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Display;
+import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
@@ -115,6 +117,41 @@ public class RetroDsActivity extends SDLActivity {
                 return RetroDsActivity.this.onTouch(v, e);
             }
         };
+    }
+
+    /**
+     * The device's Back button (#124). SDL turns KEYCODE_BACK from a game
+     * controller into the controller's back button, the same one as
+     * BUTTON_SELECT, so on the Retroid Pocket Duo (its "Retroid Pocket
+     * Controller" sends both, KEY_BACK and BTN_SELECT) Back acted as
+     * Select. When the controller has a Select of its own, Back goes to SDL
+     * as a key instead (SDL_SCANCODE_AC_BACK), which ui.c makes RetroDS's
+     * menu button. A controller without a separate Select keeps SDL's way:
+     * its Back is its Select.
+     */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && backIsItsOwnButton(event.getDeviceId())) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                if (event.getRepeatCount() == 0) SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_BACK);
+                return true;
+            }
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                SDLActivity.onNativeKeyUp(KeyEvent.KEYCODE_BACK);
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private static boolean backIsItsOwnButton(int deviceId) {
+        InputDevice dev = InputDevice.getDevice(deviceId);
+        if (dev == null) return false;
+        int src = dev.getSources();
+        boolean pad = (src & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+                   || (src & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+        if (!pad) return false; /* (not a controller: SDL already sends Back as a key) */
+        return dev.hasKeys(KeyEvent.KEYCODE_BUTTON_SELECT)[0];
     }
 
     private static final String TAG = "RETRODS";
