@@ -213,6 +213,13 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   `Movies/RetroDS` and a folder of RetroDS's own). Why: capturing play
   without a capture card. Five-minute clips only if asked for (they need
   a real ring buffer and a lower bitrate).
+- **Match display rate on by default** (Dec 13, 2026, #75): the game runs
+  at the display's rate (60.000 frames a second on a 60 Hz screen, 0.16%
+  under a Super Nintendo's), its sound resampled to keep its pitch, as
+  RetroArch's default does. Off, a frame was shown twice every ten seconds
+  or so. The Duo's screens offer only 60 and 120 Hz, no variable rate, so
+  the game's own 60.0988 can't be the screen's. Players who set it
+  themselves keep their setting.
 - **SteamGridDB art** (Dec 6 to 7, 2026, #37): off by default; each
   player enters their own key (the repository is public, so none ships);
   the hero with the game's logo over it on the game list's top screen,
