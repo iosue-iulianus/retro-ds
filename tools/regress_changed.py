@@ -8,8 +8,8 @@ untracked files included. Each changed file is one of:
   and its own tools: that game;
 - something that can't change what the tests run (the wiki, the README, the
   changelog, other docs, Android-only code, the release scripts): nothing;
-- the pause menu (MENU: src/pause_menu.c, #103): the cases that open it,
-  each game's fresh boot and its soak, short (menu_cases); it's drawn and
+- the pause menu (MENU: src/pause_menu.c, #103): the cases that may open
+  it, each game's fresh boot and its soak, short (menu_cases); it's drawn and
   driven between frames, apart from the loop (it's on UI too, so the
   theme check runs);
 - shared (SHARED: the app's own code every game runs, the Makefile, the
@@ -62,14 +62,23 @@ MENU = ["src/pause_menu.c"]
 
 def menu_cases():
     """the case ids a change to the pause menu runs: every case whose script
-    opens it (HOME), and each game's fresh boot and soak, so each game runs
-    with the changed menu"""
+    may open it, and each game's fresh boot and soak, so each game runs with
+    the changed menu. The menu opens on HOME (BACK on Android is HOME by
+    then), a tap no second screen or quick bar takes, SELECT + START with
+    menu_combo, and coming back to the foreground; the script alone can't
+    tell which taps open it, so every case that touches the screens counts
+    (more than need be, still far fewer than every case). Later: a "menu
+    opened" log line, so each run records which cases open it, as their
+    times are recorded."""
     out = []
     for path in sorted(glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))):
         for c in json.load(open(path))["cases"]:
             script = c.get("script", [])
             script = " ".join(script) if isinstance(script, list) else str(script)
-            if re.search(r"\bHOME\b", script) or c["id"].endswith(("-fresh-boot", "-soak")) or "soak" in c:
+            opens = (re.search(r"\bHOME\b", script) or re.search(r"\b(TAP|SWIPE|PINCH|PTR):", script) or
+                     (re.search(r"\bSELECT\b", script) and re.search(r"\bSTART\b", script)) or
+                     "menu_combo" in json.dumps(c) or re.search(r"\b(BACKGROUND|FOREGROUND)\b", script))
+            if opens or c["id"].endswith(("-fresh-boot", "-soak")) or "soak" in c:
                 out.append(c["id"])
     return out
 

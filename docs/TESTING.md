@@ -121,9 +121,10 @@ games by `tools/regress_changed.py`: a game's own sources, rules page,
 cases and tools run that game; shared code (`src/game.c`, `ui.c`, `emu.c`
 ...), the Makefile, the cores' patches, the harness and the suite itself
 run every game; the pause menu (`src/pause_menu.c`, #103) the cases that
-open it (their scripts press HOME) and each game's fresh boot and soak
-(`menu_cases`, games: `menu`), with short soaks; the wiki, the docs and the
-Android build run nothing. A
+may open it (their scripts press HOME, touch the screens or press SELECT
+with START) and each game's fresh boot and soak (`menu_cases`, games:
+`menu`), with short soaks; the wiki, the docs and the Android build run
+nothing. A
 `--soaks short|full`: a soak's first seconds (300 ticks of the same
 seeded script; FF6's battles a tenth as long), or the whole of it; short is
 the default for a `--changed` run that picks some games, full for every
