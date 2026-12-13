@@ -4033,7 +4033,12 @@ int ui_font_width(int font, int capPx, const char* text) {
  * ui_title_block (a game's title: the player's own) both end here. */
 static void font_text_raw(int screen, int font, int x, int cy, int capPx, const char* text, SDL_Color c, int align) {
 	if (!text || !text[0] || capPx <= 0) return;
-	c = key_text_color(screen, x, cy, c);
+#ifdef __ANDROID__
+	/* (played back: its colour was worked out as it was recorded; the fills played back before it
+	 * add their layers again, after the keys', and the light theme's ink went onto selected keys) */
+	if (!replaying)
+#endif
+		c = key_text_color(screen, x, cy, c);
 #ifndef __ANDROID__
 	if (audit_on()) {
 		int w = text_width(font, capPx, text);
