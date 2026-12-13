@@ -1,7 +1,7 @@
 # Menus and settings
 
 How RetroDS's two menus and its settings work: the pause menu during a
-game (`src/game.c`), the game list's Settings (`src/library.c`), and the
+game (`src/pause_menu.c`), the game list's Settings (`src/library.c`), and the
 files settings are kept in (`src/config.c`, `src/main.c`). The settings
 themselves, their keys, names, choices and notes, are one table,
 `config.c`'s `settingsTable`; both menus draw their rows from it, so a row
@@ -77,7 +77,7 @@ from a frontend). Patches isn't on the menu; Submit a bug report is the last row
 ### Achievements
 
 The Game page's Achievements (with RetroAchievements on: `ra.c`'s page,
-`game.c` draws its header; #84, the owner's picks, Dec 10, 2026). Two
+`pause_menu.c` draws its header; #84, the owner's picks, Dec 10, 2026). Two
 layouts, the **Achievements page** setting (Settings > Look and Feel >
 Achievements, for all games; `ra_page`):
 

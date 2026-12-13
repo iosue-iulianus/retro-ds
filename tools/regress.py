@@ -956,6 +956,17 @@ def main():
         carry = self_test_carry()
         wrong = [what for what, ok in carry if not ok]
         print("self-test: a stamp carried over commits the suite doesn't run and across worktrees, %d cases, %s" % (len(carry), "ok" if not wrong else "WRONG: %s" % "; ".join(wrong)))
+        # (#103: the pause menu alone, every game with short soaks; with the loop or shared code, every game whole)
+        import regress_changed
+        places = [(["src/pause_menu.c"], ["menu"]), (["src/smmap.c", "src/pause_menu.c"], ["sm", "menu"]), (["src/pause_menu.c", "src/game.c"], None),
+                  (["src/pause_menu.h"], None), (["src/game.c"], None), (["src/smmap.c"], ["sm"]), (["src/pause_menu.c", "README.md"], ["menu"])]
+        misplaced = [(f, regress_changed.place(f)[0]) for f, t in places if regress_changed.place(f)[0] != t]
+        # (the menu's cases: one opening it, and each game's fresh boot and soak)
+        mc = regress_changed.menu_cases()
+        need = ["app-haptics-pause-menu"] + ["%s-fresh-boot" % g for g in regress_changed.OWN] + ["%s-soak" % g for g in regress_changed.OWN if g != "ff6"] + ["ff6-check-soak"]
+        misplaced += [("menu_cases()", "without %s" % i) for i in need if i not in mc]
+        print("self-test: which games a change runs, %d cases, %s" % (len(places) + len(need), "ok" if not misplaced else "WRONG for %s" % misplaced))
+        wrong += ["placed %s as %s" % m for m in misplaced]
         hook = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hooks", "stop_check.py"), "--self-test"], capture_output=True, text=True)
         print((hook.stdout + hook.stderr).strip())
         return 1 if bad or bad_kinds or wrong or hook.returncode else 0
@@ -978,7 +989,8 @@ def main():
             if not tags:
                 print("Nothing to run: no change touches a game.")
                 tags = ["-"]
-            args.only = (args.only or []) + tags
+            # ("menu": the pause menu's cases, #103)
+            args.only = (args.only or []) + [t for t in tags if t != "menu"] + (regress_changed.menu_cases() if "menu" in tags else [])
             scope = "changed since %s: %s" % (base[:10], " ".join(tags))
     elif args.only:
         scope = "partial: " + " ".join(args.only)
