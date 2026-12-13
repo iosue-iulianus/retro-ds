@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><strong>Download for Android</strong></a> · <a href="https://www.instagram.com/r.etrods">Instagram @r.etrods</a> · <a href="https://discord.gg/nRtEGnj6js">Discord</a>
+  <a href="../../releases/latest"><strong>Download for Android</strong></a> · <a href="https://discord.gg/nRtEGnj6js">Discord</a> · <a href="https://www.instagram.com/r.etrods">Instagram @r.etrods</a>
 </p>
 
 <p align="center">The Discord is for questions, chat and clips. Bugs and game requests go to GitHub's <a href="../../issues/new/choose">issue forms</a>.</p>
