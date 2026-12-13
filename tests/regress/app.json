@@ -836,6 +836,133 @@
    ]
   },
   {
+   "id": "app-pause-l2-r2-bar",
+   "rules": [],
+   "expect": "#123: L2 and R2 on the pause menu's Game page do nothing. On Screens (R1 twice: Super Mario World's This game tab is second, without the bar), R2 lights All games and a change (Right on Game screen) is saved for all games; L2 lights This game and the next change (Right again) is saved for this game. The bar shows the L2 key at its left end and R2 at its right, This game lit at the end.",
+   "state": "harness-file1-overworld",
+   "golden": [],
+   "script": [
+    "120 HOME",
+    "+4 -",
+    "+16 R2",
+    "+4 -",
+    "+10 L2",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R2",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 L2",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "R2 then L2 move the bar, each change going where it says",
+     "match": "\\A[\\s\\S]*?menu: page Screens\\n[\\s\\S]*?menu: changes for all games\\n[\\s\\S]*?setting: swap = \\S+ \\(all games\\)\\n[\\s\\S]*?menu: changes for this game\\n[\\s\\S]*?setting: swap = \\S+ \\(this game\\)\\n"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing from L2 / R2 on the Game page (before Screens)",
+     "match": "menu: opened\\n(?:(?!menu: page)[^\\n]*\\n)*menu: changes"
+    }
+   ]
+  },
+  {
+   "id": "app-pause-tabs-wrap",
+   "rules": [],
+   "expect": "#123: L1 and R1 go round the pause menu's tabs: L1 on the Game page (the first) goes to System (the last), R1 there back to Game; R1 from Game to This game, Super Mario World's second tab.",
+   "state": "harness-file1-overworld",
+   "golden": [],
+   "script": [
+    "120 HOME",
+    "+4 -",
+    "+16 L",
+    "+4 -",
+    "+10 SHOT:last",
+    "+4 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Game, System, Game, This game",
+     "match": "menu: opened\n(?:(?!menu: )[^\\n]*\\n)*menu: page System\n(?:(?!menu: )[^\\n]*\\n)*menu: page Game\n(?:(?!menu: )[^\\n]*\\n)*menu: page This game\n"
+    }
+   ]
+  },
+  {
+   "id": "app-pause-back-steps-back",
+   "rules": [],
+   "expect": "#124: HOME (the device's Back on Android) inside the pause menu steps back as B does: from the achievements page (Super Metroid's set, offline; opened from the Game page) back to the Game page, the menu still open; HOME again closes the menu from there; HOME in play opens it again.",
+   "state": "harness-file1-overworld",
+   "ra_offline": true,
+   "golden": [],
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:achievements",
+    "+4 HOME",
+    "+4 -",
+    "+20 SHOT:game-page",
+    "+4 HOME",
+    "+4 -",
+    "+30 HOME",
+    "+4 -",
+    "+20 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "back to the Game page, then closed, then opened again",
+     "match": "menu: opened\\n(?:(?!menu: closed)[^\\n]*\\n)*menu: achievements closed\\n(?:(?!menu: closed)[^\\n]*\\n)*menu: closed\\n(?:(?!menu: )[^\\n]*\\n)*menu: opened\\n"
+    }
+   ]
+  },
+  {
+   "id": "app-pause-combo-then-back",
+   "rules": [],
+   "expect": "#124: with the menu combo (Select + Start, Android's default), the combo opens the pause menu and the next HOME (the device's Back on Android) closes it; before, the combo marked HOME as used and that HOME did nothing (seen on the Duo, Dec 13, 2026).",
+   "state": "harness-file1-overworld",
+   "settings": {
+    "menu_combo": "select+start"
+   },
+   "golden": [],
+   "script": [
+    "120 SELECT+START",
+    "+4 -",
+    "+30 HOME",
+    "+4 -",
+    "+30 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "opened by the combo, closed by HOME",
+     "match": "menu: opened\\n(?:(?!menu: )[^\\n]*\\n)*menu: closed\\n"
+    }
+   ]
+  },
+  {
    "id": "app-setup-walk",
    "rules": [],
    "expect": "#81, the setup (docs/MENUS.md, The setup), opened with setup_show and walked with A on Next to the end: Welcome (Start, no Back), Your look (Light/dark mode, Color), Your games (the two folders and the BIOS: Not found, with where it goes), the game's screen (RetroDS picked the bottom screen on the Duo's sizes; the device's two screens drawn, the game's lit; the top screen says it's the second screen), Supported Games (the owner's words, then the six supported games listed under Games shown), the pause menu (its picture on the top screen), Game art (the switch, Open steamgriddb.com and the key), Achievements (Sign in), Updates (the warning in gold), All set (Done, no Skip setup). Video clips isn't a step here (no encoder on the PC). Each page on the top screen is the brand header: the logo at the top left, 'Step N of 10' at the top right, the title with the accent under it and the dots, the step's icon on a key of the accent. Each step is one tick; Done closes it (no band in a scripted run) and the game list is there.",
@@ -979,6 +1106,43 @@
      "what": "kept, then RetroDS's pick again",
      "match": "setting: swap = 0 \\(all games\\)\\n(.*\\n)*setup: the game's screen is RetroDS's pick again"
     }
+   ]
+  },
+  {
+   "id": "app-setup-back",
+   "rules": [],
+   "expect": "#81 with #126's Back: the setup opened at Your games (setup_step=2). HOME (the device's Back on the Duo since #126) steps back a page: Your look; B steps back again: Welcome. On Welcome, HOME and B do nothing: the setup stays open (not skipped, no pause menu, the game list doesn't close), Welcome still showing. (If the app had closed, the last picture would be missing.)",
+   "state": "list",
+   "settings": {
+    "setup_show": "1",
+    "setup_step": "2"
+   },
+   "golden": [
+    "still"
+   ],
+   "script": [
+    "60 HOME",
+    "+4 -",
+    "+30 SHOT:look",
+    "+4 B",
+    "+4 -",
+    "+30 SHOT:welcome",
+    "+4 HOME",
+    "+4 -",
+    "+10 B",
+    "+4 -",
+    "+30 SHOT:still"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "back a page twice, to Welcome",
+     "match": "setup: Your games\\n(.*\\n)*setup: Your look\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
+   ],
+   "never_log": [
+    "setup: skipped",
+    "setup: done"
    ]
   }
  ]

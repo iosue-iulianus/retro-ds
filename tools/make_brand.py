@@ -3,6 +3,8 @@
 
     tools/make_brand.py FUTURA_BOLD_ITALIC.otf   everything (button prompts in Futura)
     tools/make_brand.py --logo-only              only the logos, in the existing file
+    tools/make_brand.py --shoulders BARLOW_BOLD_ITALIC.ttf
+                                                 only the shoulder keys, in the existing file
 
 The logo is a picture, assets/brand/retrods-logo.png (transparent; made from
 assets/brand/source/ by tools/logo_transparent.py), not drawn here; for the
@@ -11,6 +13,11 @@ edges black). The
 button prompts are drawn in Futura Bold Italic, which isn't part of the
 repository (a commercial font): without it, --logo-only replaces the logo in
 src/brand_data.c and leaves the other images as they are.
+
+L1, R1, L2 and R2 are drawn in Barlow Bold Italic since Dec 13, 2026 (the
+owner, #123: Barlow instead of Futura, all four italic), with --shoulders: Barlow-BoldItalic.ttf is the
+Barlow Project's (SIL OFL, as assets/fonts' Barlow), from
+https://github.com/google/fonts/raw/main/ofl/barlow/Barlow-BoldItalic.ttf .
 
 Menu and other UI text isn't here: the app draws it in Barlow (assets/fonts,
 embedded by tools/embed_fonts.py).
@@ -49,7 +56,7 @@ def button(futura, letter, size=96):
 
 
 def pill(futura, text, w=100, h=64):
-    """Shoulder-button prompt (L1 / R1): white rounded box, navy lettering; 4x then scaled."""
+    """Shoulder-button prompt (L1 / R1; L / R): white rounded box, navy lettering; 4x then scaled."""
     k = 4
     img = Image.new("RGBA", (w * k, h * k), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -166,9 +173,38 @@ def replace_logo():
         f.write(text)
 
 
+def replace_shoulders(font):
+    """Only the shoulder keys' arrays in the existing src/brand_data.c, the
+    size L1 / R1 were: L1 R1 L2 R2 in Barlow Bold Italic (the owner, Dec 13,
+    2026, #123: all four italic, from a mockup of italic and upright); the
+    ones not there yet added after the last image, and to the table."""
+    with open(OUT) as f:
+        text = f.read()
+    for label in ("L1", "R1", "L2", "R2"):
+        name = f"btn_{label.lower()}"
+        img = pill(font, label)
+        arr = "\n".join(c_array(name, png_bytes(img))) + "\n"
+        head = f"static const unsigned char {name}_png["
+        if head in text:
+            start = text.index(head)
+            end = text.index("};\n", start) + 3
+            text = text[:start] + arr + text[end:]
+        else:
+            table = text.index("const BrandImage brandImages")
+            text = text[:table] + arr + "\n" + text[table:]
+            close = text.index("};", text.index("const BrandImage brandImages"))
+            text = text[:close] + f"\t[BRAND_{name.upper()}] = {{ {name}_png, sizeof({name}_png) }},\n" + text[close:]
+        print(f"{name}: {img.width}x{img.height}")
+    with open(OUT, "w") as f:
+        f.write(text)
+
+
 def main():
     if sys.argv[1:] == ["--logo-only"]:
         replace_logo()
+        return
+    if len(sys.argv) == 3 and sys.argv[1] == "--shoulders":
+        replace_shoulders(sys.argv[2])
         return
     if len(sys.argv) != 2:
         sys.exit(__doc__)
