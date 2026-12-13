@@ -128,7 +128,7 @@
   {
    "id": "app-bug-report-game-list",
    "rules": [],
-   "expect": "The game list's Settings > System has Submit a bug report above Reset settings and Delete per-game settings. Chosen: the row's text asks for what went wrong; 'the list scrolls slowly' typed and Enter: 'Bug report saved in bug-reports' in its place. The report is the app's: the info (made from the game list, the note, the device, every setting, the log's end) and the picture of both screens; no state, no keys.",
+   "expect": "The game list's Settings > System has Submit a bug report (under Setup, #81) above Reset settings and Delete per-game settings. Chosen: the row's text asks for what went wrong; 'the list scrolls slowly' typed and Enter: 'Bug report saved in bug-reports' in its place. The report is the app's: the info (made from the game list, the note, the device, every setting, the log's end) and the picture of both screens; no state, no keys.",
    "state": "list",
    "golden": [],
    "script": [
@@ -145,6 +145,8 @@
     "+6 A",
     "+4 -",
     "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
     "+4 -",
     "+6 DOWN",
     "+4 -",
