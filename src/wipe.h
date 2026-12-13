@@ -69,11 +69,13 @@ void wipe_pace(void);
 
 /* The setup's end (#81; the owner, Dec 13, 2026: "the same branded wipe
  * across both screens we do for game start", then "forget the drop of the
- * bar from the logo and just do the wipe"): the band comes in from the left
- * edge and wipes the screens as now drawn away, left to right, the game list
- * behind it (draw() draws it, after ui_clear), and leaves by the right edge.
- * Returns when it's done; nothing with Off (Game start animation) or in a
- * scripted run, as a game's start. */
+ * bar from the logo and just do the wipe"): the band wipes the screens as
+ * now drawn away, left to right, the game list behind it (draw() draws it,
+ * after ui_clear), and leaves by the right edge.
+ * The band is there from the first frame, at the left edge where a game's
+ * start has it standing, and is gone in 1 s. Returns when it's done;
+ * nothing with Off (Game start animation) or in a scripted run, as a game's
+ * start. */
 void wipe_setup_end(Config* c, void (*draw)(void));
 
 /* Closing a game to the list: the game's screens as now drawn (without its

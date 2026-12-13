@@ -43,6 +43,8 @@ void android_config_defaults(Config* cfg);
 /* Opens Android's folder picker (the activity goes to the background while
  * it's up). False if it couldn't. The answer comes later: */
 bool android_pick_folder(void);
+/* Opens a web page in the browser (an intent; false if none could take it): the setup's steamgriddb.com (#81) */
+bool android_open_url(const char* url);
 /* 1: a folder was picked (its path in out), -1: cancelled, 0: no answer yet. */
 int android_take_picked_folder(char* out, size_t size);
 

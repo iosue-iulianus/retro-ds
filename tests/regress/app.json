@@ -832,6 +832,152 @@
      "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 7,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 8,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 8,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 5\\ ticks\\ \\(menu\\ 21\\.1,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 5\\ ticks\\ \\(menu\\ 21\\.3,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     }
    ]
+  },
+  {
+   "id": "app-setup-walk",
+   "rules": [],
+   "expect": "#81, the setup (docs/MENUS.md, The setup), opened with setup_show and walked with A on Next to the end: Welcome (Start, no Back), Your look (Light/dark mode, Color), Your games (the two folders and the BIOS: Not found, with where it goes), the game's screen (RetroDS picked the bottom screen on the Duo's sizes; the device's two screens drawn, the game's lit; the top screen says it's the second screen), the supported games, the pause menu (its picture on the top screen), Game art (the switch, Open steamgriddb.com and the key), Achievements (Sign in), Updates (the warning in gold), All set (Done, no Skip setup). Video clips isn't a step here (no encoder on the PC). Each page on the top screen is the brand header: the logo at the top left, 'Step N of 10' at the top right, the title with the accent under it and the dots, the step's icon on a key of the accent. Each step is one tick; Done closes it (no band in a scripted run) and the game list is there.",
+   "state": "list",
+   "settings": {
+    "setup_show": "1"
+   },
+   "golden": [
+    "welcome",
+    "games",
+    "screen",
+    "pause",
+    "art",
+    "done"
+   ],
+   "script": [
+    "60 SHOT:welcome",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:look",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:games",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:screen",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:supported",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:pause",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:art",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:achievements",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:updates",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:done",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "every step in order, then done",
+     "match": "setup: opened\\n(.*\\n)*setup: Welcome\\ to\\ RetroDS\\n(.*\\n)*setup: Your\\ look\\n(.*\\n)*setup: Your\\ games\\n(.*\\n)*setup: The\\ game's\\ screen\\n(.*\\n)*setup: The\\ supported\\ games\\n(.*\\n)*setup: The\\ pause\\ menu\\n(.*\\n)*setup: Game\\ art\\n(.*\\n)*setup: Achievements\\n(.*\\n)*setup: Updates\\n(.*\\n)*setup: All\\ set\\n(.*\\n)*setup: done"
+    },
+    {
+     "type": "log",
+     "what": "a tick for each step",
+     "match": "haptics: 1 tick \\(menu 22\\.[0-9]+, item"
+    },
+    {
+     "type": "log",
+     "what": "done written, so it isn't shown again",
+     "match": "setup: done"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-skip-and-again",
+   "rules": [],
+   "expect": "#81: on the setup's first page Left goes from Next to Skip setup (Back isn't there on the first step), A skips it: the game list. Then Settings > System has Setup (Down three times from Language, past Updates and Save states) (its note: the first start's steps again), and choosing it opens the setup again at its first step.",
+   "state": "list",
+   "settings": {
+    "setup_show": "1"
+   },
+   "golden": [
+    "system"
+   ],
+   "script": [
+    "60 LEFT",
+    "+4 -",
+    "+6 SHOT:skip",
+    "+4 A",
+    "+4 -",
+    "+20 SHOT:list",
+    "+10 START",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+10 SHOT:system",
+    "+4 A",
+    "+4 -",
+    "+30 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "skipped, then opened again from System",
+     "match": "setup: opened\\n(.*\\n)*setup: skipped\\n(.*\\n)*setup: opened\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-screen",
+   "rules": [],
+   "expect": "#81: the game's screen step (setup_step=3). Up to its row (Game screen: Bottom screen, RetroDS's pick on the Duo's sizes); Right steps it to Top screen: kept for all games (swap = 0), the drawing lights the top screen and the top screen says it's the game's. Left steps it back to Bottom: RetroDS's pick again, so swap leaves prefs.cfg (a game that wants the other screen, FF6, keeps it).",
+   "state": "list",
+   "settings": {
+    "setup_show": "1",
+    "setup_step": "3"
+   },
+   "golden": [
+    "top"
+   ],
+   "script": [
+    "60 UP",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+16 SHOT:top",
+    "+4 LEFT",
+    "+4 -",
+    "+16 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "kept, then RetroDS's pick again",
+     "match": "setting: swap = 0 \\(all games\\)\\n(.*\\n)*setup: the game's screen is RetroDS's pick again"
+    }
+   ]
   }
  ]
 }

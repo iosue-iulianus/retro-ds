@@ -250,6 +250,21 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   red wipe across both screens when a game starts and closes, two
   variants picked at random, paced to the game's load by default.
   **1 s by default** (Dec 13, 2026); Paced to loading stays a choice.
+- **The setup on first start** (Dec 10 to 13, 2026, #81): players missed
+  where games and the BIOS go, which screen the game is on, art,
+  achievements, clips and updates, so a fresh install opens a short
+  setup, one step a page, every step skippable and the whole of it too,
+  each step setting the real setting; run again from Settings > System.
+  Its look, the owner's picks from mockups (Dec 13): the page on the
+  touch screen with the words and the rows; the other screen a brand
+  header (the logo, the step's number, the title with the accent under
+  it) and the step's icon on a key of the player's Color, not a ring of
+  another colour ("should match with the set color scheme"). Between
+  steps the page slides and the other screen fades; Done ends with the
+  game start's band across both screens, without the drop from the logo
+  ("just do the wipe"), 1 s in all and shown from the first frame. The
+  game's screen is kept only once it differs from RetroDS's pick, so a
+  game that wants the other screen (Final Fantasy VI) keeps it.
 - **Menu haptics** (Dec 11, 2026, #109): a tick on every D-pad move, as
   the best Android frontends do, using Android's own built-in tick, not
   an effect of RetroDS's.

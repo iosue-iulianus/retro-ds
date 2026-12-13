@@ -13,6 +13,7 @@ const char* android_home(void) { return getenv("RETRODS_HOME"); }
 void android_config_defaults(Config* c) { (void) c; }
 static int pickAsked;
 bool android_pick_folder(void) { pickAsked = 1; return true; }
+bool android_open_url(const char* url) { fprintf(stderr, "stub: open %s\n", url); return true; }
 int android_take_picked_folder(char* o, size_t n) {
 	if (!pickAsked) return 0;
 	pickAsked = 0;

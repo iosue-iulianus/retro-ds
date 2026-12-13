@@ -129,6 +129,9 @@ typedef struct Config {
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
 	char startAnim[8];    /* game_start_animation (#95): paced | 1.5 | 1 | 0.5 | off: the band's wipe when a game starts or closes */
 	bool startAnimTest;   /* game_start_animation_test: the animation in a scripted run too (look, duo-run; off otherwise) */
+	bool setupDone;       /* setup_done: the setup (#81) was finished or skipped, or RetroDS was here before it (prefs.cfg) */
+	bool setupShow;       /* setup_show: the setup opens with the game list anyway (the tests; not kept) */
+	int setupStep;        /* setup_step: the step it opens at, with setup_show (the tests' pictures of each) */
 	char raBannerStyle[8];  /* ra_banner_style (#84): card | pill | corner: how RetroAchievements' notices look */
 	char raBannerPos[16];   /* ra_banner_position (#84): top_left | top_center | top_right | bottom_left | bottom_center | bottom_right */
 	char raPage[8];         /* ra_page (#84): list | grid: the achievements page in the pause menu */

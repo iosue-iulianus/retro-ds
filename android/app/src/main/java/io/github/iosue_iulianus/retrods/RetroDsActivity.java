@@ -669,6 +669,19 @@ public class RetroDsActivity extends SDLActivity {
         });
     }
 
+    /** Called by the native side (game thread): a web page in the browser (the setup's steamgriddb.com, #81). */
+    public void openUrl(String url) {
+        runOnUiThread(() -> {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (ActivityNotFoundException e) {
+                Log.e(TAG, "no browser for " + url + ": " + e);
+            }
+        });
+    }
+
     /** Called by the native side (game thread): opens Android's folder picker. */
     public void pickRomFolder() {
         runOnUiThread(() -> {
