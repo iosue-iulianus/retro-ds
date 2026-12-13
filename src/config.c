@@ -21,7 +21,7 @@ void config_defaults(Config* c) {
 	strcpy(c->scale, "4:3");
 	strcpy(c->mapScale, "fit"); /* (the owner, Dec 7, 2026) */
 	strcpy(c->accent, "red");
-	strcpy(c->startAnim, "paced");
+	strcpy(c->startAnim, "1"); /* (1 s: the owner, Dec 13, 2026; Paced to loading until then) */
 	strcpy(c->raBannerStyle, "corner"); /* (the owner's defaults, Dec 12, 2026, #84) */
 	strcpy(c->raBannerPos, "top_right");
 	strcpy(c->raPage, "list");

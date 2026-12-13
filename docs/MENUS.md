@@ -267,9 +267,10 @@ it, over a black game screen, `assets/menus/` embedded by
 `tools/embed_menus.py`. SteamGridDB's art switch and
 key are on Integrations (#90); RetroAchievements' look is its own group,
 **Achievements** (#84): Banner style, Banner position, Achievements page
-(the pause menu's Achievements, above). **Game start animation** (#95): Paced to loading (the
-default: as long as the game's last load took, 1.2 s at least and about
-2.5 s at most), 1.5 s, 1 s, 0.5 s, Off (no band when a game starts or
+(the pause menu's Achievements, above). **Game start animation** (#95): Paced to loading (as long
+as the game's last load took, 1.2 s at least and about 2.5 s at most),
+1.5 s, 1 s (the default: the owner, Dec 13, 2026; Paced to loading until
+then), 0.5 s, Off (no band when a game starts or
 closes, or when RetroDS closes). Y on the game
 list with SteamGridDB on and no key opens it at the key's row.
 

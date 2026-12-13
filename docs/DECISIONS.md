@@ -242,6 +242,7 @@ The menus as they are today are `docs/MENUS.md`; this is why.
 - **The game start animation** (Dec 10, 2026, #95): the reels' slanted
   red wipe across both screens when a game starts and closes, two
   variants picked at random, paced to the game's load by default.
+  **1 s by default** (Dec 13, 2026); Paced to loading stays a choice.
 - **Menu haptics** (Dec 11, 2026, #109): a tick on every D-pad move, as
   the best Android frontends do, using Android's own built-in tick, not
   an effect of RetroDS's.

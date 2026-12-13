@@ -218,6 +218,7 @@
    "rules": [],
    "state": "list",
    "settings": {
+    "game_start_animation": "paced",
     "game_start_animation_test": 1
    },
    "env": {
@@ -249,6 +250,7 @@
    "rules": [],
    "state": "fresh",
    "settings": {
+    "game_start_animation": "paced",
     "game_start_animation_test": 1
    },
    "env": {
@@ -269,10 +271,36 @@
    ]
   },
   {
+   "id": "app-start-wipe-default",
+   "rules": [],
+   "expect": "#95: Game start animation is 1 s unless the player sets another (the owner, Dec 13, 2026; Paced to loading until then): a game started from the list with nothing set takes 1 s from the press to the band's end, 0.62 s to the band and 0.38 s wiping, not paced to the game's last load. Paced to loading set (the cases beside this one): 0.75 s and 0.45 s when no load has been timed yet.",
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "env": {
+    "RETRODS_WIPE_WAY": "drop"
+   },
+   "golden": [],
+   "script": [
+    "30 A",
+    "+1 -",
+    "120 SHOT:game"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "1 s in all, and not paced",
+     "match": "start: the band, drop, then skew, 0\\.62 s to the band and 0\\.38 s wiping$"
+    }
+   ]
+  },
+  {
    "id": "app-close-retrods",
    "rules": [],
    "state": "list",
    "settings": {
+    "game_start_animation": "paced",
     "game_start_animation_test": 1
    },
    "script": [
