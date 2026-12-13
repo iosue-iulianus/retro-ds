@@ -1260,13 +1260,11 @@
   {
    "id": "app-setup-files",
    "rules": [],
-   "expect": "#81, the owner's pick B: without All files access (RETRODS_FILES_ACCESS=0 stands for Android's answer) the setup opens at Your files: why RetroDS needs it, that Allow opens Android's page, the warning (grey here, gold on Android, where the app's own folder is deleted on uninstall); along the bottom Back (greyed), Not now, and Allow lit in the accent. 'Step 1 of 11' on the PC (12 on Android). Left to Not now, A: remembered, then Welcome.",
+   "expect": "#81, the owner's pick B: without All files access (setup_files_test=1 stands for Android's answer) the setup opens at Your files: why RetroDS needs it, that Allow opens Android's page, the warning (grey here, gold on Android, where the app's own folder is deleted on uninstall); along the bottom Back (greyed), Not now, and Allow lit in the accent. 'Step 1 of 11' on the PC (12 on Android). Left to Not now, A: remembered, then Welcome.",
    "state": "list",
    "settings": {
-    "setup_show": "1"
-   },
-   "env": {
-    "RETRODS_FILES_ACCESS": "0"
+    "setup_show": "1",
+    "setup_files_test": "1"
    },
    "golden": [
     "files"

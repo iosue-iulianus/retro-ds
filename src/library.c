@@ -5270,9 +5270,9 @@ static int suBios = -1;       /* the PlayStation BIOS: -1 not looked at, 0 not t
 static bool suGamesChanged;   /* a ROM folder chosen: the list made again */
 
 /* a step this device has: clips on Android (with an encoder), the game's screen with two screens */
-/* RETRODS_FILES_ACCESS=0: Your files shown as if access weren't allowed (the tests, a Duo run) */
+/* setup_files_test: Your files shown as if access weren't allowed (the tests, a Duo run) */
 static bool setup_files_test(void) {
-	return getenv("RETRODS_FILES_ACCESS") && !strcmp(getenv("RETRODS_FILES_ACCESS"), "0");
+	return suCfg && suCfg->setupFilesTest;
 }
 static bool setup_step_shown(int step) {
 #ifdef __ANDROID__
@@ -5680,6 +5680,7 @@ static void setup_anim_free(void) {
 
 /* opens the setup at a step (first: it's opening) */
 static void setup_go(const Config* cfg, int step) {
+	suCfg = cfg;
 	if (!setupOpen) {
 		suPickedBottom = cfg->swap, suSwapChosen = cfg->swapChosen;
 		suFrom = -1, suMsg[0] = 0, suBios = -1;

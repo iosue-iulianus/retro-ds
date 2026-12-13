@@ -365,7 +365,7 @@ there) writes it without showing it. A scripted run never opens it by
 itself: `setup_show=1` opens it with the game list, at `setup_step=N`
 (the enum's index: the tests' pictures). `setup_first_start_test=1` makes a
 scripted run follow the rule (the cases, a Duo run in its test folder);
-`RETRODS_FILES_ACCESS=0` shows Your files as if access weren't allowed.
+`setup_files_test=1` shows Your files as if access weren't allowed.
 
 ## Haptics
 

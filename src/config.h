@@ -133,6 +133,7 @@ typedef struct Config {
 	bool setupShow;       /* setup_show: the setup opens with the game list anyway (the tests; not kept) */
 	int setupStep;        /* setup_step: the step it opens at, with setup_show (the tests' pictures of each) */
 	bool setupFirstStartTest; /* setup_first_start_test: the first-start rule in a scripted run too (the tests, a Duo run; off otherwise) */
+	bool setupFilesTest;  /* setup_files_test: the setup's Your files shown as if All files access weren't allowed (the tests, a Duo run) */
 	char raBannerStyle[8];  /* ra_banner_style (#84): card | pill | corner: how RetroAchievements' notices look */
 	char raBannerPos[16];   /* ra_banner_position (#84): top_left | top_center | top_right | bottom_left | bottom_center | bottom_right */
 	char raPage[8];         /* ra_page (#84): list | grid: the achievements page in the pause menu */

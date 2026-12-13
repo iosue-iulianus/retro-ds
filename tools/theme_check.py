@@ -262,8 +262,8 @@ RUNS = [
                   press("A") + ["+30 SHOT:setup-updates"] + press("A") + ["+30 SHOT:setup-done"],
     },
     {
-        # the setup's first page on Android without All files access (RETRODS_FILES_ACCESS=0 on the PC, #81)
-        "name": "setup-files", "game": "smw", "state": "list", "settings": {"setup_show": "1"}, "env": {"RETRODS_FILES_ACCESS": "0"},
+        # the setup's first page on Android without All files access (setup_files_test=1 on the PC, #81)
+        "name": "setup-files", "game": "smw", "state": "list", "settings": {"setup_show": "1", "setup_files_test": "1"},
         "pages": [("setup-files", "the setup's Your files (All files access: Not now, Allow lit)")],
         "script": ["60 SHOT:setup-files"],
     },
