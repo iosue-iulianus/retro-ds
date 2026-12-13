@@ -433,6 +433,20 @@ void wipe_start(Config* c, const char* rom, bool list) {
 	                     !strcmp(c->startAnim, "paced") ? " (paced to the last load)" : "");
 }
 
+bool wipe_setup_start(Config* c) {
+	wipe_start(c, "setup", true);
+	timed = false; /* (no game loaded: nothing for Paced to loading, no load in the log) */
+	if (animate) fprintf(stderr, "setup: done, the band wipes to the game list\n");
+	return animate;
+}
+
+void wipe_setup_play(void (*draw)(void)) {
+	if (kind != W_START || !animate) return;
+	wipe_wait_band();
+	if (!uiQuit) wipe_play_over_game(draw);
+	finish();
+}
+
 bool wipe_snapshot_due(void) {
 	return kind == W_START && snapDue;
 }

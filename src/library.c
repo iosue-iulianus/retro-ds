@@ -5222,6 +5222,7 @@ static const SetupStep setupSteps[SU_COUNT] = {
 /* each step's picture from Settings (game_page_icon's; -1: the RetroDS logo) */
 static const int setupIcon[SU_COUNT] = { -1, 2, 0, 1, 0, 3, 4, GAME_ICON_INTEGRATIONS, GAME_ICON_INTEGRATIONS, GAME_ICON_SYSTEM, -1 };
 static bool setupOpen;
+static bool suDone; /* closed with Done (the band wipes to the list), not Skip setup */
 static bool setupPickedBottom; /* the game's screen RetroDS picked (layout_screens), as the setup opened */
 /* a step's words (the game's screen: the one RetroDS picked on this device) */
 static const char* setup_text(int step) {
@@ -5640,7 +5641,7 @@ static bool setup_input(Config* cfg, int ls) {
 	if (btn_pressed(B_A) || btn_pressed(B_START)) {
 		if (setupSel < n) pane_use(cfg, rows[setupSel], ids[setupSel], 1);
 		else if (b == 0) {
-			if (last) return false;
+			if (last) return suDone = true, false;
 			setup_open_at(cfg, setupStep + 1);
 		} else if (b == 1) return false;
 		else if (!first) setup_open_at(cfg, setupStep - 1);
@@ -5652,7 +5653,7 @@ static bool setup_input(Config* cfg, int ls) {
 		SetupGeom g = setup_geom(ls);
 		SDL_Point q = { pt.x, pt.y };
 		if (SDL_PointInRect(&q, &g.next)) {
-			if (last) return false;
+			if (last) return suDone = true, false;
 			setup_open_at(cfg, setupStep + 1);
 			return true;
 		}
@@ -5671,6 +5672,23 @@ static bool setup_input(Config* cfg, int ls) {
 		}
 	}
 	return true;
+}
+
+/* the setup's end: the band wipes from it to the game list, as a game's start (#81) */
+static Config* suEndCfg;
+static int suEndLs, suEndSel, suEndScroll;
+static void setup_end_list(void) {
+	draw_list(suEndCfg, suEndLs, suEndSel, suEndScroll);
+	if (nScreens > 1) draw_preview(suEndCfg, ui_other_screen(), suEndSel);
+}
+static void setup_frame(Config* cfg, int ls, int sel, int scroll);
+static void setup_end(Config* cfg, int ls, int sel, int scroll) {
+	if (!wipe_setup_start(cfg)) return;
+	ui_clear();
+	setup_frame(cfg, ls, sel, scroll); /* (the setup's last page, the logo now without its underline) */
+	wipe_snapshot();
+	suEndCfg = cfg, suEndLs = ls, suEndSel = sel, suEndScroll = scroll;
+	wipe_setup_play(setup_end_list);
 }
 
 /* one frame of the setup as it rests: its page on the list's screen, its picture on the other */
@@ -5938,7 +5956,17 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 #endif
 		if (setupOpen) {
 			/* the setup (#81): its page on the list's screen, its picture on the other */
-			if (!setup_input(cfg, ls)) setupOpen = false, suFrom = -1, setup_anim_free();
+			if (!setup_input(cfg, ls)) {
+				setupOpen = false, suFrom = -1, setup_anim_free();
+				if (suDone) {
+					/* Done: the setup's last page, then the band across both screens to the list */
+					suDone = false;
+					setupOpen = true;
+					setup_end(cfg, ls, sel, scroll);
+					setupOpen = false;
+					continue;
+				}
+			}
 			haptics_menu(HP(HP_PAGE, 40 + setupStep), setupSel, 0);
 			pressed = false;
 			ui_clear();
