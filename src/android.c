@@ -804,6 +804,35 @@ bool android_open_url(const char* url) {
 	return ok;
 }
 
+/* a no-argument boolean method of the activity's (false if it isn't there) */
+static bool activity_bool(const char* name) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, name, "()Z");
+	bool ok = m && (*env)->CallBooleanMethod(env, activity, m);
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		ok = false;
+	}
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return ok;
+}
+bool android_files_allowed(void) {
+	return activity_bool("filesAllowed");
+}
+bool android_files_ask(void) {
+	return activity_bool("askForFiles");
+}
+void android_files_not_now(void) {
+	activity_bool("filesNotNow");
+}
+void android_restart(void) {
+	activity_bool("restartApp");
+}
+
 bool android_pick_folder(void) {
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
 	jobject activity = (jobject) SDL_AndroidGetActivity();

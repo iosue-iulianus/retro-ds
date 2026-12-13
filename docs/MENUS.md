@@ -308,7 +308,7 @@ Achievements group (its look is there, as SteamGridDB's art's is; #84).
 ## The setup
 
 A short guide on a fresh install's first start (#81; the owner's picks,
-Dec 13, 2026), over the game list, after Android's All files access:
+Dec 13, 2026), over the game list, Android's All files access its first page:
 one step a page, worked with the pad or touch. Each step's rows are the
 real settings (`settingsTable`'s, written to `prefs.cfg` as Settings
 writes them) or Settings' own actions, so nothing is set twice. Every
@@ -319,6 +319,7 @@ The steps, in order (`setupSteps` in `library.c`):
 
 | Step | Rows | |
 |---|---|---|
+| **Your files** | none: Not now and Allow along the bottom | Android, until All files access is allowed: why RetroDS needs it, the warning; Allow (lit) opens Android's page, and back with it allowed RetroDS starts again in the RetroDS folder, the setup there at Welcome; Not now is remembered (docs/ANDROID.md) |
 | **Welcome to RetroDS** | none | RetroDS's core, and that each step can be skipped |
 | **Your look** | Light/dark mode, Color | first, so the rest is in the player's look |
 | **Your games** | Super Nintendo games, PlayStation games (Android's folder picker, as Folders'), PlayStation BIOS | whether `scph5501.bin` is in RetroDS/bios and the right dump, by its MD5 (`system.c`'s): Found, Another dump or Not found; A looks again |
@@ -362,7 +363,9 @@ writes `setup_done = 1` to `prefs.cfg`; RetroDS closed in the middle
 shows it again. An update over an older version (one of those files
 there) writes it without showing it. A scripted run never opens it by
 itself: `setup_show=1` opens it with the game list, at `setup_step=N`
-(the enum's index: the tests' pictures).
+(the enum's index: the tests' pictures). `setup_first_start_test=1` makes a
+scripted run follow the rule (the cases, a Duo run in its test folder);
+`RETRODS_FILES_ACCESS=0` shows Your files as if access weren't allowed.
 
 ## Haptics
 

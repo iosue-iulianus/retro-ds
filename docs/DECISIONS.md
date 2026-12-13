@@ -273,7 +273,12 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   game start's band across both screens, without the drop from the logo
   ("just do the wipe"), 1 s in all and shown from the first frame. The
   game's screen is kept only once it differs from RetroDS's pick, so a
-  game that wants the other screen (Final Fantasy VI) keeps it.
+  game that wants the other screen (Final Fantasy VI) keeps it. All files
+  access is asked on the setup's first page, Your files, not in Android's
+  dialog (Dec 13): Allow lit in the accent, Not now beside it (not lit: it
+  shouldn't be the inviting choice). All files access stays the permission:
+  folder-by-folder grants give no paths, and the app's own folder is
+  deleted on uninstall.
 - **Menu haptics** (Dec 11, 2026, #109): a tick on every D-pad move, as
   the best Android frontends do, using Android's own built-in tick, not
   an effect of RetroDS's.

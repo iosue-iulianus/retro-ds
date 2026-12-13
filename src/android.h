@@ -45,6 +45,14 @@ void android_config_defaults(Config* cfg);
 bool android_pick_folder(void);
 /* Opens a web page in the browser (an intent; false if none could take it): the setup's steamgriddb.com (#81) */
 bool android_open_url(const char* url);
+/* All files access (MANAGE_EXTERNAL_STORAGE): granted (always before Android 11), and
+ * Android's page for it opened (false if none could be): the setup's first page (#81) */
+bool android_files_allowed(void);
+bool android_files_ask(void);
+/* Not now: remembered (the launcher's reminder at each start); RetroDS closed and started again
+ * (the setup, once All files access is allowed: its files move to the RetroDS folder) */
+void android_files_not_now(void);
+void android_restart(void);
 /* 1: a folder was picked (its path in out), -1: cancelled, 0: no answer yet. */
 int android_take_picked_folder(char* out, size_t size);
 

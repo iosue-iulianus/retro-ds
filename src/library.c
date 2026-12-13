@@ -5198,7 +5198,7 @@ static bool open_art_picker(const Config* cfg, int sel) {
  * nothing is set twice. Every step can be skipped, the whole setup too; it's
  * run again from Settings > System > Setup. Between steps the page slides and
  * the picture fades; Done ends with the band across both screens. */
-enum { SU_WELCOME, SU_THEME, SU_GAMES, SU_SCREEN, SU_SUPPORTED, SU_PAUSE, SU_CLIPS, SU_SGDB, SU_RA, SU_UPDATES, SU_DONE, SU_COUNT };
+enum { SU_FILES, SU_WELCOME, SU_THEME, SU_GAMES, SU_SCREEN, SU_SUPPORTED, SU_PAUSE, SU_CLIPS, SU_SGDB, SU_RA, SU_UPDATES, SU_DONE, SU_COUNT };
 enum { SUP_ICON, SUP_SCREENS, SUP_PAUSE };
 typedef struct {
 	const char* title;
@@ -5209,6 +5209,9 @@ typedef struct {
 	int icon;            /* game_page_icon's (-1: the RetroDS logo) */
 } SetupStep;
 static const SetupStep setupSteps[SU_COUNT] = {
+	{ N_("Your files"), /* (Android, until All files access is allowed: the launcher's dialog, in the setup's look; the owner, Dec 13, 2026) */
+	  N_("RetroDS reads your games from your ROM folders and keeps its save states, BIOS, cheats and game logos in a RetroDS folder on your storage (screenshots and clips go in Pictures/RetroDS). Android calls this All files access."),
+	  { NULL }, N_("Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."), SUP_ICON, GAME_ICON_SYSTEM },
 	{ N_("Welcome to RetroDS"),
 	  N_("We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."),
 	  { NULL }, N_("Run it again any time: Settings > System > Setup."), SUP_ICON, -1 },
@@ -5267,7 +5270,16 @@ static int suBios = -1;       /* the PlayStation BIOS: -1 not looked at, 0 not t
 static bool suGamesChanged;   /* a ROM folder chosen: the list made again */
 
 /* a step this device has: clips on Android (with an encoder), the game's screen with two screens */
+/* RETRODS_FILES_ACCESS=0: Your files shown as if access weren't allowed (the tests, a Duo run) */
+static bool setup_files_test(void) {
+	return getenv("RETRODS_FILES_ACCESS") && !strcmp(getenv("RETRODS_FILES_ACCESS"), "0");
+}
 static bool setup_step_shown(int step) {
+#ifdef __ANDROID__
+	if (step == SU_FILES) return !android_files_allowed() || setup_files_test();
+#else
+	if (step == SU_FILES) return setup_files_test(); /* (the tests: Android's page on the PC) */
+#endif
 	if (step == SU_CLIPS) return clip_available();
 	if (step == SU_SCREEN) return nScreens > 1;
 	return true;
@@ -5287,6 +5299,11 @@ static int setup_shown(int step, int* at) {
 		++n;
 	}
 	return n;
+}
+/* Your files (the owner's pick, Dec 13, 2026): Allow the page's main button (Next's place, lit),
+ * Not now in Skip setup's place */
+static bool setup_files_b(void) {
+	return setupStep == SU_FILES;
 }
 /* a step's words (the game's screen: the one RetroDS picked on this device, or the player's) */
 static const char* setup_text(int step) {
@@ -5412,6 +5429,10 @@ static void setup_use(Config* cfg, const Setting* st, const char* id, int dir) {
 		if (android_pick_folder()) pickPending = true;
 		else snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open the file picker.")), suMsgOk = false;
 #endif
+	} else if (!strcmp(id, "@su_files")) {
+#ifdef __ANDROID__
+		if (!android_files_ask()) snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open Android's settings: allow All files access for RetroDS there.")), suMsgOk = false;
+#endif
 	} else if (!strcmp(id, "@su_bios")) {
 		suBios = setup_bios_check();
 		snprintf(suMsg, sizeof(suMsg), "%s", suBios ? tr("Looked again.") : tr("Still not found."));
@@ -5517,6 +5538,7 @@ static void draw_setup(const Config* cfg, int scr) {
 		if (t1) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(t1), C_DIM) + px * 2;
 		if (t2) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, t2, C_GOLD) + px * 2;
 	}
+	if (setupStep == SU_FILES) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(N_("Allow opens Android's page for it: switch it on for RetroDS, then come back.")), C_DIM) + px * 3;
 	if (suMsg[0]) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, suMsg, suMsgOk ? C_GOLD : C_TEXT) + px * 3;
 	if (nScreens < 2 && s->pic == SUP_PAUSE) {
 		/* (one screen: the pause menu's picture here) */
@@ -5561,7 +5583,7 @@ static void draw_setup(const Config* cfg, int scr) {
 		}
 	} else if (s->after) {
 #ifdef __ANDROID__
-		bool warn = setupStep == SU_UPDATES; /* (never uninstall: Android deletes the app's states with it) */
+		bool warn = setupStep == SU_UPDATES || setupStep == SU_FILES; /* (Android deletes the app's own folder, states with it, on uninstall) */
 #else
 		bool warn = false;
 #endif
@@ -5577,10 +5599,11 @@ static void draw_setup(const Config* cfg, int scr) {
 	ui_inactive(false);
 	if (!last) {
 		ui_key(scr, g.skip, px * 3, b == 1 ? KEY_SEL : KEY_PLAIN);
-		label_fit(scr, g.skip.x + g.skip.w / 2, g.skip.y + g.skip.h / 2, px * 5, g.skip.w - px * 4, g.skip.h, tr("Skip setup"));
+		label_fit(scr, g.skip.x + g.skip.w / 2, g.skip.y + g.skip.h / 2, px * 5, g.skip.w - px * 4, g.skip.h, tr(setup_files_b() ? N_("Not now") : N_("Skip setup")));
 	}
+	const char* nw = setup_files_b() ? N_("Allow") : setupStep == SU_FILES ? N_("Not now") : first ? N_("Start") : last ? N_("Done") : N_("Next");
 	ui_key(scr, g.next, px * 3, b == 0 ? KEY_SEL : KEY_LIT);
-	ui_label(scr, g.next.x + g.next.w / 2, g.next.y + g.next.h / 2, px * 5, first ? N_("Start") : last ? N_("Done") : N_("Next"), b == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT)));
+	ui_label(scr, g.next.x + g.next.w / 2, g.next.y + g.next.h / 2, px * 5, nw, b == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT)));
 }
 
 /* the step's icon on a key of the player's Color, centred in b (square); the logo for the first and last */
@@ -5687,8 +5710,28 @@ static void setup_mark_done(Config* cfg, const char* why) {
 	fprintf(stderr, "setup: %s\n", why);
 }
 
+/* Not now on Your files: remembered (the launcher reminds at each start that RetroDS's files are
+ * in its own folder), then the next step */
+static void setup_files_not_now(Config* cfg, int next) {
+#ifdef __ANDROID__
+	android_files_not_now();
+#endif
+	fprintf(stderr, "setup: All files access: not now\n");
+	setup_go(cfg, next);
+}
+
 /* a frame's input; false when the setup closes (suDone: with Done) */
 static bool setup_input(Config* cfg, int ls) {
+#ifdef __ANDROID__
+	if (setupStep == SU_FILES && android_files_allowed() && !setup_files_test()) {
+		/* back from Android's page with access allowed: RetroDS starts again in its RetroDS
+		 * folder (until now its files were in its own: LauncherActivity.dataDir), and the setup
+		 * opens there afresh, at Welcome (Your files isn't a step any more) */
+		static bool asked;
+		if (!asked) asked = true, fprintf(stderr, "setup: All files access allowed: RetroDS starts again in its folder\n"), android_restart();
+		return true;
+	}
+#endif
 	sgdb_key_poll();
 	ra_dialog_poll();
 	if (typing) return true; /* (SteamGridDB's key or the sign-in typed here: the keyboard's, until Enter or Esc) */
@@ -5725,6 +5768,8 @@ static bool setup_input(Config* cfg, int ls) {
 	b = setupSel - n;
 	if (btn_pressed(B_A) || btn_pressed(B_START)) {
 		if (setupSel < n) setup_use(cfg, rows[setupSel], ids[setupSel], 1);
+		else if (b == 0 && setup_files_b()) setup_use(cfg, NULL, "@su_files", 1); /* (b: Allow) */
+		else if (b == 1 && setup_files_b()) setup_files_not_now(cfg, next);
 		else if (b == 0 && last) return suDone = true, false;
 		else if (b == 0) setup_go(cfg, next);
 		else if (b == 1) return suDone = false, false;
@@ -5736,6 +5781,14 @@ static bool setup_input(Config* cfg, int ls) {
 		if (pt.screen != ls || pt.kind != 1) continue;
 		SetupGeom g = setup_geom(ls);
 		SDL_Point q = { pt.x, pt.y };
+		if (setup_files_b() && SDL_PointInRect(&q, &g.next)) {
+			setup_use(cfg, NULL, "@su_files", 1);
+			return true;
+		}
+		if (setup_files_b() && SDL_PointInRect(&q, &g.skip)) {
+			setup_files_not_now(cfg, next);
+			return true;
+		}
 		if (SDL_PointInRect(&q, &g.next)) {
 			if (last) return suDone = true, false;
 			setup_go(cfg, next);

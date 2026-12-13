@@ -96,6 +96,7 @@ MARKS = {
     "settings-integrations-esde": "RetroDS in ES-DE",
     "settings-system": "Updates",
     "setup-welcome": "Skip setup",
+    "setup-files": "Allow",
     "setup-look": "Light/dark mode",
     "setup-games": "PlayStation BIOS",
     "setup-screen": "Second screen",
@@ -259,6 +260,12 @@ RUNS = [
                   press("DOWN") + press("A") + ["+30 SHOT:setup-supported"] + press("A") +
                   ["+30 SHOT:setup-pause"] + press("A") + ["+30 SHOT:setup-art"] + press("A") + ["+30 SHOT:setup-achievements"] +
                   press("A") + ["+30 SHOT:setup-updates"] + press("A") + ["+30 SHOT:setup-done"],
+    },
+    {
+        # the setup's first page on Android without All files access (RETRODS_FILES_ACCESS=0 on the PC, #81)
+        "name": "setup-files", "game": "smw", "state": "list", "settings": {"setup_show": "1"}, "env": {"RETRODS_FILES_ACCESS": "0"},
+        "pages": [("setup-files", "the setup's Your files (All files access: Not now, Allow lit)")],
+        "script": ["60 SHOT:setup-files"],
     },
     {
         "name": "update", "game": "smw", "state": "list", "mock": "update", "paced": True,

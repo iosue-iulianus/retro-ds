@@ -1081,11 +1081,11 @@
   {
    "id": "app-setup-screen",
    "rules": [],
-   "expect": "#81: the game's screen step (setup_step=3). Up to its row (Game screen: Bottom screen, RetroDS's pick on the Duo's sizes); Right steps it to Top screen: kept for all games (swap = 0), the drawing lights the top screen and the top screen says it's the game's. Left steps it back to Bottom: RetroDS's pick again, so swap leaves prefs.cfg (a game that wants the other screen, FF6, keeps it).",
+   "expect": "#81: the game's screen step (setup_step=4). Up to its row (Game screen: Bottom screen, RetroDS's pick on the Duo's sizes); Right steps it to Top screen: kept for all games (swap = 0), the drawing lights the top screen and the top screen says it's the game's. Left steps it back to Bottom: RetroDS's pick again, so swap leaves prefs.cfg (a game that wants the other screen, FF6, keeps it).",
    "state": "list",
    "settings": {
     "setup_show": "1",
-    "setup_step": "3"
+    "setup_step": "4"
    },
    "golden": [
     "top"
@@ -1111,11 +1111,11 @@
   {
    "id": "app-setup-back",
    "rules": [],
-   "expect": "#81 with #126's Back: the setup opened at Your games (setup_step=2). HOME (the device's Back on the Duo since #126) steps back a page: Your look; B steps back again: Welcome. On Welcome, HOME and B do nothing: the setup stays open (not skipped, no pause menu, the game list doesn't close), Welcome still showing. (If the app had closed, the last picture would be missing.)",
+   "expect": "#81 with #126's Back: the setup opened at Your games (setup_step=3). HOME (the device's Back on the Duo since #126) steps back a page: Your look; B steps back again: Welcome. On Welcome, HOME and B do nothing: the setup stays open (not skipped, no pause menu, the game list doesn't close), Welcome still showing. (If the app had closed, the last picture would be missing.)",
    "state": "list",
    "settings": {
     "setup_show": "1",
-    "setup_step": "2"
+    "setup_step": "3"
    },
    "golden": [
     "still"
@@ -1255,6 +1255,36 @@
    ],
    "never_log": [
     "setup: opened"
+   ]
+  },
+  {
+   "id": "app-setup-files",
+   "rules": [],
+   "expect": "#81, the owner's pick B: without All files access (RETRODS_FILES_ACCESS=0 stands for Android's answer) the setup opens at Your files: why RetroDS needs it, that Allow opens Android's page, the warning (grey here, gold on Android, where the app's own folder is deleted on uninstall); along the bottom Back (greyed), Not now, and Allow lit in the accent. 'Step 1 of 11' on the PC (12 on Android). Left to Not now, A: remembered, then Welcome.",
+   "state": "list",
+   "settings": {
+    "setup_show": "1"
+   },
+   "env": {
+    "RETRODS_FILES_ACCESS": "0"
+   },
+   "golden": [
+    "files"
+   ],
+   "script": [
+    "60 SHOT:files",
+    "+4 LEFT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+30 SHOT:welcome"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Not now, then Welcome",
+     "match": "setup: Your files\\n(.*\\n)*setup: All files access: not now\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
    ]
   }
  ]

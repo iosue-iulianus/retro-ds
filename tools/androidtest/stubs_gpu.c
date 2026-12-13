@@ -13,6 +13,17 @@ const char* android_home(void) { return getenv("RETRODS_HOME"); }
 void android_config_defaults(Config* c) { (void) c; }
 static int pickAsked;
 bool android_pick_folder(void) { pickAsked = 1; return true; }
+/* All files access: STUB_FILES=0, not allowed (the setup's first page); asking says so */
+/* (STUB_FILES_GRANT=1: switched on there, as if the player came back with it allowed) */
+static int filesGranted;
+bool android_files_allowed(void) { const char* e = getenv("STUB_FILES"); return filesGranted || !e || strcmp(e, "0"); }
+bool android_files_ask(void) {
+	fprintf(stderr, "stub: Android's All files access page\n");
+	if (getenv("STUB_FILES_GRANT") && !strcmp(getenv("STUB_FILES_GRANT"), "1")) filesGranted = 1;
+	return true;
+}
+void android_files_not_now(void) { fprintf(stderr, "stub: All files access: not now, remembered\n"); }
+void android_restart(void) { fprintf(stderr, "stub: RetroDS starts again\n"); }
 bool android_open_url(const char* url) { fprintf(stderr, "stub: open %s\n", url); return true; }
 int android_take_picked_folder(char* o, size_t n) {
 	if (!pickAsked) return 0;
