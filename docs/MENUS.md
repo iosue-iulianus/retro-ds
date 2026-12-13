@@ -10,10 +10,21 @@ reads the same in either.
 ## The pause menu
 
 Opened by a tap on the game screen, L3, or the menu hotkey (Select + Start
-on Android, where the system keeps HOME; BACK also opens it). The game
-pauses; the second screen keeps its picture.
+on Android, where the system keeps HOME; the device's Back button also
+opens it, `docs/ANDROID.md`, "Buttons"). The game pauses; the second screen
+keeps its picture.
 
-Its pages are tabs along the top, switched with L1 / R1 or a tap:
+**Back (HOME on the desktop) inside the menu steps back, as B** (the
+owner, Dec 13, 2026, #124): from a screen the menu opened (the cheats, the
+patches, the achievements, a picker, the card after a screenshot) back to
+the page it came from, and from a page the menu closes. In the bug
+report's note, as B, it deletes the last letter (with nothing typed, it
+skips the note).
+
+Its pages are tabs along the top, switched with L1 / R1 or a tap. **L1 / R1
+go round** (the owner, Dec 13, 2026, #123): L1 on the first tab goes to the
+last, R1 on the last to the first. The L1 and R1 keys at the ends of the
+tabs have their letters in the player's Color, as the A and B prompts:
 
 | Tab | What's on it |
 |---|---|
@@ -139,9 +150,16 @@ reads **This game** / **All games**: the lit one is where a change goes.
 With the bar selected, the note under the rows says so ("Changes here are
 saved for this game only", or "for all games").
 
+**L2 / R2 switch the bar** (the owner, Dec 13, 2026, #123): L2 lights This
+game, R2 All games, whichever row is selected; the bar has their keys at
+its ends, grey (L1 / R1 by the tabs are in the player's Color). Only while
+the menu is open: in play L2 and R2 stay rewind and fast forward (the
+PlayStation game's own buttons on a PlayStation game), and on the Game and
+This game pages, with no bar, they do nothing.
+
 | | for this game | for all games |
 |---|---|---|
-| Buttons | **A**, or Left / Right, with This game lit | **Y**, or A / Left / Right with Y held or All games lit |
+| Buttons | **A**, or Left / Right, with This game lit (**L2** lights it) | **Y**, or A / Left / Right with Y held or All games lit (**R2** lights it) |
 | Touch | a tap on the row (the left arrow steps back) with This game lit | tap All games on the bar first, then the row |
 
 - A row with a value of its own for this game wears a **Game** tag.
@@ -238,7 +256,10 @@ notes end "X plays it."
 
 **L1 / R1 beside the tabs** (#107, the owner, Dec 11, 2026): Help's tabs
 and the art picker's have the L1 and R1 keys at either end, as the pause
-menu's tab bar does; L1 / R1 switch tabs, and a tap on a tab still does.
+menu's tab bar does; L1 / R1 switch tabs, going round from the last to
+the first (#123), and a tap on a tab still does. The keys' letters, there
+and in the pill, are in the player's Color, as A and B (the owner, Dec 13,
+2026).
 The two-pane pages show none, by their groups or in the pill (the owner,
 Dec 12, 2026: their groups aren't a bar of tabs).
 

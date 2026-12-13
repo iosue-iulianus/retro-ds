@@ -179,6 +179,13 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   pause menu's; the two-pane pages have no L1 / R1, shown or working
   ("dual pane menus shouldn't have l1 r1": their groups are a list, not
   tabs).
+- **The pause menu's shoulder buttons, and Back** (Dec 13, 2026, #123,
+  #124). L2 / R2 switch the settings pages' This game / All games bar,
+  only while the menu is open (in play they stay rewind and fast forward,
+  or the PlayStation game's), their keys at the bar's ends, grey; L1 / R1
+  keys in the player's Color, as A and B, wherever they show. L1 / R1 go
+  round a bar of tabs, last to first. The device's Back opens the pause
+  menu and steps back in menus, as B; Select stays the game's.
 - **Settings' pages** (Dec 7, 2026; Dec 11 to 12, #93, #90): In-Game,
   Look and Feel (App Appearance until #90), Dual Screens, Controls, Speed
   and Sound, Integrations, System. Look and Feel in groups: Theme, Menus,
