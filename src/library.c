@@ -5821,7 +5821,7 @@ static void setup_mark_done(Config* cfg, const char* why) {
  * in its own folder), then the next step */
 static void setup_files_not_now(Config* cfg, int next) {
 #ifdef __ANDROID__
-	android_files_not_now();
+	if (!setup_files_test()) android_files_not_now(); /* (a test's Not now isn't kept: it's the app's, not the test folder's) */
 #endif
 	fprintf(stderr, "setup: All files access: not now\n");
 	setup_go(cfg, next);

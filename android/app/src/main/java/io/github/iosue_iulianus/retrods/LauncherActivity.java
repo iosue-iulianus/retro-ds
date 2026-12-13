@@ -113,7 +113,10 @@ public class LauncherActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
+        if (Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager()) {
+            /* allowed (now): an earlier Not now no longer counts, so a later loss of it asks again (#81) */
+            if (getPreferences(MODE_PRIVATE).getBoolean("filesNotNow", false)) getPreferences(MODE_PRIVATE).edit().remove("filesNotNow").apply();
+        } else {
             /* All files access is asked for by the setup's first page, Your files, in RetroDS's
              * look (#81; it was a dialog here before the game started). Not now there is
              * remembered: a reminder at each start that the files are in the app's own folder. */
