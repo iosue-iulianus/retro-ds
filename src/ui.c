@@ -1954,6 +1954,12 @@ static bool swReadOk;
 /* Replays view v's recorded calls if they changed (or a screenshot needs
  * them). True if it now shows a new picture. Once per frame per view
  * (ui_present, or earlier for a screenshot). */
+#ifdef __ANDROID__
+static bool presentTimed;
+static int syncApplied, syncEveryApplied;
+static void present_time(int view, int every);
+#endif
+
 static bool sw_render(int v) {
 	Retained* rv = &ret[v];
 	if (rv->state) return rv->state == 1;
@@ -2030,6 +2036,9 @@ static bool sw_render(int v) {
 		android_second_end(); /* stays the current surface until the other view draws */
 		SDL_RenderSetViewport(ren, NULL); /* (queued: applies on the next draw, the game screen's) */
 	} else {
+#ifdef __ANDROID__
+		if (presentTimed && v == syncApplied) present_time(v, syncEveryApplied); /* (the game activity's screen is presented here on Android, issue #21) */
+#endif
 		SDL_RenderPresent(ren);
 	}
 	rv->lastSig = sig;
@@ -2119,7 +2128,7 @@ static bool sync_every(int every) {
  * then a frame got one refresh, or three (judder at 120 Hz, issue #21). So
  * each frame is given a time to be shown instead, a steady `every` refreshes
  * after the last; a frame later than that starts the steps again from now. */
-static bool presentTimed; /* frames are being given a time to be shown */
+static bool presentTimed; /* frames are being given a time to be shown (declared above sw_render) */
 static int presentRestarts; /* times the steps started again (for the log) */
 
 static void present_time(int view, int every) {
