@@ -571,6 +571,75 @@ public class RetroDsActivity extends SDLActivity {
         });
     }
 
+    /* ---- menu haptics (issue #109): Android's own built-in tick, as its
+     * frontends use, so each device plays the one tuned for it. When and how
+     * many is the native side's (haptics.c); here they're only played, from a
+     * timer on the UI thread (a frame of the game's loop is too coarse for
+     * ticks 45 ms apart). */
+    private android.os.Vibrator vibrator;
+    private boolean vibratorLooked;
+    private boolean tickFailed;
+    private final android.os.Handler tickHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable tickRun = this::tickNow;
+
+    /** The device's vibrator, or null when it has none. */
+    private synchronized android.os.Vibrator vibrator() {
+        if (!vibratorLooked) {
+            vibratorLooked = true;
+            try {
+                android.os.Vibrator v;
+                if (Build.VERSION.SDK_INT >= 31) {
+                    android.os.VibratorManager m = (android.os.VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                    v = m != null ? m.getDefaultVibrator() : null;
+                } else {
+                    v = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                }
+                vibrator = v != null && v.hasVibrator() ? v : null;
+            } catch (RuntimeException e) {
+                Log.e(TAG, "haptics: no vibrator: " + e);
+            }
+            Log.i(TAG, "haptics: " + (vibrator != null ? "the device vibrates" : "no vibrator"));
+        }
+        return vibrator;
+    }
+
+    /** Called by the native side: whether the device can vibrate (Look and
+     * Feel has no Haptics row when it can't). */
+    public boolean hasVibrator() {
+        return vibrator() != null;
+    }
+
+    /** Called by the native side (the game's thread): n ticks, the first
+     * after delayMs, then one every gapMs. Ticks still to play from the call
+     * before are dropped first; n 0 only drops them. */
+    public void menuTicks(int n, int delayMs, int gapMs) {
+        tickHandler.removeCallbacks(tickRun);
+        for (int i = 0; i < n; ++i) tickHandler.postDelayed(tickRun, delayMs + (long) i * gapMs);
+    }
+
+    /** One tick: Android's EFFECT_TICK with the touch usage (so the system's
+     * own touch feedback setting applies, and a new tick cuts off the one
+     * before). Before Android 10 there is no built-in tick: a short buzz. */
+    private void tickNow() {
+        android.os.Vibrator v = vibrator();
+        if (v == null) return;
+        try {
+            android.os.VibrationEffect e = Build.VERSION.SDK_INT >= 29
+                    ? android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_TICK)
+                    : android.os.VibrationEffect.createOneShot(20, android.os.VibrationEffect.DEFAULT_AMPLITUDE);
+            if (Build.VERSION.SDK_INT >= 33) {
+                v.vibrate(e, android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_TOUCH));
+            } else {
+                v.vibrate(e, new android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            }
+        } catch (RuntimeException ex) {
+            if (!tickFailed) Log.e(TAG, "haptics: the tick failed: " + ex);
+            tickFailed = true;
+        }
+    }
+
     /** Called by the native side (any thread): tells Android's media store about
      * a screenshot or a clip just written, so the gallery shows it. */
     public void scanMedia(String path, String mime) {
@@ -759,6 +828,7 @@ public class RetroDsActivity extends SDLActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        tickHandler.removeCallbacks(tickRun); /* (no ticks from the background) */
         if (second != null && !secondHidden && !isFinishing()) {
             second.hide();
             secondHidden = true;

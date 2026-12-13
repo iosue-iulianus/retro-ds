@@ -3539,3 +3539,9 @@ msgstr "Abas"
 
 msgid "Preview"
 msgstr "Prévia"
+
+msgid "Haptics"
+msgstr "Resposta tátil"
+
+msgid "A light tick as you move through the menus."
+msgstr "Um leve toque ao navegar pelos menus."

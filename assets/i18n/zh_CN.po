@@ -3535,3 +3535,9 @@ msgstr "标签页"
 
 msgid "Preview"
 msgstr "预览"
+
+msgid "Haptics"
+msgstr "触感反馈"
+
+msgid "A light tick as you move through the menus."
+msgstr "在菜单中移动时轻微振动。"

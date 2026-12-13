@@ -1,4 +1,5 @@
 #include "hotkeys.h"
+#include "haptics.h"
 #include "i18n.h"
 
 #include "ui.h"
@@ -299,6 +300,7 @@ void hotkeys_run(Config* cfg, void (*other)(int scr)) {
 			}
 		}
 
+		haptics_menu(HP_HOTKEYS, v.sel, v.listen >= 0); /* (#109: its row, and a row waiting for its button) */
 		ui_clear();
 		/* on the game list's screen; the other one keeps what it shows */
 		for (int s = 0; s < nScreens; ++s) {

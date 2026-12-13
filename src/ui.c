@@ -1232,11 +1232,19 @@ static void queue_screen_pointer(int kind, int screen, float fx, float fy, float
 	}
 }
 
+static uint64_t pointerTick = (uint64_t) -1; /* the tick a pointer event was last handed out */
 bool ui_next_pointer(Pointer* p) {
 	if (pqHead == pqTail) return false;
 	*p = pq[pqHead];
 	pqHead = (pqHead + 1) % PQ;
+	pointerTick = ticks;
 	return true;
+}
+
+bool ui_input_now(void) {
+	for (int b = 0; b < B_COUNT; ++b)
+		if (btnNow[b] || btnPrev[b]) return true;
+	return pointerTick == ticks;
 }
 
 static bool mouseDown;

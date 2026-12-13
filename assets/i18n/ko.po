@@ -3535,3 +3535,9 @@ msgstr "탭"
 
 msgid "Preview"
 msgstr "미리듣기"
+
+msgid "Haptics"
+msgstr "햅틱"
+
+msgid "A light tick as you move through the menus."
+msgstr "메뉴를 이동할 때 가볍게 진동합니다."

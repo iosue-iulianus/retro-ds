@@ -276,6 +276,14 @@ screen). `top_screen` only says which display is physically on top.
   and `psx.yaml`. `esde.c`: RetroDS first in ES-DE's `snes` and `psx`
   (`custom_systems`, copies of ES-DE 3.5.0's own entries; `make test-esde`
   against ES-DE's lists in `../test-data/es-de/`).
+- `haptics.c`: menu haptics (#109): a tick as the selection moves through
+  the menus. No menu ticks where its selection changes: each tells what's
+  selected once a frame (`haptics_menu`; `list_haptics` in `library.c`,
+  `menu_haptics` in `game.c`), and a change since the frame before is the
+  tick; a value stepped asks for one (`haptics_tick`); while a game plays,
+  `haptics_none`. How many and when is worked out there (a scripted run
+  logs it); Android only plays them (`RetroDsActivity.menuTicks`).
+  `docs/MENUS.md`, "Haptics".
 - `sgdb.c`, `sgdb_ui.c`: SteamGridDB (issue #37, off by default): the
   game list's hero art and logos from steamgriddb.com with the player's
   own API key (`<state_dir>/steamgriddb/key.cfg`, or `steamgriddb_key`;

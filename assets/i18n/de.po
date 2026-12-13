@@ -3538,3 +3538,9 @@ msgstr "Tabs"
 
 msgid "Preview"
 msgstr "Vorschau"
+
+msgid "Haptics"
+msgstr "Haptik"
+
+msgid "A light tick as you move through the menus."
+msgstr "Ein leichtes Ticken, wenn du dich durch die Menüs bewegst."

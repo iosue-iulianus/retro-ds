@@ -45,6 +45,8 @@ Run it like the desktop app, with these on top:
   (`stubs_clip.c`: the encoder is the NDK's); `STUB_CLIPS=0`, unavailable.
   `STUB_MEDIA=DIR` stands for Pictures/RetroDS (else the state folder's).
 - `STUB_GAP_MM`: the screens' gap Android gives by the model's name (the Duo's).
+- Menu haptics (#109): the "device" vibrates unless `STUB_VIBRATOR=0`;
+  each request is a line, `stub: menu ticks 3, in 0 ms, 45 ms apart`.
 - Updates: `--update-url=http://127.0.0.1:8098/repos/iosue-iulianus/retro-ds/releases/latest`
   with `tools/update_mock.py --apk FILE` (unset the proxy variables for
   127.0.0.1). The "installer" copies the APK to `$STUB_INSTALLED` and

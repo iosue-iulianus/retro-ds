@@ -2170,6 +2170,12 @@ bool ra_page_draw_other(int o) {
 	return true;
 }
 
+void ra_page_where(int* part, int* row, int* col) {
+	int cols = grid_view() ? SDL_max(1, pGridCols) : 1;
+	*part = (pSet * 3 + pFilter) * 2 + (pCard ? 1 : 0);
+	*row = pSel / cols, *col = pSel % cols;
+}
+
 /* the page's buttons (game.c's): RA_KEY_* */
 int ra_page_key(int key, bool twoScreens) {
 	if (!client || !gameLoaded) {

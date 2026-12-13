@@ -18,6 +18,7 @@
 #include "folderpick.h"
 #include "mapper.h"
 #include "ra.h"
+#include "haptics.h"
 #include "sound.h"
 #include "update.h"
 #include "clocks.h"
@@ -2617,6 +2618,7 @@ static void toggle_view(Config* cfg) {
 	listMode = !listMode;
 	snprintf(cfg->libraryView, sizeof(cfg->libraryView), "%s", listMode ? "list" : "grid");
 	save_library_cfg(cfg);
+	haptics_tick();
 }
 
 /* Can RetroDS write where it keeps its files (states, logos, screenshots)?
@@ -3272,7 +3274,7 @@ static const PaneGroup integrations[] = {
  * and RetroAchievements' look in a group of its own (#84). */
 static const PaneGroup appearanceGroups[] = {
 	{ N_("Theme"), { "theme", "accent" } },
-	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation" }, NULL, 0, PICS_PAUSE },
+	{ N_("Menus"), { "quick_bar_hint", "pause_menu", "name_tags", "game_start_animation", "haptics" }, NULL, 0, PICS_PAUSE },
 	{ N_("Library Art"), { "steamgriddb_layout", "steamgriddb_tiles", "steamgriddb_save" } },
 	{ N_("Library Logos"), { "steamgriddb_logo", "steamgriddb_logo_size", "steamgriddb_bounce", "steamgriddb_brand", "steamgriddb_brand_size" } },
 	{ N_("Achievements"), { "ra_banner_style", "ra_banner_position", "ra_unlock_sound_common", "ra_unlock_sound_rare", "ra_page" }, NULL, 0, PICS_RA },
@@ -3330,6 +3332,7 @@ static int keys_rows(const char* const* keys, int max, const Setting** out, cons
 		const char* k = keys[i];
 		const Setting* st = k[0] == '@' ? NULL : config_setting(k);
 		if (k[0] != '@' && (!st || (!strcmp(st->key, "performance") && !clocks_available()))) continue;
+		if (st && !strcmp(st->key, "haptics") && !haptics_available()) continue; /* (a device that can't vibrate: no row, #109) */
 		ids[n] = k;
 		out[n++] = st;
 	}
@@ -4227,6 +4230,7 @@ static void setting_changed(Config* cfg, const Setting* st) {
 	if (!strncmp(st->key, "ra_banner_", 10)) ra_sample_replay(); /* (the sample notice comes in again, as stepped) */
 	if (!strcmp(st->key, "accent")) ui_accent(cfg->accent), ui_theme(cfg->lightTheme);
 	if (!strcmp(st->key, "show_all") || !strcmp(st->key, "name_tags")) setRescan = true;
+	haptics_tick(); /* (a value stepped: a tick, as a move, #109) */
 	fprintf(stderr, "setting: %s = %s (all games)\n", lines[0][0], lines[0][1]);
 }
 
@@ -5164,8 +5168,54 @@ void library_open_integrations(void) {
 	openIntegrations = true;
 }
 
+/* Menu haptics (#109): what's selected on the game list or in what's open
+ * over it, told once a turn of the loop (haptics_menu): the game, a dock
+ * button, Help's button, a Settings tile, group or row, a panel's button. */
+static void list_haptics(int ls, int sel, bool starting, bool helpOpen, int helpSel, bool setOpen, int systemSel) {
+	if (starting) {
+		haptics_none(); /* (a game chosen: its logo waited for, the band wiping) */
+		return;
+	}
+	if (updatesOpen) {
+		haptics_menu(HP_UPDATES, updatesSel, 0);
+		return;
+	}
+#ifdef __ANDROID__
+	if (foldersOpen) {
+		haptics_menu(HP_FOLDERS, foldersSel, 0);
+		return;
+	}
+#endif
+	if (helpOpen) {
+		haptics_menu(HP(HP_HELP, helpTab), 0, helpSel);
+		return;
+	}
+	int tab, item;
+	if (sgdb_picker_where(&tab, &item)) {
+		haptics_menu(HP(HP_ART, tab), item, 0);
+		return;
+	}
+	if (setOpen && setPage == SP_HOME) {
+		haptics_menu(HP_SETTINGS, tile_slot(setSel) / 2, tile_slot(setSel) % 2);
+	} else if (setOpen && setPage == SP_SYSTEM) {
+		haptics_menu(HP_SYSTEM, row_slot(systemSel), row_second(systemSel));
+	} else if (setOpen && setPages[setPage].groups) {
+		/* (a two-pane page: its groups, or the chosen group's rows) */
+		if (paneFocus == 0) haptics_menu(HP(HP_PANE, setPage * 32), paneSel, 0);
+		else haptics_menu(HP(HP_PANE, setPage * 32 + 1 + paneSel), paneRow, 0);
+	} else if (setOpen) {
+		haptics_menu(HP(HP_PAGE, setPage), setSel, 0);
+	} else if (dockSel >= 0) {
+		haptics_menu(HP_DOCK, 0, dockSel);
+	} else {
+		int cols = list_geom(ls).cols;
+		haptics_menu(HP_LIST, sel < 0 ? 0 : sel / cols, sel < 0 ? 0 : sel % cols);
+	}
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	storage_check(cfg);
+	haptics_none(); /* (the list as it opens, or back from a game: no tick) */
 	sgdb_init(cfg);
 	ui_touch_follow(false); /* (the list stays on its screen, whichever is tapped) */
 
@@ -5249,6 +5299,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			quit = osQuit = true;
 			break;
 		}
+		/* (before the buttons are read again: the turn that moved the selection is the one whose L1 / R1 count) */
+		list_haptics(ls, sel, waiting >= 0, supportedOpen, supportedSel, settingsOpen, settingsSel);
 		ui_tick();
 		ui_read_buttons();
 		ra_idle(); /* sign-in answers (at start-up, or from Settings) */

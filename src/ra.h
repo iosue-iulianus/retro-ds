@@ -74,6 +74,10 @@ void ra_page_filter(int filter);
 void ra_page_draw(int screen, SDL_Rect area);
 bool ra_page_draw_other(int screen);
 int ra_page_key(int key, bool twoScreens);
+/* what's selected on it, for the menu's haptics (#109): which of its lists
+ * (a set under a filter; the selected one's card over it is another), and
+ * the row and column there */
+void ra_page_where(int* part, int* row, int* col);
 int ra_page_touch(int screen, SDL_Rect area, int kind, int x, int y, bool twoScreens);
 /* The Settings screen's sign-in (Android): the account's state, its user
  * name and the last error; signing in with a password (in the background:
@@ -108,6 +112,7 @@ static inline void ra_page_filter(int filter) { (void) filter; }
 static inline void ra_page_draw(int screen, SDL_Rect area) { (void) screen, (void) area; }
 static inline bool ra_page_draw_other(int screen) { (void) screen; return false; }
 static inline int ra_page_key(int key, bool twoScreens) { (void) key, (void) twoScreens; return RA_PAGE_CLOSE; }
+static inline void ra_page_where(int* part, int* row, int* col) { *part = *row = *col = 0; }
 static inline int ra_page_touch(int screen, SDL_Rect area, int kind, int x, int y, bool twoScreens) {
 	(void) screen, (void) area, (void) kind, (void) x, (void) y, (void) twoScreens;
 	return RA_PAGE_USED;

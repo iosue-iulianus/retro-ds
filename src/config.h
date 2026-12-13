@@ -120,6 +120,7 @@ typedef struct Config {
 	bool autoLoad;        /* load it on launching the game (auto_load) */
 	bool barPinned;       /* the quick bar stays up (quick_bar_pinned) */
 	bool barHint;         /* "Tap the screen to open the menu" at a game's start (quick_bar_hint) */
+	bool haptics;         /* haptics (#109): a tick as the selection moves through the menus (haptics.h) */
 	bool replayStart;     /* replay_start: the state loaded at the start is a bug report's rewound one (tools/replay.py) */
 	bool testRun;         /* a scripted run in folders of its own (test_run; scripts/duo-run.sh): the save beside the ROM isn't carried over */
 	bool nameTags;        /* library keeps (USA), (En,Fr) etc. in game names */

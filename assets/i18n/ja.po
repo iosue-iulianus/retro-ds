@@ -3535,3 +3535,9 @@ msgstr "タブ"
 
 msgid "Preview"
 msgstr "プレビュー"
+
+msgid "Haptics"
+msgstr "触覚フィードバック"
+
+msgid "A light tick as you move through the menus."
+msgstr "メニューを移動するたびに軽く振動します。"

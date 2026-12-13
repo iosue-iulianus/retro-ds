@@ -3539,3 +3539,9 @@ msgstr "Onglets"
 
 msgid "Preview"
 msgstr "Aperçu"
+
+msgid "Haptics"
+msgstr "Retour haptique"
+
+msgid "A light tick as you move through the menus."
+msgstr "Une légère vibration quand vous parcourez les menus."

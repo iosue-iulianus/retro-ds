@@ -3538,3 +3538,9 @@ msgstr "Pestañas"
 
 msgid "Preview"
 msgstr "Vista previa"
+
+msgid "Haptics"
+msgstr "Respuesta háptica"
+
+msgid "A light tick as you move through the menus."
+msgstr "Un leve toque al moverte por los menús."

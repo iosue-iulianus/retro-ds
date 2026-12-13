@@ -17,6 +17,7 @@
 #include "ui.h"
 #include "bezel.h"
 #include "sound.h"
+#include "haptics.h"
 #include "ra.h"
 #include "logo.h"
 #include <ctype.h>
@@ -992,6 +993,7 @@ static void toggle_cheat(int row) {
 	if (row < 0 || row >= nCheatRows || cheatRows[row] < 0) return;
 	Cheat* c = &cheats.items[cheatRows[row]];
 	c->on = !c->on;
+	haptics_tick(); /* (#109) */
 	game_cheats_apply();
 	cheats_save(&cheats);
 }
@@ -2842,6 +2844,7 @@ static void draw_hex(int scr) {
 static void ovl_activate(int i, int dir) {
 	int rows[8], n = ovl_rows(rows);
 	if (i < 0 || i >= n) return;
+	haptics_tick(); /* (#109) */
 	switch (rows[i]) {
 	case OR_MODE: {
 		static const int order[4] = { OVL_OFF, OVL_BOTH, OVL_TOP, OVL_BOTTOM };
@@ -6191,6 +6194,7 @@ static SDL_Rect ach_box(int scr, int i) {
 }
 
 static void open_menu(void) {
+	haptics_tick(); /* (opened from the game: a tick, #109) */
 	bar_close();
 	barShown = 0;
 	cheatsOpen = false;
@@ -6301,6 +6305,7 @@ static void rows_note(const char* what, bool all, bool kept) {
 static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
+	haptics_tick(); /* (a value stepped: a tick, as a move, #109) */
 	if (!strncmp(key, "smw_", 4) || !strncmp(key, "yi_", 3)) all = false; /* (SMW-20, YI-9: one game's rows, kept for it) */
 	if (row_all_games(key)) all = true;
 	if (!strcmp(key, "@overlay")) {
@@ -6360,6 +6365,7 @@ static void row_reset(const char* key) {
 	menuNote[0] = 0;
 	const Setting* st = config_setting(key);
 	if (!st) return;
+	haptics_tick();
 	if (!game_has(st)) {
 		snprintf(menuNote, sizeof(menuNote), tr("Already the value for all games"));
 		return;
@@ -6913,6 +6919,36 @@ static void logo_refresh(void) {
 	logoProvisional = ui_logo_provisional();
 	if (!got) return;
 	make_logo_canvas();
+}
+
+/* Menu haptics (#109): what's selected in the pause menu, told once a frame
+ * while it's open (haptics_menu): the card's buttons, a key of the note's
+ * or the color's keyboard, a patch, a cheat, an achievement, a row, or the
+ * Game page's item and slot. */
+static void menu_haptics(void) {
+	if (card.open) {
+		haptics_menu(HP_CARD, 0, 0);
+	} else if (achOpen) {
+		int part, row, col;
+		ra_page_where(&part, &row, &col);
+		haptics_menu(HP(HP_ACHIEVEMENTS, part) | HP_ROLL, row, col); /* (each set's selection is kept) */
+	} else if (noteOpen) {
+		haptics_menu(HP_NOTE, noteRow, noteCol);
+	} else if (patchesOpen) {
+		haptics_menu(HP(HP_PATCHES, patchMoving), patchSel, 0);
+	} else if (hexOpen) {
+		haptics_menu(HP_KEYPAD, hexRow, hexCol);
+	} else if (pickWhich >= 0) {
+		haptics_menu(HP(HP_COLOR, pickWhich), pickPreset, 0); /* (a preset; the color itself slides) */
+	} else if (ovlOpen) {
+		haptics_menu(HP_OVERLAYS, ovlSel, 0);
+	} else if (cheatsOpen) {
+		haptics_menu(HP_CHEATS, cheatSel, 0);
+	} else if (page_is_rows(curPage)) {
+		haptics_menu(HP(HP_PAUSE, curPage), rowSel, rowSel == 0 && scopeAll);
+	} else {
+		haptics_menu(HP(HP_PAUSE, curPage), menuSel, stateSlot);
+	}
 }
 
 static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary);
@@ -7888,6 +7924,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				SDL_ClearQueuedAudio(audio);
 			}
 		}
+		if (!menuOpen) haptics_none(); /* (the game plays: nothing, #109) */
 		if (wasMenu && !menuOpen) {
 			if (noteOpen) note_done(true); /* (closed some other way: saved with what's typed) */
 			suppress_held();
@@ -7903,6 +7940,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		wasMenu = menuOpen;
 
 		if (menuOpen) {
+			menu_haptics(); /* (#109) */
 			ra_idle();
 			ui_clear();
 			draw_game();
