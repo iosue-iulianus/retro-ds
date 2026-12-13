@@ -2,9 +2,9 @@
  * #103): its pages, rows, buttons, the screens it opens (cheats, patches,
  * overlays, the colour picker, the bug report's note, the achievements) and
  * the card after a screenshot or a clip, drawn and driven from the loop.
- * What the two share; internal to them. A change to pause_menu.c runs the
- * theme check and every game's short soaks (tools/regress_changed.py's MENU
- * list); to game.c or this header, every game's whole soaks. */
+ * What the two share; internal to them. A change to pause_menu.c alone runs
+ * the theme check and the menu's cases (tools/regress_changed.py's MENU and
+ * menu_cases); to game.c or this header, every case with whole soaks. */
 #ifndef PAUSE_MENU_H
 #define PAUSE_MENU_H
 

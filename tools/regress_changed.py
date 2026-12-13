@@ -8,9 +8,10 @@ untracked files included. Each changed file is one of:
   and its own tools: that game;
 - something that can't change what the tests run (the wiki, the README, the
   changelog, other docs, Android-only code, the release scripts): nothing;
-- the pause menu (MENU: src/pause_menu.c, #103): every game shows it, so
-  every game, but with short soaks: it's drawn and driven between frames,
-  apart from the loop (it's on UI too, so the theme check runs);
+- the pause menu (MENU: src/pause_menu.c, #103): the cases that open it,
+  each game's fresh boot and its soak, short (menu_cases); it's drawn and
+  driven between frames, apart from the loop (it's on UI too, so the
+  theme check runs);
 - shared (SHARED: the app's own code every game runs, the Makefile, the
   test tools themselves): every game;
 - a file on no list: every game too, but tools/suite_check.py fails on
@@ -18,13 +19,16 @@ untracked files included. Each changed file is one of:
   game's files can't fall outside the selection unnoticed.
 
 select() returns (tags, or None for every game with whole soaks; the
-reasons; the base). A change to the menu alone gives every game's tag: a
-run of the games a change touches, so short soaks.
+reasons; the base). The tag "menu" stands for menu_cases(): a run of
+what a change touches, so short soaks.
 RetroDS's replacement for GBA DS's gcov map (regress_deps.py, in git
 history): six games don't need one.
 """
 import fnmatch
+import glob
+import json
 import os
+import re
 import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,12 +52,26 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "VERSION", "LIC
              "tools/explore_bits.py", "tools/sharkport.py", "tools/ramdiff.py", "tools/logo_transparent.py", "tools/mockups.py",
              "tools/suite_check.py"]
 
-# the pause menu (#103): every game has it, so a change to it runs every
-# game's cases, but with short soaks, as a change to a game's own files
-# does (and the theme check: it's on UI too), not the whole soaks of shared
-# code: it's drawn and driven between frames, apart from the loop
-# (src/game.c and pause_menu.h, SHARED)
+# the pause menu (#103): drawn and driven between frames, apart from the
+# loop (src/game.c and pause_menu.h, SHARED). A change to it alone runs
+# menu_cases() with short soaks, and the theme check (it's on UI too): every
+# game's cases took as long with short soaks as with whole ones, the
+# number of cases is the time (the owner, Dec 13, 2026: the menu's cases)
 MENU = ["src/pause_menu.c"]
+
+
+def menu_cases():
+    """the case ids a change to the pause menu runs: every case whose script
+    opens it (HOME), and each game's fresh boot and soak, so each game runs
+    with the changed menu"""
+    out = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))):
+        for c in json.load(open(path))["cases"]:
+            script = c.get("script", [])
+            script = " ".join(script) if isinstance(script, list) else str(script)
+            if re.search(r"\bHOME\b", script) or c["id"].endswith(("-fresh-boot", "-soak")) or "soak" in c:
+                out.append(c["id"])
+    return out
 
 # the folders whose every file must be on a list (tools/suite_check.py);
 # anything else outside them (scripts/, tests/, third_party/...) not named
@@ -185,7 +203,7 @@ def place(files):
             reasons.append("%s: nothing to run" % f)
         elif match(f, MENU):
             menu = True
-            reasons.append("%s: the pause menu, every game (short soaks)" % f)
+            reasons.append("%s: the pause menu: its cases, each game's fresh boot and soak" % f)
         elif match(f, SHARED) or not f.startswith(CHECKED):
             everything = True
             reasons.append("%s: shared, every game" % f)
@@ -195,7 +213,7 @@ def place(files):
     if everything:
         return None, reasons
     if menu:
-        tags = list(OWN)
+        tags.append("menu")
     return tags, reasons
 
 

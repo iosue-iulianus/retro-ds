@@ -232,9 +232,9 @@ screen). `top_screen` only says which display is physically on top.
   `pause_geom`, each slot's picture `<state>.png`), the screens it opens
   (cheats, patches, overlays and the colour picker, the bug report's
   note) and the card after a screenshot or a clip; what it shares with
-  `game.c` in `pause_menu.h`. A change to it alone runs every game's cases
-  with short soaks and the theme check, not every full soak
-  (`tools/regress_changed.py`'s MENU).
+  `game.c` in `pause_menu.h`. A change to it alone runs the cases that
+  open the menu, each game's fresh boot and soak (short) and the theme
+  check, not every case (`tools/regress_changed.py`'s MENU).
 - `logo.c`: the logo as a title-screen snapshot (the profile's `logo`
   steps and box), made on the third core copy.
 - `android.c`: Android glue; already knows the Duo (`top_screen` picks the
