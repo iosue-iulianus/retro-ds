@@ -143,6 +143,8 @@ void android_second_present(SDL_Surface* frame);
 bool android_second_gpu_init(int w, int h);
 bool android_second_begin(void);
 void android_second_end(void);
+/* the same, without showing what was drawn (a snapshot read back) */
+void android_second_end_unshown(void);
 /* Back to SDL's own window surface (before drawing the game activity's
  * screen, and before Android pauses the app). */
 void android_second_restore(void);

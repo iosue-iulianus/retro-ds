@@ -1045,6 +1045,11 @@ void android_second_end(void) {
 	pthread_mutex_unlock(&winLock);
 }
 
+/* as android_second_end, without showing what was drawn (a snapshot read back: #81) */
+void android_second_end_unshown(void) {
+	pthread_mutex_unlock(&winLock);
+}
+
 void android_second_restore(void) {
 	if (!onSurf2) return;
 	Uint64 t0 = SDL_GetPerformanceCounter();

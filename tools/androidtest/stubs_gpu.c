@@ -49,6 +49,7 @@ bool android_second_begin(void) {
 	if (!onPb) { sd = d, sctx = c, sdraw = eglGetCurrentSurface(EGL_DRAW), sread = eglGetCurrentSurface(EGL_READ); eglMakeCurrent(d, pb, pb, c); onPb = 1; ++switches; }
 	return true;
 }
+void android_second_end_unshown(void) {} /* (not shown: no picture saved) */
 void android_second_end(void) {
 	SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, W, H, 32, SDL_PIXELFORMAT_ABGR8888);
 	glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, s->pixels);
