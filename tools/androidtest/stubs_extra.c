@@ -1,6 +1,7 @@
 #define _GNU_SOURCE /* (sched_setaffinity: before any header) */
 #include "android.h"
 void android_second_set_interval(int i) { (void) i; }
+bool android_present_at(int64_t ns) { (void) ns; return false; } /* (no EGL presentation times here: the swap interval refused, frames go as they are) */
 #include <sched.h>
 #include <stdio.h>
 void android_set_pinning(bool on) { (void) on; }

@@ -13,6 +13,7 @@
 #include "profiles.h"
 
 #include <EGL/egl.h>
+#include <EGL/eglext.h>
 #include <android/log.h>
 #include <dlfcn.h>
 #include <errno.h>
@@ -1028,6 +1029,17 @@ void android_second_restore(void) {
 	onSurf2 = false;
 	tRestore += SDL_GetPerformanceCounter() - t0;
 	++nRestore;
+}
+
+bool android_present_at(int64_t ns) {
+	static PFNEGLPRESENTATIONTIMEANDROIDPROC presentTime;
+	static bool looked;
+	if (!looked) looked = true, presentTime = (PFNEGLPRESENTATIONTIMEANDROIDPROC) eglGetProcAddress("eglPresentationTimeANDROID");
+	if (!presentTime || onSurf2) return false; /* (SDL's surface current: android_second_restore first) */
+	EGLDisplay d = eglGetCurrentDisplay();
+	EGLSurface surf = eglGetCurrentSurface(EGL_DRAW);
+	if (d == EGL_NO_DISPLAY || surf == EGL_NO_SURFACE) return false;
+	return presentTime(d, surf, (EGLnsecsANDROID) ns) == EGL_TRUE;
 }
 
 void android_second_set_interval(int interval) {
