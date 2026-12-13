@@ -8,4 +8,4 @@ Built on the Retroid Pocket Duo; works on the AYN Thor or any other dual-screen 
 
 - **[[Philosophy]]**: what RetroDS is meant to be, what goes on the second screen, and why some feature requests get a no.
 
-Install guides, the supported games and the settings: see the [README](https://github.com/iosue-iulianus/retro-ds#readme) for now. Follow along on Instagram: [@r.etrods](https://www.instagram.com/r.etrods).
+Install guides, the supported games and the settings: see the [README](https://github.com/iosue-iulianus/retro-ds#readme) for now. Follow along on Instagram: [@r.etrods](https://www.instagram.com/r.etrods). Questions, chat and clips: the [Discord](https://discord.gg/nRtEGnj6js). Bugs and game requests go to GitHub's [issue forms](https://github.com/iosue-iulianus/retro-ds/issues/new/choose).
