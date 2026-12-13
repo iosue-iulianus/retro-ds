@@ -86,7 +86,7 @@ msgid_plural "%d RetroArch states here"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/game.c:4073 src/game.c:4176 src/pause_menu.c:2944
+#: src/game.c:4073 src/game.c:4179 src/pause_menu.c:2944
 #, c-format
 msgid "%s"
 msgstr ""
@@ -640,7 +640,7 @@ msgstr ""
 msgid "Bug report saved in bug-reports"
 msgstr ""
 
-#: src/game.c:4649 src/pause_menu.c:2944
+#: src/game.c:4652 src/pause_menu.c:2944
 msgid "Bug report saved in bug-reports."
 msgstr ""
 
@@ -806,7 +806,7 @@ msgstr ""
 msgid "Clip deleted"
 msgstr ""
 
-#: src/game.c:4662
+#: src/game.c:4665
 msgid "Clip failed"
 msgstr ""
 
@@ -814,7 +814,7 @@ msgstr ""
 msgid "Clip frame rate"
 msgstr ""
 
-#: src/game.c:4662 src/pause_menu.c:3310
+#: src/game.c:4665 src/pause_menu.c:3310
 msgid "Clip saved"
 msgstr ""
 
@@ -1622,7 +1622,7 @@ msgstr ""
 msgid "Load failed"
 msgstr ""
 
-#: src/game.c:4065 src/game.c:4170
+#: src/game.c:4065 src/game.c:4173
 msgid "Load failed."
 msgstr ""
 
@@ -1811,7 +1811,7 @@ msgstr ""
 msgid "No patches here yet"
 msgstr ""
 
-#: src/game.c:4063 src/game.c:4168
+#: src/game.c:4063 src/game.c:4171
 msgid "No quick state saved yet."
 msgstr ""
 
@@ -2500,7 +2500,7 @@ msgstr ""
 msgid "Save failed"
 msgstr ""
 
-#: src/game.c:4060 src/game.c:4165
+#: src/game.c:4060 src/game.c:4168
 msgid "Save failed."
 msgstr ""
 
@@ -2932,7 +2932,7 @@ msgstr ""
 msgid "Sound delay"
 msgstr ""
 
-#: src/game.c:4340
+#: src/game.c:4343
 #, c-format
 msgid "Sound delay raised to %d ms: the sound kept breaking up"
 msgstr ""
@@ -2953,7 +2953,7 @@ msgstr ""
 msgid "Starting a game picks up where you closed it (Save on quit off: from your newest slot)."
 msgstr ""
 
-#: src/game.c:4064 src/game.c:4169
+#: src/game.c:4064 src/game.c:4172
 msgid "State loaded."
 msgstr ""
 
@@ -2962,7 +2962,7 @@ msgstr ""
 msgid "State saved to slot %d"
 msgstr ""
 
-#: src/game.c:4060 src/game.c:4164
+#: src/game.c:4060 src/game.c:4167
 msgid "State saved."
 msgstr ""
 
