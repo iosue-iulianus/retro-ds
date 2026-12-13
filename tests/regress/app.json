@@ -1144,6 +1144,118 @@
     "setup: skipped",
     "setup: done"
    ]
+  },
+  {
+   "id": "app-setup-first-start",
+   "rules": [],
+   "expect": "#81's first-start rule (setup_first_start_test: as an unscripted start): in a fresh RetroDS folder (no prefs.cfg, library.cfg or last_game.txt) the setup opens with the game list, at Welcome.",
+   "state": "list",
+   "settings": {
+    "setup_first_start_test": "1"
+   },
+   "golden": [],
+   "script": [
+    "60 SHOT:welcome"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "opened on the first start",
+     "match": "setup: RetroDS's first start\\n(.*\\n)*setup: opened\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-first-start-again",
+   "rules": [],
+   "expect": "#81: RetroDS closed in the middle of the setup (an earlier start that quit on Your look): the next start opens it again, at Welcome.",
+   "state": "list",
+   "settings": {
+    "setup_first_start_test": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "setup_first_start_test": "1"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+30 SHOT:before"
+    ]
+   },
+   "script": [
+    "60 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "opened again",
+     "match": "setup: RetroDS's first start\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-first-start-done",
+   "rules": [],
+   "expect": "#81: an earlier start skipped the setup (Left to Skip setup, A): setup_done is in prefs.cfg, and the next start opens the game list without it.",
+   "state": "list",
+   "settings": {
+    "setup_first_start_test": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "setup_first_start_test": "1"
+    },
+    "script": [
+     "60 LEFT",
+     "+4 -",
+     "+6 A",
+     "+4 -",
+     "+30 SHOT:before"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [],
+   "never_log": [
+    "setup: opened"
+   ]
+  },
+  {
+   "id": "app-setup-first-start-update",
+   "rules": [],
+   "expect": "#81: an update over a version from before the setup: the earlier start (without the rule, as an older version) switched the list to names (X), so library.cfg is there. The next start doesn't show the setup and writes setup_done, so it's never shown.",
+   "state": "list",
+   "settings": {
+    "setup_first_start_test": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "script": [
+     "60 X",
+     "+4 -",
+     "+20 SHOT:before"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "marked done without showing it",
+     "match": "setup: not shown \\(RetroDS was here before: an update\\)"
+    }
+   ],
+   "never_log": [
+    "setup: opened"
+   ]
   }
  ]
 }

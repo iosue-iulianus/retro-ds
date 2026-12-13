@@ -281,6 +281,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("setup_done", setupDone)
 	BOOL("setup_show", setupShow)
 	INT("setup_step", setupStep)
+	BOOL("setup_first_start_test", setupFirstStartTest)
 	STR("ra_banner_style", raBannerStyle)
 	STR("ra_banner_position", raBannerPos)
 	STR("ra_page", raPage)

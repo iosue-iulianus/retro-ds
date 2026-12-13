@@ -5828,7 +5828,8 @@ static void setup_end(Config* cfg, int ls, int sel, int scroll) {
 /* Whether the setup opens as the game list does: on a fresh install's first start (no
  * settings, no game list's file, no last game in the state folder yet; an update over an
  * older version has them, and is marked as done without showing it), or when asked for
- * (setup_show: the tests). A scripted run never opens it by itself. */
+ * (setup_show: the tests). A scripted run doesn't open it by itself unless
+ * setup_first_start_test asks for the rule (the cases, a Duo run). */
 static bool setup_due(Config* cfg) {
 	static bool looked;
 	if (looked) return false;
@@ -5843,7 +5844,7 @@ static bool setup_due(Config* cfg) {
 		snprintf(path, sizeof(path), "%s/%s", cfg->stateDir, files[i]);
 		if (!stat(path, &st)) fresh = false;
 	}
-	if (ui_scripted()) return false;
+	if (ui_scripted() && !cfg->setupFirstStartTest) return false; /* (a test asks for the rule with setup_first_start_test) */
 	if (!fresh) {
 		setup_mark_done(cfg, "not shown (RetroDS was here before: an update)");
 		return false;
