@@ -2120,6 +2120,7 @@ static bool sync_every(int every) {
  * each frame is given a time to be shown instead, a steady `every` refreshes
  * after the last; a frame later than that starts the steps again from now. */
 static bool presentTimed; /* frames are being given a time to be shown */
+static int presentRestarts; /* times the steps started again (for the log) */
 
 static void present_time(int view, int every) {
 	static int64_t target;
@@ -2129,7 +2130,11 @@ static void present_time(int view, int every) {
 	clock_gettime(CLOCK_MONOTONIC, &ts);
 	int64_t now = (int64_t) ts.tv_sec * 1000000000 + ts.tv_nsec, period = (int64_t) (1e9 / hz);
 	target += period * every;
-	if (target < now + period / 2) target = now + period / 2;
+	/* (a whole frame ahead when starting again: a frame ready a few ms later
+	 * than the last, as emulating and drawing vary, keeps its step; half a
+	 * refresh ahead started the steps again at a new phase every few
+	 * seconds, a frame shown one refresh and the next three) */
+	if (target < now + period / 4) target = now + period * every, ++presentRestarts;
 	android_second_restore(); /* (SDL's surface current) */
 	android_present_at(target);
 }
@@ -2306,6 +2311,8 @@ void ui_present(void) {
 		}
 		if (handover) fprintf(stderr, "software second screen: handing over %.2f ms per frame\n", handover * ms / frames);
 		if (deferCount) fprintf(stderr, "%d redraw(s) of the other screen put off a frame (frame over budget)\n", deferCount);
+		if (presentTimed) fprintf(stderr, "frames given their time to be shown: started again %d time(s)\n", presentRestarts);
+		presentRestarts = 0;
 		deferCount = 0;
 		android_second_log_timing(frames);
 		handover = 0;
