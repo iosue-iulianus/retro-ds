@@ -301,7 +301,7 @@ The steps, in order (`setupSteps` in `library.c`):
 | **Your look** | Light/dark mode, Color | first, so the rest is in the player's look |
 | **Your games** | Super Nintendo games, PlayStation games (Android's folder picker, as Folders'), PlayStation BIOS | whether `scph5501.bin` is in RetroDS/bios and the right dump, by its MD5 (`system.c`'s): Found, Another dump or Not found; A looks again |
 | **The game's screen** | Game screen | with two screens only: what RetroDS picked (`layout_screens`), a drawing of the device's two screens, the game's lit, and on the other screen which one it is. Kept only once it differs from RetroDS's pick: stepped back to the pick, `swap` leaves `prefs.cfg`, so a game that wants the other screen (Final Fantasy VI, FF6-6) keeps it |
-| **The supported games** | Games shown | what a second screen is, and where the list is (Help, SELECT) |
+| **Supported Games** | Games shown | the owner's words (Dec 13, 2026): what a second screen is and where the list is (Help, Supported Games); under the row, the supported games listed, as Help's list has them |
 | **The pause menu** | Pause menu | how to open it; its picture (Look and Feel's), Compact or Gallery |
 | **Video clips** | Video clips, Clip frame rate | Android with an encoder only (`clip_available`) |
 | **Game art** | SteamGridDB art, Open steamgriddb.com (the browser, at the API page), SteamGridDB key | where the key is |

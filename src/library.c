@@ -5225,9 +5225,9 @@ static const SetupStep setupSteps[SU_COUNT] = {
 	{ N_("The game's screen"),
 	  N_("RetroDS picked the bottom screen for the game: its picture is biggest there. The second screen goes on the other one."), /* (setup_text: the top, or the player's) */
 	  { "swap" }, N_("One game on the other screen: its pause menu, Screens. Later: Settings > Dual Screens."), SUP_SCREENS, 1 },
-	{ N_("The supported games"),
-	  N_("A supported game has a second screen of its own, drawn from the game: its map, items and menus, there to touch. The list is in Help > Supported Games: SELECT on the game list."),
-	  { "show_all" }, N_("Every other game plays on one screen, its logo on the other."), SUP_ICON, 0 },
+	{ N_("Supported Games"), /* (the owner's words, Dec 13, 2026; its page lists them: setup_supported_list) */
+	  N_("Supported games have a second screen drawn from the games own art, there to touch. The list is in Help -> Supported games."),
+	  { "show_all" }, NULL, SUP_ICON, 0 },
 	{ N_("The pause menu"),
 #ifdef __ANDROID__
 	  N_("In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."),
@@ -5523,6 +5523,18 @@ static void draw_setup(const Config* cfg, int scr) {
 		draw_setup_pause_pic(cfg, scr, pic);
 		y += pic.h + px * 2;
 	}
+	if (setupStep == SU_SUPPORTED) {
+		/* the supported games, as Help's list has them, a dot of the accent before each */
+		int lh = px * 9, room = g.back.y - px * 6 - y, n = (int) (sizeof(supportedGames) / sizeof(*supportedGames));
+		if (n * lh > room) lh = room / SDL_max(1, n);
+		for (int i = 0; i < n; ++i) {
+			int cy = y + i * lh + lh / 2, d = px * 2;
+			ui_fill_round(scr, (SDL_Rect) { g.x + px, cy - d / 2, d, d }, ui_accent_color(AC_SEL_MID), d / 2);
+			const char* t = supportedGames[i].title;
+			ui_font_text(scr, TF_BOLD, g.x + px * 6, cy, fit_cap(TF_BOLD, SDL_min(px * 9 / 2, lh * 6 / 10), g.w - px * 6, t), t, C_TEXT, -1);
+		}
+		y += n * lh;
+	}
 	if (s->pic == SUP_SCREENS && nScreens > 1) {
 		/* the device's two screens, at their real sizes, the game's lit */
 		y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(s->after), C_DIM) + px * 8;
@@ -5546,7 +5558,7 @@ static void draw_setup(const Config* cfg, int scr) {
 			             game ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT, 0); /* (on the lit card: its ink, as Settings' groups) */
 			gy += h + (int) (0.3f * k);
 		}
-	} else {
+	} else if (s->after) {
 #ifdef __ANDROID__
 		bool warn = setupStep == SU_UPDATES; /* (never uninstall: Android deletes the app's states with it) */
 #else

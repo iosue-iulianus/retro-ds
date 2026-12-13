@@ -838,7 +838,7 @@
   {
    "id": "app-setup-walk",
    "rules": [],
-   "expect": "#81, the setup (docs/MENUS.md, The setup), opened with setup_show and walked with A on Next to the end: Welcome (Start, no Back), Your look (Light/dark mode, Color), Your games (the two folders and the BIOS: Not found, with where it goes), the game's screen (RetroDS picked the bottom screen on the Duo's sizes; the device's two screens drawn, the game's lit; the top screen says it's the second screen), the supported games, the pause menu (its picture on the top screen), Game art (the switch, Open steamgriddb.com and the key), Achievements (Sign in), Updates (the warning in gold), All set (Done, no Skip setup). Video clips isn't a step here (no encoder on the PC). Each page on the top screen is the brand header: the logo at the top left, 'Step N of 10' at the top right, the title with the accent under it and the dots, the step's icon on a key of the accent. Each step is one tick; Done closes it (no band in a scripted run) and the game list is there.",
+   "expect": "#81, the setup (docs/MENUS.md, The setup), opened with setup_show and walked with A on Next to the end: Welcome (Start, no Back), Your look (Light/dark mode, Color), Your games (the two folders and the BIOS: Not found, with where it goes), the game's screen (RetroDS picked the bottom screen on the Duo's sizes; the device's two screens drawn, the game's lit; the top screen says it's the second screen), Supported Games (the owner's words, then the six supported games listed under Games shown), the pause menu (its picture on the top screen), Game art (the switch, Open steamgriddb.com and the key), Achievements (Sign in), Updates (the warning in gold), All set (Done, no Skip setup). Video clips isn't a step here (no encoder on the PC). Each page on the top screen is the brand header: the logo at the top left, 'Step N of 10' at the top right, the title with the accent under it and the dots, the step's icon on a key of the accent. Each step is one tick; Done closes it (no band in a scripted run) and the game list is there.",
    "state": "list",
    "settings": {
     "setup_show": "1"
@@ -888,7 +888,7 @@
     {
      "type": "log",
      "what": "every step in order, then done",
-     "match": "setup: opened\\n(.*\\n)*setup: Welcome\\ to\\ RetroDS\\n(.*\\n)*setup: Your\\ look\\n(.*\\n)*setup: Your\\ games\\n(.*\\n)*setup: The\\ game's\\ screen\\n(.*\\n)*setup: The\\ supported\\ games\\n(.*\\n)*setup: The\\ pause\\ menu\\n(.*\\n)*setup: Game\\ art\\n(.*\\n)*setup: Achievements\\n(.*\\n)*setup: Updates\\n(.*\\n)*setup: All\\ set\\n(.*\\n)*setup: done"
+     "match": "setup: opened\\n(.*\\n)*setup: Welcome\\ to\\ RetroDS\\n(.*\\n)*setup: Your\\ look\\n(.*\\n)*setup: Your\\ games\\n(.*\\n)*setup: The\\ game's\\ screen\\n(.*\\n)*setup: Supported\\ Games\\n(.*\\n)*setup: The\\ pause\\ menu\\n(.*\\n)*setup: Game\\ art\\n(.*\\n)*setup: Achievements\\n(.*\\n)*setup: Updates\\n(.*\\n)*setup: All\\ set\\n(.*\\n)*setup: done"
     },
     {
      "type": "log",

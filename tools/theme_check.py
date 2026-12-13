@@ -246,7 +246,7 @@ RUNS = [
             ("setup-games", "the setup: Your games (the folders, the PlayStation BIOS)"),
             ("setup-screen", "the setup: The game's screen (the device's two screens drawn)"),
             ("setup-screen-top", "the setup: The game's screen set to the top (the top screen's key lit, Next not selected)"),
-            ("setup-supported", "the setup: The supported games"),
+            ("setup-supported", "the setup: Supported Games (Games shown, then the supported games listed)"),
             ("setup-pause", "the setup: The pause menu (its picture on the top screen)"),
             ("setup-art", "the setup: Game art (SteamGridDB's switch, its site, the key)"),
             ("setup-achievements", "the setup: Achievements (Sign in)"),
