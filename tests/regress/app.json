@@ -832,6 +832,109 @@
      "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 7,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 8,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 8,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 5\\ ticks\\ \\(menu\\ 21\\.1,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 5\\ ticks\\ \\(menu\\ 21\\.3,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     }
    ]
+  },
+  {
+   "id": "app-pause-l2-r2-bar",
+   "rules": [],
+   "expect": "#123: L2 and R2 on the pause menu's Game page do nothing. On Screens (R1 twice: Super Mario World's This game tab is second, without the bar), R2 lights All games and a change (Right on Game screen) is saved for all games; L2 lights This game and the next change (Right again) is saved for this game. The bar shows the L2 key at its left end and R2 at its right, This game lit at the end.",
+   "state": "harness-file1-overworld",
+   "golden": [],
+   "script": [
+    "120 HOME",
+    "+4 -",
+    "+16 R2",
+    "+4 -",
+    "+10 L2",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 R2",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 L2",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "R2 then L2 move the bar, each change going where it says",
+     "match": "\\A[\\s\\S]*?menu: page Screens\\n[\\s\\S]*?menu: changes for all games\\n[\\s\\S]*?setting: swap = \\S+ \\(all games\\)\\n[\\s\\S]*?menu: changes for this game\\n[\\s\\S]*?setting: swap = \\S+ \\(this game\\)\\n"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing from L2 / R2 on the Game page (before Screens)",
+     "match": "menu: opened\\n(?:(?!menu: page)[^\\n]*\\n)*menu: changes"
+    }
+   ]
+  },
+  {
+   "id": "app-pause-tabs-wrap",
+   "rules": [],
+   "expect": "#123: L1 and R1 go round the pause menu's tabs: L1 on the Game page (the first) goes to System (the last), R1 there back to Game; R1 from Game to This game, Super Mario World's second tab.",
+   "state": "harness-file1-overworld",
+   "golden": [],
+   "script": [
+    "120 HOME",
+    "+4 -",
+    "+16 L",
+    "+4 -",
+    "+10 SHOT:last",
+    "+4 R",
+    "+4 -",
+    "+10 R",
+    "+4 -",
+    "+10 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Game, System, Game, This game",
+     "match": "menu: opened\n(?:(?!menu: )[^\\n]*\\n)*menu: page System\n(?:(?!menu: )[^\\n]*\\n)*menu: page Game\n(?:(?!menu: )[^\\n]*\\n)*menu: page This game\n"
+    }
+   ]
+  },
+  {
+   "id": "app-pause-back-steps-back",
+   "rules": [],
+   "expect": "#124: HOME (the device's Back on Android) inside the pause menu steps back as B does: from the achievements page (Super Metroid's set, offline; opened from the Game page) back to the Game page, the menu still open; HOME again closes the menu from there; HOME in play opens it again.",
+   "state": "harness-file1-overworld",
+   "ra_offline": true,
+   "golden": [],
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:achievements",
+    "+4 HOME",
+    "+4 -",
+    "+20 SHOT:game-page",
+    "+4 HOME",
+    "+4 -",
+    "+30 HOME",
+    "+4 -",
+    "+20 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "back to the Game page, then closed, then opened again",
+     "match": "menu: opened\\n(?:(?!menu: closed)[^\\n]*\\n)*menu: achievements closed\\n(?:(?!menu: closed)[^\\n]*\\n)*menu: closed\\n(?:(?!menu: )[^\\n]*\\n)*menu: opened\\n"
+    }
+   ]
   }
  ]
 }

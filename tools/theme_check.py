@@ -106,6 +106,7 @@ MARKS = {
     "pause-this-game": "Second screen backdrop",
     "pause-screens": "Game screen",
     "pause-bar": "All games",
+    "pause-bar-keys": "R2",
     "pause-look": "Shader",
     "pause-controls": "Left stick as D-pad",
     "pause-fast-forward": "Rewind",
@@ -241,6 +242,7 @@ RUNS = [
             ("pause-this-game", "the This game page (Super Mario World's settings)"),
             ("pause-screens", "the Screens page"),
             ("pause-bar", "the Screens page with the This game / All games bar selected"),
+            ("pause-bar-keys", "the bar after R2: All games lit, its grey L2 and R2 keys at its ends, L1 and R1 in the accent (#123)"),
             ("pause-look", "the Look page"),
             ("pause-controls", "the Controls page"),
             ("pause-fast-forward", "the Fast forward page"),
@@ -254,6 +256,7 @@ RUNS = [
                   press("DOWN") + press("A") + ["+10 SHOT:pause-confirm"] + press("UP") +
                   press("LEFT") + ["+10 SHOT:pause-slot"] + press("R") + ["+16 SHOT:pause-this-game"] +
                   press("R") + ["+16 SHOT:pause-screens"] + press("UP") + ["+10 SHOT:pause-bar"] +
+                  press("R2") + ["+10 SHOT:pause-bar-keys"] + press("L2") +
                   press("R") + ["+16 SHOT:pause-look"] + press("R") + ["+16 SHOT:pause-controls"] +
                   press("R") + ["+16 SHOT:pause-fast-forward"] + press("R") + ["+16 SHOT:pause-system"] +
                   press("B") + ["+10 HOME", "+4 -", "+20 -"] +
