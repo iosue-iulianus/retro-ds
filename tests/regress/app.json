@@ -935,6 +935,30 @@
      "match": "menu: opened\\n(?:(?!menu: closed)[^\\n]*\\n)*menu: achievements closed\\n(?:(?!menu: closed)[^\\n]*\\n)*menu: closed\\n(?:(?!menu: )[^\\n]*\\n)*menu: opened\\n"
     }
    ]
+  },
+  {
+   "id": "app-pause-combo-then-back",
+   "rules": [],
+   "expect": "#124: with the menu combo (Select + Start, Android's default), the combo opens the pause menu and the next HOME (the device's Back on Android) closes it; before, the combo marked HOME as used and that HOME did nothing (seen on the Duo, Dec 13, 2026).",
+   "state": "harness-file1-overworld",
+   "settings": {
+    "menu_combo": "select+start"
+   },
+   "golden": [],
+   "script": [
+    "120 SELECT+START",
+    "+4 -",
+    "+30 HOME",
+    "+4 -",
+    "+30 SHOT:end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "opened by the combo, closed by HOME",
+     "match": "menu: opened\\n(?:(?!menu: )[^\\n]*\\n)*menu: closed\\n"
+    }
+   ]
   }
  ]
 }
