@@ -24,7 +24,8 @@ skips the note).
 Its pages are tabs along the top, switched with L1 / R1 or a tap. **L1 / R1
 go round** (the owner, Dec 13, 2026, #123): L1 on the first tab goes to the
 last, R1 on the last to the first. The L1 and R1 keys at the ends of the
-tabs have their letters in the player's Color, as the A and B prompts:
+tabs have their letters in the player's Color, as the A and B prompts, in
+Barlow Bold Italic, as L2 / R2 on the bar:
 
 | Tab | What's on it |
 |---|---|
