@@ -129,9 +129,25 @@ holds the window one way; with two displays it is always landscape.
 ## Buttons
 
 - Android keeps HOME, so **BACK** stands in for it (SDL's back button is
-  trapped): BACK opens the menu, and is the hotkey button
-  (Settings > Controls > Hotkeys). The menu's combo defaults to
-  **Select + Start**.
+  trapped): BACK opens the pause menu in a game and steps back inside it
+  (as B), goes back on the game list's pages, Settings and Help, and is
+  the hotkey button (Settings > Controls > Hotkeys). The menu's combo
+  defaults to **Select + Start**.
+- **What the buttons send** (device, the Duo, Dec 13, 2026, `getevent -lp`
+  and its key layout): Back and Select both come from the one controller,
+  "Retroid Pocket Controller" (`Vendor_2022_Product_3001.kl`): Back as
+  `KEY_BACK` (Android's `KEYCODE_BACK`), Select as `BTN_SELECT`
+  (`KEYCODE_BUTTON_SELECT`); HOME (`KEY_HOME`) is Android's. SDL makes
+  `KEYCODE_BACK` from a controller its controller's back button, the one
+  Select is, so Back acted as Select (#124). `RetroDsActivity.dispatchKeyEvent`
+  now sends Back to SDL as a key (`SDL_SCANCODE_AC_BACK`, which `ui.c`
+  makes `B_HOME`) when the controller also has its own Select
+  (`InputDevice.hasKeys(KEYCODE_BUTTON_SELECT)`). A controller without a
+  separate Select keeps SDL's way: its Back is its Select. A Back that
+  comes from no controller (a phone's, a keyboard's) was a key already.
+  The AYN Thor's Back and Select are untested (host only: no Thor); by the
+  same rule its Back opens the menu whether it comes from its controller
+  (with a Select of its own) or from the system's keys.
 - GammaOS reports face buttons by their printed labels (SDL's A is the
   right button); `ui.c` turns that back into positions unless the player
   mapped the controller with Settings > Controls > Map buttons

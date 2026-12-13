@@ -1466,6 +1466,7 @@ static void draw_battery(void) {
 }
 
 void set_page(int page) {
+	if (menuOpen && page != curPage) fprintf(stderr, "menu: page %s\n", pageNames[page]); /* (for the tests) */
 	curPage = page;
 	nMenuItems = pageLen[page];
 	memcpy(menuItems, pages[page], sizeof(int) * nMenuItems);
@@ -1955,12 +1956,39 @@ static void rows_scroll_to_sel(void) {
 	if (rowSel > rowTop + ROW_VIS) rowTop = rowSel - ROW_VIS;
 	rowTop = SDL_clamp(rowTop, 0, SDL_max(0, rowN[curPage] - ROW_VIS));
 }
+/* the bar's halves, between the L2 and R2 keys at its ends (#123) */
 static SDL_Rect scope_rect(int scr, int half) {
 	MenuGeom g = menu_geom(scr);
 	SDL_Rect r = srow_rect(scr, 0);
+	int in = g.prompt + g.gap;
+	r.x += in, r.w -= in * 2;
 	int hw = (r.w - g.gap) / 2;
 	return (SDL_Rect) { r.x + half * (r.w - hw), r.y, hw, r.h };
 }
+/* The shoulder keys (#123): L1 / R1 by the tabs, their letters in the
+ * menus' colour on a white key (light mode: the plain key's face), as the
+ * A and B prompts; L2 / R2 at the bar's ends, grey; all four Barlow Bold
+ * Italic (the owner, Dec 13, 2026, from a mockup of italic and upright).
+ * Made again when the colours change. */
+static SDL_Texture* shoulderTex[4][2]; /* L1, R1, L2, R2, per view */
+static int shoulderW, shoulderH;
+static void shoulder_textures(void) {
+	static SDL_Color inkFor;
+	static int lightFor = -1;
+	SDL_Color ink = ui_accent_color(AC_SEL_MID);
+	bool light = ui_theme_light();
+	if (lightFor == (int) light && !memcmp(&ink, &inkFor, sizeof(ink))) return;
+	lightFor = light, inkFor = ink;
+	static const int ids[4] = { BRAND_BTN_L1, BRAND_BTN_R1, BRAND_BTN_L2, BRAND_BTN_R2 };
+	SDL_Color disc = light ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
+	SDL_Color grey = light ? (SDL_Color) { 92, 94, 112, 255 } : (SDL_Color) { 150, 152, 168, 255 };
+	SDL_Color greyInk = light ? (SDL_Color) { 255, 255, 255, 255 } : (SDL_Color) { 20, 16, 36, 255 };
+	for (int k = 0; k < 4; ++k) {
+		ui_free_image(shoulderTex[k]);
+		ui_load_brand_inked(ids[k], k < 2 ? disc : grey, k < 2 ? ink : greyInk, shoulderTex[k], &shoulderW, &shoulderH);
+	}
+}
+
 static SDL_Rect rowTag[ROW_MAX + 1], rowBack[ROW_MAX + 1]; /* where the last drawing put each row's Game tag and left arrow (for touch) */
 static bool rowTagOn[ROW_MAX + 1];
 
@@ -2029,6 +2057,13 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		bool on = (h == 1) == scopeAll;
 		ui_key(scr, r, rad, on ? (rowSel == 0 ? KEY_SEL : KEY_LIT) : KEY_PLAIN);
 		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, h ? "All games" : "This game", on ? (rowSel == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT))) : pause_dim());
+		/* its key at the bar's end, L2 This game, R2 All games (#123), the
+		 * L1 / R1 keys' size, grey (shoulder_textures) */
+		SDL_Rect bar = srow_rect(scr, 0);
+		int gw = mg->prompt, gh = gw * 16 / 25;
+		SDL_Rect g = { h ? bar.x + bar.w - gw : bar.x, bar.y + (bar.h - gh) / 2, gw, gh };
+		shoulder_textures();
+		ui_image(scr, shoulderTex[2 + h], shoulderW, shoulderH, "stretch", &g);
 	}
 	const char* note = NULL;
 	bool noteGold = false;
@@ -2752,12 +2787,7 @@ static bool game_page_touch(const Pointer* p, enum GameExit* exitTo) {
 }
 
 void draw_menu(void) {
-	static SDL_Texture* shoulderTex[2][2]; /* L1, R1 prompts, per view */
-	static int shoulderW, shoulderH;
-	if (!shoulderTex[0][0] && !shoulderTex[0][1]) {
-		ui_load_brand(BRAND_BTN_L1, shoulderTex[0], &shoulderW, &shoulderH);
-		ui_load_brand(BRAND_BTN_R1, shoulderTex[1], &shoulderW, &shoulderH);
-	}
+	shoulder_textures();
 	int scr = ui_touch_screen();
 	/* (Overlays: the other screens undimmed, to show the bezel as it is) */
 	bool preview = ovlOpen || pickWhich >= 0 || hexOpen;
@@ -2923,7 +2953,7 @@ void note_done(bool keep) {
 }
 
 static void close_ach(void) {
-	if (achOpen) ra_page_close();
+	if (achOpen) ra_page_close(), fprintf(stderr, "menu: achievements closed\n");
 	achOpen = false;
 }
 
@@ -2953,6 +2983,7 @@ void open_menu(void) {
 	scopeAll = false;
 	set_page(0);
 	menuOpen = true;
+	fprintf(stderr, "menu: opened\n"); /* (for the tests) */
 	menuSel = 0;
 	menuPressed = -1;
 	menuNote[0] = 0;
@@ -3590,9 +3621,13 @@ bool menu_touch(Pointer p, enum GameExit* exitTo) {
  * keys, the patches, the hex keys, the colour picker, the overlays, the
  * cheats, then the pages (comboOpened: START just opened it). True when
  * the loop ends now (*exitTo set); *done when it ends after this frame. */
-bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum GameExit* exitTo, bool* done) {
+bool menu_pad(bool comboOpened, bool wasMenu, bool back, SDL_AudioDeviceID audio, enum GameExit* exitTo, bool* done) {
+	/* B, or the device's Back (HOME's release, which the loop passes in while
+	 * the menu is open, #124): a step back on whatever is open, the menu
+	 * itself closing from its pages */
+	bool bk = btn_pressed(B_B) || back;
 	if (menuOpen && card.open) {
-		if (btn_pressed(B_B)) card_act(CARD_CANCEL);
+		if (bk) card_act(CARD_CANCEL);
 		else if (btn_pressed(B_A) || btn_pressed(B_START)) card_act(CARD_SAVE);
 #ifdef __ANDROID__
 		else if (btn_pressed(B_Y)) card_act(CARD_SHARE);
@@ -3611,6 +3646,7 @@ bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum Game
 		                 bkeys[7] = { RA_KEY_L1, RA_KEY_R1, RA_KEY_L2, RA_KEY_R2, RA_KEY_Y, RA_KEY_A, RA_KEY_B };
 		for (int k = 0; k < 7 && r == RA_PAGE_USED; ++k)
 			if (btn_pressed(btns[k])) r = ra_page_key(bkeys[k], two);
+		if (back && r == RA_PAGE_USED) r = ra_page_key(RA_KEY_B, two); /* (the device's Back: as B) */
 		if (r == RA_PAGE_CLOSE) close_ach();
 		if (btn_pressed(B_START)) close_ach(), menuOpen = false;
 		if (r == RA_PAGE_INTEGRATIONS) {
@@ -3630,7 +3666,7 @@ bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum Game
 				note_move(ui_touch_screen(), k == 0 ? -1 : k == 1 ? 1 : 0, k == 2 ? -1 : k == 3 ? 1 : 0);
 		}
 		if (btn_pressed(B_A)) note_press(noteRow, noteCol);
-		else if (btn_pressed(B_B)) {
+		else if (bk) {
 			if (noteLen) noteText[--noteLen] = 0;
 			else note_done(false);
 		} else if (btn_pressed(B_X)) note_type(" ");
@@ -3653,7 +3689,7 @@ bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum Game
 			*exitTo = GAME_RELOAD;
 			*done = true;
 		}
-		if (btn_pressed(B_B)) {
+		if (bk) {
 			if (patchMoving) patch_pick_up();
 			else if (patchArmed >= 0) patchArmed = -1, patchNote[0] = 0;
 			else patchesOpen = false;
@@ -3668,7 +3704,7 @@ bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum Game
 			if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) hex_move(k == 0 ? -1 : k == 1 ? 1 : 0, k == 2 ? -1 : k == 3 ? 1 : 0);
 		}
 		if (btn_pressed(B_A)) hex_press(hexRow, hexCol);
-		else if (btn_pressed(B_B)) {
+		else if (bk) {
 			if (hexLen) hexText[--hexLen] = 0;
 			else hexOpen = false;
 		} else if (btn_pressed(B_START)) hex_done();
@@ -3691,7 +3727,7 @@ bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum Game
 		if (btn_pressed(B_X)) pickPreset = (pickPreset + 1) % 8, rgb_hsv(pickPresets[pickWhich][pickPreset], &pickH, &pickS, &pickV);
 		else if (btn_pressed(B_Y)) hex_open();
 		else if (btn_pressed(B_A)) pick_close(true);
-		else if (btn_pressed(B_B)) pick_close(false);
+		else if (bk) pick_close(false);
 		else if (btn_pressed(B_START)) pick_close(true), ovl_close_all(), menuOpen = false;
 	} else if (menuOpen && ovlOpen) {
 		int rows[8], n = ovl_rows(rows);
@@ -3701,7 +3737,7 @@ bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum Game
 		if (cycles && btn_pressed(B_LEFT)) ovl_activate(ovlSel, -1);
 		else if (cycles && btn_pressed(B_RIGHT)) ovl_activate(ovlSel, 1);
 		else if (btn_pressed(B_A)) ovl_activate(ovlSel, 1);
-		else if (btn_pressed(B_B)) ovlOpen = false;
+		else if (bk) ovlOpen = false;
 		else if (btn_pressed(B_START)) ovl_close_all(), menuOpen = false;
 	} else if (menuOpen && cheatsOpen) {
 		/* D-pad repeats while held */
@@ -3716,21 +3752,32 @@ bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum Game
 		if (btn_pressed(B_L)) for (int k = 0; k < page; ++k) cheat_move(-1);
 		if (btn_pressed(B_R)) for (int k = 0; k < page; ++k) cheat_move(1);
 		if (btn_pressed(B_A)) toggle_cheat(cheatSel);
-		if (btn_pressed(B_B)) cheatsOpen = false;
+		if (bk) cheatsOpen = false;
 		if (btn_pressed(B_START)) cheatsOpen = false, menuOpen = false;
 	} else if (menuOpen) {
 		if (!comboOpened) { /* (START just opened it: not also a close) */
-			if (btn_pressed(B_L) && page_tab(curPage) > 0) set_page(tab_page(page_tab(curPage) - 1));
-			if (btn_pressed(B_R) && page_tab(curPage) < n_tabs() - 1) set_page(tab_page(page_tab(curPage) + 1));
+			/* L1 / R1 the tabs, round from the last to the first (#123) */
+			int nt = n_tabs();
+			if (btn_pressed(B_L)) set_page(tab_page((page_tab(curPage) + nt - 1) % nt));
+			if (btn_pressed(B_R)) set_page(tab_page((page_tab(curPage) + 1) % nt));
 			if (page_is_rows(curPage)) {
+				/* L2 / R2 where a change goes: L2 This game, R2 All games (#123;
+				 * only here, in play they're the game's) */
+				bool was = scopeAll;
+				if (curPage != PG_THISGAME && btn_pressed(B_L2)) scopeAll = false;
+				if (curPage != PG_THISGAME && btn_pressed(B_R2)) scopeAll = true;
+				if (scopeAll != was) {
+					menuNote[0] = 0;
+					fprintf(stderr, "menu: changes for %s\n", scopeAll ? "all games" : "this game");
+				}
 				rows_input();
-				if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
+				if (bk || btn_pressed(B_START)) menuOpen = false;
 			} else {
 			if (btn_pressed(B_DOWN)) game_page_move(0, 1);
 			if (btn_pressed(B_UP)) game_page_move(0, -1);
 			if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
 			else if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) game_page_move(btn_pressed(B_LEFT) ? -1 : 1, 0);
-			if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
+			if (bk || btn_pressed(B_START)) menuOpen = false;
 			else if (btn_pressed(B_A) && activate(menuItems[menuSel], exitTo)) return true;
 			}
 		}

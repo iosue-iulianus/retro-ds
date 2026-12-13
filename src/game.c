@@ -4127,7 +4127,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				if (btnNow[comboHold] && btnNow[other]) {
 					open_menu();
 					comboOpened = true;
-					comboUsed = true; /* not a hotkey, nor a plain SELECT for the game */
+					/* (not a hotkey, nor a plain SELECT for the game: only when the
+					 * hotkey is one of the two; with HOME, marking it ate the next
+					 * HOME, the device's Back on Android, that should close the menu, #124) */
+					if (modBtn == B_SELECT || modBtn == B_START) comboUsed = true;
 					comboHold = -1;
 				} else if (!btnNow[comboHold]) {
 					comboPulse[comboHold == B_START] = 4; /* a quick tap: give it to the game now */
@@ -4192,8 +4195,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 		}
 #endif
+		bool menuBack = false; /* (HOME in the menu, the device's Back on Android: a step back there, as B, #124) */
 		if (btn_released(B_HOME) && !(modBtn == B_HOME && comboUsed)) {
-			if (menuOpen) menuOpen = false;
+			if (menuOpen) menuBack = true;
 			else open_menu();
 		}
 		if (btn_released(modBtn)) {
@@ -4204,9 +4208,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		if (done) break;
 
-		if (menu_pad(comboOpened, wasMenu, audio, &exitTo, &done)) break;
+		if (menu_pad(comboOpened, wasMenu, menuBack, audio, &exitTo, &done)) break;
 		if (!menuOpen) haptics_none(); /* (the game plays: nothing, #109) */
 		if (wasMenu && !menuOpen) {
+			fprintf(stderr, "menu: closed\n"); /* (for the tests) */
 			if (noteOpen) note_done(true); /* (closed some other way: saved with what's typed) */
 			suppress_held();
 			if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: back after the menu) */

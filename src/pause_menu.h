@@ -97,7 +97,7 @@ void card_open(const char* path, bool video, double seconds);
 void clip_item(void);
 void menu_haptics(void);
 bool menu_touch(Pointer p, enum GameExit* exitTo);
-bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum GameExit* exitTo, bool* done);
+bool menu_pad(bool comboOpened, bool wasMenu, bool back, SDL_AudioDeviceID audio, enum GameExit* exitTo, bool* done);
 
 /* ---- the loop's (game.c), used by the menu */
 
