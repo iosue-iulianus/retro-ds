@@ -1965,6 +1965,30 @@ static SDL_Rect scope_rect(int scr, int half) {
 	int hw = (r.w - g.gap) / 2;
 	return (SDL_Rect) { r.x + half * (r.w - hw), r.y, hw, r.h };
 }
+/* The shoulder keys (#123): L1 / R1 by the tabs, their letters in the
+ * menus' colour on a white key (light mode: the plain key's face), as the
+ * A and B prompts; L2 / R2 at the bar's ends, grey; all four Barlow Bold
+ * Italic (the owner, Dec 13, 2026, from a mockup of italic and upright).
+ * Made again when the colours change. */
+static SDL_Texture* shoulderTex[4][2]; /* L1, R1, L2, R2, per view */
+static int shoulderW, shoulderH;
+static void shoulder_textures(void) {
+	static SDL_Color inkFor;
+	static int lightFor = -1;
+	SDL_Color ink = ui_accent_color(AC_SEL_MID);
+	bool light = ui_theme_light();
+	if (lightFor == (int) light && !memcmp(&ink, &inkFor, sizeof(ink))) return;
+	lightFor = light, inkFor = ink;
+	static const int ids[4] = { BRAND_BTN_L1, BRAND_BTN_R1, BRAND_BTN_L2, BRAND_BTN_R2 };
+	SDL_Color disc = light ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
+	SDL_Color grey = light ? (SDL_Color) { 92, 94, 112, 255 } : (SDL_Color) { 150, 152, 168, 255 };
+	SDL_Color greyInk = light ? (SDL_Color) { 255, 255, 255, 255 } : (SDL_Color) { 20, 16, 36, 255 };
+	for (int k = 0; k < 4; ++k) {
+		ui_free_image(shoulderTex[k]);
+		ui_load_brand_inked(ids[k], k < 2 ? disc : grey, k < 2 ? ink : greyInk, shoulderTex[k], &shoulderW, &shoulderH);
+	}
+}
+
 static SDL_Rect rowTag[ROW_MAX + 1], rowBack[ROW_MAX + 1]; /* where the last drawing put each row's Game tag and left arrow (for touch) */
 static bool rowTagOn[ROW_MAX + 1];
 
@@ -2034,16 +2058,12 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		ui_key(scr, r, rad, on ? (rowSel == 0 ? KEY_SEL : KEY_LIT) : KEY_PLAIN);
 		ui_label(scr, r.x + r.w / 2, r.y + r.h / 2, cap, h ? "All games" : "This game", on ? (rowSel == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT))) : pause_dim());
 		/* its key at the bar's end, L2 This game, R2 All games (#123), the
-		 * L1 / R1 keys' size beside the tabs, grey (the owner, Dec 13, 2026:
-		 * L1 / R1 in the menus' colour, L2 / R2 grey); its letters in Barlow
-		 * (the L1 / R1 art is Futura, tools/make_brand.py, not in the repository) */
+		 * L1 / R1 keys' size, grey (shoulder_textures) */
 		SDL_Rect bar = srow_rect(scr, 0);
 		int gw = mg->prompt, gh = gw * 16 / 25;
 		SDL_Rect g = { h ? bar.x + bar.w - gw : bar.x, bar.y + (bar.h - gh) / 2, gw, gh };
-		bool light = ui_theme_light();
-		ui_fill_round(scr, g, light ? (SDL_Color) { 92, 94, 112, 255 } : (SDL_Color) { 150, 152, 168, 255 }, gh * 3 / 8);
-		ui_font_text(scr, TF_BOLD, g.x + g.w / 2, g.y + g.h / 2, gh * 17 / 32, h ? "R2" : "L2",
-		             light ? (SDL_Color) { 255, 255, 255, 255 } : (SDL_Color) { 20, 16, 36, 255 }, 0);
+		shoulder_textures();
+		ui_image(scr, shoulderTex[2 + h], shoulderW, shoulderH, "stretch", &g);
 	}
 	const char* note = NULL;
 	bool noteGold = false;
@@ -2767,22 +2787,7 @@ static bool game_page_touch(const Pointer* p, enum GameExit* exitTo) {
 }
 
 void draw_menu(void) {
-	static SDL_Texture* shoulderTex[2][2]; /* L1, R1 prompts, per view */
-	static int shoulderW, shoulderH;
-	/* L1 / R1: their letters in the menus' colour on a white key (light
-	 * mode: the plain key's face), as the A and B prompts (the owner, Dec
-	 * 13, 2026, #123); made again when either changes */
-	static SDL_Color inkFor;
-	static int lightFor = -1;
-	SDL_Color ink = ui_accent_color(AC_SEL_MID);
-	if (lightFor != (int) ui_theme_light() || memcmp(&ink, &inkFor, sizeof(ink))) {
-		ui_free_image(shoulderTex[0]);
-		ui_free_image(shoulderTex[1]);
-		lightFor = ui_theme_light(), inkFor = ink;
-		SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
-		ui_load_brand_inked(BRAND_BTN_L1, disc, ink, shoulderTex[0], &shoulderW, &shoulderH);
-		ui_load_brand_inked(BRAND_BTN_R1, disc, ink, shoulderTex[1], &shoulderW, &shoulderH);
-	}
+	shoulder_textures();
 	int scr = ui_touch_screen();
 	/* (Overlays: the other screens undimmed, to show the bezel as it is) */
 	bool preview = ovlOpen || pickWhich >= 0 || hexOpen;

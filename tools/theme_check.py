@@ -106,7 +106,7 @@ MARKS = {
     "pause-this-game": "Second screen backdrop",
     "pause-screens": "Game screen",
     "pause-bar": "All games",
-    "pause-bar-keys": "R2",
+    "pause-bar-keys": "All games",
     "pause-look": "Shader",
     "pause-controls": "Left stick as D-pad",
     "pause-fast-forward": "Rewind",
