@@ -86,7 +86,7 @@ msgid_plural "%d RetroArch states here"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/game.c:4073 src/game.c:4179 src/pause_menu.c:2944
+#: src/game.c:4073 src/game.c:4179 src/pause_menu.c:2949
 #, c-format
 msgid "%s"
 msgstr ""
@@ -384,7 +384,7 @@ msgstr ""
 msgid "Achievement unlocked · %s"
 msgstr ""
 
-#: src/library.c:3281 src/pause_menu.c:2813
+#: src/library.c:3281 src/pause_menu.c:2818
 msgid "Achievements"
 msgstr ""
 
@@ -414,11 +414,11 @@ msgstr ""
 msgid "All %u achievements unlocked"
 msgstr ""
 
-#: src/config.c:533 src/pause_menu.c:2035
+#: src/config.c:533 src/pause_menu.c:2059
 msgid "All games"
 msgstr ""
 
-#: src/pause_menu.c:3071
+#: src/pause_menu.c:3076
 msgid "Already the value for all games"
 msgstr ""
 
@@ -430,11 +430,11 @@ msgstr ""
 msgid "Always"
 msgstr ""
 
-#: src/pause_menu.c:2116
+#: src/pause_menu.c:2136
 msgid "Always for all games."
 msgstr ""
 
-#: src/pause_menu.c:2089
+#: src/pause_menu.c:2109
 msgid "Always on here"
 msgstr ""
 
@@ -636,11 +636,11 @@ msgstr ""
 msgid "Bug Report"
 msgstr ""
 
-#: src/library.c:3000 src/pause_menu.c:2946
+#: src/library.c:3000 src/pause_menu.c:2951
 msgid "Bug report saved in bug-reports"
 msgstr ""
 
-#: src/game.c:4652 src/pause_menu.c:2944
+#: src/game.c:4652 src/pause_menu.c:2949
 msgid "Bug report saved in bug-reports."
 msgstr ""
 
@@ -687,7 +687,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: src/pause_menu.c:3315
+#: src/pause_menu.c:3320
 msgid "Cancel (B)"
 msgstr ""
 
@@ -707,11 +707,11 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: src/pause_menu.c:2122
+#: src/pause_menu.c:2142
 msgid "Changes here are saved for all games"
 msgstr ""
 
-#: src/pause_menu.c:2122
+#: src/pause_menu.c:2142
 msgid "Changes here are saved for this game only"
 msgstr ""
 
@@ -740,19 +740,19 @@ msgstr ""
 msgid "Choose a folder in Android's file picker..."
 msgstr ""
 
-#: src/pause_menu.c:3157
+#: src/pause_menu.c:3162
 msgid "Choose it again to close RetroDS: unsaved progress is lost"
 msgstr ""
 
-#: src/pause_menu.c:3157
+#: src/pause_menu.c:3162
 msgid "Choose it again to close RetroDS: your place is saved"
 msgstr ""
 
-#: src/pause_menu.c:3158
+#: src/pause_menu.c:3163
 msgid "Choose it again to close the game: unsaved progress is lost"
 msgstr ""
 
-#: src/pause_menu.c:3158
+#: src/pause_menu.c:3163
 msgid "Choose it again to close the game: your place is saved"
 msgstr ""
 
@@ -760,7 +760,7 @@ msgstr ""
 msgid "Choose it again to delete every game's own settings. Anything else cancels."
 msgstr ""
 
-#: src/pause_menu.c:3156
+#: src/pause_menu.c:3161
 msgid "Choose it again to load it: Undo comes back here"
 msgstr ""
 
@@ -768,11 +768,11 @@ msgstr ""
 msgid "Choose it again to put every setting back to its default. Anything else cancels."
 msgstr ""
 
-#: src/pause_menu.c:3155
+#: src/pause_menu.c:3160
 msgid "Choose it again to replace it: Undo brings it back"
 msgstr ""
 
-#: src/pause_menu.c:3154
+#: src/pause_menu.c:3159
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr ""
 
@@ -802,7 +802,7 @@ msgstr ""
 msgid "Chosen here:"
 msgstr ""
 
-#: src/pause_menu.c:3331
+#: src/pause_menu.c:3336
 msgid "Clip deleted"
 msgstr ""
 
@@ -814,7 +814,7 @@ msgstr ""
 msgid "Clip frame rate"
 msgstr ""
 
-#: src/game.c:4665 src/pause_menu.c:3310
+#: src/game.c:4665 src/pause_menu.c:3315
 msgid "Clip saved"
 msgstr ""
 
@@ -826,7 +826,7 @@ msgstr ""
 msgid "Close game"
 msgstr ""
 
-#: src/pause_menu.c:2494 src/ra.c:2090 src/ra.c:2109
+#: src/pause_menu.c:2514 src/ra.c:2090 src/ra.c:2109
 msgid "Close game?"
 msgstr ""
 
@@ -834,7 +834,7 @@ msgstr ""
 msgid "Close RetroDS"
 msgstr ""
 
-#: src/pause_menu.c:2494
+#: src/pause_menu.c:2514
 msgid "Close RetroDS?"
 msgstr ""
 
@@ -912,7 +912,7 @@ msgstr ""
 msgid "Couldn't connect"
 msgstr ""
 
-#: src/pause_menu.c:3331
+#: src/pause_menu.c:3336
 msgid "Couldn't delete it"
 msgstr ""
 
@@ -1105,7 +1105,7 @@ msgstr ""
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
 msgstr ""
 
-#: src/pause_menu.c:232 src/pause_menu.c:2561
+#: src/pause_menu.c:232 src/pause_menu.c:2581
 msgid "Empty"
 msgstr ""
 
@@ -1226,7 +1226,7 @@ msgstr ""
 msgid "Gallery"
 msgstr ""
 
-#: src/pause_menu.c:2105 src/pause_menu.c:2108
+#: src/pause_menu.c:2125 src/pause_menu.c:2128
 msgid "Game"
 msgstr ""
 
@@ -1254,7 +1254,7 @@ msgstr ""
 msgid "Game names (list view)"
 msgstr ""
 
-#: src/pause_menu.c:3248
+#: src/pause_menu.c:3253
 msgid "Game restarted"
 msgstr ""
 
@@ -1521,10 +1521,6 @@ msgstr ""
 msgid "L1 button"
 msgstr ""
 
-#: src/pause_menu.c:2045
-msgid "L2"
-msgstr ""
-
 #: src/config.c:623
 msgid "L2 button"
 msgstr ""
@@ -1614,11 +1610,11 @@ msgstr ""
 msgid "List only second-screen games"
 msgstr ""
 
-#: src/pause_menu.c:2504
+#: src/pause_menu.c:2524
 msgid "Load"
 msgstr ""
 
-#: src/pause_menu.c:3230
+#: src/pause_menu.c:3235
 msgid "Load failed"
 msgstr ""
 
@@ -1626,12 +1622,12 @@ msgstr ""
 msgid "Load failed."
 msgstr ""
 
-#: src/pause_menu.c:2500
+#: src/pause_menu.c:2520
 #, c-format
 msgid "Load Slot %d"
 msgstr ""
 
-#: src/pause_menu.c:2492
+#: src/pause_menu.c:2512
 #, c-format
 msgid "Load Slot %d?"
 msgstr ""
@@ -1771,7 +1767,7 @@ msgstr ""
 msgid "No art"
 msgstr ""
 
-#: src/pause_menu.c:3181
+#: src/pause_menu.c:3186
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr ""
 
@@ -1875,7 +1871,7 @@ msgstr ""
 msgid "Not supported by RetroAchievements"
 msgstr ""
 
-#: src/library.c:2974 src/pause_menu.c:2918
+#: src/library.c:2974 src/pause_menu.c:2923
 msgid "Note"
 msgstr ""
 
@@ -1891,7 +1887,7 @@ msgstr ""
 msgid "Nothing mapped"
 msgstr ""
 
-#: src/pause_menu.c:3216
+#: src/pause_menu.c:3221
 #, c-format
 msgid "Nothing saved in slot %d yet"
 msgstr ""
@@ -1992,7 +1988,7 @@ msgstr ""
 msgid "Outer bezel color"
 msgstr ""
 
-#: src/pause_menu.c:2078
+#: src/pause_menu.c:2098
 msgid "Overlay colors and logo"
 msgstr ""
 
@@ -2012,7 +2008,7 @@ msgstr ""
 msgid "Overlays"
 msgstr ""
 
-#: src/library.c:3351 src/pause_menu.c:1974
+#: src/library.c:3351 src/pause_menu.c:1998
 msgid "Overlays are off"
 msgstr ""
 
@@ -2241,10 +2237,6 @@ msgstr ""
 msgid "R1 button"
 msgstr ""
 
-#: src/pause_menu.c:2045
-msgid "R2"
-msgstr ""
-
 #: src/config.c:624
 msgid "R2 button"
 msgstr ""
@@ -2298,7 +2290,7 @@ msgstr ""
 msgid "Restart game"
 msgstr ""
 
-#: src/pause_menu.c:2494
+#: src/pause_menu.c:2514
 msgid "Restart?"
 msgstr ""
 
@@ -2361,7 +2353,7 @@ msgstr ""
 msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
 msgstr ""
 
-#: src/pause_menu.c:1973
+#: src/pause_menu.c:1997
 msgid "RetroDS draws this game's second screen to fit"
 msgstr ""
 
@@ -2476,7 +2468,7 @@ msgstr ""
 msgid "Run meter"
 msgstr ""
 
-#: src/pause_menu.c:3082
+#: src/pause_menu.c:3087
 msgid "Same as all games again"
 msgstr ""
 
@@ -2484,11 +2476,11 @@ msgstr ""
 msgid "Sample achievement"
 msgstr ""
 
-#: src/pause_menu.c:2503
+#: src/pause_menu.c:2523
 msgid "Save"
 msgstr ""
 
-#: src/pause_menu.c:3315
+#: src/pause_menu.c:3320
 msgid "Save (A)"
 msgstr ""
 
@@ -2496,7 +2488,7 @@ msgstr ""
 msgid "Save clip"
 msgstr ""
 
-#: src/pause_menu.c:3198
+#: src/pause_menu.c:3203
 msgid "Save failed"
 msgstr ""
 
@@ -2512,7 +2504,7 @@ msgstr ""
 msgid "Save files: .srm (RetroArch's)"
 msgstr ""
 
-#: src/pause_menu.c:2564
+#: src/pause_menu.c:2584
 msgid "Save here to come back to this moment"
 msgstr ""
 
@@ -2520,7 +2512,7 @@ msgstr ""
 msgid "Save on quit"
 msgstr ""
 
-#: src/pause_menu.c:2493
+#: src/pause_menu.c:2513
 #, c-format
 msgid "Save over Slot %d?"
 msgstr ""
@@ -2534,7 +2526,7 @@ msgstr ""
 msgid "Save state %d"
 msgstr ""
 
-#: src/pause_menu.c:2630
+#: src/pause_menu.c:2650
 msgid "Save states"
 msgstr ""
 
@@ -2546,7 +2538,7 @@ msgstr ""
 msgid "Save states: Shared with RetroArch"
 msgstr ""
 
-#: src/pause_menu.c:2500
+#: src/pause_menu.c:2520
 #, c-format
 msgid "Save to Slot %d"
 msgstr ""
@@ -2555,19 +2547,19 @@ msgstr ""
 msgid "Save-state picture"
 msgstr ""
 
-#: src/pause_menu.c:3226
+#: src/pause_menu.c:3231
 msgid "Saved by another emulator: can't load it"
 msgstr ""
 
-#: src/pause_menu.c:2994
+#: src/pause_menu.c:2999
 msgid "Saved for all games"
 msgstr ""
 
-#: src/pause_menu.c:2994
+#: src/pause_menu.c:2999
 msgid "Saved for all games: this game keeps its own value"
 msgstr ""
 
-#: src/pause_menu.c:2029 src/pause_menu.c:2994
+#: src/pause_menu.c:2053 src/pause_menu.c:2999
 msgid "Saved for this game"
 msgstr ""
 
@@ -2608,11 +2600,11 @@ msgstr ""
 msgid "Scanlines on/off"
 msgstr ""
 
-#: src/pause_menu.c:2505
+#: src/pause_menu.c:2525
 msgid "Screenshot"
 msgstr ""
 
-#: src/pause_menu.c:3331
+#: src/pause_menu.c:3336
 msgid "Screenshot deleted"
 msgstr ""
 
@@ -2620,7 +2612,7 @@ msgstr ""
 msgid "Screenshot failed"
 msgstr ""
 
-#: src/game.c:3364 src/pause_menu.c:3311
+#: src/game.c:3364 src/pause_menu.c:3316
 msgid "Screenshot saved"
 msgstr ""
 
@@ -2754,7 +2746,7 @@ msgstr ""
 msgid "Shader: Subpixels (Strong)"
 msgstr ""
 
-#: src/pause_menu.c:3315
+#: src/pause_menu.c:3320
 msgid "Share (Y)"
 msgstr ""
 
@@ -2833,12 +2825,12 @@ msgstr ""
 msgid "Skipped in %d s if nothing is pressed"
 msgstr ""
 
-#: src/pause_menu.c:2576 src/pause_menu.c:2644
+#: src/pause_menu.c:2596 src/pause_menu.c:2664
 #, c-format
 msgid "Slot %d"
 msgstr ""
 
-#: src/pause_menu.c:3219
+#: src/pause_menu.c:3224
 #, c-format
 msgid "Slot %d loaded"
 msgstr ""
@@ -2957,7 +2949,7 @@ msgstr ""
 msgid "State loaded."
 msgstr ""
 
-#: src/pause_menu.c:3193
+#: src/pause_menu.c:3198
 #, c-format
 msgid "State saved to slot %d"
 msgstr ""
@@ -3024,7 +3016,7 @@ msgstr ""
 msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
 msgstr ""
 
-#: src/pause_menu.c:1979
+#: src/pause_menu.c:2003
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr ""
 
@@ -3122,7 +3114,7 @@ msgstr ""
 msgid "The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."
 msgstr ""
 
-#: src/pause_menu.c:2081
+#: src/pause_menu.c:2101
 msgid "The bezel's colors and logo, for this game or all games"
 msgstr ""
 
@@ -3181,7 +3173,7 @@ msgstr ""
 msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
 msgstr ""
 
-#: src/pause_menu.c:2080
+#: src/pause_menu.c:2100
 msgid "The last 10 seconds of play, your settings and the log, with a note from you. Saved in bug-reports."
 msgstr ""
 
@@ -3265,7 +3257,7 @@ msgstr ""
 msgid "The second screen"
 msgstr ""
 
-#: src/library.c:3352 src/pause_menu.c:1975
+#: src/library.c:3352 src/pause_menu.c:1999
 msgid "The shader is off"
 msgstr ""
 
@@ -3281,7 +3273,7 @@ msgstr ""
 msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds."
 msgstr ""
 
-#: src/game.c:1409 src/pause_menu.c:3211
+#: src/game.c:1409 src/pause_menu.c:3216
 msgid "The state saved over is back"
 msgstr ""
 
@@ -3317,11 +3309,11 @@ msgstr ""
 msgid "This folder can't be opened"
 msgstr ""
 
-#: src/pause_menu.c:58 src/pause_menu.c:2035
+#: src/pause_menu.c:58 src/pause_menu.c:2059
 msgid "This game"
 msgstr ""
 
-#: src/pause_menu.c:2112
+#: src/pause_menu.c:2132
 msgid "This game has its own value. X or tap Game: use the all-games value"
 msgstr ""
 
@@ -3348,7 +3340,7 @@ msgstr ""
 msgid "This is v%s. Look for a new version, and download and install it."
 msgstr ""
 
-#: src/pause_menu.c:3228
+#: src/pause_menu.c:3233
 msgid "This state can't be read"
 msgstr ""
 
@@ -3424,19 +3416,19 @@ msgstr ""
 msgid "Type your key, then Enter (Esc: cancel):"
 msgstr ""
 
-#: src/pause_menu.c:2497
+#: src/pause_menu.c:2517
 msgid "Undo"
 msgstr ""
 
-#: src/game.c:1400 src/game.c:1409 src/pause_menu.c:3211
+#: src/game.c:1400 src/game.c:1409 src/pause_menu.c:3216
 msgid "Undo failed"
 msgstr ""
 
-#: src/pause_menu.c:2497
+#: src/pause_menu.c:2517
 msgid "Undo load"
 msgstr ""
 
-#: src/pause_menu.c:2497
+#: src/pause_menu.c:2517
 msgid "Undo save"
 msgstr ""
 
@@ -3520,7 +3512,7 @@ msgstr ""
 msgid "Video clips"
 msgstr ""
 
-#: src/library.c:3354 src/pause_menu.c:1976
+#: src/library.c:3354 src/pause_menu.c:2000
 msgid "Video clips are off"
 msgstr ""
 
@@ -3577,7 +3569,7 @@ msgstr ""
 msgid "What the top face button gives the game."
 msgstr ""
 
-#: src/library.c:2974 src/pause_menu.c:2918
+#: src/library.c:2974 src/pause_menu.c:2923
 msgid "What went wrong? A few words help; you can leave it empty."
 msgstr ""
 
@@ -3700,10 +3692,10 @@ msgstr ""
 msgid "Your retroachievements.org username, then Enter (Esc: cancel):"
 msgstr ""
 
-#: src/library.c:4168 src/pause_menu.c:2100 src/pause_menu.c:2584 src/sgdb_ui.c:481
+#: src/library.c:4168 src/pause_menu.c:2120 src/pause_menu.c:2604 src/sgdb_ui.c:481
 msgid "‹"
 msgstr ""
 
-#: src/library.c:3189 src/library.c:4147 src/library.c:4166 src/pause_menu.c:2079 ...
+#: src/library.c:3189 src/library.c:4147 src/library.c:4166 src/pause_menu.c:2099 ...
 msgid "›"
 msgstr ""
