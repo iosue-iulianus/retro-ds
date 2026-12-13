@@ -24,7 +24,9 @@ Fails when:
            isn't parts 1 to n each once, or its function doesn't take its
            share (check_part())
   files    a file under src/ or tools/ is on none of tools/regress_changed.py's
-           lists (a game's OWN, SHARED, NO_EFFECT), so --changed can't place it
+           lists (a game's OWN, SHARED, NO_EFFECT, MENU), so --changed can't
+           place it; a file on MENU isn't on UI too (a change to the pause
+           menu runs the theme check, #103)
   pages    a page RetroDS draws isn't in the theme check (tools/theme_check.py's
            RUNS, each page with its MARKS): every Settings page, pause menu
            page, Help tab, integration, Look and Feel group and pause menu
@@ -94,6 +96,7 @@ def collect():
         "docs": {os.path.basename(p): read(os.path.relpath(p, ROOT)) for p in glob.glob(os.path.join(ROOT, "docs", "games", "*.md"))},
         "cases": {os.path.basename(p): json.load(open(p)) for p in glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))},
         "own": copy.deepcopy(regress_changed.OWN), "shared": list(regress_changed.SHARED), "no_effect": list(regress_changed.NO_EFFECT),
+        "menu": list(regress_changed.MENU),
         "ui": list(regress_changed.UI), "android": list(regress_changed.ANDROID), "checked": regress_changed.CHECKED,
         "files": git_files(*regress_changed.CHECKED), "all_files": git_files(),
         "systems": re.findall(r'\.key\s*=\s*"(\w+)"', system_c),
@@ -264,13 +267,15 @@ def check_parts(d, fail, warn):
 
 
 def check_files(d, fail, warn):
-    lists = list(d["own"].values()) + [d["shared"], d["no_effect"]]
+    lists = list(d["own"].values()) + [d["shared"], d["no_effect"], d["menu"]]
     for f in d["files"]:
         if not any(match(f, pats) for pats in lists):
-            fail("files: %s is on none of tools/regress_changed.py's lists: a game's OWN (its own file), SHARED (every game runs it) "
-                 "or NO_EFFECT (nothing the suite runs)" % f)
+            fail("files: %s is on none of tools/regress_changed.py's lists: a game's OWN (its own file), SHARED (every game runs it), "
+                 "NO_EFFECT (nothing the suite runs) or MENU (the pause menu: every game, short soaks)" % f)
+        if match(f, d["menu"]) and not match(f, d["ui"]):
+            fail("files: %s is on MENU but not on UI: a change to the pause menu has to run the theme check" % f)
     named = [("OWN[%s]" % t, p) for t, pats in d["own"].items() for p in pats] + [("SHARED", p) for p in d["shared"]] + \
-            [("NO_EFFECT", p) for p in d["no_effect"]] + [("UI", p) for p in d["ui"]] + [("ANDROID", p) for p in d["android"]]
+            [("NO_EFFECT", p) for p in d["no_effect"]] + [("MENU", p) for p in d["menu"]] + [("UI", p) for p in d["ui"]] + [("ANDROID", p) for p in d["android"]]
     for where, p in named:
         if not any(match(f, [p]) for f in d["all_files"]):
             warn("files: tools/regress_changed.py's %s has %s, which matches no file" % (where, p))
@@ -390,6 +395,7 @@ def self_test():
     expect("a split check not taking its share", lambda d: d.__setitem__("check_games", d["check_games"].replace("check_part()", "x()")), "doesn't take its share")
     expect("a new src/ file on no list", lambda d: d["files"].append("src/newgame.c"), "src/newgame.c is on none")
     expect("a new game screen shared", lambda d: (d["files"].append("src/game_ct.c"), d["shared"].append("src/game_ct.c")), "src/game_ct.c (a game's second screen)")
+    expect("the pause menu off UI", lambda d: d.__setitem__("ui", [p for p in d["ui"] if p != "src/pause_menu.[ch]"]), "src/pause_menu.c is on MENU but not on UI")
     expect("a new tool on no list", lambda d: d["files"].append("tools/ct_map.py"), "tools/ct_map.py is on none")
     expect("a theme page left out (Settings > System)", lambda d: d.__setitem__("theme_pages", [p for p in d["theme_pages"] if p[0] != "settings-system"]), "page 'System'")
     expect("a new Settings page", lambda d: d["settings_pages"].append("Cloud"), "'Cloud'")

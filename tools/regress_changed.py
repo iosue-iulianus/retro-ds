@@ -8,13 +8,18 @@ untracked files included. Each changed file is one of:
   and its own tools: that game;
 - something that can't change what the tests run (the wiki, the README, the
   changelog, other docs, Android-only code, the release scripts): nothing;
+- the pause menu (MENU: src/pause_menu.c, #103): every game shows it, so
+  every game, but with short soaks: it's drawn and driven between frames,
+  apart from the loop (it's on UI too, so the theme check runs);
 - shared (SHARED: the app's own code every game runs, the Makefile, the
   test tools themselves): every game;
 - a file on no list: every game too, but tools/suite_check.py fails on
   it (#99): each file under src/ and tools/ is on one list, so a new
   game's files can't fall outside the selection unnoticed.
 
-select() returns (tags, or None for every game; the reasons; the base).
+select() returns (tags, or None for every game with whole soaks; the
+reasons; the base). A change to the menu alone gives every game's tag: a
+run of the games a change touches, so short soaks.
 RetroDS's replacement for GBA DS's gcov map (regress_deps.py, in git
 history): six games don't need one.
 """
@@ -43,6 +48,13 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "VERSION", "LIC
              "tools/explore_bits.py", "tools/sharkport.py", "tools/ramdiff.py", "tools/logo_transparent.py", "tools/mockups.py",
              "tools/suite_check.py"]
 
+# the pause menu (#103): every game has it, so a change to it runs every
+# game's cases, but with short soaks, as a change to a game's own files
+# does (and the theme check: it's on UI too), not the whole soaks of shared
+# code: it's drawn and driven between frames, apart from the loop
+# (src/game.c and pause_menu.h, SHARED)
+MENU = ["src/pause_menu.c"]
+
 # the folders whose every file must be on a list (tools/suite_check.py);
 # anything else outside them (scripts/, tests/, third_party/...) not named
 # above is shared
@@ -56,7 +68,7 @@ SHARED = ["Makefile",
           # the app
           "src/bezel.[ch]", "src/bezel_logo.c", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]",
           "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/emu.[ch]", "src/esde.[ch]", "src/folderpick.[ch]", "src/font.[ch]",
-          "src/fonts_data.[ch]", "src/game.[ch]", "src/pause_menu.[ch]", "src/game_screens.h", "src/audiorate.[ch]", "src/haptics.[ch]", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
+          "src/fonts_data.[ch]", "src/game.[ch]", "src/pause_menu.h", "src/game_screens.h", "src/audiorate.[ch]", "src/haptics.[ch]", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
           "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/libretro.h", "src/logo.[ch]", "src/main.c",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c", "assets/sounds/*", "tools/embed_sounds.py",
           "src/mapcap.[ch]", "src/mapper.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/secret.[ch]", "src/sgdb.[ch]",
@@ -155,8 +167,14 @@ def runs_nothing(files):
 
 def select(base=None):
     base = base or default_base()
-    tags, reasons, everything = [], [], False
-    for f in changed_files(base):
+    tags, reasons = place(changed_files(base))
+    return tags, reasons, base
+
+
+def place(files):
+    """(tags, or None for every game with whole soaks; the reasons) for these changed files"""
+    tags, reasons, everything, menu = [], [], False, False
+    for f in files:
         mine = [t for t, pats in OWN.items() if match(f, pats)]
         if mine:
             for t in mine:
@@ -165,13 +183,20 @@ def select(base=None):
             reasons.append("%s: %s" % (f, " ".join(mine)))
         elif match(f, NO_EFFECT):
             reasons.append("%s: nothing to run" % f)
+        elif match(f, MENU):
+            menu = True
+            reasons.append("%s: the pause menu, every game (short soaks)" % f)
         elif match(f, SHARED) or not f.startswith(CHECKED):
             everything = True
             reasons.append("%s: shared, every game" % f)
         else:
             everything = True
             reasons.append("%s: on no list (tools/regress_changed.py), every game" % f)
-    return (None if everything else tags), reasons, base
+    if everything:
+        return None, reasons
+    if menu:
+        tags = list(OWN)
+    return tags, reasons
 
 
 if __name__ == "__main__":

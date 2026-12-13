@@ -956,6 +956,14 @@ def main():
         carry = self_test_carry()
         wrong = [what for what, ok in carry if not ok]
         print("self-test: a stamp carried over commits the suite doesn't run and across worktrees, %d cases, %s" % (len(carry), "ok" if not wrong else "WRONG: %s" % "; ".join(wrong)))
+        # (#103: the pause menu alone, every game with short soaks; with the loop or shared code, every game whole)
+        import regress_changed
+        every = list(regress_changed.OWN)
+        places = [(["src/pause_menu.c"], every), (["src/pause_menu.c", "src/smmap.c"], every), (["src/pause_menu.c", "src/game.c"], None),
+                  (["src/pause_menu.h"], None), (["src/game.c"], None), (["src/smmap.c"], ["sm"]), (["src/pause_menu.c", "README.md"], every)]
+        misplaced = [(f, regress_changed.place(f)[0]) for f, t in places if regress_changed.place(f)[0] != t]
+        print("self-test: which games a change runs, %d cases, %s" % (len(places), "ok" if not misplaced else "WRONG for %s" % misplaced))
+        wrong += ["placed %s as %s" % m for m in misplaced]
         hook = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hooks", "stop_check.py"), "--self-test"], capture_output=True, text=True)
         print((hook.stdout + hook.stderr).strip())
         return 1 if bad or bad_kinds or wrong or hook.returncode else 0
