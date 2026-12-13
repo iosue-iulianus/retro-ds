@@ -3591,8 +3591,12 @@ static void page_action(Config* cfg, const char* id) {
 	else if (!strcmp(id, "@esde") && esde_present()) esde_action();
 }
 
+static const Config* suCfg; /* (the setup's settings, for its rows' values: #81) */
+static const char* setup_action_label(const char* id);
+static const char* setup_action_value(const char* id);
 /* a row that opens a screen or does something: its name */
 static const char* action_label(const char* id) {
+	if (setup_action_label(id)) return setup_action_label(id);
 	if (!strcmp(id, "@map")) return N_("Map buttons");
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
 	if (!strcmp(id, "@cocoon")) return N_("Export player files");
@@ -3607,6 +3611,7 @@ static const char* action_label(const char* id) {
 }
 /* its value, if it shows one */
 static const char* action_value(const char* id) {
+	if (setup_action_value(id)) return setup_action_value(id);
 	if (!strcmp(id, "@esde")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
 	if (!strcmp(id, "@ra_look")) return N_("Look and Feel");
 	if (!strcmp(id, "@ra")) {
@@ -5163,6 +5168,539 @@ static bool open_art_picker(const Config* cfg, int sel) {
 	return true;
 }
 
+/* ---- The setup (#81): a short guide the first time RetroDS starts, one
+ * step a page, each step setting the real settings (settingsTable's rows,
+ * the same actions as Settings'), every step skippable, the whole of it
+ * too. MOCKUP STAGE: the owner picks the steps, their order and the look
+ * first (RETRODS_SETUP_STEP opens it at a step, RETRODS_SETUP_LOOK picks
+ * the look: "a" everything on the touch screen, "b" the step's words on
+ * the other screen). */
+enum { SU_WELCOME, SU_THEME, SU_GAMES, SU_SCREEN, SU_SUPPORTED, SU_PAUSE, SU_CLIPS, SU_SGDB, SU_RA, SU_UPDATES, SU_DONE, SU_COUNT };
+enum { SUP_LOGO, SUP_SCREENS, SUP_PAUSE };
+typedef struct {
+	const char* title;
+	const char* text;    /* what it's for */
+	const char* keys[4]; /* its rows: settings, or actions "@..." */
+	const char* after;   /* under the rows: where it is later */
+	int pic;             /* the picture on the other screen */
+} SetupStep;
+static const SetupStep setupSteps[SU_COUNT] = {
+	{ N_("Welcome to RetroDS"),
+	  N_("We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."),
+	  { NULL }, N_("Run it again any time: Settings > System > Setup."), SUP_LOGO },
+	{ N_("Your look"),
+	  N_("Dark or light, and the color for what's selected. The rest of the setup is in your look."),
+	  { "theme", "accent" }, N_("Later: Settings > Look and Feel > Theme."), SUP_LOGO },
+	{ N_("Your games"),
+	  N_("Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp."),
+	  { "@su_snes", "@su_psx", "@su_bios" }, N_("Later: Settings > System > Folders."), SUP_LOGO },
+	{ N_("The game's screen"),
+	  N_("RetroDS picked the bottom screen for the game: its picture is biggest there. The second screen goes on the other one."), /* (or setup_text's top) */
+	  { "swap" }, N_("One game on the other screen: its pause menu, Screens. Later: Settings > Dual Screens."), SUP_SCREENS },
+	{ N_("The supported games"),
+	  N_("A supported game has a second screen of its own, drawn from the game: its map, items and menus, there to touch. The list is in Help > Supported Games: SELECT on the game list."),
+	  { "show_all" }, N_("Every other game plays on one screen, its logo on the other."), SUP_LOGO },
+	{ N_("The pause menu"),
+	  N_("In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."),
+	  { "pause_menu" }, N_("Later: Settings > Look and Feel > Menus."), SUP_PAUSE },
+	{ N_("Video clips"),
+	  N_("RetroDS can keep the last moments of play, both screens and the sound. In a game, the pause menu's Save clip saves them to Pictures/RetroDS."),
+	  { "clip_seconds", "clip_fps" }, N_("Later: Settings > Speed and Sound."), SUP_LOGO },
+	{ N_("Game art"),
+	  N_("SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API."),
+	  { "steamgriddb", "@su_sgdb_site", "@sgdb_key" }, N_("Later: Settings > Integrations > SteamGridDB."), SUP_LOGO },
+	{ N_("Achievements"),
+	  N_("Sign in to RetroAchievements to earn achievements as you play. RetroDS plays in casual mode: save states and rewind still work."),
+	  { "@ra" }, N_("Later: Settings > Integrations > RetroAchievements."), SUP_LOGO },
+	{ N_("Updates"),
+	  N_("RetroDS looks for a new version when the game list opens, and installs it from Settings > System > Updates. Your saves and states stay through an update."),
+	  { "@su_updates" }, N_("Never uninstall RetroDS to fix something: Android deletes the states kept in the app's own folder with it."), SUP_LOGO },
+	{ N_("All set"),
+	  N_("Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."),
+	  { NULL }, N_("Run the setup again any time: Settings > System > Setup."), SUP_LOGO },
+};
+/* each step's picture from Settings (game_page_icon's; -1: the RetroDS logo) */
+static const int setupIcon[SU_COUNT] = { -1, 2, 0, 1, 0, 3, 4, GAME_ICON_INTEGRATIONS, GAME_ICON_INTEGRATIONS, GAME_ICON_SYSTEM, -1 };
+static bool setupOpen;
+static bool setupPickedBottom; /* the game's screen RetroDS picked (layout_screens), as the setup opened */
+/* a step's words (the game's screen: the one RetroDS picked on this device) */
+static const char* setup_text(int step) {
+	if (step == SU_SCREEN && !setupPickedBottom)
+		return tr(N_("RetroDS picked the top screen for the game: its picture is biggest there. The second screen goes on the other one."));
+	return tr(setupSteps[step].text);
+}
+static int setupStep, setupSel; /* setupSel: a row, or (its row count +) 0 Next, 1 Skip setup, 2 Back */
+static bool setup_look_b(void) {
+	const char* e = getenv("RETRODS_SETUP_LOOK");
+	return e && !strcmp(e, "b") && nScreens > 1;
+}
+
+static int setup_rows(int step, const Setting** out, const char** ids) {
+	int n = keys_rows(setupSteps[step].keys, 4, out, ids);
+	return n;
+}
+/* the setup's own actions: their labels and values */
+static bool setup_bios_found(void) {
+	return emu_bios_present(system_get(SYS_PSX), NULL, 0);
+}
+static const char* setup_action_label(const char* id) {
+	if (!strcmp(id, "@su_snes")) return N_("Super Nintendo games");
+	if (!strcmp(id, "@su_psx")) return N_("PlayStation games");
+	if (!strcmp(id, "@su_bios")) return N_("PlayStation BIOS");
+	if (!strcmp(id, "@su_sgdb_site")) return N_("Open steamgriddb.com");
+	if (!strcmp(id, "@su_updates")) return N_("Updates");
+	return NULL;
+}
+static const char* setup_action_value(const char* id) {
+	const Config* cfg = suCfg;
+	static char v[2][120];
+	if (!cfg) return NULL;
+	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) {
+		const char* d = !strcmp(id, "@su_snes") ? cfg->romDir : cfg->psxDir;
+		if (!d[0]) return N_("Not chosen");
+		const char* t = strrchr(d, '/');
+		char* out = v[!strcmp(id, "@su_psx")];
+		snprintf(out, sizeof(v[0]), "%s", t && t[1] ? t + 1 : d);
+		return out;
+	}
+	if (!strcmp(id, "@su_bios")) return setup_bios_found() ? N_("Found") : N_("Not found");
+	if (!strcmp(id, "@su_updates")) return N_("Check now");
+	return NULL;
+}
+
+/* the touch screen's panel: its parts' places */
+typedef struct {
+	SDL_Rect panel, next, skip, back;
+	int textY, x, w; /* the words, from textY */
+	float px;
+} SetupGeom;
+static SetupGeom setup_geom(int scr) {
+	SetupGeom g;
+	int px = (int) ui_px(scr);
+	g.px = px;
+	g.panel = set_panel(scr);
+	SDL_Rect p = g.panel;
+	int h = px * BACK_H, y = p.y + p.h - px * 5 - h, gap = px * 3;
+	g.back = (SDL_Rect) { p.x + px * 6, y, px * BACK_W, h };
+	g.next = (SDL_Rect) { p.x + p.w - px * 6 - px * 52, y, px * 52, h };
+	int sx = g.back.x + g.back.w + gap;
+	g.skip = (SDL_Rect) { sx, y, g.next.x - gap - sx, h };
+	g.textY = p.y + px * 27;
+	g.x = p.x + px * 10;
+	g.w = p.w - px * 20;
+	return g;
+}
+static SDL_Rect setup_row(const SetupGeom* g, int y0, int i) {
+	int px = (int) g->px;
+	return (SDL_Rect) { g->panel.x + px * 6, y0 + i * (px * 16 + px * 2), g->panel.w - px * 12, px * 16 };
+}
+/* where the rows start: under the words (look A), or under the heading (B) */
+static int setup_rows_y(const SetupGeom* g, int scr, int step) {
+	int px = (int) g->px;
+	if (setup_look_b()) return g->textY;
+	return g->textY + ui_font_wrap_height(TF_BODY, g->w, px * 9 / 2, setup_text(step)) + px * 6;
+	(void) scr;
+}
+
+/* the steps' dots, under the heading */
+static void draw_setup_dots(int scr, SDL_Rect p, int step, int px) {
+	int n = SU_COUNT, d = px * 2, gap = px * 3, w = n * d + (n - 1) * gap;
+	int x = p.x + (p.w - w) / 2, y = p.y + px * 20;
+	for (int i = 0; i < n; ++i)
+		ui_fill_round(scr, (SDL_Rect) { x + i * (d + gap), y, d, d }, i <= step ? ui_accent_color(AC_SEL_MID) : (SDL_Color) { 90, 88, 110, 255 }, d / 2); /* (the player's Color) */
+}
+
+static void draw_setup(const Config* cfg, int scr) {
+	suCfg = cfg;
+	SetupGeom g = setup_geom(scr);
+	int px = (int) g.px;
+	SDL_Rect p = g.panel;
+	const SetupStep* s = &setupSteps[setupStep];
+	ui_dim(scr, 150);
+	ui_panel(scr, p, px * 4);
+	draw_set_heading(scr, p, tr(s->title), -1);
+	draw_setup_dots(scr, p, setupStep, px);
+	if (!setup_look_b()) ui_font_wrap(scr, TF_BODY, g.x, g.textY, g.w, px * 9 / 2, setup_text(setupStep), C_TEXT);
+	const Setting* rows[4];
+	const char* ids[4];
+	int n = setup_rows(setupStep, rows, ids), y0 = setup_rows_y(&g, scr, setupStep);
+	for (int i = 0; i < n; ++i) {
+		SDL_Rect r = setup_row(&g, y0, i);
+		bool sel = setupSel == i;
+		if (i + 1 < n && !sel && setupSel != i + 1) ui_group_line(scr, r.x + px * 6, r.y + r.h + px, r.w - px * 12);
+		if (sel) ui_key(scr, r, px * 3, KEY_SEL);
+		draw_set_row(cfg, scr, r, rows[i], ids[i], sel);
+	}
+	/* under the rows: the BIOS's state (Your games), then where it is later */
+	int y = n ? setup_row(&g, y0, n - 1).y + px * 16 + px * 6 : y0;
+	if (setupStep == SU_GAMES) {
+		char line[300];
+		if (setup_bios_found()) snprintf(line, sizeof(line), "%s", tr("PlayStation BIOS found: scph5501.bin, the right one."));
+		else snprintf(line, sizeof(line), "%s", tr("PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."));
+		y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, line, setup_bios_found() ? C_GOLD : C_TEXT) + px * 3;
+	}
+	if (nScreens < 2 && s->pic == SUP_PAUSE) {
+		/* (one screen: the pause menu's picture here) */
+		SDL_Rect pic = { p.x + p.w / 2 - px * 40, y, px * 80, px * 60 };
+		bool light = ui_theme_light();
+		int id = pause_gallery(cfg) ? (light ? MENU_PIC_GALLERY_LIGHT : MENU_PIC_GALLERY_DARK) : (light ? MENU_PIC_COMPACT_LIGHT : MENU_PIC_COMPACT_DARK);
+		if (!menuPicTex[id][0] && !menuPicTex[id][1]) ui_load_png(menuImages[id].png, menuImages[id].size, menuPicTex[id], &menuPicW, &menuPicH);
+		ui_image(scr, menuPicTex[id], menuPicW, menuPicH, "stretch", &pic);
+		y += pic.h + px * 4;
+	}
+	if (s->pic == SUP_SCREENS && nScreens > 1) {
+		/* the device's two screens, at their real sizes, the game's lit */
+		y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(s->after), C_DIM) + px * 8;
+		float in[2][2];
+		for (int i = 0; i < 2; ++i) {
+			float pp = ui_screen_ppi(i) > 0 ? ui_screen_ppi(i) : 300;
+			in[i][0] = screens[i].rect.w / pp, in[i][1] = screens[i].rect.h / pp;
+		}
+		int room = g.back.y - px * 6 - y;
+		float k = room / (in[0][1] + in[1][1] + 0.3f);
+		int gy = y;
+		for (int i = 0; i < 2; ++i) {
+			int w = (int) (in[i][0] * k), h = (int) (in[i][1] * k);
+			SDL_Rect d = { p.x + (p.w - w) / 2, gy, w, h };
+			bool game = (cfg->swap ? 1 : 0) == i;
+			ui_key(scr, d, px * 2, game ? KEY_LIT : KEY_PLAIN);
+			ui_label(scr, d.x + d.w / 2, d.y + d.h / 2, px * 5, game ? tr("Game") : tr("Second screen"), C_TEXT);
+			gy += h + (int) (0.3f * k);
+		}
+	}
+	SDL_Color warn = setupStep == SU_UPDATES ? C_GOLD : C_DIM;
+	if (!(s->pic == SUP_SCREENS && nScreens > 1)) ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(s->after), warn);
+	/* the buttons: Back (bottom left, as on every page: #107), Skip setup, Next */
+	bool first = setupStep == 0, last = setupStep == SU_COUNT - 1;
+	int b = setupSel - n; /* 0 Next, 1 Skip, 2 Back */
+	ui_inactive(first);
+	ui_key(scr, g.back, px * 3, b == 2 ? KEY_SEL : KEY_PLAIN);
+	ui_label(scr, g.back.x + g.back.w / 2, g.back.y + g.back.h / 2, px * 5, "Back", first ? C_OFF : C_TEXT);
+	ui_inactive(false);
+	if (!last) {
+		ui_key(scr, g.skip, px * 3, b == 1 ? KEY_SEL : KEY_PLAIN);
+		label_fit(scr, g.skip.x + g.skip.w / 2, g.skip.y + g.skip.h / 2, px * 5, g.skip.w - px * 4, g.skip.h, tr("Skip setup"));
+	}
+	ui_key(scr, g.next, px * 3, b == 0 ? KEY_SEL : KEY_LIT);
+	const char* nw = first ? N_("Start") : last ? N_("Done") : N_("Next");
+	ui_label(scr, g.next.x + g.next.w / 2, g.next.y + g.next.h / 2, px * 5, nw, C_TEXT);
+}
+
+
+/* The top screen's other designs (the owner, Dec 13, 2026: "a few other design
+ * samples for the top"): RETRODS_SETUP_TOP c the step card, d the progress
+ * rail, e the brand header. Each a companion to look A's page below. */
+/* each step's Settings tile, where it is later (-1: none) */
+static const int setupTile[SU_COUNT] = { -1, SP_LOOK, SP_SYSTEM, 2, -1, SP_LOOK, 4, SP_INTEGRATIONS, SP_INTEGRATIONS, SP_SYSTEM, -1 };
+/* The step's icon, centred in b (b square), as RETRODS_SETUP_ICON says: key (on a
+ * selected key, the player's Color; the default), bare (alone, the accent under
+ * it), tile (Settings' own tile for it, wider than b), ring (the first try). The
+ * logo for the first and last steps. */
+static void setup_icon_ring(int scr, int step, SDL_Rect b) {
+	int px = (int) ui_px(scr);
+	const char* how = getenv("RETRODS_SETUP_ICON");
+	if (!how) how = "key";
+	SDL_Color ink = ui_theme_light() ? ui_key_ink() : C_TEXT;
+	if (setupIcon[step] < 0) {
+		load_brand();
+		int id = ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO;
+		int lh = b.h * 55 / 100, lw = brandH[id] ? brandW[id] * lh / brandH[id] : 0;
+		draw_brand(scr, id, b.x + (b.w - lw) / 2, b.y + (b.h - lh) / 2, lh);
+		return;
+	}
+	if (!strcmp(how, "tile") && setupTile[step] >= 0) {
+		/* Settings' tile, as its first page draws it, selected */
+		int t = setupTile[step];
+		const char* name = t == SP_SYSTEM ? "System" : setPages[t].name;
+		const char* sub = t == SP_SYSTEM ? N_("Language, folders, updates") : setPages[t].sub;
+		int icon = t == SP_SYSTEM ? GAME_ICON_SYSTEM : setPages[t].icon;
+		int w = SDL_min(b.w * 2, screens[scr].rect.w - b.x / 2), h = b.h * 45 / 100;
+		SDL_Rect k = { b.x + b.w / 2 - w / 2, b.y + (b.h - h) / 2, w, h };
+		ui_key(scr, k, px * 3, KEY_SEL);
+		int iw = k.h * 6 / 10, gap = px * 3, x0 = k.x + px * 6, tx = x0 + iw + gap, tw = k.x + k.w - px * 6 - tx;
+		game_page_icon(scr, icon, (SDL_Rect) { x0, k.y, iw, k.h }, C_TEXT, ui_key_mid(KEY_SEL));
+		ui_font_text(scr, TF_BOLD, tx, k.y + k.h / 2 - k.h / 7, fit_cap(TF_BOLD, k.h / 4, tw, tr(name)), tr(name), C_TEXT, -1);
+		ui_font_text(scr, TF_BODY, tx, k.y + k.h / 2 + k.h * 2 / 9, fit_cap(TF_BODY, k.h / 6, tw, tr(sub)), tr(sub), C_TEXT, -1);
+		ui_font_text(scr, TF_BODY, k.x + k.w / 2, k.y + k.h + px * 9, px * 5, tr("Later, in Settings"), C_DIM, 0);
+		return;
+	}
+	if (!strcmp(how, "bare")) {
+		SDL_Rect ib = { b.x + b.w / 8, b.y, b.w * 3 / 4, b.h * 3 / 4 };
+		game_page_icon(scr, setupIcon[step], ib, ink, ui_accent_color(AC_BG));
+		ui_fill_round(scr, (SDL_Rect) { b.x + b.w / 2 - px * 15, b.y + b.h * 7 / 8, px * 30, px * 2 }, ui_accent_color(AC_SEL_MID), px);
+		return;
+	}
+	if (!strcmp(how, "ring")) {
+		ui_fill_round(scr, b, C_GOLD, b.w / 2);
+		SDL_Rect in = { b.x + px * 2, b.y + px * 2, b.w - px * 4, b.h - px * 4 };
+		ui_fill_round(scr, in, ui_accent_color(AC_BG), in.w / 2);
+		SDL_Rect ib = { b.x + b.w / 5, b.y + b.h / 5, b.w * 3 / 5, b.h * 3 / 5 };
+		game_page_icon(scr, setupIcon[step], ib, ink, ui_accent_color(AC_BG));
+		return;
+	}
+	/* key: a selected key, square, its glow the player's Color */
+	SDL_Rect k = { b.x + b.w / 10, b.y + b.h / 10, b.w * 8 / 10, b.h * 8 / 10 };
+	ui_key(scr, k, k.w / 5, KEY_SEL);
+	SDL_Rect ib = { k.x + k.w / 5, k.y + k.h / 5, k.w * 3 / 5, k.h * 3 / 5 };
+	game_page_icon(scr, setupIcon[step], ib, C_TEXT, ui_key_mid(KEY_SEL));
+}
+/* the step's own picture (the game's screen, the pause menu) in area, or false */
+static bool setup_picture(const Config* cfg, int scr, SDL_Rect area) {
+	int px = (int) ui_px(scr);
+	const SetupStep* s = &setupSteps[setupStep];
+	if (s->pic == SUP_SCREENS) {
+		bool gameHere = (cfg->swap ? 1 : 0) == scr;
+		int h = SDL_min(area.h, area.w * 3 / 4), w = h * 4 / 3;
+		SDL_Rect b = { area.x + (area.w - w) / 2, area.y + (area.h - h) / 2, w, h };
+		ui_key(scr, b, px * 4, gameHere ? KEY_LIT : KEY_PLAIN);
+		int cap = SDL_min(px * 12, h / 6);
+		ui_font_text(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2 - cap / 2, cap, gameHere ? tr("The game") : tr("The second screen"), C_TEXT, 0);
+		ui_font_text(scr, TF_BODY, b.x + b.w / 2, b.y + b.h / 2 + cap, cap / 2, gameHere ? tr("Here, on this screen") : tr("Maps, items and menus here"), C_TEXT, 0);
+		return true;
+	}
+	if (s->pic == SUP_PAUSE) {
+		bool light = ui_theme_light();
+		int id = pause_gallery(cfg) ? (light ? MENU_PIC_GALLERY_LIGHT : MENU_PIC_GALLERY_DARK) : (light ? MENU_PIC_COMPACT_LIGHT : MENU_PIC_COMPACT_DARK);
+		if (!menuPicTex[id][0] && !menuPicTex[id][1]) ui_load_png(menuImages[id].png, menuImages[id].size, menuPicTex[id], &menuPicW, &menuPicH);
+		int h = SDL_min(area.h, area.w * menuPicH / SDL_max(1, menuPicW)), w = h * menuPicW / SDL_max(1, menuPicH);
+		SDL_Rect pic = { area.x + (area.w - w) / 2, area.y + (area.h - h) / 2, w, h };
+		ui_image(scr, menuPicTex[id], menuPicW, menuPicH, "stretch", &pic);
+		return true;
+	}
+	return false;
+}
+static void draw_setup_top(const Config* cfg, int scr, char look) {
+	load_brand(); /* (the hint pill's A and B too) */
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr);
+	const SetupStep* s = &setupSteps[setupStep];
+	char count[64];
+	snprintf(count, sizeof(count), tr("Step %d of %d"), setupStep + 1, SU_COUNT);
+	if (look == 'c') {
+		/* a glass card in the middle: the icon in its ring, the title, the step and its dots */
+		SDL_Rect card = { r.w / 2 - px * 110, px * 14, px * 220, r.h - px * 44 };
+		ui_panel(scr, card, px * 6);
+		bool pic = s->pic != SUP_LOGO;
+		if (pic) {
+			SDL_Rect area = { card.x + px * 10, card.y + px * 8, card.w - px * 20, card.h - px * 50 };
+			setup_picture(cfg, scr, area);
+		} else {
+			int d = px * 64;
+			setup_icon_ring(scr, setupStep, (SDL_Rect) { r.w / 2 - d / 2, card.y + px * 14, d, d });
+		}
+		int ty = card.y + card.h - px * 34;
+		ui_font_text(scr, TF_BOLD, r.w / 2, ty, fit_cap(TF_BOLD, px * 11, card.w - px * 16, tr(s->title)), tr(s->title), C_TEXT, 0);
+		ui_font_text(scr, TF_BODY, r.w / 2, ty + px * 14, px * 5, count, C_DIM, 0);
+		draw_setup_dots(scr, (SDL_Rect) { card.x, ty + px * 1, card.w, 0 }, setupStep, px);
+	} else if (look == 'd') {
+		/* the steps down the left, ticked as passed; the step to the right */
+		int lx = px * 12, ly = px * 12, ih = (r.h - px * 24) / SU_COUNT, lw = px * 78;
+		for (int i = 0; i < SU_COUNT; ++i) {
+			SDL_Rect it = { lx, ly + i * ih, lw, ih - px };
+			if (i == setupStep) ui_key(scr, it, px * 3, KEY_SEL);
+			SDL_Color c = i <= setupStep ? C_TEXT : C_DIM;
+			char n[8];
+			snprintf(n, sizeof(n), "%d", i + 1);
+			ui_font_text(scr, TF_BOLD, it.x + px * 5, it.y + it.h / 2, px * 4, n, i < setupStep ? ui_accent_color(AC_SEL_MID) : c, -1);
+			ui_font_text(scr, TF_BOLD, it.x + px * 14, it.y + it.h / 2, fit_cap(TF_BOLD, px * 5, it.w - px * 18, tr(setupSteps[i].title)), tr(setupSteps[i].title), c, -1);
+		}
+		ui_group_vline(scr, lx + lw + px * 6, ly, r.h - px * 24);
+		int x = lx + lw + px * 16, w = r.w - x - px * 14;
+		ui_font_text(scr, TF_BOLD, x, px * 24, fit_cap(TF_BOLD, px * 14, w, tr(s->title)), tr(s->title), C_TEXT, -1);
+		ui_font_text(scr, TF_BODY, x, px * 40, px * 5, count, C_DIM, -1);
+		SDL_Rect area = { x, px * 52, w, r.h - px * 52 - px * 30 };
+		if (!setup_picture(cfg, scr, area)) {
+			int d = SDL_min(area.h, px * 80);
+			setup_icon_ring(scr, setupStep, (SDL_Rect) { area.x + (area.w - d) / 2, area.y + (area.h - d) / 2, d, d });
+		}
+	} else {
+		/* the game list's top screen: the logo at the top left, the step at the top right, the title large
+		 * with the accent under it, the picture to its right */
+		load_brand();
+		int id = ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO;
+		draw_brand(scr, id, px * 12, px * 10, px * 18);
+		ui_font_text(scr, TF_BOLD, r.w - px * 14, px * 19, px * 6, count, C_DIM, 1);
+		int x = px * 16, w = r.w * 46 / 100 - x;
+		int cap = fit_cap(TF_BOLD, px * 16, w, tr(s->title));
+		int ty = r.h / 2 - px * 6;
+		int lines = ui_font_wrap_height(TF_BOLD, w, cap, tr(s->title));
+		int y = ui_font_wrap(scr, TF_BOLD, x, ty - lines / 2, w, cap, tr(s->title), C_TEXT);
+		ui_fill_round(scr, (SDL_Rect) { x, y + px * 4, px * 30, px * 2 }, ui_accent_color(AC_SEL_MID), px);
+		draw_setup_dots(scr, (SDL_Rect) { x - px * 2, y + px * 6, px * 70, 0 }, setupStep, px);
+		SDL_Rect area = { r.w * 52 / 100, px * 34, r.w * 44 / 100, r.h - px * 34 - px * 30 };
+		if (!setup_picture(cfg, scr, area)) {
+			int d = SDL_min(area.h, px * 84);
+			setup_icon_ring(scr, setupStep, (SDL_Rect) { area.x + (area.w - d) / 2, area.y + (area.h - d) / 2, d, d });
+		}
+	}
+	draw_hint_pill(cfg, scr);
+}
+/* the other screen: the step's picture (look A), or its words and picture (B) */
+static void draw_setup_other(const Config* cfg, int scr) {
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr);
+	const SetupStep* s = &setupSteps[setupStep];
+	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG)); /* (the list's art and words not through it) */
+	load_brand(); /* (the hint pill's A and B too) */
+	const char* tl = getenv("RETRODS_SETUP_TOP");
+	if (tl && strchr("cde", tl[0]) && tl[0]) {
+		draw_setup_top(cfg, scr, tl[0]);
+		return;
+	}
+	int top = 0;
+	if (setup_look_b()) {
+		/* the title and the words, large, at the top */
+		int x = px * 14, w = r.w - px * 28;
+		ui_font_text(scr, TF_BOLD, x, px * 18, fit_cap(TF_BOLD, px * 9, w, tr(s->title)), tr(s->title), C_TEXT, -1);
+		top = ui_font_wrap(scr, TF_BODY, x, px * 30, w, px * 6, setup_text(setupStep), C_TEXT) + px * 6;
+	}
+	SDL_Rect area = { px * 14, top + px * 8, r.w - px * 28, r.h - top - px * 30 }; /* (above the hint pill) */
+	if (s->pic == SUP_SCREENS) {
+		/* which this screen is: the game's, or the second screen */
+		bool gameHere = (cfg->swap ? 1 : 0) == scr;
+		int h = SDL_min(area.h, area.w * 3 / 4), w = h * 4 / 3;
+		SDL_Rect b = { area.x + (area.w - w) / 2, area.y + (area.h - h) / 2, w, h };
+		ui_key(scr, b, px * 4, gameHere ? KEY_LIT : KEY_PLAIN);
+		SDL_Color ink = C_TEXT;
+		ui_font_text(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2 - px * 6, px * 14, gameHere ? tr("The game") : tr("The second screen"), ink, 0);
+		ui_font_text(scr, TF_BODY, b.x + b.w / 2, b.y + b.h / 2 + px * 12, px * 6, gameHere ? tr("Here, on this screen") : tr("Maps, items and menus here"), ink, 0);
+	} else if (s->pic == SUP_PAUSE) {
+		bool light = ui_theme_light();
+		int id = pause_gallery(cfg) ? (light ? MENU_PIC_GALLERY_LIGHT : MENU_PIC_GALLERY_DARK) : (light ? MENU_PIC_COMPACT_LIGHT : MENU_PIC_COMPACT_DARK);
+		if (!menuPicTex[id][0] && !menuPicTex[id][1]) ui_load_png(menuImages[id].png, menuImages[id].size, menuPicTex[id], &menuPicW, &menuPicH);
+		int h = SDL_min(area.h, area.w * menuPicH / SDL_max(1, menuPicW)), w = h * menuPicW / SDL_max(1, menuPicH);
+		SDL_Rect pic = { area.x + (area.w - w) / 2, area.y + (area.h - h) / 2, w, h };
+		ui_image(scr, menuPicTex[id], menuPicW, menuPicH, "stretch", &pic);
+	} else if (!setup_look_b()) {
+		/* the logo, and the step's title under it */
+		load_brand();
+		int id = ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO;
+		int lh = px * 34, lw = brandH[id] ? brandW[id] * lh / brandH[id] : 0;
+		draw_brand(scr, id, (r.w - lw) / 2, r.h / 2 - lh, lh);
+		ui_font_text(scr, TF_BOLD, r.w / 2, r.h / 2 + px * 16, px * 8, tr(s->title), C_TEXT, 0);
+	} else {
+		load_brand();
+		int id = ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO;
+		int lh = px * 16, lw = brandH[id] ? brandW[id] * lh / brandH[id] : 0;
+		draw_brand(scr, id, px * 12, r.h - px * 10 - lh, lh);
+	}
+	draw_hint_pill(cfg, scr);
+}
+
+/* opens the setup at a step (the mockups: RETRODS_SETUP_STEP) */
+/* Between steps (the owner, Dec 13, 2026: "a slide or a fade between cards"):
+ * both pages drawn once and kept as pictures, then moved or faded between,
+ * SETUP_ANIM_MS, eased as RetroDS's other motion (wipe_ease). MOCKUPS, the
+ * owner's two to compare (Dec 13, 2026; both screens sliding dropped):
+ * RETRODS_SETUP_ANIM fade (both screens), or mixed (the touch screen's page
+ * slides, the other screen fades; the default). */
+#define SETUP_ANIM_MS 260
+static int suFrom = -1, suFromSel, suDir; /* the step left (-1: none moving), and which way */
+static SDL_Texture* suSnap[2][2][2];      /* [the old page, the new][screen][view] */
+static int suSnapW[2][2], suSnapH[2][2];
+static Uint32 suAnimAt;
+static bool suSnapped;
+static void setup_anim_free(void) {
+	for (int k = 0; k < 2; ++k)
+		for (int sc = 0; sc < 2; ++sc) ui_free_image(suSnap[k][sc]);
+	suSnapped = false;
+}
+static void setup_open_at(const Config* cfg, int step) {
+	if (!setupOpen) setupPickedBottom = cfg->swap;
+	if (setupOpen && step != setupStep) {
+		setup_anim_free();
+		suFrom = setupStep, suFromSel = setupSel, suDir = step > setupStep ? 1 : -1;
+	}
+	setupOpen = true;
+	setupStep = SDL_clamp(step, 0, SU_COUNT - 1);
+	const Setting* rows[4];
+	const char* ids[4];
+	setupSel = setup_rows(setupStep, rows, ids); /* (Next) */
+}
+
+/* a frame's input; false when the setup closes */
+static bool setup_input(Config* cfg, int ls) {
+	const Setting* rows[4];
+	const char* ids[4];
+	int n = setup_rows(setupStep, rows, ids), b = setupSel - n;
+	bool first = setupStep == 0, last = setupStep == SU_COUNT - 1;
+	if (btn_pressed(B_DOWN) && setupSel < n) ++setupSel;
+	if (btn_pressed(B_UP)) setupSel = setupSel > n ? n - 1 : SDL_max(0, setupSel - 1);
+	if (setupSel >= n && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
+		/* along the bottom: Back, Skip setup, Next */
+		static const int order[3] = { 2, 1, 0 };
+		int at = b == 2 ? 0 : b == 1 ? 1 : 2;
+		at = SDL_clamp(at + (btn_pressed(B_RIGHT) ? 1 : -1), first ? 1 : 0, last ? 2 : 2);
+		if (last && at == 1) at = btn_pressed(B_RIGHT) ? 2 : 0;
+		setupSel = n + order[at];
+	} else if (setupSel < n && rows[setupSel] && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
+		pane_use(cfg, rows[setupSel], ids[setupSel], btn_pressed(B_RIGHT) ? 1 : -1);
+	}
+	b = setupSel - n;
+	if (btn_pressed(B_A) || btn_pressed(B_START)) {
+		if (setupSel < n) pane_use(cfg, rows[setupSel], ids[setupSel], 1);
+		else if (b == 0) {
+			if (last) return false;
+			setup_open_at(cfg, setupStep + 1);
+		} else if (b == 1) return false;
+		else if (!first) setup_open_at(cfg, setupStep - 1);
+	}
+	if (btn_pressed(B_B) && !first) setup_open_at(cfg, setupStep - 1);
+	Pointer pt;
+	while (ui_next_pointer(&pt)) {
+		if (pt.screen != ls || pt.kind != 1) continue;
+		SetupGeom g = setup_geom(ls);
+		SDL_Point q = { pt.x, pt.y };
+		if (SDL_PointInRect(&q, &g.next)) {
+			if (last) return false;
+			setup_open_at(cfg, setupStep + 1);
+			return true;
+		}
+		if (!last && SDL_PointInRect(&q, &g.skip)) return false;
+		if (!first && SDL_PointInRect(&q, &g.back)) {
+			setup_open_at(cfg, setupStep - 1);
+			return true;
+		}
+		int y0 = setup_rows_y(&g, ls, setupStep);
+		for (int i = 0; i < n; ++i) {
+			SDL_Rect r = setup_row(&g, y0, i);
+			if (!SDL_PointInRect(&q, &r)) continue;
+			setupSel = i;
+			int d = rows[i] && q.x > r.x + r.w * 62 / 100 && q.x < r.x + r.w * 75 / 100 ? -1 : 1;
+			pane_use(cfg, rows[i], ids[i], d);
+		}
+	}
+	return true;
+}
+
+/* one frame of the setup as it rests: its page on the list's screen, its picture on the other */
+static void setup_frame(Config* cfg, int ls, int sel, int scroll) {
+	draw_list(cfg, ls, sel, scroll);
+	if (setupOpen) draw_setup(cfg, ls);
+	if (setupOpen) hints_begin(), hint(HK_A, N_("Choose")), hint(HK_B, N_("Back"));
+	if (setupOpen && nScreens > 1) draw_setup_other(cfg, ui_other_screen()); /* (in place of the game's art) */
+	else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+}
+/* between two steps, e from 0 (the old page) to 1 (the new) */
+static void setup_anim_draw(int ls, float e) {
+	const char* m = getenv("RETRODS_SETUP_ANIM");
+	if (!m) m = "mixed";
+	for (int sc = 0; sc < nScreens && sc < 2; ++sc) {
+		SDL_Rect r = screens[sc].rect;
+		bool slide = strcmp(m, "fade") && sc == ls;
+		if (slide) {
+			int dx = (int) (suDir * e * r.w);
+			SDL_Rect a = { -dx, 0, r.w, r.h }, b = { suDir * r.w - dx, 0, r.w, r.h };
+			ui_image(sc, suSnap[0][sc], suSnapW[0][sc], suSnapH[0][sc], "stretch", &a);
+			ui_image(sc, suSnap[1][sc], suSnapW[1][sc], suSnapH[1][sc], "stretch", &b);
+		} else {
+			SDL_Rect a = { 0, 0, r.w, r.h };
+			ui_image(sc, suSnap[1][sc], suSnapW[1][sc], suSnapH[1][sc], "stretch", &a);
+			ui_image_alpha(sc, suSnap[0][sc], suSnapW[0][sc], suSnapH[0][sc], "stretch", &a, (Uint8) (255 * (1 - e)));
+		}
+	}
+}
+
 static bool openIntegrations;
 void library_open_integrations(void) {
 	openIntegrations = true;
@@ -5275,6 +5813,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		setPage = SP_INTEGRATIONS, setSel = 0;
 		pane_open_at(SP_INTEGRATIONS, "@ra");
 	}
+	if (getenv("RETRODS_SETUP_STEP")) setup_open_at(cfg, atoi(getenv("RETRODS_SETUP_STEP"))); /* (#81's mockups) */
 	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
 	ui_on_foreground(update_auto_check); /* and when RetroDS comes back to the front (a game sets its own) */
 #ifdef RETRODS_UPDATES
@@ -5397,6 +5936,40 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			continue;
 		}
 #endif
+		if (setupOpen) {
+			/* the setup (#81): its page on the list's screen, its picture on the other */
+			if (!setup_input(cfg, ls)) setupOpen = false, suFrom = -1, setup_anim_free();
+			haptics_menu(HP(HP_PAGE, 40 + setupStep), setupSel, 0);
+			pressed = false;
+			ui_clear();
+			if (setupOpen && suFrom >= 0) {
+				if (!suSnapped) {
+					/* the step left and the step come, each drawn once and kept */
+					int keep = setupStep, keepSel = setupSel;
+					setupStep = suFrom, setupSel = suFromSel;
+					setup_frame(cfg, ls, sel, scroll);
+					for (int sc = 0; sc < nScreens && sc < 2; ++sc) ui_snapshot_screen(sc, suSnap[0][sc], &suSnapW[0][sc], &suSnapH[0][sc]);
+					setupStep = keep, setupSel = keepSel;
+					ui_clear();
+					setup_frame(cfg, ls, sel, scroll);
+					for (int sc = 0; sc < nScreens && sc < 2; ++sc) ui_snapshot_screen(sc, suSnap[1][sc], &suSnapW[1][sc], &suSnapH[1][sc]);
+					ui_clear();
+					suSnapped = true, suAnimAt = ui_clock_ms();
+				}
+				float t = (float) (ui_clock_ms() - suAnimAt) / SETUP_ANIM_MS;
+				if (t >= 1) {
+					suFrom = -1, setup_anim_free();
+					setup_frame(cfg, ls, sel, scroll);
+				} else {
+					setup_anim_draw(ls, wipe_ease(t));
+				}
+			} else {
+				setup_frame(cfg, ls, sel, scroll);
+			}
+			list_present();
+			SDL_Delay(15);
+			continue;
+		}
 		if (supportedOpen) {
 			/* Help: L1 / R1 (or a tap) between its tabs; on Supported Games,
 			 * Left / Right between the list's switch (show_all, kept for all
