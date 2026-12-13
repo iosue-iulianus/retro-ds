@@ -16,8 +16,10 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><strong>Download for Android</strong></a> · <a href="https://www.instagram.com/r.etrods">Instagram @r.etrods</a>
+  <a href="../../releases/latest"><strong>Download for Android</strong></a> · <a href="https://www.instagram.com/r.etrods">Instagram @r.etrods</a> · <a href="https://discord.gg/nRtEGnj6js">Discord</a>
 </p>
+
+<p align="center">The Discord is for questions, chat and clips. Bugs and game requests go to GitHub's <a href="../../issues/new/choose">issue forms</a>.</p>
 
 RetroDS plays Super Nintendo and PlayStation games on dual-screen Android handhelds. The original game runs on one screen. The second shows live maps, menus, and items drawn straight from the game's own art.
 
@@ -186,7 +188,7 @@ RetroDS started as a fork of [GBA DS](https://github.com/kyannon/gba-ds), to exp
 
 # Contributing
 
-Bug reports, game requests and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how: the in-app bug report, what makes a game a good fit, building, the rules every second screen follows, testing, and what a pull request needs. Start with [Philosophy](wiki/Philosophy.md): it explains why the second screens look and work the way they do.
+Bug reports, game requests and pull requests are welcome. Bugs and game requests go to the [issue forms](../../issues/new/choose); for questions, chat and clips, join the [Discord](https://discord.gg/nRtEGnj6js). [CONTRIBUTING.md](CONTRIBUTING.md) says how: the in-app bug report, what makes a game a good fit, building, the rules every second screen follows, testing, and what a pull request needs. Start with [Philosophy](wiki/Philosophy.md): it explains why the second screens look and work the way they do.
 
 ## Building
 
