@@ -6955,6 +6955,377 @@ static void menu_haptics(void) {
 	}
 }
 
+/* A touch in the pause menu, on the touchscreen: the card, the
+ * achievements, the note's keys, the patches, the hex keys, the colour
+ * picker, the overlays, the cheats, the tabs, then the page. True when
+ * the session ends (*exitTo set). */
+static bool menu_touch(Pointer p, enum GameExit* exitTo) {
+	bool done = false;
+	if (card.open) {
+		if (p.kind == 2) card_tap(p.screen, p.x, p.y);
+		ignorePointerUp = false;
+		return done;
+	}
+	if (achOpen) {
+		SDL_Point q = { p.x, p.y };
+		if (p.kind == 1) {
+			SDL_Rect bk = ach_box(p.screen, 0);
+			if (SDL_PointInRect(&q, &bk)) {
+				close_ach(); /* Back */
+				ignorePointerUp = true;
+				return done;
+			}
+			char labels[3][48];
+			bool tabs = ra_page_tabs(labels) >= 0;
+			for (int t = 1; t <= 3 && tabs; ++t) {
+				SDL_Rect k = ach_box(p.screen, t);
+				if (SDL_PointInRect(&q, &k)) ra_page_filter(t - 1), tabs = false, ignorePointerUp = true;
+			}
+			if (!tabs) return done;
+			achPressed = true;
+		}
+		if (!achPressed) return done;
+		if (p.kind == 2) achPressed = false, ignorePointerUp = false;
+		int r = ra_page_touch(p.screen, ach_area(p.screen), p.kind, p.x, p.y, nScreens > 1);
+		if (r == RA_PAGE_CLOSE) close_ach();
+		if (r == RA_PAGE_INTEGRATIONS) {
+			*exitTo = GAME_TO_INTEGRATIONS;
+			done = true;
+		}
+		return done;
+	}
+	if (noteOpen && noteAndroid) return done; /* (Android's text box has the note) */
+	if (noteOpen) {
+		int r, c;
+		if (p.kind == 1) {
+			ignorePointerUp = false;
+			notePressKey = -1;
+			if (tab_at(p.screen, p.x, p.y, 2) == 0) {
+				note_done(false); /* Skip */
+				ignorePointerUp = true;
+				return done;
+			}
+			if (note_key_at(p.screen, p.x, p.y, &r, &c)) notePressKey = r * 16 + c, noteRow = r, noteCol = c;
+		} else if (p.kind == 2) {
+			if (!ignorePointerUp && note_key_at(p.screen, p.x, p.y, &r, &c) && r * 16 + c == notePressKey) note_press(r, c);
+			notePressKey = -1;
+			ignorePointerUp = false;
+		}
+		return done;
+	}
+	if (patchesOpen) {
+		float px = ui_px(p.screen);
+		if (p.kind == 1) {
+			if (tab_at(p.screen, p.x, p.y, 2) == 0) {
+				patchesOpen = false; /* Back */
+				ignorePointerUp = true;
+				return done;
+			}
+			patchPressRow = patch_row_at(p.screen, p.x, p.y);
+			patchPressY = p.y;
+			patchPressScroll = patchScroll;
+			patchDragging = false;
+			ignorePointerUp = false;
+		} else if (p.kind == 3 && patchPressRow != -2) {
+			if (abs(p.y - patchPressY) > px * 4) patchDragging = true;
+			if (patchDragging) {
+				CheatGeom g = cheat_geom(p.screen);
+				patchScroll = SDL_clamp(patchPressScroll - (p.y - patchPressY), 0, patch_max_scroll(&g));
+			}
+		} else if (p.kind == 2) {
+			int row = patch_row_at(p.screen, p.x, p.y);
+			if (!ignorePointerUp && !patchDragging && row >= 0 && row == patchPressRow && patchMoving) {
+				/* moving one: where it goes (another that's on), else put it down */
+				int to = patchRows[row].kind == PR_PATCH ? patchRows[row].order : -1;
+				int from = patchRows[patchSel].order;
+				if (to >= 0 && to != from) {
+					for (int k = 0; k < abs(to - from); ++k) patch_shift(to > from ? 1 : -1);
+				} else {
+					patch_pick_up();
+				}
+			} else if (!ignorePointerUp && !patchDragging && row >= 0 && row == patchPressRow &&
+			           !patch_row_text_only(patchRows[row].kind)) {
+				if (row != patchSel) patchArmed = -1, patchNote[0] = 0;
+				patchSel = row;
+				if (patch_on_number(p.screen, row, p.x)) {
+					patch_pick_up(); /* (its number: picked up to move) */
+				} else if (patch_choose(row, false)) {
+					*exitTo = GAME_RELOAD;
+					done = true;
+				}
+			}
+			patchPressRow = -2;
+			patchDragging = false;
+			ignorePointerUp = false;
+		}
+		return done;
+	}
+	if (hexOpen) {
+		int r, c;
+		if (p.kind == 1) {
+			ignorePointerUp = false;
+			hexPress = -1;
+			if (tab_at(p.screen, p.x, p.y, 2) == 0) {
+				hexOpen = false; /* Back */
+				ignorePointerUp = true;
+				return done;
+			}
+			if (hex_key_at(p.screen, p.x, p.y, &r, &c)) hexPress = r * 16 + c, hexRow = r, hexCol = c;
+		} else if (p.kind == 2) {
+			if (!ignorePointerUp && hex_key_at(p.screen, p.x, p.y, &r, &c) && r * 16 + c == hexPress) hex_press(r, c);
+			hexPress = -1;
+			ignorePointerUp = false;
+		}
+		return done;
+	}
+	if (pickWhich >= 0) {
+		PickGeom pg = pick_geom(p.screen);
+		if (p.kind == 1) {
+			ignorePointerUp = false;
+			if (in_rect(pg.sq, p.x, p.y)) pickDrag = 1;
+			else if (in_rect((SDL_Rect) { pg.hue.x - pg.hue.w / 2, pg.hue.y, pg.hue.w * 2, pg.hue.h }, p.x, p.y)) pickDrag = 2;
+			else {
+				for (int i = 0; i < 8; ++i)
+					if (in_rect(pg.presets[i], p.x, p.y)) rgb_hsv(pickPresets[pickWhich][i], &pickH, &pickS, &pickV), pickPreset = i;
+				if (in_rect(pg.hex, p.x, p.y)) hex_open();
+				else if (in_rect(pg.cancel, p.x, p.y)) pick_close(false);
+				else if (in_rect(pg.ok, p.x, p.y)) pick_close(true);
+				ignorePointerUp = true;
+			}
+			pick_touch(p.screen, p.x, p.y);
+		} else if (p.kind == 3) {
+			pick_touch(p.screen, p.x, p.y);
+		} else if (p.kind == 2) {
+			pick_touch(p.screen, p.x, p.y);
+			pickDrag = 0;
+			ignorePointerUp = false;
+		}
+		return done;
+	}
+	if (ovlOpen) {
+		if (p.kind == 1) {
+			ignorePointerUp = false;
+			ovlPress = -1;
+			if (tab_at(p.screen, p.x, p.y, 2) == 0) {
+				ovlOpen = false; /* Back */
+				ignorePointerUp = true;
+				return done;
+			}
+			int rows[8], n = ovl_rows(rows);
+			for (int i = 0; i < n; ++i)
+				if (in_rect(ovl_row_rect(p.screen, i), p.x, p.y)) ovlPress = i, ovlSel = i;
+		} else if (p.kind == 2) {
+			int rows[8], n = ovl_rows(rows);
+			for (int i = 0; i < n; ++i)
+				if (!ignorePointerUp && i == ovlPress && in_rect(ovl_row_rect(p.screen, i), p.x, p.y)) ovl_activate(i, 1);
+			ovlPress = -1;
+			ignorePointerUp = false;
+		}
+		return done;
+	}
+	if (cheatsOpen) {
+		float px = ui_px(p.screen);
+		if (p.kind == 1) {
+			if (tab_at(p.screen, p.x, p.y, 2) == 0) {
+				cheatsOpen = false; /* Back */
+				ignorePointerUp = true;
+				return done;
+			}
+			cheatPressRow = cheat_row_at(p.screen, p.x, p.y);
+			cheatPressY = p.y;
+			cheatPressScroll = cheatScroll;
+			cheatDragging = false;
+			ignorePointerUp = false;
+		} else if (p.kind == 3 && cheatPressRow != -2) {
+			if (abs(p.y - cheatPressY) > px * 4) cheatDragging = true;
+			if (cheatDragging) {
+				CheatGeom g = cheat_geom(p.screen);
+				cheatScroll = SDL_clamp(cheatPressScroll - (p.y - cheatPressY), 0, cheat_max_scroll(&g));
+			}
+		} else if (p.kind == 2) {
+			int row = cheat_row_at(p.screen, p.x, p.y);
+			if (!ignorePointerUp && !cheatDragging && row >= 0 && row == cheatPressRow && cheatRows[row] >= 0) {
+				cheatSel = row;
+				toggle_cheat(row);
+			}
+			cheatPressRow = -2;
+			cheatDragging = false;
+			ignorePointerUp = false;
+		}
+		return done;
+	}
+	if (p.kind == 1) {
+		int t = tab_at(p.screen, p.x, p.y, n_tabs());
+		if (t >= 0) {
+			if (tab_page(t) != curPage) set_page(tab_page(t));
+			ignorePointerUp = true;
+			return done;
+		}
+	}
+	if (page_is_rows(curPage)) {
+		rows_touch(&p);
+		return done;
+	}
+	if (game_page_touch(&p, exitTo)) done = true;
+	return done;
+}
+
+/* The pad in the pause menu: the card, the achievements, the note's
+ * keys, the patches, the hex keys, the colour picker, the overlays, the
+ * cheats, then the pages (comboOpened: START just opened it). True when
+ * the loop ends now (*exitTo set); *done when it ends after this frame. */
+static bool menu_pad(bool comboOpened, bool wasMenu, SDL_AudioDeviceID audio, enum GameExit* exitTo, bool* done) {
+	if (menuOpen && card.open) {
+		if (btn_pressed(B_B)) card_act(CARD_CANCEL);
+		else if (btn_pressed(B_A) || btn_pressed(B_START)) card_act(CARD_SAVE);
+#ifdef __ANDROID__
+		else if (btn_pressed(B_Y)) card_act(CARD_SHARE);
+#endif
+	} else if (menuOpen && achOpen) {
+		/* the achievements page (#84): the D-pad repeating while held, as the Game page's */
+		static int held[4];
+		static const int dirs[4] = { B_UP, B_DOWN, B_LEFT, B_RIGHT }, keys[4] = { RA_KEY_UP, RA_KEY_DOWN, RA_KEY_LEFT, RA_KEY_RIGHT };
+		int r = RA_PAGE_USED;
+		bool two = nScreens > 1;
+		for (int k = 0; k < 4; ++k) {
+			held[k] = btnNow[dirs[k]] ? held[k] + 1 : 0;
+			if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) r = ra_page_key(keys[k], two);
+		}
+		static const int btns[7] = { B_L, B_R, B_L2, B_R2, B_Y, B_A, B_B },
+		                 bkeys[7] = { RA_KEY_L1, RA_KEY_R1, RA_KEY_L2, RA_KEY_R2, RA_KEY_Y, RA_KEY_A, RA_KEY_B };
+		for (int k = 0; k < 7 && r == RA_PAGE_USED; ++k)
+			if (btn_pressed(btns[k])) r = ra_page_key(bkeys[k], two);
+		if (r == RA_PAGE_CLOSE) close_ach();
+		if (btn_pressed(B_START)) close_ach(), menuOpen = false;
+		if (r == RA_PAGE_INTEGRATIONS) {
+			*exitTo = GAME_TO_INTEGRATIONS;
+			return true;
+		}
+	} else if (menuOpen && noteOpen && noteAndroid) {
+		/* (Android's text box has the note: nothing here till it answers) */
+	} else if (menuOpen && noteOpen) {
+		/* D-pad (repeating while held) and A on the keys; B deletes (or,
+		 * with nothing typed, skips), X a space, SELECT Shift, START done */
+		static int held[4];
+		const int dirs[4] = { B_UP, B_DOWN, B_LEFT, B_RIGHT };
+		for (int k = 0; k < 4; ++k) {
+			held[k] = btnNow[dirs[k]] ? held[k] + 1 : 0;
+			if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0))
+				note_move(ui_touch_screen(), k == 0 ? -1 : k == 1 ? 1 : 0, k == 2 ? -1 : k == 3 ? 1 : 0);
+		}
+		if (btn_pressed(B_A)) note_press(noteRow, noteCol);
+		else if (btn_pressed(B_B)) {
+			if (noteLen) noteText[--noteLen] = 0;
+			else note_done(false);
+		} else if (btn_pressed(B_X)) note_type(" ");
+		else if (btn_pressed(B_SELECT)) noteShift = !noteShift;
+		else if (btn_pressed(B_START)) note_done(true);
+	} else if (menuOpen && patchesOpen) {
+		static int pheld[2];
+		for (int k = 0; k < 2; ++k) {
+			int b = k ? B_DOWN : B_UP;
+			pheld[k] = btnNow[b] ? pheld[k] + 1 : 0;
+			if (pheld[k] == 1 || (pheld[k] > 20 && pheld[k] % 4 == 0)) patch_move(k ? 1 : -1);
+		}
+		CheatGeom g = cheat_geom(ui_touch_screen());
+		int page = SDL_max(1, g.listH / (g.rowH + g.gap) - 1);
+		if (!patchMoving && btn_pressed(B_L)) for (int k = 0; k < page; ++k) patch_move(-1);
+		if (!patchMoving && btn_pressed(B_R)) for (int k = 0; k < page; ++k) patch_move(1);
+		bool later = patchArmed >= 0 && btn_pressed(B_Y);
+		if (btn_pressed(B_X)) patch_pick_up(); /* (pick a patch that's on up to move it, or put it down) */
+		else if ((btn_pressed(B_A) || later) && patch_choose(patchSel, later)) {
+			*exitTo = GAME_RELOAD;
+			*done = true;
+		}
+		if (btn_pressed(B_B)) {
+			if (patchMoving) patch_pick_up();
+			else if (patchArmed >= 0) patchArmed = -1, patchNote[0] = 0;
+			else patchesOpen = false;
+		}
+		if (btn_pressed(B_START)) patchMoving = false, patchesOpen = false, menuOpen = false;
+	} else if (menuOpen && hexOpen) {
+		/* D-pad (repeating) and A on the keys; B deletes (or, with nothing typed, goes back), START Done */
+		static int held[4];
+		const int dirs[4] = { B_UP, B_DOWN, B_LEFT, B_RIGHT };
+		for (int k = 0; k < 4; ++k) {
+			held[k] = btnNow[dirs[k]] ? held[k] + 1 : 0;
+			if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) hex_move(k == 0 ? -1 : k == 1 ? 1 : 0, k == 2 ? -1 : k == 3 ? 1 : 0);
+		}
+		if (btn_pressed(B_A)) hex_press(hexRow, hexCol);
+		else if (btn_pressed(B_B)) {
+			if (hexLen) hexText[--hexLen] = 0;
+			else hexOpen = false;
+		} else if (btn_pressed(B_START)) hex_done();
+	} else if (menuOpen && pickWhich >= 0) {
+		/* D-pad: saturation (across) and brightness (up / down); L1 / R1 the
+		 * hue; held, a step at a time, then faster. X the next preset, Y
+		 * the hex keypad, A OK, B Cancel, START OK and back to the game. */
+		static int held[6];
+		const int keys[6] = { B_LEFT, B_RIGHT, B_UP, B_DOWN, B_L, B_R };
+		for (int k = 0; k < 6; ++k) {
+			held[k] = btnNow[keys[k]] ? held[k] + 1 : 0;
+			if (held[k] != 1 && held[k] <= 15) continue;
+			float step = held[k] == 1 ? 0.01f : held[k] > 60 ? 0.03f : 0.01f;
+			if (k == 0) pickS = SDL_max(0.0f, pickS - step);
+			if (k == 1) pickS = SDL_min(1.0f, pickS + step);
+			if (k == 2) pickV = SDL_min(1.0f, pickV + step);
+			if (k == 3) pickV = SDL_max(0.0f, pickV - step);
+			if (k >= 4) pickH = fmodf(pickH + (k == 4 ? -1 : 1) * step * 200 + 360, 360);
+		}
+		if (btn_pressed(B_X)) pickPreset = (pickPreset + 1) % 8, rgb_hsv(pickPresets[pickWhich][pickPreset], &pickH, &pickS, &pickV);
+		else if (btn_pressed(B_Y)) hex_open();
+		else if (btn_pressed(B_A)) pick_close(true);
+		else if (btn_pressed(B_B)) pick_close(false);
+		else if (btn_pressed(B_START)) pick_close(true), ovl_close_all(), menuOpen = false;
+	} else if (menuOpen && ovlOpen) {
+		int rows[8], n = ovl_rows(rows);
+		if (btn_pressed(B_DOWN)) ovlSel = SDL_min(n - 1, ovlSel + 1);
+		if (btn_pressed(B_UP)) ovlSel = SDL_max(0, ovlSel - 1);
+		bool cycles = rows[ovlSel] == OR_MODE || rows[ovlSel] == OR_SCREENS || rows[ovlSel] == OR_LOGO;
+		if (cycles && btn_pressed(B_LEFT)) ovl_activate(ovlSel, -1);
+		else if (cycles && btn_pressed(B_RIGHT)) ovl_activate(ovlSel, 1);
+		else if (btn_pressed(B_A)) ovl_activate(ovlSel, 1);
+		else if (btn_pressed(B_B)) ovlOpen = false;
+		else if (btn_pressed(B_START)) ovl_close_all(), menuOpen = false;
+	} else if (menuOpen && cheatsOpen) {
+		/* D-pad repeats while held */
+		static int held[2];
+		for (int k = 0; k < 2; ++k) {
+			int b = k ? B_DOWN : B_UP;
+			held[k] = btnNow[b] ? held[k] + 1 : 0;
+			if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) cheat_move(k ? 1 : -1);
+		}
+		CheatGeom g = cheat_geom(ui_touch_screen());
+		int page = SDL_max(1, g.listH / (g.rowH + g.gap) - 1);
+		if (btn_pressed(B_L)) for (int k = 0; k < page; ++k) cheat_move(-1);
+		if (btn_pressed(B_R)) for (int k = 0; k < page; ++k) cheat_move(1);
+		if (btn_pressed(B_A)) toggle_cheat(cheatSel);
+		if (btn_pressed(B_B)) cheatsOpen = false;
+		if (btn_pressed(B_START)) cheatsOpen = false, menuOpen = false;
+	} else if (menuOpen) {
+		if (!comboOpened) { /* (START just opened it: not also a close) */
+			if (btn_pressed(B_L) && page_tab(curPage) > 0) set_page(tab_page(page_tab(curPage) - 1));
+			if (btn_pressed(B_R) && page_tab(curPage) < n_tabs() - 1) set_page(tab_page(page_tab(curPage) + 1));
+			if (page_is_rows(curPage)) {
+				rows_input();
+				if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
+			} else {
+			if (btn_pressed(B_DOWN)) game_page_move(0, 1);
+			if (btn_pressed(B_UP)) game_page_move(0, -1);
+			if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
+			else if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) game_page_move(btn_pressed(B_LEFT) ? -1 : 1, 0);
+			if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
+			else if (btn_pressed(B_A) && activate(menuItems[menuSel], exitTo)) return true;
+			}
+		}
+		if (menuOpen && !wasMenu && audio) {
+			SDL_PauseAudioDevice(audio, 1);
+			SDL_ClearQueuedAudio(audio);
+		}
+	}
+	return false;
+}
+
 static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary);
 
 /* A game's own settings (issue #53, states/<game>.cfg) are put over the
@@ -7477,212 +7848,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 				continue;
 			}
 			if (p.screen != ui_touch_screen()) continue;
-			if (card.open) {
-				if (p.kind == 2) card_tap(p.screen, p.x, p.y);
-				ignorePointerUp = false;
-				continue;
-			}
-			if (achOpen) {
-				SDL_Point q = { p.x, p.y };
-				if (p.kind == 1) {
-					SDL_Rect bk = ach_box(p.screen, 0);
-					if (SDL_PointInRect(&q, &bk)) {
-						close_ach(); /* Back */
-						ignorePointerUp = true;
-						continue;
-					}
-					char labels[3][48];
-					bool tabs = ra_page_tabs(labels) >= 0;
-					for (int t = 1; t <= 3 && tabs; ++t) {
-						SDL_Rect k = ach_box(p.screen, t);
-						if (SDL_PointInRect(&q, &k)) ra_page_filter(t - 1), tabs = false, ignorePointerUp = true;
-					}
-					if (!tabs) continue;
-					achPressed = true;
-				}
-				if (!achPressed) continue;
-				if (p.kind == 2) achPressed = false, ignorePointerUp = false;
-				int r = ra_page_touch(p.screen, ach_area(p.screen), p.kind, p.x, p.y, nScreens > 1);
-				if (r == RA_PAGE_CLOSE) close_ach();
-				if (r == RA_PAGE_INTEGRATIONS) {
-					exitTo = GAME_TO_INTEGRATIONS;
-					done = true;
-				}
-				continue;
-			}
-			if (noteOpen && noteAndroid) continue; /* (Android's text box has the note) */
-			if (noteOpen) {
-				int r, c;
-				if (p.kind == 1) {
-					ignorePointerUp = false;
-					notePressKey = -1;
-					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
-						note_done(false); /* Skip */
-						ignorePointerUp = true;
-						continue;
-					}
-					if (note_key_at(p.screen, p.x, p.y, &r, &c)) notePressKey = r * 16 + c, noteRow = r, noteCol = c;
-				} else if (p.kind == 2) {
-					if (!ignorePointerUp && note_key_at(p.screen, p.x, p.y, &r, &c) && r * 16 + c == notePressKey) note_press(r, c);
-					notePressKey = -1;
-					ignorePointerUp = false;
-				}
-				continue;
-			}
-			if (patchesOpen) {
-				float px = ui_px(p.screen);
-				if (p.kind == 1) {
-					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
-						patchesOpen = false; /* Back */
-						ignorePointerUp = true;
-						continue;
-					}
-					patchPressRow = patch_row_at(p.screen, p.x, p.y);
-					patchPressY = p.y;
-					patchPressScroll = patchScroll;
-					patchDragging = false;
-					ignorePointerUp = false;
-				} else if (p.kind == 3 && patchPressRow != -2) {
-					if (abs(p.y - patchPressY) > px * 4) patchDragging = true;
-					if (patchDragging) {
-						CheatGeom g = cheat_geom(p.screen);
-						patchScroll = SDL_clamp(patchPressScroll - (p.y - patchPressY), 0, patch_max_scroll(&g));
-					}
-				} else if (p.kind == 2) {
-					int row = patch_row_at(p.screen, p.x, p.y);
-					if (!ignorePointerUp && !patchDragging && row >= 0 && row == patchPressRow && patchMoving) {
-						/* moving one: where it goes (another that's on), else put it down */
-						int to = patchRows[row].kind == PR_PATCH ? patchRows[row].order : -1;
-						int from = patchRows[patchSel].order;
-						if (to >= 0 && to != from) {
-							for (int k = 0; k < abs(to - from); ++k) patch_shift(to > from ? 1 : -1);
-						} else {
-							patch_pick_up();
-						}
-					} else if (!ignorePointerUp && !patchDragging && row >= 0 && row == patchPressRow &&
-					           !patch_row_text_only(patchRows[row].kind)) {
-						if (row != patchSel) patchArmed = -1, patchNote[0] = 0;
-						patchSel = row;
-						if (patch_on_number(p.screen, row, p.x)) {
-							patch_pick_up(); /* (its number: picked up to move) */
-						} else if (patch_choose(row, false)) {
-							exitTo = GAME_RELOAD;
-							done = true;
-						}
-					}
-					patchPressRow = -2;
-					patchDragging = false;
-					ignorePointerUp = false;
-				}
-				continue;
-			}
-			if (hexOpen) {
-				int r, c;
-				if (p.kind == 1) {
-					ignorePointerUp = false;
-					hexPress = -1;
-					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
-						hexOpen = false; /* Back */
-						ignorePointerUp = true;
-						continue;
-					}
-					if (hex_key_at(p.screen, p.x, p.y, &r, &c)) hexPress = r * 16 + c, hexRow = r, hexCol = c;
-				} else if (p.kind == 2) {
-					if (!ignorePointerUp && hex_key_at(p.screen, p.x, p.y, &r, &c) && r * 16 + c == hexPress) hex_press(r, c);
-					hexPress = -1;
-					ignorePointerUp = false;
-				}
-				continue;
-			}
-			if (pickWhich >= 0) {
-				PickGeom pg = pick_geom(p.screen);
-				if (p.kind == 1) {
-					ignorePointerUp = false;
-					if (in_rect(pg.sq, p.x, p.y)) pickDrag = 1;
-					else if (in_rect((SDL_Rect) { pg.hue.x - pg.hue.w / 2, pg.hue.y, pg.hue.w * 2, pg.hue.h }, p.x, p.y)) pickDrag = 2;
-					else {
-						for (int i = 0; i < 8; ++i)
-							if (in_rect(pg.presets[i], p.x, p.y)) rgb_hsv(pickPresets[pickWhich][i], &pickH, &pickS, &pickV), pickPreset = i;
-						if (in_rect(pg.hex, p.x, p.y)) hex_open();
-						else if (in_rect(pg.cancel, p.x, p.y)) pick_close(false);
-						else if (in_rect(pg.ok, p.x, p.y)) pick_close(true);
-						ignorePointerUp = true;
-					}
-					pick_touch(p.screen, p.x, p.y);
-				} else if (p.kind == 3) {
-					pick_touch(p.screen, p.x, p.y);
-				} else if (p.kind == 2) {
-					pick_touch(p.screen, p.x, p.y);
-					pickDrag = 0;
-					ignorePointerUp = false;
-				}
-				continue;
-			}
-			if (ovlOpen) {
-				if (p.kind == 1) {
-					ignorePointerUp = false;
-					ovlPress = -1;
-					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
-						ovlOpen = false; /* Back */
-						ignorePointerUp = true;
-						continue;
-					}
-					int rows[8], n = ovl_rows(rows);
-					for (int i = 0; i < n; ++i)
-						if (in_rect(ovl_row_rect(p.screen, i), p.x, p.y)) ovlPress = i, ovlSel = i;
-				} else if (p.kind == 2) {
-					int rows[8], n = ovl_rows(rows);
-					for (int i = 0; i < n; ++i)
-						if (!ignorePointerUp && i == ovlPress && in_rect(ovl_row_rect(p.screen, i), p.x, p.y)) ovl_activate(i, 1);
-					ovlPress = -1;
-					ignorePointerUp = false;
-				}
-				continue;
-			}
-			if (cheatsOpen) {
-				float px = ui_px(p.screen);
-				if (p.kind == 1) {
-					if (tab_at(p.screen, p.x, p.y, 2) == 0) {
-						cheatsOpen = false; /* Back */
-						ignorePointerUp = true;
-						continue;
-					}
-					cheatPressRow = cheat_row_at(p.screen, p.x, p.y);
-					cheatPressY = p.y;
-					cheatPressScroll = cheatScroll;
-					cheatDragging = false;
-					ignorePointerUp = false;
-				} else if (p.kind == 3 && cheatPressRow != -2) {
-					if (abs(p.y - cheatPressY) > px * 4) cheatDragging = true;
-					if (cheatDragging) {
-						CheatGeom g = cheat_geom(p.screen);
-						cheatScroll = SDL_clamp(cheatPressScroll - (p.y - cheatPressY), 0, cheat_max_scroll(&g));
-					}
-				} else if (p.kind == 2) {
-					int row = cheat_row_at(p.screen, p.x, p.y);
-					if (!ignorePointerUp && !cheatDragging && row >= 0 && row == cheatPressRow && cheatRows[row] >= 0) {
-						cheatSel = row;
-						toggle_cheat(row);
-					}
-					cheatPressRow = -2;
-					cheatDragging = false;
-					ignorePointerUp = false;
-				}
-				continue;
-			}
-			if (p.kind == 1) {
-				int t = tab_at(p.screen, p.x, p.y, n_tabs());
-				if (t >= 0) {
-					if (tab_page(t) != curPage) set_page(tab_page(t));
-					ignorePointerUp = true;
-					continue;
-				}
-			}
-			if (page_is_rows(curPage)) {
-				rows_touch(&p);
-				continue;
-			}
-			if (game_page_touch(&p, &exitTo)) done = true;
+			if (menu_touch(p, &exitTo)) done = true;
 		}
 		if (done) break;
 
@@ -7780,154 +7946,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 		if (done) break;
 
-		if (menuOpen && card.open) {
-			if (btn_pressed(B_B)) card_act(CARD_CANCEL);
-			else if (btn_pressed(B_A) || btn_pressed(B_START)) card_act(CARD_SAVE);
-#ifdef __ANDROID__
-			else if (btn_pressed(B_Y)) card_act(CARD_SHARE);
-#endif
-		} else if (menuOpen && achOpen) {
-			/* the achievements page (#84): the D-pad repeating while held, as the Game page's */
-			static int held[4];
-			static const int dirs[4] = { B_UP, B_DOWN, B_LEFT, B_RIGHT }, keys[4] = { RA_KEY_UP, RA_KEY_DOWN, RA_KEY_LEFT, RA_KEY_RIGHT };
-			int r = RA_PAGE_USED;
-			bool two = nScreens > 1;
-			for (int k = 0; k < 4; ++k) {
-				held[k] = btnNow[dirs[k]] ? held[k] + 1 : 0;
-				if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) r = ra_page_key(keys[k], two);
-			}
-			static const int btns[7] = { B_L, B_R, B_L2, B_R2, B_Y, B_A, B_B },
-			                 bkeys[7] = { RA_KEY_L1, RA_KEY_R1, RA_KEY_L2, RA_KEY_R2, RA_KEY_Y, RA_KEY_A, RA_KEY_B };
-			for (int k = 0; k < 7 && r == RA_PAGE_USED; ++k)
-				if (btn_pressed(btns[k])) r = ra_page_key(bkeys[k], two);
-			if (r == RA_PAGE_CLOSE) close_ach();
-			if (btn_pressed(B_START)) close_ach(), menuOpen = false;
-			if (r == RA_PAGE_INTEGRATIONS) {
-				exitTo = GAME_TO_INTEGRATIONS;
-				break;
-			}
-		} else if (menuOpen && noteOpen && noteAndroid) {
-			/* (Android's text box has the note: nothing here till it answers) */
-		} else if (menuOpen && noteOpen) {
-			/* D-pad (repeating while held) and A on the keys; B deletes (or,
-			 * with nothing typed, skips), X a space, SELECT Shift, START done */
-			static int held[4];
-			const int dirs[4] = { B_UP, B_DOWN, B_LEFT, B_RIGHT };
-			for (int k = 0; k < 4; ++k) {
-				held[k] = btnNow[dirs[k]] ? held[k] + 1 : 0;
-				if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0))
-					note_move(ui_touch_screen(), k == 0 ? -1 : k == 1 ? 1 : 0, k == 2 ? -1 : k == 3 ? 1 : 0);
-			}
-			if (btn_pressed(B_A)) note_press(noteRow, noteCol);
-			else if (btn_pressed(B_B)) {
-				if (noteLen) noteText[--noteLen] = 0;
-				else note_done(false);
-			} else if (btn_pressed(B_X)) note_type(" ");
-			else if (btn_pressed(B_SELECT)) noteShift = !noteShift;
-			else if (btn_pressed(B_START)) note_done(true);
-		} else if (menuOpen && patchesOpen) {
-			static int pheld[2];
-			for (int k = 0; k < 2; ++k) {
-				int b = k ? B_DOWN : B_UP;
-				pheld[k] = btnNow[b] ? pheld[k] + 1 : 0;
-				if (pheld[k] == 1 || (pheld[k] > 20 && pheld[k] % 4 == 0)) patch_move(k ? 1 : -1);
-			}
-			CheatGeom g = cheat_geom(ui_touch_screen());
-			int page = SDL_max(1, g.listH / (g.rowH + g.gap) - 1);
-			if (!patchMoving && btn_pressed(B_L)) for (int k = 0; k < page; ++k) patch_move(-1);
-			if (!patchMoving && btn_pressed(B_R)) for (int k = 0; k < page; ++k) patch_move(1);
-			bool later = patchArmed >= 0 && btn_pressed(B_Y);
-			if (btn_pressed(B_X)) patch_pick_up(); /* (pick a patch that's on up to move it, or put it down) */
-			else if ((btn_pressed(B_A) || later) && patch_choose(patchSel, later)) {
-				exitTo = GAME_RELOAD;
-				done = true;
-			}
-			if (btn_pressed(B_B)) {
-				if (patchMoving) patch_pick_up();
-				else if (patchArmed >= 0) patchArmed = -1, patchNote[0] = 0;
-				else patchesOpen = false;
-			}
-			if (btn_pressed(B_START)) patchMoving = false, patchesOpen = false, menuOpen = false;
-		} else if (menuOpen && hexOpen) {
-			/* D-pad (repeating) and A on the keys; B deletes (or, with nothing typed, goes back), START Done */
-			static int held[4];
-			const int dirs[4] = { B_UP, B_DOWN, B_LEFT, B_RIGHT };
-			for (int k = 0; k < 4; ++k) {
-				held[k] = btnNow[dirs[k]] ? held[k] + 1 : 0;
-				if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) hex_move(k == 0 ? -1 : k == 1 ? 1 : 0, k == 2 ? -1 : k == 3 ? 1 : 0);
-			}
-			if (btn_pressed(B_A)) hex_press(hexRow, hexCol);
-			else if (btn_pressed(B_B)) {
-				if (hexLen) hexText[--hexLen] = 0;
-				else hexOpen = false;
-			} else if (btn_pressed(B_START)) hex_done();
-		} else if (menuOpen && pickWhich >= 0) {
-			/* D-pad: saturation (across) and brightness (up / down); L1 / R1 the
-			 * hue; held, a step at a time, then faster. X the next preset, Y
-			 * the hex keypad, A OK, B Cancel, START OK and back to the game. */
-			static int held[6];
-			const int keys[6] = { B_LEFT, B_RIGHT, B_UP, B_DOWN, B_L, B_R };
-			for (int k = 0; k < 6; ++k) {
-				held[k] = btnNow[keys[k]] ? held[k] + 1 : 0;
-				if (held[k] != 1 && held[k] <= 15) continue;
-				float step = held[k] == 1 ? 0.01f : held[k] > 60 ? 0.03f : 0.01f;
-				if (k == 0) pickS = SDL_max(0.0f, pickS - step);
-				if (k == 1) pickS = SDL_min(1.0f, pickS + step);
-				if (k == 2) pickV = SDL_min(1.0f, pickV + step);
-				if (k == 3) pickV = SDL_max(0.0f, pickV - step);
-				if (k >= 4) pickH = fmodf(pickH + (k == 4 ? -1 : 1) * step * 200 + 360, 360);
-			}
-			if (btn_pressed(B_X)) pickPreset = (pickPreset + 1) % 8, rgb_hsv(pickPresets[pickWhich][pickPreset], &pickH, &pickS, &pickV);
-			else if (btn_pressed(B_Y)) hex_open();
-			else if (btn_pressed(B_A)) pick_close(true);
-			else if (btn_pressed(B_B)) pick_close(false);
-			else if (btn_pressed(B_START)) pick_close(true), ovl_close_all(), menuOpen = false;
-		} else if (menuOpen && ovlOpen) {
-			int rows[8], n = ovl_rows(rows);
-			if (btn_pressed(B_DOWN)) ovlSel = SDL_min(n - 1, ovlSel + 1);
-			if (btn_pressed(B_UP)) ovlSel = SDL_max(0, ovlSel - 1);
-			bool cycles = rows[ovlSel] == OR_MODE || rows[ovlSel] == OR_SCREENS || rows[ovlSel] == OR_LOGO;
-			if (cycles && btn_pressed(B_LEFT)) ovl_activate(ovlSel, -1);
-			else if (cycles && btn_pressed(B_RIGHT)) ovl_activate(ovlSel, 1);
-			else if (btn_pressed(B_A)) ovl_activate(ovlSel, 1);
-			else if (btn_pressed(B_B)) ovlOpen = false;
-			else if (btn_pressed(B_START)) ovl_close_all(), menuOpen = false;
-		} else if (menuOpen && cheatsOpen) {
-			/* D-pad repeats while held */
-			static int held[2];
-			for (int k = 0; k < 2; ++k) {
-				int b = k ? B_DOWN : B_UP;
-				held[k] = btnNow[b] ? held[k] + 1 : 0;
-				if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) cheat_move(k ? 1 : -1);
-			}
-			CheatGeom g = cheat_geom(ui_touch_screen());
-			int page = SDL_max(1, g.listH / (g.rowH + g.gap) - 1);
-			if (btn_pressed(B_L)) for (int k = 0; k < page; ++k) cheat_move(-1);
-			if (btn_pressed(B_R)) for (int k = 0; k < page; ++k) cheat_move(1);
-			if (btn_pressed(B_A)) toggle_cheat(cheatSel);
-			if (btn_pressed(B_B)) cheatsOpen = false;
-			if (btn_pressed(B_START)) cheatsOpen = false, menuOpen = false;
-		} else if (menuOpen) {
-			if (!comboOpened) { /* (START just opened it: not also a close) */
-				if (btn_pressed(B_L) && page_tab(curPage) > 0) set_page(tab_page(page_tab(curPage) - 1));
-				if (btn_pressed(B_R) && page_tab(curPage) < n_tabs() - 1) set_page(tab_page(page_tab(curPage) + 1));
-				if (page_is_rows(curPage)) {
-					rows_input();
-					if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
-				} else {
-				if (btn_pressed(B_DOWN)) game_page_move(0, 1);
-				if (btn_pressed(B_UP)) game_page_move(0, -1);
-				if (menuItems[menuSel] == M_SLOT && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) slot_step(btn_pressed(B_LEFT) ? -1 : 1);
-				else if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) game_page_move(btn_pressed(B_LEFT) ? -1 : 1, 0);
-				if (btn_pressed(B_B) || btn_pressed(B_START)) menuOpen = false;
-				else if (btn_pressed(B_A) && activate(menuItems[menuSel], &exitTo)) break;
-				}
-			}
-			if (menuOpen && !wasMenu && audio) {
-				SDL_PauseAudioDevice(audio, 1);
-				SDL_ClearQueuedAudio(audio);
-			}
-		}
+		if (menu_pad(comboOpened, wasMenu, audio, &exitTo, &done)) break;
 		if (!menuOpen) haptics_none(); /* (the game plays: nothing, #109) */
 		if (wasMenu && !menuOpen) {
 			if (noteOpen) note_done(true); /* (closed some other way: saved with what's typed) */
