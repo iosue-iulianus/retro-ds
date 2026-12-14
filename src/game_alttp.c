@@ -79,7 +79,7 @@ void draw_alt_title(int s) {
 	if (ty >= r.h || ty + h <= 0) return;
 	ui_image_part(s, altSwordTex, (SDL_Rect) { 0, 0, altSwordW, altSwordH }, (SDL_Rect) { tx, ty, w, h });
 } /* the zoom indicator, put together (alt_zoom_indicator) */
-static int altZoomAt = -1; /* the level it shows (-1: to be made again) */
+static int altZoomAt[2] = { -1, -1 }; /* the level each view's picture shows (-1: to be made again) */
 /* ALTTP-1: the items screen over the map, as the game's own comes over the
  * game: the panes solid (their windows black), clear round them. (By the
  * panes' places: their titles, DO and ITEM, sit on the frames' top edges, so
@@ -501,7 +501,7 @@ void alt_textures(void) {
 		if (altMarkPaneTex[i]) SDL_DestroyTexture(altMarkPaneTex[i]);
 		altMarkTex[i] = native_texture(i, ALTTP_MARK_KINDS * 16, 16, SDL_BLENDMODE_BLEND);
 		altMarkPaneTex[i] = native_texture(i, ALT_MARK_PANE_W, ALT_MARK_PANE_H, SDL_BLENDMODE_BLEND);
-		altZoomAt = -1;
+		altZoomAt[i] = -1;
 		if (altGoalTex[i]) ui_update_texture(altGoalTex[i], alttp_goal_pictures(alt), ALTTP_GOAL_MAX * 16 * 4);
 		for (int w = 0; w < 2; ++w) {
 			altSkyTex[w][i] = native_texture(i, ALTTP_SKY_W, ALTTP_SKY_H, SDL_BLENDMODE_NONE);
@@ -628,7 +628,7 @@ void alt_tick(void) {
 	alt_compress_tick();
 	alt_save_finish(false);
 	if (ch & ALTTP_FILES) alt_file_events();
-	if (ch & ALTTP_ITEMS) altItemsDirty = true, altZoomAt = -1;
+	if (ch & ALTTP_ITEMS) altItemsDirty = true, altZoomAt[0] = altZoomAt[1] = -1;
 	for (int i = 0; i < nViews && (ch & ALTTP_MARKER); ++i) {
 		if (altMarkerTex[i]) ui_update_texture(altMarkerTex[i], alttp_marker(alt), 32 * 4);
 	}
@@ -913,7 +913,7 @@ static void alt_zoom_indicator(int s, SDL_Rect a) {
 	for (int i = 1; i < ALT_ZOOMS; ++i) {
 		if (fabsf(logf(altZooms[i] / altZ)) < fabsf(logf(altZooms[at] / altZ))) at = i;
 	}
-	if (at != altZoomAt) {
+	if (at != altZoomAt[v]) {
 		enum { W = ALTTP_ZOOM_PANE_W, H = ALTTP_ZOOM_PANE_H };
 		static uint32_t px[W * H];
 		memcpy(px, alttp_zoom_pane(alt), sizeof px);
@@ -936,7 +936,7 @@ static void alt_zoom_indicator(int s, SDL_Rect a) {
 			}
 		}
 		ui_update_texture(altZoomTex[v], px, W * 4);
-		altZoomAt = at;
+		altZoomAt[v] = at;
 	}
 	int k = alt_game_scale(s), m = SDL_max(2, a.h / 54);
 	int w = ALTTP_ZOOM_PANE_W * k, h = ALTTP_ZOOM_PANE_H * k;

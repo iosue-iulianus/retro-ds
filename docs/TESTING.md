@@ -514,7 +514,10 @@ card stands for the clip card (clips are Android only).
 - logos, map captures and Yoshi's Island's art are made inline or waited
   for, not on threads that finish when they finish;
 - the clock that slides, glides and blinks run on (`ui_clock`) goes on one
-  game frame a tick, however fast the machine runs;
+  game frame a tick, however fast the machine runs; anything else timed in
+  the UI (a delay before something is sent, a value looked at again every
+  few seconds) goes on it too (`ui_clock_ms`): on `SDL_GetTicks` a case
+  passes on an idle PC and fails on a busy one (#141);
 - bsnes's power-on memory isn't random;
 - each run has scratch folders of its own (settings, states, saves, the ROM
   linked in: the app carries a save beside a ROM over into its save folder,

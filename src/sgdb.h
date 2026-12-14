@@ -124,5 +124,7 @@ bool sgdb_picker_on_setting(void);
 /* a frame's input: false once it's closed */
 bool sgdb_picker_input(int touchScreen);
 void sgdb_picker_draw(int touchScreen);
+/* its pictures let go (a renderer reset): made again when next drawn */
+void sgdb_picker_textures_free(void);
 
 #endif

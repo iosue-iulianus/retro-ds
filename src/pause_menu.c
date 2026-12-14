@@ -1972,13 +1972,13 @@ static SDL_Rect scope_rect(int scr, int half) {
  * Made again when the colours change. */
 static SDL_Texture* shoulderTex[4][2]; /* L1, R1, L2, R2, per view */
 static int shoulderW, shoulderH;
+static SDL_Color shoulderInkFor;
+static int shoulderLightFor = -1; /* (-1: to be made again) */
 static void shoulder_textures(void) {
-	static SDL_Color inkFor;
-	static int lightFor = -1;
 	SDL_Color ink = ui_accent_color(AC_SEL_MID);
 	bool light = ui_theme_light();
-	if (lightFor == (int) light && !memcmp(&ink, &inkFor, sizeof(ink))) return;
-	lightFor = light, inkFor = ink;
+	if (shoulderLightFor == (int) light && !memcmp(&ink, &shoulderInkFor, sizeof(ink))) return;
+	shoulderLightFor = light, shoulderInkFor = ink;
 	static const int ids[4] = { BRAND_BTN_L1, BRAND_BTN_R1, BRAND_BTN_L2, BRAND_BTN_R2 };
 	SDL_Color disc = light ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 };
 	SDL_Color grey = light ? (SDL_Color) { 92, 94, 112, 255 } : (SDL_Color) { 150, 152, 168, 255 };
@@ -1987,6 +1987,16 @@ static void shoulder_textures(void) {
 		ui_free_image(shoulderTex[k]);
 		ui_load_brand_inked(ids[k], k < 2 ? disc : grey, k < 2 ? ink : greyInk, shoulderTex[k], &shoulderW, &shoulderH);
 	}
+}
+
+/* The menu's own pictures let go (a renderer reset, a game's end): each is
+ * made again the next time it's drawn. */
+void menu_textures_free(void) {
+	for (int k = 0; k < 4; ++k) ui_free_image(shoulderTex[k]);
+	shoulderLightFor = -1;
+	ui_free_image(pickSqTex);
+	ui_free_image(pickHueTex);
+	pickSqHue = -1;
 }
 
 static SDL_Rect rowTag[ROW_MAX + 1], rowBack[ROW_MAX + 1]; /* where the last drawing put each row's Game tag and left arrow (for touch) */

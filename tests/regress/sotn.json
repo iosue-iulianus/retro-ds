@@ -115,6 +115,34 @@
    ]
   },
   {
+   "id": "sotn-pinch-ends-elsewhere",
+   "rules": [
+    "SOTN-5",
+    "SOTN-6"
+   ],
+   "expect": "Issue #23: a pinch on the map whose fingers lift on the game's screen still ends (the zoom settles), so the next swipe across the map turns to the menu page; before, the pinch stayed on and the swipe did nothing.",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "120 PTR:4,0,200,200,100",
+    "+1 PTR:4,0,200,200,100",
+    "+1 PTR:5,1,200,200",
+    "+30 SWIPE:top:0.8,0.5,0.1,0.5",
+    "+90 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the pinch settled",
+     "match": "sotn map zoom: x1 \\(pinched\\)"
+    },
+    {
+     "type": "log",
+     "what": "the swipe turned to the menu page",
+     "match": "sotn: menu page"
+    }
+   ]
+  },
+  {
    "id": "sotn-menu-page",
    "rules": [
     "SOTN-6",

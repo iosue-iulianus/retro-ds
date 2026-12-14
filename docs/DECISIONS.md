@@ -220,7 +220,9 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   made the same afternoon.
 - **Two APKs a release** (Dec 6, 2026, #35): the updater takes the
   `-update.apk`, so GitHub's download counts tell new installs from
-  updates (`docs/RELEASING.md`).
+  updates (`docs/RELEASING.md`). From the next release the update file is
+  `-updater-android-update.apk` so the Releases page lists the plain APK
+  first (#68).
 - **Video clips** (Dec 3, 2026, #28): off by default; the last 15 s, 30 s
   or minute; 30 fps (the default) or 60; with sound; both screens stacked
   with the README pictures' band between them; clips and screenshots both

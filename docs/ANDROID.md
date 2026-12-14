@@ -171,8 +171,9 @@ holds the window one way; with two displays it is always landscape.
 
 Settings > System > Updates, and a check each time the game list opens or
 the app comes back (at most every ten minutes): `src/update.c` reads
-GitHub's `releases/latest`, takes the `-android-update.apk` (or the plain
-`-android.apk` when a release has no update file), downloads it to
+GitHub's `releases/latest`, takes the `-android-update.apk` (released as
+`-updater-android-update.apk`, so it is listed after the plain one; or the
+plain `-android.apk` when a release has no update file), downloads it to
 `states/update/`, checks its size and SHA-256, and hands it to Android's
 `PackageInstaller` (`RetroDsActivity.installApk`). Android then asks the
 player to confirm (and the first time, to allow RetroDS to install apps);

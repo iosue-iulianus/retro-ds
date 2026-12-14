@@ -1804,8 +1804,8 @@ msgstr "Getauscht"
 msgid "Swipe up for quick menu"
 msgstr "Nach oben wischen für das Schnellmenü"
 
-msgid "Switched off in retrods.cfg (retroachievements = 0)."
-msgstr "In retrods.cfg ausgeschaltet (retroachievements = 0)."
+msgid "Switched off in the settings file."
+msgstr "In der Einstellungsdatei ausgeschaltet."
 
 msgid "System"
 msgstr "System"
@@ -2733,8 +2733,8 @@ msgstr "Im Spiel auf den Spielbildschirm tippen oder Zurück oder L3 drücken: S
 msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr "Im Spiel auf den Spielbildschirm tippen oder Home oder L3 drücken: Spielstände speichern und laden (mit Rückgängig), Einstellungen für dieses oder jedes Spiel, Cheats, Screenshots und Clips."
 
-msgid "In retrods.cfg"
-msgstr "In retrods.cfg"
+msgid "In settings file"
+msgstr "In der Datei"
 
 msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
 msgstr "In der Rasteransicht ist die Kachel jedes Spiels sein Bild, mit dem Logo dort, wo Position des Spiellogos es hinsetzt."
@@ -3012,8 +3012,8 @@ msgstr "Select oder Start allein angetippt erreichen weiter das Spiel. L3 öffne
 msgid "Set"
 msgstr "Gesetzt"
 
-msgid "Set by steamgriddb_key in retrods.cfg."
-msgstr "Gesetzt durch steamgriddb_key in retrods.cfg."
+msgid "Set in the settings file."
+msgstr "In der Einstellungsdatei gesetzt."
 
 msgid "Set to max"
 msgstr "Auf Maximum setzen"
@@ -3296,8 +3296,8 @@ msgstr "SteamGridDB-Bilder sind aus: schalte sie unter Einstellungen > Integrati
 msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
 msgstr "SteamGridDB hat den API-Schlüssel nicht angenommen: prüfe ihn unter Einstellungen > Integrationen."
 
-msgid "Switched off in retrods.cfg"
-msgstr "In retrods.cfg ausgeschaltet"
+msgid "Switched off"
+msgstr "Ausgeschaltet"
 
 msgid "Theme, menus, art, animation"
 msgstr "Design, Menüs, Bilder, Animation"
