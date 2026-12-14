@@ -1,4 +1,41 @@
 [
- {"tag_name": "dev-7", "draft": false, "prerelease": true, "assets": [{"name": "retrodx-dev-7.apk", "size": 7400000, "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000", "browser_download_url": "https://example.invalid/retrodx-dev-7.apk"}]},
- {"tag_name": "dev-6", "draft": false, "prerelease": true, "assets": [{"name": "retrodx-dev-6.apk", "size": 7361164, "digest": "sha256:d167275ef6d34e1e1cd1a61d98764dbfdc42de0068a2bd4e37842c36d7f8686c", "browser_download_url": "https://github.com/iosue-iulianus/hakux-ds/releases/download/dev-6/retrodx-dev-6.apk"}]}
+ {
+  "tag_name": "dev-8",
+  "draft": false,
+  "prerelease": true,
+  "assets": [
+   {
+    "name": "retrodx-dev-8.apk",
+    "size": 7500000,
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "browser_download_url": "https://example.invalid/retrodx-dev-8.apk"
+   }
+  ]
+ },
+ {
+  "tag_name": "dev-7",
+  "draft": false,
+  "prerelease": true,
+  "assets": [
+   {
+    "name": "retrodx-dev-7.apk",
+    "size": 7400000,
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "browser_download_url": "https://example.invalid/retrodx-dev-7.apk"
+   }
+  ]
+ },
+ {
+  "tag_name": "dev-6",
+  "draft": false,
+  "prerelease": true,
+  "assets": [
+   {
+    "name": "retrodx-dev-6.apk",
+    "size": 7361164,
+    "digest": "sha256:d167275ef6d34e1e1cd1a61d98764dbfdc42de0068a2bd4e37842c36d7f8686c",
+    "browser_download_url": "https://github.com/iosue-iulianus/hakux-ds/releases/download/dev-6/retrodx-dev-6.apk"
+   }
+  ]
+ }
 ]

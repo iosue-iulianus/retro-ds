@@ -310,10 +310,11 @@ bool retrodx_xbox_style(void) {
 /* The releases: RetroDX's own (iosue-iulianus/hakux-ds), the list with the
  * pre-releases (GitHub's "latest" leaves them out) */
 #define RDX_RELEASES_URL "https://api.github.com/repos/iosue-iulianus/hakux-ds/releases?per_page=30"
-/* The RetroDX this RetroDS was tested with (the issue: at least that one): dev-7, the first with the
- * SETTINGS action (HO-11, hakux-ds #88) and its Settings in RetroDS's look (hakux-ds #89); dev-6 was
- * the first with render_scale (#84) */
-#define RDX_MIN_TAG "dev-7"
+/* The RetroDX this RetroDS was tested with (the issue: at least that one): dev-8 (the owner, Dec 14,
+ * 2026), the first with its version code from its release (hakux-ds #94), the first start past what
+ * RetroDS's setup did (#80) and the game in RetroDS's task without a slide (#87); dev-7 brought the
+ * SETTINGS action (#88) and its Settings in RetroDS's look (#89), dev-6 render_scale (#84) */
+#define RDX_MIN_TAG "dev-8"
 
 /* the one-time setup's pages, in order (those that apply) */
 enum { PG_INSTALL, PG_DRIVER, PG_SCALE, PG_STYLE, PG_FOLDER, PG_WORK, PG_COUNT };
