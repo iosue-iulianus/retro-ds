@@ -3541,3 +3541,327 @@ msgstr "觸覺回饋"
 
 msgid "A light tick as you move through the menus."
 msgstr "在選單中移動時輕微震動。"
+
+msgid ".sav"
+msgstr ".sav"
+
+msgid ".srm (RetroArch's)"
+msgstr ".srm（RetroArch 的）"
+
+msgid "0.5 s"
+msgstr "0.5 秒"
+
+msgid "1 s"
+msgstr "1 秒"
+
+msgid "1.5 s"
+msgstr "1.5 秒"
+
+msgid "A scph5501.bin is there, but not the dump RetroDS is tested with: games may not start."
+msgstr "有一個 scph5501.bin，但不是 RetroDS 測試用的傾印：遊戲可能無法啟動。"
+
+msgid "All set"
+msgstr "全部就緒"
+
+msgid "Allow"
+msgstr "允許"
+
+msgid "Allow opens Android's page for it: switch it on for RetroDS, then come back."
+msgstr "「允許」會開啟 Android 的設定頁面：為 RetroDS 開啟它，然後返回。"
+
+msgid "Always for all games."
+msgstr "一律套用到所有遊戲。"
+
+msgid "Another dump"
+msgstr "其他傾印"
+
+msgid "Back to saves next to the games."
+msgstr "改回把存檔放在遊戲旁邊。"
+
+msgid "Battery saves are kept in %s."
+msgstr "電池存檔儲存在 %s。"
+
+msgid "Battery saves are kept next to the games, as a cartridge's would be on a flash cart."
+msgstr "電池存檔放在遊戲旁邊，就像燒錄卡上卡帶的存檔一樣。"
+
+msgid "Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen."
+msgstr "在副屏上畫出遊戲中的戰鬥：隊伍狀態、指令和每個清單，點一下即可戰鬥。戰鬥之外，遊戲自己的選單會移到副屏。"
+
+msgid "Beside the Super Nintendo's"
+msgstr "在超級任天堂資料夾旁邊"
+
+msgid "Beta"
+msgstr "測試版"
+
+msgid "Can't be changed here"
+msgstr "這裡無法變更"
+
+msgid "Changes here are saved for all games"
+msgstr "這裡的變更會儲存給所有遊戲"
+
+msgid "Changes here are saved for this game only"
+msgstr "這裡的變更只儲存給這個遊戲"
+
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgstr "選擇你的遊戲所在的資料夾。超級任天堂遊戲：.sfc 或 .smc。PlayStation 遊戲：.cue 和 .bin、.chd 或 .pbp。Xbox 遊戲：.xiso 或 .iso。"
+
+msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
+msgstr "無法開啟 Android 設定：請在那裡允許 RetroDS 存取所有檔案。"
+
+msgid "Couldn't open the browser: steamgriddb.com, your profile > Preferences > API."
+msgstr "無法開啟瀏覽器：steamgriddb.com，你的個人資料 > Preferences > API。"
+
+msgid "Dark or light, and the color for what's selected. The rest of the setup is in your look."
+msgstr "淺色或深色，以及選取項目的顏色。設定的其餘部分會以你的樣式顯示。"
+
+msgid "Found"
+msgstr "已找到"
+
+msgid "Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "發現問題？提交錯誤回報（設定 > 系統，或遊戲的選單）會儲存一份用於傳送：github.com/iosue-iulianus/retro-ds/issues"
+
+msgid "Game art"
+msgstr "遊戲圖片"
+
+msgid "Game start animation"
+msgstr "遊戲啟動動畫"
+
+msgid "Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."
+msgstr "在遊戲清單按 SELECT 開啟說明：RetroDS 的用法和支援的遊戲。按 START 開啟設定。"
+
+msgid "Here, on this screen"
+msgstr "這裡，就在這個螢幕上"
+
+msgid "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."
+msgstr "遊戲中，點一下遊戲螢幕，或按返回或 L3：儲存和讀取即時存檔、單一或所有遊戲的設定、金手指、截圖和片段。"
+
+msgid "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."
+msgstr "遊戲中，點一下遊戲螢幕，或按 Home 或 L3：儲存和讀取即時存檔、單一或所有遊戲的設定、金手指和截圖。"
+
+msgid "Later: Settings > Integrations > RetroAchievements."
+msgstr "之後：設定 > 整合 > RetroAchievements。"
+
+msgid "Later: Settings > Integrations > SteamGridDB."
+msgstr "之後：設定 > 整合 > SteamGridDB。"
+
+msgid "Later: Settings > Look and Feel > Menus."
+msgstr "之後：設定 > 外觀與手感 > 選單。"
+
+msgid "Later: Settings > Look and Feel > Theme."
+msgstr "之後：設定 > 外觀與手感 > 主題。"
+
+msgid "Later: Settings > Speed and Sound."
+msgstr "之後：設定 > 速度和聲音。"
+
+msgid "Later: Settings > System > Folders."
+msgstr "之後：設定 > 系統 > 資料夾。"
+
+msgid "Looked again."
+msgstr "已重新查看。"
+
+msgid "Maps, items and menus here"
+msgstr "地圖、物品和選單在這裡"
+
+msgid "Never uninstall RetroDS to fix something: Android deletes the states kept in the app's own folder with it."
+msgstr "不要為了修復問題而解除安裝 RetroDS：Android 會連同應用程式自己資料夾裡的即時存檔一起刪除。"
+
+msgid "Next"
+msgstr "下一步"
+
+msgid "Next to the games"
+msgstr "在遊戲旁邊"
+
+msgid "No report was made."
+msgstr "沒有產生回報。"
+
+msgid "Not chosen"
+msgstr "未選擇"
+
+msgid "Not found"
+msgstr "找不到"
+
+msgid "Not now"
+msgstr "暫不"
+
+msgid "Note"
+msgstr "備註"
+
+msgid "Off: the game's own battle windows stay on the game screen."
+msgstr "關：遊戲自己的戰鬥視窗留在遊戲螢幕上。"
+
+msgid "One game on the other screen: its pause menu, Screens. Later: Settings > Dual Screens."
+msgstr "讓某個遊戲用另一個螢幕：它的暫停選單，螢幕。之後：設定 > 雙螢幕。"
+
+msgid "Open steamgriddb.com"
+msgstr "開啟 steamgriddb.com"
+
+msgid "Opened in the browser: sign in, then copy your key."
+msgstr "已在瀏覽器中開啟：登入後複製你的金鑰。"
+
+msgid "Paced to loading"
+msgstr "依載入節奏"
+
+msgid "Party list on the game screen"
+msgstr "隊伍清單放在遊戲螢幕"
+
+msgid "Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
+msgstr "在 RetroDX 中遊玩，來自你的 Xbox 遊戲資料夾：遊戲在上屏，可點選的戰術選擇頁在下屏。"
+
+msgid "PlayStation BIOS"
+msgstr "PlayStation BIOS"
+
+msgid "PlayStation BIOS found: scph5501.bin, the right one."
+msgstr "已找到 PlayStation BIOS：scph5501.bin，正確的那一個。"
+
+msgid "PlayStation games"
+msgstr "PlayStation 遊戲"
+
+msgid "PlayStation games are read from %s (subfolders too)."
+msgstr "PlayStation 遊戲從 %s 讀取（包括子資料夾）。"
+
+msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
+msgstr "PlayStation 遊戲從超級任天堂資料夾旁邊的 psx 資料夾讀取。"
+
+msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
+msgstr "PlayStation 遊戲需要 BIOS：把 scph5501.bin 放進 RetroDS/bios。"
+
+msgid "RetroDS can keep the last moments of play, both screens and the sound. In a game, the pause menu's Save clip saves them to Pictures/RetroDS."
+msgstr "RetroDS 可以保留遊戲的最後片刻，包括兩個螢幕和聲音。遊戲中，暫停選單的「儲存片段」會把它們儲存到 Pictures/RetroDS。"
+
+msgid "RetroDS folder"
+msgstr "RetroDS 資料夾"
+
+msgid "RetroDS looks for a new version when the game list opens, and installs it from Settings > System > Updates. Your saves and states stay through an update."
+msgstr "RetroDS 會在開啟遊戲清單時檢查新版本，並在 設定 > 系統 > 更新 中安裝。存檔和即時存檔在更新後都會保留。"
+
+msgid "RetroDS picked the bottom screen for the game: its picture is biggest there. The second screen goes on the other one."
+msgstr "RetroDS 為遊戲選擇了下屏：遊戲畫面在那裡最大。副屏顯示在另一個螢幕上。"
+
+msgid "RetroDS picked the top screen for the game: its picture is biggest there. The second screen goes on the other one."
+msgstr "RetroDS 為遊戲選擇了上屏：遊戲畫面在那裡最大。副屏顯示在另一個螢幕上。"
+
+msgid "RetroDS reads your games from your ROM folders and keeps its save states, BIOS, cheats and game logos in a RetroDS folder on your storage (screenshots and clips go in Pictures/RetroDS). Android calls this All files access."
+msgstr "RetroDS 從你的 ROM 資料夾讀取遊戲，並把即時存檔、BIOS、金手指和遊戲標誌儲存在儲存空間的 RetroDS 資料夾中（截圖和片段儲存在 Pictures/RetroDS）。Android 稱之為「所有檔案存取權」。"
+
+msgid "RetroDS's own logo at the top left, over the art."
+msgstr "RetroDS 自己的標誌放在左上角，圖片之上。"
+
+msgid "Run it again any time: Settings > System > Setup."
+msgstr "隨時可以再來：設定 > 系統 > 設定精靈。"
+
+msgid "Run the setup again any time: Settings > System > Setup."
+msgstr "隨時可以重新執行設定精靈：設定 > 系統 > 設定精靈。"
+
+msgid "Save files"
+msgstr "存檔檔案"
+
+msgid "Saves"
+msgstr "存檔"
+
+msgid "Setup"
+msgstr "設定精靈"
+
+msgid "Sign in to RetroAchievements to earn achievements as you play. RetroDS plays in casual mode: save states and rewind still work."
+msgstr "登入 RetroAchievements，邊玩邊獲得成就。RetroDS 使用休閒模式：即時存檔和倒轉照常可用。"
+
+msgid "Skip setup"
+msgstr "跳過設定精靈"
+
+msgid "SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API."
+msgstr "SteamGridDB 為每個遊戲提供圖片、標誌和遊戲清單的圖片。需要你自己的免費金鑰：在 steamgriddb.com 登入，然後 你的個人資料 > Preferences > API。"
+
+msgid "Step %d of %d"
+msgstr "第 %d 步，共 %d 步"
+
+msgid "Still not found."
+msgstr "仍然找不到。"
+
+msgid "Super Nintendo games"
+msgstr "超級任天堂遊戲"
+
+msgid "Super Nintendo games are read from %s (subfolders too)."
+msgstr "超級任天堂遊戲從 %s 讀取（包括子資料夾）。"
+
+msgid "Supported games have a second screen drawn from the games own art, there to touch. The list is in Help -> Supported games."
+msgstr "支援的遊戲有用遊戲本身圖片畫出的副屏，可以觸控。清單在 說明 > 支援的遊戲。"
+
+msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
+msgstr "你的 Xbox 遊戲（.xiso 或 .iso）所在的資料夾。RetroDS 把它交給 RetroDX，由 RetroDX 設定並啟動 NFL 2K5。"
+
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgstr "你的遊戲所在的資料夾。超級任天堂遊戲：.sfc 或 .smc。PlayStation 遊戲：.cue 和 .bin、.chd 或 .pbp。Xbox 遊戲：.xiso 或 .iso。"
+
+msgid "The game"
+msgstr "遊戲"
+
+msgid "The game's screen"
+msgstr "遊戲的螢幕"
+
+msgid "The last 10 seconds of play, your settings and the log, with a note from you. Saved in bug-reports."
+msgstr "最後 10 秒的遊戲過程、你的設定和日誌，附上你的備註。儲存在 bug-reports。"
+
+msgid "The log, your settings and a picture of these screens, with a note from you, saved in bug-reports. A problem in a game is best reported from that game's menu (System)."
+msgstr "日誌、你的設定和這兩個螢幕的圖片，附上你的備註，儲存在 bug-reports。遊戲中的問題最好從該遊戲的選單（系統）回報。"
+
+msgid "The pause menu"
+msgstr "暫停選單"
+
+msgid "The slanted band that wipes from the game list to a game and back, in your Color. Paced to loading: as long as the game takes to load."
+msgstr "從遊戲清單劃到遊戲再劃回來的斜帶，用你的顏色。依載入節奏：遊戲載入要多久，它就多久。"
+
+msgid "The steps from RetroDS's first start again: your games, the screens, art, achievements and updates."
+msgstr "再走一遍 RetroDS 首次啟動的步驟：你的遊戲、螢幕、圖片、成就和更新。"
+
+msgid "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates."
+msgstr "再走一遍 RetroDS 首次啟動的步驟：你的遊戲、螢幕、圖片、成就、片段和更新。"
+
+msgid "Type what went wrong, then Enter (Esc: no report):"
+msgstr "輸入出了什麼問題，然後按 Enter（Esc：不回報）："
+
+msgid "Updates come with RetroDS's releases"
+msgstr "更新隨 RetroDS 的版本發布"
+
+msgid "We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
+msgstr "我們熱愛這些遊戲，並用遊戲本身打造它們的副屏。幾個步驟為你設定好 RetroDS：每一步都可以跳過，整個設定精靈也可以。"
+
+msgid "Welcome to RetroDS"
+msgstr "歡迎使用 RetroDS"
+
+msgid "What went wrong? A few words help; you can leave it empty."
+msgstr "出了什麼問題？幾句話就有幫助；也可以留白。"
+
+msgid "Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."
+msgstr "RetroDS 從哪裡讀取你的遊戲，以及把存檔和自己的檔案放在哪裡。選擇一行會開啟 Android 的資料夾選擇器。"
+
+msgid "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."
+msgstr "沒有它，RetroDS 會把這些放在自己的資料夾裡，解除安裝 RetroDS 時 Android 會刪除這個資料夾，包括即時存檔。"
+
+msgid "X"
+msgstr "X"
+
+msgid "Xbox games"
+msgstr "Xbox 遊戲"
+
+msgid "Xbox games: RetroDS keeps that folder."
+msgstr "Xbox 遊戲：RetroDS 記住了這個資料夾。"
+
+msgid "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5."
+msgstr "Xbox：RetroDS 把資料夾交給 RetroDX，由 RetroDX 設定並啟動 NFL 2K5。"
+
+msgid "You chose the bottom screen for the game. The second screen goes on the other one."
+msgstr "你為遊戲選擇了下屏。副屏顯示在另一個螢幕上。"
+
+msgid "You chose the top screen for the game. The second screen goes on the other one."
+msgstr "你為遊戲選擇了上屏。副屏顯示在另一個螢幕上。"
+
+msgid "Your files"
+msgstr "你的檔案"
+
+msgid "Your games"
+msgstr "你的遊戲"
+
+msgid "Your look"
+msgstr "你的樣式"
+
+msgid "Your saves and states are kept in RetroDS's folders, which an update doesn't touch."
+msgstr "存檔和即時存檔放在 RetroDS 的資料夾裡，更新不會動它們。"

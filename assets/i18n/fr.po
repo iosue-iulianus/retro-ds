@@ -3545,3 +3545,327 @@ msgstr "Retour haptique"
 
 msgid "A light tick as you move through the menus."
 msgstr "Une légère vibration quand vous parcourez les menus."
+
+msgid ".sav"
+msgstr ".sav"
+
+msgid ".srm (RetroArch's)"
+msgstr ".srm (celui de RetroArch)"
+
+msgid "0.5 s"
+msgstr "0,5 s"
+
+msgid "1 s"
+msgstr "1 s"
+
+msgid "1.5 s"
+msgstr "1,5 s"
+
+msgid "A scph5501.bin is there, but not the dump RetroDS is tested with: games may not start."
+msgstr "Un scph5501.bin est là, mais ce n'est pas le dump avec lequel RetroDS est testé : les jeux risquent de ne pas démarrer."
+
+msgid "All set"
+msgstr "Tout est prêt"
+
+msgid "Allow"
+msgstr "Autoriser"
+
+msgid "Allow opens Android's page for it: switch it on for RetroDS, then come back."
+msgstr "Autoriser ouvre la page d'Android pour cela : activez-le pour RetroDS, puis revenez."
+
+msgid "Always for all games."
+msgstr "Toujours pour tous les jeux."
+
+msgid "Another dump"
+msgstr "Autre dump"
+
+msgid "Back to saves next to the games."
+msgstr "Revenir aux sauvegardes à côté des jeux."
+
+msgid "Battery saves are kept in %s."
+msgstr "Les sauvegardes sont conservées dans %s."
+
+msgid "Battery saves are kept next to the games, as a cartridge's would be on a flash cart."
+msgstr "Les sauvegardes sont conservées à côté des jeux, comme celles d'une cartouche sur une flash cart."
+
+msgid "Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen."
+msgstr "Les combats dessinés à partir du jeu sur le deuxième écran : l'état de l'équipe, les commandes et chaque liste, touchez pour combattre. Hors combat, les menus du jeu passent sur le deuxième écran."
+
+msgid "Beside the Super Nintendo's"
+msgstr "À côté de celui de la Super Nintendo"
+
+msgid "Beta"
+msgstr "Bêta"
+
+msgid "Can't be changed here"
+msgstr "Ne peut pas être changé ici"
+
+msgid "Changes here are saved for all games"
+msgstr "Les changements ici valent pour tous les jeux"
+
+msgid "Changes here are saved for this game only"
+msgstr "Les changements ici valent seulement pour ce jeu"
+
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgstr "Choisissez les dossiers où se trouvent vos jeux. Jeux Super Nintendo : .sfc ou .smc. Jeux PlayStation : .cue et .bin, .chd ou .pbp. Jeux Xbox : .xiso ou .iso."
+
+msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
+msgstr "Impossible d'ouvrir les réglages d'Android : autorisez-y l'accès à tous les fichiers pour RetroDS."
+
+msgid "Couldn't open the browser: steamgriddb.com, your profile > Preferences > API."
+msgstr "Impossible d'ouvrir le navigateur : steamgriddb.com, votre profil > Preferences > API."
+
+msgid "Dark or light, and the color for what's selected. The rest of the setup is in your look."
+msgstr "Clair ou sombre, et la couleur de ce qui est sélectionné. La suite de la configuration s'affiche dans votre style."
+
+msgid "Found"
+msgstr "Trouvé"
+
+msgid "Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "Un problème ? Envoyer un rapport de bug (Réglages > Système, ou le menu d'un jeu) en enregistre un à envoyer : github.com/iosue-iulianus/retro-ds/issues"
+
+msgid "Game art"
+msgstr "Visuels des jeux"
+
+msgid "Game start animation"
+msgstr "Animation au lancement d'un jeu"
+
+msgid "Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."
+msgstr "L'aide est SELECT dans la liste des jeux : comment RetroDS fonctionne, et les jeux pris en charge. Les réglages sont START."
+
+msgid "Here, on this screen"
+msgstr "Ici, sur cet écran"
+
+msgid "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."
+msgstr "En jeu, touchez l'écran du jeu ou appuyez sur Retour ou L3 : sauvegarder et charger des états, réglages pour un jeu ou tous, codes de triche, captures et clips."
+
+msgid "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."
+msgstr "En jeu, touchez l'écran du jeu ou appuyez sur Home ou L3 : sauvegarder et charger des états, réglages pour un jeu ou tous, codes de triche et captures."
+
+msgid "Later: Settings > Integrations > RetroAchievements."
+msgstr "Plus tard : Réglages > Intégrations > RetroAchievements."
+
+msgid "Later: Settings > Integrations > SteamGridDB."
+msgstr "Plus tard : Réglages > Intégrations > SteamGridDB."
+
+msgid "Later: Settings > Look and Feel > Menus."
+msgstr "Plus tard : Réglages > Apparence et ressenti > Menus."
+
+msgid "Later: Settings > Look and Feel > Theme."
+msgstr "Plus tard : Réglages > Apparence et ressenti > Thème."
+
+msgid "Later: Settings > Speed and Sound."
+msgstr "Plus tard : Réglages > Vitesse et son."
+
+msgid "Later: Settings > System > Folders."
+msgstr "Plus tard : Réglages > Système > Dossiers."
+
+msgid "Looked again."
+msgstr "Vérifié à nouveau."
+
+msgid "Maps, items and menus here"
+msgstr "Cartes, objets et menus ici"
+
+msgid "Never uninstall RetroDS to fix something: Android deletes the states kept in the app's own folder with it."
+msgstr "Ne désinstallez jamais RetroDS pour réparer quelque chose : Android supprime avec lui les états gardés dans le dossier propre à l'application."
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Next to the games"
+msgstr "À côté des jeux"
+
+msgid "No report was made."
+msgstr "Aucun rapport n'a été créé."
+
+msgid "Not chosen"
+msgstr "Non choisi"
+
+msgid "Not found"
+msgstr "Introuvable"
+
+msgid "Not now"
+msgstr "Pas maintenant"
+
+msgid "Note"
+msgstr "Note"
+
+msgid "Off: the game's own battle windows stay on the game screen."
+msgstr "Non : les fenêtres de combat du jeu restent sur l'écran du jeu."
+
+msgid "One game on the other screen: its pause menu, Screens. Later: Settings > Dual Screens."
+msgstr "Un jeu sur l'autre écran : son menu pause, Écrans. Plus tard : Réglages > Deux écrans."
+
+msgid "Open steamgriddb.com"
+msgstr "Ouvrir steamgriddb.com"
+
+msgid "Opened in the browser: sign in, then copy your key."
+msgstr "Ouvert dans le navigateur : connectez-vous, puis copiez votre clé."
+
+msgid "Paced to loading"
+msgstr "Au rythme du chargement"
+
+msgid "Party list on the game screen"
+msgstr "Liste de l'équipe sur l'écran du jeu"
+
+msgid "Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
+msgstr "Joué dans RetroDX, depuis votre dossier de jeux Xbox : le jeu sur l'écran du haut, sa page de choix des actions à toucher sur celui du bas."
+
+msgid "PlayStation BIOS"
+msgstr "BIOS PlayStation"
+
+msgid "PlayStation BIOS found: scph5501.bin, the right one."
+msgstr "BIOS PlayStation trouvé : scph5501.bin, le bon."
+
+msgid "PlayStation games"
+msgstr "Jeux PlayStation"
+
+msgid "PlayStation games are read from %s (subfolders too)."
+msgstr "Les jeux PlayStation sont lus depuis %s (sous-dossiers compris)."
+
+msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
+msgstr "Les jeux PlayStation sont lus depuis un dossier psx à côté de celui de la Super Nintendo."
+
+msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
+msgstr "Les jeux PlayStation ont besoin de leur BIOS : mettez scph5501.bin dans RetroDS/bios."
+
+msgid "RetroDS can keep the last moments of play, both screens and the sound. In a game, the pause menu's Save clip saves them to Pictures/RetroDS."
+msgstr "RetroDS peut garder les derniers instants de jeu, les deux écrans et le son. En jeu, Enregistrer un clip dans le menu pause les enregistre dans Pictures/RetroDS."
+
+msgid "RetroDS folder"
+msgstr "Dossier de RetroDS"
+
+msgid "RetroDS looks for a new version when the game list opens, and installs it from Settings > System > Updates. Your saves and states stay through an update."
+msgstr "RetroDS cherche une nouvelle version à l'ouverture de la liste des jeux et l'installe depuis Réglages > Système > Mises à jour. Vos sauvegardes et états restent après une mise à jour."
+
+msgid "RetroDS picked the bottom screen for the game: its picture is biggest there. The second screen goes on the other one."
+msgstr "RetroDS a choisi l'écran du bas pour le jeu : son image y est la plus grande. Le deuxième écran va sur l'autre."
+
+msgid "RetroDS picked the top screen for the game: its picture is biggest there. The second screen goes on the other one."
+msgstr "RetroDS a choisi l'écran du haut pour le jeu : son image y est la plus grande. Le deuxième écran va sur l'autre."
+
+msgid "RetroDS reads your games from your ROM folders and keeps its save states, BIOS, cheats and game logos in a RetroDS folder on your storage (screenshots and clips go in Pictures/RetroDS). Android calls this All files access."
+msgstr "RetroDS lit vos jeux dans vos dossiers de ROM et garde ses états, BIOS, codes de triche et logos de jeux dans un dossier RetroDS de votre stockage (captures et clips dans Pictures/RetroDS). Android appelle cela l'accès à tous les fichiers."
+
+msgid "RetroDS's own logo at the top left, over the art."
+msgstr "Le logo de RetroDS en haut à gauche, sur les visuels."
+
+msgid "Run it again any time: Settings > System > Setup."
+msgstr "À relancer quand vous voulez : Réglages > Système > Configuration."
+
+msgid "Run the setup again any time: Settings > System > Setup."
+msgstr "Relancez la configuration quand vous voulez : Réglages > Système > Configuration."
+
+msgid "Save files"
+msgstr "Fichiers de sauvegarde"
+
+msgid "Saves"
+msgstr "Sauvegardes"
+
+msgid "Setup"
+msgstr "Configuration"
+
+msgid "Sign in to RetroAchievements to earn achievements as you play. RetroDS plays in casual mode: save states and rewind still work."
+msgstr "Connectez-vous à RetroAchievements pour gagner des succès en jouant. RetroDS joue en mode casual : les états et le retour en arrière fonctionnent toujours."
+
+msgid "Skip setup"
+msgstr "Passer la configuration"
+
+msgid "SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API."
+msgstr "SteamGridDB donne à chaque jeu une image, un logo et des visuels pour la liste des jeux. Il faut votre propre clé, gratuite : connectez-vous sur steamgriddb.com, puis votre profil > Preferences > API."
+
+msgid "Step %d of %d"
+msgstr "Étape %d sur %d"
+
+msgid "Still not found."
+msgstr "Toujours introuvable."
+
+msgid "Super Nintendo games"
+msgstr "Jeux Super Nintendo"
+
+msgid "Super Nintendo games are read from %s (subfolders too)."
+msgstr "Les jeux Super Nintendo sont lus depuis %s (sous-dossiers compris)."
+
+msgid "Supported games have a second screen drawn from the games own art, there to touch. The list is in Help -> Supported games."
+msgstr "Les jeux pris en charge ont un deuxième écran dessiné avec les propres visuels du jeu, à toucher. La liste est dans Aide > Jeux pris en charge."
+
+msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
+msgstr "Le dossier de vos jeux Xbox (.xiso ou .iso). RetroDS le passe à RetroDX, qui prépare et lance NFL 2K5."
+
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgstr "Les dossiers de vos jeux. Jeux Super Nintendo : .sfc ou .smc. Jeux PlayStation : .cue et .bin, .chd ou .pbp. Jeux Xbox : .xiso ou .iso."
+
+msgid "The game"
+msgstr "Le jeu"
+
+msgid "The game's screen"
+msgstr "L'écran du jeu"
+
+msgid "The last 10 seconds of play, your settings and the log, with a note from you. Saved in bug-reports."
+msgstr "Les 10 dernières secondes de jeu, vos réglages et le journal, avec une note de votre part. Enregistré dans bug-reports."
+
+msgid "The log, your settings and a picture of these screens, with a note from you, saved in bug-reports. A problem in a game is best reported from that game's menu (System)."
+msgstr "Le journal, vos réglages et une image de ces écrans, avec une note de votre part, enregistrés dans bug-reports. Un problème dans un jeu se signale mieux depuis le menu de ce jeu (Système)."
+
+msgid "The pause menu"
+msgstr "Le menu pause"
+
+msgid "The slanted band that wipes from the game list to a game and back, in your Color. Paced to loading: as long as the game takes to load."
+msgstr "La bande inclinée qui passe de la liste des jeux à un jeu et inversement, dans votre couleur. Au rythme du chargement : le temps que met le jeu à charger."
+
+msgid "The steps from RetroDS's first start again: your games, the screens, art, achievements and updates."
+msgstr "Les étapes du premier lancement de RetroDS à nouveau : vos jeux, les écrans, les visuels, les succès et les mises à jour."
+
+msgid "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates."
+msgstr "Les étapes du premier lancement de RetroDS à nouveau : vos jeux, les écrans, les visuels, les succès, les clips et les mises à jour."
+
+msgid "Type what went wrong, then Enter (Esc: no report):"
+msgstr "Écrivez ce qui n'allait pas, puis Entrée (Échap : pas de rapport) :"
+
+msgid "Updates come with RetroDS's releases"
+msgstr "Les mises à jour viennent avec les versions de RetroDS"
+
+msgid "We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
+msgstr "Nous aimons ces jeux, et nous construisons leurs deuxièmes écrans à partir des jeux eux-mêmes. Quelques étapes préparent RetroDS pour vous : chacune peut être passée, la configuration entière aussi."
+
+msgid "Welcome to RetroDS"
+msgstr "Bienvenue dans RetroDS"
+
+msgid "What went wrong? A few words help; you can leave it empty."
+msgstr "Qu'est-ce qui n'allait pas ? Quelques mots aident ; vous pouvez laisser vide."
+
+msgid "Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."
+msgstr "Où RetroDS lit vos jeux et garde leurs sauvegardes et ses propres fichiers. Une ligne ouvre le sélecteur de dossiers d'Android."
+
+msgid "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."
+msgstr "Sans lui, RetroDS les garde dans son propre dossier, et Android supprime ce dossier, états compris, quand RetroDS est désinstallé."
+
+msgid "X"
+msgstr "X"
+
+msgid "Xbox games"
+msgstr "Jeux Xbox"
+
+msgid "Xbox games: RetroDS keeps that folder."
+msgstr "Jeux Xbox : RetroDS garde ce dossier."
+
+msgid "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5."
+msgstr "Xbox : RetroDS passe le dossier à RetroDX, qui prépare et lance NFL 2K5."
+
+msgid "You chose the bottom screen for the game. The second screen goes on the other one."
+msgstr "Vous avez choisi l'écran du bas pour le jeu. Le deuxième écran va sur l'autre."
+
+msgid "You chose the top screen for the game. The second screen goes on the other one."
+msgstr "Vous avez choisi l'écran du haut pour le jeu. Le deuxième écran va sur l'autre."
+
+msgid "Your files"
+msgstr "Vos fichiers"
+
+msgid "Your games"
+msgstr "Vos jeux"
+
+msgid "Your look"
+msgstr "Votre style"
+
+msgid "Your saves and states are kept in RetroDS's folders, which an update doesn't touch."
+msgstr "Vos sauvegardes et états sont gardés dans les dossiers de RetroDS, qu'une mise à jour ne touche pas."

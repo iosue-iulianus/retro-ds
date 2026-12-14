@@ -3541,3 +3541,327 @@ msgstr "触覚フィードバック"
 
 msgid "A light tick as you move through the menus."
 msgstr "メニューを移動するたびに軽く振動します。"
+
+msgid ".sav"
+msgstr ".sav"
+
+msgid ".srm (RetroArch's)"
+msgstr ".srm（RetroArch 形式）"
+
+msgid "0.5 s"
+msgstr "0.5 秒"
+
+msgid "1 s"
+msgstr "1 秒"
+
+msgid "1.5 s"
+msgstr "1.5 秒"
+
+msgid "A scph5501.bin is there, but not the dump RetroDS is tested with: games may not start."
+msgstr "scph5501.bin はありますが、RetroDS がテストしているダンプではありません。ゲームが起動しないことがあります。"
+
+msgid "All set"
+msgstr "準備完了"
+
+msgid "Allow"
+msgstr "許可"
+
+msgid "Allow opens Android's page for it: switch it on for RetroDS, then come back."
+msgstr "「許可」で Android の設定ページが開きます。RetroDS をオンにしてから戻ってください。"
+
+msgid "Always for all games."
+msgstr "常にすべてのゲームに適用。"
+
+msgid "Another dump"
+msgstr "別のダンプ"
+
+msgid "Back to saves next to the games."
+msgstr "セーブをゲームの隣に戻します。"
+
+msgid "Battery saves are kept in %s."
+msgstr "バッテリーセーブは %s に保存されます。"
+
+msgid "Battery saves are kept next to the games, as a cartridge's would be on a flash cart."
+msgstr "バッテリーセーブはゲームの隣に保存されます。フラッシュカートのカートリッジと同じです。"
+
+msgid "Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen."
+msgstr "ゲームから描いたバトルを 2 画面目に：パーティーの状態、コマンド、すべてのリスト。タップで戦えます。バトル以外では、ゲームのメニューが 2 画面目に移ります。"
+
+msgid "Beside the Super Nintendo's"
+msgstr "スーパーファミコンの隣"
+
+msgid "Beta"
+msgstr "ベータ"
+
+msgid "Can't be changed here"
+msgstr "ここでは変更できません"
+
+msgid "Changes here are saved for all games"
+msgstr "ここでの変更はすべてのゲームに保存されます"
+
+msgid "Changes here are saved for this game only"
+msgstr "ここでの変更はこのゲームだけに保存されます"
+
+msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgstr "ゲームのあるフォルダを選んでください。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Xbox：.xiso か .iso。"
+
+msgid "Couldn't open Android's settings: allow All files access for RetroDS there."
+msgstr "Android の設定を開けませんでした。そこで RetroDS にすべてのファイルへのアクセスを許可してください。"
+
+msgid "Couldn't open the browser: steamgriddb.com, your profile > Preferences > API."
+msgstr "ブラウザを開けませんでした：steamgriddb.com、プロフィール > Preferences > API。"
+
+msgid "Dark or light, and the color for what's selected. The rest of the setup is in your look."
+msgstr "ライトかダークか、選択中の項目の色。この後の設定はあなたの見た目で表示されます。"
+
+msgid "Found"
+msgstr "見つかりました"
+
+msgid "Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues"
+msgstr "問題がありましたか？ バグを報告（設定 > システム、またはゲームのメニュー）で送るための報告を保存できます：github.com/iosue-iulianus/retro-ds/issues"
+
+msgid "Game art"
+msgstr "ゲームのアート"
+
+msgid "Game start animation"
+msgstr "ゲーム開始のアニメーション"
+
+msgid "Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."
+msgstr "ヘルプはゲーム一覧で SELECT：RetroDS の使い方と対応ゲーム。設定は START です。"
+
+msgid "Here, on this screen"
+msgstr "ここ、この画面です"
+
+msgid "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."
+msgstr "ゲーム中にゲーム画面をタップするか、戻るか L3 を押します：ステートのセーブとロード、1 本またはすべてのゲームの設定、チート、スクリーンショット、クリップ。"
+
+msgid "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."
+msgstr "ゲーム中にゲーム画面をタップするか、Home か L3 を押します：ステートのセーブとロード、1 本またはすべてのゲームの設定、チート、スクリーンショット。"
+
+msgid "Later: Settings > Integrations > RetroAchievements."
+msgstr "あとで：設定 > 連携 > RetroAchievements。"
+
+msgid "Later: Settings > Integrations > SteamGridDB."
+msgstr "あとで：設定 > 連携 > SteamGridDB。"
+
+msgid "Later: Settings > Look and Feel > Menus."
+msgstr "あとで：設定 > 見た目と操作感 > メニュー。"
+
+msgid "Later: Settings > Look and Feel > Theme."
+msgstr "あとで：設定 > 見た目と操作感 > テーマ。"
+
+msgid "Later: Settings > Speed and Sound."
+msgstr "あとで：設定 > 速度とサウンド。"
+
+msgid "Later: Settings > System > Folders."
+msgstr "あとで：設定 > システム > フォルダ。"
+
+msgid "Looked again."
+msgstr "もう一度確認しました。"
+
+msgid "Maps, items and menus here"
+msgstr "マップ、アイテム、メニューはここ"
+
+msgid "Never uninstall RetroDS to fix something: Android deletes the states kept in the app's own folder with it."
+msgstr "何かを直すために RetroDS をアンインストールしないでください。アプリ専用フォルダのステートも Android が一緒に削除します。"
+
+msgid "Next"
+msgstr "次へ"
+
+msgid "Next to the games"
+msgstr "ゲームの隣"
+
+msgid "No report was made."
+msgstr "報告は作成されませんでした。"
+
+msgid "Not chosen"
+msgstr "未選択"
+
+msgid "Not found"
+msgstr "見つかりません"
+
+msgid "Not now"
+msgstr "今はしない"
+
+msgid "Note"
+msgstr "メモ"
+
+msgid "Off: the game's own battle windows stay on the game screen."
+msgstr "オフ：ゲーム自身のバトルウィンドウはゲーム画面に残ります。"
+
+msgid "One game on the other screen: its pause menu, Screens. Later: Settings > Dual Screens."
+msgstr "1 本だけ別の画面にするには：そのゲームのポーズメニュー、画面。あとで：設定 > 2 画面。"
+
+msgid "Open steamgriddb.com"
+msgstr "steamgriddb.com を開く"
+
+msgid "Opened in the browser: sign in, then copy your key."
+msgstr "ブラウザで開きました。サインインしてからキーをコピーしてください。"
+
+msgid "Paced to loading"
+msgstr "ロードに合わせる"
+
+msgid "Party list on the game screen"
+msgstr "パーティー一覧をゲーム画面に"
+
+msgid "Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
+msgstr "RetroDX で遊びます。Xbox ゲームのフォルダから：ゲームは上画面、タップするプレイコールのページは下画面。"
+
+msgid "PlayStation BIOS"
+msgstr "PlayStation の BIOS"
+
+msgid "PlayStation BIOS found: scph5501.bin, the right one."
+msgstr "PlayStation の BIOS が見つかりました：scph5501.bin、正しいものです。"
+
+msgid "PlayStation games"
+msgstr "PlayStation のゲーム"
+
+msgid "PlayStation games are read from %s (subfolders too)."
+msgstr "PlayStation のゲームは %s から読み込みます（サブフォルダも）。"
+
+msgid "PlayStation games are read from a psx folder beside the Super Nintendo's."
+msgstr "PlayStation のゲームはスーパーファミコンの隣の psx フォルダから読み込みます。"
+
+msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
+msgstr "PlayStation のゲームには BIOS が必要です：scph5501.bin を RetroDS/bios に入れてください。"
+
+msgid "RetroDS can keep the last moments of play, both screens and the sound. In a game, the pause menu's Save clip saves them to Pictures/RetroDS."
+msgstr "RetroDS はプレイの直前の場面を、両画面と音ごと残せます。ゲーム中、ポーズメニューの「クリップを保存」で Pictures/RetroDS に保存されます。"
+
+msgid "RetroDS folder"
+msgstr "RetroDS フォルダ"
+
+msgid "RetroDS looks for a new version when the game list opens, and installs it from Settings > System > Updates. Your saves and states stay through an update."
+msgstr "RetroDS はゲーム一覧を開いたときに新しいバージョンを探し、設定 > システム > 更新 からインストールします。セーブとステートは更新後も残ります。"
+
+msgid "RetroDS picked the bottom screen for the game: its picture is biggest there. The second screen goes on the other one."
+msgstr "RetroDS はゲームに下画面を選びました：そこが一番大きく映ります。2 画面目はもう一方に表示されます。"
+
+msgid "RetroDS picked the top screen for the game: its picture is biggest there. The second screen goes on the other one."
+msgstr "RetroDS はゲームに上画面を選びました：そこが一番大きく映ります。2 画面目はもう一方に表示されます。"
+
+msgid "RetroDS reads your games from your ROM folders and keeps its save states, BIOS, cheats and game logos in a RetroDS folder on your storage (screenshots and clips go in Pictures/RetroDS). Android calls this All files access."
+msgstr "RetroDS は ROM フォルダからゲームを読み込み、ステート、BIOS、チート、ゲームロゴをストレージの RetroDS フォルダに保存します（スクリーンショットとクリップは Pictures/RetroDS）。Android ではこれを「すべてのファイルへのアクセス」と呼びます。"
+
+msgid "RetroDS's own logo at the top left, over the art."
+msgstr "RetroDS のロゴを左上、アートの上に。"
+
+msgid "Run it again any time: Settings > System > Setup."
+msgstr "いつでもやり直せます：設定 > システム > セットアップ。"
+
+msgid "Run the setup again any time: Settings > System > Setup."
+msgstr "セットアップはいつでもやり直せます：設定 > システム > セットアップ。"
+
+msgid "Save files"
+msgstr "セーブファイル"
+
+msgid "Saves"
+msgstr "セーブ"
+
+msgid "Setup"
+msgstr "セットアップ"
+
+msgid "Sign in to RetroAchievements to earn achievements as you play. RetroDS plays in casual mode: save states and rewind still work."
+msgstr "RetroAchievements にサインインすると、遊びながら実績を獲得できます。RetroDS はカジュアルモードです：ステートと巻き戻しはそのまま使えます。"
+
+msgid "Skip setup"
+msgstr "セットアップをスキップ"
+
+msgid "SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API."
+msgstr "SteamGridDB はゲームごとに画像、ロゴ、ゲーム一覧のアートを用意します。無料の自分のキーが必要です：steamgriddb.com にサインインして、プロフィール > Preferences > API。"
+
+msgid "Step %d of %d"
+msgstr "ステップ %d / %d"
+
+msgid "Still not found."
+msgstr "まだ見つかりません。"
+
+msgid "Super Nintendo games"
+msgstr "スーパーファミコンのゲーム"
+
+msgid "Super Nintendo games are read from %s (subfolders too)."
+msgstr "スーパーファミコンのゲームは %s から読み込みます（サブフォルダも）。"
+
+msgid "Supported games have a second screen drawn from the games own art, there to touch. The list is in Help -> Supported games."
+msgstr "対応ゲームには、そのゲーム自身のアートで描いた 2 画面目があり、タッチして使えます。一覧はヘルプ > 対応ゲーム にあります。"
+
+msgid "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5."
+msgstr "Xbox ゲーム（.xiso か .iso）のあるフォルダ。RetroDS はこれを RetroDX に渡し、RetroDX が NFL 2K5 を準備して起動します。"
+
+msgid "The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
+msgstr "ゲームのあるフォルダ。スーパーファミコン：.sfc か .smc。PlayStation：.cue と .bin、.chd、.pbp。Xbox：.xiso か .iso。"
+
+msgid "The game"
+msgstr "ゲーム"
+
+msgid "The game's screen"
+msgstr "ゲームの画面"
+
+msgid "The last 10 seconds of play, your settings and the log, with a note from you. Saved in bug-reports."
+msgstr "直前 10 秒のプレイ、設定、ログに、あなたのメモを添えて。bug-reports に保存されます。"
+
+msgid "The log, your settings and a picture of these screens, with a note from you, saved in bug-reports. A problem in a game is best reported from that game's menu (System)."
+msgstr "ログ、設定、この画面の画像に、あなたのメモを添えて bug-reports に保存します。ゲームの問題は、そのゲームのメニュー（システム）から報告するのが一番です。"
+
+msgid "The pause menu"
+msgstr "ポーズメニュー"
+
+msgid "The slanted band that wipes from the game list to a game and back, in your Color. Paced to loading: as long as the game takes to load."
+msgstr "ゲーム一覧からゲームへ、そして戻るときに走る斜めの帯。あなたの色で。ロードに合わせる：ゲームのロードにかかる時間だけ。"
+
+msgid "The steps from RetroDS's first start again: your games, the screens, art, achievements and updates."
+msgstr "RetroDS の初回起動の手順をもう一度：ゲーム、画面、アート、実績、更新。"
+
+msgid "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates."
+msgstr "RetroDS の初回起動の手順をもう一度：ゲーム、画面、アート、実績、クリップ、更新。"
+
+msgid "Type what went wrong, then Enter (Esc: no report):"
+msgstr "何が起きたか入力して Enter（Esc：報告しない）："
+
+msgid "Updates come with RetroDS's releases"
+msgstr "更新は RetroDS のリリースで届きます"
+
+msgid "We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
+msgstr "私たちはこれらのゲームが大好きで、2 画面目をゲームそのものから作っています。いくつかの手順で RetroDS を準備します。どの手順もスキップでき、セットアップ全体もスキップできます。"
+
+msgid "Welcome to RetroDS"
+msgstr "RetroDS へようこそ"
+
+msgid "What went wrong? A few words help; you can leave it empty."
+msgstr "何が起きましたか？ 少しでも書いてもらえると助かります。空でもかまいません。"
+
+msgid "Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."
+msgstr "RetroDS がゲームを読み込み、そのセーブと自身のファイルを保存する場所。行を選ぶと Android のフォルダ選択が開きます。"
+
+msgid "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."
+msgstr "許可しないと、RetroDS は自分のフォルダに保存し、RetroDS をアンインストールすると Android がステートごとそのフォルダを削除します。"
+
+msgid "X"
+msgstr "X"
+
+msgid "Xbox games"
+msgstr "Xbox のゲーム"
+
+msgid "Xbox games: RetroDS keeps that folder."
+msgstr "Xbox のゲーム：RetroDS がそのフォルダを覚えます。"
+
+msgid "Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5."
+msgstr "Xbox：RetroDS はフォルダを RetroDX に渡し、RetroDX が NFL 2K5 を準備して起動します。"
+
+msgid "You chose the bottom screen for the game. The second screen goes on the other one."
+msgstr "ゲームに下画面を選びました。2 画面目はもう一方に表示されます。"
+
+msgid "You chose the top screen for the game. The second screen goes on the other one."
+msgstr "ゲームに上画面を選びました。2 画面目はもう一方に表示されます。"
+
+msgid "Your files"
+msgstr "ファイル"
+
+msgid "Your games"
+msgstr "ゲームのフォルダ"
+
+msgid "Your look"
+msgstr "見た目"
+
+msgid "Your saves and states are kept in RetroDS's folders, which an update doesn't touch."
+msgstr "セーブとステートは RetroDS のフォルダにあり、更新では変わりません。"
