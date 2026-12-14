@@ -242,6 +242,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("retroarch_cfg", raCfg)
 	STR("rom_dir", romDir)
 	STR("rom_dir_psx", psxDir)
+	STR("rom_dir_xbox", xboxDir)
 	STR("cheat_dir", cheatDir)
 	STR("patch_dir", patchDir)
 	STR("screenshot_dir", screenshotDir)
@@ -278,6 +279,11 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("accent", accent)
 	STR("game_start_animation", startAnim)
 	BOOL("game_start_animation_test", startAnimTest)
+	BOOL("setup_done", setupDone)
+	BOOL("setup_show", setupShow)
+	INT("setup_step", setupStep)
+	BOOL("setup_first_start_test", setupFirstStartTest)
+	BOOL("setup_files_test", setupFilesTest)
 	STR("ra_banner_style", raBannerStyle)
 	STR("ra_banner_position", raBannerPos)
 	STR("ra_page", raPage)
@@ -562,6 +568,7 @@ static const SettingChoice chLanguage[] = { { "auto", "Automatic", 0 }, { "en", 
 
 static const Setting settingsTable[] = {
 	{ "language", "Language", SF_STR, OFFB(language), ARR(chLanguage), 0, 0, 0, NULL, "Automatic follows the system. Text that isn't translated yet stays in English." },
+	{ "rom_dir_xbox", "Xbox games", SF_DIR, OFFB(xboxDir), NULL, 0, 0, 0, 0, NULL, "The folder your Xbox games (.xiso or .iso) are in. RetroDS passes it to RetroDX, which sets up and starts NFL 2K5." }, /* (Beta: the owner, Dec 13, 2026, #128) */
 	{ "show_all", "Games shown", SF_BOOL, OFFB(showAll), ARR(chShown), 0, 0, 0, NULL, "Games without second-screen support play on one screen." },
 	{ "name_tags", "Game names (list view)", SF_BOOL, OFFB(nameTags), ARR(chTags), 0, 0, 0, NULL, "Tags in a ROM's file name, like (USA) or (En,Fr,De)." },
 	{ "save_on_quit", "Save on quit", SF_BOOL, OFFB(autoSave), ARR(chOnOff), 0, 0, 0, NULL, "Closing a game saves where you are." },
@@ -656,6 +663,7 @@ static const char* face_default(const Config* c, int i) {
 
 int config_setting_index(const Config* c, const Setting* s) {
 	const char* p = (const char*) c + s->off;
+	if (s->field == SF_DIR) return -1;
 	if (s->field == SF_FF) {
 		if (!c->fastForward) return 0;
 		return c->ffSpeed <= 0 ? 5 : c->ffSpeed < 2 ? 1 : c->ffSpeed > 5 ? 5 : c->ffSpeed - 1;
@@ -683,6 +691,12 @@ void config_setting_text(const Config* c, const Setting* s, char* out, size_t n)
 	 * it's known ("Automatic (Duo: 25 mm)"; the owner, Dec 9, 2026) */
 	const char* device;
 	int mm;
+	if (s->field == SF_DIR) {
+		/* a folder: its own name, the last part of its path */
+		const char* d = (const char*) c + s->off, * t = strrchr(d, '/');
+		snprintf(out, n, "%s", !d[0] ? tr("Not chosen") : t && t[1] ? t + 1 : d);
+		return;
+	}
 	if (i >= 0 && !strcmp(s->key, "screen_gap_mm") && s->choices[i].ival == -1 && ui_known_gap(&device, &mm)) {
 		snprintf(out, n, "%s (%s: %d mm)", tr(s->choices[i].label), device, mm);
 		return;
@@ -717,6 +731,7 @@ static void setting_set_index(Config* c, const Setting* s, int i) {
 }
 
 bool config_setting_step(Config* c, const Setting* s, int dir) {
+	if (s->field == SF_DIR) return false; /* (a folder is chosen in the picker, not stepped) */
 	if (!s->nChoices) {
 		int* v = (int*) ((char*) c + s->off);
 		int to = *v + dir * s->step;
@@ -744,6 +759,7 @@ bool config_setting_step(Config* c, const Setting* s, int dir) {
 }
 
 int config_setting_lines(const Config* c, const Setting* s, char lines[2][2][24]) {
+	if (s->field == SF_DIR) return 0; /* (a folder is library.cfg's, and a path doesn't fit here: none) */
 	snprintf(lines[0][0], 24, "%s", s->key);
 	if (s->field == SF_FF) {
 		int i = config_setting_index(c, s);

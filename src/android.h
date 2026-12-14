@@ -43,6 +43,16 @@ void android_config_defaults(Config* cfg);
 /* Opens Android's folder picker (the activity goes to the background while
  * it's up). False if it couldn't. The answer comes later: */
 bool android_pick_folder(void);
+/* Opens a web page in the browser (an intent; false if none could take it): the setup's steamgriddb.com (#81) */
+bool android_open_url(const char* url);
+/* All files access (MANAGE_EXTERNAL_STORAGE): granted (always before Android 11), and
+ * Android's page for it opened (false if none could be): the setup's first page (#81) */
+bool android_files_allowed(void);
+bool android_files_ask(void);
+/* Not now: remembered (the launcher's reminder at each start); RetroDS closed and started again
+ * (the setup, once All files access is allowed: its files move to the RetroDS folder) */
+void android_files_not_now(void);
+void android_restart(void);
 /* 1: a folder was picked (its path in out), -1: cancelled, 0: no answer yet. */
 int android_take_picked_folder(char* out, size_t size);
 
@@ -141,6 +151,8 @@ void android_second_present(SDL_Surface* frame);
 bool android_second_gpu_init(int w, int h);
 bool android_second_begin(void);
 void android_second_end(void);
+/* the same, without showing what was drawn (a snapshot read back) */
+void android_second_end_unshown(void);
 /* Back to SDL's own window surface (before drawing the game activity's
  * screen, and before Android pauses the app). */
 void android_second_restore(void);

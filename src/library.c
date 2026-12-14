@@ -24,6 +24,8 @@
 #include "clocks.h"
 #include "game.h"
 #include "sgdb.h"
+#include "clip.h"
+#include "../third_party/rcheevos/src/rhash/md5.h" /* (the PlayStation BIOS checked by its MD5: the setup, #81) */
 
 
 #include <ctype.h>
@@ -59,6 +61,9 @@ static void list_present(void) {
 	list_mark(3);
 }
 #include <sys/stat.h>
+#ifndef __ANDROID__
+#include <spawn.h> /* (the setup opens steamgriddb.com with xdg-open) */
+#endif
 #include <time.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
@@ -2601,7 +2606,7 @@ static void save_library_cfg(const Config* cfg) {
 	/* (Settings > RetroArch's Folder: one chosen by hand, or empty: found from RetroArch's settings) */
 	fprintf(f, "retroarch_state_dir = %s\n", cfg->raStateDir);
 #ifdef __ANDROID__
-	fprintf(f, "rom_dir = %s\nrom_dir_psx = %s\n", cfg->romDir, cfg->psxDir);
+	fprintf(f, "rom_dir = %s\nrom_dir_psx = %s\nrom_dir_xbox = %s\n", cfg->romDir, cfg->psxDir, cfg->xboxDir);
 	/* (Settings > Folders; empty: next to the games) */
 	fprintf(f, "save_dir = %s\nsave_ext = %s\n", cfg->saveDir, cfg->saveExt[0] ? cfg->saveExt : "sav");
 #endif
@@ -2849,7 +2854,8 @@ static int updatesSel;
 #define SETTINGS_MAX 8
 static int nRows = 1; /* rows shown (Back is row nRows) */
 /* (Hotkeys shares Map Buttons' line: the right half of it, under one text) */
-enum { ROW_MAP, ROW_HOTKEYS, ROW_UPDATES, ROW_FOLDERS, ROW_PERF, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE, ROW_BUG };
+enum { ROW_MAP, ROW_HOTKEYS, ROW_UPDATES, ROW_FOLDERS, ROW_PERF, ROW_STATES, ROW_STATES_DIR, ROW_RESET, ROW_DELCFG, ROW_ROTATION, ROW_LANGUAGE, ROW_BUG, ROW_SETUP };
+static bool setupAsked; /* System's Setup chosen: the setup opens over the game list (#81) */
 static int rowKind[SETTINGS_MAX];
 
 /* System's top row: the interface's language, stepped on each press (the setting is the one in config.c's table) */
@@ -2885,6 +2891,7 @@ static void settings_rows(const Config* cfg) {
 		/* one display (a phone, a Surface Duo): hold the window portrait or landscape (issue #60) */
 		if (android[i] == ROW_FOLDERS && android_one_display()) rowKind[nRows++] = ROW_ROTATION;
 	}
+	rowKind[nRows++] = ROW_SETUP; /* (the first start's setup again, #81) */
 	rowKind[nRows++] = ROW_BUG; /* (Submit a bug report: near the bottom, above Reset | Delete) */
 	rowKind[nRows++] = ROW_RESET;
 	rowKind[nRows++] = ROW_DELCFG;
@@ -2896,6 +2903,7 @@ static void settings_rows(const Config* cfg) {
 #endif
 	rowKind[nRows++] = ROW_STATES; /* (save states shared with RetroArch: issue #39) */
 	rowKind[nRows++] = ROW_STATES_DIR;
+	rowKind[nRows++] = ROW_SETUP; /* (the first start's setup again, #81) */
 	rowKind[nRows++] = ROW_BUG;
 	rowKind[nRows++] = ROW_RESET;
 	rowKind[nRows++] = ROW_DELCFG;
@@ -3066,6 +3074,8 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "Super Mario World", N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar.") },
 	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use.") },
 	{ "Final Fantasy III (VI)", N_("Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen.") },
+	/* (the owner, Dec 14, 2026: through RetroDX, from the Xbox games folder; #128) */
+	{ "NFL 2K5 (Beta)", N_("Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap.") },
 };
 /* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
  * used) and Supported Games (the games with a second screen, and whether
@@ -3352,9 +3362,28 @@ static const char* set_row_off(const Config* cfg, const char* key) {
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
 	if (!strncmp(key, "steamgriddb_", 12) && !cfg->sgdbOn) return N_("SteamGridDB art is off: switch it on in Settings > Integrations.");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
+#ifndef __ANDROID__
+	if (!strcmp(key, "rom_dir_xbox")) return N_("Can't be changed here"); /* (as the other folders here) */
+#endif
 	return NULL;
 }
 static const SDL_Color C_OFF = { 100, 100, 120, 255 };
+
+/* "Beta" on a small lit key of the player's Color beside a name, its left edge at x, centred on cy:
+ * the Xbox folder (the owner, Dec 13, 2026, #128). Its width. */
+static int draw_beta_tag(int scr, int x, int cy, int capPx) {
+	int px = (int) ui_px(scr), cap = capPx * 8 / 10;
+	const char* t = tr("Beta");
+	int h = cap * 2, w = ui_font_width(TF_BOLD, cap, t) + px * 5;
+	SDL_Rect r = { x, cy - h / 2, w, h };
+	ui_key(scr, r, h / 2, KEY_LIT);
+	ui_font_text(scr, TF_BOLD, x + w / 2, cy, cap, t, ui_ink_on(ui_key_mid(KEY_LIT)), 0);
+	return w;
+}
+/* a setting that wears the Beta tag */
+static bool setting_beta(const char* key) {
+	return key && !strcmp(key, "rom_dir_xbox");
+}
 
 /* SteamGridDB's key: entered in a dialog on Android (its answer read by
  * sgdb_key_poll), set in retrods.cfg on the desktop */
@@ -3592,8 +3621,20 @@ static void page_action(Config* cfg, const char* id) {
 	else if (!strcmp(id, "@esde") && esde_present()) esde_action();
 }
 
+static const Config* suCfg; /* (the setup's settings, for its rows' values: #81) */
+static const char* setup_action_label(const char* id);
+static const char* setup_action_value(const char* id);
+static const char* setup_action_off(const char* id);
+#ifdef __ANDROID__
+static const char* folders_label(const char* id);
+static const char* folders_value(const Config* cfg, const char* id);
+#endif
 /* a row that opens a screen or does something: its name */
 static const char* action_label(const char* id) {
+	if (setup_action_label(id)) return setup_action_label(id);
+#ifdef __ANDROID__
+	if (folders_label(id)) return folders_label(id); /* (Settings > System > Folders' rows) */
+#endif
 	if (!strcmp(id, "@map")) return N_("Map buttons");
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
 	if (!strcmp(id, "@cocoon")) return N_("Export player files");
@@ -3608,6 +3649,10 @@ static const char* action_label(const char* id) {
 }
 /* its value, if it shows one */
 static const char* action_value(const char* id) {
+	if (setup_action_value(id)) return setup_action_value(id);
+#ifdef __ANDROID__
+	if (suCfg && folders_value(suCfg, id)) return folders_value(suCfg, id);
+#endif
 	if (!strcmp(id, "@esde")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
 	if (!strcmp(id, "@ra_look")) return N_("Look and Feel");
 	if (!strcmp(id, "@ra")) {
@@ -3620,6 +3665,7 @@ static const char* action_value(const char* id) {
 }
 /* why it can't be used now (greyed out), or NULL */
 static const char* action_off(const char* id) {
+	if (setup_action_off(id)) return setup_action_off(id);
 	if (!strcmp(id, "@esde") && !esde_present()) return N_("ES-DE isn't installed");
 	if (!strcmp(id, "@ra")) {
 		char user[128];
@@ -4149,6 +4195,21 @@ static void draw_set_row(const Config* cfg, int scr, SDL_Rect r, const Setting* 
 		ui_inactive(false);
 		return;
 	}
+	if (st->field == SF_DIR) {
+		/* a folder (the Xbox games'): its name, Beta, the folder's own name, "›": A opens the picker */
+		char val[120];
+		config_setting_text(cfg, st, val, sizeof(val));
+		bool off = set_row_off(cfg, id) != NULL;
+		int vw = ui_font_width(TF_BOLD, px * 5, val) + px * 8, lx = r.x + px * 6;
+		int cap = fit_cap(TF_BOLD, px * 5, ax - vw - px * 30 - lx, st->label);
+		ui_inactive(off);
+		ui_font_text(scr, TF_BOLD, lx, r.y + r.h / 2, cap, st->label, off ? C_OFF : C_TEXT, -1);
+		if (setting_beta(st->key)) draw_beta_tag(scr, lx + ui_font_width(TF_BOLD, cap, tr(st->label)) + px * 3, r.y + r.h / 2, px * 5);
+		ui_font_text(scr, TF_BOLD, ax, r.y + r.h / 2, px * 6, "›", sel ? C_TEXT : C_DIM, 1);
+		ui_font_text(scr, TF_BOLD, ax - px * 8, r.y + r.h / 2, px * 5, val, off ? C_OFF : ui_value_color(sel), 1);
+		ui_inactive(false);
+		return;
+	}
 	char val[48];
 	config_setting_text(cfg, st, val, sizeof(val));
 	bool off = set_row_off(cfg, id) != NULL;
@@ -4248,6 +4309,7 @@ static int reset_settings(Config* cfg) {
 	int n = 0;
 	for (int i = 0; i < config_setting_count() && n < 200; ++i) {
 		const Setting* st = config_setting_at(i);
+		if (st->field == SF_DIR) continue; /* (folders are library.cfg's: untouched, as the other folders) */
 		config_setting_copy(cfg, &def, st);
 		snprintf(names[n], sizeof(names[n]), "%s", st->key);
 		keys[n] = names[n];
@@ -4413,7 +4475,7 @@ static bool settings_pages_input(Config* cfg, int ls) {
  * with Android's folder picker (android.c), kept in <state_dir>/library.cfg. */
 static bool pickPending;
 static int pickFor; /* PICK_ROMS, PICK_PSX, PICK_SAVES or PICK_DATA: what the picker's folder is for */
-enum { PICK_ROMS, PICK_PSX, PICK_SAVES, PICK_DATA };
+enum { PICK_ROMS, PICK_PSX, PICK_SAVES, PICK_DATA, PICK_XBOX };
 static int settingsMsgRow; /* the row settingsMsg is about: shown in place of its text */
 static bool foldersOpen;
 static int foldersSel;
@@ -4423,20 +4485,6 @@ static bool srm_saves(const Config* cfg) {
 }
 
 /* "Games are read from ... Saves are kept in ..." (the Folders panel's) */
-static void folders_text(const Config* cfg, char* line, size_t n) {
-	char dirs[sizeof(cfg->romDir)];
-	snprintf(dirs, sizeof(dirs), "%s", cfg->romDir);
-	for (char* p = dirs; *p; ++p) {
-		if (*p == ':') *p = ' ';
-	}
-	const char* psx = cfg->psxDir[0] ? cfg->psxDir : tr("a psx folder beside it");
-	const char* type = srm_saves(cfg) ? ".srm" : ".sav";
-	char games[2400];
-	snprintf(games, sizeof(games), tr("Super Nintendo games are read from %s, PlayStation games from %s (subfolders too)."), dirs, psx);
-	if (cfg->saveDir[0]) snprintf(line, n, tr("%s Saves (%s) are kept in %s."), games, type, cfg->saveDir);
-	else snprintf(line, n, tr("%s Saves (%s) are kept next to the games."), games, type);
-}
-
 static void draw_settings(const Config* cfg, int scr, int sel) {
 	if (sel != confirmRow) confirmRow = -1; /* moved off the row: no longer asked */
 	SettingsGeom g = settings_geom(scr);
@@ -4449,6 +4497,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		          : k == ROW_RESET   ? (confirmRow == i ? N_("Reset all settings?"): N_("Reset settings to defaults"))
 		          : k == ROW_DELCFG  ? (confirmRow == i ? N_("Delete per-game settings?"): N_("Delete per-game settings"))
 		          : k == ROW_BUG     ? N_("Submit a bug report")
+		          : k == ROW_SETUP   ? N_("Setup")
 		                             : N_("Updates");
 	}
 	draw_settings_frame(scr, &g, sel, labels);
@@ -4466,6 +4515,9 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		break;
 	case ROW_BUG:
 		text = appBug == 2 ? app_bug_typing() : app_bug_blurb();
+		break;
+	case ROW_SETUP:
+		text = N_("The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates.");
 		break;
 	case ROW_ROTATION:
 		text = android_rotation_get() == 1 ? N_("Held upright: the two screens one above the other. Either way up."): android_rotation_get() == 2 ? N_("Held on its side: the two screens side by side. Either way round."): N_("Follows how you hold the phone, and Android's own rotation lock.");
@@ -4492,6 +4544,9 @@ static void settings_activate(Config* cfg, int row) {
 	switch (rowKind[row]) {
 	case ROW_BUG:
 		appBug = 1; /* (the picture with the next frame, then the note) */
+		return;
+	case ROW_SETUP:
+		setupAsked = true;
 		return;
 	case ROW_LANGUAGE:
 		if (config_setting_step(cfg, lang_setting(), 1)) setting_changed(cfg, lang_setting());
@@ -4599,124 +4654,157 @@ static bool settings_poll(Config* cfg) {
 		fprintf(stderr, "library: saves in %s\n", path);
 		return false;
 	}
+	if (pickFor == PICK_XBOX) {
+		/* (kept for RetroDX, #128: no games of RetroDS's own there to list) */
+		snprintf(cfg->xboxDir, sizeof(cfg->xboxDir), "%s", path);
+		save_library_cfg(cfg);
+		snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Xbox games: RetroDS keeps that folder."));
+		fprintf(stderr, "library: the Xbox games' folder is %s\n", path);
+		return false;
+	}
 	if (pickFor == PICK_PSX) snprintf(cfg->psxDir, sizeof(cfg->psxDir), "%s", path);
 	else snprintf(cfg->romDir, sizeof(cfg->romDir), "%s", path);
 	save_library_cfg(cfg);
 	return true;
 }
 
-/* ------------------------------------------------------------ Settings > Folders (Android) */
+/* ------------------------------------------------------------ Settings > System > Folders (Android)
+ * A page in the setup's design (the owner, Dec 13, 2026: "pull from the setup wizard's design
+ * instead": the big buttons no longer fitted once the Xbox folder came): its heading, a line on
+ * what it's for, a row a folder or choice with its value (as Settings' rows, the setup's Your
+ * games too), the chosen row's note and what the last pick did, Back at the bottom left (#107). */
 
-enum { FB_ROMS, FB_PSX, FB_SAVES, FB_BESIDE, FB_TYPE, FB_DATA, FB_BACK };
+enum { FB_ROMS, FB_PSX, FB_XBOX, FB_SAVES, FB_BESIDE, FB_TYPE, FB_DATA, FB_N };
+static const char* const folderIds[FB_N] = { "@fd_snes", "@fd_psx", "rom_dir_xbox", "@fd_saves", "@fd_beside", "@fd_type", "@fd_data" };
 
-static int folders_buttons(const Config* cfg, int* ids) {
+/* the rows shown: Keep saves next to the games only with a save folder chosen */
+static int folders_rows(const Config* cfg, int* ids) {
 	int n = 0;
-	ids[n++] = FB_ROMS, ids[n++] = FB_PSX, ids[n++] = FB_SAVES;
-	if (cfg->saveDir[0]) ids[n++] = FB_BESIDE;
-	ids[n++] = FB_TYPE, ids[n++] = FB_DATA, ids[n++] = FB_BACK;
+	for (int k = 0; k < FB_N; ++k)
+		if (k != FB_BESIDE || cfg->saveDir[0]) ids[n++] = k;
 	return n;
 }
 
-typedef struct {
-	SDL_Rect panel, text, btn[7];
-	float px;
-} FoldersGeom;
-
-static FoldersGeom folders_geom(int scr, int nb) {
-	FoldersGeom g;
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	g.px = px;
-	/* (the first two, the Super Nintendo's and the PlayStation's folders, side by side on one row) */
-	int rows = nb - 1;
-	int m = px * 6, rowH = rows > 5 ? px * 12 : px * 14, gap = px * 3;
-	int pm = px * 2; /* (the panel near the edges, as Settings') */
-	g.panel = (SDL_Rect) { pm, pm, r.w - pm * 2, r.h - pm * 2 };
-	int y = g.panel.y + g.panel.h - px * 6;
-	for (int i = nb - 1; i >= 1; --i) {
-		y -= rowH;
-		g.btn[i] = (SDL_Rect) { g.panel.x + px * 6, y, g.panel.w - px * 12, rowH };
-		if (i == 1) {
-			int half = (g.btn[1].w - gap) / 2;
-			g.btn[0] = (SDL_Rect) { g.btn[1].x, y, half, rowH };
-			g.btn[1].x += half + gap, g.btn[1].w -= half + gap;
-		}
-		y -= gap;
+/* the rows' labels, values and notes (draw_set_row asks action_label / action_value) */
+static const char* folders_label(const char* id) {
+	if (!strcmp(id, "@fd_snes")) return N_("Super Nintendo games");
+	if (!strcmp(id, "@fd_psx")) return N_("PlayStation games");
+	if (!strcmp(id, "@fd_saves")) return N_("Saves");
+	if (!strcmp(id, "@fd_beside")) return N_("Keep saves next to the games");
+	if (!strcmp(id, "@fd_type")) return N_("Save files");
+	if (!strcmp(id, "@fd_data")) return N_("RetroDS folder");
+	return NULL;
+}
+static const char* folders_value(const Config* cfg, const char* id) {
+	static char v[3][160];
+	const char* d = NULL;
+	int slot = 0;
+	if (!strcmp(id, "@fd_snes")) d = cfg->romDir, slot = 0;
+	else if (!strcmp(id, "@fd_psx")) {
+		if (!cfg->psxDir[0]) return N_("Beside the Super Nintendo's");
+		d = cfg->psxDir, slot = 1;
+	} else if (!strcmp(id, "@fd_saves")) {
+		if (!cfg->saveDir[0]) return N_("Next to the games");
+		d = cfg->saveDir, slot = 2;
+	} else if (!strcmp(id, "@fd_type")) return srm_saves(cfg) ? N_(".srm (RetroArch's)") : N_(".sav");
+	else if (!strcmp(id, "@fd_data")) d = android_home() ? android_home() : "RetroDS", slot = 2; /* (Saves' slot: the two aren't drawn as one row) */
+	else return NULL;
+	if (!d[0]) return N_("Not chosen");
+	/* (a folder by its own name; the Super Nintendo's can be several, ':' between them: the first) */
+	char one[1024];
+	snprintf(one, sizeof(one), "%s", d);
+	one[strcspn(one, ":")] = 0;
+	const char* t = strrchr(one, '/');
+	snprintf(v[slot], sizeof(v[slot]), "%.*s", (int) sizeof(v[slot]) - 1, t && t[1] ? t + 1 : one);
+	return v[slot];
+}
+static const char* folders_note(const Config* cfg, int k, char* buf, size_t n) {
+	switch (k) {
+	case FB_ROMS: snprintf(buf, n, tr("Super Nintendo games are read from %s (subfolders too)."), cfg->romDir); return buf;
+	case FB_PSX: return cfg->psxDir[0] ? (snprintf(buf, n, tr("PlayStation games are read from %s (subfolders too)."), cfg->psxDir), buf) : tr("PlayStation games are read from a psx folder beside the Super Nintendo's.");
+	case FB_XBOX: return tr(config_setting("rom_dir_xbox")->note);
+	case FB_SAVES: return cfg->saveDir[0] ? (snprintf(buf, n, tr("Battery saves are kept in %s."), cfg->saveDir), buf) : tr("Battery saves are kept next to the games, as a cartridge's would be on a flash cart.");
+	case FB_BESIDE: return tr("Back to saves next to the games.");
+	case FB_TYPE: return tr("A game's save already next to it, or in the other type, is copied over the first time you play it. .srm is the type RetroArch uses: choose its saves folder too to share each game's save with it.");
+	case FB_DATA: {
+		char want[1024];
+		const char* home = android_home();
+		if (home && data_folder_wanted(want, sizeof(want)) && strcmp(want, home))
+			snprintf(buf, n, tr("RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start."), home, want);
+		else
+			snprintf(buf, n, tr("RetroDS's own files (states, settings, cheats, overlays) are in %s."), home ? home : "RetroDS");
+		return buf;
 	}
-	int top = g.panel.y + px * 22;
-	g.text = (SDL_Rect) { g.panel.x + px * 8, top, g.panel.w - px * 16, y - top - px * 2 };
+	}
+	return NULL;
+}
+
+/* the page's parts: the rows from under the line at the top, Back at the bottom left */
+typedef struct {
+	SDL_Rect panel, back;
+	int textY, rowsY, x, w, px;
+} FoldersGeom;
+static const char* folders_intro(void) {
+	return tr(N_("Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."));
+}
+static FoldersGeom folders_geom(int scr) {
+	FoldersGeom g;
+	int px = (int) ui_px(scr);
+	g.px = px;
+	g.panel = set_panel(scr);
+	g.back = (SDL_Rect) { g.panel.x + px * 6, g.panel.y + g.panel.h - px * 5 - px * BACK_H, px * BACK_W, px * BACK_H };
+	g.textY = g.panel.y + px * 22;
+	g.x = g.panel.x + px * 10, g.w = g.panel.w - px * 20;
+	g.rowsY = g.textY + ui_font_wrap_height(TF_BODY, g.w, px * 4, folders_intro()) + px * 4;
 	return g;
+}
+/* row i of n: as the setup's (16 tall, 2 apart), closer where seven don't fit above the notes */
+static SDL_Rect folders_row(const FoldersGeom* g, int i, int n) {
+	int px = g->px, room = g->back.y - px * 26 - g->rowsY;
+	int step = SDL_min(px * 18, room / SDL_max(1, n)), h = step - px * 2;
+	return (SDL_Rect) { g->panel.x + px * 6, g->rowsY + i * step, g->panel.w - px * 12, h };
 }
 
 static void draw_folders(const Config* cfg, int scr, int sel) {
-	int ids[7];
-	int nb = folders_buttons(cfg, ids);
-	FoldersGeom g = folders_geom(scr, nb);
-	float px = g.px;
+	suCfg = cfg; /* (for the rows' values) */
+	int ids[FB_N];
+	int n = folders_rows(cfg, ids);
+	FoldersGeom g = folders_geom(scr);
+	int px = g.px;
 	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, g.panel, px * 4);
-	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6, "Folders", C_TEXT);
-	for (int i = 0; i < nb; ++i) {
-		SDL_Rect b = g.btn[i];
-		const char* label = ids[i] == FB_ROMS   ? N_("Super Nintendo folder"): ids[i] == FB_PSX ? N_("PlayStation folder"): ids[i] == FB_SAVES  ? N_("Choose save folder"): ids[i] == FB_BESIDE ? N_("Keep saves next to the games"): ids[i] == FB_TYPE   ? (srm_saves(cfg) ? N_("Save files: .srm (RetroArch's)"): N_("Save files: .sav"))
-		                  : ids[i] == FB_DATA   ? N_("Choose RetroDS folder"): "Back";
-		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, label, C_TEXT);
+	draw_set_heading(scr, g.panel, "Folders", -1);
+	ui_font_wrap(scr, TF_BODY, g.x, g.textY, g.w, px * 4, folders_intro(), C_TEXT);
+	for (int i = 0; i < n; ++i) {
+		SDL_Rect r = folders_row(&g, i, n);
+		const char* id = folderIds[ids[i]];
+		bool s = sel == i;
+		if (i + 1 < n && !s && sel != i + 1) ui_group_line(scr, r.x + px * 6, r.y + r.h + px, r.w - px * 12);
+		if (s) ui_key(scr, r, px * 3, KEY_SEL);
+		draw_set_row(cfg, scr, r, id[0] == '@' ? NULL : config_setting(id), id, s);
 	}
-	int tx = g.text.x, tw = g.text.w, y = g.text.y;
-	SDL_Rect clip = { screens[scr].rect.x + g.text.x, screens[scr].rect.y + g.text.y, g.text.w, g.text.h };
-	ui_clip(scr, &clip);
-	char line[1600];
-	if (pickPending) snprintf(line, sizeof(line), tr("Choose a folder in Android's file picker..."));
-	else folders_text(cfg, line, sizeof(line));
-	y = draw_wrapped(scr, tx, y, tw, px, line, C_TEXT);
-	/* RetroDS's own folder, and where it's going */
-	char want[1024];
-	const char* home = android_home();
-	if (home) {
-		if (data_folder_wanted(want, sizeof(want)) && strcmp(want, home))
-			snprintf(line, sizeof(line), tr("RetroDS's own files (states, settings, cheats, overlays) are in %s, moving to %s at the next start."), home, want);
-		else
-			snprintf(line, sizeof(line), tr("RetroDS's own files (states, settings, cheats, overlays) are in %s."), home);
-		y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_TEXT);
-	}
-	if (settingsMsg[0]) y = draw_wrapped(scr, tx, y + px * 3, tw, px, settingsMsg, C_GOLD);
-	draw_wrapped(scr, tx, y + px * 3, tw, px,
-	             "A game's save already next to it, or in the other type, is copied over the first time you play it. "
-	             ".srm is the type RetroArch uses: choose its saves folder too to share each game's save with it.",
-	             C_DIM);
-	ui_clip(scr, NULL);
+	/* under the rows: the chosen row's note, or the picker under way, then what the last pick did */
+	SDL_Rect last = folders_row(&g, n - 1, n);
+	int y = last.y + last.h + px * 5;
+	char buf[1600];
+	const char* note = pickPending ? tr("Choose a folder in Android's file picker...") : sel < n ? folders_note(cfg, ids[sel], buf, sizeof(buf)) : NULL;
+	if (note) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, note, C_DIM) + px * 2;
+	if (settingsMsg[0]) ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, settingsMsg, C_GOLD);
+	ui_key(scr, g.back, px * 3, sel == n ? KEY_SEL : KEY_PLAIN);
+	ui_label(scr, g.back.x + g.back.w / 2, g.back.y + g.back.h / 2, px * 5, "Back", C_TEXT);
 }
 
-/* One step of the Folders panel; false once it's closed. */
-static bool folders_input(Config* cfg, int ls) {
-	int ids[7];
-	int nb = folders_buttons(cfg, ids);
-	if (foldersSel >= nb) foldersSel = nb - 1;
-	int act = -1;
-	if (btn_pressed(B_DOWN)) foldersSel = (foldersSel + 1) % nb;
-	if (btn_pressed(B_UP)) foldersSel = (foldersSel + nb - 1) % nb;
-	if ((btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && foldersSel <= 1) foldersSel = !foldersSel; /* (the two side by side) */
-	if (btn_pressed(B_A) || btn_pressed(B_START)) act = ids[foldersSel];
-	if (btn_pressed(B_B) || btn_released(B_HOME)) act = FB_BACK;
-	Pointer p;
-	while (ui_next_pointer(&p)) {
-		if (p.screen != ls || p.kind != 1) continue;
-		FoldersGeom g = folders_geom(ls, nb);
-		SDL_Point pt = { p.x, p.y };
-		for (int i = 0; i < nb; ++i) {
-			if (SDL_PointInRect(&pt, &g.btn[i])) foldersSel = i, act = ids[i];
-		}
-		if (act < 0 && !SDL_PointInRect(&pt, &g.panel)) act = FB_BACK;
-	}
-	if (act >= 0 && act != FB_BACK) settingsMsg[0] = 0;
-	switch (act) {
+/* a row used: Android's folder picker for a folder, the other two choices */
+static bool folders_use(Config* cfg, int k) {
+	settingsMsg[0] = 0;
+	switch (k) {
 	case FB_ROMS:
 	case FB_PSX:
+	case FB_XBOX:
 	case FB_SAVES:
 	case FB_DATA:
 		if (pickPending) break;
-		pickFor = act == FB_ROMS ? PICK_ROMS : act == FB_PSX ? PICK_PSX : act == FB_SAVES ? PICK_SAVES : PICK_DATA;
+		pickFor = k == FB_ROMS ? PICK_ROMS : k == FB_PSX ? PICK_PSX : k == FB_XBOX ? PICK_XBOX : k == FB_SAVES ? PICK_SAVES : PICK_DATA;
 		if (android_pick_folder()) pickPending = true;
 		else snprintf(settingsMsg, sizeof(settingsMsg), tr("Couldn't open the file picker."));
 		break;
@@ -4725,18 +4813,45 @@ static bool folders_input(Config* cfg, int ls) {
 		save_library_cfg(cfg);
 		snprintf(settingsMsg, sizeof(settingsMsg), tr("Saves will be kept next to the games."));
 		fprintf(stderr, "library: saves next to the games\n");
-		foldersSel = 1;
 		break;
 	case FB_TYPE:
 		snprintf(cfg->saveExt, sizeof(cfg->saveExt), "%s", srm_saves(cfg) ? "sav" : "srm");
 		save_library_cfg(cfg);
+		haptics_tick(); /* (a value stepped) */
 		fprintf(stderr, "library: saves as .%s\n", cfg->saveExt);
 		break;
-	case FB_BACK:
-		settingsMsg[0] = 0;
-		return false;
-	default:
-		break;
+	}
+	return true;
+}
+
+/* One step of the Folders page; false once it's closed. */
+static bool folders_input(Config* cfg, int ls) {
+	int ids[FB_N];
+	int n = folders_rows(cfg, ids);
+	if (foldersSel > n) foldersSel = n;
+	if (btn_pressed(B_DOWN)) foldersSel = (foldersSel + 1) % (n + 1);
+	if (btn_pressed(B_UP)) foldersSel = (foldersSel + n) % (n + 1);
+	if (foldersSel < n && ids[foldersSel] == FB_TYPE && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) folders_use(cfg, FB_TYPE);
+	if (btn_pressed(B_A) || btn_pressed(B_START)) {
+		if (foldersSel == n) return settingsMsg[0] = 0, false;
+		folders_use(cfg, ids[foldersSel]);
+		if (ids[foldersSel] == FB_BESIDE) foldersSel = 3; /* (the row's gone: Saves) */
+	}
+	if (btn_pressed(B_B) || btn_released(B_HOME)) return settingsMsg[0] = 0, false;
+	Pointer p;
+	while (ui_next_pointer(&p)) {
+		if (p.screen != ls || p.kind != 1) continue;
+		FoldersGeom g = folders_geom(ls);
+		SDL_Point pt = { p.x, p.y };
+		if (SDL_PointInRect(&pt, &g.back) || !SDL_PointInRect(&pt, &g.panel)) return settingsMsg[0] = 0, false;
+		for (int i = 0; i < n; ++i) {
+			SDL_Rect r = folders_row(&g, i, n);
+			if (!SDL_PointInRect(&pt, &r)) continue;
+			foldersSel = i;
+			folders_use(cfg, ids[i]);
+			if (ids[i] == FB_BESIDE) foldersSel = 3;
+			break;
+		}
 	}
 	return true;
 }
@@ -4847,6 +4962,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		          : rowKind[i] == ROW_STATES_DIR ? "RetroArch's state folder"
 		          : rowKind[i] == ROW_PERF   ? (cfg->perfMax ? N_("Performance: Set to max"): N_("Performance: Let the system decide"))
 		          : rowKind[i] == ROW_BUG    ? N_("Submit a bug report")
+		          : rowKind[i] == ROW_SETUP  ? N_("Setup")
 		                                     : N_("Updates");
 	}
 	draw_settings_frame(scr, &g, sel, labels);
@@ -4855,6 +4971,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 	const char* text = rowKind[i] == ROW_LANGUAGE ? N_("Automatic follows the system. Text that isn't translated yet stays in English.")
 	                   : rowKind[i] == ROW_RESET || rowKind[i] == ROW_DELCFG ? NULL
 	                   : rowKind[i] == ROW_BUG ? (appBug == 2 ? app_bug_typing() : app_bug_blurb())
+	                   : rowKind[i] == ROW_SETUP ? N_("The steps from RetroDS's first start again: your games, the screens, art, achievements and updates.")
 	                   : rowKind[i] == ROW_STATES ? statesText
 	                   : rowKind[i] == ROW_STATES_DIR ? statesDirText
 	                   : rowKind[i] == ROW_PERF
@@ -4880,6 +4997,7 @@ static void settings_activate(Config* cfg, int row) {
 		if (config_setting_step(cfg, lang_setting(), 1)) setting_changed(cfg, lang_setting());
 	} else if (rowKind[row] == ROW_UPDATES) updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
 	else if (rowKind[row] == ROW_BUG) appBug = 1; /* (the picture with the next frame, then the note) */
+	else if (rowKind[row] == ROW_SETUP) setupAsked = true;
 	else if (rowKind[row] == ROW_STATES) states_switch(cfg);
 	else if (rowKind[row] == ROW_STATES_DIR) states_dir_pick(cfg);
 	else if (rowKind[row] == ROW_PERF) {
@@ -5164,6 +5282,739 @@ static bool open_art_picker(const Config* cfg, int sel) {
 	return true;
 }
 
+/* ---- The setup (#81; docs/MENUS.md, The setup): a short guide on RetroDS's
+ * first start, one step a page: the page on the list's screen (its words,
+ * its rows, Back, Skip setup and Next), its picture on the other (the
+ * owner's picks, Dec 13, 2026: the brand header, the step's icon on a key of
+ * the player's Color). Each row is the real setting (settingsTable's rows,
+ * written as Settings writes them) or the same action as Settings', so
+ * nothing is set twice. Every step can be skipped, the whole setup too; it's
+ * run again from Settings > System > Setup. Between steps the page slides and
+ * the picture fades; Done ends with the band across both screens. */
+enum { SU_FILES, SU_WELCOME, SU_THEME, SU_GAMES, SU_SCREEN, SU_SUPPORTED, SU_PAUSE, SU_CLIPS, SU_SGDB, SU_RA, SU_UPDATES, SU_DONE, SU_COUNT };
+enum { SUP_ICON, SUP_SCREENS, SUP_PAUSE };
+typedef struct {
+	const char* title;
+	const char* text;    /* what it's for */
+	const char* keys[4]; /* its rows: settings, or actions "@..." */
+	const char* after;   /* under the rows: where it is later */
+	int pic;             /* the other screen's picture: the icon on a key, or the step's own */
+	int icon;            /* game_page_icon's (-1: the RetroDS logo) */
+} SetupStep;
+static const SetupStep setupSteps[SU_COUNT] = {
+	{ N_("Your files"), /* (Android, until All files access is allowed: the launcher's dialog, in the setup's look; the owner, Dec 13, 2026) */
+	  N_("RetroDS reads your games from your ROM folders and keeps its save states, BIOS, cheats and game logos in a RetroDS folder on your storage (screenshots and clips go in Pictures/RetroDS). Android calls this All files access."),
+	  { NULL }, N_("Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."), SUP_ICON, GAME_ICON_SYSTEM },
+	{ N_("Welcome to RetroDS"),
+	  N_("We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."),
+	  { NULL }, N_("Run it again any time: Settings > System > Setup."), SUP_ICON, -1 },
+	{ N_("Your look"),
+	  N_("Dark or light, and the color for what's selected. The rest of the setup is in your look."),
+	  { "theme", "accent" }, N_("Later: Settings > Look and Feel > Theme."), SUP_ICON, 2 },
+	{ N_("Your games"),
+#ifdef __ANDROID__
+	  N_("Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."),
+	  { "@su_snes", "@su_psx", "rom_dir_xbox", "@su_bios" }, N_("Later: Settings > System > Folders."), SUP_ICON, 0 },
+#else
+	  N_("The folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."),
+	  { "@su_snes", "@su_psx", "rom_dir_xbox", "@su_bios" }, NULL, SUP_ICON, 0 }, /* (no words on where they're set here: the owner, Dec 14, 2026) */
+#endif
+	{ N_("The game's screen"),
+	  N_("RetroDS picked the bottom screen for the game: its picture is biggest there. The second screen goes on the other one."), /* (setup_text: the top, or the player's) */
+	  { "swap" }, N_("One game on the other screen: its pause menu, Screens. Later: Settings > Dual Screens."), SUP_SCREENS, 1 },
+	{ N_("Supported Games"), /* (the owner's words, Dec 13, 2026; its page lists them: setup_supported_list) */
+	  N_("Supported games have a second screen drawn from the games own art, there to touch. The list is in Help -> Supported games."),
+	  { "show_all" }, NULL, SUP_ICON, 0 },
+	{ N_("The pause menu"),
+#ifdef __ANDROID__
+	  N_("In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."),
+#else
+	  N_("In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."),
+#endif
+	  { "pause_menu" }, N_("Later: Settings > Look and Feel > Menus."), SUP_PAUSE, 3 },
+	{ N_("Video clips"),
+	  N_("RetroDS can keep the last moments of play, both screens and the sound. In a game, the pause menu's Save clip saves them to Pictures/RetroDS."),
+	  { "clip_seconds", "clip_fps" }, N_("Later: Settings > Speed and Sound."), SUP_ICON, 4 },
+	{ N_("Game art"),
+	  N_("SteamGridDB gives each game a picture, a logo and art for the game list. It needs your own key, free: sign in at steamgriddb.com, then your profile > Preferences > API."),
+	  { "steamgriddb", "@su_sgdb_site", "@sgdb_key" }, N_("Later: Settings > Integrations > SteamGridDB."), SUP_ICON, GAME_ICON_INTEGRATIONS },
+	{ N_("Achievements"),
+	  N_("Sign in to RetroAchievements to earn achievements as you play. RetroDS plays in casual mode: save states and rewind still work."),
+	  { "@ra" }, N_("Later: Settings > Integrations > RetroAchievements."), SUP_ICON, GAME_ICON_INTEGRATIONS },
+	{ N_("Updates"),
+	  N_("RetroDS looks for a new version when the game list opens, and installs it from Settings > System > Updates. Your saves and states stay through an update."),
+#ifdef __ANDROID__
+	  { "@su_updates" }, N_("Never uninstall RetroDS to fix something: Android deletes the states kept in the app's own folder with it."), SUP_ICON, GAME_ICON_SYSTEM },
+#else
+	  { "@su_updates" }, N_("Your saves and states are kept in RetroDS's folders, which an update doesn't touch."), SUP_ICON, GAME_ICON_SYSTEM },
+#endif
+	{ N_("All set"),
+	  N_("Help is SELECT on the game list: how RetroDS works, and the supported games. Settings is START."),
+	  { NULL }, N_("Run the setup again any time: Settings > System > Setup."), SUP_ICON, -1 },
+};
+static bool setupOpen;
+static bool suDone;           /* closed with Done (the band wipes to the list), not Skip setup */
+static int setupStep, setupSel; /* setupSel: a row, or (the rows' count +) 0 Next, 1 Skip setup, 2 Back */
+static bool suPickedBottom;   /* the game's screen RetroDS picked (layout_screens), as the setup opened */
+static bool suSwapChosen;     /* the player had chosen it before (Settings or a setup before) */
+static char suMsg[300];       /* what a row just did (a folder chosen, the BIOS looked at again) */
+static bool suMsgOk;
+static int suBios = -1;       /* the PlayStation BIOS: -1 not looked at, 0 not there, 1 the right one, 2 another dump */
+static bool suGamesChanged;   /* a ROM folder chosen: the list made again */
+
+/* a step this device has: clips on Android (with an encoder), the game's screen with two screens */
+/* setup_files_test: Your files shown as if access weren't allowed (the tests, a Duo run) */
+static bool setup_files_test(void) {
+	return suCfg && suCfg->setupFilesTest;
+}
+static bool setup_step_shown(int step) {
+#ifdef __ANDROID__
+	if (step == SU_FILES) return !android_files_allowed() || setup_files_test();
+#else
+	if (step == SU_FILES) return setup_files_test(); /* (the tests: Android's page on the PC) */
+#endif
+	if (step == SU_CLIPS) return clip_available();
+	if (step == SU_SCREEN) return nScreens > 1;
+	return true;
+}
+/* the next shown step from step, dir +1 or -1 (step itself if none) */
+static int setup_step_from(int step, int dir) {
+	for (int s = step + dir; s >= 0 && s < SU_COUNT; s += dir)
+		if (setup_step_shown(s)) return s;
+	return step;
+}
+/* how many steps are shown, and where step is among them */
+static int setup_shown(int step, int* at) {
+	int n = 0;
+	for (int s = 0; s < SU_COUNT; ++s) {
+		if (!setup_step_shown(s)) continue;
+		if (s == step) *at = n;
+		++n;
+	}
+	return n;
+}
+/* Your files (the owner's pick, Dec 13, 2026): Allow the page's main button (Next's place, lit),
+ * Not now in Skip setup's place */
+static bool setup_files_b(void) {
+	return setupStep == SU_FILES;
+}
+/* a step's words (the game's screen: the one RetroDS picked on this device, or the player's) */
+static const char* setup_text(int step) {
+	if (step == SU_SCREEN && suSwapChosen)
+		return suPickedBottom ? tr(N_("You chose the bottom screen for the game. The second screen goes on the other one."))
+		                      : tr(N_("You chose the top screen for the game. The second screen goes on the other one."));
+	if (step == SU_SCREEN && !suPickedBottom)
+		return tr(N_("RetroDS picked the top screen for the game: its picture is biggest there. The second screen goes on the other one."));
+	return tr(setupSteps[step].text);
+}
+static int setup_rows(int step, const Setting** out, const char** ids) {
+	return keys_rows(setupSteps[step].keys, 4, out, ids);
+}
+
+/* The PlayStation BIOS RetroDS looks for (scph5501.bin in its bios folder): there, and the
+ * right dump by its MD5 (system.c's), as the core would use it */
+static int setup_bios_check(void) {
+	const System* sys = system_get(SYS_PSX);
+	char path[1200];
+	if (!emu_bios_present(sys, path, sizeof(path))) return 0;
+	FILE* f = fopen(path, "rb");
+	if (!f) return 0;
+	md5_state_t st;
+	md5_init(&st);
+	unsigned char buf[65536];
+	size_t n;
+	while ((n = fread(buf, 1, sizeof(buf), f)) > 0) md5_append(&st, buf, (int) n);
+	fclose(f);
+	unsigned char d[16];
+	md5_finish(&st, d);
+	char hex[33];
+	for (int i = 0; i < 16; ++i) snprintf(hex + i * 2, 3, "%02x", d[i]);
+	bool right = sys->biosMd5 && !strcmp(hex, sys->biosMd5);
+	fprintf(stderr, "setup: the BIOS %s is %s\n", path, right ? "the right one" : "another dump");
+	return right ? 1 : 2;
+}
+
+/* the setup's own rows: their labels, values and why one can't be used */
+static const char* setup_action_label(const char* id) {
+	if (!strcmp(id, "@su_snes")) return N_("Super Nintendo games");
+	if (!strcmp(id, "@su_psx")) return N_("PlayStation games");
+	if (!strcmp(id, "@su_bios")) return N_("PlayStation BIOS");
+	if (!strcmp(id, "@su_sgdb_site")) return N_("Open steamgriddb.com");
+	if (!strcmp(id, "@su_updates")) return N_("Updates");
+	return NULL;
+}
+static const char* setup_action_value(const char* id) {
+	static char v[2][120];
+	const Config* cfg = suCfg;
+	if (!cfg) return NULL;
+	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) {
+		const char* d = !strcmp(id, "@su_snes") ? cfg->romDir : cfg->psxDir;
+		if (!d[0]) return !strcmp(id, "@su_psx") ? N_("Beside the Super Nintendo's") : N_("Not chosen");
+		const char* t = strrchr(d, '/');
+		char* out = v[!strcmp(id, "@su_psx")];
+		snprintf(out, sizeof(v[0]), "%.*s", (int) sizeof(v[0]) - 1, t && t[1] ? t + 1 : d);
+		return out;
+	}
+	if (!strcmp(id, "@su_bios")) return suBios == 1 ? N_("Found") : suBios == 2 ? N_("Another dump") : N_("Not found");
+	if (!strcmp(id, "@su_updates")) return N_("Check now");
+	return NULL;
+}
+static const char* setup_action_off(const char* id) {
+#ifndef __ANDROID__
+	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) return N_("Can't be changed here");
+#endif
+#ifndef RETRODS_UPDATES
+	if (!strcmp(id, "@su_updates")) return N_("Updates come with RetroDS's releases");
+#endif
+	(void) id;
+	return NULL;
+}
+
+/* a web page in the browser: Android's (an intent), or xdg-open's on Linux */
+static bool open_url(const char* url) {
+	fprintf(stderr, "setup: opening %s\n", url);
+#ifdef __ANDROID__
+	return android_open_url(url);
+#else
+	if (ui_scripted()) return true; /* (a test: nothing opened) */
+	pid_t pid;
+	char* argv[] = { "xdg-open", (char*) url, NULL };
+	extern char** environ;
+	return posix_spawnp(&pid, "xdg-open", NULL, NULL, argv, environ) == 0;
+#endif
+}
+
+/* a row that can't be used now: greyed out, passed over */
+static bool setup_row_off(const Config* cfg, const Setting* st, const char* id) {
+	return st ? set_row_off(cfg, id) != NULL : setup_action_off(id) != NULL;
+}
+
+/* A row used: a setting stepped (dir), or the row's action. The game's screen is kept
+ * only once it's other than RetroDS's pick: back to the pick, it's the pick again (a game
+ * that wants the other screen, Final Fantasy VI, keeps it; FF6-6). */
+static void setup_use(Config* cfg, const Setting* st, const char* id, int dir) {
+	if (st && st->field == SF_DIR) {
+		/* the Xbox games' folder: Android's folder picker, as the other two (kept for RetroDX, #128) */
+		if (dir < 0 || set_row_off(cfg, st->key)) return;
+#ifdef __ANDROID__
+		if (pickPending) return;
+		pickFor = PICK_XBOX;
+		if (android_pick_folder()) pickPending = true;
+		else snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open the file picker.")), suMsgOk = false;
+#endif
+		return;
+	}
+	if (st && !strcmp(st->key, "swap") && !suSwapChosen) {
+		if (!config_setting_step(cfg, st, dir)) return;
+		if (cfg->swap == suPickedBottom) {
+			char path[1100];
+			const char* keys[1] = { "swap" };
+			snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
+			config_kv_remove(path, 1, keys);
+			cfg->swapChosen = false;
+			haptics_tick();
+			fprintf(stderr, "setup: the game's screen is RetroDS's pick again\n");
+		} else {
+			cfg->swapChosen = true;
+			setting_changed(cfg, st);
+		}
+		return;
+	}
+	if (st) {
+		pane_use(cfg, st, id, dir);
+		return;
+	}
+	if (dir < 0 || setup_action_off(id)) return;
+	suMsg[0] = 0;
+	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) {
+#ifdef __ANDROID__
+		if (pickPending) return;
+		pickFor = !strcmp(id, "@su_snes") ? PICK_ROMS : PICK_PSX;
+		if (android_pick_folder()) pickPending = true;
+		else snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open the file picker.")), suMsgOk = false;
+#endif
+	} else if (!strcmp(id, "@su_files")) {
+#ifdef __ANDROID__
+		if (!android_files_ask()) snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open Android's settings: allow All files access for RetroDS there.")), suMsgOk = false;
+#endif
+	} else if (!strcmp(id, "@su_bios")) {
+		suBios = setup_bios_check();
+		snprintf(suMsg, sizeof(suMsg), "%s", suBios ? tr("Looked again.") : tr("Still not found."));
+		suMsgOk = suBios == 1;
+	} else if (!strcmp(id, "@su_sgdb_site")) {
+		const char* url = "https://www.steamgriddb.com/profile/preferences/api";
+		bool ok = open_url(url);
+		snprintf(suMsg, sizeof(suMsg), "%s", ok ? tr("Opened in the browser: sign in, then copy your key.") : tr("Couldn't open the browser: steamgriddb.com, your profile > Preferences > API."));
+		suMsgOk = ok;
+	} else if (!strcmp(id, "@su_updates")) {
+#ifdef RETRODS_UPDATES
+		updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
+#endif
+	} else {
+		page_action(cfg, id); /* (SteamGridDB's key, RetroAchievements' sign-in: Integrations' own) */
+	}
+}
+
+/* the page's parts' places */
+typedef struct {
+	SDL_Rect panel, next, skip, back;
+	int textY, x, w; /* the words, from textY */
+	int px;
+} SetupGeom;
+static SetupGeom setup_geom(int scr) {
+	SetupGeom g;
+	int px = (int) ui_px(scr);
+	g.px = px;
+	g.panel = set_panel(scr);
+	SDL_Rect p = g.panel;
+	int h = px * BACK_H, y = p.y + p.h - px * 5 - h, gap = px * 3;
+	g.back = (SDL_Rect) { p.x + px * 6, y, px * BACK_W, h };
+	g.next = (SDL_Rect) { p.x + p.w - px * 6 - px * 52, y, px * 52, h };
+	int sx = g.back.x + g.back.w + gap;
+	g.skip = (SDL_Rect) { sx, y, g.next.x - gap - sx, h };
+	g.textY = p.y + px * 27;
+	g.x = p.x + px * 10;
+	g.w = p.w - px * 20;
+	return g;
+}
+static SDL_Rect setup_row(const SetupGeom* g, int y0, int i) {
+	return (SDL_Rect) { g->panel.x + g->px * 6, y0 + i * (g->px * 18), g->panel.w - g->px * 12, g->px * 16 };
+}
+/* where the rows start: under the words */
+static int setup_rows_y(const SetupGeom* g, int step) {
+	return g->textY + ui_font_wrap_height(TF_BODY, g->w, g->px * 9 / 2, setup_text(step)) + g->px * 6;
+}
+
+/* the steps as dots: those done and this one in the player's Color */
+static void draw_setup_dots(int scr, int x, int y, int step, int px, bool centred) {
+	int at = 0, n = setup_shown(step, &at), d = px * 2, gap = px * 3, w = n * d + (n - 1) * gap;
+	if (centred) x -= w / 2;
+	for (int i = 0; i < n; ++i)
+		ui_fill_round(scr, (SDL_Rect) { x + i * (d + gap), y, d, d }, i <= at ? ui_accent_color(AC_SEL_MID) : (SDL_Color) { 90, 88, 110, 255 }, d / 2);
+}
+
+/* the pause menu's picture, in the layout set and the theme's light or dark (Look and Feel's) */
+static void draw_setup_pause_pic(const Config* cfg, int scr, SDL_Rect area) {
+	bool light = ui_theme_light();
+	int id = pause_gallery(cfg) ? (light ? MENU_PIC_GALLERY_LIGHT : MENU_PIC_GALLERY_DARK) : (light ? MENU_PIC_COMPACT_LIGHT : MENU_PIC_COMPACT_DARK);
+	if (!menuPicTex[id][0] && !menuPicTex[id][1]) ui_load_png(menuImages[id].png, menuImages[id].size, menuPicTex[id], &menuPicW, &menuPicH);
+	int h = SDL_min(area.h, area.w * menuPicH / SDL_max(1, menuPicW)), w = h * menuPicW / SDL_max(1, menuPicH);
+	SDL_Rect pic = { area.x + (area.w - w) / 2, area.y + (area.h - h) / 2, w, h };
+	ui_image(scr, menuPicTex[id], menuPicW, menuPicH, "stretch", &pic);
+}
+
+static void draw_setup(const Config* cfg, int scr) {
+	suCfg = cfg;
+	SetupGeom g = setup_geom(scr);
+	int px = g.px;
+	SDL_Rect p = g.panel;
+	const SetupStep* s = &setupSteps[setupStep];
+	ui_dim(scr, 150);
+	ui_panel(scr, p, px * 4);
+	draw_set_heading(scr, p, tr(s->title), -1);
+	draw_setup_dots(scr, p.x + p.w / 2, p.y + px * 20, setupStep, px, true);
+	ui_font_wrap(scr, TF_BODY, g.x, g.textY, g.w, px * 9 / 2, setup_text(setupStep), C_TEXT);
+	const Setting* rows[4];
+	const char* ids[4];
+	int n = setup_rows(setupStep, rows, ids), y0 = setup_rows_y(&g, setupStep);
+	for (int i = 0; i < n; ++i) {
+		SDL_Rect r = setup_row(&g, y0, i);
+		bool sel = setupSel == i;
+		if (i + 1 < n && !sel && setupSel != i + 1) ui_group_line(scr, r.x + px * 6, r.y + r.h + px, r.w - px * 12);
+		if (sel) ui_key(scr, r, px * 3, KEY_SEL);
+		draw_set_row(cfg, scr, r, rows[i], ids[i], sel);
+	}
+	int y = n ? setup_row(&g, y0, n - 1).y + px * 22 : y0;
+	/* under the rows: the BIOS (Your games), what a row just did, the chosen row's own note
+	 * (the key's, the sign-in's), then where it is later */
+	if (setupStep == SU_GAMES) {
+		const char* line = suBios == 1 ? tr("PlayStation BIOS found: scph5501.bin, the right one.")
+		                 : suBios == 2 ? tr("A scph5501.bin is there, but not the dump RetroDS is tested with: games may not start.")
+		                               : tr("PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios.");
+		y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, line, suBios == 1 ? C_GOLD : C_TEXT) + px * 3;
+		/* the Xbox folder (Beta): what it's for, in one line, no date (the owner, Dec 13, 2026, #128),
+		 * while its row is the one chosen (the owner, Dec 14, 2026) */
+		if (setupSel < n && rows[setupSel] && !strcmp(rows[setupSel]->key, "rom_dir_xbox"))
+			y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(N_("Xbox: RetroDS passes the folder to RetroDX, which sets up and starts NFL 2K5.")), C_DIM) + px * 3;
+	}
+	if (setupSel < n && !rows[setupSel]) {
+		const char* t1 = NULL, * t2 = NULL;
+		char problem[400];
+		if (!strcmp(ids[setupSel], "@sgdb_key")) sgdb_key_notes(&t1, &t2, problem, sizeof(problem));
+		if (!strcmp(ids[setupSel], "@ra")) ra_notes(&t1, &t2, problem, sizeof(problem));
+		if (setup_action_off(ids[setupSel])) t1 = setup_action_off(ids[setupSel]);
+		if (t1) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(t1), C_DIM) + px * 2;
+		if (t2) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, t2, C_GOLD) + px * 2;
+	}
+	if (setupStep == SU_FILES) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(N_("Allow opens Android's page for it: switch it on for RetroDS, then come back.")), C_DIM) + px * 3;
+	if (suMsg[0]) y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, suMsg, suMsgOk ? C_GOLD : C_TEXT) + px * 3;
+	if (nScreens < 2 && s->pic == SUP_PAUSE) {
+		/* (one screen: the pause menu's picture here) */
+		SDL_Rect pic = { g.x, y, g.w, g.back.y - px * 14 - y };
+		draw_setup_pause_pic(cfg, scr, pic);
+		y += pic.h + px * 2;
+	}
+	if (setupStep == SU_SUPPORTED) {
+		/* the supported games, as Help's list has them, a dot of the accent before each */
+		int lh = px * 9, room = g.back.y - px * 6 - y, n = (int) (sizeof(supportedGames) / sizeof(*supportedGames));
+		if (n * lh > room) lh = room / SDL_max(1, n);
+		for (int i = 0; i < n; ++i) {
+			int cy = y + i * lh + lh / 2, d = px * 2;
+			ui_fill_round(scr, (SDL_Rect) { g.x + px, cy - d / 2, d, d }, ui_accent_color(AC_SEL_MID), d / 2);
+			const char* t = supportedGames[i].title;
+			ui_font_text(scr, TF_BOLD, g.x + px * 6, cy, fit_cap(TF_BOLD, SDL_min(px * 9 / 2, lh * 6 / 10), g.w - px * 6, t), t, C_TEXT, -1);
+		}
+		y += n * lh;
+	}
+	if (s->pic == SUP_SCREENS && nScreens > 1) {
+		/* the device's two screens, at their real sizes, the game's lit */
+		y = ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(s->after), C_DIM) + px * 8;
+		float in[2][2];
+		for (int i = 0; i < 2; ++i) {
+			float pp = ui_screen_ppi(i) > 0 ? ui_screen_ppi(i) : 300;
+			in[i][0] = screens[i].rect.w / pp, in[i][1] = screens[i].rect.h / pp;
+		}
+		int room = g.back.y - px * 6 - y;
+		float k = room / (in[0][1] + in[1][1] + 0.3f);
+		int gy = y;
+		for (int i = 0; i < 2; ++i) {
+			int w = (int) (in[i][0] * k), h = (int) (in[i][1] * k);
+			SDL_Rect d = { p.x + (p.w - w) / 2, gy, w, h };
+			bool game = (cfg->swap ? 1 : 0) == i;
+			/* (cards, not keys: a key this small is drawn as a capsule) */
+			if (game) ui_fill_round(scr, d, ui_key_mid(KEY_LIT), px * 3), ui_dark_layer(scr, d); /* (its text in its own ink, not the light theme's) */
+			else ui_group(scr, d, px * 3);
+			const char* label = game ? tr("Game") : tr("Second screen");
+			ui_font_text(scr, TF_BOLD, d.x + d.w / 2, d.y + d.h / 2, fit_cap(TF_BOLD, px * 5, d.w - px * 4, label), label,
+			             game ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT, 0); /* (on the lit card: its ink, as Settings' groups) */
+			gy += h + (int) (0.3f * k);
+		}
+	} else if (s->after) {
+#ifdef __ANDROID__
+		bool warn = setupStep == SU_UPDATES || setupStep == SU_FILES; /* (Android deletes the app's own folder, states with it, on uninstall) */
+#else
+		bool warn = false;
+#endif
+		ui_font_wrap(scr, TF_BODY, g.x, y, g.w, px * 4, tr(s->after), warn ? C_GOLD : C_DIM);
+	}
+	/* the buttons: Back (bottom left, as on every page: #107), Skip setup, Next */
+	int at = 0, shown = setup_shown(setupStep, &at);
+	bool first = at == 0, last = at == shown - 1;
+	int b = setupSel - n; /* 0 Next, 1 Skip, 2 Back */
+	ui_inactive(first);
+	ui_key(scr, g.back, px * 3, b == 2 ? KEY_SEL : KEY_PLAIN);
+	ui_label(scr, g.back.x + g.back.w / 2, g.back.y + g.back.h / 2, px * 5, "Back", first ? C_OFF : C_TEXT);
+	ui_inactive(false);
+	if (!last) {
+		ui_key(scr, g.skip, px * 3, b == 1 ? KEY_SEL : KEY_PLAIN);
+		label_fit(scr, g.skip.x + g.skip.w / 2, g.skip.y + g.skip.h / 2, px * 5, g.skip.w - px * 4, g.skip.h, tr(setup_files_b() ? N_("Not now") : N_("Skip setup")));
+	}
+	const char* nw = setup_files_b() ? N_("Allow") : setupStep == SU_FILES ? N_("Not now") : first ? N_("Start") : last ? N_("Done") : N_("Next");
+	ui_key(scr, g.next, px * 3, b == 0 ? KEY_SEL : KEY_LIT);
+	ui_label(scr, g.next.x + g.next.w / 2, g.next.y + g.next.h / 2, px * 5, nw, b == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT)));
+}
+
+/* the step's icon on a key of the player's Color, centred in b (square); the logo for the first and last */
+static void draw_setup_icon(int scr, int step, SDL_Rect b) {
+	if (setupSteps[step].icon < 0) {
+		load_brand();
+		int id = ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO;
+		int lh = b.h * 55 / 100, lw = brandH[id] ? brandW[id] * lh / brandH[id] : 0;
+		draw_brand(scr, id, b.x + (b.w - lw) / 2, b.y + (b.h - lh) / 2, lh);
+		return;
+	}
+	SDL_Rect k = { b.x + b.w / 10, b.y + b.h / 10, b.w * 8 / 10, b.h * 8 / 10 };
+	ui_key(scr, k, k.w / 5, KEY_SEL);
+	SDL_Rect ib = { k.x + k.w / 5, k.y + k.h / 5, k.w * 3 / 5, k.h * 3 / 5 };
+	game_page_icon(scr, setupSteps[step].icon, ib, C_TEXT, ui_key_mid(KEY_SEL));
+}
+
+/* The other screen, the brand header (the owner's pick, Dec 13, 2026): the logo at the top
+ * left as on the game list, the step's number at the top right, its title large with the
+ * accent under it and the dots, and its picture to the right: the game's screen and the
+ * second screen, the pause menu, or its icon on a key. */
+static void draw_setup_other(const Config* cfg, int scr) {
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr);
+	const SetupStep* s = &setupSteps[setupStep];
+	load_brand(); /* (the hint pill's A and B too) */
+	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG)); /* (the list's art and words not through it) */
+	int id = ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO;
+	draw_brand(scr, id, px * 12, px * 10, px * 18);
+	int at = 0, n = setup_shown(setupStep, &at);
+	char count[64];
+	snprintf(count, sizeof(count), tr("Step %d of %d"), at + 1, n);
+	ui_font_text(scr, TF_BOLD, r.w - px * 14, px * 19, px * 6, count, C_DIM, 1);
+	int x = px * 16, w = r.w * 46 / 100 - x;
+	int cap = fit_cap(TF_BOLD, px * 16, w, tr(s->title));
+	int lines = ui_font_wrap_height(TF_BOLD, w, cap, tr(s->title));
+	int y = ui_font_wrap(scr, TF_BOLD, x, r.h / 2 - px * 6 - lines / 2, w, cap, tr(s->title), C_TEXT);
+	ui_fill_round(scr, (SDL_Rect) { x, y + px * 4, px * 30, px * 2 }, ui_accent_color(AC_SEL_MID), px);
+	draw_setup_dots(scr, x, y + px * 10, setupStep, px, false);
+	SDL_Rect area = { r.w * 52 / 100, px * 34, r.w * 44 / 100, r.h - px * 64 };
+	if (s->pic == SUP_SCREENS) {
+		/* which this screen is: the game's, or the second screen */
+		bool gameHere = (cfg->swap ? 1 : 0) == scr;
+		int h = SDL_min(area.h, area.w * 3 / 4), bw = h * 4 / 3;
+		SDL_Rect b = { area.x + (area.w - bw) / 2, area.y + (area.h - h) / 2, bw, h };
+		ui_key(scr, b, px * 4, gameHere ? KEY_LIT : KEY_PLAIN);
+		int c = SDL_min(px * 12, h / 6);
+		SDL_Color ink = gameHere ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT;
+		ui_font_text(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2 - c / 2, c, gameHere ? tr("The game") : tr("The second screen"), ink, 0);
+		ui_font_text(scr, TF_BODY, b.x + b.w / 2, b.y + b.h / 2 + c, c / 2, gameHere ? tr("Here, on this screen") : tr("Maps, items and menus here"), ink, 0);
+	} else if (s->pic == SUP_PAUSE) {
+		draw_setup_pause_pic(cfg, scr, area);
+	} else {
+		int d = SDL_min(area.h, px * 84);
+		draw_setup_icon(scr, setupStep, (SDL_Rect) { area.x + (area.w - d) / 2, area.y + (area.h - d) / 2, d, d });
+	}
+	draw_hint_pill(cfg, scr);
+}
+
+/* Between steps (the owner's pick, Dec 13, 2026): the page on the list's screen slides
+ * (Next to the left, Back to the right), the other screen's picture fades; both pages
+ * drawn once and kept as pictures, SETUP_ANIM_MS, eased as RetroDS's other motion */
+#define SETUP_ANIM_MS 260
+static int suFrom = -1, suFromSel, suDir; /* the step left (-1: none moving), and which way */
+static SDL_Texture* suSnap[2][2][2];      /* [the old page, the new][screen][view] */
+static int suSnapW[2][2], suSnapH[2][2];
+static Uint32 suAnimAt;
+static bool suSnapped;
+static void setup_anim_free(void) {
+	for (int k = 0; k < 2; ++k)
+		for (int sc = 0; sc < 2; ++sc) ui_free_image(suSnap[k][sc]);
+	suSnapped = false;
+}
+
+/* opens the setup at a step (first: it's opening) */
+static void setup_go(const Config* cfg, int step) {
+	suCfg = cfg;
+	if (!setupOpen) {
+		suPickedBottom = cfg->swap, suSwapChosen = cfg->swapChosen;
+		suFrom = -1, suMsg[0] = 0, suBios = -1;
+		fprintf(stderr, "setup: opened\n");
+	} else if (step != setupStep) {
+		setup_anim_free();
+		suFrom = setupStep, suFromSel = setupSel, suDir = step > setupStep ? 1 : -1;
+		suMsg[0] = 0, raMsg[0] = 0, keyMsg[0] = 0;
+	}
+	setupOpen = true;
+	setupStep = SDL_clamp(step, 0, SU_COUNT - 1);
+	if (!setup_step_shown(setupStep)) setupStep = setup_step_from(setupStep, 1); /* (asked for one this device hasn't) */
+	if (setupStep == SU_GAMES && suBios < 0) suBios = setup_bios_check();
+	const Setting* rows[4];
+	const char* ids[4];
+	setupSel = setup_rows(setupStep, rows, ids); /* (Next) */
+	fprintf(stderr, "setup: %s\n", setupSteps[setupStep].title);
+}
+
+/* the setup was finished or skipped: not again on the next start */
+static void setup_mark_done(Config* cfg, const char* why) {
+	char path[1100];
+	const char* kv[1][2] = { { "setup_done", "1" } };
+	mkdirs(cfg->stateDir);
+	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg->stateDir);
+	config_kv_update(path, "# written by retrods's menus; overrides retrods.cfg", 1, kv);
+	cfg->setupDone = true;
+	fprintf(stderr, "setup: %s\n", why);
+}
+
+/* Not now on Your files: remembered (the launcher reminds at each start that RetroDS's files are
+ * in its own folder), then the next step */
+static void setup_files_not_now(Config* cfg, int next) {
+#ifdef __ANDROID__
+	if (!setup_files_test()) android_files_not_now(); /* (a test's Not now isn't kept: it's the app's, not the test folder's) */
+#endif
+	fprintf(stderr, "setup: All files access: not now\n");
+	setup_go(cfg, next);
+}
+
+/* a frame's input; false when the setup closes (suDone: with Done) */
+static bool setup_input(Config* cfg, int ls) {
+#ifdef __ANDROID__
+	if (setupStep == SU_FILES && android_files_allowed() && !setup_files_test()) {
+		/* back from Android's page with access allowed: RetroDS starts again in its RetroDS
+		 * folder (until now its files were in its own: LauncherActivity.dataDir), and the setup
+		 * opens there afresh, at Welcome (Your files isn't a step any more) */
+		static bool asked;
+		if (!asked) asked = true, fprintf(stderr, "setup: All files access allowed: RetroDS starts again in its folder\n"), android_restart();
+		return true;
+	}
+#endif
+	sgdb_key_poll();
+	ra_dialog_poll();
+	if (typing) return true; /* (SteamGridDB's key or the sign-in typed here: the keyboard's, until Enter or Esc) */
+	const Setting* rows[4];
+	const char* ids[4];
+	int n = setup_rows(setupStep, rows, ids), b = setupSel - n;
+	int at = 0, shown = setup_shown(setupStep, &at);
+	bool first = at == 0, last = at == shown - 1;
+	int next = setup_step_from(setupStep, 1), prev = setup_step_from(setupStep, -1);
+	/* Up and Down through the rows, greyed-out ones passed over, then the buttons along the bottom */
+	if (btn_pressed(B_DOWN) && setupSel < n) {
+		int k = setupSel + 1;
+		while (k < n && setup_row_off(cfg, rows[k], ids[k])) ++k;
+		setupSel = k < n ? k : n; /* (past the last row: Next) */
+	}
+	if (btn_pressed(B_UP)) {
+		int k = SDL_min(setupSel, n) - 1;
+		while (k >= 0 && setup_row_off(cfg, rows[k], ids[k])) --k;
+		if (k >= 0) setupSel = k;
+	}
+	if (setupSel >= n && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
+		/* along the bottom, left to right: Back, Skip setup, Next (Back not on the first step, Skip not on the last) */
+		int order[3], k = 0;
+		if (!first) order[k++] = 2;
+		if (!last) order[k++] = 1;
+		order[k++] = 0;
+		int i = 0;
+		while (i < k && order[i] != b) ++i;
+		i = SDL_clamp(i + (btn_pressed(B_RIGHT) ? 1 : -1), 0, k - 1);
+		setupSel = n + order[i];
+	} else if (setupSel < n && rows[setupSel] && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
+		setup_use(cfg, rows[setupSel], ids[setupSel], btn_pressed(B_RIGHT) ? 1 : -1);
+	}
+	b = setupSel - n;
+	if (btn_pressed(B_A) || btn_pressed(B_START)) {
+		if (setupSel < n) setup_use(cfg, rows[setupSel], ids[setupSel], 1);
+		else if (b == 0 && setup_files_b()) setup_use(cfg, NULL, "@su_files", 1); /* (b: Allow) */
+		else if (b == 1 && setup_files_b()) setup_files_not_now(cfg, next);
+		else if (b == 0 && last) return suDone = true, false;
+		else if (b == 0) setup_go(cfg, next);
+		else if (b == 1) return suDone = false, false;
+		else if (!first) setup_go(cfg, prev);
+	}
+	if ((btn_pressed(B_B) || btn_released(B_HOME)) && !first) setup_go(cfg, prev);
+	Pointer pt;
+	while (ui_next_pointer(&pt)) {
+		if (pt.screen != ls || pt.kind != 1) continue;
+		SetupGeom g = setup_geom(ls);
+		SDL_Point q = { pt.x, pt.y };
+		if (setup_files_b() && SDL_PointInRect(&q, &g.next)) {
+			setup_use(cfg, NULL, "@su_files", 1);
+			return true;
+		}
+		if (setup_files_b() && SDL_PointInRect(&q, &g.skip)) {
+			setup_files_not_now(cfg, next);
+			return true;
+		}
+		if (SDL_PointInRect(&q, &g.next)) {
+			if (last) return suDone = true, false;
+			setup_go(cfg, next);
+			return true;
+		}
+		if (!last && SDL_PointInRect(&q, &g.skip)) return suDone = false, false;
+		if (!first && SDL_PointInRect(&q, &g.back)) {
+			setup_go(cfg, prev);
+			return true;
+		}
+		int y0 = setup_rows_y(&g, setupStep);
+		for (int i = 0; i < n; ++i) {
+			SDL_Rect r = setup_row(&g, y0, i);
+			if (!SDL_PointInRect(&q, &r) || setup_row_off(cfg, rows[i], ids[i])) continue;
+			setupSel = i;
+			/* the left part of the value steps back, the rest forward (as Settings' rows) */
+			int d = rows[i] && q.x > r.x + r.w * 62 / 100 && q.x < r.x + r.w * 75 / 100 ? -1 : 1;
+			setup_use(cfg, rows[i], ids[i], d);
+		}
+	}
+	return true;
+}
+
+/* one frame of the setup as it rests: its page on the list's screen, its picture on the other */
+static void setup_frame(Config* cfg, int ls, int sel, int scroll) {
+	draw_list(cfg, ls, sel, scroll);
+	if (setupOpen) draw_setup(cfg, ls);
+	if (setupOpen) hints_begin(), hint(HK_A, N_("Choose")), hint(HK_B, N_("Back"));
+	if (setupOpen && nScreens > 1) draw_setup_other(cfg, ui_other_screen()); /* (in place of the game's art) */
+	else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+}
+/* between two steps, e from 0 (the old page) to 1 (the new): the list's screen slides, the other fades */
+static void setup_anim_draw(int ls, float e) {
+	for (int sc = 0; sc < nScreens && sc < 2; ++sc) {
+		SDL_Rect r = screens[sc].rect;
+		if (sc == ls) {
+			int dx = (int) (suDir * e * r.w);
+			SDL_Rect a = { -dx, 0, r.w, r.h }, b = { suDir * r.w - dx, 0, r.w, r.h };
+			ui_image(sc, suSnap[0][sc], suSnapW[0][sc], suSnapH[0][sc], "stretch", &a);
+			ui_image(sc, suSnap[1][sc], suSnapW[1][sc], suSnapH[1][sc], "stretch", &b);
+		} else {
+			SDL_Rect a = { 0, 0, r.w, r.h };
+			ui_image(sc, suSnap[1][sc], suSnapW[1][sc], suSnapH[1][sc], "stretch", &a);
+			ui_image_alpha(sc, suSnap[0][sc], suSnapW[0][sc], suSnapH[0][sc], "stretch", &a, (Uint8) (255 * (1 - e)));
+		}
+	}
+}
+/* a frame of the setup: at rest, or moving between two steps */
+static void setup_draw(Config* cfg, int ls, int sel, int scroll) {
+	if (suFrom < 0) {
+		setup_frame(cfg, ls, sel, scroll);
+		return;
+	}
+	if (!suSnapped) {
+		/* the step left and the step come, each drawn once and kept */
+		int keep = setupStep, keepSel = setupSel;
+		setupStep = suFrom, setupSel = suFromSel;
+		setup_frame(cfg, ls, sel, scroll);
+		for (int sc = 0; sc < nScreens && sc < 2; ++sc) ui_snapshot_screen(sc, suSnap[0][sc], &suSnapW[0][sc], &suSnapH[0][sc]);
+		setupStep = keep, setupSel = keepSel;
+		ui_clear();
+		setup_frame(cfg, ls, sel, scroll);
+		for (int sc = 0; sc < nScreens && sc < 2; ++sc) ui_snapshot_screen(sc, suSnap[1][sc], &suSnapW[1][sc], &suSnapH[1][sc]);
+		ui_clear();
+		suSnapped = true, suAnimAt = ui_clock_ms();
+	}
+	float t = (float) (ui_clock_ms() - suAnimAt) / SETUP_ANIM_MS;
+	if (t >= 1) {
+		suFrom = -1, setup_anim_free();
+		setup_frame(cfg, ls, sel, scroll);
+	} else {
+		setup_anim_draw(ls, wipe_ease(t));
+	}
+}
+
+/* Done: the setup's last page, kept, the band across both screens with the game list behind it */
+static Config* suEndCfg;
+static int suEndLs, suEndSel, suEndScroll;
+static void setup_end_list(void) {
+	draw_list(suEndCfg, suEndLs, suEndSel, suEndScroll);
+	if (nScreens > 1) draw_preview(suEndCfg, ui_other_screen(), suEndSel);
+}
+static void setup_end(Config* cfg, int ls, int sel, int scroll) {
+	ui_clear();
+	setup_frame(cfg, ls, sel, scroll);
+	suEndCfg = cfg, suEndLs = ls, suEndSel = sel, suEndScroll = scroll;
+	wipe_setup_end(cfg, setup_end_list);
+}
+
+/* Whether the setup opens as the game list does: on a fresh install's first start (no
+ * settings, no game list's file, no last game in the state folder yet; an update over an
+ * older version has them, and is marked as done without showing it), or when asked for
+ * (setup_show: the tests). A scripted run doesn't open it by itself unless
+ * setup_first_start_test asks for the rule (the cases, a Duo run). */
+static bool setup_due(Config* cfg) {
+	static bool looked;
+	if (looked) return false;
+	looked = true;
+	if (cfg->setupShow) return true;
+	if (cfg->setupDone) return false;
+	const char* files[] = { "prefs.cfg", "library.cfg", "last_game.txt" };
+	bool fresh = true;
+	for (size_t i = 0; i < sizeof(files) / sizeof(*files); ++i) {
+		char path[1100];
+		struct stat st;
+		snprintf(path, sizeof(path), "%s/%s", cfg->stateDir, files[i]);
+		if (!stat(path, &st)) fresh = false;
+	}
+	if (ui_scripted() && !cfg->setupFirstStartTest) return false; /* (a test asks for the rule with setup_first_start_test) */
+	if (!fresh) {
+		setup_mark_done(cfg, "not shown (RetroDS was here before: an update)");
+		return false;
+	}
+	fprintf(stderr, "setup: RetroDS's first start\n");
+	return true;
+}
+
 static bool openIntegrations;
 void library_open_integrations(void) {
 	openIntegrations = true;
@@ -5179,6 +6030,10 @@ static void list_haptics(int ls, int sel, bool starting, bool helpOpen, int help
 	}
 	if (updatesOpen) {
 		haptics_menu(HP_UPDATES, updatesSel, 0);
+		return;
+	}
+	if (setupOpen) {
+		haptics_menu(HP(HP_SETUP, setupStep), setupSel, 0); /* (the setup, #81: its step, its row or button) */
 		return;
 	}
 #ifdef __ANDROID__
@@ -5276,6 +6131,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		setPage = SP_INTEGRATIONS, setSel = 0;
 		pane_open_at(SP_INTEGRATIONS, "@ra");
 	}
+	if (setup_due(cfg)) setup_go(cfg, cfg->setupStep); /* (a fresh install's first start, or asked for: #81) */
 	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
 	ui_on_foreground(update_auto_check); /* and when RetroDS comes back to the front (a game sets its own) */
 #ifdef RETRODS_UPDATES
@@ -5398,6 +6254,49 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			continue;
 		}
 #endif
+		if (setupAsked) {
+			/* (Settings > System > Setup: Settings closes, the setup opens at its first step) */
+			setupAsked = false;
+			settingsOpen = false, setPage = SP_HOME;
+			setup_go(cfg, 0);
+		}
+		if (setupOpen) {
+			/* the setup (#81): its page on the list's screen, its picture on the other */
+#ifdef __ANDROID__
+			if (settings_poll(cfg)) suGamesChanged = true; /* (a ROM folder chosen in Android's picker) */
+			if (!pickPending && settingsMsg[0]) snprintf(suMsg, sizeof(suMsg), "%s", settingsMsg), suMsgOk = false, settingsMsg[0] = 0;
+#endif
+			if (suGamesChanged || setRescan) {
+				/* (the folders, or Games shown: the list made again behind the setup) */
+				suGamesChanged = setRescan = false;
+				free_thumbs();
+				free_tiles();
+				scan(cfg);
+				thumbs_forget();
+				sel = nGames ? 0 : -1;
+				scroll = 0;
+				if (setupStep == SU_GAMES) snprintf(suMsg, sizeof(suMsg), trn("%d game found.", "%d games found.", nGames), nGames), suMsgOk = nGames > 0;
+			}
+			if (!setup_input(cfg, ls)) {
+				setupOpen = false, suFrom = -1, setup_anim_free();
+				setup_mark_done(cfg, suDone ? "done" : "skipped");
+				if (suDone) {
+					/* Done: the setup's last page, then the band across both screens to the list */
+					suDone = false;
+					setupOpen = true;
+					setup_end(cfg, ls, sel, scroll);
+					setupOpen = false;
+				}
+				haptics_none();
+				continue;
+			}
+			pressed = false;
+			ui_clear();
+			setup_draw(cfg, ls, sel, scroll);
+			list_present();
+			SDL_Delay(15);
+			continue;
+		}
 		if (supportedOpen) {
 			/* Help: L1 / R1 (or a tap) between its tabs; on Supported Games,
 			 * Left / Right between the list's switch (show_all, kept for all

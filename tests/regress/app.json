@@ -128,7 +128,7 @@
   {
    "id": "app-bug-report-game-list",
    "rules": [],
-   "expect": "The game list's Settings > System has Submit a bug report above Reset settings and Delete per-game settings. Chosen: the row's text asks for what went wrong; 'the list scrolls slowly' typed and Enter: 'Bug report saved in bug-reports' in its place. The report is the app's: the info (made from the game list, the note, the device, every setting, the log's end) and the picture of both screens; no state, no keys.",
+   "expect": "The game list's Settings > System has Submit a bug report (under Setup, #81) above Reset settings and Delete per-game settings. Chosen: the row's text asks for what went wrong; 'the list scrolls slowly' typed and Enter: 'Bug report saved in bug-reports' in its place. The report is the app's: the info (made from the game list, the note, the device, every setting, the log's end) and the picture of both screens; no state, no keys.",
    "state": "list",
    "golden": [],
    "script": [
@@ -145,6 +145,8 @@
     "+6 A",
     "+4 -",
     "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
     "+4 -",
     "+6 DOWN",
     "+4 -",
@@ -957,6 +959,353 @@
      "type": "log",
      "what": "opened by the combo, closed by HOME",
      "match": "menu: opened\\n(?:(?!menu: )[^\\n]*\\n)*menu: closed\\n"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-walk",
+   "rules": [],
+   "expect": "#81, the setup (docs/MENUS.md, The setup), opened with setup_show and walked with A on Next to the end: Welcome (Start, no Back), Your look (Light/dark mode, Color), Your games (the two folders and the BIOS: Not found, with where it goes), the game's screen (RetroDS picked the bottom screen on the Duo's sizes; the device's two screens drawn, the game's lit; the top screen says it's the second screen), Supported Games (the owner's words, then the six supported games listed under Games shown), the pause menu (its picture on the top screen), Game art (the switch, Open steamgriddb.com and the key), Achievements (Sign in), Updates (the warning in gold), All set (Done, no Skip setup). Video clips isn't a step here (no encoder on the PC). Each page on the top screen is the brand header: the logo at the top left, 'Step N of 10' at the top right, the title with the accent under it and the dots, the step's icon on a key of the accent. Each step is one tick; Done closes it (no band in a scripted run) and the game list is there.",
+   "state": "list",
+   "settings": {
+    "setup_show": "1"
+   },
+   "golden": [
+    "welcome",
+    "games",
+    "screen",
+    "pause",
+    "art",
+    "done"
+   ],
+   "script": [
+    "60 SHOT:welcome",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:look",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:games",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:screen",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:supported",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:pause",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:art",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:achievements",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:updates",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:done",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "every step in order, then done",
+     "match": "setup: opened\\n(.*\\n)*setup: Welcome\\ to\\ RetroDS\\n(.*\\n)*setup: Your\\ look\\n(.*\\n)*setup: Your\\ games\\n(.*\\n)*setup: The\\ game's\\ screen\\n(.*\\n)*setup: Supported\\ Games\\n(.*\\n)*setup: The\\ pause\\ menu\\n(.*\\n)*setup: Game\\ art\\n(.*\\n)*setup: Achievements\\n(.*\\n)*setup: Updates\\n(.*\\n)*setup: All\\ set\\n(.*\\n)*setup: done"
+    },
+    {
+     "type": "log",
+     "what": "a tick for each step",
+     "match": "haptics: 1 tick \\(menu 22\\.[0-9]+, item"
+    },
+    {
+     "type": "log",
+     "what": "done written, so it isn't shown again",
+     "match": "setup: done"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-skip-and-again",
+   "rules": [],
+   "expect": "#81: on the setup's first page Left goes from Next to Skip setup (Back isn't there on the first step), A skips it: the game list. Then Settings > System has Setup (Down three times from Language, past Updates and Save states) (its note: the first start's steps again), and choosing it opens the setup again at its first step.",
+   "state": "list",
+   "settings": {
+    "setup_show": "1"
+   },
+   "golden": [
+    "system"
+   ],
+   "script": [
+    "60 LEFT",
+    "+4 -",
+    "+6 SHOT:skip",
+    "+4 A",
+    "+4 -",
+    "+20 SHOT:list",
+    "+10 START",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+6 DOWN",
+    "+4 -",
+    "+10 SHOT:system",
+    "+4 A",
+    "+4 -",
+    "+30 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "skipped, then opened again from System",
+     "match": "setup: opened\\n(.*\\n)*setup: skipped\\n(.*\\n)*setup: opened\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-screen",
+   "rules": [],
+   "expect": "#81: the game's screen step (setup_step=4). Up to its row (Game screen: Bottom screen, RetroDS's pick on the Duo's sizes); Right steps it to Top screen: kept for all games (swap = 0), the drawing lights the top screen and the top screen says it's the game's. Left steps it back to Bottom: RetroDS's pick again, so swap leaves prefs.cfg (a game that wants the other screen, FF6, keeps it).",
+   "state": "list",
+   "settings": {
+    "setup_show": "1",
+    "setup_step": "4"
+   },
+   "golden": [
+    "top"
+   ],
+   "script": [
+    "60 UP",
+    "+4 -",
+    "+6 RIGHT",
+    "+4 -",
+    "+16 SHOT:top",
+    "+4 LEFT",
+    "+4 -",
+    "+16 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "kept, then RetroDS's pick again",
+     "match": "setting: swap = 0 \\(all games\\)\\n(.*\\n)*setup: the game's screen is RetroDS's pick again"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-back",
+   "rules": [],
+   "expect": "#81 with #126's Back: the setup opened at Your games (setup_step=3). HOME (the device's Back on the Duo since #126) steps back a page: Your look; B steps back again: Welcome. On Welcome, HOME and B do nothing: the setup stays open (not skipped, no pause menu, the game list doesn't close), Welcome still showing. (If the app had closed, the last picture would be missing.)",
+   "state": "list",
+   "settings": {
+    "setup_show": "1",
+    "setup_step": "3"
+   },
+   "golden": [
+    "still"
+   ],
+   "script": [
+    "60 HOME",
+    "+4 -",
+    "+30 SHOT:look",
+    "+4 B",
+    "+4 -",
+    "+30 SHOT:welcome",
+    "+4 HOME",
+    "+4 -",
+    "+10 B",
+    "+4 -",
+    "+30 SHOT:still"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "back a page twice, to Welcome",
+     "match": "setup: Your games\\n(.*\\n)*setup: Your look\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
+   ],
+   "never_log": [
+    "setup: skipped",
+    "setup: done"
+   ]
+  },
+  {
+   "id": "app-setup-first-start",
+   "rules": [],
+   "expect": "#81's first-start rule (setup_first_start_test: as an unscripted start): in a fresh RetroDS folder (no prefs.cfg, library.cfg or last_game.txt) the setup opens with the game list, at Welcome.",
+   "state": "list",
+   "settings": {
+    "setup_first_start_test": "1"
+   },
+   "golden": [],
+   "script": [
+    "60 SHOT:welcome"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "opened on the first start",
+     "match": "setup: RetroDS's first start\\n(.*\\n)*setup: opened\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-first-start-again",
+   "rules": [],
+   "expect": "#81: RetroDS closed in the middle of the setup (an earlier start that quit on Your look): the next start opens it again, at Welcome.",
+   "state": "list",
+   "settings": {
+    "setup_first_start_test": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "setup_first_start_test": "1"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+30 SHOT:before"
+    ]
+   },
+   "script": [
+    "60 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "opened again",
+     "match": "setup: RetroDS's first start\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-first-start-done",
+   "rules": [],
+   "expect": "#81: an earlier start skipped the setup (Left to Skip setup, A): setup_done is in prefs.cfg, and the next start opens the game list without it.",
+   "state": "list",
+   "settings": {
+    "setup_first_start_test": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "setup_first_start_test": "1"
+    },
+    "script": [
+     "60 LEFT",
+     "+4 -",
+     "+6 A",
+     "+4 -",
+     "+30 SHOT:before"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [],
+   "never_log": [
+    "setup: opened"
+   ]
+  },
+  {
+   "id": "app-setup-first-start-update",
+   "rules": [],
+   "expect": "#81: an update over a version from before the setup: the earlier start (without the rule, as an older version) switched the list to names (X), so library.cfg is there. The next start doesn't show the setup and writes setup_done, so it's never shown.",
+   "state": "list",
+   "settings": {
+    "setup_first_start_test": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "script": [
+     "60 X",
+     "+4 -",
+     "+20 SHOT:before"
+    ]
+   },
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "marked done without showing it",
+     "match": "setup: not shown \\(RetroDS was here before: an update\\)"
+    }
+   ],
+   "never_log": [
+    "setup: opened"
+   ]
+  },
+  {
+   "id": "app-setup-files",
+   "rules": [],
+   "expect": "#81, the owner's pick B: without All files access (setup_files_test=1 stands for Android's answer) the setup opens at Your files: why RetroDS needs it, that Allow opens Android's page, the warning (grey here, gold on Android, where the app's own folder is deleted on uninstall); along the bottom Back (greyed), Not now, and Allow lit in the accent. 'Step 1 of 11' on the PC (12 on Android). Left to Not now, A: remembered, then Welcome.",
+   "state": "list",
+   "settings": {
+    "setup_show": "1",
+    "setup_files_test": "1"
+   },
+   "golden": [
+    "files"
+   ],
+   "script": [
+    "60 SHOT:files",
+    "+4 LEFT",
+    "+4 -",
+    "+6 A",
+    "+4 -",
+    "+30 SHOT:welcome"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Not now, then Welcome",
+     "match": "setup: Your files\\n(.*\\n)*setup: All files access: not now\\n(.*\\n)*setup: Welcome to RetroDS"
+    }
+   ]
+  },
+  {
+   "id": "app-setup-xbox",
+   "rules": [],
+   "expect": "#81's Xbox folder (the owner, Dec 13 and 14, 2026; #128): Your games (setup_step=3) has Xbox games under the Super Nintendo and PlayStation rows, a Beta tag (a small lit key of the accent) beside its name and its folder's own name as the value (xbox). The page names .xiso or .iso and says nothing of where folders are set. Here (the PC) the folder rows are greyed and Next is chosen, so the line on RetroDX, shown only while the Xbox row is chosen (on Android), isn't there.",
+   "state": "list",
+   "settings": {
+    "setup_show": "1",
+    "setup_step": "3",
+    "rom_dir_xbox": "/storage/emulated/0/ROMs/xbox"
+   },
+   "golden": [
+    "games"
+   ],
+   "script": [
+    "60 SHOT:games"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on Your games",
+     "match": "setup: Your games"
     }
    ]
   }

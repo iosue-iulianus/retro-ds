@@ -1970,6 +1970,10 @@ static bool sw_render(int v) {
 		return false;
 	}
 	if (forClip && sig == rv->lastSig) ++clipForced;
+	/* (a snapshot, ui_snapshot_screen: drawn and read back, never shown: shown, the old page then
+	 * the new flashed on the Duo before the setup's move between them, #81; ui_present draws it
+	 * again and shows it) */
+	bool readOnly = swReadDst != NULL;
 	Uint64 t0 = SDL_GetPerformanceCounter();
 	SDL_Renderer* ren = views[v].ren;
 	bool second = views[v].offwin && !views[v].surf; /* the GPU second screen */
@@ -2011,7 +2015,7 @@ static bool sw_render(int v) {
 	}
 	replaying = false;
 	SDL_RenderSetClipRect(ren, NULL);
-	if (clipMode && !views[v].surf) {
+	if (clipMode && !views[v].surf && !readOnly) {
 		/* the clip's copy of each screen this view shows (clip.c), in GL's
 		 * coordinates: from the bottom left of the second display's part of
 		 * the surface, or of the game window */
@@ -2033,13 +2037,19 @@ static bool sw_render(int v) {
 	}
 	if (second) {
 		SDL_RenderFlush(ren);
-		android_second_end(); /* stays the current surface until the other view draws */
+		if (readOnly) android_second_end_unshown();
+		else android_second_end(); /* stays the current surface until the other view draws */
 		SDL_RenderSetViewport(ren, NULL); /* (queued: applies on the next draw, the game screen's) */
-	} else {
+	} else if (!readOnly) {
 #ifdef __ANDROID__
 		if (presentTimed && v == syncApplied) present_time(v, syncEveryApplied); /* (the game activity's screen is presented here on Android, issue #21) */
 #endif
 		SDL_RenderPresent(ren);
+	}
+	if (readOnly) {
+		rv->state = 0; /* (not drawn for the display yet: ui_present's) */
+		rv->drawTicks += SDL_GetPerformanceCounter() - t0;
+		return true;
 	}
 	rv->lastSig = sig;
 	rv->sinceDraw = 0;
@@ -3283,7 +3293,7 @@ bool ui_snapshot_screen(int screen, SDL_Texture* out[2], int* w, int* h) {
 	bool ok;
 #ifdef __ANDROID__
 	if (views[screens[screen].view].retained) {
-		/* drawn now (otherwise at ui_present), read back while it's drawn */
+		/* drawn now and read back, not shown (ui_present draws and shows it, #81) */
 		swReadDst = sf->pixels, swReadRect = r, swReadPitch = sf->pitch, swReadOk = false;
 		sw_render(screens[screen].view);
 		ok = swReadOk;
@@ -4033,7 +4043,12 @@ int ui_font_width(int font, int capPx, const char* text) {
  * ui_title_block (a game's title: the player's own) both end here. */
 static void font_text_raw(int screen, int font, int x, int cy, int capPx, const char* text, SDL_Color c, int align) {
 	if (!text || !text[0] || capPx <= 0) return;
-	c = key_text_color(screen, x, cy, c);
+#ifdef __ANDROID__
+	/* (played back: its colour was worked out as it was recorded; the fills played back before it
+	 * add their layers again, after the keys', and the light theme's ink went onto selected keys) */
+	if (!replaying)
+#endif
+		c = key_text_color(screen, x, cy, c);
 #ifndef __ANDROID__
 	if (audit_on()) {
 		int w = text_width(font, capPx, text);

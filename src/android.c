@@ -783,6 +783,56 @@ static pthread_mutex_t pickLock = PTHREAD_MUTEX_INITIALIZER;
 static char picked[1024];
 static int pickState; /* 0 nothing, 1 a folder picked, -1 cancelled */
 
+bool android_open_url(const char* url) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "openUrl", "(Ljava/lang/String;)V");
+	bool ok = m != NULL;
+	if (ok) {
+		jstring s = (*env)->NewStringUTF(env, url);
+		(*env)->CallVoidMethod(env, activity, m, s);
+		(*env)->DeleteLocalRef(env, s);
+	}
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		ok = false;
+	}
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return ok;
+}
+
+/* a no-argument boolean method of the activity's (false if it isn't there) */
+static bool activity_bool(const char* name) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return false;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, name, "()Z");
+	bool ok = m && (*env)->CallBooleanMethod(env, activity, m);
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		ok = false;
+	}
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return ok;
+}
+bool android_files_allowed(void) {
+	return activity_bool("filesAllowed");
+}
+bool android_files_ask(void) {
+	return activity_bool("askForFiles");
+}
+void android_files_not_now(void) {
+	activity_bool("filesNotNow");
+}
+void android_restart(void) {
+	activity_bool("restartApp");
+}
+
 bool android_pick_folder(void) {
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
 	jobject activity = (jobject) SDL_AndroidGetActivity();
@@ -1021,6 +1071,11 @@ void android_second_end(void) {
 	Uint64 t0 = SDL_GetPerformanceCounter();
 	eglSwapBuffers(surf2Dpy, surf2);
 	tSwap += SDL_GetPerformanceCounter() - t0;
+	pthread_mutex_unlock(&winLock);
+}
+
+/* as android_second_end, without showing what was drawn (a snapshot read back: #81) */
+void android_second_end_unshown(void) {
 	pthread_mutex_unlock(&winLock);
 }
 

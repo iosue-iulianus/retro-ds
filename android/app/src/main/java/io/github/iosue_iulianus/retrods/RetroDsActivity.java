@@ -706,6 +706,57 @@ public class RetroDsActivity extends SDLActivity {
         });
     }
 
+    /** Called by the native side: All files access granted (always before Android 11; the setup, #81). */
+    public boolean filesAllowed() {
+        return Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager();
+    }
+
+    /** Called by the native side (game thread): Android's All files access page for RetroDS (the setup's first page, #81). */
+    public boolean askForFiles() {
+        final boolean[] ok = { true };
+        runOnUiThread(() -> {
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (ActivityNotFoundException e) {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                } catch (ActivityNotFoundException e2) {
+                    Log.w(TAG, "no settings screen for all files access");
+                }
+            }
+        });
+        return ok[0];
+    }
+
+    /** Called by the native side: Not now on the setup's Your files, remembered for the launcher (#81). */
+    public boolean filesNotNow() {
+        getSharedPreferences("LauncherActivity", MODE_PRIVATE).edit().putBoolean("filesNotNow", true).apply();
+        return true;
+    }
+
+    /** Called by the native side: RetroDS closed and started again (the setup, once All files
+     * access is allowed: the new start keeps its files in the RetroDS folder, #81), as a
+     * frontend's other game is. */
+    public boolean restartApp() {
+        switchTo = new Intent(this, LauncherActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        SDLActivity.nativeSendQuit();
+        return true;
+    }
+
+    /** Called by the native side (game thread): a web page in the browser (the setup's steamgriddb.com, #81). */
+    public void openUrl(String url) {
+        runOnUiThread(() -> {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (ActivityNotFoundException e) {
+                Log.e(TAG, "no browser for " + url + ": " + e);
+            }
+        });
+    }
+
     /** Called by the native side (game thread): opens Android's folder picker. */
     public void pickRomFolder() {
         runOnUiThread(() -> {

@@ -84,6 +84,7 @@ typedef struct Config {
 	char raCfg[512];      /* RetroArch's retroarch.cfg (retroarch_cfg; default: looked for) */
 	char romDir[1024]; /* library folders, ':'-separated (Settings > Folders: the Super Nintendo's) */
 	char psxDir[1024]; /* the PlayStation games' folder (Settings > Folders); empty: a "psx" folder beside a "snes" one in romDir */
+	char xboxDir[1024]; /* rom_dir_xbox: the Xbox games' folder (the setup, Settings > Folders; Beta): RetroDS keeps it for RetroDX (#128); empty: none */
 	char screenshotDir[512]; /* "Take Screenshot" saves here */
 	char cheatDir[1024]; /* RetroArch .cht folders, ':'-separated (searched two levels deep) */
 	char patchDir[1024]; /* patches, a folder per game in it (GEN-9); default: <assetDir>/patches */
@@ -129,6 +130,11 @@ typedef struct Config {
 	bool lightTheme;      /* the light theme for the menus' buttons (theme = light) */
 	char startAnim[8];    /* game_start_animation (#95): paced | 1.5 | 1 | 0.5 | off: the band's wipe when a game starts or closes */
 	bool startAnimTest;   /* game_start_animation_test: the animation in a scripted run too (look, duo-run; off otherwise) */
+	bool setupDone;       /* setup_done: the setup (#81) was finished or skipped, or RetroDS was here before it (prefs.cfg) */
+	bool setupShow;       /* setup_show: the setup opens with the game list anyway (the tests; not kept) */
+	int setupStep;        /* setup_step: the step it opens at, with setup_show (the tests' pictures of each) */
+	bool setupFirstStartTest; /* setup_first_start_test: the first-start rule in a scripted run too (the tests, a Duo run; off otherwise) */
+	bool setupFilesTest;  /* setup_files_test: the setup's Your files shown as if All files access weren't allowed (the tests, a Duo run) */
 	char raBannerStyle[8];  /* ra_banner_style (#84): card | pill | corner: how RetroAchievements' notices look */
 	char raBannerPos[16];   /* ra_banner_position (#84): top_left | top_center | top_right | bottom_left | bottom_center | bottom_right */
 	char raPage[8];         /* ra_page (#84): list | grid: the achievements page in the pause menu */
@@ -174,7 +180,7 @@ void config_defaults(Config* c);
  * rows, from this table. A setting is a bool, an int or a string in Config
  * with a list of choices (each with the text retrods.cfg uses), or a number
  * in a range; fast forward is two keys in one row. */
-enum { SF_BOOL, SF_INT, SF_STR, SF_FF };
+enum { SF_BOOL, SF_INT, SF_STR, SF_FF, SF_DIR }; /* (SF_DIR: a folder, chosen in Android's picker, kept in library.cfg: #81) */
 typedef struct {
 	const char* value; /* as retrods.cfg writes it */
 	const char* label; /* as the menu says it */

@@ -206,11 +206,13 @@ The pages:
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
 | **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE) |
-| **System** | Language, Updates, then on Android Folders and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
+| **System** | Language, Updates, then on Android Folders (a page in the setup's design, below) and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Setup (the first start's setup again: below), Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
 Library Art's and Library Logos' rows are greyed out while SteamGridDB art
 (Integrations) is off, the group saying where to switch it on; each but the key can also be set for one game on the art picker's
 Layout tab (Y on the game list), kept in `steamgriddb/<CODE>/look.cfg`.
+
+**Folders** (Android; the owner, Dec 13, 2026: a page in the setup's design, its rows as Settings' and the setup's, once the big buttons didn't fit with the Xbox folder): a line on what it's for, then Super Nintendo games, PlayStation games, Xbox games (**Beta**), Saves (a folder, or next to the games), Keep saves next to the games (with a save folder chosen), Save files (.sav or .srm, stepped) and RetroDS folder, each with its value; A on a folder opens Android's folder picker. Under the rows the chosen row's note and what the last pick did; Back at the bottom left. The **Beta** tag is a small lit key of the player's Color beside the name (`draw_beta_tag`). The Xbox folder is a row of the settings table of its own kind, `SF_DIR` (a folder: chosen, not stepped; kept in `library.cfg` with the other folders, not in `prefs.cfg`; left out of a bug report's settings and of Reset settings).
 
 **Reset settings to defaults** removes every key of the settings table
 from `prefs.cfg` (folders and other files untouched). **Delete per-game
@@ -305,6 +307,68 @@ ES-DE isn't installed. RetroAchievements' group has its sign-in and a row,
 **Banner style: Look and Feel**, that opens Look and Feel at its
 Achievements group (its look is there, as SteamGridDB's art's is; #84).
 
+## The setup
+
+A short guide on a fresh install's first start (#81; the owner's picks,
+Dec 13, 2026), over the game list, Android's All files access its first page:
+one step a page, worked with the pad or touch. Each step's rows are the
+real settings (`settingsTable`'s, written to `prefs.cfg` as Settings
+writes them) or Settings' own actions, so nothing is set twice. Every
+step can be skipped (Next), and the whole setup (Skip setup); Settings >
+System > Setup runs it again from its first step.
+
+The steps, in order (`setupSteps` in `library.c`):
+
+| Step | Rows | |
+|---|---|---|
+| **Your files** | none: Not now and Allow along the bottom | Android, until All files access is allowed: why RetroDS needs it, the warning; Allow (lit) opens Android's page, and back with it allowed RetroDS starts again in the RetroDS folder, the setup there at Welcome; Not now is remembered (docs/ANDROID.md) |
+| **Welcome to RetroDS** | none | RetroDS's core, and that each step can be skipped |
+| **Your look** | Light/dark mode, Color | first, so the rest is in the player's look |
+| **Your games** | Super Nintendo games, PlayStation games (Android's folder picker, as Folders'), Xbox games (**Beta**, `rom_dir_xbox`: kept for RetroDX, which sets up and starts NFL 2K5, #128), PlayStation BIOS | whether `scph5501.bin` is in RetroDS/bios and the right dump, by its MD5 (`system.c`'s): Found, Another dump or Not found; A looks again |
+| **The game's screen** | Game screen | with two screens only: what RetroDS picked (`layout_screens`), a drawing of the device's two screens, the game's lit, and on the other screen which one it is. Kept only once it differs from RetroDS's pick: stepped back to the pick, `swap` leaves `prefs.cfg`, so a game that wants the other screen (Final Fantasy VI, FF6-6) keeps it |
+| **Supported Games** | Games shown | the owner's words (Dec 13, 2026): what a second screen is and where the list is (Help, Supported Games); under the row, the supported games listed, as Help's list has them |
+| **The pause menu** | Pause menu | how to open it; its picture (Look and Feel's), Compact or Gallery |
+| **Video clips** | Video clips, Clip frame rate | Android with an encoder only (`clip_available`) |
+| **Game art** | SteamGridDB art, Open steamgriddb.com (the browser, at the API page), SteamGridDB key | where the key is |
+| **Achievements** | Sign in | casual mode (hardcore isn't offered) |
+| **Updates** | Updates (the Updates panel; release builds only) | saves and states stay; never uninstall to fix something |
+| **All set** | none | Help is SELECT, Settings is START |
+
+**The page** (the list's screen): the step's title, a dot for each step
+(those done and this one in the player's Color), its words, its rows,
+what a row just did, where it is later in Settings, and along the bottom
+Back (at the left, as on every page; not on the first step), Skip setup
+(not on the last) and Next (Start on the first, Done on the last). Up and
+Down move through the rows (greyed-out ones passed over) and to the
+buttons, Left and Right step a setting or move along the buttons, A uses
+what's chosen, B goes back a step. Touch: a row (its value's left part
+steps back), a button.
+
+**The other screen** (with two screens): the brand header, the logo at
+the top left as on the game list, "Step 3 of 11" at the top right, the
+step's title large with the accent under it and the dots; to its right
+the step's picture: the game's screen and the second screen (which this
+one is), the pause menu's picture, or the step's icon (Settings' page
+icons) on a key of the player's Color, the logo on the first and last.
+
+**Moving between steps**: the page slides, to the left for Next and to
+the right for Back, and the other screen fades, 260 ms, eased as the game
+list's art and the game start's band (both pages drawn once and kept as
+pictures meanwhile). **Done** ends with the game start's band (#95)
+across both screens, from the left edge, where a game's start has it
+standing, to off the right edge in 1 s, the game list behind it; with
+Game start animation Off, none. Skip setup closes at once.
+
+**When it opens** (`setup_due`): on the first start with no `prefs.cfg`,
+`library.cfg` or `last_game.txt` in the state folder. Done or Skip setup
+writes `setup_done = 1` to `prefs.cfg`; RetroDS closed in the middle
+shows it again. An update over an older version (one of those files
+there) writes it without showing it. A scripted run never opens it by
+itself: `setup_show=1` opens it with the game list, at `setup_step=N`
+(the enum's index: the tests' pictures). `setup_first_start_test=1` makes a
+scripted run follow the rule (the cases, a Duo run in its test folder);
+`setup_files_test=1` shows Your files as if access weren't allowed.
+
 ## Haptics
 
 A light tick under the thumb as the selection moves through RetroDS's
@@ -319,7 +383,8 @@ measured on the Duo is in the issue.
 - **One move, one tick:** the D-pad to another game, tile, group, row,
   button, key or slot, in the game list (grid and names) and its dock,
   Settings (its first page, the pages of rows, the two-pane pages, System,
-  Folders, Updates, Hotkeys), Help, the art picker, and the pause menu
+  Folders, Updates, Hotkeys), the setup (its rows and buttons; another
+  step is a tick), Help, the art picker, and the pause menu
   (its tabs and rows, the Game page and its slot card, cheats, patches,
   overlays, the achievements page, the note's and the color's keys). A
   press that moves nothing (Up on the first game) gives none. A tap that

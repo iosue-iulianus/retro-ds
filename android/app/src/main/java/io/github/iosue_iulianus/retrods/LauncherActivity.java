@@ -2,8 +2,6 @@ package io.github.iosue_iulianus.retrods;
 
 import android.app.Activity;
 import android.app.ActivityOptions;
-import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
@@ -14,7 +12,6 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
-import android.provider.Settings;
 import android.util.Log;
 import android.view.Display;
 import android.widget.Toast;
@@ -39,14 +36,12 @@ import java.io.OutputStream;
  */
 public class LauncherActivity extends Activity {
     private static final String TAG = "RETRODS";
-    private boolean askedForFiles;
     private boolean starting; /* the game is being started (onResume can come twice) */
     private static boolean crashLogInstalled;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        if (state != null) askedForFiles = state.getBoolean("askedForFiles");
         installCrashLog(getApplicationContext());
     }
 
@@ -116,62 +111,22 @@ public class LauncherActivity extends Activity {
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        out.putBoolean("askedForFiles", askedForFiles);
-    }
-
-    @Override
     protected void onResume() {
         super.onResume();
-        if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageManager()) {
-            if (!askedForFiles && !getPreferences(MODE_PRIVATE).getBoolean("filesNotNow", false)) {
-                askedForFiles = true;
-                askForFiles(); /* the game starts from the dialog, or when coming back from the settings */
-                return;
-            } else {
+        if (Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager()) {
+            /* allowed (now): an earlier Not now no longer counts, so a later loss of it asks again (#81) */
+            if (getPreferences(MODE_PRIVATE).getBoolean("filesNotNow", false)) getPreferences(MODE_PRIVATE).edit().remove("filesNotNow").apply();
+        } else {
+            /* All files access is asked for by the setup's first page, Your files, in RetroDS's
+             * look (#81; it was a dialog here before the game started). Not now there is
+             * remembered: a reminder at each start that the files are in the app's own folder. */
+            if (getPreferences(MODE_PRIVATE).getBoolean("filesNotNow", false)) {
                 Log.w(TAG, "all files access not granted; ROM folders may be unreadable");
                 /* (once per start: data in the app's own folder goes with an uninstall) */
                 Toast.makeText(this, R.string.files_lost_short, Toast.LENGTH_LONG).show();
             }
         }
         startGame();
-    }
-
-    /** Says what All files access is for before Android's settings page opens
-     * (that page alone doesn't say why), then opens it; "Not now" goes on
-     * without it (files then stay in the app's own folder). */
-    private void askForFiles() {
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(R.string.files_title)
-                .setMessage(getString(R.string.files_why) + "\n\n" + getString(R.string.files_lost))
-                .setCancelable(false)
-                .setPositiveButton(R.string.files_open, (d, w) -> {
-                    if (!openFilesSettings()) startGame();
-                })
-                .setNegativeButton(R.string.files_not_now, (d, w) -> {
-                    /* not asked again at every start (Android's settings can still allow it) */
-                    getPreferences(MODE_PRIVATE).edit().putBoolean("filesNotNow", true).apply();
-                    startGame();
-                })
-                .show();
-    }
-
-    private boolean openFilesSettings() {
-        try {
-            startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                    Uri.parse("package:" + getPackageName())));
-            return true;
-        } catch (ActivityNotFoundException e) {
-            try {
-                startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
-                return true;
-            } catch (ActivityNotFoundException e2) {
-                Log.w(TAG, "no settings screen for all files access");
-                Toast.makeText(this, R.string.need_files, Toast.LENGTH_LONG).show();
-                return false;
-            }
-        }
     }
 
     private void startGame() {

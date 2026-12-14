@@ -719,6 +719,42 @@ void wipe_draw_over_list(void) {
 	quad_on_screens(q, c);
 }
 
+/* ---- the setup's end: the band wipes it away, left to right, the game list behind */
+#define SETUP_END_S 1.0 /* (the owner, Dec 13, 2026: "1 s in all") */
+void wipe_setup_end(Config* c, void (*draw)(void)) {
+	if (!strcmp(c->startAnim, "off") || scripted_off(c) || !nScreens) return;
+	finish();
+	wcfg = c;
+	fromList = true;
+	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
+	fprintf(stderr, "setup: done, the band wipes it away to the game list\n");
+	plane_update();
+	/* from the left edge, where a game's start has the band standing (shown at once, the owner,
+	 * Dec 13, 2026), to off the right edge, in a second */
+	float from = wipe_dx(0), to = wipe_dx(1);
+	double len = SETUP_END_S;
+	Uint64 start = ui_clock(), last = 0;
+	anim_sync(true);
+	for (;;) {
+		double t = (double) (ui_clock() - start) / SDL_GetPerformanceFrequency();
+		if (t > len) break;
+		if (!ui_events()) uiQuit = 1;
+		if (ui_scripted()) ui_tick();
+		ui_clear();
+		draw();
+		SDL_FPoint b[4];
+		tall(lerpf(from, to, ease((float) (t / len))), 0, b);
+		snap_beside(b[1], b[2], true); /* (the setup, right of the band; the list left of it) */
+		quad_on_screens(b, ui_accent_color(AC_SEL_MID));
+		const char* sp = ui_script_shot_png();
+		if (sp) fprintf(stderr, "script: shot %s %s (the setup's end)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
+		ui_present();
+		frame_wait(&last);
+	}
+	free_snaps();
+	anim_sync(false);
+}
+
 /* ---- closing RetroDS: the band wipes it away, right to left */
 void wipe_exit(Config* c) {
 	if (!strcmp(c->startAnim, "off") || scripted_off(c) || !nScreens) return;

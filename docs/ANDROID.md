@@ -14,8 +14,8 @@ version of this page: `git show 383d2fe2:docs/ANDROID.md`.
 ## The activities
 
 - **`LauncherActivity`**: the app icon and what frontends start. It is
-  translucent and out of Recents. On first start it asks for All files
-  access (below), then starts the game activity and closes. A game to
+  translucent and out of Recents. It starts the game activity and closes;
+  All files access is asked for by the setup's first page (below, #81). A game to
   play straight away comes as an intent extra (`rom`, also `ROM`, `path`,
   `file`, `bootPath` and other names frontends use) or as the intent's data
   (`VIEW` with a `file://` or `content://` URI, a bare path too). A file
@@ -55,11 +55,24 @@ io.github.iosue_iulianus.retrods/.LauncherActivity --es rom
 
 ## Folders and All files access
 
-RetroDS asks once for **All files access** (`MANAGE_EXTERNAL_STORAGE`;
-fine for an app installed from its APK) so the game list can read ROMs in
-any folder, saying why before Android's settings page opens. "Not now" is
-remembered; the app then works from its own folder, with a reminder at
-each start that its data goes if the app is uninstalled.
+RetroDS asks for **All files access** (`MANAGE_EXTERNAL_STORAGE`; fine for
+an app installed from its APK) so the game list can read ROMs in any
+folder, keep saves beside them, and read and write the RetroDS folder and
+other apps' (ES-DE's, Cocoon's). It asks on the setup's first page, **Your
+files** (#81, the owner's pick, Dec 13, 2026), in RetroDS's look: why, then
+**Allow**, which opens Android's page for it (`RetroDsActivity.askForFiles`),
+or **Not now**. Until it's allowed RetroDS works from its own folder; back
+from Android's page with it allowed, RetroDS closes and starts again
+(`restartApp`, as for a frontend's other game), now in the RetroDS folder,
+where the setup opens afresh at Welcome. Not now is remembered
+(`filesNotNow`): a reminder at each start that its data goes if the app is
+uninstalled. (Before #81 the launcher asked in a dialog before the game
+started.)
+
+Folder-by-folder grants (Android's picker) aren't enough: they give
+content links, not paths, and the cores, multi-file discs and frontends'
+launches need paths. The app's own folder alone is deleted on uninstall
+and hidden from file managers on Android 11 and later.
 
 | What | Where |
 |---|---|

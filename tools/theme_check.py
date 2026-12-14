@@ -95,6 +95,18 @@ MARKS = {
     "settings-integrations-cocoon": "Export player files",
     "settings-integrations-esde": "RetroDS in ES-DE",
     "settings-system": "Updates",
+    "setup-welcome": "Skip setup",
+    "setup-files": "Allow",
+    "setup-look": "Light/dark mode",
+    "setup-games": "PlayStation BIOS",
+    "setup-screen": "Second screen",
+    "setup-screen-top": "The game",
+    "setup-supported": "Games shown",
+    "setup-pause": "Pause menu",
+    "setup-art": "Open steamgriddb.com",
+    "setup-achievements": "Sign in",
+    "setup-updates": "Check now",
+    "setup-done": "Done",
     "help": "Playing",
     "help-games": "Super Metroid",
     "update": "Update now",
@@ -225,6 +237,35 @@ RUNS = [
                   press("DOWN") + ["+10 SHOT:settings-integrations-cocoon"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
                   press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
                   press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
+    },
+    {
+        # the setup (#81), opened with setup_show and walked with Next: each step's page and the
+        # top screen's brand header (Video clips isn't a step on the PC: no encoder)
+        "name": "setup", "game": "smw", "state": "list", "settings": {"setup_show": "1"},
+        "pages": [
+            ("setup-welcome", "the setup's first step: Welcome to RetroDS"),
+            ("setup-look", "the setup: Your look (Light/dark mode, Color)"),
+            ("setup-games", "the setup: Your games (the folders, the PlayStation BIOS)"),
+            ("setup-screen", "the setup: The game's screen (the device's two screens drawn)"),
+            ("setup-screen-top", "the setup: The game's screen set to the top (the top screen's key lit, Next not selected)"),
+            ("setup-supported", "the setup: Supported Games (Games shown, then the supported games listed)"),
+            ("setup-pause", "the setup: The pause menu (its picture on the top screen)"),
+            ("setup-art", "the setup: Game art (SteamGridDB's switch, its site, the key)"),
+            ("setup-achievements", "the setup: Achievements (Sign in)"),
+            ("setup-updates", "the setup: Updates (the warning)"),
+            ("setup-done", "the setup's last step: All set (Done)"),
+        ],
+        "script": ["60 SHOT:setup-welcome"] + press("A") + ["+30 SHOT:setup-look"] + press("A") + ["+30 SHOT:setup-games"] +
+                  press("A") + ["+30 SHOT:setup-screen"] + press("UP") + press("RIGHT") + ["+16 SHOT:setup-screen-top"] + press("LEFT") +
+                  press("DOWN") + press("A") + ["+30 SHOT:setup-supported"] + press("A") +
+                  ["+30 SHOT:setup-pause"] + press("A") + ["+30 SHOT:setup-art"] + press("A") + ["+30 SHOT:setup-achievements"] +
+                  press("A") + ["+30 SHOT:setup-updates"] + press("A") + ["+30 SHOT:setup-done"],
+    },
+    {
+        # the setup's first page on Android without All files access (setup_files_test=1 on the PC, #81)
+        "name": "setup-files", "game": "smw", "state": "list", "settings": {"setup_show": "1", "setup_files_test": "1"},
+        "pages": [("setup-files", "the setup's Your files (All files access: Not now, Allow lit)")],
+        "script": ["60 SHOT:setup-files"],
     },
     {
         "name": "update", "game": "smw", "state": "list", "mock": "update", "paced": True,
