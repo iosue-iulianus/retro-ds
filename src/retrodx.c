@@ -617,7 +617,8 @@ static void plan_pages(void) {
 }
 
 static int page_now(void) {
-	return R.phase == PH_SETUP || (R.phase == PH_PAGES && R.page >= R.nPages) ? PG_WORK : R.pages[SDL_min(R.page, R.nPages - 1)];
+	if (R.phase == PH_SETUP || R.page >= R.nPages || !R.nPages) return PG_WORK;
+	return R.pages[R.page];
 }
 
 /* the band first (the list plays it, then calls retrodx_wiped), then the launch */
@@ -874,7 +875,8 @@ static SDL_Rect row_rect(const Geom* g, int y0, int i) {
 static void default_sel(void);
 
 void retrodx_draw(const Config* cfg) {
-	if (R.phase == PH_IDLE || R.phase == PH_ANIM || R.phase == PH_LAUNCHED) return;
+	/* (the band wipes RetroDX's logo and the kept game list away, never a setup page: the owner, Dec 14, 2026) */
+	if (R.phase == PH_IDLE || R.phase == PH_ANIM || R.phase == PH_WIPE || R.phase == PH_LAUNCHED) return;
 	int scr = R.ls < nScreens ? R.ls : 0;
 	Geom g = geom(scr);
 	int px = g.px, pg = page_now();
