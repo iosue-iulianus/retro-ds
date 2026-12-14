@@ -24,7 +24,8 @@
      "what": "the report saved",
      "match": "^bug report: \\S+ saved"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-bug-hotkey-not-ci",
@@ -49,7 +50,8 @@
      "what": "no report",
      "match": "^bug report:"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-bug-report-pause-menu",
@@ -123,7 +125,8 @@
      "info": "== Note from the player\\nQq\\n",
      "replay": true
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-bug-report-game-list",
@@ -174,13 +177,15 @@
      ],
      "info": "Made from the game list.*== Note from the player\\nthe list scrolls slowly\\n.*== Settings\\n.*scale = "
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-update-test-build",
    "rules": [],
    "check": "updver",
-   "expect": "The updater, asked by a test build (VERSION 1.2.0-ff6) at its game list: the latest release 1.2.0 isn't newer (the build was made from it and holds more), 1.2.1 is. tools/update_mock.py stands in for GitHub."
+   "expect": "The updater, asked by a test build (VERSION 1.2.0-ff6) at its game list: the latest release 1.2.0 isn't newer (the build was made from it and holds more), 1.2.1 is. tools/update_mock.py stands in for GitHub.",
+   "never_log": []
   },
   {
    "id": "app-gap-automatic",
@@ -213,7 +218,8 @@
      "what": "the device and its gap are told by its screens' sizes",
      "match": "screens: known device, Retroid Pocket Duo \\(the gap between its screens: 25 mm\\)"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-start-wipe-drop",
@@ -245,7 +251,8 @@
      "what": "the load timed",
      "match": "start: .* loaded \\d+ ms after it was chosen"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-start-wipe-turn-frontend",
@@ -270,7 +277,8 @@
      "what": "the turning way",
      "match": "start: the band, drop and turn"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-start-wipe-default",
@@ -295,7 +303,8 @@
      "what": "1 s in all, and not paced",
      "match": "start: the band, drop, then skew, 0\\.62 s to the band and 0\\.38 s wiping$"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-close-retrods",
@@ -318,7 +327,8 @@
      "what": "the band wipes RetroDS away",
      "match": "closing: the band wipes RetroDS away"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-start-no-animation-in-scripts",
@@ -342,7 +352,8 @@
      "what": "the load still timed",
      "match": "start: .* loaded \\d+ ms after it was chosen"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-hints-follow-settings",
@@ -489,7 +500,8 @@
       ]
      }
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-hints-x-preview",
@@ -570,7 +582,8 @@
       "screen": "top"
      }
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-haptics-game-list",
@@ -612,7 +625,8 @@
      "what": "the ticks asked for, and no others",
      "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 3\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 4\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick,\\ held\\ back\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 2\\.0,\\ item\\ 0,3\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-list-under-dock",
@@ -787,7 +801,8 @@
      },
      "frac": 0.0005
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-haptics-no-vibrator",
@@ -825,7 +840,8 @@
      "what": "no tick asked for",
      "match": "^haptics:"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-haptics-off",
@@ -855,7 +871,8 @@
      "what": "no tick asked for",
      "match": "^haptics:"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-haptics-pause-menu",
@@ -896,7 +913,8 @@
      "what": "the ticks asked for, and no others",
      "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 7,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.7,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.7,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.7,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-haptics-achievements",
@@ -937,7 +955,8 @@
      "what": "the ticks asked for, and no others",
      "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 7,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 8,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 21\\.1,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 13\\.1,\\ item\\ 8,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 5\\ ticks\\ \\(menu\\ 21\\.1,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 5\\ ticks\\ \\(menu\\ 21\\.3,\\ item\\ 5,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-pause-l2-r2-bar",
@@ -977,7 +996,8 @@
      "what": "nothing from L2 / R2 on the Game page (before Screens)",
      "match": "menu: opened\\n(?:(?!menu: page)[^\\n]*\\n)*menu: changes"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-pause-tabs-wrap",
@@ -1003,7 +1023,8 @@
      "what": "Game, System, Game, This game",
      "match": "menu: opened\n(?:(?!menu: )[^\\n]*\\n)*menu: page System\n(?:(?!menu: )[^\\n]*\\n)*menu: page Game\n(?:(?!menu: )[^\\n]*\\n)*menu: page This game\n"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-pause-back-steps-back",
@@ -1040,7 +1061,8 @@
      "what": "back to the Game page, then closed, then opened again",
      "match": "menu: opened\\n(?:(?!menu: closed)[^\\n]*\\n)*menu: achievements closed\\n(?:(?!menu: closed)[^\\n]*\\n)*menu: closed\\n(?:(?!menu: )[^\\n]*\\n)*menu: opened\\n"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-pause-combo-then-back",
@@ -1064,7 +1086,8 @@
      "what": "opened by the combo, closed by HOME",
      "match": "menu: opened\\n(?:(?!menu: )[^\\n]*\\n)*menu: closed\\n"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-setup-walk",
@@ -1131,7 +1154,8 @@
      "what": "done written, so it isn't shown again",
      "match": "setup: done"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-setup-skip-and-again",
@@ -1180,7 +1204,8 @@
      "what": "skipped, then opened again from System",
      "match": "setup: opened\\n(.*\\n)*setup: skipped\\n(.*\\n)*setup: opened\\n(.*\\n)*setup: Welcome to RetroDS"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-setup-screen",
@@ -1210,7 +1235,8 @@
      "what": "kept, then RetroDS's pick again",
      "match": "setting: swap = 0 \\(all games\\)\\n(.*\\n)*setup: the game's screen is RetroDS's pick again"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-setup-back",
@@ -1267,7 +1293,8 @@
      "what": "opened on the first start",
      "match": "setup: RetroDS's first start\\n(.*\\n)*setup: opened\\n(.*\\n)*setup: Welcome to RetroDS"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-setup-first-start-again",
@@ -1298,7 +1325,8 @@
      "what": "opened again",
      "match": "setup: RetroDS's first start\\n(.*\\n)*setup: Welcome to RetroDS"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-setup-first-start-done",
@@ -1387,7 +1415,8 @@
      "what": "Not now, then Welcome",
      "match": "setup: Your files\\n(.*\\n)*setup: All files access: not now\\n(.*\\n)*setup: Welcome to RetroDS"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-setup-xbox",
@@ -1411,7 +1440,8 @@
      "what": "on Your games",
      "match": "setup: Your games"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-retrodx-launch-large",
@@ -1454,7 +1484,8 @@
      "what": "no band, and the game doesn't start",
      "match": "start: the band|game: "
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-retrodx-launch-medium",
@@ -1483,7 +1514,8 @@
      "what": "from Medium's place",
      "match": "retrodx: the launch animation, the logo Medium \\(from"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-retrodx-launch-small",
@@ -1511,7 +1543,8 @@
      "what": "from Small's place",
      "match": "retrodx: the launch animation, the logo Small \\(from"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-retrodx-launch-off",
@@ -1539,7 +1572,8 @@
      "what": "comes in, in its place",
      "match": "retrodx: the launch animation, the logo Off \\(it comes in, in its place\\)"
     }
-   ]
+   ],
+   "never_log": []
   },
   {
    "id": "app-retrodx-launch-setting-off",
@@ -1572,7 +1606,582 @@
      "match": "retrodx: the launch animation,"
     }
    ],
-   "golden": []
+   "golden": [],
+   "never_log": []
+  },
+  {
+   "id": "app-retrodx-found",
+   "rules": [],
+   "expect": "#128: NFL 2K5 in the Xbox games folder (a stand-in disc, tools/xbox_disc.py) is found by its disc's XBE title ID, listed, and its page says RetroDX isn't installed.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "0 0"
+   },
+   "golden": [],
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "found by its disc",
+     "match": "retrodx: .*: NFL 2K5 \\(title 53450030, ESPN NFL 2K5\\)"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-retrodx-first-start",
+   "rules": [],
+   "expect": "#128: the first start with RetroDX installed but not set up, on the Duo in Retro controller style: the driver (Turnip recommended), the resolution (3x), what Android will ask for the Xbox folder, the controller style banner, then the setup with the Xbox folder, Turnip and 3x, RetroDX's answer read, remembered, and the launch.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "0"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+60 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the setup's pages planned",
+     "match": "retrodx: NFL 2K5 chosen: .*\\(handoff 1\\), to set up, Xbox style banner; device Retroid Pocket Duo"
+    },
+    {
+     "type": "log",
+     "what": "Turnip (not downloaded by the stand-in)",
+     "match": "retrodx: would download https://github.com/sherft2607/turnip-adreno722-duo/releases/download/5.1/Turnip-Duo-v5.1.zip"
+    },
+    {
+     "type": "log",
+     "what": "the setup: the folder, Turnip, 3x",
+     "match": "retrodx: request setup\\|io.github.iosue_iulianus.retrodx\\|io.github.iosue_iulianus.retrodx\\|\\S+/xbox\\|\\S+/Turnip-Duo-v5.1.zip\\|3\\|0$"
+    },
+    {
+     "type": "log",
+     "what": "set up and remembered",
+     "match": "retrodx: set up \\(driver Turnip Duo v5.1, 3x\\)"
+    },
+    {
+     "type": "log",
+     "what": "then the launch",
+     "match": "retrodx: request launch\\|io.github.iosue_iulianus.retrodx\\|\\S+\\|\\S+/ESPN NFL 2K5 \\(USA\\).xiso$"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-retrodx-later-start",
+   "rules": [],
+   "expect": "#128: a later start, RetroDX set up before (the same install) and the Duo already in Xbox controller style: straight in, no setup, no banner.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+30 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "straight in",
+     "match": "retrodx: NFL 2K5 chosen: .*, set up, straight in; device"
+    },
+    {
+     "type": "log",
+     "what": "the launch",
+     "match": "retrodx: request launch"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup"
+   ]
+  },
+  {
+   "id": "app-retrodx-banner-only",
+   "rules": [],
+   "expect": "#128: RetroDX set up, but the Duo is back in Retro controller style: only the owner's banner, then the launch, no setup sent again.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "0"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+20 SHOT:banner",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the banner only",
+     "match": "retrodx: NFL 2K5 chosen: .*, set up, Xbox style banner; device"
+    },
+    {
+     "type": "log",
+     "what": "the launch",
+     "match": "retrodx: request launch"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup"
+   ]
+  },
+  {
+   "id": "app-retrodx-thor",
+   "rules": [],
+   "expect": "#128: on an AYN Thor (model Thor, maker AYN): no driver of its own (the system driver chosen), 3x, no controller style banner (its setting isn't known).",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "AYN|Thor|SM8550",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "0"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+60 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the Thor, no banner",
+     "match": "retrodx: NFL 2K5 chosen: .*, to set up; device AYN Thor"
+    },
+    {
+     "type": "log",
+     "what": "the system driver, 3x",
+     "match": "retrodx: request setup\\|.*\\|system\\|3\\|0$"
+    }
+   ],
+   "never_log": [
+    "would download"
+   ]
+  },
+  {
+   "id": "app-retrodx-old",
+   "rules": [],
+   "expect": "#128: a RetroDX from before dev-6 answers without render_scale: offered as an update (the install page), not taken as set up.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "RETRODS_TEST_RETRODX_SETUP": "ok|applied|||-1|1|/roms/xbox|Turnip Duo v5.1|"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:update"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "an update offered",
+     "match": "retrodx: this RetroDX is older than NFL 2K5 needs: update it"
+    }
+   ],
+   "never_log": [
+    "retrodx: set up \\(",
+    "retrodx: request launch"
+   ]
+  },
+  {
+   "id": "app-retrodx-folder",
+   "rules": [],
+   "expect": "#128: RetroDX can't read the Xbox folder yet (missing games_folder): no launch; the page says so and Try again sends the setup again.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "RETRODS_TEST_RETRODX_SETUP": "ok|incomplete|games_folder||3|1||Turnip Duo v5.1|"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:folder",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the folder missing",
+     "match": "retrodx: setup answered: ok, incomplete, missing \\[games_folder\\]"
+    }
+   ],
+   "never_log": [
+    "retrodx: request launch"
+   ]
+  },
+  {
+   "id": "app-retrodx-launch-nfl",
+   "rules": [],
+   "expect": "#128 with #130: NFL 2K5 started from the list with the animation on (game_start_animation_test), set up before, the Duo in Xbox style: RetroDX's launch animation from the list's logo (Large) in place of the band, the handoff when the paint is done (2.87 s), its last frame still drawn after.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list",
+    "game_start_animation_test": "1"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+90 SHOT:paint",
+    "+120 SHOT:held"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the animation, not the band",
+     "match": "retrodx: the launch animation, the logo Large"
+    },
+    {
+     "type": "log",
+     "what": "the paint done, the handoff may go",
+     "match": "retrodx: the paint is done"
+    },
+    {
+     "type": "log",
+     "what": "straight in, then the launch",
+     "match": "retrodx: request launch\\|"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup",
+    "start: the band"
+   ]
+  },
+  {
+   "id": "app-retrodx-integrations",
+   "rules": [],
+   "expect": "#128: Settings > Integrations > RetroDX (Beta): Resolution stepped twice (3x recommended, then 4x, 1x) is sent to RetroDX once, as a setup with the scale only (the folder and the driver as they are), a moment after the last step; RetroDX's answer is shown on the rows and the note. Set up again forgets the setup.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000"
+   },
+   "golden": [],
+   "script": [
+    "60 START",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+120 SHOT:sent",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+20 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "one setup, the scale only",
+     "match": "retrodx: request setup\\|io.github.iosue_iulianus.retrodx\\|io.github.iosue_iulianus.retrodx\\|\\|\\|1\\|-1$"
+    },
+    {
+     "type": "log",
+     "what": "RetroDX's answer read",
+     "match": "retrodx: setup answered: ok, applied"
+    },
+    {
+     "type": "log",
+     "what": "set up again",
+     "match": "retrodx: set up again at NFL 2K5's next start"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup\\|.*\\|\\|\\|4\\|-1$",
+    "retrodx: request launch"
+   ]
+  },
+  {
+   "id": "app-retrodx-update-offer",
+   "rules": [],
+   "expect": "#128: RetroDX dev-7 installed (version code 107), not set up yet, dev-8 on the releases list (tests/data/retrodx-releases.json): the check finds it; NFL 2K5's start offers it first (Update RetroDX, Not now on the left); Not now skips dev-8 and goes on to the setup's pages, then the game.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000 107",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "RETRODS_TEST_RETRODX_RELEASES": "tests/data/retrodx-releases.json"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+30 SHOT:offer",
+    "+10 B",
+    "+4 -",
+    "+20 SHOT:next",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+60 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the check",
+     "match": "retrodx: update check: installed dev-7, dev-8"
+    },
+    {
+     "type": "log",
+     "what": "offered",
+     "match": "retrodx: RetroDX dev-8 offered"
+    },
+    {
+     "type": "log",
+     "what": "Not now",
+     "match": "retrodx: dev-8 not now"
+    },
+    {
+     "type": "log",
+     "what": "on to the game",
+     "match": "retrodx: request launch"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup\\|.*\\|\\|\\|",
+    "Downloading"
+   ]
+  },
+  {
+   "id": "app-retrodx-update-none",
+   "rules": [],
+   "expect": "#128: RetroDX dev-8 installed (version code 108), dev-8 the newest release: nothing offered, NFL 2K5 starts straight in.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000 108",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "RETRODS_TEST_RETRODX_RELEASES": "tests/data/retrodx-releases.json"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+60 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the check",
+     "match": "retrodx: update check: installed dev-8, nothing newer"
+    },
+    {
+     "type": "log",
+     "what": "straight in",
+     "match": "retrodx: request launch"
+    }
+   ],
+   "never_log": [
+    "offered"
+   ]
   }
  ]
 }

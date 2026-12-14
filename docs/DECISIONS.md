@@ -293,6 +293,26 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   worked with. The page says so in one line, with no date. Folders became
   a page in the setup's design (Dec 13: "getting too large for those big
   buttons").
+- **Xbox controller style for RetroDX: a banner, not a switch** (Dec 14,
+  2026, #128). On the Duo the controller style (XBox or Retro) is a
+  system setting no app may change, so NFL 2K5's one-time setup shows,
+  only when the device isn't in Xbox style already: "RetroDX plays best
+  with Xbox controller style. Switch it in the device's settings. (Double
+  press the Home button)" (the owner's words, verbatim). Already in Xbox
+  style, it goes straight on into RetroDX. RetroDS itself stays in the
+  Nintendo layout (right confirms, bottom goes back); switching back
+  automatically is for later (the ways found are in the workspace's
+  findings).
+- **RetroDX's green and its page in Integrations** (Dec 14, 2026, #128):
+  RetroDS's screens for NFL 2K5 (its tile and page, its start, its setup,
+  Integrations' RetroDX) are in RetroDX's own green, the paint's of the
+  launch animation, deep, its lit tones deeper still, no pastel (B of three
+  mockups, `ui-mockups/retrodx-green`: "closer to OG and 360"); not one of
+  the player's Colors. Settings > Integrations has RetroDX (Beta): what
+  RetroDS sets up for it (resolution, graphics driver, the Xbox folder) at
+  hand, and a way to RetroDX's own settings (hakux-ds #88). RetroDX's
+  settings rebuilt in RetroDS's look is RetroDX's own work, after 2.0
+  (hakux-ds #89), not settings carried through the handoff.
 - **RetroDX's launch animation** (Dec 13, 2026, #130): when RetroDS starts
   NFL 2K5 through RetroDX, the top screen plays RetroDX's own start, not
   the band: the art fades, RetroDS's logo glides to the middle from where

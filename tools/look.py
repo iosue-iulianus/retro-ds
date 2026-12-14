@@ -245,6 +245,12 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     # opens; a test doesn't go on the network unless its settings say so)
     cmd = [app or APP, "--save_dir=" + saves, "--quick_bar_hint=0", "--audio_auto=0", "--update_check=0", "--screen_gap_mm=%d" % GAP_MM, "--input-script=" + spath]
     for k, v in (settings or {}).items():
+        if v == "{xbox}":
+            # (the run's own Xbox games folder, with a stand-in NFL 2K5 disc: tools/xbox_disc.py, #128)
+            import xbox_disc
+            v = os.path.join(work, "xbox")
+            os.makedirs(v, exist_ok=True)
+            xbox_disc.make(os.path.join(v, "ESPN NFL 2K5 (USA).xiso"))
         cmd.append("--%s=%s" % (k, v))
     if state == "list":
         # (no game started: the app opens at its game list, with this run's

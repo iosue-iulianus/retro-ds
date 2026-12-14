@@ -109,6 +109,17 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 
 [Rules](docs/games/yoshis-island.md) · Super Nintendo · USA (1.0 and Rev 1)
 
+## NFL 2K5, in RetroDX (Beta, new in 2.0)
+
+ESPN NFL 2K5 plays in **RetroDX**, a separate app for Xbox games by RetroDS's maker ([its repository](https://github.com/iosue-iulianus/hakux-ds)): the game on the top screen, its play-call page on the bottom screen to tap. RetroDS lists it and starts it there; RetroDS doesn't emulate the Xbox.
+
+- Choose your Xbox games folder (Settings > System > Folders, or the setup's Your games). RetroDS finds NFL 2K5 there by its disc (an `.xiso` or `.iso`), not by the file's name, and lists it tagged Beta, with what's still to set up.
+- The first time you start it, RetroDS sets RetroDX up on the bottom screen while RetroDX's logo plays on the top: it installs RetroDX if you don't have it (downloaded from RetroDX's own releases on GitHub, checked, and installed through Android's installer), picks the graphics driver (on the Retroid Pocket Duo the recommended Turnip Duo v5.1, downloaded from its own release page and checked; a driver file of your own, or the system driver), and the resolution (3x on the Duo and the AYN Thor). On the Duo it reminds you to switch to Xbox controller style if you aren't in it.
+- Every later start goes straight into the game. Exit in the game's menu brings you back to RetroDS's list.
+- RetroDX is never bundled with RetroDS, and nothing is downloaded unless you choose an Xbox folder and start NFL 2K5. You bring your own disc image; RetroDX needs no BIOS or system files.
+
+Xbox · USA · plays in RetroDX
+
 ## Your whole library
 
 <p align="center">

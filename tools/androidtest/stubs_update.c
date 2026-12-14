@@ -23,3 +23,40 @@ int android_take_install_result(char* msg, size_t n) {
 	return getenv("STUB_INSTALL") ? atoi(getenv("STUB_INSTALL")) : 1;
 }
 float android_display_ppi(int view) { (void) view; return 0; }
+bool android_install_apk_for(const char* path, const char* pkg, char* err, size_t n) {
+	fprintf(stderr, "stub: installer for %s\n", pkg ? pkg : "RetroDS");
+	return android_install_apk(path, err, n);
+}
+
+/* RetroDX's handoff (#128): RetrodxBridge stood in. STUB_RETRODX: "version
+ * installedAt" for info ("0 0" by default: not installed); STUB_RETRODX_SETUP:
+ * the setup's answer, fields joined by '|' (default: applied, 3x);
+ * STUB_RETRODX_DRIVER: what the file picker answers (none: cancelled). */
+static char rdxPending[2048];
+static bool rdxHas;
+bool android_retrodx(const char* req, char* out, size_t n) {
+	out[0] = 0;
+	if (!strncmp(req, "info\n", 5)) {
+		snprintf(out, n, "%s", getenv("STUB_RETRODX") ? getenv("STUB_RETRODX") : "0 0");
+	} else if (!strncmp(req, "dir", 3)) {
+		snprintf(out, n, "%s/rdx-files", getenv("RETRODS_HOME") ? getenv("RETRODS_HOME") : "/tmp");
+	} else if (!strncmp(req, "setup\n", 6)) {
+		const char* e = getenv("STUB_RETRODX_SETUP");
+		snprintf(rdxPending, sizeof rdxPending, "setup|%s", e ? e : "ok|applied|||3|1|/roms/xbox|Turnip Duo v5.1||0");
+		for (char* c = rdxPending; *c; ++c) if (*c == '|') *c = '\n';
+		rdxHas = true;
+	} else if (!strncmp(req, "open\n", 5)) {
+		if (strstr(req, "\nsettings")) snprintf(out, n, "app");
+	} else if (!strncmp(req, "pickdriver", 10)) {
+		snprintf(rdxPending, sizeof rdxPending, "picked\n%s", getenv("STUB_RETRODX_DRIVER") ? getenv("STUB_RETRODX_DRIVER") : "");
+		rdxHas = true;
+	}
+	fprintf(stderr, "stub: retrodx %.*s\n", (int) strcspn(req, "\n"), req);
+	return true;
+}
+bool android_take_retrodx_answer(char* out, size_t n) {
+	if (!rdxHas) return false;
+	rdxHas = false;
+	snprintf(out, n, "%s", rdxPending);
+	return true;
+}

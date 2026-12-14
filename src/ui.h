@@ -250,6 +250,7 @@ enum { AC_BG, AC_HEADER, AC_ROW, AC_BTN, AC_BTN_SEL, AC_EDGE, AC_HI, AC_HI_INK, 
        AC_SEL_HI, AC_SEL_LO, AC_SEL_EDGE, AC_SEL_BORDER, AC_SEL_RING, AC_LIT_BORDER, AC_LIT_HI, AC_LIT_LO, AC_LIT_EDGE, AC_COUNT };
 #define ACCENT_COUNT 7
 void ui_accent(const char* id);              /* by its name in the config ("red"...); unknown: red */
+const char* ui_accent_id(void);              /* the one in use now, by its name */
 SDL_Color ui_accent_color(int role);
 bool ui_theme_light(void);
 /* What's drawn until ui_inactive(false) is a control greyed out because it

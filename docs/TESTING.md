@@ -423,6 +423,21 @@ each against the picture's own pixels:
 - **the page is there:** each page names a piece of its text (`MARKS`); a
   page that didn't open, or a notice already gone, fails.
 
+A run in a colour of its own (`"fixed_accent": "green"`: NFL 2K5's tile and
+its start's pages, in RetroDX's green whatever the player's Color, the
+owner's, #128) is pictured in that colour in each theme only; the
+seven-colours rule then has nothing to compare.
+
+**NFL 2K5 (#128) on the PC:** a setting `rom_dir_xbox={xbox}` gives the run
+an Xbox folder of its own with a stand-in disc (`tools/xbox_disc.py`: only
+what RetroDS reads, NFL 2K5's title ID, no game data). RetroDX isn't
+there, so it's stood in for: `RETRODS_TEST_RETRODX="version installedAt"`
+(`"0 0"`: not installed), `RETRODS_TEST_RETRODX_SETUP` its answer to the
+setup (RetrodxBridge's fields joined by `|`; default applied, 3x),
+`RETRODS_DEVICE="maker|model|chip"` the device, `RETRODS_TEST_XBOX_STYLE=1/0`
+the Duo's controller style. Nothing is downloaded; every request is
+logged (`retrodx: request ...`), and the `app-retrodx-*` cases check them.
+
 The 14 pictures of each page, side by side, are in
 `build/themes/sheets/<page>.png`, the findings in `build/themes/report.txt`.
 Findings the owner left for an issue to fix are in

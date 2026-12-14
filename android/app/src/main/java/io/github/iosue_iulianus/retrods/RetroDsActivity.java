@@ -772,6 +772,7 @@ public class RetroDsActivity extends SDLActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (RetrodxBridge.onResult(this, requestCode, resultCode, data)) return; /* (RetroDX's setup, a driver file: #128) */
         if (requestCode != PICK_FOLDER) {
             super.onActivityResult(requestCode, resultCode, data);
             return;
@@ -794,6 +795,13 @@ public class RetroDsActivity extends SDLActivity {
         }
     }
 
+    /* ------------------------------------------------------------ RetroDX (#128) */
+
+    /** Called by the native side (any thread): a request to RetroDX's handoff (RetrodxBridge) */
+    public String retrodx(String request) {
+        return RetrodxBridge.request(this, request);
+    }
+
     /* ------------------------------------------------------------ updates */
 
     private static final String INSTALL_STATUS = "io.github.iosue_iulianus.retrods.INSTALL_STATUS";
@@ -808,9 +816,14 @@ public class RetroDsActivity extends SDLActivity {
      * else why it couldn't be.
      */
     public String installApk(String path) {
+        return installApkFor(path, getPackageName());
+    }
+
+    /** The same for another app's APK: RetroDX's (#128), its answers by the same installStatus */
+    public String installApkFor(String path, String pkg) {
         PackageInstaller pi = getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        params.setAppPackageName(getPackageName());
+        params.setAppPackageName(pkg);
         int id = -1;
         try {
             id = pi.createSession(params);
@@ -825,7 +838,7 @@ public class RetroDsActivity extends SDLActivity {
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
                 s.commit(PendingIntent.getBroadcast(this, id, i, flags).getIntentSender());
             }
-            Log.i(TAG, "update: " + path + " handed to the package installer (session " + id + ")");
+            Log.i(TAG, "update: " + path + " (" + pkg + ") handed to the package installer (session " + id + ")");
             return "";
         } catch (IOException | RuntimeException e) {
             Log.e(TAG, "update: installer: " + e);

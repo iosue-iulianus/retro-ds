@@ -205,7 +205,7 @@ The pages:
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
-| **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE) |
+| **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE), **RetroDX (Beta)** (#128, the owner, Dec 14, 2026; in RetroDX's green while it's the group chosen: RetroDX, its status, A installs it or opens it; Resolution and Graphics driver, Left / Right to choose, sent to RetroDX by a setup request a moment after the last step, the folder and the other as they are; Xbox games, the folder; RetroDX's settings, its own where it answers the SETTINGS action, hakux-ds #88, else its library; Set up again: NFL 2K5's one-time setup at its next start). What RetroDX answered is kept and shown, the start's own setup still to come until NFL 2K5's first start (the folder's permission is asked there) |
 | **System** | Language, Updates, then on Android Folders (a page in the setup's design, below) and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Setup (the first start's setup again: below), Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
 Library Art's and Library Logos' rows are greyed out while SteamGridDB art
@@ -368,6 +368,29 @@ itself: `setup_show=1` opens it with the game list, at `setup_step=N`
 (the enum's index: the tests' pictures). `setup_first_start_test=1` makes a
 scripted run follow the rule (the cases, a Duo run in its test folder);
 `setup_files_test=1` shows Your files as if access weren't allowed.
+
+## NFL 2K5's start (#128)
+
+A on NFL 2K5 in the list (an Xbox folder's, Beta) runs its start instead
+of a game: RetroDX's launch animation on the top screen (#130), then, the
+first time, a short setup on the list's screen in the setup's look and in
+RetroDX's green (the owner, Dec 14, 2026: green on RetroDS's own screens
+for it; the rest keeps the player's Color), then the handoff (`docs/ANDROID.md`,
+RetroDX). Its pages, only those that apply, each opening on Next with the
+recommended choice made (A takes it), Back at the bottom left:
+
+| Page | When | Rows |
+|---|---|---|
+| **RetroDX (Beta)** / **Update RetroDX (Beta)** | RetroDX isn't installed, or answers as too old | none: Install / Update downloads it from its releases (progress), then Android's installer asks |
+| **Graphics driver** | not set up for this install of RetroDX | Recommended: the device's (the Duo's Turnip Duo v5.1), A driver file (Android's file picker), The system driver |
+| **Resolution** | the same | 1x to 4x, the device's recommended one marked (3x on the Duo and the Thor) |
+| **Controller style** | the Duo not in Xbox style, every start | the owner's banner, verbatim: "RetroDX plays best with Xbox controller style. Switch it in the device's settings. (Double press the Home button)" |
+| **Your Xbox games** | not set up for this install of RetroDX: the last page before RetroDX opens (the owner, Dec 14, 2026) | none: what Android will ask, once ("Use this folder", then "Allow" in its folder picker: RetroDX reads only folders allowed for it, and RetroDS can't allow one for it), and the folder |
+| **Setting up RetroDX** | after the last page | what RetroDX answered: the folder it can't read yet, a driver it refused; Try again sends the setup again |
+
+The tile and page show its status (Not installed, Needs setting up,
+Ready: what the setup will still ask), "Plays in RetroDX (Beta)" where a
+game's save state would be, and Beta in the row.
 
 ## Haptics
 

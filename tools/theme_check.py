@@ -110,6 +110,13 @@ MARKS = {
     "setup-achievements": "Sign in",
     "setup-updates": "Check now",
     "setup-done": "Done",
+    "retrodx-list": "Beta",
+    "retrodx-install": "Install",
+    "retrodx-driver": "The system driver",
+    "retrodx-scale": "Recommended for this device",
+    "retrodx-folder": "Your Xbox games",
+    "retrodx-integrations": "RetroDX's settings",
+    "retrodx-style": "Controller style",
     "help": "Playing",
     "help-games": "Super Metroid",
     "update": "Update now",
@@ -282,6 +289,34 @@ RUNS = [
         "name": "setup-files", "game": "smw", "state": "list", "settings": {"setup_show": "1", "setup_files_test": "1"},
         "pages": [("setup-files", "the setup's Your files (All files access: Not now, Allow lit)")],
         "script": ["60 SHOT:setup-files"],
+    },
+    {
+        # NFL 2K5 in RetroDX (#128): its tile chosen (green, Beta), then its one-time setup's first page with
+        # RetroDX not installed (a stand-in disc in the Xbox folder, a stand-in Duo)
+        "name": "retrodx", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}", "library_view": "list"}, "fixed_accent": "retrodx",
+        "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "0 0", "RETRODS_TEST_XBOX_STYLE": "0"},
+        "pages": [("retrodx-list", "the list with NFL 2K5 chosen: its tile in RetroDX's green, Beta, its page (Plays in RetroDX)"),
+                  ("retrodx-install", "NFL 2K5's setup: Install RetroDX (Beta), Install lit")],
+        "script": ["60 SHOT:retrodx-list"] + press("A") + ["+30 SHOT:retrodx-install"],
+    },
+    {
+        # the same with RetroDX installed but not set up: the driver, the resolution, the controller style banner
+        "name": "retrodx-setup", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}", "library_view": "list"}, "fixed_accent": "retrodx",
+        "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "1 1000", "RETRODS_TEST_XBOX_STYLE": "0"},
+        "pages": [("retrodx-driver", "NFL 2K5's setup: Graphics driver (Turnip recommended, chosen)"),
+                  ("retrodx-scale", "NFL 2K5's setup: Resolution (3x recommended and chosen)"),
+                  ("retrodx-style", "NFL 2K5's setup: Controller style (the owner's banner)"),
+                  ("retrodx-folder", "NFL 2K5's setup: Your Xbox games (what Android will ask, the folder), the last page")],
+        "script": ["60 A", "+4 -", "+30 SHOT:retrodx-driver"] + press("A") + ["+30 SHOT:retrodx-scale"] + press("A") +
+                  ["+30 SHOT:retrodx-style"] + press("A") + ["+30 SHOT:retrodx-folder"],
+    },
+    {
+        # Settings > Integrations > RetroDX (#128): its rows, in RetroDX's green
+        "name": "retrodx-integrations", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}"}, "fixed_accent": "retrodx",
+        "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "1 1000"},
+        "pages": [("retrodx-integrations", "Settings > Integrations, RetroDX (Beta) chosen: its rows, Resolution selected")],
+        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") + press("DOWN") +
+                  press("DOWN") + press("DOWN") + press("RIGHT") + press("DOWN") + ["+16 SHOT:retrodx-integrations"],
     },
     {
         "name": "update", "game": "smw", "state": "list", "mock": "update", "paced": True,
@@ -721,6 +756,16 @@ def start_mock(kind, work):
 STEP, SETTLE = 4, 2
 
 
+def run_combos(run, want):
+    """the combinations a run's pages are checked in: those wanted, or for a run in a fixed
+    colour (fixed_accent: RetroDX's own green, retrodx, on NFL 2K5's pages, the owner's, #128) that colour
+    in each theme wanted; the seven-colours rule then has nothing to compare"""
+    fixed = run.get("fixed_accent")
+    if not fixed:
+        return want
+    return ["%s-%s" % (t, fixed) for t in THEMES if any(c.startswith(t + "-") for c in want)]
+
+
 def page_script(run, page, combos):
     """the run's script up to the page's picture, the other pictures left out,
     then the page in each combination: [(tick, what)] with ticks counted
@@ -784,12 +829,15 @@ def contact_sheet(page, shots, path):
         return
     th = next(iter(tiles.values())).height
     lab_h = 18
-    sheet = Image.new("RGB", (len(ACCENTS) * (tw + 6) + 6, 2 * (th + lab_h + 6) + 30), (60, 60, 66))
+    # (a run in a fixed colour has its own two: dark then light, one column)
+    order = COMBOS if any(c in COMBOS for c in tiles) else ["%s-%s" % (t, c.split("-", 1)[1]) for t in THEMES for c in tiles if c.startswith("dark-")]
+    cols = len(ACCENTS) if order is COMBOS else 1
+    sheet = Image.new("RGB", (cols * (tw + 6) + 6, 2 * (th + lab_h + 6) + 30), (60, 60, 66))
     d = ImageDraw.Draw(sheet)
     d.text((6, 8), page, fill=(255, 255, 255))
-    for i, combo in enumerate(COMBOS):
+    for i, combo in enumerate(order):
         t = tiles.get(combo)
-        x, y = 6 + (i % len(ACCENTS)) * (tw + 6), 30 + (i // len(ACCENTS)) * (th + lab_h + 6)
+        x, y = 6 + (i % cols) * (tw + 6), 30 + (i // cols) * (th + lab_h + 6)
         if t:
             sheet.paste(t, (x, y))
         d.text((x + 2, y + th + 3), combo, fill=(255, 255, 255))
@@ -830,16 +878,16 @@ def main(argv=None):
     t0 = time.time()
     # (one start per page, the pages side by side; the longest scripts first)
     jobs = [(name, run) for (name, _), run in pages() if any(fnmatch.fnmatch(name, w) for w in want_pages)]
-    jobs.sort(key=lambda j: -len(page_script(j[1], j[0], want_combos)))
+    jobs.sort(key=lambda j: -len(page_script(j[1], j[0], run_combos(j[1], want_combos))))
     # (the games' logos as the suite keeps them, made once: a game list page
     # with none yet made them in every start, about 56 s of CPU each, #87)
     logos = regress.logo_cache()
     per_page = {}
     first = [j for j in jobs if j[1].get("more_games")][:1] if not os.listdir(logos) else []
     for name, run in first:
-        per_page[name] = run_page(run, name, want_combos, a.out, work, logos)
+        per_page[name] = run_page(run, name, run_combos(run, want_combos), a.out, work, logos)
     with ThreadPoolExecutor(a.j) as ex:
-        per_page.update(ex.map(lambda j: (j[0], run_page(j[1], j[0], want_combos, a.out, work, logos)),
+        per_page.update(ex.map(lambda j: (j[0], run_page(j[1], j[0], run_combos(j[1], want_combos), a.out, work, logos)),
                                [j for j in jobs if j not in first]))
     shutil.rmtree(work, ignore_errors=True)
     known = load_known()
@@ -849,7 +897,7 @@ def main(argv=None):
             continue
         r = per_page[name]
         shots, by_combo, screens_of, px_of, fails = {}, {}, {}, {}, []
-        for combo in want_combos:
+        for combo in run_combos(run, want_combos):
             w = r["windows"].get(combo)
             dp = os.path.join(r["out"], combo + ".bmp.draws")
             if w is None or not os.path.exists(dp):

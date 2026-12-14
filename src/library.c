@@ -2,6 +2,7 @@
 #include "android.h"
 #include "paths.h"
 #include "profiles.h"
+#include "retrodx.h"
 #include "patch.h"
 #include "i18n.h"
 #include "ui.h"
@@ -269,12 +270,12 @@ static bool dir_seen(const char* d, const struct stat* st) {
 
 /* What the last full scan listed with (anything else: scan again) */
 static bool scanned;
-static char scannedRomDir[sizeof(((Config*) 0)->romDir)], scannedPsxDir[sizeof(((Config*) 0)->psxDir)];
+static char scannedRomDir[sizeof(((Config*) 0)->romDir)], scannedPsxDir[sizeof(((Config*) 0)->psxDir)], scannedXboxDir[sizeof(((Config*) 0)->xboxDir)];
 static bool scannedShowAll, scannedNameTags;
 
 /* Has anything the list was made from changed since the last scan? */
 static bool library_changed(const Config* cfg) {
-	if (!scanned || seenOverflow || strcmp(scannedRomDir, cfg->romDir) || strcmp(scannedPsxDir, cfg->psxDir) || scannedShowAll != cfg->showAll ||
+	if (!scanned || seenOverflow || strcmp(scannedRomDir, cfg->romDir) || strcmp(scannedPsxDir, cfg->psxDir) || strcmp(scannedXboxDir, cfg->xboxDir) || scannedShowAll != cfg->showAll ||
 	    scannedNameTags != cfg->nameTags)
 		return true;
 	for (int i = 0; i < nSeenDirs; ++i) {
@@ -641,6 +642,43 @@ static void scan_siblings(Config* cfg, const char* d) {
 	}
 }
 
+/* (behind the band before RetroDX: black, #128) */
+static void draw_black(void) {}
+
+/* NFL 2K5 in the Xbox games folder (#128): its own entry, played in RetroDX */
+static void add_xbox(void* ud, const char* path, const char* name, const char* code) {
+	const Config* cfg = ud;
+	GameEntry g;
+	memset(&g, 0, sizeof(g));
+	snprintf(g.path, sizeof(g.path), "%s", path);
+	snprintf(g.name, sizeof(g.name), "%s", name);
+	if (!cfg->nameTags) strip_tags(g.name);
+	snprintf(g.code, sizeof(g.code), "%s", code);
+	g.supported = true;
+	struct stat st;
+	if (!stat(path, &st)) g.size = (long long) st.st_size, g.mtime = (long long) st.st_mtime;
+	if (nGames == capGames) {
+		capGames = capGames ? capGames * 2 : 64;
+		games = realloc(games, sizeof(*games) * capGames);
+	}
+	games[nGames++] = g;
+}
+
+/* RetroDX's green on RetroDS's own screens for NFL 2K5 (the owner, Dec 14, 2026, #128): its tile
+ * and page while it's chosen on the list, its start and setup; the rest keeps the player's Color */
+static void list_accent(bool green) {
+	static char players[24]; /* (the Color in use before the green: given back after) */
+	static bool ours;
+	if (green && strcmp(ui_accent_id(), "retrodx") != 0) {
+		snprintf(players, sizeof(players), "%s", ui_accent_id());
+		ui_accent("retrodx");
+		ours = true;
+	} else if (!green && ours) {
+		ui_accent(players);
+		ours = false;
+	}
+}
+
 static void scan(Config* cfg) {
 	free(games);
 	games = NULL;
@@ -661,6 +699,7 @@ static void scan(Config* cfg) {
 		if (!cfg->psxDir[0]) scan_siblings(cfg, d); /* (no PlayStation folder chosen: the one beside) */
 	}
 	if (cfg->psxDir[0]) scan_dir(cfg, cfg->psxDir, 0);
+	retrodx_scan(cfg, add_xbox, cfg); /* (the Xbox games folder: NFL 2K5, played in RetroDX) */
 	code_cache_save(cfg);
 	qsort(games, nGames, sizeof(*games), cmp_games);
 	/* (no region flags yet: SNES game codes are checksums, with no region
@@ -670,6 +709,7 @@ static void scan(Config* cfg) {
 	scanned = true;
 	snprintf(scannedRomDir, sizeof(scannedRomDir), "%s", cfg->romDir);
 	snprintf(scannedPsxDir, sizeof(scannedPsxDir), "%s", cfg->psxDir);
+	snprintf(scannedXboxDir, sizeof(scannedXboxDir), "%s", cfg->xboxDir);
 	scannedShowAll = cfg->showAll;
 	scannedNameTags = cfg->nameTags;
 	fprintf(stderr, "library: %d game(s), %d file(s) in %d folder(s), %llu ms\n", nGames, scanFiles, nSeenDirs,
@@ -1489,6 +1529,12 @@ static void draw_logo_in(int scr, const ArtPic* p, SDL_Rect a, Uint32 now, int d
  * (GEN-8), patched by a patch file beside it or not (GEN-9) */
 static void game_note(GameEntry* g, char* line, size_t size) {
 	line[0] = 0;
+	if (retrodx_code(g->code)) {
+		/* NFL 2K5 (#128): where it plays, and what its one-time setup will still ask */
+		/* (its status, or the newer RetroDX offered: as Integrations' row says it) */
+		snprintf(line, size, tr("RetroDX: %s"), crcCfg ? retrodx_row_value(crcCfg, "@rdx_app") : "");
+		return;
+	}
 	uint32_t crc;
 	int patch = PATCH_NONE;
 	if (!game_crc(g, &crc, &patch)) return;
@@ -1950,7 +1996,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	int th = r.h * 36 / 100, tw = th * SNES_W / SNES_H;
 	char when[120];
 	snprintf(when, sizeof(when), "%s", thumbSurf ? thumbWhen : "");
-	bool save = cfg->sgdbSave;
+	bool save = cfg->sgdbSave && !retrodx_code(g->code); /* (NFL 2K5's states are RetroDX's: #128) */
 	int plateW = tw + pp * 2, plateH = th + pp * 2 + capH + (int) (px * 5);
 	SDL_Rect plate = { r.w - mx / 2 - plateW, stripTop - (int) (px * 4) - plateH, plateW, plateH };
 
@@ -2219,7 +2265,7 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 		if (when[0]) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, dim, 0);
 	} else {
 		a = (SDL_Rect) { a.x, top, a.w, bottom - top }; /* (its words in the middle) */
-		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, "No save state yet", ink);
+		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, retrodx_code(g->code) ? tr("Plays in RetroDX (Beta)") : "No save state yet", ink); /* (#128) */
 	}
 	thumbShownRect = a;
 	snprintf(captionShown, sizeof(captionShown), "%s", when);
@@ -2754,6 +2800,12 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				draw_brand(scr, games[i].flag, right - fw, t.y + (t.h - fh) / 2, fh);
 				right -= fw + px * 4;
 			}
+			if (retrodx_code(games[i].code)) {
+				/* NFL 2K5 (#128): Beta, in words at the right, in the name's own ink (its tile is RetroDX's green) */
+				int tagW = ui_font_width(TF_BOLD, px * 4, "Beta");
+				ui_font_text(scr, TF_BOLD, right, t.y + t.h / 2, px * 4, "Beta", C_TEXT, 1);
+				right -= tagW + px * 6;
+			}
 			if (!games[i].supported) {
 				int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
 				SDL_Rect tg = { right - tagW, t.y + (t.h - px * 11) / 2, tagW, px * 11 };
@@ -3110,7 +3162,7 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use.") },
 	{ "Final Fantasy III (VI)", N_("Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen.") },
 	/* (the owner, Dec 14, 2026: through RetroDX, from the Xbox games folder; #128) */
-	{ "NFL 2K5 (Beta)", N_("Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap.") },
+	{ "NFL 2K5 (Beta)", N_("Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap.") },
 };
 /* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
  * used) and Supported Games (the games with a second screen, and whether
@@ -3308,11 +3360,19 @@ static const char* const esdeSteps[] = {
 	N_("1. Quit ES-DE and open it again."),
 	N_("2. For one game: edit the game's metadata, then Alternative emulator."),
 };
+/* RetroDX (the owner, Dec 14, 2026, #128): what RetroDS sets up for it, at hand, and a way to its own
+ * settings; its rows are retrodx.c's (retrodx_row_*) */
+static const char* const rdxSteps[] = {
+	N_("RetroDX is a separate app that plays NFL 2K5 (Beta). RetroDS sets these for it, and RetroDX uses them from its next game start. The rest is in RetroDX's own settings."),
+	N_("Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."),
+};
+#define RDX_GROUP 4 /* (integrations[]'s RetroDX) */
 static const PaneGroup integrations[] = {
 	{ "RetroAchievements", { "@ra", "@ra_look" } }, /* (its look is Look and Feel's: a row that goes there, #84) */
 	{ "SteamGridDB", { "steamgriddb", "@sgdb_key" } },
 	{ "Cocoon FE", { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
 	{ "ES-DE", { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
+	{ "RetroDX (Beta)", { "@rdx_app", "@rdx_scale", "@rdx_driver", "@rdx_fps", "@rdx_folder", "@rdx_settings", "@rdx_again" }, rdxSteps, NSTEPS(rdxSteps) },
 };
 /* Look and Feel (App Appearance until #90; #93, the owner's grouping, Dec
  * 11, 2026): its rows in groups. SteamGridDB's art's look is here, its switch
@@ -3654,6 +3714,7 @@ static void page_action(Config* cfg, const char* id) {
 	else if (!strcmp(id, "@ra")) ra_action();
 	else if (!strcmp(id, "@cocoon")) cocoon_action(cfg);
 	else if (!strcmp(id, "@esde") && esde_present()) esde_action();
+	else if (retrodx_row(id)) retrodx_row_use(cfg, id, 1);
 }
 
 static const Config* suCfg; /* (the setup's settings, for its rows' values: #81) */
@@ -3670,6 +3731,7 @@ static const char* action_label(const char* id) {
 #ifdef __ANDROID__
 	if (folders_label(id)) return folders_label(id); /* (Settings > System > Folders' rows) */
 #endif
+	if (retrodx_row(id)) return retrodx_row_label(id);
 	if (!strcmp(id, "@map")) return N_("Map buttons");
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
 	if (!strcmp(id, "@cocoon")) return N_("Export player files");
@@ -3689,6 +3751,7 @@ static const char* action_value(const char* id) {
 	if (suCfg && folders_value(suCfg, id)) return folders_value(suCfg, id);
 #endif
 	if (!strcmp(id, "@esde")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
+	if (retrodx_row(id)) return crcCfg ? retrodx_row_value(crcCfg, id) : NULL; /* (already in the player's language) */
 	if (!strcmp(id, "@ra_look")) return N_("Look and Feel");
 	if (!strcmp(id, "@ra")) {
 		/* (signed in: the user name, as the account's own words, not translated) */
@@ -3702,6 +3765,7 @@ static const char* action_value(const char* id) {
 static const char* action_off(const char* id) {
 	if (setup_action_off(id)) return setup_action_off(id);
 	if (!strcmp(id, "@esde") && !esde_present()) return N_("ES-DE isn't installed");
+	if (retrodx_row(id)) return crcCfg ? retrodx_row_off(crcCfg, id) : NULL;
 	if (!strcmp(id, "@ra")) {
 		char user[128];
 		if (ra_row_state(user, sizeof(user)) == RA_ACCOUNT_OFF) return N_("Switched off in retrods.cfg");
@@ -4158,7 +4222,9 @@ static bool pane_input(Config* cfg, int ls) {
 		const Setting* st = rows[paneRow];
 		const char* id = ids[paneRow];
 		if (btn_pressed(B_X) && st) unlock_sound_play(cfg, st->key); /* (heard again) */
-		if (btn_pressed(B_A) || btn_pressed(B_START) || (btn_pressed(B_RIGHT) && st)) pane_use(cfg, st, id, 1);
+		bool steps = !st && retrodx_row(id) && (!strcmp(id, "@rdx_scale") || !strcmp(id, "@rdx_driver") || !strcmp(id, "@rdx_fps")); /* (stepped as a setting is: #128) */
+		if (btn_pressed(B_A) || btn_pressed(B_START) || (btn_pressed(B_RIGHT) && (st || steps))) pane_use(cfg, st, id, 1);
+		else if (btn_pressed(B_LEFT) && steps) retrodx_row_use(cfg, id, -1);
 		else if (btn_pressed(B_LEFT) && st) pane_use(cfg, st, id, -1);
 		else if (btn_pressed(B_LEFT) || back) paneFocus = 0;
 	}
@@ -6183,6 +6249,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	if (setup_due(cfg)) setup_go(cfg, cfg->setupStep); /* (a fresh install's first start, or asked for: #81) */
 	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
 	ui_on_foreground(update_auto_check); /* and when RetroDS comes back to the front (a game sets its own) */
+	ui_on_background(retrodx_left); /* (NFL 2K5 started in RetroDX: its window over RetroDS, #128) */
+	retrodx_update_check(cfg); /* (a newer RetroDX, for players who have it: #128) */
 #ifdef RETRODS_UPDATES
 	int restartIn = -1; /* frames until the restart into an installed update */
 #endif
@@ -6212,8 +6280,17 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		ra_idle(); /* sign-in answers (at start-up, or from Settings) */
 		ls = ui_touch_screen();
 		ListGeom g = list_geom(ls);
+		retrodx_poll(cfg); /* (Settings > Integrations > RetroDX's work: downloads, the installer, RetroDX's answers) */
+		{
+			char m[400];
+			bool ok;
+			if (retrodx_row_message(m, sizeof(m), &ok)) snprintf(integMsg, sizeof(integMsg), "%.290s", m), integOk = ok;
+		}
+		list_accent(retrodx_active() || (sel >= 0 && sel < nGames && retrodx_code(games[sel].code) && !settingsOpen && !supportedOpen &&
+		                                      !setupOpen && !updatesOpen) ||
+		            (settingsOpen && setPage == SP_INTEGRATIONS && paneSel == RDX_GROUP)); /* (Integrations' RetroDX: its green too) */
 
-		if (rdx_launch_active() && !rdx_launch_snapshot_due()) {
+		if (!retrodx_active() && rdx_launch_active() && !rdx_launch_snapshot_due()) {
 			/* #130: RetroDX's launch animation in place of the list (nothing
 			 * pressed meanwhile counts). Over, in the test (rdx_launch_test):
 			 * no RetroDX to hand over to, so back to the list, as when RetroDX
@@ -6264,6 +6341,39 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			for (int s = 0; s < nScreens && waiting >= 0; ++s) draw_wait(s, games[waiting].name);
 			list_present();
 			SDL_Delay(15);
+			continue;
+		}
+
+		if (retrodx_active()) {
+			/* NFL 2K5 starting in RetroDX (#128): the animation on the top screen, the one-time
+			 * setup on the list's, then the handoff */
+			retrodx_frame(cfg);
+			pressed = false;
+			ui_clear();
+			if (retrodx_black()) {
+				/* (wiped away: black until RetroDX's window covers RetroDS) */
+			} else if (rdx_launch_active() && !rdx_launch_snapshot_due()) {
+				rdx_launch_draw(); /* (the top screen, and the list as it was kept on the bottom) */
+			} else {
+				draw_list(cfg, ls, sel, scroll);
+				if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+				if (rdx_launch_snapshot_due()) {
+					/* (#130: the list as the animation starts from it; its first frame in its place) */
+					rdx_launch_snapshot();
+					ui_clear();
+					rdx_launch_draw();
+				}
+			}
+			retrodx_draw(cfg); /* (the one-time setup, over the kept list on the bottom screen) */
+			if (retrodx_wipe_due()) {
+				/* the band across, in RetroDX's green, black behind it, then the launch (#128) */
+				bool played = wipe_band_across(cfg, draw_black, "retrodx: the band wipes the start away, then RetroDX");
+				retrodx_wiped(cfg, played);
+				continue;
+			}
+			list_present();
+			if (rdx_launch_active()) wipe_pace();
+			else SDL_Delay(15);
 			continue;
 		}
 
@@ -6677,6 +6787,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 		}
 
+		if (chosen >= 0 && retrodx_code(games[chosen].code)) {
+			/* NFL 2K5: played in RetroDX, not here (#128); the list stays, remembering it */
+			FILE* lf = fopen(lastFile, "w");
+			if (lf) fprintf(lf, "%s\n", games[chosen].path), fclose(lf);
+			retrodx_start(cfg, games[chosen].path, ls);
+			chosen = -1;
+			continue;
+		}
 		if (chosen >= 0 && rdx_launch_test(cfg)) {
 			/* (#130: RetroDX's launch animation for this game, which doesn't
 			 * start: look and the suite reach it without NFL 2K5 in the list) */
