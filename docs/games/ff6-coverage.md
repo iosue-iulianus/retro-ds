@@ -35,7 +35,7 @@ Every run checked the owner's files before and after (606, none changed); the te
 |---|---|
 | `ff6states` | the page against the game's menu queue, every frame, through ten flows (1260 frames) |
 | `ff6taps` | twelve taps as the app makes them, against the action the game queued |
-| `ff6cases` | the 78 staged battles of `tools/ff6_cases.py` (a row each: a party made by `tools/ff6_save.py`, loaded through Continue, a formation started): steps, then what the page as text and the game must show, and must not |
+| `ff6cases` | the 79 staged battles of `tools/ff6_cases.py` (a row each: a party made by `tools/ff6_save.py`, loaded through Continue, a formation started): steps, then what the page as text and the game must show, and must not |
 | `ff6soak` | ten battles (front, back, pincer, side, six targets, three bosses) played by seeded random taps and pad presses with both detectors on, with the address and undefined-behaviour sanitizers |
 | `ff6fresh` | power-on with no state and no save, through New Game to Narshe's first battle, then soaked |
 | `ff6scenes` | FF6-5 and FF6-4 outside battle: the opening never shows the party screen; a save with control does, on the field and on the world map; the ending's cinematics aren't taken for a menu |
@@ -46,6 +46,9 @@ Every run checked the owner's files before and after (606, none changed); the te
 | `ff6-final-*`, `ff6-menu-*`, `ff6-pause`, `ff6-party-swap`, `ff6-airship-liftoff`, `ff6-countdown-*`, `ff6-opera-prompt` | the app's own pictures of those places (goldens) |
 | `ff6pad`, `ff6menus`, `ff6acts`, `ff6party` | (from November) the pad moves the hand as drawn; each command's menu and list; taps that act; the party screen pixel for pixel |
 | `ff6-battle-above`, `ff6-party-list-off` | the app's own pictures of both screens (goldens): the party's list over the game's windows; with the setting Off, the game's own windows |
+| `ff6pad` (the target page), `ff6-target-pad`, the staged `pad-targets` | Dec 14, 2026, issue #76: on the target page the D-pad follows the page's buttons, in normal, back, pincer and side battles, held, with All, three in the party; the game's own order when the page isn't on show |
+| `ff6dialogue`, `ff6-dialogue-tap` | Dec 14, 2026, issue #78: a tap is the game's A on a waiting dialogue and nowhere else (the Opera's choice, walking, the world map) |
+| `ff6title`, `ff6-title-black`, `ff6-march` | Dec 14, 2026, issue #77: the second screen black from power-on through the title and a new game's opening, the logo first with the march |
 
 The two detectors run in every soak (`ff6 soak`), in the harness only:
 
@@ -137,7 +140,7 @@ Through every run below: no game window or boss line was under the party's list;
 
 **A tap on another ready character's name** (asked, not built): the game's own input for it exists in the command list only, X for the next ready character and Y for the one before. A tap could press X until that character's commands are up (one to three presses, 17 frames each).
 
-**The known behaviours, still the only ones.** Through the 78 staged battles, the soaks, the final battle and every run above the detectors raised three kinds of note and no other: (1) a monster that has just come onto the field is named before the game's own window names it (it can be targeted meanwhile); (2) with Party list Off, after a tap on a row far down a list the game's own list window isn't drawn again till it scrolls: it shows the rows from before, on the target page too and after Back from it (Ultima's row: the game's window blank where the page has the list right); (3) the game leaves a name up for a monster that has left the field (Chaser, Wrexsoul), RetroDS has no button for it.
+**The known behaviours, still the only ones.** Through the 79 staged battles, the soaks, the final battle and every run above the detectors raised three kinds of note and no other: (1) a monster that has just come onto the field is named before the game's own window names it (it can be targeted meanwhile); (2) with Party list Off, after a tap on a row far down a list the game's own list window isn't drawn again till it scrolls: it shows the rows from before, on the target page too and after Back from it (Ultima's row: the game's window blank where the page has the list right); (3) the game leaves a name up for a monster that has left the field (Chaser, Wrexsoul), RetroDS has no button for it.
 
 ## The scripted moments
 
