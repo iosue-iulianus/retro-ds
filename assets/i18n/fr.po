@@ -1808,8 +1808,8 @@ msgstr "Échangés"
 msgid "Swipe up for quick menu"
 msgstr "Balayez vers le haut pour le menu rapide"
 
-msgid "Switched off in retrods.cfg (retroachievements = 0)."
-msgstr "Désactivé dans retrods.cfg (retroachievements = 0)."
+msgid "Switched off in the settings file."
+msgstr "Désactivé dans le fichier de réglages."
 
 msgid "System"
 msgstr "Système"
@@ -2734,8 +2734,8 @@ msgstr "En jeu, touchez l'écran du jeu, ou appuyez sur Retour ou L3 : sauvegard
 msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr "En jeu, touchez l'écran du jeu, ou appuyez sur Home ou L3 : sauvegarder et charger des états (avec annulation), réglages pour ce jeu ou tous les jeux, codes de triche, captures d'écran et clips."
 
-msgid "In retrods.cfg"
-msgstr "Dans retrods.cfg"
+msgid "In settings file"
+msgstr "Dans le fichier"
 
 msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
 msgstr "En vue grille, la tuile de chaque jeu est son visuel, avec son logo là où Position du logo du jeu le place."
@@ -3013,8 +3013,8 @@ msgstr "Select ou Start touchés seuls atteignent toujours le jeu. L3 ouvre touj
 msgid "Set"
 msgstr "Définie"
 
-msgid "Set by steamgriddb_key in retrods.cfg."
-msgstr "Définie par steamgriddb_key dans retrods.cfg."
+msgid "Set in the settings file."
+msgstr "Définie dans le fichier de réglages."
 
 msgid "Set to max"
 msgstr "Mettre au max"
@@ -3297,8 +3297,8 @@ msgstr "Les visuels SteamGridDB sont désactivés : activez-les dans Réglages >
 msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
 msgstr "SteamGridDB n'a pas accepté la clé d'API : vérifiez-la dans Réglages > Intégrations."
 
-msgid "Switched off in retrods.cfg"
-msgstr "Désactivé dans retrods.cfg"
+msgid "Switched off"
+msgstr "Désactivé"
 
 msgid "Theme, menus, art, animation"
 msgstr "Thème, menus, visuels, animation"
