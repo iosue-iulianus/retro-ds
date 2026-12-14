@@ -53,6 +53,9 @@ bool sotn_read(Emu* e, SotnView* v);
 bool sotn_has_map(const SotnView* v);
 /* A checksum of everything the composed picture depends on. */
 uint32_t sotn_view_crc(const SotnView* v);
+/* The same for the map cursor's picture (its palette cycles: only the cursor
+ * is made again then, not the whole picture) */
+uint32_t sotn_cursor_crc(const SotnView* v);
 
 /* Where things go on the second screen, in the game's pixels (SOTN-4) */
 typedef struct {

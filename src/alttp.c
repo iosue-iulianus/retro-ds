@@ -913,10 +913,12 @@ static void capture(Alttp* a, const uint8_t* vram, bool scrolling) {
 		/* (the scroll from one area to the next, the new one's in charge:
 		 * only its part of the screen) */
 		x0 = x0 > ax0 ? x0 : ax0, y0 = y0 > ay0 ? y0 : ay0, x1 = x1 < ax1 ? x1 : ax1, y1 = y1 < ay1 ? y1 : ay1;
-	} else if (x0 - ax0 <= EDGE_REACH) x0 = (x0 - EDGE_REACH > ax0 ? x0 - EDGE_REACH : ax0);
-	if (ax1 - x1 <= EDGE_REACH) x1 = (x1 + EDGE_REACH < ax1 ? x1 + EDGE_REACH : ax1);
-	if (y0 - ay0 <= EDGE_REACH) y0 = (y0 - EDGE_REACH > ay0 ? y0 - EDGE_REACH : ay0);
-	if (ay1 - y1 <= EDGE_REACH) y1 = (y1 + EDGE_REACH < ay1 ? y1 + EDGE_REACH : ay1);
+	} else {
+		if (x0 - ax0 <= EDGE_REACH) x0 = (x0 - EDGE_REACH > ax0 ? x0 - EDGE_REACH : ax0);
+		if (ax1 - x1 <= EDGE_REACH) x1 = (x1 + EDGE_REACH < ax1 ? x1 + EDGE_REACH : ax1);
+		if (y0 - ay0 <= EDGE_REACH) y0 = (y0 - EDGE_REACH > ay0 ? y0 - EDGE_REACH : ay0);
+		if (ay1 - y1 <= EDGE_REACH) y1 = (y1 + EDGE_REACH < ay1 ? y1 + EDGE_REACH : ay1);
+	}
 	x0 = x0 < 0 ? 0 : x0, y0 = y0 < 0 ? 0 : y0;
 	x1 = x1 > ALTTP_WORLD ? ALTTP_WORLD : x1, y1 = y1 > ALTTP_WORLD ? ALTTP_WORLD : y1;
 	if (x1 <= x0 || y1 <= y0) return;

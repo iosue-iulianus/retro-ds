@@ -11,6 +11,7 @@
 #include "alttp.h"
 #include "game_screens.h"
 #include "pause_menu.h"
+#include "sgdb.h"
 #include <zlib.h>
 #include "smmap.h"
 #include "sotn.h"
@@ -3522,6 +3523,8 @@ void rebuild_textures(void) {
 	ss_textures();
 	if (mapShownIdx >= 0) mapReupload = true, upload_map_frame(mapShownIdx);
 	slot_pics_free();
+	menu_textures_free();
+	sgdb_picker_textures_free();
 	ui_free_image(logoTex);
 	if (romPath && ui_load_logo(cfg, romPath, emu.gameCode, logoTex, &logoW, &logoH, &logoPixel)) make_logo_canvas();
 	else make_logo_canvas();
@@ -4847,6 +4850,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		gameTex[i] = mapTex[i] = NULL;
 	}
 	slot_pics_free();
+	menu_textures_free();
 	ui_free_image(logoTex);
 	ui_free_image(logoCanvasTex);
 	ui_free_image(logoOverTex);

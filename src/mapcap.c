@@ -780,6 +780,7 @@ void mapcap_destroy(MapCapture* mc) {
 	if (mc->running) {
 		pthread_mutex_lock(&mc->lock);
 		mc->running = false;
+		mc->cancel = true; /* (a capture under way is called off: closing doesn't wait for it) */
 		pthread_cond_signal(&mc->cond);
 		pthread_mutex_unlock(&mc->lock);
 		pthread_join(mc->thread, NULL);

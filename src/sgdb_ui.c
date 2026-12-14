@@ -132,6 +132,11 @@ void sgdb_picker_open(const Config* cfg, const char* code, const char* gameName,
 	P.seen = sgdb_generation();
 }
 
+void sgdb_picker_textures_free(void) {
+	ui_free_image(shoulderTex[0]);
+	ui_free_image(shoulderTex[1]);
+}
+
 static void close_picker(void) {
 	if (P.typing) ui_text_entry(false, NULL);
 	sgdb_list_close();
