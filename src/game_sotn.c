@@ -15,7 +15,7 @@ bool sot;          /* this game is Symphony of the Night */
 static bool sotShown; /* the map is up (else the logo, SOTN-1) */
 static SotnView view;
 static SotnLayout layout;
-static uint32_t viewCrc;
+static uint32_t viewCrc, cursorCrc;
 static bool composed;
 static int cw, ch, scale;  /* the window's size in the game's pixels; screen pixels to one at rest */
 static int curFrame;       /* the map cursor's animation (SOTN-3) */
@@ -111,7 +111,7 @@ void sot_free(void) {
 	sot = sotShown = composed = viewSet = user = focus = drag = pinch = wideOk = pageDrag = false;
 	phase = M_OFF, page = 0, pageX = 0, injectFrames = injectGap = 0, startHeld = false;
 	sotn_widen_forget();
-	viewCrc = 0;
+	viewCrc = cursorCrc = 0;
 	cw = ch = 0;
 	zoomI = 0;
 	stepT = 0;
@@ -126,7 +126,7 @@ void sot_restart(void) {
 	phase = M_OFF, page = 0, pageX = 0, injectFrames = injectGap = 0, startHeld = false;
 	sotn_widen_forget();
 	wideOk = false;
-	viewCrc = 0;
+	viewCrc = cursorCrc = 0;
 }
 
 void sot_textures(void) {
@@ -338,7 +338,12 @@ void sot_tick(void) {
 	if (user && (view.roomX != userRoomX || view.roomY != userRoomY)) user = false; /* (another room: the view glides back) */
 	int w, h, k;
 	fit(&w, &h, &k);
-	uint32_t c = sotn_view_crc(&view);
+	uint32_t c = sotn_view_crc(&view), cc = sotn_cursor_crc(&view);
+	if (composed && cc != cursorCrc) {
+		sotn_cursor_pixels(&view, cursorPx);
+		cursorCrc = cc;
+		curDirty = true;
+	}
 	if (composed && c == viewCrc && w == cw && h == ch) return;
 	if (w != cw || h != ch) {
 		free(bgPx);
@@ -358,7 +363,7 @@ void sot_tick(void) {
 	if (panePx) sotn_pane_pixels(&view, &layout, panePx);
 	sotn_map_pixels(&view, mapPx);
 	sotn_cursor_pixels(&view, cursorPx);
-	viewCrc = c;
+	viewCrc = c, cursorCrc = cc;
 	composed = bgDirty = mapDirty = paneDirty = curDirty = true;
 	if (debug) fprintf(stderr, "frame %llu: sotn map composed, %dx%d at %d, rooms %d\n", (unsigned long long) frameCount, cw, ch, k, view.rooms);
 }
