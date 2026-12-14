@@ -314,7 +314,7 @@ bool retrodx_xbox_style(void) {
 #define RDX_MIN_TAG "dev-6"
 
 /* the one-time setup's pages, in order (those that apply) */
-enum { PG_INSTALL, PG_DRIVER, PG_SCALE, PG_FOLDER, PG_STYLE, PG_WORK, PG_COUNT };
+enum { PG_INSTALL, PG_DRIVER, PG_SCALE, PG_STYLE, PG_FOLDER, PG_WORK, PG_COUNT };
 /* the driver choices */
 enum { DRV_RECOMMENDED, DRV_FILE, DRV_SYSTEM };
 
@@ -601,13 +601,15 @@ static void finish(Config* cfg, const char* why) {
 
 static void plan_pages(void) {
 	R.nPages = 0;
+	bool setup = R.needSetup || R.needInstall;
 	if (R.needInstall) R.pages[R.nPages++] = PG_INSTALL;
-	if (R.needSetup || R.needInstall) {
+	if (setup) {
 		R.pages[R.nPages++] = PG_DRIVER;
 		R.pages[R.nPages++] = PG_SCALE;
-		R.pages[R.nPages++] = PG_FOLDER; /* (what Android will ask, once: the owner, Dec 14, 2026) */
 	}
+	/* the controller style, then what Android will ask for the folder, the last before RetroDX opens (the owner, Dec 14, 2026) */
 	if (R.needStyle) R.pages[R.nPages++] = PG_STYLE;
+	if (setup) R.pages[R.nPages++] = PG_FOLDER;
 	R.page = 0;
 	R.sel = -1; /* (page_sel: the page's default) */
 }
