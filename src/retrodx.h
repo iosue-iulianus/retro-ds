@@ -1,0 +1,92 @@
+/* NFL 2K5 in RetroDX (#128, Beta): RetroDS finds the game in the Xbox games
+ * folder, installs RetroDX (the owner's Xbox app, iosue-iulianus/hakux-ds)
+ * from its own GitHub releases when the player wants it, sets it up once
+ * (the folder, a graphics driver, the render scale) and starts the game in
+ * it, through RetroDX's handoff (hakux-ds ds/docs/handoff.md, version 1):
+ * intents, never RetroDX's files. RetroDS doesn't emulate the Xbox.
+ *
+ * Kept in this one file (the list and the setup's page call it) so #14's
+ * game-module table can fold it into a row of its "played by another app"
+ * kind after 2.0. */
+#ifndef RETRODS_RETRODX_H
+#define RETRODS_RETRODX_H
+
+#include "config.h"
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* ---- the game */
+
+/* NFL 2K5's title ID, in its XBE's certificate (RetroDX's list shows it) */
+#define RETRODX_NFL2K5_TITLE 0x53450030u
+/* its game code in the list (art, logos), from the title ID */
+#define RETRODX_NFL2K5_CODE "XBOX-53450030"
+
+/* An Xbox disc image by its name: .xiso or .iso */
+bool retrodx_image_name(const char* name);
+/* The XBE title ID of the disc image at path (an .xiso, or a full disc's
+ * image with its video partition first), and its title as the XBE gives it
+ * (UTF-8; title may be NULL). False: not an Xbox disc, or unreadable. */
+bool retrodx_disc_title(const char* path, uint32_t* titleId, char* title, size_t titleSize);
+/* The games RetroDX plays in the Xbox games folder (cfg->xboxDir, and the
+ * folders in it, two deep): add(path, the list's name, the game code). */
+void retrodx_scan(const Config* cfg, void (*add)(void* ud, const char* path, const char* name, const char* code), void* ud);
+/* A game code from retrodx_scan's */
+bool retrodx_code(const char* code);
+
+/* ---- the device's recommended settings (RetroDX's own table: hakux-ds
+ * ds/devices/RecommendedSettings.kt and ds/drivers/RecommendedDriver.kt) */
+
+typedef struct {
+	const char* name;        /* as the player reads it */
+	const char* device;      /* the device it's for */
+	const char* releasePage; /* where it comes from: its release's page */
+	const char* url;         /* the release's file, pinned (never "latest") */
+	const char* fileName;
+	long size;
+	const char* sha256;      /* lowercase hex */
+} RetrodxDriver;
+
+typedef struct {
+	const char* name;         /* as the player reads it */
+	const char* model;        /* Build.MODEL, compared without case, spaces or punctuation */
+	const char* manufacturer; /* Build.MANUFACTURER, when the model alone is too common; NULL: any */
+	const char* soc;          /* Build.SOC_MODEL, found when the model says something else; NULL: none */
+	const RetrodxDriver* driver; /* NULL: a driver file or the system driver */
+	int renderScale;          /* 1 to 4; 0: none recommended (1x) */
+	bool xboxStyle;           /* its controller has an Xbox style RetroDS can tell (the banner) */
+} RetrodxDevice;
+
+/* The table's entry for a device, or NULL. By name first, then by chip. */
+const RetrodxDevice* retrodx_device_for(const char* manufacturer, const char* model, const char* soc);
+/* This device's (Android's properties; elsewhere RETRODS_DEVICE="maker|model|chip"), or NULL */
+const RetrodxDevice* retrodx_this_device(void);
+
+/* ---- RetroDX's releases */
+
+typedef struct {
+	char tag[48];
+	char url[512];
+	char name[128];
+	char digest[80]; /* "sha256:..." as GitHub gives it */
+	long size;
+} RetrodxRelease;
+
+/* The release to install from GitHub's list of RetroDX's releases (newest
+ * first, pre-releases included): the newest that isn't a draft, has a
+ * retrodx-*.apk, and is the one this RetroDS was tested with (minTag) or
+ * newer. False if there's none. */
+bool retrodx_pick_release(const char* json, const char* minTag, RetrodxRelease* out);
+/* a's tag against b's: dev-N before any version tag (vX.Y.Z); <0, 0, >0 */
+int retrodx_tag_cmp(const char* a, const char* b);
+
+/* ---- the controller style (the Duo's XBox / Retro; findings: #128) */
+
+/* The device is in Xbox controller style: the Duo's gamepad then reports
+ * itself as 2022:3002 ("Xbox Wireless Controller"). Elsewhere, and in a
+ * scripted run, RETRODS_TEST_XBOX_STYLE=1/0. */
+bool retrodx_xbox_style(void);
+
+#endif
