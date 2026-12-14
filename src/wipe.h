@@ -27,6 +27,8 @@
  * picture's rect on that screen; screen < 0: not drawn), so the underline
  * leaves from where it is and comes back to it. */
 void wipe_brand_at(int screen, SDL_Rect logo);
+/* where it was last drawn (false: not drawn): RetroDX's launch animation glides it from there (#130) */
+bool wipe_brand_where(int* screen, SDL_Rect* logo);
 /* RetroDS's logo is to be drawn without its underline now (it's out, as the bar) */
 bool wipe_brand_bare(void);
 /* The logo's picture without its underline (light: the light theme's), RGBA32, the caller's */
