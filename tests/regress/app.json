@@ -1851,6 +1851,81 @@
     "retrodx: request setup",
     "start: the band"
    ]
+  },
+  {
+   "id": "app-retrodx-integrations",
+   "rules": [],
+   "expect": "#128: Settings > Integrations > RetroDX (Beta): Resolution stepped twice (3x recommended, then 4x, 1x) is sent to RetroDX once, as a setup with the scale only (the folder and the driver as they are), a moment after the last step; RetroDX's answer is shown on the rows and the note. Set up again forgets the setup.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000"
+   },
+   "golden": [],
+   "script": [
+    "60 START",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+120 SHOT:sent",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+20 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "one setup, the scale only",
+     "match": "retrodx: request setup\\|io.github.iosue_iulianus.retrodx\\|io.github.iosue_iulianus.retrodx\\|\\|\\|1$"
+    },
+    {
+     "type": "log",
+     "what": "RetroDX's answer read",
+     "match": "retrodx: setup answered: ok, applied"
+    },
+    {
+     "type": "log",
+     "what": "set up again",
+     "match": "retrodx: set up again at NFL 2K5's next start"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup\\|.*\\|\\|\\|4$",
+    "retrodx: request launch"
+   ]
   }
  ]
 }

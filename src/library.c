@@ -3327,11 +3327,19 @@ static const char* const esdeSteps[] = {
 	N_("1. Quit ES-DE and open it again."),
 	N_("2. For one game: edit the game's metadata, then Alternative emulator."),
 };
+/* RetroDX (the owner, Dec 14, 2026, #128): what RetroDS sets up for it, at hand, and a way to its own
+ * settings; its rows are retrodx.c's (retrodx_row_*) */
+static const char* const rdxSteps[] = {
+	N_("RetroDX is a separate app that plays NFL 2K5 (Beta). RetroDS sets these for it, and RetroDX uses them from its next game start. The rest is in RetroDX's own settings."),
+	N_("Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."),
+};
+#define RDX_GROUP 4 /* (integrations[]'s RetroDX) */
 static const PaneGroup integrations[] = {
 	{ "RetroAchievements", { "@ra", "@ra_look" } }, /* (its look is Look and Feel's: a row that goes there, #84) */
 	{ "SteamGridDB", { "steamgriddb", "@sgdb_key" } },
 	{ "Cocoon FE", { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
 	{ "ES-DE", { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
+	{ "RetroDX (Beta)", { "@rdx_app", "@rdx_scale", "@rdx_driver", "@rdx_folder", "@rdx_settings", "@rdx_again" }, rdxSteps, NSTEPS(rdxSteps) },
 };
 /* Look and Feel (App Appearance until #90; #93, the owner's grouping, Dec
  * 11, 2026): its rows in groups. SteamGridDB's art's look is here, its switch
@@ -3673,6 +3681,7 @@ static void page_action(Config* cfg, const char* id) {
 	else if (!strcmp(id, "@ra")) ra_action();
 	else if (!strcmp(id, "@cocoon")) cocoon_action(cfg);
 	else if (!strcmp(id, "@esde") && esde_present()) esde_action();
+	else if (retrodx_row(id)) retrodx_row_use(cfg, id, 1);
 }
 
 static const Config* suCfg; /* (the setup's settings, for its rows' values: #81) */
@@ -3689,6 +3698,7 @@ static const char* action_label(const char* id) {
 #ifdef __ANDROID__
 	if (folders_label(id)) return folders_label(id); /* (Settings > System > Folders' rows) */
 #endif
+	if (retrodx_row(id)) return retrodx_row_label(id);
 	if (!strcmp(id, "@map")) return N_("Map buttons");
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
 	if (!strcmp(id, "@cocoon")) return N_("Export player files");
@@ -3708,6 +3718,7 @@ static const char* action_value(const char* id) {
 	if (suCfg && folders_value(suCfg, id)) return folders_value(suCfg, id);
 #endif
 	if (!strcmp(id, "@esde")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
+	if (retrodx_row(id)) return crcCfg ? retrodx_row_value(crcCfg, id) : NULL; /* (already in the player's language) */
 	if (!strcmp(id, "@ra_look")) return N_("Look and Feel");
 	if (!strcmp(id, "@ra")) {
 		/* (signed in: the user name, as the account's own words, not translated) */
@@ -3721,6 +3732,7 @@ static const char* action_value(const char* id) {
 static const char* action_off(const char* id) {
 	if (setup_action_off(id)) return setup_action_off(id);
 	if (!strcmp(id, "@esde") && !esde_present()) return N_("ES-DE isn't installed");
+	if (retrodx_row(id)) return crcCfg ? retrodx_row_off(crcCfg, id) : NULL;
 	if (!strcmp(id, "@ra")) {
 		char user[128];
 		if (ra_row_state(user, sizeof(user)) == RA_ACCOUNT_OFF) return N_("Switched off in retrods.cfg");
@@ -4177,7 +4189,9 @@ static bool pane_input(Config* cfg, int ls) {
 		const Setting* st = rows[paneRow];
 		const char* id = ids[paneRow];
 		if (btn_pressed(B_X) && st) unlock_sound_play(cfg, st->key); /* (heard again) */
-		if (btn_pressed(B_A) || btn_pressed(B_START) || (btn_pressed(B_RIGHT) && st)) pane_use(cfg, st, id, 1);
+		bool steps = !st && retrodx_row(id) && (!strcmp(id, "@rdx_scale") || !strcmp(id, "@rdx_driver")); /* (stepped as a setting is: #128) */
+		if (btn_pressed(B_A) || btn_pressed(B_START) || (btn_pressed(B_RIGHT) && (st || steps))) pane_use(cfg, st, id, 1);
+		else if (btn_pressed(B_LEFT) && steps) retrodx_row_use(cfg, id, -1);
 		else if (btn_pressed(B_LEFT) && st) pane_use(cfg, st, id, -1);
 		else if (btn_pressed(B_LEFT) || back) paneFocus = 0;
 	}
@@ -6218,8 +6232,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		ra_idle(); /* sign-in answers (at start-up, or from Settings) */
 		ls = ui_touch_screen();
 		ListGeom g = list_geom(ls);
+		retrodx_poll(cfg); /* (Settings > Integrations > RetroDX's work: downloads, the installer, RetroDX's answers) */
+		{
+			char m[400];
+			bool ok;
+			if (retrodx_row_message(m, sizeof(m), &ok)) snprintf(integMsg, sizeof(integMsg), "%s", m), integOk = ok;
+		}
 		list_accent(retrodx_active() || (sel >= 0 && sel < nGames && retrodx_code(games[sel].code) && !settingsOpen && !supportedOpen &&
-		                                      !setupOpen && !updatesOpen));
+		                                      !setupOpen && !updatesOpen) ||
+		            (settingsOpen && setPage == SP_INTEGRATIONS && paneSel == RDX_GROUP)); /* (Integrations' RetroDX: its green too) */
 
 		if (!retrodx_active() && rdx_launch_active() && !rdx_launch_snapshot_due()) {
 			/* #130: RetroDX's launch animation in place of the list (nothing

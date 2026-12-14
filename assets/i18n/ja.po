@@ -4012,3 +4012,60 @@ msgstr "Xbox ゲーム"
 
 msgid "Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once."
 msgstr "次に、RetroDX が Xbox ゲームフォルダーの読み取りを Android に求めます。Android がそのフォルダーでフォルダー選択を開くので、「このフォルダを使用」、次に「許可」を選んでください。最初の一度だけです。"
+
+msgid "Downloading %d%%"
+msgstr "ダウンロード中 %d%%"
+
+msgid "Install RetroDX first"
+msgstr "先に RetroDX をインストール"
+
+msgid "NFL 2K5 is starting"
+msgstr "NFL 2K5 を起動中"
+
+msgid "NFL 2K5's one-time setup runs again at its next start."
+msgstr "次の起動時に NFL 2K5 の初回設定をもう一度行います。"
+
+msgid "No driver file chosen. Nothing was changed."
+msgstr "ドライバーファイルが選ばれていません。何も変更していません。"
+
+msgid "Not installed."
+msgstr "インストールされていません。"
+
+msgid "Not set up yet"
+msgstr "未設定"
+
+msgid "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "解像度とグラフィックドライバー: 左右で選びます。少し後に RetroDX に送られます。"
+
+msgid "RetroDX"
+msgstr "RetroDX"
+
+msgid "RetroDX closed without answering. Nothing was changed."
+msgstr "RetroDX は応答せずに閉じました。何も変更していません。"
+
+msgid "RetroDX didn't open."
+msgstr "RetroDX が開きませんでした。"
+
+msgid "RetroDX is a separate app that plays NFL 2K5 (Beta). RetroDS sets these for it, and RetroDX uses them from its next game start. The rest is in RetroDX's own settings."
+msgstr "RetroDX は NFL 2K5 (ベータ) を遊ぶ別アプリです。RetroDS がこれらを設定し、RetroDX は次のゲーム起動から使います。その他は RetroDX 自身の設定にあります。"
+
+msgid "RetroDX is installed. NFL 2K5's one-time setup runs at its first start."
+msgstr "RetroDX をインストールしました。NFL 2K5 の初回設定は最初の起動時に行います。"
+
+msgid "RetroDX's settings"
+msgstr "RetroDX の設定"
+
+msgid "RetroDX: %dx, %s. It uses them from its next game start."
+msgstr "RetroDX: %dx、%s。次のゲーム起動から使います。"
+
+msgid "Set up again"
+msgstr "もう一度設定"
+
+msgid "the system driver"
+msgstr "システムのドライバー"
+
+msgid "This RetroDX is older than NFL 2K5 needs: choose RetroDX to update it."
+msgstr "この RetroDX は NFL 2K5 に必要なものより古いです: RetroDX を選んでアップデートしてください。"
+
+msgid "This RetroDX opens at its library: its settings are behind its gear."
+msgstr "この RetroDX はライブラリで開きます: 設定は歯車の中にあります。"

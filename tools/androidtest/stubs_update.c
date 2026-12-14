@@ -45,6 +45,8 @@ bool android_retrodx(const char* req, char* out, size_t n) {
 		snprintf(rdxPending, sizeof rdxPending, "setup|%s", e ? e : "ok|applied|||3|1|/roms/xbox|Turnip Duo v5.1|");
 		for (char* c = rdxPending; *c; ++c) if (*c == '|') *c = '\n';
 		rdxHas = true;
+	} else if (!strncmp(req, "open\n", 5)) {
+		if (strstr(req, "\nsettings")) snprintf(out, n, "app");
 	} else if (!strncmp(req, "pickdriver", 10)) {
 		snprintf(rdxPending, sizeof rdxPending, "picked\n%s", getenv("STUB_RETRODX_DRIVER") ? getenv("STUB_RETRODX_DRIVER") : "");
 		rdxHas = true;

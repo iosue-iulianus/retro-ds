@@ -58,6 +58,8 @@ final class RetrodxBridge {
                 return setup(a, p[1], p[2], p[3], p[4], Integer.parseInt(p[5]));
             case "launch":
                 return launch(a, p[1], p[2], p[3]);
+            case "open":
+                return open(a, p[1], p[2], p[3]);
             case "pickdriver":
                 return pickDriver(a);
             case "dir":
@@ -130,6 +132,34 @@ final class RetrodxBridge {
         }
         Log.i(TAG, "retrodx: launch sent to " + pkg + ": " + rom);
         return "";
+    }
+
+    /**
+     * Settings > Integrations > RetroDX: RetroDX's own Settings ("settings"), by
+     * its SETTINGS action where it answers it (hakux-ds #88), else RetroDX
+     * itself, its library ("app"). Answers "" (opened as asked), "app" (asked
+     * for its settings, opened at its library), or why not.
+     */
+    private static String open(Activity a, String pkg, String prefix, String what) {
+        PackageManager pm = a.getPackageManager();
+        Intent i = null;
+        boolean settings = what.equals("settings");
+        if (settings) {
+            Intent s = new Intent(prefix + ".action.SETTINGS").setPackage(pkg);
+            if (pm.resolveActivity(s, 0) != null) i = s;
+        }
+        boolean atApp = i == null;
+        if (i == null) i = pm.getLaunchIntentForPackage(pkg);
+        if (i == null) return "RetroDX isn't installed";
+        i.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        try {
+            a.startActivity(i, ActivityOptions.makeCustomAnimation(a, 0, 0).toBundle());
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.e(TAG, "retrodx: open: " + e);
+            return String.valueOf(e.getMessage());
+        }
+        Log.i(TAG, "retrodx: opened " + pkg + (atApp ? " (its library)" : " (its settings)"));
+        return settings && atApp ? "app" : "";
     }
 
     /** "A driver file": Android's file picker; the file is copied into filesDir (answer "picked\nPATH", or "picked\n") */

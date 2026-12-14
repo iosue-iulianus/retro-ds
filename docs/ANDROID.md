@@ -221,6 +221,9 @@ one answer, `RetrodxBridge.nativeAnswer`.
   Duo v5.1 by URL, size and SHA-256, downloaded from its own release page.
   A file of the player's is copied into the cache under its own name
   (RetroDX stores a driver by the name it's given).
+- **Opening RetroDX** (Settings > Integrations, RetroDX): `open` starts its
+  `...action.SETTINGS` where `resolveActivity` finds it (hakux-ds #88),
+  else its launcher intent (its library), with `FLAG_ACTIVITY_NO_ANIMATION`.
 - **The controller style**: the Duo's XBox style shows as its gamepad
   2022:3002 ("Xbox Wireless Controller"); no app may change it (the
   workspace's findings, #128), so the setup shows the owner's banner.

@@ -4016,3 +4016,60 @@ msgstr "Seus jogos de Xbox"
 
 msgid "Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once."
 msgstr "Em seguida, o RetroDX pede ao Android para ler sua pasta de jogos de Xbox. O Android abre ali o seletor de pastas: escolha \"Usar esta pasta\" e depois \"Permitir\". Só desta vez."
+
+msgid "Downloading %d%%"
+msgstr "Baixando %d%%"
+
+msgid "Install RetroDX first"
+msgstr "Instale o RetroDX primeiro"
+
+msgid "NFL 2K5 is starting"
+msgstr "O NFL 2K5 está iniciando"
+
+msgid "NFL 2K5's one-time setup runs again at its next start."
+msgstr "A configuração inicial do NFL 2K5 roda de novo no próximo início."
+
+msgid "No driver file chosen. Nothing was changed."
+msgstr "Nenhum arquivo de driver escolhido. Nada foi mudado."
+
+msgid "Not installed."
+msgstr "Não instalado."
+
+msgid "Not set up yet"
+msgstr "Ainda não configurado"
+
+msgid "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "Resolução e Driver gráfico: Esquerda e Direita para escolher; é enviado ao RetroDX logo depois."
+
+msgid "RetroDX"
+msgstr "RetroDX"
+
+msgid "RetroDX closed without answering. Nothing was changed."
+msgstr "O RetroDX fechou sem responder. Nada foi mudado."
+
+msgid "RetroDX didn't open."
+msgstr "O RetroDX não abriu."
+
+msgid "RetroDX is a separate app that plays NFL 2K5 (Beta). RetroDS sets these for it, and RetroDX uses them from its next game start. The rest is in RetroDX's own settings."
+msgstr "O RetroDX é um app separado que roda o NFL 2K5 (Beta). O RetroDS ajusta isto para ele, e o RetroDX usa a partir do próximo início do jogo. O resto está nas configurações do próprio RetroDX."
+
+msgid "RetroDX is installed. NFL 2K5's one-time setup runs at its first start."
+msgstr "O RetroDX está instalado. A configuração inicial do NFL 2K5 roda no primeiro início."
+
+msgid "RetroDX's settings"
+msgstr "Configurações do RetroDX"
+
+msgid "RetroDX: %dx, %s. It uses them from its next game start."
+msgstr "RetroDX: %dx, %s. Usados a partir do próximo início do jogo."
+
+msgid "Set up again"
+msgstr "Configurar de novo"
+
+msgid "the system driver"
+msgstr "o driver do sistema"
+
+msgid "This RetroDX is older than NFL 2K5 needs: choose RetroDX to update it."
+msgstr "Este RetroDX é mais antigo do que o NFL 2K5 precisa: escolha RetroDX para atualizá-lo."
+
+msgid "This RetroDX opens at its library: its settings are behind its gear."
+msgstr "Este RetroDX abre na biblioteca: as configurações ficam atrás da engrenagem."

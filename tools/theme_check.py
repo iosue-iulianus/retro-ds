@@ -112,6 +112,7 @@ MARKS = {
     "retrodx-driver": "The system driver",
     "retrodx-scale": "Recommended for this device",
     "retrodx-folder": "Your Xbox games",
+    "retrodx-integrations": "RetroDX's settings",
     "retrodx-style": "Controller style",
     "help": "Playing",
     "help-games": "Super Metroid",
@@ -292,6 +293,14 @@ RUNS = [
                   ("retrodx-folder", "NFL 2K5's setup: Your Xbox games (what Android will ask, the folder), the last page")],
         "script": ["60 A", "+4 -", "+30 SHOT:retrodx-driver"] + press("A") + ["+30 SHOT:retrodx-scale"] + press("A") +
                   ["+30 SHOT:retrodx-style"] + press("A") + ["+30 SHOT:retrodx-folder"],
+    },
+    {
+        # Settings > Integrations > RetroDX (#128): its rows, in RetroDX's green
+        "name": "retrodx-integrations", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}"}, "fixed_accent": "retrodx",
+        "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "1 1000"},
+        "pages": [("retrodx-integrations", "Settings > Integrations, RetroDX (Beta) chosen: its rows, Resolution selected")],
+        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") + press("DOWN") +
+                  press("DOWN") + press("DOWN") + press("RIGHT") + press("DOWN") + ["+16 SHOT:retrodx-integrations"],
     },
     {
         "name": "update", "game": "smw", "state": "list", "mock": "update", "paced": True,

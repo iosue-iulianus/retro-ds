@@ -123,6 +123,21 @@ bool retrodx_wipe_due(void);
 void retrodx_wiped(Config* cfg, bool played);
 bool retrodx_black(void);
 
+/* ---- Settings > Integrations > RetroDX (Beta) (the owner, Dec 14, 2026): its
+ * rows, "@rdx_*": RetroDX (its status; A installs it, or opens it), Resolution
+ * and Graphics driver (Left / Right step, sent to RetroDX by a setup once the
+ * steps settle), Xbox games (the folder), RetroDX's settings (its own, where
+ * it answers the action: hakux-ds #88; else RetroDX), Set up again. */
+bool retrodx_row(const char* id);
+const char* retrodx_row_label(const char* id);               /* (N_ words) */
+const char* retrodx_row_value(const Config* cfg, const char* id); /* (translated) */
+const char* retrodx_row_off(const Config* cfg, const char* id);   /* why it's greyed out (N_), or NULL */
+void retrodx_row_use(Config* cfg, const char* id, int dir);
+/* once a frame wherever the list runs: the rows' work (downloads, the installer, RetroDX's answer) */
+void retrodx_poll(Config* cfg);
+/* what the rows' last action did, once (for the page's note) */
+bool retrodx_row_message(char* out, size_t n, bool* ok);
+
 /* The test hook: RETRODS_TEST_RETRODX="version installedAt" stands in for
  * RetroDX's package off Android ("0 0": not installed), and
  * RETRODS_TEST_RETRODX_SETUP for its answer to a setup (the fields

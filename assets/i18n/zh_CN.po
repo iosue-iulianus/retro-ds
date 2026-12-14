@@ -4012,3 +4012,60 @@ msgstr "你的 Xbox 游戏"
 
 msgid "Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once."
 msgstr "接下来，RetroDX 会请 Android 读取你的 Xbox 游戏文件夹。Android 会在该文件夹打开文件夹选择器：选择“使用此文件夹”，然后选择“允许”。只需这一次。"
+
+msgid "Downloading %d%%"
+msgstr "正在下载 %d%%"
+
+msgid "Install RetroDX first"
+msgstr "请先安装 RetroDX"
+
+msgid "NFL 2K5 is starting"
+msgstr "NFL 2K5 正在启动"
+
+msgid "NFL 2K5's one-time setup runs again at its next start."
+msgstr "下次启动时会再次进行 NFL 2K5 的首次设置。"
+
+msgid "No driver file chosen. Nothing was changed."
+msgstr "未选择驱动文件。未做任何更改。"
+
+msgid "Not installed."
+msgstr "未安装。"
+
+msgid "Not set up yet"
+msgstr "尚未设置"
+
+msgid "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "分辨率和图形驱动：按左右键选择；稍后会发送给 RetroDX。"
+
+msgid "RetroDX"
+msgstr "RetroDX"
+
+msgid "RetroDX closed without answering. Nothing was changed."
+msgstr "RetroDX 未回应就关闭了。未做任何更改。"
+
+msgid "RetroDX didn't open."
+msgstr "RetroDX 未能打开。"
+
+msgid "RetroDX is a separate app that plays NFL 2K5 (Beta). RetroDS sets these for it, and RetroDX uses them from its next game start. The rest is in RetroDX's own settings."
+msgstr "RetroDX 是运行 NFL 2K5（测试版）的独立应用。RetroDS 为它设置这些，RetroDX 从下次启动游戏起使用。其余设置在 RetroDX 自己的设置中。"
+
+msgid "RetroDX is installed. NFL 2K5's one-time setup runs at its first start."
+msgstr "RetroDX 已安装。NFL 2K5 的首次设置会在首次启动时进行。"
+
+msgid "RetroDX's settings"
+msgstr "RetroDX 的设置"
+
+msgid "RetroDX: %dx, %s. It uses them from its next game start."
+msgstr "RetroDX：%dx，%s。从下次启动游戏起使用。"
+
+msgid "Set up again"
+msgstr "重新设置"
+
+msgid "the system driver"
+msgstr "系统驱动"
+
+msgid "This RetroDX is older than NFL 2K5 needs: choose RetroDX to update it."
+msgstr "此 RetroDX 版本低于 NFL 2K5 所需：选择 RetroDX 进行更新。"
+
+msgid "This RetroDX opens at its library: its settings are behind its gear."
+msgstr "此 RetroDX 会打开其游戏库：设置在齿轮图标里。"
