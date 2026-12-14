@@ -4079,3 +4079,9 @@ msgstr "È uscito RetroDX %s. RetroDS lo scarica dalle versioni di RetroDX su Gi
 
 msgid "Update to %s"
 msgstr "Aggiorna a %s"
+
+msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings."
+msgstr "Quanto è nitido il gioco disegnato da RetroDX: 1x è la risoluzione originale della Xbox. Più alto è più nitido e impegna di più il dispositivo. Mostra FPS mette il contatore dei fotogrammi in un angolo. Puoi cambiare entrambi in seguito nelle impostazioni di RetroDX."
+
+msgid "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "Risoluzione, Driver grafico e Mostra FPS: Sinistra e Destra per scegliere; viene inviato a RetroDX poco dopo."

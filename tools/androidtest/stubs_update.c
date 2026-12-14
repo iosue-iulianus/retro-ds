@@ -42,7 +42,7 @@ bool android_retrodx(const char* req, char* out, size_t n) {
 		snprintf(out, n, "%s/rdx-files", getenv("RETRODS_HOME") ? getenv("RETRODS_HOME") : "/tmp");
 	} else if (!strncmp(req, "setup\n", 6)) {
 		const char* e = getenv("STUB_RETRODX_SETUP");
-		snprintf(rdxPending, sizeof rdxPending, "setup|%s", e ? e : "ok|applied|||3|1|/roms/xbox|Turnip Duo v5.1|");
+		snprintf(rdxPending, sizeof rdxPending, "setup|%s", e ? e : "ok|applied|||3|1|/roms/xbox|Turnip Duo v5.1||0");
 		for (char* c = rdxPending; *c; ++c) if (*c == '|') *c = '\n';
 		rdxHas = true;
 	} else if (!strncmp(req, "open\n", 5)) {

@@ -357,7 +357,7 @@ static const char* const lang_de_f352[] = { "Wie dunkel die Scanlines sind." };
 static const char* const lang_de_f353[] = { "Wie weit man zur\303\274ckgehen kann." };
 static const char* const lang_de_f354[] = { "Wie schnell die Turbotasten dr\303\274cken." };
 static const char* const lang_de_f355[] = { "Wie viel ein gespeicherter Clip beh\303\244lt, beide Bildschirme und der Ton, in Pictures/RetroDS." };
-static const char* const lang_de_f356[] = { "Wie scharf RetroDX das Spiel zeichnet: 1x ist die eigene Aufl\303\266sung der Xbox. H\303\266her ist sch\303\244rfer und fordert das Ger\303\244t mehr. Du kannst es sp\303\244ter in den Einstellungen von RetroDX \303\244ndern." };
+static const char* const lang_de_f356[] = { "Wie scharf RetroDX das Spiel zeichnet: 1x ist die eigene Aufl\303\266sung der Xbox. H\303\266her ist sch\303\244rfer und fordert das Ger\303\244t mehr. FPS anzeigen setzt den Bildz\303\244hler in eine Ecke. Du kannst beides sp\303\244ter in den Einstellungen von RetroDX \303\244ndern." };
 static const char* const lang_de_f357[] = { "Wie die Karte oder das Logo seinen Bildschirm ausf\303\274llt." };
 static const char* const lang_de_f358[] = { "In ES-DE:" };
 static const char* const lang_de_f359[] = { "Halte im Spiel die Hotkey-Taste und dr\303\274cke eine andere" };
@@ -609,7 +609,7 @@ static const char* const lang_de_f604[] = { "Einstellungen auf Standard zur\303\
 static const char* const lang_de_f605[] = { "Rahmen zur\303\274cksetzen" };
 static const char* const lang_de_f606[] = { "Auf Standard zur\303\274ckgesetzt: %s als Hotkey-Taste" };
 static const char* const lang_de_f607[] = { "Aufl\303\266sung" };
-static const char* const lang_de_f608[] = { "Aufl\303\266sung und Grafiktreiber: Links und Rechts zum W\303\244hlen; es wird kurz danach an RetroDX geschickt." };
+static const char* const lang_de_f608[] = { "Aufl\303\266sung, Grafiktreiber und FPS anzeigen: Links und Rechts zum W\303\244hlen; es wird kurz danach an RetroDX geschickt." };
 static const char* const lang_de_f609[] = { "Neustart" };
 static const char* const lang_de_f610[] = { "Starte ab der obersten Zeile neu, um damit zu spielen (oder er wird ab dem n\303\244chsten Start verwendet)" };
 static const char* const lang_de_f611[] = { "Starte ab der obersten Zeile neu, um mit dieser Reihenfolge zu spielen" };
@@ -1393,7 +1393,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "How far back it goes.", lang_de_f353, 1 },
 	{ "How fast the turbo buttons press.", lang_de_f354, 1 },
 	{ "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS.", lang_de_f355, 1 },
-	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.", lang_de_f356, 1 },
+	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.", lang_de_f356, 1 },
 	{ "How the map or logo fills its screen.", lang_de_f357, 1 },
 	{ "In ES-DE:", lang_de_f358, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_de_f359, 1 },
@@ -1645,7 +1645,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Reset the bezel", lang_de_f605, 1 },
 	{ "Reset to the defaults: %s as the hotkey button", lang_de_f606, 1 },
 	{ "Resolution", lang_de_f607, 1 },
-	{ "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later.", lang_de_f608, 1 },
+	{ "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later.", lang_de_f608, 1 },
 	{ "Restart", lang_de_f609, 1 },
 	{ "Restart from the top row to play with it (or it's used from the next start)", lang_de_f610, 1 },
 	{ "Restart from the top row to play with this order", lang_de_f611, 1 },
@@ -2430,7 +2430,7 @@ static const char* const lang_es_f352[] = { "Cu\303\241n oscuras son las l\303\2
 static const char* const lang_es_f353[] = { "Hasta d\303\263nde se puede retroceder." };
 static const char* const lang_es_f354[] = { "La velocidad de los botones turbo." };
 static const char* const lang_es_f355[] = { "Cu\303\241nto guarda un clip, ambas pantallas y el sonido, en Pictures/RetroDS." };
-static const char* const lang_es_f356[] = { "Con qu\303\251 nitidez dibuja RetroDX el juego: 1x es la resoluci\303\263n propia de Xbox. M\303\241s alto es m\303\241s n\303\255tido y exige m\303\241s al dispositivo. Puedes cambiarlo luego en los ajustes de RetroDX." };
+static const char* const lang_es_f356[] = { "Con qu\303\251 nitidez dibuja RetroDX el juego: 1x es la resoluci\303\263n propia de Xbox. M\303\241s alto es m\303\241s n\303\255tido y exige m\303\241s al dispositivo. Mostrar FPS pone su contador de fotogramas en una esquina. Puedes cambiar ambos luego en los ajustes de RetroDX." };
 static const char* const lang_es_f357[] = { "C\303\263mo llena su pantalla el mapa o el logo." };
 static const char* const lang_es_f358[] = { "En ES-DE:" };
 static const char* const lang_es_f359[] = { "En un juego, mant\303\251n el bot\303\263n de atajos y pulsa otro" };
@@ -2682,7 +2682,7 @@ static const char* const lang_es_f604[] = { "Restablecer ajustes a los valores p
 static const char* const lang_es_f605[] = { "Restablecer el marco" };
 static const char* const lang_es_f606[] = { "Valores predeterminados: %s como bot\303\263n de atajo" };
 static const char* const lang_es_f607[] = { "Resoluci\303\263n" };
-static const char* const lang_es_f608[] = { "Resoluci\303\263n y Controlador gr\303\241fico: Izquierda y Derecha para elegir; se env\303\255a a RetroDX un momento despu\303\251s." };
+static const char* const lang_es_f608[] = { "Resoluci\303\263n, Controlador gr\303\241fico y Mostrar FPS: Izquierda y Derecha para elegir; se env\303\255a a RetroDX un momento despu\303\251s." };
 static const char* const lang_es_f609[] = { "Reiniciar" };
 static const char* const lang_es_f610[] = { "Reinicia desde la fila superior para jugar con \303\251l (o se usa desde el pr\303\263ximo inicio)" };
 static const char* const lang_es_f611[] = { "Reinicia desde la fila superior para jugar con este orden" };
@@ -3466,7 +3466,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "How far back it goes.", lang_es_f353, 1 },
 	{ "How fast the turbo buttons press.", lang_es_f354, 1 },
 	{ "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS.", lang_es_f355, 1 },
-	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.", lang_es_f356, 1 },
+	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.", lang_es_f356, 1 },
 	{ "How the map or logo fills its screen.", lang_es_f357, 1 },
 	{ "In ES-DE:", lang_es_f358, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_es_f359, 1 },
@@ -3718,7 +3718,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Reset the bezel", lang_es_f605, 1 },
 	{ "Reset to the defaults: %s as the hotkey button", lang_es_f606, 1 },
 	{ "Resolution", lang_es_f607, 1 },
-	{ "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later.", lang_es_f608, 1 },
+	{ "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later.", lang_es_f608, 1 },
 	{ "Restart", lang_es_f609, 1 },
 	{ "Restart from the top row to play with it (or it's used from the next start)", lang_es_f610, 1 },
 	{ "Restart from the top row to play with this order", lang_es_f611, 1 },
@@ -4503,7 +4503,7 @@ static const char* const lang_fr_f352[] = { "L'intensit\303\251 des lignes de ba
 static const char* const lang_fr_f353[] = { "Jusqu'o\303\271 on peut revenir en arri\303\250re." };
 static const char* const lang_fr_f354[] = { "La vitesse des boutons turbo." };
 static const char* const lang_fr_f355[] = { "Ce que garde un clip sauvegard\303\251, les deux \303\251crans et le son, dans Pictures/RetroDS." };
-static const char* const lang_fr_f356[] = { "La nettet\303\251 avec laquelle RetroDX dessine le jeu : 1x est la r\303\251solution propre de la Xbox. Plus haut est plus net et sollicite davantage l'appareil. Vous pourrez le changer plus tard dans les r\303\251glages de RetroDX." };
+static const char* const lang_fr_f356[] = { "La nettet\303\251 avec laquelle RetroDX dessine le jeu : 1x est la r\303\251solution propre de la Xbox. Plus haut est plus net et sollicite davantage l'appareil. Afficher les FPS met son compteur d'images dans un coin. Vous pourrez changer les deux plus tard dans les r\303\251glages de RetroDX." };
 static const char* const lang_fr_f357[] = { "La fa\303\247on dont la carte ou le logo remplit son \303\251cran." };
 static const char* const lang_fr_f358[] = { "Dans ES-DE :" };
 static const char* const lang_fr_f359[] = { "En jeu, maintenez la touche de raccourci et appuyez sur une autre" };
@@ -4755,7 +4755,7 @@ static const char* const lang_fr_f604[] = { "Remettre les r\303\251glages par d\
 static const char* const lang_fr_f605[] = { "R\303\251initialiser le cadre" };
 static const char* const lang_fr_f606[] = { "R\303\251glages par d\303\251faut : %s comme bouton de raccourci" };
 static const char* const lang_fr_f607[] = { "R\303\251solution" };
-static const char* const lang_fr_f608[] = { "R\303\251solution et Pilote graphique : Gauche et Droite pour choisir ; c'est envoy\303\251 \303\240 RetroDX un instant apr\303\250s." };
+static const char* const lang_fr_f608[] = { "R\303\251solution, Pilote graphique et Afficher les FPS : Gauche et Droite pour choisir ; c'est envoy\303\251 \303\240 RetroDX un instant apr\303\250s." };
 static const char* const lang_fr_f609[] = { "Red\303\251marrer" };
 static const char* const lang_fr_f610[] = { "Red\303\251marrez depuis la rang\303\251e du haut pour jouer avec (ou il sera utilis\303\251 au prochain d\303\251marrage)" };
 static const char* const lang_fr_f611[] = { "Red\303\251marrez depuis la rang\303\251e du haut pour jouer avec cet ordre" };
@@ -5539,7 +5539,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "How far back it goes.", lang_fr_f353, 1 },
 	{ "How fast the turbo buttons press.", lang_fr_f354, 1 },
 	{ "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS.", lang_fr_f355, 1 },
-	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.", lang_fr_f356, 1 },
+	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.", lang_fr_f356, 1 },
 	{ "How the map or logo fills its screen.", lang_fr_f357, 1 },
 	{ "In ES-DE:", lang_fr_f358, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_fr_f359, 1 },
@@ -5791,7 +5791,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Reset the bezel", lang_fr_f605, 1 },
 	{ "Reset to the defaults: %s as the hotkey button", lang_fr_f606, 1 },
 	{ "Resolution", lang_fr_f607, 1 },
-	{ "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later.", lang_fr_f608, 1 },
+	{ "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later.", lang_fr_f608, 1 },
 	{ "Restart", lang_fr_f609, 1 },
 	{ "Restart from the top row to play with it (or it's used from the next start)", lang_fr_f610, 1 },
 	{ "Restart from the top row to play with this order", lang_fr_f611, 1 },
@@ -6576,7 +6576,7 @@ static const char* const lang_it_f352[] = { "Quanto sono scure le scanline." };
 static const char* const lang_it_f353[] = { "Fino a dove si pu\303\262 tornare indietro." };
 static const char* const lang_it_f354[] = { "La velocit\303\240 dei pulsanti turbo." };
 static const char* const lang_it_f355[] = { "Quanto tiene una clip salvata, entrambi gli schermi e l'audio, in Pictures/RetroDS." };
-static const char* const lang_it_f356[] = { "Quanto \303\250 nitido il gioco disegnato da RetroDX: 1x \303\250 la risoluzione originale della Xbox. Pi\303\271 alto \303\250 pi\303\271 nitido e impegna di pi\303\271 il dispositivo. Puoi cambiarlo in seguito nelle impostazioni di RetroDX." };
+static const char* const lang_it_f356[] = { "Quanto \303\250 nitido il gioco disegnato da RetroDX: 1x \303\250 la risoluzione originale della Xbox. Pi\303\271 alto \303\250 pi\303\271 nitido e impegna di pi\303\271 il dispositivo. Mostra FPS mette il contatore dei fotogrammi in un angolo. Puoi cambiare entrambi in seguito nelle impostazioni di RetroDX." };
 static const char* const lang_it_f357[] = { "Come la mappa o il logo riempie il suo schermo." };
 static const char* const lang_it_f358[] = { "In ES-DE:" };
 static const char* const lang_it_f359[] = { "In gioco, tieni premuto il tasto scorciatoia e premi un altro" };
@@ -6828,7 +6828,7 @@ static const char* const lang_it_f604[] = { "Riporta le impostazioni ai valori p
 static const char* const lang_it_f605[] = { "Ripristina la cornice" };
 static const char* const lang_it_f606[] = { "Valori predefiniti: %s come pulsante delle scorciatoie" };
 static const char* const lang_it_f607[] = { "Risoluzione" };
-static const char* const lang_it_f608[] = { "Risoluzione e Driver grafico: Sinistra e Destra per scegliere; viene inviato a RetroDX poco dopo." };
+static const char* const lang_it_f608[] = { "Risoluzione, Driver grafico e Mostra FPS: Sinistra e Destra per scegliere; viene inviato a RetroDX poco dopo." };
 static const char* const lang_it_f609[] = { "Riavvia" };
 static const char* const lang_it_f610[] = { "Riavvia dalla riga in alto per giocare con essa (oppure viene usata dal prossimo avvio)" };
 static const char* const lang_it_f611[] = { "Riavvia dalla riga in alto per giocare con questo ordine" };
@@ -7612,7 +7612,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "How far back it goes.", lang_it_f353, 1 },
 	{ "How fast the turbo buttons press.", lang_it_f354, 1 },
 	{ "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS.", lang_it_f355, 1 },
-	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.", lang_it_f356, 1 },
+	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.", lang_it_f356, 1 },
 	{ "How the map or logo fills its screen.", lang_it_f357, 1 },
 	{ "In ES-DE:", lang_it_f358, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_it_f359, 1 },
@@ -7864,7 +7864,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Reset the bezel", lang_it_f605, 1 },
 	{ "Reset to the defaults: %s as the hotkey button", lang_it_f606, 1 },
 	{ "Resolution", lang_it_f607, 1 },
-	{ "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later.", lang_it_f608, 1 },
+	{ "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later.", lang_it_f608, 1 },
 	{ "Restart", lang_it_f609, 1 },
 	{ "Restart from the top row to play with it (or it's used from the next start)", lang_it_f610, 1 },
 	{ "Restart from the top row to play with this order", lang_it_f611, 1 },
@@ -8649,7 +8649,7 @@ static const char* const lang_ja_f352[] = { "\350\265\260\346\237\273\347\267\23
 static const char* const lang_ja_f353[] = { "\343\201\251\343\201\223\343\201\276\343\201\247\346\210\273\343\202\214\343\202\213\343\201\213\343\200\202" };
 static const char* const lang_ja_f354[] = { "\343\202\277\343\203\274\343\203\234\343\203\234\343\202\277\343\203\263\343\201\256\351\200\237\343\201\225\343\200\202" };
 static const char* const lang_ja_f355[] = { "\344\277\235\345\255\230\343\201\231\343\202\213\343\202\257\343\203\252\343\203\203\343\203\227\343\201\256\351\225\267\343\201\225\343\200\202\344\270\241\347\224\273\351\235\242\343\201\250\343\202\265\343\202\246\343\203\263\343\203\211\343\202\222 Pictures/RetroDS \343\201\253\343\200\202" };
-static const char* const lang_ja_f356[] = { "RetroDX \343\201\214\343\202\262\343\203\274\343\203\240\343\202\222\346\217\217\343\201\217\351\256\256\346\230\216\343\201\225: 1x \343\201\257 Xbox \346\234\254\346\235\245\343\201\256\350\247\243\345\203\217\345\272\246\343\201\247\343\201\231\343\200\202\351\253\230\343\201\204\343\201\273\343\201\251\351\256\256\346\230\216\343\201\253\343\201\252\343\202\212\343\200\201\346\234\254\344\275\223\343\201\256\350\262\240\350\215\267\343\202\202\344\270\212\343\201\214\343\202\212\343\201\276\343\201\231\343\200\202\343\201\202\343\201\250\343\201\247 RetroDX \343\201\256\350\250\255\345\256\232\343\201\247\345\244\211\346\233\264\343\201\247\343\201\215\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f356[] = { "RetroDX \343\201\214\343\202\262\343\203\274\343\203\240\343\202\222\346\217\217\343\201\217\351\256\256\346\230\216\343\201\225: 1x \343\201\257 Xbox \346\234\254\346\235\245\343\201\256\350\247\243\345\203\217\345\272\246\343\201\247\343\201\231\343\200\202\351\253\230\343\201\204\343\201\273\343\201\251\351\256\256\346\230\216\343\201\253\343\201\252\343\202\212\343\200\201\346\234\254\344\275\223\343\201\256\350\262\240\350\215\267\343\202\202\344\270\212\343\201\214\343\202\212\343\201\276\343\201\231\343\200\202FPS \343\202\222\350\241\250\347\244\272\343\201\231\343\202\213\343\201\250\351\232\205\343\201\253\343\203\225\343\203\254\343\203\274\343\203\240\346\225\260\343\201\214\345\207\272\343\201\276\343\201\231\343\200\202\343\201\251\343\201\241\343\202\211\343\202\202\343\201\202\343\201\250\343\201\247 RetroDX \343\201\256\350\250\255\345\256\232\343\201\247\345\244\211\346\233\264\343\201\247\343\201\215\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f357[] = { "\343\203\236\343\203\203\343\203\227\343\201\276\343\201\237\343\201\257\343\203\255\343\202\264\343\202\222\347\224\273\351\235\242\343\201\204\343\201\243\343\201\261\343\201\204\343\201\253\350\241\250\347\244\272\343\201\231\343\202\213\346\226\271\346\263\225\343\200\202" };
 static const char* const lang_ja_f358[] = { "ES-DE \343\201\247\357\274\232" };
 static const char* const lang_ja_f359[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\203\233\343\203\203\343\203\210\343\202\255\343\203\274\343\203\234\343\202\277\343\203\263\343\202\222\346\212\274\343\201\227\343\201\237\343\201\276\343\201\276\345\210\245\343\201\256\343\203\234\343\202\277\343\203\263\343\202\222\346\212\274\343\201\231" };
@@ -8901,7 +8901,7 @@ static const char* const lang_ja_f604[] = { "\350\250\255\345\256\232\343\202\22
 static const char* const lang_ja_f605[] = { "\343\203\231\343\202\274\343\203\253\343\202\222\343\203\252\343\202\273\343\203\203\343\203\210" };
 static const char* const lang_ja_f606[] = { "\345\210\235\346\234\237\345\200\244\343\201\253\346\210\273\343\201\227\343\201\276\343\201\227\343\201\237: \343\203\233\343\203\203\343\203\210\343\202\255\343\203\274\343\203\234\343\202\277\343\203\263\343\201\257 %s" };
 static const char* const lang_ja_f607[] = { "\350\247\243\345\203\217\345\272\246" };
-static const char* const lang_ja_f608[] = { "\350\247\243\345\203\217\345\272\246\343\201\250\343\202\260\343\203\251\343\203\225\343\202\243\343\203\203\343\202\257\343\203\211\343\203\251\343\202\244\343\203\220\343\203\274: \345\267\246\345\217\263\343\201\247\351\201\270\343\201\263\343\201\276\343\201\231\343\200\202\345\260\221\343\201\227\345\276\214\343\201\253 RetroDX \343\201\253\351\200\201\343\202\211\343\202\214\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f608[] = { "\350\247\243\345\203\217\345\272\246\343\200\201\343\202\260\343\203\251\343\203\225\343\202\243\343\203\203\343\202\257\343\203\211\343\203\251\343\202\244\343\203\220\343\203\274\343\200\201FPS \343\202\222\350\241\250\347\244\272: \345\267\246\345\217\263\343\201\247\351\201\270\343\201\263\343\201\276\343\201\231\343\200\202\345\260\221\343\201\227\345\276\214\343\201\253 RetroDX \343\201\253\351\200\201\343\202\211\343\202\214\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f609[] = { "\345\206\215\350\265\267\345\213\225" };
 static const char* const lang_ja_f610[] = { "\344\270\200\347\225\252\344\270\212\343\201\256\350\241\214\343\201\213\343\202\211\345\206\215\350\265\267\345\213\225\343\201\227\343\201\246\344\275\277\343\201\204\343\201\276\343\201\231 (\343\201\276\343\201\237\343\201\257\346\254\241\345\233\236\350\265\267\345\213\225\346\231\202\343\201\213\343\202\211\344\275\277\343\202\217\343\202\214\343\201\276\343\201\231)" };
 static const char* const lang_ja_f611[] = { "\343\201\223\343\201\256\351\240\206\345\272\217\343\201\247\351\201\212\343\201\266\343\201\253\343\201\257\344\270\200\347\225\252\344\270\212\343\201\256\350\241\214\343\201\213\343\202\211\345\206\215\350\265\267\345\213\225\343\201\227\343\201\246\343\201\217\343\201\240\343\201\225\343\201\204" };
@@ -9685,7 +9685,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "How far back it goes.", lang_ja_f353, 1 },
 	{ "How fast the turbo buttons press.", lang_ja_f354, 1 },
 	{ "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS.", lang_ja_f355, 1 },
-	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.", lang_ja_f356, 1 },
+	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.", lang_ja_f356, 1 },
 	{ "How the map or logo fills its screen.", lang_ja_f357, 1 },
 	{ "In ES-DE:", lang_ja_f358, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_ja_f359, 1 },
@@ -9937,7 +9937,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Reset the bezel", lang_ja_f605, 1 },
 	{ "Reset to the defaults: %s as the hotkey button", lang_ja_f606, 1 },
 	{ "Resolution", lang_ja_f607, 1 },
-	{ "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later.", lang_ja_f608, 1 },
+	{ "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later.", lang_ja_f608, 1 },
 	{ "Restart", lang_ja_f609, 1 },
 	{ "Restart from the top row to play with it (or it's used from the next start)", lang_ja_f610, 1 },
 	{ "Restart from the top row to play with this order", lang_ja_f611, 1 },
@@ -10722,7 +10722,7 @@ static const char* const lang_ko_f352[] = { "\354\243\274\354\202\254\354\204\24
 static const char* const lang_ko_f353[] = { "\354\226\274\353\247\210\353\202\230 \353\222\244\353\241\234 \352\260\210 \354\210\230 \354\236\210\353\212\224\354\247\200." };
 static const char* const lang_ko_f354[] = { "\355\204\260\353\263\264 \353\262\204\355\212\274\354\235\230 \354\206\215\353\217\204." };
 static const char* const lang_ko_f355[] = { "\354\240\200\354\236\245\355\225\234 \355\201\264\353\246\275\354\235\230 \352\270\270\354\235\264. \353\221\220 \355\231\224\353\251\264\352\263\274 \354\206\214\353\246\254\353\245\274 Pictures/RetroDS\354\227\220." };
-static const char* const lang_ko_f356[] = { "RetroDX\352\260\200 \352\262\214\354\236\204\354\235\204 \352\267\270\353\246\254\353\212\224 \354\204\240\353\252\205\353\217\204: 1x\353\212\224 Xbox \353\263\270\353\236\230\354\235\230 \355\225\264\354\203\201\353\217\204\354\236\205\353\213\210\353\213\244. \353\206\222\354\235\204\354\210\230\353\241\235 \354\204\240\353\252\205\355\225\230\352\263\240 \352\270\260\352\270\260 \353\266\200\353\213\264\353\217\204 \354\273\244\354\247\221\353\213\210\353\213\244. \353\202\230\354\244\221\354\227\220 RetroDX \354\204\244\354\240\225\354\227\220\354\204\234 \353\260\224\352\277\200 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f356[] = { "RetroDX\352\260\200 \352\262\214\354\236\204\354\235\204 \352\267\270\353\246\254\353\212\224 \354\204\240\353\252\205\353\217\204: 1x\353\212\224 Xbox \353\263\270\353\236\230\354\235\230 \355\225\264\354\203\201\353\217\204\354\236\205\353\213\210\353\213\244. \353\206\222\354\235\204\354\210\230\353\241\235 \354\204\240\353\252\205\355\225\230\352\263\240 \352\270\260\352\270\260 \353\266\200\353\213\264\353\217\204 \354\273\244\354\247\221\353\213\210\353\213\244. FPS \355\221\234\354\213\234\353\212\224 \352\265\254\354\204\235\354\227\220 \355\224\204\353\240\210\354\236\204 \354\210\230\353\245\274 \353\263\264\354\227\254 \354\244\215\353\213\210\353\213\244. \353\221\230 \353\213\244 \353\202\230\354\244\221\354\227\220 RetroDX \354\204\244\354\240\225\354\227\220\354\204\234 \353\260\224\352\277\200 \354\210\230 \354\236\210\354\212\265\353\213\210\353\213\244." };
 static const char* const lang_ko_f357[] = { "\354\247\200\353\217\204 \353\230\220\353\212\224 \353\241\234\352\263\240\352\260\200 \354\236\220\352\270\260 \355\231\224\353\251\264\354\235\204 \354\261\204\354\232\260\353\212\224 \353\260\251\354\213\235." };
 static const char* const lang_ko_f358[] = { "ES-DE\354\227\220\354\204\234:" };
 static const char* const lang_ko_f359[] = { "\352\262\214\354\236\204 \354\244\221 \355\225\253\355\202\244 \353\262\204\355\212\274\354\235\204 \353\210\204\353\245\270 \354\261\204 \353\213\244\353\245\270 \353\262\204\355\212\274\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224" };
@@ -10974,7 +10974,7 @@ static const char* const lang_ko_f604[] = { "\354\204\244\354\240\225\354\235\20
 static const char* const lang_ko_f605[] = { "\353\262\240\354\240\244 \354\264\210\352\270\260\355\231\224" };
 static const char* const lang_ko_f606[] = { "\352\270\260\353\263\270\352\260\222\354\234\274\353\241\234 \353\220\230\353\217\214\353\246\274: \355\225\253\355\202\244 \353\262\204\355\212\274\354\235\200 %s" };
 static const char* const lang_ko_f607[] = { "\355\225\264\354\203\201\353\217\204" };
-static const char* const lang_ko_f608[] = { "\355\225\264\354\203\201\353\217\204\354\231\200 \352\267\270\353\236\230\355\224\275 \353\223\234\353\235\274\354\235\264\353\262\204: \354\231\274\354\252\275\352\263\274 \354\230\244\353\245\270\354\252\275\354\234\274\353\241\234 \352\263\240\353\245\264\353\251\264 \354\236\240\354\213\234 \353\222\244 RetroDX\353\241\234 \353\263\264\353\203\205\353\213\210\353\213\244." };
+static const char* const lang_ko_f608[] = { "\355\225\264\354\203\201\353\217\204, \352\267\270\353\236\230\355\224\275 \353\223\234\353\235\274\354\235\264\353\262\204, FPS \355\221\234\354\213\234: \354\231\274\354\252\275\352\263\274 \354\230\244\353\245\270\354\252\275\354\234\274\353\241\234 \352\263\240\353\245\264\353\251\264 \354\236\240\354\213\234 \353\222\244 RetroDX\353\241\234 \353\263\264\353\203\205\353\213\210\353\213\244." };
 static const char* const lang_ko_f609[] = { "\353\213\244\354\213\234 \354\213\234\354\236\221" };
 static const char* const lang_ko_f610[] = { "\354\234\204 \354\244\204\354\227\220\354\204\234 \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\230\354\227\254 \354\235\264 \355\214\250\354\271\230\353\241\234 \355\224\214\353\240\210\354\235\264\355\225\230\354\204\270\354\232\224 (\353\230\220\353\212\224 \353\213\244\354\235\214 \354\213\234\354\236\221\353\266\200\355\204\260 \354\202\254\354\232\251\353\220\251\353\213\210\353\213\244)" };
 static const char* const lang_ko_f611[] = { "\354\234\204 \354\244\204\354\227\220\354\204\234 \353\213\244\354\213\234 \354\213\234\354\236\221\355\225\230\354\227\254 \354\235\264 \354\210\234\354\204\234\353\241\234 \355\224\214\353\240\210\354\235\264\355\225\230\354\204\270\354\232\224" };
@@ -11758,7 +11758,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "How far back it goes.", lang_ko_f353, 1 },
 	{ "How fast the turbo buttons press.", lang_ko_f354, 1 },
 	{ "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS.", lang_ko_f355, 1 },
-	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.", lang_ko_f356, 1 },
+	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.", lang_ko_f356, 1 },
 	{ "How the map or logo fills its screen.", lang_ko_f357, 1 },
 	{ "In ES-DE:", lang_ko_f358, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_ko_f359, 1 },
@@ -12010,7 +12010,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Reset the bezel", lang_ko_f605, 1 },
 	{ "Reset to the defaults: %s as the hotkey button", lang_ko_f606, 1 },
 	{ "Resolution", lang_ko_f607, 1 },
-	{ "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later.", lang_ko_f608, 1 },
+	{ "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later.", lang_ko_f608, 1 },
 	{ "Restart", lang_ko_f609, 1 },
 	{ "Restart from the top row to play with it (or it's used from the next start)", lang_ko_f610, 1 },
 	{ "Restart from the top row to play with this order", lang_ko_f611, 1 },
@@ -12795,7 +12795,7 @@ static const char* const lang_pt_f352[] = { "O quanto escuras s\303\243o as linh
 static const char* const lang_pt_f353[] = { "At\303\251 onde d\303\241 para voltar." };
 static const char* const lang_pt_f354[] = { "A velocidade dos bot\303\265es turbo." };
 static const char* const lang_pt_f355[] = { "Quanto um clipe salvo guarda, as duas telas e o som, em Pictures/RetroDS." };
-static const char* const lang_pt_f356[] = { "Qu\303\243o n\303\255tido o RetroDX desenha o jogo: 1x \303\251 a resolu\303\247\303\243o pr\303\263pria do Xbox. Mais alto \303\251 mais n\303\255tido e exige mais do aparelho. Voc\303\252 pode mudar depois nas configura\303\247\303\265es do RetroDX." };
+static const char* const lang_pt_f356[] = { "Qu\303\243o n\303\255tido o RetroDX desenha o jogo: 1x \303\251 a resolu\303\247\303\243o pr\303\263pria do Xbox. Mais alto \303\251 mais n\303\255tido e exige mais do aparelho. Mostrar FPS coloca o contador de quadros num canto. Voc\303\252 pode mudar os dois depois nas configura\303\247\303\265es do RetroDX." };
 static const char* const lang_pt_f357[] = { "Como o mapa ou o logo preenche a tela." };
 static const char* const lang_pt_f358[] = { "No ES-DE:" };
 static const char* const lang_pt_f359[] = { "Em um jogo, segure o bot\303\243o de atalho e pressione outro" };
@@ -13047,7 +13047,7 @@ static const char* const lang_pt_f604[] = { "Redefinir as configura\303\247\303\
 static const char* const lang_pt_f605[] = { "Redefinir a moldura" };
 static const char* const lang_pt_f606[] = { "Padr\303\265es restaurados: %s como bot\303\243o de atalho" };
 static const char* const lang_pt_f607[] = { "Resolu\303\247\303\243o" };
-static const char* const lang_pt_f608[] = { "Resolu\303\247\303\243o e Driver gr\303\241fico: Esquerda e Direita para escolher; \303\251 enviado ao RetroDX logo depois." };
+static const char* const lang_pt_f608[] = { "Resolu\303\247\303\243o, Driver gr\303\241fico e Mostrar FPS: Esquerda e Direita para escolher; \303\251 enviado ao RetroDX logo depois." };
 static const char* const lang_pt_f609[] = { "Reiniciar" };
 static const char* const lang_pt_f610[] = { "Reinicie a partir da linha de cima para jogar com ele (ou ele \303\251 usado a partir da pr\303\263xima inicializa\303\247\303\243o)" };
 static const char* const lang_pt_f611[] = { "Reinicie a partir da linha de cima para jogar com esta ordem" };
@@ -13831,7 +13831,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "How far back it goes.", lang_pt_f353, 1 },
 	{ "How fast the turbo buttons press.", lang_pt_f354, 1 },
 	{ "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS.", lang_pt_f355, 1 },
-	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.", lang_pt_f356, 1 },
+	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.", lang_pt_f356, 1 },
 	{ "How the map or logo fills its screen.", lang_pt_f357, 1 },
 	{ "In ES-DE:", lang_pt_f358, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_pt_f359, 1 },
@@ -14083,7 +14083,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Reset the bezel", lang_pt_f605, 1 },
 	{ "Reset to the defaults: %s as the hotkey button", lang_pt_f606, 1 },
 	{ "Resolution", lang_pt_f607, 1 },
-	{ "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later.", lang_pt_f608, 1 },
+	{ "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later.", lang_pt_f608, 1 },
 	{ "Restart", lang_pt_f609, 1 },
 	{ "Restart from the top row to play with it (or it's used from the next start)", lang_pt_f610, 1 },
 	{ "Restart from the top row to play with this order", lang_pt_f611, 1 },
@@ -14868,7 +14868,7 @@ static const char* const lang_zh_CN_f352[] = { "\346\211\253\346\217\217\347\272
 static const char* const lang_zh_CN_f353[] = { "\350\203\275\345\276\200\345\233\236\345\200\222\345\244\232\344\271\205\343\200\202" };
 static const char* const lang_zh_CN_f354[] = { "\350\277\236\345\217\221\346\214\211\351\222\256\347\232\204\351\200\237\345\272\246\343\200\202" };
 static const char* const lang_zh_CN_f355[] = { "\344\277\235\345\255\230\347\232\204\347\211\207\346\256\265\344\277\235\347\225\231\345\244\232\351\225\277\357\274\214\345\214\205\346\213\254\345\217\214\345\261\217\347\224\273\351\235\242\345\222\214\345\243\260\351\237\263\357\274\214\345\255\230\345\210\260 Pictures/RetroDS\343\200\202" };
-static const char* const lang_zh_CN_f356[] = { "RetroDX \347\273\230\345\210\266\346\270\270\346\210\217\347\232\204\346\270\205\346\231\260\345\272\246\357\274\2321x \346\230\257 Xbox \347\232\204\345\216\237\347\224\237\345\210\206\350\276\250\347\216\207\343\200\202\350\266\212\351\253\230\350\266\212\346\270\205\346\231\260\357\274\214\350\256\276\345\244\207\350\264\237\346\213\205\344\271\237\350\266\212\345\244\247\343\200\202\344\271\213\345\220\216\345\217\257\345\234\250 RetroDX \347\232\204\350\256\276\347\275\256\344\270\255\346\233\264\346\224\271\343\200\202" };
+static const char* const lang_zh_CN_f356[] = { "RetroDX \347\273\230\345\210\266\346\270\270\346\210\217\347\232\204\346\270\205\346\231\260\345\272\246\357\274\2321x \346\230\257 Xbox \347\232\204\345\216\237\347\224\237\345\210\206\350\276\250\347\216\207\343\200\202\350\266\212\351\253\230\350\266\212\346\270\205\346\231\260\357\274\214\350\256\276\345\244\207\350\264\237\346\213\205\344\271\237\350\266\212\345\244\247\343\200\202\346\230\276\347\244\272 FPS \344\274\232\345\234\250\350\247\222\350\220\275\346\230\276\347\244\272\345\270\247\347\216\207\350\256\241\346\225\260\343\200\202\344\271\213\345\220\216\351\203\275\345\217\257\345\234\250 RetroDX \347\232\204\350\256\276\347\275\256\344\270\255\346\233\264\346\224\271\343\200\202" };
 static const char* const lang_zh_CN_f357[] = { "\345\234\260\345\233\276\346\210\226\345\276\275\346\240\207\345\246\202\344\275\225\345\241\253\346\273\241\345\211\257\345\261\217\343\200\202" };
 static const char* const lang_zh_CN_f358[] = { "\345\234\250 ES-DE \344\270\255\357\274\232" };
 static const char* const lang_zh_CN_f359[] = { "\346\270\270\346\210\217\344\270\255\346\214\211\344\275\217\347\203\255\351\224\256\351\224\256\345\206\215\346\214\211\345\217\246\344\270\200\344\270\252\351\224\256" };
@@ -15120,7 +15120,7 @@ static const char* const lang_zh_CN_f604[] = { "\346\201\242\345\244\215\351\273
 static const char* const lang_zh_CN_f605[] = { "\351\207\215\347\275\256\350\276\271\346\241\206" };
 static const char* const lang_zh_CN_f606[] = { "\345\267\262\346\201\242\345\244\215\351\273\230\350\256\244\357\274\232%s \344\270\272\347\203\255\351\224\256\346\214\211\351\222\256" };
 static const char* const lang_zh_CN_f607[] = { "\345\210\206\350\276\250\347\216\207" };
-static const char* const lang_zh_CN_f608[] = { "\345\210\206\350\276\250\347\216\207\345\222\214\345\233\276\345\275\242\351\251\261\345\212\250\357\274\232\346\214\211\345\267\246\345\217\263\351\224\256\351\200\211\346\213\251\357\274\233\347\250\215\345\220\216\344\274\232\345\217\221\351\200\201\347\273\231 RetroDX\343\200\202" };
+static const char* const lang_zh_CN_f608[] = { "\345\210\206\350\276\250\347\216\207\343\200\201\345\233\276\345\275\242\351\251\261\345\212\250\345\222\214\346\230\276\347\244\272 FPS\357\274\232\346\214\211\345\267\246\345\217\263\351\224\256\351\200\211\346\213\251\357\274\233\347\250\215\345\220\216\344\274\232\345\217\221\351\200\201\347\273\231 RetroDX\343\200\202" };
 static const char* const lang_zh_CN_f609[] = { "\351\207\215\346\226\260\345\274\200\345\247\213" };
 static const char* const lang_zh_CN_f610[] = { "\344\273\216\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\345\274\200\345\247\213\346\211\215\350\203\275\347\224\250\344\270\212\345\256\203\357\274\210\345\220\246\345\210\231\344\273\216\344\270\213\346\254\241\345\220\257\345\212\250\345\274\200\345\247\213\347\224\237\346\225\210\357\274\211" };
 static const char* const lang_zh_CN_f611[] = { "\344\273\216\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\345\274\200\345\247\213\346\211\215\344\274\232\346\214\211\350\277\231\344\270\252\351\241\272\345\272\217\347\224\237\346\225\210" };
@@ -15904,7 +15904,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "How far back it goes.", lang_zh_CN_f353, 1 },
 	{ "How fast the turbo buttons press.", lang_zh_CN_f354, 1 },
 	{ "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS.", lang_zh_CN_f355, 1 },
-	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.", lang_zh_CN_f356, 1 },
+	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.", lang_zh_CN_f356, 1 },
 	{ "How the map or logo fills its screen.", lang_zh_CN_f357, 1 },
 	{ "In ES-DE:", lang_zh_CN_f358, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_zh_CN_f359, 1 },
@@ -16156,7 +16156,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Reset the bezel", lang_zh_CN_f605, 1 },
 	{ "Reset to the defaults: %s as the hotkey button", lang_zh_CN_f606, 1 },
 	{ "Resolution", lang_zh_CN_f607, 1 },
-	{ "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later.", lang_zh_CN_f608, 1 },
+	{ "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later.", lang_zh_CN_f608, 1 },
 	{ "Restart", lang_zh_CN_f609, 1 },
 	{ "Restart from the top row to play with it (or it's used from the next start)", lang_zh_CN_f610, 1 },
 	{ "Restart from the top row to play with this order", lang_zh_CN_f611, 1 },
@@ -16941,7 +16941,7 @@ static const char* const lang_zh_TW_f352[] = { "\346\216\203\346\217\217\347\267
 static const char* const lang_zh_TW_f353[] = { "\350\203\275\345\276\200\345\233\236\345\200\222\345\244\232\344\271\205\343\200\202" };
 static const char* const lang_zh_TW_f354[] = { "\351\200\243\347\231\274\346\214\211\351\210\225\347\232\204\351\200\237\345\272\246\343\200\202" };
 static const char* const lang_zh_TW_f355[] = { "\345\204\262\345\255\230\347\232\204\347\211\207\346\256\265\344\277\235\347\225\231\345\244\232\351\225\267\357\274\214\345\214\205\346\213\254\351\233\231\350\236\242\345\271\225\347\225\253\351\235\242\345\222\214\350\201\262\351\237\263\357\274\214\345\255\230\345\210\260 Pictures/RetroDS\343\200\202" };
-static const char* const lang_zh_TW_f356[] = { "RetroDX \347\271\252\350\243\275\351\201\212\346\210\262\347\232\204\346\270\205\346\231\260\345\272\246\357\274\2321x \346\230\257 Xbox \347\232\204\345\216\237\347\224\237\350\247\243\346\236\220\345\272\246\343\200\202\350\266\212\351\253\230\350\266\212\346\270\205\346\231\260\357\274\214\350\243\235\347\275\256\350\262\240\346\223\224\344\271\237\350\266\212\345\244\247\343\200\202\344\271\213\345\276\214\345\217\257\345\234\250 RetroDX \347\232\204\350\250\255\345\256\232\344\270\255\350\256\212\346\233\264\343\200\202" };
+static const char* const lang_zh_TW_f356[] = { "RetroDX \347\271\252\350\243\275\351\201\212\346\210\262\347\232\204\346\270\205\346\231\260\345\272\246\357\274\2321x \346\230\257 Xbox \347\232\204\345\216\237\347\224\237\350\247\243\346\236\220\345\272\246\343\200\202\350\266\212\351\253\230\350\266\212\346\270\205\346\231\260\357\274\214\350\243\235\347\275\256\350\262\240\346\223\224\344\271\237\350\266\212\345\244\247\343\200\202\351\241\257\347\244\272 FPS \346\234\203\345\234\250\350\247\222\350\220\275\351\241\257\347\244\272\345\271\200\347\216\207\350\250\210\346\225\270\343\200\202\344\271\213\345\276\214\351\203\275\345\217\257\345\234\250 RetroDX \347\232\204\350\250\255\345\256\232\344\270\255\350\256\212\346\233\264\343\200\202" };
 static const char* const lang_zh_TW_f357[] = { "\345\234\260\345\234\226\346\210\226\346\250\231\350\252\214\345\246\202\344\275\225\345\241\253\346\273\277\345\211\257\345\261\217\343\200\202" };
 static const char* const lang_zh_TW_f358[] = { "\345\234\250 ES-DE \344\270\255\357\274\232" };
 static const char* const lang_zh_TW_f359[] = { "\351\201\212\346\210\262\344\270\255\346\214\211\344\275\217\347\206\261\351\215\265\351\215\265\345\206\215\346\214\211\345\217\246\344\270\200\345\200\213\351\215\265" };
@@ -17193,7 +17193,7 @@ static const char* const lang_zh_TW_f604[] = { "\346\201\242\345\276\251\351\240
 static const char* const lang_zh_TW_f605[] = { "\351\207\215\350\250\255\351\202\212\346\241\206" };
 static const char* const lang_zh_TW_f606[] = { "\345\267\262\346\201\242\345\276\251\351\240\220\350\250\255\357\274\232%s \347\202\272\347\206\261\351\215\265\346\214\211\351\210\225" };
 static const char* const lang_zh_TW_f607[] = { "\350\247\243\346\236\220\345\272\246" };
-static const char* const lang_zh_TW_f608[] = { "\350\247\243\346\236\220\345\272\246\345\222\214\345\234\226\345\275\242\351\251\205\345\213\225\347\250\213\345\274\217\357\274\232\346\214\211\345\267\246\345\217\263\351\215\265\351\201\270\346\223\207\357\274\233\347\250\215\345\276\214\346\234\203\345\202\263\351\200\201\347\265\246 RetroDX\343\200\202" };
+static const char* const lang_zh_TW_f608[] = { "\350\247\243\346\236\220\345\272\246\343\200\201\345\234\226\345\275\242\351\251\205\345\213\225\347\250\213\345\274\217\345\222\214\351\241\257\347\244\272 FPS\357\274\232\346\214\211\345\267\246\345\217\263\351\215\265\351\201\270\346\223\207\357\274\233\347\250\215\345\276\214\346\234\203\345\202\263\351\200\201\347\265\246 RetroDX\343\200\202" };
 static const char* const lang_zh_TW_f609[] = { "\351\207\215\346\226\260\351\226\213\345\247\213" };
 static const char* const lang_zh_TW_f610[] = { "\345\276\236\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\351\226\213\345\247\213\346\211\215\350\203\275\347\224\250\344\270\212\345\256\203\357\274\210\345\220\246\345\211\207\345\276\236\344\270\213\346\254\241\345\225\237\345\213\225\351\226\213\345\247\213\347\224\237\346\225\210\357\274\211" };
 static const char* const lang_zh_TW_f611[] = { "\345\276\236\347\254\254\344\270\200\350\241\214\351\207\215\346\226\260\351\226\213\345\247\213\346\211\215\346\234\203\346\214\211\351\200\231\345\200\213\351\240\206\345\272\217\347\224\237\346\225\210" };
@@ -17977,7 +17977,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "How far back it goes.", lang_zh_TW_f353, 1 },
 	{ "How fast the turbo buttons press.", lang_zh_TW_f354, 1 },
 	{ "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS.", lang_zh_TW_f355, 1 },
-	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.", lang_zh_TW_f356, 1 },
+	{ "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.", lang_zh_TW_f356, 1 },
 	{ "How the map or logo fills its screen.", lang_zh_TW_f357, 1 },
 	{ "In ES-DE:", lang_zh_TW_f358, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_zh_TW_f359, 1 },
@@ -18229,7 +18229,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Reset the bezel", lang_zh_TW_f605, 1 },
 	{ "Reset to the defaults: %s as the hotkey button", lang_zh_TW_f606, 1 },
 	{ "Resolution", lang_zh_TW_f607, 1 },
-	{ "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later.", lang_zh_TW_f608, 1 },
+	{ "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later.", lang_zh_TW_f608, 1 },
 	{ "Restart", lang_zh_TW_f609, 1 },
 	{ "Restart from the top row to play with it (or it's used from the next start)", lang_zh_TW_f610, 1 },
 	{ "Restart from the top row to play with this order", lang_zh_TW_f611, 1 },

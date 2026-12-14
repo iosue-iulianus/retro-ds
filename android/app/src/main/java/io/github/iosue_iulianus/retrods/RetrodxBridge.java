@@ -55,7 +55,7 @@ final class RetrodxBridge {
             case "info":
                 return info(a, p[1], p[2]);
             case "setup":
-                return setup(a, p[1], p[2], p[3], p[4], Integer.parseInt(p[5]));
+                return setup(a, p[1], p[2], p[3], p[4], Integer.parseInt(p[5]), p.length > 6 ? Integer.parseInt(p[6]) : -1);
             case "launch":
                 return launch(a, p[1], p[2], p[3]);
             case "open":
@@ -94,7 +94,7 @@ final class RetrodxBridge {
      * unchanged), the render scale (an int, 1 to 4; 0: unchanged). Its
      * answer comes in onResult.
      */
-    private static String setup(Activity a, String pkg, String prefix, String folder, String driver, int scale) {
+    private static String setup(Activity a, String pkg, String prefix, String folder, String driver, int scale, int showFps) {
         /* (FLAG_ACTIVITY_NO_ANIMATION: no Android slide in, the owner, Dec 14, 2026; as LauncherActivity's, the only way it stopped) */
         Intent i = new Intent(prefix + ".action.SETUP").setPackage(pkg).putExtra("handoff_version", HANDOFF_VERSION)
                 .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
@@ -109,6 +109,7 @@ final class RetrodxBridge {
             i.putExtra("driver", "package").setDataAndType(u, "application/zip").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         }
         if (scale >= 1) i.putExtra("render_scale", scale); /* an int: RetroDX refuses a String or a long (HO-10) */
+        if (showFps >= 0) i.putExtra("show_fps", showFps == 1); /* a boolean (HO-12, hakux-ds #96); -1: as it is */
         try {
             a.startActivityForResult(i, REQUEST_SETUP);
         } catch (ActivityNotFoundException | SecurityException e) {
@@ -194,7 +195,8 @@ final class RetrodxBridge {
                     .append('\n').append(data != null ? data.getIntExtra("handoff_version", 0) : 0)
                     .append('\n').append(extra(data, "games_folder"))
                     .append('\n').append(extra(data, "driver"))
-                    .append('\n').append(extra(data, "render_scale_error"));
+                    .append('\n').append(extra(data, "render_scale_error"))
+                    .append('\n').append(data != null && data.hasExtra("show_fps") ? (data.getBooleanExtra("show_fps", false) ? 1 : 0) : -1);
             Log.i(TAG, "retrodx: setup answered: " + s.toString().replace('\n', '|'));
             nativeAnswer(s.toString());
             return true;

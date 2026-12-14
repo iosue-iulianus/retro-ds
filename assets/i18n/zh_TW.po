@@ -4075,3 +4075,9 @@ msgstr "RetroDX %s 已發布。RetroDS 會從 GitHub 上 RetroDX 的發布頁下
 
 msgid "Update to %s"
 msgstr "更新到 %s"
+
+msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings."
+msgstr "RetroDX 繪製遊戲的清晰度：1x 是 Xbox 的原生解析度。越高越清晰，裝置負擔也越大。顯示 FPS 會在角落顯示幀率計數。之後都可在 RetroDX 的設定中變更。"
+
+msgid "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "解析度、圖形驅動程式和顯示 FPS：按左右鍵選擇；稍後會傳送給 RetroDX。"

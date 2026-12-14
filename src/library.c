@@ -3332,7 +3332,7 @@ static const char* const esdeSteps[] = {
  * settings; its rows are retrodx.c's (retrodx_row_*) */
 static const char* const rdxSteps[] = {
 	N_("RetroDX is a separate app that plays NFL 2K5 (Beta). RetroDS sets these for it, and RetroDX uses them from its next game start. The rest is in RetroDX's own settings."),
-	N_("Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."),
+	N_("Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."),
 };
 #define RDX_GROUP 4 /* (integrations[]'s RetroDX) */
 static const PaneGroup integrations[] = {
@@ -3340,7 +3340,7 @@ static const PaneGroup integrations[] = {
 	{ "SteamGridDB", { "steamgriddb", "@sgdb_key" } },
 	{ "Cocoon FE", { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
 	{ "ES-DE", { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
-	{ "RetroDX (Beta)", { "@rdx_app", "@rdx_scale", "@rdx_driver", "@rdx_folder", "@rdx_settings", "@rdx_again" }, rdxSteps, NSTEPS(rdxSteps) },
+	{ "RetroDX (Beta)", { "@rdx_app", "@rdx_scale", "@rdx_driver", "@rdx_fps", "@rdx_folder", "@rdx_settings", "@rdx_again" }, rdxSteps, NSTEPS(rdxSteps) },
 };
 /* Look and Feel (App Appearance until #90; #93, the owner's grouping, Dec
  * 11, 2026): its rows in groups. SteamGridDB's art's look is here, its switch
@@ -4190,7 +4190,7 @@ static bool pane_input(Config* cfg, int ls) {
 		const Setting* st = rows[paneRow];
 		const char* id = ids[paneRow];
 		if (btn_pressed(B_X) && st) unlock_sound_play(cfg, st->key); /* (heard again) */
-		bool steps = !st && retrodx_row(id) && (!strcmp(id, "@rdx_scale") || !strcmp(id, "@rdx_driver")); /* (stepped as a setting is: #128) */
+		bool steps = !st && retrodx_row(id) && (!strcmp(id, "@rdx_scale") || !strcmp(id, "@rdx_driver") || !strcmp(id, "@rdx_fps")); /* (stepped as a setting is: #128) */
 		if (btn_pressed(B_A) || btn_pressed(B_START) || (btn_pressed(B_RIGHT) && (st || steps))) pane_use(cfg, st, id, 1);
 		else if (btn_pressed(B_LEFT) && steps) retrodx_row_use(cfg, id, -1);
 		else if (btn_pressed(B_LEFT) && st) pane_use(cfg, st, id, -1);

@@ -346,6 +346,7 @@ static struct {
 	int driver;      /* DRV_* */
 	char driverFile[1400], driverName[200]; /* a file picked, or the one downloaded: handed over; its name */
 	int scale;       /* 1 to 4 */
+	int fps;         /* RetroDX's Show FPS: 0 off (the default), 1 on (hakux-ds #96) */
 	char msg[400];   /* the page's line: progress, what went wrong */
 	bool msgBad;
 	bool retry;      /* PG_WORK: Try again sends the setup again */
@@ -356,8 +357,8 @@ static struct {
 	bool fromSettings;   /* the work under way is the rows' (install, a resolution or driver applied) */
 	bool keepDriver;     /* a setup that leaves the driver as it is */
 	bool waitPick;       /* the driver file's picker is open for the rows */
-	int pendScale, pendDriver; /* what the rows show, sent a moment after the last step */
-	bool pendingScale, pendingDriver;
+	int pendScale, pendDriver, pendFps; /* what the rows show, sent a moment after the last step */
+	bool pendingScale, pendingDriver, pendingFps;
 	Uint32 pendingAt;
 	char rowMsg[400];    /* the rows' note: what the last action did */
 	bool rowMsgOk, rowMsgNew;
@@ -411,7 +412,7 @@ static bool bridge_answer(char* out, size_t n) {
 	/* the stand-in RetroDX answers at once: applied, unless the test says otherwise */
 	const char* e = getenv("RETRODS_TEST_RETRODX_SETUP");
 	char a[600];
-	snprintf(a, sizeof(a), "setup|%s", e ? e : "ok|applied|||3|1|/roms/xbox|Turnip Duo v5.1|");
+	snprintf(a, sizeof(a), "setup|%s", e ? e : "ok|applied|||3|1|/roms/xbox|Turnip Duo v5.1||0");
 	for (char* c = a; *c; ++c) {
 		if (*c == '|') *c = '\n';
 	}
@@ -488,7 +489,7 @@ static long long record_installed_at(const Config* cfg) {
 	return at;
 }
 
-static void record_write(const Config* cfg, long long installedAt, const char* driver, int scale) {
+static void record_write(const Config* cfg, long long installedAt, const char* driver, int scale, int fps) {
 	char p[600];
 	record_path(cfg, p, sizeof(p));
 	FILE* f = fopen(p, "w");
@@ -498,6 +499,7 @@ static void record_write(const Config* cfg, long long installedAt, const char* d
 	}
 	fprintf(f, "# NFL 2K5 in RetroDX (#128): what RetroDS set up, for this install of RetroDX\n");
 	fprintf(f, "installed_at = %lld\ndriver = %s\nrender_scale = %d\n", installedAt, driver, scale);
+	if (fps >= 0) fprintf(f, "show_fps = %d\n", fps);
 	fclose(f);
 }
 
@@ -818,7 +820,7 @@ static void send_setup(Config* cfg) {
 	const char* drv = R.keepDriver ? "" : R.driver == DRV_SYSTEM ? "system" : R.driverFile;
 	char req[2600], out[300] = "";
 	/* (from the rows: the folder as RetroDX has it; the start sends it, the picker opening if need be) */
-	snprintf(req, sizeof(req), "setup\n%s\n%s\n%s\n%s\n%d", package(cfg), RDX_PREFIX, R.fromSettings ? "" : cfg->xboxDir, drv, R.scale);
+	snprintf(req, sizeof(req), "setup\n%s\n%s\n%s\n%s\n%d\n%d", package(cfg), RDX_PREFIX, R.fromSettings ? "" : cfg->xboxDir, drv, R.scale, R.fps);
 	set_msg(false, tr("Setting up RetroDX..."));
 	R.phase = PH_SETUP, R.retry = false;
 	if (!bridge(req, out, sizeof(out)) || out[0]) {
@@ -852,15 +854,16 @@ static void pages_done(Config* cfg) {
 
 /* RetroDX's answer to the setup ("setup", then RetrodxBridge's fields) */
 static void setup_answered(Config* cfg, char* a) {
-	char* f[10] = { 0 };
+	char* f[12] = { 0 };
 	int n = 0;
-	for (char* p = a; p && n < 10; ++n) {
+	for (char* p = a; p && n < 12; ++n) {
 		f[n] = p;
 		p = strchr(p, '\n');
 		if (p) *p++ = 0;
 	}
 	const char* result = n > 1 ? f[1] : "", * status = n > 2 ? f[2] : "", * missing = n > 3 ? f[3] : "", * drvErr = n > 4 ? f[4] : "";
 	int scale = n > 5 ? atoi(f[5]) : -1;
+	int fps = n > 10 && f[10][0] ? atoi(f[10]) : -1; /* (-1: a RetroDX without show_fps, hakux-ds #96) */
 	const char* driver = n > 8 ? f[8] : "";
 	fprintf(stderr, "retrodx: setup answered: %s, %s, missing [%s], driver %s%s%s, render scale %d\n", result, status, missing,
 	        driver, drvErr[0] ? ", driver error " : "", drvErr, scale);
@@ -876,8 +879,8 @@ static void setup_answered(Config* cfg, char* a) {
 		} else {
 			/* what RetroDX has now, remembered (the rows show it) */
 			/* (its install kept as the start set it: 0 until NFL 2K5's first start has set it up, folder and all) */
-			record_write(cfg, record_installed_at(cfg), driver, scale);
-			R.pendingScale = R.pendingDriver = false;
+			record_write(cfg, record_installed_at(cfg), driver, scale, fps);
+			R.pendingScale = R.pendingDriver = R.pendingFps = false;
 			snprintf(line, sizeof(line), tr("RetroDX: %dx, %s. It uses them from its next game start."), scale,
 			         !strcmp(driver, "system") ? tr("the system driver") : driver);
 			settings_done(true, line);
@@ -915,7 +918,7 @@ static void setup_answered(Config* cfg, char* a) {
 	/* applied: remembered for this install of RetroDX, then the game */
 	long long at = 0;
 	retrodx_info(cfg, &at);
-	record_write(cfg, at, driver, scale);
+	record_write(cfg, at, driver, scale, fps);
 	fprintf(stderr, "retrodx: set up (driver %s, %dx)\n", driver, scale);
 	set_msg(false, NULL);
 	launch(cfg);
@@ -947,6 +950,7 @@ void retrodx_start(Config* cfg, const char* rom, int ls) {
 	R.driver = R.device && R.device->driver ? DRV_RECOMMENDED : DRV_SYSTEM;
 	R.driverFile[0] = 0;
 	R.scale = R.device && R.device->renderScale ? R.device->renderScale : 1;
+	R.fps = 0; /* (Show FPS: off unless the player turns it on) */
 	set_msg(false, NULL);
 	plan_pages();
 	fprintf(stderr, "retrodx: NFL 2K5 chosen: %s; RetroDX %s (handoff %d), %s%s%s; device %s\n", rom, package(cfg), v,
@@ -992,7 +996,7 @@ static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
 static const SDL_Color C_DIM = { 140, 140, 172, 255 };
 
 /* its rows: labels, and the one chosen */
-static int page_rows(int pg, const char* labels[4], int* chosen) {
+static int page_rows(int pg, const char* labels[6], int* chosen) {
 	int n = 0;
 	*chosen = -1;
 	if (pg == PG_DRIVER) {
@@ -1008,6 +1012,7 @@ static int page_rows(int pg, const char* labels[4], int* chosen) {
 	} else if (pg == PG_SCALE) {
 		static const char* const x[4] = { "1x", "2x", "3x", "4x" };
 		for (int i = 0; i < 4; ++i) labels[n++] = x[i];
+		labels[n++] = tr("Show FPS"); /* (on and off, its own row under the sizes: the owner, Dec 14, 2026) */
 		*chosen = R.scale - 1;
 	}
 	return n;
@@ -1031,7 +1036,7 @@ static const char* page_text(int pg) {
 	case PG_DRIVER:
 		return tr("The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.");
 	case PG_SCALE:
-		return tr("How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.");
+		return tr("How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings.");
 	case PG_FOLDER:
 		/* (Android lets RetroDX read a folder only once the player allows it there: RetroDS can't for it, HO-4) */
 		return tr("Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once.");
@@ -1102,7 +1107,7 @@ void retrodx_draw(const Config* cfg) {
 			ui_fill_round(scr, (SDL_Rect) { x0 + i * (d + gap), p.y + px * 20, d, d }, i <= R.page ? ui_accent_color(AC_SEL_MID) : (SDL_Color) { 90, 88, 110, 255 }, d / 2);
 	}
 	int y = ui_font_wrap(scr, TF_BODY, g.x, g.textY, g.w, px * 9 / 2, page_text(pg), C_TEXT);
-	const char* labels[4];
+	const char* labels[6];
 	int chosen, n = page_rows(pg, labels, &chosen), y0 = rows_y(&g, pg);
 	for (int i = 0; i < n; ++i) {
 		SDL_Rect r = row_rect(&g, y0, i);
@@ -1110,7 +1115,8 @@ void retrodx_draw(const Config* cfg) {
 		SDL_Color ink = R.sel != i && i == chosen ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT;
 		ui_font_text(scr, TF_BOLD, r.x + px * 6, r.y + r.h / 2, px * 5, labels[i], ink, -1);
 		const char* val = NULL;
-		if (pg == PG_SCALE && R.device && R.device->renderScale == i + 1) val = tr("Recommended for this device");
+		if (pg == PG_SCALE && i < 4 && R.device && R.device->renderScale == i + 1) val = tr("Recommended for this device");
+		if (pg == PG_SCALE && i == 4) val = R.fps ? tr("On") : tr("Off");
 		if (pg == PG_DRIVER && i == chosen && R.driver == DRV_FILE && R.driverName[0]) val = R.driverName;
 		if (val) ui_font_text(scr, TF_BODY, r.x + r.w - px * 6, r.y + r.h / 2, px * 4, val, ink, 1);
 		y = r.y + r.h + px * 4;
@@ -1145,7 +1151,7 @@ void retrodx_draw(const Config* cfg) {
  * Back where there's no Next */
 static void default_sel(void) {
 	if (R.sel >= 0) return;
-	const char* labels[4];
+	const char* labels[6];
 	int chosen, pg = page_now(), n = page_rows(pg, labels, &chosen);
 	R.sel = next_label(pg) ? n + 1 : n;
 }
@@ -1207,9 +1213,13 @@ static void go_next(Config* cfg) {
 static void choose_row(Config* cfg, int i) {
 	(void) cfg;
 	int pg = page_now();
-	const char* labels[4];
+	const char* labels[6];
 	int chosen, n = page_rows(pg, labels, &chosen);
 	R.sel = n + 1; /* (chosen: on to Next) */
+	if (pg == PG_SCALE && i == 4) {
+		R.fps = !R.fps, R.sel = i; /* (a switch: the focus stays on it) */
+		return;
+	}
 	if (pg == PG_SCALE) R.scale = i + 1;
 	if (pg == PG_DRIVER) {
 		int k = R.device && R.device->driver ? i : i + 1;
@@ -1226,7 +1236,7 @@ static void choose_row(Config* cfg, int i) {
 static void input(Config* cfg) {
 	default_sel();
 	int pg = page_now();
-	const char* labels[4];
+	const char* labels[6];
 	int chosen, n = page_rows(pg, labels, &chosen), last = n + 1; /* (rows, Back, Next) */
 	if (btn_pressed(B_DOWN)) R.sel = SDL_min(R.sel + 1, last);
 	if (btn_pressed(B_UP)) R.sel = R.sel >= n ? (n ? n - 1 : R.sel) : SDL_max(R.sel - 1, 0);
@@ -1368,7 +1378,7 @@ void retrodx_frame(Config* cfg) {
 				R.driver = R.device && R.device->driver ? DRV_RECOMMENDED : DRV_SYSTEM;
 				set_msg(false, tr("No driver file chosen."));
 			} else {
-				const char* labels[4];
+				const char* labels[6];
 				int chosen;
 				R.sel = page_rows(PG_DRIVER, labels, &chosen) + 1; /* (picked: on to Next) */
 			}
@@ -1396,14 +1406,15 @@ void retrodx_frame(Config* cfg) {
 /* ------------------------------------------------------------ Settings > Integrations > RetroDX */
 
 /* what RetroDS set up last (retrodx.cfg): the driver's name ("system" or its meta.json name), the scale */
-static void record_values(const Config* cfg, char* driver, size_t n, int* scale) {
+static void record_values(const Config* cfg, char* driver, size_t n, int* scale, int* fps) {
 	char p[600], line[300];
 	record_path(cfg, p, sizeof(p));
 	FILE* f = fopen(p, "r");
-	driver[0] = 0, *scale = 0;
+	driver[0] = 0, *scale = 0, *fps = -1;
 	while (f && fgets(line, sizeof(line), f)) {
 		if (!strncmp(line, "driver = ", 9)) snprintf(driver, n, "%.*s", (int) strcspn(line + 9, "\n"), line + 9);
 		sscanf(line, "render_scale = %d", scale);
+		sscanf(line, "show_fps = %d", fps);
 	}
 	if (f) fclose(f);
 }
@@ -1435,6 +1446,7 @@ bool retrodx_row(const char* id) {
 const char* retrodx_row_label(const char* id) {
 	if (!strcmp(id, "@rdx_app")) return N_("RetroDX");
 	if (!strcmp(id, "@rdx_scale")) return N_("Resolution");
+	if (!strcmp(id, "@rdx_fps")) return N_("Show FPS");
 	if (!strcmp(id, "@rdx_driver")) return N_("Graphics driver");
 	if (!strcmp(id, "@rdx_folder")) return N_("Xbox games");
 	if (!strcmp(id, "@rdx_settings")) return N_("RetroDX's settings");
@@ -1458,8 +1470,12 @@ const char* retrodx_row_value(const Config* cfg, const char* id) {
 		return tr(retrodx_status_text(retrodx_status(cfg)));
 	}
 	char drv[160];
-	int scale;
-	record_values(cfg, drv, sizeof(drv), &scale);
+	int scale, fps;
+	record_values(cfg, drv, sizeof(drv), &scale, &fps);
+	if (!strcmp(id, "@rdx_fps")) {
+		int v = R.pendingFps ? R.pendFps : fps;
+		return v < 0 ? tr("Not set up yet") : v ? tr("On") : tr("Off");
+	}
 	if (!strcmp(id, "@rdx_scale")) {
 		int v = R.pendingScale ? R.pendScale : scale;
 		if (v < 1) return tr("Not set up yet");
@@ -1518,9 +1534,12 @@ void retrodx_row_use(Config* cfg, const char* id, int dir) {
 	}
 	if (retrodx_row_off(cfg, id)) return;
 	char drv[160];
-	int scale;
-	record_values(cfg, drv, sizeof(drv), &scale);
-	if (!strcmp(id, "@rdx_scale")) {
+	int scale, fps;
+	record_values(cfg, drv, sizeof(drv), &scale, &fps);
+	if (!strcmp(id, "@rdx_fps")) {
+		R.pendFps = !(R.pendingFps ? R.pendFps : fps > 0);
+		R.pendingFps = true, R.pendingAt = SDL_GetTicks();
+	} else if (!strcmp(id, "@rdx_scale")) {
 		const RetrodxDevice* d = retrodx_this_device();
 		int v = R.pendingScale ? R.pendScale : scale > 0 ? scale : d && d->renderScale ? d->renderScale : 1;
 		R.pendScale = (v - 1 + (dir < 0 ? 3 : 1)) % 4 + 1;
@@ -1550,16 +1569,17 @@ void retrodx_row_use(Config* cfg, const char* id, int dir) {
 
 void retrodx_poll(Config* cfg) {
 	/* the steps settled: sent to RetroDX (a driver to download first, a file to pick first) */
-	if ((R.pendingScale || R.pendingDriver) && R.phase == PH_IDLE && SDL_GetTicks() - R.pendingAt > ROW_SETTLE_MS) {
+	if ((R.pendingScale || R.pendingDriver || R.pendingFps) && R.phase == PH_IDLE && SDL_GetTicks() - R.pendingAt > ROW_SETTLE_MS) {
 		R.fromSettings = true;
 		R.device = retrodx_this_device();
 		R.scale = R.pendingScale ? R.pendScale : 0;
+		R.fps = R.pendingFps ? R.pendFps : -1; /* (-1: as RetroDX has it) */
 		R.keepDriver = !R.pendingDriver;
 		R.driver = R.pendingDriver ? R.pendDriver : DRV_SYSTEM;
 		R.driverFile[0] = 0;
-		fprintf(stderr, "retrodx: Integrations: %s%s%s\n", R.pendingScale ? "resolution" : "", R.pendingScale && R.pendingDriver ? " and " : "",
-		        R.pendingDriver ? "graphics driver" : "");
-		R.pendingScale = R.pendingDriver = false;
+		fprintf(stderr, "retrodx: Integrations:%s%s%s\n", R.pendingScale ? " resolution" : "", R.pendingDriver ? " graphics driver" : "",
+		        R.pendingFps ? " Show FPS" : "");
+		R.pendingScale = R.pendingDriver = R.pendingFps = false;
 		if (!R.keepDriver && R.driver == DRV_RECOMMENDED && R.device && R.device->driver) {
 			set_msg(false, tr("Downloading the graphics driver..."));
 			R.phase = PH_DRIVER;

@@ -4075,3 +4075,9 @@ msgstr "RetroDX %s が出ました。RetroDS が GitHub の RetroDX のリリー
 
 msgid "Update to %s"
 msgstr "%s にアップデート"
+
+msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings."
+msgstr "RetroDX がゲームを描く鮮明さ: 1x は Xbox 本来の解像度です。高いほど鮮明になり、本体の負荷も上がります。FPS を表示すると隅にフレーム数が出ます。どちらもあとで RetroDX の設定で変更できます。"
+
+msgid "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "解像度、グラフィックドライバー、FPS を表示: 左右で選びます。少し後に RetroDX に送られます。"
