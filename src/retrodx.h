@@ -89,4 +89,35 @@ int retrodx_tag_cmp(const char* a, const char* b);
  * scripted run, RETRODS_TEST_XBOX_STYLE=1/0. */
 bool retrodx_xbox_style(void);
 
+/* ---- NFL 2K5's status, and its start */
+
+typedef enum {
+	RETRODX_NOT_INSTALLED, /* (or too old for the handoff) */
+	RETRODX_NEEDS_SETUP,   /* installed; the one-time setup still to run */
+	RETRODX_READY,
+} RetrodxStatus;
+/* What the one-time setup will still ask (the tile and the page say so) */
+RetrodxStatus retrodx_status(const Config* cfg);
+const char* retrodx_status_text(RetrodxStatus st); /* (N_ words: tr() them) */
+
+/* NFL 2K5 chosen on the list (A): RetroDX's launch animation on the top
+ * screen (#130), then the one-time setup on the list's screen (ls) if
+ * there's anything to set or install, then the handoff (setup, then
+ * launch). Every later start: the animation, straight into the game. */
+void retrodx_start(Config* cfg, const char* rom, int ls);
+/* A start is under way: the list hands its frames and its input to it */
+bool retrodx_active(void);
+/* Once a frame while active: the answers (the installer's, RetroDX's),
+ * the input (the setup's page), then the drawing over the list's frame. */
+void retrodx_frame(Config* cfg);
+void retrodx_draw(const Config* cfg);
+/* RetroDS went to the background (RetroDX's window over it): the start is
+ * over, the list is there when the player comes back */
+void retrodx_left(void);
+
+/* The test hook: RETRODS_TEST_RETRODX="version installedAt" stands in for
+ * RetroDX's package off Android ("0 0": not installed), and
+ * RETRODS_TEST_RETRODX_SETUP for its answer to a setup (the fields
+ * RetrodxBridge sends, joined by '|'); every request is logged. */
+
 #endif

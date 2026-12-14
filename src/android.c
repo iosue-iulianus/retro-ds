@@ -499,6 +499,10 @@ static int installState; /* see android_take_install_result */
 static char installMsg[200];
 
 bool android_install_apk(const char* path, char* err, size_t errSize) {
+	return android_install_apk_for(path, NULL, err, errSize);
+}
+
+bool android_install_apk_for(const char* path, const char* pkg, char* err, size_t errSize) {
 	if (err && errSize) err[0] = 0;
 	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv(); /* (a worker thread: attached here) */
 	jobject activity = (jobject) SDL_AndroidGetActivity();
@@ -510,11 +514,14 @@ bool android_install_apk(const char* path, char* err, size_t errSize) {
 	installState = 0;
 	pthread_mutex_unlock(&installLock);
 	jclass cls = (*env)->GetObjectClass(env, activity);
-	jmethodID m = (*env)->GetMethodID(env, cls, "installApk", "(Ljava/lang/String;)Ljava/lang/String;");
+	jmethodID m = pkg ? (*env)->GetMethodID(env, cls, "installApkFor", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;")
+	                  : (*env)->GetMethodID(env, cls, "installApk", "(Ljava/lang/String;)Ljava/lang/String;");
 	bool ok = false;
 	if (m) {
 		jstring jp = (*env)->NewStringUTF(env, path);
-		jstring res = (jstring) (*env)->CallObjectMethod(env, activity, m, jp);
+		jstring jk = pkg ? (*env)->NewStringUTF(env, pkg) : NULL;
+		jstring res = (jstring) (pkg ? (*env)->CallObjectMethod(env, activity, m, jp, jk) : (*env)->CallObjectMethod(env, activity, m, jp));
+		if (jk) (*env)->DeleteLocalRef(env, jk);
 		if (!(*env)->ExceptionCheck(env)) {
 			const char* r = res ? (*env)->GetStringUTFChars(env, res, NULL) : NULL;
 			ok = r && !r[0];
@@ -552,6 +559,63 @@ JNIEXPORT void JNICALL Java_io_github_iosue_1iulianus_retrods_RetroDsActivity_na
 	pthread_mutex_unlock(&installLock);
 	fprintf(stderr, "update: installer says %d%s%s\n", (int) state, m && *m ? ": " : "", m ? m : "");
 	if (m) (*env)->ReleaseStringUTFChars(env, msg, m);
+}
+
+/* ------------------------------------------------------------- RetroDX's handoff (#128) */
+
+static pthread_mutex_t rdxLock = PTHREAD_MUTEX_INITIALIZER;
+static char rdxAnswer[2048];
+static bool rdxAnswered;
+
+bool android_retrodx(const char* request, char* out, size_t size) {
+	if (out && size) out[0] = 0;
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) {
+		if (out) snprintf(out, size, "the app isn't running");
+		return false;
+	}
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "retrodx", "(Ljava/lang/String;)Ljava/lang/String;");
+	bool ok = false;
+	if (m) {
+		jstring jr = (*env)->NewStringUTF(env, request);
+		jstring res = (jstring) (*env)->CallObjectMethod(env, activity, m, jr);
+		if (!(*env)->ExceptionCheck(env) && res) {
+			const char* r = (*env)->GetStringUTFChars(env, res, NULL);
+			if (out) snprintf(out, size, "%s", r ? r : "");
+			ok = true;
+			if (r) (*env)->ReleaseStringUTFChars(env, res, r);
+		}
+		if (res) (*env)->DeleteLocalRef(env, res);
+		(*env)->DeleteLocalRef(env, jr);
+	}
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		ok = false;
+		if (out) snprintf(out, size, "Java threw");
+	}
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return ok;
+}
+
+bool android_take_retrodx_answer(char* out, size_t size) {
+	pthread_mutex_lock(&rdxLock);
+	bool got = rdxAnswered;
+	if (got) snprintf(out, size, "%s", rdxAnswer);
+	rdxAnswered = false;
+	pthread_mutex_unlock(&rdxLock);
+	return got;
+}
+
+JNIEXPORT void JNICALL Java_io_github_iosue_1iulianus_retrods_RetrodxBridge_nativeAnswer(JNIEnv* env, jclass cls, jstring answer) {
+	const char* a = answer ? (*env)->GetStringUTFChars(env, answer, NULL) : NULL;
+	pthread_mutex_lock(&rdxLock);
+	snprintf(rdxAnswer, sizeof(rdxAnswer), "%s", a ? a : "");
+	rdxAnswered = true;
+	pthread_mutex_unlock(&rdxLock);
+	if (a) (*env)->ReleaseStringUTFChars(env, answer, a);
 }
 
 /* ------------------------------------------------------------- RetroAchievements sign-in dialog */
