@@ -287,6 +287,22 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   worked with. The page says so in one line, with no date. Folders became
   a page in the setup's design (Dec 13: "getting too large for those big
   buttons").
+- **RetroDX's launch animation** (Dec 13, 2026, #130): when RetroDS starts
+  NFL 2K5 through RetroDX, the top screen plays RetroDX's own start, not
+  the band: the art fades, RetroDS's logo glides to the middle from where
+  Settings' logo size puts it, and RetroDX's green paint is sprayed on
+  stroke by stroke (never faded in), "beta" under DX. Decided on the
+  owner's mockup (the workspace's `ui-mockups/retrodx-launch/`), drawn by
+  RetroDS in code, not a video. Built in its own file with a small
+  interface (Dec 14, 2026) that #128 calls at NFL 2K5's start; Game start
+  animation Off turns it off too. Its art generator
+  (`tools/make_retrodx_launch.py`) uses scipy: "fine as a dependency"
+  (Dec 14, 2026), for the tool only, not the app. The motion on the Duo
+  approved from recordings of its top screen (Dec 14, 2026: the logo Large,
+  Off, and Large at half speed, "all 3 look good"). The two paint layers,
+  cropped to the screen, are in the repository (`assets/brand/retrodx-*.png`,
+  Dec 14, 2026) so the art can be baked again without the owner's
+  full-size files.
 - **Menu haptics** (Dec 11, 2026, #109): a tick on every D-pad move, as
   the best Android frontends do, using Android's own built-in tick, not
   an effect of RetroDS's.

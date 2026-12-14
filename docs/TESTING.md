@@ -252,6 +252,15 @@ for cases to check. On the Duo, `scripts/duo-run.sh ... --ra-offline` (or
 sets the variables through `.testrun` (a line `RETRODS_NAME=value` there
 sets that variable for the run): the owner's account isn't used.
 
+**RetroDX's launch animation** (#130): with `game_start_animation_test` on,
+`RETRODS_RETRODX_LAUNCH=1` plays it for any game started from the list,
+which doesn't start: the animation, then `retrodx: (test) handed over, back
+to the list`, as when RetroDX closes. So `look` and the suite reach it
+without NFL 2K5 in the list (`app-retrodx-launch-*`; RetroDS logo size
+shows with SteamGridDB on: `steamgriddb=1`, `steamgriddb_key=offlinetestkey1`,
+no art needed). The log gives where the logo glides from and when the paint
+is done.
+
 ## A case
 
 ```json

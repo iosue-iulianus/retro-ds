@@ -8,6 +8,8 @@ assets/brand/*
 assets/icons/*
 assets/menus/*
 assets/overlays/*
+# RetroDX's launch animation's art (#130: the owner's paint and the logo, baked by tools/make_retrodx_launch.py)
+src/retrodx_launch_data.c
 
 # the README's pictures, one by one
 docs/media/alttp-dungeon-map.webp

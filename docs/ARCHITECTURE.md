@@ -312,6 +312,17 @@ screen). `top_screen` only says which display is physically on top.
   `tile_hero`) with the logo where `tile_logo_rect` puts it; from one
   game to the next the hero, logo and picture fade: `art_stash`; a game with no hero
   keeps the same layout over plain black); off, the top screen is as before.
+- `retrodx_launch.c`: RetroDX's launch animation (#130), played on the top
+  screen when RetroDS starts a game that plays in RetroDX (#128) in place
+  of the band (`wipe.c`): the list's top screen fades, RetroDS's logo
+  glides from where the list drew it (`wipe_brand_where`) to the middle,
+  the green paint sprayed on stroke by stroke, "beta" under DX. The paint
+  and a map of its strokes (each pixel's stroke or drip and how far along
+  it) are baked by `tools/make_retrodx_launch.py` from
+  `assets/brand/retrodx-*.png` into `retrodx_launch_data.c`; each frame
+  works out only the 128 px tiles a moving stroke touches. Its interface:
+  start (`rdx_launch_start`), hold the finished logo (`rdx_launch_hold`),
+  painted and done (`rdx_launch_painted`, `rdx_launch_done`).
 
 ## Building
 
