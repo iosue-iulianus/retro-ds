@@ -337,7 +337,7 @@ msgstr ""
 msgid "96 ms"
 msgstr ""
 
-#: src/retrodx.c:777
+#: src/retrodx.c:778
 msgid "A driver file"
 msgstr ""
 
@@ -465,7 +465,7 @@ msgstr ""
 msgid "An xdelta made with compression, which RetroDS can't read: patch the ROM with it beforehand, or make it again without (xdelta3 -S none)"
 msgstr ""
 
-#: src/retrodx.c:1079
+#: src/retrodx.c:1088
 #, c-format
 msgid "Android couldn't install RetroDX%s%s."
 msgstr ""
@@ -475,7 +475,7 @@ msgstr ""
 msgid "Android couldn't install the update%s%s."
 msgstr ""
 
-#: src/retrodx.c:1041
+#: src/retrodx.c:1050
 msgid "Android is asking you to install RetroDX."
 msgstr ""
 
@@ -489,7 +489,7 @@ msgstr ""
 msgid "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept)."
 msgstr ""
 
-#: src/retrodx.c:971
+#: src/retrodx.c:980
 msgid "Android's file picker couldn't open."
 msgstr ""
 
@@ -832,7 +832,7 @@ msgstr ""
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr ""
 
-#: src/retrodx.c:945
+#: src/retrodx.c:954
 msgid "Choose the driver file first, or another driver."
 msgstr ""
 
@@ -937,7 +937,7 @@ msgstr ""
 msgid "Continue: %s %d, %d:%02d %s"
 msgstr ""
 
-#: src/retrodx.c:791
+#: src/retrodx.c:792
 msgid "Controller style"
 msgstr ""
 
@@ -1061,7 +1061,7 @@ msgstr ""
 msgid "Couldn't sign in as %s%s%s. Sign in to try again."
 msgstr ""
 
-#: src/retrodx.c:1047
+#: src/retrodx.c:1056
 #, c-format
 msgid "Couldn't start installing RetroDX: %s."
 msgstr ""
@@ -1176,15 +1176,15 @@ msgstr ""
 msgid "Downloading %s: %s"
 msgstr ""
 
-#: src/retrodx.c:939
+#: src/retrodx.c:948
 msgid "Downloading RetroDX's update..."
 msgstr ""
 
-#: src/retrodx.c:939
+#: src/retrodx.c:948
 msgid "Downloading RetroDX..."
 msgstr ""
 
-#: src/retrodx.c:658
+#: src/retrodx.c:659
 msgid "Downloading the graphics driver..."
 msgstr ""
 
@@ -1405,7 +1405,7 @@ msgstr ""
 msgid "Generated: RetroDS's bezel in your colors. Custom: your own PNGs in the overlays folder."
 msgstr ""
 
-#: src/retrodx.c:790
+#: src/retrodx.c:791
 msgid "Graphics driver"
 msgstr ""
 
@@ -1509,7 +1509,7 @@ msgstr ""
 msgid "How RetroAchievements' notices look. Card: the badge, the title and the description. Pill: one line. Corner card: larger, with the set's progress."
 msgstr ""
 
-#: src/retrodx.c:802
+#: src/retrodx.c:803
 msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings."
 msgstr ""
 
@@ -1574,7 +1574,7 @@ msgstr ""
 msgid "Inside the second screen's panels."
 msgstr ""
 
-#: src/retrodx.c:812
+#: src/retrodx.c:816
 msgid "Install"
 msgstr ""
 
@@ -1929,7 +1929,7 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: src/library.c:5763 src/retrodx.c:815
+#: src/library.c:5763 src/retrodx.c:819
 msgid "Next"
 msgstr ""
 
@@ -1937,11 +1937,15 @@ msgstr ""
 msgid "Next to the games"
 msgstr ""
 
-#: src/retrodx.c:797
-msgid "NFL 2K5 needs a newer RetroDX. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it."
+#: src/retrodx.c:806
+msgid "Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once."
 msgstr ""
 
 #: src/retrodx.c:798
+msgid "NFL 2K5 needs a newer RetroDX. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it."
+msgstr ""
+
+#: src/retrodx.c:799
 msgid "NFL 2K5 plays in RetroDX (Beta), a separate app for Xbox games. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to install it."
 msgstr ""
 
@@ -1970,7 +1974,7 @@ msgstr ""
 msgid "No controller found"
 msgstr ""
 
-#: src/retrodx.c:1094
+#: src/retrodx.c:1103
 msgid "No driver file chosen."
 msgstr ""
 
@@ -2055,7 +2059,7 @@ msgstr ""
 msgid "Not installed"
 msgstr ""
 
-#: src/retrodx.c:1075
+#: src/retrodx.c:1084
 msgid "Not installed. Install asks again."
 msgstr ""
 
@@ -2099,11 +2103,11 @@ msgstr ""
 msgid "Nothing found by that name."
 msgstr ""
 
-#: src/retrodx.c:884
+#: src/retrodx.c:893
 msgid "Nothing is downloaded until you choose Install."
 msgstr ""
 
-#: src/retrodx.c:884
+#: src/retrodx.c:893
 msgid "Nothing is downloaded until you choose Update."
 msgstr ""
 
@@ -2518,11 +2522,11 @@ msgstr ""
 msgid "Recently unlocked"
 msgstr ""
 
-#: src/retrodx.c:878
+#: src/retrodx.c:881
 msgid "Recommended for this device"
 msgstr ""
 
-#: src/retrodx.c:774
+#: src/retrodx.c:775
 #, c-format
 msgid "Recommended: %s"
 msgstr ""
@@ -2552,7 +2556,7 @@ msgstr ""
 msgid "Reset to the defaults: %s as the hotkey button"
 msgstr ""
 
-#: src/retrodx.c:791
+#: src/retrodx.c:792
 msgid "Resolution"
 msgstr ""
 
@@ -2724,42 +2728,42 @@ msgstr ""
 msgid "RetroDS's own logo over the art. Large: as without SteamGridDB."
 msgstr ""
 
-#: src/retrodx.c:790
+#: src/retrodx.c:791
 msgid "RetroDX (Beta)"
 msgstr ""
 
-#: src/retrodx.c:705
+#: src/retrodx.c:706
 msgid "RetroDX can't read your Xbox games folder yet. Try again opens Android's folder picker on it: choose \"Use this folder\", then \"Allow\"."
 msgstr ""
 
-#: src/retrodx.c:682
+#: src/retrodx.c:683
 msgid "RetroDX closed without setting up. Try again, or Back."
 msgstr ""
 
-#: src/retrodx.c:643
+#: src/retrodx.c:644
 #, c-format
 msgid "RetroDX couldn't be asked: %s."
 msgstr ""
 
-#: src/retrodx.c:624
+#: src/retrodx.c:625
 #, c-format
 msgid "RetroDX didn't start: %s."
 msgstr ""
 
-#: src/retrodx.c:696
+#: src/retrodx.c:697
 #, c-format
 msgid "RetroDX didn't take that driver (%s): choose another."
 msgstr ""
 
-#: src/retrodx.c:1073
+#: src/retrodx.c:1082
 msgid "RetroDX is installed."
 msgstr ""
 
-#: src/retrodx.c:1073
+#: src/retrodx.c:1082
 msgid "RetroDX is updated."
 msgstr ""
 
-#: src/retrodx.c:805
+#: src/retrodx.c:809
 msgid "RetroDX plays best with Xbox controller style. Switch it in the device's settings. (Double press the Home button)"
 msgstr ""
 
@@ -3068,11 +3072,11 @@ msgstr ""
 msgid "Sets which of this device's buttons does what."
 msgstr ""
 
-#: src/retrodx.c:791
+#: src/retrodx.c:792
 msgid "Setting up RetroDX"
 msgstr ""
 
-#: src/retrodx.c:639
+#: src/retrodx.c:640
 msgid "Setting up RetroDX..."
 msgstr ""
 
@@ -3319,7 +3323,7 @@ msgstr ""
 msgid "Speed and Sound"
 msgstr ""
 
-#: src/config.c:557 src/library.c:5763 src/retrodx.c:815
+#: src/config.c:557 src/library.c:5763 src/retrodx.c:819
 msgid "Start"
 msgstr ""
 
@@ -3580,7 +3584,7 @@ msgstr ""
 msgid "The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other."
 msgstr ""
 
-#: src/retrodx.c:800
+#: src/retrodx.c:801
 msgid "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings."
 msgstr ""
 
@@ -3713,7 +3717,7 @@ msgstr ""
 msgid "The steps from RetroDS's first start again: your games, the screens, art, achievements, clips and updates."
 msgstr ""
 
-#: src/retrodx.c:778
+#: src/retrodx.c:779
 msgid "The system driver"
 msgstr ""
 
@@ -3827,7 +3831,7 @@ msgstr ""
 msgid "Top screen art"
 msgstr ""
 
-#: src/retrodx.c:813
+#: src/retrodx.c:817
 msgid "Try again"
 msgstr ""
 
@@ -3932,7 +3936,7 @@ msgstr ""
 msgid "Up to %s"
 msgstr ""
 
-#: src/retrodx.c:812
+#: src/retrodx.c:816
 msgid "Update"
 msgstr ""
 
@@ -3940,7 +3944,7 @@ msgstr ""
 msgid "Update now"
 msgstr ""
 
-#: src/retrodx.c:790
+#: src/retrodx.c:791
 msgid "Update RetroDX (Beta)"
 msgstr ""
 
@@ -4198,6 +4202,10 @@ msgstr ""
 
 #: src/library.c:5400
 msgid "Your saves and states are kept in RetroDS's folders, which an update doesn't touch."
+msgstr ""
+
+#: src/retrodx.c:792
+msgid "Your Xbox games"
 msgstr ""
 
 #: src/library.c:4280 src/pause_menu.c:2120 src/pause_menu.c:2604 src/sgdb_ui.c:481

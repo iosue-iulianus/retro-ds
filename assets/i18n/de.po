@@ -4009,3 +4009,9 @@ msgstr "Aktualisieren"
 
 msgid "Update RetroDX (Beta)"
 msgstr "RetroDX aktualisieren (Beta)"
+
+msgid "Your Xbox games"
+msgstr "Deine Xbox-Spiele"
+
+msgid "Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once."
+msgstr "Als Nächstes bittet RetroDX Android, deinen Xbox-Spieleordner zu lesen. Android öffnet dort seine Ordnerauswahl: wähle „Diesen Ordner verwenden“, dann „Zulassen“. Nur dieses eine Mal."

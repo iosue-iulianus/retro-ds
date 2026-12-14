@@ -91,7 +91,9 @@ final class RetrodxBridge {
      * answer comes in onResult.
      */
     private static String setup(Activity a, String pkg, String prefix, String folder, String driver, int scale) {
-        Intent i = new Intent(prefix + ".action.SETUP").setPackage(pkg).putExtra("handoff_version", HANDOFF_VERSION);
+        /* (FLAG_ACTIVITY_NO_ANIMATION: no Android slide in, the owner, Dec 14, 2026; as LauncherActivity's, the only way it stopped) */
+        Intent i = new Intent(prefix + ".action.SETUP").setPackage(pkg).putExtra("handoff_version", HANDOFF_VERSION)
+                .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         if (!folder.isEmpty()) i.putExtra("games_folder", folder);
         if (driver.equals("system")) {
             i.putExtra("driver", "system");
@@ -116,9 +118,12 @@ final class RetrodxBridge {
 
     /** LAUNCH (HO-7): the image by path, on the main display: the game on top, its page on the bottom (HO-8) */
     private static String launch(Activity a, String pkg, String prefix, String rom) {
-        Intent i = new Intent(prefix + ".action.LAUNCH").setPackage(pkg).putExtra("handoff_version", HANDOFF_VERSION).putExtra("rom", rom);
+        /* (FLAG_ACTIVITY_NO_ANIMATION: RetroDX's game opens in its own task, which Android slid in with a light edge: the owner, Dec 14, 2026) */
+        Intent i = new Intent(prefix + ".action.LAUNCH").setPackage(pkg).putExtra("handoff_version", HANDOFF_VERSION).putExtra("rom", rom)
+                .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         try {
-            a.startActivity(i, ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle());
+            ActivityOptions o = ActivityOptions.makeCustomAnimation(a, 0, 0).setLaunchDisplayId(Display.DEFAULT_DISPLAY);
+            a.startActivity(i, o.toBundle());
         } catch (ActivityNotFoundException | SecurityException e) {
             Log.e(TAG, "retrodx: launch: " + e);
             return String.valueOf(e.getMessage());

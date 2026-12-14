@@ -4010,3 +4010,9 @@ msgstr "Atualizar"
 
 msgid "Update RetroDX (Beta)"
 msgstr "Atualizar o RetroDX (Beta)"
+
+msgid "Your Xbox games"
+msgstr "Seus jogos de Xbox"
+
+msgid "Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once."
+msgstr "Em seguida, o RetroDX pede ao Android para ler sua pasta de jogos de Xbox. O Android abre ali o seletor de pastas: escolha \"Usar esta pasta\" e depois \"Permitir\". Só desta vez."

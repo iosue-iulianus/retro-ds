@@ -1498,7 +1498,7 @@
   {
    "id": "app-retrodx-first-start",
    "rules": [],
-   "expect": "#128: the first start with RetroDX installed but not set up, on the Duo in Retro controller style: the driver (Turnip recommended), the resolution (3x), the controller style banner, then the setup with the Xbox folder, Turnip and 3x, RetroDX's answer read, remembered, and the launch.",
+   "expect": "#128: the first start with RetroDX installed but not set up, on the Duo in Retro controller style: the driver (Turnip recommended), the resolution (3x), what Android will ask for the Xbox folder, the controller style banner, then the setup with the Xbox folder, Turnip and 3x, RetroDX's answer read, remembered, and the launch.",
    "state": "list",
    "settings": {
     "rom_dir_xbox": "{xbox}",
@@ -1512,6 +1512,8 @@
    "golden": [],
    "script": [
     "60 A",
+    "+4 -",
+    "+10 A",
     "+4 -",
     "+10 A",
     "+4 -",
@@ -1579,6 +1581,8 @@
      "+4 -",
      "+10 A",
      "+4 -",
+     "+10 A",
+     "+4 -",
      "+60 SHOT:after"
     ]
    },
@@ -1626,6 +1630,8 @@
     },
     "script": [
      "60 A",
+     "+4 -",
+     "+10 A",
      "+4 -",
      "+10 A",
      "+4 -",
@@ -1682,6 +1688,8 @@
     "+4 -",
     "+10 A",
     "+4 -",
+    "+10 A",
+    "+4 -",
     "+60 SHOT:after"
    ],
    "checks": [
@@ -1723,6 +1731,8 @@
     "+4 -",
     "+10 A",
     "+4 -",
+    "+10 A",
+    "+4 -",
     "+30 SHOT:update"
    ],
    "checks": [
@@ -1755,6 +1765,8 @@
    "golden": [],
    "script": [
     "60 A",
+    "+4 -",
+    "+10 A",
     "+4 -",
     "+10 A",
     "+4 -",
@@ -1800,6 +1812,8 @@
     },
     "script": [
      "60 A",
+     "+4 -",
+     "+10 A",
      "+4 -",
      "+10 A",
      "+4 -",

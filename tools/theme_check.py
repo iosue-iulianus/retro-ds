@@ -111,6 +111,7 @@ MARKS = {
     "retrodx-install": "Install",
     "retrodx-driver": "The system driver",
     "retrodx-scale": "Recommended for this device",
+    "retrodx-folder": "Your Xbox games",
     "retrodx-style": "Controller style",
     "help": "Playing",
     "help-games": "Super Metroid",
@@ -287,9 +288,10 @@ RUNS = [
         "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "1 1000", "RETRODS_TEST_XBOX_STYLE": "0"},
         "pages": [("retrodx-driver", "NFL 2K5's setup: Graphics driver (Turnip recommended, chosen)"),
                   ("retrodx-scale", "NFL 2K5's setup: Resolution (3x recommended and chosen)"),
+                  ("retrodx-folder", "NFL 2K5's setup: Your Xbox games (what Android will ask, the folder)"),
                   ("retrodx-style", "NFL 2K5's setup: Controller style (the owner's banner)")],
-        "script": ["60 A", "+4 -", "+30 SHOT:retrodx-driver"] + press("A") + press("A") + ["+30 SHOT:retrodx-scale"] + press("A") + press("A") +
-                  ["+30 SHOT:retrodx-style"],
+        "script": ["60 A", "+4 -", "+30 SHOT:retrodx-driver"] + press("A") + ["+30 SHOT:retrodx-scale"] + press("A") +
+                  ["+30 SHOT:retrodx-folder"] + press("A") + ["+30 SHOT:retrodx-style"],
     },
     {
         "name": "update", "game": "smw", "state": "list", "mock": "update", "paced": True,

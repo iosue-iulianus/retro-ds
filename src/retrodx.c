@@ -314,7 +314,7 @@ bool retrodx_xbox_style(void) {
 #define RDX_MIN_TAG "dev-6"
 
 /* the one-time setup's pages, in order (those that apply) */
-enum { PG_INSTALL, PG_DRIVER, PG_SCALE, PG_STYLE, PG_WORK, PG_COUNT };
+enum { PG_INSTALL, PG_DRIVER, PG_SCALE, PG_FOLDER, PG_STYLE, PG_WORK, PG_COUNT };
 /* the driver choices */
 enum { DRV_RECOMMENDED, DRV_FILE, DRV_SYSTEM };
 
@@ -605,6 +605,7 @@ static void plan_pages(void) {
 	if (R.needSetup || R.needInstall) {
 		R.pages[R.nPages++] = PG_DRIVER;
 		R.pages[R.nPages++] = PG_SCALE;
+		R.pages[R.nPages++] = PG_FOLDER; /* (what Android will ask, once: the owner, Dec 14, 2026) */
 	}
 	if (R.needStyle) R.pages[R.nPages++] = PG_STYLE;
 	R.page = 0;
@@ -788,7 +789,7 @@ static int page_rows(int pg, const char* labels[4], int* chosen) {
 
 static const char* page_title(int pg) {
 	return pg == PG_INSTALL ? (R.update ? tr("Update RetroDX (Beta)") : tr("RetroDX (Beta)")) : pg == PG_DRIVER ? tr("Graphics driver")
-	     : pg == PG_SCALE ? tr("Resolution") : pg == PG_STYLE ? tr("Controller style") : tr("Setting up RetroDX");
+	     : pg == PG_SCALE ? tr("Resolution") : pg == PG_FOLDER ? tr("Your Xbox games") : pg == PG_STYLE ? tr("Controller style") : tr("Setting up RetroDX");
 }
 
 static const char* page_text(int pg) {
@@ -800,6 +801,9 @@ static const char* page_text(int pg) {
 		return tr("The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings.");
 	case PG_SCALE:
 		return tr("How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings.");
+	case PG_FOLDER:
+		/* (Android lets RetroDX read a folder only once the player allows it there: RetroDS can't for it, HO-4) */
+		return tr("Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once.");
 	case PG_STYLE:
 		/* (the owner's words, verbatim: Dec 14, 2026) */
 		return tr("RetroDX plays best with Xbox controller style. Switch it in the device's settings. (Double press the Home button)");
@@ -847,7 +851,6 @@ static SDL_Rect row_rect(const Geom* g, int y0, int i) {
 static void default_sel(void);
 
 void retrodx_draw(const Config* cfg) {
-	(void) cfg;
 	if (R.phase == PH_IDLE || R.phase == PH_ANIM || R.phase == PH_LAUNCHED) return;
 	int scr = R.ls < nScreens ? R.ls : 0;
 	Geom g = geom(scr);
@@ -879,6 +882,12 @@ void retrodx_draw(const Config* cfg) {
 		if (pg == PG_DRIVER && i == chosen && R.driver == DRV_FILE && R.driverName[0]) val = R.driverName;
 		if (val) ui_font_text(scr, TF_BODY, r.x + r.w - px * 6, r.y + r.h / 2, px * 4, val, ink, 1);
 		y = r.y + r.h + px * 4;
+	}
+	if (pg == PG_FOLDER && cfg->xboxDir[0]) {
+		/* the folder, as the picker will show it (from the storage's root) */
+		const char* d = cfg->xboxDir, * root = "/storage/emulated/0/";
+		if (!strncmp(d, root, strlen(root))) d += strlen(root);
+		y = ui_font_wrap(scr, TF_BOLD, g.x, y + px * 4, g.w, px * 5, d, C_TEXT) + px * 3;
 	}
 	if (pg == PG_INSTALL && R.phase == PH_PAGES && !R.msg[0])
 		y = ui_font_wrap(scr, TF_BODY, g.x, y + px * 2, g.w, px * 4, R.update ? tr("Nothing is downloaded until you choose Update.") : tr("Nothing is downloaded until you choose Install."), C_DIM) + px * 3;
