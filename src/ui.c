@@ -3491,8 +3491,10 @@ static const SDL_Color accBase[AC_COUNT] = {
 	[AC_LIT_BORDER] = { 60, 40, 110, 255 }, [AC_LIT_HI] = { 188, 166, 240, 255 }, [AC_LIT_LO] = { 154, 130, 216, 255 },
 	[AC_LIT_EDGE] = { 75, 58, 130, 255 },
 };
-static const struct { const char* id; float hue; } accents[ACCENT_COUNT] = {
+static const struct { const char* id; float hue; } accents[ACCENT_COUNT + 1] = {
 	{ "purple", 268 }, { "blue", 215 }, { "teal", 175 }, { "green", 135 }, { "red", 355.5f }, { "orange", 24 }, { "pink", 322 },
+	/* RetroDX's, on RetroDS's screens for NFL 2K5 (#128): not one of the player's Colors (config.c's chAccent) */
+	{ "retrodx", 135 },
 };
 
 static void rgb_to_hsl(SDL_Color c, float* h, float* s, float* l) {
@@ -3561,6 +3563,26 @@ static void accent_build(void) {
 		accentSet[AC_ROW] = (SDL_Color) { 18, 18, 20, 255 };
 		accentSet[AC_BTN] = (SDL_Color) { 36, 36, 40, 240 };
 	}
+	/* RetroDX's green, three ways for the owner to pick from (RETRODS_TEST_GREEN, mockups only, #128):
+	 * a (as now): the player's Green; b: the paint's own green (retrodx_launch_data.c's rdxGreen), deep,
+	 * its lit tones deeper, no pastel, as red's; c: the owner's pick to be close to, #107C10, the same way */
+	const char* gm = getenv("RETRODS_TEST_GREEN");
+	if (!strcmp(accents[accentIdx].id, "retrodx") && gm && (*gm == 'b' || *gm == 'c')) {
+		SDL_Color base = *gm == 'b' ? (SDL_Color) { 94, 146, 20, 255 } : (SDL_Color) { 16, 124, 16, 255 };
+		float h, sat, l;
+		rgb_to_hsl(base, &h, &sat, &l);
+		accentSet[AC_SEL_MID] = accentSet[AC_BTN_SEL] = base;
+		accentSet[AC_SEL_HI] = hsl_to_rgb(h, sat, l + 0.08f, 255);
+		accentSet[AC_SEL_LO] = base;
+		accentSet[AC_SEL_EDGE] = hsl_to_rgb(h, sat, l * 0.45f, 255);
+		accentSet[AC_SEL_BORDER] = hsl_to_rgb(h, sat, l * 0.2f, 255);
+		accentSet[AC_SEL_RING] = accentSet[AC_EDGE] = hsl_to_rgb(h, sat, 0.55f, 255);
+		accentSet[AC_LIT_MID] = hsl_to_rgb(h, sat, 0.28f, 255);
+		accentSet[AC_LIT_HI] = hsl_to_rgb(h, sat, 0.32f, 255);
+		accentSet[AC_LIT_LO] = hsl_to_rgb(h, sat, 0.28f, 255);
+		accentSet[AC_LIT_BORDER] = hsl_to_rgb(h, sat, 0.08f, 255);
+		accentSet[AC_LIT_EDGE] = hsl_to_rgb(h, sat, 0.16f, 255);
+	}
 	if (!strcmp(accents[accentIdx].id, "red")) {
 		/* red is the logo's own (assets/brand/retrods-logo.png, as
 		 * tools/logo_transparent.py prints it): what's selected is that red,
@@ -3590,7 +3612,7 @@ static void accent_build(void) {
 void ui_accent(const char* id) {
 	int n = 0;
 	for (int i = 0; i < ACCENT_COUNT; ++i) if (!strcmp("red", accents[i].id)) n = i; /* the default */
-	for (int i = 0; id && i < ACCENT_COUNT; ++i) if (!strcmp(id, accents[i].id)) n = i;
+	for (int i = 0; id && i < ACCENT_COUNT + 1; ++i) if (!strcmp(id, accents[i].id)) n = i;
 	accentIdx = n;
 	accentValid = false;
 }

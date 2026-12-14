@@ -670,9 +670,9 @@ static void add_xbox(void* ud, const char* path, const char* name, const char* c
 static void list_accent(bool green) {
 	static char players[24]; /* (the Color in use before the green: given back after) */
 	static bool ours;
-	if (green && strcmp(ui_accent_id(), "green") != 0) {
+	if (green && strcmp(ui_accent_id(), "retrodx") != 0) {
 		snprintf(players, sizeof(players), "%s", ui_accent_id());
-		ui_accent("green");
+		ui_accent("retrodx");
 		ours = true;
 	} else if (!green && ours) {
 		ui_accent(players);
