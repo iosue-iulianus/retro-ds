@@ -3869,3 +3869,144 @@ msgstr "Seu estilo"
 
 msgid "Your saves and states are kept in RetroDS's folders, which an update doesn't touch."
 msgstr "Seus saves e estados ficam nas pastas do RetroDS, que uma atualização não toca."
+
+msgid "A driver file"
+msgstr "Um arquivo de driver"
+
+msgid "Android couldn't install RetroDX%s%s."
+msgstr "O Android não conseguiu instalar o RetroDX%s%s."
+
+msgid "Android is asking you to install RetroDX."
+msgstr "O Android está pedindo para você instalar o RetroDX."
+
+msgid "Android's file picker couldn't open."
+msgstr "Não foi possível abrir o seletor de arquivos do Android."
+
+msgid "Choose the driver file first, or another driver."
+msgstr "Escolha primeiro o arquivo do driver, ou outro driver."
+
+msgid "Controller style"
+msgstr "Estilo do controle"
+
+msgid "Couldn't download it: %s."
+msgstr "Não foi possível baixar: %s."
+
+msgid "Couldn't reach RetroDX's releases: %s."
+msgstr "Não foi possível acessar as versões do RetroDX: %s."
+
+msgid "Couldn't start installing RetroDX: %s."
+msgstr "Não foi possível começar a instalar o RetroDX: %s."
+
+msgid "Downloading RetroDX's update..."
+msgstr "Baixando a atualização do RetroDX..."
+
+msgid "Downloading RetroDX..."
+msgstr "Baixando o RetroDX..."
+
+msgid "Downloading the graphics driver..."
+msgstr "Baixando o driver gráfico..."
+
+msgid "Graphics driver"
+msgstr "Driver gráfico"
+
+msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings."
+msgstr "Quão nítido o RetroDX desenha o jogo: 1x é a resolução própria do Xbox. Mais alto é mais nítido e exige mais do aparelho. Você pode mudar depois nas configurações do RetroDX."
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Needs setting up"
+msgstr "Precisa ser configurado"
+
+msgid "NFL 2K5 needs a newer RetroDX. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it."
+msgstr "O NFL 2K5 precisa de um RetroDX mais novo. O RetroDS o baixa das versões do RetroDX no GitHub, e o Android pede para você atualizá-lo."
+
+msgid "NFL 2K5 plays in RetroDX (Beta), a separate app for Xbox games. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to install it."
+msgstr "O NFL 2K5 roda no RetroDX (Beta), um app separado para jogos de Xbox. O RetroDS o baixa das versões do RetroDX no GitHub, e o Android pede para você instalá-lo."
+
+msgid "No driver file chosen."
+msgstr "Nenhum arquivo de driver escolhido."
+
+msgid "No RetroDX release NFL 2K5 can use was found%s."
+msgstr "Nenhuma versão do RetroDX que o NFL 2K5 possa usar foi encontrada%s."
+
+msgid "Not installed. Install asks again."
+msgstr "Não instalado. Instalar pergunta de novo."
+
+msgid "Nothing is downloaded until you choose Install."
+msgstr "Nada é baixado até você escolher Instalar."
+
+msgid "Nothing is downloaded until you choose Update."
+msgstr "Nada é baixado até você escolher Atualizar."
+
+msgid "Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
+msgstr "Roda no RetroDX, um app separado que o RetroDS instala e configura na primeira vez que você inicia o jogo, a partir da sua pasta de jogos de Xbox: o jogo na tela de cima, a página de jogadas na de baixo para tocar."
+
+msgid "Plays in RetroDX (Beta)"
+msgstr "Roda no RetroDX (Beta)"
+
+msgid "Ready"
+msgstr "Pronto"
+
+msgid "Recommended for this device"
+msgstr "Recomendado para este aparelho"
+
+msgid "Recommended: %s"
+msgstr "Recomendado: %s"
+
+msgid "Resolution"
+msgstr "Resolução"
+
+msgid "RetroDX (Beta)"
+msgstr "RetroDX (Beta)"
+
+msgid "RetroDX can't read your Xbox games folder yet. Try again opens Android's folder picker on it: choose \"Use this folder\", then \"Allow\"."
+msgstr "O RetroDX ainda não consegue ler sua pasta de jogos de Xbox. Tentar de novo abre ali o seletor de pastas do Android: escolha \"Usar esta pasta\" e depois \"Permitir\"."
+
+msgid "RetroDX closed without setting up. Try again, or Back."
+msgstr "O RetroDX fechou sem se configurar. Tente de novo, ou volte."
+
+msgid "RetroDX couldn't be asked: %s."
+msgstr "Não foi possível perguntar ao RetroDX: %s."
+
+msgid "RetroDX didn't start: %s."
+msgstr "O RetroDX não iniciou: %s."
+
+msgid "RetroDX didn't take that driver (%s): choose another."
+msgstr "O RetroDX não aceitou esse driver (%s): escolha outro."
+
+msgid "RetroDX is installed."
+msgstr "O RetroDX está instalado."
+
+msgid "RetroDX is updated."
+msgstr "O RetroDX está atualizado."
+
+msgid "RetroDX plays best with Xbox controller style. Switch it in the device's settings. (Double press the Home button)"
+msgstr "O RetroDX funciona melhor com o estilo de controle Xbox. Mude isso nas configurações do aparelho. (Pressione o botão Home duas vezes)"
+
+msgid "RetroDX: %s"
+msgstr "RetroDX: %s"
+
+msgid "Setting up RetroDX"
+msgstr "Configurando o RetroDX"
+
+msgid "Setting up RetroDX..."
+msgstr "Configurando o RetroDX..."
+
+msgid "The download didn't match its checksum%s: it wasn't used."
+msgstr "O download não correspondeu à sua soma de verificação%s: ele não foi usado."
+
+msgid "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings."
+msgstr "O driver gráfico com que o RetroDX desenha o jogo. Você pode mudar depois nas configurações do RetroDX."
+
+msgid "The system driver"
+msgstr "O driver do sistema"
+
+msgid "Try again"
+msgstr "Tentar de novo"
+
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "Update RetroDX (Beta)"
+msgstr "Atualizar o RetroDX (Beta)"

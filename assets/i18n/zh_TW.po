@@ -3865,3 +3865,144 @@ msgstr "你的樣式"
 
 msgid "Your saves and states are kept in RetroDS's folders, which an update doesn't touch."
 msgstr "存檔和即時存檔放在 RetroDS 的資料夾裡，更新不會動它們。"
+
+msgid "A driver file"
+msgstr "驅動程式檔案"
+
+msgid "Android couldn't install RetroDX%s%s."
+msgstr "Android 無法安裝 RetroDX%s%s。"
+
+msgid "Android is asking you to install RetroDX."
+msgstr "Android 正在請你安裝 RetroDX。"
+
+msgid "Android's file picker couldn't open."
+msgstr "無法開啟 Android 的檔案選擇器。"
+
+msgid "Choose the driver file first, or another driver."
+msgstr "請先選擇驅動程式檔案，或選擇其他驅動程式。"
+
+msgid "Controller style"
+msgstr "控制器風格"
+
+msgid "Couldn't download it: %s."
+msgstr "無法下載：%s。"
+
+msgid "Couldn't reach RetroDX's releases: %s."
+msgstr "無法連上 RetroDX 的發布頁：%s。"
+
+msgid "Couldn't start installing RetroDX: %s."
+msgstr "無法開始安裝 RetroDX：%s。"
+
+msgid "Downloading RetroDX's update..."
+msgstr "正在下載 RetroDX 更新..."
+
+msgid "Downloading RetroDX..."
+msgstr "正在下載 RetroDX..."
+
+msgid "Downloading the graphics driver..."
+msgstr "正在下載圖形驅動程式..."
+
+msgid "Graphics driver"
+msgstr "圖形驅動程式"
+
+msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings."
+msgstr "RetroDX 繪製遊戲的清晰度：1x 是 Xbox 的原生解析度。越高越清晰，裝置負擔也越大。之後可在 RetroDX 的設定中變更。"
+
+msgid "Install"
+msgstr "安裝"
+
+msgid "Needs setting up"
+msgstr "需要設定"
+
+msgid "NFL 2K5 needs a newer RetroDX. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it."
+msgstr "NFL 2K5 需要較新版本的 RetroDX。RetroDS 會從 GitHub 上 RetroDX 的發布頁下載，Android 會請你更新。"
+
+msgid "NFL 2K5 plays in RetroDX (Beta), a separate app for Xbox games. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to install it."
+msgstr "NFL 2K5 在 RetroDX（測試版）中執行，這是獨立的 Xbox 遊戲 App。RetroDS 會從 GitHub 上 RetroDX 的發布頁下載，Android 會請你安裝。"
+
+msgid "No driver file chosen."
+msgstr "未選擇驅動程式檔案。"
+
+msgid "No RetroDX release NFL 2K5 can use was found%s."
+msgstr "找不到 NFL 2K5 可用的 RetroDX 版本%s。"
+
+msgid "Not installed. Install asks again."
+msgstr "未安裝。選擇安裝會再次詢問。"
+
+msgid "Nothing is downloaded until you choose Install."
+msgstr "在你選擇安裝之前不會下載任何內容。"
+
+msgid "Nothing is downloaded until you choose Update."
+msgstr "在你選擇更新之前不會下載任何內容。"
+
+msgid "Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
+msgstr "在 RetroDX 中執行：這是獨立的 App，RetroDS 會在你第一次啟動遊戲時安裝並設定它，從你的 Xbox 遊戲資料夾啟動：遊戲在上螢幕，下螢幕是可點按的戰術選擇頁。"
+
+msgid "Plays in RetroDX (Beta)"
+msgstr "在 RetroDX 中執行（測試版）"
+
+msgid "Ready"
+msgstr "就緒"
+
+msgid "Recommended for this device"
+msgstr "本裝置建議"
+
+msgid "Recommended: %s"
+msgstr "建議：%s"
+
+msgid "Resolution"
+msgstr "解析度"
+
+msgid "RetroDX (Beta)"
+msgstr "RetroDX（測試版）"
+
+msgid "RetroDX can't read your Xbox games folder yet. Try again opens Android's folder picker on it: choose \"Use this folder\", then \"Allow\"."
+msgstr "RetroDX 還無法讀取你的 Xbox 遊戲資料夾。點「重試」會在該資料夾開啟 Android 的資料夾選擇器：選擇「使用這個資料夾」，再選擇「允許」。"
+
+msgid "RetroDX closed without setting up. Try again, or Back."
+msgstr "RetroDX 未完成設定就關閉了。請重試，或返回。"
+
+msgid "RetroDX couldn't be asked: %s."
+msgstr "無法詢問 RetroDX：%s。"
+
+msgid "RetroDX didn't start: %s."
+msgstr "RetroDX 未啟動：%s。"
+
+msgid "RetroDX didn't take that driver (%s): choose another."
+msgstr "RetroDX 未接受該驅動程式（%s）：請選擇其他驅動程式。"
+
+msgid "RetroDX is installed."
+msgstr "RetroDX 已安裝。"
+
+msgid "RetroDX is updated."
+msgstr "RetroDX 已更新。"
+
+msgid "RetroDX plays best with Xbox controller style. Switch it in the device's settings. (Double press the Home button)"
+msgstr "RetroDX 在 Xbox 控制器風格下體驗最佳。請在裝置設定中切換。（連按兩下主畫面鍵）"
+
+msgid "RetroDX: %s"
+msgstr "RetroDX：%s"
+
+msgid "Setting up RetroDX"
+msgstr "正在設定 RetroDX"
+
+msgid "Setting up RetroDX..."
+msgstr "正在設定 RetroDX..."
+
+msgid "The download didn't match its checksum%s: it wasn't used."
+msgstr "下載的檔案與檢查碼不符%s：未使用。"
+
+msgid "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings."
+msgstr "RetroDX 用來繪製遊戲的圖形驅動程式。之後可在 RetroDX 的設定中變更。"
+
+msgid "The system driver"
+msgstr "系統驅動程式"
+
+msgid "Try again"
+msgstr "重試"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Update RetroDX (Beta)"
+msgstr "更新 RetroDX（測試版）"
