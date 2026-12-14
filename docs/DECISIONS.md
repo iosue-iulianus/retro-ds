@@ -287,6 +287,16 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   worked with. The page says so in one line, with no date. Folders became
   a page in the setup's design (Dec 13: "getting too large for those big
   buttons").
+- **Xbox controller style for RetroDX: a banner, not a switch** (Dec 14,
+  2026, #128). On the Duo the controller style (XBox or Retro) is a
+  system setting no app may change, so NFL 2K5's one-time setup shows,
+  only when the device isn't in Xbox style already: "RetroDX plays best
+  with Xbox controller style. Switch it in the device's settings. (Double
+  press the Home button)" (the owner's words, verbatim). Already in Xbox
+  style, it goes straight on into RetroDX. RetroDS itself stays in the
+  Nintendo layout (right confirms, bottom goes back); switching back
+  automatically is for later (the ways found are in the workspace's
+  findings).
 - **Menu haptics** (Dec 11, 2026, #109): a tick on every D-pad move, as
   the best Android frontends do, using Android's own built-in tick, not
   an effect of RetroDS's.
