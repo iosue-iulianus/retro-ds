@@ -1804,8 +1804,8 @@ msgstr "바뀜"
 msgid "Swipe up for quick menu"
 msgstr "위로 스와이프하여 빠른 메뉴"
 
-msgid "Switched off in retrods.cfg (retroachievements = 0)."
-msgstr "retrods.cfg에서 꺼져 있습니다 (retroachievements = 0)."
+msgid "Switched off in the settings file."
+msgstr "설정 파일에서 꺼져 있습니다."
 
 msgid "System"
 msgstr "시스템"
@@ -2730,8 +2730,8 @@ msgstr "게임 중에 게임 화면을 탭하거나 뒤로 또는 L3를 누르�
 msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr "게임 중에 게임 화면을 탭하거나 Home 또는 L3를 누르세요: 상태 저장과 불러오기 (취소 가능), 이 게임 또는 모든 게임의 설정, 치트, 스크린샷과 클립."
 
-msgid "In retrods.cfg"
-msgstr "retrods.cfg에서"
+msgid "In settings file"
+msgstr "설정 파일에 있음"
 
 msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
 msgstr "격자 보기에서 각 게임의 타일은 그 아트가 되고, 로고는 게임 로고 위치가 정한 곳에 놓입니다."
@@ -3009,8 +3009,8 @@ msgstr "Select나 Start만 누르면 게임에 전달됩니다. L3는 메뉴를 
 msgid "Set"
 msgstr "설정됨"
 
-msgid "Set by steamgriddb_key in retrods.cfg."
-msgstr "retrods.cfg의 steamgriddb_key로 설정됨."
+msgid "Set in the settings file."
+msgstr "설정 파일에서 설정됨."
 
 msgid "Set to max"
 msgstr "최대로 설정"
@@ -3293,8 +3293,8 @@ msgstr "SteamGridDB 아트가 꺼져 있습니다: 설정 > 연동에서 켜세�
 msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
 msgstr "SteamGridDB가 API 키를 받지 않았습니다: 설정 > 연동에서 확인하세요."
 
-msgid "Switched off in retrods.cfg"
-msgstr "retrods.cfg에서 꺼짐"
+msgid "Switched off"
+msgstr "꺼짐"
 
 msgid "Theme, menus, art, animation"
 msgstr "테마, 메뉴, 아트, 애니메이션"

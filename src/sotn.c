@@ -180,6 +180,10 @@ uint32_t sotn_view_crc(const SotnView* v) {
 	return c;
 }
 
+uint32_t sotn_cursor_crc(const SotnView* v) {
+	return emu_crc32(emu_crc32(0, v->cursor, sizeof(v->cursor)), v->cursorPal, sizeof(v->cursorPal));
+}
+
 /* the castle's part of Select's picture */
 static void castle_rect(const SotnView* v, int* x, int* y) {
 	*x = v->inverted ? 6 : 8;

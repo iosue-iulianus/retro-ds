@@ -1808,8 +1808,8 @@ msgstr "Scambiati"
 msgid "Swipe up for quick menu"
 msgstr "Scorri verso l'alto per il menu rapido"
 
-msgid "Switched off in retrods.cfg (retroachievements = 0)."
-msgstr "Disattivato in retrods.cfg (retroachievements = 0)."
+msgid "Switched off in the settings file."
+msgstr "Disattivato nel file delle impostazioni."
 
 msgid "System"
 msgstr "Sistema"
@@ -2734,8 +2734,8 @@ msgstr "In un gioco, tocca lo schermo del gioco, o premi Indietro o L3: salva e 
 msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr "In un gioco, tocca lo schermo del gioco, o premi Home o L3: salva e carica stati (con annulla), impostazioni per questo gioco o tutti, trucchi, screenshot e clip."
 
-msgid "In retrods.cfg"
-msgstr "In retrods.cfg"
+msgid "In settings file"
+msgstr "Nel file"
 
 msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
 msgstr "Nella vista a griglia, la casella di ogni gioco è la sua immagine, con il logo dove lo mette Posizione del logo del gioco."
@@ -3013,8 +3013,8 @@ msgstr "Select o Start toccati da soli arrivano comunque al gioco. L3 apre comun
 msgid "Set"
 msgstr "Impostata"
 
-msgid "Set by steamgriddb_key in retrods.cfg."
-msgstr "Impostata da steamgriddb_key in retrods.cfg."
+msgid "Set in the settings file."
+msgstr "Impostata nel file delle impostazioni."
 
 msgid "Set to max"
 msgstr "Imposta al massimo"
@@ -3297,8 +3297,8 @@ msgstr "Le immagini SteamGridDB sono disattivate: attivale in Impostazioni > Int
 msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
 msgstr "SteamGridDB non ha accettato la chiave API: controllala in Impostazioni > Integrazioni."
 
-msgid "Switched off in retrods.cfg"
-msgstr "Disattivato in retrods.cfg"
+msgid "Switched off"
+msgstr "Disattivato"
 
 msgid "Theme, menus, art, animation"
 msgstr "Tema, menu, immagini, animazione"

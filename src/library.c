@@ -3634,7 +3634,7 @@ static void ra_notes(const char** first, const char** second, char* line, size_t
 		*first = NULL, *second = line; /* (in gold: something to put right) */
 		return;
 	} else if (ra == RA_ACCOUNT_OFF) {
-		snprintf(line, n, "%s", tr("Switched off in retrods.cfg (retroachievements = 0)."));
+		snprintf(line, n, "%s", tr("Switched off in the settings file."));
 	} else {
 #ifdef __ANDROID__
 		snprintf(line, n, "%s", tr("Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."));
@@ -3736,7 +3736,7 @@ static const char* action_off(const char* id) {
 	if (retrodx_row(id)) return crcCfg ? retrodx_row_off(crcCfg, id) : NULL;
 	if (!strcmp(id, "@ra")) {
 		char user[128];
-		if (ra_row_state(user, sizeof(user)) == RA_ACCOUNT_OFF) return N_("Switched off in retrods.cfg");
+		if (ra_row_state(user, sizeof(user)) == RA_ACCOUNT_OFF) return N_("Switched off");
 	}
 	return NULL;
 }
@@ -4021,7 +4021,7 @@ static void sgdb_key_notes(const char** how, const char** second, char* problem,
 		*how = line, *second = NULL;
 		return;
 	}
-	*how = sgdb_key_from_config() ? N_("Set by steamgriddb_key in retrods.cfg.")
+	*how = sgdb_key_from_config() ? N_("Set in the settings file.")
 #ifdef __ANDROID__
 	     : keyDialogPending ? N_("Enter the key in the box...")
 #endif
@@ -4252,7 +4252,7 @@ static bool pane_input(Config* cfg, int ls) {
 static void draw_set_row(const Config* cfg, int scr, SDL_Rect r, const Setting* st, const char* id, bool sel) {
 	int px = (int) ui_px(scr), ax = r.x + r.w - px * 6;
 	if (!st) {
-		const char* val = !strcmp(id, "@sgdb_key") ? (sgdb_key_from_config() ? N_("In retrods.cfg") : sgdb_has_key() ? N_("Set") : N_("Not set"))
+		const char* val = !strcmp(id, "@sgdb_key") ? (sgdb_key_from_config() ? N_("In settings file") : sgdb_has_key() ? N_("Set") : N_("Not set"))
 		                                            : action_value(id);
 		const char* label = !strcmp(id, "@sgdb_key") ? N_("SteamGridDB key") : action_label(id);
 		bool off = action_off(id) != NULL;
