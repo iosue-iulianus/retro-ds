@@ -2715,7 +2715,10 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	bool extracting = done < total;
 	tiles_for(nGames);
 	/* (the list the whole screen down, under the dock, which is drawn
-	 * over it after, #140) */
+	 * over it after, #140; kept to the screen: the glow round the selected
+	 * one reaches past its edges) */
+	SDL_Rect lclip = { r.x, r.y, r.w, r.h };
+	ui_clip(scr, &lclip);
 	for (int i = 0; i < nGames && i < capTiles; ++i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
 		if (t.y + t.h <= 0 || t.y >= r.h) {
@@ -2847,6 +2850,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", ui_ink_on(C_TAG));
 		}
 	}
+	ui_clip(scr, NULL);
 	/* the dock, floating over the list (no bar behind it, #140) */
 	SDL_Rect sm = storage_note(scr);
 	if (sm.w > 0) {
