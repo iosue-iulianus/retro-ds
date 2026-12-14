@@ -299,7 +299,10 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   (`tools/make_retrodx_launch.py`) uses scipy: "fine as a dependency"
   (Dec 14, 2026), for the tool only, not the app. The motion on the Duo
   approved from recordings of its top screen (Dec 14, 2026: the logo Large,
-  Off, and Large at half speed, "all 3 look good").
+  Off, and Large at half speed, "all 3 look good"). The two paint layers,
+  cropped to the screen, are in the repository (`assets/brand/retrodx-*.png`,
+  Dec 14, 2026) so the art can be baked again without the owner's
+  full-size files.
 - **Menu haptics** (Dec 11, 2026, #109): a tick on every D-pad move, as
   the best Android frontends do, using Android's own built-in tick, not
   an effect of RetroDS's.
