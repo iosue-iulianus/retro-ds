@@ -1308,6 +1308,167 @@
      "match": "setup: Your games"
     }
    ]
+  },
+  {
+   "id": "app-retrodx-launch-large",
+   "rules": [],
+   "expect": "#130, RetroDX's launch animation (the test hook: the game chosen doesn't start), RetroDS logo size Large: at fading, the list's top screen dimmed toward black and RetroDS's logo still at the top left at its Large size; at gliding, the logo partway from there to the middle, bigger, on black; at underline, the logo at its full size in the middle and the green underline sprayed partway along RETRO's red one from the left, a soft ragged front; at cross, the green X's first stroke (top left to bottom right) over the D and S boxes and the second under way from the top right, mist at its front; at beta, DX painted right of the boxes with drips under it and \"beta\" partway sprayed under DX; at end, the whole tag: the underline, the X, DX and beta, all green, the drips down. The bottom screen is the list as it was all through. After, the list again, its logo back at the top left.",
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "steamgriddb": 1,
+    "steamgriddb_key": "offlinetestkey1",
+    "steamgriddb_brand_size": 100
+   },
+   "env": {
+    "RETRODS_RETRODX_LAUNCH": "1"
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "53 SHOT:fading",
+    "74 SHOT:gliding",
+    "98 SHOT:underline",
+    "123 SHOT:cross",
+    "179 SHOT:beta",
+    "221 SHOT:end",
+    "260 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "glides from the list's Large logo",
+     "match": "retrodx: the launch animation, the logo Large \\(from 33,48 3\\d\\dx12\\d\\), 3\\.20 s, the paint done at 2\\.87 s"
+    },
+    {
+     "type": "log",
+     "what": "the paint done before the end, then the end, then the handoff (back to the list in the test)",
+     "match": "retrodx: the paint is done \\(2\\.8\\d s\\): the handoff may go\\n(?:[^\\n]*\\n)*retrodx: the launch animation is over \\(3\\.2\\d s\\)\\n(?:[^\\n]*\\n)*retrodx: \\(test\\) handed over, back to the list"
+    },
+    {
+     "type": "no_log",
+     "what": "no band, and the game doesn't start",
+     "match": "start: the band|game: "
+    }
+   ]
+  },
+  {
+   "id": "app-retrodx-launch-medium",
+   "rules": [],
+   "expect": "#130, RetroDS logo size Medium: at start, the logo at the top left at its Medium size (smaller than Large's, at the margin) over the list fading; at gliding, partway to the middle; at underline, the same picture as Large's from here on (the first stroke on).",
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "steamgriddb": 1,
+    "steamgriddb_key": "offlinetestkey1",
+    "steamgriddb_brand_size": 80
+   },
+   "env": {
+    "RETRODS_RETRODX_LAUNCH": "1"
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "38 SHOT:start",
+    "74 SHOT:gliding",
+    "98 SHOT:underline"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "from Medium's place",
+     "match": "retrodx: the launch animation, the logo Medium \\(from"
+    }
+   ]
+  },
+  {
+   "id": "app-retrodx-launch-small",
+   "rules": [],
+   "expect": "#130, RetroDS logo size Small: at start, the logo at the top left at its Small size over the list fading; at gliding, partway to the middle.",
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "steamgriddb": 1,
+    "steamgriddb_key": "offlinetestkey1",
+    "steamgriddb_brand_size": 65
+   },
+   "env": {
+    "RETRODS_RETRODX_LAUNCH": "1"
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "38 SHOT:start",
+    "74 SHOT:gliding"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "from Small's place",
+     "match": "retrodx: the launch animation, the logo Small \\(from"
+    }
+   ]
+  },
+  {
+   "id": "app-retrodx-launch-off",
+   "rules": [],
+   "expect": "#130, RetroDS logo Off: at appearing, no logo at the top left; RetroDS's logo at its full size in the middle, half faded in, over the list fading to black; at underline, as Large's (the logo in its place, the underline under way).",
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "steamgriddb": 1,
+    "steamgriddb_key": "offlinetestkey1",
+    "steamgriddb_brand": "off"
+   },
+   "env": {
+    "RETRODS_RETRODX_LAUNCH": "1"
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "62 SHOT:appearing",
+    "98 SHOT:underline"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "comes in, in its place",
+     "match": "retrodx: the launch animation, the logo Off \\(it comes in, in its place\\)"
+    }
+   ]
+  },
+  {
+   "id": "app-retrodx-launch-setting-off",
+   "rules": [],
+   "expect": "#130: Game start animation Off: no RetroDX animation, straight to the handoff (the list stays as it was).",
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1,
+    "steamgriddb": 1,
+    "steamgriddb_key": "offlinetestkey1",
+    "game_start_animation": "off"
+   },
+   "env": {
+    "RETRODS_RETRODX_LAUNCH": "1"
+   },
+   "script": [
+    "30 A",
+    "+1 -",
+    "40 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "handed over at once",
+     "match": "retrodx: \\(test\\) no launch animation \\(Game start animation is Off\\): handed over at once"
+    },
+    {
+     "type": "no_log",
+     "what": "no animation",
+     "match": "retrodx: the launch animation,"
+    }
+   ],
+   "golden": []
   }
  ]
 }
