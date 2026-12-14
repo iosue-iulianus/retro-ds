@@ -27,16 +27,22 @@ plays Final Fantasy VI for some hours before it ships.
    name. The `-update.apk` is a copy, so its checksum is the same:
 
    ```sh
-   cp retrods-vX.Y.Z-android.apk retrods-vX.Y.Z-android-update.apk
+   cp retrods-vX.Y.Z-android.apk retrods-vX.Y.Z-updater-android-update.apk
    gh release create vX.Y.Z -R iosue-iulianus/retro-ds --title vX.Y.Z \
-     -F release-notes-vX.Y.Z.md retrods-vX.Y.Z-android.apk retrods-vX.Y.Z-android-update.apk
+     -F release-notes-vX.Y.Z.md retrods-vX.Y.Z-android.apk retrods-vX.Y.Z-updater-android-update.apk
    ```
 
    (or `gh release upload vX.Y.Z` with both files, for a release already
    made). Players download the plain APK from the Releases page; the in-app
    updater takes the `-update.apk` (from the version after 1.1.1), so
    GitHub's download counts tell new installs from updates (issue #35).
-   Versions up to 1.1.1 take the plain one. A release without the update
+   Versions up to 1.1.1 take the plain one. The update file is named
+   `-updater-android-update.apk`, not `-android-update.apk`, so GitHub's
+   listing, by name, puts the plain APK first and the update file after it
+   (issue #68: with the shorter name it sorted first and players downloaded
+   it from the page). Check the listing after the release is made. v1.2.0's
+   updater still takes it (it ends in `-android-update.apk`), and 1.1.1's
+   ignores it (no `-android.apk` in the name). A release without the update
    file still updates (the updater falls back to the plain APK), but its
    counts mix again.
 4. **The release notes** are kept outside the repository, one file a
@@ -55,7 +61,7 @@ plays Final Fantasy VI for some hours before it ships.
 
    Download `retrods-vX.Y.Z-android.apk` below and open it on the handheld; it installs over the last version, keeping your saves and settings. New to RetroDS? See the [README](https://github.com/iosue-iulianus/retro-ds#readme).
 
-   `retrods-vX.Y.Z-android-update.apk` is the same file, for the app's own updater.
+   `retrods-vX.Y.Z-updater-android-update.apk` is the same file, for the app's own updater.
 
    ## Checksums
 

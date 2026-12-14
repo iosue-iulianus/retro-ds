@@ -15,7 +15,7 @@ body, assets with name / size / digest / browser_download_url); the asset
 is the zip given (the Linux updater's) or the APK (Android's), served
 from /download/<name>; the other platform's asset is listed too, as a
 small stand-in. --update-asset (with --apk) lists the same APK a second
-time as retrods-vX.Y.Z-android-update.apk, the file the Android updater
+time as retrods-vX.Y.Z-updater-android-update.apk, the file the Android updater
 prefers (issue #35); every request is printed, so the log shows which of
 the two was downloaded. --slow sends it in pieces
 over a few seconds (to see the progress bar), --bad-digest gives a wrong
@@ -44,7 +44,7 @@ zipName = f"retrods-v{args.version}-linux-aarch64.zip"
 apkName = f"retrods-v{args.version}-android.apk"
 name = zipName if args.zip else apkName
 other = apkName if args.zip else zipName
-updateName = f"retrods-v{args.version}-android-update.apk"
+updateName = f"retrods-v{args.version}-updater-android-update.apk"
 served = [name] + ([updateName] if args.update_asset else [])
 digest = "sha256:" + ("0" * 64 if args.bad_digest else hashlib.sha256(data).hexdigest())
 host = f"http://127.0.0.1:{args.port}"
