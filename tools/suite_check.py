@@ -11,7 +11,7 @@ Fails when:
   games    a game in tools/games.py's GAMES has no rules page, a rules page
            in docs/games/ has no game, a game isn't on Help's Supported Games
            list (src/library.c's supportedGames) or that list names one the
-           table hasn't, a game's system isn't one of src/system.c's, a
+           table hasn't (but those another app plays: PLAYED_ELSEWHERE), a game's system isn't one of src/system.c's, a
            game's second screen (src/game_<x>.c) isn't its game's own
   cases    a game has no tests/regress/<tag>.json, a rule of its (not
            retired) is named by no case and isn't on the file's by_hand
@@ -58,6 +58,13 @@ import regress_changed  # noqa: E402
 
 ROOT = games.REPO
 RULE = re.compile(r"^\*\*([A-Z0-9]+-\d+)\.(.*)$", re.M)
+
+
+# Games on Help's Supported Games list that another app plays, not RetroDS:
+# no rules page, cases or soak here (the owner, Dec 14, 2026). Its title, and why.
+PLAYED_ELSEWHERE = {
+    "NFL 2K5 (Beta)": "played in RetroDX, from the Xbox games folder RetroDS hands it (#128)",
+}
 
 
 def read(path):
@@ -175,8 +182,11 @@ def check_games(d, fail, warn):
         if tag not in G:
             fail("games: tools/regress_changed.py's OWN has %r, which isn't a game in tools/games.py's GAMES" % tag)
     # Help's Supported Games list (src/library.c) and the table: each title has
-    # a game whose name's words are all in it, and each game a title
+    # a game whose name's words are all in it, and each game a title; a game
+    # another app plays (PLAYED_ELSEWHERE) has nothing of RetroDS's to test
     for title in d["supported"]:
+        if title in PLAYED_ELSEWHERE:
+            continue
         if not any(words(g["name"]) <= words(title) for g in G.values()):
             fail("games: Help's Supported Games lists %r (src/library.c's supportedGames), which no game in tools/games.py's GAMES is" % title)
     for tag, g in G.items():
@@ -377,6 +387,7 @@ def self_test():
     expect("a rule no case names", lambda d: d["docs"].__setitem__("super-metroid.md", d["docs"]["super-metroid.md"] + "\n**SM-99. A new rule.** x\n"), "SM-99")
     expect("a case naming a rule no page has", lambda d: d["cases"]["sm.json"]["cases"][0].setdefault("rules", []).append("SM-98"), "SM-98")
     expect("a game on Help's list the table hasn't", lambda d: d["supported"].append("Donkey Kong Country 2"), "Donkey Kong Country 2")
+    expect("... one another app plays is let through, any other isn't", lambda d: d["supported"].extend(["NFL 2K5 (Beta)", "Donkey Kong Country 2"]), "Donkey Kong Country 2")
 
     def no_soak(d):
         d["cases"]["yi.json"]["cases"] = [c for c in d["cases"]["yi.json"]["cases"] if "soak" not in c]
