@@ -233,6 +233,12 @@ one answer, `RetrodxBridge.nativeAnswer`.
 - **Opening RetroDX** (Settings > Integrations, RetroDX): `open` starts its
   `...action.SETTINGS` where `resolveActivity` finds it (hakux-ds #88),
   else its launcher intent (its library), with `FLAG_ACTIVITY_NO_ANIMATION`.
+  RetroDX opens its Settings on the other display (hakux-ds #89), where
+  RetroDS's second screen, a Presentation above an app's windows, covered it
+  (device, Dec 14, 2026: Settings resumed and focused on display 2, nothing
+  seen). So RetroDS's second screen is hidden while RetroDX's Settings is
+  open, and shown again when RetroDS has the focus (Back out of it) or gets
+  a key or a touch (`RetroDsActivity.hideSecondForRetrodx`).
 - **The controller style**: the Duo's XBox style shows as its gamepad
   2022:3002 ("Xbox Wireless Controller"); no app may change it (the
   workspace's findings, #128), so the setup shows the owner's banner.

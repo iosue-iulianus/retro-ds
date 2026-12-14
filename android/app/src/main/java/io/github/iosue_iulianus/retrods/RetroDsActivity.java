@@ -85,6 +85,7 @@ public class RetroDsActivity extends SDLActivity {
     }
 
     private boolean onTouch(View v, MotionEvent e) {
+        if (secondForRetrodx && e.getActionMasked() == MotionEvent.ACTION_DOWN) showSecondAfterRetrodx("a touch in RetroDS");
         int kind;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN: kind = 1; break;
@@ -131,6 +132,7 @@ public class RetroDsActivity extends SDLActivity {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (secondForRetrodx && event.getAction() == KeyEvent.ACTION_DOWN) showSecondAfterRetrodx("a key in RetroDS");
         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && backIsItsOwnButton(event.getDeviceId())) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 if (event.getRepeatCount() == 0) SDLActivity.onNativeKeyDown(KeyEvent.KEYCODE_BACK);
@@ -911,6 +913,42 @@ public class RetroDsActivity extends SDLActivity {
      * is there). Dialog.hide() keeps the window, so show() can't fail on a
      * display that's still there. */
     private boolean secondHidden;
+
+    /* RetroDX's own Settings, opened from Settings > Integrations (#128), comes up
+     * on the other display (hakux-ds #89), where RetroDS's second screen (a
+     * Presentation, above an app's windows) covered it: nothing seemed to open
+     * (the owner, Dec 14, 2026). So RetroDS's second screen steps aside while
+     * RetroDX has the focus, and comes back when RetroDS has it again (Back
+     * out of RetroDX's Settings), or with the next key or touch RetroDS gets. */
+    private boolean secondForRetrodx;
+
+    /** RetrodxBridge.open's: RetroDX's Settings is opening, on the other display */
+    void hideSecondForRetrodx() {
+        runOnUiThread(() -> {
+            if (second == null || secondHidden || secondForRetrodx) return;
+            second.hide();
+            secondForRetrodx = true;
+            Log.i(TAG, "second screen hidden (RetroDX's Settings is open on that display)");
+        });
+    }
+
+    private void showSecondAfterRetrodx(String why) {
+        if (!secondForRetrodx) return;
+        secondForRetrodx = false;
+        if (second == null || secondHidden) return; /* (onStart shows it) */
+        try {
+            second.show();
+            Log.i(TAG, "second screen shown again (" + why + ")");
+        } catch (RuntimeException e) {
+            Log.e(TAG, "second screen: " + e);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) showSecondAfterRetrodx("RetroDS has the focus again");
+    }
 
     @Override
     protected void onStart() {
