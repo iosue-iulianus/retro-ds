@@ -92,7 +92,6 @@ static int nGames, capGames;
 static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
 static const SDL_Color C_DIM = { 140, 140, 172, 255 };
 #define C_GOLD ui_accent_color(AC_HI)
-static const SDL_Color C_TAG = { 52, 120, 96, 255 };
 
 static int cmp_games(const void* a, const void* b) {
 	return strcasecmp(((const GameEntry*) a)->name, ((const GameEntry*) b)->name);
@@ -2693,6 +2692,17 @@ static bool on_dock(int scr, int x, int y) {
 	return SDL_PointInRect(&pt, &tb) || SDL_PointInRect(&pt, &vb) || SDL_PointInRect(&pt, &pl) || (sm.w > 0 && SDL_PointInRect(&pt, &sm));
 }
 
+/* "Single screen only" on a game's row or tile (on: the selected one): a
+ * chip in the theme's own grey, darker on the selected key (the owner's
+ * pick of three, Dec 14, 2026, #140: it was a fixed green, its text dark
+ * on it in the light theme) */
+static void draw_tag(int scr, SDL_Rect tg, bool on) {
+	float px = ui_px(scr);
+	SDL_Color f = on ? (SDL_Color) { 0, 0, 0, 80 } : ui_theme_light() ? (SDL_Color) { 226, 226, 233, 255 } : (SDL_Color) { 46, 46, 56, 255 };
+	ui_fill_round(scr, tg, f, px * 2);
+	ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", on ? (SDL_Color) { 255, 255, 255, 255 } : C_TEXT);
+}
+
 static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
@@ -2747,9 +2757,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			if (!games[i].supported) {
 				int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
 				SDL_Rect tg = { right - tagW, t.y + (t.h - px * 11) / 2, tagW, px * 11 };
-				ui_fill_round(scr, tg, C_TAG, px * 2);
-				ui_dark_layer(scr, tg); /* (its text white in both themes: the light one's was dark on the green, #140) */
-				ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", ui_ink_on(C_TAG));
+				draw_tag(scr, tg, on);
 				right -= tagW + px * 4;
 			}
 			char line[300];
@@ -2845,9 +2853,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		if (!games[i].supported) {
 			int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
 			SDL_Rect tg = { t.x + t.w - tagW - px * 3, t.y + px * 3, tagW, px * 11 };
-			ui_fill_round(scr, tg, C_TAG, px * 2);
-			ui_dark_layer(scr, tg); /* (its text white in both themes: the light one's was dark on the green, #140) */
-			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", ui_ink_on(C_TAG));
+			draw_tag(scr, tg, on);
 		}
 	}
 	ui_clip(scr, NULL);

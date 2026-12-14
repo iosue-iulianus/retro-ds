@@ -563,12 +563,13 @@ def covers(a, b):
 
 
 def uncovered(items):
-    """the items no later opaque surface (a panel, key, group or fill) on their screen covers"""
+    """the items no later opaque surface (a panel, key, group or fill) on their screen covers, nor a later
+    dark layer ("d": glass, as the game list's dock over its rows, #140)"""
     out = []
     for i, it in enumerate(items):
         hid = False
         for later in items[i + 1:]:
-            if later["screen"] == it["screen"] and later["kind"] in SURFACES and later["color"][3] >= 200 and \
+            if later["screen"] == it["screen"] and later["kind"] in SURFACES + "d" and later["color"][3] >= 200 and \
                     later["rect"] != it["rect"] and covers(later["rect"], it["rect"]):
                 hid = True
                 break

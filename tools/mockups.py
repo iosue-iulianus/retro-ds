@@ -41,6 +41,8 @@ def main():
     ap.add_argument("--vary", action="append", default=[], metavar="key=a,b,c")
     ap.add_argument("--env", action="append", default=[], metavar="KEY=a,b")
     ap.add_argument("--save")
+    ap.add_argument("--fill-games", type=int, default=0, help="placeholder games in the list (look.run's fill_games)")
+    ap.add_argument("--set", action="append", default=[], metavar="key=value", help="a setting for every option")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(games.REPO), "ui-mockups"))
     ap.add_argument("--cols", type=int)
     ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1), help="options drawn side by side (default: the cores less one)")
@@ -53,11 +55,13 @@ def main():
     os.makedirs(out, exist_ok=True)
 
     def draw(combo):
-        settings = {ax[1]: v for ax, v in zip(axes, combo) if ax[0] == "set"}
+        settings = dict(x.split("=", 1) for x in a.set)
+        settings.update({ax[1]: v for ax, v in zip(axes, combo) if ax[0] == "set"})
         env = {ax[1]: v for ax, v in zip(axes, combo) if ax[0] == "env"}
         label = ", ".join("%s = %s" % (ax[1], v) for ax, v in zip(axes, combo))
         fname = "-".join(v.replace("/", "_") or "none" for v in combo)
-        r = look.run(a.game, a.state, a.script, out=os.path.join(out, ".work-" + fname), settings=settings, save=a.save, env_extra=env)
+        r = look.run(a.game, a.state, a.script, out=os.path.join(out, ".work-" + fname), settings=settings, save=a.save, env_extra=env,
+                     fill_games=a.fill_games)
         if not r["windows"]:
             return label, None, "mockups: no picture for %s (see %s/retrods.log)" % (label, r["out"])
         win = list(r["windows"].values())[-1]
