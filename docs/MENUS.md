@@ -369,6 +369,28 @@ itself: `setup_show=1` opens it with the game list, at `setup_step=N`
 scripted run follow the rule (the cases, a Duo run in its test folder);
 `setup_files_test=1` shows Your files as if access weren't allowed.
 
+## NFL 2K5's start (#128)
+
+A on NFL 2K5 in the list (an Xbox folder's, Beta) runs its start instead
+of a game: RetroDX's launch animation on the top screen (#130), then, the
+first time, a short setup on the list's screen in the setup's look and in
+RetroDX's green (the owner, Dec 14, 2026: green on RetroDS's own screens
+for it; the rest keeps the player's Color), then the handoff (`docs/ANDROID.md`,
+RetroDX). Its pages, only those that apply, each opening on Next with the
+recommended choice made (A takes it), Back at the bottom left:
+
+| Page | When | Rows |
+|---|---|---|
+| **RetroDX (Beta)** / **Update RetroDX (Beta)** | RetroDX isn't installed, or answers as too old | none: Install / Update downloads it from its releases (progress), then Android's installer asks |
+| **Graphics driver** | not set up for this install of RetroDX | Recommended: the device's (the Duo's Turnip Duo v5.1), A driver file (Android's file picker), The system driver |
+| **Resolution** | the same | 1x to 4x, the device's recommended one marked (3x on the Duo and the Thor) |
+| **Controller style** | the Duo not in Xbox style, every start | the owner's banner, verbatim: "RetroDX plays best with Xbox controller style. Switch it in the device's settings. (Double press the Home button)" |
+| **Setting up RetroDX** | after the last page | what RetroDX answered: the folder it can't read yet, a driver it refused; Try again sends the setup again |
+
+The tile and page show its status (Not installed, Needs setting up,
+Ready: what the setup will still ask), "Plays in RetroDX (Beta)" where a
+game's save state would be, and Beta in the row.
+
 ## Haptics
 
 A light tick under the thumb as the selection moves through RetroDS's

@@ -2363,7 +2363,7 @@ msgid "Play"
 msgstr ""
 
 #: src/library.c:3126
-msgid "Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
+msgid "Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
 msgstr ""
 
 #: src/library.c:3132

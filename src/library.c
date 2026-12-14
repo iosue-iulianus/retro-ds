@@ -3123,7 +3123,7 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use.") },
 	{ "Final Fantasy III (VI)", N_("Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen.") },
 	/* (the owner, Dec 14, 2026: through RetroDX, from the Xbox games folder; #128) */
-	{ "NFL 2K5 (Beta)", N_("Played in RetroDX, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap.") },
+	{ "NFL 2K5 (Beta)", N_("Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap.") },
 };
 /* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
  * used) and Supported Games (the games with a second screen, and whether
