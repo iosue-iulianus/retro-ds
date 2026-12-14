@@ -109,7 +109,7 @@ final class RetrodxBridge {
             i.putExtra("driver", "package").setDataAndType(u, "application/zip").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         }
         if (scale >= 1) i.putExtra("render_scale", scale); /* an int: RetroDX refuses a String or a long (HO-10) */
-        if (showFps >= 0) i.putExtra("show_fps", showFps == 1); /* a boolean (HO-12, hakux-ds #96); -1: as it is */
+        if (showFps >= 0) i.putExtra("show_fps", showFps == 1); /* a boolean (hakux-ds #96); -1: as it is */
         try {
             a.startActivityForResult(i, REQUEST_SETUP);
         } catch (ActivityNotFoundException | SecurityException e) {
