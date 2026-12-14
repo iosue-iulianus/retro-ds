@@ -54,6 +54,10 @@ static int fromScr = -1;
 static SDL_Rect fromRect; /* where the list drew the logo (fromScr < 0: not drawn) */
 static bool reportedPaint, reportedEnd;
 static double loadMs; /* (the art's decoding, logged: it's at the press) */
+/* frame times while it plays (the log's "frames:" line, as the band's: device runs) */
+static Uint64 fsLast;
+static int fsN, fsLate, fsTiles;
+static double fsSum, fsWorst;
 
 /* the art, decoded at each start and freed at its end (about 11 MB) */
 static bool loaded;
@@ -391,6 +395,7 @@ static void draw_paint(double t) {
 				}
 				ui_update_texture(tl->tex[v], tileBuf, w * 4);
 				tl->drawnAt = (float) t;
+				++fsTiles;
 			}
 			SDL_Rect d = on_screen((float) (rdxPaint.x + x0), (float) (rdxPaint.y + y0), (float) w, (float) h);
 			ui_image(top, tl->tex, w, h, "stretch", &d);
@@ -430,9 +435,29 @@ static void draw_mist(double t) {
 	}
 }
 
+static void frames_report(void) {
+	if (fsN) {
+		double hz = ui_display_hz(screens[top].view);
+		fprintf(stderr, "frames: retrodx launch, %d drawn for a %.0f Hz display, %.1f ms apart on average, worst %.1f ms, %d late; %d tiles worked out\n",
+		        fsN + 1, hz >= 30 ? hz : 60, fsSum / fsN, fsWorst, fsLate, fsTiles);
+	}
+	fsLast = 0, fsN = fsLate = fsTiles = 0, fsSum = fsWorst = 0;
+}
+
 void rdx_launch_draw(void) {
 	if (!on || snapDue) return;
 	double t = now_s();
+	if (t <= T_END) {
+		Uint64 n = SDL_GetPerformanceCounter();
+		if (fsLast) {
+			double ms = (double) (n - fsLast) * 1000.0 / SDL_GetPerformanceFrequency();
+			double hz = ui_display_hz(screens[top].view);
+			fsSum += ms, ++fsN;
+			if (ms > fsWorst) fsWorst = ms;
+			if (ms > 1500.0 / (hz >= 30 ? hz : 60) && ++fsLate <= 6) fprintf(stderr, "frames: late, %.1f ms, at %.2f s of the launch animation\n", ms, t);
+		}
+		fsLast = n;
+	}
 	if (t >= tPainted && !reportedPaint) reportedPaint = true, fprintf(stderr, "retrodx: the paint is done (%.2f s): the handoff may go\n", t);
 	if (t > T_END) t = T_END; /* (held, or waiting for RetroDX's window: the finished logo) */
 	layout();
@@ -472,7 +497,7 @@ static void unload(void) {
 }
 
 void rdx_launch_stop(void) {
-	if (on) free_textures(), unload();
+	if (on) frames_report(), free_textures(), unload();
 	on = snapDue = held = false;
 	nFleck = 0;
 }
