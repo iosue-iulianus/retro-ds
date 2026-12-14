@@ -270,6 +270,10 @@ SDL_Surface* wipe_bare_logo(bool light) {
 void wipe_brand_at(int screen, SDL_Rect logo) {
 	brandScr = screen, brandRect = logo;
 }
+bool wipe_brand_where(int* screen, SDL_Rect* logo) {
+	*screen = brandScr, *logo = brandRect;
+	return brandScr >= 0;
+}
 bool wipe_brand_bare(void) {
 	if (kind == W_START) return snapDue;
 	return kind == W_CLOSE && animate;

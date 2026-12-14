@@ -36,6 +36,8 @@ What a run does:
 --save FILE    a battery save for the run (pushed into the run's folder)
 --device-save  the owner's own save for the game, copied into the run's folder
 --set k=v      a setting for the run
+--env RETRODS_NAME=value   a variable for the run (a .testrun line), as a
+               case's "env" (RETRODS_RETRODX_LAUNCH=1, #130)
 --timeout S    how long to wait for the script to end (default: from its length)
 --keep         leave RetroDS/test-run on the Duo afterwards (for a look)
 --sgdb-art     the game list with the owner's SteamGridDB art (#98): its
@@ -212,6 +214,7 @@ def main():
     ap.add_argument("script", nargs="?", default="")
     ap.add_argument("--out")
     ap.add_argument("--set", action="append", default=[], metavar="key=value")
+    ap.add_argument("--env", action="append", default=[], metavar="RETRODS_NAME=value")
     ap.add_argument("--save")
     ap.add_argument("--device-save", action="store_true")
     ap.add_argument("--host", action="store_true")
@@ -316,6 +319,10 @@ def main():
             ra["RETRODS_RA_OFFLINE"] = RUN + "/in/ra-set.json"
             ra["RETRODS_RA_BADGES"] = RUN + "/in/badges"
             args += ["%s=%s" % kv for kv in ra.items()]
+        for kv in a.env:
+            if not kv.startswith("RETRODS_") or "=" not in kv or " " in kv:
+                die("--env %s: RETRODS_NAME=value, no spaces" % kv)
+            args.append(kv)
         tr = os.path.join(out, "testrun.txt")
         with open(tr, "w") as f:
             f.write("\n".join(args) + "\n")

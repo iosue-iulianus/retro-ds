@@ -8,6 +8,7 @@
 #include "ui.h"
 #include "logo.h"
 #include "brand.h"
+#include "retrodx_launch.h"
 #include "wipe.h"
 #include "menus.h"
 #include "emu.h"
@@ -767,6 +768,7 @@ static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (id == BRAND_LOGO || id == BRAND_LOGO_LIGHT) {
 		/* (#95: where the underline leaves from and comes back to) */
 		wipe_brand_at(scr, a);
+		if (rdx_launch_brand_hidden()) return w; /* (#130: it glides from here, drawn by the animation) */
 		int l = id == BRAND_LOGO_LIGHT;
 		if (wipe_brand_bare()) {
 			if (!bareTex[l][0] && !bareTex[l][1]) {
@@ -1980,7 +1982,8 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 			SDL_Surface* b = wipe_bare_logo(false);
 			if (b) art_set(&brandShadeBare, b, true);
 		}
-		draw_shaded(scr, wipe_brand_bare() && art_ready(&brandShadeBare) ? &brandShadeBare : &brandShade, at, (int) px, 255);
+		if (!rdx_launch_brand_hidden()) /* (#130: it glides from here, drawn by the animation) */
+			draw_shaded(scr, wipe_brand_bare() && art_ready(&brandShadeBare) ? &brandShadeBare : &brandShade, at, (int) px, 255);
 		brandBottom = y + h;
 	}
 
@@ -6215,6 +6218,24 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		list_accent(retrodx_active() || (sel >= 0 && sel < nGames && retrodx_code(games[sel].code) && !settingsOpen && !supportedOpen &&
 		                                      !setupOpen && !updatesOpen));
 
+		if (rdx_launch_active() && !rdx_launch_snapshot_due()) {
+			/* #130: RetroDX's launch animation in place of the list (nothing
+			 * pressed meanwhile counts). Over, in the test (rdx_launch_test):
+			 * no RetroDX to hand over to, so back to the list, as when RetroDX
+			 * closes; #128 hands over here. */
+			Pointer p;
+			while (ui_next_pointer(&p)) {
+			}
+			if (!rdx_launch_done()) {
+				ui_clear();
+				rdx_launch_draw();
+				list_present();
+				wipe_pace();
+				continue;
+			}
+			fprintf(stderr, "retrodx: (test) handed over, back to the list\n");
+			rdx_launch_stop();
+		}
 		/* The first time games are listed, their logos and map borders are
 		 * pulled out of the ROMs in the background, the ones on screen
 		 * first. A game started before its own are ready waits for them
@@ -6673,6 +6694,13 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			chosen = -1;
 			continue;
 		}
+		if (chosen >= 0 && rdx_launch_test(cfg)) {
+			/* (#130: RetroDX's launch animation for this game, which doesn't
+			 * start: look and the suite reach it without NFL 2K5 in the list) */
+			if (rdx_launch_start(cfg)) fprintf(stderr, "retrodx: (test) the launch animation for %s\n", games[chosen].name);
+			else fprintf(stderr, "retrodx: (test) no launch animation (Game start animation is Off): handed over at once\n");
+			chosen = -1;
+		}
 		if (chosen >= 0) {
 			wipe_start(cfg, games[chosen].path, true); /* (#95: the band, from the logo drawn next) */
 			/* (its own jobs first, and nothing else started meanwhile) */
@@ -6690,8 +6718,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		list_mark(LP_TOP);
 		if (wipe_snapshot_due()) wipe_snapshot(); /* (#95: the list as the band leaves it) */
 		wipe_draw_over_list();                    /* (#95: a game just closed: the band going back) */
+		if (rdx_launch_snapshot_due()) {
+			/* (#130: the list as RetroDX's launch animation starts from it; its first frame in its place) */
+			rdx_launch_snapshot();
+			ui_clear();
+			rdx_launch_draw();
+		}
 		list_present();
-		if (wipe_active()) wipe_pace();
+		if (wipe_active() || rdx_launch_active()) wipe_pace();
 		else list_wait();
 		list_mark(LP_WAIT);
 	}
