@@ -509,7 +509,7 @@ RetrodxStatus retrodx_status(const Config* cfg) {
 	static Uint32 askedAt;
 	static RetrodxStatus last;
 	static bool asked;
-	Uint32 now = SDL_GetTicks();
+	Uint32 now = ui_clock_ms(); /* (the tests' clock: #141) */
 	if (!cfg) return RETRODX_NOT_INSTALLED;
 	if (asked && now - askedAt < 2000 && R.phase == PH_IDLE) return last;
 	long long at = 0;
