@@ -2,6 +2,7 @@
 #include "android.h"
 #include "paths.h"
 #include "profiles.h"
+#include "retrodx.h"
 #include "patch.h"
 #include "i18n.h"
 #include "ui.h"
@@ -269,12 +270,12 @@ static bool dir_seen(const char* d, const struct stat* st) {
 
 /* What the last full scan listed with (anything else: scan again) */
 static bool scanned;
-static char scannedRomDir[sizeof(((Config*) 0)->romDir)], scannedPsxDir[sizeof(((Config*) 0)->psxDir)];
+static char scannedRomDir[sizeof(((Config*) 0)->romDir)], scannedPsxDir[sizeof(((Config*) 0)->psxDir)], scannedXboxDir[sizeof(((Config*) 0)->xboxDir)];
 static bool scannedShowAll, scannedNameTags;
 
 /* Has anything the list was made from changed since the last scan? */
 static bool library_changed(const Config* cfg) {
-	if (!scanned || seenOverflow || strcmp(scannedRomDir, cfg->romDir) || strcmp(scannedPsxDir, cfg->psxDir) || scannedShowAll != cfg->showAll ||
+	if (!scanned || seenOverflow || strcmp(scannedRomDir, cfg->romDir) || strcmp(scannedPsxDir, cfg->psxDir) || strcmp(scannedXboxDir, cfg->xboxDir) || scannedShowAll != cfg->showAll ||
 	    scannedNameTags != cfg->nameTags)
 		return true;
 	for (int i = 0; i < nSeenDirs; ++i) {
@@ -641,6 +642,36 @@ static void scan_siblings(Config* cfg, const char* d) {
 	}
 }
 
+/* NFL 2K5 in the Xbox games folder (#128): its own entry, played in RetroDX */
+static void add_xbox(void* ud, const char* path, const char* name, const char* code) {
+	const Config* cfg = ud;
+	GameEntry g;
+	memset(&g, 0, sizeof(g));
+	snprintf(g.path, sizeof(g.path), "%s", path);
+	snprintf(g.name, sizeof(g.name), "%s", name);
+	if (!cfg->nameTags) strip_tags(g.name);
+	snprintf(g.code, sizeof(g.code), "%s", code);
+	g.supported = true;
+	struct stat st;
+	if (!stat(path, &st)) g.size = (long long) st.st_size, g.mtime = (long long) st.st_mtime;
+	if (nGames == capGames) {
+		capGames = capGames ? capGames * 2 : 64;
+		games = realloc(games, sizeof(*games) * capGames);
+	}
+	games[nGames++] = g;
+}
+
+/* RetroDX's green on RetroDS's own screens for NFL 2K5 (the owner, Dec 14, 2026, #128): its tile
+ * and page while it's chosen on the list, its start and setup; the rest keeps the player's Color */
+static void list_accent(const Config* cfg, bool green) {
+	static char applied[24];
+	const char* want = green ? "green" : cfg->accent;
+	if (strcmp(want, applied) != 0) {
+		ui_accent(want);
+		snprintf(applied, sizeof(applied), "%s", want);
+	}
+}
+
 static void scan(Config* cfg) {
 	free(games);
 	games = NULL;
@@ -661,6 +692,7 @@ static void scan(Config* cfg) {
 		if (!cfg->psxDir[0]) scan_siblings(cfg, d); /* (no PlayStation folder chosen: the one beside) */
 	}
 	if (cfg->psxDir[0]) scan_dir(cfg, cfg->psxDir, 0);
+	retrodx_scan(cfg, add_xbox, cfg); /* (the Xbox games folder: NFL 2K5, played in RetroDX) */
 	code_cache_save(cfg);
 	qsort(games, nGames, sizeof(*games), cmp_games);
 	/* (no region flags yet: SNES game codes are checksums, with no region
@@ -670,6 +702,7 @@ static void scan(Config* cfg) {
 	scanned = true;
 	snprintf(scannedRomDir, sizeof(scannedRomDir), "%s", cfg->romDir);
 	snprintf(scannedPsxDir, sizeof(scannedPsxDir), "%s", cfg->psxDir);
+	snprintf(scannedXboxDir, sizeof(scannedXboxDir), "%s", cfg->xboxDir);
 	scannedShowAll = cfg->showAll;
 	scannedNameTags = cfg->nameTags;
 	fprintf(stderr, "library: %d game(s), %d file(s) in %d folder(s), %llu ms\n", nGames, scanFiles, nSeenDirs,
@@ -1488,6 +1521,11 @@ static void draw_logo_in(int scr, const ArtPic* p, SDL_Rect a, Uint32 now, int d
  * (GEN-8), patched by a patch file beside it or not (GEN-9) */
 static void game_note(GameEntry* g, char* line, size_t size) {
 	line[0] = 0;
+	if (retrodx_code(g->code)) {
+		/* NFL 2K5 (#128): where it plays, and what its one-time setup will still ask */
+		snprintf(line, size, tr("RetroDX: %s"), tr(retrodx_status_text(retrodx_status(crcCfg))));
+		return;
+	}
 	uint32_t crc;
 	int patch = PATCH_NONE;
 	if (!game_crc(g, &crc, &patch)) return;
@@ -1948,7 +1986,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	int th = r.h * 36 / 100, tw = th * SNES_W / SNES_H;
 	char when[120];
 	snprintf(when, sizeof(when), "%s", thumbSurf ? thumbWhen : "");
-	bool save = cfg->sgdbSave;
+	bool save = cfg->sgdbSave && !retrodx_code(g->code); /* (NFL 2K5's states are RetroDX's: #128) */
 	int plateW = tw + pp * 2, plateH = th + pp * 2 + capH + (int) (px * 5);
 	SDL_Rect plate = { r.w - mx / 2 - plateW, stripTop - (int) (px * 4) - plateH, plateW, plateH };
 
@@ -2217,7 +2255,7 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 		if (when[0]) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, dim, 0);
 	} else {
 		a = (SDL_Rect) { a.x, top, a.w, bottom - top }; /* (its words in the middle) */
-		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, "No save state yet", ink);
+		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, retrodx_code(g->code) ? tr("Plays in RetroDX (Beta)") : "No save state yet", ink); /* (#128) */
 	}
 	thumbShownRect = a;
 	snprintf(captionShown, sizeof(captionShown), "%s", when);
@@ -2717,6 +2755,14 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				int fw = brandH[games[i].flag] ? brandW[games[i].flag] * fh / brandH[games[i].flag] : 0;
 				draw_brand(scr, games[i].flag, right - fw, t.y + (t.h - fh) / 2, fh);
 				right -= fw + px * 4;
+			}
+			if (retrodx_code(games[i].code)) {
+				/* NFL 2K5 (#128): Beta, in RetroDX's green */
+				int tagW = ui_label_width(scr, px * 4, "Beta") + px * 6;
+				SDL_Rect tg = { right - tagW, t.y + (t.h - px * 11) / 2, tagW, px * 11 };
+				ui_fill_round(scr, tg, C_TAG, px * 2);
+				ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Beta", C_TEXT);
+				right -= tagW + px * 4;
 			}
 			if (!games[i].supported) {
 				int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
@@ -6134,6 +6180,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	if (setup_due(cfg)) setup_go(cfg, cfg->setupStep); /* (a fresh install's first start, or asked for: #81) */
 	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
 	ui_on_foreground(update_auto_check); /* and when RetroDS comes back to the front (a game sets its own) */
+	ui_on_background(retrodx_left); /* (NFL 2K5 started in RetroDX: its window over RetroDS, #128) */
 #ifdef RETRODS_UPDATES
 	int restartIn = -1; /* frames until the restart into an installed update */
 #endif
@@ -6163,6 +6210,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		ra_idle(); /* sign-in answers (at start-up, or from Settings) */
 		ls = ui_touch_screen();
 		ListGeom g = list_geom(ls);
+		list_accent(cfg, retrodx_active() || (sel >= 0 && sel < nGames && retrodx_code(games[sel].code) && !settingsOpen && !supportedOpen &&
+		                                      !setupOpen && !updatesOpen));
 
 		/* The first time games are listed, their logos and map borders are
 		 * pulled out of the ROMs in the background, the ones on screen
@@ -6195,6 +6244,20 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			for (int s = 0; s < nScreens && waiting >= 0; ++s) draw_wait(s, games[waiting].name);
+			list_present();
+			SDL_Delay(15);
+			continue;
+		}
+
+		if (retrodx_active()) {
+			/* NFL 2K5 starting in RetroDX (#128): the animation on the top screen, the one-time
+			 * setup on the list's, then the handoff */
+			retrodx_frame(cfg);
+			pressed = false;
+			ui_clear();
+			draw_list(cfg, ls, sel, scroll);
+			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			retrodx_draw(cfg);
 			list_present();
 			SDL_Delay(15);
 			continue;
@@ -6600,6 +6663,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			}
 		}
 
+		if (chosen >= 0 && retrodx_code(games[chosen].code)) {
+			/* NFL 2K5: played in RetroDX, not here (#128); the list stays, remembering it */
+			FILE* lf = fopen(lastFile, "w");
+			if (lf) fprintf(lf, "%s\n", games[chosen].path), fclose(lf);
+			retrodx_start(cfg, games[chosen].path, ls);
+			chosen = -1;
+			continue;
+		}
 		if (chosen >= 0) {
 			wipe_start(cfg, games[chosen].path, true); /* (#95: the band, from the logo drawn next) */
 			/* (its own jobs first, and nothing else started meanwhile) */

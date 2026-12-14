@@ -351,9 +351,9 @@ static struct {
 	volatile int percent;
 	char workPath[1400], workErr[300];
 	RetrodxRelease rel;
-	bool accentSet;
-	char accent[24];
 } R;
+
+static char workDir[1100]; /* (state_dir/retrodx: RetroDX's APK downloaded) */
 
 static const char* package(const Config* cfg) {
 	return cfg->retrodxDebugTest ? RDX_PACKAGE ".debug" : RDX_PACKAGE;
@@ -368,7 +368,7 @@ static bool bridge(const char* req, char* out, size_t n) {
 	for (char* c = shown; *c; ++c) {
 		if (*c == '\n') *c = '|';
 	}
-	fprintf(stderr, "retrodx: request %s\n", shown);
+	if (strncmp(req, "info\n", 5) != 0) fprintf(stderr, "retrodx: request %s\n", shown); /* (info: asked as the list draws) */
 #ifdef __ANDROID__
 	return android_retrodx(req, out, n);
 #else
@@ -378,7 +378,7 @@ static bool bridge(const char* req, char* out, size_t n) {
 		const char* e = getenv("RETRODS_TEST_RETRODX");
 		snprintf(out, n, "%s", e ? e : "0 0");
 	} else if (!strncmp(req, "dir", 3)) {
-		snprintf(out, n, "%s", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
+		snprintf(out, n, "%s", workDir); /* (the state folder's retrodx/) */
 	}
 	return true;
 #endif
@@ -393,7 +393,7 @@ static bool bridge_answer(char* out, size_t n) {
 	/* the stand-in RetroDX answers at once: applied, unless the test says otherwise */
 	const char* e = getenv("RETRODS_TEST_RETRODX_SETUP");
 	char a[600];
-	snprintf(a, sizeof(a), "setup|%s", e ? e : "ok|applied||||3|1|/roms/xbox|Turnip Duo v5.1|");
+	snprintf(a, sizeof(a), "setup|%s", e ? e : "ok|applied|||3|1|/roms/xbox|Turnip Duo v5.1|");
 	for (char* c = a; *c; ++c) {
 		if (*c == '|') *c = '\n';
 	}
@@ -445,9 +445,18 @@ static void record_write(const Config* cfg, long long installedAt, const char* d
 }
 
 RetrodxStatus retrodx_status(const Config* cfg) {
+	/* (asked as the list draws: looked at again every two seconds, and after a start) */
+	static Uint32 askedAt;
+	static RetrodxStatus last;
+	static bool asked;
+	Uint32 now = SDL_GetTicks();
+	if (!cfg) return RETRODX_NOT_INSTALLED;
+	if (asked && now - askedAt < 2000 && R.phase == PH_IDLE) return last;
 	long long at = 0;
-	if (retrodx_info(cfg, &at) < 1) return RETRODX_NOT_INSTALLED;
-	return at && record_installed_at(cfg) == at ? RETRODX_READY : RETRODX_NEEDS_SETUP;
+	if (retrodx_info(cfg, &at) < 1) last = RETRODX_NOT_INSTALLED;
+	else last = at && record_installed_at(cfg) == at ? RETRODX_READY : RETRODX_NEEDS_SETUP;
+	asked = true, askedAt = now;
+	return last;
 }
 
 const char* retrodx_status_text(RetrodxStatus st) {
@@ -511,7 +520,6 @@ static bool download_checked(const char* url, const char* path, long size, const
 	return true;
 }
 
-static char workDir[1100];
 
 /* the release list, then RetroDX's APK (PG_INSTALL) */
 static int fetch_thread(void* ud) {
@@ -558,6 +566,13 @@ static int driver_thread(void* ud) {
 	char hex[65];
 	/* (already here and right: kept) */
 	bool have = stat(path, &st) == 0 && st.st_size == d->size && sha256_file_hex(path, hex) && !strcasecmp(hex, d->sha256);
+#ifndef __ANDROID__
+	if (getenv("RETRODS_TEST_RETRODX")) {
+		/* (the tests' stand-in RetroDX: nothing downloaded) */
+		fprintf(stderr, "retrodx: would download %s\n", d->url);
+		have = true;
+	}
+#endif
 	if (!have && !download_checked(d->url, path, d->size, d->sha256)) return 0;
 	SDL_LockMutex(R.lock);
 	snprintf(R.workPath, sizeof(R.workPath), "%s", path);
@@ -580,22 +595,9 @@ static void set_msg(bool bad, const char* text) {
 	R.msgBad = bad;
 }
 
-/* RetroDX's colour on its screens (the owner, Dec 14, 2026: green), the player's back after */
-static void accent_green(Config* cfg, bool on) {
-	if (on && !R.accentSet) {
-		snprintf(R.accent, sizeof(R.accent), "%s", cfg->accent);
-		ui_accent("green");
-		R.accentSet = true;
-	} else if (!on && R.accentSet) {
-		ui_accent(R.accent);
-		R.accentSet = false;
-	}
-}
-
 static void finish(Config* cfg, const char* why) {
 	fprintf(stderr, "retrodx: start over (%s)\n", why);
 	anim_stop();
-	accent_green(cfg, false);
 	R.phase = PH_IDLE;
 }
 
@@ -608,7 +610,7 @@ static void plan_pages(void) {
 	}
 	if (R.needStyle) R.pages[R.nPages++] = PG_STYLE;
 	R.page = 0;
-	R.sel = 0;
+	R.sel = -1; /* (page_sel: the page's default) */
 }
 
 static int page_now(void) {
@@ -648,7 +650,7 @@ static void send_setup(Config* cfg) {
 /* the pages are done: the driver first if it's to be downloaded, then the setup (or straight in) */
 static void pages_done(Config* cfg) {
 	R.page = R.nPages; /* (PG_WORK) */
-	R.sel = 0;
+	R.sel = -1;
 	if (!R.needSetup && !R.needInstall) {
 		launch(cfg);
 		return;
@@ -696,7 +698,7 @@ static void setup_answered(Config* cfg, char* a) {
 		for (int i = 0; i < R.nPages; ++i) {
 			if (R.pages[i] == PG_DRIVER) R.page = i;
 		}
-		R.sel = 0;
+		R.sel = -1;
 		set_msg(true, line);
 		return;
 	}
@@ -716,6 +718,7 @@ static void setup_answered(Config* cfg, char* a) {
 void retrodx_start(Config* cfg, const char* rom, int ls) {
 	if (!R.lock) R.lock = SDL_CreateMutex();
 	snprintf(workDir, sizeof(workDir), "%s/retrodx", cfg->stateDir);
+	mkdirs(workDir);
 	memset(R.pages, 0, sizeof(R.pages));
 	snprintf(R.rom, sizeof(R.rom), "%s", rom);
 	R.ls = ls;
@@ -733,7 +736,6 @@ void retrodx_start(Config* cfg, const char* rom, int ls) {
 	R.scale = R.device && R.device->renderScale ? R.device->renderScale : 1;
 	set_msg(false, NULL);
 	plan_pages();
-	accent_green(cfg, true);
 	fprintf(stderr, "retrodx: NFL 2K5 chosen: %s; RetroDX %s (handoff %d), %s%s%s; device %s\n", rom, package(cfg), v,
 	        R.needInstall ? "to install" : R.needSetup ? "to set up" : "set up", R.needStyle ? ", Xbox style banner" : "",
 	        R.nPages ? "" : ", straight in", R.device ? R.device->name : "not in the table");
@@ -755,7 +757,6 @@ void retrodx_left(void) {
 		fprintf(stderr, "retrodx: RetroDX is in front\n");
 		anim_stop();
 		R.phase = PH_IDLE;
-		if (R.accentSet) ui_accent(R.accent), R.accentSet = false;
 	}
 }
 
@@ -844,6 +845,8 @@ static SDL_Rect row_rect(const Geom* g, int y0, int i) {
 	return (SDL_Rect) { g->panel.x + g->px * 6, y0 + i * (g->px * 18), g->panel.w - g->px * 12, g->px * 16 };
 }
 
+static void default_sel(void);
+
 void retrodx_draw(const Config* cfg) {
 	(void) cfg;
 	if (R.phase == PH_IDLE || R.phase == PH_ANIM || R.phase == PH_LAUNCHED) return;
@@ -851,6 +854,7 @@ void retrodx_draw(const Config* cfg) {
 	Geom g = geom(scr);
 	int px = g.px, pg = page_now();
 	SDL_Rect p = g.panel;
+	default_sel();
 	ui_dim(scr, 150);
 	ui_panel(scr, p, px * 4);
 	const char* title = page_title(pg);
@@ -897,13 +901,21 @@ void retrodx_draw(const Config* cfg) {
 	}
 }
 
+/* the page's default row: the choice made, else Next (or Back where there's no Next) */
+static void default_sel(void) {
+	if (R.sel >= 0) return;
+	const char* labels[4];
+	int chosen, pg = page_now(), n = page_rows(pg, labels, &chosen);
+	R.sel = chosen >= 0 ? chosen : next_label(pg) ? n + 1 : n;
+}
+
 /* ------------------------------------------------------------ the setup's input */
 
 static void go_back(Config* cfg) {
 	if (R.phase == PH_FETCH || R.phase == PH_DRIVER) return; /* (a download runs to its end) */
 	if (R.page == 0 || page_now() == PG_WORK) {
 		if (page_now() == PG_WORK && R.nPages) {
-			R.page = R.nPages - 1, R.sel = 0, R.phase = PH_PAGES;
+			R.page = R.nPages - 1, R.sel = -1, R.phase = PH_PAGES;
 			set_msg(false, NULL);
 			return;
 		}
@@ -911,7 +923,7 @@ static void go_back(Config* cfg) {
 		return;
 	}
 	--R.page;
-	R.sel = 0;
+	R.sel = -1;
 	set_msg(false, NULL);
 }
 
@@ -936,7 +948,7 @@ static void go_next(Config* cfg) {
 	set_msg(false, NULL);
 	if (R.page + 1 < R.nPages) {
 		++R.page;
-		R.sel = 0;
+		R.sel = -1;
 		return;
 	}
 	pages_done(cfg);
@@ -945,6 +957,9 @@ static void go_next(Config* cfg) {
 static void choose_row(Config* cfg, int i) {
 	(void) cfg;
 	int pg = page_now();
+	const char* labels[4];
+	int chosen, n = page_rows(pg, labels, &chosen);
+	R.sel = n + 1; /* (chosen: on to Next) */
 	if (pg == PG_SCALE) R.scale = i + 1;
 	if (pg == PG_DRIVER) {
 		int k = R.device && R.device->driver ? i : i + 1;
@@ -952,12 +967,14 @@ static void choose_row(Config* cfg, int i) {
 		set_msg(false, NULL);
 		if (k == DRV_FILE) {
 			char out[200] = "";
+			R.sel = i; /* (until the file's picked) */
 			if (!bridge("pickdriver", out, sizeof(out)) || out[0]) set_msg(true, tr("Android's file picker couldn't open."));
 		}
 	}
 }
 
 static void input(Config* cfg) {
+	default_sel();
 	int pg = page_now();
 	const char* labels[4];
 	int chosen, n = page_rows(pg, labels, &chosen), last = n + 1; /* (rows, Back, Next) */
@@ -1075,6 +1092,10 @@ void retrodx_frame(Config* cfg) {
 			if (!path[0]) {
 				R.driver = R.device && R.device->driver ? DRV_RECOMMENDED : DRV_SYSTEM;
 				set_msg(false, tr("No driver file chosen."));
+			} else {
+				const char* labels[4];
+				int chosen;
+				R.sel = page_rows(PG_DRIVER, labels, &chosen) + 1; /* (picked: on to Next) */
 			}
 			fprintf(stderr, "retrodx: driver file %s\n", path[0] ? path : "(none)");
 		}
