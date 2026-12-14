@@ -3494,7 +3494,7 @@ static const SDL_Color accBase[AC_COUNT] = {
 static const struct { const char* id; float hue; } accents[ACCENT_COUNT + 1] = {
 	{ "purple", 268 }, { "blue", 215 }, { "teal", 175 }, { "green", 135 }, { "red", 355.5f }, { "orange", 24 }, { "pink", 322 },
 	/* RetroDX's, on RetroDS's screens for NFL 2K5 (#128): not one of the player's Colors (config.c's chAccent) */
-	{ "retrodx", 135 },
+	{ "retrodx", 85 },
 };
 
 static void rgb_to_hsl(SDL_Color c, float* h, float* s, float* l) {
@@ -3563,14 +3563,14 @@ static void accent_build(void) {
 		accentSet[AC_ROW] = (SDL_Color) { 18, 18, 20, 255 };
 		accentSet[AC_BTN] = (SDL_Color) { 36, 36, 40, 240 };
 	}
-	/* RetroDX's green, three ways for the owner to pick from (RETRODS_TEST_GREEN, mockups only, #128):
-	 * a (as now): the player's Green; b: the paint's own green (retrodx_launch_data.c's rdxGreen), deep,
-	 * its lit tones deeper, no pastel, as red's; c: the owner's pick to be close to, #107C10, the same way */
-	const char* gm = getenv("RETRODS_TEST_GREEN");
-	if (!strcmp(accents[accentIdx].id, "retrodx") && gm && (*gm == 'b' || *gm == 'c')) {
-		SDL_Color base = *gm == 'b' ? (SDL_Color) { 94, 146, 20, 255 } : (SDL_Color) { 16, 124, 16, 255 };
+	/* RetroDX's green (the owner's pick, Dec 14, 2026, B of ui-mockups/retrodx-green: "closer to OG and 360"):
+	 * the paint's own green (retrodx_launch_data.c's rdxGreen), deep, its lit tones deeper still, no
+	 * pastel, as red's */
+	if (!strcmp(accents[accentIdx].id, "retrodx")) {
+		SDL_Color base = { 94, 146, 20, 255 };
 		float h, sat, l;
 		rgb_to_hsl(base, &h, &sat, &l);
+		if (themeLight) l -= 0.03f, base = hsl_to_rgb(h, sat, l, 255); /* (white on it 3:1 on the light theme's brighter key) */
 		accentSet[AC_SEL_MID] = accentSet[AC_BTN_SEL] = base;
 		accentSet[AC_SEL_HI] = hsl_to_rgb(h, sat, l + 0.08f, 255);
 		accentSet[AC_SEL_LO] = base;

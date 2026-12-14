@@ -276,7 +276,7 @@ RUNS = [
     {
         # NFL 2K5 in RetroDX (#128): its tile chosen (green, Beta), then its one-time setup's first page with
         # RetroDX not installed (a stand-in disc in the Xbox folder, a stand-in Duo)
-        "name": "retrodx", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}", "library_view": "list"}, "fixed_accent": "green",
+        "name": "retrodx", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}", "library_view": "list"}, "fixed_accent": "retrodx",
         "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "0 0", "RETRODS_TEST_XBOX_STYLE": "0"},
         "pages": [("retrodx-list", "the list with NFL 2K5 chosen: its tile in RetroDX's green, Beta, its page (Plays in RetroDX)"),
                   ("retrodx-install", "NFL 2K5's setup: Install RetroDX (Beta), Install lit")],
@@ -284,7 +284,7 @@ RUNS = [
     },
     {
         # the same with RetroDX installed but not set up: the driver, the resolution, the controller style banner
-        "name": "retrodx-setup", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}", "library_view": "list"}, "fixed_accent": "green",
+        "name": "retrodx-setup", "game": "smw", "state": "list", "settings": {"rom_dir_xbox": "{xbox}", "library_view": "list"}, "fixed_accent": "retrodx",
         "env": {"RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S", "RETRODS_TEST_RETRODX": "1 1000", "RETRODS_TEST_XBOX_STYLE": "0"},
         "pages": [("retrodx-driver", "NFL 2K5's setup: Graphics driver (Turnip recommended, chosen)"),
                   ("retrodx-scale", "NFL 2K5's setup: Resolution (3x recommended and chosen)"),
@@ -732,7 +732,7 @@ STEP, SETTLE = 4, 2
 
 def run_combos(run, want):
     """the combinations a run's pages are checked in: those wanted, or for a run in a fixed
-    colour (fixed_accent: RetroDX's green on NFL 2K5's pages, the owner's, #128) that colour
+    colour (fixed_accent: RetroDX's own green, retrodx, on NFL 2K5's pages, the owner's, #128) that colour
     in each theme wanted; the seven-colours rule then has nothing to compare"""
     fixed = run.get("fixed_accent")
     if not fixed:
@@ -803,12 +803,15 @@ def contact_sheet(page, shots, path):
         return
     th = next(iter(tiles.values())).height
     lab_h = 18
-    sheet = Image.new("RGB", (len(ACCENTS) * (tw + 6) + 6, 2 * (th + lab_h + 6) + 30), (60, 60, 66))
+    # (a run in a fixed colour has its own two: dark then light, one column)
+    order = COMBOS if any(c in COMBOS for c in tiles) else ["%s-%s" % (t, c.split("-", 1)[1]) for t in THEMES for c in tiles if c.startswith("dark-")]
+    cols = len(ACCENTS) if order is COMBOS else 1
+    sheet = Image.new("RGB", (cols * (tw + 6) + 6, 2 * (th + lab_h + 6) + 30), (60, 60, 66))
     d = ImageDraw.Draw(sheet)
     d.text((6, 8), page, fill=(255, 255, 255))
-    for i, combo in enumerate(COMBOS):
+    for i, combo in enumerate(order):
         t = tiles.get(combo)
-        x, y = 6 + (i % len(ACCENTS)) * (tw + 6), 30 + (i // len(ACCENTS)) * (th + lab_h + 6)
+        x, y = 6 + (i % cols) * (tw + 6), 30 + (i // cols) * (th + lab_h + 6)
         if t:
             sheet.paste(t, (x, y))
         d.text((x + 2, y + th + 3), combo, fill=(255, 255, 255))
