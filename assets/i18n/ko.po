@@ -4069,3 +4069,9 @@ msgstr "이 RetroDX는 NFL 2K5에 필요한 것보다 오래되었습니다: Ret
 
 msgid "This RetroDX opens at its library: its settings are behind its gear."
 msgstr "이 RetroDX는 라이브러리로 열립니다: 설정은 톱니바퀴 안에 있습니다."
+
+msgid "RetroDX %s is out. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it. RetroDX keeps its data."
+msgstr "RetroDX %s가 나왔습니다. RetroDS가 GitHub의 RetroDX 릴리스에서 내려받고, Android가 업데이트를 묻습니다. RetroDX의 데이터는 그대로 남습니다."
+
+msgid "Update to %s"
+msgstr "%s(으)로 업데이트"

@@ -72,7 +72,8 @@ final class RetrodxBridge {
         }
     }
 
-    /** "version firstInstallTime" (0 0: not installed; version 0: no handoff, not RetroDX's) */
+    /** "version firstInstallTime versionCode" (0 0 0: not installed; version 0: no handoff, not RetroDX's);
+     *  its version code is 100 + its release number from dev-7 on (hakux-ds #94), 9 before */
     private static String info(Activity a, String pkg, String prefix) {
         PackageManager pm = a.getPackageManager();
         try {
@@ -80,9 +81,10 @@ final class RetrodxBridge {
             Bundle m = ai.metaData;
             int v = m == null ? 0 : m.getInt(prefix + ".HANDOFF_VERSION", 0);
             PackageInfo pi = pm.getPackageInfo(pkg, 0);
-            return v + " " + pi.firstInstallTime;
+            long code = android.os.Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+            return v + " " + pi.firstInstallTime + " " + code;
         } catch (PackageManager.NameNotFoundException e) {
-            return "0 0";
+            return "0 0 0";
         }
     }
 

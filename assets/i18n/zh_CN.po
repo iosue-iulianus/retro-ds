@@ -4069,3 +4069,9 @@ msgstr "此 RetroDX 版本低于 NFL 2K5 所需：选择 RetroDX 进行更新。
 
 msgid "This RetroDX opens at its library: its settings are behind its gear."
 msgstr "此 RetroDX 会打开其游戏库：设置在齿轮图标里。"
+
+msgid "RetroDX %s is out. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it. RetroDX keeps its data."
+msgstr "RetroDX %s 已发布。RetroDS 会从 GitHub 上 RetroDX 的发布页下载，Android 会请你更新。RetroDX 的数据会保留。"
+
+msgid "Update to %s"
+msgstr "更新到 %s"

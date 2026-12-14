@@ -138,6 +138,13 @@ void retrodx_poll(Config* cfg);
 /* what the rows' last action did, once (for the page's note) */
 bool retrodx_row_message(char* out, size_t n, bool* ok);
 
+/* A newer RetroDX, looked for as RetroDS looks for its own (the game list
+ * opening, at most every ten minutes, only with update checks on and RetroDX
+ * installed): offered at NFL 2K5's start (Update, or Not now: that version not
+ * offered there again) and on Integrations' RetroDX row. Its installed
+ * release: its version code less 100 (hakux-ds #94). */
+void retrodx_update_check(const Config* cfg);
+
 /* The test hook: RETRODS_TEST_RETRODX="version installedAt" stands in for
  * RetroDX's package off Android ("0 0": not installed), and
  * RETRODS_TEST_RETRODX_SETUP for its answer to a setup (the fields

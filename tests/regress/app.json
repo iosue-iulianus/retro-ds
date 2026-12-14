@@ -1926,6 +1926,119 @@
     "retrodx: request setup\\|.*\\|\\|\\|4$",
     "retrodx: request launch"
    ]
+  },
+  {
+   "id": "app-retrodx-update-offer",
+   "rules": [],
+   "expect": "#128: RetroDX dev-6 installed (version code 106), not set up yet, dev-7 on the releases list (tests/data/retrodx-releases.json): the check finds it; NFL 2K5's start offers it first (Update RetroDX, Not now on the left); Not now skips dev-7 and goes on to the setup's pages, then the game.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000 106",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "RETRODS_TEST_RETRODX_RELEASES": "tests/data/retrodx-releases.json"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+30 SHOT:offer",
+    "+10 B",
+    "+4 -",
+    "+20 SHOT:next",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+60 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the check",
+     "match": "retrodx: update check: installed dev-6, dev-7"
+    },
+    {
+     "type": "log",
+     "what": "offered",
+     "match": "retrodx: RetroDX dev-7 offered"
+    },
+    {
+     "type": "log",
+     "what": "Not now",
+     "match": "retrodx: dev-7 not now"
+    },
+    {
+     "type": "log",
+     "what": "on to the game",
+     "match": "retrodx: request launch"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup\\|.*\\|\\|\\|",
+    "Downloading"
+   ]
+  },
+  {
+   "id": "app-retrodx-update-none",
+   "rules": [],
+   "expect": "#128: RetroDX dev-7 installed (version code 107), dev-7 the newest release: nothing offered, NFL 2K5 starts straight in.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000 107",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "RETRODS_TEST_RETRODX_RELEASES": "tests/data/retrodx-releases.json"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+60 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the check",
+     "match": "retrodx: update check: installed dev-7, nothing newer"
+    },
+    {
+     "type": "log",
+     "what": "straight in",
+     "match": "retrodx: request launch"
+    }
+   ],
+   "never_log": [
+    "offered"
+   ]
   }
  ]
 }

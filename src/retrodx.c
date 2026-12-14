@@ -339,6 +339,8 @@ static struct {
 	const RetrodxDevice* device;
 	bool needInstall, needSetup, needStyle;
 	bool update;     /* RetroDX there, but older than NFL 2K5 needs */
+	bool offer;      /* RetroDX there and fine, a newer release offered (Not now goes on to the game) */
+	char offerTag[48];
 	int pages[PG_COUNT], nPages, page; /* the pages shown, and which */
 	int sel;         /* the page's row (rows first, then Back, Next) */
 	int driver;      /* DRV_* */
@@ -418,15 +420,30 @@ static bool bridge_answer(char* out, size_t n) {
 #endif
 }
 
+static long long infoCode; /* (RetroDX's version code, as the last info read it) */
+
 /* RetroDX's handoff version (0: not installed, or not RetroDX's) and its install time */
 static int retrodx_info(const Config* cfg, long long* installedAt) {
 	char req[200], out[100] = "";
 	snprintf(req, sizeof(req), "info\n%s\n%s", package(cfg), RDX_PREFIX);
 	int v = 0;
-	long long at = 0;
-	if (bridge(req, out, sizeof(out))) sscanf(out, "%d %lld", &v, &at);
+	long long at = 0, code = 0;
+	if (bridge(req, out, sizeof(out))) sscanf(out, "%d %lld %lld", &v, &at, &code);
 	if (installedAt) *installedAt = at;
+	infoCode = code;
 	return v;
+}
+
+/* The installed RetroDX's release number: its version code less 100 from dev-7 on (hakux-ds #94),
+ * dev-6 or before as 6 (all of them 9) */
+static int installed_release(const Config* cfg) {
+	if (retrodx_info(cfg, NULL) < 1) return 0;
+	return infoCode >= 100 ? (int) (infoCode - 100) : 6;
+}
+
+/* a dev-N tag's N (0: another kind of tag) */
+static int tag_number(const char* tag) {
+	return !strncmp(tag, "dev-", 4) ? atoi(tag + 4) : 0;
 }
 
 /* ------------------------------------------------------------ the record (state_dir/retrodx.cfg) */
@@ -534,14 +551,32 @@ static bool download_checked(const char* url, const char* path, long size, const
 }
 
 
+/* GitHub's list of RetroDX's releases (RETRODS_TEST_RETRODX_RELEASES: a file of it, the tests) */
+static int releases_get(char** body, char* err, size_t errSize) {
+	const char* f = getenv("RETRODS_TEST_RETRODX_RELEASES");
+	if (f) {
+		FILE* fp = fopen(f, "rb");
+		if (!fp) return -1;
+		fseek(fp, 0, SEEK_END);
+		long n = ftell(fp);
+		rewind(fp);
+		*body = calloc(1, (size_t) n + 1);
+		if (*body && fread(*body, 1, (size_t) n, fp) != (size_t) n) n = 0;
+		fclose(fp);
+		return *body && n > 0 ? 200 : -1;
+	}
+	char ua[64];
+	size_t len = 0;
+	snprintf(ua, sizeof(ua), "RetroDS/%s", RETRODS_VERSION);
+	return http_get(RDX_RELEASES_URL, ua, 20, NULL, body, &len, err, errSize, NULL);
+}
+
 /* the release list, then RetroDX's APK (PG_INSTALL) */
 static int fetch_thread(void* ud) {
 	(void) ud;
-	char err[200] = "", ua[64];
-	snprintf(ua, sizeof(ua), "RetroDS/%s", RETRODS_VERSION);
+	char err[200] = "";
 	char* body = NULL;
-	size_t len = 0;
-	int code = http_get(RDX_RELEASES_URL, ua, 20, NULL, &body, &len, err, sizeof(err), NULL);
+	int code = releases_get(&body, err, sizeof(err));
 	RetrodxRelease rel;
 	if (code != 200 || !body) {
 		if (code > 0 && !err[0]) snprintf(err, sizeof(err), "the server answered %d", code);
@@ -567,6 +602,84 @@ static int fetch_thread(void* ud) {
 	R.workState = 1;
 	SDL_UnlockMutex(R.lock);
 	return 0;
+}
+
+/* ---- a newer RetroDX, offered as RetroDS offers its own (the owner, Dec 14, 2026) */
+
+static struct {
+	SDL_mutex* lock;
+	bool busy, found;
+	Uint32 lastAt;     /* (the last check: at most every ten minutes, as RetroDS's own) */
+	bool checked;
+	RetrodxRelease rel; /* the newer release */
+	int installed;     /* the installed release's number */
+} UPD;
+
+static int check_thread(void* ud) {
+	int installed = (int) (intptr_t) ud;
+	char err[200] = "";
+	char* body = NULL;
+	int code = releases_get(&body, err, sizeof(err));
+	RetrodxRelease rel;
+	bool found = code == 200 && body && retrodx_pick_release(body, RDX_MIN_TAG, &rel) && tag_number(rel.tag) > installed;
+	free(body);
+	SDL_LockMutex(UPD.lock);
+	UPD.found = found;
+	if (found) UPD.rel = rel;
+	UPD.installed = installed;
+	UPD.busy = false;
+	SDL_UnlockMutex(UPD.lock);
+	fprintf(stderr, "retrodx: update check: installed dev-%d, %s\n", installed,
+	        code != 200 ? "the releases couldn't be read" : found ? rel.tag : "nothing newer");
+	return 0;
+}
+
+void retrodx_update_check(const Config* cfg) {
+	if (!UPD.lock) UPD.lock = SDL_CreateMutex();
+	/* (as RetroDS's own: only with update checks on; the tests' release list, always) */
+	if (!cfg->updateCheck && !getenv("RETRODS_TEST_RETRODX_RELEASES")) return;
+	Uint32 now = SDL_GetTicks();
+	if (UPD.busy || (UPD.checked && now - UPD.lastAt < 10 * 60 * 1000)) return;
+	int installed = installed_release(cfg);
+	if (!installed) return; /* (nothing to update: RetroDX isn't there; players without Xbox games are never asked) */
+	UPD.busy = true, UPD.checked = true, UPD.lastAt = now;
+	SDL_Thread* t = SDL_CreateThread(check_thread, "retrodx-check", (void*) (intptr_t) installed);
+	if (t) SDL_DetachThread(t);
+	else UPD.busy = false;
+}
+
+/* the newer release's tag, when one was found and RetroDX is still the one it was compared with */
+static bool update_available(const Config* cfg, char* tag, size_t n) {
+	if (!UPD.lock) return false;
+	SDL_LockMutex(UPD.lock);
+	bool f = UPD.found;
+	int was = UPD.installed;
+	if (f && tag) snprintf(tag, n, "%s", UPD.rel.tag);
+	SDL_UnlockMutex(UPD.lock);
+	return f && installed_release(cfg) == was;
+}
+
+/* Not now: this version isn't offered at NFL 2K5's start again (state_dir/retrodx-skip.cfg) */
+static void skip_path(const Config* cfg, char* out, size_t n) {
+	snprintf(out, n, "%s/retrodx-skip.cfg", cfg->stateDir);
+}
+static bool skipped(const Config* cfg, const char* tag) {
+	char p[600], line[64] = "";
+	skip_path(cfg, p, sizeof(p));
+	FILE* f = fopen(p, "r");
+	if (f) {
+		if (!fgets(line, sizeof(line), f)) line[0] = 0;
+		fclose(f);
+	}
+	line[strcspn(line, "\n")] = 0;
+	return line[0] && !strcmp(line, tag);
+}
+static void skip(const Config* cfg, const char* tag) {
+	char p[600];
+	skip_path(cfg, p, sizeof(p));
+	FILE* f = fopen(p, "w");
+	if (f) fprintf(f, "%s\n", tag), fclose(f);
+	fprintf(stderr, "retrodx: %s not now (not offered at NFL 2K5's start again)\n", tag);
 }
 
 /* the device's recommended driver, from its own release page (pinned) */
@@ -637,7 +750,7 @@ static void finish(Config* cfg, const char* why) {
 
 static void plan_pages(void) {
 	R.nPages = 0;
-	bool setup = R.needSetup || R.needInstall;
+	bool setup = R.needSetup || (R.needInstall && !R.offer); /* (an update offered needs no setup again) */
 	if (R.needInstall) R.pages[R.nPages++] = PG_INSTALL;
 	if (setup) {
 		R.pages[R.nPages++] = PG_DRIVER;
@@ -799,6 +912,12 @@ void retrodx_start(Config* cfg, const char* rom, int ls) {
 	R.needInstall = v < 1;
 	R.update = false;
 	R.needSetup = R.needInstall || !at || record_installed_at(cfg) != at;
+	/* a newer RetroDX offered, as RetroDS offers its own (the owner, Dec 14, 2026): Not now skips that one */
+	R.offer = false;
+	if (!R.needInstall && update_available(cfg, R.offerTag, sizeof(R.offerTag)) && !skipped(cfg, R.offerTag) && !cfg->retrodxDebugTest) {
+		R.offer = R.needInstall = R.update = true;
+		fprintf(stderr, "retrodx: RetroDX %s offered\n", R.offerTag);
+	}
 	/* the Duo not in Xbox controller style: the owner's banner (Dec 14, 2026) */
 	R.needStyle = R.device && R.device->xboxStyle && !retrodx_xbox_style();
 	R.driver = R.device && R.device->driver ? DRV_RECOMMENDED : DRV_SYSTEM;
@@ -878,6 +997,11 @@ static const char* page_title(int pg) {
 static const char* page_text(int pg) {
 	switch (pg) {
 	case PG_INSTALL:
+		if (R.offer) {
+			static char t[400];
+			snprintf(t, sizeof(t), tr("RetroDX %s is out. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it. RetroDX keeps its data."), R.offerTag);
+			return t;
+		}
 		return R.update ? tr("NFL 2K5 needs a newer RetroDX. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it.")
 		                : tr("NFL 2K5 plays in RetroDX (Beta), a separate app for Xbox games. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to install it.");
 	case PG_DRIVER:
@@ -985,7 +1109,7 @@ void retrodx_draw(const Config* cfg) {
 	bool busy = R.phase != PH_PAGES;
 	int b = R.sel - n; /* 0 Back, 1 Next */
 	ui_key(scr, g.back, px * 3, b == 0 ? KEY_SEL : KEY_PLAIN);
-	ui_label(scr, g.back.x + g.back.w / 2, g.back.y + g.back.h / 2, px * 5, tr("Back"), C_TEXT);
+	ui_label(scr, g.back.x + g.back.w / 2, g.back.y + g.back.h / 2, px * 5, R.offer && pg == PG_INSTALL && R.phase == PH_PAGES ? tr("Not now") : tr("Back"), C_TEXT);
 	const char* nl = next_label(pg);
 	if (nl && !busy) {
 		ui_key(scr, g.next, px * 3, b == 1 ? KEY_SEL : KEY_LIT);
@@ -1006,6 +1130,15 @@ static void default_sel(void) {
 
 static void go_back(Config* cfg) {
 	if (R.phase == PH_FETCH || R.phase == PH_DRIVER) return; /* (a download runs to its end) */
+	if (R.offer && page_now() == PG_INSTALL) {
+		/* Not now: that version not offered again, and on to the game (or the pages still to come) */
+		skip(cfg, R.offerTag);
+		R.offer = R.needInstall = R.update = false;
+		plan_pages();
+		set_msg(false, NULL);
+		if (!R.nPages) pages_done(cfg);
+		return;
+	}
 	if (R.page == 0 || page_now() == PG_WORK) {
 		if (page_now() == PG_WORK && R.nPages) {
 			R.page = R.nPages - 1, R.sel = -1, R.phase = PH_PAGES;
@@ -1155,8 +1288,18 @@ void retrodx_frame(Config* cfg) {
 #endif
 		if (st == 2 && R.fromSettings) {
 			fprintf(stderr, "retrodx: RetroDX installed (Integrations)\n");
+			if (UPD.lock) SDL_LockMutex(UPD.lock), UPD.found = false, SDL_UnlockMutex(UPD.lock);
 			settings_done(true, R.update ? tr("RetroDX is updated.") : tr("RetroDX is installed. NFL 2K5's one-time setup runs at its first start."));
 			R.update = false;
+		} else if (st == 2 && R.offer) {
+			/* updated: on to the game (or the pages still to come), its setup as it was */
+			fprintf(stderr, "retrodx: RetroDX updated to %s\n", R.offerTag);
+			R.offer = R.needInstall = R.update = false;
+			if (UPD.lock) SDL_LockMutex(UPD.lock), UPD.found = false, SDL_UnlockMutex(UPD.lock);
+			plan_pages();
+			R.phase = PH_PAGES;
+			set_msg(false, tr("RetroDX is updated."));
+			if (!R.nPages) pages_done(cfg);
 		} else if (st == 2) {
 			/* installed: on to the driver */
 			fprintf(stderr, "retrodx: RetroDX installed\n");
@@ -1282,6 +1425,11 @@ const char* retrodx_row_value(const Config* cfg, const char* id) {
 			else snprintf(buf, sizeof(buf), "%s", tr("Installing"));
 			return buf;
 		}
+		char tag[48];
+		if (retrodx_status(cfg) != RETRODX_NOT_INSTALLED && update_available(cfg, tag, sizeof(tag))) {
+			snprintf(buf, sizeof(buf), tr("Update to %s"), tag);
+			return buf;
+		}
 		return tr(retrodx_status_text(retrodx_status(cfg)));
 	}
 	char drv[160];
@@ -1326,17 +1474,19 @@ void retrodx_row_use(Config* cfg, const char* id, int dir) {
 	if (!strcmp(id, "@rdx_app")) {
 		if (dir < 0 || (R.fromSettings && R.phase != PH_IDLE)) return;
 		long long at = 0;
-		if (retrodx_info(cfg, &at) >= 1) {
+		char tag[48];
+		bool upd = retrodx_info(cfg, &at) >= 1 && update_available(cfg, tag, sizeof(tag)) && !cfg->retrodxDebugTest;
+		if (retrodx_info(cfg, &at) >= 1 && !upd) {
 			snprintf(req, sizeof(req), "open\n%s\n%s\napp", package(cfg), RDX_PREFIX);
 			if (!bridge(req, out, sizeof(out)) || out[0]) set_msg(true, tr("RetroDX didn't open.")), R.rowMsgNew = true;
 			return;
 		}
 		if (cfg->retrodxDebugTest) return; /* (never over the owner's RetroDX) */
 		R.fromSettings = true;
-		R.update = false;
+		R.update = upd;
 		R.device = retrodx_this_device();
 		mkdirs(workDir);
-		set_msg(false, tr("Downloading RetroDX..."));
+		set_msg(false, upd ? tr("Downloading RetroDX's update...") : tr("Downloading RetroDX..."));
 		R.phase = PH_FETCH;
 		work_start(fetch_thread, NULL, "retrodx-fetch");
 		return;

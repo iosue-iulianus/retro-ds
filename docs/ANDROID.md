@@ -216,6 +216,15 @@ one answer, `RetrodxBridge.nativeAnswer`.
   updater's APK is (`installApkFor`), answered through the same
   `installStatus`. dev-5 and dev-6 share a version code (9), so a RetroDX
   too old shows only in its answer.
+- **A newer RetroDX** (the owner, Dec 14, 2026: as RetroDS offers its own):
+  looked for when the game list opens, at most every ten minutes, only
+  with update checks on and RetroDX installed; its release is its version
+  code less 100 (`info`'s third field; hakux-ds #94: every release before
+  dev-7 is 9, taken as dev-6). Offered at NFL 2K5's start (Update RetroDX,
+  Not now: that version not offered there again, `states/retrodx-skip.cfg`)
+  and on Integrations' row (Update to dev-N). The tests read
+  `RETRODS_TEST_RETRODX_RELEASES` (`tests/data/retrodx-releases.json`)
+  instead of GitHub.
 - **The driver**: the device table (`DEVICES`, the same entries and
   detection as RetroDX's `RecommendedSettings.kt`) pins the Duo's Turnip
   Duo v5.1 by URL, size and SHA-256, downloaded from its own release page.

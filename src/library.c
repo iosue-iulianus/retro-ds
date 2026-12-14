@@ -1532,7 +1532,8 @@ static void game_note(GameEntry* g, char* line, size_t size) {
 	line[0] = 0;
 	if (retrodx_code(g->code)) {
 		/* NFL 2K5 (#128): where it plays, and what its one-time setup will still ask */
-		snprintf(line, size, tr("RetroDX: %s"), tr(retrodx_status_text(retrodx_status(crcCfg))));
+		/* (its status, or the newer RetroDX offered: as Integrations' row says it) */
+		snprintf(line, size, tr("RetroDX: %s"), crcCfg ? retrodx_row_value(crcCfg, "@rdx_app") : "");
 		return;
 	}
 	uint32_t crc;
@@ -6203,6 +6204,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
 	ui_on_foreground(update_auto_check); /* and when RetroDS comes back to the front (a game sets its own) */
 	ui_on_background(retrodx_left); /* (NFL 2K5 started in RetroDX: its window over RetroDS, #128) */
+	retrodx_update_check(cfg); /* (a newer RetroDX, for players who have it: #128) */
 #ifdef RETRODS_UPDATES
 	int restartIn = -1; /* frames until the restart into an installed update */
 #endif
@@ -6236,7 +6238,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		{
 			char m[400];
 			bool ok;
-			if (retrodx_row_message(m, sizeof(m), &ok)) snprintf(integMsg, sizeof(integMsg), "%s", m), integOk = ok;
+			if (retrodx_row_message(m, sizeof(m), &ok)) snprintf(integMsg, sizeof(integMsg), "%.290s", m), integOk = ok;
 		}
 		list_accent(retrodx_active() || (sel >= 0 && sel < nGames && retrodx_code(games[sel].code) && !settingsOpen && !supportedOpen &&
 		                                      !setupOpen && !updatesOpen) ||
