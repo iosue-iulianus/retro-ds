@@ -161,7 +161,10 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   The list runs under the dock, which floats over the games in its glass
   with no band of its own (Dec 14, 2026, #140: with more games the band
   read as a black bar); the last row scrolls above it and the selected
-  game is kept above it. Panels are solid. In-game messages are plain centred text with a fade,
+  game is kept above it. The "Single screen only" tag follows the theme:
+  a chip in its own grey, darker on the selected game (Dec 14, 2026, #140,
+  the owner's pick of three mockups; it was a fixed green). Panels are
+  solid. In-game messages are plain centred text with a fade,
   not pills.
 - **The pause menu's Game page in two layouts** (Dec 7, 2026): the owner
   couldn't choose between the mockups, so both are a setting (Compact,
