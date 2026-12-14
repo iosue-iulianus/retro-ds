@@ -91,7 +91,8 @@ void ff6_battle(Emu* e, Ff6Battle* b) {
 static const WriteRange ff6Writes[] = {
 	{ 0x7E890F, 4, "the command lists' cursors (FF6-3)" },
 	{ 0x7E8913, 0x58, "the battle lists' cursors: Magic, Lore, Rage, Dance, Magitek, Item, Throw, Tools (FF6-3)" },
-	{ 0x7E7B7D, 2, "the target cursor: the party, the monsters (FF6-3)" },
+	{ 0x7E7B7D, 3, "the target cursor: the party, the monsters, on all of a side (FF6-3; FF6-2, the D-pad on the target page)" },
+	{ 0x7E7ACE, 2, "the target cursor's group and its place in it (FF6-2: the D-pad on the target page)" },
 };
 
 const WriteRange* ff6_write_ranges(int* n) {
@@ -148,6 +149,115 @@ int ff6_target_writes(const Ff6Battle* b, int want, Write* out) {
 	out[0] = (Write) { 0x7E7B7D, (uint8_t) (party ? bit : 0) };
 	out[1] = (Write) { 0x7E7B7E, (uint8_t) (party ? 0 : bit) };
 	return 2;
+}
+
+/* ---- FF6-2: the D-pad on the target page (see ff6.h). The page's
+ * layout, as ff6_battle_draw lays it: the enemies two across (the i-th at
+ * column i % 2, row i / 2), the party's row under them, a button a slot,
+ * 8 tiles wide; the two slots on the left lie under the left column, the
+ * two on the right under the right. */
+
+static bool target_ok(const Ff6BattleView* v, int t) {
+	if (t < 0 || t > 9) return false;
+	if (t < 4) return v->f[t].here && (v->menu.validParty >> t & 1);
+	return v->menu.validMons >> (t - 4) & 1;
+}
+
+/* the lowest enemy of a column the game could take; -1 none */
+static int column_foot(const Ff6BattleView* v, int col) {
+	for (int i = v->nEnemies - 1; i >= 0; --i) {
+		if (i % 2 == col && target_ok(v, 4 + v->enemy[i])) return 4 + v->enemy[i];
+	}
+	return -1;
+}
+
+int ff6_target_step(const Ff6BattleView* v, int from, uint32_t dir) {
+	bool oneSide = v->menu.targetFlags & T_ONE_SIDE;
+	if (from < 0 || from > 9) return -1;
+	if (from < 4) {
+		/* the party's row: along it, a slot that can't be taken stepped over */
+		if (dir == K_LEFT || dir == K_RIGHT) {
+			for (int s = from + (dir == K_LEFT ? -1 : 1); s >= 0 && s < 4; s += dir == K_LEFT ? -1 : 1) {
+				if (target_ok(v, s)) return s;
+			}
+			return -1;
+		}
+		/* Up: the lowest enemy above (the other column's when this one has none) */
+		if (dir != K_UP || oneSide) return -1;
+		int col = from < 2 ? 0 : 1, t = column_foot(v, col);
+		return t >= 0 ? t : column_foot(v, 1 - col);
+	}
+	int at = -1;
+	for (int i = 0; i < v->nEnemies; ++i) {
+		if (v->enemy[i] == from - 4) at = i;
+	}
+	if (at < 0) return -1;
+	if (dir == K_LEFT || dir == K_RIGHT) {
+		int to = dir == K_LEFT ? at - 1 : at + 1;
+		if (to / 2 != at / 2 || to < 0 || to >= v->nEnemies || !target_ok(v, 4 + v->enemy[to])) return -1;
+		return 4 + v->enemy[to];
+	}
+	for (int to = at + (dir == K_UP ? -2 : 2); to >= 0 && to < v->nEnemies; to += dir == K_UP ? -2 : 2) {
+		if (target_ok(v, 4 + v->enemy[to])) return 4 + v->enemy[to];
+	}
+	if (dir != K_DOWN || oneSide) return -1;
+	/* Down past the last enemy of a column: the party's button nearest
+	 * under it (the buttons' middles, in tiles: a column's 10 and 30, a
+	 * slot's 4 + 8 s) */
+	int best = -1, bestD = 1 << 30, cx = 10 + 20 * (at % 2);
+	for (int s = 0; s < 4; ++s) {
+		int d = abs(4 + 8 * s - cx);
+		if (target_ok(v, s) && d < bestD) best = s, bestD = d;
+	}
+	return best;
+}
+
+/* the game's target groups ($7ACE: 0 and 2 monsters, 1 and 3 characters;
+ * two of each only in a pincer or a side attack): each a list of up to six
+ * numbers at $7A86 + 6 g (FF: none) and a mask of who is in it at $7B79 +
+ * g; $7ACF the cursor's place in its group's list */
+int ff6_target_place(Emu* e, const Ff6Battle* b, int want, Write* out) {
+	if (!b->open || b->menu != FF6_MENU_TARGET || want < 0 || want > 9) return -1;
+	bool party = want < 4;
+	int num = party ? want : want - 4;
+	if (!((party ? b->validParty : b->validMons) >> num & 1)) return -1;
+	for (int g = party ? 1 : 0; g < 4; g += 2) {
+		if (!(emu_read8(e, 0x7E7B79 + (uint32_t) g) >> num & 1)) continue;
+		for (int i = 0; i < (party ? 4 : 6); ++i) {
+			if (emu_read8(e, 0x7E7A86 + (uint32_t) (6 * g + i)) != num) continue;
+			out[0] = (Write) { 0x7E7ACE, (uint8_t) g };
+			out[1] = (Write) { 0x7E7ACF, (uint8_t) i };
+			out[2] = (Write) { 0x7E7B7D, (uint8_t) (party ? 1 << num : 0) };
+			out[3] = (Write) { 0x7E7B7E, (uint8_t) (party ? 0 : 1 << num) };
+			out[4] = (Write) { 0x7E7B7F, 0 };
+			return 5;
+		}
+	}
+	return -1;
+}
+
+int ff6_target_at(Emu* e, const Ff6BattleView* v) {
+	const Ff6Battle* b = &v->menu;
+	int g = emu_read8(e, 0x7E7ACE) & 3, i = emu_read8(e, 0x7E7ACF);
+	int num = i < 6 ? emu_read8(e, 0x7E7A86 + (uint32_t) (6 * g + i)) : 0xFF, at = -1;
+	/* (where the game's own moves start from: its group and place, if its
+	 * hand is there; else the one target its hand is on) */
+	if ((g & 1) && num < 4 && (b->partyTarget >> num & 1)) at = num;
+	else if (!(g & 1) && num < 6 && (b->monTarget >> num & 1)) at = 4 + num;
+	else {
+		int n = 0;
+		for (int t = 0; t < 10; ++t) {
+			if ((t < 4 ? b->partyTarget >> t : b->monTarget >> (t - 4)) & 1) at = t, ++n;
+		}
+		if (n != 1) return -1;
+	}
+	/* (a button of the page: a character on a line of the party's window,
+	 * an enemy with a button) */
+	if (at < 4) return v->f[at].here ? at : -1;
+	for (int k = 0; k < v->nEnemies; ++k) {
+		if (v->enemy[k] == at - 4) return at;
+	}
+	return -1;
 }
 
 /* the lists (cursor.asm's states): their cursor bytes (+ slot; scroll 0:
@@ -417,6 +527,38 @@ bool ff6_ending(Emu* e, const Ff6Rom* rom) {
 	return *at(rom, pc) == 0xBA;
 }
 
+/* FF6-1: the game's start-up script (measured from power-on in the harness,
+ * Dec 14, 2026; the same bytes in 1.0 and Rev 1): the field's event script
+ * starts at CA/0003, a call to CA/5E33, whose first command is $A9 (the
+ * title: the cutscene program, the field's direct page saved at $1200
+ * meanwhile, so its event pointer reads at $12E5); then a new game's party
+ * is made, the narration is called from CA/5E8E (the return address CA/5E92
+ * on the event stack, $0594 + 9, while it runs: the stack pointer $E8 past
+ * 9), and $AA at CA/5E92 is the march. With a save the script jumps back
+ * to its load screen at CA/5E23 instead, below this range. */
+#define EV_START 0xCA0003
+#define EV_TITLE 0xCA5E33
+#define EV_MARCH 0xCA5E92
+
+bool ff6_dark(Emu* e, const Ff6Rom* rom) {
+	if (!rom || *at(rom, EV_TITLE) != 0xA9 || *at(rom, EV_MARCH) != 0xAA) return false;
+	/* power-on: no program has put its interrupt handler in yet */
+	if (emu_read8(e, 0x7E1500) != 0x5C) return true;
+	uint32_t nmi = emu_read24(e, 0x7E1501);
+	if (nmi == 0x7E7233) {
+		/* the cutscene program: the title; the march before its first state */
+		uint32_t pc = emu_read24(e, 0x7E12E5);
+		if (pc == EV_TITLE) return true;
+		return pc == EV_MARCH && emu_read8(e, 0x7E0019) == 0;
+	}
+	if (nmi != 0xC00182) return false;
+	/* the field: the script not started yet (its first frames), at its
+	 * call, between the title and the march, or in the narration */
+	uint32_t pc = emu_read24(e, 0x7E00E5);
+	if (pc == 0 || pc == EV_START || (pc >= EV_TITLE && pc <= EV_MARCH)) return true;
+	return emu_read8(e, 0x7E00E8) > 9 && emu_read24(e, 0x7E0594 + 9) == EV_MARCH;
+}
+
 bool ff6_walk_tick(Ff6Walk* w, Emu* e, Ff6Part part) {
 	if (part != FF6_FIELD && part != FF6_WORLD) {
 		/* (a battle, the menu: neither a scene nor control; the title and
@@ -458,6 +600,19 @@ bool ff6_march(Emu* e) {
 		if (emu_read16(e, 0x7E4080 + 4 * i) != 0 || emu_read16(e, 0x7E4082 + 4 * i) != want) return false;
 	}
 	return true;
+}
+
+int ff6_march_rise(const Ff6MarchView* v) {
+	if (v->n <= FF6_MARCH_LAG || v->read[FF6_MARCH_LAG].state != 1) return 255;
+	/* (the ground's palettes, colours 16 to 63: from black to a brightest of
+	 * 21 over about ninety frames, measured; the credits' and the snow's
+	 * are at full from the start) */
+	int most = 0;
+	for (int i = 16; i < 64; ++i) {
+		uint16_t c = v->shown.pal[i];
+		for (int k = 0; k < 3; ++k, c >>= 5) most = (c & 31) > most ? (c & 31) : most;
+	}
+	return most >= 21 ? 255 : most * 255 / 21;
 }
 
 /* (the PPU's own: a 13-bit signed register; the difference of two, clipped) */
@@ -2090,7 +2245,68 @@ bool ff6_play_hold(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int fram
 	return p->listTop != top;
 }
 
+/* ---- FF6-2: the D-pad on the target page follows the page. The game takes
+ * a direction on its target select only when it is the one direction down
+ * (its buttons as its menu takes them, $04: a first press, then its own
+ * repeat while held): with two down it plays its cursor sound and moves
+ * nothing, as on a Super Nintendo. So while the page is the pad's, the
+ * player's direction goes to the game as two (a diagonal, the same two
+ * for as long as a direction is held, so the game never sees one arrive
+ * alone), and each time the game counts a press RetroDS puts its target
+ * cursor where the page's layout says (ff6_target_step, ff6_target_place):
+ * the game's sound and its repeat, the page's order. */
+#define K_DIRS (K_UP | K_DOWN | K_LEFT | K_RIGHT)
+
+/* the page is the pad's now: the target page on show, the game choosing a
+ * target the player can move, its cursor on a target with a button */
+static bool target_pad_on(const Ff6Play* p, Emu* e) {
+	const Ff6Battle* b = &p->view.menu;
+	if (p->padOff || !p->valid || !ff6_play_drawn(p) || ff6_battle_page(&p->drawn) != FF6_PAGE_TARGET) return false;
+	if (!b->open || b->closing || b->menu != FF6_MENU_TARGET) return false;
+	if (!(b->targetFlags & T_MANUAL) || (b->targetFlags & (T_ROULETTE | T_AUTO))) return false;
+	return ff6_target_at(e, &p->view) >= 0;
+}
+
+/* before a frame: the game counted a press of the two directions passed in
+ * the frame before (it acts on it in the frame to come: the sound) */
+static void target_pad_move(Ff6Play* p, Emu* e) {
+	uint32_t m = p->padMask;
+	int joy = (m & K_UP ? 8 : 0) | (m & K_DOWN ? 4 : 0) | (m & K_LEFT ? 2 : 0) | (m & K_RIGHT ? 1 : 0);
+	if (!joy || (emu_read8(e, 0x7E0005) & 0x0F) != joy || !target_pad_on(p, e)) return;
+	int from = ff6_target_at(e, &p->view), want = ff6_target_step(&p->view, from, p->padDir);
+	Write w[5];
+	int n = want < 0 ? -1 : ff6_target_place(e, &p->view.menu, want, w), nOk;
+	if (n <= 0) return;
+	const WriteRange* ok = ff6_write_ranges(&nOk);
+	char label[96];
+	snprintf(label, sizeof label, "(frame %lu) the D-pad on the target page: %s, target %d to %d", (unsigned long) e->frames,
+	         p->padDir == K_UP ? "Up" : p->padDir == K_DOWN ? "Down" : p->padDir == K_LEFT ? "Left" : "Right", from, want);
+	if (emu_apply(e, label, w, n, ok, nOk) != n) ++p->refused;
+	else ++p->padMoves;
+}
+
+static uint32_t play_keys(Ff6Play* p, Emu* e, uint32_t keys);
+
 uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys) {
+	if (p->padDir) target_pad_move(p, e);
+	p->padDir = 0;
+	uint32_t mask = p->padMask;
+	p->padMask = 0;
+	keys = play_keys(p, e, keys);
+	uint32_t dirs = keys & K_DIRS;
+	if (dirs && !ff6_play_busy(p) && target_pad_on(p, e)) {
+		/* (the two passed: the same as last frame's while a direction stays
+		 * down; else two the game didn't have down, so both are new to it) */
+		if (!mask || p->padSent != mask) mask = (p->padSent & K_UP ? K_DOWN : K_UP) | (p->padSent & K_LEFT ? K_RIGHT : K_LEFT);
+		if (dirs == K_UP || dirs == K_DOWN || dirs == K_LEFT || dirs == K_RIGHT) p->padDir = dirs;
+		p->padMask = mask;
+		keys = (keys & ~(uint32_t) K_DIRS) | mask;
+	}
+	p->padSent = keys & K_DIRS;
+	return keys;
+}
+
+static uint32_t play_keys(Ff6Play* p, Emu* e, uint32_t keys) {
 	const Ff6Battle* bat = &p->view.menu;
 	if (p->keyFrames > 0) {
 		/* a tap's A for the game's wait (the player's own buttons wait meanwhile) */
@@ -2161,6 +2377,51 @@ uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys) {
 	uint32_t k = s->hold | (p->stepFrame < 3 ? s->keys : 0);
 	if (++p->stepFrame >= 12) p->stepFrame = 0, p->stepWaited = 0, ++p->stepAt;
 	return k;
+}
+
+/* ---- FF6-6: a tap outside battle (see ff6.h) */
+
+void ff6_out_reset(Ff6Out* o) {
+	memset(o, 0, sizeof(*o));
+}
+
+bool ff6_out_busy(const Ff6Out* o) {
+	return o->keyFrames > 0 || o->keyWait > 0;
+}
+
+bool ff6_dialogue_waits(Emu* e, Ff6Part part) {
+	if (part != FF6_FIELD) return false;
+	/* the field's dialogue (text.asm): text up ($0568), a page of it shown
+	 * and a button waited for ($D3: 2 till A is let go, then 1 till it's
+	 * pressed), and no choice in the window ($056F: how many it offers) */
+	int d3 = emu_read8(e, 0x7E00D3);
+	return emu_read8(e, 0x7E0568) != 0 && (d3 == 1 || d3 == 2) && emu_read8(e, 0x7E056F) < 2;
+}
+
+bool ff6_out_tap(Ff6Out* o, Emu* e, Ff6Part part) {
+	if (ff6_out_busy(o) || !ff6_dialogue_waits(e, part)) return false;
+	/* the tap is A, wherever it is (once the game asks for it: straight
+	 * after a page it first waits for A to be let go) */
+	if (emu_read8(e, 0x7E00D3) == 1) o->keyFrames = FF6_KEY_FRAMES;
+	else o->keyWait = 30;
+	++o->taken;
+	fprintf(stderr, "ff6: the dialogue waits for a button: A\n");
+	return true;
+}
+
+uint32_t ff6_out_keys(Ff6Out* o, Emu* e, Ff6Part part, uint32_t keys) {
+	if (o->keyFrames > 0) {
+		/* a tap's A for the dialogue (the player's own buttons wait meanwhile) */
+		--o->keyFrames;
+		return o->keyFrames >= FF6_KEY_FRAMES - 3 ? K_A : 0;
+	}
+	if (o->keyWait > 0) {
+		if (!ff6_dialogue_waits(e, part)) o->keyWait = 0;
+		else if (emu_read8(e, 0x7E00D3) == 1) o->keyWait = 0, o->keyFrames = FF6_KEY_FRAMES - 1;
+		else --o->keyWait;
+		return o->keyFrames > 0 ? K_A : keys;
+	}
+	return keys;
 }
 
 /* ---- the page as text */

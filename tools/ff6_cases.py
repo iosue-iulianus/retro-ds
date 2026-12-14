@@ -445,6 +445,15 @@ CASES = [
          expect=[r"peek 7E64D6: 00 01 02 FF", r"ff6 text: as the game's own windows", r'ff6 fighter: 0 "TERRA"', r'ff6 fighter: 2 "EDGAR"'],
          never=[r'ff6 fighter: 3 '],
          note="Vargas, once hurt, sends one of the party flying. The game's own list then has three names; so have RetroDS's list on the game screen and its pages."),
+    dict(name="pad-targets", about="the D-pad on the target page follows the page: three in the party, a cure (FF6-2, issue #76)",
+         save=["party=terra,locke,edgar", "config=window,wait,gauge"], turn=0,
+         steps=["ff6 touch command 2", "ff6 trace 30", "ff6 touch row 0", "ff6 trace 40", "ff6 page", "ff6 cursor"] +
+               [x for k in ("RIGHT", "RIGHT", "RIGHT", "LEFT", "DOWN", "UP", "DOWN") for x in ("tap " + k, "wait 12", "ff6 cursor")] + ["tap A", "wait 40", "ff6 action"],
+         expect=[r"ff6 page: target", r'ff6 button: party 2 "EDGAR"',
+                 r'(?s)ff6 cursor: target 0 "TERRA".*?target 1 "LOCKE".*?target 2 "EDGAR".*?target 2 "EDGAR".*?target 1 "LOCKE".*?target 1 "LOCKE".*?target [4-9] "\w+" at \d+,64.*?target 1 "LOCKE"',
+                 r"ff6 action: slot \w\w command 02 attack 2D targets 02 00"],
+         never=[r'ff6 button: party 3 ', r"ff6 cursor: target -1"],
+         note="Terra's turn, three in the party. Magic, Cure: the hand is on TERRA in the row at the bottom. The D-pad's Right goes to LOCKE, then EDGAR, and stops there; Left comes back; Down does nothing; Up goes to the enemy above, Down back to the row. A cures whoever the hand is on."),
     # FF6-2's cover: the party's list on the game screen only while the game's picture shows there what RetroDS shows itself
     dict(name="cover-turn", about="the cover through ordinary turns (Fight on an enemy; an item on a character): never off",
          state="case-commands-window", save=[], turn=0,

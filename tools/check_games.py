@@ -122,7 +122,17 @@ Final Fantasy VI (FF3 USA 1.0):
              was pressed on the page as drawn (the game's cursor drives it):
              the command column and Row / Def. (Window set), the Short set's
              cross, each list (Magic and its esper, Item, Lore, Rage, Dance,
-             Magitek, Throw, Tools) scrolling a line at a time
+             Magitek, Throw, Tools) scrolling a line at a time; and the
+             target page, where the pad follows the page's own layout (the
+             party's row, the enemies' two columns, across between them) in
+             normal, back, pincer and side battles, held, with All, and the
+             game's own order when the page isn't on show
+  ff6dialogue FF6-6: a tap moves the field's dialogue on while its window
+             waits for a button (straight after a page too), not at a
+             choice (the Opera), walking or on the world map
+  ff6title   FF6-1: from power-on the second screen black through the
+             splash, the title, New Game's narration and the cliff, the
+             logo from the march on; with a save, black till the load screen
   ff6states  the page against the game's menu frame by frame, through ten
              flows (lists scrolling, an item used through to the next turn,
              Cure and Back, the esper's window, Row and Def., the weapons
@@ -1239,6 +1249,66 @@ def ff6_pad(rom, data, out):
                 bad.append("%s moved %+d,%+d (menu %s > %s)" % (key, dx, dy, a[1], b[1]))
         report("ff6pad", not bad, "%s: %d presses%s" % (title, len(presses), "; " + "; ".join(bad) if bad else " as shown"))
     report("ff6pad", not taps and len(hands) > 0, "a tap where the hand is hits the game's cursor's button, %d pages%s" % (len(hands), "; " + "; ".join(taps) if taps else ""))
+    ff6_pad_targets(rom, data, out)
+
+
+# FF6-2: the D-pad on the target page follows the page (#76). Each case: a
+# staged battle's state, the taps that open the target page, then presses,
+# each with what the hand must do on the page as drawn: "move" (to a button
+# that way), "stay", or "any" (where the battle type decides the start).
+# Whenever the hand moves it must be the way pressed; it is always on one
+# button, with the game's own group and place for it.
+FF6_PAD_FIGHT = ["LEFT any", "DOWN move", "LEFT move", "LEFT stay", "DOWN stay", "RIGHT move", "RIGHT move", "RIGHT move", "RIGHT stay", "UP move", "RIGHT stay",
+                 "UP stay", "LEFT move", "LEFT stay", "RIGHT move", "DOWN move", "UP move"]
+FF6_PAD_TARGETS = [
+    ("Fight, a normal battle: two enemies, four in the party", "case-commands-window", ["ff6 touch command 0", "wait 30"], FF6_PAD_FIGHT),
+    ("Fight, a back attack", "case-back-attack", ["ff6 touch command 0", "wait 30"], FF6_PAD_FIGHT),
+    ("Fight, a pincer", "case-pincer", ["ff6 touch command 0", "wait 30"], FF6_PAD_FIGHT),
+    ("Fight, a side attack (the party on two sides)", "case-side-attack", ["ff6 touch command 0", "wait 30"], FF6_PAD_FIGHT),
+    ("Cure: along the party's row, up to the enemies and back", "case-commands-window", ["ff6 touch command 2", "wait 30", "ff6 touch row 0", "wait 40"],
+     ["LEFT stay", "RIGHT move", "RIGHT move", "RIGHT move", "RIGHT stay", "DOWN stay", "UP move", "DOWN move", "LEFT move", "LEFT move", "UP move"]),
+]
+
+
+def ff6_pad_targets(rom, data, out):
+    cur = r'ff6 cursor: target (-?\d+) "([^"]*)" at (-?\d+),(-?\d+) \| group (\d) place (\d+) hands (\w\w) (\w\w) all (\w\w) \| menu (\w\w) \| moves (\d+)'
+    for k, (title, state, opens, presses) in enumerate(FF6_PAD_TARGETS):
+        lines = [ff6_state(data, state), "wait 5"] + opens + ["ff6 cursor"]
+        for pr in presses:
+            lines += ["tap " + pr.split()[0], "wait 12", "ff6 cursor"]
+        got = re.findall(cur, harness(rom, out, lines, "ff6pad-target-%d" % k))
+        bad = []
+        if len(got) != len(presses) + 1:
+            bad.append("%d looks of %d" % (len(got), len(presses) + 1))
+        for j, pr in enumerate(presses[:max(0, len(got) - 1)]):
+            key, want = pr.split()
+            a, b = got[j], got[j + 1]
+            dx, dy = int(b[2]) - int(a[2]), int(b[3]) - int(a[3])
+            moved = (dx, dy) != (0, 0)
+            way = {"UP": dy < 0, "DOWN": dy > 0, "LEFT": dx < 0 and dy == 0, "RIGHT": dx > 0 and dy == 0}[key]
+            # (one hand, on a button, the menu still choosing a target)
+            one = bin(int(b[6], 16)).count("1") + bin(int(b[7], 16)).count("1") == 1 and b[0] != "-1" and b[8] == "00" and b[9] == "38"
+            if (want == "move" and not moved) or (want == "stay" and moved) or (moved and not way) or not one:
+                bad.append("%s %d: %s > %s (%+d,%+d)%s" % (key, j + 1, a[1] or a[0], b[1] or b[0], dx, dy, "" if one else ", not one hand on a button"))
+        report("ff6pad", not bad, "the target page, %s: %d presses%s" % (title, len(presses), "; " + "; ".join(bad) if bad else " as the buttons lie"))
+    # held: the game's own repeat, to the row's end; All (the game's L), then a direction: one target again;
+    # two directions together: the game's sound and no move; a chosen target is the one the hand was on
+    cure = [ff6_state(data, "case-commands-window"), "wait 5", "ff6 touch command 2", "wait 30", "ff6 touch row 0", "wait 40", "ff6 cursor"]
+    text = harness(rom, out, cure + ["hold RIGHT 40", "wait 12", "ff6 cursor", "tap L", "wait 12", "ff6 cursor", "tap LEFT", "wait 12", "ff6 cursor",
+                                     "hold UP+LEFT 14", "wait 12", "ff6 cursor", "tap A", "wait 40", "ff6 action"], "ff6pad-target-held")
+    got = re.findall(cur, text)
+    act = re.search(r"ff6 action: slot (\w\w) command (\w\w) attack (\w\w) targets (\w\w) (\w\w)", text)
+    ok = len(got) == 5 and got[0][0] == "0" and got[1][0] == "3" and got[2][6] == "0F" and got[2][8] == "01" and got[3][0] == "2" and got[3][8] == "00" and got[4][0] == "2"
+    ok = ok and act is not None and act.groups()[1:] == ("02", "2D", "04", "00")
+    report("ff6pad", ok, "the target page, Cure: Right held runs to the row's end (%s), All covers the party (%s, flag %s), Left then picks one (%s), two directions together move nothing (%s), A chooses it (%s)" % (
+        got[1][1] if len(got) > 1 else "?", got[2][6] if len(got) > 2 else "?", got[2][8] if len(got) > 2 else "?", got[3][1] if len(got) > 3 else "?",
+        got[4][1] if len(got) > 4 else "?", "command %s attack %s on %s %s" % act.groups()[1:] if act else "no action"))
+    # the page not on show (one screen): the game's own order (Down: the next slot), nothing written
+    text = harness(rom, out, cure[:1] + ["wait 5", "ff6 padoff 1"] + cure[2:] + ["tap DOWN", "wait 12", "ff6 cursor", "tap RIGHT", "wait 12", "ff6 cursor"], "ff6pad-target-off")
+    got = re.findall(cur, text)
+    ok = len(got) == 3 and [g[0] for g in got] == ["0", "1", "1"] and got[2][10] == "0" and "the D-pad on the target page" not in text
+    report("ff6pad", ok, "the target page not on show: the pad is the game's own (Down: %s; Right: %s; %s moves made by RetroDS)" % (
+        got[1][1] if len(got) > 1 else "?", got[2][1] if len(got) > 2 else "?", got[2][10] if len(got) > 2 else "?"))
 
 
 # FF6-2: the page against the game's menu, frame by frame. The game's battle
@@ -1501,6 +1571,80 @@ def ff6_fresh(rom, data, out):
 
 
 FF6_TOWER = "harness-finalf3-slot3-kefkas-tower"
+
+
+FF6_WALK = "harness-ff3-3-slot3-all-characters"   # walking, four in the party
+
+
+def ff6_dialogue(rom, data, out):
+    """FF6-6: a tap moves the field's dialogue on, and only that (issue #78)"""
+    sec = r"ff6 second: [^;]*; dialogue (waits for a button|not waiting) \(text (\w\w), keypress (\w\w), choices (\d+)\)"
+    took = r"ff6 out: (the dialogue's A, taken|nothing)"
+    # the opening's talk on the cliff, a page waiting: a tap is A; straight after the next page is up (the game still waits for A to be let go) too
+    lines = [ff6_state(data, "reach-dialogue-wait"), "wait 30", "ff6 where", "peek 7E00C9 3", "ff6 out", "wait 4", "ff6 where", "until 7E00D3:02 max=600", "peek 7E00C9 3", "ff6 out",
+             "wait 4", "ff6 where", "until 7E00D3:01 max=600", "ff6 where", "tap B", "wait 20", "ff6 where"]
+    text = harness(rom, out, lines, "ff6dialogue")
+    got, outs = re.findall(sec, text), re.findall(took, text)
+    ptr = re.findall(r"peek 7E00C9: (\w\w \w\w \w\w)", text)
+    ok = len(got) == 5 and got[0][0] == "waits for a button" and got[1][2] == "00" and got[2][2] == "00" and got[3][0] == "waits for a button" and got[4][0] == "waits for a button"
+    ok = ok and outs == ["the dialogue's A, taken"] * 2 and len(ptr) == 2 and ptr[0] != ptr[1] and not re.search(r"^write ", text, re.M)
+    report("ff6dialogue", ok, "the cliff's talk: a page waiting (keypress %s), a tap and the words go on (%s); a tap as the next page comes up is taken when the game asks (%s); B moves nothing; nothing written: %s" % (
+        got[0][2] if got else "?", got[1][2] if len(got) > 1 else "?", got[2][2] if len(got) > 2 else "?", " / ".join(outs)))
+    # a choice in the window (the Opera's lines): a tap does nothing, the pad still chooses; walking and the world map: nothing
+    lines = [ff6_state(data, "reach-opera-prompt"), "wait 100", "ff6 where", "ff6 out", "wait 20", "ff6 where", "peek 7E056E 1", "tap DOWN", "wait 10", "peek 7E056E 1", "ff6 out",
+             ff6_state(data, FF6_WALK), "wait 30", "ff6 where", "ff6 out", ff6_state(data, "harness-finalf3-slot2-world-map"), "wait 30", "ff6 where", "ff6 out"]
+    text = harness(rom, out, lines, "ff6dialogue-not")
+    got, outs = re.findall(sec, text), re.findall(took, text)
+    sel = re.findall(r"peek 7E056E: (\w\w)", text)
+    ok = len(got) == 4 and got[0] == got[1] and got[0][0] == "not waiting" and got[0][3] == "2" and sel == ["00", "01"] and outs == ["nothing"] * 4
+    report("ff6dialogue", ok, "the Opera's choice (%s choices): a tap does nothing, the pad's Down moves the pointer (%s); walking and the world map: nothing (%s)" % (
+        got[0][3] if got else "?", " > ".join(sel), " ".join(outs)))
+
+
+def ff6_title(rom, data, out):
+    """FF6-1: the logo held back till the game's own title has shown it
+    (issue #77): from power-on, what the second screen is at every look"""
+    sec = r"ff6 where: part ([\w ]+?), event (\w+),.*\nff6 second: (black|as usual)"
+    # power-on, the splash and the title; A: New Game (no save), the narration and the cliff till the march; the march and after
+    lines = ["ff6 where"]
+    for _ in range(26):
+        lines += ["wait 30", "ff6 where"]
+    lines += ["tap A", "ff6 where"]
+    for _ in range(280):
+        lines += ["hold UP 28", "tap A", "ff6 where"]
+    # (a folder of its own, emptied: a save the core left there from a run before would bring the load screen)
+    fresh = os.path.join(out, "power-on")
+    shutil.rmtree(fresh, ignore_errors=True)
+    text = harness(rom, fresh, lines, "ff6title")
+    got = re.findall(sec, text)
+    title = got[:27]
+    # (the logo comes in the march itself, the cutscene program again: at its first state, a look or two into it)
+    lit = [i for i, g in enumerate(got) if g[2] == "as usual"]
+    first = lit[0] if lit else len(got)
+    before, after = got[27:first], got[first:]
+    bad = [g for g in title + before if g[2] != "black"]
+    light = [g for g in after if g[2] != "as usual"]
+    ok = len(title) == 27 and len(before) > 100 and lit and got[first][0] == "other" and len(after) > 20 and not bad and not light and any(g[0] == "battle" for g in after)
+    report("ff6title", bool(ok), "from power-on: black in %d of %d looks through the splash and the title, in %d of %d through New Game's narration and the cliff; the logo first in look %d, in the march (the program: %s), then in %d of %d (through the walk to the first battle)%s" % (
+        len([g for g in title if g[2] == "black"]), len(title), len([g for g in before if g[2] == "black"]), len(before), first, got[first][0] if lit else "never",
+        len([g for g in after if g[2] == "as usual"]), len(after), "; not black at %s %s" % bad[0][:2] if bad else ""))
+    # the march's own start: black till its first state, the logo with it
+    text = harness(rom, out, [ff6_state(data, "reach-before-march"), "wait 100", "ff6 where", "wait 150", "ff6 where", "wait 300", "ff6 where"], "ff6title-march")
+    got = re.findall(sec, text)
+    ok = [(g[0], g[2]) for g in got] == [("field", "black"), ("other", "as usual"), ("other", "as usual")]
+    report("ff6title", ok, "a moment before the march: %s; in it: %s" % (got[0][2] if got else "?", ", ".join(g[2] for g in got[1:])))
+    # with a save: black through the title, the game's load screen (the second screen's, FF6-4), then the party screen's turn
+    save = os.path.join(data, "final-fantasy-vi", "zophar-ff3-3", "Ff3.srm")
+    kept = os.path.join(out, "with-save")
+    shutil.rmtree(kept, ignore_errors=True)
+    lines = ["wait 400", "ff6 where", "wait 400", "ff6 where", "tap A", "ff6 until menu", "wait 60", "ff6 where", "wait 30", "tap A", "wait 90", "tap A", "ff6 until walk", "wait 120", "ff6 where"]
+    got = re.findall(sec, harness(rom, kept, lines, "ff6title-save", env={"RETRODS_SAVE": save}))
+    ok = [(g[0], g[2]) for g in got] == [("other", "black"), ("other", "black"), ("menu", "as usual"), ("field", "as usual")]
+    report("ff6title", ok, "with a save: %s" % ", ".join("%s %s" % (g[0], g[2]) for g in got))
+    # with control (a save loaded), in a battle, in the menu: as usual
+    lines = [ff6_state(data, FF6_WALK), "wait 20", "ff6 where", "tap X", "wait 100", "ff6 where", ff6_state(data, FF6_SABIN), "wait 5", "ff6 where"]
+    got = re.findall(sec, harness(rom, out, lines, "ff6title-later"))
+    report("ff6title", [g[2] for g in got] == ["as usual"] * 3, "walking, in the menu and in a battle: %s" % ", ".join("%s %s" % (g[0], g[2]) for g in got))
 
 
 def ff6_scenes(rom, data, out):
@@ -1919,6 +2063,7 @@ CHECKS = {
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
     "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
+    "ff6dialogue": ("ff6", ff6_dialogue), "ff6title": ("ff6", ff6_title),
     "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6vehicles": ("ff6", ff6_vehicles), "ff6countdown": ("ff6", ff6_countdown), "ff6march": ("ff6", ff6_march), "ff6final": ("ff6", ff6_final),
 }
 

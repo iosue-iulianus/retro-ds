@@ -3123,9 +3123,10 @@ void draw_logo_at(int s, int dy) {
  * where that is black): a texture's colour set for one draw doesn't reach
  * a drawing that is recorded and played back later, as on Android, where
  * the logo came out at full white. Only a logo that goes on the canvas at
- * the game's pixels (the game's own, from its title): no other is drawn. */
-void draw_logo_over(int s) {
-	if (!(logoCanvasTex[0] || logoCanvasTex[1]) || logoSub != 1) return;
+ * the game's pixels (the game's own, from its title): no other is drawn.
+ * alpha: 255 as it is; less while it comes up (FF6-1: with the march). */
+void draw_logo_over(int s, Uint8 alpha) {
+	if (!(logoCanvasTex[0] || logoCanvasTex[1]) || logoSub != 1 || !alpha) return;
 	if (!logoOverTex[0] && !logoOverTex[1]) {
 		bool pixelArt = false;
 		int sub = 1;
@@ -3156,7 +3157,10 @@ void draw_logo_over(int s) {
 		SDL_FreeSurface(lg);
 	}
 	if (!logoOverTex[0] && !logoOverTex[1]) return;
-	ui_image_part(s, logoOverTex, (SDL_Rect) { 0, 0, SNES_W, SNES_H }, ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale));
+	SDL_Rect to = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
+	/* (coming up: the alpha goes with the drawing itself, ui_image_alpha) */
+	if (alpha < 255) ui_image_alpha(s, logoOverTex, SNES_W, SNES_H, "stretch", &to, alpha);
+	else ui_image_part(s, logoOverTex, (SDL_Rect) { 0, 0, SNES_W, SNES_H }, to);
 }
 
 void draw_logo_in(int s, SDL_Rect area) {
