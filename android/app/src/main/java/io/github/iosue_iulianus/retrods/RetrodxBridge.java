@@ -156,7 +156,8 @@ final class RetrodxBridge {
         if (i == null) return "RetroDX isn't installed";
         i.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         try {
-            a.startActivity(i, ActivityOptions.makeCustomAnimation(a, 0, 0).toBundle());
+            /* (on the main display, over RetroDS, as the game: RetroDX opens Settings there when asked so, hakux-ds #97) */
+            a.startActivity(i, ActivityOptions.makeCustomAnimation(a, 0, 0).setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle());
         } catch (ActivityNotFoundException | SecurityException e) {
             Log.e(TAG, "retrodx: open: " + e);
             return String.valueOf(e.getMessage());
