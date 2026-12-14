@@ -162,8 +162,6 @@ final class RetrodxBridge {
             return String.valueOf(e.getMessage());
         }
         Log.i(TAG, "retrodx: opened " + pkg + (atApp ? " (its library)" : " (its settings)"));
-        /* (its Settings comes up on the other display, under RetroDS's second screen: that steps aside) */
-        if (!atApp && a instanceof RetroDsActivity) ((RetroDsActivity) a).hideSecondForRetrodx();
         return settings && atApp ? "app" : "";
     }
 
