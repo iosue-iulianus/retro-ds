@@ -168,7 +168,7 @@ def parse_script(text, tag, out):
 
 def run(game, state="fresh", script="", out=None, settings=None, save=None, scale=0.5, screen="both", raw=False,
         every_frame=False, paced=False, timeout=600, keep_work=False, env_extra=None, app=None, logos=None, home=None,
-        extra_roms=None):
+        extra_roms=None, fill_games=0):
     """Runs the app; returns {"shots": {name: png}, "sheets": {name: png},
     "windows": {name: PIL window picture}, "log": text, "secs": s, "work": dir, "code": exit status}."""
     tag = games.tag_of(game)
@@ -218,6 +218,12 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         for n in xs:
             if not os.path.lexists(os.path.join(romdir, n)):
                 os.symlink(os.path.join(os.path.dirname(x), n), os.path.join(romdir, n))
+    # (fill_games: that many placeholder games too, small files no game
+    # knows, "Test game 01"...: a list long enough to run under the
+    # dock, #140. Listed with show_all=1, as "Single screen only")
+    for i in range(fill_games):
+        with open(os.path.join(romdir, "Test game %02d.sfc" % (i + 1)), "wb") as f:
+            f.write(b"RetroDS test game %02d\n" % (i + 1) * 64)
     rom = os.path.join(romdir, os.path.basename(rom))
     if save:
         src = save if os.path.exists(save) else os.path.join(games.game_data(tag), save)

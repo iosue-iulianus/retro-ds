@@ -278,7 +278,11 @@ picture is judged against before it's approved). Then one of three kinds:
 - **app** (the default): `state` (a name in the game's test data; left out:
   a fresh boot), `save`, `settings` (as `retrods.cfg`'s), `script`. With
   `"state": "list"`, `"more_games": true` puts the other games' ROMs, where
-  found, in the game list too (#109: a list long enough to jump down). Every
+  found, in the game list too (#109: a list long enough to jump down);
+  `"fill_games": N` adds N placeholder games ("Test game 01"..., small
+  files no game knows: listed with `show_all=1`), a list longer than the
+  screen (#140: the dock over the games). A picture of the list logs where
+  the selected game and the last row are against the dock (`list: ...`). Every
   `SHOT` is compared with its golden, exactly (`golden`: only those names;
   `golden_tol`, `golden_frac`, `golden_mask` to allow for something). Its
   `checks`: `log` / `no_log` (a regular expression over the app's log:

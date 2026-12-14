@@ -615,6 +615,110 @@
    ]
   },
   {
+   "id": "app-list-under-dock",
+   "rules": [],
+   "expect": "#140: a game list of 17 (Super Mario World and 16 placeholder games, tagged Single screen only) runs the whole bottom screen, under the dock: the round theme and list / grid buttons and the SELECT Help / START Settings pill float over the games in their glass, no black band. The grid and the names at the top: rows under the dock, the first selected above it. Down nine times: the tenth selected, kept above the dock. Down held to the end: the last game selected and the last row above the dock, the list scrolled as far as it goes. The grid at the end the same.",
+   "state": "list",
+   "fill_games": 16,
+   "settings": {
+    "show_all": "1"
+   },
+   "script": [
+    "60 SHOT:grid-top",
+    "+4 X",
+    "+4 -",
+    "+10 SHOT:names-top",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+10 SHOT:names-mid",
+    "+4 DOWN",
+    "+200 -",
+    "+10 SHOT:names-end",
+    "+4 X",
+    "+4 -",
+    "+10 SHOT:grid-end"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the top: rows under the dock, the first selected above it, in the grid and in the names",
+     "match": "^list: grid, game 1 of 17 selected \\(y \\d+ to \\d+, above the dock\\), the last row's end \\d+ \\(under the dock\\)(.*\\n)*^list: names, game 1 of 17 selected \\(y \\d+ to \\d+, above the dock\\), the last row's end \\d+ \\(under the dock\\)"
+    },
+    {
+     "type": "log",
+     "what": "Down nine times: the tenth kept above the dock",
+     "match": "^list: names, game 10 of 17 selected \\(y \\d+ to \\d+, above the dock\\)"
+    },
+    {
+     "type": "log",
+     "what": "the end: the last game and the last row above the dock, scrolled all the way, in the names and the grid",
+     "match": "^list: names, game 17 of 17 selected \\(y \\d+ to \\d+, above the dock\\), the last row's end \\d+ \\(above the dock\\), .*scrolled (\\d+) of \\1\\n(.*\\n)*^list: grid, game 17 of 17 selected \\(y \\d+ to \\d+, above the dock\\), the last row's end \\d+ \\(above the dock\\), .*scrolled (\\d+) of \\3$"
+    }
+   ]
+  },
+  {
+   "id": "app-list-dock-taps",
+   "rules": [],
+   "expect": "#140: the game list of 17 as names, rows under the dock. A tap on the pill's edge (not Help or Settings, a row under it) is the dock's: no game chosen. A tap on the theme button turns the light theme on (the dock over the rows in it), a second back. A drag started on the pill scrolls the list; one beside the dock scrolls it back. A tap beside the dock, between the list / grid button and the pill, on the row showing there, chooses that game (the band starts it).",
+   "state": "list",
+   "fill_games": 16,
+   "settings": {
+    "show_all": "1"
+   },
+   "golden": [
+    "top",
+    "theme"
+   ],
+   "script": [
+    "+60 X",
+    "+4 -",
+    "+10 SHOT:top",
+    "+4 TAP:bottom:0.75,0.905",
+    "+10 TAP:bottom:0.05,0.94",
+    "+10 SHOT:theme",
+    "+4 TAP:bottom:0.05,0.94",
+    "+10 SWIPE:bottom:0.75,0.905,0.75,0.5",
+    "+20 SHOT:swiped-from-dock",
+    "+4 SWIPE:bottom:0.35,0.3,0.35,0.94",
+    "+20 SHOT:swiped-back",
+    "+4 TAP:bottom:0.35,0.94",
+    "+40 SHOT:chosen"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the pill's edge: no game, then the theme button's tap",
+     "match": "^library: a tap on the dock, between its buttons: no game\\n(?:(?!.*chosen).*\\n)*library: the dock's theme button \\(a tap\\)"
+    },
+    {
+     "type": "log",
+     "what": "a drag from the pill scrolls the list, one beside the dock back",
+     "match": "^list: names, .* scrolled [1-9]\\d* of \\d+\\n(.*\\n)*^list: names, .* scrolled 0 of \\d+"
+    },
+    {
+     "type": "log",
+     "what": "a tap beside the dock chooses the game under it",
+     "match": "^library: Test game \\d\\d chosen \\(a tap, beside the dock\\)"
+    }
+   ]
+  },
+  {
    "id": "app-haptics-settings",
    "rules": [],
    "expect": "#109: Settings ticks once for each move: START (its first page), Right (Look and Feel's tile), A (the page), Down (Menus), A (its rows), Down four times to Haptics, the last of Menus' rows, On (row: its note 'A light tick as you move through the menus.'). Left switches it Off: no tick for that, nor for Up and Down after it. A switches it On again: a tick. Then one each for B to the groups, B to the first page and B to the game list.",

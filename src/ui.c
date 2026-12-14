@@ -218,6 +218,10 @@ const char* ui_script_ra_note(void) {
 	return scriptRaNote;
 }
 
+bool ui_script_shot_pending(void) {
+	return pendingShotPng[0] || pendingShot[0];
+}
+
 const char* ui_script_shot_png(void) {
 	static char path[160];
 	if (!pendingShotPng[0]) return NULL;
