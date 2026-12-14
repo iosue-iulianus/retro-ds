@@ -663,12 +663,16 @@ static void add_xbox(void* ud, const char* path, const char* name, const char* c
 
 /* RetroDX's green on RetroDS's own screens for NFL 2K5 (the owner, Dec 14, 2026, #128): its tile
  * and page while it's chosen on the list, its start and setup; the rest keeps the player's Color */
-static void list_accent(const Config* cfg, bool green) {
-	static char applied[24];
-	const char* want = green ? "green" : cfg->accent;
-	if (strcmp(want, applied) != 0) {
-		ui_accent(want);
-		snprintf(applied, sizeof(applied), "%s", want);
+static void list_accent(bool green) {
+	static char players[24]; /* (the Color in use before the green: given back after) */
+	static bool ours;
+	if (green && strcmp(ui_accent_id(), "green") != 0) {
+		snprintf(players, sizeof(players), "%s", ui_accent_id());
+		ui_accent("green");
+		ours = true;
+	} else if (!green && ours) {
+		ui_accent(players);
+		ours = false;
 	}
 }
 
@@ -2757,12 +2761,10 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 				right -= fw + px * 4;
 			}
 			if (retrodx_code(games[i].code)) {
-				/* NFL 2K5 (#128): Beta, in RetroDX's green */
-				int tagW = ui_label_width(scr, px * 4, "Beta") + px * 6;
-				SDL_Rect tg = { right - tagW, t.y + (t.h - px * 11) / 2, tagW, px * 11 };
-				ui_fill_round(scr, tg, C_TAG, px * 2);
-				ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Beta", C_TEXT);
-				right -= tagW + px * 4;
+				/* NFL 2K5 (#128): Beta, in words at the right, in the name's own ink (its tile is RetroDX's green) */
+				int tagW = ui_font_width(TF_BOLD, px * 4, "Beta");
+				ui_font_text(scr, TF_BOLD, right, t.y + t.h / 2, px * 4, "Beta", C_TEXT, 1);
+				right -= tagW + px * 6;
 			}
 			if (!games[i].supported) {
 				int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
@@ -6210,7 +6212,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		ra_idle(); /* sign-in answers (at start-up, or from Settings) */
 		ls = ui_touch_screen();
 		ListGeom g = list_geom(ls);
-		list_accent(cfg, retrodx_active() || (sel >= 0 && sel < nGames && retrodx_code(games[sel].code) && !settingsOpen && !supportedOpen &&
+		list_accent(retrodx_active() || (sel >= 0 && sel < nGames && retrodx_code(games[sel].code) && !settingsOpen && !supportedOpen &&
 		                                      !setupOpen && !updatesOpen));
 
 		/* The first time games are listed, their logos and map borders are

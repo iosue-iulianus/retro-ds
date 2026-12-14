@@ -3594,6 +3594,9 @@ void ui_accent(const char* id) {
 	accentIdx = n;
 	accentValid = false;
 }
+const char* ui_accent_id(void) {
+	return accents[accentIdx].id;
+}
 SDL_Color ui_accent_color(int role) {
 	if (!accentValid) accent_build();
 	return accentSet[SDL_clamp(role, 0, AC_COUNT - 1)];
