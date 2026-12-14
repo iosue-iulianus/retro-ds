@@ -489,7 +489,7 @@ msgstr ""
 msgid "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept)."
 msgstr ""
 
-#: src/retrodx.c:1232 src/retrodx.c:1592
+#: src/retrodx.c:1232 src/retrodx.c:1593
 msgid "Android's file picker couldn't open."
 msgstr ""
 
@@ -1181,15 +1181,15 @@ msgstr ""
 msgid "Downloading %s: %s"
 msgstr ""
 
-#: src/retrodx.c:1196 src/retrodx.c:1531
+#: src/retrodx.c:1196 src/retrodx.c:1532
 msgid "Downloading RetroDX's update..."
 msgstr ""
 
-#: src/retrodx.c:1196 src/retrodx.c:1531
+#: src/retrodx.c:1196 src/retrodx.c:1532
 msgid "Downloading RetroDX..."
 msgstr ""
 
-#: src/retrodx.c:848 src/retrodx.c:1585
+#: src/retrodx.c:848 src/retrodx.c:1586
 msgid "Downloading the graphics driver..."
 msgstr ""
 
@@ -1962,7 +1962,7 @@ msgstr ""
 msgid "NFL 2K5 plays in RetroDX (Beta), a separate app for Xbox games. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to install it."
 msgstr ""
 
-#: src/retrodx.c:1566
+#: src/retrodx.c:1567
 msgid "NFL 2K5's one-time setup runs again at its next start."
 msgstr ""
 
@@ -2791,7 +2791,7 @@ msgstr ""
 msgid "RetroDX couldn't be asked: %s."
 msgstr ""
 
-#: src/retrodx.c:1523 src/retrodx.c:1559
+#: src/retrodx.c:1524 src/retrodx.c:1560
 msgid "RetroDX didn't open."
 msgstr ""
 
@@ -3863,7 +3863,7 @@ msgstr ""
 msgid "This RetroDX is older than NFL 2K5 needs: choose RetroDX to update it."
 msgstr ""
 
-#: src/retrodx.c:1560
+#: src/retrodx.c:1561
 msgid "This RetroDX opens at its library: its settings are behind its gear."
 msgstr ""
 
