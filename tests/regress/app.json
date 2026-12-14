@@ -2078,6 +2078,45 @@
    "never_log": [
     "offered"
    ]
+  },
+  {
+   "id": "app-settings-file-texts",
+   "rules": [],
+   "expect": "#134, RetroAchievements switched off and a SteamGridDB key set in the settings file by hand: Settings > Integrations > RetroAchievements, Account selected, its note says 'Switched off in the settings file.'; SteamGridDB, the SteamGridDB key row's value is 'In settings file' and its note 'Set in the settings file.' (the gold line under it is the offline test key refused). No text names retrods.cfg or a setting's key.",
+   "state": "list",
+   "settings": {
+    "retroachievements": 0,
+    "steamgriddb": 1,
+    "steamgriddb_key": "offlinetestkey1"
+   },
+   "script": [
+    "60 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 SHOT:ra",
+    "+10 LEFT",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 SHOT:sgdb"
+   ],
+   "checks": [],
+   "never_log": []
   }
  ]
 }

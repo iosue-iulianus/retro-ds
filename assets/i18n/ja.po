@@ -1804,8 +1804,8 @@ msgstr "入れ替えました"
 msgid "Swipe up for quick menu"
 msgstr "上にスワイプでクイックメニュー"
 
-msgid "Switched off in retrods.cfg (retroachievements = 0)."
-msgstr "retrods.cfg でオフになっています (retroachievements = 0)。"
+msgid "Switched off in the settings file."
+msgstr "設定ファイルでオフになっています。"
 
 msgid "System"
 msgstr "システム"
@@ -2730,8 +2730,8 @@ msgstr "ゲーム中にゲーム画面をタップするか、戻るか L3 を�
 msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr "ゲーム中にゲーム画面をタップするか、Home か L3 を押す: ステートのセーブとロード (取り消し可)、このゲームかすべてのゲームの設定、チート、スクリーンショットとクリップ。"
 
-msgid "In retrods.cfg"
-msgstr "retrods.cfg 内"
+msgid "In settings file"
+msgstr "設定ファイル内"
 
 msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
 msgstr "グリッド表示では、各ゲームのタイルがそのアートになり、ロゴは ゲームロゴの位置 の場所に置かれます。"
@@ -3009,8 +3009,8 @@ msgstr "Select か Start を単独で押すとゲームに届きます。L3 は�
 msgid "Set"
 msgstr "設定済み"
 
-msgid "Set by steamgriddb_key in retrods.cfg."
-msgstr "retrods.cfg の steamgriddb_key で設定済み。"
+msgid "Set in the settings file."
+msgstr "設定ファイルで設定済み。"
 
 msgid "Set to max"
 msgstr "最大にする"
@@ -3293,8 +3293,8 @@ msgstr "SteamGridDB のアートはオフです: 設定 > 連携 でオンにし
 msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
 msgstr "SteamGridDB が API キーを受け付けませんでした: 設定 > 連携 で確認してください。"
 
-msgid "Switched off in retrods.cfg"
-msgstr "retrods.cfg でオフ"
+msgid "Switched off"
+msgstr "オフ"
 
 msgid "Theme, menus, art, animation"
 msgstr "テーマ、メニュー、アート、アニメーション"

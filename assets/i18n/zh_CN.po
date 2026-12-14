@@ -1801,8 +1801,8 @@ msgstr "交换"
 msgid "Swipe up for quick menu"
 msgstr "上滑打开快捷菜单"
 
-msgid "Switched off in retrods.cfg (retroachievements = 0)."
-msgstr "已在 retrods.cfg 中关闭（retroachievements = 0）。"
+msgid "Switched off in the settings file."
+msgstr "已在设置文件中关闭。"
 
 msgid "System"
 msgstr "系统"
@@ -2730,8 +2730,8 @@ msgstr "在游戏中，点按游戏屏幕，或按返回键或 L3：保存和读
 msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr "在游戏中，点按游戏屏幕，或按 Home 或 L3：保存和读取状态（可撤销）、本游戏或所有游戏的设置、金手指、截图和片段。"
 
-msgid "In retrods.cfg"
-msgstr "在 retrods.cfg 中"
+msgid "In settings file"
+msgstr "在设置文件中"
 
 msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
 msgstr "在网格视图中，每个游戏的方块就是它的图片，徽标放在“游戏徽标位置”指定的地方。"
@@ -3009,8 +3009,8 @@ msgstr "单独点按 Select 或 Start 仍会传给游戏。L3 仍会打开菜单
 msgid "Set"
 msgstr "已设置"
 
-msgid "Set by steamgriddb_key in retrods.cfg."
-msgstr "由 retrods.cfg 中的 steamgriddb_key 设置。"
+msgid "Set in the settings file."
+msgstr "已在设置文件中设置。"
 
 msgid "Set to max"
 msgstr "设为最高"
@@ -3293,8 +3293,8 @@ msgstr "SteamGridDB 图片已关闭：请在 设置 > 集成 中打开。"
 msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
 msgstr "SteamGridDB 不接受该 API 密钥：请在 设置 > 集成 中检查。"
 
-msgid "Switched off in retrods.cfg"
-msgstr "已在 retrods.cfg 中关闭"
+msgid "Switched off"
+msgstr "已关闭"
 
 msgid "Theme, menus, art, animation"
 msgstr "主题、菜单、图片、动画"

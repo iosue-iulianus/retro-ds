@@ -1556,7 +1556,7 @@ msgid "In patches/%s"
 msgstr ""
 
 #: src/library.c:4255
-msgid "In retrods.cfg"
+msgid "In settings file"
 msgstr ""
 
 #: src/config.c:584
@@ -3110,10 +3110,6 @@ msgstr ""
 msgid "Set"
 msgstr ""
 
-#: src/library.c:4024
-msgid "Set by steamgriddb_key in retrods.cfg."
-msgstr ""
-
 #: src/ra.c:675
 msgid "Set completed"
 msgstr ""
@@ -3121,6 +3117,10 @@ msgstr ""
 #: src/mapper.c:434
 #, c-format
 msgid "Set for now, but %s couldn't be written."
+msgstr ""
+
+#: src/library.c:4024
+msgid "Set in the settings file."
 msgstr ""
 
 #: src/ra.c:1907
@@ -3511,11 +3511,11 @@ msgid "Swap screens"
 msgstr ""
 
 #: src/library.c:3739
-msgid "Switched off in retrods.cfg"
+msgid "Switched off"
 msgstr ""
 
 #: src/library.c:3637
-msgid "Switched off in retrods.cfg (retroachievements = 0)."
+msgid "Switched off in the settings file."
 msgstr ""
 
 #: src/library.c:3224

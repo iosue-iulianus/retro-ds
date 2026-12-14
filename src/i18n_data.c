@@ -366,7 +366,7 @@ static const char* const lang_de_f361[] = { "Tippe im Spiel auf den Spielbildsch
 static const char* const lang_de_f362[] = { "Im Spiel auf den Spielbildschirm tippen oder Home oder L3 dr\303\274cken: Spielst\303\244nde speichern und laden (mit R\303\274ckg\303\244ngig), Einstellungen f\303\274r dieses oder jedes Spiel, Cheats, Screenshots und Clips." };
 static const char* const lang_de_f363[] = { "Tippe im Spiel auf den Spielbildschirm oder dr\303\274cke Home oder L3: Spielst\303\244nde speichern und laden, Einstellungen f\303\274r ein Spiel oder alle, Cheats und Screenshots." };
 static const char* const lang_de_f364[] = { "In patches/%s" };
-static const char* const lang_de_f365[] = { "In retrods.cfg" };
+static const char* const lang_de_f365[] = { "In der Datei" };
 static const char* const lang_de_f366[] = { "In der Rasteransicht ist die Kachel jedes Spiels sein Bild, mit dem Logo dort, wo Position des Spiellogos es hinsetzt." };
 static const char* const lang_de_f367[] = { "In Benutzung" };
 static const char* const lang_de_f368[] = { "Im Spiel" };
@@ -741,9 +741,9 @@ static const char* const lang_de_f736[] = { "Sep" };
 static const char* const lang_de_f737[] = { "Eigener Batteriespeicher" };
 static const char* const lang_de_f738[] = { "Eigene Spielst\303\244nde" };
 static const char* const lang_de_f739[] = { "Gesetzt" };
-static const char* const lang_de_f740[] = { "Gesetzt durch steamgriddb_key in retrods.cfg." };
-static const char* const lang_de_f741[] = { "Set abgeschlossen" };
-static const char* const lang_de_f742[] = { "Vorerst gesetzt, aber %s konnte nicht geschrieben werden." };
+static const char* const lang_de_f740[] = { "Set abgeschlossen" };
+static const char* const lang_de_f741[] = { "Vorerst gesetzt, aber %s konnte nicht geschrieben werden." };
+static const char* const lang_de_f742[] = { "In der Einstellungsdatei gesetzt." };
 static const char* const lang_de_f743[] = { "Reihenfolge des Sets" };
 static const char* const lang_de_f744[] = { "Auf Maximum setzen" };
 static const char* const lang_de_f745[] = { "Erneut einrichten" };
@@ -830,8 +830,8 @@ static const char* const lang_de_f825[] = { "Unterst\303\274tzte Spiele haben ei
 static const char* const lang_de_f826[] = { "Nur unterst\303\274tzte Spiele" };
 static const char* const lang_de_f827[] = { "Sicher?" };
 static const char* const lang_de_f828[] = { "Bildschirme tauschen" };
-static const char* const lang_de_f829[] = { "In retrods.cfg ausgeschaltet" };
-static const char* const lang_de_f830[] = { "In retrods.cfg ausgeschaltet (retroachievements = 0)." };
+static const char* const lang_de_f829[] = { "Ausgeschaltet" };
+static const char* const lang_de_f830[] = { "In der Einstellungsdatei ausgeschaltet." };
 static const char* const lang_de_f831[] = { "System" };
 static const char* const lang_de_f832[] = { "Tabs" };
 static const char* const lang_de_f833[] = { "Tags im Dateinamen einer ROM, wie (USA) oder (En,Fr,De)." };
@@ -1402,7 +1402,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_de_f362, 1 },
 	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_de_f363, 1 },
 	{ "In patches/%s", lang_de_f364, 1 },
-	{ "In retrods.cfg", lang_de_f365, 1 },
+	{ "In settings file", lang_de_f365, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_de_f366, 1 },
 	{ "In use", lang_de_f367, 1 },
 	{ "In-Game", lang_de_f368, 1 },
@@ -1777,9 +1777,9 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Separate battery save", lang_de_f737, 1 },
 	{ "Separate save states", lang_de_f738, 1 },
 	{ "Set", lang_de_f739, 1 },
-	{ "Set by steamgriddb_key in retrods.cfg.", lang_de_f740, 1 },
-	{ "Set completed", lang_de_f741, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_de_f742, 1 },
+	{ "Set completed", lang_de_f740, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_de_f741, 1 },
+	{ "Set in the settings file.", lang_de_f742, 1 },
 	{ "Set order", lang_de_f743, 1 },
 	{ "Set to max", lang_de_f744, 1 },
 	{ "Set up again", lang_de_f745, 1 },
@@ -1866,8 +1866,8 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Supported games only", lang_de_f826, 1 },
 	{ "Sure?", lang_de_f827, 1 },
 	{ "Swap screens", lang_de_f828, 1 },
-	{ "Switched off in retrods.cfg", lang_de_f829, 1 },
-	{ "Switched off in retrods.cfg (retroachievements = 0).", lang_de_f830, 1 },
+	{ "Switched off", lang_de_f829, 1 },
+	{ "Switched off in the settings file.", lang_de_f830, 1 },
 	{ "System", lang_de_f831, 1 },
 	{ "Tabs", lang_de_f832, 1 },
 	{ "Tags in a ROM's file name, like (USA) or (En,Fr,De).", lang_de_f833, 1 },
@@ -2439,7 +2439,7 @@ static const char* const lang_es_f361[] = { "En un juego, toca la pantalla del j
 static const char* const lang_es_f362[] = { "En un juego, toca la pantalla del juego, o pulsa Home o L3: guardar y cargar estados (con deshacer), ajustes para este juego o todos, trucos, capturas y clips." };
 static const char* const lang_es_f363[] = { "En un juego, toca la pantalla del juego o pulsa Home o L3: guardar y cargar estados, ajustes para un juego o todos, trucos y capturas." };
 static const char* const lang_es_f364[] = { "En patches/%s" };
-static const char* const lang_es_f365[] = { "En retrods.cfg" };
+static const char* const lang_es_f365[] = { "En el archivo" };
 static const char* const lang_es_f366[] = { "En la vista de cuadr\303\255cula, la casilla de cada juego es su arte, con su logo donde lo pone Posici\303\263n del logo del juego." };
 static const char* const lang_es_f367[] = { "En uso" };
 static const char* const lang_es_f368[] = { "En el juego" };
@@ -2814,9 +2814,9 @@ static const char* const lang_es_f736[] = { "Sep" };
 static const char* const lang_es_f737[] = { "Partida guardada aparte" };
 static const char* const lang_es_f738[] = { "Estados guardados aparte" };
 static const char* const lang_es_f739[] = { "Definida" };
-static const char* const lang_es_f740[] = { "Definida por steamgriddb_key en retrods.cfg." };
-static const char* const lang_es_f741[] = { "Set completado" };
-static const char* const lang_es_f742[] = { "Aplicado por ahora, pero no se pudo escribir %s." };
+static const char* const lang_es_f740[] = { "Set completado" };
+static const char* const lang_es_f741[] = { "Aplicado por ahora, pero no se pudo escribir %s." };
+static const char* const lang_es_f742[] = { "Definida en el archivo de ajustes." };
 static const char* const lang_es_f743[] = { "Orden del set" };
 static const char* const lang_es_f744[] = { "Poner al m\303\241ximo" };
 static const char* const lang_es_f745[] = { "Configurar de nuevo" };
@@ -2903,8 +2903,8 @@ static const char* const lang_es_f825[] = { "Los juegos compatibles tienen una s
 static const char* const lang_es_f826[] = { "Solo juegos compatibles" };
 static const char* const lang_es_f827[] = { "\302\277Seguro?" };
 static const char* const lang_es_f828[] = { "Intercambiar pantallas" };
-static const char* const lang_es_f829[] = { "Desactivado en retrods.cfg" };
-static const char* const lang_es_f830[] = { "Desactivado en retrods.cfg (retroachievements = 0)." };
+static const char* const lang_es_f829[] = { "Desactivado" };
+static const char* const lang_es_f830[] = { "Desactivado en el archivo de ajustes." };
 static const char* const lang_es_f831[] = { "Sistema" };
 static const char* const lang_es_f832[] = { "Pesta\303\261as" };
 static const char* const lang_es_f833[] = { "Etiquetas en el nombre del archivo de una ROM, como (USA) o (En,Fr,De)." };
@@ -3475,7 +3475,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_es_f362, 1 },
 	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_es_f363, 1 },
 	{ "In patches/%s", lang_es_f364, 1 },
-	{ "In retrods.cfg", lang_es_f365, 1 },
+	{ "In settings file", lang_es_f365, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_es_f366, 1 },
 	{ "In use", lang_es_f367, 1 },
 	{ "In-Game", lang_es_f368, 1 },
@@ -3850,9 +3850,9 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Separate battery save", lang_es_f737, 1 },
 	{ "Separate save states", lang_es_f738, 1 },
 	{ "Set", lang_es_f739, 1 },
-	{ "Set by steamgriddb_key in retrods.cfg.", lang_es_f740, 1 },
-	{ "Set completed", lang_es_f741, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_es_f742, 1 },
+	{ "Set completed", lang_es_f740, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_es_f741, 1 },
+	{ "Set in the settings file.", lang_es_f742, 1 },
 	{ "Set order", lang_es_f743, 1 },
 	{ "Set to max", lang_es_f744, 1 },
 	{ "Set up again", lang_es_f745, 1 },
@@ -3939,8 +3939,8 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Supported games only", lang_es_f826, 1 },
 	{ "Sure?", lang_es_f827, 1 },
 	{ "Swap screens", lang_es_f828, 1 },
-	{ "Switched off in retrods.cfg", lang_es_f829, 1 },
-	{ "Switched off in retrods.cfg (retroachievements = 0).", lang_es_f830, 1 },
+	{ "Switched off", lang_es_f829, 1 },
+	{ "Switched off in the settings file.", lang_es_f830, 1 },
 	{ "System", lang_es_f831, 1 },
 	{ "Tabs", lang_es_f832, 1 },
 	{ "Tags in a ROM's file name, like (USA) or (En,Fr,De).", lang_es_f833, 1 },
@@ -4512,7 +4512,7 @@ static const char* const lang_fr_f361[] = { "En jeu, touchez l'\303\251cran du j
 static const char* const lang_fr_f362[] = { "En jeu, touchez l'\303\251cran du jeu, ou appuyez sur Home ou L3 : sauvegarder et charger des \303\251tats (avec annulation), r\303\251glages pour ce jeu ou tous les jeux, codes de triche, captures d'\303\251cran et clips." };
 static const char* const lang_fr_f363[] = { "En jeu, touchez l'\303\251cran du jeu ou appuyez sur Home ou L3 : sauvegarder et charger des \303\251tats, r\303\251glages pour un jeu ou tous, codes de triche et captures." };
 static const char* const lang_fr_f364[] = { "Dans patches/%s" };
-static const char* const lang_fr_f365[] = { "Dans retrods.cfg" };
+static const char* const lang_fr_f365[] = { "Dans le fichier" };
 static const char* const lang_fr_f366[] = { "En vue grille, la tuile de chaque jeu est son visuel, avec son logo l\303\240 o\303\271 Position du logo du jeu le place." };
 static const char* const lang_fr_f367[] = { "Utilis\303\251" };
 static const char* const lang_fr_f368[] = { "En jeu" };
@@ -4887,9 +4887,9 @@ static const char* const lang_fr_f736[] = { "sept." };
 static const char* const lang_fr_f737[] = { "Sauvegarde de batterie s\303\251par\303\251e" };
 static const char* const lang_fr_f738[] = { "\303\211tats s\303\251par\303\251s" };
 static const char* const lang_fr_f739[] = { "D\303\251finie" };
-static const char* const lang_fr_f740[] = { "D\303\251finie par steamgriddb_key dans retrods.cfg." };
-static const char* const lang_fr_f741[] = { "S\303\251rie termin\303\251e" };
-static const char* const lang_fr_f742[] = { "D\303\251fini pour l'instant, mais %s n'a pas pu \303\252tre \303\251crit." };
+static const char* const lang_fr_f740[] = { "S\303\251rie termin\303\251e" };
+static const char* const lang_fr_f741[] = { "D\303\251fini pour l'instant, mais %s n'a pas pu \303\252tre \303\251crit." };
+static const char* const lang_fr_f742[] = { "D\303\251finie dans le fichier de r\303\251glages." };
 static const char* const lang_fr_f743[] = { "Ordre de la s\303\251rie" };
 static const char* const lang_fr_f744[] = { "Mettre au max" };
 static const char* const lang_fr_f745[] = { "Reconfigurer" };
@@ -4976,8 +4976,8 @@ static const char* const lang_fr_f825[] = { "Les jeux pris en charge ont un deux
 static const char* const lang_fr_f826[] = { "Jeux pris en charge seulement" };
 static const char* const lang_fr_f827[] = { "S\303\273r ?" };
 static const char* const lang_fr_f828[] = { "\303\211changer les \303\251crans" };
-static const char* const lang_fr_f829[] = { "D\303\251sactiv\303\251 dans retrods.cfg" };
-static const char* const lang_fr_f830[] = { "D\303\251sactiv\303\251 dans retrods.cfg (retroachievements = 0)." };
+static const char* const lang_fr_f829[] = { "D\303\251sactiv\303\251" };
+static const char* const lang_fr_f830[] = { "D\303\251sactiv\303\251 dans le fichier de r\303\251glages." };
 static const char* const lang_fr_f831[] = { "Syst\303\250me" };
 static const char* const lang_fr_f832[] = { "Onglets" };
 static const char* const lang_fr_f833[] = { "Les \303\251tiquettes dans le nom de fichier d'une ROM, comme (USA) ou (En,Fr,De)." };
@@ -5548,7 +5548,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_fr_f362, 1 },
 	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_fr_f363, 1 },
 	{ "In patches/%s", lang_fr_f364, 1 },
-	{ "In retrods.cfg", lang_fr_f365, 1 },
+	{ "In settings file", lang_fr_f365, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_fr_f366, 1 },
 	{ "In use", lang_fr_f367, 1 },
 	{ "In-Game", lang_fr_f368, 1 },
@@ -5923,9 +5923,9 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Separate battery save", lang_fr_f737, 1 },
 	{ "Separate save states", lang_fr_f738, 1 },
 	{ "Set", lang_fr_f739, 1 },
-	{ "Set by steamgriddb_key in retrods.cfg.", lang_fr_f740, 1 },
-	{ "Set completed", lang_fr_f741, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_fr_f742, 1 },
+	{ "Set completed", lang_fr_f740, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_fr_f741, 1 },
+	{ "Set in the settings file.", lang_fr_f742, 1 },
 	{ "Set order", lang_fr_f743, 1 },
 	{ "Set to max", lang_fr_f744, 1 },
 	{ "Set up again", lang_fr_f745, 1 },
@@ -6012,8 +6012,8 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Supported games only", lang_fr_f826, 1 },
 	{ "Sure?", lang_fr_f827, 1 },
 	{ "Swap screens", lang_fr_f828, 1 },
-	{ "Switched off in retrods.cfg", lang_fr_f829, 1 },
-	{ "Switched off in retrods.cfg (retroachievements = 0).", lang_fr_f830, 1 },
+	{ "Switched off", lang_fr_f829, 1 },
+	{ "Switched off in the settings file.", lang_fr_f830, 1 },
 	{ "System", lang_fr_f831, 1 },
 	{ "Tabs", lang_fr_f832, 1 },
 	{ "Tags in a ROM's file name, like (USA) or (En,Fr,De).", lang_fr_f833, 1 },
@@ -6585,7 +6585,7 @@ static const char* const lang_it_f361[] = { "In un gioco, tocca lo schermo del g
 static const char* const lang_it_f362[] = { "In un gioco, tocca lo schermo del gioco, o premi Home o L3: salva e carica stati (con annulla), impostazioni per questo gioco o tutti, trucchi, screenshot e clip." };
 static const char* const lang_it_f363[] = { "In un gioco, tocca lo schermo del gioco o premi Home o L3: salvare e caricare stati, impostazioni per un gioco o per tutti, trucchi e screenshot." };
 static const char* const lang_it_f364[] = { "In patches/%s" };
-static const char* const lang_it_f365[] = { "In retrods.cfg" };
+static const char* const lang_it_f365[] = { "Nel file" };
 static const char* const lang_it_f366[] = { "Nella vista a griglia, la casella di ogni gioco \303\250 la sua immagine, con il logo dove lo mette Posizione del logo del gioco." };
 static const char* const lang_it_f367[] = { "In uso" };
 static const char* const lang_it_f368[] = { "In gioco" };
@@ -6960,9 +6960,9 @@ static const char* const lang_it_f736[] = { "set" };
 static const char* const lang_it_f737[] = { "Salvataggio batteria separato" };
 static const char* const lang_it_f738[] = { "Stati separati" };
 static const char* const lang_it_f739[] = { "Impostata" };
-static const char* const lang_it_f740[] = { "Impostata da steamgriddb_key in retrods.cfg." };
-static const char* const lang_it_f741[] = { "Set completato" };
-static const char* const lang_it_f742[] = { "Impostato per ora, ma %s non \303\250 stato possibile scriverlo." };
+static const char* const lang_it_f740[] = { "Set completato" };
+static const char* const lang_it_f741[] = { "Impostato per ora, ma %s non \303\250 stato possibile scriverlo." };
+static const char* const lang_it_f742[] = { "Impostata nel file delle impostazioni." };
 static const char* const lang_it_f743[] = { "Ordine del set" };
 static const char* const lang_it_f744[] = { "Imposta al massimo" };
 static const char* const lang_it_f745[] = { "Configura di nuovo" };
@@ -7049,8 +7049,8 @@ static const char* const lang_it_f825[] = { "I giochi supportati hanno un second
 static const char* const lang_it_f826[] = { "Solo giochi supportati" };
 static const char* const lang_it_f827[] = { "Sicuro?" };
 static const char* const lang_it_f828[] = { "Scambia gli schermi" };
-static const char* const lang_it_f829[] = { "Disattivato in retrods.cfg" };
-static const char* const lang_it_f830[] = { "Disattivato in retrods.cfg (retroachievements = 0)." };
+static const char* const lang_it_f829[] = { "Disattivato" };
+static const char* const lang_it_f830[] = { "Disattivato nel file delle impostazioni." };
 static const char* const lang_it_f831[] = { "Sistema" };
 static const char* const lang_it_f832[] = { "Schede" };
 static const char* const lang_it_f833[] = { "I tag nel nome file di una ROM, come (USA) o (En,Fr,De)." };
@@ -7621,7 +7621,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_it_f362, 1 },
 	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_it_f363, 1 },
 	{ "In patches/%s", lang_it_f364, 1 },
-	{ "In retrods.cfg", lang_it_f365, 1 },
+	{ "In settings file", lang_it_f365, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_it_f366, 1 },
 	{ "In use", lang_it_f367, 1 },
 	{ "In-Game", lang_it_f368, 1 },
@@ -7996,9 +7996,9 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Separate battery save", lang_it_f737, 1 },
 	{ "Separate save states", lang_it_f738, 1 },
 	{ "Set", lang_it_f739, 1 },
-	{ "Set by steamgriddb_key in retrods.cfg.", lang_it_f740, 1 },
-	{ "Set completed", lang_it_f741, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_it_f742, 1 },
+	{ "Set completed", lang_it_f740, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_it_f741, 1 },
+	{ "Set in the settings file.", lang_it_f742, 1 },
 	{ "Set order", lang_it_f743, 1 },
 	{ "Set to max", lang_it_f744, 1 },
 	{ "Set up again", lang_it_f745, 1 },
@@ -8085,8 +8085,8 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Supported games only", lang_it_f826, 1 },
 	{ "Sure?", lang_it_f827, 1 },
 	{ "Swap screens", lang_it_f828, 1 },
-	{ "Switched off in retrods.cfg", lang_it_f829, 1 },
-	{ "Switched off in retrods.cfg (retroachievements = 0).", lang_it_f830, 1 },
+	{ "Switched off", lang_it_f829, 1 },
+	{ "Switched off in the settings file.", lang_it_f830, 1 },
 	{ "System", lang_it_f831, 1 },
 	{ "Tabs", lang_it_f832, 1 },
 	{ "Tags in a ROM's file name, like (USA) or (En,Fr,De).", lang_it_f833, 1 },
@@ -8658,7 +8658,7 @@ static const char* const lang_ja_f361[] = { "\343\202\262\343\203\274\343\203\24
 static const char* const lang_ja_f362[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201Home \343\201\213 L3 \343\202\222\346\212\274\343\201\231: \343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211 (\345\217\226\343\202\212\346\266\210\343\201\227\345\217\257)\343\200\201\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\213\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\201\250\343\202\257\343\203\252\343\203\203\343\203\227\343\200\202" };
 static const char* const lang_ja_f363[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201Home \343\201\213 L3 \343\202\222\346\212\274\343\201\227\343\201\276\343\201\231\357\274\232\343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211\343\200\2011 \346\234\254\343\201\276\343\201\237\343\201\257\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\200\202" };
 static const char* const lang_ja_f364[] = { "patches/%s \345\206\205" };
-static const char* const lang_ja_f365[] = { "retrods.cfg \345\206\205" };
+static const char* const lang_ja_f365[] = { "\350\250\255\345\256\232\343\203\225\343\202\241\343\202\244\343\203\253\345\206\205" };
 static const char* const lang_ja_f366[] = { "\343\202\260\343\203\252\343\203\203\343\203\211\350\241\250\347\244\272\343\201\247\343\201\257\343\200\201\345\220\204\343\202\262\343\203\274\343\203\240\343\201\256\343\202\277\343\202\244\343\203\253\343\201\214\343\201\235\343\201\256\343\202\242\343\203\274\343\203\210\343\201\253\343\201\252\343\202\212\343\200\201\343\203\255\343\202\264\343\201\257 \343\202\262\343\203\274\343\203\240\343\203\255\343\202\264\343\201\256\344\275\215\347\275\256 \343\201\256\345\240\264\346\211\200\343\201\253\347\275\256\343\201\213\343\202\214\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f367[] = { "\344\275\277\347\224\250\344\270\255" };
 static const char* const lang_ja_f368[] = { "\343\202\262\343\203\274\343\203\240\344\270\255" };
@@ -9033,9 +9033,9 @@ static const char* const lang_ja_f736[] = { "9\346\234\210" };
 static const char* const lang_ja_f737[] = { "\343\202\273\343\203\274\343\203\226\343\203\207\343\203\274\343\202\277\343\202\222\345\210\245\343\201\253\343\201\231\343\202\213" };
 static const char* const lang_ja_f738[] = { "\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\210\245\343\201\253\343\201\231\343\202\213" };
 static const char* const lang_ja_f739[] = { "\350\250\255\345\256\232\346\270\210\343\201\277" };
-static const char* const lang_ja_f740[] = { "retrods.cfg \343\201\256 steamgriddb_key \343\201\247\350\250\255\345\256\232\346\270\210\343\201\277\343\200\202" };
-static const char* const lang_ja_f741[] = { "\343\202\273\343\203\203\343\203\210\343\202\222\343\202\263\343\203\263\343\203\227\343\203\252\343\203\274\343\203\210" };
-static const char* const lang_ja_f742[] = { "\344\270\200\346\231\202\347\232\204\343\201\253\350\250\255\345\256\232\343\201\227\343\201\276\343\201\227\343\201\237\343\201\214\343\200\201%s \343\201\253\346\233\270\343\201\215\350\276\274\343\202\201\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237\343\200\202" };
+static const char* const lang_ja_f740[] = { "\343\202\273\343\203\203\343\203\210\343\202\222\343\202\263\343\203\263\343\203\227\343\203\252\343\203\274\343\203\210" };
+static const char* const lang_ja_f741[] = { "\344\270\200\346\231\202\347\232\204\343\201\253\350\250\255\345\256\232\343\201\227\343\201\276\343\201\227\343\201\237\343\201\214\343\200\201%s \343\201\253\346\233\270\343\201\215\350\276\274\343\202\201\343\201\276\343\201\233\343\202\223\343\201\247\343\201\227\343\201\237\343\200\202" };
+static const char* const lang_ja_f742[] = { "\350\250\255\345\256\232\343\203\225\343\202\241\343\202\244\343\203\253\343\201\247\350\250\255\345\256\232\346\270\210\343\201\277\343\200\202" };
 static const char* const lang_ja_f743[] = { "\343\202\273\343\203\203\343\203\210\343\201\256\351\240\206" };
 static const char* const lang_ja_f744[] = { "\346\234\200\345\244\247\343\201\253\343\201\231\343\202\213" };
 static const char* const lang_ja_f745[] = { "\343\202\202\343\201\206\344\270\200\345\272\246\350\250\255\345\256\232" };
@@ -9122,8 +9122,8 @@ static const char* const lang_ja_f825[] = { "\345\257\276\345\277\234\343\202\26
 static const char* const lang_ja_f826[] = { "\345\257\276\345\277\234\343\202\262\343\203\274\343\203\240\343\201\256\343\201\277" };
 static const char* const lang_ja_f827[] = { "\343\202\210\343\202\215\343\201\227\343\201\204\343\201\247\343\201\231\343\201\213\357\274\237" };
 static const char* const lang_ja_f828[] = { "\347\224\273\351\235\242\343\202\222\345\205\245\343\202\214\346\233\277\343\201\210" };
-static const char* const lang_ja_f829[] = { "retrods.cfg \343\201\247\343\202\252\343\203\225" };
-static const char* const lang_ja_f830[] = { "retrods.cfg \343\201\247\343\202\252\343\203\225\343\201\253\343\201\252\343\201\243\343\201\246\343\201\204\343\201\276\343\201\231 (retroachievements = 0)\343\200\202" };
+static const char* const lang_ja_f829[] = { "\343\202\252\343\203\225" };
+static const char* const lang_ja_f830[] = { "\350\250\255\345\256\232\343\203\225\343\202\241\343\202\244\343\203\253\343\201\247\343\202\252\343\203\225\343\201\253\343\201\252\343\201\243\343\201\246\343\201\204\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f831[] = { "\343\202\267\343\202\271\343\203\206\343\203\240" };
 static const char* const lang_ja_f832[] = { "\343\202\277\343\203\226" };
 static const char* const lang_ja_f833[] = { "ROM \343\201\256\343\203\225\343\202\241\343\202\244\343\203\253\345\220\215\343\201\253\343\201\202\343\202\213\343\202\277\343\202\260\343\200\202(USA) \343\202\204 (En,Fr,De) \343\201\252\343\201\251\343\200\202" };
@@ -9694,7 +9694,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ja_f362, 1 },
 	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_ja_f363, 1 },
 	{ "In patches/%s", lang_ja_f364, 1 },
-	{ "In retrods.cfg", lang_ja_f365, 1 },
+	{ "In settings file", lang_ja_f365, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_ja_f366, 1 },
 	{ "In use", lang_ja_f367, 1 },
 	{ "In-Game", lang_ja_f368, 1 },
@@ -10069,9 +10069,9 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Separate battery save", lang_ja_f737, 1 },
 	{ "Separate save states", lang_ja_f738, 1 },
 	{ "Set", lang_ja_f739, 1 },
-	{ "Set by steamgriddb_key in retrods.cfg.", lang_ja_f740, 1 },
-	{ "Set completed", lang_ja_f741, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_ja_f742, 1 },
+	{ "Set completed", lang_ja_f740, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_ja_f741, 1 },
+	{ "Set in the settings file.", lang_ja_f742, 1 },
 	{ "Set order", lang_ja_f743, 1 },
 	{ "Set to max", lang_ja_f744, 1 },
 	{ "Set up again", lang_ja_f745, 1 },
@@ -10158,8 +10158,8 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Supported games only", lang_ja_f826, 1 },
 	{ "Sure?", lang_ja_f827, 1 },
 	{ "Swap screens", lang_ja_f828, 1 },
-	{ "Switched off in retrods.cfg", lang_ja_f829, 1 },
-	{ "Switched off in retrods.cfg (retroachievements = 0).", lang_ja_f830, 1 },
+	{ "Switched off", lang_ja_f829, 1 },
+	{ "Switched off in the settings file.", lang_ja_f830, 1 },
 	{ "System", lang_ja_f831, 1 },
 	{ "Tabs", lang_ja_f832, 1 },
 	{ "Tags in a ROM's file name, like (USA) or (En,Fr,De).", lang_ja_f833, 1 },
@@ -10731,7 +10731,7 @@ static const char* const lang_ko_f361[] = { "\352\262\214\354\236\204 \354\244\2
 static const char* const lang_ko_f362[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 Home \353\230\220\353\212\224 L3\353\245\274 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260 (\354\267\250\354\206\214 \352\260\200\353\212\245), \354\235\264 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270, \354\212\244\355\201\254\353\246\260\354\203\267\352\263\274 \355\201\264\353\246\275." };
 static const char* const lang_ko_f363[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 Home \353\230\220\353\212\224 L3\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260, \355\225\234 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270\354\231\200 \354\212\244\355\201\254\353\246\260\354\203\267." };
 static const char* const lang_ko_f364[] = { "patches/%s \354\225\210" };
-static const char* const lang_ko_f365[] = { "retrods.cfg\354\227\220\354\204\234" };
+static const char* const lang_ko_f365[] = { "\354\204\244\354\240\225 \355\214\214\354\235\274\354\227\220 \354\236\210\354\235\214" };
 static const char* const lang_ko_f366[] = { "\352\262\251\354\236\220 \353\263\264\352\270\260\354\227\220\354\204\234 \352\260\201 \352\262\214\354\236\204\354\235\230 \355\203\200\354\235\274\354\235\200 \352\267\270 \354\225\204\355\212\270\352\260\200 \353\220\230\352\263\240, \353\241\234\352\263\240\353\212\224 \352\262\214\354\236\204 \353\241\234\352\263\240 \354\234\204\354\271\230\352\260\200 \354\240\225\355\225\234 \352\263\263\354\227\220 \353\206\223\354\236\205\353\213\210\353\213\244." };
 static const char* const lang_ko_f367[] = { "\354\202\254\354\232\251 \354\244\221" };
 static const char* const lang_ko_f368[] = { "\352\262\214\354\236\204 \354\244\221" };
@@ -11106,9 +11106,9 @@ static const char* const lang_ko_f736[] = { "9\354\233\224" };
 static const char* const lang_ko_f737[] = { "\353\260\260\355\204\260\353\246\254 \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260 \353\266\204\353\246\254" };
 static const char* const lang_ko_f738[] = { "\354\203\201\355\203\234 \353\266\204\353\246\254" };
 static const char* const lang_ko_f739[] = { "\354\204\244\354\240\225\353\220\250" };
-static const char* const lang_ko_f740[] = { "retrods.cfg\354\235\230 steamgriddb_key\353\241\234 \354\204\244\354\240\225\353\220\250." };
-static const char* const lang_ko_f741[] = { "\354\204\270\355\212\270 \354\231\204\353\243\214" };
-static const char* const lang_ko_f742[] = { "\354\247\200\352\270\210\354\235\200 \354\204\244\354\240\225\353\220\230\354\227\210\354\247\200\353\247\214 %s\354\227\220 \354\223\270 \354\210\230 \354\227\206\354\227\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f740[] = { "\354\204\270\355\212\270 \354\231\204\353\243\214" };
+static const char* const lang_ko_f741[] = { "\354\247\200\352\270\210\354\235\200 \354\204\244\354\240\225\353\220\230\354\227\210\354\247\200\353\247\214 %s\354\227\220 \354\223\270 \354\210\230 \354\227\206\354\227\210\354\212\265\353\213\210\353\213\244." };
+static const char* const lang_ko_f742[] = { "\354\204\244\354\240\225 \355\214\214\354\235\274\354\227\220\354\204\234 \354\204\244\354\240\225\353\220\250." };
 static const char* const lang_ko_f743[] = { "\354\204\270\355\212\270 \354\210\234\354\204\234" };
 static const char* const lang_ko_f744[] = { "\354\265\234\353\214\200\353\241\234 \354\204\244\354\240\225" };
 static const char* const lang_ko_f745[] = { "\353\213\244\354\213\234 \354\204\244\354\240\225" };
@@ -11195,8 +11195,8 @@ static const char* const lang_ko_f825[] = { "\354\247\200\354\233\220 \352\262\2
 static const char* const lang_ko_f826[] = { "\354\247\200\354\233\220\353\220\230\353\212\224 \352\262\214\354\236\204\353\247\214" };
 static const char* const lang_ko_f827[] = { "\355\231\225\354\213\244\355\225\234\352\260\200\354\232\224?" };
 static const char* const lang_ko_f828[] = { "\355\231\224\353\251\264 \353\260\224\352\276\270\352\270\260" };
-static const char* const lang_ko_f829[] = { "retrods.cfg\354\227\220\354\204\234 \352\272\274\354\247\220" };
-static const char* const lang_ko_f830[] = { "retrods.cfg\354\227\220\354\204\234 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244 (retroachievements = 0)." };
+static const char* const lang_ko_f829[] = { "\352\272\274\354\247\220" };
+static const char* const lang_ko_f830[] = { "\354\204\244\354\240\225 \355\214\214\354\235\274\354\227\220\354\204\234 \352\272\274\354\240\270 \354\236\210\354\212\265\353\213\210\353\213\244." };
 static const char* const lang_ko_f831[] = { "\354\213\234\354\212\244\355\205\234" };
 static const char* const lang_ko_f832[] = { "\355\203\255" };
 static const char* const lang_ko_f833[] = { "ROM \355\214\214\354\235\274 \354\235\264\353\246\204\354\235\230 \355\203\234\352\267\270, \354\230\210: (USA) \353\230\220\353\212\224 (En,Fr,De)." };
@@ -11767,7 +11767,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ko_f362, 1 },
 	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_ko_f363, 1 },
 	{ "In patches/%s", lang_ko_f364, 1 },
-	{ "In retrods.cfg", lang_ko_f365, 1 },
+	{ "In settings file", lang_ko_f365, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_ko_f366, 1 },
 	{ "In use", lang_ko_f367, 1 },
 	{ "In-Game", lang_ko_f368, 1 },
@@ -12142,9 +12142,9 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Separate battery save", lang_ko_f737, 1 },
 	{ "Separate save states", lang_ko_f738, 1 },
 	{ "Set", lang_ko_f739, 1 },
-	{ "Set by steamgriddb_key in retrods.cfg.", lang_ko_f740, 1 },
-	{ "Set completed", lang_ko_f741, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_ko_f742, 1 },
+	{ "Set completed", lang_ko_f740, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_ko_f741, 1 },
+	{ "Set in the settings file.", lang_ko_f742, 1 },
 	{ "Set order", lang_ko_f743, 1 },
 	{ "Set to max", lang_ko_f744, 1 },
 	{ "Set up again", lang_ko_f745, 1 },
@@ -12231,8 +12231,8 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Supported games only", lang_ko_f826, 1 },
 	{ "Sure?", lang_ko_f827, 1 },
 	{ "Swap screens", lang_ko_f828, 1 },
-	{ "Switched off in retrods.cfg", lang_ko_f829, 1 },
-	{ "Switched off in retrods.cfg (retroachievements = 0).", lang_ko_f830, 1 },
+	{ "Switched off", lang_ko_f829, 1 },
+	{ "Switched off in the settings file.", lang_ko_f830, 1 },
 	{ "System", lang_ko_f831, 1 },
 	{ "Tabs", lang_ko_f832, 1 },
 	{ "Tags in a ROM's file name, like (USA) or (En,Fr,De).", lang_ko_f833, 1 },
@@ -12804,7 +12804,7 @@ static const char* const lang_pt_f361[] = { "Num jogo, toque na tela do jogo ou 
 static const char* const lang_pt_f362[] = { "Num jogo, toque na tela do jogo, ou aperte Home ou L3: salvar e carregar estados (com desfazer), configura\303\247\303\265es para este jogo ou todos, cheats, capturas e clipes." };
 static const char* const lang_pt_f363[] = { "Num jogo, toque na tela do jogo ou aperte Home ou L3: salvar e carregar estados, configura\303\247\303\265es para um jogo ou para todos, trapa\303\247as e capturas." };
 static const char* const lang_pt_f364[] = { "Em patches/%s" };
-static const char* const lang_pt_f365[] = { "Em retrods.cfg" };
+static const char* const lang_pt_f365[] = { "No arquivo" };
 static const char* const lang_pt_f366[] = { "Na vista em grade, o quadro de cada jogo \303\251 a sua arte, com o logo onde Posi\303\247\303\243o do logo do jogo o coloca." };
 static const char* const lang_pt_f367[] = { "Em uso" };
 static const char* const lang_pt_f368[] = { "No jogo" };
@@ -13179,9 +13179,9 @@ static const char* const lang_pt_f736[] = { "set" };
 static const char* const lang_pt_f737[] = { "Save de bateria separado" };
 static const char* const lang_pt_f738[] = { "Estados separados" };
 static const char* const lang_pt_f739[] = { "Definida" };
-static const char* const lang_pt_f740[] = { "Definida por steamgriddb_key em retrods.cfg." };
-static const char* const lang_pt_f741[] = { "Conjunto conclu\303\255do" };
-static const char* const lang_pt_f742[] = { "Definido por ora, mas n\303\243o foi poss\303\255vel gravar %s." };
+static const char* const lang_pt_f740[] = { "Conjunto conclu\303\255do" };
+static const char* const lang_pt_f741[] = { "Definido por ora, mas n\303\243o foi poss\303\255vel gravar %s." };
+static const char* const lang_pt_f742[] = { "Definida no arquivo de configura\303\247\303\265es." };
 static const char* const lang_pt_f743[] = { "Ordem do conjunto" };
 static const char* const lang_pt_f744[] = { "Definir no m\303\241ximo" };
 static const char* const lang_pt_f745[] = { "Configurar de novo" };
@@ -13268,8 +13268,8 @@ static const char* const lang_pt_f825[] = { "Os jogos compat\303\255veis t\303\2
 static const char* const lang_pt_f826[] = { "S\303\263 jogos suportados" };
 static const char* const lang_pt_f827[] = { "Certeza?" };
 static const char* const lang_pt_f828[] = { "Trocar as telas" };
-static const char* const lang_pt_f829[] = { "Desligado em retrods.cfg" };
-static const char* const lang_pt_f830[] = { "Desativado em retrods.cfg (retroachievements = 0)." };
+static const char* const lang_pt_f829[] = { "Desativado" };
+static const char* const lang_pt_f830[] = { "Desativado no arquivo de configura\303\247\303\265es." };
 static const char* const lang_pt_f831[] = { "Sistema" };
 static const char* const lang_pt_f832[] = { "Abas" };
 static const char* const lang_pt_f833[] = { "As tags no nome do arquivo de uma ROM, como (USA) ou (En,Fr,De)." };
@@ -13840,7 +13840,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_pt_f362, 1 },
 	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_pt_f363, 1 },
 	{ "In patches/%s", lang_pt_f364, 1 },
-	{ "In retrods.cfg", lang_pt_f365, 1 },
+	{ "In settings file", lang_pt_f365, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_pt_f366, 1 },
 	{ "In use", lang_pt_f367, 1 },
 	{ "In-Game", lang_pt_f368, 1 },
@@ -14215,9 +14215,9 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Separate battery save", lang_pt_f737, 1 },
 	{ "Separate save states", lang_pt_f738, 1 },
 	{ "Set", lang_pt_f739, 1 },
-	{ "Set by steamgriddb_key in retrods.cfg.", lang_pt_f740, 1 },
-	{ "Set completed", lang_pt_f741, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_pt_f742, 1 },
+	{ "Set completed", lang_pt_f740, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_pt_f741, 1 },
+	{ "Set in the settings file.", lang_pt_f742, 1 },
 	{ "Set order", lang_pt_f743, 1 },
 	{ "Set to max", lang_pt_f744, 1 },
 	{ "Set up again", lang_pt_f745, 1 },
@@ -14304,8 +14304,8 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Supported games only", lang_pt_f826, 1 },
 	{ "Sure?", lang_pt_f827, 1 },
 	{ "Swap screens", lang_pt_f828, 1 },
-	{ "Switched off in retrods.cfg", lang_pt_f829, 1 },
-	{ "Switched off in retrods.cfg (retroachievements = 0).", lang_pt_f830, 1 },
+	{ "Switched off", lang_pt_f829, 1 },
+	{ "Switched off in the settings file.", lang_pt_f830, 1 },
 	{ "System", lang_pt_f831, 1 },
 	{ "Tabs", lang_pt_f832, 1 },
 	{ "Tags in a ROM's file name, like (USA) or (En,Fr,De).", lang_pt_f833, 1 },
@@ -14877,7 +14877,7 @@ static const char* const lang_zh_CN_f361[] = { "\346\270\270\346\210\217\344\270
 static const char* const lang_zh_CN_f362[] = { "\345\234\250\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\346\214\211\346\270\270\346\210\217\345\261\217\345\271\225\357\274\214\346\210\226\346\214\211 Home \346\210\226 L3\357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\347\212\266\346\200\201\357\274\210\345\217\257\346\222\244\351\224\200\357\274\211\343\200\201\346\234\254\346\270\270\346\210\217\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\233\276\345\222\214\347\211\207\346\256\265\343\200\202" };
 static const char* const lang_zh_CN_f363[] = { "\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\345\207\273\346\270\270\346\210\217\345\261\217\345\271\225\357\274\214\346\210\226\346\214\211 Home \346\210\226 L3\357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\345\215\263\346\227\266\345\255\230\346\241\243\343\200\201\345\215\225\344\270\252\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\345\222\214\346\210\252\345\233\276\343\200\202" };
 static const char* const lang_zh_CN_f364[] = { "\345\234\250 patches/%s \344\270\255" };
-static const char* const lang_zh_CN_f365[] = { "\345\234\250 retrods.cfg \344\270\255" };
+static const char* const lang_zh_CN_f365[] = { "\345\234\250\350\256\276\347\275\256\346\226\207\344\273\266\344\270\255" };
 static const char* const lang_zh_CN_f366[] = { "\345\234\250\347\275\221\346\240\274\350\247\206\345\233\276\344\270\255\357\274\214\346\257\217\344\270\252\346\270\270\346\210\217\347\232\204\346\226\271\345\235\227\345\260\261\346\230\257\345\256\203\347\232\204\345\233\276\347\211\207\357\274\214\345\276\275\346\240\207\346\224\276\345\234\250\342\200\234\346\270\270\346\210\217\345\276\275\346\240\207\344\275\215\347\275\256\342\200\235\346\214\207\345\256\232\347\232\204\345\234\260\346\226\271\343\200\202" };
 static const char* const lang_zh_CN_f367[] = { "\344\275\277\347\224\250\344\270\255" };
 static const char* const lang_zh_CN_f368[] = { "\346\270\270\346\210\217\344\270\255" };
@@ -15252,9 +15252,9 @@ static const char* const lang_zh_CN_f736[] = { "9\346\234\210" };
 static const char* const lang_zh_CN_f737[] = { "\347\213\254\347\253\213\347\224\265\346\261\240\345\255\230\346\241\243" };
 static const char* const lang_zh_CN_f738[] = { "\347\213\254\347\253\213\345\215\263\346\227\266\345\255\230\346\241\243" };
 static const char* const lang_zh_CN_f739[] = { "\345\267\262\350\256\276\347\275\256" };
-static const char* const lang_zh_CN_f740[] = { "\347\224\261 retrods.cfg \344\270\255\347\232\204 steamgriddb_key \350\256\276\347\275\256\343\200\202" };
-static const char* const lang_zh_CN_f741[] = { "\350\257\245\347\273\204\345\267\262\345\256\214\346\210\220" };
-static const char* const lang_zh_CN_f742[] = { "\346\232\202\346\227\266\345\217\257\347\224\250\357\274\214\344\275\206\346\227\240\346\263\225\345\206\231\345\205\245 %s\343\200\202" };
+static const char* const lang_zh_CN_f740[] = { "\350\257\245\347\273\204\345\267\262\345\256\214\346\210\220" };
+static const char* const lang_zh_CN_f741[] = { "\346\232\202\346\227\266\345\217\257\347\224\250\357\274\214\344\275\206\346\227\240\346\263\225\345\206\231\345\205\245 %s\343\200\202" };
+static const char* const lang_zh_CN_f742[] = { "\345\267\262\345\234\250\350\256\276\347\275\256\346\226\207\344\273\266\344\270\255\350\256\276\347\275\256\343\200\202" };
 static const char* const lang_zh_CN_f743[] = { "\347\273\204\345\206\205\351\241\272\345\272\217" };
 static const char* const lang_zh_CN_f744[] = { "\350\256\276\344\270\272\346\234\200\351\253\230" };
 static const char* const lang_zh_CN_f745[] = { "\351\207\215\346\226\260\350\256\276\347\275\256" };
@@ -15341,8 +15341,8 @@ static const char* const lang_zh_CN_f825[] = { "\346\224\257\346\214\201\347\232
 static const char* const lang_zh_CN_f826[] = { "\344\273\205\346\224\257\346\214\201\347\232\204\346\270\270\346\210\217" };
 static const char* const lang_zh_CN_f827[] = { "\347\241\256\345\256\232\357\274\237" };
 static const char* const lang_zh_CN_f828[] = { "\344\272\244\346\215\242\345\261\217\345\271\225" };
-static const char* const lang_zh_CN_f829[] = { "\345\267\262\345\234\250 retrods.cfg \344\270\255\345\205\263\351\227\255" };
-static const char* const lang_zh_CN_f830[] = { "\345\267\262\345\234\250 retrods.cfg \344\270\255\345\205\263\351\227\255\357\274\210retroachievements = 0\357\274\211\343\200\202" };
+static const char* const lang_zh_CN_f829[] = { "\345\267\262\345\205\263\351\227\255" };
+static const char* const lang_zh_CN_f830[] = { "\345\267\262\345\234\250\350\256\276\347\275\256\346\226\207\344\273\266\344\270\255\345\205\263\351\227\255\343\200\202" };
 static const char* const lang_zh_CN_f831[] = { "\347\263\273\347\273\237" };
 static const char* const lang_zh_CN_f832[] = { "\346\240\207\347\255\276\351\241\265" };
 static const char* const lang_zh_CN_f833[] = { "ROM \346\226\207\344\273\266\345\220\215\351\207\214\347\232\204\346\240\207\347\255\276\357\274\214\344\276\213\345\246\202 (USA) \346\210\226 (En,Fr,De)\343\200\202" };
@@ -15913,7 +15913,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_CN_f362, 1 },
 	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_zh_CN_f363, 1 },
 	{ "In patches/%s", lang_zh_CN_f364, 1 },
-	{ "In retrods.cfg", lang_zh_CN_f365, 1 },
+	{ "In settings file", lang_zh_CN_f365, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_zh_CN_f366, 1 },
 	{ "In use", lang_zh_CN_f367, 1 },
 	{ "In-Game", lang_zh_CN_f368, 1 },
@@ -16288,9 +16288,9 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Separate battery save", lang_zh_CN_f737, 1 },
 	{ "Separate save states", lang_zh_CN_f738, 1 },
 	{ "Set", lang_zh_CN_f739, 1 },
-	{ "Set by steamgriddb_key in retrods.cfg.", lang_zh_CN_f740, 1 },
-	{ "Set completed", lang_zh_CN_f741, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_zh_CN_f742, 1 },
+	{ "Set completed", lang_zh_CN_f740, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_zh_CN_f741, 1 },
+	{ "Set in the settings file.", lang_zh_CN_f742, 1 },
 	{ "Set order", lang_zh_CN_f743, 1 },
 	{ "Set to max", lang_zh_CN_f744, 1 },
 	{ "Set up again", lang_zh_CN_f745, 1 },
@@ -16377,8 +16377,8 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Supported games only", lang_zh_CN_f826, 1 },
 	{ "Sure?", lang_zh_CN_f827, 1 },
 	{ "Swap screens", lang_zh_CN_f828, 1 },
-	{ "Switched off in retrods.cfg", lang_zh_CN_f829, 1 },
-	{ "Switched off in retrods.cfg (retroachievements = 0).", lang_zh_CN_f830, 1 },
+	{ "Switched off", lang_zh_CN_f829, 1 },
+	{ "Switched off in the settings file.", lang_zh_CN_f830, 1 },
 	{ "System", lang_zh_CN_f831, 1 },
 	{ "Tabs", lang_zh_CN_f832, 1 },
 	{ "Tags in a ROM's file name, like (USA) or (En,Fr,De).", lang_zh_CN_f833, 1 },
@@ -16950,7 +16950,7 @@ static const char* const lang_zh_TW_f361[] = { "\351\201\212\346\210\262\344\270
 static const char* const lang_zh_TW_f362[] = { "\345\234\250\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\346\214\211\351\201\212\346\210\262\350\236\242\345\271\225\357\274\214\346\210\226\346\214\211 Home \346\210\226 L3\357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\347\213\200\346\205\213\357\274\210\345\217\257\345\276\251\345\216\237\357\274\211\343\200\201\346\234\254\351\201\212\346\210\262\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\234\226\345\222\214\347\211\207\346\256\265\343\200\202" };
 static const char* const lang_zh_TW_f363[] = { "\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\344\270\200\344\270\213\351\201\212\346\210\262\350\236\242\345\271\225\357\274\214\346\210\226\346\214\211 Home \346\210\226 L3\357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\345\215\263\346\231\202\345\255\230\346\252\224\343\200\201\345\226\256\344\270\200\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\345\222\214\346\210\252\345\234\226\343\200\202" };
 static const char* const lang_zh_TW_f364[] = { "\345\234\250 patches/%s \344\270\255" };
-static const char* const lang_zh_TW_f365[] = { "\345\234\250 retrods.cfg \344\270\255" };
+static const char* const lang_zh_TW_f365[] = { "\345\234\250\350\250\255\345\256\232\346\252\224\344\270\255" };
 static const char* const lang_zh_TW_f366[] = { "\345\234\250\346\240\274\347\213\200\346\252\242\350\246\226\344\270\255\357\274\214\346\257\217\345\200\213\351\201\212\346\210\262\347\232\204\346\226\271\345\241\212\345\260\261\346\230\257\345\256\203\347\232\204\345\234\226\347\211\207\357\274\214\346\250\231\350\252\214\346\224\276\345\234\250\343\200\214\351\201\212\346\210\262\346\250\231\350\252\214\344\275\215\347\275\256\343\200\215\346\214\207\345\256\232\347\232\204\345\234\260\346\226\271\343\200\202" };
 static const char* const lang_zh_TW_f367[] = { "\344\275\277\347\224\250\344\270\255" };
 static const char* const lang_zh_TW_f368[] = { "\351\201\212\346\210\262\344\270\255" };
@@ -17325,9 +17325,9 @@ static const char* const lang_zh_TW_f736[] = { "9\346\234\210" };
 static const char* const lang_zh_TW_f737[] = { "\347\215\250\347\253\213\351\233\273\346\261\240\345\255\230\346\252\224" };
 static const char* const lang_zh_TW_f738[] = { "\347\215\250\347\253\213\345\215\263\346\231\202\345\255\230\346\252\224" };
 static const char* const lang_zh_TW_f739[] = { "\345\267\262\350\250\255\345\256\232" };
-static const char* const lang_zh_TW_f740[] = { "\347\224\261 retrods.cfg \344\270\255\347\232\204 steamgriddb_key \350\250\255\345\256\232\343\200\202" };
-static const char* const lang_zh_TW_f741[] = { "\350\251\262\347\265\204\345\267\262\345\256\214\346\210\220" };
-static const char* const lang_zh_TW_f742[] = { "\346\232\253\346\231\202\345\217\257\347\224\250\357\274\214\344\275\206\347\204\241\346\263\225\345\257\253\345\205\245 %s\343\200\202" };
+static const char* const lang_zh_TW_f740[] = { "\350\251\262\347\265\204\345\267\262\345\256\214\346\210\220" };
+static const char* const lang_zh_TW_f741[] = { "\346\232\253\346\231\202\345\217\257\347\224\250\357\274\214\344\275\206\347\204\241\346\263\225\345\257\253\345\205\245 %s\343\200\202" };
+static const char* const lang_zh_TW_f742[] = { "\345\267\262\345\234\250\350\250\255\345\256\232\346\252\224\344\270\255\350\250\255\345\256\232\343\200\202" };
 static const char* const lang_zh_TW_f743[] = { "\347\265\204\345\205\247\351\240\206\345\272\217" };
 static const char* const lang_zh_TW_f744[] = { "\350\250\255\347\202\272\346\234\200\351\253\230" };
 static const char* const lang_zh_TW_f745[] = { "\351\207\215\346\226\260\350\250\255\345\256\232" };
@@ -17414,8 +17414,8 @@ static const char* const lang_zh_TW_f825[] = { "\346\224\257\346\217\264\347\232
 static const char* const lang_zh_TW_f826[] = { "\345\203\205\346\224\257\346\217\264\347\232\204\351\201\212\346\210\262" };
 static const char* const lang_zh_TW_f827[] = { "\347\242\272\345\256\232\357\274\237" };
 static const char* const lang_zh_TW_f828[] = { "\344\272\244\346\217\233\350\236\242\345\271\225" };
-static const char* const lang_zh_TW_f829[] = { "\345\267\262\345\234\250 retrods.cfg \344\270\255\351\227\234\351\226\211" };
-static const char* const lang_zh_TW_f830[] = { "\345\267\262\345\234\250 retrods.cfg \344\270\255\351\227\234\351\226\211\357\274\210retroachievements = 0\357\274\211\343\200\202" };
+static const char* const lang_zh_TW_f829[] = { "\345\267\262\351\227\234\351\226\211" };
+static const char* const lang_zh_TW_f830[] = { "\345\267\262\345\234\250\350\250\255\345\256\232\346\252\224\344\270\255\351\227\234\351\226\211\343\200\202" };
 static const char* const lang_zh_TW_f831[] = { "\347\263\273\347\265\261" };
 static const char* const lang_zh_TW_f832[] = { "\345\210\206\351\240\201" };
 static const char* const lang_zh_TW_f833[] = { "ROM \346\252\224\345\220\215\350\243\241\347\232\204\346\250\231\347\261\244\357\274\214\344\276\213\345\246\202 (USA) \346\210\226 (En,Fr,De)\343\200\202" };
@@ -17986,7 +17986,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_TW_f362, 1 },
 	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_zh_TW_f363, 1 },
 	{ "In patches/%s", lang_zh_TW_f364, 1 },
-	{ "In retrods.cfg", lang_zh_TW_f365, 1 },
+	{ "In settings file", lang_zh_TW_f365, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_zh_TW_f366, 1 },
 	{ "In use", lang_zh_TW_f367, 1 },
 	{ "In-Game", lang_zh_TW_f368, 1 },
@@ -18361,9 +18361,9 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Separate battery save", lang_zh_TW_f737, 1 },
 	{ "Separate save states", lang_zh_TW_f738, 1 },
 	{ "Set", lang_zh_TW_f739, 1 },
-	{ "Set by steamgriddb_key in retrods.cfg.", lang_zh_TW_f740, 1 },
-	{ "Set completed", lang_zh_TW_f741, 1 },
-	{ "Set for now, but %s couldn't be written.", lang_zh_TW_f742, 1 },
+	{ "Set completed", lang_zh_TW_f740, 1 },
+	{ "Set for now, but %s couldn't be written.", lang_zh_TW_f741, 1 },
+	{ "Set in the settings file.", lang_zh_TW_f742, 1 },
 	{ "Set order", lang_zh_TW_f743, 1 },
 	{ "Set to max", lang_zh_TW_f744, 1 },
 	{ "Set up again", lang_zh_TW_f745, 1 },
@@ -18450,8 +18450,8 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Supported games only", lang_zh_TW_f826, 1 },
 	{ "Sure?", lang_zh_TW_f827, 1 },
 	{ "Swap screens", lang_zh_TW_f828, 1 },
-	{ "Switched off in retrods.cfg", lang_zh_TW_f829, 1 },
-	{ "Switched off in retrods.cfg (retroachievements = 0).", lang_zh_TW_f830, 1 },
+	{ "Switched off", lang_zh_TW_f829, 1 },
+	{ "Switched off in the settings file.", lang_zh_TW_f830, 1 },
 	{ "System", lang_zh_TW_f831, 1 },
 	{ "Tabs", lang_zh_TW_f832, 1 },
 	{ "Tags in a ROM's file name, like (USA) or (En,Fr,De).", lang_zh_TW_f833, 1 },
