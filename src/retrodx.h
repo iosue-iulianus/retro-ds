@@ -114,6 +114,14 @@ void retrodx_draw(const Config* cfg);
 /* RetroDS went to the background (RetroDX's window over it): the start is
  * over, the list is there when the player comes back */
 void retrodx_left(void);
+/* Before the launch, the band across in RetroDX's green (the owner, Dec 14,
+ * 2026: as a game's start, the wipe only): the list draws the frame, plays it
+ * (wipe_band_across), then retrodx_wiped (played: it was shown, so black
+ * holds after; false: none, Off or a scripted run). retrodx_black: draw
+ * black, not the animation's last frame, until RetroDX covers RetroDS. */
+bool retrodx_wipe_due(void);
+void retrodx_wiped(Config* cfg, bool played);
+bool retrodx_black(void);
 
 /* The test hook: RETRODS_TEST_RETRODX="version installedAt" stands in for
  * RetroDX's package off Android ("0 0": not installed), and

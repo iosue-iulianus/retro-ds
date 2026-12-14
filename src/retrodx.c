@@ -326,6 +326,7 @@ typedef enum {
 	PH_INSTALL,  /* Android's installer asking, then installing */
 	PH_DRIVER,   /* the recommended driver downloading */
 	PH_SETUP,    /* the setup sent; RetroDX's answer awaited */
+	PH_WIPE,     /* the band across, in green, before the launch (the list plays it: retrodx_wipe_due) */
 	PH_LAUNCHED, /* the launch sent: until RetroDX's window covers RetroDS */
 } Phase;
 
@@ -346,6 +347,7 @@ static struct {
 	bool retry;      /* PG_WORK: Try again sends the setup again */
 	long long installedAt; /* RetroDX's firstInstallTime when asked */
 	Uint32 launchedAt;
+	bool black;      /* the band has wiped the screens: black until RetroDX covers RetroDS */
 	/* the downloads (a worker thread) */
 	SDL_mutex* lock;
 	volatile int workState; /* 0 working, 1 done, -1 failed */
@@ -618,8 +620,13 @@ static int page_now(void) {
 	return R.phase == PH_SETUP || (R.phase == PH_PAGES && R.page >= R.nPages) ? PG_WORK : R.pages[SDL_min(R.page, R.nPages - 1)];
 }
 
+/* the band first (the list plays it, then calls retrodx_wiped), then the launch */
 static void launch(Config* cfg) {
-	anim_hold(false); /* (the setup done: the animation may end; its last frame is drawn until RetroDX covers RetroDS) */
+	anim_hold(false); /* (the setup done: the animation may end) */
+	R.phase = PH_WIPE;
+}
+
+static void send_launch(Config* cfg) {
 	char req[1300], out[300] = "";
 	snprintf(req, sizeof(req), "launch\n%s\n%s\n%s", package(cfg), RDX_PREFIX, R.rom);
 	if (!bridge(req, out, sizeof(out)) || out[0]) {
@@ -724,6 +731,7 @@ void retrodx_start(Config* cfg, const char* rom, int ls) {
 	memset(R.pages, 0, sizeof(R.pages));
 	snprintf(R.rom, sizeof(R.rom), "%s", rom);
 	R.ls = ls;
+	R.black = false;
 	R.device = retrodx_this_device();
 	long long at = 0;
 	int v = retrodx_info(cfg, &at);
@@ -752,6 +760,19 @@ void retrodx_start(Config* cfg, const char* rom, int ls) {
 
 bool retrodx_active(void) {
 	return R.phase != PH_IDLE;
+}
+
+bool retrodx_wipe_due(void) {
+	return R.phase == PH_WIPE;
+}
+
+void retrodx_wiped(Config* cfg, bool played) {
+	R.black = played;
+	send_launch(cfg);
+}
+
+bool retrodx_black(void) {
+	return R.black && R.phase == PH_LAUNCHED;
 }
 
 void retrodx_left(void) {

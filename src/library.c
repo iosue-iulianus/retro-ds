@@ -643,6 +643,9 @@ static void scan_siblings(Config* cfg, const char* d) {
 	}
 }
 
+/* (behind the band before RetroDX: black, #128) */
+static void draw_black(void) {}
+
 /* NFL 2K5 in the Xbox games folder (#128): its own entry, played in RetroDX */
 static void add_xbox(void* ud, const char* path, const char* name, const char* code) {
 	const Config* cfg = ud;
@@ -6278,7 +6281,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			retrodx_frame(cfg);
 			pressed = false;
 			ui_clear();
-			if (rdx_launch_active() && !rdx_launch_snapshot_due()) {
+			if (retrodx_black()) {
+				/* (wiped away: black until RetroDX's window covers RetroDS) */
+			} else if (rdx_launch_active() && !rdx_launch_snapshot_due()) {
 				rdx_launch_draw(); /* (the top screen, and the list as it was kept on the bottom) */
 			} else {
 				draw_list(cfg, ls, sel, scroll);
@@ -6291,6 +6296,12 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				}
 			}
 			retrodx_draw(cfg); /* (the one-time setup, over the kept list on the bottom screen) */
+			if (retrodx_wipe_due()) {
+				/* the band across, in RetroDX's green, black behind it, then the launch (#128) */
+				bool played = wipe_band_across(cfg, draw_black, "retrodx: the band wipes the start away, then RetroDX");
+				retrodx_wiped(cfg, played);
+				continue;
+			}
 			list_present();
 			if (rdx_launch_active()) wipe_pace();
 			else SDL_Delay(15);
