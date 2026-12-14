@@ -508,17 +508,19 @@ int sot_touch(const Pointer* p) {
 	if (page == 1) return p->screen == s ? 1 : 0;
 	if (!sot_map_shown()) return 0;
 	if (p->kind >= 4) {
-		if (p->screen != s) return 1;
-		if (p->kind == 5) {
-			if (pinch) {
-				int best = 0;
-				for (int i = 1; i < ZOOMS; ++i) {
-					if (fabsf(logf(level_z(i) / z)) < fabsf(logf(level_z(best) / z))) best = i;
-				}
-				zoomI = best;
-				fprintf(stderr, "sotn map zoom: x%d (pinched)\n", zoomI + 1);
+		if (p->kind == 5 && pinch) {
+			/* (let go: the zoom settles on the nearest level, wherever the
+			 * fingers ended, so a pinch never stays on and blocks a swipe) */
+			int best = 0;
+			for (int i = 1; i < ZOOMS; ++i) {
+				if (fabsf(logf(level_z(i) / z)) < fabsf(logf(level_z(best) / z))) best = i;
 			}
+			zoomI = best;
+			fprintf(stderr, "sotn map zoom: x%d (pinched)\n", zoomI + 1);
 			pinch = false;
+		}
+		if (p->screen != s) return 0; /* (the other screen's, as a single finger's) */
+		if (p->kind == 5) {
 			drag = true, dragMoved = true, tapOk = false;
 			downX = p->x, downY = p->y, downAX = ax, downAY = ay;
 			prevX = (float) p->x, prevY = (float) p->y, prevT = ui_clock();

@@ -177,6 +177,8 @@ uint32_t sotn_view_crc(const SotnView* v) {
 	c = emu_crc32(c, v->window, sizeof(v->window));
 	c = emu_crc32(c, &v->rooms, sizeof(v->rooms));
 	c = emu_crc32(c, &v->inverted, sizeof(v->inverted));
+	c = emu_crc32(c, v->cursor, sizeof(v->cursor));
+	c = emu_crc32(c, v->cursorPal, sizeof(v->cursorPal));
 	return c;
 }
 
