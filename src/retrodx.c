@@ -434,17 +434,41 @@ static int retrodx_info(const Config* cfg, long long* installedAt) {
 	return v;
 }
 
-/* The installed RetroDX's release number: its version code less 100 from dev-7 on (hakux-ds #94),
- * dev-6 or before as 6 (all of them 9) */
-static int installed_release(const Config* cfg) {
-	if (retrodx_info(cfg, NULL) < 1) return 0;
-	return infoCode >= 100 ? (int) (infoCode - 100) : 6;
-}
-
 /* a dev-N tag's N (0: another kind of tag) */
 static int tag_number(const char* tag) {
 	return !strncmp(tag, "dev-", 4) ? atoi(tag + 4) : 0;
 }
+
+/* What RetroDS installed itself (state_dir/retrodx-installed.cfg: the tag and the version code
+ * Android gave it), for a RetroDX whose version code doesn't say (9, before hakux-ds #94) */
+static void installed_path(const Config* cfg, char* out, size_t n) {
+	snprintf(out, n, "%s/retrodx-installed.cfg", cfg->stateDir);
+}
+static void installed_note(const Config* cfg, const char* tag) {
+	char p[600];
+	installed_path(cfg, p, sizeof(p));
+	retrodx_info(cfg, NULL);
+	FILE* f = fopen(p, "w");
+	if (f) fprintf(f, "%s %lld\n", tag, infoCode), fclose(f);
+}
+
+/* The installed RetroDX's release number: its version code less 100 from dev-7 on (hakux-ds #94);
+ * before, the release RetroDS installed while the code is still the one it got, else dev-6 (dev-6
+ * and before are all 9) */
+static int installed_release(const Config* cfg) {
+	if (retrodx_info(cfg, NULL) < 1) return 0;
+	if (infoCode >= 100) return (int) (infoCode - 100);
+	char p[600], tag[48] = "";
+	long long code = -1;
+	installed_path(cfg, p, sizeof(p));
+	FILE* f = fopen(p, "r");
+	if (f) {
+		if (fscanf(f, "%47s %lld", tag, &code) != 2) code = -1;
+		fclose(f);
+	}
+	return code == infoCode && tag_number(tag) > 6 ? tag_number(tag) : 6;
+}
+
 
 /* ------------------------------------------------------------ the record (state_dir/retrodx.cfg) */
 
@@ -1286,6 +1310,7 @@ void retrodx_frame(Config* cfg) {
 #ifdef __ANDROID__
 		st = android_take_install_result(m, sizeof(m));
 #endif
+		if (st == 2 && R.rel.tag[0]) installed_note(cfg, R.rel.tag);
 		if (st == 2 && R.fromSettings) {
 			fprintf(stderr, "retrodx: RetroDX installed (Integrations)\n");
 			if (UPD.lock) SDL_LockMutex(UPD.lock), UPD.found = false, SDL_UnlockMutex(UPD.lock);
