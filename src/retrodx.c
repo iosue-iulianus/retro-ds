@@ -4,6 +4,7 @@
 #include "i18n.h"
 #include "json.h"
 #include "paths.h"
+#include "retrodx_launch.h"
 #include "sha256.h"
 #include "textfont.h"
 #include "ui.h"
@@ -465,26 +466,23 @@ const char* retrodx_status_text(RetrodxStatus st) {
 
 /* ------------------------------------------------------------ RetroDX's launch animation (#130) */
 
-/* #130 (RetroDX's launch animation) is built alongside, in its own file
- * with a small interface: start it, hold the finished logo, done. Until it
- * merges, these stand in (no animation: the list's top screen stays as it
- * was); whichever of the two merges second calls rdx_launch_start,
- * rdx_launch_hold, rdx_launch_painted, rdx_launch_done, rdx_launch_draw and
- * rdx_launch_stop from here. */
+/* #130's interface (retrodx_launch.h): started in place of the band, the
+ * finished logo held on the top screen while the setup runs on the bottom
+ * one, the handoff by the end of the paint at the latest, its last frame
+ * drawn until RetroDX's window covers RetroDS (retrodx_left). The list
+ * draws it (library.c). Game start animation Off: none, straight on. */
 static bool anim_start(Config* cfg) {
-	(void) cfg;
-	return false; /* (no animation: hand over at once) */
+	return rdx_launch_start(cfg);
 }
 static void anim_hold(bool on) {
-	(void) on;
+	if (rdx_launch_active()) rdx_launch_hold(on);
 }
 static bool anim_painted(void) {
-	return true;
+	return !rdx_launch_active() || rdx_launch_painted();
 }
-static bool anim_done(void) {
-	return true;
+static void anim_stop(void) {
+	if (rdx_launch_active()) rdx_launch_stop();
 }
-static void anim_stop(void) {}
 
 /* ------------------------------------------------------------ the downloads */
 
@@ -618,6 +616,7 @@ static int page_now(void) {
 }
 
 static void launch(Config* cfg) {
+	anim_hold(false); /* (the setup done: the animation may end; its last frame is drawn until RetroDX covers RetroDS) */
 	char req[1300], out[300] = "";
 	snprintf(req, sizeof(req), "launch\n%s\n%s\n%s", package(cfg), RDX_PREFIX, R.rom);
 	if (!bridge(req, out, sizeof(out)) || out[0]) {
@@ -1103,9 +1102,9 @@ void retrodx_frame(Config* cfg) {
 	}
 	switch (R.phase) {
 	case PH_ANIM:
-		/* the animation: the setup once the paint is done; else the handoff at its end */
+		/* the animation: the setup once the paint is done; else the handoff, by the paint's end at the latest */
 		if (R.nPages && anim_painted()) R.phase = PH_PAGES;
-		else if (!R.nPages && anim_painted() && anim_done()) launch(cfg);
+		else if (!R.nPages && anim_painted()) launch(cfg);
 		break;
 	case PH_PAGES:
 		input(cfg);

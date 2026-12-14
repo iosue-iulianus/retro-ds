@@ -6218,7 +6218,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		list_accent(retrodx_active() || (sel >= 0 && sel < nGames && retrodx_code(games[sel].code) && !settingsOpen && !supportedOpen &&
 		                                      !setupOpen && !updatesOpen));
 
-		if (rdx_launch_active() && !rdx_launch_snapshot_due()) {
+		if (!retrodx_active() && rdx_launch_active() && !rdx_launch_snapshot_due()) {
 			/* #130: RetroDX's launch animation in place of the list (nothing
 			 * pressed meanwhile counts). Over, in the test (rdx_launch_test):
 			 * no RetroDX to hand over to, so back to the list, as when RetroDX
@@ -6278,11 +6278,22 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			retrodx_frame(cfg);
 			pressed = false;
 			ui_clear();
-			draw_list(cfg, ls, sel, scroll);
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
-			retrodx_draw(cfg);
+			if (rdx_launch_active() && !rdx_launch_snapshot_due()) {
+				rdx_launch_draw(); /* (the top screen, and the list as it was kept on the bottom) */
+			} else {
+				draw_list(cfg, ls, sel, scroll);
+				if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+				if (rdx_launch_snapshot_due()) {
+					/* (#130: the list as the animation starts from it; its first frame in its place) */
+					rdx_launch_snapshot();
+					ui_clear();
+					rdx_launch_draw();
+				}
+			}
+			retrodx_draw(cfg); /* (the one-time setup, over the kept list on the bottom screen) */
 			list_present();
-			SDL_Delay(15);
+			if (rdx_launch_active()) wipe_pace();
+			else SDL_Delay(15);
 			continue;
 		}
 

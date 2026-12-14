@@ -1775,6 +1775,68 @@
    "never_log": [
     "retrodx: request launch"
    ]
+  },
+  {
+   "id": "app-retrodx-launch-nfl",
+   "rules": [],
+   "expect": "#128 with #130: NFL 2K5 started from the list with the animation on (game_start_animation_test), set up before, the Duo in Xbox style: RetroDX's launch animation from the list's logo (Large) in place of the band, the handoff when the paint is done (2.87 s), its last frame still drawn after.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list",
+    "game_start_animation_test": "1"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+90 SHOT:paint",
+    "+120 SHOT:held"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the animation, not the band",
+     "match": "retrodx: the launch animation, the logo Large"
+    },
+    {
+     "type": "log",
+     "what": "the paint done, the handoff may go",
+     "match": "retrodx: the paint is done"
+    },
+    {
+     "type": "log",
+     "what": "straight in, then the launch",
+     "match": "retrodx: request launch\\|"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup",
+    "start: the band"
+   ]
   }
  ]
 }
