@@ -3865,3 +3865,219 @@ msgstr "你的样式"
 
 msgid "Your saves and states are kept in RetroDS's folders, which an update doesn't touch."
 msgstr "存档和即时存档放在 RetroDS 的文件夹里，更新不会动它们。"
+
+msgid "A driver file"
+msgstr "驱动文件"
+
+msgid "Android couldn't install RetroDX%s%s."
+msgstr "Android 无法安装 RetroDX%s%s。"
+
+msgid "Android is asking you to install RetroDX."
+msgstr "Android 正在请你安装 RetroDX。"
+
+msgid "Android's file picker couldn't open."
+msgstr "无法打开 Android 的文件选择器。"
+
+msgid "Choose the driver file first, or another driver."
+msgstr "请先选择驱动文件，或选择其他驱动。"
+
+msgid "Controller style"
+msgstr "手柄风格"
+
+msgid "Couldn't download it: %s."
+msgstr "无法下载：%s。"
+
+msgid "Couldn't reach RetroDX's releases: %s."
+msgstr "无法连接 RetroDX 的发布页：%s。"
+
+msgid "Couldn't start installing RetroDX: %s."
+msgstr "无法开始安装 RetroDX：%s。"
+
+msgid "Downloading RetroDX's update..."
+msgstr "正在下载 RetroDX 更新..."
+
+msgid "Downloading RetroDX..."
+msgstr "正在下载 RetroDX..."
+
+msgid "Downloading the graphics driver..."
+msgstr "正在下载图形驱动..."
+
+msgid "Graphics driver"
+msgstr "图形驱动"
+
+msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings."
+msgstr "RetroDX 绘制游戏的清晰度：1x 是 Xbox 的原生分辨率。越高越清晰，设备负担也越大。之后可在 RetroDX 的设置中更改。"
+
+msgid "Install"
+msgstr "安装"
+
+msgid "Needs setting up"
+msgstr "需要设置"
+
+msgid "NFL 2K5 needs a newer RetroDX. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it."
+msgstr "NFL 2K5 需要更新版本的 RetroDX。RetroDS 会从 GitHub 上 RetroDX 的发布页下载，Android 会请你更新。"
+
+msgid "NFL 2K5 plays in RetroDX (Beta), a separate app for Xbox games. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to install it."
+msgstr "NFL 2K5 在 RetroDX（测试版）中运行，这是一个独立的 Xbox 游戏应用。RetroDS 会从 GitHub 上 RetroDX 的发布页下载，Android 会请你安装。"
+
+msgid "No driver file chosen."
+msgstr "未选择驱动文件。"
+
+msgid "No RetroDX release NFL 2K5 can use was found%s."
+msgstr "未找到 NFL 2K5 可用的 RetroDX 版本%s。"
+
+msgid "Not installed. Install asks again."
+msgstr "未安装。选择安装会再次询问。"
+
+msgid "Nothing is downloaded until you choose Install."
+msgstr "在你选择安装之前不会下载任何内容。"
+
+msgid "Nothing is downloaded until you choose Update."
+msgstr "在你选择更新之前不会下载任何内容。"
+
+msgid "Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
+msgstr "在 RetroDX 中运行：这是一个独立应用，RetroDS 会在你第一次启动游戏时安装并设置它，从你的 Xbox 游戏文件夹启动：游戏在上屏，下屏是可点按的战术选择页。"
+
+msgid "Plays in RetroDX (Beta)"
+msgstr "在 RetroDX 中运行（测试版）"
+
+msgid "Ready"
+msgstr "就绪"
+
+msgid "Recommended for this device"
+msgstr "本设备推荐"
+
+msgid "Recommended: %s"
+msgstr "推荐：%s"
+
+msgid "Resolution"
+msgstr "分辨率"
+
+msgid "RetroDX (Beta)"
+msgstr "RetroDX（测试版）"
+
+msgid "RetroDX can't read your Xbox games folder yet. Try again opens Android's folder picker on it: choose \"Use this folder\", then \"Allow\"."
+msgstr "RetroDX 还无法读取你的 Xbox 游戏文件夹。点“重试”会在该文件夹打开 Android 的文件夹选择器：选择“使用此文件夹”，然后选择“允许”。"
+
+msgid "RetroDX closed without setting up. Try again, or Back."
+msgstr "RetroDX 未完成设置就关闭了。请重试，或返回。"
+
+msgid "RetroDX couldn't be asked: %s."
+msgstr "无法询问 RetroDX：%s。"
+
+msgid "RetroDX didn't start: %s."
+msgstr "RetroDX 未启动：%s。"
+
+msgid "RetroDX didn't take that driver (%s): choose another."
+msgstr "RetroDX 未接受该驱动（%s）：请选择其他驱动。"
+
+msgid "RetroDX is installed."
+msgstr "RetroDX 已安装。"
+
+msgid "RetroDX is updated."
+msgstr "RetroDX 已更新。"
+
+msgid "RetroDX plays best with Xbox controller style. Switch it in the device's settings. (Double press the Home button)"
+msgstr "RetroDX 在 Xbox 手柄风格下体验最佳。请在设备设置中切换。（连按两次主页键）"
+
+msgid "RetroDX: %s"
+msgstr "RetroDX：%s"
+
+msgid "Setting up RetroDX"
+msgstr "正在设置 RetroDX"
+
+msgid "Setting up RetroDX..."
+msgstr "正在设置 RetroDX..."
+
+msgid "The download didn't match its checksum%s: it wasn't used."
+msgstr "下载的文件与校验和不符%s：未使用。"
+
+msgid "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings."
+msgstr "RetroDX 用来绘制游戏的图形驱动。之后可在 RetroDX 的设置中更改。"
+
+msgid "The system driver"
+msgstr "系统驱动"
+
+msgid "Try again"
+msgstr "重试"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Update RetroDX (Beta)"
+msgstr "更新 RetroDX（测试版）"
+
+msgid "Your Xbox games"
+msgstr "你的 Xbox 游戏"
+
+msgid "Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once."
+msgstr "接下来，RetroDX 会请 Android 读取你的 Xbox 游戏文件夹。Android 会在该文件夹打开文件夹选择器：选择“使用此文件夹”，然后选择“允许”。只需这一次。"
+
+msgid "Downloading %d%%"
+msgstr "正在下载 %d%%"
+
+msgid "Install RetroDX first"
+msgstr "请先安装 RetroDX"
+
+msgid "NFL 2K5 is starting"
+msgstr "NFL 2K5 正在启动"
+
+msgid "NFL 2K5's one-time setup runs again at its next start."
+msgstr "下次启动时会再次进行 NFL 2K5 的首次设置。"
+
+msgid "No driver file chosen. Nothing was changed."
+msgstr "未选择驱动文件。未做任何更改。"
+
+msgid "Not installed."
+msgstr "未安装。"
+
+msgid "Not set up yet"
+msgstr "尚未设置"
+
+msgid "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "分辨率和图形驱动：按左右键选择；稍后会发送给 RetroDX。"
+
+msgid "RetroDX"
+msgstr "RetroDX"
+
+msgid "RetroDX closed without answering. Nothing was changed."
+msgstr "RetroDX 未回应就关闭了。未做任何更改。"
+
+msgid "RetroDX didn't open."
+msgstr "RetroDX 未能打开。"
+
+msgid "RetroDX is a separate app that plays NFL 2K5 (Beta). RetroDS sets these for it, and RetroDX uses them from its next game start. The rest is in RetroDX's own settings."
+msgstr "RetroDX 是运行 NFL 2K5（测试版）的独立应用。RetroDS 为它设置这些，RetroDX 从下次启动游戏起使用。其余设置在 RetroDX 自己的设置中。"
+
+msgid "RetroDX is installed. NFL 2K5's one-time setup runs at its first start."
+msgstr "RetroDX 已安装。NFL 2K5 的首次设置会在首次启动时进行。"
+
+msgid "RetroDX's settings"
+msgstr "RetroDX 的设置"
+
+msgid "RetroDX: %dx, %s. It uses them from its next game start."
+msgstr "RetroDX：%dx，%s。从下次启动游戏起使用。"
+
+msgid "Set up again"
+msgstr "重新设置"
+
+msgid "the system driver"
+msgstr "系统驱动"
+
+msgid "This RetroDX is older than NFL 2K5 needs: choose RetroDX to update it."
+msgstr "此 RetroDX 版本低于 NFL 2K5 所需：选择 RetroDX 进行更新。"
+
+msgid "This RetroDX opens at its library: its settings are behind its gear."
+msgstr "此 RetroDX 会打开其游戏库：设置在齿轮图标里。"
+
+msgid "RetroDX %s is out. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it. RetroDX keeps its data."
+msgstr "RetroDX %s 已发布。RetroDS 会从 GitHub 上 RetroDX 的发布页下载，Android 会请你更新。RetroDX 的数据会保留。"
+
+msgid "Update to %s"
+msgstr "更新到 %s"
+
+msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings."
+msgstr "RetroDX 绘制游戏的清晰度：1x 是 Xbox 的原生分辨率。越高越清晰，设备负担也越大。显示 FPS 会在角落显示帧率计数。之后都可在 RetroDX 的设置中更改。"
+
+msgid "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "分辨率、图形驱动和显示 FPS：按左右键选择；稍后会发送给 RetroDX。"

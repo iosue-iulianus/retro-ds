@@ -282,6 +282,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("setup_done", setupDone)
 	BOOL("setup_show", setupShow)
 	INT("setup_step", setupStep)
+	BOOL("retrodx_debug_test", retrodxDebugTest)
 	BOOL("setup_first_start_test", setupFirstStartTest)
 	BOOL("setup_files_test", setupFilesTest)
 	STR("ra_banner_style", raBannerStyle)

@@ -184,6 +184,59 @@ Release builds are signed with the release key, so an update keeps the
 app's data. On the desktop, the update path is tried against
 `tools/update_mock.py` (`docs/TESTING.md`, "Updates").
 
+## RetroDX (#128)
+
+NFL 2K5 plays in RetroDX, a separate app (iosue-iulianus/hakux-ds), through
+its handoff, version 1 (hakux-ds `ds/docs/handoff.md`): intents, never
+RetroDX's files. `src/retrodx.c` holds RetroDS's side (finding the game,
+the device table, the releases, the one-time setup); it talks to Java
+through one call, `android_retrodx` (a request, lines joined by `\n`), and
+one answer, `RetrodxBridge.nativeAnswer`.
+
+- **Found by its package only**, `io.github.iosue_iulianus.retrodx`
+  (declared in `<queries>`), never its app name; its actions and meta-data
+  keep that prefix in its debug build, whose package adds `.debug` (the
+  tests: `retrodx_debug_test=1`, never installed by RetroDS). Its version is
+  the meta-data `...HANDOFF_VERSION`, read without starting it.
+- **SETUP** (`startActivityForResult`): `games_folder` (the Xbox folder's
+  path), `driver` (`system`, or `package` with the driver ZIP as the data:
+  a `content://` URI from `RetrodxFiles`, RetroDS's own read-only provider
+  for the app's cache, `retrodx/`, with a read grant) and `render_scale`
+  (an int). Its answer: `status`, `missing`, `driver_error`,
+  `render_scale` (absent: a RetroDX from before dev-6, offered as an
+  update). What was set up is kept in `states/retrodx.cfg`, with RetroDX's
+  `firstInstallTime`: RetroDX installed again is set up again.
+- **LAUNCH** on the main display (`setLaunchDisplayId(DEFAULT_DISPLAY)`),
+  the image by path. RetroDS going to the background ends the start; Exit
+  in the game brings RetroDS's list back.
+- **Installing RetroDX**: only when the player starts NFL 2K5 without it.
+  The newest release from GitHub's list (pre-releases included) from the
+  one this RetroDS was tested with (`RDX_MIN_TAG`), its size and SHA-256
+  checked, into `states/retrodx/`, handed to `PackageInstaller` as the
+  updater's APK is (`installApkFor`), answered through the same
+  `installStatus`. dev-5 and dev-6 share a version code (9), so a RetroDX
+  too old shows only in its answer.
+- **A newer RetroDX** (the owner, Dec 14, 2026: as RetroDS offers its own):
+  looked for when the game list opens, at most every ten minutes, only
+  with update checks on and RetroDX installed; its release is its version
+  code less 100 (`info`'s third field; hakux-ds #94: every release before
+  dev-7 is 9, taken as dev-6). Offered at NFL 2K5's start (Update RetroDX,
+  Not now: that version not offered there again, `states/retrodx-skip.cfg`)
+  and on Integrations' row (Update to dev-N). The tests read
+  `RETRODS_TEST_RETRODX_RELEASES` (`tests/data/retrodx-releases.json`)
+  instead of GitHub.
+- **The driver**: the device table (`DEVICES`, the same entries and
+  detection as RetroDX's `RecommendedSettings.kt`) pins the Duo's Turnip
+  Duo v5.1 by URL, size and SHA-256, downloaded from its own release page.
+  A file of the player's is copied into the cache under its own name
+  (RetroDX stores a driver by the name it's given).
+- **Opening RetroDX** (Settings > Integrations, RetroDX): `open` starts its
+  `...action.SETTINGS` where `resolveActivity` finds it (hakux-ds #88),
+  else its launcher intent (its library), with `FLAG_ACTIVITY_NO_ANIMATION`.
+- **The controller style**: the Duo's XBox style shows as its gamepad
+  2022:3002 ("Xbox Wireless Controller"); no app may change it (the
+  workspace's findings, #128), so the setup shows the owner's banner.
+
 ## Speed
 
 - A **performance hint session** (`APerformanceHint`, Android 13+, looked

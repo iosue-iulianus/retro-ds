@@ -3865,3 +3865,219 @@ msgstr "모양"
 
 msgid "Your saves and states are kept in RetroDS's folders, which an update doesn't touch."
 msgstr "세이브와 상태는 RetroDS의 폴더에 있고, 업데이트는 건드리지 않습니다."
+
+msgid "A driver file"
+msgstr "드라이버 파일"
+
+msgid "Android couldn't install RetroDX%s%s."
+msgstr "Android가 RetroDX를 설치하지 못했습니다%s%s."
+
+msgid "Android is asking you to install RetroDX."
+msgstr "Android가 RetroDX 설치를 묻고 있습니다."
+
+msgid "Android's file picker couldn't open."
+msgstr "Android 파일 선택기를 열 수 없습니다."
+
+msgid "Choose the driver file first, or another driver."
+msgstr "먼저 드라이버 파일을 고르거나 다른 드라이버를 고르세요."
+
+msgid "Controller style"
+msgstr "컨트롤러 스타일"
+
+msgid "Couldn't download it: %s."
+msgstr "다운로드하지 못했습니다: %s."
+
+msgid "Couldn't reach RetroDX's releases: %s."
+msgstr "RetroDX 릴리스에 연결하지 못했습니다: %s."
+
+msgid "Couldn't start installing RetroDX: %s."
+msgstr "RetroDX 설치를 시작하지 못했습니다: %s."
+
+msgid "Downloading RetroDX's update..."
+msgstr "RetroDX 업데이트 다운로드 중..."
+
+msgid "Downloading RetroDX..."
+msgstr "RetroDX 다운로드 중..."
+
+msgid "Downloading the graphics driver..."
+msgstr "그래픽 드라이버 다운로드 중..."
+
+msgid "Graphics driver"
+msgstr "그래픽 드라이버"
+
+msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. You can change it later in RetroDX's settings."
+msgstr "RetroDX가 게임을 그리는 선명도: 1x는 Xbox 본래의 해상도입니다. 높을수록 선명하고 기기 부담도 커집니다. 나중에 RetroDX 설정에서 바꿀 수 있습니다."
+
+msgid "Install"
+msgstr "설치"
+
+msgid "Needs setting up"
+msgstr "설정 필요"
+
+msgid "NFL 2K5 needs a newer RetroDX. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it."
+msgstr "NFL 2K5에는 더 새로운 RetroDX가 필요합니다. RetroDS가 GitHub의 RetroDX 릴리스에서 내려받고, Android가 업데이트를 묻습니다."
+
+msgid "NFL 2K5 plays in RetroDX (Beta), a separate app for Xbox games. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to install it."
+msgstr "NFL 2K5는 Xbox 게임용 별도 앱인 RetroDX(베타)에서 실행됩니다. RetroDS가 GitHub의 RetroDX 릴리스에서 내려받고, Android가 설치를 묻습니다."
+
+msgid "No driver file chosen."
+msgstr "드라이버 파일을 고르지 않았습니다."
+
+msgid "No RetroDX release NFL 2K5 can use was found%s."
+msgstr "NFL 2K5가 쓸 수 있는 RetroDX 릴리스를 찾지 못했습니다%s."
+
+msgid "Not installed. Install asks again."
+msgstr "설치되지 않았습니다. 설치를 누르면 다시 묻습니다."
+
+msgid "Nothing is downloaded until you choose Install."
+msgstr "설치를 고르기 전에는 아무것도 내려받지 않습니다."
+
+msgid "Nothing is downloaded until you choose Update."
+msgstr "업데이트를 고르기 전에는 아무것도 내려받지 않습니다."
+
+msgid "Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
+msgstr "RetroDX에서 실행됩니다. RetroDS가 게임을 처음 시작할 때 설치하고 설정하는 별도 앱으로, Xbox 게임 폴더에서 실행합니다: 위 화면에 게임, 아래 화면에 탭하는 플레이 선택 페이지."
+
+msgid "Plays in RetroDX (Beta)"
+msgstr "RetroDX에서 실행 (베타)"
+
+msgid "Ready"
+msgstr "준비됨"
+
+msgid "Recommended for this device"
+msgstr "이 기기에 권장"
+
+msgid "Recommended: %s"
+msgstr "권장: %s"
+
+msgid "Resolution"
+msgstr "해상도"
+
+msgid "RetroDX (Beta)"
+msgstr "RetroDX (베타)"
+
+msgid "RetroDX can't read your Xbox games folder yet. Try again opens Android's folder picker on it: choose \"Use this folder\", then \"Allow\"."
+msgstr "RetroDX가 아직 Xbox 게임 폴더를 읽을 수 없습니다. 다시 시도를 누르면 그 폴더에서 Android 폴더 선택기가 열립니다: \"이 폴더 사용\", 그다음 \"허용\"을 고르세요."
+
+msgid "RetroDX closed without setting up. Try again, or Back."
+msgstr "RetroDX가 설정 없이 닫혔습니다. 다시 시도하거나 뒤로 가세요."
+
+msgid "RetroDX couldn't be asked: %s."
+msgstr "RetroDX에 요청하지 못했습니다: %s."
+
+msgid "RetroDX didn't start: %s."
+msgstr "RetroDX가 시작되지 않았습니다: %s."
+
+msgid "RetroDX didn't take that driver (%s): choose another."
+msgstr "RetroDX가 그 드라이버를 받지 않았습니다(%s): 다른 것을 고르세요."
+
+msgid "RetroDX is installed."
+msgstr "RetroDX가 설치되었습니다."
+
+msgid "RetroDX is updated."
+msgstr "RetroDX가 업데이트되었습니다."
+
+msgid "RetroDX plays best with Xbox controller style. Switch it in the device's settings. (Double press the Home button)"
+msgstr "RetroDX는 Xbox 컨트롤러 스타일에서 가장 잘 플레이됩니다. 기기 설정에서 바꾸세요. (홈 버튼 두 번 누르기)"
+
+msgid "RetroDX: %s"
+msgstr "RetroDX: %s"
+
+msgid "Setting up RetroDX"
+msgstr "RetroDX 설정 중"
+
+msgid "Setting up RetroDX..."
+msgstr "RetroDX 설정 중..."
+
+msgid "The download didn't match its checksum%s: it wasn't used."
+msgstr "다운로드가 체크섬과 맞지 않았습니다%s: 사용하지 않았습니다."
+
+msgid "The graphics driver RetroDX draws the game with. You can change it later in RetroDX's settings."
+msgstr "RetroDX가 게임을 그리는 그래픽 드라이버. 나중에 RetroDX 설정에서 바꿀 수 있습니다."
+
+msgid "The system driver"
+msgstr "시스템 드라이버"
+
+msgid "Try again"
+msgstr "다시 시도"
+
+msgid "Update"
+msgstr "업데이트"
+
+msgid "Update RetroDX (Beta)"
+msgstr "RetroDX 업데이트 (베타)"
+
+msgid "Your Xbox games"
+msgstr "내 Xbox 게임"
+
+msgid "Next, RetroDX asks Android to read your Xbox games folder. Android opens its folder picker on it: choose \"Use this folder\", then \"Allow\". Only this once."
+msgstr "다음으로 RetroDX가 Android에 Xbox 게임 폴더를 읽게 해 달라고 요청합니다. Android가 그 폴더에서 폴더 선택기를 엽니다: \"이 폴더 사용\", 그다음 \"허용\"을 고르세요. 이번 한 번만입니다."
+
+msgid "Downloading %d%%"
+msgstr "다운로드 중 %d%%"
+
+msgid "Install RetroDX first"
+msgstr "먼저 RetroDX 설치"
+
+msgid "NFL 2K5 is starting"
+msgstr "NFL 2K5 시작 중"
+
+msgid "NFL 2K5's one-time setup runs again at its next start."
+msgstr "다음 시작 때 NFL 2K5의 최초 설정을 다시 합니다."
+
+msgid "No driver file chosen. Nothing was changed."
+msgstr "드라이버 파일을 고르지 않았습니다. 바뀐 것이 없습니다."
+
+msgid "Not installed."
+msgstr "설치되지 않았습니다."
+
+msgid "Not set up yet"
+msgstr "아직 설정 안 됨"
+
+msgid "Resolution and Graphics driver: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "해상도와 그래픽 드라이버: 왼쪽과 오른쪽으로 고르면 잠시 뒤 RetroDX로 보냅니다."
+
+msgid "RetroDX"
+msgstr "RetroDX"
+
+msgid "RetroDX closed without answering. Nothing was changed."
+msgstr "RetroDX가 응답 없이 닫혔습니다. 바뀐 것이 없습니다."
+
+msgid "RetroDX didn't open."
+msgstr "RetroDX가 열리지 않았습니다."
+
+msgid "RetroDX is a separate app that plays NFL 2K5 (Beta). RetroDS sets these for it, and RetroDX uses them from its next game start. The rest is in RetroDX's own settings."
+msgstr "RetroDX는 NFL 2K5(베타)를 실행하는 별도 앱입니다. RetroDS가 이것들을 설정하고, RetroDX는 다음 게임 시작부터 사용합니다. 나머지는 RetroDX 자체 설정에 있습니다."
+
+msgid "RetroDX is installed. NFL 2K5's one-time setup runs at its first start."
+msgstr "RetroDX가 설치되었습니다. NFL 2K5의 최초 설정은 처음 시작할 때 합니다."
+
+msgid "RetroDX's settings"
+msgstr "RetroDX 설정"
+
+msgid "RetroDX: %dx, %s. It uses them from its next game start."
+msgstr "RetroDX: %dx, %s. 다음 게임 시작부터 사용합니다."
+
+msgid "Set up again"
+msgstr "다시 설정"
+
+msgid "the system driver"
+msgstr "시스템 드라이버"
+
+msgid "This RetroDX is older than NFL 2K5 needs: choose RetroDX to update it."
+msgstr "이 RetroDX는 NFL 2K5에 필요한 것보다 오래되었습니다: RetroDX를 골라 업데이트하세요."
+
+msgid "This RetroDX opens at its library: its settings are behind its gear."
+msgstr "이 RetroDX는 라이브러리로 열립니다: 설정은 톱니바퀴 안에 있습니다."
+
+msgid "RetroDX %s is out. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to update it. RetroDX keeps its data."
+msgstr "RetroDX %s가 나왔습니다. RetroDS가 GitHub의 RetroDX 릴리스에서 내려받고, Android가 업데이트를 묻습니다. RetroDX의 데이터는 그대로 남습니다."
+
+msgid "Update to %s"
+msgstr "%s(으)로 업데이트"
+
+msgid "How sharp RetroDX draws the game: 1x is the Xbox's own resolution. Higher is sharper and works the device harder. Show FPS puts its frame counter in a corner. You can change both later in RetroDX's settings."
+msgstr "RetroDX가 게임을 그리는 선명도: 1x는 Xbox 본래의 해상도입니다. 높을수록 선명하고 기기 부담도 커집니다. FPS 표시는 구석에 프레임 수를 보여 줍니다. 둘 다 나중에 RetroDX 설정에서 바꿀 수 있습니다."
+
+msgid "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."
+msgstr "해상도, 그래픽 드라이버, FPS 표시: 왼쪽과 오른쪽으로 고르면 잠시 뒤 RetroDX로 보냅니다."

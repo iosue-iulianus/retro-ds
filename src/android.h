@@ -88,6 +88,14 @@ bool android_install_apk(const char* path, char* err, size_t errSize);
  * test build installed); -4 not enough storage; -5 an older build than
  * the one installed (a test APK built after the release). */
 int android_take_install_result(char* msg, size_t size);
+/* The same for another app's APK (pkg: RetroDX's, #128; NULL: RetroDS's own), answered the same way */
+bool android_install_apk_for(const char* path, const char* pkg, char* err, size_t errSize);
+/* RetroDX's handoff (#128, RetrodxBridge.java): a request, lines joined by
+ * '\n' ("info", "setup", "launch", "pickdriver"); out: its reply ("" done
+ * or started, else why not). False if Java couldn't be reached. What comes
+ * later (the setup's answer, a picked driver file) by android_take_retrodx_answer. */
+bool android_retrodx(const char* request, char* out, size_t size);
+bool android_take_retrodx_answer(char* out, size_t size);
 /* The sign-in dialog (username prefilled): false if it couldn't open. Its
  * answer comes later: 1 entered (user, password), -1 cancelled, 0 none yet. */
 bool android_ra_dialog(const char* user);

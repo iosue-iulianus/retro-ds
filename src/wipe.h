@@ -79,6 +79,11 @@ void wipe_pace(void);
  * nothing with Off (Game start animation) or in a scripted run, as a game's
  * start. */
 void wipe_setup_end(Config* c, void (*draw)(void));
+/* The same band across, for another end (line: the log's): NFL 2K5's start
+ * handing over to RetroDX (#128: the owner, Dec 14, 2026, "the same as our
+ * normal game start but in green", the wipe only), black behind it (draw).
+ * False: none (Off, or a scripted run). */
+bool wipe_band_across(Config* c, void (*draw)(void), const char* line);
 
 /* Closing a game to the list: the game's screens as now drawn (without its
  * menu) are kept, then the list's first frames show the band going back

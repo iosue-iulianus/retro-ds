@@ -133,6 +133,7 @@ typedef struct Config {
 	bool setupDone;       /* setup_done: the setup (#81) was finished or skipped, or RetroDS was here before it (prefs.cfg) */
 	bool setupShow;       /* setup_show: the setup opens with the game list anyway (the tests; not kept) */
 	int setupStep;        /* setup_step: the step it opens at, with setup_show (the tests' pictures of each) */
+	bool retrodxDebugTest; /* retrodx_debug_test: NFL 2K5 goes to RetroDX's debug build (io.github.iosue_iulianus.retrodx.debug), never installed by RetroDS: the tests on the owner's Duo leave the installed RetroDX alone (#128) */
 	bool setupFirstStartTest; /* setup_first_start_test: the first-start rule in a scripted run too (the tests, a Duo run; off otherwise) */
 	bool setupFilesTest;  /* setup_files_test: the setup's Your files shown as if All files access weren't allowed (the tests, a Duo run) */
 	char raBannerStyle[8];  /* ra_banner_style (#84): card | pill | corner: how RetroAchievements' notices look */
