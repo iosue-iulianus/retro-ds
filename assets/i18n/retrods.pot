@@ -86,7 +86,7 @@ msgid_plural "%d RetroArch states here"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/game.c:4073 src/game.c:4179 src/pause_menu.c:2949
+#: src/game.c:4076 src/game.c:4182 src/pause_menu.c:2959
 #, c-format
 msgid "%s"
 msgstr ""
@@ -111,7 +111,7 @@ msgstr ""
 msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B"
 msgstr ""
 
-#: src/game.c:3649
+#: src/game.c:3652
 #, c-format
 msgid "%s games need the BIOS %s: put it in %s"
 msgstr ""
@@ -369,7 +369,7 @@ msgstr ""
 msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
 msgstr ""
 
-#: src/sgdb_ui.c:516 src/sgdb_ui.c:547
+#: src/sgdb_ui.c:521 src/sgdb_ui.c:552
 msgid "A: try again."
 msgstr ""
 
@@ -386,7 +386,7 @@ msgstr ""
 msgid "Achievement unlocked · %s"
 msgstr ""
 
-#: src/library.c:3354 src/library.c:5410 src/pause_menu.c:2818
+#: src/library.c:3354 src/library.c:5410 src/pause_menu.c:2828
 msgid "Achievements"
 msgstr ""
 
@@ -416,7 +416,7 @@ msgstr ""
 msgid "All %u achievements unlocked"
 msgstr ""
 
-#: src/config.c:540 src/pause_menu.c:2059
+#: src/config.c:540 src/pause_menu.c:2069
 msgid "All games"
 msgstr ""
 
@@ -432,7 +432,7 @@ msgstr ""
 msgid "Allow opens Android's page for it: switch it on for RetroDS, then come back."
 msgstr ""
 
-#: src/pause_menu.c:3076
+#: src/pause_menu.c:3086
 msgid "Already the value for all games"
 msgstr ""
 
@@ -444,11 +444,11 @@ msgstr ""
 msgid "Always"
 msgstr ""
 
-#: src/pause_menu.c:2136
+#: src/pause_menu.c:2146
 msgid "Always for all games."
 msgstr ""
 
-#: src/pause_menu.c:2109
+#: src/pause_menu.c:2119
 msgid "Always on here"
 msgstr ""
 
@@ -489,7 +489,7 @@ msgstr ""
 msgid "Android won't install v%s over this copy of RetroDS: this copy is a test build made after it, and Android doesn't go back to an earlier build. Keep this one, or uninstall RetroDS and install v%s from github.com/iosue-iulianus/retro-ds/releases (your files in the RetroDS folder are kept)."
 msgstr ""
 
-#: src/retrodx.c:1232 src/retrodx.c:1592
+#: src/retrodx.c:1232 src/retrodx.c:1593
 msgid "Android's file picker couldn't open."
 msgstr ""
 
@@ -539,7 +539,7 @@ msgstr ""
 msgid "Art"
 msgstr ""
 
-#: src/sgdb_ui.c:562
+#: src/sgdb_ui.c:567
 msgid "Art from SteamGridDB (steamgriddb.com), by its contributors."
 msgstr ""
 
@@ -595,7 +595,7 @@ msgstr ""
 msgid "Back to saves next to the games."
 msgstr ""
 
-#: src/game.c:1400
+#: src/game.c:1401
 msgid "Back to where you were before loading"
 msgstr ""
 
@@ -688,11 +688,11 @@ msgstr ""
 msgid "Bug Report"
 msgstr ""
 
-#: src/library.c:3063 src/pause_menu.c:2951
+#: src/library.c:3063 src/pause_menu.c:2961
 msgid "Bug report saved in bug-reports"
 msgstr ""
 
-#: src/game.c:4652 src/pause_menu.c:2949
+#: src/game.c:4655 src/pause_menu.c:2959
 msgid "Bug report saved in bug-reports."
 msgstr ""
 
@@ -704,7 +704,7 @@ msgstr ""
 msgid "Buttons mapped"
 msgstr ""
 
-#: src/sgdb_ui.c:559
+#: src/sgdb_ui.c:564
 #, c-format
 msgid "By %s, from SteamGridDB (steamgriddb.com)"
 msgstr ""
@@ -726,7 +726,7 @@ msgstr ""
 msgid "Can't reach RetroDS's folder, using %s for now: %s"
 msgstr ""
 
-#: src/game.c:861
+#: src/game.c:862
 msgid "Can't rewind further"
 msgstr ""
 
@@ -743,7 +743,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: src/pause_menu.c:3320
+#: src/pause_menu.c:3330
 msgid "Cancel (B)"
 msgstr ""
 
@@ -763,11 +763,11 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: src/pause_menu.c:2142
+#: src/pause_menu.c:2152
 msgid "Changes here are saved for all games"
 msgstr ""
 
-#: src/pause_menu.c:2142
+#: src/pause_menu.c:2152
 msgid "Changes here are saved for this game only"
 msgstr ""
 
@@ -796,19 +796,19 @@ msgstr ""
 msgid "Choose a folder in Android's file picker..."
 msgstr ""
 
-#: src/pause_menu.c:3162
+#: src/pause_menu.c:3172
 msgid "Choose it again to close RetroDS: unsaved progress is lost"
 msgstr ""
 
-#: src/pause_menu.c:3162
+#: src/pause_menu.c:3172
 msgid "Choose it again to close RetroDS: your place is saved"
 msgstr ""
 
-#: src/pause_menu.c:3163
+#: src/pause_menu.c:3173
 msgid "Choose it again to close the game: unsaved progress is lost"
 msgstr ""
 
-#: src/pause_menu.c:3163
+#: src/pause_menu.c:3173
 msgid "Choose it again to close the game: your place is saved"
 msgstr ""
 
@@ -816,7 +816,7 @@ msgstr ""
 msgid "Choose it again to delete every game's own settings. Anything else cancels."
 msgstr ""
 
-#: src/pause_menu.c:3161
+#: src/pause_menu.c:3171
 msgid "Choose it again to load it: Undo comes back here"
 msgstr ""
 
@@ -824,11 +824,11 @@ msgstr ""
 msgid "Choose it again to put every setting back to its default. Anything else cancels."
 msgstr ""
 
-#: src/pause_menu.c:3160
+#: src/pause_menu.c:3170
 msgid "Choose it again to replace it: Undo brings it back"
 msgstr ""
 
-#: src/pause_menu.c:3159
+#: src/pause_menu.c:3169
 msgid "Choose it again to restart: unsaved progress is lost"
 msgstr ""
 
@@ -840,7 +840,7 @@ msgstr ""
 msgid "Choose the folders your games are in. Super Nintendo games: .sfc or .smc. PlayStation games: .cue and .bin, .chd or .pbp. Xbox games: .xiso or .iso."
 msgstr ""
 
-#: src/sgdb_ui.c:520
+#: src/sgdb_ui.c:525
 msgid "Choose the game: its art is looked up again."
 msgstr ""
 
@@ -858,11 +858,11 @@ msgstr ""
 msgid "Chosen here:"
 msgstr ""
 
-#: src/pause_menu.c:3336
+#: src/pause_menu.c:3346
 msgid "Clip deleted"
 msgstr ""
 
-#: src/game.c:4665
+#: src/game.c:4668
 msgid "Clip failed"
 msgstr ""
 
@@ -870,7 +870,7 @@ msgstr ""
 msgid "Clip frame rate"
 msgstr ""
 
-#: src/game.c:4665 src/pause_menu.c:3315
+#: src/game.c:4668 src/pause_menu.c:3325
 msgid "Clip saved"
 msgstr ""
 
@@ -882,7 +882,7 @@ msgstr ""
 msgid "Close game"
 msgstr ""
 
-#: src/pause_menu.c:2514 src/ra.c:2090 src/ra.c:2109
+#: src/pause_menu.c:2524 src/ra.c:2090 src/ra.c:2109
 msgid "Close game?"
 msgstr ""
 
@@ -890,7 +890,7 @@ msgstr ""
 msgid "Close RetroDS"
 msgstr ""
 
-#: src/pause_menu.c:2514
+#: src/pause_menu.c:2524
 msgid "Close RetroDS?"
 msgstr ""
 
@@ -972,7 +972,7 @@ msgstr ""
 msgid "Couldn't connect"
 msgstr ""
 
-#: src/pause_menu.c:3336
+#: src/pause_menu.c:3346
 msgid "Couldn't delete it"
 msgstr ""
 
@@ -990,7 +990,7 @@ msgstr ""
 msgid "Couldn't download the update: %s."
 msgstr ""
 
-#: src/game.c:3637
+#: src/game.c:3640
 #, c-format
 msgid "Couldn't find %s. If it was moved or renamed, rescan your games in the app you started it from."
 msgstr ""
@@ -1018,7 +1018,7 @@ msgstr ""
 msgid "Couldn't move RetroDS's files, they stay in %s"
 msgstr ""
 
-#: src/game.c:3653
+#: src/game.c:3656
 #, c-format
 msgid "Couldn't open %s."
 msgstr ""
@@ -1052,7 +1052,7 @@ msgstr ""
 msgid "Couldn't save"
 msgstr ""
 
-#: src/game.c:2014 src/game.c:2036 src/game.c:2073 src/game.c:2126
+#: src/game.c:2015 src/game.c:2037 src/game.c:2074 src/game.c:2127
 msgid "Couldn't save the bug report."
 msgstr ""
 
@@ -1129,7 +1129,7 @@ msgstr ""
 msgid "Dec"
 msgstr ""
 
-#: src/sgdb_ui.c:475
+#: src/sgdb_ui.c:480
 #, c-format
 msgid "Default (%s)"
 msgstr ""
@@ -1181,19 +1181,19 @@ msgstr ""
 msgid "Downloading %s: %s"
 msgstr ""
 
-#: src/retrodx.c:1196 src/retrodx.c:1531
+#: src/retrodx.c:1196 src/retrodx.c:1532
 msgid "Downloading RetroDX's update..."
 msgstr ""
 
-#: src/retrodx.c:1196 src/retrodx.c:1531
+#: src/retrodx.c:1196 src/retrodx.c:1532
 msgid "Downloading RetroDX..."
 msgstr ""
 
-#: src/retrodx.c:848 src/retrodx.c:1585
+#: src/retrodx.c:848 src/retrodx.c:1586
 msgid "Downloading the graphics driver..."
 msgstr ""
 
-#: src/sgdb_ui.c:557
+#: src/sgdb_ui.c:562
 msgid "Downloading..."
 msgstr ""
 
@@ -1209,7 +1209,7 @@ msgstr ""
 msgid "Earn achievements in casual mode with your retroachievements.org account. RetroDS keeps an encrypted sign-in token on this device."
 msgstr ""
 
-#: src/pause_menu.c:232 src/pause_menu.c:2581
+#: src/pause_menu.c:232 src/pause_menu.c:2591
 msgid "Empty"
 msgstr ""
 
@@ -1274,7 +1274,7 @@ msgstr ""
 msgid "Fast forward"
 msgstr ""
 
-#: src/game.c:865
+#: src/game.c:866
 msgid "Fast forwarding..."
 msgstr ""
 
@@ -1306,7 +1306,7 @@ msgstr ""
 msgid "Follows how you hold the phone, and Android's own rotation lock."
 msgstr ""
 
-#: src/sgdb_ui.c:483
+#: src/sgdb_ui.c:488
 msgid "For this game only. Default follows Settings > Look and Feel."
 msgstr ""
 
@@ -1334,7 +1334,7 @@ msgstr ""
 msgid "Gallery"
 msgstr ""
 
-#: src/library.c:5756 src/pause_menu.c:2125 src/pause_menu.c:2128
+#: src/library.c:5756 src/pause_menu.c:2135 src/pause_menu.c:2138
 msgid "Game"
 msgstr ""
 
@@ -1366,7 +1366,7 @@ msgstr ""
 msgid "Game names (list view)"
 msgstr ""
 
-#: src/pause_menu.c:3253
+#: src/pause_menu.c:3263
 msgid "Game restarted"
 msgstr ""
 
@@ -1446,7 +1446,7 @@ msgstr ""
 msgid "Here, on this screen"
 msgstr ""
 
-#: src/sgdb_ui.c:431
+#: src/sgdb_ui.c:436
 msgid "Heroes"
 msgstr ""
 
@@ -1563,7 +1563,7 @@ msgstr ""
 msgid "In the grid view, each game's tile is its art with its logo where Game logo position puts it."
 msgstr ""
 
-#: src/sgdb_ui.c:507 src/sgdb_ui.c:511 src/sgdb_ui.c:537 src/sgdb_ui.c:541
+#: src/sgdb_ui.c:512 src/sgdb_ui.c:516 src/sgdb_ui.c:542 src/sgdb_ui.c:546
 msgid "In use"
 msgstr ""
 
@@ -1722,7 +1722,7 @@ msgstr ""
 msgid "Later: Settings > System > Folders."
 msgstr ""
 
-#: src/sgdb_ui.c:431
+#: src/sgdb_ui.c:436
 msgid "Layout"
 msgstr ""
 
@@ -1778,24 +1778,24 @@ msgstr ""
 msgid "List only second-screen games"
 msgstr ""
 
-#: src/pause_menu.c:2524
+#: src/pause_menu.c:2534
 msgid "Load"
 msgstr ""
 
-#: src/pause_menu.c:3235
+#: src/pause_menu.c:3245
 msgid "Load failed"
 msgstr ""
 
-#: src/game.c:4065 src/game.c:4173
+#: src/game.c:4068 src/game.c:4176
 msgid "Load failed."
 msgstr ""
 
-#: src/pause_menu.c:2520
+#: src/pause_menu.c:2530
 #, c-format
 msgid "Load Slot %d"
 msgstr ""
 
-#: src/pause_menu.c:2512
+#: src/pause_menu.c:2522
 #, c-format
 msgid "Load Slot %d?"
 msgstr ""
@@ -1830,7 +1830,7 @@ msgstr ""
 msgid "Locked %d"
 msgstr ""
 
-#: src/sgdb_ui.c:431
+#: src/sgdb_ui.c:436
 msgid "Logos"
 msgstr ""
 
@@ -1854,7 +1854,7 @@ msgstr ""
 msgid "Looking for the game on SteamGridDB..."
 msgstr ""
 
-#: src/sgdb_ui.c:545
+#: src/sgdb_ui.c:550
 msgid "Looking on SteamGridDB..."
 msgstr ""
 
@@ -1922,7 +1922,7 @@ msgstr ""
 msgid "Moving it: Up / Down or tap where it goes, then A (or tap it again). The one lower in the list is applied later"
 msgstr ""
 
-#: src/sgdb_ui.c:223
+#: src/sgdb_ui.c:228
 msgid "Name"
 msgstr ""
 
@@ -1962,7 +1962,7 @@ msgstr ""
 msgid "NFL 2K5 plays in RetroDX (Beta), a separate app for Xbox games. RetroDS downloads it from RetroDX's releases on GitHub, and Android asks you to install it."
 msgstr ""
 
-#: src/retrodx.c:1566
+#: src/retrodx.c:1567
 msgid "NFL 2K5's one-time setup runs again at its next start."
 msgstr ""
 
@@ -1975,15 +1975,15 @@ msgstr ""
 msgid "No answer from SteamGridDB: is the device online?"
 msgstr ""
 
-#: src/sgdb_ui.c:530
+#: src/sgdb_ui.c:535
 msgid "No art"
 msgstr ""
 
-#: src/pause_menu.c:3186
+#: src/pause_menu.c:3196
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr ""
 
-#: src/game.c:3388
+#: src/game.c:3389
 msgid "No clip to save yet"
 msgstr ""
 
@@ -2015,11 +2015,11 @@ msgstr ""
 msgid "No games found"
 msgstr ""
 
-#: src/sgdb_ui.c:550
+#: src/sgdb_ui.c:555
 msgid "No heroes for this game on SteamGridDB."
 msgstr ""
 
-#: src/sgdb_ui.c:550
+#: src/sgdb_ui.c:555
 msgid "No logos for this game on SteamGridDB."
 msgstr ""
 
@@ -2027,7 +2027,7 @@ msgstr ""
 msgid "No patches here yet"
 msgstr ""
 
-#: src/game.c:4063 src/game.c:4171
+#: src/game.c:4066 src/game.c:4174
 msgid "No quick state saved yet."
 msgstr ""
 
@@ -2088,11 +2088,11 @@ msgstr ""
 msgid "Not installed. Install asks again."
 msgstr ""
 
-#: src/sgdb_ui.c:423
+#: src/sgdb_ui.c:428
 msgid "Not matched on SteamGridDB yet"
 msgstr ""
 
-#: src/sgdb_ui.c:544
+#: src/sgdb_ui.c:549
 msgid "Not matched on SteamGridDB: find the game on the Search tab."
 msgstr ""
 
@@ -2100,7 +2100,7 @@ msgstr ""
 msgid "Not now"
 msgstr ""
 
-#: src/game.c:3796
+#: src/game.c:3799
 msgid "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states."
 msgstr ""
 
@@ -2120,7 +2120,7 @@ msgstr ""
 msgid "Not supported by RetroAchievements"
 msgstr ""
 
-#: src/library.c:3037 src/pause_menu.c:2923
+#: src/library.c:3037 src/pause_menu.c:2933
 msgid "Note"
 msgstr ""
 
@@ -2128,7 +2128,7 @@ msgstr ""
 msgid "Nothing"
 msgstr ""
 
-#: src/sgdb_ui.c:519
+#: src/sgdb_ui.c:524
 msgid "Nothing found by that name."
 msgstr ""
 
@@ -2144,12 +2144,12 @@ msgstr ""
 msgid "Nothing mapped"
 msgstr ""
 
-#: src/pause_menu.c:3221
+#: src/pause_menu.c:3231
 #, c-format
 msgid "Nothing saved in slot %d yet"
 msgstr ""
 
-#: src/game.c:1834
+#: src/game.c:1835
 msgid "Nothing to report yet."
 msgstr ""
 
@@ -2257,7 +2257,7 @@ msgstr ""
 msgid "Outer bezel color"
 msgstr ""
 
-#: src/pause_menu.c:2098
+#: src/pause_menu.c:2108
 msgid "Overlay colors and logo"
 msgstr ""
 
@@ -2277,7 +2277,7 @@ msgstr ""
 msgid "Overlays"
 msgstr ""
 
-#: src/library.c:3424 src/pause_menu.c:1998
+#: src/library.c:3424 src/pause_menu.c:2008
 msgid "Overlays are off"
 msgstr ""
 
@@ -2331,7 +2331,7 @@ msgstr ""
 msgid "Patches"
 msgstr ""
 
-#: src/game.c:3785
+#: src/game.c:3788
 msgid "Patches changed"
 msgstr ""
 
@@ -2339,7 +2339,7 @@ msgstr ""
 msgid "Patches changed since the game started"
 msgstr ""
 
-#: src/game.c:3785
+#: src/game.c:3788
 msgid "Patches changed: carrying on from where you were"
 msgstr ""
 
@@ -2379,7 +2379,7 @@ msgstr ""
 msgid "Pink"
 msgstr ""
 
-#: src/game.c:4090
+#: src/game.c:4093
 msgid "Pinned: the bar stays up."
 msgstr ""
 
@@ -2609,7 +2609,7 @@ msgstr ""
 msgid "Restart game"
 msgstr ""
 
-#: src/pause_menu.c:2514
+#: src/pause_menu.c:2524
 msgid "Restart?"
 msgstr ""
 
@@ -2617,11 +2617,11 @@ msgstr ""
 msgid "Resume"
 msgstr ""
 
-#: src/game.c:3791
+#: src/game.c:3794
 msgid "Resumed"
 msgstr ""
 
-#: src/game.c:3790
+#: src/game.c:3793
 #, c-format
 msgid "Resumed from slot %d"
 msgstr ""
@@ -2671,12 +2671,12 @@ msgstr ""
 msgid "RetroDS can't save in this folder: choose another"
 msgstr ""
 
-#: src/game.c:3642
+#: src/game.c:3645
 #, c-format
 msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
 msgstr ""
 
-#: src/pause_menu.c:1997
+#: src/pause_menu.c:2007
 msgid "RetroDS draws this game's second screen to fit"
 msgstr ""
 
@@ -2791,7 +2791,7 @@ msgstr ""
 msgid "RetroDX couldn't be asked: %s."
 msgstr ""
 
-#: src/retrodx.c:1523 src/retrodx.c:1559
+#: src/retrodx.c:1524 src/retrodx.c:1560
 msgid "RetroDX didn't open."
 msgstr ""
 
@@ -2847,7 +2847,7 @@ msgstr ""
 msgid "Rewind length"
 msgstr ""
 
-#: src/game.c:855 src/game.c:861
+#: src/game.c:856 src/game.c:862
 msgid "Rewinding..."
 msgstr ""
 
@@ -2897,7 +2897,7 @@ msgstr ""
 msgid "Run the setup again any time: Settings > System > Setup."
 msgstr ""
 
-#: src/pause_menu.c:3087
+#: src/pause_menu.c:3097
 msgid "Same as all games again"
 msgstr ""
 
@@ -2905,11 +2905,11 @@ msgstr ""
 msgid "Sample achievement"
 msgstr ""
 
-#: src/pause_menu.c:2523
+#: src/pause_menu.c:2533
 msgid "Save"
 msgstr ""
 
-#: src/pause_menu.c:3320
+#: src/pause_menu.c:3330
 msgid "Save (A)"
 msgstr ""
 
@@ -2917,11 +2917,11 @@ msgstr ""
 msgid "Save clip"
 msgstr ""
 
-#: src/pause_menu.c:3203
+#: src/pause_menu.c:3213
 msgid "Save failed"
 msgstr ""
 
-#: src/game.c:4060 src/game.c:4168
+#: src/game.c:4063 src/game.c:4171
 msgid "Save failed."
 msgstr ""
 
@@ -2929,7 +2929,7 @@ msgstr ""
 msgid "Save files"
 msgstr ""
 
-#: src/pause_menu.c:2584
+#: src/pause_menu.c:2594
 msgid "Save here to come back to this moment"
 msgstr ""
 
@@ -2937,7 +2937,7 @@ msgstr ""
 msgid "Save on quit"
 msgstr ""
 
-#: src/pause_menu.c:2513
+#: src/pause_menu.c:2523
 #, c-format
 msgid "Save over Slot %d?"
 msgstr ""
@@ -2951,7 +2951,7 @@ msgstr ""
 msgid "Save state %d"
 msgstr ""
 
-#: src/pause_menu.c:2650
+#: src/pause_menu.c:2660
 msgid "Save states"
 msgstr ""
 
@@ -2963,7 +2963,7 @@ msgstr ""
 msgid "Save states: Shared with RetroArch"
 msgstr ""
 
-#: src/pause_menu.c:2520
+#: src/pause_menu.c:2530
 #, c-format
 msgid "Save to Slot %d"
 msgstr ""
@@ -2972,19 +2972,19 @@ msgstr ""
 msgid "Save-state picture"
 msgstr ""
 
-#: src/pause_menu.c:3231
+#: src/pause_menu.c:3241
 msgid "Saved by another emulator: can't load it"
 msgstr ""
 
-#: src/pause_menu.c:2999
+#: src/pause_menu.c:3009
 msgid "Saved for all games"
 msgstr ""
 
-#: src/pause_menu.c:2999
+#: src/pause_menu.c:3009
 msgid "Saved for all games: this game keeps its own value"
 msgstr ""
 
-#: src/pause_menu.c:2053 src/pause_menu.c:2999
+#: src/pause_menu.c:2063 src/pause_menu.c:3009
 msgid "Saved for this game"
 msgstr ""
 
@@ -3013,7 +3013,7 @@ msgstr ""
 msgid "Saving %s..."
 msgstr ""
 
-#: src/game.c:3388
+#: src/game.c:3389
 msgid "Saving the clip..."
 msgstr ""
 
@@ -3029,19 +3029,19 @@ msgstr ""
 msgid "Scanlines on/off"
 msgstr ""
 
-#: src/pause_menu.c:2525
+#: src/pause_menu.c:2535
 msgid "Screenshot"
 msgstr ""
 
-#: src/pause_menu.c:3336
+#: src/pause_menu.c:3346
 msgid "Screenshot deleted"
 msgstr ""
 
-#: src/game.c:3364
+#: src/game.c:3365
 msgid "Screenshot failed"
 msgstr ""
 
-#: src/game.c:3364 src/pause_menu.c:3316
+#: src/game.c:3365 src/pause_menu.c:3326
 msgid "Screenshot saved"
 msgstr ""
 
@@ -3049,24 +3049,24 @@ msgstr ""
 msgid "Sea"
 msgstr ""
 
-#: src/sgdb_ui.c:431
+#: src/sgdb_ui.c:436
 msgid "Search"
 msgstr ""
 
-#: src/sgdb_ui.c:223
+#: src/sgdb_ui.c:228
 msgid "Search SteamGridDB"
 msgstr ""
 
-#: src/sgdb_ui.c:497
+#: src/sgdb_ui.c:502
 msgid "Search SteamGridDB..."
 msgstr ""
 
-#: src/sgdb_ui.c:496
+#: src/sgdb_ui.c:501
 #, c-format
 msgid "Search: %s"
 msgstr ""
 
-#: src/sgdb_ui.c:514
+#: src/sgdb_ui.c:519
 msgid "Searching..."
 msgstr ""
 
@@ -3167,35 +3167,35 @@ msgstr ""
 msgid "Shader"
 msgstr ""
 
-#: src/game.c:946
+#: src/game.c:947
 msgid "Shader: LCD Grid"
 msgstr ""
 
-#: src/game.c:946
+#: src/game.c:947
 msgid "Shader: Off"
 msgstr ""
 
-#: src/game.c:946
+#: src/game.c:947
 msgid "Shader: Scanlines"
 msgstr ""
 
-#: src/game.c:946
+#: src/game.c:947
 msgid "Shader: Soft Cells"
 msgstr ""
 
-#: src/game.c:947
+#: src/game.c:948
 msgid "Shader: Subpixels"
 msgstr ""
 
-#: src/game.c:947
+#: src/game.c:948
 msgid "Shader: Subpixels (Light)"
 msgstr ""
 
-#: src/game.c:947
+#: src/game.c:948
 msgid "Shader: Subpixels (Strong)"
 msgstr ""
 
-#: src/pause_menu.c:3320
+#: src/pause_menu.c:3330
 msgid "Share (Y)"
 msgstr ""
 
@@ -3282,12 +3282,12 @@ msgstr ""
 msgid "Skipped in %d s if nothing is pressed"
 msgstr ""
 
-#: src/pause_menu.c:2596 src/pause_menu.c:2664
+#: src/pause_menu.c:2606 src/pause_menu.c:2674
 #, c-format
 msgid "Slot %d"
 msgstr ""
 
-#: src/pause_menu.c:3224
+#: src/pause_menu.c:3234
 #, c-format
 msgid "Slot %d loaded"
 msgstr ""
@@ -3381,7 +3381,7 @@ msgstr ""
 msgid "Sound delay"
 msgstr ""
 
-#: src/game.c:4343
+#: src/game.c:4346
 #, c-format
 msgid "Sound delay raised to %d ms: the sound kept breaking up"
 msgstr ""
@@ -3402,16 +3402,16 @@ msgstr ""
 msgid "Starting a game picks up where you closed it (Save on quit off: from your newest slot)."
 msgstr ""
 
-#: src/game.c:4064 src/game.c:4172
+#: src/game.c:4067 src/game.c:4175
 msgid "State loaded."
 msgstr ""
 
-#: src/pause_menu.c:3198
+#: src/pause_menu.c:3208
 #, c-format
 msgid "State saved to slot %d"
 msgstr ""
 
-#: src/game.c:4060 src/game.c:4167
+#: src/game.c:4063 src/game.c:4170
 msgid "State saved."
 msgstr ""
 
@@ -3435,7 +3435,7 @@ msgstr ""
 msgid "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
 msgstr ""
 
-#: src/sgdb_ui.c:547
+#: src/sgdb_ui.c:552
 msgid "SteamGridDB didn't answer."
 msgstr ""
 
@@ -3451,7 +3451,7 @@ msgstr ""
 msgid "SteamGridDB's answer couldn't be read."
 msgstr ""
 
-#: src/sgdb_ui.c:422
+#: src/sgdb_ui.c:427
 #, c-format
 msgid "SteamGridDB: %s"
 msgstr ""
@@ -3486,7 +3486,7 @@ msgstr ""
 msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
 msgstr ""
 
-#: src/pause_menu.c:2003
+#: src/pause_menu.c:2013
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr ""
 
@@ -3534,11 +3534,11 @@ msgstr ""
 msgid "Take screenshot"
 msgstr ""
 
-#: src/game.c:4077
+#: src/game.c:4080
 msgid "Tap again to close RetroDS."
 msgstr ""
 
-#: src/game.c:830
+#: src/game.c:831
 msgid "Tap the screen to open the menu"
 msgstr ""
 
@@ -3588,7 +3588,7 @@ msgstr ""
 msgid "The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."
 msgstr ""
 
-#: src/pause_menu.c:2101
+#: src/pause_menu.c:2111
 msgid "The bezel's colors and logo, for this game or all games"
 msgstr ""
 
@@ -3639,11 +3639,11 @@ msgstr ""
 msgid "The game's logo bobs gently over the art on the top screen."
 msgstr ""
 
-#: src/sgdb_ui.c:223
+#: src/sgdb_ui.c:228
 msgid "The game's name, as SteamGridDB knows it."
 msgstr ""
 
-#: src/sgdb_ui.c:530
+#: src/sgdb_ui.c:535
 msgid "The game's own logo"
 msgstr ""
 
@@ -3672,7 +3672,7 @@ msgstr ""
 msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
 msgstr ""
 
-#: src/pause_menu.c:2100
+#: src/pause_menu.c:2110
 msgid "The last 10 seconds of play, your settings and the log, with a note from you. Saved in bug-reports."
 msgstr ""
 
@@ -3744,7 +3744,7 @@ msgstr ""
 msgid "the right shoulder button"
 msgstr ""
 
-#: src/sgdb_ui.c:516
+#: src/sgdb_ui.c:521
 msgid "The search didn't work."
 msgstr ""
 
@@ -3760,7 +3760,7 @@ msgstr ""
 msgid "The second screen"
 msgstr ""
 
-#: src/library.c:3425 src/pause_menu.c:1999
+#: src/library.c:3425 src/pause_menu.c:2009
 msgid "The shader is off"
 msgstr ""
 
@@ -3776,7 +3776,7 @@ msgstr ""
 msgid "The sound when you unlock an achievement. Green and Blue are two sets of sounds."
 msgstr ""
 
-#: src/game.c:1409 src/pause_menu.c:3216
+#: src/game.c:1410 src/pause_menu.c:3226
 msgid "The state saved over is back"
 msgstr ""
 
@@ -3828,11 +3828,11 @@ msgstr ""
 msgid "This folder can't be opened"
 msgstr ""
 
-#: src/pause_menu.c:58 src/pause_menu.c:2059
+#: src/pause_menu.c:58 src/pause_menu.c:2069
 msgid "This game"
 msgstr ""
 
-#: src/pause_menu.c:2132
+#: src/pause_menu.c:2142
 msgid "This game has its own value. X or tap Game: use the all-games value"
 msgstr ""
 
@@ -3863,15 +3863,15 @@ msgstr ""
 msgid "This RetroDX is older than NFL 2K5 needs: choose RetroDX to update it."
 msgstr ""
 
-#: src/retrodx.c:1560
+#: src/retrodx.c:1561
 msgid "This RetroDX opens at its library: its settings are behind its gear."
 msgstr ""
 
-#: src/pause_menu.c:3233
+#: src/pause_menu.c:3243
 msgid "This state can't be read"
 msgstr ""
 
-#: src/game.c:1438
+#: src/game.c:1439
 #, c-format
 msgid "This state was saved %s: it may not work"
 msgstr ""
@@ -3935,7 +3935,7 @@ msgstr ""
 msgid "Turns this ROM into another official release: %s"
 msgstr ""
 
-#: src/sgdb_ui.c:513
+#: src/sgdb_ui.c:518
 msgid "Type the name, then Enter (Escape to cancel)."
 msgstr ""
 
@@ -3947,19 +3947,19 @@ msgstr ""
 msgid "Type your key, then Enter (Esc: cancel):"
 msgstr ""
 
-#: src/pause_menu.c:2517
+#: src/pause_menu.c:2527
 msgid "Undo"
 msgstr ""
 
-#: src/game.c:1400 src/game.c:1409 src/pause_menu.c:3216
+#: src/game.c:1401 src/game.c:1410 src/pause_menu.c:3226
 msgid "Undo failed"
 msgstr ""
 
-#: src/pause_menu.c:2517
+#: src/pause_menu.c:2527
 msgid "Undo load"
 msgstr ""
 
-#: src/pause_menu.c:2517
+#: src/pause_menu.c:2527
 msgid "Undo save"
 msgstr ""
 
@@ -3997,7 +3997,7 @@ msgstr ""
 msgid "Unlocks will be sent when the connection is back"
 msgstr ""
 
-#: src/game.c:4090
+#: src/game.c:4093
 msgid "Unpinned: the bar hides after 5 seconds."
 msgstr ""
 
@@ -4060,7 +4060,7 @@ msgstr ""
 msgid "Video clips"
 msgstr ""
 
-#: src/library.c:3427 src/pause_menu.c:2000
+#: src/library.c:3427 src/pause_menu.c:2010
 msgid "Video clips are off"
 msgstr ""
 
@@ -4125,7 +4125,7 @@ msgstr ""
 msgid "What the top face button gives the game."
 msgstr ""
 
-#: src/library.c:3037 src/pause_menu.c:2923
+#: src/library.c:3037 src/pause_menu.c:2933
 msgid "What went wrong? A few words help; you can leave it empty."
 msgstr ""
 
@@ -4161,7 +4161,7 @@ msgstr ""
 msgid "with"
 msgstr ""
 
-#: src/game.c:1429
+#: src/game.c:1430
 #, c-format
 msgid "with %s"
 msgstr ""
@@ -4174,12 +4174,12 @@ msgstr ""
 msgid "With a patch on, the game keeps its own save states: off, it uses the original's (a state can come out garbled in the other)"
 msgstr ""
 
-#: src/game.c:1434
+#: src/game.c:1435
 #, c-format
 msgid "with another dump of the game (%s)"
 msgstr ""
 
-#: src/game.c:1436
+#: src/game.c:1437
 msgid "with another version of the game (other patches, or another ROM)"
 msgstr ""
 
@@ -4191,7 +4191,7 @@ msgstr ""
 msgid "With tags, like (USA)"
 msgstr ""
 
-#: src/game.c:1434
+#: src/game.c:1435
 #, c-format
 msgid "with the unchanged game (%s)"
 msgstr ""
@@ -4204,7 +4204,7 @@ msgstr ""
 msgid "Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."
 msgstr ""
 
-#: src/game.c:1428
+#: src/game.c:1429
 msgid "without the patches on"
 msgstr ""
 
@@ -4296,7 +4296,7 @@ msgstr ""
 msgid "Your Xbox games"
 msgstr ""
 
-#: src/library.c:4298 src/pause_menu.c:2120 src/pause_menu.c:2604 src/sgdb_ui.c:481
+#: src/library.c:4298 src/pause_menu.c:2130 src/pause_menu.c:2614 src/sgdb_ui.c:486
 msgid "‹"
 msgstr ""
 

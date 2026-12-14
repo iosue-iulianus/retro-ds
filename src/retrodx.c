@@ -509,7 +509,7 @@ RetrodxStatus retrodx_status(const Config* cfg) {
 	static Uint32 askedAt;
 	static RetrodxStatus last;
 	static bool asked;
-	Uint32 now = SDL_GetTicks();
+	Uint32 now = ui_clock_ms(); /* (the tests' clock: #141) */
 	if (!cfg) return RETRODX_NOT_INSTALLED;
 	if (asked && now - askedAt < 2000 && R.phase == PH_IDLE) return last;
 	long long at = 0;
@@ -1506,7 +1506,8 @@ const char* retrodx_row_off(const Config* cfg, const char* id) {
 	return NULL;
 }
 
-/* the steps' value: sent once the player stops stepping (one handoff, not one a press) */
+/* the steps' value: sent once the player stops stepping (one handoff, not one a press); timed on
+ * ui_clock_ms, which the tests run a game frame a tick (#141: on SDL's clock a busy PC made it one a press) */
 #define ROW_SETTLE_MS 1200
 
 void retrodx_row_use(Config* cfg, const char* id, int dir) {
@@ -1539,12 +1540,12 @@ void retrodx_row_use(Config* cfg, const char* id, int dir) {
 	record_values(cfg, drv, sizeof(drv), &scale, &fps);
 	if (!strcmp(id, "@rdx_fps")) {
 		R.pendFps = !(R.pendingFps ? R.pendFps : fps > 0);
-		R.pendingFps = true, R.pendingAt = SDL_GetTicks();
+		R.pendingFps = true, R.pendingAt = ui_clock_ms();
 	} else if (!strcmp(id, "@rdx_scale")) {
 		const RetrodxDevice* d = retrodx_this_device();
 		int v = R.pendingScale ? R.pendScale : scale > 0 ? scale : d && d->renderScale ? d->renderScale : 1;
 		R.pendScale = (v - 1 + (dir < 0 ? 3 : 1)) % 4 + 1;
-		R.pendingScale = true, R.pendingAt = SDL_GetTicks();
+		R.pendingScale = true, R.pendingAt = ui_clock_ms();
 	} else if (!strcmp(id, "@rdx_driver")) {
 		int ch[3], n = driver_choices(ch), at = 0;
 		int cur = R.pendingDriver ? R.pendDriver : !strcmp(drv, "system") ? DRV_SYSTEM : (drv[0] && ch[0] == DRV_RECOMMENDED) ? DRV_RECOMMENDED : DRV_FILE;
@@ -1552,7 +1553,7 @@ void retrodx_row_use(Config* cfg, const char* id, int dir) {
 			if (ch[i] == cur) at = i;
 		}
 		R.pendDriver = ch[(at + (dir < 0 ? n - 1 : 1)) % n];
-		R.pendingDriver = true, R.pendingAt = SDL_GetTicks();
+		R.pendingDriver = true, R.pendingAt = ui_clock_ms();
 	} else if (!strcmp(id, "@rdx_settings") && dir > 0) {
 		/* RetroDX's own Settings, where it answers the action (hakux-ds #88); else RetroDX */
 		snprintf(req, sizeof(req), "open\n%s\n%s\nsettings", package(cfg), RDX_PREFIX);
@@ -1570,7 +1571,7 @@ void retrodx_row_use(Config* cfg, const char* id, int dir) {
 
 void retrodx_poll(Config* cfg) {
 	/* the steps settled: sent to RetroDX (a driver to download first, a file to pick first) */
-	if ((R.pendingScale || R.pendingDriver || R.pendingFps) && R.phase == PH_IDLE && SDL_GetTicks() - R.pendingAt > ROW_SETTLE_MS) {
+	if ((R.pendingScale || R.pendingDriver || R.pendingFps) && R.phase == PH_IDLE && ui_clock_ms() - R.pendingAt > ROW_SETTLE_MS) {
 		R.fromSettings = true;
 		R.device = retrodx_this_device();
 		R.scale = R.pendingScale ? R.pendScale : 0;
