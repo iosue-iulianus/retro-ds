@@ -882,7 +882,7 @@ void retrodx_draw(const Config* cfg) {
 		y = r.y + r.h + px * 4;
 	}
 	if (pg == PG_INSTALL && R.phase == PH_PAGES && !R.msg[0])
-		y = ui_font_wrap(scr, TF_BODY, g.x, y + px * 2, g.w, px * 4, tr("Nothing is downloaded until you choose Install."), C_DIM) + px * 3;
+		y = ui_font_wrap(scr, TF_BODY, g.x, y + px * 2, g.w, px * 4, R.update ? tr("Nothing is downloaded until you choose Update.") : tr("Nothing is downloaded until you choose Install."), C_DIM) + px * 3;
 	if (R.msg[0]) {
 		char line[500];
 		if ((R.phase == PH_FETCH || R.phase == PH_DRIVER) && R.workState == 0) snprintf(line, sizeof(line), "%s %d%%", R.msg, R.percent);
@@ -901,12 +901,13 @@ void retrodx_draw(const Config* cfg) {
 	}
 }
 
-/* the page's default row: the choice made, else Next (or Back where there's no Next) */
+/* the page's default: Next, the recommended choice already made (one tap takes it: #128), or
+ * Back where there's no Next */
 static void default_sel(void) {
 	if (R.sel >= 0) return;
 	const char* labels[4];
 	int chosen, pg = page_now(), n = page_rows(pg, labels, &chosen);
-	R.sel = chosen >= 0 ? chosen : next_label(pg) ? n + 1 : n;
+	R.sel = next_label(pg) ? n + 1 : n;
 }
 
 /* ------------------------------------------------------------ the setup's input */

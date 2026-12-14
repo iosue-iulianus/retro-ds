@@ -1308,6 +1308,312 @@
      "match": "setup: Your games"
     }
    ]
+  },
+  {
+   "id": "app-retrodx-found",
+   "rules": [],
+   "expect": "#128: NFL 2K5 in the Xbox games folder (a stand-in disc, tools/xbox_disc.py) is found by its disc's XBE title ID, listed, and its page says RetroDX isn't installed.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "0 0"
+   },
+   "golden": [],
+   "script": [
+    "60 SHOT:list"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "found by its disc",
+     "match": "retrodx: .*: NFL 2K5 \\(title 53450030, ESPN NFL 2K5\\)"
+    }
+   ]
+  },
+  {
+   "id": "app-retrodx-first-start",
+   "rules": [],
+   "expect": "#128: the first start with RetroDX installed but not set up, on the Duo in Retro controller style: the driver (Turnip recommended), the resolution (3x), the controller style banner, then the setup with the Xbox folder, Turnip and 3x, RetroDX's answer read, remembered, and the launch.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "0"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+60 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the setup's pages planned",
+     "match": "retrodx: NFL 2K5 chosen: .*\\(handoff 1\\), to set up, Xbox style banner; device Retroid Pocket Duo"
+    },
+    {
+     "type": "log",
+     "what": "Turnip (not downloaded by the stand-in)",
+     "match": "retrodx: would download https://github.com/sherft2607/turnip-adreno722-duo/releases/download/5.1/Turnip-Duo-v5.1.zip"
+    },
+    {
+     "type": "log",
+     "what": "the setup: the folder, Turnip, 3x",
+     "match": "retrodx: request setup\\|io.github.iosue_iulianus.retrodx\\|io.github.iosue_iulianus.retrodx\\|\\S+/xbox\\|\\S+/Turnip-Duo-v5.1.zip\\|3$"
+    },
+    {
+     "type": "log",
+     "what": "set up and remembered",
+     "match": "retrodx: set up \\(driver Turnip Duo v5.1, 3x\\)"
+    },
+    {
+     "type": "log",
+     "what": "then the launch",
+     "match": "retrodx: request launch\\|io.github.iosue_iulianus.retrodx\\|\\S+\\|\\S+/ESPN NFL 2K5 \\(USA\\).xiso$"
+    }
+   ]
+  },
+  {
+   "id": "app-retrodx-later-start",
+   "rules": [],
+   "expect": "#128: a later start, RetroDX set up before (the same install) and the Duo already in Xbox controller style: straight in, no setup, no banner.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+30 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "straight in",
+     "match": "retrodx: NFL 2K5 chosen: .*, set up, straight in; device"
+    },
+    {
+     "type": "log",
+     "what": "the launch",
+     "match": "retrodx: request launch"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup"
+   ]
+  },
+  {
+   "id": "app-retrodx-banner-only",
+   "rules": [],
+   "expect": "#128: RetroDX set up, but the Duo is back in Retro controller style: only the owner's banner, then the launch, no setup sent again.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "0"
+   },
+   "golden": [],
+   "before": {
+    "state": "list",
+    "settings": {
+     "rom_dir_xbox": "{xbox}",
+     "library_view": "list"
+    },
+    "script": [
+     "60 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+10 A",
+     "+4 -",
+     "+60 SHOT:after"
+    ]
+   },
+   "script": [
+    "60 A",
+    "+4 -",
+    "+20 SHOT:banner",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the banner only",
+     "match": "retrodx: NFL 2K5 chosen: .*, set up, Xbox style banner; device"
+    },
+    {
+     "type": "log",
+     "what": "the launch",
+     "match": "retrodx: request launch"
+    }
+   ],
+   "never_log": [
+    "retrodx: request setup"
+   ]
+  },
+  {
+   "id": "app-retrodx-thor",
+   "rules": [],
+   "expect": "#128: on an AYN Thor (model Thor, maker AYN): no driver of its own (the system driver chosen), 3x, no controller style banner (its setting isn't known).",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "AYN|Thor|SM8550",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "0"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+60 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the Thor, no banner",
+     "match": "retrodx: NFL 2K5 chosen: .*, to set up; device AYN Thor"
+    },
+    {
+     "type": "log",
+     "what": "the system driver, 3x",
+     "match": "retrodx: request setup\\|.*\\|system\\|3$"
+    }
+   ],
+   "never_log": [
+    "would download"
+   ]
+  },
+  {
+   "id": "app-retrodx-old",
+   "rules": [],
+   "expect": "#128: a RetroDX from before dev-6 answers without render_scale: offered as an update (the install page), not taken as set up.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "RETRODS_TEST_RETRODX_SETUP": "ok|applied|||-1|1|/roms/xbox|Turnip Duo v5.1|"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:update"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "an update offered",
+     "match": "retrodx: this RetroDX is older than NFL 2K5 needs: update it"
+    }
+   ],
+   "never_log": [
+    "retrodx: set up \\(",
+    "retrodx: request launch"
+   ]
+  },
+  {
+   "id": "app-retrodx-folder",
+   "rules": [],
+   "expect": "#128: RetroDX can't read the Xbox folder yet (missing games_folder): no launch; the page says so and Try again sends the setup again.",
+   "state": "list",
+   "settings": {
+    "rom_dir_xbox": "{xbox}",
+    "library_view": "list"
+   },
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
+    "RETRODS_TEST_RETRODX": "1 1000",
+    "RETRODS_TEST_XBOX_STYLE": "1",
+    "RETRODS_TEST_RETRODX_SETUP": "ok|incomplete|games_folder||3|1||Turnip Duo v5.1|"
+   },
+   "golden": [],
+   "script": [
+    "60 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:folder",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:again"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the folder missing",
+     "match": "retrodx: setup answered: ok, incomplete, missing \\[games_folder\\]"
+    }
+   ],
+   "never_log": [
+    "retrodx: request launch"
+   ]
   }
  ]
 }
