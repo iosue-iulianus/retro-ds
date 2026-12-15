@@ -21,6 +21,10 @@
     <!-- Settings > Updates hands the new APK to Android's installer (which asks
          the player to allow RetroDS to install apps the first time) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- After an update from Settings > Updates: "RetroDS was updated. Tap to
+         open." (Android 10 and later let no app open itself then; asked for
+         when the player chooses Update now, Android 13 and later; #89) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- RetroDX (#128): RetroDS finds it by its package (its debug build for the tests) -->
     <queries>
@@ -79,6 +83,16 @@
             android:launchMode="singleTop"
             android:preferMinimalPostProcessing="true"
             android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|density" />
+        <!-- RetroDS installed over itself (Settings > Updates): Android tells
+             the new version, which opens the game list again or, where
+             Android won't let it, posts a notification that does (#89) -->
+        <receiver
+            android:name=".UpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- The graphics driver handed to RetroDX with its setup (#128): read-only, by grant -->
         <provider
             android:name=".RetrodxFiles"

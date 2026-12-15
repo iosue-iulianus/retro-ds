@@ -6,4 +6,8 @@
     <string name="files_open">继续</string>
     <string name="files_not_now">以后再说</string>
     <string name="need_files">RetroDS 需要“所有文件的访问权限”才能读取你的 ROM 文件夹。请打开它，然后返回。</string>
+    <!-- after an update from Settings > Updates (UpdatedReceiver, #89): the notification, and its kind in Android's settings -->
+    <string name="updates_channel">更新</string>
+    <string name="updated_title">RetroDS 已更新</string>
+    <string name="updated_text">点按即可打开。</string>
 </resources>

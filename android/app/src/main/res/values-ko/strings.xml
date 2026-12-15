@@ -6,4 +6,8 @@
     <string name="files_open">계속</string>
     <string name="files_not_now">나중에</string>
     <string name="need_files">RetroDS가 ROM 폴더를 읽으려면 \"모든 파일 액세스\"가 필요합니다. 켠 다음 돌아오세요.</string>
+    <!-- after an update from Settings > Updates (UpdatedReceiver, #89): the notification, and its kind in Android's settings -->
+    <string name="updates_channel">업데이트</string>
+    <string name="updated_title">RetroDS가 업데이트되었습니다</string>
+    <string name="updated_text">탭하여 엽니다.</string>
 </resources>

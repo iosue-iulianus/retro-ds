@@ -197,6 +197,7 @@ public class RetroDsActivity extends SDLActivity {
         IntentFilter f = new IntentFilter(INSTALL_STATUS);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(installStatus, f, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(installStatus, f);
+        UpdatedReceiver.appOpened(this); /* (after an update: its notification goes, #89) */
     }
 
     /** The status and navigation bars hidden from the window's first frame
@@ -824,6 +825,7 @@ public class RetroDsActivity extends SDLActivity {
         PackageInstaller pi = getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         params.setAppPackageName(pkg);
+        boolean own = getPackageName().equals(pkg);
         int id = -1;
         try {
             id = pi.createSession(params);
@@ -836,12 +838,16 @@ public class RetroDsActivity extends SDLActivity {
                 }
                 Intent i = new Intent(INSTALL_STATUS).setPackage(getPackageName());
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                /* RetroDS's own update: Android closes it to install, and the new
+                 * version's UpdatedReceiver brings it back if this mark is there (#89) */
+                if (own) UpdatedReceiver.mark(this);
                 s.commit(PendingIntent.getBroadcast(this, id, i, flags).getIntentSender());
             }
             Log.i(TAG, "update: " + path + " (" + pkg + ") handed to the package installer (session " + id + ")");
             return "";
         } catch (IOException | RuntimeException e) {
             Log.e(TAG, "update: installer: " + e);
+            if (own) UpdatedReceiver.unmark(this);
             if (id >= 0) {
                 try {
                     pi.abandonSession(id);
@@ -853,12 +859,21 @@ public class RetroDsActivity extends SDLActivity {
         }
     }
 
+    /** Called by the native side (any thread): what brings RetroDS back after it updates itself
+     * (android.h's android_reopen_how: 0 itself, 1 a notification, 2 one once notifications
+     * are allowed, 3 nothing), #89 */
+    public int reopenHow() {
+        return UpdatedReceiver.how(this);
+    }
+
     private final BroadcastReceiver installStatus = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             int st = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             Log.i(TAG, "update: install status " + st + (msg != null ? " (" + msg + ")" : ""));
+            /* (cancelled, refused, failed: no update to come back from, #89) */
+            if (st != PackageInstaller.STATUS_PENDING_USER_ACTION && st != PackageInstaller.STATUS_SUCCESS) UpdatedReceiver.unmark(context);
             if (st != PackageInstaller.STATUS_SUCCESS && msg != null && msg.contains("DOWNGRADE")) {
                 /* the copy installed is a later build (a test APK built after the release) */
                 nativeInstallResult(-5, msg);
