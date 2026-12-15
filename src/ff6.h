@@ -313,7 +313,11 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
  *   game's own tile properties, 7E:7600: $F7) while off the game's screen
  *   stays at the last tile it stood clear on, standing, its art for that
  *   pose from the cartridge (the castle's guard at the guardrail: the game
- *   walks him on through the wall, where its own screen never shows him);
+ *   walks him on through the wall, where its own screen never shows him).
+ *   In the castle he then looks out for a second and goes back the way he
+ *   came, two tiles in the game's own steps, fading over the second into
+ *   the dark foot of the staircase, and is gone (the owner's, Dec 16, 2026:
+ *   the game's camera comes back down onto that terrace);
  * - the three armors of the mountaintop (with the second screen below the
  *   game): the game has them come from and leave to places just under its
  *   own picture, in the gap between the screens, where they stand for
@@ -373,6 +377,8 @@ typedef struct {
 typedef struct {
 	bool clear, held, armor, gone; /* it has stood on a tile it can stand on; stopped there; an armor the game shows; walking on by itself */
 	bool own;                      /* its art is `art`, not video memory's */
+	uint16_t heldFor;              /* frames since it stopped */
+	uint8_t faded;                 /* how far RetroDS has it faded: 0 not at all, to 16 */
 	uint8_t at[41];                /* the object as it last stood clear, or an armor as the game last showed it */
 	int8_t vx, vy;                 /* an armor's last step */
 	uint8_t still;                 /* frames since it */

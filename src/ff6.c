@@ -1144,6 +1144,41 @@ static bool field_art(const Ff6Rom* rom, int gfx, int pose, uint8_t out[6 * 32])
 	return true;
 }
 
+/* The castle's figure, once stopped at the guardrail (the owner's, Dec 16,
+ * 2026: FF6-9): he stands there looking out for a second, in the game's
+ * standing pose for the way he faces; then goes back the way he came, two
+ * tiles at his own pace and in the game's own steps (ObjMoveTileTbl, by his
+ * place along the way), into the dark foot of the staircase, fading over
+ * the second tile; and is gone, before the game's camera comes back down
+ * to that terrace. g: his object as drawn this frame */
+#define FIELD_WALK_POSE 0xC0581D  /* ObjMoveTileTbl: up, right, down, left, four steps each */
+#define FIELD_STAND_POSE 0xC0582D /* ObjStopTileTbl */
+#define FIELD_LOOKS 60
+#define FIELD_BACK 32
+#define FIELD_BACK_FADE 16
+static void field_back(const Ff6Rom* rom, Ff6FieldStage* st, uint8_t* g) {
+	static const uint8_t walk[16] = { 4, 5, 4, 3, 0x47, 0x48, 0x47, 0x46, 1, 2, 1, 0, 7, 8, 7, 6 }, stand[4] = { 4, 0x47, 1, 7 };
+	if (memcmp(at(rom, FIELD_WALK_POSE), walk, 16) || memcmp(at(rom, FIELD_STAND_POSE), stand, 4)) return; /* (not these tables: he stays as he stopped) */
+	if (st->heldFor < 0xFFFF) ++st->heldFor;
+	int facing = st->at[0x18] & 3, k = st->heldFor - FIELD_LOOKS;
+	st->faded = 0;
+	if (k <= 0) {
+		g[0x0F] = stand[facing];
+	} else if (k >= FIELD_BACK) {
+		g[0] &= 0x7F;
+		return;
+	} else {
+		int back = facing ^ 2, x = (int16_t) rd16(st->at + 3), y = (int16_t) rd16(st->at + 6);
+		if (back & 1) x += back == 1 ? k : -k;
+		else y += back == 2 ? k : -k;
+		g[3] = (uint8_t) x, g[4] = (uint8_t) (x >> 8), g[6] = (uint8_t) y, g[7] = (uint8_t) (y >> 8);
+		g[0x18] = (uint8_t) ((g[0x18] & ~3) | back);
+		g[0x0F] = walk[4 * back + (((back & 1 ? x : y) >> 3) & 3)];
+		if (k > FIELD_BACK - FIELD_BACK_FADE) st->faded = (uint8_t) (k - (FIELD_BACK - FIELD_BACK_FADE));
+	}
+	field_art(rom, g[0x12], g[0x0F], st->art);
+}
+
 /* an object on the list of those to draw, if it isn't yet */
 static void field_listed(Ff6FieldView* v, int n) {
 	for (int k = 0; 2 * k < v->stagedN; ++k) {
@@ -1223,7 +1258,8 @@ static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
 			/* hidden by the game under its picture: it walks on from where it was */
 			st->gone = true;
 		} else if (!st->gone) {
-			st->armor = st->own = false;
+			st->armor = false;
+			if (!st->held) st->own = false; /* (stopped: its art stays its own, the game's goes on stepping in video memory) */
 		}
 		if (st->armor || vehicle || special || !(o[0] & 0x80)) {
 			st->clear = st->held = false;
@@ -1231,6 +1267,7 @@ static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
 		}
 		if (st->held) {
 			memcpy(v->staged + 41 * n, st->at, 41);
+			if (f->map == FIELD_CASTLE) field_back(rom, st, v->staged + 41 * n);
 			++v->held;
 			continue;
 		}
@@ -1249,6 +1286,7 @@ static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
 			uint8_t tile = ram[0x10000 + 256 * (ty & f->mh[0] & 63) + (tx & f->mw[0])];
 			if (ram[0x7600 + tile] == 0xF7 && off && field_art(rom, o[0x12], st->at[0x10], st->art)) {
 				st->held = st->own = true;
+				st->heldFor = 0, st->faded = 0;
 				st->at[0x0F] = st->at[0x10];
 				st->at[0x0A] = st->at[0x0B] = st->at[0x0C] = st->at[0x0D] = 0;
 				memcpy(v->staged + 41 * n, st->at, 41);
@@ -1412,8 +1450,11 @@ static void field_row3(const FieldSrc* s, int mx, int my, int w, uint8_t* idx) {
 	}
 }
 
-/* the sprites on a picture row: each pixel's colour number (0: none) and priority */
-static void field_row_objs(const FieldSrc* s, int r, int col0, int w, uint8_t* idx, uint8_t* pr) {
+/* the sprites on a picture row: each pixel's colour number (0: none), its
+ * priority, and how far its object has faded (0 not at all, to 16: gone).
+ * True: someone on the row has */
+static bool field_row_objs(const FieldSrc* s, int r, int col0, int w, uint8_t* idx, uint8_t* pr, uint8_t* faded) {
+	bool any = false;
 	memset(idx, 0, (size_t) w);
 	for (int i = 0; i < s->nSpr; ++i) {
 		const Ff6FieldSprite* sp = &s->spr[i];
@@ -1432,9 +1473,13 @@ static void field_row_objs(const FieldSrc* s, int r, int col0, int w, uint8_t* i
 				art = sp->part && ty >= 8 ? none : s->stage[sp->obj].art + 32 * q;
 			}
 			int c = pix(art, 4, tx & 7, ty & 7);
-			if (c) idx[ox] = (uint8_t) (0x80 | (sp->attr & 0x0E) << 3 | c), pr[ox] = sp->attr >> 4 & 3;
+			if (!c) continue;
+			idx[ox] = (uint8_t) (0x80 | (sp->attr & 0x0E) << 3 | c), pr[ox] = sp->attr >> 4 & 3;
+			faded[ox] = s->stage && sp->part < 2 ? s->stage[sp->obj].faded : 0;
+			any = any || faded[ox];
 		}
 	}
+	return any;
 }
 
 /* A picture row as the PPU puts it together in mode 1 with the third
@@ -1442,49 +1487,64 @@ static void field_row_objs(const FieldSrc* s, int r, int col0, int w, uint8_t* i
  * brightness not yet applied. The front pixel of the main screen's layers;
  * where its layer takes colour math, the front pixel of the sub screen's
  * (or the fixed colour, never halved) added or subtracted */
+static uint8_t rowI1[FIELD_MAX_W], rowP1[FIELD_MAX_W], rowI2[FIELD_MAX_W], rowP2[FIELD_MAX_W], rowI3[FIELD_MAX_W], rowIo[FIELD_MAX_W], rowPo[FIELD_MAX_W], rowFo[FIELD_MAX_W];
+/* a pixel of the row made ready in those, with the sprites or without */
+static uint16_t field_pixel(const Ff6Field* f, int x, int back, bool objs) {
+	const uint8_t *i1 = rowI1, *p1 = rowP1, *i2 = rowI2, *p2 = rowP2, *i3 = rowI3, *io = rowIo, *po = rowPo;
+	int front[2] = { 0, 0 }, src[2] = { 5, 5 }; /* (5: nothing, the backdrop) */
+	for (int k = 0; k < 2; ++k) {
+		int on = k ? f->ts : f->tm, c = 0, from = 5;
+		bool obj = objs && (on & 0x10) && io[x], b1 = (on & 1) && i1[x], b2 = (on & 2) && i2[x], b3 = (on & 4) && i3[x];
+		if (b3 && f->bg3hi) c = i3[x], from = 2;
+		else if (obj && po[x] == 3) c = io[x], from = 4;
+		else if (b1 && p1[x]) c = i1[x], from = 0;
+		else if (b2 && p2[x]) c = i2[x], from = 1;
+		else if (obj && po[x] == 2) c = io[x], from = 4;
+		else if (b1) c = i1[x], from = 0;
+		else if (b2) c = i2[x], from = 1;
+		else if (obj) c = io[x], from = 4;
+		else if (b3) c = i3[x], from = 2;
+		front[k] = c, src[k] = from;
+		/* (the sub screen is asked for only where the main screen's pixel takes colour math) */
+		if (!k && !(f->math >> from & 1)) break;
+		if (!k && from == 4 && c < 0xC0) break; /* (sprites: only their palettes 4 to 7) */
+	}
+	uint16_t c = back >= 0 && src[0] == 5 ? (uint16_t) back : f->pal[front[0]];
+	bool math = f->math >> src[0] & 1 && !(src[0] == 4 && front[0] < 0xC0);
+	if (math) {
+		bool sub = f->mathsel & 2, nothing = sub && src[1] == 5;
+		uint16_t d = !sub || nothing ? f->fixed : f->pal[front[1]];
+		bool half = f->math & 0x40 && !nothing;
+		int ch[3];
+		for (int q = 0; q < 3; ++q) {
+			int a = c >> 5 * q & 31, b = d >> 5 * q & 31;
+			int v = f->math & 0x80 ? a - b : a + b;
+			if (half) v >>= 1;
+			ch[q] = v < 0 ? 0 : v > 31 ? 31 : v;
+		}
+		c = (uint16_t) (ch[0] | ch[1] << 5 | ch[2] << 10);
+	}
+	return c;
+}
+
 static void field_row(const FieldSrc* s, int r, int col0, int w, int what, int back, uint16_t* o) {
-	static uint8_t i1[FIELD_MAX_W], p1[FIELD_MAX_W], i2[FIELD_MAX_W], p2[FIELD_MAX_W], i3[FIELD_MAX_W], io[FIELD_MAX_W], po[FIELD_MAX_W];
 	const Ff6Field* f = s->f;
 	/* (the PPU's: the picture's row r shows a background's line scroll + r + 1) */
-	field_row12(s, 0, f->x[0] - 8 + col0, f->y[0] + f->yoff[0] + r + 1, w, i1, p1);
-	if (back < 0) field_row12(s, 1, f->x[1] - 8 + col0, f->y[1] + f->yoff[1] + r + 1, w, i2, p2);
-	else memset(i2, 0, (size_t) w); /* (past the second background's own map: its flat colour behind the rest) */
-	field_row3(s, f->x[2] - 8 + col0, f->y[2] + f->yoff[2] + r + 1, w, i3);
-	if (what & FF6_FIELD_OBJS) field_row_objs(s, r, col0, w, io, po);
-	else memset(io, 0, (size_t) w);
+	field_row12(s, 0, f->x[0] - 8 + col0, f->y[0] + f->yoff[0] + r + 1, w, rowI1, rowP1);
+	if (back < 0) field_row12(s, 1, f->x[1] - 8 + col0, f->y[1] + f->yoff[1] + r + 1, w, rowI2, rowP2);
+	else memset(rowI2, 0, (size_t) w); /* (past the second background's own map: its flat colour behind the rest) */
+	field_row3(s, f->x[2] - 8 + col0, f->y[2] + f->yoff[2] + r + 1, w, rowI3);
+	bool fading = false;
+	if (what & FF6_FIELD_OBJS) fading = field_row_objs(s, r, col0, w, rowIo, rowPo, rowFo);
+	else memset(rowIo, 0, (size_t) w);
 	for (int x = 0; x < w; ++x) {
-		int front[2] = { 0, 0 }, src[2] = { 5, 5 }; /* (5: nothing, the backdrop) */
-		for (int k = 0; k < 2; ++k) {
-			int on = k ? f->ts : f->tm, c = 0, from = 5;
-			bool obj = (on & 0x10) && io[x], b1 = (on & 1) && i1[x], b2 = (on & 2) && i2[x], b3 = (on & 4) && i3[x];
-			if (b3 && f->bg3hi) c = i3[x], from = 2;
-			else if (obj && po[x] == 3) c = io[x], from = 4;
-			else if (b1 && p1[x]) c = i1[x], from = 0;
-			else if (b2 && p2[x]) c = i2[x], from = 1;
-			else if (obj && po[x] == 2) c = io[x], from = 4;
-			else if (b1) c = i1[x], from = 0;
-			else if (b2) c = i2[x], from = 1;
-			else if (obj) c = io[x], from = 4;
-			else if (b3) c = i3[x], from = 2;
-			front[k] = c, src[k] = from;
-			/* (the sub screen is asked for only where the main screen's pixel takes colour math) */
-			if (!k && !(f->math >> from & 1)) break;
-			if (!k && from == 4 && c < 0xC0) break; /* (sprites: only their palettes 4 to 7) */
-		}
-		uint16_t c = back >= 0 && src[0] == 5 ? (uint16_t) back : f->pal[front[0]];
-		bool math = f->math >> src[0] & 1 && !(src[0] == 4 && front[0] < 0xC0);
-		if (math) {
-			bool sub = f->mathsel & 2, nothing = sub && src[1] == 5;
-			uint16_t d = !sub || nothing ? f->fixed : f->pal[front[1]];
-			bool half = f->math & 0x40 && !nothing;
-			int ch[3];
-			for (int q = 0; q < 3; ++q) {
-				int a = c >> 5 * q & 31, b = d >> 5 * q & 31;
-				int v = f->math & 0x80 ? a - b : a + b;
-				if (half) v >>= 1;
-				ch[q] = v < 0 ? 0 : v > 31 ? 31 : v;
-			}
-			c = (uint16_t) (ch[0] | ch[1] << 5 | ch[2] << 10);
+		uint16_t c = field_pixel(f, x, back, true);
+		if (fading && rowIo[x] && rowFo[x]) {
+			/* (someone RetroDS has fading, FF6_FIELD_STAGED: mixed with the picture without them) */
+			uint16_t under = field_pixel(f, x, back, false);
+			int k = rowFo[x] > 16 ? 16 : rowFo[x], mix = 0;
+			for (int q = 0; q < 15; q += 5) mix |= (((c >> q & 31) * (16 - k) + (under >> q & 31) * k + 8) / 16) << q;
+			c = (uint16_t) mix;
 		}
 		o[x] = c;
 	}
