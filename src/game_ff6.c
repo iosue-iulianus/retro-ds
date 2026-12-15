@@ -28,6 +28,8 @@ static int bright = 15; /* FF6-5: the game's own brightness now (its fades), for
 static int logoBright = 15; /* FF6-4: the logo's, with the menu as it comes up and as it leaves */
 static bool menuUp;         /* the menu has been at its full brightness since it opened */
 static int menuPeak, menuStall; /* the brightest its picture has been (a dark window style and font never reach 15); frames it hasn't risen */
+static Ff6Out out;     /* FF6-6: a tap outside battle (the dialogue's A) */
+static bool dark;      /* FF6-1: the logo held back: black till the game's title has shown it (ff6_dark) */
 static Ff6Walk walk;   /* FF6-5: control and scenes (ff6_walk_tick) */
 static bool walkShown; /* the party screen shows now: not during the opening or a long scene */
 static uint32_t* partyPx;
@@ -64,9 +66,12 @@ void ff6_open(const char* rom, const char* code) {
 	if (f6 && !battlePx) battlePx = malloc(sizeof(uint32_t) * FF6_BATTLE_W * FF6_BATTLE_H);
 	if (f6 && !stripPx) stripPx = malloc(sizeof(uint32_t) * FF6_STRIP_W * FF6_STRIP_H);
 	ff6_play_reset(&play);
+	ff6_out_reset(&out);
 	stripValid = false;
 	partyValid = false;
 	part = FF6_OTHER;
+	/* (from power-on nothing has run yet: black, not a frame of the logo) */
+	dark = f6 && rom6 && ff6_dark(&emu, rom6);
 	memset(&walk, 0, sizeof walk), walkShown = false;
 	if (f6 && !marchPx) marchPx = malloc(sizeof(uint32_t) * FF6_MARCH_MAX_W * FF6_MARCH_MAX_H);
 	memset(&march, 0, sizeof march), marchOn = false, marchFrames = 0;
@@ -89,6 +94,8 @@ void ff6_free(void) {
 	free_tex(partyStripTex);
 	free(stripPx), stripPx = NULL;
 	ff6_play_reset(&play);
+	ff6_out_reset(&out);
+	dark = false;
 	partyValid = false;
 	free_tex(stripTex);
 	free_tex(menuTex);
@@ -122,6 +129,10 @@ void ff6_tick(void) {
 	part = ff6_part(&emu);
 	/* (FF6-4: the menu program running the ending's cinematics isn't a menu) */
 	if (part == FF6_MENU && rom6 && ff6_ending(&emu, rom6)) part = FF6_OTHER;
+	/* FF6-1: the title hasn't shown the logo yet */
+	dark = rom6 && ff6_dark(&emu, rom6);
+	/* FF6-2: the D-pad follows the target page only while the page is on show */
+	play.padOff = nScreens != 2;
 	/* FF6-2: the battle screen, drawn again when anything on it changes */
 	if (part == FF6_BATTLE && rom6 && battlePx) {
 		if (ff6_play_tick(&play, &emu, rom6, battlePx)) bviewDirty = true;
@@ -209,8 +220,13 @@ static bool march_shown(void) {
 	return f6 && nScreens == 2 && game_screen() == 0 && marchOn && marchPx;
 }
 
+/* FF6-1: black, not the logo, till the game's own title has shown it */
+static bool dark_shown(void) {
+	return f6 && nScreens == 2 && dark;
+}
+
 bool ff6_screen_shown(void) {
-	return battle_shown() || menu_shown() || party_shown() || march_shown();
+	return battle_shown() || menu_shown() || party_shown() || march_shown() || dark_shown();
 }
 
 bool ff6_cover_game(void) {
@@ -321,12 +337,15 @@ static void draw_march(int s) {
 	ui_fill(s, (SDL_Rect) { 0, 0, rs.w, rs.h }, (SDL_Color) { 0, 0, 0, 255 });
 	ui_image_part(s, marchTex, (SDL_Rect) { 0, 0, w, h },
 	              (SDL_Rect) { (int) lroundf((col0 - left) * sx), (int) lroundf((line0 - top) * sy), (int) lroundf(w * sx), (int) lroundf(h * sy) });
-	/* The logo stays where it was and as it was, the ground under it (the
-	 * owner, Dec 9, 2026: the same logo as on the black screen, no brighter) */
-	draw_logo_over(s);
+	/* The logo over the ground, the same logo as on a black screen and no
+	 * brighter (the owner, Dec 9, 2026). It first shows here (FF6-1), so it
+	 * comes up with the march's own fade in; it stays as it is through the
+	 * march's fade out */
+	draw_logo_over(s, (Uint8) ff6_march_rise(&march));
 }
 
 void draw_ff6(int s) {
+	if (dark_shown() && !menu_shown()) return; /* (the screen is black already) */
 	if (!emu.fb || picW <= 0 || picH <= 0) {
 		draw_logo_at(s, 0);
 		return;
@@ -415,8 +434,12 @@ void draw_ff6(int s) {
 int ff6_touch(const Pointer* p) {
 	if (!f6 || nScreens != 2 || p->screen == game_screen()) return 0;
 	/* (FF6-6: the second screen never opens RetroDS's menu. Outside battle
-	 * a touch on it does nothing: the party screen, the game's menu, the logo) */
-	if (!battle_shown()) return 1;
+	 * a tap on it is the game's A while its dialogue waits for a button;
+	 * else nothing: the party screen, the game's menu, the logo) */
+	if (!battle_shown()) {
+		if (p->kind == 1) ff6_out_tap(&out, &emu, part);
+		return 1;
+	}
 	SDL_Rect d = place(p->screen, FF6_BATTLE_W, FF6_BATTLE_H);
 	bool inside = p->x >= d.x && p->y >= d.y && p->x < d.x + d.w && p->y < d.y + d.h;
 	int bx = inside ? (p->x - d.x) * FF6_BATTLE_W / d.w : 0, by = inside ? (p->y - d.y) * FF6_BATTLE_H / d.h : 0;
@@ -436,5 +459,6 @@ int ff6_touch(const Pointer* p) {
  * (the player's own buttons held back meanwhile) */
 uint32_t ff6_keys(uint32_t keys) {
 	if (!f6) return keys;
-	return ff6_play_keys(&play, &emu, keys);
+	keys = ff6_play_keys(&play, &emu, keys);
+	return ff6_out_keys(&out, &emu, part, keys);
 }
