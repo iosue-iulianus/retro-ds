@@ -78,6 +78,18 @@
  *                          (below the haze: the armors and the snow are the
  *                          only difference), and OUTDIR/NAME.png: the game's
  *                          picture with the ground carried on 224 lines below
+ *   ff6 title [NAME]       FF6-8: whether the title's sky is on; with it on,
+ *                          RetroDS's own drawing of the title's picture
+ *                          against the game's on the game's own lines (not
+ *                          compared: the logo's band, lines 60 to 131, while
+ *                          the logo is up, and the sprites' boxes: the
+ *                          copyright lines, the bolts, the town's lights),
+ *                          and OUTDIR/NAME.png: the game's picture with the
+ *                          sky carried on 224 lines above and 224 below
+ *   ff6 titlerun N [KEYS]  N frames (KEYS held), the same comparison after
+ *                          every one: the frames it was on, those exactly
+ *                          the game's, the frames the palette changed in
+ *                          (the lightning, the fades)
  *   ff6 event ADDR         the harness only: start the event script at ADDR
  *                          (hex, CA0F4B) the way the field does when the
  *                          party steps on a trigger (C0/480C: the pointer,
@@ -806,6 +818,10 @@ static Ff6Out f6out; /* FF6-6: a tap outside battle, as the app's */
 static Ff6Walk f6walk;   /* FF6-5: control and scenes, ticked as the app's */
 static Ff6MarchView f6March; /* FF6-7: the march, ticked after each frame as the app's */
 static bool f6MarchOn;
+static Ff6MarchView f6Title; /* FF6-8: the title's sky, ticked the same way */
+static bool f6TitleOn;
+static Ff6Bolts f6Bolts;     /* FF6-8: RetroDS's own bolts, ticked as the app's */
+static uint8_t f6Oam[3][0x220]; /* (the game's sprite table, $0300, after each of the last frames: the title's comparison leaves their boxes out) */
 static int f6Countdown = -1; /* FF6-2: the countdown last read in the game's enemy window (seconds), for `ff6 page` */
 static bool f6walkShown;
 static Ff6Rom* f6rom;
@@ -967,6 +983,47 @@ static void f6_tick(Emu* e) {
 	f6walkShown = ff6_walk_tick(&f6walk, e, ff6_part(e));
 	/* (FF6-7: what the picture just made was drawn with) */
 	f6MarchOn = ff6_march_tick(&f6March, e);
+	f6TitleOn = ff6_title_tick(&f6Title, e, f6rom);
+	/* (the second screen as the Duo's lower one: 224 lines from 82 under the game's last, look's 25 mm) */
+	if (f6Title.n > 0) ff6_bolts_tick(&f6Bolts, &f6Title, e, 224 + 82, 224);
+	else memset(&f6Bolts, 0, sizeof f6Bolts);
+	memmove(f6Oam[1], f6Oam[0], 2 * sizeof f6Oam[0]);
+	for (uint32_t i = 0; i < sizeof f6Oam[0]; ++i) f6Oam[0][i] = emu_read8(e, 0x7E0300 + i);
+}
+
+/* FF6-8: RetroDS's drawing of the title's picture (pic: 256 x 224, the
+ * game's own lines) against the game's. Left out: the logo's band while
+ * the logo is up (the game's per-line scroll shows the lettering and its
+ * flames there), and every sprite's box of the last three frames (the
+ * copyright lines, the bolts, the town's lights: 32 x 32 at most). Returns
+ * the pixels that differ; *all: those compared */
+static int f6_title_cmp(Emu* e, const uint32_t* pic, int* all) {
+	static uint8_t skip[224][256];
+	memset(skip, 0, sizeof skip);
+	bool band = false;
+	for (int k = 0; k <= FF6_MARCH_LAG; ++k) band |= f6Title.read[k].state >= 2 && f6Title.read[k].state <= 8;
+	if (band) memset(skip[60], 1, 72 * 256);
+	for (int k = 0; k < 3; ++k) {
+		for (int i = 0; i < 128; ++i) {
+			int x = f6Oam[k][4 * i], y = f6Oam[k][4 * i + 1];
+			if (f6Oam[k][0x200 + i / 4] >> (2 * (i % 4)) & 1) x -= 256;
+			if (y >= 224) y -= 256;
+			for (int yy = y; yy < y + 32; ++yy) { /* (the picture's row y is the PPU's line y + 1: a sprite's first row is its Y) */
+				for (int xx = x; xx < x + 32; ++xx) {
+					if (yy >= 0 && yy < 224 && xx >= 0 && xx < 256) skip[yy][xx] = 1;
+				}
+			}
+		}
+	}
+	int n = 0, differ = 0;
+	for (int y = 0; y < 224 && y < e->h; ++y) {
+		for (int x = 0; x < 256; ++x) {
+			if (skip[y][x]) continue;
+			++n, differ += e->fb[(size_t) y * (size_t) e->w + x] != pic[y * 256 + x];
+		}
+	}
+	*all = n;
+	return differ;
 }
 
 static void f6_start(Emu* e, const char* romPath) {
@@ -2283,6 +2340,94 @@ int main(int argc, char** argv) {
 						printf("ff6 march %s: %s\n", path, write_png(path, pic, 256, 448, 256) ? "ok" : "FAILED");
 					}
 				}
+			} else if (!strcmp(s1, "title")) {
+				f6_start(e, rom); /* (from here on the title is read after every frame) */
+				printf("ff6 title: %s (state %02X, scroll %d, brightness %02X)\n", f6TitleOn ? "on" : ff6_title(e, f6rom) ? "starting" : "off", emu_read8(e, 0x7E0019),
+				       emu_read16(e, 0x7E0027), emu_read8(e, 0x7E0032));
+				if (f6TitleOn && e->fb && e->w == 256) {
+					static uint32_t pic[256 * 672];
+					ff6_title_draw(e, &f6Title.shown, 0, -224, 256, 672, pic);
+					int all = 0, differ = f6_title_cmp(e, pic + 224 * 256, &all);
+					printf("ff6 title: the game's own lines drawn by RetroDS: %d of %d pixels exactly the game's (%.1f%%), %d not compared\n", all - differ, all, all ? 100.0 * (all - differ) / all : 0.0, 224 * 256 - all);
+					if (s2[0]) {
+						for (int y = 0; y < 224 && y < e->h; ++y) memcpy(pic + (224 + y) * 256, e->fb + (size_t) y * (size_t) e->w, 256 * 4);
+						char path[1200];
+						out_path(path, sizeof path, s2, ".png");
+						printf("ff6 title %s: %s\n", path, write_png(path, pic, 256, 672, 256) ? "ok" : "FAILED");
+					}
+				}
+			} else if (!strcmp(s1, "titlerun")) {
+				f6_start(e, rom);
+				int frames = atoi(s2), on = 0, exact = 0, changed = 0, worst = 0, least = 224 * 256;
+				unsigned long worstAt = 0, first = 0, last = 0;
+				long total = 0;
+				uint32_t keys = parse_keys(s3);
+				unsigned states = 0;
+				static uint16_t before[256];
+				/* the game's own bolts, found in its sprite table (a spark: tile $4C in the
+				 * bolts' palette, 8 right of the bolt's place): RetroDS's drawing of the same
+				 * bolt (ff6_bolts_draw, as it draws its own) against the game's picture */
+				Ff6Bolt gb[8];
+				memset(gb, 0, sizeof gb);
+				int gFound = 0, gPics = 0, ownFlashes = 0, ownStarted = 0, ownSeen = 0, ownOut = 0;
+				long gAll = 0, gDiffer = 0;
+				for (int i = 0; i < frames; ++i) {
+					frame(e, keys);
+					if (!f6TitleOn || !e->fb || e->w != 256) continue;
+					static uint32_t pic[256 * 224];
+					ff6_title_draw(e, &f6Title.shown, 0, 0, 256, 224, pic);
+					int all = 0, differ = f6_title_cmp(e, pic, &all);
+					if (!on++) first = e->frames;
+					last = e->frames;
+					exact += !differ, total += differ;
+					if (differ > worst) worst = differ, worstAt = e->frames;
+					if (all < least) least = all;
+					if (f6Title.shown.state < 16) states |= 1u << f6Title.shown.state;
+					changed += on > 1 && memcmp(before, f6Title.shown.pal, sizeof before) != 0;
+					memcpy(before, f6Title.shown.pal, sizeof before);
+					ownFlashes = f6Bolts.flashes, ownStarted = f6Bolts.started;
+					/* (RetroDS's own, on the Duo's lower screen: each wholly in the clouds, the picture's lines 64 to 647) */
+					for (int k = 0; k < FF6_BOLTS; ++k) {
+						if (!f6Bolts.b[k].on) continue;
+						int t = f6Title.shown.vofs + 224 + 82 + f6Bolts.b[k].y + 1;
+						++ownSeen, ownOut += t < 64 || t + 48 > 648;
+					}
+					for (int k = 0; k < 8; ++k) {
+						if (gb[k].on && ++gb[k].age > 7) gb[k].on = false;
+					}
+					/* (the picture shows the sprite table of the frame before, as the palette's) */
+					for (int k = 0; k < 128; ++k) {
+						const uint8_t* sp = f6Oam[1] + 4 * k;
+						if (sp[2] != 0x4C || (sp[3] != 0x35 && sp[3] != 0x75) || sp[1] >= 0xE0) continue;
+						for (int q = 0; q < 8; ++q) {
+							if (gb[q].on) continue;
+							gb[q] = (Ff6Bolt) { .on = true, .mirror = sp[3] == 0x75, .age = 0, .x = (sp[0] - 8) & 0xFF, .y = sp[1] };
+							++gFound;
+							break;
+						}
+					}
+					for (int k = 0; k < 8; ++k) {
+						if (!gb[k].on || (gb[k].age & 1)) continue;
+						static uint32_t own[256 * 224];
+						memset(own, 0, sizeof own);
+						Ff6Bolts one;
+						memset(&one, 0, sizeof one);
+						one.b[0] = gb[k];
+						ff6_bolts_draw(e, &one, &f6Title.shown, 0, 256, 224, own);
+						int n = 0;
+						for (int y = 0; y < 224 && y < e->h; ++y) {
+							for (int x = 0; x < 256; ++x) {
+								if (!own[y * 256 + x]) continue;
+								++n, gDiffer += e->fb[(size_t) y * (size_t) e->w + x] != own[y * 256 + x];
+							}
+						}
+						gAll += n, gPics += n > 0;
+					}
+				}
+				printf("ff6 titlerun: %d frames: on in %d (frames %lu to %lu, states %04X), exactly the game's in %d, %ld pixels differing in all (the worst frame %lu: %d), at least %d pixels compared a frame, the palette changed in %d\n",
+				       frames, on, first, last, states, exact, total, worstAt, worst, on ? least : 0, changed);
+				printf("ff6 titlerun bolts: the game's own: %d found, %d pictures of them drawn by RetroDS, %ld of %ld pixels exactly the game's; RetroDS's own: %d started for %d flashes, out of the clouds in %d of their %d frames\n",
+				       gFound, gPics, gAll - gDiffer, gAll, ownStarted, ownFlashes, ownOut, ownSeen);
 			} else if (!strcmp(s1, "event")) {
 				/* start an event as the field's own code does (ff6-disasm
 				 * src/field/player.asm, @480c on) */

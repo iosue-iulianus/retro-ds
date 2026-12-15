@@ -659,6 +659,17 @@ bool ff6_march_tick(Ff6MarchView* v, Emu* e) {
 	return true;
 }
 
+/* the palette at the game's brightness (the screen off, or 0 to 15) */
+static void shown_pal(const Ff6March* m, uint32_t pal[256]) {
+	int bright = m->ini & 0x80 ? 0 : m->ini & 0x0F;
+	for (int i = 0; i < 256; ++i) {
+		uint16_t c = m->pal[i];
+		/* (as the core's own table of brightness: to the nearest) */
+		int r = ((c & 31) * bright * 2 + 15) / 30, g = ((c >> 5 & 31) * bright * 2 + 15) / 30, b = ((c >> 10 & 31) * bright * 2 + 15) / 30;
+		pal[i] = abgr((uint16_t) (r | g << 5 | b << 10));
+	}
+}
+
 void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out) {
 	size_t vn = 0;
 	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
@@ -666,15 +677,8 @@ void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
 		for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
 		return;
 	}
-	/* the palette at the game's brightness (the screen off, or 0 to 15) */
-	int bright = m->ini & 0x80 ? 0 : m->ini & 0x0F;
 	uint32_t pal[256];
-	for (int i = 0; i < 256; ++i) {
-		uint16_t c = m->pal[i];
-		/* (as the core's own table of brightness: to the nearest) */
-		int r = ((c & 31) * bright * 2 + 15) / 30, g = ((c >> 5 & 31) * bright * 2 + 15) / 30, b = ((c >> 10 & 31) * bright * 2 + 15) / 30;
-		pal[i] = abgr((uint16_t) (r | g << 5 | b << 10));
-	}
+	shown_pal(m, pal);
 	/* Mode 7 as the PPU works it (B and C zero: no rotation): the map's
 	 * low bytes at video memory's first 16384 words (128 x 128 tiles), a
 	 * tile's 64 pixels in the high bytes; the map repeats (M7SEL 0). Video
@@ -692,6 +696,199 @@ void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
 			int px = (psx + a * (col0 + x)) >> 8;
 			int tile = line[2 * ((px >> 3) & 127)];
 			o[x] = pal[v[2 * (tile * 64 + sub + (px & 7)) + 1]];
+		}
+	}
+}
+
+/* FF6-8: the title's picture. Its map as the game keeps it whole (work RAM,
+ * 7F:1BC0: 96 rows of 32 tiles, decompressed there by LoadTitleGfx); the
+ * picture's row r is that copy's row r (0 to 31), r + 32 (32 to 63: the
+ * background's lower half, sent to video memory at the start) or r - 32
+ * (64 to 94: sent a row at a time over the upper half as the scroll
+ * passes it, cutscene/title.asm's task at 7E/5539). Its tiles: 4 bits a
+ * pixel at video memory's word $3000. */
+#define TITLE_MAP 0x11BC0 /* (work RAM's offset of 7F:1BC0) */
+#define TITLE_GFX 0x6000  /* (video memory's byte of word $3000) */
+#define TITLE_SCROLL_END 518
+#define FF6_TITLE_LAG 1
+
+static int pix(const uint8_t* t, int bpp, int x, int y);
+
+static int title_row(int r) {
+	return r < 32 ? r : r < 64 ? r + 32 : r - 32;
+}
+
+bool ff6_title(Emu* e, const Ff6Rom* rom) {
+	if (!rom || *at(rom, EV_TITLE) != 0xA9) return false;
+	/* the cutscene program (its interrupt handler, in work RAM), run by the start-up script's $A9 */
+	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0x7E7233) return false;
+	if (emu_read24(e, 0x7E12E5) != EV_TITLE) return false;
+	/* the title's states with its picture up (1 to $0B; $FF: its fade out),
+	 * not the splash before it, whose picture is the background's right
+	 * half (its scroll $25 at $0100; the title's stays 0) */
+	uint8_t st = emu_read8(e, 0x7E0019);
+	if ((st < 1 || st > 0x0B) && st != 0xFF) return false;
+	if (emu_read16(e, 0x7E0025) != 0 || emu_read16(e, 0x7E0027) > TITLE_SCROLL_END) return false;
+	/* its own marks: the background's lower half in video memory is the
+	 * game's copy's rows 64 to 95 (the half the title never sends again) */
+	size_t vn = 0, wn = 0;
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!v || vn < 0x10000 || !ram || wn < 0x20000) return false;
+	return !memcmp(v + 2 * 0x800, ram + TITLE_MAP + 64 * 64, 32 * 64);
+}
+
+bool ff6_title_tick(Ff6MarchView* v, Emu* e, const Ff6Rom* rom) {
+	if (!ff6_title(e, rom)) {
+		v->n = 0, v->shown.state = 0;
+		return false;
+	}
+	for (int k = FF6_MARCH_LAG; k > 0; --k) v->read[k] = v->read[k - 1];
+	march_read(e, &v->read[0]);
+	if (v->n <= FF6_TITLE_LAG) ++v->n;
+	if (v->n <= FF6_TITLE_LAG) return false;
+	/* the picture just made: the scroll, the palette and the brightness of
+	 * the frame before (measured against the game's picture frame by frame,
+	 * through the sink, the lightning and the pan: the title's loop sends
+	 * what it worked out a frame sooner than the march's does) */
+	v->shown = v->read[FF6_TITLE_LAG];
+	return true;
+}
+
+void ff6_title_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out) {
+	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
+	size_t vn = 0, wn = 0;
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!v || vn < 0x10000 || !ram || wn < 0x20000) return;
+	uint32_t pal[256];
+	shown_pal(m, pal);
+	/* Where the picture has nothing (before its first row, after its last,
+	 * and its four empty rows under the cliffs): the sky's own flat colour,
+	 * as the picture's top 64 lines are painted (one tile of one colour, in
+	 * the cloud bank's palette: it comes up with the picture's fade in).
+	 * The PPU itself would show its backdrop colour there, which the game
+	 * leaves black till the logo starts and makes the sky's colour from
+	 * then on: the same colour whenever the game's own lines show it (the
+	 * harness checks, `ff6 title`). The owner's pick, Dec 15, 2026 */
+	uint16_t en0 = rd16(ram + TITLE_MAP);
+	uint32_t sky = pal[(en0 >> 10 & 7) * 16 + pix(v + TITLE_GFX + 32 * (en0 & 0x3FF), 4, 0, 0)];
+	for (int y = 0; y < h; ++y) {
+		/* (the PPU's: the picture's line r shows the background's line scroll + r + 1) */
+		int t = m->vofs + line0 + y + 1;
+		const uint8_t* row = t >= 0 && t < FF6_TITLE_LINES ? ram + TITLE_MAP + 64 * title_row(t >> 3) : NULL;
+		uint32_t* o = out + (size_t) y * (size_t) w;
+		for (int x = 0; x < w; ++x) {
+			int px = col0 + x;
+			if (px < 0 || px > 255) continue;
+			o[x] = sky;
+			if (!row) continue;
+			uint16_t en = rd16(row + 2 * (px >> 3));
+			int c = pix(v + TITLE_GFX + 32 * (en & 0x3FF), 4, en & 0x4000 ? 7 - (px & 7) : px & 7, en & 0x8000 ? 7 - (t & 7) : t & 7);
+			if (c) o[x] = pal[(en >> 10 & 7) * 16 + c];
+		}
+	}
+}
+
+/* FF6-8: the lightning's bolts on the second screen too (the owner's
+ * exception to "only the sky", Dec 15, 2026). The game's own: each of its
+ * three flash tasks (cutscene/title.asm, 7E/55C8) starts a bolt a frame
+ * before its clouds light, three times in four (one in four mirrored), at
+ * a random column and 16 to 143 lines down its screen; the bolt is four
+ * pictures of 16 x 16 sprites on alternate frames (its script at 7E/574E,
+ * mirrored 7E/5766: a picture's address and a count, eight steps), in the
+ * sprites' palette 2. Here: the same script, pictures and odds, read
+ * from the game's memory, with RetroDS's own dice, for the second
+ * screen's lines; its place by the game's rule, kept to the clouds. */
+#define BOLT_FLASH 0x563E  /* (work RAM: the flash's script, its second step the brightest palette) */
+#define BOLT_SCRIPT 0x574E
+#define BOLT_SCRIPT_MIRROR 0x5766
+#define BOLT_OBJ 0xC000    /* (video memory's byte of the sprites' tiles, word $6000) */
+static const int kFlashPal[FF6_BOLTS] = { 2, 3, 6 };
+
+static uint32_t bolt_dice(Ff6Bolts* s) {
+	s->rng = s->rng * 1103515245u + 12345u;
+	return s->rng >> 16 & 0xFF;
+}
+
+/* A bolt strikes only in the clouds (the owner, Dec 15, 2026): all 48 of
+ * its lines within the part of the picture that has them, under the flat
+ * sky at its top and over Narshe's cliffs (the picture's lines 64 to 647).
+ * Its line down the screen by the game's rule (16 to 143) where the clouds
+ * are there, else anywhere they are on this screen; -1: no clouds on it. */
+#define TITLE_CLOUDS_TOP 64
+#define TITLE_CLOUDS_END 648
+#define BOLT_LINES 48
+
+static int bolt_line(Ff6Bolts* s, int scroll, int line0, int lines) {
+	/* (the screen's row y is the picture's line scroll + line0 + y + 1) */
+	/* (the picture goes on scrolling under a bolt: at most a line every 4 frames, 3 in its 8) */
+	int lo = TITLE_CLOUDS_TOP - (scroll + line0 + 1), hi = TITLE_CLOUDS_END - BOLT_LINES - 3 - (scroll + line0 + 1);
+	if (lo < 0) lo = 0;
+	if (hi > lines - BOLT_LINES) hi = lines - BOLT_LINES;
+	uint32_t d = bolt_dice(s);
+	if (hi < lo) return -1;
+	int glo = lo > 0x10 ? lo : 0x10, ghi = hi < 0x8F ? hi : 0x8F;
+	if (ghi >= glo) lo = glo, hi = ghi;
+	return lo + (int) (d % (uint32_t) (hi - lo + 1));
+}
+
+void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e, int line0, int lines) {
+	size_t wn = 0;
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!ram || wn < 0x10000 || v->n < 1) {
+		memset(s, 0, sizeof *s);
+		return;
+	}
+	/* (the flash's first colour: the brightest palette's colour 1) */
+	uint16_t lit = rd16(ram + rd16(ram + BOLT_FLASH + 3) + 2);
+	for (int k = 0; k < FF6_BOLTS; ++k) {
+		Ff6Bolt* b = &s->b[k];
+		if (b->on && ++b->age >= 8) b->on = false;
+		/* what work RAM holds now is the next picture's palette: a flash
+		 * that starts there (after a dark spell: a flash blinks twice)
+		 * has its bolt in the picture just made, as the game's own */
+		bool now = v->read[0].pal[kFlashPal[k] * 16 + 1] == lit;
+		if (now && s->dark[k] >= 8) {
+			uint32_t r = bolt_dice(s) & 3;
+			uint32_t x = bolt_dice(s);
+			int y = bolt_line(s, v->read[0].vofs, line0, lines);
+			if (r && y >= 0) b->on = true, b->age = 0, b->mirror = r == 2, b->x = (int) x, b->y = y, ++s->started;
+			++s->flashes;
+		}
+		s->dark[k] = now ? 0 : s->dark[k] + 1;
+	}
+}
+
+void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int w, int h, uint32_t* out) {
+	size_t vn = 0, wn = 0;
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!v || vn < 0x10000 || !ram || wn < 0x10000) return;
+	uint32_t pal[256];
+	shown_pal(m, pal);
+	for (int k = 0; k < FF6_BOLTS; ++k) {
+		const Ff6Bolt* b = &s->b[k];
+		if (!b->on || b->age < 0 || b->age > 7) continue;
+		const uint8_t* pic = ram + rd16(ram + (b->mirror ? BOLT_SCRIPT_MIRROR : BOLT_SCRIPT) + 3 * b->age);
+		for (int i = 0; i < pic[0] && i < 8; ++i) {
+			const uint8_t* sp = pic + 1 + 4 * i;
+			/* (the game adds in 8 bits, as its own bolts near the right edge show) */
+			int sx = (b->x + (sp[0] & 0x7F)) & 0xFF, sy = b->y + sp[1];
+			int tile = sp[2] | (sp[3] & 1) << 8, base = 128 + (sp[3] >> 1 & 7) * 16;
+			bool hf = sp[3] & 0x40, vf = sp[3] & 0x80;
+			for (int y = 0; y < 16; ++y) {
+				int oy = sy + y;
+				if (oy < 0 || oy >= h) continue;
+				for (int x = 0; x < 16; ++x) {
+					int ox = sx + x - col0;
+					if (sx + x > 255 || ox < 0 || ox >= w) continue;
+					int tx = hf ? 15 - x : x, ty = vf ? 15 - y : y;
+					int t = (tile + (tx >> 3) + 16 * (ty >> 3)) & 0x1FF;
+					int c = pix(v + BOLT_OBJ + 32 * t, 4, tx & 7, ty & 7);
+					if (c) out[(size_t) oy * (size_t) w + ox] = pal[base + c];
+				}
+			}
 		}
 	}
 }
