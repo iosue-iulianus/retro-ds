@@ -20,9 +20,12 @@ untracked files included. Each changed file is one of:
   the app; a new tool under tools/ nothing, until it's given its cases
   (TOOLS). tools/suite_check.py warns about either, and doesn't fail.
 
-select() returns (tags, or None for every game; the reasons; the base).
-A tag is a game's, "menu" (menu_cases()), or a case id or glob (a test
-tool's cases).
+select() returns (tags; the reasons; whether shared code changed, so every
+game runs; the base). A tag is a game's, "menu" (menu_cases()), or a case
+id or glob (a test tool's cases): what the change names. When every game
+runs, the tags still say whose heavy cases run too (#147: a case marked
+"heavy" runs in the heavy run, and in a branch's check only when the
+change names it).
 RetroDS's replacement for GBA DS's gcov map (regress_deps.py, in git
 history): six games don't need one.
 """
@@ -199,12 +202,13 @@ def match(path, pats):
 
 def select(base=None):
     base = base or default_base()
-    tags, reasons = place(changed_files(base))
-    return tags, reasons, base
+    tags, reasons, everything = place(changed_files(base))
+    return tags, reasons, everything, base
 
 
 def place(files):
-    """(tags, or None for every game; the reasons) for these changed files"""
+    """(the tags these changed files name; the reasons; True when one is
+    shared, so every game runs)"""
     tags, reasons, everything, menu = [], [], False, False
     for f in files:
         mine = [t for t, pats in OWN.items() if match(f, pats)]
@@ -229,11 +233,9 @@ def place(files):
         else:
             everything = True
             reasons.append("%s: on no list (tools/regress_changed.py): compiled into the app, every game" % f)
-    if everything:
-        return None, reasons
     if menu:
         tags.append("menu")
-    return tags, reasons
+    return tags, reasons, everything
 
 
 if __name__ == "__main__":

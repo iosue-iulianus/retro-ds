@@ -1,18 +1,17 @@
 #!/bin/sh
-# The one command before anything reaches the owner: builds the app, the
+# The suite: builds the app, the
 # harness and their sanitizer builds, then runs the scenario suite
 # (tools/regress.py: every game's cases in tests/regress/, which include
 # tools/check_games.py's checks). The ROMs are found by tools/games.py
 # (beside the repo, or $RETRODS_ROMS); a game whose ROM isn't here is
 # skipped and said so. Test states, saves and goldens: ../test-data.
 #
-#   scripts/check-games.sh                 every case (a pass on a clean
-#                                          tree writes build/verified/<commit>)
-#   scripts/check-games.sh --changed       only the games this branch touches
-#   scripts/check-games.sh --changed --quick  the same with short soaks even
-#                                          for every game: a stamp marked quick,
-#                                          for a Duo build (#106)
-#   scripts/check-games.sh --fast          without the slow cases (soaks)
+#   scripts/check-games.sh                 every case, the whole soaks (the
+#                                          heavy run's suite)
+#   scripts/check-games.sh --changed       what this branch touches, with short
+#                                          soaks; shared code: every game but
+#                                          the cases marked "heavy" (#147)
+#   scripts/check-games.sh --fast          every case but the heavy ones
 #   scripts/check-games.sh sm 'yi-*'       games' tags, case ids or globs
 #   scripts/check-games.sh --uncovered     the rules no case checks
 #   scripts/check-games.sh --list
@@ -22,14 +21,17 @@
 set -e
 cd "$(dirname "$0")/.."
 # (on every core: on one, a fresh worktree's builds took 3.5 minutes, #94)
-j=-j$(nproc)
+j=-j${RETRODS_JOBS:-$(nproc)}
 make $j >/dev/null
-make $j tools >/dev/null
-# (the app as a local build: the cases with "app": "local")
-make $j app-local >/dev/null
-# (the sanitizers' builds, for the soaks: libasan may be missing)
-make $j tools-asan >/dev/null 2>&1 || true
-make $j app-asan >/dev/null 2>&1 || true
+# beside each other, each in a folder of its own (one after another they
+# were 2.5 minutes of a fresh worktree's first check, #147): the harness
+# and its sanitizers' build (libasan may be missing), the app as a local
+# build (the cases with "app": "local"), the app under the sanitizers (the
+# soaks and the fresh boots)
+( make $j tools >/dev/null && { make $j tools-asan >/dev/null 2>&1 || true; } ) & bt=$!
+make $j app-local >/dev/null & bl=$!
+( make $j app-asan >/dev/null 2>&1 || true ) & ba=$!
+wait $bt; wait $bl; wait $ba
 for a in "$@"; do
 	case "$a" in
 	--alttp|--sm|--smw|--yi|--ff6|--sotn|--only) exec python3 tools/check_games.py "$@" ;;

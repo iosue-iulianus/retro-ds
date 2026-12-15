@@ -15,7 +15,8 @@ Fails when:
            game's second screen (src/game_<x>.c) isn't its game's own
   cases    a game has no tests/regress/<tag>.json, a rule of its (not
            retired) is named by no case and isn't on the file's by_hand
-           list, or a case names a rule no page has
+           list, a case names a rule no page has, or a fresh boot is
+           marked "heavy" (every check runs the fresh boots, #147)
   soaks    a game has no soak, or its soak is no longer than a short one
            (the app's soaks: "ticks" over "short_ticks", regress.py's
            SHORT_SOAK_TICKS by default; a check's: on regress.py's
@@ -226,6 +227,9 @@ def check_cases(d, fail, warn):
         if not any(c.get("fresh_boot") for c in cases if c["game"] == tag):
             warn("cases: %s has no fresh-boot case (\"fresh_boot\": a start from the title, not a state)" % tag)
     for c in cases:
+        if c.get("fresh_boot") and c.get("heavy"):
+            fail("cases: %s is a fresh boot marked \"heavy\": every check runs the fresh boots (a crash on every fresh start once "
+                 "shipped, #29); mark another slow case instead" % c.get("id"))
         bad = [r for r in c.get("rules", []) if r not in known and re.match(r"[A-Z0-9]+-\d+$", r)]
         if bad:
             fail("cases: %s names rules no game's page has: %s" % (c.get("id"), " ".join(bad)))
@@ -245,7 +249,7 @@ def check_soaks(d, fail, warn):
     for tag in d["games"]:
         mine = [c for c in cases if c["game"] == tag and is_soak(c, d)]
         if not mine:
-            fail("soaks: %s has no soak (a case with \"soak\": the app's random taps and presses, short on a pull request, whole with --full)" % tag)
+            fail("soaks: %s has no soak (a case with \"soak\": the app's random taps and presses, short in a branch's check, whole in the heavy run)" % tag)
         for c in mine:
             if "soak" in c:
                 full, short = c["soak"].get("ticks", 3000), c["soak"].get("short_ticks", d["short_ticks"])
@@ -398,6 +402,12 @@ def self_test():
     expect("a case naming a rule no page has", lambda d: d["cases"]["sm.json"]["cases"][0].setdefault("rules", []).append("SM-98"), "SM-98")
     expect("a game on Help's list the table hasn't", lambda d: d["supported"].append("Donkey Kong Country 2"), "Donkey Kong Country 2")
     expect("... one another app plays is let through, any other isn't", lambda d: d["supported"].extend(["NFL 2K5 (Beta)", "Donkey Kong Country 2"]), "Donkey Kong Country 2")
+
+    def heavy_boot(d):
+        for c in d["cases"]["sm.json"]["cases"]:
+            if c.get("fresh_boot"):
+                c["heavy"] = True
+    expect("a fresh boot marked heavy", heavy_boot, "is a fresh boot marked")
 
     def no_soak(d):
         d["cases"]["yi.json"]["cases"] = [c for c in d["cases"]["yi.json"]["cases"] if "soak" not in c]

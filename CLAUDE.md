@@ -55,10 +55,11 @@ The detail is in docs, read when a task needs them:
 scripts/setup-host.sh                  # once: SDL2 into deps/, the cores, app, harness
 make -j"$(nproc)" && make tools        # build/host/retrods, retrods-harness
 scripts/look.sh GAME STATE SCRIPT      # both screens at the Duo's sizes, or a frame sheet
-scripts/check-games.sh --changed       # the suite, on the games the branch touches
+scripts/check-games.sh sm 'yi-map-*'   # the cases you're touching (a game's tag, ids, globs)
+tools/theme_check.py --pages NAME      # the theme check on the UI pages you changed
 scripts/build-local.sh && scripts/install-duo.sh    # the APK onto the Duo, from a clean tree, backed up first
 scripts/duo-run.sh GAME STATE SCRIPT   # the same script inside the app on the Duo
-scripts/pr-check.sh                    # once, before the pull request
+scripts/pr-check.sh                    # the one check, once, before the pull request (5 minutes at most)
 python3 tools/i18n.py all              # after a player-facing string was added, changed or moved to another file
 ```
 
@@ -118,10 +119,15 @@ check, anything touching the owner's states, saves or settings.
   takes something over, listed in the game's page (a `cover` check). **When
   unsure, show less** (the logo, the last good picture) and say what you
   couldn't do: wrong is worse than nothing new.
-- **The suite runs once a commit, on the whole PC:** the quick check before
-  a Duo build, the full `scripts/pr-check.sh` once before the pull request,
-  `--full` before a release. Anything serial says why. (Full runs before
-  each Duo build were thrown away; a day went on a suite run on one core.)
+- **One check per pull request, on the whole PC:** while working, the cases
+  you're touching; `scripts/pr-check.sh` once, before the pull request,
+  under 5 minutes on an idle PC (when it's over, its slowest cases get
+  `"heavy": true`: no new rule is added instead); the heavy run (`--full`:
+  whole soaks, the whole theme check) on `retrods` after a merge and
+  before a release. No Duo build waits on the suite. Anything serial says
+  why. (Measured Dec 14, 2026: 2 hours of checks for each hour of work, the
+  whole suite 5.1 times an issue, and no regression caught outside a
+  branch's own area.)
 - **Everything is in the suite:** `tools/suite_check.py` fails when a game
   or a page RetroDS draws is outside it, and warns about a file under
   `src/` or `tools/` on none of its lists.

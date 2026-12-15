@@ -265,7 +265,7 @@
     "SMW-15",
     "SMW-1"
    ],
-   "slow": true,
+   "heavy": true,
    "expect": "2500 ticks of seeded random taps, swipes and pad presses in a level, under the sanitizers: no crash, no sanitizer report, and nothing written to the game.",
    "state": "harness-yi2-reserve-mushroom",
    "soak": {
