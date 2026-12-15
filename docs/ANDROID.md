@@ -188,6 +188,40 @@ it closes RetroDS as it installs. The installer's answers come back
 through `installStatus`: cancelled, another signing key (a test build
 installed), an older build than the one installed (`DOWNGRADE`), no room.
 
+**Coming back after the update** (#89). Android closes RetroDS to install
+over it, so the old version can't open the new one, and from Android 10 an
+app may not start an activity from the background: the installer hands its
+answer over with its own leave to start one switched off
+(`PackageInstallerSession.sendOnPackageInstalled`,
+`setPendingIntentBackgroundActivityLaunchAllowed(false)`, Android 14 and 16
+both), so an activity `PendingIntent` as the session's receiver doesn't
+help. What Android gives is `ACTION_MY_PACKAGE_REPLACED`, to a receiver in
+the manifest, in the new version: `UpdatedReceiver`.
+
+- It acts only on an update RetroDS started itself: `installApkFor` leaves
+  a mark (the app's preferences, `update`) as it hands its own APK over,
+  dropped on a cancel or a failure and not trusted after 15 minutes. A
+  build installed from the PC does nothing here.
+- It starts `LauncherActivity` (the game list). That works on Android 8 and
+  9, and wherever Android lets it (the player gave "Display over other
+  apps", which RetroDS never asks for). A blocked start says nothing to the
+  app, so 1.5 seconds later, if no activity of RetroDS's was made, it posts
+  the notification **"RetroDS was updated. Tap to open."** (channel
+  `updates`, shown at the top at once, no sound); the tap opens the game
+  list, and any start of RetroDS removes it.
+- Notifications need the player's yes from Android 13
+  (`POST_NOTIFICATIONS`). The updater asks once ever, as the player chooses
+  **Update now** and before the download (`android_reopen_ask`, SDL's
+  permission request, waited for on the update's thread); that it asked is
+  in the updates' own file (`states/update.cfg`, `asked_notifications`),
+  not the app's preferences, so a Duo run in `test-run/` doesn't use up the
+  owner's question. The update panel says why before it asks, and what will
+  happen after (`UpdateInfo.reopen`, `android_reopen_how`: opens by itself,
+  tap the notification, or open it again yourself when notifications
+  aren't allowed).
+- Checked on the Duo (Android 16) with a real update; Android 8, 9 and the
+  Thor not: no such device here.
+
 Release builds are signed with the release key, so an update keeps the
 app's data. On the desktop, the update path is tried against
 `tools/update_mock.py` (`docs/TESTING.md`, "Updates").

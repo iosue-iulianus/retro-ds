@@ -6,6 +6,12 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **RetroDS comes back after updating itself** (#89, Android): Android
+  closes RetroDS to install an update. Afterwards a notification, "RetroDS
+  was updated. Tap to open.", opens it again with one tap (Android asks
+  once whether RetroDS may show notifications, as you choose Update now);
+  on Android 8 and 9 it opens again by itself. From the version after this
+  one: the update to it still ends as before.
 - **Smoother game list art** (#98): moving through the list, the top
   screen's art changes at once: the hero cross-fades, the game's logo comes
   in with a reverse zoom, the save picture and its date go with the hero.
