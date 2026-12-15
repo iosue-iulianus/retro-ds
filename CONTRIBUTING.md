@@ -114,7 +114,7 @@ Before you ask for a review:
 - [ ] `look` pictures attached with what you expected and saw, if anything visible changed
 - [ ] `tools/theme_check.py` run, if a menu, notice or other UI page changed or was added (a new one added to it)
 - [ ] a case for what you changed or fixed, in `tests/regress/<game>.json`
-- [ ] `tools/suite_check.py` passes (a new file on a list in `tools/regress_changed.py`, a new page in the theme check, a new game in the suite)
+- [ ] `tools/suite_check.py` passes (a new page in the theme check, a new game in the suite) and warns about no new file (each on a list in `tools/regress_changed.py`)
 - [ ] `python3 tools/i18n.py all` run, if any player-facing string changed
 - [ ] the game's rules page updated first, if what a game shows changed
 

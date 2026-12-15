@@ -711,7 +711,10 @@ def main():
         # (#103: the pause menu alone, every game with short soaks; with the loop or shared code, every game whole)
         import regress_changed
         places = [(["src/pause_menu.c"], ["menu"]), (["src/smmap.c", "src/pause_menu.c"], ["sm", "menu"]), (["src/pause_menu.c", "src/game.c"], None),
-                  (["src/pause_menu.h"], None), (["src/game.c"], None), (["src/smmap.c"], ["sm"]), (["src/pause_menu.c", "README.md"], ["menu"])]
+                  (["src/pause_menu.h"], None), (["src/game.c"], None), (["src/smmap.c"], ["sm"]), (["src/pause_menu.c", "README.md"], ["menu"]),
+                  # (#147: a test tool runs the cases that use it; docs nothing; a new tool nothing, a new source every game)
+                  (["tools/update_mock.py", "docs/RELEASING.md"], ["app-update-*"]), (["tools/xbox_disc.py", "src/smmap.c"], ["app-setup-xbox", "app-retrodx-*", "sm"]),
+                  (["docs/TESTING.md", "CLAUDE.md", "wiki/Home.md"], []), (["tools/new_tool.py"], []), (["src/new_file.c"], None)]
         misplaced = [(f, regress_changed.place(f)[0]) for f, t in places if regress_changed.place(f)[0] != t]
         # (the menu's cases: one opening it, and each game's fresh boot and soak)
         mc = regress_changed.menu_cases()

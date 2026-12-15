@@ -122,8 +122,9 @@ check, anything touching the owner's states, saves or settings.
   a Duo build, the full `scripts/pr-check.sh` once before the pull request,
   `--full` before a release. Anything serial says why. (Full runs before
   each Duo build were thrown away; a day went on a suite run on one core.)
-- **Everything is in the suite:** `tools/suite_check.py` fails when a game,
-  a file under `src/` or `tools/`, or a page RetroDS draws is outside it.
+- **Everything is in the suite:** `tools/suite_check.py` fails when a game
+  or a page RetroDS draws is outside it, and warns about a file under
+  `src/` or `tools/` on none of its lists.
   Every game has a fresh-boot case: a crash on every fresh start once
   shipped because all tests resumed from states.
 - **A new UI page or component isn't done until it's in the theme check and

@@ -12,15 +12,17 @@ untracked files included. Each changed file is one of:
   it, each game's fresh boot and its soak, short (menu_cases); it's drawn and
   driven between frames, apart from the loop (it's on UI too, so the
   theme check runs);
+- a test tool no game runs (TOOLS: the update mock, the stand-in Xbox
+  disc, the RetroAchievements mock): the cases that use it (#147);
 - shared (SHARED: the app's own code every game runs, the Makefile, the
-  test tools themselves): every game;
-- a file on no list: every game too, but tools/suite_check.py fails on
-  it (#99): each file under src/ and tools/ is on one list, so a new
-  game's files can't fall outside the selection unnoticed.
+  suite's own tools): every game;
+- a file on no list (#147): under src/ every game, as it's compiled into
+  the app; a new tool under tools/ nothing, until it's given its cases
+  (TOOLS). tools/suite_check.py warns about either, and doesn't fail.
 
-select() returns (tags, or None for every game with whole soaks; the
-reasons; the base). The tag "menu" stands for menu_cases(): a run of
-what a change touches, so short soaks.
+select() returns (tags, or None for every game; the reasons; the base).
+A tag is a game's, "menu" (menu_cases()), or a case id or glob (a test
+tool's cases).
 RetroDS's replacement for GBA DS's gcov map (regress_deps.py, in git
 history): six games don't need one.
 """
@@ -42,7 +44,17 @@ OWN = {
     "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json"],
 }
 # (RetroAchievements' cases are in smw's file's neighbour: its own sources pick smw's run, which has them)
-OWN["smw"] += ["src/ra.c", "src/ra_game.[ch]", "tools/ra/*", "tools/ra_mock.py", "tests/regress/retroachievements.json"]
+OWN["smw"] += ["src/ra.c", "src/ra_game.[ch]", "tools/ra/*", "tests/regress/retroachievements.json"]
+
+# test tools no game runs (#147): a change to one runs the cases that use
+# it (ids or globs), not every game (a docs-and-tool change once ran all of
+# them for 41 minutes). tools/suite_check.py fails when a pattern here
+# matches no case.
+TOOLS = {
+    "tools/update_mock.py": ["app-update-*"],                    # check_games.py's updver
+    "tools/xbox_disc.py": ["app-setup-xbox", "app-retrodx-*"],   # look.py's {xbox} folder
+    "tools/ra_mock.py": ["ff6-ra-version"],                      # check_games.py's raversion (the theme check too: UI)
+}
 
 # what can't change what the suite runs
 NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "VERSION", "LICENSE", "android/*", "src/android.[ch]", "docs/*", "assets/brand/*",
@@ -104,7 +116,7 @@ SHARED = ["Makefile",
           # the harness, the test programs and the suite's tools
           "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/test_audiorate.c", "tools/androidtest/*",
           "tools/check_games.py", "tools/duo_run.py", "tools/games.py", "tools/look.py", "tools/regress.py", "tools/replay.py",
-          "tools/sheet.py", "tools/theme_check.py", "tools/update_mock.py", "tools/xbox_disc.py"]
+          "tools/sheet.py", "tools/theme_check.py"]
 
 
 # what the theme check (tools/theme_check.py) draws or runs: every UI page
@@ -185,13 +197,6 @@ def match(path, pats):
     return any(fnmatch.fnmatch(path, p) for p in pats)
 
 
-def runs_nothing(files):
-    """True when none of these changed files can change what the suite runs:
-    each is on the NO_EFFECT list and is no game's own (a game's rules page
-    is under docs/ but the suite reads it, so OWN wins, as in select())"""
-    return all(match(f, NO_EFFECT) and not any(match(f, pats) for pats in OWN.values()) for f in files)
-
-
 def select(base=None):
     base = base or default_base()
     tags, reasons = place(changed_files(base))
@@ -199,7 +204,7 @@ def select(base=None):
 
 
 def place(files):
-    """(tags, or None for every game with whole soaks; the reasons) for these changed files"""
+    """(tags, or None for every game; the reasons) for these changed files"""
     tags, reasons, everything, menu = [], [], False, False
     for f in files:
         mine = [t for t, pats in OWN.items() if match(f, pats)]
@@ -213,12 +218,17 @@ def place(files):
         elif match(f, MENU):
             menu = True
             reasons.append("%s: the pause menu: its cases, each game's fresh boot and soak" % f)
+        elif f in TOOLS:
+            tags += [p for p in TOOLS[f] if p not in tags]
+            reasons.append("%s: a test tool, the cases that use it: %s" % (f, " ".join(TOOLS[f])))
         elif match(f, SHARED) or not f.startswith(CHECKED):
             everything = True
             reasons.append("%s: shared, every game" % f)
+        elif f.startswith("tools/"):
+            reasons.append("%s: a tool on no list (tools/regress_changed.py): nothing to run until it has its cases (TOOLS)" % f)
         else:
             everything = True
-            reasons.append("%s: on no list (tools/regress_changed.py), every game" % f)
+            reasons.append("%s: on no list (tools/regress_changed.py): compiled into the app, every game" % f)
     if everything:
         return None, reasons
     if menu:

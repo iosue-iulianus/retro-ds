@@ -90,7 +90,7 @@ pictures is still the rule; no file can check it.)
 | `scripts/pr-check.sh --quick` | before a Duo build (#106), a few minutes: the same steps with every soak short, even when shared code changed, and no theme check; not for a pull request |
 | `scripts/pr-check.sh` | before a pull request, once, after the owner's Duo feedback is in: the build, the translations, the suite once (the games the branch touches with short soaks, or all of them with the whole soaks when shared code changed; `--full` every case, always before a release) and the theme check when the branch changes what it draws (always with `--full`); its Host: line says which suite and soaks ran, and whether the theme check did |
 | `tools/regress.py` | the suite's runner |
-| `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, a file under `src/` or `tools/` is on no list for `--changed`, or a page RetroDS draws is left out of the theme check; `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
+| `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, or a page RetroDS draws is left out of the theme check; it warns about a file under `src/` or `tools/` on no list for `--changed` (until it's placed, a source runs every game and a new tool nothing); `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
 | `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case |
 | `scripts/look.sh`, `tools/look.py` | the real app without a screen at the Duo's two screen sizes: both screens in one picture, or a frame sheet |
@@ -119,7 +119,9 @@ folder of its own, the report in the cases' order). `--changed` picks the
 games by `tools/regress_changed.py`: a game's own sources, rules page,
 cases and tools run that game; shared code (`src/game.c`, `ui.c`, `emu.c`
 ...), the Makefile, the cores' patches, the harness and the suite itself
-run every game; the pause menu (`src/pause_menu.c`, #103) the cases that
+run every game; a test tool no game runs (`TOOLS`: the update mock, the
+stand-in Xbox disc, the RetroAchievements mock) the cases that use it; the
+pause menu (`src/pause_menu.c`, #103) the cases that
 may open it (their scripts press HOME, touch the screens or press SELECT
 with START) and each game's fresh boot and soak (`menu_cases`, games:
 `menu`), with short soaks; the wiki, the docs and the Android build run
@@ -160,9 +162,9 @@ feedback is in, on a clean tree. What it runs:
   `#ifdef __ANDROID__`), always with `--full` (#82): "androidtest: skipped
   (no Android changes)" on the Host: line otherwise.
 
-`tools/suite_check.py` (#99) fails, naming what's missing, when a game, a
-file under `src/` or `tools/` or a page RetroDS draws is outside the
-suite's patterns: a new game follows [Adding a game to the
+`tools/suite_check.py` (#99) fails, naming what's missing, when a game or
+a page RetroDS draws is outside the suite's patterns, and warns about a
+file under `src/` or `tools/` on no list: a new game follows [Adding a game to the
 suite](#adding-a-game-to-the-suite).
 
 It prints the pull request template's **Host:** line saying which
@@ -353,8 +355,10 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    runs it from them: `OWN["yi"]` has `src/yi.[ch]`, `src/game_yi.c`, the
    rules page, `tests/regress/yi.json` and `tools/yi_*.py`. Every file
    under `src/` and `tools/` is on one list: a game's `OWN`, `SHARED`
-   (every game runs it: a change to it runs them all) or `NO_EFFECT`
-   (nothing the suite runs). A game's `src/game_<x>.c` is always its own.
+   (every game runs it: a change to it runs them all), `NO_EFFECT`
+   (nothing the suite runs) or `TOOLS` (a test tool: the cases that use
+   it); the check warns about one that isn't. A game's `src/game_<x>.c` is
+   always its own.
 5. **Its cases**, `tests/regress/yi.json` with `"game": "yi"`: every rule
    that isn't retired named by a case's `rules`, or on the file's
    `by_hand` with why (`YI-10`, `YI-24`); a fresh boot (`yi-fresh-boot`:

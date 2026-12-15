@@ -149,7 +149,7 @@ else
 fi
 
 step "the sound queue's rate control (make test-audiorate: half an hour at the Duo's paces, issue #75)"
-if make test-audiorate > "$log/audiorate.log" 2>&1; then
+if make -j"$(nproc)" test-audiorate > "$log/audiorate.log" 2>&1; then
   parts+=("sound rate passed"); echo "passed"
 else
   failed+=("test-audiorate ($log/audiorate.log)"); parts+=("sound rate FAILED"); grep FAIL "$log/audiorate.log" | head
