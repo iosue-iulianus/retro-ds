@@ -429,8 +429,10 @@ static void carry_show(int s, float top, float left, float sx, float sy, int lin
 		if (marchTex[i]) ui_update_texture(marchTex[i], marchPx, w * 4);
 	}
 	ui_fill(s, (SDL_Rect) { 0, 0, rs.w, rs.h }, (SDL_Color) { 0, 0, 0, 255 });
-	ui_image_part(s, marchTex, (SDL_Rect) { 0, 0, w, h },
-	              (SDL_Rect) { (int) lroundf((col0 - left) * sx), (int) lroundf((line0 - top) * sy), (int) lroundf(w * sx), (int) lroundf(h * sy) });
+	/* (drawn as the game's picture is, the shader's pattern too: one picture on two screens) */
+	ui_image_pixels_to(s, marchTex, w, h,
+	                   (SDL_Rect) { (int) lroundf((col0 - left) * sx), (int) lroundf((line0 - top) * sy), (int) lroundf(w * sx), (int) lroundf(h * sy) },
+	                   SHADER_ON);
 }
 
 /* FF6-7: the field carried on from the game screen's last line */
