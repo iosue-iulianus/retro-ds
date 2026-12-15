@@ -62,8 +62,7 @@ static int marchW, marchH; /* the texture's size: the lines and columns this scr
 static Ff6MarchView title; /* read after each frame (ff6_title_tick) */
 static bool titleOn;       /* the title's picture is up, and what the game's picture shows is known */
 static int titleFrames;    /* frames of it so far (the log's) */
-static Ff6Bolts bolts;     /* (a mockup, issue #150: the lightning's bolts here too) */
-static bool boltsOn;
+static Ff6Bolts bolts;     /* the lightning's bolts here too (the owner's exception) */
 
 void ff6_open(const char* rom, const char* code) {
 	f6 = ff6_is(code);
@@ -82,9 +81,6 @@ void ff6_open(const char* rom, const char* code) {
 	if (f6 && !marchPx) marchPx = malloc(sizeof(uint32_t) * FF6_MARCH_MAX_W * FF6_MARCH_MAX_H);
 	memset(&march, 0, sizeof march), marchOn = false, marchFrames = 0;
 	memset(&title, 0, sizeof title), titleOn = false, titleFrames = 0;
-	/* (a mockup, issue #150: the bolts on the second screen too; a rule or gone once the owner has chosen) */
-	const char* bo = getenv("RETRODS_FF6_TITLE_BOLTS");
-	boltsOn = bo && !strcmp(bo, "1");
 	memset(&bolts, 0, sizeof bolts);
 	if (f6) fprintf(stderr, "ff6: Final Fantasy VI (FF6-1 to 7)\n");
 }
@@ -134,6 +130,7 @@ void ff6_textures(void) {
 
 static bool march_shown(void);
 static bool title_shown(void);
+static bool carry_on(int s, float* top, float* left, float* sx, float* sy);
 
 /* After a frame, the core idle: where the game is, its battle menu */
 void ff6_tick(void) {
@@ -176,13 +173,19 @@ void ff6_tick(void) {
 	}
 	/* FF6-8: the title's scroll, palette and brightness, each frame */
 	titleOn = rom6 && ff6_title_tick(&title, &emu, rom6);
-	if (boltsOn && title.n > 0) ff6_bolts_tick(&bolts, &title, &emu);
-	else memset(&bolts, 0, sizeof bolts);
+	if (title.n > 0) {
+		/* (the lines of the game's picture the second screen shows: a bolt keeps to the clouds on them) */
+		float top = 0, left, sx, sy = 0;
+		int s2 = 1 - game_screen();
+		bool shown = title_shown() && picW > 0 && picH > 0 && carry_on(s2, &top, &left, &sx, &sy);
+		ff6_bolts_tick(&bolts, &title, &emu, shown ? (int) floorf(top) : 0, shown ? (int) ceilf(screens[s2].rect.h / sy) : 0);
+	}
 	if (titleOn) {
 		if (++titleFrames == 1) fprintf(stderr, "ff6: the title's sky %s (FF6-8)\n", !title_shown() ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
 	} else if (title.n == 0) {
-		if (titleFrames) fprintf(stderr, "ff6: the title's sky off after %d frames\n", titleFrames);
+		if (titleFrames) fprintf(stderr, "ff6: the title's sky off after %d frames, %d bolts of its own for %d flashes\n", titleFrames, bolts.started, bolts.flashes);
 		titleFrames = 0;
+		memset(&bolts, 0, sizeof bolts);
 	}
 	bright = ff6_bright(&emu, part, emu.fb, emu.w, emu.h);
 	/* (the logo fades in with the menu's first picture and out with its last;
@@ -400,7 +403,7 @@ static void draw_title(int s) {
 	int line0, col0, w, h;
 	if (!carry_on(s, &top, &left, &sx, &sy) || !carry_size(s, top, left, sx, sy, &line0, &col0, &w, &h)) return;
 	ff6_title_draw(&emu, &title.shown, col0, line0, w, h, marchPx);
-	if (boltsOn) ff6_bolts_draw(&emu, &bolts, &title.shown, col0, w, h, marchPx);
+	ff6_bolts_draw(&emu, &bolts, &title.shown, col0, w, h, marchPx);
 	carry_show(s, top, left, sx, sy, line0, col0, w, h);
 }
 

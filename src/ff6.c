@@ -790,15 +790,16 @@ void ff6_title_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
 	}
 }
 
-/* FF6-8, a mockup (issue #150, not a rule yet): the lightning's bolts on
- * the second screen too. The game's own: each of its three flash tasks
- * (cutscene/title.asm, 7E/55C8) starts a bolt a frame before its clouds
- * light, three times in four (one in four mirrored), at a random column
- * and 16 to 143 lines down its screen; the bolt is four pictures of 16 x 16
- * sprites on alternate frames (its script at 7E/574E, mirrored 7E/5766:
- * a picture's address and a count, eight steps), in the sprites' palette
- * 2. Here: the same script, pictures, odds and place rule, read from the
- * game's memory, with RetroDS's own dice, for the second screen's lines. */
+/* FF6-8: the lightning's bolts on the second screen too (the owner's
+ * exception to "only the sky", Dec 15, 2026). The game's own: each of its
+ * three flash tasks (cutscene/title.asm, 7E/55C8) starts a bolt a frame
+ * before its clouds light, three times in four (one in four mirrored), at
+ * a random column and 16 to 143 lines down its screen; the bolt is four
+ * pictures of 16 x 16 sprites on alternate frames (its script at 7E/574E,
+ * mirrored 7E/5766: a picture's address and a count, eight steps), in the
+ * sprites' palette 2. Here: the same script, pictures and odds, read
+ * from the game's memory, with RetroDS's own dice, for the second
+ * screen's lines; its place by the game's rule, kept to the clouds. */
 #define BOLT_FLASH 0x563E  /* (work RAM: the flash's script, its second step the brightest palette) */
 #define BOLT_SCRIPT 0x574E
 #define BOLT_SCRIPT_MIRROR 0x5766
@@ -810,7 +811,29 @@ static uint32_t bolt_dice(Ff6Bolts* s) {
 	return s->rng >> 16 & 0xFF;
 }
 
-void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e) {
+/* A bolt strikes only in the clouds (the owner, Dec 15, 2026): all 48 of
+ * its lines within the part of the picture that has them, under the flat
+ * sky at its top and over Narshe's cliffs (the picture's lines 64 to 647).
+ * Its line down the screen by the game's rule (16 to 143) where the clouds
+ * are there, else anywhere they are on this screen; -1: no clouds on it. */
+#define TITLE_CLOUDS_TOP 64
+#define TITLE_CLOUDS_END 648
+#define BOLT_LINES 48
+
+static int bolt_line(Ff6Bolts* s, int scroll, int line0, int lines) {
+	/* (the screen's row y is the picture's line scroll + line0 + y + 1) */
+	/* (the picture goes on scrolling under a bolt: at most a line every 4 frames, 3 in its 8) */
+	int lo = TITLE_CLOUDS_TOP - (scroll + line0 + 1), hi = TITLE_CLOUDS_END - BOLT_LINES - 3 - (scroll + line0 + 1);
+	if (lo < 0) lo = 0;
+	if (hi > lines - BOLT_LINES) hi = lines - BOLT_LINES;
+	uint32_t d = bolt_dice(s);
+	if (hi < lo) return -1;
+	int glo = lo > 0x10 ? lo : 0x10, ghi = hi < 0x8F ? hi : 0x8F;
+	if (ghi >= glo) lo = glo, hi = ghi;
+	return lo + (int) (d % (uint32_t) (hi - lo + 1));
+}
+
+void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e, int line0, int lines) {
 	size_t wn = 0;
 	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
 	if (!ram || wn < 0x10000 || v->n < 1) {
@@ -828,8 +851,10 @@ void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e) {
 		bool now = v->read[0].pal[kFlashPal[k] * 16 + 1] == lit;
 		if (now && s->dark[k] >= 8) {
 			uint32_t r = bolt_dice(s) & 3;
-			uint32_t x = bolt_dice(s), y = (bolt_dice(s) & 0x7F) + 0x10;
-			if (r) b->on = true, b->age = 0, b->mirror = r == 2, b->x = (int) x, b->y = (int) y;
+			uint32_t x = bolt_dice(s);
+			int y = bolt_line(s, v->read[0].vofs, line0, lines);
+			if (r && y >= 0) b->on = true, b->age = 0, b->mirror = r == 2, b->x = (int) x, b->y = y, ++s->started;
+			++s->flashes;
 		}
 		s->dark[k] = now ? 0 : s->dark[k] + 1;
 	}

@@ -254,10 +254,18 @@ void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
 bool ff6_title(Emu* e, const Ff6Rom* rom);
 bool ff6_title_tick(Ff6MarchView* v, Emu* e, const Ff6Rom* rom);
 void ff6_title_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out);
-/* A mockup (issue #150): the lightning's bolts on the second screen too,
- * the game's own pictures, odds, timing and place rule with RetroDS's own
- * dice (src/ff6.c). ff6_bolts_tick after ff6_title_tick; ff6_bolts_draw
- * over ff6_title_draw's picture (the bolts' place counted from its top). */
+/* FF6-8: the lightning's bolts on the second screen too (the owner's
+ * exception): the game's own pictures, odds and timing, read from its
+ * memory, with RetroDS's own dice (src/ff6.c); a bolt strikes only in the
+ * clouds (wholly within the picture's lines 64 to 647: never over
+ * Narshe's cliffs), by the game's place rule where the clouds are there.
+ * A bolt starts in the frame the game's own would for the same flash.
+ * ff6_bolts_tick after ff6_title_tick while the title is on (zeroed
+ * otherwise: the same dice from each title's start), with the lines of
+ * the game's picture the second screen shows (line0: its first, as
+ * ff6_title_draw's; lines 0: no second screen, no bolts);
+ * ff6_bolts_draw over ff6_title_draw's picture for those lines. Reads
+ * only. */
 #define FF6_BOLTS 3
 typedef struct {
 	bool on, mirror;
@@ -267,8 +275,9 @@ typedef struct {
 	Ff6Bolt b[FF6_BOLTS]; /* one a flash task, as the game's */
 	int dark[FF6_BOLTS];  /* frames each task's palette has been dark */
 	uint32_t rng;
+	int flashes, started; /* flashes seen so far, and the bolts they started */
 } Ff6Bolts;
-void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e);
+void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e, int line0, int lines);
 void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int w, int h, uint32_t* out);
 
 void ff6_party_read(Emu* e, Ff6Party* p);

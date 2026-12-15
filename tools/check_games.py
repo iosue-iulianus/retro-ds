@@ -136,7 +136,8 @@ Final Fantasy VI (FF3 USA 1.0):
   ff6sky     FF6-8: from power-on, the title's sky as RetroDS draws it
              against the game's own lines, every frame of the title (the
              fade in, the sink, the lightning, the pan, the fade out), and
-             of a title ended early with A
+             of a title ended early with A; its bolt drawing against the
+             game's own bolts, and its own bolts kept to the clouds
   ff6states  the page against the game's menu frame by frame, through ten
              flows (lists scrolling, an item used through to the next turn,
              Cure and Back, the esper's window, Row and Def., the weapons
@@ -1658,7 +1659,11 @@ def ff6_sky(rom, data, out):
     logo's band while the logo is up and the sprites' boxes left out): on
     from the title's fade in to its fade out and through all its states,
     never a pixel off, the palette followed through the lightning; not on
-    in the splash before it or after it. Then a title ended early (A while
+    in the splash before it or after it. The lightning's bolts: RetroDS's
+    drawing of each of the game's own bolts (found in its sprite table) is
+    the game's picture pixel for pixel, and its own bolts for the second
+    screen (the Duo's lower one) come three times in four at most and are
+    never out of the clouds. Then a title ended early (A while
     the logo is up): exact through its fade out, off after. A picture (the
     game's with the sky carried on 224 lines above and below) is kept in
     the output folder."""
@@ -1679,6 +1684,14 @@ def ff6_sky(rom, data, out):
     # (states 1 to $0B: the title's own; the logo's band and the copyright lines leave at least 100 of its 224 lines compared)
     ok = (len(runs) == 2 and looks == ["off", "on", "off"] and on >= 4300 and exact == on and differ == 0 and states == 0x0FFE
           and least >= 25600 and changed >= 1500 and saved == 1)
+    # the bolts: RetroDS's drawing of the game's own bolts against the game's picture; RetroDS's own (the second screen's) kept to the clouds
+    bolts = [[int(x) for x in g] for g in re.findall(r"ff6 titlerun bolts: the game's own: (\d+) found, (\d+) pictures of them drawn by RetroDS, (\d+) of (\d+) pixels exactly the game's; RetroDS's own: (\d+) started for (\d+) flashes, out of the clouds in (\d+) of their (\d+) frames", text)]
+    found, pics, same, px = [sum(b[k] for b in bolts) for k in range(4)]
+    started, flashes = (bolts[-1][4], bolts[-1][5]) if bolts else (0, 0)
+    out_of, seen = sum(b[6] for b in bolts), sum(b[7] for b in bolts)
+    okb = len(bolts) == 2 and found >= 50 and pics >= 200 and px >= 10000 and same == px and flashes >= 80 and 25 <= started <= flashes * 0.8 and out_of == 0 and seen >= 150
+    report("ff6sky", bool(okb), "the bolts: %d of the game's own found, RetroDS's drawing of them exactly the game's in %d of %d pixels (%d pictures); its own on the second screen: %d for %d flashes, out of the clouds in %d of their %d frames" % (
+        found, same, px, pics, started, flashes, out_of, seen))
     report("ff6sky", bool(ok), "from power-on: the title's sky on in %d frames (%s in the splash before, %s after), exactly the game's on its own lines in %d of them (%d pixels differing), at least %d pixels compared a frame, the palette changed in %d" % (
         on, looks[0] if looks else "?", looks[-1] if looks else "?", exact, differ, least, changed))
     early = os.path.join(out, "power-on-sky-early")
