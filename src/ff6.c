@@ -659,6 +659,17 @@ bool ff6_march_tick(Ff6MarchView* v, Emu* e) {
 	return true;
 }
 
+/* the palette at the game's brightness (the screen off, or 0 to 15) */
+static void shown_pal(const Ff6March* m, uint32_t pal[256]) {
+	int bright = m->ini & 0x80 ? 0 : m->ini & 0x0F;
+	for (int i = 0; i < 256; ++i) {
+		uint16_t c = m->pal[i];
+		/* (as the core's own table of brightness: to the nearest) */
+		int r = ((c & 31) * bright * 2 + 15) / 30, g = ((c >> 5 & 31) * bright * 2 + 15) / 30, b = ((c >> 10 & 31) * bright * 2 + 15) / 30;
+		pal[i] = abgr((uint16_t) (r | g << 5 | b << 10));
+	}
+}
+
 void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out) {
 	size_t vn = 0;
 	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
@@ -666,15 +677,8 @@ void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
 		for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
 		return;
 	}
-	/* the palette at the game's brightness (the screen off, or 0 to 15) */
-	int bright = m->ini & 0x80 ? 0 : m->ini & 0x0F;
 	uint32_t pal[256];
-	for (int i = 0; i < 256; ++i) {
-		uint16_t c = m->pal[i];
-		/* (as the core's own table of brightness: to the nearest) */
-		int r = ((c & 31) * bright * 2 + 15) / 30, g = ((c >> 5 & 31) * bright * 2 + 15) / 30, b = ((c >> 10 & 31) * bright * 2 + 15) / 30;
-		pal[i] = abgr((uint16_t) (r | g << 5 | b << 10));
-	}
+	shown_pal(m, pal);
 	/* Mode 7 as the PPU works it (B and C zero: no rotation): the map's
 	 * low bytes at video memory's first 16384 words (128 x 128 tiles), a
 	 * tile's 64 pixels in the high bytes; the map repeats (M7SEL 0). Video
@@ -692,6 +696,103 @@ void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
 			int px = (psx + a * (col0 + x)) >> 8;
 			int tile = line[2 * ((px >> 3) & 127)];
 			o[x] = pal[v[2 * (tile * 64 + sub + (px & 7)) + 1]];
+		}
+	}
+}
+
+/* FF6-8: the title's picture. Its map as the game keeps it whole (work RAM,
+ * 7F:1BC0: 96 rows of 32 tiles, decompressed there by LoadTitleGfx); the
+ * picture's row r is that copy's row r (0 to 31), r + 32 (32 to 63: the
+ * background's lower half, sent to video memory at the start) or r - 32
+ * (64 to 94: sent a row at a time over the upper half as the scroll
+ * passes it, cutscene/title.asm's task at 7E/5539). Its tiles: 4 bits a
+ * pixel at video memory's word $3000. */
+#define TITLE_MAP 0x11BC0 /* (work RAM's offset of 7F:1BC0) */
+#define TITLE_GFX 0x6000  /* (video memory's byte of word $3000) */
+#define TITLE_SCROLL_END 518
+#define FF6_TITLE_LAG 1
+
+static int pix(const uint8_t* t, int bpp, int x, int y);
+
+static int title_row(int r) {
+	return r < 32 ? r : r < 64 ? r + 32 : r - 32;
+}
+
+bool ff6_title(Emu* e, const Ff6Rom* rom) {
+	if (!rom || *at(rom, EV_TITLE) != 0xA9) return false;
+	/* the cutscene program (its interrupt handler, in work RAM), run by the start-up script's $A9 */
+	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0x7E7233) return false;
+	if (emu_read24(e, 0x7E12E5) != EV_TITLE) return false;
+	/* the title's states with its picture up (1 to $0B; $FF: its fade out),
+	 * not the splash before it, whose picture is the background's right
+	 * half (its scroll $25 at $0100; the title's stays 0) */
+	uint8_t st = emu_read8(e, 0x7E0019);
+	if ((st < 1 || st > 0x0B) && st != 0xFF) return false;
+	if (emu_read16(e, 0x7E0025) != 0 || emu_read16(e, 0x7E0027) > TITLE_SCROLL_END) return false;
+	/* its own marks: the background's lower half in video memory is the
+	 * game's copy's rows 64 to 95 (the half the title never sends again) */
+	size_t vn = 0, wn = 0;
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!v || vn < 0x10000 || !ram || wn < 0x20000) return false;
+	return !memcmp(v + 2 * 0x800, ram + TITLE_MAP + 64 * 64, 32 * 64);
+}
+
+bool ff6_title_tick(Ff6MarchView* v, Emu* e, const Ff6Rom* rom) {
+	if (!ff6_title(e, rom)) {
+		v->n = 0, v->shown.state = 0;
+		return false;
+	}
+	for (int k = FF6_MARCH_LAG; k > 0; --k) v->read[k] = v->read[k - 1];
+	march_read(e, &v->read[0]);
+	if (v->n <= FF6_TITLE_LAG) ++v->n;
+	if (v->n <= FF6_TITLE_LAG) return false;
+	/* the picture just made: the scroll, the palette and the brightness of
+	 * the frame before (measured against the game's picture frame by frame,
+	 * through the sink, the lightning and the pan: the title's loop sends
+	 * what it worked out a frame sooner than the march's does) */
+	v->shown = v->read[FF6_TITLE_LAG];
+	return true;
+}
+
+static bool titleBackdrop;
+
+void ff6_title_backdrop(bool on) {
+	titleBackdrop = on;
+}
+
+void ff6_title_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out) {
+	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
+	size_t vn = 0, wn = 0;
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!v || vn < 0x10000 || !ram || wn < 0x20000) return;
+	uint32_t pal[256];
+	shown_pal(m, pal);
+	/* Where the picture has nothing (before its first row, after its last,
+	 * and its four empty rows under the cliffs): the sky's own flat colour,
+	 * as the picture's top 64 lines are painted (one tile of one colour, in
+	 * the cloud bank's palette: it comes up with the picture's fade in).
+	 * The PPU itself would show its backdrop colour there, which the game
+	 * leaves black till the logo starts and makes the sky's colour from
+	 * then on: the same colour whenever the game's own lines show it (the
+	 * harness checks, `ff6 title`) */
+	uint16_t en0 = rd16(ram + TITLE_MAP);
+	uint32_t sky = pal[(en0 >> 10 & 7) * 16 + pix(v + TITLE_GFX + 32 * (en0 & 0x3FF), 4, 0, 0)];
+	if (titleBackdrop) sky = pal[0];
+	for (int y = 0; y < h; ++y) {
+		/* (the PPU's: the picture's line r shows the background's line scroll + r + 1) */
+		int t = m->vofs + line0 + y + 1;
+		const uint8_t* row = t >= 0 && t < FF6_TITLE_LINES ? ram + TITLE_MAP + 64 * title_row(t >> 3) : NULL;
+		uint32_t* o = out + (size_t) y * (size_t) w;
+		for (int x = 0; x < w; ++x) {
+			int px = col0 + x;
+			if (px < 0 || px > 255) continue;
+			o[x] = sky;
+			if (!row) continue;
+			uint16_t en = rd16(row + 2 * (px >> 3));
+			int c = pix(v + TITLE_GFX + 32 * (en & 0x3FF), 4, en & 0x4000 ? 7 - (px & 7) : px & 7, en & 0x8000 ? 7 - (t & 7) : t & 7);
+			if (c) o[x] = pal[(en >> 10 & 7) * 16 + c];
 		}
 	}
 }

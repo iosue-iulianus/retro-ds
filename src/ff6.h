@@ -228,6 +228,36 @@ bool ff6_march_tick(Ff6MarchView* v, Emu* e);
 int ff6_march_rise(const Ff6MarchView* v);
 void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out);
 
+/* FF6-8: the title's sky. The title (the cutscene program's first scene,
+ * after the splash) is one picture 760 lines tall on the first background:
+ * a bank of clouds at its top, dark sky with clouds that only the
+ * lightning lights, a low layer of cloud, and Narshe's cliffs at its foot.
+ * The game sinks down it (its scroll $27 from 1 to 287), burns the logo in
+ * over it there, then pans on down to the cliffs (to 518). Its map is 95
+ * rows of 32 tiles, kept whole in work RAM (7F:1BC0, where the game itself
+ * sends rows from as they come into reach of its 64-row background: rows 0
+ * to 31 of the picture, then that copy's rows 64 to 95, then its rows 32 to
+ * 62); the tiles are in video memory; the lightning is the game's palette
+ * of that frame (it flashes the clouds' palettes: nothing else lights
+ * them). ff6_title: that scene is on, by its own marks. ff6_title_draw: the
+ * picture's lines for any lines and columns of the game's picture, before
+ * its first line and after its last (line -1 back: the sky above; line 224
+ * on: below), w x h pixels, ABGR: the first background alone (no logo, no
+ * flames, no bolts, no copyright lines, no town lights: those are the
+ * game screen's); past the picture's ends the sky's own flat colour (its
+ * top rows'), left and right of its 256 columns black, as beside the
+ * game's own picture. ff6_title_backdrop: the PPU's backdrop colour there
+ * instead (a mockup's alternative, issue #150; goes once the owner has
+ * chosen).
+ * ff6_title_tick: as ff6_march_tick, after every frame: `shown` is what
+ * the picture just made was drawn with (here the values of one frame
+ * before, all three). Reads only. */
+#define FF6_TITLE_LINES 760
+bool ff6_title(Emu* e, const Ff6Rom* rom);
+bool ff6_title_tick(Ff6MarchView* v, Emu* e, const Ff6Rom* rom);
+void ff6_title_backdrop(bool on);
+void ff6_title_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out);
+
 void ff6_party_read(Emu* e, Ff6Party* p);
 /* FF6-5: when the party screen shows. The player has control when the game
  * itself would open its menu: on the field no event script running, on

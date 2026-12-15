@@ -55,9 +55,13 @@ static Ff6BattleView stripDrawn;
 static Ff6MarchView march; /* read after each frame (ff6_march_tick) */
 static bool marchOn;       /* the march is on, and what the game's picture shows is known */
 static int marchFrames;    /* frames of the march so far (the log's) */
-static uint32_t* marchPx;
+static uint32_t* marchPx;   /* (the march's picture, and the title's sky's: never both) */
 static SDL_Texture* marchTex[2];
 static int marchW, marchH; /* the texture's size: the lines and columns this screen takes */
+/* FF6-8: the title's sky, carried on over this screen */
+static Ff6MarchView title; /* read after each frame (ff6_title_tick) */
+static bool titleOn;       /* the title's picture is up, and what the game's picture shows is known */
+static int titleFrames;    /* frames of it so far (the log's) */
 
 void ff6_open(const char* rom, const char* code) {
 	f6 = ff6_is(code);
@@ -75,6 +79,10 @@ void ff6_open(const char* rom, const char* code) {
 	memset(&walk, 0, sizeof walk), walkShown = false;
 	if (f6 && !marchPx) marchPx = malloc(sizeof(uint32_t) * FF6_MARCH_MAX_W * FF6_MARCH_MAX_H);
 	memset(&march, 0, sizeof march), marchOn = false, marchFrames = 0;
+	memset(&title, 0, sizeof title), titleOn = false, titleFrames = 0;
+	/* (a mockup's alternative, issue #150: goes once the owner has chosen) */
+	const char* ends = getenv("RETRODS_FF6_TITLE_ENDS");
+	ff6_title_backdrop(ends && !strcmp(ends, "backdrop"));
 	if (f6) fprintf(stderr, "ff6: Final Fantasy VI (FF6-1 to 7)\n");
 }
 
@@ -102,7 +110,7 @@ void ff6_free(void) {
 	free_tex(hintTex);
 	free_tex(marchTex);
 	free(marchPx), marchPx = NULL;
-	marchOn = false;
+	marchOn = titleOn = false;
 	texW = texH = 0;
 	f6 = false;
 }
@@ -122,6 +130,7 @@ void ff6_textures(void) {
 }
 
 static bool march_shown(void);
+static bool title_shown(void);
 
 /* After a frame, the core idle: where the game is, its battle menu */
 void ff6_tick(void) {
@@ -161,6 +170,14 @@ void ff6_tick(void) {
 	} else if (march.n == 0) {
 		if (marchFrames) fprintf(stderr, "ff6: the march's ground off after %d frames\n", marchFrames);
 		marchFrames = 0;
+	}
+	/* FF6-8: the title's scroll, palette and brightness, each frame */
+	titleOn = rom6 && ff6_title_tick(&title, &emu, rom6);
+	if (titleOn) {
+		if (++titleFrames == 1) fprintf(stderr, "ff6: the title's sky %s (FF6-8)\n", !title_shown() ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
+	} else if (title.n == 0) {
+		if (titleFrames) fprintf(stderr, "ff6: the title's sky off after %d frames\n", titleFrames);
+		titleFrames = 0;
 	}
 	bright = ff6_bright(&emu, part, emu.fb, emu.w, emu.h);
 	/* (the logo fades in with the menu's first picture and out with its last;
@@ -220,13 +237,20 @@ static bool march_shown(void) {
 	return f6 && nScreens == 2 && game_screen() == 0 && marchOn && marchPx;
 }
 
+/* FF6-8: the title's sky on the second screen, whichever side of the game
+ * it is on: below the game the lines after its last, above it the lines
+ * before its first */
+static bool title_shown(void) {
+	return f6 && nScreens == 2 && titleOn && marchPx;
+}
+
 /* FF6-1: black, not the logo, till the game's own title has shown it */
 static bool dark_shown(void) {
 	return f6 && nScreens == 2 && dark;
 }
 
 bool ff6_screen_shown(void) {
-	return battle_shown() || menu_shown() || party_shown() || march_shown() || dark_shown();
+	return battle_shown() || menu_shown() || party_shown() || march_shown() || title_shown() || dark_shown();
 }
 
 bool ff6_cover_game(void) {
@@ -306,37 +330,58 @@ static SDL_Rect place_rows(int s, int h) {
 	return (SDL_Rect) { r.x, r.y + (r.h - hh) / 2, r.w, hh };
 }
 
-/* FF6-7: the field carried on from the game screen's last line. The two
- * screens in millimetres, as A Link to the Past's title sword (ALTTP-14):
- * a game pixel as large here as on the game's screen (each display's
- * pixels per inch), the lines under the game picture's margin and the gap
- * between the screens (screen_gap_mm) skipped, the screens taken as
- * centred over each other. */
-static void draw_march(int s) {
+/* The game's picture carried on over the second screen, the two screens in
+ * millimetres, as A Link to the Past's title sword (ALTTP-14): a game
+ * pixel as large here as on the game's screen (each display's pixels per
+ * inch), the margin beside the game's picture and the gap between the
+ * screens (screen_gap_mm) skipped, the screens taken as centred over each
+ * other. Gives the game's line at this screen's top edge (below the game:
+ * past its last line; above it: before its first, negative) and its column
+ * at the left edge, and this screen's pixels to a game pixel. */
+static bool carry_on(int s, float* top, float* left, float* sx, float* sy) {
 	int g = game_screen();
 	SDL_Rect img = ui_image_rect(g, picW, picH, cfg->scale), rs = screens[s].rect, rg = screens[g].rect;
 	float ky = img.h / (float) picH, kx = img.w / (float) picW;
 	float ps = ui_screen_ppi(s), pg = ui_screen_ppi(g), gap = ui_screen_gap_mm();
 	float ratio = ps > 0 && pg > 0 ? ps / pg : 1, gapPx = ps > 0 ? gap / 25.4f * ps : 0;
-	float sy = ky * ratio, sx = kx * ratio; /* this screen's pixels to a game pixel */
-	if (sy <= 0 || sx <= 0) return;
-	/* the game's line at this screen's top edge, its column at the left edge */
-	float top = picH + ((rg.h - img.y - img.h) * ratio + gapPx) / sy;
-	float left = (rg.w / 2.0f - img.x - rs.w / 2.0f / ratio) / kx;
-	int line0 = (int) floorf(top), col0 = (int) floorf(left);
-	int h = (int) ceilf(top + rs.h / sy) - line0, w = (int) ceilf(left + rs.w / sx) - col0;
-	if (w > FF6_MARCH_MAX_W) col0 += (w - FF6_MARCH_MAX_W) / 2, w = FF6_MARCH_MAX_W; /* (never, on a handheld: the middle) */
-	if (h > FF6_MARCH_MAX_H) h = FF6_MARCH_MAX_H;
-	if (w <= 0 || h <= 0) return;
-	if (w != marchW || h != marchH) free_tex(marchTex), marchW = w, marchH = h;
-	make_tex(marchTex, w, h);
-	ff6_march_draw(&emu, &march.shown, col0, line0, w, h, marchPx);
+	*sy = ky * ratio, *sx = kx * ratio;
+	if (*sy <= 0 || *sx <= 0) return false;
+	if (s > g) *top = picH + ((rg.h - img.y - img.h) * ratio + gapPx) / *sy;
+	else *top = -(img.y * ratio + gapPx + rs.h) / *sy;
+	*left = (rg.w / 2.0f - img.x - rs.w / 2.0f / ratio) / kx;
+	return true;
+}
+
+/* the lines and columns this screen takes, whole, and the picture's place for them */
+static bool carry_size(int s, float top, float left, float sx, float sy, int* line0, int* col0, int* w, int* h) {
+	SDL_Rect rs = screens[s].rect;
+	*line0 = (int) floorf(top), *col0 = (int) floorf(left);
+	*h = (int) ceilf(top + rs.h / sy) - *line0, *w = (int) ceilf(left + rs.w / sx) - *col0;
+	if (*w > FF6_MARCH_MAX_W) *col0 += (*w - FF6_MARCH_MAX_W) / 2, *w = FF6_MARCH_MAX_W; /* (never, on a handheld: the middle) */
+	if (*h > FF6_MARCH_MAX_H) *h = FF6_MARCH_MAX_H;
+	if (*w <= 0 || *h <= 0) return false;
+	if (*w != marchW || *h != marchH) free_tex(marchTex), marchW = *w, marchH = *h;
+	make_tex(marchTex, *w, *h);
+	return true;
+}
+
+static void carry_show(int s, float top, float left, float sx, float sy, int line0, int col0, int w, int h) {
+	SDL_Rect rs = screens[s].rect;
 	for (int i = 0; i < nViews; ++i) {
 		if (marchTex[i]) ui_update_texture(marchTex[i], marchPx, w * 4);
 	}
 	ui_fill(s, (SDL_Rect) { 0, 0, rs.w, rs.h }, (SDL_Color) { 0, 0, 0, 255 });
 	ui_image_part(s, marchTex, (SDL_Rect) { 0, 0, w, h },
 	              (SDL_Rect) { (int) lroundf((col0 - left) * sx), (int) lroundf((line0 - top) * sy), (int) lroundf(w * sx), (int) lroundf(h * sy) });
+}
+
+/* FF6-7: the field carried on from the game screen's last line */
+static void draw_march(int s) {
+	float top, left, sx, sy;
+	int line0, col0, w, h;
+	if (!carry_on(s, &top, &left, &sx, &sy) || !carry_size(s, top, left, sx, sy, &line0, &col0, &w, &h)) return;
+	ff6_march_draw(&emu, &march.shown, col0, line0, w, h, marchPx);
+	carry_show(s, top, left, sx, sy, line0, col0, w, h);
 	/* The logo over the ground, the same logo as on a black screen and no
 	 * brighter (the owner, Dec 9, 2026). It first shows here (FF6-1), so it
 	 * comes up with the march's own fade in; it stays as it is through the
@@ -344,7 +389,20 @@ static void draw_march(int s) {
 	draw_logo_over(s, (Uint8) ff6_march_rise(&march));
 }
 
+/* FF6-8: the title's sky carried on from the game screen's edge: no logo (FF6-1) */
+static void draw_title(int s) {
+	float top, left, sx, sy;
+	int line0, col0, w, h;
+	if (!carry_on(s, &top, &left, &sx, &sy) || !carry_size(s, top, left, sx, sy, &line0, &col0, &w, &h)) return;
+	ff6_title_draw(&emu, &title.shown, col0, line0, w, h, marchPx);
+	carry_show(s, top, left, sx, sy, line0, col0, w, h);
+}
+
 void draw_ff6(int s) {
+	if (title_shown() && emu.fb && picW > 0 && picH > 0) {
+		draw_title(s);
+		return;
+	}
 	if (dark_shown() && !menu_shown()) return; /* (the screen is black already) */
 	if (!emu.fb || picW <= 0 || picH <= 0) {
 		draw_logo_at(s, 0);
