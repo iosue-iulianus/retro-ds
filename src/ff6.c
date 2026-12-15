@@ -893,7 +893,7 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
 	}
 }
 
-/* Issue #151: the field's picture (ff6.h). The disassembly's field/map.asm
+/* FF6-9: the field's picture (ff6.h). The disassembly's field/map.asm
  * (the maps and their tiles), hdma.asm (what each line sends the PPU),
  * obj.asm (DrawObjSprites: where an object's two sprites go). */
 #define EV_NARRATION 0xCC985B     /* the narration's script, to its return */

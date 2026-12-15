@@ -280,7 +280,7 @@ typedef struct {
 void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e, int line0, int lines);
 void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int w, int h, uint32_t* out);
 
-/* Issue #151 (the opening narration's scenes), not a rule yet: the field's
+/* FF6-9 (the opening narration's scenes carried on): the field's
  * picture, for any lines and columns of the game's picture, past its edges
  * too. The field (towns, dungeons, the narration's four scenes) is mode 1:
  * two backgrounds of 16 x 16 tiles and a third of 2-bit ones, each map kept
@@ -307,7 +307,7 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
 #define FF6_FIELD_BG 1
 #define FF6_FIELD_OBJS 2
 /* The people as RetroDS stages them past the game's own screen (the owner's
- * exceptions, Dec 15, 2026: mockups, not rules yet), instead of as the
+ * exceptions, Dec 15, 2026: FF6-9), instead of as the
  * object table has them:
  * - an object walked by a script into a tile nobody can stand on (the
  *   game's own tile properties, 7E:7600: $F7) while off the game's screen
@@ -318,8 +318,8 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
  *   the way it was going, at the speed it had (the three armors leaving
  *   the cliff: the game hides them in the gap between the screens). */
 #define FF6_FIELD_STAGED 4
-/* (with FF6_FIELD_STAGED; the owner's exception, Dec 15, 2026: a mockup,
- * not a rule yet) The mountaintop's descent. The opening's last scene, the
+/* (with FF6_FIELD_STAGED; the owner's exception, Dec 15, 2026: FF6-9)
+ * The mountaintop's descent. The opening's last scene, the
  * three armors on the mountaintop (map 18), has under what the game shows
  * of it only plain snow to the map's end. With this, from the map's row 22
  * of tiles on (its line 352: the game's own screen ends at line 295) the

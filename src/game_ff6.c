@@ -63,13 +63,11 @@ static Ff6MarchView title; /* read after each frame (ff6_title_tick) */
 static bool titleOn;       /* the title's picture is up, and what the game's picture shows is known */
 static int titleFrames;    /* frames of it so far (the log's) */
 static Ff6Bolts bolts;     /* the lightning's bolts here too (the owner's exception) */
-/* Issue #151, for the owner's mockups only (nothing shows without the
- * switch): the opening narration's scenes carried on over this screen.
- * RETRODS_FF6_NARRATION: `bg` the backgrounds alone, `people` the map's
- * people too, as the game's object table has them, `staged` as RetroDS
- * stages them past the game's screen (FF6_FIELD_STAGED: the guard stopped at
- * the guardrail, the armors walking on, the mountaintop's descent under
- * them: FF6_FIELD_GROUND); unset: as before (black, FF6-1) */
+/* FF6-9: the opening narration's scenes carried on over this screen, their
+ * people as RetroDS stages them past the game's screen and the mountaintop's
+ * descent. RETRODS_FF6_NARRATION, for mockups: `off` none of it (black),
+ * `bg` the backgrounds alone, `people` the people as the game's object table
+ * has them */
 static Ff6FieldView* field; /* read after each frame of the narration (ff6_field_tick) */
 static bool narrOn;         /* the narration's script is running */
 static bool fieldOn;        /* and what its picture shows is known */
@@ -183,10 +181,10 @@ void ff6_tick(void) {
 		if (marchFrames) fprintf(stderr, "ff6: the march's ground off after %d frames\n", marchFrames);
 		marchFrames = 0;
 	}
-	/* #151 (mockups): the narration's scenes, read each frame while its script runs */
+	/* FF6-9: the narration's scenes, read each frame while its script runs */
 	if (fieldWhat < 0) {
 		const char* v = getenv("RETRODS_FF6_NARRATION");
-		fieldWhat = !v ? 0 : !strcmp(v, "staged") ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED | FF6_FIELD_GROUND : !strcmp(v, "people") ? FF6_FIELD_BG | FF6_FIELD_OBJS : !strcmp(v, "bg") ? FF6_FIELD_BG : 0;
+		fieldWhat = !v || !strcmp(v, "staged") ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED | FF6_FIELD_GROUND : !strcmp(v, "people") ? FF6_FIELD_BG | FF6_FIELD_OBJS : !strcmp(v, "bg") ? FF6_FIELD_BG : 0;
 		if (fieldWhat && !field) field = calloc(1, sizeof *field);
 	}
 	narrOn = fieldWhat && field && rom6 && ff6_narration(&emu, rom6);
@@ -198,7 +196,7 @@ void ff6_tick(void) {
 			held = field->held, gone = field->gone;
 			fprintf(stderr, "ff6: the narration's people as staged, frame %d of it: %d stopped where the map bars the way, %d armor(s) walking on\n", fieldFrames, held, gone);
 		}
-		if (++fieldFrames == 1) fprintf(stderr, "ff6: the narration's scenes %s (#151)\n", nScreens != 2 ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
+		if (++fieldFrames == 1) fprintf(stderr, "ff6: the narration's scenes %s (FF6-9)\n", nScreens != 2 ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
 	} else {
 		if (fieldFrames) fprintf(stderr, "ff6: the narration's scenes off after %d frames\n", fieldFrames);
 		fieldOn = false, fieldFrames = 0;
@@ -285,8 +283,8 @@ static bool title_shown(void) {
 	return f6 && nScreens == 2 && titleOn && marchPx;
 }
 
-/* #151 (mockups): the narration's scenes on the second screen, whichever
- * side of the game it is on; black between them */
+/* FF6-9: the narration's scenes on the second screen, whichever side of the
+ * game it is on; black between them */
 static bool narration_shown(void) {
 	return f6 && nScreens == 2 && narrOn && marchPx;
 }
@@ -446,7 +444,7 @@ static void draw_title(int s) {
 	carry_show(s, top, left, sx, sy, line0, col0, w, h);
 }
 
-/* #151 (mockups): a narration scene carried on from the game screen's edge */
+/* FF6-9: a narration scene carried on from the game screen's edge */
 static void draw_narration(int s) {
 	float top, left, sx, sy;
 	int line0, col0, w, h;
