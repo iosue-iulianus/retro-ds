@@ -1050,6 +1050,7 @@ static bool field_ground(Ff6FieldView* v, const uint8_t* ram, const Ff6Rom* rom)
 static uint8_t field_tile(const Ff6FieldView* v, const uint8_t* ram, int tx, int ty) {
 	const Ff6Field* f = &v->shown;
 	if (v->groundOn && ty >= FF6_GROUND_ROW0 && ty < FF6_GROUND_ROW0 + FF6_GROUND_ROWS) return v->ground[32 * (ty - FF6_GROUND_ROW0) + (tx & 31)];
+	if (v->groundOn && ty >= FF6_GROUND_ROW0 + FF6_GROUND_ROWS) return v->ground[32 + 10]; /* (past the arrangement's last row, never in view: plain snow, as its second row is) */
 	return ram[0x10000 + 256 * (ty & f->mh[0] & 63) + (tx & f->mw[0])];
 }
 
@@ -1214,17 +1215,20 @@ static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
 			st->clear = false; /* (put somewhere else: not a walk) */
 		}
 	}
-	/* when every armor the game shows has stopped under its picture on the way down, they all walk on */
-	int shown = 0, waiting = 0;
-	for (int n = 0; n < 50; ++n) {
-		const Ff6FieldStage* st = &v->stage[n];
-		if (!st->armor || st->gone) continue;
-		++shown, waiting += st->vy > 0 && st->still >= 1 && (int16_t) rd16(st->at + 6) - cam - 31 > 214;
-	}
+	/* An armor that stops under the game's picture on its way down walks on
+	 * at once, each for itself: the game stops the first two there till
+	 * the last has passed them, and started together from there they came
+	 * onto the second screen in another order than they left the game's
+	 * (the owner, from a clip of the Duo: "like a cinema gaff"). (Two
+	 * frames without a step: a slow walk steps every other frame. The two
+	 * are made up) */
 	for (int n = 0; n < 50; ++n) {
 		Ff6FieldStage* st = &v->stage[n];
 		if (!st->armor) continue;
-		if (below && shown && waiting == shown) st->gone = true;
+		if (below && !st->gone && st->vy > 0 && st->still >= 2 && (int16_t) rd16(st->at + 6) - cam - 31 > 214) {
+			st->gone = true;
+			st->gx = (int16_t) (st->gx + st->vx * (st->still - 1)), st->gy = (int16_t) (st->gy + st->vy * (st->still - 1));
+		}
 		if (st->gone) {
 			int gx = st->gx + st->vx, gy = st->gy + st->vy;
 			/* (never onto a tile nobody can stand on: under its feet, the 32 x 16 its lower sprites cover) */

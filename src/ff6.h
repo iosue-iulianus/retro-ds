@@ -319,9 +319,9 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
  *   own picture, in the gap between the screens, where they stand for
  *   seconds. On the second screen they come up it before the game shows
  *   them, through the game's own four-second wait, at their own pace, timed
- *   to arrive as the game's begin to walk; and when the last of them has
- *   stopped under the picture at the end they all walk on down it, the way
- *   they were going. So that little time is spent out of sight between the
+ *   to arrive as the game's begin to walk; and at the end each walks on
+ *   down it from where the game stops it under the picture, without
+ *   stopping, so they come in the order they left the game's screen in. So that little time is spent out of sight between the
  *   screens they are drawn a little further down than they are: by the
  *   rows hidden between the two pictures less FF6_GAP_BEAT frames of
  *   walking. Never onto a tile nobody can stand on. */
