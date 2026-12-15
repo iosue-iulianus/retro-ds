@@ -46,11 +46,10 @@ These hold for every step below. Each exists because the thing happened.
 
 ## Building and installing
 
-Only through the two scripts: they refuse unless the suite passed on the
-commit (the quick check's stamp is enough), the tree is clean and the look
-notes are newer than the last change to `src/` (`scripts/verified.sh`;
-`--force "reason"` is logged, and the owner's call). Where the workspace's
-hooks are on, a raw install or Gradle command is blocked as well. The hook
+Only through the two scripts: they ask only for a clean tree (what's
+built and installed is a commit), and wait on no suite run (#147). Where the
+workspace's hook is on, a raw install or Gradle command is blocked as well
+(a raw install skips the backup of the owner's states). The hook
 matches the command's text, a heredoc's too: text that names either goes
 in a file, as a long commit message does (`git commit -F`).
 

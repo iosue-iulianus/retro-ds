@@ -144,6 +144,7 @@
   },
   {
    "id": "sotn-menu-page",
+   "heavy": true,
    "rules": [
     "SOTN-6",
     "SOTN-7"
@@ -193,7 +194,7 @@
     "SOTN-5",
     "SOTN-6"
    ],
-   "slow": true,
+   "heavy": true,
    "expect": "2000 ticks of seeded random taps, swipes and pad presses in the castle, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
    "state": "duo-auto-2026-11-25-first-save",
    "soak": {

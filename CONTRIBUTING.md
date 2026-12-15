@@ -66,7 +66,7 @@ A few rules hold for every game:
 [`docs/TESTING.md`](docs/TESTING.md) has the detail. In short:
 
 - **Look at it.** `scripts/look.sh GAME STATE SCRIPT` runs the real app without a window at a Duo's two screen sizes and writes one picture of both screens as the handheld is held (or a frame sheet for anything that moves). `fresh` as the state powers the game on with no save. Open the pictures at full size; for anything visible, put them in the pull request with a line on what you expected and what you saw.
-- **The suite.** `scripts/check-games.sh` builds everything and runs every game's cases (`tests/regress/`), about 5 minutes; `--changed` runs only the games your branch touches, `--fast` skips the slow ones. Games whose ROM it can't find are skipped. Most cases start from the owner's test states and compare with approved pictures, which aren't in the repository (they come from the games), so on your machine many will say a state is missing: run what you can, say so in the pull request, and the owner runs the whole suite before merging.
+- **The suite.** `scripts/check-games.sh` builds everything and runs every game's cases (`tests/regress/`); `--changed` runs what your branch touches with short soaks (a few minutes: what `scripts/pr-check.sh`, the one check before a pull request, runs), and a game's tag or case names just those. Games whose ROM it can't find are skipped. Most cases start from the owner's test states and compare with approved pictures: the states and pictures aren't in the repository (they come from the games), only the pictures' hashes are (`tests/golden/`), so on your machine many will say a state is missing: run what you can, say so in the pull request, and the owner runs the whole suite before merging.
 - **The theme check.** `tools/theme_check.py` opens every UI page RetroDS draws in all 14 combinations of Light/dark mode and Color, and checks that nothing is hard to read (text under 3:1 or icons under 2:1 fail), that the selected item stands out, and that nothing keeps a fixed colour outside the theme; it writes a contact sheet per page to `build/themes/sheets/`. It needs Super Mario World (USA). A new page or component (a menu, a notice, a card) isn't done until it's added to the check and passes: add a run's script and the page's mark in its `RUNS`, and draw a greyed-out control between `ui_inactive(true)` and `ui_inactive(false)`.
 - **A new game** goes into the suite as [`docs/TESTING.md`](docs/TESTING.md#adding-a-game-to-the-suite) says, Adding a game to the suite: its row in `tools/games.py`, its rules page, Help's Supported Games list, its files on `tools/regress_changed.py`'s lists, its cases (every rule, a fresh boot), its soak (longer than a short one), its pages in the theme check. `tools/suite_check.py` fails, naming what's missing, until each is done.
 - **The harness** (`build/host/retrods-harness CORE ROM OUTDIR SCRIPT`) runs the core frame by frame from a script: load and save states, hold buttons, wait on the game's memory, take pictures, read and write memory. Its commands are listed at the top of `tools/retrods-harness.c`. SNES addresses are written as the CPU sees them (`7E0998`).
@@ -76,13 +76,13 @@ A few rules hold for every game:
 
 ## Translations
 
-The interface's text is English in the code and translated through `.po` files in `assets/i18n/` ([`docs/I18N.md`](docs/I18N.md)). After changing any player-facing string, or moving code that holds one, run:
+The interface's text is English in the code and translated through `.po` files in `assets/i18n/` ([`docs/I18N.md`](docs/I18N.md)). After adding or changing any player-facing string, or moving one to another file, run:
 
 ```sh
 python3 tools/i18n.py all
 ```
 
-and commit what it changes. The i18n check on pull requests fails otherwise (most often only line numbers have moved). `src/i18n_data.c` is generated: never edit it by hand. Corrections and new languages are welcome as pull requests to the `.po` files.
+and commit what it changes. The i18n check on pull requests fails otherwise (the template names each string's files, not its lines, so moving code within a file changes nothing). `src/i18n_data.c` is generated: never edit it by hand. Corrections and new languages are welcome as pull requests to the `.po` files.
 
 ## Style
 
@@ -114,7 +114,7 @@ Before you ask for a review:
 - [ ] `look` pictures attached with what you expected and saw, if anything visible changed
 - [ ] `tools/theme_check.py` run, if a menu, notice or other UI page changed or was added (a new one added to it)
 - [ ] a case for what you changed or fixed, in `tests/regress/<game>.json`
-- [ ] `tools/suite_check.py` passes (a new file on a list in `tools/regress_changed.py`, a new page in the theme check, a new game in the suite)
+- [ ] `tools/suite_check.py` passes (a new page in the theme check, a new game in the suite) and warns about no new file (each on a list in `tools/regress_changed.py`)
 - [ ] `python3 tools/i18n.py all` run, if any player-facing string changed
 - [ ] the game's rules page updated first, if what a game shows changed
 

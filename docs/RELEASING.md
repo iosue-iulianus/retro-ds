@@ -15,11 +15,10 @@ plays Final Fantasy VI for some hours before it ships.
 
 1. **The release commit** on the branch going into `retrods`: `VERSION`
    bumped and `CHANGELOG.md`'s Unreleased dated (only there, not before),
-   then `scripts/pr-check.sh --full` on it: **the whole suite, always**,
-   before a release (#94), whatever the branch touches, with the whole
-   soaks, the theme check (#96) and the desktop Android build (#82); its
-   Host: line in
-   the pull request. The pull request merges into `retrods`, whose push
+   then `scripts/pr-check.sh --full` on it, the heavy run: **the whole
+   suite, always**, before a release (#94), whatever the branch touches,
+   with the whole soaks, the theme check (#96) and the desktop Android
+   build (#82); its Host: line in the pull request. The pull request merges into `retrods`, whose push
    runs CI.
 2. **The APK** is that push's Android run (the release-signed build).
 3. **Upload it twice** to a normal release (not a pre-release: GitHub's

@@ -369,7 +369,26 @@ The menus as they are today are `docs/MENUS.md`; this is why.
 - **The suite runs once a pull request** (#94), and the quick check is
   enough before a Duo build (Dec 11, 2026, #106): the full run before
   every Duo build, about 12 minutes when shared code changed, was mostly
-  thrown away.
+  thrown away. Changed on Dec 15, 2026: the next entry.
+- **One check per pull request, under 5 minutes; Duo builds wait on no
+  suite run; the heavy run follows the merge** (Dec 14 and 15, 2026,
+  #147: "I feel like we overshot what's useful"). Measured over a week:
+  2 hours of checks for each hour of a session's work, the whole suite
+  5.1 times an issue because every Duo build needed its pass on the very
+  commit, 58 builds forced past that and the notes file `touch`ed 15
+  times, and no regression caught outside a branch's own area. So the
+  build and install scripts ask only for a clean tree; the stop hook and
+  the look-notes gate are gone (looking at the pictures stays, said in
+  the pull request); the pull request's check has a budget, and when it's
+  over its slowest cases are marked `"heavy"`, no new rule added instead;
+  the heavy run (whole soaks, the whole theme check) runs on `retrods`
+  after each merge, in the background, and before a release. The merge
+  lands first, so new worktrees can cut from it at once; `retrods` can be
+  red between a merge and its fix, and that is accepted.
+- **A picture's hash may be in the repository** (Dec 15, 2026, #147): it's
+  a fingerprint, the pictures stay outside. Approved pictures are kept by
+  hash, their hashes in the branch (`tests/golden/`), so one branch's
+  approvals can't fail another's check.
 - **A question for the owner states its recommendation first** (Dec 8,
   2026), so that "yes" means one thing; where the choice changes what's
   on screen, as lettered mockups.

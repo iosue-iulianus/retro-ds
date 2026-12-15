@@ -1,0 +1,26 @@
+{
+ "sm-fresh-boot": {
+  "ceres": "6f4f4b71a1858381b5661ef956050be75e4f796d5f2a95084874728f7d23ca13",
+  "title": "fcb906fb04a3e1b7a4d638ee93e6323d02898b0b59b277b5383eab8e2c7572a6"
+ },
+ "sm-item-switch": {
+  "off": "4091bcd6531f438c18c7ddc0447eb3aace360e73b7ff4f935dce6d478e231425",
+  "on": "e0e1fa03df78060c7c2ce9dea3f1b4c8168c6569719d0a39d6e7d5f4f853047f",
+  "on-again": "50fb5be7875fb460776dc2d4076c2c36dbb778d088788d2f70a82241dfb315b7"
+ },
+ "sm-map-at-ship": {
+  "map": "1f64c9b29f284e3a1cfe832abf14a3db3d6b26b99834e8f1c0d8a02114765f0a"
+ },
+ "sm-map-drag": {
+  "dragged": "7e956b36da31de9971c8a85850951d2cc08fe07cb7fb7b89daa547883ddcab39",
+  "rest": "b42142a90c6f15cd1e14c427b5644506e591cfca166198611e9e5e2028346973"
+ },
+ "sm-map-explored": {
+  "map": "b42142a90c6f15cd1e14c427b5644506e591cfca166198611e9e5e2028346973"
+ },
+ "sm-samus-page": {
+  "back": "bebe82ade824c30eb054aaa72e11140656316bff133c90b2eda55fab9557e4cc",
+  "before": "1f64c9b29f284e3a1cfe832abf14a3db3d6b26b99834e8f1c0d8a02114765f0a",
+  "page": "3d072a30528db67fe2b16dbe152f7464e3dbd073591309af00ce201b5e199483"
+ }
+}

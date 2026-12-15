@@ -22,25 +22,22 @@ short; this is each in full, and the rest of the page the tools.
    (`tests/regress/<game>.json`) that says in words what should be seen.
 2. **Look.** `scripts/look.sh GAME STATE SCRIPT` on every scenario the
    change touches: both screens at the Duo's sizes, or a frame sheet for
-   anything that moves. Open the pictures at full size and write what you
-   expected and what you saw in `build/look-notes.md`. Not done until
-   that's written.
-3. **The suite.** Before a Duo build, `scripts/pr-check.sh --quick` (#106,
-   a few minutes: the build, the suite on the games the branch touches, or
-   every game when shared code changed, with short soaks, no theme check;
-   its stamp is marked quick). **The full `scripts/pr-check.sh` runs once,
-   before the pull request,** after the owner's Duo feedback is in.
-   While working: `scripts/check-games.sh` (`--changed` for the games the
-   branch touches, `--fast` without the soaks; cases run side by side,
-   `-j N`, the cores less one by default).
-   A pass on a clean tree writes `build/verified/<commit>` (a commit that
-   changes nothing the suite runs carries the last one forward; quick or
-   full: `scripts/verified.sh --full` takes only the full one). A new picture
+   anything that moves. Open the pictures at full size. For a change to
+   what's drawn, the pull request says which pictures were looked at, and
+   what was expected and seen.
+3. **The cases you're touching,** while working: `scripts/check-games.sh
+   sm 'yi-map-*'` (a game's tag, case ids or globs: seconds to two
+   minutes), and `tools/theme_check.py --pages NAME` on the UI pages you
+   changed. No Duo build waits on the suite (#147). **The one check,
+   `scripts/pr-check.sh`, runs once, before the pull request,** after the
+   owner's Duo feedback is in: 5 minutes at most ([below](#before-a-pull-request)).
+   The heavy run (whole soaks, the whole theme check) follows the merge.
+   A new picture
    is approved (`tools/regress.py --update ID`) only after it was looked
    at. A fix gets a case that fails without it: `scripts/prove-fix.sh
    COMMIT CASE`.
-   **The theme check** (`tools/theme_check.py`, #86; `scripts/pr-check.sh`
-   runs it when the branch changes what it draws, and with `--full`): every UI page RetroDS draws, in all 14 Light/dark x Color
+   **The theme check** (`tools/theme_check.py`, #86; `--pages` for the
+   pages a branch changes, the whole of it in the heavy run): every UI page RetroDS draws, in all 14 Light/dark x Color
    combinations (one start per page, the colours switched live), against
    what's hard to read (the owner, Dec 10, 2026, #87: text under 3:1,
    icons under 2:1; not WCAG's 4.5:1), the selected item told apart, no
@@ -54,10 +51,9 @@ short; this is each in full, and the rest of the page the tools.
    real code: `tools/mockups.py NAME GAME STATE --vary key=a,b` into
    `../ui-mockups/`.
 5. **Build and install** only through `scripts/build-local.sh` and
-   `scripts/install-duo.sh`: they refuse unless the suite passed on that
-   commit (the quick check's stamp is enough), the tree is clean and the
-   look notes are newer than the last change to `src/`
-   (`scripts/verified.sh`; `--force "reason"` is logged).
+   `scripts/install-duo.sh`: they ask only for a clean tree (what's built
+   is a commit); the install backs the owner's states up first and stops
+   while RetroDS is in front.
 6. **On the Duo, by the session:** `scripts/duo-run.sh GAME STATE SCRIPT`
    runs the same scripts inside the app (it wakes the Duo, mutes it, uses
    `RetroDS/test-run/` and never the owner's states, saves or settings,
@@ -76,21 +72,24 @@ short; this is each in full, and the rest of the page the tools.
    the owner's note its expectation. The fix isn't done until that case
    fails without it and passes with it.
 
-The checks in the scripts (and the hooks, if on) are there because
-instructions drift in long sessions and checks don't. They can see that the
-suite ran and a notes file was written, not that the pictures were really
-looked at: skipping is a deliberate act (`--force`, logged), never an
-accident. Don't work round them; if one is wrong, say so and fix the check.
+The checks in the scripts (and the hook, if on) are there because
+instructions drift in long sessions and checks don't. Don't work round
+them; if one is wrong, say so and fix the check. (Until #147 the build and
+install scripts also asked for the suite's pass on the very commit and a
+notes file on the pictures: in a week they were forced past 58 times and
+the notes file `touch`ed 15, so they were taken out. Looking at the
+pictures is still the rule; no file can check it.)
 
 ## The pieces
 
 | | |
 |---|---|
-| `scripts/check-games.sh` | **the one command**: builds, then runs the whole suite |
-| `scripts/pr-check.sh --quick` | before a Duo build (#106), a few minutes: the same steps with every soak short, even when shared code changed, and no theme check; its stamp is marked quick, enough for `scripts/install-duo.sh` and the stop hook, not for a pull request |
-| `scripts/pr-check.sh` | before a pull request, once, after the owner's Duo feedback is in: the build, the translations, the suite once (the games the branch touches with short soaks, or all of them with the whole soaks when shared code changed; `--full` every case, always before a release) and the theme check when the branch changes what it draws (always with `--full`); its Host: line says which suite and soaks ran, and whether the theme check did |
+| `scripts/check-games.sh` | builds, then runs the suite: every case, or the ones named |
+| `scripts/pr-check.sh` | **the one check before a pull request**, once, after the owner's Duo feedback is in: the build, the translations, `suite_check`, and the suite on what the branch touches with short soaks (every game when shared code changed, but for the cases marked `"heavy"`). Under 5 minutes on an idle PC; it prints its time and its Host: line. One at a time on the PC: a second waits its turn |
+| `scripts/pr-check.sh --full` | **the heavy run**: every case with the whole soaks, the theme check in all 14 combinations, the desktop Android build. On `retrods` after a merge and before a release; nobody waits on it |
+| `scripts/heavy-run.sh` | starts the heavy run in the main checkout after a merge, in the background, and keeps its result (`status`, `failed`); [below](#the-heavy-run) |
 | `tools/regress.py` | the suite's runner |
-| `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, a file under `src/` or `tools/` is on no list for `--changed`, or a page RetroDS draws is left out of the theme check; `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
+| `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, or a page RetroDS draws is left out of the theme check; it warns about a file under `src/` or `tools/` on no list for `--changed` (until it's placed, a source runs every game and a new tool nothing); `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
 | `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case |
 | `scripts/look.sh`, `tools/look.py` | the real app without a screen at the Duo's two screen sizes: both screens in one picture, or a frame sheet |
@@ -98,45 +97,72 @@ accident. Don't work round them; if one is wrong, say so and fix the check.
 | `tools/games.py` | the games' tags, where their ROMs are looked for, their test data and rule prefixes |
 | `build/host/retrods-harness` | two copies of the core driven by a script (`tools/retrods-harness.c`) |
 | `../test-data/<game>/` | test states and saves (never in the repo) |
-| `../test-data/golden/<game>/<case>/` | the approved pictures (never in the repo) |
+| `tests/golden/<cases file>.json` | the approved pictures' hashes, in the repository: `{case: {picture: hash}}`, a picture a line. A branch's approvals travel with it, merge like any file and show in its pull request |
+| `../test-data/golden-store/` | the approved pictures themselves, each named by the hash of its pixels (never in the repo; shared by every worktree; nothing is ever taken out) |
 | `build/regress/index.html` | the last run's report: every case, what it expected, its pictures |
-| `build/verified/<commit>` | written by a passing run on a clean tree (the whole suite or `--changed`, by itself or from `scripts/pr-check.sh`); the build and install scripts look for it. Its `kind` is `full` (what a pull request takes) or `quick` (`--quick`, or every game with short soaks: enough for a Duo build; `scripts/verified.sh --full` refuses it), and a quick run never replaces a full stamp. A commit that changes nothing the suite runs (a hook, the wiki, the Android build scripts: `tools/regress_changed.py`'s list) carries the last stamp forward, and a commit stamped in another worktree of the repository is stamped here too (`scripts/verified.sh` does both; `carried_from` in the file names the run's own commit, `found_in` the worktree) |
 
 ## Running
 
 ```sh
-scripts/check-games.sh              # everything: about 7 minutes (host, 6 cores; 38 one at a time)
-scripts/check-games.sh --fast       # without the slow cases (the soaks): about 1 minute
-scripts/check-games.sh --changed    # only the games this branch touches
-scripts/check-games.sh --changed --quick  # the same, every soak short: a quick stamp
-scripts/check-games.sh sm 'yi-*'    # games' tags, case ids or globs
+scripts/check-games.sh sm 'yi-*'    # games' tags, case ids or globs: while working
+scripts/check-games.sh --changed    # what this branch touches, short soaks: pr-check's suite
+scripts/check-games.sh              # every case, the whole soaks: the heavy run's suite
+scripts/check-games.sh --fast       # every case but the heavy ones
+
 scripts/check-games.sh --list
 scripts/check-games.sh --uncovered  # rules no case checks, those checked by hand, games without a fresh boot
-tools/regress.py --update CASE...   # approve pictures as goldens, after looking at them
+tools/regress.py --update CASE...   # approve pictures as goldens, after looking at them: commit tests/golden/
 ```
+
+**Goldens by hash (#147).** Approving a picture (`--update`) puts it in
+the store beside the repository, named by the hash of its pixels, and
+writes that hash to `tests/golden/<cases file>.json`: commit it with the
+change. A run compares each picture's hash with the file's, and opens the
+stored picture only to show what differs (or for a case with a
+`golden_tol`, `golden_frac` or `golden_mask`). Two branches can approve
+different pictures for one case without failing each other: each has its
+own hash, both pictures are in the store, and merging the second branch
+is a plain conflict on that picture's line, settled by running the case
+and approving again. (Until Dec 15, 2026 the pictures were one folder,
+`../test-data/golden/`, changed in place by whichever branch approved
+first: 3 whole runs in a week failed on another branch's pictures.) That
+folder is left as it was. **A branch cut before the move**, once it has
+`retrods` in: `tools/regress.py --import-goldens CASE...` brings the
+pictures it approved there across as they are, for the cases it names
+(the ones it changed or added, nothing else); commit `tests/golden/`.
+`--prune` takes cases that are gone out of the hash files.
 
 Cases run side by side (`-j N`, the cores less one by default; each in a
 folder of its own, the report in the cases' order). `--changed` picks the
 games by `tools/regress_changed.py`: a game's own sources, rules page,
 cases and tools run that game; shared code (`src/game.c`, `ui.c`, `emu.c`
 ...), the Makefile, the cores' patches, the harness and the suite itself
-run every game; the pause menu (`src/pause_menu.c`, #103) the cases that
+run every game; a test tool no game runs (`TOOLS`: the update mock, the
+stand-in Xbox disc, the RetroAchievements mock) the cases that use it; the
+pause menu (`src/pause_menu.c`, #103) the cases that
 may open it (their scripts press HOME, touch the screens or press SELECT
 with START) and each game's fresh boot and soak (`menu_cases`, games:
-`menu`), with short soaks; the wiki, the docs and the Android build run
-nothing. A
+`menu`); the wiki, the docs and the Android build run nothing.
 `--soaks short|full`: a soak's first seconds (300 ticks of the same
 seeded script; FF6's battles a tenth as long), or the whole of it; short is
-the default for a `--changed` run that picks some games, full for every
-other run. A pass on a clean tree, `--changed` or whole, stamps the commit, and
-`scripts/pr-check.sh` runs the same: one run a commit, not one for the
-stop hook and another for the pull request (#94).
+the default for a `--changed` run, full for every other.
 
-**When each runs (#106):** a build goes to the Duo after
-`scripts/pr-check.sh --quick` and the session's own Duo run; the full
-`scripts/pr-check.sh` runs once, before the pull request, after the owner's
-Duo feedback is in (the owner, Dec 11, 2026: the full run before every Duo
-build, about 12 minutes when shared code changed, was mostly thrown away).
+**Heavy cases (#147).** A case marked `"heavy": true` runs in the heavy
+run, by name, and in a `--changed` run only when the change names it: its
+game's own files, the pause menu's cases, a test tool's. A change to
+shared code runs every game without them ("heavy: 8 left to the heavy
+run"). The soaks and FF6's three longest checks have the mark; a fresh
+boot never does (`tools/suite_check.py` fails on one: every check runs
+the fresh boots).
+
+**When each runs (#147):** a build goes to the Duo from a clean tree, with
+no suite run asked for, then the session's own Duo run; the one check runs
+once, before the pull request; the heavy run on `retrods` after the merge
+and before a release. (The owner, Dec 11, 2026: the full run before every
+Duo build, about 12 minutes when shared code changed, was mostly thrown
+away; Dec 15: the quick one before every build was too. Measured, the
+whole suite ran 5.1 times an issue, and by the sessions' accounts caught
+no regression outside a branch's own area.)
 
 A game whose ROM isn't here is skipped (and said so); a case whose state is
 missing fails. ROMs are looked for in `$RETRODS_ROMS`, beside the repo, then
@@ -145,41 +171,77 @@ in the home folder, and nowhere else.
 ## Before a pull request
 
 `scripts/pr-check.sh` in the worktree, once, after the owner's Duo
-feedback is in, on a clean tree. A quick stamp (`--quick`, #106) is enough
-for a Duo build, not for the pull request. What it runs:
+feedback is in. What it runs:
 
-- the CI scripts' self-tests, `tools/suite_check.py`, no game data in the
-  branch, the desktop build, the translations;
-- **the suite, once** (#94): `check-games.sh --changed`, the games the
-  branch touches, or every game when shared code, the Makefile or the test
-  tools changed (`tools/regress_changed.py` decides); `--full` for every
-  case whatever changed. A run of the games a branch touches has short
-  soaks (each soak's first seconds); every game and `--full` the whole
-  soaks;
-- **the theme check** when the branch changes what it draws
-  (`regress_changed.py`'s `UI` list), always with `--full` (#96);
+- the scripts' self-tests, `tools/suite_check.py`, no game data in the
+  branch, the desktop build, ES-DE's files, the sound queue's rate, the
+  translations;
+- **the suite, once**: `check-games.sh --changed`, what the branch touches
+  (`tools/regress_changed.py` decides), with short soaks, and without the
+  heavy cases the change doesn't name;
 - **the desktop Android build** (`tools/androidtest/`) when the branch
   changes Android-side code (its `ANDROID` list and the sources with an
-  `#ifdef __ANDROID__`), always with `--full` (#82): "androidtest: skipped
-  (no Android changes)" on the Host: line otherwise.
+  `#ifdef __ANDROID__`, #82): "androidtest: skipped (no Android changes)"
+  on the Host: line otherwise.
 
-`tools/suite_check.py` (#99) fails, naming what's missing, when a game, a
-file under `src/` or `tools/` or a page RetroDS draws is outside the
-suite's patterns: a new game follows [Adding a game to the
+Not the whole theme check: when the branch changes what the check draws
+it says so, and the session runs `tools/theme_check.py --pages` on the
+pages it changed. The pull request says which pictures were looked at.
+
+`tools/suite_check.py` (#99) fails, naming what's missing, when a game or
+a page RetroDS draws is outside the suite's patterns, and warns about a
+file under `src/` or `tools/` on no list: a new game follows [Adding a game to the
 suite](#adding-a-game-to-the-suite).
 
-Its pass leaves the commit's stamp, which the stop hook and
-`scripts/verified.sh` take: no second run of the suite for the same
-commit. It prints the pull request template's **Host:** line saying which
-suite and soaks ran ("check-games, changed: sm ff6: ..., soaks: short" or
-"check-games, full ..., soaks: full") and whether the theme check did
-("themes: skipped (no UI changes)"); paste it. `--no-games` only with the
-reason in the pull request.
+It prints the pull request template's **Host:** line, with what the suite
+ran ("check-games, changed: sm ff6: ..., soaks: short" or "check-games,
+every game (shared code changed): ..., 8 heavy cases left to the heavy
+run") and its time; paste it. `--no-games` only with the reason in the
+pull request.
 
-**Before a release** (#94): `scripts/pr-check.sh --full` on the release
-commit, always: the whole suite whatever the branch touches, with the
-whole soaks, the theme check and the desktop Android build
-(`docs/RELEASING.md`).
+**One check at a time on the PC (#145).** A second `scripts/pr-check.sh`,
+in any worktree, waits for the first to end (the wait isn't counted in its
+time): two side by side took half as long again each, and soaks hit their
+time limit. The heavy run doesn't take a turn.
+
+### The budget
+
+**The check takes under 5 minutes on an idle PC** (the owner, Dec 15,
+2026), and prints its time beside the budget. When it's over on an idle
+PC it lists its slowest cases: those get `"heavy": true` in
+`tests/regress/<game>.json`, in that pull request or the next (not a fresh
+boot). No new rule, list or option is added to bring the time down: the
+mark is the one knob. A new picture of a page an existing case already
+opens goes into that case, not a new one: the suite's time is its cases'.
+
+## The heavy run
+
+`scripts/pr-check.sh --full`: every case whatever changed, with the whole
+soaks under the sanitizers, the theme check in all 14 combinations and
+the desktop Android build. **Before a release** (#94), on the release
+commit, always (`docs/RELEASING.md`).
+
+**After each merge** (#147: the merge lands first, the heavy run follows):
+`scripts/heavy-run.sh` starts it in the main checkout, on `retrods`, and
+returns at once; the workspace's `/retrods-merge` does that once the merge
+is pulled. Nobody waits on it: it runs in the background at low priority,
+on half the threads, takes no turn among the pull requests' checks, and
+has four times the time limits (it stands still while a check has the
+PC). Merges close together share one run, on the newest commit: starting
+it again stops the one going. Its result is kept in the main checkout's
+`build/heavy-run/` (`result.txt`, `log.txt`):
+
+```sh
+scripts/heavy-run.sh status    # passed, FAILED (its cases, its log) or running; scripts/status.sh shows the same
+scripts/heavy-run.sh failed    # the failing cases, one a line
+```
+
+A failure doesn't stop anyone: `scripts/status.sh` (and `/retrods-status`)
+says it, and a session or the coordinator files it. **A case that fails
+on `retrods` too** isn't a branch's to fix: `scripts/pr-check.sh` reads the
+kept result, reports the case as "fails on retrods too", and doesn't fail
+the branch's check when those are its only failures (three sessions spent
+3 to 16 minutes each on Dec 14, 2026 finding that out by hand).
 
 **On the whole PC** (the owner, Dec 10, 2026): builds use
 `make -j"$(nproc)"`, runners take `-j/--jobs` (the cores less one by
@@ -283,7 +345,7 @@ picture is judged against before it's approved). Then one of three kinds:
   files no game knows: listed with `show_all=1`), a list longer than the
   screen (#140: the dock over the games). A picture of the list logs where
   the selected game and the last row are against the dock (`list: ...`). Every
-  `SHOT` is compared with its golden, exactly (`golden`: only those names;
+  `SHOT` is compared with its golden, by hash, exactly (`golden`: only those names;
   `golden_tol`, `golden_frac`, `golden_mask` to allow for something). Its
   `checks`: `log` / `no_log` (a regular expression over the app's log:
   `^write ` is any write to the game), `same` / `differs` (two pictures or
@@ -303,7 +365,7 @@ picture is judged against before it's approved). Then one of three kinds:
   sanitizers (`make app-asan`). `"fresh_boot": true` marks the game's
   power-on case (every game has one); `"sanitize": true` runs a case under
   the sanitizers without a soak (the fresh boots do: a read past a buffer
-  crashes on the Duo and does nothing here without them, issue #29). `"slow": true` leaves it out of `--fast`.
+  crashes on the Duo and does nothing here without them, issue #29). `"heavy": true` leaves it to the heavy run ([Heavy cases](#running)).
 - **harness**: `"harness": [lines]` (`{data}` the game's test data, `{out}`
   the case's folder), `expect_log` and `never_log` (regular expressions),
   `"sanitize": true` for the sanitizers' harness. A detector that prints a
@@ -318,7 +380,7 @@ picture is judged against before it's approved). Then one of three kinds:
   (every n-th row from the k-th); `tools/suite_check.py` fails if a part is
   missing or the function doesn't take its share. FF6's staged battles run
   as `ff6-check-cases-1` to `5`, about 35 s each (one case, 263 s, set the
-  quick check's length).
+  check's length).
 
 `"by_hand": {"RULE": "why"}` at the top of a game's file lists rules that
 can't be checked on the PC (they're listed by `--uncovered`, apart).
@@ -358,15 +420,17 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    runs it from them: `OWN["yi"]` has `src/yi.[ch]`, `src/game_yi.c`, the
    rules page, `tests/regress/yi.json` and `tools/yi_*.py`. Every file
    under `src/` and `tools/` is on one list: a game's `OWN`, `SHARED`
-   (every game runs it: a change to it runs them all) or `NO_EFFECT`
-   (nothing the suite runs). A game's `src/game_<x>.c` is always its own.
+   (every game runs it: a change to it runs them all), `NO_EFFECT`
+   (nothing the suite runs) or `TOOLS` (a test tool: the cases that use
+   it); the check warns about one that isn't. A game's `src/game_<x>.c` is
+   always its own.
 5. **Its cases**, `tests/regress/yi.json` with `"game": "yi"`: every rule
    that isn't retired named by a case's `rules`, or on the file's
    `by_hand` with why (`YI-10`, `YI-24`); a fresh boot (`yi-fresh-boot`:
    `"fresh_boot": true`, `"sanitize": true`).
 6. **Its soak**: `yi-soak`, `"soak": {"ticks": 2500, "seed": 7}`,
-   `"slow": true`. A pull request runs its first 300 ticks (`short_ticks`
-   to change that), `--full` and a release all of it, so `ticks` must be
+   `"heavy": true`. A branch's check runs its first 300 ticks (`short_ticks`
+   to change that) when the branch changes the game's own files, the heavy run all of it, so `ticks` must be
    more than the short length. A soak written as a check
    (`tools/check_games.py`'s `ff6soak`) reads `RETRODS_SOAKS` for its two
    lengths and is on `tools/regress.py`'s `SOAK_CHECKS`.
@@ -443,7 +507,7 @@ The 14 pictures of each page, side by side, are in
 Findings the owner left for an issue to fix are in
 `tests/theme-known.json` under that issue: reported, not failing; any other
 finding fails the run, and one no longer found is reported, to take off
-the list. `scripts/pr-check.sh` runs the check when the branch changes what it draws (`tools/regress_changed.py`'s `UI` list: the UI sources, fonts, icons, text and the check itself), and always with `--full`. It needs Super Mario World
+the list. The whole check is the heavy run's (`scripts/pr-check.sh --full`, about 5 minutes); while working, `--pages NAME,NAME` runs the pages a branch changed in seconds (`--list` names them), and `scripts/pr-check.sh` says when the branch changes what the check draws (`tools/regress_changed.py`'s `UI` list). It needs Super Mario World
 (USA); the other games, where found, fill the game list. The screenshot
 card stands for the clip card (clips are Android only).
 

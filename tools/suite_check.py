@@ -15,7 +15,8 @@ Fails when:
            game's second screen (src/game_<x>.c) isn't its game's own
   cases    a game has no tests/regress/<tag>.json, a rule of its (not
            retired) is named by no case and isn't on the file's by_hand
-           list, or a case names a rule no page has
+           list, a case names a rule no page has, or a fresh boot is
+           marked "heavy" (every check runs the fresh boots, #147)
   soaks    a game has no soak, or its soak is no longer than a short one
            (the app's soaks: "ticks" over "short_ticks", regress.py's
            SHORT_SOAK_TICKS by default; a check's: on regress.py's
@@ -23,10 +24,9 @@ Fails when:
   parts    a check split into cases side by side ("part": [k, n], #106)
            isn't parts 1 to n each once, or its function doesn't take its
            share (check_part())
-  files    a file under src/ or tools/ is on none of tools/regress_changed.py's
-           lists (a game's OWN, SHARED, NO_EFFECT, MENU), so --changed can't
-           place it; a file on MENU isn't on UI too (a change to the pause
-           menu runs the theme check, #103)
+  files    a file on MENU isn't on UI too (a change to the pause menu runs
+           the theme check, #103); a test tool's pattern
+           (tools/regress_changed.py's TOOLS) matches no case
   pages    a page RetroDS draws isn't in the theme check (tools/theme_check.py's
            RUNS, each page with its MARKS): every Settings page, pause menu
            page, Help tab, integration, Look and Feel group and pause menu
@@ -36,6 +36,11 @@ Fails when:
            chosen", "NAME:" for a layout)
 
 Warns (doesn't fail) when:
+  - a file under src/ or tools/ is on none of tools/regress_changed.py's
+    lists (a game's OWN, SHARED, NO_EFFECT, MENU, TOOLS): until it's
+    placed, a change to one under src/ runs every game and to a new tool
+    nothing (#147: it failed the check, on a branch that had only added a
+    file);
   - a case has no recorded time in any worktree (build/regress-times.json:
     the suite runs the longest first; until its first run it is guessed);
   - a script under scripts/ or tools/ runs make without -j, or a tool
@@ -103,7 +108,7 @@ def collect():
         "docs": {os.path.basename(p): read(os.path.relpath(p, ROOT)) for p in glob.glob(os.path.join(ROOT, "docs", "games", "*.md"))},
         "cases": {os.path.basename(p): json.load(open(p)) for p in glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))},
         "own": copy.deepcopy(regress_changed.OWN), "shared": list(regress_changed.SHARED), "no_effect": list(regress_changed.NO_EFFECT),
-        "menu": list(regress_changed.MENU),
+        "menu": list(regress_changed.MENU), "tools": copy.deepcopy(regress_changed.TOOLS),
         "ui": list(regress_changed.UI), "android": list(regress_changed.ANDROID), "checked": regress_changed.CHECKED,
         "files": git_files(*regress_changed.CHECKED), "all_files": git_files(),
         "systems": re.findall(r'\.key\s*=\s*"(\w+)"', system_c),
@@ -222,6 +227,9 @@ def check_cases(d, fail, warn):
         if not any(c.get("fresh_boot") for c in cases if c["game"] == tag):
             warn("cases: %s has no fresh-boot case (\"fresh_boot\": a start from the title, not a state)" % tag)
     for c in cases:
+        if c.get("fresh_boot") and c.get("heavy"):
+            fail("cases: %s is a fresh boot marked \"heavy\": every check runs the fresh boots (a crash on every fresh start once "
+                 "shipped, #29); mark another slow case instead" % c.get("id"))
         bad = [r for r in c.get("rules", []) if r not in known and re.match(r"[A-Z0-9]+-\d+$", r)]
         if bad:
             fail("cases: %s names rules no game's page has: %s" % (c.get("id"), " ".join(bad)))
@@ -241,7 +249,7 @@ def check_soaks(d, fail, warn):
     for tag in d["games"]:
         mine = [c for c in cases if c["game"] == tag and is_soak(c, d)]
         if not mine:
-            fail("soaks: %s has no soak (a case with \"soak\": the app's random taps and presses, short on a pull request, whole with --full)" % tag)
+            fail("soaks: %s has no soak (a case with \"soak\": the app's random taps and presses, short in a branch's check, whole in the heavy run)" % tag)
         for c in mine:
             if "soak" in c:
                 full, short = c["soak"].get("ticks", 3000), c["soak"].get("short_ticks", d["short_ticks"])
@@ -277,14 +285,20 @@ def check_parts(d, fail, warn):
 
 
 def check_files(d, fail, warn):
-    lists = list(d["own"].values()) + [d["shared"], d["no_effect"], d["menu"]]
+    lists = list(d["own"].values()) + [d["shared"], d["no_effect"], d["menu"], list(d["tools"])]
     for f in d["files"]:
         if not any(match(f, pats) for pats in lists):
-            fail("files: %s is on none of tools/regress_changed.py's lists: a game's OWN (its own file), SHARED (every game runs it), "
-                 "NO_EFFECT (nothing the suite runs) or MENU (the pause menu: every game, short soaks)" % f)
+            warn("files: %s is on none of tools/regress_changed.py's lists: a game's OWN (its own file), SHARED (every game runs it), "
+                 "NO_EFFECT (nothing the suite runs), MENU (the pause menu) or TOOLS (a test tool: the cases that use it). Until then a "
+                 "change to it runs %s" % (f, "every game" if f.startswith("src/") else "nothing"))
         if match(f, d["menu"]) and not match(f, d["ui"]):
             fail("files: %s is on MENU but not on UI: a change to the pause menu has to run the theme check" % f)
-    named = [("OWN[%s]" % t, p) for t, pats in d["own"].items() for p in pats] + [("SHARED", p) for p in d["shared"]] + \
+    ids = [c.get("id", "") for c in all_cases(d)]
+    for tool, pats in sorted(d["tools"].items()):
+        for p in pats:
+            if not any(match(i, [p]) for i in ids):
+                fail("files: tools/regress_changed.py's TOOLS has %s for %s, which matches no case: a change to the tool would run nothing" % (p, tool))
+    named = [("TOOLS", t) for t in d["tools"]] + [("OWN[%s]" % t, p) for t, pats in d["own"].items() for p in pats] + [("SHARED", p) for p in d["shared"]] + \
             [("NO_EFFECT", p) for p in d["no_effect"]] + [("MENU", p) for p in d["menu"]] + [("UI", p) for p in d["ui"]] + [("ANDROID", p) for p in d["android"]]
     for where, p in named:
         if not any(match(f, [p]) for f in d["all_files"]):
@@ -389,6 +403,12 @@ def self_test():
     expect("a game on Help's list the table hasn't", lambda d: d["supported"].append("Donkey Kong Country 2"), "Donkey Kong Country 2")
     expect("... one another app plays is let through, any other isn't", lambda d: d["supported"].extend(["NFL 2K5 (Beta)", "Donkey Kong Country 2"]), "Donkey Kong Country 2")
 
+    def heavy_boot(d):
+        for c in d["cases"]["sm.json"]["cases"]:
+            if c.get("fresh_boot"):
+                c["heavy"] = True
+    expect("a fresh boot marked heavy", heavy_boot, "is a fresh boot marked")
+
     def no_soak(d):
         d["cases"]["yi.json"]["cases"] = [c for c in d["cases"]["yi.json"]["cases"] if "soak" not in c]
     expect("a game's soak removed", no_soak, "yi has no soak")
@@ -404,10 +424,11 @@ def self_test():
         d["cases"]["ff6.json"]["cases"] = [c for c in d["cases"]["ff6.json"]["cases"] if c.get("part", [0])[0] != 3]
     expect("a part of a split check removed", drop_part, "aren't parts 1 to n")
     expect("a split check not taking its share", lambda d: d.__setitem__("check_games", d["check_games"].replace("check_part()", "x()")), "doesn't take its share")
-    expect("a new src/ file on no list", lambda d: d["files"].append("src/newgame.c"), "src/newgame.c is on none")
+    expect("a new src/ file on no list", lambda d: d["files"].append("src/newgame.c"), "src/newgame.c is on none", "warn")
     expect("a new game screen shared", lambda d: (d["files"].append("src/game_ct.c"), d["shared"].append("src/game_ct.c")), "src/game_ct.c (a game's second screen)")
     expect("the pause menu off UI", lambda d: d.__setitem__("ui", [p for p in d["ui"] if p != "src/pause_menu.[ch]"]), "src/pause_menu.c is on MENU but not on UI")
-    expect("a new tool on no list", lambda d: d["files"].append("tools/ct_map.py"), "tools/ct_map.py is on none")
+    expect("a new tool on no list", lambda d: d["files"].append("tools/ct_map.py"), "tools/ct_map.py is on none", "warn")
+    expect("a test tool whose cases are gone", lambda d: d["tools"].__setitem__("tools/update_mock.py", ["app-nothing-*"]), "app-nothing-* for tools/update_mock.py")
     expect("a theme page left out (Settings > System)", lambda d: d.__setitem__("theme_pages", [p for p in d["theme_pages"] if p[0] != "settings-system"]), "page 'System'")
     expect("a new Settings page", lambda d: d["settings_pages"].append("Cloud"), "'Cloud'")
     expect("a new pause menu page", lambda d: d["pause_pages"].append("Map"), "'Map'")
@@ -419,9 +440,13 @@ def self_test():
     expect("a runner one at a time", lambda d: d["scripts"].__setitem__("tools/ct_cases.py", "for c in CASES:\n    look.run(c)\n"), "tools/ct_cases.py runs", "warn")
 
     def no_time(d):
+        # (a made-up case: a real one may have no time yet on a branch that
+        # adds cases, or in a new worktree, and then its warning isn't new:
+        # this failed 4 checks for no fault, #147)
         d["times"] = {"sm-soak": 100.0}
         d["roms"] = {t: True for t in d["roms"]}
-    expect("a case with no recorded time", no_time, "alttp-soak has no recorded time", "warn")
+        d["cases"]["sm.json"]["cases"].append({"id": "sm-made-up", "rules": []})
+    expect("a case with no recorded time", no_time, "sm-made-up has no recorded time", "warn")
     # make in a string, or with -j: nothing new at all
     d = copy.deepcopy(base)
     d["scripts"]["scripts/new.sh"] = "echo \"(make tools)\"\nmake -j8 tools\n"

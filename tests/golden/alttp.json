@@ -1,0 +1,48 @@
+{
+ "alttp-dark-world": {
+  "map": "eccaed4ec9b1e07da6b769066e2d82b9f066ab1d1f822732d1870b83c29c72dc"
+ },
+ "alttp-dungeon-floors": {
+  "links-floor": "1013eceeed50df1ce78b974db66eb86266ab99998dfdb1397457d8735903a2d6",
+  "swiped": "d881249ba08672e8a7d12b2ce3b6d41966ee28f4b99ffe0d9f098c2ca20c9374",
+  "tapped": "774e529fbcc6793f43962d5d422587687efdd65daea06d598cee12af845855bc"
+ },
+ "alttp-dungeon-map": {
+  "items": "d8d765350174f8a41caf1d8873f7ec1f39fcb5206b68f39c4aa9f1e4d8bec4ef",
+  "map": "641ff2673712d70647f0ac6fa5b2cd4336bdc01ecb317dc068046e5c2aa8a091"
+ },
+ "alttp-fresh-boot": {
+  "files": "aebf2baef8fb605f3cc72c84ca8204f18a6e92b38d895e1a7b47cb3e5e7b0cfe",
+  "house": "6fd55d026660c6984dd8d2bbc00c320b96c7f2aaaf3d80e53d4fcdf3bd64f1b3"
+ },
+ "alttp-house-logo": {
+  "items": "ce56c1766d2778f67d17cc309ba15d0c0a2179306b9b8c63569ba6417564fa1d",
+  "logo": "a3274180d49cc893afb485c26f158f6f5ffe5356b1a49452f75850e6393f7a06"
+ },
+ "alttp-into-a-house": {
+  "indoors": "fb14f261a223994af507e2990e45130756fbc230229607aa172afc3073f5dbdc",
+  "map": "3bc173c30b508668a41942d1d4f12a9ace34a11e59d5170ce8514343a6137d7f"
+ },
+ "alttp-item-select": {
+  "after": "c568e60ad0563448c272a5f84d34b954c788db605e0596f565156a1c394af384",
+  "before": "22787e4c514be6c525e1092eaabaf802151852982d031a26590c32243a342ae3"
+ },
+ "alttp-items-and-map": {
+  "items": "44177df912340f2fae9eae603ce53ab02588913841ed09c8b8d53b5eba4a469f",
+  "items-again": "f488817196f45b430fce51d650c6c95b84cc6c2cb13d37e89622ae5ade53a67f",
+  "map": "3bc173c30b508668a41942d1d4f12a9ace34a11e59d5170ce8514343a6137d7f"
+ },
+ "alttp-map-zoom": {
+  "closer": "7b65062f0f41bf7a6f80072722ef175b7e85179fb919a603935b245a8dbcd251",
+  "closest": "178be94deff6c5a5a65fe54cd9dbf53b51b63a8d525558780f5b65d5782dccbb",
+  "far": "75481bbbd813481d1c728a6dbfe56cc6f3e63c562b6af18031e2db07093041be",
+  "far-again": "3d6ae53b60e8d4fe71fde6d3a68a14f84e4fe6dec740b203643bdee5a4f4e516"
+ },
+ "alttp-special-area": {
+  "items": "6dca569836cb41466e7d86470fdbf3760573d802009c751401d94098dec63235",
+  "logo": "f514a966b258132201f3f7cb158a3d9dddebb85ccddc3535c237df2a53dfe463"
+ },
+ "alttp-title-sword": {
+  "after": "85ec43c11f071919d13793a39d30acdffdd0871107e7518ab710d2e3cd77ff0b"
+ }
+}

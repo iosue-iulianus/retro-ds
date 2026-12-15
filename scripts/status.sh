@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # RetroDS's state now, read live (nothing here is written by hand; #44): the
 # main checkout against GitHub, every worktree with its branch and pull
-# request, the build on the Duo and the last one installed from here, the
+# request, the heavy run's last result on retrods (scripts/heavy-run.sh,
+# #147), the build on the Duo and the last one installed from here, the
 # project board's cards in Next, In progress, Waiting on Duo and In review
 # (RetroDS's, which include the workspace's; --all for every product), the
 # latest release. Where a session starts, with an issue. Run from any
@@ -45,6 +46,10 @@ done < <("${git[@]}" worktree list --porcelain | sed -n 's/^worktree //p')
 echo "open pull requests:"
 open=$(gh pr list -R "$gh_repo" --json number,title,headRefName --jq '.[] | "  #\(.number) \(.title) (\(.headRefName))"' 2>/dev/null)
 echo "${open:-  none}"
+
+echo
+echo "== The heavy run (retrods after each merge: scripts/heavy-run.sh, #147)"
+"$(dirname "$0")/heavy-run.sh" status 2>/dev/null || echo "(scripts/heavy-run.sh status failed)"
 
 echo
 echo "== The Duo"

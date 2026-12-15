@@ -1,51 +1,49 @@
 #!/usr/bin/env bash
-# Everything to check before a pull request (#44), run from its branch's
-# worktree: the CI scripts' self-tests, no game data in the branch, the
-# desktop build, the desktop Android build (tools/androidtest, #82: CI has
-# no desktop build, so it's kept building here), the translations (as the
-# i18n check does), the suite
-# (scripts/check-games.sh: tools/regress.py's cases, with the ROMs
-# tools/games.py finds beside the repository or in ~; CI can't run these:
-# they're game data) and the theme check (every UI page in the 14
-# Light/dark x Color combinations, tools/theme_check.py, #86), and that
-# every game, file and page is in the suite (tools/suite_check.py, #99).
+# The one check before a pull request (#44, #147), run from its branch's
+# worktree: the CI scripts' self-tests, every game, file and page in the
+# suite (tools/suite_check.py, #99), no game data in the branch, the
+# desktop build, the translations (as the i18n check does), ES-DE's files,
+# the sound queue's rate, the suite (scripts/check-games.sh --changed:
+# tools/regress.py's cases, with the ROMs tools/games.py finds beside the
+# repository or in ~; CI can't run these: they're game data), and the
+# desktop Android build (tools/androidtest, #82) when the branch changes
+# Android-side code.
 #
-# The suite runs once (#94): the games the branch touches (check-games.sh
-# --changed: tools/regress_changed.py decides, and shared code, the
-# Makefile or the test tools themselves mean every game), or every case
-# with --full (before a release, always). On a clean tree its pass leaves
-# the commit's stamp (build/verified/<commit>), which the stop hook and
-# scripts/verified.sh accept: no second run before stopping or building.
+# The suite runs once: what the branch touches (tools/regress_changed.py
+# decides: a game's own files that game, shared code, the Makefile or the
+# suite's own tools every game, a test tool its own cases, docs nothing),
+# with short soaks. Cases marked "heavy" (the soaks, the longest checks)
+# are left to the heavy run unless the change names them (their own game's
+# files, the pause menu's cases, a test tool's).
 #
-# A run of the games a branch touches has short soaks (each soak's first
-# seconds); every game (shared code changed) and --full the whole soaks.
-# The theme check runs when the branch changes what it draws
-# (tools/regress_changed.py's UI list), and always with --full (#96). The
-# desktop Android build likewise, when the branch changes Android-side code
-# (its ANDROID list and the sources with an #ifdef __ANDROID__, #82).
+# Its budget is 5 minutes on an idle PC (the owner, Dec 15, 2026): it
+# prints its time, and when it's over, the slowest cases, which get the
+# "heavy" mark (docs/TESTING.md, The budget); no new rule is added instead.
+# One check at a time on the PC (#145): a second one waits its turn.
 #
-# --quick (#106) is the check before a Duo build, a few minutes: the same
-# steps, but the suite's soaks short even when every game runs (shared code
-# changed) and no theme check; its stamp is marked quick, which
-# scripts/install-duo.sh and the stop hook take and a pull request doesn't
-# (scripts/verified.sh --full). The full check runs once, before the pull
-# request, after the owner's Duo feedback is in.
+# --full is the heavy run: every case with the whole soaks, the theme check
+# (every UI page in the 14 Light/dark x Color combinations,
+# tools/theme_check.py, #86) and the desktop Android build, whatever the
+# branch touches. It runs on retrods after each merge (scripts/heavy-run.sh)
+# and before a release; nobody waits on it, and it doesn't take the checks'
+# turn. A case that fails there too is reported as "fails on retrods too"
+# and doesn't fail a branch's check.
 #
-# Prints the line for the pull request template's "Host:", saying which
-# suite, which soaks and whether the theme check ran; fails when anything
-# failed.
+# Prints the line for the pull request template's "Host:"; fails when
+# anything failed.
 #
-#   scripts/pr-check.sh [--quick | --full] [--no-games]
-#     --quick      before a Duo build: short soaks for every game, no theme
-#                  check; the Host: line starts "quick check" (not for a PR)
-#     --full       every game's cases with the whole soaks, the theme check
-#                  and the desktop Android build, whatever the branch
-#                  touches (a release)
-#     --no-games   skip the suite and the theme check (say why in the pull request)
+#   scripts/pr-check.sh [--full] [--no-games] [--jobs N] [--base COMMIT]
+#     --full       the heavy run (a release; after a merge)
+#     --no-games   skip the suite (say why in the pull request)
+#     --jobs N     cases and compiles side by side (default: every thread)
+#     --base C     what changed since commit C, not since the branch left
+#                  retrods (a branch stacked on another; timing the check)
+#     --quick      the same as no option (the name the check had before #147)
 #   scripts/pr-check.sh test   its self-test
 # Same idea as hakux-ds's ds/tools/pr-check.sh.
 set -uo pipefail
 root=$(git rev-parse --show-toplevel)
+BUDGET=300   # seconds, on an idle PC
 
 # the suite's (tools/regress.py's) summary: "passed total skipped seconds"
 suite_counts() {
@@ -53,17 +51,29 @@ suite_counts() {
     awk '{ s = 0; if (match($0, /[0-9]+ skipped/)) s = substr($0, RSTART, RLENGTH) + 0; print $1, $2, s, $NF }'
 }
 
-# which games the suite ran, from --changed's "games:" line (none: a full run)
+# which games the suite ran, from --changed's "games:" line (none: every case)
 suite_scope() {
   local g
   g=$(sed -n 's/^games: //p' | tail -n 1)
   case $g in
-    "") echo "full" ;;
-    all*) echo "full (shared code changed)" ;;
+    "") echo "every case" ;;
+    all*) echo "every game (shared code changed)" ;;
     none) echo "changed: none" ;;
     *) echo "changed: $g" ;;
   esac
 }
+
+# how many heavy cases were left to the heavy run, from regress.py's "heavy:" line
+suite_heavy() { sed -n 's/^heavy: \([0-9]*\) left to the heavy run.*/\1/p' | tail -n 1; }
+
+# the slowest cases of a run, from its "ok   id   12.3s" lines: "id 12s, id 9s ..."
+suite_slowest() {
+  awk '$1 ~ /^(ok|new|FAIL)$/ && $3 ~ /^[0-9.]+s$/ { print $3 + 0, $2 }' | sort -rn | head -n "${1:-5}" |
+    awk '{ printf "%s%s %.0f s", (NR > 1 ? ", " : ""), $2, $1 }'
+}
+
+# minutes and seconds
+mmss() { printf '%d min %02d s' $(( $1 / 60 )) $(( $1 % 60 )); }
 
 selftest() {
   local fails=0
@@ -72,26 +82,49 @@ selftest() {
   check "summary with skips" "$(printf '120 of 128 cases pass, 2 with pictures not approved yet, 6 skipped in 95 s (host). Report: r\n' | suite_counts)" "120 128 6 95"
   check "no summary" "$(printf 'Traceback\n' | suite_counts)" ""
   check "the games a branch touches" "$(printf 'changed since abc:\n  src/smmap.c: sm\ngames: sm ff6\n' | suite_scope)" "changed: sm ff6"
-  check "shared code" "$(printf 'games: all (shared code changed)\n' | suite_scope)" "full (shared code changed)"
+  check "shared code" "$(printf 'games: all (shared code changed)\n' | suite_scope)" "every game (shared code changed)"
+  check "shared code and a game's own" "$(printf 'games: all (shared code changed); the heavy cases of: sm\n' | suite_scope)" "every game (shared code changed)"
   check "nothing touched" "$(printf 'games: none\nNothing to run: no change touches a game.\n' | suite_scope)" "changed: none"
-  check "--full" "$(printf '128 of 128 cases pass in 300 s (host)\n' | suite_scope)" "full"
+  check "--full" "$(printf '128 of 128 cases pass in 300 s (host)\n' | suite_scope)" "every case"
+  check "heavy cases left" "$(printf 'soaks: short\nheavy: 8 left to the heavy run (sm-soak yi-soak)\n' | suite_heavy)" "8"
+  check "no heavy line" "$(printf 'soaks: short\n' | suite_heavy)" ""
+  check "the slowest cases" "$(printf 'ok   sm-map   12.3s  SM-1\nFAIL yi-x   40.0s  YI-2\n       picture a: 3 pixels\nskip ff6-y   0.0s\nok   smw-z   7.5s\n' | suite_slowest 2)" "yi-x 40 s, sm-map 12 s"
+  check "minutes and seconds" "$(mmss 247)" "4 min 07 s"
   [ "$fails" = 0 ] && echo "self-test: all passed" || { echo "self-test: $fails failed"; return 1; }
 }
 
 [ "${1:-}" = test ] && { selftest; exit; }
 
-games_on=1 full=0 quick=0
+games_on=1 full=0 jobs=$(nproc) since=""
 while [ $# -gt 0 ]; do
   case $1 in
     --no-games) games_on=0; shift ;;
     --full) full=1; shift ;;
-    --quick) quick=1; shift ;;
+    --quick) shift ;;
+    --jobs) jobs=${2:?--jobs needs a number}; shift 2 ;;
+    --base) since=$(git rev-parse --verify "${2:?--base needs a commit}^{commit}") || exit 2; shift 2 ;;
     *) echo "pr-check: unknown option $1" >&2; exit 2 ;;
   esac
 done
-[ "$full$quick" = 11 ] && { echo "pr-check: --quick or --full, not both" >&2; exit 2; }
 cd "$root"
+# (the suite's own default: the threads less one, so the PC stays usable)
+cj=$(( jobs > 1 ? jobs - 1 : 1 ))
+[ "$jobs" = "$(nproc)" ] || cj=$jobs
+
+# One check at a time on the PC (#145): two side by side each took half as
+# long again, and a soak hit its time limit. The lock is the repository's
+# (every worktree's checks share it); the heavy run doesn't take it.
+if [ "$full" = 0 ]; then
+  lock="$(git rev-parse --path-format=absolute --git-common-dir)/retrods-check.lock"
+  exec 9> "$lock"
+  if ! flock -n 9; then
+    echo "another check is running on this PC ($(cat "$lock.who" 2>/dev/null || echo "?")): waiting for its turn (not counted in this check's time)"
+    w0=$(date +%s); flock 9; echo "waited $(mmss $(( $(date +%s) - w0 )))"
+  fi
+  echo "$(basename "$root"), since $(date '+%H:%M')" > "$lock.who"
+fi
 t0=$(date +%s)
+load0=$(cut -d' ' -f1 /proc/loadavg)
 log=$(mktemp -d)
 failed=()
 parts=()
@@ -100,7 +133,7 @@ step() { echo; echo "== $1   [$(( $(date +%s) - t0 )) s in]"; }
 step "self-tests"
 st=0 sn=0
 for s in "bash scripts/ci/no-game-data.sh test" "bash scripts/ci/needed.sh test" "bash scripts/issue-names.sh test" "bash scripts/pr-check.sh test" \
-         "python3 tools/suite_check.py test"; do
+         "python3 tools/suite_check.py test" "python3 tools/hooks/pre_bash.py --self-test" "python3 tools/regress.py --self-test"; do
   sn=$((sn + 1))
   if $s > "$log/selftest.log" 2>&1; then st=$((st + 1)); else failed+=("self-test: $s"); tail -n 5 "$log/selftest.log"; fi
 done
@@ -123,7 +156,7 @@ if bash scripts/ci/no-game-data.sh "$base" HEAD; then parts+=("no game data"); e
 [ -z "$(git status --porcelain --untracked-files=no)" ] || echo "(changes not committed: not in the pull request, not checked)"
 
 step "the desktop build"
-if make -j"$(nproc)" > "$log/build.log" 2>&1 && make -j"$(nproc)" tools >> "$log/build.log" 2>&1; then
+if make -j"$jobs" > "$log/build.log" 2>&1 && make -j"$jobs" tools >> "$log/build.log" 2>&1; then
   w=$(grep -c 'warning:' "$log/build.log")
   parts+=("build ($w warnings in what was compiled)"); built=1
   echo "built; $w warnings in what was compiled ($log/build.log)"
@@ -134,7 +167,7 @@ fi
 # branch changes Android-side code (tools/regress_changed.py android) or
 # with --full: beside the steps below, its result read before the summary
 ab="" askip=0
-if [ "$full" = 0 ] && ! andr=$(python3 tools/regress_changed.py android); then
+if [ "$full" = 0 ] && ! andr=$(python3 tools/regress_changed.py android $since); then
   askip=1
 elif [ "${built:-0}" = 1 ]; then
   [ "$full" = 1 ] || echo "Android-side changes: $(echo $andr)"
@@ -144,7 +177,7 @@ elif [ "${built:-0}" = 1 ]; then
 fi
 
 step "ES-DE's files (make test-esde, with ES-DE's lists from ../test-data/es-de)"
-if make -j"$(nproc)" test-esde > "$log/esde.log" 2>&1; then
+if make -j"$jobs" test-esde > "$log/esde.log" 2>&1; then
   n=$(sed -n 's/^\([0-9]* of [0-9]*\) passed$/\1/p' "$log/esde.log" | tail -n 1)
   grep -q '^skipped' "$log/esde.log" && n="$n, ES-DE's own lists not found"
   parts+=("ES-DE $n"); echo "passed ($n)"
@@ -153,7 +186,7 @@ else
 fi
 
 step "the sound queue's rate control (make test-audiorate: half an hour at the Duo's paces, issue #75)"
-if make test-audiorate > "$log/audiorate.log" 2>&1; then
+if make -j"$jobs" test-audiorate > "$log/audiorate.log" 2>&1; then
   parts+=("sound rate passed"); echo "passed"
 else
   failed+=("test-audiorate ($log/audiorate.log)"); parts+=("sound rate FAILED"); grep FAIL "$log/audiorate.log" | head
@@ -162,58 +195,73 @@ fi
 step "translations (as CI's i18n check)"
 if python3 tools/i18n.py test > "$log/i18n.log" 2>&1 && python3 tools/i18n.py all >> "$log/i18n.log" 2>&1 &&
    git diff --exit-code --quiet -- assets/i18n/retrods.pot src/i18n_data.c src/i18n_data.h &&
-   make -j"$(nproc)" test-i18n >> "$log/i18n.log" 2>&1; then
+   make -j"$jobs" test-i18n >> "$log/i18n.log" 2>&1; then
   parts+=("i18n passed"); echo "passed"
 else
   failed+=("i18n ($log/i18n.log; tools/i18n.py all and commit what it changes)"); parts+=("i18n FAILED")
   tail -n 10 "$log/i18n.log"; git diff --stat -- assets/i18n/retrods.pot src/i18n_data.c src/i18n_data.h
 fi
 
-step "the suite (scripts/check-games.sh$([ "$full" = 1 ] && echo ", every case" || echo " --changed: the games the branch touches"))"
+step "the suite (scripts/check-games.sh$([ "$full" = 1 ] && echo ": every case, the whole soaks" || echo " --changed: what the branch touches, short soaks"))"
+slowest=""
 if [ "$games_on" = 0 ]; then
   parts+=("check-games skipped (--no-games)")
 else
-  [ -z "$(git status --porcelain)" ] || echo "(the tree isn't clean: no stamp for this run; commit, then run again)"
-  if [ "$full" = 1 ]; then sargs=(); else sargs=(--changed); fi
-  [ "$quick" = 0 ] || sargs+=(--quick)
-  scripts/check-games.sh "${sargs[@]}" > "$log/games.log" 2>&1; gc=$?
-  grep -E '^(changed since|games:|soaks:|Nothing to run|FAIL|new |skip |       )|cases pass|^stamp|^no stamp' "$log/games.log"
+  if [ "$full" = 1 ]; then sargs=(); else sargs=(--changed $since); fi
+  RETRODS_JOBS=$jobs scripts/check-games.sh "${sargs[@]}" -j "$cj" > "$log/games.log" 2>&1; gc=$?
+  grep -E '^(changed since|games:|soaks:|heavy:|Nothing to run|FAIL|new |skip |       )|cases pass' "$log/games.log"
   scope=$(suite_scope < "$log/games.log")
   soaks=$(sed -n 's/^soaks: //p' "$log/games.log" | tail -n 1)
+  heavy=$(suite_heavy < "$log/games.log")
+  slowest=$(suite_slowest 6 < "$log/games.log")
   read -r gp gt gs gsec < <(suite_counts < "$log/games.log") || true
   if [ "$gc" = 0 ] && grep -q '^Nothing to run' "$log/games.log"; then
     parts+=("check-games, $scope: nothing to run")
   elif [ "$gc" = 0 ] && [ -n "${gt:-}" ]; then
-    parts+=("check-games, $scope: $gp of $gt cases$([ "${gs:-0}" != 0 ] && echo " ($gs skipped: no ROM here)") in ${gsec} s, soaks: ${soaks:-?}")
+    parts+=("check-games, $scope: $gp of $gt cases$([ "${gs:-0}" != 0 ] && echo " ($gs skipped: no ROM here)") in ${gsec} s, soaks: ${soaks:-?}$([ -n "$heavy" ] && echo ", $heavy heavy cases left to the heavy run")")
   else
-    failed+=("check-games ($log/games.log; build/regress/index.html)")
-    parts+=("check-games, $scope: ${gp:-?} of ${gt:-?} cases FAILED")
+    # a case that fails on retrods too (the heavy run's kept result,
+    # scripts/heavy-run.sh) isn't this branch's to fix and doesn't fail its
+    # check (#147): sessions spent 3 to 16 minutes each finding that out
+    mine=$(awk '$1 == "FAIL" { print $2 }' "$log/games.log" | sort -u)
+    theirs=$(scripts/heavy-run.sh failed 2>/dev/null | sort -u)
+    both=$(comm -12 <(echo "$mine") <(echo "$theirs") | sed '/^$/d' | tr '\n' ' ' | sed 's/ $//')
+    only=$(comm -23 <(echo "$mine") <(echo "$theirs") | sed '/^$/d' | tr '\n' ' ' | sed 's/ $//')
+    unapproved=$(grep -c '^new ' "$log/games.log")
+    [ -z "$both" ] || echo "fails on retrods too (the heavy run, scripts/heavy-run.sh status): $both"
+    if [ -n "${gt:-}" ] && [ -n "$both" ] && [ -z "$only" ] && [ "$unapproved" = 0 ]; then
+      parts+=("check-games, $scope: $gp of $gt cases in ${gsec} s, soaks: ${soaks:-?}; the rest fail on retrods too, not this branch's: $both")
+    else
+      failed+=("check-games ($log/games.log; build/regress/index.html)")
+      parts+=("check-games, $scope: ${gp:-?} of ${gt:-?} cases FAILED${both:+ ($both on retrods too)}")
+    fi
   fi
 fi
 
-step "the theme check (tools/theme_check.py: every UI page in the 14 colour combinations)"
-if [ "$games_on" = 0 ]; then
-  parts+=("themes skipped (--no-games)")
-elif [ "$quick" = 1 ]; then
-  echo "skipped: the quick check (the full check runs it before the pull request)"
-  parts+=("themes: skipped (quick)")
-elif [ "$full" = 0 ] && ! ui=$(python3 tools/regress_changed.py ui); then
-  echo "skipped: nothing the theme check draws changed (tools/regress_changed.py's UI list; --full runs it)"
-  parts+=("themes: skipped (no UI changes)")
-else
-  [ "$full" = 1 ] || echo "UI changed: $(echo $ui)"
-  python3 tools/theme_check.py > "$log/themes.log" 2>&1; tc=$?
-  grep -E '^(theme check|no longer found|FAILED)' "$log/themes.log"
-  read -r tp tt < <(sed -n 's/^theme check: \([0-9]*\) of \([0-9]*\) pages passed.*/\1 \2/p' "$log/themes.log") || true
-  nk=$(sed -n 's/^theme check: .*, \([0-9]*\) known findings.*/\1/p' "$log/themes.log")
-  if grep -q '^theme check: no Super Mario World' "$log/themes.log"; then
-    parts+=("themes skipped (no Super Mario World ROM)")
-  elif [ "$tc" = 0 ] && [ -n "${tt:-}" ]; then
-    parts+=("themes $tp of $tt pages (${nk:-0} known findings, tests/theme-known.json)")
+if [ "$full" = 1 ]; then
+  step "the theme check (tools/theme_check.py: every UI page in the 14 colour combinations)"
+  if [ "$games_on" = 0 ]; then
+    parts+=("themes skipped (--no-games)")
   else
-    failed+=("themes ($log/themes.log; build/themes/report.txt, sheets in build/themes/sheets)")
-    parts+=("themes ${tp:-?} of ${tt:-?} pages FAILED")
+    python3 tools/theme_check.py -j "$cj" > "$log/themes.log" 2>&1; tc=$?
+    grep -E '^(theme check|no longer found|FAILED)' "$log/themes.log"
+    read -r tp tt < <(sed -n 's/^theme check: \([0-9]*\) of \([0-9]*\) pages passed.*/\1 \2/p' "$log/themes.log") || true
+    nk=$(sed -n 's/^theme check: .*, \([0-9]*\) known findings.*/\1/p' "$log/themes.log")
+    if grep -q '^theme check: no Super Mario World' "$log/themes.log"; then
+      parts+=("themes skipped (no Super Mario World ROM)")
+    elif [ "$tc" = 0 ] && [ -n "${tt:-}" ]; then
+      parts+=("themes $tp of $tt pages (${nk:-0} known findings, tests/theme-known.json)")
+    else
+      failed+=("themes ($log/themes.log; build/themes/report.txt, sheets in build/themes/sheets)")
+      parts+=("themes ${tp:-?} of ${tt:-?} pages FAILED")
+    fi
   fi
+elif ui=$(python3 tools/regress_changed.py ui $since); then
+  # (the whole theme check is the heavy run's, about 5 minutes: here, the pages the branch changed, by the session)
+  echo
+  echo "note: the branch changes what the theme check draws ($(echo $ui | cut -c1-200)): run it on the pages you changed,"
+  echo "      tools/theme_check.py --pages NAME,NAME (--list names them); the whole run is the heavy run's, after the merge"
+  parts+=("themes: the pages changed, by hand (the whole run after the merge)")
 fi
 
 step "the desktop Android build (tools/androidtest/build.sh)"
@@ -229,17 +277,21 @@ else
   grep -E 'error|undefined reference' "$log/androidtest.log" | head -n 10
 fi
 
-# (#106: with --no-games, say whether this commit's stamp is a pull request's)
-if [ "$quick" = 0 ] && [ "$games_on" = 0 ]; then
-  st="build/verified/$(git rev-parse HEAD)"
-  [ -f "$st" ] || python3 tools/regress.py --carry-stamp > /dev/null 2>&1 || true
-  if [ ! -f "$st" ]; then echo; echo "note: the suite hasn't passed on this commit; a pull request needs the full check"
-  elif grep -Eq '"scope": "(full, short soaks|[^"]*, quick")' "$st"; then echo; echo "note: this commit has only the quick check's stamp; a pull request needs the full check"
+total=$(( $(date +%s) - t0 ))
+echo
+if [ "$full" = 1 ]; then
+  echo "($(mmss "$total") in all: the heavy run)"
+  parts+=("the heavy run, $(mmss "$total")")
+else
+  echo "($(mmss "$total") in all; the budget is $(mmss "$BUDGET") on an idle PC; the load was $load0 as it started)"
+  parts+=("$(mmss "$total") (budget $(mmss "$BUDGET"))")
+  if [ "$total" -gt "$BUDGET" ]; then
+    echo "OVER THE BUDGET by $(mmss $(( total - BUDGET )))$(awk -v l="$load0" 'BEGIN { if (l > 2) print " (the PC was busy as it started: time it again when idle)" }')."
+    [ -z "$slowest" ] || echo "  the slowest cases: $slowest"
+    echo "  If the PC was idle, the slowest get \"heavy\": true (docs/TESTING.md, The budget). It isn't a failure of this branch."
   fi
 fi
-echo
-echo "($(( $(date +%s) - t0 )) s in all)"
-echo "Host: $([ "$quick" = 1 ] && echo "quick check (before the Duo, not for a pull request): ")${parts[0]}$(printf '; %s' "${parts[@]:1}")"
+echo "Host: ${parts[0]}$(printf '; %s' "${parts[@]:1}")"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "FAILED: $(printf '%s; ' "${failed[@]}")" >&2
   exit 1

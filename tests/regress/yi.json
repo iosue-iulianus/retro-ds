@@ -37,6 +37,7 @@
   },
   {
    "id": "yi-no-save-comes-back",
+   "heavy": true,
    "rules": [
     "YI-11",
     "YI-8"
@@ -69,6 +70,7 @@
   },
   {
    "id": "yi-overworld-page",
+   "heavy": true,
    "rules": [
     "YI-2",
     "YI-3",
@@ -209,6 +211,7 @@
   },
   {
    "id": "yi-level-start",
+   "heavy": true,
    "rules": [
     "YI-17",
     "YI-1"
@@ -348,7 +351,7 @@
     "YI-15",
     "YI-23"
    ],
-   "slow": true,
+   "heavy": true,
    "expect": "2500 ticks of seeded random taps, swipes and pad presses on the map, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
    "state": "duo-2026-12-06-2330-auto",
    "save": "duo-2026-12-06-2330.srm",

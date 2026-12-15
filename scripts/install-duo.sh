@@ -7,18 +7,15 @@
 #   ../test-data/duo-backups/<date-time>/ (states/: RetroDS/states' states,
 #   their thumbnails' .ra, undos, per-game .cfg and records; snes/ and psx/:
 #   the battery saves and records beside the ROMs);
+# - the tree clean (what's installed is a commit's build);
 # - then adb install -r (the same signing key: data and settings stay).
-#   scripts/install-duo.sh [--force "reason"] [APK]   (default: dist/retrods-*-android.apk)
+#   scripts/install-duo.sh [APK]   (default: dist/retrods-*-android.apk)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# The suite must have passed on this commit, the tree be clean and the look
-# notes written (scripts/verified.sh); --force "reason" goes ahead and logs it.
-if [ "${1:-}" = "--force" ]; then
-	scripts/verified.sh --force "${2:?--force needs a reason}"
-	shift 2
-else
-	scripts/verified.sh
-fi
+# What's installed is a commit's build: the tree must be clean (nothing else
+# is asked: no suite run, no notes file, #147).
+[ "${1:-}" != "--force" ] || { echo "install-duo: --force is gone: the install asks only for a clean tree (FORCE=1 is for installing while RetroDS is in front)" >&2; exit 2; }
+[ -z "$(git status --porcelain)" ] || { echo "install-duo: the tree has uncommitted changes (commit them, build again: what's installed must be a commit's build)" >&2; git status --short >&2; exit 1; }
 ADB="${ADB:-/mnt/c/ProgramData/chocolatey/bin/adb.exe}"
 apk="${1:-$(ls dist/retrods-*-android.apk 2>/dev/null | head -n 1)}"
 [ -f "$apk" ] || { echo "install-duo: no APK (build one: scripts/build-local.sh)" >&2; exit 1; }
@@ -47,4 +44,4 @@ echo "install-duo: $(find "$out" -type f | wc -l) files backed up to $out" >&2
 a install -r "$(wslpath -w "$(realpath "$apk")")" | tail -n 1
 a shell dumpsys package io.github.iosue_iulianus.retrods | tr -d '\r' | grep -E "versionCode|lastUpdateTime" | head -n 2
 # for scripts/status.sh: what the Duo has, from which branch and commit
-echo "$(date '+%Y-%m-%d %H:%M') $(basename "$apk") from $(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short HEAD)$(git diff --quiet HEAD -- || echo ' (with changes not committed)')" >> ../duo-installs.log
+echo "$(date '+%Y-%m-%d %H:%M') $(basename "$apk") from $(git rev-parse --abbrev-ref HEAD) $(git rev-parse --short HEAD)" >> ../duo-installs.log

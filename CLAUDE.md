@@ -39,7 +39,7 @@ The detail is in docs, read when a task needs them:
 - **One issue, one session, one branch, one worktree:**
   `scripts/issue-start.sh N` makes `<slug>-issue-N` from the latest
   `origin/retrods` and `../retrods-<slug>-issue-N`. Never work in a worktree
-  another session is using: they overwrite each other's builds and stamps.
+  another session is using: they overwrite each other's builds.
 - **Branches and commits:** `retrods` is the main line, protected; `main`
   and `dev` mirror GBA DS and are never committed to; `upstream` (GBA DS) is
   for reference only, RetroDS no longer follows it. Commits are small, one
@@ -55,12 +55,13 @@ The detail is in docs, read when a task needs them:
 scripts/setup-host.sh                  # once: SDL2 into deps/, the cores, app, harness
 make -j"$(nproc)" && make tools        # build/host/retrods, retrods-harness
 scripts/look.sh GAME STATE SCRIPT      # both screens at the Duo's sizes, or a frame sheet
-scripts/check-games.sh --changed       # the suite, on the games the branch touches
-scripts/pr-check.sh --quick            # before a Duo build (a few minutes)
-scripts/build-local.sh && scripts/install-duo.sh    # the APK onto the Duo, backed up first
+scripts/check-games.sh sm 'yi-map-*'   # the cases you're touching (a game's tag, ids, globs)
+tools/theme_check.py --pages NAME      # the theme check on the UI pages you changed
+scripts/build-local.sh && scripts/install-duo.sh    # the APK onto the Duo, from a clean tree, backed up first
 scripts/duo-run.sh GAME STATE SCRIPT   # the same script inside the app on the Duo
-scripts/pr-check.sh                    # once, before the pull request
-python3 tools/i18n.py all              # after a player-facing string changed or moved
+scripts/pr-check.sh                    # the one check, once, before the pull request (5 minutes at most)
+scripts/heavy-run.sh status            # the heavy run's last result on retrods (it runs after each merge)
+python3 tools/i18n.py all              # after a player-facing string was added, changed or moved to another file
 ```
 
 **Before anything reaches the owner,** in this order (the owner, Dec 8,
@@ -71,13 +72,13 @@ fix > test again"). The owner is asked only for what a person must judge.
    code, then a case (`tests/regress/<game>.json`) saying in words what
    should be seen.
 2. **Look:** `scripts/look.sh` on each scenario the change touches; open the
-   pictures at full size and write what you expected and saw in
-   `build/look-notes.md`.
+   pictures at full size. For a change to what's drawn, the pull request
+   says which pictures were looked at.
 3. **A design choice goes to the owner before the build,** as lettered
    mockups from the real code (`tools/mockups.py`), each question leading
    with one recommendation.
-4. **`scripts/pr-check.sh --quick`, then build and install** with the two
-   scripts, once the set the owner asked for is done.
+4. **Build and install** with the two scripts, once the set the owner asked
+   for is done: they ask only for a clean tree, and wait on no suite run.
 5. **Run it on the Duo yourself** (`scripts/duo-run.sh`) and open the
    device's own pictures: Android has shown a different picture from the PC.
 6. **Then the owner:** one build, with a checklist (kept outside the
@@ -95,7 +96,7 @@ the Duo while RetroDS isn't in front.
 merge ("merge #N"; a general go-ahead isn't one), a release, anything posted
 publicly (nothing on GitHub names another project's issues, pull requests or
 people: GitHub's link there can't be removed), a design pick, a new
-dependency, a new exception to Philosophy, new process, `--force` past a
+dependency, a new exception to Philosophy, new process, forcing past a
 check, anything touching the owner's states, saves or settings.
 
 ## Rules, with their reasons
@@ -119,21 +120,30 @@ check, anything touching the owner's states, saves or settings.
   takes something over, listed in the game's page (a `cover` check). **When
   unsure, show less** (the logo, the last good picture) and say what you
   couldn't do: wrong is worse than nothing new.
-- **The suite runs once a commit, on the whole PC:** the quick check before
-  a Duo build, the full `scripts/pr-check.sh` once before the pull request,
-  `--full` before a release. Anything serial says why. (Full runs before
-  each Duo build were thrown away; a day went on a suite run on one core.)
-- **Everything is in the suite:** `tools/suite_check.py` fails when a game,
-  a file under `src/` or `tools/`, or a page RetroDS draws is outside it.
+- **One check per pull request, on the whole PC:** while working, the cases
+  you're touching; `scripts/pr-check.sh` once, before the pull request,
+  under 5 minutes on an idle PC (when it's over, its slowest cases get
+  `"heavy": true`: no new rule is added instead); the heavy run (`--full`:
+  whole soaks, the whole theme check) on `retrods` after a merge
+  (`scripts/heavy-run.sh`, in the background: nobody waits on it, and a
+  case that fails there too doesn't fail a branch) and before a release. No Duo build waits on the suite. Anything serial says
+  why. (Measured Dec 14, 2026: 2 hours of checks for each hour of work, the
+  whole suite 5.1 times an issue, and no regression caught outside a
+  branch's own area.)
+- **Everything is in the suite:** `tools/suite_check.py` fails when a game
+  or a page RetroDS draws is outside it, and warns about a file under
+  `src/` or `tools/` on none of its lists.
   Every game has a fresh-boot case: a crash on every fresh start once
   shipped because all tests resumed from states.
 - **A new UI page or component isn't done until it's in the theme check and
   passes** (`tools/theme_check.py`). It fails what's hard to read: text
   under 3:1, icons under 2:1 (the owner's floors, not WCAG's 4.5:1), a
   selected item that can't be told apart, a colour outside the theme.
-- **Don't work round a check** (the build scripts' stamp and look notes; the
-  hooks blocking a raw `adb install` or Gradle): instructions drift in long
-  sessions, checks don't. If one is wrong, fix the check.
+- **Don't work round a check** (the build scripts' clean tree, the
+  install's backup, the hook blocking a raw `adb install` or Gradle):
+  instructions drift in long sessions, checks don't. If one is wrong, fix
+  the check. (A stamp on every Duo build and a notes file were checks too:
+  forced 58 times and `touch`ed 15 in a week, they were taken out, #147.)
 - **The owner's states and saves are never lost, or used for tests.** Back
   up before an install; never suggest an uninstall (Android deletes the
   states with the app); never delete in `../test-data/`.
@@ -194,6 +204,7 @@ and the redesign.
   `build/host/data-folder.cfg`. Put both back.
 - **Fine on the PC, crashes on the Duo:** a read past a buffer does nothing
   on the PC. Run under the sanitizers (`make app-asan`), from a fresh boot.
-- **The i18n check fails:** almost always shifted line numbers. `python3
-  tools/i18n.py all`, commit what it changes.
+- **The i18n check fails:** a string was added, changed or moved to another
+  file. `python3 tools/i18n.py all`, commit what it changes. (The template
+  names files, not lines: moving code within a file changes nothing.)
 - **`git add -A` takes the `deps` link:** add files by name.

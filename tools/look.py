@@ -273,6 +273,9 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     env.update(env_extra or {})
     t0 = time.time()
     try:
+        # (RETRODS_TIMEOUT_SCALE: the heavy run's, scripts/heavy-run.sh: at low
+        # priority it stands still while a pull request's check has the PC)
+        timeout = int(timeout * float(os.environ.get("RETRODS_TIMEOUT_SCALE", 1)))
         p = subprocess.run(cmd, env=env, capture_output=True, text=True, errors="replace", timeout=timeout)
         log, code = p.stdout + p.stderr, p.returncode
     except subprocess.TimeoutExpired as ex:
@@ -316,7 +319,11 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     if logos and code == 0 and os.path.isdir(made):
         for f in os.listdir(made):
             if not os.path.exists(os.path.join(logos, f)):
-                tmp = os.path.join(logos, ".%s.%d" % (f, os.getpid()))
+                # (a name of this run's own: the suite's cases are threads of one
+                # process, so two of them making the same logo shared a name by
+                # the process id, and the second's rename found no file, #147)
+                fd, tmp = tempfile.mkstemp(prefix="." + f + ".", dir=logos)
+                os.close(fd)
                 shutil.copy(os.path.join(made, f), tmp)
                 os.replace(tmp, os.path.join(logos, f))
     if not keep_work:

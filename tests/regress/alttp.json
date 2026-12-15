@@ -393,7 +393,7 @@
     "ALTTP-10",
     "ALTTP-15"
    ],
-   "slow": true,
+   "heavy": true,
    "expect": "2500 ticks of seeded random taps, swipes and pad presses outdoors, under the sanitizers: no crash, no sanitizer report.",
    "state": "harness-pendants-outside",
    "soak": {

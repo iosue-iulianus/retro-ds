@@ -239,7 +239,7 @@
     "SM-7",
     "SM-10"
    ],
-   "slow": true,
+   "heavy": true,
    "expect": "2500 ticks of seeded random taps, swipes and pad presses on the owner's game, under the address and undefined-behaviour sanitizers: no crash, no sanitizer report.",
    "state": "duo-auto-latest",
    "soak": {

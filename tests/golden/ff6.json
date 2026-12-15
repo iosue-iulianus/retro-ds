@@ -1,0 +1,130 @@
+{
+ "ff6-airship-liftoff": {
+  "black": "b86418f1a0a200c467f35bdca9878a47f905ab0e73e72f5c95c145caa7446d44",
+  "fading": "b9dec7e33a07e5d73b0ff51692bca823dc5c92dc75784dc18dea6313ee673c91",
+  "flying": "f09197b08433d60adcf36bf8a1fcd1856f6c00abb1290bb69bd1db37d35b8cab",
+  "prompt": "bae806a04a36fd64e04a7abc73d2c176e95a065d80896312383694925c2f8a21",
+  "rising": "e332891e49321ea8e39d3c00b589792a905732b2916a93a51741e7caefd15c7c"
+ },
+ "ff6-battle-above": {
+  "turn": "284e2f7c18d86c0c075247f57bce516b5bba8daca2bdcfd4d17901bc685704d2"
+ },
+ "ff6-countdown-battle": {
+  "target": "4033afcecc4655d07749bd980db02fc08fac3de9329f478c16eff9d17269eb0a",
+  "turn": "2920f417769008a2ab1de72fc24122bc0a707bf89cfaf7dcec4531b49416cf09",
+  "wait": "39852b4c33af87c4de2e5ec37ae0c347b218aaa1bda00f6e2fb3258f785d19c7"
+ },
+ "ff6-countdown-walk": {
+  "menu": "f2bcc491cb8ea37ee158a07cd7108c8031a1f9c15b5726f2f0580505794c85d8",
+  "walk": "14cb5b2e30d273ae14d06988088a502f5fe9cfe659f127150263c0bfc10b5f00"
+ },
+ "ff6-dialogue-tap": {
+  "next": "ff1b306362e945bb7f9a1857a14e5a3e69041c23097994b7facaaab6f7e136eb",
+  "third": "e3bfba693f805e9c978711a285330ad9b7c188642e065f0535c084ada072de34",
+  "wait": "e460600439d823d39f2d452170be51ef62b44836efe5d6043292f232e9e0be5b"
+ },
+ "ff6-final-fight": {
+  "fight": "edc28247e6b11806cc438533f1272a70a2745e317ce25d0f9ed7f47bfd3cd856",
+  "hit": "02eb7b807a31191b07787484cc2a6bd66c778555253ef640e0f7b3984a2b161a"
+ },
+ "ff6-final-kefka": {
+  "message": "816ef5e0457b68d7486e16c85354d81c11f493ed6c604e18bc1c07118ac5b0fa",
+  "turn": "ef58d4fb7d419e8183eac18bbb28974932e365a1b20e402041d11882bb91376b",
+  "words": "8b3d97ead173aaca9c5b7c00c9fd89cac5a2cc75bc845f916081030d2472a93c"
+ },
+ "ff6-final-order": {
+  "order": "6733649df99addefefbb9d9b57f0969cac71389e3f8ed4fa1a1ece4d5f23700e"
+ },
+ "ff6-hold-arrow": {
+  "held": "a9f22e2f799894386eecfec6e4d90ec8f107e4879acc1b06e2a30d888a531789"
+ },
+ "ff6-march": {
+  "after": "d4bb8210ce16c218bc1a1a700d2638782ac93391253b1211283f13aad92a00b1",
+  "dark": "b86418f1a0a200c467f35bdca9878a47f905ab0e73e72f5c95c145caa7446d44",
+  "end": "5da331ab9ea1ced7e0912fbc4920fe257dd0e5a77969b78bf1d1e6663c55a820",
+  "fadeout": "e825acc73605574bbb7c94926b17a32457e0d5224b58daa25f5c0b7eea9352a5",
+  "first": "2c38a2281f34f1f0e44f03f9116d574d0a4ecd7a89989e5cc9dd04e35033261d",
+  "middle": "2c0c4943ead4a9b846779ec25cc740f90294ac7a96c00d2c73e5879b99403051",
+  "rising": "171fed20051361a1abe3711528fe2024d101a7554de8da96f3f6884043398ea4",
+  "start": "a0a19f2879fd7c820c75479350f2fb889e4023de579de87b85cb0d2a8325070a"
+ },
+ "ff6-menu-colosseum": {
+  "a": "3fa2b9b82b3c764402f159413189f22cb4bf4246854c075c4299a297482479de",
+  "open": "57d549f7300fa4472670f9746cecbf802a534a4992faa4bdf439804a3aedafa8"
+ },
+ "ff6-menu-equip": {
+  "page": "1ba5a90a98d0d37699f411a5e2ec52f2d3f7e594c1c64baffd5d20ca86c2dbb6"
+ },
+ "ff6-menu-fades": {
+  "back": "efd5dbc37a0e0fba23bcc90d65971958cf9d0f9e1b9d6c3a5ca220386994690f",
+  "in": "29c006b5a69d4c5920f2a4f5b0c4a3ce8811aa65ef72ea8b425007e600d1bbe4",
+  "leaving": "a45e3ad12f847e696ccc972a506c87a8318f737060110f056d7f5535805a0ef1",
+  "out": "9c86f3dd98806bb54eff90a7da9876fbe173bfcb16ec312ba1f4f9f674a4b510",
+  "up": "5f4304762e69c2dd2feb9b90a0775c7be77004a1724c1a98c3a98ee102f906bf"
+ },
+ "ff6-menu-name": {
+  "a": "f3975b42716043dbe8ad23d42a19677cab4402950e0dd0dce9efd6a971e04b04",
+  "open": "792127492266c2a4327e9f3a0b22a7a64624b67b42a43851d7f20c0bcb1483ba"
+ },
+ "ff6-menu-party-select": {
+  "a": "c884baa2ba8d142595110923134373180294a2cbba9a183bde79f4f2aa61c8e7",
+  "open": "c884baa2ba8d142595110923134373180294a2cbba9a183bde79f4f2aa61c8e7"
+ },
+ "ff6-menu-relic": {
+  "page": "a22e6c83ce5711ce51243f4234e1363b39733f8ee212143e0075491450657b80"
+ },
+ "ff6-menu-shop": {
+  "a": "89ee6d36b9273d066603d3ed1536b528f82fb95a40f5e53a28812cb2dd7f0f41",
+  "open": "b2053d470ca21bfd9a8814680925f5f113b91e6dee012c7721d5c98289ba13f2"
+ },
+ "ff6-menu-skills": {
+  "page": "ff6a72ceae0e0731185822370313aa9b9f3dc14542398fc81c72bb30b68b3f8e"
+ },
+ "ff6-menu-status": {
+  "page": "567ce7d536fd9ae1b2faa39e3b39ec5710b32d98c2681659de8c0df9df86c541"
+ },
+ "ff6-opera-prompt": {
+  "chosen": "157f662dabcd4cbd7e57320335b09f383b6e9fd0be2a3b482388f62e812b02af",
+  "down": "4fc40eb453dad02c70a2f13894dbfbfa76f69006b38a74c3db945fbb81d38220",
+  "prompt": "99bb516d32db93998bcc6587680d6a3ac0eb5242aaa7b1520ffcbefe3fd98b0a"
+ },
+ "ff6-party-list-off": {
+  "off": "b5d9c5153b9bd9410a898509448edba97bae82c25c92ac109891cf542809c798"
+ },
+ "ff6-party-swap": {
+  "between": "b86418f1a0a200c467f35bdca9878a47f905ab0e73e72f5c95c145caa7446d44",
+  "first": "75865b41be7114bfe173067fe5cc46215fb872c6f2601fd16bdc5462a893b0d1",
+  "second": "9570ffbbd3196d579997a877e4e67f24dd9e40ae6070f5f997bc4e5ef461e5eb",
+  "third": "39ef3b35e3efab82f4e6cf4cde758ca8a1bc17ebddc63552f50ec48a0e70d3a0"
+ },
+ "ff6-pause": {
+  "paused": "a43952b9dbeb560728b8e77e46b2725e9f4fefa418d96246294d235f0dd38a87",
+  "resumed": "6e608de0498a032d9f9e3feffdfe94538345349553bc1bf2d11c8f95ab94b1f8"
+ },
+ "ff6-slot-hint": {
+  "two": "e2b6cf7aaf30528c9a94ad47bdfb8a1b399fcca7d26c0b2cf8726453f4440e36",
+  "wait": "4782c2b36bdb4c008de46d6fb8aa8bb36a699b83fb7bddb087444b859877ea2e"
+ },
+ "ff6-swdtech-page": {
+  "bar": "4c5f74ecf2d1df71125a435d8f26d5183bde56acf3df1bd04e8c7eab2be323c3"
+ },
+ "ff6-target-all": {
+  "all": "1a541b63eb446997d1354bfc74eec1c562beadaeb7b90ac59cdcafefc28c7f2c",
+  "one": "37b92f97b6fe64a609b1276551a6b3c3d28dfa7a75dc188dfd29c0be4458f303"
+ },
+ "ff6-target-pad": {
+  "cure": "37b92f97b6fe64a609b1276551a6b3c3d28dfa7a75dc188dfd29c0be4458f303",
+  "down": "3181fc485c2e00ab4ba85ea29b65d5e7132fdfa32dc966d7b1c25ee60bdafdb7",
+  "left": "61ecc23433d7a4121ba0d94654302138ba91de4dfc0209106d415e797a21902a",
+  "right": "3181fc485c2e00ab4ba85ea29b65d5e7132fdfa32dc966d7b1c25ee60bdafdb7",
+  "up": "61ecc23433d7a4121ba0d94654302138ba91de4dfc0209106d415e797a21902a"
+ },
+ "ff6-title-black": {
+  "narration": "a5ff5563a630e909cf990abd536b7fdeaf2fe136ce5401a2a3ea2f959549ca10",
+  "splash": "56440b5903a04d8577358bbdfde7e0f2390e8ecb9b0c82dc9c9850c93402d1ce",
+  "title": "bf23fd144bf6f877c614dc14065be3e6c22d58d963cfd2eb788f3e920c2bf481"
+ },
+ "ff6-touch-outside-battle": {
+  "walk": "859d74505356db3917d49e16f1627ff47bb48db7d2c13a4a7a8e50ae070399e7"
+ }
+}
