@@ -62,6 +62,10 @@ Run it like the desktop app, with these on top:
   127.0.0.1). The "installer" copies the APK to `$STUB_INSTALLED` and
   answers after 1.5 s with `$STUB_INSTALL`: 1 asking to confirm (default),
   -2 cancelled, -3 another signing key, -4 no room, -5 an older build.
+  What the panel says brings RetroDS back afterwards (#89) is
+  `$STUB_REOPEN`: 0 itself, 1 a notification (default), 2 a notification
+  once allowed (Android's question is "asked", then it is
+  `$STUB_REOPEN_ASKED`, default 1), 3 nothing.
 - `RETRODS_APP_FILES=DIR`: where data-folder.cfg is looked for (issue #34);
   the move itself (android_data_setup) isn't run here.
 

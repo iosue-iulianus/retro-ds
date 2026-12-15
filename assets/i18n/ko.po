@@ -490,6 +490,15 @@ msgstr "게임보이 어드밴스 화면이 보여 주던 색상입니다."
 msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it again afterwards. If Android asks first, allow RetroDS to install apps."
 msgstr "Android 설치 프로그램에서 v%s 업데이트를 확인하세요. 설치하는 동안 Android가 RetroDS를 종료합니다. 끝나면 다시 여세요. Android가 먼저 묻는다면 RetroDS의 앱 설치를 허용하세요."
 
+msgid "Android closes RetroDS to install it. To be told when it's ready to open again, allow notifications when Android asks."
+msgstr "설치를 위해 Android가 RetroDS를 종료합니다. 다시 열 수 있을 때 알림을 받으려면 Android가 묻는다면 알림을 허용하세요."
+
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs, then RetroDS opens again by itself. If Android asks first, allow RetroDS to install apps."
+msgstr "Android 설치 프로그램에서 v%s 업데이트를 확인하세요. 설치하는 동안 Android가 RetroDS를 종료하고, 끝나면 RetroDS가 자동으로 다시 열립니다. Android가 먼저 묻는다면 RetroDS의 앱 설치를 허용하세요."
+
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs. When it's done, tap the notification to open RetroDS again. If Android asks first, allow RetroDS to install apps."
+msgstr "Android 설치 프로그램에서 v%s 업데이트를 확인하세요. 설치하는 동안 Android가 RetroDS를 종료합니다. 끝나면 알림을 탭하여 RetroDS를 다시 여세요. Android가 먼저 묻는다면 RetroDS의 앱 설치를 허용하세요."
+
 msgid "Connect a controller and try again."
 msgstr "컨트롤러를 연결한 뒤 다시 시도하세요."
 

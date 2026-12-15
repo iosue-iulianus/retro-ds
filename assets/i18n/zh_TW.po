@@ -490,6 +490,15 @@ msgstr "按 Game Boy Advance 螢幕顯示的顏色。"
 msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it again afterwards. If Android asks first, allow RetroDS to install apps."
 msgstr "在 Android 的安裝程式裡確認更新到 v%s。安裝時 Android 會關閉 RetroDS，裝完再開啟它。如果 Android 先詢問，請允許 RetroDS 安裝應用。"
 
+msgid "Android closes RetroDS to install it. To be told when it's ready to open again, allow notifications when Android asks."
+msgstr "Android 會關閉 RetroDS 來安裝更新。要在可以重新開啟時得到通知，請在 Android 詢問時允許通知。"
+
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs, then RetroDS opens again by itself. If Android asks first, allow RetroDS to install apps."
+msgstr "在 Android 的安裝程式裡確認更新到 v%s。安裝時 Android 會關閉 RetroDS，裝完後 RetroDS 會自動重新開啟。如果 Android 先詢問，請允許 RetroDS 安裝應用。"
+
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs. When it's done, tap the notification to open RetroDS again. If Android asks first, allow RetroDS to install apps."
+msgstr "在 Android 的安裝程式裡確認更新到 v%s。安裝時 Android 會關閉 RetroDS。裝完後，輕觸通知即可重新開啟 RetroDS。如果 Android 先詢問，請允許 RetroDS 安裝應用。"
+
 msgid "Connect a controller and try again."
 msgstr "請連線控制器再試。"
 

@@ -5206,6 +5206,13 @@ static void draw_updates(int scr, int sel) {
 		         "into it; your games, saves, states and settings are kept."), u.version, RETRODS_VERSION, u.size / 1048576.0);
 #endif
 		y = draw_wrapped(scr, tx, y, tw, px, line, C_TEXT) + px * 2;
+#ifdef __ANDROID__
+		/* (Android 13 and later, before its question about notifications: why it's asked, #89) */
+		if (u.reopen == 2) {
+			y = draw_wrapped(scr, tx, y, tw, px, "Android closes RetroDS to install it. To be told when it's ready to open again, allow "
+			                 "notifications when Android asks.", C_TEXT) + px * 2;
+		}
+#endif
 		/* the release notes: a heading or a bullet point a line */
 		for (const char* p = u.notes; *p;) {
 			size_t len = strcspn(p, "\n");
@@ -5230,10 +5237,17 @@ static void draw_updates(int scr, int sel) {
 	case UPD_DONE: {
 #ifdef __ANDROID__
 		if (u.state == UPD_DONE) {
-			/* Android's installer is asking; it closes RetroDS while it installs */
-			snprintf(line, sizeof(line),
-			         tr("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it "
-			         "again afterwards. If Android asks first, allow RetroDS to install apps."), u.version);
+			/* Android's installer is asking; it closes RetroDS while it installs. What
+			 * brings RetroDS back (#89): itself (Android 9 and older), a notification
+			 * to tap, or the player (notifications not allowed) */
+			const char* fmt = u.reopen == 0 ? N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs, "
+			                                     "then RetroDS opens again by itself. If Android asks first, allow RetroDS to install apps.")
+			                : u.reopen == 1 ? N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs. "
+			                                     "When it's done, tap the notification to open RetroDS again. If Android asks first, allow "
+			                                     "RetroDS to install apps.")
+			                : N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it "
+			                     "again afterwards. If Android asks first, allow RetroDS to install apps.");
+			snprintf(line, sizeof(line), tr(fmt), u.version);
 			draw_wrapped(scr, tx, y, tw, px, line, C_TEXT);
 			break;
 		}

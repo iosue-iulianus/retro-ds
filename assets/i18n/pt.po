@@ -494,6 +494,15 @@ msgstr "Cores como a tela de um Game Boy Advance as mostrava."
 msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it again afterwards. If Android asks first, allow RetroDS to install apps."
 msgstr "Confirme a atualização para a v%s no instalador do Android. O Android fecha o RetroDS durante a instalação; abra-o de novo depois. Se o Android pedir permissão antes, permita que o RetroDS instale aplicativos."
 
+msgid "Android closes RetroDS to install it. To be told when it's ready to open again, allow notifications when Android asks."
+msgstr "O Android fecha o RetroDS para instalá-la. Para saber quando abri-lo de novo, permita as notificações quando o Android pedir."
+
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs, then RetroDS opens again by itself. If Android asks first, allow RetroDS to install apps."
+msgstr "Confirme a atualização para a v%s no instalador do Android. O Android fecha o RetroDS durante a instalação e depois o RetroDS abre de novo sozinho. Se o Android pedir permissão antes, permita que o RetroDS instale aplicativos."
+
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs. When it's done, tap the notification to open RetroDS again. If Android asks first, allow RetroDS to install apps."
+msgstr "Confirme a atualização para a v%s no instalador do Android. O Android fecha o RetroDS durante a instalação. Quando terminar, toque na notificação para abrir o RetroDS de novo. Se o Android pedir permissão antes, permita que o RetroDS instale aplicativos."
+
 msgid "Connect a controller and try again."
 msgstr "Conecte um controle e tente de novo."
 

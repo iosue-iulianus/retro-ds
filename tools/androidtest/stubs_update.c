@@ -23,6 +23,18 @@ int android_take_install_result(char* msg, size_t n) {
 	return getenv("STUB_INSTALL") ? atoi(getenv("STUB_INSTALL")) : 1;
 }
 float android_display_ppi(int view) { (void) view; return 0; }
+/* what brings RetroDS back after an update (#89): $STUB_REOPEN (0 itself, 1 a
+ * notification, the default, 2 one once notifications are allowed, 3
+ * nothing); once asked, $STUB_REOPEN_ASKED (default 1: the player said yes) */
+static bool reopenAsked;
+int android_reopen_how(void) {
+	const char* e = getenv(reopenAsked ? "STUB_REOPEN_ASKED" : "STUB_REOPEN");
+	return e ? atoi(e) : 1;
+}
+void android_reopen_ask(void) {
+	reopenAsked = true;
+	fprintf(stderr, "stub: asked about notifications, answered %d\n", android_reopen_how());
+}
 bool android_install_apk_for(const char* path, const char* pkg, char* err, size_t n) {
 	fprintf(stderr, "stub: installer for %s\n", pkg ? pkg : "RetroDS");
 	return android_install_apk(path, err, n);

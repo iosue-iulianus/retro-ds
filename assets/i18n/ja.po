@@ -490,6 +490,15 @@ msgstr "ゲームボーイアドバンスの画面に近い色合い。"
 msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it again afterwards. If Android asks first, allow RetroDS to install apps."
 msgstr "Android のインストーラーで v%s への更新を確認してください。インストール中は Android が RetroDS を終了します。完了後にもう一度開いてください。Android が先に確認してきた場合は、RetroDS にアプリのインストールを許可してください。"
 
+msgid "Android closes RetroDS to install it. To be told when it's ready to open again, allow notifications when Android asks."
+msgstr "インストールのために Android が RetroDS を終了します。もう一度開けるようになったら通知で知らせるので、Android に確認されたら通知を許可してください。"
+
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs, then RetroDS opens again by itself. If Android asks first, allow RetroDS to install apps."
+msgstr "Android のインストーラーで v%s への更新を確認してください。インストール中は Android が RetroDS を終了し、完了すると RetroDS が自動でもう一度開きます。Android が先に確認してきた場合は、RetroDS にアプリのインストールを許可してください。"
+
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs. When it's done, tap the notification to open RetroDS again. If Android asks first, allow RetroDS to install apps."
+msgstr "Android のインストーラーで v%s への更新を確認してください。インストール中は Android が RetroDS を終了します。完了したら、通知をタップして RetroDS をもう一度開いてください。Android が先に確認してきた場合は、RetroDS にアプリのインストールを許可してください。"
+
 msgid "Connect a controller and try again."
 msgstr "コントローラーを接続してもう一度お試しください。"
 
