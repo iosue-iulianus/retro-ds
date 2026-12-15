@@ -93,7 +93,6 @@ static int nGames, capGames;
 static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
 static const SDL_Color C_DIM = { 140, 140, 172, 255 };
 #define C_GOLD ui_accent_color(AC_HI)
-static const SDL_Color C_TAG = { 52, 120, 96, 255 };
 
 static int cmp_games(const void* a, const void* b) {
 	return strcasecmp(((const GameEntry*) a)->name, ((const GameEntry*) b)->name);
@@ -2280,7 +2279,8 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 
 typedef struct {
 	int headerH, listH, m, gap, tileW, tileH, rowH, cols, visibleRows;
-	int dockTop; /* the dock's top: the list scrolls above it */
+	int dockTop; /* the dock's top: the list runs on under it, but scrolls far enough that the last row sits above it,
+	              * and the selected game is kept above it (listH is the room above it) */
 } ListGeom;
 
 /* The game list as names (default) or a grid of logos: library_view in
@@ -2288,9 +2288,10 @@ typedef struct {
 static bool listMode = true;
 
 /* The dock's buttons' height, in ui_px units (on the Duo's bottom screen
- * 105 px, 7.5 mm), and the room it takes at the bottom; the list has the
- * screen above it (the owner, Dec 7, 2026: the buttons were a header bar
- * at the top) */
+ * 105 px, 7.5 mm), and the room it takes at the bottom (the owner, Dec 7,
+ * 2026: the buttons were a header bar at the top). The list runs the whole
+ * screen, under the dock's buttons and pill, which float over it: no band
+ * of their own (the owner, Dec 14, 2026, #140) */
 #define HEADER_BTN 21
 #define DOCK_ROOM (15 + 8) /* (the dock's pill, DOCK_PILL, and room round it) */
 static ListGeom list_geom(int scr) {
@@ -2717,6 +2718,37 @@ static void draw_notice(int scr) {
 	ui_font_wrap(scr, TF_BODY, a.x + in, a.y + (h - th) / 2, w - in * 2, cap, msg, C_TEXT);
 }
 
+/* The storage note's glass pill, between the list / grid button and the
+ * dock's pill (w 0: no note) */
+static SDL_Rect storage_note(int scr) {
+	if (!storageMsg[0]) return (SDL_Rect) { 0, 0, 0, 0 };
+	float px = ui_px(scr);
+	SDL_Rect vb = view_button(scr);
+	int l = vb.x + vb.w + px * 4, rr = dock_pill(scr).pill.x - px * 4, in = px * 5;
+	int w = SDL_min(rr - l, ui_font_width(TF_BOLD, px * 4, storageMsg) + in * 2);
+	if (w < vb.h) return (SDL_Rect) { 0, 0, 0, 0 };
+	return (SDL_Rect) { (l + rr - w) / 2, vb.y, w, vb.h };
+}
+
+/* A point on one of the dock's pieces (its round buttons, the pill, the
+ * storage note): the dock's, never the game under it (#140) */
+static bool on_dock(int scr, int x, int y) {
+	SDL_Point pt = { x, y };
+	SDL_Rect tb = theme_button(scr), vb = view_button(scr), pl = dock_pill(scr).pill, sm = storage_note(scr);
+	return SDL_PointInRect(&pt, &tb) || SDL_PointInRect(&pt, &vb) || SDL_PointInRect(&pt, &pl) || (sm.w > 0 && SDL_PointInRect(&pt, &sm));
+}
+
+/* "Single screen only" on a game's row or tile (on: the selected one): a
+ * chip in the theme's own grey, darker on the selected key (the owner's
+ * pick of three, Dec 14, 2026, #140: it was a fixed green, its text dark
+ * on it in the light theme) */
+static void draw_tag(int scr, SDL_Rect tg, bool on) {
+	float px = ui_px(scr);
+	SDL_Color f = on ? (SDL_Color) { 0, 0, 0, 80 } : ui_theme_light() ? (SDL_Color) { 226, 226, 233, 255 } : (SDL_Color) { 46, 46, 56, 255 };
+	ui_fill_round(scr, tg, f, px * 2);
+	ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", on ? (SDL_Color) { 255, 255, 255, 255 } : C_TEXT);
+}
+
 static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
@@ -2738,13 +2770,14 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	logo_progress(&done, &total);
 	bool extracting = done < total;
 	tiles_for(nGames);
-	/* (the list above the dock; the glow round the selected one may reach
-	 * a little past it) */
-	SDL_Rect lclip = { r.x, r.y, r.w, g.dockTop - (int) (px * 1) };
+	/* (the list the whole screen down, under the dock, which is drawn
+	 * over it after, #140; kept to the screen: the glow round the selected
+	 * one reaches past its edges) */
+	SDL_Rect lclip = { r.x, r.y, r.w, r.h };
 	ui_clip(scr, &lclip);
 	for (int i = 0; i < nGames && i < capTiles; ++i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
-		if (t.y + t.h <= 0 || t.y >= g.dockTop) {
+		if (t.y + t.h <= 0 || t.y >= r.h) {
 			/* (an art tile far off screen lets its picture go) */
 			if (!listMode && i < capTiles && tiles[i].heroState && (t.y + t.h < -r.h || t.y > r.h * 2)) tile_hero_free(&tiles[i]);
 			continue;
@@ -2776,8 +2809,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 			if (!games[i].supported) {
 				int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
 				SDL_Rect tg = { right - tagW, t.y + (t.h - px * 11) / 2, tagW, px * 11 };
-				ui_fill_round(scr, tg, C_TAG, px * 2);
-				ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
+				draw_tag(scr, tg, on);
 				right -= tagW + px * 4;
 			}
 			char line[300];
@@ -2873,19 +2905,19 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		if (!games[i].supported) {
 			int tagW = ui_label_width(scr, px * 4, "Single screen only") + px * 6;
 			SDL_Rect tg = { t.x + t.w - tagW - px * 3, t.y + px * 3, tagW, px * 11 };
-			ui_fill_round(scr, tg, C_TAG, px * 2);
-			ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", C_TEXT);
+			draw_tag(scr, tg, on);
 		}
 	}
 	ui_clip(scr, NULL);
-	/* the dock, floating (no bar behind it) */
-	SDL_Rect sb = settings_button(scr);
-	if (storageMsg[0]) {
+	/* the dock, floating over the list (no bar behind it, #140) */
+	SDL_Rect sm = storage_note(scr);
+	if (sm.w > 0) {
+		/* (in a glass pill of its own, as the dock's: over a game's row) */
 		char line[300];
-		SDL_Rect vb = view_button(scr);
-		int l = vb.x + vb.w + px * 4, rr = dock_pill(scr).pill.x - px * 4; /* (between the list / grid button and the pill) */
-		fit_text(line, sizeof(line), TF_BOLD, px * 4, storageMsg, rr - l);
-		ui_font_text(scr, TF_BOLD, (l + rr) / 2, sb.y + sb.h / 2, px * 4, line, C_GOLD, 0);
+		int in = px * 5;
+		fit_text(line, sizeof(line), TF_BOLD, px * 4, storageMsg, sm.w - in * 2);
+		draw_glass(scr, sm);
+		ui_font_text(scr, TF_BOLD, sm.x + sm.w / 2, sm.y + sm.h / 2, px * 4, line, C_GOLD, 0);
 	}
 	draw_theme_button(scr);
 	draw_view_button(scr);
@@ -5317,7 +5349,7 @@ static void prioritise(int scr, int sel, int scroll) {
 	SDL_Rect r = screens[scr].rect;
 	for (int i = nGames - 1; i >= 0; --i) {
 		SDL_Rect t = tile_rect(&g, i, scroll);
-		if (i != sel && t.y + t.h > g.headerH && t.y < g.dockTop) logo_front(games[i].code, false);
+		if (i != sel && t.y + t.h > g.headerH && t.y < r.h) logo_front(games[i].code, false); /* (under the dock too, #140) */
 		(void) r;
 	}
 	if (sel >= 0 && sel < nGames) logo_front(games[sel].code, false);
@@ -5337,6 +5369,20 @@ static int keep_visible(int scr, int sel, int scroll) {
 	if (top < scroll) scroll = top;
 	if (top + g.tileH + g.m * 2 > scroll + g.listH) scroll = top + g.tileH + g.m * 2 - g.listH;
 	return clamp_scroll(scr, scroll);
+}
+
+/* For a test script's picture of the list: where the selected game and
+ * the last row are against the dock (#140: the list runs under it, the
+ * selected game is kept above it, the last row can be scrolled above it) */
+static void list_shot_note(int scr, int sel, int scroll) {
+	ListGeom g = list_geom(scr);
+	SDL_Rect last = tile_rect(&g, nGames - 1, scroll);
+	SDL_Rect s = tile_rect(&g, sel >= 0 && sel < nGames ? sel : 0, scroll);
+	int max = clamp_scroll(scr, 1 << 30);
+	SDL_Rect pl = dock_pill(scr).pill;
+	fprintf(stderr, "list: %s, game %d of %d selected (y %d to %d, %s the dock), the last row's end %d (%s the dock), the dock's top %d (its pill %d,%d %dx%d), scrolled %d of %d%s\n",
+	        listMode ? "names" : "grid", sel + 1, nGames, s.y, s.y + s.h, s.y + s.h <= g.dockTop ? "above" : "under", last.y + last.h,
+	        last.y + last.h <= g.dockTop ? "above" : "under", g.dockTop, pl.x, pl.y, pl.w, pl.h, scroll, max, dockSel >= 0 ? ", the dock chosen" : "");
 }
 
 /* Y on the game list (or a tap on the top screen): SteamGridDB's picker for
@@ -6178,7 +6224,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	listMode = strcmp(cfg->libraryView, "grid") != 0;
 	int ls = ui_touch_screen();
 	int scroll = sel > 0 ? keep_visible(ls, sel, 0) : 0;
-	bool dragging = false, pressed = false;
+	bool dragging = false, pressed = false, pressDock = false; /* (pressDock: the press began on the dock, #140) */
 	int pressY = 0, pressScroll = 0;
 	int chosen = -1;
 	int waiting = -1; /* chosen, but its logo or map border isn't made yet */
@@ -6684,6 +6730,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				SDL_Point pt = { p.x, p.y };
 				if (SDL_PointInRect(&pt, &gb)) {
 					/* Help: General, Supported Games */
+					fprintf(stderr, "library: the dock's Help (a tap)\n");
 					supportedOpen = true;
 					supportedSel = 1;
 					helpTab = 0;
@@ -6691,17 +6738,20 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					break;
 				}
 				if (SDL_PointInRect(&pt, &tb)) {
+					fprintf(stderr, "library: the dock's theme button (a tap)\n");
 					toggle_theme(cfg);
 					pressed = false;
 					break;
 				}
 				if (SDL_PointInRect(&pt, &vb)) {
+					fprintf(stderr, "library: the dock's list / grid button (a tap)\n");
 					toggle_view(cfg);
 					scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
 					pressed = false;
 					break;
 				}
 				if (SDL_PointInRect(&pt, &sb)) {
+					fprintf(stderr, "library: the dock's Settings (a tap)\n");
 					settingsOpen = true;
 					setPage = SP_HOME, setSel = 0;
 					settingsSel = 0;
@@ -6711,6 +6761,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				}
 				pressed = true;
 				dragging = false;
+				pressDock = on_dock(ls, p.x, p.y); /* (a drag from there still scrolls; a tap chooses no game) */
 				pressY = p.y;
 				pressScroll = scroll;
 			} else if (p.kind == 3 && pressed) {
@@ -6719,7 +6770,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			} else if (p.kind == 2 && pressed) {
 				pressed = false;
 				if (dragging) continue;
-				if (p.y >= g.headerH && p.y < g.dockTop) {
+				/* (a game anywhere down the screen, beside or between the
+				 * dock's pieces too: the dock's own are its, #140) */
+				if (pressDock || on_dock(ls, p.x, p.y)) {
+					fprintf(stderr, "library: a tap on the dock, between its buttons: no game\n");
+				} else if (p.y >= g.headerH && p.y < screens[ls].rect.h) {
 					for (int i = 0; i < nGames; ++i) {
 						SDL_Rect t = tile_rect(&g, i, scroll);
 						if (p.x >= t.x && p.x < t.x + t.w && p.y >= t.y && p.y < t.y + t.h) {
@@ -6727,6 +6782,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 							chosen = i;
 						}
 					}
+					if (chosen >= 0) fprintf(stderr, "library: %s chosen (a tap%s)\n", games[chosen].name, p.y >= g.dockTop ? ", beside the dock" : "");
 				}
 			}
 		}
@@ -6755,6 +6811,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 
 		list_mark(LP_INPUT);
+		if (ui_script_shot_pending()) list_shot_note(ls, sel, scroll);
 		ui_clear();
 		draw_list(cfg, ls, sel, scroll);
 		draw_notice(ls);

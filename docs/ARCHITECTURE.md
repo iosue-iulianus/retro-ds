@@ -263,7 +263,10 @@ screen). `top_screen` only says which display is physically on top.
   owner's choice of four mockups, `../ui-mockups/list-styles.png`). The game list's buttons are a dock
   at the bottom (`dockSel`: R2, or Down from the last row; L2 back): round
   theme and view buttons, and one pill as the top screen's hints, SELECT
-  Help, START Settings (`dock_pill`); Help has General and Supported Games
+  Help, START Settings (`dock_pill`), floating over the list, which runs the
+  whole screen under it (#140: `list_geom`'s `listH` is the room above the
+  dock, what scrolling and the selection keep to; `on_dock` takes a tap on
+  its pieces from the game under them); Help has General and Supported Games
   tabs (`draw_help`). Panels are solid; a plain key on one is `KEY_FLAT`
   (no rim). Three of the menus' icons are pictures (`assets/icons/`, the owner's,
   embedded by `tools/embed_icons.py`, drawn in any colour by `ui_icon`);

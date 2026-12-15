@@ -80,6 +80,9 @@ OWN = {UI_WARN, (150, 10, 10), (255, 112, 112), (200, 44, 44)}
 MARKS = {
     "list-grid": "Settings",
     "list-list": "Super Mario World",
+    "list-grid-dock": "Test game 03",
+    "list-list-dock": "Test game 05",
+    "list-list-dock-mid": "Test game 05",
     "settings": "Look and Feel",
     "settings-in-game": "Save on quit",
     "settings-appearance": "Light/dark mode",
@@ -244,6 +247,19 @@ RUNS = [
                   press("DOWN") + ["+10 SHOT:settings-integrations-cocoon"] + press("DOWN") + ["+10 SHOT:settings-integrations-esde"] + press("B") +
                   press("DOWN") + press("A") + ["+16 SHOT:settings-system"] + press("B") + press("B") +
                   press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
+    },
+    {
+        # (a list longer than the screen: the dock's buttons and pill over
+        # the games, #140; "fill_games": placeholder games, look.run's)
+        "name": "list-long", "game": "smw", "state": "list", "more_games": True, "fill_games": 12,
+        "settings": {"show_all": "1"},
+        "pages": [
+            ("list-grid-dock", "the game list as a grid longer than the screen: the dock over the tiles"),
+            ("list-list-dock", "the game list as names longer than the screen: the dock over the rows"),
+            ("list-list-dock-mid", "the names scrolled to the middle: the dock over other rows, the selected one above it"),
+        ],
+        "script": ["60 SHOT:list-grid-dock"] + press("X") + ["+10 SHOT:list-list-dock"] +
+                  [l for _ in range(10) for l in press("DOWN", 3)] + ["+10 SHOT:list-list-dock-mid"],
     },
     {
         # the setup (#81), opened with setup_show and walked with Next: each step's page and the
@@ -582,12 +598,13 @@ def covers(a, b):
 
 
 def uncovered(items):
-    """the items no later opaque surface (a panel, key, group or fill) on their screen covers"""
+    """the items no later opaque surface (a panel, key, group or fill) on their screen covers, nor a later
+    dark layer ("d": glass, as the game list's dock over its rows, #140)"""
     out = []
     for i, it in enumerate(items):
         hid = False
         for later in items[i + 1:]:
-            if later["screen"] == it["screen"] and later["kind"] in SURFACES and later["color"][3] >= 200 and \
+            if later["screen"] == it["screen"] and later["kind"] in SURFACES + "d" and later["color"][3] >= 200 and \
                     later["rect"] != it["rect"] and covers(later["rect"], it["rect"]):
                 hid = True
                 break
@@ -794,7 +811,7 @@ def run_page(run, page, combos, out, work, logos=None):
         env.update(run.get("env", {}))
         r = look.run(run["game"], run["state"], script, out=os.path.join(out, "pages", page), settings=settings,
                      paced=run.get("paced", False), env_extra=env, extra_roms=extra, timeout=300,
-                     logos=logos)
+                     logos=logos, fill_games=run.get("fill_games", 0))
     finally:
         if srv:
             srv.terminate()

@@ -218,6 +218,10 @@ const char* ui_script_ra_note(void) {
 	return scriptRaNote;
 }
 
+bool ui_script_shot_pending(void) {
+	return pendingShotPng[0] || pendingShot[0];
+}
+
 const char* ui_script_shot_png(void) {
 	static char path[160];
 	if (!pendingShotPng[0]) return NULL;
@@ -731,7 +735,7 @@ static int nIconTint;
 #ifndef __ANDROID__
 #define AUDIT_MAX 4000
 typedef struct {
-	char kind; /* t text (bitmap font), l label (Barlow), i icon, k key, p panel, g group, f fill */
+	char kind; /* t text (bitmap font), l label (Barlow), i icon, k key, p panel, g group, f fill, d a dark layer (glass) */
 	int screen, state, size, inactive;
 	SDL_Rect r;
 	SDL_Color c;
@@ -3671,6 +3675,8 @@ static void key_add(int screen, SDL_Rect r, bool plain) {
 }
 void ui_dark_layer(int screen, SDL_Rect r) {
 	key_add_kind(screen, r, LAYER_DARK);
+	/* (the theme check: glass over what was drawn before it, #140) */
+	AUDIT('d', screen, r, (SDL_Color) { 0, 0, 0, 255 }, 0, 0, NULL);
 }
 /* a big opaque fill that isn't a key: a panel, the dimming */
 static void key_layer(int screen, SDL_Rect r, SDL_Color c) {

@@ -132,6 +132,7 @@ const char* ui_script_ra_note(void); /* NULL, or the kind after RA_NOTE: ("" for
 /* a script's SHOT:file.png due now (NULL: none): the play loop takes it
  * with ui_screenshot_stacked once the screens are drawn */
 const char* ui_script_shot_png(void);
+bool ui_script_shot_pending(void); /* (a SHOT is due this frame, not yet taken) */
 /* how a script's UNTIL and PEEK lines read the game's memory (a play
  * session's; NULL: none): n bytes at a CPU address, false if it can't;
  * and a HASH line the game's picture as a number */
