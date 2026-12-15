@@ -63,6 +63,15 @@ static Ff6MarchView title; /* read after each frame (ff6_title_tick) */
 static bool titleOn;       /* the title's picture is up, and what the game's picture shows is known */
 static int titleFrames;    /* frames of it so far (the log's) */
 static Ff6Bolts bolts;     /* the lightning's bolts here too (the owner's exception) */
+/* Issue #151, for the owner's mockups only (nothing shows without the
+ * switch): the opening narration's scenes carried on over this screen.
+ * RETRODS_FF6_NARRATION: `bg` the backgrounds alone, `people` the map's
+ * people too; unset: as before (black, FF6-1) */
+static Ff6FieldView* field; /* read after each frame of the narration (ff6_field_tick) */
+static bool narrOn;         /* the narration's script is running */
+static bool fieldOn;        /* and what its picture shows is known */
+static int fieldWhat = -1;  /* what to draw of it (FF6_FIELD_BG, FF6_FIELD_OBJS); 0: nothing; -1: not asked yet */
+static int fieldFrames;     /* frames of it so far (the log's) */
 
 void ff6_open(const char* rom, const char* code) {
 	f6 = ff6_is(code);
@@ -171,6 +180,21 @@ void ff6_tick(void) {
 		if (marchFrames) fprintf(stderr, "ff6: the march's ground off after %d frames\n", marchFrames);
 		marchFrames = 0;
 	}
+	/* #151 (mockups): the narration's scenes, read each frame while its script runs */
+	if (fieldWhat < 0) {
+		const char* v = getenv("RETRODS_FF6_NARRATION");
+		fieldWhat = !v ? 0 : !strcmp(v, "people") ? FF6_FIELD_BG | FF6_FIELD_OBJS : !strcmp(v, "bg") ? FF6_FIELD_BG : 0;
+		if (fieldWhat && !field) field = calloc(1, sizeof *field);
+	}
+	narrOn = fieldWhat && field && rom6 && ff6_narration(&emu, rom6);
+	if (narrOn) {
+		fieldOn = ff6_field_tick(field, &emu);
+		if (++fieldFrames == 1) fprintf(stderr, "ff6: the narration's scenes %s (#151)\n", nScreens != 2 ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
+	} else {
+		if (fieldFrames) fprintf(stderr, "ff6: the narration's scenes off after %d frames\n", fieldFrames);
+		fieldOn = false, fieldFrames = 0;
+		if (field) field->n = 0;
+	}
 	/* FF6-8: the title's scroll, palette and brightness, each frame */
 	titleOn = rom6 && ff6_title_tick(&title, &emu, rom6);
 	if (title.n > 0) {
@@ -252,13 +276,19 @@ static bool title_shown(void) {
 	return f6 && nScreens == 2 && titleOn && marchPx;
 }
 
+/* #151 (mockups): the narration's scenes on the second screen, whichever
+ * side of the game it is on; black between them */
+static bool narration_shown(void) {
+	return f6 && nScreens == 2 && narrOn && marchPx;
+}
+
 /* FF6-1: black, not the logo, till the game's own title has shown it */
 static bool dark_shown(void) {
 	return f6 && nScreens == 2 && dark;
 }
 
 bool ff6_screen_shown(void) {
-	return battle_shown() || menu_shown() || party_shown() || march_shown() || title_shown() || dark_shown();
+	return battle_shown() || menu_shown() || party_shown() || march_shown() || title_shown() || narration_shown() || dark_shown();
 }
 
 bool ff6_cover_game(void) {
@@ -407,9 +437,28 @@ static void draw_title(int s) {
 	carry_show(s, top, left, sx, sy, line0, col0, w, h);
 }
 
+/* #151 (mockups): a narration scene carried on from the game screen's edge */
+static void draw_narration(int s) {
+	float top, left, sx, sy;
+	int line0, col0, w, h;
+	if (!fieldOn || !carry_on(s, &top, &left, &sx, &sy) || !carry_size(s, top, left, sx, sy, &line0, &col0, &w, &h)) return;
+	ff6_field_draw(&emu, rom6, field, col0, line0, w, h, fieldWhat, marchPx);
+	/* (kept to this screen: the picture's first line starts a little above
+	 * it, and on the PC, where both screens are one window, that would lie
+	 * over the game screen's last rows, which the field leaves black) */
+	SDL_Rect clip = screens[s].rect;
+	ui_clip(s, &clip);
+	carry_show(s, top, left, sx, sy, line0, col0, w, h);
+	ui_clip(s, NULL);
+}
+
 void draw_ff6(int s) {
 	if (title_shown() && emu.fb && picW > 0 && picH > 0) {
 		draw_title(s);
+		return;
+	}
+	if (narration_shown() && !menu_shown() && emu.fb && picW > 0 && picH > 0) {
+		draw_narration(s);
 		return;
 	}
 	if (dark_shown() && !menu_shown()) return; /* (the screen is black already) */

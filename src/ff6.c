@@ -898,15 +898,24 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
  * obj.asm (DrawObjSprites: where an object's two sprites go). */
 #define EV_NARRATION 0xCC985B     /* the narration's script, to its return */
 #define EV_NARRATION_END 0xCC9A4E
+#define EV_NARRATION_CALL 0xCA5E8E /* where the start-up script calls it: after the title, with New Game or left alone */
 #define FIELD_MAX_W 640
 #define FIELD_BTM_FLIP 0xC0CDBA   /* BtmSpriteHFlip: a pose's lower sprite mirrored (the upper: poses 64 on) */
 
 bool ff6_narration(Emu* e, const Ff6Rom* rom) {
-	/* (the script's first command, a switch set, and its last, a return) */
-	if (!rom || *at(rom, EV_NARRATION) != 0xD2 || *at(rom, EV_NARRATION_END) != 0xFE) return false;
+	/* (the start-up script's call of it, $B2 and its address; the script's first command, a switch set, and its last, a return) */
+	if (!rom || memcmp(at(rom, EV_NARRATION_CALL), "\xB2\x5B\x98\x02", 4) || *at(rom, EV_NARRATION) != 0xD2 || *at(rom, EV_NARRATION_END) != 0xFE) return false;
 	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0xC00182) return false;
-	uint32_t pc = emu_read24(e, 0x7E00E5);
-	return pc >= EV_NARRATION && pc <= EV_NARRATION_END;
+	/* The script is running while its call's return address, CA/5E92, is
+	 * on the event stack ($0594, three bytes a level, up to $E8): at
+	 * whatever level (New Game's call comes from one deeper than the
+	 * title left alone), and while a dialogue of the talk on the cliff
+	 * has the event pointer itself elsewhere (CA/0001) */
+	int sp = emu_read8(e, 0x7E00E8);
+	for (int k = 0; k + 3 <= sp && k < 0x60; k += 3) {
+		if (emu_read24(e, 0x7E0594 + (uint32_t) k) == EV_MARCH) return true;
+	}
+	return false;
 }
 
 static void field_read(Emu* e, Ff6Field* f) {
@@ -1004,6 +1013,7 @@ typedef struct {
 	const Ff6Field* f;
 	Ff6FieldSprite spr[64]; /* back to front */
 	int nSpr;
+	int back[2];         /* the second background's flat colour past its first line and its last (-1: not worked out yet) */
 } FieldSrc;
 
 /* a row of the first or second background: each pixel's colour number (0:
@@ -1074,12 +1084,13 @@ static void field_row_objs(const FieldSrc* s, int r, int col0, int w, uint8_t* i
  * brightness not yet applied. The front pixel of the main screen's layers;
  * where its layer takes colour math, the front pixel of the sub screen's
  * (or the fixed colour, never halved) added or subtracted */
-static void field_row(const FieldSrc* s, int r, int col0, int w, int what, uint16_t* o) {
+static void field_row(const FieldSrc* s, int r, int col0, int w, int what, int back, uint16_t* o) {
 	static uint8_t i1[FIELD_MAX_W], p1[FIELD_MAX_W], i2[FIELD_MAX_W], p2[FIELD_MAX_W], i3[FIELD_MAX_W], io[FIELD_MAX_W], po[FIELD_MAX_W];
 	const Ff6Field* f = s->f;
 	/* (the PPU's: the picture's row r shows a background's line scroll + r + 1) */
 	field_row12(s, 0, f->x[0] - 8 + col0, f->y[0] + f->yoff[0] + r + 1, w, i1, p1);
-	field_row12(s, 1, f->x[1] - 8 + col0, f->y[1] + f->yoff[1] + r + 1, w, i2, p2);
+	if (back < 0) field_row12(s, 1, f->x[1] - 8 + col0, f->y[1] + f->yoff[1] + r + 1, w, i2, p2);
+	else memset(i2, 0, (size_t) w); /* (past the second background's own map: its flat colour behind the rest) */
 	field_row3(s, f->x[2] - 8 + col0, f->y[2] + f->yoff[2] + r + 1, w, i3);
 	if (what & FF6_FIELD_OBJS) field_row_objs(s, r, col0, w, io, po);
 	else memset(io, 0, (size_t) w);
@@ -1102,7 +1113,7 @@ static void field_row(const FieldSrc* s, int r, int col0, int w, int what, uint1
 			if (!k && !(f->math >> from & 1)) break;
 			if (!k && from == 4 && c < 0xC0) break; /* (sprites: only their palettes 4 to 7) */
 		}
-		uint16_t c = f->pal[front[0]];
+		uint16_t c = back >= 0 && src[0] == 5 ? (uint16_t) back : f->pal[front[0]];
 		bool math = f->math >> src[0] & 1 && !(src[0] == 4 && front[0] < 0xC0);
 		if (math) {
 			bool sub = f->mathsel & 2, nothing = sub && src[1] == 5;
@@ -1121,10 +1132,47 @@ static void field_row(const FieldSrc* s, int r, int col0, int w, int what, uint1
 	}
 }
 
+/* the two commonest of the colours counted, mixed by how many pixels have
+ * each: a ground woven of two colours, as the snow is, comes out as it looks */
+static int field_mix(const uint16_t* count) {
+	int top[2] = { 0, 0 }, mix = 0;
+	for (int i = 1; i < 0x8000; ++i) {
+		if (count[i] > count[top[0]]) top[1] = top[0], top[0] = i;
+		else if (count[i] > count[top[1]] || top[1] == top[0]) top[1] = i;
+	}
+	int n0 = count[top[0]], n1 = count[top[1]];
+	for (int q = 0; q < 3 && n0 + n1 > 0; ++q) {
+		int a = top[0] >> 5 * q & 31, b = top[1] >> 5 * q & 31;
+		mix |= ((a * n0 + b * n1 + (n0 + n1) / 2) / (n0 + n1)) << 5 * q;
+	}
+	return mix;
+}
+
+/* A picture row, the second background past its own map too: there (above
+ * its first line, below its last: with a far background that moves slower
+ * than the first, sooner than the first's map ends) the PPU would show the
+ * map again from its other end; here, the flat colour of its edge row of
+ * tiles, as the sky's top is */
+static void field_line(FieldSrc* s, int r, int col0, int w, int what, uint16_t* o) {
+	static uint16_t count[0x8000];
+	static uint8_t idx[FIELD_MAX_W], pr[FIELD_MAX_W];
+	const Ff6Field* f = s->f;
+	int h2 = ((f->mh[1] & 63) + 1) * 16, line = f->y[1] + f->yoff[1] + r + 1, edge = line < 0 ? 0 : line >= h2 ? 1 : -1;
+	if (edge >= 0 && s->back[edge] < 0) {
+		memset(count, 0, sizeof count);
+		for (int k = 0; k < 16; ++k) {
+			field_row12(s, 1, f->x[1] - 8 + col0, edge ? h2 - 1 - k : k, w, idx, pr);
+			for (int i = 0; i < w; ++i) ++count[f->pal[idx[i]] & 0x7FFF];
+		}
+		s->back[edge] = field_mix(count);
+	}
+	field_row(s, r, col0, w, what, edge < 0 ? -1 : s->back[edge], o);
+}
+
 void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, int line0, int w, int h, int what, uint32_t* out) {
 	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
 	size_t wn = 0;
-	FieldSrc s = { .ram = emu_memory(e, EMU_MEM_WRAM, &wn), .vram = v->vram[FF6_FIELD_LAG], .objs = v->vram[0], .f = &v->shown };
+	FieldSrc s = { .ram = emu_memory(e, EMU_MEM_WRAM, &wn), .vram = v->vram[FF6_FIELD_LAG], .objs = v->vram[0], .f = &v->shown, .back = { -1, -1 } };
 	if (!s.ram || wn < 0x20000 || v->n <= FF6_FIELD_LAG || w > FIELD_MAX_W) return;
 	const Ff6Field* f = s.f;
 	if (rom && (what & FF6_FIELD_OBJS)) {
@@ -1158,17 +1206,20 @@ void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, 
 		int r = line0 + y, line = f->y[0] + f->yoff[0] + r + 1, edge = line < 0 ? 0 : line >= mapH ? 1 : -1;
 		uint32_t* o = out + (size_t) y * (size_t) w + (c0 - col0);
 		if (edge < 0) {
-			field_row(&s, r, c0, c1 - c0, what, row);
+			field_line(&s, r, c0, c1 - c0, what, row);
 		} else {
 			if (fill[edge] < 0) {
-				/* (the map's first or last line, as it would be drawn there, without the people) */
-				field_row(&s, (edge ? mapH - 1 : 0) - f->y[0] - f->yoff[0] - 1, c0, c1 - c0, FF6_FIELD_BG, row);
-				int best = 0;
-				for (int i = 0; i < c1 - c0; ++i) {
-					int same = 0;
-					for (int k = 0; k < c1 - c0; ++k) same += row[k] == row[i];
-					if (same > best) best = same, fill[edge] = row[i];
+				/* (the map's first or last row of tiles, as it would be drawn
+				 * there, without the people: its two commonest colours, mixed
+				 * by how many pixels have each, so a ground woven of two
+				 * colours, as the snow is, comes out as it looks) */
+				static uint16_t count[0x8000];
+				memset(count, 0, sizeof count);
+				for (int k = 0; k < 16; ++k) {
+					field_line(&s, (edge ? mapH - 1 - k : k) - f->y[0] - f->yoff[0] - 1, c0, c1 - c0, FF6_FIELD_BG, row);
+					for (int i = 0; i < c1 - c0; ++i) ++count[row[i] & 0x7FFF];
 				}
+				fill[edge] = field_mix(count);
 			}
 			for (int i = 0; i < c1 - c0; ++i) row[i] = (uint16_t) fill[edge];
 		}

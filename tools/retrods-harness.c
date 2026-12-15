@@ -90,7 +90,8 @@
  *                          every one: the frames it was on, those exactly
  *                          the game's, the frames the palette changed in
  *                          (the lightning, the fades)
- *   ff6 fieldrun N [KEYS] [NAME]  issue #151: N frames (KEYS held, - none), and
+ *   ff6 fieldrun N [KEYS] [NAME] [tap]  issue #151: N frames (KEYS held, - none;
+ *                          with `tap` pressed 3 frames in every 60), and
  *                          after every one in the field program RetroDS's
  *                          drawing of the field's picture against the
  *                          game's, on the game's own lines that show the
@@ -101,6 +102,14 @@
  *                          table; a line for each map. NAME: the worst
  *                          frame of each map as OUTDIR/NAME-MAP.png (the
  *                          game's, RetroDS's, where they differ)
+ *   ff6 fieldobjs N [KEYS] [tap]  issue #151: N frames, and for each map a line for
+ *                          each object the game has on it: the frames it
+ *                          was on the game's own screen and off it, whether
+ *                          it moved and changed pose while off it, whether
+ *                          its art in video memory was then what the same
+ *                          pose's is on screen, and the frames it stood on
+ *                          the lines a second screen would show (the Duo's:
+ *                          224 lines from 82 past the game's edge)
  *   ff6 field NAME [ABOVE BELOW]  issue #151: OUTDIR/NAME.png, the game's
  *                          picture with the field carried on ABOVE lines
  *                          over it and BELOW under it (224 each), the
@@ -2450,6 +2459,7 @@ int main(int argc, char** argv) {
 				f6_start(e, rom);
 				int frames = atoi(s2);
 				uint32_t keys = parse_keys(s3[0] ? s3 : "-");
+				bool tap = !strcmp(s5, "tap"); /* (KEYS pressed 3 frames in every 60: a dialogue moved on) */
 				struct {
 					int map, on, exact, exactBg, least, worst, sprWant, sprFound, gameSpr, gameOther, skipped, held[2], narr;
 					long differ, differBg, compared;
@@ -2460,7 +2470,7 @@ int main(int argc, char** argv) {
 				for (int i = 0; i <= frames; ++i) {
 					bool on = false;
 					if (i < frames) {
-						frame(e, keys);
+						frame(e, tap && i % 60 >= 3 ? 0 : keys);
 						on = f6FieldOn && e->fb && e->w == 256 && (f6Field.shown.bright >> 4) > 0;
 					}
 					if (m.map >= 0 && (!on || f6Field.shown.map != m.map)) {
@@ -2538,6 +2548,73 @@ int main(int argc, char** argv) {
 						const uint8_t* g = f6Oam[FF6_FIELD_LAG] + 4 * j;
 						if (g[1] == 0xEF) continue; /* (as the game clears its table) */
 						++m.gameSpr, m.gameOther += !taken[j];
+					}
+				}
+			} else if (!strcmp(s1, "fieldobjs")) {
+				f6_start(e, rom);
+				int frames = atoi(s2), map = -1, nArt = 0;
+				uint32_t keys = parse_keys(s3[0] ? s3 : "-");
+				bool tap = !strcmp(s4, "tap");
+				struct { int seen, on, off, movedOff, poseOff, artSame, artOther, artNew, below, above, gfx, kind, x0, y0, x1, y1; uint8_t last[41]; bool had; } ob[50];
+				static struct { int gfx, pose; uint32_t crc; } art[512];
+				unsigned long first = 0;
+				memset(ob, 0, sizeof ob);
+				for (int i = 0; i <= frames; ++i) {
+					bool on = false;
+					if (i < frames) {
+						frame(e, tap && i % 60 >= 3 ? 0 : keys);
+						on = f6FieldOn && (f6Field.shown.bright >> 4) > 0;
+					}
+					if (map >= 0 && (!on || f6Field.shown.map != map)) {
+						printf("ff6 fieldobjs map %d, frames %lu to %lu:\n", map, first, (unsigned long) e->frames - 1);
+						for (int n = 0; n < 50; ++n) {
+							if (!ob[n].seen) continue;
+							printf("  object %d (%s, graphics %d): from %d,%d to %d,%d; on the game's screen %d frames, off it %d (moved in %d, changed pose in %d; its art in video memory as on screen in %d, not in %d, a pose not seen on screen in %d); on a second screen's lines below %d, above %d\n",
+							       n, ob[n].kind == 0 ? "walking" : ob[n].kind == 1 ? "special graphics" : "a vehicle", ob[n].gfx, ob[n].x0, ob[n].y0, ob[n].x1, ob[n].y1, ob[n].on, ob[n].off, ob[n].movedOff, ob[n].poseOff, ob[n].artSame, ob[n].artOther, ob[n].artNew, ob[n].below, ob[n].above);
+						}
+						map = -1;
+					}
+					if (!on) continue;
+					const Ff6Field* f = &f6Field.shown;
+					if (map < 0) map = f->map, first = e->frames, memset(ob, 0, sizeof ob), nArt = 0;
+					for (int pass = 0; pass < 2; ++pass) {
+						for (int k = 0; k < 24 && 2 * k < f->nActive; ++k) {
+							unsigned at0 = f->active[2 * k] | f->active[2 * k + 1] << 8;
+							if (at0 + 41 > sizeof f->obj || at0 % 41) continue;
+							int n = (int) (at0 / 41);
+							const uint8_t* o = f->obj + at0;
+							if (!(o[0] & 0x80)) continue;
+							int x = (int16_t) ((o[3] | o[4] << 8) - f->x[0] + 8), y = (int16_t) ((o[6] | o[7] << 8) - f->y[0] - 1 - 16);
+							bool shown = x >= -8 && x <= 247 && y + 16 >= -16 && y + 16 <= 239;
+							/* (the six tiles of its place in the animation queue, as its sprites had them) */
+							int t = (o[0x28] >> 1 & 3) * 4 + (o[0x28] >> 3) * 0x20, pose = o[0x0F] & 0x3F;
+							uint32_t crc = emu_crc32(0, f6Field.vram[0] + 0xC000 + 32 * t, 4 * 32);
+							crc = emu_crc32(crc, f6Field.vram[0] + 0xC000 + 32 * (t + 16), 2 * 32);
+							int known = -1;
+							for (int q = 0; q < nArt; ++q) {
+								if (art[q].gfx == o[0x12] && art[q].pose == pose) known = q;
+							}
+							if (!pass) {
+								/* (first, what every pose looks like on the game's own screen this frame) */
+								if (shown && known < 0 && nArt < 512) art[nArt++] = (typeof(art[0])) { o[0x12], pose, crc };
+								continue;
+							}
+							if (!ob[n].seen++) ob[n].x0 = o[3] | o[4] << 8, ob[n].y0 = o[6] | o[7] << 8;
+							ob[n].x1 = o[3] | o[4] << 8, ob[n].y1 = o[6] | o[7] << 8;
+							ob[n].gfx = o[0x12], ob[n].kind = (o[1] & 0xE0) == 0x80 ? 1 : (!(o[0x25] & 0x20) && (o[1] & 0x60)) ? 2 : 0;
+							if (shown) {
+								++ob[n].on;
+							} else {
+								++ob[n].off;
+								if (ob[n].had) ob[n].movedOff += memcmp(ob[n].last + 2, o + 2, 6) != 0, ob[n].poseOff += ob[n].last[0x0F] != o[0x0F];
+								if (known < 0) ++ob[n].artNew;
+								else if (art[known].crc == crc) ++ob[n].artSame;
+								else ++ob[n].artOther;
+							}
+							/* (its 32 lines on the Duo's second screen: 224 lines from 82 past the game's picture) */
+							ob[n].below += y + 32 > 224 + 82 && y < 224 + 82 + 224, ob[n].above += y + 32 > -82 - 224 && y < -82;
+							memcpy(ob[n].last, o, 41), ob[n].had = true;
+						}
 					}
 				}
 			} else if (!strcmp(s1, "field")) {
