@@ -96,7 +96,7 @@ step() { echo; echo "== $1   [$(( $(date +%s) - t0 )) s in]"; }
 step "self-tests"
 st=0 sn=0
 for s in "bash scripts/ci/no-game-data.sh test" "bash scripts/ci/needed.sh test" "bash scripts/issue-names.sh test" "bash scripts/pr-check.sh test" \
-         "python3 tools/suite_check.py test"; do
+         "python3 tools/suite_check.py test" "python3 tools/hooks/pre_bash.py --self-test"; do
   sn=$((sn + 1))
   if $s > "$log/selftest.log" 2>&1; then st=$((st + 1)); else failed+=("self-test: $s"); tail -n 5 "$log/selftest.log"; fi
 done
