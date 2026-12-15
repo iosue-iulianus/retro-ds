@@ -45,12 +45,13 @@ alive() {
 
 case ${1:-start} in
 status)
-  if now=$(alive); then
+  now=$(alive) || now=""
+  if [ -n "$now" ]; then
     read -r _ c since <<< "$now"
     echo "running on ${c:0:8} since $since (low priority, in the background; $log)"
   fi
   if [ ! -f "$res" ]; then
-    echo "no result yet (scripts/heavy-run.sh starts it; /retrods-merge does after a merge)"
+    [ -n "${now:-}" ] || echo "no result yet (scripts/heavy-run.sh starts it; /retrods-merge does after a merge)"
     exit 0
   fi
   c=$(field commit)
