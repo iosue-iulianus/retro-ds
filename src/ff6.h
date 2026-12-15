@@ -314,9 +314,17 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
  *   stays at the last tile it stood clear on, standing, its art for that
  *   pose from the cartridge (the castle's guard at the guardrail: the game
  *   walks him on through the wall, where its own screen never shows him);
- * - an armor the game hides while it is below the game's picture walks on
- *   the way it was going, at the speed it had (the three armors leaving
- *   the cliff: the game hides them in the gap between the screens). */
+ * - the three armors of the mountaintop (with the second screen below the
+ *   game): the game has them come from and leave to places just under its
+ *   own picture, in the gap between the screens, where they stand for
+ *   seconds. On the second screen they come up it before the game shows
+ *   them, through the game's own four-second wait, at their own pace, timed
+ *   to arrive as the game's begin to walk; and when the last of them has
+ *   stopped under the picture at the end they all walk on down it, the way
+ *   they were going. So that little time is spent out of sight between the
+ *   screens they are drawn a little further down than they are: by the
+ *   rows hidden between the two pictures less FF6_GAP_BEAT frames of
+ *   walking. Never onto a tile nobody can stand on. */
 #define FF6_FIELD_STAGED 4
 /* (with FF6_FIELD_STAGED; the owner's exception, Dec 15, 2026: FF6-9)
  * The mountaintop's descent. The opening's last scene, the
@@ -334,6 +342,10 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
 #define FF6_FIELD_GROUND 8
 #define FF6_GROUND_ROW0 22
 #define FF6_GROUND_ROWS 26
+/* (frames an armor is out of sight between the screens: about half a second.
+ * At 28 or more the armor that stops nearest the second screen at the end,
+ * and waits there for the last, stays just out of its sight whatever the gap) */
+#define FF6_GAP_BEAT 28
 typedef struct {
 	uint16_t map;                  /* $82 */
 	int16_t x[3], y[3];            /* the three backgrounds' scroll ($5C, $60; $64, $68; $6C, $70) */
@@ -345,15 +357,20 @@ typedef struct {
 	uint8_t flags;                 /* $0521: wavy backgrounds, spotlights */
 	bool bg3hi;                    /* $0522 bit 7: the third background in front */
 	int16_t shake;                 /* $7F: the sprites' offset while the screen shakes */
+	uint32_t pc;                   /* the event script's pointer ($E5) */
+	uint16_t pause;                /* and its wait's frames left ($E3) */
 	uint16_t pal[256];             /* $7400 */
 	uint8_t obj[50 * 41];          /* the objects ($0867) */
 	uint8_t active[48], nActive;   /* the objects in the order the game draws them ($0803, $DD) */
 } Ff6Field;
 typedef struct {
-	bool clear, held, armor, gone; /* it has stood on a tile it can stand on; stopped there; an armor seen walking; hidden by the game and walking on */
-	uint8_t at[41];                /* the object as it last stood clear, or as it walks on */
+	bool clear, held, armor, gone; /* it has stood on a tile it can stand on; stopped there; an armor the game shows; walking on by itself */
+	bool own;                      /* its art is `art`, not video memory's */
+	uint8_t at[41];                /* the object as it last stood clear, or an armor as the game last showed it */
 	int8_t vx, vy;                 /* an armor's last step */
-	uint8_t art[6 * 32];           /* a stopped object's six tiles, from the cartridge */
+	uint8_t still;                 /* frames since it */
+	int16_t gx, gy;                /* where an armor is drawn */
+	uint8_t art[6 * 32];           /* a pose's six tiles, from the cartridge */
 } Ff6FieldStage;
 typedef struct {
 	Ff6Field read[FF6_FIELD_LAG + 1];           /* after each frame, the newest first */
@@ -366,10 +383,14 @@ typedef struct {
 	uint8_t ground[FF6_GROUND_ROWS * 32];       /* FF6_FIELD_GROUND: the mountaintop's rows of tiles from FF6_GROUND_ROW0 on */
 	bool groundOn;                              /* made, for this map */
 	int barred;                                 /* frames an armor walking on stood over a tile nobody can stand on (the harness's check: none) */
+	int line0;                                  /* the second screen's first row of the game's picture when it is below the game (0: it isn't) */
+	int arrive;                                 /* frames till the mountaintop's armors take their first step (0: not known, or taken) */
+	uint8_t stagedActive[56], stagedN;          /* the objects to draw, as staged ($0803's list and anyone staged who isn't on it yet) */
 	uint16_t stageMap;                          /* the map they are of */
 } Ff6FieldView;
-/* rom: for the staging (NULL: none) */
-bool ff6_field_tick(Ff6FieldView* v, Emu* e, const Ff6Rom* rom);
+/* rom: for the staging (NULL: none); line0: the second screen's first row
+ * of the game's picture when it is below the game (0: it isn't, or there is none) */
+bool ff6_field_tick(Ff6FieldView* v, Emu* e, const Ff6Rom* rom, int line0);
 void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, int line0, int w, int h, int what, uint32_t* out);
 /* the sprites ff6_field_draw would make for the map's people, as the game's
  * sprite table has them (x, y, tile, attributes; its index in the table):
@@ -379,10 +400,14 @@ typedef struct {
 	uint8_t tile, attr;
 	int8_t obj, part; /* whose (its number in the object table), and which of its sprites (0 the upper, 1 the lower; an armor's: 2 on) */
 } Ff6FieldSprite;
-int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, const uint8_t* objs, Ff6FieldSprite* out, int* skipped);
+int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, const uint8_t* objs, const uint8_t* active, int nActive, Ff6FieldSprite* out, int* skipped);
 /* the opening's narration is running (its event script, CC/985B on, called
  * by the start-up script after the title, with New Game or left alone) */
 bool ff6_narration(Emu* e, const Ff6Rom* rom);
+/* FF6-1: the march has begun (its first state) but may not be read long
+ * enough to draw yet (ff6_march_tick): the second screen stays black those
+ * frames, not the logo */
+bool ff6_march_starting(Emu* e, const Ff6Rom* rom);
 
 void ff6_party_read(Emu* e, Ff6Party* p);
 /* FF6-5: when the party screen shows. The player has control when the game

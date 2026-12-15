@@ -559,6 +559,12 @@ bool ff6_dark(Emu* e, const Ff6Rom* rom) {
 	return emu_read8(e, 0x7E00E8) > 9 && emu_read24(e, 0x7E0594 + 9) == EV_MARCH;
 }
 
+bool ff6_march_starting(Emu* e, const Ff6Rom* rom) {
+	if (!rom || *at(rom, EV_MARCH) != 0xAA) return false;
+	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0x7E7233) return false;
+	return emu_read24(e, 0x7E12E5) == EV_MARCH && emu_read8(e, 0x7E0019) == 1;
+}
+
 bool ff6_walk_tick(Ff6Walk* w, Emu* e, Ff6Part part) {
 	if (part != FF6_FIELD && part != FF6_WORLD) {
 		/* (a battle, the menu: neither a scene nor control; the title and
@@ -945,6 +951,7 @@ static void field_read(Emu* e, Ff6Field* f) {
 	}
 	f->flags = ram[0x0521], f->bg3hi = ram[0x0522] & 0x80;
 	f->shake = (int16_t) rd16(ram + 0x7F);
+	f->pc = ram[0xE5] | ram[0xE6] << 8 | (uint32_t) ram[0xE7] << 16, f->pause = rd16(ram + 0xE3);
 	for (int i = 0; i < 256; ++i) f->pal[i] = rd16(ram + 0x7400 + 2 * i);
 	memcpy(f->obj, ram + 0x0867, sizeof f->obj);
 	memcpy(f->active, ram + 0x0803, sizeof f->active);
@@ -1056,8 +1063,9 @@ static bool field_barred(const Ff6FieldView* v, const uint8_t* ram, int x, int y
 	return false;
 }
 
-bool ff6_field_tick(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
+bool ff6_field_tick(Ff6FieldView* v, Emu* e, const Ff6Rom* rom, int line0) {
 	size_t vn = 0;
+	v->line0 = line0;
 	const uint8_t* vram = emu_memory(e, EMU_MEM_VRAM, &vn);
 	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0xC00182 || !vram || vn < 0x10000) {
 		v->n = 0;
@@ -1084,56 +1092,96 @@ bool ff6_field_tick(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
 
 /* FF6_FIELD_STAGED (ff6.h): where each object is drawn past the game's own
  * screen when that isn't where the object table has it */
+/* a pose's six tiles from the cartridge (the art's place: FIELD_ART_LO, HI; the pose's tiles: FIELD_ART_AT); false: not such art */
+static bool field_art(const Ff6Rom* rom, int gfx, int pose, uint8_t out[6 * 32]) {
+	if (gfx >= 165 || *at(rom, FIELD_ART_HI + 2 * (uint32_t) gfx + 1) != 0x20) return false;
+	uint32_t art = rd16(at(rom, FIELD_ART_LO + 2 * (uint32_t) gfx)) | (uint32_t) *at(rom, FIELD_ART_HI + 2 * (uint32_t) gfx) << 16;
+	for (int k = 0; k < 6; ++k) memcpy(out + 32 * k, at(rom, art + rd16(at(rom, FIELD_ART_AT + 12 * (uint32_t) (pose & 0x3F) + 2 * (uint32_t) k))), 32);
+	return true;
+}
+
+/* an object on the list of those to draw, if it isn't yet */
+static void field_listed(Ff6FieldView* v, int n) {
+	for (int k = 0; 2 * k < v->stagedN; ++k) {
+		if (rd16(v->stagedActive + 2 * k) == 41 * n) return;
+	}
+	if (v->stagedN + 2 > 48) return;
+	v->stagedActive[v->stagedN] = (uint8_t) (41 * n), v->stagedActive[v->stagedN + 1] = (uint8_t) (41 * n >> 8), v->stagedN += 2;
+}
+
+/* An armor as staged: rec (its object, as the game last had it) at gx, gy,
+ * its rider in the pose the game's own table gives that place (C0/580D:
+ * ObjVehicleTileTbl, by the way it faces and where it is along its way),
+ * the pose's art from the cartridge */
+#define FIELD_RIDE_POSE 0xC0580D
+static void field_armor(Ff6FieldView* v, const Ff6Rom* rom, int n, const uint8_t* from, int gx, int gy, bool sideways) {
+	Ff6FieldStage* st = &v->stage[n];
+	uint8_t* rec = v->staged + 41 * n;
+	memcpy(rec, from, 41);
+	rec[0] |= 0xC0, rec[1] = (uint8_t) ((rec[1] & 0x1F) | 0xC0), rec[0x25] &= 0x1F;
+	rec[3] = (uint8_t) gx, rec[4] = (uint8_t) (gx >> 8), rec[6] = (uint8_t) gy, rec[7] = (uint8_t) (gy >> 8);
+	rec[0x0A] = sideways, rec[0x0B] = rec[0x0C] = rec[0x0D] = 0;
+	rec[0x0F] = *at(rom, FIELD_RIDE_POSE + (uint32_t) ((rec[0x18] & 3) * 4 + (((sideways ? gx : gy) >> 3) & 3)));
+	st->own = field_art(rom, rec[0x12], rec[0x0F], st->art);
+	field_listed(v, n);
+}
+
+/* FF6_FIELD_STAGED (ff6.h): where each object is drawn past the game's own
+ * screen when that isn't where the object table has it */
+#define FIELD_ARMORS_WAIT 0xCC990E /* the event pointer through the four seconds before the armors come (the wait itself: the two bytes before) */
+#define FIELD_ARMORS_STEP 58       /* frames from that wait's end to the armors' first step: measured */
+static const struct { uint8_t obj; uint32_t place; } kArmors[3] = { { 0, 0xCC9928 }, { 14, 0xCC9917 }, { 15, 0xCC9922 } }; /* Terra, Wedge, Vicks: the script's commands that put them in place ($D5, x, y) */
+
 static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
 	const Ff6Field* f = &v->shown;
 	size_t wn = 0;
 	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
 	/* (a new map, and the dark its people are put in place in: nothing staged) */
 	if (f->map != v->stageMap || !(f->bright >> 4)) memset(v->stage, 0, sizeof v->stage);
-	if (f->map != v->stageMap) v->groundOn = false, v->barred = 0;
+	if (f->map != v->stageMap) v->groundOn = false, v->barred = 0, v->arrive = 0;
 	v->stageMap = f->map;
 	if (!v->groundOn && rom && ram && wn >= 0x20000) v->groundOn = field_ground(v, ram, rom);
 	memcpy(v->staged, f->obj, sizeof v->staged);
+	memcpy(v->stagedActive, f->active, sizeof f->active), v->stagedN = f->nActive > 48 ? 48 : f->nActive;
 	v->held = v->gone = 0;
 	if (!rom || !ram || wn < 0x20000) return;
+	/* The armors are drawn this many lines further down than they are (the
+	 * second screen below the game): the rows hidden between the two
+	 * pictures for something as tall as an armor (from its head leaving
+	 * the game's row 214 to its feet reaching the second screen's first
+	 * row), less FF6_GAP_BEAT */
+	bool below = v->line0 > 224;
+	int shift = below ? v->line0 - 251 - FF6_GAP_BEAT : 0, cam = f->y[0];
+	if (shift < 0) shift = 0;
+	/* the mountaintop's armors coming: the frames left till their first step, from the script's wait before it makes them */
+	bool script = below && f->map == FIELD_MOUNTAINTOP && rd16(at(rom, FIELD_ARMORS_WAIT - 2)) == 0x10B5 && *at(rom, FIELD_RIDE_POSE) == 4;
+	for (int i = 0; i < 3; ++i) script = script && *at(rom, kArmors[i].place) == 0xD5;
+	if (script && f->pc == FIELD_ARMORS_WAIT) v->arrive = f->pause + FIELD_ARMORS_STEP;
+	else if (v->arrive > 0) --v->arrive;
+	if (!script) v->arrive = 0;
 	for (int n = 0; n < 50; ++n) {
 		const uint8_t* o = f->obj + 41 * n;
 		Ff6FieldStage* st = &v->stage[n];
 		int x = (int16_t) rd16(o + 3), y = (int16_t) rd16(o + 6);
 		/* (its rows and columns of the game's picture, as its sprites would have them: off it when none is within its lines 7 to 214, columns 8 to 247) */
-		int px = x - f->x[0] + 8, py = y - f->y[0] - 17;
+		int px = x - f->x[0] + 8, py = y - cam - 17;
 		bool off = px + 32 <= 8 || px - 16 >= 248 || py + 32 <= 7 || py - 16 > 214;
 		bool vehicle = !(o[0x25] & 0x20) && (o[1] & 0x60), armor = vehicle && (o[1] & 0x60) == 0x40, special = (o[1] & 0xE0) == 0x80;
+		bool under = y - cam - 31 > 214; /* (an armor wholly under the game's picture: its rider's head past row 214) */
 		if (o[0] & 0x80 && armor) {
-			/* an armor in view of the game: its last step kept */
-			if (st->armor && (rd16(o + 3) != rd16(st->at + 3) || rd16(o + 6) != rd16(st->at + 6))) {
-				st->vx = (int8_t) (x - (int16_t) rd16(st->at + 3)), st->vy = (int8_t) (y - (int16_t) rd16(st->at + 6));
-			}
-			memcpy(st->at, o, 41), st->armor = true, st->gone = false;
-		} else if (st->armor && !st->gone && !(o[0] & 0x80) && py - 16 > 214 && (st->vx || st->vy)) {
-			/* hidden by the game below its picture: it walks on from where it was */
+			/* an armor the game shows: its last step kept; drawn further down by the shift */
+			bool moved = st->armor && (rd16(o + 3) != rd16(st->at + 3) || rd16(o + 6) != rd16(st->at + 6));
+			if (moved) st->vx = (int8_t) (x - (int16_t) rd16(st->at + 3)), st->vy = (int8_t) (y - (int16_t) rd16(st->at + 6)), st->still = 0;
+			else if (st->still < 255) ++st->still;
+			memcpy(st->at, o, 41), st->armor = true;
+			if (!st->gone) st->gx = (int16_t) x, st->gy = (int16_t) (y + shift);
+		} else if (st->armor && !st->gone && !(o[0] & 0x80) && under && st->vy > 0) {
+			/* hidden by the game under its picture: it walks on from where it was */
 			st->gone = true;
 		} else if (!st->gone) {
-			st->armor = false;
+			st->armor = st->own = false;
 		}
-		if (st->gone) {
-			int gx = (int16_t) rd16(st->at + 3) + st->vx, gy = (int16_t) rd16(st->at + 6) + st->vy;
-			/* (never onto a tile nobody can stand on: under its feet, the 32 x 16 its lower sprites cover) */
-			if (field_barred(v, ram, gx - 8, gy - 8, 32, 16)) {
-				gx -= st->vx, gy -= st->vy, st->vx = st->vy = 0;
-				if (field_barred(v, ram, gx - 8, gy - 8, 32, 16)) ++v->barred;
-			}
-			st->at[3] = (uint8_t) gx, st->at[4] = (uint8_t) (gx >> 8), st->at[6] = (uint8_t) gy, st->at[7] = (uint8_t) (gy >> 8);
-			/* (as the game's own walk has it: the speed along its way, for the armor's step) */
-			st->at[0x0A] = st->at[0x0B] = st->at[0x0C] = st->at[0x0D] = 0;
-			if (st->vx) st->at[0x0A] = 1;
-			else st->at[0x0C] = 1;
-			memcpy(v->staged + 41 * n, st->at, 41);
-			v->staged[41 * n] |= 0x80;
-			++v->gone;
-			continue;
-		}
-		if (!(o[0] & 0x80) || vehicle || special) {
+		if (st->armor || vehicle || special || !(o[0] & 0x80)) {
 			st->clear = st->held = false;
 			continue;
 		}
@@ -1155,12 +1203,10 @@ static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
 		} else if (st->clear && abs(x - ax) < 16 && abs(y - ay) < 16) {
 			int tx = (ax >> 4) + (x > ax) - (x < ax), ty = (ay >> 4) + (y > ay) - (y < ay);
 			uint8_t tile = ram[0x10000 + 256 * (ty & f->mh[0] & 63) + (tx & f->mw[0])];
-			if (ram[0x7600 + tile] == 0xF7 && off && o[0x12] < 165 && *at(rom, FIELD_ART_HI + 2 * (uint32_t) o[0x12] + 1) == 0x20) {
-				st->held = true;
+			if (ram[0x7600 + tile] == 0xF7 && off && field_art(rom, o[0x12], st->at[0x10], st->art)) {
+				st->held = st->own = true;
 				st->at[0x0F] = st->at[0x10];
 				st->at[0x0A] = st->at[0x0B] = st->at[0x0C] = st->at[0x0D] = 0;
-				uint32_t art = rd16(at(rom, FIELD_ART_LO + 2 * (uint32_t) o[0x12])) | (uint32_t) *at(rom, FIELD_ART_HI + 2 * (uint32_t) o[0x12]) << 16;
-				for (int k = 0; k < 6; ++k) memcpy(st->art + 32 * k, at(rom, art + rd16(at(rom, FIELD_ART_AT + 12 * (uint32_t) (st->at[0x0F] & 0x3F) + 2 * (uint32_t) k))), 32);
 				memcpy(v->staged + 41 * n, st->at, 41);
 				++v->held;
 			}
@@ -1168,15 +1214,47 @@ static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
 			st->clear = false; /* (put somewhere else: not a walk) */
 		}
 	}
+	/* when every armor the game shows has stopped under its picture on the way down, they all walk on */
+	int shown = 0, waiting = 0;
+	for (int n = 0; n < 50; ++n) {
+		const Ff6FieldStage* st = &v->stage[n];
+		if (!st->armor || st->gone) continue;
+		++shown, waiting += st->vy > 0 && st->still >= 1 && (int16_t) rd16(st->at + 6) - cam - 31 > 214;
+	}
+	for (int n = 0; n < 50; ++n) {
+		Ff6FieldStage* st = &v->stage[n];
+		if (!st->armor) continue;
+		if (below && shown && waiting == shown) st->gone = true;
+		if (st->gone) {
+			int gx = st->gx + st->vx, gy = st->gy + st->vy;
+			/* (never onto a tile nobody can stand on: under its feet, the 32 x 16 its lower sprites cover) */
+			if (field_barred(v, ram, gx - 8, gy - 8, 32, 16)) {
+				gx = st->gx, gy = st->gy, st->vx = st->vy = 0;
+				if (field_barred(v, ram, gx - 8, gy - 8, 32, 16)) ++v->barred;
+			}
+			st->gx = (int16_t) gx, st->gy = (int16_t) gy;
+			++v->gone;
+		}
+		field_armor(v, rom, n, st->at, st->gx, st->gy, st->gone ? st->vx != 0 : (st->at[0x0A] | st->at[0x0B]) != 0);
+	}
+	/* the mountaintop's armors coming up the second screen before the game makes them: each straight under its place, as far under as it has frames left to walk, and the shift */
+	for (int i = 0; i < 3 && v->arrive > 0; ++i) {
+		int n = kArmors[i].obj;
+		uint8_t rec[41];
+		memcpy(rec, f->obj + 41 * n, 41);
+		rec[0x18] = 0; /* (facing up) */
+		v->stage[n].gx = (int16_t) (16 * *at(rom, kArmors[i].place + 1)), v->stage[n].gy = (int16_t) (16 * *at(rom, kArmors[i].place + 2) + shift + v->arrive);
+		field_armor(v, rom, n, rec, v->stage[n].gx, v->stage[n].gy, false);
+	}
 }
 
 /* an object's sprites in the game's table: obj.asm's ObjSpriteVRAMTbl (the
  * tile of each of the 24 places in the animation queue) */
-int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, const uint8_t* objs, Ff6FieldSprite* out, int* skipped) {
+int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, const uint8_t* objs, const uint8_t* active, int nActive, Ff6FieldSprite* out, int* skipped) {
 	int n = 0, normal = 0xA0, high = 0x20, low = 0x20;
 	if (skipped) *skipped = 0;
-	for (int k = 0; k < 24 && 2 * k < f->nActive; ++k) {
-		unsigned at0 = rd16(f->active + 2 * k);
+	for (int k = 0; k < 24 && 2 * k < nActive; ++k) {
+		unsigned at0 = rd16(active + 2 * k);
 		if (at0 + 41 > sizeof f->obj) continue;
 		const uint8_t* o = objs + at0;
 		int8_t who = (int8_t) (at0 / 41);
@@ -1299,7 +1377,7 @@ static void field_row_objs(const FieldSrc* s, int r, int col0, int w, uint8_t* i
 			int tx = sp->attr & 0x40 ? 15 - k : k;
 			int t = ((sp->tile + (tx >> 3)) & 0x0F) | ((sp->tile + 16 * (ty >> 3)) & 0xF0) | (sp->attr & 1) << 8;
 			const uint8_t* art = s->objs + 0xC000 + 32 * t;
-			if (s->stage && sp->part < 2 && s->stage[sp->obj].held) {
+			if (s->stage && sp->part < 2 && s->stage[sp->obj].own) {
 				/* (a pose's six tiles: the upper sprite's four, then the lower's upper two; under those nothing) */
 				static const uint8_t none[32];
 				int q = sp->part ? 4 + (tx >> 3) : 2 * (ty >> 3) + (tx >> 3);
@@ -1411,7 +1489,7 @@ void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, 
 		/* (the game's table, front first: drawn from its far end) */
 		Ff6FieldSprite list[64];
 		bool staged = what & FF6_FIELD_STAGED;
-		int n = ff6_field_sprites(rom, f, staged ? v->staged : f->obj, list, NULL);
+		int n = ff6_field_sprites(rom, f, staged ? v->staged : f->obj, staged ? v->stagedActive : f->active, staged ? v->stagedN : f->nActive, list, NULL);
 		if (staged) s.stage = v->stage;
 		for (int index = 127; index >= 0; --index) {
 			for (int i = 0; i < n; ++i) {

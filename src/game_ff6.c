@@ -175,6 +175,10 @@ void ff6_tick(void) {
 	 * (the game's picture of a frame is drawn with those of FF6_MARCH_LAG
 	 * frames before) */
 	marchOn = ff6_march_tick(&march, &emu);
+	/* FF6-1: the march's first frames, before what its picture shows is known: black, not two frames of the logo */
+	static int marchStart;
+	if (!rom6 || !ff6_march_starting(&emu, rom6)) marchStart = 0;
+	else if (!marchOn && !marchFrames && marchStart < 8) ++marchStart, dark = true;
 	if (marchOn) {
 		if (++marchFrames == 1) fprintf(stderr, "ff6: the march's ground %s (FF6-7)\n", march_shown() ? "on the second screen" : "not shown (the game isn't on the screen above)");
 	} else if (march.n == 0) {
@@ -189,7 +193,13 @@ void ff6_tick(void) {
 	}
 	narrOn = fieldWhat && field && rom6 && ff6_narration(&emu, rom6);
 	if (narrOn) {
-		fieldOn = ff6_field_tick(field, &emu, rom6);
+		/* (the second screen's first row of the game's picture when it is below the game: the armors' staging goes by it) */
+		int line0 = 0;
+		if (nScreens == 2 && game_screen() == 0 && picW > 0 && picH > 0) {
+			float top = 0, left, sx, sy = 0;
+			if (carry_on(1, &top, &left, &sx, &sy)) line0 = (int) floorf(top);
+		}
+		fieldOn = ff6_field_tick(field, &emu, rom6, line0);
 		/* (the log's: each time RetroDS stages someone where the game's object table doesn't have them) */
 		static int held, gone;
 		if (fieldOn && (fieldWhat & FF6_FIELD_STAGED) && (field->held != held || field->gone != gone)) {

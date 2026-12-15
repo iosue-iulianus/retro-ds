@@ -1012,7 +1012,7 @@ static void f6_tick(Emu* e) {
 	/* (FF6-7: what the picture just made was drawn with) */
 	f6MarchOn = ff6_march_tick(&f6March, e);
 	f6TitleOn = ff6_title_tick(&f6Title, e, f6rom);
-	f6FieldOn = ff6_field_tick(&f6Field, e, f6rom);
+	f6FieldOn = ff6_field_tick(&f6Field, e, f6rom, 224 + 82);
 	/* (the second screen as the Duo's lower one: 224 lines from 82 under the game's last, look's 25 mm) */
 	if (f6Title.n > 0) ff6_bolts_tick(&f6Bolts, &f6Title, e, 224 + 82, 224);
 	else memset(&f6Bolts, 0, sizeof f6Bolts);
@@ -2466,7 +2466,7 @@ int main(int argc, char** argv) {
 				uint32_t keys = parse_keys(s3[0] ? s3 : "-");
 				bool tap = !strcmp(s5, "tap"); /* (KEYS pressed 3 frames in every 60: a dialogue moved on) */
 				struct {
-					int map, on, exact, exactBg, least, worst, sprWant, sprFound, gameSpr, gameOther, skipped, held[2], narr;
+					int map, on, exact, exactBg, least, worst, sprWant, sprFound, gameSpr, gameOther, skipped, held[2], narr, jumps, armorFrames;
 					long differ, differBg, compared;
 					unsigned long first, last, worstAt;
 					double ms, msObjs;
@@ -2479,8 +2479,8 @@ int main(int argc, char** argv) {
 						on = f6FieldOn && e->fb && e->w == 256 && (f6Field.shown.bright >> 4) > 0;
 					}
 					if (m.map >= 0 && (!on || f6Field.shown.map != m.map)) {
-						printf("ff6 fieldrun map %d: frames %lu to %lu (%d, the narration's %d): exactly the game's in %d (backgrounds alone: %d), %ld pixels differing of %ld compared (backgrounds alone: %ld), at least %d a frame, the worst frame %lu: %d | sprites: %d of RetroDS's %d in the game's table, %d of the game's %d not RetroDS's, %d objects not drawn | lines the map holds: %d above the game's first, %d below its last, at the least | %.2f ms a picture, %.2f with the people\n",
-						       m.map, m.first, m.last, m.on, m.narr, m.exact, m.exactBg, m.differ, m.compared, m.differBg, m.least, m.worstAt, m.worst, m.sprFound, m.sprWant, m.gameOther, m.gameSpr, m.skipped, m.held[0], m.held[1], m.on ? m.ms / m.on : 0.0, m.on ? m.msObjs / m.on : 0.0);
+						printf("ff6 fieldrun map %d: frames %lu to %lu (%d, the narration's %d): exactly the game's in %d (backgrounds alone: %d), %ld pixels differing of %ld compared (backgrounds alone: %ld), at least %d a frame, the worst frame %lu: %d | sprites: %d of RetroDS's %d in the game's table, %d of the game's %d not RetroDS's, %d objects not drawn | lines the map holds: %d above the game's first, %d below its last, at the least | the armors as staged: %d frames, %d jumps, over a tile nobody can stand on in %d | %.2f ms a picture, %.2f with the people\n",
+						       m.map, m.first, m.last, m.on, m.narr, m.exact, m.exactBg, m.differ, m.compared, m.differBg, m.least, m.worstAt, m.worst, m.sprFound, m.sprWant, m.gameOther, m.gameSpr, m.skipped, m.held[0], m.held[1], m.armorFrames, m.jumps, f6Field.barred, m.on ? m.ms / m.on : 0.0, m.on ? m.msObjs / m.on : 0.0);
 						if (s4[0] && m.worst > 0) {
 							char name[300], path[1200];
 							snprintf(name, sizeof name, "%s-%d", s4, m.map);
@@ -2534,8 +2534,21 @@ int main(int argc, char** argv) {
 					if (below < m.held[1]) m.held[1] = below;
 					/* the sprites worked out from the object table, against the game's own
 					 * table of the same frame (those its own code would leave out: off its screen) */
+					/* the armors as staged (objects 0, 14 and 15): a place more than two pixels from the frame before's is a jump */
+					for (int k = 0; k < 3; ++k) {
+						static const int who[3] = { 0, 14, 15 };
+						static int lastX[3], lastY[3];
+						static unsigned long lastAt[3];
+						const uint8_t* g = f6Field.staged + 41 * who[k];
+						bool drawn = false;
+						for (int q = 0; 2 * q < f6Field.stagedN; ++q) drawn |= (f6Field.stagedActive[2 * q] | f6Field.stagedActive[2 * q + 1] << 8) == 41 * who[k];
+						if (!drawn || !(g[0] & 0x80) || (g[1] & 0x60) != 0x40) continue;
+						int gx = (int16_t) (g[3] | g[4] << 8), gy = (int16_t) (g[6] | g[7] << 8);
+						if (lastAt[k] + 1 == e->frames && (abs(gx - lastX[k]) > 2 || abs(gy - lastY[k]) > 2)) ++m.jumps;
+						++m.armorFrames, lastX[k] = gx, lastY[k] = gy, lastAt[k] = e->frames;
+					}
 					Ff6FieldSprite sp[64];
-					int skipped = 0, n = ff6_field_sprites(f6rom, f, f->obj, sp, &skipped);
+					int skipped = 0, n = ff6_field_sprites(f6rom, f, f->obj, f->active, f->nActive, sp, &skipped);
 					bool taken[128] = { false };
 					if (skipped > m.skipped) m.skipped = skipped;
 					for (int q = 0; q < n; ++q) {
