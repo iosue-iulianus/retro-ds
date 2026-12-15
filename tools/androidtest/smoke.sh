@@ -76,7 +76,7 @@ run_one() { # BUILD RENDERER
 	RETRODS_SYNC=1 ASAN_OPTIONS=detect_leaks=0:detect_stack_use_after_return=1 UBSAN_OPTIONS=print_stacktrace=1 \
 	SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=$2 \
 	RETRODS_WINDOW=1024x768 STUB_SECOND=1280x960 RETRODS_HOME=$d/home SHOTDIR=$d/second \
-	timeout 120 "$root/build/host/$1" --state-dir="$d/st" --rom-dir="$d/roms" --save_dir="$d/sav" \
+	timeout 300 "$root/build/host/$1" --state-dir="$d/st" --rom-dir="$d/roms" --save_dir="$d/sav" \
 		--update_check=0 --input-script="$work/script.txt" > out.log 2>&1
 	rc=$?
 	why=""

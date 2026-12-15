@@ -175,9 +175,12 @@ if [ "$full" = 0 ] && ! andr=$(python3 tools/regress_changed.py android $since);
   askip=1
 elif [ "${built:-0}" = 1 ]; then
   [ "$full" = 1 ] || echo "Android-side changes: $(echo $andr)"
-  tools/androidtest/build.sh plain asan > "$log/androidtest.log" 2>&1 &
+  # (built isn't running: it crashed as the game list opened for days, #120.
+  # Its run follows its build here, beside the suite: nothing waits on it)
+  ( tools/androidtest/build.sh plain asan > "$log/androidtest.log" 2>&1 || exit 3
+    tools/androidtest/smoke.sh > "$log/androidtest-smoke.log" 2>&1 || exit 4 ) &
   ab=$!
-  echo "the desktop Android build (tools/androidtest/build.sh plain asan) runs beside the next steps"
+  echo "the desktop Android build (tools/androidtest/build.sh plain asan, then smoke.sh) runs beside the next steps"
 fi
 
 step "ES-DE's files (make test-esde, with ES-DE's lists from ../test-data/es-de)"
@@ -274,18 +277,18 @@ if [ "$askip" = 1 ]; then
   parts+=("androidtest: skipped (no Android changes)")
 elif [ -z "$ab" ]; then
   failed+=("androidtest (no desktop build)"); parts+=("androidtest: not built"); echo "not built: the desktop build failed"
-elif wait "$ab"; then
-  # (built isn't running: it crashed as the game list opened for days, #120)
-  if tools/androidtest/smoke.sh > "$log/androidtest-smoke.log" 2>&1; then
+else
+  wait "$ab"; arc=$?
+  if [ "$arc" = 0 ]; then
     sm=$(sed -n 's/^androidtest smoke: \([0-9]* of [0-9]* runs\) passed.*/\1/p' "$log/androidtest-smoke.log")
     parts+=("androidtest: built, ran ($sm)"); tail -n 1 "$log/androidtest-smoke.log"
-  else
+  elif [ "$arc" = 4 ]; then
     failed+=("androidtest ran and failed ($log/androidtest-smoke.log)"); parts+=("androidtest: built, its run FAILED")
     grep -A 6 '^FAIL' "$log/androidtest-smoke.log" | head -n 30
+  else
+    failed+=("androidtest ($log/androidtest.log)"); parts+=("androidtest: FAILED")
+    grep -E 'error|undefined reference' "$log/androidtest.log" | head -n 10
   fi
-else
-  failed+=("androidtest ($log/androidtest.log)"); parts+=("androidtest: FAILED")
-  grep -E 'error|undefined reference' "$log/androidtest.log" | head -n 10
 fi
 
 total=$(( $(date +%s) - t0 ))
