@@ -395,7 +395,8 @@ def main():
                 report.append("bug report: %s (tools/replay.py plays it back here)" % os.path.join(out, z))
         report += frame_report(log)
         if a.host and windows:
-            h = look.run(tag, a.state if not a.state.startswith("device:") else "fresh", script, out=os.path.join(out, "host"), settings=dict(s.split("=", 1) for s in a.set), save=a.save)
+            h = look.run(tag, a.state if not a.state.startswith("device:") else "fresh", script, out=os.path.join(out, "host"), settings=dict(s.split("=", 1) for s in a.set), save=a.save,
+                         env_extra=dict(kv.split("=", 1) for kv in a.env))  # (the PC's run with the run's variables too)
             for name in shots:
                 if name in windows and name in h["windows"]:
                     d, p = look.held(windows[name], 0.5), look.held(h["windows"][name], 0.5)
