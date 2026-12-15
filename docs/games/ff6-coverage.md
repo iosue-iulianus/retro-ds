@@ -49,6 +49,7 @@ Every run checked the owner's files before and after (606, none changed); the te
 | `ff6pad` (the target page), `ff6-target-pad`, the staged `pad-targets` | Dec 14, 2026, issue #76: on the target page the D-pad follows the page's buttons, in normal, back, pincer and side battles, held, with All, three in the party; the game's own order when the page isn't on show |
 | `ff6dialogue`, `ff6-dialogue-tap` | Dec 14, 2026, issue #78: a tap is the game's A on a waiting dialogue and nowhere else (the Opera's choice, walking, the world map) |
 | `ff6title`, `ff6-title-black`, `ff6-march` | Dec 14, 2026, issue #77: the second screen black from power-on through the title and a new game's opening, the logo first with the march |
+| `ff6sky`, `ff6-title-black`, `ff6-title-sky` | Dec 15, 2026, issue #150: the title's sky on the second screen: RetroDS's drawing against the game's own lines on every frame of the title (1.0, and Rev 1 by hand), the app's pictures through the whole title |
 
 The two detectors run in every soak (`ff6 soak`), in the harness only:
 

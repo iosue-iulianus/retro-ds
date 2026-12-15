@@ -755,12 +755,6 @@ bool ff6_title_tick(Ff6MarchView* v, Emu* e, const Ff6Rom* rom) {
 	return true;
 }
 
-static bool titleBackdrop;
-
-void ff6_title_backdrop(bool on) {
-	titleBackdrop = on;
-}
-
 void ff6_title_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out) {
 	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
 	size_t vn = 0, wn = 0;
@@ -776,10 +770,9 @@ void ff6_title_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
 	 * The PPU itself would show its backdrop colour there, which the game
 	 * leaves black till the logo starts and makes the sky's colour from
 	 * then on: the same colour whenever the game's own lines show it (the
-	 * harness checks, `ff6 title`) */
+	 * harness checks, `ff6 title`). The owner's pick, Dec 15, 2026 */
 	uint16_t en0 = rd16(ram + TITLE_MAP);
 	uint32_t sky = pal[(en0 >> 10 & 7) * 16 + pix(v + TITLE_GFX + 32 * (en0 & 0x3FF), 4, 0, 0)];
-	if (titleBackdrop) sky = pal[0];
 	for (int y = 0; y < h; ++y) {
 		/* (the PPU's: the picture's line r shows the background's line scroll + r + 1) */
 		int t = m->vofs + line0 + y + 1;
@@ -793,6 +786,84 @@ void ff6_title_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
 			uint16_t en = rd16(row + 2 * (px >> 3));
 			int c = pix(v + TITLE_GFX + 32 * (en & 0x3FF), 4, en & 0x4000 ? 7 - (px & 7) : px & 7, en & 0x8000 ? 7 - (t & 7) : t & 7);
 			if (c) o[x] = pal[(en >> 10 & 7) * 16 + c];
+		}
+	}
+}
+
+/* FF6-8, a mockup (issue #150, not a rule yet): the lightning's bolts on
+ * the second screen too. The game's own: each of its three flash tasks
+ * (cutscene/title.asm, 7E/55C8) starts a bolt a frame before its clouds
+ * light, three times in four (one in four mirrored), at a random column
+ * and 16 to 143 lines down its screen; the bolt is four pictures of 16 x 16
+ * sprites on alternate frames (its script at 7E/574E, mirrored 7E/5766:
+ * a picture's address and a count, eight steps), in the sprites' palette
+ * 2. Here: the same script, pictures, odds and place rule, read from the
+ * game's memory, with RetroDS's own dice, for the second screen's lines. */
+#define BOLT_FLASH 0x563E  /* (work RAM: the flash's script, its second step the brightest palette) */
+#define BOLT_SCRIPT 0x574E
+#define BOLT_SCRIPT_MIRROR 0x5766
+#define BOLT_OBJ 0xC000    /* (video memory's byte of the sprites' tiles, word $6000) */
+static const int kFlashPal[FF6_BOLTS] = { 2, 3, 6 };
+
+static uint32_t bolt_dice(Ff6Bolts* s) {
+	s->rng = s->rng * 1103515245u + 12345u;
+	return s->rng >> 16 & 0xFF;
+}
+
+void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e) {
+	size_t wn = 0;
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!ram || wn < 0x10000 || v->n < 1) {
+		memset(s, 0, sizeof *s);
+		return;
+	}
+	/* (the flash's first colour: the brightest palette's colour 1) */
+	uint16_t lit = rd16(ram + rd16(ram + BOLT_FLASH + 3) + 2);
+	for (int k = 0; k < FF6_BOLTS; ++k) {
+		Ff6Bolt* b = &s->b[k];
+		if (b->on && ++b->age >= 8) b->on = false;
+		/* what work RAM holds now is the next picture's palette: a flash
+		 * that starts there (after a dark spell: a flash blinks twice)
+		 * has its bolt in the picture just made, as the game's own */
+		bool now = v->read[0].pal[kFlashPal[k] * 16 + 1] == lit;
+		if (now && s->dark[k] >= 8) {
+			uint32_t r = bolt_dice(s) & 3;
+			uint32_t x = bolt_dice(s), y = (bolt_dice(s) & 0x7F) + 0x10;
+			if (r) b->on = true, b->age = 0, b->mirror = r == 2, b->x = (int) x, b->y = (int) y;
+		}
+		s->dark[k] = now ? 0 : s->dark[k] + 1;
+	}
+}
+
+void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int w, int h, uint32_t* out) {
+	size_t vn = 0, wn = 0;
+	const uint8_t* v = emu_memory(e, EMU_MEM_VRAM, &vn);
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!v || vn < 0x10000 || !ram || wn < 0x10000) return;
+	uint32_t pal[256];
+	shown_pal(m, pal);
+	for (int k = 0; k < FF6_BOLTS; ++k) {
+		const Ff6Bolt* b = &s->b[k];
+		if (!b->on || b->age < 0 || b->age > 7) continue;
+		const uint8_t* pic = ram + rd16(ram + (b->mirror ? BOLT_SCRIPT_MIRROR : BOLT_SCRIPT) + 3 * b->age);
+		for (int i = 0; i < pic[0] && i < 8; ++i) {
+			const uint8_t* sp = pic + 1 + 4 * i;
+			/* (the game adds in 8 bits, as its own bolts near the right edge show) */
+			int sx = (b->x + (sp[0] & 0x7F)) & 0xFF, sy = b->y + sp[1];
+			int tile = sp[2] | (sp[3] & 1) << 8, base = 128 + (sp[3] >> 1 & 7) * 16;
+			bool hf = sp[3] & 0x40, vf = sp[3] & 0x80;
+			for (int y = 0; y < 16; ++y) {
+				int oy = sy + y;
+				if (oy < 0 || oy >= h) continue;
+				for (int x = 0; x < 16; ++x) {
+					int ox = sx + x - col0;
+					if (sx + x > 255 || ox < 0 || ox >= w) continue;
+					int tx = hf ? 15 - x : x, ty = vf ? 15 - y : y;
+					int t = (tile + (tx >> 3) + 16 * (ty >> 3)) & 0x1FF;
+					int c = pix(v + BOLT_OBJ + 32 * t, 4, tx & 7, ty & 7);
+					if (c) out[(size_t) oy * (size_t) w + ox] = pal[base + c];
+				}
+			}
 		}
 	}
 }

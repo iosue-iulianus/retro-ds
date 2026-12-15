@@ -246,17 +246,30 @@ void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h
  * flames, no bolts, no copyright lines, no town lights: those are the
  * game screen's); past the picture's ends the sky's own flat colour (its
  * top rows'), left and right of its 256 columns black, as beside the
- * game's own picture. ff6_title_backdrop: the PPU's backdrop colour there
- * instead (a mockup's alternative, issue #150; goes once the owner has
- * chosen).
+ * game's own picture.
  * ff6_title_tick: as ff6_march_tick, after every frame: `shown` is what
  * the picture just made was drawn with (here the values of one frame
  * before, all three). Reads only. */
 #define FF6_TITLE_LINES 760
 bool ff6_title(Emu* e, const Ff6Rom* rom);
 bool ff6_title_tick(Ff6MarchView* v, Emu* e, const Ff6Rom* rom);
-void ff6_title_backdrop(bool on);
 void ff6_title_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out);
+/* A mockup (issue #150): the lightning's bolts on the second screen too,
+ * the game's own pictures, odds, timing and place rule with RetroDS's own
+ * dice (src/ff6.c). ff6_bolts_tick after ff6_title_tick; ff6_bolts_draw
+ * over ff6_title_draw's picture (the bolts' place counted from its top). */
+#define FF6_BOLTS 3
+typedef struct {
+	bool on, mirror;
+	int age, x, y;
+} Ff6Bolt;
+typedef struct {
+	Ff6Bolt b[FF6_BOLTS]; /* one a flash task, as the game's */
+	int dark[FF6_BOLTS];  /* frames each task's palette has been dark */
+	uint32_t rng;
+} Ff6Bolts;
+void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e);
+void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int w, int h, uint32_t* out);
 
 void ff6_party_read(Emu* e, Ff6Party* p);
 /* FF6-5: when the party screen shows. The player has control when the game

@@ -62,6 +62,8 @@ static int marchW, marchH; /* the texture's size: the lines and columns this scr
 static Ff6MarchView title; /* read after each frame (ff6_title_tick) */
 static bool titleOn;       /* the title's picture is up, and what the game's picture shows is known */
 static int titleFrames;    /* frames of it so far (the log's) */
+static Ff6Bolts bolts;     /* (a mockup, issue #150: the lightning's bolts here too) */
+static bool boltsOn;
 
 void ff6_open(const char* rom, const char* code) {
 	f6 = ff6_is(code);
@@ -80,9 +82,10 @@ void ff6_open(const char* rom, const char* code) {
 	if (f6 && !marchPx) marchPx = malloc(sizeof(uint32_t) * FF6_MARCH_MAX_W * FF6_MARCH_MAX_H);
 	memset(&march, 0, sizeof march), marchOn = false, marchFrames = 0;
 	memset(&title, 0, sizeof title), titleOn = false, titleFrames = 0;
-	/* (a mockup's alternative, issue #150: goes once the owner has chosen) */
-	const char* ends = getenv("RETRODS_FF6_TITLE_ENDS");
-	ff6_title_backdrop(ends && !strcmp(ends, "backdrop"));
+	/* (a mockup, issue #150: the bolts on the second screen too; a rule or gone once the owner has chosen) */
+	const char* bo = getenv("RETRODS_FF6_TITLE_BOLTS");
+	boltsOn = bo && !strcmp(bo, "1");
+	memset(&bolts, 0, sizeof bolts);
 	if (f6) fprintf(stderr, "ff6: Final Fantasy VI (FF6-1 to 7)\n");
 }
 
@@ -173,6 +176,8 @@ void ff6_tick(void) {
 	}
 	/* FF6-8: the title's scroll, palette and brightness, each frame */
 	titleOn = rom6 && ff6_title_tick(&title, &emu, rom6);
+	if (boltsOn && title.n > 0) ff6_bolts_tick(&bolts, &title, &emu);
+	else memset(&bolts, 0, sizeof bolts);
 	if (titleOn) {
 		if (++titleFrames == 1) fprintf(stderr, "ff6: the title's sky %s (FF6-8)\n", !title_shown() ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
 	} else if (title.n == 0) {
@@ -395,6 +400,7 @@ static void draw_title(int s) {
 	int line0, col0, w, h;
 	if (!carry_on(s, &top, &left, &sx, &sy) || !carry_size(s, top, left, sx, sy, &line0, &col0, &w, &h)) return;
 	ff6_title_draw(&emu, &title.shown, col0, line0, w, h, marchPx);
+	if (boltsOn) ff6_bolts_draw(&emu, &bolts, &title.shown, col0, w, h, marchPx);
 	carry_show(s, top, left, sx, sy, line0, col0, w, h);
 }
 
