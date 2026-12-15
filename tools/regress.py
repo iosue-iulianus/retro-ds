@@ -595,6 +595,13 @@ def run_app(case, args, workdir, res):
             res["notes"].append("golden no longer taken: %s (--update drops it)" % ", ".join(gone))
 
 
+def limit(case, args):
+    """a harness or check case's time limit, seconds (an app case's is
+    look.run's): RETRODS_TIMEOUT_SCALE times as long in the heavy run after
+    a merge, which stands still while a pull request's check has the PC"""
+    return int(case.get("timeout", args.timeout) * float(os.environ.get("RETRODS_TIMEOUT_SCALE", 1)))
+
+
 def subst(s, case, workdir):
     return s.replace("{data}", games.game_data(case["game"])).replace("{alldata}", games.data_dir()).replace("{out}", workdir).replace("{repo}", ROOT)
 
@@ -623,9 +630,9 @@ def run_harness(case, args, workdir, res):
     env.update({k: subst(v, case, workdir) for k, v in case.get("env", {}).items()})
     try:
         p = subprocess.run([HARNESS_ASAN if asan else HARNESS, core, rom, workdir, script], capture_output=True, text=True,
-                           errors="replace", env=env, timeout=case.get("timeout", args.timeout))
+                           errors="replace", env=env, timeout=limit(case, args))
     except subprocess.TimeoutExpired:
-        res["error"] = "timed out after %d s" % case.get("timeout", args.timeout)
+        res["error"] = "timed out after %d s" % limit(case, args)
         return
     res["log"] = p.stdout + p.stderr
     san = SAN_ERR.search(res["log"])
@@ -653,9 +660,9 @@ def run_check(case, args, workdir, res):
         # (a long check split into cases that run side by side, #106: "part": [k, n], its k-th share of n)
         env["RETRODS_CHECK_PART"] = "%d/%d" % tuple(case["part"])
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=case.get("timeout", args.timeout), env=env)
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=limit(case, args), env=env)
     except subprocess.TimeoutExpired:
-        res["error"] = "timed out after %d s" % case.get("timeout", args.timeout)
+        res["error"] = "timed out after %d s" % limit(case, args)
         return
     res["log"] = p.stdout + p.stderr
     n = 0

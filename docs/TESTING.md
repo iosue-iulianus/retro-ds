@@ -87,6 +87,7 @@ pictures is still the rule; no file can check it.)
 | `scripts/check-games.sh` | builds, then runs the suite: every case, or the ones named |
 | `scripts/pr-check.sh` | **the one check before a pull request**, once, after the owner's Duo feedback is in: the build, the translations, `suite_check`, and the suite on what the branch touches with short soaks (every game when shared code changed, but for the cases marked `"heavy"`). Under 5 minutes on an idle PC; it prints its time and its Host: line. One at a time on the PC: a second waits its turn |
 | `scripts/pr-check.sh --full` | **the heavy run**: every case with the whole soaks, the theme check in all 14 combinations, the desktop Android build. On `retrods` after a merge and before a release; nobody waits on it |
+| `scripts/heavy-run.sh` | starts the heavy run in the main checkout after a merge, in the background, and keeps its result (`status`, `failed`); [below](#the-heavy-run) |
 | `tools/regress.py` | the suite's runner |
 | `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, or a page RetroDS draws is left out of the theme check; it warns about a file under `src/` or `tools/` on no list for `--changed` (until it's placed, a source runs every game and a new tool nothing); `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
@@ -218,7 +219,29 @@ opens goes into that case, not a new one: the suite's time is its cases'.
 `scripts/pr-check.sh --full`: every case whatever changed, with the whole
 soaks under the sanitizers, the theme check in all 14 combinations and
 the desktop Android build. **Before a release** (#94), on the release
-commit, always (`docs/RELEASING.md`); and on `retrods` after a merge.
+commit, always (`docs/RELEASING.md`).
+
+**After each merge** (#147: the merge lands first, the heavy run follows):
+`scripts/heavy-run.sh` starts it in the main checkout, on `retrods`, and
+returns at once; the workspace's `/retrods-merge` does that once the merge
+is pulled. Nobody waits on it: it runs in the background at low priority,
+on half the threads, takes no turn among the pull requests' checks, and
+has four times the time limits (it stands still while a check has the
+PC). Merges close together share one run, on the newest commit: starting
+it again stops the one going. Its result is kept in the main checkout's
+`build/heavy-run/` (`result.txt`, `log.txt`):
+
+```sh
+scripts/heavy-run.sh status    # passed, FAILED (its cases, its log) or running; scripts/status.sh shows the same
+scripts/heavy-run.sh failed    # the failing cases, one a line
+```
+
+A failure doesn't stop anyone: `scripts/status.sh` (and `/retrods-status`)
+says it, and a session or the coordinator files it. **A case that fails
+on `retrods` too** isn't a branch's to fix: `scripts/pr-check.sh` reads the
+kept result, reports the case as "fails on retrods too", and doesn't fail
+the branch's check when those are its only failures (three sessions spent
+3 to 16 minutes each on Dec 14, 2026 finding that out by hand).
 
 **On the whole PC** (the owner, Dec 10, 2026): builds use
 `make -j"$(nproc)"`, runners take `-j/--jobs` (the cores less one by

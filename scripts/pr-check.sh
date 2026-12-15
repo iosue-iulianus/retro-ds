@@ -24,16 +24,20 @@
 # --full is the heavy run: every case with the whole soaks, the theme check
 # (every UI page in the 14 Light/dark x Color combinations,
 # tools/theme_check.py, #86) and the desktop Android build, whatever the
-# branch touches. It's for retrods after a merge and for a release; nobody
-# waits on it, and it doesn't take the checks' turn.
+# branch touches. It runs on retrods after each merge (scripts/heavy-run.sh)
+# and before a release; nobody waits on it, and it doesn't take the checks'
+# turn. A case that fails there too is reported as "fails on retrods too"
+# and doesn't fail a branch's check.
 #
 # Prints the line for the pull request template's "Host:"; fails when
 # anything failed.
 #
-#   scripts/pr-check.sh [--full] [--no-games] [--jobs N]
+#   scripts/pr-check.sh [--full] [--no-games] [--jobs N] [--base COMMIT]
 #     --full       the heavy run (a release; after a merge)
 #     --no-games   skip the suite (say why in the pull request)
 #     --jobs N     cases and compiles side by side (default: every thread)
+#     --base C     what changed since commit C, not since the branch left
+#                  retrods (a branch stacked on another; timing the check)
 #     --quick      the same as no option (the name the check had before #147)
 #   scripts/pr-check.sh test   its self-test
 # Same idea as hakux-ds's ds/tools/pr-check.sh.
@@ -91,13 +95,14 @@ selftest() {
 
 [ "${1:-}" = test ] && { selftest; exit; }
 
-games_on=1 full=0 jobs=$(nproc)
+games_on=1 full=0 jobs=$(nproc) since=""
 while [ $# -gt 0 ]; do
   case $1 in
     --no-games) games_on=0; shift ;;
     --full) full=1; shift ;;
     --quick) shift ;;
     --jobs) jobs=${2:?--jobs needs a number}; shift 2 ;;
+    --base) since=$(git rev-parse --verify "${2:?--base needs a commit}^{commit}") || exit 2; shift 2 ;;
     *) echo "pr-check: unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -162,7 +167,7 @@ fi
 # branch changes Android-side code (tools/regress_changed.py android) or
 # with --full: beside the steps below, its result read before the summary
 ab="" askip=0
-if [ "$full" = 0 ] && ! andr=$(python3 tools/regress_changed.py android); then
+if [ "$full" = 0 ] && ! andr=$(python3 tools/regress_changed.py android $since); then
   askip=1
 elif [ "${built:-0}" = 1 ]; then
   [ "$full" = 1 ] || echo "Android-side changes: $(echo $andr)"
@@ -202,7 +207,7 @@ slowest=""
 if [ "$games_on" = 0 ]; then
   parts+=("check-games skipped (--no-games)")
 else
-  if [ "$full" = 1 ]; then sargs=(); else sargs=(--changed); fi
+  if [ "$full" = 1 ]; then sargs=(); else sargs=(--changed $since); fi
   RETRODS_JOBS=$jobs scripts/check-games.sh "${sargs[@]}" -j "$cj" > "$log/games.log" 2>&1; gc=$?
   grep -E '^(changed since|games:|soaks:|heavy:|Nothing to run|FAIL|new |skip |       )|cases pass' "$log/games.log"
   scope=$(suite_scope < "$log/games.log")
@@ -215,8 +220,21 @@ else
   elif [ "$gc" = 0 ] && [ -n "${gt:-}" ]; then
     parts+=("check-games, $scope: $gp of $gt cases$([ "${gs:-0}" != 0 ] && echo " ($gs skipped: no ROM here)") in ${gsec} s, soaks: ${soaks:-?}$([ -n "$heavy" ] && echo ", $heavy heavy cases left to the heavy run")")
   else
-    failed+=("check-games ($log/games.log; build/regress/index.html)")
-    parts+=("check-games, $scope: ${gp:-?} of ${gt:-?} cases FAILED")
+    # a case that fails on retrods too (the heavy run's kept result,
+    # scripts/heavy-run.sh) isn't this branch's to fix and doesn't fail its
+    # check (#147): sessions spent 3 to 16 minutes each finding that out
+    mine=$(awk '$1 == "FAIL" { print $2 }' "$log/games.log" | sort -u)
+    theirs=$(scripts/heavy-run.sh failed 2>/dev/null | sort -u)
+    both=$(comm -12 <(echo "$mine") <(echo "$theirs") | sed '/^$/d' | tr '\n' ' ' | sed 's/ $//')
+    only=$(comm -23 <(echo "$mine") <(echo "$theirs") | sed '/^$/d' | tr '\n' ' ' | sed 's/ $//')
+    unapproved=$(grep -c '^new ' "$log/games.log")
+    [ -z "$both" ] || echo "fails on retrods too (the heavy run, scripts/heavy-run.sh status): $both"
+    if [ -n "${gt:-}" ] && [ -n "$both" ] && [ -z "$only" ] && [ "$unapproved" = 0 ]; then
+      parts+=("check-games, $scope: $gp of $gt cases in ${gsec} s, soaks: ${soaks:-?}; the rest fail on retrods too, not this branch's: $both")
+    else
+      failed+=("check-games ($log/games.log; build/regress/index.html)")
+      parts+=("check-games, $scope: ${gp:-?} of ${gt:-?} cases FAILED${both:+ ($both on retrods too)}")
+    fi
   fi
 fi
 
@@ -238,7 +256,7 @@ if [ "$full" = 1 ]; then
       parts+=("themes ${tp:-?} of ${tt:-?} pages FAILED")
     fi
   fi
-elif ui=$(python3 tools/regress_changed.py ui); then
+elif ui=$(python3 tools/regress_changed.py ui $since); then
   # (the whole theme check is the heavy run's, about 5 minutes: here, the pages the branch changed, by the session)
   echo
   echo "note: the branch changes what the theme check draws ($(echo $ui | cut -c1-200)): run it on the pages you changed,"

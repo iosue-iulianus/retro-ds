@@ -60,6 +60,7 @@ tools/theme_check.py --pages NAME      # the theme check on the UI pages you cha
 scripts/build-local.sh && scripts/install-duo.sh    # the APK onto the Duo, from a clean tree, backed up first
 scripts/duo-run.sh GAME STATE SCRIPT   # the same script inside the app on the Duo
 scripts/pr-check.sh                    # the one check, once, before the pull request (5 minutes at most)
+scripts/heavy-run.sh status            # the heavy run's last result on retrods (it runs after each merge)
 python3 tools/i18n.py all              # after a player-facing string was added, changed or moved to another file
 ```
 
@@ -123,8 +124,9 @@ check, anything touching the owner's states, saves or settings.
   you're touching; `scripts/pr-check.sh` once, before the pull request,
   under 5 minutes on an idle PC (when it's over, its slowest cases get
   `"heavy": true`: no new rule is added instead); the heavy run (`--full`:
-  whole soaks, the whole theme check) on `retrods` after a merge and
-  before a release. No Duo build waits on the suite. Anything serial says
+  whole soaks, the whole theme check) on `retrods` after a merge
+  (`scripts/heavy-run.sh`, in the background: nobody waits on it, and a
+  case that fails there too doesn't fail a branch) and before a release. No Duo build waits on the suite. Anything serial says
   why. (Measured Dec 14, 2026: 2 hours of checks for each hour of work, the
   whole suite 5.1 times an issue, and no regression caught outside a
   branch's own area.)

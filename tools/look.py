@@ -273,6 +273,9 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     env.update(env_extra or {})
     t0 = time.time()
     try:
+        # (RETRODS_TIMEOUT_SCALE: the heavy run's, scripts/heavy-run.sh: at low
+        # priority it stands still while a pull request's check has the PC)
+        timeout = int(timeout * float(os.environ.get("RETRODS_TIMEOUT_SCALE", 1)))
         p = subprocess.run(cmd, env=env, capture_output=True, text=True, errors="replace", timeout=timeout)
         log, code = p.stdout + p.stderr, p.returncode
     except subprocess.TimeoutExpired as ex:
