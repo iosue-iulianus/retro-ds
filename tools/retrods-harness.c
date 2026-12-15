@@ -2398,11 +2398,14 @@ int main(int argc, char** argv) {
 				memset(gb, 0, sizeof gb);
 				int gFound = 0, gPics = 0, ownFlashes = 0, ownStarted = 0, ownSeen = 0, ownOut = 0;
 				long gAll = 0, gDiffer = 0;
+				double drawMs = 0;
 				for (int i = 0; i < frames; ++i) {
 					frame(e, keys);
 					if (!f6TitleOn || !e->fb || e->w != 256) continue;
 					static uint32_t pic[256 * 224];
+					double t0 = now_ms();
 					ff6_title_draw(e, &f6Title.shown, 0, 0, 256, 224, pic);
+					drawMs += now_ms() - t0;
 					int all = 0, differ = f6_title_cmp(e, pic, &all);
 					if (!on++) first = e->frames;
 					last = e->frames;
@@ -2451,8 +2454,8 @@ int main(int argc, char** argv) {
 						gAll += n, gPics += n > 0;
 					}
 				}
-				printf("ff6 titlerun: %d frames: on in %d (frames %lu to %lu, states %04X), exactly the game's in %d, %ld pixels differing in all (the worst frame %lu: %d), at least %d pixels compared a frame, the palette changed in %d\n",
-				       frames, on, first, last, states, exact, total, worstAt, worst, on ? least : 0, changed);
+				printf("ff6 titlerun: %d frames: on in %d (frames %lu to %lu, states %04X), exactly the game's in %d, %ld pixels differing in all (the worst frame %lu: %d), at least %d pixels compared a frame, the palette changed in %d, %.2f ms a picture\n",
+				       frames, on, first, last, states, exact, total, worstAt, worst, on ? least : 0, changed, on ? drawMs / on : 0.0);
 				printf("ff6 titlerun bolts: the game's own: %d found, %d pictures of them drawn by RetroDS, %ld of %ld pixels exactly the game's; RetroDS's own: %d started for %d flashes, out of the clouds in %d of their %d frames\n",
 				       gFound, gPics, gAll - gDiffer, gAll, ownStarted, ownFlashes, ownOut, ownSeen);
 			} else if (!strcmp(s1, "fieldrun")) {
@@ -2464,7 +2467,7 @@ int main(int argc, char** argv) {
 					int map, on, exact, exactBg, least, worst, sprWant, sprFound, gameSpr, gameOther, skipped, held[2], narr;
 					long differ, differBg, compared;
 					unsigned long first, last, worstAt;
-					double ms;
+					double ms, msObjs;
 				} m = { .map = -1 };
 				static uint32_t pic[256 * 224], bg[256 * 224], worstPic[3 * 256 * 224];
 				for (int i = 0; i <= frames; ++i) {
@@ -2474,8 +2477,8 @@ int main(int argc, char** argv) {
 						on = f6FieldOn && e->fb && e->w == 256 && (f6Field.shown.bright >> 4) > 0;
 					}
 					if (m.map >= 0 && (!on || f6Field.shown.map != m.map)) {
-						printf("ff6 fieldrun map %d: frames %lu to %lu (%d, the narration's %d): exactly the game's in %d (backgrounds alone: %d), %ld pixels differing of %ld compared (backgrounds alone: %ld), at least %d a frame, the worst frame %lu: %d | sprites: %d of RetroDS's %d in the game's table, %d of the game's %d not RetroDS's, %d objects not drawn | lines the map holds: %d above the game's first, %d below its last, at the least | %.2f ms a picture\n",
-						       m.map, m.first, m.last, m.on, m.narr, m.exact, m.exactBg, m.differ, m.compared, m.differBg, m.least, m.worstAt, m.worst, m.sprFound, m.sprWant, m.gameOther, m.gameSpr, m.skipped, m.held[0], m.held[1], m.on ? m.ms / m.on : 0.0);
+						printf("ff6 fieldrun map %d: frames %lu to %lu (%d, the narration's %d): exactly the game's in %d (backgrounds alone: %d), %ld pixels differing of %ld compared (backgrounds alone: %ld), at least %d a frame, the worst frame %lu: %d | sprites: %d of RetroDS's %d in the game's table, %d of the game's %d not RetroDS's, %d objects not drawn | lines the map holds: %d above the game's first, %d below its last, at the least | %.2f ms a picture, %.2f with the people\n",
+						       m.map, m.first, m.last, m.on, m.narr, m.exact, m.exactBg, m.differ, m.compared, m.differBg, m.least, m.worstAt, m.worst, m.sprFound, m.sprWant, m.gameOther, m.gameSpr, m.skipped, m.held[0], m.held[1], m.on ? m.ms / m.on : 0.0, m.on ? m.msObjs / m.on : 0.0);
 						if (s4[0] && m.worst > 0) {
 							char name[300], path[1200];
 							snprintf(name, sizeof name, "%s-%d", s4, m.map);
@@ -2494,7 +2497,9 @@ int main(int argc, char** argv) {
 					double t0 = now_ms();
 					ff6_field_draw(e, f6rom, &f6Field, 0, 0, 256, 224, FF6_FIELD_BG, bg);
 					m.ms += now_ms() - t0;
+					t0 = now_ms();
 					ff6_field_draw(e, f6rom, &f6Field, 0, 0, 256, 224, FF6_FIELD_BG | FF6_FIELD_OBJS, pic);
+					m.msObjs += now_ms() - t0;
 					/* (the lines of the game's picture that are the map's own: what each sends the PPU, hdma.asm) */
 					int all = 0, differ = 0, differBg = 0;
 					for (int y = 0; y < 215; ++y) {
