@@ -178,7 +178,13 @@ double ui_display_hz(int view);
 void ui_present_budget(int first, Uint64 frameStart, double budgetMs);
 
 SDL_Renderer* ui_ren(int screen);
-/* Draws a texture (one per view, indexed by view) letterboxed into a screen area. */
+/* Draws a texture (one per view, indexed by view) letterboxed into a screen area.
+ * For every ui_image* call: texPerView must stay where it is, and its
+ * textures alive, until the frame is presented (ui_present). On Android the
+ * call is recorded and played back then, and the pair is read again (so a
+ * picture freed with ui_free_image in between draws nothing). A pair in a
+ * local of the caller's is gone by then: the desktop draws at once and never
+ * shows it, the desktop Android build under the sanitizers does (#120). */
 void ui_image(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal);
 /* the same, alpha (0-255) over its own (a fade) */
 void ui_image_alpha(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, const SDL_Rect* areaLocal, Uint8 alpha);
