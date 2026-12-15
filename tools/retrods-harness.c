@@ -2650,7 +2650,7 @@ int main(int argc, char** argv) {
 				if (f6FieldOn && e->fb && e->w == 256 && s2[0] && above >= 0 && below >= 0 && above + below <= 2000) {
 					int h = above + 224 + below;
 					uint32_t* pic = malloc((size_t) 256 * (size_t) h * 4);
-					printf("ff6 field: staged: %d stopped, %d walking on; the mountaintop's descent %s, an armor over a tile nobody can stand on in %d frames\n", f6Field.held, f6Field.gone, f6Field.groundOn ? "made" : "not made", f6Field.barred);
+					printf("ff6 field: staged: %d stopped, %d walking on; RetroDS's own arrangement of the map's rows %s, an armor over a tile nobody can stand on in %d frames\n", f6Field.held, f6Field.gone, f6Field.groundOn ? "made" : "not made", f6Field.barred);
 					for (int n = 0; n < 50; ++n) {
 						const Ff6FieldStage* st = &f6Field.stage[n];
 						const uint8_t *o = f6Field.shown.obj + 41 * n, *g = f6Field.staged + 41 * n;

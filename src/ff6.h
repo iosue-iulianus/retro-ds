@@ -338,7 +338,14 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
  * read from the cartridge) whose left side stands in snow; the
  * mountaintop's own free rock and twigs lower down. A recipe of places
  * only (src/ff6.c): every tile number comes from the player's game. The
- * armors' way down it (the map's columns 144 to 223) is plain snow. */
+ * armors' way down it (the map's columns 144 to 223) is plain snow.
+ * The castle's foot (the owner's pick from sketches, "C"). The third
+ * scene's map (244) stops halfway down a wall, its row 33 of tiles, with
+ * the map's own flat dark under it. With this the wall is finished with
+ * its own lower two rows (as rows 28 and 29 have them), one more tier
+ * follows (the map's last railing, rows 30 and 31, and a whole wall, across
+ * the picture), and from the map's line 592 the castle fades into what the
+ * map itself shows there, the dark, over 80 lines. */
 #define FF6_FIELD_GROUND 8
 #define FF6_GROUND_ROW0 22
 #define FF6_GROUND_ROWS 26
@@ -380,8 +387,11 @@ typedef struct {
 	Ff6FieldStage stage[50];                    /* FF6_FIELD_STAGED: each object's */
 	uint8_t staged[50 * 41];                    /* the object table as staged */
 	int held, gone;                             /* how many are stopped, how many walk on */
-	uint8_t ground[FF6_GROUND_ROWS * 32];       /* FF6_FIELD_GROUND: the mountaintop's rows of tiles from FF6_GROUND_ROW0 on */
+	uint8_t ground[FF6_GROUND_ROWS * 32];       /* FF6_FIELD_GROUND: the first background's rows of tiles from groundRow0 on */
 	bool groundOn;                              /* made, for this map */
+	int groundRow0, groundRows, groundW;        /* its first row of tiles, how many, and their width in tiles (32 or 64) */
+	int groundPast;                             /* the tile past its last row (the mountaintop's plain snow), or -1: the map's own */
+	int groundFade0, groundFade;                /* from this line of the first background the arrangement fades into the map's own picture, over this many lines (0: no fade) */
 	int barred;                                 /* frames an armor walking on stood over a tile nobody can stand on (the harness's check: none) */
 	int line0;                                  /* the second screen's first row of the game's picture when it is below the game (0: it isn't) */
 	int arrive;                                 /* frames till the mountaintop's armors take their first step (0: not known, or taken) */

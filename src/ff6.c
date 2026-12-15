@@ -988,12 +988,51 @@ static size_t field_lz(const Ff6Rom* rom, uint32_t addr, uint8_t* out, size_t ma
 #define FIELD_MAPS 0xED8F00
 #define FIELD_LAYOUT_AT 0xD9CD90
 #define FIELD_LAYOUTS 0xD9D1B0
-static bool field_layout(const Ff6Rom* rom, int map, uint8_t out[1024]) {
+static bool field_layout(const Ff6Rom* rom, int map, uint8_t* out, int side) {
 	const uint8_t* p = at(rom, FIELD_MAPS + 33 * (uint32_t) map);
-	/* (32 x 32: the first background's size, its two top bits each way) */
-	if ((p[0x17] & 0xF0) != 0x50) return false;
+	/* (the first background's size, its two top bits each way: 16 tiles, 32, 64 or 128) */
+	if ((p[0x17] & 0xF0) != (side == 64 ? 0xA0 : 0x50)) return false;
 	const uint8_t* at3 = at(rom, FIELD_LAYOUT_AT + 3 * (uint32_t) (rd16(p + 13) & 0x3FF));
-	return field_lz(rom, FIELD_LAYOUTS + (at3[0] | at3[1] << 8 | (uint32_t) at3[2] << 16), out, 1024) == 1024;
+	size_t n = (size_t) side * (size_t) side;
+	return field_lz(rom, FIELD_LAYOUTS + (at3[0] | at3[1] << 8 | (uint32_t) at3[2] << 16), out, n) == n;
+}
+
+/* FF6_FIELD_GROUND (ff6.h): the castle's foot, by places alone */
+#define FIELD_CASTLE 244
+static bool field_castle(Ff6FieldView* v, const uint8_t* ram, const Ff6Rom* rom) {
+	static uint8_t map[4096];
+	const Ff6Field* f = &v->shown;
+	enum { ROW0 = 34, ROWS = 8, W = 64 };
+	if (f->mw[0] != 63 || (f->mh[0] & 63) != 63 || !field_layout(rom, FIELD_CASTLE, map, 64)) return false;
+	/* the map in memory is the cartridge's, with nothing under its last wall */
+	for (int r = 0; r < ROW0 + ROWS; ++r) {
+		if (memcmp(ram + 0x10000 + 256 * r, map + 64 * r, 64)) return false;
+		for (int c = 0; r >= ROW0 && c < 64; ++c) {
+			if (map[64 * r + c]) return false;
+		}
+	}
+	memset(v->ground, 0, sizeof v->ground);
+#define PUT(col, row, t) (v->ground[W * ((row) - ROW0) + (col)] = (t))
+#define MAP(col, row) map[64 * (row) + (col)]
+	/* the last wall's lower two rows, as the wall above has them (its rows
+	 * 28 and 29: its left end, its two tiles in turn, its right end), and
+	 * the buttress's slab beside it, its own rows again */
+	for (int r = 34; r < 36; ++r) {
+		for (int c = 0; c < 5; ++c) PUT(c, r, MAP(c, r - 4));
+		PUT(5, r, MAP(9, r - 6)), PUT(6, r, MAP(10, r - 6));
+		for (int c = 7; c < 30; ++c) PUT(c, r, MAP(11 + ((c - 7) & 1), r - 6));
+		PUT(30, r, MAP(26, r - 6)), PUT(31, r, MAP(27, r - 6));
+	}
+	/* one more tier across the picture: the railing (rows 30 and 31), a wall's four rows (32, 33, 28, 29) */
+	static const uint8_t from[6] = { 30, 31, 32, 33, 28, 29 }, first[6] = { 10, 10, 7, 7, 11, 11 };
+	for (int k = 0; k < 6; ++k) {
+		for (int c = 0; c < 34; ++c) PUT(c, 36 + k, MAP(first[k] + (k < 2 ? 0 : c & 1), from[k]));
+	}
+#undef MAP
+#undef PUT
+	v->groundRow0 = ROW0, v->groundRows = ROWS, v->groundW = W, v->groundPast = -1;
+	v->groundFade0 = 592, v->groundFade = 80;
+	return true;
 }
 
 /* FF6_FIELD_GROUND (ff6.h): the mountaintop's descent, by places alone */
@@ -1002,8 +1041,9 @@ static bool field_layout(const Ff6Rom* rom, int map, uint8_t out[1024]) {
 static bool field_ground(Ff6FieldView* v, const uint8_t* ram, const Ff6Rom* rom) {
 	static uint8_t top[1024], cliffs[1024];
 	const Ff6Field* f = &v->shown;
+	if (f->map == FIELD_CASTLE) return field_castle(v, ram, rom);
 	if (f->map != FIELD_MOUNTAINTOP || f->mw[0] != 31 || f->mh[0] != 31) return false;
-	if (!field_layout(rom, FIELD_MOUNTAINTOP, top) || !field_layout(rom, FIELD_CLIFFS, cliffs)) return false;
+	if (!field_layout(rom, FIELD_MOUNTAINTOP, top, 32) || !field_layout(rom, FIELD_CLIFFS, cliffs, 32)) return false;
 	/* the map in memory is the cartridge's, and the cliffs' map has the same tiles: its art and its tiles' pieces (the properties' bits 0 to 27 and 34 to 40 from byte 7) */
 	for (int r = 0; r < 32; ++r) {
 		if (memcmp(ram + 0x10000 + 256 * r, top + 32 * r, 32)) return false;
@@ -1043,14 +1083,17 @@ static bool field_ground(Ff6FieldView* v, const uint8_t* ram, const Ff6Rom* rom)
 		for (int col = from; col < 32; ++col) PUT(col, r, 0);
 	}
 #undef PUT
+	v->groundRow0 = FF6_GROUND_ROW0, v->groundRows = FF6_GROUND_ROWS, v->groundW = 32;
+	v->groundPast = 32 + 10; /* (past the arrangement's last row, never in view: plain snow, as its second row is) */
+	v->groundFade0 = v->groundFade = 0;
 	return true;
 }
 
-/* the first background's tile at a place, the mountaintop's own arrangement from its row on */
+/* the first background's tile at a place, RetroDS's own arrangement from its row on */
 static uint8_t field_tile(const Ff6FieldView* v, const uint8_t* ram, int tx, int ty) {
 	const Ff6Field* f = &v->shown;
-	if (v->groundOn && ty >= FF6_GROUND_ROW0 && ty < FF6_GROUND_ROW0 + FF6_GROUND_ROWS) return v->ground[32 * (ty - FF6_GROUND_ROW0) + (tx & 31)];
-	if (v->groundOn && ty >= FF6_GROUND_ROW0 + FF6_GROUND_ROWS) return v->ground[32 + 10]; /* (past the arrangement's last row, never in view: plain snow, as its second row is) */
+	if (v->groundOn && ty >= v->groundRow0 && ty < v->groundRow0 + v->groundRows) return v->ground[v->groundW * (ty - v->groundRow0) + (tx & (v->groundW - 1))];
+	if (v->groundOn && ty >= v->groundRow0 + v->groundRows && v->groundPast >= 0) return v->ground[v->groundPast];
 	return ram[0x10000 + 256 * (ty & f->mh[0] & 63) + (tx & f->mw[0])];
 }
 
@@ -1319,7 +1362,8 @@ typedef struct {
 	int nSpr;
 	int back[2];         /* the second background's flat colour past its first line and its last (-1: not worked out yet) */
 	const Ff6FieldStage* stage; /* FF6_FIELD_STAGED: a stopped object's art is its own, from the cartridge */
-	const uint8_t* ground;      /* FF6_FIELD_GROUND: the first background's rows of tiles from FF6_GROUND_ROW0 on */
+	const uint8_t* ground;      /* FF6_FIELD_GROUND: the first background's rows of tiles from groundRow0 on */
+	int groundRow0, groundRows, groundW;
 } FieldSrc;
 
 /* a row of the first or second background: each pixel's colour number (0:
@@ -1329,7 +1373,7 @@ static void field_row12(const FieldSrc* s, int which, int mx, int my, int w, uin
 	const uint8_t* map = s->ram + 0x10000 + 0x4000 * which + 256 * ((my >> 4) & s->f->mh[which] & 63);
 	const uint8_t* set = s->ram + 0x1C000 + 0x800 * which + 0x400 * ((my >> 3) & 1);
 	int mw = s->f->mw[which];
-	if (!which && s->ground && (my >> 4) >= FF6_GROUND_ROW0 && (my >> 4) < FF6_GROUND_ROW0 + FF6_GROUND_ROWS) map = s->ground + 32 * ((my >> 4) - FF6_GROUND_ROW0), mw = 31;
+	if (!which && s->ground && (my >> 4) >= s->groundRow0 && (my >> 4) < s->groundRow0 + s->groundRows) map = s->ground + s->groundW * ((my >> 4) - s->groundRow0), mw = s->groundW - 1;
 	for (int x = 0; x < w;) {
 		int px = mx + x, sub = px & 7, n = 8 - sub < w - x ? 8 - sub : w - x;
 		uint16_t en = rd16(set + 0x200 * ((px >> 3) & 1) + 2 * map[(px >> 4) & mw]);
@@ -1512,7 +1556,11 @@ void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, 
 	 * black); of those, the ones the first background's map has. Past the
 	 * map, one flat colour: the commonest of the map's edge line there */
 	int mapW = (f->mw[0] + 1) * 16, mapH = ((f->mh[0] & 63) + 1) * 16;
-	if ((what & FF6_FIELD_GROUND) && (what & FF6_FIELD_STAGED) && v->groundOn) s.ground = v->ground, mapH = (FF6_GROUND_ROW0 + FF6_GROUND_ROWS) * 16;
+	if ((what & FF6_FIELD_GROUND) && (what & FF6_FIELD_STAGED) && v->groundOn) {
+		s.ground = v->ground, s.groundRow0 = v->groundRow0, s.groundRows = v->groundRows, s.groundW = v->groundW;
+		if (mapH < (v->groundRow0 + v->groundRows) * 16) mapH = (v->groundRow0 + v->groundRows) * 16;
+	}
+	int fade0 = s.ground ? v->groundFade0 : 0, fade = s.ground ? v->groundFade : 0;
 	int c0 = col0 < 8 ? 8 : col0, c1 = col0 + w > 248 ? 248 : col0 + w;
 	if (c0 < 8 - f->x[0]) c0 = 8 - f->x[0];
 	if (c1 > mapW + 8 - f->x[0]) c1 = mapW + 8 - f->x[0];
@@ -1524,6 +1572,20 @@ void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, 
 		uint32_t* o = out + (size_t) y * (size_t) w + (c0 - col0);
 		if (edge < 0) {
 			field_line(&s, r, c0, c1 - c0, what, row);
+			if (fade > 0 && line >= fade0 && line < (s.groundRow0 + s.groundRows) * 16) {
+				/* (the castle's foot: the arrangement fading, line by line, into what the map itself shows there) */
+				static uint16_t under[FIELD_MAX_W];
+				int k = line - fade0 < fade ? line - fade0 : fade;
+				const uint8_t* ground = s.ground;
+				s.ground = NULL;
+				field_line(&s, r, c0, c1 - c0, what, under);
+				s.ground = ground;
+				for (int i = 0; i < c1 - c0; ++i) {
+					int mix = 0;
+					for (int q = 0; q < 15; q += 5) mix |= (((row[i] >> q & 31) * (fade - k) + (under[i] >> q & 31) * k + fade / 2) / fade) << q;
+					row[i] = (uint16_t) mix;
+				}
+			}
 		} else {
 			if (fill[edge] < 0) {
 				/* (the map's first or last row of tiles, as it would be drawn

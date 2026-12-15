@@ -206,6 +206,13 @@ void ff6_tick(void) {
 			held = field->held, gone = field->gone;
 			fprintf(stderr, "ff6: the narration's people as staged, frame %d of it: %d stopped where the map bars the way, %d armor(s) walking on\n", fieldFrames, held, gone);
 		}
+		/* (and each map whose rows past the game's own screen are RetroDS's arrangement of its tiles) */
+		static int arranged = -1;
+		int map = fieldOn && (fieldWhat & FF6_FIELD_GROUND) && field->groundOn ? field->shown.map : -1;
+		if (map != arranged) {
+			if (map >= 0) fprintf(stderr, "ff6: the narration's map %d carried on past its own rows: %d rows of its tiles from row %d\n", map, field->groundRows, field->groundRow0);
+			arranged = map;
+		}
 		if (++fieldFrames == 1) {
 			fprintf(stderr, "ff6: the narration's scenes %s (FF6-9)\n", nScreens != 2 ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
 			if (line0) fprintf(stderr, "ff6: the second screen's first row is the game's row %d (the gap %g mm)\n", line0, (double) ui_screen_gap_mm());
