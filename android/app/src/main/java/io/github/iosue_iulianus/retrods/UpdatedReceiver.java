@@ -92,8 +92,7 @@ public class UpdatedReceiver extends BroadcastReceiver {
             Log.i(TAG, "updated: not by RetroDS's own updater" + (at != 0 ? " (its last one began " + age / 1000 + " s ago)" : "") + ": nothing to do");
             return;
         }
-        Log.i(TAG, "updated: by RetroDS's own updater, " + age / 1000 + " s after the APK was handed over (Android " + Build.VERSION.RELEASE + ")");
-        LauncherActivity.launchLog(c, "updated by RetroDS's own updater: opening the game list, or a notification to");
+        say(c, "updated: by RetroDS's own updater, " + age / 1000 + " s after the APK was handed over (Android " + Build.VERSION.RELEASE + "): opening the game list");
         opened = false;
         try {
             c.startActivity(new Intent(c, LauncherActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -104,7 +103,7 @@ public class UpdatedReceiver extends BroadcastReceiver {
         final PendingResult pending = goAsync();
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             try {
-                if (opened) Log.i(TAG, "updated: RetroDS opened by itself");
+                if (opened) say(c, "updated: RetroDS opened by itself");
                 else notifyUpdated(c);
             } finally {
                 pending.finish();
@@ -123,7 +122,7 @@ public class UpdatedReceiver extends BroadcastReceiver {
         ch.setShowBadge(false);
         nm.createNotificationChannel(ch);
         if (how(c) != HOW_NOTIFICATION) {
-            Log.i(TAG, "updated: Android didn't open RetroDS, and notifications aren't allowed: nothing shown");
+            say(c, "updated: Android didn't open RetroDS, and notifications aren't allowed: nothing shown");
             return;
         }
         PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, LauncherActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -138,6 +137,11 @@ public class UpdatedReceiver extends BroadcastReceiver {
                 .setCategory(Notification.CATEGORY_STATUS)
                 .build();
         nm.notify(NOTE_ID, n);
-        Log.i(TAG, "updated: Android didn't open RetroDS: the notification is up");
+        say(c, "updated: Android didn't open RetroDS: the notification is up");
+    }
+
+    /** (the system's log, and launch.log: a player's bug report carries it, and some systems' logs keep only errors) */
+    private static void say(Context c, String line) {
+        LauncherActivity.launchLog(c, line);
     }
 }

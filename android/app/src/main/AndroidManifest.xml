@@ -37,6 +37,7 @@
         android:allowBackup="false"
         android:hardwareAccelerated="true"
         android:requestLegacyExternalStorage="true"
+        android:usesCleartextTraffic="${cleartext}"
         android:theme="@style/RetroDS.Game">
 
         <activity

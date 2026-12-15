@@ -38,6 +38,10 @@ android {
         targetSdk 34
         versionCode runNumber
         versionName appVersion
+        // Plain HTTP only in a local build: tools/update_mock.py's release, reached
+        // from the Duo through adb reverse (a real update tried on the device, #89).
+        // CI's builds, and so every release, refuse it as Android does by default.
+        manifestPlaceholders = [cleartext: localBuild ? "true" : "false"]
         ndk {
             abiFilters "arm64-v8a"
         }
