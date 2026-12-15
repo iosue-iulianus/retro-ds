@@ -118,6 +118,13 @@ and came out wrong.
 in `ui.c`), so an SDL texture colour or alpha mod set round one `ui_*` call
 and put back after it never reaches the picture: pass it through the op
 (`ui_image_alpha`). The desktop draws at once and doesn't show the bug.
+For the same reason **the texture pair given to a `ui_image*` call must
+outlive the frame**: the op keeps the pair's address and reads it again at
+playback (so a picture freed in between draws nothing), and a pair in a
+local of the caller's is gone by then. The game list's logo was one (#120):
+the desktop Android build crashed as the list opened, and a device read
+whatever was left on the stack (on the Duo, the logo's own pointer still,
+by luck). `tools/androidtest/smoke.sh` under the sanitizers shows one.
 
 **Android's own text boxes** (a sign-in, a key, a bug report's note) open on
 the game activity's display, the top screen: on the second display the
@@ -279,6 +286,7 @@ one answer, `RetrodxBridge.nativeAnswer`.
 for the Java side (`build/host/retrods-android`): the second display at any
 size (`STUB_SECOND=WxH`, or `none` for one display, with a hinge), the
 folder picker, the sign-in box, the update path, the menus' Android-only
-rows (Video clips, Folders, Rotation). `scripts/pr-check.sh` builds it
+rows (Video clips, Folders, Rotation). `scripts/pr-check.sh` builds it,
+plain and under the sanitizers, and runs it for a moment (`smoke.sh`, #120)
 when a pull request changes Android-side code, and with `--full`. Its
 README says how.
