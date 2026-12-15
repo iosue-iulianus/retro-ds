@@ -893,6 +893,289 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
 	}
 }
 
+/* Issue #151: the field's picture (ff6.h). The disassembly's field/map.asm
+ * (the maps and their tiles), hdma.asm (what each line sends the PPU),
+ * obj.asm (DrawObjSprites: where an object's two sprites go). */
+#define EV_NARRATION 0xCC985B     /* the narration's script, to its return */
+#define EV_NARRATION_END 0xCC9A4E
+#define FIELD_MAX_W 640
+#define FIELD_BTM_FLIP 0xC0CDBA   /* BtmSpriteHFlip: a pose's lower sprite mirrored (the upper: poses 64 on) */
+
+bool ff6_narration(Emu* e, const Ff6Rom* rom) {
+	/* (the script's first command, a switch set, and its last, a return) */
+	if (!rom || *at(rom, EV_NARRATION) != 0xD2 || *at(rom, EV_NARRATION_END) != 0xFE) return false;
+	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0xC00182) return false;
+	uint32_t pc = emu_read24(e, 0x7E00E5);
+	return pc >= EV_NARRATION && pc <= EV_NARRATION_END;
+}
+
+static void field_read(Emu* e, Ff6Field* f) {
+	memset(f, 0, sizeof *f);
+	size_t wn = 0;
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!ram || wn < 0x20000) return;
+	f->map = rd16(ram + 0x82) & 0x1FF;
+	for (int k = 0; k < 3; ++k) {
+		/* (the shake's offsets, $074C on: added to each background's line, hdma.asm's UpdateScrollHDMA) */
+		f->x[k] = (int16_t) rd16(ram + 0x5C + 8 * k);
+		f->y[k] = (int16_t) rd16(ram + 0x60 + 8 * k), f->yoff[k] = (int16_t) rd16(ram + 0x074C + 2 * k);
+		f->mw[k] = ram[0x86 + 2 * k], f->mh[k] = ram[0x87 + 2 * k];
+	}
+	f->bright = ram[0x4C];
+	f->tm = ram[0x8163], f->ts = ram[0x8164], f->mathsel = ram[0x8C63], f->math = ram[0x8C64];
+	/* (the fixed colour: two writes to $2132 a line, each a value for the channels its top bits name) */
+	for (int k = 0; k < 2; ++k) {
+		uint8_t b = ram[0x8753 + k];
+		for (int c = 0; c < 3; ++c) {
+			if (b & (0x20 << c)) f->fixed = (uint16_t) ((f->fixed & ~(31 << 5 * c)) | (b & 31) << 5 * c);
+		}
+	}
+	f->flags = ram[0x0521], f->bg3hi = ram[0x0522] & 0x80;
+	f->shake = (int16_t) rd16(ram + 0x7F);
+	for (int i = 0; i < 256; ++i) f->pal[i] = rd16(ram + 0x7400 + 2 * i);
+	memcpy(f->obj, ram + 0x0867, sizeof f->obj);
+	memcpy(f->active, ram + 0x0803, sizeof f->active);
+	f->nActive = ram[0xDD];
+}
+
+bool ff6_field_tick(Ff6FieldView* v, Emu* e) {
+	size_t vn = 0;
+	const uint8_t* vram = emu_memory(e, EMU_MEM_VRAM, &vn);
+	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0xC00182 || !vram || vn < 0x10000) {
+		v->n = 0;
+		return false;
+	}
+	for (int k = FF6_FIELD_LAG; k > 0; --k) {
+		v->read[k] = v->read[k - 1];
+		memcpy(v->vram[k], v->vram[k - 1], sizeof v->vram[k]);
+	}
+	field_read(e, &v->read[0]);
+	memcpy(v->vram[0], vram, sizeof v->vram[0]);
+	/* (a new map: its tiles and palette load with the screen dark; nothing older is of it) */
+	if (v->n > 0 && v->read[0].map != v->read[FF6_FIELD_LAG > v->n ? v->n : FF6_FIELD_LAG].map) v->n = 0;
+	if (v->n <= FF6_FIELD_LAG) ++v->n;
+	if (v->n <= FF6_FIELD_LAG) return false;
+	v->shown = v->read[FF6_FIELD_LAG];
+	/* (the brightness: this frame's, which the game steps and sends in its
+	 * interrupt (screen.asm's UpdateBrightness); but a fade in is begun
+	 * after the interrupt, from black: that frame's picture was still black) */
+	v->shown.bright = v->read[1].bright ? v->read[0].bright : 0;
+	return true;
+}
+
+/* an object's sprites in the game's table: obj.asm's ObjSpriteVRAMTbl (the
+ * tile of each of the 24 places in the animation queue) */
+int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, Ff6FieldSprite* out, int* skipped) {
+	int n = 0, normal = 0xA0, high = 0x20, low = 0x20;
+	if (skipped) *skipped = 0;
+	for (int k = 0; k < 24 && 2 * k < f->nActive; ++k) {
+		unsigned at0 = rd16(f->active + 2 * k);
+		if (at0 + 41 > sizeof f->obj) continue;
+		const uint8_t* o = f->obj + at0;
+		if (!(o[0] & 0x80)) continue; /* (not visible) */
+		/* (special graphics, and a chocobo, an armor or a raft: not drawn here) */
+		if ((o[1] & 0xE0) == 0x80 || (!(o[0x25] & 0x20) && (o[1] & 0x60))) {
+			if (skipped) ++*skipped;
+			continue;
+		}
+		int bg = o[0x15] & 0x80 ? 1 : 0; /* (it moves with the second background) */
+		/* (the game's own sum: its carry is clear at the first subtraction) */
+		int y = (int16_t) (rd16(o + 6) - f->y[bg] - 1 - f->shake - rd16(o + 8));
+		int x = (int16_t) (rd16(o + 3) - f->x[bg] + 8);
+		int pose = o[0x0F] & 0x7F, tile = (o[0x28] >> 1 & 3) * 4 + (o[0x28] >> 3) * 0x20;
+		uint8_t top = (uint8_t) ((pose & 0x40) | o[0x19]), btm = (uint8_t) (*at(rom, FIELD_BTM_FLIP + (uint32_t) pose) | o[0x1A]);
+		int it, ib;
+		switch (o[0x25] & 0xC0) {
+		case 0x00: normal -= 4, it = 16 + normal / 4, ib = 64 + normal / 4; break;
+		case 0x40: high -= 4, it = high / 4, ib = 8 + high / 4; break;
+		default: low -= 4, it = 112 + low / 4, ib = 120 + low / 4; break;
+		}
+		if (n + 2 > 64 || normal < 0 || high < 0 || low < 0) break;
+		out[n++] = (Ff6FieldSprite) { .x = x, .y = y - 16, .index = it, .tile = (uint8_t) tile, .attr = top };
+		out[n++] = (Ff6FieldSprite) { .x = x, .y = y, .index = ib, .tile = (uint8_t) (tile + 2), .attr = btm };
+	}
+	return n;
+}
+
+typedef struct {
+	const uint8_t* ram;  /* work RAM now: the maps, their tiles' pieces */
+	const uint8_t* vram; /* video memory as the picture's backgrounds had it: the frame before's (the game sends its animated tiles after the picture's last line) */
+	const uint8_t* objs; /* and as its sprites had it: this frame's (their art is sent at the interrupt, before the picture) */
+	const Ff6Field* f;
+	Ff6FieldSprite spr[64]; /* back to front */
+	int nSpr;
+} FieldSrc;
+
+/* a row of the first or second background: each pixel's colour number (0:
+ * clear) and its tile's priority. mx, my: the background's own column of
+ * the row's first pixel, and its line */
+static void field_row12(const FieldSrc* s, int which, int mx, int my, int w, uint8_t* idx, uint8_t* pr) {
+	const uint8_t* map = s->ram + 0x10000 + 0x4000 * which + 256 * ((my >> 4) & s->f->mh[which] & 63);
+	const uint8_t* set = s->ram + 0x1C000 + 0x800 * which + 0x400 * ((my >> 3) & 1);
+	int mw = s->f->mw[which];
+	for (int x = 0; x < w;) {
+		int px = mx + x, sub = px & 7, n = 8 - sub < w - x ? 8 - sub : w - x;
+		uint16_t en = rd16(set + 0x200 * ((px >> 3) & 1) + 2 * map[(px >> 4) & mw]);
+		const uint8_t* t = s->vram + 32 * (en & 0x3FF);
+		int ty = en & 0x8000 ? 7 - (my & 7) : my & 7, base = en >> 6 & 0x70;
+		uint8_t b0 = t[2 * ty], b1 = t[2 * ty + 1], b2 = t[16 + 2 * ty], b3 = t[17 + 2 * ty], p = en >> 13 & 1;
+		for (int k = 0; k < n; ++k) {
+			int sh = en & 0x4000 ? sub + k : 7 - sub - k;
+			int c = (b0 >> sh & 1) | (b1 >> sh & 1) << 1 | (b2 >> sh & 1) << 2 | (b3 >> sh & 1) << 3;
+			idx[x + k] = (uint8_t) (c ? base | c : 0), pr[x + k] = p;
+		}
+		x += n;
+	}
+}
+
+/* a row of the third background (map.asm's bg3 rows: a map byte is a tile
+ * of four 2-bit pieces and its two flips, its palette at 7F:D000) */
+static void field_row3(const FieldSrc* s, int mx, int my, int w, uint8_t* idx) {
+	const uint8_t* map = s->ram + 0x18000 + 256 * ((my >> 4) & s->f->mh[2] & 63);
+	int mw = s->f->mw[2];
+	for (int x = 0; x < w;) {
+		int px = mx + x, sub = px & 7, n = 8 - sub < w - x ? 8 - sub : w - x;
+		uint8_t m = map[(px >> 4) & mw];
+		int qx = (px >> 3) & 1, qy = (my >> 3) & 1, ty = my & 7;
+		if (m & 0x40) qx ^= 1;
+		if (m & 0x80) qy ^= 1, ty = 7 - ty;
+		const uint8_t* t = s->vram + 0x6000 + 16 * ((m & 0x3F) * 4 + qy * 2 + qx);
+		int base = s->ram[0x1D000 + (m & 0x3F)] & 0x1C;
+		uint8_t b0 = t[2 * ty], b1 = t[2 * ty + 1];
+		for (int k = 0; k < n; ++k) {
+			int sh = m & 0x40 ? sub + k : 7 - sub - k;
+			int c = (b0 >> sh & 1) | (b1 >> sh & 1) << 1;
+			idx[x + k] = (uint8_t) (c ? base | c : 0);
+		}
+		x += n;
+	}
+}
+
+/* the sprites on a picture row: each pixel's colour number (0: none) and priority */
+static void field_row_objs(const FieldSrc* s, int r, int col0, int w, uint8_t* idx, uint8_t* pr) {
+	memset(idx, 0, (size_t) w);
+	for (int i = 0; i < s->nSpr; ++i) {
+		const Ff6FieldSprite* sp = &s->spr[i];
+		if (r < sp->y || r >= sp->y + 16 || sp->x + 16 <= col0 || sp->x >= col0 + w) continue;
+		int ty = sp->attr & 0x80 ? 15 - (r - sp->y) : r - sp->y;
+		for (int k = 0; k < 16; ++k) {
+			int ox = sp->x + k - col0;
+			if (ox < 0 || ox >= w) continue;
+			int tx = sp->attr & 0x40 ? 15 - k : k;
+			int t = ((sp->tile + (tx >> 3)) & 0x0F) | ((sp->tile + 16 * (ty >> 3)) & 0xF0) | (sp->attr & 1) << 8;
+			int c = pix(s->objs + 0xC000 + 32 * t, 4, tx & 7, ty & 7);
+			if (c) idx[ox] = (uint8_t) (0x80 | (sp->attr & 0x0E) << 3 | c), pr[ox] = sp->attr >> 4 & 3;
+		}
+	}
+}
+
+/* A picture row as the PPU puts it together in mode 1 with the third
+ * background's priority bit (the field's $2105 is 9): 15-bit colours, the
+ * brightness not yet applied. The front pixel of the main screen's layers;
+ * where its layer takes colour math, the front pixel of the sub screen's
+ * (or the fixed colour, never halved) added or subtracted */
+static void field_row(const FieldSrc* s, int r, int col0, int w, int what, uint16_t* o) {
+	static uint8_t i1[FIELD_MAX_W], p1[FIELD_MAX_W], i2[FIELD_MAX_W], p2[FIELD_MAX_W], i3[FIELD_MAX_W], io[FIELD_MAX_W], po[FIELD_MAX_W];
+	const Ff6Field* f = s->f;
+	/* (the PPU's: the picture's row r shows a background's line scroll + r + 1) */
+	field_row12(s, 0, f->x[0] - 8 + col0, f->y[0] + f->yoff[0] + r + 1, w, i1, p1);
+	field_row12(s, 1, f->x[1] - 8 + col0, f->y[1] + f->yoff[1] + r + 1, w, i2, p2);
+	field_row3(s, f->x[2] - 8 + col0, f->y[2] + f->yoff[2] + r + 1, w, i3);
+	if (what & FF6_FIELD_OBJS) field_row_objs(s, r, col0, w, io, po);
+	else memset(io, 0, (size_t) w);
+	for (int x = 0; x < w; ++x) {
+		int front[2] = { 0, 0 }, src[2] = { 5, 5 }; /* (5: nothing, the backdrop) */
+		for (int k = 0; k < 2; ++k) {
+			int on = k ? f->ts : f->tm, c = 0, from = 5;
+			bool obj = (on & 0x10) && io[x], b1 = (on & 1) && i1[x], b2 = (on & 2) && i2[x], b3 = (on & 4) && i3[x];
+			if (b3 && f->bg3hi) c = i3[x], from = 2;
+			else if (obj && po[x] == 3) c = io[x], from = 4;
+			else if (b1 && p1[x]) c = i1[x], from = 0;
+			else if (b2 && p2[x]) c = i2[x], from = 1;
+			else if (obj && po[x] == 2) c = io[x], from = 4;
+			else if (b1) c = i1[x], from = 0;
+			else if (b2) c = i2[x], from = 1;
+			else if (obj) c = io[x], from = 4;
+			else if (b3) c = i3[x], from = 2;
+			front[k] = c, src[k] = from;
+			/* (the sub screen is asked for only where the main screen's pixel takes colour math) */
+			if (!k && !(f->math >> from & 1)) break;
+			if (!k && from == 4 && c < 0xC0) break; /* (sprites: only their palettes 4 to 7) */
+		}
+		uint16_t c = f->pal[front[0]];
+		bool math = f->math >> src[0] & 1 && !(src[0] == 4 && front[0] < 0xC0);
+		if (math) {
+			bool sub = f->mathsel & 2, nothing = sub && src[1] == 5;
+			uint16_t d = !sub || nothing ? f->fixed : f->pal[front[1]];
+			bool half = f->math & 0x40 && !nothing;
+			int ch[3];
+			for (int q = 0; q < 3; ++q) {
+				int a = c >> 5 * q & 31, b = d >> 5 * q & 31;
+				int v = f->math & 0x80 ? a - b : a + b;
+				if (half) v >>= 1;
+				ch[q] = v < 0 ? 0 : v > 31 ? 31 : v;
+			}
+			c = (uint16_t) (ch[0] | ch[1] << 5 | ch[2] << 10);
+		}
+		o[x] = c;
+	}
+}
+
+void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, int line0, int w, int h, int what, uint32_t* out) {
+	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
+	size_t wn = 0;
+	FieldSrc s = { .ram = emu_memory(e, EMU_MEM_WRAM, &wn), .vram = v->vram[FF6_FIELD_LAG], .objs = v->vram[0], .f = &v->shown };
+	if (!s.ram || wn < 0x20000 || v->n <= FF6_FIELD_LAG || w > FIELD_MAX_W) return;
+	const Ff6Field* f = s.f;
+	if (rom && (what & FF6_FIELD_OBJS)) {
+		/* (the game's table, front first: drawn from its far end) */
+		Ff6FieldSprite list[64];
+		int n = ff6_field_sprites(rom, f, list, NULL);
+		for (int index = 127; index >= 0; --index) {
+			for (int i = 0; i < n; ++i) {
+				if (list[i].index == index) s.spr[s.nSpr++] = list[i];
+			}
+		}
+	}
+	/* the brightness, as the core's own table: to the nearest */
+	int bright = f->bright >> 4;
+	uint8_t lit[32];
+	for (int i = 0; i < 32; ++i) {
+		int c = (i * bright * 2 + 15) / 30;
+		lit[i] = (uint8_t) (c << 3 | c >> 2);
+	}
+	/* The game shows its columns 8 to 247 (its window masks the rest:
+	 * black); of those, the ones the first background's map has. Past the
+	 * map, one flat colour: the commonest of the map's edge line there */
+	int mapW = (f->mw[0] + 1) * 16, mapH = ((f->mh[0] & 63) + 1) * 16;
+	int c0 = col0 < 8 ? 8 : col0, c1 = col0 + w > 248 ? 248 : col0 + w;
+	if (c0 < 8 - f->x[0]) c0 = 8 - f->x[0];
+	if (c1 > mapW + 8 - f->x[0]) c1 = mapW + 8 - f->x[0];
+	if (c1 <= c0) return;
+	static uint16_t row[FIELD_MAX_W];
+	int fill[2] = { -1, -1 };
+	for (int y = 0; y < h; ++y) {
+		int r = line0 + y, line = f->y[0] + f->yoff[0] + r + 1, edge = line < 0 ? 0 : line >= mapH ? 1 : -1;
+		uint32_t* o = out + (size_t) y * (size_t) w + (c0 - col0);
+		if (edge < 0) {
+			field_row(&s, r, c0, c1 - c0, what, row);
+		} else {
+			if (fill[edge] < 0) {
+				/* (the map's first or last line, as it would be drawn there, without the people) */
+				field_row(&s, (edge ? mapH - 1 : 0) - f->y[0] - f->yoff[0] - 1, c0, c1 - c0, FF6_FIELD_BG, row);
+				int best = 0;
+				for (int i = 0; i < c1 - c0; ++i) {
+					int same = 0;
+					for (int k = 0; k < c1 - c0; ++k) same += row[k] == row[i];
+					if (same > best) best = same, fill[edge] = row[i];
+				}
+			}
+			for (int i = 0; i < c1 - c0; ++i) row[i] = (uint16_t) fill[edge];
+		}
+		for (int i = 0; i < c1 - c0; ++i) o[i] = 0xFF000000u | (uint32_t) lit[row[i] >> 10 & 31] << 16 | (uint32_t) lit[row[i] >> 5 & 31] << 8 | lit[row[i] & 31];
+	}
+}
+
 void ff6_party_read(Emu* e, Ff6Party* p) {
 	memset(p, 0, sizeof(*p));
 	bool field = ff6_part(e) == FF6_FIELD;

@@ -280,6 +280,67 @@ typedef struct {
 void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e, int line0, int lines);
 void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int w, int h, uint32_t* out);
 
+/* Issue #151 (the opening narration's scenes), not a rule yet: the field's
+ * picture, for any lines and columns of the game's picture, past its edges
+ * too. The field (towns, dungeons, the narration's four scenes) is mode 1:
+ * two backgrounds of 16 x 16 tiles and a third of 2-bit ones, each map kept
+ * whole in work RAM (7F:0000, 7F:4000, 7F:8000: a byte a tile, 256 a row),
+ * their tiles' four pieces at 7F:C000 and 7F:C800 (the third's palettes at
+ * 7F:D000); the art and its animation in video memory, the palette at
+ * $7400. The game shows 240 columns (8 to 247, its window masks the rest)
+ * and its lines 7 to 214; its row y shows the first background's line
+ * $60 + y, its column x the map's column $5C + x - 8.
+ * ff6_field_tick, after every frame while the field program runs: reads
+ * the game, and puts in `shown` what the picture just made was drawn with
+ * (the values of one frame before, video memory's too: the game sends its
+ * animated tiles after the picture's last line). False: not the field, or
+ * not read long enough. ff6_field_draw: w x h pixels, ABGR, from picture
+ * row line0 and column col0 on: the backgrounds as the PPU puts them
+ * together (priorities, the third background's colour math against the sub
+ * screen), with FF6_FIELD_OBJS the map's people too, placed from the
+ * game's object table as its own code places them (walking characters
+ * only: no vehicles, no special graphics). Past the first background's map
+ * above its first line and below its last: one flat colour, the commonest
+ * of the map's edge line there; beside the game's 240 columns, black, as
+ * beside the game's own picture. Reads only. */
+#define FF6_FIELD_LAG 1
+#define FF6_FIELD_BG 1
+#define FF6_FIELD_OBJS 2
+typedef struct {
+	uint16_t map;                  /* $82 */
+	int16_t x[3], y[3];            /* the three backgrounds' scroll ($5C, $60; $64, $68; $6C, $70) */
+	int16_t yoff[3];               /* a shaking screen's offsets to their lines ($074C on) */
+	uint8_t mw[3], mh[3];          /* each map's width and height in tiles, less one ($86 to $8B) */
+	uint8_t bright;                /* $4C: the brightness in its high four bits */
+	uint8_t tm, ts, mathsel, math; /* what the map's own lines send to $212C, $212D, $2130, $2131 ($8163, $8164, $8C63, $8C64) */
+	uint16_t fixed;                /* the fixed colour ($8753) */
+	uint8_t flags;                 /* $0521: wavy backgrounds, spotlights */
+	bool bg3hi;                    /* $0522 bit 7: the third background in front */
+	int16_t shake;                 /* $7F: the sprites' offset while the screen shakes */
+	uint16_t pal[256];             /* $7400 */
+	uint8_t obj[50 * 41];          /* the objects ($0867) */
+	uint8_t active[48], nActive;   /* the objects in the order the game draws them ($0803, $DD) */
+} Ff6Field;
+typedef struct {
+	Ff6Field read[FF6_FIELD_LAG + 1];           /* after each frame, the newest first */
+	uint8_t vram[FF6_FIELD_LAG + 1][0x10000];   /* video memory after each */
+	int n;
+	Ff6Field shown;
+} Ff6FieldView;
+bool ff6_field_tick(Ff6FieldView* v, Emu* e);
+void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, int line0, int w, int h, int what, uint32_t* out);
+/* the sprites ff6_field_draw would make for the map's people, as the game's
+ * sprite table has them (x, y, tile, attributes; its index in the table):
+ * for a check against the game's own table. Returns how many (64 at most) */
+typedef struct {
+	int x, y, index;
+	uint8_t tile, attr;
+} Ff6FieldSprite;
+int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, Ff6FieldSprite* out, int* skipped);
+/* the opening's narration is running (its event script, CC/985B on, called
+ * by the start-up script after the title, with New Game or left alone) */
+bool ff6_narration(Emu* e, const Ff6Rom* rom);
+
 void ff6_party_read(Emu* e, Ff6Party* p);
 /* FF6-5: when the party screen shows. The player has control when the game
  * itself would open its menu: on the field no event script running, on
