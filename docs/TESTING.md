@@ -182,7 +182,11 @@ feedback is in. What it runs:
 - **the desktop Android build** (`tools/androidtest/`) when the branch
   changes Android-side code (its `ANDROID` list and the sources with an
   `#ifdef __ANDROID__`, #82): "androidtest: skipped (no Android changes)"
-  on the Host: line otherwise.
+  on the Host: line otherwise. It is built plain and under the sanitizers
+  and **run for a moment** (`tools/androidtest/smoke.sh`, #120: the game
+  list, Settings, a game, its pause menu, quit, with the GPU's renderer and
+  the software one): a crash or a sanitizer's report fails the check. Only
+  built, it crashed as the game list opened for days and nothing saw it.
 
 Not the whole theme check: when the branch changes what the check draws
 it says so, and the session runs `tools/theme_check.py --pages` on the

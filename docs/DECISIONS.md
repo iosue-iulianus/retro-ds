@@ -218,6 +218,13 @@ The menus as they are today are `docs/MENUS.md`; this is why.
 - **Update checks** on every game list open and every return to the app,
   at most every ten minutes (Dec 7, 2026): a daily check missed a release
   made the same afternoon.
+- **After its own update RetroDS comes back** (Dec 10, 2026, #89): it
+  opens again by itself where Android allows (Android 8 and 9), else a
+  notification, "RetroDS was updated. Tap to open.", never silence. The
+  notification permission is asked only when needed (Android 13 and
+  later, as the player chooses Update now). No "Display over other apps"
+  permission for this: too heavy. Android 10 and later allow nothing
+  closer (looked up Dec 15, 2026: `docs/ANDROID.md`, Updates).
 - **Two APKs a release** (Dec 6, 2026, #35): the updater takes the
   `-update.apk`, so GitHub's download counts tell new installs from
   updates (`docs/RELEASING.md`). From the next release the update file is

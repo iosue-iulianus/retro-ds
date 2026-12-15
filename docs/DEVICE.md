@@ -132,6 +132,46 @@ PC, pure white on the Duo). Pass a tint or fade through the op
 `scripts/duo-reports.sh` pulls the owner's bug reports (`--now` makes one
 from here); `tools/replay.py` plays one back on the PC (`docs/TESTING.md`).
 
+## A real update on the Duo
+
+The in-app updater, tried end to end against `tools/update_mock.py` (#89:
+done Dec 15, 2026, Android 16). It needs two local builds of one commit,
+the second with a higher version code (`GITHUB_RUN_NUMBER=N
+scripts/build-local.sh`, the APK copied aside after each): Android refuses
+a lower one, so every such run raises the Duo's code by one for good (CI's
+run numbers are far above; another worktree's older APK then needs a
+rebuild, which takes the new code by itself).
+
+1. `scripts/install-duo.sh` the first build. Serve the second:
+   `python3 tools/update_mock.py --apk SECOND.apk --update-asset`, and
+   `adb.exe reverse tcp:8098 tcp:8098` (the Duo's 127.0.0.1:8098 is then
+   the PC's; check with `adb.exe shell curl -s http://127.0.0.1:8098/x`,
+   which the mock prints). Only a local build can reach it: plain HTTP is
+   allowed in `build-local.sh`'s builds and refused in CI's.
+2. Start RetroDS in `RetroDS/test-run/` as `duo-run` does (a `.testrun`
+   with its `--state-dir`, `--save_dir` and `--asset_dir`, plus
+   `--update_check=1 --update_url=http://127.0.0.1:8098/repos/iosue-iulianus/retro-ds/releases/latest`
+   and an input script that presses A once the notice is up, about tick
+   600). `duo-run.sh` itself turns the check off and ends the run, so this
+   is done by hand. A kept test folder was checked moments ago: the next
+   automatic check is ten minutes away (`states/update.cfg`, `last_check`).
+3. Android's own dialogs (notifications, the installer's "Do you want to
+   update this app?") are found with `uiautomator dump --windows` and
+   answered with `input -d 0 tap X Y`: they open on the top screen.
+4. What happened is in `RetroDS/launch.log` ("updated: ..."; the Duo's
+   system log keeps little below errors, though its "Background activity
+   launch blocked!" line is there), `dumpsys notification --noredact`, and
+   `dumpsys package` (the version code). `screencap -d ID -p` for each
+   display.
+5. Afterwards: `pm revoke` and `pm clear-permission-flags ... user-set
+   user-fixed` for `android.permission.POST_NOTIFICATIONS`, so the owner is
+   still asked the first time; the run's folder removed; the owner's files
+   compared with before, as `duo-run` does.
+
+For the owner to try it, the same without the test folder: a `.testrun`
+holding only the `--update_url` line (that start only; nothing is saved to
+the owner's settings), the mock left running, the port forwarded.
+
 ## Clips and screenshots
 
 **Clips and screenshots for social posts and reels** (Dec 3, 2026): with a

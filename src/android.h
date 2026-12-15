@@ -90,6 +90,17 @@ bool android_install_apk(const char* path, char* err, size_t errSize);
 int android_take_install_result(char* msg, size_t size);
 /* The same for another app's APK (pkg: RetroDX's, #128; NULL: RetroDS's own), answered the same way */
 bool android_install_apk_for(const char* path, const char* pkg, char* err, size_t errSize);
+/* What brings RetroDS back after it installs an update over itself (#89:
+ * Android closes it to install, and from Android 10 lets no app open itself
+ * afterwards): 0 it opens again by itself (Android 9 and older), 1 a
+ * notification, "RetroDS was updated. Tap to open.", 2 that notification
+ * once the player allows notifications (Android 13 and later: not allowed
+ * yet), 3 nothing (notifications switched off): the player opens it. */
+int android_reopen_how(void);
+/* Android's own question about notifications (when how is 2; update.c asks
+ * once ever): waits for the player's answer. From a worker thread (the
+ * update's, before its download). */
+void android_reopen_ask(void);
 /* RetroDX's handoff (#128, RetrodxBridge.java): a request, lines joined by
  * '\n' ("info", "setup", "launch", "pickdriver"); out: its reply ("" done
  * or started, else why not). False if Java couldn't be reached. What comes

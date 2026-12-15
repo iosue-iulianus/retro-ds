@@ -118,6 +118,13 @@ and came out wrong.
 in `ui.c`), so an SDL texture colour or alpha mod set round one `ui_*` call
 and put back after it never reaches the picture: pass it through the op
 (`ui_image_alpha`). The desktop draws at once and doesn't show the bug.
+For the same reason **the texture pair given to a `ui_image*` call must
+outlive the frame**: the op keeps the pair's address and reads it again at
+playback (so a picture freed in between draws nothing), and a pair in a
+local of the caller's is gone by then. The game list's logo was one (#120):
+the desktop Android build crashed as the list opened, and a device read
+whatever was left on the stack (on the Duo, the logo's own pointer still,
+by luck). `tools/androidtest/smoke.sh` under the sanitizers shows one.
 
 **Android's own text boxes** (a sign-in, a key, a bug report's note) open on
 the game activity's display, the top screen: on the second display the
@@ -180,6 +187,46 @@ player to confirm (and the first time, to allow RetroDS to install apps);
 it closes RetroDS as it installs. The installer's answers come back
 through `installStatus`: cancelled, another signing key (a test build
 installed), an older build than the one installed (`DOWNGRADE`), no room.
+
+**Coming back after the update** (#89). Android closes RetroDS to install
+over it, so the old version can't open the new one, and from Android 10 an
+app may not start an activity from the background: the installer hands its
+answer over with its own leave to start one switched off
+(`PackageInstallerSession.sendOnPackageInstalled`,
+`setPendingIntentBackgroundActivityLaunchAllowed(false)`, Android 14 and 16
+both), so an activity `PendingIntent` as the session's receiver doesn't
+help. What Android gives is `ACTION_MY_PACKAGE_REPLACED`, to a receiver in
+the manifest, in the new version: `UpdatedReceiver`.
+
+- It acts only on an update RetroDS started itself: `installApkFor` leaves
+  a mark (the app's preferences, `update`) as it hands its own APK over,
+  dropped on a cancel or a failure and not trusted after 15 minutes. A
+  build installed from the PC does nothing here.
+- It starts `LauncherActivity` (the game list). That works on Android 8 and
+  9, and wherever Android lets it (the player gave "Display over other
+  apps", which RetroDS never asks for). A blocked start says nothing to the
+  app, so 1.5 seconds later, if no activity of RetroDS's was made, it posts
+  the notification **"RetroDS was updated. Tap to open."** (channel
+  `updates`, shown at the top at once, no sound); the tap opens the game
+  list, and any start of RetroDS removes it.
+- Notifications need the player's yes from Android 13
+  (`POST_NOTIFICATIONS`). The updater asks once ever, as the player chooses
+  **Update now** and before the download (`android_reopen_ask`, SDL's
+  permission request, waited for on the update's thread); that it asked is
+  in the updates' own file (`states/update.cfg`, `asked_notifications`),
+  not the app's preferences, so a Duo run in `test-run/` doesn't use up the
+  owner's question. The update panel says why before it asks, and what will
+  happen after (`UpdateInfo.reopen`, `android_reopen_how`: opens by itself,
+  tap the notification, or open it again yourself when notifications
+  aren't allowed).
+- Checked on the Duo (Android 16, Dec 15, 2026) with real updates
+  (`docs/DEVICE.md`, "A real update on the Duo"): the start is blocked
+  ("Background activity launch blocked!", `BAL_BLOCK`), the notification is
+  up a second later at the top of the top screen for a few seconds, then in
+  the shade; its tap opens the game list. With notifications refused,
+  nothing is shown, and the panel had said to open RetroDS again. A cancel
+  in the installer leaves the update offered. Android 8, 9 and the Thor not
+  checked: no such device here.
 
 Release builds are signed with the release key, so an update keeps the
 app's data. On the desktop, the update path is tried against
@@ -279,6 +326,7 @@ one answer, `RetrodxBridge.nativeAnswer`.
 for the Java side (`build/host/retrods-android`): the second display at any
 size (`STUB_SECOND=WxH`, or `none` for one display, with a hinge), the
 folder picker, the sign-in box, the update path, the menus' Android-only
-rows (Video clips, Folders, Rotation). `scripts/pr-check.sh` builds it
+rows (Video clips, Folders, Rotation). `scripts/pr-check.sh` builds it,
+plain and under the sanitizers, and runs it for a moment (`smoke.sh`, #120)
 when a pull request changes Android-side code, and with `--full`. Its
 README says how.

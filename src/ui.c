@@ -1873,8 +1873,9 @@ static void font_text_raw(int screen, int font, int x, int cy, int capPx, const 
 enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_PART, OP_QUAD };
 typedef struct {
 	int kind, screen;
-	SDL_Texture* const* tex; /* per-view array, as passed in */
-	SDL_Texture* texv;        /* this view's texture in it */
+	SDL_Texture* const* tex; /* per-view array, as passed in: read again at playback, so it must
+	                          * outlive the frame (ui.h's note on ui_image; never a caller's local, #120) */
+	SDL_Texture* texv;        /* this view's texture in it (for the frame's signature) */
 	uint32_t texVer;
 	int a, b, c, d;
 	SDL_Rect r;

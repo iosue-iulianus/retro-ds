@@ -52,6 +52,7 @@ static struct {
 	bool autoDefault;
 	bool notice, noticeSeen, busy;
 	char noticedVer[32]; /* the version this run has offered already ("Later" waits for the next start) */
+	bool askedNotify;    /* Android: its question about notifications was asked (once ever, #89) */
 	/* the release found */
 	char assetUrl[512], assetName[128], digest[80];
 	long assetSize;
@@ -70,6 +71,7 @@ static void save_state_file(void) {
 	fprintf(f, "last_check = %ld\n", U.info.lastCheck);
 	if (U.skip[0]) fprintf(f, "skip = %s\n", U.skip);
 	if (U.autoCfg >= 0) fprintf(f, "auto = %d\n", U.autoCfg);
+	if (U.askedNotify) fprintf(f, "asked_notifications = 1\n");
 	fclose(f);
 }
 
@@ -83,6 +85,7 @@ static void load_state_file(void) {
 		if (!strcmp(key, "last_check")) U.info.lastCheck = atol(val);
 		else if (!strcmp(key, "skip")) snprintf(U.skip, sizeof(U.skip), "%s", val);
 		else if (!strcmp(key, "auto")) U.autoCfg = atoi(val) != 0;
+		else if (!strcmp(key, "asked_notifications")) U.askedNotify = atoi(val) != 0;
 	}
 	fclose(f);
 }
@@ -266,7 +269,13 @@ static int check_thread(void* ud) {
 		set_error(N_("Couldn't check for updates: GitHub listed no release."), NULL);
 		return 0;
 	}
+#ifdef __ANDROID__
+	int reopen = android_reopen_how(); /* (for the panel's words, #89) */
+#endif
 	SDL_LockMutex(U.lock);
+#ifdef __ANDROID__
+	U.info.reopen = reopen == 2 && U.askedNotify ? 3 : reopen; /* (asked before, and the answer was no) */
+#endif
 	U.info.lastCheck = (long) time(NULL);
 	const char* ver = tag[0] == 'v' ? tag + 1 : tag;
 	bool newerVer = release_newer(ver, RETRODS_VERSION);
@@ -327,6 +336,23 @@ static int install_thread(void* ud) {
 	(void) ud;
 	char zip[1200], err[200] = "", ua[64];
 	snprintf(ua, sizeof(ua), "RetroDS/%s", RETRODS_VERSION);
+#ifdef __ANDROID__
+	/* Android closes RetroDS to install over it, and from Android 10 only a
+	 * notification can bring it back (#89). Android 13 and later ask the
+	 * player before an app may post one: asked here, once ever, before the
+	 * download (the panel has just said why), and waited for */
+	if (android_reopen_how() == 2 && !U.askedNotify) {
+		SDL_LockMutex(U.lock);
+		U.askedNotify = true; /* (kept in the updates' file: Android itself stops asking after two noes) */
+		save_state_file();
+		SDL_UnlockMutex(U.lock);
+		android_reopen_ask();
+	}
+	int reopen = android_reopen_how();
+	SDL_LockMutex(U.lock);
+	U.info.reopen = reopen == 2 ? 3 : reopen;
+	SDL_UnlockMutex(U.lock);
+#endif
 	mkdirs(U.workDir);
 	snprintf(zip, sizeof(zip), "%s/%s", U.workDir, U.assetName);
 	int code = http_get(U.assetUrl, ua, 600, zip, NULL, NULL, err, sizeof(err), &U.cancel);

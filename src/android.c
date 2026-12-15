@@ -561,6 +561,31 @@ JNIEXPORT void JNICALL Java_io_github_iosue_1iulianus_retrods_RetroDsActivity_na
 	if (m) (*env)->ReleaseStringUTFChars(env, msg, m);
 }
 
+/* ------------------------------------------------------------- updates: RetroDS back afterwards (#89) */
+
+/* (RetroDsActivity's reopenHow: UpdatedReceiver.java) */
+int android_reopen_how(void) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv(); /* (a worker thread: attached here) */
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return 3;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "reopenHow", "()I");
+	int how = m ? (int) (*env)->CallIntMethod(env, activity, m) : 3;
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		how = 3;
+	}
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+	return how;
+}
+
+void android_reopen_ask(void) {
+	/* (SDL's: Android's own dialog, and this thread waits for its answer) */
+	bool yes = SDL_AndroidRequestPermission("android.permission.POST_NOTIFICATIONS") == SDL_TRUE;
+	fprintf(stderr, "update: asked about notifications (for \"RetroDS was updated. Tap to open.\"): %s\n", yes ? "allowed" : "not allowed");
+}
+
 /* ------------------------------------------------------------- RetroDX's handoff (#128) */
 
 static pthread_mutex_t rdxLock = PTHREAD_MUTEX_INITIALIZER;

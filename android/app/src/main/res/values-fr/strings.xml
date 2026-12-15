@@ -6,4 +6,8 @@
     <string name="files_open">Continuer</string>
     <string name="files_not_now">Pas maintenant</string>
     <string name="need_files">RetroDS a besoin de \"Accès à tous les fichiers\" pour lire vos dossiers de ROM. Activez-le, puis revenez.</string>
+    <!-- after an update from Settings > Updates (UpdatedReceiver, #89): the notification, and its kind in Android's settings -->
+    <string name="updates_channel">Mises à jour</string>
+    <string name="updated_title">RetroDS a été mis à jour</string>
+    <string name="updated_text">Touchez pour ouvrir.</string>
 </resources>
