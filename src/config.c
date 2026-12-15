@@ -207,7 +207,11 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	INT("rewind_seconds", rewindSeconds)
 	INT("clip_seconds", clipSeconds)
 	INT("clip_fps", clipFps)
-	INT("screen_gap_mm", screenGapMm)
+	if (!strcmp(key, "screen_gap_mm")) {
+		/* (Automatic is saved as the word, as the menu's choice is named: read as a number it was 0, None, from the next start on) */
+		c->screenGapMm = !strcmp(val, "auto") ? -1 : atoi(val);
+		return true;
+	}
 	if (!strcmp(key, "ab_swap")) return true; /* (gone: the handheld sets its own layout) */
 	STR("hotkey", hotkey)
 	if (!strcmp(key, "hotkey_fps")) return true; /* (a test build's: the quick menu has the FPS counter) */

@@ -9,6 +9,9 @@
  "app-gap-automatic": {
   "screens": "e729c09ab74606281f088c00b2acd58a41208ec4d04cc25d47a80d97de42e504"
  },
+ "app-gap-automatic-saved": {
+  "screens": "7ff9c7945ac85ef615d5ca479da35d5e0c3065e2c04f355e796c79f41f08440b"
+ },
  "app-haptics-no-vibrator": {
   "rows": "a7cc6a91e6eecb428cff2f3cb6037410f0b98399ec68df76066c32fd5f554894"
  },

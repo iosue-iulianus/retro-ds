@@ -206,7 +206,10 @@ void ff6_tick(void) {
 			held = field->held, gone = field->gone;
 			fprintf(stderr, "ff6: the narration's people as staged, frame %d of it: %d stopped where the map bars the way, %d armor(s) walking on\n", fieldFrames, held, gone);
 		}
-		if (++fieldFrames == 1) fprintf(stderr, "ff6: the narration's scenes %s (FF6-9)\n", nScreens != 2 ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
+		if (++fieldFrames == 1) {
+			fprintf(stderr, "ff6: the narration's scenes %s (FF6-9)\n", nScreens != 2 ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
+			if (line0) fprintf(stderr, "ff6: the second screen's first row is the game's row %d (the gap %g mm)\n", line0, (double) ui_screen_gap_mm());
+		}
 	} else {
 		if (fieldFrames) fprintf(stderr, "ff6: the narration's scenes off after %d frames\n", fieldFrames);
 		fieldOn = false, fieldFrames = 0;

@@ -1150,7 +1150,7 @@ static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
 	 * pictures for something as tall as an armor (from its head leaving
 	 * the game's row 214 to its feet reaching the second screen's first
 	 * row), less FF6_GAP_BEAT */
-	bool below = v->line0 > 224;
+	bool below = v->line0 > 0; /* (with no gap at all too: then nothing is hidden, and the shift is none) */
 	int shift = below ? v->line0 - 251 - FF6_GAP_BEAT : 0, cam = f->y[0];
 	if (shift < 0) shift = 0;
 	/* the mountaintop's armors coming: the frames left till their first step, from the script's wait before it makes them */
