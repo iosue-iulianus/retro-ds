@@ -4,8 +4,9 @@ A change is the difference between BASE (a commit) and the working tree,
 untracked files included. Each changed file is one of:
 
 - a game's own: its second screen's sources (src/smmap.c, game_sm.c ...),
-  its rules page (docs/games/<game>.md), its cases (tests/regress/<game>.json)
-  and its own tools: that game;
+  its rules page (docs/games/<game>.md), its cases (tests/regress/<game>.json),
+  its approved pictures' hashes (tests/golden/<game>.json) and its own
+  tools: that game;
 - something that can't change what the tests run (the wiki, the README, the
   changelog, other docs, Android-only code, the release scripts): nothing;
 - the pause menu (MENU: src/pause_menu.c, #103): the cases that may open
@@ -48,6 +49,11 @@ OWN = {
 }
 # (RetroAchievements' cases are in smw's file's neighbour: its own sources pick smw's run, which has them)
 OWN["smw"] += ["src/ra.c", "src/ra_game.[ch]", "tools/ra/*", "tests/regress/retroachievements.json"]
+# (each game's approved pictures' hashes, #147: re-approving one runs that game.
+# The app's own cases are filed under Super Mario World, their hashes with them)
+for _tag in list(OWN):
+    OWN[_tag].append("tests/golden/%s.json" % _tag)
+OWN["smw"] += ["tests/golden/retroachievements.json", "tests/golden/app.json"]
 
 # test tools no game runs (#147): a change to one runs the cases that use
 # it (ids or globs), not every game (a docs-and-tool change once ran all of

@@ -1,0 +1,104 @@
+{
+ "app-bug-hotkey-local": {
+  "after": "b4da9426848b9aa33d11075888c120409d3c1fae9cef702ba60a6567685824cb"
+ },
+ "app-close-retrods": {
+  "entering": "9027605a9650482df4e9ec34938f4f47248656391c3d0da3e08e431bf8975441",
+  "wiping": "2b3e8eec929df305b30df16815f8e17fc262b79f3646c8e83501f451bbea95e1"
+ },
+ "app-gap-automatic": {
+  "screens": "e729c09ab74606281f088c00b2acd58a41208ec4d04cc25d47a80d97de42e504"
+ },
+ "app-haptics-no-vibrator": {
+  "rows": "a7cc6a91e6eecb428cff2f3cb6037410f0b98399ec68df76066c32fd5f554894"
+ },
+ "app-haptics-settings": {
+  "row": "fbdb2e2b1e0ec61e2dae29a1112556511902b6754c4d591d518e8a743ed8862e"
+ },
+ "app-hints-follow-settings": {
+  "help": "38772de351c6ff078dd90370070d93402ec15695603596e5678522480e95b4ab",
+  "help-games": "2ebf770973a959e1a7d9301e3620399b2cb22f06d97d96549c2da067e60fd4cd",
+  "home": "e8fd88f249bafec16e5648fb8a027018d6b55e4ad7d7661d0316485caabd4cd7",
+  "list": "b74b7adbb1bb151ed50dd13e6b7028670aa34cb8ba3d40b203e8aa65c71ba358",
+  "list-again": "f23e267d1f4e0e66ef842c9a95759dcfaada70cf94e411ca89354e222f50a8d9",
+  "mid": "cda7b99b2e4fd92791ca9ef9d125db4ce4946f700416e2a32d7d2abf25f393c2",
+  "panes": "d667477a3c87cc15923f3f864f6c8d7b741ee01543cce39693f67395d9443705",
+  "r1": "06499d6f1a7d6d31c055f6dc64ae357efe1269ccb154fdcc7ad41a17e8bd7589",
+  "rows": "6ab46d6ee72992e353c1dca68015724167a13151cfccd01ec158f14b230d6045"
+ },
+ "app-hints-x-preview": {
+  "rest": "b6a03df16598516580a57bad2f4a6031908dbf915676e40a6c783cf92e58005f",
+  "row": "4d863c1f1fe69470d04100980c8af364eaf55659ac023d5d33194f8718525f8f",
+  "tapped": "795654293824b1078320267dd4a9e211a7d0196756dbf0ba2d3a9534d70aee0d"
+ },
+ "app-list-dock-taps": {
+  "theme": "063f83d4b0a588d1eb2407288a291b0129bdedff358eba6968487ea507385c48",
+  "top": "f342defd3873ed50f1574a0cc5572c1c21e1f1a278c463d875910812854b5ee8"
+ },
+ "app-list-under-dock": {
+  "grid-end": "4b9a38d9baa58439cbb38990d13ca719d620a722b27088c96790c09bc7e17bf0",
+  "grid-top": "475b7396926807dd34beb255c94399d99c6a901e25c360e897a0873423dfdcef",
+  "names-end": "28cd9e3ca92ef3409f7d6fff761a3c0f974d816df8d14d42f6d0d01fd0bb3b33",
+  "names-mid": "46a3c979ab4a71c93ab9d677adc72f7607eb1caeaf4756284a6e11ae5ef5837d",
+  "names-top": "5a2c56172d41c64f540e31eb17d8735e31934fed8e396ad8bb5b772f5a7586bc"
+ },
+ "app-retrodx-launch-large": {
+  "after": "0f4164e5198dfbab2a6df05ee14991d46039c201a6565b07ae1ec3de1e8d120f",
+  "beta": "8077f48385d17fdf69ab068de7b2566417ef93a7122775a3657b7168039c0638",
+  "cross": "bde020a64e9a587ce7c291111598fe63354f5f02c46a302aebfaa81684531d87",
+  "end": "a513cdb07ff4d9f7eb0e87924f588e2d8b5517fe817c7c4d7328a1c668e7688d",
+  "fading": "ee13ea21ae0fb6647a79a88f7d41fe8c04e3bf9c082e9af8294607cfd11c50a3",
+  "gliding": "e17abc291d6996dfb1a96452460dc2c1ecbdd84a835c91edabbf280402fdaf88",
+  "underline": "f29d5e1fd6db991c618a7ad5746e6f4a7fb109c10ae29d3ca3f577b6abfcbbf6"
+ },
+ "app-retrodx-launch-medium": {
+  "gliding": "58a020792c76f249e60bdf85ec5d289b7e616af37410d09ac1f78664945637ef",
+  "start": "34e747c3bb9cec252a3195669cd6d32f36ad41e137e5415d4838f89ff0d62244",
+  "underline": "f29d5e1fd6db991c618a7ad5746e6f4a7fb109c10ae29d3ca3f577b6abfcbbf6"
+ },
+ "app-retrodx-launch-off": {
+  "appearing": "4a16987e657d1269d03eba6bc80c8cb23e06148c6e1fb8c160cebb460fda0fe4",
+  "underline": "f29d5e1fd6db991c618a7ad5746e6f4a7fb109c10ae29d3ca3f577b6abfcbbf6"
+ },
+ "app-retrodx-launch-small": {
+  "gliding": "c6af7e6516d02f3ac7796ae34d5bab5a3fc1da79585c9d7eb6108d6743c95cbe",
+  "start": "b52357aed4edd2832418541adeffe4bbb35d0e97b2f9d29927737de843fa836e"
+ },
+ "app-settings-file-texts": {
+  "ra": "277398ec3c8f2b43cd38405a15cfef47940259e0e7730d15e91e574b868b0e39",
+  "sgdb": "beb51512299bae77c9f071e3521a3bc72c3fa9f73d0e368aa6c1f793aea5ae9d"
+ },
+ "app-setup-back": {
+  "still": "500c791e00af4815bd3c71c6a211019c8d608be65df17573c039e5c31dc5182c"
+ },
+ "app-setup-files": {
+  "files": "05d551603424378b654f560337f23777e08f64800c9f4057d6f94a9929bfba4d"
+ },
+ "app-setup-screen": {
+  "top": "25e0ece097dc7a7e3d6ae0c793825731888606c02a79435b6bf8e8607be8588e"
+ },
+ "app-setup-skip-and-again": {
+  "system": "2a7227f5e070838f6ecdd703b1e55d7957121613000db2231e4dc7645ca873e7"
+ },
+ "app-setup-walk": {
+  "art": "2f5294a761b85644ececc0e1cef76df9dc9ee1abbe43bb1232ba554cbebcd51d",
+  "done": "7abb8a0b54cfe4e4102fb094c8a721213e55ca658313e0bb70ee305f00e5d27f",
+  "games": "8cd46dcc7d707d3b980e5c0ef0744bc85a86a8d5e0789e304d7975e26a493adf",
+  "pause": "96907ea968a045bd37f3137b216662316aafc83f84ae65014c968c303842268b",
+  "screen": "c0758e26bf809e4a38fcc57055bdce445b817e5a351f3de1154e18dcac5636ac",
+  "welcome": "05a48443a25c2af0704e8a980af489fee33f387c93475b06e36baa9a640aee59"
+ },
+ "app-setup-xbox": {
+  "games": "5cf3bdfb70f61bed3f288228491489a5a70ffc624ee45459486b83b08045c690"
+ },
+ "app-start-wipe-drop": {
+  "band": "298628b680b100073963b4b7e88fb4bc4325df322989a3b81ac57c9a009e4b9e",
+  "falling": "03f5b3a1d9a357d8d7e1d42d6cfe455425cc9b82eb51a72939b71569337a9e4a",
+  "wiping": "a36b58789a81d0ec97e51db63be5c11c930d4092ed187295e5704d52850d7955"
+ },
+ "app-start-wipe-turn-frontend": {
+  "logo": "916482929729af11371bdbcd6c7df3f1654147fbc53689c9eb2cb3873c914403",
+  "turning": "0163040a0bde7956abf1d9f7e968d258a105630075238bdad4779c6ce3108a45",
+  "wiping": "c890c2be4f0eb4f4e731d03593f6b181a987fde532cec4261bdbe5c0b52f7fea"
+ }
+}

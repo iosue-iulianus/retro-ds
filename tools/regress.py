@@ -26,10 +26,21 @@ what to expect, and is one of three kinds:
                                        tool its cases, docs nothing
     tools/regress.py --update CASE...  approve the cases' pictures as the goldens
                                        (look at them first: build/regress/index.html)
-    tools/regress.py --prune           delete goldens no case uses any more
+    tools/regress.py --prune           take cases that are gone out of the goldens' files
+    tools/regress.py --import-goldens [CASE...]
+                                       bring pictures approved the old way (a folder
+                                       a case, DATA/golden) across, as they are
+
+Goldens by hash (#147): an approved picture is kept in a store outside the
+repository, named by the hash of its pixels (DATA/golden-store/ab/abcd....png),
+and its hash in tests/golden/<cases file>.json, in the repository: {case:
+{picture: hash}}. So a branch's approvals travel with the branch, merge
+like any file and show in its pull request, and can't fail another branch
+(one shared folder changed in place did). Nothing is ever taken out of the
+store: a hash no branch names any more costs a file.
 
 Options: --data DIR (test states and saves: $RETRODS_DATA, else
-../test-data), --golden DIR (default DATA/golden), --report DIR (default
+../test-data), --store DIR (default DATA/golden-store), --report DIR (default
 build/regress: index.html with every case's pictures), -j/--jobs N (cases
 side by side, the longest first: the cores less one by default), --json FILE,
 --timeout S, --fast (leave out the cases marked heavy), --soaks short|full.
@@ -40,7 +51,8 @@ when the change names it: its game's own files, the pause menu's cases, a
 test tool's. That keeps a pull request's check inside its budget
 (scripts/pr-check.sh, docs/TESTING.md).
 
-States, saves and goldens are the games' data and live outside the repo.
+States, saves and the goldens' pictures are the games' data and live
+outside the repo; a picture's hash is a fingerprint, and is in it.
 A game whose ROM isn't here is skipped, and said so; a case whose state is
 missing fails. Every run is deterministic (RETRODS_SYNC=1: logos, captures
 and Yoshi's Island's art are made at the same ticks each time), so goldens
@@ -93,6 +105,7 @@ def load_cases(patterns=None):
         for c in spec["cases"]:
             c = dict(c)
             c["game"] = tag
+            c["file"] = os.path.basename(path)   # (its goldens' hashes: tests/golden/<the same name>)
             c["kind"] = "check" if "check" in c else "harness" if "harness" in c else "app"
             cases.append(c)
     ids = [c["id"] for c in cases]
@@ -296,14 +309,111 @@ def check(run, chk):
     return False, "unknown check type %s" % t
 
 
-def golden_path(args, case, shot):
-    return os.path.join(args.golden, case["game"], case["id"], shot + ".png")
+GOLDENS = os.path.join(ROOT, "tests", "golden")   # the approved pictures' hashes: a file for each cases file
+
+
+def picture_hash(img):
+    """a picture's fingerprint: the SHA-256 of its size and RGB pixels (not
+    of its PNG file: the same pixels written by another Pillow are the same
+    picture)"""
+    img = img.convert("RGB")
+    h = hashlib.sha256(("%dx%d:" % img.size).encode())
+    h.update(img.tobytes())
+    return h.hexdigest()
+
+
+def golden_hashes(name, cache={}):
+    """{case: {picture: hash}}: the approved pictures of a cases file
+    (tests/golden/<name>); none yet: {}"""
+    if name not in cache:
+        try:
+            cache[name] = json.load(open(os.path.join(GOLDENS, name)))
+        except FileNotFoundError:
+            cache[name] = {}
+    return cache[name]
+
+
+def write_goldens(changed, drop=()):
+    """changed: {cases file: {case: {picture: hash}}}: each case's entry is
+    replaced whole (a picture the case no longer takes goes with it); drop:
+    (cases file, case) to take out. One picture a line, sorted, so two
+    branches' approvals merge like any text and the same case approved
+    twice is a plain conflict."""
+    names = set(changed) | {f for f, _ in drop}
+    for name in sorted(names):
+        path = os.path.join(GOLDENS, name)
+        try:
+            have = json.load(open(path))
+        except FileNotFoundError:
+            have = {}
+        have.update(changed.get(name, {}))
+        for f, cid in drop:
+            if f == name:
+                have.pop(cid, None)
+        os.makedirs(GOLDENS, exist_ok=True)
+        with open(path, "w") as f:
+            json.dump(have, f, indent=1, sort_keys=True)
+            f.write("\n")
+        golden_hashes(name).clear()
+        golden_hashes(name).update(have)
+
+
+def store_path(args, digest):
+    return os.path.join(args.store, digest[:2], digest + ".png")
+
+
+def store_put(args, digest, img=None, src=None):
+    """keep a picture in the store under its hash (img, or the file src as
+    it is). Never replaced: the same hash is the same picture. Written
+    under a name of its own, then renamed: sessions share the store."""
+    dst = store_path(args, digest)
+    if os.path.exists(dst):
+        return
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".", suffix=".png", dir=os.path.dirname(dst))
+    os.close(fd)
+    if src:
+        shutil.copyfile(src, tmp)
+    else:
+        img.save(tmp, "PNG")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, dst)
+
+
+def import_goldens(args, cases):
+    """pictures approved the old way (OLD/<game>/<case>/<picture>.png, one
+    folder shared by every worktree and changed in place) into the store and
+    the hash files, as they are. The old folder is only read. For the move
+    itself (#147), and for a branch cut before it: once it has retrods in,
+    it brings across the cases it approved there."""
+    got, n, where = {}, 0, []
+    for c in cases:
+        pngs = sorted(glob.glob(os.path.join(args.old_goldens, c["game"], c["id"], "*.png")))
+        if not pngs:
+            continue
+        entry = {}
+        for p in pngs:
+            digest = picture_hash(Image.open(p))
+            store_put(args, digest, src=p)
+            entry[os.path.basename(p)[:-4]] = digest
+            n += 1
+        got.setdefault(c["file"], {})[c["id"]] = entry
+        where.append(c["id"])
+    write_goldens(got)
+    print("%d pictures of %d cases brought across from %s: their hashes in tests/golden/ (%s), the pictures in %s" % (
+        n, len(where), args.old_goldens, " ".join(sorted(got)) or "none", args.store))
+    return 0
 
 
 def compare_golden(case, args, shot, have, workdir):
-    path = golden_path(args, case, shot)
-    if not os.path.exists(path):
+    digest = golden_hashes(case["file"]).get(case["id"], {}).get(shot)
+    if not digest:
         return None, "no golden yet (look at the picture, then --update %s)" % case["id"]
+    if picture_hash(have) == digest:
+        return True, "the same as the golden (%s)" % digest[:12]
+    path = store_path(args, digest)
+    if not os.path.exists(path):
+        return False, "not the golden (%s), and its picture isn't in the store here (%s): nothing to compare with" % (digest[:12], args.store)
     want = Image.open(path).convert("RGB")
     if want.size != have.size:
         return False, "size %s, the golden's %s" % (have.size, want.size)
@@ -472,12 +582,17 @@ def run_app(case, args, workdir, res):
             continue
         have = r["windows"][shot]
         if args.update:
-            dst = golden_path(args, case, shot)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            have.save(dst)
-            res["goldens"].append((shot, True, "approved"))
+            digest = picture_hash(have)
+            store_put(args, digest, img=have.convert("RGB"))
+            same = golden_hashes(case["file"]).get(case["id"], {}).get(shot) == digest
+            res["approved"][shot] = digest   # (written to tests/golden/ once every case has run: main)
+            res["goldens"].append((shot, True, "approved (%s%s)" % (digest[:12], ", as before" if same else "")))
         else:
             res["goldens"].append((shot,) + compare_golden(case, args, shot, have, workdir))
+    if not args.update:
+        gone = [s for s in golden_hashes(case["file"]).get(case["id"], {}) if s not in shots]
+        if gone:
+            res["notes"].append("golden no longer taken: %s (--update drops it)" % ", ".join(gone))
 
 
 def subst(s, case, workdir):
@@ -560,7 +675,7 @@ def evaluate(case, args):
     workdir = os.path.join(args.work, case["id"])
     os.makedirs(workdir, exist_ok=True)
     t0 = time.time()
-    res = {"case": case, "dir": workdir, "checks": [], "goldens": [], "error": None, "log": "", "notes": [], "skipped": None}
+    res = {"case": case, "dir": workdir, "checks": [], "goldens": [], "approved": {}, "error": None, "log": "", "notes": [], "skipped": None}
     tag = case["game"]
     need = [t for t in case.get("needs", [tag])]
     lacking = [t for t in need if not games.rom(t)]
@@ -709,7 +824,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("only", nargs="*", help="games' tags, case ids or globs")
     ap.add_argument("--data", default=None)
-    ap.add_argument("--golden", default=None)
+    ap.add_argument("--store", default=None, help="the approved pictures, named by hash (default DATA/golden-store)")
+    ap.add_argument("--import-goldens", action="store_true", help="bring the cases' pictures approved the old way across, as they are")
+    ap.add_argument("--old-goldens", default=None, metavar="DIR", help="where --import-goldens reads (default DATA/golden)")
     ap.add_argument("--report", default=os.path.join(ROOT, "build", "regress"))
     ap.add_argument("--update", action="store_true", help="save the current pictures as the goldens")
     ap.add_argument("--list", action="store_true")
@@ -755,7 +872,8 @@ def main():
         return 1 if misplaced or wrong else 0
     if args.data:
         os.environ["RETRODS_DATA"] = os.path.abspath(args.data)
-    args.golden = os.path.abspath(args.golden or os.path.join(games.data_dir(), "golden"))
+    args.store = os.path.abspath(args.store or os.path.join(games.data_dir(), "golden-store"))
+    args.old_goldens = os.path.abspath(args.old_goldens or os.path.join(games.data_dir(), "golden"))
     named, everything = [], False
     if args.changed:
         import regress_changed
@@ -786,15 +904,19 @@ def main():
     if args.fast:
         cases = [c for c in cases if not c.get("heavy")]
     if args.prune:
-        want = set()
-        for c in load_cases():
-            want.add(os.path.join(args.golden, c["game"], c["id"]))
-        gone = [d for d in glob.glob(os.path.join(args.golden, "*", "*")) if os.path.isdir(d) and d not in want]
-        for d in gone:
-            shutil.rmtree(d)
-            print("removed", os.path.relpath(d, args.golden))
-        print("%d unused goldens' folders removed" % len(gone))
+        # (the hash files only: nothing is ever taken out of the store, other branches may name it)
+        want = {(c["file"], c["id"]) for c in load_cases()}
+        gone = []
+        for path in sorted(glob.glob(os.path.join(GOLDENS, "*.json"))):
+            name = os.path.basename(path)
+            gone += [(name, cid) for cid in golden_hashes(name) if (name, cid) not in want]
+        write_goldens({}, drop=gone)
+        for name, cid in gone:
+            print("removed %s from tests/golden/%s" % (cid, name))
+        print("%d cases that are gone taken out of the goldens' files" % len(gone))
         return 0
+    if args.import_goldens:
+        return import_goldens(args, cases)
     if args.uncovered:
         allc, hand, n = load_cases(), by_hand(), 0
         covered = set()
@@ -835,6 +957,8 @@ def main():
     for need, how in ((look.APP, "make"), (HARNESS, "make tools")):
         if not os.path.exists(need):
             sys.exit("%s not found: run %s (scripts/setup-host.sh once)" % (need, how))
+    for c in cases:
+        golden_hashes(c["file"])   # (read before the cases run side by side)
     args.work = tempfile.mkdtemp(prefix="retrods-regress-")
     t0 = time.time()
     # the longest cases first (#94): in the cases' order a soak started last
@@ -845,6 +969,15 @@ def main():
     results = [done[i] for i in range(len(cases))]
     secs = time.time() - t0
     save_times(results)
+    if args.update:
+        approved = {}
+        for r in results:
+            if r["approved"] and not r["error"]:
+                approved.setdefault(r["case"]["file"], {})[r["case"]["id"]] = r["approved"]
+        write_goldens(approved)
+        if approved:
+            print("approved: %s changed (commit it with the change; the pictures are in %s)" % (
+                ", ".join("tests/golden/" + n for n in sorted(approved)), args.store))
     write_report(results, args.report)
     if args.json:
         json.dump([{"id": r["case"]["id"], "game": r["case"]["game"], "rules": r["case"].get("rules", []), "ok": r["ok"], "skipped": r["skipped"],

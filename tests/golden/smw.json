@@ -1,0 +1,32 @@
+{
+ "smw-castle-door": {
+  "page": "779d361503682fd5f6c0c8461ff5e79287ae404c4ad3ca6249b584dfc505bece"
+ },
+ "smw-collection-all-exits": {
+  "page": "f0e482c7cd3498c443ebbf8227856e790b7e59e569b49c4c1b2e2b62ce4bfaf5"
+ },
+ "smw-collection-forest": {
+  "page": "67b0f27d117f9d11cd5b4918cdc9b102d5017b4195a095e4df76fcd417f3c862"
+ },
+ "smw-fresh-boot": {
+  "overworld": "0165eb8005bbfd4696369c1ff976a6635929167fbf18aa246134b3f60530a615",
+  "title": "2531eac5d3802aea27951020c68ac7b34bf8289c17beca5d22c8833af44eefd1"
+ },
+ "smw-item-falls": {
+  "after": "5dc1cbe2e1b9331c7bd707f6fb056847e748a18347470b08132b2ecbad11d76b",
+  "before": "42376ac7cf34db08a26544b0f2f1cc6199d79894d11506aba2fd9788c47a8455"
+ },
+ "smw-level-page": {
+  "page": "37fd08b2966a1462c93467138dd4227d01c2b694674af57361fef858fd5c8155",
+  "running": "3027f4353660bc0adfef91b3f2e594c0963540dd64564b05d067426042489827"
+ },
+ "smw-look-settings": {
+  "page": "9af2c2b3560a473a7c82077b3f87742d4d7f89704dc1324f161ad698918c2225"
+ },
+ "smw-sea-finished-game": {
+  "sea": "ffef686b8e4daf22331d0867b3bbeeab1b55350a76d2fe9abf4ed25786518b33"
+ },
+ "smw-status-bar-shown": {
+  "shown": "18bd47ba9c69dd916ffdc67ff587fdd1bde820acefd559286b9de63cae448aeb"
+ }
+}

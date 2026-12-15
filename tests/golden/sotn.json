@@ -1,0 +1,26 @@
+{
+ "sotn-fresh-boot": {
+  "files": "304e7a08e43b2979abc45afde290270a29a8b48c07b210d99ab741954a6adf3f",
+  "paused": "941c9399f6d5845a4148b0a19100a7334bd7a702733185f129953238bce55385",
+  "prologue": "fdf4da1997385f03da31286af6b6796e29a5df4215b8a532a415581f3eca63a2"
+ },
+ "sotn-map": {
+  "map": "57641b7aef899ed70ea9bb92e1caf4b14fe28336a47ddbb0be1d65b2bfbbdf73"
+ },
+ "sotn-map-later": {
+  "map": "eaf20846a92405a7b92d9b2fe49169ac8be979498ff34aa0b7be0e616b519ffb"
+ },
+ "sotn-menu-page": {
+  "map": "57641b7aef899ed70ea9bb92e1caf4b14fe28336a47ddbb0be1d65b2bfbbdf73",
+  "map-again": "392f7cc8506762bddf95f99788091d7fcd3bae9a6888e47b0dd022efbf433c46",
+  "menu": "7ef7f7d6e30074d2191cb28cb7a7bb2caf4001252d489dd027d8854cd182883e"
+ },
+ "sotn-pinch-ends-elsewhere": {
+  "page": "61245ae4ca009848163a07be0ad2472e0e30339c8f1b4551189460a6633f0645"
+ },
+ "sotn-zoom": {
+  "out": "c17628885ba88b334ef241b09daf84994a71eadab6338d120f4b75213d453124",
+  "rest": "57641b7aef899ed70ea9bb92e1caf4b14fe28336a47ddbb0be1d65b2bfbbdf73",
+  "zoomed": "c743b05df5aec46b98150d7b5a880a5827b1fd0642a8b58c146510568b8d85f0"
+ }
+}

@@ -96,7 +96,8 @@ pictures is still the rule; no file can check it.)
 | `tools/games.py` | the games' tags, where their ROMs are looked for, their test data and rule prefixes |
 | `build/host/retrods-harness` | two copies of the core driven by a script (`tools/retrods-harness.c`) |
 | `../test-data/<game>/` | test states and saves (never in the repo) |
-| `../test-data/golden/<game>/<case>/` | the approved pictures (never in the repo) |
+| `tests/golden/<cases file>.json` | the approved pictures' hashes, in the repository: `{case: {picture: hash}}`, a picture a line. A branch's approvals travel with it, merge like any file and show in its pull request |
+| `../test-data/golden-store/` | the approved pictures themselves, each named by the hash of its pixels (never in the repo; shared by every worktree; nothing is ever taken out) |
 | `build/regress/index.html` | the last run's report: every case, what it expected, its pictures |
 
 ## Running
@@ -109,8 +110,26 @@ scripts/check-games.sh --fast       # every case but the heavy ones
 
 scripts/check-games.sh --list
 scripts/check-games.sh --uncovered  # rules no case checks, those checked by hand, games without a fresh boot
-tools/regress.py --update CASE...   # approve pictures as goldens, after looking at them
+tools/regress.py --update CASE...   # approve pictures as goldens, after looking at them: commit tests/golden/
 ```
+
+**Goldens by hash (#147).** Approving a picture (`--update`) puts it in
+the store beside the repository, named by the hash of its pixels, and
+writes that hash to `tests/golden/<cases file>.json`: commit it with the
+change. A run compares each picture's hash with the file's, and opens the
+stored picture only to show what differs (or for a case with a
+`golden_tol`, `golden_frac` or `golden_mask`). Two branches can approve
+different pictures for one case without failing each other: each has its
+own hash, both pictures are in the store, and merging the second branch
+is a plain conflict on that picture's line, settled by running the case
+and approving again. (Until Dec 15, 2026 the pictures were one folder,
+`../test-data/golden/`, changed in place by whichever branch approved
+first: 3 whole runs in a week failed on another branch's pictures.) That
+folder is left as it was. **A branch cut before the move**, once it has
+`retrods` in: `tools/regress.py --import-goldens CASE...` brings the
+pictures it approved there across as they are, for the cases it names
+(the ones it changed or added, nothing else); commit `tests/golden/`.
+`--prune` takes cases that are gone out of the hash files.
 
 Cases run side by side (`-j N`, the cores less one by default; each in a
 folder of its own, the report in the cases' order). `--changed` picks the
@@ -303,7 +322,7 @@ picture is judged against before it's approved). Then one of three kinds:
   files no game knows: listed with `show_all=1`), a list longer than the
   screen (#140: the dock over the games). A picture of the list logs where
   the selected game and the last row are against the dock (`list: ...`). Every
-  `SHOT` is compared with its golden, exactly (`golden`: only those names;
+  `SHOT` is compared with its golden, by hash, exactly (`golden`: only those names;
   `golden_tol`, `golden_frac`, `golden_mask` to allow for something). Its
   `checks`: `log` / `no_log` (a regular expression over the app's log:
   `^write ` is any write to the game), `same` / `differs` (two pictures or
