@@ -316,7 +316,11 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     if logos and code == 0 and os.path.isdir(made):
         for f in os.listdir(made):
             if not os.path.exists(os.path.join(logos, f)):
-                tmp = os.path.join(logos, ".%s.%d" % (f, os.getpid()))
+                # (a name of this run's own: the suite's cases are threads of one
+                # process, so two of them making the same logo shared a name by
+                # the process id, and the second's rename found no file, #147)
+                fd, tmp = tempfile.mkstemp(prefix="." + f + ".", dir=logos)
+                os.close(fd)
                 shutil.copy(os.path.join(made, f), tmp)
                 os.replace(tmp, os.path.join(logos, f))
     if not keep_work:
