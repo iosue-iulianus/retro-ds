@@ -133,6 +133,10 @@ Final Fantasy VI (FF3 USA 1.0):
   ff6title   FF6-1: from power-on the second screen black through the
              splash, the title, New Game's narration and the cliff, the
              logo from the march on; with a save, black till the load screen
+  ff6sky     FF6-8: from power-on, the title's sky as RetroDS draws it
+             against the game's own lines, every frame of the title (the
+             fade in, the sink, the lightning, the pan, the fade out), and
+             of a title ended early with A
   ff6states  the page against the game's menu frame by frame, through ten
              flows (lists scrolling, an item used through to the next turn,
              Cure and Back, the esper's window, Row and Def., the weapons
@@ -1647,6 +1651,47 @@ def ff6_title(rom, data, out):
     report("ff6title", [g[2] for g in got] == ["as usual"] * 3, "walking, in the menu and in a battle: %s" % ", ".join("%s %s" % (g[0], g[2]) for g in got))
 
 
+def ff6_sky(rom, data, out):
+    """FF6-8: the title's sky (issue #150). From power-on with no save,
+    RetroDS's own drawing of the title's picture against the game's on the
+    game's own lines after every frame (the harness's `ff6 titlerun`: the
+    logo's band while the logo is up and the sprites' boxes left out): on
+    from the title's fade in to its fade out and through all its states,
+    never a pixel off, the palette followed through the lightning; not on
+    in the splash before it or after it. Then a title ended early (A while
+    the logo is up): exact through its fade out, off after. A picture (the
+    game's with the sky carried on 224 lines above and below) is kept in
+    the output folder."""
+    run = r"ff6 titlerun: (\d+) frames: on in (\d+) \(frames (\d+) to (\d+), states (\w+)\), exactly the game's in (\d+), (\d+) pixels differing in all \(the worst frame (\d+): (\d+)\), at least (\d+) pixels compared a frame, the palette changed in (\d+)"
+    look = r"ff6 title: (on|off|starting) \(state"
+    fresh = os.path.join(out, "power-on-sky")
+    shutil.rmtree(fresh, ignore_errors=True)
+    text = harness(rom, fresh, ["wait 500", "ff6 title", "ff6 titlerun 1610", "ff6 title sky-logo", "ff6 titlerun 3090", "ff6 title"], "ff6sky")
+    runs = [[int(x, 16) if k == 4 else int(x) for k, x in enumerate(g)] for g in re.findall(run, text)]
+    looks = re.findall(look, text)
+    on, exact, differ = sum(r[1] for r in runs), sum(r[5] for r in runs), sum(r[6] for r in runs)
+    states = 0
+    for r in runs:
+        states |= r[4]
+    least = min([r[9] for r in runs] or [0])
+    changed = sum(r[10] for r in runs)
+    saved = len(re.findall(r"ff6 title [^\n]*\.png: ok", text))
+    # (states 1 to $0B: the title's own; the logo's band and the copyright lines leave at least 100 of its 224 lines compared)
+    ok = (len(runs) == 2 and looks == ["off", "on", "off"] and on >= 4300 and exact == on and differ == 0 and states == 0x0FFE
+          and least >= 25600 and changed >= 1500 and saved == 1)
+    report("ff6sky", bool(ok), "from power-on: the title's sky on in %d frames (%s in the splash before, %s after), exactly the game's on its own lines in %d of them (%d pixels differing), at least %d pixels compared a frame, the palette changed in %d" % (
+        on, looks[0] if looks else "?", looks[-1] if looks else "?", exact, differ, least, changed))
+    early = os.path.join(out, "power-on-sky-early")
+    shutil.rmtree(early, ignore_errors=True)
+    text = harness(rom, early, ["wait 2400", "ff6 title", "ff6 titlerun 4 A", "ff6 titlerun 200", "ff6 title"], "ff6sky-early")
+    runs = [[int(x, 16) if k == 4 else int(x) for k, x in enumerate(g)] for g in re.findall(run, text)]
+    looks = re.findall(look, text)
+    on, exact = sum(r[1] for r in runs), sum(r[5] for r in runs)
+    # (the first look is the first frame read: "starting")
+    ok = len(runs) == 2 and looks in (["on", "off"], ["starting", "off"]) and 10 <= on < 60 and exact == on
+    report("ff6sky", bool(ok), "ended early with A: on for %d frames more (its fade out), exactly the game's in %d, then %s" % (on, exact, looks[-1] if looks else "?"))
+
+
 def ff6_scenes(rom, data, out):
     """FF6-5: when the party screen shows. From power-on through New Game
     and the opening (an event script runs all the way to Narshe): never,
@@ -2063,7 +2108,7 @@ CHECKS = {
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
     "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
-    "ff6dialogue": ("ff6", ff6_dialogue), "ff6title": ("ff6", ff6_title),
+    "ff6dialogue": ("ff6", ff6_dialogue), "ff6title": ("ff6", ff6_title), "ff6sky": ("ff6", ff6_sky),
     "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6vehicles": ("ff6", ff6_vehicles), "ff6countdown": ("ff6", ff6_countdown), "ff6march": ("ff6", ff6_march), "ff6final": ("ff6", ff6_final),
 }
 
