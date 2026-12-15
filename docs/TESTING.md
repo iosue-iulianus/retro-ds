@@ -22,20 +22,19 @@ short; this is each in full, and the rest of the page the tools.
    (`tests/regress/<game>.json`) that says in words what should be seen.
 2. **Look.** `scripts/look.sh GAME STATE SCRIPT` on every scenario the
    change touches: both screens at the Duo's sizes, or a frame sheet for
-   anything that moves. Open the pictures at full size and write what you
-   expected and what you saw in `build/look-notes.md`. Not done until
-   that's written.
-3. **The suite.** Before a Duo build, `scripts/pr-check.sh --quick` (#106,
-   a few minutes: the build, the suite on the games the branch touches, or
-   every game when shared code changed, with short soaks, no theme check;
-   its stamp is marked quick). **The full `scripts/pr-check.sh` runs once,
-   before the pull request,** after the owner's Duo feedback is in.
+   anything that moves. Open the pictures at full size. For a change to
+   what's drawn, the pull request says which pictures were looked at, and
+   what was expected and seen.
+3. **The suite.** No Duo build waits on it (#147). `scripts/pr-check.sh
+   --quick` (#106) is there for a wider look, a few minutes: the build, the
+   suite on the games the branch touches, or every game when shared code
+   changed, with short soaks, no theme check. **The full
+   `scripts/pr-check.sh` runs once, before the pull request,** after the
+   owner's Duo feedback is in.
    While working: `scripts/check-games.sh` (`--changed` for the games the
    branch touches, `--fast` without the soaks; cases run side by side,
    `-j N`, the cores less one by default).
-   A pass on a clean tree writes `build/verified/<commit>` (a commit that
-   changes nothing the suite runs carries the last one forward; quick or
-   full: `scripts/verified.sh --full` takes only the full one). A new picture
+   A new picture
    is approved (`tools/regress.py --update ID`) only after it was looked
    at. A fix gets a case that fails without it: `scripts/prove-fix.sh
    COMMIT CASE`.
@@ -54,10 +53,9 @@ short; this is each in full, and the rest of the page the tools.
    real code: `tools/mockups.py NAME GAME STATE --vary key=a,b` into
    `../ui-mockups/`.
 5. **Build and install** only through `scripts/build-local.sh` and
-   `scripts/install-duo.sh`: they refuse unless the suite passed on that
-   commit (the quick check's stamp is enough), the tree is clean and the
-   look notes are newer than the last change to `src/`
-   (`scripts/verified.sh`; `--force "reason"` is logged).
+   `scripts/install-duo.sh`: they ask only for a clean tree (what's built
+   is a commit); the install backs the owner's states up first and stops
+   while RetroDS is in front.
 6. **On the Duo, by the session:** `scripts/duo-run.sh GAME STATE SCRIPT`
    runs the same scripts inside the app (it wakes the Duo, mutes it, uses
    `RetroDS/test-run/` and never the owner's states, saves or settings,
@@ -76,18 +74,20 @@ short; this is each in full, and the rest of the page the tools.
    the owner's note its expectation. The fix isn't done until that case
    fails without it and passes with it.
 
-The checks in the scripts (and the hooks, if on) are there because
-instructions drift in long sessions and checks don't. They can see that the
-suite ran and a notes file was written, not that the pictures were really
-looked at: skipping is a deliberate act (`--force`, logged), never an
-accident. Don't work round them; if one is wrong, say so and fix the check.
+The checks in the scripts (and the hook, if on) are there because
+instructions drift in long sessions and checks don't. Don't work round
+them; if one is wrong, say so and fix the check. (Until #147 the build and
+install scripts also asked for the suite's pass on the very commit and a
+notes file on the pictures: in a week they were forced past 58 times and
+the notes file `touch`ed 15, so they were taken out. Looking at the
+pictures is still the rule; no file can check it.)
 
 ## The pieces
 
 | | |
 |---|---|
 | `scripts/check-games.sh` | **the one command**: builds, then runs the whole suite |
-| `scripts/pr-check.sh --quick` | before a Duo build (#106), a few minutes: the same steps with every soak short, even when shared code changed, and no theme check; its stamp is marked quick, enough for `scripts/install-duo.sh` and the stop hook, not for a pull request |
+| `scripts/pr-check.sh --quick` | before a Duo build (#106), a few minutes: the same steps with every soak short, even when shared code changed, and no theme check; not for a pull request |
 | `scripts/pr-check.sh` | before a pull request, once, after the owner's Duo feedback is in: the build, the translations, the suite once (the games the branch touches with short soaks, or all of them with the whole soaks when shared code changed; `--full` every case, always before a release) and the theme check when the branch changes what it draws (always with `--full`); its Host: line says which suite and soaks ran, and whether the theme check did |
 | `tools/regress.py` | the suite's runner |
 | `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, a file under `src/` or `tools/` is on no list for `--changed`, or a page RetroDS draws is left out of the theme check; `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
@@ -100,7 +100,6 @@ accident. Don't work round them; if one is wrong, say so and fix the check.
 | `../test-data/<game>/` | test states and saves (never in the repo) |
 | `../test-data/golden/<game>/<case>/` | the approved pictures (never in the repo) |
 | `build/regress/index.html` | the last run's report: every case, what it expected, its pictures |
-| `build/verified/<commit>` | written by a passing run on a clean tree (the whole suite or `--changed`, by itself or from `scripts/pr-check.sh`); the build and install scripts look for it. Its `kind` is `full` (what a pull request takes) or `quick` (`--quick`, or every game with short soaks: enough for a Duo build; `scripts/verified.sh --full` refuses it), and a quick run never replaces a full stamp. A commit that changes nothing the suite runs (a hook, the wiki, the Android build scripts: `tools/regress_changed.py`'s list) carries the last stamp forward, and a commit stamped in another worktree of the repository is stamped here too (`scripts/verified.sh` does both; `carried_from` in the file names the run's own commit, `found_in` the worktree) |
 
 ## Running
 
@@ -108,7 +107,7 @@ accident. Don't work round them; if one is wrong, say so and fix the check.
 scripts/check-games.sh              # everything: about 7 minutes (host, 6 cores; 38 one at a time)
 scripts/check-games.sh --fast       # without the slow cases (the soaks): about 1 minute
 scripts/check-games.sh --changed    # only the games this branch touches
-scripts/check-games.sh --changed --quick  # the same, every soak short: a quick stamp
+scripts/check-games.sh --changed --quick  # the same, every soak short
 scripts/check-games.sh sm 'yi-*'    # games' tags, case ids or globs
 scripts/check-games.sh --list
 scripts/check-games.sh --uncovered  # rules no case checks, those checked by hand, games without a fresh boot
@@ -128,15 +127,14 @@ nothing. A
 `--soaks short|full`: a soak's first seconds (300 ticks of the same
 seeded script; FF6's battles a tenth as long), or the whole of it; short is
 the default for a `--changed` run that picks some games, full for every
-other run. A pass on a clean tree, `--changed` or whole, stamps the commit, and
-`scripts/pr-check.sh` runs the same: one run a commit, not one for the
-stop hook and another for the pull request (#94).
+other run. `scripts/pr-check.sh` runs the same.
 
-**When each runs (#106):** a build goes to the Duo after
-`scripts/pr-check.sh --quick` and the session's own Duo run; the full
+**When each runs (#147):** a build goes to the Duo from a clean tree, with
+no suite run asked for, then the session's own Duo run; the full
 `scripts/pr-check.sh` runs once, before the pull request, after the owner's
 Duo feedback is in (the owner, Dec 11, 2026: the full run before every Duo
-build, about 12 minutes when shared code changed, was mostly thrown away).
+build, about 12 minutes when shared code changed, was mostly thrown away;
+Dec 15: the quick one before every build was too, 5.1 whole runs an issue).
 
 A game whose ROM isn't here is skipped (and said so); a case whose state is
 missing fails. ROMs are looked for in `$RETRODS_ROMS`, beside the repo, then
@@ -145,8 +143,7 @@ in the home folder, and nowhere else.
 ## Before a pull request
 
 `scripts/pr-check.sh` in the worktree, once, after the owner's Duo
-feedback is in, on a clean tree. A quick stamp (`--quick`, #106) is enough
-for a Duo build, not for the pull request. What it runs:
+feedback is in, on a clean tree. What it runs:
 
 - the CI scripts' self-tests, `tools/suite_check.py`, no game data in the
   branch, the desktop build, the translations;
@@ -168,9 +165,7 @@ file under `src/` or `tools/` or a page RetroDS draws is outside the
 suite's patterns: a new game follows [Adding a game to the
 suite](#adding-a-game-to-the-suite).
 
-Its pass leaves the commit's stamp, which the stop hook and
-`scripts/verified.sh` take: no second run of the suite for the same
-commit. It prints the pull request template's **Host:** line saying which
+It prints the pull request template's **Host:** line saying which
 suite and soaks ran ("check-games, changed: sm ff6: ..., soaks: short" or
 "check-games, full ..., soaks: full") and whether the theme check did
 ("themes: skipped (no UI changes)"); paste it. `--no-games` only with the

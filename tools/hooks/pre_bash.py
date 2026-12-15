@@ -2,9 +2,8 @@
 """Claude Code PreToolUse hook (Bash): no raw `adb install` and no Gradle
 build outside RetroDS's scripts.
 
-scripts/build-local.sh and scripts/install-duo.sh check that the suite has
-passed on the commit, the tree is clean and the look notes are written
-(scripts/verified.sh), back the owner's states up and refuse while RetroDS
+scripts/build-local.sh and scripts/install-duo.sh build and install a
+commit (a clean tree), back the owner's states up and refuse while RetroDS
 is in front. A raw command skips all of that. This reads the hook's JSON
 on stdin; exit 2 with a message blocks the command, exit 0 lets it be.
 Quiet and quick when there's nothing to say.
@@ -20,9 +19,12 @@ except Exception:
 if data.get("tool_name") != "Bash":
     sys.exit(0)
 cmd = (data.get("tool_input") or {}).get("command", "")
-# only RetroDS's worktrees (gba-ds, gba-ds-*): the session's folder is one,
-# or the command goes into one; other projects' installs are theirs
-if "/gba-ds" not in (data.get("cwd") or "") and not re.search(r"gba-ds", cmd):
+# only RetroDS's worktrees (gba-ds, gba-ds-*, and retrods-*: the owner's
+# naming since Dec 8, 2026; not retrods-site, the website): the session's
+# folder is one, or the command goes into one; other projects' installs
+# are theirs
+TREES = r"gba-ds|retrods-(?!site)"
+if not re.search(TREES, data.get("cwd") or "") and not re.search(TREES, cmd):
     sys.exit(0)
 # (what the scripts themselves run doesn't come through here: only what's
 # typed. Each command of the line by its first word, so a grep for "gradle"
@@ -44,11 +46,11 @@ for seg in re.split(r"\|\||&&|[;|\n(]", cmd):
     if prog == "build-android.sh":
         raw_android = True
 if raw_install:
-    print("Blocked: a raw adb install. Use scripts/install-duo.sh (it checks the suite passed on this commit, backs the owner's "
-          "states up and won't install while RetroDS is in front); --force \"reason\" there if it has to be now.", file=sys.stderr)
+    print("Blocked: a raw adb install. Use scripts/install-duo.sh: it backs the owner's states up first and won't install "
+          "while RetroDS is in front. It asks only for a clean tree.", file=sys.stderr)
     sys.exit(2)
 if raw_gradle or raw_android:
-    print("Blocked: an Android build outside scripts/build-local.sh. Use that (it checks the suite passed on this commit, the tree "
-          "is clean and the look notes are written; --force \"reason\" to go ahead anyway, logged).", file=sys.stderr)
+    print("Blocked: an Android build outside scripts/build-local.sh. Use that: it builds as CI does, signed to install over "
+          "the Duo's build. It asks only for a clean tree.", file=sys.stderr)
     sys.exit(2)
 sys.exit(0)

@@ -18,14 +18,10 @@
 # GITHUB_RUN_NUMBER sets it by hand.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# The suite must have passed on this commit, the tree be clean and the look
-# notes written (scripts/verified.sh); --force "reason" goes ahead and logs it.
-if [ "${1:-}" = "--force" ]; then
-	scripts/verified.sh --force "${2:?--force needs a reason}"
-	shift 2
-else
-	scripts/verified.sh
-fi
+# What's built is a commit: the tree must be clean (nothing else is asked:
+# no suite run, no notes file, #147).
+[ "${1:-}" != "--force" ] || { echo "build-local: --force is gone: the build asks only for a clean tree (commit, then build)" >&2; exit 2; }
+[ -z "$(git status --porcelain)" ] || { echo "build-local: the tree has uncommitted changes (commit them: what's built must be a commit)" >&2; git status --short >&2; exit 1; }
 T=$(cd "${RETRODS_TOOLCHAIN:-$PWD/../toolchain}" && pwd)
 export JAVA_HOME="$T/jdk"
 export ANDROID_HOME="$T/android-sdk" ANDROID_SDK_ROOT="$T/android-sdk"

@@ -13,6 +13,7 @@
 - [ ] Tried on a device: <!-- which one, and what you did -->
 - [ ] `scripts/check-games.sh` passes, if a second screen changed
 - [ ] Screenshots of anything that looks different (both screens)
+- **Pictures looked at:** <!-- for a change to what's drawn: which look pictures or cases were opened at full size, what was expected and seen; or "nothing drawn changed" -->
 
 ## Before asking for a review
 

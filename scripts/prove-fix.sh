@@ -56,10 +56,10 @@ make -C "$wt" -j"$(nproc)" app-local >/dev/null 2>&1 || true
 for so in bsnes_libretro.so swanstation_libretro.so; do ln -sf "$(readlink -f "$root/build/host/$so")" "$wt/build/host/$so"; done
 export RETRODS_DATA="${RETRODS_DATA:-$(dirname "$root")/test-data}" RETRODS_ROMS="${RETRODS_ROMS:-$(dirname "$root")}"
 without=0
-python3 "$wt/tools/regress.py" "$@" --no-stamp --report "$wt/report" > "$wt/out.txt" 2>&1 || without=$?
+python3 "$wt/tools/regress.py" "$@" --report "$wt/report" > "$wt/out.txt" 2>&1 || without=$?
 grep -E '^(ok|FAIL|new|skip) |^       ' "$wt/out.txt" | sed 's/^/  without the fix: /'
 with=0
-python3 tools/regress.py "$@" --no-stamp > "$wt/out2.txt" 2>&1 || with=$?
+python3 tools/regress.py "$@" > "$wt/out2.txt" 2>&1 || with=$?
 grep -E '^(ok|FAIL|new|skip) ' "$wt/out2.txt" | sed 's/^/  with the fix:    /'
 if [ "$without" != 0 ] && [ "$with" = 0 ]; then
 	echo "PROVED: without $sha the suite fails, with it it passes"

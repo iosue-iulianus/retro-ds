@@ -13,9 +13,7 @@
 # The suite runs once (#94): the games the branch touches (check-games.sh
 # --changed: tools/regress_changed.py decides, and shared code, the
 # Makefile or the test tools themselves mean every game), or every case
-# with --full (before a release, always). On a clean tree its pass leaves
-# the commit's stamp (build/verified/<commit>), which the stop hook and
-# scripts/verified.sh accept: no second run before stopping or building.
+# with --full (before a release, always).
 #
 # A run of the games a branch touches has short soaks (each soak's first
 # seconds); every game (shared code changed) and --full the whole soaks.
@@ -24,20 +22,18 @@
 # desktop Android build likewise, when the branch changes Android-side code
 # (its ANDROID list and the sources with an #ifdef __ANDROID__, #82).
 #
-# --quick (#106) is the check before a Duo build, a few minutes: the same
-# steps, but the suite's soaks short even when every game runs (shared code
-# changed) and no theme check; its stamp is marked quick, which
-# scripts/install-duo.sh and the stop hook take and a pull request doesn't
-# (scripts/verified.sh --full). The full check runs once, before the pull
-# request, after the owner's Duo feedback is in.
+# --quick (#106) is a few minutes: the same steps, but the suite's soaks
+# short even when every game runs (shared code changed) and no theme check.
+# No Duo build waits on it (#147). The full check runs once, before the
+# pull request, after the owner's Duo feedback is in.
 #
 # Prints the line for the pull request template's "Host:", saying which
 # suite, which soaks and whether the theme check ran; fails when anything
 # failed.
 #
 #   scripts/pr-check.sh [--quick | --full] [--no-games]
-#     --quick      before a Duo build: short soaks for every game, no theme
-#                  check; the Host: line starts "quick check" (not for a PR)
+#     --quick      short soaks for every game, no theme check; the Host:
+#                  line starts "quick check" (not for a PR)
 #     --full       every game's cases with the whole soaks, the theme check
 #                  and the desktop Android build, whatever the branch
 #                  touches (a release)
@@ -173,11 +169,10 @@ step "the suite (scripts/check-games.sh$([ "$full" = 1 ] && echo ", every case" 
 if [ "$games_on" = 0 ]; then
   parts+=("check-games skipped (--no-games)")
 else
-  [ -z "$(git status --porcelain)" ] || echo "(the tree isn't clean: no stamp for this run; commit, then run again)"
   if [ "$full" = 1 ]; then sargs=(); else sargs=(--changed); fi
   [ "$quick" = 0 ] || sargs+=(--quick)
   scripts/check-games.sh "${sargs[@]}" > "$log/games.log" 2>&1; gc=$?
-  grep -E '^(changed since|games:|soaks:|Nothing to run|FAIL|new |skip |       )|cases pass|^stamp|^no stamp' "$log/games.log"
+  grep -E '^(changed since|games:|soaks:|Nothing to run|FAIL|new |skip |       )|cases pass' "$log/games.log"
   scope=$(suite_scope < "$log/games.log")
   soaks=$(sed -n 's/^soaks: //p' "$log/games.log" | tail -n 1)
   read -r gp gt gs gsec < <(suite_counts < "$log/games.log") || true
@@ -229,17 +224,9 @@ else
   grep -E 'error|undefined reference' "$log/androidtest.log" | head -n 10
 fi
 
-# (#106: with --no-games, say whether this commit's stamp is a pull request's)
-if [ "$quick" = 0 ] && [ "$games_on" = 0 ]; then
-  st="build/verified/$(git rev-parse HEAD)"
-  [ -f "$st" ] || python3 tools/regress.py --carry-stamp > /dev/null 2>&1 || true
-  if [ ! -f "$st" ]; then echo; echo "note: the suite hasn't passed on this commit; a pull request needs the full check"
-  elif grep -Eq '"scope": "(full, short soaks|[^"]*, quick")' "$st"; then echo; echo "note: this commit has only the quick check's stamp; a pull request needs the full check"
-  fi
-fi
 echo
 echo "($(( $(date +%s) - t0 )) s in all)"
-echo "Host: $([ "$quick" = 1 ] && echo "quick check (before the Duo, not for a pull request): ")${parts[0]}$(printf '; %s' "${parts[@]:1}")"
+echo "Host: $([ "$quick" = 1 ] && echo "quick check (not for a pull request): ")${parts[0]}$(printf '; %s' "${parts[@]:1}")"
 if [ "${#failed[@]}" -gt 0 ]; then
   echo "FAILED: $(printf '%s; ' "${failed[@]}")" >&2
   exit 1

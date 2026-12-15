@@ -29,7 +29,7 @@ Options: --data DIR (test states and saves: $RETRODS_DATA, else
 ../test-data), --golden DIR (default DATA/golden), --report DIR (default
 build/regress: index.html with every case's pictures), -j/--jobs N (cases
 side by side, the longest first: the cores less one by default), --json FILE,
---timeout S, --no-stamp, --fast (leave out the cases marked slow).
+--timeout S, --fast (leave out the cases marked slow).
 
 States, saves and goldens are the games' data and live outside the repo.
 A game whose ROM isn't here is skipped, and said so; a case whose state is
@@ -37,13 +37,6 @@ missing fails. Every run is deterministic (RETRODS_SYNC=1: logos, captures
 and Yoshi's Island's art are made at the same ticks each time), so goldens
 are compared exactly unless the case allows a tolerance.
 
-A full run that passes on a clean tree writes build/verified/<commit>
-(scripts/build-local.sh and install-duo.sh look for it). A commit that
-changes nothing the suite runs (tools/regress_changed.py's list: a hook,
-the wiki, the Android build scripts) carries the stamp of the last commit
-the suite passed on, and a commit stamped in another worktree of the
-repository is stamped here too (--carry-stamp, which scripts/verified.sh
-calls).
 docs/TESTING.md has the case format.
 """
 import argparse
@@ -620,9 +613,9 @@ def recorded_times(root=ROOT):
     run taken from the repository's other worktrees (#99: a fresh worktree's
     first run ordered by the times measured elsewhere, not by guesses)"""
     out = {}
-    for d in stamp_dirs(root):
+    for d in worktree_builds(root):
         try:
-            got = json.load(open(os.path.join(os.path.dirname(d), "regress-times.json")))
+            got = json.load(open(os.path.join(d, "regress-times.json")))
         except (OSError, ValueError):
             continue
         for k, v in got.items():
@@ -680,237 +673,16 @@ def git(*a):
     return subprocess.run(["git", "-C", ROOT] + list(a), capture_output=True, text=True).stdout.strip()
 
 
-def stamp_rank(scope):
-    """how much of the suite a run's scope covered: 3 the whole suite, 2 the
-    games a change touches, 1 a quick run (#106: --quick, or every game with
-    short soaks: before a Duo build, not a pull request), 0 a hand-picked
-    part or one without the slow cases"""
-    if "without the slow cases" in scope or scope.startswith("partial"):
-        return 0
-    if scope.endswith(", quick") or scope.startswith("full, short soaks"):
-        return 1
-    return 3 if scope == "full" else 2 if scope.startswith("changed since") else 0
-
-
-def stamp_kind(scope):
-    """a stamp's kind (#106): "full" for what a pull request takes (the whole
-    suite, or the games a change touches as scripts/pr-check.sh runs them),
-    "quick" for a run that's enough for a Duo build, "partial" otherwise"""
-    return {3: "full", 2: "full", 1: "quick"}.get(stamp_rank(scope), "partial")
-
-
-def stamp_replaces(old, new):
-    """a new passing run's stamp replaces the commit's old one unless the old
-    covered more (a --fast or partial run after a full pass once took the
-    full pass's stamp away, and scripts/verified.sh refused the commit)"""
-    return stamp_rank(new) >= stamp_rank(old)
-
-
-def write_stamp(results, scope, secs):
-    """build/verified/<commit>: this commit's passing run (A8: the build and
-    install scripts look for it). Only for a clean tree: a dirty one isn't a commit."""
-    dirty = git("status", "--porcelain")
-    head = git("rev-parse", "HEAD")
-    if dirty:
-        return "no stamp: the tree has uncommitted changes (commit, then run again)"
-    d = os.path.join(ROOT, "build", "verified")
-    os.makedirs(d, exist_ok=True)
-    if os.path.exists(os.path.join(d, head)):
-        try:
-            old = json.load(open(os.path.join(d, head))).get("scope", "")
-        except ValueError:
-            old = ""
-        if not stamp_replaces(old, scope):
-            return "stamp kept: this commit already has a wider passing run (%s); this one was %s" % (old, scope)
-    with open(os.path.join(d, head), "w") as f:
-        json.dump({"commit": head, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "scope": scope, "kind": stamp_kind(scope), "seconds": round(secs, 1),
-                   "cases": [r["case"]["id"] for r in results if not r["skipped"]],
-                   "skipped": {r["case"]["id"]: r["skipped"] for r in results if r["skipped"]}}, f, indent=1)
-    return "stamp: build/verified/%s (%s; %s)" % (head[:10], stamp_kind(scope), scope)
-
-
-def stamp_dirs(root=ROOT):
-    """where a commit's stamp may be: this worktree's build/verified first,
-    then the same folder in the repository's other worktrees. The suite's
-    pass belongs to the commit, wherever it ran (the worktrees share the
-    ROMs, the test data and the goldens beside them): after a fast-forward
-    the commit verified in one worktree was "unverified" in the other."""
-    dirs = [os.path.join(root, "build", "verified")]
+def worktree_builds(root=ROOT):
+    """this worktree's build folder, then those of the repository's other
+    worktrees (they share the ROMs and the test data beside them)"""
+    dirs = [os.path.join(root, "build")]
     out = subprocess.run(["git", "-C", root, "worktree", "list", "--porcelain"], capture_output=True, text=True).stdout
     for line in out.split("\n"):
-        d = os.path.join(line[9:], "build", "verified") if line.startswith("worktree ") else None
+        d = os.path.join(line[9:], "build") if line.startswith("worktree ") else None
         if d and os.path.isdir(d) and os.path.realpath(d) not in [os.path.realpath(x) for x in dirs]:
             dirs.append(d)
     return dirs
-
-
-def find_stamp(commit, dirs):
-    """a commit's stamp among dirs: (path, its contents) of the widest run, the first folder's on a tie; (None, None)"""
-    best = (None, None)
-    for d in dirs:
-        path = os.path.join(d, commit)
-        if not os.path.exists(path):
-            continue
-        try:
-            got = json.load(open(path))
-        except ValueError:
-            continue
-        if best[0] is None or stamp_rank(got.get("scope", "")) > stamp_rank(best[1].get("scope", "")):
-            best = (path, got)
-    return best
-
-
-def carry_stamp(root=ROOT):
-    """Gives HEAD a stamp in this worktree when the suite's pass is already
-    known for it, without a run:
-
-    - the same commit was stamped in another worktree of the repository
-      (stamp_dirs): its stamp is copied here, saying where it was found;
-    - the commit changes nothing the suite runs (a hook, the wiki, the
-      Android build scripts: regress_changed.py's NO_EFFECT), so it has no
-      run of its own: it carries the stamp of the nearest ancestor that has
-      one (in any worktree), when everything changed between that ancestor
-      and HEAD is something the suite doesn't run. The copy says which
-      commit the run was on.
-
-    scripts/verified.sh refused such commits until a full run. Returns (the
-    stamp's path or None, a line to print)."""
-    import regress_changed
-
-    def g(*a):
-        return subprocess.run(["git", "-C", root] + list(a), capture_output=True, text=True).stdout.strip()
-
-    d = os.path.join(root, "build", "verified")
-    head = g("rev-parse", "HEAD")
-    if not head:
-        return None, "no stamp carried: not a git checkout"
-    if os.path.exists(os.path.join(d, head)):
-        return os.path.join(d, head), "stamp: this commit has its own"
-    dirs = stamp_dirs(root)
-
-    def keep(old, line):
-        os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, head), "w") as f:
-            json.dump(old, f, indent=1)
-        return os.path.join(d, head), line
-
-    path, old = find_stamp(head, dirs[1:])
-    if path:
-        wt = os.path.dirname(os.path.dirname(os.path.dirname(path)))
-        old["found_in"] = wt
-        return keep(old, "stamp found in %s (%s): the suite passed on this commit there" % (os.path.basename(wt), old.get("scope", "")))
-    best, why = None, "no stamp carried: no commit before this one has a stamp"
-    for anc in g("rev-list", "-n", "300", "HEAD").split()[1:]:
-        path, old = find_stamp(anc, dirs)
-        if not path:
-            continue
-        files = [f for f in g("diff", "--name-only", "--no-renames", anc, head).split("\n") if f]
-        if not regress_changed.runs_nothing(files):
-            if not best:
-                run = [f for f in files if not regress_changed.runs_nothing([f])]
-                why = "no stamp carried: since %s (the last commit the suite passed on) %s changed, which the suite runs" % (
-                    anc[:10], ", ".join(run[:4]) + (" and %d more" % (len(run) - 4) if len(run) > 4 else ""))
-            break
-        # (the nearest stamp, unless one further back, still with nothing run in between, was a wider run)
-        if not best or stamp_rank(old.get("scope", "")) > stamp_rank(best[1].get("scope", "")):
-            best = (anc, old, files)
-    if not best:
-        return None, why
-    anc, old, files = best
-    old.update({"commit": head, "carried_from": old.get("carried_from") or anc, "carried_when": time.strftime("%Y-%m-%d %H:%M:%S"), "carried_over": files})
-    return keep(old, "stamp carried from %s (%s): nothing the suite runs changed since (%s)" % (
-        old["carried_from"][:10], old.get("scope", ""), ", ".join(files) or "no file"))
-
-
-def self_test_carry():
-    """carry_stamp on a throwaway repository: (what, ok) for each check"""
-    import regress_changed
-    out = []
-    for files, want in ((["tools/hooks/stop_check.py"], True), (["CLAUDE.md", "docs/TESTING.md", "wiki/Home.md"], True), ([], True),
-                        (["src/ff6.c"], False), (["docs/games/final-fantasy-vi.md"], False), (["tests/regress/sm.json"], False),
-                        (["tools/regress.py"], False), (["tools/hooks/stop_check.py", "Makefile"], False), (["scripts/verified.sh"], False)):
-        out.append(("runs_nothing(%s) is %s" % (files, want), regress_changed.runs_nothing(files) == want))
-    tmp = tempfile.mkdtemp(prefix="retrods-carry-")
-    try:
-        def g(*a):
-            return subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"] + list(a),
-                                  capture_output=True, text=True).stdout.strip()
-
-        def commit(path, text):
-            os.makedirs(os.path.dirname(os.path.join(tmp, path)), exist_ok=True)
-            with open(os.path.join(tmp, path), "w") as f:
-                f.write(text)
-            g("add", "-A")
-            g("commit", "-q", "-m", path)
-            return g("rev-parse", "HEAD")
-
-        def stamp(c):
-            return os.path.join(tmp, "build", "verified", c)
-
-        g("init", "-q")
-        with open(os.path.join(tmp, ".gitignore"), "w") as f:
-            f.write("build/\n")
-        a = commit("src/game.c", "1")
-        os.makedirs(os.path.join(tmp, "build", "verified"))
-        json.dump({"commit": a, "scope": "full", "cases": ["x"]}, open(stamp(a), "w"))
-        b = commit("tools/hooks/stop_check.py", "1")
-        path, _ = carry_stamp(tmp)
-        got = json.load(open(stamp(b))) if os.path.exists(stamp(b)) else {}
-        out.append(("a hook-only commit carries its parent's stamp", path == stamp(b) and got.get("carried_from") == a and got.get("commit") == b
-                    and got.get("scope") == "full" and got.get("carried_over") == ["tools/hooks/stop_check.py"]))
-        c = commit("CLAUDE.md", "1")
-        path, _ = carry_stamp(tmp)
-        got = json.load(open(stamp(c))) if os.path.exists(stamp(c)) else {}
-        out.append(("a second such commit carries it on, naming the run's own commit", got.get("carried_from") == a and got.get("commit") == c))
-        d = commit("src/game.c", "2")
-        path, why = carry_stamp(tmp)
-        out.append(("a commit that changes src/ carries nothing", path is None and not os.path.exists(stamp(d)) and "src/game.c" in why))
-        e = commit("wiki/Home.md", "1")
-        path, why = carry_stamp(tmp)
-        out.append(("nor does a wiki commit on top of it (src/ changed since the last stamp)", path is None and not os.path.exists(stamp(e))))
-        json.dump({"commit": e, "scope": "partial: sm", "cases": ["x"]}, open(stamp(e), "w"))
-        f2 = commit("README.md", "1")
-        carry_stamp(tmp)
-        got = json.load(open(stamp(f2))) if os.path.exists(stamp(f2)) else {}
-        out.append(("a carried stamp keeps its run's scope (a partial run stays partial)", got.get("scope") == "partial: sm"))
-        json.dump({"commit": e, "scope": "full", "cases": ["x"]}, open(stamp(e), "w"))
-        f3 = commit("wiki/Home.md", "2")
-        carry_stamp(tmp)
-        got = json.load(open(stamp(f3))) if os.path.exists(stamp(f3)) else {}
-        out.append(("a wider run further back wins over a nearer, narrower one", got.get("scope") == "full" and got.get("carried_from") == e))
-        h = commit("docs/games/super-metroid.md", "1")
-        path, _ = carry_stamp(tmp)
-        out.append(("a game's rules page carries nothing (the suite reads it)", path is None and not os.path.exists(stamp(h))))
-        # another worktree of the same repository: the stamps are looked up across them
-        json.dump({"commit": h, "scope": "full", "cases": ["x"]}, open(stamp(h), "w"))
-        other = tmp + "-other"
-        g("worktree", "add", "-q", other, h)
-        path, _ = carry_stamp(other)
-        mine = os.path.join(other, "build", "verified", h)
-        got = json.load(open(mine)) if os.path.exists(mine) else {}
-        out.append(("a commit stamped in one worktree is stamped in another (found, copied, saying where)",
-                    path == mine and got.get("scope") == "full" and got.get("found_in") == tmp and "carried_from" not in got))
-        subprocess.run(["git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "empty"], capture_output=True)
-        with open(os.path.join(other, "CHANGELOG.md"), "w") as f:
-            f.write("1")
-        subprocess.run(["git", "-C", other, "add", "-A"], capture_output=True)
-        subprocess.run(["git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "changelog"], capture_output=True)
-        os.remove(mine)
-        k = subprocess.run(["git", "-C", other, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-        path, _ = carry_stamp(other)
-        mine = os.path.join(other, "build", "verified", k)
-        got = json.load(open(mine)) if os.path.exists(mine) else {}
-        out.append(("a changelog commit there carries the stamp its ancestor has in the first worktree", got.get("carried_from") == h and got.get("commit") == k))
-        with open(os.path.join(other, "src", "game.c"), "w") as f:
-            f.write("3")
-        subprocess.run(["git", "-C", other, "add", "-A"], capture_output=True)
-        subprocess.run(["git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "src"], capture_output=True)
-        path, _ = carry_stamp(other)
-        out.append(("a src/ commit there finds and carries nothing", path is None))
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-        shutil.rmtree(tmp + "-other", ignore_errors=True)
-    return out
 
 
 def main():
@@ -927,37 +699,15 @@ def main():
     ap.add_argument("--fast", action="store_true", help="leave out the cases marked slow")
     ap.add_argument("--soaks", choices=("short", "full"), default=None,
                     help="the soaks whole, or their first seconds (default: short for a --changed run of some games, full otherwise)")
-    ap.add_argument("--quick", action="store_true",
-                    help="short soaks whatever the scope; its stamp is marked quick: enough for a Duo build, not a pull request (#106)")
+    ap.add_argument("--quick", action="store_true", help="short soaks whatever the scope (#106)")
     ap.add_argument("-j", "--jobs", dest="j", type=int, default=max(1, (os.cpu_count() or 2) - 1),
                     help="cases run side by side (default: the cores less one; 1: one after another)")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--json", metavar="FILE")
-    ap.add_argument("--no-stamp", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true", help="print each case as it ends")
-    ap.add_argument("--self-test", action="store_true", help="check the runner's own rules (the stamp's) and stop")
-    ap.add_argument("--carry-stamp", action="store_true", help="give this commit its stamp from another worktree, or the stamp of the last commit the suite passed on if nothing the suite runs changed since (scripts/verified.sh does this)")
+    ap.add_argument("--self-test", action="store_true", help="check the runner's own rules (which games a change runs) and stop")
     args = ap.parse_args()
     if args.self_test:
-        want = [("full", "full, without the slow cases", False), ("full", "partial: sm", False), ("full", "changed since abc: sm", False),
-                ("changed since abc: sm", "partial: sm", False), ("changed since abc: sm", "full", True), ("partial: sm", "full", True),
-                ("full", "full", True), ("", "partial: sm", True), ("full, without the slow cases", "changed since abc: sm", True),
-                ("changed since abc: sm, short soaks", "changed since abc: sm", True), ("full", "changed since abc: sm, short soaks", False),
-                ("changed since abc: sm, short soaks", "full", True),
-                # (#106: a quick stamp never takes a full one's place, and a full run replaces it)
-                ("full", "full, short soaks, quick", False), ("changed since abc: sm, short soaks", "full, short soaks, quick", False),
-                ("full, short soaks, quick", "changed since abc: sm, short soaks", True), ("full, short soaks, quick", "full", True),
-                ("partial: sm", "full, short soaks, quick", True), ("full, short soaks, quick", "full, without the slow cases", False)]
-        kinds = [("full", "full"), ("changed since abc: sm, short soaks", "full"), ("full, short soaks, quick", "quick"),
-                 ("changed since abc: sm, short soaks, quick", "quick"), ("full, short soaks", "quick"), ("partial: sm", "partial"),
-                 ("full, without the slow cases", "partial")]
-        bad_kinds = [(sc, k) for sc, k in kinds if stamp_kind(sc) != k]
-        print("self-test: the stamp's kind, %d cases, %s" % (len(kinds), "ok" if not bad_kinds else "WRONG for %s" % bad_kinds))
-        bad = [(o, n) for o, n, r in want if stamp_replaces(o, n) != r]
-        print("self-test: the stamp's rule, %d cases, %s" % (len(want), "ok" if not bad else "WRONG for %s" % bad))
-        carry = self_test_carry()
-        wrong = [what for what, ok in carry if not ok]
-        print("self-test: a stamp carried over commits the suite doesn't run and across worktrees, %d cases, %s" % (len(carry), "ok" if not wrong else "WRONG: %s" % "; ".join(wrong)))
         # (#103: the pause menu alone, every game with short soaks; with the loop or shared code, every game whole)
         import regress_changed
         places = [(["src/pause_menu.c"], ["menu"]), (["src/smmap.c", "src/pause_menu.c"], ["sm", "menu"]), (["src/pause_menu.c", "src/game.c"], None),
@@ -968,14 +718,7 @@ def main():
         need = ["app-haptics-pause-menu"] + ["%s-fresh-boot" % g for g in regress_changed.OWN] + ["%s-soak" % g for g in regress_changed.OWN if g != "ff6"] + ["ff6-check-soak"]
         misplaced += [("menu_cases()", "without %s" % i) for i in need if i not in mc]
         print("self-test: which games a change runs, %d cases, %s" % (len(places) + len(need), "ok" if not misplaced else "WRONG for %s" % misplaced))
-        wrong += ["placed %s as %s" % m for m in misplaced]
-        hook = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "hooks", "stop_check.py"), "--self-test"], capture_output=True, text=True)
-        print((hook.stdout + hook.stderr).strip())
-        return 1 if bad or bad_kinds or wrong or hook.returncode else 0
-    if args.carry_stamp:
-        path, line = carry_stamp()
-        print(line)
-        return 0 if path else 1
+        return 1 if misplaced else 0
     if args.data:
         os.environ["RETRODS_DATA"] = os.path.abspath(args.data)
     args.golden = os.path.abspath(args.golden or os.path.join(games.data_dir(), "golden"))
@@ -1100,8 +843,6 @@ def main():
         len(results) - len(fails), len(results), " (goldens approved)" if args.update else "",
         ", %d with pictures not approved yet" % len(new) if new else "", ", %d skipped" % len(skipped) if skipped else "",
         secs, os.path.join(args.report, "index.html")))
-    if not fails and not new and not args.update and not args.no_stamp:
-        print(write_stamp(results, scope, secs))
     return 1 if fails or new else 0
 
 

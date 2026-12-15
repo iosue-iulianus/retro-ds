@@ -39,7 +39,7 @@ The detail is in docs, read when a task needs them:
 - **One issue, one session, one branch, one worktree:**
   `scripts/issue-start.sh N` makes `<slug>-issue-N` from the latest
   `origin/retrods` and `../retrods-<slug>-issue-N`. Never work in a worktree
-  another session is using: they overwrite each other's builds and stamps.
+  another session is using: they overwrite each other's builds.
 - **Branches and commits:** `retrods` is the main line, protected; `main`
   and `dev` mirror GBA DS and are never committed to; `upstream` (GBA DS) is
   for reference only, RetroDS no longer follows it. Commits are small, one
@@ -56,8 +56,7 @@ scripts/setup-host.sh                  # once: SDL2 into deps/, the cores, app, 
 make -j"$(nproc)" && make tools        # build/host/retrods, retrods-harness
 scripts/look.sh GAME STATE SCRIPT      # both screens at the Duo's sizes, or a frame sheet
 scripts/check-games.sh --changed       # the suite, on the games the branch touches
-scripts/pr-check.sh --quick            # before a Duo build (a few minutes)
-scripts/build-local.sh && scripts/install-duo.sh    # the APK onto the Duo, backed up first
+scripts/build-local.sh && scripts/install-duo.sh    # the APK onto the Duo, from a clean tree, backed up first
 scripts/duo-run.sh GAME STATE SCRIPT   # the same script inside the app on the Duo
 scripts/pr-check.sh                    # once, before the pull request
 python3 tools/i18n.py all              # after a player-facing string changed or moved
@@ -71,13 +70,13 @@ fix > test again"). The owner is asked only for what a person must judge.
    code, then a case (`tests/regress/<game>.json`) saying in words what
    should be seen.
 2. **Look:** `scripts/look.sh` on each scenario the change touches; open the
-   pictures at full size and write what you expected and saw in
-   `build/look-notes.md`.
+   pictures at full size. For a change to what's drawn, the pull request
+   says which pictures were looked at.
 3. **A design choice goes to the owner before the build,** as lettered
    mockups from the real code (`tools/mockups.py`), each question leading
    with one recommendation.
-4. **`scripts/pr-check.sh --quick`, then build and install** with the two
-   scripts, once the set the owner asked for is done.
+4. **Build and install** with the two scripts, once the set the owner asked
+   for is done: they ask only for a clean tree, and wait on no suite run.
 5. **Run it on the Duo yourself** (`scripts/duo-run.sh`) and open the
    device's own pictures: Android has shown a different picture from the PC.
 6. **Then the owner:** one build, with a checklist (kept outside the
@@ -95,7 +94,7 @@ the Duo while RetroDS isn't in front.
 merge ("merge #N"; a general go-ahead isn't one), a release, anything posted
 publicly (nothing on GitHub names another project's issues, pull requests or
 people: GitHub's link there can't be removed), a design pick, a new
-dependency, a new exception to Philosophy, new process, `--force` past a
+dependency, a new exception to Philosophy, new process, forcing past a
 check, anything touching the owner's states, saves or settings.
 
 ## Rules, with their reasons
@@ -131,9 +130,11 @@ check, anything touching the owner's states, saves or settings.
   passes** (`tools/theme_check.py`). It fails what's hard to read: text
   under 3:1, icons under 2:1 (the owner's floors, not WCAG's 4.5:1), a
   selected item that can't be told apart, a colour outside the theme.
-- **Don't work round a check** (the build scripts' stamp and look notes; the
-  hooks blocking a raw `adb install` or Gradle): instructions drift in long
-  sessions, checks don't. If one is wrong, fix the check.
+- **Don't work round a check** (the build scripts' clean tree, the
+  install's backup, the hook blocking a raw `adb install` or Gradle):
+  instructions drift in long sessions, checks don't. If one is wrong, fix
+  the check. (A stamp on every Duo build and a notes file were checks too:
+  forced 58 times and `touch`ed 15 in a week, they were taken out, #147.)
 - **The owner's states and saves are never lost, or used for tests.** Back
   up before an install; never suggest an uninstall (Android deletes the
   states with the app); never delete in `../test-data/`.
