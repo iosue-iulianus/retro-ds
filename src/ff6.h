@@ -318,15 +318,22 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
  *   the way it was going, at the speed it had (the three armors leaving
  *   the cliff: the game hides them in the gap between the screens). */
 #define FF6_FIELD_STAGED 4
-/* (mockups for the owner, with FF6_FIELD_STAGED) the second screen keeps
- * its light while armors walk on down it: FF6_FIELD_LIGHT_FRAMES from the
- * frame the game hid them, then out over FF6_FIELD_FADE_FRAMES, whatever
- * the game's own fade is doing; and past the map's last line its last row
- * of tiles goes on (the cliff's: plain snow), not one flat colour */
-#define FF6_FIELD_LIGHT 8
-#define FF6_FIELD_GROUND 16
-#define FF6_FIELD_LIGHT_FRAMES 150
-#define FF6_FIELD_FADE_FRAMES 75
+/* (with FF6_FIELD_STAGED; the owner's exception, Dec 15, 2026: a mockup,
+ * not a rule yet) The mountaintop's descent. The opening's last scene, the
+ * three armors on the mountaintop (map 18), has under what the game shows
+ * of it only plain snow to the map's end. With this, from the map's row 22
+ * of tiles on (its line 352: the game's own screen ends at line 295) the
+ * first background is RetroDS's own arrangement of the game's tiles: the
+ * mountaintop's own left edge (its rows 13 to 21) again three tiles out and
+ * nine down, and again, so its triangle goes on at its own slope; at the
+ * right, whole pieces of the cliffs' map (map 23, which has the same tiles:
+ * read from the cartridge) whose left side stands in snow; the
+ * mountaintop's own free rock and twigs lower down. A recipe of places
+ * only (src/ff6.c): every tile number comes from the player's game. The
+ * armors' way down it (the map's columns 144 to 223) is plain snow. */
+#define FF6_FIELD_GROUND 8
+#define FF6_GROUND_ROW0 22
+#define FF6_GROUND_ROWS 26
 typedef struct {
 	uint16_t map;                  /* $82 */
 	int16_t x[3], y[3];            /* the three backgrounds' scroll ($5C, $60; $64, $68; $6C, $70) */
@@ -356,7 +363,9 @@ typedef struct {
 	Ff6FieldStage stage[50];                    /* FF6_FIELD_STAGED: each object's */
 	uint8_t staged[50 * 41];                    /* the object table as staged */
 	int held, gone;                             /* how many are stopped, how many walk on */
-	int goneFrames;                             /* frames since the first armor walked on (0: none has) */
+	uint8_t ground[FF6_GROUND_ROWS * 32];       /* FF6_FIELD_GROUND: the mountaintop's rows of tiles from FF6_GROUND_ROW0 on */
+	bool groundOn;                              /* made, for this map */
+	int barred;                                 /* frames an armor walking on stood over a tile nobody can stand on (the harness's check: none) */
 	uint16_t stageMap;                          /* the map they are of */
 } Ff6FieldView;
 /* rom: for the staging (NULL: none) */

@@ -2637,7 +2637,7 @@ int main(int argc, char** argv) {
 				if (f6FieldOn && e->fb && e->w == 256 && s2[0] && above >= 0 && below >= 0 && above + below <= 2000) {
 					int h = above + 224 + below;
 					uint32_t* pic = malloc((size_t) 256 * (size_t) h * 4);
-					printf("ff6 field: staged: %d stopped, %d walking on\n", f6Field.held, f6Field.gone);
+					printf("ff6 field: staged: %d stopped, %d walking on; the mountaintop's descent %s, an armor over a tile nobody can stand on in %d frames\n", f6Field.held, f6Field.gone, f6Field.groundOn ? "made" : "not made", f6Field.barred);
 					for (int n = 0; n < 50; ++n) {
 						const Ff6FieldStage* st = &f6Field.stage[n];
 						const uint8_t *o = f6Field.shown.obj + 41 * n, *g = f6Field.staged + 41 * n;
@@ -2645,7 +2645,7 @@ int main(int argc, char** argv) {
 						                                 o[3] | o[4] << 8, o[6] | o[7] << 8, o[0x0F], o[0] >> 7, g[3] | g[4] << 8, g[6] | g[7] << 8, g[0x0F]);
 					}
 					for (int k = 0; k < 3 && pic; ++k) {
-						ff6_field_draw(e, f6rom, &f6Field, 0, -above, 256, h, k == 1 ? FF6_FIELD_BG : k ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED : FF6_FIELD_BG | FF6_FIELD_OBJS, pic);
+						ff6_field_draw(e, f6rom, &f6Field, 0, -above, 256, h, k == 1 ? FF6_FIELD_BG : k ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED | FF6_FIELD_GROUND : FF6_FIELD_BG | FF6_FIELD_OBJS, pic);
 						for (int y = 0; y < 224 && y < e->h; ++y) memcpy(pic + (above + y) * 256, e->fb + (size_t) y * (size_t) e->w, 256 * 4);
 						char name[300], path[1200];
 						snprintf(name, sizeof name, "%s%s", s2, k == 1 ? "-bg" : k ? "-staged" : "");

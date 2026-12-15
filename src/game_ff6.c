@@ -68,9 +68,8 @@ static Ff6Bolts bolts;     /* the lightning's bolts here too (the owner's except
  * RETRODS_FF6_NARRATION: `bg` the backgrounds alone, `people` the map's
  * people too, as the game's object table has them, `staged` as RetroDS
  * stages them past the game's screen (FF6_FIELD_STAGED: the guard stopped at
- * the guardrail, the armors walking on), `lit` that with the second screen's
- * light kept while the armors walk down it and the map's last row of tiles
- * carried on under them; unset: as before (black, FF6-1) */
+ * the guardrail, the armors walking on, the mountaintop's descent under
+ * them: FF6_FIELD_GROUND); unset: as before (black, FF6-1) */
 static Ff6FieldView* field; /* read after each frame of the narration (ff6_field_tick) */
 static bool narrOn;         /* the narration's script is running */
 static bool fieldOn;        /* and what its picture shows is known */
@@ -187,7 +186,7 @@ void ff6_tick(void) {
 	/* #151 (mockups): the narration's scenes, read each frame while its script runs */
 	if (fieldWhat < 0) {
 		const char* v = getenv("RETRODS_FF6_NARRATION");
-		fieldWhat = !v ? 0 : !strcmp(v, "lit") ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED | FF6_FIELD_LIGHT | FF6_FIELD_GROUND : !strcmp(v, "staged") ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED : !strcmp(v, "people") ? FF6_FIELD_BG | FF6_FIELD_OBJS : !strcmp(v, "bg") ? FF6_FIELD_BG : 0;
+		fieldWhat = !v ? 0 : !strcmp(v, "staged") ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED | FF6_FIELD_GROUND : !strcmp(v, "people") ? FF6_FIELD_BG | FF6_FIELD_OBJS : !strcmp(v, "bg") ? FF6_FIELD_BG : 0;
 		if (fieldWhat && !field) field = calloc(1, sizeof *field);
 	}
 	narrOn = fieldWhat && field && rom6 && ff6_narration(&emu, rom6);
