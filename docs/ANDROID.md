@@ -219,8 +219,14 @@ the manifest, in the new version: `UpdatedReceiver`.
   happen after (`UpdateInfo.reopen`, `android_reopen_how`: opens by itself,
   tap the notification, or open it again yourself when notifications
   aren't allowed).
-- Checked on the Duo (Android 16) with a real update; Android 8, 9 and the
-  Thor not: no such device here.
+- Checked on the Duo (Android 16, Dec 15, 2026) with real updates
+  (`docs/DEVICE.md`, "A real update on the Duo"): the start is blocked
+  ("Background activity launch blocked!", `BAL_BLOCK`), the notification is
+  up a second later at the top of the top screen for a few seconds, then in
+  the shade; its tap opens the game list. With notifications refused,
+  nothing is shown, and the panel had said to open RetroDS again. A cancel
+  in the installer leaves the update offered. Android 8, 9 and the Thor not
+  checked: no such device here.
 
 Release builds are signed with the release key, so an update keeps the
 app's data. On the desktop, the update path is tried against
