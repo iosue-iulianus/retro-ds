@@ -113,7 +113,9 @@
  *   ff6 field NAME [ABOVE BELOW]  issue #151: OUTDIR/NAME.png, the game's
  *                          picture with the field carried on ABOVE lines
  *                          over it and BELOW under it (224 each), the
- *                          people too; NAME-bg.png without them
+ *                          people too; NAME-bg.png without them, and
+ *                          NAME-staged.png with them as RetroDS stages
+ *                          them past the game's screen (FF6_FIELD_STAGED)
  *   ff6 event ADDR         the harness only: start the event script at ADDR
  *                          (hex, CA0F4B) the way the field does when the
  *                          party steps on a trigger (C0/480C: the pointer,
@@ -1010,7 +1012,7 @@ static void f6_tick(Emu* e) {
 	/* (FF6-7: what the picture just made was drawn with) */
 	f6MarchOn = ff6_march_tick(&f6March, e);
 	f6TitleOn = ff6_title_tick(&f6Title, e, f6rom);
-	f6FieldOn = ff6_field_tick(&f6Field, e);
+	f6FieldOn = ff6_field_tick(&f6Field, e, f6rom);
 	/* (the second screen as the Duo's lower one: 224 lines from 82 under the game's last, look's 25 mm) */
 	if (f6Title.n > 0) ff6_bolts_tick(&f6Bolts, &f6Title, e, 224 + 82, 224);
 	else memset(&f6Bolts, 0, sizeof f6Bolts);
@@ -2533,20 +2535,26 @@ int main(int argc, char** argv) {
 					/* the sprites worked out from the object table, against the game's own
 					 * table of the same frame (those its own code would leave out: off its screen) */
 					Ff6FieldSprite sp[64];
-					int skipped = 0, n = ff6_field_sprites(f6rom, f, sp, &skipped);
+					int skipped = 0, n = ff6_field_sprites(f6rom, f, f->obj, sp, &skipped);
 					bool taken[128] = { false };
 					if (skipped > m.skipped) m.skipped = skipped;
-					for (int k = 0; k < n; k += 2) {
-						if (sp[k].x < -8 || sp[k].x > 247 || sp[k + 1].y < -16 || sp[k + 1].y > 239) continue;
-						for (int q = k; q < k + 2; ++q) {
-							++m.sprWant;
-							for (int j = 0; j < 128; ++j) {
-								const uint8_t* g = f6Oam[FF6_FIELD_LAG] + 4 * j;
-								bool hi = f6Oam[FF6_FIELD_LAG][0x200 + j / 4] >> (2 * (j % 4)) & 1;
-								if (taken[j] || g[0] != (uint8_t) sp[q].x || g[1] != (uint8_t) sp[q].y || g[2] != sp[q].tile || g[3] != sp[q].attr || hi != (sp[q].x < 0)) continue;
-								taken[j] = true, ++m.sprFound;
-								break;
-							}
+					for (int q = 0; q < n; ++q) {
+						/* (the object's own place, as the game tests it: a walking one by its lower sprite, an armor by its lower left one) */
+						int ox = 0, oy = 0;
+						bool armor = false;
+						for (int k = 0; k < n; ++k) {
+							if (sp[k].obj != sp[q].obj) continue;
+							if (sp[k].part == 1) ox = sp[k].x, oy = sp[k].y;
+							if (sp[k].part == 4) ox = sp[k].x, oy = sp[k].y, armor = true;
+						}
+						if (armor ? (oy + 8 < 0 || oy + 8 > 255 || ox < -32 || ox >= 0x120) : (ox < -8 || ox > 247 || oy < -16 || oy > 239)) continue;
+						++m.sprWant;
+						for (int j = 0; j < 128; ++j) {
+							const uint8_t* g = f6Oam[FF6_FIELD_LAG] + 4 * j;
+							bool hi = f6Oam[FF6_FIELD_LAG][0x200 + j / 4] >> (2 * (j % 4)) & 1;
+							if (taken[j] || g[0] != (uint8_t) sp[q].x || g[1] != (uint8_t) sp[q].y || g[2] != sp[q].tile || g[3] != sp[q].attr || hi != (sp[q].x < 0)) continue;
+							taken[j] = true, ++m.sprFound;
+							break;
 						}
 					}
 					for (int j = 0; j < 128; ++j) {
@@ -2629,11 +2637,18 @@ int main(int argc, char** argv) {
 				if (f6FieldOn && e->fb && e->w == 256 && s2[0] && above >= 0 && below >= 0 && above + below <= 2000) {
 					int h = above + 224 + below;
 					uint32_t* pic = malloc((size_t) 256 * (size_t) h * 4);
-					for (int k = 0; k < 2 && pic; ++k) {
-						ff6_field_draw(e, f6rom, &f6Field, 0, -above, 256, h, k ? FF6_FIELD_BG : FF6_FIELD_BG | FF6_FIELD_OBJS, pic);
+					printf("ff6 field: staged: %d stopped, %d walking on\n", f6Field.held, f6Field.gone);
+					for (int n = 0; n < 50; ++n) {
+						const Ff6FieldStage* st = &f6Field.stage[n];
+						const uint8_t *o = f6Field.shown.obj + 41 * n, *g = f6Field.staged + 41 * n;
+						if (st->held || st->gone) printf("ff6 field: object %d %s: the game's %d,%d (pose %02X, visible %d), staged %d,%d (pose %02X)\n", n, st->held ? "stopped" : "walking on",
+						                                 o[3] | o[4] << 8, o[6] | o[7] << 8, o[0x0F], o[0] >> 7, g[3] | g[4] << 8, g[6] | g[7] << 8, g[0x0F]);
+					}
+					for (int k = 0; k < 3 && pic; ++k) {
+						ff6_field_draw(e, f6rom, &f6Field, 0, -above, 256, h, k == 1 ? FF6_FIELD_BG : k ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED : FF6_FIELD_BG | FF6_FIELD_OBJS, pic);
 						for (int y = 0; y < 224 && y < e->h; ++y) memcpy(pic + (above + y) * 256, e->fb + (size_t) y * (size_t) e->w, 256 * 4);
 						char name[300], path[1200];
-						snprintf(name, sizeof name, "%s%s", s2, k ? "-bg" : "");
+						snprintf(name, sizeof name, "%s%s", s2, k == 1 ? "-bg" : k ? "-staged" : "");
 						out_path(path, sizeof path, name, ".png");
 						printf("ff6 field %s: %s\n", path, write_png(path, pic, 256, h, 256) ? "ok" : "FAILED");
 					}

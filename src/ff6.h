@@ -298,14 +298,35 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
  * row line0 and column col0 on: the backgrounds as the PPU puts them
  * together (priorities, the third background's colour math against the sub
  * screen), with FF6_FIELD_OBJS the map's people too, placed from the
- * game's object table as its own code places them (walking characters
- * only: no vehicles, no special graphics). Past the first background's map
+ * game's object table as its own code places them (walking characters and
+ * Magitek armors: no chocobos, rafts or special graphics). Past the first background's map
  * above its first line and below its last: one flat colour, the commonest
  * of the map's edge line there; beside the game's 240 columns, black, as
  * beside the game's own picture. Reads only. */
 #define FF6_FIELD_LAG 1
 #define FF6_FIELD_BG 1
 #define FF6_FIELD_OBJS 2
+/* The people as RetroDS stages them past the game's own screen (the owner's
+ * exceptions, Dec 15, 2026: mockups, not rules yet), instead of as the
+ * object table has them:
+ * - an object walked by a script into a tile nobody can stand on (the
+ *   game's own tile properties, 7E:7600: $F7) while off the game's screen
+ *   stays at the last tile it stood clear on, standing, its art for that
+ *   pose from the cartridge (the castle's guard at the guardrail: the game
+ *   walks him on through the wall, where its own screen never shows him);
+ * - an armor the game hides while it is below the game's picture walks on
+ *   the way it was going, at the speed it had (the three armors leaving
+ *   the cliff: the game hides them in the gap between the screens). */
+#define FF6_FIELD_STAGED 4
+/* (mockups for the owner, with FF6_FIELD_STAGED) the second screen keeps
+ * its light while armors walk on down it: FF6_FIELD_LIGHT_FRAMES from the
+ * frame the game hid them, then out over FF6_FIELD_FADE_FRAMES, whatever
+ * the game's own fade is doing; and past the map's last line its last row
+ * of tiles goes on (the cliff's: plain snow), not one flat colour */
+#define FF6_FIELD_LIGHT 8
+#define FF6_FIELD_GROUND 16
+#define FF6_FIELD_LIGHT_FRAMES 150
+#define FF6_FIELD_FADE_FRAMES 75
 typedef struct {
 	uint16_t map;                  /* $82 */
 	int16_t x[3], y[3];            /* the three backgrounds' scroll ($5C, $60; $64, $68; $6C, $70) */
@@ -322,12 +343,24 @@ typedef struct {
 	uint8_t active[48], nActive;   /* the objects in the order the game draws them ($0803, $DD) */
 } Ff6Field;
 typedef struct {
+	bool clear, held, armor, gone; /* it has stood on a tile it can stand on; stopped there; an armor seen walking; hidden by the game and walking on */
+	uint8_t at[41];                /* the object as it last stood clear, or as it walks on */
+	int8_t vx, vy;                 /* an armor's last step */
+	uint8_t art[6 * 32];           /* a stopped object's six tiles, from the cartridge */
+} Ff6FieldStage;
+typedef struct {
 	Ff6Field read[FF6_FIELD_LAG + 1];           /* after each frame, the newest first */
 	uint8_t vram[FF6_FIELD_LAG + 1][0x10000];   /* video memory after each */
 	int n;
 	Ff6Field shown;
+	Ff6FieldStage stage[50];                    /* FF6_FIELD_STAGED: each object's */
+	uint8_t staged[50 * 41];                    /* the object table as staged */
+	int held, gone;                             /* how many are stopped, how many walk on */
+	int goneFrames;                             /* frames since the first armor walked on (0: none has) */
+	uint16_t stageMap;                          /* the map they are of */
 } Ff6FieldView;
-bool ff6_field_tick(Ff6FieldView* v, Emu* e);
+/* rom: for the staging (NULL: none) */
+bool ff6_field_tick(Ff6FieldView* v, Emu* e, const Ff6Rom* rom);
 void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, int line0, int w, int h, int what, uint32_t* out);
 /* the sprites ff6_field_draw would make for the map's people, as the game's
  * sprite table has them (x, y, tile, attributes; its index in the table):
@@ -335,8 +368,9 @@ void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, 
 typedef struct {
 	int x, y, index;
 	uint8_t tile, attr;
+	int8_t obj, part; /* whose (its number in the object table), and which of its sprites (0 the upper, 1 the lower; an armor's: 2 on) */
 } Ff6FieldSprite;
-int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, Ff6FieldSprite* out, int* skipped);
+int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, const uint8_t* objs, Ff6FieldSprite* out, int* skipped);
 /* the opening's narration is running (its event script, CC/985B on, called
  * by the start-up script after the title, with New Game or left alone) */
 bool ff6_narration(Emu* e, const Ff6Rom* rom);

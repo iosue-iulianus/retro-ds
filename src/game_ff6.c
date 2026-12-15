@@ -66,7 +66,11 @@ static Ff6Bolts bolts;     /* the lightning's bolts here too (the owner's except
 /* Issue #151, for the owner's mockups only (nothing shows without the
  * switch): the opening narration's scenes carried on over this screen.
  * RETRODS_FF6_NARRATION: `bg` the backgrounds alone, `people` the map's
- * people too; unset: as before (black, FF6-1) */
+ * people too, as the game's object table has them, `staged` as RetroDS
+ * stages them past the game's screen (FF6_FIELD_STAGED: the guard stopped at
+ * the guardrail, the armors walking on), `lit` that with the second screen's
+ * light kept while the armors walk down it and the map's last row of tiles
+ * carried on under them; unset: as before (black, FF6-1) */
 static Ff6FieldView* field; /* read after each frame of the narration (ff6_field_tick) */
 static bool narrOn;         /* the narration's script is running */
 static bool fieldOn;        /* and what its picture shows is known */
@@ -183,12 +187,18 @@ void ff6_tick(void) {
 	/* #151 (mockups): the narration's scenes, read each frame while its script runs */
 	if (fieldWhat < 0) {
 		const char* v = getenv("RETRODS_FF6_NARRATION");
-		fieldWhat = !v ? 0 : !strcmp(v, "people") ? FF6_FIELD_BG | FF6_FIELD_OBJS : !strcmp(v, "bg") ? FF6_FIELD_BG : 0;
+		fieldWhat = !v ? 0 : !strcmp(v, "lit") ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED | FF6_FIELD_LIGHT | FF6_FIELD_GROUND : !strcmp(v, "staged") ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED : !strcmp(v, "people") ? FF6_FIELD_BG | FF6_FIELD_OBJS : !strcmp(v, "bg") ? FF6_FIELD_BG : 0;
 		if (fieldWhat && !field) field = calloc(1, sizeof *field);
 	}
 	narrOn = fieldWhat && field && rom6 && ff6_narration(&emu, rom6);
 	if (narrOn) {
-		fieldOn = ff6_field_tick(field, &emu);
+		fieldOn = ff6_field_tick(field, &emu, rom6);
+		/* (the log's: each time RetroDS stages someone where the game's object table doesn't have them) */
+		static int held, gone;
+		if (fieldOn && (fieldWhat & FF6_FIELD_STAGED) && (field->held != held || field->gone != gone)) {
+			held = field->held, gone = field->gone;
+			fprintf(stderr, "ff6: the narration's people as staged, frame %d of it: %d stopped where the map bars the way, %d armor(s) walking on\n", fieldFrames, held, gone);
+		}
 		if (++fieldFrames == 1) fprintf(stderr, "ff6: the narration's scenes %s (#151)\n", nScreens != 2 ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
 	} else {
 		if (fieldFrames) fprintf(stderr, "ff6: the narration's scenes off after %d frames\n", fieldFrames);
