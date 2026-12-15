@@ -498,6 +498,9 @@ def write_pot(msgs, path):
         m = msgs[key]
         seen = []
         for r in m.refs:
+            # (the file's name only: with line numbers, any edit above a string
+            # changed the template, and the check failed on nothing, #147)
+            r = r.rsplit(":", 1)[0]
             if r not in seen:
                 seen.append(r)
         lines.append("#: " + " ".join(seen[:4]) + (" ..." if len(seen) > 4 else ""))

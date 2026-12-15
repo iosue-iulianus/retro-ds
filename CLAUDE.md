@@ -59,7 +59,7 @@ scripts/check-games.sh --changed       # the suite, on the games the branch touc
 scripts/build-local.sh && scripts/install-duo.sh    # the APK onto the Duo, from a clean tree, backed up first
 scripts/duo-run.sh GAME STATE SCRIPT   # the same script inside the app on the Duo
 scripts/pr-check.sh                    # once, before the pull request
-python3 tools/i18n.py all              # after a player-facing string changed or moved
+python3 tools/i18n.py all              # after a player-facing string was added, changed or moved to another file
 ```
 
 **Before anything reaches the owner,** in this order (the owner, Dec 8,
@@ -195,6 +195,7 @@ and the redesign.
   `build/host/data-folder.cfg`. Put both back.
 - **Fine on the PC, crashes on the Duo:** a read past a buffer does nothing
   on the PC. Run under the sanitizers (`make app-asan`), from a fresh boot.
-- **The i18n check fails:** almost always shifted line numbers. `python3
-  tools/i18n.py all`, commit what it changes.
+- **The i18n check fails:** a string was added, changed or moved to another
+  file. `python3 tools/i18n.py all`, commit what it changes. (The template
+  names files, not lines: moving code within a file changes nothing.)
 - **`git add -A` takes the `deps` link:** add files by name.

@@ -76,13 +76,13 @@ A few rules hold for every game:
 
 ## Translations
 
-The interface's text is English in the code and translated through `.po` files in `assets/i18n/` ([`docs/I18N.md`](docs/I18N.md)). After changing any player-facing string, or moving code that holds one, run:
+The interface's text is English in the code and translated through `.po` files in `assets/i18n/` ([`docs/I18N.md`](docs/I18N.md)). After adding or changing any player-facing string, or moving one to another file, run:
 
 ```sh
 python3 tools/i18n.py all
 ```
 
-and commit what it changes. The i18n check on pull requests fails otherwise (most often only line numbers have moved). `src/i18n_data.c` is generated: never edit it by hand. Corrections and new languages are welcome as pull requests to the `.po` files.
+and commit what it changes. The i18n check on pull requests fails otherwise (the template names each string's files, not its lines, so moving code within a file changes nothing). `src/i18n_data.c` is generated: never edit it by hand. Corrections and new languages are welcome as pull requests to the `.po` files.
 
 ## Style
 
