@@ -145,6 +145,7 @@
   },
   {
    "id": "ra-page-list-keys",
+   "heavy": true,
    "rules": [],
    "ra_offline": true,
    "expect": "List's buttons: Down twice selects the third row (Why Can't Metroid Crawl?, large on the second screen); R2 the Bonus subset (65, none unlocked: the second screen's Recently unlocked says 'None yet in this set'); L2 back to Super Metroid with its selection kept; R1 twice Locked 58; Y twice sorts by Most points (Professional Escape, 50, first). The pause bar's time of day, top left, is left out of the comparison.",

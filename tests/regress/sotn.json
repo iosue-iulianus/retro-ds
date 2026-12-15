@@ -144,6 +144,7 @@
   },
   {
    "id": "sotn-menu-page",
+   "heavy": true,
    "rules": [
     "SOTN-6",
     "SOTN-7"
