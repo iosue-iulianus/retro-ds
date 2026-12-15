@@ -126,6 +126,22 @@ int ff6_list_writes(const Ff6Battle* b, int index, Write* out);
  * it, a second on it uses it), after B if another item is held (else
  * they'd swap); the esper Up, a pause (its window opening), A */
 int ff6_list_keys(const Ff6Battle* b, int index, uint32_t keys[3]);
+/* FF6-2: the D-pad on the target page. The game moves its target cursor by
+ * the fighters' places on the battlefield (among the party: Up and Down
+ * through the slots, Left to the monsters, Right nowhere); the page lays
+ * its buttons out as a grid of names and a row, so there the pad follows
+ * the page. ff6_target_step: the target the page has in direction `dir`
+ * (one of K_UP, K_DOWN, K_LEFT, K_RIGHT) of `from` (a party slot 0 to 3, or
+ * 4 + a monster slot), among those the game's cursor could take for the
+ * action; -1: none that way. ff6_target_place: the game's whole target
+ * cursor put on `want` (its group and place in it $7ACE, $7ACF, as its own
+ * moves leave them; the hands $7B7D, $7B7E; not on all $7B7F): up to 5
+ * writes, -1 if the game has no such target. ff6_target_at: where the
+ * game's cursor is, as `from`; -1 if it isn't on one target of the page */
+typedef struct Ff6BattleView Ff6BattleView;
+int ff6_target_step(const Ff6BattleView* v, int from, uint32_t dir);
+int ff6_target_place(Emu* e, const Ff6Battle* b, int want, Write* out);
+int ff6_target_at(Emu* e, const Ff6BattleView* v);
 /* FF6-3: a Blitz (0 to 7): its code's buttons from the ROM, A last (up to
  * 11), pressed one at a time as the player would; 0 if none */
 typedef struct Ff6Rom Ff6Rom;
@@ -204,6 +220,12 @@ typedef struct {
 } Ff6MarchView;
 bool ff6_march(Emu* e);
 bool ff6_march_tick(Ff6MarchView* v, Emu* e);
+/* how far the march has come up, 0 to 255, for the logo that first shows
+ * with it (FF6-1): the march fades in by its ground's palette during its
+ * first state ($19 at 1: the brightest colour of the palette its picture
+ * was drawn with, of the 21 it comes to); 255 from then on, its fade out
+ * too */
+int ff6_march_rise(const Ff6MarchView* v);
 void ff6_march_draw(Emu* e, const Ff6March* m, int col0, int line0, int w, int h, uint32_t* out);
 
 void ff6_party_read(Emu* e, Ff6Party* p);
@@ -256,7 +278,7 @@ typedef struct {
 	int status;        /* the first status the game's status window would name (0 Wound, 1 Petrify...), -1 none */
 } Ff6Fighter;
 
-typedef struct {
+struct Ff6BattleView {
 	bool ready;        /* the battle's copies are made (not as it starts) */
 	int formation;     /* which battle this is ($11E0: the log's) */
 	bool dialogue;     /* the game's battle dialogue window is up ($64D5; a boss speaking, "Hold it!"): in the battle windows' place, with every menu closed */
@@ -291,7 +313,7 @@ typedef struct {
 	int style;
 	uint16_t winPal[7];
 	uint16_t fontColour;
-} Ff6BattleView;
+};
 
 void ff6_battle_view(Emu* e, Ff6BattleView* v);
 void ff6_battle_draw(const Ff6Rom* rom, const Ff6BattleView* v, uint32_t* out);
@@ -407,6 +429,13 @@ typedef struct {
 	 * a tap's A playing (frames left of FF6_KEY_FRAMES) */
 	bool waitKey, keySeen; /* (keySeen: keyCount is from the frame before) */
 	int keyCount, keyFrames;
+	/* FF6-2: the D-pad on the target page follows the page (ff6_play_keys):
+	 * the one direction the player holds there (0: none, or the page isn't
+	 * the pad's), the moves made (the checks'); padOff: the page isn't on
+	 * show (one screen), so the pad is the game's own everywhere */
+	uint32_t padDir, padMask, padSent; /* (padMask: the two directions passed for it; padSent: the directions last frame's keys had) */
+	int padMoves;
+	bool padOff;
 } Ff6Play;
 
 void ff6_play_reset(Ff6Play* p);
@@ -455,6 +484,36 @@ int ff6_play_tap(Ff6Play* p, Emu* e, const Ff6Rom* rom, int x, int y, int* arg);
 /* the keys for the next frame: the queued presses while they play (the
  * player's own held back meanwhile) */
 uint32_t ff6_play_keys(Ff6Play* p, Emu* e, uint32_t keys);
+
+/* ---- FF6-6: a tap outside battle, a play session's (reset as a game
+ * starts; ff6_out_keys before every frame). While the field's dialogue
+ * window has shown a page and waits for a button ($D3; no choice in it,
+ * $056F under 2), a tap anywhere on the second screen is the game's A,
+ * once; nothing is written. Anywhere else a tap does nothing. */
+typedef struct {
+	int keyFrames; /* the dialogue's A playing (frames left of FF6_KEY_FRAMES) */
+	int keyWait;   /* a tap taken while the window waits for A to be let go: frames it may still wait */
+	int taken;     /* (the checks': taps taken) */
+} Ff6Out;
+void ff6_out_reset(Ff6Out* o);
+bool ff6_out_busy(const Ff6Out* o);
+/* the field's dialogue window waits for a button (and offers no choice) */
+bool ff6_dialogue_waits(Emu* e, Ff6Part part);
+/* a tap on the second screen outside battle: true if it was taken (the
+ * dialogue's A) */
+bool ff6_out_tap(Ff6Out* o, Emu* e, Ff6Part part);
+uint32_t ff6_out_keys(Ff6Out* o, Emu* e, Ff6Part part, uint32_t keys);
+
+/* ---- FF6-1: the logo held back. The game's own title reveals its logo, so
+ * the second screen is black till then: at power-on, through the splash
+ * and the title, and in a new game through the opening till its march
+ * (FF6-7 brings the logo, over the ground). Told from memory alone (a
+ * reset, a state and a return to the title all come out right): the
+ * game's start-up script (the field's event script; its commands at the
+ * same addresses in both ROMs) is at its title command or between that
+ * and its march command. False for a ROM whose script isn't the one
+ * known. */
+bool ff6_dark(Emu* e, const Ff6Rom* rom);
 
 /* The page as text: every button a page shows (what a tap on it is, where,
  * its label in ASCII, greyed, the game's hand on it) */
