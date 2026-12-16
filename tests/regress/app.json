@@ -186,7 +186,7 @@
    "heavy": true,
    "rules": [],
    "check": "updver",
-   "expect": "The updater, asked by a test build (VERSION 1.2.0-ff6) at its game list: the latest release 1.2.0 isn't newer (the build was made from it and holds more), 1.2.1 is. tools/update_mock.py stands in for GitHub.",
+   "expect": "The updater, asked by a test build (VERSION 1.2.0-ff6) at its game list: the latest release 1.2.0 isn't newer (the build was made from it and holds more), 1.2.1 is. A beta (VERSION 2.0.0-beta.1) is offered both: 2.0.0 is newer than its beta (#159). tools/update_mock.py stands in for GitHub.",
    "never_log": []
   },
   {

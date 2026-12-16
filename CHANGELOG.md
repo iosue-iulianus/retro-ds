@@ -12,6 +12,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   once whether RetroDS may show notifications, as you choose Update now);
   on Android 8 and 9 it opens again by itself. From the version after this
   one: the update to it still ends as before.
+- **A beta updates to its release** (#159): a beta (2.0.0-beta.1) is
+  offered the release it leads to (2.0.0) by the app's own updater, as
+  any later release. Betas themselves are installed by hand, from the
+  Discord.
 - **Smoother game list art** (#98): moving through the list, the top
   screen's art changes at once: the hero cross-fades, the game's logo comes
   in with a reverse zoom, the save picture and its date go with the hero.

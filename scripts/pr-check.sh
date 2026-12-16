@@ -199,6 +199,14 @@ else
   failed+=("test-audiorate ($log/audiorate.log)"); parts+=("sound rate FAILED"); grep FAIL "$log/audiorate.log" | head
 fi
 
+step "the updater's versions, issue #159 (make test-version: a beta is offered its release)"
+if make -j"$jobs" test-version > "$log/version.log" 2>&1; then
+  n=$(sed -n 's/^\([0-9]* of [0-9]*\) passed$/\1/p' "$log/version.log" | tail -n 1)
+  parts+=("versions $n"); echo "passed ($n)"
+else
+  failed+=("test-version ($log/version.log)"); parts+=("versions FAILED"); grep FAIL "$log/version.log" | head
+fi
+
 step "translations (as CI's i18n check)"
 if python3 tools/i18n.py test > "$log/i18n.log" 2>&1 && python3 tools/i18n.py all >> "$log/i18n.log" 2>&1 &&
    git diff --exit-code --quiet -- assets/i18n/retrods.pot src/i18n_data.c src/i18n_data.h &&

@@ -58,7 +58,8 @@ Super Mario World:
 RetroAchievements (src/ra_game.c; any of the SNES ROMs, and --sotn: the
 PlayStation core and BIOS beside the repo, ../cores, ../scph5501.bin):
   updver     the updater against tools/update_mock.py: a test build (a
-             -suffix in VERSION) isn't offered the release it was made from
+             -suffix in VERSION) isn't offered the release it was made from;
+             a beta (-beta.N, -rc.N) is offered its release (#159)
   rahash     each game's hash as this script works it out on its own:
              rcheevos' (rhash): MD5 of the ROM without a copier header; of a
              disc's boot program's name and the program (rc_hash_psx)
@@ -2112,7 +2113,8 @@ def update_version(rom, data, out):
     the app at its game list, asking tools/update_mock.py for the latest
     release. A release with the build's own numbers isn't newer (it was
     offered on the Duo each time the list opened); one with higher numbers
-    is. For a release build the first is true anyway."""
+    is. For a release build the first is true anyway. A beta (2.0.0-beta.1,
+    or -rc.1) is offered both: its own release too (#159)."""
     import socket
     import zipfile
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -2125,7 +2127,8 @@ def update_version(rom, data, out):
     z = os.path.join(out, "release.zip")
     with zipfile.ZipFile(z, "w") as f:
         f.writestr("readme.txt", "a stand-in release")
-    for ver, want in ((base, False), (higher, True)):
+    beta = re.match(r"(beta|rc)\.?(\d|$)", own.split("-", 1)[1]) is not None if "-" in own else False
+    for ver, want in ((base, beta), (higher, True)):
         with socket.socket() as sk:
             sk.bind(("127.0.0.1", 0))
             port = sk.getsockname()[1]

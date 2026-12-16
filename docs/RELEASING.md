@@ -74,6 +74,16 @@ plays Final Fantasy VI for some hours before it ships.
   before the release never carries the release's version.
 - **A normal release, never a pre-release:** GitHub's `releases/latest`,
   which the updater reads, skips pre-releases.
+- **A beta is the one exception** (#54: 2.0 goes out as
+  `v2.0.0-beta.1` first): `VERSION` is `2.0.0-beta.1`, tagged
+  `v2.0.0-beta.1` and made a GitHub pre-release (`gh release create ...
+  --prerelease`), so the updater offers it to no one: testers install it by
+  hand, from the Discord, and the next beta too (`-beta.2`; a release
+  candidate is `-rc.1`). The release with the same numbers (`v2.0.0`) is
+  newer than its betas, so **the testers reach it through the updater**
+  (issue #159, `src/version.c`). Any other suffix is a test build
+  (`1.2.0-ff6`, `2.0.0-dev`): it is never offered the release it was made
+  from, only a higher one.
 - **The same signing key for every release** (it is SNES DS's, kept on
   purpose): a build signed with another key can't install over the last
   one, and players would have to uninstall and lose their states.
@@ -87,7 +97,8 @@ plays Final Fantasy VI for some hours before it ships.
 - **To test the updater end to end,** the Duo is put on the last public
   release and left to offer the new one itself. On the desktop:
   `RETRODS_UPDATE_ASSET=android` and `tools/update_mock.py --apk X
-  --update-asset` (the suite's `app-update-test-build` and `updver`).
+  --update-asset` (the suite's `app-update-test-build` and `updver`;
+  `make test-version` for which version is offered which).
 - **Say what's untested** in the notes: the AYN Thor is checked on the PC
   at its sizes only, unless a player with one has tried the build.
 - **Finished outputs** (the APKs, clips, reels) are the owner's to
