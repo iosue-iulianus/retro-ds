@@ -3830,8 +3830,8 @@ msgstr "무엇이 잘못됐는지 입력한 다음 Enter (Esc: 신고 안 함):"
 msgid "Updates come with RetroDS's releases"
 msgstr "업데이트는 RetroDS의 릴리스와 함께 옵니다"
 
-msgid "We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
-msgstr "우리는 이 게임들을 사랑하고, 게임 자체로 두 번째 화면을 만듭니다. 몇 단계로 RetroDS를 준비합니다: 각 단계도, 설정 도우미 전체도 건너뛸 수 있습니다."
+msgid "A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
+msgstr "몇 단계로 RetroDS를 준비합니다: 각 단계도, 설정 도우미 전체도 건너뛸 수 있습니다."
 
 msgid "Welcome to RetroDS"
 msgstr "RetroDS에 오신 것을 환영합니다"

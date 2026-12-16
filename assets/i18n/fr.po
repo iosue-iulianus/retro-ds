@@ -3834,8 +3834,8 @@ msgstr "Écrivez ce qui n'allait pas, puis Entrée (Échap : pas de rapport) :"
 msgid "Updates come with RetroDS's releases"
 msgstr "Les mises à jour viennent avec les versions de RetroDS"
 
-msgid "We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
-msgstr "Nous aimons ces jeux, et nous construisons leurs deuxièmes écrans à partir des jeux eux-mêmes. Quelques étapes préparent RetroDS pour vous : chacune peut être passée, la configuration entière aussi."
+msgid "A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
+msgstr "Quelques étapes préparent RetroDS pour vous : chacune peut être passée, la configuration entière aussi."
 
 msgid "Welcome to RetroDS"
 msgstr "Bienvenue dans RetroDS"

@@ -341,6 +341,10 @@ msgstr ""
 msgid "A driver file"
 msgstr ""
 
+#: src/library.c
+msgid "A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
+msgstr ""
+
 #: src/config.c
 msgid "A frame around the picture, and on which screens."
 msgstr ""
@@ -4081,10 +4085,6 @@ msgstr ""
 #: src/ui.c
 #, c-format
 msgid "Volume %d%%"
-msgstr ""
-
-#: src/library.c
-msgid "We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
 msgstr ""
 
 #: src/library.c
