@@ -30,6 +30,7 @@ typedef struct {
 	long size;         /* the download's, in bytes */
 	long lastCheck;    /* time of the last successful check (0: never) */
 	bool autoOn;
+	int reopen;        /* Android: what brings RetroDS back after the update (android_reopen_how, #89) */
 } UpdateInfo;
 
 /* (not in a side build, RETRODS_SIDE: it would replace itself with the release) */

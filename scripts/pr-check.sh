@@ -7,7 +7,9 @@
 # tools/regress.py's cases, with the ROMs tools/games.py finds beside the
 # repository or in ~; CI can't run these: they're game data), and the
 # desktop Android build (tools/androidtest, #82) when the branch changes
-# Android-side code.
+# Android-side code: built, plain and under the sanitizers, and run for a
+# moment (tools/androidtest/smoke.sh, #120: it once crashed as the game list
+# opened, and a check that only built it didn't see).
 #
 # The suite runs once: what the branch touches (tools/regress_changed.py
 # decides: a game's own files that game, shared code, the Makefile or the
@@ -163,17 +165,22 @@ if make -j"$jobs" > "$log/build.log" 2>&1 && make -j"$jobs" tools >> "$log/build
 else
   failed+=("build ($log/build.log)"); parts+=("build FAILED"); tail -n 20 "$log/build.log"
 fi
-# the desktop Android build (#82), about a minute on one core, when the
-# branch changes Android-side code (tools/regress_changed.py android) or
-# with --full: beside the steps below, its result read before the summary
+# the desktop Android build (#82), plain and under the sanitizers (#120),
+# about a minute and a half on two cores, when the branch changes
+# Android-side code (tools/regress_changed.py android) or with --full:
+# beside the steps below, its result read (and the builds run for a moment)
+# before the summary
 ab="" askip=0
 if [ "$full" = 0 ] && ! andr=$(python3 tools/regress_changed.py android $since); then
   askip=1
 elif [ "${built:-0}" = 1 ]; then
   [ "$full" = 1 ] || echo "Android-side changes: $(echo $andr)"
-  tools/androidtest/build.sh > "$log/androidtest.log" 2>&1 &
+  # (built isn't running: it crashed as the game list opened for days, #120.
+  # Its run follows its build here, beside the suite: nothing waits on it)
+  ( tools/androidtest/build.sh plain asan > "$log/androidtest.log" 2>&1 || exit 3
+    tools/androidtest/smoke.sh > "$log/androidtest-smoke.log" 2>&1 || exit 4 ) &
   ab=$!
-  echo "the desktop Android build (tools/androidtest/build.sh) runs beside the next steps"
+  echo "the desktop Android build (tools/androidtest/build.sh plain asan, then smoke.sh) runs beside the next steps"
 fi
 
 step "ES-DE's files (make test-esde, with ES-DE's lists from ../test-data/es-de)"
@@ -264,17 +271,24 @@ elif ui=$(python3 tools/regress_changed.py ui $since); then
   parts+=("themes: the pages changed, by hand (the whole run after the merge)")
 fi
 
-step "the desktop Android build (tools/androidtest/build.sh)"
+step "the desktop Android build (tools/androidtest/build.sh, then smoke.sh: the list, Settings, a game, quit)"
 if [ "$askip" = 1 ]; then
   echo "skipped: nothing Android-side changed (tools/regress_changed.py's ANDROID list, the sources with __ANDROID__; --full builds it)"
   parts+=("androidtest: skipped (no Android changes)")
 elif [ -z "$ab" ]; then
   failed+=("androidtest (no desktop build)"); parts+=("androidtest: not built"); echo "not built: the desktop build failed"
-elif wait "$ab"; then
-  parts+=("androidtest: built"); echo "built"
 else
-  failed+=("androidtest ($log/androidtest.log)"); parts+=("androidtest: FAILED")
-  grep -E 'error|undefined reference' "$log/androidtest.log" | head -n 10
+  wait "$ab"; arc=$?
+  if [ "$arc" = 0 ]; then
+    sm=$(sed -n 's/^androidtest smoke: \([0-9]* of [0-9]* runs\) passed.*/\1/p' "$log/androidtest-smoke.log")
+    parts+=("androidtest: built, ran ($sm)"); tail -n 1 "$log/androidtest-smoke.log"
+  elif [ "$arc" = 4 ]; then
+    failed+=("androidtest ran and failed ($log/androidtest-smoke.log)"); parts+=("androidtest: built, its run FAILED")
+    grep -A 6 '^FAIL' "$log/androidtest-smoke.log" | head -n 30
+  else
+    failed+=("androidtest ($log/androidtest.log)"); parts+=("androidtest: FAILED")
+    grep -E 'error|undefined reference' "$log/androidtest.log" | head -n 10
+  fi
 fi
 
 total=$(( $(date +%s) - t0 ))

@@ -1518,11 +1518,18 @@ static void draw_logo_outs(int scr, Uint32 now, int drop) {
 		draw_shaded(scr, &o->pic, scale_rect(o->rect, 1 - 0.05f * e), drop, alpha_of(fade_out_a(&logoF, o, now, false)));
 	}
 }
-/* the shown logo coming in: from 110 % down to its size as it appears */
+/* the shown logo coming in: from 110 % down to its size as it appears.
+ * p NULL: the ROM's own (logoTex, which has no shadow), drawn from logoTex
+ * itself and never from a copy of the pair in a local: on Android the frame
+ * is played back after the caller has returned, and the pair is read again
+ * then (#120: a copy on the stack was gone by then, and the desktop Android
+ * build crashed as the list opened) */
 static void draw_logo_in(int scr, const ArtPic* p, SDL_Rect a, Uint32 now, int drop) {
 	float e = fade_in_a(&logoF, now);
 	logoShownRect = a;
-	draw_shaded(scr, p, scale_rect(a, 1.10f - 0.10f * e), drop, alpha_of(e));
+	SDL_Rect at = scale_rect(a, 1.10f - 0.10f * e);
+	if (p) draw_shaded(scr, p, at, drop, alpha_of(e));
+	else ui_image_alpha(scr, logoTex, logoW, logoH, "stretch", &at, alpha_of(e));
 }
 
 /* the note under the game's logo, if any: a romhack or a modified ROM
@@ -2001,21 +2008,17 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	SDL_Rect plate = { r.w - mx / 2 - plateW, stripTop - (int) (px * 4) - plateH, plateW, plateH };
 
 	/* the game's logo, coming in across the old one going (a reverse zoom) */
-	const ArtPic* lp = art_ready(&sgLogoPic) ? &sgLogoPic : NULL;
-	ArtPic rom = { 0 };
-	if (!lp && rom_logo_shown()) {
-		rom.tex[0] = logoTex[0], rom.tex[1] = logoTex[1], rom.w = logoW, rom.h = logoH;
-		lp = &rom;
-	}
-	fade_begin(&logoF, lp != NULL, sgLogoPic.loading, now);
+	const ArtPic* lp = art_ready(&sgLogoPic) ? &sgLogoPic : NULL; /* (SteamGridDB's, else the ROM's own: draw_logo_in's NULL) */
+	bool anyLogo = lp || rom_logo_shown();
+	fade_begin(&logoF, anyLogo, sgLogoPic.loading, now);
 	LogoRoom lg = { .screen = r, .px = px, .mx = (int) (px * 16) /* (the logo's margin at the sides) */, .heroBottom = stripTop, .stripTop = stripTop,
 	                .brandBottom = brandBottom, .brandRight = brandRight, .brandShown = brandH > 0, .plate = save ? plate : (SDL_Rect) { 0 } };
 	/* (a slow, gentle bob, steamgriddb_bounce: a few pixels up and down
 	 * every 3.2 seconds, its shadow with it; the old ones still) */
 	int bob = cfg->sgdbBounce ? (int) lroundf(px * 2.2f * sinf((float) (now % 3200) / 3200.f * 6.2831853f)) : 0;
 	draw_logo_outs(scr, now, (int) (px * 1.5f));
-	if (lp) {
-		SDL_Rect a = logo_rect(cfg, lp->w, lp->h, &lg);
+	if (anyLogo) {
+		SDL_Rect a = logo_rect(cfg, lp ? lp->w : logoW, lp ? lp->h : logoH, &lg);
 		draw_logo_in(scr, lp, (SDL_Rect) { a.x, a.y + bob, a.w, a.h }, now, (int) (px * 1.5f));
 		logoShownRect = a;
 	}
@@ -2227,8 +2230,7 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 		int maxW = r.w - ourW - m * 3;
 		int w = logoW * gameH / logoH, h = gameH;
 		if (w > maxW) w = maxW, h = logoH * maxW / logoW;
-		ArtPic rom = { .tex = { logoTex[0], logoTex[1] }, .w = logoW, .h = logoH };
-		draw_logo_in(scr, &rom, (SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h }, now, 0);
+		draw_logo_in(scr, NULL, (SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h }, now, 0);
 	} else if (g->supported) {
 		fade_begin(&logoF, false, false, now);
 		/* no logo for it yet (or none extracted for this game): its name in its place */
@@ -5204,6 +5206,13 @@ static void draw_updates(int scr, int sel) {
 		         "into it; your games, saves, states and settings are kept."), u.version, RETRODS_VERSION, u.size / 1048576.0);
 #endif
 		y = draw_wrapped(scr, tx, y, tw, px, line, C_TEXT) + px * 2;
+#ifdef __ANDROID__
+		/* (Android 13 and later, before its question about notifications: why it's asked, #89) */
+		if (u.reopen == 2) {
+			y = draw_wrapped(scr, tx, y, tw, px, "Android closes RetroDS to install it. To be told when it's ready to open again, allow "
+			                 "notifications when Android asks.", C_TEXT) + px * 2;
+		}
+#endif
 		/* the release notes: a heading or a bullet point a line */
 		for (const char* p = u.notes; *p;) {
 			size_t len = strcspn(p, "\n");
@@ -5228,10 +5237,17 @@ static void draw_updates(int scr, int sel) {
 	case UPD_DONE: {
 #ifdef __ANDROID__
 		if (u.state == UPD_DONE) {
-			/* Android's installer is asking; it closes RetroDS while it installs */
-			snprintf(line, sizeof(line),
-			         tr("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it "
-			         "again afterwards. If Android asks first, allow RetroDS to install apps."), u.version);
+			/* Android's installer is asking; it closes RetroDS while it installs. What
+			 * brings RetroDS back (#89): itself (Android 9 and older), a notification
+			 * to tap, or the player (notifications not allowed) */
+			const char* fmt = u.reopen == 0 ? N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs, "
+			                                     "then RetroDS opens again by itself. If Android asks first, allow RetroDS to install apps.")
+			                : u.reopen == 1 ? N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs. "
+			                                     "When it's done, tap the notification to open RetroDS again. If Android asks first, allow "
+			                                     "RetroDS to install apps.")
+			                : N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it "
+			                     "again afterwards. If Android asks first, allow RetroDS to install apps.");
+			snprintf(line, sizeof(line), tr(fmt), u.version);
 			draw_wrapped(scr, tx, y, tw, px, line, C_TEXT);
 			break;
 		}

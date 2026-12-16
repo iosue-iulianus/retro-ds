@@ -465,6 +465,10 @@ msgstr ""
 msgid "An xdelta made with compression, which RetroDS can't read: patch the ROM with it beforehand, or make it again without (xdelta3 -S none)"
 msgstr ""
 
+#: src/library.c
+msgid "Android closes RetroDS to install it. To be told when it's ready to open again, allow notifications when Android asks."
+msgstr ""
+
 #: src/retrodx.c
 #, c-format
 msgid "Android couldn't install RetroDX%s%s."
@@ -916,6 +920,16 @@ msgstr ""
 
 #: src/ra.c
 msgid "Completed"
+msgstr ""
+
+#: src/library.c
+#, c-format
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs, then RetroDS opens again by itself. If Android asks first, allow RetroDS to install apps."
+msgstr ""
+
+#: src/library.c
+#, c-format
+msgid "Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs. When it's done, tap the notification to open RetroDS again. If Android asks first, allow RetroDS to install apps."
 msgstr ""
 
 #: src/library.c

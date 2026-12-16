@@ -21,6 +21,16 @@ folder, `android/`, the Makefile, the sources with an `#ifdef
 __ANDROID__`) and always with `--full` (#82), so a function added to
 `android.c` without a stand-in here shows there.
 
+`build.sh asan` builds `build/host/retrods-android-asan`, the same under
+the address and undefined-behaviour sanitizers (`build.sh plain asan`:
+both, side by side). `smoke.sh` runs every build there is for a moment:
+the game list, Settings, a game and its pause menu, then quit, with the
+GPU's renderer and the software one; a crash or a sanitizer's report fails
+it (#120). The check runs it after building. Run the sanitizers' build by
+hand with `ASAN_OPTIONS=detect_leaks=0:detect_stack_use_after_return=1`:
+what the recorded draws read after its time (a texture pair in a caller's
+local) is a report every time with it, and a crash only sometimes without.
+
 Run it like the desktop app, with these on top:
 
     SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy SDL_RENDER_DRIVER=opengles2 \
@@ -52,6 +62,10 @@ Run it like the desktop app, with these on top:
   127.0.0.1). The "installer" copies the APK to `$STUB_INSTALLED` and
   answers after 1.5 s with `$STUB_INSTALL`: 1 asking to confirm (default),
   -2 cancelled, -3 another signing key, -4 no room, -5 an older build.
+  What the panel says brings RetroDS back afterwards (#89) is
+  `$STUB_REOPEN`: 0 itself, 1 a notification (default), 2 a notification
+  once allowed (Android's question is "asked", then it is
+  `$STUB_REOPEN_ASKED`, default 1), 3 nothing.
 - `RETRODS_APP_FILES=DIR`: where data-folder.cfg is looked for (issue #34);
   the move itself (android_data_setup) isn't run here.
 

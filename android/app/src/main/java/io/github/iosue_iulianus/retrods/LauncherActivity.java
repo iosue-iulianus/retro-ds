@@ -42,6 +42,7 @@ public class LauncherActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        UpdatedReceiver.appOpened(this); /* (after an update: the start worked, or its notification was tapped, #89) */
         installCrashLog(getApplicationContext());
     }
 
