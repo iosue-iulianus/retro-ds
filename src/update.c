@@ -7,6 +7,7 @@
 #include "i18n.h"
 #include "paths.h"
 #include "sha256.h"
+#include "version.h"
 #ifdef __ANDROID__
 #include "android.h"
 #endif
@@ -88,46 +89,6 @@ static void load_state_file(void) {
 		else if (!strcmp(key, "asked_notifications")) U.askedNotify = atoi(val) != 0;
 	}
 	fclose(f);
-}
-
-/* ------------------------------------------------------------ versions */
-
-/* "v1.3.1", "1.3", "1.3.2-dev", "1.5.1.1" -> parts (up to four numbers, the
- * missing ones 0); a -suffix sorts before the release. Versions before 1.5.2
- * read only three numbers, so they'd see 1.5.1.1 as 1.5.1: a four-number
- * release is only offered from 1.5.2 on. */
-static void parse_version(const char* s, int v[5]) {
-	if (*s == 'v' || *s == 'V') ++s;
-	v[0] = v[1] = v[2] = v[3] = 0;
-	v[4] = 1;
-	sscanf(s, "%d.%d.%d.%d", &v[0], &v[1], &v[2], &v[3]);
-	if (strchr(s, '-')) v[4] = 0;
-}
-
-static int compare_versions(const char* a, const char* b) {
-	int x[5], y[5];
-	parse_version(a, x);
-	parse_version(b, y);
-	for (int i = 0; i < 5; ++i) {
-		if (x[i] != y[i]) return x[i] < y[i] ? -1 : 1;
-	}
-	return 0;
-}
-
-/* Is a release newer than the version running? By the numbers alone when
- * the running one has a -suffix (1.2.0-ff6, a test build made from 1.2.0
- * with more in it): it is never older than the release it was made from,
- * so it isn't offered that release (the Duo's test build was, each time
- * the game list opened). A release with higher numbers is offered. */
-static bool release_newer(const char* release, const char* mine) {
-	if (!strchr(mine, '-')) return compare_versions(release, mine) > 0;
-	int x[5], y[5];
-	parse_version(release, x);
-	parse_version(mine, y);
-	for (int i = 0; i < 4; ++i) {
-		if (x[i] != y[i]) return x[i] > y[i];
-	}
-	return false;
 }
 
 /* The release notes' first part (up to Install / Checksums), markdown
@@ -278,8 +239,8 @@ static int check_thread(void* ud) {
 #endif
 	U.info.lastCheck = (long) time(NULL);
 	const char* ver = tag[0] == 'v' ? tag + 1 : tag;
-	bool newerVer = release_newer(ver, RETRODS_VERSION);
-	bool newer = newerVer && hasAsset && !(draft && *draft == 't') && !(pre && *pre == 't');
+	bool newerVer = version_newer(ver, RETRODS_VERSION);
+	bool newer = version_offered(ver, pre && *pre == 't', RETRODS_VERSION) && hasAsset && !(draft && *draft == 't');
 	if (newer) {
 		U.info.state = UPD_AVAILABLE;
 		snprintf(U.info.version, sizeof(U.info.version), "%s", ver);
