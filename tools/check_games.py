@@ -130,14 +130,20 @@ Final Fantasy VI (FF3 USA 1.0):
   ff6dialogue FF6-6: a tap moves the field's dialogue on while its window
              waits for a button (straight after a page too), not at a
              choice (the Opera), walking or on the world map
-  ff6title   FF6-1: from power-on the second screen black through the
-             splash, the title, New Game's narration and the cliff, the
-             logo from the march on; with a save, black till the load screen
+  ff6title   FF6-1: from power-on no logo on the second screen through
+             the splash, the title, New Game's narration and the cliff
+             (black, the title's sky, the narration's scenes: FF6-8, FF6-9),
+             the logo from the march on; with a save, none till the load screen
   ff6sky     FF6-8: from power-on, the title's sky as RetroDS draws it
              against the game's own lines, every frame of the title (the
              fade in, the sink, the lightning, the pan, the fade out), and
              of a title ended early with A; its bolt drawing against the
              game's own bolts, and its own bolts kept to the clouds
+  ff6field   FF6-9: from power-on through New Game's narration and the
+             talk on the mountaintop, the field's picture as RetroDS draws
+             it against the game's own lines after every frame, with the
+             people; its sprites against the game's own table; the armors
+             as staged, without a jump or a tile nobody can stand on
   ff6states  the page against the game's menu frame by frame, through ten
              flows (lists scrolling, an item used through to the next turn,
              Cure and Back, the esper's window, Row and Def., the weapons
@@ -1630,7 +1636,7 @@ def ff6_title(rom, data, out):
     bad = [g for g in title + before if g[2] != "black"]
     light = [g for g in after if g[2] != "as usual"]
     ok = len(title) == 27 and len(before) > 100 and lit and got[first][0] == "other" and len(after) > 20 and not bad and not light and any(g[0] == "battle" for g in after)
-    report("ff6title", bool(ok), "from power-on: black in %d of %d looks through the splash and the title, in %d of %d through New Game's narration and the cliff; the logo first in look %d, in the march (the program: %s), then in %d of %d (through the walk to the first battle)%s" % (
+    report("ff6title", bool(ok), "from power-on: no logo in %d of %d looks through the splash and the title, in %d of %d through New Game's narration and the cliff; the logo first in look %d, in the march (the program: %s), then in %d of %d (through the walk to the first battle)%s" % (
         len([g for g in title if g[2] == "black"]), len(title), len([g for g in before if g[2] == "black"]), len(before), first, got[first][0] if lit else "never",
         len([g for g in after if g[2] == "as usual"]), len(after), "; not black at %s %s" % bad[0][:2] if bad else ""))
     # the march's own start: black till its first state, the logo with it
@@ -1703,6 +1709,43 @@ def ff6_sky(rom, data, out):
     # (the first look is the first frame read: "starting")
     ok = len(runs) == 2 and looks in (["on", "off"], ["starting", "off"]) and 10 <= on < 60 and exact == on
     report("ff6sky", bool(ok), "ended early with A: on for %d frames more (its fade out), exactly the game's in %d, then %s" % (on, exact, looks[-1] if looks else "?"))
+
+
+def ff6_field(rom, data, out):
+    """FF6-9: the opening narration's scenes (issue #151). From power-on
+    with no save, New Game, and after every frame of the narration's four
+    scenes and the talk on the mountaintop (the harness's `ff6 fieldrun`,
+    A tapped once a second for the talk): RetroDS's own drawing of the
+    field's picture against the game's on the game's own lines that show
+    the map, with the map's people: never a pixel off; every sprite
+    RetroDS works out from the object table in the game's own sprite table
+    (the cliffs' one object with special graphics isn't drawn); and the
+    mountaintop's armors as RetroDS stages them past the game's screen:
+    no jump from one frame to the next, never over a tile nobody can
+    stand on. The worst frame of each map is kept in the output folder."""
+    line = (r"ff6 fieldrun map (\d+): frames \d+ to \d+ \((\d+), the narration's (\d+)\): exactly the game's in (\d+) \(backgrounds alone: \d+\), "
+            r"(\d+) pixels differing of (\d+) compared \(backgrounds alone: \d+\), at least (\d+) a frame, the worst frame \d+: \d+ \| "
+            r"sprites: (\d+) of RetroDS's (\d+) in the game's table, (\d+) of the game's (\d+) not RetroDS's, (\d+) objects not drawn \| .*? \| "
+            r"the armors as staged: (\d+) frames, (\d+) jumps, over a tile nobody can stand on in (\d+)")
+    fresh = os.path.join(out, "power-on-field")
+    shutil.rmtree(fresh, ignore_errors=True)
+    text = harness(rom, fresh, ["wait 800", "tap A", "wait 60", "ff6 fieldrun 7600 - field tap"], "ff6field")
+    maps = {int(g[0]): [int(x) for x in g[1:]] for g in re.findall(line, text)}
+    names = ((23, "the cliffs"), (20, "the town"), (244, "the castle"), (18, "the mountaintop"))
+    ok, said = list(maps) == [n for n, _ in names], []
+    for n, name in names:
+        m = maps.get(n)
+        if not m:
+            ok = False
+            continue
+        frames, narr, exact, differ, compared, least, mine_in, mine, theirs_out, theirs, undrawn, staged, jumps, barred = m
+        # (the cliffs: one object with special graphics, the game's own sprites for it; none of RetroDS's)
+        ok = ok and frames >= 500 and narr == frames and exact == frames and differ == 0 and least >= 30000 and mine_in == mine and jumps == 0 and barred == 0
+        ok = ok and (n == 23 or (theirs_out == 0 and undrawn == 0 and mine > 0)) and (n != 18 or staged >= 5000)
+        said.append("%s %d of %d frames (%d pixels differing of %d), %d of its %d sprites the game's" % (name, exact, frames, differ, compared, mine_in, mine))
+    m = maps.get(18, [0] * 14)
+    report("ff6field", bool(ok), "from power-on, exactly the game's on its own lines: %s; the armors as staged: %d frames, %d jumps, over a tile nobody can stand on in %d" % (
+        "; ".join(said) if said else "no scene found", m[11], m[12], m[13]))
 
 
 def ff6_scenes(rom, data, out):
@@ -2121,7 +2164,7 @@ CHECKS = {
     "ff6states": ("ff6", ff6_states), "ff6taps": ("ff6", ff6_taps),
     "ff6soak": ("ff6", ff6_soak), "ff6cases": ("ff6", ff6_cases),
     "ff6fresh": ("ff6", ff6_fresh), "ff6scenes": ("ff6", ff6_scenes), "ff6rev1": ("ff6", ff6_rev1),
-    "ff6dialogue": ("ff6", ff6_dialogue), "ff6title": ("ff6", ff6_title), "ff6sky": ("ff6", ff6_sky),
+    "ff6dialogue": ("ff6", ff6_dialogue), "ff6title": ("ff6", ff6_title), "ff6sky": ("ff6", ff6_sky), "ff6field": ("ff6", ff6_field),
     "ff6ending": ("ff6", ff6_ending), "ff6timing": ("ff6", ff6_timing), "ff6swap": ("ff6", ff6_swap), "ff6vehicles": ("ff6", ff6_vehicles), "ff6countdown": ("ff6", ff6_countdown), "ff6march": ("ff6", ff6_march), "ff6final": ("ff6", ff6_final),
 }
 

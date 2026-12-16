@@ -224,6 +224,40 @@
    "never_log": []
   },
   {
+   "id": "app-gap-automatic-saved",
+   "rules": [],
+   "state": "harness-file1-overworld",
+   "settings": {
+    "screen_gap_mm": "auto"
+   },
+   "script": [
+    "60 HOME",
+    "+4 -",
+    "+16 R",
+    "+4 -",
+    "+16 R",
+    "+4 -",
+    "+26 SHOT:screens"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ],
+   "expect": "The same with the setting as the menu saves it and the next start reads it, the word auto (read as a number it was 0: Automatic became None after every restart, till the owner found it on the Duo, Dec 15, 2026): the pause menu's Screens page at the Duo's sizes: its value reads \"Automatic (Duo: 25 mm)\", the device's own gap that Automatic stands for (a Thor's reads \"Automatic (Thor: 20 mm)\"). The pause bar's time of day, top left, is left out of the comparison.",
+   "checks": [
+    {
+     "type": "log",
+     "what": "the device and its gap are told by its screens' sizes",
+     "match": "screens: known device, Retroid Pocket Duo \\(the gap between its screens: 25 mm\\)"
+    }
+   ],
+   "never_log": []
+  },
+  {
    "id": "app-start-wipe-drop",
    "rules": [],
    "state": "list",

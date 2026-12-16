@@ -559,6 +559,12 @@ bool ff6_dark(Emu* e, const Ff6Rom* rom) {
 	return emu_read8(e, 0x7E00E8) > 9 && emu_read24(e, 0x7E0594 + 9) == EV_MARCH;
 }
 
+bool ff6_march_starting(Emu* e, const Ff6Rom* rom) {
+	if (!rom || *at(rom, EV_MARCH) != 0xAA) return false;
+	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0x7E7233) return false;
+	return emu_read24(e, 0x7E12E5) == EV_MARCH && emu_read8(e, 0x7E0019) == 1;
+}
+
 bool ff6_walk_tick(Ff6Walk* w, Emu* e, Ff6Part part) {
 	if (part != FF6_FIELD && part != FF6_WORLD) {
 		/* (a battle, the menu: neither a scene nor control; the title and
@@ -890,6 +896,773 @@ void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int 
 				}
 			}
 		}
+	}
+}
+
+/* FF6-9: the field's picture (ff6.h). The disassembly's field/map.asm
+ * (the maps and their tiles), hdma.asm (what each line sends the PPU),
+ * obj.asm (DrawObjSprites: where an object's two sprites go). */
+#define EV_NARRATION 0xCC985B     /* the narration's script, to its return */
+#define EV_NARRATION_END 0xCC9A4E
+#define EV_NARRATION_CALL 0xCA5E8E /* where the start-up script calls it: after the title, with New Game or left alone */
+#define FIELD_MAX_W 640
+#define FIELD_BTM_FLIP 0xC0CDBA   /* BtmSpriteHFlip: a pose's lower sprite mirrored (the upper: poses 64 on) */
+#define FIELD_ARMOR 0xC05EB6      /* MagitekTopLeftTiles and the three tables after it: 16 words each, tile and attributes */
+#define FIELD_ART_LO 0xC0D0F2     /* MapSpriteGfxPtrsLo, Hi: each character's art on the cartridge (the high table's top byte: bytes a tile) */
+#define FIELD_ART_HI 0xC0D23C
+#define FIELD_ART_AT 0xC0CE3A     /* MapSpriteTileOffsets: a pose's six tiles */
+
+bool ff6_narration(Emu* e, const Ff6Rom* rom) {
+	/* (the start-up script's call of it, $B2 and its address; the script's first command, a switch set, and its last, a return) */
+	if (!rom || memcmp(at(rom, EV_NARRATION_CALL), "\xB2\x5B\x98\x02", 4) || *at(rom, EV_NARRATION) != 0xD2 || *at(rom, EV_NARRATION_END) != 0xFE) return false;
+	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0xC00182) return false;
+	/* The script is running while its call's return address, CA/5E92, is
+	 * on the event stack ($0594, three bytes a level, up to $E8): at
+	 * whatever level (New Game's call comes from one deeper than the
+	 * title left alone), and while a dialogue of the talk on the cliff
+	 * has the event pointer itself elsewhere (CA/0001) */
+	int sp = emu_read8(e, 0x7E00E8);
+	for (int k = 0; k + 3 <= sp && k < 0x60; k += 3) {
+		if (emu_read24(e, 0x7E0594 + (uint32_t) k) == EV_MARCH) return true;
+	}
+	return false;
+}
+
+static void field_read(Emu* e, Ff6Field* f) {
+	memset(f, 0, sizeof *f);
+	size_t wn = 0;
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	if (!ram || wn < 0x20000) return;
+	f->map = rd16(ram + 0x82) & 0x1FF;
+	for (int k = 0; k < 3; ++k) {
+		/* (the shake's offsets, $074C on: added to each background's line, hdma.asm's UpdateScrollHDMA) */
+		f->x[k] = (int16_t) rd16(ram + 0x5C + 8 * k);
+		f->y[k] = (int16_t) rd16(ram + 0x60 + 8 * k), f->yoff[k] = (int16_t) rd16(ram + 0x074C + 2 * k);
+		f->mw[k] = ram[0x86 + 2 * k], f->mh[k] = ram[0x87 + 2 * k];
+	}
+	f->bright = ram[0x4C];
+	f->tm = ram[0x8163], f->ts = ram[0x8164], f->mathsel = ram[0x8C63], f->math = ram[0x8C64];
+	/* (the fixed colour: two writes to $2132 a line, each a value for the channels its top bits name) */
+	for (int k = 0; k < 2; ++k) {
+		uint8_t b = ram[0x8753 + k];
+		for (int c = 0; c < 3; ++c) {
+			if (b & (0x20 << c)) f->fixed = (uint16_t) ((f->fixed & ~(31 << 5 * c)) | (b & 31) << 5 * c);
+		}
+	}
+	f->flags = ram[0x0521], f->bg3hi = ram[0x0522] & 0x80;
+	f->shake = (int16_t) rd16(ram + 0x7F);
+	f->pc = ram[0xE5] | ram[0xE6] << 8 | (uint32_t) ram[0xE7] << 16, f->pause = rd16(ram + 0xE3);
+	for (int i = 0; i < 256; ++i) f->pal[i] = rd16(ram + 0x7400 + 2 * i);
+	memcpy(f->obj, ram + 0x0867, sizeof f->obj);
+	memcpy(f->active, ram + 0x0803, sizeof f->active);
+	f->nActive = ram[0xDD];
+}
+
+static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom);
+
+/* The game's own decompression (field/reset.asm's Decompress): a length,
+ * then bytes and copies from the last 2,048 written, eight to a byte of
+ * flags. Returns the bytes made (max at most) */
+static size_t field_lz(const Ff6Rom* rom, uint32_t addr, uint8_t* out, size_t max) {
+	static uint8_t ring[0x800];
+	size_t size = rd16(at(rom, addr)), y = 2, n = 0;
+	unsigned x = 0x7DE, flags = 0;
+	int left = 1;
+	memset(ring, 0, sizeof ring);
+	while (y < size && n < max) {
+		if (!--left) left = 8, flags = *at(rom, addr + (uint32_t) y++);
+		if (flags & 1) {
+			out[n++] = ring[x] = *at(rom, addr + (uint32_t) y), x = (x + 1) & 0x7FF;
+		} else {
+			unsigned b0 = *at(rom, addr + (uint32_t) y), b1 = *at(rom, addr + (uint32_t) ++y), from = b0 | (b1 & 7) << 8;
+			for (unsigned run = (b1 >> 3) + 3; run && n < max; --run) out[n++] = ring[x] = ring[from], x = (x + 1) & 0x7FF, from = (from + 1) & 0x7FF;
+		}
+		flags >>= 1, ++y;
+	}
+	return n;
+}
+
+/* a map's first background as the cartridge has it (its properties at
+ * ED/8F00, 33 bytes a map: the layout's number; the layouts' pointers at
+ * D9/CD90, the layouts from D9/D1B0): 32 x 32 tiles. False: not such a map */
+#define FIELD_MAPS 0xED8F00
+#define FIELD_LAYOUT_AT 0xD9CD90
+#define FIELD_LAYOUTS 0xD9D1B0
+static bool field_layout(const Ff6Rom* rom, int map, uint8_t* out, int side) {
+	const uint8_t* p = at(rom, FIELD_MAPS + 33 * (uint32_t) map);
+	/* (the first background's size, its two top bits each way: 16 tiles, 32, 64 or 128) */
+	if ((p[0x17] & 0xF0) != (side == 64 ? 0xA0 : 0x50)) return false;
+	const uint8_t* at3 = at(rom, FIELD_LAYOUT_AT + 3 * (uint32_t) (rd16(p + 13) & 0x3FF));
+	size_t n = (size_t) side * (size_t) side;
+	return field_lz(rom, FIELD_LAYOUTS + (at3[0] | at3[1] << 8 | (uint32_t) at3[2] << 16), out, n) == n;
+}
+
+/* FF6_FIELD_GROUND (ff6.h): the castle's foot, by places alone */
+#define FIELD_CASTLE 244
+static bool field_castle(Ff6FieldView* v, const uint8_t* ram, const Ff6Rom* rom) {
+	static uint8_t map[4096];
+	const Ff6Field* f = &v->shown;
+	enum { ROW0 = 34, ROWS = 8, W = 64 };
+	if (f->mw[0] != 63 || (f->mh[0] & 63) != 63 || !field_layout(rom, FIELD_CASTLE, map, 64)) return false;
+	/* the map in memory is the cartridge's, with nothing under its last wall */
+	for (int r = 0; r < ROW0 + ROWS; ++r) {
+		if (memcmp(ram + 0x10000 + 256 * r, map + 64 * r, 64)) return false;
+		for (int c = 0; r >= ROW0 && c < 64; ++c) {
+			if (map[64 * r + c]) return false;
+		}
+	}
+	memset(v->ground, 0, sizeof v->ground);
+#define PUT(col, row, t) (v->ground[W * ((row) - ROW0) + (col)] = (t))
+#define MAP(col, row) map[64 * (row) + (col)]
+	/* the last wall's lower two rows, as the wall above has them (its rows
+	 * 28 and 29: its left end, its two tiles in turn, its right end), and
+	 * the buttress's slab beside it, its own rows again */
+	for (int r = 34; r < 36; ++r) {
+		for (int c = 0; c < 5; ++c) PUT(c, r, MAP(c, r - 4));
+		PUT(5, r, MAP(9, r - 6)), PUT(6, r, MAP(10, r - 6));
+		for (int c = 7; c < 30; ++c) PUT(c, r, MAP(11 + ((c - 7) & 1), r - 6));
+		PUT(30, r, MAP(26, r - 6)), PUT(31, r, MAP(27, r - 6));
+	}
+	/* one more tier across the picture: the railing (rows 30 and 31), a wall's four rows (32, 33, 28, 29) */
+	static const uint8_t from[6] = { 30, 31, 32, 33, 28, 29 }, first[6] = { 10, 10, 7, 7, 11, 11 };
+	for (int k = 0; k < 6; ++k) {
+		for (int c = 0; c < 34; ++c) PUT(c, 36 + k, MAP(first[k] + (k < 2 ? 0 : c & 1), from[k]));
+	}
+#undef MAP
+#undef PUT
+	v->groundRow0 = ROW0, v->groundRows = ROWS, v->groundW = W, v->groundPast = -1;
+	v->groundFade0 = 592, v->groundFade = 80;
+	return true;
+}
+
+/* FF6_FIELD_GROUND (ff6.h): the mountaintop's descent, by places alone */
+#define FIELD_MOUNTAINTOP 18
+#define FIELD_CLIFFS 23
+static bool field_ground(Ff6FieldView* v, const uint8_t* ram, const Ff6Rom* rom) {
+	static uint8_t top[1024], cliffs[1024];
+	const Ff6Field* f = &v->shown;
+	if (f->map == FIELD_CASTLE) return field_castle(v, ram, rom);
+	if (f->map != FIELD_MOUNTAINTOP || f->mw[0] != 31 || f->mh[0] != 31) return false;
+	if (!field_layout(rom, FIELD_MOUNTAINTOP, top, 32) || !field_layout(rom, FIELD_CLIFFS, cliffs, 32)) return false;
+	/* the map in memory is the cartridge's, and the cliffs' map has the same tiles: its art and its tiles' pieces (the properties' bits 0 to 27 and 34 to 40 from byte 7) */
+	for (int r = 0; r < 32; ++r) {
+		if (memcmp(ram + 0x10000 + 256 * r, top + 32 * r, 32)) return false;
+	}
+	const uint8_t *a = at(rom, FIELD_MAPS + 33 * FIELD_MOUNTAINTOP + 7), *b = at(rom, FIELD_MAPS + 33 * FIELD_CLIFFS + 7);
+	if (memcmp(a, b, 3) || (a[3] & 0x0F) != (b[3] & 0x0F) || (a[4] & 0xFC) != (b[4] & 0xFC) || (a[5] & 1) != (b[5] & 1)) return false;
+#define PUT(col, row, t) do { int c_ = (col), r_ = (row) - FF6_GROUND_ROW0; if (c_ >= 0 && c_ < 32 && r_ >= 0 && r_ < FF6_GROUND_ROWS) v->ground[32 * r_ + c_] = (t); } while (0)
+	/* plain snow, as the map's own row 23 is */
+	memset(v->ground, top[32 * 23 + 10], sizeof v->ground);
+	/* the mountaintop's left edge again (its rows 13 to 21, to each row's
+	 * last tile of the edge, with the dark left of it): three tiles out
+	 * and nine down, three times */
+	static const uint8_t edgeEnd[9] = { 9, 8, 8, 8, 7, 7, 7, 7, 6 };
+	for (int k = 1; k <= 3; ++k) {
+		for (int r = 13; r <= 21; ++r) {
+			for (int col = 0; col <= edgeEnd[r - 13]; ++col) PUT(col - 3 * k, r + 9 * k, top[32 * r + col]);
+		}
+	}
+	/* whole pieces: { the map (0 the mountaintop, 1 the cliffs), its first and last column, its row, how far right, how far down } */
+	static const int8_t piece[][6] = {
+		/* a rock mass with its left side in snow (the cliffs' rows 13 to 18), at the right, twice */
+		{ 1, 10, 13, 13, 6, 11 }, { 1, 10, 13, 14, 6, 11 }, { 1, 10, 13, 15, 6, 11 }, { 1, 10, 13, 16, 6, 11 }, { 1, 10, 13, 17, 6, 11 }, { 1, 10, 13, 18, 6, 11 },
+		{ 1, 10, 13, 13, 6, 26 }, { 1, 10, 13, 14, 6, 26 }, { 1, 10, 13, 15, 6, 26 }, { 1, 10, 13, 16, 6, 26 }, { 1, 10, 13, 17, 6, 26 }, { 1, 10, 13, 18, 6, 26 },
+		/* a wider one between them (the cliffs' rows 26 to 30; not the snow tile with a sliver of rock at its top left, nor its last row, cut by that map's end) */
+		{ 1, 13, 14, 26, 5, 5 }, { 1, 11, 15, 27, 5, 5 }, { 1, 10, 15, 28, 5, 5 }, { 1, 10, 15, 29, 5, 5 }, { 1, 10, 15, 30, 5, 5 },
+		/* the mountaintop's own free rock (its rows 16 to 18) and its two twigs */
+		{ 0, 15, 16, 16, -10, 16 }, { 0, 14, 16, 17, -10, 16 }, { 0, 14, 16, 18, -10, 16 },
+		{ 0, 9, 10, 16, -3, 12 }, { 0, 15, 16, 19, -7, 17 },
+	};
+	for (size_t i = 0; i < sizeof piece / sizeof *piece; ++i) {
+		const int8_t* q = piece[i];
+		for (int col = q[1]; col <= q[2]; ++col) PUT(col + q[4], q[3] + q[5], (q[0] ? cliffs : top)[32 * q[3] + col]);
+	}
+	/* the dark right of the masses (their rims' side: past the 240 columns shown) */
+	for (int r = 24; r < 45; ++r) {
+		int from = r < 30 ? 20 : r == 31 ? 20 : r >= 32 && r < 36 ? 21 : r >= 39 ? 20 : 32;
+		for (int col = from; col < 32; ++col) PUT(col, r, 0);
+	}
+#undef PUT
+	v->groundRow0 = FF6_GROUND_ROW0, v->groundRows = FF6_GROUND_ROWS, v->groundW = 32;
+	v->groundPast = 32 + 10; /* (past the arrangement's last row, never in view: plain snow, as its second row is) */
+	v->groundFade0 = v->groundFade = 0;
+	return true;
+}
+
+/* the first background's tile at a place, RetroDS's own arrangement from its row on */
+static uint8_t field_tile(const Ff6FieldView* v, const uint8_t* ram, int tx, int ty) {
+	const Ff6Field* f = &v->shown;
+	if (v->groundOn && ty >= v->groundRow0 && ty < v->groundRow0 + v->groundRows) return v->ground[v->groundW * (ty - v->groundRow0) + (tx & (v->groundW - 1))];
+	if (v->groundOn && ty >= v->groundRow0 + v->groundRows && v->groundPast >= 0) return v->ground[v->groundPast];
+	return ram[0x10000 + 256 * (ty & f->mh[0] & 63) + (tx & f->mw[0])];
+}
+
+/* any tile under these pixels of the map that nobody can stand on (the game's tile properties: $F7) */
+static bool field_barred(const Ff6FieldView* v, const uint8_t* ram, int x, int y, int w, int h) {
+	for (int ty = y >> 4; ty <= (y + h - 1) >> 4; ++ty) {
+		for (int tx = x >> 4; tx <= (x + w - 1) >> 4; ++tx) {
+			if (ram[0x7600 + field_tile(v, ram, tx, ty)] == 0xF7) return true;
+		}
+	}
+	return false;
+}
+
+bool ff6_field_tick(Ff6FieldView* v, Emu* e, const Ff6Rom* rom, int line0) {
+	size_t vn = 0;
+	v->line0 = line0;
+	const uint8_t* vram = emu_memory(e, EMU_MEM_VRAM, &vn);
+	if (emu_read8(e, 0x7E1500) != 0x5C || emu_read24(e, 0x7E1501) != 0xC00182 || !vram || vn < 0x10000) {
+		v->n = 0;
+		return false;
+	}
+	for (int k = FF6_FIELD_LAG; k > 0; --k) {
+		v->read[k] = v->read[k - 1];
+		memcpy(v->vram[k], v->vram[k - 1], sizeof v->vram[k]);
+	}
+	field_read(e, &v->read[0]);
+	memcpy(v->vram[0], vram, sizeof v->vram[0]);
+	/* (a new map: its tiles and palette load with the screen dark; nothing older is of it) */
+	if (v->n > 0 && v->read[0].map != v->read[FF6_FIELD_LAG > v->n ? v->n : FF6_FIELD_LAG].map) v->n = 0;
+	if (v->n <= FF6_FIELD_LAG) ++v->n;
+	if (v->n <= FF6_FIELD_LAG) return false;
+	v->shown = v->read[FF6_FIELD_LAG];
+	/* (the brightness: this frame's, which the game steps and sends in its
+	 * interrupt (screen.asm's UpdateBrightness); but a fade in is begun
+	 * after the interrupt, from black: that frame's picture was still black) */
+	v->shown.bright = v->read[1].bright ? v->read[0].bright : 0;
+	field_stage(v, e, rom);
+	return true;
+}
+
+/* FF6_FIELD_STAGED (ff6.h): where each object is drawn past the game's own
+ * screen when that isn't where the object table has it */
+/* a pose's six tiles from the cartridge (the art's place: FIELD_ART_LO, HI; the pose's tiles: FIELD_ART_AT); false: not such art */
+static bool field_art(const Ff6Rom* rom, int gfx, int pose, uint8_t out[6 * 32]) {
+	if (gfx >= 165 || *at(rom, FIELD_ART_HI + 2 * (uint32_t) gfx + 1) != 0x20) return false;
+	uint32_t art = rd16(at(rom, FIELD_ART_LO + 2 * (uint32_t) gfx)) | (uint32_t) *at(rom, FIELD_ART_HI + 2 * (uint32_t) gfx) << 16;
+	for (int k = 0; k < 6; ++k) memcpy(out + 32 * k, at(rom, art + rd16(at(rom, FIELD_ART_AT + 12 * (uint32_t) (pose & 0x3F) + 2 * (uint32_t) k))), 32);
+	return true;
+}
+
+/* The castle's figure, once stopped at the guardrail (the owner's, Dec 16,
+ * 2026: FF6-9): he stands there looking out for a second, in the game's
+ * standing pose for the way he faces; then goes back the way he came, two
+ * tiles at his own pace and in the game's own steps (ObjMoveTileTbl, by his
+ * place along the way), into the dark foot of the staircase, fading over
+ * the second tile; and is gone, before the game's camera comes back down
+ * to that terrace. g: his object as drawn this frame */
+#define FIELD_WALK_POSE 0xC0581D  /* ObjMoveTileTbl: up, right, down, left, four steps each */
+#define FIELD_STAND_POSE 0xC0582D /* ObjStopTileTbl */
+#define FIELD_LOOKS 60
+#define FIELD_BACK 32
+#define FIELD_BACK_FADE 16
+static void field_back(const Ff6Rom* rom, Ff6FieldStage* st, uint8_t* g) {
+	static const uint8_t walk[16] = { 4, 5, 4, 3, 0x47, 0x48, 0x47, 0x46, 1, 2, 1, 0, 7, 8, 7, 6 }, stand[4] = { 4, 0x47, 1, 7 };
+	if (memcmp(at(rom, FIELD_WALK_POSE), walk, 16) || memcmp(at(rom, FIELD_STAND_POSE), stand, 4)) return; /* (not these tables: he stays as he stopped) */
+	if (st->heldFor < 0xFFFF) ++st->heldFor;
+	int facing = st->at[0x18] & 3, k = st->heldFor - FIELD_LOOKS;
+	st->faded = 0;
+	if (k <= 0) {
+		g[0x0F] = stand[facing];
+	} else if (k >= FIELD_BACK) {
+		g[0] &= 0x7F;
+		return;
+	} else {
+		int back = facing ^ 2, x = (int16_t) rd16(st->at + 3), y = (int16_t) rd16(st->at + 6);
+		if (back & 1) x += back == 1 ? k : -k;
+		else y += back == 2 ? k : -k;
+		g[3] = (uint8_t) x, g[4] = (uint8_t) (x >> 8), g[6] = (uint8_t) y, g[7] = (uint8_t) (y >> 8);
+		g[0x18] = (uint8_t) ((g[0x18] & ~3) | back);
+		g[0x0F] = walk[4 * back + (((back & 1 ? x : y) >> 3) & 3)];
+		if (k > FIELD_BACK - FIELD_BACK_FADE) st->faded = (uint8_t) (k - (FIELD_BACK - FIELD_BACK_FADE));
+	}
+	field_art(rom, g[0x12], g[0x0F], st->art);
+}
+
+/* an object on the list of those to draw, if it isn't yet */
+static void field_listed(Ff6FieldView* v, int n) {
+	for (int k = 0; 2 * k < v->stagedN; ++k) {
+		if (rd16(v->stagedActive + 2 * k) == 41 * n) return;
+	}
+	if (v->stagedN + 2 > 48) return;
+	v->stagedActive[v->stagedN] = (uint8_t) (41 * n), v->stagedActive[v->stagedN + 1] = (uint8_t) (41 * n >> 8), v->stagedN += 2;
+}
+
+/* An armor as staged: rec (its object, as the game last had it) at gx, gy,
+ * its rider in the pose the game's own table gives that place (C0/580D:
+ * ObjVehicleTileTbl, by the way it faces and where it is along its way),
+ * the pose's art from the cartridge */
+#define FIELD_RIDE_POSE 0xC0580D
+static void field_armor(Ff6FieldView* v, const Ff6Rom* rom, int n, const uint8_t* from, int gx, int gy, bool sideways) {
+	Ff6FieldStage* st = &v->stage[n];
+	uint8_t* rec = v->staged + 41 * n;
+	memcpy(rec, from, 41);
+	rec[0] |= 0xC0, rec[1] = (uint8_t) ((rec[1] & 0x1F) | 0xC0), rec[0x25] &= 0x1F;
+	rec[3] = (uint8_t) gx, rec[4] = (uint8_t) (gx >> 8), rec[6] = (uint8_t) gy, rec[7] = (uint8_t) (gy >> 8);
+	rec[0x0A] = sideways, rec[0x0B] = rec[0x0C] = rec[0x0D] = 0;
+	rec[0x0F] = *at(rom, FIELD_RIDE_POSE + (uint32_t) ((rec[0x18] & 3) * 4 + (((sideways ? gx : gy) >> 3) & 3)));
+	st->own = field_art(rom, rec[0x12], rec[0x0F], st->art);
+	field_listed(v, n);
+}
+
+/* FF6_FIELD_STAGED (ff6.h): where each object is drawn past the game's own
+ * screen when that isn't where the object table has it */
+#define FIELD_ARMORS_WAIT 0xCC990E /* the event pointer through the four seconds before the armors come (the wait itself: the two bytes before) */
+#define FIELD_ARMORS_STEP 58       /* frames from that wait's end to the armors' first step: measured */
+static const struct { uint8_t obj; uint32_t place; } kArmors[3] = { { 0, 0xCC9928 }, { 14, 0xCC9917 }, { 15, 0xCC9922 } }; /* Terra, Wedge, Vicks: the script's commands that put them in place ($D5, x, y) */
+
+static void field_stage(Ff6FieldView* v, Emu* e, const Ff6Rom* rom) {
+	const Ff6Field* f = &v->shown;
+	size_t wn = 0;
+	const uint8_t* ram = emu_memory(e, EMU_MEM_WRAM, &wn);
+	/* (a new map, and the dark its people are put in place in: nothing staged) */
+	if (f->map != v->stageMap || !(f->bright >> 4)) memset(v->stage, 0, sizeof v->stage);
+	if (f->map != v->stageMap) v->groundOn = false, v->barred = 0, v->arrive = 0;
+	v->stageMap = f->map;
+	if (!v->groundOn && rom && ram && wn >= 0x20000) v->groundOn = field_ground(v, ram, rom);
+	memcpy(v->staged, f->obj, sizeof v->staged);
+	memcpy(v->stagedActive, f->active, sizeof f->active), v->stagedN = f->nActive > 48 ? 48 : f->nActive;
+	v->held = v->gone = 0;
+	if (!rom || !ram || wn < 0x20000) return;
+	/* The armors are drawn this many lines further down than they are (the
+	 * second screen below the game): the rows hidden between the two
+	 * pictures for something as tall as an armor (from its head leaving
+	 * the game's row 214 to its feet reaching the second screen's first
+	 * row), less FF6_GAP_BEAT */
+	bool below = v->line0 > 0; /* (with no gap at all too: then nothing is hidden, and the shift is none) */
+	int shift = below ? v->line0 - 251 - FF6_GAP_BEAT : 0, cam = f->y[0];
+	if (shift < 0) shift = 0;
+	/* the mountaintop's armors coming: the frames left till their first step, from the script's wait before it makes them */
+	bool script = below && f->map == FIELD_MOUNTAINTOP && rd16(at(rom, FIELD_ARMORS_WAIT - 2)) == 0x10B5 && *at(rom, FIELD_RIDE_POSE) == 4;
+	for (int i = 0; i < 3; ++i) script = script && *at(rom, kArmors[i].place) == 0xD5;
+	if (script && f->pc == FIELD_ARMORS_WAIT) v->arrive = f->pause + FIELD_ARMORS_STEP;
+	else if (v->arrive > 0) --v->arrive;
+	if (!script) v->arrive = 0;
+	for (int n = 0; n < 50; ++n) {
+		const uint8_t* o = f->obj + 41 * n;
+		Ff6FieldStage* st = &v->stage[n];
+		int x = (int16_t) rd16(o + 3), y = (int16_t) rd16(o + 6);
+		/* (its rows and columns of the game's picture, as its sprites would have them: off it when none is within its lines 7 to 214, columns 8 to 247) */
+		int px = x - f->x[0] + 8, py = y - cam - 17;
+		bool off = px + 32 <= 8 || px - 16 >= 248 || py + 32 <= 7 || py - 16 > 214;
+		bool vehicle = !(o[0x25] & 0x20) && (o[1] & 0x60), armor = vehicle && (o[1] & 0x60) == 0x40, special = (o[1] & 0xE0) == 0x80;
+		bool under = y - cam - 31 > 214; /* (an armor wholly under the game's picture: its rider's head past row 214) */
+		if (o[0] & 0x80 && armor) {
+			/* an armor the game shows: its last step kept; drawn further down by the shift */
+			bool moved = st->armor && (rd16(o + 3) != rd16(st->at + 3) || rd16(o + 6) != rd16(st->at + 6));
+			if (moved) st->vx = (int8_t) (x - (int16_t) rd16(st->at + 3)), st->vy = (int8_t) (y - (int16_t) rd16(st->at + 6)), st->still = 0;
+			else if (st->still < 255) ++st->still;
+			memcpy(st->at, o, 41), st->armor = true;
+			if (!st->gone) st->gx = (int16_t) x, st->gy = (int16_t) (y + shift);
+		} else if (st->armor && !st->gone && !(o[0] & 0x80) && under && st->vy > 0) {
+			/* hidden by the game under its picture: it walks on from where it was */
+			st->gone = true;
+		} else if (!st->gone) {
+			st->armor = false;
+			if (!st->held) st->own = false; /* (stopped: its art stays its own, the game's goes on stepping in video memory) */
+		}
+		if (st->armor || vehicle || special || !(o[0] & 0x80)) {
+			st->clear = st->held = false;
+			continue;
+		}
+		if (st->held) {
+			memcpy(v->staged + 41 * n, st->at, 41);
+			if (f->map == FIELD_CASTLE) field_back(rom, st, v->staged + 41 * n);
+			++v->held;
+			continue;
+		}
+		/* A walk goes tile to tile. Where it last stood square on a tile it
+		 * can stand on is kept; a step from there toward a tile nobody can
+		 * stand on (the game's tile properties: $F7), taken out of the
+		 * game's sight, isn't followed: it stays there, in the pose the game
+		 * had worked out for that place ($0877: standing), still */
+		int ax = (int16_t) rd16(st->at + 3), ay = (int16_t) rd16(st->at + 6);
+		if (!(x & 15) && !(y & 15)) {
+			uint8_t tile = ram[0x10000 + 256 * ((y >> 4) & f->mh[0] & 63) + ((x >> 4) & f->mw[0])];
+			st->clear = ram[0x7600 + tile] != 0xF7;
+			if (st->clear) memcpy(st->at, o, 41);
+		} else if (st->clear && abs(x - ax) < 16 && abs(y - ay) < 16) {
+			int tx = (ax >> 4) + (x > ax) - (x < ax), ty = (ay >> 4) + (y > ay) - (y < ay);
+			uint8_t tile = ram[0x10000 + 256 * (ty & f->mh[0] & 63) + (tx & f->mw[0])];
+			if (ram[0x7600 + tile] == 0xF7 && off && field_art(rom, o[0x12], st->at[0x10], st->art)) {
+				st->held = st->own = true;
+				st->heldFor = 0, st->faded = 0;
+				st->at[0x0F] = st->at[0x10];
+				st->at[0x0A] = st->at[0x0B] = st->at[0x0C] = st->at[0x0D] = 0;
+				memcpy(v->staged + 41 * n, st->at, 41);
+				++v->held;
+			}
+		} else {
+			st->clear = false; /* (put somewhere else: not a walk) */
+		}
+	}
+	/* An armor that stops under the game's picture on its way down walks on
+	 * at once, each for itself: the game stops the first two there till
+	 * the last has passed them, and started together from there they came
+	 * onto the second screen in another order than they left the game's
+	 * (the owner, from a clip of the Duo: "like a cinema gaff"). (Two
+	 * frames without a step: a slow walk steps every other frame. The two
+	 * are made up) */
+	for (int n = 0; n < 50; ++n) {
+		Ff6FieldStage* st = &v->stage[n];
+		if (!st->armor) continue;
+		if (below && !st->gone && st->vy > 0 && st->still >= 2 && (int16_t) rd16(st->at + 6) - cam - 31 > 214) {
+			st->gone = true;
+			st->gx = (int16_t) (st->gx + st->vx * (st->still - 1)), st->gy = (int16_t) (st->gy + st->vy * (st->still - 1));
+		}
+		if (st->gone) {
+			int gx = st->gx + st->vx, gy = st->gy + st->vy;
+			/* (never onto a tile nobody can stand on: under its feet, the 32 x 16 its lower sprites cover) */
+			if (field_barred(v, ram, gx - 8, gy - 8, 32, 16)) {
+				gx = st->gx, gy = st->gy, st->vx = st->vy = 0;
+				if (field_barred(v, ram, gx - 8, gy - 8, 32, 16)) ++v->barred;
+			}
+			st->gx = (int16_t) gx, st->gy = (int16_t) gy;
+			++v->gone;
+		}
+		field_armor(v, rom, n, st->at, st->gx, st->gy, st->gone ? st->vx != 0 : (st->at[0x0A] | st->at[0x0B]) != 0);
+	}
+	/* the mountaintop's armors coming up the second screen before the game makes them: each straight under its place, as far under as it has frames left to walk, and the shift */
+	for (int i = 0; i < 3 && v->arrive > 0; ++i) {
+		int n = kArmors[i].obj;
+		uint8_t rec[41];
+		memcpy(rec, f->obj + 41 * n, 41);
+		rec[0x18] = 0; /* (facing up) */
+		v->stage[n].gx = (int16_t) (16 * *at(rom, kArmors[i].place + 1)), v->stage[n].gy = (int16_t) (16 * *at(rom, kArmors[i].place + 2) + shift + v->arrive);
+		field_armor(v, rom, n, rec, v->stage[n].gx, v->stage[n].gy, false);
+	}
+}
+
+/* an object's sprites in the game's table: obj.asm's ObjSpriteVRAMTbl (the
+ * tile of each of the 24 places in the animation queue) */
+int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, const uint8_t* objs, const uint8_t* active, int nActive, Ff6FieldSprite* out, int* skipped) {
+	int n = 0, normal = 0xA0, high = 0x20, low = 0x20;
+	if (skipped) *skipped = 0;
+	for (int k = 0; k < 24 && 2 * k < nActive; ++k) {
+		unsigned at0 = rd16(active + 2 * k);
+		if (at0 + 41 > sizeof f->obj) continue;
+		const uint8_t* o = objs + at0;
+		int8_t who = (int8_t) (at0 / 41);
+		if (!(o[0] & 0x80)) continue; /* (not visible) */
+		bool vehicle = !(o[0x25] & 0x20) && (o[1] & 0x60);
+		/* (special graphics, a chocobo and a raft: not drawn here) */
+		if ((o[1] & 0xE0) == 0x80 || (vehicle && (o[1] & 0x60) != 0x40)) {
+			if (skipped) ++*skipped;
+			continue;
+		}
+		int tile = (o[0x28] >> 1 & 3) * 4 + (o[0x28] >> 3) * 0x20;
+		if (vehicle) {
+			/* A Magitek armor (obj.asm's DrawMagitek): its rider's upper
+			 * sprite and four of the armor's, 32 x 32, its step from its
+			 * place along its way; always among the sprites of normal
+			 * priority, three places of the table */
+			int x = (int16_t) (rd16(o + 3) - f->x[0]), y = (int16_t) (rd16(o + 6) - f->y[0] - 1 - f->shake - 8);
+			int along = o[0x0A] | o[0x0B] ? o[3] : o[6], step = (o[0x18] & 3) * 8 + (along >> 2 & 6);
+			normal -= 12;
+			if (n + 5 > 64 || normal < 0) break;
+			int it = 16 + normal / 4, ib = 64 + normal / 4;
+			if (o[1] & 0x80) {
+				out[n++] = (Ff6FieldSprite) { .x = x + 8, .y = y - 22 + (along >> 3 & 1), .index = it, .tile = (uint8_t) tile,
+				                              .attr = (uint8_t) ((o[0x1A] & 0x0E) | ((o[0x18] & 3) == 1 ? 0x60 : 0x20)), .obj = who, .part = 0 };
+			}
+			for (int q = 0; q < 4; ++q) {
+				uint16_t w = rd16(at(rom, FIELD_ARMOR + 32 * (uint32_t) q + (uint32_t) step));
+				out[n++] = (Ff6FieldSprite) { .x = x + (q & 1 ? 16 : 0), .y = q < 2 ? y - 16 : y, .index = (q < 2 ? it + 1 : ib) + (q & 1),
+				                              .tile = (uint8_t) w, .attr = (uint8_t) (w >> 8), .obj = who, .part = (int8_t) (2 + q) };
+			}
+			continue;
+		}
+		int bg = o[0x15] & 0x80 ? 1 : 0; /* (it moves with the second background) */
+		/* (the game's own sum: its carry is clear at the first subtraction) */
+		int y = (int16_t) (rd16(o + 6) - f->y[bg] - 1 - f->shake - rd16(o + 8));
+		int x = (int16_t) (rd16(o + 3) - f->x[bg] + 8);
+		int pose = o[0x0F] & 0x7F;
+		uint8_t top = (uint8_t) ((pose & 0x40) | o[0x19]), btm = (uint8_t) (*at(rom, FIELD_BTM_FLIP + (uint32_t) pose) | o[0x1A]);
+		int it, ib;
+		switch (o[0x25] & 0xC0) {
+		case 0x00: normal -= 4, it = 16 + normal / 4, ib = 64 + normal / 4; break;
+		case 0x40: high -= 4, it = high / 4, ib = 8 + high / 4; break;
+		default: low -= 4, it = 112 + low / 4, ib = 120 + low / 4; break;
+		}
+		if (n + 2 > 64 || normal < 0 || high < 0 || low < 0) break;
+		out[n++] = (Ff6FieldSprite) { .x = x, .y = y - 16, .index = it, .tile = (uint8_t) tile, .attr = top, .obj = who, .part = 0 };
+		out[n++] = (Ff6FieldSprite) { .x = x, .y = y, .index = ib, .tile = (uint8_t) (tile + 2), .attr = btm, .obj = who, .part = 1 };
+	}
+	return n;
+}
+
+typedef struct {
+	const uint8_t* ram;  /* work RAM now: the maps, their tiles' pieces */
+	const uint8_t* vram; /* video memory as the picture's backgrounds had it: the frame before's (the game sends its animated tiles after the picture's last line) */
+	const uint8_t* objs; /* and as its sprites had it: this frame's (their art is sent at the interrupt, before the picture) */
+	const Ff6Field* f;
+	Ff6FieldSprite spr[64]; /* back to front */
+	int nSpr;
+	int back[2];         /* the second background's flat colour past its first line and its last (-1: not worked out yet) */
+	const Ff6FieldStage* stage; /* FF6_FIELD_STAGED: a stopped object's art is its own, from the cartridge */
+	const uint8_t* ground;      /* FF6_FIELD_GROUND: the first background's rows of tiles from groundRow0 on */
+	int groundRow0, groundRows, groundW;
+} FieldSrc;
+
+/* a row of the first or second background: each pixel's colour number (0:
+ * clear) and its tile's priority. mx, my: the background's own column of
+ * the row's first pixel, and its line */
+static void field_row12(const FieldSrc* s, int which, int mx, int my, int w, uint8_t* idx, uint8_t* pr) {
+	const uint8_t* map = s->ram + 0x10000 + 0x4000 * which + 256 * ((my >> 4) & s->f->mh[which] & 63);
+	const uint8_t* set = s->ram + 0x1C000 + 0x800 * which + 0x400 * ((my >> 3) & 1);
+	int mw = s->f->mw[which];
+	if (!which && s->ground && (my >> 4) >= s->groundRow0 && (my >> 4) < s->groundRow0 + s->groundRows) map = s->ground + s->groundW * ((my >> 4) - s->groundRow0), mw = s->groundW - 1;
+	for (int x = 0; x < w;) {
+		int px = mx + x, sub = px & 7, n = 8 - sub < w - x ? 8 - sub : w - x;
+		uint16_t en = rd16(set + 0x200 * ((px >> 3) & 1) + 2 * map[(px >> 4) & mw]);
+		const uint8_t* t = s->vram + 32 * (en & 0x3FF);
+		int ty = en & 0x8000 ? 7 - (my & 7) : my & 7, base = en >> 6 & 0x70;
+		uint8_t b0 = t[2 * ty], b1 = t[2 * ty + 1], b2 = t[16 + 2 * ty], b3 = t[17 + 2 * ty], p = en >> 13 & 1;
+		for (int k = 0; k < n; ++k) {
+			int sh = en & 0x4000 ? sub + k : 7 - sub - k;
+			int c = (b0 >> sh & 1) | (b1 >> sh & 1) << 1 | (b2 >> sh & 1) << 2 | (b3 >> sh & 1) << 3;
+			idx[x + k] = (uint8_t) (c ? base | c : 0), pr[x + k] = p;
+		}
+		x += n;
+	}
+}
+
+/* a row of the third background (map.asm's bg3 rows: a map byte is a tile
+ * of four 2-bit pieces and its two flips, its palette at 7F:D000) */
+static void field_row3(const FieldSrc* s, int mx, int my, int w, uint8_t* idx) {
+	const uint8_t* map = s->ram + 0x18000 + 256 * ((my >> 4) & s->f->mh[2] & 63);
+	int mw = s->f->mw[2];
+	for (int x = 0; x < w;) {
+		int px = mx + x, sub = px & 7, n = 8 - sub < w - x ? 8 - sub : w - x;
+		uint8_t m = map[(px >> 4) & mw];
+		int qx = (px >> 3) & 1, qy = (my >> 3) & 1, ty = my & 7;
+		if (m & 0x40) qx ^= 1;
+		if (m & 0x80) qy ^= 1, ty = 7 - ty;
+		const uint8_t* t = s->vram + 0x6000 + 16 * ((m & 0x3F) * 4 + qy * 2 + qx);
+		int base = s->ram[0x1D000 + (m & 0x3F)] & 0x1C;
+		uint8_t b0 = t[2 * ty], b1 = t[2 * ty + 1];
+		for (int k = 0; k < n; ++k) {
+			int sh = m & 0x40 ? sub + k : 7 - sub - k;
+			int c = (b0 >> sh & 1) | (b1 >> sh & 1) << 1;
+			idx[x + k] = (uint8_t) (c ? base | c : 0);
+		}
+		x += n;
+	}
+}
+
+/* the sprites on a picture row: each pixel's colour number (0: none), its
+ * priority, and how far its object has faded (0 not at all, to 16: gone).
+ * True: someone on the row has */
+static bool field_row_objs(const FieldSrc* s, int r, int col0, int w, uint8_t* idx, uint8_t* pr, uint8_t* faded) {
+	bool any = false;
+	memset(idx, 0, (size_t) w);
+	for (int i = 0; i < s->nSpr; ++i) {
+		const Ff6FieldSprite* sp = &s->spr[i];
+		if (r < sp->y || r >= sp->y + 16 || sp->x + 16 <= col0 || sp->x >= col0 + w) continue;
+		int ty = sp->attr & 0x80 ? 15 - (r - sp->y) : r - sp->y;
+		for (int k = 0; k < 16; ++k) {
+			int ox = sp->x + k - col0;
+			if (ox < 0 || ox >= w) continue;
+			int tx = sp->attr & 0x40 ? 15 - k : k;
+			int t = ((sp->tile + (tx >> 3)) & 0x0F) | ((sp->tile + 16 * (ty >> 3)) & 0xF0) | (sp->attr & 1) << 8;
+			const uint8_t* art = s->objs + 0xC000 + 32 * t;
+			if (s->stage && sp->part < 2 && s->stage[sp->obj].own) {
+				/* (a pose's six tiles: the upper sprite's four, then the lower's upper two; under those nothing) */
+				static const uint8_t none[32];
+				int q = sp->part ? 4 + (tx >> 3) : 2 * (ty >> 3) + (tx >> 3);
+				art = sp->part && ty >= 8 ? none : s->stage[sp->obj].art + 32 * q;
+			}
+			int c = pix(art, 4, tx & 7, ty & 7);
+			if (!c) continue;
+			idx[ox] = (uint8_t) (0x80 | (sp->attr & 0x0E) << 3 | c), pr[ox] = sp->attr >> 4 & 3;
+			faded[ox] = s->stage && sp->part < 2 ? s->stage[sp->obj].faded : 0;
+			any = any || faded[ox];
+		}
+	}
+	return any;
+}
+
+/* A picture row as the PPU puts it together in mode 1 with the third
+ * background's priority bit (the field's $2105 is 9): 15-bit colours, the
+ * brightness not yet applied. The front pixel of the main screen's layers;
+ * where its layer takes colour math, the front pixel of the sub screen's
+ * (or the fixed colour, never halved) added or subtracted */
+static uint8_t rowI1[FIELD_MAX_W], rowP1[FIELD_MAX_W], rowI2[FIELD_MAX_W], rowP2[FIELD_MAX_W], rowI3[FIELD_MAX_W], rowIo[FIELD_MAX_W], rowPo[FIELD_MAX_W], rowFo[FIELD_MAX_W];
+/* a pixel of the row made ready in those, with the sprites or without */
+static uint16_t field_pixel(const Ff6Field* f, int x, int back, bool objs) {
+	const uint8_t *i1 = rowI1, *p1 = rowP1, *i2 = rowI2, *p2 = rowP2, *i3 = rowI3, *io = rowIo, *po = rowPo;
+	int front[2] = { 0, 0 }, src[2] = { 5, 5 }; /* (5: nothing, the backdrop) */
+	for (int k = 0; k < 2; ++k) {
+		int on = k ? f->ts : f->tm, c = 0, from = 5;
+		bool obj = objs && (on & 0x10) && io[x], b1 = (on & 1) && i1[x], b2 = (on & 2) && i2[x], b3 = (on & 4) && i3[x];
+		if (b3 && f->bg3hi) c = i3[x], from = 2;
+		else if (obj && po[x] == 3) c = io[x], from = 4;
+		else if (b1 && p1[x]) c = i1[x], from = 0;
+		else if (b2 && p2[x]) c = i2[x], from = 1;
+		else if (obj && po[x] == 2) c = io[x], from = 4;
+		else if (b1) c = i1[x], from = 0;
+		else if (b2) c = i2[x], from = 1;
+		else if (obj) c = io[x], from = 4;
+		else if (b3) c = i3[x], from = 2;
+		front[k] = c, src[k] = from;
+		/* (the sub screen is asked for only where the main screen's pixel takes colour math) */
+		if (!k && !(f->math >> from & 1)) break;
+		if (!k && from == 4 && c < 0xC0) break; /* (sprites: only their palettes 4 to 7) */
+	}
+	uint16_t c = back >= 0 && src[0] == 5 ? (uint16_t) back : f->pal[front[0]];
+	bool math = f->math >> src[0] & 1 && !(src[0] == 4 && front[0] < 0xC0);
+	if (math) {
+		bool sub = f->mathsel & 2, nothing = sub && src[1] == 5;
+		uint16_t d = !sub || nothing ? f->fixed : f->pal[front[1]];
+		bool half = f->math & 0x40 && !nothing;
+		int ch[3];
+		for (int q = 0; q < 3; ++q) {
+			int a = c >> 5 * q & 31, b = d >> 5 * q & 31;
+			int v = f->math & 0x80 ? a - b : a + b;
+			if (half) v >>= 1;
+			ch[q] = v < 0 ? 0 : v > 31 ? 31 : v;
+		}
+		c = (uint16_t) (ch[0] | ch[1] << 5 | ch[2] << 10);
+	}
+	return c;
+}
+
+static void field_row(const FieldSrc* s, int r, int col0, int w, int what, int back, uint16_t* o) {
+	const Ff6Field* f = s->f;
+	/* (the PPU's: the picture's row r shows a background's line scroll + r + 1) */
+	field_row12(s, 0, f->x[0] - 8 + col0, f->y[0] + f->yoff[0] + r + 1, w, rowI1, rowP1);
+	if (back < 0) field_row12(s, 1, f->x[1] - 8 + col0, f->y[1] + f->yoff[1] + r + 1, w, rowI2, rowP2);
+	else memset(rowI2, 0, (size_t) w); /* (past the second background's own map: its flat colour behind the rest) */
+	field_row3(s, f->x[2] - 8 + col0, f->y[2] + f->yoff[2] + r + 1, w, rowI3);
+	bool fading = false;
+	if (what & FF6_FIELD_OBJS) fading = field_row_objs(s, r, col0, w, rowIo, rowPo, rowFo);
+	else memset(rowIo, 0, (size_t) w);
+	for (int x = 0; x < w; ++x) {
+		uint16_t c = field_pixel(f, x, back, true);
+		if (fading && rowIo[x] && rowFo[x]) {
+			/* (someone RetroDS has fading, FF6_FIELD_STAGED: mixed with the picture without them) */
+			uint16_t under = field_pixel(f, x, back, false);
+			int k = rowFo[x] > 16 ? 16 : rowFo[x], mix = 0;
+			for (int q = 0; q < 15; q += 5) mix |= (((c >> q & 31) * (16 - k) + (under >> q & 31) * k + 8) / 16) << q;
+			c = (uint16_t) mix;
+		}
+		o[x] = c;
+	}
+}
+
+/* the two commonest of the colours counted, mixed by how many pixels have
+ * each: a ground woven of two colours, as the snow is, comes out as it looks */
+static int field_mix(const uint16_t* count) {
+	int top[2] = { 0, 0 }, mix = 0;
+	for (int i = 1; i < 0x8000; ++i) {
+		if (count[i] > count[top[0]]) top[1] = top[0], top[0] = i;
+		else if (count[i] > count[top[1]] || top[1] == top[0]) top[1] = i;
+	}
+	int n0 = count[top[0]], n1 = count[top[1]];
+	for (int q = 0; q < 3 && n0 + n1 > 0; ++q) {
+		int a = top[0] >> 5 * q & 31, b = top[1] >> 5 * q & 31;
+		mix |= ((a * n0 + b * n1 + (n0 + n1) / 2) / (n0 + n1)) << 5 * q;
+	}
+	return mix;
+}
+
+/* A picture row, the second background past its own map too: there (above
+ * its first line, below its last: with a far background that moves slower
+ * than the first, sooner than the first's map ends) the PPU would show the
+ * map again from its other end; here, the flat colour of its edge row of
+ * tiles, as the sky's top is */
+static void field_line(FieldSrc* s, int r, int col0, int w, int what, uint16_t* o) {
+	static uint16_t count[0x8000];
+	static uint8_t idx[FIELD_MAX_W], pr[FIELD_MAX_W];
+	const Ff6Field* f = s->f;
+	int h2 = ((f->mh[1] & 63) + 1) * 16, line = f->y[1] + f->yoff[1] + r + 1, edge = line < 0 ? 0 : line >= h2 ? 1 : -1;
+	if (edge >= 0 && s->back[edge] < 0) {
+		memset(count, 0, sizeof count);
+		for (int k = 0; k < 16; ++k) {
+			field_row12(s, 1, f->x[1] - 8 + col0, edge ? h2 - 1 - k : k, w, idx, pr);
+			for (int i = 0; i < w; ++i) ++count[f->pal[idx[i]] & 0x7FFF];
+		}
+		s->back[edge] = field_mix(count);
+	}
+	field_row(s, r, col0, w, what, edge < 0 ? -1 : s->back[edge], o);
+}
+
+void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, int line0, int w, int h, int what, uint32_t* out) {
+	for (int i = 0; i < w * h; ++i) out[i] = 0xFF000000u;
+	size_t wn = 0;
+	FieldSrc s = { .ram = emu_memory(e, EMU_MEM_WRAM, &wn), .vram = v->vram[FF6_FIELD_LAG], .objs = v->vram[0], .f = &v->shown, .back = { -1, -1 } };
+	if (!s.ram || wn < 0x20000 || v->n <= FF6_FIELD_LAG || w > FIELD_MAX_W) return;
+	const Ff6Field* f = s.f;
+	if (rom && (what & FF6_FIELD_OBJS)) {
+		/* (the game's table, front first: drawn from its far end) */
+		Ff6FieldSprite list[64];
+		bool staged = what & FF6_FIELD_STAGED;
+		int n = ff6_field_sprites(rom, f, staged ? v->staged : f->obj, staged ? v->stagedActive : f->active, staged ? v->stagedN : f->nActive, list, NULL);
+		if (staged) s.stage = v->stage;
+		for (int index = 127; index >= 0; --index) {
+			for (int i = 0; i < n; ++i) {
+				if (list[i].index == index) s.spr[s.nSpr++] = list[i];
+			}
+		}
+	}
+	/* the brightness, as the core's own table: to the nearest */
+	int bright = f->bright >> 4;
+	uint8_t lit[32];
+	for (int i = 0; i < 32; ++i) {
+		int c = (i * bright * 2 + 15) / 30;
+		lit[i] = (uint8_t) (c << 3 | c >> 2);
+	}
+	/* The game shows its columns 8 to 247 (its window masks the rest:
+	 * black); of those, the ones the first background's map has. Past the
+	 * map, one flat colour: the commonest of the map's edge line there */
+	int mapW = (f->mw[0] + 1) * 16, mapH = ((f->mh[0] & 63) + 1) * 16;
+	if ((what & FF6_FIELD_GROUND) && (what & FF6_FIELD_STAGED) && v->groundOn) {
+		s.ground = v->ground, s.groundRow0 = v->groundRow0, s.groundRows = v->groundRows, s.groundW = v->groundW;
+		if (mapH < (v->groundRow0 + v->groundRows) * 16) mapH = (v->groundRow0 + v->groundRows) * 16;
+	}
+	int fade0 = s.ground ? v->groundFade0 : 0, fade = s.ground ? v->groundFade : 0;
+	int c0 = col0 < 8 ? 8 : col0, c1 = col0 + w > 248 ? 248 : col0 + w;
+	if (c0 < 8 - f->x[0]) c0 = 8 - f->x[0];
+	if (c1 > mapW + 8 - f->x[0]) c1 = mapW + 8 - f->x[0];
+	if (c1 <= c0) return;
+	static uint16_t row[FIELD_MAX_W];
+	int fill[2] = { -1, -1 };
+	for (int y = 0; y < h; ++y) {
+		int r = line0 + y, line = f->y[0] + f->yoff[0] + r + 1, edge = line < 0 ? 0 : line >= mapH ? 1 : -1;
+		uint32_t* o = out + (size_t) y * (size_t) w + (c0 - col0);
+		if (edge < 0) {
+			field_line(&s, r, c0, c1 - c0, what, row);
+			if (fade > 0 && line >= fade0 && line < (s.groundRow0 + s.groundRows) * 16) {
+				/* (the castle's foot: the arrangement fading, line by line, into what the map itself shows there) */
+				static uint16_t under[FIELD_MAX_W];
+				int k = line - fade0 < fade ? line - fade0 : fade;
+				const uint8_t* ground = s.ground;
+				s.ground = NULL;
+				field_line(&s, r, c0, c1 - c0, what, under);
+				s.ground = ground;
+				for (int i = 0; i < c1 - c0; ++i) {
+					int mix = 0;
+					for (int q = 0; q < 15; q += 5) mix |= (((row[i] >> q & 31) * (fade - k) + (under[i] >> q & 31) * k + fade / 2) / fade) << q;
+					row[i] = (uint16_t) mix;
+				}
+			}
+		} else {
+			if (fill[edge] < 0) {
+				/* (the map's first or last row of tiles, as it would be drawn
+				 * there, without the people: its two commonest colours, mixed
+				 * by how many pixels have each, so a ground woven of two
+				 * colours, as the snow is, comes out as it looks) */
+				static uint16_t count[0x8000];
+				memset(count, 0, sizeof count);
+				for (int k = 0; k < 16; ++k) {
+					field_line(&s, (edge ? mapH - 1 - k : k) - f->y[0] - f->yoff[0] - 1, c0, c1 - c0, FF6_FIELD_BG, row);
+					for (int i = 0; i < c1 - c0; ++i) ++count[row[i] & 0x7FFF];
+				}
+				fill[edge] = field_mix(count);
+			}
+			for (int i = 0; i < c1 - c0; ++i) row[i] = (uint16_t) fill[edge];
+		}
+		for (int i = 0; i < c1 - c0; ++i) o[i] = 0xFF000000u | (uint32_t) lit[row[i] >> 10 & 31] << 16 | (uint32_t) lit[row[i] >> 5 & 31] << 8 | lit[row[i] & 31];
 	}
 }
 

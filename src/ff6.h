@@ -280,6 +280,151 @@ typedef struct {
 void ff6_bolts_tick(Ff6Bolts* s, const Ff6MarchView* v, Emu* e, int line0, int lines);
 void ff6_bolts_draw(Emu* e, const Ff6Bolts* s, const Ff6March* m, int col0, int w, int h, uint32_t* out);
 
+/* FF6-9 (the opening narration's scenes carried on): the field's
+ * picture, for any lines and columns of the game's picture, past its edges
+ * too. The field (towns, dungeons, the narration's four scenes) is mode 1:
+ * two backgrounds of 16 x 16 tiles and a third of 2-bit ones, each map kept
+ * whole in work RAM (7F:0000, 7F:4000, 7F:8000: a byte a tile, 256 a row),
+ * their tiles' four pieces at 7F:C000 and 7F:C800 (the third's palettes at
+ * 7F:D000); the art and its animation in video memory, the palette at
+ * $7400. The game shows 240 columns (8 to 247, its window masks the rest)
+ * and its lines 7 to 214; its row y shows the first background's line
+ * $60 + y, its column x the map's column $5C + x - 8.
+ * ff6_field_tick, after every frame while the field program runs: reads
+ * the game, and puts in `shown` what the picture just made was drawn with
+ * (the values of one frame before, video memory's too: the game sends its
+ * animated tiles after the picture's last line). False: not the field, or
+ * not read long enough. ff6_field_draw: w x h pixels, ABGR, from picture
+ * row line0 and column col0 on: the backgrounds as the PPU puts them
+ * together (priorities, the third background's colour math against the sub
+ * screen), with FF6_FIELD_OBJS the map's people too, placed from the
+ * game's object table as its own code places them (walking characters and
+ * Magitek armors: no chocobos, rafts or special graphics). Past the first background's map
+ * above its first line and below its last: one flat colour, the commonest
+ * of the map's edge line there; beside the game's 240 columns, black, as
+ * beside the game's own picture. Reads only. */
+#define FF6_FIELD_LAG 1
+#define FF6_FIELD_BG 1
+#define FF6_FIELD_OBJS 2
+/* The people as RetroDS stages them past the game's own screen (the owner's
+ * exceptions, Dec 15, 2026: FF6-9), instead of as the
+ * object table has them:
+ * - an object walked by a script into a tile nobody can stand on (the
+ *   game's own tile properties, 7E:7600: $F7) while off the game's screen
+ *   stays at the last tile it stood clear on, standing, its art for that
+ *   pose from the cartridge (the castle's guard at the guardrail: the game
+ *   walks him on through the wall, where its own screen never shows him).
+ *   In the castle he then looks out for a second and goes back the way he
+ *   came, two tiles in the game's own steps, fading over the second into
+ *   the dark foot of the staircase, and is gone (the owner's, Dec 16, 2026:
+ *   the game's camera comes back down onto that terrace);
+ * - the three armors of the mountaintop (with the second screen below the
+ *   game): the game has them come from and leave to places just under its
+ *   own picture, in the gap between the screens, where they stand for
+ *   seconds. On the second screen they come up it before the game shows
+ *   them, through the game's own four-second wait, at their own pace, timed
+ *   to arrive as the game's begin to walk; and at the end each walks on
+ *   down it from where the game stops it under the picture, without
+ *   stopping, so they come in the order they left the game's screen in. So that little time is spent out of sight between the
+ *   screens they are drawn a little further down than they are: by the
+ *   rows hidden between the two pictures less FF6_GAP_BEAT frames of
+ *   walking. Never onto a tile nobody can stand on. */
+#define FF6_FIELD_STAGED 4
+/* (with FF6_FIELD_STAGED; the owner's exception, Dec 15, 2026: FF6-9)
+ * The mountaintop's descent. The opening's last scene, the
+ * three armors on the mountaintop (map 18), has under what the game shows
+ * of it only plain snow to the map's end. With this, from the map's row 22
+ * of tiles on (its line 352: the game's own screen ends at line 295) the
+ * first background is RetroDS's own arrangement of the game's tiles: the
+ * mountaintop's own left edge (its rows 13 to 21) again three tiles out and
+ * nine down, and again, so its triangle goes on at its own slope; at the
+ * right, whole pieces of the cliffs' map (map 23, which has the same tiles:
+ * read from the cartridge) whose left side stands in snow; the
+ * mountaintop's own free rock and twigs lower down. A recipe of places
+ * only (src/ff6.c): every tile number comes from the player's game. The
+ * armors' way down it (the map's columns 144 to 223) is plain snow.
+ * The castle's foot (the owner's pick from sketches, "C"). The third
+ * scene's map (244) stops halfway down a wall, its row 33 of tiles, with
+ * the map's own flat dark under it. With this the wall is finished with
+ * its own lower two rows (as rows 28 and 29 have them), one more tier
+ * follows (the map's last railing, rows 30 and 31, and a whole wall, across
+ * the picture), and from the map's line 592 the castle fades into what the
+ * map itself shows there, the dark, over 80 lines. */
+#define FF6_FIELD_GROUND 8
+#define FF6_GROUND_ROW0 22
+#define FF6_GROUND_ROWS 26
+/* (frames an armor is out of sight between the screens: about half a second.
+ * At 28 or more the armor that stops nearest the second screen at the end,
+ * and waits there for the last, stays just out of its sight whatever the gap) */
+#define FF6_GAP_BEAT 28
+typedef struct {
+	uint16_t map;                  /* $82 */
+	int16_t x[3], y[3];            /* the three backgrounds' scroll ($5C, $60; $64, $68; $6C, $70) */
+	int16_t yoff[3];               /* a shaking screen's offsets to their lines ($074C on) */
+	uint8_t mw[3], mh[3];          /* each map's width and height in tiles, less one ($86 to $8B) */
+	uint8_t bright;                /* $4C: the brightness in its high four bits */
+	uint8_t tm, ts, mathsel, math; /* what the map's own lines send to $212C, $212D, $2130, $2131 ($8163, $8164, $8C63, $8C64) */
+	uint16_t fixed;                /* the fixed colour ($8753) */
+	uint8_t flags;                 /* $0521: wavy backgrounds, spotlights */
+	bool bg3hi;                    /* $0522 bit 7: the third background in front */
+	int16_t shake;                 /* $7F: the sprites' offset while the screen shakes */
+	uint32_t pc;                   /* the event script's pointer ($E5) */
+	uint16_t pause;                /* and its wait's frames left ($E3) */
+	uint16_t pal[256];             /* $7400 */
+	uint8_t obj[50 * 41];          /* the objects ($0867) */
+	uint8_t active[48], nActive;   /* the objects in the order the game draws them ($0803, $DD) */
+} Ff6Field;
+typedef struct {
+	bool clear, held, armor, gone; /* it has stood on a tile it can stand on; stopped there; an armor the game shows; walking on by itself */
+	bool own;                      /* its art is `art`, not video memory's */
+	uint16_t heldFor;              /* frames since it stopped */
+	uint8_t faded;                 /* how far RetroDS has it faded: 0 not at all, to 16 */
+	uint8_t at[41];                /* the object as it last stood clear, or an armor as the game last showed it */
+	int8_t vx, vy;                 /* an armor's last step */
+	uint8_t still;                 /* frames since it */
+	int16_t gx, gy;                /* where an armor is drawn */
+	uint8_t art[6 * 32];           /* a pose's six tiles, from the cartridge */
+} Ff6FieldStage;
+typedef struct {
+	Ff6Field read[FF6_FIELD_LAG + 1];           /* after each frame, the newest first */
+	uint8_t vram[FF6_FIELD_LAG + 1][0x10000];   /* video memory after each */
+	int n;
+	Ff6Field shown;
+	Ff6FieldStage stage[50];                    /* FF6_FIELD_STAGED: each object's */
+	uint8_t staged[50 * 41];                    /* the object table as staged */
+	int held, gone;                             /* how many are stopped, how many walk on */
+	uint8_t ground[FF6_GROUND_ROWS * 32];       /* FF6_FIELD_GROUND: the first background's rows of tiles from groundRow0 on */
+	bool groundOn;                              /* made, for this map */
+	int groundRow0, groundRows, groundW;        /* its first row of tiles, how many, and their width in tiles (32 or 64) */
+	int groundPast;                             /* the tile past its last row (the mountaintop's plain snow), or -1: the map's own */
+	int groundFade0, groundFade;                /* from this line of the first background the arrangement fades into the map's own picture, over this many lines (0: no fade) */
+	int barred;                                 /* frames an armor walking on stood over a tile nobody can stand on (the harness's check: none) */
+	int line0;                                  /* the second screen's first row of the game's picture when it is below the game (0: it isn't) */
+	int arrive;                                 /* frames till the mountaintop's armors take their first step (0: not known, or taken) */
+	uint8_t stagedActive[56], stagedN;          /* the objects to draw, as staged ($0803's list and anyone staged who isn't on it yet) */
+	uint16_t stageMap;                          /* the map they are of */
+} Ff6FieldView;
+/* rom: for the staging (NULL: none); line0: the second screen's first row
+ * of the game's picture when it is below the game (0: it isn't, or there is none) */
+bool ff6_field_tick(Ff6FieldView* v, Emu* e, const Ff6Rom* rom, int line0);
+void ff6_field_draw(Emu* e, const Ff6Rom* rom, const Ff6FieldView* v, int col0, int line0, int w, int h, int what, uint32_t* out);
+/* the sprites ff6_field_draw would make for the map's people, as the game's
+ * sprite table has them (x, y, tile, attributes; its index in the table):
+ * for a check against the game's own table. Returns how many (64 at most) */
+typedef struct {
+	int x, y, index;
+	uint8_t tile, attr;
+	int8_t obj, part; /* whose (its number in the object table), and which of its sprites (0 the upper, 1 the lower; an armor's: 2 on) */
+} Ff6FieldSprite;
+int ff6_field_sprites(const Ff6Rom* rom, const Ff6Field* f, const uint8_t* objs, const uint8_t* active, int nActive, Ff6FieldSprite* out, int* skipped);
+/* the opening's narration is running (its event script, CC/985B on, called
+ * by the start-up script after the title, with New Game or left alone) */
+bool ff6_narration(Emu* e, const Ff6Rom* rom);
+/* FF6-1: the march has begun (its first state) but may not be read long
+ * enough to draw yet (ff6_march_tick): the second screen stays black those
+ * frames, not the logo */
+bool ff6_march_starting(Emu* e, const Ff6Rom* rom);
+
 void ff6_party_read(Emu* e, Ff6Party* p);
 /* FF6-5: when the party screen shows. The player has control when the game
  * itself would open its menu: on the field no event script running, on

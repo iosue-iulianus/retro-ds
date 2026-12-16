@@ -2007,7 +2007,10 @@ static bool sw_render(int v) {
 		DrawOp* o = &rv->ops[i];
 		switch (o->kind) {
 		case OP_IMAGE: ui_image_alpha(o->screen, o->tex, o->a, o->b, o->mode, o->hasRect ? &o->r : NULL, o->col.a); break;
-		case OP_PIXELS: ui_image_pixels_at(o->screen, o->tex, o->a, o->b, o->mode, o->d, o->c); break;
+		case OP_PIXELS:
+			if (o->hasRect) ui_image_pixels_to(o->screen, o->tex, o->a, o->b, o->r, o->d);
+			else ui_image_pixels_at(o->screen, o->tex, o->a, o->b, o->mode, o->d, o->c);
+			break;
 		case OP_FILL: ui_fill(o->screen, o->r, o->col); break;
 		case OP_ROUND: ui_fill_round(o->screen, o->r, o->col, o->a); break;
 		case OP_TEXT: ui_text(o->screen, o->a, o->b, o->c, o->text, o->col); break;
@@ -2697,6 +2700,32 @@ void ui_image_pixels_at(int screen, SDL_Texture* const* texPerView, int w, int h
 	}
 	draw_pixels(ren, v, src, w, h, &dst, lcd);
 	if (clip) SDL_RenderSetClipRect(ren, hadClip ? &prev : NULL);
+}
+
+/* The same drawing into a place of the caller's (screen-local, any size,
+ * past the screen's edges or not): a picture that carries the game's on
+ * (Final Fantasy VI's, FF6-7 to FF6-9) is scaled and patterned as the
+ * game's own is, so the two screens look like one. */
+void ui_image_pixels_to(int screen, SDL_Texture* const* texPerView, int w, int h, SDL_Rect dstLocal, int lcd) {
+	RECORD(screen, OP_PIXELS) {
+		rec_tex(o, texPerView);
+		o->a = w, o->b = h, o->d = lcd, o->r = dstLocal, o->hasRect = true;
+		return;
+	}
+	Screen* s = &screens[screen];
+	int v = s->view;
+	SDL_Renderer* ren = views[v].ren;
+	SDL_Rect dst = { dstLocal.x + s->rect.x, dstLocal.y + s->rect.y, dstLocal.w, dstLocal.h };
+	if (w <= 0 || h <= 0 || dst.w <= 0 || dst.h <= 0) return;
+	SDL_Rect prev, c = s->rect;
+	bool hadClip = SDL_RenderIsClipEnabled(ren);
+	if (hadClip) {
+		SDL_RenderGetClipRect(ren, &prev);
+		SDL_IntersectRect(&prev, &s->rect, &c);
+	}
+	SDL_RenderSetClipRect(ren, &c);
+	draw_pixels(ren, v, texPerView[v], w, h, &dst, lcd);
+	SDL_RenderSetClipRect(ren, hadClip ? &prev : NULL);
 }
 
 /* ui_image_pixels' drawing, into dst on the current (screen) target. */

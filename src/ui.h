@@ -197,6 +197,9 @@ void ui_image_part(int screen, SDL_Texture* const* texPerView, SDL_Rect src, SDL
 void ui_image_pixels(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd);
 /* ...moved dy pixels down from there (sliding in: A Link to the Past's items, ALTTP-1) */
 void ui_image_pixels_at(int screen, SDL_Texture* const* texPerView, int w, int h, const char* mode, int lcd, int dy);
+/* the same drawing into a place of the caller's (screen-local; clipped to
+ * the screen): for a picture that carries the game's on, to look as it does */
+void ui_image_pixels_to(int screen, SDL_Texture* const* texPerView, int w, int h, SDL_Rect dstLocal, int lcd);
 /* Where ui_image_pixels puts a w x h image on a screen (screen-local coords). */
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode);
 /* How far ui_image_pixels' smoothing carries a pixel's colour past its

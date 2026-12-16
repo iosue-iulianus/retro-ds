@@ -63,6 +63,16 @@ static Ff6MarchView title; /* read after each frame (ff6_title_tick) */
 static bool titleOn;       /* the title's picture is up, and what the game's picture shows is known */
 static int titleFrames;    /* frames of it so far (the log's) */
 static Ff6Bolts bolts;     /* the lightning's bolts here too (the owner's exception) */
+/* FF6-9: the opening narration's scenes carried on over this screen, their
+ * people as RetroDS stages them past the game's screen and the mountaintop's
+ * descent. RETRODS_FF6_NARRATION, for mockups: `off` none of it (black),
+ * `bg` the backgrounds alone, `people` the people as the game's object table
+ * has them */
+static Ff6FieldView* field; /* read after each frame of the narration (ff6_field_tick) */
+static bool narrOn;         /* the narration's script is running */
+static bool fieldOn;        /* and what its picture shows is known */
+static int fieldWhat = -1;  /* what to draw of it (FF6_FIELD_BG, FF6_FIELD_OBJS); 0: nothing; -1: not asked yet */
+static int fieldFrames;     /* frames of it so far (the log's) */
 
 void ff6_open(const char* rom, const char* code) {
 	f6 = ff6_is(code);
@@ -165,11 +175,52 @@ void ff6_tick(void) {
 	 * (the game's picture of a frame is drawn with those of FF6_MARCH_LAG
 	 * frames before) */
 	marchOn = ff6_march_tick(&march, &emu);
+	/* FF6-1: the march's first frames, before what its picture shows is known: black, not two frames of the logo */
+	static int marchStart;
+	if (!rom6 || !ff6_march_starting(&emu, rom6)) marchStart = 0;
+	else if (!marchOn && !marchFrames && marchStart < 8) ++marchStart, dark = true;
 	if (marchOn) {
 		if (++marchFrames == 1) fprintf(stderr, "ff6: the march's ground %s (FF6-7)\n", march_shown() ? "on the second screen" : "not shown (the game isn't on the screen above)");
 	} else if (march.n == 0) {
 		if (marchFrames) fprintf(stderr, "ff6: the march's ground off after %d frames\n", marchFrames);
 		marchFrames = 0;
+	}
+	/* FF6-9: the narration's scenes, read each frame while its script runs */
+	if (fieldWhat < 0) {
+		const char* v = getenv("RETRODS_FF6_NARRATION");
+		fieldWhat = !v || !strcmp(v, "staged") ? FF6_FIELD_BG | FF6_FIELD_OBJS | FF6_FIELD_STAGED | FF6_FIELD_GROUND : !strcmp(v, "people") ? FF6_FIELD_BG | FF6_FIELD_OBJS : !strcmp(v, "bg") ? FF6_FIELD_BG : 0;
+		if (fieldWhat && !field) field = calloc(1, sizeof *field);
+	}
+	narrOn = fieldWhat && field && rom6 && ff6_narration(&emu, rom6);
+	if (narrOn) {
+		/* (the second screen's first row of the game's picture when it is below the game: the armors' staging goes by it) */
+		int line0 = 0;
+		if (nScreens == 2 && game_screen() == 0 && picW > 0 && picH > 0) {
+			float top = 0, left, sx, sy = 0;
+			if (carry_on(1, &top, &left, &sx, &sy)) line0 = (int) floorf(top);
+		}
+		fieldOn = ff6_field_tick(field, &emu, rom6, line0);
+		/* (the log's: each time RetroDS stages someone where the game's object table doesn't have them) */
+		static int held, gone;
+		if (fieldOn && (fieldWhat & FF6_FIELD_STAGED) && (field->held != held || field->gone != gone)) {
+			held = field->held, gone = field->gone;
+			fprintf(stderr, "ff6: the narration's people as staged, frame %d of it: %d stopped where the map bars the way, %d armor(s) walking on\n", fieldFrames, held, gone);
+		}
+		/* (and each map whose rows past the game's own screen are RetroDS's arrangement of its tiles) */
+		static int arranged = -1;
+		int map = fieldOn && (fieldWhat & FF6_FIELD_GROUND) && field->groundOn ? field->shown.map : -1;
+		if (map != arranged) {
+			if (map >= 0) fprintf(stderr, "ff6: the narration's map %d carried on past its own rows: %d rows of its tiles from row %d\n", map, field->groundRows, field->groundRow0);
+			arranged = map;
+		}
+		if (++fieldFrames == 1) {
+			fprintf(stderr, "ff6: the narration's scenes %s (FF6-9)\n", nScreens != 2 ? "not shown (one screen)" : game_screen() == 0 ? "on the second screen, below the game" : "on the second screen, above the game");
+			if (line0) fprintf(stderr, "ff6: the second screen's first row is the game's row %d (the gap %g mm)\n", line0, (double) ui_screen_gap_mm());
+		}
+	} else {
+		if (fieldFrames) fprintf(stderr, "ff6: the narration's scenes off after %d frames\n", fieldFrames);
+		fieldOn = false, fieldFrames = 0;
+		if (field) field->n = 0;
 	}
 	/* FF6-8: the title's scroll, palette and brightness, each frame */
 	titleOn = rom6 && ff6_title_tick(&title, &emu, rom6);
@@ -252,13 +303,19 @@ static bool title_shown(void) {
 	return f6 && nScreens == 2 && titleOn && marchPx;
 }
 
+/* FF6-9: the narration's scenes on the second screen, whichever side of the
+ * game it is on; black between them */
+static bool narration_shown(void) {
+	return f6 && nScreens == 2 && narrOn && marchPx;
+}
+
 /* FF6-1: black, not the logo, till the game's own title has shown it */
 static bool dark_shown(void) {
 	return f6 && nScreens == 2 && dark;
 }
 
 bool ff6_screen_shown(void) {
-	return battle_shown() || menu_shown() || party_shown() || march_shown() || title_shown() || dark_shown();
+	return battle_shown() || menu_shown() || party_shown() || march_shown() || title_shown() || narration_shown() || dark_shown();
 }
 
 bool ff6_cover_game(void) {
@@ -379,8 +436,10 @@ static void carry_show(int s, float top, float left, float sx, float sy, int lin
 		if (marchTex[i]) ui_update_texture(marchTex[i], marchPx, w * 4);
 	}
 	ui_fill(s, (SDL_Rect) { 0, 0, rs.w, rs.h }, (SDL_Color) { 0, 0, 0, 255 });
-	ui_image_part(s, marchTex, (SDL_Rect) { 0, 0, w, h },
-	              (SDL_Rect) { (int) lroundf((col0 - left) * sx), (int) lroundf((line0 - top) * sy), (int) lroundf(w * sx), (int) lroundf(h * sy) });
+	/* (drawn as the game's picture is, the shader's pattern too: one picture on two screens) */
+	ui_image_pixels_to(s, marchTex, w, h,
+	                   (SDL_Rect) { (int) lroundf((col0 - left) * sx), (int) lroundf((line0 - top) * sy), (int) lroundf(w * sx), (int) lroundf(h * sy) },
+	                   SHADER_ON);
 }
 
 /* FF6-7: the field carried on from the game screen's last line */
@@ -407,9 +466,28 @@ static void draw_title(int s) {
 	carry_show(s, top, left, sx, sy, line0, col0, w, h);
 }
 
+/* FF6-9: a narration scene carried on from the game screen's edge */
+static void draw_narration(int s) {
+	float top, left, sx, sy;
+	int line0, col0, w, h;
+	if (!fieldOn || !carry_on(s, &top, &left, &sx, &sy) || !carry_size(s, top, left, sx, sy, &line0, &col0, &w, &h)) return;
+	ff6_field_draw(&emu, rom6, field, col0, line0, w, h, fieldWhat, marchPx);
+	/* (kept to this screen: the picture's first line starts a little above
+	 * it, and on the PC, where both screens are one window, that would lie
+	 * over the game screen's last rows, which the field leaves black) */
+	SDL_Rect clip = screens[s].rect;
+	ui_clip(s, &clip);
+	carry_show(s, top, left, sx, sy, line0, col0, w, h);
+	ui_clip(s, NULL);
+}
+
 void draw_ff6(int s) {
 	if (title_shown() && emu.fb && picW > 0 && picH > 0) {
 		draw_title(s);
+		return;
+	}
+	if (narration_shown() && !menu_shown() && emu.fb && picW > 0 && picH > 0) {
+		draw_narration(s);
 		return;
 	}
 	if (dark_shown() && !menu_shown()) return; /* (the screen is black already) */
