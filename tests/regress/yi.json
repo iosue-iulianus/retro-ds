@@ -419,6 +419,58 @@
    ]
   },
   {
+   "id": "yi-run-ahead-duo-label",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "run_ahead": 2
+   },
+   "expect": "#135 (the owner, Dec 17, 2026): in Yoshi's Island at the Duo's sizes, with Run-ahead at 2 frames, the row's note on the pause menu's System page is the label: \"Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.\", on two lines in its capsule.",
+   "state": "harness-1-1-run",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 L",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+16 SHOT:row"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the label is the row's note",
+     "match": "^menu: Run-ahead's note is Yoshi's Island's on the Duo"
+    }
+   ]
+  },
+  {
+   "id": "yi-run-ahead-duo-label-at-1",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "run_ahead": 1
+   },
+   "expect": "#135: with Run-ahead at 1 frame the row's note is what the row does, not the label (1 holds in every mode).",
+   "state": "harness-1-1-run",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 L",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+16 SHOT:row"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no label at 1 frame",
+     "match": "^menu: Run-ahead's note is Yoshi's Island's"
+    }
+   ]
+  },
+  {
    "id": "yi-soak",
    "rules": [
     "YI-8",

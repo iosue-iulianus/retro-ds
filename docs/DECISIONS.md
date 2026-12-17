@@ -144,7 +144,11 @@ are any.
   3 or 4 frames of their own, and the Duo doesn't hold 3 on bsnes). **Not
   with the frame buffer:** *"Run ahead with frame buffer is pointless"*
   (one adds a frame of delay, the other takes frames away): Frame buffer
-  is off while Run-ahead is on.
+  is off while Run-ahead is on. **Yoshi's Island's label on the Duo:** it
+  holds 2 frames there only in the Duo's medium performance mode, so its
+  Run-ahead row says so at 2 (the owner's words, in `docs/MENUS.md`); in
+  the mode below it lowers itself to 1. (The owner expects the Thor to
+  need no such label; nobody has measured one.)
 - **A Link to the Past's seen map belongs to each save file** (Nov 22,
   2026), as do the player's markers. US ROMs first; other regions when
   asked for.

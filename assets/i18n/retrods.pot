@@ -4270,6 +4270,10 @@ msgstr ""
 msgid "Y"
 msgstr ""
 
+#: src/pause_menu.c
+msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr ""
+
 #: src/library.c
 msgid "You chose the bottom screen for the game. The second screen goes on the other one."
 msgstr ""

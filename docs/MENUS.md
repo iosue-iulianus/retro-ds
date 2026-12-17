@@ -484,12 +484,20 @@ the 16.6 there are, and the frames a second it held):
 | Super Mario World (bsnes) | 5.4, 60 | 10.6, 60 | 13.5, 60 | 16.6, 56 |
 | Super Metroid (bsnes) | 5.8, 60 | 11.7, 60 | 15.0, 59.5 | 18.1, 51 |
 | Yoshi's Island (bsnes, Super FX) | 7.1, 60 | 13.8, 60 | 18.0, 51 | not run |
+| the same, the Duo's medium performance mode | 5.9, 60 | not run | 15.0, 60 | not run |
 | Symphony of the Night (SwanStation) | 1.8, 60 | 12.2, 60 | 13.4, 60 | 14.5, 60 |
 
 bsnes pays a whole frame for the picture run ahead and about half of one
 for each frame between; SwanStation's frames are cheap and its state costs
 about 9 ms out and in. So on the Duo both systems hold 2 frames, but
-Yoshi's Island (the Super FX) only 1. (Yoshi's Island's are from after its
+Yoshi's Island (the Super FX) only 1, and 2 in the Duo's medium
+performance mode (`performance_mode` 1, the owner's switch: 15.0 ms a
+frame, never lowered). **Its label** (the owner, Dec 17, 2026): in Yoshi's
+Island on the Duo, with Run-ahead at 2, the row's note on the pause menu
+is "Yoshi's Island requires medium performance mode on the Duo for 2
+frames of run-ahead. Otherwise run-ahead defaults to 1." (in the mode
+below, the step-down that follows is what lowers it); not on other devices
+(`ui_known_gap`'s device). (Yoshi's Island's are from after its
 art was made: while a first start makes it on a hidden copy of the core,
 28.9 s on the Duo, a frame took 7.9 ms, and 15.8 with run-ahead at 1.)
 **A game that can't keep full speed steps down by itself:** when a

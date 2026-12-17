@@ -2147,6 +2147,17 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 				snprintf(both, sizeof(both), "%s %s", tr("Always for all games."), tr(st->note));
 				note = both;
 			}
+			/* Yoshi's Island on the Duo, Run-ahead at 2 (the owner, Dec 17,
+			 * 2026, from the Duo's runs: 15.0 ms a frame and full speed in
+			 * its medium performance mode; 18.0 ms and 51 frames a second in
+			 * the one below, where it lowers itself to 1) */
+			const char* device;
+			int mm;
+			if (!off && !strcmp(key, "run_ahead") && cfg->runAhead >= 2 && yiOn && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
+				static bool said; /* (once: for a test's log) */
+				if (!said) said = true, fprintf(stderr, "menu: Run-ahead's note is Yoshi's Island's on the Duo (medium performance mode for 2 frames)\n");
+				note = N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
+			}
 		}
 	}
 	if (menuNote[0]) note = menuNote, noteGold = true;
