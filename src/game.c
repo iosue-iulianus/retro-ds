@@ -156,35 +156,39 @@ static int run_ahead_most(void) {
 	int n = (cfg->runAhead > RUN_AHEAD_MOST ? RUN_AHEAD_MOST : cfg->runAhead) - aheadCut;
 	return n < 0 ? 0 : n;
 }
+/* While a hidden copy of the core is at work (a logo or a game's art being
+ * made: Yoshi's Island's first start, half a minute on the Duo), nothing
+ * runs ahead: the device is doing more than playing, and the game's speed
+ * comes first (with run-ahead at 2 it ran at 44 frames a second there).
+ * Said by ahead_keep_up, once a turn; only in a paced run (a test's
+ * pictures mustn't depend on another thread's timing). */
+static bool aheadWaits;
 static int run_ahead(void) {
 	int n = run_ahead_most();
-	return n > 0 && !ahead_hold() ? n : 0;
+	return n > 0 && !aheadWaits && !ahead_hold() ? n : 0;
 }
-/* Once every five seconds of play with run-ahead (between frames): if a
- * step took longer on average than the frame has for it beside the drawing,
- * one frame fewer from here on, and the player told. The line is 92% of
- * the frame: on the Duo full speed held at 90% (Super Metroid at 2) and
- * not at 95% (Yoshi's Island at 1 while its art was being made: 53 to 56
- * frames a second, the sound breaking up). Not in a run that isn't paced,
- * nor over five seconds a hidden copy of the core ran in. */
+/* Once a turn, between frames. Every five seconds of play with run-ahead:
+ * if a step took longer on average than the frame has for it beside the
+ * drawing, one frame fewer from here on, and the player told. The line is
+ * 92% of the frame: on the Duo full speed held at 90% (Super Metroid at 2)
+ * and not at 95% (Yoshi's Island at 1 beside its art run: 53 to 56 frames
+ * a second, the sound breaking up). Not in a run that isn't paced. */
 static void ahead_keep_up(double frameMs, bool paced) {
+	static unsigned long hiddenAt;
+	static int quiet = 1 << 20; /* turns since a hidden copy last ran a frame */
+	unsigned long hidden = emu_hidden_frames();
+	if (hidden != hiddenAt) hiddenAt = hidden, quiet = 0;
+	else if (quiet < (1 << 20)) ++quiet;
+	aheadWaits = paced && quiet < 30;
 	if (aheadTimed < 300) return;
 	double ms = aheadMs / aheadTimed, most = frameMs * 0.92;
 	aheadMs = 0, aheadTimed = 0;
-	/* (a hidden copy of the core ran meanwhile, making a logo or a game's
-	 * art: the device was doing more than playing, as it won't be for long.
-	 * Yoshi's Island's first start makes its art for half a minute on the
-	 * Duo, 15.8 ms a frame with run-ahead at 1 and 13.8 after) */
-	static unsigned long hiddenAt;
-	unsigned long hidden = emu_hidden_frames();
-	bool busy = hidden != hiddenAt;
-	hiddenAt = hidden;
 	/* RETRODS_RUN_AHEAD_KEEP=1 (measuring: scripts/duo-run.sh --env): never stepped down, its time said */
 	if (getenv("RETRODS_RUN_AHEAD_KEEP")) {
 		if (run_ahead()) fprintf(stderr, "frame %llu: run-ahead %d: %.2f ms a frame of %.1f (kept)\n", (unsigned long long) frameCount, run_ahead(), ms, frameMs);
 		return;
 	}
-	if (!paced || busy || ms <= most || run_ahead_most() <= 0) return;
+	if (!paced || ms <= most || run_ahead_most() <= 0) return;
 	++aheadCut;
 	int n = run_ahead_most();
 	fprintf(stderr, "frame %llu: run-ahead %d took %.1f ms a frame of %.1f: %d from here on (this run)\n", (unsigned long long) frameCount, n + 1, ms, frameMs, n);
@@ -4481,6 +4485,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					if (cfg->runAhead > 0) {
 						fprintf(stderr, "; run-ahead %d", run_ahead());
 						if (aheadCut) fprintf(stderr, " (set to %d: the game couldn't keep up)", cfg->runAhead);
+						else if (aheadWaits) fprintf(stderr, " (waiting: a hidden copy of the core is at work)");
 						else if (!run_ahead()) fprintf(stderr, " (held: the second screen goes with the game's picture here)");
 					}
 					fputc('\n', stderr);

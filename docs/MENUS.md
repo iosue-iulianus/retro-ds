@@ -496,8 +496,9 @@ art was made: while a first start makes it on a hidden copy of the core,
 frame's work takes more than 92% of the frame over five seconds of play,
 run-ahead drops a frame for that run and a notice says so ("Run-ahead
 lowered to 1 frame...", "Run-ahead is off for now..."); the setting stays,
-and changing it tries again. Five seconds in which a hidden copy of the
-core was at work (a logo or a game's art being made) aren't judged.
+and changing it tries again. While a hidden copy of the core is at work
+(a logo or a game's art being made) nothing runs ahead at all: the game's
+speed comes first.
 `RETRODS_RUN_AHEAD_KEEP=1` (measuring) never steps down and logs each five
 seconds' time.
 
