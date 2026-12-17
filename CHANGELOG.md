@@ -6,18 +6,18 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
-- **Run-ahead** (#135): less input delay, on by default. With Run-ahead
-  at 1 or 2 frames (2 unless you change it: the pause menu's System page,
-  or Settings > Speed and Sound), your buttons show on the game screen
-  that many frames sooner:
-  Super Mario World's jump shows 4 frames after the press without it and 2
-  with two. Only the game screen changes: the second screen, the sound,
-  saves, states, rewind and RetroAchievements work from the real game as
-  before. It is more work for the device: the Retroid Pocket Duo holds 2
-  frames in the Super Nintendo and PlayStation games measured; Yoshi's
-  Island (the Super FX) holds 1, and 2 in the Duo's medium performance
-  mode, or its high one with Video clips on (its row says so), and a game that can't keep full speed lowers it
-  by itself and says so. Frame buffer is off while it's on.
+- **Run-ahead** (#135): less input delay, on by default. The game screen
+  shows what you press 1 or 2 frames sooner (2 unless you change it, on
+  the pause menu's System page or in Settings > Speed and Sound): Super
+  Mario World's jump shows 4 frames after the press without it and 2 with
+  two. Only the game screen changes: the second screen, the sound, saves,
+  states, rewind and RetroAchievements work from the real game as before.
+  It is more work for the device, and a game that can't keep full speed
+  lowers it by itself and says so. On the Retroid Pocket Duo the Super
+  Nintendo and PlayStation games measured hold 2 frames; Yoshi's Island
+  (the Super FX) holds 1, or 2 in the Duo's medium performance mode, and
+  with Video clips on it and Symphony of the Night take the high one
+  (their rows say so). Frame buffer is off while Run-ahead is on.
 - **RetroDS comes back after updating itself** (#89, Android): Android
   closes RetroDS to install an update. Afterwards a notification, "RetroDS
   was updated. Tap to open.", opens it again with one tap (Android asks
