@@ -499,7 +499,12 @@ frames of run-ahead. Otherwise run-ahead defaults to 1.", and with Video
 clips on "With Video clips on, Yoshi's Island requires high performance
 mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to
 1." (in a mode below, the step-down that follows is what lowers it); not
-on other devices (`ui_known_gap`'s device). (Yoshi's Island's are from after its
+on other devices (`ui_known_gap`'s device). The row's own note is "Less
+input delay, more work for the device. Frame buffer is off with it."; in
+the game list's Settings on the Duo, where no game is open to say it in,
+at 2 frames it is "Less input delay, more work for the device. On the
+Duo, Yoshi's Island needs medium performance mode for 2 frames (high with
+Video clips on)." Frame buffer's row is greyed, Off, on both menus. (Yoshi's Island's are from after its
 art was made: while a first start makes it on a hidden copy of the core,
 28.9 s on the Duo, a frame took 7.9 ms, and 15.8 with run-ahead at 1.)
 **A game that can't keep full speed steps down by itself:** when a

@@ -1773,6 +1773,14 @@ msgid "Left stick: up"
 msgstr ""
 
 #: src/config.c
+msgid "Less input delay, more work for the device. Frame buffer is off with it."
+msgstr ""
+
+#: src/library.c
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
+msgstr ""
+
+#: src/config.c
 msgid "Let the system decide"
 msgstr ""
 
@@ -2203,7 +2211,7 @@ msgstr ""
 msgid "Off while a patch is on"
 msgstr ""
 
-#: src/pause_menu.c
+#: src/library.c src/pause_menu.c
 msgid "Off while Run-ahead is on: it would add back a frame of delay"
 msgstr ""
 
@@ -4284,10 +4292,6 @@ msgstr ""
 
 #: src/library.c
 msgid "You chose the top screen for the game. The second screen goes on the other one."
-msgstr ""
-
-#: src/config.c
-msgid "Your buttons show on the game screen this many frames sooner. More work for the device; Frame buffer is off with it."
 msgstr ""
 
 #: src/library.c

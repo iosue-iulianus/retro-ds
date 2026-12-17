@@ -2261,6 +2261,75 @@
    ],
    "checks": [],
    "never_log": []
+  },
+  {
+   "id": "app-settings-run-ahead",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "run_ahead": 2,
+    "frame_buffer": 1
+   },
+   "expect": "#135: Settings > Speed and Sound has Run-ahead under Frame buffer. With Run-ahead on, Frame buffer is greyed, Off, and passed over: Down from Show FPS lands on Run-ahead. At 2 frames at the Duo's sizes its note is \"Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).\" (the owner, Dec 17, 2026); Left takes it to 1 frame for all games, and the note is the plain one: \"Less input delay, more work for the device. Frame buffer is off with it.\"",
+   "state": "list",
+   "script": [
+    "60 START",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+16 SHOT:row",
+    "+4 LEFT",
+    "+4 -",
+    "+16 SHOT:one"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "at 2 on the Duo the note names Yoshi's Island's performance modes",
+     "match": "^settings: Run-ahead's note names Yoshi's Island's performance modes on the Duo"
+    },
+    {
+     "type": "log",
+     "what": "Left on the row under Show FPS changes Run-ahead",
+     "match": "^setting: run_ahead = 1 \\(all games\\)"
+    },
+    {
+     "type": "no_log",
+     "what": "Frame buffer was passed over",
+     "match": "^setting: frame_buffer"
+    },
+    {
+     "type": "differs",
+     "what": "the note changes with the value",
+     "a": {
+      "shot": "row",
+      "screen": "bottom",
+      "rect": [
+       250,
+       880,
+       1280,
+       960
+      ]
+     },
+     "b": {
+      "shot": "one",
+      "screen": "bottom",
+      "rect": [
+       250,
+       880,
+       1280,
+       960
+      ]
+     }
+    }
+   ],
+   "never_log": []
   }
  ]
 }
