@@ -2048,7 +2048,20 @@ static void draw_row_note(int scr, const MenuGeom* mg, SDL_Rect last, const char
 	}
 	if (w > room && w > 0) cap = SDL_max(cap / 2, cap * room / w);
 	int lh = cap * 2, h = cap + lh * (lines - 1) + (int) (px * 7);
-	SDL_Rect b = { last.x, last.y + last.h + mg->pad / 2 + mg->gap, last.w, h };
+	int y = last.y + last.h + mg->pad / 2 + mg->gap;
+	/* Under a page of eight rows (Android's System page, with Run-ahead:
+	 * #135) there's room for one line and a little more: two lines go
+	 * closer together, and smaller if they still pass the screen's bottom
+	 * (on the Duo the second line sat on its edge). */
+	int roomH = screens[scr].rect.h - y - (int) (px * 2);
+	if (lines == 2 && h > roomH) {
+		lh = cap * 8 / 5, h = cap + lh + (int) (px * 5);
+		if (h > roomH) {
+			cap = SDL_max(cap * 2 / 3, (roomH - (int) (px * 5)) * 5 / 13);
+			lh = cap * 8 / 5, h = cap + lh + (int) (px * 5);
+		}
+	}
+	SDL_Rect b = { last.x, y, last.w, h };
 	ui_key(scr, b, lines == 1 ? h / 2 : SDL_min(h / 2, mg->rad * 2), KEY_PLAIN);
 	bool light = ui_theme_light();
 	SDL_Color ink = gold ? (light ? (SDL_Color) { 150, 96, 0, 255 } : C_GOLD) : light ? (SDL_Color) { 52, 54, 70, 255 } : (SDL_Color) { 214, 212, 226, 255 };
