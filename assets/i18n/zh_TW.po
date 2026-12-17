@@ -2733,11 +2733,11 @@ msgstr "連發按鈕的速度。"
 msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
 msgstr "儲存的片段保留多長，包括雙螢幕畫面和聲音，存到 Pictures/RetroDS。"
 
-msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
-msgstr "在遊戲中，點按遊戲螢幕，或按返回鍵或 L3：儲存和讀取狀態（可復原）、本遊戲或所有遊戲的設定、金手指、截圖和片段。"
+msgid "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "在遊戲中，點按遊戲螢幕或按返回鍵：儲存和讀取狀態（可復原）、本遊戲或所有遊戲的設定、金手指、截圖和片段。"
 
-msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
-msgstr "在遊戲中，點按遊戲螢幕，或按 Home 或 L3：儲存和讀取狀態（可復原）、本遊戲或所有遊戲的設定、金手指、截圖和片段。"
+msgid "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "在遊戲中，點按遊戲螢幕或按 Home ：儲存和讀取狀態（可復原）、本遊戲或所有遊戲的設定、金手指、截圖和片段。"
 
 msgid "In settings file"
 msgstr "在設定檔中"
@@ -3012,8 +3012,8 @@ msgstr "搜尋：%s"
 msgid "Searching..."
 msgstr "正在搜尋..."
 
-msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
-msgstr "單獨點按 Select 或 Start 仍會傳給遊戲。L3 仍會開啟選單。"
+msgid "Select or Start tapped on their own still reach the game."
+msgstr "單獨點按 Select 或 Start 仍會傳給遊戲。"
 
 msgid "Set"
 msgstr "已設定"
@@ -3641,11 +3641,11 @@ msgstr "在遊戲清單按 SELECT 開啟說明：RetroDS 的用法和支援的�
 msgid "Here, on this screen"
 msgstr "這裡，就在這個螢幕上"
 
-msgid "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."
-msgstr "遊戲中，點一下遊戲螢幕，或按返回或 L3：儲存和讀取即時存檔、單一或所有遊戲的設定、金手指、截圖和片段。"
+msgid "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips."
+msgstr "遊戲中，點一下遊戲螢幕或按返回：儲存和讀取即時存檔、單一或所有遊戲的設定、金手指、截圖和片段。"
 
-msgid "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."
-msgstr "遊戲中，點一下遊戲螢幕，或按 Home 或 L3：儲存和讀取即時存檔、單一或所有遊戲的設定、金手指和截圖。"
+msgid "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots."
+msgstr "遊戲中，點一下遊戲螢幕或按 Home ：儲存和讀取即時存檔、單一或所有遊戲的設定、金手指和截圖。"
 
 msgid "Later: Settings > Integrations > RetroAchievements."
 msgstr "之後：設定 > 整合 > RetroAchievements。"

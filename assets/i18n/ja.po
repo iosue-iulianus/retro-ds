@@ -2733,11 +2733,11 @@ msgstr "ターボボタンの速さ。"
 msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
 msgstr "保存するクリップの長さ。両画面とサウンドを Pictures/RetroDS に。"
 
-msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
-msgstr "ゲーム中にゲーム画面をタップするか、戻るか L3 を押す: ステートのセーブとロード (取り消し可)、このゲームかすべてのゲームの設定、チート、スクリーンショットとクリップ。"
+msgid "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "ゲーム中にゲーム画面をタップするか、戻るを押す: ステートのセーブとロード (取り消し可)、このゲームかすべてのゲームの設定、チート、スクリーンショットとクリップ。"
 
-msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
-msgstr "ゲーム中にゲーム画面をタップするか、Home か L3 を押す: ステートのセーブとロード (取り消し可)、このゲームかすべてのゲームの設定、チート、スクリーンショットとクリップ。"
+msgid "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "ゲーム中にゲーム画面をタップするか、Home を押す: ステートのセーブとロード (取り消し可)、このゲームかすべてのゲームの設定、チート、スクリーンショットとクリップ。"
 
 msgid "In settings file"
 msgstr "設定ファイル内"
@@ -3012,8 +3012,8 @@ msgstr "検索: %s"
 msgid "Searching..."
 msgstr "検索中..."
 
-msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
-msgstr "Select か Start を単独で押すとゲームに届きます。L3 はメニューを開きます。"
+msgid "Select or Start tapped on their own still reach the game."
+msgstr "Select か Start を単独で押すとゲームに届きます。"
 
 msgid "Set"
 msgstr "設定済み"
@@ -3641,11 +3641,11 @@ msgstr "ヘルプはゲーム一覧で SELECT：RetroDS の使い方と対応ゲ
 msgid "Here, on this screen"
 msgstr "ここ、この画面です"
 
-msgid "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."
-msgstr "ゲーム中にゲーム画面をタップするか、戻るか L3 を押します：ステートのセーブとロード、1 本またはすべてのゲームの設定、チート、スクリーンショット、クリップ。"
+msgid "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips."
+msgstr "ゲーム中にゲーム画面をタップするか、戻るを押します：ステートのセーブとロード、1 本またはすべてのゲームの設定、チート、スクリーンショット、クリップ。"
 
-msgid "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."
-msgstr "ゲーム中にゲーム画面をタップするか、Home か L3 を押します：ステートのセーブとロード、1 本またはすべてのゲームの設定、チート、スクリーンショット。"
+msgid "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots."
+msgstr "ゲーム中にゲーム画面をタップするか、Home を押します：ステートのセーブとロード、1 本またはすべてのゲームの設定、チート、スクリーンショット。"
 
 msgid "Later: Settings > Integrations > RetroAchievements."
 msgstr "あとで：設定 > 連携 > RetroAchievements。"

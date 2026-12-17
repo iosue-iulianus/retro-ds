@@ -364,10 +364,10 @@ static const char* const lang_de_f359[] = { "Wie scharf RetroDX das Spiel zeichn
 static const char* const lang_de_f360[] = { "Wie die Karte oder das Logo seinen Bildschirm ausf\303\274llt." };
 static const char* const lang_de_f361[] = { "In ES-DE:" };
 static const char* const lang_de_f362[] = { "Halte im Spiel die Hotkey-Taste und dr\303\274cke eine andere" };
-static const char* const lang_de_f363[] = { "Im Spiel auf den Spielbildschirm tippen oder Zur\303\274ck oder L3 dr\303\274cken: Spielst\303\244nde speichern und laden (mit R\303\274ckg\303\244ngig), Einstellungen f\303\274r dieses oder jedes Spiel, Cheats, Screenshots und Clips." };
-static const char* const lang_de_f364[] = { "Tippe im Spiel auf den Spielbildschirm oder dr\303\274cke Zur\303\274ck oder L3: Spielst\303\244nde speichern und laden, Einstellungen f\303\274r ein Spiel oder alle, Cheats, Screenshots und Clips." };
-static const char* const lang_de_f365[] = { "Im Spiel auf den Spielbildschirm tippen oder Home oder L3 dr\303\274cken: Spielst\303\244nde speichern und laden (mit R\303\274ckg\303\244ngig), Einstellungen f\303\274r dieses oder jedes Spiel, Cheats, Screenshots und Clips." };
-static const char* const lang_de_f366[] = { "Tippe im Spiel auf den Spielbildschirm oder dr\303\274cke Home oder L3: Spielst\303\244nde speichern und laden, Einstellungen f\303\274r ein Spiel oder alle, Cheats und Screenshots." };
+static const char* const lang_de_f363[] = { "Im Spiel auf den Spielbildschirm tippen oder Zur\303\274ck dr\303\274cken: Spielst\303\244nde speichern und laden (mit R\303\274ckg\303\244ngig), Einstellungen f\303\274r dieses oder jedes Spiel, Cheats, Screenshots und Clips." };
+static const char* const lang_de_f364[] = { "Tippe im Spiel auf den Spielbildschirm oder dr\303\274cke Zur\303\274ck: Spielst\303\244nde speichern und laden, Einstellungen f\303\274r ein Spiel oder alle, Cheats, Screenshots und Clips." };
+static const char* const lang_de_f365[] = { "Im Spiel auf den Spielbildschirm tippen oder Home dr\303\274cken: Spielst\303\244nde speichern und laden (mit R\303\274ckg\303\244ngig), Einstellungen f\303\274r dieses oder jedes Spiel, Cheats, Screenshots und Clips." };
+static const char* const lang_de_f366[] = { "Tippe im Spiel auf den Spielbildschirm oder dr\303\274cke Home: Spielst\303\244nde speichern und laden, Einstellungen f\303\274r ein Spiel oder alle, Cheats und Screenshots." };
 static const char* const lang_de_f367[] = { "In patches/%s" };
 static const char* const lang_de_f368[] = { "In der Datei" };
 static const char* const lang_de_f369[] = { "In der Rasteransicht ist die Kachel jedes Spiels sein Bild, mit dem Logo dort, wo Position des Spiellogos es hinsetzt." };
@@ -739,7 +739,7 @@ static const char* const lang_de_f734[] = { "Hintergrund des zweiten Bildschirms
 static const char* const lang_de_f735[] = { "Felder des zweiten Bildschirms" };
 static const char* const lang_de_f736[] = { "Skalierung des zweiten Bildschirms" };
 static const char* const lang_de_f737[] = { "Select" };
-static const char* const lang_de_f738[] = { "Select oder Start allein angetippt erreichen weiter das Spiel. L3 \303\266ffnet weiter das Men\303\274." };
+static const char* const lang_de_f738[] = { "Select oder Start allein angetippt erreichen weiter das Spiel." };
 static const char* const lang_de_f739[] = { "Sep" };
 static const char* const lang_de_f740[] = { "Eigener Batteriespeicher" };
 static const char* const lang_de_f741[] = { "Eigene Spielst\303\244nde" };
@@ -1402,10 +1402,10 @@ static const I18nEntry lang_de_entries[] = {
 	{ "How the map or logo fills its screen.", lang_de_f360, 1 },
 	{ "In ES-DE:", lang_de_f361, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_de_f362, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_de_f363, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_de_f364, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_de_f365, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_de_f366, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_de_f363, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_de_f364, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_de_f365, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots.", lang_de_f366, 1 },
 	{ "In patches/%s", lang_de_f367, 1 },
 	{ "In settings file", lang_de_f368, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_de_f369, 1 },
@@ -1777,7 +1777,7 @@ static const I18nEntry lang_de_entries[] = {
 	{ "Second screen panels", lang_de_f735, 1 },
 	{ "Second screen scale", lang_de_f736, 1 },
 	{ "Select", lang_de_f737, 1 },
-	{ "Select or Start tapped on their own still reach the game. L3 still opens the menu.", lang_de_f738, 1 },
+	{ "Select or Start tapped on their own still reach the game.", lang_de_f738, 1 },
 	{ "Sep", lang_de_f739, 1 },
 	{ "Separate battery save", lang_de_f740, 1 },
 	{ "Separate save states", lang_de_f741, 1 },
@@ -2441,10 +2441,10 @@ static const char* const lang_es_f359[] = { "Con qu\303\251 nitidez dibuja Retro
 static const char* const lang_es_f360[] = { "C\303\263mo llena su pantalla el mapa o el logo." };
 static const char* const lang_es_f361[] = { "En ES-DE:" };
 static const char* const lang_es_f362[] = { "En un juego, mant\303\251n el bot\303\263n de atajos y pulsa otro" };
-static const char* const lang_es_f363[] = { "En un juego, toca la pantalla del juego, o pulsa Atr\303\241s o L3: guardar y cargar estados (con deshacer), ajustes para este juego o todos, trucos, capturas y clips." };
-static const char* const lang_es_f364[] = { "En un juego, toca la pantalla del juego o pulsa Atr\303\241s o L3: guardar y cargar estados, ajustes para un juego o todos, trucos, capturas y clips." };
-static const char* const lang_es_f365[] = { "En un juego, toca la pantalla del juego, o pulsa Home o L3: guardar y cargar estados (con deshacer), ajustes para este juego o todos, trucos, capturas y clips." };
-static const char* const lang_es_f366[] = { "En un juego, toca la pantalla del juego o pulsa Home o L3: guardar y cargar estados, ajustes para un juego o todos, trucos y capturas." };
+static const char* const lang_es_f363[] = { "En un juego, toca la pantalla del juego o pulsa Atr\303\241s: guardar y cargar estados (con deshacer), ajustes para este juego o todos, trucos, capturas y clips." };
+static const char* const lang_es_f364[] = { "En un juego, toca la pantalla del juego o pulsa Atr\303\241s: guardar y cargar estados, ajustes para un juego o todos, trucos, capturas y clips." };
+static const char* const lang_es_f365[] = { "En un juego, toca la pantalla del juego o pulsa Home: guardar y cargar estados (con deshacer), ajustes para este juego o todos, trucos, capturas y clips." };
+static const char* const lang_es_f366[] = { "En un juego, toca la pantalla del juego o pulsa Home: guardar y cargar estados, ajustes para un juego o todos, trucos y capturas." };
 static const char* const lang_es_f367[] = { "En patches/%s" };
 static const char* const lang_es_f368[] = { "En el archivo" };
 static const char* const lang_es_f369[] = { "En la vista de cuadr\303\255cula, la casilla de cada juego es su arte, con su logo donde lo pone Posici\303\263n del logo del juego." };
@@ -2816,7 +2816,7 @@ static const char* const lang_es_f734[] = { "Fondo de la segunda pantalla" };
 static const char* const lang_es_f735[] = { "Paneles de la segunda pantalla" };
 static const char* const lang_es_f736[] = { "Escala de la segunda pantalla" };
 static const char* const lang_es_f737[] = { "Select" };
-static const char* const lang_es_f738[] = { "Select o Start pulsados solos siguen llegando al juego. L3 sigue abriendo el men\303\272." };
+static const char* const lang_es_f738[] = { "Select o Start pulsados solos siguen llegando al juego." };
 static const char* const lang_es_f739[] = { "Sep" };
 static const char* const lang_es_f740[] = { "Partida guardada aparte" };
 static const char* const lang_es_f741[] = { "Estados guardados aparte" };
@@ -3479,10 +3479,10 @@ static const I18nEntry lang_es_entries[] = {
 	{ "How the map or logo fills its screen.", lang_es_f360, 1 },
 	{ "In ES-DE:", lang_es_f361, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_es_f362, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_es_f363, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_es_f364, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_es_f365, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_es_f366, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_es_f363, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_es_f364, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_es_f365, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots.", lang_es_f366, 1 },
 	{ "In patches/%s", lang_es_f367, 1 },
 	{ "In settings file", lang_es_f368, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_es_f369, 1 },
@@ -3854,7 +3854,7 @@ static const I18nEntry lang_es_entries[] = {
 	{ "Second screen panels", lang_es_f735, 1 },
 	{ "Second screen scale", lang_es_f736, 1 },
 	{ "Select", lang_es_f737, 1 },
-	{ "Select or Start tapped on their own still reach the game. L3 still opens the menu.", lang_es_f738, 1 },
+	{ "Select or Start tapped on their own still reach the game.", lang_es_f738, 1 },
 	{ "Sep", lang_es_f739, 1 },
 	{ "Separate battery save", lang_es_f740, 1 },
 	{ "Separate save states", lang_es_f741, 1 },
@@ -4518,10 +4518,10 @@ static const char* const lang_fr_f359[] = { "La nettet\303\251 avec laquelle Ret
 static const char* const lang_fr_f360[] = { "La fa\303\247on dont la carte ou le logo remplit son \303\251cran." };
 static const char* const lang_fr_f361[] = { "Dans ES-DE :" };
 static const char* const lang_fr_f362[] = { "En jeu, maintenez la touche de raccourci et appuyez sur une autre" };
-static const char* const lang_fr_f363[] = { "En jeu, touchez l'\303\251cran du jeu, ou appuyez sur Retour ou L3 : sauvegarder et charger des \303\251tats (avec annulation), r\303\251glages pour ce jeu ou tous les jeux, codes de triche, captures d'\303\251cran et clips." };
-static const char* const lang_fr_f364[] = { "En jeu, touchez l'\303\251cran du jeu ou appuyez sur Retour ou L3 : sauvegarder et charger des \303\251tats, r\303\251glages pour un jeu ou tous, codes de triche, captures et clips." };
-static const char* const lang_fr_f365[] = { "En jeu, touchez l'\303\251cran du jeu, ou appuyez sur Home ou L3 : sauvegarder et charger des \303\251tats (avec annulation), r\303\251glages pour ce jeu ou tous les jeux, codes de triche, captures d'\303\251cran et clips." };
-static const char* const lang_fr_f366[] = { "En jeu, touchez l'\303\251cran du jeu ou appuyez sur Home ou L3 : sauvegarder et charger des \303\251tats, r\303\251glages pour un jeu ou tous, codes de triche et captures." };
+static const char* const lang_fr_f363[] = { "En jeu, touchez l'\303\251cran du jeu ou appuyez sur Retour : sauvegarder et charger des \303\251tats (avec annulation), r\303\251glages pour ce jeu ou tous les jeux, codes de triche, captures d'\303\251cran et clips." };
+static const char* const lang_fr_f364[] = { "En jeu, touchez l'\303\251cran du jeu ou appuyez sur Retour : sauvegarder et charger des \303\251tats, r\303\251glages pour un jeu ou tous, codes de triche, captures et clips." };
+static const char* const lang_fr_f365[] = { "En jeu, touchez l'\303\251cran du jeu ou appuyez sur Home : sauvegarder et charger des \303\251tats (avec annulation), r\303\251glages pour ce jeu ou tous les jeux, codes de triche, captures d'\303\251cran et clips." };
+static const char* const lang_fr_f366[] = { "En jeu, touchez l'\303\251cran du jeu ou appuyez sur Home : sauvegarder et charger des \303\251tats, r\303\251glages pour un jeu ou tous, codes de triche et captures." };
 static const char* const lang_fr_f367[] = { "Dans patches/%s" };
 static const char* const lang_fr_f368[] = { "Dans le fichier" };
 static const char* const lang_fr_f369[] = { "En vue grille, la tuile de chaque jeu est son visuel, avec son logo l\303\240 o\303\271 Position du logo du jeu le place." };
@@ -4893,7 +4893,7 @@ static const char* const lang_fr_f734[] = { "Fond du deuxi\303\250me \303\251cra
 static const char* const lang_fr_f735[] = { "Panneaux du deuxi\303\250me \303\251cran" };
 static const char* const lang_fr_f736[] = { "\303\211chelle du deuxi\303\250me \303\251cran" };
 static const char* const lang_fr_f737[] = { "Select" };
-static const char* const lang_fr_f738[] = { "Select ou Start touch\303\251s seuls atteignent toujours le jeu. L3 ouvre toujours le menu." };
+static const char* const lang_fr_f738[] = { "Select ou Start touch\303\251s seuls atteignent toujours le jeu." };
 static const char* const lang_fr_f739[] = { "sept." };
 static const char* const lang_fr_f740[] = { "Sauvegarde de batterie s\303\251par\303\251e" };
 static const char* const lang_fr_f741[] = { "\303\211tats s\303\251par\303\251s" };
@@ -5556,10 +5556,10 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "How the map or logo fills its screen.", lang_fr_f360, 1 },
 	{ "In ES-DE:", lang_fr_f361, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_fr_f362, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_fr_f363, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_fr_f364, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_fr_f365, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_fr_f366, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_fr_f363, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_fr_f364, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_fr_f365, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots.", lang_fr_f366, 1 },
 	{ "In patches/%s", lang_fr_f367, 1 },
 	{ "In settings file", lang_fr_f368, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_fr_f369, 1 },
@@ -5931,7 +5931,7 @@ static const I18nEntry lang_fr_entries[] = {
 	{ "Second screen panels", lang_fr_f735, 1 },
 	{ "Second screen scale", lang_fr_f736, 1 },
 	{ "Select", lang_fr_f737, 1 },
-	{ "Select or Start tapped on their own still reach the game. L3 still opens the menu.", lang_fr_f738, 1 },
+	{ "Select or Start tapped on their own still reach the game.", lang_fr_f738, 1 },
 	{ "Sep", lang_fr_f739, 1 },
 	{ "Separate battery save", lang_fr_f740, 1 },
 	{ "Separate save states", lang_fr_f741, 1 },
@@ -6595,10 +6595,10 @@ static const char* const lang_it_f359[] = { "Quanto \303\250 nitido il gioco dis
 static const char* const lang_it_f360[] = { "Come la mappa o il logo riempie il suo schermo." };
 static const char* const lang_it_f361[] = { "In ES-DE:" };
 static const char* const lang_it_f362[] = { "In gioco, tieni premuto il tasto scorciatoia e premi un altro" };
-static const char* const lang_it_f363[] = { "In un gioco, tocca lo schermo del gioco, o premi Indietro o L3: salva e carica stati (con annulla), impostazioni per questo gioco o tutti, trucchi, screenshot e clip." };
-static const char* const lang_it_f364[] = { "In un gioco, tocca lo schermo del gioco o premi Indietro o L3: salvare e caricare stati, impostazioni per un gioco o per tutti, trucchi, screenshot e clip." };
-static const char* const lang_it_f365[] = { "In un gioco, tocca lo schermo del gioco, o premi Home o L3: salva e carica stati (con annulla), impostazioni per questo gioco o tutti, trucchi, screenshot e clip." };
-static const char* const lang_it_f366[] = { "In un gioco, tocca lo schermo del gioco o premi Home o L3: salvare e caricare stati, impostazioni per un gioco o per tutti, trucchi e screenshot." };
+static const char* const lang_it_f363[] = { "In un gioco, tocca lo schermo del gioco o premi Indietro: salva e carica stati (con annulla), impostazioni per questo gioco o tutti, trucchi, screenshot e clip." };
+static const char* const lang_it_f364[] = { "In un gioco, tocca lo schermo del gioco o premi Indietro: salvare e caricare stati, impostazioni per un gioco o per tutti, trucchi, screenshot e clip." };
+static const char* const lang_it_f365[] = { "In un gioco, tocca lo schermo del gioco o premi Home: salva e carica stati (con annulla), impostazioni per questo gioco o tutti, trucchi, screenshot e clip." };
+static const char* const lang_it_f366[] = { "In un gioco, tocca lo schermo del gioco o premi Home: salvare e caricare stati, impostazioni per un gioco o per tutti, trucchi e screenshot." };
 static const char* const lang_it_f367[] = { "In patches/%s" };
 static const char* const lang_it_f368[] = { "Nel file" };
 static const char* const lang_it_f369[] = { "Nella vista a griglia, la casella di ogni gioco \303\250 la sua immagine, con il logo dove lo mette Posizione del logo del gioco." };
@@ -6970,7 +6970,7 @@ static const char* const lang_it_f734[] = { "Sfondo del secondo schermo" };
 static const char* const lang_it_f735[] = { "Pannelli del secondo schermo" };
 static const char* const lang_it_f736[] = { "Scala del secondo schermo" };
 static const char* const lang_it_f737[] = { "Select" };
-static const char* const lang_it_f738[] = { "Select o Start toccati da soli arrivano comunque al gioco. L3 apre comunque il menu." };
+static const char* const lang_it_f738[] = { "Select o Start toccati da soli arrivano comunque al gioco." };
 static const char* const lang_it_f739[] = { "set" };
 static const char* const lang_it_f740[] = { "Salvataggio batteria separato" };
 static const char* const lang_it_f741[] = { "Stati separati" };
@@ -7633,10 +7633,10 @@ static const I18nEntry lang_it_entries[] = {
 	{ "How the map or logo fills its screen.", lang_it_f360, 1 },
 	{ "In ES-DE:", lang_it_f361, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_it_f362, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_it_f363, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_it_f364, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_it_f365, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_it_f366, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_it_f363, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_it_f364, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_it_f365, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots.", lang_it_f366, 1 },
 	{ "In patches/%s", lang_it_f367, 1 },
 	{ "In settings file", lang_it_f368, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_it_f369, 1 },
@@ -8008,7 +8008,7 @@ static const I18nEntry lang_it_entries[] = {
 	{ "Second screen panels", lang_it_f735, 1 },
 	{ "Second screen scale", lang_it_f736, 1 },
 	{ "Select", lang_it_f737, 1 },
-	{ "Select or Start tapped on their own still reach the game. L3 still opens the menu.", lang_it_f738, 1 },
+	{ "Select or Start tapped on their own still reach the game.", lang_it_f738, 1 },
 	{ "Sep", lang_it_f739, 1 },
 	{ "Separate battery save", lang_it_f740, 1 },
 	{ "Separate save states", lang_it_f741, 1 },
@@ -8672,10 +8672,10 @@ static const char* const lang_ja_f359[] = { "RetroDX \343\201\214\343\202\262\34
 static const char* const lang_ja_f360[] = { "\343\203\236\343\203\203\343\203\227\343\201\276\343\201\237\343\201\257\343\203\255\343\202\264\343\202\222\347\224\273\351\235\242\343\201\204\343\201\243\343\201\261\343\201\204\343\201\253\350\241\250\347\244\272\343\201\231\343\202\213\346\226\271\346\263\225\343\200\202" };
 static const char* const lang_ja_f361[] = { "ES-DE \343\201\247\357\274\232" };
 static const char* const lang_ja_f362[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\203\233\343\203\203\343\203\210\343\202\255\343\203\274\343\203\234\343\202\277\343\203\263\343\202\222\346\212\274\343\201\227\343\201\237\343\201\276\343\201\276\345\210\245\343\201\256\343\203\234\343\202\277\343\203\263\343\202\222\346\212\274\343\201\231" };
-static const char* const lang_ja_f363[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201\346\210\273\343\202\213\343\201\213 L3 \343\202\222\346\212\274\343\201\231: \343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211 (\345\217\226\343\202\212\346\266\210\343\201\227\345\217\257)\343\200\201\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\213\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\201\250\343\202\257\343\203\252\343\203\203\343\203\227\343\200\202" };
-static const char* const lang_ja_f364[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201\346\210\273\343\202\213\343\201\213 L3 \343\202\222\346\212\274\343\201\227\343\201\276\343\201\231\357\274\232\343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211\343\200\2011 \346\234\254\343\201\276\343\201\237\343\201\257\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\200\201\343\202\257\343\203\252\343\203\203\343\203\227\343\200\202" };
-static const char* const lang_ja_f365[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201Home \343\201\213 L3 \343\202\222\346\212\274\343\201\231: \343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211 (\345\217\226\343\202\212\346\266\210\343\201\227\345\217\257)\343\200\201\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\213\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\201\250\343\202\257\343\203\252\343\203\203\343\203\227\343\200\202" };
-static const char* const lang_ja_f366[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201Home \343\201\213 L3 \343\202\222\346\212\274\343\201\227\343\201\276\343\201\231\357\274\232\343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211\343\200\2011 \346\234\254\343\201\276\343\201\237\343\201\257\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\200\202" };
+static const char* const lang_ja_f363[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201\346\210\273\343\202\213\343\202\222\346\212\274\343\201\231: \343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211 (\345\217\226\343\202\212\346\266\210\343\201\227\345\217\257)\343\200\201\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\213\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\201\250\343\202\257\343\203\252\343\203\203\343\203\227\343\200\202" };
+static const char* const lang_ja_f364[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201\346\210\273\343\202\213\343\202\222\346\212\274\343\201\227\343\201\276\343\201\231\357\274\232\343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211\343\200\2011 \346\234\254\343\201\276\343\201\237\343\201\257\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\200\201\343\202\257\343\203\252\343\203\203\343\203\227\343\200\202" };
+static const char* const lang_ja_f365[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201Home \343\202\222\346\212\274\343\201\231: \343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211 (\345\217\226\343\202\212\346\266\210\343\201\227\345\217\257)\343\200\201\343\201\223\343\201\256\343\202\262\343\203\274\343\203\240\343\201\213\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\201\250\343\202\257\343\203\252\343\203\203\343\203\227\343\200\202" };
+static const char* const lang_ja_f366[] = { "\343\202\262\343\203\274\343\203\240\344\270\255\343\201\253\343\202\262\343\203\274\343\203\240\347\224\273\351\235\242\343\202\222\343\202\277\343\203\203\343\203\227\343\201\231\343\202\213\343\201\213\343\200\201Home \343\202\222\346\212\274\343\201\227\343\201\276\343\201\231\357\274\232\343\202\271\343\203\206\343\203\274\343\203\210\343\201\256\343\202\273\343\203\274\343\203\226\343\201\250\343\203\255\343\203\274\343\203\211\343\200\2011 \346\234\254\343\201\276\343\201\237\343\201\257\343\201\231\343\201\271\343\201\246\343\201\256\343\202\262\343\203\274\343\203\240\343\201\256\350\250\255\345\256\232\343\200\201\343\203\201\343\203\274\343\203\210\343\200\201\343\202\271\343\202\257\343\203\252\343\203\274\343\203\263\343\202\267\343\203\247\343\203\203\343\203\210\343\200\202" };
 static const char* const lang_ja_f367[] = { "patches/%s \345\206\205" };
 static const char* const lang_ja_f368[] = { "\350\250\255\345\256\232\343\203\225\343\202\241\343\202\244\343\203\253\345\206\205" };
 static const char* const lang_ja_f369[] = { "\343\202\260\343\203\252\343\203\203\343\203\211\350\241\250\347\244\272\343\201\247\343\201\257\343\200\201\345\220\204\343\202\262\343\203\274\343\203\240\343\201\256\343\202\277\343\202\244\343\203\253\343\201\214\343\201\235\343\201\256\343\202\242\343\203\274\343\203\210\343\201\253\343\201\252\343\202\212\343\200\201\343\203\255\343\202\264\343\201\257 \343\202\262\343\203\274\343\203\240\343\203\255\343\202\264\343\201\256\344\275\215\347\275\256 \343\201\256\345\240\264\346\211\200\343\201\253\347\275\256\343\201\213\343\202\214\343\201\276\343\201\231\343\200\202" };
@@ -9047,7 +9047,7 @@ static const char* const lang_ja_f734[] = { "2 \347\224\273\351\235\242\347\233\
 static const char* const lang_ja_f735[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\343\203\221\343\203\215\343\203\253" };
 static const char* const lang_ja_f736[] = { "2 \347\224\273\351\235\242\347\233\256\343\201\256\346\213\241\345\244\247\347\216\207" };
 static const char* const lang_ja_f737[] = { "Select" };
-static const char* const lang_ja_f738[] = { "Select \343\201\213 Start \343\202\222\345\215\230\347\213\254\343\201\247\346\212\274\343\201\231\343\201\250\343\202\262\343\203\274\343\203\240\343\201\253\345\261\212\343\201\215\343\201\276\343\201\231\343\200\202L3 \343\201\257\343\203\241\343\203\213\343\203\245\343\203\274\343\202\222\351\226\213\343\201\215\343\201\276\343\201\231\343\200\202" };
+static const char* const lang_ja_f738[] = { "Select \343\201\213 Start \343\202\222\345\215\230\347\213\254\343\201\247\346\212\274\343\201\231\343\201\250\343\202\262\343\203\274\343\203\240\343\201\253\345\261\212\343\201\215\343\201\276\343\201\231\343\200\202" };
 static const char* const lang_ja_f739[] = { "9\346\234\210" };
 static const char* const lang_ja_f740[] = { "\343\202\273\343\203\274\343\203\226\343\203\207\343\203\274\343\202\277\343\202\222\345\210\245\343\201\253\343\201\231\343\202\213" };
 static const char* const lang_ja_f741[] = { "\343\202\271\343\203\206\343\203\274\343\203\210\343\202\222\345\210\245\343\201\253\343\201\231\343\202\213" };
@@ -9710,10 +9710,10 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "How the map or logo fills its screen.", lang_ja_f360, 1 },
 	{ "In ES-DE:", lang_ja_f361, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_ja_f362, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ja_f363, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_ja_f364, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ja_f365, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_ja_f366, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ja_f363, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_ja_f364, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ja_f365, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots.", lang_ja_f366, 1 },
 	{ "In patches/%s", lang_ja_f367, 1 },
 	{ "In settings file", lang_ja_f368, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_ja_f369, 1 },
@@ -10085,7 +10085,7 @@ static const I18nEntry lang_ja_entries[] = {
 	{ "Second screen panels", lang_ja_f735, 1 },
 	{ "Second screen scale", lang_ja_f736, 1 },
 	{ "Select", lang_ja_f737, 1 },
-	{ "Select or Start tapped on their own still reach the game. L3 still opens the menu.", lang_ja_f738, 1 },
+	{ "Select or Start tapped on their own still reach the game.", lang_ja_f738, 1 },
 	{ "Sep", lang_ja_f739, 1 },
 	{ "Separate battery save", lang_ja_f740, 1 },
 	{ "Separate save states", lang_ja_f741, 1 },
@@ -10749,10 +10749,10 @@ static const char* const lang_ko_f359[] = { "RetroDX\352\260\200 \352\262\214\35
 static const char* const lang_ko_f360[] = { "\354\247\200\353\217\204 \353\230\220\353\212\224 \353\241\234\352\263\240\352\260\200 \354\236\220\352\270\260 \355\231\224\353\251\264\354\235\204 \354\261\204\354\232\260\353\212\224 \353\260\251\354\213\235." };
 static const char* const lang_ko_f361[] = { "ES-DE\354\227\220\354\204\234:" };
 static const char* const lang_ko_f362[] = { "\352\262\214\354\236\204 \354\244\221 \355\225\253\355\202\244 \353\262\204\355\212\274\354\235\204 \353\210\204\353\245\270 \354\261\204 \353\213\244\353\245\270 \353\262\204\355\212\274\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224" };
-static const char* const lang_ko_f363[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 \353\222\244\353\241\234 \353\230\220\353\212\224 L3\353\245\274 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260 (\354\267\250\354\206\214 \352\260\200\353\212\245), \354\235\264 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270, \354\212\244\355\201\254\353\246\260\354\203\267\352\263\274 \355\201\264\353\246\275." };
-static const char* const lang_ko_f364[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 \353\222\244\353\241\234 \353\230\220\353\212\224 L3\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260, \355\225\234 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270, \354\212\244\355\201\254\353\246\260\354\203\267\352\263\274 \355\201\264\353\246\275." };
-static const char* const lang_ko_f365[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 Home \353\230\220\353\212\224 L3\353\245\274 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260 (\354\267\250\354\206\214 \352\260\200\353\212\245), \354\235\264 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270, \354\212\244\355\201\254\353\246\260\354\203\267\352\263\274 \355\201\264\353\246\275." };
-static const char* const lang_ko_f366[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 Home \353\230\220\353\212\224 L3\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260, \355\225\234 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270\354\231\200 \354\212\244\355\201\254\353\246\260\354\203\267." };
+static const char* const lang_ko_f363[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 \353\222\244\353\241\234\353\245\274 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260 (\354\267\250\354\206\214 \352\260\200\353\212\245), \354\235\264 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270, \354\212\244\355\201\254\353\246\260\354\203\267\352\263\274 \355\201\264\353\246\275." };
+static const char* const lang_ko_f364[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 \353\222\244\353\241\234\353\245\274 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260, \355\225\234 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270, \354\212\244\355\201\254\353\246\260\354\203\267\352\263\274 \355\201\264\353\246\275." };
+static const char* const lang_ko_f365[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 Home\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260 (\354\267\250\354\206\214 \352\260\200\353\212\245), \354\235\264 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270, \354\212\244\355\201\254\353\246\260\354\203\267\352\263\274 \355\201\264\353\246\275." };
+static const char* const lang_ko_f366[] = { "\352\262\214\354\236\204 \354\244\221\354\227\220 \352\262\214\354\236\204 \355\231\224\353\251\264\354\235\204 \355\203\255\355\225\230\352\261\260\353\202\230 Home\354\235\204 \353\210\204\353\245\264\354\204\270\354\232\224: \354\203\201\355\203\234 \354\240\200\354\236\245\352\263\274 \353\266\210\353\237\254\354\230\244\352\270\260, \355\225\234 \352\262\214\354\236\204 \353\230\220\353\212\224 \353\252\250\353\223\240 \352\262\214\354\236\204\354\235\230 \354\204\244\354\240\225, \354\271\230\355\212\270\354\231\200 \354\212\244\355\201\254\353\246\260\354\203\267." };
 static const char* const lang_ko_f367[] = { "patches/%s \354\225\210" };
 static const char* const lang_ko_f368[] = { "\354\204\244\354\240\225 \355\214\214\354\235\274\354\227\220 \354\236\210\354\235\214" };
 static const char* const lang_ko_f369[] = { "\352\262\251\354\236\220 \353\263\264\352\270\260\354\227\220\354\204\234 \352\260\201 \352\262\214\354\236\204\354\235\230 \355\203\200\354\235\274\354\235\200 \352\267\270 \354\225\204\355\212\270\352\260\200 \353\220\230\352\263\240, \353\241\234\352\263\240\353\212\224 \352\262\214\354\236\204 \353\241\234\352\263\240 \354\234\204\354\271\230\352\260\200 \354\240\225\355\225\234 \352\263\263\354\227\220 \353\206\223\354\236\205\353\213\210\353\213\244." };
@@ -11124,7 +11124,7 @@ static const char* const lang_ko_f734[] = { "\353\221\220 \353\262\210\354\247\2
 static const char* const lang_ko_f735[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264 \355\214\250\353\204\220" };
 static const char* const lang_ko_f736[] = { "\353\221\220 \353\262\210\354\247\270 \355\231\224\353\251\264 \353\260\260\354\234\250" };
 static const char* const lang_ko_f737[] = { "Select" };
-static const char* const lang_ko_f738[] = { "Select\353\202\230 Start\353\247\214 \353\210\204\353\245\264\353\251\264 \352\262\214\354\236\204\354\227\220 \354\240\204\353\213\254\353\220\251\353\213\210\353\213\244. L3\353\212\224 \353\251\224\353\211\264\353\245\274 \354\227\275\353\213\210\353\213\244." };
+static const char* const lang_ko_f738[] = { "Select\353\202\230 Start\353\247\214 \353\210\204\353\245\264\353\251\264 \352\262\214\354\236\204\354\227\220 \354\240\204\353\213\254\353\220\251\353\213\210\353\213\244." };
 static const char* const lang_ko_f739[] = { "9\354\233\224" };
 static const char* const lang_ko_f740[] = { "\353\260\260\355\204\260\353\246\254 \354\240\200\354\236\245 \353\215\260\354\235\264\355\204\260 \353\266\204\353\246\254" };
 static const char* const lang_ko_f741[] = { "\354\203\201\355\203\234 \353\266\204\353\246\254" };
@@ -11787,10 +11787,10 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "How the map or logo fills its screen.", lang_ko_f360, 1 },
 	{ "In ES-DE:", lang_ko_f361, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_ko_f362, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ko_f363, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_ko_f364, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ko_f365, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_ko_f366, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ko_f363, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_ko_f364, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_ko_f365, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots.", lang_ko_f366, 1 },
 	{ "In patches/%s", lang_ko_f367, 1 },
 	{ "In settings file", lang_ko_f368, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_ko_f369, 1 },
@@ -12162,7 +12162,7 @@ static const I18nEntry lang_ko_entries[] = {
 	{ "Second screen panels", lang_ko_f735, 1 },
 	{ "Second screen scale", lang_ko_f736, 1 },
 	{ "Select", lang_ko_f737, 1 },
-	{ "Select or Start tapped on their own still reach the game. L3 still opens the menu.", lang_ko_f738, 1 },
+	{ "Select or Start tapped on their own still reach the game.", lang_ko_f738, 1 },
 	{ "Sep", lang_ko_f739, 1 },
 	{ "Separate battery save", lang_ko_f740, 1 },
 	{ "Separate save states", lang_ko_f741, 1 },
@@ -12826,10 +12826,10 @@ static const char* const lang_pt_f359[] = { "Qu\303\243o n\303\255tido o RetroDX
 static const char* const lang_pt_f360[] = { "Como o mapa ou o logo preenche a tela." };
 static const char* const lang_pt_f361[] = { "No ES-DE:" };
 static const char* const lang_pt_f362[] = { "Em um jogo, segure o bot\303\243o de atalho e pressione outro" };
-static const char* const lang_pt_f363[] = { "Num jogo, toque na tela do jogo, ou aperte Voltar ou L3: salvar e carregar estados (com desfazer), configura\303\247\303\265es para este jogo ou todos, cheats, capturas e clipes." };
-static const char* const lang_pt_f364[] = { "Num jogo, toque na tela do jogo ou aperte Voltar ou L3: salvar e carregar estados, configura\303\247\303\265es para um jogo ou para todos, trapa\303\247as, capturas e clipes." };
-static const char* const lang_pt_f365[] = { "Num jogo, toque na tela do jogo, ou aperte Home ou L3: salvar e carregar estados (com desfazer), configura\303\247\303\265es para este jogo ou todos, cheats, capturas e clipes." };
-static const char* const lang_pt_f366[] = { "Num jogo, toque na tela do jogo ou aperte Home ou L3: salvar e carregar estados, configura\303\247\303\265es para um jogo ou para todos, trapa\303\247as e capturas." };
+static const char* const lang_pt_f363[] = { "Num jogo, toque na tela do jogo ou aperte Voltar: salvar e carregar estados (com desfazer), configura\303\247\303\265es para este jogo ou todos, cheats, capturas e clipes." };
+static const char* const lang_pt_f364[] = { "Num jogo, toque na tela do jogo ou aperte Voltar: salvar e carregar estados, configura\303\247\303\265es para um jogo ou para todos, trapa\303\247as, capturas e clipes." };
+static const char* const lang_pt_f365[] = { "Num jogo, toque na tela do jogo ou aperte Home: salvar e carregar estados (com desfazer), configura\303\247\303\265es para este jogo ou todos, cheats, capturas e clipes." };
+static const char* const lang_pt_f366[] = { "Num jogo, toque na tela do jogo ou aperte Home: salvar e carregar estados, configura\303\247\303\265es para um jogo ou para todos, trapa\303\247as e capturas." };
 static const char* const lang_pt_f367[] = { "Em patches/%s" };
 static const char* const lang_pt_f368[] = { "No arquivo" };
 static const char* const lang_pt_f369[] = { "Na vista em grade, o quadro de cada jogo \303\251 a sua arte, com o logo onde Posi\303\247\303\243o do logo do jogo o coloca." };
@@ -13201,7 +13201,7 @@ static const char* const lang_pt_f734[] = { "Fundo da segunda tela" };
 static const char* const lang_pt_f735[] = { "Pain\303\251is da segunda tela" };
 static const char* const lang_pt_f736[] = { "Escala da segunda tela" };
 static const char* const lang_pt_f737[] = { "Select" };
-static const char* const lang_pt_f738[] = { "Select ou Start tocados sozinhos continuam chegando ao jogo. L3 continua abrindo o menu." };
+static const char* const lang_pt_f738[] = { "Select ou Start tocados sozinhos continuam chegando ao jogo." };
 static const char* const lang_pt_f739[] = { "set" };
 static const char* const lang_pt_f740[] = { "Save de bateria separado" };
 static const char* const lang_pt_f741[] = { "Estados separados" };
@@ -13864,10 +13864,10 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "How the map or logo fills its screen.", lang_pt_f360, 1 },
 	{ "In ES-DE:", lang_pt_f361, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_pt_f362, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_pt_f363, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_pt_f364, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_pt_f365, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_pt_f366, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_pt_f363, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_pt_f364, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_pt_f365, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots.", lang_pt_f366, 1 },
 	{ "In patches/%s", lang_pt_f367, 1 },
 	{ "In settings file", lang_pt_f368, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_pt_f369, 1 },
@@ -14239,7 +14239,7 @@ static const I18nEntry lang_pt_entries[] = {
 	{ "Second screen panels", lang_pt_f735, 1 },
 	{ "Second screen scale", lang_pt_f736, 1 },
 	{ "Select", lang_pt_f737, 1 },
-	{ "Select or Start tapped on their own still reach the game. L3 still opens the menu.", lang_pt_f738, 1 },
+	{ "Select or Start tapped on their own still reach the game.", lang_pt_f738, 1 },
 	{ "Sep", lang_pt_f739, 1 },
 	{ "Separate battery save", lang_pt_f740, 1 },
 	{ "Separate save states", lang_pt_f741, 1 },
@@ -14903,10 +14903,10 @@ static const char* const lang_zh_CN_f359[] = { "RetroDX \347\273\230\345\210\266
 static const char* const lang_zh_CN_f360[] = { "\345\234\260\345\233\276\346\210\226\345\276\275\346\240\207\345\246\202\344\275\225\345\241\253\346\273\241\345\211\257\345\261\217\343\200\202" };
 static const char* const lang_zh_CN_f361[] = { "\345\234\250 ES-DE \344\270\255\357\274\232" };
 static const char* const lang_zh_CN_f362[] = { "\346\270\270\346\210\217\344\270\255\346\214\211\344\275\217\347\203\255\351\224\256\351\224\256\345\206\215\346\214\211\345\217\246\344\270\200\344\270\252\351\224\256" };
-static const char* const lang_zh_CN_f363[] = { "\345\234\250\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\346\214\211\346\270\270\346\210\217\345\261\217\345\271\225\357\274\214\346\210\226\346\214\211\350\277\224\345\233\236\351\224\256\346\210\226 L3\357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\347\212\266\346\200\201\357\274\210\345\217\257\346\222\244\351\224\200\357\274\211\343\200\201\346\234\254\346\270\270\346\210\217\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\233\276\345\222\214\347\211\207\346\256\265\343\200\202" };
-static const char* const lang_zh_CN_f364[] = { "\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\345\207\273\346\270\270\346\210\217\345\261\217\345\271\225\357\274\214\346\210\226\346\214\211\350\277\224\345\233\236\346\210\226 L3\357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\345\215\263\346\227\266\345\255\230\346\241\243\343\200\201\345\215\225\344\270\252\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\233\276\345\222\214\347\211\207\346\256\265\343\200\202" };
-static const char* const lang_zh_CN_f365[] = { "\345\234\250\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\346\214\211\346\270\270\346\210\217\345\261\217\345\271\225\357\274\214\346\210\226\346\214\211 Home \346\210\226 L3\357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\347\212\266\346\200\201\357\274\210\345\217\257\346\222\244\351\224\200\357\274\211\343\200\201\346\234\254\346\270\270\346\210\217\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\233\276\345\222\214\347\211\207\346\256\265\343\200\202" };
-static const char* const lang_zh_CN_f366[] = { "\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\345\207\273\346\270\270\346\210\217\345\261\217\345\271\225\357\274\214\346\210\226\346\214\211 Home \346\210\226 L3\357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\345\215\263\346\227\266\345\255\230\346\241\243\343\200\201\345\215\225\344\270\252\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\345\222\214\346\210\252\345\233\276\343\200\202" };
+static const char* const lang_zh_CN_f363[] = { "\345\234\250\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\346\214\211\346\270\270\346\210\217\345\261\217\345\271\225\346\210\226\346\214\211\350\277\224\345\233\236\351\224\256\357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\347\212\266\346\200\201\357\274\210\345\217\257\346\222\244\351\224\200\357\274\211\343\200\201\346\234\254\346\270\270\346\210\217\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\233\276\345\222\214\347\211\207\346\256\265\343\200\202" };
+static const char* const lang_zh_CN_f364[] = { "\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\345\207\273\346\270\270\346\210\217\345\261\217\345\271\225\346\210\226\346\214\211\350\277\224\345\233\236\357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\345\215\263\346\227\266\345\255\230\346\241\243\343\200\201\345\215\225\344\270\252\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\233\276\345\222\214\347\211\207\346\256\265\343\200\202" };
+static const char* const lang_zh_CN_f365[] = { "\345\234\250\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\346\214\211\346\270\270\346\210\217\345\261\217\345\271\225\346\210\226\346\214\211 Home \357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\347\212\266\346\200\201\357\274\210\345\217\257\346\222\244\351\224\200\357\274\211\343\200\201\346\234\254\346\270\270\346\210\217\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\233\276\345\222\214\347\211\207\346\256\265\343\200\202" };
+static const char* const lang_zh_CN_f366[] = { "\346\270\270\346\210\217\344\270\255\357\274\214\347\202\271\345\207\273\346\270\270\346\210\217\345\261\217\345\271\225\346\210\226\346\214\211 Home \357\274\232\344\277\235\345\255\230\345\222\214\350\257\273\345\217\226\345\215\263\346\227\266\345\255\230\346\241\243\343\200\201\345\215\225\344\270\252\346\210\226\346\211\200\346\234\211\346\270\270\346\210\217\347\232\204\350\256\276\347\275\256\343\200\201\351\207\221\346\211\213\346\214\207\345\222\214\346\210\252\345\233\276\343\200\202" };
 static const char* const lang_zh_CN_f367[] = { "\345\234\250 patches/%s \344\270\255" };
 static const char* const lang_zh_CN_f368[] = { "\345\234\250\350\256\276\347\275\256\346\226\207\344\273\266\344\270\255" };
 static const char* const lang_zh_CN_f369[] = { "\345\234\250\347\275\221\346\240\274\350\247\206\345\233\276\344\270\255\357\274\214\346\257\217\344\270\252\346\270\270\346\210\217\347\232\204\346\226\271\345\235\227\345\260\261\346\230\257\345\256\203\347\232\204\345\233\276\347\211\207\357\274\214\345\276\275\346\240\207\346\224\276\345\234\250\342\200\234\346\270\270\346\210\217\345\276\275\346\240\207\344\275\215\347\275\256\342\200\235\346\214\207\345\256\232\347\232\204\345\234\260\346\226\271\343\200\202" };
@@ -15278,7 +15278,7 @@ static const char* const lang_zh_CN_f734[] = { "\345\211\257\345\261\217\350\203
 static const char* const lang_zh_CN_f735[] = { "\345\211\257\345\261\217\351\235\242\346\235\277" };
 static const char* const lang_zh_CN_f736[] = { "\345\211\257\345\261\217\347\274\251\346\224\276" };
 static const char* const lang_zh_CN_f737[] = { "Select" };
-static const char* const lang_zh_CN_f738[] = { "\345\215\225\347\213\254\347\202\271\346\214\211 Select \346\210\226 Start \344\273\215\344\274\232\344\274\240\347\273\231\346\270\270\346\210\217\343\200\202L3 \344\273\215\344\274\232\346\211\223\345\274\200\350\217\234\345\215\225\343\200\202" };
+static const char* const lang_zh_CN_f738[] = { "\345\215\225\347\213\254\347\202\271\346\214\211 Select \346\210\226 Start \344\273\215\344\274\232\344\274\240\347\273\231\346\270\270\346\210\217\343\200\202" };
 static const char* const lang_zh_CN_f739[] = { "9\346\234\210" };
 static const char* const lang_zh_CN_f740[] = { "\347\213\254\347\253\213\347\224\265\346\261\240\345\255\230\346\241\243" };
 static const char* const lang_zh_CN_f741[] = { "\347\213\254\347\253\213\345\215\263\346\227\266\345\255\230\346\241\243" };
@@ -15941,10 +15941,10 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "How the map or logo fills its screen.", lang_zh_CN_f360, 1 },
 	{ "In ES-DE:", lang_zh_CN_f361, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_zh_CN_f362, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_CN_f363, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_zh_CN_f364, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_CN_f365, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_zh_CN_f366, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_CN_f363, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_zh_CN_f364, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_CN_f365, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots.", lang_zh_CN_f366, 1 },
 	{ "In patches/%s", lang_zh_CN_f367, 1 },
 	{ "In settings file", lang_zh_CN_f368, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_zh_CN_f369, 1 },
@@ -16316,7 +16316,7 @@ static const I18nEntry lang_zh_CN_entries[] = {
 	{ "Second screen panels", lang_zh_CN_f735, 1 },
 	{ "Second screen scale", lang_zh_CN_f736, 1 },
 	{ "Select", lang_zh_CN_f737, 1 },
-	{ "Select or Start tapped on their own still reach the game. L3 still opens the menu.", lang_zh_CN_f738, 1 },
+	{ "Select or Start tapped on their own still reach the game.", lang_zh_CN_f738, 1 },
 	{ "Sep", lang_zh_CN_f739, 1 },
 	{ "Separate battery save", lang_zh_CN_f740, 1 },
 	{ "Separate save states", lang_zh_CN_f741, 1 },
@@ -16980,10 +16980,10 @@ static const char* const lang_zh_TW_f359[] = { "RetroDX \347\271\252\350\243\275
 static const char* const lang_zh_TW_f360[] = { "\345\234\260\345\234\226\346\210\226\346\250\231\350\252\214\345\246\202\344\275\225\345\241\253\346\273\277\345\211\257\345\261\217\343\200\202" };
 static const char* const lang_zh_TW_f361[] = { "\345\234\250 ES-DE \344\270\255\357\274\232" };
 static const char* const lang_zh_TW_f362[] = { "\351\201\212\346\210\262\344\270\255\346\214\211\344\275\217\347\206\261\351\215\265\351\215\265\345\206\215\346\214\211\345\217\246\344\270\200\345\200\213\351\215\265" };
-static const char* const lang_zh_TW_f363[] = { "\345\234\250\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\346\214\211\351\201\212\346\210\262\350\236\242\345\271\225\357\274\214\346\210\226\346\214\211\350\277\224\345\233\236\351\215\265\346\210\226 L3\357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\347\213\200\346\205\213\357\274\210\345\217\257\345\276\251\345\216\237\357\274\211\343\200\201\346\234\254\351\201\212\346\210\262\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\234\226\345\222\214\347\211\207\346\256\265\343\200\202" };
-static const char* const lang_zh_TW_f364[] = { "\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\344\270\200\344\270\213\351\201\212\346\210\262\350\236\242\345\271\225\357\274\214\346\210\226\346\214\211\350\277\224\345\233\236\346\210\226 L3\357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\345\215\263\346\231\202\345\255\230\346\252\224\343\200\201\345\226\256\344\270\200\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\234\226\345\222\214\347\211\207\346\256\265\343\200\202" };
-static const char* const lang_zh_TW_f365[] = { "\345\234\250\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\346\214\211\351\201\212\346\210\262\350\236\242\345\271\225\357\274\214\346\210\226\346\214\211 Home \346\210\226 L3\357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\347\213\200\346\205\213\357\274\210\345\217\257\345\276\251\345\216\237\357\274\211\343\200\201\346\234\254\351\201\212\346\210\262\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\234\226\345\222\214\347\211\207\346\256\265\343\200\202" };
-static const char* const lang_zh_TW_f366[] = { "\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\344\270\200\344\270\213\351\201\212\346\210\262\350\236\242\345\271\225\357\274\214\346\210\226\346\214\211 Home \346\210\226 L3\357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\345\215\263\346\231\202\345\255\230\346\252\224\343\200\201\345\226\256\344\270\200\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\345\222\214\346\210\252\345\234\226\343\200\202" };
+static const char* const lang_zh_TW_f363[] = { "\345\234\250\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\346\214\211\351\201\212\346\210\262\350\236\242\345\271\225\346\210\226\346\214\211\350\277\224\345\233\236\351\215\265\357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\347\213\200\346\205\213\357\274\210\345\217\257\345\276\251\345\216\237\357\274\211\343\200\201\346\234\254\351\201\212\346\210\262\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\234\226\345\222\214\347\211\207\346\256\265\343\200\202" };
+static const char* const lang_zh_TW_f364[] = { "\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\344\270\200\344\270\213\351\201\212\346\210\262\350\236\242\345\271\225\346\210\226\346\214\211\350\277\224\345\233\236\357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\345\215\263\346\231\202\345\255\230\346\252\224\343\200\201\345\226\256\344\270\200\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\234\226\345\222\214\347\211\207\346\256\265\343\200\202" };
+static const char* const lang_zh_TW_f365[] = { "\345\234\250\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\346\214\211\351\201\212\346\210\262\350\236\242\345\271\225\346\210\226\346\214\211 Home \357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\347\213\200\346\205\213\357\274\210\345\217\257\345\276\251\345\216\237\357\274\211\343\200\201\346\234\254\351\201\212\346\210\262\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\343\200\201\346\210\252\345\234\226\345\222\214\347\211\207\346\256\265\343\200\202" };
+static const char* const lang_zh_TW_f366[] = { "\351\201\212\346\210\262\344\270\255\357\274\214\351\273\236\344\270\200\344\270\213\351\201\212\346\210\262\350\236\242\345\271\225\346\210\226\346\214\211 Home \357\274\232\345\204\262\345\255\230\345\222\214\350\256\200\345\217\226\345\215\263\346\231\202\345\255\230\346\252\224\343\200\201\345\226\256\344\270\200\346\210\226\346\211\200\346\234\211\351\201\212\346\210\262\347\232\204\350\250\255\345\256\232\343\200\201\351\207\221\346\211\213\346\214\207\345\222\214\346\210\252\345\234\226\343\200\202" };
 static const char* const lang_zh_TW_f367[] = { "\345\234\250 patches/%s \344\270\255" };
 static const char* const lang_zh_TW_f368[] = { "\345\234\250\350\250\255\345\256\232\346\252\224\344\270\255" };
 static const char* const lang_zh_TW_f369[] = { "\345\234\250\346\240\274\347\213\200\346\252\242\350\246\226\344\270\255\357\274\214\346\257\217\345\200\213\351\201\212\346\210\262\347\232\204\346\226\271\345\241\212\345\260\261\346\230\257\345\256\203\347\232\204\345\234\226\347\211\207\357\274\214\346\250\231\350\252\214\346\224\276\345\234\250\343\200\214\351\201\212\346\210\262\346\250\231\350\252\214\344\275\215\347\275\256\343\200\215\346\214\207\345\256\232\347\232\204\345\234\260\346\226\271\343\200\202" };
@@ -17355,7 +17355,7 @@ static const char* const lang_zh_TW_f734[] = { "\345\211\257\345\261\217\350\203
 static const char* const lang_zh_TW_f735[] = { "\345\211\257\345\261\217\351\235\242\346\235\277" };
 static const char* const lang_zh_TW_f736[] = { "\345\211\257\345\261\217\347\270\256\346\224\276" };
 static const char* const lang_zh_TW_f737[] = { "Select" };
-static const char* const lang_zh_TW_f738[] = { "\345\226\256\347\215\250\351\273\236\346\214\211 Select \346\210\226 Start \344\273\215\346\234\203\345\202\263\347\265\246\351\201\212\346\210\262\343\200\202L3 \344\273\215\346\234\203\351\226\213\345\225\237\351\201\270\345\226\256\343\200\202" };
+static const char* const lang_zh_TW_f738[] = { "\345\226\256\347\215\250\351\273\236\346\214\211 Select \346\210\226 Start \344\273\215\346\234\203\345\202\263\347\265\246\351\201\212\346\210\262\343\200\202" };
 static const char* const lang_zh_TW_f739[] = { "9\346\234\210" };
 static const char* const lang_zh_TW_f740[] = { "\347\215\250\347\253\213\351\233\273\346\261\240\345\255\230\346\252\224" };
 static const char* const lang_zh_TW_f741[] = { "\347\215\250\347\253\213\345\215\263\346\231\202\345\255\230\346\252\224" };
@@ -18018,10 +18018,10 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "How the map or logo fills its screen.", lang_zh_TW_f360, 1 },
 	{ "In ES-DE:", lang_zh_TW_f361, 1 },
 	{ "In a game, hold the hotkey button and press another", lang_zh_TW_f362, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_TW_f363, 1 },
-	{ "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_zh_TW_f364, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_TW_f365, 1 },
-	{ "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots.", lang_zh_TW_f366, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_TW_f363, 1 },
+	{ "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips.", lang_zh_TW_f364, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.", lang_zh_TW_f365, 1 },
+	{ "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots.", lang_zh_TW_f366, 1 },
 	{ "In patches/%s", lang_zh_TW_f367, 1 },
 	{ "In settings file", lang_zh_TW_f368, 1 },
 	{ "In the grid view, each game's tile is its art with its logo where Game logo position puts it.", lang_zh_TW_f369, 1 },
@@ -18393,7 +18393,7 @@ static const I18nEntry lang_zh_TW_entries[] = {
 	{ "Second screen panels", lang_zh_TW_f735, 1 },
 	{ "Second screen scale", lang_zh_TW_f736, 1 },
 	{ "Select", lang_zh_TW_f737, 1 },
-	{ "Select or Start tapped on their own still reach the game. L3 still opens the menu.", lang_zh_TW_f738, 1 },
+	{ "Select or Start tapped on their own still reach the game.", lang_zh_TW_f738, 1 },
 	{ "Sep", lang_zh_TW_f739, 1 },
 	{ "Separate battery save", lang_zh_TW_f740, 1 },
 	{ "Separate save states", lang_zh_TW_f741, 1 },

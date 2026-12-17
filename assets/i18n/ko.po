@@ -2733,11 +2733,11 @@ msgstr "터보 버튼의 속도."
 msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
 msgstr "저장한 클립의 길이. 두 화면과 소리를 Pictures/RetroDS에."
 
-msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
-msgstr "게임 중에 게임 화면을 탭하거나 뒤로 또는 L3를 누르세요: 상태 저장과 불러오기 (취소 가능), 이 게임 또는 모든 게임의 설정, 치트, 스크린샷과 클립."
+msgid "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "게임 중에 게임 화면을 탭하거나 뒤로를 누르세요: 상태 저장과 불러오기 (취소 가능), 이 게임 또는 모든 게임의 설정, 치트, 스크린샷과 클립."
 
-msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
-msgstr "게임 중에 게임 화면을 탭하거나 Home 또는 L3를 누르세요: 상태 저장과 불러오기 (취소 가능), 이 게임 또는 모든 게임의 설정, 치트, 스크린샷과 클립."
+msgid "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "게임 중에 게임 화면을 탭하거나 Home을 누르세요: 상태 저장과 불러오기 (취소 가능), 이 게임 또는 모든 게임의 설정, 치트, 스크린샷과 클립."
 
 msgid "In settings file"
 msgstr "설정 파일에 있음"
@@ -3012,8 +3012,8 @@ msgstr "검색: %s"
 msgid "Searching..."
 msgstr "검색 중..."
 
-msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
-msgstr "Select나 Start만 누르면 게임에 전달됩니다. L3는 메뉴를 엽니다."
+msgid "Select or Start tapped on their own still reach the game."
+msgstr "Select나 Start만 누르면 게임에 전달됩니다."
 
 msgid "Set"
 msgstr "설정됨"
@@ -3641,11 +3641,11 @@ msgstr "도움말은 게임 목록에서 SELECT: RetroDS 사용법과 지원 게
 msgid "Here, on this screen"
 msgstr "여기, 이 화면"
 
-msgid "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."
-msgstr "게임 중에 게임 화면을 탭하거나 뒤로 또는 L3을 누르세요: 상태 저장과 불러오기, 한 게임 또는 모든 게임의 설정, 치트, 스크린샷과 클립."
+msgid "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips."
+msgstr "게임 중에 게임 화면을 탭하거나 뒤로를 누르세요: 상태 저장과 불러오기, 한 게임 또는 모든 게임의 설정, 치트, 스크린샷과 클립."
 
-msgid "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."
-msgstr "게임 중에 게임 화면을 탭하거나 Home 또는 L3을 누르세요: 상태 저장과 불러오기, 한 게임 또는 모든 게임의 설정, 치트와 스크린샷."
+msgid "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots."
+msgstr "게임 중에 게임 화면을 탭하거나 Home을 누르세요: 상태 저장과 불러오기, 한 게임 또는 모든 게임의 설정, 치트와 스크린샷."
 
 msgid "Later: Settings > Integrations > RetroAchievements."
 msgstr "나중에: 설정 > 연동 > RetroAchievements."
