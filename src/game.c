@@ -150,7 +150,7 @@ static bool ahead_hold(void);
 /* A game the device can't run that far ahead at full speed: frames taken
  * off for this run (ahead_keep_up, below), the setting as it was. */
 static int aheadCut;
-static double aheadMs; /* what the last aheadTimed steps with run-ahead took, all told */
+static double aheadMs; /* what the last aheadTimed turns with run-ahead took to emulate, all told (the frames, RetroAchievements, the sound and a clip's) */
 static int aheadTimed;
 static int run_ahead_most(void) {
 	int n = (cfg->runAhead > RUN_AHEAD_MOST ? RUN_AHEAD_MOST : cfg->runAhead) - aheadCut;
@@ -168,8 +168,9 @@ static int run_ahead(void) {
 	return n > 0 && !aheadWaits && !ahead_hold() ? n : 0;
 }
 /* Once a turn, between frames. Every five seconds of play with run-ahead:
- * if a step took longer on average than the frame has for it beside the
- * drawing, one frame fewer from here on, and the player told. The line is
+ * if a turn's emulation (the frames, RetroAchievements, the sound, a
+ * clip's sound) took longer on average than the frame has for it beside
+ * the drawing, one frame fewer from here on, and the player told. The line is
  * 92% of the frame: on the Duo full speed held at 90% (Super Metroid at 2)
  * and not at 95% (Yoshi's Island at 1 beside its art run: 53 to 56 frames
  * a second, the sound breaking up). Not in a run that isn't paced. */
@@ -277,9 +278,7 @@ static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each
 static void run_frame(uint32_t keys, int runAhead) {
 	frameKeys = keys;
 	bugKeys[bugFrame & (BUG_LOG - 1)] = keys & K_ALL;
-	Uint64 t0 = runAhead > 0 ? SDL_GetPerformanceCounter() : 0;
 	emu_frame_ahead(&emu, keys & K_ALL, runAhead); /* (the bug log's frames are the real ones) */
-	if (runAhead > 0) aheadMs += (double) (SDL_GetPerformanceCounter() - t0) * 1000.0 / SDL_GetPerformanceFrequency(), ++aheadTimed;
 	++bugFrame;
 }
 
@@ -4606,6 +4605,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		Uint64 emuT1 = SDL_GetPerformanceCounter();
 		double emuCpu1 = thread_cpu_ms();
 		emuTicks += emuT1 - emuT0;
+		/* (run-ahead's step-down goes by all of this, not the frames alone:
+		 * with clips on, the clip's sound is another millisecond here, and
+		 * Yoshi's Island at 2 on the Duo was 15.0 ms of frames in a turn of
+		 * 16.1, at 56 frames a second) */
+		if (emu.ahead > 0) aheadMs += (double) (emuT1 - emuT0) * 1000.0 / SDL_GetPerformanceFrequency(), ++aheadTimed;
 		++frameCount;
 		/* the rewind buffer: a state every second emulated frame */
 		if (rewind_on() && !rewinding && (rewindTick += runs) >= 2) {
