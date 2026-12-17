@@ -3830,8 +3830,8 @@ msgstr "輸入出了什麼問題，然後按 Enter（Esc：不回報）："
 msgid "Updates come with RetroDS's releases"
 msgstr "更新隨 RetroDS 的版本發布"
 
-msgid "We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
-msgstr "我們熱愛這些遊戲，並用遊戲本身打造它們的副屏。幾個步驟為你設定好 RetroDS：每一步都可以跳過，整個設定精靈也可以。"
+msgid "A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
+msgstr "幾個步驟為你設定好 RetroDS：每一步都可以跳過，整個設定精靈也可以。"
 
 msgid "Welcome to RetroDS"
 msgstr "歡迎使用 RetroDS"

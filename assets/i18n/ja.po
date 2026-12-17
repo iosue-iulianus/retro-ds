@@ -3830,8 +3830,8 @@ msgstr "何が起きたか入力して Enter（Esc：報告しない）："
 msgid "Updates come with RetroDS's releases"
 msgstr "更新は RetroDS のリリースで届きます"
 
-msgid "We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
-msgstr "私たちはこれらのゲームが大好きで、2 画面目をゲームそのものから作っています。いくつかの手順で RetroDS を準備します。どの手順もスキップでき、セットアップ全体もスキップできます。"
+msgid "A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."
+msgstr "いくつかの手順で RetroDS を準備します。どの手順もスキップでき、セットアップ全体もスキップできます。"
 
 msgid "Welcome to RetroDS"
 msgstr "RetroDS へようこそ"

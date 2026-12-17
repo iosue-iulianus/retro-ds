@@ -5437,7 +5437,7 @@ static const SetupStep setupSteps[SU_COUNT] = {
 	  N_("RetroDS reads your games from your ROM folders and keeps its save states, BIOS, cheats and game logos in a RetroDS folder on your storage (screenshots and clips go in Pictures/RetroDS). Android calls this All files access."),
 	  { NULL }, N_("Without it, RetroDS keeps them in its own folder, and Android deletes that folder, save states included, when RetroDS is uninstalled."), SUP_ICON, GAME_ICON_SYSTEM },
 	{ N_("Welcome to RetroDS"),
-	  N_("We love these games, and we build their second screens from the games themselves. A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."),
+	  N_("A few steps set RetroDS up for you: each can be skipped, and so can the whole setup."),
 	  { NULL }, N_("Run it again any time: Settings > System > Setup."), SUP_ICON, -1 },
 	{ N_("Your look"),
 	  N_("Dark or light, and the color for what's selected. The rest of the setup is in your look."),
