@@ -98,6 +98,7 @@ MARKS = {
     "settings-integrations-cocoon": "Export player files",
     "settings-integrations-esde": "RetroDS in ES-DE",
     "settings-system": "Updates",
+    "settings-hotkeys": "Hotkey button",
     "setup-welcome": "Skip setup",
     "setup-files": "Allow",
     "setup-look": "Light/dark mode",
@@ -283,6 +284,13 @@ RUNS = [
                   press("DOWN") + press("A") + ["+30 SHOT:setup-supported"] + press("A") +
                   ["+30 SHOT:setup-pause"] + press("A") + ["+30 SHOT:setup-art"] + press("A") + ["+30 SHOT:setup-achievements"] +
                   press("A") + ["+30 SHOT:setup-updates"] + press("A") + ["+30 SHOT:setup-done"],
+    },
+    {
+        # Settings > Controls > Hotkeys (#164): its own page, the hotkey button's row lit with its note
+        "name": "hotkeys", "game": "smw", "state": "list",
+        "pages": [("settings-hotkeys", "Settings > Controls > Hotkeys, the hotkey button's row lit (its note under the rows)")],
+        "script": ["60 -"] + press("START") + ["+16 -"] + press("DOWN") + press("RIGHT") + press("A") + ["+16 -"] +
+                  [l for _ in range(15) for l in press("DOWN", 8)] + press("A") + ["+30 SHOT:settings-hotkeys"],
     },
     {
         # the setup's first page on Android without All files access (setup_files_test=1 on the PC, #81)
