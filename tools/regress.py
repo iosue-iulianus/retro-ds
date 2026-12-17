@@ -234,6 +234,40 @@ def cover_check(run, chk, tol):
         n, as_game(out), ", ".join(sides) or "between its boxes")
 
 
+def run_ahead_check(run, chk):
+    """Run-ahead (#135) changes the game's screen only. The case ran twice,
+    the second time with run_ahead at "frames" (default 2): in every picture
+    (or "shots") the second screen ("second": top or bottom) is pixel for
+    pixel the first run's. "game": "leads" (default): the game's screen
+    differs in at least one of them, or nothing ran ahead and nothing was
+    checked; "same": it doesn't in any (the game holds the real frame
+    there: its page says where)."""
+    if "ahead" not in run:
+        return False, "no second run with run-ahead"
+    second = chk.get("second", "top")
+    game = "bottom" if second == "top" else "top"
+    shots = chk.get("shots", [n for n in run["windows"] if n != "soak-end"])
+    bad, led = [], []
+    for shot in shots:
+        if shot not in run["ahead"] or shot not in run["windows"]:
+            return False, "no picture %s in both runs" % shot
+        a, b = run["windows"][shot].convert("RGB"), run["ahead"][shot].convert("RGB")
+        if ImageChops.difference(screen_of(a, second), screen_of(b, second)).getbbox():
+            bad.append(shot)
+        if ImageChops.difference(screen_of(a, game), screen_of(b, game)).getbbox():
+            led.append(shot)
+    n = chk.get("frames", 2)
+    if bad:
+        return False, "the second screen differs with run-ahead %d in %s" % (n, ", ".join(bad))
+    if chk.get("game", "leads") == "same":
+        if led:
+            return False, "the game's screen differs with run-ahead %d in %s (it should hold the real frame there)" % (n, ", ".join(led))
+        return True, "both screens the same with run-ahead %d in %d picture(s): the game's screen holds the real frame" % (n, len(shots))
+    if not led:
+        return False, "the game's screen is the same with run-ahead %d in every picture: nothing ran ahead, so nothing was checked" % n
+    return True, "the second screen the same with run-ahead %d in %d picture(s); the game's screen ahead in %s" % (n, len(shots), ", ".join(led))
+
+
 def check(run, chk):
     """(ok, what was seen)"""
     t = chk["type"]
@@ -276,6 +310,8 @@ def check(run, chk):
     tol = chk.get("tol", 0)
     if t == "cover":
         return cover_check(run, chk, tol)
+    if t == "run_ahead":
+        return run_ahead_check(run, chk)
     if t in ("same", "differs"):
         ia, ib = region(run, chk["a"]), region(run, chk["b"])
         if ia.size != ib.size:
@@ -569,6 +605,14 @@ def run_app(case, args, workdir, res):
                       timeout=case.get("timeout", args.timeout), env_extra=dict(env, RETRODS_NO_COVERS="1"), app=app, logos=cache,
                       every_frame=case.get("every_frame", False))
         r["uncovered"] = r2["windows"]
+    for chk in case.get("checks", []):
+        if chk["type"] == "run_ahead":
+            # (the same run with frames run ahead: run_ahead_check)
+            r3 = look.run(tag, state, "\n".join(script), out=os.path.join(workdir, "ahead"), settings=dict(case.get("settings") or {}, run_ahead=chk.get("frames", 2)),
+                          save=case.get("save"), raw=False, timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
+                          every_frame=case.get("every_frame", False))
+            r["ahead"] = r3["windows"]
+            break
     for chk in case.get("checks", []):
         try:
             ok, what = check(r, chk)

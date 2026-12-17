@@ -123,6 +123,8 @@
   {"id": "ff6-ra-version", "rules": [], "check": "raversion",
    "expect": "RetroAchievements on 1.0, whose set needs Rev 1 (the server's answer from the Duo, Dec 9, 2026, played by tools/ra_mock.py): the game screen says Not supported by RetroAchievements, not This game has no achievements yet; Rev 1 loads its set (#79)."},
   {"id": "ff6-check-soak", "rules": ["FF6-2", "FF6-3"], "check": "ff6soak", "heavy": true,
-   "expect": "Ten battles played by seeded random taps and pad presses, every frame checked, with the sanitizers."}
+   "expect": "Ten battles played by seeded random taps and pad presses, every frame checked, with the sanitizers."},
+  {"id": "ff6-run-ahead", "rules": [], "golden": [], "expect": "#135, run-ahead at 2 against none, the party walking: the second screen is pixel for pixel the same in both runs; the game's screen shows the party two frames on.", "state": "census-walk", "script": ["30 RIGHT", "60 SHOT:walk", "75 DOWN", "100 SHOT:walk2", "101 -"], "checks": [{"type": "run_ahead", "frames": 2, "second": "bottom", "what": "the second screen is the same with run-ahead at 2; only the game's screen is ahead (#135)"}]},
+  {"id": "ff6-run-ahead-battle", "rules": ["FF6-2"], "golden": [], "expect": "#135: in a battle with run-ahead at 2 both screens are as with it off, on Terra's turn and with a command tapped: the party's list lies over the game's windows as they open, from the same frame.", "state": "case-commands-window", "script": ["60 SHOT:turn", "61 TAP:bottom:0.5,0.6", "80 SHOT:opening", "110 SHOT:tapped"], "checks": [{"type": "run_ahead", "frames": 2, "second": "bottom", "game": "same", "what": "with run-ahead at 2 both screens are as with it off: the game's screen holds the real frame here (#135)"}]}
  ]
 }

@@ -189,6 +189,77 @@
    ]
   },
   {
+   "id": "sotn-run-ahead",
+   "rules": [],
+   "golden": [],
+   "expect": "#135, run-ahead at 2 against none, Alucard walking from the save room: the castle map on the top screen is pixel for pixel the same in both runs; the game's screen shows him two frames on.",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "120 LEFT",
+    "160 SHOT:walk",
+    "200 SHOT:walk2",
+    "201 -"
+   ],
+   "checks": [
+    {
+     "type": "run_ahead",
+     "frames": 2,
+     "second": "top",
+     "what": "the second screen is the same with run-ahead at 2; only the game's screen is ahead (#135)"
+    }
+   ]
+  },
+  {
+   "id": "sotn-run-ahead-menu",
+   "rules": [
+    "SOTN-6"
+   ],
+   "golden": [],
+   "expect": "#135: the game's menu opened onto the second screen with run-ahead at 2: both screens as with it off, through the way in and with the menu up (the menu's picture is the game's own, moved over: from the real frame).",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "120 SHOT:map",
+    "121 START",
+    "125 -",
+    "200 SHOT:opening",
+    "260 SHOT:opening2",
+    "400 SHOT:menu"
+   ],
+   "checks": [
+    {
+     "type": "run_ahead",
+     "frames": 2,
+     "second": "top",
+     "game": "same",
+     "shots": [
+      "opening",
+      "opening2",
+      "menu"
+     ],
+     "what": "with run-ahead at 2 both screens are as with it off: the game's screen holds the real frame here (#135)"
+    }
+   ]
+  },
+  {
+   "id": "sotn-run-ahead-real-frame",
+   "rules": [],
+   "harness": [
+    "load {data}/duo-auto-2026-11-25-first-save.state",
+    "runahead B 600"
+   ],
+   "expect": "#135, SwanStation: 600 frames with the pad and B by turns, with run-ahead at 1 to 4 and without: after every frame the game's memory, video memory, the real frame's picture and its sound are the same, and the state at the end. B pressed shows in the picture in frame 3 without it, frame 2 at 1 and frame 1 from 2.",
+   "expect_log": [
+    "^runahead 1: the real frame the same .*B shows in frame 2 after the press \\(3 without\\)",
+    "^runahead 2: the real frame the same .*B shows in frame 1 after the press \\(3 without\\)",
+    "^runahead 3: the real frame the same",
+    "^runahead 4: the real frame the same"
+   ],
+   "never_log": [
+    "DIFFERENT",
+    "FAILED"
+   ]
+  },
+  {
    "id": "sotn-soak",
    "rules": [
     "SOTN-5",

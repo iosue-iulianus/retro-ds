@@ -345,6 +345,80 @@
    "expect": "The glyph run (its pictures pass their checks), the player's panels, both pages drawn with them."
   },
   {
+   "id": "yi-run-ahead",
+   "rules": [],
+   "golden": [],
+   "expect": "#135, run-ahead at 2 against none, Yoshi running and jumping in 1-1: the level page on the top screen is pixel for pixel the same in both runs; the game's screen shows him two frames on.",
+   "state": "harness-1-1-run",
+   "script": [
+    "30 RIGHT",
+    "80 SHOT:run",
+    "110 RIGHT+B",
+    "125 SHOT:jump",
+    "126 -"
+   ],
+   "checks": [
+    {
+     "type": "run_ahead",
+     "frames": 2,
+     "second": "top",
+     "what": "the second screen is the same with run-ahead at 2; only the game's screen is ahead (#135)"
+    }
+   ]
+  },
+  {
+   "id": "yi-run-ahead-map",
+   "rules": [
+    "YI-14"
+   ],
+   "golden": [],
+   "expect": "#135: on the map, a world's tab tapped and the game scrolling to it under the cover, run-ahead at 2 changes neither screen: the cover follows the game's picture frame for frame.",
+   "state": "duo-2026-12-06-2330-auto",
+   "script": [
+    "200 TAP:top:0.258,0.486",
+    "230 SHOT:scroll",
+    "260 SHOT:scroll2",
+    "300 SHOT:scroll3",
+    "560 SHOT:world-1"
+   ],
+   "checks": [
+    {
+     "type": "run_ahead",
+     "frames": 2,
+     "second": "top",
+     "game": "same",
+     "what": "with run-ahead at 2 both screens are as with it off: the game's screen holds the real frame here (#135)"
+    }
+   ]
+  },
+  {
+   "id": "yi-run-ahead-paused",
+   "rules": [
+    "YI-12"
+   ],
+   "golden": [],
+   "expect": "#135: pausing in a level with run-ahead at 2, the game's screen and the pause screen on the top one are as with it off.",
+   "state": "harness-1-1-items",
+   "script": [
+    "100 START",
+    "104 -",
+    "130 SHOT:pausing",
+    "220 SHOT:paused"
+   ],
+   "checks": [
+    {
+     "type": "run_ahead",
+     "frames": 2,
+     "second": "top",
+     "game": "same",
+     "shots": [
+      "paused"
+     ],
+     "what": "with run-ahead at 2 both screens are as with it off: the game's screen holds the real frame here (#135)"
+    }
+   ]
+  },
+  {
    "id": "yi-soak",
    "rules": [
     "YI-8",
