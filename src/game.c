@@ -170,6 +170,11 @@ static void ahead_keep_up(double frameMs, bool paced) {
 	if (aheadTimed < 300) return;
 	double ms = aheadMs / aheadTimed, most = frameMs * 0.92;
 	aheadMs = 0, aheadTimed = 0;
+	/* RETRODS_RUN_AHEAD_KEEP=1 (measuring: scripts/duo-run.sh --env): never stepped down, its time said */
+	if (getenv("RETRODS_RUN_AHEAD_KEEP")) {
+		if (run_ahead()) fprintf(stderr, "frame %llu: run-ahead %d: %.2f ms a frame of %.1f (kept)\n", (unsigned long long) frameCount, run_ahead(), ms, frameMs);
+		return;
+	}
 	if (!paced || ms <= most || run_ahead_most() <= 0) return;
 	++aheadCut;
 	int n = run_ahead_most();
