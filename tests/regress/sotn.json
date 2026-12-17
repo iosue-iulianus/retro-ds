@@ -247,12 +247,10 @@
     "load {data}/duo-auto-2026-11-25-first-save.state",
     "runahead B 600"
    ],
-   "expect": "#135, SwanStation: 600 frames with the pad and B by turns, with run-ahead at 1 to 4 and without: after every frame the game's memory, video memory, the real frame's picture and its sound are the same, and the state at the end. B pressed shows in the picture in frame 3 without it, frame 2 at 1 and frame 1 from 2.",
+   "expect": "#135, SwanStation: 600 frames with the pad and B by turns, with run-ahead at 1 and 2 and without: after every frame the game's memory, video memory, the real frame's picture and its sound are the same, and the state at the end. B pressed shows in the picture in frame 3 without it, frame 2 at 1 and frame 1 at 2.",
    "expect_log": [
     "^runahead 1: the real frame the same .*B shows in frame 2 after the press \\(3 without\\)",
-    "^runahead 2: the real frame the same .*B shows in frame 1 after the press \\(3 without\\)",
-    "^runahead 3: the real frame the same",
-    "^runahead 4: the real frame the same"
+    "^runahead 2: the real frame the same .*B shows in frame 1 after the press \\(3 without\\)"
    ],
    "never_log": [
     "DIFFERENT",

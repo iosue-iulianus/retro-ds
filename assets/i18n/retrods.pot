@@ -273,10 +273,6 @@ msgstr ""
 msgid "2x"
 msgstr ""
 
-#: src/config.c
-msgid "3 frames"
-msgstr ""
-
 #: src/library.c
 msgid "3. For one game: edit the game, then Player: RetroDS."
 msgstr ""
@@ -303,10 +299,6 @@ msgstr ""
 
 #: src/config.c
 msgid "3x"
-msgstr ""
-
-#: src/config.c
-msgid "4 frames"
 msgstr ""
 
 #: src/config.c
@@ -466,10 +458,6 @@ msgstr ""
 
 #: src/pause_menu.c
 msgid "Always for all games."
-msgstr ""
-
-#: src/pause_menu.c
-msgid "Always on here"
 msgstr ""
 
 #: src/pause_menu.c
@@ -1785,10 +1773,6 @@ msgid "Left stick: up"
 msgstr ""
 
 #: src/config.c
-msgid "Less input delay: the game screen shows what your buttons do this many frames sooner. More work for the device."
-msgstr ""
-
-#: src/config.c
 msgid "Let the system decide"
 msgstr ""
 
@@ -2217,6 +2201,10 @@ msgstr ""
 
 #: src/ra.c
 msgid "Off while a patch is on"
+msgstr ""
+
+#: src/pause_menu.c
+msgid "Off while Run-ahead is on: it would add back a frame of delay"
 msgstr ""
 
 #: src/config.c
@@ -2944,13 +2932,7 @@ msgid "Run-ahead is off for now: the game couldn't keep full speed with it"
 msgstr ""
 
 #: src/game.c
-#, c-format
-msgid "Run-ahead lowered to %d frame: the game couldn't keep full speed"
-msgstr ""
-
-#: src/game.c
-#, c-format
-msgid "Run-ahead lowered to %d frames: the game couldn't keep full speed"
+msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2"
 msgstr ""
 
 #: src/pause_menu.c
@@ -4294,6 +4276,10 @@ msgstr ""
 
 #: src/library.c
 msgid "You chose the top screen for the game. The second screen goes on the other one."
+msgstr ""
+
+#: src/config.c
+msgid "Your buttons show on the game screen this many frames sooner. More work for the device; Frame buffer is off with it."
 msgstr ""
 
 #: src/library.c

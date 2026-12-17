@@ -2008,6 +2008,7 @@ static const char* row_disabled(const char* key) {
 	if (!strcmp(key, "overlay_style") && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
+	if (!strcmp(key, "frame_buffer") && cfg->runAhead > 0) return N_("Off while Run-ahead is on: it would add back a frame of delay");
 	/* (a system whose games use L2 and R2 themselves: rewind_on, ff_on) */
 	if ((!strncmp(key, "rewind", 6) || !strcmp(key, "fast_forward") || !strcmp(key, "ff_speed")) && emu.sys && !emu.sys->rewindKeys)
 		return N_("Super Nintendo games only: PlayStation games use L2 and R2");
@@ -2116,7 +2117,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		const char* off = row_disabled(key);
 		char val[48];
 		config_setting_text(cfg, st, val, sizeof(val));
-		if (off && !strcmp(key, "frame_buffer")) snprintf(val, sizeof(val), tr("Always on here"));
+		if (off && !strcmp(key, "frame_buffer")) snprintf(val, sizeof(val), "%s", tr("Off"));
 		bool has = game_has(st);
 		SDL_Color vc = off ? C_DIS : ui_value_color(sel);
 		ui_inactive(off != NULL);

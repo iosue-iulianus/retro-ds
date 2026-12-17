@@ -102,7 +102,7 @@ bool menu_pad(bool comboOpened, bool wasMenu, bool back, SDL_AudioDeviceID audio
 
 /* ---- the loop's (game.c), used by the menu */
 
-extern bool aheadReady; /* run-ahead's worker has the next frame emulated */
+extern bool aheadReady; /* the frame buffer's worker has the next frame emulated */
 extern int texW, texH;
 extern SDL_Texture* logoTex[2];
 extern char overlayMode[2][32];

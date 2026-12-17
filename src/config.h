@@ -54,7 +54,7 @@ typedef struct Config {
 	int lcdStrength;   /* grid, scanline and soft-cell darkness, 0..100 */
 	bool vsync;
 	bool frameBuffer; /* emulate a frame ahead on a second thread: smoother, a frame more input delay */
-	int runAhead;     /* run-ahead (#135): the game's screen shows the picture this many frames on (0: off, to 4) */
+	int runAhead;     /* run-ahead (#135): the game's screen shows the picture this many frames on (0: off, 1 or 2) */
 	bool pinCores; /* Android: the game thread on a core of its own, the map capture off it (off by default) */
 	bool rewind;       /* keep a rewind buffer (hold L2 to rewind) */
 	int rewindSeconds; /* how far back */

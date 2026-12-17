@@ -163,7 +163,7 @@
  *                          into $1600 for its party in the menu)
  *   dumpram NAME           OUTDIR/NAME.ram: the 128 KB of work RAM
  *   dumpvram NAME          OUTDIR/NAME.vram: the 64 KB of video RAM
- *   runahead KEYS [FRAMES] run-ahead (emu_frame_ahead, #135) at 1 to 4
+ *   runahead KEYS [FRAMES] run-ahead (emu_frame_ahead, #135) at 1 and 2
  *                          frames against none, each from the same moment:
  *                          FRAMES (600) with KEYS and the pad's directions
  *                          by turns, and after every frame the real frame's
@@ -1961,7 +1961,7 @@ static uint32_t ahead_keys(uint32_t keys, int i) {
  * copy (SwanStation, which keeps nothing of the kind): A's own run without
  * run-ahead, first. */
 static void runahead_cmd(Emu* a, uint32_t keys, const char* keyName, int frames) {
-	enum { LAG = 90, MOST = 4 };
+	enum { LAG = 90, MOST = 2 }; /* (the app's most: game.c's RUN_AHEAD_MOST) */
 	Emu* b = inst[1].core ? &inst[1] : NULL;
 	if (frames <= 0) frames = 600;
 	size_t n = emu_state_size(a);

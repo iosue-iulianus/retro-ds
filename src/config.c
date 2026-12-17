@@ -567,7 +567,8 @@ static const SettingChoice chFF[] = { { N_("off"), "Off", 0 }, { "2", "2x", 2 },
 static const SettingChoice chClipFps[] = { { "30", "30 fps", 30 }, { "60", "60 fps", 60 } };
 static const SettingChoice chClip[] = { { "0", "Off", 0 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 } };
 static const SettingChoice chRewind[] = { { "10", "10 s", 10 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 }, { "120", "2 minutes", 120 }, { "300", "5 minutes", 300 } };
-static const SettingChoice chRunAhead[] = { { "0", "Off", 0 }, { "1", "1 frame", 1 }, { "2", "2 frames", 2 }, { "3", "3 frames", 3 }, { "4", "4 frames", 4 } };
+/* (to 2: the owner, Dec 17, 2026. These games answer a press in 3 or 4 frames of their own, and the Duo holds bsnes at full speed to 2) */
+static const SettingChoice chRunAhead[] = { { "0", "Off", 0 }, { "1", "1 frame", 1 }, { "2", "2 frames", 2 } };
 static const SettingChoice chLatency[] = { { "32", "32 ms", 32 }, { "64", "64 ms", 64 }, { "96", "96 ms", 96 }, { "128", "128 ms", 128 }, { "192", "192 ms", 192 } };
 static const SettingChoice chPerf[] = { { "system", "Let the system decide", 0 }, { "max", "Set to max", 1 } };
 /* Automatic, English, then every catalogue by its own name (i18n_data.h: made from assets/i18n/*.po) */
@@ -644,7 +645,7 @@ static const Setting settingsTable[] = {
 
 	{ "match_display", "Match display rate", SF_BOOL, OFFB(matchDisplay), ARR(chOnOff), 0, 0, 0, NULL, "Run at the display's rate: no small regular stutter." },
 	{ "frame_buffer", "Frame buffer", SF_BOOL, OFFB(frameBuffer), ARR(chOnOff), 0, 0, 0, NULL, "Smoother video, one frame more input delay." },
-	{ "run_ahead", "Run-ahead", SF_INT, OFFB(runAhead), ARR(chRunAhead), 0, 0, 0, NULL, "Less input delay: the game screen shows what your buttons do this many frames sooner. More work for the device." },
+	{ "run_ahead", "Run-ahead", SF_INT, OFFB(runAhead), ARR(chRunAhead), 0, 0, 0, NULL, "Your buttons show on the game screen this many frames sooner. More work for the device; Frame buffer is off with it." },
 	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Hold L2 to go back in time (Super Nintendo games)." },
 	{ "rewind_seconds", "Rewind length", SF_INT, OFFB(rewindSeconds), ARR(chRewind), 0, 0, 0, N_(" s"), "How far back it goes." },
 	{ "clip_seconds", "Video clips", SF_INT, OFFB(clipSeconds), ARR(chClip), 0, 0, 0, NULL, "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS." },
