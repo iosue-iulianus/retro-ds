@@ -510,6 +510,16 @@ speed comes first.
 `RETRODS_RUN_AHEAD_KEEP=1` (measuring) never steps down and logs each five
 seconds' time.
 
+**With Video clips on** (**device**, the Duo's medium performance mode,
+Dec 17, 2026, run-ahead at 2): a clip adds about 1.2 ms to a turn's
+emulation (its sound going to the AAC encoder on the game's thread) and
+0.5 to 0.7 ms for each of its frames. Super Mario World (12.2 ms a turn)
+and Symphony of the Night (12.9 to 13.0) hold 59.8 to 59.9 with a clip of
+30 seconds or a minute, at 30 or 60 frames a second. Yoshi's Island
+doesn't: 16.1 ms, 55 to 56 frames a second, so with clips on it lowers
+itself to 1 frame even in medium mode (12.6 ms, 59.9). The step-down goes
+by the whole turn's emulation for that reason, the clip's part included.
+
 ## Where settings are kept
 
 Later wins:
