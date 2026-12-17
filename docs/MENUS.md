@@ -35,13 +35,14 @@ Barlow Bold Italic, as L2 / R2 on the bar:
 | **Look** | Shader, Pattern strength, Overlays, Overlay style, Overlay colors and logo (a screen of its own) |
 | **Controls** | Left stick as D-pad; what each button gives the game (Right, Bottom, Top and Left buttons, L1, R1, L2, R2, the four D-pad directions); Turbo speed |
 | **Fast forward** | Rewind, Rewind length, Fast forward |
-| **System** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Save on quit, Auto-load, and last a button, **Submit a bug report**: the ten seconds before the menu opened and a note, saved in RetroDS's bug-reports folder (it replays on the PC: `docs/TESTING.md`) |
+| **System** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Run-ahead ([below](#run-ahead)), Save on quit, Auto-load, and last a button, **Submit a bug report**: the ten seconds before the menu opened and a note, saved in RetroDS's bug-reports folder (it replays on the PC: `docs/TESTING.md`) |
 
 The rows are the `ROW(page, key)` list in `game_run_inner`. A page shows
 eight rows and scrolls past that (the D-pad, or a finger dragged). A row
 that can't change now is greyed out, passed over, and says why on its
 note (`row_disabled`): Pattern strength with the shader off, Overlay style
-with overlays off, Clip frame rate with clips off, Second screen scale for
+with overlays off, Clip frame rate with clips off, Frame buffer with
+Run-ahead on, Second screen scale for
 a game whose second screen RetroDS draws to fit, Rewind and Fast forward in
 PlayStation games (they use L2 and R2).
 
@@ -204,7 +205,7 @@ The pages:
 | **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation, Haptics), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
 | **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
-| **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Rewind, Rewind length, Fast forward, Sound delay, Performance |
+| **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Run-ahead, Rewind, Rewind length, Fast forward, Sound delay, Performance |
 | **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE), **RetroDX (Beta)** (#128, the owner, Dec 14, 2026; in RetroDX's green while it's the group chosen: RetroDX, its status, A installs it or opens it; Resolution and Graphics driver, Left / Right to choose, sent to RetroDX by a setup request a moment after the last step, the folder and the other as they are; Xbox games, the folder; RetroDX's settings, its own where it answers the SETTINGS action, hakux-ds #88, else its library; Set up again: NFL 2K5's one-time setup at its next start). What RetroDX answered is kept and shown, the start's own setup still to come until NFL 2K5's first start (the folder's permission is asked there) |
 | **System** | Language, Updates, then on Android Folders (a page in the setup's design, below) and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Setup (the first start's setup again: below), Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
 
@@ -434,6 +435,114 @@ before is the tick (`docs/ARCHITECTURE.md`). A new menu or page calls
 4,0)`: the menu (`HP_*`) and its part, the item's row and column. On the
 desktop the row is there only in a scripted run; `RETRODS_HAPTICS=0` or
 `1` says whether the device "vibrates".
+
+## Run-ahead
+
+**Run-ahead** (#135; Off, 1 frame or 2, and 2 by default on every device:
+the owner, Dec 17, 2026; a game can have its own): a press shows on the
+game's screen that many frames sooner. Each
+frame of play, the game runs its real frame with the buttons as they are,
+then that many more with the same buttons, and is put back; the game's
+screen shows the last of those. Most of these games answer a press 3 or 4
+frames later by themselves (Super Mario World's jump: 4, 3 with one frame
+of run-ahead, 2 with two; Symphony of the Night's: 3, 2, 1).
+
+What it leaves alone, and how it sits with the rest (the owner's
+decisions are in `docs/DECISIONS.md`):
+
+- **The second screen reads the real frame.** Only the game's screen shows
+  a frame run ahead. The game's memory, its video memory, the real frame's
+  own picture and sound, and so every second screen, RetroAchievements,
+  writes to the game, states and their pictures' moment, and the battery
+  save, are what they are with it off: with the same buttons the game is
+  byte for byte the same game (the harness's `runahead`, a case per core).
+- **Sound** is the real frame's only: nothing doubles.
+- **Where the second screen goes with the game's picture, the game's
+  screen shows the real frame** and nothing runs ahead: what's placed by
+  the picture is placed from the same frame, as with it off. Symphony of
+  the Night's menu page; Final Fantasy VI's battles, menu, title, narration
+  and march; Yoshi's Island's map, pause screen, wipes and Toadies; Super
+  Mario World's falling item; A Link to the Past's title sword. A cover
+  that stands still needs none (Super Metroid's mini-map). Each is in its
+  game's page; `game.c`'s `ahead_hold`.
+- **Frame buffer** is off while Run-ahead is on (its row greyed, saying
+  why): one adds a frame of delay for smoothness, the other takes frames
+  away.
+- **Rewind:** its buffer holds real frames; none run ahead while rewinding.
+- **Fast forward:** none run ahead while it's held.
+- **Bug reports:** their states and button log are of real frames, so a
+  report replays the same on the PC whatever the setting; its settings
+  name it.
+- **The hidden core copies** (the logo's, Yoshi's Island's art) are other
+  copies of the core: untouched.
+
+**What it costs** (**device**, the Duo, Dec 17, 2026, in the performance
+mode the owner keeps it in (`performance_mode` 0), Frame buffer off; milliseconds of emulation a frame, of
+the 16.6 there are, and the frames a second it held):
+
+| | Off | 1 frame | 2 frames | 3 (not offered) |
+|---|---|---|---|---|
+| Super Mario World (bsnes) | 5.4, 60 | 10.6, 60 | 13.5, 60 | 16.6, 56 |
+| Super Metroid (bsnes) | 5.8, 60 | 11.7, 60 | 15.0, 59.5 | 18.1, 51 |
+| Yoshi's Island (bsnes, Super FX) | 7.1, 60 | 13.8, 60 | 18.0, 51 | not run |
+| the same, the Duo's medium performance mode | 5.9, 60 | not run | 15.0, 60 | not run |
+| Symphony of the Night (SwanStation) | 1.8, 60 | 12.2, 60 | 13.4, 60 | 14.5, 60 |
+
+bsnes pays a whole frame for the picture run ahead and about half of one
+for each frame between; SwanStation's frames are cheap and its state costs
+about 9 ms out and in. So on the Duo both systems hold 2 frames, but
+Yoshi's Island (the Super FX) only 1, and 2 in the Duo's medium
+performance mode (`performance_mode` 1, the owner's switch: 15.0 ms a
+frame, never lowered). **Its label** (the owner, Dec 17, 2026): in Yoshi's
+Island on the Duo, with Run-ahead at 2, the row's note on the pause menu
+is "Yoshi's Island requires medium performance mode on the Duo for 2
+frames of run-ahead. Otherwise run-ahead defaults to 1.", and with Video
+clips on "With Video clips on, Yoshi's Island requires high performance
+mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to
+1." (in a mode below, the step-down that follows is what lowers it); not
+on other devices (`ui_known_gap`'s device). The row's own note is "Less
+input delay, more work for the device. Frame buffer is off with it."; in
+the game list's Settings on the Duo, where no game is open to say it in,
+at 2 frames it is "Less input delay, more work for the device. On the
+Duo, Yoshi's Island needs medium performance mode for 2 frames (high with
+Video clips on)." Frame buffer's row is greyed, Off, on both menus.
+**Symphony of the Night with Video clips on** (the owner, Dec 17, 2026,
+from playing it on the Duo: run-ahead turned itself off below high): its
+row's note on the Duo, at 1 frame as at 2, is "With Video clips on,
+Symphony of the Night requires high performance mode on the Duo for
+run-ahead. Otherwise run-ahead turns itself off." (most of its cost is the
+state out and in, so 1 frame saves little over 2); and the game list's
+Settings, with clips on, says "Less input delay, more work for the device.
+With Video clips on, Yoshi's Island and Symphony of the Night need high
+performance mode on the Duo." Without clips Symphony of the Night has no
+label: it held 2 in every mode. (Yoshi's Island's are from after its
+art was made: while a first start makes it on a hidden copy of the core,
+28.9 s on the Duo, a frame took 7.9 ms, and 15.8 with run-ahead at 1.)
+**A game that can't keep full speed steps down by itself:** when a
+frame's work takes more than 92% of the frame over five seconds of play,
+run-ahead drops a frame for that run and a notice says so, and what to do
+("Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2.
+Try a higher performance mode on your device.", "Run-ahead is off for
+now: the game couldn't keep full speed with it. Try a higher performance
+mode on your device."); the setting stays,
+and changing it tries again. While a hidden copy of the core is at work
+(a logo or a game's art being made) nothing runs ahead at all: the game's
+speed comes first.
+`RETRODS_RUN_AHEAD_KEEP=1` (measuring) never steps down and logs each five
+seconds' time.
+
+**With Video clips on** (**device**, the Duo's medium performance mode,
+Dec 17, 2026, run-ahead at 2): a clip adds about 1.2 ms to a turn's
+emulation (its sound going to the AAC encoder on the game's thread) and
+0.5 to 0.7 ms for each of its frames. Super Mario World (12.2 ms a turn)
+and Symphony of the Night (12.9 to 13.0) hold 59.8 to 59.9 with a clip of
+30 seconds or a minute, at 30 or 60 frames a second. Yoshi's Island
+doesn't: 16.1 ms, 55 to 56 frames a second, so with clips on it lowers
+itself to 1 frame even in medium mode (12.6 ms, 59.9). In the Duo's high
+performance mode (`performance_mode` 2) it holds 2 with a 1-minute clip at
+30 or 60 frames a second: 13.6 to 13.7 ms, 59.8, never lowered; hence its
+second label. The step-down goes by the whole turn's emulation for that
+reason, the clip's part included.
 
 ## Where settings are kept
 

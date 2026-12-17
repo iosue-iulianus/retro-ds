@@ -364,7 +364,16 @@ picture is judged against before it's approved). Then one of three kinds:
   shows nothing (`"strict": true`: not there either; `allow`: the slack in
   game pixels, 0.5 for the scaled picture's blended edge). It says how far
   out the cover reaches on each side, in screen and game pixels, and fails
-  when no cover was up. Every case that shows a cover gets one. `"soak": {"ticks": 2500, "seed": 7}` adds seeded random taps,
+  when no cover was up. Every case that shows a cover gets one. And
+  `run_ahead` (#135; look's, the suite's and duo-run's runs ask for none
+  unless their settings give one, so their pictures are the real frame's;
+  `"run_ahead": null` leaves the app's default, 2): the case runs a second
+  time with `run_ahead` at
+  `frames` (2); in every picture the second screen (`"second"`: top or
+  bottom) must be pixel for pixel the first run's, and the game's screen
+  ahead in at least one (`"game": "leads"`, or nothing was checked) or, in
+  a place where the game holds the real frame, the same too (`"game":
+  "same"`). `"soak": {"ticks": 2500, "seed": 7}` adds seeded random taps,
   swipes and pad presses, run under the address and undefined-behaviour
   sanitizers (`make app-asan`). `"fresh_boot": true` marks the game's
   power-on case (every game has one); `"sanitize": true` runs a case under
@@ -520,7 +529,10 @@ card stands for the clip card (clips are Android only).
 - The harness (`build/host/retrods-harness CORE ROM OUTDIR SCRIPT`, commands
   at the top of `tools/retrods-harness.c`) runs two copies of the core frame
   by frame: `load/save`, `wait`, `hold`, `tap`, `shot`, `peek`, `poke`,
-  `dumpram`, `copy`, `mapcap` (a capture on copy B, timed), `bench`. SNES
+  `dumpram`, `copy`, `mapcap` (a capture on copy B, timed), `bench`,
+  `runahead` (#135: the real frame with run-ahead at 1 and 2 against
+  none, memory, video memory, picture, every sample of sound and the
+  state at the end; then the frames from a press to its picture). SNES
   addresses are written as the CPU sees them (`7E0998`). `RETRODS_SAVE`
   gives copy A a battery save (copied into OUTDIR first).
 - Test states and saves live outside the repo, in

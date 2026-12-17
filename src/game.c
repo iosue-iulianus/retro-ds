@@ -132,6 +132,82 @@ static bool aheadInFlight; /* the worker is emulating the next frame */
 bool aheadReady;    /* it has: that frame is emulated but not yet used */
 static uint32_t aheadFb[EMU_MAX_W * EMU_MAX_H]; /* the frame on screen, while the worker writes the next */
 
+/* ---------------------------------------------------- run-ahead (option)
+ * run_ahead N (#135; 1 or 2): each frame of play is the real frame, then N more
+ * run with the same buttons and taken back (emu_frame_ahead). The game's
+ * screen shows the last of those, so a press shows N frames sooner; the
+ * core, emu.fb, the sound, and so every second screen, RetroAchievements,
+ * the states, rewind's buffer, the bug log and the hidden copies' snapshots
+ * are the real frame's, as with it off. Not while fast-forwarding or
+ * rewinding. The frame buffer is off while run_ahead is set (the owner,
+ * Dec 17, 2026: one adds a frame of delay, the other takes frames away;
+ * both at once is work for nothing): frame_buffer_on. */
+static bool frame_buffer_on(void) {
+	return cfg->frameBuffer && cfg->runAhead <= 0;
+}
+#define RUN_AHEAD_MOST 2 /* (the owner, Dec 17, 2026: no game here needs a third) */
+static bool ahead_hold(void);
+/* A game the device can't run that far ahead at full speed: frames taken
+ * off for this run (ahead_keep_up, below), the setting as it was. */
+static int aheadCut;
+static double aheadMs; /* what the last aheadTimed turns with run-ahead took to emulate, all told (the frames, RetroAchievements, the sound and a clip's) */
+static int aheadTimed;
+static int run_ahead_most(void) {
+	int n = (cfg->runAhead > RUN_AHEAD_MOST ? RUN_AHEAD_MOST : cfg->runAhead) - aheadCut;
+	return n < 0 ? 0 : n;
+}
+/* While a hidden copy of the core is at work (a logo or a game's art being
+ * made: Yoshi's Island's first start, half a minute on the Duo), nothing
+ * runs ahead: the device is doing more than playing, and the game's speed
+ * comes first (with run-ahead at 2 it ran at 44 frames a second there).
+ * Said by ahead_keep_up, once a turn; only in a paced run (a test's
+ * pictures mustn't depend on another thread's timing). */
+static bool aheadWaits;
+static int run_ahead(void) {
+	int n = run_ahead_most();
+	return n > 0 && !aheadWaits && !ahead_hold() ? n : 0;
+}
+/* Once a turn, between frames. Every five seconds of play with run-ahead:
+ * if a turn's emulation (the frames, RetroAchievements, the sound, a
+ * clip's sound) took longer on average than the frame has for it beside
+ * the drawing, one frame fewer from here on, and the player told. The line is
+ * 92% of the frame: on the Duo full speed held at 90% (Super Metroid at 2)
+ * and not at 95% (Yoshi's Island at 1 beside its art run: 53 to 56 frames
+ * a second, the sound breaking up). Not in a run that isn't paced. */
+static void ahead_keep_up(double frameMs, bool paced) {
+	static unsigned long hiddenAt;
+	static int quiet = 1 << 20; /* turns since a hidden copy last ran a frame */
+	unsigned long hidden = emu_hidden_frames();
+	if (hidden != hiddenAt) hiddenAt = hidden, quiet = 0;
+	else if (quiet < (1 << 20)) ++quiet;
+	aheadWaits = paced && quiet < 30;
+	if (aheadTimed < 300) return;
+	double ms = aheadMs / aheadTimed, most = frameMs * 0.92;
+	aheadMs = 0, aheadTimed = 0;
+	/* RETRODS_RUN_AHEAD_KEEP=1 (measuring: scripts/duo-run.sh --env): never stepped down, its time said */
+	if (getenv("RETRODS_RUN_AHEAD_KEEP")) {
+		if (run_ahead()) fprintf(stderr, "frame %llu: run-ahead %d: %.2f ms a frame of %.1f (kept)\n", (unsigned long long) frameCount, run_ahead(), ms, frameMs);
+		return;
+	}
+	if (!paced || ms <= most || run_ahead_most() <= 0) return;
+	++aheadCut;
+	int n = run_ahead_most();
+	fprintf(stderr, "frame %llu: run-ahead %d took %.1f ms a frame of %.1f: %d from here on (this run)\n", (unsigned long long) frameCount, n + 1, ms, frameMs, n);
+	/* (what to do about it too: the owner, Dec 17, 2026. On the Duo the performance mode decides it) */
+	if (n > 0) ui_osd_long("Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device.");
+	else ui_osd_long("Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device.");
+}
+/* the picture the game's screen shows: the one run ahead when the last
+ * frame had one, else the real frame's */
+static const uint32_t* game_picture(int* w, int* h) {
+	if (emu.ahead > 0) {
+		*w = emu.aheadW, *h = emu.aheadH;
+		return emu.aheadFb;
+	}
+	*w = emu.w, *h = emu.h;
+	return emu.fb;
+}
+
 bool debug; /* RETRODS_DEBUG (declared again below) */
 
 /* One frame of the game with these keys (on the worker too, while the main
@@ -200,10 +276,10 @@ static void bug_pointer(const Pointer* p) {
 uint64_t frameCount;
 static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each session) */
 
-static void run_frame(uint32_t keys) {
+static void run_frame(uint32_t keys, int runAhead) {
 	frameKeys = keys;
 	bugKeys[bugFrame & (BUG_LOG - 1)] = keys & K_ALL;
-	emu_frame(&emu, keys & K_ALL);
+	emu_frame_ahead(&emu, keys & K_ALL, runAhead); /* (the bug log's frames are the real ones) */
 	++bugFrame;
 }
 
@@ -277,7 +353,7 @@ static void* ahead_worker(void* arg) {
 		if (ahead.quit) break;
 		uint32_t keys = ahead.keys;
 		pthread_mutex_unlock(&ahead.lock);
-		run_frame(keys);
+		run_frame(keys, 0); /* (no run-ahead with the frame buffer: frame_buffer_on) */
 		pthread_mutex_lock(&ahead.lock);
 		ahead.busy = false;
 		pthread_cond_broadcast(&ahead.cond);
@@ -325,6 +401,18 @@ static void ahead_stop(void) {
 	ahead.started = false;
 }
 static MapCapture* mc;
+
+/* Run-ahead's holds (#135). Where RetroDS places something by the game's
+ * picture (a cover that follows it, a piece carried from one screen onto
+ * the other, the game's own menu shown on the second screen), the picture
+ * and the frame it's placed from must be the same one, as with run-ahead
+ * off: the game's screen shows the real frame for as long as that's up,
+ * and no frame runs ahead. Each game says when; its page lists them. (A
+ * cover that stands still needs none: Super Metroid's mini-map.) */
+static bool ahead_hold(void) {
+	if (nScreens != 2) return false; /* (one screen: nothing is placed by another) */
+	return (sot && sot_cover_game()) || (f6 && ff6_ahead_hold()) || (yiOn && yi_ahead_hold()) || (mw && mw_ahead_hold()) || (alt && alt_ahead_hold());
+}
 static char subCode[GAME_CODE_N];          /* the profile in use: the game's code */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
 static const char* dump_text(char* buf, size_t n) {
@@ -1793,8 +1881,8 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	         cfg->swap, cfg->scale, cfg->mapScale, shaderNames[cfg->shader], cfg->colorCorrection, cfg->ghosting, cfg->smooth, cfg->overlayMode, cfg->overlays, cfg->bezelLogo, cfg->bezelInner, cfg->bezelOuter, cfg->borderColor);
 	text_add(t, "logo_folder %s, custom_logos %s; logo: %s\n", cfg->logoFolder[0] ? cfg->logoFolder : "(not set)",
 	         cfg->customLogos == CL_OFF ? "off" : cfg->customLogos == CL_FULL ? "full" : "pixelated", ui_logo_note());
-	text_add(t, "frame_buffer %d, match_display %d, vsync %d, audio_latency %d, rewind %d (%d s), fast_forward %d, ff_speed %d\n", cfg->frameBuffer,
-	         cfg->matchDisplay, cfg->vsync, cfg->audioLatency, cfg->rewind, cfg->rewindSeconds, cfg->fastForward, cfg->ffSpeed);
+	text_add(t, "frame_buffer %d, run_ahead %d, match_display %d, vsync %d, audio_latency %d, rewind %d (%d s), fast_forward %d, ff_speed %d\n", frame_buffer_on(),
+	         cfg->runAhead, cfg->matchDisplay, cfg->vsync, cfg->audioLatency, cfg->rewind, cfg->rewindSeconds, cfg->fastForward, cfg->ffSpeed);
 	text_add(t, "hotkey %s, menu_combo %s, home_button %d, touch_map %s, touch_screen %s\n", cfg->hotkey, cfg->menuCombo,
 	         cfg->homeButton, cfg->touchMap, cfg->touchScreen);
 	text_add(t, "hotkeys: %s +", hotkeyBtnNames[hkMod]);
@@ -1968,7 +2056,7 @@ bool bug_report(char* out, size_t outSize) {
 		if (nScreens == 2) text_add(&r, "screens %dx%d,%dx%d\n", screens[0].rect.w, screens[0].rect.h, screens[1].rect.w, screens[1].rect.h);
 		else text_add(&r, "screens %dx%d\n", screens[0].rect.w, screens[0].rect.h);
 		text_add(&r, "game_screen %d\n", game_screen());
-		text_add(&r, "frame_buffer %d\n", cfg->frameBuffer ? 1 : 0);
+		text_add(&r, "frame_buffer %d\n", frame_buffer_on() ? 1 : 0); /* (as it ran: off with run-ahead) */
 		text_add(&r, "cheats %d\n", cheats_on(&cheats));
 		for (int i = 0; i < config_setting_count(); ++i) {
 			char lines[2][2][24];
@@ -2456,7 +2544,7 @@ static void* keeper_worker(void* arg) {
 			pthread_mutex_lock(&ahead.lock);
 			while (ahead.busy) pthread_cond_wait(&ahead.cond, &ahead.lock);
 			pthread_mutex_unlock(&ahead.lock);
-			run_frame(keys);
+			run_frame(keys, 0); /* (frames nobody sees: none run ahead) */
 			keeper_audio();
 			pthread_mutex_lock(&keeper.lock);
 			keeper.running = false;
@@ -2604,8 +2692,10 @@ static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
 	 * (frames go only where the game is shown; the menu uploads none) */
 	if (emu.fb) {
-		game_tex_fit(emu.w, emu.h);
-		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], emu.fb, emu.w * 4);
+		int w, h;
+		const uint32_t* px = game_picture(&w, &h);
+		game_tex_fit(w, h);
+		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], px, w * 4);
 	}
 	if (nScreens < 2) {
 		singleShowsMap = !singleShowsMap;
@@ -3311,13 +3401,17 @@ void setting_applied(const Setting* st) {
 	} else if (!strcmp(k, "swap")) {
 		cfg->swapChosen = true;
 		if (emu.fb) {
-			game_tex_fit(emu.w, emu.h);
-			for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], emu.fb, emu.w * 4);
+			int w, h;
+			const uint32_t* px = game_picture(&w, &h);
+			game_tex_fit(w, h);
+			for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], px, w * 4);
 		}
 		pacing_update(); /* (issue #21) */
 	} else if (!strcmp(k, "match_display")) {
 		pacedFallback = false;
 		pacing_update();
+	} else if (!strcmp(k, "run_ahead")) {
+		aheadCut = 0; /* (the player's word: tried again from there) */
 	} else if (!strcmp(k, "rewind") || !strcmp(k, "rewind_seconds")) {
 		rewind_setup();
 	} else if (!strcmp(k, "clip_seconds") || !strcmp(k, "clip_fps")) {
@@ -3521,8 +3615,10 @@ static Uint32 lastLoop; /* the last pass of the play loop (SDL_GetTicks) */
 void rebuild_textures(void) {
 	texW = texH = 0; /* (made again) */
 	if (emu.fb) {
-		game_tex_fit(emu.w, emu.h);
-		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], emu.fb, emu.w * 4);
+		int w, h;
+		const uint32_t* px = game_picture(&w, &h);
+		game_tex_fit(w, h);
+		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], px, w * 4);
 	}
 	ss_textures();
 	if (mapShownIdx >= 0) mapReupload = true, upload_map_frame(mapShownIdx);
@@ -3683,6 +3779,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	gameTexAll = true;
 	frameCount = 0;
 	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
+	aheadCut = 0, aheadMs = 0, aheadTimed = 0; /* (run-ahead: each game starts with what the setting says) */
+	fprintf(stderr, "run-ahead: %s%s\n", cfg->runAhead <= 0 ? "off" : cfg->runAhead == 1 ? "1 frame" : "2 frames", cfg->runAhead > 0 && cfg->frameBuffer ? " (the frame buffer off with it)" : "");
 	mapAnimStart = 0; /* (the last game's count was further on) */
 	menuOpen = false;
 	snprintf(subCode, sizeof(subCode), "%s", emu.gameCode);
@@ -3767,6 +3865,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 #endif
 	ROW(PG_SYSTEM, "show_fps");
 	ROW(PG_SYSTEM, "frame_buffer");
+	ROW(PG_SYSTEM, "run_ahead");
 	ROW(PG_SYSTEM, "save_on_quit");
 	ROW(PG_SYSTEM, "auto_load");
 	ROW(PG_SYSTEM, "@bug"); /* (Submit a bug report, back in the menu: the owner, Dec 8, 2026; last on the page) */
@@ -3781,7 +3880,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		/* replay_start (tools/replay.py): the state is a bug report's, taken
 		 * with the frame buffer's next frame already run: the first turn
 		 * doesn't run one of its own, as the turn it was taken in didn't */
-		if (cfg->replayStart && cfg->frameBuffer) aheadReady = true;
+		if (cfg->replayStart && frame_buffer_on()) aheadReady = true;
 	} else if (patchHandoff[0] && file_exists(patchHandoff)) {
 		/* GEN-9: patches switched without upsetting the saves: on from that very moment */
 		stateNoCheck = true; /* (saved with the ROM before the change, on purpose) */
@@ -4384,6 +4483,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					if (stallCount) fprintf(stderr, "; %d stall(s) over %d ms, the longest %.0f ms", stallCount, STALL_MS, stallWorst);
 					if (dropped) fprintf(stderr, "; sound thrown away on %d frame(s) (queue too long)", dropped);
 					if (keptTotal) fprintf(stderr, "; %u frame(s) run while the screen held a frame up", keptTotal);
+					if (cfg->runAhead > 0) {
+						fprintf(stderr, "; run-ahead %d", run_ahead());
+						if (aheadCut) fprintf(stderr, " (set to %d: the game couldn't keep up)", cfg->runAhead);
+						else if (aheadWaits) fprintf(stderr, " (waiting: a hidden copy of the core is at work)");
+						else if (!run_ahead()) fprintf(stderr, " (held: the second screen goes with the game's picture here)");
+					}
 					fputc('\n', stderr);
 				}
 				underruns = slow = captureBusy = dropped = n = 0;
@@ -4397,6 +4502,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (debug && audio && frameCount % 30 == 0) {
 			fprintf(stderr, "audio queue %d ms%s\n", queuedNow * 1000 / want.freq, ff ? " (ff)" : "");
 		}
+		ahead_keep_up(frameSec * 1000.0, !noPace && !ff && !rewinding);
 		Uint64 emuT0 = SDL_GetPerformanceCounter(), raT = 0, audT = 0;
 		double emuCpu0 = thread_cpu_ms();
 		if (rewinding) {
@@ -4439,7 +4545,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (ffMax && i > 0 && (SDL_GetPerformanceCounter() - emuT0) / freq > frameSec * 0.7) break;
 			++ran;
 			if (i == 0 && aheadReady) aheadReady = false; /* emulated by the worker while the last frame was shown */
-			else run_frame(keys);
+			else run_frame(keys, ff ? 0 : run_ahead());
 			Uint64 raT0 = SDL_GetPerformanceCounter();
 			ra_frame();
 			raT += SDL_GetPerformanceCounter() - raT0;
@@ -4501,6 +4607,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		Uint64 emuT1 = SDL_GetPerformanceCounter();
 		double emuCpu1 = thread_cpu_ms();
 		emuTicks += emuT1 - emuT0;
+		/* (run-ahead's step-down goes by all of this, not the frames alone:
+		 * with clips on, the clip's sound is another millisecond here, and
+		 * Yoshi's Island at 2 on the Duo was 15.0 ms of frames in a turn of
+		 * 16.1, at 56 frames a second) */
+		if (emu.ahead > 0) aheadMs += (double) (emuT1 - emuT0) * 1000.0 / SDL_GetPerformanceFrequency(), ++aheadTimed;
 		++frameCount;
 		/* the rewind buffer: a state every second emulated frame */
 		if (rewind_on() && !rewinding && (rewindTick += runs) >= 2) {
@@ -4622,10 +4733,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
 		double drawCpu0 = thread_cpu_ms();
 		/* frame buffer: start the next frame now; this one is drawn from a copy */
-		const uint32_t* shownFb = emu.fb;
-		int shownW = emu.w, shownH = emu.h;
-		if (cfg->frameBuffer && !ff && !rewinding) {
-			memcpy(aheadFb, emu.fb, (size_t) emu.w * emu.h * sizeof(uint32_t));
+		int shownW, shownH;
+		const uint32_t* shownFb = game_picture(&shownW, &shownH);
+		if (frame_buffer_on() && !ff && !rewinding) {
+			memcpy(aheadFb, shownFb, (size_t) shownW * shownH * sizeof(uint32_t));
 			if (ahead_start(keys)) aheadInFlight = true, shownFb = aheadFb;
 		}
 		if (cfg->ghosting) shownFb = ghost_frame(shownFb, shownW, shownH);

@@ -67,6 +67,13 @@ typedef struct Emu {
 	 * Each pixel is bytes R, G, B, 255. */
 	uint32_t* fb;
 	int w, h;
+	/* Run-ahead (emu_frame_ahead): the picture `ahead` frames on from fb's,
+	 * the same format, for the game's screen only. ahead 0: there is none
+	 * (the last frame ran without run-ahead): fb is the picture to show.
+	 * fb, and everything read from the core, is always the real frame's. */
+	uint32_t* aheadFb;
+	int aheadW, aheadH;
+	int ahead;
 
 	/* The game: the CRC32 of its ROM file (the ROM inside a .zip), without
 	 * a 512-byte copier header, as 8 hex digits; a disc's serial
@@ -88,6 +95,11 @@ typedef struct Emu {
 	/* (internal) */
 	uint32_t keys;
 	bool blind;
+	bool toAhead;   /* the frame running is one run ahead: its picture goes to aheadFb */
+	bool mute;      /* and its sound nowhere */
+	uint8_t* aheadState; /* the real frame's state while frames run ahead (a same-instance one) */
+	size_t aheadStateSize;
+	bool aheadBroken; /* a state didn't load back: no more run-ahead for this game */
 	int stateContext; /* the RETRO_SAVESTATE_CONTEXT the core is told */
 	size_t stateSize;
 	int16_t* ring;
@@ -128,6 +140,16 @@ void emu_frame(Emu* e, uint32_t keys);
 /* The same, the picture not wanted (e->fb keeps the last one; a core that
  * doesn't honour GET_AUDIO_VIDEO_ENABLE draws anyway). */
 void emu_frame_blind(Emu* e, uint32_t keys);
+/* Run-ahead: the real frame as emu_frame runs it, then `ahead` frames more
+ * with the same keys and back again: the core, fb and the sound are the
+ * real frame's on return, and aheadFb is the picture `ahead` frames on
+ * (e->ahead says so; 0 and false when there is none: ahead 0, or the core
+ * couldn't). Costs ahead frames and a state out and in. */
+bool emu_frame_ahead(Emu* e, uint32_t keys, int ahead);
+/* How many frames the hidden copies have run so far (every Emu opened
+ * without sound, on any thread): a change says the device was doing more
+ * than playing the game meanwhile. */
+unsigned long emu_hidden_frames(void);
 bool emu_cancelled(const Emu* e);
 void emu_reset(Emu* e);
 

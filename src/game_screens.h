@@ -63,6 +63,7 @@ extern Alttp* alt;
 extern bool altShown; /* the second screen shows it (else the logo, ALTTP-9) */
 extern int altPage;   /* 0 the items screen, 1 the map (ALTTP-1) */
 bool alt_no_map(void);     /* no map here: houses, caves, special areas (the logo) */
+bool alt_ahead_hold(void); /* ALTTP-14: the title's sword crosses the screens: no run-ahead (#135) */
 void draw_logo_at(int s, int dy); /* the game's logo on the second screen, dy down (game.c) */
 void alt_open(const char* rom);
 void alt_free(void);
@@ -99,7 +100,7 @@ void draw_sot(int s);
 bool sot_screen_shown(void); /* SotN's map or menu page (else the logo) */
 uint32_t sot_keys(uint32_t keys); /* SOTN-6: Start taken, the presses for the game */
 bool sot_frozen(void);       /* SOTN-6: the game stopped for the menu page */
-bool sot_cover_game(void);   /* SOTN-6: the game screen shows the logo */
+bool sot_cover_game(void);   /* SOTN-6: the game screen shows the logo (and no run-ahead: #135) */
 int sot_touch(const Pointer* p); /* SOTN-5: tap and pinch zoom, drag */
 void draw_logo_in(int s, SDL_Rect area); /* the game's logo filling area (game.c) */
 void draw_logo_over(int s, Uint8 alpha); /* the game's logo in its place and at its usual strength (alpha 255; less: coming up), no black behind it (game.c) */
@@ -117,6 +118,7 @@ void draw_mw(int s);
 int mw_touch(const Pointer* p); /* SMW-7: a drag scrolls the maps */
 uint32_t mw_keys(uint32_t keys);  /* SMW-11: Select held back while the item falls */
 void mw_draw_over_game(int s);    /* SMW-11: the item over the game's picture's top */
+bool mw_ahead_hold(void);         /* SMW-11: while it falls from one screen into the other: no run-ahead (#135) */
 void mw_state_block(Blob* b);
 void mw_state_restore(const uint8_t* d, uint32_t n);
 
@@ -134,6 +136,7 @@ void draw_yi(int s);
 int yi_touch(const Pointer* p);
 bool yi_pause_cover(void); /* YI-12: the game screen shows only the pause screen's title */
 bool yi_map_cover_on(void);  /* YI-14: the game screen's map without its panel */
+bool yi_ahead_hold(void);    /* the map, the pause screen, a wipe or the Toadies across the screens: no run-ahead (#135) */
 void yi_before_frame(uint32_t keys); /* YI-7: the game's state for the panels run, just before a frame */
 uint32_t yi_keys(uint32_t keys);     /* YI-15: START's A for the game */
 void yi_draw_map_cover(int s, SDL_Rect img);
@@ -148,6 +151,7 @@ void ff6_textures(void);
 void ff6_tick(void);
 bool ff6_screen_shown(void); /* the battle windows or the main menu (else the logo) */
 bool ff6_cover_game(void);   /* FF6-4: the game screen shows the logo */
+bool ff6_ahead_hold(void);   /* battles, the menu, the pictures carried past the game's screen: no run-ahead (#135) */
 void ff6_dim_logo(int s);    /* FF6-4: that logo as bright as the game's menu (its fades) */
 void ff6_draw_game_cover(int s, SDL_Rect img); /* FF6-2: the battle windows covered */
 void draw_ff6(int s);

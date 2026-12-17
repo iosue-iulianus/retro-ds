@@ -52,6 +52,7 @@ void config_defaults(Config* c) {
 	c->customLogos = CL_FULL; /* (no setting since Nov 25, 2026: the player's own and scraped logos, at full detail) */
 	c->rewind = true;
 	c->rewindSeconds = 30;
+	c->runAhead = 2; /* (on, at its most, on every device: the owner, Dec 17, 2026. A game the device can't hold it in lowers it by itself: game.c) */
 	c->clipSeconds = 0; /* (off by default: the owner, Dec 3, 2026) */
 	c->clipFps = 30;
 	c->overlayMode = OVM_GENERATED;
@@ -198,6 +199,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("vsync", vsync)
 	BOOL("pin_cores", pinCores)
 	BOOL("frame_buffer", frameBuffer)
+	INT("run_ahead", runAhead)
 	STR("logo_folder", logoFolder)
 	if (!strcmp(key, "custom_logos") || !strcmp(key, "logo_pixelate")) return true; /* (gone: read and ignored) */
 	BOOL("match_display", matchDisplay)
@@ -352,7 +354,7 @@ static int nCliKeys;
  * touch panel) is for all games. */
 static const char* const perGameKeys[] = {
 	"swap", "scale", "map_scale", "border_color", "overlays", "overlay_style", "bezel_logo", "bezel_inner",
-	"bezel_outer", "shader", "lcd_strength", "frame_buffer", "match_display",
+	"bezel_outer", "shader", "lcd_strength", "frame_buffer", "run_ahead", "match_display",
 	"rewind", "rewind_seconds",
 	"fast_forward", "ff_speed", "show_fps", "audio_latency", "screen_gap_mm",
 	"save_on_quit", "auto_load", "left_stick_dpad", "turbo_rate", "button_right", "button_bottom", "button_top", "button_left",
@@ -566,6 +568,8 @@ static const SettingChoice chFF[] = { { N_("off"), "Off", 0 }, { "2", "2x", 2 },
 static const SettingChoice chClipFps[] = { { "30", "30 fps", 30 }, { "60", "60 fps", 60 } };
 static const SettingChoice chClip[] = { { "0", "Off", 0 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 } };
 static const SettingChoice chRewind[] = { { "10", "10 s", 10 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 }, { "120", "2 minutes", 120 }, { "300", "5 minutes", 300 } };
+/* (to 2, the default: the owner, Dec 17, 2026. These games answer a press in 3 or 4 frames of their own, and the Duo holds bsnes at full speed to 2) */
+static const SettingChoice chRunAhead[] = { { "0", "Off", 0 }, { "1", "1 frame", 1 }, { "2", "2 frames", 2 } };
 static const SettingChoice chLatency[] = { { "32", "32 ms", 32 }, { "64", "64 ms", 64 }, { "96", "96 ms", 96 }, { "128", "128 ms", 128 }, { "192", "192 ms", 192 } };
 static const SettingChoice chPerf[] = { { "system", "Let the system decide", 0 }, { "max", "Set to max", 1 } };
 /* Automatic, English, then every catalogue by its own name (i18n_data.h: made from assets/i18n/*.po) */
@@ -642,6 +646,7 @@ static const Setting settingsTable[] = {
 
 	{ "match_display", "Match display rate", SF_BOOL, OFFB(matchDisplay), ARR(chOnOff), 0, 0, 0, NULL, "Run at the display's rate: no small regular stutter." },
 	{ "frame_buffer", "Frame buffer", SF_BOOL, OFFB(frameBuffer), ARR(chOnOff), 0, 0, 0, NULL, "Smoother video, one frame more input delay." },
+	{ "run_ahead", "Run-ahead", SF_INT, OFFB(runAhead), ARR(chRunAhead), 0, 0, 0, NULL, "Less input delay, more work for the device. Frame buffer is off with it." },
 	{ "rewind", "Rewind", SF_BOOL, OFFB(rewind), ARR(chOnOff), 0, 0, 0, NULL, "Hold L2 to go back in time (Super Nintendo games)." },
 	{ "rewind_seconds", "Rewind length", SF_INT, OFFB(rewindSeconds), ARR(chRewind), 0, 0, 0, N_(" s"), "How far back it goes." },
 	{ "clip_seconds", "Video clips", SF_INT, OFFB(clipSeconds), ARR(chClip), 0, 0, 0, NULL, "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS." },

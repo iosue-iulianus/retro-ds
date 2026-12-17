@@ -55,6 +55,29 @@ index b6fec167..4b57ead7 100644
 +  auto snesdsWorkRAM() -> uint8* { return cpu.wram; }
 +  auto snesdsWorkRAMSize() -> uint { return sizeof(cpu.wram); }
 +}
+diff --git a/bsnes/sfc/dsp/dsp.cpp b/bsnes/sfc/dsp/dsp.cpp
+index eb6f78bb..4a61926f 100644
+--- a/bsnes/sfc/dsp/dsp.cpp
++++ b/bsnes/sfc/dsp/dsp.cpp
+@@ -4,6 +4,9 @@ namespace SuperFamicom {
+ 
+ DSP dsp;
+ 
++//RetroDS: set by the frontend's run-ahead for a frame it will take back (target-libretro's retro_run)
++bool retrodsMute = false;
++
+ #include "serialization.cpp"
+ #include "SPC_DSP.cpp"
+ 
+@@ -18,7 +21,7 @@ auto DSP::main() -> void {
+ 
+   int count = spc_dsp.sample_count();
+   if(count > 0) {
+-    if(!system.runAhead)
++    if(!system.runAhead && !retrodsMute)  //RetroDS: a frame the frontend runs ahead makes no sound
+     for(uint n = 0; n < count; n += 2) {
+       float left  = samplebuffer[n + 0] / 32768.0f;
+       float right = samplebuffer[n + 1] / 32768.0f;
 diff --git a/bsnes/sfc/interface/interface.cpp b/bsnes/sfc/interface/interface.cpp
 index 51d3b9b1..b2ba8f64 100644
 --- a/bsnes/sfc/interface/interface.cpp
@@ -124,13 +147,44 @@ index 718a6338..1c7cd081 100644
 +  auto snesdsVideoRAMSize() -> uint { return 64 * 1024; }
 +}
 diff --git a/bsnes/target-libretro/libretro.cpp b/bsnes/target-libretro/libretro.cpp
-index 80108162..8bb77139 100644
+index 80108162..4c38b8a2 100644
 --- a/bsnes/target-libretro/libretro.cpp
 +++ b/bsnes/target-libretro/libretro.cpp
-@@ -637,14 +637,31 @@ RETRO_API void retro_run()
- 		run_with_runahead(run_ahead_frames);
+@@ -624,27 +624,62 @@ static void run_with_runahead(const int frames)
+ 	emulator->unserialize(state);
  }
  
++// RetroDS: a frame the frontend runs ahead of the game and then takes back
++// (its own run-ahead: GET_AUDIO_VIDEO_ENABLE's flags with the fast-savestates
++// one, 4, set). Told no sound (2 clear), none goes to the resampler, which
++// is outside a state: the real frames' sound stays whole. Told no picture
++// either (1 clear), none is drawn, as in bsnes's own run-ahead. Without 4
++// nothing changes.
++namespace SuperFamicom { extern bool retrodsMute; }
++
+ RETRO_API void retro_run()
+ {
+ 	check_variables();
+ 	input_poll();
+ 
++	int av = 0;
++	const bool ahead = environ_cb(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &av) && (av & 4);
++	const bool silent = ahead && !(av & 2);
++	const bool blind = silent && !(av & 1);
++	SuperFamicom::retrodsMute = silent;
++	if (blind) emulator->setRunAhead(true);
++
+ 	bool is_fast_forwarding = false;
+ 	environ_cb(RETRO_ENVIRONMENT_GET_FASTFORWARDING, &is_fast_forwarding);
+ 	if (is_fast_forwarding || run_ahead_frames == 0)
+ 		emulator->run();
+ 	else
+ 		run_with_runahead(run_ahead_frames);
++
++	if (blind) emulator->setRunAhead(false);
++	SuperFamicom::retrodsMute = false;
++}
++
 +// SNES DS: a state that stays in this instance (RetroArch's run-ahead
 +// contexts, SNES DS's rewind) is taken without synchronizing, as run-ahead
 +// does: synchronizing runs the emulation forward to a sync point, which can
@@ -144,8 +198,8 @@ index 80108162..8bb77139 100644
 +	if (environ_cb && environ_cb(SNESDS_GET_SAVESTATE_CONTEXT, &context))
 +		return context == 0 || context == 3; // normal, rollback netplay: synchronize
 +	return true;
-+}
-+
+ }
+ 
  RETRO_API size_t retro_serialize_size()
  {
 -	return emulator->serialize().size();
@@ -161,7 +215,7 @@ index 80108162..8bb77139 100644
  	return true;
  }
  
-@@ -785,12 +802,48 @@ RETRO_API unsigned retro_get_region()
+@@ -785,12 +820,48 @@ RETRO_API unsigned retro_get_region()
  
  // Currently, there is no safe/sensible way to use the memory interface without severe hackery.
  // Rely on higan to load and save SRAM until there is really compelling reason not to.

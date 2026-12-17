@@ -234,6 +234,61 @@
    "expect": "Every item switch's writes on the game's list; none while the game is paused."
   },
   {
+   "id": "sm-run-ahead",
+   "rules": [],
+   "golden": [],
+   "expect": "#135, run-ahead at 2 against none, Samus running and jumping from her ship: the map, her marker and the plate on the top screen are pixel for pixel the same in both runs; the game's screen shows her two frames on.",
+   "state": "crateria-ship",
+   "script": [
+    "30 RIGHT",
+    "60 RIGHT+A",
+    "70 SHOT:jump",
+    "100 SHOT:air",
+    "101 -"
+   ],
+   "checks": [
+    {
+     "type": "run_ahead",
+     "frames": 2,
+     "second": "top",
+     "what": "the second screen is the same with run-ahead at 2; only the game's screen is ahead (#135)"
+    }
+   ]
+  },
+  {
+   "id": "sm-run-ahead-cover",
+   "rules": [
+    "SM-6"
+   ],
+   "golden": [],
+   "settings": {
+    "run_ahead": 2
+   },
+   "expect": "#135: with run-ahead at 2 the mini-map's cover still lies on the game's mini-map and nothing else (it stands still, so the picture two frames on needs no other place for it), Samus running.",
+   "state": "crateria-ship",
+   "script": [
+    "30 RIGHT",
+    "90 SHOT:map",
+    "91 -"
+   ],
+   "checks": [
+    {
+     "type": "cover",
+     "shot": "map",
+     "screen": "bottom",
+     "inside": [
+      [
+       206,
+       4,
+       252,
+       32
+      ]
+     ],
+     "what": "the cover lies on the game's mini-map and nothing else of its picture (SM-6), the picture run ahead"
+    }
+   ]
+  },
+  {
    "id": "sm-soak",
    "rules": [
     "SM-7",

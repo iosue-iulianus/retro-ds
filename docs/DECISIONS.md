@@ -135,6 +135,29 @@ are any.
   a second screen of its own shows its logo. A state saved with another
   file of the same disc (`.cue`, `.chd`, `.pbp`) just loads; there is no
   "convert your states?" menu (Dec 9, 2026, #40).
+- **Run-ahead shows on the game's screen only** (Dec 17, 2026, #135):
+  the second screens read the real frame, never one run ahead, and sound
+  comes from the real frame only. Why: a frame run ahead is a guess that
+  the buttons stay as they are; a second screen, an achievement or a save
+  must never act on a guess. **On by default, at 2 frames, on every
+  device** (*"just enable it for all"*: the other handhelds are no slower
+  than the Duo, and a game a device can't hold it in lowers it by itself
+  and says so). **Off, 1 or 2 frames, no more:** *"2 is the
+  max run ahead we should strive for"* (the games here answer a press in
+  3 or 4 frames of their own, and the Duo doesn't hold 3 on bsnes). **Not
+  with the frame buffer:** *"Run ahead with frame buffer is pointless"*
+  (one adds a frame of delay, the other takes frames away): Frame buffer
+  is off while Run-ahead is on. **Yoshi's Island's label on the Duo:** it
+  holds 2 frames there only in the Duo's medium performance mode, so its
+  Run-ahead row says so at 2 (the owner's words, in `docs/MENUS.md`); in
+  the mode below it lowers itself to 1. With Video clips on it takes the
+  Duo's high performance mode, and the row says that instead (*"we should
+  recommend to set to high performance for yoshi if clips are enabled as
+  well"*). The same for Symphony of the Night with clips on, where
+  run-ahead turned itself off below high in the owner's play; and the
+  notice that says run-ahead was lowered or switched off also says to try
+  a higher performance mode on the device. (The owner expects the Thor to
+  need no such label; nobody has measured one.)
 - **A Link to the Past's seen map belongs to each save file** (Nov 22,
   2026), as do the player's markers. US ROMs first; other regions when
   asked for.

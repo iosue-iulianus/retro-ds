@@ -35,7 +35,8 @@ What a run does:
                the PC's (NAME.vs-host.png: the Duo's left, the PC's right)
 --save FILE    a battery save for the run (pushed into the run's folder)
 --device-save  the owner's own save for the game, copied into the run's folder
---set k=v      a setting for the run
+--set k=v      a setting for the run (run_ahead is 0 unless given: the pictures and
+               frame times are the real frame's; run_ahead=default leaves the app's 2)
 --env RETRODS_NAME=value   a variable for the run (a .testrun line), as a
                case's "env" (RETRODS_RETRODX_LAUNCH=1, #130)
 --timeout S    how long to wait for the script to end (default: from its length)
@@ -174,6 +175,14 @@ def device_rom(duo, tag):
         for f in listing:
             if fnmatch.fnmatch(os.path.basename(f), base):
                 return f
+    # (a disc kept as one file, #40: the Duo's Symphony of the Night is a .chd; a state loads with any of them)
+    for pat in games.GAMES[tag][1]:
+        base, ext = os.path.splitext(os.path.basename(pat))
+        if ext != ".cue" or "*" in base:
+            continue
+        for f in listing:
+            if os.path.basename(f) in (base + ".chd", base + ".pbp"):
+                return f
     return None
 
 
@@ -288,7 +297,13 @@ def main():
                    "mkdir -p '%s/states/steamgriddb/'\"$d\"; for f in art.cfg look.cfg hero.png hero.jpg hero.webp logo.png logo.webp; do "
                    "[ -f \"$d/$f\" ] && cp \"$d/$f\" '%s/states/steamgriddb/'\"$d/$f\"; done; done; true" % (RUN, HOME, RUN, RUN), check=True)
             args += ["--steamgriddb=1", "--steamgriddb_key=offlinetestkey1"]
+        # (run_ahead: none unless the run says so, as look's and the suite's runs: the Duo's pictures
+        # and frame times stay the real frame's, to hold against the PC's and against earlier runs)
+        if not any(s.split("=", 1)[0] == "run_ahead" for s in a.set):
+            args.append("--run_ahead=0")
         for s in a.set:
+            if s == "run_ahead=default":
+                continue   # (the app's own default: 2 frames)
             args.append("--" + s)
         if a.state.startswith("device:"):
             st = "%s/states/%s.%s.state" % (HOME, base, a.state[7:])

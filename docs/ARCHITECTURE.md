@@ -37,8 +37,12 @@ the game's cartridge or disc and its memory, or the game's logo.
   first lines and one sprite at a place, for Super Mario World's status
   bar when the player hides it (SMW-21); and a fix to
   `Interface::cheats`, which lost a kept code's undo and on-state each
-  time a code was added, so cleared cheats stayed in the game. Its
-  accessors are still named `snesds*`.
+  time a code was added, so cleared cheats stayed in the game. And for
+  run-ahead (#135): a frame the frontend flags as run ahead
+  (`GET_AUDIO_VIDEO_ENABLE` with the fast-savestates flag) sends no sound
+  to bsnes's resampler, which is outside its states, and draws nothing
+  when no picture is wanted either, as bsnes's own run-ahead does; without
+  the flag nothing changes. Its accessors are still named `snesds*`.
 - **Game identity.** Super Nintendo: the CRC32 of the ROM with any
   512-byte copier header stripped (file size % 1024 == 512), not the
   internal header checksum. PlayStation: the disc's serial from its
@@ -160,7 +164,14 @@ screen). `top_screen` only says which display is physically on top.
   same-instance states (taken without disturbing the game). Snapshots of
   the live game for other copies must use `emu_state_save_live` with the
   next frame's keys (the loop takes map and bug-report snapshots just
-  before a frame for that).
+  before a frame for that). Run-ahead (`emu_frame_ahead`, #135): the real
+  frame as `emu_frame` runs it, its state taken (the same-instance
+  context, as rewind), N more frames with the same keys and no sound, the
+  last one's picture into `aheadFb`, and the state loaded back, so the
+  core, `fb` and the sound are always the real frame's and only the game's
+  screen (`game.c`'s `game_picture`) shows the one run ahead;
+  `docs/MENUS.md`, "Run-ahead", has how it sits with the rest and what it
+  costs.
 - `system.c` / `system.h`: what differs between the consoles (kept
   small): each system's file extensions, whether its core takes a path,
   its BIOS and the BIOS's MD5, its core copies, where its work RAM sits

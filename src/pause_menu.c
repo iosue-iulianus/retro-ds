@@ -2008,6 +2008,7 @@ static const char* row_disabled(const char* key) {
 	if (!strcmp(key, "overlay_style") && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
+	if (!strcmp(key, "frame_buffer") && cfg->runAhead > 0) return N_("Off while Run-ahead is on: it would add back a frame of delay");
 	/* (a system whose games use L2 and R2 themselves: rewind_on, ff_on) */
 	if ((!strncmp(key, "rewind", 6) || !strcmp(key, "fast_forward") || !strcmp(key, "ff_speed")) && emu.sys && !emu.sys->rewindKeys)
 		return N_("Super Nintendo games only: PlayStation games use L2 and R2");
@@ -2047,7 +2048,20 @@ static void draw_row_note(int scr, const MenuGeom* mg, SDL_Rect last, const char
 	}
 	if (w > room && w > 0) cap = SDL_max(cap / 2, cap * room / w);
 	int lh = cap * 2, h = cap + lh * (lines - 1) + (int) (px * 7);
-	SDL_Rect b = { last.x, last.y + last.h + mg->pad / 2 + mg->gap, last.w, h };
+	int y = last.y + last.h + mg->pad / 2 + mg->gap;
+	/* Under a page of eight rows (Android's System page, with Run-ahead:
+	 * #135) there's room for one line and a little more: two lines go
+	 * closer together, and smaller if they still pass the screen's bottom
+	 * (on the Duo the second line sat on its edge). */
+	int roomH = screens[scr].rect.h - y - (int) (px * 2);
+	if (lines == 2 && h > roomH) {
+		lh = cap * 8 / 5, h = cap + lh + (int) (px * 5);
+		if (h > roomH) {
+			cap = SDL_max(cap * 2 / 3, (roomH - (int) (px * 5)) * 5 / 13);
+			lh = cap * 8 / 5, h = cap + lh + (int) (px * 5);
+		}
+	}
+	SDL_Rect b = { last.x, y, last.w, h };
 	ui_key(scr, b, lines == 1 ? h / 2 : SDL_min(h / 2, mg->rad * 2), KEY_PLAIN);
 	bool light = ui_theme_light();
 	SDL_Color ink = gold ? (light ? (SDL_Color) { 150, 96, 0, 255 } : C_GOLD) : light ? (SDL_Color) { 52, 54, 70, 255 } : (SDL_Color) { 214, 212, 226, 255 };
@@ -2116,7 +2130,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 		const char* off = row_disabled(key);
 		char val[48];
 		config_setting_text(cfg, st, val, sizeof(val));
-		if (off && !strcmp(key, "frame_buffer")) snprintf(val, sizeof(val), tr("Always on here"));
+		if (off && !strcmp(key, "frame_buffer")) snprintf(val, sizeof(val), "%s", tr("Off"));
 		bool has = game_has(st);
 		SDL_Color vc = off ? C_DIS : ui_value_color(sel);
 		ui_inactive(off != NULL);
@@ -2145,6 +2159,30 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 				static char both[400];
 				snprintf(both, sizeof(both), "%s %s", tr("Always for all games."), tr(st->note));
 				note = both;
+			}
+			/* On the Duo, Run-ahead at 2: the games that need more than its
+			 * lowest performance mode for it (the owner, Dec 17, 2026, from
+			 * the Duo's runs and from playing). Yoshi's Island holds full
+			 * speed in medium (15.0 ms a frame; 18.0 and 51 frames a second
+			 * below it), and with Video clips on, a millisecond more a frame,
+			 * only in high (13.7 ms; 16.1 and 56 in medium); below that it
+			 * lowers itself to 1. Symphony of the Night holds everywhere
+			 * without clips; with them it takes high at 1 frame as at 2 (most
+			 * of its cost is the state, whatever the frames), and below that
+			 * run-ahead turned itself off in the owner's play. */
+			const char* device;
+			int mm;
+			const bool clips = cfg->clipSeconds > 0;
+			if (!off && !strcmp(key, "run_ahead") && ((yiOn && cfg->runAhead >= 2) || (sot && clips && cfg->runAhead >= 1)) && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
+				static int said; /* (once each: for a test's log) */
+				int which = sot ? 4 : clips ? 2 : 1;
+				if (!(said & which)) {
+					said |= which;
+					fprintf(stderr, "menu: Run-ahead's note is %s's on the Duo (%s performance mode%s)\n", sot ? "Symphony of the Night" : "Yoshi's Island", clips ? "clips on: high" : "medium", sot ? "" : " for 2 frames");
+				}
+				note = sot ? N_("With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.")
+				     : clips ? N_("With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.")
+				             : N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
 			}
 		}
 	}

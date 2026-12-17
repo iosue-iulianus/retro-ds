@@ -3409,7 +3409,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 #ifdef __ANDROID__
 	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
 #endif
-	                                                          "show_fps", "frame_buffer", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance", NULL } },
+	                                                          "show_fps", "frame_buffer", "run_ahead", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance", NULL } },
 	{ N_("Integrations"), N_("Achievements, art, frontends"), GAME_ICON_INTEGRATIONS, { NULL }, integrations, NGROUPS(integrations) },
 };
 /* a two-pane page's groups (n: how many), or NULL for a page of rows */
@@ -3459,6 +3459,7 @@ static const char* set_row_off(const Config* cfg, const char* key) {
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
 	if (!strncmp(key, "steamgriddb_", 12) && !cfg->sgdbOn) return N_("SteamGridDB art is off: switch it on in Settings > Integrations.");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
+	if (!strcmp(key, "frame_buffer") && cfg->runAhead > 0) return N_("Off while Run-ahead is on: it would add back a frame of delay"); /* (as the pause menu's row, #135) */
 #ifndef __ANDROID__
 	if (!strcmp(key, "rom_dir_xbox")) return N_("Can't be changed here"); /* (as the other folders here) */
 #endif
@@ -4032,7 +4033,25 @@ static void draw_pane_pic(const Config* cfg, int scr, int nv, int pics) {
 }
 
 /* a row's note: what it does (NULL: none) */
-static const char* row_note(const Setting* st, const char* id) {
+static const char* row_note(const Config* cfg, const Setting* st, const char* id) {
+	/* Run-ahead at 2 on the Duo: Yoshi's Island's performance modes (the
+	 * owner, Dec 17, 2026: no game is open here to say it in, as its pause
+	 * menu's row does; in place of the line about Frame buffer, whose own
+	 * row is greyed above and says why). From the Duo's runs: 2 frames hold
+	 * in medium, and with Video clips on only in high. */
+	const char* device;
+	int mm;
+	/* (with Video clips on, Symphony of the Night takes high too, at 1 frame as at 2: the owner's play, Dec 17, 2026) */
+	const bool clips = cfg->clipSeconds > 0;
+	if (st && !strcmp(st->key, "run_ahead") && cfg->runAhead >= (clips ? 1 : 2) && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
+		static int said; /* (once each: for a test's log) */
+		if (!(said & (clips ? 2 : 1))) {
+			said |= clips ? 2 : 1;
+			fprintf(stderr, "settings: Run-ahead's note names %s on the Duo\n", clips ? "Yoshi's Island and Symphony of the Night with clips on (high performance mode)" : "Yoshi's Island's performance modes");
+		}
+		return clips ? N_("Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.")
+		             : N_("Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).");
+	}
 	if (st && unlock_sound_row(st->key) && nScreens < 2) {
 		/* (one screen: no hint pill to say it) */
 		static char line[300];
@@ -4133,7 +4152,7 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 		/* (every row greyed out, as Library Logos with SteamGridDB's art off: why) */
 		ui_font_wrap(scr, TF_BODY, tx, area.y, tw, px * 4, tr(set_row_off(cfg, ids[0])), C_DIM);
 	} else if (paneFocus == 1 && paneRow < n) {
-		const char* t1 = row_note(rows[paneRow], ids[paneRow]);
+		const char* t1 = row_note(cfg, rows[paneRow], ids[paneRow]);
 		const char* t2 = NULL;
 		char problem[400];
 		if (!rows[paneRow] && !strcmp(ids[paneRow], "@sgdb_key")) sgdb_key_notes(&t1, &t2, problem, sizeof(problem));
@@ -4316,6 +4335,7 @@ static void draw_set_row(const Config* cfg, int scr, SDL_Rect r, const Setting* 
 	char val[48];
 	config_setting_text(cfg, st, val, sizeof(val));
 	bool off = set_row_off(cfg, id) != NULL;
+	if (off && !strcmp(id, "frame_buffer")) snprintf(val, sizeof(val), "%s", tr("Off")); /* (as it is, with Run-ahead on: the pause menu's row says the same, #135) */
 	/* (the value keeps at most 55% of the row, the label the rest; a row too narrow for both, as
 	 * in a two-pane page on the Thor, sets both smaller alike rather than the label alone) */
 	int vcap = fit_cap(TF_BOLD, px * 5, r.w * 55 / 100, val), vw = ui_font_width(TF_BOLD, vcap, val);
@@ -4367,7 +4387,7 @@ static void draw_set_page(const Config* cfg, int scr, int page, int sel) {
 		int bh = SDL_max(bw * 3, th * SET_VIS / n), by = a.y + (th - bh) * setTop / SDL_max(1, n - SET_VIS);
 		ui_fill_round(scr, (SDL_Rect) { bx, by, bw, bh }, ui_value_color(false), px);
 	}
-	const char* note = sel < n ? row_note(rows[sel], ids[sel]) : NULL;
+	const char* note = sel < n ? row_note(cfg, rows[sel], ids[sel]) : NULL;
 	if (sel < n && !rows[sel] && !strcmp(ids[sel], "@sgdb_key")) {
 		const char* how, * second;
 		char problem[200];

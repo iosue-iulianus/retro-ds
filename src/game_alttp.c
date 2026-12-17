@@ -102,6 +102,13 @@ static float altItemsUp = 1;
 static Uint64 altSlideT;
 /* ALTTP-7, ALTTP-12: where there's no map, the logo (houses and caves, the
  * special areas such as Zora's waterfall); the items slide over black */
+/* #135: the sword comes down the second screen into the game's: both from
+ * the same frame, so the game's screen shows the real one meanwhile */
+bool alt_ahead_hold(void) {
+	int y;
+	return alt && alttp_title_sword(alt, &y);
+}
+
 bool alt_no_map(void) {
 	return alt && (alttp_in_special(alt) || alttp_in_house_or_cave(alt));
 }

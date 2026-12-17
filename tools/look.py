@@ -244,7 +244,13 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     # (update_check: the game list asks GitHub for the latest release as it
     # opens; a test doesn't go on the network unless its settings say so)
     cmd = [app or APP, "--save_dir=" + saves, "--quick_bar_hint=0", "--audio_auto=0", "--update_check=0", "--screen_gap_mm=%d" % GAP_MM, "--input-script=" + spath]
-    for k, v in (settings or {}).items():
+    # (run_ahead: the app's default is 2 frames, which shows the game's screen
+    # two frames on; a test's pictures are of the real frame unless its
+    # settings say otherwise. "run_ahead": None leaves the app's own default)
+    settings = dict({"run_ahead": 0}, **(settings or {}))
+    for k, v in settings.items():
+        if v is None:
+            continue
         if v == "{xbox}":
             # (the run's own Xbox games folder, with a stand-in NFL 2K5 disc: tools/xbox_disc.py, #128)
             import xbox_disc

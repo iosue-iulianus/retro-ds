@@ -198,6 +198,10 @@ msgid "0.5 s"
 msgstr ""
 
 #: src/config.c
+msgid "1 frame"
+msgstr ""
+
+#: src/config.c
 msgid "1 minute"
 msgstr ""
 
@@ -239,6 +243,10 @@ msgstr ""
 
 #: src/config.c
 msgid "192 ms"
+msgstr ""
+
+#: src/config.c
+msgid "2 frames"
 msgstr ""
 
 #: src/config.c
@@ -450,10 +458,6 @@ msgstr ""
 
 #: src/pause_menu.c
 msgid "Always for all games."
-msgstr ""
-
-#: src/pause_menu.c
-msgid "Always on here"
 msgstr ""
 
 #: src/pause_menu.c
@@ -1769,6 +1773,18 @@ msgid "Left stick: up"
 msgstr ""
 
 #: src/config.c
+msgid "Less input delay, more work for the device. Frame buffer is off with it."
+msgstr ""
+
+#: src/library.c
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
+msgstr ""
+
+#: src/library.c
+msgid "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo."
+msgstr ""
+
+#: src/config.c
 msgid "Let the system decide"
 msgstr ""
 
@@ -2197,6 +2213,10 @@ msgstr ""
 
 #: src/ra.c
 msgid "Off while a patch is on"
+msgstr ""
+
+#: src/library.c src/pause_menu.c
+msgid "Off while Run-ahead is on: it would add back a frame of delay"
 msgstr ""
 
 #: src/config.c
@@ -2913,6 +2933,18 @@ msgstr ""
 
 #: src/library.c
 msgid "Run the setup again any time: Settings > System > Setup."
+msgstr ""
+
+#: src/config.c
+msgid "Run-ahead"
+msgstr ""
+
+#: src/game.c
+msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device."
+msgstr ""
+
+#: src/game.c
+msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
 msgstr ""
 
 #: src/pause_menu.c
@@ -4211,6 +4243,14 @@ msgid "with the unchanged game (%s)"
 msgstr ""
 
 #: src/pause_menu.c
+msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
+msgstr ""
+
+#: src/pause_menu.c
+msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr ""
+
+#: src/pause_menu.c
 msgid "without"
 msgstr ""
 
@@ -4248,6 +4288,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Y"
+msgstr ""
+
+#: src/pause_menu.c
+msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
 msgstr ""
 
 #: src/library.c

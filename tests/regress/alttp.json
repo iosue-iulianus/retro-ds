@@ -386,6 +386,50 @@
    "expect": "Every item select's writes on the game's list; a write off it refused, nothing written."
   },
   {
+   "id": "alttp-run-ahead",
+   "rules": [],
+   "golden": [],
+   "expect": "#135, run-ahead at 2 against none, Link walking outside his house: the second screen is pixel for pixel the same in both runs; the game's screen shows him two frames on.",
+   "state": "harness-lw-day-outside",
+   "script": [
+    "30 DOWN",
+    "60 SHOT:walk",
+    "75 DOWN+LEFT",
+    "90 SHOT:walk2",
+    "91 -"
+   ],
+   "checks": [
+    {
+     "type": "run_ahead",
+     "frames": 2,
+     "second": "top",
+     "what": "the second screen is the same with run-ahead at 2; only the game's screen is ahead (#135)"
+    }
+   ]
+  },
+  {
+   "id": "alttp-run-ahead-title-sword",
+   "rules": [
+    "ALTTP-14"
+   ],
+   "golden": [],
+   "expect": "#135: while the title's sword comes down the top screen into the game's, run-ahead at 2 changes neither screen: the sword's two parts are placed from the same frame.",
+   "script": [
+    "760 SHOT:sword",
+    "800 SHOT:sword2",
+    "840 SHOT:sword3"
+   ],
+   "checks": [
+    {
+     "type": "run_ahead",
+     "frames": 2,
+     "second": "top",
+     "game": "same",
+     "what": "with run-ahead at 2 both screens are as with it off: the game's screen holds the real frame here (#135)"
+    }
+   ]
+  },
+  {
    "id": "alttp-soak",
    "rules": [
     "ALTTP-1",
