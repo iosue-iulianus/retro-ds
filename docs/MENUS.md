@@ -438,8 +438,9 @@ desktop the row is there only in a scripted run; `RETRODS_HAPTICS=0` or
 
 ## Run-ahead
 
-**Run-ahead** (#135; Off by default, 1 frame or 2; a game can have its
-own): a press shows on the game's screen that many frames sooner. Each
+**Run-ahead** (#135; Off, 1 frame or 2, and 2 by default on every device:
+the owner, Dec 17, 2026; a game can have its own): a press shows on the
+game's screen that many frames sooner. Each
 frame of play, the game runs its real frame with the buttons as they are,
 then that many more with the same buttons, and is put back; the game's
 screen shows the last of those. Most of these games answer a press 3 or 4

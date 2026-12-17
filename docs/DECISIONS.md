@@ -139,7 +139,10 @@ are any.
   the second screens read the real frame, never one run ahead, and sound
   comes from the real frame only. Why: a frame run ahead is a guess that
   the buttons stay as they are; a second screen, an achievement or a save
-  must never act on a guess. **Off, 1 or 2 frames, no more:** *"2 is the
+  must never act on a guess. **On by default, at 2 frames, on every
+  device** (*"just enable it for all"*: the other handhelds are no slower
+  than the Duo, and a game a device can't hold it in lowers it by itself
+  and says so). **Off, 1 or 2 frames, no more:** *"2 is the
   max run ahead we should strive for"* (the games here answer a press in
   3 or 4 frames of their own, and the Duo doesn't hold 3 on bsnes). **Not
   with the frame buffer:** *"Run ahead with frame buffer is pointless"*

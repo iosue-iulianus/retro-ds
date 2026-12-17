@@ -365,7 +365,10 @@ picture is judged against before it's approved). Then one of three kinds:
   game pixels, 0.5 for the scaled picture's blended edge). It says how far
   out the cover reaches on each side, in screen and game pixels, and fails
   when no cover was up. Every case that shows a cover gets one. And
-  `run_ahead` (#135): the case runs a second time with `run_ahead` at
+  `run_ahead` (#135; look's, the suite's and duo-run's runs ask for none
+  unless their settings give one, so their pictures are the real frame's;
+  `"run_ahead": null` leaves the app's default, 2): the case runs a second
+  time with `run_ahead` at
   `frames` (2); in every picture the second screen (`"second"`: top or
   bottom) must be pixel for pixel the first run's, and the game's screen
   ahead in at least one (`"game": "leads"`, or nothing was checked) or, in

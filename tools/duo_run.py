@@ -296,6 +296,10 @@ def main():
                    "mkdir -p '%s/states/steamgriddb/'\"$d\"; for f in art.cfg look.cfg hero.png hero.jpg hero.webp logo.png logo.webp; do "
                    "[ -f \"$d/$f\" ] && cp \"$d/$f\" '%s/states/steamgriddb/'\"$d/$f\"; done; done; true" % (RUN, HOME, RUN, RUN), check=True)
             args += ["--steamgriddb=1", "--steamgriddb_key=offlinetestkey1"]
+        # (run_ahead: none unless the run says so, as look's and the suite's runs: the Duo's pictures
+        # and frame times stay the real frame's, to hold against the PC's and against earlier runs)
+        if not any(s.split("=", 1)[0] == "run_ahead" for s in a.set):
+            args.append("--run_ahead=0")
         for s in a.set:
             args.append("--" + s)
         if a.state.startswith("device:"):

@@ -6,9 +6,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
-- **Run-ahead** (#135): less input delay. With Run-ahead at 1 or 2 frames
-  (the pause menu's System page, or Settings > Speed and Sound; Off by
-  default), your buttons show on the game screen that many frames sooner:
+- **Run-ahead** (#135): less input delay, on by default. With Run-ahead
+  at 1 or 2 frames (2 unless you change it: the pause menu's System page,
+  or Settings > Speed and Sound), your buttons show on the game screen
+  that many frames sooner:
   Super Mario World's jump shows 4 frames after the press without it and 2
   with two. Only the game screen changes: the second screen, the sound,
   saves, states, rewind and RetroAchievements work from the real game as
