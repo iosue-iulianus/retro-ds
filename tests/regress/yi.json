@@ -440,7 +440,39 @@
     {
      "type": "log",
      "what": "the label is the row's note",
-     "match": "^menu: Run-ahead's note is Yoshi's Island's on the Duo"
+     "match": "^menu: Run-ahead's note is Yoshi's Island's on the Duo \\(medium performance mode"
+    }
+   ]
+  },
+  {
+   "id": "yi-run-ahead-duo-label-clips",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "run_ahead": 2,
+    "clip_seconds": 60
+   },
+   "expect": "#135 (the owner, Dec 17, 2026): the same row with Video clips on (the setting; the PC records none): the label is the clips one, \"With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.\", on two lines in its capsule.",
+   "state": "harness-1-1-run",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 L",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+16 SHOT:row"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the clips label is the row's note",
+     "match": "^menu: Run-ahead's note is Yoshi's Island's on the Duo \\(clips on: high performance mode"
+    },
+    {
+     "type": "no_log",
+     "what": "not the medium one",
+     "match": "^menu: Run-ahead's note is Yoshi's Island's on the Duo \\(medium"
     }
    ]
   },

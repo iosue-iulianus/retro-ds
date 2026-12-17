@@ -15,7 +15,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   before. It is more work for the device: the Retroid Pocket Duo holds 2
   frames in the Super Nintendo and PlayStation games measured; Yoshi's
   Island (the Super FX) holds 1, and 2 in the Duo's medium performance
-  mode (its row says so), and a game that can't keep full speed lowers it
+  mode, or its high one with Video clips on (its row says so), and a game that can't keep full speed lowers it
   by itself and says so. Frame buffer is off while it's on.
 - **RetroDS comes back after updating itself** (#89, Android): Android
   closes RetroDS to install an update. Afterwards a notification, "RetroDS

@@ -2161,15 +2161,22 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 				note = both;
 			}
 			/* Yoshi's Island on the Duo, Run-ahead at 2 (the owner, Dec 17,
-			 * 2026, from the Duo's runs: 15.0 ms a frame and full speed in
-			 * its medium performance mode; 18.0 ms and 51 frames a second in
-			 * the one below, where it lowers itself to 1) */
+			 * 2026, from the Duo's runs). Without clips it holds full speed
+			 * in the Duo's medium performance mode (15.0 ms a frame; 18.0 and
+			 * 51 frames a second in the mode below). With Video clips on, a
+			 * millisecond more a frame, only in its high one (13.7 ms; 16.1
+			 * and 56 in medium). Below that it lowers itself to 1. */
 			const char* device;
 			int mm;
 			if (!off && !strcmp(key, "run_ahead") && cfg->runAhead >= 2 && yiOn && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
-				static bool said; /* (once: for a test's log) */
-				if (!said) said = true, fprintf(stderr, "menu: Run-ahead's note is Yoshi's Island's on the Duo (medium performance mode for 2 frames)\n");
-				note = N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
+				const bool clips = cfg->clipSeconds > 0;
+				static int said; /* (once each: for a test's log) */
+				if (!(said & (clips ? 2 : 1))) {
+					said |= clips ? 2 : 1;
+					fprintf(stderr, "menu: Run-ahead's note is Yoshi's Island's on the Duo (%s performance mode for 2 frames)\n", clips ? "clips on: high" : "medium");
+				}
+				note = clips ? N_("With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.")
+				             : N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
 			}
 		}
 	}

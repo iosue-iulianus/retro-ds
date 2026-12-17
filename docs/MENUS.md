@@ -495,9 +495,11 @@ performance mode (`performance_mode` 1, the owner's switch: 15.0 ms a
 frame, never lowered). **Its label** (the owner, Dec 17, 2026): in Yoshi's
 Island on the Duo, with Run-ahead at 2, the row's note on the pause menu
 is "Yoshi's Island requires medium performance mode on the Duo for 2
-frames of run-ahead. Otherwise run-ahead defaults to 1." (in the mode
-below, the step-down that follows is what lowers it); not on other devices
-(`ui_known_gap`'s device). (Yoshi's Island's are from after its
+frames of run-ahead. Otherwise run-ahead defaults to 1.", and with Video
+clips on "With Video clips on, Yoshi's Island requires high performance
+mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to
+1." (in a mode below, the step-down that follows is what lowers it); not
+on other devices (`ui_known_gap`'s device). (Yoshi's Island's are from after its
 art was made: while a first start makes it on a hidden copy of the core,
 28.9 s on the Duo, a frame took 7.9 ms, and 15.8 with run-ahead at 1.)
 **A game that can't keep full speed steps down by itself:** when a
@@ -517,8 +519,11 @@ emulation (its sound going to the AAC encoder on the game's thread) and
 and Symphony of the Night (12.9 to 13.0) hold 59.8 to 59.9 with a clip of
 30 seconds or a minute, at 30 or 60 frames a second. Yoshi's Island
 doesn't: 16.1 ms, 55 to 56 frames a second, so with clips on it lowers
-itself to 1 frame even in medium mode (12.6 ms, 59.9). The step-down goes
-by the whole turn's emulation for that reason, the clip's part included.
+itself to 1 frame even in medium mode (12.6 ms, 59.9). In the Duo's high
+performance mode (`performance_mode` 2) it holds 2 with a 1-minute clip at
+30 or 60 frames a second: 13.6 to 13.7 ms, 59.8, never lowered; hence its
+second label. The step-down goes by the whole turn's emulation for that
+reason, the clip's part included.
 
 ## Where settings are kept
 
