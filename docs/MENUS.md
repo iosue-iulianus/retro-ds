@@ -9,10 +9,13 @@ reads the same in either.
 
 ## The pause menu
 
-Opened by a tap on the game screen, L3, or the menu hotkey (Select + Start
+Opened by a tap on the game screen or the menu hotkey (Select + Start
 on Android, where the system keeps HOME; the device's Back button also
 opens it, `docs/ANDROID.md`, "Buttons"). The game pauses; the second screen
 keeps its picture.
+
+L3 opens nothing, as the hotkey button or not (the owner, Dec 17, 2026,
+#164: it was pressed by accident when playing with the stick).
 
 **Back (HOME on the desktop) inside the menu steps back, as B** (the
 owner, Dec 13, 2026, #124): from a screen the menu opened (the cheats, the
