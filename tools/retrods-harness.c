@@ -163,6 +163,18 @@
  *                          into $1600 for its party in the menu)
  *   dumpram NAME           OUTDIR/NAME.ram: the 128 KB of work RAM
  *   dumpvram NAME          OUTDIR/NAME.vram: the 64 KB of video RAM
+ *   runahead KEYS [FRAMES] run-ahead (emu_frame_ahead, #135) at 1 to 4
+ *                          frames against none, each from the same moment:
+ *                          FRAMES (600) with KEYS and the pad's directions
+ *                          by turns, and after every frame the real frame's
+ *                          memory, video memory, picture and sound compared
+ *                          (they must be the same: "DIFFERENT" if not), and
+ *                          the states at the end; then KEYS pressed and
+ *                          held, and the frames until the picture shown
+ *                          differs from the one with nothing pressed. A
+ *                          script with it opens the copies with their
+ *                          sound on, and should run nothing before it but
+ *                          `load` (see runahead_cmd)
  *   copy                   A's state into B (timed)
  *   mapcap NAME [opts]     copy A into B, press a button on B and run B
  *                          until the screen is up and settled; writes
@@ -1881,6 +1893,158 @@ static void bench(int frames) {
 	free(tmp2);
 }
 
+/* ---- run-ahead (#135): the real frame must be the same with it on */
+
+static uint64_t fnv(uint64_t h, const void* data, size_t n) {
+	const uint8_t* p = data;
+	for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull;
+	return h;
+}
+#define FNV0 1469598103934665603ull
+
+typedef struct {
+	uint64_t mem, vram, pic;
+} AheadSig;
+
+/* a run's sound, every sample in order */
+typedef struct {
+	int16_t* s;
+	size_t n, cap; /* stereo frames */
+} AheadSound;
+
+/* the frame just run, as everything but the game's screen reads it; its
+ * sound added to snd (NULL: thrown away) */
+static void ahead_sig(Emu* e, AheadSig* g, AheadSound* snd) {
+	size_t n = 0;
+	const uint8_t* m = emu_memory(e, EMU_MEM_WRAM, &n);
+	g->mem = m ? fnv(FNV0, m, n) : 0;
+	m = emu_memory(e, EMU_MEM_VRAM, &n);
+	g->vram = m ? fnv(FNV0, m, n) : 0;
+	g->pic = fnv(fnv(FNV0, &e->w, sizeof e->w), e->fb, (size_t) e->w * e->h * 4);
+	static int16_t smp[4096 * 2];
+	size_t got;
+	while ((got = emu_audio_read(e, smp, 4096)) > 0) {
+		if (!snd) continue;
+		if (snd->n + got > snd->cap) snd->cap = (snd->n + got) * 2, snd->s = realloc(snd->s, snd->cap * 4);
+		memcpy(snd->s + snd->n * 2, smp, got * 4);
+		snd->n += got;
+	}
+}
+
+/* the picture the game's screen shows */
+static uint64_t ahead_shown(const Emu* e) {
+	if (e->ahead > 0) return fnv(fnv(FNV0, &e->aheadW, sizeof e->aheadW), e->aheadFb, (size_t) e->aheadW * e->aheadH * 4);
+	return fnv(fnv(FNV0, &e->w, sizeof e->w), e->fb, (size_t) e->w * e->h * 4);
+}
+
+/* Two runs' sound, sample for sample; *diff: how many differ */
+static bool ahead_same_sound(const AheadSound* a, const AheadSound* b, size_t* diff) {
+	*diff = a->n > b->n ? a->n - b->n : b->n - a->n;
+	for (size_t i = 0; i < a->n && i < b->n; ++i) *diff += a->s[i * 2] != b->s[i * 2] || a->s[i * 2 + 1] != b->s[i * 2 + 1];
+	return !*diff;
+}
+
+/* KEYS and the directions by turns, changing every 7 frames: presses that
+ * land on every phase of a run-ahead step */
+static uint32_t ahead_keys(uint32_t keys, int i) {
+	const uint32_t turn[6] = { keys, K_RIGHT, keys | K_LEFT, 0, K_DOWN, keys | K_UP };
+	return turn[(i / 7) % 6];
+}
+
+/* Against what the real frames are compared. A core with a second copy
+ * (bsnes): B, run frame for frame beside A with no run-ahead. bsnes's
+ * resampler and the buffer it hands its sound over in are outside its
+ * states and live on from run to run, so one copy's sound can't be held
+ * against its own of an earlier run; A's and B's can, as long as both have
+ * made the same sound until now (none, with nothing run before this; then
+ * each run here that comes out the same leaves them so). A core with one
+ * copy (SwanStation, which keeps nothing of the kind): A's own run without
+ * run-ahead, first. */
+static void runahead_cmd(Emu* a, uint32_t keys, const char* keyName, int frames) {
+	enum { LAG = 90, MOST = 4 };
+	Emu* b = inst[1].core ? &inst[1] : NULL;
+	if (frames <= 0) frames = 600;
+	size_t n = emu_state_size(a);
+	uint8_t* start = malloc(n);
+	uint8_t* endRef = calloc(1, n);
+	uint8_t* end = calloc(1, n);
+	AheadSig* ref = calloc((size_t) frames, sizeof *ref);
+	AheadSound sndRef = { 0 }, snd = { 0 };
+	if (!start || !endRef || !end || !ref || !emu_state_save(a, start)) {
+		printf("runahead: FAILED (no state)\n");
+		return;
+	}
+	if (b && b->frames != a->frames) printf("runahead: A has run %lu frames and B %lu: their sound may not compare\n", a->frames, b->frames);
+	bool same[MOST + 1] = { false };
+	char why[MOST + 1][240] = { "" };
+	double ms[MOST + 1] = { 0 };
+	size_t samples[MOST + 1] = { 0 };
+	for (int ahead = b ? 1 : 0; ahead <= MOST; ++ahead) {
+		AheadSig g, gb;
+		emu_state_load(a, start);
+		ahead_sig(a, &g, NULL); /* (the sound still waiting isn't this run's) */
+		if (b) emu_state_load(b, start), ahead_sig(b, &gb, NULL);
+		snd.n = 0;
+		if (b || !ahead) sndRef.n = 0;
+		int dMem = 0, dVram = 0, dPic = 0, none = 0, first = -1;
+		double plain = 0;
+		for (int i = 0; i < frames; ++i) {
+			double t0 = now_ms();
+			emu_frame_ahead(a, ahead_keys(keys, i), ahead);
+			ms[ahead] += (now_ms() - t0) / frames;
+			if (ahead && !a->ahead) ++none;
+			ahead_sig(a, &g, ahead ? &snd : &sndRef);
+			if (b) {
+				t0 = now_ms();
+				emu_frame(b, ahead_keys(keys, i));
+				plain += (now_ms() - t0) / frames;
+				ahead_sig(b, &ref[i], &sndRef);
+			} else if (!ahead) {
+				ref[i] = g;
+				continue;
+			}
+			bool bad = g.mem != ref[i].mem || g.vram != ref[i].vram || g.pic != ref[i].pic;
+			dMem += g.mem != ref[i].mem, dVram += g.vram != ref[i].vram, dPic += g.pic != ref[i].pic;
+			if (bad && first < 0) first = i;
+		}
+		if (b) ms[0] = plain;
+		if (b) emu_state_save(b, endRef);
+		emu_state_save(a, ahead ? end : endRef);
+		if (!ahead) continue;
+		size_t dState = 0, dSound = 0;
+		for (size_t k = 0; k < n; ++k) dState += end[k] != endRef[k];
+		bool sameSound = ahead_same_sound(&sndRef, &snd, &dSound);
+		samples[ahead] = snd.n;
+		same[ahead] = !dMem && !dVram && !dPic && sameSound && !dState && !none;
+		if (!same[ahead]) snprintf(why[ahead], sizeof why[ahead], " (frames differing: memory %d, video memory %d, picture %d, the first %d; sound: %zu samples of %zu; the state at the end: %zu bytes; no picture run ahead in %d frames)",
+		                           dMem, dVram, dPic, first, dSound, snd.n, dState, none);
+	}
+
+	/* KEYS pressed and held from the first frame: how many frames run
+	 * before the game's screen shows a picture it wouldn't have. (After
+	 * the comparisons: only A runs here.) */
+	int lag[MOST + 1] = { 0 };
+	for (int ahead = 0; ahead <= MOST; ++ahead) {
+		uint64_t still[LAG];
+		emu_state_load(a, start);
+		for (int i = 0; i < LAG; ++i) emu_frame_ahead(a, 0, ahead), still[i] = ahead_shown(a);
+		emu_state_load(a, start);
+		for (int i = 0; i < LAG && !lag[ahead]; ++i) {
+			emu_frame_ahead(a, keys, ahead);
+			if (ahead_shown(a) != still[i]) lag[ahead] = i + 1;
+		}
+	}
+	printf("runahead 0: %d frames, %.3f ms a frame; %s shows in frame %d after the press\n", frames, ms[0], keyName, lag[0]);
+	for (int ahead = 1; ahead <= MOST; ++ahead) {
+		printf("runahead %d: the real frame %s in %d frames (memory, video memory, picture, %zu samples of sound, the state at the end)%s; %.3f ms a frame; %s shows in frame %d after the press (%d without)\n",
+		       ahead, same[ahead] ? "the same" : "DIFFERENT", frames, samples[ahead], why[ahead], ms[ahead], keyName, lag[ahead], lag[0]);
+	}
+	AheadSig g;
+	emu_state_load(a, start);
+	ahead_sig(a, &g, NULL);
+	free(start), free(endRef), free(end), free(ref), free(sndRef.s), free(snd.s);
+}
+
 /* ---- Symphony of the Night (src/sotn.c): the second screen as composed,
  * W x H of the game's pixels (384 x 216: the Duo's top screen at 5), with
  * the map cursor at its frame 40; the logo's place outlined */
@@ -1974,9 +2138,17 @@ int main(int argc, char** argv) {
 			return 1;
 		}
 	}
+	/* (a script with `runahead` compares the sound too: opened with it on) */
+	bool sound = false;
+	{
+		FILE* sf = fopen(argv[4], "r");
+		char l[1024];
+		while (sf && fgets(l, sizeof l, sf)) sound = sound || !strncmp(l + strspn(l, " \t"), "runahead", 8);
+		if (sf) fclose(sf);
+	}
 	/* (one core copy for a system that has one: instance B stays closed) */
 	for (int i = 0; i < 2 && i < sys->coreCopies; ++i) {
-		if (!emu_open(&inst[i], rom, i == 0 && save[0] ? save : NULL, false)) return 1;
+		if (!emu_open(&inst[i], rom, i == 0 && save[0] ? save : NULL, sound)) return 1;
 	}
 	size_t wn = 0, sn = 0;
 	emu_memory(&inst[0], EMU_MEM_WRAM, &wn);
@@ -2859,6 +3031,8 @@ int main(int argc, char** argv) {
 			printf("copy: %zu bytes, %.3f ms%s\n", n, ms, ms < 0 ? " FAILED" : "");
 		} else if (!strcmp(cmd, "mapcap")) {
 			mapcap(p + strlen("mapcap"));
+		} else if (!strcmp(cmd, "runahead")) {
+			runahead_cmd(e, parse_keys(s1), s1, atoi(s2));
 		} else if (!strcmp(cmd, "bench")) {
 			bench(*s1 ? atoi(s1) : 600);
 		} else if (!strcmp(cmd, "keysfirst")) {
