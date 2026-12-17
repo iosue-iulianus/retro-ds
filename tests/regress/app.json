@@ -1128,6 +1128,63 @@
    "never_log": []
   },
   {
+   "id": "app-l3-opens-nothing",
+   "rules": [],
+   "expect": "#164: L3 (the left stick pressed in) opens nothing in a game: pressed twice on the overworld, the game plays on with no menu (it opened the pause menu before, and players with the stick pressed it by accident). A tap on the game screen then opens the pause menu, as before. (Back, HOME here, and Select + Start: app-pause-back-steps-back, app-pause-combo-then-back.)",
+   "state": "harness-file1-overworld",
+   "golden": [],
+   "script": [
+    "60 L3",
+    "+4 -",
+    "+10 L3",
+    "+4 -",
+    "+30 SHOT:after-l3",
+    "+4 TAP:bottom:0.5,0.5",
+    "+4 -",
+    "+30 SHOT:tapped"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the tap opened the menu once",
+     "match": "\\A(?:(?!menu: opened)[^\\n]*\\n)*menu: opened\\n(?:(?!menu: opened)[^\\n]*\\n)*\\Z"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-l3-hotkey-alone-nothing",
+   "rules": [],
+   "expect": "#164: with L3 as the hotkey button, L3 tapped alone opens nothing (it opened the pause menu before); held with R it still saves the quick state ('State saved.' over the game), and no menu opens when it's let go.",
+   "state": "harness-file1-overworld",
+   "settings": {
+    "hotkey": "l3"
+   },
+   "golden": [],
+   "script": [
+    "60 L3",
+    "+4 -",
+    "+30 SHOT:l3-alone",
+    "+10 L3",
+    "+4 L3+R",
+    "+6 -",
+    "+20 SHOT:saved"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "L3 + R saved",
+     "match": "hotkey: save_state"
+    },
+    {
+     "type": "no_log",
+     "what": "no menu",
+     "match": "menu: opened"
+    }
+   ],
+   "never_log": []
+  },
+  {
    "id": "app-setup-walk",
    "heavy": true,
    "rules": [],
