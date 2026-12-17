@@ -26,6 +26,10 @@
 # (one is given at a time) clearing them put back only the last, and the
 # rest stayed in the game till it was loaded again (Yoshi's Island's YI-18
 # sounds back on: half a change left in its code).
+# And for run-ahead (#135): a frame the frontend flags as run ahead and
+# taken back (GET_AUDIO_VIDEO_ENABLE with the fast-savestates flag) sends
+# no sound to bsnes's resampler, which no state holds (so the real frames'
+# sound stays whole), and draws nothing when no picture is wanted either.
 #
 # SwanStation (GPLv3, its sources GPLv2 or later) is built with CMake and
 # scripts/cores/swanstation-vram.patch: its libretro port exposes no video

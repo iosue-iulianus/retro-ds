@@ -135,6 +135,16 @@ are any.
   a second screen of its own shows its logo. A state saved with another
   file of the same disc (`.cue`, `.chd`, `.pbp`) just loads; there is no
   "convert your states?" menu (Dec 9, 2026, #40).
+- **Run-ahead shows on the game's screen only** (Dec 17, 2026, #135):
+  the second screens read the real frame, never one run ahead, and sound
+  comes from the real frame only. Why: a frame run ahead is a guess that
+  the buttons stay as they are; a second screen, an achievement or a save
+  must never act on a guess. **Off, 1 or 2 frames, no more:** *"2 is the
+  max run ahead we should strive for"* (the games here answer a press in
+  3 or 4 frames of their own, and the Duo doesn't hold 3 on bsnes). **Not
+  with the frame buffer:** *"Run ahead with frame buffer is pointless"*
+  (one adds a frame of delay, the other takes frames away): Frame buffer
+  is off while Run-ahead is on.
 - **A Link to the Past's seen map belongs to each save file** (Nov 22,
   2026), as do the player's markers. US ROMs first; other regions when
   asked for.

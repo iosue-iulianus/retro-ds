@@ -6,6 +6,16 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Run-ahead** (#135): less input delay. With Run-ahead at 1 or 2 frames
+  (the pause menu's System page, or Settings > Speed and Sound; Off by
+  default), your buttons show on the game screen that many frames sooner:
+  Super Mario World's jump shows 4 frames after the press without it and 2
+  with two. Only the game screen changes: the second screen, the sound,
+  saves, states, rewind and RetroAchievements work from the real game as
+  before. It is more work for the device: the Retroid Pocket Duo holds 2
+  frames in the Super Nintendo and PlayStation games measured, but none in
+  Yoshi's Island (the Super FX), and a game that can't keep full speed lowers it
+  by itself and says so. Frame buffer is off while it's on.
 - **RetroDS comes back after updating itself** (#89, Android): Android
   closes RetroDS to install an update. Afterwards a notification, "RetroDS
   was updated. Tap to open.", opens it again with one tap (Android asks
