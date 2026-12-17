@@ -146,6 +146,10 @@ void emu_frame_blind(Emu* e, uint32_t keys);
  * (e->ahead says so; 0 and false when there is none: ahead 0, or the core
  * couldn't). Costs ahead frames and a state out and in. */
 bool emu_frame_ahead(Emu* e, uint32_t keys, int ahead);
+/* How many frames the hidden copies have run so far (every Emu opened
+ * without sound, on any thread): a change says the device was doing more
+ * than playing the game meanwhile. */
+unsigned long emu_hidden_frames(void);
 bool emu_cancelled(const Emu* e);
 void emu_reset(Emu* e);
 

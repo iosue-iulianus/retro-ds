@@ -164,18 +164,27 @@ static int run_ahead(void) {
  * step took longer on average than the frame has for it beside the drawing,
  * one frame fewer from here on, and the player told. The line is 92% of
  * the frame: on the Duo full speed held at 90% (Super Metroid at 2) and
- * not at 94% (Yoshi's Island at 1: 56 frames a second, the sound breaking
- * up). Not in a run that isn't paced. */
+ * not at 95% (Yoshi's Island at 1 while its art was being made: 53 to 56
+ * frames a second, the sound breaking up). Not in a run that isn't paced,
+ * nor over five seconds a hidden copy of the core ran in. */
 static void ahead_keep_up(double frameMs, bool paced) {
 	if (aheadTimed < 300) return;
 	double ms = aheadMs / aheadTimed, most = frameMs * 0.92;
 	aheadMs = 0, aheadTimed = 0;
+	/* (a hidden copy of the core ran meanwhile, making a logo or a game's
+	 * art: the device was doing more than playing, as it won't be for long.
+	 * Yoshi's Island's first start makes its art for half a minute on the
+	 * Duo, 15.8 ms a frame with run-ahead at 1 and 13.8 after) */
+	static unsigned long hiddenAt;
+	unsigned long hidden = emu_hidden_frames();
+	bool busy = hidden != hiddenAt;
+	hiddenAt = hidden;
 	/* RETRODS_RUN_AHEAD_KEEP=1 (measuring: scripts/duo-run.sh --env): never stepped down, its time said */
 	if (getenv("RETRODS_RUN_AHEAD_KEEP")) {
 		if (run_ahead()) fprintf(stderr, "frame %llu: run-ahead %d: %.2f ms a frame of %.1f (kept)\n", (unsigned long long) frameCount, run_ahead(), ms, frameMs);
 		return;
 	}
-	if (!paced || ms <= most || run_ahead_most() <= 0) return;
+	if (!paced || busy || ms <= most || run_ahead_most() <= 0) return;
 	++aheadCut;
 	int n = run_ahead_most();
 	fprintf(stderr, "frame %llu: run-ahead %d took %.1f ms a frame of %.1f: %d from here on (this run)\n", (unsigned long long) frameCount, n + 1, ms, frameMs, n);

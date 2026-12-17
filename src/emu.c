@@ -998,8 +998,16 @@ bool emu_cancelled(const Emu* e) {
 	return e->cancel && *e->cancel;
 }
 
+/* frames run by the copies that aren't the game being played (no sound
+ * kept: the logo's, the map's, a game's art run), on whatever thread */
+static unsigned long hiddenFrames;
+unsigned long emu_hidden_frames(void) {
+	return __atomic_load_n(&hiddenFrames, __ATOMIC_RELAXED);
+}
+
 static void run_frame(Emu* e, uint32_t keys, bool blind) {
 	if (!e->core || emu_cancelled(e)) return;
+	if (!e->audio) __atomic_add_fetch(&hiddenFrames, 1, __ATOMIC_RELAXED);
 	ENTER(e);
 	e->keys = keys & K_ALL;
 	e->blind = blind;

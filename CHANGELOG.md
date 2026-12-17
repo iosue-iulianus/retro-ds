@@ -13,7 +13,7 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   with two. Only the game screen changes: the second screen, the sound,
   saves, states, rewind and RetroAchievements work from the real game as
   before. It is more work for the device: the Retroid Pocket Duo holds 2
-  frames in the Super Nintendo and PlayStation games measured, but none in
+  frames in the Super Nintendo and PlayStation games measured and 1 in
   Yoshi's Island (the Super FX), and a game that can't keep full speed lowers it
   by itself and says so. Frame buffer is off while it's on.
 - **RetroDS comes back after updating itself** (#89, Android): Android
