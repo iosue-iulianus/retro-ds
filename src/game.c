@@ -141,9 +141,35 @@ static uint32_t aheadFb[EMU_MAX_W * EMU_MAX_H]; /* the frame on screen, while th
  * the states, rewind's buffer, the bug log and the hidden copies' snapshots
  * are the real frame's, as with it off. Not while fast-forwarding or
  * rewinding. With the frame buffer the worker runs the whole step. */
+static bool ahead_hold(void);
+/* A game the device can't run that far ahead at full speed: frames taken
+ * off for this run (ahead_keep_up, below), the setting as it was. */
+static int aheadCut;
+static double aheadMs; /* what the last aheadTimed steps with run-ahead took, all told */
+static int aheadTimed;
+static int run_ahead_most(void) {
+	int n = (cfg->runAhead > 4 ? 4 : cfg->runAhead) - aheadCut;
+	return n < 0 ? 0 : n;
+}
 static int run_ahead(void) {
-	int n = cfg->runAhead;
-	return n < 0 ? 0 : n > 4 ? 4 : n;
+	int n = run_ahead_most();
+	return n > 0 && !ahead_hold() ? n : 0;
+}
+/* Once every two seconds of play with run-ahead (between frames, the
+ * worker idle): if a step took longer on average than the frame has for it
+ * (nearly all of it on the frame buffer's thread, less beside the drawing),
+ * one frame fewer from here on, and the player told. Not in a run that
+ * isn't paced. */
+static void ahead_keep_up(double frameMs, bool paced) {
+	if (aheadTimed < 120) return;
+	double ms = aheadMs / aheadTimed, most = frameMs * (cfg->frameBuffer ? 0.96 : 0.90);
+	aheadMs = 0, aheadTimed = 0;
+	if (!paced || ms <= most || run_ahead_most() <= 0) return;
+	++aheadCut;
+	int n = run_ahead_most();
+	fprintf(stderr, "frame %llu: run-ahead %d took %.1f ms a frame of %.1f: %d from here on (this run)\n", (unsigned long long) frameCount, n + 1, ms, frameMs, n);
+	if (n > 0) ui_osd_long(n == 1 ? "Run-ahead lowered to %d frame: the game couldn't keep full speed" : "Run-ahead lowered to %d frames: the game couldn't keep full speed", n);
+	else ui_osd_long("Run-ahead is off for now: the game couldn't keep full speed with it");
 }
 /* the picture the game's screen shows: the one run ahead when the last
  * frame had one, else the real frame's */
@@ -227,7 +253,9 @@ static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each
 static void run_frame(uint32_t keys, int runAhead) {
 	frameKeys = keys;
 	bugKeys[bugFrame & (BUG_LOG - 1)] = keys & K_ALL;
+	Uint64 t0 = runAhead > 0 ? SDL_GetPerformanceCounter() : 0;
 	emu_frame_ahead(&emu, keys & K_ALL, runAhead); /* (the bug log's frames are the real ones) */
+	if (runAhead > 0) aheadMs += (double) (SDL_GetPerformanceCounter() - t0) * 1000.0 / SDL_GetPerformanceFrequency(), ++aheadTimed;
 	++bugFrame;
 }
 
@@ -351,6 +379,18 @@ static void ahead_stop(void) {
 	ahead.started = false;
 }
 static MapCapture* mc;
+
+/* Run-ahead's holds (#135). Where RetroDS places something by the game's
+ * picture (a cover that follows it, a piece carried from one screen onto
+ * the other, the game's own menu shown on the second screen), the picture
+ * and the frame it's placed from must be the same one, as with run-ahead
+ * off: the game's screen shows the real frame for as long as that's up,
+ * and no frame runs ahead. Each game says when; its page lists them. (A
+ * cover that stands still needs none: Super Metroid's mini-map.) */
+static bool ahead_hold(void) {
+	if (nScreens != 2) return false; /* (one screen: nothing is placed by another) */
+	return (sot && sot_cover_game()) || (f6 && ff6_ahead_hold()) || (yiOn && yi_ahead_hold()) || (mw && mw_ahead_hold()) || (alt && alt_ahead_hold());
+}
 static char subCode[GAME_CODE_N];          /* the profile in use: the game's code */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
 static const char* dump_text(char* buf, size_t n) {
@@ -3348,6 +3388,8 @@ void setting_applied(const Setting* st) {
 	} else if (!strcmp(k, "match_display")) {
 		pacedFallback = false;
 		pacing_update();
+	} else if (!strcmp(k, "run_ahead")) {
+		aheadCut = 0; /* (the player's word: tried again from there) */
 	} else if (!strcmp(k, "rewind") || !strcmp(k, "rewind_seconds")) {
 		rewind_setup();
 	} else if (!strcmp(k, "clip_seconds") || !strcmp(k, "clip_fps")) {
@@ -3715,6 +3757,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	gameTexAll = true;
 	frameCount = 0;
 	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
+	aheadCut = 0, aheadMs = 0, aheadTimed = 0; /* (run-ahead: each game starts with what the setting says) */
 	mapAnimStart = 0; /* (the last game's count was further on) */
 	menuOpen = false;
 	snprintf(subCode, sizeof(subCode), "%s", emu.gameCode);
@@ -4417,7 +4460,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					if (stallCount) fprintf(stderr, "; %d stall(s) over %d ms, the longest %.0f ms", stallCount, STALL_MS, stallWorst);
 					if (dropped) fprintf(stderr, "; sound thrown away on %d frame(s) (queue too long)", dropped);
 					if (keptTotal) fprintf(stderr, "; %u frame(s) run while the screen held a frame up", keptTotal);
-					if (run_ahead()) fprintf(stderr, "; run-ahead %d%s", run_ahead(), cfg->frameBuffer ? " (on the frame buffer's thread: not in \"emulating\")" : "");
+					if (cfg->runAhead > 0) {
+						fprintf(stderr, "; run-ahead %d%s", run_ahead(), cfg->frameBuffer ? " (on the frame buffer's thread: not in \"emulating\")" : "");
+						if (aheadCut) fprintf(stderr, " (set to %d: the game couldn't keep up)", cfg->runAhead);
+						else if (!run_ahead()) fprintf(stderr, " (held: the second screen goes with the game's picture here)");
+					}
 					fputc('\n', stderr);
 				}
 				underruns = slow = captureBusy = dropped = n = 0;
@@ -4431,6 +4478,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (debug && audio && frameCount % 30 == 0) {
 			fprintf(stderr, "audio queue %d ms%s\n", queuedNow * 1000 / want.freq, ff ? " (ff)" : "");
 		}
+		ahead_keep_up(frameSec * 1000.0, !noPace && !ff && !rewinding);
 		Uint64 emuT0 = SDL_GetPerformanceCounter(), raT = 0, audT = 0;
 		double emuCpu0 = thread_cpu_ms();
 		if (rewinding) {

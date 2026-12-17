@@ -470,6 +470,11 @@ static void drop_draw_top(int s) {
 	upload(dropTex, dropPx, 16, &dropDirty);
 	ui_image_part(s, dropTex, (SDL_Rect) { 0, 0, 16, 16 }, (SDL_Rect) { (int) lroundf(x), (int) lroundf(y), (int) lroundf(ww), (int) lroundf(hh) });
 }
+/* #135: the item RetroDS draws meets the game's own in its picture: both
+ * from the same frame, so the game's screen shows the real one meanwhile */
+bool mw_ahead_hold(void) {
+	return mw && drop.state != 0;
+}
 /* over the game's picture: only while its top part is there (the rows above the game's place) */
 void mw_draw_over_game(int s) {
 	DropGeo d;

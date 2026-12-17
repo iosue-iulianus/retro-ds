@@ -2939,6 +2939,20 @@ msgstr ""
 msgid "Run-ahead"
 msgstr ""
 
+#: src/game.c
+msgid "Run-ahead is off for now: the game couldn't keep full speed with it"
+msgstr ""
+
+#: src/game.c
+#, c-format
+msgid "Run-ahead lowered to %d frame: the game couldn't keep full speed"
+msgstr ""
+
+#: src/game.c
+#, c-format
+msgid "Run-ahead lowered to %d frames: the game couldn't keep full speed"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Same as all games again"
 msgstr ""

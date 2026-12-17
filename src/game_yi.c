@@ -633,6 +633,15 @@ static void item_tick(void) {
 	itemKey = key, itemHold = 2, itemGap = 6;
 }
 
+/* #135: run-ahead is for the level as it's played. The map (its panel
+ * covered where the game scrolls it, YI-14), the pause screen (YI-12), and
+ * a wipe, a mask or the Toadies carried from the game's screen onto the
+ * other are placed from the real frame, with the game's picture: the
+ * game's screen shows that frame meanwhile. */
+bool yi_ahead_hold(void) {
+	return yiOn && yi && (!st.level || topMode != TOP_PAGE || yi_map_cover_on() || yi_pause_cover());
+}
+
 bool yi_pause_cover(void) {
 	return yi && yi_shown() && pageLevel && yi_pause_screen(&st);
 }

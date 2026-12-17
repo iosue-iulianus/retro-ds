@@ -322,6 +322,16 @@ bool ff6_cover_game(void) {
 	return menu_shown();
 }
 
+/* #135: in a battle the party's list lies over the game's windows as they
+ * open and close (FF6-2), the menu is the second screen's (FF6-4), and the
+ * march, the title and the narration carry the game's picture past its
+ * screen (FF6-7 to 9): each placed from the real frame, with the game's
+ * picture, so the game's screen shows that frame there. Walking the field
+ * and the world, run-ahead is on. */
+bool ff6_ahead_hold(void) {
+	return battle_shown() || menu_shown() || march_shown() || title_shown() || narration_shown();
+}
+
 /* FF6-4: the logo on the game screen comes up with the game's menu below
  * and goes with it */
 void ff6_dim_logo(int s) {
