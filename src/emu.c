@@ -533,8 +533,12 @@ static bool env_cb(unsigned cmd, void* data) {
 		return true;
 	case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE:
 		/* bit 0 video, bit 1 audio, bit 3 audio may be skipped outright (a
-		 * copy whose state is thrown away: no audio wanted) */
-		*(int*) data = (e->blind ? 0 : 1) | (e->audio ? 2 : 8);
+		 * copy whose state is thrown away: no audio wanted); bit 2 (fast
+		 * states) with no audio: a frame run ahead, its state loaded back
+		 * after (RetroDS's bsnes patch then sends no sound to bsnes's
+		 * resampler, which a state doesn't hold, and draws nothing when
+		 * no picture is wanted either; SwanStation goes by bits 0 and 1) */
+		*(int*) data = (e->blind ? 0 : 1) | (e->mute ? 4 : e->audio ? 2 : 8);
 		return true;
 	case RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT:
 		*(int*) data = e->stateContext;
@@ -577,12 +581,14 @@ static void video_cb(const void* data, unsigned w, unsigned h, size_t pitch) {
 	if (!e || !data || e->blind) return; /* NULL: the same picture again */
 	if (w > EMU_MAX_W) w = EMU_MAX_W;
 	if (h > EMU_MAX_H) h = EMU_MAX_H;
-	e->w = (int) w;
-	e->h = (int) h;
+	/* (a frame run ahead: its picture beside the real frame's, never over it) */
+	uint32_t* fb = e->toAhead ? e->aheadFb : e->fb;
+	if (e->toAhead) e->aheadW = (int) w, e->aheadH = (int) h;
+	else e->w = (int) w, e->h = (int) h;
 	unsigned fmt = e->core->pixelFormat;
 	for (unsigned y = 0; y < h; ++y) {
 		const uint8_t* row = (const uint8_t*) data + y * pitch;
-		uint32_t* out = e->fb + (size_t) y * w;
+		uint32_t* out = fb + (size_t) y * w;
 		for (unsigned x = 0; x < w; ++x) {
 			unsigned r, g, b;
 			if (fmt == RETRO_PIXEL_FORMAT_XRGB8888) {
@@ -621,6 +627,7 @@ static void audio_dump(const Emu* e, const int16_t* data, size_t frames) {
 
 static size_t audio_push(Emu* e, const int16_t* data, size_t frames) {
 	if (!e || !e->audio || !e->ring) return frames;
+	if (e->mute) return frames; /* (a frame run ahead: the real frame's sound only, whatever the core does) */
 	audio_dump(e, data, frames);
 	for (size_t i = 0; i < frames; ++i) {
 		size_t next = (e->ringHead + 1) % AUDIO_RING;
@@ -979,7 +986,10 @@ void emu_close(Emu* e) {
 	free(c);
 	free(e->fb);
 	free(e->ring);
+	free(e->aheadFb);
+	free(e->aheadState);
 	e->core = NULL, e->fb = NULL, e->ring = NULL, e->save = NULL;
+	e->aheadFb = NULL, e->aheadState = NULL, e->ahead = 0, e->aheadBroken = false;
 }
 
 /* ------------------------------------------------------------ running */
@@ -1006,6 +1016,51 @@ void emu_frame(Emu* e, uint32_t keys) {
 
 void emu_frame_blind(Emu* e, uint32_t keys) {
 	run_frame(e, keys, true);
+}
+
+/* Run-ahead: the real frame as emu_frame runs it (its picture in fb, its
+ * sound kept, the battery save checked), then its state taken, `ahead`
+ * more frames run with the same keys (no sound; the last one's picture in
+ * aheadFb), and the state loaded back: on return the core is at the real
+ * frame, as after emu_frame, so whatever reads it or writes to it next
+ * never meets a frame run ahead. The state is a same-instance one (as
+ * rewind's: bsnes takes it without running on to a sync point, SwanStation
+ * loads it keeping its recompiled code). */
+bool emu_frame_ahead(Emu* e, uint32_t keys, int ahead) {
+	run_frame(e, keys, false);
+	e->ahead = 0;
+	if (ahead <= 0 || !e->core || e->aheadBroken || emu_cancelled(e)) return false;
+	ENTER(e);
+	const int was = e->stateContext;
+	e->stateContext = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
+	if (!e->aheadState) {
+		e->aheadStateSize = e->core->serialize_size();
+		e->aheadState = malloc(e->aheadStateSize);
+		e->aheadFb = calloc((size_t) EMU_MAX_W * EMU_MAX_H, sizeof(*e->aheadFb));
+	}
+	bool ok = e->aheadState && e->aheadFb && e->core->serialize(e->aheadState, e->aheadStateSize);
+	if (ok) {
+		/* (a core that shows the same picture again gives none: the real frame's, then) */
+		e->aheadW = 0;
+		e->mute = true;
+		for (int i = 0; i < ahead; ++i) {
+			e->blind = i < ahead - 1;
+			e->toAhead = !e->blind;
+			e->core->run();
+		}
+		e->mute = e->blind = e->toAhead = false;
+		if (e->core->unserialize(e->aheadState, e->aheadStateSize)) {
+			if (e->aheadW > 0) e->ahead = ahead;
+		} else {
+			/* the game is `ahead` frames on, in one piece, with no way back:
+			 * it plays on from there, and no frame runs ahead again */
+			e->aheadBroken = true;
+			fprintf(stderr, "[%s] run-ahead: the state didn't load back; run-ahead is off for this game\n", e->core->name);
+		}
+	}
+	e->stateContext = was;
+	LEAVE();
+	return e->ahead > 0;
 }
 
 void emu_reset(Emu* e) {
