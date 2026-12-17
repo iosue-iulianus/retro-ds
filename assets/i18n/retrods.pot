@@ -198,6 +198,10 @@ msgid "0.5 s"
 msgstr ""
 
 #: src/config.c
+msgid "1 frame"
+msgstr ""
+
+#: src/config.c
 msgid "1 minute"
 msgstr ""
 
@@ -242,6 +246,10 @@ msgid "192 ms"
 msgstr ""
 
 #: src/config.c
+msgid "2 frames"
+msgstr ""
+
+#: src/config.c
 msgid "2 minutes"
 msgstr ""
 
@@ -263,6 +271,10 @@ msgstr ""
 
 #: src/config.c
 msgid "2x"
+msgstr ""
+
+#: src/config.c
+msgid "3 frames"
 msgstr ""
 
 #: src/library.c
@@ -291,6 +303,10 @@ msgstr ""
 
 #: src/config.c
 msgid "3x"
+msgstr ""
+
+#: src/config.c
+msgid "4 frames"
 msgstr ""
 
 #: src/config.c
@@ -1769,6 +1785,10 @@ msgid "Left stick: up"
 msgstr ""
 
 #: src/config.c
+msgid "Less input delay: the game screen shows what your buttons do this many frames sooner. More work for the device."
+msgstr ""
+
+#: src/config.c
 msgid "Let the system decide"
 msgstr ""
 
@@ -2913,6 +2933,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Run the setup again any time: Settings > System > Setup."
+msgstr ""
+
+#: src/config.c
+msgid "Run-ahead"
 msgstr ""
 
 #: src/pause_menu.c

@@ -1003,6 +1003,7 @@ static void run_frame(Emu* e, uint32_t keys, bool blind) {
 	ENTER(e);
 	e->keys = keys & K_ALL;
 	e->blind = blind;
+	e->ahead = 0; /* (emu_frame_ahead says when there's a picture run ahead of this one) */
 	e->core->run();
 	e->blind = false;
 	LEAVE();
@@ -1065,6 +1066,7 @@ bool emu_frame_ahead(Emu* e, uint32_t keys, int ahead) {
 
 void emu_reset(Emu* e) {
 	if (!e->core) return;
+	e->ahead = 0;
 	ENTER(e);
 	e->core->reset();
 	LEAVE();
@@ -1097,6 +1099,7 @@ bool emu_state_save_live(Emu* e, uint32_t nextKeys, void* buf) {
 }
 
 static bool unserialize_in(Emu* e, const void* buf, size_t size) {
+	e->ahead = 0; /* (the picture run ahead was another moment's) */
 	ENTER(e);
 	bool ok = e->core->unserialize(buf, size);
 	LEAVE();
@@ -1226,6 +1229,7 @@ bool emu_rewind_step(Emu* e) {
 	rw.bytes -= rw.deltaN[at];
 	rw.deltas[at] = NULL;
 	--rw.count;
+	e->ahead = 0;
 	ENTER(e);
 	e->stateContext = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
 	bool ok = e->core->unserialize(rw.now, rw.size);

@@ -127,10 +127,34 @@ static struct {
 	pthread_cond_t cond;
 	bool started, busy, quit;
 	uint32_t keys;
+	int runAhead; /* the frames it runs on from that one (run-ahead, below) */
 } ahead = { .lock = PTHREAD_MUTEX_INITIALIZER, .cond = PTHREAD_COND_INITIALIZER };
 static bool aheadInFlight; /* the worker is emulating the next frame */
 bool aheadReady;    /* it has: that frame is emulated but not yet used */
 static uint32_t aheadFb[EMU_MAX_W * EMU_MAX_H]; /* the frame on screen, while the worker writes the next */
+
+/* ---------------------------------------------------- run-ahead (option)
+ * run_ahead N (#135): each frame of play is the real frame, then N more
+ * run with the same buttons and taken back (emu_frame_ahead). The game's
+ * screen shows the last of those, so a press shows N frames sooner; the
+ * core, emu.fb, the sound, and so every second screen, RetroAchievements,
+ * the states, rewind's buffer, the bug log and the hidden copies' snapshots
+ * are the real frame's, as with it off. Not while fast-forwarding or
+ * rewinding. With the frame buffer the worker runs the whole step. */
+static int run_ahead(void) {
+	int n = cfg->runAhead;
+	return n < 0 ? 0 : n > 4 ? 4 : n;
+}
+/* the picture the game's screen shows: the one run ahead when the last
+ * frame had one, else the real frame's */
+static const uint32_t* game_picture(int* w, int* h) {
+	if (emu.ahead > 0) {
+		*w = emu.aheadW, *h = emu.aheadH;
+		return emu.aheadFb;
+	}
+	*w = emu.w, *h = emu.h;
+	return emu.fb;
+}
 
 bool debug; /* RETRODS_DEBUG (declared again below) */
 
@@ -200,10 +224,10 @@ static void bug_pointer(const Pointer* p) {
 uint64_t frameCount;
 static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each session) */
 
-static void run_frame(uint32_t keys) {
+static void run_frame(uint32_t keys, int runAhead) {
 	frameKeys = keys;
 	bugKeys[bugFrame & (BUG_LOG - 1)] = keys & K_ALL;
-	emu_frame(&emu, keys & K_ALL);
+	emu_frame_ahead(&emu, keys & K_ALL, runAhead); /* (the bug log's frames are the real ones) */
 	++bugFrame;
 }
 
@@ -276,8 +300,9 @@ static void* ahead_worker(void* arg) {
 		while (!ahead.busy && !ahead.quit) pthread_cond_wait(&ahead.cond, &ahead.lock);
 		if (ahead.quit) break;
 		uint32_t keys = ahead.keys;
+		int runAhead = ahead.runAhead;
 		pthread_mutex_unlock(&ahead.lock);
-		run_frame(keys);
+		run_frame(keys, runAhead);
 		pthread_mutex_lock(&ahead.lock);
 		ahead.busy = false;
 		pthread_cond_broadcast(&ahead.cond);
@@ -287,7 +312,7 @@ static void* ahead_worker(void* arg) {
 }
 
 /* false: no thread (emulate inline instead) */
-static bool ahead_start(uint32_t keys) {
+static bool ahead_start(uint32_t keys, int runAhead) {
 	pthread_mutex_lock(&ahead.lock);
 	if (!ahead.started) {
 		ahead.quit = false;
@@ -296,6 +321,7 @@ static bool ahead_start(uint32_t keys) {
 	bool ok = ahead.started;
 	if (ok) {
 		ahead.keys = keys;
+		ahead.runAhead = runAhead;
 		ahead.busy = true;
 		pthread_cond_broadcast(&ahead.cond);
 	}
@@ -1793,8 +1819,8 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	         cfg->swap, cfg->scale, cfg->mapScale, shaderNames[cfg->shader], cfg->colorCorrection, cfg->ghosting, cfg->smooth, cfg->overlayMode, cfg->overlays, cfg->bezelLogo, cfg->bezelInner, cfg->bezelOuter, cfg->borderColor);
 	text_add(t, "logo_folder %s, custom_logos %s; logo: %s\n", cfg->logoFolder[0] ? cfg->logoFolder : "(not set)",
 	         cfg->customLogos == CL_OFF ? "off" : cfg->customLogos == CL_FULL ? "full" : "pixelated", ui_logo_note());
-	text_add(t, "frame_buffer %d, match_display %d, vsync %d, audio_latency %d, rewind %d (%d s), fast_forward %d, ff_speed %d\n", cfg->frameBuffer,
-	         cfg->matchDisplay, cfg->vsync, cfg->audioLatency, cfg->rewind, cfg->rewindSeconds, cfg->fastForward, cfg->ffSpeed);
+	text_add(t, "frame_buffer %d, run_ahead %d, match_display %d, vsync %d, audio_latency %d, rewind %d (%d s), fast_forward %d, ff_speed %d\n", cfg->frameBuffer,
+	         cfg->runAhead, cfg->matchDisplay, cfg->vsync, cfg->audioLatency, cfg->rewind, cfg->rewindSeconds, cfg->fastForward, cfg->ffSpeed);
 	text_add(t, "hotkey %s, menu_combo %s, home_button %d, touch_map %s, touch_screen %s\n", cfg->hotkey, cfg->menuCombo,
 	         cfg->homeButton, cfg->touchMap, cfg->touchScreen);
 	text_add(t, "hotkeys: %s +", hotkeyBtnNames[hkMod]);
@@ -2456,7 +2482,7 @@ static void* keeper_worker(void* arg) {
 			pthread_mutex_lock(&ahead.lock);
 			while (ahead.busy) pthread_cond_wait(&ahead.cond, &ahead.lock);
 			pthread_mutex_unlock(&ahead.lock);
-			run_frame(keys);
+			run_frame(keys, 0); /* (frames nobody sees: none run ahead) */
 			keeper_audio();
 			pthread_mutex_lock(&keeper.lock);
 			keeper.running = false;
@@ -2604,8 +2630,10 @@ static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
 	 * (frames go only where the game is shown; the menu uploads none) */
 	if (emu.fb) {
-		game_tex_fit(emu.w, emu.h);
-		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], emu.fb, emu.w * 4);
+		int w, h;
+		const uint32_t* px = game_picture(&w, &h);
+		game_tex_fit(w, h);
+		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], px, w * 4);
 	}
 	if (nScreens < 2) {
 		singleShowsMap = !singleShowsMap;
@@ -3311,8 +3339,10 @@ void setting_applied(const Setting* st) {
 	} else if (!strcmp(k, "swap")) {
 		cfg->swapChosen = true;
 		if (emu.fb) {
-			game_tex_fit(emu.w, emu.h);
-			for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], emu.fb, emu.w * 4);
+			int w, h;
+			const uint32_t* px = game_picture(&w, &h);
+			game_tex_fit(w, h);
+			for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], px, w * 4);
 		}
 		pacing_update(); /* (issue #21) */
 	} else if (!strcmp(k, "match_display")) {
@@ -3521,8 +3551,10 @@ static Uint32 lastLoop; /* the last pass of the play loop (SDL_GetTicks) */
 void rebuild_textures(void) {
 	texW = texH = 0; /* (made again) */
 	if (emu.fb) {
-		game_tex_fit(emu.w, emu.h);
-		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], emu.fb, emu.w * 4);
+		int w, h;
+		const uint32_t* px = game_picture(&w, &h);
+		game_tex_fit(w, h);
+		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], px, w * 4);
 	}
 	ss_textures();
 	if (mapShownIdx >= 0) mapReupload = true, upload_map_frame(mapShownIdx);
@@ -3767,6 +3799,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 #endif
 	ROW(PG_SYSTEM, "show_fps");
 	ROW(PG_SYSTEM, "frame_buffer");
+	ROW(PG_SYSTEM, "run_ahead");
 	ROW(PG_SYSTEM, "save_on_quit");
 	ROW(PG_SYSTEM, "auto_load");
 	ROW(PG_SYSTEM, "@bug"); /* (Submit a bug report, back in the menu: the owner, Dec 8, 2026; last on the page) */
@@ -4384,6 +4417,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					if (stallCount) fprintf(stderr, "; %d stall(s) over %d ms, the longest %.0f ms", stallCount, STALL_MS, stallWorst);
 					if (dropped) fprintf(stderr, "; sound thrown away on %d frame(s) (queue too long)", dropped);
 					if (keptTotal) fprintf(stderr, "; %u frame(s) run while the screen held a frame up", keptTotal);
+					if (run_ahead()) fprintf(stderr, "; run-ahead %d%s", run_ahead(), cfg->frameBuffer ? " (on the frame buffer's thread: not in \"emulating\")" : "");
 					fputc('\n', stderr);
 				}
 				underruns = slow = captureBusy = dropped = n = 0;
@@ -4439,7 +4473,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			if (ffMax && i > 0 && (SDL_GetPerformanceCounter() - emuT0) / freq > frameSec * 0.7) break;
 			++ran;
 			if (i == 0 && aheadReady) aheadReady = false; /* emulated by the worker while the last frame was shown */
-			else run_frame(keys);
+			else run_frame(keys, ff ? 0 : run_ahead());
 			Uint64 raT0 = SDL_GetPerformanceCounter();
 			ra_frame();
 			raT += SDL_GetPerformanceCounter() - raT0;
@@ -4622,11 +4656,11 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
 		double drawCpu0 = thread_cpu_ms();
 		/* frame buffer: start the next frame now; this one is drawn from a copy */
-		const uint32_t* shownFb = emu.fb;
-		int shownW = emu.w, shownH = emu.h;
+		int shownW, shownH;
+		const uint32_t* shownFb = game_picture(&shownW, &shownH);
 		if (cfg->frameBuffer && !ff && !rewinding) {
-			memcpy(aheadFb, emu.fb, (size_t) emu.w * emu.h * sizeof(uint32_t));
-			if (ahead_start(keys)) aheadInFlight = true, shownFb = aheadFb;
+			memcpy(aheadFb, shownFb, (size_t) shownW * shownH * sizeof(uint32_t));
+			if (ahead_start(keys, run_ahead())) aheadInFlight = true, shownFb = aheadFb;
 		}
 		if (cfg->ghosting) shownFb = ghost_frame(shownFb, shownW, shownH);
 		/* only the view the game is on needs it (all of them right after a swap,
