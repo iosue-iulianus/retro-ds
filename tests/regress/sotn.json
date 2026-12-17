@@ -258,6 +258,59 @@
    ]
   },
   {
+   "id": "sotn-run-ahead-duo-label-clips",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "run_ahead": 1,
+    "clip_seconds": 60
+   },
+   "expect": "#135 (the owner, Dec 17, 2026, from playing it): in Symphony of the Night at the Duo's sizes with Video clips on (the setting; the PC records none), the Run-ahead row's note on the pause menu's System page is \"With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.\", at 1 frame as at 2.",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 L",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+16 SHOT:row"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the label is the row's note",
+     "match": "^menu: Run-ahead's note is Symphony of the Night's on the Duo \\(clips on: high performance mode\\)"
+    }
+   ]
+  },
+  {
+   "id": "sotn-run-ahead-duo-no-label",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "run_ahead": 2
+   },
+   "expect": "#135: with Video clips off the row's note is what the row does: Symphony of the Night holds 2 frames on the Duo in every performance mode.",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "200 HOME",
+    "+4 -",
+    "+16 L",
+    "+4 -",
+    "+16 DOWN",
+    "+4 -",
+    "+16 SHOT:row"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "no label with clips off",
+     "match": "^menu: Run-ahead's note is Symphony of the Night's"
+    }
+   ]
+  },
+  {
    "id": "sotn-soak",
    "rules": [
     "SOTN-5",

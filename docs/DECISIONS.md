@@ -150,7 +150,10 @@ are any.
   the mode below it lowers itself to 1. With Video clips on it takes the
   Duo's high performance mode, and the row says that instead (*"we should
   recommend to set to high performance for yoshi if clips are enabled as
-  well"*). (The owner expects the Thor to
+  well"*). The same for Symphony of the Night with clips on, where
+  run-ahead turned itself off below high in the owner's play; and the
+  notice that says run-ahead was lowered or switched off also says to try
+  a higher performance mode on the device. (The owner expects the Thor to
   need no such label; nobody has measured one.)
 - **A Link to the Past's seen map belongs to each save file** (Nov 22,
   2026), as do the player's markers. US ROMs first; other regions when

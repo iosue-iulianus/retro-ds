@@ -1780,6 +1780,10 @@ msgstr ""
 msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
 msgstr ""
 
+#: src/library.c
+msgid "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo."
+msgstr ""
+
 #: src/config.c
 msgid "Let the system decide"
 msgstr ""
@@ -2936,11 +2940,11 @@ msgid "Run-ahead"
 msgstr ""
 
 #: src/game.c
-msgid "Run-ahead is off for now: the game couldn't keep full speed with it"
+msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device."
 msgstr ""
 
 #: src/game.c
-msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2"
+msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
 msgstr ""
 
 #: src/pause_menu.c
@@ -4236,6 +4240,10 @@ msgstr ""
 #: src/game.c
 #, c-format
 msgid "with the unchanged game (%s)"
+msgstr ""
+
+#: src/pause_menu.c
+msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
 msgstr ""
 
 #: src/pause_menu.c

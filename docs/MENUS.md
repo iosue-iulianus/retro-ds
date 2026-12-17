@@ -504,13 +504,26 @@ input delay, more work for the device. Frame buffer is off with it."; in
 the game list's Settings on the Duo, where no game is open to say it in,
 at 2 frames it is "Less input delay, more work for the device. On the
 Duo, Yoshi's Island needs medium performance mode for 2 frames (high with
-Video clips on)." Frame buffer's row is greyed, Off, on both menus. (Yoshi's Island's are from after its
+Video clips on)." Frame buffer's row is greyed, Off, on both menus.
+**Symphony of the Night with Video clips on** (the owner, Dec 17, 2026,
+from playing it on the Duo: run-ahead turned itself off below high): its
+row's note on the Duo, at 1 frame as at 2, is "With Video clips on,
+Symphony of the Night requires high performance mode on the Duo for
+run-ahead. Otherwise run-ahead turns itself off." (most of its cost is the
+state out and in, so 1 frame saves little over 2); and the game list's
+Settings, with clips on, says "Less input delay, more work for the device.
+With Video clips on, Yoshi's Island and Symphony of the Night need high
+performance mode on the Duo." Without clips Symphony of the Night has no
+label: it held 2 in every mode. (Yoshi's Island's are from after its
 art was made: while a first start makes it on a hidden copy of the core,
 28.9 s on the Duo, a frame took 7.9 ms, and 15.8 with run-ahead at 1.)
 **A game that can't keep full speed steps down by itself:** when a
 frame's work takes more than 92% of the frame over five seconds of play,
-run-ahead drops a frame for that run and a notice says so ("Run-ahead
-lowered to 1 frame...", "Run-ahead is off for now..."); the setting stays,
+run-ahead drops a frame for that run and a notice says so, and what to do
+("Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2.
+Try a higher performance mode on your device.", "Run-ahead is off for
+now: the game couldn't keep full speed with it. Try a higher performance
+mode on your device."); the setting stays,
 and changing it tries again. While a hidden copy of the core is at work
 (a logo or a game's art being made) nothing runs ahead at all: the game's
 speed comes first.

@@ -193,8 +193,9 @@ static void ahead_keep_up(double frameMs, bool paced) {
 	++aheadCut;
 	int n = run_ahead_most();
 	fprintf(stderr, "frame %llu: run-ahead %d took %.1f ms a frame of %.1f: %d from here on (this run)\n", (unsigned long long) frameCount, n + 1, ms, frameMs, n);
-	if (n > 0) ui_osd_long("Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2");
-	else ui_osd_long("Run-ahead is off for now: the game couldn't keep full speed with it");
+	/* (what to do about it too: the owner, Dec 17, 2026. On the Duo the performance mode decides it) */
+	if (n > 0) ui_osd_long("Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device.");
+	else ui_osd_long("Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device.");
 }
 /* the picture the game's screen shows: the one run ahead when the last
  * frame had one, else the real frame's */

@@ -4041,10 +4041,16 @@ static const char* row_note(const Config* cfg, const Setting* st, const char* id
 	 * in medium, and with Video clips on only in high. */
 	const char* device;
 	int mm;
-	if (st && !strcmp(st->key, "run_ahead") && cfg->runAhead >= 2 && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
-		static bool said; /* (once: for a test's log) */
-		if (!said) said = true, fprintf(stderr, "settings: Run-ahead's note names Yoshi's Island's performance modes on the Duo\n");
-		return N_("Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).");
+	/* (with Video clips on, Symphony of the Night takes high too, at 1 frame as at 2: the owner's play, Dec 17, 2026) */
+	const bool clips = cfg->clipSeconds > 0;
+	if (st && !strcmp(st->key, "run_ahead") && cfg->runAhead >= (clips ? 1 : 2) && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
+		static int said; /* (once each: for a test's log) */
+		if (!(said & (clips ? 2 : 1))) {
+			said |= clips ? 2 : 1;
+			fprintf(stderr, "settings: Run-ahead's note names %s on the Duo\n", clips ? "Yoshi's Island and Symphony of the Night with clips on (high performance mode)" : "Yoshi's Island's performance modes");
+		}
+		return clips ? N_("Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo.")
+		             : N_("Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on).");
 	}
 	if (st && unlock_sound_row(st->key) && nScreens < 2) {
 		/* (one screen: no hint pill to say it) */
