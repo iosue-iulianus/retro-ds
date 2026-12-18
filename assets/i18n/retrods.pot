@@ -4283,7 +4283,7 @@ msgid "Where RetroAchievements' notices show on the second screen."
 msgstr ""
 
 #: src/library.c
-msgid "Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."
+msgid "Where RetroDS reads your games from and keeps their saves and its own files. A folder's row opens the folder picker."
 msgstr ""
 
 #: src/config.c

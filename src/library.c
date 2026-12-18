@@ -4926,7 +4926,7 @@ typedef struct {
 	int textY, rowsY, x, w, px;
 } FoldersGeom;
 static const char* folders_intro(void) {
-	return tr(N_("Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."));
+	return tr(N_("Where RetroDS reads your games from and keeps their saves and its own files. A folder's row opens the folder picker."));
 }
 static FoldersGeom folders_geom(int scr) {
 	FoldersGeom g;
