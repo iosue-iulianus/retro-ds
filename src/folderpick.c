@@ -1,6 +1,7 @@
 #include "folderpick.h"
 #include "haptics.h"
 #include "i18n.h"
+#include "page.h"
 
 #include "ui.h"
 
@@ -12,16 +13,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-/* (Settings > Hotkeys' look; rows and buttons are the menus' keys, ui_key) */
-#define C_BG ui_accent_color(AC_BG)
-#define C_ROW ui_accent_color(AC_ROW)
-#define C_EDGE ui_accent_color(AC_EDGE)
-static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
-static const SDL_Color C_DIM = { 140, 140, 172, 255 };
+/* Settings' design (#157, page.h): the glass page over the game list, the folders as
+ * Settings' rows, Back at the bottom left and Use this folder lit at the right */
 #define C_GOLD ui_accent_color(AC_HI)
 
 #define MAX_DIRS 2048
-#define VIS 7 /* list rows on screen */
 enum { BTN_CANCEL, BTN_AUTO, BTN_USE, N_BTNS };
 
 typedef struct {
@@ -54,6 +50,21 @@ static void clear(View_* v) {
 	for (int i = 0; i < v->n; ++i) free(v->names[i]);
 	v->n = 0;
 }
+
+/* where the rows go: under the folder's path, down to the note over the buttons */
+static void rows_area(int scr, int* top, int* bottom) {
+	SDL_Rect p = page_panel(scr);
+	int px = (int) ui_px(scr);
+	*top = p.y + px * 36;
+	*bottom = page_buttons(scr).back.y - px * 14;
+}
+/* the rows that fit */
+static int vis(void) {
+	int top, bottom, px = (int) ui_px(ui_touch_screen());
+	rows_area(ui_touch_screen(), &top, &bottom);
+	return SDL_max(1, (bottom - top) / (px * 18));
+}
+#define VIS vis()
 
 static void keep_in_view(View_* v) {
 	if (v->sel < 0) return;
@@ -121,42 +132,37 @@ static void open_row(View_* v, int row, const char* count) {
 /* ---------------------------------------------------------------- the screen */
 
 static SDL_Rect row_rect(int scr, int row) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	int m = px * 10;
-	return (SDL_Rect) { m, (int) (px * (36 + row * 15)), r.w - m * 2 - (int) (px * 4), (int) (px * 13) };
+	int top, bottom, px = (int) ui_px(scr);
+	rows_area(scr, &top, &bottom);
+	int n = SDL_max(1, (bottom - top) / (px * 18));
+	return page_row_rect(scr, top, top + n * px * 18, n, row);
 }
 
 static SDL_Rect btn_rect(int scr, const View_* v, int b) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	int m = px * 10, w = r.w - m * 2, gap = px * 6;
-	int nb = v->hasAuto ? 3 : 2, slot = b == BTN_CANCEL ? 0 : b == BTN_USE ? nb - 1 : 1;
-	int bw = (w - gap * (nb - 1)) / nb;
-	return (SDL_Rect) { m + slot * (bw + gap), (int) (px * 164), bw, (int) (px * 16) };
+	PageButtons pb = page_buttons(scr);
+	if (b == BTN_CANCEL) return pb.back;
+	if (b == BTN_USE) return pb.next;
+	return pb.middle; /* (Automatic, when there) */
 }
 
 static void draw(int scr, const View_* v, const char* title, bool showCount, const char* autoLabel) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
-	ui_label(scr, r.w / 2, px * 11, px * 6, title, C_TEXT);
+	int px = (int) ui_px(scr);
+	page_begin(scr, title, 100 /* (GAME_ICON_SYSTEM) */);
+	SDL_Rect p = page_panel(scr);
 	/* the folder shown, its start left out (…/) when it's too long */
-	int maxW = r.w - px * 20;
-	const char* p = v->path;
-	while (ui_font_width(TF_BODY, px * 4, p) > maxW && strchr(p + 1, '/')) p = strchr(p + 1, '/');
+	int maxW = p.w - px * 20;
+	const char* path = v->path;
+	while (ui_font_width(TF_BODY, px * 9 / 2, path) > maxW && strchr(path + 1, '/')) path = strchr(path + 1, '/');
 	char shown[1100];
-	snprintf(shown, sizeof(shown), "%s%s", p != v->path ? "\xe2\x80\xa6" : "", p);
-	ui_font_text(scr, TF_BODY, r.w / 2, px * 24, px * 4, shown, C_GOLD, 0);
+	snprintf(shown, sizeof(shown), "%s%s", path != v->path ? "\xe2\x80\xa6" : "", path);
+	ui_font_text(scr, TF_BOLD, p.x + px * 10, p.y + px * 29, px * 9 / 2, shown, C_GOLD, -1);
 
-	int nr = rows(v);
-	SDL_Color ink = ui_key_ink(); /* (text on a key that isn't picked: dark on the light theme's keys) */
-	for (int i = v->top; i < nr && i < v->top + VIS; ++i) {
+	int nr = rows(v), nv = VIS;
+	for (int i = v->top; i < nr && i < v->top + nv; ++i) {
 		SDL_Rect b = row_rect(scr, i - v->top);
 		bool on = i == v->sel;
-		ui_key(scr, b, px * 3, on ? KEY_SEL : KEY_PLAIN); /* (the menus' keys, as Hotkeys has them) */
-		SDL_Rect clip = { b.x + r.x, b.y + r.y, b.w, b.h }; /* (ui_clip: the view's coordinates) */
-		ui_clip(scr, &clip);
+		if (i + 1 < nr && i + 1 < v->top + nv && !on && v->sel != i + 1) page_row_line(scr, b);
+		SDL_Rect clip = { b.x + screens[scr].rect.x, b.y + screens[scr].rect.y, b.w, b.h }; /* (ui_clip: the window's coordinates) */
 		if (v->up && i == 0) {
 			char up[300];
 			const char* parent = "/";
@@ -168,24 +174,20 @@ static void draw(int scr, const View_* v, const char* title, bool showCount, con
 				parent = strrchr(tmp, '/') + 1;
 			}
 			snprintf(up, sizeof(up), tr("Up to %s"), parent);
-			ui_font_text(scr, TF_BODY, b.x + px * 6, b.y + b.h / 2, px * 5, up, on ? C_TEXT : ink, -1);
+			page_row(scr, b, up, NULL, (SDL_Color) { 0 }, on, 0);
 		} else {
-			ui_font_text(scr, TF_BOLD, b.x + px * 6, b.y + b.h / 2, px * 5, v->names[i - (v->up ? 1 : 0)], on ? C_TEXT : ink, -1);
+			if (on) ui_key(scr, b, px * 3, KEY_SEL);
+			ui_clip(scr, &clip);
+			ui_font_text(scr, TF_BOLD, b.x + px * 6, b.y + b.h / 2, px * 5, v->names[i - (v->up ? 1 : 0)], PAGE_TEXT, -1);
+			ui_clip(scr, NULL);
+			ui_font_text(scr, TF_BOLD, b.x + b.w - px * 6, b.y + b.h / 2, px * 6, "\u203A", on ? PAGE_TEXT : PAGE_DIM, 1);
 		}
-		ui_clip(scr, NULL);
 	}
-	if (!v->n) ui_font_text(scr, TF_BODY, r.w / 2, row_rect(scr, v->up ? 1 : 0).y + px * 6, px * 4, "No folders in this one", C_DIM, 0);
-	if (nr > VIS) {
-		/* where the list is: a bar beside it */
-		SDL_Rect first = row_rect(scr, 0), last = row_rect(scr, VIS - 1);
-		int h = last.y + last.h - first.y, x = first.x + first.w + px * 2;
-		ui_fill_round(scr, (SDL_Rect) { x, first.y, (int) (px * 2), h }, C_ROW, px);
-		int bh = h * VIS / nr, by = first.y + (h - bh) * v->top / (nr - VIS);
-		ui_fill_round(scr, (SDL_Rect) { x, by, (int) (px * 2), bh }, C_EDGE, px);
-	}
+	if (!v->n) ui_font_text(scr, TF_BODY, p.x + p.w / 2, row_rect(scr, v->up ? 1 : 0).y + px * 8, px * 4, "No folders in this one", PAGE_DIM, 0);
+	if (nr > nv) page_scrollbar(scr, row_rect(scr, 0), row_rect(scr, nv - 1), v->top, nr, nv);
 
 	char foot[220];
-	SDL_Color fc = C_DIM;
+	SDL_Color fc = PAGE_DIM;
 	if (v->note[0]) {
 		snprintf(foot, sizeof(foot), "%s", v->note), fc = C_GOLD;
 	} else if (showCount) {
@@ -194,16 +196,11 @@ static void draw(int scr, const View_* v, const char* title, bool showCount, con
 	} else {
 		foot[0] = 0;
 	}
-	if (foot[0]) ui_font_text(scr, TF_BODY, r.w / 2, px * 153, px * 4, foot, fc, 0);
+	if (foot[0]) ui_font_text(scr, TF_BODY, p.x + px * 10, page_buttons(scr).back.y - px * 7, px * 4, foot, fc, -1);
 
-	for (int b = 0; b < N_BTNS; ++b) {
-		if (b == BTN_AUTO && !v->hasAuto) continue;
-		SDL_Rect br = btn_rect(scr, v, b);
-		bool on = v->sel < 0 && v->btn == b;
-		ui_key(scr, br, px * 3, on ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, br.x + br.w / 2, br.y + br.h / 2, px * 5, b == BTN_CANCEL ? "Cancel" : b == BTN_USE ? "Use this folder" : autoLabel,
-		         on ? C_TEXT : ink);
-	}
+	page_button(scr, btn_rect(scr, v, BTN_CANCEL), "Back", v->sel < 0 && v->btn == BTN_CANCEL, false, false);
+	if (v->hasAuto) page_button(scr, btn_rect(scr, v, BTN_AUTO), autoLabel, v->sel < 0 && v->btn == BTN_AUTO, false, false);
+	page_button(scr, btn_rect(scr, v, BTN_USE), "Use this folder", v->sel < 0 && v->btn == BTN_USE, true, false);
 }
 
 static bool all_released(void) {
@@ -257,7 +254,7 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 			if (p.kind == 1) {
 				downScr = p.screen, downY = p.y, downTop = v->top, dragged = false;
 			} else if (p.kind == 3 && downScr >= 0) {
-				int moved = (downY - p.y) / (int) (px * 15);
+				int moved = (downY - p.y) / (int) (px * 18); /* (a row for each 18 dragged: page_row_rect's step) */
 				if (abs(downY - p.y) > px * 6) dragged = true;
 				int maxTop = rows(v) > VIS ? rows(v) - VIS : 0, t = downTop + moved;
 				v->top = t < 0 ? 0 : t > maxTop ? maxTop : t;
@@ -325,7 +322,11 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 
 		haptics_menu(HP_FOLDER_PICKER, v->sel, v->sel < 0 ? v->btn : 0); /* (#109: a folder's row, or a button under them) */
 		ui_clear();
-		for (int s = 0; s < nScreens; ++s) draw(s, v, title, showCount, autoLabel);
+		/* on the game list's screen; the list's art and the hint pill on the other */
+		for (int s = 0; s < nScreens; ++s) {
+			if (nScreens == 1 || s == ui_touch_screen()) draw(s, v, title, showCount, autoLabel);
+			else page_other(s, PH_A, v->sel >= 0 ? N_("Open") : N_("Choose"), PH_B, v->up ? N_("Up") : N_("Back"), -1);
+		}
 		ui_present();
 		SDL_Delay(15);
 	}

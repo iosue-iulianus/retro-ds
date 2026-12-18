@@ -527,6 +527,13 @@ void update_info(UpdateInfo* out) {
 #endif
 	*out = U.info;
 	SDL_UnlockMutex(U.lock);
+	/* (RETRODS_UPDATE_TEST=downloading or installing: a found update shown in that state, the
+	 * download half done, for a test's or a mockup's picture: nothing is downloaded, #157) */
+	const char* t = getenv("RETRODS_UPDATE_TEST");
+	if (t && out->state == UPD_AVAILABLE) {
+		if (!strcmp(t, "downloading")) out->state = UPD_DOWNLOADING, out->percent = 45;
+		else if (!strcmp(t, "installing")) out->state = UPD_INSTALLING, out->percent = 100;
+	}
 }
 
 bool update_notice_pending(void) {

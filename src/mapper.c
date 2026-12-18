@@ -1,5 +1,6 @@
 #include "mapper.h"
 #include "i18n.h"
+#include "page.h"
 
 #include "ui.h"
 
@@ -10,12 +11,6 @@
 #ifdef __ANDROID__
 #include <sys/system_properties.h>
 #endif
-
-#define C_BG ui_accent_color(AC_BG)
-#define C_ROW ui_accent_color(AC_ROW)
-static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
-static const SDL_Color C_DIM = { 140, 140, 172, 255 };
-static const SDL_Color C_GOLD = { 232, 200, 120, 255 };
 
 /* What RetroDS asks for, in order. stick: an analog stick direction (only
  * an axis will do); otherwise a button, a hat direction or half an axis. */
@@ -219,62 +214,131 @@ static bool save_mapping(const char* path, const char* guid, const char* comment
 
 /* --------------------------------------------------------------- drawing */
 
+/* Settings' design (#157, page.h): the glass page over the game list. The buttons as
+ * Settings' rows, each with what it was mapped to, the one asked for lit, and the
+ * other screen the setup's brand header asking for it (a); or one button a page, as
+ * the setup's steps (b): the owner's pick. */
+#define C_GOLD ui_accent_color(AC_HI)
+
 typedef struct {
 	int step;          /* N_STEPS when done */
-	const char* note;  /* gold, under the prompt */
+	const char* note;  /* amber, under the prompt */
 	char noteBuf[200];
 	int secondsLeft;   /* auto-skip countdown (no touchscreen), -1 none */
 	bool done, saved, nothing, noPad;
 	char doneText[480];
+	char (*bind)[16];  /* what each step was mapped to ("" skipped or still to come) */
 } View_;
 
+static bool as_rows(void) {
+	return page_look("mapper") != 'b';
+}
+
+/* a mapping's binding as players read it: "Button 3", "D-pad up", "Axis 2" */
+static void binding_name(const char* b, char* out, size_t n) {
+	if (b[0] == 'b') snprintf(out, n, tr("Button %d"), atoi(b + 1));
+	else if (b[0] == 'h') {
+		int v = atoi(strchr(b, '.') ? strchr(b, '.') + 1 : "0");
+		snprintf(out, n, "%s", tr(v == SDL_HAT_UP ? N_("D-pad up") : v == SDL_HAT_DOWN ? N_("D-pad down") : v == SDL_HAT_LEFT ? N_("D-pad left") : N_("D-pad right")));
+	} else {
+		const char* a = strchr(b, 'a');
+		snprintf(out, n, tr("Axis %d"), a ? atoi(a + 1) : 0);
+	}
+}
+
+static SDL_Rect skip_rect(int scr) {
+	return page_buttons(scr).middle;
+}
 static SDL_Rect cancel_rect(int scr) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	int w = px * 50, h = px * 16;
-	return (SDL_Rect) { r.w - w - px * 8, r.h - h - px * 8, w, h };
+	return page_buttons(scr).back;
+}
+/* the rows: under the words, down to the note over the buttons */
+static void rows_area(int scr, int* top, int* bottom) {
+	SDL_Rect p = page_panel(scr);
+	int px = (int) ui_px(scr);
+	*top = page_text_end(scr, p.y + px * 27, tr("Press each button as it's asked for.")) + px * 5;
+	*bottom = page_buttons(scr).back.y - px * 16;
+}
+
+static void draw_prompt(int scr, const View_* v, SDL_Rect p, int y, bool big) {
+	int px = (int) ui_px(scr);
+	const Step* st = &steps[v->step];
+	char line[96];
+	snprintf(line, sizeof(line), st->stick ? "%s" : tr("Press %s"), tr(st->title));
+	int cap = big ? px * 14 : px * 8;
+	ui_label(scr, p.x + p.w / 2, y, cap, line, PAGE_TEXT);
+	if (st->hint[0]) ui_font_text(scr, TF_BODY, p.x + p.w / 2, y + cap + px * 2, px * 5, st->hint, PAGE_DIM, 0);
+}
+
+static void draw_note(int scr, const View_* v, int y) {
+	char line[96];
+	const char* t = v->note;
+	if (!t && v->secondsLeft >= 0) snprintf(line, sizeof(line), tr("Skipped in %d s if nothing is pressed."), v->secondsLeft), t = line;
+	if (t) page_text(scr, y, t, v->note ? C_GOLD : PAGE_DIM);
 }
 
 static void draw(int scr, const View_* v, bool touch) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
-	ui_label(scr, r.w / 2, px * 14, px * 6, "Map buttons", C_TEXT);
-	bool here = scr == ui_touch_screen();
-	int tw = r.w - px * 24;
+	int px = (int) ui_px(scr);
+	page_begin(scr, "Map Buttons", 3);
+	SDL_Rect p = page_panel(scr);
+	PageButtons pb = page_buttons(scr);
 	if (v->noPad || v->done) {
 		const char* head = v->noPad ? N_("No controller found"): v->saved ? N_("Buttons mapped"): v->nothing ? N_("Nothing mapped"): N_("Couldn't save");
-		ui_label(scr, r.w / 2, r.h / 2 - px * 20, px * 10, head, C_TEXT);
+		ui_label(scr, p.x + p.w / 2, p.y + p.h / 2 - px * 24, px * 10, head, PAGE_TEXT);
 		const char* body = v->noPad ? N_("Connect a controller and try again."): v->doneText;
-		ui_font_wrap(scr, TF_BODY, px * 12, r.h / 2, tw, px * 5, body, C_DIM);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h - px * 14, px * 4, touch ? "Press A or tap to close" : "Press A to close", C_DIM, 0);
+		page_text(scr, p.y + p.h / 2 - px * 10, body, PAGE_DIM);
+		page_button(scr, v->noPad ? pb.back : pb.next, v->noPad ? "Back" : N_("Done"), true, false, false);
 		return;
 	}
-	char line[96];
-	snprintf(line, sizeof(line), tr("%d of %d"), v->step + 1, N_STEPS);
-	ui_font_text(scr, TF_BODY, r.w / 2, px * 26, px * 4, line, C_DIM, 0);
-	const Step* st = &steps[v->step];
-	snprintf(line, sizeof(line), st->stick ? "%s" : tr("Press %s"), tr(st->title));
-	ui_label(scr, r.w / 2, r.h / 2 - px * 14, px * 14, line, C_TEXT);
-	if (st->hint[0]) ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 8, px * 5, st->hint, C_DIM, 0);
-	if (v->note) {
-		int w = ui_font_width(TF_BODY, px * 4, v->note);
-		if (w <= tw) ui_font_text(scr, TF_BODY, r.w / 2, r.h / 2 + px * 24, px * 4, v->note, C_GOLD, 0);
-		else ui_font_wrap(scr, TF_BODY, px * 12, r.h / 2 + px * 20, tw, px * 4, v->note, C_GOLD);
-	}
-	if (touch) {
-		const char* foot = here ? N_("Tap to skip a button this device doesn't have"): N_("Tap the touchscreen to skip a button this device doesn't have");
-		ui_font_text(scr, TF_BODY, here ? px * 10 : r.w / 2, r.h - px * 16, px * 4, foot, C_DIM, here ? -1 : 0);
-		if (here) {
-			SDL_Rect c = cancel_rect(scr);
-			ui_key(scr, c, px * 3, KEY_PLAIN);
-			ui_label(scr, c.x + c.w / 2, c.y + c.h / 2, px * 5, "Cancel", C_TEXT);
+	if (as_rows()) {
+		page_text(scr, p.y + px * 27, tr("Press each button as it's asked for."), PAGE_TEXT);
+		int top, bottom;
+		rows_area(scr, &top, &bottom);
+		int nv = SDL_max(1, (bottom - top) / (px * 18));
+		/* (the one asked for kept in view, a row past it showing where there's more) */
+		int first = SDL_clamp(v->step - nv + 2, 0, SDL_max(0, N_STEPS - nv));
+		for (int s = 0; s < nv && first + s < N_STEPS; ++s) {
+			int i = first + s;
+			SDL_Rect r = page_row_rect(scr, top, top + nv * px * 18, nv, s);
+			bool on = i == v->step;
+			if (s + 1 < nv && !on && i + 1 != v->step) page_row_line(scr, r);
+			char val[48] = "";
+			SDL_Color vc = { 0 };
+			if (on) snprintf(val, sizeof(val), "%s", tr(steps[i].stick ? N_("Push it") : N_("Press it")));
+			else if (i < v->step && v->bind[i][0]) binding_name(v->bind[i], val, sizeof(val));
+			else if (i < v->step) snprintf(val, sizeof(val), "%s", tr("Skipped")), vc = PAGE_DIM;
+			page_row(scr, r, steps[i].title, val[0] ? val : NULL, vc, on, 0);
 		}
+		page_scrollbar(scr, page_row_rect(scr, top, top + nv * px * 18, nv, 0), page_row_rect(scr, top, top + nv * px * 18, nv, nv - 1), first, N_STEPS, nv);
+		draw_note(scr, v, bottom + px * 2);
+	} else {
+		/* one button a page: how far, the prompt large, the note */
+		char line[64];
+		snprintf(line, sizeof(line), tr("%d of %d"), v->step + 1, N_STEPS);
+		ui_font_text(scr, TF_BOLD, p.x + p.w / 2, p.y + px * 27, px * 5, line, PAGE_DIM, 0);
+		SDL_Rect bar = { p.x + px * 30, p.y + px * 33, p.w - px * 60, px * 2 };
+		ui_fill_round(scr, bar, (SDL_Color) { 60, 56, 84, 255 }, px);
+		ui_fill_round(scr, (SDL_Rect) { bar.x, bar.y, bar.w * (v->step + 1) / N_STEPS, bar.h }, ui_accent_color(AC_SEL_MID), px);
+		draw_prompt(scr, v, p, p.y + p.h / 2 - px * 10, true);
+		draw_note(scr, v, p.y + p.h / 2 + px * 22);
 	}
-	if (v->secondsLeft >= 0) {
-		snprintf(line, sizeof(line), tr("Skipped in %d s if nothing is pressed"), v->secondsLeft);
-		ui_font_text(scr, TF_BODY, r.w / 2, r.h - px * 16, px * 4, line, C_DIM, 0);
+	page_button(scr, pb.back, "Back", false, false, false);
+	if (touch) page_button(scr, skip_rect(scr), N_("Skip this button"), false, false, false);
+}
+
+/* the other screen: the brand header asking for the button (a), or the list's art (b);
+ * no hints in the pill while every button is taken as the mapping's */
+static void draw_other(int scr, const View_* v) {
+	if (v->noPad || v->done || !as_rows()) {
+		if (v->noPad || v->done) page_other(scr, PH_A, N_("Done"), -1);
+		else page_other(scr, -1);
+		return;
 	}
+	const Step* st = &steps[v->step];
+	char count[64], line[96];
+	snprintf(count, sizeof(count), tr("Button %d of %d"), v->step + 1, N_STEPS);
+	snprintf(line, sizeof(line), st->stick ? "%s" : tr("Press %s"), tr(st->title));
+	page_header(scr, count, line, st->hint[0] ? tr(st->hint) : NULL, -1);
 }
 
 /* ------------------------------------------------------------------ run */
@@ -286,7 +350,11 @@ void mapper_run(const Config* cfg) {
 	SDL_JoystickID locked = -1;
 	View_ v = { 0 };
 	v.secondsLeft = -1;
-	v.noPad = SDL_NumJoysticks() == 0;
+	v.bind = bind;
+	/* (RETRODS_MAPPER_TEST: a test's or a mockup's run with no controller: a scripted
+	 * button pressed is taken as the controller's, and nothing is kept) */
+	bool test = getenv("RETRODS_MAPPER_TEST") != NULL;
+	v.noPad = SDL_NumJoysticks() == 0 && !test;
 	ui_raw_capture(true);
 	take_rest();
 	bool waitRelease = true; /* the press that opened the mapper, then each one taken */
@@ -304,10 +372,12 @@ void mapper_run(const Config* cfg) {
 		while (ui_next_pointer(&p)) {
 			if (p.kind != 1) continue;
 			touch = true; /* (a mouse, or a touchscreen SDL didn't list) */
-			SDL_Rect c = cancel_rect(p.screen);
+			SDL_Rect c = cancel_rect(p.screen), k = skip_rect(p.screen);
 			SDL_Point pt = { p.x, p.y };
-			if (p.screen == ui_touch_screen() && SDL_PointInRect(&pt, &c)) cancel = true;
-			else tapped = true;
+			bool here = p.screen == ui_touch_screen();
+			if (v.noPad || v.done) tapped = true; /* (anywhere closes it) */
+			else if (here && SDL_PointInRect(&pt, &c)) cancel = true;
+			else if (here && SDL_PointInRect(&pt, &k)) tapped = true; /* (Skip this button) */
 		}
 
 		if (v.noPad || v.done) {
@@ -335,7 +405,18 @@ void mapper_run(const Config* cfg) {
 			} else {
 				RawInput r;
 				const Step* st = &steps[v.step];
-				while (!skip && ui_next_raw(&r)) {
+				for (int b = 0; test && !skip && b < B_COUNT; ++b) {
+					if (!btn_pressed(b)) continue;
+					/* (as a controller has them: the D-pad a hat, the stick an axis, the rest buttons) */
+					if (st->stick) snprintf(bind[v.step], sizeof(bind[v.step]), "a%d", b == B_UP || b == B_DOWN);
+					else if (b >= B_UP) snprintf(bind[v.step], sizeof(bind[v.step]), "h0.%d", b == B_UP ? SDL_HAT_UP : b == B_DOWN ? SDL_HAT_DOWN : b == B_LEFT ? SDL_HAT_LEFT : SDL_HAT_RIGHT);
+					else snprintf(bind[v.step], sizeof(bind[v.step]), "b%d", b);
+					fprintf(stderr, "button mapper: %s = %s (test)\n", st->key, bind[v.step]);
+					break;
+				}
+				while (test && ui_next_raw(&r)) {
+				}
+				while (!test && !skip && ui_next_raw(&r)) {
 					if (r.kind == 'k') {
 						if (r.index == SDL_SCANCODE_ESCAPE || r.index == SDL_SCANCODE_AC_BACK) { /* (Android's BACK) */
 							cancelled = finished = true;
@@ -396,6 +477,13 @@ void mapper_run(const Config* cfg) {
 				int n = 0;
 				for (int i = 0; i < N_STEPS; ++i) n += bind[i][0] != 0;
 				SDL_Joystick* j = joy_of(locked);
+				if (test && n) {
+					v.saved = true;
+					snprintf(v.doneText, sizeof(v.doneText), tr("%d of %d set for %s, kept in controllers.txt beside RetroDS's save states. "
+					         "The line for it is in retrods.log too: send it in to have it built into RetroDS for this device."), n, N_STEPS, "Test controller");
+					fprintf(stderr, "button mapper: %d of %d set (test: nothing kept)\n", n, N_STEPS);
+					continue;
+				}
 				if (!n || !j) {
 					v.nothing = true;
 					snprintf(v.doneText, sizeof(v.doneText), tr("Every button was skipped, so nothing changed."));
@@ -437,7 +525,10 @@ void mapper_run(const Config* cfg) {
 		}
 
 		ui_clear();
-		for (int s = 0; s < nScreens; ++s) draw(s, &v, touch);
+		for (int s = 0; s < nScreens; ++s) {
+			if (nScreens == 1 || s == ui_touch_screen()) draw(s, &v, touch);
+			else draw_other(s, &v);
+		}
 		ui_present();
 		SDL_Delay(15);
 	}
