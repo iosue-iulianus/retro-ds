@@ -208,7 +208,7 @@ The pages:
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
 | **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation, Haptics), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
-| **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map Buttons (the controller mapper) and Hotkeys (pages of their own, below) |
+| **Controls** | Left stick as D-pad, Map Buttons (the controller mapper, under it: the owner, Dec 18, 2026), the twelve button rows, Turbo speed, Hotkeys (Map Buttons and Hotkeys pages of their own, below) |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Run-ahead, Rewind, Rewind length, Fast forward, Sound delay, Performance |
 | **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE), **RetroDX (Beta)** (#128, the owner, Dec 14, 2026; in RetroDX's green while it's the group chosen: RetroDX, its status, A installs it or opens it; Resolution and Graphics driver, Left / Right to choose, sent to RetroDX by a setup request a moment after the last step, the folder and the other as they are; Xbox games, the folder; RetroDX's settings, its own where it answers the SETTINGS action, hakux-ds #88, else its library; Set up again: NFL 2K5's one-time setup at its next start). What RetroDX answered is kept and shown, the start's own setup still to come until NFL 2K5's first start (the folder's permission is asked there) |
 | **System** | Language, Updates, then on Android Folders (a page in the setup's design, below) and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Setup (the first start's setup again: below), Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
@@ -267,6 +267,8 @@ anywhere skipped it before), and Back puts every button back as it was;
 after the last, **Buttons mapped**, Done. Kept in `controllers.txt` beside
 the save states (and the line in the log, to send in). A run with no
 controller can step through it with `RETRODS_MAPPER_TEST` (`docs/TESTING.md`).
+On Android there's no Home row (the owner, Dec 18, 2026): Android keeps its
+Home button, which goes to its home screen, never to RetroDS.
 
 **The folder picker** (`folderpick.c`; the owner, Dec 18, 2026: RetroDS's
 own on Android too): Settings > System > Folders' folders and the setup's

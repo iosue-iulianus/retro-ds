@@ -354,11 +354,11 @@ RUNS = [
         # (touch_device: the path isn't there, so nothing is read) for Skip this button
         "name": "map-buttons", "game": "smw", "state": "list", "paced": True, "env": {"RETRODS_MAPPER_TEST": "1"},
         "settings": {"touch_device": "/nonexistent/touch-for-tests"},
-        "pages": [("settings-map-buttons", "Settings > Controls > Map Buttons: Map all buttons, then each button as a row with what it's mapped to"),
+        "pages": [("settings-map-buttons", "Settings > Controls > Map Buttons (the row under Left stick as D-pad): Map all buttons, then each button as a row with what it's mapped to"),
                   ("map-buttons-one", "Map Buttons: Up asked for alone, its row lit, the brand header asking on the top screen"),
                   ("map-buttons-all", "Map Buttons: Map all buttons, one button a page (Back, Skip this button)")],
         "script": ["60 -"] + press("START") + ["+16 -"] + press("DOWN") + press("RIGHT") + press("A") + ["+16 -"] +
-                  [l for _ in range(14) for l in press("DOWN", 8)] + press("A") + ["+40 SHOT:settings-map-buttons"] +
+                  press("DOWN", 8) + press("A") + ["+40 SHOT:settings-map-buttons"] +
                   ["+20 DOWN", "+6 -", "+20 A", "+6 -", "+30 SHOT:map-buttons-one", "+20 LEFT", "+6 -", "+30 -",
                    "+20 UP", "+6 -", "+20 A", "+6 -", "+30 SHOT:map-buttons-all"],
     },

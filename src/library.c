@@ -3436,7 +3436,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 	{ N_("In-Game"), N_("Saving, shader, overlays"), 0, { "save_on_quit", "auto_load", "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo" } },
 	{ N_("Look and Feel"), N_("Theme, menus, art, animation"), 2, { NULL }, appearanceGroups, NGROUPS(appearanceGroups) },
 	{ N_("Dual Screens"), N_("Which screen, scale, gap"), 1, { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
-	{ N_("Controls"), N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
+	{ N_("Controls"), N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "@map", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@hotkeys" } },
 	{ N_("Speed and Sound"), N_("Clips, rewind, fast forward, sound"), 4, {
 #ifdef __ANDROID__
 	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */

@@ -36,7 +36,9 @@ static const Step steps[] = {
 	{ "righttrigger", "R2", N_("the second right shoulder button"), false },
 	{ "back", "Select", "", false },
 	{ "start", "Start", "", false },
+#ifndef __ANDROID__ /* (Android keeps its Home button: it goes to Android's home screen, never to RetroDS; the owner, Dec 18, 2026) */
 	{ "guide", N_("Home"), N_("the button that opens RetroDS's menu (Home, Menu or Function)"), false },
+#endif
 	{ "leftstick", "L3", N_("press the left stick in"), false },
 	{ "lefty", N_("Left stick: up"), N_("push the left stick up"), true },
 	{ "leftx", N_("Left stick: left"), N_("push the left stick left"), true },
