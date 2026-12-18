@@ -26,7 +26,13 @@ SDL_Rect page_panel(int scr) {
 	return (SDL_Rect) { m, m, r.w - m * 2, r.h - m * 2 };
 }
 
+int page_head_h(int scr) {
+	int pad = host.head_pad ? host.head_pad() : -1;
+	return (int) ui_px(scr) * (pad < 0 ? 22 : pad);
+}
+
 void page_heading(int scr, SDL_Rect p, const char* title, int icon) {
+	if (host.head_pad && host.head_pad() >= 0) return;
 	int px = (int) ui_px(scr), cap = px * 10;
 	/* (the picture before it is two caps wide and half a cap from it: the whole set smaller to fit) */
 	int w = ui_label_width(scr, cap, title) + (icon >= 0 ? cap * 5 / 2 : 0), maxW = p.w - px * 12;

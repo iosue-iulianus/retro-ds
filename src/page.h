@@ -23,6 +23,9 @@ typedef struct {
 	 * top right, title large with the accent under it, sub under that, and
 	 * the hint pill (none when nothing was asked) */
 	void (*header)(int scr, const char* topRight, const char* title, const char* sub);
+	/* the panel's heading left out (the other screen's header names the page): the room
+	 * kept above the content instead, in layout units; -1: the heading's there */
+	int (*head_pad)(void);
 } PageHost;
 void page_host(const PageHost* h);
 
@@ -32,8 +35,11 @@ SDL_Rect page_panel(int scr);
 void page_begin(int scr, const char* title, int icon);
 /* the page last begun: its title and its picture (the other screen's header shows them) */
 const char* page_title(int* icon);
-/* the heading alone (library.c's pages use it too) */
+/* the heading alone (library.c's pages use it too); nothing when it's left out */
 void page_heading(int scr, SDL_Rect panel, const char* title, int icon);
+/* how far under the panel's top the page's content starts: under the heading, or the room kept
+ * without it */
+int page_head_h(int scr);
 
 /* the bottom strip: Back at the left (#107), the setup's Next at the
  * right, the room between for one more (Skip, Reset...) */

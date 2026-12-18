@@ -59,7 +59,7 @@ static void clear(View_* v) {
 static void rows_area(int scr, int* top, int* bottom) {
 	SDL_Rect p = page_panel(scr);
 	int px = (int) ui_px(scr);
-	*top = p.y + px * 36;
+	*top = p.y + page_head_h(scr) + px * 14;
 	*bottom = page_buttons(scr).back.y - px * 14;
 }
 /* the rows that fit */
@@ -252,7 +252,7 @@ static void draw(int scr, const View_* v) {
 	while (ui_font_width(TF_BOLD, px * 9 / 2, path) > maxW && strchr(path + 1, '/')) path = strchr(path + 1, '/');
 	char shown[1100];
 	snprintf(shown, sizeof(shown), "%s%s", path != whole ? "\xe2\x80\xa6" : "", path);
-	ui_font_text(scr, TF_BOLD, p.x + px * 10, p.y + px * 29, px * 9 / 2, shown, C_GOLD, -1);
+	ui_font_text(scr, TF_BOLD, p.x + px * 10, p.y + page_head_h(scr) + px * 7, px * 9 / 2, shown, C_GOLD, -1);
 
 	int nr = rows(v), nv = VIS;
 	for (int i = v->top; i < nr && i < v->top + nv; ++i) {

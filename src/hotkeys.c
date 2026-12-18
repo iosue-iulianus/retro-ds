@@ -86,7 +86,7 @@ static SDL_Rect row_rect(int scr, int row) {
 	if (row == R_DONE) return pb.back;
 	SDL_Rect p = page_panel(scr);
 	int px = (int) ui_px(scr);
-	int top = page_text_end(scr, p.y + px * 27, intro()) + px * 5;
+	int top = page_text_end(scr, p.y + page_head_h(scr) + px * 5, intro()) + px * 5;
 	return page_row_rect(scr, top, pb.back.y - px * 6, R_RESET + 1, row);
 }
 
@@ -107,7 +107,7 @@ static void draw(int scr, const View_* v) {
 	int px = (int) ui_px(scr);
 	page_begin(scr, "Hotkeys", 3);
 	SDL_Rect p = page_panel(scr);
-	page_text(scr, p.y + px * 27, intro(), PAGE_TEXT);
+	page_text(scr, p.y + page_head_h(scr) + px * 5, intro(), PAGE_TEXT);
 	for (int i = 0; i <= R_RESET; ++i) {
 		SDL_Rect b = row_rect(scr, i);
 		bool on = i == v->sel;

@@ -328,7 +328,7 @@ static bool keep(View_* v, int* set) {
 static void rows_area(int scr, int* top, int* nv) {
 	SDL_Rect p = page_panel(scr);
 	int px = (int) ui_px(scr);
-	*top = p.y + px * 36;
+	*top = p.y + page_head_h(scr) + px * 14;
 	*nv = SDL_max(1, (page_buttons(scr).back.y - px * 6 - *top) / (px * 18));
 }
 static SDL_Rect row_rect(int scr, int s) {
@@ -352,7 +352,7 @@ static void draw_list(int scr, const View_* v) {
 	SDL_Rect p = page_panel(scr);
 	char line[200];
 	snprintf(line, sizeof(line), tr("Controller: %s"), v->name);
-	ui_font_text(scr, TF_BOLD, p.x + px * 10, p.y + px * 29, px * 9 / 2, line, C_GOLD, -1);
+	ui_font_text(scr, TF_BOLD, p.x + px * 10, p.y + page_head_h(scr) + px * 7, px * 9 / 2, line, C_GOLD, -1);
 	int top, nv;
 	rows_area(scr, &top, &nv);
 	for (int s = 0; s < nv && v->top + s < N_ROWS; ++s) {
@@ -392,8 +392,8 @@ static void draw_all(int scr, const View_* v, bool touch) {
 	char line[96];
 	/* one button a page: how far (a bar in the player's Color), the button asked for large, the note */
 	snprintf(line, sizeof(line), tr("%d of %d"), v->step + 1, N_STEPS);
-	ui_font_text(scr, TF_BOLD, p.x + p.w / 2, p.y + px * 27, px * 5, line, PAGE_DIM, 0);
-	SDL_Rect bar = { p.x + px * 30, p.y + px * 33, p.w - px * 60, px * 2 };
+	ui_font_text(scr, TF_BOLD, p.x + p.w / 2, p.y + page_head_h(scr) + px * 5, px * 5, line, PAGE_DIM, 0);
+	SDL_Rect bar = { p.x + px * 30, p.y + page_head_h(scr) + px * 11, p.w - px * 60, px * 2 };
 	ui_fill_round(scr, bar, (SDL_Color) { 60, 56, 84, 255 }, px);
 	ui_fill_round(scr, (SDL_Rect) { bar.x, bar.y, bar.w * (v->step + 1) / N_STEPS, bar.h }, ui_accent_color(AC_SEL_MID), px);
 	const Step* st = &steps[v->step];

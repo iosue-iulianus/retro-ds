@@ -3871,7 +3871,7 @@ static int slot_tile(int slot) {
 static SDL_Rect set_tile(int scr, int i) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, gap = px * 4, rows = 4;
+	int top = p.y + page_head_h(scr), gap = px * 4, rows = 4;
 	int w = (p.w - px * 12 - gap) / 2, h = (p.y + p.h - px * 6 - top - gap * (rows - 1)) / rows;
 	if (i == SET_BACK && SET_TILES % 2) return (SDL_Rect) { p.x + px * 6, top + (i / 2) * (h + gap), w * 2 + gap, h }; /* (alone in its row: across it) */
 	i = tile_slot(i);
@@ -3884,7 +3884,7 @@ static SDL_Rect set_tile(int scr, int i) {
 static SDL_Rect set_row_gaps(int scr, int n, int i, int gaps) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, gap = px * 2, extra = px * 6;
+	int top = p.y + page_head_h(scr), gap = px * 2, extra = px * 6;
 	int nGaps = __builtin_popcount(gaps & ((1 << n) - 1)); /* (a bit per slot with room before it) */
 	int backW = px * BACK_W, backH = px * BACK_H, strip = px * 28;
 	int avail = p.y + p.h - px * 5 - strip - top - extra * nGaps;
@@ -3902,18 +3902,7 @@ static SDL_Rect set_row(int scr, int n, int i) {
 
 /* the heading of every Settings page: large, filling the strip above the rows */
 static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
-	int px = (int) ui_px(scr), cap = px * 10;
-	int w = ui_label_width(scr, cap, title), maxW = p.w - px * 12;
-	if (w > maxW) cap = cap * maxW / w;
-	int tx = p.x + p.w / 2;
-	if (icon >= 0) {
-		/* the pause menu's picture for the page, before the title */
-		int is = cap * 2, gap = cap / 2, tw = ui_label_width(scr, cap, title);
-		SDL_Rect ib = { tx - (tw + gap + is) / 2, p.y + px * 11 - is / 2, is, is };
-		game_page_icon(scr, icon, ib, ui_theme_light() ? ui_key_ink() : C_TEXT, C_HEADER); /* (ink on the light theme's pale panel) */
-		tx = ib.x + is + gap + tw / 2;
-	}
-	ui_label(scr, tx, p.y + px * 11, cap, title, C_TEXT);
+	page_heading(scr, p, title, icon); /* (page.c's: left out when the other screen's header names the page) */
 }
 
 static void draw_set_home(int scr, int sel) {
@@ -3952,7 +3941,7 @@ static void draw_set_home(int scr, int sel) {
 static SDL_Rect pane_list(int scr) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, ng, w = 0, room = p.w - px * 12;
+	int top = p.y + page_head_h(scr), ng, w = 0, room = p.w - px * 12;
 	const PaneGroup* gs = page_groups(setPage, &ng);
 	for (int i = 0; i < ng; ++i) w = SDL_max(w, ui_font_width(TF_BOLD, px * 5, tr(gs[i].name)) + px * 15);
 	w = SDL_clamp(w, room * 24 / 100, room * 40 / 100); /* (to 40%: RetroAchievements whole on the Thor, #90) */
@@ -4945,7 +4934,7 @@ static FoldersGeom folders_geom(int scr) {
 	g.px = px;
 	g.panel = set_panel(scr);
 	g.back = (SDL_Rect) { g.panel.x + px * 6, g.panel.y + g.panel.h - px * 5 - px * BACK_H, px * BACK_W, px * BACK_H };
-	g.textY = g.panel.y + px * 22;
+	g.textY = g.panel.y + page_head_h(scr);
 	g.x = g.panel.x + px * 10, g.w = g.panel.w - px * 20;
 	g.rowsY = g.textY + ui_font_wrap_height(TF_BODY, g.w, px * 4, folders_intro()) + px * 4;
 	return g;
@@ -6118,12 +6107,13 @@ static void draw_icon_key(int scr, int icon, SDL_Rect b) {
  * its design since #157): the logo at the top left as on the game list, topRight at the top
  * right, the title large in the left half with the accent under it. Returns the y under the
  * accent, for what goes under it (the setup's dots, a line of words). */
+static bool brandHeaderNoLogo; /* (Settings' header, the mockups' b and c: no logo at the top left) */
 static int draw_brand_header(int scr, const char* topRight, const char* title) {
 	SDL_Rect r = screens[scr].rect;
 	int px = (int) ui_px(scr);
 	load_brand(); /* (the hint pill's A and B too) */
 	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG)); /* (the list's art and words not through it) */
-	draw_brand(scr, ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO, px * 12, px * 10, px * 18);
+	if (!brandHeaderNoLogo) draw_brand(scr, ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO, px * 12, px * 10, px * 18);
 	if (topRight) ui_font_text(scr, TF_BOLD, r.w - px * 14, px * 19, px * 6, topRight, C_DIM, 1);
 	int x = px * 16, w = r.w * 46 / 100 - x;
 	int cap = fit_cap(TF_BOLD, px * 16, w, title);
@@ -6212,6 +6202,14 @@ static void page_other_screen(int scr) {
 	else if (behindCfg && title) draw_settings_other(behindCfg, scr, title, icon); /* (Settings' header: Hotkeys, Map Buttons, the picker) */
 	else preview_again(scr);
 	hintPillOff = false;
+}
+/* Settings' pages without their heading (the owner, Dec 18, 2026: the top screen's header names the
+ * page): with two screens, but not Look and Feel (its top screen is the art), the setup (its own
+ * header) or the update screen. RETRODS_SETTINGS_HEAD: the mockups' choice (a, b, c; keep). */
+static int settings_head_pad(void) {
+	const char* v = getenv("RETRODS_SETTINGS_HEAD");
+	if (!v || !strcmp(v, "keep") || nScreens < 2 || setupOpen || updatesOpen || setPage == SP_LOOK || behindPage == BW_SETUP) return -1;
+	return *v == 'c' ? 12 : 6;
 }
 static void page_header_screen(int scr, const char* topRight, const char* title, const char* sub) {
 	int px = (int) ui_px(scr);
@@ -6532,7 +6530,10 @@ static void draw_settings_other(const Config* cfg, int scr, const char* title, i
 		draw_preview((Config*) cfg, scr, behindSel);
 		return;
 	}
+	const char* h = getenv("RETRODS_SETTINGS_HEAD");
+	brandHeaderNoLogo = h && (*h == 'b' || *h == 'c');
 	draw_brand_header(scr, tr("Settings"), tr(title));
+	brandHeaderNoLogo = false;
 	draw_brand_header_icon(scr, v && *v == 'b' ? -1 : icon);
 	draw_hint_pill(cfg, scr);
 }
@@ -6544,7 +6545,7 @@ static const char* settings_page_name(int* icon) {
 }
 
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
-	static const PageHost pages = { page_behind, page_other_screen, page_hint, page_header_screen };
+	static const PageHost pages = { page_behind, page_other_screen, page_hint, page_header_screen, settings_head_pad };
 	page_host(&pages);
 	storage_check(cfg);
 	haptics_none(); /* (the list as it opens, or back from a game: no tick) */
