@@ -85,6 +85,16 @@ void wipe_setup_end(Config* c, void (*draw)(void));
  * False: none (Off, or a scripted run). */
 bool wipe_band_across(Config* c, void (*draw)(void), const char* line);
 
+/* A rectangle on screen s0 on its way to a rectangle on screen s1, straight across the plane the
+ * band moves in (the gap between the screens too), k from 0 to 1: where it is in screen scr's
+ * pixels (#170: the game's picture from the list's art down into its page) */
+SDL_Rect wipe_between(int s0, SDL_Rect a, int s1, SDL_Rect b, float k, int scr);
+/* #170's mockups (taken out once the owner has picked): the start's band grows out of a key
+ * (scr < 0: the logo's underline, as ever), or comes in from the left edge by itself */
+void wipe_from_key(int scr, SDL_Rect key);
+void wipe_from_edge(bool on);
+bool wipe_key_out(void);
+
 /* Closing a game to the list: the game's screens as now drawn (without its
  * menu) are kept, then the list's first frames show the band going back
  * (wipe_draw_over_list, after the list is drawn, before presenting). */

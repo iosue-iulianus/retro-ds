@@ -20,6 +20,7 @@
 #include "folderpick.h"
 #include "mapper.h"
 #include "page.h"
+#include "gamepage.h"
 #include "ra.h"
 #include "haptics.h"
 #include "sound.h"
@@ -952,6 +953,35 @@ static void draw_round_thumb_alpha(int scr, SDL_Rect a, int rad, int f, SDL_Colo
 }
 
 
+/* ---- A game's page (#170): open over the list, or on its way in or out. pageK: how far, 0 the
+ * list to 1 the page. Until the owner has picked from the mockups it is opened by a test's
+ * variable only (RETRODS_GAMEPAGE), its look by RETRODS_GAMEPAGE_LOOK and its way in by
+ * RETRODS_GAMEPAGE_ANIM. */
+static bool pageShown;
+static float pageK;
+#define PAGE_ANIM_MS 380
+static struct {
+	int dir; /* 1 opening, -1 closing, 0 at rest */
+	Uint32 at;
+	SDL_Texture* list[2]; /* the list's screen as it was */
+	int lw, lh;
+	SDL_Rect row;      /* the game's row or tile there */
+	int thumbScr;      /* the game's picture on the other screen, as the list had it (-1: none) */
+	SDL_Rect thumbAt;
+} pageAnim = { .thumbScr = -1 };
+static bool page_look(const char* word) {
+	const char* v = getenv("RETRODS_GAMEPAGE_LOOK");
+	return v && strstr(v, word);
+}
+static bool page_way(const char* word) {
+	const char* v = getenv("RETRODS_GAMEPAGE_ANIM");
+	return v && !strcmp(v, word);
+}
+/* the game's picture is on its way down to the page's Continue (the "cross" way in) */
+static bool page_crossing(void) {
+	return pageAnim.dir && pageAnim.thumbScr >= 0 && page_way("cross");
+}
+
 /* ---- SteamGridDB's art on the top screen (issue #37): the game's hero,
  * its logo over it, the picture of where it carries on from in a corner */
 
@@ -1793,7 +1823,11 @@ static SDL_Rect draw_hint_pill(const Config* cfg, int scr) {
 		return (SDL_Rect) { screens[scr].rect.w - (int) (ui_px(scr) * 6), glass_bar_top(scr), 0, (int) (ui_px(scr) * 15) };
 	}
 	if (!want.n) {
-		want.h[want.n++] = (Hint) { HK_A, N_("Play") };
+		/* (#170, the owner, Dec 18, 2026: A opens the game's page, X starts it straight away; START
+		 * and SELECT stay Settings and Help. Shown by a test's variable until it's built) */
+		bool page = getenv("RETRODS_GAMEPAGE_KEYS") != NULL;
+		want.h[want.n++] = (Hint) { HK_A, page ? N_("Open") : N_("Play") };
+		if (page) want.h[want.n++] = (Hint) { HK_X, N_("Play") };
 		want.h[want.n++] = (Hint) { HK_B, N_("Quit") };
 		if (sgdb_active(cfg)) want.h[want.n++] = (Hint) { HK_Y, N_("Art") }; /* (the art picker) */
 	}
@@ -1946,6 +1980,7 @@ static SDL_Rect logo_rect(const Config* cfg, int lw, int lh, const LogoRoom* g) 
 	return (SDL_Rect) { x, y, w, h };
 }
 
+static int fit_cap(int face, int cap, int maxW, const char* text);
 static void draw_preview_art(Config* cfg, int scr, int sel) {
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
@@ -2025,12 +2060,18 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	char when[120];
 	snprintf(when, sizeof(when), "%s", thumbSurf ? thumbWhen : "");
 	bool save = cfg->sgdbSave && !retrodx_code(g->code); /* (NFL 2K5's states are RetroDX's: #128) */
+	/* a game's page (#170): its facts where the picture was, or (the owner's mockup) its name in
+	 * words and the facts along the bottom */
+	float pk = pageK;
+	bool words = pk > 0 && page_look("words");
+	bool listPlate = save;
+	if (pk > 0 && !words) save = true;
 	int plateW = tw + pp * 2, plateH = th + pp * 2 + capH + (int) (px * 5);
 	SDL_Rect plate = { r.w - mx / 2 - plateW, stripTop - (int) (px * 4) - plateH, plateW, plateH };
 
 	/* the game's logo, coming in across the old one going (a reverse zoom) */
 	const ArtPic* lp = art_ready(&sgLogoPic) ? &sgLogoPic : NULL; /* (SteamGridDB's, else the ROM's own: draw_logo_in's NULL) */
-	bool anyLogo = lp || rom_logo_shown();
+	bool anyLogo = (lp || rom_logo_shown()) && !(words && pk > 0.5f);
 	fade_begin(&logoF, anyLogo, sgLogoPic.loading, now);
 	LogoRoom lg = { .screen = r, .px = px, .mx = (int) (px * 16) /* (the logo's margin at the sides) */, .heroBottom = stripTop, .stripTop = stripTop,
 	                .brandBottom = brandBottom, .brandRight = brandRight, .brandShown = brandH > 0, .plate = save ? plate : (SDL_Rect) { 0 } };
@@ -2045,19 +2086,37 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 	}
 
 	/* the picture of where it carries on from, with its date, over the old one */
-	if (save) {
-		ui_fill_round(scr, plate, (SDL_Color) { 0, 0, 0, 170 }, rad + pp);
+	if (words) {
+		/* (the mockups' variant: no plate on the page) */
+		float out = 1 - wipe_ease(pk * 2);
+		if (listPlate && out > 0.01f) {
+			ui_fill_round(scr, plate, (SDL_Color) { 0, 0, 0, (Uint8) (170 * out) }, rad + pp);
+			SDL_Rect a = { plate.x + pp, plate.y + pp, tw, th };
+			if (thumbSurf && !page_crossing()) draw_round_thumb_alpha(scr, a, rad, 0, C_DIM, alpha_of(out));
+		}
+		gamepage_draw_words(scr, stripTop - (int) (px * 5), alpha_of(wipe_ease(pk * 2 - 1)));
+		thumbShownRect.w = 0;
+	} else if (save) {
+		/* (the page's facts come in the change's second half, the picture and its date go in its first) */
+		float in = wipe_ease(pk * 2 - 1), out = 1 - wipe_ease(pk * 2);
+		ui_fill_round(scr, plate, (SDL_Color) { 0, 0, 0, (Uint8) (170 * (listPlate ? 1 : wipe_ease(pk))) }, rad + pp);
+		if (in > 0.01f) gamepage_draw_plate(scr, plate, alpha_of(in));
 		SDL_Rect a = { plate.x + pp, plate.y + pp, tw, th };
 		int capY = a.y + a.h + (int) (px * 5);
 		bool said = draw_thumb_outs(scr, now, !thumbSurf);
-		float ta = fade_in_a(&thumbF, now);
+		float ta = fade_in_a(&thumbF, now) * out;
 		SDL_Color c = light;
-		c.a = alpha_of(words_in_a(&thumbF, now));
-		if (thumbSurf) {
+		c.a = alpha_of(words_in_a(&thumbF, now) * out);
+		if (!listPlate || out <= 0.01f) {
+			/* (the page: none of the list's picture) */
+		} else if (thumbSurf && page_crossing()) {
+			/* (the picture is on its way down to Continue: draw_page_flight) */
+			if (when[0]) ui_font_text(scr, TF_BODY, plate.x + plate.w / 2, capY, capH, when, c, 0);
+		} else if (thumbSurf) {
 			draw_round_thumb_alpha(scr, a, rad, 0, C_DIM, alpha_of(ta));
 			if (when[0]) ui_font_text(scr, TF_BODY, plate.x + plate.w / 2, capY, capH, when, c, 0);
 		} else {
-			c.a = said ? 255 : c.a;
+			c.a = said ? (Uint8) (255 * out) : c.a;
 			ui_font_text(scr, TF_BOLD, a.x + a.w / 2, a.y + a.h / 2, capH, "No save state yet", c, 0);
 		}
 		thumbShownRect = a;
@@ -2280,15 +2339,17 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	int w = aw, h = aw * SNES_H / SNES_W;
 	if (h > ah) h = ah, w = ah * SNES_W / SNES_H;
 	SDL_Rect a = { (r.w - w) / 2, top + (ah - h) / 2, w, h };
-	char when[120] = "";
+	char when[120] = "", facts[300] = "";
+	bool page = pageK > 0.5f && gamepage_caption(facts, sizeof(facts)); /* (#170: a game's page, its facts under the picture) */
 	if (thumbSurf) {
 		int f = SDL_max(1, (int) (px / 2)); /* a thin frame, so a dark picture has an edge on the black */
-		draw_round_thumb_alpha(scr, a, (int) (px * 3), f, C_DIM, alpha_of(ta));
+		if (!page_crossing()) draw_round_thumb_alpha(scr, a, (int) (px * 3), f, C_DIM, alpha_of(ta));
 		snprintf(when, sizeof(when), "%s", thumbWhen);
-		if (when[0]) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, dim, 0);
+		if (page) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, fit_cap(TF_BODY, capH, r.w - m * 4, facts), facts, text, 0);
+		else if (when[0]) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, dim, 0);
 	} else {
 		a = (SDL_Rect) { a.x, top, a.w, bottom - top }; /* (its words in the middle) */
-		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, retrodx_code(g->code) ? tr("Plays in RetroDX (Beta)") : "No save state yet", ink); /* (#128) */
+		ui_label(scr, r.w / 2, (top + bottom) / 2, px * 7, retrodx_code(g->code) ? tr("Plays in RetroDX (Beta)") : page ? facts : pageK > 0.5f ? "Not played yet" : "No save state yet", ink); /* (#128) */
 	}
 	thumbShownRect = a;
 	snprintf(captionShown, sizeof(captionShown), "%s", when);
@@ -6597,6 +6658,124 @@ static const char* settings_page_name(int* icon) {
 	return *icon = setPages[setPage].icon, setPages[setPage].name;
 }
 
+/* ---- a game's page (#170) */
+
+static void page_open_for(Config* cfg, int sel) {
+	/* (its name as its profile has it, where it has one: the list's is the file's) */
+	const MapProfile* prof = games[sel].supported ? profile_find(games[sel].code) : NULL;
+	PageGame pgm = { games[sel].path, prof && prof->title ? prof->title : games[sel].name };
+	gamepage_open(cfg, &pgm);
+	const char* s = getenv("RETRODS_GAMEPAGE_SEL");
+	const char* what = getenv("RETRODS_GAMEPAGE");
+	if (what && !strcmp(what, "gallery")) gamepage_gallery(true, s ? atoi(s) : 0); /* (the mockups: its clips and screenshots) */
+	else if (s) gamepage_select(atoi(s));
+}
+
+/* the page on the list's screen: the whole screen, or (the mockups' variant) Settings' glass
+ * panel over the list; dx: moved across (the slide) */
+static void draw_game_page(Config* cfg, int ls, int sel, int scroll, int dx) {
+	SDL_Rect r = screens[ls].rect;
+	if (page_look("glass")) {
+		draw_list(cfg, ls, sel, scroll);
+		ui_dim(ls, (Uint8) (150 * pageK));
+		SDL_Rect p = set_panel(ls);
+		if (pageK >= 1) ui_panel(ls, p, (int) ui_px(ls) * 4);
+		gamepage_draw(ls, p);
+		return;
+	}
+	if (!dx && !pageAnim.dir) ui_fill(ls, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG); /* (on its way in: over the list as it goes) */
+	if (gamepage_gallery_open()) gamepage_draw_gallery(ls, (SDL_Rect) { dx, 0, r.w, r.h });
+	else gamepage_draw(ls, (SDL_Rect) { dx, 0, r.w, r.h });
+}
+
+/* The list's screen between the list and the page. RETRODS_GAMEPAGE_ANIM: "cross" and "grow", the
+ * game's row grows into Continue's key as the list fades and the page's parts come up one after
+ * the other (cross: the game's picture comes down from the other screen into Continue's too);
+ * "part", the list parts round the row, which becomes the key; "slide", the setup's slide. */
+static void draw_page_anim(Config* cfg, int ls, int sel, int scroll) {
+	SDL_Rect r = screens[ls].rect, full = { 0, 0, r.w, r.h };
+	float t = pageK, e = wipe_ease(t);
+	ui_fill(ls, full, C_BG);
+	if (page_way("slide")) {
+		int dx = (int) (e * r.w);
+		ui_image(ls, pageAnim.list, pageAnim.lw, pageAnim.lh, "stretch", &(SDL_Rect) { -dx, 0, r.w, r.h });
+		gamepage_motion(NULL);
+		draw_game_page(cfg, ls, sel, scroll, r.w - dx);
+		return;
+	}
+	float gone = wipe_ease(t * 2); /* (the list is out by half way) */
+	if (page_way("part")) {
+		/* the rows above the game's go up and off, the ones under it down */
+		SDL_Rect row = pageAnim.row;
+		int up = (int) (gone * (row.y + row.h)), down = (int) (gone * (r.h - row.y));
+		int kx = pageAnim.lw, ky = pageAnim.lh;
+		SDL_Rect a = { 0, 0, r.w, SDL_max(0, row.y) }, b = { 0, row.y + row.h, r.w, r.h - row.y - row.h };
+		/* (the row itself, what's beside the game in the grid, fades where it is) */
+		ui_image_part(ls, pageAnim.list, (SDL_Rect) { 0, row.y * ky / r.h, kx, row.h * ky / r.h }, (SDL_Rect) { 0, row.y, r.w, row.h });
+		ui_fill(ls, (SDL_Rect) { 0, row.y, r.w, row.h }, (SDL_Color) { C_BG.r, C_BG.g, C_BG.b, alpha_of(gone) });
+		if (a.h > 0) ui_image_part(ls, pageAnim.list, (SDL_Rect) { 0, 0, kx, a.h * ky / r.h }, (SDL_Rect) { 0, -up, r.w, a.h });
+		if (b.h > 0) ui_image_part(ls, pageAnim.list, (SDL_Rect) { 0, b.y * ky / r.h, kx, b.h * ky / r.h }, (SDL_Rect) { 0, b.y + down, r.w, b.h });
+	} else {
+		ui_image_alpha(ls, pageAnim.list, pageAnim.lw, pageAnim.lh, "stretch", &full, alpha_of(1 - gone));
+	}
+	PageMotion m = { .cont = wipe_ease((t - 0.45f) / 0.5f), .states = wipe_ease((t - 0.3f) / 0.55f), .rest = wipe_ease((t - 0.45f) / 0.55f),
+	                 .keyFrom = pageAnim.row, .key = e, .picOut = page_crossing() };
+	gamepage_motion(&m);
+	draw_game_page(cfg, ls, sel, scroll, 0);
+	gamepage_motion(NULL);
+}
+
+/* the game's picture on its way from the other screen's plate down into Continue's, across the gap
+ * ("cross"): on each screen, the part of its way that's there */
+static void draw_page_flight(int scr) {
+	if (!page_crossing() || (!thumbRound[0] && !thumbRound[1])) return;
+	SDL_Rect to = gamepage_continue_pic();
+	if (!to.w) return;
+	SDL_Rect d = wipe_between(pageAnim.thumbScr, pageAnim.thumbAt, ui_touch_screen(), to, wipe_ease(pageK), scr);
+	SDL_Rect r = screens[scr].rect;
+	if (d.y >= r.h || d.y + d.h <= 0) return;
+	ui_image(scr, thumbRound, roundW, roundH, "stretch", &d);
+}
+
+/* the page opens or closes: at once, or by RETRODS_GAMEPAGE_ANIM's way */
+static void page_toggle(Config* cfg, int ls, int sel, int scroll) {
+	bool open = !pageShown;
+	if (open) page_open_for(cfg, sel);
+	const char* way = getenv("RETRODS_GAMEPAGE_ANIM");
+	if (!way || !way[0]) {
+		pageShown = open, pageK = open ? 1 : 0;
+		if (!open) gamepage_close();
+		return;
+	}
+	if (open) {
+		/* the list as it is, kept; where the game's row and its picture are */
+		ListGeom g = list_geom(ls);
+		ui_clear();
+		draw_list(cfg, ls, sel, scroll);
+		ui_snapshot_screen(ls, pageAnim.list, &pageAnim.lw, &pageAnim.lh);
+		ui_clear();
+		pageAnim.row = tile_rect(&g, sel, scroll);
+		pageAnim.thumbScr = nScreens > 1 && thumbSurf && thumbShownRect.w ? ui_other_screen() : -1;
+		pageAnim.thumbAt = thumbShownRect;
+	}
+	pageAnim.dir = open ? 1 : -1, pageAnim.at = ui_clock_ms();
+	pageShown = true;
+	fprintf(stderr, "game page: %s (%s)\n", open ? "opening" : "closing", way);
+}
+
+/* a turn of the loop: how far the page is in */
+static void page_tick(void) {
+	if (!pageAnim.dir) return;
+	float t = (float) (ui_clock_ms() - pageAnim.at) / PAGE_ANIM_MS;
+	if (t >= 1) {
+		if (pageAnim.dir < 0) pageShown = false, gamepage_close(), ui_free_image(pageAnim.list);
+		pageK = pageShown ? 1 : 0;
+		pageAnim.dir = 0;
+		return;
+	}
+	pageK = pageAnim.dir > 0 ? t : 1 - t;
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	static const PageHost pages = { page_behind, page_other_screen, page_hint, page_header_screen, settings_head_pad };
 	page_host(&pages);
@@ -6670,7 +6849,19 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	int restartIn = -1; /* frames until the restart into an installed update */
 #endif
 
+	/* (#170's mockups: the page for the selected game, by a test's variable: opened a second after
+	 * the list, once a script has moved to the game; "anim": closed again a moment later) */
+	const char* pageTest = getenv("RETRODS_GAMEPAGE");
+	Uint32 pageTestAt = ui_clock_ms();
+	int pageTestStep = 0;
+	pageShown = false, pageK = 0, pageAnim.dir = 0;
+
 	while (!quit && chosen < 0) {
+		if (pageTest && pageTest[0] && sel >= 0 && waiting < 0) {
+			Uint32 el = ui_clock_ms() - pageTestAt;
+			if ((pageTestStep == 0 && el >= 1000) || (pageTestStep == 1 && el >= 2400 && !strcmp(pageTest, "anim"))) page_toggle(cfg, ls, sel, scroll), ++pageTestStep;
+		}
+		page_tick();
 		{
 			static unsigned crcSeen;
 			unsigned cg = rom_crc_generation();
@@ -7227,6 +7418,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			chosen = -1;
 		}
 		if (chosen >= 0) {
+			/* (#170's mockups: the start's band from Continue's key, or from the edge) */
+			wipe_from_key(pageShown && page_look("start=key") ? ls : -1, gamepage_continue_rect());
+			wipe_from_edge(pageShown && page_look("start=edge"));
 			wipe_start(cfg, games[chosen].path, true); /* (#95: the band, from the logo drawn next) */
 			/* (its own jobs first, and nothing else started meanwhile) */
 			logo_pause(true);
@@ -7237,10 +7431,38 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		list_mark(LP_INPUT);
 		if (ui_script_shot_pending()) list_shot_note(ls, sel, scroll);
 		ui_clear();
-		draw_list(cfg, ls, sel, scroll);
+		if (pageAnim.dir) {
+			draw_page_anim(cfg, ls, sel, scroll);
+		} else if (pageShown) {
+			gamepage_continue_bare(wipe_key_out() && wipe_snapshot_due());
+			draw_game_page(cfg, ls, sel, scroll, 0);
+			gamepage_continue_bare(false);
+		} else {
+			draw_list(cfg, ls, sel, scroll);
+		}
+		draw_page_flight(ls);
 		draw_notice(ls);
 		list_mark(LP_LIST);
-		if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+		if (pageShown && gamepage_gallery_open()) {
+			hints_begin(), hint(HK_A, N_("Share")), hint(HK_X, N_("Delete")), hint(HK_B, N_("Back"));
+		} else if (pageShown && pageK > 0.5f) {
+			int it = gamepage_sel();
+			hints_begin(), hint(HK_A, it == PI_CONTINUE ? (gamepage_continues() ? N_("Continue") : N_("Start")) : it < PI_SAVE ? N_("Load") : N_("Choose")), hint(HK_B, N_("Back"));
+		}
+		char gTitle[80], gSub[160];
+		if (nScreens > 1 && pageShown && gamepage_gallery_words(gTitle, sizeof(gTitle), gSub, sizeof(gSub))) {
+			/* the gallery's other screen: Settings' header (the game's name at the top right, what's
+			 * chosen large, its length and date under it), its picture large at the right */
+			int os = ui_other_screen(), opx = (int) ui_px(os);
+			brandHeaderNoLogo = true;
+			int y = draw_brand_header(os, games[sel].name, gTitle);
+			brandHeaderNoLogo = false;
+			ui_font_text(os, TF_BODY, opx * 16, y + opx * 6, opx * 5, gSub, C_DIM, -1);
+			SDL_Rect or_ = screens[os].rect;
+			gamepage_draw_gallery_pic(os, (SDL_Rect) { or_.w * 46 / 100, opx * 30, or_.w * 50 / 100, glass_bar_top(os) - opx * 36 });
+			draw_hint_pill(cfg, os);
+		} else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+		if (nScreens > 1) draw_page_flight(ui_other_screen());
 		list_mark(LP_TOP);
 		if (wipe_snapshot_due()) wipe_snapshot(); /* (#95: the list as the band leaves it) */
 		wipe_draw_over_list();                    /* (#95: a game just closed: the band going back) */
