@@ -345,7 +345,7 @@ RUNS = [
     },
     {
         "name": "settings-updates", "game": "smw", "state": "list",
-        "pages": [("settings-updates", "Settings > System > Updates (#157): Automatic checks and Check now as rows, Back, the brand header on the top screen")],
+        "pages": [("settings-updates", "the Updates page from System (#157): Automatic checks and Check now as rows, Back, the brand header on the top screen")],
         "script": ["60 -"] + press("START") + ["+16 -"] + press("DOWN") + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + ["+16 -"] +
                   press("DOWN") + press("A") + ["+30 SHOT:settings-updates"],
     },
