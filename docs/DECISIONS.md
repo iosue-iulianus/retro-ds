@@ -397,7 +397,12 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   other screen the brand header, not the game's art ("similar to how we
   have the updates page now"; A of two, the page's picture on a key), and
   then no heading on the page under it and no logo on the header (B of
-  three: "it gives more room for expansion"); Look and Feel keeps the art.
+  three: "it gives more room for expansion"). Look and Feel's other screen
+  by its group: Theme and Menus the header (the pause menu's picture there
+  while its row is chosen, not under the rows), Library Art and Logos the
+  art, Achievements the header with the sample banner where it shows (no
+  game picture: none can ship, and "just show a black screen with the
+  location of the banners in the style of the other black screens").
 
 ## How the work is done
 

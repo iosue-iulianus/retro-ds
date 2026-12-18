@@ -314,10 +314,17 @@ picker) show the setup's brand header there, without its logo ("it gives
 more room for expansion"): Settings at the top right, the page's name large
 with the accent under it, its picture on a key of the player's Color, the
 hint pill. The page itself has no heading then, the room at the panel's
-sides kept above its content (`page_head_h`). Look and Feel keeps the
-list's art on the other screen and its heading: its rows show their change
-there as they're stepped (#105). The setup, the update screen and one
-screen keep their headings too.
+sides kept above its content (`page_head_h`). Look and Feel's other
+screen goes by its group (the owner, Dec 18, 2026): Theme the header, its
+colours changing as they're stepped; Menus the header, and the pause
+menu's picture large in its place while Pause menu is chosen (no longer
+under the rows, with two screens); Library Art and Library Logos the
+list's art, where their rows show their change (#105); Achievements the
+header with the sample notice where and as the notices show ("a black
+screen with the location of the banners"), coming in again as Banner style
+or Banner position is stepped. Look and Feel has no heading on any group,
+so the page doesn't move between them. The setup, the update screen and
+one screen keep their headings.
 
 **The hint pill** (#107, the owner, Dec 12, 2026): with two screens, the
 pill at the bottom right of the other screen shows the controls of what's
@@ -368,10 +375,11 @@ http server is refused, except this machine's for the tests).
 
 **Look and Feel** (#93, the owner's groups, Dec 11, 2026; App Appearance
 until #90, renamed as it holds how the app feels too): Theme, Menus,
-Library Art, Library Logos (the table above). Under Menus' rows, a
-picture of the pause menu in the layout set (Compact or Gallery), in the
-theme's light or dark, centred in the pane: it changes as Pause menu is
-stepped, and a tap on it sets the other layout. The pictures are static
+Library Art, Library Logos (the table above). A picture of the pause menu
+in the layout set (Compact or Gallery), in the theme's light or dark: on
+the other screen while Pause menu is chosen (#157), or with one screen
+under Menus' rows, centred in the pane, where a tap on it sets the other
+layout; it changes as Pause menu is stepped. The pictures are static
 (the owner, Dec 11, 2026): the real menu drawn on the PC as Android shows
 it, over a black game screen, `assets/menus/` embedded by
 `tools/embed_menus.py`. SteamGridDB's art switch and
