@@ -6107,7 +6107,7 @@ static void draw_icon_key(int scr, int icon, SDL_Rect b) {
  * its design since #157): the logo at the top left as on the game list, topRight at the top
  * right, the title large in the left half with the accent under it. Returns the y under the
  * accent, for what goes under it (the setup's dots, a line of words). */
-static bool brandHeaderNoLogo; /* (Settings' header, the mockups' b and c: no logo at the top left) */
+static bool brandHeaderNoLogo; /* (Settings' header: no logo at the top left) */
 static int draw_brand_header(int scr, const char* topRight, const char* title) {
 	SDL_Rect r = screens[scr].rect;
 	int px = (int) ui_px(scr);
@@ -6203,17 +6203,18 @@ static void page_other_screen(int scr) {
 	else preview_again(scr);
 	hintPillOff = false;
 }
-/* Settings' pages without their heading (the owner, Dec 18, 2026: the top screen's header names the
- * page): with two screens, but not Look and Feel (its top screen is the art), the setup (its own
- * header) or the update screen. RETRODS_SETTINGS_HEAD: the mockups' choice (a, b, c; keep). */
+/* Settings' pages without their heading (the owner's pick, Dec 18, 2026: the top screen's header
+ * names the page), the room at the panel's sides kept above their content: with two screens, but
+ * not Look and Feel (its top screen is the art), the setup (its own header) or the update screen. */
 static int settings_head_pad(void) {
-	const char* v = getenv("RETRODS_SETTINGS_HEAD");
-	if (!v || !strcmp(v, "keep") || nScreens < 2 || setupOpen || updatesOpen || setPage == SP_LOOK || behindPage == BW_SETUP) return -1;
-	return *v == 'c' ? 12 : 6;
+	if (nScreens < 2 || setupOpen || updatesOpen || setPage == SP_LOOK || behindPage == BW_SETUP) return -1;
+	return 6;
 }
 static void page_header_screen(int scr, const char* topRight, const char* title, const char* sub) {
 	int px = (int) ui_px(scr);
+	brandHeaderNoLogo = true; /* (Settings' header: Map Buttons asking for a button) */
 	int y = draw_brand_header(scr, topRight, title);
+	brandHeaderNoLogo = false;
 	if (sub) {
 		int x = px * 16, w = screens[scr].rect.w * 46 / 100 - x;
 		ui_font_wrap(scr, TF_BODY, x, y, w, px * 6, sub, C_DIM);
@@ -6520,21 +6521,17 @@ static void list_haptics(int ls, int sel, bool starting, bool helpOpen, int help
 	}
 }
 
-/* Settings' other screen (the owner, Dec 18, 2026: "similar to how we have the updates page now
- * instead of showing the game art"): the brand header, the page's name large, and its picture on a
- * key of the player's Color (a) or RetroDS's logo (b, RETRODS_SETTINGS_TOP: the mockups' choice);
- * the hint pill. Look and Feel keeps the art: its rows show there as they're stepped (#105). */
+/* Settings' other screen (the owner's picks, Dec 18, 2026, from mockups: "similar to how we have
+ * the updates page now instead of showing the game art"): the brand header without the logo at its
+ * top left ("it gives more room for expansion"), Settings at the top right, the page's name large
+ * with the accent under it, its picture on a key of the player's Color; the hint pill. The page's
+ * own heading is left out (settings_head_pad). Look and Feel keeps the art: its rows show there as
+ * they're stepped (#105). */
 static void draw_settings_other(const Config* cfg, int scr, const char* title, int icon) {
-	const char* v = getenv("RETRODS_SETTINGS_TOP");
-	if (v && !strcmp(v, "art")) {
-		draw_preview((Config*) cfg, scr, behindSel);
-		return;
-	}
-	const char* h = getenv("RETRODS_SETTINGS_HEAD");
-	brandHeaderNoLogo = h && (*h == 'b' || *h == 'c');
+	brandHeaderNoLogo = true;
 	draw_brand_header(scr, tr("Settings"), tr(title));
 	brandHeaderNoLogo = false;
-	draw_brand_header_icon(scr, v && *v == 'b' ? -1 : icon);
+	draw_brand_header_icon(scr, icon);
 	draw_hint_pill(cfg, scr);
 }
 /* the Settings page open's name and picture */

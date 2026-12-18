@@ -392,6 +392,12 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   RetroDS's own folder picker on Android too, with All files access
   (asked: "Is this possible outside of the android picker itself?");
   Android's without it.
+  From the Duo the same day: Map Buttons under Left stick as D-pad, and
+  no Home row on Android ("home brings you actually home"). Settings'
+  other screen the brand header, not the game's art ("similar to how we
+  have the updates page now"; A of two, the page's picture on a key), and
+  then no heading on the page under it and no logo on the header (B of
+  three: "it gives more room for expansion"); Look and Feel keeps the art.
 
 ## How the work is done
 

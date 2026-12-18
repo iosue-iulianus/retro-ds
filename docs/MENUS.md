@@ -306,6 +306,19 @@ group, a row (the value's left part steps back), a finger dragged down the
 rows scrolls them. A row too narrow for its label and value (the Thor's
 bottom screen) sets both smaller alike.
 
+**The other screen** (#157, the owner's picks from mockups, Dec 18, 2026:
+"similar to how we have the updates page now instead of showing the game
+art"): with two screens, Settings' pages (the first page, the pages of
+rows, Integrations, System, Folders, Hotkeys, Map Buttons, the folder
+picker) show the setup's brand header there, without its logo ("it gives
+more room for expansion"): Settings at the top right, the page's name large
+with the accent under it, its picture on a key of the player's Color, the
+hint pill. The page itself has no heading then, the room at the panel's
+sides kept above its content (`page_head_h`). Look and Feel keeps the
+list's art on the other screen and its heading: its rows show their change
+there as they're stepped (#105). The setup, the update screen and one
+screen keep their headings too.
+
 **The hint pill** (#107, the owner, Dec 12, 2026): with two screens, the
 pill at the bottom right of the other screen shows the controls of what's
 open on the list's screen (`hint()`, `draw_hint_pill` in `library.c`):
