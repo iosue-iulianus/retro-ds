@@ -682,29 +682,28 @@ bool gamepage_gallery_words(char* title, size_t tn, char* sub, size_t sn) {
 	char when[80];
 	when_text(m->when, when, sizeof(when));
 	snprintf(title, tn, "%s", m->video ? tr("Clip") : tr("Screenshot"));
-	if (m->video && m->seconds > 0) snprintf(sub, sn, "%d:%02d · %s", m->seconds / 60, m->seconds % 60, when);
-	else snprintf(sub, sn, "%s", when);
+	if (m->video && m->seconds > 0) snprintf(sub, sn, "%s · %d:%02d · %s", title, m->seconds / 60, m->seconds % 60, when);
+	else snprintf(sub, sn, "%s · %s", title, when);
 	return true;
 }
 
 void gamepage_draw_gallery_pic(int scr, SDL_Rect area) {
 	if (!pg.gallery || pg.gsel >= pg.nMedia) return;
 	Media* m = &pg.media[pg.gsel];
-	int px = (int) ui_px(scr);
 	if (!media_look(m)) return;
+	/* as large as the screen takes, keeping its shape: a clip's picture is the game's screen
+	 * alone (in the build the clip plays there, the game's part of it: the owner, Dec 19, 2026),
+	 * a screenshot's both screens as it was taken */
 	int w = area.w, h = m->src->h * area.w / m->src->w;
 	if (h > area.h) h = area.h, w = m->src->w * area.h / m->src->h;
 	SDL_Rect a = { area.x + (area.w - w) / 2, area.y + (area.h - h) / 2, w, h };
 	if (m->bigW != w || m->bigH != h || (!m->big[0] && !m->big[1])) {
 		ui_free_image(m->big);
 		SDL_Surface* c = ui_resample(m->src, w, h);
-		if (c) round_corners(c, px * 3), ui_load_surface(c, m->big, &m->bigW, &m->bigH, true);
+		if (c) ui_load_surface(c, m->big, &m->bigW, &m->bigH, false);
 		m->bigW = w, m->bigH = h;
 	}
-	int f = SDL_max(1, px / 3);
-	ui_fill_round(scr, (SDL_Rect) { a.x - f, a.y - f, a.w + f * 2, a.h + f * 2 }, (SDL_Color) { 140, 140, 172, 150 }, px * 3 + f);
 	if (m->big[0] || m->big[1]) ui_image(scr, m->big, w, h, "stretch", &a);
-	if (m->video) clip_mark(scr, a, m, px * 2);
 }
 
 /* ---- the other screen */

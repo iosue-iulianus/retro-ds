@@ -7451,16 +7451,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		char gTitle[80], gSub[160];
 		if (nScreens > 1 && pageShown && gamepage_gallery_words(gTitle, sizeof(gTitle), gSub, sizeof(gSub))) {
-			/* the gallery's other screen: Settings' header (the game's name at the top right, what's
-			 * chosen large, its length and date under it), its picture large at the right */
-			int os = ui_other_screen(), opx = (int) ui_px(os);
-			brandHeaderNoLogo = true;
-			int y = draw_brand_header(os, games[sel].name, gTitle);
-			brandHeaderNoLogo = false;
-			ui_font_text(os, TF_BODY, opx * 16, y + opx * 6, opx * 5, gSub, C_DIM, -1);
+			/* the gallery's other screen: what's chosen as large as the screen takes, on black (a
+			 * clip: the game's screen alone, playing there in the build); what it is, its length and
+			 * date as the note along the bottom, beside the hints */
+			int os = ui_other_screen();
 			SDL_Rect or_ = screens[os].rect;
-			gamepage_draw_gallery_pic(os, (SDL_Rect) { or_.w * 46 / 100, opx * 30, or_.w * 50 / 100, glass_bar_top(os) - opx * 36 });
-			draw_hint_pill(cfg, os);
+			load_brand();
+			ui_fill(os, (SDL_Rect) { 0, 0, or_.w, or_.h }, (SDL_Color) { 0, 0, 0, 255 });
+			gamepage_draw_gallery_pic(os, (SDL_Rect) { 0, 0, or_.w, or_.h });
+			draw_glass_bar(cfg, os, gSub);
 		} else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 		if (nScreens > 1) draw_page_flight(ui_other_screen());
 		list_mark(LP_TOP);

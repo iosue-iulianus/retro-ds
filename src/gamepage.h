@@ -42,8 +42,9 @@ bool gamepage_caption(char* out, size_t n);
 
 /* The gallery (the page's Gallery button): the game's clips and screenshots as pictures, newest
  * first, the chosen one to share. Opened over the page at an item; drawn on the list's screen;
- * for the other screen, the chosen one's words ("Clip", "0:30, Today, 4:17 PM") and its picture
- * large in area. */
+ * for the other screen, the chosen one large in area (a clip: the game's screen alone, where the
+ * build plays it; a screenshot: both screens as taken) and its words (sub: "Clip, 0:30, Today,
+ * 4:17 PM", for the note along the bottom). */
 void gamepage_gallery(bool open, int sel);
 bool gamepage_gallery_open(void);
 void gamepage_draw_gallery(int scr, SDL_Rect in);
