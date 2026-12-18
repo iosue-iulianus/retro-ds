@@ -318,6 +318,20 @@ for cases to check. On the Duo, `scripts/duo-run.sh ... --ra-offline` (or
 sets the variables through `.testrun` (a line `RETRODS_NAME=value` there
 sets that variable for the run): the owner's account isn't used.
 
+**The pages with no controller or server on the PC** (#157):
+`RETRODS_MAPPER_TEST=1` lets Map Buttons run with no controller (a script's
+buttons are taken as a stand-in controller's: the D-pad a hat, the stick an
+axis, the rest buttons; nothing is kept, the mapping is logged), and
+`RETRODS_UPDATE_TEST=downloading` (or `installing`) shows an update found
+(by the stand-in server) as downloading, half done, or installing:
+nothing is downloaded. Never script Update now on the PC: the Linux updater
+would unpack the release over the build. The update screen logs its
+scrolls and actions (`updates: What's new scrolled to 270 of 900 (D-pad)`,
+`updates: Later`), the folder picker where it opens and what's chosen
+(`folder picker: chose ...`). A setting `touch_device` naming a path that
+isn't there gives a run a touch panel (what the Duo shows: Skip this
+button, "Tap to keep it as it is").
+
 **RetroDX's launch animation** (#130): with `game_start_animation_test` on,
 `RETRODS_RETRODX_LAUNCH=1` plays it for any game started from the list,
 which doesn't start: the animation, then `retrodx: (test) handed over, back
@@ -348,7 +362,12 @@ picture is judged against before it's approved). Then one of three kinds:
   `"fill_games": N` adds N placeholder games ("Test game 01"..., small
   files no game knows: listed with `show_all=1`), a list longer than the
   screen (#140: the dock over the games). A picture of the list logs where
-  the selected game and the last row are against the dock (`list: ...`). Every
+  the selected game and the last row are against the dock (`list: ...`).
+  `"mock": "update"` starts `tools/update_mock.py` answering as GitHub with
+  a newer release (`"mock_notes"`: its release notes, a file, `{repo}/...`),
+  and `"paced": true` runs at the game's own speed, for what another thread
+  answers (#157). `env` takes `{repo}`, `{data}` and `{out}` as harness
+  cases do. Every
   `SHOT` is compared with its golden, by hash, exactly (`golden`: only those names;
   `golden_tol`, `golden_frac`, `golden_mask` to allow for something). Its
   `checks`: `log` / `no_log` (a regular expression over the app's log:

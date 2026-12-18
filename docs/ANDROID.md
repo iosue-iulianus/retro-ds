@@ -74,6 +74,13 @@ content links, not paths, and the cores, multi-file discs and frontends'
 launches need paths. The app's own folder alone is deleted on uninstall
 and hidden from file managers on Android 11 and later.
 
+Folders are chosen in **RetroDS's own folder picker** (`folderpick.c`,
+#157, the owner, Dec 18, 2026: the D-pad and both screens, in RetroDS's
+design): with All files access it lists the storage itself, from
+**Internal storage** (`/storage/emulated/0`) and each SD card or drive in
+`/storage`. Without it, Android's picker (`ACTION_OPEN_DOCUMENT_TREE`,
+`pickRomFolder`, its tree turned into a path) opens instead, as before.
+
 | What | Where |
 |---|---|
 | RetroDS's data folder | `/storage/emulated/0/RetroDS/` (with All files access), else the app's own folder (`Android/data/...`, deleted on uninstall) |

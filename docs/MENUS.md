@@ -197,8 +197,9 @@ it was bottom right on some pages and bottom left on others): at the left
 of the first page's last row, System beside it; under a two-pane page's
 groups; on a page of rows, System, Help and the art picker a key at the
 bottom left, the page's note (Help's switch, the picker's credit) to its
-right. The Folders and Updates panels are a column of buttons, Back the
-last. B goes back from anywhere, and a tap outside the panel.
+right. Folders, Updates, Hotkeys, Map Buttons and the folder picker are
+pages in the same design (below). B goes back from anywhere, and a tap
+outside the panel.
 
 The pages:
 
@@ -207,7 +208,7 @@ The pages:
 | **In-Game** | Save on quit, Auto-load, Shader, Pattern strength, Overlays, Overlay style, Bezel logo |
 | **Look and Feel** (App Appearance until #90) | in groups: **Theme** (Light/dark mode, Color), **Menus** (Menu hint, Pause menu, Game names (list view), Game start animation, Haptics), **Library Art** (Top screen art, Game list art tiles, Save-state picture), **Library Logos** (Game logo position, Game logo size, Game logo bounce, RetroDS logo (On or Off: always at the top left), RetroDS logo size (Large, Medium, Small)), **Achievements** (Banner style, Banner position, Achievements page; #84) |
 | **Dual Screens** | Game screen, Game screen scale, Second screen scale, Gap between screens (Automatic names the device's own where it's known: "Automatic (Duo: 25 mm)", "Automatic (Thor: 20 mm)"), Match display rate |
-| **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map buttons (the controller mapper), Hotkeys |
+| **Controls** | Left stick as D-pad, the twelve button rows, Turbo speed, Map Buttons (the controller mapper) and Hotkeys (pages of their own, below) |
 | **Speed and Sound** | Video clips and Clip frame rate (Android), Show FPS, Frame buffer, Run-ahead, Rewind, Rewind length, Fast forward, Sound delay, Performance |
 | **Integrations** | in the owner's order (#90): **RetroAchievements** (Sign in, or Sign out with the user name; Banner style: Look and Feel), **SteamGridDB** (SteamGridDB art, SteamGridDB key), **Cocoon FE** (Export player files), **ES-DE** (RetroDS in ES-DE), **RetroDX (Beta)** (#128, the owner, Dec 14, 2026; in RetroDX's green while it's the group chosen: RetroDX, its status, A installs it or opens it; Resolution and Graphics driver, Left / Right to choose, sent to RetroDX by a setup request a moment after the last step, the folder and the other as they are; Xbox games, the folder; RetroDX's settings, its own where it answers the SETTINGS action, hakux-ds #88, else its library; Set up again: NFL 2K5's one-time setup at its next start). What RetroDX answered is kept and shown, the start's own setup still to come until NFL 2K5's first start (the folder's permission is asked there) |
 | **System** | Language, Updates, then on Android Folders (a page in the setup's design, below) and Rotation (one display only); on Linux Save states and RetroArch's state folder; then Setup (the first start's setup again: below), Submit a bug report (of the app itself: the log, the settings and a picture of the screens, with a note), Reset settings to defaults and Delete per-game settings |
@@ -216,7 +217,70 @@ Library Art's and Library Logos' rows are greyed out while SteamGridDB art
 (Integrations) is off, the group saying where to switch it on; each but the key can also be set for one game on the art picker's
 Layout tab (Y on the game list), kept in `steamgriddb/<CODE>/look.cfg`.
 
-**Folders** (Android; the owner, Dec 13, 2026: a page in the setup's design, its rows as Settings' and the setup's, once the big buttons didn't fit with the Xbox folder): a line on what it's for, then Super Nintendo games, PlayStation games, Xbox games (**Beta**), Saves (a folder, or next to the games), Keep saves next to the games (with a save folder chosen), Save files (.sav or .srm, stepped) and RetroDS folder, each with its value; A on a folder opens Android's folder picker. Under the rows the chosen row's note and what the last pick did; Back at the bottom left. The **Beta** tag is a small lit key of the player's Color beside the name (`draw_beta_tag`). The Xbox folder is a row of the settings table of its own kind, `SF_DIR` (a folder: chosen, not stepped; kept in `library.cfg` with the other folders, not in `prefs.cfg`; left out of a bug report's settings and of Reset settings).
+**Folders** (Android; the owner, Dec 13, 2026: a page in the setup's design, its rows as Settings' and the setup's, once the big buttons didn't fit with the Xbox folder): a line on what it's for, then Super Nintendo games, PlayStation games, Xbox games (**Beta**), Saves (a folder, or next to the games), Keep saves next to the games (with a save folder chosen), Save files (.sav or .srm, stepped) and RetroDS folder, each with its value; A on a folder opens RetroDS's folder picker (below), or Android's own without All files access. Under the rows the chosen row's note and what the last pick did; Back at the bottom left. The **Beta** tag is a small lit key of the player's Color beside the name (`draw_beta_tag`). The Xbox folder is a row of the settings table of its own kind, `SF_DIR` (a folder: chosen, not stepped; kept in `library.cfg` with the other folders, not in `prefs.cfg`; left out of a bug report's settings and of Reset settings).
+
+**The pages drawn outside `library.c`** (#157, the owner's picks of
+lettered mockups at the Duo's and the Thor's sizes, Dec 18, 2026: the older
+pages drew on a plain fill, "just a black background"): Hotkeys, Map
+Buttons and the folder picker are drawn with `page.c`, Settings' design for
+them: the glass panel over the game list, the heading with its page's
+picture, Settings' rows (text, a faint line between two, the chosen one a
+key), Back at the bottom left and the setup's buttons beside it, the list's
+art and the hint pill on the other screen (or the setup's brand header).
+
+**The update screen** (an update found, Settings > System > Updates, the
+setup's Updates): with two screens What's new is on the other one, large
+(the owner: "top screen has more real estate"), the logo at its top left and
+"What's new in vX.Y.Z" at its right; the list's screen says what Update now
+does (the size, that games, saves, states and settings are kept), with the
+setup's buttons along the bottom, each with its own key and its glyph:
+**Later** (B) where Back is, **Skip this version** (X) in the middle,
+**Update now** (A) lit at the right. The D-pad's Up and Down scroll What's
+new (held, it repeats), a finger dragged on it scrolls it as the game list
+scrolls, a bar at its right says where. The pill: D-pad Scroll (while
+there's more), A Update now, B Later, X Skip. Downloading, the bar in the
+player's Color over What's new (still there to read) and Cancel (B);
+installing, no button and no pill. With one screen, all of it on the page.
+Settings > System > Updates with no new version: the brand header on the
+other screen (this version, the last check, or the error in amber), and on
+the page **Automatic checks** (a setting row, Left / Right or A) and
+**Check now**, what automatic checks do, Back.
+
+**Hotkeys** (Settings > Controls): the hotkey button and each action as
+rows with their buttons ("Home + Start"), **Reset to defaults** as the last
+row (as System's Reset settings to defaults), Back; the row's note beside
+Back, or (amber) what the last press did. A on a row waits for a button: its
+value says "Press a button", the pill is empty (every button is taken), a
+tap keeps it as it is (without a touchscreen, 10 seconds do).
+
+**Map Buttons** (Settings > Controls): for a controller RetroDS doesn't
+know; the controller's name under the heading (the one last pressed: a press
+on another switches to it). **Map all buttons**, then every button as a row
+with what it's mapped to now ("D-pad up", "Button 3", "Axis 1", or Not set).
+A on a button asks for it alone, the other screen asking in the setup's
+brand header ("Press A", "the right face button"); the press is used and
+kept at once, the rest of the mapping as it was (a button another row had
+moves to this one, and the note says so). Map all buttons asks for each in
+turn, one a page (as RetroArch's Set All Controls): how far, a bar in the
+player's Color, the button large, **Skip this button** beside Back (a tap
+anywhere skipped it before), and Back puts every button back as it was;
+after the last, **Buttons mapped**, Done. Kept in `controllers.txt` beside
+the save states (and the line in the log, to send in). A run with no
+controller can step through it with `RETRODS_MAPPER_TEST` (`docs/TESTING.md`).
+
+**The folder picker** (`folderpick.c`; the owner, Dec 18, 2026: RetroDS's
+own on Android too): Settings > System > Folders' folders and the setup's
+Your games on Android, RetroArch's state folder on Linux. The folder shown
+under the heading, its folders as rows (Up to the one above first), how
+many games of its kind (or RetroArch states) it holds over the buttons:
+Back at the bottom left, Automatic in the middle (when a folder was chosen
+by hand), **Use this folder** lit at the right (Start too). A opens a
+folder, B goes up, L1 / R1 a screenful, a drag scrolls. On Android it reads
+the storage itself, so it needs All files access (without it, Android's own
+picker opens, as before); above a storage's top folder are the storages,
+**Internal storage** and each **SD card**, and the path is shown by them
+("Internal storage/ROMs/snes"). A folder RetroDS keeps files in (Saves,
+RetroDS folder) is refused if it can't write there.
 
 **Reset settings to defaults** removes every key of the settings table
 from `prefs.cfg` (folders and other files untouched). **Delete per-game
@@ -252,6 +316,9 @@ open on the list's screen (`hint()`, `draw_hint_pill` in `library.c`):
 | Look and Feel's Unlock sound rows | A Change, B Back, X Preview |
 | Help | B Back, L1 R1 Tabs (A Choose first on Supported Games) |
 | the art picker | A Choose (A Change on Layout), B Back, L1 R1 Tabs |
+| the update screen, a new version | D-pad Scroll (while What's new has more), A Update now, B Later, X Skip |
+| Hotkeys, Map Buttons' list | A Change, B Back (none while a button is awaited) |
+| the folder picker | A Open (A Choose on a button), B Up (B Back at the top) |
 
 **X Preview** plays the row's sound with the sample notice coming in: X, or
 a tap on it in the pill. A change of the pill is animated, about 0.2 s
@@ -328,14 +395,14 @@ The steps, in order (`setupSteps` in `library.c`):
 | **Your files** | none: Not now and Allow along the bottom | Android, until All files access is allowed: why RetroDS needs it, the warning; Allow (lit) opens Android's page, and back with it allowed RetroDS starts again in the RetroDS folder, the setup there at Welcome; Not now is remembered (docs/ANDROID.md) |
 | **Welcome to RetroDS** | none | RetroDS's core, and that each step can be skipped |
 | **Your look** | Light/dark mode, Color | first, so the rest is in the player's look |
-| **Your games** | Super Nintendo games, PlayStation games (Android's folder picker, as Folders'), Xbox games (**Beta**, `rom_dir_xbox`: kept for RetroDX, which sets up and starts NFL 2K5, #128), PlayStation BIOS | whether `scph5501.bin` is in RetroDS/bios and the right dump, by its MD5 (`system.c`'s): Found, Another dump or Not found; A looks again |
+| **Your games** | Super Nintendo games, PlayStation games (the folder picker, as Folders'), Xbox games (**Beta**, `rom_dir_xbox`: kept for RetroDX, which sets up and starts NFL 2K5, #128), PlayStation BIOS | whether `scph5501.bin` is in RetroDS/bios and the right dump, by its MD5 (`system.c`'s): Found, Another dump or Not found; A looks again |
 | **The game's screen** | Game screen | with two screens only: what RetroDS picked (`layout_screens`), a drawing of the device's two screens, the game's lit, and on the other screen which one it is. Kept only once it differs from RetroDS's pick: stepped back to the pick, `swap` leaves `prefs.cfg`, so a game that wants the other screen (Final Fantasy VI, FF6-6) keeps it |
 | **Supported Games** | Games shown | the owner's words (Dec 13, 2026): what a second screen is and where the list is (Help, Supported Games); under the row, the supported games listed, as Help's list has them |
 | **The pause menu** | Pause menu | how to open it; its picture (Look and Feel's), Compact or Gallery |
 | **Video clips** | Video clips, Clip frame rate | Android with an encoder only (`clip_available`) |
 | **Game art** | SteamGridDB art, Open steamgriddb.com (the browser, at the API page), SteamGridDB key | where the key is |
 | **Achievements** | Sign in | casual mode (hardcore isn't offered) |
-| **Updates** | Updates (the Updates panel; release builds only) | saves and states stay; never uninstall to fix something |
+| **Updates** | Updates (the Updates page; release builds only) | saves and states stay; never uninstall to fix something |
 | **All set** | none | Help is SELECT, Settings is START |
 
 **The page** (the list's screen): the step's title, a dot for each step
