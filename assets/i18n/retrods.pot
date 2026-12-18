@@ -1553,19 +1553,19 @@ msgid "In a game, hold the hotkey button and press another"
 msgstr ""
 
 #: src/library.c
-msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgid "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr ""
 
 #: src/library.c
-msgid "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."
+msgid "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips."
 msgstr ""
 
 #: src/library.c
-msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgid "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
 msgstr ""
 
 #: src/library.c
-msgid "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."
+msgid "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots."
 msgstr ""
 
 #: src/library.c
@@ -3141,7 +3141,7 @@ msgid "Select"
 msgstr ""
 
 #: src/hotkeys.c
-msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
+msgid "Select or Start tapped on their own still reach the game."
 msgstr ""
 
 #: src/library.c src/pause_menu.c

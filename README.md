@@ -131,7 +131,7 @@ Any other SNES or PlayStation game plays on one screen with its logo on the othe
 
 **Art from SteamGridDB (optional, online):** switch on SteamGridDB art in Settings > Integrations and enter your own free API key from [steamgriddb.com](https://www.steamgriddb.com) (your profile > Preferences > API), and the launcher's top screen shows each game's hero art and logo, with where you left off in the corner. It's off unless you turn it on, it needs the internet to fetch the art (once per game; after that it's kept on the device), and Y on the game list picks other art or finds the right game when the match is wrong. Your key stays on your device (encrypted on Android) and is only sent to SteamGridDB, over https.
 
-Tap the game screen, or press Back or L3, for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2) and fast forward (R2).
+Tap the game screen or press Back for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2) and fast forward (R2).
 
 # Move your saves to real hardware
 

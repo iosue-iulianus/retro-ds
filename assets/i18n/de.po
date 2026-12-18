@@ -2736,11 +2736,11 @@ msgstr "Wie schnell die Turbotasten drücken."
 msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
 msgstr "Wie viel ein gespeicherter Clip behält, beide Bildschirme und der Ton, in Pictures/RetroDS."
 
-msgid "In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
-msgstr "Im Spiel auf den Spielbildschirm tippen oder Zurück oder L3 drücken: Spielstände speichern und laden (mit Rückgängig), Einstellungen für dieses oder jedes Spiel, Cheats, Screenshots und Clips."
+msgid "In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "Im Spiel auf den Spielbildschirm tippen oder Zurück drücken: Spielstände speichern und laden (mit Rückgängig), Einstellungen für dieses oder jedes Spiel, Cheats, Screenshots und Clips."
 
-msgid "In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
-msgstr "Im Spiel auf den Spielbildschirm tippen oder Home oder L3 drücken: Spielstände speichern und laden (mit Rückgängig), Einstellungen für dieses oder jedes Spiel, Cheats, Screenshots und Clips."
+msgid "In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips."
+msgstr "Im Spiel auf den Spielbildschirm tippen oder Home drücken: Spielstände speichern und laden (mit Rückgängig), Einstellungen für dieses oder jedes Spiel, Cheats, Screenshots und Clips."
 
 msgid "In settings file"
 msgstr "In der Datei"
@@ -3015,8 +3015,8 @@ msgstr "Suche: %s"
 msgid "Searching..."
 msgstr "Suche läuft..."
 
-msgid "Select or Start tapped on their own still reach the game. L3 still opens the menu."
-msgstr "Select oder Start allein angetippt erreichen weiter das Spiel. L3 öffnet weiter das Menü."
+msgid "Select or Start tapped on their own still reach the game."
+msgstr "Select oder Start allein angetippt erreichen weiter das Spiel."
 
 msgid "Set"
 msgstr "Gesetzt"
@@ -3644,11 +3644,11 @@ msgstr "Die Hilfe ist SELECT in der Spieleliste: wie RetroDS funktioniert und di
 msgid "Here, on this screen"
 msgstr "Hier, auf diesem Bildschirm"
 
-msgid "In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."
-msgstr "Tippe im Spiel auf den Spielbildschirm oder drücke Zurück oder L3: Spielstände speichern und laden, Einstellungen für ein Spiel oder alle, Cheats, Screenshots und Clips."
+msgid "In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips."
+msgstr "Tippe im Spiel auf den Spielbildschirm oder drücke Zurück: Spielstände speichern und laden, Einstellungen für ein Spiel oder alle, Cheats, Screenshots und Clips."
 
-msgid "In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."
-msgstr "Tippe im Spiel auf den Spielbildschirm oder drücke Home oder L3: Spielstände speichern und laden, Einstellungen für ein Spiel oder alle, Cheats und Screenshots."
+msgid "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots."
+msgstr "Tippe im Spiel auf den Spielbildschirm oder drücke Home: Spielstände speichern und laden, Einstellungen für ein Spiel oder alle, Cheats und Screenshots."
 
 msgid "Later: Settings > Integrations > RetroAchievements."
 msgstr "Später: Einstellungen > Integrationen > RetroAchievements."

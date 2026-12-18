@@ -175,7 +175,8 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   a slot keeps the old one); the accent red by default, the logo's red
   exactly (`#E00D1D`), no pale tints of it; surfaces neutral for every
   accent (OLED black in dark, white in light); GBA DS's quick bar off
-  ("looks really bad"): a tap, L3 or the hotkey opens the pause menu.
+  ("looks really bad"): a tap, L3 or the hotkey opens the pause menu
+  (L3 since taken out, #164, below).
 - **Glass menus** (Dec 7, 2026: the bevelled keys looked dated). Buttons
   are glass capsules, the selected one in the accent with a breathing
   glow. Lists draw no key per row: text rows with faint lines, a key for
@@ -217,6 +218,11 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   upright from a mockup of both). L1 / R1 go round a bar of tabs, last to
   first. The device's Back opens the pause
   menu and steps back in menus, as B; Select stays the game's.
+- **L3 opens nothing** (Dec 17, 2026, #164), with no setting for it: a
+  tester playing with the stick opened the pause menu by accident. *"It's
+  kind of a weird non-standard way to get to a menu. Tap and back should
+  be enough. Back is the standard Android way anyway."* L3 can still be
+  the hotkey button, held with another; tapped alone it does nothing.
 - **Settings' pages** (Dec 7, 2026; Dec 11 to 12, #93, #90): In-Game,
   Look and Feel (App Appearance until #90), Dual Screens, Controls, Speed
   and Sound, Integrations, System. Look and Feel in groups: Theme, Menus,

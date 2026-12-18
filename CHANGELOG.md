@@ -6,6 +6,11 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **L3 no longer opens the pause menu** (#164): pressing the left stick
+  in by accident while playing with it opened the menu. Tap the game
+  screen, press Back, or use the menu hotkey (Select + Start) instead. L3
+  can still be the hotkey button, held with another button for a
+  shortcut; tapped alone it does nothing.
 - **Run-ahead** (#135): less input delay, on by default. The game screen
   shows what you press 1 or 2 frames sooner (2 unless you change it, on
   the pause menu's System page or in Settings > Speed and Sound): Super

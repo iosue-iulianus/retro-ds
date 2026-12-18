@@ -854,10 +854,11 @@ void bar_close(void) {
 }
 /* The quick bar (GBA DS's, up with a swipe from the bottom edge) is off:
  * the owner found it ugly (Nov 24, 2026). A tap opens the pause menu, and so
- * do L3 and the quick menu hotkey (bar_toggle). The code stays, unreachable
- * while QUICK_BAR is 0. */
+ * does the quick menu hotkey (bar_toggle). The code stays, unreachable
+ * while QUICK_BAR is 0. L3 opens nothing (#164: pressed by accident when
+ * playing with the stick). */
 #define QUICK_BAR 0
-/* L3, or the quick menu hotkey: up, as with a swipe; again: down */
+/* the quick menu hotkey: up, as with a swipe; again: down */
 static void bar_toggle(void) {
 	if (!QUICK_BAR) {
 		open_menu();
@@ -2721,7 +2722,7 @@ static void set_shader(int sh) {
 /* ---- hotkeys (hotkeys.c): the hotkey button (HOME, SELECT, START or L3)
  * held with an action's button (Settings > Hotkeys, retrods.cfg).
  * SELECT or START as the hotkey still reach the game when tapped alone;
- * L3 tapped alone opens the quick menu, as it does when it isn't the hotkey. */
+ * L3 tapped alone does nothing, as it does when it isn't the hotkey (#164). */
 static void hotkeys_setup(void) {
 	hotkeys_resolve(cfg, &hkMod, hkBtn, true);
 	char line[200];
@@ -4309,7 +4310,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (btn_released(modBtn)) {
 			if (comboUsed && !ffModUsed) suppress_held(); /* (not after hotkey + R2: the game had them) */
 			else if (!menuOpen && modIsGame) modPulse = 4; /* tapped alone: the game gets it */
-			else if (!menuOpen && modBtn == B_L3) bar_toggle();
 			comboUsed = ffModUsed = false;
 		}
 		if (done) break;
@@ -4343,8 +4343,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			next = SDL_GetPerformanceCounter() / freq;
 			continue;
 		}
-
-		if (btn_pressed(B_L3) && modBtn != B_L3) bar_toggle(); /* (L3: the quick menu, as a swipe up) */
 
 		/* ---- emulate */
 		uint32_t keys = 0;

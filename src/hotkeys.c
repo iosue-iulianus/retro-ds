@@ -131,7 +131,7 @@ static void draw(int scr, const View_* v) {
 		else if (v->listen == R_MOD) snprintf(line, sizeof(line), tr("%s, Select, Start or L3. Tap to keep it as it is"), HOME_TITLE), foot = line;
 		else foot = N_("Tap to set none");
 	} else if (v->sel == R_MOD) {
-		foot = N_("Select or Start tapped on their own still reach the game. L3 still opens the menu.");
+		foot = N_("Select or Start tapped on their own still reach the game.");
 	} else if (v->sel == R_RESET) {
 		snprintf(line, sizeof(line), tr("%s as the hotkey button, with Start, R1, L1, X, Y and B"), HOME_TITLE), foot = line;
 	} else if (v->sel == R_DONE) {

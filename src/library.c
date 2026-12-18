@@ -3173,9 +3173,9 @@ static const struct { const char* title; const char* what; } helpTopics[] = {
 	{ N_("Playing"), N_("A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game).") },
 #ifdef __ANDROID__
 	/* (Android keeps its HOME button: Back stands in, ui.c) */
-	{ N_("The menu"), N_("In a game, tap the game screen, or press Back or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
+	{ N_("The menu"), N_("In a game, tap the game screen or press Back: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
 #else
-	{ N_("The menu"), N_("In a game, tap the game screen, or press Home or L3: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
+	{ N_("The menu"), N_("In a game, tap the game screen or press Home: save and load states (with undo), settings for this game or every game, cheats, screenshots and clips.") },
 #endif
 	{ N_("The second screen"), N_("The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.") },
 	{ N_("The game list"), N_("X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help.") },
@@ -5478,9 +5478,9 @@ static const SetupStep setupSteps[SU_COUNT] = {
 	  { "show_all" }, NULL, SUP_ICON, 0 },
 	{ N_("The pause menu"),
 #ifdef __ANDROID__
-	  N_("In a game, tap the game screen, or press Back or L3: save and load states, settings for one game or all of them, cheats, screenshots and clips."),
+	  N_("In a game, tap the game screen or press Back: save and load states, settings for one game or all of them, cheats, screenshots and clips."),
 #else
-	  N_("In a game, tap the game screen, or press Home or L3: save and load states, settings for one game or all of them, cheats and screenshots."),
+	  N_("In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots."),
 #endif
 	  { "pause_menu" }, N_("Later: Settings > Look and Feel > Menus."), SUP_PAUSE, 3 },
 	{ N_("Video clips"),
