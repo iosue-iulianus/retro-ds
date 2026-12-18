@@ -19,6 +19,7 @@
 #include "hotkeys.h"
 #include "folderpick.h"
 #include "mapper.h"
+#include "page.h"
 #include "ra.h"
 #include "haptics.h"
 #include "sound.h"
@@ -1686,7 +1687,7 @@ static void draw_glass_cut(int scr, SDL_Rect a, int fullW) {
  * eased as the art's (#98): the old ones go in its first half and the new
  * come in its second, each sliding a little, and the pill's width eases to
  * the new one's. */
-enum { HK_A, HK_B, HK_X, HK_Y, HK_LR /* (the L1 and R1 keys, side by side) */ };
+enum { HK_A, HK_B, HK_X, HK_Y, HK_LR /* (the L1 and R1 keys, side by side) */, HK_DPAD /* (a disc with the D-pad's cross: #157) */ };
 #define HINT_MAX 5
 #define HINT_MS 220
 typedef struct {
@@ -1720,6 +1721,44 @@ static bool hints_same(const HintSet* a, const HintSet* b) {
 	return true;
 }
 
+/* A button's glyph from x, d tall, centred on cy, at alpha al (draw false: only measures):
+ * A and B the brand's discs, L1 R1 the pause menu's keys side by side, X, Y and the
+ * D-pad a disc with its letter or cross in the accent. Returns where the next thing goes. */
+static int draw_glyph(int scr, int key, int x, int cy, int d, Uint8 al, bool draw) {
+	float px = ui_px(scr);
+	int gy = cy - d / 2;
+	if (key == HK_A || key == HK_B) {
+		int id = key == HK_B ? BRAND_BTN_B : BRAND_BTN_A, bw = brandH[id] ? brandW[id] * d / brandH[id] : d;
+		SDL_Rect g = { x, gy, bw, d };
+		if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
+		return x + bw + px * 2;
+	}
+	if (key == HK_LR) {
+		/* the pause menu's L1 and R1 keys (25:16), a little under the discs' height */
+		int gh = d * 4 / 5, gw = gh * 25 / 16;
+		for (int k = 0; k < 2; ++k) {
+			int id = k ? BRAND_BTN_R1 : BRAND_BTN_L1;
+			SDL_Rect g = { x, cy - gh / 2, gw, gh };
+			if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
+			x += gw + (k ? px * 2 : px);
+		}
+		return x;
+	}
+	SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 }, ink = ui_accent_color(AC_SEL_MID);
+	disc.a = ink.a = al;
+	if (draw) {
+		ui_fill_round(scr, (SDL_Rect) { x, gy, d, d }, disc, d / 2);
+		if (key == HK_DPAD) {
+			int arm = d * 13 / 20, thick = d * 5 / 20;
+			ui_fill_round(scr, (SDL_Rect) { x + (d - arm) / 2, gy + (d - thick) / 2, arm, thick }, ink, thick / 4);
+			ui_fill_round(scr, (SDL_Rect) { x + (d - thick) / 2, gy + (d - arm) / 2, thick, arm }, ink, thick / 4);
+		} else {
+			ui_font_text(scr, TF_BOLD, x + d / 2, cy, d * 11 / 20, key == HK_X ? "X" : "Y", ink, 0);
+		}
+	}
+	return x + d + px * 2;
+}
+
 /* A set's hints from x along a line at cy (the prompts d tall, their words
  * cap high), moved dy and at opacity a. Returns where they end (draw false:
  * only measures); rects: where each is, its word too. */
@@ -1729,33 +1768,10 @@ static int hints_draw(int scr, const HintSet* set, int x, int cy, int dy, float 
 	draw = draw && al > 0;
 	SDL_Color text = C_TEXT; /* (on the dark glass pill) */
 	text.a = al;
-	int d = px * 10, gy = cy - d / 2 + dy, cap = px * 5, wordW = px * 18;
+	int d = px * 10, cap = px * 5, wordW = px * 18;
 	for (int i = 0; i < set->n; ++i) {
 		int key = set->h[i].key, x0 = x;
-		if (key == HK_A || key == HK_B) {
-			int id = key == HK_B ? BRAND_BTN_B : BRAND_BTN_A, bw = brandH[id] ? brandW[id] * d / brandH[id] : d;
-			SDL_Rect g = { x, gy, bw, d };
-			if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
-			x += bw + px * 2;
-		} else if (key == HK_LR) {
-			/* the pause menu's L1 and R1 keys (25:16), a little under the discs' height */
-			int gh = d * 4 / 5, gw = gh * 25 / 16;
-			for (int k = 0; k < 2; ++k) {
-				int id = k ? BRAND_BTN_R1 : BRAND_BTN_L1;
-				SDL_Rect g = { x, cy - gh / 2 + dy, gw, gh };
-				if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
-				x += gw + (k ? px * 2 : px);
-			}
-		} else {
-			/* X, Y: a disc and its letter, as the A and B prompts */
-			SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 }, ink = ui_accent_color(AC_SEL_MID);
-			disc.a = ink.a = al;
-			if (draw) {
-				ui_fill_round(scr, (SDL_Rect) { x, gy, d, d }, disc, d / 2);
-				ui_font_text(scr, TF_BOLD, x + d / 2, cy + dy, d * 11 / 20, key == HK_X ? "X" : "Y", ink, 0);
-			}
-			x += d + px * 2;
-		}
+		x = draw_glyph(scr, key, x, cy + dy, d, al, draw);
 		/* (a word wider than its slot, as in German, makes the slot wider) */
 		int ww = SDL_max(wordW, ui_label_width(scr, cap, set->h[i].word));
 		if (draw) ui_label(scr, x + ww / 2, cy + dy, cap, set->h[i].word, text);
@@ -1768,9 +1784,14 @@ static int hints_draw(int scr, const HintSet* set, int x, int cy, int dy, float 
 
 /* The pill, with what was asked for (or the game list's): its place, as
  * wide as it is now. */
+static bool hintPillOff; /* a page drawn elsewhere asked for none (page_other_screen) */
 static SDL_Rect draw_hint_pill(const Config* cfg, int scr) {
 	HintSet want = hintsAsked;
 	hintsAsked.n = 0;
+	if (hintPillOff) {
+		hintPill.now.n = 0; /* (the next pill comes in as it is: nothing to change from) */
+		return (SDL_Rect) { screens[scr].rect.w - (int) (ui_px(scr) * 6), glass_bar_top(scr), 0, (int) (ui_px(scr) * 15) };
+	}
 	if (!want.n) {
 		want.h[want.n++] = (Hint) { HK_A, N_("Play") };
 		want.h[want.n++] = (Hint) { HK_B, N_("Quit") };
@@ -1791,7 +1812,7 @@ static SDL_Rect draw_hint_pill(const Config* cfg, int scr) {
 		hintPill.old = hintPill.now, hintPill.now = want;
 		hintPill.at = now ? now : 1;
 		/* (for the tests: what the pill says now) */
-		static const char* const keyName[] = { "A", "B", "X", "Y", "L1 R1" };
+		static const char* const keyName[] = { "A", "B", "X", "Y", "L1 R1", "D-pad" };
 		char line[200] = "";
 		for (int i = 0; i < want.n; ++i) snprintf(line + strlen(line), sizeof(line) - strlen(line), "%s%s %s", i ? ", " : "", keyName[want.h[i].key], want.h[i].word);
 		fprintf(stderr, "hints: %s\n", line);
@@ -2751,7 +2772,13 @@ static void draw_tag(int scr, SDL_Rect tg, bool on) {
 	ui_label(scr, tg.x + tg.w / 2, tg.y + tg.h / 2, px * 4, "Single screen only", on ? (SDL_Color) { 255, 255, 255, 255 } : C_TEXT);
 }
 
+static Config* behindCfg; /* the list as last drawn: under a page drawn elsewhere (page_behind, #157) */
+static int behindSel, behindScroll;
+static int behindSystemSel; /* System's row that opened one (settings_activate) */
+enum { BW_SETTINGS, BW_FOLDERS, BW_SETUP };
+static int behindPage = BW_SETTINGS; /* what a page drawn elsewhere was opened from (page_behind) */
 static void draw_list(Config* cfg, int scr, int sel, int scroll) {
+	behindCfg = cfg, behindSel = sel, behindScroll = scroll;
 	SDL_Rect r = screens[scr].rect;
 	float px = ui_px(scr);
 	ListGeom g = list_geom(scr);
@@ -2934,6 +2961,11 @@ static int updScroll, updScrollMax; /* its text scrolled (What's new longer than
 static int updDragY = -1, updDragFrom;
 static bool updatesNotice; /* opened by an automatic check */
 static int updatesSel;
+/* the Updates page opened (notice: by an automatic check), What's new at its top, its first row chosen
+ * (a new version's buttons have keys of their own: none is chosen) */
+static void updates_open(bool notice) {
+	updatesOpen = true, updatesNotice = notice, updScroll = 0, updatesSel = 0;
+}
 
 /* Settings: a row of buttons, each with its text below, then Back.
  * Linux: RetroDS in EmulationStation (ROCKNIX) or in BananaOS's list, where
@@ -3404,7 +3436,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 	{ N_("In-Game"), N_("Saving, shader, overlays"), 0, { "save_on_quit", "auto_load", "shader", "lcd_strength", "overlays", "overlay_style", "bezel_logo" } },
 	{ N_("Look and Feel"), N_("Theme, menus, art, animation"), 2, { NULL }, appearanceGroups, NGROUPS(appearanceGroups) },
 	{ N_("Dual Screens"), N_("Which screen, scale, gap"), 1, { "swap", "scale", "map_scale", "screen_gap_mm", "match_display" } },
-	{ N_("Controls"), N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@map", "@hotkeys" } },
+	{ N_("Controls"), N_("Stick, buttons, hotkeys"), 3, { "left_stick_dpad", "@map", "button_right", "button_bottom", "button_top", "button_left", "button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right", "turbo_rate", "@hotkeys" } },
 	{ N_("Speed and Sound"), N_("Clips, rewind, fast forward, sound"), 4, {
 #ifdef __ANDROID__
 	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
@@ -3712,7 +3744,7 @@ static const char* paneJump;
 static void page_action(Config* cfg, const char* id) {
 	if (!strcmp(id, "@ra_look")) paneJump = "ra_banner_style";
 	else if (!strcmp(id, "@map")) mapper_run(cfg);
-	else if (!strcmp(id, "@hotkeys")) hotkeys_run(cfg, preview_again);
+	else if (!strcmp(id, "@hotkeys")) hotkeys_run(cfg);
 	else if (!strcmp(id, "@sgdb_key")) sgdb_key_action();
 	else if (!strcmp(id, "@ra")) ra_action();
 	else if (!strcmp(id, "@cocoon")) cocoon_action(cfg);
@@ -3839,7 +3871,7 @@ static int slot_tile(int slot) {
 static SDL_Rect set_tile(int scr, int i) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, gap = px * 4, rows = 4;
+	int top = p.y + page_head_h(scr), gap = px * 4, rows = 4;
 	int w = (p.w - px * 12 - gap) / 2, h = (p.y + p.h - px * 6 - top - gap * (rows - 1)) / rows;
 	if (i == SET_BACK && SET_TILES % 2) return (SDL_Rect) { p.x + px * 6, top + (i / 2) * (h + gap), w * 2 + gap, h }; /* (alone in its row: across it) */
 	i = tile_slot(i);
@@ -3852,7 +3884,7 @@ static SDL_Rect set_tile(int scr, int i) {
 static SDL_Rect set_row_gaps(int scr, int n, int i, int gaps) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, gap = px * 2, extra = px * 6;
+	int top = p.y + page_head_h(scr), gap = px * 2, extra = px * 6;
 	int nGaps = __builtin_popcount(gaps & ((1 << n) - 1)); /* (a bit per slot with room before it) */
 	int backW = px * BACK_W, backH = px * BACK_H, strip = px * 28;
 	int avail = p.y + p.h - px * 5 - strip - top - extra * nGaps;
@@ -3870,18 +3902,7 @@ static SDL_Rect set_row(int scr, int n, int i) {
 
 /* the heading of every Settings page: large, filling the strip above the rows */
 static void draw_set_heading(int scr, SDL_Rect p, const char* title, int icon) {
-	int px = (int) ui_px(scr), cap = px * 10;
-	int w = ui_label_width(scr, cap, title), maxW = p.w - px * 12;
-	if (w > maxW) cap = cap * maxW / w;
-	int tx = p.x + p.w / 2;
-	if (icon >= 0) {
-		/* the pause menu's picture for the page, before the title */
-		int is = cap * 2, gap = cap / 2, tw = ui_label_width(scr, cap, title);
-		SDL_Rect ib = { tx - (tw + gap + is) / 2, p.y + px * 11 - is / 2, is, is };
-		game_page_icon(scr, icon, ib, ui_theme_light() ? ui_key_ink() : C_TEXT, C_HEADER); /* (ink on the light theme's pale panel) */
-		tx = ib.x + is + gap + tw / 2;
-	}
-	ui_label(scr, tx, p.y + px * 11, cap, title, C_TEXT);
+	page_heading(scr, p, title, icon); /* (page.c's: left out when the other screen's header names the page) */
 }
 
 static void draw_set_home(int scr, int sel) {
@@ -3920,7 +3941,7 @@ static void draw_set_home(int scr, int sel) {
 static SDL_Rect pane_list(int scr) {
 	int px = (int) ui_px(scr);
 	SDL_Rect p = set_panel(scr);
-	int top = p.y + px * 22, ng, w = 0, room = p.w - px * 12;
+	int top = p.y + page_head_h(scr), ng, w = 0, room = p.w - px * 12;
 	const PaneGroup* gs = page_groups(setPage, &ng);
 	for (int i = 0; i < ng; ++i) w = SDL_max(w, ui_font_width(TF_BOLD, px * 5, tr(gs[i].name)) + px * 15);
 	w = SDL_clamp(w, room * 24 / 100, room * 40 / 100); /* (to 40%: RetroAchievements whole on the Thor, #90) */
@@ -4023,6 +4044,12 @@ static const char* pics_key(int pics) {
 static const char* pics_other(const Config* cfg, int pics) {
 	return pics == PICS_RA ? (ra_grid(cfg) ? "list" : "grid") : (pause_gallery(cfg) ? "compact" : "gallery");
 }
+/* the pause menu's picture on the other screen, not under Menus' rows (the owner, Dec 18, 2026, #157):
+ * with two screens */
+static bool pause_pic_up(const PaneGroup* g) {
+	return nScreens > 1 && g->pics == PICS_PAUSE;
+}
+
 static void draw_pane_pic(const Config* cfg, int scr, int nv, int pics) {
 	bool light = ui_theme_light();
 	int id = pics == PICS_RA ? (ra_grid(cfg) ? (light ? MENU_PIC_RA_GRID_LIGHT : MENU_PIC_RA_GRID_DARK) : (light ? MENU_PIC_RA_LIST_LIGHT : MENU_PIC_RA_LIST_DARK))
@@ -4142,7 +4169,7 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, tw, px * 4, integMsg) + px * 4 : 0;
 	SDL_Rect area = { tx, last.y + last.h + px * 7, tw, 0 };
 	area.h = c.y + c.h - px * 5 - msgH - area.y;
-	if (g->pics) {
+	if (g->pics && !pause_pic_up(g)) {
 		draw_pane_pic(cfg, scr, nv, g->pics);
 		area.h = pane_pic(scr, nv).y - px * 6 - area.y;
 	}
@@ -4157,9 +4184,16 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 		char problem[400];
 		if (!rows[paneRow] && !strcmp(ids[paneRow], "@sgdb_key")) sgdb_key_notes(&t1, &t2, problem, sizeof(problem));
 		if (!rows[paneRow] && !strcmp(ids[paneRow], "@ra")) ra_notes(&t1, &t2, problem, sizeof(problem));
+		/* (set smaller until it fits over the picture under it, as on the Thor's narrower screen; 55% at least) */
+		int cap = px * 4;
+		for (;;) {
+			int h = (t1 ? ui_font_wrap_height(TF_BODY, tw, cap, t1) + px * 3 : 0) + (t2 ? ui_font_wrap_height(TF_BODY, tw, cap, t2) : 0);
+			if (h <= area.h || cap * 100 < px * 4 * 55) break;
+			cap = cap * 9 / 10;
+		}
 		int y = area.y;
-		if (t1) y = ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t1, C_DIM) + px * 3;
-		if (t2) ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t2, C_GOLD);
+		if (t1) y = ui_font_wrap(scr, TF_BODY, tx, y, tw, cap, t1, C_DIM) + px * 3;
+		if (t2) ui_font_wrap(scr, TF_BODY, tx, y, tw, cap, t2, C_GOLD);
 	}
 	if (integMsg[0]) ui_font_wrap(scr, TF_BODY, tx, c.y + c.h - px * 4 - msgH + px * 3, tw, px * 4, integMsg, integOk ? C_GOLD : C_DIM);
 }
@@ -4279,7 +4313,7 @@ static bool pane_input(Config* cfg, int ls) {
 			else if (SDL_PointInRect(&q, &r)) paneFocus = 0;
 		}
 		SDL_Rect pic = pane_pic(ls, nv);
-		if (paneSel < ng && g->pics && SDL_PointInRect(&q, &pic)) {
+		if (paneSel < ng && g->pics && !pause_pic_up(g) && SDL_PointInRect(&q, &pic)) {
 			/* the picture: the other layout set, its row chosen */
 			const Setting* st = config_setting(pics_key(g->pics));
 			for (int k = 0; k < n; ++k)
@@ -4657,6 +4691,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 }
 
 static void settings_activate(Config* cfg, int row) {
+	behindSystemSel = row;
 	settingsMsg[0] = 0;
 	settingsMsgRow = row;
 	if (rowKind[row] == ROW_RESET || rowKind[row] == ROW_DELCFG) {
@@ -4681,7 +4716,7 @@ static void settings_activate(Config* cfg, int row) {
 		foldersOpen = true, foldersSel = 0;
 		return;
 	case ROW_UPDATES:
-		updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
+		updates_open(false);
 		return;
 	default:
 		break;
@@ -4750,17 +4785,9 @@ static void data_folder_picked(const char* path) {
 
 /* Answers from the folder picker, once they come.
  * True if the ROM folder changed. */
-static bool settings_poll(Config* cfg) {
-	if (!pickPending) return false;
-	char path[1024];
-	int st = android_take_picked_folder(path, sizeof(path));
-	if (!st) return false;
-	pickPending = false;
+/* a folder chosen in either picker, put to use; true if a ROM folder changed (the list read again) */
+static bool folder_picked(Config* cfg, const char* path) {
 	settingsMsgRow = row_of(ROW_FOLDERS);
-	if (st < 0) {
-		snprintf(settingsMsg, sizeof(settingsMsg), tr("No folder chosen."));
-		return false;
-	}
 	if (pickFor == PICK_DATA) {
 		data_folder_picked(path);
 		return false;
@@ -4789,6 +4816,50 @@ static bool settings_poll(Config* cfg) {
 	else snprintf(cfg->romDir, sizeof(cfg->romDir), "%s", path);
 	save_library_cfg(cfg);
 	return true;
+}
+
+static bool folderRescan; /* a ROM folder chosen in RetroDS's own picker: the list is read again (settings_poll) */
+
+/* Answers from the folder picker, once they come.
+ * True if the ROM folder changed. */
+static bool settings_poll(Config* cfg) {
+	if (folderRescan) return folderRescan = false, true;
+	if (!pickPending) return false;
+	char path[1024];
+	int st = android_take_picked_folder(path, sizeof(path));
+	if (!st) return false;
+	pickPending = false;
+	if (st < 0) {
+		settingsMsgRow = row_of(ROW_FOLDERS);
+		snprintf(settingsMsg, sizeof(settingsMsg), tr("No folder chosen."));
+		return false;
+	}
+	return folder_picked(cfg, path);
+}
+
+/* A folder for what (PICK_*): RetroDS's own picker (#157, the owner, Dec 18, 2026: the D-pad and
+ * both screens, in RetroDS's design), which reads the storage itself with All files access, from
+ * behind (BW_*: what's drawn under it); without that access, Android's (its answer comes later,
+ * settings_poll). */
+static void pick_folder(Config* cfg, int what, int behind) {
+	if (pickPending) return;
+	pickFor = what;
+	if (!android_files_allowed()) {
+		if (android_pick_folder()) pickPending = true;
+		else snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Couldn't open the file picker."));
+		return;
+	}
+	static const char* const titles[] = { [PICK_ROMS] = N_("Super Nintendo games"), [PICK_PSX] = N_("PlayStation games"),
+	                                      [PICK_SAVES] = N_("Saves"), [PICK_DATA] = N_("RetroDS folder"), [PICK_XBOX] = N_("Xbox games") };
+	static const FolderCount counts[] = { [PICK_ROMS] = FC_SNES, [PICK_PSX] = FC_PSX, [PICK_SAVES] = FC_NONE, [PICK_DATA] = FC_NONE, [PICK_XBOX] = FC_XBOX };
+	const char* start = what == PICK_PSX && cfg->psxDir[0] ? cfg->psxDir : what == PICK_XBOX && cfg->xboxDir[0] ? cfg->xboxDir
+	                  : what == PICK_SAVES && cfg->saveDir[0] ? cfg->saveDir : what == PICK_DATA ? android_home() : cfg->romDir;
+	const FolderAsk ask = { titles[what], start, counts[what], NULL, what == PICK_SAVES || what == PICK_DATA, true };
+	char out[1024];
+	behindPage = behind;
+	FolderPick r = folder_pick(&ask, out, sizeof(out));
+	behindPage = BW_SETTINGS;
+	if (r == FOLDER_CHOSEN && folder_picked(cfg, out)) folderRescan = true;
 }
 
 /* ------------------------------------------------------------ Settings > System > Folders (Android)
@@ -4868,7 +4939,7 @@ typedef struct {
 	int textY, rowsY, x, w, px;
 } FoldersGeom;
 static const char* folders_intro(void) {
-	return tr(N_("Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."));
+	return tr(N_("Where RetroDS reads your games from and keeps their saves and its own files. A folder's row opens the folder picker."));
 }
 static FoldersGeom folders_geom(int scr) {
 	FoldersGeom g;
@@ -4876,7 +4947,7 @@ static FoldersGeom folders_geom(int scr) {
 	g.px = px;
 	g.panel = set_panel(scr);
 	g.back = (SDL_Rect) { g.panel.x + px * 6, g.panel.y + g.panel.h - px * 5 - px * BACK_H, px * BACK_W, px * BACK_H };
-	g.textY = g.panel.y + px * 22;
+	g.textY = g.panel.y + page_head_h(scr);
 	g.x = g.panel.x + px * 10, g.w = g.panel.w - px * 20;
 	g.rowsY = g.textY + ui_font_wrap_height(TF_BODY, g.w, px * 4, folders_intro()) + px * 4;
 	return g;
@@ -4926,10 +4997,7 @@ static bool folders_use(Config* cfg, int k) {
 	case FB_XBOX:
 	case FB_SAVES:
 	case FB_DATA:
-		if (pickPending) break;
-		pickFor = k == FB_ROMS ? PICK_ROMS : k == FB_PSX ? PICK_PSX : k == FB_XBOX ? PICK_XBOX : k == FB_SAVES ? PICK_SAVES : PICK_DATA;
-		if (android_pick_folder()) pickPending = true;
-		else snprintf(settingsMsg, sizeof(settingsMsg), tr("Couldn't open the file picker."));
+		pick_folder(cfg, k == FB_ROMS ? PICK_ROMS : k == FB_PSX ? PICK_PSX : k == FB_XBOX ? PICK_XBOX : k == FB_SAVES ? PICK_SAVES : PICK_DATA, BW_FOLDERS);
 		break;
 	case FB_BESIDE:
 		cfg->saveDir[0] = 0;
@@ -5023,8 +5091,8 @@ static void states_dir_pick(Config* cfg) {
 	bool byHand = cfg->raStateDir[0] != 0;
 	/* (opens at the folder now, else where ROCKNIX or BananaOS keep RetroArch's states; else home) */
 	const char* start = found ? dir : file_exists("/storage/roms") ? "/storage/roms/savestates" : "/data/states";
-	FolderPick r = folder_pick("RetroArch's state folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
-	                           sizeof(chosen));
+	const FolderAsk ask = { "RetroArch's state folder", start, FC_STATES, byHand ? "Automatic" : NULL, false, false };
+	FolderPick r = folder_pick(&ask, chosen, sizeof(chosen));
 	if (r == FOLDER_CANCEL) return;
 	if (r == FOLDER_CHOSEN) {
 		snprintf(cfg->raStateDir, sizeof(cfg->raStateDir), "%s", chosen);
@@ -5109,6 +5177,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 }
 
 static void settings_activate(Config* cfg, int row) {
+	behindSystemSel = row;
 	settingsMsg[0] = 0;
 	settingsMsgRow = row;
 	if (rowKind[row] == ROW_RESET || rowKind[row] == ROW_DELCFG) {
@@ -5118,7 +5187,7 @@ static void settings_activate(Config* cfg, int row) {
 	confirmRow = -1;
 	if (rowKind[row] == ROW_LANGUAGE) {
 		if (config_setting_step(cfg, lang_setting(), 1)) setting_changed(cfg, lang_setting());
-	} else if (rowKind[row] == ROW_UPDATES) updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
+	} else if (rowKind[row] == ROW_UPDATES) updates_open(false);
 	else if (rowKind[row] == ROW_BUG) appBug = 1; /* (the picture with the next frame, then the note) */
 	else if (rowKind[row] == ROW_SETUP) setupAsked = true;
 	else if (rowKind[row] == ROW_STATES) states_switch(cfg);
@@ -5141,191 +5210,356 @@ static bool settings_poll(Config* cfg) {
 
 enum { UB_CHECK, UB_AUTO, UB_BACK, UB_UPDATE, UB_LATER, UB_SKIP, UB_CANCEL };
 
-/* The buttons for the state, bottom to top order reversed: top first. */
-static int update_buttons(const UpdateInfo* u, int* ids) {
+/* A page in the setup's and Settings' design (#157; the owner, Dec 15, 2026: the small panel
+ * was too small, and its What's new couldn't be scrolled with the D-pad or by touch). With two
+ * screens What's new is on the other one, large ("top screen has more real estate"), and this
+ * one says what Update now does, with the buttons; with one screen, all of it here. The
+ * buttons are the setup's along the bottom, each with its own key and its glyph (the owner's
+ * picks, Dec 18, 2026): Later (B) where Back is on every page, Skip this version (X) in the
+ * middle, Update now (A) lit at the right as the setup's Next; the D-pad scrolls What's new.
+ * Settings > System > Updates has rows (Automatic checks, Check now) and Back. */
+static int draw_brand_header(int scr, const char* topRight, const char* title);
+static void draw_brand_header_icon(int scr, int icon);
+enum { US_ROW0, US_ROW1, US_BACK = 10, US_MIDDLE, US_NEXT };
+typedef struct {
+	int id, slot, key; /* key: its own button (HK_A...), or -1: chosen, then A */
+} UpdItem;
+/* What's new on the other screen ('c'), or all of it on the list's ('b': one screen) */
+static char upd_layout(void) {
+	return nScreens > 1 ? 'c' : 'b';
+}
+/* the states with What's new: it scrolls, the buttons under it */
+static bool upd_reading(const UpdateInfo* u) {
+	return u->state == UPD_AVAILABLE || u->state == UPD_DOWNLOADING || u->state == UPD_INSTALLING || u->state == UPD_DONE;
+}
+
+static int update_items(const UpdateInfo* u, UpdItem* it) {
 	int n = 0;
 	switch (u->state) {
 	case UPD_AVAILABLE:
-		ids[n++] = UB_UPDATE, ids[n++] = UB_LATER, ids[n++] = UB_SKIP;
+		it[n++] = (UpdItem) { UB_UPDATE, US_NEXT, HK_A }, it[n++] = (UpdItem) { UB_SKIP, US_MIDDLE, HK_X }, it[n++] = (UpdItem) { UB_LATER, US_BACK, HK_B };
 		break;
 	case UPD_DOWNLOADING:
-		ids[n++] = UB_CANCEL;
+		it[n++] = (UpdItem) { UB_CANCEL, US_BACK, HK_B };
 		break;
 	case UPD_INSTALLING:
 		break;
 	case UPD_DONE:
 #ifdef __ANDROID__
-		ids[n++] = UB_BACK; /* (Android's installer is up; it closes RetroDS once it installs) */
+		it[n++] = (UpdItem) { UB_BACK, US_BACK, HK_B }; /* (Android's installer is up; it closes RetroDS once it installs) */
 #endif
 		break;
 	case UPD_CHECKING:
-		ids[n++] = UB_BACK;
+		it[n++] = (UpdItem) { UB_BACK, US_BACK, -1 };
 		break;
 	default:
-		ids[n++] = UB_CHECK, ids[n++] = UB_AUTO, ids[n++] = UB_BACK;
+		it[n++] = (UpdItem) { UB_AUTO, US_ROW0, -1 }, it[n++] = (UpdItem) { UB_CHECK, US_ROW1, -1 }, it[n++] = (UpdItem) { UB_BACK, US_BACK, -1 };
 	}
 	return n;
 }
-
-typedef struct {
-	SDL_Rect panel, text, bar, btn[4];
-	float px;
-} UpdatesGeom;
-
-static UpdatesGeom updates_geom(int scr, int nb) {
-	UpdatesGeom g;
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	g.px = px;
-	int rowH = px * 15, gap = px * 4;
-	int pm = px * 2; /* (the panel near the edges, as Settings') */
-	g.panel = (SDL_Rect) { pm, pm, r.w - pm * 2, r.h - pm * 2 };
-	int y = g.panel.y + g.panel.h - px * 6;
-	for (int i = nb - 1; i >= 0; --i) {
-		y -= rowH;
-		g.btn[i] = (SDL_Rect) { g.panel.x + px * 6, y, g.panel.w - px * 12, rowH };
-		y -= gap;
-	}
-	int top = g.panel.y + px * 22;
-	g.text = (SDL_Rect) { g.panel.x + px * 8, top, g.panel.w - px * 16, y - top - px * 2 };
-	g.bar = (SDL_Rect) { g.panel.x + px * 12, g.panel.y + g.panel.h / 2 - px * 2, g.panel.w - px * 24, px * 4 };
-	return g;
+static const char* upd_label(int id, const UpdateInfo* u) {
+	return id == UB_CHECK ? N_("Check now") : id == UB_AUTO ? N_("Automatic checks") : id == UB_BACK ? "Back" : id == UB_UPDATE ? N_("Update now")
+	     : id == UB_LATER ? N_("Later") : id == UB_SKIP ? N_("Skip this version") : "Cancel";
 }
 
+typedef struct {
+	SDL_Rect panel, text, row[2];
+	PageButtons pb;
+	int px;
+} UpdGeom;
+static UpdGeom upd_geom(int scr) {
+	UpdGeom g;
+	g.px = (int) ui_px(scr);
+	int px = g.px;
+	g.panel = set_panel(scr);
+	g.pb = page_buttons(scr);
+	int top = g.panel.y + px * 24;
+	g.text = (SDL_Rect) { g.panel.x + px * 10, top, g.panel.w - px * 20, g.pb.back.y - px * 5 - top };
+	for (int i = 0; i < 2; ++i) g.row[i] = (SDL_Rect) { g.panel.x + px * 6, 0, g.panel.w - px * 12, px * 16 };
+	return g;
+}
+static SDL_Rect upd_item_rect(const UpdGeom* g, const UpdItem* it) {
+	return it->slot == US_BACK ? g->pb.back : it->slot == US_MIDDLE ? g->pb.middle : it->slot == US_NEXT ? g->pb.next : g->row[it->slot];
+}
+
+/* the update's size and this version, for the header or the page */
+static void upd_facts(const UpdateInfo* u, char* out, size_t n) {
+#ifdef __ANDROID__
+	snprintf(out, n, tr("RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install "
+	         "it: Android asks you to confirm. Your games, saves, states and settings are kept."), u->version,
+	         RETRODS_VERSION, u->size / 1048576.0);
+#else
+	snprintf(out, n, tr("RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart "
+	         "into it; your games, saves, states and settings are kept."), u->version, RETRODS_VERSION, u->size / 1048576.0);
+#endif
+}
+
+/* What's new from y (a heading or a bullet point a line), cap high; draw false: measured only.
+ * Returns the y under it. */
+static int upd_notes(int scr, int x, int y, int w, int cap, const char* notes, bool draw) {
+	char line[1600];
+	for (const char* p = notes; *p;) {
+		size_t len = strcspn(p, "\n");
+		snprintf(line, sizeof(line), "%.*s", (int) len, p);
+		p += len + (p[len] == '\n');
+		bool bullet = !strncmp(line, "\xe2\x80\xa2", 3);
+		bool heading = len && line[len - 1] == ':' && !bullet;
+		int in = bullet ? cap * 3 / 4 : 0, face = heading ? TF_BOLD : TF_BODY;
+		y += heading ? cap : cap / 4;
+		if (draw) y = ui_font_wrap(scr, face, x + in, y, w - in, cap, line, heading ? C_TEXT : C_DIM);
+		else y += ui_font_wrap_height(face, w - in, cap, line);
+	}
+	return y;
+}
+
+/* the progress while it downloads and installs, at y; returns the y under it */
+static int upd_progress(int scr, const UpdateInfo* u, int x, int y, int w) {
+	int px = (int) ui_px(scr);
+	char line[300];
+#ifdef __ANDROID__
+	if (u->state == UPD_DONE) {
+		/* Android's installer is asking; it closes RetroDS while it installs. What
+		 * brings RetroDS back (#89): itself (Android 9 and older), a notification
+		 * to tap, or the player (notifications not allowed) */
+		const char* fmt = u->reopen == 0 ? N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs, "
+		                                      "then RetroDS opens again by itself. If Android asks first, allow RetroDS to install apps.")
+		                : u->reopen == 1 ? N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs. "
+		                                      "When it's done, tap the notification to open RetroDS again. If Android asks first, allow "
+		                                      "RetroDS to install apps.")
+		                : N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it "
+		                     "again afterwards. If Android asks first, allow RetroDS to install apps.");
+		snprintf(line, sizeof(line), tr(fmt), u->version);
+		return ui_font_wrap(scr, TF_BODY, x, y, w, px * 9 / 2, line, C_TEXT) + px * 4;
+	}
+	const char* what = u->state == UPD_DOWNLOADING ? N_("Downloading") : N_("Installing");
+#else
+	const char* what = u->state == UPD_DOWNLOADING ? N_("Downloading") : u->state == UPD_INSTALLING ? N_("Installing") : N_("Installed");
+#endif
+	snprintf(line, sizeof(line), u->state == UPD_DONE ? tr("%s v%s. Restarting...") : "%s v%s...", tr(what), u->version);
+	ui_font_text(scr, TF_BOLD, x, y + px * 3, px * 5, line, C_TEXT, -1);
+	int pc = u->state == UPD_DOWNLOADING ? u->percent : 100;
+	if (u->state == UPD_DOWNLOADING) {
+		snprintf(line, sizeof(line), "%d%%", pc);
+		ui_font_text(scr, TF_BOLD, x + w, y + px * 3, px * 5, line, C_DIM, 1);
+	}
+	SDL_Rect bar = { x, y + px * 9, w, px * 2 };
+	ui_fill_round(scr, bar, (SDL_Color) { 60, 56, 84, 255 }, px);
+	ui_fill_round(scr, (SDL_Rect) { bar.x, bar.y, bar.w * pc / 100, bar.h }, ui_accent_color(AC_SEL_MID), px);
+	return bar.y + bar.h + px * 6;
+}
+
+/* What's new in area, scrolled: a bar down its right edge when there's more (updScrollMax) */
+static void upd_scrolled_notes(int scr, SDL_Rect area, const char* lead, SDL_Color leadC, const char* notes, int cap) {
+	int px = (int) ui_px(scr), w = area.w - px * 5;
+	SDL_Rect clip = { screens[scr].rect.x + area.x, screens[scr].rect.y + area.y, area.w, area.h };
+	ui_clip(scr, &clip);
+	int y = area.y - updScroll;
+	if (lead) y = ui_font_wrap(scr, TF_BODY, area.x, y, w, cap, lead, leadC) + cap / 2;
+	y = upd_notes(scr, area.x, y, w, cap, notes, true);
+	ui_clip(scr, NULL);
+	updScrollMax = SDL_max(0, y + updScroll - area.y - area.h);
+	if (updScroll > updScrollMax) updScroll = updScrollMax;
+	if (updScrollMax > 0) {
+		int bx = area.x + area.w - px * 2, all = area.h + updScrollMax, bh = SDL_max(px * 6, area.h * area.h / all);
+		int by = area.y + (area.h - bh) * updScroll / updScrollMax;
+		ui_fill_round(scr, (SDL_Rect) { bx, area.y, px * 2, area.h }, (SDL_Color) { 60, 56, 84, 255 }, px);
+		ui_fill_round(scr, (SDL_Rect) { bx, by, px * 2, bh }, ui_value_color(false), px);
+	}
+}
+static SDL_Rect updNotesArea = { 0, 0, 0, 0 }; /* where What's new was drawn, on updNotesScr (a drag there scrolls it) */
+static int updNotesScr = -1;
+static SDL_Rect updRowRect[2]; /* where the rows were drawn (a tap's) */
+
+/* the page on the list's screen */
 static void draw_updates(int scr, int sel) {
 	UpdateInfo u;
 	update_info(&u);
-	int ids[4];
-	int nb = update_buttons(&u, ids);
-	UpdatesGeom g = updates_geom(scr, nb);
-	float px = g.px;
+	UpdItem it[4];
+	int n = update_items(&u, it);
+	UpdGeom g = upd_geom(scr);
+	int px = g.px;
+	char lay = upd_layout();
 	ui_dim(scr, 150); /* (enough of the list behind showing for the glass) */
 	ui_panel(scr, g.panel, px * 4);
-	ui_label(scr, g.panel.x + g.panel.w / 2, g.panel.y + px * 12, px * 6,
-	         u.state == UPD_AVAILABLE ? "A new version of RetroDS" : "Updates", C_TEXT);
-	for (int i = 0; i < nb; ++i) {
-		SDL_Rect b = g.btn[i];
-		const char* label = ids[i] == UB_CHECK  ? N_("Check now"): ids[i] == UB_AUTO   ? (u.autoOn ? N_("Automatic checks: On"): N_("Automatic checks: Off"))
-		                  : ids[i] == UB_BACK   ? "Back"
-		                  : ids[i] == UB_UPDATE ? N_("Update now"): ids[i] == UB_LATER  ? N_("Later"): ids[i] == UB_SKIP   ? N_("Skip this version"): "Cancel";
-		ui_key(scr, b, px * 3, i == sel ? KEY_SEL : KEY_PLAIN);
-		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, label, C_TEXT);
-	}
-	int tx = g.text.x, tw = g.text.w, y = g.text.y - updScroll;
-	char line[1600];
-	SDL_Rect clip = { screens[scr].rect.x + g.text.x, screens[scr].rect.y + g.text.y, g.text.w, g.text.h };
-	ui_clip(scr, &clip);
-	switch (u.state) {
-	case UPD_AVAILABLE:
-#ifdef __ANDROID__
-		snprintf(line, sizeof(line), tr("RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install "
-		         "it: Android asks you to confirm. Your games, saves, states and settings are kept."), u.version,
-		         RETRODS_VERSION, u.size / 1048576.0);
-#else
-		snprintf(line, sizeof(line), tr("RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and restart "
-		         "into it; your games, saves, states and settings are kept."), u.version, RETRODS_VERSION, u.size / 1048576.0);
-#endif
-		y = draw_wrapped(scr, tx, y, tw, px, line, C_TEXT) + px * 2;
+	char line[1600], title[64];
+	snprintf(title, sizeof(title), "RetroDS v%s", u.version);
+	if (upd_reading(&u)) {
+		page_heading(scr, g.panel, title, GAME_ICON_SYSTEM);
+		SDL_Rect area = g.text;
+		if (u.state != UPD_AVAILABLE) area.y = upd_progress(scr, &u, area.x, area.y, area.w - px * 5), area.h = g.text.y + g.text.h - area.y;
+		const char* lead = NULL;
+		if (u.state == UPD_AVAILABLE) upd_facts(&u, line, sizeof(line)), lead = line;
 #ifdef __ANDROID__
 		/* (Android 13 and later, before its question about notifications: why it's asked, #89) */
-		if (u.reopen == 2) {
-			y = draw_wrapped(scr, tx, y, tw, px, "Android closes RetroDS to install it. To be told when it's ready to open again, allow "
-			                 "notifications when Android asks.", C_TEXT) + px * 2;
+		if (u.state == UPD_AVAILABLE && u.reopen == 2) {
+			size_t l = lead ? strlen(line) : 0;
+			snprintf(line + l, sizeof(line) - l, "%s%s", l ? " " : "", tr("Android closes RetroDS to install it. To be told when it's ready to open again, allow notifications when Android asks."));
+			lead = line;
 		}
 #endif
-		/* the release notes: a heading or a bullet point a line */
-		for (const char* p = u.notes; *p;) {
-			size_t len = strcspn(p, "\n");
-			snprintf(line, sizeof(line), "%.*s", (int) len, p);
-			p += len + (p[len] == '\n');
-			bool bullet = !strncmp(line, "\xe2\x80\xa2", 3);
-			bool heading = len && line[len - 1] == ':' && !bullet;
-			y = draw_wrapped(scr, tx + (bullet ? px * 3 : 0), y + (heading ? px * 3 : px), tw - (bullet ? px * 3 : 0), px, line,
-			                 heading ? C_TEXT : C_DIM);
+		if (lay == 'c') {
+			/* (What's new on the other screen: here only what to do) */
+			if (lead) {
+				int cap = px * 6, h = ui_font_wrap_height(TF_BODY, area.w, cap, lead);
+				ui_font_wrap(scr, TF_BODY, area.x, area.y + (area.h - h) / 2, area.w, cap, lead, C_TEXT);
+			}
+		} else {
+			upd_scrolled_notes(scr, area, lead, C_TEXT, u.notes, px * 9 / 2);
+			updNotesArea = area, updNotesScr = scr;
 		}
-		/* (longer than the panel: it scrolls, a bar at its right edge says where) */
-		updScrollMax = SDL_max(0, y + updScroll - g.text.y - g.text.h);
-		if (updScroll > updScrollMax) updScroll = updScrollMax;
-		if (updScrollMax > 0) {
-			int all = g.text.h + updScrollMax, bh = SDL_max((int) (px * 6), g.text.h * g.text.h / all);
-			int by = g.text.y + (g.text.h - bh) * updScroll / updScrollMax;
-			ui_fill(scr, (SDL_Rect) { g.text.x + g.text.w - (int) px, by, (int) px, bh }, C_DIM);
+	} else {
+		/* Settings > System > Updates: this version and the last check (on the header in a and c), the
+		 * rows, what automatic checks do */
+		page_heading(scr, g.panel, "Updates", GAME_ICON_SYSTEM);
+		int y = g.text.y;
+		if (lay == 'b') {
+			snprintf(line, sizeof(line), tr("This is RetroDS v%s."), RETRODS_VERSION);
+			if (u.state == UPD_CHECKING) snprintf(line + strlen(line), sizeof(line) - strlen(line), tr(" Checking for a new version..."));
+			else if (u.state == UPD_LATEST) snprintf(line + strlen(line), sizeof(line) - strlen(line), tr(" It's the newest version."));
+			y = ui_font_wrap(scr, TF_BODY, g.text.x, y, g.text.w, px * 9 / 2, line, C_TEXT) + px * 2;
+			if (u.state == UPD_ERROR) y = ui_font_wrap(scr, TF_BODY, g.text.x, y, g.text.w, px * 4, u.error, C_GOLD) + px * 2;
 		}
-		break;
-	case UPD_DOWNLOADING:
-	case UPD_INSTALLING:
-	case UPD_DONE: {
-#ifdef __ANDROID__
-		if (u.state == UPD_DONE) {
-			/* Android's installer is asking; it closes RetroDS while it installs. What
-			 * brings RetroDS back (#89): itself (Android 9 and older), a notification
-			 * to tap, or the player (notifications not allowed) */
-			const char* fmt = u.reopen == 0 ? N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs, "
-			                                     "then RetroDS opens again by itself. If Android asks first, allow RetroDS to install apps.")
-			                : u.reopen == 1 ? N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs. "
-			                                     "When it's done, tap the notification to open RetroDS again. If Android asks first, allow "
-			                                     "RetroDS to install apps.")
-			                : N_("Confirm the update to v%s in Android's installer. Android closes RetroDS while it installs; open it "
-			                     "again afterwards. If Android asks first, allow RetroDS to install apps.");
-			snprintf(line, sizeof(line), tr(fmt), u.version);
-			draw_wrapped(scr, tx, y, tw, px, line, C_TEXT);
-			break;
+		y += px * 3;
+		for (int i = 0; i < n; ++i) {
+			if (it[i].slot >= US_BACK) continue;
+			g.row[it[i].slot].y = y + it[i].slot * px * 18;
 		}
-		const char* what = u.state == UPD_DOWNLOADING ? N_("Downloading"): N_("Installing");
-#else
-		const char* what = u.state == UPD_DOWNLOADING ? N_("Downloading"): u.state == UPD_INSTALLING ? N_("Installing"): N_("Installed");
-#endif
-		snprintf(line, sizeof(line), u.state == UPD_DONE ? tr("%s v%s. Restarting..."): "%s v%s...", tr(what), u.version);
-		ui_label(scr, g.panel.x + g.panel.w / 2, g.bar.y - px * 10, px * 5, line, C_TEXT);
-		int pc = u.state == UPD_DOWNLOADING ? u.percent : 100;
-		ui_fill(scr, g.bar, C_ROW);
-		ui_fill(scr, (SDL_Rect) { g.bar.x, g.bar.y, g.bar.w * pc / 100, g.bar.h }, C_SEL);
-		if (u.state == UPD_DOWNLOADING) {
-			snprintf(line, sizeof(line), "%d%%", pc);
-			ui_font_text(scr, TF_BODY, g.panel.x + g.panel.w / 2, g.bar.y + px * 12, px * 4, line, C_DIM, 0);
+		for (int i = 0; i < n; ++i) {
+			if (it[i].slot >= US_BACK) continue;
+			SDL_Rect r = g.row[it[i].slot];
+			updRowRect[it[i].slot] = r;
+			bool on = sel == i;
+			if (it[i].slot == US_ROW0 && !on && sel != i + 1) page_row_line(scr, r);
+			if (it[i].id == UB_AUTO) page_row(scr, r, upd_label(UB_AUTO, &u), u.autoOn ? N_("On") : N_("Off"), (SDL_Color) { 0 }, on, PAGE_STEP);
+			else page_row(scr, r, upd_label(it[i].id, &u), NULL, (SDL_Color) { 0 }, on, PAGE_OPEN);
+			y = r.y + r.h;
 		}
-		break;
-	}
-	default: {
-		snprintf(line, sizeof(line), tr("This is RetroDS v%s."), RETRODS_VERSION);
-		if (u.state == UPD_CHECKING) snprintf(line + strlen(line), sizeof(line) - strlen(line), tr(" Checking for a new version..."));
-		else if (u.state == UPD_LATEST) snprintf(line + strlen(line), sizeof(line) - strlen(line), tr(" It's the newest version."));
-		y = draw_wrapped(scr, tx, y, tw, px, line, C_TEXT);
-		if (u.state == UPD_ERROR) y = draw_wrapped(scr, tx, y + px * 3, tw, px, u.error, C_GOLD);
-		if (u.lastCheck > 0) {
+		y += px * 6;
+		if (u.lastCheck > 0 && lay == 'b') {
 			time_t t = (time_t) u.lastCheck;
 			char when[64];
 			strftime(when, sizeof(when), "%e %B %Y, %H:%M", localtime(&t));
 			snprintf(line, sizeof(line), tr("Last checked %s."), when[0] == ' ' ? when + 1 : when);
-			y = draw_wrapped(scr, tx, y + px * 3, tw, px, line, C_DIM);
+			y = ui_font_wrap(scr, TF_BODY, g.text.x, y, g.text.w, px * 4, line, C_DIM) + px * 3;
 		}
-		draw_wrapped(scr, tx, y + px * 3, tw, px,
+		ui_font_wrap(scr, TF_BODY, g.text.x, y, g.text.w, px * 4,
 		             "With automatic checks on, RetroDS looks for a new version each time the game list opens, and asks "
 		             "before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.",
 		             C_DIM);
 	}
+	/* the buttons: Back's place at the left, the middle, Next's at the right (lit); one with a key
+	 * of its own has its glyph before its name, the two centred together */
+	for (int i = 0; i < n; ++i) {
+		if (it[i].slot < US_BACK) continue;
+		SDL_Rect r = upd_item_rect(&g, &it[i]);
+		bool lit = it[i].slot == US_NEXT;
+		if (it[i].key < 0) {
+			page_button(scr, r, tr(upd_label(it[i].id, &u)), sel == i, lit, false);
+			continue;
+		}
+		ui_key(scr, r, px * 3, sel == i ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
+		const char* label = tr(upd_label(it[i].id, &u));
+		int d = px * 9, cap = px * 5, gw = draw_glyph(scr, it[i].key, 0, 0, d, 255, false), room = r.w - px * 6 - gw;
+		int lw = ui_label_width(scr, cap, label);
+		if (lw > room && lw > 0) cap = SDL_max(cap * room / lw, cap * 55 / 100), lw = ui_label_width(scr, cap, label);
+		int x = r.x + (r.w - gw - lw) / 2, cy = r.y + r.h / 2;
+		draw_glyph(scr, it[i].key, x, cy, d, 255, true);
+		ui_label(scr, x + gw + lw / 2, cy, cap, label, lit && sel != i ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT);
 	}
-	ui_clip(scr, NULL);
 }
 
-/* One step of the Updates panel; false once it's closed. */
+/* the other screen: the brand header with the version (a, and c without What's new), What's new
+ * large (c), or the list's art (b: draw_preview, by the caller) */
+static void draw_updates_other(const Config* cfg, int scr) {
+	UpdateInfo u;
+	update_info(&u);
+	int px = (int) ui_px(scr);
+	char lay = upd_layout(), title[64], line[600], size[32] = "";
+	if (lay == 'c' && upd_reading(&u)) {
+		/* What's new across the screen, under the logo and its title */
+		SDL_Rect r = screens[scr].rect;
+		load_brand();
+		ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG));
+		draw_brand(scr, ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO, px * 12, px * 10, px * 18);
+		snprintf(title, sizeof(title), tr("What's new in v%s"), u.version);
+		ui_font_text(scr, TF_BOLD, r.w - px * 14, px * 19, px * 8, title, C_TEXT, 1);
+		SDL_Rect area = { px * 16, px * 36, r.w - px * 32, glass_bar_top(scr) - px * 6 - px * 36 };
+		upd_scrolled_notes(scr, area, NULL, C_TEXT, u.notes, px * 5);
+		updNotesArea = area, updNotesScr = scr;
+		draw_hint_pill(cfg, scr);
+		return;
+	}
+	/* Settings > System > Updates: this version, the last check, on the brand header */
+	{
+		snprintf(title, sizeof(title), "RetroDS v%s", RETRODS_VERSION);
+		line[0] = 0;
+		if (u.state == UPD_CHECKING) snprintf(line, sizeof(line), "%s", tr("Checking for a new version..."));
+		else if (u.state == UPD_LATEST) snprintf(line, sizeof(line), "%s", tr("It's the newest version."));
+		else if (u.state == UPD_ERROR) snprintf(line, sizeof(line), "%s", u.error);
+		if (u.lastCheck > 0) {
+			time_t t = (time_t) u.lastCheck;
+			char when[64];
+			strftime(when, sizeof(when), "%e %B %Y, %H:%M", localtime(&t));
+			size_t l = strlen(line);
+			snprintf(line + l, sizeof(line) - l, l ? " " : "");
+			l = strlen(line);
+			snprintf(line + l, sizeof(line) - l, tr("Last checked %s."), when[0] == ' ' ? when + 1 : when);
+		}
+	}
+	int y = draw_brand_header(scr, tr("Updates"), title);
+	int x = px * 16, w = screens[scr].rect.w * 46 / 100 - x;
+	if (size[0]) ui_font_text(scr, TF_BOLD, x, y + px * 3, px * 7, size, C_TEXT, -1), y += px * 12;
+	if (line[0]) ui_font_wrap(scr, TF_BODY, x, y, w, px * 5, line, u.state == UPD_ERROR ? C_GOLD : C_DIM);
+	draw_brand_header_icon(scr, -1);
+	draw_hint_pill(cfg, scr);
+}
+
+/* the pill's hints for the page */
+static void updates_hints(int sel) {
+	UpdateInfo u;
+	update_info(&u);
+	UpdItem it[4];
+	int n = update_items(&u, it);
+	hints_begin();
+	if (u.state == UPD_AVAILABLE) {
+		if (updScrollMax > 0) hint(HK_DPAD, N_("Scroll"));
+		hint(HK_A, N_("Update now")), hint(HK_B, N_("Later")), hint(HK_X, N_("Skip"));
+	} else if (u.state == UPD_DOWNLOADING) {
+		hint(HK_B, "Cancel");
+	} else if (n) {
+		hint(HK_A, sel >= 0 && sel < n && it[sel].id == UB_AUTO ? N_("Change") : N_("Choose"));
+		hint(HK_B, "Back");
+	}
+}
+
+static int updHeld[2]; /* the D-pad's Up and Down held, in turns (scrolling repeats) */
+
+/* One step of the Updates page; false once it's closed. */
 static bool updates_input(int ls) {
 	UpdateInfo u;
 	update_info(&u);
-	int ids[4];
-	int nb = update_buttons(&u, ids);
-	if (updatesSel >= nb) updatesSel = nb ? nb - 1 : 0;
-	int act = -1;
-	if (nb) {
-		if (btn_pressed(B_DOWN)) updatesSel = (updatesSel + 1) % nb;
-		if (btn_pressed(B_UP)) updatesSel = (updatesSel + nb - 1) % nb;
-		if (btn_pressed(B_A) || btn_pressed(B_START)) act = ids[updatesSel];
+	UpdItem it[4];
+	int n = update_items(&u, it);
+	bool reading = upd_reading(&u); /* (What's new: the D-pad scrolls it, each button has its key) */
+	if (reading) updatesSel = -1;
+	else if (updatesSel < 0 || updatesSel >= n) updatesSel = 0;
+	int act = -1, px = (int) ui_px(ls);
+	for (int k = 0; k < 2; ++k) {
+		updHeld[k] = btnNow[k ? B_DOWN : B_UP] ? updHeld[k] + 1 : 0;
+		bool step = updHeld[k] == 1 || (updHeld[k] > 15 && updHeld[k] % 3 == 0);
+		if (!step) continue;
+		if (reading) {
+			int was = updScroll;
+			updScroll = SDL_clamp(updScroll + (k ? 1 : -1) * px * 14, 0, updScrollMax);
+			if (updScroll != was) fprintf(stderr, "updates: What's new scrolled to %d of %d (D-pad)\n", updScroll, updScrollMax);
+		}
+		else if (n && updHeld[k] == 1) updatesSel = (updatesSel + (k ? 1 : n - 1)) % n;
 	}
-	/* What's new longer than the panel: L and R scroll it, as does a drag on it */
-	if (updScrollMax > 0) {
-		float upx = ui_px(ls);
-		if (btn_pressed(B_R)) updScroll = SDL_min(updScrollMax, updScroll + (int) (upx * 30));
-		if (btn_pressed(B_L)) updScroll = SDL_max(0, updScroll - (int) (upx * 30));
+	if (!reading && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && n && it[updatesSel].id == UB_AUTO) act = UB_AUTO;
+	if (!reading && (btn_pressed(B_A) || btn_pressed(B_START)) && n) act = it[updatesSel].id;
+	/* the buttons with keys of their own: A Update now, X Skip this version (B below) */
+	for (int i = 0; reading && i < n; ++i) {
+		if ((it[i].key == HK_A && (btn_pressed(B_A) || btn_pressed(B_START))) || (it[i].key == HK_X && btn_pressed(B_X))) act = it[i].id;
 	}
 	if (btn_pressed(B_B) || btn_released(B_HOME)) {
 		act = u.state == UPD_DOWNLOADING ? UB_CANCEL : u.state == UPD_AVAILABLE ? UB_LATER
@@ -5337,20 +5571,28 @@ static bool updates_input(int ls) {
 	}
 	Pointer p;
 	while (ui_next_pointer(&p)) {
-		if (p.screen != ls) continue;
-		UpdatesGeom g = updates_geom(ls, nb);
 		SDL_Point pt = { p.x, p.y };
+		/* a drag on What's new scrolls it, as the game list does */
+		if (p.kind == 2 && updDragY >= 0) fprintf(stderr, "updates: What's new dragged to %d of %d\n", updScroll, updScrollMax);
 		if (p.kind == 2) updDragY = -1;
 		if (p.kind == 3 && updDragY >= 0) updScroll = SDL_clamp(updDragFrom + updDragY - p.y, 0, updScrollMax);
 		if (p.kind != 1) continue;
-		if (updScrollMax > 0 && SDL_PointInRect(&pt, &g.text)) updDragY = p.y, updDragFrom = updScroll;
-		for (int i = 0; i < nb; ++i) {
-			if (SDL_PointInRect(&pt, &g.btn[i])) updatesSel = i, act = ids[i];
+		if (p.screen == updNotesScr && SDL_PointInRect(&pt, &updNotesArea)) updDragY = p.y, updDragFrom = updScroll;
+		if (p.screen != ls) continue;
+		UpdGeom g = upd_geom(ls);
+		for (int i = 0; i < n; ++i) {
+			SDL_Rect r = upd_item_rect(&g, &it[i]);
+			if (it[i].slot < US_BACK) r = updRowRect[it[i].slot]; /* (the rows: where draw_updates put them) */
+			if (SDL_PointInRect(&pt, &r)) updatesSel = i, act = it[i].id;
 		}
 	}
+	if (act >= 0) {
+		static const char* const names[] = { "Check now", "Automatic checks", "Back", "Update now", "Later", "Skip this version", "Cancel" };
+		fprintf(stderr, "updates: %s\n", names[act]);
+	}
 	switch (act) {
-	case UB_CHECK: update_check_now(); updatesSel = 0; break;
-	case UB_AUTO: update_set_auto(!u.autoOn); break;
+	case UB_CHECK: update_check_now(); break;
+	case UB_AUTO: update_set_auto(!u.autoOn); haptics_tick(); break;
 	case UB_UPDATE: update_install(); updatesSel = 0; break;
 	case UB_SKIP: update_skip(); return false;
 	case UB_CANCEL: update_cancel(); updatesSel = 0; break;
@@ -5648,10 +5890,7 @@ static void setup_use(Config* cfg, const Setting* st, const char* id, int dir) {
 		/* the Xbox games' folder: Android's folder picker, as the other two (kept for RetroDX, #128) */
 		if (dir < 0 || set_row_off(cfg, st->key)) return;
 #ifdef __ANDROID__
-		if (pickPending) return;
-		pickFor = PICK_XBOX;
-		if (android_pick_folder()) pickPending = true;
-		else snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open the file picker.")), suMsgOk = false;
+		pick_folder(cfg, PICK_XBOX, BW_SETUP);
 #endif
 		return;
 	}
@@ -5679,10 +5918,7 @@ static void setup_use(Config* cfg, const Setting* st, const char* id, int dir) {
 	suMsg[0] = 0;
 	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) {
 #ifdef __ANDROID__
-		if (pickPending) return;
-		pickFor = !strcmp(id, "@su_snes") ? PICK_ROMS : PICK_PSX;
-		if (android_pick_folder()) pickPending = true;
-		else snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open the file picker.")), suMsgOk = false;
+		pick_folder(cfg, !strcmp(id, "@su_snes") ? PICK_ROMS : PICK_PSX, BW_SETUP);
 #endif
 	} else if (!strcmp(id, "@su_files")) {
 #ifdef __ANDROID__
@@ -5699,7 +5935,7 @@ static void setup_use(Config* cfg, const Setting* st, const char* id, int dir) {
 		suMsgOk = ok;
 	} else if (!strcmp(id, "@su_updates")) {
 #ifdef RETRODS_UPDATES
-		updatesOpen = true, updatesNotice = false, updatesSel = 0, updScroll = 0;
+		updates_open(false);
 #endif
 	} else {
 		page_action(cfg, id); /* (SteamGridDB's key, RetroAchievements' sign-in: Integrations' own) */
@@ -5865,9 +6101,9 @@ static void draw_setup(const Config* cfg, int scr) {
 	ui_label(scr, g.next.x + g.next.w / 2, g.next.y + g.next.h / 2, px * 5, nw, b == 0 ? C_TEXT : ui_ink_on(ui_key_mid(KEY_LIT)));
 }
 
-/* the step's icon on a key of the player's Color, centred in b (square); the logo for the first and last */
-static void draw_setup_icon(int scr, int step, SDL_Rect b) {
-	if (setupSteps[step].icon < 0) {
+/* an icon (Settings' page pictures) on a key of the player's Color, centred in b (square); icon -1: the logo */
+static void draw_icon_key(int scr, int icon, SDL_Rect b) {
+	if (icon < 0) {
 		load_brand();
 		int id = ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO;
 		int lh = b.h * 55 / 100, lw = brandH[id] ? brandW[id] * lh / brandH[id] : 0;
@@ -5877,7 +6113,39 @@ static void draw_setup_icon(int scr, int step, SDL_Rect b) {
 	SDL_Rect k = { b.x + b.w / 10, b.y + b.h / 10, b.w * 8 / 10, b.h * 8 / 10 };
 	ui_key(scr, k, k.w / 5, KEY_SEL);
 	SDL_Rect ib = { k.x + k.w / 5, k.y + k.h / 5, k.w * 3 / 5, k.h * 3 / 5 };
-	game_page_icon(scr, setupSteps[step].icon, ib, C_TEXT, ui_key_mid(KEY_SEL));
+	game_page_icon(scr, icon, ib, C_TEXT, ui_key_mid(KEY_SEL));
+}
+
+/* The brand header (the setup's other screen, the owner's pick, Dec 13, 2026; the pages in
+ * its design since #157): the logo at the top left as on the game list, topRight at the top
+ * right, the title large in the left half with the accent under it. Returns the y under the
+ * accent, for what goes under it (the setup's dots, a line of words). */
+static bool brandHeaderNoLogo; /* (Settings' header: no logo at the top left) */
+static int draw_brand_header(int scr, const char* topRight, const char* title) {
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr);
+	load_brand(); /* (the hint pill's A and B too) */
+	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG)); /* (the list's art and words not through it) */
+	if (!brandHeaderNoLogo) draw_brand(scr, ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO, px * 12, px * 10, px * 18);
+	if (topRight) ui_font_text(scr, TF_BOLD, r.w - px * 14, px * 19, px * 6, topRight, C_DIM, 1);
+	int x = px * 16, w = r.w * 46 / 100 - x;
+	int cap = fit_cap(TF_BOLD, px * 16, w, title);
+	int lines = ui_font_wrap_height(TF_BOLD, w, cap, title);
+	int y = ui_font_wrap(scr, TF_BOLD, x, r.h / 2 - px * 6 - lines / 2, w, cap, title, C_TEXT);
+	ui_fill_round(scr, (SDL_Rect) { x, y + px * 4, px * 30, px * 2 }, ui_accent_color(AC_SEL_MID), px);
+	return y + px * 10;
+}
+/* the header's picture area, at the right */
+static SDL_Rect brand_header_area(int scr) {
+	SDL_Rect r = screens[scr].rect;
+	int px = (int) ui_px(scr);
+	return (SDL_Rect) { r.w * 52 / 100, px * 34, r.w * 44 / 100, r.h - px * 64 };
+}
+static void draw_brand_header_icon(int scr, int icon) {
+	int px = (int) ui_px(scr);
+	SDL_Rect area = brand_header_area(scr);
+	int d = SDL_min(area.h, px * 84);
+	draw_icon_key(scr, icon, (SDL_Rect) { area.x + (area.w - d) / 2, area.y + (area.h - d) / 2, d, d });
 }
 
 /* The other screen, the brand header (the owner's pick, Dec 13, 2026): the logo at the top
@@ -5885,24 +6153,14 @@ static void draw_setup_icon(int scr, int step, SDL_Rect b) {
  * accent under it and the dots, and its picture to the right: the game's screen and the
  * second screen, the pause menu, or its icon on a key. */
 static void draw_setup_other(const Config* cfg, int scr) {
-	SDL_Rect r = screens[scr].rect;
 	int px = (int) ui_px(scr);
 	const SetupStep* s = &setupSteps[setupStep];
-	load_brand(); /* (the hint pill's A and B too) */
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG)); /* (the list's art and words not through it) */
-	int id = ui_theme_light() ? BRAND_LOGO_LIGHT : BRAND_LOGO;
-	draw_brand(scr, id, px * 12, px * 10, px * 18);
 	int at = 0, n = setup_shown(setupStep, &at);
 	char count[64];
 	snprintf(count, sizeof(count), tr("Step %d of %d"), at + 1, n);
-	ui_font_text(scr, TF_BOLD, r.w - px * 14, px * 19, px * 6, count, C_DIM, 1);
-	int x = px * 16, w = r.w * 46 / 100 - x;
-	int cap = fit_cap(TF_BOLD, px * 16, w, tr(s->title));
-	int lines = ui_font_wrap_height(TF_BOLD, w, cap, tr(s->title));
-	int y = ui_font_wrap(scr, TF_BOLD, x, r.h / 2 - px * 6 - lines / 2, w, cap, tr(s->title), C_TEXT);
-	ui_fill_round(scr, (SDL_Rect) { x, y + px * 4, px * 30, px * 2 }, ui_accent_color(AC_SEL_MID), px);
-	draw_setup_dots(scr, x, y + px * 10, setupStep, px, false);
-	SDL_Rect area = { r.w * 52 / 100, px * 34, r.w * 44 / 100, r.h - px * 64 };
+	int y = draw_brand_header(scr, count, tr(s->title));
+	draw_setup_dots(scr, px * 16, y, setupStep, px, false);
+	SDL_Rect area = brand_header_area(scr);
 	if (s->pic == SUP_SCREENS) {
 		/* which this screen is: the game's, or the second screen */
 		bool gameHere = (cfg->swap ? 1 : 0) == scr;
@@ -5916,10 +6174,66 @@ static void draw_setup_other(const Config* cfg, int scr) {
 	} else if (s->pic == SUP_PAUSE) {
 		draw_setup_pause_pic(cfg, scr, area);
 	} else {
-		int d = SDL_min(area.h, px * 84);
-		draw_setup_icon(scr, setupStep, (SDL_Rect) { area.x + (area.w - d) / 2, area.y + (area.h - d) / 2, d, d });
+		draw_brand_header_icon(scr, s->icon);
 	}
 	draw_hint_pill(cfg, scr);
+}
+
+/* ---- The pages drawn outside this file (page.h, #157: Hotkeys, Map Buttons, the folder
+ * picker) in Settings' design: the list and the Settings page they were opened from under
+ * their panel, the list's art and the hint pill on the other screen, or the brand header. */
+static void page_behind(int scr) {
+	if (!behindCfg) return;
+	draw_list(behindCfg, scr, behindSel, behindScroll);
+	if (behindPage == BW_SETUP) {
+		draw_setup(behindCfg, scr); /* (the setup's Your games: the folder picker, #157) */
+		return;
+	}
+#ifdef __ANDROID__
+	if (behindPage == BW_FOLDERS) {
+		draw_settings(behindCfg, scr, behindSystemSel);
+		draw_folders(behindCfg, scr, foldersSel);
+		return;
+	}
+#endif
+	/* (each is opened from Settings: Hotkeys and Map Buttons from Controls, the folder picker from System) */
+	if (setPage == SP_HOME) draw_set_home(scr, setSel);
+	else if (setPage < SP_SYSTEM && setPages[setPage].groups) draw_pane_page(behindCfg, scr, setPage);
+	else if (setPage < SP_SYSTEM) draw_set_page(behindCfg, scr, setPage, setSel);
+	else draw_settings(behindCfg, scr, behindSystemSel);
+}
+static void page_hint(int key, const char* word) {
+	static const int keys[] = { [PH_A] = HK_A, [PH_B] = HK_B, [PH_X] = HK_X, [PH_Y] = HK_Y, [PH_LR] = HK_LR, [PH_DPAD] = HK_DPAD };
+	if (key >= 0 && key < (int) (sizeof(keys) / sizeof(*keys))) hint(keys[key], word);
+}
+static void draw_settings_other(const Config* cfg, int scr, const char* title, int icon);
+static void page_other_screen(int scr) {
+	hintPillOff = !hintsAsked.n; /* (no hints asked: no pill, not the game list's) */
+	int icon;
+	const char* title = page_title(&icon);
+	if (behindPage == BW_SETUP && behindCfg) draw_setup_other(behindCfg, scr); /* (the setup's brand header stays) */
+	else if (behindCfg && title) draw_settings_other(behindCfg, scr, title, icon); /* (Settings' header: Hotkeys, Map Buttons, the picker) */
+	else preview_again(scr);
+	hintPillOff = false;
+}
+/* Settings' pages without their heading (the owner's pick, Dec 18, 2026: the top screen's header
+ * names the page), the room at the panel's sides kept above their content: with two screens, but
+ * not Look and Feel (its top screen is the art), the setup (its own header) or the update screen. */
+static int settings_head_pad(void) {
+	if (nScreens < 2 || setupOpen || updatesOpen || behindPage == BW_SETUP) return -1;
+	return 6;
+}
+static void page_header_screen(int scr, const char* topRight, const char* title, const char* sub) {
+	int px = (int) ui_px(scr);
+	brandHeaderNoLogo = true; /* (Settings' header: Map Buttons asking for a button) */
+	int y = draw_brand_header(scr, topRight, title);
+	brandHeaderNoLogo = false;
+	if (sub) {
+		int x = px * 16, w = screens[scr].rect.w * 46 / 100 - x;
+		ui_font_wrap(scr, TF_BODY, x, y, w, px * 6, sub, C_DIM);
+	}
+	draw_brand_header_icon(scr, 3); /* (Controls' picture: the pages drawn elsewhere are Controls' and System's) */
+	if (hintsAsked.n && behindCfg) draw_hint_pill(behindCfg, scr);
 }
 
 /* Between steps (the owner's pick, Dec 13, 2026): the page on the list's screen slides
@@ -6220,7 +6534,72 @@ static void list_haptics(int ls, int sel, bool starting, bool helpOpen, int help
 	}
 }
 
+/* Settings' other screen (the owner's picks, Dec 18, 2026, from mockups: "similar to how we have
+ * the updates page now instead of showing the game art"): the brand header without the logo at its
+ * top left ("it gives more room for expansion"), Settings at the top right, the page's name large
+ * with the accent under it, its picture on a key of the player's Color; the hint pill. The page's
+ * own heading is left out (settings_head_pad). Look and Feel keeps the art: its rows show there as
+ * they're stepped (#105). */
+static void draw_settings_other(const Config* cfg, int scr, const char* title, int icon) {
+	brandHeaderNoLogo = true;
+	draw_brand_header(scr, tr("Settings"), tr(title));
+	brandHeaderNoLogo = false;
+	draw_brand_header_icon(scr, icon);
+	draw_hint_pill(cfg, scr);
+}
+/* Look and Feel's other screen, by its group (the owner, Dec 18, 2026, #157): Theme and Menus
+ * Settings' header (its colours as they're stepped), the pause menu's picture in its place while
+ * Menus' Pause menu row is chosen, Achievements the header with the sample notice where and as the
+ * notices show, and the art where its rows show their change: Library Art, Library Logos */
+static void draw_look_other(Config* cfg, int scr, int sel) {
+	int ng;
+	const PaneGroup* gs = page_groups(SP_LOOK, &ng);
+	const PaneGroup* g = paneSel < ng ? &gs[paneSel] : NULL;
+	if (g && !strcmp(g->name, "Achievements")) {
+		/* Settings' header, and the sample notice where and as the notices show (#84), all the
+		 * while the group is chosen (the owner, Dec 18, 2026: "a black screen with the location
+		 * of the banners in the style of the other black screens") */
+		lookOpen = false;
+		brandHeaderNoLogo = true;
+		/* (no Settings at the top right under a notice there) */
+		draw_brand_header(scr, strcmp(cfg->raBannerPos, "top_right") ? tr("Settings") : NULL, tr(setPages[SP_LOOK].name));
+		brandHeaderNoLogo = false;
+		draw_brand_header_icon(scr, setPages[SP_LOOK].icon);
+		lookSample = true; /* (no note pill under it) */
+		ra_notice_preview(cfg, scr);
+		draw_hint_pill(cfg, scr);
+		return;
+	}
+	if (!g || !strcmp(g->name, "Library Art") || !strcmp(g->name, "Library Logos")) {
+		draw_preview(cfg, scr, sel);
+		return;
+	}
+	lookOpen = false; /* (the art's previews aren't drawn here) */
+	const Setting* rows[20];
+	const char* ids[20];
+	int n = pane_rows(g, rows, ids);
+	if (pause_pic_up(g) && paneFocus == 1 && paneRow < n && rows[paneRow] && !strcmp(rows[paneRow]->key, "pause_menu")) {
+		/* the pause menu as set, Compact or Gallery, in the theme's light or dark, large */
+		SDL_Rect r = screens[scr].rect;
+		int px = (int) ui_px(scr);
+		ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG));
+		draw_setup_pause_pic(cfg, scr, (SDL_Rect) { px * 12, px * 10, r.w - px * 24, glass_bar_top(scr) - px * 16 });
+		draw_hint_pill(cfg, scr);
+		return;
+	}
+	draw_settings_other(cfg, scr, setPages[SP_LOOK].name, setPages[SP_LOOK].icon);
+}
+
+/* the Settings page open's name and picture */
+static const char* settings_page_name(int* icon) {
+	if (setPage == SP_HOME) return *icon = -1, "RetroDS Settings";
+	if (setPage >= SP_SYSTEM) return *icon = GAME_ICON_SYSTEM, "System";
+	return *icon = setPages[setPage].icon, setPages[setPage].name;
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
+	static const PageHost pages = { page_behind, page_other_screen, page_hint, page_header_screen, settings_head_pad };
+	page_host(&pages);
 	storage_check(cfg);
 	haptics_none(); /* (the list as it opens, or back from a game: no tick) */
 	sgdb_init(cfg);
@@ -6417,7 +6796,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		/* an automatic check found a new version: ask (on the game list) */
 		if (!updatesOpen && !settingsOpen && update_notice_pending()) {
 			update_notice_seen();
-			updatesOpen = true, updatesNotice = true, updatesSel = 0, updScroll = 0;
+			updates_open(true);
 		}
 		if (updatesOpen) {
 			if (!updates_input(ls)) updatesOpen = false;
@@ -6435,8 +6814,12 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			if (settingsOpen && updatesOpen) draw_settings(cfg, ls, settingsSel);
 			if (updatesOpen) draw_updates(ls, updatesSel);
-			if (updatesOpen) hints_begin(), hint(HK_A, N_("Choose")), hint(HK_B, N_("Back"));
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			if (updatesOpen) updates_hints(updatesSel);
+			hintPillOff = updatesOpen && !hintsAsked.n; /* (installing: nothing to press, no pill) */
+			/* the other screen: the brand header or What's new (the page's layout), or the list's art */
+			if (nScreens > 1 && updatesOpen && upd_layout() != 'b') draw_updates_other(cfg, ui_other_screen());
+			else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			hintPillOff = false;
 			list_present();
 			SDL_Delay(15);
 			continue;
@@ -6461,7 +6844,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_settings(cfg, ls, settingsSel);
 			if (foldersOpen) draw_folders(cfg, ls, foldersSel);
 			hints_begin(), hint(HK_A, N_("Choose")), hint(HK_B, N_("Back"));
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			if (nScreens > 1) draw_settings_other(cfg, ui_other_screen(), "Folders", GAME_ICON_SYSTEM);
 			list_present();
 			SDL_Delay(15);
 			continue;
@@ -6606,7 +6989,11 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else if (settingsOpen && setPage < SP_SYSTEM) draw_set_page(cfg, ls, setPage, setSel);
 			else if (settingsOpen) draw_settings(cfg, ls, settingsSel); /* System, just opened: its panel from the first frame */
 			if (settingsOpen) settings_hints();
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			int icon;
+			const char* name = settings_page_name(&icon);
+			if (nScreens > 1 && settingsOpen && setPage == SP_LOOK) draw_look_other(cfg, ui_other_screen(), sel);
+			else if (nScreens > 1 && settingsOpen) draw_settings_other(cfg, ui_other_screen(), name, icon);
+			else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
 			SDL_Delay(15);
 			continue;
@@ -6662,7 +7049,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			if (settingsOpen) draw_settings(cfg, ls, settingsSel);
 			if (settingsOpen) settings_hints();
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			if (nScreens > 1 && settingsOpen) draw_settings_other(cfg, ui_other_screen(), "System", GAME_ICON_SYSTEM);
+			else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			app_bug_frame(cfg); /* (a bug report's picture: the screens as just drawn) */
 			list_present();
 			SDL_Delay(15);

@@ -1,6 +1,7 @@
 #include "hotkeys.h"
 #include "haptics.h"
 #include "i18n.h"
+#include "page.h"
 
 #include "ui.h"
 
@@ -59,15 +60,13 @@ void hotkeys_resolve(const Config* cfg, int* mod, int btn[HK_COUNT], bool log) {
 
 /* ---------------------------------------------------------------- the screen */
 
-#define C_BG ui_accent_color(AC_BG)
-#define C_ROW ui_accent_color(AC_ROW)
-static const SDL_Color C_SEL = { 92, 52, 140, 255 };
-static const SDL_Color C_EDGE = { 150, 120, 210, 255 };
-static const SDL_Color C_TEXT = { 236, 236, 244, 255 };
-static const SDL_Color C_DIM = { 140, 140, 172, 255 };
-static const SDL_Color C_GOLD = { 232, 200, 120, 255 };
+/* Settings' design (#157, docs/MENUS.md): the glass page over the game list, its
+ * rows as Settings' (text, a faint line between two, the selected one a key), Back
+ * at the bottom left; the list's art and the hint pill on the other screen */
+#define C_GOLD ui_accent_color(AC_HI)
 
-/* rows: the hotkey button, the actions, then Reset and Done side by side */
+/* rows: the hotkey button, the actions, Reset to defaults (a row, as System's Reset settings to
+ * defaults: the owner's pick, Dec 18, 2026), then Back */
 enum { R_MOD = 0, R_RESET = 1 + HK_COUNT, R_DONE, N_ROWS };
 
 typedef struct {
@@ -79,65 +78,66 @@ typedef struct {
 	char note[160];
 } View_;
 
+static const char* intro(void) {
+	return tr("In a game, hold the hotkey button and press another.");
+}
 static SDL_Rect row_rect(int scr, int row) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	int m = px * 10, w = r.w - m * 2;
-	if (row >= R_RESET) {
-		int bw = (w - px * 8) / 2;
-		return (SDL_Rect) { m + (row == R_DONE ? bw + px * 8 : 0), (int) (px * 164), bw, (int) (px * 16) };
+	PageButtons pb = page_buttons(scr);
+	if (row == R_DONE) return pb.back;
+	SDL_Rect p = page_panel(scr);
+	int px = (int) ui_px(scr);
+	int top = page_text_end(scr, p.y + page_head_h(scr) + px * 5, intro()) + px * 5;
+	return page_row_rect(scr, top, pb.back.y - px * 6, R_RESET + 1, row);
+}
+
+static const char* row_note(const View_* v, char* line, size_t n) {
+	if (v->note[0]) return v->note;
+	if (v->listen >= 0) {
+		if (v->secondsLeft >= 0) return snprintf(line, n, tr("Kept as it was in %d s if nothing is pressed."), v->secondsLeft), line;
+		if (v->listen == R_MOD) return snprintf(line, n, tr("%s, Select, Start or L3. Tap to keep it as it is."), HOME_TITLE), line;
+		return tr("Tap to set none.");
 	}
-	return (SDL_Rect) { m, (int) (px * (34 + row * 16)), w, (int) (px * 13) };
+	if (v->sel == R_MOD) return tr("Select or Start tapped on their own still reach the game.");
+	if (v->sel == R_RESET) return snprintf(line, n, tr("%s as the hotkey button, with Start, R1, L1, X, Y and B."), HOME_TITLE), line;
+	if (v->sel == R_DONE) return tr("Kept for every game.");
+	return NULL;
 }
 
 static void draw(int scr, const View_* v) {
-	SDL_Rect r = screens[scr].rect;
-	float px = ui_px(scr);
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG);
-	ui_label(scr, r.w / 2, px * 12, px * 6, "Hotkeys", C_TEXT);
-	ui_font_text(scr, TF_BODY, r.w / 2, px * 24, px * 4, "In a game, hold the hotkey button and press another", C_DIM, 0);
-	for (int i = 0; i < N_ROWS; ++i) {
+	int px = (int) ui_px(scr);
+	page_begin(scr, "Hotkeys", 3);
+	SDL_Rect p = page_panel(scr);
+	page_text(scr, p.y + page_head_h(scr) + px * 5, intro(), PAGE_TEXT);
+	for (int i = 0; i <= R_RESET; ++i) {
 		SDL_Rect b = row_rect(scr, i);
 		bool on = i == v->sel;
-		ui_key(scr, b, px * 3, on ? KEY_SEL : KEY_PLAIN);
-		if (i >= R_RESET) {
-			ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, px * 5, i == R_DONE ? "Done" : "Reset", C_TEXT);
+		if (i < R_RESET && !on && v->sel != i + 1) page_row_line(scr, b);
+		if (i == R_RESET) {
+			page_row(scr, b, N_("Reset to defaults"), NULL, (SDL_Color) { 0 }, on, 0);
 			continue;
 		}
-		const char* title = i == R_MOD ? N_("Hotkey button"): actionTitles[i - 1];
-		ui_font_text(scr, TF_BOLD, b.x + px * 6, b.y + b.h / 2, px * 5, title, C_TEXT, -1);
+		const char* title = i == R_MOD ? N_("Hotkey button") : actionTitles[i - 1];
 		const char* val;
-		SDL_Color vc = C_TEXT;
+		SDL_Color vc = { 0 };
 		char buf[48];
 		if (v->listen == i) {
 			val = N_("Press a button"), vc = C_GOLD;
 		} else if (i == R_MOD) {
 			val = btnTitles[v->mod];
 		} else if (v->btn[i - 1] < 0) {
-			val = N_("None"), vc = C_DIM;
+			val = N_("None"), vc = PAGE_DIM;
 		} else {
-			snprintf(buf, sizeof(buf), "%s + %s", btnTitles[v->mod], btnTitles[v->btn[i - 1]]);
+			snprintf(buf, sizeof(buf), "%s + %s", tr(btnTitles[v->mod]), tr(btnTitles[v->btn[i - 1]]));
 			val = buf;
 		}
-		ui_font_text(scr, TF_BOLD, b.x + b.w - px * 6, b.y + b.h / 2, px * 5, val, vc, 1);
+		page_row(scr, b, title, val, vc, on, PAGE_OPEN);
 	}
+	page_button(scr, page_buttons(scr).back, "Back", v->sel == R_DONE, false, false);
+	/* the note beside Back: the row's, or (amber) what the last press did */
 	char line[200];
-	const char* foot = NULL;
-	SDL_Color fc = C_DIM;
-	if (v->note[0]) {
-		foot = v->note, fc = C_GOLD;
-	} else if (v->listen >= 0) {
-		if (v->secondsLeft >= 0) snprintf(line, sizeof(line), tr("Kept as it was in %d s if nothing is pressed"), v->secondsLeft), foot = line;
-		else if (v->listen == R_MOD) snprintf(line, sizeof(line), tr("%s, Select, Start or L3. Tap to keep it as it is"), HOME_TITLE), foot = line;
-		else foot = N_("Tap to set none");
-	} else if (v->sel == R_MOD) {
-		foot = N_("Select or Start tapped on their own still reach the game.");
-	} else if (v->sel == R_RESET) {
-		snprintf(line, sizeof(line), tr("%s as the hotkey button, with Start, R1, L1, X, Y and B"), HOME_TITLE), foot = line;
-	} else if (v->sel == R_DONE) {
-		foot = N_("Kept for every game");
-	}
-	if (foot) ui_font_text(scr, TF_BODY, r.w / 2, px * 154, px * 4, foot, fc, 0);
+	const char* note = row_note(v, line, sizeof(line));
+	bool asked = v->note[0] != 0;
+	page_notes(scr, asked ? NULL : note, asked ? note : NULL);
 }
 
 static bool all_released(void) {
@@ -211,7 +211,7 @@ static void save(Config* cfg, const View_* v) {
 	for (int i = 0; i < HK_COUNT; ++i) fprintf(stderr, " %s %s%s", hotkeyNames[i], cfg->hotkeyBtn[i], i + 1 < HK_COUNT ? "," : "\n");
 }
 
-void hotkeys_run(Config* cfg, void (*other)(int scr)) {
+void hotkeys_run(Config* cfg) {
 	View_ v = { 0 };
 	hotkeys_resolve(cfg, &v.mod, v.btn, false);
 	int startMod = v.mod, startBtn[HK_COUNT];
@@ -277,12 +277,10 @@ void hotkeys_run(Config* cfg, void (*other)(int scr)) {
 				for (int k = 0; k < 2; ++k) {
 					held[k] = btnNow[k ? B_DOWN : B_UP] ? held[k] + 1 : 0;
 					if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) {
-						if (v.sel >= R_RESET) v.sel = k ? v.sel : R_MOD + HK_COUNT;
-						else v.sel = k ? v.sel + 1 : (v.sel + N_ROWS - 1) % N_ROWS;
+						v.sel = (v.sel + (k ? 1 : N_ROWS - 1)) % N_ROWS; /* (down the rows, Reset, then Back) */
 						v.note[0] = 0;
 					}
 				}
-				if (v.sel >= R_RESET && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) v.sel = v.sel == R_DONE ? R_RESET : R_DONE;
 				if (btn_pressed(B_A)) act = v.sel;
 				if (btn_pressed(B_B) || btn_pressed(B_START)) act = R_DONE;
 			}
@@ -302,12 +300,14 @@ void hotkeys_run(Config* cfg, void (*other)(int scr)) {
 
 		haptics_menu(HP_HOTKEYS, v.sel, v.listen >= 0); /* (#109: its row, and a row waiting for its button) */
 		ui_clear();
-		/* on the game list's screen; the other one keeps what it shows */
+		/* on the game list's screen; the other one keeps the list's art, the hint pill saying the controls
+		 * (none while a button is awaited: any is taken) */
 		for (int s = 0; s < nScreens; ++s) {
 			if (nScreens == 1 || s == ui_touch_screen()) draw(s, &v);
-			else if (other) other(s);
+			else if (v.listen >= 0) page_other(s, -1);
+			else page_other(s, PH_A, N_("Change"), PH_B, N_("Back"), -1);
 		}
-		ui_present();
+		page_present();
 		SDL_Delay(15);
 	}
 	if (v.mod != startMod || memcmp(v.btn, startBtn, sizeof(startBtn))) save(cfg, &v);

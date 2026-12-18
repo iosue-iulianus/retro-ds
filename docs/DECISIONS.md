@@ -376,6 +376,33 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   "We're splitting hairs: a simple emulator for a few hundred people."
 - **Help's General tab asks players to report issues on GitHub** (Dec 7,
   2026).
+- **The older pages in the current design** (Dec 18, 2026, #157; the
+  owner's picks from lettered mockups at the Duo's, the Thor's and the
+  Pocket DS's sizes, `ui-mockups/older-pages-157`): the update screen,
+  Hotkeys, Map Buttons and the folder picker on Settings' glass page, not a
+  plain fill. The update screen's What's new on the top screen, large (C of
+  three: "top screen has more real estate"); its buttons with keys of their
+  own and their glyphs, A Update now, B Later, X Skip this version, so the
+  D-pad only scrolls (A of two, then "the update and later buttons should
+  work with their buttons and show their glyphs"; X for Skip, the
+  recommendation). Hotkeys' Reset to defaults a row (A of two). Map Buttons
+  a list of every button, each remapped alone, with Map all buttons at the
+  top asking for each in turn, one a page ("have A but then have an option
+  for B at the top to map as you press (retroarch has this option)").
+  RetroDS's own folder picker on Android too, with All files access
+  (asked: "Is this possible outside of the android picker itself?");
+  Android's without it.
+  From the Duo the same day: Map Buttons under Left stick as D-pad, and
+  no Home row on Android ("home brings you actually home"). Settings'
+  other screen the brand header, not the game's art ("similar to how we
+  have the updates page now"; A of two, the page's picture on a key), and
+  then no heading on the page under it and no logo on the header (B of
+  three: "it gives more room for expansion"). Look and Feel's other screen
+  by its group: Theme and Menus the header (the pause menu's picture there
+  while its row is chosen, not under the rows), Library Art and Logos the
+  art, Achievements the header with the sample banner where it shows (no
+  game picture: none can ship, and "just show a black screen with the
+  location of the banners in the style of the other black screens").
 
 ## How the work is done
 

@@ -121,6 +121,12 @@ MARKS = {
     "help": "Playing",
     "help-games": "Super Metroid",
     "update": "Update now",
+    "update-downloading": "Cancel",
+    "settings-updates": "Automatic checks",
+    "settings-map-buttons": "Map all buttons",
+    "map-buttons-one": "Press Up",
+    "map-buttons-all": "Skip this button",
+    "folder-picker": "Use this folder",
     "ra-loaded": "Final Fantasy VI",
     "ra-notice": "A notice for a test",
     "pause-game": "Resume",
@@ -288,7 +294,7 @@ RUNS = [
     {
         # Settings > Controls > Hotkeys (#164): its own page, the hotkey button's row lit with its note
         "name": "hotkeys", "game": "smw", "state": "list",
-        "pages": [("settings-hotkeys", "Settings > Controls > Hotkeys, the hotkey button's row lit (its note under the rows)")],
+        "pages": [("settings-hotkeys", "Settings > Controls > Hotkeys in Settings' design (#157), the hotkey button's row lit (its note beside Back)")],
         "script": ["60 -"] + press("START") + ["+16 -"] + press("DOWN") + press("RIGHT") + press("A") + ["+16 -"] +
                   [l for _ in range(15) for l in press("DOWN", 8)] + press("A") + ["+30 SHOT:settings-hotkeys"],
     },
@@ -328,8 +334,41 @@ RUNS = [
     },
     {
         "name": "update", "game": "smw", "state": "list", "mock": "update", "paced": True,
-        "pages": [("update", "the game list's notice of a new version (tools/update_mock.py)")],
+        "pages": [("update", "the game list's notice of a new version (tools/update_mock.py): What's new on the top screen, the keys' glyphs on the buttons (#157)")],
         "script": ["240 SHOT:update"],
+    },
+    {
+        # (RETRODS_UPDATE_TEST: the version found shown as downloading, nothing downloaded)
+        "name": "update-downloading", "game": "smw", "state": "list", "mock": "update", "paced": True, "env": {"RETRODS_UPDATE_TEST": "downloading"},
+        "pages": [("update-downloading", "the update screen downloading: the bar in the player's Color, Cancel (#157)")],
+        "script": ["240 SHOT:update-downloading"],
+    },
+    {
+        "name": "settings-updates", "game": "smw", "state": "list",
+        "pages": [("settings-updates", "the Updates page from System (#157): Automatic checks and Check now as rows, Back, the brand header on the top screen")],
+        "script": ["60 -"] + press("START") + ["+16 -"] + press("DOWN") + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + ["+16 -"] +
+                  press("DOWN") + press("A") + ["+30 SHOT:settings-updates"],
+    },
+    {
+        # Settings > Controls > Map Buttons (#157), with a stand-in controller (RETRODS_MAPPER_TEST) and a touch panel
+        # (touch_device: the path isn't there, so nothing is read) for Skip this button
+        "name": "map-buttons", "game": "smw", "state": "list", "paced": True, "env": {"RETRODS_MAPPER_TEST": "1"},
+        "settings": {"touch_device": "/nonexistent/touch-for-tests"},
+        "pages": [("settings-map-buttons", "Settings > Controls > Map Buttons (the row under Left stick as D-pad): Map all buttons, then each button as a row with what it's mapped to"),
+                  ("map-buttons-one", "Map Buttons: Up asked for alone, its row lit, the brand header asking on the top screen"),
+                  ("map-buttons-all", "Map Buttons: Map all buttons, one button a page (Back, Skip this button)")],
+        "script": ["60 -"] + press("START") + ["+16 -"] + press("DOWN") + press("RIGHT") + press("A") + ["+16 -"] +
+                  press("DOWN", 8) + press("A") + ["+40 SHOT:settings-map-buttons"] +
+                  ["+20 DOWN", "+6 -", "+20 A", "+6 -", "+30 SHOT:map-buttons-one", "+20 LEFT", "+6 -", "+30 -",
+                   "+20 UP", "+6 -", "+20 A", "+6 -", "+30 SHOT:map-buttons-all"],
+    },
+    {
+        # the folder picker (Linux: Settings > System > RetroArch's state folder), opened in the repository's tests/
+        # (HOME: no folder of the PC's own in the pictures)
+        "name": "folder-picker", "game": "smw", "state": "list", "env": {"HOME": os.path.join(REPO, "tests")},
+        "pages": [("folder-picker", "the folder picker in Settings' design (#157): the folders as rows, Back, Use this folder lit")],
+        "script": ["60 -"] + press("START") + ["+16 -"] + press("DOWN") + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + ["+16 -"] +
+                  press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + ["+30 SHOT:folder-picker"],
     },
     {
         "name": "pause", "game": "smw", "state": "harness-file1-overworld", "mock": "ra", "cheats": True, "paced": True,
@@ -733,7 +772,8 @@ def free_port():
         return sk.getsockname()[1]
 
 
-def start_mock(kind, work):
+def start_mock(kind, work, notes=None):
+    """a stand-in server (kind: "ra" or "update"; notes: the release notes to send, a file): (process, settings)"""
     port = free_port()
     if kind == "ra":
         cmd = [sys.executable, os.path.join(REPO, "tools", "ra_mock.py"), "--mode", "supported", "--port", str(port)]
@@ -743,6 +783,8 @@ def start_mock(kind, work):
         with zipfile.ZipFile(z, "w") as f:
             f.writestr("readme.txt", "a stand-in release")
         cmd = [sys.executable, os.path.join(REPO, "tools", "update_mock.py"), "--zip", z, "--version", "99.0.0", "--port", str(port)]
+        if notes:
+            cmd += ["--notes", notes]
         settings = {"update_check": 1, "update_url": "http://127.0.0.1:%d/repos/iosue-iulianus/retro-ds/releases/latest" % port}
     srv = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):

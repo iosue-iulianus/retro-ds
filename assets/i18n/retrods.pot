@@ -69,6 +69,13 @@ msgstr ""
 msgid "%d on"
 msgstr ""
 
+#: src/folderpick.c
+#, c-format
+msgid "%d PlayStation game here"
+msgid_plural "%d PlayStation games here"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/ra.c
 #, c-format
 msgid "%d point"
@@ -83,6 +90,20 @@ msgstr ""
 #, c-format
 msgid "%d RetroArch state here"
 msgid_plural "%d RetroArch states here"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/folderpick.c
+#, c-format
+msgid "%d Super Nintendo game here"
+msgid_plural "%d Super Nintendo games here"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/folderpick.c
+#, c-format
+msgid "%d Xbox game here"
+msgid_plural "%d Xbox games here"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -108,7 +129,7 @@ msgstr ""
 
 #: src/hotkeys.c
 #, c-format
-msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B"
+msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B."
 msgstr ""
 
 #: src/game.c
@@ -119,6 +140,16 @@ msgstr ""
 #: src/hotkeys.c
 #, c-format
 msgid "%s has no button now"
+msgstr ""
+
+#: src/mapper.c
+#, c-format
+msgid "%s is %s now."
+msgstr ""
+
+#: src/mapper.c
+#, c-format
+msgid "%s is %s now. %s has none."
 msgstr ""
 
 #: src/hotkeys.c
@@ -148,7 +179,7 @@ msgstr ""
 
 #: src/hotkeys.c
 #, c-format
-msgid "%s, Select, Start or L3. Tap to keep it as it is"
+msgid "%s, Select, Start or L3. Tap to keep it as it is."
 msgstr ""
 
 #: src/ra.c
@@ -365,10 +396,6 @@ msgstr ""
 msgid "A light tick as you move through the menus."
 msgstr ""
 
-#: src/library.c
-msgid "A new version of RetroDS"
-msgstr ""
-
 #: src/config.c
 msgid "A pattern over every pixel, on both screens."
 msgstr ""
@@ -567,6 +594,10 @@ msgstr ""
 msgid "As the game started"
 msgstr ""
 
+#: src/mapper.c
+msgid "Asks for every button in turn, one a page."
+msgstr ""
+
 #: src/library.c src/pause_menu.c
 msgid "Aug"
 msgstr ""
@@ -575,27 +606,28 @@ msgstr ""
 msgid "Auto-load"
 msgstr ""
 
-#: src/config.c src/library.c
+#: src/config.c
 msgid "Automatic"
 msgstr ""
 
 #: src/library.c
-msgid "Automatic checks: Off"
-msgstr ""
-
-#: src/library.c
-msgid "Automatic checks: On"
+msgid "Automatic checks"
 msgstr ""
 
 #: src/config.c src/library.c
 msgid "Automatic follows the system. Text that isn't translated yet stays in English."
 msgstr ""
 
+#: src/mapper.c
+#, c-format
+msgid "Axis %d"
+msgstr ""
+
 #: src/config.c
 msgid "Baby Mario's crying"
 msgstr ""
 
-#: src/library.c src/pause_menu.c src/retrodx.c src/sgdb_ui.c
+#: src/folderpick.c src/hotkeys.c src/library.c src/mapper.c ...
 msgid "Back"
 msgstr ""
 
@@ -708,6 +740,11 @@ msgstr ""
 msgid "Bug report saved in bug-reports."
 msgstr ""
 
+#: src/mapper.c
+#, c-format
+msgid "Button %d"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Buttons"
 msgstr ""
@@ -751,7 +788,7 @@ msgstr ""
 msgid "Can't save in the chosen folder, files not moved: %s"
 msgstr ""
 
-#: src/android.c src/folderpick.c src/mapper.c src/pause_menu.c
+#: src/android.c src/pause_menu.c
 msgid "Cancel"
 msgstr ""
 
@@ -771,7 +808,7 @@ msgstr ""
 msgid "Chalkboard"
 msgstr ""
 
-#: src/library.c
+#: src/hotkeys.c src/library.c src/mapper.c
 msgid "Change"
 msgstr ""
 
@@ -801,6 +838,10 @@ msgid "Check ra_username and ra_password in retrods.cfg"
 msgstr ""
 
 #: src/library.c
+msgid "Checking for a new version..."
+msgstr ""
+
+#: src/folderpick.c src/library.c
 msgid "Choose"
 msgstr ""
 
@@ -854,6 +895,10 @@ msgstr ""
 
 #: src/sgdb_ui.c
 msgid "Choose the game: its art is looked up again."
+msgstr ""
+
+#: src/folderpick.c
+msgid "Choose where to look."
 msgstr ""
 
 #: src/paths.c
@@ -961,6 +1006,11 @@ msgstr ""
 
 #: src/retrodx.c
 msgid "Controller style"
+msgstr ""
+
+#: src/mapper.c
+#, c-format
+msgid "Controller: %s"
 msgstr ""
 
 #: src/library.c
@@ -1119,19 +1169,19 @@ msgstr ""
 msgid "D-pad"
 msgstr ""
 
-#: src/config.c
+#: src/config.c src/mapper.c
 msgid "D-pad down"
 msgstr ""
 
-#: src/config.c
+#: src/config.c src/mapper.c
 msgid "D-pad left"
 msgstr ""
 
-#: src/config.c
+#: src/config.c src/mapper.c
 msgid "D-pad right"
 msgstr ""
 
-#: src/config.c
+#: src/config.c src/mapper.c
 msgid "D-pad up"
 msgstr ""
 
@@ -1177,7 +1227,7 @@ msgstr ""
 msgid "Deleted the settings of 1 game."
 msgstr ""
 
-#: src/hotkeys.c src/library.c src/pause_menu.c
+#: src/library.c src/mapper.c src/pause_menu.c
 msgid "Done"
 msgstr ""
 
@@ -1504,7 +1554,7 @@ msgstr ""
 msgid "Hotkey button"
 msgstr ""
 
-#: src/hotkeys.c src/library.c
+#: src/library.c
 msgid "Hotkeys"
 msgstr ""
 
@@ -1549,7 +1599,7 @@ msgid "hue"
 msgstr ""
 
 #: src/hotkeys.c
-msgid "In a game, hold the hotkey button and press another"
+msgid "In a game, hold the hotkey button and press another."
 msgstr ""
 
 #: src/library.c
@@ -1625,6 +1675,14 @@ msgstr ""
 msgid "Integrations is in the game list's Settings. Choose it again to close the game and go there."
 msgstr ""
 
+#: src/folderpick.c
+msgid "Internal storage"
+msgstr ""
+
+#: src/library.c
+msgid "It's the newest version."
+msgstr ""
+
 #: src/library.c src/pause_menu.c
 msgid "Jan"
 msgstr ""
@@ -1641,13 +1699,17 @@ msgstr ""
 msgid "Keep saves next to the games"
 msgstr ""
 
-#: src/hotkeys.c
+#: src/hotkeys.c src/mapper.c
 #, c-format
-msgid "Kept as it was in %d s if nothing is pressed"
+msgid "Kept as it was in %d s if nothing is pressed."
 msgstr ""
 
 #: src/hotkeys.c
-msgid "Kept for every game"
+msgid "Kept for every game."
+msgstr ""
+
+#: src/mapper.c
+msgid "Kept in controllers.txt beside RetroDS's save states."
 msgstr ""
 
 #: src/library.c
@@ -1900,7 +1962,11 @@ msgstr ""
 msgid "Made for another version of the game: it can't be switched on for this ROM"
 msgstr ""
 
-#: src/library.c src/mapper.c
+#: src/mapper.c
+msgid "Map all buttons"
+msgstr ""
+
+#: src/library.c
 msgid "Map buttons"
 msgstr ""
 
@@ -2061,6 +2127,10 @@ msgstr ""
 msgid "No patches here yet"
 msgstr ""
 
+#: src/folderpick.c
+msgid "No PlayStation games here"
+msgstr ""
+
 #: src/game.c
 msgid "No quick state saved yet."
 msgstr ""
@@ -2086,8 +2156,16 @@ msgstr ""
 msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
 msgstr ""
 
+#: src/folderpick.c
+msgid "No Super Nintendo games here"
+msgstr ""
+
 #: src/library.c
 msgid "No supported games found"
+msgstr ""
+
+#: src/folderpick.c
+msgid "No Xbox games here"
 msgstr ""
 
 #: src/config.c src/hotkeys.c
@@ -2138,7 +2216,7 @@ msgstr ""
 msgid "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states."
 msgstr ""
 
-#: src/library.c
+#: src/library.c src/mapper.c
 msgid "Not set"
 msgstr ""
 
@@ -2162,6 +2240,10 @@ msgstr ""
 msgid "Nothing"
 msgstr ""
 
+#: src/mapper.c
+msgid "Nothing changed."
+msgstr ""
+
 #: src/sgdb_ui.c
 msgid "Nothing found by that name."
 msgstr ""
@@ -2172,10 +2254,6 @@ msgstr ""
 
 #: src/retrodx.c
 msgid "Nothing is downloaded until you choose Update."
-msgstr ""
-
-#: src/mapper.c
-msgid "Nothing mapped"
 msgstr ""
 
 #: src/pause_menu.c
@@ -2269,6 +2347,10 @@ msgstr ""
 
 #: src/pause_menu.c
 msgid "Only patches that are on have an order, and this is the only one"
+msgstr ""
+
+#: src/folderpick.c
+msgid "Open"
 msgstr ""
 
 #: src/ra.c
@@ -2504,11 +2586,7 @@ msgid "Press a button"
 msgstr ""
 
 #: src/mapper.c
-msgid "Press A or tap to close"
-msgstr ""
-
-#: src/mapper.c
-msgid "Press A to close"
+msgid "Press it"
 msgstr ""
 
 #: src/mapper.c
@@ -2534,6 +2612,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Purple"
+msgstr ""
+
+#: src/mapper.c
+msgid "Push it"
 msgstr ""
 
 #: src/mapper.c
@@ -2602,10 +2684,6 @@ msgstr ""
 msgid "Red"
 msgstr ""
 
-#: src/hotkeys.c
-msgid "Reset"
-msgstr ""
-
 #: src/library.c
 msgid "Reset all settings?"
 msgstr ""
@@ -2616,6 +2694,10 @@ msgstr ""
 
 #: src/pause_menu.c
 msgid "Reset the bezel"
+msgstr ""
+
+#: src/hotkeys.c
+msgid "Reset to defaults"
 msgstr ""
 
 #: src/hotkeys.c
@@ -2686,10 +2768,6 @@ msgstr ""
 
 #: src/library.c
 msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on quit are RetroDS's own again."
-msgstr ""
-
-#: src/library.c
-msgid "RetroArch's state folder"
 msgstr ""
 
 #: src/library.c
@@ -3095,6 +3173,15 @@ msgstr ""
 msgid "Screenshot saved"
 msgstr ""
 
+#: src/library.c
+msgid "Scroll"
+msgstr ""
+
+#: src/folderpick.c
+#, c-format
+msgid "SD card (%s)"
+msgstr ""
+
 #: src/config.c
 msgid "Sea"
 msgstr ""
@@ -3165,8 +3252,7 @@ msgid "Set completed"
 msgstr ""
 
 #: src/mapper.c
-#, c-format
-msgid "Set for now, but %s couldn't be written."
+msgid "Set for now, but controllers.txt couldn't be written."
 msgstr ""
 
 #: src/library.c
@@ -3315,12 +3401,16 @@ msgstr ""
 msgid "Single screen only: plays normally"
 msgstr ""
 
-#: src/pause_menu.c
+#: src/library.c src/pause_menu.c
 msgid "Skip"
 msgstr ""
 
 #: src/library.c
 msgid "Skip setup"
+msgstr ""
+
+#: src/mapper.c
+msgid "Skip this button"
 msgstr ""
 
 #: src/library.c
@@ -3329,7 +3419,7 @@ msgstr ""
 
 #: src/mapper.c
 #, c-format
-msgid "Skipped in %d s if nothing is pressed"
+msgid "Skipped in %d s if nothing is pressed."
 msgstr ""
 
 #: src/pause_menu.c
@@ -3519,6 +3609,10 @@ msgstr ""
 msgid "Still not found."
 msgstr ""
 
+#: src/folderpick.c
+msgid "Storage"
+msgstr ""
+
 #: src/library.c src/pause_menu.c
 msgid "Submit a bug report"
 msgstr ""
@@ -3593,15 +3687,11 @@ msgid "Tap the screen to open the menu"
 msgstr ""
 
 #: src/mapper.c
-msgid "Tap the touchscreen to skip a button this device doesn't have"
+msgid "Tap to keep it as it is."
 msgstr ""
 
 #: src/hotkeys.c
-msgid "Tap to set none"
-msgstr ""
-
-#: src/mapper.c
-msgid "Tap to skip a button this device doesn't have"
+msgid "Tap to set none."
 msgstr ""
 
 #: src/config.c
@@ -4055,7 +4145,7 @@ msgstr ""
 msgid "Untested: the second screen may not work with it"
 msgstr ""
 
-#: src/config.c src/hotkeys.c src/mapper.c
+#: src/config.c src/folderpick.c src/hotkeys.c src/mapper.c
 msgid "Up"
 msgstr ""
 
@@ -4067,6 +4157,10 @@ msgstr ""
 #: src/folderpick.c
 #, c-format
 msgid "Up to %s"
+msgstr ""
+
+#: src/folderpick.c
+msgid "Up to Storage"
 msgstr ""
 
 #: src/retrodx.c
@@ -4092,10 +4186,6 @@ msgstr ""
 
 #: src/library.c
 msgid "Updates come with RetroDS's releases"
-msgstr ""
-
-#: src/folderpick.c
-msgid "Use this folder"
 msgstr ""
 
 #: src/pause_menu.c
@@ -4176,6 +4266,11 @@ msgid "What went wrong? A few words help; you can leave it empty."
 msgstr ""
 
 #: src/library.c
+#, c-format
+msgid "What's new in v%s"
+msgstr ""
+
+#: src/library.c
 msgid "Where games are read from, and the folder their saves are kept in."
 msgstr ""
 
@@ -4188,7 +4283,7 @@ msgid "Where RetroAchievements' notices show on the second screen."
 msgstr ""
 
 #: src/library.c
-msgid "Where RetroDS reads your games from and keeps their saves and its own files. A row opens Android's folder picker."
+msgid "Where RetroDS reads your games from and keeps their saves and its own files. A folder's row opens the folder picker."
 msgstr ""
 
 #: src/config.c
@@ -4274,7 +4369,7 @@ msgstr ""
 msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
 msgstr ""
 
-#: src/config.c src/retrodx.c
+#: src/config.c src/library.c src/retrodx.c
 msgid "Xbox games"
 msgstr ""
 
@@ -4354,10 +4449,10 @@ msgstr ""
 msgid "Your Xbox games"
 msgstr ""
 
-#: src/library.c src/pause_menu.c src/sgdb_ui.c
+#: src/library.c src/page.c src/pause_menu.c src/sgdb_ui.c
 msgid "‹"
 msgstr ""
 
-#: src/library.c src/pause_menu.c src/sgdb_ui.c
+#: src/folderpick.c src/library.c src/page.c src/pause_menu.c ...
 msgid "›"
 msgstr ""
