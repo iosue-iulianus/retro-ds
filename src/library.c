@@ -4044,6 +4044,12 @@ static const char* pics_key(int pics) {
 static const char* pics_other(const Config* cfg, int pics) {
 	return pics == PICS_RA ? (ra_grid(cfg) ? "list" : "grid") : (pause_gallery(cfg) ? "compact" : "gallery");
 }
+/* the pause menu's picture on the other screen, not under Menus' rows (the owner, Dec 18, 2026, #157):
+ * with two screens */
+static bool pause_pic_up(const PaneGroup* g) {
+	return nScreens > 1 && g->pics == PICS_PAUSE;
+}
+
 static void draw_pane_pic(const Config* cfg, int scr, int nv, int pics) {
 	bool light = ui_theme_light();
 	int id = pics == PICS_RA ? (ra_grid(cfg) ? (light ? MENU_PIC_RA_GRID_LIGHT : MENU_PIC_RA_GRID_DARK) : (light ? MENU_PIC_RA_LIST_LIGHT : MENU_PIC_RA_LIST_DARK))
@@ -4163,7 +4169,7 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 	int msgH = integMsg[0] ? ui_font_wrap_height(TF_BODY, tw, px * 4, integMsg) + px * 4 : 0;
 	SDL_Rect area = { tx, last.y + last.h + px * 7, tw, 0 };
 	area.h = c.y + c.h - px * 5 - msgH - area.y;
-	if (g->pics) {
+	if (g->pics && !pause_pic_up(g)) {
 		draw_pane_pic(cfg, scr, nv, g->pics);
 		area.h = pane_pic(scr, nv).y - px * 6 - area.y;
 	}
@@ -4178,9 +4184,16 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 		char problem[400];
 		if (!rows[paneRow] && !strcmp(ids[paneRow], "@sgdb_key")) sgdb_key_notes(&t1, &t2, problem, sizeof(problem));
 		if (!rows[paneRow] && !strcmp(ids[paneRow], "@ra")) ra_notes(&t1, &t2, problem, sizeof(problem));
+		/* (set smaller until it fits over the picture under it, as on the Thor's narrower screen; 55% at least) */
+		int cap = px * 4;
+		for (;;) {
+			int h = (t1 ? ui_font_wrap_height(TF_BODY, tw, cap, t1) + px * 3 : 0) + (t2 ? ui_font_wrap_height(TF_BODY, tw, cap, t2) : 0);
+			if (h <= area.h || cap * 100 < px * 4 * 55) break;
+			cap = cap * 9 / 10;
+		}
 		int y = area.y;
-		if (t1) y = ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t1, C_DIM) + px * 3;
-		if (t2) ui_font_wrap(scr, TF_BODY, tx, y, tw, px * 4, t2, C_GOLD);
+		if (t1) y = ui_font_wrap(scr, TF_BODY, tx, y, tw, cap, t1, C_DIM) + px * 3;
+		if (t2) ui_font_wrap(scr, TF_BODY, tx, y, tw, cap, t2, C_GOLD);
 	}
 	if (integMsg[0]) ui_font_wrap(scr, TF_BODY, tx, c.y + c.h - px * 4 - msgH + px * 3, tw, px * 4, integMsg, integOk ? C_GOLD : C_DIM);
 }
@@ -4300,7 +4313,7 @@ static bool pane_input(Config* cfg, int ls) {
 			else if (SDL_PointInRect(&q, &r)) paneFocus = 0;
 		}
 		SDL_Rect pic = pane_pic(ls, nv);
-		if (paneSel < ng && g->pics && SDL_PointInRect(&q, &pic)) {
+		if (paneSel < ng && g->pics && !pause_pic_up(g) && SDL_PointInRect(&q, &pic)) {
 			/* the picture: the other layout set, its row chosen */
 			const Setting* st = config_setting(pics_key(g->pics));
 			for (int k = 0; k < n; ++k)
@@ -6207,7 +6220,7 @@ static void page_other_screen(int scr) {
  * names the page), the room at the panel's sides kept above their content: with two screens, but
  * not Look and Feel (its top screen is the art), the setup (its own header) or the update screen. */
 static int settings_head_pad(void) {
-	if (nScreens < 2 || setupOpen || updatesOpen || setPage == SP_LOOK || behindPage == BW_SETUP) return -1;
+	if (nScreens < 2 || setupOpen || updatesOpen || behindPage == BW_SETUP) return -1;
 	return 6;
 }
 static void page_header_screen(int scr, const char* topRight, const char* title, const char* sub) {
@@ -6534,6 +6547,72 @@ static void draw_settings_other(const Config* cfg, int scr, const char* title, i
 	draw_brand_header_icon(scr, icon);
 	draw_hint_pill(cfg, scr);
 }
+/* a game's picture for Look and Feel's Achievements group, at the game's own shape, on black:
+ * RETRODS_LOOK_PICTURE (#157's mockups: the owner's frame of a game; where it comes from in the
+ * app is the owner's to pick). False: none */
+static bool draw_look_picture(int scr) {
+	static SDL_Texture* tex[2];
+	static int w, h, tried;
+	if (!tried) {
+		tried = 1;
+		const char* path = getenv("RETRODS_LOOK_PICTURE");
+		FILE* f = path ? fopen(path, "rb") : NULL;
+		if (f) {
+			fseek(f, 0, SEEK_END);
+			long n = ftell(f);
+			fseek(f, 0, SEEK_SET);
+			unsigned char* buf = n > 0 ? malloc((size_t) n) : NULL;
+			if (buf && fread(buf, 1, (size_t) n, f) == (size_t) n) ui_load_png(buf, (size_t) n, tex, &w, &h);
+			free(buf);
+			fclose(f);
+		}
+	}
+	if (!w || !h) return false;
+	SDL_Rect r = screens[scr].rect;
+	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
+	int ph = r.h, pw = ph * w / h;
+	if (pw > r.w) pw = r.w, ph = pw * h / w;
+	SDL_Rect d = { (r.w - pw) / 2, (r.h - ph) / 2, pw, ph };
+	ui_image(scr, tex, w, h, "stretch", &d);
+	return true;
+}
+
+/* Look and Feel's other screen, by its group (the owner, Dec 18, 2026, #157): Theme and Menus
+ * Settings' header (its colours as they're stepped), the pause menu's picture in its place while
+ * Menus' Pause menu row is chosen, and the art where its rows show their change: Library Art,
+ * Library Logos and (until its picture is chosen) Achievements, with its sample notices */
+static void draw_look_other(Config* cfg, int scr, int sel) {
+	int ng;
+	const PaneGroup* gs = page_groups(SP_LOOK, &ng);
+	const PaneGroup* g = paneSel < ng ? &gs[paneSel] : NULL;
+	if (g && !strcmp(g->name, "Achievements") && draw_look_picture(scr)) {
+		/* a picture of a game, the sample notice over it as the rows are stepped (#84) */
+		lookSample = look_has_preview();
+		if (lookSample) look_preview(cfg, scr);
+		draw_hint_pill(cfg, scr);
+		lookOpen = false;
+		return;
+	}
+	if (!g || !strcmp(g->name, "Library Art") || !strcmp(g->name, "Library Logos") || !strcmp(g->name, "Achievements")) {
+		draw_preview(cfg, scr, sel);
+		return;
+	}
+	lookOpen = false; /* (the art's previews aren't drawn here) */
+	const Setting* rows[20];
+	const char* ids[20];
+	int n = pane_rows(g, rows, ids);
+	if (pause_pic_up(g) && paneFocus == 1 && paneRow < n && rows[paneRow] && !strcmp(rows[paneRow]->key, "pause_menu")) {
+		/* the pause menu as set, Compact or Gallery, in the theme's light or dark, large */
+		SDL_Rect r = screens[scr].rect;
+		int px = (int) ui_px(scr);
+		ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, ui_accent_color(AC_BG));
+		draw_setup_pause_pic(cfg, scr, (SDL_Rect) { px * 12, px * 10, r.w - px * 24, glass_bar_top(scr) - px * 16 });
+		draw_hint_pill(cfg, scr);
+		return;
+	}
+	draw_settings_other(cfg, scr, setPages[SP_LOOK].name, setPages[SP_LOOK].icon);
+}
+
 /* the Settings page open's name and picture */
 static const char* settings_page_name(int* icon) {
 	if (setPage == SP_HOME) return *icon = -1, "RetroDS Settings";
@@ -6935,7 +7014,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			if (settingsOpen) settings_hints();
 			int icon;
 			const char* name = settings_page_name(&icon);
-			if (nScreens > 1 && settingsOpen && setPage != SP_LOOK) draw_settings_other(cfg, ui_other_screen(), name, icon);
+			if (nScreens > 1 && settingsOpen && setPage == SP_LOOK) draw_look_other(cfg, ui_other_screen(), sel);
+			else if (nScreens > 1 && settingsOpen) draw_settings_other(cfg, ui_other_screen(), name, icon);
 			else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
 			SDL_Delay(15);
