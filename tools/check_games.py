@@ -185,6 +185,8 @@ import tempfile
 import numpy as np
 from PIL import Image
 
+import games   # (the sanitizers' options, tests/lsan.supp: #166)
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HARNESS = os.path.join(REPO, "build", "host", "retrods-harness")
 CORE = os.path.join(REPO, "build", "host", "bsnes_libretro.so")
@@ -1457,13 +1459,13 @@ def ff6_soak(rom, data, out):
         with open(script, "w") as f:
             f.write("\n".join([ff6_state(data, state), "wait 5", "ff6 fight %s %s" % (formation, kind), "ff6 soak %d %d" % (frames, seed)]) + "\n")
         r = subprocess.run([HARNESS_ASAN if asan else HARNESS, CORE, rom, o, script], capture_output=True, text=True,
-                           env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+                           env=dict(os.environ, **games.sanitizer_env()))
         text = r.stdout + r.stderr
         with open(os.path.join(o, "soak.log"), "w") as f:
             f.write(text)
         m = re.search(r"ff6 soak: (\d+ frames, \d+ taps \(\d+ taken, \d+ dropped before their last press\), \d+ pad presses), (\d+) failures", text)
         fails = re.findall(r"ff6 soak FAIL \(frame \d+\): (.*)", text)
-        san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
+        san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*|ERROR: LeakSanitizer[^\n]*)", text)
         ok = r.returncode == 0 and m is not None and m.group(2) == "0" and not san
         report("ff6soak", ok, "%s, formation %s %s%s: %s%s%s" % (
             state[8:], formation, kind or "as the game chose", " (short)" if short else "", m.group(1) if m else "didn't run (exit %d)" % r.returncode,
@@ -1566,7 +1568,7 @@ def ff6_fresh(rom, data, out):
     script = os.path.join(out, "fresh.txt")
     with open(script, "w") as f:
         f.write("\n".join(lines) + "\n")
-    r = subprocess.run([HARNESS_ASAN if asan else HARNESS, CORE, rom, out, script], capture_output=True, text=True, env=dict(os.environ, ASAN_OPTIONS="detect_leaks=0"))
+    r = subprocess.run([HARNESS_ASAN if asan else HARNESS, CORE, rom, out, script], capture_output=True, text=True, env=dict(os.environ, **games.sanitizer_env()))
     text = r.stdout + r.stderr
     with open(os.path.join(out, "fresh.log"), "w") as f:
         f.write(text)
@@ -1575,7 +1577,7 @@ def ff6_fresh(rom, data, out):
     cmds = re.findall(r'ff6 button: command \d "([^"]*)"', text)
     party = re.findall(r'ff6 fighter: \d "([^"]*)"', text)
     soak = re.search(r"ff6 soak: (\d+) frames, .* (\d+) failures", text)
-    san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*)", text)
+    san = re.search(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*|ERROR: LeakSanitizer[^\n]*)", text)
     ok = r.returncode == 0 and m and page and page.group(1) == "commands" and "MagiTek" in cmds and len(party) == 3 and soak and soak.group(2) == "0" and not san
     report("ff6fresh", bool(ok), "power-on to Narshe's first battle in %s frames: page %s, commands %s, party %s; soak %s%s%s" % (
         m.group(1) if m else "?", page.group(1) if page else "?", cmds, party, "%s frames, %s failures" % soak.groups() if soak else "didn't run",

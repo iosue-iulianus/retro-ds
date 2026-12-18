@@ -125,7 +125,7 @@ SHARED = ["Makefile",
           # the harness, the test programs and the suite's tools
           "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/test_audiorate.c", "tools/test_version.c", "tools/androidtest/*",
           "tools/check_games.py", "tools/duo_run.py", "tools/games.py", "tools/look.py", "tools/regress.py", "tools/replay.py",
-          "tools/sheet.py", "tools/theme_check.py"]
+          "tools/sheet.py", "tools/theme_check.py", "tools/lsan_keep.c", "tests/lsan.supp"]
 
 
 # what the theme check (tools/theme_check.py) draws or runs: every UI page

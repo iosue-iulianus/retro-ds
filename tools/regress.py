@@ -541,8 +541,7 @@ def run_app(case, args, workdir, res):
         # them: Symphony of the Night's fresh boot, issue #29)
         if os.path.exists(APP_ASAN):
             app = APP_ASAN
-            env.update(ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="print_stacktrace=1",
-                       RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
+            env.update(games.sanitizer_env(), RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
             res["notes"].append("with the sanitizers")
         else:
             res["notes"].append("NO sanitizers (make app-asan)")
@@ -666,7 +665,7 @@ def run_harness(case, args, workdir, res):
     if case.get("sanitize"):
         res["notes"].append("with the sanitizers" if asan else "NO sanitizers (make tools-asan)")
     core = PSX_CORE if games.GAMES[tag][5] == "psx" else CORE
-    env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")
+    env = dict(os.environ, **games.sanitizer_env())
     if games.bios_dir():
         env["RETRODS_BIOS_DIR"] = games.bios_dir()
     if case.get("save"):
