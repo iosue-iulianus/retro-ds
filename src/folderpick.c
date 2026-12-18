@@ -2,6 +2,7 @@
 #include "haptics.h"
 #include "i18n.h"
 #include "page.h"
+#include "system.h"
 
 #include "ui.h"
 
@@ -18,18 +19,21 @@
 #define C_GOLD ui_accent_color(AC_HI)
 
 #define MAX_DIRS 2048
+#define MAX_STORAGES 8
+#define INTERNAL "/storage/emulated/0"
 enum { BTN_CANCEL, BTN_AUTO, BTN_USE, N_BTNS };
 
 typedef struct {
-	char path[1024];
+	const FolderAsk* ask;
+	char path[1024];          /* the folder shown ("": the storages) */
 	char* names[MAX_DIRS];
-	int n;        /* folders in it */
-	bool up;      /* the first row goes up a folder */
-	int counted;  /* files counted in it */
-	int sel;      /* a list row, or -1: the buttons */
-	int btn;      /* the button picked when sel is -1 */
-	int top;      /* the first row shown */
-	bool hasAuto; /* the Automatic button is there */
+	int n;                    /* folders in it (or storages) */
+	char storage[MAX_STORAGES][256]; /* the storages' own folders, at the storages */
+	bool up;                  /* the first row goes up a folder */
+	int counted;              /* files counted in it */
+	int sel;                  /* a list row, or -1: the buttons */
+	int btn;                  /* the button picked when sel is -1 */
+	int top;                  /* the first row shown */
 	char note[200];
 } View_;
 
@@ -72,9 +76,60 @@ static void keep_in_view(View_* v) {
 	if (v->sel >= v->top + VIS) v->top = v->sel - VIS + 1;
 }
 
-/* the folders in path (and how many files have count in their name,
- * pictures aside); the row of the folder named select picked, if given */
-static void load(View_* v, const char* path, const char* count, const char* select) {
+/* the storages (Android): internal storage, then each SD card or drive in /storage
+ * (not "emulated" and "self": internal storage's own names) */
+static bool at_storages(const View_* v) {
+	return v->ask->storages && !v->path[0];
+}
+static int storage_of(const char* path) {
+	if (!strncmp(path, INTERNAL, strlen(INTERNAL)) && (!path[strlen(INTERNAL)] || path[strlen(INTERNAL)] == '/')) return 0;
+	if (!strncmp(path, "/storage/", 9) && strncmp(path + 9, "emulated", 8) && strncmp(path + 9, "self", 4)) return 1;
+	return -1;
+}
+/* a storage's top folder: going up from it shows the storages */
+static bool storage_top(const View_* v) {
+	if (!v->ask->storages) return false;
+	if (!strcmp(v->path, INTERNAL)) return true;
+	return !strncmp(v->path, "/storage/", 9) && !strchr(v->path + 9, '/') && storage_of(v->path) == 1;
+}
+static void load_storages(View_* v, const char* select) {
+	clear(v);
+	v->path[0] = 0, v->up = false, v->counted = 0, v->sel = 0, v->top = 0;
+	snprintf(v->storage[0], sizeof(v->storage[0]), "%s", INTERNAL);
+	v->names[v->n++] = strdup(tr("Internal storage"));
+	DIR* d = opendir("/storage");
+	struct dirent* e;
+	while (d && (e = readdir(d)) != NULL && v->n < MAX_STORAGES) {
+		if (e->d_name[0] == '.' || !strcmp(e->d_name, "emulated") || !strcmp(e->d_name, "self")) continue;
+		char full[300], name[300];
+		snprintf(full, sizeof(full), "/storage/%s", e->d_name);
+		if (!is_dir(full)) continue;
+		snprintf(v->storage[v->n], sizeof(v->storage[v->n]), "%s", full);
+		snprintf(name, sizeof(name), tr("SD card (%s)"), e->d_name);
+		v->names[v->n++] = strdup(name);
+	}
+	if (d) closedir(d);
+	for (int i = 0; select && i < v->n; ++i) {
+		if (!strcmp(v->storage[i], select)) v->sel = i;
+	}
+}
+
+/* a file the folder's count is about: a RetroArch state, or a game of the system asked
+ * (a disc's .bin tracks aside: its .cue counts) */
+static bool counted(FolderCount c, const char* name) {
+	size_t l = strlen(name);
+	const char* ext = strrchr(name, '.');
+	if (c == FC_STATES) return strstr(name, ".state") && (l < 4 || strcasecmp(name + l - 4, ".png"));
+	if (c == FC_XBOX) return ext && (!strcasecmp(ext, ".xiso") || !strcasecmp(ext, ".iso"));
+	if (c != FC_SNES && c != FC_PSX) return false;
+	const System* s = system_for_path(name);
+	if (!s || (ext && !strcasecmp(ext, ".bin"))) return false;
+	return s->id == (c == FC_SNES ? SYS_SNES : SYS_PSX);
+}
+
+/* the folders in path (and how many files of the kind asked); the row of the folder named
+ * select picked, if given */
+static void load(View_* v, const char* path, const char* select) {
 	clear(v);
 	snprintf(v->path, sizeof(v->path), "%s", path);
 	v->up = strcmp(path, "/") != 0;
@@ -82,7 +137,7 @@ static void load(View_* v, const char* path, const char* count, const char* sele
 	v->sel = 0, v->top = 0;
 	DIR* d = opendir(path);
 	if (!d) {
-		snprintf(v->note, sizeof(v->note), tr("This folder can't be opened"));
+		snprintf(v->note, sizeof(v->note), "%s", tr("This folder can't be opened"));
 		return;
 	}
 	struct dirent* e;
@@ -92,9 +147,8 @@ static void load(View_* v, const char* path, const char* count, const char* sele
 		snprintf(full, sizeof(full), "%s/%s", strcmp(path, "/") ? path : "", e->d_name);
 		if (is_dir(full)) {
 			if (v->n < MAX_DIRS) v->names[v->n++] = strdup(e->d_name);
-		} else if (count && strstr(e->d_name, count)) {
-			size_t l = strlen(e->d_name);
-			if (l < 4 || strcasecmp(e->d_name + l - 4, ".png")) ++v->counted;
+		} else if (counted(v->ask->count, e->d_name)) {
+			++v->counted;
 		}
 	}
 	closedir(d);
@@ -106,7 +160,14 @@ static void load(View_* v, const char* path, const char* count, const char* sele
 	keep_in_view(v);
 }
 
-static void go_up(View_* v, const char* count) {
+static void go_up(View_* v) {
+	v->note[0] = 0;
+	if (storage_top(v)) {
+		char was[1024];
+		snprintf(was, sizeof(was), "%s", v->path);
+		load_storages(v, was);
+		return;
+	}
 	char parent[1024], child[256] = "";
 	snprintf(parent, sizeof(parent), "%s", v->path);
 	char* slash = strrchr(parent, '/');
@@ -114,19 +175,22 @@ static void go_up(View_* v, const char* count) {
 	snprintf(child, sizeof(child), "%s", slash + 1);
 	if (slash == parent) slash[1] = 0; /* ("/") */
 	else *slash = 0;
-	v->note[0] = 0;
-	load(v, parent, count, child);
+	load(v, parent, child);
 }
 
-static void open_row(View_* v, int row, const char* count) {
+static void open_row(View_* v, int row) {
+	v->note[0] = 0;
+	if (at_storages(v)) {
+		load(v, v->storage[row], NULL);
+		return;
+	}
 	if (v->up && row == 0) {
-		go_up(v, count);
+		go_up(v);
 		return;
 	}
 	char next[1024];
 	snprintf(next, sizeof(next), "%s/%s", strcmp(v->path, "/") ? v->path : "", v->names[row - (v->up ? 1 : 0)]);
-	v->note[0] = 0;
-	load(v, next, count, NULL);
+	load(v, next, NULL);
 }
 
 /* ---------------------------------------------------------------- the screen */
@@ -138,23 +202,56 @@ static SDL_Rect row_rect(int scr, int row) {
 	return page_row_rect(scr, top, top + n * px * 18, n, row);
 }
 
-static SDL_Rect btn_rect(int scr, const View_* v, int b) {
+static SDL_Rect btn_rect(int scr, int b) {
 	PageButtons pb = page_buttons(scr);
 	if (b == BTN_CANCEL) return pb.back;
 	if (b == BTN_USE) return pb.next;
 	return pb.middle; /* (Automatic, when there) */
 }
 
-static void draw(int scr, const View_* v, const char* title, bool showCount, const char* autoLabel) {
+/* the folder shown as players know it: Android's storages by name */
+static void shown_path(const View_* v, char* out, size_t n) {
+	if (at_storages(v)) {
+		snprintf(out, n, "%s", tr("Storage"));
+	} else if (v->ask->storages && storage_of(v->path) == 0) {
+		snprintf(out, n, "%s%s", tr("Internal storage"), v->path + strlen(INTERNAL));
+	} else if (v->ask->storages && storage_of(v->path) == 1) {
+		const char* rest = strchr(v->path + 9, '/');
+		char card[64];
+		snprintf(card, sizeof(card), "%.*s", (int) (rest ? rest - (v->path + 9) : (long) strlen(v->path + 9)), v->path + 9);
+		snprintf(out, n, tr("SD card (%s)"), card);
+		size_t l = strlen(out);
+		snprintf(out + l, n - l, "%s", rest ? rest : "");
+	} else {
+		snprintf(out, n, "%s", v->path);
+	}
+}
+
+/* the line over the buttons: what was refused, or what the folder holds */
+static void foot_text(const View_* v, char* out, size_t n) {
+	int c = v->counted;
+	switch (v->ask->count) {
+	case FC_STATES: snprintf(out, n, c ? trn("%d RetroArch state here", "%d RetroArch states here", c) : tr("No RetroArch states here"), c); break;
+	case FC_SNES: snprintf(out, n, c ? trn("%d Super Nintendo game here", "%d Super Nintendo games here", c) : tr("No Super Nintendo games here"), c); break;
+	case FC_PSX: snprintf(out, n, c ? trn("%d PlayStation game here", "%d PlayStation games here", c) : tr("No PlayStation games here"), c); break;
+	case FC_XBOX: snprintf(out, n, c ? trn("%d Xbox game here", "%d Xbox games here", c) : tr("No Xbox games here"), c); break;
+	default: out[0] = 0;
+	}
+	if (at_storages(v)) snprintf(out, n, "%s", tr("Choose where to look."));
+}
+
+static void draw(int scr, const View_* v) {
 	int px = (int) ui_px(scr);
-	page_begin(scr, title, 100 /* (GAME_ICON_SYSTEM) */);
+	page_begin(scr, v->ask->title, 100 /* (GAME_ICON_SYSTEM) */);
 	SDL_Rect p = page_panel(scr);
 	/* the folder shown, its start left out (…/) when it's too long */
+	char whole[1100];
+	shown_path(v, whole, sizeof(whole));
 	int maxW = p.w - px * 20;
-	const char* path = v->path;
-	while (ui_font_width(TF_BODY, px * 9 / 2, path) > maxW && strchr(path + 1, '/')) path = strchr(path + 1, '/');
+	const char* path = whole;
+	while (ui_font_width(TF_BOLD, px * 9 / 2, path) > maxW && strchr(path + 1, '/')) path = strchr(path + 1, '/');
 	char shown[1100];
-	snprintf(shown, sizeof(shown), "%s%s", path != v->path ? "\xe2\x80\xa6" : "", path);
+	snprintf(shown, sizeof(shown), "%s%s", path != whole ? "\xe2\x80\xa6" : "", path);
 	ui_font_text(scr, TF_BOLD, p.x + px * 10, p.y + px * 29, px * 9 / 2, shown, C_GOLD, -1);
 
 	int nr = rows(v), nv = VIS;
@@ -165,42 +262,36 @@ static void draw(int scr, const View_* v, const char* title, bool showCount, con
 		SDL_Rect clip = { b.x + screens[scr].rect.x, b.y + screens[scr].rect.y, b.w, b.h }; /* (ui_clip: the window's coordinates) */
 		if (v->up && i == 0) {
 			char up[300];
-			const char* parent = "/";
-			char tmp[1024];
-			snprintf(tmp, sizeof(tmp), "%s", v->path);
-			char* slash = strrchr(tmp, '/');
-			if (slash && slash != tmp) {
-				*slash = 0;
-				parent = strrchr(tmp, '/') + 1;
+			if (storage_top(v)) {
+				snprintf(up, sizeof(up), "%s", tr("Up to Storage"));
+			} else {
+				char shownUp[1100], * slash;
+				shown_path(v, shownUp, sizeof(shownUp));
+				slash = strrchr(shownUp, '/');
+				if (slash) *slash = 0;
+				slash = strrchr(shownUp, '/');
+				snprintf(up, sizeof(up), tr("Up to %s"), slash ? slash + 1 : shownUp[0] ? shownUp : "/");
 			}
-			snprintf(up, sizeof(up), tr("Up to %s"), parent);
 			page_row(scr, b, up, NULL, (SDL_Color) { 0 }, on, 0);
 		} else {
 			if (on) ui_key(scr, b, px * 3, KEY_SEL);
 			ui_clip(scr, &clip);
 			ui_font_text(scr, TF_BOLD, b.x + px * 6, b.y + b.h / 2, px * 5, v->names[i - (v->up ? 1 : 0)], PAGE_TEXT, -1);
 			ui_clip(scr, NULL);
-			ui_font_text(scr, TF_BOLD, b.x + b.w - px * 6, b.y + b.h / 2, px * 6, "\u203A", on ? PAGE_TEXT : PAGE_DIM, 1);
+			ui_font_text(scr, TF_BOLD, b.x + b.w - px * 6, b.y + b.h / 2, px * 6, "›", on ? PAGE_TEXT : PAGE_DIM, 1);
 		}
 	}
 	if (!v->n) ui_font_text(scr, TF_BODY, p.x + p.w / 2, row_rect(scr, v->up ? 1 : 0).y + px * 8, px * 4, "No folders in this one", PAGE_DIM, 0);
 	if (nr > nv) page_scrollbar(scr, row_rect(scr, 0), row_rect(scr, nv - 1), v->top, nr, nv);
 
 	char foot[220];
-	SDL_Color fc = PAGE_DIM;
-	if (v->note[0]) {
-		snprintf(foot, sizeof(foot), "%s", v->note), fc = C_GOLD;
-	} else if (showCount) {
-		if (v->counted) snprintf(foot, sizeof(foot), trn("%d RetroArch state here", "%d RetroArch states here", v->counted), v->counted);
-		else snprintf(foot, sizeof(foot), "%s", tr("No RetroArch states here"));
-	} else {
-		foot[0] = 0;
-	}
-	if (foot[0]) ui_font_text(scr, TF_BODY, p.x + px * 10, page_buttons(scr).back.y - px * 7, px * 4, foot, fc, -1);
+	if (v->note[0]) snprintf(foot, sizeof(foot), "%s", v->note);
+	else foot_text(v, foot, sizeof(foot));
+	if (foot[0]) ui_font_text(scr, TF_BODY, p.x + px * 10, page_buttons(scr).back.y - px * 7, px * 4, foot, v->note[0] ? C_GOLD : PAGE_DIM, -1);
 
-	page_button(scr, btn_rect(scr, v, BTN_CANCEL), "Back", v->sel < 0 && v->btn == BTN_CANCEL, false, false);
-	if (v->hasAuto) page_button(scr, btn_rect(scr, v, BTN_AUTO), autoLabel, v->sel < 0 && v->btn == BTN_AUTO, false, false);
-	page_button(scr, btn_rect(scr, v, BTN_USE), "Use this folder", v->sel < 0 && v->btn == BTN_USE, true, false);
+	page_button(scr, btn_rect(scr, BTN_CANCEL), "Back", v->sel < 0 && v->btn == BTN_CANCEL, false, false);
+	if (v->ask->autoLabel) page_button(scr, btn_rect(scr, BTN_AUTO), v->ask->autoLabel, v->sel < 0 && v->btn == BTN_AUTO, false, false);
+	page_button(scr, btn_rect(scr, BTN_USE), "Use this folder", v->sel < 0 && v->btn == BTN_USE, true, at_storages(v));
 }
 
 static bool all_released(void) {
@@ -210,27 +301,28 @@ static bool all_released(void) {
 	return true;
 }
 
-FolderPick folder_pick(const char* title, const char* start, const char* count, bool showCount, const char* autoLabel,
-                       char* out, size_t n) {
+FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 	View_* v = calloc(1, sizeof(View_));
 	if (!v) return FOLDER_CANCEL;
-	v->hasAuto = autoLabel != NULL;
+	v->ask = ask;
 	v->btn = BTN_USE;
-	/* the nearest folder of start that's there, else home */
+	/* the nearest folder of start that's there, else home (on Android, internal storage) */
 	char at[1024];
-	snprintf(at, sizeof(at), "%s", start && start[0] == '/' ? start : "");
+	snprintf(at, sizeof(at), "%s", ask->start && ask->start[0] == '/' ? ask->start : "");
 	while (at[0] && !is_dir(at)) {
 		char* slash = strrchr(at, '/');
 		if (!slash || slash == at) snprintf(at, sizeof(at), "/");
 		else *slash = 0;
 	}
+	if (ask->storages && storage_of(at) < 0) snprintf(at, sizeof(at), "%s", INTERNAL);
 	if (!at[0] || !strcmp(at, "/")) {
 		const char* home = getenv("HOME");
 		snprintf(at, sizeof(at), "%s", home && is_dir(home) ? home : "/");
 	}
 	size_t al = strlen(at);
 	while (al > 1 && at[al - 1] == '/') at[--al] = 0;
-	load(v, at, count, NULL);
+	load(v, at, NULL);
+	fprintf(stderr, "folder picker: %s, at %s\n", ask->title, at);
 
 	FolderPick result = FOLDER_CANCEL;
 	bool waitRelease = true, finished = false;
@@ -266,8 +358,8 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 					if (SDL_PointInRect(&pt, &b)) v->sel = v->top + i, act = v->sel;
 				}
 				for (int b = 0; b < N_BTNS; ++b) {
-					SDL_Rect br = btn_rect(p.screen, v, b);
-					if ((b != BTN_AUTO || v->hasAuto) && SDL_PointInRect(&pt, &br)) v->sel = -1, v->btn = b, act = -10 - b;
+					SDL_Rect br = btn_rect(p.screen, b);
+					if ((b != BTN_AUTO || ask->autoLabel) && SDL_PointInRect(&pt, &br)) v->sel = -1, v->btn = b, act = -10 - b;
 				}
 			}
 		}
@@ -296,36 +388,37 @@ FolderPick folder_pick(const char* title, const char* start, const char* count, 
 			if (v->sel < 0 && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) {
 				int d = btn_pressed(B_RIGHT) ? 1 : N_BTNS - 1;
 				do v->btn = (v->btn + d) % N_BTNS;
-				while (v->btn == BTN_AUTO && !v->hasAuto);
+				while (v->btn == BTN_AUTO && !ask->autoLabel);
 			}
 			if (btn_pressed(B_A)) act = v->sel >= 0 ? v->sel : -10 - v->btn;
 			if (btn_pressed(B_B)) {
-				if (v->up) go_up(v, count);
+				if (v->up || storage_top(v)) go_up(v);
 				else act = -10 - BTN_CANCEL;
 			}
 			if (btn_pressed(B_START)) act = -10 - BTN_USE;
 		}
 		if (act >= 0 && act < rows(v)) {
-			open_row(v, act, count);
+			open_row(v, act);
 		} else if (act == -10 - BTN_CANCEL) {
 			finished = true;
 		} else if (act == -10 - BTN_AUTO) {
 			result = FOLDER_AUTO, finished = true;
-		} else if (act == -10 - BTN_USE) {
-			if (access(v->path, W_OK) != 0) {
+		} else if (act == -10 - BTN_USE && !at_storages(v)) {
+			if (ask->needWrite && access(v->path, W_OK) != 0) {
 				snprintf(v->note, sizeof(v->note), "%s", tr("RetroDS can't save in this folder: choose another"));
 			} else {
 				snprintf(out, n, "%s", v->path);
 				result = FOLDER_CHOSEN, finished = true;
+				fprintf(stderr, "folder picker: chose %s\n", v->path);
 			}
 		}
 
 		haptics_menu(HP_FOLDER_PICKER, v->sel, v->sel < 0 ? v->btn : 0); /* (#109: a folder's row, or a button under them) */
 		ui_clear();
-		/* on the game list's screen; the list's art and the hint pill on the other */
+		/* on the game list's screen; the other one keeps what it shows, the hint pill saying the controls */
 		for (int s = 0; s < nScreens; ++s) {
-			if (nScreens == 1 || s == ui_touch_screen()) draw(s, v, title, showCount, autoLabel);
-			else page_other(s, PH_A, v->sel >= 0 ? N_("Open") : N_("Choose"), PH_B, v->up ? N_("Up") : N_("Back"), -1);
+			if (nScreens == 1 || s == ui_touch_screen()) draw(s, v);
+			else page_other(s, PH_A, v->sel >= 0 ? N_("Open") : N_("Choose"), PH_B, v->up || storage_top(v) ? N_("Up") : N_("Back"), -1);
 		}
 		ui_present();
 		SDL_Delay(15);

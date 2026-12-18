@@ -2775,6 +2775,8 @@ static void draw_tag(int scr, SDL_Rect tg, bool on) {
 static Config* behindCfg; /* the list as last drawn: under a page drawn elsewhere (page_behind, #157) */
 static int behindSel, behindScroll;
 static int behindSystemSel; /* System's row that opened one (settings_activate) */
+enum { BW_SETTINGS, BW_FOLDERS, BW_SETUP };
+static int behindPage = BW_SETTINGS; /* what a page drawn elsewhere was opened from (page_behind) */
 static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 	behindCfg = cfg, behindSel = sel, behindScroll = scroll;
 	SDL_Rect r = screens[scr].rect;
@@ -4781,17 +4783,9 @@ static void data_folder_picked(const char* path) {
 
 /* Answers from the folder picker, once they come.
  * True if the ROM folder changed. */
-static bool settings_poll(Config* cfg) {
-	if (!pickPending) return false;
-	char path[1024];
-	int st = android_take_picked_folder(path, sizeof(path));
-	if (!st) return false;
-	pickPending = false;
+/* a folder chosen in either picker, put to use; true if a ROM folder changed (the list read again) */
+static bool folder_picked(Config* cfg, const char* path) {
 	settingsMsgRow = row_of(ROW_FOLDERS);
-	if (st < 0) {
-		snprintf(settingsMsg, sizeof(settingsMsg), tr("No folder chosen."));
-		return false;
-	}
 	if (pickFor == PICK_DATA) {
 		data_folder_picked(path);
 		return false;
@@ -4820,6 +4814,50 @@ static bool settings_poll(Config* cfg) {
 	else snprintf(cfg->romDir, sizeof(cfg->romDir), "%s", path);
 	save_library_cfg(cfg);
 	return true;
+}
+
+static bool folderRescan; /* a ROM folder chosen in RetroDS's own picker: the list is read again (settings_poll) */
+
+/* Answers from the folder picker, once they come.
+ * True if the ROM folder changed. */
+static bool settings_poll(Config* cfg) {
+	if (folderRescan) return folderRescan = false, true;
+	if (!pickPending) return false;
+	char path[1024];
+	int st = android_take_picked_folder(path, sizeof(path));
+	if (!st) return false;
+	pickPending = false;
+	if (st < 0) {
+		settingsMsgRow = row_of(ROW_FOLDERS);
+		snprintf(settingsMsg, sizeof(settingsMsg), tr("No folder chosen."));
+		return false;
+	}
+	return folder_picked(cfg, path);
+}
+
+/* A folder for what (PICK_*): RetroDS's own picker (#157, the owner, Dec 18, 2026: the D-pad and
+ * both screens, in RetroDS's design), which reads the storage itself with All files access, from
+ * behind (BW_*: what's drawn under it); without that access, Android's (its answer comes later,
+ * settings_poll). */
+static void pick_folder(Config* cfg, int what, int behind) {
+	if (pickPending) return;
+	pickFor = what;
+	if (!android_files_allowed()) {
+		if (android_pick_folder()) pickPending = true;
+		else snprintf(settingsMsg, sizeof(settingsMsg), "%s", tr("Couldn't open the file picker."));
+		return;
+	}
+	static const char* const titles[] = { [PICK_ROMS] = N_("Super Nintendo games"), [PICK_PSX] = N_("PlayStation games"),
+	                                      [PICK_SAVES] = N_("Saves"), [PICK_DATA] = N_("RetroDS folder"), [PICK_XBOX] = N_("Xbox games") };
+	static const FolderCount counts[] = { [PICK_ROMS] = FC_SNES, [PICK_PSX] = FC_PSX, [PICK_SAVES] = FC_NONE, [PICK_DATA] = FC_NONE, [PICK_XBOX] = FC_XBOX };
+	const char* start = what == PICK_PSX && cfg->psxDir[0] ? cfg->psxDir : what == PICK_XBOX && cfg->xboxDir[0] ? cfg->xboxDir
+	                  : what == PICK_SAVES && cfg->saveDir[0] ? cfg->saveDir : what == PICK_DATA ? android_home() : cfg->romDir;
+	const FolderAsk ask = { titles[what], start, counts[what], NULL, what == PICK_SAVES || what == PICK_DATA, true };
+	char out[1024];
+	behindPage = behind;
+	FolderPick r = folder_pick(&ask, out, sizeof(out));
+	behindPage = BW_SETTINGS;
+	if (r == FOLDER_CHOSEN && folder_picked(cfg, out)) folderRescan = true;
 }
 
 /* ------------------------------------------------------------ Settings > System > Folders (Android)
@@ -4957,10 +4995,7 @@ static bool folders_use(Config* cfg, int k) {
 	case FB_XBOX:
 	case FB_SAVES:
 	case FB_DATA:
-		if (pickPending) break;
-		pickFor = k == FB_ROMS ? PICK_ROMS : k == FB_PSX ? PICK_PSX : k == FB_XBOX ? PICK_XBOX : k == FB_SAVES ? PICK_SAVES : PICK_DATA;
-		if (android_pick_folder()) pickPending = true;
-		else snprintf(settingsMsg, sizeof(settingsMsg), tr("Couldn't open the file picker."));
+		pick_folder(cfg, k == FB_ROMS ? PICK_ROMS : k == FB_PSX ? PICK_PSX : k == FB_XBOX ? PICK_XBOX : k == FB_SAVES ? PICK_SAVES : PICK_DATA, BW_FOLDERS);
 		break;
 	case FB_BESIDE:
 		cfg->saveDir[0] = 0;
@@ -5054,8 +5089,8 @@ static void states_dir_pick(Config* cfg) {
 	bool byHand = cfg->raStateDir[0] != 0;
 	/* (opens at the folder now, else where ROCKNIX or BananaOS keep RetroArch's states; else home) */
 	const char* start = found ? dir : file_exists("/storage/roms") ? "/storage/roms/savestates" : "/data/states";
-	FolderPick r = folder_pick("RetroArch's state folder", start, ".state", true, byHand ? "Automatic" : NULL, chosen,
-	                           sizeof(chosen));
+	const FolderAsk ask = { "RetroArch's state folder", start, FC_STATES, byHand ? "Automatic" : NULL, false, false };
+	FolderPick r = folder_pick(&ask, chosen, sizeof(chosen));
 	if (r == FOLDER_CANCEL) return;
 	if (r == FOLDER_CHOSEN) {
 		snprintf(cfg->raStateDir, sizeof(cfg->raStateDir), "%s", chosen);
@@ -5844,10 +5879,7 @@ static void setup_use(Config* cfg, const Setting* st, const char* id, int dir) {
 		/* the Xbox games' folder: Android's folder picker, as the other two (kept for RetroDX, #128) */
 		if (dir < 0 || set_row_off(cfg, st->key)) return;
 #ifdef __ANDROID__
-		if (pickPending) return;
-		pickFor = PICK_XBOX;
-		if (android_pick_folder()) pickPending = true;
-		else snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open the file picker.")), suMsgOk = false;
+		pick_folder(cfg, PICK_XBOX, BW_SETUP);
 #endif
 		return;
 	}
@@ -5875,10 +5907,7 @@ static void setup_use(Config* cfg, const Setting* st, const char* id, int dir) {
 	suMsg[0] = 0;
 	if (!strcmp(id, "@su_snes") || !strcmp(id, "@su_psx")) {
 #ifdef __ANDROID__
-		if (pickPending) return;
-		pickFor = !strcmp(id, "@su_snes") ? PICK_ROMS : PICK_PSX;
-		if (android_pick_folder()) pickPending = true;
-		else snprintf(suMsg, sizeof(suMsg), "%s", tr("Couldn't open the file picker.")), suMsgOk = false;
+		pick_folder(cfg, !strcmp(id, "@su_snes") ? PICK_ROMS : PICK_PSX, BW_SETUP);
 #endif
 	} else if (!strcmp(id, "@su_files")) {
 #ifdef __ANDROID__
@@ -6144,6 +6173,17 @@ static void draw_setup_other(const Config* cfg, int scr) {
 static void page_behind(int scr) {
 	if (!behindCfg) return;
 	draw_list(behindCfg, scr, behindSel, behindScroll);
+	if (behindPage == BW_SETUP) {
+		draw_setup(behindCfg, scr); /* (the setup's Your games: the folder picker, #157) */
+		return;
+	}
+#ifdef __ANDROID__
+	if (behindPage == BW_FOLDERS) {
+		draw_settings(behindCfg, scr, behindSystemSel);
+		draw_folders(behindCfg, scr, foldersSel);
+		return;
+	}
+#endif
 	/* (each is opened from Settings: Hotkeys and Map Buttons from Controls, the folder picker from System) */
 	if (setPage == SP_HOME) draw_set_home(scr, setSel);
 	else if (setPage < SP_SYSTEM && setPages[setPage].groups) draw_pane_page(behindCfg, scr, setPage);
@@ -6156,7 +6196,8 @@ static void page_hint(int key, const char* word) {
 }
 static void page_other_screen(int scr) {
 	hintPillOff = !hintsAsked.n; /* (no hints asked: no pill, not the game list's) */
-	preview_again(scr);
+	if (behindPage == BW_SETUP && behindCfg) draw_setup_other(behindCfg, scr); /* (the setup's brand header stays) */
+	else preview_again(scr);
 	hintPillOff = false;
 }
 static void page_header_screen(int scr, const char* topRight, const char* title, const char* sub) {
