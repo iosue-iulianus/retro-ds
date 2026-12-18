@@ -6203,9 +6203,13 @@ static void page_hint(int key, const char* word) {
 	static const int keys[] = { [PH_A] = HK_A, [PH_B] = HK_B, [PH_X] = HK_X, [PH_Y] = HK_Y, [PH_LR] = HK_LR, [PH_DPAD] = HK_DPAD };
 	if (key >= 0 && key < (int) (sizeof(keys) / sizeof(*keys))) hint(keys[key], word);
 }
+static void draw_settings_other(const Config* cfg, int scr, const char* title, int icon);
 static void page_other_screen(int scr) {
 	hintPillOff = !hintsAsked.n; /* (no hints asked: no pill, not the game list's) */
+	int icon;
+	const char* title = page_title(&icon);
 	if (behindPage == BW_SETUP && behindCfg) draw_setup_other(behindCfg, scr); /* (the setup's brand header stays) */
+	else if (behindCfg && title) draw_settings_other(behindCfg, scr, title, icon); /* (Settings' header: Hotkeys, Map Buttons, the picker) */
 	else preview_again(scr);
 	hintPillOff = false;
 }
@@ -6518,6 +6522,27 @@ static void list_haptics(int ls, int sel, bool starting, bool helpOpen, int help
 	}
 }
 
+/* Settings' other screen (the owner, Dec 18, 2026: "similar to how we have the updates page now
+ * instead of showing the game art"): the brand header, the page's name large, and its picture on a
+ * key of the player's Color (a) or RetroDS's logo (b, RETRODS_SETTINGS_TOP: the mockups' choice);
+ * the hint pill. Look and Feel keeps the art: its rows show there as they're stepped (#105). */
+static void draw_settings_other(const Config* cfg, int scr, const char* title, int icon) {
+	const char* v = getenv("RETRODS_SETTINGS_TOP");
+	if (v && !strcmp(v, "art")) {
+		draw_preview((Config*) cfg, scr, behindSel);
+		return;
+	}
+	draw_brand_header(scr, tr("Settings"), tr(title));
+	draw_brand_header_icon(scr, v && *v == 'b' ? -1 : icon);
+	draw_hint_pill(cfg, scr);
+}
+/* the Settings page open's name and picture */
+static const char* settings_page_name(int* icon) {
+	if (setPage == SP_HOME) return *icon = -1, "RetroDS Settings";
+	if (setPage >= SP_SYSTEM) return *icon = GAME_ICON_SYSTEM, "System";
+	return *icon = setPages[setPage].icon, setPages[setPage].name;
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	static const PageHost pages = { page_behind, page_other_screen, page_hint, page_header_screen };
 	page_host(&pages);
@@ -6765,7 +6790,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_settings(cfg, ls, settingsSel);
 			if (foldersOpen) draw_folders(cfg, ls, foldersSel);
 			hints_begin(), hint(HK_A, N_("Choose")), hint(HK_B, N_("Back"));
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			if (nScreens > 1) draw_settings_other(cfg, ui_other_screen(), "Folders", GAME_ICON_SYSTEM);
 			list_present();
 			SDL_Delay(15);
 			continue;
@@ -6910,7 +6935,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else if (settingsOpen && setPage < SP_SYSTEM) draw_set_page(cfg, ls, setPage, setSel);
 			else if (settingsOpen) draw_settings(cfg, ls, settingsSel); /* System, just opened: its panel from the first frame */
 			if (settingsOpen) settings_hints();
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			int icon;
+			const char* name = settings_page_name(&icon);
+			if (nScreens > 1 && settingsOpen && setPage != SP_LOOK) draw_settings_other(cfg, ui_other_screen(), name, icon);
+			else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
 			SDL_Delay(15);
 			continue;
@@ -6966,7 +6994,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			draw_list(cfg, ls, sel, scroll);
 			if (settingsOpen) draw_settings(cfg, ls, settingsSel);
 			if (settingsOpen) settings_hints();
-			if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+			if (nScreens > 1 && settingsOpen) draw_settings_other(cfg, ui_other_screen(), "System", GAME_ICON_SYSTEM);
+			else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			app_bug_frame(cfg); /* (a bug report's picture: the screens as just drawn) */
 			list_present();
 			SDL_Delay(15);

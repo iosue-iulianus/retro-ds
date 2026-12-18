@@ -42,7 +42,15 @@ void page_heading(int scr, SDL_Rect p, const char* title, int icon) {
 	ui_label(scr, tx, p.y + px * 11, cap, title, PAGE_TEXT);
 }
 
+static const char* curTitle;
+static int curIcon = -1;
+const char* page_title(int* icon) {
+	if (icon) *icon = curIcon;
+	return curTitle;
+}
+
 void page_begin(int scr, const char* title, int icon) {
+	curTitle = title, curIcon = icon;
 	int px = (int) ui_px(scr);
 	SDL_Rect p = page_panel(scr);
 	if (host.behind) host.behind(scr);

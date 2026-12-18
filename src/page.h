@@ -30,6 +30,8 @@ void page_host(const PageHost* h);
  * heading (icon: the pause menu's page picture before it, or -1) */
 SDL_Rect page_panel(int scr);
 void page_begin(int scr, const char* title, int icon);
+/* the page last begun: its title and its picture (the other screen's header shows them) */
+const char* page_title(int* icon);
 /* the heading alone (library.c's pages use it too) */
 void page_heading(int scr, SDL_Rect panel, const char* title, int icon);
 
