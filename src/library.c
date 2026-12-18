@@ -1721,6 +1721,44 @@ static bool hints_same(const HintSet* a, const HintSet* b) {
 	return true;
 }
 
+/* A button's glyph from x, d tall, centred on cy, at alpha al (draw false: only measures):
+ * A and B the brand's discs, L1 R1 the pause menu's keys side by side, X, Y and the
+ * D-pad a disc with its letter or cross in the accent. Returns where the next thing goes. */
+static int draw_glyph(int scr, int key, int x, int cy, int d, Uint8 al, bool draw) {
+	float px = ui_px(scr);
+	int gy = cy - d / 2;
+	if (key == HK_A || key == HK_B) {
+		int id = key == HK_B ? BRAND_BTN_B : BRAND_BTN_A, bw = brandH[id] ? brandW[id] * d / brandH[id] : d;
+		SDL_Rect g = { x, gy, bw, d };
+		if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
+		return x + bw + px * 2;
+	}
+	if (key == HK_LR) {
+		/* the pause menu's L1 and R1 keys (25:16), a little under the discs' height */
+		int gh = d * 4 / 5, gw = gh * 25 / 16;
+		for (int k = 0; k < 2; ++k) {
+			int id = k ? BRAND_BTN_R1 : BRAND_BTN_L1;
+			SDL_Rect g = { x, cy - gh / 2, gw, gh };
+			if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
+			x += gw + (k ? px * 2 : px);
+		}
+		return x;
+	}
+	SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 }, ink = ui_accent_color(AC_SEL_MID);
+	disc.a = ink.a = al;
+	if (draw) {
+		ui_fill_round(scr, (SDL_Rect) { x, gy, d, d }, disc, d / 2);
+		if (key == HK_DPAD) {
+			int arm = d * 13 / 20, thick = d * 5 / 20;
+			ui_fill_round(scr, (SDL_Rect) { x + (d - arm) / 2, gy + (d - thick) / 2, arm, thick }, ink, thick / 4);
+			ui_fill_round(scr, (SDL_Rect) { x + (d - thick) / 2, gy + (d - arm) / 2, thick, arm }, ink, thick / 4);
+		} else {
+			ui_font_text(scr, TF_BOLD, x + d / 2, cy, d * 11 / 20, key == HK_X ? "X" : "Y", ink, 0);
+		}
+	}
+	return x + d + px * 2;
+}
+
 /* A set's hints from x along a line at cy (the prompts d tall, their words
  * cap high), moved dy and at opacity a. Returns where they end (draw false:
  * only measures); rects: where each is, its word too. */
@@ -1730,39 +1768,10 @@ static int hints_draw(int scr, const HintSet* set, int x, int cy, int dy, float 
 	draw = draw && al > 0;
 	SDL_Color text = C_TEXT; /* (on the dark glass pill) */
 	text.a = al;
-	int d = px * 10, gy = cy - d / 2 + dy, cap = px * 5, wordW = px * 18;
+	int d = px * 10, cap = px * 5, wordW = px * 18;
 	for (int i = 0; i < set->n; ++i) {
 		int key = set->h[i].key, x0 = x;
-		if (key == HK_A || key == HK_B) {
-			int id = key == HK_B ? BRAND_BTN_B : BRAND_BTN_A, bw = brandH[id] ? brandW[id] * d / brandH[id] : d;
-			SDL_Rect g = { x, gy, bw, d };
-			if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
-			x += bw + px * 2;
-		} else if (key == HK_LR) {
-			/* the pause menu's L1 and R1 keys (25:16), a little under the discs' height */
-			int gh = d * 4 / 5, gw = gh * 25 / 16;
-			for (int k = 0; k < 2; ++k) {
-				int id = k ? BRAND_BTN_R1 : BRAND_BTN_L1;
-				SDL_Rect g = { x, cy - gh / 2 + dy, gw, gh };
-				if (draw && brandH[id]) ui_image_alpha(scr, brandTex[id], brandW[id], brandH[id], "stretch", &g, al);
-				x += gw + (k ? px * 2 : px);
-			}
-		} else {
-			/* X, Y: a disc and its letter, as the A and B prompts; the D-pad: the disc and its cross */
-			SDL_Color disc = ui_theme_light() ? ui_key_mid(KEY_PLAIN) : (SDL_Color) { 255, 255, 255, 255 }, ink = ui_accent_color(AC_SEL_MID);
-			disc.a = ink.a = al;
-			if (draw) {
-				ui_fill_round(scr, (SDL_Rect) { x, gy, d, d }, disc, d / 2);
-				if (key == HK_DPAD) {
-					int arm = d * 13 / 20, thick = d * 5 / 20;
-					ui_fill_round(scr, (SDL_Rect) { x + (d - arm) / 2, gy + (d - thick) / 2, arm, thick }, ink, thick / 4);
-					ui_fill_round(scr, (SDL_Rect) { x + (d - thick) / 2, gy + (d - arm) / 2, thick, arm }, ink, thick / 4);
-				} else {
-					ui_font_text(scr, TF_BOLD, x + d / 2, cy + dy, d * 11 / 20, key == HK_X ? "X" : "Y", ink, 0);
-				}
-			}
-			x += d + px * 2;
-		}
+		x = draw_glyph(scr, key, x, cy + dy, d, al, draw);
 		/* (a word wider than its slot, as in German, makes the slot wider) */
 		int ww = SDL_max(wordW, ui_label_width(scr, cap, set->h[i].word));
 		if (draw) ui_label(scr, x + ww / 2, cy + dy, cap, set->h[i].word, text);
@@ -2950,20 +2959,10 @@ static int updScroll, updScrollMax; /* its text scrolled (What's new longer than
 static int updDragY = -1, updDragFrom;
 static bool updatesNotice; /* opened by an automatic check */
 static int updatesSel;
-#ifdef RETRODS_UPDATES
-static bool upd_nav_past_end(void);
-#endif
-/* the Updates page opened (notice: by an automatic check), What's new at its top: Update now
- * chosen, or nothing until Down reaches the buttons (updnav b) */
+/* the Updates page opened (notice: by an automatic check), What's new at its top, its first row chosen
+ * (a new version's buttons have keys of their own: none is chosen) */
 static void updates_open(bool notice) {
-	updatesOpen = true, updatesNotice = notice, updScroll = 0;
-#ifdef RETRODS_UPDATES
-	UpdateInfo u;
-	update_info(&u);
-	updatesSel = upd_nav_past_end() && u.state == UPD_AVAILABLE ? -1 : 0;
-#else
-	updatesSel = 0;
-#endif
+	updatesOpen = true, updatesNotice = notice, updScroll = 0, updatesSel = 0;
 }
 
 /* Settings: a row of buttons, each with its text below, then Back.
@@ -5175,25 +5174,22 @@ static bool settings_poll(Config* cfg) {
 enum { UB_CHECK, UB_AUTO, UB_BACK, UB_UPDATE, UB_LATER, UB_SKIP, UB_CANCEL };
 
 /* A page in the setup's and Settings' design (#157; the owner, Dec 15, 2026: the small panel
- * was too small, and its What's new couldn't be scrolled with the D-pad or by touch). Its
- * items are rows (Settings > System > Updates: Automatic checks, Check now) and the setup's
- * buttons along the bottom: Back's place at the left (Later, Cancel, Back), the middle (Skip
- * this version), Next's at the right, lit (Update now). The layout, the owner's pick
- * (RETRODS_PAGES_LOOK update=): a, the brand header on the other screen (the new version, its
- * size), What's new and the buttons on this one; b, all of it here, the list's art on the
- * other; c, What's new large on the other. updnav=: a, the D-pad's Up and Down always scroll,
- * Left and Right choose a button; b, Down past the end reaches the buttons. */
+ * was too small, and its What's new couldn't be scrolled with the D-pad or by touch). With two
+ * screens What's new is on the other one, large ("top screen has more real estate"), and this
+ * one says what Update now does, with the buttons; with one screen, all of it here. The
+ * buttons are the setup's along the bottom, each with its own key and its glyph (the owner's
+ * picks, Dec 18, 2026): Later (B) where Back is on every page, Skip this version (X) in the
+ * middle, Update now (A) lit at the right as the setup's Next; the D-pad scrolls What's new.
+ * Settings > System > Updates has rows (Automatic checks, Check now) and Back. */
 static int draw_brand_header(int scr, const char* topRight, const char* title);
 static void draw_brand_header_icon(int scr, int icon);
 enum { US_ROW0, US_ROW1, US_BACK = 10, US_MIDDLE, US_NEXT };
 typedef struct {
-	int id, slot;
+	int id, slot, key; /* key: its own button (HK_A...), or -1: chosen, then A */
 } UpdItem;
+/* What's new on the other screen ('c'), or all of it on the list's ('b': one screen) */
 static char upd_layout(void) {
-	return nScreens > 1 ? page_look("update") : 'b'; /* (one screen: all of it on it) */
-}
-static bool upd_nav_past_end(void) {
-	return page_look("updnav") == 'b';
+	return nScreens > 1 ? 'c' : 'b';
 }
 /* the states with What's new: it scrolls, the buttons under it */
 static bool upd_reading(const UpdateInfo* u) {
@@ -5204,23 +5200,23 @@ static int update_items(const UpdateInfo* u, UpdItem* it) {
 	int n = 0;
 	switch (u->state) {
 	case UPD_AVAILABLE:
-		it[n++] = (UpdItem) { UB_UPDATE, US_NEXT }, it[n++] = (UpdItem) { UB_SKIP, US_MIDDLE }, it[n++] = (UpdItem) { UB_LATER, US_BACK };
+		it[n++] = (UpdItem) { UB_UPDATE, US_NEXT, HK_A }, it[n++] = (UpdItem) { UB_SKIP, US_MIDDLE, HK_X }, it[n++] = (UpdItem) { UB_LATER, US_BACK, HK_B };
 		break;
 	case UPD_DOWNLOADING:
-		it[n++] = (UpdItem) { UB_CANCEL, US_BACK };
+		it[n++] = (UpdItem) { UB_CANCEL, US_BACK, HK_B };
 		break;
 	case UPD_INSTALLING:
 		break;
 	case UPD_DONE:
 #ifdef __ANDROID__
-		it[n++] = (UpdItem) { UB_BACK, US_BACK }; /* (Android's installer is up; it closes RetroDS once it installs) */
+		it[n++] = (UpdItem) { UB_BACK, US_BACK, HK_B }; /* (Android's installer is up; it closes RetroDS once it installs) */
 #endif
 		break;
 	case UPD_CHECKING:
-		it[n++] = (UpdItem) { UB_BACK, US_BACK };
+		it[n++] = (UpdItem) { UB_BACK, US_BACK, -1 };
 		break;
 	default:
-		it[n++] = (UpdItem) { UB_AUTO, US_ROW0 }, it[n++] = (UpdItem) { UB_CHECK, US_ROW1 }, it[n++] = (UpdItem) { UB_BACK, US_BACK };
+		it[n++] = (UpdItem) { UB_AUTO, US_ROW0, -1 }, it[n++] = (UpdItem) { UB_CHECK, US_ROW1, -1 }, it[n++] = (UpdItem) { UB_BACK, US_BACK, -1 };
 	}
 	return n;
 }
@@ -5250,11 +5246,7 @@ static SDL_Rect upd_item_rect(const UpdGeom* g, const UpdItem* it) {
 }
 
 /* the update's size and this version, for the header or the page */
-static void upd_facts(const UpdateInfo* u, bool shortly, char* out, size_t n) {
-	if (shortly) {
-		snprintf(out, n, tr("This is v%s. Your games, saves, states and settings are kept."), RETRODS_VERSION);
-		return;
-	}
+static void upd_facts(const UpdateInfo* u, char* out, size_t n) {
 #ifdef __ANDROID__
 	snprintf(out, n, tr("RetroDS v%s is out (this is v%s). Update now to download it (%.1f MB) and install "
 	         "it: Android asks you to confirm. Your games, saves, states and settings are kept."), u->version,
@@ -5355,11 +5347,11 @@ static void draw_updates(int scr, int sel) {
 	char line[1600], title[64];
 	snprintf(title, sizeof(title), "RetroDS v%s", u.version);
 	if (upd_reading(&u)) {
-		page_heading(scr, g.panel, lay == 'a' ? tr("What's new") : title, lay == 'a' ? -1 : GAME_ICON_SYSTEM);
+		page_heading(scr, g.panel, title, GAME_ICON_SYSTEM);
 		SDL_Rect area = g.text;
 		if (u.state != UPD_AVAILABLE) area.y = upd_progress(scr, &u, area.x, area.y, area.w - px * 5), area.h = g.text.y + g.text.h - area.y;
 		const char* lead = NULL;
-		if (lay != 'a' && u.state == UPD_AVAILABLE) upd_facts(&u, false, line, sizeof(line)), lead = line;
+		if (u.state == UPD_AVAILABLE) upd_facts(&u, line, sizeof(line)), lead = line;
 #ifdef __ANDROID__
 		/* (Android 13 and later, before its question about notifications: why it's asked, #89) */
 		if (u.state == UPD_AVAILABLE && u.reopen == 2) {
@@ -5418,10 +5410,24 @@ static void draw_updates(int scr, int sel) {
 		             "before downloading anything. Updates come from the releases on github.com/iosue-iulianus/retro-ds.",
 		             C_DIM);
 	}
-	/* the buttons: Back's place at the left, the middle, Next's at the right (lit) */
+	/* the buttons: Back's place at the left, the middle, Next's at the right (lit); one with a key
+	 * of its own has its glyph before its name, the two centred together */
 	for (int i = 0; i < n; ++i) {
 		if (it[i].slot < US_BACK) continue;
-		page_button(scr, upd_item_rect(&g, &it[i]), tr(upd_label(it[i].id, &u)), sel == i, it[i].slot == US_NEXT, false);
+		SDL_Rect r = upd_item_rect(&g, &it[i]);
+		bool lit = it[i].slot == US_NEXT;
+		if (it[i].key < 0) {
+			page_button(scr, r, tr(upd_label(it[i].id, &u)), sel == i, lit, false);
+			continue;
+		}
+		ui_key(scr, r, px * 3, sel == i ? KEY_SEL : lit ? KEY_LIT : KEY_PLAIN);
+		const char* label = tr(upd_label(it[i].id, &u));
+		int d = px * 9, cap = px * 5, gw = draw_glyph(scr, it[i].key, 0, 0, d, 255, false), room = r.w - px * 6 - gw;
+		int lw = ui_label_width(scr, cap, label);
+		if (lw > room && lw > 0) cap = SDL_max(cap * room / lw, cap * 55 / 100), lw = ui_label_width(scr, cap, label);
+		int x = r.x + (r.w - gw - lw) / 2, cy = r.y + r.h / 2;
+		draw_glyph(scr, it[i].key, x, cy, d, 255, true);
+		ui_label(scr, x + gw + lw / 2, cy, cap, label, lit && sel != i ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT);
 	}
 }
 
@@ -5446,12 +5452,8 @@ static void draw_updates_other(const Config* cfg, int scr) {
 		draw_hint_pill(cfg, scr);
 		return;
 	}
-	if (upd_reading(&u)) {
-		snprintf(title, sizeof(title), "RetroDS v%s", u.version);
-		snprintf(size, sizeof(size), "%.1f MB", u.size / 1048576.0);
-		if (u.state == UPD_DOWNLOADING) snprintf(size, sizeof(size), "%d%%", u.percent);
-		upd_facts(&u, true, line, sizeof(line));
-	} else {
+	/* Settings > System > Updates: this version, the last check, on the brand header */
+	{
 		snprintf(title, sizeof(title), "RetroDS v%s", RETRODS_VERSION);
 		line[0] = 0;
 		if (u.state == UPD_CHECKING) snprintf(line, sizeof(line), "%s", tr("Checking for a new version..."));
@@ -5467,7 +5469,7 @@ static void draw_updates_other(const Config* cfg, int scr) {
 			snprintf(line + l, sizeof(line) - l, tr("Last checked %s."), when[0] == ' ' ? when + 1 : when);
 		}
 	}
-	int y = draw_brand_header(scr, upd_reading(&u) ? (u.state == UPD_AVAILABLE ? tr("A new version") : NULL) : tr("Updates"), title);
+	int y = draw_brand_header(scr, tr("Updates"), title);
 	int x = px * 16, w = screens[scr].rect.w * 46 / 100 - x;
 	if (size[0]) ui_font_text(scr, TF_BOLD, x, y + px * 3, px * 7, size, C_TEXT, -1), y += px * 12;
 	if (line[0]) ui_font_wrap(scr, TF_BODY, x, y, w, px * 5, line, u.state == UPD_ERROR ? C_GOLD : C_DIM);
@@ -5484,24 +5486,13 @@ static void updates_hints(int sel) {
 	hints_begin();
 	if (u.state == UPD_AVAILABLE) {
 		if (updScrollMax > 0) hint(HK_DPAD, N_("Scroll"));
-		if (sel >= 0 && sel < n) hint(HK_A, N_("Choose"));
-		hint(HK_B, N_("Later"));
+		hint(HK_A, N_("Update now")), hint(HK_B, N_("Later")), hint(HK_X, N_("Skip"));
 	} else if (u.state == UPD_DOWNLOADING) {
 		hint(HK_B, "Cancel");
 	} else if (n) {
 		hint(HK_A, sel >= 0 && sel < n && it[sel].id == UB_AUTO ? N_("Change") : N_("Choose"));
 		hint(HK_B, "Back");
 	}
-}
-
-/* the item to the left (d -1) or right (1) of sel among the buttons along the bottom */
-static int upd_beside(const UpdItem* it, int n, int sel, int d) {
-	int best = sel, at = sel >= 0 && sel < n ? it[sel].slot : (d > 0 ? US_BACK - 1 : US_NEXT + 1);
-	for (int i = 0; i < n; ++i) {
-		if (it[i].slot < US_BACK || (it[i].slot - at) * d <= 0) continue;
-		if (best == sel || abs(it[i].slot - at) < abs(it[best].slot - at)) best = i;
-	}
-	return best;
 }
 
 static int updHeld[2]; /* the D-pad's Up and Down held, in turns (scrolling repeats) */
@@ -5512,32 +5503,23 @@ static bool updates_input(int ls) {
 	update_info(&u);
 	UpdItem it[4];
 	int n = update_items(&u, it);
-	if (updatesSel >= n) updatesSel = n - 1;
+	bool reading = upd_reading(&u); /* (What's new: the D-pad scrolls it, each button has its key) */
+	if (reading) updatesSel = -1;
+	else if (updatesSel < 0 || updatesSel >= n) updatesSel = 0;
 	int act = -1, px = (int) ui_px(ls);
-	bool reading = upd_reading(&u), pastEnd = upd_nav_past_end() && u.state == UPD_AVAILABLE;
 	for (int k = 0; k < 2; ++k) {
 		updHeld[k] = btnNow[k ? B_DOWN : B_UP] ? updHeld[k] + 1 : 0;
 		bool step = updHeld[k] == 1 || (updHeld[k] > 15 && updHeld[k] % 3 == 0);
 		if (!step) continue;
-		if (reading && !(pastEnd && updatesSel >= 0)) {
-			/* What's new scrolls (b: Down past its end goes to the buttons, Update now first) */
-			if (k && pastEnd && updScroll >= updScrollMax) {
-				if (updHeld[k] == 1) updatesSel = 0;
-			} else {
-				updScroll = SDL_clamp(updScroll + (k ? 1 : -1) * px * 14, 0, updScrollMax);
-			}
-		} else if (reading) {
-			if (!k) updatesSel = -1; /* (b: Up from the buttons, back to What's new) */
-		} else if (n && updHeld[k] == 1) {
-			updatesSel = (updatesSel + (k ? 1 : n - 1)) % n;
-		}
+		if (reading) updScroll = SDL_clamp(updScroll + (k ? 1 : -1) * px * 14, 0, updScrollMax);
+		else if (n && updHeld[k] == 1) updatesSel = (updatesSel + (k ? 1 : n - 1)) % n;
 	}
-	if (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) {
-		int d = btn_pressed(B_RIGHT) ? 1 : -1;
-		if (updatesSel >= 0 && updatesSel < n && it[updatesSel].id == UB_AUTO) act = UB_AUTO;
-		else if (!pastEnd || updatesSel >= 0) updatesSel = upd_beside(it, n, updatesSel, d);
+	if (!reading && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && n && it[updatesSel].id == UB_AUTO) act = UB_AUTO;
+	if (!reading && (btn_pressed(B_A) || btn_pressed(B_START)) && n) act = it[updatesSel].id;
+	/* the buttons with keys of their own: A Update now, X Skip this version (B below) */
+	for (int i = 0; reading && i < n; ++i) {
+		if ((it[i].key == HK_A && (btn_pressed(B_A) || btn_pressed(B_START))) || (it[i].key == HK_X && btn_pressed(B_X))) act = it[i].id;
 	}
-	if ((btn_pressed(B_A) || btn_pressed(B_START)) && updatesSel >= 0 && updatesSel < n) act = it[updatesSel].id;
 	if (btn_pressed(B_B) || btn_released(B_HOME)) {
 		act = u.state == UPD_DOWNLOADING ? UB_CANCEL : u.state == UPD_AVAILABLE ? UB_LATER
 		    : u.state == UPD_INSTALLING ? -1

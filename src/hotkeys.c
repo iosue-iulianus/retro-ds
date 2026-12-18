@@ -65,7 +65,8 @@ void hotkeys_resolve(const Config* cfg, int* mod, int btn[HK_COUNT], bool log) {
  * at the bottom left; the list's art and the hint pill on the other screen */
 #define C_GOLD ui_accent_color(AC_HI)
 
-/* rows: the hotkey button, the actions, Reset (a row, or a key beside Back), Back */
+/* rows: the hotkey button, the actions, Reset to defaults (a row, as System's Reset settings to
+ * defaults: the owner's pick, Dec 18, 2026), then Back */
 enum { R_MOD = 0, R_RESET = 1 + HK_COUNT, R_DONE, N_ROWS };
 
 typedef struct {
@@ -77,23 +78,16 @@ typedef struct {
 	char note[160];
 } View_;
 
-/* Reset to defaults as the rows' last (a), or a key at the bottom right (b): the owner's pick */
-static bool reset_row(void) {
-	return page_look("hotkeys") != 'b';
-}
 static const char* intro(void) {
 	return tr("In a game, hold the hotkey button and press another.");
 }
 static SDL_Rect row_rect(int scr, int row) {
 	PageButtons pb = page_buttons(scr);
 	if (row == R_DONE) return pb.back;
-	if (row == R_RESET && !reset_row()) return pb.next;
 	SDL_Rect p = page_panel(scr);
 	int px = (int) ui_px(scr);
 	int top = page_text_end(scr, p.y + px * 27, intro()) + px * 5;
-	int n = reset_row() ? R_RESET + 1 : R_RESET;
-	int bottom = pb.back.y - px * (reset_row() ? 6 : 26);
-	return page_row_rect(scr, top, bottom, n, row);
+	return page_row_rect(scr, top, pb.back.y - px * 6, R_RESET + 1, row);
 }
 
 static const char* row_note(const View_* v, char* line, size_t n) {
@@ -114,11 +108,10 @@ static void draw(int scr, const View_* v) {
 	page_begin(scr, "Hotkeys", 3);
 	SDL_Rect p = page_panel(scr);
 	page_text(scr, p.y + px * 27, intro(), PAGE_TEXT);
-	int last = reset_row() ? R_RESET : R_RESET - 1;
-	for (int i = 0; i <= last; ++i) {
+	for (int i = 0; i <= R_RESET; ++i) {
 		SDL_Rect b = row_rect(scr, i);
 		bool on = i == v->sel;
-		if (i < last && !on && v->sel != i + 1) page_row_line(scr, b);
+		if (i < R_RESET && !on && v->sel != i + 1) page_row_line(scr, b);
 		if (i == R_RESET) {
 			page_row(scr, b, N_("Reset to defaults"), NULL, (SDL_Color) { 0 }, on, 0);
 			continue;
@@ -139,18 +132,12 @@ static void draw(int scr, const View_* v) {
 		}
 		page_row(scr, b, title, val, vc, on, PAGE_OPEN);
 	}
-	PageButtons pb = page_buttons(scr);
-	page_button(scr, pb.back, "Back", v->sel == R_DONE, false, false);
-	if (!reset_row()) page_button(scr, pb.next, N_("Reset to defaults"), v->sel == R_RESET, false, false);
+	page_button(scr, page_buttons(scr).back, "Back", v->sel == R_DONE, false, false);
+	/* the note beside Back: the row's, or (amber) what the last press did */
 	char line[200];
 	const char* note = row_note(v, line, sizeof(line));
 	bool asked = v->note[0] != 0;
-	if (reset_row()) {
-		page_notes(scr, asked ? NULL : note, asked ? note : NULL);
-	} else if (note) {
-		SDL_Rect z = row_rect(scr, R_RESET - 1);
-		page_text(scr, z.y + z.h + px * 5, note, asked ? C_GOLD : PAGE_DIM);
-	}
+	page_notes(scr, asked ? NULL : note, asked ? note : NULL);
 }
 
 static bool all_released(void) {
@@ -290,13 +277,10 @@ void hotkeys_run(Config* cfg) {
 				for (int k = 0; k < 2; ++k) {
 					held[k] = btnNow[k ? B_DOWN : B_UP] ? held[k] + 1 : 0;
 					if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) {
-						if (reset_row()) v.sel = (v.sel + (k ? 1 : N_ROWS - 1)) % N_ROWS; /* (down the rows, Reset, then Back) */
-						else if (v.sel >= R_RESET) v.sel = k ? v.sel : R_MOD + HK_COUNT;
-						else v.sel = k ? v.sel + 1 : (v.sel + N_ROWS - 1) % N_ROWS;
+						v.sel = (v.sel + (k ? 1 : N_ROWS - 1)) % N_ROWS; /* (down the rows, Reset, then Back) */
 						v.note[0] = 0;
 					}
 				}
-				if (!reset_row() && v.sel >= R_RESET && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) v.sel = v.sel == R_DONE ? R_RESET : R_DONE;
 				if (btn_pressed(B_A)) act = v.sel;
 				if (btn_pressed(B_B) || btn_pressed(B_START)) act = R_DONE;
 			}
