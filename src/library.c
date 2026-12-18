@@ -6547,53 +6547,30 @@ static void draw_settings_other(const Config* cfg, int scr, const char* title, i
 	draw_brand_header_icon(scr, icon);
 	draw_hint_pill(cfg, scr);
 }
-/* a game's picture for Look and Feel's Achievements group, at the game's own shape, on black:
- * RETRODS_LOOK_PICTURE (#157's mockups: the owner's frame of a game; where it comes from in the
- * app is the owner's to pick). False: none */
-static bool draw_look_picture(int scr) {
-	static SDL_Texture* tex[2];
-	static int w, h, tried;
-	if (!tried) {
-		tried = 1;
-		const char* path = getenv("RETRODS_LOOK_PICTURE");
-		FILE* f = path ? fopen(path, "rb") : NULL;
-		if (f) {
-			fseek(f, 0, SEEK_END);
-			long n = ftell(f);
-			fseek(f, 0, SEEK_SET);
-			unsigned char* buf = n > 0 ? malloc((size_t) n) : NULL;
-			if (buf && fread(buf, 1, (size_t) n, f) == (size_t) n) ui_load_png(buf, (size_t) n, tex, &w, &h);
-			free(buf);
-			fclose(f);
-		}
-	}
-	if (!w || !h) return false;
-	SDL_Rect r = screens[scr].rect;
-	ui_fill(scr, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-	int ph = r.h, pw = ph * w / h;
-	if (pw > r.w) pw = r.w, ph = pw * h / w;
-	SDL_Rect d = { (r.w - pw) / 2, (r.h - ph) / 2, pw, ph };
-	ui_image(scr, tex, w, h, "stretch", &d);
-	return true;
-}
-
 /* Look and Feel's other screen, by its group (the owner, Dec 18, 2026, #157): Theme and Menus
  * Settings' header (its colours as they're stepped), the pause menu's picture in its place while
- * Menus' Pause menu row is chosen, and the art where its rows show their change: Library Art,
- * Library Logos and (until its picture is chosen) Achievements, with its sample notices */
+ * Menus' Pause menu row is chosen, Achievements the header with the sample notice where and as the
+ * notices show, and the art where its rows show their change: Library Art, Library Logos */
 static void draw_look_other(Config* cfg, int scr, int sel) {
 	int ng;
 	const PaneGroup* gs = page_groups(SP_LOOK, &ng);
 	const PaneGroup* g = paneSel < ng ? &gs[paneSel] : NULL;
-	if (g && !strcmp(g->name, "Achievements") && draw_look_picture(scr)) {
-		/* a picture of a game, the sample notice over it as the rows are stepped (#84) */
-		lookSample = look_has_preview();
-		if (lookSample) look_preview(cfg, scr);
-		draw_hint_pill(cfg, scr);
+	if (g && !strcmp(g->name, "Achievements")) {
+		/* Settings' header, and the sample notice where and as the notices show (#84), all the
+		 * while the group is chosen (the owner, Dec 18, 2026: "a black screen with the location
+		 * of the banners in the style of the other black screens") */
 		lookOpen = false;
+		brandHeaderNoLogo = true;
+		/* (no Settings at the top right under a notice there) */
+		draw_brand_header(scr, strcmp(cfg->raBannerPos, "top_right") ? tr("Settings") : NULL, tr(setPages[SP_LOOK].name));
+		brandHeaderNoLogo = false;
+		draw_brand_header_icon(scr, setPages[SP_LOOK].icon);
+		lookSample = true; /* (no note pill under it) */
+		ra_notice_preview(cfg, scr);
+		draw_hint_pill(cfg, scr);
 		return;
 	}
-	if (!g || !strcmp(g->name, "Library Art") || !strcmp(g->name, "Library Logos") || !strcmp(g->name, "Achievements")) {
+	if (!g || !strcmp(g->name, "Library Art") || !strcmp(g->name, "Library Logos")) {
 		draw_preview(cfg, scr, sel);
 		return;
 	}
