@@ -1,0 +1,23 @@
+# LeakSanitizer's suppressions: the leaks the suite's runs under the
+# sanitizers find that aren't RetroDS's, each with why (tools/games.py's
+# sanitizer_env reads this; issue #166). A leak in RetroDS's own code fails
+# its case: it is fixed, never added here. In these runs every library stays
+# loaded until exit (tools/lsan_keep.c), so each leak names its library.
+# Every game's fresh boot and whole soak, Dec 18, 2026 (host): nothing from
+# RetroDS's code, SDL or SwanStation; these three.
+
+# The PC's GPU driver: Mesa's software rasterizer, which SDL's offscreen video
+# loads through EGL (look's and the suite's runs; never on the Duo): 33
+# small blocks and two more at start-up, 1.8 KB, the same in a fresh boot as
+# in a whole soak. Mesa's own; nothing RetroDS holds.
+leak:swrast_dri.so
+
+# NVIDIA's driver for WSL, which Mesa loads on this PC: 512 bytes at
+# start-up, in every run. The driver's own.
+leak:libnvwgf2umx.so
+
+# bsnes: SuperFamicom::Interface::cheats keeps each cheat code it is given
+# and never frees it, 48 bytes a code each time the codes are set (the
+# harness's `ff6 fight`, a player's Cheats). The core's own: RetroDS patches
+# the cores only to read (CLAUDE.md), so it isn't changed here.
+leak:SuperFamicom::Interface::cheats

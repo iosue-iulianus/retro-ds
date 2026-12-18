@@ -35,6 +35,34 @@ def rom_dirs():
     return dirs + [BESIDE, os.path.expanduser("~")]
 
 
+LSAN_SUPPRESSIONS = os.path.join(REPO, "tests", "lsan.supp")
+
+
+def sanitizer_env():
+    """the sanitizers' options for a run of the app or the harness built
+    with them (make app-asan, tools-asan): leaks reported at exit (#166),
+    but those tests/lsan.supp says aren't RetroDS's (SDL, the cores);
+    undefined behaviour with its stack"""
+    lsan = "print_suppressions=0"
+    if os.path.exists(LSAN_SUPPRESSIONS) and not os.environ.get("RETRODS_LSAN_ALL"):
+        lsan += ":suppressions=" + LSAN_SUPPRESSIONS
+    # (RETRODS_ASAN_OPTIONS: more for one run, e.g. fast_unwind_on_malloc=0
+    # for a leak's whole stack; RETRODS_LSAN_ALL=1: every leak, none suppressed)
+    asan = "detect_leaks=1:external_symbolizer_path=/usr/bin/addr2line"
+    env = {"LSAN_OPTIONS": lsan, "UBSAN_OPTIONS": "print_stacktrace=1"}
+    keep = os.path.join(REPO, "build", "host", "lsan-keep.so")
+    if os.path.exists(keep):
+        # (tools/lsan_keep.c: the cores and the GPU driver still loaded at
+        # exit, so their leaks are named and tests/lsan.supp can match them;
+        # preloaded ahead of the sanitizers' runtime, which it doesn't replace)
+        env["LD_PRELOAD"] = keep
+        asan += ":verify_asan_link_order=0"
+    if os.environ.get("RETRODS_ASAN_OPTIONS"):
+        asan += ":" + os.environ["RETRODS_ASAN_OPTIONS"]
+    env["ASAN_OPTIONS"] = asan
+    return env
+
+
 def data_dir():
     return os.environ.get("RETRODS_DATA") or os.path.join(BESIDE, "test-data")
 

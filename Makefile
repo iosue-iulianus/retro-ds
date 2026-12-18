@@ -92,14 +92,21 @@ build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/em
 
 # The harness with the address and undefined-behaviour sanitizers (the
 # soak runs: check_games.py's ff6soak uses it when it's built)
-tools-asan: build/host/retrods-harness-asan
+tools-asan: build/host/retrods-harness-asan build/host/lsan-keep.so
 build/host/retrods-harness-asan: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
 	@mkdir -p build/host
 	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lz -ldl -lpthread -lm
 
+# Preloaded into the sanitizers' runs so a leak's stack names its library
+# when the cores and the GPU driver have been closed by exit
+# (tools/lsan_keep.c, tests/lsan.supp, issue #166)
+build/host/lsan-keep.so: tools/lsan_keep.c
+	@mkdir -p build/host
+	$(CC) -O1 -fPIC -shared -o $@ $< -ldl -lpthread
+
 # The app with the address and undefined-behaviour sanitizers, in
 # build/asan (the suite's soak cases run it when it's built: regress.py)
-app-asan:
+app-asan: build/host/lsan-keep.so
 	$(MAKE) OUT=build/asan OPTFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
 
 # The app as a local build (LOCAL=1), in build/local (the suite's cases

@@ -234,6 +234,24 @@ def cover_check(run, chk, tol):
         n, as_game(out), ", ".join(sides) or "between its boxes")
 
 
+def memory_check(run, chk):
+    """the app's resident memory after each game it closed (main.c's
+    log_memory, #166): taken a round at a time ("per_round" closes, every
+    game once: their sizes differ), each round's lowest. After the first
+    "settle" rounds (caches filling) the last round's may be no more than
+    "allow_mb" over the first settled round's: memory that keeps growing
+    with every game opened fails"""
+    mb = [float(x) for x in re.findall(r"^memory: ([\d.]+) MB resident after \d+ game", run["log"], re.M)]
+    per, settle, allow = chk["per_round"], chk.get("settle", 3), chk["allow_mb"]
+    rounds = [min(mb[i:i + per]) for i in range(0, len(mb) - per + 1, per)]
+    if len(rounds) < settle + 2:
+        return False, "%d games closed, %d whole rounds (need %d)" % (len(mb), len(rounds), settle + 2)
+    rise = rounds[-1] - rounds[settle]
+    peak = max(rounds[settle:]) - rounds[settle]
+    return rise <= allow, "%d games closed in %d rounds: round %d's lowest %.1f MB, the last's %.1f MB, %+.1f MB (allowed %.1f; the highest %+.1f); each round's: %s" % (
+        len(mb), len(rounds), settle + 1, rounds[settle], rounds[-1], rise, allow, peak, " ".join("%.0f" % x for x in rounds))
+
+
 def run_ahead_check(run, chk):
     """Run-ahead (#135) changes the game's screen only. The case ran twice,
     the second time with run_ahead at "frames" (default 2): in every picture
@@ -307,6 +325,8 @@ def check(run, chk):
             ok = ok and got["same"]
             said.append("replayed to the same picture (hash %s)" % got["hash"] if got["same"] else "the replay did NOT end on the report's picture")
         return ok, "; ".join(said)
+    if t == "memory":
+        return memory_check(run, chk)
     tol = chk.get("tol", 0)
     if t == "cover":
         return cover_check(run, chk, tol)
@@ -527,6 +547,29 @@ def soak_script(case, rng, short=False):
     return lines
 
 
+# "Close game" in the pause menu's last box, and again to confirm (the
+# bottom screen's fractions; a game opened from the list: app-game-switch)
+CLOSE_GAME = "TAP:bottom:0.62,0.74"
+
+
+def switch_script(case, n):
+    """the game-switch case's lines (#166): from the game list, each of its
+    n games in turn opened (A), played "play" ticks, and closed through the
+    pause menu's Close game (asked, then confirmed), the next one chosen
+    (RIGHT); then back to the first (LEFT) for the next of "rounds" rounds.
+    The app logs its memory after each close (main.c's log_memory)."""
+    s = case["switch"]
+    lines = ["60 -"]
+    for r in range(s.get("rounds", 40)):
+        for i in range(n):
+            # (the list's ticks are what's slow here: the PC's software renderer at the Duo's sizes)
+            lines += ["+2 A", "+4 -", "+%d HOME" % s.get("play", 120), "+4 -", "+20 " + CLOSE_GAME, "+10 " + CLOSE_GAME, "+30 -"]
+            if i < n - 1:
+                lines += ["+2 RIGHT", "+4 -"]
+        lines += ["+2 LEFT", "+4 -"] * (n - 1)
+    return lines + ["+10 SHOT:switch-end"]
+
+
 def run_app(case, args, workdir, res):
     tag = case["game"]
     script = list(case.get("script", []))
@@ -541,8 +584,7 @@ def run_app(case, args, workdir, res):
         # them: Symphony of the Night's fresh boot, issue #29)
         if os.path.exists(APP_ASAN):
             app = APP_ASAN
-            env.update(ASAN_OPTIONS="detect_leaks=0", UBSAN_OPTIONS="print_stacktrace=1",
-                       RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
+            env.update(games.sanitizer_env(), RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
             res["notes"].append("with the sanitizers")
         else:
             res["notes"].append("NO sanitizers (make app-asan)")
@@ -578,7 +620,12 @@ def run_app(case, args, workdir, res):
                  save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home)
     # ("more_games": the other games' ROMs, where found, in the game list too, as the theme check's list has)
     # ("fill_games": N placeholder games too, look.run's: a list longer than the screen, #140)
-    extra = [x for x in (games.rom(t) for t in ("sm", "alttp", "yi", "ff6") if t != tag) if x] if case.get("more_games") else None
+    # ("all": every game whose ROM or disc is here, the game-switch case's)
+    others = [t for t in games.GAMES if t != tag] if case.get("more_games") == "all" else ("sm", "alttp", "yi", "ff6")
+    extra = [x for x in (games.rom(t) for t in others if t != tag) if x] if case.get("more_games") else None
+    if "switch" in case:
+        script += switch_script(case, 1 + len(extra or []))
+        res["notes"].append("%d games, %d rounds" % (1 + len(extra or []), case["switch"].get("rounds", 40)))
     r = look.run(tag, state, "\n".join(script), out=workdir, settings=case.get("settings"), save=case.get("save"), raw=False,
                  timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
                  every_frame=case.get("every_frame", False), home=home, extra_roms=extra,
@@ -666,7 +713,7 @@ def run_harness(case, args, workdir, res):
     if case.get("sanitize"):
         res["notes"].append("with the sanitizers" if asan else "NO sanitizers (make tools-asan)")
     core = PSX_CORE if games.GAMES[tag][5] == "psx" else CORE
-    env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")
+    env = dict(os.environ, **games.sanitizer_env())
     if games.bios_dir():
         env["RETRODS_BIOS_DIR"] = games.bios_dir()
     if case.get("save"):

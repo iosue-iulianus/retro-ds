@@ -50,6 +50,18 @@ static bool dir_has_png(const char* path) {
 	return found;
 }
 
+/* the process's resident memory, logged each time a game closed back to
+ * the list: the game-switch case reads it (app-game-switch, #166), so
+ * memory that grows with every game opened shows in the suite */
+static void log_memory(int closed) {
+	long size = 0, rss = 0;
+	FILE* f = fopen("/proc/self/statm", "r");
+	if (!f) return;
+	if (fscanf(f, "%ld %ld", &size, &rss) != 2) rss = 0;
+	fclose(f);
+	if (rss) fprintf(stderr, "memory: %.1f MB resident after %d game(s) closed\n", rss * (double) sysconf(_SC_PAGESIZE) / 1048576.0, closed);
+}
+
 static void on_signal(int sig) {
 	(void) sig;
 	uiQuit = 1;
@@ -291,12 +303,14 @@ int main(int argc, char** argv) {
 	}
 	if (toList) {
 		char rom[1024];
+		int closed = 0;
 		while (!uiQuit && library_run(&cfg, rom, sizeof(rom))) {
 			fprintf(stderr, "starting %s\n", rom);
 			enum GameExit x;
 			while ((x = game_run(&cfg, rom, true)) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", rom);
 			if (x == GAME_QUIT_APP) break;
 			if (x == GAME_TO_INTEGRATIONS) library_open_integrations();
+			log_memory(++closed);
 		}
 	}
 	logo_shutdown();

@@ -285,7 +285,8 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         p = subprocess.run(cmd, env=env, capture_output=True, text=True, errors="replace", timeout=timeout)
         log, code = p.stdout + p.stderr, p.returncode
     except subprocess.TimeoutExpired as ex:
-        log = ((ex.stdout or b"").decode(errors="replace") if isinstance(ex.stdout, bytes) else (ex.stdout or "")) + "\nlook: timed out after %d s\n" % timeout
+        # (the app logs to stderr: its log up to the time limit, for what it got to)
+        log = "".join((o or b"").decode(errors="replace") if isinstance(o, bytes) else (o or "") for o in (ex.stdout, ex.stderr)) + "\nlook: timed out after %d s\n" % timeout
         code = -1
     secs = time.time() - t0
     with open(os.path.join(out, "retrods.log"), "w") as f:

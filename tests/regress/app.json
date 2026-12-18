@@ -2330,6 +2330,64 @@
     }
    ],
    "never_log": []
+  },
+  {
+   "id": "app-game-switch",
+   "rules": [],
+   "heavy": true,
+   "golden": [],
+   "state": "list",
+   "more_games": "all",
+   "switch": {
+    "rounds": 30,
+    "play": 120
+   },
+   "timeout": 1500,
+   "expect": "#166: from a fresh start at the game list, every game opened (A), played 2 seconds, closed through the pause menu's Close game (asked, then confirmed), and the next chosen, 30 rounds (at a quarter of the Duo's sizes: the PC's software renderer draws the list slowly, and the sizes don't change what's kept). The app's memory after each close, each round's lowest, settles in the first rounds (caches filling) and then stays within the allowance: memory that grows with every game opened fails.",
+   "checks": [
+    {
+     "type": "memory",
+     "what": "memory flat after the first rounds: within 20 MB (measured Dec 18, 2026: +7.6 and +11.2 MB, mostly bsnes's cothread stacks lost at each unload; a planted 256 KB a game: +54.4 MB)",
+     "per_round": 6,
+     "settle": 3,
+     "allow_mb": 20
+    },
+    {
+     "type": "log",
+     "what": "every game opened in the last round",
+     "match": "(?s)starting [^\\n]*Symphony of the Night[^\\n]*\\n.*memory: [\\d.]+ MB resident after 175 game"
+    }
+   ],
+   "env": {
+    "RETRODS_SCREENS": "480x270,320x270",
+    "RETRODS_WINDOW": "480x540"
+   }
+  },
+  {
+   "id": "app-game-switch-leaks",
+   "rules": [],
+   "heavy": true,
+   "golden": [],
+   "state": "list",
+   "more_games": "all",
+   "sanitize": true,
+   "switch": {
+    "rounds": 3,
+    "play": 120
+   },
+   "timeout": 1200,
+   "expect": "#166: the game-switch case's script, 3 rounds, under the sanitizers: every game opened and closed from the list three times with nothing read past a buffer and no leak from RetroDS's own code at exit (tests/lsan.supp's leaks aside).",
+   "checks": [
+    {
+     "type": "log",
+     "what": "every game opened in the last round",
+     "match": "(?s)starting [^\\n]*Symphony of the Night[^\\n]*\\n.*memory: [\\d.]+ MB resident after 13 game"
+    }
+   ],
+   "env": {
+    "RETRODS_SCREENS": "480x270,320x270",
+    "RETRODS_WINDOW": "480x540"
+   }
   }
  ]
 }

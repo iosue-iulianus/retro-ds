@@ -17,7 +17,8 @@ Duo, read where it is and never written.
 What a run does:
  1. stops unless a device is connected and RetroDS isn't the app in front;
  2. wakes the Duo if it's asleep (and puts it back to sleep at the end),
-    notes the media volume, mutes it, and puts it back at the end;
+    notes the media volume, mutes it, and puts it back at the end; for a
+    run longer than the screen's timeout, lengthens it, and puts it back;
  3. notes every file of the owner's (RetroDS/states, RetroDS's settings,
     the saves beside the ROMs: name, size, time);
  4. pushes the script (and the state) into RetroDS/test-run/, with a
@@ -29,7 +30,9 @@ What a run does:
  6. pulls each SHOT (both displays' pictures, from the app itself) and the
     log, and writes the pictures as look does (the Duo as held);
  7. checks the owner's files are as they were (and says so loudly if not);
- 8. prints the frame times the log has for the run, tagged device.
+ 8. prints the frame times the log has for the run, tagged device, and the
+    app's memory (dumpsys meminfo's TOTAL PSS) read every minute of it:
+    memory.csv and memory.png, its curve (#166).
 
 --host         run the script on the PC too, and write each picture beside
                the PC's (NAME.vs-host.png: the Duo's left, the PC's right)
@@ -39,6 +42,9 @@ What a run does:
                frame times are the real frame's; run_ahead=default leaves the app's 2)
 --env RETRODS_NAME=value   a variable for the run (a .testrun line), as a
                case's "env" (RETRODS_RETRODX_LAUNCH=1, #130)
+--soak MIN     no script: the game's soak (its case in tests/regress, the
+               same seeded taps, swipes and presses) for MIN minutes, from
+               STATE (#166: a long run for the memory curve)
 --timeout S    how long to wait for the script to end (default: from its length)
 --keep         leave RetroDS/test-run on the Duo afterwards (for a look)
 --sgdb-art     the game list with the owner's SteamGridDB art (#98): its
@@ -51,7 +57,7 @@ What a run does:
                account untouched); --ra-signed-out with the sign-in refused
 
 Out: build/duo-run/GAME-STATE/ (or --out): NAME.png, NAME.raw.png (the
-app's own stacked picture), retrods.log, report.txt.
+app's own stacked picture), retrods.log, report.txt, memory.csv, memory.png.
 """
 # serial: one Duo, and RetroDS runs one game at a time on it
 import argparse
@@ -126,16 +132,32 @@ class Duo:
     def sleep(self):
         self.sh("input keyevent KEYCODE_SLEEP")
 
+    def pss_kb(self):
+        """the app's memory now: dumpsys meminfo's TOTAL PSS, KB (None if it isn't running)"""
+        m = re.search(r"TOTAL PSS:\s+(\d+)", self.sh("dumpsys meminfo " + PKG))
+        return int(m.group(1)) if m else None
+
+    def screen_timeout(self):
+        """the screen's timeout, ms (Settings > Display), or None"""
+        v = self.sh("settings get system screen_off_timeout").strip()
+        return int(v) if v.isdigit() else None
+
+    def set_screen_timeout(self, ms):
+        self.sh("settings put system screen_off_timeout %d" % ms)
+
     def battery(self):
         m = re.search(r"level: (\d+)", self.sh("dumpsys battery"))
         return int(m.group(1)) if m else 100
 
     def volume(self):
-        m = re.search(r"volume is (\d+)", self.sh("cmd media_session volume --stream 3 --get"))
+        m = re.search(r"getStreamVolume\(3\) -> (\d+)", self.sh("cmd audio get-stream-volume 3"))
         return int(m.group(1)) if m else None
 
     def set_volume(self, v):
-        self.sh("cmd media_session volume --stream 3 --set %d" % v)
+        # (cmd audio, not cmd media_session: on the Duo's Android 16 the
+        # media session's --set 0 left the stream muted, and its --set 6
+        # afterwards read back 0: the owner's volume wasn't put back, #166)
+        self.sh("cmd audio set-volume 3 %d" % v)
 
     def fingerprint(self):
         """the owner's files: {path: (size, time)} (not the run's folder, the logs or the cores' cache)"""
@@ -216,6 +238,96 @@ def frame_report(log):
     return out
 
 
+MEMORY_EVERY = 60   # seconds between two readings of the app's memory
+
+
+def memory_report(samples, out, title):
+    """the run's memory readings, (seconds, PSS KB): memory.csv, memory.png
+    (the curve) and the report's lines, tagged device"""
+    if not samples:
+        return ["memory (device): no reading (the run was too short, or the app wasn't running)"]
+    with open(os.path.join(out, "memory.csv"), "w") as f:
+        f.write("seconds,pss_kb\n" + "".join("%d,%d\n" % s for s in samples))
+    mb = [k / 1024 for _, k in samples]
+    lines = ["memory (device): PSS %.0f MB at the first reading, %.0f MB at the last, %.0f to %.0f MB, %d readings a minute apart; %s" % (
+        mb[0], mb[-1], min(mb), max(mb), len(mb), memory_trend(samples))]
+    memory_chart(samples, os.path.join(out, "memory.png"), title)
+    lines.append("memory curve: " + os.path.join(out, "memory.png"))
+    return lines
+
+
+def memory_trend(samples):
+    """the readings after the first 5 minutes (the game, its art and caches
+    loaded) as a straight line's slope, MB an hour: one reading can be
+    20 MB off the next as Android trims, the trend is what grows"""
+    late = [(t / 3600, k / 1024) for t, k in samples if t >= 300]
+    if len(late) < 5:
+        return "too short for a trend (5 readings after the first 5 minutes)"
+    n = len(late)
+    mx, my = sum(x for x, _ in late) / n, sum(y for _, y in late) / n
+    slope = sum((x - mx) * (y - my) for x, y in late) / sum((x - mx) ** 2 for x, _ in late)
+    return "after the first 5 minutes the trend is %+.1f MB an hour (%d readings)" % (slope, n)
+
+
+def memory_chart(samples, path, title):
+    """the curve: PSS in MB by minute, one thin line on a light grid"""
+    from PIL import ImageDraw, ImageFont
+    W, H, L, R, T, B = 1200, 720, 120, 40, 140, 90
+    img = Image.new("RGB", (W, H), "#ffffff")
+    d = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype(os.path.join(games.REPO, "assets", "fonts", "Barlow-500-Medium.ttf"), 26)
+        big = ImageFont.truetype(os.path.join(games.REPO, "assets", "fonts", "Barlow-700-Bold.ttf"), 34)
+    except OSError:
+        font = big = ImageFont.load_default()
+    mins = [t / 60 for t, _ in samples]
+    mb = [k / 1024 for _, k in samples]
+    x1 = max(1.0, mins[-1])
+    lo, hi = min(mb), max(mb)
+    if hi - lo < 40:   # (at least 40 MB tall: a megabyte's wobble doesn't read as growth)
+        lo, hi = (lo + hi) / 2 - 20, (lo + hi) / 2 + 20
+    step = next(s for s in (1, 2, 5, 10, 20, 25, 50, 100, 200, 500) if (hi - lo) / s <= 6 or s == 500)
+    y0, y1 = (int(lo // step) - 1) * step, (int(hi // step) + 2) * step
+    y0 = max(0, y0)
+    px = lambda m: L + (W - L - R) * m / x1
+    py = lambda v: H - B - (H - T - B) * (v - y0) / (y1 - y0)
+    v = y0
+    while v <= y1 + 1e-9:
+        d.line([(L, py(v)), (W - R, py(v))], fill="#e6e6e6", width=1)
+        d.text((L - 12, py(v)), "%g" % v, fill="#555555", font=font, anchor="rm")
+        v += step
+    xstep = next(s for s in (1, 2, 5, 10, 15, 30, 60) if x1 / s <= 8 or s == 60)
+    m = 0
+    while m <= x1 + 1e-9:
+        d.text((px(m), H - B + 14), "%d" % m, fill="#555555", font=font, anchor="mt")
+        m += xstep
+    d.line([(L, H - B), (W - R, H - B)], fill="#999999", width=2)
+    d.line([(px(a), py(b)) for a, b in zip(mins, mb)], fill="#257de0", width=4, joint="curve")
+    for a, b in zip(mins, mb):
+        d.ellipse([px(a) - 5, py(b) - 5, px(a) + 5, py(b) + 5], fill="#257de0", outline="#ffffff", width=2)
+    d.text((L, 30), title, fill="#222222", font=big)
+    d.text((L, 72), "RetroDS's memory (dumpsys meminfo TOTAL PSS, MB) by minute of the run", fill="#555555", font=font)
+    d.text(((L + W - R) / 2, H - 34), "minutes", fill="#555555", font=font, anchor="mm")
+    img.save(path)
+
+
+def soak_lines(tag, minutes):
+    """the game's soak case's input (tests/regress: the same seeded script
+    the suite runs), long enough for MINUTES at 60 frames a second"""
+    import random
+    import regress
+    case = next((c for c in regress.load_cases() if c["game"] == tag and "soak" in c), None)
+    if not case:
+        die("no soak case for %s in tests/regress" % tag)
+    case = dict(case, soak=dict(case["soak"], ticks=int(minutes * 60 * 60)))
+    lines = regress.soak_script(case, random.Random(case["soak"].get("seed", 1)))
+    # (its pad presses only: over half an hour the taps reach RetroDS's own
+    # controls, the pause menu, a bug report, Close RetroDS, and the run ends
+    # early; the second screen still follows the game)
+    lines = [l for l in lines if "TAP:" not in l and "SWIPE:" not in l]
+    return "\n".join(lines + ["+30 QUIT"])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("game")
@@ -228,6 +340,7 @@ def main():
     ap.add_argument("--device-save", action="store_true")
     ap.add_argument("--host", action="store_true")
     ap.add_argument("--timeout", type=int)
+    ap.add_argument("--soak", type=float, metavar="MIN")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--sgdb-art", action="store_true")
     ap.add_argument("--ra-offline", action="store_true")
@@ -240,6 +353,8 @@ def main():
     os.makedirs(out, exist_ok=True)
 
     script = open(a.script).read() if os.path.exists(a.script) else a.script
+    if a.soak:
+        script = soak_lines(tag, a.soak)
     lines, shots, sheets = look.parse_script(script, tag, out)
     if not shots and not sheets:
         last = max([t for t, _ in lines] + [0])
@@ -278,6 +393,7 @@ def main():
     if was_asleep and not duo.wake():
         die("the Duo is asleep and didn't wake (locked?)")
     vol = duo.volume()
+    screen_off = duo.screen_timeout()
     before = duo.fingerprint()
     report = ["duo-run %s %s on %s, %s" % (tag, a.state, duo.serial, time.strftime("%Y-%m-%d %H:%M:%S"))]
     ok = True
@@ -345,14 +461,27 @@ def main():
 
         last = max(t for t, _ in dev_lines)
         timeout = a.timeout or int(last / 50) + 90
+        if screen_off and timeout * 1000 > screen_off:
+            # (a run longer than the screen's timeout: the script's input is
+            # the app's own, not a touch, and the Duo put the screen off 5
+            # minutes into a soak, the app in the background. Put back at the end)
+            duo.set_screen_timeout((timeout + 600) * 1000)
         t0 = time.time()
         duo.sh("am start -n %s/.LauncherActivity" % PKG)
         started = ended = False
+        samples, sampled = [], None   # (the app's memory every minute: memory_report)
         while time.time() - t0 < timeout:
             time.sleep(2)
             if not started:
                 started = duo.sh("ls '%s/.testrun' 2>/dev/null" % HOME).strip() == ""
+                if started:
+                    sampled = time.time()
                 continue
+            if time.time() - sampled >= MEMORY_EVERY:
+                sampled += MEMORY_EVERY
+                k = duo.pss_kb()
+                if k:
+                    samples.append((int(sampled - t0), k))
             log = duo.sh("grep -c 'leaving game' '%s/retrods.log'" % HOME).strip()
             if log not in ("", "0") or not duo.running():
                 ended = True
@@ -409,6 +538,13 @@ def main():
             if z.endswith(".zip") and duo.pull("%s/bug-reports/%s" % (RUN, z), os.path.join(out, z)):
                 report.append("bug report: %s (tools/replay.py plays it back here)" % os.path.join(out, z))
         report += frame_report(log)
+        went, left = log.find("going to the background"), log.find("leaving game")
+        if went >= 0 and (left < 0 or went < left):
+            # (the game paused before its script ended: what the run measured after is a paused app's)
+            at = re.findall(r"^frame (\d+):", log[:went], re.M)
+            ok = False
+            report.append("FAILED: RetroDS went to the background during the run%s (the screen off?)" % (" after frame %s" % at[-1] if at else ""))
+        report += memory_report(samples, out, "%s, %s, %s" % (games.GAMES[tag][0], a.state if not a.soak else "soak %g min from %s" % (a.soak, a.state), time.strftime("%b %d, %Y")))
         if a.host and windows:
             h = look.run(tag, a.state if not a.state.startswith("device:") else "fresh", script, out=os.path.join(out, "host"), settings=dict(s.split("=", 1) for s in a.set), save=a.save,
                          env_extra=dict(kv.split("=", 1) for kv in a.env))  # (the PC's run with the run's variables too)
@@ -425,6 +561,8 @@ def main():
     finally:
         if vol:
             duo.set_volume(vol)
+        if screen_off and duo.screen_timeout() != screen_off:
+            duo.set_screen_timeout(screen_off)
         duo.sh("rm -f '%s/.testrun'" % HOME)
         after = duo.fingerprint()
         changed = sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p) and "/test-run/" not in p)
@@ -433,7 +571,11 @@ def main():
             report.append("THE OWNER'S FILES CHANGED DURING THE RUN (restore from ../test-data/duo-backups if needed):")
             report += ["  %s: %s -> %s" % (p, before.get(p), after.get(p)) for p in changed]
         else:
-            report.append("the owner's files: %d checked, none changed; media volume back at %s" % (len(before), vol))
+            report.append("the owner's files: %d checked, none changed; media volume back at %s, screen timeout at %s s" % (
+                len(before), duo.volume(), duo.screen_timeout() // 1000 if duo.screen_timeout() else "?"))
+        if vol is not None and duo.volume() != vol:
+            ok = False
+            report.append("THE MEDIA VOLUME ISN'T BACK: %s, it was %s" % (duo.volume(), vol))
         if duo.running():
             duo.sh("am force-stop " + PKG)
         report.append("RetroDS is closed on the Duo" if not duo.running() else "RetroDS is STILL RUNNING on the Duo")
