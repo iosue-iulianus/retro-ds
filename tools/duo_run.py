@@ -150,11 +150,14 @@ class Duo:
         return int(m.group(1)) if m else 100
 
     def volume(self):
-        m = re.search(r"volume is (\d+)", self.sh("cmd media_session volume --stream 3 --get"))
+        m = re.search(r"getStreamVolume\(3\) -> (\d+)", self.sh("cmd audio get-stream-volume 3"))
         return int(m.group(1)) if m else None
 
     def set_volume(self, v):
-        self.sh("cmd media_session volume --stream 3 --set %d" % v)
+        # (cmd audio, not cmd media_session: on the Duo's Android 16 the
+        # media session's --set 0 left the stream muted, and its --set 6
+        # afterwards read back 0: the owner's volume wasn't put back, #166)
+        self.sh("cmd audio set-volume 3 %d" % v)
 
     def fingerprint(self):
         """the owner's files: {path: (size, time)} (not the run's folder, the logs or the cores' cache)"""
@@ -568,7 +571,11 @@ def main():
             report.append("THE OWNER'S FILES CHANGED DURING THE RUN (restore from ../test-data/duo-backups if needed):")
             report += ["  %s: %s -> %s" % (p, before.get(p), after.get(p)) for p in changed]
         else:
-            report.append("the owner's files: %d checked, none changed; media volume back at %s, screen timeout at %s s" % (len(before), vol, screen_off // 1000 if screen_off else "?"))
+            report.append("the owner's files: %d checked, none changed; media volume back at %s, screen timeout at %s s" % (
+                len(before), duo.volume(), duo.screen_timeout() // 1000 if duo.screen_timeout() else "?"))
+        if vol is not None and duo.volume() != vol:
+            ok = False
+            report.append("THE MEDIA VOLUME ISN'T BACK: %s, it was %s" % (duo.volume(), vol))
         if duo.running():
             duo.sh("am force-stop " + PKG)
         report.append("RetroDS is closed on the Duo" if not duo.running() else "RetroDS is STILL RUNNING on the Duo")
