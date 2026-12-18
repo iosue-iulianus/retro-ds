@@ -609,14 +609,26 @@
     },
     {
      "type": "same",
-     "what": "and comes to rest as it was",
+     "what": "and comes to rest as it was (the notice's corner: the header's key breathes, #157)",
      "a": {
       "shot": "row",
-      "screen": "top"
+      "screen": "top",
+      "rect": [
+       1100,
+       0,
+       1920,
+       300
+      ]
      },
      "b": {
       "shot": "rest",
-      "screen": "top"
+      "screen": "top",
+      "rect": [
+       1100,
+       0,
+       1920,
+       300
+      ]
      }
     }
    ],
