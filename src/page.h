@@ -67,9 +67,5 @@ void page_other(int scr, ...);
 /* the other screen as the brand header (host's), these hints in its pill */
 void page_header(int scr, const char* topRight, const char* title, const char* sub, ...);
 
-/* RETRODS_PAGES_LOOK (#157's mockups): "update=b,hotkeys=a"... the letter for
- * the page, 'a' when not given */
-char page_look(const char* page);
-
 extern const SDL_Color PAGE_TEXT, PAGE_DIM;
 #endif

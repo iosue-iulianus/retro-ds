@@ -172,14 +172,3 @@ void page_header(int scr, const char* topRight, const char* title, const char* s
 	va_end(ap);
 	if (host.header) host.header(scr, topRight, title, sub);
 }
-
-char page_look(const char* page) {
-	const char* v = getenv("RETRODS_PAGES_LOOK");
-	size_t n = strlen(page);
-	for (const char* p = v; p && *p;) {
-		if (!strncmp(p, page, n) && p[n] == '=' && p[n + 1]) return p[n + 1];
-		p = strchr(p, ',');
-		if (p) ++p;
-	}
-	return 'a';
-}
