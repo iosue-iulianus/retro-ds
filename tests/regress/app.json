@@ -2462,6 +2462,470 @@
     "RETRODS_SCREENS": "480x270,320x270",
     "RETRODS_WINDOW": "480x540"
    }
+  },
+  {
+   "id": "app-update-page-scroll",
+   "rules": [],
+   "expect": "#157: a newer release found (tools/update_mock.py, long notes): the update screen opens with What's new on the top screen; the D-pad's Down held scrolls it, and a finger dragged up it scrolls it further. The pill says D-pad Scroll, A Update now, B Later, X Skip.",
+   "state": "list",
+   "mock": "update",
+   "mock_notes": "{repo}/tests/data/update-notes-long.md",
+   "paced": true,
+   "golden": [],
+   "script": [
+    "240 SHOT:open",
+    "+5 DOWN",
+    "+30 -",
+    "+5 SHOT:scrolled",
+    "+10 SWIPE:top:0.5,0.8,0.5,0.4",
+    "+20 SHOT:dragged"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the pill",
+     "match": "hints: D-pad Scroll, A Update now, B Later, X Skip"
+    },
+    {
+     "type": "log",
+     "what": "the D-pad scrolls it",
+     "match": "updates: What's new scrolled to [1-9][0-9]* of [1-9][0-9]* \\(D-pad\\)"
+    },
+    {
+     "type": "log",
+     "what": "a drag scrolls it",
+     "match": "updates: What's new dragged to [1-9][0-9]* of"
+    }
+   ],
+   "never_log": [
+    "updates: Update now"
+   ]
+  },
+  {
+   "id": "app-update-page-later",
+   "rules": [],
+   "expect": "#157: on the update screen B is Later (its glyph on the button): the screen closes, nothing is downloaded.",
+   "state": "list",
+   "mock": "update",
+   "paced": true,
+   "golden": [],
+   "script": [
+    "240 SHOT:open",
+    "+10 B",
+    "+4 -",
+    "+20 SHOT:closed"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Later",
+     "match": "^updates: Later$"
+    }
+   ],
+   "never_log": [
+    "updates: Update now",
+    "updates: Skip this version"
+   ]
+  },
+  {
+   "id": "app-update-page-skip",
+   "rules": [],
+   "expect": "#157: on the update screen X is Skip this version (its glyph on the button): the screen closes and that version isn't offered again.",
+   "state": "list",
+   "mock": "update",
+   "paced": true,
+   "golden": [],
+   "script": [
+    "240 SHOT:open",
+    "+10 X",
+    "+4 -",
+    "+20 SHOT:closed"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Skip this version",
+     "match": "^updates: Skip this version$"
+    }
+   ],
+   "never_log": [
+    "updates: Update now",
+    "updates: Later"
+   ]
+  },
+  {
+   "id": "app-update-settings-page",
+   "rules": [],
+   "expect": "#157: Settings > System > Updates: Automatic checks is a row stepped with Left / Right, Check now a row, Back at the bottom left; the brand header on the top screen.",
+   "state": "list",
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:page",
+    "+10 RIGHT",
+    "+4 -",
+    "+20 SHOT:auto",
+    "+10 B",
+    "+4 -",
+    "+20 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Automatic checks stepped",
+     "match": "^updates: Automatic checks$"
+    },
+    {
+     "type": "log",
+     "what": "Back",
+     "match": "^updates: Back$"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-map-buttons-one",
+   "rules": [],
+   "expect": "#157: Map Buttons lists every button; Up chosen alone asks for it (the brand header on the top screen), a press maps it and keeps the rest, the list says what it is now.",
+   "state": "list",
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+40 SHOT:list",
+    "+20 DOWN",
+    "+6 -",
+    "+20 A",
+    "+6 -",
+    "+30 SHOT:asking",
+    "+20 LEFT",
+    "+6 -",
+    "+30 SHOT:set"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Up mapped",
+     "match": "button mapper: dpup = h0\\.8 \\(test\\)"
+    },
+    {
+     "type": "log",
+     "what": "kept straight away",
+     "match": "button mapping \\(test: nothing kept\\)"
+    }
+   ],
+   "never_log": [
+    "button mapper: Map all buttons cancelled"
+   ],
+   "env": {
+    "RETRODS_MAPPER_TEST": "1"
+   },
+   "settings": {
+    "touch_device": "/nonexistent/touch-for-tests"
+   },
+   "paced": true
+  },
+  {
+   "id": "app-map-buttons-all",
+   "rules": [],
+   "expect": "#157: Map all buttons asks for each button in turn, one a page; after the eighteenth the mapping is kept and Buttons mapped says so.",
+   "state": "list",
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+40 -",
+    "+20 A",
+    "+6 -",
+    "+20 UP",
+    "+6 -",
+    "+20 DOWN",
+    "+6 -",
+    "+20 LEFT",
+    "+6 -",
+    "+20 RIGHT",
+    "+6 -",
+    "+20 A",
+    "+6 -",
+    "+20 B",
+    "+6 -",
+    "+20 X",
+    "+6 -",
+    "+20 Y",
+    "+6 -",
+    "+20 L",
+    "+6 -",
+    "+20 R",
+    "+6 -",
+    "+20 L2",
+    "+6 -",
+    "+20 R2",
+    "+6 -",
+    "+20 SELECT",
+    "+6 -",
+    "+20 START",
+    "+6 -",
+    "+20 HOME",
+    "+6 -",
+    "+20 L3",
+    "+6 -",
+    "+20 UP",
+    "+6 -",
+    "+20 LEFT",
+    "+6 -",
+    "+40 SHOT:done"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the last one",
+     "match": "button mapper: leftx = a0 \\(test\\)"
+    },
+    {
+     "type": "log",
+     "what": "kept",
+     "match": "button mapping \\(test: nothing kept\\)"
+    }
+   ],
+   "never_log": [
+    "cancelled"
+   ],
+   "env": {
+    "RETRODS_MAPPER_TEST": "1"
+   },
+   "settings": {
+    "touch_device": "/nonexistent/touch-for-tests"
+   },
+   "paced": true
+  },
+  {
+   "id": "app-map-buttons-all-back",
+   "rules": [],
+   "expect": "#157: Back in the middle of Map all buttons (a tap on it) puts every button back as it was: nothing is kept.",
+   "state": "list",
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+8 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+40 -",
+    "+20 A",
+    "+6 -",
+    "+20 UP",
+    "+6 -",
+    "+20 DOWN",
+    "+6 -",
+    "+20 TAP:bottom:0.13,0.93",
+    "+30 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "cancelled",
+     "match": "button mapper: Map all buttons cancelled, nothing changed"
+    }
+   ],
+   "never_log": [
+    "button mapping \\(test"
+   ],
+   "env": {
+    "RETRODS_MAPPER_TEST": "1"
+   },
+   "settings": {
+    "touch_device": "/nonexistent/touch-for-tests"
+   },
+   "paced": true
+  },
+  {
+   "id": "app-folder-picker",
+   "rules": [],
+   "expect": "#157: the folder picker (Linux: Settings > System > RetroArch's state folder), in Settings' design, opened in tests/ (HOME): data opened, Start uses it.",
+   "state": "list",
+   "env": {
+    "HOME": "{repo}/tests"
+   },
+   "golden": [],
+   "script": [
+    "60 -",
+    "+10 START",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+16 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 RIGHT",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+30 SHOT:picker",
+    "+10 DOWN",
+    "+4 -",
+    "+10 A",
+    "+4 -",
+    "+20 SHOT:data",
+    "+10 START",
+    "+4 -",
+    "+20 SHOT:chosen"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "opened in tests",
+     "match": "folder picker: RetroArch's state folder, at .*/tests$"
+    },
+    {
+     "type": "log",
+     "what": "chose data",
+     "match": "folder picker: chose .*/tests/data$"
+    }
+   ],
+   "never_log": []
   }
  ]
 }

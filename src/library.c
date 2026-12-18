@@ -5546,7 +5546,11 @@ static bool updates_input(int ls) {
 		updHeld[k] = btnNow[k ? B_DOWN : B_UP] ? updHeld[k] + 1 : 0;
 		bool step = updHeld[k] == 1 || (updHeld[k] > 15 && updHeld[k] % 3 == 0);
 		if (!step) continue;
-		if (reading) updScroll = SDL_clamp(updScroll + (k ? 1 : -1) * px * 14, 0, updScrollMax);
+		if (reading) {
+			int was = updScroll;
+			updScroll = SDL_clamp(updScroll + (k ? 1 : -1) * px * 14, 0, updScrollMax);
+			if (updScroll != was) fprintf(stderr, "updates: What's new scrolled to %d of %d (D-pad)\n", updScroll, updScrollMax);
+		}
 		else if (n && updHeld[k] == 1) updatesSel = (updatesSel + (k ? 1 : n - 1)) % n;
 	}
 	if (!reading && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT)) && n && it[updatesSel].id == UB_AUTO) act = UB_AUTO;
@@ -5567,6 +5571,7 @@ static bool updates_input(int ls) {
 	while (ui_next_pointer(&p)) {
 		SDL_Point pt = { p.x, p.y };
 		/* a drag on What's new scrolls it, as the game list does */
+		if (p.kind == 2 && updDragY >= 0) fprintf(stderr, "updates: What's new dragged to %d of %d\n", updScroll, updScrollMax);
 		if (p.kind == 2) updDragY = -1;
 		if (p.kind == 3 && updDragY >= 0) updScroll = SDL_clamp(updDragFrom + updDragY - p.y, 0, updScrollMax);
 		if (p.kind != 1) continue;
@@ -5578,6 +5583,10 @@ static bool updates_input(int ls) {
 			if (it[i].slot < US_BACK) r = updRowRect[it[i].slot]; /* (the rows: where draw_updates put them) */
 			if (SDL_PointInRect(&pt, &r)) updatesSel = i, act = it[i].id;
 		}
+	}
+	if (act >= 0) {
+		static const char* const names[] = { "Check now", "Automatic checks", "Back", "Update now", "Later", "Skip this version", "Cancel" };
+		fprintf(stderr, "updates: %s\n", names[act]);
 	}
 	switch (act) {
 	case UB_CHECK: update_check_now(); break;

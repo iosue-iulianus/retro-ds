@@ -603,7 +603,7 @@ def run_app(case, args, workdir, res):
             res["error"] = "no RetroAchievements test data (%s/retroachievements)" % games.data_dir()
             return
         env.update(ra)
-    env.update(case.get("env", {}))
+    env.update({k: subst(v, case, workdir) for k, v in case.get("env", {}).items()})
     state = case.get("state", "fresh")
     if state not in ("fresh", "list") and not games.state(tag, state):
         res["error"] = "no state %s in %s%s" % (state, games.game_data(tag), " (%s)" % case["made_by"] if case.get("made_by") else "")
@@ -626,10 +626,22 @@ def run_app(case, args, workdir, res):
     if "switch" in case:
         script += switch_script(case, 1 + len(extra or []))
         res["notes"].append("%d games, %d rounds" % (1 + len(extra or []), case["switch"].get("rounds", 40)))
-    r = look.run(tag, state, "\n".join(script), out=workdir, settings=case.get("settings"), save=case.get("save"), raw=False,
-                 timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
-                 every_frame=case.get("every_frame", False), home=home, extra_roms=extra,
-                 fill_games=case.get("fill_games", 0))
+    # ("mock": "update": tools/update_mock.py answering as GitHub with a newer release, the
+    # theme check's, "mock_notes" its release notes; "paced": at the game's own speed, for what
+    # comes from another thread)
+    settings, srv = dict(case.get("settings") or {}), None
+    if case.get("mock") == "update":
+        import theme_check
+        srv, more = theme_check.start_mock("update", workdir, subst(case["mock_notes"], case, workdir) if case.get("mock_notes") else None)
+        settings.update(more)
+    try:
+        r = look.run(tag, state, "\n".join(script), out=workdir, settings=settings, save=case.get("save"), raw=False,
+                     timeout=case.get("timeout", args.timeout), env_extra=env, app=app, logos=cache,
+                     every_frame=case.get("every_frame", False), home=home, extra_roms=extra,
+                     fill_games=case.get("fill_games", 0), paced=case.get("paced", False))
+    finally:
+        if srv:
+            srv.terminate()
     if home:
         shutil.rmtree(home, ignore_errors=True)
     res["log"] = r["log"]
