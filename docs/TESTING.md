@@ -353,7 +353,8 @@ picture is judged against before it's approved). Then one of three kinds:
   `golden_tol`, `golden_frac`, `golden_mask` to allow for something). Its
   `checks`: `log` / `no_log` (a regular expression over the app's log:
   `^write ` is any write to the game), `same` / `differs` (two pictures or
-  parts: `{"shot", "screen": "top"|"bottom", "rect"}`), `pixels`,
+  parts: `{"shot", "screen": "top"|"bottom", "rect"}`), `memory` (the
+  game-switch case's, [Leaks and memory](#leaks-and-memory)), `pixels`,
   `uniform`, and `cover`: what RetroDS draws over a part of the game's
   picture (Super Metroid's mini-map rectangles, FF6's party list, Yoshi's
   Island's map cover) lies on the thing it's for and nowhere else. The case
@@ -375,10 +376,16 @@ picture is judged against before it's approved). Then one of three kinds:
   a place where the game holds the real frame, the same too (`"game":
   "same"`). `"soak": {"ticks": 2500, "seed": 7}` adds seeded random taps,
   swipes and pad presses, run under the address and undefined-behaviour
-  sanitizers (`make app-asan`). `"fresh_boot": true` marks the game's
+  sanitizers (`make app-asan`), leaks reported at exit ([Leaks and
+  memory](#leaks-and-memory)). `"fresh_boot": true` marks the game's
   power-on case (every game has one); `"sanitize": true` runs a case under
   the sanitizers without a soak (the fresh boots do: a read past a buffer
   crashes on the Duo and does nothing here without them, issue #29). `"heavy": true` leaves it to the heavy run ([Heavy cases](#running)).
+  `"switch": {"rounds": 30, "play": 120}` (with `"state": "list"` and
+  `"more_games": "all"`, every game here in the list) opens each game from
+  the list, plays it that many ticks, closes it through the pause menu and
+  takes the next, round after round; the `memory` check reads the memory
+  the app logs after each close ([Leaks and memory](#leaks-and-memory)).
 - **harness**: `"harness": [lines]` (`{data}` the game's test data, `{out}`
   the case's folder), `expect_log` and `never_log` (regular expressions),
   `"sanitize": true` for the sanitizers' harness. A detector that prints a
@@ -610,6 +617,79 @@ them; `--paced` runs at the game's speed.
 
 What this doesn't cover is what only the device has: real touch panels, two
 displays' timing, 120 Hz, the sound, the heat. Those are the Duo runs.
+
+## Leaks and memory
+
+Issue #166. Three checks, on the PC and on the Duo:
+
+**Leaks (host).** Every run under the sanitizers (the soaks, the fresh
+boots, `"sanitize": true` cases, the harness's sanitized checks such as
+FF6's) has LeakSanitizer on: memory still allocated at exit that nothing
+points to is reported, with the stack that allocated it, and a leak from
+RetroDS's own code fails the case. The options come from one place,
+`tools/games.py`'s `sanitizer_env`. Two things make the reports usable:
+
+- `tools/lsan_keep.c` (`build/host/lsan-keep.so`, built with `make
+  app-asan` and `make tools-asan`) is preloaded into those runs. At exit the
+  cores (closed with each game) and the GPU driver (closed by SDL) are
+  unloaded, and a leak there reads `<unknown module>`; with it every
+  library stays loaded, so each leak names its library. A core copy opened
+  again loads a fresh copy of its file, so bsnes still starts from fresh
+  globals.
+- `tests/lsan.supp` lists the leaks that aren't RetroDS's, each with why:
+  Mesa's software rasterizer and NVIDIA's WSL driver at start-up (the PC's
+  only), bsnes keeping each cheat code. A RetroDS leak is fixed, never
+  added there. To see every leak, suppressed or not:
+  `RETRODS_LSAN_ALL=1 tools/regress.py sm-fresh-boot`; for a leak's whole
+  stack through code built without frame pointers,
+  `RETRODS_ASAN_OPTIONS=fast_unwind_on_malloc=0` (very slow: one case).
+
+The survey that wrote the list (Dec 18, 2026, every game's fresh boot and
+whole soak, nothing suppressed and nothing kept loaded): nothing from
+RetroDS's code, SDL or SwanStation. With the libraries unloaded more shows
+(Mesa's EGL and llvmpipe, about 82 KB at start-up), and **bsnes's cothread
+stacks**: libco's `co_create`, 3 of 32 KB for each copy of the core loaded
+(4 for Yoshi's Island's Super FX), never freed when the core is unloaded.
+About 192 KB each time a Super Nintendo game opens (two copies). It's the
+core's own (the cores are patched only to read) and LeakSanitizer can't
+see it with the core kept loaded: the game-switch case measures it as
+growth.
+
+**Many games in a row (host).** `app-game-switch` (heavy, about 8
+minutes) starts at the game list with every game in it and opens each in
+turn, plays it 2 seconds, closes it through the pause menu, 30 rounds (180
+games), at a quarter of the Duo's sizes: the PC's software renderer draws
+the list slowly at full size, and the sizes don't change what is kept.
+After each close the app logs `memory: N MB resident after K game(s)
+closed` (`main.c`, on the Duo too). The `memory` check takes each round's
+lowest (the games differ), lets 3 rounds settle (caches filling: 168 MB
+after the first round, about 229 by the fourth), and fails when the last
+round's is more than `allow_mb` (20) over the fourth's. It prints every
+round's, so a slow climb shows. Measured Dec 18, 2026: +7.6 and +11.2 MB
+(bsnes's lost cothread stacks, above, are most of it); with 256 KB planted
+per game opened, +54.4 MB, a failure. `app-game-switch-leaks` (heavy) is
+the same script, 3 rounds, under the sanitizers.
+
+**Memory over time (device).** `scripts/duo-run.sh` reads the app's memory
+every minute of a run (`dumpsys meminfo`, TOTAL PSS: what the app costs
+the device, its shared pages divided among their users) and reports it
+with the frame times: the first and last reading, the range, the change
+after the first 5 minutes, and `memory.csv` and `memory.png`, the curve.
+`--soak MIN` runs the game's soak case's pad presses for that long (its
+taps left out: over half an hour they reach RetroDS's own controls, the
+pause menu, a bug report and its share sheet, Close RetroDS). A run longer
+than the Duo's screen timeout lengthens it and puts it back (5 minutes into
+a soak the screen went off and the game paused), and a run whose app went
+to the background fails:
+
+```sh
+scripts/duo-run.sh sm duo-auto-latest --soak 30     # a Super Nintendo game
+scripts/duo-run.sh sotn duo-auto-2026-11-25-first-save --soak 30
+```
+
+A flat curve after the first minutes is the healthy one: PSS rises while
+the game, its art and caches load, then moves a few MB either way as
+Android trims and the game changes rooms.
 
 ## On the Duo
 
