@@ -4,6 +4,7 @@
 #include "ui.h"
 
 #include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -171,4 +172,10 @@ void page_header(int scr, const char* topRight, const char* title, const char* s
 	hints(ap);
 	va_end(ap);
 	if (host.header) host.header(scr, topRight, title, sub);
+}
+
+void page_present(void) {
+	const char* sp = ui_script_shot_png();
+	if (sp) fprintf(stderr, "script: shot %s %s (a page)\n", sp, ui_screenshot_stacked(sp) ? "saved" : "FAILED");
+	ui_present();
 }

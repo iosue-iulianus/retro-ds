@@ -420,7 +420,7 @@ FolderPick folder_pick(const FolderAsk* ask, char* out, size_t n) {
 			if (nScreens == 1 || s == ui_touch_screen()) draw(s, v);
 			else page_other(s, PH_A, v->sel >= 0 ? N_("Open") : N_("Choose"), PH_B, v->up || storage_top(v) ? N_("Up") : N_("Back"), -1);
 		}
-		ui_present();
+		page_present();
 		SDL_Delay(15);
 	}
 	clear(v);

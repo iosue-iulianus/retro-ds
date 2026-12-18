@@ -652,7 +652,7 @@ void mapper_run(const Config* cfg) {
 			if (nScreens == 1 || s == ui_touch_screen()) draw(s, v, touch);
 			else draw_other(s, v);
 		}
-		ui_present();
+		page_present();
 		SDL_Delay(15);
 	}
 	free(v);

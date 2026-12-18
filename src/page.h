@@ -67,5 +67,9 @@ void page_other(int scr, ...);
 /* the other screen as the brand header (host's), these hints in its pill */
 void page_header(int scr, const char* topRight, const char* title, const char* sub, ...);
 
+/* the frame shown, after a script's picture of it if one is due (a Duo run's: on Android
+ * the game list's and the game's loops take them, not ui_present) */
+void page_present(void);
+
 extern const SDL_Color PAGE_TEXT, PAGE_DIM;
 #endif

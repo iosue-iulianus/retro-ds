@@ -307,7 +307,7 @@ void hotkeys_run(Config* cfg) {
 			else if (v.listen >= 0) page_other(s, -1);
 			else page_other(s, PH_A, N_("Change"), PH_B, N_("Back"), -1);
 		}
-		ui_present();
+		page_present();
 		SDL_Delay(15);
 	}
 	if (v.mod != startMod || memcmp(v.btn, startBtn, sizeof(startBtn))) save(cfg, &v);
