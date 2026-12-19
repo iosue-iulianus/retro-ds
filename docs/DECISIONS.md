@@ -184,10 +184,21 @@ are any.
 - **Names:** a disc's title without its version number (Dec 19, 2026).
 - **Flycast's options are offered,** the picture's resolution first
   (Dec 19, 2026); which others isn't settled.
-- **Open:** the VMU's size (1x is the real VMU's 37 mm; 2x, largest), a
-  controller window drawn round it (the owner's idea; it would be an
-  exception to Philosophy 3 unless it is an overlay the player turns on),
-  the Duo.
+- **The VMU at the real VMU's size** (Dec 19, 2026): 1x is its 37 mm on
+  the handheld's screen; the setting offers 2x and the largest that fits.
+- **The controller round it, an exception to Philosophy 3** (Dec 19,
+  2026): the VMU sits in the pad's window, the pad's face over the whole
+  second screen with Dreamcast-style details (the long curve under the
+  window), a black pad in the dark theme and a white one in the light,
+  on until the player turns it off. Drawn by the app from plain shapes:
+  no picture is shipped. Why an exception: the pad is not from the game;
+  the owner wants the VMU where it was.
+- **Flycast's options offered** (Dec 19, 2026): the picture's resolution,
+  anisotropic filtering, the cable (television or VGA), the region,
+  widescreen. Not offered: texture upscaling, frame skipping.
+- **The start's beep** is the VMU's long beep at power-on, made by the
+  app as a tone (Dec 19, 2026); its pitch and length not measured yet.
+- **Open:** the controller face's drawing, the start animation built.
 
 ## The app's look and menus
 
