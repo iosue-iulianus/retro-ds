@@ -4,6 +4,8 @@
 #
 #   scripts/build-cores.sh            bsnes (the SNES core, patched) and
 #                                     SwanStation (the PlayStation's)
+#   scripts/build-cores.sh flycast    only Flycast (the Dreamcast's, patched;
+#                                     host only so far: issue #171)
 #   scripts/build-cores.sh snes9x     also snes9x (local prototyping only:
 #                                     its licence is not GPL-compatible, so
 #                                     it is never distributed)
@@ -37,12 +39,20 @@
 # has drawn there (Symphony of the Night's logo and map). RetroDS asks for
 # its software renderer through the core options (src/emu.c), so its GL
 # and Vulkan code is never used.
+#
+# Flycast (its licence the GPL version 2, its own sources "version 2 or
+# later") gets scripts/cores/flycast-vmu.patch: retrods_vmu_screen, the
+# VMU's screen as the game wrote it (48 x 32) and how often, read only; the
+# core exports nothing but retro_* otherwise. It draws with the GPU, in a
+# context RetroDS gives it (src/emu_gl.c).
 set -eu
 
 BSNES_URL=https://github.com/libretro/bsnes.git
 BSNES_REV=63ee22f7af8f5d1ada295c2c98fd7bf261fa62a7
 SWANSTATION_URL=https://github.com/libretro/swanstation.git
 SWANSTATION_REV=631f0fb31b809e0f889d7c551fe695788e39c1d3
+FLYCAST_URL=https://github.com/flyinghead/flycast.git
+FLYCAST_REV=ec8e7148994762bc5f6778add4f460558a19c96a
 SNES9X_URL=https://github.com/libretro/snes9x.git
 SNES9X_REV=204ea1c0b851f960cbf223075eb1c25641cb483c
 
@@ -58,6 +68,20 @@ fetch() { # dir url rev
 	git -C "$CORES/$1" fetch -q origin
 	git -C "$CORES/$1" checkout -q "$3"
 }
+
+flycast() {
+	fetch flycast "$FLYCAST_URL" "$FLYCAST_REV"
+	git -C "$CORES/flycast" submodule update -q --init --recursive --depth 1 -j "$JOBS"
+	git -C "$CORES/flycast" checkout -q -- .
+	git -C "$CORES/flycast" apply "$HERE/scripts/cores/flycast-vmu.patch"
+	cmake -S "$CORES/flycast" -B "$CORES/flycast/build-host" -G Ninja -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build "$CORES/flycast/build-host" -j"$JOBS"
+	echo "Flycast: $CORES/flycast/build-host/flycast_libretro.so"
+}
+if [ "${1:-}" = flycast ]; then
+	flycast
+	exit 0
+fi
 
 fetch bsnes "$BSNES_URL" "$BSNES_REV"
 git -C "$CORES/bsnes" checkout -q -- .
@@ -90,6 +114,7 @@ echo "bsnes: $CORES/bsnes/bsnes_libretro.so"
 cmake -S "$CORES/swanstation" -B "$CORES/swanstation/build-host" -DCMAKE_BUILD_TYPE=Release > /dev/null
 cmake --build "$CORES/swanstation/build-host" --target swanstation_libretro -j"$JOBS"
 echo "SwanStation: $CORES/swanstation/build-host/swanstation_libretro.so"
+flycast
 
 if [ "${1:-}" = snes9x ]; then
 	fetch snes9x "$SNES9X_URL" "$SNES9X_REV"
