@@ -2733,6 +2733,8 @@ void prefs_save(Config* cfg) {
 }
 
 static bool gameTexAll = true; /* upload the game's frame to every view next time */
+static bool dcScreen;        /* a Dreamcast game on two screens: its screen is dc_game_screen's, not swap's */
+static bool dcSwapChosenWas; /* (swapChosen before it, put back when the game ends) */
 
 static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
@@ -2749,7 +2751,12 @@ static void swap_screens(void) {
 	}
 	cfg->swap = !cfg->swap;
 	cfg->swapChosen = true;
-	commit_current("swap"); /* (the layer in force: this game's own, or all games') */
+	if (dcScreen) {
+		cfg->dcBottom = cfg->swap;
+		commit_current("dc_game_screen"); /* (the Dreamcast's own: the other games' screen stays) */
+	} else {
+		commit_current("swap"); /* (the layer in force: this game's own, or all games') */
+	}
 	pacing_update(); /* (paced by the game's screen's display: it moved, issue #21) */
 }
 
@@ -3448,7 +3455,8 @@ void setting_applied(const Setting* st) {
 		rebuild_textures(); /* (every picture given again, through it or not) */
 	} else if (!strcmp(k, "lcd_ghosting")) {
 		ghostHave = false;
-	} else if (!strcmp(k, "swap")) {
+	} else if (!strcmp(k, "swap") || !strcmp(k, "dc_game_screen")) {
+		if (k[0] == 'd') cfg->swap = cfg->dcBottom;
 		cfg->swapChosen = true;
 		if (emu.fb) {
 			int w, h;
@@ -3627,11 +3635,20 @@ static void ss_setup(const char* rom, const char* code) {
 		if (nat) mapW = SMMAP_W, mapH = SMMAP_H;
 		if (alt) mapW = ALTTP_W, mapH = ALTTP_H;
 		logoOnly = lp && lp->logoOnly;
-		/* (FF6-6: the game on the first screen, unless the player chose; a
-		 * Dreamcast game too: the television above, the VMU in the pad
-		 * below, as the console was. The owner, Dec 19, 2026) */
-		uiGameFirst = (lp && lp->gameFirst) || (emu.sys && emu.sys->id == SYS_DC);
+		/* (FF6-6: the game on the first screen, unless the player chose) */
+		uiGameFirst = lp && lp->gameFirst;
 		if (uiGameFirst) ui_layout();
+		/* (a Dreamcast game: the television above, the VMU in the pad below,
+		 * as the console was, whatever screen the other games are on: its
+		 * screen is a setting of its own, dc_game_screen. The owner, Dec
+		 * 19, 2026: "games are launching on the bottom screen by default.
+		 * They should go to the top") */
+		dcScreen = emu.sys && emu.sys->id == SYS_DC && nScreens >= 2;
+		if (dcScreen) {
+			dcSwapChosenWas = cfg->swapChosen;
+			cfg->swap = cfg->dcBottom, cfg->swapChosen = true;
+			ui_layout();
+		}
 		/* (another system's games: the logo until their own second screen
 		 * exists; owner, Nov 25, 2026) */
 		if (!lp && emu.sys && emu.sys->id != SYS_SNES) logoOnly = true;
@@ -3876,7 +3893,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 #define ROW(pg, key) rowKeys[pg][rowN[pg]++] = key
 	/* (the pages, owner, Nov 24, 2026: Screens says where things go and how
 	 * big, Look how the pixels look, Fast forward and System the rest) */
-	if (nScreens >= 2) ROW(PG_SCREENS, "swap");
+	if (nScreens >= 2) ROW(PG_SCREENS, dcScreen ? "dc_game_screen" : "swap");
 	ROW(PG_SCREENS, "scale");
 	ROW(PG_SCREENS, "map_scale");
 	if (nScreens >= 2) ROW(PG_SCREENS, "screen_gap_mm");
@@ -5012,6 +5029,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	sot_free();
 	ff6_free();
 	if (uiGameFirst) uiGameFirst = false, ui_layout(); /* (the screens as for every game again) */
+	if (dcScreen) {
+		/* (the other games' screen again: game_run puts swap itself back) */
+		dcScreen = false;
+		cfg->swap = uniCfg.swap, cfg->swapChosen = dcSwapChosenWas;
+		ui_layout();
+	}
 	mw_free(); /* (saves which levels were entered) */
 	yi_close(); /* (and the best runs, YI-10) */
 	emu_rewind_deinit();

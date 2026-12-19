@@ -3486,7 +3486,7 @@ static const SetPage setPages[SP_SYSTEM] = {
 #ifdef __ANDROID__
 	                                                          "clip_seconds", "clip_fps", /* (first: the owner, Dec 7, 2026) */
 #endif
-	                                                          "show_fps", "frame_buffer", "run_ahead", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "performance", NULL } },
+	                                                          "show_fps", "frame_buffer", "run_ahead", "rewind", "rewind_seconds", "fast_forward", "audio_latency", "dc_beep", "performance", NULL } },
 	{ N_("Integrations"), N_("Achievements, art, frontends"), GAME_ICON_INTEGRATIONS, { NULL }, integrations, NGROUPS(integrations) },
 };
 /* a two-pane page's groups (n: how many), or NULL for a page of rows */

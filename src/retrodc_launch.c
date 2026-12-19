@@ -210,9 +210,9 @@ bool rdc_launch_start(Config* c) {
 	rdc_launch_stop();
 	cfg = c;
 	if (!strcmp(c->startAnim, "off") || (ui_scripted() && !c->startAnimTest) || nScreens < 1) return false;
-	/* the screen the game will play on: a Dreamcast game takes the first one
-	 * unless the player chose (game.c's uiGameFirst) */
-	top = nScreens > 1 ? (c->swapChosen && c->swap ? 1 : 0) : 0;
+	/* always the first (top) screen, wherever the game then plays (the
+	 * owner, Dec 19, 2026) */
+	top = 0;
 	Uint64 l0 = SDL_GetPerformanceCounter();
 	if (!load()) return false;
 	on = true, snapDue = true;
@@ -454,8 +454,12 @@ void rdc_launch_draw(void) {
 	}
 	if (t >= T_BEEP && !beeped) {
 		beeped = true;
-		if (!ui_scripted()) sound_beep(BEEP_HZ, BEEP_MS); /* (a test's run makes no sound) */
-		fprintf(stderr, "retrodc: the beep (%d Hz, %d ms) at %.2f s\n", BEEP_HZ, BEEP_MS, t);
+		if (!cfg->dcBeep) {
+			fprintf(stderr, "retrodc: no beep (Dreamcast start beep is off)\n");
+		} else {
+			if (!ui_scripted()) sound_beep(BEEP_HZ, BEEP_MS); /* (a test's run makes no sound) */
+			fprintf(stderr, "retrodc: the beep (%d Hz, %d ms) at %.2f s\n", BEEP_HZ, BEEP_MS, t);
+		}
 	}
 	if (t > T_END) t = T_END;
 	layout();

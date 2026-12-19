@@ -1313,6 +1313,10 @@ msgstr ""
 msgid "Downloading..."
 msgstr ""
 
+#: src/config.c
+msgid "Dreamcast start beep"
+msgstr ""
+
 #: src/library.c
 msgid "Dual Screens"
 msgstr ""
@@ -4036,6 +4040,10 @@ msgstr ""
 msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
 msgstr ""
 
+#: src/config.c
+msgid "The VMU's long beep as a Dreamcast game starts."
+msgstr ""
+
 #: src/ra.c
 msgid "Their set for this game needs another version of the ROM"
 msgstr ""
@@ -4400,6 +4408,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Which screen the game is on."
+msgstr ""
+
+#: src/config.c
+msgid "Which screen the game is on. Dreamcast games have their own choice: the top screen until you change it."
 msgstr ""
 
 #: src/library.c
