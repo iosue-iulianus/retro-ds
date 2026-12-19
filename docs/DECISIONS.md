@@ -226,6 +226,15 @@ are any.
   (the owner, the same day, over a single card holding every game's
   saves, as theirs on the VMU Pro is now: "i meant the per game cards --
   as we had it previously").
+- **The VMU cards page, from the mockups** (Dec 20, 2026, #175; the owner:
+  "your recommendations look good"): one game for both sides, L1 and R1
+  changing it, the arrow between the grids saying what the sync does with
+  its card, the VMU Pro's channels as tabs; A on a save offers Copy and Move
+  to the other side, Delete (asking first) and Cancel; where both sides
+  changed, the sync asks (Keep the Duo's, Keep the VMU Pro's, Not now), the
+  card replaced going to the backups; the page opens from a Dreamcast
+  game's page (a VMU card key, on that game) and from Settings >
+  Integrations (a VMU Pro row, with its address).
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
   the game's screen), and a beep as it plays (Dec 19, 2026; the beep's
