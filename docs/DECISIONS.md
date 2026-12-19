@@ -197,12 +197,15 @@ are any.
   anisotropic filtering, the cable (television or VGA), the region,
   widescreen. Not offered: texture upscaling, frame skipping.
 - **The start's beep** is the VMU's long beep at power-on, made by the
-  app as a tone (Dec 19, 2026); its pitch and length not measured yet.
+  app as a tone (Dec 19, 2026): a square wave at 2,731 Hz for 2.4
+  seconds, measured from the recording the owner gave (one long beep; the
+  recording's short gap is a cut in it).
+- **The controller's Start is a whole triangle,** its point down, not one
+  with a flat foot (Dec 19, 2026).
 - **The start animation is built** (Dec 19, 2026, `src/retrodc_launch.c`):
   as RetroDX's, drawn in the game list on the screen the game will have,
   then the game with no band. D, C and "beta" are wiped in from the left
   (the mockup's clip drew their outlines first).
-- **Open:** the controller face's drawing; the beep's pitch and length.
 
 ## The app's look and menus
 

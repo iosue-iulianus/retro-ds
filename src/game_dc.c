@@ -66,12 +66,12 @@ static void stroke(int s, float ax, float ay, float bx, float by, float thick, S
 static void pad_face(int s, int w, int h, SDL_Rect win, int k, SDL_Color line, SDL_Color shell) {
 	const float cx = w / 2.0f;
 	const float low = win.y + win.h + 6.0f * k; /* the curve's lowest point, under the window */
-	const float startH = 4.0f * k;
+	const float startH = 5.0f * k; /* (Start: a triangle pointing down, as the pad's own) */
 	if (low + 2.5f * k + startH > h) return;
 	/* from one edge of the screen to the other, a little above the window's foot there, dipping under it */
 	const float half = w * 0.5f, top = win.y + win.h - 2.0f * k;
 	const float thick = k * 0.45f < 3 ? 3 : k * 0.45f;
-	const int n = 56;
+	const int n = 57; /* (odd: the middle piece lies flat across the lowest point; a joint there left a one-pixel nick) */
 	float px = 0, py = 0;
 	for (int i = 0; i <= n; ++i) {
 		float t = -1 + 2.0f * i / n; /* -1 at the left shoulder, 1 at the right */
@@ -80,11 +80,15 @@ static void pad_face(int s, int w, int h, SDL_Rect win, int k, SDL_Color line, S
 		if (i) stroke(s, px, py, x, y, thick, line);
 		px = x, py = y;
 	}
-	/* Start: a small button under the curve, wider at the top */
-	const float sy = low + 2.5f * k, sw = 6.0f * k;
-	ui_fill_quad(s, (SDL_FPoint[4]) { { cx - sw / 2, sy }, { cx + sw / 2, sy }, { cx + sw / 4, sy + startH }, { cx - sw / 4, sy + startH } }, line);
-	const float in = thick * 0.9f;
-	ui_fill_quad(s, (SDL_FPoint[4]) { { cx - sw / 2 + in * 1.6f, sy + in }, { cx + sw / 2 - in * 1.6f, sy + in }, { cx + sw / 4 - in * 0.6f, sy + startH - in }, { cx - sw / 4 + in * 0.6f, sy + startH - in } }, shell);
+	/* Start: a small triangle under the curve, its point down (the owner,
+	 * Dec 19, 2026: the whole triangle, not one with a flat foot), the
+	 * line's colour round the shell's */
+	const float sy = low + 2.5f * k, a = 3.0f * k;
+	const float inR = a * startH / (a + sqrtf(a * a + startH * startH)); /* (the circle that fits inside it) */
+	const float f = inR > thick ? (inR - thick) / inR : 0; /* (the inner one: every side in by the line's width) */
+	const float my = sy + inR;
+	ui_fill_quad(s, (SDL_FPoint[4]) { { cx - a, sy }, { cx + a, sy }, { cx, sy + startH }, { cx, sy + startH } }, line);
+	if (f > 0) ui_fill_quad(s, (SDL_FPoint[4]) { { cx - a * f, my - inR * f }, { cx + a * f, my - inR * f }, { cx, my + (startH - inR) * f }, { cx, my + (startH - inR) * f } }, shell);
 }
 
 void draw_dc_vmu(int s) {

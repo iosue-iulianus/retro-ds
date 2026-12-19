@@ -37,10 +37,11 @@ SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c 
 #define T_PULSE0 (T_LOGO + 4.70) /* the boxes swell once */
 #define T_PULSE1 (T_LOGO + 5.06)
 #define T_END (T_LOGO + 5.71)    /* held a moment, then the game */
-/* the beep: the VMU's long one at power-on, a tone made here. Its pitch
- * and length are stand-ins until measured from a real VMU. */
-#define BEEP_HZ 2000
-#define BEEP_MS 1000
+/* the beep: the VMU's long one at power-on, a tone made here. Measured
+ * from a recording of a real VMU (the owner's, Dec 19, 2026): a square
+ * wave at 2,731 Hz (its 32,768 Hz clock over 12) for 2.4 seconds. */
+#define BEEP_HZ 2731
+#define BEEP_MS 2400
 
 #define SOFT 10.f     /* a piece's leading edge: soft over this many px along it */
 #define GHOSTS 3
