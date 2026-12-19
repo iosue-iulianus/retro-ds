@@ -217,15 +217,15 @@ are any.
   think we need to fold 174 into this as well". Its layout: "Left side:
   grid of what's on the Duo's VMU -> Right side: Grid of what's on the vmu
   pro", each save's icon with its blocks as the Dreamcast's file manager
-  shows them.
-- **One card for all Dreamcast games, synced whole** (Dec 19, 2026, #175):
-  the Duo keeps one VMU card for every Dreamcast game, as a real VMU, and a
-  sync copies it whole to and from a card on the VMU Pro. The owner keeps
-  one card on the VMU Pro (moved over from a real VMU), not openMenu's
-  per-game cards: "let's just go with the entire card sync then, it makes
-  more sense". (Before, the same day: per-game cards for the games in
-  RetroDS's list; dropped with this.) The VMU Pro can't list its folders,
-  so where its card is has to be known (the owner's to give).
+  shows them. How the VMU Pro side changes card is for the mockups.
+- **The VMU Pro's per-game cards for the games in RetroDS's list** (Dec 19,
+  2026, #175): with openMenu the VMU Pro keeps a card for each game under
+  its id (the product number without dashes); RetroDS asks for the ids of
+  the Dreamcast games it lists, not a list of every Dreamcast game (the
+  owner picked this over carrying such a list). Each game's card is synced whole
+  (the owner, the same day, over a single card holding every game's
+  saves, as theirs on the VMU Pro is now: "i meant the per game cards --
+  as we had it previously").
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
   the game's screen), and a beep as it plays (Dec 19, 2026; the beep's
