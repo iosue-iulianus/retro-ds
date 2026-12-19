@@ -315,8 +315,10 @@ static void dc_options(void) {
 	emu_option_set("reicast_anisotropic_filtering", cfg->dcAniso >= 2 ? n : "off");
 	emu_option_set("reicast_cable_type", cfg->dcVga ? "VGA" : "TV (Composite)");
 	emu_option_set("reicast_region", cfg->dcRegion == 1 ? "Japan" : cfg->dcRegion == 2 ? "Europe" : "USA");
+	/* (Flycast's widescreen hack alone: with its per-game widescreen codes
+	 * on as well the picture came out widened twice, 2.37 to 1) */
 	emu_option_set("reicast_widescreen_hack", cfg->dcWide ? "enabled" : "disabled");
-	emu_option_set("reicast_widescreen_cheats", cfg->dcWide ? "enabled" : "disabled");
+	emu_option_set("reicast_widescreen_cheats", "disabled");
 }
 
 static void bug_tick(uint32_t nextKeys) {

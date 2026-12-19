@@ -153,7 +153,7 @@ typedef struct Config {
 	int dcAniso;          /* Flycast's anisotropic filtering: 0 (off), 2, 4, 8 or 16 */
 	bool dcVga;           /* the game is told a VGA box is plugged in (else a television) */
 	int dcRegion;         /* the console's region: 0 USA, 1 Japan, 2 Europe */
-	bool dcWide;          /* Flycast's widescreen hack and its widescreen cheat codes */
+	bool dcWide;          /* Flycast's widescreen hack */
 	int dcVmuSize;        /* the VMU on the second screen: 1 or 2 times the real one's size, 0 the largest that fits */
 	bool dcPad;           /* the pad's window drawn round the VMU (an exception to Philosophy 3: the owner, Dec 19, 2026) */
 	int dcResolution;     /* a Dreamcast game's picture, drawn by Flycast at this many lines: 480 (the console's own), 720, 960, 1080 or 1440 */

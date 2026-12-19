@@ -677,9 +677,14 @@ static bool env_cb(unsigned cmd, void* data) {
 	case RETRO_ENVIRONMENT_SET_HW_RENDER: {
 		struct retro_hw_render_callback* cb = data;
 		if (!e->core->gpu) return false; /* (a core RetroDS runs with its software renderer) */
+		/* (Flycast built for OpenGL ES asks for "ES 2" by name, libretro-common's
+		 * default, and draws with ES 3: an ES 3 context does for all three) */
 		if (cb->context_type != RETRO_HW_CONTEXT_OPENGL && cb->context_type != RETRO_HW_CONTEXT_OPENGL_CORE &&
-		    cb->context_type != RETRO_HW_CONTEXT_OPENGLES3 && cb->context_type != RETRO_HW_CONTEXT_OPENGLES_VERSION)
+		    cb->context_type != RETRO_HW_CONTEXT_OPENGLES2 && cb->context_type != RETRO_HW_CONTEXT_OPENGLES3 &&
+		    cb->context_type != RETRO_HW_CONTEXT_OPENGLES_VERSION) {
+			fprintf(stderr, "emu: the %s core asked for a GPU context RetroDS doesn't make (type %d)\n", e->core->sys->name, (int) cb->context_type);
 			return false;
+		}
 		cb->get_current_framebuffer = hw_framebuffer;
 		cb->get_proc_address = hw_proc;
 		e->core->hw = *cb;
