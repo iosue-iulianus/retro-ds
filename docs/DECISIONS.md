@@ -185,6 +185,11 @@ are any.
   wherever the game then plays.
 - **The start's beep can be turned off** (Dec 19, 2026): Settings > Speed
   and Sound > Dreamcast start beep.
+- **The VMU's 48 x 32 only, no icon strip** (Dec 19, 2026): a VMU in a
+  controller shows a strip of its four icons (file, game, clock, flash)
+  above the picture, which makes its glass nearly square. The owner: "i
+  don't think any games use those icons so maybe we should leave it out
+  and just draw the 48x32".
 - **No VMU Pro sync while it's docked** (Dec 19, 2026): the device test
   showed an app keeps running on Wi-Fi while the Dreamcast uses the VMU
   Pro as its card, so saves could sync in the background during play on
