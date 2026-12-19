@@ -213,10 +213,6 @@ int vmucard_copy(const uint8_t* src, const VmuFile* f, uint8_t* dst) {
 	vmucard_read(dst, VMU_CARD_BYTES, b);
 	const uint8_t* ent = entry_of(src, f);
 	if (!a->ok || !b->ok || !ent) goto out;
-	if (f->game) {
-		r = VMUCARD_GAME_FILE;
-		goto out;
-	}
 	if (f->copy_protected) {
 		r = VMUCARD_PROTECTED;
 		goto out;
@@ -247,11 +243,26 @@ int vmucard_copy(const uint8_t* src, const VmuFile* f, uint8_t* dst) {
 	}
 	if (n != f->blocks) goto out;
 	unsigned k = 0;
-	for (int blk = 199; blk >= 0 && k < n; --blk)
-		if (u16(dfat + 2 * blk) == FAT_FREE) to[k++] = (unsigned) blk;
-	if (k < n) {
-		r = VMUCARD_NO_ROOM;
-		goto out;
+	if (f->game) {
+		/* a VMU game runs from block 0, its blocks one after another, one to a card */
+		for (int i = 0; i < b->count; ++i)
+			if (b->files[i].game) {
+				r = VMUCARD_GAME_FILE;
+				goto out;
+			}
+		for (k = 0; k < n; ++k)
+			if (u16(dfat + 2 * k) != FAT_FREE) {
+				r = VMUCARD_NO_ROOM;
+				goto out;
+			}
+		for (k = 0; k < n; ++k) to[k] = k;
+	} else {
+		for (int blk = 199; blk >= 0 && k < n; --blk)
+			if (u16(dfat + 2 * blk) == FAT_FREE) to[k++] = (unsigned) blk;
+		if (k < n) {
+			r = VMUCARD_NO_ROOM;
+			goto out;
+		}
 	}
 	for (unsigned i = 0; i < n; ++i) {
 		memcpy(dst + to[i] * VMU_BLOCK, src + from[i] * VMU_BLOCK, VMU_BLOCK);

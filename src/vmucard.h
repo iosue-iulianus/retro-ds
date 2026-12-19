@@ -70,15 +70,16 @@ bool vmucard_icon(const uint8_t* data, size_t len, const VmuFile* f, uint32_t ou
  * the card's block table and directory change. A copy takes the highest
  * free blocks, from 199 down, and the first empty directory entry, as the
  * console does (the device test, Dec 19, 2026: a Dreamcast wrote a second
- * save of 18 blocks into 181 to 164 and the directory's second entry). The
- * card is changed only when the result is VMUCARD_OK. */
+ * save of 18 blocks into 181 to 164 and the directory's second entry). A
+ * VMU game (a minigame) goes from block 0, its blocks one after another, as
+ * a VMU runs it. The card is changed only when the result is VMUCARD_OK. */
 enum {
 	VMUCARD_OK,
 	VMUCARD_BAD,        /* a card isn't a VMU card, or the save isn't on it */
 	VMUCARD_NO_ROOM,    /* not enough free blocks */
 	VMUCARD_SAME_NAME,  /* a file of that name is on the card already */
 	VMUCARD_PROTECTED,  /* the save is copy protected (the console won't copy it either) */
-	VMUCARD_GAME_FILE,  /* a VMU game, which has to start at block 0: not copied */
+	VMUCARD_GAME_FILE,  /* a VMU game onto a card that has one (a card holds one, from block 0) */
 	VMUCARD_DIR_FULL,   /* no empty directory entry */
 };
 /* f: a file of src, as vmucard_read read it */

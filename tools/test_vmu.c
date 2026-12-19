@@ -143,6 +143,36 @@ static void test_cards(void) {
 	vmucard_read(d1, sizeof(d1), dc);
 	check("no saves, 200 blocks free", dc->ok && dc->count == 0 && dc->free_blocks == 200);
 	check("a stale file (deleted already): refused", vmucard_delete(d1, &card.files[0]) == VMUCARD_BAD);
+
+	/* a VMU game: from block 0, one after another */
+	static uint8_t g1[VMU_CARD_BYTES], g2[VMU_CARD_BYTES];
+	format(g1);
+	add_save(g1, "MINIGAME__VM", "A GAME", 30, 2026, 1, 1, 0x22);
+	uint8_t* e0 = g1 + 253 * VMU_BLOCK;
+	e0[0] = 0xCC; /* (made a game, its blocks where add_save put them: 199 down) */
+	vmucard_read(g1, sizeof(g1), dc);
+	format(g2);
+	add_save(g2, "OTHER_SAVE01", "OTHER", 4, 2026, 1, 1, 0x33);
+	check("a VMU game copied", dc->ok && dc->files[0].game && vmucard_copy(g1, &dc->files[0], g2) == VMUCARD_OK);
+	VmuCard* gc = malloc(sizeof(VmuCard));
+	vmucard_read(g2, sizeof(g2), gc);
+	int gi = -1;
+	for (int i = 0; i < gc->count; ++i)
+		if (gc->files[i].game) gi = i;
+	bool runs = gi >= 0 && gc->files[gi].first_block == 0;
+	for (int b = 0; runs && b < 30; ++b) {
+		unsigned next = g2[254 * VMU_BLOCK + 2 * b] | g2[254 * VMU_BLOCK + 2 * b + 1] << 8;
+		runs = next == (b < 29 ? (unsigned) b + 1 : 0xFFFAu) && !memcmp(g2 + b * VMU_BLOCK, g1 + (199 - b) * VMU_BLOCK, VMU_BLOCK);
+	}
+	check("it runs from block 0, one block after another, the same bytes", gc->ok && gc->count == 2 && runs);
+	memcpy(e0 + 4, "MINIGAME2_VM", 12); /* (another game, by another name) */
+	vmucard_read(g1, sizeof(g1), dc);
+	check("a second VMU game onto that card: refused", vmucard_copy(g1, &dc->files[0], g2) == VMUCARD_GAME_FILE);
+	static uint8_t g3[VMU_CARD_BYTES];
+	format(g3);
+	add_save(g3, "LOW_BLOCKS01", "LOW", 195, 2026, 1, 1, 0x44); /* (takes 199 down to 5) */
+	check("no room at block 0: refused", vmucard_copy(g1, &dc->files[0], g3) == VMUCARD_NO_ROOM);
+	free(gc);
 	free(dc);
 	check("the newest save's date", vmucard_newest(&card) == 20261219221500LL);
 
