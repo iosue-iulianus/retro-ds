@@ -301,6 +301,10 @@ static void* screen_blob(size_t* n);
 static uint32_t fb_hash(void);
 static void bug_tick(uint32_t nextKeys) {
 	if (!emu.core) return;
+	/* (a GPU core's state stops its emulation for some 20 ms, a dropped
+	 * frame every time: none kept while playing; a report has its note,
+	 * its pictures and the log) */
+	if (emu_gpu(&emu)) return;
 	/* (a PlayStation state is megabytes: two of them, ten seconds apart,
 	 * so a report goes back ten to twenty seconds; the SNES's twelve, a
 	 * second apart) */
