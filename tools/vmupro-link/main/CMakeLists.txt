@@ -1,0 +1,10 @@
+# PROBE=name builds one of the probes instead of the app (probe.c)
+if(DEFINED ENV{PROBE} AND NOT "$ENV{PROBE}" STREQUAL "")
+	idf_component_register(SRCS "probe.c" INCLUDE_DIRS ".")
+	target_compile_definitions(${COMPONENT_LIB} PRIVATE PROBE_$ENV{PROBE}=1 PROBE_NAME="$ENV{PROBE}")
+else()
+	idf_component_register(SRCS "link.c" INCLUDE_DIRS ".")
+endif()
+
+# (as the SDK's examples: the firmware's loader supplies the runtime)
+target_compile_options(${COMPONENT_LIB} PRIVATE -nostartfiles -nostdlib -fno-builtin)
