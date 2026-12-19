@@ -576,6 +576,12 @@ static const struct {
 	{ "reicast_vmu_sound", "enabled" },
 	{ "reicast_vmu1_screen_display", "disabled" },
 	{ "reicast_threaded_rendering", "enabled" },
+	/* one call of the core is one of the console's frames (a vblank), drawn
+	 * or not: RetroDS calls it 60 times a second. Without this a call lasts
+	 * until the game draws, and a game drawing 30 frames a second ran at
+	 * twice its speed (Code: Veronica in play, on the owner's Duo, Dec 19,
+	 * 2026; its title and menus draw 60 and looked right) */
+	{ "reicast_vblank_pacing", "enabled" },
 };
 
 /* (the player's own, over those: emu_option_set) */
