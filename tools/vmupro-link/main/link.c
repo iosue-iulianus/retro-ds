@@ -78,7 +78,7 @@ static void draw(void) {
 		char counts[48];
 		vmupro_snprintf(counts, sizeof(counts), "%lu msgs, %lu K in, %lu K out", nMsgs, nBytesIn / 1024, nBytesOut / 1024);
 		vmupro_draw_text(counts, 8, 150, VMUPRO_COLOR_GREY, VMUPRO_COLOR_BLACK);
-		vmupro_draw_text("A: connect  B: exit", 8, 220, VMUPRO_COLOR_GREY, VMUPRO_COLOR_BLACK);
+		vmupro_draw_text("A: connect  hold B: exit", 8, 220, VMUPRO_COLOR_GREY, VMUPRO_COLOR_BLACK);
 	}
 	vmupro_push_double_buffer_frame();
 }
@@ -143,6 +143,29 @@ static bool msg_path(const uint8_t* msg, uint32_t n, char* path, size_t pathN, u
 	path[msg[0]] = 0;
 	*after = (uint32_t) msg[0] + 1;
 	return true;
+}
+
+/* The buttons by vmupro_btn_held only. On firmware 2.1.1 vmupro_btn_pressed
+ * didn't see B (an app couldn't be left; B started A's action instead),
+ * while held read it right (Dec 19, 2026, #171): presses are worked out
+ * here from held, B is held half a second to leave, and which buttons are
+ * held is logged whenever it changes (to learn the firmware's numbering;
+ * A and B held together is the firmware's own way out). */
+static uint32_t heldNow, heldWas;
+static int bFrames;
+static void buttons_read(void) {
+	vmupro_btn_read();
+	heldWas = heldNow, heldNow = 0;
+	for (int b = DPad_Up; b <= Btn_Bottom; ++b)
+		if (vmupro_btn_held((vmupro_btn_t) b)) heldNow |= 1u << b;
+	if (heldNow != heldWas) vmupro_log(VMUPRO_LOG_INFO, TAG, "buttons held: 0x%03lx", (unsigned long) heldNow);
+	bFrames = heldNow & (1u << Btn_B) ? bFrames + 1 : 0;
+}
+static bool button_down(vmupro_btn_t b) { /* held now, not at the last read */
+	return (heldNow & (1u << b)) && !(heldWas & (1u << b));
+}
+static bool want_exit(void) { /* B held half a second (frames of about 16 ms) */
+	return bFrames >= 30;
 }
 
 /* everything the server asks, until it says goodbye or the link drops */
@@ -246,8 +269,8 @@ static void serve(int sock) {
 			break;
 		}
 		/* (B held between messages ends it: the server pings several times a second) */
-		vmupro_btn_read();
-		if (vmupro_btn_held(Btn_B)) {
+		buttons_read();
+		if (heldNow & (1u << Btn_B)) {
 			vmupro_snprintf(line2, sizeof(line2), "stopped with B");
 			on = false;
 		}
@@ -306,9 +329,9 @@ void app_main(void) {
 	vmupro_start_double_buffer_renderer();
 	bool running = true;
 	while (running) {
-		vmupro_btn_read();
-		if (vmupro_btn_pressed(Btn_A)) connect_and_serve();
-		if (vmupro_btn_pressed(Btn_B)) running = false;
+		buttons_read();
+		if (button_down(Btn_A)) connect_and_serve();
+		if (want_exit()) running = false;
 		draw();
 		vmupro_sleep_ms(16);
 	}
