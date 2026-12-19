@@ -8,6 +8,7 @@
 #include "ui.h"
 #include "logo.h"
 #include "brand.h"
+#include "retrodc_launch.h"
 #include "retrodx_launch.h"
 #include "wipe.h"
 #include "menus.h"
@@ -815,7 +816,7 @@ static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (id == BRAND_LOGO || id == BRAND_LOGO_LIGHT) {
 		/* (#95: where the underline leaves from and comes back to) */
 		wipe_brand_at(scr, a);
-		if (rdx_launch_brand_hidden()) return w; /* (#130: it glides from here, drawn by the animation) */
+		if (rdx_launch_brand_hidden() || rdc_launch_brand_hidden()) return w; /* (#130, #171: it glides from here, drawn by the animation) */
 		int l = id == BRAND_LOGO_LIGHT;
 		if (wipe_brand_bare()) {
 			if (!bareTex[l][0] && !bareTex[l][1]) {
@@ -2057,7 +2058,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 			SDL_Surface* b = wipe_bare_logo(false);
 			if (b) art_set(&brandShadeBare, b, true);
 		}
-		if (!rdx_launch_brand_hidden()) /* (#130: it glides from here, drawn by the animation) */
+		if (!rdx_launch_brand_hidden() && !rdc_launch_brand_hidden()) /* (#130, #171: it glides from here, drawn by the animation) */
 			draw_shaded(scr, wipe_brand_bare() && art_ready(&brandShadeBare) ? &brandShadeBare : &brandShade, at, (int) px, 255);
 		brandBottom = y + h;
 	}
@@ -6687,6 +6688,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	int pressY = 0, pressScroll = 0;
 	int chosen = -1;
 	int waiting = -1; /* chosen, but its logo or map border isn't made yet */
+	int dcPending = -1; /* a Dreamcast game chosen: RetroDC's start animation plays first (#171) */
 	int prioSel = -2, prioScroll = -1; /* the queue last ordered for these */
 	logo_pause(false); /* (back from a game: the rest of the logos) */
 	bool quit = false, osQuit = false; /* (osQuit: the system's, not the player's) */
@@ -6749,6 +6751,25 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		                                      !setupOpen && !updatesOpen) ||
 		            (settingsOpen && setPage == SP_INTEGRATIONS && paneSel == RDX_GROUP)); /* (Integrations' RetroDX: its green too) */
 
+		if (rdc_launch_active() && !rdc_launch_snapshot_due()) {
+			/* #171: RetroDC's start animation in place of the list (nothing
+			 * pressed meanwhile counts), then the game, with no band: the
+			 * animation was its start */
+			Pointer p;
+			while (ui_next_pointer(&p)) {
+			}
+			if (!rdc_launch_done()) {
+				ui_clear();
+				rdc_launch_draw();
+				list_present();
+				wipe_pace();
+				continue;
+			}
+			rdc_launch_stop();
+			logo_pause(true);
+			chosen = dcPending, dcPending = -1;
+			continue;
+		}
 		if (!retrodx_active() && rdx_launch_active() && !rdx_launch_snapshot_due()) {
 			/* #130: RetroDX's launch animation in place of the list (nothing
 			 * pressed meanwhile counts). Over, in the test (rdx_launch_test):
@@ -7270,6 +7291,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else fprintf(stderr, "retrodx: (test) no launch animation (Game start animation is Off): handed over at once\n");
 			chosen = -1;
 		}
+		if (chosen >= 0 && system_for_path(games[chosen].path) && system_for_path(games[chosen].path)->id == SYS_DC && rdc_launch_start(cfg)) {
+			/* (#171: a Dreamcast game: RetroDS's logo becomes RetroDC on the
+			 * game's screen, then the game starts; with the animation off,
+			 * the band as for any game) */
+			fprintf(stderr, "retrodc: the start animation for %s\n", games[chosen].name);
+			FILE* lf = fopen(lastFile, "w");
+			if (lf) fprintf(lf, "%s\n", games[chosen].path), fclose(lf);
+			dcPending = chosen, chosen = -1;
+		}
 		if (chosen >= 0) {
 			wipe_start(cfg, games[chosen].path, true); /* (#95: the band, from the logo drawn next) */
 			/* (its own jobs first, and nothing else started meanwhile) */
@@ -7294,8 +7324,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			ui_clear();
 			rdx_launch_draw();
 		}
+		if (rdc_launch_snapshot_due()) {
+			/* (#171: the same for RetroDC's) */
+			rdc_launch_snapshot();
+			ui_clear();
+			rdc_launch_draw();
+		}
 		list_present();
-		if (wipe_active() || rdx_launch_active()) wipe_pace();
+		if (wipe_active() || rdx_launch_active() || rdc_launch_active()) wipe_pace();
 		else list_wait();
 		list_mark(LP_WAIT);
 	}

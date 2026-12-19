@@ -24,5 +24,8 @@ void sound_preview(int first, int second);
 /* that device closed: done playing (sound_preview_idle), or a game's sound starting */
 void sound_preview_idle(void);
 void sound_preview_stop(void);
+/* outside a game: a plain beep, a square wave at hz for ms, made here (no
+ * recording): the VMU's power-on beep, as a Dreamcast game starts (#171) */
+void sound_beep(int hz, int ms);
 
 #endif
