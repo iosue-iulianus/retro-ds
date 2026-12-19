@@ -212,8 +212,12 @@ are any.
   to mockups first.
 - **The VMU Pro app's source in `tools/vmupro-link/`** (Dec 19, 2026,
   #175): "Tools is fine". How players get it is still open.
-- **The card code first, in the sync** (Dec 19, 2026): #175 (the sync)
-  before #174 (the VMU organizer), which builds on its card reading.
+- **The VMU organizer and the sync are one page** (Dec 19, 2026): #174
+  (the VMU organizer) folded into #175 (the sync). The owner: "UI wise I
+  think we need to fold 174 into this as well". Its layout: "Left side:
+  grid of what's on the Duo's VMU -> Right side: Grid of what's on the vmu
+  pro", each save's icon with its blocks as the Dreamcast's file manager
+  shows them. How the VMU Pro side changes card is for the mockups.
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
   the game's screen), and a beep as it plays (Dec 19, 2026; the beep's

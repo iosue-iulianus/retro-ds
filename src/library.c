@@ -31,6 +31,7 @@
 #include "game.h"
 #include "sgdb.h"
 #include "clip.h"
+#include "vmusync_page.h"
 #include "../third_party/rcheevos/src/rhash/md5.h" /* (the PlayStation BIOS checked by its MD5: the setup, #81) */
 
 
@@ -7060,6 +7061,36 @@ static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 	return start;
 }
 
+/* the VMU Pro sync's page (#175) with the list's Dreamcast games and
+ * where each one's card is on the Duo (beside its save) */
+static void vmusync_open(const Config* cfg) {
+	VmuSyncGame* list = calloc((size_t) SDL_max(1, nGames), sizeof(VmuSyncGame));
+	GamePaths* gp = malloc(sizeof(GamePaths));
+	int n = 0;
+	const char* testDuo = vmusync_page_test_duo();
+	for (int i = 0; i < nGames && list && gp; ++i) {
+		const System* gs = system_for_path(games[i].path);
+		if (!gs || gs->id != SYS_DC) continue;
+		VmuSyncGame* g = &list[n++];
+		snprintf(g->product, sizeof(g->product), "%s", games[i].code);
+		snprintf(g->name, sizeof(g->name), "%s", games[i].name);
+		char dir[1024];
+		if (testDuo) {
+			snprintf(dir, sizeof(dir), "%s", testDuo);
+		} else {
+			game_paths(cfg, games[i].path, gp);
+			snprintf(dir, sizeof(dir), "%s", gp->sav);
+			char* slash = strrchr(dir, '/');
+			if (slash) *slash = 0;
+			else snprintf(dir, sizeof(dir), ".");
+		}
+		snprintf(g->duo, sizeof(g->duo), "%s/%s.A1.bin", dir, g->product);
+	}
+	vmusync_page_open(cfg, list, n);
+	free(list);
+	free(gp);
+}
+
 bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	static const PageHost pages = { page_behind, page_other_screen, page_hint, page_header_screen, settings_head_pad, draw_shoulders };
 	page_host(&pages);
@@ -7138,6 +7169,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 
 	pageShown = achShown = false, pageK = 0, pageAnim.dir = 0, pageStartItem = -1, listKeyBare = false; /* (#170: the list opens as the list) */
 	gamepage_close();
+	if (vmusync_page_test() && !vmusync_page_is_open()) vmusync_open(cfg); /* (#175: the mockups' staged page) */
 
 	while (!quit && chosen < 0) {
 		page_tick();
@@ -7192,6 +7224,16 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			rdc_launch_stop();
 			logo_pause(true);
 			chosen = dcPending, dcPending = -1;
+			continue;
+		}
+		if (vmusync_page_is_open()) {
+			/* #175: the VMU Pro sync's page in place of the list */
+			vmusync_page_input(ls);
+			ui_clear();
+			if (vmusync_page_is_open()) vmusync_page_draw(ls);
+			else draw_list(cfg, ls, sel, scroll);
+			list_present();
+			SDL_Delay(15);
 			continue;
 		}
 		if (!retrodx_active() && rdx_launch_active() && !rdx_launch_snapshot_due()) {
