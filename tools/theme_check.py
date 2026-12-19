@@ -99,6 +99,12 @@ MARKS = {
     "settings-integrations-esde": "RetroDS in ES-DE",
     "settings-system": "Updates",
     "settings-hotkeys": "Hotkey button",
+    "game-page": "Continue",
+    "game-page-state": "Quick save",
+    "game-achievements": "Overwhelmed Ridley",
+    "game-page-gallery": "Gallery",
+    "game-settings": "Game screen",
+    "game-settings-own": "Overlays",
     "setup-welcome": "Skip setup",
     "setup-files": "Allow",
     "setup-look": "Light/dark mode",
@@ -210,6 +216,13 @@ def press(b, gap=10):
     return ["+%d %s" % (gap, b), "+4 -"]
 
 
+# the list as names or as a grid: the dock's list / grid button (R2 down to the dock, on Settings;
+# Left twice; A; L2 back up). X switched them until #170: it starts the game now
+VIEW = press("R2") + press("LEFT") + press("LEFT") + press("A") + press("L2")
+# a test's clock for a game's page (RETRODS_NOW): Dec 1, 2026, 4:00 PM where the tests run (TZ EST5)
+GAME_PAGE_NOW = 1796158800
+
+
 # The runs: each opens its pages in turn, a SHOT each (the page's name).
 # Every page: (name, what it is). "mock": a stand-in server the run needs.
 # tools/suite_check.py (#99) finds the source's pages here by what they are:
@@ -241,7 +254,7 @@ RUNS = [
             ("help", "Help (SELECT): General"),
             ("help-games", "Help: Supported Games"),
         ],
-        "script": ["60 SHOT:list-grid"] + press("X") + ["+10 SHOT:list-list"] + press("START") +
+        "script": ["60 SHOT:list-grid"] + VIEW + ["+10 SHOT:list-list"] + press("START") +
                   ["+16 SHOT:settings"] + press("A") + ["+16 SHOT:settings-in-game"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:settings-appearance"] + press("DOWN") + press("RIGHT") +
                   ["+10 SHOT:settings-appearance-menus"] + press("B") + press("DOWN") + ["+10 SHOT:settings-appearance-art"] +
@@ -256,6 +269,28 @@ RUNS = [
                   press("SELECT") + ["+20 SHOT:help"] + press("R") + ["+16 SHOT:help-games"],
     },
     {
+        # a game's page (#170): Super Metroid as a first run left it (a quick state, the save made on
+        # quit, its achievements from the offline set, a screenshot and a stand-in clip: "before",
+        # regress.py's), the dates by a test's clock: the page, a save state chosen, its gallery,
+        # Settings for this game and a row with this game's own value there
+        "name": "game-page", "game": "sm", "state": "list", "ra_offline": True,
+        "before": {"state": "crateria-ship", "script": ["40 HOME+R", "+4 -", "+60 SHOT:before", "+10 QUIT"], "touch": GAME_PAGE_NOW - 3600, "gallery": True},
+        "env": {"RETRODS_NOW": str(GAME_PAGE_NOW)},
+        "pages": [
+            ("game-page", "a game's page: Continue chosen, a save state, the achievements, the buttons (#170)"),
+            ("game-page-state", "a game's page, its save state chosen"),
+            ("game-achievements", "a game's achievements from its page: the in-game achievements page on the set the game left"),
+            ("game-page-gallery", "a game's gallery: a clip and a screenshot, the clip chosen"),
+            ("game-settings", "Settings for this game: the pause menu's pages as tabs, Screens' rows"),
+            ("game-settings-own", "Settings for this game > Look, Overlays stepped: its Game tag"),
+        ],
+        "script": ["40 A", "+4 -", "+60 SHOT:game-page"] + press("DOWN") + ["+10 SHOT:game-page-state"] +
+                  press("DOWN") + press("A") + ["+16 SHOT:game-achievements"] + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:game-page-gallery"] + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:game-settings"] + press("R") + press("DOWN") + press("A") +
+                  ["+16 SHOT:game-settings-own"],
+    },
+    {
         # (a list longer than the screen: the dock's buttons and pill over
         # the games, #140; "fill_games": placeholder games, look.run's)
         "name": "list-long", "game": "smw", "state": "list", "more_games": True, "fill_games": 12,
@@ -265,7 +300,7 @@ RUNS = [
             ("list-list-dock", "the game list as names longer than the screen: the dock over the rows"),
             ("list-list-dock-mid", "the names scrolled to the middle: the dock over other rows, the selected one above it"),
         ],
-        "script": ["60 SHOT:list-grid-dock"] + press("X") + ["+10 SHOT:list-list-dock"] +
+        "script": ["60 SHOT:list-grid-dock"] + VIEW + ["+10 SHOT:list-list-dock"] +
                   [l for _ in range(10) for l in press("DOWN", 3)] + ["+10 SHOT:list-list-dock-mid"],
     },
     {
@@ -859,9 +894,18 @@ def run_page(run, page, combos, out, work, logos=None):
             # (RetroAchievements offline: Super Metroid's set and badges, games.ra_offline_env; #84)
             env.update(games.ra_offline_env(signed_out=run["ra_offline"] == "signed_out"))
         env.update(run.get("env", {}))
+        home = None
+        if run.get("before"):
+            # (an earlier start of the app in the same RetroDS folder, as a case's "before": what it
+            # left is what the page shows; regress.before_files: its gallery, its files' dates)
+            b = run["before"]
+            home = os.path.join(work, "home-" + page)
+            shutil.rmtree(home, ignore_errors=True)
+            look.run(run["game"], b["state"], "\n".join(b["script"]), out=os.path.join(work, "before-" + page), env_extra=env, logos=logos, home=home)
+            regress.before_files(run, b, home, os.path.join(work, "before-" + page))
         r = look.run(run["game"], run["state"], script, out=os.path.join(out, "pages", page), settings=settings,
                      paced=run.get("paced", False), env_extra=env, extra_roms=extra, timeout=300,
-                     logos=logos, fill_games=run.get("fill_games", 0))
+                     logos=logos, fill_games=run.get("fill_games", 0), home=home)
     finally:
         if srv:
             srv.terminate()

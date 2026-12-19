@@ -33,6 +33,13 @@ msgstr ""
 msgid "%.1f%% of players have it"
 msgstr ""
 
+#: src/gamepage.c
+#, c-format
+msgid "%d clip"
+msgid_plural "%d clips"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/library.c
 #, c-format
 msgid "%d file checked"
@@ -54,7 +61,7 @@ msgid_plural "%d games found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/mapper.c
+#: src/gamepage.c src/mapper.c
 #, c-format
 msgid "%d of %d"
 msgstr ""
@@ -93,6 +100,13 @@ msgid_plural "%d RetroArch states here"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/gamepage.c
+#, c-format
+msgid "%d screenshot"
+msgid_plural "%d screenshots"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/folderpick.c
 #, c-format
 msgid "%d Super Nintendo game here"
@@ -106,6 +120,16 @@ msgid "%d Xbox game here"
 msgid_plural "%d Xbox games here"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/gamepage.c
+#, c-format
+msgid "%ld h %02ld m"
+msgstr ""
+
+#: src/gamepage.c
+#, c-format
+msgid "%ld min"
+msgstr ""
 
 #: src/game.c src/pause_menu.c
 #, c-format
@@ -428,6 +452,10 @@ msgstr ""
 msgid "A light tick as you move through the menus."
 msgstr ""
 
+#: src/gamepage.c
+msgid "A new game"
+msgstr ""
+
 #: src/config.c
 msgid "A pattern over every pixel, on both screens."
 msgstr ""
@@ -437,7 +465,7 @@ msgid "A scph5501.bin is there, but not the dump RetroDS is tested with: games m
 msgstr ""
 
 #: src/library.c
-msgid "A starts the game you've selected. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
+msgid "A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help."
 msgstr ""
 
 #: src/sgdb_ui.c
@@ -457,8 +485,12 @@ msgstr ""
 msgid "Achievement unlocked · %s"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/ra.c
 msgid "Achievements"
+msgstr ""
+
+#: src/gamepage.c
+msgid "achievements"
 msgstr ""
 
 #: src/ra.c
@@ -503,6 +535,10 @@ msgstr ""
 msgid "Allow opens Android's page for it: switch it on for RetroDS, then come back."
 msgstr ""
 
+#: src/gamepage.c
+msgid "Almost there"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Already the value for all games"
 msgstr ""
@@ -524,7 +560,7 @@ msgstr ""
 msgid "Always on, applied first (RetroArch's way: a patch named as the ROM). %s"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "AM"
 msgstr ""
 
@@ -584,7 +620,7 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Apr"
 msgstr ""
 
@@ -622,6 +658,10 @@ msgstr ""
 msgid "Art from steamgriddb.com, with your own API key. Y on the game list picks a game's art."
 msgstr ""
 
+#: src/gamesettings.c
+msgid "As all games"
+msgstr ""
+
 #: src/config.c
 msgid "As fast as it goes"
 msgstr ""
@@ -634,7 +674,7 @@ msgstr ""
 msgid "Asks for every button in turn, one a page."
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Aug"
 msgstr ""
 
@@ -663,7 +703,7 @@ msgstr ""
 msgid "Baby Mario's crying"
 msgstr ""
 
-#: src/folderpick.c src/hotkeys.c src/library.c src/mapper.c ...
+#: src/folderpick.c src/gamepage.c src/gamesettings.c src/hotkeys.c ...
 msgid "Back"
 msgstr ""
 
@@ -848,7 +888,7 @@ msgstr ""
 msgid "Chalkboard"
 msgstr ""
 
-#: src/hotkeys.c src/library.c src/mapper.c
+#: src/gamesettings.c src/hotkeys.c src/library.c src/mapper.c
 msgid "Change"
 msgstr ""
 
@@ -858,6 +898,10 @@ msgstr ""
 
 #: src/pause_menu.c
 msgid "Changes here are saved for this game only"
+msgstr ""
+
+#: src/gamesettings.c
+msgid "Changes here are saved for this game only."
 msgstr ""
 
 #: src/pause_menu.c
@@ -881,7 +925,7 @@ msgstr ""
 msgid "Checking for a new version..."
 msgstr ""
 
-#: src/folderpick.c src/library.c
+#: src/folderpick.c src/gamesettings.c src/library.c
 msgid "Choose"
 msgstr ""
 
@@ -953,6 +997,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Chosen here:"
+msgstr ""
+
+#: src/gamepage.c
+msgid "Clip"
 msgstr ""
 
 #: src/pause_menu.c
@@ -1032,6 +1080,10 @@ msgstr ""
 
 #: src/mapper.c
 msgid "Connect a controller and try again."
+msgstr ""
+
+#: src/library.c
+msgid "Continue"
 msgstr ""
 
 #: src/library.c
@@ -1241,7 +1293,7 @@ msgstr ""
 msgid "Dark or light, and the color for what's selected. The rest of the setup is in your look."
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Dec"
 msgstr ""
 
@@ -1255,11 +1307,19 @@ msgid "Del"
 msgstr ""
 
 #: src/library.c
+msgid "Delete"
+msgstr ""
+
+#: src/library.c
 msgid "Delete per-game settings"
 msgstr ""
 
 #: src/library.c
 msgid "Delete per-game settings?"
+msgstr ""
+
+#: src/library.c
+msgid "Delete?"
 msgstr ""
 
 #: src/library.c
@@ -1402,7 +1462,7 @@ msgstr ""
 msgid "Fast forwarding..."
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Feb"
 msgstr ""
 
@@ -1454,11 +1514,16 @@ msgstr ""
 msgid "From RetroArch's settings:"
 msgstr ""
 
-#: src/config.c
+#: src/gamepage.c
+#, c-format
+msgid "From your save · %s"
+msgstr ""
+
+#: src/config.c src/gamepage.c
 msgid "Gallery"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamesettings.c src/library.c src/pause_menu.c
 msgid "Game"
 msgstr ""
 
@@ -1743,7 +1808,7 @@ msgstr ""
 msgid "It's the newest version."
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Jan"
 msgstr ""
 
@@ -1751,11 +1816,11 @@ msgstr ""
 msgid "Japan"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Jul"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Jun"
 msgstr ""
 
@@ -1844,6 +1909,15 @@ msgstr ""
 #: src/library.c
 #, c-format
 msgid "Last checked %s."
+msgstr ""
+
+#: src/gamepage.c
+msgid "Last played"
+msgstr ""
+
+#: src/gamepage.c
+#, c-format
+msgid "Last played %s"
 msgstr ""
 
 #: src/library.c
@@ -1942,7 +2016,7 @@ msgstr ""
 msgid "List only second-screen games"
 msgstr ""
 
-#: src/pause_menu.c
+#: src/library.c src/pause_menu.c
 msgid "Load"
 msgstr ""
 
@@ -1998,7 +2072,7 @@ msgstr ""
 msgid "Logos"
 msgstr ""
 
-#: src/pause_menu.c
+#: src/gamesettings.c src/pause_menu.c
 msgid "Look"
 msgstr ""
 
@@ -2042,7 +2116,7 @@ msgstr ""
 msgid "Maps, items and menus here"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Mar"
 msgstr ""
 
@@ -2054,7 +2128,7 @@ msgstr ""
 msgid "Max: full speed, a warmer device and a shorter battery."
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "May"
 msgstr ""
 
@@ -2280,6 +2354,10 @@ msgstr ""
 msgid "Not now"
 msgstr ""
 
+#: src/gamepage.c src/library.c
+msgid "Not played yet"
+msgstr ""
+
 #: src/game.c
 msgid "Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states."
 msgstr ""
@@ -2324,6 +2402,10 @@ msgstr ""
 msgid "Nothing is downloaded until you choose Update."
 msgstr ""
 
+#: src/gamesettings.c
+msgid "Nothing on this page can be set for one game."
+msgstr ""
+
 #: src/pause_menu.c
 #, c-format
 msgid "Nothing saved in slot %d yet"
@@ -2337,7 +2419,7 @@ msgstr ""
 msgid "Nothing unlocked in this set yet"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Nov"
 msgstr ""
 
@@ -2345,7 +2427,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Oct"
 msgstr ""
 
@@ -2361,7 +2443,7 @@ msgstr ""
 msgid "Off while a patch is on"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamesettings.c src/library.c src/pause_menu.c
 msgid "Off while Run-ahead is on: it would add back a frame of delay"
 msgstr ""
 
@@ -2417,7 +2499,7 @@ msgstr ""
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
 
-#: src/folderpick.c
+#: src/folderpick.c src/library.c
 msgid "Open"
 msgstr ""
 
@@ -2465,7 +2547,7 @@ msgstr ""
 msgid "Overlays"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamesettings.c src/library.c src/pause_menu.c
 msgid "Overlays are off"
 msgstr ""
 
@@ -2587,6 +2669,10 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
+#: src/gamepage.c
+msgid "played"
+msgstr ""
+
 #: src/library.c
 msgid "Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap."
 msgstr ""
@@ -2628,7 +2714,7 @@ msgstr ""
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "PM"
 msgstr ""
 
@@ -2715,6 +2801,10 @@ msgstr ""
 msgid "Quick load state"
 msgstr ""
 
+#: src/gamepage.c
+msgid "Quick save"
+msgstr ""
+
 #: src/hotkeys.c
 msgid "Quick save state"
 msgstr ""
@@ -2739,7 +2829,7 @@ msgstr ""
 msgid "Ready"
 msgstr ""
 
-#: src/ra.c
+#: src/gamepage.c src/ra.c
 msgid "Recently unlocked"
 msgstr ""
 
@@ -2868,7 +2958,7 @@ msgstr ""
 msgid "RetroDS doesn't play %s: it plays Super Nintendo and PlayStation games."
 msgstr ""
 
-#: src/pause_menu.c
+#: src/gamesettings.c src/pause_menu.c
 msgid "RetroDS draws this game's second screen to fit"
 msgstr ""
 
@@ -3101,7 +3191,7 @@ msgstr ""
 msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
 msgstr ""
 
-#: src/pause_menu.c
+#: src/gamesettings.c src/pause_menu.c
 msgid "Same as all games again"
 msgstr ""
 
@@ -3155,7 +3245,7 @@ msgstr ""
 msgid "Save state %d"
 msgstr ""
 
-#: src/pause_menu.c
+#: src/gamepage.c src/pause_menu.c
 msgid "Save states"
 msgstr ""
 
@@ -3233,7 +3323,7 @@ msgstr ""
 msgid "Scanlines on/off"
 msgstr ""
 
-#: src/pause_menu.c
+#: src/gamepage.c src/pause_menu.c
 msgid "Screenshot"
 msgstr ""
 
@@ -3307,7 +3397,7 @@ msgstr ""
 msgid "Select or Start tapped on their own still reach the game."
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Sep"
 msgstr ""
 
@@ -3407,8 +3497,17 @@ msgstr ""
 msgid "Shader: Subpixels (Strong)"
 msgstr ""
 
+#: src/library.c
+msgid "Share"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Share (Y)"
+msgstr ""
+
+#: src/library.c
+#, c-format
+msgid "Sharing is on Android: the file is %s"
 msgstr ""
 
 #: src/config.c
@@ -3502,7 +3601,7 @@ msgstr ""
 msgid "Skipped in %d s if nothing is pressed."
 msgstr ""
 
-#: src/pause_menu.c
+#: src/gamepage.c src/pause_menu.c
 #, c-format
 msgid "Slot %d"
 msgstr ""
@@ -3710,7 +3809,7 @@ msgstr ""
 msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
 msgstr ""
 
-#: src/pause_menu.c
+#: src/gamesettings.c src/pause_menu.c
 msgid "Super Nintendo games only: PlayStation games use L2 and R2"
 msgstr ""
 
@@ -3746,7 +3845,7 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: src/library.c
+#: src/gamesettings.c src/library.c
 msgid "Tabs"
 msgstr ""
 
@@ -3992,7 +4091,7 @@ msgstr ""
 msgid "The second screen"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamesettings.c src/library.c src/pause_menu.c
 msgid "The shader is off"
 msgstr ""
 
@@ -4068,7 +4167,7 @@ msgstr ""
 msgid "This folder can't be opened"
 msgstr ""
 
-#: src/pause_menu.c
+#: src/gamesettings.c src/pause_menu.c
 msgid "This game"
 msgstr ""
 
@@ -4118,6 +4217,11 @@ msgstr ""
 
 #: src/library.c
 msgid "To list every game: Help (SELECT) > Supported Games."
+msgstr ""
+
+#: src/gamepage.c
+#, c-format
+msgid "Today, %s"
 msgstr ""
 
 #: src/pause_menu.c
@@ -4308,7 +4412,7 @@ msgstr ""
 msgid "Video clips"
 msgstr ""
 
-#: src/library.c src/pause_menu.c
+#: src/gamesettings.c src/library.c src/pause_menu.c
 msgid "Video clips are off"
 msgstr ""
 
@@ -4406,6 +4510,10 @@ msgstr ""
 msgid "Where the game's logo goes. It moves aside for RetroDS's logo and the save-state picture."
 msgstr ""
 
+#: src/gamepage.c
+msgid "Where you left off"
+msgstr ""
+
 #: src/config.c
 msgid "Which screen the game is on."
 msgstr ""
@@ -4490,7 +4598,7 @@ msgid "X plays it."
 msgstr ""
 
 #: src/library.c
-msgid "X: list or grid. Y: a game's art (with SteamGridDB on). R2: the buttons at the bottom, L2 back. START: Settings. SELECT: this help."
+msgid "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
 msgstr ""
 
 #: src/config.c src/library.c src/retrodx.c
@@ -4509,6 +4617,11 @@ msgstr ""
 msgid "Y"
 msgstr ""
 
+#: src/gamepage.c
+#, c-format
+msgid "Yesterday, %s"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
 msgstr ""
@@ -4519,6 +4632,10 @@ msgstr ""
 
 #: src/library.c
 msgid "You chose the top screen for the game. The second screen goes on the other one."
+msgstr ""
+
+#: src/gamepage.c
+msgid "Your clips and screenshots of this game, newest first."
 msgstr ""
 
 #: src/library.c

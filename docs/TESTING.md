@@ -332,6 +332,10 @@ scrolls and actions (`updates: What's new scrolled to 270 of 900 (D-pad)`,
 isn't there gives a run a touch panel (what the Duo shows: Skip this
 button, "Tap to keep it as it is").
 
+**Settings and Help growing out of the dock** (#170): only with
+`game_start_animation_test` on in a scripted run (`app-dock-grow`), so
+every other case's first picture after START or SELECT is the panel.
+
 **RetroDX's launch animation** (#130): with `game_start_animation_test` on,
 `RETRODS_RETRODX_LAUNCH=1` plays it for any game started from the list,
 which doesn't start: the animation, then `retrodx: (test) handed over, back

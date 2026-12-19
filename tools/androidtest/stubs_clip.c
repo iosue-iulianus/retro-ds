@@ -26,6 +26,7 @@ void clip_audio(const int16_t* stereo, int frames) { (void) stereo, (void) frame
 int clip_frame_mode(void) { return 0; } /* (ui.c copies nothing for a clip) */
 void clip_grab(int screen, int x, int y, int w, int h) { (void) screen, (void) x, (void) y, (void) w, (void) h; }
 bool clip_screen_stale(int screen) { (void) screen; return false; }
+bool clip_screen_place(int screen, float out[4]) { (void) screen, (void) out; return false; } /* (no frame is composed here: a clip's place in it isn't known) */
 void clip_compose(int screens) { (void) screens; }
 void clip_log(int frames, int forced) { (void) frames, (void) forced; }
 bool clip_save(const char* path) { fprintf(stderr, "stub: clip save %s (nothing recorded here)\n", path); return false; }

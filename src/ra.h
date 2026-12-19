@@ -57,6 +57,10 @@ void ra_undrawn_frame(void);
  * "done" or "note" with the loaded set's data (RETRODS_RA_OFFLINE), "" a
  * plain one */
 void ra_test_note(const char* kind);
+/* The achievements as they stand, for the game's page in the game list (#170): written into the
+ * game's .played file as it closes (how many, the latest, the closest), and the whole set a line
+ * each into listFile (the page's Achievements list). Nothing with no set loaded. */
+void ra_page_record(const char* file, const char* listFile);
 /* Signed in (or trying): the pause menu offers the achievements page. */
 bool ra_enabled(void);
 /* The pause menu's achievements page (#84, docs/MENUS.md): opened, closed;
@@ -74,6 +78,21 @@ void ra_page_filter(int filter);
 void ra_page_draw(int screen, SDL_Rect area);
 bool ra_page_draw_other(int screen);
 int ra_page_key(int key, bool twoScreens);
+/* The page on the set a game left as it closed (ra_page_record's listFile), with no game loaded
+ * (#170: a game's page in the game list opens it): the same page, its tabs, sets, sort and other
+ * screen, from the file alone. False: nothing kept there. Closed with ra_page_close. */
+bool ra_page_open_stored(const char* file);
+/* The page's header, Back and All / Unlocked / Locked between the L1 and R1 keys: the pause menu
+ * draws it with its own numbers (g), a game's page with ra_page_head's (the pause menu's for a
+ * full menu). Its boxes (0 Back, 1 to 3 the filters), the page's area under it, and the header
+ * drawn (l1, r1: the keys' pictures, kw x kh). */
+typedef struct {
+	int margin, w, h, gap, tabY, top, cap, rad, pad, prompt;
+} RaHead;
+RaHead ra_page_head(int scr);
+SDL_Rect ra_page_head_box(const RaHead* g, int i);
+SDL_Rect ra_page_head_area(int scr, const RaHead* g);
+void ra_page_head_draw(int scr, const RaHead* g, SDL_Texture* const* l1, SDL_Texture* const* r1, int kw, int kh);
 /* what's selected on it, for the menu's haptics (#109): which of its lists
  * (a set under a filter; the selected one's card over it is another), and
  * the row and column there */
@@ -102,6 +121,7 @@ static inline void ra_draw_sample(int screen, const Config* c, int bottomRoom) {
 static inline void ra_sample_replay(void) {}
 static inline void ra_undrawn_frame(void) {}
 static inline void ra_test_note(const char* kind) { (void) kind; }
+static inline void ra_page_record(const char* file, const char* listFile) { (void) file, (void) listFile; }
 static inline bool ra_enabled(void) { return false; }
 enum { RA_KEY_UP, RA_KEY_DOWN, RA_KEY_LEFT, RA_KEY_RIGHT, RA_KEY_L1, RA_KEY_R1, RA_KEY_L2, RA_KEY_R2, RA_KEY_Y, RA_KEY_A, RA_KEY_B };
 enum { RA_PAGE_USED, RA_PAGE_CLOSE, RA_PAGE_INTEGRATIONS };
@@ -113,6 +133,16 @@ static inline void ra_page_draw(int screen, SDL_Rect area) { (void) screen, (voi
 static inline bool ra_page_draw_other(int screen) { (void) screen; return false; }
 static inline int ra_page_key(int key, bool twoScreens) { (void) key, (void) twoScreens; return RA_PAGE_CLOSE; }
 static inline void ra_page_where(int* part, int* row, int* col) { *part = *row = *col = 0; }
+static inline bool ra_page_open_stored(const char* file) { (void) file; return false; }
+typedef struct {
+	int margin, w, h, gap, tabY, top, cap, rad, pad, prompt;
+} RaHead;
+static inline RaHead ra_page_head(int scr) { (void) scr; return (RaHead) { 0 }; }
+static inline SDL_Rect ra_page_head_box(const RaHead* g, int i) { (void) g, (void) i; return (SDL_Rect) { 0, 0, 0, 0 }; }
+static inline SDL_Rect ra_page_head_area(int scr, const RaHead* g) { (void) scr, (void) g; return (SDL_Rect) { 0, 0, 0, 0 }; }
+static inline void ra_page_head_draw(int scr, const RaHead* g, SDL_Texture* const* l1, SDL_Texture* const* r1, int kw, int kh) {
+	(void) scr, (void) g, (void) l1, (void) r1, (void) kw, (void) kh;
+}
 static inline int ra_page_touch(int screen, SDL_Rect area, int kind, int x, int y, bool twoScreens) {
 	(void) screen, (void) area, (void) kind, (void) x, (void) y, (void) twoScreens;
 	return RA_PAGE_USED;

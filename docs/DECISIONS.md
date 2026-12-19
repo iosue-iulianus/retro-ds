@@ -462,6 +462,46 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   game picture: none can ship, and "just show a black screen with the
   location of the banners in the style of the other black screens").
 
+- **A game's page** (#170; planned for 2.1, then "this will be part of 2.0", Dec 19, 2026, once it was built; the owner, Dec 18 and 19, 2026): "a
+  more console-like home", as Xbox does it. **A opens a game's page, X
+  starts it straight away; START and SELECT stay Settings and Help** (the
+  issue first had Start launching and Settings moving: "I thought we were
+  picking X to launch straight into the game and A to go to the game
+  screen that way start and select stayed the same"); the list / grid
+  button stays on the dock without a key. From lettered mockups at the
+  Duo's, the Thor's and the Pocket DS's sizes, shown as an HTML page with
+  recordings (`ui-mockups/game-page-170`): the top screen keeps the art
+  and the game's own logo, the facts on the plate where its picture was
+  (over its name in words, the owner's own mockup); the page takes the
+  whole screen (over Settings' glass panel); what a game hasn't got is
+  left out (over saying so); the list parts round the game's row on the
+  way in (over three other ways, once seen slowed: first "grow", then
+  this); the start's band grows out of the key pressed (first the band
+  from the edge, then this), and one start animation everywhere, so X on
+  the list starts it from the game's row. **No line on what the game's
+  second screen does** on the page ("that just seems like cheap real
+  estate to fill up whitespace"); my suggestion of the second screen's
+  picture as the game was left was turned down ("that's just the last
+  autosave, so that would conflict with the save states"); in its place
+  **recently unlocked and close achievements**. **Clips**: "showing saved
+  clips for the game, then we can have a gallery and then select to
+  share (then using Android's share sheet)", and on its top screen "just
+  play the game play rather than the two screens stacked". Mockups of
+  motion are recordings from now on: "a lot easier to see than contact
+  sheets". No place names on save states ("Narshe"): that needs per-game
+  data, #14. After the first build on the Duo (Dec 19, 2026): **Start from
+  your save and X are gone from the page** ("drop X entirely as well as
+  the 'start from your save'. A is play"; "A should just be to select
+  continue, or a state if selected. X and its hint has no reason to
+  exist"), and **an Achievements button** takes Start from your save's
+  place, opening the pause menu's achievements page itself, List or Grid
+  as Settings says ("we should copy the in-game list verbatim and also
+  adjust to the setting that is set in settings"); a list of the page's
+  own was built first and taken out. X on the list still starts a game.
+  **Settings and Help open the same way** ("can we have the same grown
+  animation for the settings and help pills on the game list?"): each
+  grows out of its key in the dock's pill and goes back into it.
+
 ## How the work is done
 
 - **The owner decides what gets built** and tests on the device; nothing

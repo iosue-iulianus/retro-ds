@@ -707,6 +707,50 @@ public class RetroDsActivity extends SDLActivity {
         });
     }
 
+    /* the clip playing in a game's gallery (#170) */
+    private ClipPlayer clip;
+
+    /** RetroDS leaves the front (the share sheet, Home): a clip playing in the gallery stops. */
+    @Override
+    protected void onPause() {
+        clipStopNow();
+        super.onPause();
+    }
+
+    /**
+     * Called by the native side (game thread): a saved clip played on a display, looping, without
+     * sound: on the second display or this one, in the room given (its pixels), the part of its
+     * picture given (shares of it). One at a time: another takes its place.
+     */
+    public void clipPlay(String path, boolean onSecond, int x, int y, int w, int h, float cx, float cy, float cw, float ch) {
+        runOnUiThread(() -> {
+            clipStopNow();
+            try {
+                if (onSecond && second == null) return;
+                ClipPlayer c = new ClipPlayer(onSecond ? second.getContext() : this, path, x, y, w, h, cx, cy, cw, ch);
+                if (onSecond) second.addContentView(c.box(), c.place());
+                else addContentView(c.box(), c.place());
+                clip = c;
+            } catch (Exception e) {
+                Log.e("RetroDS", "clip: can't show " + path + ": " + e);
+            }
+        });
+    }
+
+    /** Called by the native side (game thread): the clip stopped, its view gone. */
+    public void clipStop() {
+        runOnUiThread(this::clipStopNow);
+    }
+
+    private void clipStopNow() {
+        if (clip == null) return;
+        ClipPlayer c = clip;
+        clip = null;
+        c.release();
+        View box = c.box();
+        if (box.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) box.getParent()).removeView(box);
+    }
+
     /** Called by the native side: All files access granted (always before Android 11; the setup, #81). */
     public boolean filesAllowed() {
         return Build.VERSION.SDK_INT < 30 || Environment.isExternalStorageManager();

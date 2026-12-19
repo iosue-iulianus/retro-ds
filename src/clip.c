@@ -4,6 +4,7 @@
 #ifndef __ANDROID__
 
 bool clip_available(void) { return false; }
+bool clip_screen_place(int screen, float out[4]) { (void) screen, (void) out; return false; }
 void clip_start(int seconds, int audioRate, int rate) { (void) seconds, (void) audioRate, (void) rate; }
 void clip_stop(void) {}
 bool clip_running(void) { return false; }
@@ -119,6 +120,16 @@ double clip_saved_seconds(void) {
 }
 
 bool clip_available(void) {
+	return true;
+}
+
+bool clip_screen_place(int screen, float out[4]) {
+	/* (as clip_compose stacks them: each centred across, the band between two) */
+	if (screen < 0 || screen >= layoutN || fullW <= 0 || fullH <= 0) return false;
+	int top = 0;
+	for (int i = 0; i < screen; ++i) top += layoutH[i] + CLIP_BAND;
+	out[0] = (float) ((fullW - layoutW[screen]) / 2) / fullW, out[1] = (float) top / fullH;
+	out[2] = (float) layoutW[screen] / fullW, out[3] = (float) layoutH[screen] / fullH;
 	return true;
 }
 

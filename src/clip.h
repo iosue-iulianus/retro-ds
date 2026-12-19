@@ -50,6 +50,9 @@ void clip_log(int frames, int forced);
 bool clip_save(const char* path);
 /* a save finished since the last call: 1 written, -1 failed, 0 nothing new */
 int clip_poll(char* path, int size);
+/* screen n's place in a clip's frame, as shares of the frame from its top left (x, y, w, h, 0
+ * to 1); false: no clip's layout yet (#170: a game's gallery plays the game's part of a clip) */
+bool clip_screen_place(int screen, float out[4]);
 /* how long the last clip written is, seconds */
 double clip_saved_seconds(void);
 

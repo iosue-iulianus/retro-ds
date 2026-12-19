@@ -269,23 +269,28 @@
     "RETRODS_WIPE_WAY": "drop"
    },
    "script": [
-    "30 A",
+    "30 X",
     "+1 -",
     "50 SHOT:falling",
     "70 SHOT:band",
     "90 SHOT:wiping"
    ],
-   "expect": "#95, a game started from the list, the flat way: at falling, RetroDS's logo at the top left without its underline and the underline, flat and red, partway down the top screen; at band, a tall red band leaning right (its top to the right) at the left edge, the list as it was behind it; at wiping, the band partway across both screens, the game (its first frames, black) left of it and the list still right of it.",
+   "expect": "#95 and #170, a game started from the list with X: the band grows out of the key it was started with, the game's tile. At falling, the tile's key is gone from the list and a red block the tile's size is on its way to the left edge, growing taller; RetroDS's logo at the top left keeps its underline. At band, a tall red band leaning right (its top to the right) at the left edge, the list as it was behind it; at wiping, the band partway across both screens, the game (its first frames, black) left of it and the list still right of it.",
    "checks": [
     {
      "type": "log",
-     "what": "the flat way",
-     "match": "start: the band, drop, then skew"
+     "what": "the band leaves from the key pressed",
+     "match": "start: the band, from the key pressed"
     },
     {
      "type": "log",
      "what": "the load timed",
      "match": "start: .* loaded \\d+ ms after it was chosen"
+    },
+    {
+     "type": "no_log",
+     "what": "X starts the game: no page opens",
+     "match": "game page: opening"
     }
    ],
    "never_log": []
@@ -329,7 +334,7 @@
    },
    "golden": [],
    "script": [
-    "30 A",
+    "30 X",
     "+1 -",
     "120 SHOT:game"
    ],
@@ -337,7 +342,7 @@
     {
      "type": "log",
      "what": "1 s in all, and not paced",
-     "match": "start: the band, drop, then skew, 0\\.62 s to the band and 0\\.38 s wiping$"
+     "match": "start: the band, from the key pressed, 0\\.62 s to the band and 0\\.38 s wiping$"
     }
    ],
    "never_log": []
@@ -371,7 +376,7 @@
    "rules": [],
    "state": "list",
    "script": [
-    "30 A",
+    "30 X",
     "+1 -",
     "40 SHOT:game"
    ],
@@ -395,7 +400,7 @@
    "id": "app-hints-follow-settings",
    "rules": [],
    "state": "list",
-   "expect": "#107: the hint pill at the top screen's bottom right follows what's open on the list's screen. The game list: A Play, B Quit. START: Settings' first page (Back at the left of its last row, System beside it), A Choose, B Back; four ticks into the change the old hints are going and the pill is between its two widths (mid), then at rest (home). A on In-Game: its first row a setting, A Change, B Back; Back at the bottom left, the row's note to its right. B, RIGHT, A: Look and Feel, its groups chosen, A Choose, B Back and no L1 R1 (a two-pane page shows none); R1 there changes nothing (r1: the same picture). B, B: the game list's again. SELECT: Help's General, B Back, L1 R1 Tabs, the L1 and R1 keys at either end of its two tabs, Back at the bottom left; R1: Supported Games, A Choose first, the list's switch right of Back.",
+   "expect": "#107: the hint pill at the top screen's bottom right follows what's open on the list's screen. The game list: A Open, X Play, B Quit. START: Settings' first page (Back at the left of its last row, System beside it), A Choose, B Back; four ticks into the change the old hints are going and the pill is between its two widths (mid), then at rest (home). A on In-Game: its first row a setting, A Change, B Back; Back at the bottom left, the row's note to its right. B, RIGHT, A: Look and Feel, its groups chosen, A Choose, B Back and no L1 R1 (a two-pane page shows none); R1 there changes nothing (r1: the same picture). B, B: the game list's again. SELECT: Help's General, B Back, L1 R1 Tabs, the L1 and R1 keys at either end of its two tabs, Back at the bottom left; R1: Supported Games, A Choose first, the list's switch right of Back.",
    "script": [
     "60 SHOT:list",
     "+2 START",
@@ -431,7 +436,7 @@
     {
      "type": "log",
      "what": "the pill's hints, in order",
-     "match": "hints: A Choose, B Back\\n(.*\\n)*hints: A Change, B Back\\n(.*\\n)*hints: A Choose, B Back\\n(.*\\n)*hints: A Play, B Quit\\n(.*\\n)*hints: B Back, L1 R1 Tabs\\n(.*\\n)*hints: A Choose, B Back, L1 R1 Tabs"
+     "match": "hints: A Choose, B Back\\n(.*\\n)*hints: A Change, B Back\\n(.*\\n)*hints: A Choose, B Back\\n(.*\\n)*hints: A Open, X Play, B Quit\\n(.*\\n)*hints: B Back, L1 R1 Tabs\\n(.*\\n)*hints: A Choose, B Back, L1 R1 Tabs"
     },
     {
      "type": "no_log",
@@ -637,7 +642,7 @@
   {
    "id": "app-haptics-game-list",
    "rules": [],
-   "expect": "#109, menu haptics on the game list of five games (docs/MENUS.md, Haptics). Up on the first game moves nothing: no tick. X (the list as names): one. Down a game: one. R1 jumps down the three games left: three ticks. L1 back up the four: four, and Down on the very next turn of the loop is one more, held back so it isn't under 40 ms after the last. Down held: one tick for each game it moves to (three), none once it rests on the last. Down from the last row to the dock: one; Up back to the game: one. Nothing else ticks.",
+   "expect": "#109, menu haptics on the game list of five games (docs/MENUS.md, Haptics). Up on the first game moves nothing: no tick. (The list as names, by its setting: X starts a game now, #170.) Down a game: one. R1 jumps down the three games left: three ticks. L1 back up the four: four, and Down on the very next turn of the loop is one more, held back so it isn't under 40 ms after the last. Down held: one tick for each game it moves to (three), none once it rests on the last. Down from the last row to the dock: one; Up back to the game: one. Nothing else ticks.",
    "state": "list",
    "more_games": true,
    "needs": [
@@ -650,8 +655,6 @@
    "golden": [],
    "script": [
     "60 UP",
-    "+4 -",
-    "+6 X",
     "+4 -",
     "+10 DOWN",
     "+4 -",
@@ -672,15 +675,18 @@
     {
      "type": "log",
      "what": "the ticks asked for, and no others",
-     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 3\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 4\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick,\\ held\\ back\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 2\\.0,\\ item\\ 0,3\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
+     "match": "\\A(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 3\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 4\\ ticks\\ \\(menu\\ 1\\.0,\\ item\\ 0,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick,\\ held\\ back\\ \\(menu\\ 1\\.0,\\ item\\ 1,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 2,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 3,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 2\\.0,\\ item\\ 0,3\\)\\n(?:(?!haptics:).*\\n)*haptics:\\ 1\\ tick\\ \\(menu\\ 1\\.0,\\ item\\ 4,0\\)\\n(?:(?!haptics:).*\\n?)*\\Z"
     }
    ],
-   "never_log": []
+   "never_log": [],
+   "settings": {
+    "library_view": "list"
+   }
   },
   {
    "id": "app-list-under-dock",
    "rules": [],
-   "expect": "#140: a game list of 17 (Super Mario World and 16 placeholder games, tagged Single screen only) runs the whole bottom screen, under the dock: the round theme and list / grid buttons and the SELECT Help / START Settings pill float over the games in their glass, no black band. The grid and the names at the top: rows under the dock, the first selected above it. Down nine times: the tenth selected, kept above the dock. Down held to the end: the last game selected and the last row above the dock, the list scrolled as far as it goes. The grid at the end the same.",
+   "expect": "#140: a game list of 17 (Super Mario World and 16 placeholder games, tagged Single screen only) runs the whole bottom screen, under the dock: the round theme and list / grid buttons and the SELECT Help / START Settings pill float over the games in their glass, no black band. The grid and the names at the top: rows under the dock, the first selected above it. Down nine times: the tenth selected, kept above the dock. Down held to the end: the last game selected and the last row above the dock, the list scrolled as far as it goes. The grid at the end the same. (List and grid are switched with the dock's button, R2 then Left, Left, A: X starts a game now, #170.)",
    "state": "list",
    "fill_games": 16,
    "settings": {
@@ -688,7 +694,15 @@
    },
    "script": [
     "60 SHOT:grid-top",
-    "+4 X",
+    "+4 R2",
+    "+4 -",
+    "+4 LEFT",
+    "+4 -",
+    "+4 LEFT",
+    "+4 -",
+    "+4 A",
+    "+4 -",
+    "+4 L2",
     "+4 -",
     "+10 SHOT:names-top",
     "+3 DOWN",
@@ -713,7 +727,15 @@
     "+4 DOWN",
     "+200 -",
     "+10 SHOT:names-end",
-    "+4 X",
+    "+4 R2",
+    "+4 -",
+    "+4 LEFT",
+    "+4 -",
+    "+4 LEFT",
+    "+4 -",
+    "+4 A",
+    "+4 -",
+    "+4 L2",
     "+4 -",
     "+10 SHOT:grid-end"
    ],
@@ -738,19 +760,19 @@
   {
    "id": "app-list-dock-taps",
    "rules": [],
-   "expect": "#140: the game list of 17 as names, rows under the dock. A tap on the pill's edge (not Help or Settings, a row under it) is the dock's: no game chosen. A tap on the theme button turns the light theme on (the dock over the rows in it), a second back. A drag started on the pill scrolls the list; one beside the dock scrolls it back. A tap beside the dock, between the list / grid button and the pill, on the row showing there, chooses that game (the band starts it).",
+   "expect": "#140: the game list of 17 as names, rows under the dock. A tap on the pill's edge (not Help or Settings, a row under it) is the dock's: no game chosen. A tap on the theme button turns the light theme on (the dock over the rows in it), a second back. A drag started on the pill scrolls the list; one beside the dock scrolls it back. A tap beside the dock, between the list / grid button and the pill, on the row showing there, chooses that game: its page opens (#170).",
    "state": "list",
    "fill_games": 16,
    "settings": {
-    "show_all": "1"
+    "show_all": "1",
+    "library_view": "list"
    },
    "golden": [
     "top",
     "theme"
    ],
    "script": [
-    "+60 X",
-    "+4 -",
+    "+64 -",
     "+10 SHOT:top",
     "+4 TAP:bottom:0.75,0.905",
     "+10 TAP:bottom:0.05,0.94",
@@ -778,6 +800,11 @@
      "type": "log",
      "what": "a tap beside the dock chooses the game under it",
      "match": "^library: Test game \\d\\d chosen \\(a tap, beside the dock\\)"
+    },
+    {
+     "type": "log",
+     "what": "the tap opens the game's page",
+     "match": "^game page: opening"
     }
    ]
   },

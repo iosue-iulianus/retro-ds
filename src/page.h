@@ -26,6 +26,8 @@ typedef struct {
 	/* the panel's heading left out (the other screen's header names the page): the room
 	 * kept above the content instead, in layout units; -1: the heading's there */
 	int (*head_pad)(void);
+	/* the L1 and R1 keys at the ends of a bar of tabs (#107) */
+	void (*shoulders)(int scr, SDL_Rect first, SDL_Rect last);
 } PageHost;
 void page_host(const PageHost* h);
 
@@ -40,6 +42,10 @@ void page_heading(int scr, SDL_Rect panel, const char* title, int icon);
 /* how far under the panel's top the page's content starts: under the heading, or the room kept
  * without it */
 int page_head_h(int scr);
+
+/* the L1 and R1 keys left of a bar of tabs' first and right of its last, and how wide one is with its gap */
+void page_shoulders(int scr, SDL_Rect first, SDL_Rect last);
+int page_shoulder_w(int scr, int tabH);
 
 /* the bottom strip: Back at the left (#107), the setup's Next at the
  * right, the room between for one more (Skip, Reset...) */

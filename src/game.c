@@ -2,6 +2,7 @@
  * screens' hookup and the quick bar. The pause menu is pause_menu.c
  * (pause_menu.h: what the two share). */
 #include "game.h"
+#include "gamepage.h"
 #include "icons.h"
 #include "i18n.h"
 #include "android.h"
@@ -2274,8 +2275,41 @@ static void auto_save(void) {
 
 /* The app is being put in the background (Android may kill it there):
  * keep a resume point. Called between frames, from ui_events. */
+/* ---- <state_dir>/<game>.played (#170): how long the game has been played in all and when it
+ * was last, for its page in the game list; the achievements as they stand go in it too (ra.c).
+ * Counted while the game is open and in front (the pause menu too), written as it closes and
+ * when RetroDS goes to the background, where Android may end it without a word. In a scripted
+ * run it's the frames played, so a test's file is the same every time. */
+static Uint64 playMark;       /* counted from here (SDL's ms; 0: not counting) */
+static unsigned long long playFrames; /* (a scripted run: the frames counted so far) */
+static void played_path(char* out, size_t n) {
+	snprintf(out, n, "%s/%s.played", cfg->stateDir, gp.base);
+}
+static void played_begin(void) {
+	playMark = SDL_GetTicks64() + 1, playFrames = frameCount;
+}
+static void played_write(void) {
+	if (!playMark) return;
+	long add = ui_scripted() ? (long) ((frameCount - playFrames) / 60) : (long) ((SDL_GetTicks64() + 1 - playMark) / 1000);
+	playMark += (Uint64) add * 1000, playFrames += (unsigned long long) add * 60;
+	char file[1300], v[40];
+	const char* header = "# written by RetroDS as the game closes: its play time, and its achievements for its page in the game list";
+	played_path(file, sizeof(file));
+	long was = kv_get(file, "seconds", v, sizeof(v)) ? atol(v) : 0;
+	snprintf(v, sizeof(v), "%ld", was + add);
+	kv_set(file, "seconds", v, header);
+	snprintf(v, sizeof(v), "%lld", (long long) gamepage_now());
+	kv_set(file, "last", v, header);
+	char list[1300];
+	snprintf(list, sizeof(list), "%s/%s.achievements", cfg->stateDir, gp.base);
+	ra_page_record(file, list);
+	fprintf(stderr, "played: %ld s more, %ld s in all\n", add, was + add);
+}
+
 static void on_background(void) {
 	auto_save();
+	played_write();
+	playMark = 0; /* (not counted while RetroDS isn't in front) */
 	if (bugPend.pending) {
 		/* (Android may kill the app there: a report waiting for its note saved with what's typed) */
 		char out[200];
@@ -2287,6 +2321,7 @@ static void on_background(void) {
 
 /* Back from Home / the app switcher: paused, rather than straight into the action. */
 static void on_foreground(void) {
+	played_begin();
 	if (!menuOpen) open_menu();
 }
 
@@ -3417,6 +3452,76 @@ void game_keys_reload(void) {
 	nGameKeys = config_kv_keys(gp.settings, 48, gameKeys);
 }
 
+/* The pause menu's settings pages, row by row (a setting's key, or "@name" for a button that
+ * opens something), for a game: Super Mario World's, Yoshi's Island's, Final Fantasy VI's and a
+ * Dreamcast game's own on This game (a Dreamcast game's screen its own setting, #171). The play session's menu, and a game's page in the game list (Settings for this
+ * game, #170: the same rows with no game running). n: how many each page has so far. */
+void game_setting_rows(bool smw, bool yi, bool ff6, bool dc, bool twoScreens, const char* keys[N_PAGES][ROW_MAX], int n[N_PAGES]) {
+#define ROW(pg, key) keys[pg][n[pg]++] = key
+	/* (the pages, owner, Nov 24, 2026: Screens says where things go and how
+	 * big, Look how the pixels look, Fast forward and System the rest) */
+	if (twoScreens) ROW(PG_SCREENS, dc ? "dc_game_screen" : "swap");
+	ROW(PG_SCREENS, "scale");
+	ROW(PG_SCREENS, "map_scale");
+	if (twoScreens) ROW(PG_SCREENS, "screen_gap_mm");
+	ROW(PG_SCREENS, "match_display");
+	ROW(PG_SCREENS, "pause_menu"); /* (the owner, Dec 7, 2026: here too, to try both with the menu open) */
+	ROW(PG_LOOK, "shader");
+	ROW(PG_LOOK, "lcd_strength");
+	ROW(PG_LOOK, "overlays");
+	ROW(PG_LOOK, "overlay_style");
+	ROW(PG_LOOK, "@overlay");
+	if (smw) { /* SMW-20: Super Mario World's own, on This game */
+		ROW(PG_THISGAME, "smw_backdrop");
+		ROW(PG_THISGAME, "smw_panels");
+		ROW(PG_THISGAME, "smw_run_meter");
+		ROW(PG_THISGAME, "smw_hide_status");
+	}
+	if (yi) { /* YI-9, YI-18 */
+		ROW(PG_THISGAME, "yi_background");
+		ROW(PG_THISGAME, "yi_crying");
+		ROW(PG_THISGAME, "yi_beeps");
+	}
+	if (ff6) ROW(PG_THISGAME, "ff6_party_list"); /* FF6-2: the player's way out */
+	if (dc) { /* Flycast's options offered, the VMU's size, the controller window (#171) */
+		ROW(PG_THISGAME, "dc_resolution");
+		ROW(PG_THISGAME, "dc_anisotropic");
+		ROW(PG_THISGAME, "dc_widescreen");
+		ROW(PG_THISGAME, "dc_vga");
+		ROW(PG_THISGAME, "dc_region");
+		ROW(PG_THISGAME, "dc_vmu_size");
+		ROW(PG_THISGAME, "dc_controller");
+	}
+	ROW(PG_CONTROLS, "left_stick_dpad");
+	ROW(PG_CONTROLS, "button_right");
+	ROW(PG_CONTROLS, "button_bottom");
+	ROW(PG_CONTROLS, "button_top");
+	ROW(PG_CONTROLS, "button_left");
+	ROW(PG_CONTROLS, "button_l");
+	ROW(PG_CONTROLS, "button_r");
+	ROW(PG_CONTROLS, "button_l2");
+	ROW(PG_CONTROLS, "button_r2");
+	ROW(PG_CONTROLS, "button_dpad_up");
+	ROW(PG_CONTROLS, "button_dpad_down");
+	ROW(PG_CONTROLS, "button_dpad_left");
+	ROW(PG_CONTROLS, "button_dpad_right");
+	ROW(PG_CONTROLS, "turbo_rate");
+	ROW(PG_FF, "rewind");
+	ROW(PG_FF, "rewind_seconds");
+	ROW(PG_FF, "fast_forward");
+#ifdef __ANDROID__
+	ROW(PG_SYSTEM, "clip_seconds");
+	ROW(PG_SYSTEM, "clip_fps");
+#endif
+	ROW(PG_SYSTEM, "show_fps");
+	ROW(PG_SYSTEM, "frame_buffer");
+	ROW(PG_SYSTEM, "run_ahead");
+	ROW(PG_SYSTEM, "save_on_quit");
+	ROW(PG_SYSTEM, "auto_load");
+	ROW(PG_SYSTEM, "@bug"); /* (Submit a bug report, back in the menu: the owner, Dec 8, 2026; last on the page) */
+#undef ROW
+}
+
 void write_setting(const char* path, const char* header, const Config* c, const Setting* st) {
 	char lines[2][2][24];
 	const char* kv[2][2];
@@ -3503,7 +3608,8 @@ static void take_screenshot(void) {
 	snprintf(dir, sizeof(dir), "%s", cfg->screenshotDir);
 	mkdirs(dir);
 	struct stat st;
-	if (stat(dir, &st) != 0 || !S_ISDIR(st.st_mode)) {
+	/* (a session's run on the device keeps its pictures in its own folder, never the owner's Pictures) */
+	if (cfg->testRun || stat(dir, &st) != 0 || !S_ISDIR(st.st_mode)) {
 		snprintf(dir, sizeof(dir), "%s/screenshots", cfg->stateDir);
 		mkdirs(dir);
 	}
@@ -3525,13 +3631,37 @@ static void take_screenshot(void) {
 	shotCard = false;
 }
 
+/* A clip just saved, for the game's gallery in the game list (#170, gamepage.c): its picture,
+ * the game's screen as it is now (the clip's last moment), kept in <state_dir>/clip-pictures
+ * as <the clip's file name>.png (not beside the clip: Android's own gallery would list it),
+ * and its length in lengths.cfg there. */
+static void clip_gallery_picture(const char* path, double seconds) {
+	char dir[1200], f[2700], len[96];
+	const char* name = strrchr(path, '/') ? strrchr(path, '/') + 1 : path;
+	snprintf(dir, sizeof(dir), "%s/clip-pictures", cfg->stateDir);
+	mkdirs(dir);
+	snprintf(f, sizeof(f), "%s/%s", dir, name);
+	slot_pic_write(f); /* (<f>.png: the game's picture, as a save state's) */
+	snprintf(f, sizeof(f), "%s/lengths.cfg", dir);
+	/* its length, and where the game's picture is in the clip's frame (ten-thousandths of the
+	 * frame: x y w h), so the gallery plays the game alone, not both screens stacked */
+	float place[4];
+	int s = game_screen();
+	SDL_Rect pic = ui_image_rect(s, picW, picH, cfg->scale), sr = screens[s].rect;
+	if (clip_screen_place(s, place) && sr.w > 0 && sr.h > 0 && pic.w > 0 && pic.h > 0)
+		snprintf(len, sizeof(len), "%d %d %d %d %d", (int) (seconds + 0.5), (int) ((place[0] + place[2] * pic.x / sr.w) * 10000), (int) ((place[1] + place[3] * pic.y / sr.h) * 10000),
+		         (int) (place[2] * pic.w / sr.w * 10000), (int) (place[3] * pic.h / sr.h * 10000));
+	else snprintf(len, sizeof(len), "%d", (int) (seconds + 0.5));
+	kv_set(f, name, len, "# written by RetroDS: each saved clip's length (seconds) and the game's picture's place in it (for the game's gallery)");
+}
+
 /* Save Clip (issue #28): the last seconds of play, written on a thread of
  * clip.c's own as <Pictures/RetroDS>/<game>-YYYYMMDD-HHMMSS.mp4; the message
  * when it's done comes from the loop (clip_poll). */
 bool save_clip(void) {
 	char dir[600], path[1400];
 #ifdef __ANDROID__
-	if (!android_media_dir(true, dir, sizeof(dir)))
+	if (cfg->testRun || !android_media_dir(true, dir, sizeof(dir))) /* (a session's run on the device: its own folder, never the owner's Pictures) */
 #endif
 	{
 		snprintf(dir, sizeof(dir), "%s/clips", cfg->stateDir);
@@ -3890,69 +4020,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_EXIT;
 	ui_color_correction(cfg->colorCorrection); /* (Display > Color Correction, for this session's pictures) */
 	ui_shader(cfg->shader);
-#define ROW(pg, key) rowKeys[pg][rowN[pg]++] = key
-	/* (the pages, owner, Nov 24, 2026: Screens says where things go and how
-	 * big, Look how the pixels look, Fast forward and System the rest) */
-	if (nScreens >= 2) ROW(PG_SCREENS, dcScreen ? "dc_game_screen" : "swap");
-	ROW(PG_SCREENS, "scale");
-	ROW(PG_SCREENS, "map_scale");
-	if (nScreens >= 2) ROW(PG_SCREENS, "screen_gap_mm");
-	ROW(PG_SCREENS, "match_display");
-	ROW(PG_SCREENS, "pause_menu"); /* (the owner, Dec 7, 2026: here too, to try both with the menu open) */
-	ROW(PG_LOOK, "shader");
-	ROW(PG_LOOK, "lcd_strength");
-	ROW(PG_LOOK, "overlays");
-	ROW(PG_LOOK, "overlay_style");
-	ROW(PG_LOOK, "@overlay");
-	if (mw) { /* SMW-20: Super Mario World's own, on This game */
-		ROW(PG_THISGAME, "smw_backdrop");
-		ROW(PG_THISGAME, "smw_panels");
-		ROW(PG_THISGAME, "smw_run_meter");
-		ROW(PG_THISGAME, "smw_hide_status");
-	}
-	if (yiOn) { /* YI-9, YI-18 */
-		ROW(PG_THISGAME, "yi_background");
-		ROW(PG_THISGAME, "yi_crying");
-		ROW(PG_THISGAME, "yi_beeps");
-	}
-	if (f6) ROW(PG_THISGAME, "ff6_party_list"); /* FF6-2: the player's way out */
-	if (emu.sys && emu.sys->id == SYS_DC) {
-		ROW(PG_THISGAME, "dc_resolution");
-		ROW(PG_THISGAME, "dc_anisotropic");
-		ROW(PG_THISGAME, "dc_widescreen");
-		ROW(PG_THISGAME, "dc_vga");
-		ROW(PG_THISGAME, "dc_region");
-		ROW(PG_THISGAME, "dc_vmu_size");
-		ROW(PG_THISGAME, "dc_controller");
-	}
-	ROW(PG_CONTROLS, "left_stick_dpad");
-	ROW(PG_CONTROLS, "button_right");
-	ROW(PG_CONTROLS, "button_bottom");
-	ROW(PG_CONTROLS, "button_top");
-	ROW(PG_CONTROLS, "button_left");
-	ROW(PG_CONTROLS, "button_l");
-	ROW(PG_CONTROLS, "button_r");
-	ROW(PG_CONTROLS, "button_l2");
-	ROW(PG_CONTROLS, "button_r2");
-	ROW(PG_CONTROLS, "button_dpad_up");
-	ROW(PG_CONTROLS, "button_dpad_down");
-	ROW(PG_CONTROLS, "button_dpad_left");
-	ROW(PG_CONTROLS, "button_dpad_right");
-	ROW(PG_CONTROLS, "turbo_rate");
-	ROW(PG_FF, "rewind");
-	ROW(PG_FF, "rewind_seconds");
-	ROW(PG_FF, "fast_forward");
-#ifdef __ANDROID__
-	ROW(PG_SYSTEM, "clip_seconds");
-	ROW(PG_SYSTEM, "clip_fps");
-#endif
-	ROW(PG_SYSTEM, "show_fps");
-	ROW(PG_SYSTEM, "frame_buffer");
-	ROW(PG_SYSTEM, "run_ahead");
-	ROW(PG_SYSTEM, "save_on_quit");
-	ROW(PG_SYSTEM, "auto_load");
-	ROW(PG_SYSTEM, "@bug"); /* (Submit a bug report, back in the menu: the owner, Dec 8, 2026; last on the page) */
-#undef ROW
+	game_setting_rows(mw != NULL, yiOn, f6, emu.sys && emu.sys->id == SYS_DC, nScreens >= 2, rowKeys, rowN);
 	set_page(0);
 	slot_pick_newest();
 
@@ -3985,6 +4053,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ui_osd_long("Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.");
 		}
 	}
+	played_begin();
 	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: up from the start) */
 	wipe_pump();
 	rewind_setup();
@@ -4860,6 +4929,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			{
 				char clipPath[1400];
 				int saved = clip_poll(clipPath, sizeof(clipPath));
+				if (saved > 0) clip_gallery_picture(clipPath, clip_saved_seconds());
 				if (saved > 0 && clipCard && cardPx) card_open(clipPath, true, clip_saved_seconds());
 				else if (saved) ui_osd(saved > 0 ? "Clip saved" : "Clip failed");
 				if (saved) clipCard = false;
@@ -5018,6 +5088,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		noteOpen = false;
 	}
 	auto_save();
+	played_write();
+	playMark = 0;
 	ra_game_end();
 	clip_stop();
 	if (audio) SDL_CloseAudioDevice(audio);
