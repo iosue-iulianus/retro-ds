@@ -8,9 +8,20 @@
  * repository): Flycast's MK-51117.A1.bin (Sonic Adventure 2, one save) and
  * the same card back from a real Dreamcast through the VMU Pro,
  * vmupro-roundtrip/RDSTEST-1.vmu (a second save beside the first). Without
- * them those checks are skipped (said so). */
+ * them those checks are skipped (said so).
+ *
+ * The link (src/vmupro.c) is tested against the VMU Pro app's own code
+ * (tools/vmupro-link/main/sync_proto.c), served on this PC's loopback
+ * with a scratch folder for the VMU Pro's SD card. */
 #include "../src/vmucard.h"
+#include "../src/vmupro.h"
 #include "../src/vmusync.h"
+#include "vmupro-link/main/sync_proto.h"
+
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <pthread.h>
+#include <sys/socket.h>
 
 #include <dirent.h>
 #include <stdio.h>
@@ -268,6 +279,96 @@ static void test_backups(void) {
 	                                    && count_files(folder, NULL) == 5);
 }
 
+/* the VMU Pro app's side, on the PC: POSIX's files for the firmware's */
+static char sdcard[600];
+static bool posix_exists(const char* path) { return access(path, F_OK) == 0; }
+static long posix_size(const char* path) {
+	struct stat st;
+	return stat(path, &st) == 0 ? (long) st.st_size : -1;
+}
+static void posix_make_folder(const char* path) { mkdir(path, 0755); }
+
+static void* app_thread(void* arg) {
+	int listener = (int) (intptr_t) arg;
+	static uint8_t buf[SYNC_MSG_MAX], back[SYNC_CARD_BYTES];
+	SyncHost host = { sdcard, posix_exists, posix_size, posix_make_folder, NULL, NULL };
+	for (;;) {
+		int c = accept(listener, NULL, NULL);
+		if (c < 0) return NULL;
+		sync_serve(c, &host, buf, back);
+		close(c);
+	}
+}
+
+static void test_link(void) {
+	snprintf(sdcard, sizeof(sdcard), "%s/sdcard", scratch);
+	mkdir(sdcard, 0755);
+
+	SyncHost host = { "/sdcard", posix_exists, posix_size, posix_make_folder, NULL, NULL };
+	char path[200], folder[160];
+	uint32_t at;
+	check("a card's path", sync_card_path(&host, (const uint8_t*) "\x07MK51117\x01", 9, path, sizeof(path), folder, sizeof(folder), &at)
+	                           && !strcmp(path, "/sdcard/Dreamcast/MK51117/MK51117-1.vmu") && !strcmp(folder, "/sdcard/Dreamcast/MK51117") && at == 9);
+	check("channel 12's path", sync_card_path(&host, (const uint8_t*) "\x06T1204N\x0c", 8, path, sizeof(path), folder, sizeof(folder), &at)
+	                               && !strcmp(path, "/sdcard/Dreamcast/T1204N/T1204N-12.vmu"));
+	check("an id with a dash is refused", !sync_card_path(&host, (const uint8_t*) "\x08MK-51117\x01", 10, path, sizeof(path), folder, sizeof(folder), &at));
+	check("an id going up a folder is refused", !sync_card_path(&host, (const uint8_t*) "\x02..\x01", 4, path, sizeof(path), folder, sizeof(folder), &at));
+	check("channel 0 is refused", !sync_card_path(&host, (const uint8_t*) "\x07MK51117\x00", 9, path, sizeof(path), folder, sizeof(folder), &at));
+	check("channel 100 is refused", !sync_card_path(&host, (const uint8_t*) "\x07MK51117\x64", 9, path, sizeof(path), folder, sizeof(folder), &at));
+	check("a name cut short is refused", !sync_card_path(&host, (const uint8_t*) "\x07MK51117", 8, path, sizeof(path), folder, sizeof(folder), &at));
+
+	int listener = socket(AF_INET, SOCK_STREAM, 0);
+	struct sockaddr_in me = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+	socklen_t len = sizeof(me);
+	if (bind(listener, (struct sockaddr*) &me, sizeof(me)) != 0 || listen(listener, 4) != 0 || getsockname(listener, (struct sockaddr*) &me, &len) != 0) {
+		check("a loopback port for the app", false);
+		return;
+	}
+	int port = ntohs(me.sin_port);
+	pthread_t t;
+	pthread_create(&t, NULL, app_thread, (void*) (intptr_t) listener);
+	pthread_detach(t);
+
+	VmuPro v;
+	check("connected to the app", vmupro_connect(&v, "127.0.0.1", port, 2000));
+	check("it says it's RetroDS's", !strncmp(v.who, "retrods-sync 1", 14));
+	check("a card that isn't there: size 0", vmupro_card_size(&v, "MK51117", 1) == 0 && !v.error[0]);
+	static uint8_t c[VMU_CARD_BYTES], got[VMU_CARD_BYTES];
+	check("a card that isn't there: not read, no error", !vmupro_card_get(&v, "MK51117", 1, got) && !v.error[0]);
+	format(c);
+	add_save(c, "SONIC2___S01", "SONIC ADVENTURE2", 18, 2026, 12, 19, 0xA5);
+	check("a card written", vmupro_card_put(&v, "MK51117", 1, c));
+	char file[800];
+	snprintf(file, sizeof(file), "%s/Dreamcast/MK51117/MK51117-1.vmu", sdcard);
+	size_t n = 0;
+	uint8_t* on_card = read_file(file, &n);
+	check("it's on the VMU Pro's card, byte for byte", on_card && n == VMU_CARD_BYTES && !memcmp(on_card, c, n));
+	free(on_card);
+	check("its size", vmupro_card_size(&v, "MK51117", 1) == VMU_CARD_BYTES);
+	check("read back whole", vmupro_card_get(&v, "MK51117", 1, got) && !memcmp(got, c, sizeof(c)));
+	static uint8_t zeros[VMU_CARD_BYTES];
+	check("128 KB that aren't a VMU card: refused", !vmupro_card_put(&v, "MK51117", 2, zeros) && strstr(v.error, "refused"));
+	snprintf(file, sizeof(file), "%s/Dreamcast/MK51117/MK51117-2.vmu", sdcard);
+	check("and nothing written", access(file, F_OK) != 0);
+	check("an id with a dash: refused by the app", !vmupro_card_put(&v, "MK-5111", 1, c) && strstr(v.error, "refused"));
+	check("still connected after refusals", vmupro_card_size(&v, "MK51117", 1) == VMU_CARD_BYTES);
+	check("an id too long: refused here", vmupro_card_size(&v, "ABCDEFGHIJKLMNOP", 1) == -1 && v.error[0]);
+	vmupro_close(&v);
+	check("closed", v.sock < 0);
+	check("connected again", vmupro_connect(&v, "127.0.0.1", port, 2000) && vmupro_card_size(&v, "MK51117", 1) == VMU_CARD_BYTES);
+	vmupro_close(&v);
+	check("not an address: refused", !vmupro_connect(&v, "vmupro.local", port, 500) && strstr(v.error, "address"));
+
+	/* nothing listening there */
+	int gone = socket(AF_INET, SOCK_STREAM, 0);
+	struct sockaddr_in g = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK) };
+	len = sizeof(g);
+	bind(gone, (struct sockaddr*) &g, sizeof(g));
+	getsockname(gone, (struct sockaddr*) &g, &len);
+	close(gone);
+	check("no app there: not connected, said why", !vmupro_connect(&v, "127.0.0.1", ntohs(g.sin_port), 500) && strstr(v.error, "no answer"));
+}
+
 /* the owner's cards from the device test, when they're here */
 static void test_real(const char* cards) {
 	char p1[4200], p2[4200];
@@ -318,6 +419,7 @@ int main(int argc, char** argv) {
 	test_rule();
 	test_records();
 	test_backups();
+	test_link();
 	test_real(cards);
 
 	char rm[600];

@@ -145,13 +145,14 @@ test-version: tools/test_version.c src/version.c src/version.h
 	$(CC) $(CFLAGS) -o $(OUT)/test-version tools/test_version.c src/version.c
 	$(OUT)/test-version
 
-# tests for reading VMU cards and the VMU Pro sync's rule, records and backups
-# (tools/test_vmu.c, issue #175); VMU_CARDS: the real cards from the device test,
+# tests for reading VMU cards, the VMU Pro sync's rule, records and backups, and the
+# link against the VMU Pro app's own code (tools/test_vmu.c, issue #175); VMU_CARDS: the real cards from the device test,
 # never committed (skipped if they aren't there)
 VMU_CARDS ?= ../test-data/dreamcast
-test-vmu: tools/test_vmu.c src/vmucard.c src/vmucard.h src/vmusync.c src/vmusync.h src/sha256.c src/sha256.h
+VMU_SRC := src/vmucard.c src/vmusync.c src/vmupro.c src/sha256.c tools/vmupro-link/main/sync_proto.c
+test-vmu: tools/test_vmu.c $(VMU_SRC) src/vmucard.h src/vmusync.h src/vmupro.h src/sha256.h tools/vmupro-link/main/sync_proto.h
 	@mkdir -p $(OUT)
-	$(CC) $(CFLAGS) -o $(OUT)/test-vmu tools/test_vmu.c src/vmucard.c src/vmusync.c src/sha256.c
+	$(CC) $(CFLAGS) -o $(OUT)/test-vmu tools/test_vmu.c $(VMU_SRC) -lpthread
 	$(OUT)/test-vmu $(VMU_CARDS)
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is

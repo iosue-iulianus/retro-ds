@@ -71,7 +71,9 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "VERSION", "LIC
              "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*",
              # (tools the suite doesn't run: by hand, for research or for the owner's mockups)
              "tools/explore_bits.py", "tools/sharkport.py", "tools/ramdiff.py", "tools/logo_transparent.py", "tools/mockups.py",
-             "tools/suite_check.py"]
+             "tools/suite_check.py",
+             # (the VMU Pro's apps, built with its own SDK: tools/vmupro-link/build.sh; their shared sync code is SHARED, make test-vmu runs it)
+             "tools/vmupro-link/*"]
 
 # the pause menu (#103): drawn and driven between frames, apart from the
 # loop (src/game.c and pause_menu.h, SHARED). A change to it alone runs
@@ -121,9 +123,9 @@ SHARED = ["Makefile",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c", "assets/sounds/*", "tools/embed_sounds.py",
           "src/mapcap.[ch]", "src/mapper.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/secret.[ch]", "src/sgdb.[ch]",
           "src/sgdb_ui.c", "src/sha256.[ch]", "src/json.[ch]", "src/retrodx.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
-          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmusync.[ch]", "src/wipe.[ch]", "src/retrodx_launch*.[ch]", "src/writes.h",
+          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmupro.[ch]", "src/vmusync.[ch]", "src/wipe.[ch]", "src/retrodx_launch*.[ch]", "src/writes.h",
           # the harness, the test programs and the suite's tools
-          "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/test_audiorate.c", "tools/test_version.c", "tools/test_vmu.c", "tools/androidtest/*",
+          "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/test_audiorate.c", "tools/test_version.c", "tools/test_vmu.c", "tools/vmupro-link/main/sync_proto.[ch]", "tools/androidtest/*",
           "tools/check_games.py", "tools/duo_run.py", "tools/games.py", "tools/look.py", "tools/regress.py", "tools/replay.py",
           "tools/sheet.py", "tools/theme_check.py", "tools/lsan_keep.c", "tests/lsan.supp"]
 
