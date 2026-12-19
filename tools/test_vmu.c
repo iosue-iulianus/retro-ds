@@ -119,6 +119,31 @@ static void test_cards(void) {
 	check("a save, not a VMU game", !card.files[0].game && !card.files[0].copy_protected);
 	uint32_t icon[VMU_ICON * VMU_ICON];
 	check("a save with no icons in its header: none", !vmucard_icon(c, sizeof(c), &card.files[0], icon));
+
+	/* the organizer on made cards */
+	static uint8_t d1[VMU_CARD_BYTES];
+	format(d1);
+	check("a save copied onto a blank card", vmucard_copy(c, &card.files[1], d1) == VMUCARD_OK);
+	VmuCard* dc = malloc(sizeof(VmuCard));
+	vmucard_read(d1, sizeof(d1), dc);
+	check("it reads there, at the top blocks, the first entry", dc->ok && dc->count == 1 && !strcmp(dc->files[0].name, "RE_CV000.SYS")
+	                                                          && dc->files[0].first_block == 199 && dc->files[0].dir_slot == 0 && dc->free_blocks == 198);
+	check("its blocks the same bytes", !memcmp(d1 + 199 * VMU_BLOCK, c + card.files[1].first_block * VMU_BLOCK, VMU_BLOCK));
+	static uint8_t full[VMU_CARD_BYTES];
+	format(full);
+	add_save(full, "BIG_______01", "BIG", 190, 2026, 1, 1, 0x11);
+	check("not enough room: refused", vmucard_copy(c, &card.files[0], full) == VMUCARD_NO_ROOM);
+	static uint8_t prot[VMU_CARD_BYTES];
+	memcpy(prot, c, sizeof(prot));
+	prot[card.files[0].dir_block * VMU_BLOCK + card.files[0].dir_slot * 32 + 1] = 0xFF;
+	vmucard_read(prot, sizeof(prot), dc);
+	check("a copy-protected save: refused", vmucard_copy(prot, &dc->files[0], d1) == VMUCARD_PROTECTED);
+	vmucard_read(d1, sizeof(d1), dc);
+	check("deleted: the blank card again", vmucard_delete(d1, &dc->files[0]) == VMUCARD_OK);
+	vmucard_read(d1, sizeof(d1), dc);
+	check("no saves, 200 blocks free", dc->ok && dc->count == 0 && dc->free_blocks == 200);
+	check("a stale file (deleted already): refused", vmucard_delete(d1, &card.files[0]) == VMUCARD_BAD);
+	free(dc);
 	check("the newest save's date", vmucard_newest(&card) == 20261219221500LL);
 
 	/* cards that aren't VMU cards */
@@ -415,6 +440,30 @@ static void test_real(const char* cards) {
 	vmusync_side(&duo, flycast, l1);
 	vmusync_side(&pro, back, l2);
 	check("synced from the Duo, saved on the Dreamcast: back to the Duo", vmusync_decide(&duo, &pro, duo.hash) == VMUSYNC_TO_DUO);
+
+	/* the organizer's copy against the console's own: the second save
+	 * copied onto Flycast's card gives the card the Dreamcast wrote */
+	static uint8_t made[VMU_CARD_BYTES];
+	memcpy(made, flycast, VMU_CARD_BYTES);
+	vmucard_read(back, l2, &card);
+	int s2i = -1;
+	for (int i = 0; i < card.count; ++i)
+		if (!strcmp(card.files[i].name, "SONIC2___S02")) s2i = i;
+	check("the second save copied onto Flycast's card", s2i >= 0 && vmucard_copy(back, &card.files[s2i], made) == VMUCARD_OK);
+	int differ = 0;
+	for (int i = 0; i < VMU_CARD_BYTES; ++i) differ += made[i] != back[i];
+	check("it gives the card the Dreamcast wrote, byte for byte", differ == 0);
+	if (differ) printf("  %d bytes differ\n", differ);
+	check("copied again: the same name is refused", vmucard_copy(back, &card.files[s2i], made) == VMUCARD_SAME_NAME);
+	/* and deleted again: Flycast's card as it was, but for the bytes a delete leaves */
+	vmucard_read(made, VMU_CARD_BYTES, &card);
+	int k2 = -1;
+	for (int i = 0; i < card.count; ++i)
+		if (!strcmp(card.files[i].name, "SONIC2___S02")) k2 = i;
+	check("the second save deleted", k2 >= 0 && vmucard_delete(made, &card.files[k2]) == VMUCARD_OK);
+	vmucard_read(made, VMU_CARD_BYTES, &card);
+	check("one save left, 182 blocks free", card.ok && card.count == 1 && card.free_blocks == 182);
+	check("its block table and directory as Flycast's were", !memcmp(made + 241 * VMU_BLOCK, flycast + 241 * VMU_BLOCK, 15 * VMU_BLOCK));
 	free(flycast), free(back);
 }
 

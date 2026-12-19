@@ -1,6 +1,7 @@
 #include "vmucard.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* the root block's fields (offsets in block 255) */
@@ -81,6 +82,7 @@ void vmucard_read(const uint8_t* data, size_t len, VmuCard* out) {
 			f->game = ent[ENT_TYPE] == 0xCC;
 			f->copy_protected = ent[ENT_PROTECT] == 0xFF;
 			f->first_block = u16(ent + ENT_FIRST);
+			f->dir_block = (uint16_t) blk, f->dir_slot = (uint8_t) e;
 			f->blocks = u16(ent + ENT_BLOCKS);
 			unsigned header = u16(ent + ENT_HEADER);
 			const uint8_t* w = ent + ENT_WHEN;
@@ -164,4 +166,94 @@ bool vmucard_icon(const uint8_t* data, size_t len, const VmuFile* f, uint32_t ou
 		out[2 * i + 1] = pal[h[0x80 + i] & 15];
 	}
 	return true;
+}
+
+static void put16(uint8_t* p, unsigned v) {
+	p[0] = (uint8_t) v, p[1] = (uint8_t) (v >> 8);
+}
+
+/* the file's directory entry on its card, if it's still what was read */
+static const uint8_t* entry_of(const uint8_t* card, const VmuFile* f) {
+	if (f->dir_block < 241 || f->dir_block > 253 || f->dir_slot >= VMU_BLOCK / 32) return NULL;
+	const uint8_t* ent = card + f->dir_block * VMU_BLOCK + f->dir_slot * 32;
+	if ((ent[ENT_TYPE] != 0x33 && ent[ENT_TYPE] != 0xCC) || u16(ent + ENT_FIRST) != f->first_block) return NULL;
+	return ent;
+}
+
+int vmucard_copy(const uint8_t* src, const VmuFile* f, uint8_t* dst) {
+	VmuCard* a = malloc(sizeof(VmuCard));
+	VmuCard* b = malloc(sizeof(VmuCard));
+	int r = VMUCARD_BAD;
+	if (!a || !b) goto out;
+	vmucard_read(src, VMU_CARD_BYTES, a);
+	vmucard_read(dst, VMU_CARD_BYTES, b);
+	const uint8_t* ent = entry_of(src, f);
+	if (!a->ok || !b->ok || !ent) goto out;
+	if (f->game) {
+		r = VMUCARD_GAME_FILE;
+		goto out;
+	}
+	if (f->copy_protected) {
+		r = VMUCARD_PROTECTED;
+		goto out;
+	}
+	for (int i = 0; i < b->count; ++i)
+		if (!strcmp(b->files[i].name, f->name)) {
+			r = VMUCARD_SAME_NAME;
+			goto out;
+		}
+	/* the first empty directory entry */
+	uint8_t* slot = NULL;
+	for (int blk = 253; blk > 240 && !slot; --blk)
+		for (int e = 0; e < VMU_BLOCK / 32 && !slot; ++e) {
+			uint8_t* d = dst + blk * VMU_BLOCK + e * 32;
+			if (d[ENT_TYPE] != 0x33 && d[ENT_TYPE] != 0xCC) slot = d;
+		}
+	if (!slot) {
+		r = VMUCARD_DIR_FULL;
+		goto out;
+	}
+	/* the source's blocks in order, and as many free ones on dst from the top */
+	const uint8_t* sfat = src + 254 * VMU_BLOCK;
+	uint8_t* dfat = dst + 254 * VMU_BLOCK;
+	unsigned from[200], to[200], n = 0;
+	for (unsigned blk = f->first_block; blk < 200 && n < f->blocks; blk = u16(sfat + 2 * blk)) {
+		from[n++] = blk;
+		if (u16(sfat + 2 * blk) == FAT_END) break;
+	}
+	if (n != f->blocks) goto out;
+	unsigned k = 0;
+	for (int blk = 199; blk >= 0 && k < n; --blk)
+		if (u16(dfat + 2 * blk) == FAT_FREE) to[k++] = (unsigned) blk;
+	if (k < n) {
+		r = VMUCARD_NO_ROOM;
+		goto out;
+	}
+	for (unsigned i = 0; i < n; ++i) {
+		memcpy(dst + to[i] * VMU_BLOCK, src + from[i] * VMU_BLOCK, VMU_BLOCK);
+		put16(dfat + 2 * to[i], i + 1 < n ? to[i + 1] : FAT_END);
+	}
+	memcpy(slot, ent, 32);
+	put16(slot + ENT_FIRST, to[0]);
+	r = VMUCARD_OK;
+out:
+	free(a);
+	free(b);
+	return r;
+}
+
+int vmucard_delete(uint8_t* card, const VmuFile* f) {
+	uint8_t* ent = (uint8_t*) entry_of(card, f);
+	if (!ent) return VMUCARD_BAD;
+	if (f->game) return VMUCARD_GAME_FILE; /* (not yet: none of the owner's cards has one) */
+	uint8_t* fat = card + 254 * VMU_BLOCK;
+	unsigned blk = f->first_block, n = 0;
+	while (blk < 200 && n++ < 200) {
+		unsigned next = u16(fat + 2 * blk);
+		put16(fat + 2 * blk, FAT_FREE);
+		if (next == FAT_END) break;
+		blk = next;
+	}
+	memset(ent, 0, 32);
+	return VMUCARD_OK;
 }

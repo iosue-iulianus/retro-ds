@@ -30,6 +30,8 @@ typedef struct {
 	uint16_t first_block;
 	uint16_t blocks;      /* its size in blocks, as its directory entry says */
 	uint16_t header_block; /* the block its header (title, icon) is in; 0xFFFF: none found */
+	uint16_t dir_block;   /* where its directory entry is: the block, and the entry in it */
+	uint8_t dir_slot;
 	/* when it was saved, from its directory entry (the console's or
 	 * Flycast's clock): 2026, 12, 19, 22, 15, 0; all 0 when unset */
 	int year, month, day, hour, minute, second;
@@ -61,6 +63,27 @@ long long vmucard_newest(const VmuCard* card);
  * row at a time from the top). False if it has none. */
 #define VMU_ICON 32
 bool vmucard_icon(const uint8_t* data, size_t len, const VmuFile* f, uint32_t out[VMU_ICON * VMU_ICON]);
+
+/* The organizer (#174, folded into #175): a save copied onto another card,
+ * or deleted, as the console's own file manager does it. The save's blocks
+ * are copied as they are (a save's bytes never change: Philosophy 2); only
+ * the card's block table and directory change. A copy takes the highest
+ * free blocks, from 199 down, and the first empty directory entry, as the
+ * console does (the device test, Dec 19, 2026: a Dreamcast wrote a second
+ * save of 18 blocks into 181 to 164 and the directory's second entry). The
+ * card is changed only when the result is VMUCARD_OK. */
+enum {
+	VMUCARD_OK,
+	VMUCARD_BAD,        /* a card isn't a VMU card, or the save isn't on it */
+	VMUCARD_NO_ROOM,    /* not enough free blocks */
+	VMUCARD_SAME_NAME,  /* a file of that name is on the card already */
+	VMUCARD_PROTECTED,  /* the save is copy protected (the console won't copy it either) */
+	VMUCARD_GAME_FILE,  /* a VMU game, which has to start at block 0: not copied */
+	VMUCARD_DIR_FULL,   /* no empty directory entry */
+};
+/* f: a file of src, as vmucard_read read it */
+int vmucard_copy(const uint8_t* src, const VmuFile* f, uint8_t* dst);
+int vmucard_delete(uint8_t* card, const VmuFile* f);
 
 /* A Dreamcast product number as the VMU Pro names a game's cards: without
  * its dashes and spaces ("MK-51117" -> "MK51117", "T-1204N" -> "T1204N").
