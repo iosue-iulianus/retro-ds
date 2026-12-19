@@ -332,7 +332,11 @@ open on the list's screen (`hint()`, `draw_hint_pill` in `library.c`):
 
 | Open | The pill |
 |---|---|
-| the game list | A Play, B Quit, and Y Art with SteamGridDB on |
+| the game list | A Open, X Play, B Quit, and Y Art with SteamGridDB on |
+| a game's page | A Continue on Continue (A Start with nothing to continue from), A Load on a save state, A Choose on a button; B Back |
+| a game's achievements | none: the page's own header has its keys, as in a game |
+| a game's gallery | A Share, X Delete (X Delete? once asked), B Back |
+| Settings for this game | A Change (A Choose on Back), B Back, X As all games on a row with its own value, L1 R1 Tabs |
 | Settings' first page, System, Updates, Folders | A Choose, B Back |
 | a page of rows, a two-pane page | A Change on a setting (A Choose on a group, an action or Back), B Back |
 | Look and Feel's Unlock sound rows | A Change, B Back, X Preview |
@@ -400,6 +404,169 @@ ES-DE's switch edits ES-DE's `custom_systems` (`esde.c`), greyed out when
 ES-DE isn't installed. RetroAchievements' group has its sign-in and a row,
 **Banner style: Look and Feel**, that opens Look and Feel at its
 Achievements group (its look is there, as SteamGridDB's art's is; #84).
+
+## A game's page
+
+**A (or a tap) on a game in the list opens its page; X starts the game
+straight away**, as A did until 2.0 (#170; the owner, Dec 18, 2026: "X to
+launch straight into the game and A to go to the game screen that way start
+and select stayed the same"). START is still Settings and SELECT Help. X no
+longer switches list and grid: that's the dock's button alone (a tap, or R2
+then A). NFL 2K5 has no page: A starts it, as X (it plays in RetroDX).
+
+The page (`gamepage.c`; the owner's picks from lettered mockups at the
+Duo's, the Thor's and the Pocket DS's sizes, Dec 19, 2026) takes the list's
+whole screen. It reads what RetroDS already keeps for the game, and one
+small file, `<game>.played` (below):
+
+- **Continue**, chosen as the page opens, so A, A starts the game: a key
+  of the player's Color with the picture of the state it loads, its name
+  ("Where you left off", "Slot 2") and when it was saved. It is what
+  starting the game resumes from (`game.c`'s `resume_newest`): the save
+  made on quit with Save on quit on, else the newest slot. With nothing to
+  continue from the key says **Start** ("From your save" and its date, or
+  "A new game").
+- **Save states**: the latest four as pictures (three on a narrow screen,
+  the Thor's), newest first, each with its slot and date: the quick save
+  and the ten slots. A on one starts the game from it. An older state with
+  no picture has a dark plate.
+- **Achievements**, for a game played while signed in: how many of the
+  set with its bar; **Recently unlocked**, the five latest as their badges
+  with the latest one's name; **Almost there**, the locked ones furthest
+  along with how far each is ("8/10") and a bar, for achievements the set
+  counts progress for. (The owner, Dec 18, 2026, in place of a line on what
+  the game's second screen does: "that just seems like cheap real estate".)
+- Along the bottom: **Achievements** (only for a game with a set kept,
+  below), **Gallery** with how many (only with clips or screenshots of the
+  game), **Settings for this game**. (Start from your save was here in the
+  first build; the owner, Dec 19, 2026: "instead of 'start from your save'
+  can we show achievements?")
+
+What isn't there is left out, not explained (the owner's pick): a game
+never played has Start and Settings for this game. A game without a second
+screen of RetroDS's own has the same page.
+
+**The other screen** keeps the list's art and the game's own logo exactly
+where the list has them (the owner's pick: "A", over the game's name in
+words); the plate that held the game's picture holds the facts: **played**
+("17 h 42 m", or "12 min" under an hour), **achievements** ("34 / 70") and
+**Last played** ("Today, 5:07 PM", "Yesterday, ...", then the date). With
+SteamGridDB off the game's picture stays large and the facts are one line
+under it.
+
+**Buttons**: the D-pad moves between Continue, the save states and the
+buttons; **A uses the chosen key**: Continue, a save state, a button; B (or
+Back) returns to the list at the same game; a tap on a key uses it. **X
+does nothing on the page** and has no hint (the owner, Dec 19, 2026: "A
+should just be to select continue, or a state if selected. X and its hint
+has no reason to exist"). Starting from the page loads what was chosen
+whatever Auto-load says (Continue's state, a save state); X on the list
+follows Auto-load, as A always did.
+
+**Opening and closing** (the owner's pick of four from recordings: "part"):
+the list parts round the game's row, the rows above it going up and off
+and the ones under it down, the row's key grows into Continue's, and the
+page's parts come up one after the other; 0.38 s, eased as the start's
+band. B back is the same, the other way. On the other screen the game's
+picture gives way to the facts on its plate.
+
+**The start's band leaves from the key the game was started with** (#95's
+band; the owner's pick, Dec 19, 2026, and "yes" to one start animation
+everywhere): Continue's key or a save state's tile on the page, the game's
+row or tile for X on the list, grow into the band in the player's Color;
+the logo keeps its underline. A game sent by a frontend still starts from
+the logo's underline (no key was pressed in RetroDS).
+
+**Settings and Help grow out of their keys in the dock's pill** the same
+way (the owner, Dec 19, 2026: "the same grown animation for the settings
+and help pills on the game list"; `library.c`'s `dockAnim`): START
+Settings', or SELECT Help's, grows into the panel, a round shape in the
+panel's color with its thin rim, and the panel's parts come up once it's
+most of the way; 0.32 s, eased as the page's. Closing (B or Back, from
+Settings' first page) is the same, the other way. On the other screen
+Settings' header comes in over the list's art, and goes. **A button
+pressed while it grows puts the panel there at once and counts**: no
+press is lost to it. Settings opened at another page (Y with no
+SteamGridDB key yet, a game closed to sign in) is there at once. The
+panel is kept as a picture while it moves (its glass is made for one
+size). In a scripted run it plays only with `game_start_animation_test`
+on, as the game start animation, so a test's presses and pictures just
+after START are the panel's.
+
+### The page's achievements
+
+The page's **Achievements** opens the pause menu's achievements page
+itself ([Achievements](#achievements), `ra.c`'s page) with no game
+running (the owner, Dec 19, 2026: "we should copy the in-game list
+verbatim and also adjust to the setting that is set in settings"): the
+List or the Grid as **Achievements page** says (Settings > Look and Feel >
+Achievements), its All / Unlocked / Locked tabs on L1 / R1, the sets on
+L2 / R2, the sort on Y, the chosen one's detail and Recently unlocked on
+the other screen over the list's art. Back, B or its Back key returns to
+the game's page with Achievements still chosen. It shows the set as the
+game left it: `<game>.achievements`, written beside `<game>.played` as the
+game closes (below), read back into the page's own records
+(`ra_page_open_stored`), so nothing is asked of RetroAchievements and it
+works signed out and offline. The page's header is drawn by one function
+for both (`ra_page_head_draw`), so the two can't drift apart.
+
+### The gallery
+
+The page's **Gallery** (the owner, Dec 18 and 19, 2026): the game's clips
+and screenshots, newest first, as pictures with their dates, a clip marked
+with a play triangle and its length. They're the files the pause menu's
+Take screenshot and Save clip made (`<game>-DATE-TIME.png` and `.mp4`, in
+Pictures/RetroDS on Android). The D-pad moves, **A shares the one chosen**
+(Android's share sheet, as the card after Save clip), **X deletes it**,
+asked first (the pill says "Delete?"; X again deletes, moving away calls
+it off), B goes back to the page. **The other screen shows the chosen one
+as large as fits above the hints**: a screenshot as it was taken; **a clip
+plays there, the game's picture alone** ("we should just play the game
+play rather than the two screens stacked"), looping, without sound, once
+the selection has rested on it for a moment (0.4 s). What it is, its
+length and date are the note along the bottom.
+
+How a clip plays (Android; `ClipPlayer.java`, `android_clip_play`):
+Android's own player draws into a view over RetroDS's picture on that
+display, cut to the game's part of the clip's frame. That part and the
+clip's length are kept as the clip is saved, with a picture of the game
+then, in `<state_dir>/clip-pictures/` (`<the clip's file>.png`, and
+`lengths.cfg`: `file = seconds x y w h`, the place in ten-thousandths of
+the frame); not beside the clip in Pictures/RetroDS, where Android's own
+gallery would list the picture. A clip saved before 2.0 has neither: a
+plain tile, and it plays whole (both screens). The player stops when
+another is chosen, on Share and Delete, when the gallery closes and when
+RetroDS leaves the front. On the desktop there is no player (and no
+clips): the picture stays.
+
+### Settings for this game
+
+The page's **Settings for this game** (`gamesettings.c`) opens the pause
+menu's settings pages for the game with no game running: This game (for a
+game that has some), Screens, Look, Controls, Fast forward, System, as
+tabs with L1 / R1 (they go round), their rows the pause menu's own
+(`game.c`'s `game_setting_rows`, shared), without its buttons (Overlay
+colors and logo, Submit a bug report) and without Pause menu, which is the
+app's. Everything changed here is for this game, kept in its file as the
+pause menu keeps it ([This game or all games](#this-game-or-all-games)): a
+row with a value of its own wears the Game tag, **X takes it away** ("Same
+as all games again"), and a value stepped round to the one for all games
+takes it away too. A row that can't change is greyed and says why.
+
+### `<game>.played`
+
+One key = value file a game, beside its states, written as the game closes
+and when RetroDS goes to the background: `seconds` (played in all, while
+the game is open and in front, the pause menu included), `last` (when),
+and, with RetroAchievements signed in and the game's set loaded,
+`achievements`, `achievements_of`, `recent1`..`recent5` (badge file |
+title) and `close1`..`close3` (badge file | percent | progress | title).
+Beside it, `<game>.achievements`: the whole set as the game left it, for
+the page's Achievements (tab-separated lines: `game`, its title and badge;
+`set`, a set's id and title; `a`, an achievement: its set, id, unlocked,
+when, percent, progress, points, rarity, badge, title, description). Both
+are written from what RetroAchievements gave the running game, so the page
+shows achievements for a game played since 2.0.
 
 ## The setup
 
@@ -498,7 +665,8 @@ there (as Performance, where the device's clocks can't be set). What was
 measured on the Duo is in the issue.
 
 - **One move, one tick:** the D-pad to another game, tile, group, row,
-  button, key or slot, in the game list (grid and names) and its dock,
+  button, key or slot, in the game list (grid and names) and its dock, a
+  game's page, its gallery and its Settings for this game (#170),
   Settings (its first page, the pages of rows, the two-pane pages, System,
   Folders, Updates, Hotkeys), the setup (its rows and buttons; another
   step is a tick), Help, the art picker, and the pause menu

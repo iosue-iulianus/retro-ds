@@ -65,6 +65,13 @@ void page_begin(int scr, const char* title, int icon) {
 	page_heading(scr, p, title, icon);
 }
 
+void page_shoulders(int scr, SDL_Rect first, SDL_Rect last) {
+	if (host.shoulders) host.shoulders(scr, first, last);
+}
+int page_shoulder_w(int scr, int tabH) {
+	return tabH * 9 / 10 + (int) ui_px(scr) * 3;
+}
+
 PageButtons page_buttons(int scr) {
 	PageButtons b;
 	int px = (int) ui_px(scr);

@@ -187,6 +187,18 @@ static bool underline_quad(int scr, SDL_Rect logo, SDL_FPoint q[4]) {
 	return true;
 }
 
+/* The start's band leaves from a key, the one the game was started with (#170; the owner's pick,
+ * Dec 19, 2026, and "one start animation everywhere": Continue's key or a save state's on a game's
+ * page, the game's row or tile on the list), not from the logo's underline. Said just before wipe_start. */
+static int keyScr = -1, keyNext = -1; /* (keyNext: said for the start to come) */
+static SDL_Rect keyRect;
+void wipe_from_key(int scr, SDL_Rect key) {
+	keyNext = key.w > 0 ? scr : -1, keyRect = key;
+}
+bool wipe_key_out(void) {
+	return kind == W_START && animate && keyScr >= 0;
+}
+
 /* The band before the wipe, k from 0 (the underline in the logo) to 1 (the
  * tall band at the left edge); held: past 1, its edge pulsing. */
 static void band_before(float k, double held, SDL_FPoint q[4], SDL_Color* c) {
@@ -195,6 +207,14 @@ static void band_before(float k, double held, SDL_FPoint q[4], SDL_Color* c) {
 	float pulse = held > 0 ? band_w() * 0.05f * (0.5f - 0.5f * cosf((float) held * 2 * (float) M_PI / 1.2f)) : 0;
 	SDL_FPoint t[4];
 	tall(0, pulse, t);
+	if (keyScr >= 0 && keyScr < nScreens) {
+		/* (the key grows into the band, in the player's Color all the way) */
+		SDL_FPoint kq[4] = { to_plane(keyScr, (SDL_FPoint) { keyRect.x, keyRect.y }), to_plane(keyScr, (SDL_FPoint) { keyRect.x + keyRect.w, keyRect.y }),
+		                     to_plane(keyScr, (SDL_FPoint) { keyRect.x + keyRect.w, keyRect.y + keyRect.h }), to_plane(keyScr, (SDL_FPoint) { keyRect.x, keyRect.y + keyRect.h }) };
+		mix_quad(kq, t, ease(k), q);
+		*c = ac;
+		return;
+	}
 	if (!underline_quad(barScr, barLogo, u)) {
 		/* no logo: the band comes in from the left edge on its own */
 		tall(-(band_w() + over() * LEAN * 2 + planeH * LEAN) * (1 - ease(k)), pulse, q);
@@ -275,7 +295,7 @@ bool wipe_brand_where(int* screen, SDL_Rect* logo) {
 	return brandScr >= 0;
 }
 bool wipe_brand_bare(void) {
-	if (kind == W_START) return snapDue;
+	if (kind == W_START) return snapDue && keyScr < 0;
 	return kind == W_CLOSE && animate;
 }
 
@@ -359,6 +379,7 @@ static void anim_sync(bool on);
 static void finish(void) {
 	anim_sync(false);
 	kind = W_IDLE;
+	keyScr = -1;
 	free_snaps();
 	brandBare = false;
 }
@@ -405,6 +426,7 @@ void wipe_start(Config* c, const char* rom, bool list) {
 	kind = W_START;
 	wipeAt = -1, warmed = pulsing = false;
 	turning = pick_turning(c);
+	keyScr = list ? keyNext : -1, keyNext = -1; /* (the key it was started with, said just before) */
 	plane_update();
 	lengths(true);
 	snapDue = animate && list;
@@ -433,7 +455,7 @@ void wipe_start(Config* c, const char* rom, bool list) {
 		}
 		if (s) SDL_FreeSurface(s);
 	}
-	if (animate) fprintf(stderr, "start: the band, %s, %.2f s to the band and %.2f s wiping%s\n", turning ? "drop and turn" : "drop, then skew", pre, wipeLen,
+	if (animate) fprintf(stderr, "start: the band, %s, %.2f s to the band and %.2f s wiping%s\n", keyScr >= 0 ? "from the key pressed" : turning ? "drop and turn" : "drop, then skew", pre, wipeLen,
 	                     !strcmp(c->startAnim, "paced") ? " (paced to the last load)" : "");
 }
 
@@ -446,6 +468,7 @@ void wipe_snapshot(void) {
 	snapDue = false;
 	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
 	barScr = brandScr, barLogo = brandRect;
+	if (keyScr >= 0) barScr = -1; /* (the band leaves from a key: no underline leaves the logo) */
 	t0 = ui_clock(), drawnSince = 0; /* (the fall starts from the picture kept) */
 }
 
