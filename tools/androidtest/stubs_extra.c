@@ -56,6 +56,12 @@ bool android_media_dir(bool video, char* out, size_t size) {
 }
 void android_media_scan(const char* path, const char* mime) { fprintf(stderr, "stub: media scan %s (%s)\n", path, mime); }
 void android_share(const char* path, const char* mime) { fprintf(stderr, "stub: share %s (%s)\n", path, mime); }
+/* the gallery's clip player (#170): Android's own, over the picture; here only said */
+void android_clip_play(const char* path, bool second, int x, int y, int w, int h, const float crop[4]) {
+	(void) crop;
+	fprintf(stderr, "stub: clip play %s (%s display, %dx%d at %d,%d)\n", path, second ? "second" : "main", w, h, x, y);
+}
+void android_clip_stop(void) {}
 /* menu haptics (#109): a vibrator unless STUB_VIBRATOR=0; the ticks asked for logged */
 bool android_has_vibrator(void) { return !getenv("STUB_VIBRATOR") || atoi(getenv("STUB_VIBRATOR")); }
 void android_menu_ticks(int n, int delayMs, int gapMs) { fprintf(stderr, "stub: menu ticks %d, in %d ms, %d ms apart\n", n, delayMs, gapMs); }

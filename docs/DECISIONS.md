@@ -404,7 +404,7 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   game picture: none can ship, and "just show a black screen with the
   location of the banners in the style of the other black screens").
 
-- **A game's page** (#170, for 2.1; the owner, Dec 18 and 19, 2026): "a
+- **A game's page** (#170; planned for 2.1, then "this will be part of 2.0", Dec 19, 2026, once it was built; the owner, Dec 18 and 19, 2026): "a
   more console-like home", as Xbox does it. **A opens a game's page, X
   starts it straight away; START and SELECT stay Settings and Help** (the
   issue first had Start launching and Settings moving: "I thought we were

@@ -408,7 +408,7 @@ Achievements group (its look is there, as SteamGridDB's art's is; #84).
 ## A game's page
 
 **A (or a tap) on a game in the list opens its page; X starts the game
-straight away**, as A did until 2.1 (#170; the owner, Dec 18, 2026: "X to
+straight away**, as A did until 2.0 (#170; the owner, Dec 18, 2026: "X to
 launch straight into the game and A to go to the game screen that way start
 and select stayed the same"). START is still Settings and SELECT Help. X no
 longer switches list and grid: that's the dock's button alone (a tap, or R2
@@ -533,7 +533,7 @@ clip's length are kept as the clip is saved, with a picture of the game
 then, in `<state_dir>/clip-pictures/` (`<the clip's file>.png`, and
 `lengths.cfg`: `file = seconds x y w h`, the place in ten-thousandths of
 the frame); not beside the clip in Pictures/RetroDS, where Android's own
-gallery would list the picture. A clip saved before 2.1 has neither: a
+gallery would list the picture. A clip saved before 2.0 has neither: a
 plain tile, and it plays whole (both screens). The player stops when
 another is chosen, on Share and Delete, when the gallery closes and when
 RetroDS leaves the front. On the desktop there is no player (and no
@@ -566,7 +566,7 @@ the page's Achievements (tab-separated lines: `game`, its title and badge;
 `set`, a set's id and title; `a`, an achievement: its set, id, unlocked,
 when, percent, progress, points, rarity, badge, title, description). Both
 are written from what RetroAchievements gave the running game, so the page
-shows achievements for a game played since 2.1.
+shows achievements for a game played since 2.0.
 
 ## The setup
 
