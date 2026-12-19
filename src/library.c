@@ -6734,6 +6734,100 @@ static void page_tick(void) {
 	pageK = pageAnim.dir > 0 ? t : 1 - t;
 }
 
+/* ---- Settings and Help grow out of their keys in the dock's pill (#170; the owner, Dec 19, 2026:
+ * "the same grown animation for the settings and help pills on the game list"): the key grows
+ * into the panel as the game's row grows into Continue's, the panel's parts coming up once it's
+ * most of the way; closing is the same, the other way. The panel is kept as a picture for it (as
+ * it will be, or as it was): its glass is made for one size, too slow to make each frame. */
+#define DOCK_ANIM_MS 320
+static struct {
+	int dir; /* 1 opening, -1 closing, 0 at rest */
+	Uint32 at;
+	SDL_Texture* shot[2]; /* the list's screen with the panel open */
+	int sw, sh;
+	SDL_Texture* other[2]; /* the other screen then, where the panel changes it (Settings' header) */
+	int ow, oh;
+	SDL_Rect from, to; /* the key in the pill, the panel */
+} dockAnim;
+
+/* starts it, the list's screen just drawn with the panel open (which: 0 Help, 1 Settings), and
+ * the other screen where the panel has its own picture there (os; -1: it keeps the list's art) */
+static void dock_anim_start(const Config* cfg, int ls, int which, bool open, int os) {
+	Uint32 t0 = SDL_GetTicks();
+	ui_free_image(dockAnim.shot), ui_free_image(dockAnim.other);
+	/* (a scripted run: only when asked for, as the game start animation, so a test's presses
+	 * and pictures right after START or SELECT are the panel's) */
+	bool ok = !(ui_scripted() && !cfg->startAnimTest);
+	ok = ok && ui_snapshot_screen(ls, dockAnim.shot, &dockAnim.sw, &dockAnim.sh);
+	if (ok && os >= 0) ui_snapshot_screen(os, dockAnim.other, &dockAnim.ow, &dockAnim.oh);
+	ui_clear();
+	dockAnim.dir = 0;
+	if (!ok) return;
+	dockAnim.from = dock_pill(ls).part[which], dockAnim.to = set_panel(ls);
+	dockAnim.dir = open ? 1 : -1, dockAnim.at = ui_clock_ms();
+	fprintf(stderr, "library: %s %s its key in the dock (its picture kept in %u ms)\n", which ? "Settings" : "Help", open ? "grows out of" : "goes back into", SDL_GetTicks() - t0);
+}
+static void dock_anim_tick(void) {
+	if (dockAnim.dir && ui_clock_ms() - dockAnim.at >= DOCK_ANIM_MS) {
+		dockAnim.dir = 0;
+		ui_free_image(dockAnim.shot), ui_free_image(dockAnim.other);
+	}
+}
+/* a button pressed while it grows: the panel is there at once and takes the press (nothing a
+ * player presses is lost to an animation) */
+static void dock_anim_hurry(void) {
+	static const int all[] = { B_A, B_B, B_X, B_Y, B_L, B_R, B_L2, B_R2, B_UP, B_DOWN, B_LEFT, B_RIGHT, B_START, B_SELECT };
+	if (dockAnim.dir <= 0) return;
+	bool any = btn_released(B_HOME);
+	for (size_t i = 0; i < sizeof(all) / sizeof(*all); ++i) any = any || btn_pressed(all[i]);
+	if (any) dockAnim.dir = 0, ui_free_image(dockAnim.shot), ui_free_image(dockAnim.other);
+}
+/* how far open it is, eased: 0 the key to 1 the panel */
+static float dock_anim_k(void) {
+	float t = SDL_clamp((float) (ui_clock_ms() - dockAnim.at) / DOCK_ANIM_MS, 0.f, 1.f);
+	return dockAnim.dir > 0 ? wipe_ease(t) : 1 - wipe_ease(t);
+}
+/* the other screen: the panel's picture there comes in over the list's art, just drawn */
+static void draw_dock_anim_other(int os) {
+	if (!dockAnim.dir || !(dockAnim.other[0] || dockAnim.other[1])) return;
+	SDL_Rect all = { 0, 0, screens[os].rect.w, screens[os].rect.h };
+	ui_image_alpha(os, dockAnim.other, dockAnim.ow, dockAnim.oh, "stretch", &all, alpha_of(dock_anim_k()));
+}
+/* Settings' first page on the other screen, drawn for the picture kept of it */
+static void dock_anim_other_settings(const Config* cfg) {
+	if (nScreens < 2) return;
+	int icon;
+	const char* name = settings_page_name(&icon);
+	settings_hints();
+	draw_settings_other(cfg, ui_other_screen(), name, icon);
+}
+/* over the list, in the panel's place */
+static void draw_dock_anim(int ls) {
+	SDL_Rect r = screens[ls].rect, f = dockAnim.from, to = dockAnim.to;
+	float px = ui_px(ls), t = SDL_clamp((float) (ui_clock_ms() - dockAnim.at) / DOCK_ANIM_MS, 0.f, 1.f);
+	bool open = dockAnim.dir > 0;
+	float e = dock_anim_k();
+	/* (its parts: in over the second half on the way in, out at once on the way back) */
+	float parts = open ? wipe_ease((t - 0.4f) / 0.6f) : 1 - wipe_ease(t / 0.3f);
+	ui_dim(ls, alpha_of(e * 150 / 255.f));
+	SDL_Rect m = { f.x + (int) ((to.x - f.x) * e), f.y + (int) ((to.y - f.y) * e), f.w + (int) ((to.w - f.w) * e), f.h + (int) ((to.h - f.h) * e) };
+	int rad = SDL_min((int) (f.h / 2 + (px * 10 - f.h / 2) * e), SDL_min(m.w, m.h) / 2);
+	SDL_Color body = ui_theme_light() ? (SDL_Color) { 250, 250, 253, 255 } : (SDL_Color) { 22, 22, 30, 255 }; /* (the panel's glass, ui.c's KEY_PANEL) */
+	/* (its rim, as the panel's glass has: the shape reads against the dimmed list) */
+	int rim = SDL_max(2, (int) (px * 0.4f));
+	ui_fill_round(ls, (SDL_Rect) { m.x - rim, m.y - rim, m.w + rim * 2, m.h + rim * 2 }, ui_theme_light() ? (SDL_Color) { 40, 44, 60, 60 } : (SDL_Color) { 255, 255, 255, 64 }, rad + rim);
+	ui_fill_round(ls, m, body, rad);
+	if (parts <= 0 || !(dockAnim.shot[0] || dockAnim.shot[1])) return;
+	/* (the panel's picture where it will be, as much of it as the key has grown over: inside its
+	 * round corners) */
+	int in = rad * 3 / 10 + 1;
+	SDL_Rect clip = { r.x + m.x + in, r.y + m.y + in, m.w - in * 2, m.h - in * 2 }, all = { 0, 0, r.w, r.h };
+	if (clip.w <= 0 || clip.h <= 0) return;
+	ui_clip(ls, &clip);
+	ui_image_alpha(ls, dockAnim.shot, dockAnim.sw, dockAnim.sh, "stretch", &all, alpha_of(parts));
+	ui_clip(ls, NULL);
+}
+
 /* The gallery's chosen clip, playing on the other screen over its picture (Android's own player:
  * android_clip_play; the owner, Dec 19, 2026: "just play the game play rather than the two
  * screens stacked"): started once the selection has rested on it a moment, the game's part of
@@ -6974,6 +7068,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	bool settingsOpen = false;
 	bool supportedOpen = false; /* Help (its General and Supported Games tabs) */
 	int supportedSel = 1;       /* its button: 0 the list's switch (Supported Games), 1 Back */
+	int dockWas = 0;            /* the panel open a turn ago: 1 Help, 2 Settings (0: neither, so the next one grows out of its key) */
 	int settingsSel = 0;
 	settingsMsg[0] = 0;
 	updatesOpen = false;
@@ -6984,6 +7079,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		settingsOpen = true;
 		setPage = SP_INTEGRATIONS, setSel = 0;
 		pane_open_at(SP_INTEGRATIONS, "@ra");
+		dockWas = 2;
 	}
 	if (setup_due(cfg)) setup_go(cfg, cfg->setupStep); /* (a fresh install's first start, or asked for: #81) */
 	update_auto_check(); /* in the background, at most every ten minutes (update.c) */
@@ -7227,18 +7323,29 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			 * Left / Right between the list's switch (show_all, kept for all
 			 * games, the list made again) and Back; A presses, B, SELECT or a
 			 * tap outside closes it */
-			bool flip = false;
-			if (btn_pressed(B_L) || btn_pressed(B_R)) helpTab = !helpTab, supportedSel = 1;
-			if (helpTab == 1 && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) supportedSel = !supportedSel;
+			bool flip = false, wasOpen = dockWas == 1;
+			if (!wasOpen) {
+				/* just opened: it grows out of its key in the dock */
+				ui_clear();
+				draw_list(cfg, ls, sel, scroll);
+				draw_help(cfg, ls, supportedSel);
+				dock_anim_start(cfg, ls, 0, true, -1);
+			}
+			dockWas = 1;
+			dock_anim_tick();
+			if (wasOpen) dock_anim_hurry();
+			bool growing = dockAnim.dir != 0; /* (on its way in: a tap waits for it) */
+			if (!growing && (btn_pressed(B_L) || btn_pressed(B_R))) helpTab = !helpTab, supportedSel = 1;
+			if (!growing && helpTab == 1 && (btn_pressed(B_LEFT) || btn_pressed(B_RIGHT))) supportedSel = !supportedSel;
 			if (!helpTab) supportedSel = 1;
-			if (btn_pressed(B_A)) {
+			if (!growing && btn_pressed(B_A)) {
 				if (supportedSel == 0) flip = true;
 				else supportedOpen = false;
 			}
-			if (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME)) supportedOpen = false;
+			if (!growing && (btn_pressed(B_B) || btn_pressed(B_SELECT) || btn_released(B_HOME))) supportedOpen = false;
 			Pointer sp;
 			while (ui_next_pointer(&sp)) {
-				if (sp.screen != ls || sp.kind != 1) continue;
+				if (growing || sp.screen != ls || sp.kind != 1) continue;
 				SDL_Point pt = { sp.x, sp.y };
 				SDL_Rect fb = help_button(ls, 0), bb = help_button(ls, 1), panel = set_panel(ls);
 				bool tab = false;
@@ -7266,11 +7373,18 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 				scroll = sel >= 0 ? keep_visible(ls, sel, 0) : 0;
 				supportedOpen = false;
 				fprintf(stderr, "library: %s\n", cfg->showAll ? "every game listed" : "only the supported games listed");
+			} else if (!supportedOpen) {
+				/* closed: it goes back into its key */
+				ui_clear();
+				draw_list(cfg, ls, sel, scroll);
+				draw_help(cfg, ls, supportedSel);
+				dock_anim_start(cfg, ls, 0, false, -1);
 			}
 			pressed = false;
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
-			if (supportedOpen) draw_help(cfg, ls, supportedSel);
+			if (dockAnim.dir) draw_dock_anim(ls);
+			else if (supportedOpen) draw_help(cfg, ls, supportedSel);
 			if (supportedOpen) {
 				hints_begin();
 				if (helpTab) hint(HK_A, N_("Choose")); /* (the list's switch, or Back; General has only Back) */
@@ -7297,7 +7411,24 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			continue;
 		}
 		if (settingsOpen && setPage != SP_SYSTEM) {
-			if (!settings_pages_input(cfg, ls)) {
+			if (dockWas != 2 && setPage == SP_HOME) {
+				/* just opened, at its first page: it grows out of its key in the dock */
+				ui_clear();
+				draw_list(cfg, ls, sel, scroll);
+				draw_set_home(ls, setSel);
+				dock_anim_other_settings(cfg);
+				dock_anim_start(cfg, ls, 1, true, nScreens > 1 ? ui_other_screen() : -1);
+			}
+			bool setWas = dockWas == 2;
+			dockWas = 2;
+			dock_anim_tick();
+			if (setWas) dock_anim_hurry();
+			if (dockAnim.dir) {
+				/* (on its way in: a tap waits for it) */
+				Pointer sp;
+				while (ui_next_pointer(&sp)) {
+				}
+			} else if (!settings_pages_input(cfg, ls)) {
 				settingsOpen = false;
 				if (setRescan) {
 					setRescan = false;
@@ -7307,20 +7438,29 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 					thumbs_forget();
 					sel = nGames ? 0 : -1;
 					scroll = 0;
+				} else if (setPage == SP_HOME) {
+					/* closed from its first page: it goes back into its key */
+					ui_clear();
+					draw_list(cfg, ls, sel, scroll);
+					draw_set_home(ls, setSel);
+					dock_anim_other_settings(cfg);
+					dock_anim_start(cfg, ls, 1, false, nScreens > 1 ? ui_other_screen() : -1);
 				}
 			}
 			if (settingsOpen && setPage == SP_SYSTEM) settingsSel = 0; /* (just opened) */
 			pressed = false;
 			ui_clear();
 			draw_list(cfg, ls, sel, scroll);
-			if (settingsOpen && setPage == SP_HOME) draw_set_home(ls, setSel);
+			if (dockAnim.dir) draw_dock_anim(ls);
+			else if (settingsOpen && setPage == SP_HOME) draw_set_home(ls, setSel);
 			else if (settingsOpen && setPage < SP_SYSTEM && setPages[setPage].groups) draw_pane_page(cfg, ls, setPage);
 			else if (settingsOpen && setPage < SP_SYSTEM) draw_set_page(cfg, ls, setPage, setSel);
 			else if (settingsOpen) draw_settings(cfg, ls, settingsSel); /* System, just opened: its panel from the first frame */
 			if (settingsOpen) settings_hints();
 			int icon;
 			const char* name = settings_page_name(&icon);
-			if (nScreens > 1 && settingsOpen && setPage == SP_LOOK) draw_look_other(cfg, ui_other_screen(), sel);
+			if (nScreens > 1 && dockAnim.dir) draw_preview(cfg, ui_other_screen(), sel), draw_dock_anim_other(ui_other_screen()); /* (its header comes in over the art) */
+			else if (nScreens > 1 && settingsOpen && setPage == SP_LOOK) draw_look_other(cfg, ui_other_screen(), sel);
 			else if (nScreens > 1 && settingsOpen) draw_settings_other(cfg, ui_other_screen(), name, icon);
 			else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
 			list_present();
@@ -7585,6 +7725,9 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 
 		list_mark(LP_INPUT);
 		if (ui_script_shot_pending()) list_shot_note(ls, sel, scroll);
+		dockWas = 0;
+		dock_anim_tick();
+		if (dockAnim.dir > 0) dockAnim.dir = 0; /* (a panel that closed on its way in) */
 		ui_clear();
 		bool keyOut = wipe_key_out() && wipe_snapshot_due(); /* (the frame kept for the start: its key bare) */
 		if (pageAnim.dir) {
@@ -7597,6 +7740,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			listKeyBare = keyOut;
 			draw_list(cfg, ls, sel, scroll);
 			listKeyBare = false;
+			if (dockAnim.dir < 0) draw_dock_anim(ls); /* (Settings or Help on its way back into its key) */
 		}
 		draw_notice(ls);
 		list_mark(LP_LIST);
@@ -7628,7 +7772,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			gamepage_draw_gallery_pic(os, area);
 			draw_glass_bar(cfg, os, gSub);
 			gallery_clip(os, area);
-		} else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+		} else if (nScreens > 1) {
+			draw_preview(cfg, ui_other_screen(), sel);
+			if (dockAnim.dir < 0 && !pageShown) draw_dock_anim_other(ui_other_screen()); /* (Settings' header going) */
+		}
 		if (!pageShown || !gamepage_gallery_open()) gallery_clip_stop(); /* (the gallery closed: its clip stops) */
 		list_mark(LP_TOP);
 		if (wipe_snapshot_due()) wipe_snapshot(); /* (#95: the list as the band leaves it) */
@@ -7656,6 +7803,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	gallery_clip_stop();
 	gamepage_close();
 	ui_free_image(pageAnim.list);
+	ui_free_image(dockAnim.shot), ui_free_image(dockAnim.other), dockAnim.dir = 0;
 	pageShown = false, pageK = 0, pageAnim.dir = 0;
 	free_thumbs();
 	free_brand();

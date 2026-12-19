@@ -440,6 +440,9 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   as Settings says ("we should copy the in-game list verbatim and also
   adjust to the setting that is set in settings"); a list of the page's
   own was built first and taken out. X on the list still starts a game.
+  **Settings and Help open the same way** ("can we have the same grown
+  animation for the settings and help pills on the game list?"): each
+  grows out of its key in the dock's pill and goes back into it.
 
 ## How the work is done
 

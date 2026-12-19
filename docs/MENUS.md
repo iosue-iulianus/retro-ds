@@ -477,6 +477,22 @@ row or tile for X on the list, grow into the band in the player's Color;
 the logo keeps its underline. A game sent by a frontend still starts from
 the logo's underline (no key was pressed in RetroDS).
 
+**Settings and Help grow out of their keys in the dock's pill** the same
+way (the owner, Dec 19, 2026: "the same grown animation for the settings
+and help pills on the game list"; `library.c`'s `dockAnim`): START
+Settings', or SELECT Help's, grows into the panel, a round shape in the
+panel's color with its thin rim, and the panel's parts come up once it's
+most of the way; 0.32 s, eased as the page's. Closing (B or Back, from
+Settings' first page) is the same, the other way. On the other screen
+Settings' header comes in over the list's art, and goes. **A button
+pressed while it grows puts the panel there at once and counts**: no
+press is lost to it. Settings opened at another page (Y with no
+SteamGridDB key yet, a game closed to sign in) is there at once. The
+panel is kept as a picture while it moves (its glass is made for one
+size). In a scripted run it plays only with `game_start_animation_test`
+on, as the game start animation, so a test's presses and pictures just
+after START are the panel's.
+
 ### The page's achievements
 
 The page's **Achievements** opens the pause menu's achievements page

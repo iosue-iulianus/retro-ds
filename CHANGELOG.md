@@ -24,6 +24,8 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   - Play time is counted from this version on; achievements show for
     games played since, while signed in to RetroAchievements.
   - The start's band now grows out of the key you start a game with.
+  - Settings and Help grow out of their keys at the bottom of the game
+    list, and go back into them.
 - **L3 no longer opens the pause menu** (#164): pressing the left stick
   in by accident while playing with it opened the menu. Tap the game
   screen, press Back, or use the menu hotkey (Select + Start) instead. L3

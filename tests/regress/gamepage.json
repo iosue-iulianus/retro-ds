@@ -573,6 +573,56 @@
     }
    ],
    "never_log": []
+  },
+  {
+   "id": "app-dock-grow",
+   "rules": [],
+   "state": "list",
+   "expect": "#170, Settings and Help grow out of their keys in the dock's pill (the owner, Dec 19, 2026: 'the same grown animation for the settings and help pills on the game list'). START on the list. At growing (0.1 s in): a dark round-cornered shape with a thin light rim reaches up and left from where START Settings was in the pill, over the list a little dimmed; the top screen has Settings' header coming in faintly over the list's art. At settings: Settings' first page as it always was, In-Game chosen. B. At going: the shape on its way back down into the pill, empty, the list behind it. Then SELECT, at help-growing: the same from SELECT Help's place in the pill; the top screen keeps the list's art. At hurried: START, then Down four ticks later, while it grows: Settings is fully there at once and the press counted (Dual Screens chosen, the row under In-Game).",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "golden": [
+    "growing",
+    "settings",
+    "going",
+    "help-growing",
+    "hurried"
+   ],
+   "script": [
+    "40 START",
+    "+2 -",
+    "46 SHOT:growing",
+    "80 SHOT:settings",
+    "90 B",
+    "+2 -",
+    "96 SHOT:going",
+    "130 SHOT:list",
+    "140 SELECT",
+    "+2 -",
+    "146 SHOT:help-growing",
+    "180 SHOT:help",
+    "190 B",
+    "+2 -",
+    "230 START",
+    "+2 -",
+    "234 DOWN",
+    "+2 -",
+    "240 SHOT:hurried"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Settings grows out of its key and goes back into it",
+     "match": "^library: Settings grows out of its key in the dock(.*\\n)*library: Settings goes back into its key in the dock"
+    },
+    {
+     "type": "log",
+     "what": "Help too",
+     "match": "^library: Help grows out of its key in the dock(.*\\n)*library: Help goes back into its key in the dock"
+    }
+   ],
+   "never_log": []
   }
  ]
 }
