@@ -9,7 +9,7 @@
 #   scripts/build-cores.sh snes9x     also snes9x (local prototyping only:
 #                                     its licence is not GPL-compatible, so
 #                                     it is never distributed)
-#   scripts/build-cores.sh android    both for Android (arm64-v8a, with the NDK
+#   scripts/build-cores.sh android    all three for Android (arm64-v8a, with the NDK
 #                                     in ANDROID_NDK_HOME): ../cores/bsnes/android/libretro.so,
 #                                     ../cores/swanstation/android/libretro.so
 #
@@ -69,11 +69,22 @@ fetch() { # dir url rev
 	git -C "$CORES/$1" checkout -q "$3"
 }
 
-flycast() {
+flycast() { # [android]
 	fetch flycast "$FLYCAST_URL" "$FLYCAST_REV"
 	git -C "$CORES/flycast" submodule update -q --init --recursive --depth 1 -j "$JOBS"
 	git -C "$CORES/flycast" checkout -q -- .
 	git -C "$CORES/flycast" apply "$HERE/scripts/cores/flycast-vmu.patch"
+	if [ "${1:-}" = android ]; then
+		# (OpenGL ES 3 on Android: the core's own choice there)
+		cmake -S "$CORES/flycast" -B "$CORES/flycast/build-android" -G Ninja -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release \
+			-DCMAKE_TOOLCHAIN_FILE="${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME to an Android NDK}/build/cmake/android.toolchain.cmake" \
+			-DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 > /dev/null
+		cmake --build "$CORES/flycast/build-android" -j"$JOBS"
+		mkdir -p "$CORES/flycast/android"
+		cp "$CORES/flycast/build-android/flycast_libretro.so" "$CORES/flycast/android/libretro.so"
+		echo "Flycast (Android, arm64-v8a): $CORES/flycast/android/libretro.so"
+		return
+	fi
 	cmake -S "$CORES/flycast" -B "$CORES/flycast/build-host" -G Ninja -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build "$CORES/flycast/build-host" -j"$JOBS"
 	echo "Flycast: $CORES/flycast/build-host/flycast_libretro.so"
@@ -107,6 +118,7 @@ if [ "${1:-}" = android ]; then
 	mkdir -p "$CORES/swanstation/android"
 	cp "$B/swanstation_libretro_android.so" "$CORES/swanstation/android/libretro.so"
 	echo "SwanStation (Android, arm64-v8a): $CORES/swanstation/android/libretro.so"
+	flycast android
 	exit 0
 fi
 make -C "$CORES/bsnes" -j"$JOBS" target=libretro binary=library

@@ -53,6 +53,9 @@ for c in a b c; do
 done
 cp "$CORES/swanstation/android/libretro.so" "$JNI/libswanstation.so"
 patchelf --set-soname "libswanstation.so" "$JNI/libswanstation.so"
+# (Flycast, the Dreamcast's: issue #171)
+cp "$CORES/flycast/android/libretro.so" "$JNI/libflycast.so"
+patchelf --set-soname "libflycast.so" "$JNI/libflycast.so"
 
 # --- APK ---------------------------------------------------------------------
 # licences, inside the APK (assets/licenses)
@@ -78,6 +81,11 @@ cp "$SW/LICENSE" "$LIC/swanstation-GPLv3.txt"
 		cat "$SW/dep/$f"
 	done
 } > "$LIC/swanstation-third-party.txt"
+# Flycast, the Dreamcast's emulator (issue #171; before a release its
+# bundled libraries' own licences, core/deps in its source, are owed here too)
+cp "$CORES/flycast/LICENSE" "$LIC/flycast-GPLv2.txt"
+printf "RetroDS's Dreamcast emulator is Flycast (c) its contributors, under the GNU General Public License version 2 or later (flycast-GPLv2.txt): https://github.com/flyinghead/flycast at commit %s, built as a libretro core with RetroDS's change scripts/cores/flycast-vmu.patch (in RetroDS's source).\n" \
+	"$(git -C "$CORES/flycast" rev-parse --short HEAD)" > "$LIC/flycast-NOTICE.txt"
 cp "$DEPS/SDL2/LICENSE.txt" "$LIC/SDL2-LICENSE.txt"
 cp assets/fonts/Barlow-OFL.txt "$LIC/Barlow-OFL.txt"
 cp third_party/rcheevos/LICENSE "$LIC/rcheevos-LICENSE.txt"
