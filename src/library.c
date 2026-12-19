@@ -410,6 +410,11 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		snprintf(g.path, sizeof(g.path), "%s", full);
 		if (!game_code(g.path, &st, g.code)) continue;
 		g.supported = profile_find(g.code) != NULL || sotn_is(g.code); /* (Symphony of the Night: its own module, no profile) */
+		{
+			/* (every Dreamcast game: the console's own second screen, its VMU, is the second screen) */
+			const System* gs = system_for_path(g.path);
+			if (gs && gs->id == SYS_DC) g.supported = true;
+		}
 #ifdef RETRODS_SIDE_CODES
 		/* a side build lists only its game's releases (the Makefile's SIDE_CODES) */
 		if (!strstr(RETRODS_SIDE_CODES, g.code)) continue;
