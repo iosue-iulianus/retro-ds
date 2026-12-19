@@ -135,15 +135,39 @@ long long vmucard_newest(const VmuCard* card) {
 	return newest;
 }
 
-bool vmucard_pro_id(const char* product, char* out, size_t size) {
+bool vmucard_pro_id(const char* product, const char* date, char* out, size_t size) {
+	/* (the Card Manager's corrections: a disc whose own number is wrong or
+	 * shared with another release, known by its number and release date) */
+	static const struct {
+		const char *from, *date, *to;
+	} fixes[] = {
+		{ "T15117N", "20010423", "T15112D05" }, /* Alone in the Dark (PAL) */
+		{ "MK51035", "20000120", "MK5103550" }, /* Crazy Taxi (PAL) */
+		{ "T17714D50", "20001116", "T17719N" }, /* Donald Duck: Goin' Quackers (USA) */
+		{ "MK51114", "20010920", "MK5111450" }, /* Floigan Bros. (PAL) */
+		{ "T36802N", "19991220", "T36803D05" }, /* Legacy of Kain (PAL) */
+		{ "MK51178", "20011129", "MK5117850" }, /* NBA 2K2 (PAL) */
+		{ "T9706D50", "19991201", "T9705D50" }, /* NBA Showtime (PAL) */
+		{ "T9504M", "20000407", "T9504N" },     /* Nightmare Creatures II (USA) */
+		{ "T7005D", "20000711", "T7003D" },     /* Plasma Sword (PAL) */
+		{ "MK51052", "20010306", "MK5105250" }, /* Skies of Arcadia (PAL) */
+		{ "T13008N", "20010402", "T13011D50" }, /* Spider-Man (PAL) */
+		{ "T0000M", "19990813", "T13701N" },    /* TNN Motorsports (USA) */
+	};
+	char id[VMU_ID_MAX + 1];
 	size_t k = 0;
-	for (; *product; ++product) {
-		if (*product == '-' || *product == ' ') continue;
-		if (k + 1 >= size) return false;
-		out[k++] = *product;
+	while (*product == ' ') ++product;
+	for (; *product && *product != ' '; ++product) {
+		char c = *product;
+		if (c >= 'a' && c <= 'z') c = (char) (c - 'a' + 'A');
+		if (((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) && k < VMU_ID_MAX) id[k++] = c;
 	}
-	out[k] = 0;
-	return k > 0;
+	id[k] = 0;
+	for (size_t i = 0; date && *date && i < sizeof(fixes) / sizeof(fixes[0]); ++i)
+		if (!strcmp(id, fixes[i].from) && !strncmp(date, fixes[i].date, 8)) snprintf(id, sizeof(id), "%s", fixes[i].to);
+	if (!id[0] || strlen(id) + 1 > size) return false;
+	memcpy(out, id, strlen(id) + 1);
+	return true;
 }
 
 bool vmucard_icon(const uint8_t* data, size_t len, const VmuFile* f, uint32_t out[VMU_ICON * VMU_ICON]) {

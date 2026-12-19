@@ -29,6 +29,7 @@
  * Duo (<its save folder>/<product>.A1.bin) */
 typedef struct {
 	char product[24];
+	char date[9];   /* its disc's release date (IP.BIN), "" if unknown: openMenu's id goes by it (vmucard_pro_id) */
 	char name[160];
 	char duo[1100];
 } VmuSyncGame;

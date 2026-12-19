@@ -15,6 +15,11 @@
  * digits. False if the disc or its data track can't be read. */
 bool disc_code(const char* discPath, char* out, size_t n);
 
+/* A Dreamcast disc's release date from its header (IP.BIN 0x50,
+ * "20010529"): what openMenu's corrections of a few discs' numbers go by
+ * (vmucard_pro_id, #175). False if it isn't a .gdi or can't be read. */
+bool disc_dc_date(const char* discPath, char date[9]);
+
 /* A file on the disc's data track by its path ("BIN/F_TITLE0.BIN", any
  * case, no version), malloc'd (*n its size, up to 8 MB); NULL if it
  * isn't there or can't be read. */

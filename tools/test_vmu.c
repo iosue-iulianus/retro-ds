@@ -172,11 +172,18 @@ static void test_cards(void) {
 	check("a save whose chain leaves the save blocks is refused", !card.ok);
 
 	char id[16];
-	check("MK-51117 is MK51117 on a VMU Pro", vmucard_pro_id("MK-51117", id, sizeof(id)) && !strcmp(id, "MK51117"));
-	check("T-1204N is T1204N", vmucard_pro_id("T-1204N", id, sizeof(id)) && !strcmp(id, "T1204N"));
-	check("spaces are dropped", vmucard_pro_id("HDR 0001", id, sizeof(id)) && !strcmp(id, "HDR0001"));
-	check("an empty product number gives no id", !vmucard_pro_id("- -", id, sizeof(id)));
-	check("too long for out gives no id", !vmucard_pro_id("ABCDEFGH", id, 8));
+	/* openMenu's Card Manager's rule (findings.md, Dec 20, 2026) */
+	check("MK-51117 is MK51117", vmucard_pro_id("MK-51117", "20010529", id, sizeof(id)) && !strcmp(id, "MK51117"));
+	check("T1204N stays T1204N", vmucard_pro_id("T1204N", "20000223", id, sizeof(id)) && !strcmp(id, "T1204N"));
+	check("cut at the first space", vmucard_pro_id("HDR 0001", NULL, id, sizeof(id)) && !strcmp(id, "HDR"));
+	check("letters and digits only, in capitals", vmucard_pro_id(" t-12_04.n ", NULL, id, sizeof(id)) && !strcmp(id, "T1204N"));
+	check("at most 10", vmucard_pro_id("MK-5111750123", NULL, id, sizeof(id)) && !strcmp(id, "MK51117501"));
+	check("a corrected disc: Nightmare Creatures II (USA)", vmucard_pro_id("T9504M", "20000407", id, sizeof(id)) && !strcmp(id, "T9504N"));
+	check("the same number, another date: not corrected", vmucard_pro_id("T9504M", "20000408", id, sizeof(id)) && !strcmp(id, "T9504M"));
+	check("Skies of Arcadia (US, Oct 10, 2000): MK51052", vmucard_pro_id("MK-51052", "20001010", id, sizeof(id)) && !strcmp(id, "MK51052"));
+	check("Skies of Arcadia (PAL, Mar 6, 2001): MK5105250", vmucard_pro_id("MK-51052", "20010306", id, sizeof(id)) && !strcmp(id, "MK5105250"));
+	check("an empty product number gives no id", !vmucard_pro_id("- -", NULL, id, sizeof(id)));
+	check("too long for out gives no id", !vmucard_pro_id("ABCDEFGH", NULL, id, 8));
 }
 
 /* sides for the rule */

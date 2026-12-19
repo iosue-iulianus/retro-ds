@@ -146,7 +146,7 @@ void vmusync_page_open(const Config* cfg, const VmuSyncGame* list, int n) {
 		if (dash && dash[1] >= '2' && dash[1] <= '9' && !dash[2] && strchr(product, '-') != dash) *dash = 0;
 		bool dup = false;
 		for (int k = 0; k < nGames && !dup; ++k) dup = !strcmp(games[k].g.product, product);
-		if (dup || !vmucard_pro_id(product, g->id, sizeof(g->id))) continue;
+		if (dup || !vmucard_pro_id(product, list[i].date, g->id, sizeof(g->id))) continue;
 		snprintf(g->g.product, sizeof(g->g.product), "%s", product);
 		snprintf(g->key, sizeof(g->key), "%s-1", g->id);
 		size_t len = 0;

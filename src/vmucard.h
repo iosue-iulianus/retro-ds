@@ -85,9 +85,16 @@ enum {
 int vmucard_copy(const uint8_t* src, const VmuFile* f, uint8_t* dst);
 int vmucard_delete(uint8_t* card, const VmuFile* f);
 
-/* A Dreamcast product number as the VMU Pro names a game's cards: without
- * its dashes and spaces ("MK-51117" -> "MK51117", "T-1204N" -> "T1204N").
- * out holds at least 16 bytes; false if nothing's left or it's too long. */
-bool vmucard_pro_id(const char* product, char* out, size_t size);
+/* A game's id as openMenu sends it to a VMU Pro, which names the game's
+ * card by it (/sdcard/Dreamcast/<id>/<id>-<channel>.vmu): the rule of
+ * openMenu Virtual Folder Bundle's GD MENU Card Manager (v1.7.2-ateam, its
+ * GdItem.NormalizeProductNumber and SerialTranslator; findings.md, Dec 20,
+ * 2026). From the disc's product number (IP.BIN 0x40): dashes dropped,
+ * cut at the first space, letters and digits only, in capitals, at most
+ * 10; then its corrections of a few discs' wrong or shared numbers, by
+ * the disc's release date (IP.BIN 0x50, "20000407"; NULL or "" for none).
+ * "MK-51117" -> "MK51117". out holds at least 11 bytes; false if nothing's left. */
+#define VMU_ID_MAX 10
+bool vmucard_pro_id(const char* product, const char* date, char* out, size_t size);
 
 #endif

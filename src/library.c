@@ -14,6 +14,7 @@
 #include "menus.h"
 #include "emu.h"
 #include "system.h"
+#include "disc.h"
 #include "sotn.h"
 #include "cocoon.h"
 #include "esde.h"
@@ -7074,6 +7075,7 @@ static void vmusync_open(const Config* cfg) {
 		VmuSyncGame* g = &list[n++];
 		snprintf(g->product, sizeof(g->product), "%s", games[i].code);
 		snprintf(g->name, sizeof(g->name), "%s", games[i].name);
+		disc_dc_date(games[i].path, g->date);
 		char dir[1024];
 		if (testDuo) {
 			snprintf(dir, sizeof(dir), "%s", testDuo);

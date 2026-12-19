@@ -364,6 +364,18 @@ static bool is_gdi(const char* path) {
 	return dot && !strcasecmp(dot, ".gdi");
 }
 
+bool disc_dc_date(const char* discPath, char date[9]) {
+	uint8_t head[256];
+	date[0] = 0;
+	if (!is_gdi(discPath) || !gdi_header(discPath, head)) return false;
+	for (int i = 0; i < 8; ++i) {
+		if (head[0x50 + i] < '0' || head[0x50 + i] > '9') return false;
+		date[i] = (char) head[0x50 + i];
+	}
+	date[8] = 0;
+	return true;
+}
+
 bool disc_code(const char* discPath, char* out, size_t n) {
 	if (is_gdi(discPath)) return gdi_code(discPath, out, n);
 	Disc* d = disc_open(discPath);
