@@ -3361,6 +3361,67 @@ void game_keys_reload(void) {
 	nGameKeys = config_kv_keys(gp.settings, 48, gameKeys);
 }
 
+/* The pause menu's settings pages, row by row (a setting's key, or "@name" for a button that
+ * opens something), for a game: Super Mario World's, Yoshi's Island's and Final Fantasy VI's own
+ * on This game. The play session's menu, and a game's page in the game list (Settings for this
+ * game, #170: the same rows with no game running). n: how many each page has so far. */
+void game_setting_rows(bool smw, bool yi, bool ff6, bool twoScreens, const char* keys[N_PAGES][ROW_MAX], int n[N_PAGES]) {
+#define ROW(pg, key) keys[pg][n[pg]++] = key
+	/* (the pages, owner, Nov 24, 2026: Screens says where things go and how
+	 * big, Look how the pixels look, Fast forward and System the rest) */
+	if (twoScreens) ROW(PG_SCREENS, "swap");
+	ROW(PG_SCREENS, "scale");
+	ROW(PG_SCREENS, "map_scale");
+	if (twoScreens) ROW(PG_SCREENS, "screen_gap_mm");
+	ROW(PG_SCREENS, "match_display");
+	ROW(PG_SCREENS, "pause_menu"); /* (the owner, Dec 7, 2026: here too, to try both with the menu open) */
+	ROW(PG_LOOK, "shader");
+	ROW(PG_LOOK, "lcd_strength");
+	ROW(PG_LOOK, "overlays");
+	ROW(PG_LOOK, "overlay_style");
+	ROW(PG_LOOK, "@overlay");
+	if (smw) { /* SMW-20: Super Mario World's own, on This game */
+		ROW(PG_THISGAME, "smw_backdrop");
+		ROW(PG_THISGAME, "smw_panels");
+		ROW(PG_THISGAME, "smw_run_meter");
+		ROW(PG_THISGAME, "smw_hide_status");
+	}
+	if (yi) { /* YI-9, YI-18 */
+		ROW(PG_THISGAME, "yi_background");
+		ROW(PG_THISGAME, "yi_crying");
+		ROW(PG_THISGAME, "yi_beeps");
+	}
+	if (ff6) ROW(PG_THISGAME, "ff6_party_list"); /* FF6-2: the player's way out */
+	ROW(PG_CONTROLS, "left_stick_dpad");
+	ROW(PG_CONTROLS, "button_right");
+	ROW(PG_CONTROLS, "button_bottom");
+	ROW(PG_CONTROLS, "button_top");
+	ROW(PG_CONTROLS, "button_left");
+	ROW(PG_CONTROLS, "button_l");
+	ROW(PG_CONTROLS, "button_r");
+	ROW(PG_CONTROLS, "button_l2");
+	ROW(PG_CONTROLS, "button_r2");
+	ROW(PG_CONTROLS, "button_dpad_up");
+	ROW(PG_CONTROLS, "button_dpad_down");
+	ROW(PG_CONTROLS, "button_dpad_left");
+	ROW(PG_CONTROLS, "button_dpad_right");
+	ROW(PG_CONTROLS, "turbo_rate");
+	ROW(PG_FF, "rewind");
+	ROW(PG_FF, "rewind_seconds");
+	ROW(PG_FF, "fast_forward");
+#ifdef __ANDROID__
+	ROW(PG_SYSTEM, "clip_seconds");
+	ROW(PG_SYSTEM, "clip_fps");
+#endif
+	ROW(PG_SYSTEM, "show_fps");
+	ROW(PG_SYSTEM, "frame_buffer");
+	ROW(PG_SYSTEM, "run_ahead");
+	ROW(PG_SYSTEM, "save_on_quit");
+	ROW(PG_SYSTEM, "auto_load");
+	ROW(PG_SYSTEM, "@bug"); /* (Submit a bug report, back in the menu: the owner, Dec 8, 2026; last on the page) */
+#undef ROW
+}
+
 void write_setting(const char* path, const char* header, const Config* c, const Setting* st) {
 	char lines[2][2][24];
 	const char* kv[2][2];
@@ -3817,60 +3878,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_EXIT;
 	ui_color_correction(cfg->colorCorrection); /* (Display > Color Correction, for this session's pictures) */
 	ui_shader(cfg->shader);
-#define ROW(pg, key) rowKeys[pg][rowN[pg]++] = key
-	/* (the pages, owner, Nov 24, 2026: Screens says where things go and how
-	 * big, Look how the pixels look, Fast forward and System the rest) */
-	if (nScreens >= 2) ROW(PG_SCREENS, "swap");
-	ROW(PG_SCREENS, "scale");
-	ROW(PG_SCREENS, "map_scale");
-	if (nScreens >= 2) ROW(PG_SCREENS, "screen_gap_mm");
-	ROW(PG_SCREENS, "match_display");
-	ROW(PG_SCREENS, "pause_menu"); /* (the owner, Dec 7, 2026: here too, to try both with the menu open) */
-	ROW(PG_LOOK, "shader");
-	ROW(PG_LOOK, "lcd_strength");
-	ROW(PG_LOOK, "overlays");
-	ROW(PG_LOOK, "overlay_style");
-	ROW(PG_LOOK, "@overlay");
-	if (mw) { /* SMW-20: Super Mario World's own, on This game */
-		ROW(PG_THISGAME, "smw_backdrop");
-		ROW(PG_THISGAME, "smw_panels");
-		ROW(PG_THISGAME, "smw_run_meter");
-		ROW(PG_THISGAME, "smw_hide_status");
-	}
-	if (yiOn) { /* YI-9, YI-18 */
-		ROW(PG_THISGAME, "yi_background");
-		ROW(PG_THISGAME, "yi_crying");
-		ROW(PG_THISGAME, "yi_beeps");
-	}
-	if (f6) ROW(PG_THISGAME, "ff6_party_list"); /* FF6-2: the player's way out */
-	ROW(PG_CONTROLS, "left_stick_dpad");
-	ROW(PG_CONTROLS, "button_right");
-	ROW(PG_CONTROLS, "button_bottom");
-	ROW(PG_CONTROLS, "button_top");
-	ROW(PG_CONTROLS, "button_left");
-	ROW(PG_CONTROLS, "button_l");
-	ROW(PG_CONTROLS, "button_r");
-	ROW(PG_CONTROLS, "button_l2");
-	ROW(PG_CONTROLS, "button_r2");
-	ROW(PG_CONTROLS, "button_dpad_up");
-	ROW(PG_CONTROLS, "button_dpad_down");
-	ROW(PG_CONTROLS, "button_dpad_left");
-	ROW(PG_CONTROLS, "button_dpad_right");
-	ROW(PG_CONTROLS, "turbo_rate");
-	ROW(PG_FF, "rewind");
-	ROW(PG_FF, "rewind_seconds");
-	ROW(PG_FF, "fast_forward");
-#ifdef __ANDROID__
-	ROW(PG_SYSTEM, "clip_seconds");
-	ROW(PG_SYSTEM, "clip_fps");
-#endif
-	ROW(PG_SYSTEM, "show_fps");
-	ROW(PG_SYSTEM, "frame_buffer");
-	ROW(PG_SYSTEM, "run_ahead");
-	ROW(PG_SYSTEM, "save_on_quit");
-	ROW(PG_SYSTEM, "auto_load");
-	ROW(PG_SYSTEM, "@bug"); /* (Submit a bug report, back in the menu: the owner, Dec 8, 2026; last on the page) */
-#undef ROW
+	game_setting_rows(mw != NULL, yiOn, f6, nScreens >= 2, rowKeys, rowN);
 	set_page(0);
 	slot_pick_newest();
 
@@ -3890,6 +3898,9 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		remove(patchHandoff);
 		patchHandoff[0] = 0;
 		if (!stateWarned) ui_osd(ok ? "Patches changed: carrying on from where you were" : "Patches changed");
+	} else if (cfg->startFresh) {
+		/* (#170, a game's page: Start from your save. The game's own save, no state) */
+		fprintf(stderr, "start: from the game's own save, no state (asked for on its page)\n");
 	} else if (cfg->autoLoad && !patchReload && resume_any()) { /* (not right after switching a patch) */
 		int from = -1;
 		if (resume_newest(&from)) {
@@ -3903,6 +3914,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ui_osd_long("Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.");
 		}
 	}
+	cfg->startFresh = false;
 	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: up from the start) */
 	wipe_pump();
 	rewind_setup();

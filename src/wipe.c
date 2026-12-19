@@ -123,18 +123,6 @@ static void quad_on_screens(const SDL_FPoint q[4], SDL_Color c) {
 		ui_fill_quad(s, p, c);
 	}
 }
-/* A rectangle on one screen on its way to a rectangle on another, straight across the plane
- * (the gap between the screens too), k from 0 to 1: where it is in screen scr's own pixels
- * (#170: a game's picture from the list's top screen down into its page) */
-SDL_Rect wipe_between(int s0, SDL_Rect a, int s1, SDL_Rect b, float k, int scr) {
-	plane_update();
-	SDL_FPoint a0 = to_plane(s0, (SDL_FPoint) { a.x, a.y }), a1 = to_plane(s0, (SDL_FPoint) { a.x + a.w, a.y + a.h });
-	SDL_FPoint b0 = to_plane(s1, (SDL_FPoint) { b.x, b.y }), b1 = to_plane(s1, (SDL_FPoint) { b.x + b.w, b.y + b.h });
-	SDL_FPoint p0 = to_screen(scr, (SDL_FPoint) { lerpf(a0.x, b0.x, k), lerpf(a0.y, b0.y, k) });
-	SDL_FPoint p1 = to_screen(scr, (SDL_FPoint) { lerpf(a1.x, b1.x, k), lerpf(a1.y, b1.y, k) });
-	return (SDL_Rect) { (int) lroundf(p0.x), (int) lroundf(p0.y), (int) lroundf(p1.x - p0.x), (int) lroundf(p1.y - p0.y) };
-}
-
 /* The kept pictures on one side of a slanted edge (the band's: top and
  * bottom, in the plane), right of it (right) or left: in strips, each
  * reaching under the band by its slant, so the band drawn over them hides
@@ -199,14 +187,13 @@ static bool underline_quad(int scr, SDL_Rect logo, SDL_FPoint q[4]) {
 	return true;
 }
 
-static int keyScr = -1; /* the start's band leaves from this key, not the logo's underline (#170's mockups) */
+/* The start's band leaves from a key, the one the game was started with (#170; the owner's pick,
+ * Dec 19, 2026, and "one start animation everywhere": Continue's key or a save state's on a game's
+ * page, the game's row or tile on the list), not from the logo's underline. Said after wipe_start. */
+static int keyScr = -1;
 static SDL_Rect keyRect;
-static bool fromEdge;   /* ...or comes in from the left edge by itself */
 void wipe_from_key(int scr, SDL_Rect key) {
-	keyScr = scr, keyRect = key;
-}
-void wipe_from_edge(bool on) {
-	fromEdge = on;
+	keyScr = key.w > 0 ? scr : -1, keyRect = key;
 }
 bool wipe_key_out(void) {
 	return kind == W_START && animate && keyScr >= 0;
@@ -221,7 +208,7 @@ static void band_before(float k, double held, SDL_FPoint q[4], SDL_Color* c) {
 	SDL_FPoint t[4];
 	tall(0, pulse, t);
 	if (keyScr >= 0 && keyScr < nScreens) {
-		/* (the mockups' variant, #170: a key of the page, Continue's, becomes the band) */
+		/* (the key grows into the band, in the player's Color all the way) */
 		SDL_FPoint kq[4] = { to_plane(keyScr, (SDL_FPoint) { keyRect.x, keyRect.y }), to_plane(keyScr, (SDL_FPoint) { keyRect.x + keyRect.w, keyRect.y }),
 		                     to_plane(keyScr, (SDL_FPoint) { keyRect.x + keyRect.w, keyRect.y + keyRect.h }), to_plane(keyScr, (SDL_FPoint) { keyRect.x, keyRect.y + keyRect.h }) };
 		mix_quad(kq, t, ease(k), q);
@@ -308,7 +295,7 @@ bool wipe_brand_where(int* screen, SDL_Rect* logo) {
 	return brandScr >= 0;
 }
 bool wipe_brand_bare(void) {
-	if (kind == W_START) return snapDue && keyScr < 0 && !fromEdge;
+	if (kind == W_START) return snapDue && keyScr < 0;
 	return kind == W_CLOSE && animate;
 }
 
@@ -392,6 +379,7 @@ static void anim_sync(bool on);
 static void finish(void) {
 	anim_sync(false);
 	kind = W_IDLE;
+	keyScr = -1;
 	free_snaps();
 	brandBare = false;
 }
@@ -479,7 +467,7 @@ void wipe_snapshot(void) {
 	snapDue = false;
 	for (int s = 0; s < nScreens && s < 2; ++s) ui_snapshot_screen(s, snap[s], &snapW[s], &snapH[s]);
 	barScr = brandScr, barLogo = brandRect;
-	if (fromEdge || keyScr >= 0) barScr = -1; /* (#170's mockups: no underline leaves the logo) */
+	if (keyScr >= 0) barScr = -1; /* (the band leaves from a key: no underline leaves the logo) */
 	t0 = ui_clock(), drawnSince = 0; /* (the fall starts from the picture kept) */
 }
 

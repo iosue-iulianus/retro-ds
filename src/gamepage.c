@@ -1,4 +1,5 @@
 #include "gamepage.h"
+#include "android.h"
 #include "i18n.h"
 #include "paths.h"
 #include "ui.h"
@@ -81,16 +82,16 @@ static struct {
 	bool gallery; /* its clips and screenshots are open over the page */
 	int gsel;
 	int sel;
-	bool contBare;
+	int bare; /* the key that isn't drawn: it is out, as the start's band (-1: none) */
 	PageMotion mo;
 	SDL_Rect contRect, contPic;
-} pg = { .mo = { 1, 1, 1, { 0 }, 1, false } };
-
-/* (the mockups' variants, taken out once the owner has picked: RETRODS_GAMEPAGE_LOOK) */
-static bool look(const char* word) {
-	const char* v = getenv("RETRODS_GAMEPAGE_LOOK");
-	return v && strstr(v, word);
-}
+	/* the keys as last drawn: Continue, the strip's tiles, the buttons (PI_SAVE, PI_SETTINGS, PI_GALLERY; w 0: not there) */
+	SDL_Rect tileAt[MAX_STRIP], btnAt[3];
+	int nTileAt;
+	/* the gallery's, as last drawn */
+	SDL_Rect gTile[16], gBack;
+	int gFirst, gShown, gCols;
+} pg = { .mo = { 1, 1, 1, { 0 }, 1 } };
 
 static void state_free(PageState* s) {
 	ui_free_image(s->tex);
@@ -214,13 +215,20 @@ void gamepage_open(const Config* cfg, const PageGame* g) {
 		else ++pg.nRecent;
 	}
 	if (!pg.lastPlayed && pg.n) pg.lastPlayed = pg.st[0].when;
-	/* its clips and screenshots (the build: Android's Pictures/RetroDS, android_media_dir) */
+	/* its clips and screenshots: where the pause menu puts them (game.c: Pictures/RetroDS on
+	 * Android, else these two folders) */
 	char dir[1200];
-	snprintf(dir, sizeof(dir), "%s/clips", cfg->stateDir);
+#ifdef __ANDROID__
+	if (!android_media_dir(true, dir, sizeof(dir)))
+#endif
+		snprintf(dir, sizeof(dir), "%s/clips", cfg->stateDir);
 	media_scan(cfg, dir, gp.base, true);
-	snprintf(dir, sizeof(dir), "%s/screenshots", cfg->stateDir);
+#ifdef __ANDROID__
+	if (!android_media_dir(false, dir, sizeof(dir)))
+#endif
+		snprintf(dir, sizeof(dir), "%s/screenshots", cfg->stateDir);
 	media_scan(cfg, dir, gp.base, false);
-	pg.sel = PI_CONTINUE;
+	pg.sel = PI_CONTINUE, pg.bare = -1;
 	gamepage_motion(NULL);
 	fprintf(stderr, "game page: %s, %d state(s), %s, played %ld s, achievements %d of %d\n", pg.name, pg.n,
 	        pg.cont >= 0 ? "Continue" : pg.hasSave ? "Start, from its save" : "Start", pg.played, pg.achGot, pg.achOf);
@@ -229,23 +237,79 @@ void gamepage_open(const Config* cfg, const PageGame* g) {
 bool gamepage_continues(void) {
 	return pg.cont >= 0;
 }
+/* ---- what's chosen: Continue, a save state of the strip, a button */
+
+/* the buttons along the bottom, left to right, those that are there */
+static int buttons(int out[3]) {
+	int n = 0;
+	if (pg.cont >= 0) out[n++] = PI_SAVE;
+	if (pg.nMedia) out[n++] = PI_GALLERY;
+	out[n++] = PI_SETTINGS;
+	return n;
+}
+
+bool gamepage_move(int dx, int dy) {
+	int was = pg.sel, b[3], nb = buttons(b), row = pg.sel == PI_CONTINUE ? 0 : pg.sel < PI_SAVE ? 1 : 2;
+	int nt = pg.nTileAt ? pg.nTileAt : SDL_min(pg.nStrip, 4);
+	if (dy && row == 0) pg.sel = dy > 0 ? (nt ? PI_STATE : b[0]) : pg.sel;
+	else if (dy && row == 1) pg.sel = dy > 0 ? b[0] : PI_CONTINUE;
+	else if (dy && row == 2) pg.sel = dy < 0 ? (nt ? PI_STATE : PI_CONTINUE) : pg.sel;
+	if (dx && row == 1) pg.sel = PI_STATE + SDL_clamp(pg.sel - PI_STATE + dx, 0, nt - 1);
+	if (dx && row == 2) {
+		int k = 0;
+		for (int i = 0; i < nb; ++i)
+			if (b[i] == pg.sel) k = i;
+		pg.sel = b[SDL_clamp(k + dx, 0, nb - 1)];
+	}
+	return pg.sel != was;
+}
+
+SDL_Rect gamepage_item_rect(int item) {
+	if (item == PI_CONTINUE) return pg.contRect;
+	if (item >= PI_STATE && item < PI_STATE + pg.nTileAt) return pg.tileAt[item - PI_STATE];
+	if (item == PI_SAVE) return pg.btnAt[0];
+	if (item == PI_SETTINGS) return pg.btnAt[1];
+	if (item == PI_GALLERY) return pg.btnAt[2];
+	return (SDL_Rect) { 0 };
+}
+
+int gamepage_hit(int x, int y) {
+	static const int all[] = { PI_CONTINUE, PI_SAVE, PI_SETTINGS, PI_GALLERY };
+	SDL_Point p = { x, y };
+	for (int i = 0; i < pg.nTileAt; ++i)
+		if (SDL_PointInRect(&p, &pg.tileAt[i])) return PI_STATE + i;
+	for (int i = 0; i < 4; ++i) {
+		SDL_Rect r = gamepage_item_rect(all[i]);
+		if (r.w && SDL_PointInRect(&p, &r)) return all[i];
+	}
+	return -1;
+}
+
+const char* gamepage_state(int item) {
+	if (item == PI_CONTINUE) return pg.cont >= 0 ? pg.st[pg.cont].path : NULL;
+	if (item >= PI_STATE && item < PI_STATE + pg.nStrip) return pg.st[pg.strip[item - PI_STATE]].path;
+	return NULL;
+}
+
+void gamepage_where(int* row, int* col) {
+	int b[3], nb = buttons(b);
+	*row = pg.sel == PI_CONTINUE ? 0 : pg.sel < PI_SAVE ? 1 : 2, *col = 0;
+	if (*row == 1) *col = pg.sel - PI_STATE;
+	for (int i = 0; *row == 2 && i < nb; ++i)
+		if (b[i] == pg.sel) *col = i;
+}
+
 int gamepage_sel(void) {
 	return pg.sel;
 }
 void gamepage_select(int item) {
 	pg.sel = item;
 }
-SDL_Rect gamepage_continue_rect(void) {
-	return pg.contRect;
-}
-SDL_Rect gamepage_continue_pic(void) {
-	return pg.contPic;
-}
-void gamepage_continue_bare(bool bare) {
-	pg.contBare = bare;
+void gamepage_bare(int item) {
+	pg.bare = item;
 }
 void gamepage_motion(const PageMotion* m) {
-	pg.mo = m ? *m : (PageMotion) { 1, 1, 1, { 0 }, 1, false };
+	pg.mo = m ? *m : (PageMotion) { 1, 1, 1, { 0 }, 1 };
 }
 
 /* ---- words */
@@ -368,7 +432,7 @@ typedef struct {
 	int px;
 	SDL_Rect cont, states, tile[MAX_STRIP], ach, btn[3]; /* btn: Start from your save, Settings for this game, Gallery */
 	int nTile, picH;
-	bool showStates, showAch, sayStates, sayAch, twoBtn, narrow;
+	bool showStates, showAch, twoBtn, narrow;
 } PageGeom;
 
 static PageGeom geom(int scr, SDL_Rect in) {
@@ -378,10 +442,9 @@ static PageGeom geom(int scr, SDL_Rect in) {
 	int m = px * 6, x = in.x + m, w = in.w - m * 2, y = in.y + m, bottom = in.y + in.h - m;
 	bool narrow = in.w < px * 200; /* (the Thor's bottom screen: 167 across) */
 	if (narrow && pg.achOf > 0 && pg.nStrip > 0) y -= px * 2; /* (and everything a little closer there) */
-	bool say = look("say"); /* (a part with nothing to show says so, instead of being left out) */
 	g.cont = (SDL_Rect) { x, y, w, px * 38 };
 	y += g.cont.h + px * 5;
-	g.showStates = pg.nStrip > 0, g.sayStates = !pg.nStrip && say;
+	g.showStates = pg.nStrip > 0; /* (a part with nothing to show is left out: the owner's pick) */
 	if (g.showStates) {
 		g.nTile = SDL_min(pg.nStrip, narrow ? 3 : 4);
 		int gap = px * 3, tw = (w - gap * ((narrow ? 3 : 4) - 1)) / (narrow ? 3 : 4);
@@ -389,9 +452,6 @@ static PageGeom geom(int scr, SDL_Rect in) {
 		int th = g.picH + px * 21;
 		g.states = (SDL_Rect) { x, y, w, px * 9 + th };
 		for (int i = 0; i < g.nTile; ++i) g.tile[i] = (SDL_Rect) { x + i * (tw + gap), y + px * 9, tw, th };
-		y += g.states.h + px * 4;
-	} else if (g.sayStates) {
-		g.states = (SDL_Rect) { x, y, w, px * 22 };
 		y += g.states.h + px * 4;
 	}
 	/* the buttons along the bottom: Start from your save (with a state to continue from: it's
@@ -410,10 +470,10 @@ static PageGeom geom(int scr, SDL_Rect in) {
 		if (!g.twoBtn) g.btn[1].w = sw;
 	}
 	/* between them, the achievements: how many, the latest unlocked, the closest ones */
-	g.showAch = pg.achOf > 0, g.sayAch = !pg.achOf && say;
+	g.showAch = pg.achOf > 0;
 	g.narrow = narrow;
 	int room = SDL_min(bottom - bh - px * 4 - y, px * 46);
-	if (g.showAch || g.sayAch) g.ach = (SDL_Rect) { x, y, w, g.showAch ? room : px * 20 };
+	if (g.showAch) g.ach = (SDL_Rect) { x, y, w, room };
 	return g;
 }
 
@@ -425,15 +485,11 @@ static SDL_Color faded(SDL_Color c, float k) {
 	return c;
 }
 
-/* body text wrapped in w, set smaller until it's no taller than h; returns the y under it */
-static int body_fit(int scr, int x, int y, int w, int h, int cap, const char* text, SDL_Color c) {
-	int minCap = cap * 6 / 10;
-	while (cap > minCap && ui_font_wrap_height(TF_BODY, w, cap, text) > h) cap = cap * 19 / 20;
-	return ui_font_wrap(scr, TF_BODY, x, y, w, cap, text, c);
-}
-
 void gamepage_draw(int scr, SDL_Rect in) {
 	PageGeom g = geom(scr, in);
+	pg.nTileAt = g.nTile;
+	for (int i = 0; i < g.nTile; ++i) pg.tileAt[i] = g.tile[i];
+	for (int i = 0; i < 3; ++i) pg.btnAt[i] = g.btn[i];
 	int px = g.px;
 	bool light = ui_theme_light();
 	SDL_Color ink = light ? ui_key_ink() : P_TEXT, dim = P_DIM;
@@ -450,16 +506,16 @@ void gamepage_draw(int scr, SDL_Rect in) {
 			SDL_Rect f = pg.mo.keyFrom;
 			SDL_Rect mid = { f.x + (int) ((c.x - f.x) * e), f.y + (int) ((c.y - f.y) * e), f.w + (int) ((c.w - f.w) * e), f.h + (int) ((c.h - f.h) * e) };
 			ui_key(scr, mid, px * 3 + (int) (px * e), KEY_SEL);
-		} else if (!pg.contBare) {
+		} else if (pg.bare != PI_CONTINUE) {
 			ui_key(scr, c, px * 4, on ? KEY_SEL : KEY_LIT);
 		}
-		SDL_Color on_ink = pg.contBare ? ink : ui_ink_on(ui_key_mid(on ? KEY_SEL : KEY_LIT));
+		SDL_Color on_ink = pg.bare == PI_CONTINUE ? ink : ui_ink_on(ui_key_mid(on ? KEY_SEL : KEY_LIT));
 		on_ink = faded(on_ink, k);
 		int tx = c.x + px * 6;
 		pg.contPic = (SDL_Rect) { 0 };
 		if (pg.cont >= 0) {
 			SDL_Rect box = { c.x + px * 4, c.y + px * 4, c.w * 2 / 5, c.h - px * 8 };
-			pg.contPic = state_pic(scr, &pg.st[pg.cont], box, px * 2, true, pg.mo.picOut ? 0 : al(k));
+			pg.contPic = state_pic(scr, &pg.st[pg.cont], box, px * 2, true, al(k));
 			tx = pg.contPic.x + pg.contPic.w + px * 6;
 		}
 		const char* title = pg.cont >= 0 ? "Continue" : "Start";
@@ -488,8 +544,9 @@ void gamepage_draw(int scr, SDL_Rect in) {
 			SDL_Rect t = g.tile[i];
 			t.y += dy;
 			bool on = pg.sel == PI_STATE + i;
-			if (on && k > 0.5f) ui_key(scr, t, px * 3, KEY_SEL);
-			SDL_Color c1 = on ? ui_ink_on(ui_key_mid(KEY_SEL)) : ink, c2 = on ? c1 : dim;
+			bool key = on && pg.bare != PI_STATE + i;
+			if (key && k > 0.5f) ui_key(scr, t, px * 3, KEY_SEL);
+			SDL_Color c1 = key ? ui_ink_on(ui_key_mid(KEY_SEL)) : ink, c2 = key ? c1 : dim;
 			SDL_Rect box = { t.x + px * 3, t.y + px * 3, t.w - px * 6, g.picH };
 			state_pic(scr, s, box, px * 2, false, al(k));
 			state_name(s, name, sizeof(name));
@@ -498,11 +555,6 @@ void gamepage_draw(int scr, SDL_Rect in) {
 			ui_font_text(scr, TF_BOLD, cx, box.y + box.h + px * 6, fit(TF_BOLD, px * 4, room, name), name, faded(c1, k), 0);
 			ui_font_text(scr, TF_BODY, cx, box.y + box.h + px * 13, fit(TF_BODY, px * 7 / 2, room, when), when, faded(c2, k), 0);
 		}
-	} else if (g.sayStates) {
-		float k = pg.mo.states;
-		ui_font_text(scr, TF_BOLD, g.states.x + px, g.states.y + px * 3, px * 4, "Save states", faded(dim, k), -1);
-		ui_font_wrap(scr, TF_BODY, g.states.x + px, g.states.y + px * 9, g.states.w - px * 2, px * 4,
-		             tr("None yet. Save one from the pause menu: it shows here with its picture."), faded(dim, k));
 	}
 
 	/* the achievements: how many of the set, the latest unlocked as their badges, and the ones
@@ -517,7 +569,7 @@ void gamepage_draw(int scr, SDL_Rect in) {
 		ui_group_line(scr, in.x + px * 6, a.y - px * 2, in.w - px * 12);
 		int hw = ui_font_width(TF_BOLD, px * 4, tr("Achievements"));
 		ui_font_text(scr, TF_BOLD, a.x + px, a.y + px * 5, px * 4, "Achievements", faded(dim, k), -1);
-		if (g.showAch) {
+		{
 			/* the set's count at the right, its bar between the heading and it */
 			snprintf(line, sizeof(line), tr("%d of %d"), pg.achGot, pg.achOf);
 			int cw = ui_font_width(TF_BOLD, px * 4, line);
@@ -558,9 +610,6 @@ void gamepage_draw(int scr, SDL_Rect in) {
 					ui_fill_round(scr, pb, faded(ui_accent_color(AC_SEL_MID), k), px);
 				}
 			}
-		} else {
-			body_fit(scr, a.x + px, a.y + px * 10, a.w - px * 2, a.h - px * 10, px * 4,
-			         tr("Sign in to RetroAchievements (Settings > Integrations) to see your achievements here."), faded(dim, k));
 		}
 	}
 
@@ -569,10 +618,12 @@ void gamepage_draw(int scr, SDL_Rect in) {
 		SDL_Rect b = g.btn[i];
 		if (!b.w) continue;
 		b.y += dy;
-		bool on = pg.sel == (i == 2 ? PI_GALLERY : i ? PI_SETTINGS : PI_SAVE);
-		if (k > 0.5f) ui_key(scr, b, px * 3, on ? KEY_SEL : KEY_PLAIN);
+		int item = i == 2 ? PI_GALLERY : i ? PI_SETTINGS : PI_SAVE;
+		bool on = pg.sel == item;
+		if (k > 0.5f && pg.bare != item) ui_key(scr, b, px * 3, on ? KEY_SEL : KEY_PLAIN);
+		if (pg.bare == item) on = false;
 		const char* label = i == 2 ? "Gallery" : i ? "Settings for this game" : pg.hasSave ? "Start from your save" : "Start a new game";
-		SDL_Color c = on ? ui_ink_on(ui_key_mid(KEY_SEL)) : P_TEXT;
+		SDL_Color c = on ? ui_ink_on(ui_key_mid(KEY_SEL)) : pg.bare == item ? ink : P_TEXT;
 		if (i == 2) {
 			/* (how many, after the word, in the value's colour) */
 			char num[16];
@@ -595,6 +646,49 @@ bool gamepage_gallery_open(void) {
 void gamepage_gallery(bool open, int sel) {
 	pg.gallery = open && pg.nMedia > 0;
 	pg.gsel = SDL_clamp(sel, 0, SDL_max(0, pg.nMedia - 1));
+}
+
+bool gamepage_gallery_move(int dx, int dy) {
+	int was = pg.gsel, cols = pg.gCols ? pg.gCols : 4;
+	int to = pg.gsel + dx + dy * cols;
+	if (dx && (pg.gsel % cols) + dx >= 0 && (pg.gsel % cols) + dx < cols && to < pg.nMedia) pg.gsel = to;
+	if (dy && to >= 0) pg.gsel = SDL_min(to, pg.nMedia - 1);
+	if (dy > 0 && was / cols == (pg.nMedia - 1) / cols) pg.gsel = was; /* (the last row: nothing under it) */
+	return pg.gsel != was;
+}
+
+int gamepage_gallery_sel(void) {
+	return pg.gsel;
+}
+
+int gamepage_gallery_hit(int x, int y) {
+	SDL_Point p = { x, y };
+	if (SDL_PointInRect(&p, &pg.gBack)) return -2;
+	for (int i = 0; i < pg.gShown; ++i)
+		if (SDL_PointInRect(&p, &pg.gTile[i])) return pg.gFirst + i;
+	return -1;
+}
+
+const char* gamepage_gallery_file(bool* video) {
+	if (!pg.gallery || pg.gsel >= pg.nMedia) return NULL;
+	if (video) *video = pg.media[pg.gsel].video;
+	return pg.media[pg.gsel].path;
+}
+
+bool gamepage_gallery_delete(void) {
+	if (!pg.gallery || pg.gsel >= pg.nMedia) return false;
+	Media* m = &pg.media[pg.gsel];
+	if (remove(m->path) != 0) return false;
+	if (m->video) remove(m->pic); /* (its picture, kept apart) */
+	fprintf(stderr, "game page: deleted %s\n", m->path);
+	ui_free_image(m->tex);
+	ui_free_image(m->big);
+	if (m->src) SDL_FreeSurface(m->src);
+	for (int i = pg.gsel; i + 1 < pg.nMedia; ++i) pg.media[i] = pg.media[i + 1];
+	memset(&pg.media[--pg.nMedia], 0, sizeof(Media));
+	pg.gsel = SDL_min(pg.gsel, SDL_max(0, pg.nMedia - 1));
+	if (!pg.nMedia) pg.gallery = false, pg.sel = PI_SETTINGS; /* (none left: back on the page, its Gallery button gone) */
+	return true;
 }
 
 static bool media_look(Media* m) {
@@ -642,15 +736,17 @@ void gamepage_draw_gallery(int scr, SDL_Rect in) {
 	ui_key(scr, back, px * 3, KEY_PLAIN);
 	ui_font_text(scr, TF_BOLD, back.x + back.w / 2, back.y + bh / 2, px * 5, "Back", P_TEXT, 0);
 	ui_font_wrap(scr, TF_BODY, back.x + back.w + px * 4, back.y + px * 2, x + w - (back.x + back.w + px * 4), px * 7 / 2,
-	             tr("A shares the one chosen. Clips and screenshots are in Pictures/RetroDS."), dim);
+	             tr("Your clips and screenshots of this game, newest first."), dim);
 	/* the pictures, in rows */
 	int cols = narrow ? 3 : 4, gap = px * 3, top = in.y + m + px * 14, room = back.y - px * 5 - top;
 	int tw = (w - gap * (cols - 1)) / cols, rows = 2, th = (room - gap * (rows - 1)) / rows;
 	int first = pg.gsel / cols >= rows ? (pg.gsel / cols - rows + 1) * cols : 0;
+	pg.gFirst = first, pg.gCols = cols, pg.gShown = 0, pg.gBack = back;
 	for (int i = first; i < pg.nMedia && i < first + cols * rows; ++i) {
 		Media* md = &pg.media[i];
 		int k = i - first;
 		SDL_Rect t = { x + (k % cols) * (tw + gap), top + (k / cols) * (th + gap), tw, th };
+		pg.gTile[pg.gShown++] = t;
 		bool on = i == pg.gsel;
 		if (on) ui_key(scr, t, px * 3, KEY_SEL);
 		SDL_Rect box = { t.x + px * 3, t.y + px * 3, t.w - px * 6, t.h - px * 12 }, a = box;
@@ -746,35 +842,6 @@ void gamepage_draw_plate(int scr, SDL_Rect plate, Uint8 alpha) {
 		ui_font_text(scr, TF_BODY, x, y, px * 7 / 2, "Last played", d, -1);
 		ui_font_text(scr, TF_BOLD, x, y + px * 8, fit(TF_BOLD, px * 9 / 2, plate.w - pad * 2, when), when, c, -1);
 	}
-}
-
-void gamepage_draw_words(int scr, int bottom, Uint8 alpha) {
-	SDL_Rect r = screens[scr].rect;
-	int px = (int) ui_px(scr), mx = px * 12;
-	SDL_Color c = { 255, 255, 255, alpha }, d = { 206, 208, 224, alpha };
-	char fig[80], when[80], line[200];
-	/* the facts at the right, the last one against the edge */
-	int x = r.w - mx, cap = px * 9, y = bottom - (cap + cap * 4 / 9 * 2);
-	if (pg.achOf > 0) {
-		snprintf(fig, sizeof(fig), "%d / %d", pg.achGot, pg.achOf);
-		fact(scr, x, y, 1, cap, fig, "achievements", c, d);
-		x -= SDL_max(ui_font_width(TF_BOLD, cap, fig), ui_font_width(TF_BODY, cap * 4 / 9, tr("achievements"))) + px * 10;
-	}
-	if (pg.played > 0) {
-		played_text(pg.played, fig, sizeof(fig));
-		fact(scr, x, y, 1, cap, fig, "played", c, d);
-		x -= SDL_max(ui_font_width(TF_BOLD, cap, fig), ui_font_width(TF_BODY, cap * 4 / 9, tr("played"))) + px * 10;
-	}
-	/* the game's name large at the left, when it was last played under it */
-	int room = x - mx, tcap = fit(TF_BOLD, px * 15, room, pg.name);
-	if (pg.lastPlayed) {
-		when_text(pg.lastPlayed, when, sizeof(when));
-		snprintf(line, sizeof(line), tr("Last played %s"), when);
-	} else {
-		snprintf(line, sizeof(line), "%s", tr("Not played yet"));
-	}
-	ui_font_text(scr, TF_BODY, mx, bottom - px * 3, px * 9 / 2, line, d, -1);
-	ui_font_text(scr, TF_BOLD, mx, bottom - px * 11 - tcap / 2, tcap, pg.name, c, -1);
 }
 
 bool gamepage_caption(char* out, size_t n) {

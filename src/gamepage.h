@@ -29,14 +29,23 @@ enum { PI_CONTINUE, PI_STATE, PI_SAVE = 16, PI_SETTINGS, PI_GALLERY };
 int gamepage_sel(void);
 bool gamepage_continues(void); /* (false: nothing to continue from, its first key is Start) */
 void gamepage_select(int item);
+/* the D-pad: to the key that way (false: none there); a point: the key under it, or -1; where a key
+ * was last drawn (the start's band leaves from it); what's chosen as a row and a place in it (the
+ * menu's haptics) */
+bool gamepage_move(int dx, int dy);
+int gamepage_hit(int x, int y);
+SDL_Rect gamepage_item_rect(int item);
+void gamepage_where(int* row, int* col);
+/* the save state a key starts the game from: Continue's (NULL: none, the game just starts) or one
+ * of the strip's */
+const char* gamepage_state(int item);
 
 /* the page on the list's screen, in the room given (the screen, or a panel's) */
 void gamepage_draw(int scr, SDL_Rect in);
 /* the other screen: the facts on the plate where the list has the game's
- * picture (plate), or the game's name in words and the facts along the
- * bottom, down to bottom (the owner's mockup) */
+ * picture (the owner's pick, Dec 19, 2026: the art and the game's own logo
+ * stay as the list has them) */
 void gamepage_draw_plate(int scr, SDL_Rect plate, Uint8 alpha);
-void gamepage_draw_words(int scr, int bottom, Uint8 alpha);
 /* with no art: the facts as one line under the game's picture; false: none */
 bool gamepage_caption(char* out, size_t n);
 
@@ -47,25 +56,25 @@ bool gamepage_caption(char* out, size_t n);
  * 4:17 PM", for the note along the bottom). */
 void gamepage_gallery(bool open, int sel);
 bool gamepage_gallery_open(void);
+bool gamepage_gallery_move(int dx, int dy);
+int gamepage_gallery_sel(void);
+int gamepage_gallery_hit(int x, int y); /* (an item, -2: Back, -1: nothing) */
+/* the chosen one's file (to share), and deleting it with its picture (false: it couldn't be) */
+const char* gamepage_gallery_file(bool* video);
+bool gamepage_gallery_delete(void);
 void gamepage_draw_gallery(int scr, SDL_Rect in);
 bool gamepage_gallery_words(char* title, size_t tn, char* sub, size_t sn);
 void gamepage_draw_gallery_pic(int scr, SDL_Rect area);
 
-/* where its pieces were last drawn (the list's screen), for what moves
- * between the list and the page */
-SDL_Rect gamepage_continue_rect(void);
-SDL_Rect gamepage_continue_pic(void);
-/* Continue's key isn't drawn (it is out, as the start's band) */
-void gamepage_continue_bare(bool bare);
+/* a key isn't drawn (it is out, as the start's band: wipe.h's wipe_from_key); -1: all are */
+void gamepage_bare(int item);
 /* The page on its way in from the list (NULL: at rest): how far in its parts
  * are, 0 to 1 each; Continue's key on its way from where the game's row was
- * (key 0: there, 1: in its place); Continue's picture left to the caller (it
- * is on its way from the other screen) */
+ * (key 0: there, 1: in its place) */
 typedef struct {
 	float cont, states, rest;
 	SDL_Rect keyFrom;
 	float key;
-	bool picOut;
 } PageMotion;
 void gamepage_motion(const PageMotion* m);
 
