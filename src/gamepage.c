@@ -221,18 +221,18 @@ void gamepage_open(const Config* cfg, const PageGame* g) {
 		else ++pg.nRecent;
 	}
 	if (!pg.lastPlayed && pg.n) pg.lastPlayed = pg.st[0].when;
-	/* its clips and screenshots: where the pause menu puts them (game.c: Pictures/RetroDS on
-	 * Android, else these two folders) */
+	/* its clips and screenshots, where the pause menu puts them (game.c's save_clip and
+	 * take_screenshot): Pictures/RetroDS on Android, else (and in a session's run on the device,
+	 * which never touches the owner's Pictures) the data folder's own two */
 	char dir[1200];
+	struct stat ds;
 #ifdef __ANDROID__
-	if (!android_media_dir(true, dir, sizeof(dir)))
+	if (cfg->testRun || !android_media_dir(true, dir, sizeof(dir)))
 #endif
 		snprintf(dir, sizeof(dir), "%s/clips", cfg->stateDir);
 	media_scan(cfg, dir, gp.base, true);
-#ifdef __ANDROID__
-	if (!android_media_dir(false, dir, sizeof(dir)))
-#endif
-		snprintf(dir, sizeof(dir), "%s/screenshots", cfg->stateDir);
+	snprintf(dir, sizeof(dir), "%s", cfg->screenshotDir);
+	if (cfg->testRun || stat(dir, &ds) != 0 || !S_ISDIR(ds.st_mode)) snprintf(dir, sizeof(dir), "%s/screenshots", cfg->stateDir);
 	media_scan(cfg, dir, gp.base, false);
 	pg.sel = GP_CONTINUE, pg.bare = -1;
 	gamepage_motion(NULL);

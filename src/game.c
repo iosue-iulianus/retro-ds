@@ -3537,7 +3537,8 @@ static void take_screenshot(void) {
 	snprintf(dir, sizeof(dir), "%s", cfg->screenshotDir);
 	mkdirs(dir);
 	struct stat st;
-	if (stat(dir, &st) != 0 || !S_ISDIR(st.st_mode)) {
+	/* (a session's run on the device keeps its pictures in its own folder, never the owner's Pictures) */
+	if (cfg->testRun || stat(dir, &st) != 0 || !S_ISDIR(st.st_mode)) {
 		snprintf(dir, sizeof(dir), "%s/screenshots", cfg->stateDir);
 		mkdirs(dir);
 	}
@@ -3589,7 +3590,7 @@ static void clip_gallery_picture(const char* path, double seconds) {
 bool save_clip(void) {
 	char dir[600], path[1400];
 #ifdef __ANDROID__
-	if (!android_media_dir(true, dir, sizeof(dir)))
+	if (cfg->testRun || !android_media_dir(true, dir, sizeof(dir))) /* (a session's run on the device: its own folder, never the owner's Pictures) */
 #endif
 	{
 		snprintf(dir, sizeof(dir), "%s/clips", cfg->stateDir);
