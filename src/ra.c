@@ -1214,6 +1214,70 @@ static void load_done(int result, const char* error, rc_client_t* c, void* ud) {
 	}
 }
 
+/* A game's page in the game list (#170, gamepage.c) shows its achievements with no game running:
+ * how many of the set, the five latest unlocked and the three locked ones closest to unlocked
+ * (those the set counts progress for). They're written here as the game closes, into the game's
+ * .played file (key = value lines), from the set as it stands; with no set loaded, or not signed
+ * in, the file's lines stay as they were. A badge is named by its file in ra/badges (its whole
+ * path in a test's offline set, whose badges are elsewhere). */
+void ra_page_record(const char* file) {
+	if (!client || !rc_client_is_game_loaded(client)) return;
+	rc_client_user_game_summary_t sum;
+	rc_client_get_user_game_summary(client, &sum);
+	if (!sum.num_core_achievements) return;
+	enum { NR = 5, NC = 3 };
+	const rc_client_achievement_t* recent[NR] = { 0 };
+	const rc_client_achievement_t* close[NC] = { 0 };
+	rc_client_achievement_list_t* list =
+	    rc_client_create_achievement_list(client, RC_CLIENT_ACHIEVEMENT_CATEGORY_CORE, RC_CLIENT_ACHIEVEMENT_LIST_GROUPING_LOCK_STATE);
+	for (uint32_t i = 0; list && i < list->num_buckets; ++i) {
+		for (uint32_t j = 0; j < list->buckets[i].num_achievements; ++j) {
+			const rc_client_achievement_t* a = list->buckets[i].achievements[j];
+			if (a->id >= WARNING_ID) continue;
+			/* (each kept in order: the latest first, the furthest along first) */
+			if (a->unlocked) {
+				for (int k = 0; k < NR; ++k) {
+					if (recent[k] && recent[k]->unlock_time >= a->unlock_time) continue;
+					for (int m = NR - 1; m > k; --m) recent[m] = recent[m - 1];
+					recent[k] = a;
+					break;
+				}
+			} else if (a->measured_progress[0] && a->measured_percent > 0) {
+				for (int k = 0; k < NC; ++k) {
+					if (close[k] && close[k]->measured_percent >= a->measured_percent) continue;
+					for (int m = NC - 1; m > k; --m) close[m] = close[m - 1];
+					close[k] = a;
+					break;
+				}
+			}
+		}
+	}
+	char line[600], key[24], badge[1200];
+	const char* header = "# written by RetroDS as the game closes: its play time, and its achievements for its page in the game list";
+	snprintf(line, sizeof(line), "%u", sum.num_unlocked_achievements);
+	kv_set(file, "achievements", line, header);
+	snprintf(line, sizeof(line), "%u", sum.num_core_achievements);
+	kv_set(file, "achievements_of", line, header);
+	for (int k = 0; k < NR + NC; ++k) {
+		bool cl = k >= NR;
+		const rc_client_achievement_t* a = cl ? close[k - NR] : recent[k];
+		snprintf(key, sizeof(key), "%s%d", cl ? "close" : "recent", (cl ? k - NR : k) + 1);
+		line[0] = 0;
+		if (a) {
+			const char* url = cl ? a->badge_locked_url : a->badge_url;
+			const char* base = url ? strrchr(url, '/') : NULL;
+			badge_path(url, badge, sizeof(badge));
+			if (!offline) snprintf(badge, sizeof(badge), "%s", base ? base + 1 : "none.png");
+			if (cl) snprintf(line, sizeof(line), "%s | %d | %s | %s", badge, (int) (a->measured_percent + 0.5f), a->measured_progress, a->title);
+			else snprintf(line, sizeof(line), "%s | %s", badge, a->title);
+		}
+		kv_set(file, key, line, header); /* (none: an empty line, so an older one doesn't stay) */
+	}
+	if (list) rc_client_destroy_achievement_list(list);
+	fprintf(stderr, "ra: the page's record: %u of %u, latest %s, closest %s\n", sum.num_unlocked_achievements, sum.num_core_achievements,
+	        recent[0] ? recent[0]->title : "none", close[0] ? close[0]->title : "none");
+}
+
 /* the set an achievement is in: 0 and "" for the game's own, else the
  * subset's id and name (into name) */
 static uint32_t ach_subset(uint32_t id, char* name, size_t n) {

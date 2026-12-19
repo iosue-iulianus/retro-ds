@@ -200,7 +200,7 @@ void gamepage_open(const Config* cfg, const PageGame* g) {
 		bool cl = i >= ACH_RECENT;
 		char key[24], line[400];
 		snprintf(key, sizeof(key), "%s%d", cl ? "close" : "recent", (cl ? i - ACH_RECENT : i) + 1);
-		if (!kv_get(file, key, line, sizeof(line))) continue;
+		if (!kv_get(file, key, line, sizeof(line)) || !line[0]) continue;
 		Ach* a = cl ? &pg.close[pg.nClose] : &pg.recent[pg.nRecent];
 		memset(a, 0, sizeof(*a));
 		char* part[4] = { line, NULL, NULL, NULL };
@@ -208,7 +208,8 @@ void gamepage_open(const Config* cfg, const PageGame* g) {
 		for (char* c = line; *c && np < want; ++c)
 			if (c[0] == ' ' && c[1] == '|' && c[2] == ' ') *c = 0, part[np++] = c + 3, c += 2;
 		if (np < want) continue;
-		snprintf(a->badge, sizeof(a->badge), "%s/ra/badges/%s", cfg->stateDir, part[0]);
+		if (part[0][0] == '/') snprintf(a->badge, sizeof(a->badge), "%s", part[0]); /* (a test's offline set: its badges' own folder) */
+		else snprintf(a->badge, sizeof(a->badge), "%s/ra/badges/%s", cfg->stateDir, part[0]);
 		snprintf(a->title, sizeof(a->title), "%s", part[want - 1]);
 		if (cl) a->percent = atoi(part[1]), snprintf(a->progress, sizeof(a->progress), "%s", part[2]);
 		if (cl) ++pg.nClose;

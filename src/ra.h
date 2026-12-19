@@ -57,6 +57,9 @@ void ra_undrawn_frame(void);
  * "done" or "note" with the loaded set's data (RETRODS_RA_OFFLINE), "" a
  * plain one */
 void ra_test_note(const char* kind);
+/* The achievements as they stand, for the game's page in the game list (#170): written into the
+ * game's .played file as it closes. Nothing with no set loaded. */
+void ra_page_record(const char* file);
 /* Signed in (or trying): the pause menu offers the achievements page. */
 bool ra_enabled(void);
 /* The pause menu's achievements page (#84, docs/MENUS.md): opened, closed;
@@ -102,6 +105,7 @@ static inline void ra_draw_sample(int screen, const Config* c, int bottomRoom) {
 static inline void ra_sample_replay(void) {}
 static inline void ra_undrawn_frame(void) {}
 static inline void ra_test_note(const char* kind) { (void) kind; }
+static inline void ra_page_record(const char* file) { (void) file; }
 static inline bool ra_enabled(void) { return false; }
 enum { RA_KEY_UP, RA_KEY_DOWN, RA_KEY_LEFT, RA_KEY_RIGHT, RA_KEY_L1, RA_KEY_R1, RA_KEY_L2, RA_KEY_R2, RA_KEY_Y, RA_KEY_A, RA_KEY_B };
 enum { RA_PAGE_USED, RA_PAGE_CLOSE, RA_PAGE_INTEGRATIONS };

@@ -2229,8 +2229,39 @@ static void auto_save(void) {
 
 /* The app is being put in the background (Android may kill it there):
  * keep a resume point. Called between frames, from ui_events. */
+/* ---- <state_dir>/<game>.played (#170): how long the game has been played in all and when it
+ * was last, for its page in the game list; the achievements as they stand go in it too (ra.c).
+ * Counted while the game is open and in front (the pause menu too), written as it closes and
+ * when RetroDS goes to the background, where Android may end it without a word. In a scripted
+ * run it's the frames played, so a test's file is the same every time. */
+static Uint64 playMark;       /* counted from here (SDL's ms; 0: not counting) */
+static unsigned long long playFrames; /* (a scripted run: the frames counted so far) */
+static void played_path(char* out, size_t n) {
+	snprintf(out, n, "%s/%s.played", cfg->stateDir, gp.base);
+}
+static void played_begin(void) {
+	playMark = SDL_GetTicks64() + 1, playFrames = frameCount;
+}
+static void played_write(void) {
+	if (!playMark) return;
+	long add = ui_scripted() ? (long) ((frameCount - playFrames) / 60) : (long) ((SDL_GetTicks64() + 1 - playMark) / 1000);
+	playMark += (Uint64) add * 1000, playFrames += (unsigned long long) add * 60;
+	char file[1300], v[40];
+	const char* header = "# written by RetroDS as the game closes: its play time, and its achievements for its page in the game list";
+	played_path(file, sizeof(file));
+	long was = kv_get(file, "seconds", v, sizeof(v)) ? atol(v) : 0;
+	snprintf(v, sizeof(v), "%ld", was + add);
+	kv_set(file, "seconds", v, header);
+	snprintf(v, sizeof(v), "%lld", (long long) time(NULL));
+	kv_set(file, "last", v, header);
+	ra_page_record(file);
+	fprintf(stderr, "played: %ld s more, %ld s in all\n", add, was + add);
+}
+
 static void on_background(void) {
 	auto_save();
+	played_write();
+	playMark = 0; /* (not counted while RetroDS isn't in front) */
 	if (bugPend.pending) {
 		/* (Android may kill the app there: a report waiting for its note saved with what's typed) */
 		char out[200];
@@ -2242,6 +2273,7 @@ static void on_background(void) {
 
 /* Back from Home / the app switcher: paused, rather than straight into the action. */
 static void on_foreground(void) {
+	played_begin();
 	if (!menuOpen) open_menu();
 }
 
@@ -3915,6 +3947,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 	}
 	cfg->startFresh = false;
+	played_begin();
 	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: up from the start) */
 	wipe_pump();
 	rewind_setup();
@@ -4947,6 +4980,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		noteOpen = false;
 	}
 	auto_save();
+	played_write();
+	playMark = 0;
 	ra_game_end();
 	clip_stop();
 	if (audio) SDL_CloseAudioDevice(audio);
