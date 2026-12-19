@@ -727,6 +727,23 @@ static void scan(Config* cfg) {
 		if (!cfg->psxDir[0]) scan_siblings(cfg, d); /* (no PlayStation folder chosen: the one beside) */
 	}
 	if (cfg->psxDir[0]) scan_dir(cfg, cfg->psxDir, 0);
+	{
+		/* the Dreamcast's games: a "dreamcast" folder beside the Super
+		 * Nintendo's (no folder setting of its own yet; with a PlayStation
+		 * folder chosen the folders beside aren't looked through above) */
+		char dc[1100];
+		snprintf(dc, sizeof(dc), "%s", cfg->romDir);
+		char* colon = strchr(dc, ':');
+		if (colon) *colon = 0;
+		size_t len = strlen(dc);
+		while (len > 1 && dc[len - 1] == '/') dc[--len] = 0;
+		char* slash = strrchr(dc, '/');
+		struct stat st;
+		if (slash && cfg->psxDir[0]) {
+			snprintf(slash + 1, sizeof(dc) - (size_t) (slash + 1 - dc), "%s", system_get(SYS_DC)->key);
+			if (!stat(dc, &st) && S_ISDIR(st.st_mode)) scan_dir(cfg, dc, 0);
+		}
+	}
 	retrodx_scan(cfg, add_xbox, cfg); /* (the Xbox games folder: NFL 2K5, played in RetroDX) */
 	code_cache_save(cfg);
 	qsort(games, nGames, sizeof(*games), cmp_games);

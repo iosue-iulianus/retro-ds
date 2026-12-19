@@ -716,6 +716,13 @@ static bool env_cb(unsigned cmd, void* data) {
 		const struct retro_system_av_info* av = data;
 		e->fps = av->timing.fps;
 		e->sampleRate = av->timing.sample_rate;
+		if (av->geometry.aspect_ratio > 0) e->aspect = av->geometry.aspect_ratio;
+		return true;
+	}
+	case RETRO_ENVIRONMENT_SET_GEOMETRY: {
+		/* (Flycast's widescreen: the same pixels, shown wider) */
+		const struct retro_game_geometry* g = data;
+		if (g->aspect_ratio > 0) e->aspect = g->aspect_ratio;
 		return true;
 	}
 	case RETRO_ENVIRONMENT_SET_MESSAGE:
@@ -727,7 +734,6 @@ static bool env_cb(unsigned cmd, void* data) {
 	case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO:
 	case RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO:
 	case RETRO_ENVIRONMENT_SET_MEMORY_MAPS:
-	case RETRO_ENVIRONMENT_SET_GEOMETRY:
 	case RETRO_ENVIRONMENT_SET_PERFORMANCE_LEVEL:
 	case RETRO_ENVIRONMENT_SET_SUPPORT_ACHIEVEMENTS:
 	case RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS:
@@ -1033,6 +1039,7 @@ static void core_load(Emu* e, void* arg) {
 	if (loaded) {
 		e->fps = av.timing.fps;
 		e->sampleRate = av.timing.sample_rate;
+		if (av.geometry.aspect_ratio > 0) e->aspect = av.geometry.aspect_ratio;
 		e->w = (int) av.geometry.base_width;
 		e->h = (int) av.geometry.base_height;
 		if (sys->id == SYS_SNES && e->w > 256) e->w = 256, e->h = 224; /* (bsnes's base is its largest: 512 x 448) */

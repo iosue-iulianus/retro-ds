@@ -63,6 +63,9 @@ void config_defaults(Config* c) {
 	c->smwRunMeter = true;
 	c->smwHideStatus = true; /* (SMW-21: hidden by default, the owner, Dec 3, 2026) */
 	snprintf(c->yiBackground, sizeof c->yiBackground, "chalk"); /* (YI-9: the owner, Dec 6, 2026) */
+	c->dcAniso = 4; /* (Flycast's own) */
+	c->dcVmuSize = 1; /* (the real VMU's size: the owner, Dec 19, 2026) */
+	c->dcPad = true;
 	c->dcResolution = 480; /* (the console's own picture till the player says) */
 	c->yiCrying = c->yiBeeps = true; /* (YI-18: the game as it is till the player says) */
 	c->ff6PartyList = true; /* (FF6-2: on, till the player says) */
@@ -121,6 +124,12 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("smw_hide_status", smwHideStatus)
 	STR("yi_background", yiBackground)
 	INT("dc_resolution", dcResolution)
+	INT("dc_anisotropic", dcAniso)
+	BOOL("dc_vga", dcVga)
+	INT("dc_region", dcRegion)
+	BOOL("dc_widescreen", dcWide)
+	INT("dc_vmu_size", dcVmuSize)
+	BOOL("dc_controller", dcPad)
 	BOOL("yi_crying", yiCrying)
 	BOOL("yi_beeps", yiBeeps)
 	BOOL("ff6_party_list", ff6PartyList)
@@ -361,7 +370,7 @@ static const char* const perGameKeys[] = {
 	"fast_forward", "ff_speed", "show_fps", "audio_latency", "screen_gap_mm",
 	"save_on_quit", "auto_load", "left_stick_dpad", "turbo_rate", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
-	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "yi_background", "yi_crying", "yi_beeps", "dc_resolution",
+	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "yi_background", "yi_crying", "yi_beeps", "dc_resolution", "dc_anisotropic", "dc_vga", "dc_region", "dc_widescreen", "dc_vmu_size", "dc_controller",
 	"ff6_party_list",
 	"clip_seconds", "clip_fps", /* (#66: the owner, Dec 10, 2026: each game its own) */
 };
@@ -573,6 +582,10 @@ static const SettingChoice chRewind[] = { { "10", "10 s", 10 }, { "15", "15 s", 
 /* (to 2, the default: the owner, Dec 17, 2026. These games answer a press in 3 or 4 frames of their own, and the Duo holds bsnes at full speed to 2) */
 /* (Flycast's internal resolution: the game's 3D drawn finer; 1440 x 1080 is the Duo's top screen pixel for pixel) */
 static const SettingChoice chDcRes[] = { { "480", "640 x 480, the console's", 480 }, { "720", "960 x 720", 720 }, { "960", "1280 x 960", 960 }, { "1080", "1440 x 1080", 1080 }, { "1440", "1920 x 1440", 1440 } };
+static const SettingChoice chDcAniso[] = { { "0", "Off", 0 }, { "2", "2x", 2 }, { "4", "4x", 4 }, { "8", "8x", 8 }, { "16", "16x", 16 } };
+static const SettingChoice chDcCable[] = { { "0", "Television", 0 }, { "1", "VGA", 1 } };
+static const SettingChoice chDcRegion[] = { { "0", "USA", 0 }, { "1", "Japan", 1 }, { "2", "Europe", 2 } };
+static const SettingChoice chDcVmu[] = { { "1", "1x, the real VMU's size", 1 }, { "2", "2x", 2 }, { "0", "Largest", 0 } };
 static const SettingChoice chRunAhead[] = { { "0", "Off", 0 }, { "1", "1 frame", 1 }, { "2", "2 frames", 2 } };
 static const SettingChoice chLatency[] = { { "32", "32 ms", 32 }, { "64", "64 ms", 64 }, { "96", "96 ms", 96 }, { "128", "128 ms", 128 }, { "192", "192 ms", 192 } };
 static const SettingChoice chPerf[] = { { "system", "Let the system decide", 0 }, { "max", "Set to max", 1 } };
@@ -616,6 +629,12 @@ static const Setting settingsTable[] = {
 	{ "smw_hide_status", "Game screen status bar", SF_BOOL, OFFB(smwHideStatus), ARR(chShowHide), 0, 0, 0, NULL, "Hide: the score, time and lives only on the second screen, the level to the top." },
 	{ "yi_background", "Second screen backdrop", SF_STR, OFFB(yiBackground), ARR(chYiBackground), 0, 0, 0, NULL, "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black." },
 	{ "dc_resolution", "Picture resolution", SF_INT, OFFB(dcResolution), ARR(chDcRes), 0, 0, 0, NULL, "How finely the game's 3D is drawn. Higher is sharper and more work for the device." },
+	{ "dc_anisotropic", "Anisotropic filtering", SF_INT, OFFB(dcAniso), ARR(chDcAniso), 0, 0, 0, NULL, "Sharper ground and walls seen at a slant. From the game's next start." },
+	{ "dc_widescreen", "Widescreen", SF_BOOL, OFFB(dcWide), ARR(chOnOff), 0, 0, 0, NULL, "The game drawn 16:9. Not every game takes it well. From the game's next start." },
+	{ "dc_vga", "Cable", SF_BOOL, OFFB(dcVga), ARR(chDcCable), 0, 0, 0, NULL, "What the game is told is plugged in. VGA is sharper in most games; a few refuse it. From the game's next start." },
+	{ "dc_region", "Region", SF_INT, OFFB(dcRegion), ARR(chDcRegion), 0, 0, 0, NULL, "The console's region, for a disc from another one. From the game's next start." },
+	{ "dc_vmu_size", "VMU size", SF_INT, OFFB(dcVmuSize), ARR(chDcVmu), 0, 0, 0, NULL, "How large the VMU's screen is on the second screen." },
+	{ "dc_controller", "Controller window", SF_BOOL, OFFB(dcPad), ARR(chOnOff), 0, 0, 0, NULL, "The VMU in its window in the controller. Off: the VMU's screen alone, on black." },
 	{ "yi_crying", "Baby Mario's crying", SF_BOOL, OFFB(yiCrying), ARR(chOnOff), 0, 0, 0, NULL, "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps." },
 	{ "yi_beeps", "Countdown beeps", SF_BOOL, OFFB(yiBeeps), ARR(chOnOff), 0, 0, 0, NULL, "Off: no beep as the star countdown drops." },
 	{ "ff6_party_list", "Party list on the game screen", SF_BOOL, OFFB(ff6PartyList), ARR(chOnOff), 0, 0, 0, NULL, "Off: the game's own battle windows stay on the game screen." },

@@ -90,6 +90,7 @@ typedef struct Emu {
 	bool audio; /* keep the samples (emu_audio_read); off for a hidden copy */
 	unsigned long frames; /* frames run */
 	double fps, sampleRate;
+	double aspect; /* the picture's shape as the core says it's shown, width over height (0: by its pixels) */
 	/* Set while a capture is called off: frames don't run, so whatever the
 	 * capture waits for gives up at once; emu_cancelled says so. */
 	volatile bool* cancel;

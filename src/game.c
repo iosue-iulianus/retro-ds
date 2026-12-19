@@ -310,6 +310,13 @@ static void dc_options(void) {
 		if (res[i].lines == cfg->dcResolution) v = res[i].value;
 	}
 	emu_option_set("reicast_internal_resolution", v);
+	char n[8];
+	snprintf(n, sizeof(n), "%d", cfg->dcAniso);
+	emu_option_set("reicast_anisotropic_filtering", cfg->dcAniso >= 2 ? n : "off");
+	emu_option_set("reicast_cable_type", cfg->dcVga ? "VGA" : "TV (Composite)");
+	emu_option_set("reicast_region", cfg->dcRegion == 1 ? "Japan" : cfg->dcRegion == 2 ? "Europe" : "USA");
+	emu_option_set("reicast_widescreen_hack", cfg->dcWide ? "enabled" : "disabled");
+	emu_option_set("reicast_widescreen_cheats", cfg->dcWide ? "enabled" : "disabled");
 }
 
 static void bug_tick(uint32_t nextKeys) {
@@ -494,8 +501,10 @@ static void game_tex_fit(int w, int h) {
 	}
 	texW = w, texH = h;
 	if (emu.sys && emu.sys->id == SYS_DC) {
-		/* (whatever resolution Flycast draws at, the console's picture: 4:3) */
-		picW = 320, picH = 240;
+		/* (whatever resolution Flycast draws at, the console's picture: 4:3,
+		 * or as wide as the widescreen hack draws it) */
+		picH = 240;
+		picW = emu.aspect > 1.4 ? (int) lround(240.0 * emu.aspect) : 320;
 	} else if (emu.sys && emu.sys->id != SYS_SNES) {
 		picW = w >= 480 ? w / 2 : w;
 		picH = h > 288 ? h / 2 : h;
@@ -3444,7 +3453,7 @@ void setting_applied(const Setting* st) {
 		pacing_update();
 	} else if (!strcmp(k, "run_ahead")) {
 		aheadCut = 0; /* (the player's word: tried again from there) */
-	} else if (!strcmp(k, "dc_resolution")) {
+	} else if (!strcmp(k, "dc_resolution") || !strcmp(k, "dc_anisotropic") || !strcmp(k, "dc_vga") || !strcmp(k, "dc_region") || !strcmp(k, "dc_widescreen")) {
 		dc_options();
 		emu_options_changed(&emu); /* (Flycast takes it at its next frame) */
 	} else if (!strcmp(k, "rewind") || !strcmp(k, "rewind_seconds")) {
@@ -3881,7 +3890,15 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ROW(PG_THISGAME, "yi_beeps");
 	}
 	if (f6) ROW(PG_THISGAME, "ff6_party_list"); /* FF6-2: the player's way out */
-	if (emu.sys && emu.sys->id == SYS_DC) ROW(PG_THISGAME, "dc_resolution");
+	if (emu.sys && emu.sys->id == SYS_DC) {
+		ROW(PG_THISGAME, "dc_resolution");
+		ROW(PG_THISGAME, "dc_anisotropic");
+		ROW(PG_THISGAME, "dc_widescreen");
+		ROW(PG_THISGAME, "dc_vga");
+		ROW(PG_THISGAME, "dc_region");
+		ROW(PG_THISGAME, "dc_vmu_size");
+		ROW(PG_THISGAME, "dc_controller");
+	}
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
 	ROW(PG_CONTROLS, "button_bottom");

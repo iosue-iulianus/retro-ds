@@ -281,11 +281,19 @@ msgid "15 s"
 msgstr ""
 
 #: src/config.c
+msgid "16x"
+msgstr ""
+
+#: src/config.c
 msgid "192 ms"
 msgstr ""
 
 #: src/config.c
 msgid "1920 x 1440"
+msgstr ""
+
+#: src/config.c
+msgid "1x, the real VMU's size"
 msgstr ""
 
 #: src/config.c
@@ -386,6 +394,10 @@ msgstr ""
 
 #: src/config.c
 msgid "640 x 480, the console's"
+msgstr ""
+
+#: src/config.c
+msgid "8x"
 msgstr ""
 
 #: src/config.c
@@ -554,6 +566,10 @@ msgstr ""
 
 #: src/android.c
 msgid "Android's installer couldn't be reached"
+msgstr ""
+
+#: src/config.c
+msgid "Anisotropic filtering"
 msgstr ""
 
 #: src/library.c
@@ -776,6 +792,10 @@ msgstr ""
 #: src/sgdb_ui.c
 #, c-format
 msgid "By %s, from SteamGridDB (steamgriddb.com)"
+msgstr ""
+
+#: src/config.c
+msgid "Cable"
 msgstr ""
 
 #: src/library.c
@@ -1026,6 +1046,10 @@ msgstr ""
 
 #: src/retrodx.c
 msgid "Controller style"
+msgstr ""
+
+#: src/config.c
+msgid "Controller window"
 msgstr ""
 
 #: src/mapper.c
@@ -1329,6 +1353,10 @@ msgstr ""
 msgid "ES-DE's folder wasn't found."
 msgstr ""
 
+#: src/config.c
+msgid "Europe"
+msgstr ""
+
 #: src/ra.c
 #, c-format
 msgid "Every achievement in %s"
@@ -1603,6 +1631,10 @@ msgid "How finely the game's 3D is drawn. Higher is sharper and more work for th
 msgstr ""
 
 #: src/config.c
+msgid "How large the VMU's screen is on the second screen."
+msgstr ""
+
+#: src/config.c
 msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
 msgstr ""
 
@@ -1711,6 +1743,10 @@ msgstr ""
 msgid "Jan"
 msgstr ""
 
+#: src/config.c
+msgid "Japan"
+msgstr ""
+
 #: src/library.c src/pause_menu.c
 msgid "Jul"
 msgstr ""
@@ -1795,6 +1831,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Larger"
+msgstr ""
+
+#: src/config.c
+msgid "Largest"
 msgstr ""
 
 #: src/library.c
@@ -2712,6 +2752,10 @@ msgstr ""
 msgid "Red"
 msgstr ""
 
+#: src/config.c
+msgid "Region"
+msgstr ""
+
 #: src/library.c
 msgid "Reset all settings?"
 msgstr ""
@@ -3364,6 +3408,10 @@ msgid "Share (Y)"
 msgstr ""
 
 #: src/config.c
+msgid "Sharper ground and walls seen at a slant. From the game's next start."
+msgstr ""
+
+#: src/config.c
 msgid "Show"
 msgstr ""
 
@@ -3726,6 +3774,10 @@ msgstr ""
 msgid "Teal"
 msgstr ""
 
+#: src/config.c
+msgid "Television"
+msgstr ""
+
 #: src/pause_menu.c
 #, c-format
 msgid "Tested romhack: %s"
@@ -3772,6 +3824,10 @@ msgstr ""
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr ""
 
+#: src/config.c
+msgid "The console's region, for a disc from another one. From the game's next start."
+msgstr ""
+
 #: src/retrodx.c
 #, c-format
 msgid "The download didn't match its checksum%s: it wasn't used."
@@ -3797,6 +3853,10 @@ msgstr ""
 
 #: src/library.c
 msgid "The game"
+msgstr ""
+
+#: src/config.c
+msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
 msgstr ""
 
 #: src/library.c
@@ -3970,6 +4030,10 @@ msgstr ""
 
 #: src/mapper.c
 msgid "the top face button"
+msgstr ""
+
+#: src/config.c
+msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
 msgstr ""
 
 #: src/ra.c
@@ -4216,6 +4280,10 @@ msgstr ""
 msgid "Updates come with RetroDS's releases"
 msgstr ""
 
+#: src/config.c
+msgid "USA"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Used from the next time the game starts"
 msgstr ""
@@ -4224,12 +4292,20 @@ msgstr ""
 msgid "Username"
 msgstr ""
 
+#: src/config.c
+msgid "VGA"
+msgstr ""
+
 #: src/config.c src/library.c
 msgid "Video clips"
 msgstr ""
 
 #: src/library.c src/pause_menu.c
 msgid "Video clips are off"
+msgstr ""
+
+#: src/config.c
+msgid "VMU size"
 msgstr ""
 
 #: src/ui.c
@@ -4267,6 +4343,10 @@ msgstr ""
 
 #: src/config.c
 msgid "What the bottom face button gives the game."
+msgstr ""
+
+#: src/config.c
+msgid "What the game is told is plugged in. VGA is sharper in most games; a few refuse it. From the game's next start."
 msgstr ""
 
 #: src/config.c
@@ -4324,6 +4404,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Which screen, scale, gap"
+msgstr ""
+
+#: src/config.c
+msgid "Widescreen"
 msgstr ""
 
 #: src/pause_menu.c
