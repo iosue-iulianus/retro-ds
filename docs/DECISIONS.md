@@ -174,9 +174,17 @@ are any.
   colours (dark pixels on its grey-green glass). Why: the console really
   had this second screen, so it is from the game itself with no mapping
   game by game. Black until the game first draws on it: no name, no logo.
-- **The game on top, the VMU below** (Dec 19, 2026), whatever the
-  screens' shapes (the Game screen setting still swaps them): the
-  television above, the VMU in the pad below, as the console was.
+- **The game on top, the VMU below** (Dec 19, 2026): the television
+  above, the VMU in the pad below, as the console was, whatever the
+  screens' shapes and whatever screen the player chose for the other
+  games ("games are launching on the bottom screen by default. They
+  should go to the top"). A Dreamcast game's screen is a setting of its
+  own (`dc_game_screen`; the pause menu's Game screen row and the swap
+  hotkey change it), the top until the player changes it.
+- **The start animation is always on the top screen** (Dec 19, 2026),
+  wherever the game then plays.
+- **The start's beep can be turned off** (Dec 19, 2026): Settings > Speed
+  and Sound > Dreamcast start beep.
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
   the game's screen), and a beep as it plays (Dec 19, 2026; the beep's
