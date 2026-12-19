@@ -71,6 +71,7 @@ static struct {
 	int nStrip;
 	bool hasSave;          /* the game's own save is there */
 	time_t saveWhen;
+	char achFile[1300];    /* its whole set as it stood when the game last closed (ra.c's: the Achievements page); "": none kept */
 	long played;           /* seconds, 0: not recorded yet */
 	time_t lastPlayed;
 	int achGot, achOf;     /* achOf 0: none known */
@@ -86,7 +87,7 @@ static struct {
 	int bare; /* the key that isn't drawn: it is out, as the start's band (-1: none) */
 	PageMotion mo;
 	SDL_Rect contRect, contPic;
-	/* the keys as last drawn: Continue, the strip's tiles, the buttons (GP_SAVE, GP_SETTINGS, GP_GALLERY; w 0: not there) */
+	/* the keys as last drawn: Continue, the strip's tiles, the buttons (GP_ACH, GP_SETTINGS, GP_GALLERY; w 0: not there) */
 	SDL_Rect tileAt[MAX_STRIP], btnAt[3];
 	int nTileAt;
 	/* the gallery's, as last drawn */
@@ -221,6 +222,10 @@ void gamepage_open(const Config* cfg, const PageGame* g) {
 		else ++pg.nRecent;
 	}
 	if (!pg.lastPlayed && pg.n) pg.lastPlayed = pg.st[0].when;
+	/* <state_dir>/<game>.achievements: the whole set as it stood (ra.c's ra_page_record): the
+	 * page's Achievements button opens the in-game achievements page on it */
+	snprintf(pg.achFile, sizeof(pg.achFile), "%s/%s.achievements", cfg->stateDir, gp.base);
+	if (!pg.achOf || !file_exists(pg.achFile)) pg.achFile[0] = 0;
 	/* its clips and screenshots, where the pause menu puts them (game.c's save_clip and
 	 * take_screenshot): Pictures/RetroDS on Android, else (and in a session's run on the device,
 	 * which never touches the owner's Pictures) the data folder's own two */
@@ -248,14 +253,14 @@ bool gamepage_continues(void) {
 /* the buttons along the bottom, left to right, those that are there */
 static int buttons(int out[3]) {
 	int n = 0;
-	if (pg.cont >= 0) out[n++] = GP_SAVE;
+	if (pg.achFile[0]) out[n++] = GP_ACH;
 	if (pg.nMedia) out[n++] = GP_GALLERY;
 	out[n++] = GP_SETTINGS;
 	return n;
 }
 
 bool gamepage_move(int dx, int dy) {
-	int was = pg.sel, b[3], nb = buttons(b), row = pg.sel == GP_CONTINUE ? 0 : pg.sel < GP_SAVE ? 1 : 2;
+	int was = pg.sel, b[3], nb = buttons(b), row = pg.sel == GP_CONTINUE ? 0 : pg.sel < GP_ACH ? 1 : 2;
 	int nt = pg.nTileAt ? pg.nTileAt : SDL_min(pg.nStrip, 4);
 	if (dy && row == 0) pg.sel = dy > 0 ? (nt ? GP_STATE : b[0]) : pg.sel;
 	else if (dy && row == 1) pg.sel = dy > 0 ? b[0] : GP_CONTINUE;
@@ -273,14 +278,14 @@ bool gamepage_move(int dx, int dy) {
 SDL_Rect gamepage_item_rect(int item) {
 	if (item == GP_CONTINUE) return pg.contRect;
 	if (item >= GP_STATE && item < GP_STATE + pg.nTileAt) return pg.tileAt[item - GP_STATE];
-	if (item == GP_SAVE) return pg.btnAt[0];
+	if (item == GP_ACH) return pg.btnAt[0];
 	if (item == GP_SETTINGS) return pg.btnAt[1];
 	if (item == GP_GALLERY) return pg.btnAt[2];
 	return (SDL_Rect) { 0 };
 }
 
 int gamepage_hit(int x, int y) {
-	static const int all[] = { GP_CONTINUE, GP_SAVE, GP_SETTINGS, GP_GALLERY };
+	static const int all[] = { GP_CONTINUE, GP_ACH, GP_SETTINGS, GP_GALLERY };
 	SDL_Point p = { x, y };
 	for (int i = 0; i < pg.nTileAt; ++i)
 		if (SDL_PointInRect(&p, &pg.tileAt[i])) return GP_STATE + i;
@@ -299,7 +304,7 @@ const char* gamepage_state(int item) {
 
 void gamepage_where(int* row, int* col) {
 	int b[3], nb = buttons(b);
-	*row = pg.sel == GP_CONTINUE ? 0 : pg.sel < GP_SAVE ? 1 : 2, *col = 0;
+	*row = pg.sel == GP_CONTINUE ? 0 : pg.sel < GP_ACH ? 1 : 2, *col = 0;
 	if (*row == 1) *col = pg.sel - GP_STATE;
 	for (int i = 0; *row == 2 && i < nb; ++i)
 		if (b[i] == pg.sel) *col = i;
@@ -441,7 +446,7 @@ static void clip_text(char* out, size_t size, int face, int cap, const char* tex
 
 typedef struct {
 	int px;
-	SDL_Rect cont, states, tile[MAX_STRIP], ach, btn[3]; /* btn: Start from your save, Settings for this game, Gallery */
+	SDL_Rect cont, states, tile[MAX_STRIP], ach, btn[3]; /* btn: Achievements, Settings for this game, Gallery */
 	int nTile, picH;
 	bool showStates, showAch, twoBtn, narrow;
 } PageGeom;
@@ -465,9 +470,8 @@ static PageGeom geom(int scr, SDL_Rect in) {
 		for (int i = 0; i < g.nTile; ++i) g.tile[i] = (SDL_Rect) { x + i * (tw + gap), y + px * 9, tw, th };
 		y += g.states.h + px * 4;
 	}
-	/* the buttons along the bottom: Start from your save (with a state to continue from: it's
-	 * the other way to start), Settings for this game */
-	g.twoBtn = pg.cont >= 0;
+	/* the buttons along the bottom: Achievements (with a set to list), Settings for this game */
+	g.twoBtn = pg.achFile[0] != 0;
 	int bh = px * 16, gap = px * 3, bw = (w - gap) / 2;
 	g.btn[0] = (SDL_Rect) { x, bottom - bh, bw, bh };
 	g.btn[1] = (SDL_Rect) { x + bw + gap, bottom - bh, w - bw - gap, bh };
@@ -631,16 +635,16 @@ void gamepage_draw(int scr, SDL_Rect in) {
 		}
 	}
 
-	/* Start from your save, Settings for this game */
+	/* Achievements, Gallery, Settings for this game */
 	for (int i = 0; i < 3; ++i) {
 		SDL_Rect b = g.btn[i];
 		if (!b.w) continue;
 		b.y += dy;
-		int item = i == 2 ? GP_GALLERY : i ? GP_SETTINGS : GP_SAVE;
+		int item = i == 2 ? GP_GALLERY : i ? GP_SETTINGS : GP_ACH;
 		bool on = pg.sel == item;
 		if (k > 0.5f && pg.bare != item) ui_key(scr, b, px * 3, on ? KEY_SEL : KEY_PLAIN);
 		if (pg.bare == item) on = false;
-		const char* label = i == 2 ? "Gallery" : i ? "Settings for this game" : pg.hasSave ? "Start from your save" : "Start a new game";
+		const char* label = i == 2 ? "Gallery" : i ? "Settings for this game" : "Achievements";
 		SDL_Color c = on ? ui_ink_on(ui_key_mid(KEY_SEL)) : pg.bare == item ? ink : P_TEXT;
 		if (i == 2) {
 			/* (how many, after the word, in the value's colour) */
@@ -654,6 +658,10 @@ void gamepage_draw(int scr, SDL_Rect in) {
 		}
 		ui_font_text(scr, TF_BOLD, b.x + b.w / 2, b.y + b.h / 2, fit(TF_BOLD, px * 5, b.w - px * 8, tr(label)), label, faded(c, k), 0);
 	}
+}
+
+const char* gamepage_ach_file(void) {
+	return pg.open && pg.achFile[0] ? pg.achFile : NULL;
 }
 
 /* ---- the gallery: the game's clips and screenshots, newest first, to share */

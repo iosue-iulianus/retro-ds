@@ -268,7 +268,10 @@ screen). `top_screen` only says which display is physically on top.
   in the list's place, draws the art beside it and starts the game from
   what was chosen), read from the game's states, their pictures and
   `<game>.played` (its play time, written by `game.c` as it closes, and
-  its achievements as they stood, by `ra.c`'s `ra_page_record`); and
+  its achievements as they stood, by `ra.c`'s `ra_page_record`, which
+  also keeps the whole set in `<game>.achievements`: the page's
+  Achievements is `ra.c`'s own page opened on it, `ra_page_open_stored`,
+  under the header both share, `ra_page_head_draw`); and
   Settings for this game, the pause menu's settings pages with no game
   running, their rows from `game.c`'s `game_setting_rows`.
 - `library.c`, `ui.c`, `config.c`, `paths.c`, `patch.c`: the game

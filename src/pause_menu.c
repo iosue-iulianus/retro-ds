@@ -108,6 +108,7 @@ Cheats cheats;
 static SDL_Rect tab_rect(int scr, int t);
 static SDL_Rect ach_area(int scr);
 static SDL_Rect ach_box(int scr, int i);
+static RaHead ach_head(int scr);
 static SDL_Color pause_dim(void);
 /* a short line over the game's picture ("Saved for this game", the cheats'
  * count): on a plain key, which follows the theme (#87: no grey reads on
@@ -2852,34 +2853,8 @@ void draw_menu(void) {
 	if (achOpen) {
 		/* the achievements page (#84): Back, then All / Unlocked / Locked
 		 * between L1 and R1 (or the title, with no list to filter) */
-		MenuGeom mg = menu_geom(scr);
-		cap = mg.cap;
-		rad = mg.rad;
-		SDL_Rect b = ach_box(scr, 0);
-		ui_key(scr, b, rad, KEY_PLAIN);
-		ui_label(scr, b.x + b.w / 2, b.y + b.h / 2, cap, tr("Back"), C_TEXT);
-		char labels[3][48];
-		int cur = ra_page_tabs(labels);
-		if (cur < 0) {
-			SDL_Rect t = { b.x + b.w + mg.gap, b.y, mg.margin + mg.w - (b.x + b.w + mg.gap), b.h };
-			ui_key(scr, t, rad, KEY_LIT);
-			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, cap, tr("Achievements"), ui_ink_on(ui_key_mid(KEY_LIT)));
-		} else {
-			int gw = mg.prompt, gh = gw * 16 / 25;
-			SDL_Rect t0 = ach_box(scr, 1), t2 = ach_box(scr, 3);
-			SDL_Rect g0 = { t0.x - mg.gap - gw, b.y + (b.h - gh) / 2, gw, gh }, g1 = { t2.x + t2.w + mg.gap, b.y + (b.h - gh) / 2, gw, gh };
-			if (shoulderTex[0][0] || shoulderTex[0][1]) {
-				ui_image(scr, shoulderTex[0], shoulderW, shoulderH, "stretch", &g0);
-				ui_image(scr, shoulderTex[1], shoulderW, shoulderH, "stretch", &g1);
-			}
-			for (int t = 0; t < 3; ++t) {
-				SDL_Rect k = ach_box(scr, t + 1);
-				ui_key(scr, k, rad, t == cur ? KEY_LIT : KEY_PLAIN);
-				int c2 = cap * 4 / 5;
-				while (c2 > 4 && ui_font_width(TF_BOLD, c2, labels[t]) > k.w - mg.pad) --c2;
-				ui_font_text(scr, TF_BOLD, k.x + k.w / 2, k.y + k.h / 2, c2, labels[t], t == cur ? ui_ink_on(ui_key_mid(KEY_LIT)) : C_TEXT, 0);
-			}
-		}
+		RaHead head = ach_head(scr);
+		ra_page_head_draw(scr, &head, shoulderTex[0], shoulderTex[1], shoulderW, shoulderH);
 		ra_page_draw(scr, ach_area(scr));
 		if (nScreens > 1) {
 			int o = ui_other_screen();
@@ -3005,19 +2980,20 @@ static void close_ach(void) {
 	achOpen = false;
 }
 
-/* the page's area: below the header */
-static SDL_Rect ach_area(int scr) {
+/* the page's header and its area below it: ra.c's (a game's page in the game list draws the same
+ * one, #170), with this menu's own numbers */
+static RaHead ach_head(int scr) {
 	MenuGeom mg = menu_geom(scr);
-	return (SDL_Rect) { mg.margin, mg.top, mg.w, screens[scr].rect.h - mg.top - mg.margin };
+	return (RaHead) { mg.margin, mg.w, mg.h, mg.gap, mg.tabY, mg.top, mg.cap, mg.rad, mg.pad, mg.prompt };
+}
+static SDL_Rect ach_area(int scr) {
+	RaHead head = ach_head(scr);
+	return ra_page_head_area(scr, &head);
 }
 /* the header's boxes: 0 Back, 1 to 3 the filters (between the L1 / R1 prompts) */
 static SDL_Rect ach_box(int scr, int i) {
-	MenuGeom mg = menu_geom(scr);
-	SDL_Rect b = { mg.margin, mg.tabY, mg.w / 5, mg.h };
-	if (!i) return b;
-	int x0 = b.x + b.w + mg.gap * 2 + mg.prompt, x1 = mg.margin + mg.w - mg.prompt - mg.gap;
-	int w = (x1 - x0 - mg.gap * 2) / 3;
-	return (SDL_Rect) { x0 + (i - 1) * (w + mg.gap), b.y, w, b.h };
+	RaHead head = ach_head(scr);
+	return ra_page_head_box(&head, i);
 }
 
 void open_menu(void) {

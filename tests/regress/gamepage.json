@@ -5,7 +5,7 @@
    "id": "app-game-page",
    "rules": [],
    "state": "list",
-   "expect": "#170, a game's page (docs/MENUS.md, A game's page). Super Metroid was played once (a first run that saved a quick state and closed, signed in to RetroAchievements offline), so the list's A opens its page with Continue chosen. At page: the bottom screen is the page: Continue, a key of the accent with the picture of Samus by her ship, 'Where you left off' and 'Today, 3:00 PM'; under it Save states with one picture, 'Quick save'; Achievements with the set's count and bar, Recently unlocked as badges with the latest one's name, and (where the set counts progress) Almost there; along the bottom Start from your save, Gallery 2 and Settings for this game. The top screen keeps the game's logo and picture's place: the plate holds the play time ('1 min'), the achievements and 'Last played Today, 4:00 PM'; the pill says A Continue, B Back. At state: Down has chosen the save state's tile (a key); the pill says A Load, B Back, X Continue. At buttons: Down again has chosen Start from your save. At back: B has closed the page: the list as it was, Super Metroid selected, the pill A Open, X Play, B Quit.",
+   "expect": "#170, a game's page (docs/MENUS.md, A game's page). Super Metroid was played once (a first run that saved a quick state and closed, signed in to RetroAchievements offline), so the list's A opens its page with Continue chosen. At page: the bottom screen is the page: Continue, a key of the accent with the picture of Samus by her ship, 'Where you left off' and 'Today, 3:00 PM'; under it Save states with one picture, 'Quick save'; Achievements with the set's count and bar, Recently unlocked as badges with the latest one's name, and (where the set counts progress) Almost there; along the bottom Achievements, Gallery 2 and Settings for this game. The top screen keeps the game's logo and picture's place: the plate holds the play time ('1 min'), the achievements and 'Last played Today, 4:00 PM'; the pill says A Continue, B Back. At state: Down has chosen the save state's tile (a key); the pill says A Load, B Back (no X on the page: A plays what's chosen). At buttons: Down again has chosen Achievements. At back: B has closed the page: the list as it was, Super Metroid selected, the pill A Open, X Play, B Quit.",
    "before": {
     "state": "crateria-ship",
     "script": [
@@ -49,7 +49,7 @@
     {
      "type": "log",
      "what": "the pill follows what's chosen",
-     "match": "hints: A Continue, B Back\\n(.*\\n)*hints: A Load, B Back, X Continue\\n(.*\\n)*hints: A Choose, B Back, X Continue"
+     "match": "hints: A Continue, B Back\\n(.*\\n)*hints: A Load, B Back\\n(.*\\n)*hints: A Choose, B Back"
     },
     {
      "type": "log",
@@ -65,6 +65,11 @@
      "type": "no_log",
      "what": "no game started",
      "match": "^start: "
+    },
+    {
+     "type": "no_log",
+     "what": "no X in the page's pill",
+     "match": "hints: .*X Continue"
     }
    ],
    "never_log": []
@@ -151,60 +156,10 @@
    "golden": []
   },
   {
-   "id": "app-game-page-save",
-   "rules": [],
-   "state": "list",
-   "expect": "#170: on the page, Down twice to Start from your save and A: the game starts from its own save with no state loaded, whatever Auto-load says: Super Metroid's title screen, not Samus by her ship.",
-   "before": {
-    "state": "crateria-ship",
-    "script": [
-     "40 HOME+R",
-     "+4 -",
-     "+60 SHOT:before",
-     "+10 QUIT"
-    ],
-    "touch": 1796155200,
-    "gallery": true,
-    "save": "first-save-2026-08-16.srm"
-   },
-   "ra_offline": true,
-   "env": {
-    "RETRODS_NOW": "1796158800"
-   },
-   "golden": [
-    "game"
-   ],
-   "script": [
-    "40 A",
-    "+2 -",
-    "100 DOWN",
-    "+3 -",
-    "+6 DOWN",
-    "+3 -",
-    "+10 A",
-    "+2 -",
-    "400 SHOT:game"
-   ],
-   "checks": [
-    {
-     "type": "log",
-     "what": "no state is loaded",
-     "match": "^game page: Start from your save \\(no state\\)\\n(.*\\n)*start: from the game's own save, no state"
-    },
-    {
-     "type": "no_log",
-     "what": "no state loaded",
-     "match": "load state: .*: loaded"
-    }
-   ],
-   "never_log": [],
-   "save": "first-save-2026-08-16.srm"
-  },
-  {
    "id": "app-game-page-x",
    "rules": [],
    "state": "list",
-   "expect": "#170: X on the page starts the game as Continue would, from any key: here from Settings for this game, chosen with Down, Down, Right, Right.",
+   "expect": "#170: there is no X on a game's page (the owner, Dec 19, 2026: A plays what's chosen; X starts a game from the list). X pressed on the page, on Continue and on Settings for this game, starts nothing and opens nothing; A on Continue then starts the game.",
    "before": {
     "state": "crateria-ship",
     "script": [
@@ -223,7 +178,9 @@
    "script": [
     "40 A",
     "+2 -",
-    "100 DOWN",
+    "100 X",
+    "+3 -",
+    "+10 DOWN",
     "+3 -",
     "+6 DOWN",
     "+3 -",
@@ -232,19 +189,26 @@
     "+6 RIGHT",
     "+3 -",
     "+10 X",
+    "+3 -",
+    "+20 SHOT:still-the-page",
+    "+6 UP",
+    "+3 -",
+    "+6 UP",
+    "+3 -",
+    "+10 A",
     "+2 -",
-    "320 SHOT:game"
+    "360 SHOT:game"
    ],
    "checks": [
     {
      "type": "log",
-     "what": "X: Continue",
+     "what": "only A starts it, from Continue",
      "match": "^game page: Continue\\n(.*\\n)*load state: .*\\.auto\\.state: loaded"
     },
     {
      "type": "no_log",
-     "what": "Settings for this game wasn't opened",
-     "match": "^game settings:"
+     "what": "X opened nothing",
+     "match": "^game settings:|^game page: its achievements"
     }
    ],
    "never_log": [],
@@ -483,6 +447,129 @@
      "type": "no_log",
      "what": "no state loaded",
      "match": "load state: .*: loaded"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-game-page-achievements",
+   "rules": [],
+   "state": "list",
+   "expect": "#170, the page's Achievements button (the owner, Dec 19, 2026: in place of Start from your save, and 'copy the in-game list verbatim'): the pause menu's achievements page itself, on the set the game left when it last closed, with no game running. From the page, Down, Down and A. At list: Back, then All / Unlocked / Locked with their counts between the L1 and R1 keys; the set's progress and points with its bar, Sort: Set order with its Y key; the achievements as rows (badge, title, description, points, Unlocked in the accent), the first chosen; the top screen, over the list's art dimmed, has the chosen one large and Recently unlocked along its bottom, as in a game. At unlocked: R1 has gone to Unlocked: only those. At sorted: Y has sorted them Recently unlocked. At grid (a second start with Achievements page set to Grid): the badges as a grid, the chosen one's details in the bar along the bottom, the set's summary on the top screen. B goes back to the page, Achievements still chosen.",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "golden": [
+    "list",
+    "unlocked",
+    "sorted",
+    "page"
+   ],
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 DOWN",
+    "+3 -",
+    "+6 DOWN",
+    "+3 -",
+    "+10 A",
+    "+3 -",
+    "+20 SHOT:list",
+    "+6 DOWN",
+    "+3 -",
+    "+6 DOWN",
+    "+3 -",
+    "+6 R",
+    "+3 -",
+    "+16 SHOT:unlocked",
+    "+6 Y",
+    "+3 -",
+    "+16 SHOT:sorted",
+    "+6 B",
+    "+3 -",
+    "+20 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the button opens the kept set, no game loaded",
+     "match": "^ra: page: the set kept for Super Metroid \\(\\d+ achievement\\(s\\), \\d+ set\\(s\\)\\), no game loaded"
+    },
+    {
+     "type": "log",
+     "what": "the page's own tabs and sort work on it",
+     "match": "^ra: page: set 1 of \\d+ \\(.*\\), unlocked, sorted by set: \\d+ shown.*\\n(.*\\n)*ra: page: set 1 of \\d+ \\(.*\\), unlocked, sorted by recent"
+    },
+    {
+     "type": "log",
+     "what": "B goes back to the page",
+     "match": "^game page: its achievements closed$"
+    },
+    {
+     "type": "no_log",
+     "what": "no game started, no server asked",
+     "match": "^start: |ra: Fetching|ra: Starting session"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-game-page-achievements-grid",
+   "rules": [],
+   "state": "list",
+   "expect": "#170: the page's Achievements follows Settings' Achievements page (Look and Feel > Achievements): set to Grid, it opens as the in-game Grid: the badges, the locked ones in their locked art, the chosen one a key of the accent with its title, description and points in the bar along the bottom; the top screen shows the set: the game's badge and name, how many and how many points, a bar, and Recently unlocked.",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "settings": {
+    "ra_page": "grid"
+   },
+   "golden": [
+    "grid"
+   ],
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 DOWN",
+    "+3 -",
+    "+6 DOWN",
+    "+3 -",
+    "+10 A",
+    "+3 -",
+    "+20 SHOT:grid",
+    "+6 B",
+    "+3 -",
+    "+20 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the kept set opens",
+     "match": "^ra: page: the set kept for Super Metroid"
     }
    ],
    "never_log": []

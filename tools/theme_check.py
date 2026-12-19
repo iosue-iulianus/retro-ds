@@ -101,6 +101,7 @@ MARKS = {
     "settings-hotkeys": "Hotkey button",
     "game-page": "Continue",
     "game-page-state": "Quick save",
+    "game-achievements": "Overwhelmed Ridley",
     "game-page-gallery": "Gallery",
     "game-settings": "Game screen",
     "game-settings-own": "Overlays",
@@ -278,12 +279,14 @@ RUNS = [
         "pages": [
             ("game-page", "a game's page: Continue chosen, a save state, the achievements, the buttons (#170)"),
             ("game-page-state", "a game's page, its save state chosen"),
+            ("game-achievements", "a game's achievements from its page: the in-game achievements page on the set the game left"),
             ("game-page-gallery", "a game's gallery: a clip and a screenshot, the clip chosen"),
             ("game-settings", "Settings for this game: the pause menu's pages as tabs, Screens' rows"),
             ("game-settings-own", "Settings for this game > Look, Overlays stepped: its Game tag"),
         ],
         "script": ["40 A", "+4 -", "+60 SHOT:game-page"] + press("DOWN") + ["+10 SHOT:game-page-state"] +
-                  press("DOWN") + press("RIGHT") + press("A") + ["+16 SHOT:game-page-gallery"] + press("B") +
+                  press("DOWN") + press("A") + ["+16 SHOT:game-achievements"] + press("B") +
+                  press("RIGHT") + press("A") + ["+16 SHOT:game-page-gallery"] + press("B") +
                   press("RIGHT") + press("A") + ["+16 SHOT:game-settings"] + press("R") + press("DOWN") + press("A") +
                   ["+16 SHOT:game-settings-own"],
     },

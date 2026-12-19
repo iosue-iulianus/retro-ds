@@ -333,7 +333,8 @@ open on the list's screen (`hint()`, `draw_hint_pill` in `library.c`):
 | Open | The pill |
 |---|---|
 | the game list | A Open, X Play, B Quit, and Y Art with SteamGridDB on |
-| a game's page | A Continue on Continue (A Start with nothing to continue from), A Load on a save state, A Choose on a button; B Back; X Continue from any other key |
+| a game's page | A Continue on Continue (A Start with nothing to continue from), A Load on a save state, A Choose on a button; B Back |
+| a game's achievements | none: the page's own header has its keys, as in a game |
 | a game's gallery | A Share, X Delete (X Delete? once asked), B Back |
 | Settings for this game | A Change (A Choose on Back), B Back, X As all games on a row with its own value, L1 R1 Tabs |
 | Settings' first page, System, Updates, Folders | A Choose, B Back |
@@ -435,11 +436,11 @@ small file, `<game>.played` (below):
   along with how far each is ("8/10") and a bar, for achievements the set
   counts progress for. (The owner, Dec 18, 2026, in place of a line on what
   the game's second screen does: "that just seems like cheap real estate".)
-- Along the bottom: **Start from your save** (the game's own save, no
-  state loaded; "Start a new game" with no save yet; only with a state to
-  continue from, since otherwise Continue is Start), **Gallery** with how
-  many (only with clips or screenshots of the game), **Settings for this
-  game**.
+- Along the bottom: **Achievements** (only for a game with a set kept,
+  below), **Gallery** with how many (only with clips or screenshots of the
+  game), **Settings for this game**. (Start from your save was here in the
+  first build; the owner, Dec 19, 2026: "instead of 'start from your save'
+  can we show achievements?")
 
 What isn't there is left out, not explained (the owner's pick): a game
 never played has Start and Settings for this game. A game without a second
@@ -454,11 +455,13 @@ SteamGridDB off the game's picture stays large and the facts are one line
 under it.
 
 **Buttons**: the D-pad moves between Continue, the save states and the
-buttons; A uses the chosen key; **X starts the game as Continue would from
-any key**; B (or Back) returns to the list at the same game; a tap on a key
-uses it. Starting from the page loads what was chosen whatever Auto-load
-says (Continue's state, a save state), and Start from your save loads
-none; X on the list follows Auto-load, as A always did.
+buttons; **A uses the chosen key**: Continue, a save state, a button; B (or
+Back) returns to the list at the same game; a tap on a key uses it. **X
+does nothing on the page** and has no hint (the owner, Dec 19, 2026: "A
+should just be to select continue, or a state if selected. X and its hint
+has no reason to exist"). Starting from the page loads what was chosen
+whatever Auto-load says (Continue's state, a save state); X on the list
+follows Auto-load, as A always did.
 
 **Opening and closing** (the owner's pick of four from recordings: "part"):
 the list parts round the game's row, the rows above it going up and off
@@ -473,6 +476,23 @@ everywhere): Continue's key or a save state's tile on the page, the game's
 row or tile for X on the list, grow into the band in the player's Color;
 the logo keeps its underline. A game sent by a frontend still starts from
 the logo's underline (no key was pressed in RetroDS).
+
+### The page's achievements
+
+The page's **Achievements** opens the pause menu's achievements page
+itself ([Achievements](#achievements), `ra.c`'s page) with no game
+running (the owner, Dec 19, 2026: "we should copy the in-game list
+verbatim and also adjust to the setting that is set in settings"): the
+List or the Grid as **Achievements page** says (Settings > Look and Feel >
+Achievements), its All / Unlocked / Locked tabs on L1 / R1, the sets on
+L2 / R2, the sort on Y, the chosen one's detail and Recently unlocked on
+the other screen over the list's art. Back, B or its Back key returns to
+the game's page with Achievements still chosen. It shows the set as the
+game left it: `<game>.achievements`, written beside `<game>.played` as the
+game closes (below), read back into the page's own records
+(`ra_page_open_stored`), so nothing is asked of RetroAchievements and it
+works signed out and offline. The page's header is drawn by one function
+for both (`ra_page_head_draw`), so the two can't drift apart.
 
 ### The gallery
 
@@ -525,8 +545,12 @@ the game is open and in front, the pause menu included), `last` (when),
 and, with RetroAchievements signed in and the game's set loaded,
 `achievements`, `achievements_of`, `recent1`..`recent5` (badge file |
 title) and `close1`..`close3` (badge file | percent | progress | title).
-RetroDS keeps nothing else about a game's achievements between runs, so
-the page shows them for a game played since 2.1.
+Beside it, `<game>.achievements`: the whole set as the game left it, for
+the page's Achievements (tab-separated lines: `game`, its title and badge;
+`set`, a set's id and title; `a`, an achievement: its set, id, unlocked,
+when, percent, progress, points, rarity, badge, title, description). Both
+are written from what RetroAchievements gave the running game, so the page
+shows achievements for a game played since 2.1.
 
 ## The setup
 

@@ -957,6 +957,7 @@ static void draw_round_thumb_alpha(int scr, SDL_Rect a, int rad, int f, SDL_Colo
 /* ---- A game's page (#170; gamepage.c): open in the list's place, or on its way in or out.
  * pageK: how far, 0 the list to 1 the page. */
 static bool pageShown;
+static bool achShown; /* its achievements are open over it: the in-game achievements page, on the set the game left (ra.c) */
 static float pageK;
 #define PAGE_ANIM_MS 380
 static struct {
@@ -6540,7 +6541,12 @@ static void list_haptics(int ls, int sel, bool starting, bool helpOpen, int help
 		/* (a game's page, #170: its rows of keys; its gallery's pictures) */
 		int row, col;
 		gamepage_where(&row, &col);
-		if (gamepage_gallery_open()) haptics_menu(HP_GALLERY, gamepage_gallery_sel(), 0);
+		if (achShown) {
+			/* (its achievements: the pause menu's page, and its ticks) */
+			int part, arow, acol;
+			ra_page_where(&part, &arow, &acol);
+			haptics_menu(HP(HP_ACHIEVEMENTS, part), arow, acol);
+		} else if (gamepage_gallery_open()) haptics_menu(HP_GALLERY, gamepage_gallery_sel(), 0);
 		else haptics_menu(HP_GAMEPAGE, row, col);
 		return;
 	}
@@ -6661,6 +6667,14 @@ static void draw_game_page(int ls) {
 	SDL_Rect r = screens[ls].rect;
 	if (!pageAnim.dir) ui_fill(ls, (SDL_Rect) { 0, 0, r.w, r.h }, C_BG); /* (on its way in: over the list as it goes) */
 	if (gamepage_gallery_open()) gamepage_draw_gallery(ls, (SDL_Rect) { 0, 0, r.w, r.h });
+	else if (achShown) {
+		/* the pause menu's achievements page itself, header and all (the owner, Dec 19, 2026:
+		 * "copy the in-game list verbatim", in the layout Settings has: List or Grid) */
+		RaHead head = ra_page_head(ls);
+		load_brand();
+		ra_page_head_draw(ls, &head, brandTex[BRAND_BTN_L1], brandTex[BRAND_BTN_R1], brandW[BRAND_BTN_L1], brandH[BRAND_BTN_L1]);
+		ra_page_draw(ls, ra_page_head_area(ls, &head));
+	}
 	else gamepage_draw(ls, (SDL_Rect) { 0, 0, r.w, r.h });
 }
 
@@ -6764,7 +6778,7 @@ static void gallery_clip(int os, SDL_Rect area) {
 
 /* What the page's chosen key does. Starting the game (true): from Continue's state or a save
  * state of the strip (the game loads it as it starts, whatever Auto-load says: it was asked
- * for), or from the game's own save with no state (Start from your save). */
+ * for). The buttons open the game's achievements, its gallery or its settings. */
 /* the page's Settings for this game: the pause menu's settings pages for it, over the page */
 static void game_settings_open(Config* cfg, int sel) {
 	const MapProfile* prof = games[sel].supported ? profile_find(games[sel].code) : NULL;
@@ -6785,18 +6799,25 @@ static bool page_use(Config* cfg, int item) {
 		gameSetAsked = true; /* (Settings for this game: opened by the loop) */
 		return false;
 	}
-	cfg->loadState[0] = 0, cfg->startFresh = false;
-	if (item == GP_SAVE) cfg->startFresh = true;
-	else if (state && strlen(state) < sizeof(cfg->loadState)) snprintf(cfg->loadState, sizeof(cfg->loadState), "%s", state);
-	fprintf(stderr, "game page: %s\n", item == GP_SAVE ? "Start from your save (no state)" : !state ? "Start" : item == GP_CONTINUE ? "Continue" : "a save state chosen");
+	if (item == GP_ACH) {
+		achShown = gamepage_ach_file() && ra_page_open_stored(gamepage_ach_file());
+		haptics_tick();
+		fprintf(stderr, "game page: its achievements%s\n", achShown ? "" : " (none kept)");
+		return false;
+	}
+	cfg->loadState[0] = 0;
+	if (state && strlen(state) < sizeof(cfg->loadState)) snprintf(cfg->loadState, sizeof(cfg->loadState), "%s", state);
+	fprintf(stderr, "game page: %s\n", !state ? "Start" : item == GP_CONTINUE ? "Continue" : "a save state chosen");
 	pageStartItem = item;
 	return true;
 }
 
 /* The page's buttons and touches, in the list's place (true: the game is to start). The D-pad
- * moves, A uses the chosen key, X starts the game as Continue would from any key, B goes back to
- * the list; a tap on a key uses it. In the gallery: the D-pad moves, A shares the one chosen
- * (Android's share sheet), X deletes it once asked again, B back to the page. */
+ * moves, A uses the chosen key (Continue, or a save state: it plays), B goes back to the list; a
+ * tap on a key uses it. No X on the page (the owner, Dec 19, 2026: "X and its hint has no reason
+ * to exist"; it starts a game from the list). In the gallery: the D-pad moves, A shares the one
+ * chosen (Android's share sheet), X deletes it once asked again, B back to the page. In the
+ * achievements: Up and Down a row (held, it repeats), L1 / R1 a screenful, B back. */
 static bool galleryAsk; /* X pressed once on the one chosen: "Delete?" */
 static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 	Pointer p;
@@ -6807,6 +6828,50 @@ static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 	}
 	int dx = btn_pressed(B_RIGHT) - btn_pressed(B_LEFT), dy = btn_pressed(B_DOWN) - btn_pressed(B_UP);
 	bool back = btn_pressed(B_B) || btn_released(B_HOME);
+	if (achShown) {
+		/* the achievements page's own buttons and touches, as the pause menu hands them on */
+		static int held[4];
+		static bool pressedOn;
+		static const int dirs[4] = { B_UP, B_DOWN, B_LEFT, B_RIGHT }, keys[4] = { RA_KEY_UP, RA_KEY_DOWN, RA_KEY_LEFT, RA_KEY_RIGHT };
+		static const int btns[7] = { B_L, B_R, B_L2, B_R2, B_Y, B_A, B_B }, bkeys[7] = { RA_KEY_L1, RA_KEY_R1, RA_KEY_L2, RA_KEY_R2, RA_KEY_Y, RA_KEY_A, RA_KEY_B };
+		bool two = nScreens > 1;
+		int r = RA_PAGE_USED;
+		for (int k = 0; k < 4; ++k) {
+			held[k] = btnNow[dirs[k]] ? held[k] + 1 : 0;
+			if (held[k] == 1 || (held[k] > 20 && held[k] % 4 == 0)) r = ra_page_key(keys[k], two);
+		}
+		for (int k = 0; k < 7 && r == RA_PAGE_USED; ++k)
+			if (btn_pressed(btns[k])) r = ra_page_key(bkeys[k], two);
+		if (btn_released(B_HOME) && r == RA_PAGE_USED) r = ra_page_key(RA_KEY_B, two); /* (the device's Back: as B) */
+		RaHead head = ra_page_head(ls);
+		while (ui_next_pointer(&p)) {
+			if (p.screen != ls) continue;
+			SDL_Point q = { p.x, p.y };
+			if (p.kind == 1) {
+				SDL_Rect bk = ra_page_head_box(&head, 0);
+				char labels[3][48];
+				bool tabs = ra_page_tabs(labels) >= 0, used = false;
+				if (SDL_PointInRect(&q, &bk)) r = RA_PAGE_CLOSE, used = true;
+				for (int t = 1; t <= 3 && tabs && !used; ++t) {
+					SDL_Rect k = ra_page_head_box(&head, t);
+					if (SDL_PointInRect(&q, &k)) ra_page_filter(t - 1), used = true;
+				}
+				pressedOn = !used;
+			}
+			if (!pressedOn) continue;
+			if (p.kind == 2) pressedOn = false;
+			int tr_ = ra_page_touch(ls, ra_page_head_area(ls, &head), p.kind, p.x, p.y, two);
+			if (tr_ == RA_PAGE_CLOSE) r = RA_PAGE_CLOSE;
+		}
+		if (r == RA_PAGE_CLOSE) {
+			ra_page_close();
+			achShown = false;
+			gamepage_select(GP_ACH);
+			haptics_tick();
+			fprintf(stderr, "game page: its achievements closed\n");
+		}
+		return false;
+	}
 	if (gamepage_gallery_open()) {
 		bool share = btn_pressed(B_A), del = btn_pressed(B_X);
 		if ((dx || dy) && gamepage_gallery_move(dx, dy)) galleryAsk = false;
@@ -6843,7 +6908,6 @@ static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 	if (dx || dy) gamepage_move(dx, dy);
 	bool start = false;
 	if (btn_pressed(B_A)) start = page_use(cfg, gamepage_sel());
-	else if (btn_pressed(B_X)) start = page_use(cfg, GP_CONTINUE);
 	while (ui_next_pointer(&p)) {
 		if (p.kind != 1) continue;
 		int hk = hint_tapped(&p);
@@ -6930,7 +6994,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	int restartIn = -1; /* frames until the restart into an installed update */
 #endif
 
-	pageShown = false, pageK = 0, pageAnim.dir = 0, pageStartItem = -1, listKeyBare = false; /* (#170: the list opens as the list) */
+	pageShown = achShown = false, pageK = 0, pageAnim.dir = 0, pageStartItem = -1, listKeyBare = false; /* (#170: the list opens as the list) */
 	gamepage_close();
 
 	while (!quit && chosen < 0) {
@@ -7005,7 +7069,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			Pointer p;
 			while (ui_next_pointer(&p)) {
 			}
-			if (btn_pressed(B_B) || btn_released(B_HOME)) waiting = -1, logo_pause(false), wipe_cancel(), cfg->loadState[0] = 0, cfg->startFresh = false;
+			if (btn_pressed(B_B) || btn_released(B_HOME)) waiting = -1, logo_pause(false), wipe_cancel(), cfg->loadState[0] = 0;
 			if (waiting >= 0 && wipe_active()) {
 				/* (#95: the start's band, waiting at the left edge for the game's logo) */
 				ui_clear();
@@ -7542,11 +7606,18 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		} else if (pageShown && pageK > 0.5f) {
 			int it = gamepage_sel();
 			const char* go = gamepage_continues() ? N_("Continue") : N_("Start");
-			hints_begin(), hint(HK_A, it == GP_CONTINUE ? go : it < GP_SAVE ? N_("Load") : N_("Choose")), hint(HK_B, N_("Back"));
-			if (it != GP_CONTINUE) hint(HK_X, go); /* (X starts it from any key) */
+			hints_begin(), hint(HK_A, it == GP_CONTINUE ? go : it < GP_ACH ? N_("Load") : N_("Choose")), hint(HK_B, N_("Back"));
 		}
 		char gTitle[80], gSub[160];
-		if (nScreens > 1 && pageShown && gamepage_gallery_words(gTitle, sizeof(gTitle), gSub, sizeof(gSub))) {
+		if (nScreens > 1 && pageShown && achShown) {
+			/* the achievements' other screen: the pause menu's own, over the list's art where the
+			 * game's picture is in a game (the chosen one large and Recently unlocked, or Grid's set) */
+			int os = ui_other_screen();
+			hintPillOff = true; /* (the page has its own keys on it, as in a game: no pill) */
+			draw_preview(cfg, os, sel);
+			hintPillOff = false;
+			ra_page_draw_other(os);
+		} else if (nScreens > 1 && pageShown && gamepage_gallery_words(gTitle, sizeof(gTitle), gSub, sizeof(gSub))) {
 			/* the gallery's other screen: what's chosen as large as fits above the hints, on black
 			 * (a clip: the game's screen alone, its picture, and on Android the clip playing over
 			 * it); what it is, its length and date as the note along the bottom, beside the hints */
@@ -7581,6 +7652,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		wipe_exit(cfg);
 	}
 	ui_touch_follow(true);
+	if (achShown) ra_page_close(), achShown = false;
 	gallery_clip_stop();
 	gamepage_close();
 	ui_free_image(pageAnim.list);

@@ -3,7 +3,7 @@
 /* A game's page (#170): what the game list shows for one game before it's
  * played. On the list's screen, Continue (the last state, with its
  * picture), the latest save states as pictures, the achievements (how many,
- * the latest unlocked, the closest ones), Start from your save and Settings
+ * the latest unlocked, the closest ones), and the buttons Achievements, Gallery and Settings
  * for this game; on the other screen, over the list's art, how long it was played,
  * its achievements and when it was last played. All of it read from what
  * RetroDS already keeps for the game (its states and their pictures, its
@@ -28,8 +28,9 @@ void gamepage_open(const Config* cfg, const PageGame* g);
 void gamepage_close(void);
 bool gamepage_is_open(void);
 
-/* what's chosen: GP_CONTINUE, GP_STATE + i (the strip's), GP_SAVE, GP_SETTINGS, GP_GALLERY */
-enum { GP_CONTINUE, GP_STATE, GP_SAVE = 16, GP_SETTINGS, GP_GALLERY };
+/* what's chosen: GP_CONTINUE, GP_STATE + i (the strip's), then the buttons: GP_ACH (Achievements),
+ * GP_SETTINGS, GP_GALLERY */
+enum { GP_CONTINUE, GP_STATE, GP_ACH = 16, GP_SETTINGS, GP_GALLERY };
 int gamepage_sel(void);
 bool gamepage_continues(void); /* (false: nothing to continue from, its first key is Start) */
 void gamepage_select(int item);
@@ -52,6 +53,12 @@ void gamepage_draw(int scr, SDL_Rect in);
 void gamepage_draw_plate(int scr, SDL_Rect plate, Uint8 alpha);
 /* with no art: the facts as one line under the game's picture; false: none */
 bool gamepage_caption(char* out, size_t n);
+
+/* The game's achievements (the page's Achievements button; the owner, Dec 19, 2026, in place of
+ * Start from your save): the file holding its whole set as the game left it when it last closed
+ * (<state_dir>/<game>.achievements, written by ra.c), which the in-game achievements page opens
+ * with no game running (ra_page_open_stored). NULL: none kept (not played signed in yet). */
+const char* gamepage_ach_file(void);
 
 /* The gallery (the page's Gallery button): the game's clips and screenshots as pictures, newest
  * first, the chosen one to share. Opened over the page at an item; drawn on the list's screen;

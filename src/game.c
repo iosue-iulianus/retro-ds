@@ -2255,7 +2255,9 @@ static void played_write(void) {
 	kv_set(file, "seconds", v, header);
 	snprintf(v, sizeof(v), "%lld", (long long) gamepage_now());
 	kv_set(file, "last", v, header);
-	ra_page_record(file);
+	char list[1300];
+	snprintf(list, sizeof(list), "%s/%s.achievements", cfg->stateDir, gp.base);
+	ra_page_record(file, list);
 	fprintf(stderr, "played: %ld s more, %ld s in all\n", add, was + add);
 }
 
@@ -3956,9 +3958,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		remove(patchHandoff);
 		patchHandoff[0] = 0;
 		if (!stateWarned) ui_osd(ok ? "Patches changed: carrying on from where you were" : "Patches changed");
-	} else if (cfg->startFresh) {
-		/* (#170, a game's page: Start from your save. The game's own save, no state) */
-		fprintf(stderr, "start: from the game's own save, no state (asked for on its page)\n");
 	} else if (cfg->autoLoad && !patchReload && resume_any()) { /* (not right after switching a patch) */
 		int from = -1;
 		if (resume_newest(&from)) {
@@ -3972,7 +3971,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ui_osd_long("Not resumed: RetroArch saved this state with another SNES core. Set RetroArch's SNES core to bsnes to share states.");
 		}
 	}
-	cfg->startFresh = false;
 	played_begin();
 	if (QUICK_BAR && cfg->barPinned) barOpen = true, barSince = ui_clock_ms(); /* (pinned: up from the start) */
 	wipe_pump();

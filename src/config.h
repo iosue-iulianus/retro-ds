@@ -171,7 +171,6 @@ typedef struct Config {
 
 	/* testing / automation */
 	char loadState[512];
-	bool startFresh; /* this start only: no state loaded, whatever Auto-load says (a game's page, Start from your save: #170) */
 	int quitAfter;     /* UI ticks */
 	char inputScript[512];
 } Config;

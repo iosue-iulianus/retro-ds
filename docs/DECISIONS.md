@@ -431,7 +431,15 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   play the game play rather than the two screens stacked". Mockups of
   motion are recordings from now on: "a lot easier to see than contact
   sheets". No place names on save states ("Narshe"): that needs per-game
-  data, #14.
+  data, #14. After the first build on the Duo (Dec 19, 2026): **Start from
+  your save and X are gone from the page** ("drop X entirely as well as
+  the 'start from your save'. A is play"; "A should just be to select
+  continue, or a state if selected. X and its hint has no reason to
+  exist"), and **an Achievements button** takes Start from your save's
+  place, opening the pause menu's achievements page itself, List or Grid
+  as Settings says ("we should copy the in-game list verbatim and also
+  adjust to the setting that is set in settings"); a list of the page's
+  own was built first and taken out. X on the list still starts a game.
 
 ## How the work is done
 

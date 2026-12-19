@@ -10,10 +10,13 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   Continue already chosen, so A, A starts where you left off. The page
   shows the picture of where you were, your latest save states to start
   from, your achievements (recently unlocked, and the ones you're closest
-  to), how long you've played and when, and has Start from your save,
-  Gallery and Settings for this game. **X starts the game straight away**,
+  to), how long you've played and when, and has Achievements, Gallery and
+  Settings for this game. **X on the list starts the game straight away**,
   as A did before; START is still Settings and SELECT Help. The list /
   grid button is on the dock (X switched it until now).
+  - **Achievements**: the game's whole achievements page, the one in the
+    pause menu, as a List or a Grid as you've set it, without starting the
+    game or being online.
   - **Gallery**: your clips and screenshots of the game, to share
     (Android) or delete.
   - **Settings for this game**: the pause menu's settings for a game,

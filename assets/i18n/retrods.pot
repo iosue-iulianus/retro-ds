@@ -453,7 +453,7 @@ msgstr ""
 msgid "Achievement unlocked · %s"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/ra.c
 msgid "Achievements"
 msgstr ""
 
