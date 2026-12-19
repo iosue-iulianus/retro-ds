@@ -111,7 +111,10 @@ void vmucard_read(const uint8_t* data, size_t len, VmuCard* out) {
 				return;
 			}
 			f->header_block = (uint16_t) header_block;
-			if (header_block != 0xFFFF) text(f->title, sizeof(f->title), data + header_block * VMU_BLOCK, 16);
+			if (header_block != 0xFFFF) {
+				text(f->title, sizeof(f->title), data + header_block * VMU_BLOCK, 16);
+				text(f->desc, sizeof(f->desc), data + header_block * VMU_BLOCK + 16, 32);
+			}
 		}
 	out->ok = true;
 }

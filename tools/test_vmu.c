@@ -398,6 +398,7 @@ static void test_real(const char* cards) {
 			while (k < colours && seen[k] != icon[i]) ++k;
 			if (k == colours && colours < 16) seen[colours++] = icon[i];
 		}
+	check("its long description", !strcmp(card.files[0].desc, "SONIC ADVENTURE 2 / Main File"));
 	check("its icon: mostly opaque, several colours", opaque > 300 && colours >= 4);
 	printf("  its icon: %d of 1024 pixels opaque, %d colours\n", opaque, colours);
 	printf("  Flycast's card: %s, \"%s\", %d blocks, %04d-%02d-%02d %02d:%02d\n", card.files[0].name, card.files[0].title,

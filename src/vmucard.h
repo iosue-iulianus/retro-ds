@@ -23,7 +23,8 @@
 
 typedef struct {
 	char name[13];        /* the file's name on the card, "SONIC2___S01" */
-	char title[17];       /* the save's own description, as the VMU's file manager shows it ("" for none) */
+	char title[17];       /* the save's short description, as the VMU's file manager shows it ("" for none) */
+	char desc[33];        /* its long one, as the Dreamcast's file manager shows it ("SONIC ADVENTURE 2 / Main File") */
 	bool game;            /* a VMU game (a minigame), not a save */
 	bool copy_protected;
 	uint16_t first_block;
