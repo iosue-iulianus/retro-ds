@@ -3349,6 +3349,8 @@ static void draw_game(void) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, mapW, mapH, cfg->mapScale, SHADER_ON);
 			draw_drag_preview(s);
+		} else if (dc_vmu_shown()) {
+			draw_dc_vmu(s); /* (a Dreamcast game: what it draws on its VMU) */
 		} else {
 			draw_logo_at(s, 0);
 		}

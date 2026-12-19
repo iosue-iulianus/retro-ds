@@ -45,6 +45,10 @@ typedef struct {
 extern MapWork mapWork;
 void map_work_frame(void); /* a redraw of the map begins */
 
+/* ---- a Dreamcast game's VMU (game_dc.c; issue #171) */
+bool dc_vmu_shown(void); /* the game has drawn on its VMU: the second screen shows it (else the logo) */
+void draw_dc_vmu(int s);
+
 /* ---- Super Metroid (game_sm.c; src/smmap.c, SM-7 to SM-10) */
 extern SmMap* nat;
 extern const MapProfile* natProf;
