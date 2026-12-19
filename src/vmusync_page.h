@@ -5,14 +5,18 @@
  * both changed, and the sync itself. In RetroDS's own look (the owner, Dec
  * 19, 2026: the VMU's look is for the app on the VMU Pro).
  *
- * While the owner picks from the mockups, its layout is a test's variable
- * (RETRODS_VMUSYNC_LAYOUT: list, one list on the list's screen and the
- * chosen game's saves on the other; screens, the Duo's cards on the list's
- * screen and the VMU Pro's on the other). RETRODS_VMUSYNC opens it at start
- * with the VMU Pro's cards read from a folder standing for its SD card
- * ("duo=DIR;pro=DIR;records=FILE;address=TEXT": the mockups' staged link, no
- * network); RETRODS_VMUSYNC_ASK=1 opens the question on the first card
- * changed on both sides. */
+ * The organizer (#174, folded in) is the same page: the Duo's card for a
+ * game as a grid on the left, the VMU Pro's on the right (the owner, Dec
+ * 19, 2026), its saves as the Dreamcast's file manager shows them.
+ *
+ * While the owner picks from the mockups, these are a test's variables:
+ * RETRODS_VMUSYNC opens it at start with the VMU Pro's cards read from a
+ * folder standing for its SD card ("duo=DIR;pro=DIR;records=FILE;
+ * address=TEXT": the mockups' staged link, no network);
+ * RETRODS_VMUSYNC_SWITCH=pick gives each side its own game picker (else
+ * one for both); _GAME the game shown first (its VMU Pro id), _SIDE and
+ * _SAVE the save chosen first, _MENU=1 a save's menu open, _ASK=1 the
+ * question open on a card changed on both sides. */
 #ifndef RETRODS_VMUSYNC_PAGE_H
 #define RETRODS_VMUSYNC_PAGE_H
 
