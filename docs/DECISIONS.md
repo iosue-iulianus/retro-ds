@@ -195,6 +195,19 @@ are any.
   Pro as its card, so saves could sync in the background during play on
   the console. The owner: "Sounds nice in theory but lets drop that".
   Sync is a step the player takes.
+- **A sync keeps the last five of each card** (Dec 19, 2026, #175): before
+  a sync replaces a card on either side, the card it replaces goes to a
+  backup folder on the Duo, the newest five kept a card. The owner:
+  "Should probably keep a backup of the last 5 or so states in another
+  folder". (The VMU Pro can't delete or rename a file, so its cards'
+  backups are kept on the Duo as well.)
+- **The sync screen in the VMU's style** (Dec 19, 2026, #175):
+  monochrome, as the VMU's own screen. The owner: "Can we try to do it in
+  the VMU style, i.e. monochrome". Its design goes to mockups first.
+- **The VMU Pro app's source in `tools/vmupro-link/`** (Dec 19, 2026,
+  #175): "Tools is fine". How players get it is still open.
+- **The card code first, in the sync** (Dec 19, 2026): #175 (the sync)
+  before #174 (the VMU organizer), which builds on its card reading.
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
   the game's screen), and a beep as it plays (Dec 19, 2026; the beep's
