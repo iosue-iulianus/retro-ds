@@ -332,7 +332,7 @@
    "id": "app-game-page-gallery",
    "rules": [],
    "state": "list",
-   "expect": "#170, the gallery (docs/MENUS.md): from the page's Gallery button (Down, Down, Right). At gallery: the game's clip (a play triangle and 0:30 on its picture) and its screenshot as pictures with their dates, the clip chosen, Back at the bottom left; the top screen shows the clip's picture, the game's screen alone, as large as the screen takes, with 'Clip', its length and date in the note along the bottom and the pill A Share, X Delete, B Back. At shot: Right has chosen the screenshot: the top screen shows it as it was taken, both screens. X asks (the pill says Delete?), X again deletes it: at deleted, only the clip is left. B goes back to the page: its Gallery button says 1. (The heading counts them: 1 clip, 1 screenshot, then 1 clip.)",
+   "expect": "#170, the gallery (docs/MENUS.md): from the page's Gallery button (Down, Down, Right). At gallery: the game's clip (a play triangle and 0:30 on its picture) and its screenshot as pictures with their dates, the clip chosen, Back at the bottom left; the top screen shows the clip's picture, the game's screen alone, as large as fits above the hints (on Android the clip plays over it, the game's part; here the log says it would), with 'Clip', its length and date in the note along the bottom and the pill A Share, X Delete, B Back. At shot: Right has chosen the screenshot: the top screen shows it as it was taken, both screens. X asks (the pill says Delete?), X again deletes it: at deleted, only the clip is left. B goes back to the page: its Gallery button says 1. (The heading counts them: 1 clip, 1 screenshot, then 1 clip.)",
    "before": {
     "state": "crateria-ship",
     "script": [
@@ -389,6 +389,11 @@
      "type": "log",
      "what": "X again deletes the screenshot",
      "match": "^game page: deleted .*screenshots/.*\\.png"
+    },
+    {
+     "type": "log",
+     "what": "the chosen clip plays once the selection rests on it, and stops when the screenshot is chosen",
+     "match": "^gallery: the clip plays, its part .*\\n(.*\\n)*gallery: the clip stopped"
     }
    ],
    "never_log": []

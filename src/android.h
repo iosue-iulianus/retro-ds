@@ -70,6 +70,13 @@ void android_http_cancel(bool on);
 void android_media_scan(const char* path, const char* mime);
 /* Android's share sheet for a picture or video already written */
 void android_share(const char* path, const char* mime);
+/* A saved clip played on a display, looping, without sound (#170, a game's gallery: Android's own
+ * player in a view over RetroDS's picture). second: on the second display (else the activity's);
+ * x, y, w, h: the room for it there, in the display's pixels; crop: the part of the clip's frame
+ * shown (shares of it), fitted in that room and centred. Stopped with android_clip_stop, and by
+ * the activity when RetroDS leaves the front. */
+void android_clip_play(const char* path, bool second, int x, int y, int w, int h, const float crop[4]);
+void android_clip_stop(void);
 /* Menu haptics (#109, haptics.c): whether the device can vibrate; n of
  * Android's built-in ticks, the first after delayMs, then one every gapMs,
  * those still to play from the call before dropped first (n 0: only that).

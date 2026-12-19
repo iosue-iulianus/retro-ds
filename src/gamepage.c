@@ -49,6 +49,7 @@ typedef struct {
 	char path[1300], pic[1400];
 	bool video;
 	int seconds; /* a clip's length, 0: not known */
+	float crop[4]; /* the game's picture's place in a clip's frame (shares of it: x, y, w, h); w 0: not known */
 	time_t when;
 	SDL_Surface* src;
 	bool looked;
@@ -149,10 +150,14 @@ static void media_scan(const Config* cfg, const char* dir, const char* base, boo
 		snprintf(m->path, sizeof(m->path), "%s", path);
 		m->video = video, m->when = sb.st_mtime;
 		if (video) {
-			char lengths[1300], v[40];
+			char lengths[1300], v[96];
 			snprintf(m->pic, sizeof(m->pic), "%s/clip-pictures/%s.png", cfg->stateDir, e->d_name);
 			snprintf(lengths, sizeof(lengths), "%s/clip-pictures/lengths.cfg", cfg->stateDir);
-			if (kv_get(lengths, e->d_name, v, sizeof(v))) m->seconds = atoi(v);
+			if (kv_get(lengths, e->d_name, v, sizeof(v))) {
+				int c[4] = { 0 };
+				if (sscanf(v, "%d %d %d %d %d", &m->seconds, &c[0], &c[1], &c[2], &c[3]) == 5 && c[2] > 0 && c[3] > 0)
+					for (int k = 0; k < 4; ++k) m->crop[k] = c[k] / 10000.f;
+			}
 		} else {
 			snprintf(m->pic, sizeof(m->pic), "%s", path);
 		}
@@ -686,6 +691,13 @@ const char* gamepage_gallery_file(bool* video) {
 	if (!pg.gallery || pg.gsel >= pg.nMedia) return NULL;
 	if (video) *video = pg.media[pg.gsel].video;
 	return pg.media[pg.gsel].path;
+}
+
+bool gamepage_gallery_crop(float crop[4]) {
+	if (!pg.gallery || pg.gsel >= pg.nMedia || !pg.media[pg.gsel].video) return false;
+	const Media* m = &pg.media[pg.gsel];
+	for (int k = 0; k < 4; ++k) crop[k] = m->crop[2] > 0 ? m->crop[k] : (k < 2 ? 0.f : 1.f); /* (not known: the whole frame) */
+	return true;
 }
 
 bool gamepage_gallery_delete(void) {

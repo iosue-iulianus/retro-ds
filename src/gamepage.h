@@ -66,6 +66,9 @@ int gamepage_gallery_hit(int x, int y); /* (an item, -2: Back, -1: nothing) */
 /* the chosen one's file (to share), and deleting it with its picture (false: it couldn't be) */
 const char* gamepage_gallery_file(bool* video);
 bool gamepage_gallery_delete(void);
+/* the chosen clip's part to play: the game's picture's place in its frame, as shares of the frame
+ * (x, y, w, h); the whole frame for a clip saved before that was kept. False: not a clip. */
+bool gamepage_gallery_crop(float crop[4]);
 void gamepage_draw_gallery(int scr, SDL_Rect in);
 bool gamepage_gallery_words(char* title, size_t tn, char* sub, size_t sn);
 void gamepage_draw_gallery_pic(int scr, SDL_Rect area);

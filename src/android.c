@@ -484,6 +484,35 @@ void android_share(const char* path, const char* mime) {
 	(*env)->DeleteLocalRef(env, activity);
 }
 
+void android_clip_play(const char* path, bool second, int x, int y, int w, int h, const float crop[4]) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "clipPlay", "(Ljava/lang/String;ZIIIIFFFF)V");
+	jstring jp = (*env)->NewStringUTF(env, path);
+	if (m && jp) (*env)->CallVoidMethod(env, activity, m, jp, (jboolean) second, x, y, w, h, crop[0], crop[1], crop[2], crop[3]);
+	if ((*env)->ExceptionCheck(env)) {
+		(*env)->ExceptionClear(env);
+		fprintf(stderr, "clip: can't play %s\n", path);
+	}
+	if (jp) (*env)->DeleteLocalRef(env, jp);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+}
+
+void android_clip_stop(void) {
+	JNIEnv* env = (JNIEnv*) SDL_AndroidGetJNIEnv();
+	jobject activity = (jobject) SDL_AndroidGetActivity();
+	if (!env || !activity) return;
+	jclass cls = (*env)->GetObjectClass(env, activity);
+	jmethodID m = (*env)->GetMethodID(env, cls, "clipStop", "()V");
+	if (m) (*env)->CallVoidMethod(env, activity, m);
+	if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+	(*env)->DeleteLocalRef(env, cls);
+	(*env)->DeleteLocalRef(env, activity);
+}
+
 bool android_media_dir(bool video, char* out, size_t size) {
 	/* screenshots and clips together in Pictures/RetroDS (the owner, Dec 3, 2026) */
 	(void) video;

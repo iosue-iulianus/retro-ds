@@ -3559,6 +3559,30 @@ static void take_screenshot(void) {
 	shotCard = false;
 }
 
+/* A clip just saved, for the game's gallery in the game list (#170, gamepage.c): its picture,
+ * the game's screen as it is now (the clip's last moment), kept in <state_dir>/clip-pictures
+ * as <the clip's file name>.png (not beside the clip: Android's own gallery would list it),
+ * and its length in lengths.cfg there. */
+static void clip_gallery_picture(const char* path, double seconds) {
+	char dir[1200], f[2700], len[96];
+	const char* name = strrchr(path, '/') ? strrchr(path, '/') + 1 : path;
+	snprintf(dir, sizeof(dir), "%s/clip-pictures", cfg->stateDir);
+	mkdirs(dir);
+	snprintf(f, sizeof(f), "%s/%s", dir, name);
+	slot_pic_write(f); /* (<f>.png: the game's picture, as a save state's) */
+	snprintf(f, sizeof(f), "%s/lengths.cfg", dir);
+	/* its length, and where the game's picture is in the clip's frame (ten-thousandths of the
+	 * frame: x y w h), so the gallery plays the game alone, not both screens stacked */
+	float place[4];
+	int s = game_screen();
+	SDL_Rect pic = ui_image_rect(s, picW, picH, cfg->scale), sr = screens[s].rect;
+	if (clip_screen_place(s, place) && sr.w > 0 && sr.h > 0 && pic.w > 0 && pic.h > 0)
+		snprintf(len, sizeof(len), "%d %d %d %d %d", (int) (seconds + 0.5), (int) ((place[0] + place[2] * pic.x / sr.w) * 10000), (int) ((place[1] + place[3] * pic.y / sr.h) * 10000),
+		         (int) (place[2] * pic.w / sr.w * 10000), (int) (place[3] * pic.h / sr.h * 10000));
+	else snprintf(len, sizeof(len), "%d", (int) (seconds + 0.5));
+	kv_set(f, name, len, "# written by RetroDS: each saved clip's length (seconds) and the game's picture's place in it (for the game's gallery)");
+}
+
 /* Save Clip (issue #28): the last seconds of play, written on a thread of
  * clip.c's own as <Pictures/RetroDS>/<game>-YYYYMMDD-HHMMSS.mp4; the message
  * when it's done comes from the loop (clip_poll). */
@@ -4823,6 +4847,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			{
 				char clipPath[1400];
 				int saved = clip_poll(clipPath, sizeof(clipPath));
+				if (saved > 0) clip_gallery_picture(clipPath, clip_saved_seconds());
 				if (saved > 0 && clipCard && cardPx) card_open(clipPath, true, clip_saved_seconds());
 				else if (saved) ui_osd(saved > 0 ? "Clip saved" : "Clip failed");
 				if (saved) clipCard = false;

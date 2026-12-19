@@ -484,10 +484,24 @@ Pictures/RetroDS on Android). The D-pad moves, **A shares the one chosen**
 (Android's share sheet, as the card after Save clip), **X deletes it**,
 asked first (the pill says "Delete?"; X again deletes, moving away calls
 it off), B goes back to the page. **The other screen shows the chosen one
-as large as the screen takes**: a clip as the game's screen alone ("we
-should just play the game play rather than the two screens stacked"), a
-screenshot as it was taken, with what it is, its length and date in the
-note along the bottom.
+as large as fits above the hints**: a screenshot as it was taken; **a clip
+plays there, the game's picture alone** ("we should just play the game
+play rather than the two screens stacked"), looping, without sound, once
+the selection has rested on it for a moment (0.4 s). What it is, its
+length and date are the note along the bottom.
+
+How a clip plays (Android; `ClipPlayer.java`, `android_clip_play`):
+Android's own player draws into a view over RetroDS's picture on that
+display, cut to the game's part of the clip's frame. That part and the
+clip's length are kept as the clip is saved, with a picture of the game
+then, in `<state_dir>/clip-pictures/` (`<the clip's file>.png`, and
+`lengths.cfg`: `file = seconds x y w h`, the place in ten-thousandths of
+the frame); not beside the clip in Pictures/RetroDS, where Android's own
+gallery would list the picture. A clip saved before 2.1 has neither: a
+plain tile, and it plays whole (both screens). The player stops when
+another is chosen, on Share and Delete, when the gallery closes and when
+RetroDS leaves the front. On the desktop there is no player (and no
+clips): the picture stays.
 
 ### Settings for this game
 

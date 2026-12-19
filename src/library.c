@@ -6720,6 +6720,48 @@ static void page_tick(void) {
 	pageK = pageAnim.dir > 0 ? t : 1 - t;
 }
 
+/* The gallery's chosen clip, playing on the other screen over its picture (Android's own player:
+ * android_clip_play; the owner, Dec 19, 2026: "just play the game play rather than the two
+ * screens stacked"): started once the selection has rested on it a moment, the game's part of
+ * it, looping, without sound; stopped when another is chosen, it's shared or deleted, or the
+ * gallery closes. Where there's no player (the desktop) its picture stays. */
+static char clipPlaying[1300], clipSeen[1300];
+static Uint32 clipSeenAt;
+static void gallery_clip_stop(void) {
+	if (clipPlaying[0]) {
+		fprintf(stderr, "gallery: the clip stopped\n");
+#ifdef __ANDROID__
+		android_clip_stop();
+#endif
+	}
+	clipPlaying[0] = clipSeen[0] = 0;
+}
+static void gallery_clip(int os, SDL_Rect area) {
+	bool video = false;
+	const char* file = gamepage_gallery_file(&video);
+	if (!file || !video) {
+		gallery_clip_stop();
+		return;
+	}
+	if (strcmp(file, clipSeen)) {
+		gallery_clip_stop();
+		snprintf(clipSeen, sizeof(clipSeen), "%s", file);
+		clipSeenAt = ui_clock_ms();
+		return;
+	}
+	if (clipPlaying[0] || ui_clock_ms() - clipSeenAt < 400) return;
+	float crop[4];
+	gamepage_gallery_crop(crop);
+	snprintf(clipPlaying, sizeof(clipPlaying), "%s", file);
+	fprintf(stderr, "gallery: the clip plays, its part %.3f,%.3f %.3fx%.3f\n", crop[0], crop[1], crop[2], crop[3]);
+#ifdef __ANDROID__
+	SDL_Rect r = screens[os].rect;
+	android_clip_play(file, views[screens[os].view].offwin, r.x + area.x, r.y + area.y, area.w, area.h, crop);
+#else
+	(void) os, (void) area;
+#endif
+}
+
 /* What the page's chosen key does. Starting the game (true): from Continue's state or a save
  * state of the strip (the game loads it as it starts, whatever Auto-load says: it was asked
  * for), or from the game's own save with no state (Start from your save). */
@@ -6783,6 +6825,7 @@ static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 		const char* file = gamepage_gallery_file(&video);
 		if (share && file) {
 			galleryAsk = false;
+			gallery_clip_stop();
 			fprintf(stderr, "game page: share %s\n", file);
 #ifdef __ANDROID__
 			android_share(file, video ? "video/mp4" : "image/png");
@@ -6792,7 +6835,7 @@ static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 		}
 		if (del && file) {
 			if (!galleryAsk) galleryAsk = true;
-			else galleryAsk = false, gamepage_gallery_delete();
+			else galleryAsk = false, gallery_clip_stop(), gamepage_gallery_delete();
 		}
 		if (back) galleryAsk = false, gamepage_gallery(false, 0), gamepage_select(GP_GALLERY), haptics_tick();
 		return false;
@@ -7504,16 +7547,18 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		}
 		char gTitle[80], gSub[160];
 		if (nScreens > 1 && pageShown && gamepage_gallery_words(gTitle, sizeof(gTitle), gSub, sizeof(gSub))) {
-			/* the gallery's other screen: what's chosen as large as the screen takes, on black (a
-			 * clip: the game's screen alone, playing there in the build); what it is, its length and
-			 * date as the note along the bottom, beside the hints */
+			/* the gallery's other screen: what's chosen as large as fits above the hints, on black
+			 * (a clip: the game's screen alone, its picture, and on Android the clip playing over
+			 * it); what it is, its length and date as the note along the bottom, beside the hints */
 			int os = ui_other_screen();
-			SDL_Rect or_ = screens[os].rect;
+			SDL_Rect or_ = screens[os].rect, area = { 0, 0, or_.w, glass_bar_top(os) - (int) (ui_px(os) * 2) };
 			load_brand();
 			ui_fill(os, (SDL_Rect) { 0, 0, or_.w, or_.h }, (SDL_Color) { 0, 0, 0, 255 });
-			gamepage_draw_gallery_pic(os, (SDL_Rect) { 0, 0, or_.w, or_.h });
+			gamepage_draw_gallery_pic(os, area);
 			draw_glass_bar(cfg, os, gSub);
+			gallery_clip(os, area);
 		} else if (nScreens > 1) draw_preview(cfg, ui_other_screen(), sel);
+		if (!pageShown || !gamepage_gallery_open()) gallery_clip_stop(); /* (the gallery closed: its clip stops) */
 		list_mark(LP_TOP);
 		if (wipe_snapshot_due()) wipe_snapshot(); /* (#95: the list as the band leaves it) */
 		wipe_draw_over_list();                    /* (#95: a game just closed: the band going back) */
@@ -7536,6 +7581,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		wipe_exit(cfg);
 	}
 	ui_touch_follow(true);
+	gallery_clip_stop();
 	gamepage_close();
 	ui_free_image(pageAnim.list);
 	pageShown = false, pageK = 0, pageAnim.dir = 0;
