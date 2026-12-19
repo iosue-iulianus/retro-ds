@@ -578,8 +578,36 @@ static const struct {
 	{ "reicast_threaded_rendering", "enabled" },
 };
 
+/* (the player's own, over those: emu_option_set) */
+static struct {
+	char key[48], value[48];
+} playerOptions[8];
+
+void emu_option_set(const char* key, const char* value) {
+	int free = -1;
+	for (int i = 0; i < 8; ++i) {
+		if (!strcmp(playerOptions[i].key, key)) {
+			if (value) snprintf(playerOptions[i].value, sizeof(playerOptions[i].value), "%s", value);
+			else playerOptions[i].key[0] = 0;
+			return;
+		}
+		if (free < 0 && !playerOptions[i].key[0]) free = i;
+	}
+	if (value && free >= 0) {
+		snprintf(playerOptions[free].key, sizeof(playerOptions[free].key), "%s", key);
+		snprintf(playerOptions[free].value, sizeof(playerOptions[free].value), "%s", value);
+	}
+}
+
+void emu_options_changed(Emu* e) {
+	if (e && e->core) e->core->optionsNew = true;
+}
+
 static const char* core_option(const char* key) {
 	if (!key) return NULL;
+	for (int i = 0; i < 8; ++i) {
+		if (playerOptions[i].key[0] && !strcmp(playerOptions[i].key, key)) return playerOptions[i].value;
+	}
 	/* The tests' exact mode (RETRODS_SYNC=1, and the harness's
 	 * RETRODS_ENTROPY=none): bsnes fills the console's memory at power-on
 	 * from the system's random numbers, as a real console's is undefined,

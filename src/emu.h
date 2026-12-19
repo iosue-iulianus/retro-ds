@@ -26,9 +26,10 @@
 #define SNES_W 256
 #define SNES_H 224
 /* The largest picture a core draws (SNES hi-res and interlace: 512 x 478;
- * the PlayStation up to 640 x 480, more with its overscan shown). */
-#define EMU_MAX_W 1024
-#define EMU_MAX_H 576
+ * the PlayStation up to 640 x 480, more with its overscan shown; a
+ * Dreamcast game up to 1920 x 1440 when the player asks Flycast for it). */
+#define EMU_MAX_W 1920
+#define EMU_MAX_H 1440
 /* Emus open at once per system (core copies): the game, the map's hidden
  * copy, the logo's (System.coreCopies: SNES 3, the others 1). */
 #define EMU_CORES 3
@@ -240,6 +241,12 @@ uint8_t* emu_memory(Emu* e, int region, size_t* size);
  * own status bar shown on the second screen (SMW-21). 0, -1, -1: all
  * drawn. False: the core can't. Only the picture changes, never the game. */
 bool emu_hide(Emu* e, int bg3Lines, int objX, int objY);
+/* A core option RetroDS sets from a setting of the player's (key as the
+ * core names it, "reicast_internal_resolution"; value NULL: as RetroDS
+ * sets it otherwise). For every Emu opened after; one open now reads it
+ * again at its next frame once emu_options_changed says so. */
+void emu_option_set(const char* key, const char* value);
+void emu_options_changed(Emu* e);
 /* The pad's analog stick for the frames that follow, each way -32767 to
  * 32767 (right and down positive); only a system whose pad has one reads
  * it (the Dreamcast). */

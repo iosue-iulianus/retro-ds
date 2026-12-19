@@ -299,6 +299,19 @@ void bug_reset(void) {
 /* Between frames (the worker idle): a state a second for the bug log. */
 static void* screen_blob(size_t* n);
 static uint32_t fb_hash(void);
+/* The player's Dreamcast settings, as Flycast's own options. */
+static void dc_options(void) {
+	static const struct {
+		int lines;
+		const char* value;
+	} res[] = { { 480, "640x480" }, { 720, "960x720" }, { 960, "1280x960" }, { 1080, "1440x1080" }, { 1440, "1920x1440" } };
+	const char* v = res[0].value;
+	for (size_t i = 0; i < sizeof(res) / sizeof(res[0]); ++i) {
+		if (res[i].lines == cfg->dcResolution) v = res[i].value;
+	}
+	emu_option_set("reicast_internal_resolution", v);
+}
+
 static void bug_tick(uint32_t nextKeys) {
 	if (!emu.core) return;
 	/* (a GPU core's state stops its emulation for some 20 ms, a dropped
@@ -480,7 +493,10 @@ static void game_tex_fit(int w, int h) {
 		if (gameTex[i]) SDL_SetTextureBlendMode(gameTex[i], SDL_BLENDMODE_NONE);
 	}
 	texW = w, texH = h;
-	if (emu.sys && emu.sys->id != SYS_SNES) {
+	if (emu.sys && emu.sys->id == SYS_DC) {
+		/* (whatever resolution Flycast draws at, the console's picture: 4:3) */
+		picW = 320, picH = 240;
+	} else if (emu.sys && emu.sys->id != SYS_SNES) {
 		picW = w >= 480 ? w / 2 : w;
 		picH = h > 288 ? h / 2 : h;
 	} else {
@@ -3349,8 +3365,10 @@ static void draw_game(void) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, mapW, mapH, cfg->mapScale, SHADER_ON);
 			draw_drag_preview(s);
-		} else if (dc_vmu_shown()) {
-			draw_dc_vmu(s); /* (a Dreamcast game: what it draws on its VMU) */
+		} else if (emu.sys && emu.sys->id == SYS_DC) {
+			/* (a Dreamcast game: what it draws on its VMU; black until it
+			 * has: no name, no logo. The owner, Dec 19, 2026) */
+			draw_dc_vmu(s);
 		} else {
 			draw_logo_at(s, 0);
 		}
@@ -3426,6 +3444,9 @@ void setting_applied(const Setting* st) {
 		pacing_update();
 	} else if (!strcmp(k, "run_ahead")) {
 		aheadCut = 0; /* (the player's word: tried again from there) */
+	} else if (!strcmp(k, "dc_resolution")) {
+		dc_options();
+		emu_options_changed(&emu); /* (Flycast takes it at its next frame) */
 	} else if (!strcmp(k, "rewind") || !strcmp(k, "rewind_seconds")) {
 		rewind_setup();
 	} else if (!strcmp(k, "clip_seconds") || !strcmp(k, "clip_fps")) {
@@ -3588,8 +3609,11 @@ static void ss_setup(const char* rom, const char* code) {
 		if (nat) mapW = SMMAP_W, mapH = SMMAP_H;
 		if (alt) mapW = ALTTP_W, mapH = ALTTP_H;
 		logoOnly = lp && lp->logoOnly;
-		uiGameFirst = lp && lp->gameFirst;
-		if (uiGameFirst) ui_layout(); /* (FF6-6: the game on the first screen, unless the player chose) */
+		/* (FF6-6: the game on the first screen, unless the player chose; a
+		 * Dreamcast game too: the television above, the VMU in the pad
+		 * below, as the console was. The owner, Dec 19, 2026) */
+		uiGameFirst = (lp && lp->gameFirst) || (emu.sys && emu.sys->id == SYS_DC);
+		if (uiGameFirst) ui_layout();
 		/* (another system's games: the logo until their own second screen
 		 * exists; owner, Nov 25, 2026) */
 		if (!lp && emu.sys && emu.sys->id != SYS_SNES) logoOnly = true;
@@ -3766,6 +3790,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_osd_long("%s games need the BIOS %s: put it in %s", sys->name, sys->bios, emu_bios_dir());
 		return notOpened;
 	}
+	dc_options(); /* (Flycast reads them as it starts) */
 	if (!wipe_emu_open(&emu, rom, gp.sav)) { /* (#95: the band moves on while the core opens) */
 		ui_osd_long("Couldn't open %s.", name);
 		return notOpened;
@@ -3856,6 +3881,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ROW(PG_THISGAME, "yi_beeps");
 	}
 	if (f6) ROW(PG_THISGAME, "ff6_party_list"); /* FF6-2: the player's way out */
+	if (emu.sys && emu.sys->id == SYS_DC) ROW(PG_THISGAME, "dc_resolution");
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
 	ROW(PG_CONTROLS, "button_bottom");

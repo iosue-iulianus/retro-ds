@@ -265,6 +265,14 @@ msgid "128 ms"
 msgstr ""
 
 #: src/config.c
+msgid "1280 x 960"
+msgstr ""
+
+#: src/config.c
+msgid "1440 x 1080"
+msgstr ""
+
+#: src/config.c
 msgid "15 mm"
 msgstr ""
 
@@ -274,6 +282,10 @@ msgstr ""
 
 #: src/config.c
 msgid "192 ms"
+msgstr ""
+
+#: src/config.c
+msgid "1920 x 1440"
 msgstr ""
 
 #: src/config.c
@@ -373,7 +385,15 @@ msgid "64 ms"
 msgstr ""
 
 #: src/config.c
+msgid "640 x 480, the console's"
+msgstr ""
+
+#: src/config.c
 msgid "96 ms"
+msgstr ""
+
+#: src/config.c
+msgid "960 x 720"
 msgstr ""
 
 #: src/retrodx.c
@@ -1579,6 +1599,10 @@ msgid "How fast the turbo buttons press."
 msgstr ""
 
 #: src/config.c
+msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
+msgstr ""
+
+#: src/config.c
 msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
 msgstr ""
 
@@ -2489,6 +2513,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Performance: Set to max"
+msgstr ""
+
+#: src/config.c
+msgid "Picture resolution"
 msgstr ""
 
 #: src/config.c

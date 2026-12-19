@@ -63,6 +63,7 @@ void config_defaults(Config* c) {
 	c->smwRunMeter = true;
 	c->smwHideStatus = true; /* (SMW-21: hidden by default, the owner, Dec 3, 2026) */
 	snprintf(c->yiBackground, sizeof c->yiBackground, "chalk"); /* (YI-9: the owner, Dec 6, 2026) */
+	c->dcResolution = 480; /* (the console's own picture till the player says) */
 	c->yiCrying = c->yiBeeps = true; /* (YI-18: the game as it is till the player says) */
 	c->ff6PartyList = true; /* (FF6-2: on, till the player says) */
 	strcpy(c->bezelInner, "1A1A1A");
@@ -119,6 +120,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	BOOL("smw_run_meter", smwRunMeter)
 	BOOL("smw_hide_status", smwHideStatus)
 	STR("yi_background", yiBackground)
+	INT("dc_resolution", dcResolution)
 	BOOL("yi_crying", yiCrying)
 	BOOL("yi_beeps", yiBeeps)
 	BOOL("ff6_party_list", ff6PartyList)
@@ -359,7 +361,7 @@ static const char* const perGameKeys[] = {
 	"fast_forward", "ff_speed", "show_fps", "audio_latency", "screen_gap_mm",
 	"save_on_quit", "auto_load", "left_stick_dpad", "turbo_rate", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
-	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "yi_background", "yi_crying", "yi_beeps",
+	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "yi_background", "yi_crying", "yi_beeps", "dc_resolution",
 	"ff6_party_list",
 	"clip_seconds", "clip_fps", /* (#66: the owner, Dec 10, 2026: each game its own) */
 };
@@ -569,6 +571,8 @@ static const SettingChoice chClipFps[] = { { "30", "30 fps", 30 }, { "60", "60 f
 static const SettingChoice chClip[] = { { "0", "Off", 0 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 } };
 static const SettingChoice chRewind[] = { { "10", "10 s", 10 }, { "15", "15 s", 15 }, { "30", "30 s", 30 }, { "60", "1 minute", 60 }, { "120", "2 minutes", 120 }, { "300", "5 minutes", 300 } };
 /* (to 2, the default: the owner, Dec 17, 2026. These games answer a press in 3 or 4 frames of their own, and the Duo holds bsnes at full speed to 2) */
+/* (Flycast's internal resolution: the game's 3D drawn finer; 1440 x 1080 is the Duo's top screen pixel for pixel) */
+static const SettingChoice chDcRes[] = { { "480", "640 x 480, the console's", 480 }, { "720", "960 x 720", 720 }, { "960", "1280 x 960", 960 }, { "1080", "1440 x 1080", 1080 }, { "1440", "1920 x 1440", 1440 } };
 static const SettingChoice chRunAhead[] = { { "0", "Off", 0 }, { "1", "1 frame", 1 }, { "2", "2 frames", 2 } };
 static const SettingChoice chLatency[] = { { "32", "32 ms", 32 }, { "64", "64 ms", 64 }, { "96", "96 ms", 96 }, { "128", "128 ms", 128 }, { "192", "192 ms", 192 } };
 static const SettingChoice chPerf[] = { { "system", "Let the system decide", 0 }, { "max", "Set to max", 1 } };
@@ -611,6 +615,7 @@ static const Setting settingsTable[] = {
 	{ "smw_panels", "Second screen panels", SF_STR, OFFB(smwPanels), ARR(chSmwPanels), 0, 0, 0, NULL, "Inside the second screen's panels." },
 	{ "smw_hide_status", "Game screen status bar", SF_BOOL, OFFB(smwHideStatus), ARR(chShowHide), 0, 0, 0, NULL, "Hide: the score, time and lives only on the second screen, the level to the top." },
 	{ "yi_background", "Second screen backdrop", SF_STR, OFFB(yiBackground), ARR(chYiBackground), 0, 0, 0, NULL, "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black." },
+	{ "dc_resolution", "Picture resolution", SF_INT, OFFB(dcResolution), ARR(chDcRes), 0, 0, 0, NULL, "How finely the game's 3D is drawn. Higher is sharper and more work for the device." },
 	{ "yi_crying", "Baby Mario's crying", SF_BOOL, OFFB(yiCrying), ARR(chOnOff), 0, 0, 0, NULL, "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps." },
 	{ "yi_beeps", "Countdown beeps", SF_BOOL, OFFB(yiBeeps), ARR(chOnOff), 0, 0, 0, NULL, "Off: no beep as the star countdown drops." },
 	{ "ff6_party_list", "Party list on the game screen", SF_BOOL, OFFB(ff6PartyList), ARR(chOnOff), 0, 0, 0, NULL, "Off: the game's own battle windows stay on the game screen." },

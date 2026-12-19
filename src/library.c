@@ -300,6 +300,27 @@ static Uint32 scanStart, scanDrawn;
 static int scanFiles;
 static void scan_progress(void);
 
+/* A disc dump's version off its name ("Sonic Adventure 2 v1.008": the
+ * owner, Dec 19, 2026: the title, no version numbers): a word that is v,
+ * digits, a dot, digits. */
+static void strip_version(char* name) {
+	for (char* p = name; *p; ++p) {
+		if (*p != 'v' || (p > name && p[-1] != ' ')) continue;
+		char* q = p + 1;
+		if (*q < '0' || *q > '9') continue;
+		while (*q >= '0' && *q <= '9') ++q;
+		if (*q != '.' || q[1] < '0' || q[1] > '9') continue;
+		++q;
+		while (*q >= '0' && *q <= '9') ++q;
+		if (*q && *q != ' ') continue;
+		while (*q == ' ') ++q;
+		memmove(p, q, strlen(q) + 1);
+		size_t n = strlen(name);
+		while (n && name[n - 1] == ' ') name[--n] = 0;
+		return;
+	}
+}
+
 /* Drops the tags from a file name, "(USA)", "(En,Fr,De)", "[!]" and the
  * like (name_tags = 1 keeps them): the flag tells regional copies apart.
  * A name that is nothing but tags is left as it is. */
@@ -434,6 +455,7 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		const MapProfile* prof = profile_find(g.code);
 		if (prof && prof->listName) snprintf(g.name, sizeof(g.name), "%s", prof->listName);
 		if (!cfg->nameTags) strip_tags(g.name);
+		if (!cfg->nameTags && system_for_path(g.path) && system_for_path(g.path)->id == SYS_DC) strip_version(g.name);
 		if (nGames == capGames) {
 			capGames = capGames ? capGames * 2 : 64;
 			games = realloc(games, sizeof(*games) * capGames);

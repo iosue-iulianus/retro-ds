@@ -162,6 +162,33 @@ are any.
   2026), as do the player's markers. US ROMs first; other regions when
   asked for.
 
+### The Dreamcast (#171)
+
+- **Flycast's core inside RetroDS, not a sister app** (Dec 19, 2026).
+  The investigation found both possible; the owner chose the core: one
+  app, Dreamcast games in RetroDS's own list, and the way open to a full
+  second screen for a game later. RetroDC is the name and logo of these
+  games' start animation, not a separate app.
+- **The second screen is the game's VMU** (Dec 19, 2026), for every
+  Dreamcast game: its 48 x 32 pixels drawn whole, in the VMU's own
+  colours (dark pixels on its grey-green glass). Why: the console really
+  had this second screen, so it is from the game itself with no mapping
+  game by game. Black until the game first draws on it: no name, no logo.
+- **The game on top, the VMU below** (Dec 19, 2026), whatever the
+  screens' shapes (the Game screen setting still swaps them): the
+  television above, the VMU in the pad below, as the console was.
+- **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
+  as RetroDX has, the animation first and the game after it (the logo has
+  the game's screen), and a beep as it plays (Dec 19, 2026; the beep's
+  sound not settled).
+- **Names:** a disc's title without its version number (Dec 19, 2026).
+- **Flycast's options are offered,** the picture's resolution first
+  (Dec 19, 2026); which others isn't settled.
+- **Open:** the VMU's size (1x is the real VMU's 37 mm; 2x, largest), a
+  controller window drawn round it (the owner's idea; it would be an
+  exception to Philosophy 3 unless it is an overlay the player turns on),
+  the Duo.
+
 ## The app's look and menus
 
 The menus as they are today are `docs/MENUS.md`; this is why.
