@@ -231,6 +231,8 @@ int main(int argc, char** argv) {
 		emu_set_cores(SYS_SNES, list, EMU_CORES, cache);
 		snprintf(paths[0], sizeof(paths[0]), "%s/libswanstation.so", dir ? dir : ".");
 		emu_set_cores(SYS_PSX, list, 1, cache);
+		snprintf(paths[0], sizeof(paths[0]), "%s/libflycast.so", dir ? dir : ".");
+		emu_set_cores(SYS_DC, list, 1, cache);
 #else
 		char core[1100];
 		if (getenv("RETRODS_CORE") && getenv("RETRODS_CORE")[0]) snprintf(core, sizeof(core), "%s", getenv("RETRODS_CORE"));
@@ -239,6 +241,9 @@ int main(int argc, char** argv) {
 		if (getenv("RETRODS_PSX_CORE") && getenv("RETRODS_PSX_CORE")[0]) snprintf(core, sizeof(core), "%s", getenv("RETRODS_PSX_CORE"));
 		else snprintf(core, sizeof(core), "%s/swanstation_libretro.so", binDir);
 		if (!emu_set_core_copies(SYS_PSX, core, cache)) fprintf(stderr, "no PlayStation core: its games won't start (RETRODS_PSX_CORE, or %s/swanstation_libretro.so)\n", binDir);
+		if (getenv("RETRODS_DC_CORE") && getenv("RETRODS_DC_CORE")[0]) snprintf(core, sizeof(core), "%s", getenv("RETRODS_DC_CORE"));
+		else snprintf(core, sizeof(core), "%s/flycast_libretro.so", binDir);
+		if (!emu_set_core_copies(SYS_DC, core, cache)) fprintf(stderr, "no Dreamcast core: its games won't start (RETRODS_DC_CORE, or %s/flycast_libretro.so)\n", binDir);
 #endif
 	}
 	snprintf(path, sizeof(path), "%s/prefs.cfg", cfg.stateDir);

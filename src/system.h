@@ -12,13 +12,14 @@
 typedef enum {
 	SYS_SNES,
 	SYS_PSX,
+	SYS_DC,
 	SYS_COUNT,
 } SysId;
 
 typedef struct System {
 	SysId id;
-	const char* key;  /* "snes", "psx": the ROM folder's name, logs */
-	const char* name; /* "Super Nintendo", "PlayStation" */
+	const char* key;  /* "snes", "psx", "dreamcast": the ROM folder's name, logs */
+	const char* name; /* "Super Nintendo", "PlayStation", "Dreamcast" */
 	/* the game list's files (lowercase, no dot); a .zip holds a game too
 	 * when `zip` */
 	const char* const* exts;
@@ -39,6 +40,8 @@ typedef struct System {
 	/* rewind and fast forward on L2 / R2 (off for the PlayStation: its
 	 * games use L2 and R2; owner, Nov 25, 2026) */
 	bool rewindKeys;
+	/* its core draws with the GPU (emu_gl.h): no run-ahead, no rewind */
+	bool gpu;
 } System;
 
 const System* system_get(SysId id);

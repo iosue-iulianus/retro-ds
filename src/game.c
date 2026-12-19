@@ -153,6 +153,7 @@ static int aheadCut;
 static double aheadMs; /* what the last aheadTimed turns with run-ahead took to emulate, all told (the frames, RetroAchievements, the sound and a clip's) */
 static int aheadTimed;
 static int run_ahead_most(void) {
+	if (emu_gpu(&emu)) return 0; /* (a state costs more than a frame: emu.h) */
 	int n = (cfg->runAhead > RUN_AHEAD_MOST ? RUN_AHEAD_MOST : cfg->runAhead) - aheadCut;
 	return n < 0 ? 0 : n;
 }
@@ -278,6 +279,12 @@ static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each
 
 static void run_frame(uint32_t keys, int runAhead) {
 	frameKeys = keys;
+	if (emu.sys && emu.sys->id == SYS_DC) {
+		/* the Dreamcast pad's analog stick: the left stick, as it is */
+		int x = 0, y = 0;
+		ui_left_stick(&x, &y);
+		emu_set_stick(&emu, x, y);
+	}
 	bugKeys[bugFrame & (BUG_LOG - 1)] = keys & K_ALL;
 	emu_frame_ahead(&emu, keys & K_ALL, runAhead); /* (the bug log's frames are the real ones) */
 	++bugFrame;
@@ -469,7 +476,7 @@ static void game_tex_fit(int w, int h) {
 		if (gameTex[i]) SDL_SetTextureBlendMode(gameTex[i], SDL_BLENDMODE_NONE);
 	}
 	texW = w, texH = h;
-	if (emu.sys && emu.sys->id == SYS_PSX) {
+	if (emu.sys && emu.sys->id != SYS_SNES) {
 		picW = w >= 480 ? w / 2 : w;
 		picH = h > 288 ? h / 2 : h;
 	} else {
@@ -2052,7 +2059,7 @@ bool bug_report(char* out, size_t outSize) {
 		text_add(&r, "# RetroDS replay 1\n");
 		text_add(&r, "game %s %s\n", emu.gameCode, gp.base);
 		text_add(&r, "version %s\n", version);
-		text_add(&r, "system %s\n", emu.sys->id == SYS_SNES ? "snes" : "psx");
+		text_add(&r, "system %s\n", emu.sys->id == SYS_SNES ? "snes" : emu.sys->id == SYS_DC ? "dreamcast" : "psx");
 		text_add(&r, "state %s\n", name[1]);
 		if (nScreens == 2) text_add(&r, "screens %dx%d,%dx%d\n", screens[0].rect.w, screens[0].rect.h, screens[1].rect.w, screens[1].rect.h);
 		else text_add(&r, "screens %dx%d\n", screens[0].rect.w, screens[0].rect.h);
@@ -4068,7 +4075,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 			lastLoop = ui_clock_ms();
 		}
-		ui_stick_dpad(cfg->leftStickDpad || menuOpen || barShown > 0); /* (#57: off for the game only) */
+		/* (#57: off for the game only; a Dreamcast game has the stick to itself) */
+		ui_stick_dpad((cfg->leftStickDpad && !(emu.sys && emu.sys->id == SYS_DC)) || menuOpen || barShown > 0);
 		if (!ui_events()) {
 			exitTo = GAME_QUIT_APP;
 			break;

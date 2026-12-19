@@ -4,6 +4,11 @@
 /* the left stick presses the D-pad (issue #57): game.c turns it off for a game
  * with left_stick_dpad = 0, and on again for its menus and the game list */
 static bool stickDpad = true;
+/* the left stick as the pad reports it, for a game whose pad has one */
+static int stickX, stickY;
+void ui_left_stick(int* x, int* y) {
+	*x = stickX, *y = stickY;
+}
 void ui_stick_dpad(bool on) {
 	stickDpad = on;
 }
@@ -1609,6 +1614,7 @@ void ui_read_buttons(void) {
 	memset(btnNow, 0, sizeof(btnNow));
 	bool phys[SDL_CONTROLLER_BUTTON_MAX] = { 0 };
 	bool l2 = false, r2 = false;
+	stickX = stickY = 0;
 	for (int p = 0; p < 8; ++p) {
 		SDL_GameController* gc = pads[p];
 		if (!gc) continue;
@@ -1641,6 +1647,8 @@ void ui_read_buttons(void) {
 #endif
 		int lx = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTX);
 		int ly = SDL_GameControllerGetAxis(gc, SDL_CONTROLLER_AXIS_LEFTY);
+		/* (of several pads, the one pushed furthest) */
+		if (abs(lx) + abs(ly) > abs(stickX) + abs(stickY)) stickX = lx, stickY = ly;
 		if (stickDpad) { /* (left_stick_dpad: off in a game, the stick does nothing there) */
 			if (lx < -16000) phys[SDL_CONTROLLER_BUTTON_DPAD_LEFT] = true;
 			if (lx > 16000) phys[SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = true;

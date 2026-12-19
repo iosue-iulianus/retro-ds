@@ -92,6 +92,10 @@ bool ui_screens_differ(void);
 void ui_layout_pictures(void);
 /* the left stick as the D-pad (issue #57); on in the menus whatever the setting */
 void ui_stick_dpad(bool on);
+/* The left stick as the pad has it now, each way -32768 to 32767 (right
+ * and down positive): for a game whose own pad has a stick (the
+ * Dreamcast's). */
+void ui_left_stick(int* x, int* y);
 /* The pixels per inch of each screen, if known (0 if not). */
 float ui_screen_ppi(int screen);
 /* The gap between the two screens' pictures, mm, for what crosses from one

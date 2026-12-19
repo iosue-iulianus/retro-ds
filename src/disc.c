@@ -299,7 +299,73 @@ static bool serial_from_cnf(const char* cnf, char* out, size_t n) {
 	return false;
 }
 
+/* A Dreamcast disc (.gdi: a list of its tracks' files): the first sector
+ * of its third track, the first of the high-density area, where the game's
+ * header is (IP.BIN: "SEGA SEGAKATANA", the disc's number of its set at
+ * 0x2B, the product number at 0x40). */
+static bool gdi_header(const char* gdiPath, uint8_t head[256]) {
+	FILE* f = fopen(gdiPath, "r");
+	if (!f) return false;
+	char line[1200], file[1024] = "";
+	long sector = 0, offset = 0;
+	while (fgets(line, sizeof line, f)) {
+		/* track, start, type, sector size, file (in quotes when it has spaces), offset */
+		int track = 0, type = 0, at = 0;
+		long lba = 0, size = 0;
+		if (sscanf(line, "%d %ld %d %ld %n", &track, &lba, &type, &size, &at) < 4 || track != 3 || !at) continue;
+		const char* p = line + at;
+		size_t k = 0;
+		if (*p == '"') {
+			for (++p; *p && *p != '"' && k + 1 < sizeof file; ++p) file[k++] = *p;
+			if (*p == '"') ++p;
+		} else {
+			for (; *p && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n' && k + 1 < sizeof file; ++p) file[k++] = *p;
+		}
+		file[k] = 0;
+		offset = strtol(p, NULL, 10);
+		sector = size;
+		break;
+	}
+	fclose(f);
+	if (!file[0] || (sector != 2352 && sector != 2048)) return false;
+	char path[2300];
+	const char* slash = strrchr(gdiPath, '/');
+	snprintf(path, sizeof path, "%.*s%s", slash ? (int) (slash - gdiPath + 1) : 0, gdiPath, file);
+	FILE* t = fopen(path, "rb");
+	if (!t) return false;
+	bool ok = !fseek(t, offset + (sector == 2352 ? 16 : 0), SEEK_SET) && fread(head, 1, 256, t) == 256 && !memcmp(head, "SEGA SEGAKATANA", 15);
+	fclose(t);
+	return ok;
+}
+
+/* "MK-51117"; a later disc of a set gets its number after it ("MK-51052-2"),
+ * the first is the product number alone (the name Flycast gives the game's
+ * VMU file) */
+static bool gdi_code(const char* gdiPath, char* out, size_t n) {
+	uint8_t head[256];
+	if (!gdi_header(gdiPath, head)) return false;
+	char code[16];
+	size_t k = 0;
+	for (int i = 0; i < 10; ++i) {
+		char c = (char) head[0x40 + i];
+		if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-') code[k++] = c;
+	}
+	code[k] = 0;
+	if (!k) snprintf(code, sizeof code, "%08X", emu_crc32(0, head, sizeof head));
+	/* "GD-ROM2/2" at 0x25 */
+	int disc = head[0x2B] >= '1' && head[0x2B] <= '9' && head[0x2C] == '/' ? head[0x2B] - '0' : 1;
+	if (disc > 1) snprintf(out, n, "%.10s-%d", code, disc);
+	else snprintf(out, n, "%s", code);
+	return true;
+}
+
+static bool is_gdi(const char* path) {
+	const char* dot = strrchr(path, '.');
+	return dot && !strcasecmp(dot, ".gdi");
+}
+
 bool disc_code(const char* discPath, char* out, size_t n) {
+	if (is_gdi(discPath)) return gdi_code(discPath, out, n);
 	Disc* d = disc_open(discPath);
 	if (!d) return false;
 	uint8_t pvd[2048];

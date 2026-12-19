@@ -15,9 +15,9 @@
  *     switch between the two contexts.
  *
  * The core: Flycast (github.com/flyinghead/flycast, master ec8e7148, Dec 19,
- * 2026) built as a libretro core for the PC, with tools/dc_probe-flycast.patch
+ * 2026) built as a libretro core for the PC, with scripts/cores/flycast-vmu.patch
  * (21 lines, read only: retrods_vmu_screen):
- *   git apply tools/dc_probe-flycast.patch     (in Flycast's checkout)
+ *   git apply scripts/cores/flycast-vmu.patch     (in Flycast's checkout)
  *   cmake -G Ninja -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release .. && ninja
  *
  * Build (from the worktree):
