@@ -482,7 +482,9 @@ def main():
                 k = duo.pss_kb()
                 if k:
                     samples.append((int(sampled - t0), k))
-            log = duo.sh("grep -c 'leaving game' '%s/retrods.log'" % HOME).strip()
+            # (a run at the game list goes on after a game it started closes, #170: a game's page
+            # shows what the game left; it ends with the script's QUIT, which closes RetroDS)
+            log = "" if a.state == "list" else duo.sh("grep -c 'leaving game' '%s/retrods.log'" % HOME).strip()
             if log not in ("", "0") or not duo.running():
                 ended = True
                 break

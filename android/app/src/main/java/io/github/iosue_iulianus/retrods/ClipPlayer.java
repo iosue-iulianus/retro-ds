@@ -40,7 +40,8 @@ final class ClipPlayer implements TextureView.SurfaceTextureListener {
         this.cw = Math.max(0.01f, cw);
         this.ch = Math.max(0.01f, ch);
         box = new FrameLayout(context);
-        box.setVisibility(View.INVISIBLE); /* (until the clip's size is known: nothing shown in the wrong place) */
+        /* (shown from the start, the picture's view one pixel until the clip's size is known: a
+         * hidden TextureView is never drawn, so its surface would never come and nothing would play) */
         view = new TextureView(context);
         view.setSurfaceTextureListener(this);
         box.addView(view, new FrameLayout.LayoutParams(1, 1));
@@ -74,7 +75,6 @@ final class ClipPlayer implements TextureView.SurfaceTextureListener {
         view.setLayoutParams(vp);
         view.setTranslationX(-cx * vw * k);
         view.setTranslationY(-cy * vh * k);
-        box.setVisibility(View.VISIBLE);
         Log.i(TAG, "clip: playing " + path + " (" + vw + "x" + vh + ", its part " + bw + "x" + bh + " at " + bp.leftMargin + "," + bp.topMargin + ")");
     }
 
