@@ -198,7 +198,11 @@ are any.
   widescreen. Not offered: texture upscaling, frame skipping.
 - **The start's beep** is the VMU's long beep at power-on, made by the
   app as a tone (Dec 19, 2026); its pitch and length not measured yet.
-- **Open:** the controller face's drawing, the start animation built.
+- **The start animation is built** (Dec 19, 2026, `src/retrodc_launch.c`):
+  as RetroDX's, drawn in the game list on the screen the game will have,
+  then the game with no band. D, C and "beta" are wiped in from the left
+  (the mockup's clip drew their outlines first).
+- **Open:** the controller face's drawing; the beep's pitch and length.
 
 ## The app's look and menus
 
