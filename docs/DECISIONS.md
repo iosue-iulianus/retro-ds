@@ -218,6 +218,11 @@ are any.
   grid of what's on the Duo's VMU -> Right side: Grid of what's on the vmu
   pro", each save's icon with its blocks as the Dreamcast's file manager
   shows them. How the VMU Pro side changes card is for the mockups.
+- **The VMU Pro's per-game cards for the games in RetroDS's list** (Dec 19,
+  2026, #175): with openMenu the VMU Pro keeps a card for each game under
+  its id (the product number without dashes); RetroDS asks for the ids of
+  the Dreamcast games it lists, not a list of every Dreamcast game (the
+  owner picked this over carrying such a list).
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
   the game's screen), and a beep as it plays (Dec 19, 2026; the beep's
