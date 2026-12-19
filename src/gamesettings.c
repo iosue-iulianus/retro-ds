@@ -128,12 +128,13 @@ static void draw(int scr, View_* v, const char* name) {
 		page_row(scr, r, st[i]->label, val, off ? PAGE_DIM : (SDL_Color) { 0 }, on, off ? 0 : PAGE_STEP);
 		ui_inactive(false);
 		if (has_own(v, st[i])) {
-			/* the Game tag after its name: a small lit key (X takes this game's value away) */
+			/* the Game tag after its name, as the pause menu's: in the highlight colour, its
+			 * word dark on it (X takes this game's value away) */
 			int lc = px * 5, lw = ui_font_width(TF_BOLD, lc, tr(st[i]->label)), tc = px * 3, tw = ui_font_width(TF_BOLD, tc, tr("Game")) + px * 4;
-			SDL_Rect tg = { r.x + px * 6 + lw + px * 3, r.y + (r.h - px * 8) / 2, tw, px * 8 };
+			SDL_Rect tg = { r.x + px * 6 + lw + px * 3, r.y + r.h / 2 - tc, tw, tc * 2 };
 			if (tg.x + tg.w < r.x + r.w * 45 / 100) {
-				ui_key(scr, tg, px * 2, on ? KEY_PLAIN : KEY_LIT);
-				ui_font_text(scr, TF_BOLD, tg.x + tg.w / 2, tg.y + tg.h / 2, tc, "Game", on ? PAGE_TEXT : ui_ink_on(ui_key_mid(KEY_LIT)), 0);
+				ui_fill_round(scr, tg, ui_accent_color(AC_HI), tc / 2);
+				ui_font_text(scr, TF_BOLD, tg.x + tg.w / 2, tg.y + tg.h / 2, tc, "Game", ui_accent_color(AC_HI_INK), 0);
 			}
 		}
 		if (on) note = off ? off : st[i]->note;

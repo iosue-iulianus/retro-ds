@@ -6,6 +6,21 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **A page for each game** (#170): A on a game opens its page, with
+  Continue already chosen, so A, A starts where you left off. The page
+  shows the picture of where you were, your latest save states to start
+  from, your achievements (recently unlocked, and the ones you're closest
+  to), how long you've played and when, and has Start from your save,
+  Gallery and Settings for this game. **X starts the game straight away**,
+  as A did before; START is still Settings and SELECT Help. The list /
+  grid button is on the dock (X switched it until now).
+  - **Gallery**: your clips and screenshots of the game, to share
+    (Android) or delete.
+  - **Settings for this game**: the pause menu's settings for a game,
+    without starting it.
+  - Play time is counted from this version on; achievements show for
+    games played since, while signed in to RetroAchievements.
+  - The start's band now grows out of the key you start a game with.
 - **L3 no longer opens the pause menu** (#164): pressing the left stick
   in by accident while playing with it opened the menu. Tap the game
   screen, press Back, or use the menu hotkey (Select + Start) instead. L3

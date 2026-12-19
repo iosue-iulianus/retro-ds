@@ -882,7 +882,7 @@ static bool continue_label(const char* autoState, const char* thumb, char* out, 
 	struct stat st;
 	if (stat(autoState, &st) != 0 && stat(thumb, &st) != 0) return false;
 	struct tm t, now;
-	time_t n = time(NULL);
+	time_t n = gamepage_now(); /* (a test's clock, where it has one: #170) */
 	localtime_r(&st.st_mtime, &t);
 	localtime_r(&n, &now);
 	static const char* const mon[12] = { N_("Jan"), N_("Feb"), N_("Mar"), N_("Apr"), N_("May"), N_("Jun"), N_("Jul"), N_("Aug"), N_("Sep"), N_("Oct"), N_("Nov"), N_("Dec")};
@@ -2312,7 +2312,9 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 	bool page = pageK > 0.5f && gamepage_caption(facts, sizeof(facts)); /* (#170: a game's page, its facts under the picture) */
 	if (thumbSurf) {
 		int f = SDL_max(1, (int) (px / 2)); /* a thin frame, so a dark picture has an edge on the black */
-		draw_round_thumb_alpha(scr, a, (int) (px * 3), f, C_DIM, alpha_of(ta));
+		/* (in the theme's own grey: the theme check reached it with a game's page, #170, whose
+		 * list has a picture; it was one grey in both themes) */
+		draw_round_thumb_alpha(scr, a, (int) (px * 3), f, ui_theme_light() ? (SDL_Color) { 96, 98, 122, 255 } : C_DIM, alpha_of(ta));
 		snprintf(when, sizeof(when), "%s", thumbWhen);
 		if (page) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, fit_cap(TF_BODY, capH, r.w - m * 4, facts), facts, text, 0);
 		else if (when[0]) ui_font_text(scr, TF_BODY, r.w / 2, a.y + a.h + px * 6, capH, when, dim, 0);
@@ -6732,19 +6734,19 @@ static void game_settings_open(Config* cfg, int sel) {
 
 static bool page_use(Config* cfg, int item) {
 	const char* state = gamepage_state(item);
-	if (item == PI_GALLERY) {
+	if (item == GP_GALLERY) {
 		gamepage_gallery(true, 0);
 		haptics_tick();
 		return false;
 	}
-	if (item == PI_SETTINGS) {
+	if (item == GP_SETTINGS) {
 		gameSetAsked = true; /* (Settings for this game: opened by the loop) */
 		return false;
 	}
 	cfg->loadState[0] = 0, cfg->startFresh = false;
-	if (item == PI_SAVE) cfg->startFresh = true;
+	if (item == GP_SAVE) cfg->startFresh = true;
 	else if (state && strlen(state) < sizeof(cfg->loadState)) snprintf(cfg->loadState, sizeof(cfg->loadState), "%s", state);
-	fprintf(stderr, "game page: %s\n", item == PI_SAVE ? "Start from your save (no state)" : !state ? "Start" : item == PI_CONTINUE ? "Continue" : "a save state chosen");
+	fprintf(stderr, "game page: %s\n", item == GP_SAVE ? "Start from your save (no state)" : !state ? "Start" : item == GP_CONTINUE ? "Continue" : "a save state chosen");
 	pageStartItem = item;
 	return true;
 }
@@ -6792,13 +6794,13 @@ static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 			if (!galleryAsk) galleryAsk = true;
 			else galleryAsk = false, gamepage_gallery_delete();
 		}
-		if (back) galleryAsk = false, gamepage_gallery(false, 0), gamepage_select(PI_GALLERY), haptics_tick();
+		if (back) galleryAsk = false, gamepage_gallery(false, 0), gamepage_select(GP_GALLERY), haptics_tick();
 		return false;
 	}
 	if (dx || dy) gamepage_move(dx, dy);
 	bool start = false;
 	if (btn_pressed(B_A)) start = page_use(cfg, gamepage_sel());
-	else if (btn_pressed(B_X)) start = page_use(cfg, PI_CONTINUE);
+	else if (btn_pressed(B_X)) start = page_use(cfg, GP_CONTINUE);
 	while (ui_next_pointer(&p)) {
 		if (p.kind != 1) continue;
 		int hk = hint_tapped(&p);
@@ -7464,10 +7466,10 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			chosen = -1;
 		}
 		if (chosen >= 0) {
-			wipe_start(cfg, games[chosen].path, true); /* (#95: the band) */
-			/* (#170: it leaves from the key the game was started with: the page's, or the game's
-			 * row or tile on the list) */
+			/* (#170: the band leaves from the key the game was started with: the page's, or the
+			 * game's row or tile on the list) */
 			wipe_from_key(ls, pageShown ? gamepage_item_rect(pageStartItem) : tile_rect(&g, chosen, scroll));
+			wipe_start(cfg, games[chosen].path, true); /* (#95: the band) */
 			/* (its own jobs first, and nothing else started meanwhile) */
 			logo_pause(true);
 			logo_front(games[chosen].code, true);
@@ -7497,8 +7499,8 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		} else if (pageShown && pageK > 0.5f) {
 			int it = gamepage_sel();
 			const char* go = gamepage_continues() ? N_("Continue") : N_("Start");
-			hints_begin(), hint(HK_A, it == PI_CONTINUE ? go : it < PI_SAVE ? N_("Load") : N_("Choose")), hint(HK_B, N_("Back"));
-			if (it != PI_CONTINUE) hint(HK_X, go); /* (X starts it from any key) */
+			hints_begin(), hint(HK_A, it == GP_CONTINUE ? go : it < GP_SAVE ? N_("Load") : N_("Choose")), hint(HK_B, N_("Back"));
+			if (it != GP_CONTINUE) hint(HK_X, go); /* (X starts it from any key) */
 		}
 		char gTitle[80], gSub[160];
 		if (nScreens > 1 && pageShown && gamepage_gallery_words(gTitle, sizeof(gTitle), gSub, sizeof(gSub))) {

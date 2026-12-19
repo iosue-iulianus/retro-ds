@@ -554,7 +554,7 @@ CLOSE_GAME = "TAP:bottom:0.62,0.74"
 
 def switch_script(case, n):
     """the game-switch case's lines (#166): from the game list, each of its
-    n games in turn opened (A), played "play" ticks, and closed through the
+    n games in turn started (X: A opens a game's page, #170), played "play" ticks, and closed through the
     pause menu's Close game (asked, then confirmed), the next one chosen
     (RIGHT); then back to the first (LEFT) for the next of "rounds" rounds.
     The app logs its memory after each close (main.c's log_memory)."""
@@ -563,11 +563,40 @@ def switch_script(case, n):
     for r in range(s.get("rounds", 40)):
         for i in range(n):
             # (the list's ticks are what's slow here: the PC's software renderer at the Duo's sizes)
-            lines += ["+2 A", "+4 -", "+%d HOME" % s.get("play", 120), "+4 -", "+20 " + CLOSE_GAME, "+10 " + CLOSE_GAME, "+30 -"]
+            lines += ["+2 X", "+4 -", "+%d HOME" % s.get("play", 120), "+4 -", "+20 " + CLOSE_GAME, "+10 " + CLOSE_GAME, "+30 -"]
             if i < n - 1:
                 lines += ["+2 RIGHT", "+4 -"]
         lines += ["+2 LEFT", "+4 -"] * (n - 1)
     return lines + ["+10 SHOT:switch-end"]
+
+
+def before_files(case, b, home, out):
+    """what a case's first run left, made ready for its second (#170, a game's page):
+    "gallery": a screenshot (the first run's picture of both screens) and a stand-in clip (the PC
+    can't record one) with its picture, the game's frame as the first run saved it with a state;
+    "touch": every file in the states folder given that time (seconds since 1970), so the dates
+    the page shows are the same every run (with RETRODS_NOW in the case's env)."""
+    st = os.path.join(home, "states")
+    if b.get("gallery"):
+        base = os.path.splitext(os.path.basename(games.rom(case["game"])))[0]
+        shots = sorted(f for f in os.listdir(out) if f.endswith(".png"))
+        frames = sorted(f for f in os.listdir(st) if f.endswith(".state.png"))
+        if shots and frames:
+            for d in ("screenshots", "clips", "clip-pictures"):
+                os.makedirs(os.path.join(st, d), exist_ok=True)
+            shutil.copy(os.path.join(out, shots[0]), os.path.join(st, "screenshots", base + "-20261201-153000.png"))
+            clip = base + "-20261201-154500.mp4"
+            with open(os.path.join(st, "clips", clip), "wb") as f:
+                f.write(b"a stand-in for a clip\n")
+            shutil.copy(os.path.join(st, frames[0]), os.path.join(st, "clip-pictures", clip + ".png"))
+            with open(os.path.join(st, "clip-pictures", "lengths.cfg"), "w") as f:
+                f.write("%s = 30\n" % clip)
+    if b.get("touch"):
+        for root, _, files in os.walk(st):
+            if os.path.basename(root) in ("cache", "logos"):
+                continue
+            for f in files:
+                os.utime(os.path.join(root, f), (b["touch"], b["touch"]))
 
 
 def run_app(case, args, workdir, res):
@@ -618,6 +647,7 @@ def run_app(case, args, workdir, res):
         home = os.path.join(workdir, "home")
         look.run(tag, b.get("state", "fresh"), "\n".join(b.get("script", ["200 SHOT:before"])), out=os.path.join(workdir, "before"),
                  save=b.get("save"), settings=b.get("settings"), timeout=case.get("timeout", args.timeout), env_extra=env, logos=cache, home=home)
+        before_files(case, b, home, os.path.join(workdir, "before"))
     # ("more_games": the other games' ROMs, where found, in the game list too, as the theme check's list has)
     # ("fill_games": N placeholder games too, look.run's: a list longer than the screen, #140)
     # ("all": every game whose ROM or disc is here, the game-switch case's)

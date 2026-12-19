@@ -1,0 +1,486 @@
+{
+ "game": "sm",
+ "cases": [
+  {
+   "id": "app-game-page",
+   "rules": [],
+   "state": "list",
+   "expect": "#170, a game's page (docs/MENUS.md, A game's page). Super Metroid was played once (a first run that saved a quick state and closed, signed in to RetroAchievements offline), so the list's A opens its page with Continue chosen. At page: the bottom screen is the page: Continue, a key of the accent with the picture of Samus by her ship, 'Where you left off' and 'Today, 3:00 PM'; under it Save states with one picture, 'Quick save'; Achievements with the set's count and bar, Recently unlocked as badges with the latest one's name, and (where the set counts progress) Almost there; along the bottom Start from your save, Gallery 2 and Settings for this game. The top screen keeps the game's logo and picture's place: the plate holds the play time ('1 min'), the achievements and 'Last played Today, 4:00 PM'; the pill says A Continue, B Back. At state: Down has chosen the save state's tile (a key); the pill says A Load, B Back, X Continue. At buttons: Down again has chosen Start from your save. At back: B has closed the page: the list as it was, Super Metroid selected, the pill A Open, X Play, B Quit.",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "golden": [
+    "page",
+    "state",
+    "back"
+   ],
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 SHOT:page",
+    "+6 DOWN",
+    "+3 -",
+    "+20 SHOT:state",
+    "+6 DOWN",
+    "+3 -",
+    "+20 SHOT:buttons",
+    "+6 B",
+    "+3 -",
+    "+40 SHOT:back"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the page opens on what the first run left",
+     "match": "^game page: Super Metroid, 2 state\\(s\\), Continue, played \\d+ s, achievements \\d+ of \\d+\\ngame page: opening"
+    },
+    {
+     "type": "log",
+     "what": "the pill follows what's chosen",
+     "match": "hints: A Continue, B Back\\n(.*\\n)*hints: A Load, B Back, X Continue\\n(.*\\n)*hints: A Choose, B Back, X Continue"
+    },
+    {
+     "type": "log",
+     "what": "a tick for each move on the page",
+     "match": "haptics: 1 tick \\(menu 23\\.0, item 1,0\\)\\n(.*\\n)*haptics: 1 tick \\(menu 23\\.0, item 2,0\\)"
+    },
+    {
+     "type": "log",
+     "what": "B goes back to the list, at the same game",
+     "match": "^game page: closing, back to the list\\n(.*\\n)*hints: A Open, X Play, B Quit"
+    },
+    {
+     "type": "no_log",
+     "what": "no game started",
+     "match": "^start: "
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-game-page-continue",
+   "rules": [],
+   "state": "list",
+   "expect": "#170: A on the list, then A on the page's Continue (chosen as it opens), starts Super Metroid from where the first run left it: Samus by her ship, as the picture on Continue's key showed. The time played is added to what the first run recorded.",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 A",
+    "+2 -",
+    "300 SHOT:game"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "A, A: Continue, and the state the first run left on quit is loaded",
+     "match": "^game page: Continue\\n(.*\\n)*load state: .*\\.auto\\.state: loaded"
+    },
+    {
+     "type": "log",
+     "what": "the play time is added to",
+     "match": "^played: \\d+ s more, \\d+ s in all"
+    }
+   ],
+   "never_log": [],
+   "golden": []
+  },
+  {
+   "id": "app-game-page-state",
+   "rules": [],
+   "state": "list",
+   "expect": "#170: on the page, Down to the save state's picture (the quick save) and A: the game starts from that state.",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 DOWN",
+    "+3 -",
+    "+10 A",
+    "+2 -",
+    "300 SHOT:game"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the chosen save state is loaded",
+     "match": "^game page: a save state chosen\\n(.*\\n)*load state: .*\\.quick\\.state: loaded"
+    }
+   ],
+   "never_log": [],
+   "golden": []
+  },
+  {
+   "id": "app-game-page-save",
+   "rules": [],
+   "state": "list",
+   "expect": "#170: on the page, Down twice to Start from your save and A: the game starts from its own save with no state loaded, whatever Auto-load says: Super Metroid's title screen, not Samus by her ship.",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true,
+    "save": "first-save-2026-08-16.srm"
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "golden": [
+    "game"
+   ],
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 DOWN",
+    "+3 -",
+    "+6 DOWN",
+    "+3 -",
+    "+10 A",
+    "+2 -",
+    "400 SHOT:game"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "no state is loaded",
+     "match": "^game page: Start from your save \\(no state\\)\\n(.*\\n)*start: from the game's own save, no state"
+    },
+    {
+     "type": "no_log",
+     "what": "no state loaded",
+     "match": "load state: .*: loaded"
+    }
+   ],
+   "never_log": [],
+   "save": "first-save-2026-08-16.srm"
+  },
+  {
+   "id": "app-game-page-x",
+   "rules": [],
+   "state": "list",
+   "expect": "#170: X on the page starts the game as Continue would, from any key: here from Settings for this game, chosen with Down, Down, Right, Right.",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 DOWN",
+    "+3 -",
+    "+6 DOWN",
+    "+3 -",
+    "+6 RIGHT",
+    "+3 -",
+    "+6 RIGHT",
+    "+3 -",
+    "+10 X",
+    "+2 -",
+    "320 SHOT:game"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "X: Continue",
+     "match": "^game page: Continue\\n(.*\\n)*load state: .*\\.auto\\.state: loaded"
+    },
+    {
+     "type": "no_log",
+     "what": "Settings for this game wasn't opened",
+     "match": "^game settings:"
+    }
+   ],
+   "never_log": [],
+   "golden": []
+  },
+  {
+   "id": "app-game-page-settings",
+   "rules": [],
+   "state": "list",
+   "expect": "#170, Settings for this game (docs/MENUS.md): from the page's last button. At screens: Settings' glass panel over the page, the pause menu's pages as tabs between the L1 and R1 keys (Screens, Look, Controls, Fast forward, System: Super Metroid has no This game page), Screens' rows with their values, Back at the bottom left; the top screen is Settings' header with the game's name. At look: R1 has gone to Look. At own: Down, Down (Pattern strength is greyed with the shader off and passed over) and A have stepped Overlays for this game: its row wears the Game tag and the pill offers X As all games. At again: X has taken it away: no tag, and the note says Same as all games again. B closes it: the page again, Settings for this game still chosen.",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "golden": [
+    "screens",
+    "own",
+    "again"
+   ],
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 DOWN",
+    "+3 -",
+    "+6 DOWN",
+    "+3 -",
+    "+6 RIGHT",
+    "+3 -",
+    "+6 RIGHT",
+    "+3 -",
+    "+10 A",
+    "+3 -",
+    "+20 SHOT:screens",
+    "+6 R",
+    "+3 -",
+    "+16 SHOT:look",
+    "+6 DOWN",
+    "+3 -",
+    "+6 A",
+    "+3 -",
+    "+16 SHOT:own",
+    "+6 X",
+    "+3 -",
+    "+16 SHOT:again",
+    "+6 B",
+    "+3 -",
+    "+20 SHOT:closed"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the pause menu's pages for the game, Screens first",
+     "match": "^game settings: Super Metroid \\(Screens\\), 0 of its own\\n(.*\\n)*game settings: page Look"
+    },
+    {
+     "type": "log",
+     "what": "a row stepped is this game's own, and X takes it away",
+     "match": "^game settings: overlays = .* \\(this game's own\\)\\n(.*\\n)*game settings: overlays as all games again"
+    },
+    {
+     "type": "log",
+     "what": "the pill offers X on a row with its own value",
+     "match": "hints: A Change, B Back, X As all games, L1 R1 Tabs"
+    },
+    {
+     "type": "log",
+     "what": "B closes it",
+     "match": "^game settings: closed"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-game-page-gallery",
+   "rules": [],
+   "state": "list",
+   "expect": "#170, the gallery (docs/MENUS.md): from the page's Gallery button (Down, Down, Right). At gallery: the game's clip (a play triangle and 0:30 on its picture) and its screenshot as pictures with their dates, the clip chosen, Back at the bottom left; the top screen shows the clip's picture, the game's screen alone, as large as the screen takes, with 'Clip', its length and date in the note along the bottom and the pill A Share, X Delete, B Back. At shot: Right has chosen the screenshot: the top screen shows it as it was taken, both screens. X asks (the pill says Delete?), X again deletes it: at deleted, only the clip is left. B goes back to the page: its Gallery button says 1. (The heading counts them: 1 clip, 1 screenshot, then 1 clip.)",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "golden": [
+    "gallery",
+    "shot",
+    "deleted",
+    "page"
+   ],
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 DOWN",
+    "+3 -",
+    "+6 DOWN",
+    "+3 -",
+    "+6 RIGHT",
+    "+3 -",
+    "+10 A",
+    "+3 -",
+    "+20 SHOT:gallery",
+    "+6 RIGHT",
+    "+3 -",
+    "+16 SHOT:shot",
+    "+6 X",
+    "+3 -",
+    "+10 SHOT:asked",
+    "+6 X",
+    "+3 -",
+    "+16 SHOT:deleted",
+    "+6 B",
+    "+3 -",
+    "+20 SHOT:page"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the pill: share, delete, back; then Delete? once X asked",
+     "match": "hints: A Share, X Delete, B Back\\n(.*\\n)*hints: A Share, X Delete\\?, B Back"
+    },
+    {
+     "type": "log",
+     "what": "X again deletes the screenshot",
+     "match": "^game page: deleted .*screenshots/.*\\.png"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-game-page-band",
+   "rules": [],
+   "state": "list",
+   "expect": "#170 and #95: the start's band leaves from the key the game was started with. Continue pressed on the page: at leaving, Continue's key is gone from the page (its words stay) and a red block its size is on its way to the left edge, growing taller; RetroDS's logo keeps its underline. At band, the tall red band at the left edge, the page as it was behind it; at wiping, the band partway across, the game left of it and the page right of it.",
+   "before": {
+    "state": "crateria-ship",
+    "script": [
+     "40 HOME+R",
+     "+4 -",
+     "+60 SHOT:before",
+     "+10 QUIT"
+    ],
+    "touch": 1796155200,
+    "gallery": true
+   },
+   "ra_offline": true,
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "settings": {
+    "game_start_animation": "1",
+    "game_start_animation_test": 1
+   },
+   "golden": [
+    "leaving",
+    "band"
+   ],
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 A",
+    "+2 -",
+    "110 SHOT:leaving",
+    "135 SHOT:band",
+    "152 SHOT:wiping"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the band leaves from the key pressed",
+     "match": "start: the band, from the key pressed, 0\\.62 s to the band and 0\\.38 s wiping"
+    }
+   ],
+   "never_log": []
+  },
+  {
+   "id": "app-game-page-empty",
+   "rules": [],
+   "state": "list",
+   "expect": "#170, a game with nothing yet (the owner's pick: what isn't there is left out). Super Metroid never played: A opens its page with only Start ('A new game') and Settings for this game; the top screen's plate says Not played yet; the pill A Start, B Back. A starts the game from power-on.",
+   "env": {
+    "RETRODS_NOW": "1796158800"
+   },
+   "golden": [
+    "page"
+   ],
+   "script": [
+    "40 A",
+    "+2 -",
+    "100 SHOT:page",
+    "+10 A",
+    "+2 -",
+    "300 SHOT:game"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "nothing to continue from",
+     "match": "^game page: Super Metroid, 0 state\\(s\\), Start, played 0 s, achievements 0 of 0"
+    },
+    {
+     "type": "log",
+     "what": "the pill says Start",
+     "match": "hints: A Start, B Back"
+    },
+    {
+     "type": "log",
+     "what": "A starts it",
+     "match": "^game page: Start\\n(.*\\n)*start: .* loaded \\d+ ms after it was chosen"
+    },
+    {
+     "type": "no_log",
+     "what": "no state loaded",
+     "match": "load state: .*: loaded"
+    }
+   ],
+   "never_log": []
+  }
+ ]
+}

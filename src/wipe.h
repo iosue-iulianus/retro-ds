@@ -87,7 +87,7 @@ bool wipe_band_across(Config* c, void (*draw)(void), const char* line);
 
 /* The start's band leaves from a key, not the logo's underline (#170): the key the game was
  * started with, on that screen (Continue's or a save state's on a game's page, the game's row or
- * tile on the list). Say it right after wipe_start; the frame kept is then drawn with that key
+ * tile on the list). Say it just before wipe_start; the frame kept is then drawn with that key
  * bare (wipe_key_out, until the snapshot) and the logo whole. From a frontend, or a key not
  * given, the underline as ever. */
 void wipe_from_key(int scr, SDL_Rect key);

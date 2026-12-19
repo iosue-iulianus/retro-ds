@@ -2,6 +2,7 @@
  * screens' hookup and the quick bar. The pause menu is pause_menu.c
  * (pause_menu.h: what the two share). */
 #include "game.h"
+#include "gamepage.h"
 #include "icons.h"
 #include "i18n.h"
 #include "android.h"
@@ -2252,7 +2253,7 @@ static void played_write(void) {
 	long was = kv_get(file, "seconds", v, sizeof(v)) ? atol(v) : 0;
 	snprintf(v, sizeof(v), "%ld", was + add);
 	kv_set(file, "seconds", v, header);
-	snprintf(v, sizeof(v), "%lld", (long long) time(NULL));
+	snprintf(v, sizeof(v), "%lld", (long long) gamepage_now());
 	kv_set(file, "last", v, header);
 	ra_page_record(file);
 	fprintf(stderr, "played: %ld s more, %ld s in all\n", add, was + add);

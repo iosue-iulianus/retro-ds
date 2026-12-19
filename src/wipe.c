@@ -189,11 +189,11 @@ static bool underline_quad(int scr, SDL_Rect logo, SDL_FPoint q[4]) {
 
 /* The start's band leaves from a key, the one the game was started with (#170; the owner's pick,
  * Dec 19, 2026, and "one start animation everywhere": Continue's key or a save state's on a game's
- * page, the game's row or tile on the list), not from the logo's underline. Said after wipe_start. */
-static int keyScr = -1;
+ * page, the game's row or tile on the list), not from the logo's underline. Said just before wipe_start. */
+static int keyScr = -1, keyNext = -1; /* (keyNext: said for the start to come) */
 static SDL_Rect keyRect;
 void wipe_from_key(int scr, SDL_Rect key) {
-	keyScr = key.w > 0 ? scr : -1, keyRect = key;
+	keyNext = key.w > 0 ? scr : -1, keyRect = key;
 }
 bool wipe_key_out(void) {
 	return kind == W_START && animate && keyScr >= 0;
@@ -426,6 +426,7 @@ void wipe_start(Config* c, const char* rom, bool list) {
 	kind = W_START;
 	wipeAt = -1, warmed = pulsing = false;
 	turning = pick_turning(c);
+	keyScr = list ? keyNext : -1, keyNext = -1; /* (the key it was started with, said just before) */
 	plane_update();
 	lengths(true);
 	snapDue = animate && list;
@@ -454,7 +455,7 @@ void wipe_start(Config* c, const char* rom, bool list) {
 		}
 		if (s) SDL_FreeSurface(s);
 	}
-	if (animate) fprintf(stderr, "start: the band, %s, %.2f s to the band and %.2f s wiping%s\n", turning ? "drop and turn" : "drop, then skew", pre, wipeLen,
+	if (animate) fprintf(stderr, "start: the band, %s, %.2f s to the band and %.2f s wiping%s\n", keyScr >= 0 ? "from the key pressed" : turning ? "drop and turn" : "drop, then skew", pre, wipeLen,
 	                     !strcmp(c->startAnim, "paced") ? " (paced to the last load)" : "");
 }
 

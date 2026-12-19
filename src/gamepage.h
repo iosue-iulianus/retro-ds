@@ -14,18 +14,22 @@
 #include <SDL.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <time.h>
 
 typedef struct {
 	const char* rom;    /* its file */
 	const char* name;   /* as the list names it */
 } PageGame;
 
+/* the time now, as the page's dates count from it ("Today", "Yesterday"); a test's, where
+ * RETRODS_NOW gives one (seconds since 1970), so its pictures don't change with the day */
+time_t gamepage_now(void);
 void gamepage_open(const Config* cfg, const PageGame* g);
 void gamepage_close(void);
 bool gamepage_is_open(void);
 
-/* what's chosen: PI_CONTINUE, PI_STATE + i (the strip's), PI_SAVE, PI_SETTINGS, PI_GALLERY */
-enum { PI_CONTINUE, PI_STATE, PI_SAVE = 16, PI_SETTINGS, PI_GALLERY };
+/* what's chosen: GP_CONTINUE, GP_STATE + i (the strip's), GP_SAVE, GP_SETTINGS, GP_GALLERY */
+enum { GP_CONTINUE, GP_STATE, GP_SAVE = 16, GP_SETTINGS, GP_GALLERY };
 int gamepage_sel(void);
 bool gamepage_continues(void); /* (false: nothing to continue from, its first key is Start) */
 void gamepage_select(int item);
