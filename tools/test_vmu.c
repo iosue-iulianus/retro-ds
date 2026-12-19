@@ -65,6 +65,7 @@ static void add_save(uint8_t* c, const char* name, const char* title, int n, int
 		put16(fat + 2 * blocks[i], i + 1 < k ? blocks[i + 1] : 0xFFFA);
 		memset(c + blocks[i] * VMU_BLOCK, fill, VMU_BLOCK);
 	}
+	memset(c + blocks[0] * VMU_BLOCK, 0, 0x80); /* (its header: no icons) */
 	memset(c + blocks[0] * VMU_BLOCK, ' ', 16);
 	memcpy(c + blocks[0] * VMU_BLOCK, title, strlen(title));
 	for (int e = 0; e < 13 * 16; ++e) {
@@ -116,6 +117,8 @@ static void test_cards(void) {
 	                                   && card.files[0].hour == 22 && card.files[0].minute == 15);
 	check("the second save's name and title", !strcmp(card.files[1].name, "RE_CV000.SYS") && !strcmp(card.files[1].title, "BIOHAZARD CV"));
 	check("a save, not a VMU game", !card.files[0].game && !card.files[0].copy_protected);
+	uint32_t icon[VMU_ICON * VMU_ICON];
+	check("a save with no icons in its header: none", !vmucard_icon(c, sizeof(c), &card.files[0], icon));
 	check("the newest save's date", vmucard_newest(&card) == 20261219221500LL);
 
 	/* cards that aren't VMU cards */
@@ -385,6 +388,18 @@ static void test_real(const char* cards) {
 	vmucard_read(flycast, l1, &card);
 	check("Flycast's Sonic Adventure 2 card reads", card.ok);
 	check("it has its one save", card.count == 1 && !strcmp(card.files[0].name, "SONIC2___S01") && card.files[0].blocks == 18);
+	uint32_t icon[VMU_ICON * VMU_ICON];
+	int opaque = 0, colours = 0;
+	uint32_t seen[16];
+	if (vmucard_icon(flycast, l1, &card.files[0], icon))
+		for (int i = 0; i < VMU_ICON * VMU_ICON; ++i) {
+			opaque += (icon[i] & 255) == 255;
+			int k = 0;
+			while (k < colours && seen[k] != icon[i]) ++k;
+			if (k == colours && colours < 16) seen[colours++] = icon[i];
+		}
+	check("its icon: mostly opaque, several colours", opaque > 300 && colours >= 4);
+	printf("  its icon: %d of 1024 pixels opaque, %d colours\n", opaque, colours);
 	printf("  Flycast's card: %s, \"%s\", %d blocks, %04d-%02d-%02d %02d:%02d\n", card.files[0].name, card.files[0].title,
 	       card.files[0].blocks, card.files[0].year, card.files[0].month, card.files[0].day, card.files[0].hour, card.files[0].minute);
 	vmucard_read(back, l2, &card);

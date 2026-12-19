@@ -201,9 +201,15 @@ are any.
   "Should probably keep a backup of the last 5 or so states in another
   folder". (The VMU Pro can't delete or rename a file, so its cards'
   backups are kept on the Duo as well.)
-- **The sync screen in the VMU's style** (Dec 19, 2026, #175):
-  monochrome, as the VMU's own screen. The owner: "Can we try to do it in
-  the VMU style, i.e. monochrome". Its design goes to mockups first.
+- **The VMU Pro app in the VMU's style, the Duo's sync page in RetroDS's**
+  (Dec 19, 2026, #175): RetroDS Sync on the VMU Pro is monochrome, the
+  VMU's ink on its green ("the VMU style, i.e. monochrome"). The page on the
+  Duo keeps RetroDS's own look, with each save's real icon and its blocks
+  under it, as the Dreamcast's own file manager shows them. The owner:
+  "Probably not good to do VMU style here on the Duo -- i meant that for
+  the VMU app. Here we should keep in our style but show the real icons of
+  the games including their block numbers at the bottom". Its layout goes
+  to mockups first.
 - **The VMU Pro app's source in `tools/vmupro-link/`** (Dec 19, 2026,
   #175): "Tools is fine". How players get it is still open.
 - **The card code first, in the sync** (Dec 19, 2026): #175 (the sync)

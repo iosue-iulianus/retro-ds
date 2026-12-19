@@ -28,6 +28,7 @@ typedef struct {
 	bool copy_protected;
 	uint16_t first_block;
 	uint16_t blocks;      /* its size in blocks, as its directory entry says */
+	uint16_t header_block; /* the block its header (title, icon) is in; 0xFFFF: none found */
 	/* when it was saved, from its directory entry (the console's or
 	 * Flycast's clock): 2026, 12, 19, 22, 15, 0; all 0 when unset */
 	int year, month, day, hour, minute, second;
@@ -53,6 +54,12 @@ bool vmucard_empty(const VmuCard* card);
 /* The newest save's date on the card, as one number for comparing
  * (YYYYMMDDhhmmss), 0 for none. */
 long long vmucard_newest(const VmuCard* card);
+
+/* A save's icon, as the Dreamcast's file manager shows it: its first
+ * picture, 32 x 32, from its header's 16 colours (out: RGBA, 0xRRGGBBAA, a
+ * row at a time from the top). False if it has none. */
+#define VMU_ICON 32
+bool vmucard_icon(const uint8_t* data, size_t len, const VmuFile* f, uint32_t out[VMU_ICON * VMU_ICON]);
 
 /* A Dreamcast product number as the VMU Pro names a game's cards: without
  * its dashes and spaces ("MK-51117" -> "MK51117", "T-1204N" -> "T1204N").

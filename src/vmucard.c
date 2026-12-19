@@ -110,6 +110,7 @@ void vmucard_read(const uint8_t* data, size_t len, VmuCard* out) {
 				fail(out, why);
 				return;
 			}
+			f->header_block = (uint16_t) header_block;
 			if (header_block != 0xFFFF) text(f->title, sizeof(f->title), data + header_block * VMU_BLOCK, 16);
 		}
 	out->ok = true;
@@ -138,4 +139,26 @@ bool vmucard_pro_id(const char* product, char* out, size_t size) {
 	}
 	out[k] = 0;
 	return k > 0;
+}
+
+bool vmucard_icon(const uint8_t* data, size_t len, const VmuFile* f, uint32_t out[VMU_ICON * VMU_ICON]) {
+	/* the header: the number of icons at 0x40, 16 colours at 0x60 (ARGB,
+	 * 4 bits each), the first icon at 0x80 (4 bits a pixel, the left one
+	 * in the high bits): 512 bytes, which must be on the card */
+	if (len != VMU_CARD_BYTES || f->header_block == 0xFFFF || f->header_block >= 256) return false;
+	size_t at = (size_t) f->header_block * VMU_BLOCK;
+	if (at + 0x80 + VMU_ICON * VMU_ICON / 2 > len) return false;
+	const uint8_t* h = data + at;
+	if (u16(h + 0x40) == 0) return false;
+	uint32_t pal[16];
+	for (int i = 0; i < 16; ++i) {
+		unsigned c = u16(h + 0x60 + 2 * i);
+		unsigned a = c >> 12 & 15, r = c >> 8 & 15, g = c >> 4 & 15, b = c & 15;
+		pal[i] = (uint32_t) (r * 17) << 24 | (uint32_t) (g * 17) << 16 | (uint32_t) (b * 17) << 8 | a * 17;
+	}
+	for (int i = 0; i < VMU_ICON * VMU_ICON / 2; ++i) {
+		out[2 * i] = pal[h[0x80 + i] >> 4];
+		out[2 * i + 1] = pal[h[0x80 + i] & 15];
+	}
+	return true;
 }
