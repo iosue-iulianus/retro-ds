@@ -185,6 +185,11 @@ are any.
   wherever the game then plays.
 - **The start's beep can be turned off** (Dec 19, 2026): Settings > Speed
   and Sound > Dreamcast start beep.
+- **No VMU Pro sync while it's docked** (Dec 19, 2026): the device test
+  showed an app keeps running on Wi-Fi while the Dreamcast uses the VMU
+  Pro as its card, so saves could sync in the background during play on
+  the console. The owner: "Sounds nice in theory but lets drop that".
+  Sync is a step the player takes.
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
   the game's screen), and a beep as it plays (Dec 19, 2026; the beep's
