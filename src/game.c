@@ -299,6 +299,13 @@ void bug_reset(void) {
 /* Between frames (the worker idle): a state a second for the bug log. */
 static void* screen_blob(size_t* n);
 static uint32_t fb_hash(void);
+/* The game screen's scale as it's drawn: the player's, but a Dreamcast game
+ * shown wide (Flycast's widescreen) keeps its own shape where "4:3" would
+ * press it back into a television's. */
+static const char* game_scale(void) {
+	return emu.sys && emu.sys->id == SYS_DC && emu.aspect > 1.4 && !strcmp(cfg->scale, "4:3") ? "fit" : cfg->scale;
+}
+
 /* The player's Dreamcast settings, as Flycast's own options. */
 static void dc_options(void) {
 	static const struct {
@@ -3000,8 +3007,8 @@ static void pic_run(int a, int b, int size, int n, double spread, int* p0, int* 
 static void draw_hud_hide(int s) {
 	const MapProfile* p = mc ? mapcap_profile(mc) : natProf;
 	if (!hudHide || !p || picW <= 0 || picH <= 0) return;
-	SDL_Rect img = ui_image_rect(s, picW, picH, cfg->scale);
-	double spread = ui_image_pixels_spread(s, picW, picH, cfg->scale, SHADER_ON);
+	SDL_Rect img = ui_image_rect(s, picW, picH, game_scale());
+	double spread = ui_image_pixels_spread(s, picW, picH, game_scale(), SHADER_ON);
 	for (int i = 0; i < 2 && p->hide[i].w > 0; ++i) {
 		int x0, x1, y0, y1;
 		pic_run(p->hide[i].x, p->hide[i].x + p->hide[i].w, img.w, picW, spread, &x0, &x1);
@@ -3317,17 +3324,17 @@ static void draw_game(void) {
 				if (f6) ff6_dim_logo(s);
 				continue;
 			}
-			ui_image_pixels(s, gameTex, picW, picH, cfg->scale, SHADER_ON);
+			ui_image_pixels(s, gameTex, picW, picH, game_scale(), SHADER_ON);
 			if (!covers_off()) {
 				draw_hud_hide(s);
-				if (f6) ff6_draw_game_cover(s, ui_image_rect(s, picW, picH, cfg->scale)); /* FF6-2 */
+				if (f6) ff6_draw_game_cover(s, ui_image_rect(s, picW, picH, game_scale())); /* FF6-2 */
 				if (mw) mw_draw_over_game(s);
-				if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, cfg->scale));
+				if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, game_scale()));
 			}
 			if (yiOn && yi_pause_cover()) {
 				/* YI-12: the game's pause screen is the second screen's: here
 				 * only its PAUSE title, as the game draws it, in the middle */
-				SDL_Rect img = ui_image_rect(s, picW, picH, cfg->scale);
+				SDL_Rect img = ui_image_rect(s, picW, picH, game_scale());
 				ui_fill(s, img, (SDL_Color) { 0, 0, 0, 255 });
 				float kx = img.w / (float) picW, ky = img.h / (float) picH;
 				int dw = (int) lroundf(YI_TITLE_W * kx), dh = (int) lroundf(YI_TITLE_H * ky);
@@ -3339,7 +3346,7 @@ static void draw_game(void) {
 				/* sized to sit in the empty band above the picture */
 				char buf[48];
 				snprintf(buf, sizeof(buf), "%.1f FPS  %d%%", fps, (int) (speedPct + 0.5));
-				SDL_Rect img = ui_image_rect(s, picW, picH, cfg->scale);
+				SDL_Rect img = ui_image_rect(s, picW, picH, game_scale());
 				int gap = img.y;
 				int fpx = small_text_px(s, gap);
 				int fy = gap >= 7 * fpx + 2 ? (gap - 7 * fpx) / 2 : fpx * 2;
