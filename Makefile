@@ -120,7 +120,7 @@ m0: build/host/retrods-harness
 clean:
 	rm -rf build
 
-.PHONY: test-esde test-audiorate test-version all tools tools-asan app-asan app-local m0 clean
+.PHONY: test-esde test-audiorate test-version test-vmu all tools tools-asan app-asan app-local m0 clean
 
 # tests for RetroDS in ES-DE (tools/test_esde.c, issue #53): esde.c's edits, and its
 # copies of ES-DE's own systems against ES-DE's lists (ESDE_DIR: es_systems.xml and
@@ -144,6 +144,15 @@ test-version: tools/test_version.c src/version.c src/version.h
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $(OUT)/test-version tools/test_version.c src/version.c
 	$(OUT)/test-version
+
+# tests for reading VMU cards and the VMU Pro sync's rule, records and backups
+# (tools/test_vmu.c, issue #175); VMU_CARDS: the real cards from the device test,
+# never committed (skipped if they aren't there)
+VMU_CARDS ?= ../test-data/dreamcast
+test-vmu: tools/test_vmu.c src/vmucard.c src/vmucard.h src/vmusync.c src/vmusync.h src/sha256.c src/sha256.h
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $(OUT)/test-vmu tools/test_vmu.c src/vmucard.c src/vmusync.c src/sha256.c
+	$(OUT)/test-vmu $(VMU_CARDS)
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is
 # only the stand-in fallback face for the font part

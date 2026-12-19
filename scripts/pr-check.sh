@@ -207,6 +207,14 @@ else
   failed+=("test-version ($log/version.log)"); parts+=("versions FAILED"); grep FAIL "$log/version.log" | head
 fi
 
+step "Dreamcast VMU cards and the VMU Pro sync's rule, issue #175 (make test-vmu)"
+if make -j"$jobs" test-vmu > "$log/vmu.log" 2>&1; then
+  n=$(sed -n 's/^\([0-9]*\) passed, 0 failed$/\1/p' "$log/vmu.log" | tail -n 1)
+  parts+=("VMU $n"); echo "passed ($n)"
+else
+  failed+=("test-vmu ($log/vmu.log)"); parts+=("VMU FAILED"); grep FAIL "$log/vmu.log" | head
+fi
+
 step "translations (as CI's i18n check)"
 if python3 tools/i18n.py test > "$log/i18n.log" 2>&1 && python3 tools/i18n.py all >> "$log/i18n.log" 2>&1 &&
    git diff --exit-code --quiet -- assets/i18n/retrods.pot src/i18n_data.c src/i18n_data.h &&

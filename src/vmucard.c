@@ -1,0 +1,141 @@
+#include "vmucard.h"
+
+#include <stdio.h>
+#include <string.h>
+
+/* the root block's fields (offsets in block 255) */
+#define ROOT_BLOCK 255
+#define ROOT_FAT 0x46     /* the FAT's block, then its size in blocks */
+#define ROOT_DIR 0x4A     /* the directory's first (highest) block, then its size */
+#define ROOT_USER 0x50    /* blocks for saves */
+/* a directory entry's (32 bytes) */
+#define ENT_TYPE 0x00     /* 0x33 a save, 0xCC a VMU game, 0x00 none */
+#define ENT_PROTECT 0x01  /* 0xFF copy protected */
+#define ENT_FIRST 0x02
+#define ENT_NAME 0x04     /* 12 bytes */
+#define ENT_WHEN 0x10     /* 8 bytes BCD: century, year, month, day, hour, minute, second, weekday */
+#define ENT_BLOCKS 0x18
+#define ENT_HEADER 0x1A   /* the save's header: which of its blocks */
+/* the FAT's values */
+#define FAT_FREE 0xFFFC
+#define FAT_END 0xFFFA
+
+static unsigned u16(const uint8_t* p) { return p[0] | p[1] << 8; }
+static int bcd(uint8_t b) { return (b >> 4) * 10 + (b & 15); }
+
+static void text(char* out, size_t size, const uint8_t* in, size_t n) {
+	/* printable ASCII as it is, anything else (Shift-JIS) as '?', the
+	 * padding taken off the end */
+	size_t k = 0;
+	for (size_t i = 0; i < n && k + 1 < size; ++i)
+		out[k++] = in[i] == 0 ? ' ' : in[i] >= 0x20 && in[i] < 0x7F ? (char) in[i] : '?';
+	while (k && out[k - 1] == ' ') --k;
+	out[k] = 0;
+}
+
+static void fail(VmuCard* out, const char* why) {
+	memset(out, 0, sizeof(*out));
+	snprintf(out->why, sizeof(out->why), "%s", why);
+}
+
+void vmucard_read(const uint8_t* data, size_t len, VmuCard* out) {
+	char why[80];
+	if (len != VMU_CARD_BYTES) {
+		snprintf(why, sizeof(why), "%zu bytes, not %d", len, VMU_CARD_BYTES);
+		fail(out, why);
+		return;
+	}
+	const uint8_t* root = data + ROOT_BLOCK * VMU_BLOCK;
+	static const uint8_t magic[16] = { 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55,
+	                                   0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55 };
+	if (memcmp(root, magic, 16)) {
+		fail(out, "no VMU root block (not formatted)");
+		return;
+	}
+	unsigned fat_at = u16(root + ROOT_FAT), fat_n = u16(root + ROOT_FAT + 2);
+	unsigned dir_at = u16(root + ROOT_DIR), dir_n = u16(root + ROOT_DIR + 2);
+	unsigned user = u16(root + ROOT_USER);
+	if (fat_at != 254 || fat_n != 1 || dir_at != 253 || dir_n != 13 || user != 200) {
+		snprintf(why, sizeof(why), "not a VMU's layout (FAT %u+%u, directory %u+%u, %u for saves)",
+		         fat_at, fat_n, dir_at, dir_n, user);
+		fail(out, why);
+		return;
+	}
+	const uint8_t* fat = data + fat_at * VMU_BLOCK;
+
+	memset(out, 0, sizeof(*out));
+	for (unsigned b = 0; b < user; ++b)
+		if (u16(fat + 2 * b) == FAT_FREE) ++out->free_blocks;
+
+	bool used[256] = { 0 };
+	for (unsigned blk = dir_at; blk > dir_at - dir_n; --blk)
+		for (int e = 0; e < VMU_BLOCK / 32; ++e) {
+			const uint8_t* ent = data + blk * VMU_BLOCK + e * 32;
+			if (ent[ENT_TYPE] != 0x33 && ent[ENT_TYPE] != 0xCC) continue;
+			if (out->count == VMU_MAX_FILES) {
+				fail(out, "more files than a card holds");
+				return;
+			}
+			VmuFile* f = &out->files[out->count++];
+			text(f->name, sizeof(f->name), ent + ENT_NAME, 12);
+			f->game = ent[ENT_TYPE] == 0xCC;
+			f->copy_protected = ent[ENT_PROTECT] == 0xFF;
+			f->first_block = u16(ent + ENT_FIRST);
+			f->blocks = u16(ent + ENT_BLOCKS);
+			unsigned header = u16(ent + ENT_HEADER);
+			const uint8_t* w = ent + ENT_WHEN;
+			if (w[2]) { /* (a month of 0: no date) */
+				f->year = bcd(w[0]) * 100 + bcd(w[1]);
+				f->month = bcd(w[2]), f->day = bcd(w[3]);
+				f->hour = bcd(w[4]), f->minute = bcd(w[5]), f->second = bcd(w[6]);
+			}
+			/* its blocks, by the FAT's chain: as long as its entry says,
+			 * on the save blocks, no block twice */
+			unsigned b = f->first_block, n = 0, header_block = 0xFFFF;
+			while (b < user) {
+				if (used[b]) {
+					snprintf(why, sizeof(why), "%s: block %u used twice", f->name, b);
+					fail(out, why);
+					return;
+				}
+				used[b] = true;
+				if (n == header) header_block = b;
+				++n;
+				unsigned next = u16(fat + 2 * b);
+				if (next == FAT_END) break;
+				b = next;
+			}
+			if (b >= user || n != f->blocks) {
+				snprintf(why, sizeof(why), "%s: its blocks don't hold together", f->name);
+				fail(out, why);
+				return;
+			}
+			if (header_block != 0xFFFF) text(f->title, sizeof(f->title), data + header_block * VMU_BLOCK, 16);
+		}
+	out->ok = true;
+}
+
+bool vmucard_empty(const VmuCard* card) {
+	return card->ok && card->count == 0;
+}
+
+long long vmucard_newest(const VmuCard* card) {
+	long long newest = 0;
+	for (int i = 0; i < card->count; ++i) {
+		const VmuFile* f = &card->files[i];
+		long long t = ((((f->year * 100LL + f->month) * 100 + f->day) * 100 + f->hour) * 100 + f->minute) * 100 + f->second;
+		if (t > newest) newest = t;
+	}
+	return newest;
+}
+
+bool vmucard_pro_id(const char* product, char* out, size_t size) {
+	size_t k = 0;
+	for (; *product; ++product) {
+		if (*product == '-' || *product == ' ') continue;
+		if (k + 1 >= size) return false;
+		out[k++] = *product;
+	}
+	out[k] = 0;
+	return k > 0;
+}

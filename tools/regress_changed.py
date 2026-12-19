@@ -121,9 +121,9 @@ SHARED = ["Makefile",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c", "assets/sounds/*", "tools/embed_sounds.py",
           "src/mapcap.[ch]", "src/mapper.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/secret.[ch]", "src/sgdb.[ch]",
           "src/sgdb_ui.c", "src/sha256.[ch]", "src/json.[ch]", "src/retrodx.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
-          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/wipe.[ch]", "src/retrodx_launch*.[ch]", "src/writes.h",
+          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmusync.[ch]", "src/wipe.[ch]", "src/retrodx_launch*.[ch]", "src/writes.h",
           # the harness, the test programs and the suite's tools
-          "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/test_audiorate.c", "tools/test_version.c", "tools/androidtest/*",
+          "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/test_audiorate.c", "tools/test_version.c", "tools/test_vmu.c", "tools/androidtest/*",
           "tools/check_games.py", "tools/duo_run.py", "tools/games.py", "tools/look.py", "tools/regress.py", "tools/replay.py",
           "tools/sheet.py", "tools/theme_check.py", "tools/lsan_keep.c", "tests/lsan.supp"]
 
