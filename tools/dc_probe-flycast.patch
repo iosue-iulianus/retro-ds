@@ -1,0 +1,46 @@
+diff --git a/core/rend/osd.cpp b/core/rend/osd.cpp
+index a88d8d7..209591c 100644
+--- a/core/rend/osd.cpp
++++ b/core/rend/osd.cpp
+@@ -24,11 +24,31 @@ u32 vmu_lcd_data[8][48 * 32];
+ bool vmu_lcd_status[8];
+ u64 vmuLastChanged[8];
+ 
++#ifdef LIBRETRO
++/* RetroDS: the VMU's screen as the game wrote it, read only: 48 x 32 bytes
++ * (0: a lit pixel's off, anything else: on), in the order the core keeps
++ * them, and how many times the game has written it. */
++static u8 retrodsLcd[8][48 * 32];
++static u64 retrodsLcdWrites[8];
++extern "C" __attribute__((visibility("default"))) const u8 *retrods_vmu_screen(int vmu_id, u64 *writes)
++{
++	if (vmu_id < 0 || vmu_id >= 8)
++		return nullptr;
++	if (writes != nullptr)
++		*writes = retrodsLcdWrites[vmu_id];
++	return retrodsLcd[vmu_id];
++}
++#endif
++
+ void push_vmu_screen(int bus_id, int bus_port, u8* buffer)
+ {
+ 	int vmu_id = bus_id * 2 + bus_port;
+ 	if (vmu_id < 0 || vmu_id >= (int)std::size(vmu_lcd_data))
+ 		return;
++#ifdef LIBRETRO
++	memcpy(retrodsLcd[vmu_id], buffer, sizeof(retrodsLcd[vmu_id]));
++	retrodsLcdWrites[vmu_id]++;
++#endif
+ 	u32 *p = &vmu_lcd_data[vmu_id][0];
+ 	for (int i = 0; i < (int)std::size(vmu_lcd_data[vmu_id]); i++, buffer++)
+ #ifdef LIBRETRO
+diff --git a/shell/libretro/link.T b/shell/libretro/link.T
+index 9e82b5d..da6cc06 100644
+--- a/shell/libretro/link.T
++++ b/shell/libretro/link.T
+@@ -1,4 +1,4 @@
+ {
+-   global: retro_*;
++   global: retro_*; retrods_*;
+    local: *;
+ };
