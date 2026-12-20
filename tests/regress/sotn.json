@@ -405,6 +405,76 @@
    ]
   },
   {
+   "id": "sotn-run-ahead-notice-wrap",
+   "rules": [],
+   "settings": {
+    "run_ahead": 2,
+    "language": "de"
+   },
+   "env": {
+    "RETRODS_RUN_AHEAD_SLOW": "1"
+   },
+   "expect": "#183: run-ahead lowered for speed and then switched off (made to happen: RETRODS_RUN_AHEAD_SLOW), in German at the Duo's sizes: each notice at the foot of the game's screen on two lines, the whole of it inside the screen (in German, Spanish, French, Italian and Portuguese it ran off both ends on one line).",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "330 SHOT:lowered",
+    "650 SHOT:off"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "lowered to 1, then off (made to happen: RETRODS_RUN_AHEAD_SLOW)",
+     "match": "run-ahead 2 took .*: 1 from here on"
+    },
+    {
+     "type": "log",
+     "what": "the notice on two lines, inside the screen",
+     "match": "^notice on two lines: .*\\(fits\\)$"
+    },
+    {
+     "type": "no_log",
+     "what": "no notice wider than the screen",
+     "match": "DOESN'T FIT"
+    }
+   ]
+  },
+  {
+   "id": "sotn-run-ahead-notice-wrap-thor",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "run_ahead": 2
+   },
+   "env": {
+    "RETRODS_RUN_AHEAD_SLOW": "1",
+    "RETRODS_SCREENS": "1920x1080,1080x1240",
+    "RETRODS_WINDOW": "1920x2320"
+   },
+   "expect": "#183: the same in English at the AYN Thor's sizes (its bottom screen 1080 wide: the English notice ran off both ends there): on two lines, inside the screen. Checked by the log (the pictures are laid out as the Duo's).",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "330 SHOT:lowered",
+    "650 SHOT:off"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "lowered to 1, then off (made to happen: RETRODS_RUN_AHEAD_SLOW)",
+     "match": "run-ahead 2 took .*: 1 from here on"
+    },
+    {
+     "type": "log",
+     "what": "the notice on two lines, inside the screen",
+     "match": "^notice on two lines: .*\\(fits\\)$"
+    },
+    {
+     "type": "no_log",
+     "what": "no notice wider than the screen",
+     "match": "DOESN'T FIT"
+    }
+   ]
+  },
+  {
    "id": "sotn-run-ahead-duo-label-clips",
    "rules": [],
    "golden": [],
