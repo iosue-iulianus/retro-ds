@@ -4270,6 +4270,12 @@ msgstr "런어헤드"
 msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device."
 msgstr "런어헤드를 잠시 껐습니다: 켜면 게임이 최고 속도를 유지하지 못했습니다. 기기의 성능 모드를 높여 보세요."
 
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted."
+msgstr "게임을 다시 열 때까지 런어헤드가 꺼집니다: 프레임을 되돌리지 못해 PlayStation이 다시 시작되었습니다."
+
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back."
+msgstr "게임을 다시 열 때까지 런어헤드가 꺼집니다: 프레임을 되돌리지 못했습니다."
+
 msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
 msgstr "런어헤드를 1프레임으로 낮췄습니다: 2프레임에서는 게임이 최고 속도를 유지하지 못했습니다. 기기의 성능 모드를 높여 보세요."
 

@@ -153,6 +153,7 @@ static bool ahead_hold(void);
 static int aheadCut;
 static double aheadMs; /* what the last aheadTimed turns with run-ahead took to emulate, all told (the frames, RetroAchievements, the sound and a clip's) */
 static int aheadTimed;
+static bool aheadOffSaid; /* the player told that a state didn't load back (#183) */
 static int run_ahead_most(void) {
 	int n = (cfg->runAhead > RUN_AHEAD_MOST ? RUN_AHEAD_MOST : cfg->runAhead) - aheadCut;
 	return n < 0 ? 0 : n;
@@ -166,7 +167,7 @@ static int run_ahead_most(void) {
 static bool aheadWaits;
 static int run_ahead(void) {
 	int n = run_ahead_most();
-	return n > 0 && !aheadWaits && !ahead_hold() ? n : 0;
+	return n > 0 && !aheadWaits && !emu.aheadBroken && !ahead_hold() ? n : 0;
 }
 /* Once a turn, between frames. Every five seconds of play with run-ahead:
  * if a turn's emulation (the frames, RetroAchievements, the sound, a
@@ -182,6 +183,17 @@ static void ahead_keep_up(double frameMs, bool paced) {
 	if (hidden != hiddenAt) hiddenAt = hidden, quiet = 0;
 	else if (quiet < (1 << 20)) ++quiet;
 	aheadWaits = paced && quiet < 30;
+	/* #183: a frame run ahead the core couldn't take back (emu_frame_ahead)
+	 * ends run-ahead for the game; the player is told, as for the
+	 * lowering below. SwanStation resets the console when it refuses one
+	 * (its own states, since scripts/cores/swanstation-states.patch, it
+	 * takes back) */
+	if (emu.aheadBroken && run_ahead_most() > 0 && !aheadOffSaid) {
+		aheadOffSaid = true;
+		fprintf(stderr, "frame %llu: run-ahead off for this game: a state didn't load back\n", (unsigned long long) frameCount);
+		if (emu.sys->id == SYS_PSX) ui_osd_long("Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted.");
+		else ui_osd_long("Run-ahead is off until you open the game again: a frame couldn't be taken back.");
+	}
 	if (aheadTimed < 300) return;
 	double ms = aheadMs / aheadTimed, most = frameMs * 0.92;
 	aheadMs = 0, aheadTimed = 0;
@@ -3901,7 +3913,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	gameTexAll = true;
 	frameCount = 0;
 	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
-	aheadCut = 0, aheadMs = 0, aheadTimed = 0; /* (run-ahead: each game starts with what the setting says) */
+	aheadCut = 0, aheadMs = 0, aheadTimed = 0, aheadOffSaid = false; /* (run-ahead: each game starts with what the setting says) */
 	fprintf(stderr, "run-ahead: %s%s\n", cfg->runAhead <= 0 ? "off" : cfg->runAhead == 1 ? "1 frame" : "2 frames", cfg->runAhead > 0 && cfg->frameBuffer ? " (the frame buffer off with it)" : "");
 	mapAnimStart = 0; /* (the last game's count was further on) */
 	menuOpen = false;
@@ -4553,6 +4565,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					if (cfg->runAhead > 0) {
 						fprintf(stderr, "; run-ahead %d", run_ahead());
 						if (aheadCut) fprintf(stderr, " (set to %d: the game couldn't keep up)", cfg->runAhead);
+						else if (emu.aheadBroken) fprintf(stderr, " (off for this game: a state didn't load back)");
 						else if (aheadWaits) fprintf(stderr, " (waiting: a hidden copy of the core is at work)");
 						else if (!run_ahead()) fprintf(stderr, " (held: the second screen goes with the game's picture here)");
 					}

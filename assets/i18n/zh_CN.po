@@ -4270,6 +4270,12 @@ msgstr "预先运行"
 msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device."
 msgstr "预先运行已暂时关闭：开启时游戏无法保持全速。请尝试提高设备的性能模式。"
 
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted."
+msgstr "预先运行已关闭，重新打开游戏后恢复：无法撤回一帧，PlayStation 已重新启动。"
+
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back."
+msgstr "预先运行已关闭，重新打开游戏后恢复：无法撤回一帧。"
+
 msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
 msgstr "预先运行已降为 1 帧：用 2 帧时游戏无法保持全速。请尝试提高设备的性能模式。"
 

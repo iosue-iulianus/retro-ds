@@ -4279,6 +4279,12 @@ msgstr "Run-ahead"
 msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device."
 msgstr "Run-ahead est désactivé pour l'instant : le jeu ne pouvait pas garder sa pleine vitesse avec. Essayez un mode de performances plus élevé sur votre appareil."
 
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted."
+msgstr "Run-ahead désactivé jusqu'à la réouverture du jeu : une image n'a pu être annulée, la PlayStation a redémarré."
+
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back."
+msgstr "Run-ahead désactivé jusqu'à la réouverture du jeu : une image n'a pu être annulée."
+
 msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
 msgstr "Run-ahead réduit à 1 image : le jeu ne pouvait pas garder sa pleine vitesse avec 2. Essayez un mode de performances plus élevé sur votre appareil."
 
