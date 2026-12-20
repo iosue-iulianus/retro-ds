@@ -2697,6 +2697,7 @@
   },
   {
    "id": "app-map-buttons-all",
+   "heavy": true,
    "rules": [],
    "expect": "#157: Map all buttons asks for each button in turn, one a page; after the eighteenth the mapping is kept and Buttons mapped says so.",
    "state": "list",
