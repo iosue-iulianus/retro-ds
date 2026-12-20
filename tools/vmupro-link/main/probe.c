@@ -9,6 +9,9 @@
 #include "vmupro_sdk.h"
 
 #include <errno.h>
+#include <fcntl.h>
+#include <sys/ioctl.h>
+#include "lwip/netif.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -203,8 +206,48 @@ static void probe(void) {
 		say("no connection");
 	}
 	close(s);
+#elif defined(PROBE_fcntl) || defined(PROBE_ioctl)
+	/* (#175) its own address before any device connects: a TCP connection
+	 * started toward a test address (192.0.2.1, nowhere) without waiting;
+	 * the stack picks our address as it starts, getsockname reads it */
+	int s = socket(AF_INET, SOCK_STREAM, 0);
+#if defined(PROBE_fcntl)
+	int fl = fcntl(s, F_GETFL, 0);
+	int r = fcntl(s, F_SETFL, fl | O_NONBLOCK);
+	vmupro_snprintf(t, sizeof(t), "fcntl %d %d", fl, r);
 #else
-#error "PROBE=readdir, stat, udp, listen, select, timeout, clock, rename, netif or sockname"
+	unsigned long one = 1;
+	int r = ioctl(s, FIONBIO, &one);
+	vmupro_snprintf(t, sizeof(t), "ioctl %d", r);
+#endif
+	say(t);
+	struct sockaddr_in to, me;
+	memset(&to, 0, sizeof(to));
+	to.sin_family = AF_INET, to.sin_port = htons(9), to.sin_addr.s_addr = htonl(0xC0000201u);
+	int c = connect(s, (struct sockaddr*) &to, sizeof(to));
+	int e = errno;
+	socklen_t len = sizeof(me);
+	memset(&me, 0, sizeof(me));
+	int g = getsockname(s, (struct sockaddr*) &me, &len);
+	uint32_t a = ntohl(me.sin_addr.s_addr);
+	vmupro_snprintf(t, sizeof(t), "connect %d e%d gsn %d", c, e, g);
+	say(t);
+	vmupro_snprintf(t, sizeof(t), "IP %lu.%lu.%lu.%lu", (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255), (unsigned long) (a >> 8 & 255),
+	                (unsigned long) (a & 255));
+	say(t);
+	close(s);
+#elif defined(PROBE_netifdef)
+	/* (#175) lwIP's own record of the Wi-Fi interface: its address is the
+	 * first field after the next pointer (network byte order) */
+	const uint8_t* n = (const uint8_t*) netif_default; /* (lwIP's own declaration, through its headers) */
+	vmupro_snprintf(t, sizeof(t), "netif_default %s", n ? "set" : "NULL");
+	say(t);
+	for (int off = 4; n && off <= 28; off += 8) {
+		vmupro_snprintf(t, sizeof(t), "+%d %u.%u.%u.%u", off, n[off], n[off + 1], n[off + 2], n[off + 3]);
+		say(t);
+	}
+#else
+#error "PROBE=readdir, stat, udp, listen, select, timeout, clock, rename, netif, sockname, fcntl, ioctl or netifdef"
 #endif
 }
 
