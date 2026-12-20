@@ -809,6 +809,118 @@
    ]
   },
   {
+   "id": "app-list-no-logo",
+   "rules": [],
+   "expect": "#179: the game list (Games shown: All) of the five games and six placeholder games, as names. Down four times to Super Metroid: its logo at the top right of the top screen. Down once more to Test game 01, a game with no logo and no second screen: the note \"Single screen only: plays normally\" alone at the top right, Super Metroid's logo gone (it stayed there, over the note, waiting for a logo that never came). Down five more to Test game 06, and Up a row: still the note alone.",
+   "state": "list",
+   "more_games": true,
+   "needs": [
+    "smw",
+    "sm",
+    "alttp",
+    "yi",
+    "ff6"
+   ],
+   "fill_games": 6,
+   "settings": {
+    "show_all": "1",
+    "library_view": "list"
+   },
+   "golden": [],
+   "script": [
+    "+64 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+90 SHOT:logo",
+    "+3 DOWN",
+    "+4 -",
+    "+90 SHOT:no-logo",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+90 SHOT:moved",
+    "+3 UP",
+    "+4 -",
+    "+90 SHOT:up"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "Super Metroid: its logo in the logo's place under the note, at the top right (so the place is the one a logo takes)",
+     "shot": "logo",
+     "screen": "top",
+     "rect": [
+      1120,
+      120,
+      1920,
+      200
+     ],
+     "color": "000000",
+     "tol": 8
+    },
+    {
+     "type": "uniform",
+     "what": "Test game 01, after Super Metroid: nothing in the logo's place under the note, at the top right, the note alone",
+     "shot": "no-logo",
+     "screen": "top",
+     "rect": [
+      1120,
+      120,
+      1920,
+      200
+     ],
+     "color": "000000",
+     "tol": 8
+    },
+    {
+     "type": "uniform",
+     "what": "down to Test game 06: nothing in the logo's place under the note, at the top right",
+     "shot": "moved",
+     "screen": "top",
+     "rect": [
+      1120,
+      120,
+      1920,
+      200
+     ],
+     "color": "000000",
+     "tol": 8
+    },
+    {
+     "type": "uniform",
+     "what": "up a row to Test game 05: nothing in the logo's place under the note, at the top right",
+     "shot": "up",
+     "screen": "top",
+     "rect": [
+      1120,
+      120,
+      1920,
+      200
+     ],
+     "color": "000000",
+     "tol": 8
+    },
+    {
+     "type": "log",
+     "what": "the rows reached: Super Metroid (5 of 11), Test game 01 (6), Test game 06 (11), Test game 05 (10)",
+     "match": "^list: names, game 5 of 11 selected(.*\\n)*^list: names, game 6 of 11 selected(.*\\n)*^list: names, game 11 of 11 selected(.*\\n)*^list: names, game 10 of 11 selected"
+    }
+   ]
+  },
+  {
    "id": "app-haptics-settings",
    "rules": [],
    "expect": "#109: Settings ticks once for each move: START (its first page), Right (Look and Feel's tile), A (the page), Down (Menus), A (its rows), Down four times to Haptics, the last of Menus' rows, On (row: its note 'A light tick as you move through the menus.'). Left switches it Off: no tick for that, nor for Up and Down after it. A switches it On again: a tick. Then one each for B to the groups, B to the first page and B to the game list.",

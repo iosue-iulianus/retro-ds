@@ -2281,10 +2281,12 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 		int w = logoW * gameH / logoH, h = gameH;
 		if (w > maxW) w = maxW, h = logoH * maxW / logoW;
 		draw_logo_in(scr, NULL, (SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h }, now, 0);
-	} else if (g->supported) {
+	} else {
+		/* (none coming: the old one goes by itself. Without this a game with no
+		 * logo and no profile kept the game before's on, waiting, #179) */
 		fade_begin(&logoF, false, false, now);
 		/* no logo for it yet (or none extracted for this game): its name in its place */
-		const MapProfile* prof = profile_find(g->code);
+		const MapProfile* prof = g->supported ? profile_find(g->code) : NULL;
 		int maxW = r.w - ourW - m * 3;
 		if (prof && prof->title) ui_title_block(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, px * 8, text);
 	}
