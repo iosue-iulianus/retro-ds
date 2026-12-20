@@ -1099,8 +1099,8 @@ void yi_tick(void) {
  * screen's top: the two screens in millimetres (each one's pixels per inch,
  * the gap between them, screen_gap_mm), as A Link to the Past's title
  * sword comes down (ALTTP-14) */
-bool yi_scene_below(bool edge) {
-	return edge ? kidState >= 1 && kidState <= 3 : kidBelow;
+bool yi_scene_below(void) {
+	return kidBelow;
 }
 
 static void draw_kid(int s) {

@@ -136,9 +136,8 @@ void draw_yi(int s);
 int yi_touch(const Pointer* p);
 bool yi_pause_cover(void); /* YI-12: the game screen shows only the pause screen's title */
 bool yi_map_cover_on(void);  /* YI-14: the game screen's map without its panel */
-/* #178: the game wants the lower screen: the Toadies' cutscene, and the retry question after it
- * (edge: only while the Toadies are on either screen) */
-bool yi_scene_below(bool edge);
+/* #178: the game wants the lower screen: the Toadies' cutscene, and the retry question after it */
+bool yi_scene_below(void);
 bool yi_ahead_hold(void);    /* the map, the pause screen, a wipe or the Toadies across the screens: no run-ahead (#135) */
 void yi_before_frame(uint32_t keys); /* YI-7: the game's state for the panels run, just before a frame */
 uint32_t yi_keys(uint32_t keys);     /* YI-15: START's A for the game */
