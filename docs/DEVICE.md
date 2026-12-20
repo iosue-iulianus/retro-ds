@@ -12,7 +12,8 @@ game runs on the bottom screen by default, the second screen on the top
 one. Nothing counts as working until it has run on it.
 
 **The AYN Thor** is a target too, and the owner has none: top 1920x1080
-(16:9), bottom 1080x1240 (nearly square), 20 mm between the pictures.
+(16:9), bottom 1240x1080 (landscape, nearly square), 20 mm between the
+pictures.
 Check layouts at its sizes on the PC (`scripts/look.sh`, the headless
 app), never assume the Duo's 4:3 bottom screen, tag Thor results
 host-only, and say in release notes what is untested on it. Players with

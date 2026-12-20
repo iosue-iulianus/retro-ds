@@ -644,7 +644,7 @@ recommended choice made (A takes it), Back at the bottom left:
 |---|---|---|
 | **RetroDX (Beta)** / **Update RetroDX (Beta)** | RetroDX isn't installed, or answers as too old | none: Install / Update downloads it from its releases (progress), then Android's installer asks |
 | **Graphics driver** | not set up for this install of RetroDX | Recommended: the device's (the Duo's Turnip Duo v5.1), A driver file (Android's file picker), The system driver |
-| **Resolution** | the same | 1x to 4x, the device's recommended one marked (3x on the Duo and the Thor) |
+| **Resolution** | the same | 1x to 4x, the device's recommended one marked (3x on the Duo and the Thor); under them **Show FPS**, On or Off (Off unless the player turns it on: RetroDX's frame counter in a corner), sent with the resolution |
 | **Controller style** | the Duo not in Xbox style, every start | the owner's banner, verbatim: "RetroDX plays best with Xbox controller style. Switch it in the device's settings. (Double press the Home button)" |
 | **Your Xbox games** | not set up for this install of RetroDX: the last page before RetroDX opens (the owner, Dec 14, 2026) | none: what Android will ask, once ("Use this folder", then "Allow" in its folder picker: RetroDX reads only folders allowed for it, and RetroDS can't allow one for it), and the folder |
 | **Setting up RetroDX** | after the last page | what RetroDX answered: the folder it can't read yet, a driver it refused; Try again sends the setup again |

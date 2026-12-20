@@ -1,5 +1,5 @@
 /* NFL 2K5 in RetroDX (#128, Beta): RetroDS finds the game in the Xbox games
- * folder, installs RetroDX (the owner's Xbox app, iosue-iulianus/hakux-ds)
+ * folder, installs RetroDX (the owner's Xbox app, iosue-iulianus/retrodx)
  * from its own GitHub releases when the player wants it, sets it up once
  * (the folder, a graphics driver, the render scale) and starts the game in
  * it, through RetroDX's handoff (hakux-ds ds/docs/handoff.md, version 1):

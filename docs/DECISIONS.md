@@ -13,11 +13,15 @@ are any.
 
 ## What RetroDS is
 
-- **The core** (Dec 12, 2026): *"We love these games, and we build their
-  second screens from the games themselves."* The reason the project
-  exists: respect for the games, against a flood of cheap copies. New
-  ideas and games are judged by it: can the second screen be built from
-  the game itself?
+- **The core** (Dec 15, 2026): *"These games don't need new art.
+  Everything on the second screen comes from the game itself."* The
+  reason the project exists: respect for the games, against a flood of
+  cheap copies. New ideas and games are judged by it: can the second
+  screen come from the game itself? **Where it goes:** the README, as
+  the line under the logo, and the 2.0 sizzle reel, word for word, never
+  reworded; not in Philosophy, CONTRIBUTING, the app's Help, the release
+  notes or SCOPE ("If we repost the same line everywhere people will get
+  sick of it"). It replaced Dec 12's sentence.
 - **The real game, not a port** (Nov 29, 2026). RetroDS runs the
   unmodified game in an emulator. A save from RetroDS goes back onto the
   real cartridge or memory card, and that must stay true: nothing may

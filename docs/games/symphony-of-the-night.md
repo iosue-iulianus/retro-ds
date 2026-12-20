@@ -7,6 +7,7 @@
 | Core | SwanStation with `scripts/cores/swanstation-vram.patch` (the game's video RAM, 1 MB) and `swanstation-states.patch` (#183: it takes back the states it saves, two seconds in from power-on too) |
 | Code | `src/sotn.c` (reading and composing), `src/game_sotn.c` (the second screen) |
 | Tests | `scripts/check-games.sh sotn` (`tests/regress/sotn.json`: 19 cases, each naming the rules it checks; the states in `test-data/symphony-of-the-night/`), among them a fresh boot under the sanitizers (issue #29); the harness with the disc and `RETRODS_BIOS_DIR` |
+| Run-ahead | With Run-ahead on, **High performance mode is recommended on the Retroid Pocket Duo**; AYN Thor users are probably fine on standard performance (the owner, Dec 20, 2026, after playing #183's build: the game was slow on standard performance, even from a save state). What the pause menu says on the Duo, and the measures: `docs/MENUS.md`, Run-ahead |
 | Status | Shipped in v1.0.0 (Nov 25, 2026); a fresh start's crash fixed in v1.1.1 (#29) |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused. `Xeeynamo/sotn-decomp` (AGPL-3.0) is a reference for addresses and formats only: no code from it.
