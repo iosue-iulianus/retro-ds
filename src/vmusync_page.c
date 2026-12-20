@@ -1120,11 +1120,22 @@ static void choose(int k) {
 static void grid_move(int dx, int dy) {
 	int n = saves_of(side_card(selSide)), col = selSave % COLS, row = selSave / COLS;
 	if (dx) {
-		col += dx;
-		if (col < 0 && selSide == PRO) selSide = DUO, col = COLS - 1;
-		else if (col >= COLS && selSide == DUO) selSide = PRO, col = 0;
-		col = SDL_max(0, SDL_min(COLS - 1, col));
-		n = saves_of(side_card(selSide));
+		/* across to the other side where there's no save further this way on
+		 * this row (an empty card: at once; the owner, Dec 20, 2026) */
+		int next = row * COLS + col + dx;
+		if (dx > 0 && selSide == DUO && (col + 1 >= COLS || next >= n)) {
+			selSide = PRO;
+			int m = saves_of(side_card(PRO));
+			selSave = m ? SDL_min(row * COLS, m - 1) : 0;
+			return;
+		}
+		if (dx < 0 && selSide == PRO && col == 0) {
+			selSide = DUO;
+			int m = saves_of(side_card(DUO));
+			selSave = m ? SDL_min(row * COLS + COLS - 1, m - 1) : 0;
+			return;
+		}
+		col = SDL_max(0, SDL_min(COLS - 1, col + dx));
 		selSave = SDL_min(row * COLS + col, SDL_max(0, n - 1));
 		return;
 	}
