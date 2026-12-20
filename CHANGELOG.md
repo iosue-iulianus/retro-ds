@@ -42,7 +42,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   Nintendo and PlayStation games measured hold 2 frames; Yoshi's Island
   (the Super FX) holds 1, or 2 in the Duo's medium performance mode, and
   with Video clips on it and Symphony of the Night take the high one
-  (their rows say so). Frame buffer is off while Run-ahead is on.
+  (their rows say so). Frame buffer is off while Run-ahead is on. **With
+  Run-ahead on, High performance mode is recommended on the Retroid
+  Pocket Duo for Symphony of the Night and Yoshi's Island;** AYN Thor
+  users are probably fine on standard performance.
 - **RetroDS comes back after updating itself** (#89, Android): Android
   closes RetroDS to install an update. Afterwards a notification, "RetroDS
   was updated. Tap to open.", opens it again with one tap (Android asks
