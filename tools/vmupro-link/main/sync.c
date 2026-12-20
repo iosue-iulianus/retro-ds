@@ -7,10 +7,9 @@
  * Its screen is the VMU's: dark ink on its grey-green, monochrome (the
  * owner, Dec 19, 2026: "the VMU style, i.e. monochrome").
  *
- * Only functions the firmware exports are called (findings.md, Dec 19,
- * 2026: the probes): socket, bind, listen, accept, setsockopt, recv, send,
- * close, and the SDK's own. No getsockname (untested), so it shows the
- * address of the device that connected, not its own. */
+ * Only functions the firmware exports are called (findings.md, Dec 19
+ * and 20, 2026: the probes): socket, bind, listen, accept, setsockopt,
+ * getsockname, recv, send, close, and the SDK's own. */
 #include "vmupro_sdk.h"
 
 #include "sync_proto.h"
@@ -33,35 +32,44 @@ static const char* TAG = "[RetroDSSync]";
 
 static char status[48] = "Waiting for RetroDS";
 static char detail[48] = "";
+static char ipLine[48] = "IP Address: ...";
 static char last[48] = "";
 static unsigned long cards_in, cards_out;
 
+/* (the owner, Dec 20, 2026: the address and the state, the port left out,
+ * larger text than the SDK's small font) */
 static void draw(void) {
 	vmupro_display_clear(GLASS);
-	vmupro_set_font(VMUPRO_FONT_MEDIUM);
+	vmupro_set_font(VMUPRO_FONT_GABARITO_22x24);
 	vmupro_draw_text("RetroDS Sync", 12, 12, INK, GLASS);
-	vmupro_draw_fill_rect(12, 40, 228, 41, INK);
-	vmupro_set_font(VMUPRO_FONT_SMALL);
-	vmupro_draw_text(status, 12, 64, INK, GLASS);
-	vmupro_draw_text(detail, 12, 88, INK, GLASS);
-	vmupro_draw_text(last, 12, 112, INK, GLASS);
-	char counts[48];
-	vmupro_snprintf(counts, sizeof(counts), "%lu cards sent, %lu taken", cards_out, cards_in);
-	vmupro_draw_text(counts, 12, 160, INK, GLASS);
+	vmupro_draw_fill_rect(12, 46, 228, 47, INK);
+	vmupro_set_font(VMUPRO_FONT_OPEN_SANS_15x18);
+	vmupro_draw_text(ipLine, 12, 62, INK, GLASS);
+	vmupro_draw_text(status, 12, 92, INK, GLASS);
+	if (detail[0]) vmupro_draw_text(detail, 12, 118, INK, GLASS);
+	if (last[0]) vmupro_draw_text(last, 12, 144, INK, GLASS);
+	if (cards_in || cards_out) {
+		char counts[48];
+		vmupro_snprintf(counts, sizeof(counts), "%lu sent, %lu taken", cards_out, cards_in);
+		vmupro_draw_text(counts, 12, 170, INK, GLASS);
+	}
 	vmupro_draw_fill_rect(12, 206, 228, 207, INK);
-	vmupro_draw_text("Hold B to leave", 12, 216, INK, GLASS);
+	vmupro_draw_text("Hold B to leave", 12, 214, INK, GLASS);
 	vmupro_push_double_buffer_frame();
 }
 
 /* The buttons by vmupro_btn_held only: on firmware 2.1.1
  * vmupro_btn_pressed didn't see B (findings.md, Dec 19, 2026). B held half
  * a second leaves; A and B together is the firmware's own way out. */
-static int b_frames;
+static uint64_t b_since; /* when B was first held (0: it isn't) */
 static void buttons_read(void) {
 	vmupro_btn_read();
-	b_frames = vmupro_btn_held(Btn_B) ? b_frames + 1 : 0;
+	if (!vmupro_btn_held(Btn_B)) b_since = 0;
+	else if (!b_since) b_since = vmupro_get_time_us();
 }
-static bool want_exit(void) { return b_frames >= 30; }
+/* B held half a second, by the clock (by turns of the loop it was six:
+ * each waits on accept, the owner, Dec 20, 2026) */
+static bool want_exit(void) { return b_since && vmupro_get_time_us() - b_since >= 500000; }
 
 static bool fs_exists(const char* path) { return vmupro_file_exists(path); }
 static long fs_size(const char* path) { return (long) vmupro_get_file_size(path); }
@@ -79,8 +87,49 @@ static bool stop(void) {
 	return vmupro_btn_held(Btn_B);
 }
 
+/* Its own address. The firmware gives an app none until a device has
+ * connected (a connected socket's getsockname; esp_netif isn't exported,
+ * and a UDP socket's says 0.0.0.0: the probes, Dec 20, 2026), so the last
+ * one seen is kept on the SD card and shown at start (a home router almost
+ * always gives a device the same one). */
+#define ADDRESS_FILE "/sdcard/retrods-sync.txt"
+static void ip_show(const char* a) {
+	vmupro_snprintf(ipLine, sizeof(ipLine), "IP Address: %s", a);
+}
+static void ip_load(void) {
+	char a[24] = "";
+	FILE* f = fopen(ADDRESS_FILE, "rb");
+	if (f) {
+		size_t n = fread(a, 1, sizeof(a) - 1, f);
+		fclose(f);
+		a[n] = 0;
+		for (size_t i = 0; i < n; ++i)
+			if (a[i] == '\r' || a[i] == '\n') a[i] = 0;
+	}
+	ip_show(a[0] ? a : "not known yet");
+}
+static void ip_from(int sock) {
+	struct sockaddr_in me;
+	socklen_t len = sizeof(me);
+	memset(&me, 0, sizeof(me));
+	if (getsockname(sock, (struct sockaddr*) &me, &len) != 0) return;
+	uint32_t a = ntohl(me.sin_addr.s_addr);
+	if (!a) return;
+	char t[24];
+	vmupro_snprintf(t, sizeof(t), "%lu.%lu.%lu.%lu", (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255), (unsigned long) (a >> 8 & 255),
+	                (unsigned long) (a & 255));
+	char was[48];
+	memcpy(was, ipLine, sizeof(was));
+	ip_show(t);
+	if (memcmp(was, ipLine, sizeof(was))) {
+		FILE* f = fopen(ADDRESS_FILE, "wb");
+		if (f) fwrite(t, 1, strlen(t), f), fclose(f);
+	}
+}
+
 void app_main(void) {
 	vmupro_log(VMUPRO_LOG_INFO, TAG, "starting");
+	ip_load();
 	vmupro_start_double_buffer_renderer();
 	uint8_t* buf = malloc(SYNC_MSG_MAX);
 	uint8_t* card = malloc(SYNC_CARD_BYTES);
@@ -96,9 +145,8 @@ void app_main(void) {
 		vmupro_snprintf(status, sizeof(status), "Can't wait for RetroDS (%d)", errno);
 		vmupro_snprintf(detail, sizeof(detail), "Is Wi-Fi on in Settings?");
 	} else {
-		vmupro_snprintf(detail, sizeof(detail), "Port %d, on this Wi-Fi network", SYNC_PORT);
-		/* (accept gives up every 200 ms, so B is seen while it waits) */
-		struct timeval tv = { 0, 200 * 1000 };
+		/* (accept gives up every 50 ms, so B is seen while it waits) */
+		struct timeval tv = { 0, 50 * 1000 };
 		setsockopt(listener, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 	}
 	SyncHost host = { "/sdcard", fs_exists, fs_size, fs_make_folder, said, stop };
@@ -115,9 +163,10 @@ void app_main(void) {
 		socklen_t from_n = sizeof(from);
 		int c = accept(listener, (struct sockaddr*) &from, &from_n);
 		if (c < 0) continue;
+		ip_from(c);
 		uint32_t a = ntohl(from.sin_addr.s_addr);
 		vmupro_snprintf(status, sizeof(status), "Syncing with RetroDS");
-		vmupro_snprintf(detail, sizeof(detail), "at %lu.%lu.%lu.%lu", (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255),
+		vmupro_snprintf(detail, sizeof(detail), "RetroDS at %lu.%lu.%lu.%lu", (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255),
 		                (unsigned long) (a >> 8 & 255), (unsigned long) (a & 255));
 		vmupro_log(VMUPRO_LOG_INFO, TAG, "connected: %s", detail);
 		draw();
@@ -127,7 +176,7 @@ void app_main(void) {
 		sync_serve(c, &host, buf, card);
 		close(c);
 		vmupro_snprintf(status, sizeof(status), "Waiting for RetroDS");
-		vmupro_snprintf(detail, sizeof(detail), "Port %d, on this Wi-Fi network", SYNC_PORT);
+		detail[0] = 0;
 	}
 	if (listener >= 0) close(listener);
 	free(buf);
