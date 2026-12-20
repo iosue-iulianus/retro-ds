@@ -2491,6 +2491,9 @@
    "id": "app-settings-run-ahead",
    "rules": [],
    "golden": [],
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S"
+   },
    "settings": {
     "run_ahead": 2,
     "frame_buffer": 1

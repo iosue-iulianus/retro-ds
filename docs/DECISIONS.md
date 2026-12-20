@@ -162,10 +162,21 @@ are any.
   the second screens read the real frame, never one run ahead, and sound
   comes from the real frame only. Why: a frame run ahead is a guess that
   the buttons stay as they are; a second screen, an achievement or a save
-  must never act on a guess. **On by default, at 2 frames, on every
-  device** (*"just enable it for all"*: the other handhelds are no slower
-  than the Duo, and a game a device can't hold it in lowers it by itself
-  and says so). **Off, 1 or 2 frames, no more:** *"2 is the
+  must never act on a guess. **On by default, at 2 frames, on the
+  Retroid Pocket Duo and the AYN Thor; Off on every other device**
+  (amended Dec 20, 2026, #188). It was first on at 2 on every device
+  (*"just enable it for all"*: the other handhelds are no slower than the
+  Duo, and a game a device can't hold it in lowers it by itself and says
+  so). Then a Retroid Pocket Duo Lite player found Super Metroid slow
+  with the shader on and the fan on high with it off (#187): its chip is
+  older than the Duo's, and run-ahead's step-down watches only speed, so
+  a chip that just keeps up runs flat out (*"Maybe run ahead is too heavy
+  for duo lite"*). So it's on by default only where RetroDS knows the
+  device by name, the Duo by its chip (CQ7790S: the Duo Lite's model name
+  starts with the Duo's) and the Thor by its model and maker
+  (`retrodx.c`'s table, `retrodx_runs_ahead`); a player can turn it on on
+  any device, and a value they set themselves is kept. The row's note
+  says why it's off on such a device. **Off, 1 or 2 frames, no more:** *"2 is the
   max run ahead we should strive for"* (the games here answer a press in
   3 or 4 frames of their own, and the Duo doesn't hold 3 on bsnes). **Not
   with the frame buffer:** *"Run ahead with frame buffer is pointless"*

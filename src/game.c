@@ -1812,6 +1812,8 @@ static void info_device(Text* t, bool inGame) {
 	text_add(t, "Device: %s", v);
 	__system_property_get("ro.product.model", v);
 	text_add(t, " %s\n", v);
+	__system_property_get("ro.soc.model", v); /* (the chip: how RetroDS tells the Duo from the Duo Lite, #188) */
+	text_add(t, "Chip: %s\n", v[0] ? v : "?");
 	__system_property_get("ro.build.version.release", v);
 	text_add(t, "Android %s", v);
 	__system_property_get("ro.build.version.sdk", v);

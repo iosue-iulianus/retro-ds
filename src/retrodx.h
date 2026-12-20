@@ -63,6 +63,14 @@ typedef struct {
 const RetrodxDevice* retrodx_device_for(const char* manufacturer, const char* model, const char* soc);
 /* This device's (Android's properties; elsewhere RETRODS_DEVICE="maker|model|chip"), or NULL */
 const RetrodxDevice* retrodx_this_device(void);
+/* The table's entry for a device whose Run-ahead is on by default (#188, the owner, Dec 20, 2026),
+ * or NULL: the Duo only by its chip (CQ7790S: the Retroid Pocket Duo Lite's model name starts with
+ * the Duo's, and its chip is older), the AYN Thor by its model and maker. */
+const RetrodxDevice* retrodx_runs_ahead(const char* manufacturer, const char* model, const char* soc);
+const RetrodxDevice* retrodx_this_device_runs_ahead(void);
+/* This device's maker, model and chip as RetroDS reads them (Android's ro.product.manufacturer,
+ * ro.product.model and ro.soc.model; elsewhere RETRODS_DEVICE); "" for one not given */
+void retrodx_this_device_names(char maker[96], char model[96], char soc[64]);
 
 /* ---- RetroDX's releases */
 

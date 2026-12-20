@@ -4224,6 +4224,9 @@ msgstr "Zuletzt gespielt: %s"
 msgid "Less input delay, more work for the device. Frame buffer is off with it."
 msgstr "Weniger Eingabeverzögerung, mehr Arbeit für das Gerät. Der Framebuffer ist damit aus."
 
+msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
+msgstr "Weniger Eingabeverzögerung, mehr Arbeit für das Gerät. Auf diesem Gerät standardmäßig aus: Für seinen Chip kann es zu viel sein. Probier zuerst 1 Frame."
+
 msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
 msgstr "Weniger Eingabeverzögerung, mehr Arbeit für das Gerät. Auf dem Duo braucht Yoshi's Island für 2 Frames den mittleren Leistungsmodus (den hohen mit Videoclips an)."
 

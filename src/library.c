@@ -4122,7 +4122,7 @@ static const char* row_note(const Config* cfg, const Setting* st, const char* id
 		snprintf(line, sizeof(line), "%s %s", tr(st->note), tr("X plays it."));
 		return line;
 	}
-	if (st) return st->note;
+	if (st) return config_setting_note(st); /* (Run-ahead's, on a device it's off by default on: #188) */
 	if (!strcmp(id, "@map")) return N_("Sets which of this device's buttons does what.");
 	if (!strcmp(id, "@hotkeys")) return N_("Sets the shortcuts: the hotkey button held with another.");
 	if (!strcmp(id, "@ra_look")) return N_("The notices' style and position, and the achievements page, are in Look and Feel's Achievements.");

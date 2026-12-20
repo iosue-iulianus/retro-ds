@@ -699,9 +699,17 @@ desktop the row is there only in a scripted run; `RETRODS_HAPTICS=0` or
 
 ## Run-ahead
 
-**Run-ahead** (#135; Off, 1 frame or 2, and 2 by default on every device:
-the owner, Dec 17, 2026; a game can have its own): a press shows on the
-game's screen that many frames sooner. Each
+**Run-ahead** (#135; Off, 1 frame or 2; a game can have its own): a press
+shows on the game's screen that many frames sooner. **2 frames by
+default on the Retroid Pocket Duo and the AYN Thor, Off on every other
+device** (the owner, Dec 17, 2026, amended Dec 20, #188: too heavy for
+the Duo Lite's chip, #187). The Duo is known by its chip (`CQ7790S`,
+`ro.soc.model`), not its model name, which the Duo Lite's starts with;
+the Thor by its model, "Thor", and maker, "AYN" (`retrodx.c`'s
+`retrodx_runs_ahead`). A value the player set is kept. On any other
+device the row's note says why it's off: "Less input delay, more work
+for the device. Off by default on this device: it can be too heavy for
+its chip. Try 1 frame first." Each
 frame of play, the game runs its real frame with the buttons as they are,
 then that many more with the same buttons, and is put back; the game's
 screen shows the last of those. Most of these games answer a press 3 or 4
