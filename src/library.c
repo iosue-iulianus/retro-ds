@@ -6702,7 +6702,10 @@ static const char* settings_page_name(int* icon) {
 static bool gameSetAsked;    /* the page's Settings for this game was chosen */
 static int pageStartItem = -1; /* the page's key the game was started with: the start's band leaves from it */
 
+static int pageGame = -1; /* the game whose page is open (its VMU card key: #175) */
+static void vmusync_open(const Config* cfg, const char* first);
 static void page_open_for(Config* cfg, int sel) {
+	pageGame = sel;
 	/* (its name as its profile has it, where it has one: the list's is the file's) */
 	const MapProfile* prof = games[sel].supported ? profile_find(games[sel].code) : NULL;
 	PageGame pgm = { games[sel].path, prof && prof->title ? prof->title : games[sel].name };
@@ -6938,6 +6941,12 @@ static bool page_use(Config* cfg, int item) {
 	}
 	if (item == GP_SETTINGS) {
 		gameSetAsked = true; /* (Settings for this game: opened by the loop) */
+		return false;
+	}
+	if (item == GP_VMU) {
+		/* (a Dreamcast game's VMU cards, on that game: #175) */
+		vmusync_open(cfg, pageGame >= 0 && pageGame < nGames ? games[pageGame].code : NULL);
+		haptics_tick();
 		return false;
 	}
 	if (item == GP_ACH) {

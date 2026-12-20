@@ -29,8 +29,8 @@ void gamepage_close(void);
 bool gamepage_is_open(void);
 
 /* what's chosen: GP_CONTINUE, GP_STATE + i (the strip's), then the buttons: GP_ACH (Achievements),
- * GP_SETTINGS, GP_GALLERY */
-enum { GP_CONTINUE, GP_STATE, GP_ACH = 16, GP_SETTINGS, GP_GALLERY };
+ * GP_SETTINGS, GP_GALLERY, GP_VMU (a Dreamcast game's VMU cards, #175) */
+enum { GP_CONTINUE, GP_STATE, GP_ACH = 16, GP_SETTINGS, GP_GALLERY, GP_VMU };
 int gamepage_sel(void);
 bool gamepage_continues(void); /* (false: nothing to continue from, its first key is Start) */
 void gamepage_select(int item);
