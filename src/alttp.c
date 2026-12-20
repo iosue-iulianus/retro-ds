@@ -1548,6 +1548,14 @@ bool alttp_title(const Alttp* a) {
 	return a->have && r8(a, R_MODULE) == 0x00;
 }
 
+/* The game's intro (#178): from power-on (module 0: the Nintendo presents,
+ * the Triforce, the title) through the story it plays when left at the
+ * title (module $14), until the file select */
+bool alttp_intro(const Alttp* a) {
+	uint8_t m = r8(a, R_MODULE);
+	return a->have && (m == 0x00 || m == 0x14);
+}
+
 /* The game's title (module 0): the ZELDA lettering fades in (submodule 5:
  * its countdown at $7EC007 a step every 3 frames), then the sword comes
  * down (submodule 6 on: $C8 from -130 to 30, 16 a frame; drawn the

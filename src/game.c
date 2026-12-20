@@ -1531,8 +1531,10 @@ static void state_rom_check(const char* path) {
 }
 
 StateFileKind stateLoadKind; /* (what the last state_load found: why it failed) */
+static bool sceneNow; /* (#178: below) */
 static bool state_load(const char* path) {
 	bool fromRetrods = false;
+	sceneNow = true; /* (#178: a state's scene: its screen at once) */
 	stateLoadKind = emu_state_file_kind(&emu, path, &fromRetrods);
 	bool ok = emu_state_load_file(&emu, path);
 	{
@@ -2476,9 +2478,16 @@ static bool frame_is_dark(const uint32_t* fb) {
 	return bright * 40 < total;
 }
 
+/* #178: what crosses the gap in a scene (A Link to the Past's title sword
+ * in its intro, ALTTP-14; Yoshi's Island's Toadies, YI-19) takes the second
+ * screen to be above the game's. With the game on the top screen, the game
+ * goes to the lower screen for the scene, then back; nothing changes with
+ * the game below, and the player's Game screen is kept as it was. */
+static bool sceneBelow;      /* the game is on the lower screen for a scene */
+
 int game_screen(void) {
 	if (nScreens < 2) return 0;
-	return cfg->swap ? 1 : 0;
+	return cfg->swap || sceneBelow ? 1 : 0;
 }
 
 /* Frame pacing. The GBA runs at 59.73 frames a second; a 60 Hz screen then
@@ -2723,6 +2732,105 @@ void prefs_save(Config* cfg) {
 }
 
 static bool gameTexAll = true; /* upload the game's frame to every view next time */
+
+/* #178: the scene's swap. The ways tried for the owner's mockups
+ * (RETRODS_SCENE_SWAP): dark (the game moves while its own picture is
+ * black: the scenes start and end on black), off (as before), and with the
+ * scene's edges as the issue had them (Yoshi's Island's game back up as
+ * soon as the Toadies are off the top screen, the retry question up) moved
+ * by a slide across the gap, a cut, or the start's band. */
+enum { SCENE_OFF, SCENE_DARK, SCENE_SLIDE, SCENE_CUT, SCENE_BAND };
+static int scene_mode(void) {
+	static int m = -1;
+	if (m < 0) {
+		const char* e = getenv("RETRODS_SCENE_SWAP");
+		m = !e || !*e ? SCENE_DARK : !strcmp(e, "off") ? SCENE_OFF : !strcmp(e, "slide") ? SCENE_SLIDE
+		  : !strcmp(e, "cut") ? SCENE_CUT : !strcmp(e, "band") ? SCENE_BAND : SCENE_DARK;
+	}
+	return m;
+}
+static void draw_game(void);
+static int sceneWait;         /* frames waited for the game's picture to be black */
+static bool sceneNow = true;  /* the next change at once: a game's start, a state loaded */
+static Uint64 sceneSlideT;    /* a slide's start (0: none) */
+static bool sceneSlideDown;
+#define SCENE_SLIDE_S 0.4
+#define SCENE_WAIT 120        /* (at most 2 s for the black, then anyway) */
+
+/* the game's picture is black: nothing on it can be seen move (a fade's end) */
+static bool scene_black(void) {
+	if (!emu.fb) return true;
+	for (int i = 0; i < emu.w * emu.h; i += 3) {
+		uint32_t c = emu.fb[i];
+		if ((c & 0xFF) > 24 || ((c >> 8) & 0xFF) > 24 || ((c >> 16) & 0xFF) > 24) return false;
+	}
+	return true;
+}
+
+/* once a frame, after the profiles' ticks, before the frame's upload */
+static void scene_update(void) {
+	if (nScreens < 2 || cfg->swap) {
+		/* (the game below anyway; the player's own swap back up: at once) */
+		sceneBelow = false, sceneWait = 0, sceneNow = true;
+		return;
+	}
+	int mode = scene_mode();
+	bool want = mode != SCENE_OFF && ((alt && alttp_intro(alt)) || (yiOn && yi_scene_below(mode >= SCENE_SLIDE)));
+	if (want == sceneBelow) {
+		sceneWait = 0, sceneNow = false;
+		return;
+	}
+	bool dark = scene_black();
+	if (!sceneNow && !dark && (mode == SCENE_DARK || want) && ++sceneWait < SCENE_WAIT) return;
+	bool seen = !sceneNow && !dark;
+	sceneWait = 0, sceneNow = false;
+	sceneBelow = want;
+	fprintf(stderr, "screens: the game on the %s screen for %s (#178)\n", want ? "lower" : "top", alt ? "the intro" : "the Toadies");
+	/* (the frame goes to every view: the one the game moves to may be old) */
+	if (emu.fb) {
+		int w, h;
+		const uint32_t* px = game_picture(&w, &h);
+		game_tex_fit(w, h);
+		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], px, w * 4);
+	}
+	pacing_update(); /* (paced by the game's screen's display: it moved, issue #21) */
+	if (seen && mode == SCENE_SLIDE) sceneSlideT = ui_clock(), sceneSlideDown = want;
+	if (seen && mode == SCENE_BAND) wipe_band_across(cfg, draw_game, "screens: the band across (#178)");
+}
+
+/* A slide's frame: the game's picture across the two screens in
+ * millimetres (each one's pixels per inch, the gap between them), from its
+ * place on one to its place on the other, black round it. False: none. */
+static bool scene_slide_draw(void) {
+	if (!sceneSlideT) return false;
+	double t = (double) (ui_clock() - sceneSlideT) / SDL_GetPerformanceFrequency() / SCENE_SLIDE_S;
+	if (t >= 1) {
+		sceneSlideT = 0;
+		return false;
+	}
+	float e = wipe_ease((float) t);
+	if (!sceneSlideDown) e = 1 - e; /* (0 on the top screen, 1 on the lower) */
+	float mm[2], oy[2], x[2], y[2], w[2], h[2], gap = ui_screen_gap_mm();
+	for (int i = 0; i < 2; ++i) {
+		float ppi = ui_screen_ppi(i);
+		mm[i] = 25.4f / (ppi > 0 ? ppi : 160);
+	}
+	oy[0] = 0, oy[1] = screens[0].rect.h * mm[0] + gap;
+	for (int i = 0; i < 2; ++i) {
+		SDL_Rect g = ui_image_rect(i, picW, picH, cfg->scale);
+		x[i] = (g.x - screens[i].rect.w / 2.0f) * mm[i], y[i] = oy[i] + g.y * mm[i];
+		w[i] = g.w * mm[i], h[i] = g.h * mm[i];
+	}
+	float X = x[0] + (x[1] - x[0]) * e, Y = y[0] + (y[1] - y[0]) * e;
+	float W = w[0] + (w[1] - w[0]) * e, H = h[0] + (h[1] - h[0]) * e;
+	for (int s = 0; s < 2; ++s) {
+		SDL_Rect r = screens[s].rect;
+		ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
+		SDL_Rect d = { (int) lroundf(X / mm[s] + r.w / 2.0f), (int) lroundf((Y - oy[s]) / mm[s]), (int) lroundf(W / mm[s]), (int) lroundf(H / mm[s]) };
+		if (d.y < r.h && d.y + d.h > 0) ui_image_part(s, gameTex, (SDL_Rect) { 0, 0, picW, picH }, d);
+	}
+	return true;
+}
 
 static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
@@ -3299,6 +3407,10 @@ static void draw_game(void) {
 	bool mapOn = mc || nat || alt || logoOnly; /* logo-only games: the logo stands in for the map */
 	if (nat && natShown) native_step();
 	if (alt && altShown && !alttp_in_dungeon(alt)) alt_step(); /* (the map is under the items too: ALTTP-1) */
+	if (nScreens == 2 && scene_slide_draw()) { /* #178 */
+		draw_osd();
+		return;
+	}
 	for (int s = 0; s < nScreens; ++s) {
 		bool showGame = nScreens == 1 ? !(singleShowsMap && mapOn) : (s == game_screen() || !mapOn);
 		SDL_Rect r = screens[s].rect;
@@ -3899,6 +4011,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	mc = NULL;
 	gameTexAll = true;
+	sceneBelow = false, sceneNow = true; /* (#178: the game's first scene's screen at once) */
 	frameCount = 0;
 	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
 	aheadCut = 0, aheadMs = 0, aheadTimed = 0; /* (run-ahead: each game starts with what the setting says) */
@@ -4796,6 +4909,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (mw) mw_tick();
 		if (yiOn) yi_tick();
 		if (snapProf) update_snapshot();
+		scene_update(); /* #178 */
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
 		double drawCpu0 = thread_cpu_ms();
@@ -4811,7 +4925,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		 * since the menu draws the game without uploading) */
 		game_tex_fit(shownW, shownH);
 		for (int i = 0; i < nViews; ++i) {
-			if (gameTexAll || i == screens[game_screen()].view) ui_update_texture(gameTex[i], shownFb, shownW * 4);
+			if (gameTexAll || sceneSlideT || i == screens[game_screen()].view) ui_update_texture(gameTex[i], shownFb, shownW * 4);
 		}
 		gameTexAll = false;
 		/* (tests, RETRODS_DRAW_SHOTS_ONLY: only the frames a screenshot or a

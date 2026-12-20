@@ -102,6 +102,7 @@ typedef struct {
 static KidPic* kidPics;   /* a ring of KID_MAX */
 static int kidN;          /* pictures taken (kidPics[i % KID_MAX]) */
 static int kidLoop;       /* the game's loop of them, in frames (0: not found) */
+static bool kidBelow;     /* #178: from the cutscene's start till the retry question's gone */
 static int kidState;      /* 0 none, 1 on the game screen, 2 leaving its top, 3 off it, 4 done */
 static int kidT;          /* frames since the last whole picture */
 static float kidY, kidV;  /* the pictures' top, in the game's pixels (above it: below 0), and its speed a frame */
@@ -429,7 +430,7 @@ void yi_close(void) {
 	ui_free_image(liveTex);
 	ui_free_image(kidTex);
 	ui_free_image(tapTex), tapMade = false;
-	free(kidPics), kidPics = NULL, kidState = 0, kidShown = -1;
+	free(kidPics), kidPics = NULL, kidState = 0, kidShown = -1, kidBelow = false;
 	liveOn = false;
 	coverMade = false, coverTop = 0;
 	if (coverLogo) stbi_image_free(coverLogo), coverLogo = NULL;
@@ -870,6 +871,8 @@ void yi_tick(void) {
 		if (!cutscene && kidState == 4 && !retry) kidState = 0; /* (ready for the next) */
 		if (m == 0x0F || m == 0x0C || m == 0x22) kidState = 0;
 		kid_tick(m, cutscene);
+		if (cutscene) kidBelow = true;
+		else if (!retry) kidBelow = false;
 		/* YI-21: a boss's key (sprite $14) taken: its phase 2 the game's wipe, 3 the keyhole, 4 on to the count */
 		int keyPhase = -1;
 		if (m == 0x0F && sr && sn >= 0x2000)
@@ -1096,6 +1099,10 @@ void yi_tick(void) {
  * screen's top: the two screens in millimetres (each one's pixels per inch,
  * the gap between them, screen_gap_mm), as A Link to the Past's title
  * sword comes down (ALTTP-14) */
+bool yi_scene_below(bool edge) {
+	return edge ? kidState >= 1 && kidState <= 3 : kidBelow;
+}
+
 static void draw_kid(int s) {
 	ui_fill(s, (SDL_Rect) { 0, 0, pageW, pageH }, (SDL_Color) { 0, 0, 0, 255 });
 	const KidPic* p = kidState >= 2 ? kid_pic() : NULL;
