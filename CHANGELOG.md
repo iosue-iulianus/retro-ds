@@ -4,7 +4,16 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
-## Unreleased
+## v2.0.0 (December 20, 2026)
+
+**Final Fantasy VI (Final Fantasy III, USA 1.0 and Rev 1)** gets its second
+screen ([rules](docs/games/final-fantasy-vi.md)): touch battle menus, the
+party screen while you walk, and the title screen sky and opening march
+across both screens. **The redesign:** a page for each game, first-time setup,
+Look and Feel with live previews, Settings > Integrations, RetroAchievements in RetroDS's own
+style, a launch animation and menu haptics. **PlayStation discs** in `.chd`
+and `.pbp`, plus Cocoon FE and ES-DE support. **NFL 2K5 (beta)** through
+RetroDX, a separate app RetroDS installs and sets up.
 
 - **Final Fantasy VI battles by touch:** the fight stays on one screen with
   the party list where the battle windows used to be; the other screen holds
