@@ -4216,6 +4216,9 @@ msgstr "上次游玩：%s"
 msgid "Less input delay, more work for the device. Frame buffer is off with it."
 msgstr "输入延迟更低，设备负担更重。开启时帧缓冲关闭。"
 
+msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
+msgstr "输入延迟更低，设备负担更重。此设备上默认关闭：对其芯片可能负担过重。可先试试 1 帧。"
+
 msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
 msgstr "输入延迟更低，设备负担更重。在 Duo 上，Yoshi's Island 用 2 帧需要中等性能模式（开启视频片段时需要高性能模式）。"
 

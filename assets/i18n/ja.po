@@ -4216,6 +4216,9 @@ msgstr "最後にプレイ: %s"
 msgid "Less input delay, more work for the device. Frame buffer is off with it."
 msgstr "入力遅延が減り、本体の負荷が増えます。オンの間フレームバッファはオフになります。"
 
+msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
+msgstr "入力遅延が減り、本体の負荷が増えます。この本体では標準でオフです：チップには重すぎる場合があります。まずは1フレームでお試しください。"
+
 msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
 msgstr "入力遅延が減り、本体の負荷が増えます。Duo では、Yoshi's Island の 2 フレームにはパフォーマンスモード「中」が必要です (ビデオクリップがオンなら「高」)。"
 

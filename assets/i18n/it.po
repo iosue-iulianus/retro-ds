@@ -4225,6 +4225,9 @@ msgstr "Ultima partita: %s"
 msgid "Less input delay, more work for the device. Frame buffer is off with it."
 msgstr "Meno ritardo dei comandi, più lavoro per il dispositivo. Con esso il frame buffer è disattivato."
 
+msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
+msgstr "Meno ritardo dei comandi, più lavoro per il dispositivo. Disattivato di default su questo dispositivo: può essere troppo pesante per il suo chip. Prova prima con 1 frame."
+
 msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
 msgstr "Meno ritardo dei comandi, più lavoro per il dispositivo. Sul Duo, Yoshi's Island richiede la modalità prestazioni media per 2 frame (alta con Clip video attivo)."
 
