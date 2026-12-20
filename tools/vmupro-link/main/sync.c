@@ -30,31 +30,113 @@ static const char* TAG = "[RetroDSSync]";
 #define INK VMUPRO_COLOR_VMUINK
 #define GLASS VMUPRO_COLOR_VMUGREEN
 
-static char status[48] = "Waiting for RetroDS";
-static char detail[48] = "";
-static char ipLine[48] = "IP Address: ...";
 static char last[48] = "";
 static unsigned long cards_in, cards_out;
 
-/* (the owner, Dec 20, 2026: the address and the state, the port left out,
- * larger text than the SDK's small font) */
-static void draw(void) {
-	vmupro_display_clear(GLASS);
-	vmupro_set_font(VMUPRO_FONT_GABARITO_22x24);
-	vmupro_draw_text("RetroDS Sync", 12, 12, INK, GLASS);
-	vmupro_draw_fill_rect(12, 46, 228, 47, INK);
-	vmupro_set_font(VMUPRO_FONT_OPEN_SANS_15x18);
-	vmupro_draw_text(ipLine, 12, 62, INK, GLASS);
-	vmupro_draw_text(status, 12, 92, INK, GLASS);
-	if (detail[0]) vmupro_draw_text(detail, 12, 118, INK, GLASS);
-	if (last[0]) vmupro_draw_text(last, 12, 144, INK, GLASS);
-	if (cards_in || cards_out) {
-		char counts[48];
-		vmupro_snprintf(counts, sizeof(counts), "%lu sent, %lu taken", cards_out, cards_in);
-		vmupro_draw_text(counts, 12, 170, INK, GLASS);
+/* ---- the screen: text on the VMU's own 48 x 32 dots (the owner, Dec 20,
+ * 2026: "make the text look like it's on a real 48x32 screen", larger),
+ * in a 3 x 5 font of capitals, each dot 5 x 5 on the VMU Pro's 240 across
+ * (4 x 4 lit, a line of glass between dots, as an LCD's) */
+#define LCD_W 48
+#define LCD_H 32
+#define DOT 5
+#define LCD_TOP 16
+static uint8_t lcd[LCD_H][LCD_W];
+
+/* a glyph: its width (1 to 3) and its 5 rows, each the low 3 bits, the left dot the highest */
+static int glyph(char c, uint8_t rows[5]) {
+	static const struct {
+		char c;
+		uint8_t w, r[5];
+	} font[] = {
+		{ '0', 3, { 7, 5, 5, 5, 7 } }, { '1', 3, { 2, 6, 2, 2, 7 } }, { '2', 3, { 7, 1, 7, 4, 7 } }, { '3', 3, { 7, 1, 7, 1, 7 } },
+		{ '4', 3, { 5, 5, 7, 1, 1 } }, { '5', 3, { 7, 4, 7, 1, 7 } }, { '6', 3, { 7, 4, 7, 5, 7 } }, { '7', 3, { 7, 1, 1, 1, 1 } },
+		{ '8', 3, { 7, 5, 7, 5, 7 } }, { '9', 3, { 7, 5, 7, 1, 7 } }, { 'A', 3, { 2, 5, 7, 5, 5 } }, { 'B', 3, { 6, 5, 6, 5, 6 } },
+		{ 'C', 3, { 3, 4, 4, 4, 3 } }, { 'D', 3, { 6, 5, 5, 5, 6 } }, { 'E', 3, { 7, 4, 6, 4, 7 } }, { 'F', 3, { 7, 4, 6, 4, 4 } },
+		{ 'G', 3, { 3, 4, 5, 5, 3 } }, { 'H', 3, { 5, 5, 7, 5, 5 } }, { 'I', 3, { 7, 2, 2, 2, 7 } }, { 'J', 3, { 1, 1, 1, 5, 2 } },
+		{ 'K', 3, { 5, 5, 6, 5, 5 } }, { 'L', 3, { 4, 4, 4, 4, 7 } }, { 'M', 3, { 5, 7, 7, 5, 5 } }, { 'N', 3, { 6, 5, 5, 5, 5 } },
+		{ 'O', 3, { 2, 5, 5, 5, 2 } }, { 'P', 3, { 6, 5, 6, 4, 4 } }, { 'Q', 3, { 2, 5, 5, 6, 3 } }, { 'R', 3, { 6, 5, 6, 5, 5 } },
+		{ 'S', 3, { 3, 4, 2, 1, 6 } }, { 'T', 3, { 7, 2, 2, 2, 2 } }, { 'U', 3, { 5, 5, 5, 5, 7 } }, { 'V', 3, { 5, 5, 5, 5, 2 } },
+		{ 'W', 3, { 5, 5, 7, 7, 5 } }, { 'X', 3, { 5, 5, 2, 5, 5 } }, { 'Y', 3, { 5, 5, 2, 2, 2 } }, { 'Z', 3, { 7, 1, 2, 4, 7 } },
+		{ '.', 1, { 0, 0, 0, 0, 1 } }, { ':', 1, { 0, 1, 0, 1, 0 } }, { '!', 1, { 1, 1, 1, 0, 1 } }, { '-', 3, { 0, 0, 7, 0, 0 } },
+		{ '?', 3, { 7, 1, 2, 0, 2 } }, { '/', 3, { 1, 1, 2, 4, 4 } },
+	};
+	if (c >= 'a' && c <= 'z') c = (char) (c - 'a' + 'A');
+	for (unsigned i = 0; i < sizeof(font) / sizeof(font[0]); ++i)
+		if (font[i].c == c) {
+			memcpy(rows, font[i].r, 5);
+			return font[i].w;
+		}
+	memset(rows, 0, 5);
+	return 2; /* (a space, or a character the font hasn't: a gap) */
+}
+
+/* a line of text's width in dots (a dot between glyphs) */
+static int text_w(const char* t) {
+	int w = 0;
+	uint8_t r[5];
+	for (; *t; ++t) w += glyph(*t, r) + (t[1] ? 1 : 0);
+	return w;
+}
+
+/* a line of text onto the 48 x 32 dots, its top at y, centred (x < 0) or from x */
+static void lcd_text(int x, int y, const char* t) {
+	uint8_t r[5];
+	if (x < 0) x = (LCD_W - text_w(t)) / 2;
+	for (; *t; ++t) {
+		int w = glyph(*t, r);
+		for (int row = 0; row < 5; ++row)
+			for (int col = 0; col < w; ++col)
+				if (r[row] >> (w - 1 - col) & 1) {
+					int px = x + col, py = y + row;
+					if (px >= 0 && px < LCD_W && py >= 0 && py < LCD_H) lcd[py][px] = 1;
+				}
+		x += w + 1;
 	}
-	vmupro_draw_fill_rect(12, 206, 228, 207, INK);
-	vmupro_draw_text("Hold B to leave", 12, 214, INK, GLASS);
+}
+
+/* the lines: its name, its address (two lines where it's too long for one),
+ * what it's doing */
+static char ipText[24] = "NOT KNOWN";
+static char line4[16] = "WAITING FOR", line5[16] = "RETRODS";
+
+static void draw(void) {
+	memset(lcd, 0, sizeof(lcd));
+	lcd_text(-1, 0, "RETRODS SYNC");
+	if (text_w(ipText) <= LCD_W) {
+		lcd_text(-1, 7, "IP ADDRESS:");
+		lcd_text(-1, 13, ipText);
+	} else {
+		/* (192.168.100.200: cut after its second dot) */
+		char a[24], b2[24];
+		int dots = 0, k = 0;
+		for (; ipText[k] && dots < 2; ++k)
+			if (ipText[k] == '.') ++dots;
+		memcpy(a, ipText, (size_t) k), a[k] = 0;
+		vmupro_snprintf(b2, sizeof(b2), "%s", ipText + k);
+		lcd_text(-1, 7, a);
+		lcd_text(-1, 13, b2);
+	}
+	lcd_text(-1, 20, line4);
+	lcd_text(-1, 26, line5);
+
+	vmupro_display_clear(GLASS);
+	for (int y = 0; y < LCD_H; ++y)
+		for (int x = 0; x < LCD_W; ++x)
+			if (lcd[y][x]) vmupro_draw_fill_rect(x * DOT, LCD_TOP + y * DOT, x * DOT + DOT - 2, LCD_TOP + y * DOT + DOT - 2, INK);
+	/* under the glass: how to leave, in the same dots, 3 x 3 */
+	memset(lcd, 0, sizeof(lcd));
+	const char* bye = "HOLD B TO LEAVE";
+	int w = text_w(bye);
+	uint8_t r[5];
+	int x = (240 - w * 3) / 2;
+	for (const char* t = bye; *t; ++t) {
+		int gw = glyph(*t, r);
+		for (int row = 0; row < 5; ++row)
+			for (int col = 0; col < gw; ++col)
+				if (r[row] >> (gw - 1 - col) & 1) vmupro_draw_fill_rect(x + col * 3, 210 + row * 3, x + col * 3 + 1, 210 + row * 3 + 1, INK);
+		x += (gw + 1) * 3;
+	}
 	vmupro_push_double_buffer_frame();
 }
 
@@ -80,6 +162,7 @@ static void said(const char* what) {
 	/* (memcmp, not strcmp: the firmware's exports are proven for memcmp) */
 	if (!memcmp(what, "sent a card", 12)) ++cards_out;
 	if (!memcmp(what, "took a card", 12)) ++cards_in;
+	vmupro_snprintf(line5, sizeof(line5), "SENT %lu GOT %lu", cards_out, cards_in);
 	draw();
 }
 static bool stop(void) {
@@ -94,7 +177,9 @@ static bool stop(void) {
  * always gives a device the same one). */
 #define ADDRESS_FILE "/sdcard/retrods-sync.txt"
 static void ip_show(const char* a) {
-	vmupro_snprintf(ipLine, sizeof(ipLine), "IP Address: %s", a);
+	vmupro_snprintf(ipText, sizeof(ipText), "%s", a);
+	for (char* c = ipText; *c; ++c)
+		if (*c >= 'a' && *c <= 'z') *c = (char) (*c - 'a' + 'A');
 }
 static void ip_load(void) {
 	char a[24] = "";
@@ -106,7 +191,7 @@ static void ip_load(void) {
 		for (size_t i = 0; i < n; ++i)
 			if (a[i] == '\r' || a[i] == '\n') a[i] = 0;
 	}
-	ip_show(a[0] ? a : "not known yet");
+	ip_show(a[0] ? a : "not known");
 }
 static void ip_from(int sock);
 /* The address at start (the owner, Dec 20, 2026: shown so it can be typed
@@ -139,9 +224,9 @@ static void ip_from(int sock) {
 	vmupro_snprintf(t, sizeof(t), "%lu.%lu.%lu.%lu", (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255), (unsigned long) (a >> 8 & 255),
 	                (unsigned long) (a & 255));
 	char was[48];
-	memcpy(was, ipLine, sizeof(was));
+	memcpy(was, ipText, sizeof(ipText));
 	ip_show(t);
-	if (memcmp(was, ipLine, sizeof(was))) {
+	if (memcmp(was, ipText, sizeof(ipText))) {
 		FILE* f = fopen(ADDRESS_FILE, "wb");
 		if (f) fwrite(t, 1, strlen(t), f), fclose(f);
 	}
@@ -154,10 +239,10 @@ void app_main(void) {
 	{
 		/* (the address: "finding..." on the screen while it's looked up) */
 		char was[48];
-		memcpy(was, ipLine, sizeof(was));
+		memcpy(was, ipText, sizeof(ipText));
 		ip_show("finding...");
 		draw();
-		memcpy(ipLine, was, sizeof(ipLine));
+		memcpy(ipText, was, sizeof(ipText));
 		ip_lookup();
 	}
 	uint8_t* buf = malloc(SYNC_MSG_MAX);
@@ -169,10 +254,11 @@ void app_main(void) {
 	me.sin_port = htons(SYNC_PORT);
 	me.sin_addr.s_addr = htonl(INADDR_ANY);
 	if (!buf || !card) {
-		vmupro_snprintf(status, sizeof(status), "Not enough memory");
+		vmupro_snprintf(line4, sizeof(line4), "NO MEMORY"), line5[0] = 0;
 	} else if (listener < 0 || bind(listener, (struct sockaddr*) &me, sizeof(me)) != 0 || listen(listener, 1) != 0) {
-		vmupro_snprintf(status, sizeof(status), "Can't wait for RetroDS (%d)", errno);
-		vmupro_snprintf(detail, sizeof(detail), "Is Wi-Fi on in Settings?");
+		vmupro_log(VMUPRO_LOG_INFO, TAG, "can't listen (errno %d)", errno);
+		vmupro_snprintf(line4, sizeof(line4), "NO WI-FI?");
+		vmupro_snprintf(line5, sizeof(line5), "SEE SETTINGS");
 	} else {
 		/* (accept gives up every 50 ms, so B is seen while it waits) */
 		struct timeval tv = { 0, 50 * 1000 };
@@ -194,18 +280,20 @@ void app_main(void) {
 		if (c < 0) continue;
 		ip_from(c);
 		uint32_t a = ntohl(from.sin_addr.s_addr);
-		vmupro_snprintf(status, sizeof(status), "Syncing with RetroDS");
-		vmupro_snprintf(detail, sizeof(detail), "RetroDS at %lu.%lu.%lu.%lu", (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255),
+		vmupro_snprintf(line4, sizeof(line4), "SYNCING...");
+		vmupro_snprintf(line5, sizeof(line5), "SENT %lu GOT %lu", cards_out, cards_in);
+		char from_text[32];
+		vmupro_snprintf(from_text, sizeof(from_text), "RetroDS at %lu.%lu.%lu.%lu", (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255),
 		                (unsigned long) (a >> 8 & 255), (unsigned long) (a & 255));
-		vmupro_log(VMUPRO_LOG_INFO, TAG, "connected: %s", detail);
+		vmupro_log(VMUPRO_LOG_INFO, TAG, "connected: %s", from_text);
 		draw();
 		/* (an answer RetroDS doesn't follow within 30 s: the link's gone) */
 		struct timeval tv = { 30, 0 };
 		setsockopt(c, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 		sync_serve(c, &host, buf, card);
 		close(c);
-		vmupro_snprintf(status, sizeof(status), "Waiting for RetroDS");
-		detail[0] = 0;
+		vmupro_snprintf(line4, sizeof(line4), "WAITING FOR");
+		vmupro_snprintf(line5, sizeof(line5), "RETRODS");
 	}
 	if (listener >= 0) close(listener);
 	free(buf);
