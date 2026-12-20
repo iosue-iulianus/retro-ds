@@ -55,7 +55,7 @@ static bool rowDragged;    /* the finger scrolled the list: not a tap */
 static bool page_is_rows(int p) {
 	return p >= PG_SCREENS;
 }
-static const char* pageNames[N_PAGES] = { "Game", "Screens", N_("Look"), "Controls", "Fast forward", "System", N_("This game") };
+static const char* pageNames[N_PAGES] = { "Game", N_("Screens"), N_("Look"), "Controls", "Fast forward", "System", N_("This game") };
 /* the tabs shown, in order: page numbers */
 static int n_tabs(void) {
 	return rowN[PG_THISGAME] ? N_PAGES : N_PAGES - 1;

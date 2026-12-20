@@ -1619,7 +1619,7 @@ msgstr ""
 msgid "Hotkey button"
 msgstr ""
 
-#: src/library.c
+#: src/hotkeys.c src/library.c
 msgid "Hotkeys"
 msgstr ""
 
@@ -2038,6 +2038,10 @@ msgstr ""
 
 #: src/mapper.c
 msgid "Map all buttons"
+msgstr ""
+
+#: src/mapper.c
+msgid "Map Buttons"
 msgstr ""
 
 #: src/library.c
@@ -2861,6 +2865,10 @@ msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on q
 msgstr ""
 
 #: src/library.c
+msgid "RetroArch's state folder"
+msgstr ""
+
+#: src/library.c
 #, c-format
 msgid "RetroArch's state folder is found from its settings again: %s."
 msgstr ""
@@ -3247,6 +3255,10 @@ msgstr ""
 msgid "Scanlines on/off"
 msgstr ""
 
+#: src/gamesettings.c src/pause_menu.c
+msgid "Screens"
+msgstr ""
+
 #: src/gamepage.c src/pause_menu.c
 msgid "Screenshot"
 msgstr ""
@@ -3383,6 +3395,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Settings are back to their defaults."
+msgstr ""
+
+#: src/gamepage.c
+msgid "Settings for this game"
 msgstr ""
 
 #: src/library.c
@@ -4290,6 +4306,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Updates come with RetroDS's releases"
+msgstr ""
+
+#: src/folderpick.c
+msgid "Use this folder"
 msgstr ""
 
 #: src/pause_menu.c
