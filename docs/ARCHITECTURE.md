@@ -43,6 +43,11 @@ the game's cartridge or disc and its memory, or the game's logo.
   to bsnes's resampler, which is outside its states, and draws nothing
   when no picture is wanted either, as bsnes's own run-ahead does; without
   the flag nothing changes. Its accessors are still named `snesds*`.
+  And one exception in SwanStation's (#183, in `docs/DECISIONS.md`):
+  `swanstation-states.patch` widens one bound in its check of a state's
+  timing events, from a frame to its own CPU slice, so it takes back the
+  states it saves itself (it had refused one two seconds into Symphony of
+  the Night, and a refused run-ahead state restarts the PlayStation).
 - **Game identity.** Super Nintendo: the CRC32 of the ROM with any
   512-byte copier header stripped (file size % 1024 == 512), not the
   internal header checksum. PlayStation: the disc's serial from its
@@ -352,8 +357,10 @@ screen). `top_screen` only says which display is physically on top.
 ## Building
 
 - Cores: `scripts/build-cores.sh` (bsnes and SwanStation at pinned
-  commits with `scripts/cores/bsnes-memory.patch` and
-  `scripts/cores/swanstation-vram.patch`, into `../cores`; `snes9x` also
+  commits with `scripts/cores/bsnes-memory.patch`,
+  `scripts/cores/swanstation-vram.patch` and
+  `scripts/cores/swanstation-states.patch`, into `../cores` (or
+  `RETRODS_CORES`); `snes9x` also
   builds snes9x for local experiments; `android` builds both with the NDK).
 - Desktop: `scripts/setup-host.sh` once (SDL2 into `deps/`, the cores, the
   app, the harness, and `build/host/bsnes_libretro.so` and
