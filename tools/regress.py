@@ -745,7 +745,8 @@ def run_harness(case, args, workdir, res):
     lines = [subst(l, case, workdir) for l in case["harness"]]
     for l in lines:
         m = re.match(r"load (\S+)", l)
-        if m and not os.path.exists(m.group(1)):
+        # (a state the script saves itself, in {out}, comes later)
+        if m and not m.group(1).startswith(workdir + os.sep) and not os.path.exists(m.group(1)):
             res["error"] = "no state %s%s" % (m.group(1), " (%s)" % case["made_by"] if case.get("made_by") else "")
             return
     script = os.path.join(workdir, "harness.txt")
