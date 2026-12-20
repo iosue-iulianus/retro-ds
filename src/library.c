@@ -3483,12 +3483,20 @@ static const char* const rdxSteps[] = {
 	N_("Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."),
 };
 #define RDX_GROUP 4 /* (integrations[]'s RetroDX) */
+static void vmusync_open(const Config* cfg, const char* first); /* (the VMU cards page, #175: below) */
+/* the VMU Pro (#175): the Dreamcast games' VMU cards, synced with 8BitMods'
+ * VMU Pro over Wi-Fi through RetroDS Sync, an app on it (vmusync_page.c) */
+static const char* const vmuSteps[] = {
+	N_("Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, and sync each game's card."),
+	N_("On the VMU Pro: open RetroDS Sync, on the same Wi-Fi as this device. RetroDS finds it, or uses the address typed here."),
+};
 static const PaneGroup integrations[] = {
 	{ "RetroAchievements", { "@ra", "@ra_look" } }, /* (its look is Look and Feel's: a row that goes there, #84) */
 	{ "SteamGridDB", { "steamgriddb", "@sgdb_key" } },
 	{ "Cocoon FE", { "@cocoon" }, cocoonSteps, NSTEPS(cocoonSteps) },
 	{ "ES-DE", { "@esde" }, esdeSteps, NSTEPS(esdeSteps) },
 	{ "RetroDX (Beta)", { "@rdx_app", "@rdx_scale", "@rdx_driver", "@rdx_fps", "@rdx_folder", "@rdx_settings", "@rdx_again" }, rdxSteps, NSTEPS(rdxSteps) },
+	{ "VMU Pro", { "@vmu_cards", "@vmupro_addr" }, vmuSteps, NSTEPS(vmuSteps) },
 };
 /* Look and Feel (App Appearance until #90; #93, the owner's grouping, Dec
  * 11, 2026): its rows in groups. SteamGridDB's art's look is here, its switch
@@ -3603,7 +3611,7 @@ static bool setting_beta(const char* key) {
 /* Typed here (the desktop, and a test's script: ui_text_entry), what for:
  * the key, or RetroAchievements' user name, then its password. Shown as
  * dots, never logged; the typed text cleared once used. */
-enum { TYPING_NONE, TYPING_KEY, TYPING_RA_USER, TYPING_RA_PASS };
+enum { TYPING_NONE, TYPING_KEY, TYPING_RA_USER, TYPING_RA_PASS, TYPING_VMUPRO };
 static int typing;
 static char typedUser[128];
 #ifdef __ANDROID__
@@ -3677,6 +3685,72 @@ static void sgdb_key_poll(void) {
 	typing_stop();
 	if (d > 0) sgdb_key_entered(k);
 	memset(k, 0, sizeof(k));
+}
+
+/* The VMU Pro's address (Integrations > VMU Pro, #175): typed in a box on
+ * Android (its answer read by vmupro_addr_poll), here elsewhere; empty:
+ * found on the Wi-Fi each time. Kept by vmusync_page.c. */
+#define TEXT_VMUPRO 5
+#ifdef __ANDROID__
+static bool vmuDialogPending;
+#endif
+static char vmuMsg[160];
+static void vmupro_addr_entered(const Config* cfg, const char* a) {
+	char t[64];
+	size_t k = 0;
+	for (const char* p = a; *p && k + 1 < sizeof(t); ++p)
+		if (*p != ' ') t[k++] = *p;
+	t[k] = 0;
+	bool ok = true;
+	for (const char* p = t; *p; ++p) ok = ok && ((*p >= '0' && *p <= '9') || *p == '.');
+	if (!ok) snprintf(vmuMsg, sizeof(vmuMsg), "%s", tr("That isn't an address: four numbers with dots between, as 192.168.0.53."));
+	else if (!vmusync_set_address(cfg, t)) snprintf(vmuMsg, sizeof(vmuMsg), "%s", tr("The address couldn't be saved."));
+	else snprintf(vmuMsg, sizeof(vmuMsg), "%s", t[0] ? tr("Address saved.") : tr("The VMU Pro will be found on the Wi-Fi."));
+}
+static void vmupro_addr_action(const Config* cfg) {
+	vmuMsg[0] = 0;
+	char now[64];
+	vmusync_address(cfg, now, sizeof(now));
+#ifdef __ANDROID__
+	if (!ui_script_text_here()) {
+		if (android_text_dialog(TEXT_VMUPRO, tr("VMU Pro address"), tr("Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Leave it empty to find it each time."),
+		                        tr("Address"), now, false))
+			vmuDialogPending = true;
+		else
+			snprintf(vmuMsg, sizeof(vmuMsg), "%s", tr("Couldn't open the box for the address."));
+		return;
+	}
+#endif
+	(void) now;
+	typing_start(TYPING_VMUPRO);
+}
+static void vmupro_addr_poll(const Config* cfg) {
+	char a[96];
+#ifdef __ANDROID__
+	if (vmuDialogPending) {
+		int st = android_take_text(TEXT_VMUPRO, a, sizeof(a));
+		if (!st) return;
+		vmuDialogPending = false;
+		if (st > 0) vmupro_addr_entered(cfg, a);
+		return;
+	}
+#endif
+	if (typing != TYPING_VMUPRO) return;
+	int d = ui_text_done();
+	if (!d) return;
+	snprintf(a, sizeof(a), "%s", ui_text_typed());
+	typing_stop();
+	if (d > 0) vmupro_addr_entered(cfg, a);
+}
+static void vmupro_addr_notes(const char** how, const char** second) {
+	static char line[300];
+	if (typing == TYPING_VMUPRO) {
+		snprintf(line, sizeof(line), "%s %s", tr("Type its address, then Enter (Esc: cancel):"), typed_shown(false));
+		*how = line, *second = NULL;
+		return;
+	}
+	*how = N_("Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Empty: found on the Wi-Fi each time.");
+	*second = vmuMsg[0] ? vmuMsg : NULL;
 }
 
 /* RetroAchievements' account (Integrations, #90; System's until then): one
@@ -3831,6 +3905,8 @@ static void page_action(Config* cfg, const char* id) {
 	else if (!strcmp(id, "@ra")) ra_action();
 	else if (!strcmp(id, "@cocoon")) cocoon_action(cfg);
 	else if (!strcmp(id, "@esde") && esde_present()) esde_action();
+	else if (!strcmp(id, "@vmu_cards")) vmusync_open(cfg, NULL);
+	else if (!strcmp(id, "@vmupro_addr")) vmupro_addr_action(cfg);
 	else if (retrodx_row(id)) retrodx_row_use(cfg, id, 1);
 }
 
@@ -3853,6 +3929,8 @@ static const char* action_label(const char* id) {
 	if (!strcmp(id, "@hotkeys")) return N_("Hotkeys");
 	if (!strcmp(id, "@cocoon")) return N_("Export player files");
 	if (!strcmp(id, "@esde")) return N_("RetroDS in ES-DE");
+	if (!strcmp(id, "@vmu_cards")) return N_("VMU cards");
+	if (!strcmp(id, "@vmupro_addr")) return N_("VMU Pro address");
 	if (!strcmp(id, "@ra_look")) return N_("Banner style");
 	if (!strcmp(id, "@ra")) {
 		char user[128];
@@ -3870,6 +3948,12 @@ static const char* action_value(const char* id) {
 	if (!strcmp(id, "@esde")) return !esde_present() ? N_("Not installed") : esde_integration_on() ? N_("On") : N_("Off");
 	if (retrodx_row(id)) return crcCfg ? retrodx_row_value(crcCfg, id) : NULL; /* (already in the player's language) */
 	if (!strcmp(id, "@ra_look")) return N_("Look and Feel");
+	if (!strcmp(id, "@vmupro_addr") && crcCfg) {
+		/* (an address is no word to translate) */
+		static char addr[64];
+		vmusync_address(crcCfg, addr, sizeof(addr));
+		return addr[0] ? addr : N_("Found on Wi-Fi");
+	}
 	if (!strcmp(id, "@ra")) {
 		/* (signed in: the user name, as the account's own words, not translated) */
 		static char user[128];
@@ -4266,6 +4350,7 @@ static void draw_pane_page(const Config* cfg, int scr, int page) {
 		char problem[400];
 		if (!rows[paneRow] && !strcmp(ids[paneRow], "@sgdb_key")) sgdb_key_notes(&t1, &t2, problem, sizeof(problem));
 		if (!rows[paneRow] && !strcmp(ids[paneRow], "@ra")) ra_notes(&t1, &t2, problem, sizeof(problem));
+		if (!rows[paneRow] && !strcmp(ids[paneRow], "@vmupro_addr")) vmupro_addr_notes(&t1, &t2);
 		/* (set smaller until it fits over the picture under it, as on the Thor's narrower screen; 55% at least) */
 		int cap = px * 4;
 		for (;;) {
@@ -4608,6 +4693,7 @@ static void system_action(Config* cfg, int row) {
 /* one frame of input for the pages; false when Settings should close */
 static bool settings_pages_input(Config* cfg, int ls) {
 	sgdb_key_poll();
+	vmupro_addr_poll(cfg);
 	ra_dialog_poll();
 	if (setPage >= 0 && setPage < SP_SYSTEM && setPages[setPage].groups) return pane_input(cfg, ls);
 	const Setting* rows[20];
@@ -6703,7 +6789,6 @@ static bool gameSetAsked;    /* the page's Settings for this game was chosen */
 static int pageStartItem = -1; /* the page's key the game was started with: the start's band leaves from it */
 
 static int pageGame = -1; /* the game whose page is open (its VMU card key: #175) */
-static void vmusync_open(const Config* cfg, const char* first);
 static void page_open_for(Config* cfg, int sel) {
 	pageGame = sel;
 	/* (its name as its profile has it, where it has one: the list's is the file's) */
