@@ -6,6 +6,72 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
 ## Unreleased
 
+- **Final Fantasy VI battles by touch:** the fight stays on one screen with
+  the party list where the battle windows used to be; the other screen holds
+  the touch battle menu in the game's original windows, font, portraits and
+  hand cursor (commands, Magic, Item, Lore, Rage, Dance, Magitek, Throw,
+  Tools, Blitz with codes, SwdTech with its gauge, and targets). Tapping
+  moves the game's cursor and presses A; the D-pad still drives the cursor,
+  and follows the buttons on the target page.
+- **Final Fantasy VI outside battle:** live party screen while you walk
+  (portraits, HP, MP, Time, Steps, Gp); menus and shops open on the second
+  screen; tapping advances dialogue.
+- **Final Fantasy VI title and opening:** the title screen sky (clouds and
+  lightning), the opening narration's scenes and the opening march's
+  snowfield extend across both screens.
+- **First-time setup:** files, look, game folders, PlayStation BIOS check,
+  game screen, pause menu, clips, art, achievements and updates, one page
+  each. Every step can be skipped; Settings > System > Setup runs it again.
+- **Menu haptics:** subtle haptic feedback (a light tick as you navigate
+  menus), using Android's built-in haptics. Toggle it in Look and Feel >
+  Menus > Haptics.
+- **Audio and frame pacing:** audio no longer crackles when a game runs
+  slightly under full speed, and at 120 Hz every frame holds for exactly
+  two refreshes. Match display rate is now on by default.
+- **Settings, tidied:** Back sits at the bottom left of every page; the hint
+  pill reflects the open page's buttons; in-game, Back opens the pause menu,
+  L2 / R2 switch between This game and All games, and L1 / R1 cycle tabs.
+- **The older pages redesigned** (#157): **the update screen** is a page,
+  not a small dialog: with two screens What's new is large on the top
+  screen, scrolled with the D-pad or a drag, and the buttons below say
+  what they do (B Later, X Skip this version, A Update now). Settings >
+  System > Updates has Automatic checks and Check now as rows.
+  **Hotkeys** and **Map Buttons** are Settings' rows: Map Buttons lists
+  every button with what it's mapped to, remaps any one alone, and Map all
+  buttons asks for each in turn. **The folder picker** is in Settings'
+  design, and on Android it is RetroDS's own (Internal storage and each SD
+  card, with the games of the folder's kind counted) when All files access
+  is allowed. **Settings' top screen** shows the page's name and picture,
+  not the game's art; Look and Feel shows each group's own preview there.
+- **Full-height game list:** the bottom band is gone, and the dock buttons
+  and pill float directly over the list.
+- **NFL 2K5 (Beta) through RetroDX:** detected in your Xbox games folder by
+  disc image; RetroDS installs RetroDX, sets it up on first launch and
+  starts the game there. Configure resolution, driver and folder under
+  Settings > Integrations > RetroDX (Beta). Bring your own disc.
+- **Translations** (#177): 2.0's new pages (the game page and its gallery,
+  Settings for this game, Run-ahead, Hotkeys, Map Buttons, the folder
+  picker, the update screen) read in all nine other languages, and the
+  folder picker's "Up to" row says "go up to" in each.
+- **Fixes:** Super Metroid's mini-map cover no longer clips a strip of the
+  room; Symphony of the Night's map cursor renders in its proper color and
+  pinch-to-zoom always releases cleanly; A Link to the Past's map takes
+  only the new area while the screen scrolls; Video clips and Clip frame rate stay per-game when
+  set under This game.
+  - **With the game on the top screen** (the AYN Thor's default, or Game
+    screen: Top) (#178), A Link to the Past's title sword and Yoshi's
+    Island's Toadies came down and up the screen below the game. Now the
+    game moves to the lower screen for those two scenes only, while its
+    picture is black, so they cross the screens as with the game below.
+  - **A game without a logo** (Games shown: All) no longer keeps the
+    previous game's logo on the game list's top screen (#179).
+  - **Run-ahead holds in Symphony of the Night from power-on** (#183): it
+    turned itself off about two seconds in, and the PlayStation quietly
+    started again from its BIOS. SwanStation refused a state it had just
+    saved itself; RetroDS's copy of it takes it back. A state of yours
+    saved at such a moment loads now too. If a frame still can't be taken
+    back, run-ahead is off for that game and a notice says so. Notices
+    too wide for the screen go on two lines.
 - **A page for each game** (#170): A on a game opens its page, with
   Continue already chosen, so A, A starts where you left off. The page
   shows the picture of where you were, your latest save states to start
