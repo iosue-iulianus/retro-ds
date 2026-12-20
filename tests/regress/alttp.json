@@ -324,6 +324,60 @@
    ]
   },
   {
+   "id": "alttp-title-sword-game-on-top",
+   "fresh_boot": true,
+   "rules": [
+    "ALTTP-14"
+   ],
+   "settings": {
+    "swap": 0
+   },
+   "expect": "#178: with the game on the top screen (Game screen: Top screen, as the Thor and the Pocket DS have it), from power-on the game is on the lower screen through its intro. sword: the title on the lower screen, the top screen black, the sword on its way. sword2: the title's sword coming down the top screen above the game. START at the title: in the black before the file select, the game goes back up. select: the file select on the top screen, the logo below.",
+   "script": [
+    "824 SHOT:sword",
+    "840 SHOT:sword2",
+    "1150 START",
+    "1156 -",
+    "1300 SHOT:select"
+   ],
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game on the lower screen for the intro, back on top after it",
+     "match": "screens: the game on the lower screen for the intro \\(#178\\)\\n(.*\\n)*?screens: the game on the top screen for the intro \\(#178\\)"
+    },
+    {
+     "type": "not_uniform",
+     "shot": "sword",
+     "screen": "bottom",
+     "color": "000000",
+     "what": "the title is on the lower screen"
+    },
+    {
+     "type": "not_uniform",
+     "shot": "sword2",
+     "screen": "top",
+     "color": "000000",
+     "what": "the sword comes down the top screen"
+    },
+    {
+     "type": "not_uniform",
+     "shot": "sword2",
+     "screen": "bottom",
+     "color": "000000",
+     "what": "the title is still on the lower screen as the sword comes"
+    },
+    {
+     "type": "not_uniform",
+     "shot": "select",
+     "screen": "top",
+     "color": "000000",
+     "what": "the file select is on the top screen"
+    }
+   ]
+  },
+  {
    "id": "alttp-into-a-house",
    "rules": [
     "ALTTP-8",
