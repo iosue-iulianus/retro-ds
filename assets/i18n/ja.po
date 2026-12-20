@@ -2003,7 +2003,7 @@ msgid "Up to %d patches can be on at once"
 msgstr "同時にオンにできるパッチは最大 %d 個です"
 
 msgid "Up to %s"
-msgstr "最大 %s"
+msgstr "%s へ戻る"
 
 msgid "Update now"
 msgstr "今すぐ更新"
@@ -4090,3 +4090,251 @@ msgstr "RetroDX がゲームを描く鮮明さ: 1x は Xbox 本来の解像度�
 
 msgid "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."
 msgstr "解像度、グラフィックドライバー、FPS を表示: 左右で選びます。少し後に RetroDX に送られます。"
+
+msgid "%d clip"
+msgid_plural "%d clips"
+msgstr[0] "%d 本のクリップ"
+
+msgid "%d PlayStation game here"
+msgid_plural "%d PlayStation games here"
+msgstr[0] "ここに PlayStation のゲームが %d 本"
+
+msgid "%d screenshot"
+msgid_plural "%d screenshots"
+msgstr[0] "%d 枚のスクリーンショット"
+
+msgid "%d Super Nintendo game here"
+msgid_plural "%d Super Nintendo games here"
+msgstr[0] "ここにスーパーファミコンのゲームが %d 本"
+
+msgid "%d Xbox game here"
+msgid_plural "%d Xbox games here"
+msgstr[0] "ここに Xbox のゲームが %d 本"
+
+msgid "%ld h %02ld m"
+msgstr "%ld時間%02ld分"
+
+msgid "%ld min"
+msgstr "%ld分"
+
+msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B."
+msgstr "ホットキーボタンは %s、組み合わせは Start、R1、L1、X、Y、B。"
+
+msgid "%s is %s now."
+msgstr "%s は %s になりました。"
+
+msgid "%s is %s now. %s has none."
+msgstr "%s は %s になりました。%s は割り当てなしです。"
+
+msgid "%s, Select, Start or L3. Tap to keep it as it is."
+msgstr "%s、Select、Start、L3。タップでそのままにします。"
+
+msgid "1 frame"
+msgstr "1 フレーム"
+
+msgid "2 frames"
+msgstr "2 フレーム"
+
+msgid "A new game"
+msgstr "はじめから"
+
+msgid "A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help."
+msgstr "A: ゲームのページ。X: すぐにプレイ。Y: ゲームのアート (SteamGridDB オン時)。R2: 下のボタン (リストかグリッドもここ)、L2 で戻る。START: 設定。SELECT: このヘルプ。"
+
+msgid "achievements"
+msgstr "実績"
+
+msgid "Almost there"
+msgstr "あと少し"
+
+msgid "As all games"
+msgstr "全ゲームと同じ"
+
+msgid "Asks for every button in turn, one a page."
+msgstr "ボタンを 1 ページに 1 つずつ順番に聞きます。"
+
+msgid "Automatic checks"
+msgstr "自動確認"
+
+msgid "Axis %d"
+msgstr "軸 %d"
+
+msgid "Button %d"
+msgstr "ボタン %d"
+
+msgid "Changes here are saved for this game only."
+msgstr "ここでの変更はこのゲームだけに保存されます。"
+
+msgid "Checking for a new version..."
+msgstr "新しいバージョンを確認中..."
+
+msgid "Choose where to look."
+msgstr "探す場所を選んでください。"
+
+msgid "Clip"
+msgstr "クリップ"
+
+msgid "Continue"
+msgstr "つづきから"
+
+msgid "Controller: %s"
+msgstr "コントローラー: %s"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Delete?"
+msgstr "削除しますか?"
+
+msgid "From your save · %s"
+msgstr "セーブデータから · %s"
+
+msgid "In a game, hold the hotkey button and press another."
+msgstr "ゲーム中にホットキーボタンを押したまま、別のボタンを押します。"
+
+msgid "Internal storage"
+msgstr "内部ストレージ"
+
+msgid "It's the newest version."
+msgstr "最新バージョンです。"
+
+msgid "Kept as it was in %d s if nothing is pressed."
+msgstr "何も押さなければ %d 秒後にそのままになります。"
+
+msgid "Kept for every game."
+msgstr "すべてのゲームで使われます。"
+
+msgid "Kept in controllers.txt beside RetroDS's save states."
+msgstr "RetroDS のセーブステートと同じ場所の controllers.txt に保存されます。"
+
+msgid "Last played"
+msgstr "最後にプレイ"
+
+msgid "Last played %s"
+msgstr "最後にプレイ: %s"
+
+msgid "Less input delay, more work for the device. Frame buffer is off with it."
+msgstr "入力遅延が減り、本体の負荷が増えます。オンの間フレームバッファはオフになります。"
+
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
+msgstr "入力遅延が減り、本体の負荷が増えます。Duo では、Yoshi's Island の 2 フレームにはパフォーマンスモード「中」が必要です (ビデオクリップがオンなら「高」)。"
+
+msgid "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo."
+msgstr "入力遅延が減り、本体の負荷が増えます。ビデオクリップがオンのとき、Duo では Yoshi's Island と Symphony of the Night にパフォーマンスモード「高」が必要です。"
+
+msgid "Map all buttons"
+msgstr "すべてのボタンを割り当て"
+
+msgid "No PlayStation games here"
+msgstr "ここに PlayStation のゲームはありません"
+
+msgid "No Super Nintendo games here"
+msgstr "ここにスーパーファミコンのゲームはありません"
+
+msgid "No Xbox games here"
+msgstr "ここに Xbox のゲームはありません"
+
+msgid "Not played yet"
+msgstr "まだプレイしていません"
+
+msgid "Nothing changed."
+msgstr "何も変更していません。"
+
+msgid "Nothing on this page can be set for one game."
+msgstr "このページの項目はゲームごとには設定できません。"
+
+msgid "Off while Run-ahead is on: it would add back a frame of delay"
+msgstr "ランアヘッドがオンの間はオフ: 1 フレームの遅延が戻ってしまうため"
+
+msgid "Open"
+msgstr "開く"
+
+msgid "played"
+msgstr "プレイ"
+
+msgid "Press it"
+msgstr "押してください"
+
+msgid "Push it"
+msgstr "倒してください"
+
+msgid "Quick save"
+msgstr "クイックセーブ"
+
+msgid "Reset to defaults"
+msgstr "初期値に戻す"
+
+msgid "Run-ahead"
+msgstr "ランアヘッド"
+
+msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device."
+msgstr "ランアヘッドを一時オフにしました: オンではゲームがフルスピードを保てませんでした。本体のパフォーマンスモードを上げてみてください。"
+
+msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
+msgstr "ランアヘッドを 1 フレームに下げました: 2 フレームではゲームがフルスピードを保てませんでした。本体のパフォーマンスモードを上げてみてください。"
+
+msgid "Scroll"
+msgstr "スクロール"
+
+msgid "SD card (%s)"
+msgstr "SD カード (%s)"
+
+msgid "Set for now, but controllers.txt couldn't be written."
+msgstr "今は設定されていますが、controllers.txt に書き込めませんでした。"
+
+msgid "Settings for this game"
+msgstr "このゲームの設定"
+
+msgid "Share"
+msgstr "共有"
+
+msgid "Sharing is on Android: the file is %s"
+msgstr "共有は Android で行えます。ファイル: %s"
+
+msgid "Skip this button"
+msgstr "このボタンをスキップ"
+
+msgid "Skipped in %d s if nothing is pressed."
+msgstr "何も押さなければ %d 秒後にスキップします。"
+
+msgid "Storage"
+msgstr "ストレージ"
+
+msgid "Tap to keep it as it is."
+msgstr "タップでそのままにします。"
+
+msgid "Tap to set none."
+msgstr "タップで割り当てなしにします。"
+
+msgid "Today, %s"
+msgstr "今日 %s"
+
+msgid "Up to Storage"
+msgstr "ストレージへ戻る"
+
+msgid "What's new in v%s"
+msgstr "v%s の新機能"
+
+msgid "Where RetroDS reads your games from and keeps their saves and its own files. A folder's row opens the folder picker."
+msgstr "RetroDS がゲームを読み込み、そのセーブと自身のファイルを保存する場所。フォルダの行を選ぶとフォルダ選択が開きます。"
+
+msgid "Where you left off"
+msgstr "中断したところ"
+
+msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
+msgstr "ビデオクリップがオンのとき、Duo の Symphony of the Night でランアヘッドを使うにはパフォーマンスモード「高」が必要です。そうでなければランアヘッドは自動でオフになります。"
+
+msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "ビデオクリップがオンのとき、Duo の Yoshi's Island でランアヘッド 2 フレームを使うにはパフォーマンスモード「高」が必要です。そうでなければランアヘッドは 1 になります。"
+
+msgid "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
+msgstr "X で選んだゲームを始めます。A でそのページを開きます: 中断したところ、セーブステート、実績、クリップ。ゲームを閉じると今の場所が保存され、次に始めるとそこから再開します (設定 > ゲーム中)。"
+
+msgid "Yesterday, %s"
+msgstr "昨日 %s"
+
+msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "Duo の Yoshi's Island でランアヘッド 2 フレームを使うにはパフォーマンスモード「中」が必要です。そうでなければランアヘッドは 1 になります。"
+
+msgid "Your clips and screenshots of this game, newest first."
+msgstr "このゲームのクリップとスクリーンショット (新しい順)。"

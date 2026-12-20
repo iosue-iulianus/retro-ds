@@ -34,7 +34,7 @@ typedef struct {
 	char note[200];           /* what the last press did (amber) */
 } View_;
 
-static const char* const pageNames[N_PAGES] = { "Game", "Screens", N_("Look"), "Controls", "Fast forward", "System", N_("This game") };
+static const char* const pageNames[N_PAGES] = { "Game", N_("Screens"), N_("Look"), "Controls", "Fast forward", "System", N_("This game") };
 
 /* this page's rows: the pause menu's, without its buttons ("@overlay", "@bug") and the one
  * setting that is the app's, not a game's (Pause menu) */

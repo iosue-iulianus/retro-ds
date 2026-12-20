@@ -5126,7 +5126,7 @@ static void states_dir_pick(Config* cfg) {
 	bool byHand = cfg->raStateDir[0] != 0;
 	/* (opens at the folder now, else where ROCKNIX or BananaOS keep RetroArch's states; else home) */
 	const char* start = found ? dir : file_exists("/storage/roms") ? "/storage/roms/savestates" : "/data/states";
-	const FolderAsk ask = { "RetroArch's state folder", start, FC_STATES, byHand ? "Automatic" : NULL, false, false };
+	const FolderAsk ask = { N_("RetroArch's state folder"), start, FC_STATES, byHand ? "Automatic" : NULL, false, false };
 	FolderPick r = folder_pick(&ask, chosen, sizeof(chosen));
 	if (r == FOLDER_CANCEL) return;
 	if (r == FOLDER_CHOSEN) {
@@ -5185,7 +5185,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		          : rowKind[i] == ROW_RESET  ? (confirmRow == i ? N_("Reset all settings?"): N_("Reset settings to defaults"))
 		          : rowKind[i] == ROW_DELCFG ? (confirmRow == i ? N_("Delete per-game settings?"): N_("Delete per-game settings"))
 		          : rowKind[i] == ROW_STATES ? (shared ? N_("Save states: Shared with RetroArch"): N_("Save states: RetroDS's own"))
-		          : rowKind[i] == ROW_STATES_DIR ? "RetroArch's state folder"
+		          : rowKind[i] == ROW_STATES_DIR ? N_("RetroArch's state folder")
 		          : rowKind[i] == ROW_PERF   ? (cfg->perfMax ? N_("Performance: Set to max"): N_("Performance: Let the system decide"))
 		          : rowKind[i] == ROW_BUG    ? N_("Submit a bug report")
 		          : rowKind[i] == ROW_SETUP  ? N_("Setup")

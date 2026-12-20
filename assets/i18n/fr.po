@@ -2007,7 +2007,7 @@ msgid "Up to %d patches can be on at once"
 msgstr "Jusqu'à %d patchs peuvent être activés en même temps"
 
 msgid "Up to %s"
-msgstr "Jusqu'à %s"
+msgstr "Remonter à %s"
 
 msgid "Update now"
 msgstr "Mettre à jour"
@@ -4094,3 +4094,256 @@ msgstr "La netteté avec laquelle RetroDX dessine le jeu : 1x est la résolution
 
 msgid "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."
 msgstr "Résolution, Pilote graphique et Afficher les FPS : Gauche et Droite pour choisir ; c'est envoyé à RetroDX un instant après."
+
+msgid "%d clip"
+msgid_plural "%d clips"
+msgstr[0] "%d clip"
+msgstr[1] "%d clips"
+
+msgid "%d PlayStation game here"
+msgid_plural "%d PlayStation games here"
+msgstr[0] "%d jeu PlayStation ici"
+msgstr[1] "%d jeux PlayStation ici"
+
+msgid "%d screenshot"
+msgid_plural "%d screenshots"
+msgstr[0] "%d capture"
+msgstr[1] "%d captures"
+
+msgid "%d Super Nintendo game here"
+msgid_plural "%d Super Nintendo games here"
+msgstr[0] "%d jeu Super Nintendo ici"
+msgstr[1] "%d jeux Super Nintendo ici"
+
+msgid "%d Xbox game here"
+msgid_plural "%d Xbox games here"
+msgstr[0] "%d jeu Xbox ici"
+msgstr[1] "%d jeux Xbox ici"
+
+msgid "%ld h %02ld m"
+msgstr "%ld h %02ld min"
+
+msgid "%ld min"
+msgstr "%ld min"
+
+msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B."
+msgstr "%s comme touche de raccourci, avec Start, R1, L1, X, Y et B."
+
+msgid "%s is %s now."
+msgstr "%s est maintenant %s."
+
+msgid "%s is %s now. %s has none."
+msgstr "%s est maintenant %s. %s n'en a plus."
+
+msgid "%s, Select, Start or L3. Tap to keep it as it is."
+msgstr "%s, Select, Start ou L3. Touchez pour le laisser tel quel."
+
+msgid "1 frame"
+msgstr "1 image"
+
+msgid "2 frames"
+msgstr "2 images"
+
+msgid "A new game"
+msgstr "Nouvelle partie"
+
+msgid "A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help."
+msgstr "A : la page d'un jeu. X : le lancer tout de suite. Y : ses visuels (avec SteamGridDB activé). R2 : les boutons du bas, dont liste ou grille, L2 retour. START : Réglages. SELECT : cette aide."
+
+msgid "achievements"
+msgstr "succès"
+
+msgid "Almost there"
+msgstr "Presque"
+
+msgid "As all games"
+msgstr "Comme tous les jeux"
+
+msgid "Asks for every button in turn, one a page."
+msgstr "Demande chaque bouton à tour de rôle, un par page."
+
+msgid "Automatic checks"
+msgstr "Vérifications automatiques"
+
+msgid "Axis %d"
+msgstr "Axe %d"
+
+msgid "Button %d"
+msgstr "Bouton %d"
+
+msgid "Changes here are saved for this game only."
+msgstr "Les modifications ici ne valent que pour ce jeu."
+
+msgid "Checking for a new version..."
+msgstr "Recherche d'une nouvelle version..."
+
+msgid "Choose where to look."
+msgstr "Choisissez où chercher."
+
+msgid "Clip"
+msgstr "Clip"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Controller: %s"
+msgstr "Manette : %s"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete?"
+msgstr "Supprimer ?"
+
+msgid "From your save · %s"
+msgstr "Depuis votre sauvegarde · %s"
+
+msgid "In a game, hold the hotkey button and press another."
+msgstr "En jeu, maintenez la touche de raccourci et appuyez sur une autre."
+
+msgid "Internal storage"
+msgstr "Stockage interne"
+
+msgid "It's the newest version."
+msgstr "C'est la version la plus récente."
+
+msgid "Kept as it was in %d s if nothing is pressed."
+msgstr "Laissé tel quel dans %d s si rien n'est pressé."
+
+msgid "Kept for every game."
+msgstr "Valable pour tous les jeux."
+
+msgid "Kept in controllers.txt beside RetroDS's save states."
+msgstr "Enregistré dans controllers.txt à côté des états sauvegardés de RetroDS."
+
+msgid "Last played"
+msgstr "Dernière partie"
+
+msgid "Last played %s"
+msgstr "Dernière partie : %s"
+
+msgid "Less input delay, more work for the device. Frame buffer is off with it."
+msgstr "Moins de latence, plus de travail pour l'appareil. Le tampon d'image est désactivé avec."
+
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
+msgstr "Moins de latence, plus de travail pour l'appareil. Sur le Duo, Yoshi's Island demande le mode de performances moyen pour 2 images (élevé avec Clips vidéo activé)."
+
+msgid "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo."
+msgstr "Moins de latence, plus de travail pour l'appareil. Avec Clips vidéo activé, Yoshi's Island et Symphony of the Night demandent le mode de performances élevé sur le Duo."
+
+msgid "Map all buttons"
+msgstr "Assigner tous les boutons"
+
+msgid "No PlayStation games here"
+msgstr "Aucun jeu PlayStation ici"
+
+msgid "No Super Nintendo games here"
+msgstr "Aucun jeu Super Nintendo ici"
+
+msgid "No Xbox games here"
+msgstr "Aucun jeu Xbox ici"
+
+msgid "Not played yet"
+msgstr "Pas encore joué"
+
+msgid "Nothing changed."
+msgstr "Rien n'a changé."
+
+msgid "Nothing on this page can be set for one game."
+msgstr "Rien sur cette page ne peut être réglé pour un seul jeu."
+
+msgid "Off while Run-ahead is on: it would add back a frame of delay"
+msgstr "Désactivé tant que Run-ahead est activé : il rajouterait une image de latence"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "played"
+msgstr "de jeu"
+
+msgid "Press it"
+msgstr "Appuyez dessus"
+
+msgid "Push it"
+msgstr "Poussez-le"
+
+msgid "Quick save"
+msgstr "Sauvegarde rapide"
+
+msgid "Reset to defaults"
+msgstr "Rétablir les réglages par défaut"
+
+msgid "Run-ahead"
+msgstr "Run-ahead"
+
+msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device."
+msgstr "Run-ahead est désactivé pour l'instant : le jeu ne pouvait pas garder sa pleine vitesse avec. Essayez un mode de performances plus élevé sur votre appareil."
+
+msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
+msgstr "Run-ahead réduit à 1 image : le jeu ne pouvait pas garder sa pleine vitesse avec 2. Essayez un mode de performances plus élevé sur votre appareil."
+
+msgid "Scroll"
+msgstr "Faire défiler"
+
+msgid "SD card (%s)"
+msgstr "Carte SD (%s)"
+
+msgid "Set for now, but controllers.txt couldn't be written."
+msgstr "Appliqué pour l'instant, mais controllers.txt n'a pas pu être écrit."
+
+msgid "Settings for this game"
+msgstr "Réglages de ce jeu"
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "Sharing is on Android: the file is %s"
+msgstr "Le partage se fait sur Android : le fichier est %s"
+
+msgid "Skip this button"
+msgstr "Ignorer ce bouton"
+
+msgid "Skipped in %d s if nothing is pressed."
+msgstr "Ignoré dans %d s si rien n'est pressé."
+
+msgid "Storage"
+msgstr "Stockage"
+
+msgid "Tap to keep it as it is."
+msgstr "Touchez pour le laisser tel quel."
+
+msgid "Tap to set none."
+msgstr "Touchez pour n'en assigner aucun."
+
+msgid "Today, %s"
+msgstr "Aujourd'hui, %s"
+
+msgid "Up to Storage"
+msgstr "Remonter à Stockage"
+
+msgid "What's new in v%s"
+msgstr "Nouveautés de la v%s"
+
+msgid "Where RetroDS reads your games from and keeps their saves and its own files. A folder's row opens the folder picker."
+msgstr "Où RetroDS lit vos jeux et garde leurs sauvegardes et ses propres fichiers. La ligne d'un dossier ouvre le sélecteur de dossiers."
+
+msgid "Where you left off"
+msgstr "Là où vous vous êtes arrêté"
+
+msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
+msgstr "Avec Clips vidéo activé, Symphony of the Night demande le mode de performances élevé sur le Duo pour Run-ahead. Sinon, Run-ahead se désactive tout seul."
+
+msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "Avec Clips vidéo activé, Yoshi's Island demande le mode de performances élevé sur le Duo pour 2 images de Run-ahead. Sinon, Run-ahead passe à 1."
+
+msgid "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
+msgstr "X lance le jeu sélectionné. A ouvre sa page : là où vous vous êtes arrêté, vos états sauvegardés, succès et clips. Fermer un jeu sauvegarde où vous en êtes, et le relancer reprend à cet endroit (Réglages > En jeu)."
+
+msgid "Yesterday, %s"
+msgstr "Hier, %s"
+
+msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "Yoshi's Island demande le mode de performances moyen sur le Duo pour 2 images de Run-ahead. Sinon, Run-ahead passe à 1."
+
+msgid "Your clips and screenshots of this game, newest first."
+msgstr "Vos clips et captures de ce jeu, les plus récents d'abord."

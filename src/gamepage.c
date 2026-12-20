@@ -644,7 +644,7 @@ void gamepage_draw(int scr, SDL_Rect in) {
 		bool on = pg.sel == item;
 		if (k > 0.5f && pg.bare != item) ui_key(scr, b, px * 3, on ? KEY_SEL : KEY_PLAIN);
 		if (pg.bare == item) on = false;
-		const char* label = i == 2 ? "Gallery" : i ? "Settings for this game" : "Achievements";
+		const char* label = i == 2 ? "Gallery" : i ? N_("Settings for this game") : "Achievements";
 		SDL_Color c = on ? ui_ink_on(ui_key_mid(KEY_SEL)) : pg.bare == item ? ink : P_TEXT;
 		if (i == 2) {
 			/* (how many, after the word, in the value's colour) */
