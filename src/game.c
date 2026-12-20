@@ -153,6 +153,7 @@ static bool ahead_hold(void);
 static int aheadCut;
 static double aheadMs; /* what the last aheadTimed turns with run-ahead took to emulate, all told (the frames, RetroAchievements, the sound and a clip's) */
 static int aheadTimed;
+static bool aheadOffSaid; /* the player told that a state didn't load back (#183) */
 static int run_ahead_most(void) {
 	int n = (cfg->runAhead > RUN_AHEAD_MOST ? RUN_AHEAD_MOST : cfg->runAhead) - aheadCut;
 	return n < 0 ? 0 : n;
@@ -166,7 +167,7 @@ static int run_ahead_most(void) {
 static bool aheadWaits;
 static int run_ahead(void) {
 	int n = run_ahead_most();
-	return n > 0 && !aheadWaits && !ahead_hold() ? n : 0;
+	return n > 0 && !aheadWaits && !emu.aheadBroken && !ahead_hold() ? n : 0;
 }
 /* Once a turn, between frames. Every five seconds of play with run-ahead:
  * if a turn's emulation (the frames, RetroAchievements, the sound, a
@@ -182,6 +183,17 @@ static void ahead_keep_up(double frameMs, bool paced) {
 	if (hidden != hiddenAt) hiddenAt = hidden, quiet = 0;
 	else if (quiet < (1 << 20)) ++quiet;
 	aheadWaits = paced && quiet < 30;
+	/* #183: a frame run ahead the core couldn't take back (emu_frame_ahead)
+	 * ends run-ahead for the game; the player is told, as for the
+	 * lowering below. SwanStation resets the console when it refuses one
+	 * (its own states, since scripts/cores/swanstation-states.patch, it
+	 * takes back) */
+	if (emu.aheadBroken && run_ahead_most() > 0 && !aheadOffSaid) {
+		aheadOffSaid = true;
+		fprintf(stderr, "frame %llu: run-ahead off for this game: a state didn't load back\n", (unsigned long long) frameCount);
+		if (emu.sys->id == SYS_PSX) ui_osd_long("Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted.");
+		else ui_osd_long("Run-ahead is off until you open the game again: a frame couldn't be taken back.");
+	}
 	if (aheadTimed < 300) return;
 	double ms = aheadMs / aheadTimed, most = frameMs * 0.92;
 	aheadMs = 0, aheadTimed = 0;
@@ -190,7 +202,11 @@ static void ahead_keep_up(double frameMs, bool paced) {
 		if (run_ahead()) fprintf(stderr, "frame %llu: run-ahead %d: %.2f ms a frame of %.1f (kept)\n", (unsigned long long) frameCount, run_ahead(), ms, frameMs);
 		return;
 	}
-	if (!paced || ms <= most || run_ahead_most() <= 0) return;
+	/* RETRODS_RUN_AHEAD_SLOW=1 (a case, #183): every five seconds taken as
+	 * too slow, paced or not: the notices below at any screen's size */
+	static int slow = -1;
+	if (slow < 0) slow = getenv("RETRODS_RUN_AHEAD_SLOW") != NULL;
+	if ((!slow && (!paced || ms <= most)) || run_ahead_most() <= 0) return;
 	++aheadCut;
 	int n = run_ahead_most();
 	fprintf(stderr, "frame %llu: run-ahead %d took %.1f ms a frame of %.1f: %d from here on (this run)\n", (unsigned long long) frameCount, n + 1, ms, frameMs, n);
@@ -3127,11 +3143,53 @@ static int small_text_px(int s, int gap) {
  * bottom screen), in the band below the picture, at the FPS counter's size. */
 bool shotPending; /* Take Screenshot: capture the next frame drawn */
 
+/* a Chinese or Japanese character starts at t (kana, the ideographs, their
+ * punctuation and full-width forms; not Hangul: Korean spaces its words) */
+static bool osd_cjk(const char* t) {
+	unsigned char c = (unsigned char) *t;
+	return (c >= 0xE3 && c <= 0xE9) || c == 0xEF;
+}
+/* closing punctuation a line mustn't start with: 、。，：！？ */
+static bool osd_closing(const char* t) {
+	static const char* const close[] = { "\u3001", "\u3002", "\uFF0C", "\uFF1A", "\uFF01", "\uFF1F" };
+	for (size_t k = 0; k < SDL_arraysize(close); ++k) {
+		if (!strncmp(t, close[k], strlen(close[k]))) return true;
+	}
+	return false;
+}
+
+/* Where a notice too wide for one line breaks into two (#183): at a space,
+ * or between Chinese or Japanese characters, the place nearest its middle
+ * by width, so the wider line is as short as it can be. Worked out once a
+ * notice. */
+static int osd_split(const char* t, int cap) {
+	static char last[512];
+	static int at;
+	if (!strcmp(t, last)) return at;
+	snprintf(last, sizeof last, "%s", t);
+	at = -1;
+	int best = 1 << 30, prev = 0; /* (prev: where the character before i starts) */
+	char a[512];
+	for (int i = 1; t[i]; ++i) {
+		if ((t[i] & 0xC0) == 0x80) continue; /* (inside a character) */
+		const int before = prev;
+		prev = i;
+		if (t[i] != ' ' && (!(osd_cjk(t + i) || osd_cjk(t + before)) || osd_closing(t + i) || t[before] == ' ')) continue;
+		snprintf(a, sizeof a, "%.*s", i, t);
+		const char* b = t + i + (t[i] == ' ');
+		int w = SDL_max(ui_font_width(TF_BOLD, cap, a), ui_font_width(TF_BOLD, cap, b));
+		if (w < best) best = w, at = i;
+	}
+	return at;
+}
+
 static void draw_osd(void) {
 	/* plain words, no box (the owner, Dec 7, 2026): centred at the foot of the
 	 * screen where the menu hint sits, fading in and out, a soft dark glow
 	 * behind them so they read over any picture, and for a save, a load, an
-	 * undo or a resume the menu's own icon in front */
+	 * undo or a resume the menu's own icon in front. Too wide for the screen
+	 * even made smaller (a translation, the Thor's narrow bottom screen): on
+	 * two lines (#183) */
 	const char* osd = ui_osd_text();
 	if (!osd || menuOpen || shotPending || barShown > 0) return; /* (the quick bar shows it) */
 	float fade = ui_osd_fade();
@@ -3148,8 +3206,30 @@ static void draw_osd(void) {
 		tw = ui_font_width(TF_BOLD, cap, osd);
 		isz = cap * 17 / 10, gap = icon != PI_NONE ? cap * 7 / 10 : 0, iw = icon != PI_NONE ? isz : 0;
 	}
-	int x0 = (r.w - (iw + gap + tw)) / 2, tx = x0 + iw + gap;
-	SDL_Rect ib = { x0, cy - isz / 2, isz, isz };
+	char line[2][512];
+	int lines = 1, lw[2] = { tw, 0 };
+	snprintf(line[0], sizeof line[0], "%s", osd);
+	int at = iw + gap + tw > r.w - m * 2 ? osd_split(osd, (int) (px * 6)) : -1;
+	if (at > 0) {
+		lines = 2;
+		snprintf(line[0], sizeof line[0], "%.*s", at, osd);
+		snprintf(line[1], sizeof line[1], "%s", osd + at + (osd[at] == ' '));
+		for (cap = px * 6;; --cap) {
+			isz = cap * 17 / 10, gap = icon != PI_NONE ? cap * 7 / 10 : 0, iw = icon != PI_NONE ? isz : 0;
+			lw[0] = ui_font_width(TF_BOLD, cap, line[0]), lw[1] = ui_font_width(TF_BOLD, cap, line[1]);
+			if (iw + gap + SDL_max(lw[0], lw[1]) <= r.w - m * 2 || cap <= px * 3) break;
+		}
+		tw = SDL_max(lw[0], lw[1]);
+		static char said[512]; /* (the log: once a notice) */
+		if (strcmp(said, osd)) {
+			snprintf(said, sizeof said, "%s", osd);
+			fprintf(stderr, "notice on two lines: %d and %d px wide, %d to fit in (%s)\n", lw[0], lw[1], r.w - m * 2 - iw - gap,
+			        tw <= r.w - m * 2 - iw - gap ? "fits" : "DOESN'T FIT");
+		}
+	}
+	int lh = cap * 19 / 10; /* (the lines' distance: the first above the foot's line) */
+	int x0 = (r.w - (iw + gap + tw)) / 2;
+	SDL_Rect ib = { x0, cy - (lines - 1) * lh / 2 - isz / 2, isz, isz };
 	/* the glow: the words and icon in black, a little round them, two rings */
 	int d = SDL_max(1, (int) (px * 0.9f));
 	for (int ring = 1; ring <= 2; ++ring) {
@@ -3158,13 +3238,19 @@ static void draw_osd(void) {
 		for (int k = 0; k < 8; ++k) {
 			static const int ox[8] = { 1, 1, 0, -1, -1, -1, 0, 1 }, oy[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
 			int dx = ox[k] * d * ring, dy = oy[k] * d * ring + d; /* (a touch lower: light from above) */
-			ui_font_text(s, TF_BOLD, tx + dx, cy + dy, cap, osd, sh, -1);
+			for (int l = 0; l < lines; ++l) {
+				int tx = x0 + iw + gap + (lines > 1 ? (tw - lw[l]) / 2 : 0);
+				ui_font_text(s, TF_BOLD, tx + dx, cy - (lines - 1 - l) * lh + dy, cap, line[l], sh, -1);
+			}
 			if (icon != PI_NONE) pause_icon(s, icon, (SDL_Rect) { ib.x + dx, ib.y + dy, ib.w, ib.h }, isz, sh, sh);
 		}
 	}
 	SDL_Color ink = { 255, 255, 255, (Uint8) (255 * fade) };
 	if (icon != PI_NONE) pause_icon(s, icon, ib, isz, ink, (SDL_Color) { 0, 0, 0, 0 });
-	ui_font_text(s, TF_BOLD, tx, cy, cap, osd, ink, -1);
+	for (int l = 0; l < lines; ++l) {
+		int tx = x0 + iw + gap + (lines > 1 ? (tw - lw[l]) / 2 : 0);
+		ui_font_text(s, TF_BOLD, tx, cy - (lines - 1 - l) * lh, cap, line[l], ink, -1);
+	}
 }
 
 /* The game's logo at its own size (GEN-1) onto a cw x ch canvas: k canvas
@@ -3957,7 +4043,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	sceneBelow = false, sceneNow = true; /* (#178: the game's first scene's screen at once) */
 	frameCount = 0;
 	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
-	aheadCut = 0, aheadMs = 0, aheadTimed = 0; /* (run-ahead: each game starts with what the setting says) */
+	aheadCut = 0, aheadMs = 0, aheadTimed = 0, aheadOffSaid = false; /* (run-ahead: each game starts with what the setting says) */
 	fprintf(stderr, "run-ahead: %s%s\n", cfg->runAhead <= 0 ? "off" : cfg->runAhead == 1 ? "1 frame" : "2 frames", cfg->runAhead > 0 && cfg->frameBuffer ? " (the frame buffer off with it)" : "");
 	mapAnimStart = 0; /* (the last game's count was further on) */
 	menuOpen = false;
@@ -4609,6 +4695,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					if (cfg->runAhead > 0) {
 						fprintf(stderr, "; run-ahead %d", run_ahead());
 						if (aheadCut) fprintf(stderr, " (set to %d: the game couldn't keep up)", cfg->runAhead);
+						else if (emu.aheadBroken) fprintf(stderr, " (off for this game: a state didn't load back)");
 						else if (aheadWaits) fprintf(stderr, " (waiting: a hidden copy of the core is at work)");
 						else if (!run_ahead()) fprintf(stderr, " (held: the second screen goes with the game's picture here)");
 					}

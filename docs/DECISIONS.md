@@ -134,6 +134,16 @@ are any.
   `retrods_hide` in bsnes's patch, for Super Mario World's status bar when
   the player hides it (SMW-21); hidden by default since Dec 3, 2026. The
   game itself is untouched. No other renderer patches.
+- **One fix to SwanStation's state check, the owner's exception** (Dec 20,
+  2026, #183): `scripts/cores/swanstation-states.patch` changes one bound
+  in its check of a state's timing events, from a frame to the core's own
+  CPU slice (a tenth of a second). It accepts only states inside the
+  core's own limit, so the exception can't grow: every other check stays
+  as SwanStation has it, and a state past the slice is still refused. Why:
+  the core refused a state it had just saved, two seconds into Symphony
+  of the Night from power-on, and a refused run-ahead state restarts the
+  PlayStation; a player's state saved at such a moment never loaded.
+  A load that still fails turns run-ahead off for the game and says so.
 - **Cheat codes as a game's settings, an exception** (Dec 6, 2026):
   Yoshi's Island's crying and beeps switches (YI-18). Off unless the
   player turns them on; never the game's file or its save.
