@@ -40,7 +40,10 @@ rm -rf "$P" && mkdir -p "$P/build" "$HERE/out"
 cp "$B/retrods_link.app.elf" "$P/build/$name.app.elf"
 cp "$VMUPRO_SDK/tools/packer/default_icon.bmp" "$P/icon.bmp"
 if [ "${APP:-}" = sync ]; then
-	sed -e 's/RetroDS Link test/RetroDS Sync/' -e 's/"0.1.0"/"1.0.0"/' metadata.json > "$P/metadata.json"
+	# (its own icon: RetroDS's logo with SYNC under it, make_icon.py; no
+	# transparent colour, so the logo's white stays)
+	cp "$HERE/icon-sync.bmp" "$P/icon.bmp"
+	sed -e 's/RetroDS Link test/RetroDS Sync/' -e 's/"0.1.0"/"1.0.0"/' -e 's/"icon_transparency": true/"icon_transparency": false/' metadata.json > "$P/metadata.json"
 elif [ -n "${PROBE:-}" ]; then
 	sed "s/RetroDS Link test/RetroDS probe: $PROBE/" metadata.json > "$P/metadata.json"
 else
