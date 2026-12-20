@@ -61,7 +61,12 @@ msgid_plural "%d games found."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gamepage.c src/mapper.c
+#: src/vmusync_page.c
+#, c-format
+msgid "%d games' cards to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr ""
+
+#: src/gamepage.c src/mapper.c src/vmusync_page.c
 #, c-format
 msgid "%d of %d"
 msgstr ""
@@ -69,6 +74,11 @@ msgstr ""
 #: src/mapper.c
 #, c-format
 msgid "%d of %d set for %s, kept in controllers.txt beside RetroDS's save states. The line for it is in retrods.log too: send it in to have it built into RetroDS for this device."
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "%d of 200 blocks free"
 msgstr ""
 
 #: src/pause_menu.c
@@ -99,6 +109,16 @@ msgid "%d RetroArch state here"
 msgid_plural "%d RetroArch states here"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "%d saves"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "%d saves, the newest %s"
+msgstr ""
 
 #: src/gamepage.c
 #, c-format
@@ -134,6 +154,16 @@ msgstr ""
 #: src/game.c src/pause_menu.c
 #, c-format
 msgid "%s"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "%s   %d blocks"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "%s   1 block"
 msgstr ""
 
 #: src/ra.c
@@ -201,6 +231,21 @@ msgstr ""
 msgid "%s, %s"
 msgstr ""
 
+#: src/vmusync_page.c
+#, c-format
+msgid "%s, on the Duo"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "%s, on the VMU Pro"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "%s, on the VMU Pro (card %d)"
+msgstr ""
+
 #: src/hotkeys.c
 #, c-format
 msgid "%s, Select, Start or L3. Tap to keep it as it is."
@@ -256,12 +301,21 @@ msgstr ""
 msgid "1 frame"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "1 game's card to copy. What a sync replaces is kept: the newest 5 of each card."
+msgstr ""
+
 #: src/config.c
 msgid "1 minute"
 msgstr ""
 
 #: src/config.c
 msgid "1 s"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "1 save, the newest %s"
 msgstr ""
 
 #: src/library.c
@@ -432,6 +486,18 @@ msgstr ""
 msgid "960 x 720"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "="
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "?"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "A card couldn't be written."
+msgstr ""
+
 #: src/retrodx.c
 msgid "A driver file"
 msgstr ""
@@ -442,6 +508,10 @@ msgstr ""
 
 #: src/config.c
 msgid "A frame around the picture, and on which screens."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "A game changed on both sides: choose its card first (Y, or A on its grid)."
 msgstr ""
 
 #: src/library.c
@@ -509,6 +579,14 @@ msgstr ""
 msgid "Add a note (optional): what happened, and what you expected to happen."
 msgstr ""
 
+#: src/library.c
+msgid "Address"
+msgstr ""
+
+#: src/library.c
+msgid "Address saved."
+msgstr ""
+
 #: src/ra.c
 #, c-format
 msgid "All %d"
@@ -560,7 +638,7 @@ msgstr ""
 msgid "Always on, applied first (RetroArch's way: a patch named as the ROM). %s"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "AM"
 msgstr ""
 
@@ -620,7 +698,7 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Apr"
 msgstr ""
 
@@ -674,7 +752,11 @@ msgstr ""
 msgid "Asks for every button in turn, one a page."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/vmusync_page.c
+msgid "At the sync:"
+msgstr ""
+
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Aug"
 msgstr ""
 
@@ -780,6 +862,14 @@ msgstr ""
 msgid "Blue"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Both changed since the last sync. Which card should both have?"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Both have saves, and they haven't been synced before. Which card should both have?"
+msgstr ""
+
 #: src/config.c
 msgid "Both screens"
 msgstr ""
@@ -868,7 +958,7 @@ msgstr ""
 msgid "Can't save in the chosen folder, files not moved: %s"
 msgstr ""
 
-#: src/android.c src/pause_menu.c
+#: src/android.c src/pause_menu.c src/vmusync_page.c
 msgid "Cancel"
 msgstr ""
 
@@ -890,6 +980,10 @@ msgstr ""
 
 #: src/gamesettings.c src/hotkeys.c src/library.c src/mapper.c
 msgid "Change"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Changed on both: choose"
 msgstr ""
 
 #: src/pause_menu.c
@@ -1082,6 +1176,16 @@ msgstr ""
 msgid "Connect a controller and try again."
 msgstr ""
 
+#: src/vmusync_page.c
+#, c-format
+msgid "Connected to the VMU Pro at %s"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Connecting to the VMU Pro at %s..."
+msgstr ""
+
 #: src/library.c
 msgid "Continue"
 msgstr ""
@@ -1111,6 +1215,36 @@ msgstr ""
 
 #: src/library.c
 msgid "Controls"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Copied %s."
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Copied to the Duo: %d cards."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Copied to the Duo: 1 card."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Copy to the Duo"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Copy to the Duo (your choice)"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Copy to the VMU Pro"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Copy to the VMU Pro (your choice)"
 msgstr ""
 
 #: src/config.c
@@ -1196,6 +1330,10 @@ msgid "Couldn't open Android's settings: allow All files access for RetroDS ther
 msgstr ""
 
 #: src/library.c
+msgid "Couldn't open the box for the address."
+msgstr ""
+
+#: src/library.c
 msgid "Couldn't open the box for the key."
 msgstr ""
 
@@ -1237,6 +1375,10 @@ msgstr ""
 #: src/update.c
 #, c-format
 msgid "Couldn't start installing the update: %s."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Couldn't start talking to the VMU Pro."
 msgstr ""
 
 #: src/retrodx.c src/update.c
@@ -1293,7 +1435,7 @@ msgstr ""
 msgid "Dark or light, and the color for what's selected. The rest of the setup is in your look."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Dec"
 msgstr ""
 
@@ -1306,8 +1448,18 @@ msgstr ""
 msgid "Del"
 msgstr ""
 
-#: src/library.c
+#: src/library.c src/vmusync_page.c
 msgid "Delete"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Delete %s from the Duo's card?"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Delete %s from the VMU Pro's card?"
 msgstr ""
 
 #: src/library.c
@@ -1320,6 +1472,11 @@ msgstr ""
 
 #: src/library.c
 msgid "Delete?"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Deleted %s. It's kept in the backups."
 msgstr ""
 
 #: src/library.c
@@ -1462,7 +1619,7 @@ msgstr ""
 msgid "Fast forwarding..."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Feb"
 msgstr ""
 
@@ -1472,6 +1629,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Fill: the art covers the top screen, sides cut off. Banner: all of it across the top. Only on games with a SteamGridDB hero."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Find VMU Pro"
 msgstr ""
 
 #: src/library.c
@@ -1500,6 +1661,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Found a problem? Submit a bug report (Settings > System, or a game's menu) saves one to send: github.com/iosue-iulianus/retro-ds/issues"
+msgstr ""
+
+#: src/library.c
+msgid "Found on Wi-Fi"
 msgstr ""
 
 #: src/config.c
@@ -1804,11 +1969,23 @@ msgstr ""
 msgid "Internal storage"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "It's kept in the backups."
+msgstr ""
+
 #: src/library.c
 msgid "It's the newest version."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/library.c
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Empty: found on the Wi-Fi each time."
+msgstr ""
+
+#: src/library.c
+msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Leave it empty to find it each time."
+msgstr ""
+
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Jan"
 msgstr ""
 
@@ -1816,16 +1993,24 @@ msgstr ""
 msgid "Japan"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Jul"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Jun"
 msgstr ""
 
 #: src/library.c
 msgid "Keep saves next to the games"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Keep the Duo's"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Keep the VMU Pro's"
 msgstr ""
 
 #: src/hotkeys.c src/mapper.c
@@ -1960,6 +2145,10 @@ msgstr ""
 msgid "Left button"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Left out of this sync"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Left out where it is: it's made for the unchanged ROM, so it has to be first (only one such patch can be on). Move it up with X"
 msgstr ""
@@ -2092,6 +2281,14 @@ msgstr ""
 msgid "Looking for the game on SteamGridDB..."
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Looking for the VMU Pro on this Wi-Fi network..."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Looking for the VMU Pro..."
+msgstr ""
+
 #: src/sgdb_ui.c
 msgid "Looking on SteamGridDB..."
 msgstr ""
@@ -2116,7 +2313,7 @@ msgstr ""
 msgid "Maps, items and menus here"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Mar"
 msgstr ""
 
@@ -2128,7 +2325,7 @@ msgstr ""
 msgid "Max: full speed, a warmer device and a shorter battery."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "May"
 msgstr ""
 
@@ -2158,6 +2355,19 @@ msgstr ""
 
 #: src/pause_menu.c
 msgid "Move"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Move to the Duo"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Move to the VMU Pro"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Moved %s."
 msgstr ""
 
 #: src/pause_menu.c
@@ -2221,6 +2431,14 @@ msgstr ""
 msgid "No art"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "No card"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "No card for this game here yet."
+msgstr ""
+
 #: src/pause_menu.c
 msgid "No cheats found (see Cheats in the wiki)"
 msgstr ""
@@ -2231,6 +2449,14 @@ msgstr ""
 
 #: src/mapper.c
 msgid "No controller found"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "No date"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "No Dreamcast games in the list."
 msgstr ""
 
 #: src/retrodx.c
@@ -2294,6 +2520,14 @@ msgstr ""
 msgid "No save state yet"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "No saves"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "No saves on this card."
+msgstr ""
+
 #: src/library.c
 msgid "No SteamGridDB hero for this game: Top screen art shows on games with one."
 msgstr ""
@@ -2304,6 +2538,10 @@ msgstr ""
 
 #: src/library.c
 msgid "No supported games found"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "No VMU Pro found. Open RetroDS Sync on it, on the same Wi-Fi, or type its address in Settings > Integrations."
 msgstr ""
 
 #: src/folderpick.c
@@ -2318,8 +2556,33 @@ msgstr ""
 msgid "None yet in this set"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Not a VMU card"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Not a VMU card: left as it is"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Not all written to the VMU Pro: %s"
+msgstr ""
+
 #: src/config.c src/library.c src/retrodx.c
 msgid "Not chosen"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Not connected"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Not connected to the VMU Pro."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Not enough free blocks on that card."
 msgstr ""
 
 #: src/library.c
@@ -2350,7 +2613,7 @@ msgstr ""
 msgid "Not matched on SteamGridDB: find the game on the Search tab."
 msgstr ""
 
-#: src/library.c src/retrodx.c
+#: src/library.c src/retrodx.c src/vmusync_page.c
 msgid "Not now"
 msgstr ""
 
@@ -2411,6 +2674,10 @@ msgstr ""
 msgid "Nothing saved in slot %d yet"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Nothing to copy."
+msgstr ""
+
 #: src/game.c
 msgid "Nothing to report yet."
 msgstr ""
@@ -2419,7 +2686,7 @@ msgstr ""
 msgid "Nothing unlocked in this set yet"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Nov"
 msgstr ""
 
@@ -2427,7 +2694,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Oct"
 msgstr ""
 
@@ -2483,8 +2750,20 @@ msgstr ""
 msgid "on the D-pad"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "On the Duo"
+msgstr ""
+
 #: src/library.c
 msgid "On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "On the VMU Pro"
+msgstr ""
+
+#: src/library.c
+msgid "On the VMU Pro: open RetroDS Sync, on the same Wi-Fi as this device. RetroDS finds it, or uses the address typed here."
 msgstr ""
 
 #: src/library.c
@@ -2714,7 +2993,7 @@ msgstr ""
 msgid "PlayStation games need their BIOS: put scph5501.bin in RetroDS/bios."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "PM"
 msgstr ""
 
@@ -2823,6 +3102,15 @@ msgstr ""
 
 #: src/config.c
 msgid "Raise it if the sound crackles."
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Reading the VMU Pro's cards: %s"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Reading..."
 msgstr ""
 
 #: src/retrodx.c
@@ -3290,6 +3578,10 @@ msgstr ""
 msgid "Saves"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Saves on both: choose"
+msgstr ""
+
 #: src/library.c
 msgid "Saves two files to import in Cocoon FE, in this folder:"
 msgstr ""
@@ -3397,7 +3689,7 @@ msgstr ""
 msgid "Select or Start tapped on their own still reach the game."
 msgstr ""
 
-#: src/gamepage.c src/library.c src/pause_menu.c
+#: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Sep"
 msgstr ""
 
@@ -3459,6 +3751,10 @@ msgstr ""
 
 #: src/library.c
 msgid "Settings are back to their defaults."
+msgstr ""
+
+#: src/gamepage.c
+msgid "Settings for this game"
 msgstr ""
 
 #: src/library.c
@@ -3841,6 +4137,14 @@ msgstr ""
 msgid "Switched off in the settings file."
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Sync"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Sync copies each game's card the way shown between its grids."
+msgstr ""
+
 #: src/library.c
 msgid "System"
 msgstr ""
@@ -3886,6 +4190,26 @@ msgstr ""
 msgid "Tested romhack: %s"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "That card can't be changed."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "That card has a save of the same name already."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "That card has a VMU game already."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "That card has no room for another file."
+msgstr ""
+
+#: src/library.c
+msgid "That isn't an address: four numbers with dots between, as 192.168.0.53."
+msgstr ""
+
 #: src/library.c
 msgid "That isn't an API key: it's letters and digits, from steamgriddb.com."
 msgstr ""
@@ -3899,12 +4223,20 @@ msgstr ""
 msgid "That one is already %s. Press another, or tap to skip."
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "That save can't be deleted here."
+msgstr ""
+
 #: src/library.c
 msgid "That's inside RetroDS's own folder: choose one outside it."
 msgstr ""
 
 #: src/hotkeys.c
 msgid "That's the hotkey button: press another"
+msgstr ""
+
+#: src/library.c
+msgid "The address couldn't be saved."
 msgstr ""
 
 #: src/library.c
@@ -3921,6 +4253,10 @@ msgstr ""
 
 #: src/mapper.c
 msgid "the button that opens RetroDS's menu (Home, Menu or Function)"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "The card couldn't be backed up, so it wasn't replaced."
 msgstr ""
 
 #: src/library.c
@@ -3944,6 +4280,14 @@ msgstr ""
 #: src/retrodx.c src/update.c
 #, c-format
 msgid "The download was incomplete%s. Try again."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "The Duo's card couldn't be written."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "The Duo's cards can be sorted without the VMU Pro."
 msgstr ""
 
 #: src/config.c
@@ -4035,6 +4379,10 @@ msgstr ""
 msgid "The notices' style and position, and the achievements page, are in Look and Feel's Achievements."
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "The other one is kept in the backups."
+msgstr ""
+
 #: src/pause_menu.c
 msgid "the patch beside the ROM"
 msgstr ""
@@ -4073,6 +4421,10 @@ msgstr ""
 
 #: src/mapper.c
 msgid "the right shoulder button"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "The same on both"
 msgstr ""
 
 #: src/sgdb_ui.c
@@ -4137,6 +4489,14 @@ msgstr ""
 
 #: src/config.c
 msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "The VMU Pro stopped answering."
+msgstr ""
+
+#: src/library.c
+msgid "The VMU Pro will be found on the Wi-Fi."
 msgstr ""
 
 #: src/config.c
@@ -4204,6 +4564,10 @@ msgstr ""
 
 #: src/retrodx.c
 msgid "This RetroDX opens at its library: its settings are behind its gear."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "This save is copy-protected: the Dreamcast doesn't copy it either."
 msgstr ""
 
 #: src/pause_menu.c
@@ -4277,6 +4641,10 @@ msgstr ""
 #: src/pause_menu.c
 #, c-format
 msgid "Turns this ROM into another official release: %s"
+msgstr ""
+
+#: src/library.c
+msgid "Type its address, then Enter (Esc: cancel):"
 msgstr ""
 
 #: src/sgdb_ui.c
@@ -4414,6 +4782,18 @@ msgstr ""
 
 #: src/gamesettings.c src/library.c src/pause_menu.c
 msgid "Video clips are off"
+msgstr ""
+
+#: src/gamepage.c
+msgid "VMU card"
+msgstr ""
+
+#: src/library.c src/vmusync_page.c
+msgid "VMU cards"
+msgstr ""
+
+#: src/library.c
+msgid "VMU Pro address"
 msgstr ""
 
 #: src/config.c
@@ -4589,6 +4969,24 @@ msgstr ""
 msgid "without the patches on"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Working..."
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Writing to the VMU Pro: %s"
+msgstr ""
+
+#: src/vmusync_page.c
+#, c-format
+msgid "Written to the VMU Pro: %d cards."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Written to the VMU Pro: 1 card."
+msgstr ""
+
 #: src/library.c
 msgid "X"
 msgstr ""
@@ -4636,6 +5034,10 @@ msgstr ""
 
 #: src/gamepage.c
 msgid "Your clips and screenshots of this game, newest first."
+msgstr ""
+
+#: src/library.c
+msgid "Your Dreamcast games' VMU cards on this device and on an 8BitMods VMU Pro, side by side: copy saves between them, and sync each game's card."
 msgstr ""
 
 #: src/library.c
