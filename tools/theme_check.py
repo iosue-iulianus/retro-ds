@@ -301,7 +301,7 @@ RUNS = [
             ("list-list-dock-mid", "the names scrolled to the middle: the dock over other rows, the selected one above it"),
         ],
         "script": ["60 SHOT:list-grid-dock"] + VIEW + ["+10 SHOT:list-list-dock"] +
-                  [l for _ in range(10) for l in press("DOWN", 3)] + ["+10 SHOT:list-list-dock-mid"],
+                  [l for _ in range(10) for l in press("DOWN", 3)] + ["+30 SHOT:list-list-dock-mid"],  # (past the logo's change: 120 ms resting, 280 fading, #179)
     },
     {
         # the setup (#81), opened with setup_show and walked with Next: each step's page and the
