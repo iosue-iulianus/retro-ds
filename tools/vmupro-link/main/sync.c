@@ -108,6 +108,26 @@ static void ip_load(void) {
 	}
 	ip_show(a[0] ? a : "not known yet");
 }
+static void ip_from(int sock);
+/* The address at start (the owner, Dec 20, 2026: shown so it can be typed
+ * on the Duo; "Pinging cloudflare is hard to justify???"): a TCP connection
+ * to 1.1.1.1, port 443, nothing sent, closed once it answers; the stack
+ * chose our address for it. Blocking (the firmware has no fcntl or ioctl):
+ * at once without Wi-Fi, about a minute on a network with no internet,
+ * after which the remembered address stays. */
+static void ip_lookup(void) {
+	int s = socket(AF_INET, SOCK_STREAM, 0);
+	if (s < 0) return;
+	struct sockaddr_in to;
+	memset(&to, 0, sizeof(to));
+	to.sin_family = AF_INET;
+	to.sin_port = htons(443);
+	to.sin_addr.s_addr = htonl(0x01010101u);
+	if (connect(s, (struct sockaddr*) &to, sizeof(to)) == 0) ip_from(s);
+	else vmupro_log(VMUPRO_LOG_INFO, TAG, "no address from 1.1.1.1 (errno %d)", errno);
+	close(s);
+}
+
 static void ip_from(int sock) {
 	struct sockaddr_in me;
 	socklen_t len = sizeof(me);
@@ -131,6 +151,15 @@ void app_main(void) {
 	vmupro_log(VMUPRO_LOG_INFO, TAG, "starting");
 	ip_load();
 	vmupro_start_double_buffer_renderer();
+	{
+		/* (the address: "finding..." on the screen while it's looked up) */
+		char was[48];
+		memcpy(was, ipLine, sizeof(was));
+		ip_show("finding...");
+		draw();
+		memcpy(ipLine, was, sizeof(ipLine));
+		ip_lookup();
+	}
 	uint8_t* buf = malloc(SYNC_MSG_MAX);
 	uint8_t* card = malloc(SYNC_CARD_BYTES);
 	int listener = socket(AF_INET, SOCK_STREAM, 0);
