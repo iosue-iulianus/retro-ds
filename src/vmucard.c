@@ -292,3 +292,11 @@ int vmucard_delete(uint8_t* card, const VmuFile* f) {
 	memset(ent, 0, 32);
 	return VMUCARD_OK;
 }
+
+void vmucard_blank_like(const uint8_t* like, uint8_t* out) {
+	memset(out, 0, VMU_CARD_BYTES);
+	memcpy(out + 255 * VMU_BLOCK, like + 255 * VMU_BLOCK, VMU_BLOCK);
+	uint8_t* fat = out + 254 * VMU_BLOCK;
+	for (int b = 0; b < 200; ++b) put16(fat + 2 * b, FAT_FREE);
+	memcpy(fat + 400, like + 254 * VMU_BLOCK + 400, VMU_BLOCK - 400); /* (200 to 255: the system's blocks) */
+}

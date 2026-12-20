@@ -86,6 +86,11 @@ enum {
 int vmucard_copy(const uint8_t* src, const VmuFile* f, uint8_t* dst);
 int vmucard_delete(uint8_t* card, const VmuFile* f);
 
+/* A blank card formatted as another (like: a VMU card): its root block and
+ * its system blocks' entries in the block table, every save block free, no
+ * files. For a save copied to a side with no card for its game. */
+void vmucard_blank_like(const uint8_t* like, uint8_t* out);
+
 /* A game's id as openMenu sends it to a VMU Pro, which names the game's
  * card by it (/sdcard/Dreamcast/<id>/<id>-<channel>.vmu): the rule of
  * openMenu Virtual Folder Bundle's GD MENU Card Manager (v1.7.2-ateam, its

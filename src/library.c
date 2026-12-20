@@ -7064,7 +7064,7 @@ static bool page_input(Config* cfg, int ls, int sel, int scroll) {
 
 /* the VMU Pro sync's page (#175) with the list's Dreamcast games and
  * where each one's card is on the Duo (beside its save) */
-static void vmusync_open(const Config* cfg) {
+static void vmusync_open(const Config* cfg, const char* first) {
 	VmuSyncGame* list = calloc((size_t) SDL_max(1, nGames), sizeof(VmuSyncGame));
 	GamePaths* gp = malloc(sizeof(GamePaths));
 	int n = 0;
@@ -7088,7 +7088,7 @@ static void vmusync_open(const Config* cfg) {
 		}
 		snprintf(g->duo, sizeof(g->duo), "%s/%s.A1.bin", dir, g->product);
 	}
-	vmusync_page_open(cfg, list, n);
+	vmusync_page_open(cfg, list, n, first);
 	free(list);
 	free(gp);
 }
@@ -7171,7 +7171,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 
 	pageShown = achShown = false, pageK = 0, pageAnim.dir = 0, pageStartItem = -1, listKeyBare = false; /* (#170: the list opens as the list) */
 	gamepage_close();
-	if (vmusync_page_test() && !vmusync_page_is_open()) vmusync_open(cfg); /* (#175: the mockups' staged page) */
+	if (vmusync_page_test() && !vmusync_page_is_open()) vmusync_open(cfg, NULL); /* (#175: a test's page, its cards staged) */
 
 	while (!quit && chosen < 0) {
 		page_tick();

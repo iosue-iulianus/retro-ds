@@ -6,11 +6,16 @@
 #include "textfont.h"
 #include "ui.h"
 #include "vmucard.h"
+#include "vmupro.h"
 #include "vmusync.h"
 
+#include <errno.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <time.h>
 
 #define MAX_ROWS 64
 #define MAX_SAVES 64
@@ -37,20 +42,21 @@ typedef struct {
 	VmuSide side[2];            /* channel 1 and the Duo's card, for the rule */
 	VmuSyncAction act;
 	bool never, chosen;
+	bool notNow;                /* "Not now" at the question: left out of this sync */
 } Game;
 
 static Game* games;
 static int nGames;
-static bool shown, asking, menu;
-static int askSel, menuSel;
+static bool shown, asking, menu, confirming;
+static int askSel, menuSel, confirmSel;
 /* what's chosen: the game on each side (the same unless each side picks
  * its own), the VMU Pro's channel, the side and the save in its grid, or
  * the bottom strip's Sync */
 static int cur[2], ch, selSide, selSave, gridTop[2];
 static bool onSync, ownPickers;
-static char address[64], status[200];
+static char status[240];
 /* where the last draw put things, for touches */
-static SDL_Rect cellRect[2][COLS * ROWS_SHOWN], syncRect, backRect, askRect[3], prevRect[2], nextRect[2], tabRect[MAX_CH];
+static SDL_Rect cellRect[2][COLS * ROWS_SHOWN], syncRect, backRect, askRect[3], prevRect[2], nextRect[2], tabRect[MAX_CH], confirmRect[2];
 static int cellSave[2][COLS * ROWS_SHOWN];
 
 /* ---------------------------------------------------------------- the test's staging */
@@ -78,6 +84,73 @@ bool vmusync_page_test(void) {
 const char* vmusync_page_test_duo(void) {
 	static char d[1024];
 	return test_value("duo", d, sizeof(d));
+}
+
+/* ---------------------------------------------------------------- where things are kept */
+
+/* <state_dir>/vmu-sync: records.txt (the last syncs), vmupro.txt (the VMU
+ * Pro's address), backups/ (the newest 5 of each card a sync or the
+ * organizer replaced). The test's: its own records file and folders. */
+static char dataDir[1100], recPath[1200], backupDir[1200], addrPath[1200];
+static char proRoot[1024]; /* the test's folder standing for the VMU Pro's SD card ("": the network) */
+static VmuSyncRecords* recs;
+
+static void make_dirs(const char* path) {
+	char p[1200];
+	snprintf(p, sizeof(p), "%s", path);
+	for (char* s = p + 1; *s; ++s)
+		if (*s == '/') {
+			*s = 0;
+			mkdir(p, 0755);
+			*s = '/';
+		}
+	mkdir(p, 0755);
+}
+
+static void paths_set(const Config* cfg) {
+	char v[1024];
+	snprintf(dataDir, sizeof(dataDir), "%s/vmu-sync", test_value("data", v, sizeof(v)) ? v : cfg->stateDir);
+	snprintf(recPath, sizeof(recPath), "%s/records.txt", dataDir);
+	if (test_value("records", v, sizeof(v))) snprintf(recPath, sizeof(recPath), "%s", v);
+	snprintf(backupDir, sizeof(backupDir), "%s/backups", dataDir);
+	snprintf(addrPath, sizeof(addrPath), "%s/vmupro.txt", dataDir);
+	if (!test_value("pro", proRoot, sizeof(proRoot))) proRoot[0] = 0;
+}
+
+void vmusync_address(const Config* cfg, char* out, size_t n) {
+	paths_set(cfg);
+	out[0] = 0;
+	FILE* f = fopen(addrPath, "r");
+	if (!f) return;
+	if (fgets(out, (int) n, f)) out[strcspn(out, "\r\n ")] = 0;
+	fclose(f);
+}
+
+bool vmusync_set_address(const Config* cfg, const char* address) {
+	paths_set(cfg);
+	make_dirs(dataDir);
+	FILE* f = fopen(addrPath, "w");
+	if (!f) return false;
+	fprintf(f, "%s\n", address);
+	return fclose(f) == 0;
+}
+
+/* a file written whole, through a temporary one renamed over it */
+static bool write_whole(const char* path, const uint8_t* data, size_t len) {
+	char dir[1200], tmp[1300];
+	snprintf(dir, sizeof(dir), "%s", path);
+	char* slash = strrchr(dir, '/');
+	if (slash) *slash = 0, make_dirs(dir);
+	snprintf(tmp, sizeof(tmp), "%s.new", path);
+	FILE* f = fopen(tmp, "wb");
+	if (!f) return false;
+	bool ok = fwrite(data, 1, len, f) == len;
+	ok = fclose(f) == 0 && ok;
+	if (!ok || rename(tmp, path) != 0) {
+		remove(tmp);
+		return false;
+	}
+	return true;
 }
 
 /* ---------------------------------------------------------------- reading the cards */
@@ -115,23 +188,234 @@ static uint8_t* read_card(const char* path, size_t* len) {
 	return b;
 }
 
-/* a channel's card on the VMU Pro: in the test, from the folder standing for its SD card */
-static uint8_t* read_pro(const char* id, int channel, size_t* len) {
-	char root[1024], path[1200];
-	if (!test_value("pro", root, sizeof(root))) return NULL;
-	snprintf(path, sizeof(path), "%s/Dreamcast/%s/%s-%d.vmu", root, id, id, channel);
-	return read_card(path, len);
+static uint8_t* copy_of(const uint8_t* data, size_t len) {
+	uint8_t* b = data ? malloc(len) : NULL;
+	if (b) memcpy(b, data, len);
+	return b;
 }
 
-void vmusync_page_open(const Config* cfg, const VmuSyncGame* list, int n) {
+/* the rule again for a game, from its cards now and its record */
+static void decide(Game* g) {
+	vmusync_side(&g->side[DUO], g->duo.data, g->duo.len);
+	vmusync_side(&g->side[PRO], g->pro[0].data, g->pro[0].len);
+	const uint8_t* last = recs ? vmusync_last(recs, g->key) : NULL;
+	g->never = !last;
+	g->act = vmusync_decide(&g->side[DUO], &g->side[PRO], last);
+	g->chosen = g->notNow = false;
+}
+
+/* ---------------------------------------------------------------- the VMU Pro, in the background */
+
+/* What's asked of the VMU Pro, one job at a time: read every game's cards,
+ * or write some. Over the network on a thread of its own (a card is about
+ * half a second each way); the test's folder at once, on the caller's. */
+enum { JOB_NONE, JOB_READ, JOB_WRITE };
+#define MAX_WRITES 64
+typedef struct {
+	int kind;
+	/* read: each game's id in, its channels' cards out */
+	int n;
+	char id[MAX_ROWS][16];
+	uint8_t* got[MAX_ROWS][MAX_CH];
+	/* write: these cards */
+	int nw;
+	int wGame[MAX_WRITES], wCh[MAX_WRITES];
+	uint8_t* wData[MAX_WRITES];
+	bool wOk[MAX_WRITES];
+	/* how it went */
+	bool ok;
+	char error[160], address[64];
+	int done, total; /* (for the page's line: so far, of) */
+} Job;
+
+static Job job;
+static pthread_mutex_t jobLock = PTHREAD_MUTEX_INITIALIZER;
+static bool jobRunning, jobFinished;
+static char cfgAddress[64];
+static char linkLine[200]; /* the page's line under its heading */
+static bool linkOk;
+
+static void job_say(const char* fmt, const char* a) {
+	pthread_mutex_lock(&jobLock);
+	snprintf(linkLine, sizeof(linkLine), fmt, a);
+	pthread_mutex_unlock(&jobLock);
+}
+
+/* the job itself: on the test's folder, or over the network */
+static void job_run(Job* j) {
+	j->ok = true;
+	if (proRoot[0]) {
+		char path[1300];
+		for (int i = 0; j->kind == JOB_READ && i < j->n; ++i)
+			for (int c = 0; c < MAX_CH; ++c) {
+				snprintf(path, sizeof(path), "%s/Dreamcast/%s/%s-%d.vmu", proRoot, j->id[i], j->id[i], c + 1);
+				size_t len = 0;
+				uint8_t* d = read_card(path, &len);
+				if (d && len != VMU_CARD_BYTES) free(d), d = NULL;
+				j->got[i][c] = d;
+			}
+		for (int w = 0; j->kind == JOB_WRITE && w < j->nw; ++w) {
+			const char* id = games[j->wGame[w]].id;
+			snprintf(path, sizeof(path), "%s/Dreamcast/%s/%s-%d.vmu", proRoot, id, id, j->wCh[w] + 1);
+			j->wOk[w] = write_whole(path, j->wData[w], VMU_CARD_BYTES);
+			j->ok = j->ok && j->wOk[w];
+		}
+		if (!j->ok) snprintf(j->error, sizeof(j->error), "%s", tr("A card couldn't be written."));
+		test_value("address", j->address, sizeof(j->address));
+		return;
+	}
+	char addr[64];
+	snprintf(addr, sizeof(addr), "%s", j->address);
+	if (!addr[0]) {
+		job_say("%s", tr("Looking for the VMU Pro on this Wi-Fi network..."));
+		if (!vmupro_find(VMUPRO_PORT, 3000, addr, sizeof(addr))) {
+			j->ok = false;
+			snprintf(j->error, sizeof(j->error), "%s",
+			         tr("No VMU Pro found. Open RetroDS Sync on it, on the same Wi-Fi, or type its address in Settings > Integrations."));
+			return;
+		}
+		snprintf(j->address, sizeof(j->address), "%s", addr);
+	}
+	VmuPro v;
+	job_say(tr("Connecting to the VMU Pro at %s..."), addr);
+	if (!vmupro_connect(&v, addr, VMUPRO_PORT, 4000)) {
+		j->ok = false;
+		snprintf(j->error, sizeof(j->error), "%s", v.error);
+		return;
+	}
+	for (int i = 0; j->kind == JOB_READ && i < j->n && j->ok; ++i) {
+		job_say(tr("Reading the VMU Pro's cards: %s"), j->id[i]);
+		for (int c = 0; c < MAX_CH && j->ok; ++c) {
+			long size = vmupro_card_size(&v, j->id[i], c + 1);
+			if (size < 0) j->ok = false;
+			if (size != VMUPRO_CARD_BYTES) continue;
+			uint8_t* d = malloc(VMUPRO_CARD_BYTES);
+			if (d && vmupro_card_get(&v, j->id[i], c + 1, d)) j->got[i][c] = d;
+			else free(d), j->ok = v.error[0] == 0 && j->ok;
+		}
+		pthread_mutex_lock(&jobLock);
+		j->done = i + 1;
+		pthread_mutex_unlock(&jobLock);
+	}
+	for (int w = 0; j->kind == JOB_WRITE && w < j->nw && j->ok; ++w) {
+		job_say(tr("Writing to the VMU Pro: %s"), games[j->wGame[w]].id);
+		j->wOk[w] = vmupro_card_put(&v, games[j->wGame[w]].id, j->wCh[w] + 1, j->wData[w]);
+		j->ok = j->wOk[w];
+	}
+	if (!j->ok) snprintf(j->error, sizeof(j->error), "%s", v.error[0] ? v.error : tr("The VMU Pro stopped answering."));
+	vmupro_close(&v);
+}
+
+static void* job_thread(void* arg) {
+	(void) arg;
+	job_run(&job);
+	pthread_mutex_lock(&jobLock);
+	jobFinished = true;
+	pthread_mutex_unlock(&jobLock);
+	return NULL;
+}
+
+static bool job_busy(void) {
+	return jobRunning;
+}
+
+/* start a job (job filled in but for its address): at once for the test's folder */
+static void job_start(void) {
+	snprintf(job.address, sizeof(job.address), "%s", cfgAddress);
+	job.ok = false, job.error[0] = 0, job.done = 0;
+	jobRunning = true, jobFinished = false;
+	if (proRoot[0]) {
+		job_thread(NULL);
+		return;
+	}
+	pthread_t t;
+	if (pthread_create(&t, NULL, job_thread, NULL) != 0) {
+		jobRunning = false;
+		snprintf(status, sizeof(status), "%s", tr("Couldn't start talking to the VMU Pro."));
+		return;
+	}
+	pthread_detach(t);
+}
+
+static void read_all(void) {
+	if (job_busy() || !nGames) return;
+	memset(&job, 0, sizeof(job));
+	job.kind = JOB_READ, job.n = nGames, job.total = nGames;
+	for (int i = 0; i < nGames; ++i) snprintf(job.id[i], sizeof(job.id[i]), "%s", games[i].id);
+	linkOk = false;
+	snprintf(linkLine, sizeof(linkLine), "%s", tr("Looking for the VMU Pro..."));
+	job_start();
+}
+
+/* a finished job's results onto the page (the frame's thread: textures) */
+static void job_poll(void) {
+	pthread_mutex_lock(&jobLock);
+	bool finished = jobFinished;
+	pthread_mutex_unlock(&jobLock);
+	if (!jobRunning || !finished) return;
+	jobRunning = false;
+	if (job.address[0] && strcmp(job.address, cfgAddress)) snprintf(cfgAddress, sizeof(cfgAddress), "%s", job.address);
+	if (job.kind == JOB_READ) {
+		for (int i = 0; i < job.n && i < nGames; ++i) {
+			Game* g = &games[i];
+			if (job.ok)
+				for (int c = 0; c < MAX_CH; ++c) card_free(&g->pro[c]);
+			g->nCh = 1;
+			for (int c = 0; c < MAX_CH; ++c) {
+				if (!job.ok) {
+					free(job.got[i][c]);
+					continue;
+				}
+				card_load(&g->pro[c], job.got[i][c], VMU_CARD_BYTES);
+				if (job.got[i][c]) g->nCh = c + 1;
+			}
+			decide(g);
+			static const char* const acts[] = { "nothing", "to the Duo", "to the VMU Pro", "ask", "unreadable" };
+			fprintf(stderr, "vmusync: %s: the VMU Pro's %d channel(s), at the sync: %s\n", g->id, g->nCh, acts[g->act]);
+		}
+		linkOk = job.ok;
+		if (job.ok) snprintf(linkLine, sizeof(linkLine), tr("Connected to the VMU Pro at %s"), job.address);
+		else snprintf(linkLine, sizeof(linkLine), "%s", job.error);
+		fprintf(stderr, "vmusync: the VMU Pro's cards %s (%s)\n", job.ok ? "read" : "not read", job.ok ? job.address : job.error);
+		return;
+	}
+	/* a write: each card written takes the place of the one shown, its sync remembered */
+	int wrote = 0;
+	for (int w = 0; w < job.nw; ++w) {
+		Game* g = &games[job.wGame[w]];
+		if (job.wOk[w]) {
+			int c = job.wCh[w];
+			card_free(&g->pro[c]);
+			card_load(&g->pro[c], job.wData[w], VMU_CARD_BYTES);
+			if (c + 1 > g->nCh) g->nCh = c + 1;
+			if (c == 0 && g->duo.data && g->duo.len == VMU_CARD_BYTES && !memcmp(g->duo.data, job.wData[w], VMU_CARD_BYTES)) {
+				VmuSide s;
+				vmusync_side(&s, job.wData[w], VMU_CARD_BYTES);
+				vmusync_remember(recs, g->key, s.hash, time(NULL));
+			}
+			decide(g);
+			++wrote;
+		} else {
+			free(job.wData[w]);
+		}
+	}
+	vmusync_records_save(recs, recPath);
+	linkOk = job.ok;
+	if (job.ok) snprintf(status, sizeof(status), wrote == 1 ? tr("Written to the VMU Pro: 1 card.") : tr("Written to the VMU Pro: %d cards."), wrote);
+	else snprintf(status, sizeof(status), tr("Not all written to the VMU Pro: %s"), job.error);
+	fprintf(stderr, "vmusync: %d card(s) written to the VMU Pro%s%s\n", wrote, job.ok ? "" : ": ", job.ok ? "" : job.error);
+}
+
+/* ---------------------------------------------------------------- opening and closing */
+
+void vmusync_page_open(const Config* cfg, const VmuSyncGame* list, int n, const char* first) {
 	vmusync_page_close();
-	(void) cfg;
+	paths_set(cfg);
+	vmusync_address(cfg, cfgAddress, sizeof(cfgAddress));
 	const char* sw = getenv("RETRODS_VMUSYNC_SWITCH");
 	ownPickers = sw && !strcmp(sw, "pick");
-	if (!test_value("address", address, sizeof(address))) address[0] = 0;
-	char recPath[1024];
-	VmuSyncRecords* recs = calloc(1, sizeof(*recs));
-	if (recs && test_value("records", recPath, sizeof(recPath))) vmusync_records_load(recs, recPath);
+	recs = calloc(1, sizeof(*recs));
+	if (recs) vmusync_records_load(recs, recPath);
 
 	games = calloc(MAX_ROWS, sizeof(Game));
 	nGames = 0;
@@ -144,42 +428,29 @@ void vmusync_page_open(const Config* cfg, const VmuSyncGame* list, int n) {
 		snprintf(product, sizeof(product), "%s", list[i].product);
 		char* dash = strrchr(product, '-');
 		if (dash && dash[1] >= '2' && dash[1] <= '9' && !dash[2] && strchr(product, '-') != dash) *dash = 0;
+		if (!vmucard_pro_id(product, list[i].date, g->id, sizeof(g->id))) continue;
 		bool dup = false;
-		for (int k = 0; k < nGames && !dup; ++k) dup = !strcmp(games[k].g.product, product);
-		if (dup || !vmucard_pro_id(product, list[i].date, g->id, sizeof(g->id))) continue;
+		for (int k = 0; k < nGames && !dup; ++k) dup = !strcmp(games[k].id, g->id);
+		if (dup) continue;
 		snprintf(g->g.product, sizeof(g->g.product), "%s", product);
 		snprintf(g->key, sizeof(g->key), "%s-1", g->id);
 		size_t len = 0;
 		uint8_t* d = read_card(g->g.duo, &len);
 		card_load(&g->duo, d, len);
 		g->nCh = 1;
-		for (int c = 0; c < MAX_CH; ++c) {
-			len = 0;
-			d = read_pro(g->id, c + 1, &len);
-			card_load(&g->pro[c], d, len);
-			if (d) g->nCh = c + 1;
-		}
-		if (!g->duo.data && !g->pro[0].data && g->nCh == 1) {
-			card_free(&g->duo);
-			continue; /* (no card either side: nothing to show) */
-		}
-		vmusync_side(&g->side[DUO], g->duo.data, g->duo.len);
-		vmusync_side(&g->side[PRO], g->pro[0].data, g->pro[0].len);
-		const uint8_t* last = recs ? vmusync_last(recs, g->key) : NULL;
-		g->never = !last;
-		g->act = vmusync_decide(&g->side[DUO], &g->side[PRO], last);
-		fprintf(stderr, "vmusync: %s (%s): the Duo's card %s, the VMU Pro's %d channel(s)\n", g->g.name, g->id,
-		        g->duo.data ? "there" : "none", g->nCh);
+		decide(g);
+		fprintf(stderr, "vmusync: %s (%s): the Duo's card %s\n", g->g.name, g->id, g->duo.data ? "there" : "none");
 		++nGames;
 	}
-	free(recs);
 	cur[DUO] = cur[PRO] = ch = selSide = selSave = gridTop[0] = gridTop[1] = 0;
-	const char* start = getenv("RETRODS_VMUSYNC_GAME"); /* (a test's: the game shown first, by its id) */
+	const char* start = first && first[0] ? first : getenv("RETRODS_VMUSYNC_GAME");
 	for (int i = 0; start && i < nGames; ++i)
-		if (!strcmp(games[i].id, start)) cur[DUO] = cur[PRO] = i;
-	onSync = asking = menu = false;
+		if (!strcmp(games[i].id, start) || !strcmp(games[i].g.product, start)) cur[DUO] = cur[PRO] = i;
+	onSync = asking = menu = confirming = false;
 	status[0] = 0;
 	shown = true;
+	read_all();
+	job_poll(); /* (the test's folder: read already) */
 	if (getenv("RETRODS_VMUSYNC_ASK") && atoi(getenv("RETRODS_VMUSYNC_ASK")) && nGames && games[cur[DUO]].act == VMUSYNC_ASK) asking = true;
 	if (getenv("RETRODS_VMUSYNC_MENU") && atoi(getenv("RETRODS_VMUSYNC_MENU"))) menu = true, menuSel = 0;
 	if (getenv("RETRODS_VMUSYNC_SIDE")) selSide = atoi(getenv("RETRODS_VMUSYNC_SIDE")) ? PRO : DUO;
@@ -192,6 +463,21 @@ bool vmusync_page_is_open(void) {
 }
 
 void vmusync_page_close(void) {
+	if (jobRunning && !proRoot[0]) {
+		/* (a job still running uses the games: it's let finish first) */
+		for (int i = 0; i < 400 && jobRunning; ++i) {
+			SDL_Delay(25);
+			pthread_mutex_lock(&jobLock);
+			bool f = jobFinished;
+			pthread_mutex_unlock(&jobLock);
+			if (f) {
+				jobRunning = false;
+				for (int k = 0; k < job.n; ++k)
+					for (int c = 0; c < MAX_CH; ++c) free(job.got[k][c]);
+				for (int w = 0; w < job.nw; ++w) free(job.wData[w]);
+			}
+		}
+	}
 	for (int i = 0; i < nGames; ++i) {
 		card_free(&games[i].duo);
 		for (int c = 0; c < MAX_CH; ++c) card_free(&games[i].pro[c]);
@@ -199,7 +485,9 @@ void vmusync_page_close(void) {
 	free(games);
 	games = NULL;
 	nGames = 0;
-	shown = asking = menu = false;
+	free(recs);
+	recs = NULL;
+	shown = asking = menu = confirming = false;
 }
 
 /* ---------------------------------------------------------------- what's shown */
@@ -215,6 +503,7 @@ static int saves_of(const Card* c) {
 }
 
 static const char* action_words(const Game* g) {
+	if (g->notNow) return tr("Left out of this sync");
 	switch (g->act) {
 	case VMUSYNC_TO_DUO: return g->chosen ? tr("Copy to the Duo (your choice)") : tr("Copy to the Duo");
 	case VMUSYNC_TO_VMUPRO: return g->chosen ? tr("Copy to the VMU Pro (your choice)") : tr("Copy to the VMU Pro");
@@ -224,9 +513,19 @@ static const char* action_words(const Game* g) {
 	}
 }
 
+static bool to_copy_one(const Game* g) {
+	return !g->notNow && (g->act == VMUSYNC_TO_DUO || g->act == VMUSYNC_TO_VMUPRO);
+}
+
 static int to_copy(void) {
 	int n = 0;
-	for (int i = 0; i < nGames; ++i) n += games[i].act == VMUSYNC_TO_DUO || games[i].act == VMUSYNC_TO_VMUPRO;
+	for (int i = 0; i < nGames; ++i) n += to_copy_one(&games[i]);
+	return n;
+}
+
+static int to_ask(void) {
+	int n = 0;
+	for (int i = 0; i < nGames; ++i) n += games[i].act == VMUSYNC_ASK && !games[i].notNow;
 	return n;
 }
 
@@ -244,6 +543,155 @@ static void save_date(const VmuFile* f, char* out, size_t n) {
 	snprintf(clock, sizeof(clock), "%d:%02d %s", (f->hour + 11) % 12 + 1, f->minute, f->hour < 12 ? tr("AM") : tr("PM"));
 	if (f->year == t.tm_year + 1900) snprintf(out, n, "%s %d, %s", tr(mon[f->month - 1]), f->day, clock);
 	else snprintf(out, n, "%s %d, %d, %s", tr(mon[f->month - 1]), f->day, f->year, clock);
+}
+
+/* ---------------------------------------------------------------- the actions */
+
+/* back up what's about to be replaced: false (and nothing replaced) if it couldn't be */
+static bool backup(const Game* g, int side, int c, const uint8_t* data) {
+	if (!data) return true; /* (nothing there: nothing to keep) */
+	make_dirs(backupDir);
+	char key[40];
+	snprintf(key, sizeof(key), "%s-%d", g->id, c + 1); /* ("MK51117-1": the card's channel) */
+	if (vmusync_backup(backupDir, key, side == DUO ? "duo" : "vmupro", data, VMU_CARD_BYTES, time(NULL), VMUSYNC_KEEP)) return true;
+	snprintf(status, sizeof(status), "%s", tr("The card couldn't be backed up, so it wasn't replaced."));
+	return false;
+}
+
+/* the Duo's card for a game replaced by these bytes (backed up first) */
+static bool write_duo(Game* g, uint8_t* data) {
+	if (!backup(g, DUO, 0, g->duo.data)) {
+		free(data);
+		return false;
+	}
+	if (!write_whole(g->g.duo, data, VMU_CARD_BYTES)) {
+		snprintf(status, sizeof(status), "%s", tr("The Duo's card couldn't be written."));
+		free(data);
+		return false;
+	}
+	card_free(&g->duo);
+	card_load(&g->duo, data, VMU_CARD_BYTES);
+	return true;
+}
+
+/* a VMU Pro card to write, added to the job being made (backed up first) */
+static bool queue_pro(int gi, int c, uint8_t* data) {
+	Game* g = &games[gi];
+	if (job.nw == MAX_WRITES || !backup(g, PRO, c, g->pro[c].data)) {
+		free(data);
+		return false;
+	}
+	job.wGame[job.nw] = gi, job.wCh[job.nw] = c, job.wData[job.nw] = data;
+	++job.nw;
+	return true;
+}
+
+static void sync_all(void) {
+	if (job_busy()) return;
+	if (!linkOk) {
+		read_all();
+		return;
+	}
+	memset(&job, 0, sizeof(job));
+	job.kind = JOB_WRITE;
+	int toDuo = 0;
+	for (int i = 0; i < nGames; ++i) {
+		Game* g = &games[i];
+		if (!to_copy_one(g)) continue;
+		if (g->act == VMUSYNC_TO_DUO && g->pro[0].data) {
+			if (write_duo(g, copy_of(g->pro[0].data, VMU_CARD_BYTES))) {
+				vmusync_remember(recs, g->key, g->side[PRO].hash, time(NULL));
+				decide(g);
+				++toDuo;
+			}
+		} else if (g->act == VMUSYNC_TO_VMUPRO && g->duo.data) {
+			queue_pro(i, 0, copy_of(g->duo.data, VMU_CARD_BYTES));
+		}
+	}
+	vmusync_records_save(recs, recPath);
+	snprintf(status, sizeof(status), toDuo == 1 ? tr("Copied to the Duo: 1 card.") : tr("Copied to the Duo: %d cards."), toDuo);
+	fprintf(stderr, "vmusync: sync: %d card(s) to the Duo, %d to the VMU Pro\n", toDuo, job.nw);
+	if (job.nw) job_start(), job_poll();
+}
+
+static const char* copy_error(int r) {
+	switch (r) {
+	case VMUCARD_NO_ROOM: return tr("Not enough free blocks on that card.");
+	case VMUCARD_SAME_NAME: return tr("That card has a save of the same name already.");
+	case VMUCARD_PROTECTED: return tr("This save is copy-protected: the Dreamcast doesn't copy it either.");
+	case VMUCARD_GAME_FILE: return tr("That card has a VMU game already.");
+	case VMUCARD_DIR_FULL: return tr("That card has no room for another file.");
+	default: return tr("That card can't be changed.");
+	}
+}
+
+/* the chosen save copied (and with move, deleted) onto the other side's card */
+static void copy_save(bool move) {
+	if (job_busy() || !nGames) return;
+	Game* g = &games[cur[selSide]];
+	int to = selSide == DUO ? PRO : DUO, toCh = to == PRO ? SDL_min(ch, g->nCh - 1) : 0;
+	const Card* src = side_card(selSide);
+	if (!saves_of(src) || selSave >= saves_of(src)) return;
+	if (to == PRO && !linkOk) {
+		snprintf(status, sizeof(status), "%s", tr("Not connected to the VMU Pro."));
+		return;
+	}
+	const Card* dstCard = to == DUO ? &g->duo : &g->pro[toCh];
+	uint8_t* dst = malloc(VMU_CARD_BYTES);
+	if (!dst) return;
+	if (dstCard->data && dstCard->card && dstCard->card->ok) memcpy(dst, dstCard->data, VMU_CARD_BYTES);
+	else vmucard_blank_like(src->data, dst);
+	VmuFile f = src->card->files[selSave];
+	int r = vmucard_copy(src->data, &f, dst);
+	if (r != VMUCARD_OK) {
+		snprintf(status, sizeof(status), "%s", copy_error(r));
+		free(dst);
+		return;
+	}
+	uint8_t* srcAfter = NULL;
+	if (move) {
+		srcAfter = copy_of(src->data, VMU_CARD_BYTES);
+		if (!srcAfter || vmucard_delete(srcAfter, &f) != VMUCARD_OK) {
+			free(srcAfter);
+			free(dst);
+			return;
+		}
+	}
+	memset(&job, 0, sizeof(job));
+	job.kind = JOB_WRITE;
+	int srcCh = selSide == PRO ? SDL_min(ch, g->nCh - 1) : 0;
+	bool ok = to == DUO ? write_duo(g, dst) : queue_pro(cur[selSide], toCh, dst);
+	if (ok && move) ok = selSide == DUO ? write_duo(g, srcAfter) : queue_pro(cur[selSide], srcCh, srcAfter);
+	else if (move) free(srcAfter);
+	decide(g);
+	if (ok) snprintf(status, sizeof(status), move ? tr("Moved %s.") : tr("Copied %s."), f.desc[0] ? f.desc : f.name);
+	if (job.nw) job_start(), job_poll();
+	if (move) selSave = 0;
+}
+
+static void delete_save(void) {
+	if (job_busy() || !nGames) return;
+	Game* g = &games[cur[selSide]];
+	const Card* c = side_card(selSide);
+	if (!saves_of(c) || selSave >= saves_of(c)) return;
+	if (selSide == PRO && !linkOk) {
+		snprintf(status, sizeof(status), "%s", tr("Not connected to the VMU Pro."));
+		return;
+	}
+	VmuFile f = c->card->files[selSave];
+	uint8_t* after = copy_of(c->data, VMU_CARD_BYTES);
+	if (!after || vmucard_delete(after, &f) != VMUCARD_OK) {
+		free(after);
+		snprintf(status, sizeof(status), "%s", tr("That save can't be deleted here."));
+		return;
+	}
+	memset(&job, 0, sizeof(job));
+	job.kind = JOB_WRITE;
+	bool ok = selSide == DUO ? write_duo(g, after) : queue_pro(cur[selSide], SDL_min(ch, g->nCh - 1), after);
+	decide(g);
+	if (ok) snprintf(status, sizeof(status), tr("Deleted %s. It's kept in the backups."), f.desc[0] ? f.desc : f.name);
+	if (job.nw) job_start(), job_poll();
+	selSave = SDL_max(0, selSave - 1);
 }
 
 /* ---------------------------------------------------------------- drawing */
@@ -281,6 +729,7 @@ static void arrow(int scr, int cx, int cy, int len, int dir, SDL_Color c) {
 }
 
 static int game_dir(const Game* g) {
+	if (g->notNow) return 0;
 	return g->act == VMUSYNC_TO_VMUPRO ? 1 : g->act == VMUSYNC_TO_DUO ? -1 : 0;
 }
 
@@ -292,7 +741,7 @@ static void draw_grid(int scr, int s, SDL_Rect area) {
 	int n = saves_of(c), gap = px * 2;
 	int size = icon_px((area.w - gap * (COLS - 1)) / COLS);
 	int gw = COLS * size + (COLS - 1) * gap, x0 = area.x + (area.w - gw) / 2;
-	bool chosen = !onSync && !asking && !menu && selSide == s;
+	bool chosen = !onSync && !asking && !menu && !confirming && selSide == s;
 	if (chosen) {
 		int row = selSave / COLS;
 		if (row < gridTop[s]) gridTop[s] = row;
@@ -303,7 +752,7 @@ static void draw_grid(int scr, int s, SDL_Rect area) {
 		SDL_Rect d = { x0 + (k % COLS) * (size + gap), area.y + (k / COLS) * (size + gap), size, size };
 		cellRect[s][k] = d, cellSave[s][k] = i < n ? i : -1;
 		if (i < n) {
-			if ((chosen || (menu && selSide == s)) && i == selSave) {
+			if ((chosen || ((menu || confirming) && selSide == s)) && i == selSave) {
 				int m = px * 2;
 				ui_key(scr, (SDL_Rect) { d.x - m, d.y - m, d.w + 2 * m, d.h + 2 * m }, px * 2, KEY_SEL);
 			}
@@ -315,7 +764,8 @@ static void draw_grid(int scr, int s, SDL_Rect area) {
 	/* under it: its blocks free, or why there's nothing */
 	int y = area.y + ROWS_SHOWN * (size + gap) + px * 3;
 	char t[80];
-	if (!c || !c->data) snprintf(t, sizeof(t), "%s", tr("No card"));
+	if (s == PRO && !linkOk) snprintf(t, sizeof(t), "%s", job_busy() ? tr("Reading...") : tr("Not connected"));
+	else if (!c || !c->data) snprintf(t, sizeof(t), "%s", tr("No card"));
 	else if (!c->card->ok) snprintf(t, sizeof(t), "%s", tr("Not a VMU card"));
 	else snprintf(t, sizeof(t), tr("%d of 200 blocks free"), c->card->free_blocks);
 	ui_font_text(scr, TF_BODY, x0, y, px * 4, t, PAGE_DIM, -1);
@@ -363,10 +813,11 @@ static void draw_main(int scr) {
 	page_begin(scr, "", -1); /* (its own heading: the host leaves pages' out where the other screen names them) */
 	SDL_Rect p = page_panel(scr);
 	ui_label(scr, p.x + p.w / 2, p.y + px * 10, px * 8, tr("VMU cards"), PAGE_TEXT);
-	char link[160];
-	if (address[0]) snprintf(link, sizeof(link), tr("Connected to the VMU Pro at %s"), address);
-	else snprintf(link, sizeof(link), "%s", tr("Not connected to a VMU Pro"));
-	ui_font_text(scr, TF_BODY, p.x + p.w / 2, p.y + px * 18, px * 3, link, PAGE_DIM, 0);
+	char line[200];
+	pthread_mutex_lock(&jobLock);
+	snprintf(line, sizeof(line), "%s", linkLine);
+	pthread_mutex_unlock(&jobLock);
+	ui_font_text(scr, TF_BODY, p.x + p.w / 2, p.y + px * 18, px * 3, line, linkOk || job_busy() ? PAGE_DIM : UI_WARN, 0);
 
 	int mid = p.x + p.w / 2, gapMid = px * 14;
 	SDL_Rect left = { p.x + px * 6, 0, mid - gapMid / 2 - (p.x + px * 6), 0 };
@@ -391,28 +842,32 @@ static void draw_main(int scr) {
 	draw_grid(scr, DUO, left);
 	draw_grid(scr, PRO, right);
 	/* which way this game's card goes at the sync (channel 1: the Duo's card's) */
-	if (nGames && !ownPickers && ch == 0) {
+	if (nGames && !ownPickers && ch == 0 && linkOk) {
 		const Game* g = &games[cur[DUO]];
 		int dir = game_dir(g), size = icon_px((left.w - px * 2 * (COLS - 1)) / COLS);
 		SDL_Color ac = g->act == VMUSYNC_ASK ? UI_WARN : ui_value_color(false);
 		if (dir) arrow(scr, mid, y + size / 2, gapMid - px * 4, dir, ac);
-		else if (g->act == VMUSYNC_ASK) ui_font_text(scr, TF_BOLD, mid, y + size / 2, px * 7, "?", ac, 0);
+		else if (g->act == VMUSYNC_ASK && !g->notNow) ui_font_text(scr, TF_BOLD, mid, y + size / 2, px * 7, "?", ac, 0);
 		else if (g->act == VMUSYNC_NOTHING && (saves_of(&g->duo) || saves_of(&g->pro[0])))
 			ui_font_text(scr, TF_BOLD, mid, y + size / 2, px * 7, "=", ac, 0);
 	}
 
 	backRect = b.back, syncRect = b.next;
 	page_button(scr, b.back, tr("Back"), false, false, false);
-	int n = to_copy();
-	char t[200];
+	int n = to_copy(), q = to_ask();
+	char t[240];
 	if (status[0]) snprintf(t, sizeof(t), "%s", status);
+	else if (!linkOk) snprintf(t, sizeof(t), "%s", tr("The Duo's cards can be sorted without the VMU Pro."));
 	else if (n) snprintf(t, sizeof(t), n == 1 ? tr("1 game's card to copy. What a sync replaces is kept: the newest 5 of each card.")
 	                                          : tr("%d games' cards to copy. What a sync replaces is kept: the newest 5 of each card."), n);
+	else if (q) snprintf(t, sizeof(t), "%s", tr("A game changed on both sides: choose its card first (Y, or A on its grid)."));
 	else snprintf(t, sizeof(t), "%s", tr("Nothing to copy."));
 	int cap = px * 4, h;
 	while ((h = ui_font_wrap_height(TF_BODY, b.middle.w - px * 4, cap, t)) > b.middle.h + px * 4 && cap > px * 2) cap = cap * 9 / 10; /* (smaller till it fits: the Thor's narrower screen) */
 	ui_font_wrap(scr, TF_BODY, b.middle.x + px * 2, b.middle.y + b.middle.h / 2 - h / 2, b.middle.w - px * 4, cap, t, PAGE_DIM);
-	page_button(scr, b.next, tr("Sync"), onSync && !asking && !menu, n > 0, n == 0);
+	bool busy = job_busy();
+	page_button(scr, b.next, busy ? tr("Working...") : linkOk ? tr("Sync") : tr("Find VMU Pro"), onSync && !asking && !menu && !confirming,
+	            !busy && (n > 0 || !linkOk), busy || (linkOk && n == 0));
 }
 
 /* the other screen: the chosen save as the Dreamcast's file manager
@@ -423,7 +878,10 @@ static void draw_detail(int scr) {
 	ui_fill(scr, (SDL_Rect) { 0, 0, sr.w, sr.h }, ui_accent_color(AC_BG));
 	SDL_Rect p = page_panel(scr);
 	ui_panel(scr, p, px * 4);
-	if (!nGames) return;
+	if (!nGames) {
+		ui_font_text(scr, TF_BODY, p.x + p.w / 2, p.y + p.h / 2, px * 5, tr("No Dreamcast games in the list."), PAGE_DIM, 0);
+		return;
+	}
 	const Card* c = side_card(selSide);
 	const Game* g = &games[cur[selSide]];
 	char where[200];
@@ -450,13 +908,15 @@ static void draw_detail(int scr) {
 		}
 	} else {
 		const char* t = onSync ? tr("Sync copies each game's card the way shown between its grids.")
+		              : selSide == PRO && !linkOk ? tr("Not connected to the VMU Pro.")
 		              : !c || !c->data ? tr("No card for this game here yet.") : tr("No saves on this card.");
 		ui_font_text(scr, TF_BODY, p.x + p.w / 2, p.y + p.h / 2 - px * 10, px * 5, t, PAGE_DIM, 0);
 	}
+	if (!linkOk) return;
 	/* this game's card at the sync */
 	int ay = p.y + p.h - px * 16, mid = p.x + p.w / 2;
 	const char* words = action_words(g);
-	SDL_Color ac = g->act == VMUSYNC_ASK ? UI_WARN : ui_value_color(false);
+	SDL_Color ac = g->act == VMUSYNC_ASK && !g->notNow ? UI_WARN : ui_value_color(false);
 	int dir = game_dir(g), aw = dir ? px * 14 : 0, gap = dir ? px * 4 : 0, ww = ui_font_width(TF_BOLD, px * 5, words);
 	const char* sync = tr("At the sync:");
 	int sw = ui_font_width(TF_BODY, px * 5, sync) + px * 4;
@@ -488,34 +948,46 @@ static void draw_menu(int scr) {
 	x = SDL_max(p.x + px * 4, SDL_min(x, p.x + p.w - px * 4 - w));
 	int y = SDL_max(p.y + px * 4, SDL_min(cell.y, p.y + p.h - px * 4 - h));
 	ui_panel(scr, (SDL_Rect) { x, y, w, h }, px * 3);
+	bool noPro = !linkOk;
 	for (int i = 0; i < 4; ++i) {
 		SDL_Rect r = { x + px * 3, y + px * 3 + i * rowH, w - px * 6, rowH - px };
+		bool off = noPro && (i < 2 || (i == 2 && selSide == PRO)); /* (the VMU Pro's side needs it there) */
 		if (i == menuSel) ui_key(scr, r, px * 3, KEY_SEL);
 		char b[64];
-		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2, px * 5, menu_item(i, b, sizeof(b)), i == 2 && i != menuSel ? UI_WARN : PAGE_TEXT, -1);
+		ui_inactive(off);
+		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2, px * 5, menu_item(i, b, sizeof(b)),
+		             off ? PAGE_DIM : i == 2 && i != menuSel ? UI_WARN : PAGE_TEXT, -1);
+		ui_inactive(false);
 	}
+}
+
+/* a box over the page: a title, words, keys */
+static SDL_Rect question_box(int scr, const char* title, const char* why, const char* note, int* keysY) {
+	int px = (int) ui_px(scr);
+	SDL_Rect p = page_panel(scr);
+	ui_dim(scr, 170);
+	int qw = p.w - px * 20, tw = qw - px * 20;
+	int th = ui_font_wrap_height(TF_BODY, tw, px * 4, why) + (note ? px * 2 + ui_font_wrap_height(TF_BODY, tw, px * 4, note) : 0);
+	int qh = px * 20 + th + px * 8 + px * 16 + px * 14;
+	SDL_Rect q = { p.x + px * 10, p.y + p.h / 2 - qh / 2, qw, qh };
+	ui_panel(scr, q, px * 4);
+	ui_label(scr, q.x + q.w / 2, q.y + px * 11, px * 7, title, PAGE_TEXT);
+	int y = ui_font_wrap(scr, TF_BODY, q.x + px * 10, q.y + px * 20, tw, px * 4, why, PAGE_TEXT);
+	if (note) ui_font_wrap(scr, TF_BODY, q.x + px * 10, y + px * 2, tw, px * 4, note, PAGE_DIM);
+	*keysY = q.y + px * 20 + th + px * 8;
+	return q;
 }
 
 /* the question where both changed: which card both sides keep */
 static void draw_ask(int scr) {
 	if (!asking || !nGames) return;
 	const Game* g = &games[cur[DUO]];
-	int px = (int) ui_px(scr);
-	SDL_Rect p = page_panel(scr);
-	ui_dim(scr, 170);
+	int px = (int) ui_px(scr), ky;
 	const char* why = g->never ? tr("Both have saves, and they haven't been synced before. Which card should both have?")
 	                           : tr("Both changed since the last sync. Which card should both have?");
-	const char* kept = tr("The other one is kept in the backups.");
-	int qw = p.w - px * 20, tw = qw - px * 20;
-	int th = ui_font_wrap_height(TF_BODY, tw, px * 4, why) + px * 2 + ui_font_wrap_height(TF_BODY, tw, px * 4, kept);
-	int qh = px * 20 + th + px * 8 + px * 16 + px * 14;
-	SDL_Rect q = { p.x + px * 10, p.y + p.h / 2 - qh / 2, qw, qh };
-	ui_panel(scr, q, px * 4);
-	ui_label(scr, q.x + q.w / 2, q.y + px * 11, px * 7, g->g.name, PAGE_TEXT);
-	int y = ui_font_wrap(scr, TF_BODY, q.x + px * 10, q.y + px * 20, tw, px * 4, why, PAGE_TEXT);
-	ui_font_wrap(scr, TF_BODY, q.x + px * 10, y + px * 2, tw, px * 4, kept, PAGE_DIM);
+	SDL_Rect q = question_box(scr, g->g.name, why, tr("The other one is kept in the backups."), &ky);
 	static const char* const keys[3] = { N_("Keep the Duo's"), N_("Keep the VMU Pro's"), N_("Not now") };
-	int gap = px * 4, kw = (q.w - px * 12 - gap * 2) / 3, kh = px * 16, ky = q.y + px * 20 + th + px * 8;
+	int gap = px * 4, kw = (q.w - px * 12 - gap * 2) / 3, kh = px * 16;
 	for (int k = 0; k < 3; ++k) {
 		SDL_Rect kr = { q.x + px * 6 + k * (kw + gap), ky, kw, kh };
 		askRect[k] = kr;
@@ -537,11 +1009,32 @@ static void draw_ask(int scr) {
 	}
 }
 
+/* Delete asks first */
+static void draw_confirm(int scr) {
+	if (!confirming || !nGames) return;
+	const Card* c = side_card(selSide);
+	if (!saves_of(c) || selSave >= saves_of(c)) return;
+	const VmuFile* f = &c->card->files[selSave];
+	int px = (int) ui_px(scr), ky;
+	char why[200];
+	snprintf(why, sizeof(why), selSide == DUO ? tr("Delete %s from the Duo's card?") : tr("Delete %s from the VMU Pro's card?"), f->desc[0] ? f->desc : f->name);
+	SDL_Rect q = question_box(scr, games[cur[selSide]].g.name, why, tr("It's kept in the backups."), &ky);
+	static const char* const keys[2] = { N_("Delete"), N_("Cancel") };
+	int gap = px * 4, kw = (q.w - px * 12 - gap) / 2, kh = px * 16;
+	for (int k = 0; k < 2; ++k) {
+		SDL_Rect kr = { q.x + px * 6 + k * (kw + gap), ky, kw, kh };
+		confirmRect[k] = kr;
+		if (k == 0 && confirmSel == 0) ui_key(scr, kr, px * 3, KEY_WARN), ui_label(scr, kr.x + kr.w / 2, kr.y + kr.h / 2, px * 5, tr(keys[k]), UI_WARN_INK);
+		else page_button(scr, kr, tr(keys[k]), confirmSel == k, false, false);
+	}
+}
+
 void vmusync_page_draw(int ls) {
 	if (!shown) return;
 	draw_main(ls);
 	draw_menu(ls);
 	draw_ask(ls);
+	draw_confirm(ls);
 	if (nScreens > 1) draw_detail(ui_other_screen());
 }
 
@@ -563,6 +1056,7 @@ static void choose(int k) {
 	Game* g = &games[cur[DUO]];
 	if (k == 0) g->act = VMUSYNC_TO_VMUPRO, g->chosen = true;
 	else if (k == 1) g->act = VMUSYNC_TO_DUO, g->chosen = true;
+	else g->notNow = true;
 	asking = false;
 }
 
@@ -591,17 +1085,25 @@ static void grid_move(int dx, int dy) {
 }
 
 static void use_selected(void) {
+	status[0] = 0;
 	if (onSync) {
-		/* (not yet: the page is the mockups' while the owner picks; it writes nothing) */
-		snprintf(status, sizeof(status), "%s", tr("The sync isn't built yet: nothing was copied."));
+		sync_all();
 		return;
 	}
 	if (nGames && saves_of(side_card(selSide))) menu = true, menuSel = 0;
 	else if (nGames && games[cur[DUO]].act == VMUSYNC_ASK) asking = true, askSel = 0;
 }
 
+static void menu_use(int k) {
+	menu = false;
+	if (k == 0) copy_save(false);
+	else if (k == 1) copy_save(true);
+	else if (k == 2) confirming = true, confirmSel = 1;
+}
+
 bool vmusync_page_input(int ls) {
 	if (!shown) return false;
+	job_poll();
 	Pointer p;
 	while (ui_next_pointer(&p)) {
 		if (p.kind != 1 || p.screen != ls) continue;
@@ -610,8 +1112,13 @@ bool vmusync_page_input(int ls) {
 				if (hit(askRect[k], p.x, p.y)) askSel = k, choose(k);
 			continue;
 		}
+		if (confirming) {
+			if (hit(confirmRect[0], p.x, p.y)) confirming = false, delete_save();
+			else if (hit(confirmRect[1], p.x, p.y)) confirming = false;
+			continue;
+		}
 		if (menu) {
-			menu = false; /* (a tap anywhere closes it: its actions aren't built yet) */
+			menu = false;
 			continue;
 		}
 		if (hit(backRect, p.x, p.y)) {
@@ -639,13 +1146,20 @@ bool vmusync_page_input(int ls) {
 		if (btn_pressed(B_B)) asking = false;
 		return true;
 	}
+	if (confirming) {
+		if (btn_pressed(B_LEFT)) confirmSel = 0;
+		if (btn_pressed(B_RIGHT)) confirmSel = 1;
+		if (btn_pressed(B_A)) {
+			confirming = false;
+			if (confirmSel == 0) delete_save();
+		}
+		if (btn_pressed(B_B)) confirming = false;
+		return true;
+	}
 	if (menu) {
 		if (btn_pressed(B_UP) && menuSel > 0) --menuSel;
 		if (btn_pressed(B_DOWN) && menuSel < 3) ++menuSel;
-		if (btn_pressed(B_A)) {
-			if (menuSel < 3) snprintf(status, sizeof(status), "%s", tr("Copying, moving and deleting saves aren't built yet."));
-			menu = false;
-		}
+		if (btn_pressed(B_A)) menu_use(menuSel);
 		if (btn_pressed(B_B)) menu = false;
 		return true;
 	}
@@ -659,7 +1173,7 @@ bool vmusync_page_input(int ls) {
 	if (btn_pressed(B_UP)) grid_move(0, -1);
 	if (btn_pressed(B_DOWN) && !onSync) grid_move(0, 1);
 	if (btn_pressed(B_A)) use_selected();
-	if (btn_pressed(B_Y) && nGames && games[cur[DUO]].act == VMUSYNC_ASK) asking = true, askSel = 0;
+	if (btn_pressed(B_Y) && nGames && games[cur[DUO]].act == VMUSYNC_ASK && linkOk) asking = true, askSel = 0;
 	if (btn_pressed(B_B)) {
 		vmusync_page_close();
 		return false;

@@ -139,6 +139,12 @@ static void test_cards(void) {
 	vmucard_read(prot, sizeof(prot), dc);
 	check("a copy-protected save: refused", vmucard_copy(prot, &dc->files[0], d1) == VMUCARD_PROTECTED);
 	vmucard_read(d1, sizeof(d1), dc);
+	static uint8_t bl[VMU_CARD_BYTES];
+	vmucard_blank_like(c, bl);
+	vmucard_read(bl, sizeof(bl), dc);
+	check("a blank card like another: no files, 200 blocks free, its root block", dc->ok && dc->count == 0 && dc->free_blocks == 200
+	                                                                               && !memcmp(bl + 255 * VMU_BLOCK, c + 255 * VMU_BLOCK, VMU_BLOCK));
+	vmucard_read(d1, sizeof(d1), dc);
 	check("deleted: the blank card again", vmucard_delete(d1, &dc->files[0]) == VMUCARD_OK);
 	vmucard_read(d1, sizeof(d1), dc);
 	check("no saves, 200 blocks free", dc->ok && dc->count == 0 && dc->free_blocks == 200);

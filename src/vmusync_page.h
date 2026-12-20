@@ -23,6 +23,7 @@
 #include "config.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 
 /* a Dreamcast game the list has: its product number (the list's code,
  * "MK-51117"), its name as the list shows it, and where its card is on the
@@ -39,12 +40,18 @@ typedef struct {
 bool vmusync_page_test(void);
 const char* vmusync_page_test_duo(void);
 
-void vmusync_page_open(const Config* cfg, const VmuSyncGame* games, int n);
+/* first: the game shown first (its product number or VMU Pro id; NULL: the first) */
+void vmusync_page_open(const Config* cfg, const VmuSyncGame* games, int n, const char* first);
 bool vmusync_page_is_open(void);
 void vmusync_page_close(void);
 /* this turn's buttons and touches; false once it's closed */
 bool vmusync_page_input(int ls);
 /* both screens; ls is the list's (the touch screen) */
 void vmusync_page_draw(int ls);
+
+/* The VMU Pro's address, typed in Settings > Integrations ("": found on
+ * the network each time), kept in <state_dir>/vmu-sync/vmupro.txt */
+void vmusync_address(const Config* cfg, char* out, size_t n);
+bool vmusync_set_address(const Config* cfg, const char* address);
 
 #endif
