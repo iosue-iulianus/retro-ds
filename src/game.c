@@ -1531,8 +1531,10 @@ static void state_rom_check(const char* path) {
 }
 
 StateFileKind stateLoadKind; /* (what the last state_load found: why it failed) */
+static bool sceneNow; /* (#178: below) */
 static bool state_load(const char* path) {
 	bool fromRetrods = false;
+	sceneNow = true; /* (#178: a state's scene: its screen at once) */
 	stateLoadKind = emu_state_file_kind(&emu, path, &fromRetrods);
 	bool ok = emu_state_load_file(&emu, path);
 	{
@@ -2476,9 +2478,16 @@ static bool frame_is_dark(const uint32_t* fb) {
 	return bright * 40 < total;
 }
 
+/* #178: what crosses the gap in a scene (A Link to the Past's title sword
+ * in its intro, ALTTP-14; Yoshi's Island's Toadies, YI-19) takes the second
+ * screen to be above the game's. With the game on the top screen, the game
+ * goes to the lower screen for the scene, then back; nothing changes with
+ * the game below, and the player's Game screen is kept as it was. */
+static bool sceneBelow;      /* the game is on the lower screen for a scene */
+
 int game_screen(void) {
 	if (nScreens < 2) return 0;
-	return cfg->swap ? 1 : 0;
+	return cfg->swap || sceneBelow ? 1 : 0;
 }
 
 /* Frame pacing. The GBA runs at 59.73 frames a second; a 60 Hz screen then
@@ -2723,6 +2732,52 @@ void prefs_save(Config* cfg) {
 }
 
 static bool gameTexAll = true; /* upload the game's frame to every view next time */
+
+/* #178: the scene's swap (the owner's pick, Dec 20, 2026: A). The game
+ * moves only while its own picture is black, so nobody sees it move: the
+ * two scenes start and end on black (A Link to the Past from power-on, and
+ * its cut to black at Start on the title; Yoshi's Island's fade out before
+ * the Toadies, and the retry question's fade once answered). */
+static int sceneWait;         /* frames waited for the game's picture to be black */
+static bool sceneNow = true;  /* the next change at once: a game's start, a state loaded */
+#define SCENE_WAIT 120        /* (at most 2 s for the black, then anyway) */
+
+/* the game's picture is black: nothing on it can be seen move (a fade's
+ * end; a few letters on black, the retry question, aren't) */
+static bool scene_black(void) {
+	if (!emu.fb) return true;
+	for (int i = 0; i < emu.w * emu.h; i += 3) {
+		uint32_t c = emu.fb[i];
+		if ((c & 0xFF) > 24 || ((c >> 8) & 0xFF) > 24 || ((c >> 16) & 0xFF) > 24) return false;
+	}
+	return true;
+}
+
+/* once a frame, after the profiles' ticks, before the frame's upload */
+static void scene_update(void) {
+	if (nScreens < 2 || cfg->swap) {
+		/* (the game below anyway; the player's own swap back up: at once) */
+		sceneBelow = false, sceneWait = 0, sceneNow = true;
+		return;
+	}
+	bool want = (alt && alttp_intro(alt)) || (yiOn && yi_scene_below());
+	if (want == sceneBelow) {
+		sceneWait = 0, sceneNow = false;
+		return;
+	}
+	if (!sceneNow && !scene_black() && ++sceneWait < SCENE_WAIT) return;
+	sceneWait = 0, sceneNow = false;
+	sceneBelow = want;
+	fprintf(stderr, "screens: the game on the %s screen for %s (#178)\n", want ? "lower" : "top", alt ? "the intro" : "the Toadies");
+	/* (the frame goes to every view: the one the game moves to may be old) */
+	if (emu.fb) {
+		int w, h;
+		const uint32_t* px = game_picture(&w, &h);
+		game_tex_fit(w, h);
+		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], px, w * 4);
+	}
+	pacing_update(); /* (paced by the game's screen's display: it moved, issue #21) */
+}
 
 static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
@@ -3899,6 +3954,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	mc = NULL;
 	gameTexAll = true;
+	sceneBelow = false, sceneNow = true; /* (#178: the game's first scene's screen at once) */
 	frameCount = 0;
 	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
 	aheadCut = 0, aheadMs = 0, aheadTimed = 0; /* (run-ahead: each game starts with what the setting says) */
@@ -4796,6 +4852,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (mw) mw_tick();
 		if (yiOn) yi_tick();
 		if (snapProf) update_snapshot();
+		scene_update(); /* #178 */
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
 		double drawCpu0 = thread_cpu_ms();
