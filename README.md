@@ -122,7 +122,7 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 - Battles by touch: the fight stays on the game screen and the battle menu moves to the touch screen, drawn in the game's own windows, font, portraits and hand cursor. Commands, every list (Magic, Item, Lore, Rage, Dance, Magitek, Throw, Tools), Blitz with its codes, SwdTech with its gauge, and targets, with All and Back.
 - A tap moves the game's own cursor and presses A, so the game's sounds and targeting rules all stay. The D-pad still works as it always has.
 - Outside battle, your party while you walk: portraits, LV, HP, MP, play time, steps and Gp. The game's menus and shops open on the second screen as the game draws them, played with the pad, and a tap moves dialogue on.
-- The title's sky and lightning, the opening narration's scenes and the march across the snowfield carry on from one screen onto the other.
+- The title's sky and lightning and the march across the snowfield carry on from one screen onto the other.
 - The game starts on the top screen with the menus below, unless you choose otherwise.
 
 RetroAchievements work on Rev 1: their set doesn't support 1.0, which plays as usual without achievements, and RetroDS says so when the game starts.

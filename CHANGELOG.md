@@ -25,9 +25,8 @@ RetroDX, a separate app RetroDS installs and sets up.
 - **Final Fantasy VI outside battle:** live party screen while you walk
   (portraits, HP, MP, Time, Steps, Gp); menus and shops open on the second
   screen; tapping advances dialogue.
-- **Final Fantasy VI title and opening:** the title screen sky (clouds and
-  lightning), the opening narration's scenes and the opening march's
-  snowfield extend across both screens.
+- **Final Fantasy VI title and march:** the title screen sky (clouds and
+  lightning) and the opening march's snowfield extend across both screens.
 - **First-time setup:** files, look, game folders, PlayStation BIOS check,
   game screen, pause menu, clips, art, achievements and updates, one page
   each. Every step can be skipped; Settings > System > Setup runs it again.
