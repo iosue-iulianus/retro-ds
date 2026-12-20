@@ -4,6 +4,16 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
+## Unreleased
+
+- **Run-ahead is off by default except on the Retroid Pocket Duo and the
+  AYN Thor** (#188): 2.0 turned it on at 2 frames on every device, and on
+  the Retroid Pocket Duo Lite's older chip it was too much work, so games
+  ran slow and the device ran hot (#187). It's still on at 2 frames on
+  the Duo and the Thor. On any other device you can turn it on yourself
+  (the pause menu's System page, or Settings > Speed and Sound); try 1
+  frame first. If you set it yourself in 2.0, your setting is kept.
+
 ## v2.0.0 (December 20, 2026)
 
 **Final Fantasy VI (Final Fantasy III, USA 1.0 and Rev 1)** gets its second

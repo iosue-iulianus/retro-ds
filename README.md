@@ -153,7 +153,7 @@ Any other SNES or PlayStation game plays on one screen with its logo on the othe
 
 Tap the game screen or press Back for the menu: save states with undo, screen layout and scaling (4:3 or Pixel Perfect), shaders, and global or per-game controls. Also there: video clips (Save clip keeps the last 15 seconds, 30 seconds or minute of both screens and the sound, in Pictures/RetroDS), cheats, RetroAchievements (casual mode), ten languages, and on the Super Nintendo rewind (L2) and fast forward (R2).
 
-**Run-ahead** (on by default) shows what you press a frame or two sooner on the game screen; the second screen, sound, saves and achievements still run from the real game. It is more work for the handheld: on the Retroid Pocket Duo, High performance mode is recommended for Symphony of the Night and Yoshi's Island with Run-ahead on. AYN Thor users are probably fine on standard performance.
+**Run-ahead** (on by default on the Retroid Pocket Duo and the AYN Thor, off on other devices, where you can turn it on) shows what you press a frame or two sooner on the game screen; the second screen, sound, saves and achievements still run from the real game. It is more work for the handheld: on the Retroid Pocket Duo, High performance mode is recommended for Symphony of the Night and Yoshi's Island with Run-ahead on. AYN Thor users are probably fine on standard performance.
 
 # Move your saves to real hardware
 
