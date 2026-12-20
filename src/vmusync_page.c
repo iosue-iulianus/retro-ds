@@ -41,9 +41,14 @@ typedef struct {
 	int nCh;                    /* channels there on the VMU Pro (1 when none: channel 1, missing) */
 	VmuSide side[2];            /* channel 1 and the Duo's card, for the rule */
 	VmuSyncAction act;
+	int why;                    /* when it asks: WHY_* */
 	bool never, chosen;
 	bool notNow;                /* "Not now" at the question: left out of this sync */
 } Game;
+/* why the sync asks about a game: never synced and both have saves; both
+ * changed since; or one side's saves deleted since (the other side as
+ * synced: the deletion would be carried over, so it asks first) */
+enum { WHY_NEVER, WHY_BOTH, WHY_EMPTIED_DUO, WHY_EMPTIED_PRO };
 
 static Game* games;
 static int nGames;
@@ -202,6 +207,29 @@ static void decide(Game* g) {
 	g->never = !last;
 	g->act = vmusync_decide(&g->side[DUO], &g->side[PRO], last);
 	g->chosen = g->notNow = false;
+	g->why = !last ? WHY_NEVER
+	       : g->side[DUO].empty && !memcmp(g->side[PRO].hash, last, 32) ? WHY_EMPTIED_DUO
+	       : g->side[PRO].empty && !memcmp(g->side[DUO].hash, last, 32) ? WHY_EMPTIED_PRO
+	                                                                    : WHY_BOTH;
+}
+
+/* a game's name for the page's narrow picker: its file's tags and version
+ * left out ("Marvel vs. Capcom 2 v1.001 (2000)(Capcom)" -> "Marvel vs.
+ * Capcom 2"), whatever the list's own setting */
+static void tidy_name(char* name) {
+	char out[160];
+	size_t n = 0;
+	int depth = 0;
+	for (const char* p = name; *p && n + 1 < sizeof(out); ++p) {
+		if (*p == '(' || *p == '[') ++depth;
+		else if ((*p == ')' || *p == ']') && depth) --depth;
+		else if (!depth) out[n++] = *p;
+	}
+	out[n] = 0;
+	while (n && out[n - 1] == ' ') out[--n] = 0;
+	char* v = strrchr(out, ' ');
+	if (v && (v[1] == 'v' || v[1] == 'V') && v[2] >= '0' && v[2] <= '9') *v = 0; /* (" v1.001") */
+	if (out[0]) snprintf(name, 160, "%s", out);
 }
 
 /* ---------------------------------------------------------------- the VMU Pro, in the background */
@@ -423,6 +451,7 @@ void vmusync_page_open(const Config* cfg, const VmuSyncGame* list, int n, const 
 		Game* g = &games[nGames];
 		memset(g, 0, sizeof(*g));
 		g->g = list[i];
+		tidy_name(g->g.name);
 		/* (a later disc of a set, "MK-51052-2", shares the game's card) */
 		char product[24];
 		snprintf(product, sizeof(product), "%s", list[i].product);
@@ -507,7 +536,11 @@ static const char* action_words(const Game* g) {
 	switch (g->act) {
 	case VMUSYNC_TO_DUO: return g->chosen ? tr("Copy to the Duo (your choice)") : tr("Copy to the Duo");
 	case VMUSYNC_TO_VMUPRO: return g->chosen ? tr("Copy to the VMU Pro (your choice)") : tr("Copy to the VMU Pro");
-	case VMUSYNC_ASK: return g->never ? tr("Saves on both: choose") : tr("Changed on both: choose");
+	case VMUSYNC_ASK:
+		return g->why == WHY_NEVER         ? tr("Saves on both: choose")
+		       : g->why == WHY_EMPTIED_DUO ? tr("Deleted on the Duo: choose")
+		       : g->why == WHY_EMPTIED_PRO ? tr("Deleted on the VMU Pro: choose")
+		                                   : tr("Changed on both: choose");
 	case VMUSYNC_UNREADABLE: return tr("Not a VMU card: left as it is");
 	default: return saves_of(&g->duo) || saves_of(&g->pro[0]) ? tr("The same on both") : tr("No saves");
 	}
@@ -586,12 +619,28 @@ static bool queue_pro(int gi, int c, uint8_t* data) {
 	return true;
 }
 
+static bool syncAfterAsk; /* Sync pressed with questions waiting: they're asked first, then it syncs */
+static bool ask_next(void) {
+	for (int i = 0; i < nGames; ++i)
+		if (games[i].act == VMUSYNC_ASK && !games[i].notNow) {
+			cur[DUO] = cur[PRO] = i, ch = 0, selSave = 0;
+			asking = true, askSel = games[i].why == WHY_EMPTIED_DUO ? 1 : 0; /* (a deletion isn't the key chosen first: bringing it back is) */
+			return true;
+		}
+	return false;
+}
+
 static void sync_all(void) {
 	if (job_busy()) return;
 	if (!linkOk) {
 		read_all();
 		return;
 	}
+	if (ask_next()) {
+		syncAfterAsk = true;
+		return;
+	}
+	syncAfterAsk = false;
 	memset(&job, 0, sizeof(job));
 	job.kind = JOB_WRITE;
 	int toDuo = 0;
@@ -860,14 +909,14 @@ static void draw_main(int scr) {
 	else if (!linkOk) snprintf(t, sizeof(t), "%s", tr("The Duo's cards can be sorted without the VMU Pro."));
 	else if (n) snprintf(t, sizeof(t), n == 1 ? tr("1 game's card to copy. What a sync replaces is kept: the newest 5 of each card.")
 	                                          : tr("%d games' cards to copy. What a sync replaces is kept: the newest 5 of each card."), n);
-	else if (q) snprintf(t, sizeof(t), "%s", tr("A game changed on both sides: choose its card first (Y, or A on its grid)."));
+	else if (q) snprintf(t, sizeof(t), "%s", q == 1 ? tr("1 game needs your choice: Sync asks.") : tr("Some games need your choice: Sync asks."));
 	else snprintf(t, sizeof(t), "%s", tr("Nothing to copy."));
 	int cap = px * 4, h;
 	while ((h = ui_font_wrap_height(TF_BODY, b.middle.w - px * 4, cap, t)) > b.middle.h + px * 4 && cap > px * 2) cap = cap * 9 / 10; /* (smaller till it fits: the Thor's narrower screen) */
 	ui_font_wrap(scr, TF_BODY, b.middle.x + px * 2, b.middle.y + b.middle.h / 2 - h / 2, b.middle.w - px * 4, cap, t, PAGE_DIM);
 	bool busy = job_busy();
 	page_button(scr, b.next, busy ? tr("Working...") : linkOk ? tr("Sync") : tr("Find VMU Pro"), onSync && !asking && !menu && !confirming,
-	            !busy && (n > 0 || !linkOk), busy || (linkOk && n == 0));
+	            !busy && (n > 0 || q > 0 || !linkOk), busy || (linkOk && n == 0 && q == 0));
 }
 
 /* the other screen: the chosen save as the Dreamcast's file manager
@@ -983,10 +1032,15 @@ static void draw_ask(int scr) {
 	if (!asking || !nGames) return;
 	const Game* g = &games[cur[DUO]];
 	int px = (int) ui_px(scr), ky;
-	const char* why = g->never ? tr("Both have saves, and they haven't been synced before. Which card should both have?")
-	                           : tr("Both changed since the last sync. Which card should both have?");
-	SDL_Rect q = question_box(scr, g->g.name, why, tr("The other one is kept in the backups."), &ky);
-	static const char* const keys[3] = { N_("Keep the Duo's"), N_("Keep the VMU Pro's"), N_("Not now") };
+	const char* why = g->why == WHY_NEVER ? tr("Both have saves, and they haven't been synced before. Which card should both have?")
+	                : g->why == WHY_EMPTIED_DUO ? tr("Its saves were deleted on the Duo since the last sync. Delete them on the VMU Pro too, or bring the VMU Pro's back to the Duo?")
+	                : g->why == WHY_EMPTIED_PRO ? tr("Its saves were deleted on the VMU Pro since the last sync. Delete them on the Duo too, or send the Duo's back to the VMU Pro?")
+	                                            : tr("Both changed since the last sync. Which card should both have?");
+	SDL_Rect q = question_box(scr, g->g.name, why, tr("The card replaced is kept in the backups."), &ky);
+	/* (the first key makes both the Duo's card, the second the VMU Pro's) */
+	const char* keys[3] = { N_("Keep the Duo's"), N_("Keep the VMU Pro's"), N_("Not now") };
+	if (g->why == WHY_EMPTIED_DUO) keys[0] = N_("Delete on the VMU Pro"), keys[1] = N_("Bring it back");
+	if (g->why == WHY_EMPTIED_PRO) keys[0] = N_("Send it back"), keys[1] = N_("Delete on the Duo");
 	int gap = px * 4, kw = (q.w - px * 12 - gap * 2) / 3, kh = px * 16;
 	for (int k = 0; k < 3; ++k) {
 		SDL_Rect kr = { q.x + px * 6 + k * (kw + gap), ky, kw, kh };
@@ -1002,7 +1056,8 @@ static void draw_ask(int scr) {
 				long long t = ((((f->year * 100LL + f->month) * 100 + f->day) * 100 + f->hour) * 100 + f->minute) * 100 + f->second;
 				if (t == newest) save_date(f, date, sizeof(date));
 			}
-			if (n == 1) snprintf(what, sizeof(what), tr("1 save, the newest %s"), date);
+			if (n == 0) snprintf(what, sizeof(what), "%s", tr("No saves"));
+			else if (n == 1) snprintf(what, sizeof(what), tr("1 save, %s"), date);
 			else snprintf(what, sizeof(what), tr("%d saves, the newest %s"), n, date);
 			ui_font_text(scr, TF_BODY, kr.x + kr.w / 2, ky + kh + px * 6, px * 3, what, PAGE_DIM, 0);
 		}
@@ -1058,6 +1113,7 @@ static void choose(int k) {
 	else if (k == 1) g->act = VMUSYNC_TO_DUO, g->chosen = true;
 	else g->notNow = true;
 	asking = false;
+	if (syncAfterAsk) sync_all(); /* (the next question, or the sync itself once none is left) */
 }
 
 /* move in the grids: across from one side's last column to the other's first */
@@ -1091,7 +1147,7 @@ static void use_selected(void) {
 		return;
 	}
 	if (nGames && saves_of(side_card(selSide))) menu = true, menuSel = 0;
-	else if (nGames && games[cur[DUO]].act == VMUSYNC_ASK) asking = true, askSel = 0;
+	else if (nGames && games[cur[DUO]].act == VMUSYNC_ASK) asking = true, askSel = games[cur[DUO]].why == WHY_EMPTIED_DUO ? 1 : 0;
 }
 
 static void menu_use(int k) {
@@ -1143,7 +1199,7 @@ bool vmusync_page_input(int ls) {
 		if (btn_pressed(B_LEFT) && askSel > 0) --askSel;
 		if (btn_pressed(B_RIGHT) && askSel < 2) ++askSel;
 		if (btn_pressed(B_A)) choose(askSel);
-		if (btn_pressed(B_B)) asking = false;
+		if (btn_pressed(B_B)) asking = false, syncAfterAsk = false;
 		return true;
 	}
 	if (confirming) {
@@ -1173,7 +1229,7 @@ bool vmusync_page_input(int ls) {
 	if (btn_pressed(B_UP)) grid_move(0, -1);
 	if (btn_pressed(B_DOWN) && !onSync) grid_move(0, 1);
 	if (btn_pressed(B_A)) use_selected();
-	if (btn_pressed(B_Y) && nGames && games[cur[DUO]].act == VMUSYNC_ASK && linkOk) asking = true, askSel = 0;
+	if (btn_pressed(B_Y) && nGames && games[cur[DUO]].act == VMUSYNC_ASK && linkOk) asking = true, askSel = games[cur[DUO]].why == WHY_EMPTIED_DUO ? 1 : 0;
 	if (btn_pressed(B_B)) {
 		vmusync_page_close();
 		return false;

@@ -302,6 +302,10 @@ msgid "1 frame"
 msgstr ""
 
 #: src/vmusync_page.c
+msgid "1 game needs your choice: Sync asks."
+msgstr ""
+
+#: src/vmusync_page.c
 msgid "1 game's card to copy. What a sync replaces is kept: the newest 5 of each card."
 msgstr ""
 
@@ -315,7 +319,7 @@ msgstr ""
 
 #: src/vmusync_page.c
 #, c-format
-msgid "1 save, the newest %s"
+msgid "1 save, %s"
 msgstr ""
 
 #: src/library.c
@@ -508,10 +512,6 @@ msgstr ""
 
 #: src/config.c
 msgid "A frame around the picture, and on which screens."
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "A game changed on both sides: choose its card first (Y, or A on its grid)."
 msgstr ""
 
 #: src/library.c
@@ -892,6 +892,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Bottom screen"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Bring it back"
 msgstr ""
 
 #: src/pause_menu.c
@@ -1462,6 +1466,14 @@ msgstr ""
 msgid "Delete %s from the VMU Pro's card?"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Delete on the Duo"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Delete on the VMU Pro"
+msgstr ""
+
 #: src/library.c
 msgid "Delete per-game settings"
 msgstr ""
@@ -1477,6 +1489,14 @@ msgstr ""
 #: src/vmusync_page.c
 #, c-format
 msgid "Deleted %s. It's kept in the backups."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Deleted on the Duo: choose"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Deleted on the VMU Pro: choose"
 msgstr ""
 
 #: src/library.c
@@ -1983,6 +2003,14 @@ msgstr ""
 
 #: src/library.c
 msgid "Its address on your Wi-Fi, as the VMU Pro's Wi-Fi settings show it. Leave it empty to find it each time."
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Its saves were deleted on the Duo since the last sync. Delete them on the VMU Pro too, or bring the VMU Pro's back to the Duo?"
+msgstr ""
+
+#: src/vmusync_page.c
+msgid "Its saves were deleted on the VMU Pro since the last sync. Delete them on the Duo too, or send the Duo's back to the VMU Pro?"
 msgstr ""
 
 #: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
@@ -3689,6 +3717,10 @@ msgstr ""
 msgid "Select or Start tapped on their own still reach the game."
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Send it back"
+msgstr ""
+
 #: src/gamepage.c src/library.c src/pause_menu.c src/vmusync_page.c
 msgid "Sep"
 msgstr ""
@@ -3987,6 +4019,10 @@ msgstr ""
 msgid "Some files couldn't be moved, they're still in %s"
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "Some games need your choice: Sync asks."
+msgstr ""
+
 #: src/ra.c
 #, c-format
 msgid "Sort: %s"
@@ -4259,6 +4295,10 @@ msgstr ""
 msgid "The card couldn't be backed up, so it wasn't replaced."
 msgstr ""
 
+#: src/vmusync_page.c
+msgid "The card replaced is kept in the backups."
+msgstr ""
+
 #: src/library.c
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr ""
@@ -4377,10 +4417,6 @@ msgstr ""
 
 #: src/library.c
 msgid "The notices' style and position, and the achievements page, are in Look and Feel's Achievements."
-msgstr ""
-
-#: src/vmusync_page.c
-msgid "The other one is kept in the backups."
 msgstr ""
 
 #: src/pause_menu.c
