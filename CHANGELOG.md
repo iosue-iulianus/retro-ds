@@ -4,15 +4,17 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
-## Unreleased
+## v2.0.1 (December 21, 2026)
 
 - **Run-ahead is off by default except on the Retroid Pocket Duo and the
-  AYN Thor** (#188): 2.0 turned it on at 2 frames on every device, and on
-  the Retroid Pocket Duo Lite's older chip it was too much work, so games
-  ran slow and the device ran hot (#187). It's still on at 2 frames on
+  AYN Thor** (#188): 2.0 turned it on at 2 frames on every device, and a
+  Retroid Pocket Duo Lite player found games slow and the device hot
+  (#187): it can be too much work for an older chip. It's still on at 2 frames on
   the Duo and the Thor. On any other device you can turn it on yourself
   (the pause menu's System page, or Settings > Speed and Sound); try 1
   frame first. If you set it yourself in 2.0, your setting is kept.
+- **Bug reports name the device's chip** (#188), beside its maker and model,
+  so RetroDS can learn to tell more handhelds apart.
 
 ## v2.0.0 (December 20, 2026)
 
