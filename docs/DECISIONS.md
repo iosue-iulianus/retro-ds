@@ -121,6 +121,15 @@ are any.
   (Nov 21, 2026).
 - **A second screen follows the screen it is on:** the owner swaps
   screens, so a page sizes itself for either (Dec 2, 2026).
+- **What crosses the gap has the game below it** (Dec 20, 2026, #178):
+  with the game on the top screen, A Link to the Past's intro (the title's
+  sword, ALTTP-14) and Yoshi's Island's Toadies (YI-19) put the game on
+  the lower screen for the scene, then back (*"auto-reverse the screens
+  just for those"*). It moves only while the game's own picture is black,
+  so it's never seen moving: picked from mockups over moving it back at
+  the scene's edge with a slide, a cut or the start's band. The player's
+  Game screen isn't changed. Super Mario World's falling item stays as it
+  is: it only runs with the game below (SMW-11).
 - **One renderer patch, the owner's exception** (Dec 2, 2026):
   `retrods_hide` in bsnes's patch, for Super Mario World's status bar when
   the player hides it (SMW-21); hidden by default since Dec 3, 2026. The
