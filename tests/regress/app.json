@@ -2338,7 +2338,7 @@
   {
    "id": "app-retrodx-update-offer",
    "rules": [],
-   "expect": "#128: RetroDX dev-7 installed (version code 107), not set up yet, dev-8 on the releases list (tests/data/retrodx-releases.json): the check finds it; NFL 2K5's start offers it first (Update RetroDX, Not now on the left); Not now skips dev-8 and goes on to the setup's pages, then the game.",
+   "expect": "#128: RetroDX dev-9 installed (version code 109), not set up yet, dev-10 on the releases list (tests/data/retrodx-releases.json): the check finds it; NFL 2K5's start offers it first (Update RetroDX, Not now on the left); Not now skips dev-10 and goes on to the setup's pages, then the game.",
    "state": "list",
    "settings": {
     "rom_dir_xbox": "{xbox}",
@@ -2346,7 +2346,7 @@
    },
    "env": {
     "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
-    "RETRODS_TEST_RETRODX": "1 1000 107",
+    "RETRODS_TEST_RETRODX": "1 1000 109",
     "RETRODS_TEST_XBOX_STYLE": "1",
     "RETRODS_TEST_RETRODX_RELEASES": "tests/data/retrodx-releases.json"
    },
@@ -2370,17 +2370,17 @@
     {
      "type": "log",
      "what": "the check",
-     "match": "retrodx: update check: installed dev-7, dev-8"
+     "match": "retrodx: update check: installed dev-9, dev-10"
     },
     {
      "type": "log",
      "what": "offered",
-     "match": "retrodx: RetroDX dev-8 offered"
+     "match": "retrodx: RetroDX dev-10 offered"
     },
     {
      "type": "log",
      "what": "Not now",
-     "match": "retrodx: dev-8 not now"
+     "match": "retrodx: dev-10 not now"
     },
     {
      "type": "log",
@@ -2396,7 +2396,7 @@
   {
    "id": "app-retrodx-update-none",
    "rules": [],
-   "expect": "#128: RetroDX dev-8 installed (version code 108), dev-8 the newest release: nothing offered, NFL 2K5 starts straight in.",
+   "expect": "#128: RetroDX dev-10 installed (version code 110), dev-10 the newest release: nothing offered, NFL 2K5 starts straight in.",
    "state": "list",
    "settings": {
     "rom_dir_xbox": "{xbox}",
@@ -2404,7 +2404,7 @@
    },
    "env": {
     "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
-    "RETRODS_TEST_RETRODX": "1 1000 108",
+    "RETRODS_TEST_RETRODX": "1 1000 110",
     "RETRODS_TEST_XBOX_STYLE": "1",
     "RETRODS_TEST_RETRODX_RELEASES": "tests/data/retrodx-releases.json"
    },
@@ -2436,7 +2436,7 @@
     {
      "type": "log",
      "what": "the check",
-     "match": "retrodx: update check: installed dev-8, nothing newer"
+     "match": "retrodx: update check: installed dev-10, nothing newer"
     },
     {
      "type": "log",

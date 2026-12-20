@@ -6,9 +6,11 @@
   </picture>
 </p>
 
-<p align="center"><strong>Maps, menus &amp; items on a live second screen.</strong><br>Not a Nintendo DS emulator.</p>
+<p align="center"><strong>These games don't need new art. Everything on the second screen comes from the game itself.</strong></p>
 
-<p align="center"><strong>New in 1.2:</strong> Super Mario World 2: Yoshi's Island is now supported.</p>
+<p align="center">Maps, menus &amp; items on a live second screen.<br>Not a Nintendo DS emulator.</p>
+
+<p align="center"><strong>New in 2.0:</strong> Final Fantasy VI, a page for each game, and NFL 2K5 in beta through RetroDX.</p>
 
 <p align="center">
   <img src="docs/media/game-list-art.webp" width="45%" alt="RetroDS's game list on both screens: moving through the games, each one's art and logo fading into the next on the top screen, the games as art tiles below">
@@ -34,7 +36,7 @@ RetroDS doesn't rebuild, rewrite or recompile your games for Android. It runs th
 - **Uses the game's own art.** Every second screen is built from the game's own tiles, sprites, and menus, only laid out for touch. Nothing gets redrawn from scratch or tacked on.
 - **One app for your library.** All your SNES and PS1 games sit in one list. Supported games get their custom second screen; everything else plays with its logo on the other screen.
 
-# Five games so far
+# Six games so far
 
 Every supported game has a custom second screen built around how that game stores its data. Everything it shows, and anywhere it writes back to memory, is documented on its rules page in [`docs/games/`](docs/games/).
 
@@ -109,9 +111,27 @@ Rewind and fast forward are disabled here since the game uses L2 and R2.
 
 [Rules](docs/games/yoshis-island.md) · Super Nintendo · USA (1.0 and Rev 1)
 
+## Final Fantasy VI (new in 2.0)
+
+<p align="center">
+  <img src="docs/media/ff6-title.webp" width="30%" alt="Final Fantasy VI's title on both screens: the FINAL FANTASY III logo under the lightning on the top screen, the title's sky carried on below it, its clouds lit by the same flash, Narshe's cliffs at the bottom">
+  <img src="docs/media/ff6-battle.webp" width="30%" alt="Final Fantasy VI in battle: the fight on the top screen with the party's list where the battle windows were; below, Terra's turn, her portrait, HP and MP, the enemies' names, and Fight, Morph, Magic and Item as buttons between Row and Def.">
+  <img src="docs/media/ff6-target.webp" width="30%" alt="Final Fantasy VI choosing a target: Cure chosen for Terra, a button for each enemy, the party along the bottom, All and Back">
+</p>
+
+- Battles by touch: the fight stays on the game screen and the battle menu moves to the touch screen, drawn in the game's own windows, font, portraits and hand cursor. Commands, every list (Magic, Item, Lore, Rage, Dance, Magitek, Throw, Tools), Blitz with its codes, SwdTech with its gauge, and targets, with All and Back.
+- A tap moves the game's own cursor and presses A, so the game's sounds and targeting rules all stay. The D-pad still works as it always has.
+- Outside battle, your party while you walk: portraits, LV, HP, MP, play time, steps and Gp. The game's menus and shops open on the second screen as the game draws them, played with the pad, and a tap moves dialogue on.
+- The title's sky and lightning, the opening narration's scenes and the march across the snowfield carry on from one screen onto the other.
+- The game starts on the top screen with the menus below, unless you choose otherwise.
+
+RetroAchievements work on Rev 1: their set doesn't support 1.0, which plays as usual without achievements, and RetroDS says so when the game starts.
+
+[Rules](docs/games/final-fantasy-vi.md) · Super Nintendo · USA, as Final Fantasy III (1.0 and Rev 1)
+
 ## NFL 2K5, in RetroDX (Beta, new in 2.0)
 
-ESPN NFL 2K5 plays in **RetroDX**, a separate app for Xbox games by RetroDS's maker ([its repository](https://github.com/iosue-iulianus/hakux-ds)): the game on the top screen, its play-call page on the bottom screen to tap. RetroDS lists it and starts it there; RetroDS doesn't emulate the Xbox.
+ESPN NFL 2K5 plays in **RetroDX**, a separate app for Xbox games by RetroDS's maker ([its repository](https://github.com/iosue-iulianus/retrodx)): the game on the top screen, its play-call page on the bottom screen to tap. RetroDS lists it and starts it there; RetroDS doesn't emulate the Xbox.
 
 - Choose your Xbox games folder (Settings > System > Folders, or the setup's Your games). RetroDS finds NFL 2K5 there by its disc (an `.xiso` or `.iso`), not by the file's name, and lists it tagged Beta, with what's still to set up.
 - The first time you start it, RetroDS sets RetroDX up on the bottom screen while RetroDX's logo plays on the top: it installs RetroDX if you don't have it (downloaded from RetroDX's own releases on GitHub, checked, and installed through Android's installer), picks the graphics driver (on the Retroid Pocket Duo the recommended Turnip Duo v5.1, downloaded from its own release page and checked; a driver file of your own, or the system driver), and the resolution (3x on the Duo and the AYN Thor). On the Duo it reminds you to switch to Xbox controller style if you aren't in it.
@@ -217,13 +237,13 @@ The Android APK is built by `scripts/build-android.sh` on GitHub Actions ([`.git
 
 - **[GBA DS](https://github.com/kyannon/gba-ds)** by kyannon, the Android base RetroDS is built on: the game list, the menus and settings, the two-screen Android app.
 - **The emulators' developers:** [bsnes](https://github.com/bsnes-emu/bsnes) by Near (byuu) and its contributors, and its [libretro port](https://github.com/libretro/bsnes); [SwanStation](https://github.com/libretro/swanstation), libretro's fork of Stenzek's [DuckStation](https://github.com/stenzek/duckstation), and its contributors; [libretro](https://www.libretro.com), whose API lets RetroDS load them.
-- **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3) and [smw](https://github.com/snesrev/smw), IsoFrieze's Super Mario World disassembly ([SMWDisX](https://github.com/IsoFrieze/SMWDisX)), Raidenthequick and TheGreekBrit's Yoshi's Island disassembly ([yoshisisland-disassembly](https://github.com/brunovalads/yoshisisland-disassembly)), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
+- **The people who took these games apart,** whose work told RetroDS where to look: P.JBoy's Super Metroid bank logs ([sm_disassembly](https://github.com/insanefirebat/sm_disassembly)), spannerisms' A Link to the Past disassembly ([usdasm](https://github.com/spannerisms/usdasm)), snesrev's [zelda3](https://github.com/snesrev/zelda3) and [smw](https://github.com/snesrev/smw), IsoFrieze's Super Mario World disassembly ([SMWDisX](https://github.com/IsoFrieze/SMWDisX)), Raidenthequick and TheGreekBrit's Yoshi's Island disassembly ([yoshisisland-disassembly](https://github.com/brunovalads/yoshisisland-disassembly)), everything8215's Final Fantasy VI disassembly ([ff6](https://github.com/everything8215/ff6)), and the [sotn-decomp](https://github.com/Xeeynamo/sotn-decomp) project (Xeeynamo and contributors). Used as references for addresses and formats only: no code from them.
 - **[RetroAchievements](https://retroachievements.org)** and its rcheevos library.
 - **[SteamGridDB](https://www.steamgriddb.com)** and the artists who share their work there, for the optional launcher art.
 
 ## Not affiliated
 
-RetroDS is an independent fan project, not affiliated with, endorsed by or sponsored by Nintendo, Sony Interactive Entertainment, Konami, Retroid, AYN, the GBA DS project, or any company whose games or hardware it runs on or mentions. All trademarks belong to their owners. RetroDS includes no games, BIOS files or game graphics; the pictures on this page are of RetroDS running the owner's own copies.
+RetroDS is an independent fan project, not affiliated with, endorsed by or sponsored by Nintendo, Sony Interactive Entertainment, Konami, Square Enix, Retroid, AYN, the GBA DS project, or any company whose games or hardware it runs on or mentions. All trademarks belong to their owners. RetroDS includes no games, BIOS files or game graphics; the pictures on this page are of RetroDS running the owner's own copies.
 
 ## Licence
 

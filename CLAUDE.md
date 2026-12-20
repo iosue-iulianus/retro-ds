@@ -2,8 +2,9 @@
 
 ## What it is
 
-**We love these games, and we build their second screens from the games
-themselves.** (RetroDS's core, in the owner's words.)
+**These games don't need new art. Everything on the second screen comes
+from the game itself.** (RetroDS's core, in the owner's words: the line
+under the README's logo.)
 
 RetroDS ("your favourite classics, with the second screen they never had.
 Not a Nintendo DS emulator.") is a libretro frontend for Super Nintendo

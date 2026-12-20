@@ -241,7 +241,8 @@ app's data. On the desktop, the update path is tried against
 
 ## RetroDX (#128)
 
-NFL 2K5 plays in RetroDX, a separate app (iosue-iulianus/hakux-ds), through
+NFL 2K5 plays in RetroDX, a separate app (iosue-iulianus/retrodx, named
+hakux-ds until Dec 18, 2026), through
 its handoff, version 1 (hakux-ds `ds/docs/handoff.md`): intents, never
 RetroDX's files. `src/retrodx.c` holds RetroDS's side (finding the game,
 the device table, the releases, the one-time setup); it talks to Java
