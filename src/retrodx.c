@@ -236,8 +236,7 @@ const RetrodxDevice* retrodx_runs_ahead(const char* manufacturer, const char* mo
 	return !strcasecmp(chip_name(soc, chip, sizeof(chip)), d->soc) ? d : NULL;
 }
 
-/* this device's maker, model and chip: Android's properties; elsewhere RETRODS_DEVICE */
-static void this_device(char maker[96], char model[96], char soc[64]) {
+void retrodx_this_device_names(char maker[96], char model[96], char soc[64]) {
 	const char* e = getenv("RETRODS_DEVICE");
 	if (e) {
 		/* "maker|model|chip" (the tests) */
@@ -254,13 +253,13 @@ static void this_device(char maker[96], char model[96], char soc[64]) {
 
 const RetrodxDevice* retrodx_this_device(void) {
 	char maker[96] = "", model[96] = "", soc[64] = "";
-	this_device(maker, model, soc);
+	retrodx_this_device_names(maker, model, soc);
 	return retrodx_device_for(maker, model, soc);
 }
 
 const RetrodxDevice* retrodx_this_device_runs_ahead(void) {
 	char maker[96] = "", model[96] = "", soc[64] = "";
-	this_device(maker, model, soc);
+	retrodx_this_device_names(maker, model, soc);
 	return retrodx_runs_ahead(maker, model, soc);
 }
 

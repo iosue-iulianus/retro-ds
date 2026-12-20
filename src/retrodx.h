@@ -68,6 +68,9 @@ const RetrodxDevice* retrodx_this_device(void);
  * the Duo's, and its chip is older), the AYN Thor by its model and maker. */
 const RetrodxDevice* retrodx_runs_ahead(const char* manufacturer, const char* model, const char* soc);
 const RetrodxDevice* retrodx_this_device_runs_ahead(void);
+/* This device's maker, model and chip as RetroDS reads them (Android's ro.product.manufacturer,
+ * ro.product.model and ro.soc.model; elsewhere RETRODS_DEVICE); "" for one not given */
+void retrodx_this_device_names(char maker[96], char model[96], char soc[64]);
 
 /* ---- RetroDX's releases */
 

@@ -100,7 +100,13 @@ void config_defaults(Config* c) {
 bool config_runs_ahead_here(void) {
 	const RetrodxDevice* d = retrodx_this_device_runs_ahead();
 	static int said; /* (once a run: for a test's log) */
-	if (!said && (said = 1)) fprintf(stderr, "device: run-ahead on by default: %s\n", d ? d->name : "no (not the Retroid Pocket Duo or the AYN Thor)");
+	if (!said && (said = 1)) {
+		/* (as Android names the device: a bug report from one RetroDS doesn't know yet says what to add, #187) */
+		char maker[96] = "", model[96] = "", soc[64] = "";
+		retrodx_this_device_names(maker, model, soc);
+		fprintf(stderr, "device: maker \"%s\", model \"%s\", chip \"%s\"\n", maker, model, soc);
+		fprintf(stderr, "device: run-ahead on by default: %s\n", d ? d->name : "no (not the Retroid Pocket Duo or the AYN Thor)");
+	}
 	return d != NULL;
 }
 
