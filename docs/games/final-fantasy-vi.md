@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Releases | USA 1.0 (this page). 1.1 (`C0FA0464`) and Japan's Final Fantasy VI (`45EF5AC8`) are other ROMs: not handled yet |
+| Releases | USA 1.0 and 1.1 (Rev 1, `C0FA0464`), this page. Japan's Final Fantasy VI (`45EF5AC8`) is another ROM: not handled yet |
 | Dumps | `A27F1C7A` "Final Fantasy III (USA)" (MD5 `e986575b...`, the ROM everything8215/ff6 assembles to); `C0FA0464` "Final Fantasy III (USA) (Rev 1)", 1.1: only banks C1 and C2 (battle code) differ, every table RetroDS reads is the same byte for byte, its battle NMI handler at the same address (checked Nov 27, 2026: the battle pages, Blitz, a spell on a target) |
 | RetroAchievements | Rev 1 only: their set for the game (game 341) is for `C0FA0464` (MD5 `544311e1...`); 1.0 is on their list of versions known not to work with it, so their server answers with a stand-in game, "Unsupported Game Version (Final Fantasy VI)", with no achievements. 1.0 plays as usual, with no achievements, and RetroDS says so when the game starts: "Not supported by RetroAchievements: their set for this game needs another version of the ROM" (the owner, Dec 9, 2026, on the Duo; issue #79). Their choice, not RetroDS's |
 | Profile | `src/profiles.c`: the `A27F1C7A` entry (logo only, the game on the first screen) |
