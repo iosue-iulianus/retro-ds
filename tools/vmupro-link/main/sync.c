@@ -120,23 +120,44 @@ static void draw(void) {
 	lcd_text(-1, 20, line4);
 	lcd_text(-1, 26, line5);
 
+	/* A rectangle for each run of dots down a column, then the lines of
+	 * glass between rows drawn over them: about 300 drawing commands. The
+	 * firmware takes about 512 a frame and drops the rest (one a dot, about
+	 * 650, lost "LEAVE"; vmupro_blit_buffer_at isn't exported: the owner,
+	 * Dec 20, 2026). */
 	vmupro_display_clear(GLASS);
-	for (int y = 0; y < LCD_H; ++y)
-		for (int x = 0; x < LCD_W; ++x)
-			if (lcd[y][x]) vmupro_draw_fill_rect(x * DOT, LCD_TOP + y * DOT, x * DOT + DOT - 2, LCD_TOP + y * DOT + DOT - 2, INK);
-	/* under the glass: how to leave, in the same dots, 3 x 3 */
-	memset(lcd, 0, sizeof(lcd));
+	for (int x = 0; x < LCD_W; ++x)
+		for (int y = 0; y < LCD_H; ++y) {
+			if (!lcd[y][x]) continue;
+			int y1 = y;
+			while (y1 + 1 < LCD_H && lcd[y1 + 1][x]) ++y1;
+			vmupro_draw_fill_rect(x * DOT, LCD_TOP + y * DOT, x * DOT + DOT - 2, LCD_TOP + y1 * DOT + DOT - 2, INK);
+			y = y1;
+		}
+	for (int y = 0; y + 1 < LCD_H; ++y) vmupro_draw_fill_rect(0, LCD_TOP + y * DOT + DOT - 1, 239, LCD_TOP + y * DOT + DOT - 1, GLASS);
+	/* under the glass: how to leave, in the same dots, 3 x 3 (2 x 2 lit) */
+	/* (its own grid: at 56 dots it's wider than the screen's 48) */
+	static uint8_t foot[5][80];
+	memset(foot, 0, sizeof(foot));
 	const char* bye = "HOLD B TO LEAVE";
-	int w = text_w(bye);
+	int bw = text_w(bye), bx = (240 - bw * 3) / 2, fx = 0;
 	uint8_t r[5];
-	int x = (240 - w * 3) / 2;
 	for (const char* t = bye; *t; ++t) {
 		int gw = glyph(*t, r);
 		for (int row = 0; row < 5; ++row)
 			for (int col = 0; col < gw; ++col)
-				if (r[row] >> (gw - 1 - col) & 1) vmupro_draw_fill_rect(x + col * 3, 210 + row * 3, x + col * 3 + 1, 210 + row * 3 + 1, INK);
-		x += (gw + 1) * 3;
+				if ((r[row] >> (gw - 1 - col) & 1) && fx + col < 80) foot[row][fx + col] = 1;
+		fx += gw + 1;
 	}
+	for (int x = 0; x < bw && x < 80; ++x)
+		for (int y = 0; y < 5; ++y) {
+			if (!foot[y][x]) continue;
+			int y1 = y;
+			while (y1 + 1 < 5 && foot[y1 + 1][x]) ++y1;
+			vmupro_draw_fill_rect(bx + x * 3, 210 + y * 3, bx + x * 3 + 1, 210 + y1 * 3 + 1, INK);
+			y = y1;
+		}
+	for (int y = 0; y < 4; ++y) vmupro_draw_fill_rect(bx, 210 + y * 3 + 2, bx + bw * 3, 210 + y * 3 + 2, GLASS);
 	vmupro_push_double_buffer_frame();
 }
 
