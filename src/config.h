@@ -200,6 +200,10 @@ typedef struct {
 	const char* note; /* one line, for the selected row */
 } Setting;
 const Setting* config_setting(const char* key);
+/* The note for the selected row: the setting's own, or Run-ahead's on a device it's off by default on */
+const char* config_setting_note(const Setting* s);
+/* Run-ahead is on by default here (2 frames): the Retroid Pocket Duo and the AYN Thor (#188) */
+bool config_runs_ahead_here(void);
 int config_setting_count(void);
 const Setting* config_setting_at(int i);
 /* copy the setting's field(s) from src to dst (fast forward: both of its fields) */

@@ -1,6 +1,7 @@
 #include "config.h"
 #include "i18n.h"
 #include "i18n_data.h"
+#include "retrodx.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -52,7 +53,10 @@ void config_defaults(Config* c) {
 	c->customLogos = CL_FULL; /* (no setting since Nov 25, 2026: the player's own and scraped logos, at full detail) */
 	c->rewind = true;
 	c->rewindSeconds = 30;
-	c->runAhead = 2; /* (on, at its most, on every device: the owner, Dec 17, 2026. A game the device can't hold it in lowers it by itself: game.c) */
+	/* (on, at its most, on the Duo and the Thor: the owner, Dec 17, 2026. A game the device can't hold
+	 * it in lowers it by itself, game.c, but only for speed: on the Duo Lite's older chip it ran flat
+	 * out, slow and hot. Off on every other device: the owner, Dec 20, 2026, #188) */
+	c->runAhead = config_runs_ahead_here() ? 2 : 0;
 	c->clipSeconds = 0; /* (off by default: the owner, Dec 3, 2026) */
 	c->clipFps = 30;
 	c->overlayMode = OVM_GENERATED;
@@ -91,6 +95,22 @@ void config_defaults(Config* c) {
 	c->lcdStrength = 35;
 	strcpy(c->borderColor, "000000");
 	strcpy(c->language, "auto");
+}
+
+bool config_runs_ahead_here(void) {
+	const RetrodxDevice* d = retrodx_this_device_runs_ahead();
+	static int said; /* (once a run: for a test's log) */
+	if (!said && (said = 1)) fprintf(stderr, "device: run-ahead on by default: %s\n", d ? d->name : "no (not the Retroid Pocket Duo or the AYN Thor)");
+	return d != NULL;
+}
+
+const char* config_setting_note(const Setting* s) {
+	if (!strcmp(s->key, "run_ahead") && !config_runs_ahead_here()) {
+		static int said; /* (once a run: for a test's log) */
+		if (!said && (said = 1)) fprintf(stderr, "settings: Run-ahead's note says it's off by default on this device\n");
+		return N_("Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.");
+	}
+	return s->note;
 }
 
 static bool parse_bool(const char* v) {
