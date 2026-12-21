@@ -19,7 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-Smw* mw;
+static Smw* mw;
 static bool shown;         /* a page is up (else the logo, SMW-13) */
 static SmwState st;
 static SmwRow rows[SMW_TILES + 8];
@@ -129,12 +129,12 @@ static void record_save(void) {
 	else remove(tmp);
 }
 
-void mw_state_block(Blob* b) {
+static void mw_state_block(Blob* b) {
 	if (mw) blob_section(b, "SMWE", entered, sizeof entered);
 }
 /* a state brings the levels entered when it was made; what's been entered
  * since stays entered */
-void mw_state_restore(const uint8_t* d, uint32_t n) {
+static void mw_state_restore(const uint8_t* d, uint32_t n) {
 	if (!mw || n != sizeof entered) return;
 	for (size_t i = 0; i < sizeof entered; ++i) {
 		uint8_t v = (uint8_t) (((uint8_t*) entered)[i] | d[i]);
@@ -142,22 +142,26 @@ void mw_state_restore(const uint8_t* d, uint32_t n) {
 	}
 }
 
-void mw_open(const char* rom) {
+static void mw_free(void);
+static void mw_tick(void);
+/* False: the ROM's tables aren't where they should be: the logo only */
+static bool mw_open(const char* rom, const char* code) {
+	(void) code;
 	mw_free();
-	if (!smw_is(emu.gameCode)) return;
 	size_t n = 0;
 	uint8_t* data = emu_rom_read_played(rom, &n, NULL, NULL, NULL);
 	mw = data ? smw_new(data, n) : NULL;
 	free(data);
 	if (!mw) {
 		fprintf(stderr, "Super Mario World: the ROM's tables aren't where they should be: the logo only\n");
-		return;
+		return false;
 	}
 	record_load();
 	fprintf(stderr, "second screen: drawn by RetroDS (Super Mario World's pages)\n");
+	return true;
 }
 
-void mw_free(void) {
+static void mw_free(void) {
 	if (mw) record_save();
 	ui_free_image(pageTex);
 	ui_free_image(mapsTex);
@@ -190,7 +194,7 @@ void mw_free(void) {
 	enteredDirty = false;
 }
 
-void mw_textures(void) {
+static void mw_textures(void) {
 	ui_free_image(pageTex);
 	ui_free_image(mapsTex);
 	ui_free_image(marioTex);
@@ -207,13 +211,13 @@ void mw_textures(void) {
 	bgDirty = bgPx != NULL;
 }
 
-void mw_settings_changed(void) {
+static void mw_settings_changed(void) {
 	/* (the menu has the game paused: drawn again now, from its memory as it is) */
 	pageHash = 0;
 	mw_tick();
 }
 
-bool mw_shown(void) {
+static bool mw_shown(void) {
 	return mw && shown && composed && nScreens == 2;
 }
 
@@ -388,7 +392,7 @@ static void drop_box(float* x, float* y, float* w, float* h) {
 }
 
 /* The keys before the game gets them (game.c, each time round its loop) */
-uint32_t mw_keys(uint32_t keys) {
+static uint32_t mw_keys(uint32_t keys) {
 	bool press = (keys & K_SELECT) && !(dropKeys & K_SELECT);
 	dropKeys = keys;
 	if (!mw || hidden != 1) return keys;
@@ -473,11 +477,11 @@ static void drop_draw_top(int s) {
 }
 /* #135: the item RetroDS draws meets the game's own in its picture: both
  * from the same frame, so the game's screen shows the real one meanwhile */
-bool mw_ahead_hold(void) {
+static bool mw_ahead_hold(void) {
 	return mw && drop.state != 0;
 }
 /* over the game's picture: only while its top part is there (the rows above the game's place) */
-void mw_draw_over_game(int s) {
+static void mw_draw_over_game(int s) {
 	DropGeo d;
 	float row, x, y, ww, hh;
 	if (s != game_screen() || !drop_place(&d, &row, &x, &y, &ww, &hh)) return;
@@ -492,7 +496,7 @@ void mw_draw_over_game(int s) {
 	ui_image_part(s, dropTex, (SDL_Rect) { 0, skip, 16, 16 - skip }, (SDL_Rect) { x0, y0, x1 - x0, y1 - y0 });
 }
 
-void mw_tick(void) {
+static void mw_tick(void) {
 	if (!mw) return;
 	size_t wn = 0, vn = 0, sn = 0;
 	const uint8_t* w = emu_memory(&emu, EMU_MEM_WRAM, &wn);
@@ -660,7 +664,7 @@ void mw_tick(void) {
  * level shows its name in the tab. */
 static bool tapOk;
 static int tapX0, tapY0;
-int mw_touch(const Pointer* p) {
+static int mw_touch(const Pointer* p) {
 	if (!mw_shown()) return 0;
 	int s = list_screen();
 	if (p->screen != s && !(drag && p->kind != 1)) return 0;
@@ -734,7 +738,7 @@ static void upload(SDL_Texture** t, const uint32_t* px, int w, bool* dirty) {
 	*dirty = false;
 }
 
-void draw_mw(int s) {
+static void draw_mw(int s) {
 	if (!pagePx || !composed) return;
 	SDL_Rect r = screens[s].rect;
 	/* the maps glide to where they rest */
@@ -811,6 +815,34 @@ void draw_mw(int s) {
 }
 
 /* ---- the module (modules.h) */
+
+/* the second screen: its page, on black (SMW-2: the page fills the screen;
+ * the few pixels a whole scale leaves at its edges, black); else the logo (SMW-13) */
+static bool mw_draw(int s) {
+	if (!mw_shown()) return false;
+	ui_fill(s, (SDL_Rect) { 0, 0, screens[s].rect.w, screens[s].rect.h }, (SDL_Color) { 0, 0, 0, 255 });
+	draw_mw(s);
+	return true;
+}
+
+/* SMW-11: the item over the game's picture's top (a cover: not with covers off) */
+static void mw_over_game(int s, SDL_Rect img, bool covers) {
+	(void) img;
+	if (covers) mw_draw_over_game(s);
+}
+
+static void mw_state_load(const uint8_t* b, size_t n, bool replay) {
+	(void) replay;
+	uint32_t sz;
+	const uint8_t* d;
+	if ((d = blob_find(b, n, "SMWE", &sz))) mw_state_restore(d, sz);
+}
+
+/* SMW-20: the second screen's settings changed: drawn again */
+static void mw_setting_changed(const char* key) {
+	if (!strncmp(key, "smw_", 4)) mw_settings_changed();
+}
+
 /* SMW-13: SUPER MARIO WORLD from the title screen (frame 600 from
  * power-on), cut out of the title's sky and hills by its dark outlines (the
  * title sets its layers on the hardware, so they can't be switched off from
@@ -831,5 +863,18 @@ const GameModule smwModule = {
 	.secondScreen = true,
 	.logoScreen = true,
 	.settings = smwSettings,
+	.settingsOwn = true,
 	.logo = &smwLogo,
+	.open = mw_open,
+	.close = mw_free, /* (saves which levels were entered) */
+	.textures = mw_textures,
+	.keys = mw_keys, /* SMW-11: Select waits while the item falls */
+	.tick = mw_tick,
+	.draw = mw_draw,
+	.draw_over_game = mw_over_game,
+	.touch = mw_touch, /* SMW-7: a drag scrolls the maps */
+	.ahead_hold = mw_ahead_hold,
+	.state_save = mw_state_block,
+	.state_load = mw_state_load,
+	.setting_changed = mw_setting_changed,
 };

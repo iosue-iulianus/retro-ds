@@ -49,6 +49,7 @@ typedef struct GameModule {
 	bool fitsScreen;       /* drawn to fit: Second screen scale doesn't apply */
 	const char* screenKey; /* the setting that says which screen has the game (NULL: "swap") */
 	const char* const* settings; /* its rows on This game, NULL-ended */
+	bool settingsOwn;      /* ... always saved for this game, whatever the menu's scope (SMW-20, YI-9) */
 	const LogoSteps* logo; /* its title screen, for the logo (logo.c) */
 	const MapProfile* capture; /* mapcap.c's profile, used while open() said no; its hide
 	                            * rectangles (SM-6) */

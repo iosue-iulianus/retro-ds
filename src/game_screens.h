@@ -60,23 +60,6 @@ void draw_logo_at(int s, int dy); /* on the second screen, dy down from its plac
 void draw_logo_in(int s, SDL_Rect area); /* the game's logo filling area (game.c) */
 void draw_logo_over(int s, Uint8 alpha); /* the game's logo in its place and at its usual strength (alpha 255; less: coming up), no black behind it (game.c) */
 
-/* ---- Super Mario World (game_smw.c; src/smw.c, SMW-1 to 7) */
-extern Smw* mw;
-void mw_open(const char* rom);
-void mw_free(void);
-void mw_textures(void);
-void mw_tick(void);
-/* SMW-20: the second screen's settings changed: draw it again */
-void mw_settings_changed(void);
-bool mw_shown(void);  /* the collection page is up (else the logo, SMW-13) */
-void draw_mw(int s);
-int mw_touch(const Pointer* p); /* SMW-7: a drag scrolls the maps */
-uint32_t mw_keys(uint32_t keys);  /* SMW-11: Select held back while the item falls */
-void mw_draw_over_game(int s);    /* SMW-11: the item over the game's picture's top */
-bool mw_ahead_hold(void);         /* SMW-11: while it falls from one screen into the other: no run-ahead (#135) */
-void mw_state_block(Blob* b);
-void mw_state_restore(const uint8_t* d, uint32_t n);
-
 /* ---- Yoshi's Island (game_yi.c; src/yi.c, YI-1 to 11) */
 extern bool yiOn;
 void yi_open(const char* rom);

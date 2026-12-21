@@ -3039,7 +3039,11 @@ static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
 	haptics_tick(); /* (a value stepped: a tick, as a move, #109) */
-	if (!strncmp(key, "smw_", 4) || !strncmp(key, "yi_", 3)) all = false; /* (SMW-20, YI-9: one game's rows, kept for it) */
+	/* (SMW-20, YI-9: one game's rows, kept for it: its module's settingsOwn) */
+	for (const char* const* k = gm->settingsOwn ? gm->settings : NULL; k && *k; ++k) {
+		if (!strcmp(key, *k)) all = false;
+	}
+	if (!strncmp(key, "yi_", 3)) all = false;
 	if (row_all_games(key)) all = true;
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;
