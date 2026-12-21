@@ -2,6 +2,7 @@
 #include "android.h"
 #include "i18n.h"
 #include "paths.h"
+#include "system.h"
 #include "ui.h"
 
 #include <math.h>
@@ -72,6 +73,7 @@ static struct {
 	bool hasSave;          /* the game's own save is there */
 	time_t saveWhen;
 	char achFile[1300];    /* its whole set as it stood when the game last closed (ra.c's: the Achievements page); "": none kept */
+	bool vmu;              /* a Dreamcast game: its VMU card key (#175) */
 	long played;           /* seconds, 0: not recorded yet */
 	time_t lastPlayed;
 	int achGot, achOf;     /* achOf 0: none known */
@@ -88,7 +90,7 @@ static struct {
 	PageMotion mo;
 	SDL_Rect contRect, contPic;
 	/* the keys as last drawn: Continue, the strip's tiles, the buttons (GP_ACH, GP_SETTINGS, GP_GALLERY; w 0: not there) */
-	SDL_Rect tileAt[MAX_STRIP], btnAt[3];
+	SDL_Rect tileAt[MAX_STRIP], btnAt[4];
 	int nTileAt;
 	/* the gallery's, as last drawn */
 	SDL_Rect gTile[16], gBack;
@@ -170,6 +172,10 @@ void gamepage_open(const Config* cfg, const PageGame* g) {
 	gamepage_close();
 	pg.open = true, pg.cfg = cfg;
 	snprintf(pg.name, sizeof(pg.name), "%s", g->name);
+	{
+		const System* sys = system_for_path(g->rom);
+		pg.vmu = sys && sys->id == SYS_DC; /* (a Dreamcast game: its VMU cards, #175) */
+	}
 	GamePaths gp;
 	game_paths(cfg, g->rom, &gp);
 	char pic[1100];
@@ -251,16 +257,17 @@ bool gamepage_continues(void) {
 /* ---- what's chosen: Continue, a save state of the strip, a button */
 
 /* the buttons along the bottom, left to right, those that are there */
-static int buttons(int out[3]) {
+static int buttons(int out[4]) {
 	int n = 0;
 	if (pg.achFile[0]) out[n++] = GP_ACH;
 	if (pg.nMedia) out[n++] = GP_GALLERY;
+	if (pg.vmu) out[n++] = GP_VMU;
 	out[n++] = GP_SETTINGS;
 	return n;
 }
 
 bool gamepage_move(int dx, int dy) {
-	int was = pg.sel, b[3], nb = buttons(b), row = pg.sel == GP_CONTINUE ? 0 : pg.sel < GP_ACH ? 1 : 2;
+	int was = pg.sel, b[4], nb = buttons(b), row = pg.sel == GP_CONTINUE ? 0 : pg.sel < GP_ACH ? 1 : 2;
 	int nt = pg.nTileAt ? pg.nTileAt : SDL_min(pg.nStrip, 4);
 	if (dy && row == 0) pg.sel = dy > 0 ? (nt ? GP_STATE : b[0]) : pg.sel;
 	else if (dy && row == 1) pg.sel = dy > 0 ? b[0] : GP_CONTINUE;
@@ -281,15 +288,16 @@ SDL_Rect gamepage_item_rect(int item) {
 	if (item == GP_ACH) return pg.btnAt[0];
 	if (item == GP_SETTINGS) return pg.btnAt[1];
 	if (item == GP_GALLERY) return pg.btnAt[2];
+	if (item == GP_VMU) return pg.btnAt[3];
 	return (SDL_Rect) { 0 };
 }
 
 int gamepage_hit(int x, int y) {
-	static const int all[] = { GP_CONTINUE, GP_ACH, GP_SETTINGS, GP_GALLERY };
+	static const int all[] = { GP_CONTINUE, GP_ACH, GP_SETTINGS, GP_GALLERY, GP_VMU };
 	SDL_Point p = { x, y };
 	for (int i = 0; i < pg.nTileAt; ++i)
 		if (SDL_PointInRect(&p, &pg.tileAt[i])) return GP_STATE + i;
-	for (int i = 0; i < 4; ++i) {
+	for (int i = 0; i < 5; ++i) {
 		SDL_Rect r = gamepage_item_rect(all[i]);
 		if (r.w && SDL_PointInRect(&p, &r)) return all[i];
 	}
@@ -303,7 +311,7 @@ const char* gamepage_state(int item) {
 }
 
 void gamepage_where(int* row, int* col) {
-	int b[3], nb = buttons(b);
+	int b[4], nb = buttons(b);
 	*row = pg.sel == GP_CONTINUE ? 0 : pg.sel < GP_ACH ? 1 : 2, *col = 0;
 	if (*row == 1) *col = pg.sel - GP_STATE;
 	for (int i = 0; *row == 2 && i < nb; ++i)
@@ -446,7 +454,7 @@ static void clip_text(char* out, size_t size, int face, int cap, const char* tex
 
 typedef struct {
 	int px;
-	SDL_Rect cont, states, tile[MAX_STRIP], ach, btn[3]; /* btn: Achievements, Settings for this game, Gallery */
+	SDL_Rect cont, states, tile[MAX_STRIP], ach, btn[4]; /* btn: Achievements, Settings for this game, Gallery, VMU card */
 	int nTile, picH;
 	bool showStates, showAch, twoBtn, narrow;
 } PageGeom;
@@ -484,6 +492,22 @@ static PageGeom geom(int scr, SDL_Rect in) {
 		g.btn[1] = (SDL_Rect) { g.btn[2].x + gw + gap, bottom - bh, x + w - (g.btn[2].x + gw + gap), bh };
 		if (!g.twoBtn) g.btn[1].w = sw;
 	}
+	if (pg.vmu) {
+		/* (a Dreamcast game: VMU card before Settings, as narrow as Gallery: #175) */
+		int order[4], n = 0;
+		if (g.twoBtn) order[n++] = 0;
+		if (pg.nMedia) order[n++] = 2;
+		order[n++] = 3, order[n++] = 1;
+		int small = (w - gap * 3) * 22 / 100, nSmall = (pg.nMedia ? 1 : 0) + 1, nWide = n - nSmall;
+		int wide = (w - gap * (n - 1) - small * nSmall) / SDL_max(1, nWide), bx = x;
+		for (int i = 0; i < 4; ++i) g.btn[i].w = 0;
+		for (int i = 0; i < n; ++i) {
+			int bw2 = order[i] == 2 || order[i] == 3 ? small : wide;
+			if (i == n - 1) bw2 = x + w - bx;
+			g.btn[order[i]] = (SDL_Rect) { bx, bottom - bh, bw2, bh };
+			bx += bw2 + gap;
+		}
+	}
 	/* between them, the achievements: how many, the latest unlocked, the closest ones */
 	g.showAch = pg.achOf > 0;
 	g.narrow = narrow;
@@ -504,7 +528,7 @@ void gamepage_draw(int scr, SDL_Rect in) {
 	PageGeom g = geom(scr, in);
 	pg.nTileAt = g.nTile;
 	for (int i = 0; i < g.nTile; ++i) pg.tileAt[i] = g.tile[i];
-	for (int i = 0; i < 3; ++i) pg.btnAt[i] = g.btn[i];
+	for (int i = 0; i < 4; ++i) pg.btnAt[i] = g.btn[i];
 	int px = g.px;
 	bool light = ui_theme_light();
 	SDL_Color ink = light ? ui_key_ink() : P_TEXT, dim = P_DIM;
@@ -635,16 +659,16 @@ void gamepage_draw(int scr, SDL_Rect in) {
 		}
 	}
 
-	/* Achievements, Gallery, Settings for this game */
-	for (int i = 0; i < 3; ++i) {
+	/* Achievements, Gallery, VMU card, Settings for this game */
+	for (int i = 0; i < 4; ++i) {
 		SDL_Rect b = g.btn[i];
 		if (!b.w) continue;
 		b.y += dy;
-		int item = i == 2 ? GP_GALLERY : i ? GP_SETTINGS : GP_ACH;
+		int item = i == 3 ? GP_VMU : i == 2 ? GP_GALLERY : i ? GP_SETTINGS : GP_ACH;
 		bool on = pg.sel == item;
 		if (k > 0.5f && pg.bare != item) ui_key(scr, b, px * 3, on ? KEY_SEL : KEY_PLAIN);
 		if (pg.bare == item) on = false;
-		const char* label = i == 2 ? "Gallery" : i ? N_("Settings for this game") : "Achievements";
+		const char* label = i == 3 ? N_("VMU card") : i == 2 ? N_("Gallery") : i ? N_("Settings for this game") : N_("Achievements");
 		SDL_Color c = on ? ui_ink_on(ui_key_mid(KEY_SEL)) : pg.bare == item ? ink : P_TEXT;
 		if (i == 2) {
 			/* (how many, after the word, in the value's colour) */

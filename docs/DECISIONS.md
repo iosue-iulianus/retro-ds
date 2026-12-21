@@ -227,6 +227,46 @@ are any.
   Pro as its card, so saves could sync in the background during play on
   the console. The owner: "Sounds nice in theory but lets drop that".
   Sync is a step the player takes.
+- **A sync keeps the last five of each card** (Dec 19, 2026, #175): before
+  a sync replaces a card on either side, the card it replaces goes to a
+  backup folder on the Duo, the newest five kept a card. The owner:
+  "Should probably keep a backup of the last 5 or so states in another
+  folder". (The VMU Pro can't delete or rename a file, so its cards'
+  backups are kept on the Duo as well.)
+- **The VMU Pro app in the VMU's style, the Duo's sync page in RetroDS's**
+  (Dec 19, 2026, #175): RetroDS Sync on the VMU Pro is monochrome, the
+  VMU's ink on its green ("the VMU style, i.e. monochrome"). The page on the
+  Duo keeps RetroDS's own look, with each save's real icon and its blocks
+  under it, as the Dreamcast's own file manager shows them. The owner:
+  "Probably not good to do VMU style here on the Duo -- i meant that for
+  the VMU app. Here we should keep in our style but show the real icons of
+  the games including their block numbers at the bottom". Its layout goes
+  to mockups first.
+- **The VMU Pro app's source in `tools/vmupro-link/`** (Dec 19, 2026,
+  #175): "Tools is fine". How players get it is still open.
+- **The VMU organizer and the sync are one page** (Dec 19, 2026): #174
+  (the VMU organizer) folded into #175 (the sync). The owner: "UI wise I
+  think we need to fold 174 into this as well". Its layout: "Left side:
+  grid of what's on the Duo's VMU -> Right side: Grid of what's on the vmu
+  pro", each save's icon with its blocks as the Dreamcast's file manager
+  shows them. How the VMU Pro side changes card is for the mockups.
+- **The VMU Pro's per-game cards for the games in RetroDS's list** (Dec 19,
+  2026, #175): with openMenu the VMU Pro keeps a card for each game under
+  its id (the product number without dashes); RetroDS asks for the ids of
+  the Dreamcast games it lists, not a list of every Dreamcast game (the
+  owner picked this over carrying such a list). Each game's card is synced whole
+  (the owner, the same day, over a single card holding every game's
+  saves, as theirs on the VMU Pro is now: "i meant the per game cards --
+  as we had it previously").
+- **The VMU cards page, from the mockups** (Dec 20, 2026, #175; the owner:
+  "your recommendations look good"): one game for both sides, L1 and R1
+  changing it, the arrow between the grids saying what the sync does with
+  its card, the VMU Pro's channels as tabs; A on a save offers Copy and Move
+  to the other side, Delete (asking first) and Cancel; where both sides
+  changed, the sync asks (Keep the Duo's, Keep the VMU Pro's, Not now), the
+  card replaced going to the backups; the page opens from a Dreamcast
+  game's page (a VMU card key, on that game) and from Settings >
+  Integrations (a VMU Pro row, with its address).
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
   the game's screen) (Dec 19, 2026). The beep picked with it is gone

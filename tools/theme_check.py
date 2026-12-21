@@ -123,6 +123,10 @@ MARKS = {
     "retrodx-scale": "Recommended for this device",
     "retrodx-folder": "Your Xbox games",
     "retrodx-integrations": "RetroDX's settings",
+    "vmupro-integrations": "VMU Pro address",
+    "vmu-cards": "VMU cards",
+    "vmu-cards-menu": "Move to the VMU Pro",
+    "vmu-cards-delete": "It's kept in the backups.",
     "retrodx-style": "Controller style",
     "help": "Playing",
     "help-games": "Super Metroid",
@@ -366,6 +370,27 @@ RUNS = [
         "pages": [("retrodx-integrations", "Settings > Integrations, RetroDX (Beta) chosen: its rows, Resolution selected")],
         "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") + press("DOWN") +
                   press("DOWN") + press("DOWN") + press("RIGHT") + press("DOWN") + ["+16 SHOT:retrodx-integrations"],
+    },
+    {
+        # Settings > Integrations > VMU Pro (#175): its two rows, VMU cards selected
+        "name": "vmupro-integrations", "game": "smw", "state": "list",
+        "pages": [("vmupro-integrations", "Settings > Integrations, VMU Pro chosen: VMU cards and the VMU Pro's address")],
+        "script": ["60 START", "+4 -"] + press("DOWN") + press("DOWN") + press("RIGHT") + press("A") + press("DOWN") * 5 + press("RIGHT") +
+                  ["+16 SHOT:vmupro-integrations"],
+    },
+    {
+        # the VMU cards page (#175), opened at start by its test's variable on Code: Veronica: the
+        # Duo's card (Flycast's, from the device test: read, never written), the VMU Pro's an empty
+        # folder; the save's menu; Delete asking first (Cancel is chosen: nothing is deleted)
+        "name": "vmu-cards", "game": "dc", "state": "list",
+        "env": {"RETRODS_NOW": "1797721200", "RETRODS_VMUSYNC_GAME": "T1204N",
+                "RETRODS_VMUSYNC": "duo={d}/flycast-cards;pro={d}/vmupro-sd-empty;records={d}/vmusync-none.txt;data={d}/vmupro-sd-empty;address=192.168.0.53".format(
+                    d=games.game_data("dc"))},
+        "pages": [("vmu-cards", "the VMU cards page: the Duo's card and the VMU Pro's as grids, a save chosen, its details on the other screen"),
+                  ("vmu-cards-menu", "the VMU cards page, a save's menu: Copy, Move, Delete, Cancel"),
+                  ("vmu-cards-delete", "the VMU cards page, Delete asking first")],
+        "script": ["60 SHOT:vmu-cards"] + press("A") + ["+16 SHOT:vmu-cards-menu"] + press("DOWN") + press("DOWN") + press("A") +
+                  ["+16 SHOT:vmu-cards-delete"] + press("B"),
     },
     {
         "name": "update", "game": "smw", "state": "list", "mock": "update", "paced": True,

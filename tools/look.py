@@ -222,11 +222,18 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
         os.symlink(os.path.join(os.path.dirname(rom), n), os.path.join(romdir, n))
     # (extra_roms: more games in the run's ROM folder, for a game list with
     # more than one: tools/theme_check.py)
-    for x in extra_roms or []:
+    # A disc with tracks gets a folder of its own (the list looks in
+    # folders): two discs' tracks often have the same names (a .gdi's
+    # track03.bin), and one disc's sheet would read the other's (#175)
+    for k, x in enumerate(extra_roms or []):
         xs = [os.path.basename(x)] + disc_tracks(x)
+        into = romdir
+        if len(xs) > 1:
+            into = os.path.join(romdir, "disc-%d" % (k + 1))
+            os.makedirs(into, exist_ok=True)
         for n in xs:
-            if not os.path.lexists(os.path.join(romdir, n)):
-                os.symlink(os.path.join(os.path.dirname(x), n), os.path.join(romdir, n))
+            if not os.path.lexists(os.path.join(into, n)):
+                os.symlink(os.path.join(os.path.dirname(x), n), os.path.join(into, n))
     # (fill_games: that many placeholder games too, small files no game
     # knows, "Test game 01"...: a list long enough to run under the
     # dock, #140. Listed with show_all=1, as "Single screen only")

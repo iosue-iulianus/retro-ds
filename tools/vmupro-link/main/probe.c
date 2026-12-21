@@ -9,6 +9,9 @@
 #include "vmupro_sdk.h"
 
 #include <errno.h>
+#include <fcntl.h>
+#include <sys/ioctl.h>
+#include "lwip/netif.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -145,8 +148,106 @@ static void probe(void) {
 	int u = remove("/sdcard/Dreamcast/RDSTEST/probe.txt");
 	vmupro_snprintf(t, sizeof(t), "rename %d remove %d", r, u);
 	say(t);
+#elif defined(PROBE_netif)
+	/* (#175) the VMU Pro's own address from the Wi-Fi interface: ESP-IDF's
+	 * esp_netif, declared here (its header isn't in the SDK) */
+	typedef struct {
+		uint32_t ip, netmask, gw; /* (esp_netif_ip_info_t: lwIP's addresses, network byte order) */
+	} ip_info_t;
+	extern void* esp_netif_get_handle_from_ifkey(const char* key);
+	extern int esp_netif_get_ip_info(void* netif, ip_info_t* info);
+	void* nif = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
+	vmupro_snprintf(t, sizeof(t), "WIFI_STA_DEF: %s", nif ? "found" : "none");
+	say(t);
+	ip_info_t ii;
+	memset(&ii, 0, sizeof(ii));
+	int r = nif ? esp_netif_get_ip_info(nif, &ii) : -1;
+	uint32_t a = ii.ip;
+	vmupro_snprintf(t, sizeof(t), "get_ip_info %d", r);
+	say(t);
+	vmupro_snprintf(t, sizeof(t), "IP %lu.%lu.%lu.%lu", (unsigned long) (a & 255), (unsigned long) (a >> 8 & 255), (unsigned long) (a >> 16 & 255),
+	                (unsigned long) (a >> 24));
+	say(t);
+#elif defined(PROBE_sockname)
+	/* (#175) the VMU Pro's own address from a connected socket: a UDP
+	 * socket aimed outside (nothing sent), then a TCP connection accepted
+	 * on port 37421 (connect to it from the PC) */
+	int u = socket(AF_INET, SOCK_DGRAM, 0);
+	struct sockaddr_in to, me;
+	memset(&to, 0, sizeof(to));
+	to.sin_family = AF_INET, to.sin_port = htons(9), to.sin_addr.s_addr = htonl(0xC0000201u);
+	socklen_t len = sizeof(me);
+	memset(&me, 0, sizeof(me));
+	int c1 = connect(u, (struct sockaddr*) &to, sizeof(to)), g1 = getsockname(u, (struct sockaddr*) &me, &len);
+	uint32_t a = ntohl(me.sin_addr.s_addr);
+	vmupro_snprintf(t, sizeof(t), "udp %d %d: %lu.%lu.%lu.%lu", c1, g1, (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255),
+	                (unsigned long) (a >> 8 & 255), (unsigned long) (a & 255));
+	say(t);
+	close(u);
+	int s = socket(AF_INET, SOCK_STREAM, 0);
+	memset(&me, 0, sizeof(me));
+	me.sin_family = AF_INET, me.sin_port = htons(37421), me.sin_addr.s_addr = htonl(INADDR_ANY);
+	bind(s, (struct sockaddr*) &me, sizeof(me));
+	listen(s, 1);
+	say("waiting on 37421 (20 s)");
+	struct timeval tv = { 20, 0 };
+	setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+	int c = accept(s, NULL, NULL);
+	if (c >= 0) {
+		len = sizeof(me);
+		memset(&me, 0, sizeof(me));
+		int g2 = getsockname(c, (struct sockaddr*) &me, &len);
+		a = ntohl(me.sin_addr.s_addr);
+		vmupro_snprintf(t, sizeof(t), "tcp %d: %lu.%lu.%lu.%lu", g2, (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255),
+		                (unsigned long) (a >> 8 & 255), (unsigned long) (a & 255));
+		say(t);
+		close(c);
+	} else {
+		say("no connection");
+	}
+	close(s);
+#elif defined(PROBE_fcntl) || defined(PROBE_ioctl)
+	/* (#175) its own address before any device connects: a TCP connection
+	 * started toward a test address (192.0.2.1, nowhere) without waiting;
+	 * the stack picks our address as it starts, getsockname reads it */
+	int s = socket(AF_INET, SOCK_STREAM, 0);
+#if defined(PROBE_fcntl)
+	int fl = fcntl(s, F_GETFL, 0);
+	int r = fcntl(s, F_SETFL, fl | O_NONBLOCK);
+	vmupro_snprintf(t, sizeof(t), "fcntl %d %d", fl, r);
 #else
-#error "PROBE=readdir, stat, udp, listen, select, timeout, clock or rename"
+	unsigned long one = 1;
+	int r = ioctl(s, FIONBIO, &one);
+	vmupro_snprintf(t, sizeof(t), "ioctl %d", r);
+#endif
+	say(t);
+	struct sockaddr_in to, me;
+	memset(&to, 0, sizeof(to));
+	to.sin_family = AF_INET, to.sin_port = htons(9), to.sin_addr.s_addr = htonl(0xC0000201u);
+	int c = connect(s, (struct sockaddr*) &to, sizeof(to));
+	int e = errno;
+	socklen_t len = sizeof(me);
+	memset(&me, 0, sizeof(me));
+	int g = getsockname(s, (struct sockaddr*) &me, &len);
+	uint32_t a = ntohl(me.sin_addr.s_addr);
+	vmupro_snprintf(t, sizeof(t), "connect %d e%d gsn %d", c, e, g);
+	say(t);
+	vmupro_snprintf(t, sizeof(t), "IP %lu.%lu.%lu.%lu", (unsigned long) (a >> 24), (unsigned long) (a >> 16 & 255), (unsigned long) (a >> 8 & 255),
+	                (unsigned long) (a & 255));
+	say(t);
+	close(s);
+#elif defined(PROBE_netifdef)
+	/* (#175) lwIP's own record of the Wi-Fi interface: its address is the
+	 * first field after the next pointer (network byte order) */
+	const uint8_t* n = (const uint8_t*) netif_default; /* (lwIP's own declaration, through its headers) */
+	vmupro_snprintf(t, sizeof(t), "netif_default %s", n ? "set" : "NULL");
+	say(t);
+	for (int off = 4; n && off <= 28; off += 8) {
+		vmupro_snprintf(t, sizeof(t), "+%d %u.%u.%u.%u", off, n[off], n[off + 1], n[off + 2], n[off + 3]);
+		say(t);
+	}
+#else
+#error "PROBE=readdir, stat, udp, listen, select, timeout, clock, rename, netif, sockname, fcntl, ioctl or netifdef"
 #endif
 }
 

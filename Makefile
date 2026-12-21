@@ -62,7 +62,7 @@ CHDR_OBJ   := $(OUT)/libchdr.o
 CHDR_FLAGS := -fvisibility=hidden -DWANT_RAW_DATA_SECTOR=1 -DWANT_SUBCODE=1 -DVERIFY_BLOCK_CRC=1 -DCHDR_SYSTEM_ZLIB \
               -DZSTDLIB_VISIBLE= -DZSTDERRORLIB_VISIBLE=
 
-APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/page.c src/gamepage.c src/gamesettings.c src/game.c src/pause_menu.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/game_ff6.c src/game_dc.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/menus_data.c src/menus_ra_data.c src/haptics.c src/sound.c src/audiorate.c src/sound_green_common.c src/sound_green_rare.c src/sound_blue_common.c src/sound_blue_rare.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/json.c src/retrodx.c src/update.c src/version.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c src/secret.c src/cocoon.c src/esde.c src/wipe.c src/retrodx_launch.c src/retrodx_launch_data.c src/retrodc_launch.c src/retrodc_launch_data.c $(CORE_SRC)
+APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/page.c src/gamepage.c src/gamesettings.c src/game.c src/pause_menu.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/game_ff6.c src/game_dc.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/menus_data.c src/menus_ra_data.c src/haptics.c src/sound.c src/audiorate.c src/sound_green_common.c src/sound_green_rare.c src/sound_blue_common.c src/sound_blue_rare.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/json.c src/retrodx.c src/update.c src/version.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c src/secret.c src/cocoon.c src/esde.c src/wipe.c src/retrodx_launch.c src/retrodx_launch_data.c src/retrodc_launch.c src/retrodc_launch_data.c src/vmucard.c src/vmusync.c src/vmusync_page.c src/vmupro.c $(CORE_SRC)
 
 all: $(OUT)/retrods
 
@@ -120,7 +120,7 @@ m0: build/host/retrods-harness
 clean:
 	rm -rf build
 
-.PHONY: test-esde test-audiorate test-version all tools tools-asan app-asan app-local m0 clean
+.PHONY: test-esde test-audiorate test-version test-vmu all tools tools-asan app-asan app-local m0 clean
 
 # tests for RetroDS in ES-DE (tools/test_esde.c, issue #53): esde.c's edits, and its
 # copies of ES-DE's own systems against ES-DE's lists (ESDE_DIR: es_systems.xml and
@@ -144,6 +144,16 @@ test-version: tools/test_version.c src/version.c src/version.h
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $(OUT)/test-version tools/test_version.c src/version.c
 	$(OUT)/test-version
+
+# tests for reading VMU cards, the VMU Pro sync's rule, records and backups, and the
+# link against the VMU Pro app's own code (tools/test_vmu.c, issue #175); VMU_CARDS: the real cards from the device test,
+# never committed (skipped if they aren't there)
+VMU_CARDS ?= ../test-data/dreamcast
+VMU_SRC := src/vmucard.c src/vmusync.c src/vmupro.c src/sha256.c tools/vmupro-link/main/sync_proto.c
+test-vmu: tools/test_vmu.c $(VMU_SRC) src/vmucard.h src/vmusync.h src/vmupro.h src/sha256.h tools/vmupro-link/main/sync_proto.h
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $(OUT)/test-vmu tools/test_vmu.c $(VMU_SRC) -lpthread
+	$(OUT)/test-vmu $(VMU_CARDS)
 
 # tests for the interface's language and its fonts (tools/test_i18n.c); DejaVu Sans is
 # only the stand-in fallback face for the font part
