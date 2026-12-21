@@ -15,6 +15,9 @@ src/retrodx_launch_data.c
 docs/media/alttp-dungeon-map.webp
 docs/media/alttp-items.webp
 docs/media/alttp-world-map.webp
+docs/media/ff6-battle.webp
+docs/media/ff6-target.webp
+docs/media/ff6-title.webp
 docs/media/game-list-art.webp
 docs/media/game-list.webp
 docs/media/pause-menu.webp

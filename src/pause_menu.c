@@ -55,7 +55,7 @@ static bool rowDragged;    /* the finger scrolled the list: not a tap */
 static bool page_is_rows(int p) {
 	return p >= PG_SCREENS;
 }
-static const char* pageNames[N_PAGES] = { "Game", "Screens", N_("Look"), "Controls", "Fast forward", "System", N_("This game") };
+static const char* pageNames[N_PAGES] = { "Game", N_("Screens"), N_("Look"), "Controls", "Fast forward", "System", N_("This game") };
 /* the tabs shown, in order: page numbers */
 static int n_tabs(void) {
 	return rowN[PG_THISGAME] ? N_PAGES : N_PAGES - 1;
@@ -2154,7 +2154,7 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			rowTagOn[i] = true;
 		}
 		if (sel) {
-			note = off ? off : has ? N_("This game has its own value. X or tap Game: use the all-games value"): st->note;
+			note = off ? off : has ? N_("This game has its own value. X or tap Game: use the all-games value"): config_setting_note(st);
 			if (!off && row_all_games(key)) {
 				/* (Pause menu: the app's, not a game's; said before what the row does) */
 				static char both[400];

@@ -159,7 +159,6 @@ typedef struct Config {
 	int dcResolution;     /* a Dreamcast game's picture, drawn by Flycast at this many lines: 480 (the console's own), 720, 960, 1080 or 1440 */
 	bool yiCrying;        /* YI-18: Baby Mario's crying (off: the game's code skips it, as a Game Genie would) */
 	bool dcBottom;        /* a Dreamcast game on the bottom screen (its own setting: the top unless the player says, whatever the other games' is) */
-	bool dcBeep;          /* the VMU's beep with the Dreamcast's start animation */
 	bool yiBeeps;         /* YI-18: the countdown's beeps */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */
@@ -209,6 +208,10 @@ typedef struct {
 	const char* note; /* one line, for the selected row */
 } Setting;
 const Setting* config_setting(const char* key);
+/* The note for the selected row: the setting's own, or Run-ahead's on a device it's off by default on */
+const char* config_setting_note(const Setting* s);
+/* Run-ahead is on by default here (2 frames): the Retroid Pocket Duo and the AYN Thor (#188) */
+bool config_runs_ahead_here(void);
 int config_setting_count(void);
 const Setting* config_setting_at(int i);
 /* copy the setting's field(s) from src to dst (fast forward: both of its fields) */

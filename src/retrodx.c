@@ -198,6 +198,15 @@ static void device_key(const char* s, char* out, size_t n) {
 	out[k] = 0;
 }
 
+/* the chip's name without the spaces round it ("" for none) */
+static const char* chip_name(const char* soc, char* out, size_t n) {
+	snprintf(out, n, "%s", soc ? soc : "");
+	char* c = out;
+	while (isspace((unsigned char) *c)) ++c;
+	for (char* e = c + strlen(c); e > c && isspace((unsigned char) e[-1]); *--e = 0) {}
+	return c;
+}
+
 const RetrodxDevice* retrodx_device_for(const char* manufacturer, const char* model, const char* soc) {
 	char m[96], maker[96], k[96];
 	device_key(model, m, sizeof(m));
@@ -212,10 +221,7 @@ const RetrodxDevice* retrodx_device_for(const char* manufacturer, const char* mo
 		return &DEVICES[i];
 	}
 	char chip[64];
-	snprintf(chip, sizeof(chip), "%s", soc ? soc : "");
-	char* c = chip;
-	while (isspace((unsigned char) *c)) ++c;
-	for (char* e = c + strlen(c); e > c && isspace((unsigned char) e[-1]); *--e = 0) {}
+	const char* c = chip_name(soc, chip, sizeof(chip));
 	if (!*c) return NULL;
 	for (size_t i = 0; i < sizeof(DEVICES) / sizeof(*DEVICES); ++i) {
 		if (DEVICES[i].soc && !strcasecmp(DEVICES[i].soc, c)) return &DEVICES[i];
@@ -223,8 +229,14 @@ const RetrodxDevice* retrodx_device_for(const char* manufacturer, const char* mo
 	return NULL;
 }
 
-const RetrodxDevice* retrodx_this_device(void) {
-	char maker[96] = "", model[96] = "", soc[64] = "";
+const RetrodxDevice* retrodx_runs_ahead(const char* manufacturer, const char* model, const char* soc) {
+	const RetrodxDevice* d = retrodx_device_for(manufacturer, model, soc);
+	if (!d || !d->soc) return d; /* (the Thor: its model and maker) */
+	char chip[64];
+	return !strcasecmp(chip_name(soc, chip, sizeof(chip)), d->soc) ? d : NULL;
+}
+
+void retrodx_this_device_names(char maker[96], char model[96], char soc[64]) {
 	const char* e = getenv("RETRODS_DEVICE");
 	if (e) {
 		/* "maker|model|chip" (the tests) */
@@ -237,7 +249,18 @@ const RetrodxDevice* retrodx_this_device(void) {
 		__system_property_get("ro.soc.model", soc);
 #endif
 	}
+}
+
+const RetrodxDevice* retrodx_this_device(void) {
+	char maker[96] = "", model[96] = "", soc[64] = "";
+	retrodx_this_device_names(maker, model, soc);
 	return retrodx_device_for(maker, model, soc);
+}
+
+const RetrodxDevice* retrodx_this_device_runs_ahead(void) {
+	char maker[96] = "", model[96] = "", soc[64] = "";
+	retrodx_this_device_names(maker, model, soc);
+	return retrodx_runs_ahead(maker, model, soc);
 }
 
 /* ------------------------------------------------------------ releases */
@@ -307,14 +330,15 @@ bool retrodx_xbox_style(void) {
  * prefix in both. */
 #define RDX_PACKAGE "io.github.iosue_iulianus.retrodx"
 #define RDX_PREFIX "io.github.iosue_iulianus.retrodx"
-/* The releases: RetroDX's own (iosue-iulianus/hakux-ds), the list with the
- * pre-releases (GitHub's "latest" leaves them out) */
-#define RDX_RELEASES_URL "https://api.github.com/repos/iosue-iulianus/hakux-ds/releases?per_page=30"
-/* The RetroDX this RetroDS was tested with (the issue: at least that one): dev-8 (the owner, Dec 14,
- * 2026), the first with its version code from its release (hakux-ds #94), the first start past what
+/* The releases: RetroDX's own (iosue-iulianus/retrodx, named hakux-ds until Dec 18, 2026), the list
+ * with the pre-releases (GitHub's "latest" leaves them out) */
+#define RDX_RELEASES_URL "https://api.github.com/repos/iosue-iulianus/retrodx/releases?per_page=30"
+/* The RetroDX this RetroDS was tested with (the issue: at least that one): dev-10, RetroDX beta 1, the
+ * one RetroDS 2.0 is tested with (the owner, Dec 18, 2026; published Dec 20). Before it dev-8 (the owner,
+ * Dec 14, 2026), the first with its version code from its release (hakux-ds #94), the first start past what
  * RetroDS's setup did (#80) and the game in RetroDS's task without a slide (#87); dev-7 brought the
  * SETTINGS action (#88) and its Settings in RetroDS's look (#89), dev-6 render_scale (#84) */
-#define RDX_MIN_TAG "dev-8"
+#define RDX_MIN_TAG "dev-10"
 
 /* the one-time setup's pages, in order (those that apply) */
 enum { PG_INSTALL, PG_DRIVER, PG_SCALE, PG_STYLE, PG_FOLDER, PG_WORK, PG_COUNT };

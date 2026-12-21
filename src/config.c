@@ -1,6 +1,7 @@
 #include "config.h"
 #include "i18n.h"
 #include "i18n_data.h"
+#include "retrodx.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -52,7 +53,10 @@ void config_defaults(Config* c) {
 	c->customLogos = CL_FULL; /* (no setting since Nov 25, 2026: the player's own and scraped logos, at full detail) */
 	c->rewind = true;
 	c->rewindSeconds = 30;
-	c->runAhead = 2; /* (on, at its most, on every device: the owner, Dec 17, 2026. A game the device can't hold it in lowers it by itself: game.c) */
+	/* (on, at its most, on the Duo and the Thor: the owner, Dec 17, 2026. A game the device can't hold
+	 * it in lowers it by itself, game.c, but only for speed: on the Duo Lite's older chip it ran flat
+	 * out, slow and hot. Off on every other device: the owner, Dec 20, 2026, #188) */
+	c->runAhead = config_runs_ahead_here() ? 2 : 0;
 	c->clipSeconds = 0; /* (off by default: the owner, Dec 3, 2026) */
 	c->clipFps = 30;
 	c->overlayMode = OVM_GENERATED;
@@ -66,7 +70,6 @@ void config_defaults(Config* c) {
 	c->dcAniso = 4; /* (Flycast's own) */
 	c->dcVmuSize = 1; /* (the real VMU's size: the owner, Dec 19, 2026) */
 	c->dcPad = true;
-	c->dcBeep = true;
 	c->dcResolution = 480; /* (the console's own picture till the player says) */
 	c->yiCrying = c->yiBeeps = true; /* (YI-18: the game as it is till the player says) */
 	c->ff6PartyList = true; /* (FF6-2: on, till the player says) */
@@ -96,6 +99,28 @@ void config_defaults(Config* c) {
 	c->lcdStrength = 35;
 	strcpy(c->borderColor, "000000");
 	strcpy(c->language, "auto");
+}
+
+bool config_runs_ahead_here(void) {
+	const RetrodxDevice* d = retrodx_this_device_runs_ahead();
+	static int said; /* (once a run: for a test's log) */
+	if (!said && (said = 1)) {
+		/* (as Android names the device: a bug report from one RetroDS doesn't know yet says what to add, #187) */
+		char maker[96] = "", model[96] = "", soc[64] = "";
+		retrodx_this_device_names(maker, model, soc);
+		fprintf(stderr, "device: maker \"%s\", model \"%s\", chip \"%s\"\n", maker, model, soc);
+		fprintf(stderr, "device: run-ahead on by default: %s\n", d ? d->name : "no (not the Retroid Pocket Duo or the AYN Thor)");
+	}
+	return d != NULL;
+}
+
+const char* config_setting_note(const Setting* s) {
+	if (!strcmp(s->key, "run_ahead") && !config_runs_ahead_here()) {
+		static int said; /* (once a run: for a test's log) */
+		if (!said && (said = 1)) fprintf(stderr, "settings: Run-ahead's note says it's off by default on this device\n");
+		return N_("Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first.");
+	}
+	return s->note;
 }
 
 static bool parse_bool(const char* v) {
@@ -132,7 +157,6 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	INT("dc_vmu_size", dcVmuSize)
 	BOOL("dc_controller", dcPad)
 	BOOL("dc_game_screen", dcBottom)
-	BOOL("dc_beep", dcBeep)
 	BOOL("yi_crying", yiCrying)
 	BOOL("yi_beeps", yiBeeps)
 	BOOL("ff6_party_list", ff6PartyList)
@@ -638,7 +662,6 @@ static const Setting settingsTable[] = {
 	{ "dc_region", "Region", SF_INT, OFFB(dcRegion), ARR(chDcRegion), 0, 0, 0, NULL, "The console's region, for a disc from another one. From the game's next start." },
 	{ "dc_vmu_size", "VMU size", SF_INT, OFFB(dcVmuSize), ARR(chDcVmu), 0, 0, 0, NULL, "How large the VMU's screen is on the second screen." },
 	{ "dc_game_screen", "Game screen", SF_BOOL, OFFB(dcBottom), ARR(chSwap), 0, 0, 0, NULL, "Which screen the game is on. Dreamcast games have their own choice: the top screen until you change it." },
-	{ "dc_beep", "Dreamcast start beep", SF_BOOL, OFFB(dcBeep), ARR(chOnOff), 0, 0, 0, NULL, "The VMU's long beep as a Dreamcast game starts." },
 	{ "dc_controller", "Controller window", SF_BOOL, OFFB(dcPad), ARR(chOnOff), 0, 0, 0, NULL, "The VMU in its window in the controller. Off: the VMU's screen alone, on black." },
 	{ "yi_crying", "Baby Mario's crying", SF_BOOL, OFFB(yiCrying), ARR(chOnOff), 0, 0, 0, NULL, "Off: Baby Mario doesn't cry in his bubble. The countdown still beeps." },
 	{ "yi_beeps", "Countdown beeps", SF_BOOL, OFFB(yiBeeps), ARR(chOnOff), 0, 0, 0, NULL, "Off: no beep as the star countdown drops." },

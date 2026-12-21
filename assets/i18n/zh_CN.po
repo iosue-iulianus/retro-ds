@@ -4090,3 +4090,260 @@ msgstr "RetroDX 绘制游戏的清晰度：1x 是 Xbox 的原生分辨率。越�
 
 msgid "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."
 msgstr "分辨率、图形驱动和显示 FPS：按左右键选择；稍后会发送给 RetroDX。"
+
+msgid "%d clip"
+msgid_plural "%d clips"
+msgstr[0] "%d 个片段"
+
+msgid "%d PlayStation game here"
+msgid_plural "%d PlayStation games here"
+msgstr[0] "这里有 %d 个 PlayStation 游戏"
+
+msgid "%d screenshot"
+msgid_plural "%d screenshots"
+msgstr[0] "%d 张截图"
+
+msgid "%d Super Nintendo game here"
+msgid_plural "%d Super Nintendo games here"
+msgstr[0] "这里有 %d 个超级任天堂游戏"
+
+msgid "%d Xbox game here"
+msgid_plural "%d Xbox games here"
+msgstr[0] "这里有 %d 个 Xbox 游戏"
+
+msgid "%ld h %02ld m"
+msgstr "%ld 小时 %02ld 分"
+
+msgid "%ld min"
+msgstr "%ld 分钟"
+
+msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B."
+msgstr "%s 为热键键，配合 Start、R1、L1、X、Y 和 B。"
+
+msgid "%s is %s now."
+msgstr "%s 现在是 %s。"
+
+msgid "%s is %s now. %s has none."
+msgstr "%s 现在是 %s。%s 没有按键了。"
+
+msgid "%s, Select, Start or L3. Tap to keep it as it is."
+msgstr "%s、Select、Start 或 L3。轻触保持不变。"
+
+msgid "1 frame"
+msgstr "1 帧"
+
+msgid "2 frames"
+msgstr "2 帧"
+
+msgid "A new game"
+msgstr "新游戏"
+
+msgid "A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help."
+msgstr "A：游戏的页面。X：直接开始游戏。Y：游戏的图片（开启 SteamGridDB 时）。R2：底部按钮（列表或网格也在其中），L2 返回。START：设置。SELECT：本帮助。"
+
+msgid "achievements"
+msgstr "成就"
+
+msgid "Almost there"
+msgstr "即将达成"
+
+msgid "As all games"
+msgstr "同所有游戏"
+
+msgid "Asks for every button in turn, one a page."
+msgstr "依次询问每个按键，每页一个。"
+
+msgid "Automatic checks"
+msgstr "自动检查"
+
+msgid "Axis %d"
+msgstr "轴 %d"
+
+msgid "Button %d"
+msgstr "按键 %d"
+
+msgid "Changes here are saved for this game only."
+msgstr "这里的更改只保存给本游戏。"
+
+msgid "Checking for a new version..."
+msgstr "正在检查新版本..."
+
+msgid "Choose where to look."
+msgstr "选择要查找的位置。"
+
+msgid "Clip"
+msgstr "片段"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Controller: %s"
+msgstr "控制器：%s"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete?"
+msgstr "删除？"
+
+msgid "From your save · %s"
+msgstr "从你的存档 · %s"
+
+msgid "In a game, hold the hotkey button and press another."
+msgstr "在游戏中按住热键键，再按另一个键。"
+
+msgid "Internal storage"
+msgstr "内部存储"
+
+msgid "It's the newest version."
+msgstr "已是最新版本。"
+
+msgid "Kept as it was in %d s if nothing is pressed."
+msgstr "如果不按任何键，%d 秒后保持不变。"
+
+msgid "Kept for every game."
+msgstr "对所有游戏生效。"
+
+msgid "Kept in controllers.txt beside RetroDS's save states."
+msgstr "保存在 RetroDS 状态旁边的 controllers.txt 中。"
+
+msgid "Last played"
+msgstr "上次游玩"
+
+msgid "Last played %s"
+msgstr "上次游玩：%s"
+
+msgid "Less input delay, more work for the device. Frame buffer is off with it."
+msgstr "输入延迟更低，设备负担更重。开启时帧缓冲关闭。"
+
+msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
+msgstr "输入延迟更低，设备负担更重。此设备上默认关闭：对其芯片可能负担过重。可先试试 1 帧。"
+
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
+msgstr "输入延迟更低，设备负担更重。在 Duo 上，Yoshi's Island 用 2 帧需要中等性能模式（开启视频片段时需要高性能模式）。"
+
+msgid "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo."
+msgstr "输入延迟更低，设备负担更重。开启视频片段时，Yoshi's Island 和 Symphony of the Night 在 Duo 上需要高性能模式。"
+
+msgid "Map all buttons"
+msgstr "映射所有按键"
+
+msgid "No PlayStation games here"
+msgstr "这里没有 PlayStation 游戏"
+
+msgid "No Super Nintendo games here"
+msgstr "这里没有超级任天堂游戏"
+
+msgid "No Xbox games here"
+msgstr "这里没有 Xbox 游戏"
+
+msgid "Not played yet"
+msgstr "尚未游玩"
+
+msgid "Nothing changed."
+msgstr "没有更改。"
+
+msgid "Nothing on this page can be set for one game."
+msgstr "本页的设置不能为单个游戏设置。"
+
+msgid "Off while Run-ahead is on: it would add back a frame of delay"
+msgstr "预先运行开启时关闭：否则会重新增加一帧延迟"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "played"
+msgstr "已游玩"
+
+msgid "Press it"
+msgstr "请按下"
+
+msgid "Push it"
+msgstr "请推动"
+
+msgid "Quick save"
+msgstr "快速存档"
+
+msgid "Reset to defaults"
+msgstr "恢复默认"
+
+msgid "Run-ahead"
+msgstr "预先运行"
+
+msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device."
+msgstr "预先运行已暂时关闭：开启时游戏无法保持全速。请尝试提高设备的性能模式。"
+
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted."
+msgstr "预先运行已关闭，重新打开游戏后恢复：无法撤回一帧，PlayStation 已重新启动。"
+
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back."
+msgstr "预先运行已关闭，重新打开游戏后恢复：无法撤回一帧。"
+
+msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
+msgstr "预先运行已降为 1 帧：用 2 帧时游戏无法保持全速。请尝试提高设备的性能模式。"
+
+msgid "Scroll"
+msgstr "滚动"
+
+msgid "SD card (%s)"
+msgstr "SD 卡（%s）"
+
+msgid "Set for now, but controllers.txt couldn't be written."
+msgstr "暂时已设置，但无法写入 controllers.txt。"
+
+msgid "Settings for this game"
+msgstr "本游戏的设置"
+
+msgid "Share"
+msgstr "分享"
+
+msgid "Sharing is on Android: the file is %s"
+msgstr "分享功能在 Android 上：文件是 %s"
+
+msgid "Skip this button"
+msgstr "跳过这个按键"
+
+msgid "Skipped in %d s if nothing is pressed."
+msgstr "如果不按任何键，%d 秒后跳过。"
+
+msgid "Storage"
+msgstr "存储"
+
+msgid "Tap to keep it as it is."
+msgstr "轻触保持不变。"
+
+msgid "Tap to set none."
+msgstr "轻触设为无。"
+
+msgid "Today, %s"
+msgstr "今天 %s"
+
+msgid "Up to Storage"
+msgstr "返回存储"
+
+msgid "What's new in v%s"
+msgstr "v%s 的新内容"
+
+msgid "Where RetroDS reads your games from and keeps their saves and its own files. A folder's row opens the folder picker."
+msgstr "RetroDS 从哪里读取你的游戏，以及把存档和自己的文件放在哪里。选择文件夹那一行会打开文件夹选择器。"
+
+msgid "Where you left off"
+msgstr "上次离开的地方"
+
+msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
+msgstr "开启视频片段时，Symphony of the Night 在 Duo 上使用预先运行需要高性能模式。否则预先运行会自动关闭。"
+
+msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "开启视频片段时，Yoshi's Island 在 Duo 上使用 2 帧预先运行需要高性能模式。否则预先运行默认为 1。"
+
+msgid "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
+msgstr "X 开始所选的游戏。A 打开它的页面：上次离开的地方、你的状态、成就和片段。关闭游戏会保存当前位置，再次开始时从那里继续（设置 > 游戏中）。"
+
+msgid "Yesterday, %s"
+msgstr "昨天 %s"
+
+msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "Yoshi's Island 在 Duo 上使用 2 帧预先运行需要中等性能模式。否则预先运行默认为 1。"
+
+msgid "Your clips and screenshots of this game, newest first."
+msgstr "你在本游戏的片段和截图，最新的在前。"

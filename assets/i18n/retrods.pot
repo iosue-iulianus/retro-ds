@@ -1550,10 +1550,6 @@ msgstr ""
 msgid "Downloading..."
 msgstr ""
 
-#: src/config.c
-msgid "Dreamcast start beep"
-msgstr ""
-
 #: src/library.c
 msgid "Dual Screens"
 msgstr ""
@@ -1856,7 +1852,7 @@ msgstr ""
 msgid "Hotkey button"
 msgstr ""
 
-#: src/library.c
+#: src/hotkeys.c src/library.c
 msgid "Hotkeys"
 msgstr ""
 
@@ -2197,6 +2193,10 @@ msgstr ""
 msgid "Less input delay, more work for the device. Frame buffer is off with it."
 msgstr ""
 
+#: src/config.c
+msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
+msgstr ""
+
 #: src/library.c
 msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
 msgstr ""
@@ -2331,6 +2331,10 @@ msgstr ""
 
 #: src/mapper.c
 msgid "Map all buttons"
+msgstr ""
+
+#: src/mapper.c
+msgid "Map Buttons"
 msgstr ""
 
 #: src/library.c
@@ -3253,6 +3257,10 @@ msgid "RetroArch's settings weren't found, so slots 0-9 and the state saved on q
 msgstr ""
 
 #: src/library.c
+msgid "RetroArch's state folder"
+msgstr ""
+
+#: src/library.c
 #, c-format
 msgid "RetroArch's state folder is found from its settings again: %s."
 msgstr ""
@@ -3504,6 +3512,14 @@ msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try 
 msgstr ""
 
 #: src/game.c
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted."
+msgstr ""
+
+#: src/game.c
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back."
+msgstr ""
+
+#: src/game.c
 msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
 msgstr ""
 
@@ -3641,6 +3657,10 @@ msgstr ""
 
 #: src/hotkeys.c
 msgid "Scanlines on/off"
+msgstr ""
+
+#: src/gamesettings.c src/pause_menu.c
+msgid "Screens"
 msgstr ""
 
 #: src/gamepage.c src/pause_menu.c
@@ -4535,10 +4555,6 @@ msgstr ""
 msgid "The VMU Pro will be found on the Wi-Fi."
 msgstr ""
 
-#: src/config.c
-msgid "The VMU's long beep as a Dreamcast game starts."
-msgstr ""
-
 #: src/ra.c
 msgid "Their set for this game needs another version of the ROM"
 msgstr ""
@@ -4798,6 +4814,10 @@ msgstr ""
 
 #: src/config.c
 msgid "USA"
+msgstr ""
+
+#: src/folderpick.c
+msgid "Use this folder"
 msgstr ""
 
 #: src/pause_menu.c

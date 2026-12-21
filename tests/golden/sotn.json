@@ -18,6 +18,10 @@
  "sotn-pinch-ends-elsewhere": {
   "page": "61245ae4ca009848163a07be0ad2472e0e30339c8f1b4551189460a6633f0645"
  },
+ "sotn-run-ahead-notice-wrap": {
+  "lowered": "23fc352fe42814c5d2599eb6c53c19c24227560fbd3a3cf25f564d9a6f31471d",
+  "off": "743041fb63ea97fdf16eb913230de82eacf4821b9d9453281559542a03cc1622"
+ },
  "sotn-zoom": {
   "out": "c17628885ba88b334ef241b09daf84994a71eadab6338d120f4b75213d453124",
   "rest": "57641b7aef899ed70ea9bb92e1caf4b14fe28336a47ddbb0be1d65b2bfbbdf73",

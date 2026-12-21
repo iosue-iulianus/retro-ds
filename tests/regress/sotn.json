@@ -258,6 +258,223 @@
    ]
   },
   {
+   "id": "sotn-fresh-boot-run-ahead",
+   "fresh_boot": true,
+   "rules": [
+    "SOTN-1"
+   ],
+   "golden": [],
+   "settings": {
+    "run_ahead": 2
+   },
+   "expect": "#183: from power-on with run-ahead at 2 (2.0's default), to Richter's prologue: run-ahead stays on the whole way. SwanStation once refused a state it had just saved, two seconds into the game, restarted the PlayStation and left run-ahead off for the session (scripts/cores/swanstation-states.patch).",
+   "script": [
+    "5 UNTIL:8003C734=08,press=START,every=60,max=12000",
+    "+30 SHOT:files",
+    "+30 B",
+    "+4 -",
+    "+120 B",
+    "+4 -",
+    "+120 B",
+    "+4 -",
+    "+120 START",
+    "+4 -",
+    "+200 B",
+    "+4 -",
+    "+300 START",
+    "+4 -",
+    "+100 UNTIL:8003C734=02,press=START,every=90,max=9000",
+    "+1 PEEK:8003C760,2",
+    "+200 SHOT:prologue",
+    "+2 START",
+    "+6 -",
+    "+60 SHOT:paused",
+    "+2 START",
+    "+6 -",
+    "+300 SHOT:playing"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the prologue is being played",
+     "match": "script: peek 8003C760: 00 00"
+    },
+    {
+     "type": "no_log",
+     "what": "every state run ahead loaded back (#183)",
+     "match": "didn't load back"
+    },
+    {
+     "type": "log",
+     "what": "still running 2 frames ahead after the prologue began",
+     "match": "(?s)script: peek 8003C760: 00 00.*; run-ahead 2$"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "timeout": 900
+  },
+  {
+   "id": "sotn-states-boot-file",
+   "rules": [],
+   "harness": [
+    "wait 1024",
+    "save {out}/moment.state",
+    "load {out}/moment.state",
+    "peek 80010000 4"
+   ],
+   "expect": "#183, SwanStation: from power-on, the state saved 1024 frames in (two seconds into the game's program: the GPU's timing event as SwanStation refused it, a frame and 1721 ticks back) loads back as a state file, and the game's program is still in memory after (73 69 6D 3A at 80010000: no restart).",
+   "expect_log": [
+    "^load .*moment\\.state: ok$",
+    "^peek 80010000: 73 69 6D 3A$"
+   ],
+   "never_log": [
+    "FAILED"
+   ]
+  },
+  {
+   "id": "sotn-states-boot-rewind",
+   "rules": [],
+   "harness": [
+    "wait 1000",
+    "rewind 40",
+    "peek 80010000 4"
+   ],
+   "expect": "#183, SwanStation: from power-on, frames 1001 to 1040 recorded as the app's rewind does, then rewound one by one across the moment SwanStation refused (frame 1024): every step loads, the game's memory and video memory are as before them, and the game's program is still in memory (no restart).",
+   "expect_log": [
+    "^rewind: 40 frames back, every step loaded; the game's memory the same and its video memory the same",
+    "^peek 80010000: 73 69 6D 3A$"
+   ],
+   "never_log": [
+    "FAILED",
+    "DIFFERENT"
+   ]
+  },
+  {
+   "id": "sotn-states-boot-every-frame",
+   "rules": [],
+   "harness": [
+    "wait 990",
+    "states 60",
+    "peek 80010000 4"
+   ],
+   "expect": "#183, SwanStation: from power-on, frames 991 to 1050, each one's state taken and loaded back as a state file and as run-ahead and rewind load theirs: every one loads (before the patch frame 992's didn't, and the PlayStation restarted).",
+   "expect_log": [
+    "^states: 60 frames, every state loaded back as a state file and as run-ahead and rewind$",
+    "^peek 80010000: 73 69 6D 3A$"
+   ],
+   "never_log": [
+    "FAILED"
+   ]
+  },
+  {
+   "id": "sotn-run-ahead-refused",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "run_ahead": 2
+   },
+   "env": {
+    "RETRODS_RUN_AHEAD_REFUSE": "300"
+   },
+   "expect": "#183: a frame run ahead that doesn't load back (made to happen at frame 300: RETRODS_RUN_AHEAD_REFUSE) ends run-ahead for the game, and the player is told at the foot of the game's screen: \"Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted.\" (on one line, the whole of it); the five-second lines then say run-ahead 0 and why.",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "360 SHOT:notice",
+    "+300 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the player told, once",
+     "match": "^frame \\d+: run-ahead off for this game: a state didn't load back$"
+    },
+    {
+     "type": "log",
+     "what": "no frame runs ahead after it, and the log says why",
+     "match": "; run-ahead 0 \\(off for this game: a state didn't load back\\)$"
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written to the game",
+     "match": "^write "
+    }
+   ]
+  },
+  {
+   "id": "sotn-run-ahead-notice-wrap",
+   "rules": [],
+   "settings": {
+    "run_ahead": 2,
+    "language": "de"
+   },
+   "env": {
+    "RETRODS_RUN_AHEAD_SLOW": "1"
+   },
+   "expect": "#183: run-ahead lowered for speed and then switched off (made to happen: RETRODS_RUN_AHEAD_SLOW), in German at the Duo's sizes: each notice at the foot of the game's screen on two lines, the whole of it inside the screen (in German, Spanish, French, Italian and Portuguese it ran off both ends on one line).",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "330 SHOT:lowered",
+    "650 SHOT:off"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "lowered to 1, then off (made to happen: RETRODS_RUN_AHEAD_SLOW)",
+     "match": "run-ahead 2 took .*: 1 from here on"
+    },
+    {
+     "type": "log",
+     "what": "the notice on two lines, inside the screen",
+     "match": "^notice on two lines: .*\\(fits\\)$"
+    },
+    {
+     "type": "no_log",
+     "what": "no notice wider than the screen",
+     "match": "DOESN'T FIT"
+    }
+   ]
+  },
+  {
+   "id": "sotn-run-ahead-notice-wrap-thor",
+   "rules": [],
+   "golden": [],
+   "settings": {
+    "run_ahead": 2
+   },
+   "env": {
+    "RETRODS_RUN_AHEAD_SLOW": "1",
+    "RETRODS_SCREENS": "1920x1080,1080x1240",
+    "RETRODS_WINDOW": "1920x2320"
+   },
+   "expect": "#183: the same in English at the AYN Thor's sizes (its bottom screen 1080 wide: the English notice ran off both ends there): on two lines, inside the screen. Checked by the log (the pictures are laid out as the Duo's).",
+   "state": "duo-auto-2026-11-25-first-save",
+   "script": [
+    "330 SHOT:lowered",
+    "650 SHOT:off"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "lowered to 1, then off (made to happen: RETRODS_RUN_AHEAD_SLOW)",
+     "match": "run-ahead 2 took .*: 1 from here on"
+    },
+    {
+     "type": "log",
+     "what": "the notice on two lines, inside the screen",
+     "match": "^notice on two lines: .*\\(fits\\)$"
+    },
+    {
+     "type": "no_log",
+     "what": "no notice wider than the screen",
+     "match": "DOESN'T FIT"
+    }
+   ]
+  },
+  {
    "id": "sotn-run-ahead-duo-label-clips",
    "rules": [],
    "golden": [],

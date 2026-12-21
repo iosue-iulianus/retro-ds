@@ -13,11 +13,15 @@ are any.
 
 ## What RetroDS is
 
-- **The core** (Dec 12, 2026): *"We love these games, and we build their
-  second screens from the games themselves."* The reason the project
-  exists: respect for the games, against a flood of cheap copies. New
-  ideas and games are judged by it: can the second screen be built from
-  the game itself?
+- **The core** (Dec 15, 2026): *"These games don't need new art.
+  Everything on the second screen comes from the game itself."* The
+  reason the project exists: respect for the games, against a flood of
+  cheap copies. New ideas and games are judged by it: can the second
+  screen come from the game itself? **Where it goes:** the README, as
+  the line under the logo, and the 2.0 sizzle reel, word for word, never
+  reworded; not in Philosophy, CONTRIBUTING, the app's Help, the release
+  notes or SCOPE ("If we repost the same line everywhere people will get
+  sick of it"). It replaced Dec 12's sentence.
 - **The real game, not a port** (Nov 29, 2026). RetroDS runs the
   unmodified game in an emulator. A save from RetroDS goes back onto the
   real cartridge or memory card, and that must stay true: nothing may
@@ -121,10 +125,29 @@ are any.
   (Nov 21, 2026).
 - **A second screen follows the screen it is on:** the owner swaps
   screens, so a page sizes itself for either (Dec 2, 2026).
+- **What crosses the gap has the game below it** (Dec 20, 2026, #178):
+  with the game on the top screen, A Link to the Past's intro (the title's
+  sword, ALTTP-14) and Yoshi's Island's Toadies (YI-19) put the game on
+  the lower screen for the scene, then back (*"auto-reverse the screens
+  just for those"*). It moves only while the game's own picture is black,
+  so it's never seen moving: picked from mockups over moving it back at
+  the scene's edge with a slide, a cut or the start's band. The player's
+  Game screen isn't changed. Super Mario World's falling item stays as it
+  is: it only runs with the game below (SMW-11).
 - **One renderer patch, the owner's exception** (Dec 2, 2026):
   `retrods_hide` in bsnes's patch, for Super Mario World's status bar when
   the player hides it (SMW-21); hidden by default since Dec 3, 2026. The
   game itself is untouched. No other renderer patches.
+- **One fix to SwanStation's state check, the owner's exception** (Dec 20,
+  2026, #183): `scripts/cores/swanstation-states.patch` changes one bound
+  in its check of a state's timing events, from a frame to the core's own
+  CPU slice (a tenth of a second). It accepts only states inside the
+  core's own limit, so the exception can't grow: every other check stays
+  as SwanStation has it, and a state past the slice is still refused. Why:
+  the core refused a state it had just saved, two seconds into Symphony
+  of the Night from power-on, and a refused run-ahead state restarts the
+  PlayStation; a player's state saved at such a moment never loaded.
+  A load that still fails turns run-ahead off for the game and says so.
 - **Cheat codes as a game's settings, an exception** (Dec 6, 2026):
   Yoshi's Island's crying and beeps switches (YI-18). Off unless the
   player turns them on; never the game's file or its save.
@@ -139,10 +162,21 @@ are any.
   the second screens read the real frame, never one run ahead, and sound
   comes from the real frame only. Why: a frame run ahead is a guess that
   the buttons stay as they are; a second screen, an achievement or a save
-  must never act on a guess. **On by default, at 2 frames, on every
-  device** (*"just enable it for all"*: the other handhelds are no slower
-  than the Duo, and a game a device can't hold it in lowers it by itself
-  and says so). **Off, 1 or 2 frames, no more:** *"2 is the
+  must never act on a guess. **On by default, at 2 frames, on the
+  Retroid Pocket Duo and the AYN Thor; Off on every other device**
+  (amended Dec 20, 2026, #188). It was first on at 2 on every device
+  (*"just enable it for all"*: the other handhelds are no slower than the
+  Duo, and a game a device can't hold it in lowers it by itself and says
+  so). Then a Retroid Pocket Duo Lite player found Super Metroid slow
+  with the shader on and the fan on high with it off (#187): its chip is
+  older than the Duo's, and run-ahead's step-down watches only speed, so
+  a chip that just keeps up runs flat out (*"Maybe run ahead is too heavy
+  for duo lite"*). So it's on by default only where RetroDS knows the
+  device by name, the Duo by its chip (CQ7790S: the Duo Lite's model name
+  starts with the Duo's) and the Thor by its model and maker
+  (`retrodx.c`'s table, `retrodx_runs_ahead`); a player can turn it on on
+  any device, and a value they set themselves is kept. The row's note
+  says why it's off on such a device. **Off, 1 or 2 frames, no more:** *"2 is the
   max run ahead we should strive for"* (the games here answer a press in
   3 or 4 frames of their own, and the Duo doesn't hold 3 on bsnes). **Not
   with the frame buffer:** *"Run ahead with frame buffer is pointless"*
@@ -183,8 +217,6 @@ are any.
   hotkey change it), the top until the player changes it.
 - **The start animation is always on the top screen** (Dec 19, 2026),
   wherever the game then plays.
-- **The start's beep can be turned off** (Dec 19, 2026): Settings > Speed
-  and Sound > Dreamcast start beep.
 - **The VMU's 48 x 32 only, no icon strip** (Dec 19, 2026): a VMU in a
   controller shows a strip of its four icons (file, game, clock, flash)
   above the picture, which makes its glass nearly square. The owner: "i
@@ -237,8 +269,8 @@ are any.
   Integrations (a VMU Pro row, with its address).
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
-  the game's screen), and a beep as it plays (Dec 19, 2026; the beep's
-  sound not settled).
+  the game's screen) (Dec 19, 2026). The beep picked with it is gone
+  (Dec 21, below).
 - **Names:** a disc's title without its version number (Dec 19, 2026).
 - **Flycast's options are offered,** the picture's resolution first
   (Dec 19, 2026); which others isn't settled.
@@ -254,10 +286,11 @@ are any.
 - **Flycast's options offered** (Dec 19, 2026): the picture's resolution,
   anisotropic filtering, the cable (television or VGA), the region,
   widescreen. Not offered: texture upscaling, frame skipping.
-- **The start's beep** is the VMU's long beep at power-on, made by the
-  app as a tone (Dec 19, 2026): a square wave at 2,731 Hz for 2.4
-  seconds, measured from the recording the owner gave (one long beep; the
-  recording's short gap is a cut in it).
+- **No beep at a Dreamcast game's start** (Dec 21, 2026): the VMU's
+  power-on beep with the start animation was picked on Dec 19 and built
+  (a tone measured from the owner's recording, then a setting to turn it
+  off); the owner took it out: "I do want to get rid of the vmu beep at
+  game start altogther, it was a bad idea".
 - **The controller's Start is a whole triangle,** its point down, not one
   with a flat foot (Dec 19, 2026).
 - **The start animation is built** (Dec 19, 2026, `src/retrodc_launch.c`):

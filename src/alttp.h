@@ -197,6 +197,7 @@ bool alttp_game_over(const Alttp* a);
  * pixels from x 48), where it is or, before it starts down, would be
  * (negative: above the screen); false while there's no sword to show */
 bool alttp_title(const Alttp* a);
+bool alttp_intro(const Alttp* a);
 bool alttp_title_sword(const Alttp* a, int* y);
 const uint32_t* alttp_dungeon_map(Alttp* a, const uint8_t* vram, int view);
 /* The dungeon's floors, lowest and highest, and Link's */

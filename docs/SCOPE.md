@@ -142,7 +142,7 @@ either version, isn't wanted (the owner, Dec 8, 2026).
 - **GameCube** (The Wind Waker, Twilight Princess). Wind Waker already has an
   HD GamePad screen on Android (ZeldaWWHDRecomp); Dolphin's libretro core
   needs GPU rendering too.
-- **Xbox**: a separate project, RetroDX (iosue-iulianus/hakux-ds), not RetroDS. RetroDS lists NFL 2K5 from an Xbox folder and starts it in RetroDX through RetroDX's handoff (#128, Beta in 2.0: `docs/ANDROID.md`, RetroDX); it never emulates the Xbox.
+- **Xbox**: a separate project, RetroDX (iosue-iulianus/retrodx), not RetroDS. RetroDS lists NFL 2K5 from an Xbox folder and starts it in RetroDX through RetroDX's handoff (#128, Beta in 2.0: `docs/ANDROID.md`, RetroDX); it never emulates the Xbox.
 - **Silent Hill**: dropped Nov 29, 2026: TheYellowBee's native Android port,
   built from the decompilation, already has the map, status and items on a
   second screen. Back on the list since Dec 8, 2026 (#59): that port's

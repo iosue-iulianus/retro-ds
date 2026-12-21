@@ -17,6 +17,8 @@ A video clip helps too, for anything that moves: turn on **Video clips** once (t
 
 If the report can't be made, RetroDS's log helps: `RetroDS/retrods.log` says what the app was doing (it names your games' files, nothing else about you). RetroDS starts a new one each time it opens, so copy it before opening the app again.
 
+**Have a handheld RetroDS hasn't been tested on?** (Anything but the Retroid Pocket Duo and the AYN Thor.) Send a bug report even if nothing's wrong: from version 2.0.1 it names your device's maker, model and chip, which is how RetroDS learns to recognize it and set it up properly (Run-ahead, screen sizes, the gap between the screens). Say in its note that it's for your device.
+
 **Never attach games, BIOS files or anything copyrighted.** The bug report leaves your ROM out on purpose.
 
 ## Asking for a game or a feature

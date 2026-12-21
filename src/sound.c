@@ -101,38 +101,3 @@ void sound_preview(int first, int second) {
 	SDL_PauseAudioDevice(dev, 0);
 	fprintf(stderr, "sound: preview %d, then %d\n", first, second);
 }
-
-void sound_beep(int hz, int ms) {
-	sound_preview_stop();
-	if (hz <= 0 || ms <= 0) return;
-	if (!SDL_WasInit(SDL_INIT_AUDIO) && SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) return;
-	SDL_AudioSpec want = { 0 }, have;
-	want.freq = 48000;
-	want.format = AUDIO_S16SYS;
-	want.channels = 2;
-	want.samples = 1024;
-	dev = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);
-	if (!dev) {
-		fprintf(stderr, "sound: no device for the beep: %s\n", SDL_GetError());
-		return;
-	}
-	int vol = ui_volume();
-	int gain = vol * vol * 65536 / 10000; /* (squared, as the game's) */
-	const int frames = (int) ((long long) ms * 48000 / 1000);
-	static int16_t chunk[4096 * 2];
-	for (int at = 0; at < frames;) {
-		int k = SDL_min(frames - at, 4096);
-		for (int i = 0; i < k; ++i) {
-			int f = at + i;
-			/* (a piezo's square wave, quiet, eased in and out so it doesn't click) */
-			int edge = SDL_min(f, frames - 1 - f);
-			int level = 5200 * SDL_min(edge, 240) / 240;
-			int v = ((long long) f * hz * 2 / 48000) % 2 == 0 ? level : -level;
-			chunk[i * 2] = chunk[i * 2 + 1] = (int16_t) (v * gain >> 16);
-		}
-		SDL_QueueAudio(dev, chunk, (Uint32) k * 4);
-		at += k;
-	}
-	SDL_PauseAudioDevice(dev, 0);
-	fprintf(stderr, "sound: a beep, %d Hz for %d ms\n", hz, ms);
-}
