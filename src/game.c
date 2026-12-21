@@ -455,8 +455,7 @@ static MapCapture* mc;
  * cover that stands still needs none: Super Metroid's mini-map.) */
 static bool ahead_hold(void) {
 	if (nScreens != 2) return false; /* (one screen: nothing is placed by another) */
-	if (gm->ahead_hold && gm->ahead_hold()) return true;
-	return f6 && ff6_ahead_hold();
+	return gm->ahead_hold && gm->ahead_hold();
 }
 static char subCode[GAME_CODE_N];          /* the profile in use: the game's code */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
@@ -2925,7 +2924,7 @@ static void map_reshow(void) {
  * Final Fantasy VI the game's (its second screen is the page being touched,
  * FF6-6) */
 static int ra_screen(void) {
-	return nScreens > 1 ? (f6 || gm->noticesOnGame ? game_screen() : 1 - game_screen()) : 0;
+	return nScreens > 1 ? (gm->noticesOnGame ? game_screen() : 1 - game_screen()) : 0;
 }
 
 /* A touch on the second screen (SM-7): a drag scrolls the map, a tap on
@@ -2935,10 +2934,6 @@ static int map_touch(const Pointer* p) {
 	if (gm->touch) {
 		/* (its module's; what it doesn't take goes on to the capture's) */
 		int t = gm->touch(p);
-		if (t) return t;
-	}
-	if (f6) {
-		int t = ff6_touch(p);
 		if (t) return t;
 	}
 	const MapProfile* tp = touch_prof();
@@ -3423,18 +3418,9 @@ static void draw_game(void) {
 				continue;
 			}
 			if (gm->draw_game && gm->draw_game(s)) continue; /* (the module's, in the game's place: the logo while the game's own menu is the second screen's) */
-			if (ff6_cover_game()) {
-				/* FF6-4: the game's menu is the second screen's: here, the logo */
-				draw_logo_at(s, 0);
-				if (f6) ff6_dim_logo(s);
-				continue;
-			}
 			ui_image_pixels(s, gameTex, picW, picH, game_scale(), SHADER_ON);
 			if (!covers_off()) draw_hud_hide(s);
 			if (gm->draw_over_game) gm->draw_over_game(s, ui_image_rect(s, picW, picH, game_scale()), !covers_off());
-			if (!covers_off()) {
-				if (f6) ff6_draw_game_cover(s, ui_image_rect(s, picW, picH, game_scale())); /* FF6-2 */
-			}
 			if (overlay_on(s)) draw_overlay(s, 0);
 			if (cfg->showFps) {
 				/* sized to sit in the empty band above the picture */
@@ -3453,9 +3439,7 @@ static void draw_game(void) {
 		/* the map screen: the module's own; else the capture's picture, its
 		 * system's default's, the logo */
 		if (gm->draw && gm->draw != gmDef->draw && gm->draw(s)) {
-		} else if (f6 && ff6_screen_shown()) {
-			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-			draw_ff6(s);
+			/* (its own) */
 		} else if (mapShownIdx >= 0 && !logoForced) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, mapW, mapH, cfg->mapScale, SHADER_ON);
@@ -3780,9 +3764,8 @@ static void ss_setup(const char* rom, const char* code) {
 		gmOwn = lp->open && lp->open(rom, code);
 		module_session(&gmNow, lp, !lp->open || gmOwn);
 		gm = &gmNow;
-		ff6_open(rom, code);
 		/* (the capture, where the module has a profile for it and its own drawing isn't up) */
-		mc = f6 || gmOwn ? NULL : mapcap_create(rom, lp->capture, true);
+		mc = gmOwn ? NULL : mapcap_create(rom, lp->capture, true);
 		/* (the second screen its module's from the start: the logo until it
 		 * shows something. A PlayStation or Dreamcast game without a module of
 		 * its own too; owner, Nov 25, 2026) */
@@ -3822,7 +3805,6 @@ static void ss_textures(void) {
 		SDL_SetTextureBlendMode(mapTex[i], SDL_BLENDMODE_NONE);
 	}
 	if (gm->textures) gm->textures();
-	ff6_textures();
 }
 
 /* After the device sleeps (or the renderer is reset), the GPU's copies of
@@ -4539,7 +4521,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (modPulse > 0) keys |= modBtn == B_START ? K_START : K_SELECT, --modPulse;
 		if (comboPulse[0] > 0) keys |= K_SELECT, --comboPulse[0];
 		if (comboPulse[1] > 0) keys |= K_START, --comboPulse[1];
-		if (f6) keys = ff6_keys(keys); /* FF6-3: the presses a tap makes */
 		if (gm->keys) keys = gm->keys(keys); /* (the module's: keys taken for its pages, a tap's presses added) */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
@@ -4893,7 +4874,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 
 		if (gm->tick) gm->tick();
-		if (f6) ff6_tick();
 		scene_update(); /* #178 */
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
@@ -5113,7 +5093,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	mapcap_destroy(mc);
 	mc = NULL;
 	if (gm->close) gm->close(); /* (saves what it keeps beside the save) */
-	ff6_free();
 	if (uiGameFirst) uiGameFirst = false, ui_layout(); /* (the screens as for every game again) */
 	if (ownScreen) {
 		/* (the other games' screen again: game_run puts swap itself back) */

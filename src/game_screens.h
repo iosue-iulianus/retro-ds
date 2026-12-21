@@ -64,19 +64,4 @@ void draw_logo_over(int s, Uint8 alpha); /* the game's logo in its place and at 
 void game_cheats_apply(void); /* (pause_menu.c) the player's cheats and the module's own codes, given to the core again */
 void game_picture_part(int s, SDL_Rect src, SDL_Rect dst); /* (game.c) a part of the game's picture (src, in its pixels) drawn at dst on screen s */
 
-/* ---- Final Fantasy VI (game_ff6.c; src/ff6.c, FF6-2 to 5) */
-extern bool f6;       /* the game is Final Fantasy VI */
-void ff6_open(const char* rom, const char* code);
-void ff6_free(void);
-void ff6_textures(void);
-void ff6_tick(void);
-bool ff6_screen_shown(void); /* the battle windows or the main menu (else the logo) */
-bool ff6_cover_game(void);   /* FF6-4: the game screen shows the logo */
-bool ff6_ahead_hold(void);   /* battles, the menu, the pictures carried past the game's screen: no run-ahead (#135) */
-void ff6_dim_logo(int s);    /* FF6-4: that logo as bright as the game's menu (its fades) */
-void ff6_draw_game_cover(int s, SDL_Rect img); /* FF6-2: the battle windows covered */
-void draw_ff6(int s);
-int ff6_touch(const Pointer* p);   /* FF6-3 */
-uint32_t ff6_keys(uint32_t keys);  /* FF6-3: the presses a tap makes */
-
 #endif
