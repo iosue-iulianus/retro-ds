@@ -1,5 +1,4 @@
 #include "logo.h"
-#include "yi.h"
 #include "emu.h"
 #include "modules.h"
 #include "profiles.h"
@@ -205,7 +204,7 @@ void logo_drop_path(const char* logoPng, char* out, size_t n) {
 bool logo_extract(const char* romPath, const char* gameCode, const char* outPng) {
 	const GameModule* m = module_own(NULL, gameCode);
 	if (m && m->logo_picture) {
-		/* (made its module's own way: SOTN-1, from the disc, no core needed) */
+		/* (made its module's own way: SOTN-1, from the disc, no core needed; YI-13) */
 		int w = 0, h = 0;
 		const char* from = "";
 		uint8_t* rgba = m->logo_picture(romPath, &w, &h, &cancelAll, &from);
@@ -214,17 +213,6 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 		bool ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
 		free(rgba);
 		fprintf(stderr, "logo: %s %dx%d %s -> %s\n", gameCode, w, h, from, ok ? outPng : "not made");
-		return ok;
-	}
-	if (yi_is(gameCode)) {
-		/* YI-13: what the title's day and night pictures share */
-		int w = 0, h = 0;
-		uint8_t* rgba = yi_title_logo(romPath, &w, &h, &cancelAll);
-		char tmp[1100];
-		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
-		bool ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
-		free(rgba);
-		fprintf(stderr, "logo: %s %dx%d from the title's day and night -> %s\n", gameCode, w, h, ok ? outPng : "not made");
 		return ok;
 	}
 	const LogoSteps* lg = m ? m->logo : NULL;

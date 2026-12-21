@@ -438,7 +438,6 @@ static void open_cheats(void) {
 void game_cheats_apply(void) {
 	cheats_apply(&cheats, &emu);
 	if (gm->cheat_codes) gm->cheat_codes(&emu);
-	yi_cheat_codes(&emu);
 }
 
 static void toggle_cheat(int row) {
@@ -2162,31 +2161,16 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 				snprintf(both, sizeof(both), "%s %s", tr("Always for all games."), tr(st->note));
 				note = both;
 			}
-			/* On the Duo, Run-ahead at 2: the games that need more than its
-			 * lowest performance mode for it (the owner, Dec 17, 2026, from
-			 * the Duo's runs and from playing). Yoshi's Island holds full
-			 * speed in medium (15.0 ms a frame; 18.0 and 51 frames a second
-			 * below it), and with Video clips on, a millisecond more a frame,
-			 * only in high (13.7 ms; 16.1 and 56 in medium); below that it
-			 * lowers itself to 1. (Symphony of the Night's: its module's,
-			 * game_sotn.c.) */
+			/* On the Duo, Run-ahead: the games that need more than its lowest
+			 * performance mode for it say so themselves (the owner, Dec 17,
+			 * 2026, from the Duo's runs and from playing): their module's
+			 * run_ahead_note (Yoshi's Island's, Symphony of the Night's). */
 			const char* device;
 			int mm;
-			const bool clips = cfg->clipSeconds > 0;
 			if (!off && !strcmp(key, "run_ahead") && gm->run_ahead_note && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
 				/* (the module's own note for the Duo, where it has one now) */
 				const char* own = gm->run_ahead_note();
 				if (own) note = own;
-			}
-			if (!off && !strcmp(key, "run_ahead") && yiOn && cfg->runAhead >= 2 && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
-				static int said; /* (once each: for a test's log) */
-				int which = clips ? 2 : 1;
-				if (!(said & which)) {
-					said |= which;
-					fprintf(stderr, "menu: Run-ahead's note is %s's on the Duo (%s performance mode%s)\n", "Yoshi's Island", clips ? "clips on: high" : "medium", " for 2 frames");
-				}
-				note = clips ? N_("With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.")
-				     : N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
 			}
 		}
 	}
@@ -3043,7 +3027,6 @@ static void row_change(const char* key, int dir, bool all) {
 	for (const char* const* k = gm->settingsOwn ? gm->settings : NULL; k && *k; ++k) {
 		if (!strcmp(key, *k)) all = false;
 	}
-	if (!strncmp(key, "yi_", 3)) all = false;
 	if (row_all_games(key)) all = true;
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;

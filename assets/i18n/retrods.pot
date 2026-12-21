@@ -5013,7 +5013,7 @@ msgstr ""
 msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
 msgstr ""
 
-#: src/pause_menu.c
+#: src/game_yi.c
 msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
 msgstr ""
 
@@ -5080,7 +5080,7 @@ msgstr ""
 msgid "Yesterday, %s"
 msgstr ""
 
-#: src/pause_menu.c
+#: src/game_yi.c
 msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
 msgstr ""
 

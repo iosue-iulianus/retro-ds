@@ -60,28 +60,9 @@ void draw_logo_at(int s, int dy); /* on the second screen, dy down from its plac
 void draw_logo_in(int s, SDL_Rect area); /* the game's logo filling area (game.c) */
 void draw_logo_over(int s, Uint8 alpha); /* the game's logo in its place and at its usual strength (alpha 255; less: coming up), no black behind it (game.c) */
 
-/* ---- Yoshi's Island (game_yi.c; src/yi.c, YI-1 to 11) */
-extern bool yiOn;
-void yi_open(const char* rom);
-void yi_close(void);
-void yi_textures(void);
-void yi_tick(void);
-void yi_settings_changed(void);
-void yi_cheat_codes(Emu* e); /* YI-18: the sounds turned off, as codes for the core (after the player's cheats) */
-void game_cheats_apply(void); /* (game.c) the player's cheats and a game's own codes, again */
-bool yi_shown(void);  /* a page is up (else the logo, YI-1) */
-void draw_yi(int s);
-int yi_touch(const Pointer* p);
-bool yi_pause_cover(void); /* YI-12: the game screen shows only the pause screen's title */
-bool yi_map_cover_on(void);  /* YI-14: the game screen's map without its panel */
-/* #178: the game wants the lower screen: the Toadies' cutscene, and the retry question after it */
-bool yi_scene_below(void);
-bool yi_ahead_hold(void);    /* the map, the pause screen, a wipe or the Toadies across the screens: no run-ahead (#135) */
-void yi_before_frame(uint32_t keys); /* YI-7: the game's state for the panels run, just before a frame */
-uint32_t yi_keys(uint32_t keys);     /* YI-15: START's A for the game */
-void yi_draw_map_cover(int s, SDL_Rect img);
-void yi_state_block(Blob* b);
-void yi_state_restore(const uint8_t* d, uint32_t n);
+/* ---- game.c's and the pause menu's, for the modules */
+void game_cheats_apply(void); /* (pause_menu.c) the player's cheats and the module's own codes, given to the core again */
+void game_picture_part(int s, SDL_Rect src, SDL_Rect dst); /* (game.c) a part of the game's picture (src, in its pixels) drawn at dst on screen s */
 
 /* ---- Final Fantasy VI (game_ff6.c; src/ff6.c, FF6-2 to 5) */
 extern bool f6;       /* the game is Final Fantasy VI */

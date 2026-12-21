@@ -456,7 +456,7 @@ static MapCapture* mc;
 static bool ahead_hold(void) {
 	if (nScreens != 2) return false; /* (one screen: nothing is placed by another) */
 	if (gm->ahead_hold && gm->ahead_hold()) return true;
-	return (f6 && ff6_ahead_hold()) || (yiOn && yi_ahead_hold());
+	return f6 && ff6_ahead_hold();
 }
 static char subCode[GAME_CODE_N];          /* the profile in use: the game's code */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
@@ -1255,7 +1255,6 @@ static void* screen_blob(size_t* n) {
 		free(m.p);
 	}
 	if (gm->state_save) gm->state_save(&b);
-	yi_state_block(&b);
 	*n = b.n;
 	return b.p;
 }
@@ -1346,7 +1345,6 @@ static void screen_restore_apply(void) {
 	}
 	/* (the module's own blocks; replay: a bug report's replay starts from this state: the page, zoom and place the player had too) */
 	if (gm->state_load) gm->state_load(b, n, cfg->replayStart);
-	if ((d = blob_find(b, n, "YIRB", &sz))) yi_state_restore(d, sz);
 	if (debug) fprintf(stderr, "load state: the second screen from it (%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "");
 }
 /* Save states, with the RetroAchievements progress beside them (<state>.ra;
@@ -2742,7 +2740,7 @@ static void scene_update(void) {
 		sceneBelow = false, sceneWait = 0, sceneNow = true;
 		return;
 	}
-	bool want = (gm->scene_below && gm->scene_below()) || (yiOn && yi_scene_below());
+	bool want = gm->scene_below && gm->scene_below();
 	if (want == sceneBelow) {
 		sceneWait = 0, sceneNow = false;
 		return;
@@ -2750,7 +2748,7 @@ static void scene_update(void) {
 	if (!sceneNow && !scene_black() && ++sceneWait < SCENE_WAIT) return;
 	sceneWait = 0, sceneNow = false;
 	sceneBelow = want;
-	fprintf(stderr, "screens: the game on the %s screen for %s (#178)\n", want ? "lower" : "top", gm->scene ? gm->scene : "the Toadies");
+	fprintf(stderr, "screens: the game on the %s screen for %s (#178)\n", want ? "lower" : "top", gm->scene ? gm->scene : "a scene");
 	/* (the frame goes to every view: the one the game moves to may be old) */
 	if (emu.fb) {
 		int w, h;
@@ -2943,7 +2941,6 @@ static int map_touch(const Pointer* p) {
 		int t = ff6_touch(p);
 		if (t) return t;
 	}
-	if (yiOn && yi_shown()) return yi_touch(p);
 	const MapProfile* tp = touch_prof();
 	if (!tp || (p->screen == game_screen() && !(mapDrag && p->kind != 1))) return 0;
 	if (p->kind == 1) {
@@ -3408,6 +3405,10 @@ void draw_logo_in(int s, SDL_Rect area) {
 	ui_image(s, logoTex, logoW, logoH, "fit", &area);
 }
 
+void game_picture_part(int s, SDL_Rect src, SDL_Rect dst) {
+	ui_image_part(s, gameTex, src, dst);
+}
+
 static void draw_game(void) {
 	/* the second screen is in use: the capture's, the module's own, or its from the start (the logo stands in) */
 	bool mapOn = mc || gmOwn || logoOnly;
@@ -3433,17 +3434,6 @@ static void draw_game(void) {
 			if (gm->draw_over_game) gm->draw_over_game(s, ui_image_rect(s, picW, picH, game_scale()), !covers_off());
 			if (!covers_off()) {
 				if (f6) ff6_draw_game_cover(s, ui_image_rect(s, picW, picH, game_scale())); /* FF6-2 */
-				if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, game_scale()));
-			}
-			if (yiOn && yi_pause_cover()) {
-				/* YI-12: the game's pause screen is the second screen's: here
-				 * only its PAUSE title, as the game draws it, in the middle */
-				SDL_Rect img = ui_image_rect(s, picW, picH, game_scale());
-				ui_fill(s, img, (SDL_Color) { 0, 0, 0, 255 });
-				float kx = img.w / (float) picW, ky = img.h / (float) picH;
-				int dw = (int) lroundf(YI_TITLE_W * kx), dh = (int) lroundf(YI_TITLE_H * ky);
-				ui_image_part(s, gameTex, (SDL_Rect) { YI_TITLE_X, YI_TITLE_Y, YI_TITLE_W, YI_TITLE_H },
-				              (SDL_Rect) { img.x + (img.w - dw) / 2, img.y + (img.h - dh) / 2, dw, dh });
 			}
 			if (overlay_on(s)) draw_overlay(s, 0);
 			if (cfg->showFps) {
@@ -3466,8 +3456,6 @@ static void draw_game(void) {
 		} else if (f6 && ff6_screen_shown()) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 			draw_ff6(s);
-		} else if (yiOn && yi_shown()) {
-			draw_yi(s); /* (YI-2, YI-6: the page is the screen's size) */
 		} else if (mapShownIdx >= 0 && !logoForced) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, mapW, mapH, cfg->mapScale, SHADER_ON);
@@ -3616,8 +3604,6 @@ void setting_applied(const Setting* st) {
 		logo_refresh();
 	} else if (!strncmp(k, "button_", 7)) {
 		fb_default();
-	} else if (!strncmp(k, "yi_", 3)) {
-		yi_settings_changed();
 	} else if (gm->setting_changed) {
 		gm->setting_changed(k); /* (the module's own settings) */
 	}
@@ -3795,7 +3781,6 @@ static void ss_setup(const char* rom, const char* code) {
 		module_session(&gmNow, lp, !lp->open || gmOwn);
 		gm = &gmNow;
 		ff6_open(rom, code);
-		yi_open(rom);
 		/* (the capture, where the module has a profile for it and its own drawing isn't up) */
 		mc = f6 || gmOwn ? NULL : mapcap_create(rom, lp->capture, true);
 		/* (the second screen its module's from the start: the logo until it
@@ -3838,7 +3823,6 @@ static void ss_textures(void) {
 	}
 	if (gm->textures) gm->textures();
 	ff6_textures();
-	yi_textures();
 }
 
 /* After the device sleeps (or the renderer is reset), the GPU's copies of
@@ -4556,7 +4540,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (comboPulse[0] > 0) keys |= K_SELECT, --comboPulse[0];
 		if (comboPulse[1] > 0) keys |= K_START, --comboPulse[1];
 		if (f6) keys = ff6_keys(keys); /* FF6-3: the presses a tap makes */
-		if (yiOn) keys = yi_keys(keys); /* YI-15: START presses the game's A */
 		if (gm->keys) keys = gm->keys(keys); /* (the module's: keys taken for its pages, a tap's presses added) */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
@@ -4720,7 +4703,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (!rewinding && runs > 0) {
 			bug_tick(keys);
 			if (gm->before_frame) gm->before_frame(keys);
-			if (yiOn) yi_before_frame(keys);
 			if (mapWant && mc && !mapcap_busy(mc) && mapcap_request(mc, &emu, keys)) {
 				sinceMapRequest = 0;
 				lastRoomKey = mapWantKey;
@@ -4912,7 +4894,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 		if (gm->tick) gm->tick();
 		if (f6) ff6_tick();
-		if (yiOn) yi_tick();
 		scene_update(); /* #178 */
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
@@ -5140,7 +5121,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		cfg->swap = uniCfg.swap, cfg->swapChosen = ownSwapChosenWas;
 		ui_layout();
 	}
-	yi_close(); /* (and the best runs, YI-10) */
 	gm = gmDef = &gmNone, gmOwn = false;
 	emu_rewind_deinit();
 	emu_close(&emu); /* flushes the battery save */
