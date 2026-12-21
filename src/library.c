@@ -2326,10 +2326,12 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 		int w = logoW * gameH / logoH, h = gameH;
 		if (w > maxW) w = maxW, h = logoH * maxW / logoW;
 		draw_logo_in(scr, NULL, (SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h }, now, 0);
-	} else if (g->supported) {
+	} else {
+		/* (none coming: the old one goes by itself. Without this a game with no
+		 * logo and no profile kept the game before's on, waiting, #179) */
 		fade_begin(&logoF, false, false, now);
 		/* no logo for it yet (or none extracted for this game): its name in its place */
-		const MapProfile* prof = profile_find(g->code);
+		const MapProfile* prof = g->supported ? profile_find(g->code) : NULL;
 		int maxW = r.w - ourW - m * 3;
 		if (prof && prof->title) ui_title_block(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, px * 8, text);
 	}
@@ -4165,7 +4167,7 @@ static const char* row_note(const Config* cfg, const Setting* st, const char* id
 		snprintf(line, sizeof(line), "%s %s", tr(st->note), tr("X plays it."));
 		return line;
 	}
-	if (st) return st->note;
+	if (st) return config_setting_note(st); /* (Run-ahead's, on a device it's off by default on: #188) */
 	if (!strcmp(id, "@map")) return N_("Sets which of this device's buttons does what.");
 	if (!strcmp(id, "@hotkeys")) return N_("Sets the shortcuts: the hotkey button held with another.");
 	if (!strcmp(id, "@ra_look")) return N_("The notices' style and position, and the achievements page, are in Look and Feel's Achievements.");
@@ -5171,7 +5173,7 @@ static void states_dir_pick(Config* cfg) {
 	bool byHand = cfg->raStateDir[0] != 0;
 	/* (opens at the folder now, else where ROCKNIX or BananaOS keep RetroArch's states; else home) */
 	const char* start = found ? dir : file_exists("/storage/roms") ? "/storage/roms/savestates" : "/data/states";
-	const FolderAsk ask = { "RetroArch's state folder", start, FC_STATES, byHand ? "Automatic" : NULL, false, false };
+	const FolderAsk ask = { N_("RetroArch's state folder"), start, FC_STATES, byHand ? "Automatic" : NULL, false, false };
 	FolderPick r = folder_pick(&ask, chosen, sizeof(chosen));
 	if (r == FOLDER_CANCEL) return;
 	if (r == FOLDER_CHOSEN) {
@@ -5230,7 +5232,7 @@ static void draw_settings(const Config* cfg, int scr, int sel) {
 		          : rowKind[i] == ROW_RESET  ? (confirmRow == i ? N_("Reset all settings?"): N_("Reset settings to defaults"))
 		          : rowKind[i] == ROW_DELCFG ? (confirmRow == i ? N_("Delete per-game settings?"): N_("Delete per-game settings"))
 		          : rowKind[i] == ROW_STATES ? (shared ? N_("Save states: Shared with RetroArch"): N_("Save states: RetroDS's own"))
-		          : rowKind[i] == ROW_STATES_DIR ? "RetroArch's state folder"
+		          : rowKind[i] == ROW_STATES_DIR ? N_("RetroArch's state folder")
 		          : rowKind[i] == ROW_PERF   ? (cfg->perfMax ? N_("Performance: Set to max"): N_("Performance: Let the system decide"))
 		          : rowKind[i] == ROW_BUG    ? N_("Submit a bug report")
 		          : rowKind[i] == ROW_SETUP  ? N_("Setup")

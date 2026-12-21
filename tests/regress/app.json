@@ -809,6 +809,118 @@
    ]
   },
   {
+   "id": "app-list-no-logo",
+   "rules": [],
+   "expect": "#179: the game list (Games shown: All) of the five games and six placeholder games, as names. Down four times to Super Metroid: its logo at the top right of the top screen. Down once more to Test game 01, a game with no logo and no second screen: the note \"Single screen only: plays normally\" alone at the top right, Super Metroid's logo gone (it stayed there, over the note, waiting for a logo that never came). Down five more to Test game 06, and Up a row: still the note alone.",
+   "state": "list",
+   "more_games": true,
+   "needs": [
+    "smw",
+    "sm",
+    "alttp",
+    "yi",
+    "ff6"
+   ],
+   "fill_games": 6,
+   "settings": {
+    "show_all": "1",
+    "library_view": "list"
+   },
+   "golden": [],
+   "script": [
+    "+64 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+90 SHOT:logo",
+    "+3 DOWN",
+    "+4 -",
+    "+90 SHOT:no-logo",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+3 DOWN",
+    "+4 -",
+    "+90 SHOT:moved",
+    "+3 UP",
+    "+4 -",
+    "+90 SHOT:up"
+   ],
+   "checks": [
+    {
+     "type": "not_uniform",
+     "what": "Super Metroid: its logo in the logo's place under the note, at the top right (so the place is the one a logo takes)",
+     "shot": "logo",
+     "screen": "top",
+     "rect": [
+      1120,
+      120,
+      1920,
+      200
+     ],
+     "color": "000000",
+     "tol": 8
+    },
+    {
+     "type": "uniform",
+     "what": "Test game 01, after Super Metroid: nothing in the logo's place under the note, at the top right, the note alone",
+     "shot": "no-logo",
+     "screen": "top",
+     "rect": [
+      1120,
+      120,
+      1920,
+      200
+     ],
+     "color": "000000",
+     "tol": 8
+    },
+    {
+     "type": "uniform",
+     "what": "down to Test game 06: nothing in the logo's place under the note, at the top right",
+     "shot": "moved",
+     "screen": "top",
+     "rect": [
+      1120,
+      120,
+      1920,
+      200
+     ],
+     "color": "000000",
+     "tol": 8
+    },
+    {
+     "type": "uniform",
+     "what": "up a row to Test game 05: nothing in the logo's place under the note, at the top right",
+     "shot": "up",
+     "screen": "top",
+     "rect": [
+      1120,
+      120,
+      1920,
+      200
+     ],
+     "color": "000000",
+     "tol": 8
+    },
+    {
+     "type": "log",
+     "what": "the rows reached: Super Metroid (5 of 11), Test game 01 (6), Test game 06 (11), Test game 05 (10)",
+     "match": "^list: names, game 5 of 11 selected(.*\\n)*^list: names, game 6 of 11 selected(.*\\n)*^list: names, game 11 of 11 selected(.*\\n)*^list: names, game 10 of 11 selected"
+    }
+   ]
+  },
+  {
    "id": "app-haptics-settings",
    "rules": [],
    "expect": "#109: Settings ticks once for each move: START (its first page), Right (Look and Feel's tile), A (the page), Down (Menus), A (its rows), Down four times to Haptics, the last of Menus' rows, On (row: its note 'A light tick as you move through the menus.'). Left switches it Off: no tick for that, nor for Up and Down after it. A switches it On again: a tick. Then one each for B to the groups, B to the first page and B to the game list.",
@@ -2226,7 +2338,7 @@
   {
    "id": "app-retrodx-update-offer",
    "rules": [],
-   "expect": "#128: RetroDX dev-7 installed (version code 107), not set up yet, dev-8 on the releases list (tests/data/retrodx-releases.json): the check finds it; NFL 2K5's start offers it first (Update RetroDX, Not now on the left); Not now skips dev-8 and goes on to the setup's pages, then the game.",
+   "expect": "#128: RetroDX dev-9 installed (version code 109), not set up yet, dev-10 on the releases list (tests/data/retrodx-releases.json): the check finds it; NFL 2K5's start offers it first (Update RetroDX, Not now on the left); Not now skips dev-10 and goes on to the setup's pages, then the game.",
    "state": "list",
    "settings": {
     "rom_dir_xbox": "{xbox}",
@@ -2234,7 +2346,7 @@
    },
    "env": {
     "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
-    "RETRODS_TEST_RETRODX": "1 1000 107",
+    "RETRODS_TEST_RETRODX": "1 1000 109",
     "RETRODS_TEST_XBOX_STYLE": "1",
     "RETRODS_TEST_RETRODX_RELEASES": "tests/data/retrodx-releases.json"
    },
@@ -2258,17 +2370,17 @@
     {
      "type": "log",
      "what": "the check",
-     "match": "retrodx: update check: installed dev-7, dev-8"
+     "match": "retrodx: update check: installed dev-9, dev-10"
     },
     {
      "type": "log",
      "what": "offered",
-     "match": "retrodx: RetroDX dev-8 offered"
+     "match": "retrodx: RetroDX dev-10 offered"
     },
     {
      "type": "log",
      "what": "Not now",
-     "match": "retrodx: dev-8 not now"
+     "match": "retrodx: dev-10 not now"
     },
     {
      "type": "log",
@@ -2284,7 +2396,7 @@
   {
    "id": "app-retrodx-update-none",
    "rules": [],
-   "expect": "#128: RetroDX dev-8 installed (version code 108), dev-8 the newest release: nothing offered, NFL 2K5 starts straight in.",
+   "expect": "#128: RetroDX dev-10 installed (version code 110), dev-10 the newest release: nothing offered, NFL 2K5 starts straight in.",
    "state": "list",
    "settings": {
     "rom_dir_xbox": "{xbox}",
@@ -2292,7 +2404,7 @@
    },
    "env": {
     "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S",
-    "RETRODS_TEST_RETRODX": "1 1000 108",
+    "RETRODS_TEST_RETRODX": "1 1000 110",
     "RETRODS_TEST_XBOX_STYLE": "1",
     "RETRODS_TEST_RETRODX_RELEASES": "tests/data/retrodx-releases.json"
    },
@@ -2324,7 +2436,7 @@
     {
      "type": "log",
      "what": "the check",
-     "match": "retrodx: update check: installed dev-8, nothing newer"
+     "match": "retrodx: update check: installed dev-10, nothing newer"
     },
     {
      "type": "log",
@@ -2379,6 +2491,9 @@
    "id": "app-settings-run-ahead",
    "rules": [],
    "golden": [],
+   "env": {
+    "RETRODS_DEVICE": "Moorechip|Retroid Pocket Duo|CQ7790S"
+   },
    "settings": {
     "run_ahead": 2,
     "frame_buffer": 1
@@ -2697,6 +2812,7 @@
   },
   {
    "id": "app-map-buttons-all",
+   "heavy": true,
    "rules": [],
    "expect": "#157: Map all buttons asks for each button in turn, one a page; after the eighteenth the mapping is kept and Buttons mapped says so.",
    "state": "list",

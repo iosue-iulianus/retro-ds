@@ -153,6 +153,7 @@ static bool ahead_hold(void);
 static int aheadCut;
 static double aheadMs; /* what the last aheadTimed turns with run-ahead took to emulate, all told (the frames, RetroAchievements, the sound and a clip's) */
 static int aheadTimed;
+static bool aheadOffSaid; /* the player told that a state didn't load back (#183) */
 static int run_ahead_most(void) {
 	if (emu_gpu(&emu)) return 0; /* (a state costs more than a frame: emu.h) */
 	int n = (cfg->runAhead > RUN_AHEAD_MOST ? RUN_AHEAD_MOST : cfg->runAhead) - aheadCut;
@@ -167,7 +168,7 @@ static int run_ahead_most(void) {
 static bool aheadWaits;
 static int run_ahead(void) {
 	int n = run_ahead_most();
-	return n > 0 && !aheadWaits && !ahead_hold() ? n : 0;
+	return n > 0 && !aheadWaits && !emu.aheadBroken && !ahead_hold() ? n : 0;
 }
 /* Once a turn, between frames. Every five seconds of play with run-ahead:
  * if a turn's emulation (the frames, RetroAchievements, the sound, a
@@ -183,6 +184,17 @@ static void ahead_keep_up(double frameMs, bool paced) {
 	if (hidden != hiddenAt) hiddenAt = hidden, quiet = 0;
 	else if (quiet < (1 << 20)) ++quiet;
 	aheadWaits = paced && quiet < 30;
+	/* #183: a frame run ahead the core couldn't take back (emu_frame_ahead)
+	 * ends run-ahead for the game; the player is told, as for the
+	 * lowering below. SwanStation resets the console when it refuses one
+	 * (its own states, since scripts/cores/swanstation-states.patch, it
+	 * takes back) */
+	if (emu.aheadBroken && run_ahead_most() > 0 && !aheadOffSaid) {
+		aheadOffSaid = true;
+		fprintf(stderr, "frame %llu: run-ahead off for this game: a state didn't load back\n", (unsigned long long) frameCount);
+		if (emu.sys->id == SYS_PSX) ui_osd_long("Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted.");
+		else ui_osd_long("Run-ahead is off until you open the game again: a frame couldn't be taken back.");
+	}
 	if (aheadTimed < 300) return;
 	double ms = aheadMs / aheadTimed, most = frameMs * 0.92;
 	aheadMs = 0, aheadTimed = 0;
@@ -191,7 +203,11 @@ static void ahead_keep_up(double frameMs, bool paced) {
 		if (run_ahead()) fprintf(stderr, "frame %llu: run-ahead %d: %.2f ms a frame of %.1f (kept)\n", (unsigned long long) frameCount, run_ahead(), ms, frameMs);
 		return;
 	}
-	if (!paced || ms <= most || run_ahead_most() <= 0) return;
+	/* RETRODS_RUN_AHEAD_SLOW=1 (a case, #183): every five seconds taken as
+	 * too slow, paced or not: the notices below at any screen's size */
+	static int slow = -1;
+	if (slow < 0) slow = getenv("RETRODS_RUN_AHEAD_SLOW") != NULL;
+	if ((!slow && (!paced || ms <= most)) || run_ahead_most() <= 0) return;
 	++aheadCut;
 	int n = run_ahead_most();
 	fprintf(stderr, "frame %llu: run-ahead %d took %.1f ms a frame of %.1f: %d from here on (this run)\n", (unsigned long long) frameCount, n + 1, ms, frameMs, n);
@@ -1576,8 +1592,10 @@ static void state_rom_check(const char* path) {
 }
 
 StateFileKind stateLoadKind; /* (what the last state_load found: why it failed) */
+static bool sceneNow; /* (#178: below) */
 static bool state_load(const char* path) {
 	bool fromRetrods = false;
+	sceneNow = true; /* (#178: a state's scene: its screen at once) */
 	stateLoadKind = emu_state_file_kind(&emu, path, &fromRetrods);
 	bool ok = emu_state_load_file(&emu, path);
 	{
@@ -1839,6 +1857,8 @@ static void info_device(Text* t, bool inGame) {
 	text_add(t, "Device: %s", v);
 	__system_property_get("ro.product.model", v);
 	text_add(t, " %s\n", v);
+	__system_property_get("ro.soc.model", v); /* (the chip: how RetroDS tells the Duo from the Duo Lite, #188) */
+	text_add(t, "Chip: %s\n", v[0] ? v : "?");
 	__system_property_get("ro.build.version.release", v);
 	text_add(t, "Android %s", v);
 	__system_property_get("ro.build.version.sdk", v);
@@ -2521,9 +2541,16 @@ static bool frame_is_dark(const uint32_t* fb) {
 	return bright * 40 < total;
 }
 
+/* #178: what crosses the gap in a scene (A Link to the Past's title sword
+ * in its intro, ALTTP-14; Yoshi's Island's Toadies, YI-19) takes the second
+ * screen to be above the game's. With the game on the top screen, the game
+ * goes to the lower screen for the scene, then back; nothing changes with
+ * the game below, and the player's Game screen is kept as it was. */
+static bool sceneBelow;      /* the game is on the lower screen for a scene */
+
 int game_screen(void) {
 	if (nScreens < 2) return 0;
-	return cfg->swap ? 1 : 0;
+	return cfg->swap || sceneBelow ? 1 : 0;
 }
 
 /* Frame pacing. The GBA runs at 59.73 frames a second; a 60 Hz screen then
@@ -2770,6 +2797,52 @@ void prefs_save(Config* cfg) {
 static bool gameTexAll = true; /* upload the game's frame to every view next time */
 static bool dcScreen;        /* a Dreamcast game on two screens: its screen is dc_game_screen's, not swap's */
 static bool dcSwapChosenWas; /* (swapChosen before it, put back when the game ends) */
+
+/* #178: the scene's swap (the owner's pick, Dec 20, 2026: A). The game
+ * moves only while its own picture is black, so nobody sees it move: the
+ * two scenes start and end on black (A Link to the Past from power-on, and
+ * its cut to black at Start on the title; Yoshi's Island's fade out before
+ * the Toadies, and the retry question's fade once answered). */
+static int sceneWait;         /* frames waited for the game's picture to be black */
+static bool sceneNow = true;  /* the next change at once: a game's start, a state loaded */
+#define SCENE_WAIT 120        /* (at most 2 s for the black, then anyway) */
+
+/* the game's picture is black: nothing on it can be seen move (a fade's
+ * end; a few letters on black, the retry question, aren't) */
+static bool scene_black(void) {
+	if (!emu.fb) return true;
+	for (int i = 0; i < emu.w * emu.h; i += 3) {
+		uint32_t c = emu.fb[i];
+		if ((c & 0xFF) > 24 || ((c >> 8) & 0xFF) > 24 || ((c >> 16) & 0xFF) > 24) return false;
+	}
+	return true;
+}
+
+/* once a frame, after the profiles' ticks, before the frame's upload */
+static void scene_update(void) {
+	if (nScreens < 2 || cfg->swap) {
+		/* (the game below anyway; the player's own swap back up: at once) */
+		sceneBelow = false, sceneWait = 0, sceneNow = true;
+		return;
+	}
+	bool want = (alt && alttp_intro(alt)) || (yiOn && yi_scene_below());
+	if (want == sceneBelow) {
+		sceneWait = 0, sceneNow = false;
+		return;
+	}
+	if (!sceneNow && !scene_black() && ++sceneWait < SCENE_WAIT) return;
+	sceneWait = 0, sceneNow = false;
+	sceneBelow = want;
+	fprintf(stderr, "screens: the game on the %s screen for %s (#178)\n", want ? "lower" : "top", alt ? "the intro" : "the Toadies");
+	/* (the frame goes to every view: the one the game moves to may be old) */
+	if (emu.fb) {
+		int w, h;
+		const uint32_t* px = game_picture(&w, &h);
+		game_tex_fit(w, h);
+		for (int i = 0; i < nViews; ++i) ui_update_texture(gameTex[i], px, w * 4);
+	}
+	pacing_update(); /* (paced by the game's screen's display: it moved, issue #21) */
+}
 
 static void swap_screens(void) {
 	/* the game moves to the other view, whose copy of the frame may be old
@@ -3124,11 +3197,53 @@ static int small_text_px(int s, int gap) {
  * bottom screen), in the band below the picture, at the FPS counter's size. */
 bool shotPending; /* Take Screenshot: capture the next frame drawn */
 
+/* a Chinese or Japanese character starts at t (kana, the ideographs, their
+ * punctuation and full-width forms; not Hangul: Korean spaces its words) */
+static bool osd_cjk(const char* t) {
+	unsigned char c = (unsigned char) *t;
+	return (c >= 0xE3 && c <= 0xE9) || c == 0xEF;
+}
+/* closing punctuation a line mustn't start with: 、。，：！？ */
+static bool osd_closing(const char* t) {
+	static const char* const close[] = { "\u3001", "\u3002", "\uFF0C", "\uFF1A", "\uFF01", "\uFF1F" };
+	for (size_t k = 0; k < SDL_arraysize(close); ++k) {
+		if (!strncmp(t, close[k], strlen(close[k]))) return true;
+	}
+	return false;
+}
+
+/* Where a notice too wide for one line breaks into two (#183): at a space,
+ * or between Chinese or Japanese characters, the place nearest its middle
+ * by width, so the wider line is as short as it can be. Worked out once a
+ * notice. */
+static int osd_split(const char* t, int cap) {
+	static char last[512];
+	static int at;
+	if (!strcmp(t, last)) return at;
+	snprintf(last, sizeof last, "%s", t);
+	at = -1;
+	int best = 1 << 30, prev = 0; /* (prev: where the character before i starts) */
+	char a[512];
+	for (int i = 1; t[i]; ++i) {
+		if ((t[i] & 0xC0) == 0x80) continue; /* (inside a character) */
+		const int before = prev;
+		prev = i;
+		if (t[i] != ' ' && (!(osd_cjk(t + i) || osd_cjk(t + before)) || osd_closing(t + i) || t[before] == ' ')) continue;
+		snprintf(a, sizeof a, "%.*s", i, t);
+		const char* b = t + i + (t[i] == ' ');
+		int w = SDL_max(ui_font_width(TF_BOLD, cap, a), ui_font_width(TF_BOLD, cap, b));
+		if (w < best) best = w, at = i;
+	}
+	return at;
+}
+
 static void draw_osd(void) {
 	/* plain words, no box (the owner, Dec 7, 2026): centred at the foot of the
 	 * screen where the menu hint sits, fading in and out, a soft dark glow
 	 * behind them so they read over any picture, and for a save, a load, an
-	 * undo or a resume the menu's own icon in front */
+	 * undo or a resume the menu's own icon in front. Too wide for the screen
+	 * even made smaller (a translation, the Thor's narrow bottom screen): on
+	 * two lines (#183) */
 	const char* osd = ui_osd_text();
 	if (!osd || menuOpen || shotPending || barShown > 0) return; /* (the quick bar shows it) */
 	float fade = ui_osd_fade();
@@ -3145,8 +3260,30 @@ static void draw_osd(void) {
 		tw = ui_font_width(TF_BOLD, cap, osd);
 		isz = cap * 17 / 10, gap = icon != PI_NONE ? cap * 7 / 10 : 0, iw = icon != PI_NONE ? isz : 0;
 	}
-	int x0 = (r.w - (iw + gap + tw)) / 2, tx = x0 + iw + gap;
-	SDL_Rect ib = { x0, cy - isz / 2, isz, isz };
+	char line[2][512];
+	int lines = 1, lw[2] = { tw, 0 };
+	snprintf(line[0], sizeof line[0], "%s", osd);
+	int at = iw + gap + tw > r.w - m * 2 ? osd_split(osd, (int) (px * 6)) : -1;
+	if (at > 0) {
+		lines = 2;
+		snprintf(line[0], sizeof line[0], "%.*s", at, osd);
+		snprintf(line[1], sizeof line[1], "%s", osd + at + (osd[at] == ' '));
+		for (cap = px * 6;; --cap) {
+			isz = cap * 17 / 10, gap = icon != PI_NONE ? cap * 7 / 10 : 0, iw = icon != PI_NONE ? isz : 0;
+			lw[0] = ui_font_width(TF_BOLD, cap, line[0]), lw[1] = ui_font_width(TF_BOLD, cap, line[1]);
+			if (iw + gap + SDL_max(lw[0], lw[1]) <= r.w - m * 2 || cap <= px * 3) break;
+		}
+		tw = SDL_max(lw[0], lw[1]);
+		static char said[512]; /* (the log: once a notice) */
+		if (strcmp(said, osd)) {
+			snprintf(said, sizeof said, "%s", osd);
+			fprintf(stderr, "notice on two lines: %d and %d px wide, %d to fit in (%s)\n", lw[0], lw[1], r.w - m * 2 - iw - gap,
+			        tw <= r.w - m * 2 - iw - gap ? "fits" : "DOESN'T FIT");
+		}
+	}
+	int lh = cap * 19 / 10; /* (the lines' distance: the first above the foot's line) */
+	int x0 = (r.w - (iw + gap + tw)) / 2;
+	SDL_Rect ib = { x0, cy - (lines - 1) * lh / 2 - isz / 2, isz, isz };
 	/* the glow: the words and icon in black, a little round them, two rings */
 	int d = SDL_max(1, (int) (px * 0.9f));
 	for (int ring = 1; ring <= 2; ++ring) {
@@ -3155,13 +3292,19 @@ static void draw_osd(void) {
 		for (int k = 0; k < 8; ++k) {
 			static const int ox[8] = { 1, 1, 0, -1, -1, -1, 0, 1 }, oy[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
 			int dx = ox[k] * d * ring, dy = oy[k] * d * ring + d; /* (a touch lower: light from above) */
-			ui_font_text(s, TF_BOLD, tx + dx, cy + dy, cap, osd, sh, -1);
+			for (int l = 0; l < lines; ++l) {
+				int tx = x0 + iw + gap + (lines > 1 ? (tw - lw[l]) / 2 : 0);
+				ui_font_text(s, TF_BOLD, tx + dx, cy - (lines - 1 - l) * lh + dy, cap, line[l], sh, -1);
+			}
 			if (icon != PI_NONE) pause_icon(s, icon, (SDL_Rect) { ib.x + dx, ib.y + dy, ib.w, ib.h }, isz, sh, sh);
 		}
 	}
 	SDL_Color ink = { 255, 255, 255, (Uint8) (255 * fade) };
 	if (icon != PI_NONE) pause_icon(s, icon, ib, isz, ink, (SDL_Color) { 0, 0, 0, 0 });
-	ui_font_text(s, TF_BOLD, tx, cy, cap, osd, ink, -1);
+	for (int l = 0; l < lines; ++l) {
+		int tx = x0 + iw + gap + (lines > 1 ? (tw - lw[l]) / 2 : 0);
+		ui_font_text(s, TF_BOLD, tx, cy - (lines - 1 - l) * lh, cap, line[l], ink, -1);
+	}
 }
 
 /* The game's logo at its own size (GEN-1) onto a cw x ch canvas: k canvas
@@ -3981,9 +4124,10 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 
 	mc = NULL;
 	gameTexAll = true;
+	sceneBelow = false, sceneNow = true; /* (#178: the game's first scene's screen at once) */
 	frameCount = 0;
 	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
-	aheadCut = 0, aheadMs = 0, aheadTimed = 0; /* (run-ahead: each game starts with what the setting says) */
+	aheadCut = 0, aheadMs = 0, aheadTimed = 0, aheadOffSaid = false; /* (run-ahead: each game starts with what the setting says) */
 	fprintf(stderr, "run-ahead: %s%s\n", cfg->runAhead <= 0 ? "off" : cfg->runAhead == 1 ? "1 frame" : "2 frames", cfg->runAhead > 0 && cfg->frameBuffer ? " (the frame buffer off with it)" : "");
 	mapAnimStart = 0; /* (the last game's count was further on) */
 	menuOpen = false;
@@ -4636,6 +4780,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					if (cfg->runAhead > 0) {
 						fprintf(stderr, "; run-ahead %d", run_ahead());
 						if (aheadCut) fprintf(stderr, " (set to %d: the game couldn't keep up)", cfg->runAhead);
+						else if (emu.aheadBroken) fprintf(stderr, " (off for this game: a state didn't load back)");
 						else if (aheadWaits) fprintf(stderr, " (waiting: a hidden copy of the core is at work)");
 						else if (!run_ahead()) fprintf(stderr, " (held: the second screen goes with the game's picture here)");
 					}
@@ -4879,6 +5024,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (mw) mw_tick();
 		if (yiOn) yi_tick();
 		if (snapProf) update_snapshot();
+		scene_update(); /* #178 */
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
 		double drawCpu0 = thread_cpu_ms();

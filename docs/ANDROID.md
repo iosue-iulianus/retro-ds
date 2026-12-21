@@ -241,7 +241,8 @@ app's data. On the desktop, the update path is tried against
 
 ## RetroDX (#128)
 
-NFL 2K5 plays in RetroDX, a separate app (iosue-iulianus/hakux-ds), through
+NFL 2K5 plays in RetroDX, a separate app (iosue-iulianus/retrodx, named
+hakux-ds until Dec 18, 2026), through
 its handoff, version 1 (hakux-ds `ds/docs/handoff.md`): intents, never
 RetroDX's files. `src/retrodx.c` holds RetroDS's side (finding the game,
 the device table, the releases, the one-time setup); it talks to Java
@@ -318,9 +319,9 @@ one answer, `RetrodxBridge.nativeAnswer`.
   2026) and Retroid's specs (1080p and 960p, both AMOLED at 120 Hz).
   Screenshots of each display: `adb exec-out screencap -d ID -p` with the
   ids from `dumpsys SurfaceFlinger --display-id`.
-- **AYN Thor**: two displays, the top 1920x1080 and the bottom 1080x1240;
-  the gap between the pictures is 20 mm (two players' measures, Dec 9,
-  2026). No device here: checked at its sizes on the
+- **AYN Thor**: two displays, the top 1920x1080 and the bottom 1240x1080
+  (landscape); the gap between the pictures is 20 mm (two players'
+  measures, Dec 9, 2026). No device here: checked at its sizes on the
   desktop (`docs/devices.csv`).
 - **Anbernic RG DS and RG DS Plus** (GammaOS, GBA DS's devices): Android
   opens apps on display 0, the bottom touchscreen, so the game activity is

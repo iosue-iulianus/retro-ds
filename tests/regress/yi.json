@@ -249,6 +249,53 @@
    ]
   },
   {
+   "id": "yi-toadies-game-on-top",
+   "rules": [
+    "YI-19"
+   ],
+   "state": "harness-1-1-bubble",
+   "settings": {
+    "swap": 0
+   },
+   "expect": "#178: the same countdown with the game on the top screen (Game screen: Top screen, as the Thor and the Pocket DS have it). The level fades out on top; in the black the game goes to the lower screen. crossing: the Toadies carrying Baby Mario coming up the top screen from its bottom edge, the game's screen below black. question: Try this stage again? on the lower screen, the logo above. A (Yes): in the black after it the game goes back up. after: the level's own intro on the top screen.",
+   "script": [
+    "440 SHOT:crossing",
+    "560 SHOT:question",
+    "600 A",
+    "606 -",
+    "700 SHOT:after"
+   ],
+   "golden": [],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game on the lower screen for the Toadies, back on top after the question",
+     "match": "screens: the game on the lower screen for the Toadies \\(#178\\)\\n(.*\\n)*?screens: the game on the top screen for the Toadies \\(#178\\)"
+    },
+    {
+     "type": "not_uniform",
+     "shot": "crossing",
+     "screen": "top",
+     "color": "000000",
+     "what": "the Toadies come up the top screen"
+    },
+    {
+     "type": "not_uniform",
+     "shot": "question",
+     "screen": "bottom",
+     "color": "000000",
+     "what": "the question is on the lower screen"
+    },
+    {
+     "type": "not_uniform",
+     "shot": "after",
+     "screen": "top",
+     "color": "000000",
+     "what": "the game is back on the top screen"
+    }
+   ]
+  },
+  {
    "id": "yi-background-black",
    "rules": [
     "YI-9"

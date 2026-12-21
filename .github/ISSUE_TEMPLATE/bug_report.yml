@@ -21,6 +21,8 @@ body:
         - Super Metroid
         - The Legend of Zelda - A Link to the Past
         - Super Mario World
+        - Super Mario World 2 - Yoshi's Island
+        - Final Fantasy VI
         - Castlevania - Symphony of the Night
         - Another game
         - Not in a game (the game list, settings)
@@ -41,9 +43,12 @@ body:
     id: device
     attributes:
       label: Device
+      description: "Pick the exact model: the Duo and the Duo Lite run differently."
       options:
         - Retroid Pocket Duo
+        - Retroid Pocket Duo Lite
         - AYN Thor
+        - AYANEO Pocket DS
         - Another device (say which below)
     validations:
       required: true
@@ -51,8 +56,8 @@ body:
     id: version
     attributes:
       label: RetroDS version
-      description: Bottom right of the game list.
-      placeholder: v1.1.1
+      description: Under Settings > System > Updates.
+      placeholder: 2.0.0
     validations:
       required: true
   - type: textarea

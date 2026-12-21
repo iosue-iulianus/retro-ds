@@ -38,7 +38,12 @@
 # RAM, and RetroDS reads the PlayStation's (1 MB) for what the game itself
 # has drawn there (Symphony of the Night's logo and map). RetroDS asks for
 # its software renderer through the core options (src/emu.c), so its GL
-# and Vulkan code is never used.
+# and Vulkan code is never used. And scripts/cores/swanstation-states.patch
+# (#183, an exception written in docs/DECISIONS.md): one bound in its check
+# of a state's timing events, from a frame to its own CPU slice, so it takes
+# back every state it saves itself. With a frame it refused one it had just
+# saved two seconds into Symphony of the Night, and a refused run-ahead or
+# rewind state resets the console.
 #
 # Flycast (its licence the GPL version 2, its own sources "version 2 or
 # later") gets scripts/cores/flycast-vmu.patch: retrods_vmu_screen, the
@@ -100,6 +105,7 @@ git -C "$CORES/bsnes" apply "$HERE/scripts/cores/bsnes-memory.patch"
 fetch swanstation "$SWANSTATION_URL" "$SWANSTATION_REV"
 git -C "$CORES/swanstation" checkout -q -- .
 git -C "$CORES/swanstation" apply "$HERE/scripts/cores/swanstation-vram.patch"
+git -C "$CORES/swanstation" apply "$HERE/scripts/cores/swanstation-states.patch"
 if [ "${1:-}" = android ]; then
 	NDK="${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME to an Android NDK}"
 	J="$CORES/bsnes/bsnes/target-libretro"

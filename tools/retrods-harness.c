@@ -175,6 +175,16 @@
  *                          script with it opens the copies with their
  *                          sound on, and should run nothing before it but
  *                          `load` (see runahead_cmd)
+ *   states N [KEYS]        #183: N frames (KEYS held), and after each the
+ *                          state taken and loaded back both ways RetroDS
+ *                          loads one: as a state file (Load state,
+ *                          Continue) and as run-ahead and rewind do (the
+ *                          same instance). Stops at the first refused
+ *                          (SwanStation then resets the console)
+ *   rewind N [KEYS]        #183: rewind as the app keeps it (emu_rewind_*):
+ *                          N frames (KEYS held), each recorded, then N steps
+ *                          back, each of which must load; then the game's
+ *                          memory and video memory against before the first
  *   copy                   A's state into B (timed)
  *   mapcap NAME [opts]     copy A into B, press a button on B and run B
  *                          until the screen is up and settled; writes
@@ -253,6 +263,7 @@
  *                          the default, shows the problem it fixes)
  */
 #include "../src/emu.h"
+#include "../src/libretro.h"
 #include "../src/ra_game.h"
 #include "../src/alttp.h"
 #include "../src/smmap.h"
@@ -2045,6 +2056,59 @@ static void runahead_cmd(Emu* a, uint32_t keys, const char* keyName, int frames)
 	free(start), free(endRef), free(end), free(ref), free(sndRef.s), free(snd.s);
 }
 
+/* states N [KEYS] (#183): a core that refuses a state it has just saved
+ * (SwanStation did, two seconds into Symphony of the Night: its check of the
+ * GPU's timing event) can't take back a frame run ahead or rewound, and
+ * resets the console when it's asked to; the player's state saved then
+ * never loads. After each frame the state is taken and loaded back as a
+ * state file is (the normal context) and as run-ahead and rewind load
+ * theirs (the same instance). */
+static void states_cmd(Emu* e, int frames, uint32_t keys) {
+	static const struct { int context; const char* how; } ways[] = {
+		{ RETRO_SAVESTATE_CONTEXT_NORMAL, "as a state file" },
+		{ RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE, "as run-ahead and rewind" },
+	};
+	uint8_t* buf = malloc(emu_state_size(e));
+	if (!buf) return;
+	const int was = e->stateContext;
+	bool failed = false;
+	for (int i = 0; i < frames && !failed; ++i) {
+		frame(e, keys);
+		if (!emu_state_save(e, buf)) {
+			printf("states: frame %d: FAILED (no state)\n", i + 1);
+			failed = true;
+		}
+		for (size_t w = 0; w < 2 && !failed; ++w) {
+			e->stateContext = ways[w].context;
+			if (!emu_state_load(e, buf)) {
+				printf("states: frame %d of %d (%lu since power-on): the state didn't load back %s: FAILED\n", i + 1, frames, e->frames, ways[w].how);
+				failed = true;
+			}
+		}
+	}
+	e->stateContext = was;
+	if (!failed) printf("states: %d frames, every state loaded back as a state file and as run-ahead and rewind\n", frames);
+	free(buf);
+}
+
+/* rewind N [KEYS] (#183): N frames recorded as the app's rewind records
+ * them, then N steps back */
+static void rewind_cmd(Emu* e, int frames, uint32_t keys) {
+	if (frames <= 0) frames = 60;
+	emu_rewind_init(e, (size_t) frames + 1);
+	AheadSig before, after;
+	ahead_sig(e, &before, NULL);
+	emu_rewind_append(e);
+	for (int i = 0; i < frames; ++i) frame(e, keys), emu_rewind_append(e);
+	int back = 0;
+	while (back < frames && emu_rewind_step(e)) ++back;
+	ahead_sig(e, &after, NULL);
+	emu_rewind_deinit();
+	if (back < frames) printf("rewind: step %d of %d back didn't load: FAILED\n", back + 1, frames);
+	else printf("rewind: %d frames back, every step loaded; the game's memory %s and its video memory %s as before them\n", frames,
+	            before.mem == after.mem ? "the same" : "DIFFERENT", before.vram == after.vram ? "the same" : "DIFFERENT");
+}
+
 /* ---- Symphony of the Night (src/sotn.c): the second screen as composed,
  * W x H of the game's pixels (384 x 216: the Duo's top screen at 5), with
  * the map cursor at its frame 40; the logo's place outlined */
@@ -3033,6 +3097,10 @@ int main(int argc, char** argv) {
 			mapcap(p + strlen("mapcap"));
 		} else if (!strcmp(cmd, "runahead")) {
 			runahead_cmd(e, parse_keys(s1), s1, atoi(s2));
+		} else if (!strcmp(cmd, "states")) {
+			states_cmd(e, atoi(s1), parse_keys(s2));
+		} else if (!strcmp(cmd, "rewind")) {
+			rewind_cmd(e, atoi(s1), parse_keys(s2));
 		} else if (!strcmp(cmd, "bench")) {
 			bench(*s1 ? atoi(s1) : 600);
 		} else if (!strcmp(cmd, "keysfirst")) {

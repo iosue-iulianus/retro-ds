@@ -38,6 +38,7 @@ DRAW_CALLS = {
     "draw_set_heading": [2], "draw_wrapped": [5], "set_notes": [3, 6],   # library.c
     "patch_row_add": [2, 3], "folder_pick": [0, 4], "note": [0, 1],      # pause_menu.c, folderpick.c, ra.c
     "error_text": [0],                                                  # update.c (a format)
+    "page_begin": [1], "page_button": [2],                              # page.c (a page's heading, its buttons)
 }
 # macro -> (number of context literals, number of message literals)
 MACROS = {"tr": (0, 1), "trc": (1, 1), "trn": (0, 2), "trnc": (1, 2), "N_": (0, 1), "NC_": (1, 1)}

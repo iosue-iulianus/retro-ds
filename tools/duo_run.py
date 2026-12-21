@@ -39,7 +39,7 @@ What a run does:
 --save FILE    a battery save for the run (pushed into the run's folder)
 --device-save  the owner's own save for the game, copied into the run's folder
 --set k=v      a setting for the run (run_ahead is 0 unless given: the pictures and
-               frame times are the real frame's; run_ahead=default leaves the app's 2)
+               frame times are the real frame's; run_ahead=default leaves the app's: 2 on the Duo)
 --env RETRODS_NAME=value   a variable for the run (a .testrun line), as a
                case's "env" (RETRODS_RETRODX_LAUNCH=1, #130)
 --soak MIN     no script: the game's soak (its case in tests/regress, the
@@ -419,7 +419,7 @@ def main():
             args.append("--run_ahead=0")
         for s in a.set:
             if s == "run_ahead=default":
-                continue   # (the app's own default: 2 frames)
+                continue   # (the app's own default: 2 frames on the Duo, #188)
             args.append("--" + s)
         if a.state.startswith("device:"):
             st = "%s/states/%s.%s.state" % (HOME, base, a.state[7:])

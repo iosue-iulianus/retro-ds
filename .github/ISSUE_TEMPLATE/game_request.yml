@@ -32,5 +32,7 @@ body:
       label: Device
       options:
         - Retroid Pocket Duo
+        - Retroid Pocket Duo Lite
         - AYN Thor
+        - AYANEO Pocket DS
         - Another device

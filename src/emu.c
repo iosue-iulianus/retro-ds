@@ -1317,11 +1317,17 @@ bool emu_frame_ahead(Emu* e, uint32_t keys, int ahead) {
 			e->core->run();
 		}
 		e->mute = e->blind = e->toAhead = false;
-		if (e->core->unserialize(e->aheadState, e->aheadStateSize)) {
+		/* RETRODS_RUN_AHEAD_REFUSE=N (a case, #183): from the Nth frame
+		 * on, the state is taken as refused, the game left ahead */
+		static long refuseAt = -1;
+		if (refuseAt < 0) refuseAt = getenv("RETRODS_RUN_AHEAD_REFUSE") ? atol(getenv("RETRODS_RUN_AHEAD_REFUSE")) : 0;
+		const bool refused = refuseAt > 0 && e->frames >= (unsigned long) refuseAt;
+		if (!refused && e->core->unserialize(e->aheadState, e->aheadStateSize)) {
 			if (e->aheadW > 0) e->ahead = ahead;
 		} else {
-			/* the game is `ahead` frames on, in one piece, with no way back:
-			 * it plays on from there, and no frame runs ahead again */
+			/* the game is `ahead` frames on, with no way back (SwanStation
+			 * resets the console when it refuses one): it plays on from
+			 * there, and no frame runs ahead again (game.c says so) */
 			e->aheadBroken = true;
 			fprintf(stderr, "[%s] run-ahead: the state didn't load back; run-ahead is off for this game\n", e->core->name);
 		}

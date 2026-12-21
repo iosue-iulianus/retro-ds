@@ -2003,7 +2003,7 @@ msgid "Up to %d patches can be on at once"
 msgstr "한 번에 최대 %d개의 패치를 켤 수 있습니다"
 
 msgid "Up to %s"
-msgstr "최대 %s"
+msgstr "%s(으)로 올라가기"
 
 msgid "Update now"
 msgstr "지금 업데이트"
@@ -4090,3 +4090,260 @@ msgstr "RetroDX가 게임을 그리는 선명도: 1x는 Xbox 본래의 해상도
 
 msgid "Resolution, Graphics driver and Show FPS: Left and Right to choose; it's sent to RetroDX a moment later."
 msgstr "해상도, 그래픽 드라이버, FPS 표시: 왼쪽과 오른쪽으로 고르면 잠시 뒤 RetroDX로 보냅니다."
+
+msgid "%d clip"
+msgid_plural "%d clips"
+msgstr[0] "클립 %d개"
+
+msgid "%d PlayStation game here"
+msgid_plural "%d PlayStation games here"
+msgstr[0] "여기에 PlayStation 게임 %d개"
+
+msgid "%d screenshot"
+msgid_plural "%d screenshots"
+msgstr[0] "스크린샷 %d개"
+
+msgid "%d Super Nintendo game here"
+msgid_plural "%d Super Nintendo games here"
+msgstr[0] "여기에 슈퍼 패미컴 게임 %d개"
+
+msgid "%d Xbox game here"
+msgid_plural "%d Xbox games here"
+msgstr[0] "여기에 Xbox 게임 %d개"
+
+msgid "%ld h %02ld m"
+msgstr "%ld시간 %02ld분"
+
+msgid "%ld min"
+msgstr "%ld분"
+
+msgid "%s as the hotkey button, with Start, R1, L1, X, Y and B."
+msgstr "핫키 버튼은 %s, 함께 누르는 버튼은 Start, R1, L1, X, Y, B."
+
+msgid "%s is %s now."
+msgstr "%s은(는) 이제 %s입니다."
+
+msgid "%s is %s now. %s has none."
+msgstr "%s은(는) 이제 %s입니다. %s은(는) 없음입니다."
+
+msgid "%s, Select, Start or L3. Tap to keep it as it is."
+msgstr "%s, Select, Start 또는 L3. 탭하면 그대로 둡니다."
+
+msgid "1 frame"
+msgstr "1프레임"
+
+msgid "2 frames"
+msgstr "2프레임"
+
+msgid "A new game"
+msgstr "새 게임"
+
+msgid "A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help."
+msgstr "A: 게임 페이지. X: 바로 플레이. Y: 게임의 아트 (SteamGridDB 켬일 때). R2: 아래 버튼 (목록 또는 격자도 여기), L2로 돌아가기. START: 설정. SELECT: 이 도움말."
+
+msgid "achievements"
+msgstr "업적"
+
+msgid "Almost there"
+msgstr "거의 다 왔어요"
+
+msgid "As all games"
+msgstr "모든 게임과 같게"
+
+msgid "Asks for every button in turn, one a page."
+msgstr "버튼을 한 페이지에 하나씩 차례로 묻습니다."
+
+msgid "Automatic checks"
+msgstr "자동 확인"
+
+msgid "Axis %d"
+msgstr "축 %d"
+
+msgid "Button %d"
+msgstr "버튼 %d"
+
+msgid "Changes here are saved for this game only."
+msgstr "여기서 바꾼 것은 이 게임에만 저장됩니다."
+
+msgid "Checking for a new version..."
+msgstr "새 버전을 확인하는 중..."
+
+msgid "Choose where to look."
+msgstr "찾아볼 곳을 고르세요."
+
+msgid "Clip"
+msgstr "클립"
+
+msgid "Continue"
+msgstr "이어하기"
+
+msgid "Controller: %s"
+msgstr "컨트롤러: %s"
+
+msgid "Delete"
+msgstr "삭제"
+
+msgid "Delete?"
+msgstr "삭제할까요?"
+
+msgid "From your save · %s"
+msgstr "세이브에서 · %s"
+
+msgid "In a game, hold the hotkey button and press another."
+msgstr "게임 중에 핫키 버튼을 누른 채 다른 버튼을 누르세요."
+
+msgid "Internal storage"
+msgstr "내부 저장소"
+
+msgid "It's the newest version."
+msgstr "최신 버전입니다."
+
+msgid "Kept as it was in %d s if nothing is pressed."
+msgstr "아무것도 누르지 않으면 %d초 뒤 그대로 둡니다."
+
+msgid "Kept for every game."
+msgstr "모든 게임에 적용됩니다."
+
+msgid "Kept in controllers.txt beside RetroDS's save states."
+msgstr "RetroDS의 저장 상태 옆 controllers.txt에 저장됩니다."
+
+msgid "Last played"
+msgstr "마지막 플레이"
+
+msgid "Last played %s"
+msgstr "마지막 플레이: %s"
+
+msgid "Less input delay, more work for the device. Frame buffer is off with it."
+msgstr "입력 지연이 줄고 기기 부담이 늘어납니다. 켜면 프레임 버퍼는 꺼집니다."
+
+msgid "Less input delay, more work for the device. Off by default on this device: it can be too heavy for its chip. Try 1 frame first."
+msgstr "입력 지연이 줄고 기기 부담이 늘어납니다. 이 기기에서는 기본으로 꺼져 있습니다: 칩에 너무 무거울 수 있습니다. 먼저 1프레임으로 해 보세요."
+
+msgid "Less input delay, more work for the device. On the Duo, Yoshi's Island needs medium performance mode for 2 frames (high with Video clips on)."
+msgstr "입력 지연이 줄고 기기 부담이 늘어납니다. Duo에서 Yoshi's Island는 2프레임에 성능 모드 '중간'이 필요합니다 (비디오 클립이 켜져 있으면 '높음')."
+
+msgid "Less input delay, more work for the device. With Video clips on, Yoshi's Island and Symphony of the Night need high performance mode on the Duo."
+msgstr "입력 지연이 줄고 기기 부담이 늘어납니다. 비디오 클립이 켜져 있으면 Duo에서 Yoshi's Island와 Symphony of the Night는 성능 모드 '높음'이 필요합니다."
+
+msgid "Map all buttons"
+msgstr "모든 버튼 매핑"
+
+msgid "No PlayStation games here"
+msgstr "여기에 PlayStation 게임이 없습니다"
+
+msgid "No Super Nintendo games here"
+msgstr "여기에 슈퍼 패미컴 게임이 없습니다"
+
+msgid "No Xbox games here"
+msgstr "여기에 Xbox 게임이 없습니다"
+
+msgid "Not played yet"
+msgstr "아직 플레이하지 않음"
+
+msgid "Nothing changed."
+msgstr "바뀐 것이 없습니다."
+
+msgid "Nothing on this page can be set for one game."
+msgstr "이 페이지의 항목은 게임별로 설정할 수 없습니다."
+
+msgid "Off while Run-ahead is on: it would add back a frame of delay"
+msgstr "런어헤드가 켜져 있는 동안 꺼짐: 1프레임의 지연이 다시 생기기 때문"
+
+msgid "Open"
+msgstr "열기"
+
+msgid "played"
+msgstr "플레이"
+
+msgid "Press it"
+msgstr "누르세요"
+
+msgid "Push it"
+msgstr "기울이세요"
+
+msgid "Quick save"
+msgstr "빠른 저장"
+
+msgid "Reset to defaults"
+msgstr "기본값으로 되돌리기"
+
+msgid "Run-ahead"
+msgstr "런어헤드"
+
+msgid "Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device."
+msgstr "런어헤드를 잠시 껐습니다: 켜면 게임이 최고 속도를 유지하지 못했습니다. 기기의 성능 모드를 높여 보세요."
+
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back, and the PlayStation restarted."
+msgstr "게임을 다시 열 때까지 런어헤드가 꺼집니다: 프레임을 되돌리지 못해 PlayStation이 다시 시작되었습니다."
+
+msgid "Run-ahead is off until you open the game again: a frame couldn't be taken back."
+msgstr "게임을 다시 열 때까지 런어헤드가 꺼집니다: 프레임을 되돌리지 못했습니다."
+
+msgid "Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device."
+msgstr "런어헤드를 1프레임으로 낮췄습니다: 2프레임에서는 게임이 최고 속도를 유지하지 못했습니다. 기기의 성능 모드를 높여 보세요."
+
+msgid "Scroll"
+msgstr "스크롤"
+
+msgid "SD card (%s)"
+msgstr "SD 카드 (%s)"
+
+msgid "Set for now, but controllers.txt couldn't be written."
+msgstr "지금은 설정되었지만 controllers.txt에 쓸 수 없었습니다."
+
+msgid "Settings for this game"
+msgstr "이 게임의 설정"
+
+msgid "Share"
+msgstr "공유"
+
+msgid "Sharing is on Android: the file is %s"
+msgstr "공유는 Android에서 할 수 있습니다. 파일: %s"
+
+msgid "Skip this button"
+msgstr "이 버튼 건너뛰기"
+
+msgid "Skipped in %d s if nothing is pressed."
+msgstr "아무것도 누르지 않으면 %d초 뒤 건너뜁니다."
+
+msgid "Storage"
+msgstr "저장소"
+
+msgid "Tap to keep it as it is."
+msgstr "탭하면 그대로 둡니다."
+
+msgid "Tap to set none."
+msgstr "탭하면 없음으로 설정합니다."
+
+msgid "Today, %s"
+msgstr "오늘 %s"
+
+msgid "Up to Storage"
+msgstr "저장소로 올라가기"
+
+msgid "What's new in v%s"
+msgstr "v%s의 새로운 점"
+
+msgid "Where RetroDS reads your games from and keeps their saves and its own files. A folder's row opens the folder picker."
+msgstr "RetroDS가 게임을 읽고 세이브와 자신의 파일을 두는 곳. 폴더 줄을 고르면 폴더 선택기가 열립니다."
+
+msgid "Where you left off"
+msgstr "마지막으로 그만둔 곳"
+
+msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
+msgstr "비디오 클립이 켜져 있으면 Duo에서 Symphony of the Night의 런어헤드에는 성능 모드 '높음'이 필요합니다. 그렇지 않으면 런어헤드가 저절로 꺼집니다."
+
+msgid "With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "비디오 클립이 켜져 있으면 Duo에서 Yoshi's Island의 런어헤드 2프레임에는 성능 모드 '높음'이 필요합니다. 그렇지 않으면 런어헤드는 1이 됩니다."
+
+msgid "X starts the game you've selected. A opens its page: where you left off, your save states, achievements and clips. Closing a game saves where you are, and starting it again picks up there (Settings > In-Game)."
+msgstr "X는 선택한 게임을 시작합니다. A는 그 페이지를 엽니다: 마지막으로 그만둔 곳, 저장 상태, 업적, 클립. 게임을 닫으면 지금 위치가 저장되고, 다시 시작하면 거기서 이어집니다 (설정 > 게임 중)."
+
+msgid "Yesterday, %s"
+msgstr "어제 %s"
+
+msgid "Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1."
+msgstr "Duo에서 Yoshi's Island의 런어헤드 2프레임에는 성능 모드 '중간'이 필요합니다. 그렇지 않으면 런어헤드는 1이 됩니다."
+
+msgid "Your clips and screenshots of this game, newest first."
+msgstr "이 게임의 클립과 스크린샷, 최신순."
