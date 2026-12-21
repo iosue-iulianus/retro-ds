@@ -29,12 +29,8 @@ if [ ! -f "$DEPS/sdl-host/lib/libSDL2.so" ]; then
 	make -C "$DEPS/SDL2/build-host" -j"$(nproc)" install
 fi
 
-scripts/build-cores.sh
-CORES=${RETRODS_CORES:-$ROOT/../cores}
+scripts/build-cores.sh   # (links them into build/host/ too)
 
 make -j"$(nproc)"
 make -j"$(nproc)" tools
-ln -sf "$CORES/bsnes/bsnes_libretro.so" build/host/bsnes_libretro.so
-ln -sf "$CORES/swanstation/build-host/swanstation_libretro.so" build/host/swanstation_libretro.so
-ln -sf "$CORES/flycast/build-host/flycast_libretro.so" build/host/flycast_libretro.so
 echo "built build/host/retrods (cores: build/host/bsnes_libretro.so, swanstation_libretro.so, flycast_libretro.so) and build/host/retrods-harness"
