@@ -122,7 +122,7 @@ SHARED = ["Makefile",
           "src/fonts_data.[ch]", "src/game.[ch]", "src/pause_menu.h", "src/game_screens.h", "src/audiorate.[ch]", "src/haptics.[ch]", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
           "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/libretro.h", "src/logo.[ch]", "src/main.c",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c", "assets/sounds/*", "tools/embed_sounds.py",
-          "src/mapcap.[ch]", "src/mapper.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/secret.[ch]", "src/sgdb.[ch]",
+          "src/mapcap.[ch]", "src/mapper.[ch]", "src/modules.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/secret.[ch]", "src/sgdb.[ch]",
           "src/sgdb_ui.c", "src/sha256.[ch]", "src/json.[ch]", "src/retrodx.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
           "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmupro.[ch]", "src/vmusync.[ch]", "src/wipe.[ch]", "src/retrodx_launch*.[ch]", "src/writes.h",
           # the harness, the test programs and the suite's tools
@@ -136,7 +136,7 @@ SHARED = ["Makefile",
 # notices and list, the cards) with their colours, fonts, icons and text,
 # and the check itself. A pull request runs the theme check only when one of
 # these changed (scripts/pr-check.sh, #96); --full and a release always.
-UI = ["src/ui.[ch]", "src/library.c", "src/game.c", "src/pause_menu.[ch]", "src/game_screens.h", "src/game_smw.c", "src/config.[ch]", "src/ra.[ch]",
+UI = ["src/ui.[ch]", "src/library.c", "src/modules.[ch]", "src/game.c", "src/pause_menu.[ch]", "src/game_screens.h", "src/game_smw.c", "src/config.[ch]", "src/ra.[ch]",
       "src/sgdb_ui.c", "src/retrodx.c", "src/folderpick.c", "src/page.[ch]", "src/gamepage.[ch]", "src/gamesettings.c", "src/mapper.c", "src/hotkeys.c", "src/update.c", "src/main.c", "src/wipe.[ch]", "src/retrodx_launch*.[ch]",
       "src/font.[ch]", "src/textfont.[ch]", "src/fonts_data.[ch]", "src/icons.h", "src/icons_data.c", "src/brand.h", "src/brand_data.c",
       "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "assets/menus/*", "tools/embed_menus.py",

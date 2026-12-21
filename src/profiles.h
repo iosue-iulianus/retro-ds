@@ -34,11 +34,42 @@ typedef struct {
 	bool range; /* with hasAlt: anything from value to alt */
 } MemProbe;
 
-typedef struct MapProfile {
-	const char* codes[4]; /* the releases this profile handles: game codes (emu.h gameCode) */
-	const char* title;
-	const char* listName; /* name in the game list instead of the file name */
+/* The title screen, for the game's logo in the game list and on the
+ * second screen: from power-on, wait, optionally press Start (to skip an
+ * intro) and wait again, or play `steps` instead; then the picture
+ * inside the box (maxX, maxY 0: to the edge) is the logo. */
+typedef struct LogoSteps {
+	int wait, wait2;
+	bool pressStart;
+	MacroStep steps[24];
+	int minX, minY, maxX, maxY;
+	int rev; /* bump when the logo changes, so cached logos are made again */
+	/* written to the (silent) copy's work RAM just before the frame
+	 * taken, when pokeAddr isn't 0: a game's own copy of the layers
+	 * shown, so only the logo's are (the copy is never played) */
+	uint32_t pokeAddr;
+	uint8_t pokeVal;
+	/* the black round the logo (reached from the box's edge; or
+	 * trimRgb's colour) made transparent, but for a pixel's outline
+	 * next to the logo */
+	bool trimBlack;
+	uint32_t trimRgb; /* the background trimmed, 0xRRGGBB (0: black) */
+	bool cutOut;     /* the logo cut out of its picture: a fill from the box's edges over all but the outlines' dark pixels made black (a title whose layers can't be switched off: SMW-13) */
+	/* a second picture taken the frame after the logo's: with dropPoke
+	 * (as pokeAddr) written, the pixels inside dropRects (x0, y0, x1,
+	 * y1; up to 4, the first with x1 0 ends the list) kept, the rest
+	 * clear, cut to their box: <logo>-drop.png (A Link to the Past:
+	 * the title's sword, falling from the second screen, ALTTP-14) */
+	uint32_t dropPokeAddr;
+	uint8_t dropPokeVal;
+	int dropRects[4][4];
+} LogoSteps;
 
+/* The capture's settings for a game (mapcap.c: the pause screen's map opened
+ * on a hidden copy and copied). No game is captured now: each draws its own
+ * second screen (its module, modules.h). Super Metroid's is kept, used when
+ * its map can't be drawn, and for its hide rectangles (SM-6). */
+typedef struct MapProfile {
 	MacroStep open[8]; /* button sequence that brings up the map */
 	/* Another sequence used instead when every openAltIf probe matches as
 	 * the capture starts (a screen where the usual button does something
@@ -60,12 +91,6 @@ typedef struct MapProfile {
 	 * full brightness: their captures also fail briefly during room
 	 * transitions. */
 	bool dimWhenUnavailable;
-	/* No map yet: the game is listed and the second screen shows its logo,
-	 * but nothing is captured. */
-	bool logoOnly;
-	/* The game on the first (top) screen by default, its second screen
-	 * below, until the player chooses (Final Fantasy VI: FF6-6) */
-	bool gameFirst;
 	/* Logo-only games: screens worth copying to the second screen. When
 	 * `show` matches (at least showMin probes, for `stable` frames) the game
 	 * screen is copied there and stays through play, pauses and loading; it
@@ -165,37 +190,6 @@ typedef struct MapProfile {
 	 * triggers an early capture. Only addr/size are used. */
 	MemProbe room[4];
 
-	/* The title screen, for the game's logo in the game list and on the
-	 * second screen: from power-on, wait, optionally press Start (to skip an
-	 * intro) and wait again, or play `steps` instead; then the picture
-	 * inside the box (maxX, maxY 0: to the edge) is the logo. */
-	struct {
-		int wait, wait2;
-		bool pressStart;
-		MacroStep steps[24];
-		int minX, minY, maxX, maxY;
-		int rev; /* bump when the logo changes, so cached logos are made again */
-		/* written to the (silent) copy's work RAM just before the frame
-		 * taken, when pokeAddr isn't 0: a game's own copy of the layers
-		 * shown, so only the logo's are (the copy is never played) */
-		uint32_t pokeAddr;
-		uint8_t pokeVal;
-		/* the black round the logo (reached from the box's edge; or
-		 * trimRgb's colour) made transparent, but for a pixel's outline
-		 * next to the logo */
-		bool trimBlack;
-		uint32_t trimRgb; /* the background trimmed, 0xRRGGBB (0: black) */
-		bool cutOut;     /* the logo cut out of its picture: a fill from the box's edges over all but the outlines' dark pixels made black (a title whose layers can't be switched off: SMW-13) */
-		/* a second picture taken the frame after the logo's: with dropPoke
-		 * (as pokeAddr) written, the pixels inside dropRects (x0, y0, x1,
-		 * y1; up to 4, the first with x1 0 ends the list) kept, the rest
-		 * clear, cut to their box: <logo>-drop.png (A Link to the Past:
-		 * the title's sword, falling from the second screen, ALTTP-14) */
-		uint32_t dropPokeAddr;
-		uint8_t dropPokeVal;
-		int dropRects[4][4];
-	} logo;
-
 	int animFrames; /* frames to record for the blinking/pulsing marker loop */
 	/* Shown still even with Map Animations on (the still frame, stillPick) */
 	bool mapStill;
@@ -211,13 +205,6 @@ typedef struct MapProfile {
 	/* (STILL_RED: a spot with red in it at its reddest, others at their
 	 * brightest: a marker that fades red to white) */
 	enum { STILL_BRIGHT, STILL_COVER, STILL_FIRST, STILL_RED } stillPick;
-	/* The second screen drawn by RetroDS itself from the cartridge and
-	 * the game's RAM, instead of captured: NATIVE_SUPER_METROID, its
-	 * pause map (src/smmap.c, SM-8); NATIVE_ALTTP, A Link to the Past's
-	 * items screen and the world map from its own screens (src/alttp.c,
-	 * ALTTP-1 and on). No hidden copy runs; the profile's hide / hideIf
-	 * (and touch.tap, the plates) still apply. */
-	enum { NATIVE_NONE, NATIVE_SUPER_METROID, NATIVE_ALTTP } native;
 	/* Instead of opening a map: the profile builds the second screen's
 	 * picture itself (crop_w x crop_h, into out) on the shadow core from
 	 * the live game's state; NULL on success, else why not. */
@@ -227,7 +214,9 @@ typedef struct MapProfile {
 	const char* (*composePages)(Emu* s, const void* state, uint32_t* const* out, int* n, int* step, int w, int h);
 } MapProfile;
 
-const MapProfile* profile_find(const char* gameCode);
+/* Super Metroid's (SM-2 to SM-7, as it was captured before SM-8), and A Link
+ * to the Past's, which sets nothing (profiles.c) */
+extern const MapProfile smCapture, alttpCapture;
 /* What a ROM is, by its CRC32 (emu.romCrc) against every known dump of its
  * release (src/dumps_data.h): */
 typedef enum {

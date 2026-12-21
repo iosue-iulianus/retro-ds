@@ -7,6 +7,7 @@
 #include "alttp.h"
 #include "config.h"
 #include "emu.h"
+#include "modules.h"
 #include "paths.h"
 #include "profiles.h"
 #include "smmap.h"
@@ -30,7 +31,7 @@ extern int picW, picH;       /* the game's picture as shown (256 x 224 or 239) *
 int game_screen(void);       /* the screen the game is on */
 
 /* save states' RetroDS block (game.c) */
-typedef struct { uint8_t* p; size_t n, cap; } Blob;
+struct Blob { uint8_t* p; size_t n, cap; }; /* (Blob: modules.h) */
 void blob_add(Blob* b, const void* d, size_t n);
 void blob_u32(Blob* b, uint32_t v);
 void blob_section(Blob* b, const char* tag, const void* d, size_t n);
@@ -53,7 +54,7 @@ void draw_dc_vmu(int s);
 extern SmMap* nat;
 extern const MapProfile* natProf;
 extern bool natShown; /* the second screen shows it (else the logo, SM-4) */
-void native_open(const char* rom, const MapProfile* p);
+void native_open(const char* rom, const GameModule* m);
 void native_free(void);
 SDL_Texture* native_texture(int v, int w, int h, SDL_BlendMode blend);
 void native_textures(void);

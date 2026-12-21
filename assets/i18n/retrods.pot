@@ -822,7 +822,7 @@ msgstr ""
 msgid "Battery saves are kept next to the games, as a cartridge's would be on a flash cart."
 msgstr ""
 
-#: src/library.c
+#: src/game_ff6.c
 msgid "Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen."
 msgstr ""
 
@@ -1607,7 +1607,7 @@ msgstr ""
 msgid "Every button was skipped, so nothing changed."
 msgstr ""
 
-#: src/library.c
+#: src/game_dc.c
 msgid "Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size."
 msgstr ""
 
@@ -2790,7 +2790,7 @@ msgstr ""
 msgid "On the Duo"
 msgstr ""
 
-#: src/library.c
+#: src/game_smw.c
 msgid "On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar."
 msgstr ""
 
@@ -2802,7 +2802,7 @@ msgstr ""
 msgid "On the VMU Pro: open RetroDS Sync, on the same Wi-Fi as this device. RetroDS finds it, or uses the address typed here."
 msgstr ""
 
-#: src/library.c
+#: src/game_yi.c
 msgid "On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."
 msgstr ""
 
@@ -4299,7 +4299,7 @@ msgstr ""
 msgid "The address couldn't be saved."
 msgstr ""
 
-#: src/library.c
+#: src/game_sm.c
 msgid "The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."
 msgstr ""
 
@@ -4323,7 +4323,7 @@ msgstr ""
 msgid "The card replaced is kept in the backups."
 msgstr ""
 
-#: src/library.c
+#: src/game_sotn.c
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr ""
 
@@ -4407,7 +4407,7 @@ msgstr ""
 msgid "The hotkey button can be %s, Select, Start or L3"
 msgstr ""
 
-#: src/library.c
+#: src/game_alttp.c
 msgid "The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."
 msgstr ""
 

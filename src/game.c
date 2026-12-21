@@ -296,8 +296,8 @@ static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each
 
 static void run_frame(uint32_t keys, int runAhead) {
 	frameKeys = keys;
-	if (emu.sys && emu.sys->id == SYS_DC) {
-		/* the Dreamcast pad's analog stick: the left stick, as it is */
+	if (emu.sys && emu.sys->stick) {
+		/* the pad's analog stick (the Dreamcast's): the left stick, as it is */
 		int x = 0, y = 0;
 		ui_left_stick(&x, &y);
 		emu_set_stick(&emu, x, y);
@@ -1916,9 +1916,13 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	info_device(t, true);
 
 	text_add(t, "\n== Game\n");
-	const MapProfile* prof = profile_find(subCode);
+	/* (its module: the title, or the module's name; a system's default by its system) */
+	const GameModule* mod = module_for(emu.sys, subCode);
+	char modName[96];
+	if (mod && mod->ids[0]) snprintf(modName, sizeof(modName), "%s", mod->title ? mod->title : mod->name);
+	else snprintf(modName, sizeof(modName), "no module of its own (%s's default)", mod ? mod->name : "no system");
 	text_add(t, "ROM: %s (%s%s%s), %s\n", gp.base, emu.gameCode, strcmp(subCode, emu.gameCode) ? ", playing " : "",
-	         strcmp(subCode, emu.gameCode) ? subCode : "", prof ? prof->title : "no profile");
+	         strcmp(subCode, emu.gameCode) ? subCode : "", modName);
 	{
 		char d[640];
 		text_add(t, "ROM dump: %s\n", dump_text(d, sizeof(d)));
@@ -2118,7 +2122,7 @@ bool bug_report(char* out, size_t outSize) {
 		text_add(&r, "# RetroDS replay 1\n");
 		text_add(&r, "game %s %s\n", emu.gameCode, gp.base);
 		text_add(&r, "version %s\n", version);
-		text_add(&r, "system %s\n", emu.sys->id == SYS_SNES ? "snes" : emu.sys->id == SYS_DC ? "dreamcast" : "psx");
+		text_add(&r, "system %s\n", emu.sys->key);
 		text_add(&r, "state %s\n", name[1]);
 		if (nScreens == 2) text_add(&r, "screens %dx%d,%dx%d\n", screens[0].rect.w, screens[0].rect.h, screens[1].rect.w, screens[1].rect.h);
 		else text_add(&r, "screens %dx%d\n", screens[0].rect.w, screens[0].rect.h);
@@ -3425,7 +3429,7 @@ void draw_logo_at(int s, int dy) {
 		ui_image(s, logoTex, logoW, logoH, logoPixel ? "integer" : "fit", &area);
 	} else if (logoOnly) {
 		/* no logo to show (none extracted for this game yet): its name */
-		const MapProfile* tp = profile_find(emu.gameCode);
+		const GameModule* tp = module_own(emu.sys, emu.gameCode);
 		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
 		int in = area.w / 10;
 		area = (SDL_Rect) { area.x + in, area.y + in + dy, area.w - in * 2, area.h - in * 2 };
@@ -3433,7 +3437,7 @@ void draw_logo_at(int s, int dy) {
 		snprintf(name, sizeof(name), "%s", gp.base);
 		char* tag = strstr(name, " (");
 		if (tag && tag > name) *tag = 0; /* ("(USA)" and the like off) */
-		ui_title_block(s, area, tp ? tp->title : name, (int) (ui_px(s) * 14), (SDL_Color) { 236, 236, 244, 255 });
+		ui_title_block(s, area, tp && tp->title ? tp->title : name, (int) (ui_px(s) * 14), (SDL_Color) { 236, 236, 244, 255 });
 	}
 }
 
@@ -3898,18 +3902,23 @@ static void ss_setup(const char* rom, const char* code) {
 #ifdef __ANDROID__
 		android_set_pinning(cfg->pinCores);
 #endif
-		const MapProfile* lp = profile_find(code);
+		/* (the game's module, modules.h: its own, else its system's default) */
+		const GameModule* lp = module_for(emu.sys, code);
+		if (!lp) lp = module_default(SYS_SNES);
 		native_open(rom, lp);
 		sot_open(rom);
 		ff6_open(rom, code);
 		mw_open(rom);
 		yi_open(rom);
-		mc = nat || alt || f6 ? NULL : mapcap_create(rom, code, true);
+		mc = nat || alt || f6 ? NULL : mapcap_create(rom, lp->capture, true);
 		if (nat) mapW = SMMAP_W, mapH = SMMAP_H;
 		if (alt) mapW = ALTTP_W, mapH = ALTTP_H;
-		logoOnly = lp && lp->logoOnly;
+		/* (the second screen its module's from the start: the logo until it
+		 * shows something. A PlayStation or Dreamcast game without a module of
+		 * its own too; owner, Nov 25, 2026) */
+		logoOnly = lp->logoScreen;
 		/* (FF6-6: the game on the first screen, unless the player chose) */
-		uiGameFirst = lp && lp->gameFirst;
+		uiGameFirst = lp->gameFirst;
 		if (uiGameFirst) ui_layout();
 		/* (a Dreamcast game: the television above, the VMU in the pad below,
 		 * as the console was, whatever screen the other games are on: its
@@ -3923,15 +3932,12 @@ static void ss_setup(const char* rom, const char* code) {
 			ui_layout();
 			fprintf(stderr, "screens: a Dreamcast game, on the %s screen (its own Game screen setting)\n", cfg->dcBottom ? "bottom" : "top");
 		}
-		/* (another system's games: the logo until their own second screen
-		 * exists; owner, Nov 25, 2026) */
-		if (!lp && emu.sys && emu.sys->id != SYS_SNES) logoOnly = true;
-		snapProf = logoOnly && lp && lp->snap.showMin ? lp : NULL;
+		snapProf = logoOnly && lp->capture && lp->capture->snap.showMin ? lp->capture : NULL;
 		snapShow = snapRevert = 0;
 		if (mc) mapcap_set_still(mc, !map_anim());
-		if (logoOnly) fprintf(stderr, "logo only: %s\n", lp ? lp->title : gp.base);
+		if (logoOnly) fprintf(stderr, "logo only: %s\n", lp->title ? lp->title : gp.base);
 		if (mc) {
-			fprintf(stderr, "map profile: %s\n", mapcap_title(mc));
+			fprintf(stderr, "map profile: %s\n", lp->title);
 			mapcap_size(mc, &mapW, &mapH);
 		} else if (!logoOnly && !nat && !alt) {
 			fprintf(stderr, "no map profile for %s\n", code);
@@ -4366,7 +4372,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			lastLoop = ui_clock_ms();
 		}
 		/* (#57: off for the game only; a Dreamcast game has the stick to itself) */
-		ui_stick_dpad((cfg->leftStickDpad && !(emu.sys && emu.sys->id == SYS_DC)) || menuOpen || barShown > 0);
+		ui_stick_dpad((cfg->leftStickDpad && !(emu.sys && emu.sys->stick)) || menuOpen || barShown > 0);
 		if (!ui_events()) {
 			exitTo = GAME_QUIT_APP;
 			break;

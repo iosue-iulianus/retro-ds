@@ -8,6 +8,7 @@
  * never in the save. Nothing is written to the game. */
 #include "game_screens.h"
 #include "yi.h"
+#include "i18n.h"
 #ifdef __ANDROID__
 #include "android.h"
 #endif
@@ -972,8 +973,7 @@ void yi_tick(void) {
 	if (!coverLogo && (frameCount % 120 == 0 || !coverMade)) {
 		/* (YI-13's logo, as the logo job made it; tried again now and then till it's there) */
 		char lp[1200];
-		const MapProfile* pr = profile_find(emu.gameCode);
-		snprintf(lp, sizeof lp, "%s/logos/%s-r%d.png", cfg->stateDir, emu.gameCode, pr ? pr->logo.rev : 0);
+		snprintf(lp, sizeof lp, "%s/logos/%s-r%d.png", cfg->stateDir, emu.gameCode, yiModule.logo->rev);
 		int ln = 0;
 		coverLogo = stbi_load(lp, &coverLogoW, &coverLogoH, &ln, 4);
 	}
@@ -1287,3 +1287,23 @@ int yi_touch(const Pointer* p) {
 	}
 	return 1;
 }
+
+/* ---- the module (modules.h) */
+/* (YI-13: the logo is src/yi.c's, what the title's day and night pictures
+ * share; the steps here only say the game has a logo to make, logo_request,
+ * and which one: rev) */
+static const LogoSteps yiLogo = { .wait = 400, .pressStart = true, .wait2 = 200, .minX = 30, .minY = 15, .maxX = 216, .maxY = 75, .rev = 5 };
+
+/* Super Mario World 2: Yoshi's Island (docs/games/yoshis-island.md): the
+ * pages put together from the game's own pictures */
+const GameModule yiModule = {
+	.sys = SYS_SNES,
+	.ids = { "D138F224", "CF98DDAA" }, /* USA 1.0; USA and Asia Rev 1 */
+	.name = "Yoshi's Island",
+	.title = "Super Mario World 2: Yoshi's Island",
+	.helpTitle = "Super Mario World 2: Yoshi's Island",
+	.help = N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."),
+	.secondScreen = true,
+	.logoScreen = true,
+	.logo = &yiLogo,
+};

@@ -9,6 +9,7 @@
  * levels the player went into (SMW-3), is kept here: beside the battery
  * save and in save states, never in the save. */
 #include "game_screens.h"
+#include "i18n.h"
 #include "smw.h"
 #ifdef __ANDROID__
 #include "android.h"
@@ -808,3 +809,25 @@ void draw_mw(int s) {
 		}
 	}
 }
+
+/* ---- the module (modules.h) */
+/* SMW-13: SUPER MARIO WORLD from the title screen (frame 600 from
+ * power-on), cut out of the title's sky and hills by its dark outlines (the
+ * title sets its layers on the hardware, so they can't be switched off from
+ * the game's memory), on black */
+static const LogoSteps smwLogo = { .wait = 600, .minX = 22, .minY = 37, .maxX = 233, .maxY = 105, .rev = 3, .cutOut = true, .trimBlack = true };
+
+/* Super Mario World (docs/games/super-mario-world.md): the collection page
+ * on the overworld and the level page, drawn by RetroDS (src/smw.c); the
+ * logo elsewhere (SMW-13) */
+const GameModule smwModule = {
+	.sys = SYS_SNES,
+	.ids = { "B19ED489" }, /* USA */
+	.name = "Super Mario World",
+	.title = "Super Mario World",
+	.helpTitle = "Super Mario World",
+	.help = N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar."),
+	.secondScreen = true,
+	.logoScreen = true,
+	.logo = &smwLogo,
+};

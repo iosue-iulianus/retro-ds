@@ -62,15 +62,15 @@ void native_free(void) {
 
 /* The game's profile asks for it: the ROM as played, read again */
 
-void native_open(const char* rom, const MapProfile* p) {
+void native_open(const char* rom, const GameModule* m) {
 	native_free();
 	alt_free();
-	if (p && p->native == NATIVE_ALTTP) alt_open(rom);
-	if (!p || p->native != NATIVE_SUPER_METROID) return;
+	if (m == &alttpModule) alt_open(rom);
+	if (m != &smModule) return;
 	size_t n = 0;
 	uint8_t* data = emu_rom_read_played(rom, &n, NULL, NULL, NULL);
 	nat = smmap_new(data, n);
-	natProf = nat ? p : NULL;
+	natProf = nat ? m->capture : NULL;
 	fprintf(stderr, "second screen: %s\n", nat ? "drawn by RetroDS (Super Metroid's map)" : "can't draw Super Metroid's map");
 }
 
@@ -289,3 +289,25 @@ int native_touch(const Pointer* p) {
 }
 
 
+
+/* ---- the module (modules.h) */
+/* the title screen, its lettering: its sprites alone (the game's main
+ * screen layers, $7E0069, set to sprites only for the frame taken), the
+ * black round it trimmed */
+static const LogoSteps smLogo = { .wait = 600, .pressStart = true, .wait2 = 126, .minX = 42, .minY = 15, .maxX = 226, .maxY = 82, .rev = 1,
+	                              .pokeAddr = 0x7E0069, .pokeVal = 0x10, .trimBlack = true };
+
+/* Super Metroid (docs/games/super-metroid.md): its pause screen's map and
+ * SAMUS page drawn from the cartridge and the RAM (SM-8) */
+const GameModule smModule = {
+	.sys = SYS_SNES,
+	.ids = { "D63ED5F8" }, /* Japan and USA (one ROM) */
+	.name = "Super Metroid",
+	.title = "Super Metroid",
+	.helpTitle = "Super Metroid",
+	.help = N_("The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."),
+	.secondScreen = true,
+	.fitsScreen = true,
+	.logo = &smLogo,
+	.capture = &smCapture,
+};

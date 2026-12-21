@@ -1,0 +1,120 @@
+/* The table of game modules (modules.h, issue #14), and the two systems'
+ * defaults that need no file of their own. */
+#include "modules.h"
+
+#include <string.h>
+
+/* ---- A Super Nintendo game with no module of its own: nothing on the
+ * other screen (no logo is made for it). Its picture: 256 across, a
+ * hi-res or interlaced one's lines halved. */
+static void snes_picture(int w, int h, int* picW, int* picH) {
+	(void) w;
+	*picW = 256;
+	*picH = h > 240 ? h / 2 : h;
+}
+static const GameModule snesModule = {
+	.sys = SYS_SNES,
+	.name = "Super Nintendo",
+	.picture = snes_picture,
+};
+
+/* ---- A PlayStation game with no module of its own: its logo on the
+ * second screen (the player's own or a scraped one), else its name (the
+ * owner, Nov 25, 2026). Its picture: as the console's, a hi-res one halved. */
+static void psx_picture(int w, int h, int* picW, int* picH) {
+	*picW = w >= 480 ? w / 2 : w;
+	*picH = h > 288 ? h / 2 : h;
+}
+static const GameModule psxModule = {
+	.sys = SYS_PSX,
+	.name = "PlayStation",
+	.logoScreen = true,
+	.picture = psx_picture,
+};
+
+/* ---- The table. Its order is Help's Supported Games list's. */
+static const GameModule* const modules[] = {
+	&smModule,
+	&alttpModule,
+	&sotnModule,
+	&smwModule,
+	&yiModule,
+	&ff6Module,
+	&snesModule,
+	&psxModule,
+	&dcModule,
+};
+#define N_MODULES ((int) (sizeof(modules) / sizeof(*modules)))
+
+const GameModule* module_at(int i) {
+	return i >= 0 && i < N_MODULES ? modules[i] : NULL;
+}
+
+const GameModule* module_default(SysId sys) {
+	for (int i = 0; i < N_MODULES; ++i) {
+		if (modules[i]->sys == sys && !modules[i]->ids[0]) return modules[i];
+	}
+	return NULL;
+}
+
+const GameModule* module_own(const System* sys, const char* code) {
+	for (int i = 0; code && i < N_MODULES; ++i) {
+		if (sys && modules[i]->sys != sys->id) continue;
+		for (int j = 0; j < 4 && modules[i]->ids[j]; ++j) {
+			if (!strcmp(modules[i]->ids[j], code)) return modules[i];
+		}
+	}
+	return NULL;
+}
+
+const GameModule* module_for(const System* sys, const char* code) {
+	const GameModule* m = module_own(sys, code);
+	return m ? m : sys ? module_default(sys->id) : NULL;
+}
+
+const GameModule* module_for_path(const char* path, const char* code) {
+	return module_for(path ? system_for_path(path) : NULL, code);
+}
+
+/* (a hook added to GameModule: inherited here, and counted in MODULE_HOOKS) */
+_Static_assert(sizeof(GameModule) - offsetof(GameModule, open) == MODULE_HOOKS * sizeof(void (*)(void)), "a hook was added: inherit it in module_session, count it in MODULE_HOOKS");
+
+void module_session(GameModule* out, const GameModule* m, bool ownHooks) {
+	const GameModule* d = module_default(m->sys);
+	*out = *m;
+	if (!ownHooks) {
+		/* (its open() said no: none of its own hooks, and nothing drawn to fit) */
+		memset((char*) out + offsetof(GameModule, open), 0, sizeof(GameModule) - offsetof(GameModule, open));
+		out->fitsScreen = false;
+		out->close = m->close; /* (still its to close: what open() began) */
+	}
+	if (!d || d == m) return;
+	if (!out->screenKey) out->screenKey = d->screenKey;
+#define INHERIT(hook) \
+	if (!out->hook) out->hook = d->hook
+	/* (open and close are a module's own: never inherited) */
+	INHERIT(textures);
+	INHERIT(cheat_codes);
+	INHERIT(before_frame);
+	INHERIT(keys);
+	INHERIT(frozen);
+	INHERIT(tick);
+	INHERIT(before_draw);
+	INHERIT(draw);
+	INHERIT(draw_game);
+	INHERIT(draw_over_game);
+	INHERIT(touch);
+	INHERIT(pinch);
+	INHERIT(ahead_hold);
+	INHERIT(scene_below);
+	INHERIT(state_save);
+	INHERIT(state_load);
+	INHERIT(setting_changed);
+	INHERIT(restart);
+	INHERIT(run_ahead_note);
+	INHERIT(logo_picture);
+	INHERIT(core_options);
+	INHERIT(picture);
+	INHERIT(scale);
+#undef INHERIT
+}

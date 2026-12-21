@@ -4,6 +4,7 @@
  * is), touch on the battle commands done with the game's own buttons;
  * src/ff6.c reads the game. */
 #include "game_screens.h"
+#include "i18n.h"
 #include "ff6.h"
 #include "android.h"
 
@@ -617,3 +618,24 @@ uint32_t ff6_keys(uint32_t keys) {
 	keys = ff6_play_keys(&play, &emu, keys);
 	return ff6_out_keys(&out, &emu, part, keys);
 }
+
+/* ---- the module (modules.h) */
+/* FF6-1: the US splash's lettering (power-on to frame 500), its navy round
+ * it trimmed */
+static const LogoSteps ff6Logo = { .wait = 500, .minX = 24, .minY = 60, .maxX = 237, .maxY = 130, .rev = 1, .trimBlack = true, .trimRgb = 0x181821 };
+
+/* Final Fantasy VI, as Final Fantasy III in the USA
+ * (docs/games/final-fantasy-vi.md): its battle windows as touch pages and
+ * its main menu moved to the second screen, the logo elsewhere */
+const GameModule ff6Module = {
+	.sys = SYS_SNES,
+	.ids = { "A27F1C7A", "C0FA0464" }, /* USA 1.0, 1.1 (Rev 1: its battle code moved, not what RetroDS reads) */
+	.name = "Final Fantasy VI",
+	.title = "Final Fantasy III",
+	.helpTitle = "Final Fantasy III (VI)",
+	.help = N_("Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen."),
+	.secondScreen = true,
+	.logoScreen = true,
+	.gameFirst = true, /* FF6-6: the game above, its windows below */
+	.logo = &ff6Logo,
+};

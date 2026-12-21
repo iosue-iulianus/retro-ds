@@ -24,6 +24,7 @@
  * colours the other way round), RETRODS_VMU_GRID=1 (a hairline between the
  * pixels), RETRODS_VMU_PAD=plain (the window alone, as the first drawing). */
 #include "game_screens.h"
+#include "i18n.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -153,3 +154,14 @@ void draw_dc_vmu(int s) {
 		}
 	}
 }
+
+/* ---- the module (modules.h): the Dreamcast's default, every one of its
+ * games (#171: each has the same second screen, its VMU) */
+const GameModule dcModule = {
+	.sys = SYS_DC,
+	.name = "Dreamcast",
+	.helpTitle = "Dreamcast games (Beta)",
+	.help = N_("Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size."),
+	.secondScreen = true,
+	.logoScreen = true,
+};

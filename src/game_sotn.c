@@ -5,6 +5,7 @@
  * game's own menu (its own picture of it), widened, the game paused for
  * it; src/sotn.c reads and composes them. */
 #include "game_screens.h"
+#include "i18n.h"
 #include "sotn.h"
 
 #include <math.h>
@@ -713,3 +714,18 @@ void draw_sot(int s) {
 	ui_fill(s, a, page == 0 ? on : off2);
 	ui_fill(s, b, page == 1 ? on : off2);
 }
+
+/* ---- the module (modules.h) */
+/* Symphony of the Night (docs/games/symphony-of-the-night.md): the castle
+ * map as the game draws it, and the game's own menu moved to the second
+ * screen. (No title: it never had a profile, so its page and SteamGridDB's
+ * search go by the file's name.) */
+const GameModule sotnModule = {
+	.sys = SYS_PSX,
+	.ids = { SOTN_CODE }, /* USA */
+	.name = "Symphony of the Night",
+	.helpTitle = "Castlevania: Symphony of the Night",
+	.help = N_("The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."),
+	.secondScreen = true,
+	.logoScreen = true,
+};

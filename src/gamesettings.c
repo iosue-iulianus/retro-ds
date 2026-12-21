@@ -1,11 +1,10 @@
 #include "gamesettings.h"
-#include "ff6.h"
 #include "haptics.h"
 #include "i18n.h"
 #include "page.h"
+#include "modules.h"
 #include "paths.h"
 #include "pause_menu.h"
-#include "profiles.h"
 #include "ui.h"
 
 #include <stdio.h>
@@ -195,14 +194,13 @@ void gamesettings_run(Config* cfg, const char* rom, const char* code, const char
 	config_load_game_file(&v.game, v.file);
 	reload_own(&v);
 	/* which game it is, for its own rows (This game) and what can't be set */
-	const MapProfile* prof = profile_find(code);
-	const char* title = prof && prof->title ? prof->title : "";
+	const GameModule* mod = module_for_path(rom, code);
 	const char* ext = strrchr(rom, '.');
 	v.psx = ext && (!strcasecmp(ext, ".cue") || !strcasecmp(ext, ".chd") || !strcasecmp(ext, ".pbp"));
 	const bool dc = ext && !strcasecmp(ext, ".gdi"); /* (a Dreamcast game: its own rows, #171) */
 	if (dc) v.psx = true; /* (no rewind or fast-forward hotkeys either: L2 and R2 are its triggers, as in the pause menu) */
-	v.fits = prof && prof->native != NATIVE_NONE;
-	game_setting_rows(!strcmp(title, "Super Mario World"), !strncmp(title, "Super Mario World 2", 19), ff6_is(code), dc, nScreens >= 2, v.keys, v.n);
+	v.fits = mod && mod->fitsScreen;
+	game_setting_rows(mod == &smwModule, mod == &yiModule, mod == &ff6Module, dc, nScreens >= 2, v.keys, v.n);
 	static const int order[] = { PG_THISGAME, PG_SCREENS, PG_LOOK, PG_CONTROLS, PG_FF, PG_SYSTEM };
 	const Setting* st[ROW_MAX];
 	for (size_t i = 0; i < sizeof(order) / sizeof(*order); ++i)

@@ -20,6 +20,7 @@ void ui_stick_dpad(bool on) {
 #include "textfont.h"
 #include "fonts_data.h"
 #include "logo.h"
+#include "modules.h"
 #include "paths.h"
 #include "profiles.h"
 #include "emu.h"
@@ -2970,8 +2971,8 @@ static bool file_there(const char* p) {
 
 /* The extracted logo's file (whether it exists yet or not). */
 static void extracted_path(const Config* c, const char* code, char* path, size_t n) {
-	const MapProfile* prof = profile_find(code);
-	if (prof && prof->logo.rev) snprintf(path, n, "%s/logos/%s-r%d.png", c->stateDir, code, prof->logo.rev);
+	const GameModule* m = module_own(NULL, code);
+	if (m && m->logo && m->logo->rev) snprintf(path, n, "%s/logos/%s-r%d.png", c->stateDir, code, m->logo->rev);
 	else snprintf(path, n, "%s/logos/%s.png", c->stateDir, code);
 }
 

@@ -723,9 +723,8 @@ static void publish(MapCapture* mc, const char* err) {
 	++mc->serial;
 }
 
-MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight) {
-	const MapProfile* p = profile_find(gameCode);
-	if (!p || p->logoOnly) {
+MapCapture* mapcap_create(const char* romPath, const MapProfile* p, bool tight) {
+	if (!p) {
 		return NULL;
 	}
 	MapCapture* mc = calloc(1, sizeof(*mc));
@@ -797,10 +796,6 @@ void mapcap_destroy(MapCapture* mc) {
 	pthread_mutex_destroy(&mc->lock);
 	pthread_cond_destroy(&mc->cond);
 	free(mc);
-}
-
-const char* mapcap_title(MapCapture* mc) {
-	return mc->prof->title;
 }
 
 void mapcap_size(MapCapture* mc, int* w, int* h) {

@@ -1374,3 +1374,28 @@ int alt_touch(const Pointer* p) {
 	return 1;
 }
 
+
+/* ---- the module (modules.h) */
+/* ALTTP-9: the title's logo the frame the sword has come down, on black
+ * (frame 858 from power-on; the flashes, then the scenery, come next), the
+ * black round it trimmed */
+static const LogoSteps alttpLogo = { .wait = 857, .minX = 48, .minY = 36, .maxX = 226, .maxY = 168, .rev = 2, .trimBlack = true,
+	                                 /* ALTTP-14: the sword alone (sprites only, $1C = $10), its
+	                                  * crossguard's row and its blade's column (the Triforce's
+	                                  * sprites beside it left out) */
+	                                 .dropPokeAddr = 0x7E001C, .dropPokeVal = 0x10, .dropRects = { { 48, 62, 96, 78 }, { 64, 38, 80, 166 } } };
+
+/* A Link to the Past (docs/games/a-link-to-the-past.md): the items screen
+ * and the world map made by RetroDS (src/alttp.c), X switching between them */
+const GameModule alttpModule = {
+	.sys = SYS_SNES,
+	.ids = { "777AAC2F" }, /* USA */
+	.name = "A Link to the Past",
+	.title = "The Legend of Zelda: A Link to the Past",
+	.helpTitle = "The Legend of Zelda: A Link to the Past",
+	.help = N_("The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps."),
+	.secondScreen = true,
+	.fitsScreen = true,
+	.logo = &alttpLogo,
+	.capture = &alttpCapture,
+};
