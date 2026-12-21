@@ -50,18 +50,10 @@ typedef struct {
 extern MapWork mapWork;
 void map_work_frame(void); /* a redraw of the map begins */
 
-/* ---- Super Metroid (game_sm.c; src/smmap.c, SM-7 to SM-10) */
-extern SmMap* nat;
-extern const MapProfile* natProf;
-extern bool natShown; /* the second screen shows it (else the logo, SM-4) */
-void native_open(const char* rom, const GameModule* m);
-void native_free(void);
+/* a texture for a second screen's own pictures, on view v (game_sm.c) */
 SDL_Texture* native_texture(int v, int w, int h, SDL_BlendMode blend);
-void native_textures(void);
-void native_tick(void);
-void native_step(void);
-void draw_native(int s);
-int native_touch(const Pointer* p);
+/* the colour round a second screen that doesn't fill its screen (game.c: the player's border colour) */
+extern SDL_Color borderColor;
 
 /* ---- A Link to the Past (game_alttp.c; src/alttp.c, ALTTP-1 and on) */
 extern Alttp* alt;
@@ -81,8 +73,6 @@ void alt_state_block(Blob* b);
  * player dragged it to), small: into every state's block, but taken from
  * one only when a bug report's replay starts from it (replay_start,
  * tools/replay.py): a replay has to begin on the page the player was on. */
-void native_view_block(Blob* b);
-void native_view_restore(const uint8_t* d, uint32_t n);
 void alt_view_block(Blob* b);
 void alt_view_restore(const uint8_t* d, uint32_t n);
 void alt_state_restore(const uint8_t* d, uint32_t n);
