@@ -9,7 +9,7 @@
  * hi-res or interlaced one's lines halved. */
 static void snes_picture(int w, int h, int* picW, int* picH) {
 	(void) w;
-	*picW = 256;
+	*picW = SNES_W;
 	*picH = h > 240 ? h / 2 : h;
 }
 static const GameModule snesModule = {
@@ -86,6 +86,7 @@ void module_session(GameModule* out, const GameModule* m, bool ownHooks) {
 		/* (its open() said no: none of its own hooks, and nothing drawn to fit) */
 		memset((char*) out + offsetof(GameModule, open), 0, sizeof(GameModule) - offsetof(GameModule, open));
 		out->fitsScreen = false;
+		out->settings = NULL; /* (its pages' own rows) */
 		out->close = m->close; /* (still its to close: what open() began) */
 	}
 	if (!d || d == m) return;

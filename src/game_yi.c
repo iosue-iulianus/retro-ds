@@ -1296,6 +1296,7 @@ static const LogoSteps yiLogo = { .wait = 400, .pressStart = true, .wait2 = 200,
 
 /* Super Mario World 2: Yoshi's Island (docs/games/yoshis-island.md): the
  * pages put together from the game's own pictures */
+static const char* const yiSettings[] = { "yi_background", "yi_crying", "yi_beeps", NULL }; /* YI-9, YI-18 */
 const GameModule yiModule = {
 	.sys = SYS_SNES,
 	.ids = { "D138F224", "CF98DDAA" }, /* USA 1.0; USA and Asia Rev 1 */
@@ -1305,5 +1306,6 @@ const GameModule yiModule = {
 	.help = N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."),
 	.secondScreen = true,
 	.logoScreen = true,
+	.settings = yiSettings,
 	.logo = &yiLogo,
 };

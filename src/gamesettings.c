@@ -200,7 +200,7 @@ void gamesettings_run(Config* cfg, const char* rom, const char* code, const char
 	const bool dc = ext && !strcasecmp(ext, ".gdi"); /* (a Dreamcast game: its own rows, #171) */
 	if (dc) v.psx = true; /* (no rewind or fast-forward hotkeys either: L2 and R2 are its triggers, as in the pause menu) */
 	v.fits = mod && mod->fitsScreen;
-	game_setting_rows(mod == &smwModule, mod == &yiModule, mod == &ff6Module, dc, nScreens >= 2, v.keys, v.n);
+	game_setting_rows(mod, nScreens >= 2, v.keys, v.n);
 	static const int order[] = { PG_THISGAME, PG_SCREENS, PG_LOOK, PG_CONTROLS, PG_FF, PG_SYSTEM };
 	const Setting* st[ROW_MAX];
 	for (size_t i = 0; i < sizeof(order) / sizeof(*order); ++i)

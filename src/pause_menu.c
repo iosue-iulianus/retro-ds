@@ -437,6 +437,7 @@ static void open_cheats(void) {
 /* the player's cheats, then a game's own codes (YI-18) */
 void game_cheats_apply(void) {
 	cheats_apply(&cheats, &emu);
+	if (gm->cheat_codes) gm->cheat_codes(&emu);
 	yi_cheat_codes(&emu);
 }
 
@@ -2005,7 +2006,7 @@ static bool rowTagOn[ROW_MAX + 1];
 
 /* why a row can't be changed here, or NULL */
 static const char* row_disabled(const char* key) {
-	if (!strcmp(key, "map_scale") && (nat || alt)) return N_("RetroDS draws this game's second screen to fit");
+	if (!strcmp(key, "map_scale") && (nat || alt || gm->fitsScreen)) return N_("RetroDS draws this game's second screen to fit");
 	if (!strcmp(key, "overlay_style") && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
@@ -2174,6 +2175,11 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			const char* device;
 			int mm;
 			const bool clips = cfg->clipSeconds > 0;
+			if (!off && !strcmp(key, "run_ahead") && gm->run_ahead_note && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
+				/* (the module's own note for the Duo, where it has one now) */
+				const char* own = gm->run_ahead_note();
+				if (own) note = own;
+			}
 			if (!off && !strcmp(key, "run_ahead") && ((yiOn && cfg->runAhead >= 2) || (sot && clips && cfg->runAhead >= 1)) && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
 				static int said; /* (once each: for a test's log) */
 				int which = sot ? 4 : clips ? 2 : 1;
@@ -3272,6 +3278,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		bug_reset();
 		ra_reset();
 		mapShownIdx = -1; /* back to the logo until the next map */
+		if (gm->restart) gm->restart(); /* (the module's own, the same) */
 		if (sot) sot_restart(); /* (Symphony of the Night's own, the same) */
 		menuOpen = false;
 		ui_osd("Game restarted");

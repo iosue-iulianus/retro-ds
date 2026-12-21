@@ -114,7 +114,8 @@ const GameModule* module_for(const System* sys, const char* code);
 const GameModule* module_for_path(const char* path, const char* code);
 /* A session's module, into out: m's names and set-up fields; its hooks,
  * each one it leaves NULL its system's default's (ownHooks), or the
- * default's hooks alone (its open() said no). */
+ * default's hooks alone (its open() said no: nothing drawn to fit then, and
+ * none of its own rows on This game). */
 void module_session(GameModule* out, const GameModule* m, bool ownHooks);
 
 /* The rows (each in its game's file; the two plain defaults in modules.c) */

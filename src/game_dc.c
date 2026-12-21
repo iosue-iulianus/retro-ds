@@ -157,6 +157,8 @@ void draw_dc_vmu(int s) {
 
 /* ---- the module (modules.h): the Dreamcast's default, every one of its
  * games (#171: each has the same second screen, its VMU) */
+/* Flycast's options offered, the VMU's size, the controller window (#171) */
+static const char* const dcSettings[] = { "dc_resolution", "dc_anisotropic", "dc_widescreen", "dc_vga", "dc_region", "dc_vmu_size", "dc_controller", NULL };
 const GameModule dcModule = {
 	.sys = SYS_DC,
 	.name = "Dreamcast",
@@ -164,4 +166,6 @@ const GameModule dcModule = {
 	.help = N_("Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size."),
 	.secondScreen = true,
 	.logoScreen = true,
+	.screenKey = "dc_game_screen", /* (its screen is a setting of its own: the top one until the player says) */
+	.settings = dcSettings,
 };

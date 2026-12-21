@@ -627,6 +627,7 @@ static const LogoSteps ff6Logo = { .wait = 500, .minX = 24, .minY = 60, .maxX = 
 /* Final Fantasy VI, as Final Fantasy III in the USA
  * (docs/games/final-fantasy-vi.md): its battle windows as touch pages and
  * its main menu moved to the second screen, the logo elsewhere */
+static const char* const ff6Settings[] = { "ff6_party_list", NULL }; /* FF6-2: the player's way out */
 const GameModule ff6Module = {
 	.sys = SYS_SNES,
 	.ids = { "A27F1C7A", "C0FA0464" }, /* USA 1.0, 1.1 (Rev 1: its battle code moved, not what RetroDS reads) */
@@ -637,5 +638,6 @@ const GameModule ff6Module = {
 	.secondScreen = true,
 	.logoScreen = true,
 	.gameFirst = true, /* FF6-6: the game above, its windows below */
+	.settings = ff6Settings,
 	.logo = &ff6Logo,
 };

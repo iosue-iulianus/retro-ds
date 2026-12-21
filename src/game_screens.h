@@ -36,6 +36,10 @@ void blob_add(Blob* b, const void* d, size_t n);
 void blob_u32(Blob* b, uint32_t v);
 void blob_section(Blob* b, const char* tag, const void* d, size_t n);
 uint32_t rd32(const uint8_t* p);
+/* a section of a state's block by its tag, for a module's state_load: its data and size, or NULL */
+const uint8_t* blob_find(const uint8_t* b, size_t n, const char* tag, uint32_t* size);
+/* this session's module (modules.h; game.c): between sessions, one with nothing in it */
+extern const GameModule* gm;
 
 /* The second screen's GPU work in the last second, for the slow frames'
  * line (A Link to the Past's map: what it sent to the GPU) */

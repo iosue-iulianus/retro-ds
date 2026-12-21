@@ -820,6 +820,7 @@ static const LogoSteps smwLogo = { .wait = 600, .minX = 22, .minY = 37, .maxX = 
 /* Super Mario World (docs/games/super-mario-world.md): the collection page
  * on the overworld and the level page, drawn by RetroDS (src/smw.c); the
  * logo elsewhere (SMW-13) */
+static const char* const smwSettings[] = { "smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", NULL }; /* SMW-20 */
 const GameModule smwModule = {
 	.sys = SYS_SNES,
 	.ids = { "B19ED489" }, /* USA */
@@ -829,5 +830,6 @@ const GameModule smwModule = {
 	.help = N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar."),
 	.secondScreen = true,
 	.logoScreen = true,
+	.settings = smwSettings,
 	.logo = &smwLogo,
 };
