@@ -3921,6 +3921,7 @@ static void ss_setup(const char* rom, const char* code) {
 			dcSwapChosenWas = cfg->swapChosen;
 			cfg->swap = cfg->dcBottom, cfg->swapChosen = true;
 			ui_layout();
+			fprintf(stderr, "screens: a Dreamcast game, on the %s screen (its own Game screen setting)\n", cfg->dcBottom ? "bottom" : "top");
 		}
 		/* (another system's games: the logo until their own second screen
 		 * exists; owner, Nov 25, 2026) */
@@ -4128,7 +4129,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	frameCount = 0;
 	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
 	aheadCut = 0, aheadMs = 0, aheadTimed = 0, aheadOffSaid = false; /* (run-ahead: each game starts with what the setting says) */
-	fprintf(stderr, "run-ahead: %s%s\n", cfg->runAhead <= 0 ? "off" : cfg->runAhead == 1 ? "1 frame" : "2 frames", cfg->runAhead > 0 && cfg->frameBuffer ? " (the frame buffer off with it)" : "");
+	if (emu_gpu(&emu) && cfg->runAhead > 0) fprintf(stderr, "run-ahead: off for this game (its core draws with the GPU: a state costs more than a frame)\n");
+	else fprintf(stderr, "run-ahead: %s%s\n", cfg->runAhead <= 0 ? "off" : cfg->runAhead == 1 ? "1 frame" : "2 frames", cfg->runAhead > 0 && cfg->frameBuffer ? " (the frame buffer off with it)" : "");
 	mapAnimStart = 0; /* (the last game's count was further on) */
 	menuOpen = false;
 	snprintf(subCode, sizeof(subCode), "%s", emu.gameCode);

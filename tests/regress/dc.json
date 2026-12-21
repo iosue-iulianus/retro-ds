@@ -1,0 +1,371 @@
+{
+ "game": "dc",
+ "by_hand": {
+  "DC-5": "Speed is measured on the Duo, not on the PC (its pacing varies with its load): findings, Dec 19, 2026, the speed fix (59.8 to 60 frames a second, no sound thrown away)",
+  "DC-8": "Needs a real Dreamcast and a VMU Pro: the round trip, Dec 19, 2026 (findings, the VMU Pro test on the real device)",
+  "DC-10": "Android only: leaving the app and coming back, on the Duo by the session"
+ },
+ "cases": [
+  {
+   "id": "dc-fresh-boot",
+   "fresh_boot": true,
+   "sanitize": true,
+   "rules": [
+    "DC-1",
+    "DC-2",
+    "DC-4",
+    "DC-9"
+   ],
+   "expect": "Code: Veronica from power-on (no state, no VMU card yet): the game on the top screen, its VMU below in the controller window. early (1 s): the VMU's glass unlit, nothing on it. boot (15 s): the game has written its VMU picture (RESIDENT EVIL / CODE: Veronica), dark pixels on the lit glass. Run-ahead off, nothing written to the game. The top screen is left out of the picture comparison: from power-on the game's own logos fade in at a time that varies with the disc's loading.",
+   "script": [
+    "60 SHOT:early",
+    "900 SHOT:boot"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the game on the top screen",
+     "match": "screens: a Dreamcast game, on the top screen"
+    },
+    {
+     "type": "log",
+     "what": "the disc's product number",
+     "match": "game .*\\(T1204N\\)"
+    },
+    {
+     "type": "log",
+     "what": "no run-ahead",
+     "match": "run-ahead: off"
+    },
+    {
+     "type": "uniform",
+     "what": "before the game's first VMU picture: the glass unlit",
+     "color": "#141a16",
+     "frac": 0.95,
+     "shot": "early",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU's glass, lit once the game draws",
+     "color": "#aaccaa",
+     "frac": 0.4,
+     "shot": "boot",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the game's dark pixels on it",
+     "color": "#08104a",
+     "frac": 0.05,
+     "shot": "boot",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    },
+    {
+     "type": "no_log",
+     "what": "nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "timeout": 900,
+   "golden_mask": [
+    [
+     0,
+     0,
+     1920,
+     1080
+    ]
+   ]
+  },
+  {
+   "id": "dc-vmu",
+   "rules": [
+    "DC-2",
+    "DC-3"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "expect": "In the cell, the game's VMU shows Claire's heartbeat over FINE, whole, in the VMU's colours, at 1x (11 screen pixels to a VMU pixel), in the black pad's window with the long curve and the Start triangle under it.",
+   "script": [
+    "30 SHOT:vmu"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "the lit glass",
+     "color": "#aaccaa",
+     "frac": 0.4,
+     "shot": "vmu",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the heartbeat and FINE in the VMU's dark ink",
+     "color": "#08104a",
+     "frac": 0.1,
+     "shot": "vmu",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the dark pad's face round the window",
+     "color": "#0c0c0e",
+     "frac": 0.95,
+     "shot": "vmu",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-vmu-plain",
+   "rules": [
+    "DC-3"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "dc_controller": 0
+   },
+   "expect": "Controller window off: the VMU's glass alone on black, the heartbeat as before.",
+   "script": [
+    "30 SHOT:vmu"
+   ],
+   "checks": [
+    {
+     "type": "uniform",
+     "what": "black round the glass, no pad",
+     "color": "#000000",
+     "frac": 0.99,
+     "shot": "vmu",
+     "screen": "bottom",
+     "rect": [
+      0,
+      0,
+      200,
+      200
+     ]
+    },
+    {
+     "type": "uniform",
+     "what": "the heartbeat still drawn",
+     "color": "#08104a",
+     "frac": 0.05,
+     "shot": "vmu",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-screen-other-games-bottom",
+   "rules": [
+    "DC-1"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "swap": 1
+   },
+   "expect": "The bottom screen chosen for all games (as on the owner's Duo): a Dreamcast game still plays on the top screen, its VMU below.",
+   "script": [
+    "30 SHOT:x"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on the top screen, by its own setting",
+     "match": "screens: a Dreamcast game, on the top screen"
+    },
+    {
+     "type": "uniform",
+     "what": "the VMU below",
+     "color": "#08104a",
+     "frac": 0.05,
+     "shot": "x",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-screen-own",
+   "rules": [
+    "DC-1"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "dc_game_screen": 1
+   },
+   "expect": "The Dreamcast's own Game screen set to the bottom screen: the game below, the VMU on the top screen.",
+   "script": [
+    "30 SHOT:x"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on the bottom screen",
+     "match": "screens: a Dreamcast game, on the bottom screen"
+    }
+   ]
+  },
+  {
+   "id": "dc-start",
+   "rules": [
+    "DC-6"
+   ],
+   "state": "list",
+   "settings": {
+    "game_start_animation_test": 1
+   },
+   "expect": "X on Code: Veronica in the list: RetroDC's start animation on the top screen for 6.6 s, with no sound, then the game on the top screen and its VMU below.",
+   "script": [
+    "150 X",
+    "154 -",
+    "420 SHOT:animation",
+    "900 SHOT:game"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the animation, then the game",
+     "match": "retrodc: the start animation for Resident Evil - Code Veronica\\n(.*\\n)*retrodc: the start animation is over"
+    },
+    {
+     "type": "no_log",
+     "what": "no beep (the owner, Dec 21, 2026)",
+     "match": "beep"
+    },
+    {
+     "type": "uniform",
+     "what": "the game's VMU below once it starts",
+     "color": "#aaccaa",
+     "frac": 0.3,
+     "shot": "game",
+     "screen": "bottom",
+     "rect": [
+      380,
+      276,
+      900,
+      620
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc-options",
+   "rules": [
+    "DC-7"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "expect": "The pause menu's This game page: Flycast's options first (Picture resolution, Anisotropic filtering, Widescreen, Cable, Region), VMU size and Controller window; Right on Picture resolution makes it 960 x 720 for this game.",
+   "script": [
+    "120 HOME",
+    "+4 -",
+    "+16 R",
+    "+4 -",
+    "+20 SHOT:this-game",
+    "+10 RIGHT",
+    "+4 -",
+    "+20 SHOT:changed"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the This game page",
+     "match": "menu: page This game"
+    },
+    {
+     "type": "log",
+     "what": "the resolution kept for this game",
+     "match": "setting: dc_resolution = 720 \\(this game\\)"
+    }
+   ]
+  },
+  {
+   "id": "dc-run-ahead",
+   "rules": [
+    "DC-9"
+   ],
+   "state": "code-veronica/cell-first-room",
+   "settings": {
+    "run_ahead": 2
+   },
+   "expect": "Run-ahead set to 2 frames: off for a Dreamcast game, and said so.",
+   "script": [
+    "60 SHOT:x"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "off for this game",
+     "match": "run-ahead: off for this game"
+    }
+   ]
+  },
+  {
+   "id": "dc-soak",
+   "rules": [
+    "DC-2",
+    "DC-4"
+   ],
+   "heavy": true,
+   "state": "code-veronica/cell-first-room",
+   "soak": {
+    "ticks": 2500,
+    "seed": 11
+   },
+   "expect": "2500 ticks of seeded random taps, swipes and pad presses in the cell: no crash, nothing written to the game.",
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing written to the game",
+     "match": "^write "
+    }
+   ],
+   "timeout": 900
+  }
+ ]
+}
