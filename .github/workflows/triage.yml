@@ -43,7 +43,9 @@ jobs:
             };
             const devices = {
               "Retroid Pocket Duo": "device: Retroid Pocket Duo",
+              "Retroid Pocket Duo Lite": "device: Retroid Pocket Duo Lite",
               "AYN Thor": "device: AYN Thor",
+              "AYANEO Pocket DS": "device: AYANEO Pocket DS",
             };
             const labels = ["needs triage"];
             const game = games[answer("Game")];
