@@ -3,7 +3,7 @@
  "by_hand": {
   "DC-5": "Speed is measured on the Duo, not on the PC (its pacing varies with its load): findings, Dec 19, 2026, the speed fix (59.8 to 60 frames a second, no sound thrown away)",
   "DC-8": "Needs a real Dreamcast and a VMU Pro: the round trip, Dec 19, 2026 (findings, the VMU Pro test on the real device)",
-  "DC-10": "Android only: leaving the app and coming back, on the Duo by the session"
+  "DC-10": "Android only, on the Duo by the session (Dec 21, 2026, scripts/duo-run.sh dc from code-veronica/cell-first-room): Home mid-game, 12 s away, back through the app's icon: the game's picture and its VMU as they were, the pause menu open as for any game; after Resume, 60 frames a second, the VMU's heartbeat going on"
  },
  "cases": [
   {
