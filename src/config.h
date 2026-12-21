@@ -159,7 +159,6 @@ typedef struct Config {
 	int dcResolution;     /* a Dreamcast game's picture, drawn by Flycast at this many lines: 480 (the console's own), 720, 960, 1080 or 1440 */
 	bool yiCrying;        /* YI-18: Baby Mario's crying (off: the game's code skips it, as a Game Genie would) */
 	bool dcBottom;        /* a Dreamcast game on the bottom screen (its own setting: the top unless the player says, whatever the other games' is) */
-	bool dcBeep;          /* the VMU's beep with the Dreamcast's start animation */
 	bool yiBeeps;         /* YI-18: the countdown's beeps */
 	bool leftStickDpad;   /* the left stick also presses the D-pad in games (left_stick_dpad, issue #57) */
 	int turboRate;        /* Turbo A / Turbo B: presses a second, 10, 15 or 20 (turbo_rate, issue #55) */

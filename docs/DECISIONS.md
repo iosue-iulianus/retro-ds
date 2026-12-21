@@ -217,8 +217,6 @@ are any.
   hotkey change it), the top until the player changes it.
 - **The start animation is always on the top screen** (Dec 19, 2026),
   wherever the game then plays.
-- **The start's beep can be turned off** (Dec 19, 2026): Settings > Speed
-  and Sound > Dreamcast start beep.
 - **The VMU's 48 x 32 only, no icon strip** (Dec 19, 2026): a VMU in a
   controller shows a strip of its four icons (file, game, clock, flash)
   above the picture, which makes its glass nearly square. The owner: "i
@@ -231,8 +229,8 @@ are any.
   Sync is a step the player takes.
 - **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
   as RetroDX has, the animation first and the game after it (the logo has
-  the game's screen), and a beep as it plays (Dec 19, 2026; the beep's
-  sound not settled).
+  the game's screen) (Dec 19, 2026). The beep picked with it is gone
+  (Dec 21, below).
 - **Names:** a disc's title without its version number (Dec 19, 2026).
 - **Flycast's options are offered,** the picture's resolution first
   (Dec 19, 2026); which others isn't settled.
@@ -248,10 +246,11 @@ are any.
 - **Flycast's options offered** (Dec 19, 2026): the picture's resolution,
   anisotropic filtering, the cable (television or VGA), the region,
   widescreen. Not offered: texture upscaling, frame skipping.
-- **The start's beep** is the VMU's long beep at power-on, made by the
-  app as a tone (Dec 19, 2026): a square wave at 2,731 Hz for 2.4
-  seconds, measured from the recording the owner gave (one long beep; the
-  recording's short gap is a cut in it).
+- **No beep at a Dreamcast game's start** (Dec 21, 2026): the VMU's
+  power-on beep with the start animation was picked on Dec 19 and built
+  (a tone measured from the owner's recording, then a setting to turn it
+  off); the owner took it out: "I do want to get rid of the vmu beep at
+  game start altogther, it was a bad idea".
 - **The controller's Start is a whole triangle,** its point down, not one
   with a flat foot (Dec 19, 2026).
 - **The start animation is built** (Dec 19, 2026, `src/retrodc_launch.c`):

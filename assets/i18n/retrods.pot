@@ -1373,10 +1373,6 @@ msgstr ""
 msgid "Downloading..."
 msgstr ""
 
-#: src/config.c
-msgid "Dreamcast start beep"
-msgstr ""
-
 #: src/library.c
 msgid "Dual Screens"
 msgstr ""
@@ -4165,10 +4161,6 @@ msgstr ""
 
 #: src/config.c
 msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
-msgstr ""
-
-#: src/config.c
-msgid "The VMU's long beep as a Dreamcast game starts."
 msgstr ""
 
 #: src/ra.c

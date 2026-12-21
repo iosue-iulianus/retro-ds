@@ -5,7 +5,6 @@
 #include "retrodc_launch.h"
 
 #include "retrodc_launch_data.h"
-#include "sound.h"
 #include "ui.h"
 #include "wipe.h"
 
@@ -23,7 +22,6 @@ SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c 
 #define T_GLIDE1 0.90
 #define T_APPEAR0 0.30 /* the logo not on the list: it comes in, in its place */
 #define T_APPEAR1 0.70
-#define T_BEEP 0.55
 #define T_LOGO T_GLIDE1 /* the mockup's own clock starts as the logo arrives */
 #define T_SPIN0 (T_LOGO + 0.25) /* the boxed DS winds in on itself */
 #define T_SPIN1 (T_LOGO + 1.75)
@@ -37,11 +35,6 @@ SDL_Surface* image_load_mem(const unsigned char* data, size_t size); /* image.c 
 #define T_PULSE0 (T_LOGO + 4.70) /* the boxes swell once */
 #define T_PULSE1 (T_LOGO + 5.06)
 #define T_END (T_LOGO + 5.71)    /* held a moment, then the game */
-/* the beep: the VMU's long one at power-on, a tone made here. Measured
- * from a recording of a real VMU (the owner's, Dec 19, 2026): a square
- * wave at 2,731 Hz (its 32,768 Hz clock over 12) for 2.4 seconds. */
-#define BEEP_HZ 2731
-#define BEEP_MS 2400
 
 #define SOFT 10.f     /* a piece's leading edge: soft over this many px along it */
 #define GHOSTS 3
@@ -56,7 +49,7 @@ static SDL_Texture* snap[2][2];
 static int snapW[2], snapH[2];
 static int fromScr = -1;
 static SDL_Rect fromRect; /* where the list drew the logo (fromScr < 0: not drawn) */
-static bool beeped, reportedEnd;
+static bool reportedEnd;
 static Uint64 fsLast;
 static int fsN, fsLate;
 static double fsSum, fsWorst;
@@ -216,7 +209,7 @@ bool rdc_launch_start(Config* c) {
 	Uint64 l0 = SDL_GetPerformanceCounter();
 	if (!load()) return false;
 	on = true, snapDue = true;
-	beeped = reportedEnd = false;
+	reportedEnd = false;
 	paintAt = -1;
 	fprintf(stderr, "retrodc: the start animation, %.2f s (the art decoded in %.0f ms)\n", T_END,
 	        (double) (SDL_GetPerformanceCounter() - l0) * 1000.0 / SDL_GetPerformanceFrequency());
@@ -451,15 +444,6 @@ void rdc_launch_draw(void) {
 			if (ms > 1500.0 / (hz >= 30 ? hz : 60) && ++fsLate <= 6) fprintf(stderr, "frames: late, %.1f ms, at %.2f s of the start animation\n", ms, t);
 		}
 		fsLast = n;
-	}
-	if (t >= T_BEEP && !beeped) {
-		beeped = true;
-		if (!cfg->dcBeep) {
-			fprintf(stderr, "retrodc: no beep (Dreamcast start beep is off)\n");
-		} else {
-			if (!ui_scripted()) sound_beep(BEEP_HZ, BEEP_MS); /* (a test's run makes no sound) */
-			fprintf(stderr, "retrodc: the beep (%d Hz, %d ms) at %.2f s\n", BEEP_HZ, BEEP_MS, t);
-		}
 	}
 	if (t > T_END) t = T_END;
 	layout();

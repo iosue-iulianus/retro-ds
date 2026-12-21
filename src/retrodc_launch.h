@@ -5,7 +5,6 @@
  *   0.2 to 0.5 s  the list's screens fade to black
  *   0.5 to 0.9 s  RetroDS's logo glides from where the list drew it to the
  *                 middle, growing to its full size
- *   0.55 s        the VMU's long power-on beep, a tone made here
  *   1.15 to 2.65  the boxed DS winds in on itself along a tightening
  *                 spiral, three afterimages behind it, and is gone
  *   2.6 to 4.9    an orange dot with a white trail draws the two screens'
