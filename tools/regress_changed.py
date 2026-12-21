@@ -46,6 +46,7 @@ OWN = {
     "yi": ["src/yi.[ch]", "src/game_yi.c", "docs/games/yoshis-island.md", "tests/regress/yi.json", "tools/yi_*.py"],
     "ff6": ["src/ff6.[ch]", "src/game_ff6.c", "docs/games/final-fantasy-vi.md", "docs/games/ff6-*.md", "tests/regress/ff6.json", "tools/ff6_*.py"],
     "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json"],
+    "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/retrodc_launch*.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
 }
 # (RetroAchievements' cases are in smw's file's neighbour: its own sources pick smw's run, which has them)
 OWN["smw"] += ["src/ra.c", "src/ra_game.[ch]", "tools/ra/*", "tests/regress/retroachievements.json"]

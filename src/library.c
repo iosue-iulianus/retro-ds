@@ -751,7 +751,7 @@ static void scan(Config* cfg) {
 	}
 	retrodx_scan(cfg, add_xbox, cfg); /* (the Xbox games folder: NFL 2K5, played in RetroDX) */
 	code_cache_save(cfg);
-	qsort(games, nGames, sizeof(*games), cmp_games);
+	if (nGames > 1) qsort(games, nGames, sizeof(*games), cmp_games); /* (none found: no list to sort, and no pointer to give qsort) */
 	/* (no region flags yet: SNES game codes are checksums, with no region
 	 * letter to tell one release of a game from another's) */
 	for (int i = 0; i < nGames; ++i) games[i].flag = -1;
@@ -3279,6 +3279,8 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "Super Mario World", N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar.") },
 	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use.") },
 	{ "Final Fantasy III (VI)", N_("Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen.") },
+	/* (#171: every Dreamcast game has the same second screen, its VMU) */
+	{ "Dreamcast games (Beta)", N_("Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size.") },
 	/* (the owner, Dec 14, 2026: through RetroDX, from the Xbox games folder; #128) */
 	{ "NFL 2K5 (Beta)", N_("Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap.") },
 };
@@ -3295,7 +3297,7 @@ static const struct { const char* title; const char* what; } helpTopics[] = {
 #endif
 	{ N_("The second screen"), N_("The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.") },
 	{ N_("The game list"), N_("A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help.") },
-	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
+	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
 };
 static int helpTab; /* 0 General, 1 Supported Games */
 
