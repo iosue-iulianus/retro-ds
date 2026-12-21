@@ -300,7 +300,7 @@
     "DC-7"
    ],
    "state": "code-veronica/cell-first-room",
-   "expect": "The pause menu's This game page: Flycast's options first (Picture resolution, Anisotropic filtering, Widescreen, Cable, Region), VMU size and Controller window; Right on Picture resolution makes it 960 x 720 for this game.",
+   "expect": "The pause menu's This game page: Flycast's options first (Picture resolution, Anisotropic filtering, Widescreen, Cable, Region), VMU size and Controller window; Right on Picture resolution makes it 960 x 720 for this game. The pause menu's clock (the time of day, bottom left) is left out of the picture comparison.",
    "script": [
     "120 HOME",
     "+4 -",
@@ -322,6 +322,14 @@
      "what": "the resolution kept for this game",
      "match": "setting: dc_resolution = 720 \\(this game\\)"
     }
+   ],
+   "golden_mask": [
+    [
+     320,
+     1970,
+     480,
+     2040
+    ]
    ]
   },
   {
