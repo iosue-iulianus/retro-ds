@@ -2153,6 +2153,51 @@ def update_version(rom, data, out):
             own, ver, "no answer from the updater in the log" if not m else "newer" if newer else "not newer", "" if m and newer == want else " (wanted %s)" % ("newer" if want else "not newer")))
 
 
+def state_snap(rom, data, out):
+    """A save state that holds a block RetroDS no longer reads still loads
+    (issue #14: SNAP, a screen copied to the second screen, was GBA DS's and
+    is neither written nor read now). The state as it is and a copy with a
+    SNAP block of a whole screen in its RetroDS part (SDSX: "SDS2", the
+    version, the game's code, then tagged sections), each loaded by the app:
+    the same pictures of both screens, and the copy's part taken as this
+    game's."""
+    import struct
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import look
+    src = games.state("smw", "harness-file1-overworld")
+    raw = open(src, "rb").read() if src else b""
+    if raw[:8] != b"RASTATE\x01":
+        report("statesnap", False, "no state to start from (harness-file1-overworld, RetroDS's own format)")
+        return
+    blocks, at = [], 8
+    while at + 8 <= len(raw):
+        tag, sz = raw[at:at + 4], struct.unpack("<I", raw[at + 4:at + 8])[0]
+        if tag == b"END ":
+            break
+        blocks.append((tag, raw[at + 8:at + 8 + sz]))
+        at += 8 + ((sz + 7) & ~7)
+    snap = b"SNAP" + struct.pack("<I", 256 * 224 * 4) + bytes(range(256)) * (224 * 4)
+    extra = dict(blocks).get(b"SDSX") or b"SDS2" + struct.pack("<I", 1) + b"B19ED489"
+    blocks = [b for b in blocks if b[0] != b"SDSX"] + [(b"SDSX", extra + snap)]
+    made = b"RASTATE\x01"
+    for tag, d in blocks + [(b"END ", b"")]:
+        made += tag + struct.pack("<I", len(d)) + d + bytes(-len(d) % 8)
+    os.makedirs(out, exist_ok=True)
+    with_snap = os.path.join(out, "with-snap.state")
+    with open(with_snap, "wb") as f:
+        f.write(made)
+    runs = {}
+    for name, st in (("plain", src), ("snap", with_snap)):
+        runs[name] = look.run(rom, st, "60 SHOT:loaded", out=os.path.join(out, name), env_extra={"RETRODS_DEBUG": "1"})
+    same = all(os.path.exists(r["shots"]["loaded"]) for r in runs.values()) and \
+        (png(runs["plain"]["shots"]["loaded"]) == png(runs["snap"]["shots"]["loaded"])).all()
+    taken = "load state: the second screen from it" in runs["snap"]["log"]
+    refused = re.search(r"load state: .*(not used|another game)|couldn't load", runs["snap"]["log"])
+    report("statesnap", same and taken and not refused,
+           "a state with a SNAP block of %d bytes: %s" % (len(snap) - 8, "loads, both screens as from the state without it" if same and taken and not refused else
+                                                          "the pictures differ" if not same else "its RetroDS part wasn't taken as this game's" if not taken else "refused: " + refused.group(0)))
+
+
 CHECKS = {
     "items": ("alttp", alttp_items), "dungeon": ("alttp", alttp_dungeon), "marker": ("alttp", alttp_marker),
     "pieces": ("alttp", alttp_pieces), "writes": ("alttp", alttp_writes),
@@ -2161,7 +2206,7 @@ CHECKS = {
     "smwstatus": ("smw", smw_status), "smwstrip": ("smw", smw_strip), "smwbar": ("smw", smw_bar),
     "smwends": ("smw", smw_ends), "smwpaths": ("smw", smw_paths),
     "rahash": ("ra", ra_hash), "discs": ("ra", discs), "ramap": ("smw", ra_map_smw), "raunlock": ("smw", ra_unlock_smw),
-    "raset": ("ra", ra_set), "raversion": ("ff6", ra_version), "updver": ("smw", update_version),
+    "raset": ("ra", ra_set), "raversion": ("ff6", ra_version), "updver": ("smw", update_version), "statesnap": ("smw", state_snap),
     "yisave": ("yi", yi_save), "yistate": ("yi", yi_state_check), "yicheats": ("yi", yi_cheats),
     "yiwindow": ("yi", yi_window), "yikey": ("yi", yi_key), "yiwalk": ("yi", yi_walk),
     "yitabs": ("yi", yi_tabs), "yiitems": ("yi", yi_items), "yicover": ("yi", yi_cover), "yiart": ("yi", yi_art),

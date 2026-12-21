@@ -91,18 +91,6 @@ typedef struct MapProfile {
 	 * full brightness: their captures also fail briefly during room
 	 * transitions. */
 	bool dimWhenUnavailable;
-	/* Logo-only games: screens worth copying to the second screen. When
-	 * `show` matches (at least showMin probes, for `stable` frames) the game
-	 * screen is copied there and stays through play, pauses and loading; it
-	 * goes back to the logo when one of the `revert` screens (menus)
-	 * matches. Probe colours within `tol` per channel. */
-	struct {
-		Probe show[8];
-		int showMin;
-		Probe revert[2][8];
-		int revertMin[2];
-		int stable, tol;
-	} snap;
 	/* frames between captures instead of map_interval when fewer (0: the
 	 * setting's) */
 	int interval;

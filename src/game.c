@@ -540,17 +540,6 @@ static void game_tex_fit(int w, int h) {
 	}
 	if (debug) fprintf(stderr, "frame %llu: picture %dx%d, shown as %dx%d\n", (unsigned long long) frameCount, w, h, picW, picH);
 }
-/* A w x h picture into an SNES_W x SNES_H one: hi-res and interlaced
- * pictures halved, a taller one cut, a smaller one black around */
-static void pic_copy(uint32_t* out, const uint32_t* fb, int w, int h) {
-	int sx = w > SNES_W ? w / SNES_W : 1, sy = h > 240 ? 2 : 1;
-	for (int y = 0; y < SNES_H; ++y) {
-		for (int x = 0; x < SNES_W; ++x) {
-			int fx = x * sx, fy = y * sy;
-			out[y * SNES_W + x] = fx < w && fy < h ? fb[fy * w + fx] : 0xFF000000u;
-		}
-	}
-}
 static SDL_Texture* mapTex[2];
 SDL_Texture* logoTex[2];
 /* the logo centred in a GBA-sized picture, so it's scaled (and gridded)
@@ -581,7 +570,6 @@ static bool stillValid;
  * without a map): keep showing the last map, dimmed. */
 static bool mapInactive;
 static bool logoOnly; /* the game has a profile but no map: logo on the second screen */
-static const MapProfile* snapProf; /* logo-only game with screens copied to the second screen */
 /* the profile's logoIf probes match: the logo, the map picture and HUD kept */
 static bool logoForced;
 bool hudHide; /* the profile's hide rectangles are covered now (SM-6) */
@@ -603,9 +591,6 @@ static void upload_map_frame(int idx);
 static const uint32_t* map_px(int idx);
 static bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha);
 static void logo_refresh(void);
-static int snapShow, snapRevert;   /* consecutive frames matching show / a revert screen */
-static uint32_t snapShown[SNES_W * SNES_H]; /* the copy on the second screen (kept with save states), SNES_W x SNES_H */
-
 static uint64_t mapAnimStart;
 /* which of the map's frames shows now (they turn every frameStep frames
  * from mapAnimStart); never out of range, even with mapAnimStart ahead of
@@ -1220,57 +1205,13 @@ static uint32_t fb_keys(bool faces) {
 
 /* ---------------------------------------------------------------- helpers */
 
-static int probes_hit(const uint32_t* fb, const Probe* p, int tol) {
-	int n = 0;
-	for (int i = 0; i < 8 && (p[i].x || p[i].y || p[i].rgb); ++i) {
-		uint32_t c = p[i].x < emu.w && p[i].y < emu.h ? fb[p[i].y * emu.w + p[i].x] : 0;
-		int dr = (int) (c & 0xFF) - (int) ((p[i].rgb >> 16) & 0xFF);
-		int dg = (int) ((c >> 8) & 0xFF) - (int) ((p[i].rgb >> 8) & 0xFF);
-		int db = (int) ((c >> 16) & 0xFF) - (int) (p[i].rgb & 0xFF);
-		n += abs(dr) <= tol && abs(dg) <= tol && abs(db) <= tol;
-	}
-	return n;
-}
-
 /* Renders the current frame again without these sprites (on top of the
  * ones already hidden: `kept`, put back afterwards) into out, then puts the
  * game back exactly as it was (state, picture, sound). */
 
-/* Logo-only games: copy a recognised screen (THPS2 goal sheet) to the second
- * screen; back to the logo at the menus. */
-/* The grabbed sky and scenery (the rows above the horizon), scaled up to
- * cover the canvas (centred), and dimmed well back. */
 static bool frame_is_dark(const uint32_t* fb);
 
 int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
-
-static void update_snapshot(void) {
-	const typeof(snapProf->snap)* sn = &snapProf->snap;
-	int tol = sn->tol ? sn->tol : 12;
-	if (probes_hit(emu.fb, sn->show, tol) >= sn->showMin) {
-		snapRevert = 0;
-		if (++snapShow >= SDL_max(1, sn->stable)) {
-			pic_copy(snapShown, emu.fb, emu.w, emu.h);
-			for (int i = 0; i < nViews; ++i) ui_update_texture(mapTex[i], snapShown, SNES_W * 4);
-			if (mapShownIdx < 0 && debug) fprintf(stderr, "frame %llu: screen copied to the second screen\n", (unsigned long long) frameCount);
-			mapShownIdx = 0;
-		}
-		return;
-	}
-	snapShow = 0;
-	if (mapShownIdx < 0) return;
-	bool menu = false;
-	for (int k = 0; k < 2; ++k) {
-		if (sn->revertMin[k] && probes_hit(emu.fb, sn->revert[k], tol) >= sn->revertMin[k]) menu = true;
-	}
-	if (!menu) {
-		snapRevert = 0;
-	} else if (++snapRevert >= SDL_max(1, sn->stable)) {
-		mapShownIdx = -1;
-		snapRevert = 0;
-		if (debug) fprintf(stderr, "frame %llu: back at the menus, logo\n", (unsigned long long) frameCount);
-	}
-}
 
 int game_screen(void);
 
@@ -1297,12 +1238,14 @@ static void map_show_new(bool fresh);
  * back at once. A block "GDS2", version, the game's code, then sections
  * (a 4-letter tag, a size, the data):
  *   MAP  the map or status pictures shown (w, h, frames, step, frames' pixels)
- *   SNAP the screen copied there (THPS2's goal sheet)
  *   TITL the level name kept above the HUD (Super Mario Advance 2)
  *   CARD the title card taken (Sonic Advance)
  * Put back at the next frame after the load (screen_restore_apply), where
  * the game's code is the same; anything else of the second screen comes
- * back from the loaded game as usual. */
+ * back from the loaded game as usual. A section nothing reads is passed
+ * over (blob_find): SNAP, a screen copied to the second screen, was GBA
+ * DS's and is no longer written or read (issue #14); a state that holds
+ * one loads as any other. */
 void blob_add(Blob* b, const void* d, size_t n) {
 	if (b->n + n > b->cap) {
 		size_t c = SDL_max(b->cap * 2, b->n + n + 4096);
@@ -1324,7 +1267,7 @@ void blob_section(Blob* b, const char* tag, const void* d, size_t n) {
 static void* screen_blob(size_t* n) {
 	Blob b = { 0 };
 	blob_add(&b, "SDS2", 4), blob_u32(&b, 1), blob_add(&b, subCode, 8);
-	if (mapShownIdx >= 0 && !snapProf && mapRes.ok && mapRes.frames[0] && mapRes.nFrames > 0 && mapRes.w > 0 && mapRes.h > 0) {
+	if (mapShownIdx >= 0 && mapRes.ok && mapRes.frames[0] && mapRes.nFrames > 0 && mapRes.w > 0 && mapRes.h > 0) {
 		Blob m = { 0 };
 		size_t px = (size_t) mapRes.w * mapRes.h * 4;
 		blob_u32(&m, (uint32_t) mapRes.w), blob_u32(&m, (uint32_t) mapRes.h), blob_u32(&m, (uint32_t) mapRes.nFrames), blob_u32(&m, (uint32_t) mapRes.frameStep);
@@ -1332,7 +1275,6 @@ static void* screen_blob(size_t* n) {
 		if (m.p) blob_section(&b, "MAP ", m.p, m.n);
 		free(m.p);
 	}
-	if (snapProf && mapShownIdx >= 0) blob_section(&b, "SNAP", snapShown, sizeof(snapShown));
 	alt_state_block(&b);
 	native_view_block(&b), alt_view_block(&b), sot_view_block(&b);
 	mw_state_block(&b);
@@ -1425,11 +1367,6 @@ static void screen_restore_apply(void) {
 			}
 		}
 	}
-	if (snapProf && (d = blob_find(b, n, "SNAP", &sz)) && sz == sizeof(snapShown)) {
-		memcpy(snapShown, d, sz);
-		for (int i = 0; i < nViews; ++i) ui_update_texture(mapTex[i], snapShown, SNES_W * 4);
-		mapShownIdx = 0;
-	}
 	if ((d = blob_find(b, n, "ALTP", &sz))) alt_state_restore(d, sz);
 	if ((d = blob_find(b, n, "SMWE", &sz))) mw_state_restore(d, sz);
 	if ((d = blob_find(b, n, "YIRB", &sz))) yi_state_restore(d, sz);
@@ -1439,8 +1376,7 @@ static void screen_restore_apply(void) {
 		if ((d = blob_find(b, n, "VWAL", &sz))) alt_view_restore(d, sz);
 		if ((d = blob_find(b, n, "VWSO", &sz))) sot_view_restore(d, sz);
 	}
-	if (debug) fprintf(stderr, "load state: the second screen from it (%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
-	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "");
+	if (debug) fprintf(stderr, "load state: the second screen from it (%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "");
 }
 /* Save states, with the RetroAchievements progress beside them (<state>.ra;
  * for one in RetroArch's folder, in RetroDS's own: <state_dir>/retroarch/) */
@@ -3896,7 +3832,6 @@ static void ss_setup(const char* rom, const char* code) {
 	mapInactive = false;
 	singleShowsMap = false;
 	logoOnly = false;
-	snapProf = NULL;
 	fb_load(); /* GEN-10 */
 	{ /* (the second screen: always on) */
 #ifdef __ANDROID__
@@ -3932,8 +3867,6 @@ static void ss_setup(const char* rom, const char* code) {
 			ui_layout();
 			fprintf(stderr, "screens: a Dreamcast game, on the %s screen (its own Game screen setting)\n", cfg->dcBottom ? "bottom" : "top");
 		}
-		snapProf = logoOnly && lp->capture && lp->capture->snap.showMin ? lp->capture : NULL;
-		snapShow = snapRevert = 0;
 		if (mc) mapcap_set_still(mc, !map_anim());
 		if (logoOnly) fprintf(stderr, "logo only: %s\n", lp->title ? lp->title : gp.base);
 		if (mc) {
@@ -5031,7 +4964,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (f6) ff6_tick();
 		if (mw) mw_tick();
 		if (yiOn) yi_tick();
-		if (snapProf) update_snapshot();
 		scene_update(); /* #178 */
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
