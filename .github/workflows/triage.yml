@@ -39,11 +39,15 @@ jobs:
               "Super Metroid": "game: Super Metroid",
               "The Legend of Zelda - A Link to the Past": "game: A Link to the Past",
               "Super Mario World": "game: Super Mario World",
+              "Super Mario World 2 - Yoshi's Island": "game: Yoshi's Island",
+              "Final Fantasy VI": "game: Final Fantasy VI",
               "Castlevania - Symphony of the Night": "game: Symphony of the Night",
             };
             const devices = {
               "Retroid Pocket Duo": "device: Retroid Pocket Duo",
+              "Retroid Pocket Duo Lite": "device: Retroid Pocket Duo Lite",
               "AYN Thor": "device: AYN Thor",
+              "AYANEO Pocket DS": "device: AYANEO Pocket DS",
             };
             const labels = ["needs triage"];
             const game = games[answer("Game")];
