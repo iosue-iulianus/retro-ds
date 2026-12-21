@@ -758,13 +758,14 @@ static void icon_cell(int scr, SDL_Texture* const* tex, bool has, SDL_Rect d, in
 	if (blocks < 0) return;
 	char b[12];
 	snprintf(b, sizeof(b), "%d", blocks);
-	int size = d.w, cap = size * 20 / 100, o = SDL_max(1, size / 40), bx = d.x + size - size / 14, cy = d.y + size - cap * 3 / 4;
-	ui_dark_layer(scr, d); /* (the figures keep their colours in the light theme) */
-	static const SDL_Color edge = { 0, 0, 0, 255 }, fig = { 255, 255, 255, 255 };
-	for (int dy = -o; dy <= o; dy += o)
-		for (int dx = -o; dx <= o; dx += o)
-			if (dx || dy) ui_font_text(scr, TF_BOLD, bx + dx, cy + dy, cap, b, edge, 1);
-	ui_font_text(scr, TF_BOLD, bx, cy, cap, b, fig, 1);
+	/* (white figures on a dark tab at its corner: drawn over the game's own
+	 * picture, they stay readable on any icon) */
+	int size = d.w, cap = size * 18 / 100, pad = SDL_max(1, size / 24);
+	int tw = ui_font_width(TF_BOLD, cap, b) + pad * 3, th = cap + pad * 3;
+	SDL_Rect tab = { d.x + size - tw, d.y + size - th, tw, th };
+	ui_dark_layer(scr, tab); /* (the figures keep their colours in the light theme) */
+	ui_fill(scr, tab, (SDL_Color) { 0, 0, 0, 255 });
+	ui_font_text(scr, TF_BOLD, tab.x + tab.w - pad * 3 / 2, tab.y + tab.h / 2, cap, b, (SDL_Color) { 255, 255, 255, 255 }, 1);
 }
 
 /* an arrow: dir 1 right, -1 left */
@@ -801,7 +802,7 @@ static void draw_grid(int scr, int s, SDL_Rect area) {
 		SDL_Rect d = { x0 + (k % COLS) * (size + gap), area.y + (k / COLS) * (size + gap), size, size };
 		cellRect[s][k] = d, cellSave[s][k] = i < n ? i : -1;
 		if (i < n) {
-			if ((chosen || ((menu || confirming) && selSide == s)) && i == selSave) {
+			if ((chosen || (menu && selSide == s)) && i == selSave) { /* (under a question: none, the question's key is the chosen one) */
 				int m = px * 2;
 				ui_key(scr, (SDL_Rect) { d.x - m, d.y - m, d.w + 2 * m, d.h + 2 * m }, px * 2, KEY_SEL);
 			}
@@ -902,7 +903,8 @@ static void draw_main(int scr) {
 	}
 
 	backRect = b.back, syncRect = b.next;
-	page_button(scr, b.back, tr("Back"), false, false, false);
+	bool under = asking || confirming; /* (a question over the page: its keys can't be used) */
+	page_button(scr, b.back, tr("Back"), false, false, under);
 	int n = to_copy(), q = to_ask();
 	char t[240];
 	if (status[0]) snprintf(t, sizeof(t), "%s", status);
@@ -916,7 +918,8 @@ static void draw_main(int scr) {
 	ui_font_wrap(scr, TF_BODY, b.middle.x + px * 2, b.middle.y + b.middle.h / 2 - h / 2, b.middle.w - px * 4, cap, t, PAGE_DIM);
 	bool busy = job_busy();
 	page_button(scr, b.next, busy ? tr("Working...") : linkOk ? tr("Sync") : tr("Find VMU Pro"), onSync && !asking && !menu && !confirming,
-	            !busy && (n > 0 || q > 0 || !linkOk), busy || (linkOk && n == 0 && q == 0));
+	            !busy && !under && (n > 0 || q > 0 || !linkOk), under || busy || (linkOk && n == 0 && q == 0));
+	ui_inactive(under); /* (page_button leaves it off) */
 }
 
 /* the other screen: the chosen save as the Dreamcast's file manager
@@ -1004,8 +1007,7 @@ static void draw_menu(int scr) {
 		if (i == menuSel) ui_key(scr, r, px * 3, KEY_SEL);
 		char b[64];
 		ui_inactive(off);
-		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2, px * 5, menu_item(i, b, sizeof(b)),
-		             off ? PAGE_DIM : i == 2 && i != menuSel ? UI_WARN : PAGE_TEXT, -1);
+		ui_font_text(scr, TF_BOLD, r.x + px * 5, r.y + r.h / 2, px * 5, menu_item(i, b, sizeof(b)), off ? PAGE_DIM : PAGE_TEXT, -1);
 		ui_inactive(false);
 	}
 }
@@ -1086,7 +1088,11 @@ static void draw_confirm(int scr) {
 
 void vmusync_page_draw(int ls) {
 	if (!shown) return;
+	/* (under a question the page is dimmed and can't be used: drawn as
+	 * inactive, as the theme check reads it) */
+	ui_inactive(asking || confirming);
 	draw_main(ls);
+	ui_inactive(false);
 	draw_menu(ls);
 	draw_ask(ls);
 	draw_confirm(ls);
