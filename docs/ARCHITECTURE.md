@@ -1,7 +1,8 @@
 # Architecture
 
 How RetroDS is put together: the cores, what each game's second screen is
-made from, a map of `src/`, how it builds, and what is still GBA DS's.
+made from, how a game is added or changed (its module), a map of `src/`,
+how it builds, and what is still GBA DS's.
 Read it when a task touches code you don't know yet; `CLAUDE.md` has the
 few facts every change depends on.
 
@@ -85,7 +86,7 @@ Metroid's mini-map) is a frontend draw, listed in the game's rules.
 Each game's rules, addresses and data formats are its page in
 `docs/games/`; this is only what the code does, to find your way.
 
-- **Super Metroid** (`src/smmap.c`, `game_sm.c`; the profile's `native`).
+- **Super Metroid** (`src/smmap.c`, `game_sm.c`).
   The map and SAMUS page are drawn from the ROM and RAM, pixel-exact
   against the game's pause screen (`tools/sm_map.py`, the harness's
   `smmap` and `smtoggle`), scrolled on the GPU (drag, fling, glide). A tap
@@ -150,6 +151,104 @@ Which screen has the game: `swap`, until the player sets it, follows the
 screens' shapes (the one closer to 4:3 gets the game: the Duo's bottom
 screen). `top_screen` only says which display is physically on top.
 
+## Adding or changing a game
+
+Everything RetroDS knows about one game hangs off one row of one table:
+its **module** (`GameModule`, `src/modules.h`; the table is
+`src/modules.c`, issue #14). Nothing tests for a game by name: `game.c`,
+`pause_menu.c`, `library.c`, `logo.c`, `gamesettings.c` and `main.c` ask
+the game's module. `src/modules.h` is the reference: each field and hook
+has its comment there. This section is the way in.
+
+**A row is a game, or a system's default.** A game's row has its game
+codes (`ids`). A row without any is its system's default, for that
+system's games with no module of their own: Super Nintendo (nothing on the
+other screen), PlayStation (the logo, or the game's name), Dreamcast (the
+VMU, `game_dc.c`). `module_for(system, code)` gives a game its own row,
+else its system's default.
+
+**The example: Super Mario World.** Its row, `smwModule`, is at the end of
+`src/game_smw.c`, under the functions it names. They are `static`: nothing
+else calls them. `src/smw.c` reads the game (the ROM's tables, its memory)
+and draws the pages into pixels; it knows nothing of the session and is
+built into the harness too. `src/modules.c` lists the row in the table,
+where Help shows it.
+
+**A module's life, in order** (`game.c`):
+
+1. **Before the game is known.** `game_run` has only the file's system: it
+   calls the system's default's `core_options` (a Dreamcast game: the
+   player's settings as Flycast's options), then opens the core.
+2. **`open(rom, code)`**, once the core has the game (`ss_setup`).
+   `mw_open` reads the ROM as played and says yes or no. Yes: the session
+   runs on the module's hooks. No (a patched game whose tables aren't where
+   they should be): on its system's default's hooks, under the module's
+   names and set-up fields, so the logo still shows. A module without an
+   `open` is on. Then `textures` (again whenever the GPU lost them).
+3. **Each frame.** `keys` (the keys the game gets: `mw_keys` holds Select
+   back while the item falls), `frozen` and `before_frame` where a module
+   has them, the frame itself, then `tick` (`mw_tick`: the game's memory
+   read again, the page redrawn into its pixels when it changed).
+   `ahead_hold` says when no frame may run ahead (#135) and `scene_below`
+   when the game belongs on the lower screen (#178).
+4. **Drawing** (`draw_game`). `before_draw`, then per screen: on the game's
+   screen `draw_game` (the logo in the game's place, where a module moves
+   the game's own menu over) or the game's picture with `draw_over_game`
+   on it (`mw_over_game`: the falling item); on the second screen `draw`
+   (`mw_draw`: the page, or false while there's none). Where `draw` says
+   false: the capture's picture if there is one, the system's default's
+   `draw`, else the logo.
+5. **Touch.** `touch` gets every pointer event on the second screen
+   (`mw_touch`: a drag scrolls the maps); `pinch` says when two fingers
+   zoom.
+6. **States and settings.** `state_save` adds the module's blocks to a
+   state's RetroDS part and `state_load` takes them back (`SMWE`: the
+   levels entered). `setting_changed` hears each changed setting
+   (`smw_*`), `cheat_codes` follows the player's cheats, `restart` follows
+   Restart Game.
+7. **`close()`**, as the session ends, whether `open` said yes or no
+   (`mw_free`: saves which levels were entered).
+
+**Without a session:** the row's fields (the game list's test for a second
+screen, Help, Settings for this game, `--supported`) and `logo_picture`
+(the logo's thread).
+
+**What a game inherits.** A hook a game's row leaves NULL is its system's
+default's (`module_session`); `open` and `close` are never inherited. So a
+Dreamcast game with a module of its own would name its second screen and
+keep the Dreamcast's `core_options`, `picture`, `scale`, screen setting and
+This game rows; where its `draw` says false, the default's VMU is drawn.
+
+**To change something, look at:**
+
+| To change | Look at |
+|---|---|
+| What the second screen shows | the module's `draw` and what it draws from (`mw_draw`, `draw_mw` in `game_smw.c`; the pixels come from `smw.c`) |
+| What lies over the game's picture, or stands in for it | `draw_over_game`, `draw_game`; each cover is listed in the game's page and has a `cover` check |
+| A tap, a drag, a pinch | `touch`, `pinch` (`mw_touch`); a tap that presses the game's buttons adds them in `keys` |
+| A setting on This game | the row's `settings` (its keys), the setting itself in `config.c`, `setting_changed` in the game's file |
+| Saved view state, a record kept beside the save | `state_save` and `state_load` (a block's tag is the module's own); files beside the save are written in `close` |
+| The logo | the row's `logo` (the steps to its title screen, `logo.c`), or `logo_picture` where the game makes it another way |
+| Help's text, the game's names | the row's `helpTitle`, `help`, `title`, `name` (then `python3 tools/i18n.py all`) |
+| Which games it is | the row's `ids` |
+| When run-ahead holds, or the game goes to the lower screen | `ahead_hold`, `scene_below` |
+
+**Adding a game:**
+
+1. Its rules page (`docs/games/<game>.md`), then `src/<game>.c` (what it
+   reads of the game and draws from it) and `src/game_<game>.c` (its second
+   screen in a play session).
+2. Its row at the end of `src/game_<game>.c`: `sys`, `ids`, the names, the
+   set-up fields, and only the hooks it needs. Declare it in `modules.h`
+   and list it in `modules.c`'s table, in Help's order.
+3. Nothing in `game.c`. If the game needs something no hook gives, that is
+   a new hook (declared in `modules.h`, inherited in `module_session`,
+   called from one place), never a test for the game.
+4. The suite: `docs/TESTING.md`, Adding a game to the suite.
+
+**Facts of a console stay in `system.c`** (its files, its core and BIOS,
+its RAM, its stick): they are about the core, not about a second screen.
+
 ## src/
 
 - `emu.c` / `emu.h`: the libretro loader. A pool of core copies per
@@ -192,7 +291,7 @@ screen). `top_screen` only says which display is physically on top.
   `.chd` and `.pbp` copies (made once, `tools/make_pbp.py`) with its `.cue`.
 - `smmap.c`: Super Metroid's second screen drawn from the cartridge and
   the game's RAM (map, equipment page, item switching); `game_sm.c`'s
-  `native_*` show it in a play session (chrome as a picture, the map's layer and marker as
+  `native_*` show it in a play session, behind its row `smModule` (chrome as a picture, the map's layer and marker as
   textures at screen-pixel offsets).
 - `alttp.c`, `alttp_dungeon.c`: A Link to the Past's second screen (the
   items screen, the world map from the game's screens and its seen record,
@@ -228,17 +327,23 @@ screen). `top_screen` only says which display is physically on top.
   `tools/alttp_items.py`, `alttp_world.py`, `alttp_gfx.py`,
   `alttp_dungeon.py`; `tools/alttp_save.py` makes test saves.
 - `mapcap.c`: map capture on the hidden copy in a background thread
-  (no game uses it now: both draw their own; kept for games that won't,
-  the owner's choice, Nov 23, 2026), on a
+  (no game uses it now: each draws its own; kept for games that won't,
+  the owner's choice, Nov 23, 2026; a module names its profile as
+  `capture`, used where its `open` says no), on a
   normalized 256x224 picture (hi-res and interlaced ones halved): profiles
   give coordinates on the SNES screen.
-- `profiles.c/.h`: everything game-specific (`MapProfile`), keyed by game
-  code (CRC32). Super Metroid and A Link to the Past; Symphony of the
-  Night has no profile (`sotn_is` in `sotn.c`).
+- `modules.c/.h`: the table of game modules (Adding or changing a game,
+  above): which games RetroDS has a second screen for, what they're
+  called, and the play session's hooks for each.
+- `profiles.c/.h`: the capture's profiles (`MapProfile`: Super Metroid's
+  `smCapture`, with its hide rectangles, and A Link to the Past's, which
+  sets nothing), the logo's steps' type (`LogoSteps`), and what's known
+  of each release's dumps.
 - `game.c`: a play session (the loop: emulation, pacing, input, states,
   bug reports, the quick bar; the drawn second screens in `game_sm.c`,
   `game_alttp.c`, `game_smw.c`, `game_yi.c`, `game_ff6.c` and
-  `game_sotn.c`, what they share with it in `game_screens.h`). The
+  `game_sotn.c`, each behind its module's row and called through `gm`,
+  the session's module; what `game.c` gives them all in `game_screens.h`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x
   `picH` (256 x 224 or 239). The second screen is an SNES-sized picture
   (`SNES_W` x `SNES_H`).
@@ -251,8 +356,10 @@ screen). `top_screen` only says which display is physically on top.
   `game.c` in `pause_menu.h`. A change to it alone runs the cases that
   open the menu, each game's fresh boot and soak (short) and the theme
   check, not every case (`tools/regress_changed.py`'s MENU).
-- `logo.c`: the logo as a title-screen snapshot (the profile's `logo`
-  steps and box), made on the third core copy.
+- `logo.c`: the logo as a title-screen snapshot (the module's `logo`:
+  its steps and box), made on the third core copy; or made the module's
+  own way (`logo_picture`: Symphony of the Night's from the disc, Yoshi's
+  Island's from its title's day and night).
 - `android.c`: Android glue; already knows the Duo (`top_screen` picks the
   larger display; `screen_ppi` knows both panels).
 - `ra.c`: RetroAchievements (rcheevos' `rc_client`, casual only: sign-in,

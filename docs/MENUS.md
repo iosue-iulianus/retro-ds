@@ -546,7 +546,8 @@ The page's **Settings for this game** (`gamesettings.c`) opens the pause
 menu's settings pages for the game with no game running: This game (for a
 game that has some), Screens, Look, Controls, Fast forward, System, as
 tabs with L1 / R1 (they go round), their rows the pause menu's own
-(`game.c`'s `game_setting_rows`, shared), without its buttons (Overlay
+(`game.c`'s `game_setting_rows`, shared: This game's rows are the game's
+module's `settings`, `src/modules.h`), without its buttons (Overlay
 colors and logo, Submit a bug report) and without Pause menu, which is the
 app's. Everything changed here is for this game, kept in its file as the
 pause menu keeps it ([This game or all games](#this-game-or-all-games)): a

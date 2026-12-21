@@ -55,6 +55,13 @@ doesn't go in.
 
 ## 3. Which games get a second screen
 
+A module is a game's row in the table of game modules (`src/modules.c`):
+which game it is, what it's called, and what the play session does for it.
+A system's default for its games without one (the logo, a Dreamcast
+game's VMU) is a row too, and a game's own row inherits from it what it
+leaves out. The struct and what each hook is for: `src/modules.h`; how a
+game is added: `docs/ARCHITECTURE.md`, Adding or changing a game.
+
 A game gets a module when all four hold:
 
 1. **A second screen helps.** There's something players pause for: a map,
@@ -166,8 +173,8 @@ Alongside the games, in rough order:
 2. **Save card import** (planned): saves straight off an EverDrive or FXPak
    and a MemCard PRO or PSxMemCard SD card, backed up first.
 3. **Discs**: `.chd` and `.pbp` as well as `.cue` / `.bin` (#40, for 1.3: done, `src/disc.c`).
-4. **Open bugs**: 120 Hz pacing (#21), #23 to #25, one game-module table
-   (#14).
+4. **Open bugs**: 120 Hz pacing (#21), #23 to #25. (One game-module table,
+   #14: done, `src/modules.c`.)
 5. **A workspace anyone can rebuild**: `docs/WORKSPACE.md`, a bootstrap
    script, and the suite's test states rebuilt from a contributor's own
    ROMs, so contributors can run the suite.

@@ -4,11 +4,11 @@
 |---|---|
 | Releases | USA (this page); Japan 1.0 to 1.2 and Europe have their own ROMs and addresses |
 | Dumps | `777AAC2F` "Legend of Zelda, The - A Link to the Past (USA)" (tested) (MD5 `608c22b8...`, the ROM spannerisms/usdasm assembles to) |
-| Profile | `src/profiles.c`: the `777AAC2F` entry, native (`src/alttp.c`) |
+| Module | `alttpModule`, the row at the end of `src/game_alttp.c` (the second screen in a play session), in `src/modules.c`'s table. `src/alttp.c` and `src/alttp_dungeon.c` make the items screen, the world map and the dungeon maps |
 | Tests | `scripts/check-games.sh alttp` (`tests/regress/alttp.json`: 20 cases, each naming the rules it checks; the states in `test-data/a-link-to-the-past/`); the harness's `alttp` commands and the Python references; `tools/alttp_save.py` makes test saves. ALTTP-14 (the sword across the real gap) is seen on the Duo only |
 | Status | Shipped in v1.0.0 (Nov 25, 2026); on the Duo since |
 
-What RetroDS does with this game. Each rule is a promise the profile keeps. Change a rule here first when the behaviour is meant to change, then the profile, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*. Drafts for the owner's review, all built; checked on the host, not yet on the Duo.
+What RetroDS does with this game. Each rule is a promise the module keeps. Change a rule here first when the behaviour is meant to change, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*. Drafts for the owner's review, all built; checked on the host, not yet on the Duo.
 
 GBA DS's page for the GBA version (`docs/reference/gba/zelda-a-link-to-the-past.md`) is a reference only: it captured the zoomed-out world map and the dungeon map on a hidden copy, still, dimmed when unsure.
 
@@ -218,7 +218,7 @@ Next:
 - **The record's size:** a few MB once both worlds are explored (2.7 MB in the synthetic test), in its file and in each of RetroDS's states.
 - **Special areas:** the map doesn't take the ground in areas `$80` and up (the Master Sword's grove, Zora's waterfall), whose coordinates aren't the world's; not checked in the harness.
 - **Other releases:** Japan (three revisions) and Europe have other addresses; USA only at first.
-- **Randomizers and hacks** move things; the profile is for the clean ROM's CRC only.
+- **Randomizers and hacks** move things; the module is for the clean ROM's CRC only.
 
 ### Test states
 

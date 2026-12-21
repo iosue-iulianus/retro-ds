@@ -6,7 +6,8 @@ untracked files included. Each changed file is one of:
 - a game's own: its second screen's sources (src/smmap.c, game_sm.c ...),
   its rules page (docs/games/<game>.md), its cases (tests/regress/<game>.json),
   its approved pictures' hashes (tests/golden/<game>.json) and its own
-  tools: that game;
+  tools: that game (and for src/game_<x>.c, which holds its module's row
+  with its line on Help's list, the case that pictures the list: HELP_CASES);
 - something that can't change what the tests run (the wiki, the README, the
   changelog, other docs, Android-only code, the release scripts): nothing;
 - the pause menu (MENU: src/pause_menu.c, #103): the cases that may open
@@ -75,6 +76,13 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "VERSION", "LIC
              "tools/suite_check.py",
              # (the VMU Pro's apps, built with its own SDK: tools/vmupro-link/build.sh; their shared sync code is SHARED, make test-vmu runs it)
              "tools/vmupro-link/*"]
+
+# A game's second screen in a play session (src/game_<x>.c) ends with its
+# module's row (src/modules.h, #14), which has its line on Help's Supported
+# Games list: a change to one also runs the case that pictures the list
+# (the list was src/library.c's, shared: every game ran)
+HELP_ROWS = ["src/game_*.c"]
+HELP_CASES = ["app-hints-follow-settings"]
 
 # the pause menu (#103): drawn and driven between frames, apart from the
 # loop (src/game.c and pause_menu.h, SHARED). A change to it alone runs
@@ -226,6 +234,8 @@ def place(files):
                 if t not in tags:
                     tags.append(t)
             reasons.append("%s: %s" % (f, " ".join(mine)))
+            if match(f, HELP_ROWS):
+                tags += [c for c in HELP_CASES if c not in tags]
         elif match(f, NO_EFFECT):
             reasons.append("%s: nothing to run" % f)
         elif match(f, MENU):

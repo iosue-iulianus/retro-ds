@@ -4,11 +4,11 @@
 |---|---|
 | Releases | Japan and USA (one ROM) |
 | Dumps | `D63ED5F8` "Super Metroid (Japan, USA) (En,Ja)" (tested) |
-| Profile | `src/profiles.c`: the `D63ED5F8` entry |
+| Module | `smModule`, the row at the end of `src/game_sm.c` (the second screen in a play session), in `src/modules.c`'s table. `src/smmap.c` draws the map and the SAMUS page from the cartridge and the RAM; `smCapture` (`src/profiles.c`) has the hide rectangles (SM-6) and the capture's settings from before SM-8 |
 | Tests | `scripts/check-games.sh sm` (`tests/regress/sm.json`: 10 cases, each naming the rules it checks; the states in `test-data/super-metroid/`); the harness's `smmap` and `smtoggle` |
 | Status | Shipped in v1.0.0 (Nov 25, 2026); on the Duo since |
 
-What RetroDS does with this game. Each rule is a promise the profile keeps. Change a rule here first when the behaviour is meant to change, then the profile, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
+What RetroDS does with this game. Each rule is a promise the module keeps. Change a rule here first when the behaviour is meant to change, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
 Every game also follows the general rules GBA DS set out (`docs/reference/gba/README.md`, GEN-1 to GEN-13), read with SNES sizes: the second screen is a 256x224 picture.
 
@@ -100,4 +100,4 @@ Checked in the harness (`smtoggle CAT INDEX`): Varia, Gravity and back; Ice, Wav
 
 - Crateria and the first rooms of Brinstar have been played on the Duo (and the way back up, the owner's slot 0 state in the test data: the map once stuck on Brinstar there). Other areas, Ceres Station, bosses, the escape and the ending haven't.
 - Death and the game over screen: what the second screen shows there isn't checked.
-- The Europe release (its own ROM) has no profile yet.
+- The Europe release (its own ROM) has no module yet.
