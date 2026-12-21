@@ -3,7 +3,8 @@
  "by_hand": {
   "DC-5": "Speed is measured on the Duo, not on the PC (its pacing varies with its load): findings, Dec 19, 2026, the speed fix (59.8 to 60 frames a second, no sound thrown away)",
   "DC-8": "Needs a real Dreamcast and a VMU Pro: the round trip, Dec 19, 2026 (findings, the VMU Pro test on the real device)",
-  "DC-10": "Android only, on the Duo by the session (Dec 21, 2026, scripts/duo-run.sh dc from code-veronica/cell-first-room): Home mid-game, 12 s away, back through the app's icon: the game's picture and its VMU as they were, the pause menu open as for any game; after Resume, 60 frames a second, the VMU's heartbeat going on"
+  "DC-10": "Android only, on the Duo by the session (Dec 21, 2026, scripts/duo-run.sh dc from code-veronica/cell-first-room): Home mid-game, 12 s away, back through the app's icon: the game's picture and its VMU as they were, the pause menu open as for any game; after Resume, 60 frames a second, the VMU's heartbeat going on",
+  "DC-13": "Needs the VMU Pro: RetroDS Sync on the owner's (firmware 2.1.1), Dec 20, 2026 (findings: the per-game cards split, RetroDS Sync on the owner's VMU Pro); its message code (tools/vmupro-link/main/sync_proto.c) is tested on the PC by make test-vmu, which pr-check runs"
  },
  "cases": [
   {
@@ -374,6 +375,50 @@
     }
    ],
    "timeout": 900
+  },
+  {
+   "id": "dc-vmu-cards",
+   "rules": [
+    "DC-11",
+    "DC-12"
+   ],
+   "state": "list",
+   "env": {
+    "RETRODS_NOW": "1797721200",
+    "RETRODS_VMUSYNC_GAME": "T1204N",
+    "RETRODS_VMUSYNC": "duo={data}/flycast-cards;pro={out};records={out}/records.txt;data={out};address=192.168.0.53"
+   },
+   "expect": "The VMU cards page on Code: Veronica: its card on the Duo (Flycast's, from the device test: read, never written) with its save, the VMU Pro's (the run's own folder standing for its SD card) with none, the arrow to the VMU Pro. Sync writes the Duo's card to the VMU Pro whole and remembers the sync.",
+   "script": [
+    "60 SHOT:page",
+    "70 DOWN",
+    "+1 -",
+    "80 A",
+    "+1 -",
+    "120 SHOT:synced"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "its card on the Duo read",
+     "match": "vmusync: Resident Evil \\- Code Veronica \\(T1204N\\): the Duo's card there"
+    },
+    {
+     "type": "log",
+     "what": "at the sync: to the VMU Pro (on the Duo only)",
+     "match": "vmusync: T1204N: the VMU Pro's 1 channel\\(s\\), at the sync: to the VMU Pro"
+    },
+    {
+     "type": "log",
+     "what": "Sync: one card to the VMU Pro",
+     "match": "vmusync: sync: 0 card\\(s\\) to the Duo, 1 to the VMU Pro"
+    },
+    {
+     "type": "log",
+     "what": "and written",
+     "match": "vmusync: 1 card\\(s\\) written to the VMU Pro"
+    }
+   ]
   }
  ]
 }

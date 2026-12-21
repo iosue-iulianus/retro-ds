@@ -38,3 +38,6 @@ docs/media/zelda-title-sword.webp
 # big files of the project's own: the fonts and their embedded copy
 assets/fonts/*.ttf
 src/fonts_data.c
+
+# RetroDS Sync's icon on the VMU Pro (#175): RetroDS's own logo with SYNC, made by tools/vmupro-link/make_icon.py
+tools/vmupro-link/icon-sync.bmp
