@@ -11,7 +11,7 @@
  * options, screen setting and picture; where its draw has nothing to show,
  * the default's VMU is drawn.
  *
- * Adding a game: docs/ARCHITECTURE.md, "Adding a game". */
+ * The way in: docs/ARCHITECTURE.md, "Adding or changing a game". */
 #ifndef RETRODS_MODULES_H
 #define RETRODS_MODULES_H
 

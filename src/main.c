@@ -1,12 +1,14 @@
 /* RetroDS: Super Nintendo and PlayStation games on dual-screen handhelds,
  * with the second screen they never had, drawn from the game's own data.
  *
- *   emu.c      the libretro cores (bsnes, SwanStation); system.c per console
+ *   emu.c      the libretro cores (bsnes, SwanStation, Flycast); system.c per console
  *   library.c  game list (rescans the ROM folders every time it opens)
- *   game.c     play session, pause menu, auto save/resume; the second
- *              screens in game_sm.c, game_alttp.c, game_smw.c,
- *              game_sotn.c
- *   profiles.c per game; mapcap.c capture on a hidden copy (no game uses it)
+ *   game.c     play session, auto save/resume (pause_menu.c: its menu)
+ *   modules.c  the table of game modules: a row a game with a second
+ *              screen of its own (game_sm.c, game_alttp.c, game_sotn.c,
+ *              game_smw.c, game_yi.c, game_ff6.c), a row a system for the
+ *              rest (game_dc.c: a Dreamcast game's VMU)
+ *   mapcap.c   capture on a hidden copy (no game uses it), by profiles.c's profiles
  *   ui.c       windows, screens, touch/buttons, drawing
  */
 #include "android.h"

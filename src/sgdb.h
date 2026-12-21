@@ -39,11 +39,11 @@ void sgdb_problem(char* out, size_t n);
 /* the problem when the key is refused: nothing to try again until it changes */
 #define SGDB_KEY_REFUSED "SteamGridDB didn't accept the API key: check it in Settings > Integrations."
 
-/* The name to search SteamGridDB for: the profile's title when the game
+/* The name to search SteamGridDB for: its module's title when the game
  * has one, else its name in the list with region tags left out and a
  * trailing ", The" put in front; "Final Fantasy II / III" on the Super
  * Nintendo are IV and VI. */
-void sgdb_query_name(const char* listName, const char* profileTitle, bool snes, char* out, size_t n);
+void sgdb_query_name(const char* listName, const char* title, bool snes, char* out, size_t n);
 
 /* The game's art on disk (false: none yet). */
 bool sgdb_hero_file(const char* code, char* out, size_t n);

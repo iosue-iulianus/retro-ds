@@ -2,6 +2,7 @@
  * the SAMUS page drawn by RetroDS (src/smmap.c), scrolled and tapped.
  * Moved out of game.c as it was (Nov 24, 2026). */
 #include "game_screens.h"
+#include "smmap.h"
 #include "android.h"
 #include "i18n.h"
 #include "ui.h"

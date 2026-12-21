@@ -1,18 +1,17 @@
-/* The second screens RetroDS draws itself, split out of the play session
- * (game.c): Super Metroid's (game_sm.c) and A Link to the Past's
- * (game_alttp.c). What they and game.c share; internal to the three. */
+/* What the play session (game.c) gives every game's second screen
+ * (game_sm.c, game_alttp.c, game_sotn.c, game_smw.c, game_yi.c, game_ff6.c,
+ * game_dc.c): the settings, the core, the screens, a state's blocks, the
+ * logo's draws. Nothing of one game's is here: each game's functions are
+ * static in its file, behind its row of the table of game modules
+ * (modules.h), and the session calls them through gm. */
 #ifndef GAME_SCREENS_H
 #define GAME_SCREENS_H
 
-#include "alttp.h"
 #include "config.h"
 #include "emu.h"
 #include "modules.h"
 #include "paths.h"
 #include "profiles.h"
-#include "smmap.h"
-#include "smw.h"
-#include "yi.h"
 #include "ui.h"
 #include <SDL.h>
 #include <stdbool.h>

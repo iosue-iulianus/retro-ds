@@ -79,7 +79,8 @@ typedef struct Emu {
 
 	/* The game: the CRC32 of its ROM file (the ROM inside a .zip), without
 	 * a 512-byte copier header, as 8 hex digits; a disc's serial
-	 * (disc.h). Profiles, logos and the game's own settings go by it. */
+	 * (disc.h). Its module (modules.h), logos and the game's own settings
+	 * go by it. */
 	char gameCode[GAME_CODE_N];
 	uint32_t fileCrc; /* (SNES) the same, as a number; a disc: the CRC32 of its code */
 	uint32_t romCrc;  /* CRC32 of the ROM as played: patched if it was (profile_dump); a disc: fileCrc */

@@ -9,13 +9,10 @@
 #include "brand.h"
 #include "emu.h"
 #include "mapcap.h"
-#include "alttp.h"
 #include "game_screens.h"
 #include "pause_menu.h"
 #include "sgdb.h"
 #include <zlib.h>
-#include "smmap.h"
-#include "sotn.h"
 #include "hotkeys.h"
 #include "paths.h"
 #include "wipe.h"
@@ -457,7 +454,7 @@ static bool ahead_hold(void) {
 	if (nScreens != 2) return false; /* (one screen: nothing is placed by another) */
 	return gm->ahead_hold && gm->ahead_hold();
 }
-static char subCode[GAME_CODE_N];          /* the profile in use: the game's code */
+static char subCode[GAME_CODE_N];          /* the game's code, which its module goes by */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
 static const char* dump_text(char* buf, size_t n) {
 	const char* name;
@@ -547,7 +544,6 @@ static bool stillValid;
 /* The map button did nothing at the last attempt (A Link to the Past indoors
  * without a map): keep showing the last map, dimmed. */
 static bool mapInactive;
-static bool logoOnly; /* the game has a profile but no map: logo on the second screen */
 /* the profile's logoIf probes match: the logo, the map picture and HUD kept */
 static bool logoForced;
 bool hudHide; /* the profile's hide rectangles are covered now (SM-6) */
@@ -1835,7 +1831,7 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	         (unsigned long long) frameCount, fps, speedPct);
 	/* (whose it is: the capture's picture, the module's own, its system's
 	 * default's, else the logo standing in, or nothing: one screen) */
-	text_add(t, "Second screen: %s%s\n", mapShownIdx >= 0 ? "map / status picture" : gmOwn ? "its module's own: " : gm->draw ? "its system's default's: " : logoOnly ? "logo (logo-only game)" : "none",
+	text_add(t, "Second screen: %s%s\n", mapShownIdx >= 0 ? "map / status picture" : gmOwn ? "its module's own: " : gm->draw ? "its system's default's: " : gm->logoScreen ? "logo (logo-only game)" : "none",
 	         mapShownIdx < 0 && (gmOwn || gm->draw) ? gm->name : "");
 	if (mc) {
 		const char* why = NULL;
@@ -2732,7 +2728,7 @@ static bool scene_black(void) {
 	return true;
 }
 
-/* once a frame, after the profiles' ticks, before the frame's upload */
+/* once a frame, after the module's tick, before the frame's upload */
 static void scene_update(void) {
 	if (nScreens < 2 || cfg->swap) {
 		/* (the game below anyway; the player's own swap back up: at once) */
@@ -3333,7 +3329,7 @@ void draw_logo_at(int s, int dy) {
 		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
 		area.y += dy;
 		ui_image(s, logoTex, logoW, logoH, logoPixel ? "integer" : "fit", &area);
-	} else if (logoOnly) {
+	} else if (gm->logoScreen) {
 		/* no logo to show (none extracted for this game yet): its name */
 		const GameModule* tp = module_own(emu.sys, emu.gameCode);
 		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
@@ -3406,7 +3402,10 @@ void game_picture_part(int s, SDL_Rect src, SDL_Rect dst) {
 
 static void draw_game(void) {
 	/* the second screen is in use: the capture's, the module's own, or its from the start (the logo stands in) */
-	bool mapOn = mc || gmOwn || logoOnly;
+	/* (logoScreen: its module's from the start, the logo until it shows
+	 * something: a PlayStation or Dreamcast game without a module of its own
+	 * too; owner, Nov 25, 2026) */
+	bool mapOn = mc || gmOwn || gm->logoScreen;
 	if (gm->before_draw) gm->before_draw();
 	for (int s = 0; s < nScreens; ++s) {
 		bool showGame = nScreens == 1 ? !(singleShowsMap && mapOn) : (s == game_screen() || !mapOn);
@@ -3735,9 +3734,9 @@ static bool script_read(uint32_t addr, uint8_t* out, int n) {
 
 /* ---------------------------------------------------------------- session */
 
-/* The second screen's set-up for the profile with this code (the game's,
- * or for a compilation the game running in it: subCode): the map capture,
- * the HUD split, the fights' picture. */
+/* The second screen's set-up for the game with this code: its module
+ * (modules.h) opened, or the capture where it has a profile for one and
+ * its own drawing can't open; the game's screen where the module says. */
 static void ss_setup(const char* rom, const char* code) {
 	viewPage = viewDx = viewDy = 0, mapDrag = false, movedKey = 0;
 	mapW = SNES_W;
@@ -3747,7 +3746,6 @@ static void ss_setup(const char* rom, const char* code) {
 	stillValid = false;
 	mapInactive = false;
 	singleShowsMap = false;
-	logoOnly = false;
 	fb_load(); /* GEN-10 */
 	{ /* (the second screen: always on) */
 #ifdef __ANDROID__
@@ -3766,10 +3764,6 @@ static void ss_setup(const char* rom, const char* code) {
 		gm = &gmNow;
 		/* (the capture, where the module has a profile for it and its own drawing isn't up) */
 		mc = gmOwn ? NULL : mapcap_create(rom, lp->capture, true);
-		/* (the second screen its module's from the start: the logo until it
-		 * shows something. A PlayStation or Dreamcast game without a module of
-		 * its own too; owner, Nov 25, 2026) */
-		logoOnly = lp->logoScreen;
 		/* (FF6-6: the game on the first screen, unless the player chose) */
 		uiGameFirst = lp->gameFirst;
 		if (uiGameFirst) ui_layout();
@@ -3787,11 +3781,11 @@ static void ss_setup(const char* rom, const char* code) {
 			fprintf(stderr, "screens: a %s game, on the %s screen (its own Game screen setting)\n", emu.sys->name, *ownScreen ? "bottom" : "top");
 		}
 		if (mc) mapcap_set_still(mc, !map_anim());
-		if (logoOnly) fprintf(stderr, "logo only: %s\n", lp->title ? lp->title : gp.base);
+		if (gm->logoScreen) fprintf(stderr, "logo only: %s\n", lp->title ? lp->title : gp.base);
 		if (mc) {
 			fprintf(stderr, "map profile: %s\n", lp->title);
 			mapcap_size(mc, &mapW, &mapH);
-		} else if (!logoOnly && !gmOwn) {
+		} else if (!gm->logoScreen && !gmOwn) {
 			fprintf(stderr, "no map profile for %s\n", code);
 		}
 	}

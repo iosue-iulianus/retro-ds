@@ -16,7 +16,6 @@
 #include "emu.h"
 #include "system.h"
 #include "disc.h"
-#include "sotn.h"
 #include "cocoon.h"
 #include "esde.h"
 #include "hotkeys.h"
@@ -2330,14 +2329,14 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 		draw_logo_in(scr, NULL, (SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h }, now, 0);
 	} else {
 		/* (none coming: the old one goes by itself. Without this a game with no
-		 * logo and no profile kept the game before's on, waiting, #179) */
+		 * logo and no module kept the game before's on, waiting, #179) */
 		fade_begin(&logoF, false, false, now);
 		/* no logo for it yet (or none extracted for this game): its name in its place */
 		const GameModule* mod = g->supported ? module_own(system_for_path(g->path), g->code) : NULL;
 		int maxW = r.w - ourW - m * 3;
 		if (mod && mod->title) ui_title_block(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, mod->title, px * 8, text);
 	}
-	/* (a game with no profile has no logo either: the note goes where a
+	/* (a game with no module has no logo either: the note goes where a
 	 * game's logo would, at the top right, beside ours) */
 	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
 	char line[400];
@@ -3004,7 +3003,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		} else if (games[i].supported && extracting) {
 			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 4, "Loading logo...", C_DIM);
 		} else {
-			/* no logo to be had (no map profile, or extraction failed): the name */
+			/* no logo to be had (no module with one, or extraction failed): the name */
 			char line[300];
 			fit_text(line, sizeof(line), TF_BOLD, px * 5, games[i].name, t.w - px * 10);
 			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, line, C_TEXT);

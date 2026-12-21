@@ -3,6 +3,7 @@
  * (src/alttp.c, src/alttp_dungeon.c), zoomed, dragged and tapped. Moved
  * out of game.c as it was (Nov 24, 2026). */
 #include "game_screens.h"
+#include "alttp.h"
 #include "android.h"
 #include "i18n.h"
 #include "logo.h"

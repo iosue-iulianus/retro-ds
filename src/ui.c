@@ -992,7 +992,7 @@ static void layout_screens_inner(void);
  * The AYN Thor: the 6" top (2.9 inches tall, against 2.2 on its almost
  * square bottom screen), the map and items below. Two screens of a shape:
  * the first (top or left), as before. */
-bool uiGameFirst; /* the game being played wants the first (top) screen (its profile's gameFirst) */
+bool uiGameFirst; /* the game being played wants the first (top) screen (its module's gameFirst) */
 
 static void layout_screens(void) {
 	layout_screens_inner();
