@@ -24,7 +24,9 @@
 # A failure is said by status (and so by scripts/status.sh and
 # /retrods-status); filing it stays with a session or the coordinator. A
 # case that fails here doesn't fail a branch's check: pr-check.sh reports
-# it as "fails on retrods too".
+# it as "fails on retrods too". The heavy run excuses none of its own (#210):
+# any failing case is FAILED, however long it has failed. It links the cores
+# into its checkout first, and stops when one isn't built (pr-check.sh --full).
 #
 # RETRODS_HEAVY_TREE: another checkout to run in and keep the result in
 # (for trying the script from a branch's worktree).
@@ -35,6 +37,9 @@ dir=$tree/build/heavy-run
 res=$dir/result.txt running=$dir/running log=$dir/log.txt
 
 field() { sed -n "s/^$1: //p" "$res" 2>/dev/null | head -n 1; }
+# the last result: passed or FAILED (one with failing cases is never
+# "passed", whatever it says: those kept before #210 could)
+verdict() { if [ "$(field result)" = passed ] && [ -z "$(field cases)" ]; then echo passed; else echo FAILED; fi; }
 # the run in progress, if its process is still there: "pid commit started"
 alive() {
   local pid
@@ -58,18 +63,19 @@ status)
   head=$(git -C "$tree" rev-parse HEAD 2>/dev/null)
   at="${c:0:8} ($(field when), $(field time))"
   [ "$c" = "$head" ] || at="$at; $(basename "$tree") is now at ${head:0:8}, not run yet"
-  if [ "$(field result)" = passed ]; then
+  if [ "$(verdict)" = passed ]; then
     echo "passed on $at"
   else
     echo "FAILED on $at"
     fc=$(field cases)
     [ -z "$fc" ] || echo "  cases: $fc"
-    echo "  $(field failed)"
+    ff=$(field failed)
+    [ -z "$ff" ] || echo "  $ff"
     echo "  the log: $(field log). To file: a session or the coordinator."
   fi
   ;;
 failed)
-  [ "$(field result)" = FAILED ] && field cases | tr ' ' '\n' | sed '/^$/d'
+  field cases | tr ' ' '\n' | sed '/^$/d'
   exit 0
   ;;
 start)
