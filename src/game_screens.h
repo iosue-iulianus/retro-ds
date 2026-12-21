@@ -85,28 +85,13 @@ void native_view_block(Blob* b);
 void native_view_restore(const uint8_t* d, uint32_t n);
 void alt_view_block(Blob* b);
 void alt_view_restore(const uint8_t* d, uint32_t n);
-void sot_view_block(Blob* b);
-void sot_view_restore(const uint8_t* d, uint32_t n);
 void alt_state_restore(const uint8_t* d, uint32_t n);
 void draw_alt(int s);
 void draw_alt_title(int s);
 int alt_touch(const Pointer* p);
 uint32_t alt_keys(uint32_t keys); /* the game's keys, X taken for the map */
 
-/* ---- Symphony of the Night (game_sotn.c; src/sotn.c, SOTN-2 to 4) */
-extern bool sot;      /* the game is Symphony of the Night */
-void sot_open(const char* rom);
-void sot_free(void);
-void sot_restart(void); /* Restart Game: the logo, the map page */
-void sot_textures(void);
-void sot_tick(void);
-bool sot_map_shown(void); /* the map is up (else the logo, SOTN-1) */
-void draw_sot(int s);
-bool sot_screen_shown(void); /* SotN's map or menu page (else the logo) */
-uint32_t sot_keys(uint32_t keys); /* SOTN-6: Start taken, the presses for the game */
-bool sot_frozen(void);       /* SOTN-6: the game stopped for the menu page */
-bool sot_cover_game(void);   /* SOTN-6: the game screen shows the logo (and no run-ahead: #135) */
-int sot_touch(const Pointer* p); /* SOTN-5: tap and pinch zoom, drag */
+/* ---- the game's logo, for the second screens (game.c) */
 void draw_logo_in(int s, SDL_Rect area); /* the game's logo filling area (game.c) */
 void draw_logo_over(int s, Uint8 alpha); /* the game's logo in its place and at its usual strength (alpha 255; less: coming up), no black behind it (game.c) */
 

@@ -5009,7 +5009,7 @@ msgstr ""
 msgid "with the unchanged game (%s)"
 msgstr ""
 
-#: src/pause_menu.c
+#: src/game_sotn.c
 msgid "With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off."
 msgstr ""
 

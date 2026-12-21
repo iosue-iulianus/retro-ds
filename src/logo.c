@@ -1,5 +1,4 @@
 #include "logo.h"
-#include "sotn.h"
 #include "yi.h"
 #include "emu.h"
 #include "modules.h"
@@ -204,15 +203,17 @@ void logo_drop_path(const char* logoPng, char* out, size_t n) {
  * core and run to its title (its module's logo: wait, pressStart and wait2,
  * or its steps); the picture inside the logo's box is kept as a PNG. */
 bool logo_extract(const char* romPath, const char* gameCode, const char* outPng) {
-	if (sotn_is(gameCode)) {
-		/* SOTN-1: from the disc, no core needed */
+	const GameModule* m = module_own(NULL, gameCode);
+	if (m && m->logo_picture) {
+		/* (made its module's own way: SOTN-1, from the disc, no core needed) */
 		int w = 0, h = 0;
-		uint8_t* rgba = sotn_disc_logo(romPath, &w, &h);
+		const char* from = "";
+		uint8_t* rgba = m->logo_picture(romPath, &w, &h, &cancelAll, &from);
 		char tmp[1100];
 		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
 		bool ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
 		free(rgba);
-		fprintf(stderr, "logo: %s %dx%d from the disc -> %s\n", gameCode, w, h, ok ? outPng : "not made");
+		fprintf(stderr, "logo: %s %dx%d %s -> %s\n", gameCode, w, h, from, ok ? outPng : "not made");
 		return ok;
 	}
 	if (yi_is(gameCode)) {
@@ -226,7 +227,6 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 		fprintf(stderr, "logo: %s %dx%d from the title's day and night -> %s\n", gameCode, w, h, ok ? outPng : "not made");
 		return ok;
 	}
-	const GameModule* m = module_own(NULL, gameCode);
 	const LogoSteps* lg = m ? m->logo : NULL;
 	if (!lg || (!lg->wait && !lg->steps[0].frames)) return false;
 	Emu e = { 0 };
@@ -412,7 +412,7 @@ void logo_request(const char* romPath, const char* gameCode, const char* outPng)
 	if (exists(outPng)) return;
 	const GameModule* m = module_own(NULL, gameCode);
 	const LogoSteps* lg = m ? m->logo : NULL;
-	if (!sotn_is(gameCode) && (!lg || (!lg->wait && !lg->steps[0].frames))) return;
+	if (!(m && m->logo_picture) && (!lg || (!lg->wait && !lg->steps[0].frames))) return;
 	enqueue(romPath, gameCode, outPng);
 }
 

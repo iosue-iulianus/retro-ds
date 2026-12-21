@@ -292,7 +292,7 @@ static void bug_pointer(const Pointer* p) {
 	++bugPtrN;
 }
 uint64_t frameCount;
-static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each session) */
+static bool gameFrozen; /* the game stopped for its module's page (SOTN-6: its menu's; reset each session) */
 
 /* This session's module (modules.h): the game's own with what it leaves
  * NULL filled in from its system's default (module_session), or, when its
@@ -456,7 +456,7 @@ static MapCapture* mc;
 static bool ahead_hold(void) {
 	if (nScreens != 2) return false; /* (one screen: nothing is placed by another) */
 	if (gm->ahead_hold && gm->ahead_hold()) return true;
-	return (sot && sot_cover_game()) || (f6 && ff6_ahead_hold()) || (yiOn && yi_ahead_hold()) || (mw && mw_ahead_hold()) || (alt && alt_ahead_hold());
+	return (f6 && ff6_ahead_hold()) || (yiOn && yi_ahead_hold()) || (mw && mw_ahead_hold()) || (alt && alt_ahead_hold());
 }
 static char subCode[GAME_CODE_N];          /* the profile in use: the game's code */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
@@ -1256,7 +1256,7 @@ static void* screen_blob(size_t* n) {
 	}
 	if (gm->state_save) gm->state_save(&b);
 	alt_state_block(&b);
-	native_view_block(&b), alt_view_block(&b), sot_view_block(&b);
+	native_view_block(&b), alt_view_block(&b);
 	mw_state_block(&b);
 	yi_state_block(&b);
 	*n = b.n;
@@ -1356,7 +1356,6 @@ static void screen_restore_apply(void) {
 		/* (a bug report's replay: the page, zoom and place the player had) */
 		if ((d = blob_find(b, n, "VWSM", &sz))) native_view_restore(d, sz);
 		if ((d = blob_find(b, n, "VWAL", &sz))) alt_view_restore(d, sz);
-		if ((d = blob_find(b, n, "VWSO", &sz))) sot_view_restore(d, sz);
 	}
 	if (debug) fprintf(stderr, "load state: the second screen from it (%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "");
 }
@@ -2952,7 +2951,6 @@ static int map_touch(const Pointer* p) {
 	}
 	if (nat) return native_touch(p);
 	if (alt) return alt_touch(p);
-	if (sot) return sot_touch(p);
 	if (f6) {
 		int t = ff6_touch(p);
 		if (t) return t;
@@ -3439,8 +3437,8 @@ static void draw_game(void) {
 				continue;
 			}
 			if (gm->draw_game && gm->draw_game(s)) continue; /* (the module's, in the game's place: the logo while the game's own menu is the second screen's) */
-			if ((sot && nScreens == 2 && sot_cover_game()) || ff6_cover_game()) {
-				/* SOTN-6, FF6-4: the game's menu is the second screen's: here, the logo */
+			if (ff6_cover_game()) {
+				/* FF6-4: the game's menu is the second screen's: here, the logo */
 				draw_logo_at(s, 0);
 				if (f6) ff6_dim_logo(s);
 				continue;
@@ -3491,9 +3489,6 @@ static void draw_game(void) {
 			/* (ALTTP-7, ALTTP-12: where there's no map, draw_alt shows the logo) */
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			draw_alt(s);
-		} else if (sot && sot_screen_shown()) {
-			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-			draw_sot(s);
 		} else if (f6 && ff6_screen_shown()) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 			draw_ff6(s);
@@ -3832,7 +3827,6 @@ static void ss_setup(const char* rom, const char* code) {
 		module_session(&gmNow, lp, !lp->open || gmOwn);
 		gm = &gmNow;
 		native_open(rom, lp);
-		sot_open(rom);
 		ff6_open(rom, code);
 		mw_open(rom);
 		yi_open(rom);
@@ -3883,7 +3877,6 @@ static void ss_textures(void) {
 	if (gm->textures) gm->textures();
 	native_textures();
 	alt_textures();
-	sot_textures();
 	ff6_textures();
 	mw_textures();
 	yi_textures();
@@ -4067,7 +4060,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	gameTexAll = true;
 	sceneBelow = false, sceneNow = true; /* (#178: the game's first scene's screen at once) */
 	frameCount = 0;
-	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
+	gameFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
 	aheadCut = 0, aheadMs = 0, aheadTimed = 0, aheadOffSaid = false; /* (run-ahead: each game starts with what the setting says) */
 	if (emu_gpu(&emu) && cfg->runAhead > 0) fprintf(stderr, "run-ahead: off for this game (its core draws with the GPU: a state costs more than a frame)\n");
 	else fprintf(stderr, "run-ahead: %s%s\n", cfg->runAhead <= 0 ? "off" : cfg->runAhead == 1 ? "1 frame" : "2 frames", cfg->runAhead > 0 && cfg->frameBuffer ? " (the frame buffer off with it)" : "");
@@ -4321,7 +4314,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ra_test_note(raNoteKind);
 			fprintf(stderr, "script: RA_NOTE: on screen %d (the game's screen is %d)\n", ra_screen(), game_screen());
 		}
-		ui_set_pinch(((gm->pinch && gm->pinch()) || (alt && altPage == 1 && altShown) || (sot && sot_map_shown())) && !menuOpen && nScreens == 2);
+		ui_set_pinch(((gm->pinch && gm->pinch()) || (alt && altPage == 1 && altShown)) && !menuOpen && nScreens == 2);
 		{
 			const char* ld = ui_script_load();
 			if (ld && !state_load(ld)) fprintf(stderr, "could not load %s\n", ld);
@@ -4604,21 +4597,20 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (comboPulse[0] > 0) keys |= K_SELECT, --comboPulse[0];
 		if (comboPulse[1] > 0) keys |= K_START, --comboPulse[1];
 		keys = alt_keys(keys); /* ALTTP-1: X is the second screen's */
-		if (sot && nScreens == 2) keys = sot_keys(keys); /* SOTN-6: Start is the pages' */
 		if (f6) keys = ff6_keys(keys); /* FF6-3: the presses a tap makes */
 		if (mw) keys = mw_keys(keys); /* SMW-11: Select waits while the item falls */
 		if (yiOn) keys = yi_keys(keys); /* YI-15: START presses the game's A */
 		if (gm->keys) keys = gm->keys(keys); /* (the module's: keys taken for its pages, a tap's presses added) */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
-			bool now = (gm->frozen && gm->frozen()) || (sot && sot_frozen());
-			if (now != sotFrozen && audio) {
+			bool now = gm->frozen && gm->frozen();
+			if (now != gameFrozen && audio) {
 				SDL_PauseAudioDevice(audio, now);
 				if (now) SDL_ClearQueuedAudio(audio);
 				else audioQuietUntil = frameCount + 150;
 			}
-			if (sotFrozen && !now) next = SDL_GetPerformanceCounter() / freq;
-			sotFrozen = now;
+			if (gameFrozen && !now) next = SDL_GetPerformanceCounter() / freq;
+			gameFrozen = now;
 			if (now) {
 				ra_idle();
 				ui_clear();
@@ -4964,7 +4956,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (gm->tick) gm->tick();
 		if (nat) native_tick();
 		if (alt) alt_tick();
-		if (sot) sot_tick();
 		if (f6) ff6_tick();
 		if (mw) mw_tick();
 		if (yiOn) yi_tick();
@@ -5189,7 +5180,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	if (gm->close) gm->close(); /* (saves what it keeps beside the save) */
 	native_free();
 	alt_free(); /* (saves what each file has seen) */
-	sot_free();
 	ff6_free();
 	if (uiGameFirst) uiGameFirst = false, ui_layout(); /* (the screens as for every game again) */
 	if (ownScreen) {

@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-bool sot;          /* this game is Symphony of the Night */
+static bool sot;   /* this game is Symphony of the Night (its module is open) */
 static bool sotShown; /* the map is up (else the logo, SOTN-1) */
 static SotnView view;
 static SotnLayout layout;
@@ -67,12 +67,12 @@ typedef struct {
 	uint32_t injectKey;
 	uint8_t viewSet, user, startHeld;
 } SotView;
-void sot_view_block(Blob* b) {
+static void sot_view_block(Blob* b) {
 	if (!sot) return;
 	SotView v = { z, ax, ay, pageX, zoomI, userRoomX, userRoomY, phase, phaseFrames, page, injectFrames, injectGap, injectKey, viewSet, user, startHeld };
 	blob_section(b, "VWSO", &v, sizeof(v));
 }
-void sot_view_restore(const uint8_t* d, uint32_t n) {
+static void sot_view_restore(const uint8_t* d, uint32_t n) {
 	SotView v;
 	if (!sot || n != sizeof(v)) return;
 	memcpy(&v, d, sizeof(v));
@@ -92,13 +92,16 @@ static int map_screen(void) {
 	return nScreens == 2 ? 1 - game_screen() : 0;
 }
 
-void sot_open(const char* rom) {
+static void sot_free(void);
+static bool sot_open(const char* rom, const char* code) {
+	(void) rom, (void) code;
 	sot_free();
-	sot = sotn_is(emu.gameCode);
-	if (sot) fprintf(stderr, "second screen: drawn by RetroDS (Symphony of the Night's map)\n");
+	sot = true;
+	fprintf(stderr, "second screen: drawn by RetroDS (Symphony of the Night's map)\n");
+	return true;
 }
 
-void sot_free(void) {
+static void sot_free(void) {
 	ui_free_image(bgTex);
 	ui_free_image(mapTex);
 	ui_free_image(paneTex);
@@ -122,7 +125,7 @@ void sot_free(void) {
  * opened (SOTN-2). While the disc boots the game's state is the BIOS's
  * leftovers, which "as it was" (loading) would otherwise keep the last
  * map up through. */
-void sot_restart(void) {
+static void sot_restart(void) {
 	sotShown = composed = user = focus = drag = pinch = pageDrag = false;
 	phase = M_OFF, page = 0, pageX = 0, injectFrames = injectGap = 0, startHeld = false;
 	sotn_widen_forget();
@@ -130,7 +133,7 @@ void sot_restart(void) {
 	viewCrc = cursorCrc = 0;
 }
 
-void sot_textures(void) {
+static void sot_textures(void) {
 	ui_free_image(bgTex);
 	ui_free_image(mapTex);
 	ui_free_image(paneTex);
@@ -271,7 +274,7 @@ static void menu_tick(void) {
  * pages) in the castle, the game's elsewhere (the title's "Press Start",
  * Richter's pause); nothing of the player's while the menu opens or
  * closes, and what RetroDS presses for the game */
-uint32_t sot_keys(uint32_t keys) {
+static uint32_t sot_keys(uint32_t keys) {
 	if (!sot) return keys;
 	bool start = keys & K_START, tri = keys & K_X;
 	bool ours = page == 1 || phase != M_OFF || sotn_in_castle(&emu);
@@ -294,15 +297,15 @@ uint32_t sot_keys(uint32_t keys) {
 	return keys;
 }
 
-bool sot_frozen(void) {
+static bool sot_frozen(void) {
 	return sot && phase == M_FROZEN;
 }
 
-bool sot_cover_game(void) {
+static bool sot_cover_game(void) {
 	return sot && (phase != M_OFF || page == 1);
 }
 
-void sot_tick(void) {
+static void sot_tick(void) {
 	if (!sot) return;
 	++curFrame;
 	menu_tick();
@@ -369,12 +372,12 @@ void sot_tick(void) {
 	if (debug) fprintf(stderr, "frame %llu: sotn map composed, %dx%d at %d, rooms %d\n", (unsigned long long) frameCount, cw, ch, k, view.rooms);
 }
 
-bool sot_map_shown(void) {
+static bool sot_map_shown(void) {
 	return sot && sotShown && composed;
 }
 
 /* the second screen is SotN's own (the map or the menu page), not the logo */
-bool sot_screen_shown(void) {
+static bool sot_screen_shown(void) {
 	return sot && (sot_map_shown() || page == 1 || pageX > 0.001f || phase != M_OFF);
 }
 
@@ -472,7 +475,7 @@ static SDL_Rect dots_rect(int s) {
 	return (SDL_Rect) { r.w / 2 - d - gap / 2, y, d * 2 + gap, d };
 }
 
-int sot_touch(const Pointer* p) {
+static int sot_touch(const Pointer* p) {
 	int s = map_screen();
 	if (nScreens != 2 || !sot_screen_shown()) return 0;
 	SDL_Rect r = screens[s].rect;
@@ -688,7 +691,7 @@ static void draw_menu_page(int s, int dx) {
 	}
 }
 
-void draw_sot(int s) {
+static void draw_sot(int s) {
 	SDL_Rect r = screens[s].rect;
 	sot_step();
 	/* the pages slide to where they're going (or follow the finger) */
@@ -716,6 +719,52 @@ void draw_sot(int s) {
 }
 
 /* ---- the module (modules.h) */
+
+/* the second screen: the map or the menu page (SOTN-2 to 7), on black; else the logo (SOTN-1) */
+static bool sot_draw(int s) {
+	if (!sot_screen_shown()) return false;
+	ui_fill(s, (SDL_Rect) { 0, 0, screens[s].rect.w, screens[s].rect.h }, (SDL_Color) { 0, 0, 0, 255 });
+	draw_sot(s);
+	return true;
+}
+
+/* SOTN-6: the game's menu is the second screen's: on the game's, the logo */
+static bool sot_draw_game(int s) {
+	if (nScreens != 2 || !sot_cover_game()) return false;
+	draw_logo_at(s, 0);
+	return true;
+}
+
+/* SOTN-6: Start is the pages' (with two screens) */
+static uint32_t sot_session_keys(uint32_t keys) {
+	return nScreens == 2 ? sot_keys(keys) : keys;
+}
+
+static void sot_state_load(const uint8_t* b, size_t n, bool replay) {
+	uint32_t sz;
+	const uint8_t* d;
+	if (replay && (d = blob_find(b, n, "VWSO", &sz))) sot_view_restore(d, sz);
+}
+
+/* #135: with Video clips on it takes the Duo's high performance mode at 1
+ * frame as at 2 (most of its cost is the state, whatever the frames), and
+ * below that run-ahead turned itself off in the owner's play; without
+ * clips it holds everywhere (the owner, Dec 17, 2026) */
+static const char* sot_run_ahead_note(void) {
+	if (cfg->clipSeconds <= 0 || cfg->runAhead < 1) return NULL;
+	static bool said; /* (once: for a test's log) */
+	if (!said) fprintf(stderr, "menu: Run-ahead's note is Symphony of the Night's on the Duo (clips on: high performance mode)\n");
+	said = true;
+	return N_("With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.");
+}
+
+/* SOTN-1: the logo from the disc, no core needed */
+static uint8_t* sot_logo_picture(const char* rom, int* w, int* h, volatile bool* cancel, const char** from) {
+	(void) cancel;
+	*from = "from the disc";
+	return sotn_disc_logo(rom, w, h);
+}
+
 /* Symphony of the Night (docs/games/symphony-of-the-night.md): the castle
  * map as the game draws it, and the game's own menu moved to the second
  * screen. (No title: it never had a profile, so its page and SteamGridDB's
@@ -728,4 +777,20 @@ const GameModule sotnModule = {
 	.help = N_("The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."),
 	.secondScreen = true,
 	.logoScreen = true,
+	.open = sot_open,
+	.close = sot_free,
+	.textures = sot_textures,
+	.keys = sot_session_keys,
+	.frozen = sot_frozen,
+	.tick = sot_tick,
+	.draw = sot_draw,
+	.draw_game = sot_draw_game,
+	.touch = sot_touch,
+	.pinch = sot_map_shown,
+	.ahead_hold = sot_cover_game, /* (SOTN-6: while the game's screen shows the logo) */
+	.state_save = sot_view_block,
+	.state_load = sot_state_load,
+	.restart = sot_restart,
+	.run_ahead_note = sot_run_ahead_note,
+	.logo_picture = sot_logo_picture,
 };

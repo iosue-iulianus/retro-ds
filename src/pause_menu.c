@@ -2168,10 +2168,8 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 			 * speed in medium (15.0 ms a frame; 18.0 and 51 frames a second
 			 * below it), and with Video clips on, a millisecond more a frame,
 			 * only in high (13.7 ms; 16.1 and 56 in medium); below that it
-			 * lowers itself to 1. Symphony of the Night holds everywhere
-			 * without clips; with them it takes high at 1 frame as at 2 (most
-			 * of its cost is the state, whatever the frames), and below that
-			 * run-ahead turned itself off in the owner's play. */
+			 * lowers itself to 1. (Symphony of the Night's: its module's,
+			 * game_sotn.c.) */
 			const char* device;
 			int mm;
 			const bool clips = cfg->clipSeconds > 0;
@@ -2180,16 +2178,15 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 				const char* own = gm->run_ahead_note();
 				if (own) note = own;
 			}
-			if (!off && !strcmp(key, "run_ahead") && ((yiOn && cfg->runAhead >= 2) || (sot && clips && cfg->runAhead >= 1)) && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
+			if (!off && !strcmp(key, "run_ahead") && yiOn && cfg->runAhead >= 2 && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
 				static int said; /* (once each: for a test's log) */
-				int which = sot ? 4 : clips ? 2 : 1;
+				int which = clips ? 2 : 1;
 				if (!(said & which)) {
 					said |= which;
-					fprintf(stderr, "menu: Run-ahead's note is %s's on the Duo (%s performance mode%s)\n", sot ? "Symphony of the Night" : "Yoshi's Island", clips ? "clips on: high" : "medium", sot ? "" : " for 2 frames");
+					fprintf(stderr, "menu: Run-ahead's note is %s's on the Duo (%s performance mode%s)\n", "Yoshi's Island", clips ? "clips on: high" : "medium", " for 2 frames");
 				}
-				note = sot ? N_("With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.")
-				     : clips ? N_("With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.")
-				             : N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
+				note = clips ? N_("With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.")
+				     : N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
 			}
 		}
 	}
@@ -3279,7 +3276,6 @@ static bool activate(int item, enum GameExit* exitTo) {
 		ra_reset();
 		mapShownIdx = -1; /* back to the logo until the next map */
 		if (gm->restart) gm->restart(); /* (the module's own, the same) */
-		if (sot) sot_restart(); /* (Symphony of the Night's own, the same) */
 		menuOpen = false;
 		ui_osd("Game restarted");
 		break;
