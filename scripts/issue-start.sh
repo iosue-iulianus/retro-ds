@@ -26,6 +26,8 @@ link_deps() {
   [ -e "$1/build/host/bsnes_libretro.so" ] || ln -sf "$cores/bsnes/bsnes_libretro.so" "$1/build/host/bsnes_libretro.so"
   [ -e "$1/build/host/swanstation_libretro.so" ] ||
     ln -sf "$cores/swanstation/build-host/swanstation_libretro.so" "$1/build/host/swanstation_libretro.so"
+  [ -e "$1/build/host/flycast_libretro.so" ] ||
+    ln -sf "$cores/flycast/build-host/flycast_libretro.so" "$1/build/host/flycast_libretro.so"
   [ -e "$cores/bsnes/bsnes_libretro.so" ] || echo "issue-start: no cores in $cores yet: scripts/build-cores.sh from the main checkout" >&2
 }
 

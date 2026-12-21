@@ -196,6 +196,68 @@ are any.
   2026), as do the player's markers. US ROMs first; other regions when
   asked for.
 
+### The Dreamcast (#171)
+
+- **Flycast's core inside RetroDS, not a sister app** (Dec 19, 2026).
+  The investigation found both possible; the owner chose the core: one
+  app, Dreamcast games in RetroDS's own list, and the way open to a full
+  second screen for a game later. RetroDC is the name and logo of these
+  games' start animation, not a separate app.
+- **The second screen is the game's VMU** (Dec 19, 2026), for every
+  Dreamcast game: its 48 x 32 pixels drawn whole, in the VMU's own
+  colours (dark pixels on its grey-green glass). Why: the console really
+  had this second screen, so it is from the game itself with no mapping
+  game by game. Black until the game first draws on it: no name, no logo.
+- **The game on top, the VMU below** (Dec 19, 2026): the television
+  above, the VMU in the pad below, as the console was, whatever the
+  screens' shapes and whatever screen the player chose for the other
+  games ("games are launching on the bottom screen by default. They
+  should go to the top"). A Dreamcast game's screen is a setting of its
+  own (`dc_game_screen`; the pause menu's Game screen row and the swap
+  hotkey change it), the top until the player changes it.
+- **The start animation is always on the top screen** (Dec 19, 2026),
+  wherever the game then plays.
+- **The VMU's 48 x 32 only, no icon strip** (Dec 19, 2026): a VMU in a
+  controller shows a strip of its four icons (file, game, clock, flash)
+  above the picture, which makes its glass nearly square. The owner: "i
+  don't think any games use those icons so maybe we should leave it out
+  and just draw the 48x32".
+- **No VMU Pro sync while it's docked** (Dec 19, 2026): the device test
+  showed an app keeps running on Wi-Fi while the Dreamcast uses the VMU
+  Pro as its card, so saves could sync in the background during play on
+  the console. The owner: "Sounds nice in theory but lets drop that".
+  Sync is a step the player takes.
+- **The start:** the dot-trail take of the RetroDC logo, "beta" under DC
+  as RetroDX has, the animation first and the game after it (the logo has
+  the game's screen) (Dec 19, 2026). The beep picked with it is gone
+  (Dec 21, below).
+- **Names:** a disc's title without its version number (Dec 19, 2026).
+- **Flycast's options are offered,** the picture's resolution first
+  (Dec 19, 2026); which others isn't settled.
+- **The VMU at the real VMU's size** (Dec 19, 2026): 1x is its 37 mm on
+  the handheld's screen; the setting offers 2x and the largest that fits.
+- **The controller round it, an exception to Philosophy 3** (Dec 19,
+  2026): the VMU sits in the pad's window, the pad's face over the whole
+  second screen with Dreamcast-style details (the long curve under the
+  window), a black pad in the dark theme and a white one in the light,
+  on until the player turns it off. Drawn by the app from plain shapes:
+  no picture is shipped. Why an exception: the pad is not from the game;
+  the owner wants the VMU where it was.
+- **Flycast's options offered** (Dec 19, 2026): the picture's resolution,
+  anisotropic filtering, the cable (television or VGA), the region,
+  widescreen. Not offered: texture upscaling, frame skipping.
+- **No beep at a Dreamcast game's start** (Dec 21, 2026): the VMU's
+  power-on beep with the start animation was picked on Dec 19 and built
+  (a tone measured from the owner's recording, then a setting to turn it
+  off); the owner took it out: "I do want to get rid of the vmu beep at
+  game start altogther, it was a bad idea".
+- **The controller's Start is a whole triangle,** its point down, not one
+  with a flat foot (Dec 19, 2026).
+- **The start animation is built** (Dec 19, 2026, `src/retrodc_launch.c`):
+  as RetroDX's, drawn in the game list on the screen the game will have,
+  then the game with no band. D, C and "beta" are wiped in from the left
+  (the mockup's clip drew their outlines first).
+
 ## The app's look and menus
 
 The menus as they are today are `docs/MENUS.md`; this is why.

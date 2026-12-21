@@ -129,7 +129,7 @@ bool bug_finish(const char* note, char* out, size_t outSize);
 void save_prefs(void);
 void game_keys_reload(void);
 void write_setting(const char* path, const char* header, const Config* c, const Setting* st);
-void game_setting_rows(bool smw, bool yi, bool ff6, bool twoScreens, const char* keys[N_PAGES][ROW_MAX], int n[N_PAGES]);
+void game_setting_rows(bool smw, bool yi, bool ff6, bool dc, bool twoScreens, const char* keys[N_PAGES][ROW_MAX], int n[N_PAGES]);
 void prefs_file(char* out, size_t n);
 void commit_current(const char* key);
 void setting_applied(const Setting* st);

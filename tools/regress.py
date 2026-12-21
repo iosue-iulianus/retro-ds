@@ -92,6 +92,7 @@ APP_ASAN = os.path.join(ROOT, "build", "asan", "retrods")
 APP_LOCAL = os.path.join(ROOT, "build", "local", "retrods")   # make app-local: a case's "app": "local"
 CORE = os.path.join(ROOT, "build", "host", "bsnes_libretro.so")
 PSX_CORE = os.path.join(ROOT, "build", "host", "swanstation_libretro.so")
+DC_CORE = os.path.join(ROOT, "build", "host", "flycast_libretro.so")   # (#171: Dreamcast games)
 SCREENS = {"top": ((look.WIN[0] - look.TOP[0]) // 2, 0, look.TOP[0], look.TOP[1]),
            "bottom": ((look.WIN[0] - look.BOTTOM[0]) // 2, look.TOP[1], look.BOTTOM[0], look.BOTTOM[1])}
 SAN_ERR = re.compile(r"(ERROR: AddressSanitizer[^\n]*|runtime error:[^\n]*|ERROR: LeakSanitizer[^\n]*)")
@@ -504,7 +505,7 @@ def logo_cache():
     h = hashlib.sha1()
     for f in ("src/logo.c", "src/yi.c", "src/game_yi.c", "src/sotn.c", "src/disc.c", "src/profiles.c", "src/emu.c"):
         h.update(open(os.path.join(ROOT, f), "rb").read())
-    for core in (CORE, PSX_CORE):
+    for core in (CORE, PSX_CORE, DC_CORE):
         if os.path.exists(core):
             st = os.stat(core)
             h.update(("%s %d %d" % (os.path.realpath(core), st.st_size, int(st.st_mtime))).encode())
@@ -613,7 +614,7 @@ def run_app(case, args, workdir, res):
         # them: Symphony of the Night's fresh boot, issue #29)
         if os.path.exists(APP_ASAN):
             app = APP_ASAN
-            env.update(games.sanitizer_env(), RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
+            env.update(games.sanitizer_env(), RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE, RETRODS_DC_CORE=DC_CORE)
             res["notes"].append("with the sanitizers")
         else:
             res["notes"].append("NO sanitizers (make app-asan)")
@@ -624,7 +625,7 @@ def run_app(case, args, workdir, res):
             res["error"] = "no %s (make app-local)" % APP_LOCAL
             return
         app = APP_LOCAL
-        env.update(RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE)
+        env.update(RETRODS_CORE=CORE, RETRODS_PSX_CORE=PSX_CORE, RETRODS_DC_CORE=DC_CORE)
     if case.get("ra_offline"):
         # (RetroAchievements offline: Super Metroid's set and badges, games.ra_offline_env; #84)
         ra = games.ra_offline_env(signed_out=case["ra_offline"] == "signed_out")
@@ -755,7 +756,7 @@ def run_harness(case, args, workdir, res):
     asan = case.get("sanitize") and os.path.exists(HARNESS_ASAN)
     if case.get("sanitize"):
         res["notes"].append("with the sanitizers" if asan else "NO sanitizers (make tools-asan)")
-    core = PSX_CORE if games.GAMES[tag][5] == "psx" else CORE
+    core = {"psx": PSX_CORE, "dreamcast": DC_CORE}.get(games.GAMES[tag][5], CORE)
     env = dict(os.environ, **games.sanitizer_env())
     if games.bios_dir():
         env["RETRODS_BIOS_DIR"] = games.bios_dir()

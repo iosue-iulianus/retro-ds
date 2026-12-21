@@ -16,6 +16,12 @@ leak:swrast_dri.so
 # start-up, in every run. The driver's own.
 leak:libnvwgf2umx.so
 
+# WSL's Direct3D 12 core, under Mesa's D3D12 driver: the GL context Flycast
+# draws in (src/emu_gl.c, Dreamcast games only; on the Duo it's Adreno's): one
+# 64 KB block, the same in a fresh boot as in a whole soak (Dec 21, 2026, #171).
+# The driver's own.
+leak:libd3d12core.so
+
 # bsnes: SuperFamicom::Interface::cheats keeps each cheat code it is given
 # and never frees it, 48 bytes a code each time the codes are set (the
 # harness's `ff6 fight`, a player's Cheats). The core's own: RetroDS patches

@@ -8,6 +8,9 @@ static const char* const snesExts[] = { "sfc", "smc", "swc", "fig", NULL };
 /* (a disc is its .cue, .chd or .pbp: the .bin files a cue lists aren't
  * games on their own) */
 static const char* const psxExts[] = { "cue", "chd", "pbp", NULL };
+/* (a GD-ROM is its .gdi, which lists its tracks' files; a .chd would be
+ * taken for a PlayStation disc by its name: not yet) */
+static const char* const dcExts[] = { "gdi", NULL };
 
 static const System systems[SYS_COUNT] = {
 	[SYS_SNES] = {
@@ -32,6 +35,18 @@ static const System systems[SYS_COUNT] = {
 		.biosMd5 = "490f666e1afb15b7362b406ed1cea246",
 		.ramBase = 0x80000000,
 		.ramMask = 0x1FFFFF,
+	},
+	[SYS_DC] = {
+		.id = SYS_DC,
+		.key = "dreamcast",
+		.name = "Dreamcast",
+		.exts = dcExts,
+		.fullPath = true,
+		.coreCopies = 1,
+		/* (no BIOS asked for: Flycast has one built in) */
+		.ramBase = 0x8C000000,
+		.ramMask = 0xFFFFFF,
+		.gpu = true,
 	},
 };
 

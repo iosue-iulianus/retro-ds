@@ -8,6 +8,7 @@
 #include "ui.h"
 #include "logo.h"
 #include "brand.h"
+#include "retrodc_launch.h"
 #include "retrodx_launch.h"
 #include "wipe.h"
 #include "menus.h"
@@ -302,6 +303,27 @@ static Uint32 scanStart, scanDrawn;
 static int scanFiles;
 static void scan_progress(void);
 
+/* A disc dump's version off its name ("Sonic Adventure 2 v1.008": the
+ * owner, Dec 19, 2026: the title, no version numbers): a word that is v,
+ * digits, a dot, digits. */
+static void strip_version(char* name) {
+	for (char* p = name; *p; ++p) {
+		if (*p != 'v' || (p > name && p[-1] != ' ')) continue;
+		char* q = p + 1;
+		if (*q < '0' || *q > '9') continue;
+		while (*q >= '0' && *q <= '9') ++q;
+		if (*q != '.' || q[1] < '0' || q[1] > '9') continue;
+		++q;
+		while (*q >= '0' && *q <= '9') ++q;
+		if (*q && *q != ' ') continue;
+		while (*q == ' ') ++q;
+		memmove(p, q, strlen(q) + 1);
+		size_t n = strlen(name);
+		while (n && name[n - 1] == ' ') name[--n] = 0;
+		return;
+	}
+}
+
 /* Drops the tags from a file name, "(USA)", "(En,Fr,De)", "[!]" and the
  * like (name_tags = 1 keeps them): the flag tells regional copies apart.
  * A name that is nothing but tags is left as it is. */
@@ -412,6 +434,11 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		snprintf(g.path, sizeof(g.path), "%s", full);
 		if (!game_code(g.path, &st, g.code)) continue;
 		g.supported = profile_find(g.code) != NULL || sotn_is(g.code); /* (Symphony of the Night: its own module, no profile) */
+		{
+			/* (every Dreamcast game: the console's own second screen, its VMU, is the second screen) */
+			const System* gs = system_for_path(g.path);
+			if (gs && gs->id == SYS_DC) g.supported = true;
+		}
 #ifdef RETRODS_SIDE_CODES
 		/* a side build lists only its game's releases (the Makefile's SIDE_CODES) */
 		if (!strstr(RETRODS_SIDE_CODES, g.code)) continue;
@@ -431,6 +458,7 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		const MapProfile* prof = profile_find(g.code);
 		if (prof && prof->listName) snprintf(g.name, sizeof(g.name), "%s", prof->listName);
 		if (!cfg->nameTags) strip_tags(g.name);
+		if (!cfg->nameTags && system_for_path(g.path) && system_for_path(g.path)->id == SYS_DC) strip_version(g.name);
 		if (nGames == capGames) {
 			capGames = capGames ? capGames * 2 : 64;
 			games = realloc(games, sizeof(*games) * capGames);
@@ -702,9 +730,26 @@ static void scan(Config* cfg) {
 		if (!cfg->psxDir[0]) scan_siblings(cfg, d); /* (no PlayStation folder chosen: the one beside) */
 	}
 	if (cfg->psxDir[0]) scan_dir(cfg, cfg->psxDir, 0);
+	{
+		/* the Dreamcast's games: a "dreamcast" folder beside the Super
+		 * Nintendo's (no folder setting of its own yet; with a PlayStation
+		 * folder chosen the folders beside aren't looked through above) */
+		char dc[1100];
+		snprintf(dc, sizeof(dc), "%s", cfg->romDir);
+		char* colon = strchr(dc, ':');
+		if (colon) *colon = 0;
+		size_t len = strlen(dc);
+		while (len > 1 && dc[len - 1] == '/') dc[--len] = 0;
+		char* slash = strrchr(dc, '/');
+		struct stat st;
+		if (slash && cfg->psxDir[0]) {
+			snprintf(slash + 1, sizeof(dc) - (size_t) (slash + 1 - dc), "%s", system_get(SYS_DC)->key);
+			if (!stat(dc, &st) && S_ISDIR(st.st_mode)) scan_dir(cfg, dc, 0);
+		}
+	}
 	retrodx_scan(cfg, add_xbox, cfg); /* (the Xbox games folder: NFL 2K5, played in RetroDX) */
 	code_cache_save(cfg);
-	qsort(games, nGames, sizeof(*games), cmp_games);
+	if (nGames > 1) qsort(games, nGames, sizeof(*games), cmp_games); /* (none found: no list to sort, and no pointer to give qsort) */
 	/* (no region flags yet: SNES game codes are checksums, with no region
 	 * letter to tell one release of a game from another's) */
 	for (int i = 0; i < nGames; ++i) games[i].flag = -1;
@@ -773,7 +818,7 @@ static int draw_brand(int scr, int id, int x, int y, int h) {
 	if (id == BRAND_LOGO || id == BRAND_LOGO_LIGHT) {
 		/* (#95: where the underline leaves from and comes back to) */
 		wipe_brand_at(scr, a);
-		if (rdx_launch_brand_hidden()) return w; /* (#130: it glides from here, drawn by the animation) */
+		if (rdx_launch_brand_hidden() || rdc_launch_brand_hidden()) return w; /* (#130, #171: it glides from here, drawn by the animation) */
 		int l = id == BRAND_LOGO_LIGHT;
 		if (wipe_brand_bare()) {
 			if (!bareTex[l][0] && !bareTex[l][1]) {
@@ -2032,7 +2077,7 @@ static void draw_preview_art(Config* cfg, int scr, int sel) {
 			SDL_Surface* b = wipe_bare_logo(false);
 			if (b) art_set(&brandShadeBare, b, true);
 		}
-		if (!rdx_launch_brand_hidden()) /* (#130: it glides from here, drawn by the animation) */
+		if (!rdx_launch_brand_hidden() && !rdc_launch_brand_hidden()) /* (#130, #171: it glides from here, drawn by the animation) */
 			draw_shaded(scr, wipe_brand_bare() && art_ready(&brandShadeBare) ? &brandShadeBare : &brandShade, at, (int) px, 255);
 		brandBottom = y + h;
 	}
@@ -3232,6 +3277,8 @@ static const struct { const char* title; const char* what; } supportedGames[] = 
 	{ "Super Mario World", N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar.") },
 	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use.") },
 	{ "Final Fantasy III (VI)", N_("Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen.") },
+	/* (#171: every Dreamcast game has the same second screen, its VMU) */
+	{ "Dreamcast games (Beta)", N_("Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size.") },
 	/* (the owner, Dec 14, 2026: through RetroDX, from the Xbox games folder; #128) */
 	{ "NFL 2K5 (Beta)", N_("Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap.") },
 };
@@ -3248,7 +3295,7 @@ static const struct { const char* title; const char* what; } helpTopics[] = {
 #endif
 	{ N_("The second screen"), N_("The games on the Supported Games tab show a second screen of their own, drawn from the game; any other game plays on one screen, its logo on the other.") },
 	{ N_("The game list"), N_("A: a game's page. X: play it straight away. Y: its art (with SteamGridDB on). R2: the buttons at the bottom, list or grid among them, L2 back. START: Settings. SELECT: this help.") },
-	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
+	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
 };
 static int helpTab; /* 0 General, 1 Supported Games */
 
@@ -7063,6 +7110,7 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 	int pressY = 0, pressScroll = 0;
 	int chosen = -1;
 	int waiting = -1; /* chosen, but its logo or map border isn't made yet */
+	int dcPending = -1; /* a Dreamcast game chosen: RetroDC's start animation plays first (#171) */
 	int prioSel = -2, prioScroll = -1; /* the queue last ordered for these */
 	logo_pause(false); /* (back from a game: the rest of the logos) */
 	bool quit = false, osQuit = false; /* (osQuit: the system's, not the player's) */
@@ -7131,6 +7179,25 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 		                                      !setupOpen && !updatesOpen) ||
 		            (settingsOpen && setPage == SP_INTEGRATIONS && paneSel == RDX_GROUP)); /* (Integrations' RetroDX: its green too) */
 
+		if (rdc_launch_active() && !rdc_launch_snapshot_due()) {
+			/* #171: RetroDC's start animation in place of the list (nothing
+			 * pressed meanwhile counts), then the game, with no band: the
+			 * animation was its start */
+			Pointer p;
+			while (ui_next_pointer(&p)) {
+			}
+			if (!rdc_launch_done()) {
+				ui_clear();
+				rdc_launch_draw();
+				list_present();
+				wipe_pace();
+				continue;
+			}
+			rdc_launch_stop();
+			logo_pause(true);
+			chosen = dcPending, dcPending = -1;
+			continue;
+		}
 		if (!retrodx_active() && rdx_launch_active() && !rdx_launch_snapshot_due()) {
 			/* #130: RetroDX's launch animation in place of the list (nothing
 			 * pressed meanwhile counts). Over, in the test (rdx_launch_test):
@@ -7714,6 +7781,15 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			else fprintf(stderr, "retrodx: (test) no launch animation (Game start animation is Off): handed over at once\n");
 			chosen = -1;
 		}
+		if (chosen >= 0 && system_for_path(games[chosen].path) && system_for_path(games[chosen].path)->id == SYS_DC && rdc_launch_start(cfg)) {
+			/* (#171: a Dreamcast game: RetroDS's logo becomes RetroDC on the
+			 * game's screen, then the game starts; with the animation off,
+			 * the band as for any game) */
+			fprintf(stderr, "retrodc: the start animation for %s\n", games[chosen].name);
+			FILE* lf = fopen(lastFile, "w");
+			if (lf) fprintf(lf, "%s\n", games[chosen].path), fclose(lf);
+			dcPending = chosen, chosen = -1;
+		}
 		if (chosen >= 0) {
 			/* (#170: the band leaves from the key the game was started with: the page's, or the
 			 * game's row or tile on the list) */
@@ -7788,8 +7864,14 @@ bool library_run(Config* cfg, char* outPath, size_t outSize) {
 			ui_clear();
 			rdx_launch_draw();
 		}
+		if (rdc_launch_snapshot_due()) {
+			/* (#171: the same for RetroDC's) */
+			rdc_launch_snapshot();
+			ui_clear();
+			rdc_launch_draw();
+		}
 		list_present();
-		if (wipe_active() || rdx_launch_active()) wipe_pace();
+		if (wipe_active() || rdx_launch_active() || rdc_launch_active()) wipe_pace();
 		else list_wait();
 		list_mark(LP_WAIT);
 	}

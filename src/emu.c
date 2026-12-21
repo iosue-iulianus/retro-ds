@@ -1,6 +1,7 @@
 /* RetroDS's emulator: a libretro core loaded from a .so (see emu.h). */
 #include "emu.h"
 #include "disc.h"
+#include "emu_gl.h"
 #include "libretro.h"
 #include "patch.h"
 
@@ -53,8 +54,28 @@ typedef struct EmuCore {
 	void* (*get_memory_data)(unsigned);
 	size_t (*get_memory_size)(unsigned);
 	void (*hide)(int, int, int); /* RetroDS's bsnes patch: retrods_hide (NULL in other cores) */
+	/* RetroDS's Flycast patch: the VMU's screen, 48 x 32 bytes (0: a lit
+	 * pixel), the last row first, and how often the game has written it */
+	const uint8_t* (*vmu_screen)(int, uint64_t*);
 	char name[64];
 	unsigned cheats; /* codes given to the core */
+	char saveDir[1200]; /* where the core keeps the player's saves itself ("": its own folder) */
+	bool optionsNew;    /* the core is told once that its options changed (GET_VARIABLE_UPDATE) */
+
+	/* A core that draws with the GPU (System.gpu): every call into it runs
+	 * on a thread of its own, where its context (emu_gl.h) stays current,
+	 * so no caller's thread ever has two contexts to switch between. */
+	bool gpu;
+	struct retro_hw_render_callback hw;
+	bool hwAsked;
+	EmuGl* gl;
+	pthread_t thread;
+	bool threadOn;
+	pthread_mutex_t jobLock;
+	pthread_cond_t jobCond, jobDone;
+	void (*job)(Emu*, void*);
+	void* jobArg;
+	bool jobBusy, quit;
 } EmuCore;
 
 static pthread_mutex_t coresLock = PTHREAD_MUTEX_INITIALIZER;
@@ -74,6 +95,71 @@ static bool debugLog(void) {
 	static int on = -1;
 	if (on < 0) on = getenv("RETRODS_DEBUG") != NULL;
 	return on;
+}
+
+/* ------------------------------------------------------------ calls into a core
+ * fn(e, arg) with the core's callbacks answering for e: on the caller's
+ * thread, or for a GPU core on the core's own, waited for. */
+
+static void* core_thread(void* arg) {
+	Emu* e = arg;
+	EmuCore* c = e->core;
+	cur = e;
+	pthread_mutex_lock(&c->jobLock);
+	for (;;) {
+		while (!c->jobBusy && !c->quit) pthread_cond_wait(&c->jobCond, &c->jobLock);
+		if (!c->jobBusy) break;
+		void (*fn)(Emu*, void*) = c->job;
+		void* a = c->jobArg;
+		pthread_mutex_unlock(&c->jobLock);
+		fn(e, a);
+		pthread_mutex_lock(&c->jobLock);
+		c->jobBusy = false;
+		pthread_cond_broadcast(&c->jobDone);
+	}
+	pthread_mutex_unlock(&c->jobLock);
+	return NULL;
+}
+
+static bool core_thread_start(Emu* e) {
+	EmuCore* c = e->core;
+	pthread_mutex_init(&c->jobLock, NULL);
+	pthread_cond_init(&c->jobCond, NULL);
+	pthread_cond_init(&c->jobDone, NULL);
+	pthread_attr_t attr;
+	pthread_attr_init(&attr);
+	pthread_attr_setstacksize(&attr, 8u << 20); /* (Android's default is 1 MB: the core draws on this thread) */
+	c->threadOn = pthread_create(&c->thread, &attr, core_thread, e) == 0;
+	pthread_attr_destroy(&attr);
+	return c->threadOn;
+}
+
+static void core_thread_stop(EmuCore* c) {
+	if (!c->threadOn) return;
+	pthread_mutex_lock(&c->jobLock);
+	c->quit = true;
+	pthread_cond_signal(&c->jobCond);
+	pthread_mutex_unlock(&c->jobLock);
+	pthread_join(c->thread, NULL);
+	c->threadOn = false;
+	pthread_mutex_destroy(&c->jobLock);
+	pthread_cond_destroy(&c->jobCond);
+	pthread_cond_destroy(&c->jobDone);
+}
+
+static void on_core(Emu* e, void (*fn)(Emu*, void*), void* arg) {
+	EmuCore* c = e->core;
+	if (!c->threadOn) {
+		ENTER(e);
+		fn(e, arg);
+		LEAVE();
+		return;
+	}
+	pthread_mutex_lock(&c->jobLock);
+	c->job = fn, c->jobArg = arg, c->jobBusy = true;
+	pthread_cond_signal(&c->jobCond);
+	while (c->jobBusy) pthread_cond_wait(&c->jobDone, &c->jobLock);
+	pthread_mutex_unlock(&c->jobLock);
 }
 
 void emu_set_cores(SysId sys, const char* const* paths, int n, const char* cache) {
@@ -474,10 +560,60 @@ static const struct {
 	{ "swanstation_Console_Region", "Auto" },
 	{ "swanstation_BIOS_PatchFastBoot", "false" },
 	{ "swanstation_Display_ShowOSDMessages", "false" },
+	/* Flycast: its built-in BIOS when the player has none (it uses a real
+	 * one in the system folder when there is one), the picture at the
+	 * console's own size (it's read back each frame: emu_gl.h), a VMU in
+	 * the first pad's first slot and a rumble pack in its second, one VMU
+	 * file a game (named by the disc's product number), the VMU's beeps,
+	 * and nothing of its own drawn over the picture (RetroDS shows the VMU
+	 * on the second screen) */
+	{ "reicast_hle_bios", "disabled" },
+	{ "reicast_internal_resolution", "640x480" },
+	{ "reicast_alpha_sorting", "per-triangle (normal)" },
+	{ "reicast_device_port1_slot1", "VMU" },
+	{ "reicast_device_port1_slot2", "Purupuru" },
+	{ "reicast_per_content_vmus", "VMU A1" },
+	{ "reicast_vmu_sound", "enabled" },
+	{ "reicast_vmu1_screen_display", "disabled" },
+	{ "reicast_threaded_rendering", "enabled" },
+	/* one call of the core is one of the console's frames (a vblank), drawn
+	 * or not: RetroDS calls it 60 times a second. Without this a call lasts
+	 * until the game draws, and a game drawing 30 frames a second ran at
+	 * twice its speed (Code: Veronica in play, on the owner's Duo, Dec 19,
+	 * 2026; its title and menus draw 60 and looked right) */
+	{ "reicast_vblank_pacing", "enabled" },
 };
+
+/* (the player's own, over those: emu_option_set) */
+static struct {
+	char key[48], value[48];
+} playerOptions[8];
+
+void emu_option_set(const char* key, const char* value) {
+	int free = -1;
+	for (int i = 0; i < 8; ++i) {
+		if (!strcmp(playerOptions[i].key, key)) {
+			if (value) snprintf(playerOptions[i].value, sizeof(playerOptions[i].value), "%s", value);
+			else playerOptions[i].key[0] = 0;
+			return;
+		}
+		if (free < 0 && !playerOptions[i].key[0]) free = i;
+	}
+	if (value && free >= 0) {
+		snprintf(playerOptions[free].key, sizeof(playerOptions[free].key), "%s", key);
+		snprintf(playerOptions[free].value, sizeof(playerOptions[free].value), "%s", value);
+	}
+}
+
+void emu_options_changed(Emu* e) {
+	if (e && e->core) e->core->optionsNew = true;
+}
 
 static const char* core_option(const char* key) {
 	if (!key) return NULL;
+	for (int i = 0; i < 8; ++i) {
+		if (playerOptions[i].key[0] && !strcmp(playerOptions[i].key, key)) return playerOptions[i].value;
+	}
 	/* The tests' exact mode (RETRODS_SYNC=1, and the harness's
 	 * RETRODS_ENTROPY=none): bsnes fills the console's memory at power-on
 	 * from the system's random numbers, as a real console's is undefined,
@@ -492,6 +628,14 @@ static const char* core_option(const char* key) {
 		if (!strcmp(coreOptions[i].key, key)) return coreOptions[i].value;
 	}
 	return NULL;
+}
+
+/* (hardware rendering: the core asks where to draw and for GL's functions) */
+static uintptr_t hw_framebuffer(void) {
+	return cur && cur->core ? emu_gl_framebuffer(cur->core->gl) : 0;
+}
+static retro_proc_address_t hw_proc(const char* sym) {
+	return (retro_proc_address_t) emu_gl_proc(sym);
 }
 
 static bool env_cb(unsigned cmd, void* data) {
@@ -512,8 +656,10 @@ static bool env_cb(unsigned cmd, void* data) {
 		*(const char**) data = e->core->sys->bios && biosDir[0] ? biosDir : e->core->dataDir;
 		return true;
 	case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:
-		/* (its own folder: the core's own save files never meet the player's) */
-		*(const char**) data = e->core->dataDir;
+		/* (its own folder: the core's own save files never meet the player's;
+		 * but a Dreamcast game's VMU file is the player's save, and the core
+		 * writes it itself: where RetroDS keeps the game's save) */
+		*(const char**) data = e->core->saveDir[0] ? e->core->saveDir : e->core->dataDir;
 		return true;
 	case RETRO_ENVIRONMENT_GET_VARIABLE: {
 		struct retro_variable* v = data;
@@ -521,8 +667,36 @@ static bool env_cb(unsigned cmd, void* data) {
 		return v->value != NULL; /* (else the core's default) */
 	}
 	case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:
-		*(bool*) data = false;
+		/* (once, after the game loads: Flycast plugs the VMU in only when
+		 * it reads its options a second time) */
+		*(bool*) data = e->core->optionsNew;
+		e->core->optionsNew = false;
 		return true;
+	case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER:
+		if (!e->core->gpu) return false;
+#ifdef __ANDROID__
+		*(unsigned*) data = RETRO_HW_CONTEXT_OPENGLES3;
+#else
+		*(unsigned*) data = RETRO_HW_CONTEXT_OPENGL_CORE;
+#endif
+		return true;
+	case RETRO_ENVIRONMENT_SET_HW_RENDER: {
+		struct retro_hw_render_callback* cb = data;
+		if (!e->core->gpu) return false; /* (a core RetroDS runs with its software renderer) */
+		/* (Flycast built for OpenGL ES asks for "ES 2" by name, libretro-common's
+		 * default, and draws with ES 3: an ES 3 context does for all three) */
+		if (cb->context_type != RETRO_HW_CONTEXT_OPENGL && cb->context_type != RETRO_HW_CONTEXT_OPENGL_CORE &&
+		    cb->context_type != RETRO_HW_CONTEXT_OPENGLES2 && cb->context_type != RETRO_HW_CONTEXT_OPENGLES3 &&
+		    cb->context_type != RETRO_HW_CONTEXT_OPENGLES_VERSION) {
+			fprintf(stderr, "emu: the %s core asked for a GPU context RetroDS doesn't make (type %d)\n", e->core->sys->name, (int) cb->context_type);
+			return false;
+		}
+		cb->get_current_framebuffer = hw_framebuffer;
+		cb->get_proc_address = hw_proc;
+		e->core->hw = *cb;
+		e->core->hwAsked = true;
+		return true;
+	}
 	case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION:
 		*(unsigned*) data = 0;
 		return true;
@@ -553,6 +727,13 @@ static bool env_cb(unsigned cmd, void* data) {
 		const struct retro_system_av_info* av = data;
 		e->fps = av->timing.fps;
 		e->sampleRate = av->timing.sample_rate;
+		if (av->geometry.aspect_ratio > 0) e->aspect = av->geometry.aspect_ratio;
+		return true;
+	}
+	case RETRO_ENVIRONMENT_SET_GEOMETRY: {
+		/* (Flycast's widescreen: the same pixels, shown wider) */
+		const struct retro_game_geometry* g = data;
+		if (g->aspect_ratio > 0) e->aspect = g->aspect_ratio;
 		return true;
 	}
 	case RETRO_ENVIRONMENT_SET_MESSAGE:
@@ -564,7 +745,6 @@ static bool env_cb(unsigned cmd, void* data) {
 	case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO:
 	case RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO:
 	case RETRO_ENVIRONMENT_SET_MEMORY_MAPS:
-	case RETRO_ENVIRONMENT_SET_GEOMETRY:
 	case RETRO_ENVIRONMENT_SET_PERFORMANCE_LEVEL:
 	case RETRO_ENVIRONMENT_SET_SUPPORT_ACHIEVEMENTS:
 	case RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS:
@@ -581,6 +761,12 @@ static void video_cb(const void* data, unsigned w, unsigned h, size_t pitch) {
 	if (!e || !data || e->blind) return; /* NULL: the same picture again */
 	if (w > EMU_MAX_W) w = EMU_MAX_W;
 	if (h > EMU_MAX_H) h = EMU_MAX_H;
+	if (data == RETRO_HW_FRAME_BUFFER_VALID) {
+		/* drawn with the GPU into the core's framebuffer: read back, so
+		 * fb is the picture as for any other core */
+		if (e->core->gl && emu_gl_read(e->core->gl, (int) w, (int) h, e->fb)) e->w = (int) w, e->h = (int) h;
+		return;
+	}
 	/* (a frame run ahead: its picture beside the real frame's, never over it) */
 	uint32_t* fb = e->toAhead ? e->aheadFb : e->fb;
 	if (e->toAhead) e->aheadW = (int) w, e->aheadH = (int) h;
@@ -652,9 +838,22 @@ static void input_poll_cb(void) {}
 
 static int16_t input_state_cb(unsigned port, unsigned device, unsigned index, unsigned id) {
 	Emu* e = cur;
-	if (!e || port != 0 || (device & RETRO_DEVICE_MASK) != RETRO_DEVICE_JOYPAD) return 0;
-	if (id == RETRO_DEVICE_ID_JOYPAD_MASK) return (int16_t) (e->keys & K_ALL);
-	return id < 16 ? (e->keys >> id) & 1 : 0;
+	if (!e || port != 0) return 0;
+	uint32_t keys = e->keys & K_ALL;
+	if (e->sys && e->sys->id == SYS_DC) {
+		/* the Dreamcast pad has one pair of triggers: either pair here */
+		if (keys & K_L) keys |= K_L2;
+		if (keys & K_R) keys |= K_R2;
+	}
+	if ((device & RETRO_DEVICE_MASK) == RETRO_DEVICE_ANALOG) {
+		if (index == RETRO_DEVICE_INDEX_ANALOG_LEFT) return id == RETRO_DEVICE_ID_ANALOG_X ? e->stickX : id == RETRO_DEVICE_ID_ANALOG_Y ? e->stickY : 0;
+		/* (a trigger, pressed all the way or not at all) */
+		if (index == RETRO_DEVICE_INDEX_ANALOG_BUTTON && id < 16) return (keys >> id) & 1 ? 0x7FFF : 0;
+		return 0;
+	}
+	if ((device & RETRO_DEVICE_MASK) != RETRO_DEVICE_JOYPAD) return 0;
+	if (id == RETRO_DEVICE_ID_JOYPAD_MASK) return (int16_t) keys;
+	return id < 16 ? (keys >> id) & 1 : 0;
 }
 
 /* ------------------------------------------------------------ battery saves
@@ -805,6 +1004,76 @@ static bool cached_rom(const uint8_t* rom, size_t n, uint32_t crc, char* out, si
 	return write_whole(out, rom, n);
 }
 
+/* (on the core's thread, for a GPU core) the core started and the game
+ * loaded; a GPU core's context made, sized by what the core says it draws */
+struct LoadJob {
+	const char* played;
+	size_t romN;
+	bool loaded;
+};
+static void core_load(Emu* e, void* arg) {
+	struct LoadJob* job = arg;
+	EmuCore* c = e->core;
+	const System* sys = c->sys;
+	struct retro_system_info info = { 0 };
+	c->get_system_info(&info);
+	snprintf(c->name, sizeof(c->name), "%s", info.library_name ? info.library_name : "core");
+	c->set_environment(env_cb);
+	c->init();
+	c->set_video_refresh(video_cb);
+	c->set_audio_sample(audio_sample_cb);
+	c->set_audio_sample_batch(audio_batch_cb);
+	c->set_input_poll(input_poll_cb);
+	c->set_input_state(input_state_cb);
+	struct retro_game_info game = { .path = job->played, .data = c->rom, .size = job->romN };
+	bool loaded = c->load_game(&game);
+	struct retro_system_av_info av = { 0 };
+	if (loaded) c->get_system_av_info(&av);
+	if (loaded && c->gpu) {
+		/* the context the core asked for while loading, and its framebuffer */
+		int fw = (int) av.geometry.max_width, fh = (int) av.geometry.max_height;
+		if (fw < EMU_MAX_W) fw = EMU_MAX_W;
+		if (fh < EMU_MAX_H) fh = EMU_MAX_H;
+		EmuGlApi api = c->hw.context_type == RETRO_HW_CONTEXT_OPENGL_CORE ? EMU_GL_CORE
+			: c->hw.context_type == RETRO_HW_CONTEXT_OPENGL ? EMU_GL_COMPAT : EMU_GL_ES;
+		int major = api == EMU_GL_ES ? 3 : (int) c->hw.version_major;
+		if (c->hwAsked) c->gl = emu_gl_open(api, major, (int) c->hw.version_minor, fw, fh);
+		if (c->gl) {
+			if (debugLog()) fprintf(stderr, "emu: the %s core draws with %s\n", sys->name, emu_gl_renderer(c->gl));
+			if (c->hw.context_reset) c->hw.context_reset();
+		} else {
+			fprintf(stderr, "emu: no GPU context for the %s core%s\n", sys->name, c->hwAsked ? "" : " (it never asked for one)");
+			c->unload_game();
+			loaded = false;
+		}
+	}
+	if (loaded) {
+		e->fps = av.timing.fps;
+		e->sampleRate = av.timing.sample_rate;
+		if (av.geometry.aspect_ratio > 0) e->aspect = av.geometry.aspect_ratio;
+		e->w = (int) av.geometry.base_width;
+		e->h = (int) av.geometry.base_height;
+		if (sys->id == SYS_SNES && e->w > 256) e->w = 256, e->h = 224; /* (bsnes's base is its largest: 512 x 448) */
+		if (e->w > EMU_MAX_W) e->w = EMU_MAX_W;
+		if (e->h > EMU_MAX_H) e->h = EMU_MAX_H;
+		c->set_controller_port_device(0, RETRO_DEVICE_JOYPAD);
+		c->optionsNew = c->gpu;
+		e->stateSize = c->serialize_size();
+	} else {
+		c->deinit();
+	}
+	job->loaded = loaded;
+}
+
+static void core_unload(Emu* e, void* arg) {
+	EmuCore* c = e->core;
+	c->unload_game();
+	if (c->gl && c->hw.context_destroy) c->hw.context_destroy();
+	c->deinit();
+	emu_gl_close(c->gl);
+	c->gl = NULL;
+}
+
 bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	memset(e, 0, sizeof(*e));
 	e->audio = audio;
@@ -874,6 +1143,7 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	LOAD_SYM(c, get_memory_size);
 	*(void**) &c->hide = dlsym(c->handle, "retrods_hide"); /* (optional) */
 	if (c->hide) c->hide(0, -1, -1);
+	*(void**) &c->vmu_screen = dlsym(c->handle, "retrods_vmu_screen"); /* (optional: Flycast's) */
 	if (c->api_version() != RETRO_API_VERSION) {
 		fprintf(stderr, "emu: the core has libretro API %u, not %u\n", c->api_version(), RETRO_API_VERSION);
 		goto fail;
@@ -913,38 +1183,27 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	if (audio) e->ring = calloc(AUDIO_RING * 2, sizeof(*e->ring));
 	if (!e->fb || (audio && !e->ring)) goto fail;
 
-	{
-		ENTER(e);
-		struct retro_system_info info = { 0 };
-		c->get_system_info(&info);
-		snprintf(c->name, sizeof(c->name), "%s", info.library_name ? info.library_name : "core");
-		c->set_environment(env_cb);
-		c->init();
-		c->set_video_refresh(video_cb);
-		c->set_audio_sample(audio_sample_cb);
-		c->set_audio_sample_batch(audio_batch_cb);
-		c->set_input_poll(input_poll_cb);
-		c->set_input_state(input_state_cb);
-		struct retro_game_info game = { .path = played, .data = c->rom, .size = romN };
-		bool loaded = c->load_game(&game);
-		if (loaded) {
-			struct retro_system_av_info av = { 0 };
-			c->get_system_av_info(&av);
-			e->fps = av.timing.fps;
-			e->sampleRate = av.timing.sample_rate;
-			e->w = (int) av.geometry.base_width;
-			e->h = (int) av.geometry.base_height;
-			if (sys->id == SYS_SNES && e->w > 256) e->w = 256, e->h = 224; /* (bsnes's base is its largest: 512 x 448) */
-			if (e->w > EMU_MAX_W) e->w = EMU_MAX_W;
-			if (e->h > EMU_MAX_H) e->h = EMU_MAX_H;
-			c->set_controller_port_device(0, RETRO_DEVICE_JOYPAD);
-			e->stateSize = c->serialize_size();
-		} else {
-			c->deinit();
+	if (sys->gpu) {
+		c->gpu = true;
+		/* (the player's saves: the core writes a Dreamcast game's VMU file
+		 * itself, into the folder its save would go in) */
+		if (savePath) {
+			snprintf(c->saveDir, sizeof(c->saveDir), "%s", savePath);
+			char* slash = strrchr(c->saveDir, '/');
+			if (slash) *slash = 0;
+			else c->saveDir[0] = 0;
 		}
-		LEAVE();
-		if (!loaded) {
+		if (!core_thread_start(e)) {
+			fprintf(stderr, "emu: no thread for the %s core\n", sys->name);
+			goto fail;
+		}
+	}
+	{
+		struct LoadJob job = { .played = played, .romN = romN };
+		on_core(e, core_load, &job);
+		if (!job.loaded) {
 			fprintf(stderr, "emu: the core couldn't load %s\n", romPath);
+			core_thread_stop(c);
 			goto fail;
 		}
 	}
@@ -970,12 +1229,8 @@ void emu_close(Emu* e) {
 	EmuCore* c = e->core;
 	if (!c) return;
 	save_check(e, true);
-	{
-		ENTER(e);
-		c->unload_game();
-		c->deinit();
-		LEAVE();
-	}
+	on_core(e, core_unload, NULL);
+	core_thread_stop(c);
 	dlclose(c->handle);
 	pthread_mutex_lock(&coresLock);
 	coreBusy[c->sys->id][c->slot] = false;
@@ -1005,16 +1260,18 @@ unsigned long emu_hidden_frames(void) {
 	return __atomic_load_n(&hiddenFrames, __ATOMIC_RELAXED);
 }
 
+static void core_run(Emu* e, void* arg) {
+	e->core->run();
+}
+
 static void run_frame(Emu* e, uint32_t keys, bool blind) {
 	if (!e->core || emu_cancelled(e)) return;
 	if (!e->audio) __atomic_add_fetch(&hiddenFrames, 1, __ATOMIC_RELAXED);
-	ENTER(e);
 	e->keys = keys & K_ALL;
 	e->blind = blind;
 	e->ahead = 0; /* (emu_frame_ahead says when there's a picture run ahead of this one) */
-	e->core->run();
+	on_core(e, core_run, NULL);
 	e->blind = false;
-	LEAVE();
 	++e->frames;
 	save_check(e, false);
 }
@@ -1038,7 +1295,9 @@ void emu_frame_blind(Emu* e, uint32_t keys) {
 bool emu_frame_ahead(Emu* e, uint32_t keys, int ahead) {
 	run_frame(e, keys, false);
 	e->ahead = 0;
-	if (ahead <= 0 || !e->core || e->aheadBroken || emu_cancelled(e)) return false;
+	/* (a GPU core: a state costs more than a frame, and its frames run on
+	 * its own thread) */
+	if (ahead <= 0 || !e->core || e->core->gpu || e->aheadBroken || emu_cancelled(e)) return false;
 	ENTER(e);
 	const int was = e->stateContext;
 	e->stateContext = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
@@ -1078,12 +1337,14 @@ bool emu_frame_ahead(Emu* e, uint32_t keys, int ahead) {
 	return e->ahead > 0;
 }
 
+static void core_reset(Emu* e, void* arg) {
+	e->core->reset();
+}
+
 void emu_reset(Emu* e) {
 	if (!e->core) return;
 	e->ahead = 0;
-	ENTER(e);
-	e->core->reset();
-	LEAVE();
+	on_core(e, core_reset, NULL);
 }
 
 /* ------------------------------------------------------------ states */
@@ -1092,14 +1353,28 @@ size_t emu_state_size(Emu* e) {
 	return e->stateSize;
 }
 
+struct StateJob {
+	void* buf;
+	const void* from;
+	size_t size;
+	bool ok;
+};
+static void core_serialize(Emu* e, void* arg) {
+	struct StateJob* j = arg;
+	j->ok = e->core->serialize(j->buf, j->size);
+}
+static void core_unserialize(Emu* e, void* arg) {
+	struct StateJob* j = arg;
+	j->ok = e->core->unserialize(j->from, j->size);
+}
+
 static bool serialize_in(Emu* e, int context, void* buf, size_t size) {
-	ENTER(e);
 	int was = e->stateContext;
 	e->stateContext = context;
-	bool ok = e->core->serialize(buf, size);
+	struct StateJob j = { .buf = buf, .size = size };
+	on_core(e, core_serialize, &j);
 	e->stateContext = was;
-	LEAVE();
-	return ok;
+	return j.ok;
 }
 
 bool emu_state_save(Emu* e, void* buf) {
@@ -1114,10 +1389,9 @@ bool emu_state_save_live(Emu* e, uint32_t nextKeys, void* buf) {
 
 static bool unserialize_in(Emu* e, const void* buf, size_t size) {
 	e->ahead = 0; /* (the picture run ahead was another moment's) */
-	ENTER(e);
-	bool ok = e->core->unserialize(buf, size);
-	LEAVE();
-	return ok;
+	struct StateJob j = { .from = buf, .size = size };
+	on_core(e, core_unserialize, &j);
+	return j.ok;
 }
 
 bool emu_state_load(Emu* e, const void* buf) {
@@ -1152,7 +1426,7 @@ void emu_rewind_deinit(void) {
 
 void emu_rewind_init(Emu* e, size_t entries) {
 	emu_rewind_deinit();
-	if (!e->core || !entries) return;
+	if (!e->core || e->core->gpu || !entries) return; /* (a GPU core's states are too big to keep by the second) */
 	ENTER(e);
 	e->stateContext = RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE;
 	rw.size = e->core->serialize_size();
@@ -1346,7 +1620,7 @@ static bool block(uint8_t** p, size_t* n, size_t* cap, const char* tag, const vo
  * part of (a few MB): its files keep the bytes up to the last one that
  * isn't zero, and are given back padded with zeros (which it takes). */
 static bool state_trims(const Emu* e) {
-	return e->sys && e->sys->id == SYS_PSX;
+	return e->sys && e->sys->id != SYS_SNES; /* (Flycast's 36 MB buffer the same way) */
 }
 
 bool emu_state_save_file_as(Emu* e, const char* path, const void* extra, size_t extraN, StateFormat fmt) {
@@ -1512,6 +1786,21 @@ void* emu_state_file_get_extra(Emu* e, const char* path, size_t* n) {
 
 /* ------------------------------------------------------------ memory */
 
+void emu_set_stick(Emu* e, int x, int y) {
+	e->stickX = (int16_t) (x < -32767 ? -32767 : x > 32767 ? 32767 : x);
+	e->stickY = (int16_t) (y < -32767 ? -32767 : y > 32767 ? 32767 : y);
+}
+
+bool emu_gpu(const Emu* e) {
+	return e->core && e->core->gpu;
+}
+
+const uint8_t* emu_vmu_screen(Emu* e, uint64_t* writes) {
+	if (writes) *writes = 0;
+	if (!e || !e->core || !e->core->vmu_screen) return NULL;
+	return e->core->vmu_screen(0, writes);
+}
+
 bool emu_hide(Emu* e, int bg3Lines, int objX, int objY) {
 	if (!e || !e->core || !e->core->hide) return false;
 	e->core->hide(bg3Lines, objX, objY);
@@ -1538,6 +1827,12 @@ static long wram_index(const Emu* e, uint32_t addr) {
 		 * of it are the 2 MB of RAM four times */
 		uint32_t phys = addr & 0x1FFFFFFF;
 		return addr < 0xC0000000u && phys < 0x800000 ? (long) (phys & e->sys->ramMask) : -1;
+	}
+	if (e->sys && e->sys->id == SYS_DC) {
+		/* 16 MB at 0x0C000000 of physical memory, four times over up to
+		 * 0x0FFFFFFF, seen through the SH-4's areas (0x8C..., 0xAC...) */
+		uint32_t phys = addr & 0x1FFFFFFF;
+		return phys >= 0x0C000000 && phys < 0x10000000 ? (long) (phys & e->sys->ramMask) : -1;
 	}
 	uint32_t bank = (addr >> 16) & 0xFF, off = addr & 0xFFFF;
 	if (bank == 0x7E || bank == 0x7F) return (long) ((addr & 0xFFFFFF) - 0x7E0000);

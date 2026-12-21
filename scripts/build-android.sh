@@ -53,6 +53,9 @@ for c in a b c; do
 done
 cp "$CORES/swanstation/android/libretro.so" "$JNI/libswanstation.so"
 patchelf --set-soname "libswanstation.so" "$JNI/libswanstation.so"
+# (Flycast, the Dreamcast's: issue #171)
+cp "$CORES/flycast/android/libretro.so" "$JNI/libflycast.so"
+patchelf --set-soname "libflycast.so" "$JNI/libflycast.so"
 
 # --- APK ---------------------------------------------------------------------
 # licences, inside the APK (assets/licenses)
@@ -78,6 +81,48 @@ cp "$SW/LICENSE" "$LIC/swanstation-GPLv3.txt"
 		cat "$SW/dep/$f"
 	done
 } > "$LIC/swanstation-third-party.txt"
+# Flycast, the Dreamcast's emulator (issue #171), and the libraries in its
+# source (core/deps) that its Android libretro build compiles in: each one's
+# licence as its own file has it, or, where it keeps its licence in its
+# source, that file's opening comment. (Header-only Vulkan, glm and asio
+# are included in the build's sources; OpenMP's runtime is not linked in.)
+FC="$CORES/flycast"
+cp "$FC/LICENSE" "$LIC/flycast-GPLv2.txt"
+printf "RetroDS's Dreamcast emulator is Flycast (c) its contributors, under the GNU General Public License version 2 or later (flycast-GPLv2.txt): https://github.com/flyinghead/flycast at commit %s, built as a libretro core with RetroDS's change scripts/cores/flycast-vmu.patch (in RetroDS's source). The libraries it includes, and their licences: flycast-third-party.txt.\n" \
+	"$(git -C "$FC" rev-parse --short HEAD)" > "$LIC/flycast-NOTICE.txt"
+{
+	echo "Flycast includes these, under their own licences:"
+	echo
+	echo "- libchdr (BSD 3-clause), with the LZMA SDK (public domain)"
+	echo "- libzip (BSD 3-clause)"
+	echo "- glslang (BSD 3-clause and others, (c) The Khronos Group and others)"
+	echo "- the Vulkan headers and Vulkan Memory Allocator (Apache 2.0 / MIT, (c) The Khronos Group, AMD)"
+	echo "- picoTCP (GPL version 2 or 3)"
+	echo "- MiniUPnPc (BSD 3-clause)"
+	echo "- tinygettext (zlib)"
+	echo "- Boost.Nowide and Asio (Boost Software License 1.0)"
+	echo "- libretro-common (MIT, (c) the RetroArch team)"
+	echo "- libelf (BSD 2-clause, (c) University of New South Wales)"
+	echo "- VIXL (BSD 3-clause, (c) the VIXL authors)"
+	echo "- xxHash (BSD 2-clause, (c) Yann Collet)"
+	echo "- stb_image (MIT or public domain, (c) Sean Barrett)"
+	echo "- JSON for Modern C++ (MIT, (c) Niels Lohmann)"
+	echo "- OpenGL Mathematics, GLM (MIT)"
+	echo "- xBRZ (GPL version 3, (c) Zenju)"
+	echo "- an MD5 implementation from github.com/ulwanski/md5"
+	for f in libchdr/LICENSE.txt libzip/LICENSE glslang/LICENSE.txt Vulkan-Headers/LICENSE.md VulkanMemoryAllocator/LICENSE.txt \
+		picotcp/COPYING miniupnpc/LICENSE tinygettext/LICENSE.md nowide/LICENSE asio/asio/LICENSE_1_0.txt xxHash/LICENSE glm/copying.txt xbrz/License.txt; do
+		printf "\n\n==== %s ====\n\n" "$f"
+		cat "$FC/core/deps/$f"
+	done
+	for f in libretro-common/glsm/glsm.c libelf/src/elf64.c vixl/code-buffer-vixl.h json/json.hpp lzma/7z.h; do
+		printf "\n\n==== %s (its opening comment) ====\n\n" "$f"
+		awk 'NR == 1 { if ($0 ~ /^\/\*/) m = "block"; else if ($0 ~ /^\/\//) m = "line"; else exit }
+			m == "line" && $0 !~ /^\/\// { exit } { print } m == "block" && /\*\// { exit }' "$FC/core/deps/$f" | head -60
+	done
+	printf "\n\n==== stb/stb_image.h (its licence, at its end) ====\n\n"
+	sed -n '/This software is available under 2 licenses/,$p' "$FC/core/deps/stb/stb_image.h"
+} > "$LIC/flycast-third-party.txt"
 cp "$DEPS/SDL2/LICENSE.txt" "$LIC/SDL2-LICENSE.txt"
 cp assets/fonts/Barlow-OFL.txt "$LIC/Barlow-OFL.txt"
 cp third_party/rcheevos/LICENSE "$LIC/rcheevos-LICENSE.txt"

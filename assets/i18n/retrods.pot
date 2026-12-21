@@ -289,6 +289,14 @@ msgid "128 ms"
 msgstr ""
 
 #: src/config.c
+msgid "1280 x 960"
+msgstr ""
+
+#: src/config.c
+msgid "1440 x 1080"
+msgstr ""
+
+#: src/config.c
 msgid "15 mm"
 msgstr ""
 
@@ -297,7 +305,19 @@ msgid "15 s"
 msgstr ""
 
 #: src/config.c
+msgid "16x"
+msgstr ""
+
+#: src/config.c
 msgid "192 ms"
+msgstr ""
+
+#: src/config.c
+msgid "1920 x 1440"
+msgstr ""
+
+#: src/config.c
+msgid "1x, the real VMU's size"
 msgstr ""
 
 #: src/config.c
@@ -397,7 +417,19 @@ msgid "64 ms"
 msgstr ""
 
 #: src/config.c
+msgid "640 x 480, the console's"
+msgstr ""
+
+#: src/config.c
+msgid "8x"
+msgstr ""
+
+#: src/config.c
 msgid "96 ms"
+msgstr ""
+
+#: src/config.c
+msgid "960 x 720"
 msgstr ""
 
 #: src/retrodx.c
@@ -570,6 +602,10 @@ msgstr ""
 
 #: src/android.c
 msgid "Android's installer couldn't be reached"
+msgstr ""
+
+#: src/config.c
+msgid "Anisotropic filtering"
 msgstr ""
 
 #: src/library.c
@@ -796,6 +832,10 @@ msgstr ""
 #: src/sgdb_ui.c
 #, c-format
 msgid "By %s, from SteamGridDB (steamgriddb.com)"
+msgstr ""
+
+#: src/config.c
+msgid "Cable"
 msgstr ""
 
 #: src/library.c
@@ -1058,6 +1098,10 @@ msgstr ""
 
 #: src/retrodx.c
 msgid "Controller style"
+msgstr ""
+
+#: src/config.c
+msgid "Controller window"
 msgstr ""
 
 #: src/mapper.c
@@ -1369,6 +1413,10 @@ msgstr ""
 msgid "ES-DE's folder wasn't found."
 msgstr ""
 
+#: src/config.c
+msgid "Europe"
+msgstr ""
+
 #: src/ra.c
 #, c-format
 msgid "Every achievement in %s"
@@ -1380,6 +1428,10 @@ msgstr ""
 
 #: src/mapper.c
 msgid "Every button was skipped, so nothing changed."
+msgstr ""
+
+#: src/library.c
+msgid "Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size."
 msgstr ""
 
 #: src/ra.c
@@ -1644,6 +1696,14 @@ msgid "How fast the turbo buttons press."
 msgstr ""
 
 #: src/config.c
+msgid "How finely the game's 3D is drawn. Higher is sharper and more work for the device."
+msgstr ""
+
+#: src/config.c
+msgid "How large the VMU's screen is on the second screen."
+msgstr ""
+
+#: src/config.c
 msgid "How much a saved clip keeps, both screens and the sound, in Pictures/RetroDS."
 msgstr ""
 
@@ -1752,6 +1812,10 @@ msgstr ""
 msgid "Jan"
 msgstr ""
 
+#: src/config.c
+msgid "Japan"
+msgstr ""
+
 #: src/gamepage.c src/library.c src/pause_menu.c
 msgid "Jul"
 msgstr ""
@@ -1836,6 +1900,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Larger"
+msgstr ""
+
+#: src/config.c
+msgid "Largest"
 msgstr ""
 
 #: src/library.c
@@ -2582,6 +2650,10 @@ msgid "Performance: Set to max"
 msgstr ""
 
 #: src/config.c
+msgid "Picture resolution"
+msgstr ""
+
+#: src/config.c
 msgid "Pill"
 msgstr ""
 
@@ -2780,6 +2852,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Red"
+msgstr ""
+
+#: src/config.c
+msgid "Region"
 msgstr ""
 
 #: src/library.c
@@ -3463,6 +3539,10 @@ msgid "Sharing is on Android: the file is %s"
 msgstr ""
 
 #: src/config.c
+msgid "Sharper ground and walls seen at a slant. From the game's next start."
+msgstr ""
+
+#: src/config.c
 msgid "Show"
 msgstr ""
 
@@ -3754,7 +3834,7 @@ msgid "Super Nintendo games are read from %s (subfolders too)."
 msgstr ""
 
 #: src/library.c
-msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios. Saves are the standard kind: copy them to a cartridge or memory card and back."
+msgid "Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back."
 msgstr ""
 
 #: src/gamesettings.c src/pause_menu.c
@@ -3825,6 +3905,10 @@ msgstr ""
 msgid "Teal"
 msgstr ""
 
+#: src/config.c
+msgid "Television"
+msgstr ""
+
 #: src/pause_menu.c
 #, c-format
 msgid "Tested romhack: %s"
@@ -3871,6 +3955,10 @@ msgstr ""
 msgid "The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen."
 msgstr ""
 
+#: src/config.c
+msgid "The console's region, for a disc from another one. From the game's next start."
+msgstr ""
+
 #: src/retrodx.c
 #, c-format
 msgid "The download didn't match its checksum%s: it wasn't used."
@@ -3896,6 +3984,10 @@ msgstr ""
 
 #: src/library.c
 msgid "The game"
+msgstr ""
+
+#: src/config.c
+msgid "The game drawn 16:9. Not every game takes it well. From the game's next start."
 msgstr ""
 
 #: src/library.c
@@ -4069,6 +4161,10 @@ msgstr ""
 
 #: src/mapper.c
 msgid "the top face button"
+msgstr ""
+
+#: src/config.c
+msgid "The VMU in its window in the controller. Off: the VMU's screen alone, on black."
 msgstr ""
 
 #: src/ra.c
@@ -4320,6 +4416,10 @@ msgstr ""
 msgid "Updates come with RetroDS's releases"
 msgstr ""
 
+#: src/config.c
+msgid "USA"
+msgstr ""
+
 #: src/folderpick.c
 msgid "Use this folder"
 msgstr ""
@@ -4332,12 +4432,20 @@ msgstr ""
 msgid "Username"
 msgstr ""
 
+#: src/config.c
+msgid "VGA"
+msgstr ""
+
 #: src/config.c src/library.c
 msgid "Video clips"
 msgstr ""
 
 #: src/gamesettings.c src/library.c src/pause_menu.c
 msgid "Video clips are off"
+msgstr ""
+
+#: src/config.c
+msgid "VMU size"
 msgstr ""
 
 #: src/ui.c
@@ -4375,6 +4483,10 @@ msgstr ""
 
 #: src/config.c
 msgid "What the bottom face button gives the game."
+msgstr ""
+
+#: src/config.c
+msgid "What the game is told is plugged in. VGA is sharper in most games; a few refuse it. From the game's next start."
 msgstr ""
 
 #: src/config.c
@@ -4434,8 +4546,16 @@ msgstr ""
 msgid "Which screen the game is on."
 msgstr ""
 
+#: src/config.c
+msgid "Which screen the game is on. Dreamcast games have their own choice: the top screen until you change it."
+msgstr ""
+
 #: src/library.c
 msgid "Which screen, scale, gap"
+msgstr ""
+
+#: src/config.c
+msgid "Widescreen"
 msgstr ""
 
 #: src/pause_menu.c

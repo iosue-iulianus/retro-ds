@@ -1,6 +1,7 @@
 /* RetroDS's emulator: a libretro core loaded from a .so, one per system
  * (system.h): bsnes for the Super Nintendo, SwanStation for the
- * PlayStation.
+ * PlayStation, Flycast for the Dreamcast (which draws with the GPU:
+ * emu_gl.h).
  *
  * Each open Emu has a core of its own: libretro cores keep their state in
  * globals, so every Emu open at once (the game, the hidden copy that takes
@@ -25,9 +26,10 @@
 #define SNES_W 256
 #define SNES_H 224
 /* The largest picture a core draws (SNES hi-res and interlace: 512 x 478;
- * the PlayStation up to 640 x 480, more with its overscan shown). */
-#define EMU_MAX_W 1024
-#define EMU_MAX_H 576
+ * the PlayStation up to 640 x 480, more with its overscan shown; a
+ * Dreamcast game up to 1920 x 1440 when the player asks Flycast for it). */
+#define EMU_MAX_W 1920
+#define EMU_MAX_H 1440
 /* Emus open at once per system (core copies): the game, the map's hidden
  * copy, the logo's (System.coreCopies: SNES 3, the others 1). */
 #define EMU_CORES 3
@@ -88,12 +90,14 @@ typedef struct Emu {
 	bool audio; /* keep the samples (emu_audio_read); off for a hidden copy */
 	unsigned long frames; /* frames run */
 	double fps, sampleRate;
+	double aspect; /* the picture's shape as the core says it's shown, width over height (0: by its pixels) */
 	/* Set while a capture is called off: frames don't run, so whatever the
 	 * capture waits for gives up at once; emu_cancelled says so. */
 	volatile bool* cancel;
 
 	/* (internal) */
 	uint32_t keys;
+	int16_t stickX, stickY; /* the pad's analog stick (emu_set_stick) */
 	bool blind;
 	bool toAhead;   /* the frame running is one run ahead: its picture goes to aheadFb */
 	bool mute;      /* and its sound nowhere */
@@ -238,6 +242,26 @@ uint8_t* emu_memory(Emu* e, int region, size_t* size);
  * own status bar shown on the second screen (SMW-21). 0, -1, -1: all
  * drawn. False: the core can't. Only the picture changes, never the game. */
 bool emu_hide(Emu* e, int bg3Lines, int objX, int objY);
+/* A core option RetroDS sets from a setting of the player's (key as the
+ * core names it, "reicast_internal_resolution"; value NULL: as RetroDS
+ * sets it otherwise). For every Emu opened after; one open now reads it
+ * again at its next frame once emu_options_changed says so. */
+void emu_option_set(const char* key, const char* value);
+void emu_options_changed(Emu* e);
+/* The pad's analog stick for the frames that follow, each way -32767 to
+ * 32767 (right and down positive); only a system whose pad has one reads
+ * it (the Dreamcast). */
+void emu_set_stick(Emu* e, int x, int y);
+/* Does the game's core draw with the GPU? (No run-ahead or rewind then: a
+ * state costs more than a frame.) */
+bool emu_gpu(const Emu* e);
+/* A Dreamcast game's VMU screen (the one in the first pad) as the game
+ * last wrote it: VMU_W x VMU_H bytes, 0 for a lit pixel, the bottom row
+ * first; *writes how many times the game has written it (0: never yet).
+ * NULL for a core that has none. Read only: the core's own memory. */
+#define VMU_W 48
+#define VMU_H 32
+const uint8_t* emu_vmu_screen(Emu* e, uint64_t* writes);
 /* By address as the CPU sees it. SNES: banks $7E/$7F, and the low 8 KB
  * mirror at $0000-$1FFF of banks $00-$3F and $80-$BF. PlayStation: main
  * RAM at 0x00000000, 0x80000000 or 0xA0000000 (and its mirrors up to 8

@@ -1,0 +1,29 @@
+{
+ "dc-fresh-boot": {
+  "boot": "49e3411bbb16e567ad03b46dae2cc28aeb99bf98a0d159dd9cef39ff9ccbf5aa",
+  "early": "25c0f4377f92c817b6181e97f02d0fd810a7e300a07154fa333980e8bf13b714"
+ },
+ "dc-options": {
+  "changed": "64e404a1a70b2bb542d7240072c79a8c5b11ebbeed2df0daea0aaa458763a165",
+  "this-game": "243fb31ed0259f00cdd0ea6f08ba645dbdd41595504ccd7d6c9d1a743c4989ce"
+ },
+ "dc-run-ahead": {
+  "x": "406717f21ec0e322825500cafe00616292f03b8b9214a8a1e8f38e5c1b8ccf3f"
+ },
+ "dc-screen-other-games-bottom": {
+  "x": "fad26d5b4890010d352ab4336dfe80b8aa680e3ac90a8a7c1e417c30faf3d006"
+ },
+ "dc-screen-own": {
+  "x": "d7e149521ca7e7c17f67c70052362409c9b26ebc41084a1113c3553cd510b69c"
+ },
+ "dc-start": {
+  "animation": "87d9f32d5f8b8b229becde70e722833dd5d8de886f0f3eb088b846982fea4fb1",
+  "game": "fadeabf0ae0c34de4ae8c118d8fd5b6fd2b860fc106d26071864977006e3dbdd"
+ },
+ "dc-vmu": {
+  "vmu": "fad26d5b4890010d352ab4336dfe80b8aa680e3ac90a8a7c1e417c30faf3d006"
+ },
+ "dc-vmu-plain": {
+  "vmu": "b2f79537a3a07aa7031544e2582e7126abdf27094ff9a75657c913870115d689"
+ }
+}

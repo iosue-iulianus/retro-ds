@@ -75,6 +75,17 @@ GAP_MM = 25
 WIN = (max(TOP[0], BOTTOM[0]), TOP[1] + BOTTOM[1])
 
 
+def disc_tracks(path):
+    """a disc sheet's track files, by name: a .cue's FILE lines, a .gdi's
+    fifth column (in quotes when the name has spaces)"""
+    low = path.lower()
+    if low.endswith(".cue"):
+        return re.findall(r'FILE\s+"([^"]+)"', open(path, errors="replace").read())
+    if low.endswith(".gdi"):
+        return [a or b for a, b in re.findall(r'^[ \t]*\d+[ \t]+\d+[ \t]+\d+[ \t]+\d+[ \t]+(?:"([^"]+)"|(\S+))', open(path, errors="replace").read(), re.M)]
+    return []
+
+
 def ppi(s):
     return (s[0] ** 2 + s[1] ** 2) ** 0.5 / s[2]
 
@@ -206,15 +217,13 @@ def run(game, state="fresh", script="", out=None, settings=None, save=None, scal
     # save folder, and the owner's are beside theirs
     romdir = os.path.join(work, "rom")
     os.makedirs(romdir)
-    names = [os.path.basename(rom)]
-    if rom.lower().endswith(".cue"):
-        names += re.findall(r'FILE\s+"([^"]+)"', open(rom, errors="replace").read())
+    names = [os.path.basename(rom)] + disc_tracks(rom)
     for n in names:
         os.symlink(os.path.join(os.path.dirname(rom), n), os.path.join(romdir, n))
     # (extra_roms: more games in the run's ROM folder, for a game list with
     # more than one: tools/theme_check.py)
     for x in extra_roms or []:
-        xs = [os.path.basename(x)] + (re.findall(r'FILE\s+"([^"]+)"', open(x, errors="replace").read()) if x.lower().endswith(".cue") else [])
+        xs = [os.path.basename(x)] + disc_tracks(x)
         for n in xs:
             if not os.path.lexists(os.path.join(romdir, n)):
                 os.symlink(os.path.join(os.path.dirname(x), n), os.path.join(romdir, n))

@@ -53,7 +53,7 @@ make -C "$wt" -j"$(nproc)" app-local >/dev/null 2>&1 || true
 # (the sanitizers' builds too, when this tree has them: cases that need them)
 [ -x build/asan/retrods ] && make -C "$wt" -j"$(nproc)" app-asan >/dev/null 2>&1 || true
 [ -x build/host/retrods-harness-asan ] && make -C "$wt" -j"$(nproc)" tools-asan >/dev/null 2>&1 || true
-for so in bsnes_libretro.so swanstation_libretro.so; do ln -sf "$(readlink -f "$root/build/host/$so")" "$wt/build/host/$so"; done
+for so in bsnes_libretro.so swanstation_libretro.so flycast_libretro.so; do ln -sf "$(readlink -f "$root/build/host/$so")" "$wt/build/host/$so"; done
 export RETRODS_DATA="${RETRODS_DATA:-$(dirname "$root")/test-data}" RETRODS_ROMS="${RETRODS_ROMS:-$(dirname "$root")}"
 without=0
 python3 "$wt/tools/regress.py" "$@" --report "$wt/report" > "$wt/out.txt" 2>&1 || without=$?
