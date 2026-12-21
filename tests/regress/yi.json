@@ -418,6 +418,7 @@
    "rules": [
     "YI-14"
    ],
+   "heavy": true,
    "golden": [],
    "expect": "#135: on the map, a world's tab tapped and the game scrolling to it under the cover, run-ahead at 2 changes neither screen: the cover follows the game's picture frame for frame.",
    "state": "duo-2026-12-06-2330-auto",
