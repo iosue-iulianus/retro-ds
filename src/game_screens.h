@@ -55,33 +55,8 @@ SDL_Texture* native_texture(int v, int w, int h, SDL_BlendMode blend);
 /* the colour round a second screen that doesn't fill its screen (game.c: the player's border colour) */
 extern SDL_Color borderColor;
 
-/* ---- A Link to the Past (game_alttp.c; src/alttp.c, ALTTP-1 and on) */
-extern Alttp* alt;
-extern bool altShown; /* the second screen shows it (else the logo, ALTTP-9) */
-extern int altPage;   /* 0 the items screen, 1 the map (ALTTP-1) */
-bool alt_no_map(void);     /* no map here: houses, caves, special areas (the logo) */
-bool alt_ahead_hold(void); /* ALTTP-14: the title's sword crosses the screens: no run-ahead (#135) */
-void draw_logo_at(int s, int dy); /* the game's logo on the second screen, dy down (game.c) */
-void alt_open(const char* rom);
-void alt_free(void);
-void alt_textures(void);
-void alt_tick(void);
-void alt_step(void);
-void alt_sword_load(void);
-void alt_state_block(Blob* b);
-/* The second screen's own view (which page is up, the zoom, where the
- * player dragged it to), small: into every state's block, but taken from
- * one only when a bug report's replay starts from it (replay_start,
- * tools/replay.py): a replay has to begin on the page the player was on. */
-void alt_view_block(Blob* b);
-void alt_view_restore(const uint8_t* d, uint32_t n);
-void alt_state_restore(const uint8_t* d, uint32_t n);
-void draw_alt(int s);
-void draw_alt_title(int s);
-int alt_touch(const Pointer* p);
-uint32_t alt_keys(uint32_t keys); /* the game's keys, X taken for the map */
-
 /* ---- the game's logo, for the second screens (game.c) */
+void draw_logo_at(int s, int dy); /* on the second screen, dy down from its place */
 void draw_logo_in(int s, SDL_Rect area); /* the game's logo filling area (game.c) */
 void draw_logo_over(int s, Uint8 alpha); /* the game's logo in its place and at its usual strength (alpha 255; less: coming up), no black behind it (game.c) */
 

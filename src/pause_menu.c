@@ -2006,7 +2006,7 @@ static bool rowTagOn[ROW_MAX + 1];
 
 /* why a row can't be changed here, or NULL */
 static const char* row_disabled(const char* key) {
-	if (!strcmp(key, "map_scale") && (alt || gm->fitsScreen)) return N_("RetroDS draws this game's second screen to fit");
+	if (!strcmp(key, "map_scale") && gm->fitsScreen) return N_("RetroDS draws this game's second screen to fit");
 	if (!strcmp(key, "overlay_style") && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");

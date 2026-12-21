@@ -456,7 +456,7 @@ static MapCapture* mc;
 static bool ahead_hold(void) {
 	if (nScreens != 2) return false; /* (one screen: nothing is placed by another) */
 	if (gm->ahead_hold && gm->ahead_hold()) return true;
-	return (f6 && ff6_ahead_hold()) || (yiOn && yi_ahead_hold()) || (mw && mw_ahead_hold()) || (alt && alt_ahead_hold());
+	return (f6 && ff6_ahead_hold()) || (yiOn && yi_ahead_hold()) || (mw && mw_ahead_hold());
 }
 static char subCode[GAME_CODE_N];          /* the profile in use: the game's code */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
@@ -1255,8 +1255,6 @@ static void* screen_blob(size_t* n) {
 		free(m.p);
 	}
 	if (gm->state_save) gm->state_save(&b);
-	alt_state_block(&b);
-	alt_view_block(&b);
 	mw_state_block(&b);
 	yi_state_block(&b);
 	*n = b.n;
@@ -1349,13 +1347,8 @@ static void screen_restore_apply(void) {
 	}
 	/* (the module's own blocks; replay: a bug report's replay starts from this state: the page, zoom and place the player had too) */
 	if (gm->state_load) gm->state_load(b, n, cfg->replayStart);
-	if ((d = blob_find(b, n, "ALTP", &sz))) alt_state_restore(d, sz);
 	if ((d = blob_find(b, n, "SMWE", &sz))) mw_state_restore(d, sz);
 	if ((d = blob_find(b, n, "YIRB", &sz))) yi_state_restore(d, sz);
-	if (cfg->replayStart) {
-		/* (a bug report's replay: the page, zoom and place the player had) */
-		if ((d = blob_find(b, n, "VWAL", &sz))) alt_view_restore(d, sz);
-	}
 	if (debug) fprintf(stderr, "load state: the second screen from it (%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "");
 }
 /* Save states, with the RetroAchievements progress beside them (<state>.ra;
@@ -2751,7 +2744,7 @@ static void scene_update(void) {
 		sceneBelow = false, sceneWait = 0, sceneNow = true;
 		return;
 	}
-	bool want = (gm->scene_below && gm->scene_below()) || (alt && alttp_intro(alt)) || (yiOn && yi_scene_below());
+	bool want = (gm->scene_below && gm->scene_below()) || (yiOn && yi_scene_below());
 	if (want == sceneBelow) {
 		sceneWait = 0, sceneNow = false;
 		return;
@@ -2759,7 +2752,7 @@ static void scene_update(void) {
 	if (!sceneNow && !scene_black() && ++sceneWait < SCENE_WAIT) return;
 	sceneWait = 0, sceneNow = false;
 	sceneBelow = want;
-	fprintf(stderr, "screens: the game on the %s screen for %s (#178)\n", want ? "lower" : "top", gm->scene ? gm->scene : alt ? "the intro" : "the Toadies");
+	fprintf(stderr, "screens: the game on the %s screen for %s (#178)\n", want ? "lower" : "top", gm->scene ? gm->scene : "the Toadies");
 	/* (the frame goes to every view: the one the game moves to may be old) */
 	if (emu.fb) {
 		int w, h;
@@ -2948,7 +2941,6 @@ static int map_touch(const Pointer* p) {
 		int t = gm->touch(p);
 		if (t) return t;
 	}
-	if (alt) return alt_touch(p);
 	if (f6) {
 		int t = ff6_touch(p);
 		if (t) return t;
@@ -3421,9 +3413,8 @@ void draw_logo_in(int s, SDL_Rect area) {
 
 static void draw_game(void) {
 	/* the second screen is in use: the capture's, the module's own, or its from the start (the logo stands in) */
-	bool mapOn = mc || alt || gmOwn || logoOnly;
+	bool mapOn = mc || gmOwn || logoOnly;
 	if (gm->before_draw) gm->before_draw();
-	if (alt && altShown && !alttp_in_dungeon(alt)) alt_step(); /* (the map is under the items too: ALTTP-1) */
 	for (int s = 0; s < nScreens; ++s) {
 		bool showGame = nScreens == 1 ? !(singleShowsMap && mapOn) : (s == game_screen() || !mapOn);
 		SDL_Rect r = screens[s].rect;
@@ -3476,13 +3467,6 @@ static void draw_game(void) {
 		/* the map screen: the module's own; else the capture's picture, its
 		 * system's default's, the logo */
 		if (gm->draw && gm->draw != gmDef->draw && gm->draw(s)) {
-		} else if (alt && alttp_title(alt) && nScreens == 2) {
-			alt_sword_load();
-			draw_alt_title(s);
-		} else if (alt && altShown) {
-			/* (ALTTP-7, ALTTP-12: where there's no map, draw_alt shows the logo) */
-			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			draw_alt(s);
 		} else if (f6 && ff6_screen_shown()) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 			draw_ff6(s);
@@ -3820,16 +3804,13 @@ static void ss_setup(const char* rom, const char* code) {
 		gmOwn = lp->open && lp->open(rom, code);
 		module_session(&gmNow, lp, !lp->open || gmOwn);
 		gm = &gmNow;
-		alt_free();
-		if (lp == &alttpModule) alt_open(rom);
 		ff6_open(rom, code);
 		mw_open(rom);
 		yi_open(rom);
 		/* (until Super Mario World's row has its open: no pages, none of their settings) */
 		if (lp == &smwModule && !mw) module_session(&gmNow, lp, false);
 		/* (the capture, where the module has a profile for it and its own drawing isn't up) */
-		mc = alt || f6 || gmOwn ? NULL : mapcap_create(rom, lp->capture, true);
-		if (alt) mapW = ALTTP_W, mapH = ALTTP_H;
+		mc = f6 || gmOwn ? NULL : mapcap_create(rom, lp->capture, true);
 		/* (the second screen its module's from the start: the logo until it
 		 * shows something. A PlayStation or Dreamcast game without a module of
 		 * its own too; owner, Nov 25, 2026) */
@@ -3855,7 +3836,7 @@ static void ss_setup(const char* rom, const char* code) {
 		if (mc) {
 			fprintf(stderr, "map profile: %s\n", lp->title);
 			mapcap_size(mc, &mapW, &mapH);
-		} else if (!logoOnly && !alt && !gmOwn) {
+		} else if (!logoOnly && !gmOwn) {
 			fprintf(stderr, "no map profile for %s\n", code);
 		}
 	}
@@ -3869,7 +3850,6 @@ static void ss_textures(void) {
 		SDL_SetTextureBlendMode(mapTex[i], SDL_BLENDMODE_NONE);
 	}
 	if (gm->textures) gm->textures();
-	alt_textures();
 	ff6_textures();
 	mw_textures();
 	yi_textures();
@@ -4307,7 +4287,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ra_test_note(raNoteKind);
 			fprintf(stderr, "script: RA_NOTE: on screen %d (the game's screen is %d)\n", ra_screen(), game_screen());
 		}
-		ui_set_pinch(((gm->pinch && gm->pinch()) || (alt && altPage == 1 && altShown)) && !menuOpen && nScreens == 2);
+		ui_set_pinch(gm->pinch && gm->pinch() && !menuOpen && nScreens == 2);
 		{
 			const char* ld = ui_script_load();
 			if (ld && !state_load(ld)) fprintf(stderr, "could not load %s\n", ld);
@@ -4589,7 +4569,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (modPulse > 0) keys |= modBtn == B_START ? K_START : K_SELECT, --modPulse;
 		if (comboPulse[0] > 0) keys |= K_SELECT, --comboPulse[0];
 		if (comboPulse[1] > 0) keys |= K_START, --comboPulse[1];
-		keys = alt_keys(keys); /* ALTTP-1: X is the second screen's */
 		if (f6) keys = ff6_keys(keys); /* FF6-3: the presses a tap makes */
 		if (mw) keys = mw_keys(keys); /* SMW-11: Select waits while the item falls */
 		if (yiOn) keys = yi_keys(keys); /* YI-15: START presses the game's A */
@@ -4947,7 +4926,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		}
 
 		if (gm->tick) gm->tick();
-		if (alt) alt_tick();
 		if (f6) ff6_tick();
 		if (mw) mw_tick();
 		if (yiOn) yi_tick();
@@ -5170,7 +5148,6 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	mapcap_destroy(mc);
 	mc = NULL;
 	if (gm->close) gm->close(); /* (saves what it keeps beside the save) */
-	alt_free(); /* (saves what each file has seen) */
 	ff6_free();
 	if (uiGameFirst) uiGameFirst = false, ui_layout(); /* (the screens as for every game again) */
 	if (ownScreen) {

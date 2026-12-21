@@ -17,9 +17,9 @@
  * docs/games/a-link-to-the-past.md, ALTTP-1 and on): the items screen,
  * or the world map (X switches); taps select items, a drag moves the map
  * and a tap on it changes its zoom. Nothing is captured on a hidden copy. */
-Alttp* alt;
-bool altShown;   /* the second screen shows it (else the logo, ALTTP-9) */
-int altPage;     /* 0 the items screen, 1 the map (ALTTP-1) */
+static Alttp* alt;
+static bool altShown;   /* the second screen shows it (else the logo, ALTTP-9) */
+static int altPage;     /* 0 the items screen, 1 the map (ALTTP-1) */
 /* ALTTP-3: the map's zooms, world pixels a pixel of the screen (each tap
  * the next, in; from the closest, the farthest; a pinch goes between
  * them and settles on the nearest), the one it's at or going to, and the
@@ -44,7 +44,7 @@ static SDL_Texture* altZoomTex[2];
 static SDL_Texture* altSwordTex[2];
 static int altSwordW, altSwordH, altSwordTry;
 
-void alt_sword_load(void) {
+static void alt_sword_load(void) {
 	if (altSwordTex[0] || altSwordTex[1] || ++altSwordTry % 60 != 1) return; /* (tried once a second: it's made after the logo) */
 	char lp[1200], dp[1200];
 	if (ui_logo_source(cfg, romPath, emu.gameCode, lp, sizeof lp) != LOGO_EXTRACTED) return;
@@ -58,7 +58,7 @@ void alt_sword_load(void) {
 /* The top screen at the game's title: black, and the sword coming down it
  * to where the game's own comes into its screen, at the same speed, its
  * screen's bottom edge taken as the game's screen's top */
-void draw_alt_title(int s) {
+static void draw_alt_title(int s) {
 	SDL_Rect r = screens[s].rect;
 	ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
 	int y, g = game_screen();
@@ -104,12 +104,12 @@ static Uint64 altSlideT;
  * special areas such as Zora's waterfall); the items slide over black */
 /* #135: the sword comes down the second screen into the game's: both from
  * the same frame, so the game's screen shows the real one meanwhile */
-bool alt_ahead_hold(void) {
+static bool alt_ahead_hold(void) {
 	int y;
 	return alt && alttp_title_sword(alt, &y);
 }
 
-bool alt_no_map(void) {
+static bool alt_no_map(void) {
 	return alt && (alttp_in_special(alt) || alttp_in_house_or_cave(alt));
 }
 /* where what's above the items is drawn, pixels down from its place
@@ -350,12 +350,12 @@ static void alt_save_seen(void) {
  * file, 4 bytes, then the record as its own file has it). Loading one adds
  * what it had seen to that file's record; nothing seen is taken away. */
 typedef struct { int32_t page, zoomI, floor, floorLink; float itemsUp, z, vx, vy; uint8_t user; } AltView;
-void alt_view_block(Blob* b) {
+static void alt_view_block(Blob* b) {
 	if (!alt) return;
 	AltView v = { altPage, altZoomI, altFloor, altFloorLink, altItemsUp, altZ, altVX, altVY, altUser };
 	blob_section(b, "VWAL", &v, sizeof(v));
 }
-void alt_view_restore(const uint8_t* d, uint32_t n) {
+static void alt_view_restore(const uint8_t* d, uint32_t n) {
 	AltView v;
 	if (!alt || n != sizeof(v)) return;
 	memcpy(&v, d, sizeof(v));
@@ -364,7 +364,7 @@ void alt_view_restore(const uint8_t* d, uint32_t n) {
 	altVelX = altVelY = 0, altHaveView = true;
 }
 
-void alt_state_block(Blob* b) {
+static void alt_state_block(Blob* b) {
 	if (!alt || !altFile) return;
 	size_t n = 0;
 	uint8_t* z = alttp_seen_pack(alt, &n);
@@ -384,7 +384,7 @@ static void alt_merge_pending(void) {
 	altPending = NULL;
 }
 
-void alt_state_restore(const uint8_t* d, uint32_t n) {
+static void alt_state_restore(const uint8_t* d, uint32_t n) {
 	if (!alt || n <= 4) return;
 	free(altPending);
 	altPending = malloc(n - 4);
@@ -454,7 +454,7 @@ static void alt_cache_clear(void) {
 	altCacheBytes = 0;
 }
 
-void alt_free(void) {
+static void alt_free(void) {
 	free(altPending);
 	altPending = NULL;
 	if (!alt) return;
@@ -482,14 +482,19 @@ void alt_free(void) {
 	alt_worker_stop();
 }
 
-void alt_open(const char* rom) {
+/* The ROM as played, read again. False: it isn't the game RetroDS knows
+ * (a patched one): the capture then (the module's capture). */
+static bool alt_open(const char* rom, const char* code) {
+	(void) code;
+	alt_free();
 	size_t n = 0;
 	uint8_t* data = emu_rom_read_played(rom, &n, NULL, NULL, NULL);
 	alt = alttp_new(data, n);
 	fprintf(stderr, "second screen: %s\n", alt ? "drawn by RetroDS (A Link to the Past's items and map)" : "can't draw A Link to the Past's screens");
+	return alt != NULL;
 }
 
-void alt_textures(void) {
+static void alt_textures(void) {
 	if (!alt) return;
 	alt_cache_clear();
 	for (int i = 0; i < nViews; ++i) {
@@ -606,7 +611,7 @@ static void alt_file_events(void) {
 }
 
 /* After the frames of a pass of the loop: the game read again */
-void alt_tick(void) {
+static void alt_tick(void) {
 	mapWork.on = true;
 	size_t n = 0, vn = 0, sn = 0;
 	const uint8_t* w = emu_memory(&emu, EMU_MEM_WRAM, &n);
@@ -698,7 +703,7 @@ void alt_tick(void) {
 }
 
 /* Once a drawn frame: the view moves on (a glide back to Link, a fling) */
-void alt_step(void) {
+static void alt_step(void) {
 	Uint64 now = ui_clock();
 	float dt = altStepT ? (float) ((double) (now - altStepT) / SDL_GetPerformanceFrequency()) : 0;
 	altStepT = now;
@@ -1051,7 +1056,7 @@ static void draw_alt_map(int s) {
 	ui_clip(s, NULL);
 }
 
-void draw_alt(int s) {
+static void draw_alt(int s) {
 	/* ALTTP-1: the items slide up from the screen's bottom or down off it at
 	 * the game's speed: 8 of the items' pixels a frame of the game's (60.1 a
 	 * second), whatever the display's rate */
@@ -1142,7 +1147,7 @@ static void alt_sound(uint8_t id);
 /* ALTTP-1: X, while Link is played, switches the second screen between
  * the items and the map instead of opening the game's own map. Returns
  * the keys the game gets. */
-uint32_t alt_keys(uint32_t keys) {
+static uint32_t alt_keys(uint32_t keys) {
 	if (!alt || nScreens != 2 || !alttp_playing(alt)) {
 		altXDown = (keys & K_X) != 0;
 		return keys;
@@ -1280,7 +1285,7 @@ static bool alt_mark_touch(const Pointer* p) {
 
 /* A touch on the second screen: a drag moves the map with the finger (a
  * fling carries on), a tap goes to alt_tap. Never the menu. */
-int alt_touch(const Pointer* p) {
+static int alt_touch(const Pointer* p) {
 	if (nScreens != 2) return 0;
 	if (alt_mark_touch(p)) return 1;
 	if (p->kind >= 4) {
@@ -1376,6 +1381,50 @@ int alt_touch(const Pointer* p) {
 
 
 /* ---- the module (modules.h) */
+
+/* (the map's glide, once a drawing: the map is under the items too, ALTTP-1) */
+static void alt_before_draw(void) {
+	if (altShown && !alttp_in_dungeon(alt)) alt_step();
+}
+
+/* the second screen: at the title the sword (ALTTP-14); the items and the
+ * map (ALTTP-7, ALTTP-12: where there's no map, draw_alt shows the logo);
+ * else the logo (ALTTP-9) */
+static bool alt_draw(int s) {
+	if (alttp_title(alt) && nScreens == 2) {
+		alt_sword_load();
+		draw_alt_title(s);
+		return true;
+	}
+	if (!altShown) return false;
+	ui_fill(s, (SDL_Rect) { 0, 0, screens[s].rect.w, screens[s].rect.h }, borderColor);
+	draw_alt(s);
+	return true;
+}
+
+/* (two fingers zoom the map, ALTTP-3) */
+static bool alt_pinch(void) {
+	return altPage == 1 && altShown;
+}
+
+/* #178: the title and the intro, the game on the lower screen (the sword comes down into it) */
+static bool alt_scene_below(void) {
+	return alttp_intro(alt);
+}
+
+/* what each file has seen (ALTP), then the view (VWAL) */
+static void alt_state_save(Blob* b) {
+	alt_state_block(b);
+	alt_view_block(b);
+}
+
+static void alt_state_load(const uint8_t* b, size_t n, bool replay) {
+	uint32_t sz;
+	const uint8_t* d;
+	if ((d = blob_find(b, n, "ALTP", &sz))) alt_state_restore(d, sz);
+	if (replay && (d = blob_find(b, n, "VWAL", &sz))) alt_view_restore(d, sz);
+}
+
 /* ALTTP-9: the title's logo the frame the sword has come down, on black
  * (frame 858 from power-on; the flashes, then the scenery, come next), the
  * black round it trimmed */
@@ -1398,4 +1447,18 @@ const GameModule alttpModule = {
 	.fitsScreen = true,
 	.logo = &alttpLogo,
 	.capture = &alttpCapture,
+	.scene = "the intro",
+	.open = alt_open,
+	.close = alt_free, /* (saves what each file has seen) */
+	.textures = alt_textures,
+	.keys = alt_keys, /* ALTTP-1: X is the second screen's */
+	.tick = alt_tick,
+	.before_draw = alt_before_draw,
+	.draw = alt_draw,
+	.touch = alt_touch,
+	.pinch = alt_pinch,
+	.ahead_hold = alt_ahead_hold,
+	.scene_below = alt_scene_below,
+	.state_save = alt_state_save,
+	.state_load = alt_state_load,
 };
