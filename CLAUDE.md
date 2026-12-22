@@ -26,6 +26,7 @@ The detail is in docs, read when a task needs them:
 | `docs/DECISIONS.md` | proposing a design or reopening a choice: the owner's decisions, dated, with reasons |
 | `docs/ARCHITECTURE.md` | working in code you don't know: the cores, a map of `src/`, building, names |
 | `docs/ARCHITECTURE.md`, Adding or changing a game | adding a game or changing what one draws or does: its module (`src/modules.h`), where to look for what |
+| `docs/MAPPING.md` | finding where a game keeps something: the kit (`tools/ramkit.py`), proving it, naming it |
 | `docs/TESTING.md` | writing a case or a check: the suite, `look`, the theme check, pr-check, the harness |
 | `docs/DEVICE.md` | a session's first Duo build: build, install, Duo runs, adb, what went wrong before |
 | `docs/RELEASING.md` | a release, the updater, release notes |
@@ -123,7 +124,10 @@ check, anything touching the owner's states, saves or settings.
   unsure, show less** (the logo, the last good picture) and say what you
   couldn't do: wrong is worse than nothing new.
 - **One check per pull request, on the whole PC:** while working, the cases
-  you're touching; `scripts/pr-check.sh` once, before the pull request,
+  you're touching; `scripts/pr-check.sh` once, before the pull request (a
+  game's own files run that game; shared code the short set: the app's
+  cases and each game's fresh boot; the cores, `emu.c` and the suite's own
+  parts every game: `docs/TESTING.md`),
   under 5 minutes on an idle PC (when it's over, its slowest cases get
   `"heavy": true`: no new rule is added instead); the heavy run (`--full`:
   whole soaks, the whole theme check) on `retrods` after a merge

@@ -63,40 +63,101 @@ CHDR_FLAGS := -fvisibility=hidden -DWANT_RAW_DATA_SECTOR=1 -DWANT_SUBCODE=1 -DVE
               -DZSTDLIB_VISIBLE= -DZSTDERRORLIB_VISIBLE=
 
 APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/page.c src/gamepage.c src/gamesettings.c src/game.c src/pause_menu.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/game_ff6.c src/game_dc.c src/modules.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/menus_data.c src/menus_ra_data.c src/haptics.c src/sound.c src/audiorate.c src/sound_green_common.c src/sound_green_rare.c src/sound_blue_common.c src/sound_blue_rare.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/json.c src/retrodx.c src/update.c src/version.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c src/secret.c src/cocoon.c src/esde.c src/wipe.c src/retrodx_launch.c src/retrodx_launch_data.c src/retrodc_launch.c src/retrodc_launch_data.c src/vmucard.c src/vmusync.c src/vmusync_page.c src/vmupro.c $(CORE_SRC)
+# ANDROIDTEST=1: the desktop Android build (tools/androidtest/build.sh runs
+# it, OUT=build/androidtest): the app compiled as for Android, with the
+# stand-ins for src/android.c's Java glue, and stubs_clip.c for clip.c's
+# media codecs; ANDROIDTEST_FLAGS (its sanitizers) and ANDROIDTEST_LIBS
+# (the system's EGL, GLES and curl) from build.sh
+ifneq ($(ANDROIDTEST),)
+AT_DIR     := tools/androidtest
+APP_SRC    := $(AT_DIR)/stubs_gpu.c $(AT_DIR)/stubs_ra.c $(AT_DIR)/stubs_extra.c $(AT_DIR)/stub_main.c $(AT_DIR)/stubs_update.c $(AT_DIR)/stubs_clip.c \
+              $(filter-out src/clip.c,$(APP_SRC))
+APP_EXTRA  := $(ANDROIDTEST_FLAGS) -D__ANDROID__ -Isrc -I$(AT_DIR)/include
+LIBS       += $(ANDROIDTEST_LIBS)
+endif
 
 all: $(OUT)/retrods
 
-$(OUT)/retrods: $(APP_SRC) src/*.h VERSION $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ)
-	@mkdir -p $(OUT)
-	$(CC) $(CFLAGS) -DRETRODS_RA -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(WEBP_DIR) -I$(CHDR_DIR)/include -o $@ $(APP_SRC) $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ) $(LDFLAGS) $(LIBS)
+# Each source compiles to an object of its own, then one link: a change
+# compiles the files it touches, and a build from nothing uses every core
+# with make -j (#217). Each kind of build has its own folder of objects:
+# $(OUT)/app (build/host, build/local, build/asan), build/host/harness and
+# build/host/harness-asan.
+# - Headers: the compiler writes the ones each file includes into a .d
+#   beside its object (-MMD -MP), so a changed header rebuilds the files
+#   that include it, and no others.
+# - The command: each folder keeps the command its files compile with in a
+#   .cmd file, written again only when it changes (OPTFLAGS, VERSION, SIDE,
+#   LOCAL, the compiler), and its objects depend on it: a new command
+#   rebuilds them all, and never leaves old ones in.
+# $(call cmd-file,FILE,COMMAND): FILE holds COMMAND (written when it differs)
+cmd-file = $(if $(subst x$(2),,x$(file <$(1)))$(subst x$(file <$(1)),,x$(2)),$(shell mkdir -p $(dir $(1)))$(file >$(1),$(2)))
+# $(call objects,DIR,COMMAND-VARIABLE): DIR/x/y.o from x/y.c, and DIR/.cmd
+define objects
+$(1)/.cmd: FORCE
+	@:$$(call cmd-file,$$@,$$($(2)))
+$(1)/%.o: %.c $(1)/.cmd
+	@mkdir -p $$(dir $$@)
+	$$($(2)) -MMD -MP -c $$< -o $$@
+endef
+FORCE:
 
-$(OUT)/rcheevos/%.o: $(RC_DIR)/src/%.c $(wildcard $(RC_DIR)/include/*.h)
-	@mkdir -p $(dir $@)
-	$(CC) $(OPTFLAGS) -std=gnu11 -I$(RC_DIR)/include -c $< -o $@
+APP_CC     = $(CC) $(CFLAGS) -DRETRODS_RA -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(WEBP_DIR) -I$(CHDR_DIR)/include $(APP_EXTRA)
+APP_OBJ    := $(patsubst %.c,$(OUT)/app/%.o,$(APP_SRC))
+$(eval $(call objects,$(OUT)/app,APP_CC))
+-include $(APP_OBJ:.o=.d)
+APP_LINK   = $(CC) $(CFLAGS) $(APP_EXTRA) -o $(OUT)/retrods $(APP_OBJ) $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ) $(LDFLAGS) $(LIBS)
+$(OUT)/app/.link: FORCE
+	@:$(call cmd-file,$@,$(APP_LINK))
 
-$(OUT)/libwebp/%.o: $(WEBP_DIR)/src/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(OPTFLAGS) -std=gnu11 -I$(WEBP_DIR) -c $< -o $@
+$(OUT)/retrods: $(APP_OBJ) $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ) $(OUT)/app/.link
+	$(APP_LINK)
 
-$(CHDR_OBJ): $(CHDR_DIR)/retrods_unity.c $(wildcard $(CHDR_DIR)/src/*.c $(CHDR_DIR)/src/*.h $(CHDR_DIR)/include/libchdr/*.h)
+# the vendored libraries: the same, with the command in $(OUT)/lib.cmd
+LIB_CC     = $(CC) $(OPTFLAGS) -std=gnu11
+$(OUT)/lib.cmd: FORCE
+	@:$(call cmd-file,$@,$(LIB_CC))
+
+$(OUT)/rcheevos/%.o: $(RC_DIR)/src/%.c $(OUT)/lib.cmd
 	@mkdir -p $(dir $@)
-	$(CC) $(OPTFLAGS) -std=gnu11 $(CHDR_FLAGS) -I$(CHDR_DIR)/include -c $< -o $@
+	$(LIB_CC) -I$(RC_DIR)/include -MMD -MP -c $< -o $@
+
+$(OUT)/libwebp/%.o: $(WEBP_DIR)/src/%.c $(OUT)/lib.cmd
+	@mkdir -p $(dir $@)
+	$(LIB_CC) -I$(WEBP_DIR) -MMD -MP -c $< -o $@
+
+$(CHDR_OBJ): $(CHDR_DIR)/retrods_unity.c $(OUT)/lib.cmd
+	@mkdir -p $(dir $@)
+	$(LIB_CC) $(CHDR_FLAGS) -I$(CHDR_DIR)/include -MMD -MP -c $< -o $@
+
+-include $(RC_OBJ:.o=.d) $(WEBP_OBJ:.o=.d) $(CHDR_OBJ:.o=.d)
 
 # development tools (host only; need libpng): the harness (tools/retrods-harness.c)
 tools: build/host/retrods-harness
 
 # The harness (tools/retrods-harness.c): two copies of the core driven by a
-# script, for finding a game's addresses and timing captures. Needs libpng.
-build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/emu_gl.c src/emu_gl.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
-	@mkdir -p build/host
-	$(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
+# script, for finding a game's addresses and timing captures; each game's
+# own commands in tools/harness_<game>.c. Needs libpng.
+HARNESS_SRC := tools/retrods-harness.c tools/harness_alttp.c tools/harness_ff6.c tools/harness_ra.c tools/harness_sm.c tools/harness_smw.c tools/harness_sotn.c tools/harness_yi.c tools/png.c \
+               src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c
+HARNESS_LIBS := $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
+HARNESS_CC   = $(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include
+HARNESS_OBJ  := $(patsubst %.c,build/host/harness/%.o,$(HARNESS_SRC))
+$(eval $(call objects,build/host/harness,HARNESS_CC))
+-include $(HARNESS_OBJ:.o=.d)
+build/host/retrods-harness: $(HARNESS_OBJ) $(RC_OBJ) build/host/libchdr.o
+	$(CC) $(CFLAGS) -o $@ $(HARNESS_OBJ) $(HARNESS_LIBS)
 
 # The harness with the address and undefined-behaviour sanitizers (the
 # soak runs: check_games.py's ff6soak uses it when it's built)
 tools-asan: build/host/retrods-harness-asan build/host/lsan-keep.so
-build/host/retrods-harness-asan: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/emu_gl.c src/emu_gl.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
-	@mkdir -p build/host
-	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
+ASAN_FLAGS   := -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
+HARNESS_ASAN_CC = $(CC) $(CFLAGS) $(ASAN_FLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include
+HARNESS_ASAN_OBJ := $(patsubst %.c,build/host/harness-asan/%.o,$(HARNESS_SRC))
+$(eval $(call objects,build/host/harness-asan,HARNESS_ASAN_CC))
+-include $(HARNESS_ASAN_OBJ:.o=.d)
+build/host/retrods-harness-asan: $(HARNESS_ASAN_OBJ) $(RC_OBJ) build/host/libchdr.o
+	$(CC) $(CFLAGS) $(ASAN_FLAGS) -o $@ $(HARNESS_ASAN_OBJ) $(HARNESS_LIBS)
 
 # Preloaded into the sanitizers' runs so a leak's stack names its library
 # when the cores and the GPU driver have been closed by exit
@@ -108,7 +169,7 @@ build/host/lsan-keep.so: tools/lsan_keep.c
 # The app with the address and undefined-behaviour sanitizers, in
 # build/asan (the suite's soak cases run it when it's built: regress.py)
 app-asan: build/host/lsan-keep.so
-	$(MAKE) OUT=build/asan OPTFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+	$(MAKE) OUT=build/asan OPTFLAGS="$(ASAN_FLAGS)"
 
 # The app as a local build (LOCAL=1), in build/local (the suite's cases
 # with "app": "local" run it)
@@ -120,7 +181,7 @@ m0: build/host/retrods-harness
 clean:
 	rm -rf build
 
-.PHONY: test-esde test-audiorate test-version test-vmu all tools tools-asan app-asan app-local m0 clean
+.PHONY: test-esde test-audiorate test-version test-vmu all tools tools-asan app-asan app-local m0 clean FORCE
 
 # tests for RetroDS in ES-DE (tools/test_esde.c, issue #53): esde.c's edits, and its
 # copies of ES-DE's own systems against ES-DE's lists (ESDE_DIR: es_systems.xml and

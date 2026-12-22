@@ -9,7 +9,8 @@
 #   scripts/check-games.sh                 every case, the whole soaks (the
 #                                          heavy run's suite)
 #   scripts/check-games.sh --changed       what this branch touches, with short
-#                                          soaks; shared code: every game but
+#                                          soaks; shared code: the short set
+#                                          (#215); the cores: every game but
 #                                          the cases marked "heavy" (#147)
 #   scripts/check-games.sh --fast          every case but the heavy ones
 #   scripts/check-games.sh sm 'yi-*'       games' tags, case ids or globs
