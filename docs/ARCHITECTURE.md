@@ -473,7 +473,13 @@ its RAM, its stick): they are about the core, not about a second screen.
   app, the harness, and `build/host/bsnes_libretro.so` and
   `swanstation_libretro.so` linked to the cores),
   then `make` (`build/host/retrods`) and `make tools`
-  (`build/host/retrods-harness`). Host builds run with the SDL in `deps/`
+  (`build/host/retrods-harness`). Each source compiles to an object of
+  its own (`build/host/app/`, `build/local/app/`, `build/asan/app/`,
+  `build/host/harness/`, `build/host/harness-asan/`): a change compiles
+  the files it touches or whose headers it touches, and a different
+  command (`OPTFLAGS`, `VERSION`, `SIDE`, `LOCAL`) the whole folder (#217).
+  `tools/androidtest/build.sh` builds the same way (`ANDROIDTEST=1`, in
+  `build/androidtest/` and `build/androidtest-asan/`). Host builds run with the SDL in `deps/`
   (rpath). The app finds bsnes in `RETRODS_CORE`, else
   `bsnes_libretro.so` beside the program, and SwanStation in
   `RETRODS_PSX_CORE`, else `swanstation_libretro.so`, and copies each

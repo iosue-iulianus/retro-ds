@@ -10,31 +10,24 @@
 # `build.sh plain asan`: both, side by side (scripts/pr-check.sh).
 set -e
 cd "$(dirname "$0")/../.."
-here=tools/androidtest
 [ $# -gt 0 ] || set -- plain
 for v in "$@"; do
 	case $v in plain | asan) ;; *) echo "usage: build.sh [plain] [asan]" >&2; exit 2 ;; esac
-done
-cmd=$(make -n -B build/host/retrods 2>/dev/null | grep -- "-o build/host/retrods" | head -1)
-[ -n "$cmd" ] || { echo "no link command from make (run scripts/setup-host.sh and make first)" >&2; exit 1; }
-extra=""
-for f in src/http.c src/update.c src/sha256.c src/esde.c; do
-	case " $cmd " in *" $f "*) ;; *) extra="$extra $f" ;; esac
 done
 libs=""
 for l in libEGL.so.1 libGLESv2.so.2 libcurl.so.4; do
 	p=$(ls /usr/lib/*/"$l" /usr/lib/"$l" 2>/dev/null | head -1)
 	[ -n "$p" ] && libs="$libs $p"
 done
-# src/clip.c's Android half is the NDK's media codecs: stubs_clip.c stands in
-cmd=$(printf '%s' "$cmd" | sed "s# src/clip\.c # #")
-case " $cmd " in *" src/clip.c "*) echo "build.sh: src/clip.c still in the link command" >&2; exit 1 ;; esac
+# each through the Makefile (ANDROIDTEST=1: the stand-ins here, and
+# stubs_clip.c for src/clip.c's Android half, the NDK's media codecs),
+# file by file in a folder of its own (#217), then beside build/host's app
 pids=""
 for v in "$@"; do
-	out=build/host/retrods-android san=""
-	[ "$v" = plain ] || out=$out-asan san="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer "
-	one=$(printf '%s' "$cmd" | sed "s#-o build/host/retrods#$san-D__ANDROID__ -Isrc -I$here/include -o $out $here/stubs_gpu.c $here/stubs_ra.c $here/stubs_extra.c $here/stub_main.c $here/stubs_update.c $here/stubs_clip.c$extra#")
-	( eval "$one $libs" && echo "built $out" ) &
+	out=build/host/retrods-android dir=build/androidtest san=""
+	[ "$v" = plain ] || out=$out-asan dir=$dir-asan san="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+	( make -j"$(nproc)" OUT=$dir ANDROIDTEST=1 ANDROIDTEST_FLAGS="$san" ANDROIDTEST_LIBS="$libs" >/dev/null &&
+	  cp -p $dir/retrods $out && echo "built $out" ) &
 	pids="$pids $!"
 done
 ok=1
