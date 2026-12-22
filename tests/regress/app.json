@@ -2617,15 +2617,15 @@
    "checks": [
     {
      "type": "memory",
-     "what": "memory flat after the first rounds: within 20 MB (measured Dec 18, 2026: +7.6 and +11.2 MB, mostly bsnes's cothread stacks lost at each unload; a planted 256 KB a game: +54.4 MB)",
-     "per_round": 6,
+     "what": "memory flat after the first rounds: the median of the last five within 20 MB (measured Dec 22, 2026, four runs: +9.6, +13.7, +11.7 and +14.4 MB, which levels off; +97.5 MB before #209 freed what Flycast and bsnes kept; a planted 256 KB a game: +54.4 MB)",
+     "per_round": 7,
      "settle": 3,
      "allow_mb": 20
     },
     {
      "type": "log",
      "what": "every game opened in the last round",
-     "match": "(?s)starting [^\\n]*Symphony of the Night[^\\n]*\\n.*memory: [\\d.]+ MB resident after 175 game"
+     "match": "(?s)starting [^\\n]*Symphony of the Night[^\\n]*\\n.*memory: [\\d.]+ MB resident after 204 game"
     }
    ],
    "env": {
@@ -2651,7 +2651,7 @@
     {
      "type": "log",
      "what": "every game opened in the last round",
-     "match": "(?s)starting [^\\n]*Symphony of the Night[^\\n]*\\n.*memory: [\\d.]+ MB resident after 13 game"
+     "match": "(?s)starting [^\\n]*Symphony of the Night[^\\n]*\\n.*memory: [\\d.]+ MB resident after 15 game"
     }
    ],
    "env": {

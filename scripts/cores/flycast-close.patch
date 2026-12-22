@@ -1,0 +1,43 @@
+diff --git a/core/rend/TexCache.cpp b/core/rend/TexCache.cpp
+--- a/core/rend/TexCache.cpp
++++ b/core/rend/TexCache.cpp
+@@ -19,6 +19,7 @@
+ #include "hw/pvr/pvr_mem.h"
+ #include "hw/mem/addrspace.h"
+ 
++#include <memory>
+ #include <mutex>
+ #include <xxhash.h>
+ 
+@@ -33,11 +34,13 @@
+ 		0.f, -4.f, -2.f, -1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f
+ };
+ 
+-static std::vector<vram_block*> *VramLocks;
++/* RetroDS: freed as the core is unloaded (a bare pointer's 98 KB was lost
++ * with each game closed, on every platform) */
++static std::unique_ptr<std::vector<vram_block*>[]> VramLocks;
+ 
+ static inline void initVramLocks() {
+ 	if (VramLocks == nullptr)
+-		VramLocks = new std::vector<vram_block*>[VRAM_SIZE_MAX / PAGE_SIZE];
++		VramLocks = std::make_unique<std::vector<vram_block*>[]>(VRAM_SIZE_MAX / PAGE_SIZE);
+ }
+ 
+ //List functions
+diff --git a/shell/libretro/libretro.cpp b/shell/libretro/libretro.cpp
+--- a/shell/libretro/libretro.cpp
++++ b/shell/libretro/libretro.cpp
+@@ -437,7 +437,11 @@
+ 	}
+ 	os_UninstallFaultHandler();
+ 	
+-#if defined(__APPLE__) || (defined(__GNUC__) && defined(__linux__) && !defined(__ANDROID__))
++	/* RetroDS: ended on desktop Linux too, as on Android. Left out there for
++	 * frontends whose core stays loaded; RetroDS unloads it with each game
++	 * and starts the next from a fresh copy, so what isn't freed here (the
++	 * BIOS chip's 2 MB, the recompiler's tables) is lost at each close. */
++#if defined(__APPLE__)
+ 	addrspace::release();
+ #else
+ 	emu.term();

@@ -716,26 +716,36 @@ whole soak, nothing suppressed and nothing kept loaded): nothing from
 RetroDS's code, SDL or SwanStation. With the libraries unloaded more shows
 (Mesa's EGL and llvmpipe, about 82 KB at start-up), and **bsnes's cothread
 stacks**: libco's `co_create`, 3 of 32 KB for each copy of the core loaded
-(4 for Yoshi's Island's Super FX), never freed when the core is unloaded.
-About 192 KB each time a Super Nintendo game opens (two copies). It's the
-core's own (the cores are patched only to read) and LeakSanitizer can't
-see it with the core kept loaded: the game-switch case measures it as
-growth.
+(4 for Yoshi's Island's Super FX), which bsnes never freed as it was
+unloaded. Since #209 it does (`scripts/cores/bsnes-threads.patch`, an
+exception in `docs/DECISIONS.md`). LeakSanitizer can't see such a loss with
+the core kept loaded: the game-switch case measures it as growth.
 
-**Many games in a row (host).** `app-game-switch` (heavy, about 8
-minutes) starts at the game list with every game in it and opens each in
-turn, plays it 2 seconds, closes it through the pause menu, 30 rounds (180
-games), at a quarter of the Duo's sizes: the PC's software renderer draws
-the list slowly at full size, and the sizes don't change what is kept.
-After each close the app logs `memory: N MB resident after K game(s)
-closed` (`main.c`, on the Duo too). The `memory` check takes each round's
-lowest (the games differ), lets 3 rounds settle (caches filling: 168 MB
-after the first round, about 229 by the fourth), and fails when the last
-round's is more than `allow_mb` (20) over the fourth's. It prints every
-round's, so a slow climb shows. Measured Dec 18, 2026: +7.6 and +11.2 MB
-(bsnes's lost cothread stacks, above, are most of it); with 256 KB planted
-per game opened, +54.4 MB, a failure. `app-game-switch-leaks` (heavy) is
-the same script, 3 rounds, under the sanitizers.
+**Many games in a row (host).** `app-game-switch` (heavy, about 10
+minutes on an idle PC, 25 on a busy one) starts at the game list with every game in it and opens each in
+turn, plays it 2 seconds, closes it through the pause menu, 30 rounds of 7
+games (210), at a quarter of the Duo's sizes: the PC's software renderer
+draws the list slowly at full size, and the sizes don't change what is
+kept. After each close the app logs `memory: N MB resident after K game(s)
+closed` (`main.c`, on the Duo too); on the PC it first gives the memory
+the game freed back to the system (`give_back_memory`), which glibc would
+otherwise hold on to, about 200 MB of it. The `memory` check takes each
+round's lowest (the games differ), lets 3 rounds settle (caches filling),
+and fails when the median of the last five rounds is more than `allow_mb`
+(20) over the fourth's: single rounds jump by several MB, and one at the
+end doesn't decide it. It prints every round's, so a slow climb shows.
+Measured Dec 22, 2026, four runs: +9.6, +13.7, +11.7 and +14.4 MB (the
+highest single round +20.2). Before #209's fixes, with the Dreamcast in the
+list, +97.5 MB. With 256 KB planted per game opened (Dec 18, 2026, by the
+last round alone), +54.4 MB, a failure. What's left levels off: over 60 rounds (420
+games) it was 177 MB at first, 180 to 187 MB from the 84th game on, and
+181 MB at the last. It comes with the Dreamcast game (without it, +1.3 MB
+over 40 rounds): memory that's free but shares its pages with something
+small still in use, so the system can't have it back. What's in use
+climbs by about 4 KB a game: mostly RetroDS's own cache of drawn text (the
+pause menu's clock is a new one each minute), which holds 192 and then
+drops the oldest. `app-game-switch-leaks` (heavy) is the same script, 3
+rounds, under the sanitizers.
 
 **Memory over time (device).** `scripts/duo-run.sh` reads the app's memory
 every minute of a run (`dumpsys meminfo`, TOTAL PSS: what the app costs

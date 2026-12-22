@@ -1,0 +1,15 @@
+diff --git a/bsnes/sfc/sfc.hpp b/bsnes/sfc/sfc.hpp
+--- a/bsnes/sfc/sfc.hpp
++++ b/bsnes/sfc/sfc.hpp
+@@ -75,6 +75,11 @@
+   struct Thread {
+     enum : uint { Size = 4_KiB * sizeof(void*) };
+ 
++    //RetroDS: a chip's stack, freed as the core is unloaded. The threads with one
++    //are the chips' own globals; the expansion port's device, made again at each
++    //power-on, never has one.
++    ~Thread() { if(thread) co_delete(thread); }
++
+     auto create(auto (*entrypoint)() -> void, uint frequency_) -> void {
+       if(!thread) {
+         thread = co_create(Thread::Size, entrypoint);

@@ -49,6 +49,9 @@ the game's cartridge or disc and its memory, or the game's logo.
   timing events, from a frame to its own CPU slice, so it takes back the
   states it saves itself (it had refused one two seconds into Symphony of
   the Night, and a refused run-ahead state restarts the PlayStation).
+  And two that free memory the cores kept after each game closed (#209,
+  there too): `flycast-close.patch`, and `bsnes-threads.patch`, one line
+  that frees each chip's stack as bsnes is unloaded.
 - **Game identity.** Super Nintendo: the CRC32 of the ROM with any
   512-byte copier header stripped (file size % 1024 == 512), not the
   internal header checksum. PlayStation: the disc's serial from its
@@ -465,6 +468,7 @@ its RAM, its stick): they are about the core, not about a second screen.
 
 - Cores: `scripts/build-cores.sh` (bsnes and SwanStation at pinned
   commits with `scripts/cores/bsnes-memory.patch`,
+  `scripts/cores/bsnes-threads.patch`,
   `scripts/cores/swanstation-vram.patch` and
   `scripts/cores/swanstation-states.patch`, into `../cores` (or
   `RETRODS_CORES`); `snes9x` also

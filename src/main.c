@@ -30,6 +30,9 @@
 
 #include <dirent.h>
 #include <libgen.h>
+#ifdef __linux__
+#include <malloc.h>
+#endif
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,6 +52,16 @@ static bool dir_has_png(const char* path) {
 	}
 	closedir(d);
 	return found;
+}
+
+/* A closed game's memory back to the system (#209). After a Dreamcast game
+ * about 200 MB is free, and glibc keeps it for the process and fills it
+ * differently each time: the app grew for dozens of games though nothing was
+ * lost. (On the Duo it stays flat without this.) */
+static void give_back_memory(void) {
+#ifdef __GLIBC__
+	malloc_trim(0);
+#endif
 }
 
 /* the process's resident memory, logged each time a game closed back to
@@ -328,6 +341,7 @@ int main(int argc, char** argv) {
 			while ((x = game_run(&cfg, rom, true)) == GAME_RELOAD && !uiQuit) fprintf(stderr, "restarting %s\n", rom);
 			if (x == GAME_QUIT_APP) break;
 			if (x == GAME_TO_INTEGRATIONS) library_open_integrations();
+			give_back_memory();
 			log_memory(++closed);
 		}
 	}

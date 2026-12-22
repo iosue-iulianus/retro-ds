@@ -148,6 +148,27 @@ are any.
   of the Night from power-on, and a refused run-ahead state restarts the
   PlayStation; a player's state saved at such a moment never loaded.
   A load that still fails turns run-ahead off for the game and says so.
+- **One change to how Flycast closes, the owner's exception** (Dec 22,
+  2026, #209; the bound: inside Flycast only if the fix is small):
+  `scripts/cores/flycast-close.patch` frees what the core kept each time a
+  game closed. Its table of locked textures (98 KB a game, on Android too)
+  goes as the core is unloaded; and on desktop Linux it shuts down fully,
+  as it already did on Android (2.5 MB a game: the console's BIOS chip,
+  the recompiler's tables; Flycast skips it there for frontends whose core
+  stays loaded, and RetroDS unloads it with each game). Nothing changes
+  while a game runs, or in what it saves.
+- **One change to how bsnes is unloaded, the owner's exception** (Dec 22,
+  2026, #209): `scripts/cores/bsnes-threads.patch`, one line, gives
+  bsnes's `Thread` a destructor that frees the stack the chip ran on. Why:
+  each copy of the core lost its chips' stacks (32 KB each: 3, or 4 with
+  Yoshi's Island's Super FX) as it was unloaded, about 0.1 MB for each
+  Super Nintendo game closed, on Android too. When it runs: the threads
+  with a stack are the chips' own globals, which go only as the core is
+  unloaded. It also runs on a reset and as a state file loads, on the
+  expansion port's device, which bsnes makes again each time, but that one
+  never has a stack, so nothing is freed there. No thread is copied (the
+  core builds with copying one forbidden), and none is made or ended by
+  frames, run-ahead or rewind: counted in all five games.
 - **Cheat codes as a game's settings, an exception** (Dec 6, 2026):
   Yoshi's Island's crying and beeps switches (YI-18). Off unless the
   player turns them on; never the game's file or its save.
