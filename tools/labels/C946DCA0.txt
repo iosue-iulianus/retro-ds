@@ -1,0 +1,72 @@
+# title: Donkey Kong Country (USA)
+# the mapping kit's control (docs/mapping-control.md): found and proven with
+# the kit alone, before any disassembly was opened
+
+7E001C 2 frame_routine  the routine run each frame, so what kind of screen is up
+    F3D6 title, F894 file select, E094 players, E6B1 any map, 80AB a level (bonus rooms and bosses too, paused or not), EEA3 Cranky, F5E1 Funky, F142 Candy, DEF9 game over, CCB6 the opening scene, A980 while a level loads or fades
+    3 addresses left over 90 maps, 27 levels and one or more of each other screen; the game over's written in a level, on the map or on the title ends the game there
+7E003E 1 place  where you are: a level's or room's number, or the spot stood on when a map is up
+    written on a map, B enters that place: all 256 were loaded so
+7E0042 1 players  0 one player, 1 two player team, 2 two player contest
+    5 left; 1 written: the map shows both Kongs' counters
+7E0044 1 contest_turn  whose turn in a contest, 0 or 1 (in a team it is front_kong)
+    written, controller 1 had the turn back
+7E0046 2 minute_frames  frames played in this minute, 0 to 3599
+    written 3595: the minute turned over ten frames later; it stops while paused
+7E0048 2 minutes  minutes played
+    written, then saved: the file screen showed it
+7E0514 1 ridden_slot  the object slot of the animal ridden, 0 none; its kind is object_kind + slot
+    29 left; 0 written while riding: A no longer gets off
+7E053C 1 in_bonus_room  1 in a bonus room (likely: never proven by a write)
+    4 left over two rooms; written, nothing seen
+7E0563 1 level  the level entered, kept in its bonus rooms and past the Star Barrel
+    followed the place written, 256 times
+7E0565 1 exit_place  where the room's exit leads
+    written: the exit led there
+7E056F 1 front_kong  1 Donkey, 2 Diddy
+    8 left; written, control and the camera changed Kong
+7E0571 1 winky_tokens
+7E0572 1 expresso_tokens
+7E0573 1 rambi_tokens
+7E0574 1 enguarde_tokens
+    each: written 2, the next token started that animal's bonus
+7E0575 1 lives
+    2 left; 32 (hex) written: 50 shown after the next life lost
+7E0579 1 kong_flags  bit 01 the second Kong is with you, bit 40 paused
+    59 and 6 left; bit 01 written with Donkey alone: a hit handed over to Diddy
+7E057B 2 bananas
+    3 left; written 98, three more gave a life
+7E057F 1 kong_letters  K 08, O 04, N 02, G 01
+    8 left; each bit written showed its letter
+7E0581 1 file  the file in use, 0 to 2
+    3 left; written, the game saved into that file
+7E0583 230 level_flags  a byte a level: bit 01 beaten; 02, 04 and up, a bonus room found each
+    a forged save with the bits rebuilds the whole map; level 1's rooms 06 and 1A are 02 and 04
+7E088B 2 camera_x_drawn  the scroll drawn, held within camera_x_min and camera_x_max
+7E0895 2 camera_y_drawn  the scroll drawn, held within 0 and 0200 (hex)
+7E0B19 2 object_x  an array, 2 bytes a slot: slot 2 Donkey, slot 4 Diddy
+    17 left for Donkey's; written, what's in the slot moves
+7E0BC1 2 object_y  the same, up is more
+    12 left for Donkey's; written for both Kongs and an enemy
+7E0D45 2 object_kind  the same: 1 Donkey, 2 Diddy, 5 Kritter, 9 Rambi, A Expresso, B Winky, C Enguarde, 26 barrel, 45 token, 6C and 70 a boss
+    0 written: an enemy or a barrel is gone
+7E1501 1 necky_hits_left  Master Necky and Master Necky Snr., slot 8's
+    3 left; 1 written: the next hit beat him
+7E1503 1 gnawty_hits_left  Very Gnawty and Really Gnawty, slot A's
+    19 left; written, the next hit beat him; loads as 5, 4 as Very Gnawty's fight begins
+7E16F5 1 held_slot  the object slot of what is held, 0 none
+    6 left; 0 written: the barrel stays behind in the air
+7E1A4C 2 camera_y  down is more
+    written: the picture moved, then eased back
+7E1A62 2 camera_x
+    written: the picture moved
+7E1B23 2 camera_x_min  how far left the camera is drawn in this level
+    1 left over five levels
+7E1B25 2 camera_x_max  how far right
+    1 left over five levels; 0100 written: the picture stopped there
+7EF9FC 230 level_start  a byte a level: the place it starts in, its own number until its Star Barrel is passed
+    82 left; written, the level began there
+7EFC00 1024 map_links  four a place: the spots it leads to on its map, 0 a way not open yet
+    rebuilt from level_flags as a file loads; Cranky's, Funky's and Candy's written in: they could be walked to
+sram+0008 278 file_1  a file's record; file 2 at sram+02B0, file 3 at sram+0558
+    +00 all words from +04 on, exclusive or; +02 their sum; +04 "RARE"; +08 players; +09 minute_frames; +0B minutes; +0D the map's spot; +0E percentage; +10 on level_flags, a place each; +115 kong_flags

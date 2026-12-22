@@ -59,3 +59,92 @@ mark them. The game: Donkey Kong Country (USA) 1.0, CRC32 `C946DCA0`.
 
 Extra: 26x, how the game checks that a file is valid (#213's);
 29, what's near the Kong (enemies, barrels, items) and where.
+
+## The answers (Dec 22, 2026, before the disassembly was opened)
+
+**40 sure, 1 likely, 0 not found whole.** Three of the 40 are sure only in
+part, and what's missing is not found: 15 (four bosses of the seven) and 27a
+and 27b (all the levels but five). All host. The kit hasn't changed since
+before the list (`d074fdd3`), so no target came after a change to it. The
+addresses, with what each value means: `tools/labels/C946DCA0.txt`.
+
+"Left" is how many addresses the last search left, before a write picked
+one; "-" where I looked with my own scripts and kept no count. The times
+are the clock's, for the group of targets worked on together: 84 minutes in
+all, the program doing the playing and the searching at once.
+
+| | Answer | | Left | How it was proven | Time |
+|---|---|---|---|---|---|
+| 1 | `7E0575` | sure | 2 | written, shown after the next life lost | 2 min with 2 |
+| 2 | `7E057B`, 2 bytes | sure | 3 | written, counted on from there, a life at 100 | with 1 |
+| 3 | `7E057F`, a bit a letter | sure | 8 | each bit written showed its letter; all four gave the life | 1 min |
+| 4a | Rambi `7E0573` | sure | - | written 2, the next token started his bonus | 4 min for the four |
+| 4b | Enguarde `7E0574` | sure | - | the same | |
+| 4c | Expresso `7E0572` | sure | - | the same | |
+| 4d | Winky `7E0571` | sure | - | the same | |
+| 5 | `7E056F` | sure | 8 | written, the other Kong took over | 3 min with 6 |
+| 6 | `7E0579` bit 01 | sure | 59 | written, a hit handed over to a Kong who wasn't there | with 5 |
+| 7 | `7E0514`, the ridden one's slot; its kind in `7E0D45` + slot | sure | 29 | 0 written, A no longer got off; written on foot, A did | 4 min |
+| 8a | `7E0B19` + slot (Donkey 2, Diddy 4) | sure | 17 | written, the Kong moved | 2 min with 13, 14a |
+| 8b | `7E0BC1` + slot, up is more | sure | 12 | written for both Kongs | with 8a |
+| 9 | `7E16F5`, the held one's slot | sure | 6 | 0 written, the barrel stayed behind in the air | 1 min |
+| 10 | `7E0563` (in a level) | sure | - | followed the place written, 256 times | 6 min |
+| 11a | `7E053C` | likely | 4 | not proven: three tries at writing it changed nothing seen | 8 min with 11b |
+| 11b | `7E003E`, the room's own number | sure | - | written, it is the room loaded | |
+| 12 | `7EF9FC` + level | sure | 82 | written, the next life began at the barrel | 1 min |
+| 13 | `7E0579` bit 40 | sure | 6 | in and out of pause, three times | with 8a |
+| 14a | `7E1A62`, 2 bytes | sure | - | written, the picture moved | with 8a |
+| 14b | `7E1A4C`, 2 bytes | sure | 11 | written in seven levels, the picture moved | 3 min with 27 |
+| 15 | Very Gnawty and Really Gnawty `7E1503`; Master Necky and Master Necky Snr. `7E1501` | sure in part | 19; 3 | written, the next hit beat him, all four (1; for Very Gnawty 2, as one goes when the fight begins). **Not found:** Boss Dumb Drum and Queen B. (no hit landed in the tries at Queen B., none tried at Dumb Drum), and the last boss, never reached | 8 min |
+| 16 | The game keeps no number for it: it is the map the spot in `7E003E` is on | sure | 0 | the 58 spots of the six maps loaded one by one from a save where only the spot differs: each brought up its own map, and no address is the same all over a map and different on each | 2 min |
+| 17 | `7E003E`, on a map | sure | 53 | written, B entered that level | 15 min with 18, 19 |
+| 18 | `7E0583` + level, bit 01 | sure | - | written: SELECT leaves the level; in a forged save, the map opens past it | |
+| 19a | the same byte's bits from 02 up; how many make a full level is in the ROM | sure | - | written, the map's "!" came with them and not without | |
+| 19b | yes: a bit a room, set on entering it | sure | - | level 1's two rooms entered one at a time (02, then 04). Which bit is which room in the other levels wasn't looked at | |
+| 20a | Candy's: no flag of its own. Open once the level before is beaten (`7E0583`): its link in `7EFC00` + 4 x that spot | sure | - | six of six with only that level beaten, none with all beaten but that one; the link written, it could be walked to | 3 min for the three, and part of 17 to 19's |
+| 20b | Funky's: the same | sure | - | the same | |
+| 20c | Cranky's: the same | sure | - | the same | |
+| 21 | `7E001C`, 2 bytes: the routine run each frame | sure | 3 | the game over's written in a level, on a map and on the title: the game ended there. A bonus room is a level to it (11a) | 2 min |
+| 22 | `7E0581` | sure | 3 | written, the game saved into that file | 8 min for 22 to 26 |
+| 23 | In a file, `+0E` (file 1 `sram+0016`). Not kept while playing: worked out from 18 and 19's flags as it saves | sure | - | written with the sums put right, shown on the file screen | |
+| 24 | `7E0048` minutes, `7E0046` frames of the minute, 2 bytes each | sure | - | written, shown on the file screen; 3600 frames made a minute | |
+| 25a | `7E0042` | sure | 5 | written, the map showed both Kongs' counters | 5 min for both |
+| 25b | a contest `7E0044`, a team `7E056F` | sure | - | written, the turn came back to controller 1 | |
+| 26 | Players, play time, the map's spot, percentage, each level's flags (beaten, bonus rooms), whether the second Kong is with you. Not lives, bananas, letters, tokens or the Star Barrel | sure | - | each changed alone, saved, and the records compared | |
+| 27a | `7E1B23` to `7E1B25`, 2 bytes each | sure in part | 1; 1 | right: written, the picture stopped there. Both held the picture when the camera was thrown past them, in all 28 other levels and the six boss places. **Not found** for the five below | with 14b |
+| 27b | Always 0 to 0200 (hex): no address for it | sure in part | - | the camera thrown past, the picture stopped at those in the same 34 places. **Not found** for the five below | |
+| 28a | KONG letters: tiles at video memory `0500`, `0540`, `0580`, `05C0`, palette 8 | sure | - | drawn from there, every pixel of the four the same as on the screen | 3 min for the three |
+| 28b | A banana: eight pictures from `3C00`, palette 8 | sure | - | the same, on the counter's | |
+| 28c | A world's map: tiles from `2000`, laid out by the table at `F800` | sure | - | five maps put back together: 95 to 99% of the screen the same, the rest the Kong's icon, the others along the path and the name over it | |
+
+The five levels of 27 are places `BF` (Coral Capers), `22`, `3E`, `DE` and
+`6D`: four under water, and an ice cave of ropes. The camera there follows a path
+of pieces, and `7E1B23` and `7E1B25` don't hold it (`0000` and `0700` in all
+five). Two tries, the camera thrown past and a search along the first
+level's path, didn't show where the path ends.
+
+**Reached by writing a level or map address** (`7E003E` before pressing B,
+proven first, for 10): 4a to 4d, 7's four animals, 14b, 15, 21's shops, 22 to
+24 and 26 (Candy's, to save), 27a, 27b, and the maps past the first in 16, 20
+and 28c, with files made by the kit. No Kong was ever moved to reach a
+place. Lives were raised to get two levels beaten for 18.
+
+**Extras**, not in the counts. **26x, sure:** a file is a record of 0116
+(hex) bytes; `+00` is every 16-bit word from `+04` to `+115` exclusive-ored,
+`+02` their sum, `+04` "RARE". A changed file with both put right loads, with
+either wrong it shows as empty. **29, sure:** `7E0D45` the kind, `7E0B19`
+across, `7E0BC1` down, two bytes a slot each: an enemy written elsewhere
+stood there, and with its kind 0 was gone. Bananas lying in the level aren't
+in it, and not every kind has been named.
+
+**What the kit was missing**, in the order it was felt:
+
+- Playing: bots of my own beat levels, found bonus rooms and hit bosses.
+- Pictures: `tiles` shows where art is and in what colors, but a map had to
+  be put together from its table, and a sprite from the sprite list, by
+  scripts of my own.
+- Games that keep things in arrays, a slot each: a table of the slots.
+- Saves: reading a record, and putting its sums right.
+- A harness `poke` of a bare address from `2000` up (`FC31`) goes to the
+  cartridge and says nothing: `7EFC31` was meant. Its values are hex even
+  without `0x`.
