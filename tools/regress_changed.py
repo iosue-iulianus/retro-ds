@@ -72,7 +72,7 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "VERSION", "LIC
              ".github/*", "scripts/build-android.sh", "scripts/build-local.sh", "scripts/install-duo.sh", "scripts/duo-*.sh",
              "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*",
              # (tools the suite doesn't run: by hand, for research or for the owner's mockups)
-             "tools/explore_bits.py", "tools/sharkport.py", "tools/ramdiff.py", "tools/logo_transparent.py", "tools/mockups.py",
+             "tools/ramkit*.py", "tools/labels/*", "tools/sharkport.py", "tools/logo_transparent.py", "tools/mockups.py",
              "tools/suite_check.py",
              # (the VMU Pro's apps, built with its own SDK: tools/vmupro-link/build.sh; their shared sync code is SHARED, make test-vmu runs it)
              "tools/vmupro-link/*"]
