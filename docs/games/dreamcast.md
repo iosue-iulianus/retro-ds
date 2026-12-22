@@ -4,7 +4,7 @@
 |---|---|
 | Releases | Every Dreamcast game on a `.gdi` disc image; tested with Resident Evil Code: Veronica (USA, disc 1, `T1204N`), Sonic Adventure 2, Skies of Arcadia and NFL 2K1 (USA) |
 | Game code | The product number in the disc's IP.BIN (the first sector of its data track: `src/disc.c`), `-2` and on for a disc after the first |
-| Core | Flycast, at `scripts/build-cores.sh`'s pinned commit, with `scripts/cores/flycast-vmu.patch` (`retrods_vmu_screen`: the VMU's screen as the game writes it, read only). It draws with the graphics chip, in a context of its own (`src/emu_gl.c`) |
+| Core | Flycast, at `scripts/build-cores.sh`'s pinned commit, with `scripts/cores/flycast-vmu.patch` (`retrods_vmu_screen`: the VMU's screen as the game writes it, read only) and `flycast-close.patch` (#209: it frees the memory it kept after a game closed). It draws with the graphics chip, in a context of its own (`src/emu_gl.c`) |
 | Module | `dcModule`, the row at the end of `src/game_dc.c`, in `src/modules.c`'s table: the Dreamcast's default, every Dreamcast game's (a game with a second screen of its own would be a row beside it, inheriting the rest) |
 | Code | `src/game_dc.c` (the second screen), `src/retrodc_launch.c` (the start animation), `src/emu.c` and `src/emu_gl.c` (the core and its context) |
 | Tests | `scripts/check-games.sh dc` (`tests/regress/dc.json`, each case naming the rules it checks; the state in `test-data/dreamcast/`), among them a fresh boot |

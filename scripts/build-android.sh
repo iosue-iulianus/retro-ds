@@ -88,7 +88,7 @@ cp "$SW/LICENSE" "$LIC/swanstation-GPLv3.txt"
 # are included in the build's sources; OpenMP's runtime is not linked in.)
 FC="$CORES/flycast"
 cp "$FC/LICENSE" "$LIC/flycast-GPLv2.txt"
-printf "RetroDS's Dreamcast emulator is Flycast (c) its contributors, under the GNU General Public License version 2 or later (flycast-GPLv2.txt): https://github.com/flyinghead/flycast at commit %s, built as a libretro core with RetroDS's change scripts/cores/flycast-vmu.patch (in RetroDS's source). The libraries it includes, and their licences: flycast-third-party.txt.\n" \
+printf "RetroDS's Dreamcast emulator is Flycast (c) its contributors, under the GNU General Public License version 2 or later (flycast-GPLv2.txt): https://github.com/flyinghead/flycast at commit %s, built as a libretro core with RetroDS's changes scripts/cores/flycast-vmu.patch and scripts/cores/flycast-close.patch (in RetroDS's source). The libraries it includes, and their licences: flycast-third-party.txt.\n" \
 	"$(git -C "$FC" rev-parse --short HEAD)" > "$LIC/flycast-NOTICE.txt"
 {
 	echo "Flycast includes these, under their own licences:"

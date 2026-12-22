@@ -148,6 +148,15 @@ are any.
   of the Night from power-on, and a refused run-ahead state restarts the
   PlayStation; a player's state saved at such a moment never loaded.
   A load that still fails turns run-ahead off for the game and says so.
+- **One change to how Flycast closes** (Dec 22, 2026, #209; the owner's
+  bound: inside Flycast only if the fix is small):
+  `scripts/cores/flycast-close.patch` frees what the core kept each time a
+  game closed. Its table of locked textures (98 KB a game, on Android too)
+  goes as the core is unloaded; and on desktop Linux it shuts down fully,
+  as it already did on Android (2.5 MB a game: the console's BIOS chip,
+  the recompiler's tables; Flycast skips it there for frontends whose core
+  stays loaded, and RetroDS unloads it with each game). Nothing changes
+  while a game runs, or in what it saves.
 - **Cheat codes as a game's settings, an exception** (Dec 6, 2026):
   Yoshi's Island's crying and beeps switches (YI-18). Off unless the
   player turns them on; never the game's file or its save.

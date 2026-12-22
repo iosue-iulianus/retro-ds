@@ -58,7 +58,10 @@
 # later") gets scripts/cores/flycast-vmu.patch: retrods_vmu_screen, the
 # VMU's screen as the game wrote it (48 x 32) and how often, read only; the
 # core exports nothing but retro_* otherwise. It draws with the GPU, in a
-# context RetroDS gives it (src/emu_gl.c).
+# context RetroDS gives it (src/emu_gl.c). And scripts/cores/flycast-close.patch
+# (#209, an exception written in docs/DECISIONS.md): the core frees what it
+# kept each time it's unloaded, its texture lock table everywhere and, on
+# desktop Linux, all it skipped there (Android's build already freed that).
 set -eu
 
 BSNES_URL=https://github.com/libretro/bsnes.git
@@ -114,6 +117,7 @@ flycast() { # [android]
 	git -C "$CORES/flycast" submodule update -q --init --recursive --depth 1 -j "$JOBS"
 	git -C "$CORES/flycast" checkout -q -- .
 	git -C "$CORES/flycast" apply "$HERE/scripts/cores/flycast-vmu.patch"
+	git -C "$CORES/flycast" apply "$HERE/scripts/cores/flycast-close.patch"
 	if [ "${1:-}" = android ]; then
 		# (OpenGL ES 3 on Android: the core's own choice there)
 		cmake -S "$CORES/flycast" -B "$CORES/flycast/build-android" -G Ninja -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release \

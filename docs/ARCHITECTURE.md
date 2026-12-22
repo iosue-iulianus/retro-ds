@@ -49,6 +49,8 @@ the game's cartridge or disc and its memory, or the game's logo.
   timing events, from a frame to its own CPU slice, so it takes back the
   states it saves itself (it had refused one two seconds into Symphony of
   the Night, and a refused run-ahead state restarts the PlayStation).
+  And one in Flycast's (#209, there too): `flycast-close.patch` has it
+  free the memory it kept after each game closed.
 - **Game identity.** Super Nintendo: the CRC32 of the ROM with any
   512-byte copier header stripped (file size % 1024 == 512), not the
   internal header checksum. PlayStation: the disc's serial from its
