@@ -12,6 +12,15 @@
 #   scripts/build-cores.sh android    all three for Android (arm64-v8a, with the NDK
 #                                     in ANDROID_NDK_HOME): ../cores/bsnes/android/libretro.so,
 #                                     ../cores/swanstation/android/libretro.so
+#   scripts/build-cores.sh link [DIR] builds nothing: links the host cores
+#                                     already built into DIR's build/host/
+#                                     (this checkout's by default), where a
+#                                     link is missing; fails, naming it, when
+#                                     a core isn't built (scripts/issue-start.sh
+#                                     and the heavy run, #210)
+#
+# A core built for the host is linked into this checkout's build/host/, where
+# the app, the harness and the suite read it.
 #
 # bsnes gets scripts/cores/bsnes-memory.patch: libretro's bsnes exposes no
 # memory through retro_get_memory_data, and RetroDS reads work RAM and loads
@@ -64,7 +73,33 @@ SNES9X_REV=204ea1c0b851f960cbf223075eb1c25641cb483c
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 CORES=${RETRODS_CORES:-$HERE/../cores}
 JOBS=$(nproc 2>/dev/null || echo 4)
+
+# the host cores, as built: name, then where in $CORES
+HOST_CORES="bsnes:bsnes/bsnes_libretro.so
+swanstation:swanstation/build-host/swanstation_libretro.so
+flycast:flycast/build-host/flycast_libretro.so"
+
+if [ "${1:-}" = link ]; then
+	to=${2:-$HERE}/build/host
+	missing=""
+	mkdir -p "$to"
+	for c in $HOST_CORES; do
+		l="$to/${c%%:*}_libretro.so" so="$CORES/${c#*:}"
+		[ -e "$l" ] && continue
+		if [ -e "$so" ]; then ln -sf "$(realpath "$so")" "$l"; else missing="$missing $so"; fi
+	done
+	[ -z "$missing" ] && exit 0
+	echo "build-cores: not built:$missing (scripts/build-cores.sh from the main checkout builds them)" >&2
+	exit 1
+fi
 mkdir -p "$CORES"
+
+linked() { # name: the core just built, into this checkout
+	mkdir -p "$HERE/build/host"
+	for c in $HOST_CORES; do
+		[ "${c%%:*}" != "$1" ] || ln -sf "$(realpath "$CORES/${c#*:}")" "$HERE/build/host/$1_libretro.so"
+	done
+}
 
 fetch() { # dir url rev
 	if [ ! -d "$CORES/$1/.git" ]; then
@@ -92,6 +127,7 @@ flycast() { # [android]
 	fi
 	cmake -S "$CORES/flycast" -B "$CORES/flycast/build-host" -G Ninja -DLIBRETRO=ON -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build "$CORES/flycast/build-host" -j"$JOBS"
+	linked flycast
 	echo "Flycast: $CORES/flycast/build-host/flycast_libretro.so"
 }
 if [ "${1:-}" = flycast ]; then
@@ -128,9 +164,11 @@ if [ "${1:-}" = android ]; then
 	exit 0
 fi
 make -C "$CORES/bsnes" -j"$JOBS" target=libretro binary=library
+linked bsnes
 echo "bsnes: $CORES/bsnes/bsnes_libretro.so"
 cmake -S "$CORES/swanstation" -B "$CORES/swanstation/build-host" -DCMAKE_BUILD_TYPE=Release > /dev/null
 cmake --build "$CORES/swanstation/build-host" --target swanstation_libretro -j"$JOBS"
+linked swanstation
 echo "SwanStation: $CORES/swanstation/build-host/swanstation_libretro.so"
 flycast
 
