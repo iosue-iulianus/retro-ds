@@ -38,9 +38,9 @@ Fails when:
 
 Warns (doesn't fail) when:
   - a file under src/ or tools/ is on none of tools/regress_changed.py's
-    lists (a game's OWN, SHARED, NO_EFFECT, MENU, TOOLS): until it's
-    placed, a change to one under src/ runs every game and to a new tool
-    nothing (#147: it failed the check, on a branch that had only added a
+    lists (a game's OWN, GROUPS, SHARED, EVERY, NO_EFFECT, MENU, TOOLS):
+    until it's placed, a change to one under src/ runs the short set and to
+    a new tool nothing (#147: it failed the check, on a branch that had only added a
     file);
   - a case has no recorded time in any worktree (build/regress-times.json:
     the suite runs the longest first; until its first run it is guessed);
@@ -108,7 +108,8 @@ def collect():
         "games": {tag: {"name": g[0], "page": g[3], "prefix": g[4], "system": g[5]} for tag, g in games.GAMES.items()},
         "docs": {os.path.basename(p): read(os.path.relpath(p, ROOT)) for p in glob.glob(os.path.join(ROOT, "docs", "games", "*.md"))},
         "cases": {os.path.basename(p): json.load(open(p)) for p in glob.glob(os.path.join(ROOT, "tests", "regress", "*.json"))},
-        "own": copy.deepcopy(regress_changed.OWN), "shared": list(regress_changed.SHARED), "no_effect": list(regress_changed.NO_EFFECT),
+        "own": copy.deepcopy(regress_changed.OWN), "shared": list(regress_changed.SHARED), "every": list(regress_changed.EVERY),
+        "groups": copy.deepcopy(regress_changed.GROUPS), "no_effect": list(regress_changed.NO_EFFECT),
         "menu": list(regress_changed.MENU), "tools": copy.deepcopy(regress_changed.TOOLS),
         "ui": list(regress_changed.UI), "android": list(regress_changed.ANDROID), "checked": regress_changed.CHECKED,
         "files": git_files(*regress_changed.CHECKED), "all_files": git_files(),
@@ -289,12 +290,12 @@ def check_parts(d, fail, warn):
 
 
 def check_files(d, fail, warn):
-    lists = list(d["own"].values()) + [d["shared"], d["no_effect"], d["menu"], list(d["tools"])]
+    lists = list(d["own"].values()) + [pats for _, pats in d["groups"].values()] + [d["shared"], d["every"], d["no_effect"], d["menu"], list(d["tools"])]
     for f in d["files"]:
         if not any(match(f, pats) for pats in lists):
-            warn("files: %s is on none of tools/regress_changed.py's lists: a game's OWN (its own file), SHARED (every game runs it), "
-                 "NO_EFFECT (nothing the suite runs), MENU (the pause menu) or TOOLS (a test tool: the cases that use it). Until then a "
-                 "change to it runs %s" % (f, "every game" if f.startswith("src/") else "nothing"))
+            warn("files: %s is on none of tools/regress_changed.py's lists: a game's OWN (its own file), SHARED (the app's own code: the short set), "
+                 "EVERY (every game's cases stand on it), GROUPS (the app's cases' and the like), NO_EFFECT (nothing the suite runs), MENU (the pause menu) or TOOLS (a test tool: the cases that use it). Until then a "
+                 "change to it runs %s" % (f, "the short set" if f.startswith("src/") else "nothing"))
         if match(f, d["menu"]) and not match(f, d["ui"]):
             fail("files: %s is on MENU but not on UI: a change to the pause menu has to run the theme check" % f)
     ids = [c.get("id", "") for c in all_cases(d)]
@@ -303,6 +304,7 @@ def check_files(d, fail, warn):
             if not any(match(i, [p]) for i in ids):
                 fail("files: tools/regress_changed.py's TOOLS has %s for %s, which matches no case: a change to the tool would run nothing" % (p, tool))
     named = [("TOOLS", t) for t in d["tools"]] + [("OWN[%s]" % t, p) for t, pats in d["own"].items() for p in pats] + [("SHARED", p) for p in d["shared"]] + \
+            [("EVERY", p) for p in d["every"]] + [("GROUPS[%s]" % g, p) for g, (_, pats) in d["groups"].items() for p in pats] + \
             [("NO_EFFECT", p) for p in d["no_effect"]] + [("MENU", p) for p in d["menu"]] + [("UI", p) for p in d["ui"]] + [("ANDROID", p) for p in d["android"]]
     for where, p in named:
         if not any(match(f, [p]) for f in d["all_files"]):

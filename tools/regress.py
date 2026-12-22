@@ -21,9 +21,12 @@ what to expect, and is one of three kinds:
     tools/regress.py --changed [BASE]  what a change touches (since BASE: by default
                                        where this branch left origin/retrods, plus
                                        uncommitted changes), with short soaks: a
-                                       game's own files that game, shared code every
-                                       game but the cases marked "heavy", a test
-                                       tool its cases, docs nothing
+                                       game's own files that game, shared code the
+                                       short set (the app's, the game page's and
+                                       RetroAchievements' cases, each game's fresh
+                                       boot, #215), the cores and the suite's own
+                                       parts every game but the cases marked
+                                       "heavy", a test tool its cases, docs nothing
     tools/regress.py --update CASE...  approve the cases' pictures as the goldens
                                        (look at them first: build/regress/index.html)
     tools/regress.py --prune           take cases that are gone out of the goldens' files
@@ -121,12 +124,6 @@ def load_cases(patterns=None):
 def named_by(case, patterns):
     """a case is named by a game's tag, its id or a glob of ids"""
     return any(p == case["game"] or fnmatch.fnmatch(case["id"], p) for p in patterns)
-
-
-def heavy_left(cases, named):
-    """the heavy cases a --changed run of every game leaves to the heavy run
-    (#147): those the change doesn't name (named: games' tags, ids, globs)"""
-    return [c["id"] for c in cases if c.get("heavy") and not named_by(c, named)]
 
 
 def by_hand():
@@ -962,6 +959,69 @@ def worktree_builds(root=ROOT):
     return dirs
 
 
+def games_line(tags, scope):
+    """what a --changed run runs, in a line (scripts/pr-check.sh reads it: suite_scope)"""
+    if scope == "all":
+        return "games: all%s" % (" (the heavy cases too of: %s)" % " ".join(tags) if tags else "")
+    if scope == "short":
+        return "games: the short set%s" % (" and %s" % " ".join(tags) if tags else "")
+    return "games: %s" % (" ".join(tags) or "none")
+
+
+def self_test():
+    """the runner's own rules: which cases a change runs"""
+    import regress_changed as rc
+    # (what the change names, and the scope)
+    places = [
+        # a game's own files, a game's module row with its line on Help's list (#14)
+        (["src/smmap.c"], ["sm"], ""), (["tools/checks_ff6.py", "tools/harness_yi.c"], ["ff6", "yi"], ""), (["tests/golden/sm.json"], ["sm"], ""),
+        (["src/game_sm.c"], ["sm", "app-hints-follow-settings"], ""),
+        # shared code: the short set (#215), with a game's own file that game too; a new source is compiled in
+        (["src/game.c"], [], "short"), (["src/library.c", "src/modules.c", "Makefile"], [], "short"), (["src/ff6.c", "src/game.c"], ["ff6"], "short"),
+        (["src/ra.c"], [], "short"), (["src/new_file.c"], [], "short"), (["src/i18n_data.c", "assets/i18n/retrods.pot", "assets/i18n/fr.po"], [], "short"),
+        # what every game's cases stand on: every game, beside anything else
+        (["src/emu.c"], [], "all"), (["scripts/cores/bsnes-memory.patch"], [], "all"), (["scripts/build-cores.sh", "src/game.c"], [], "all"),
+        (["tools/regress.py"], [], "all"), (["tools/retrods-harness.c"], [], "all"), (["tools/check_lib.py", "tools/check_games.py"], [], "all"),
+        (["src/emu.h", "src/library.c", "src/yi.c"], ["yi"], "all"), (["new_folder/file"], [], "all"),
+        # a case file that is no game's: its own cases
+        (["tests/regress/app.json", "tests/golden/app.json"], ["app"], ""), (["tests/regress/gamepage.json"], ["gamepage"], ""),
+        (["tools/ra/smw-check.json"], ["ra"], ""), (["tests/regress/app.json", "src/sotn.c"], ["app", "sotn"], ""), (["tests/regress/app.json", "src/ui.c"], ["app"], "short"),
+        # the pause menu alone (#103), with a game's own, with shared code
+        (["src/pause_menu.c"], ["menu"], ""), (["src/smmap.c", "src/pause_menu.c"], ["sm", "menu"], ""), (["src/pause_menu.c", "README.md"], ["menu"], ""),
+        (["src/pause_menu.c", "src/game.c"], ["menu"], "short"), (["src/pause_menu.h"], [], "short"),
+        # a test tool runs the cases that use it (#147), a new one nothing
+        (["tools/update_mock.py", "docs/RELEASING.md"], ["app-update-*"], ""), (["tools/xbox_disc.py", "src/smmap.c"], ["app-setup-xbox", "app-retrodx-*", "sm"], ""),
+        (["tools/theme_check.py"], ["app-update-*"], ""), (["tools/new_tool.py"], [], ""),
+        # what can't change what a case runs
+        (["docs/TESTING.md", "CLAUDE.md", "CONTRIBUTING.md", "wiki/Home.md"], [], ""), (["assets/i18n/retrods.pot", "assets/i18n/de.po"], [], ""),
+        (["scripts/heavy-run.sh", "scripts/issue-start.sh", "scripts/status.sh", "scripts/pr-check.sh"], [], "")]
+    wrong = ["%s: %s" % (f, rc.place(f)[::2]) for f, t, s in places if rc.place(f)[::2] != (t, s)]
+    print("self-test: what a change names, %d cases, %s" % (len(places), "ok" if not wrong else "WRONG for %s" % wrong))
+    # (which cases those are, of the suite's own)
+    cases = load_cases()
+    ids = {c["id"] for c in cases}
+    light = {c["id"] for c in cases if not c.get("heavy")}
+    of = {}
+    for c in cases:
+        of.setdefault(c["file"], set()).add(c["id"])
+    boots = {"%s-fresh-boot" % g for g in rc.OWN}
+    short = ((of["app.json"] | of["gamepage.json"] | of["retroachievements.json"]) & light) | boots
+    runs = [("the short set", [], "short", short), ("the short set and a game", ["ff6"], "short", short | of["ff6.json"]),
+            ("every game", [], "all", light), ("every game, one's heavy cases", ["sm"], "all", light | of["sm.json"]),
+            ("a game with none of the app's", ["yi"], "", of["yi.json"]), ("the app's", ["app"], "", of["app.json"] & light),
+            ("the game page's", ["gamepage"], "", of["gamepage.json"] & light), ("RetroAchievements'", ["ra"], "", of["retroachievements.json"] & light),
+            ("a test tool's", ["app-update-*"], "", {i for i in ids if i.startswith("app-update-")}), ("nothing", [], "", set())]
+    odd = ["%s: %s" % (what, " ".join(sorted(rc.chosen(cases, t, s) ^ want)[:8])) for what, t, s, want in runs if rc.chosen(cases, t, s) != want]
+    # (a game's own file whole, its soak with it; never the app's heavy cases filed under it; the menu's cases with each game's soak)
+    smw = rc.chosen(cases, ["smw"], "")
+    odd += ["smw: without %s" % i for i in sorted(of["smw.json"] - smw)] + ["smw: with %s" % i for i in sorted(smw & (of["app.json"] - light))]
+    soaks = {"%s-soak" % g for g in rc.OWN if g != "ff6"} | {"ff6-check-soak"}
+    odd += ["the menu's: without %s" % i for i in sorted(({"app-haptics-pause-menu"} | boots | soaks) - rc.chosen(cases, ["menu"], "short"))]
+    odd += ["no such case: %s" % i for i in sorted((boots | soaks) - ids)]
+    print("self-test: which cases that runs, %d cases, %s" % (len(runs) + 4, "ok" if not odd else "WRONG for %s" % odd))
+    return 1 if wrong or odd else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("only", nargs="*", help="games' tags, case ids or globs")
@@ -986,65 +1046,35 @@ def main():
     ap.add_argument("--self-test", action="store_true", help="check the runner's own rules (which games a change runs) and stop")
     args = ap.parse_args()
     if args.self_test:
-        # (#103: the pause menu alone, every game with short soaks; with the loop or shared code, every game whole)
-        import regress_changed
-        # (what the change names, and whether every game runs)
-        places = [(["src/pause_menu.c"], (["menu"], False)), (["src/smmap.c", "src/pause_menu.c"], (["sm", "menu"], False)),
-                  (["src/pause_menu.c", "src/game.c"], (["menu"], True)), (["src/pause_menu.h"], ([], True)), (["src/game.c"], ([], True)),
-                  (["src/smmap.c"], (["sm"], False)), (["src/pause_menu.c", "README.md"], (["menu"], False)),
-                  # (#147: a test tool runs the cases that use it; docs nothing; a new tool nothing, a new source every game;
-                  # a game's own file beside shared code: every game, and that game's heavy cases)
-                  (["tools/update_mock.py", "docs/RELEASING.md"], (["app-update-*"], False)),
-                  (["tools/xbox_disc.py", "src/smmap.c"], (["app-setup-xbox", "app-retrodx-*", "sm"], False)),
-                  (["docs/TESTING.md", "CLAUDE.md", "wiki/Home.md"], ([], False)), (["tools/new_tool.py"], ([], False)),
-                  (["src/new_file.c"], ([], True)), (["src/ff6.c", "src/game.c"], (["ff6"], True)),
-                  # (#14: a game's module's row is in its game_<x>.c, with its line on Help's list: the case that pictures it too; the table is shared)
-                  (["src/game_sm.c"], (["sm", "app-hints-follow-settings"], False)), (["src/modules.c"], ([], True))]
-        misplaced = [(f, regress_changed.place(f)[::2]) for f, t in places if regress_changed.place(f)[::2] != t]
-        # (the menu's cases: one opening it, and each game's fresh boot and soak)
-        mc = regress_changed.menu_cases()
-        need = ["app-haptics-pause-menu"] + ["%s-fresh-boot" % g for g in regress_changed.OWN] + ["%s-soak" % g for g in regress_changed.OWN if g != "ff6"] + ["ff6-check-soak"]
-        misplaced += [("menu_cases()", "without %s" % i) for i in need if i not in mc]
-        print("self-test: which games a change runs, %d cases, %s" % (len(places) + len(need), "ok" if not misplaced else "WRONG for %s" % misplaced))
-        # (#147: which heavy cases a --changed run keeps)
-        hc = [{"id": "sm-soak", "game": "sm", "heavy": True}, {"id": "sm-map", "game": "sm"}, {"id": "yi-soak", "game": "yi", "heavy": True},
-              {"id": "ff6-check-rev1", "game": "ff6", "heavy": True}, {"id": "app-update-x", "game": "smw"}]
-        wants = [([], ["sm-soak", "yi-soak", "ff6-check-rev1"]), (["sm"], ["yi-soak", "ff6-check-rev1"]), (["yi-soak", "ff6"], ["sm-soak"]),
-                 (["app-update-*"], ["sm-soak", "yi-soak", "ff6-check-rev1"]), (["*-soak"], ["ff6-check-rev1"])]
-        wrong = [(n, heavy_left(hc, n)) for n, w in wants if heavy_left(hc, n) != w]
-        print("self-test: which heavy cases are left to the heavy run, %d cases, %s" % (len(wants), "ok" if not wrong else "WRONG for %s" % wrong))
-        return 1 if misplaced or wrong else 0
+        return self_test()
     if args.data:
         os.environ["RETRODS_DATA"] = os.path.abspath(args.data)
     args.store = os.path.abspath(args.store or os.path.join(games.data_dir(), "golden-store"))
     args.old_goldens = os.path.abspath(args.old_goldens or os.path.join(games.data_dir(), "golden"))
-    named, everything = [], False
+    run = None   # (a --changed run's case ids)
     if args.changed:
         import regress_changed
-        tags, reasons, everything, base = regress_changed.select(None if args.changed == "auto" else args.changed)
+        tags, reasons, scope, base = regress_changed.select(None if args.changed == "auto" else args.changed)
         print("changed since %s:" % base[:10])
         for r in reasons:
             print("  " + r)
-        # ("menu": the pause menu's cases, #103; a test tool's are ids or globs already)
-        named = [t for t in tags if t != "menu"] + (regress_changed.menu_cases() if "menu" in tags else [])
-        if everything:
-            print("games: all (shared code changed)%s\n" % ("; the heavy cases of: %s" % " ".join(tags) if tags else ""))
-        else:
-            print("games: %s\n" % (" ".join(tags) or "none"))
-            if not tags:
-                print("Nothing to run: no change touches a game.")
-            args.only = (args.only or []) + (named or ["-"])
+        run = regress_changed.chosen(load_cases(), tags, scope)
+        print(games_line(tags, scope) + "\n")
+        if not tags and not scope:
+            print("Nothing to run: no change touches a game.")
     if args.soaks is None:
         # (a branch's check runs each soak's first seconds, #96; every case, by hand or the heavy run, the whole soaks)
         args.soaks = "short" if args.changed else "full"
     SOAKS[0] = args.soaks
     print("soaks: %s" % args.soaks)
     cases = load_cases(args.only)
-    if everything:
-        left = heavy_left(cases, named)
-        cases = [c for c in cases if c["id"] not in left]
-        if left:
-            print("heavy: %d left to the heavy run (%s)" % (len(left), " ".join(left)))
+    if run is not None:
+        # (with cases named beside --changed: both)
+        cases = [c for c in load_cases() if c["id"] in run or (args.only and named_by(c, args.only))]
+        if scope:
+            ids = {c["id"] for c in cases}
+            left = [c for c in load_cases() if c["id"] not in ids]
+            print("left to the heavy run: %d cases, %d of them marked heavy" % (len(left), len([c for c in left if c.get("heavy")])))
     if args.fast:
         cases = [c for c in cases if not c.get("heavy")]
     if args.prune:

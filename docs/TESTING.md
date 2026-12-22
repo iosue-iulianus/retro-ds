@@ -85,11 +85,11 @@ pictures is still the rule; no file can check it.)
 | | |
 |---|---|
 | `scripts/check-games.sh` | builds, then runs the suite: every case, or the ones named |
-| `scripts/pr-check.sh` | **the one check before a pull request**, once, after the owner's Duo feedback is in: the build, the translations, `suite_check`, and the suite on what the branch touches with short soaks (every game when shared code changed, but for the cases marked `"heavy"`). Under 5 minutes on an idle PC; it prints its time and its Host: line. One at a time on the PC: a second waits its turn |
+| `scripts/pr-check.sh` | **the one check before a pull request**, once, after the owner's Duo feedback is in: the build, the translations, `suite_check`, and the suite on what the branch touches with short soaks ([the short set](#the-short-set-215) when shared code changed). Under 5 minutes on an idle PC; it prints its time and its Host: line. One at a time on the PC: a second waits its turn |
 | `scripts/pr-check.sh --full` | **the heavy run**: every case with the whole soaks, the theme check in all 14 combinations, the desktop Android build. On `retrods` after a merge and before a release; nobody waits on it |
 | `scripts/heavy-run.sh` | starts the heavy run in the main checkout after a merge, in the background, and keeps its result (`status`, `failed`); [below](#the-heavy-run) |
 | `tools/regress.py` | the suite's runner |
-| `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, or a page RetroDS draws is left out of the theme check; it warns about a file under `src/` or `tools/` on no list for `--changed` (until it's placed, a source runs every game and a new tool nothing); `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
+| `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, or a page RetroDS draws is left out of the theme check; it warns about a file under `src/` or `tools/` on no list for `--changed` (until it's placed, a source runs the short set and a new tool nothing); `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
 | `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case; each game's in `tools/checks_<game>.py`, what they share in `tools/check_lib.py` |
 | `scripts/look.sh`, `tools/look.py` | the real app without a screen at the Duo's two screen sizes: both screens in one picture, or a frame sheet |
@@ -135,23 +135,30 @@ pictures it approved there across as they are, for the cases it names
 Cases run side by side (`-j N`, the cores less one by default; each in a
 folder of its own, the report in the cases' order). `--changed` picks the
 games by `tools/regress_changed.py`: a game's own sources, rules page,
-cases and tools run that game; shared code (`src/game.c`, `ui.c`, `emu.c`
-...), the Makefile, the cores' patches, the harness and the suite itself
-run every game; a test tool no game runs (`TOOLS`: the update mock, the
-stand-in Xbox disc, the RetroAchievements mock) the cases that use it; the
-pause menu (`src/pause_menu.c`, #103) the cases that
+cases, checks and harness commands run that game; shared code
+(`src/game.c`, `ui.c`, `library.c` ...) and the Makefile run [the short
+set](#the-short-set-215); the cores' patches and pins, `src/emu.c` and the
+suite's own shared parts run every game (`EVERY`, with why beside it); a
+case file that is no game's (`GROUPS`: the app's, the game page's,
+RetroAchievements') its own cases; a test tool no game runs (`TOOLS`: the
+update mock, the stand-in Xbox disc, the RetroAchievements mock) the cases
+that use it; the pause menu (`src/pause_menu.c`, #103) the cases that
 may open it (their scripts press HOME, touch the screens or press SELECT
 with START) and each game's fresh boot and soak (`menu_cases`, games:
-`menu`); the wiki, the docs and the Android build run nothing.
+`menu`); the wiki, the docs, the translations' sources (`.pot`, `.po`),
+the Android build and the scripts the suite doesn't use run nothing. What a
+change names adds up: shared code with a game's file runs the short set and
+that game.
 `--soaks short|full`: a soak's first seconds (300 ticks of the same
 seeded script; FF6's battles a tenth as long), or the whole of it; short is
 the default for a `--changed` run, full for every other.
 
 **Heavy cases (#147).** A case marked `"heavy": true` runs in the heavy
 run, by name, and in a `--changed` run only when the change names it: its
-game's own files, the pause menu's cases, a test tool's. A change to
-shared code runs every game without them ("heavy: 8 left to the heavy
-run"). The soaks and FF6's three longest checks have the mark; a fresh
+game's own files, the pause menu's cases, a test tool's. (The app's own
+heavy cases, `app-game-switch` and its like, are filed under Super Mario
+World but aren't its file's: a change to that game leaves them to the heavy
+run too.) The soaks and FF6's three longest checks have the mark; a fresh
 boot never does (`tools/suite_check.py` fails on one: every check runs
 the fresh boots).
 
@@ -167,6 +174,17 @@ no regression outside a branch's own area.)
 A game whose ROM isn't here is skipped (and said so); a case whose state is
 missing fails. ROMs are looked for in `$RETRODS_ROMS`, beside the repo, then
 in the home folder, and nowhere else.
+
+### The short set (#215)
+
+What a change to shared code runs (the owner, Dec 22, 2026): the app's own
+cases, the game page's, RetroAchievements', and `<game>-fresh-boot` for each
+game, without the heavy ones; 91 cases when it was made, of 273. Of the 45
+merges before it, 42 had run every game, 7 to 18 minutes each. **What it
+gives up:** a deep break in one game (its map, a menu page, a cover) from a
+change to shared code shows in the heavy run, about 30 minutes after the
+merge, not before the pull request; while working, run the game's own cases
+(`scripts/check-games.sh sm`) when the change is likely to reach one.
 
 ## Before a pull request
 
@@ -198,9 +216,9 @@ file under `src/` or `tools/` on no list: a new game follows [Adding a game to t
 suite](#adding-a-game-to-the-suite).
 
 It prints the pull request template's **Host:** line, with what the suite
-ran ("check-games, changed: sm ff6: ..., soaks: short" or "check-games,
-every game (shared code changed): ..., 8 heavy cases left to the heavy
-run") and its time; paste it. `--no-games` only with the reason in the
+ran ("check-games, changed: sm ff6: ..., soaks: short", "check-games, the
+short set: ..., 182 cases left to the heavy run" or "check-games, every
+game: ...") and its time; paste it. `--no-games` only with the reason in the
 pull request.
 
 **One check at a time on the PC (#145).** A second `scripts/pr-check.sh`,
@@ -480,9 +498,11 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    (`tools/harness_yi.c`, a `HarnessGame` listed in
    `tools/retrods-harness.c`; both optional). Every file
    under `src/` and `tools/` is on one list: a game's `OWN`, `SHARED`
-   (every game runs it: a change to it runs them all), `NO_EFFECT`
-   (nothing the suite runs) or `TOOLS` (a test tool: the cases that use
-   it); the check warns about one that isn't. A game's `src/game_<x>.c` is
+   (the app's own code: a change to it runs [the short
+   set](#the-short-set-215), so a game's fresh boot is named
+   `<game>-fresh-boot`), `EVERY` (every game's cases stand on it),
+   `GROUPS` (the app's cases' own and the like), `NO_EFFECT` (nothing a
+   case runs) or `TOOLS` (a test tool: the cases that use it); the check warns about one that isn't. A game's `src/game_<x>.c` is
    always its own; a change to it also runs the case that pictures Help's
    Supported Games list (`HELP_CASES`: its module's line is in that file).
 5. **Its cases**, `tests/regress/yi.json` with `"game": "yi"`: every rule
