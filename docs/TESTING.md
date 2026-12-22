@@ -691,8 +691,8 @@ unloaded. Since #209 it does (`scripts/cores/bsnes-threads.patch`, an
 exception in `docs/DECISIONS.md`). LeakSanitizer can't see such a loss with
 the core kept loaded: the game-switch case measures it as growth.
 
-**Many games in a row (host).** `app-game-switch` (heavy, 15 to 25
-minutes) starts at the game list with every game in it and opens each in
+**Many games in a row (host).** `app-game-switch` (heavy, about 10
+minutes on an idle PC, 25 on a busy one) starts at the game list with every game in it and opens each in
 turn, plays it 2 seconds, closes it through the pause menu, 30 rounds of 7
 games (210), at a quarter of the Duo's sizes: the PC's software renderer
 draws the list slowly at full size, and the sizes don't change what is
@@ -703,7 +703,8 @@ otherwise hold on to, about 200 MB of it. The `memory` check takes each
 round's lowest (the games differ), lets 3 rounds settle (caches filling),
 and fails when the last round's is more than `allow_mb` (20) over the
 fourth's. It prints every round's, so a slow climb shows. Measured Dec 22,
-2026, three runs: +12.0, +13.7 and +11.9 MB. Before #209's fixes, with the
+2026, four runs: +12.0, +13.7, +11.9 and +14.5 MB (a round in the middle
+reached +20.2; the last round is what counts). Before #209's fixes, with the
 Dreamcast in the list, +104.4 MB. With 256 KB planted per game opened (Dec
 18, 2026), +54.4 MB, a failure. What's left levels off: over 60 rounds (420
 games) it was 177 MB at first, 180 to 187 MB from the 84th game on, and
