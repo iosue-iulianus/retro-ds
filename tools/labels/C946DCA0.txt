@@ -1,9 +1,11 @@
 # title: Donkey Kong Country (USA)
 # the mapping kit's control (docs/mapping-control.md): found and proven with
-# the kit alone, before any disassembly was opened
+# the kit alone, before any disassembly was opened; ridden_slot, held_slot,
+# level_flags and frame_routine put right after the marking, in_bonus_room
+# taken out (it was wrong)
 
 7E001C 2 frame_routine  the routine run each frame, so what kind of screen is up
-    F3D6 title, F894 file select, E094 players, E6B1 any map, 80AB a level (bonus rooms and bosses too, paused or not), EEA3 Cranky, F5E1 Funky, F142 Candy, DEF9 game over, CCB6 the opening scene, A980 while a level loads or fades
+    F3D6 title, F894 file select, E094 players, E6B1 any map, 80AB a level (bonus rooms and bosses too, paused or not), EEA3 Cranky, F5E1 Funky, F142 Candy, DEF9 game over, CCB6 the opening scene, A980 in the middle of a level's frame (still in a level)
     3 addresses left over 90 maps, 27 levels and one or more of each other screen; the game over's written in a level, on the map or on the title ends the game there
 7E003E 1 place  where you are: a level's or room's number, or the spot stood on when a map is up
     written on a map, B enters that place: all 256 were loaded so
@@ -15,12 +17,10 @@
     written 3595: the minute turned over ten frames later; it stops while paused
 7E0048 2 minutes  minutes played
     written, then saved: the file screen showed it
-7E0514 1 ridden_slot  the object slot of the animal ridden, 0 none; its kind is object_kind + slot
-    29 left; 0 written while riding: A no longer gets off
-7E053C 1 in_bonus_room  1 in a bonus room (likely: never proven by a write)
-    4 left over two rooms; written, nothing seen
+7E0512 4 ridden_slot  2 bytes a Kong, Donkey then Diddy: the object slot of the animal he rides, 0 none; its kind is object_kind + slot
+    29 left for Diddy's; 0 written while riding: A no longer gets off. Donkey's the same; the other's written, nothing changes
 7E0563 1 level  the level entered, kept in its bonus rooms and past the Star Barrel
-    followed the place written, 256 times
+    followed the place written, 256 times; never written itself, so likely
 7E0565 1 exit_place  where the room's exit leads
     written: the exit led there
 7E056F 1 front_kong  1 Donkey, 2 Diddy
@@ -33,14 +33,14 @@
 7E0575 1 lives
     2 left; 32 (hex) written: 50 shown after the next life lost
 7E0579 1 kong_flags  bit 01 the second Kong is with you, bit 40 paused
-    59 and 6 left; bit 01 written with Donkey alone: a hit handed over to Diddy
+    59 and 6 left; bit 40 written froze the game, cleared let it go on; bit 01 written with Donkey alone: a hit handed over to Diddy
 7E057B 2 bananas
     3 left; written 98, three more gave a life
 7E057F 1 kong_letters  K 08, O 04, N 02, G 01
     8 left; each bit written showed its letter
 7E0581 1 file  the file in use, 0 to 2
     3 left; written, the game saved into that file
-7E0583 230 level_flags  a byte a level: bit 01 beaten; 02, 04 and up, a bonus room found each
+7E0583 230 level_flags  a byte a level: bit 01 beaten; 02, 04 and up, a bonus room found each; 80 not a room
     a forged save with the bits rebuilds the whole map; level 1's rooms 06 and 1A are 02 and 04
 7E088B 2 camera_x_drawn  the scroll drawn, held within camera_x_min and camera_x_max
 7E0895 2 camera_y_drawn  the scroll drawn, held within 0 and 0200 (hex)
@@ -54,14 +54,14 @@
     3 left; 1 written: the next hit beat him
 7E1503 1 gnawty_hits_left  Very Gnawty and Really Gnawty, slot A's
     19 left; written, the next hit beat him; loads as 5, 4 as Very Gnawty's fight begins
-7E16F5 1 held_slot  the object slot of what is held, 0 none
-    6 left; 0 written: the barrel stays behind in the air
+7E16F5 4 held_slot  2 bytes a Kong, Donkey then Diddy: the object slot of what he holds, 0 none
+    6 left for Donkey's; 0 written: the barrel stays behind in the air. Diddy's the same; the other's written, nothing changes
 7E1A4C 2 camera_y  down is more
     written: the picture moved, then eased back
 7E1A62 2 camera_x
     written: the picture moved
 7E1B23 2 camera_x_min  how far left the camera is drawn in this level
-    1 left over five levels
+    1 left over five levels; the camera thrown past it, held there; never written itself, so likely
 7E1B25 2 camera_x_max  how far right
     1 left over five levels; 0100 written: the picture stopped there
 7EF9FC 230 level_start  a byte a level: the place it starts in, its own number until its Star Barrel is passed
