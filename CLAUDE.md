@@ -26,6 +26,7 @@ The detail is in docs, read when a task needs them:
 | `docs/DECISIONS.md` | proposing a design or reopening a choice: the owner's decisions, dated, with reasons |
 | `docs/ARCHITECTURE.md` | working in code you don't know: the cores, a map of `src/`, building, names |
 | `docs/ARCHITECTURE.md`, Adding or changing a game | adding a game or changing what one draws or does: its module (`src/modules.h`), where to look for what |
+| `docs/MAPPING.md` | finding where a game keeps something: the kit (`tools/ramkit.py`), proving it, naming it |
 | `docs/TESTING.md` | writing a case or a check: the suite, `look`, the theme check, pr-check, the harness |
 | `docs/DEVICE.md` | a session's first Duo build: build, install, Duo runs, adb, what went wrong before |
 | `docs/RELEASING.md` | a release, the updater, release notes |

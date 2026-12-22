@@ -641,7 +641,8 @@ card stands for the clip card (clips are Android only).
   unlocks between test states). The
   harness's `ra hash`, `ra peek`, `ra load PATCH`, `ra list` do the same
   by hand. Never real credentials or tokens in tests or logs.
-- `tools/ramdiff.py` (RAM dumps with a screen open vs closed) carries over.
+- Finding where a game keeps something, from the harness's snapshots of
+  memory: `tools/ramkit.py`, [`docs/MAPPING.md`](MAPPING.md).
 - The app runs headless: `SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy
   SDL_RENDER_DRIVER=software RETRODS_WINDOW=1024x1536 build/host/retrods
   --rom-dir=DIR --state-dir=DIR --save_dir=DIR --quick_bar_hint=0
