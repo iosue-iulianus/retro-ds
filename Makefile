@@ -63,6 +63,18 @@ CHDR_FLAGS := -fvisibility=hidden -DWANT_RAW_DATA_SECTOR=1 -DWANT_SUBCODE=1 -DVE
               -DZSTDLIB_VISIBLE= -DZSTDERRORLIB_VISIBLE=
 
 APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/page.c src/gamepage.c src/gamesettings.c src/game.c src/pause_menu.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/game_ff6.c src/game_dc.c src/modules.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/menus_data.c src/menus_ra_data.c src/haptics.c src/sound.c src/audiorate.c src/sound_green_common.c src/sound_green_rare.c src/sound_blue_common.c src/sound_blue_rare.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/json.c src/retrodx.c src/update.c src/version.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c src/secret.c src/cocoon.c src/esde.c src/wipe.c src/retrodx_launch.c src/retrodx_launch_data.c src/retrodc_launch.c src/retrodc_launch_data.c src/vmucard.c src/vmusync.c src/vmusync_page.c src/vmupro.c $(CORE_SRC)
+# ANDROIDTEST=1: the desktop Android build (tools/androidtest/build.sh runs
+# it, OUT=build/androidtest): the app compiled as for Android, with the
+# stand-ins for src/android.c's Java glue, and stubs_clip.c for clip.c's
+# media codecs; ANDROIDTEST_FLAGS (its sanitizers) and ANDROIDTEST_LIBS
+# (the system's EGL, GLES and curl) from build.sh
+ifneq ($(ANDROIDTEST),)
+AT_DIR     := tools/androidtest
+APP_SRC    := $(AT_DIR)/stubs_gpu.c $(AT_DIR)/stubs_ra.c $(AT_DIR)/stubs_extra.c $(AT_DIR)/stub_main.c $(AT_DIR)/stubs_update.c $(AT_DIR)/stubs_clip.c \
+              $(filter-out src/clip.c,$(APP_SRC))
+APP_EXTRA  := $(ANDROIDTEST_FLAGS) -D__ANDROID__ -Isrc -I$(AT_DIR)/include
+LIBS       += $(ANDROIDTEST_LIBS)
+endif
 
 all: $(OUT)/retrods
 
@@ -90,21 +102,16 @@ $(1)/%.o: %.c $(1)/.cmd
 endef
 FORCE:
 
-APP_CC     = $(CC) $(CFLAGS) -DRETRODS_RA -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(WEBP_DIR) -I$(CHDR_DIR)/include
+APP_CC     = $(CC) $(CFLAGS) -DRETRODS_RA -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(WEBP_DIR) -I$(CHDR_DIR)/include $(APP_EXTRA)
 APP_OBJ    := $(patsubst %.c,$(OUT)/app/%.o,$(APP_SRC))
 $(eval $(call objects,$(OUT)/app,APP_CC))
 -include $(APP_OBJ:.o=.d)
-APP_LINK   = $(CC) $(CFLAGS) -o $(OUT)/retrods $(APP_OBJ) $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ) $(LDFLAGS) $(LIBS)
+APP_LINK   = $(CC) $(CFLAGS) $(APP_EXTRA) -o $(OUT)/retrods $(APP_OBJ) $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ) $(LDFLAGS) $(LIBS)
 $(OUT)/app/.link: FORCE
 	@:$(call cmd-file,$@,$(APP_LINK))
 
 $(OUT)/retrods: $(APP_OBJ) $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ) $(OUT)/app/.link
 	$(APP_LINK)
-
-# The app as one command compiling every source (the build before #217),
-# printed: tools/androidtest/build.sh builds from it
-app-command:
-	@:$(info $(APP_CC) -o $(OUT)/retrods $(APP_SRC) $(RC_OBJ) $(WEBP_OBJ) $(CHDR_OBJ) $(LDFLAGS) $(LIBS))
 
 # the vendored libraries: the same, with the command in $(OUT)/lib.cmd
 LIB_CC     = $(CC) $(OPTFLAGS) -std=gnu11
@@ -174,7 +181,7 @@ m0: build/host/retrods-harness
 clean:
 	rm -rf build
 
-.PHONY: test-esde test-audiorate test-version test-vmu all tools tools-asan app-asan app-local app-command m0 clean FORCE
+.PHONY: test-esde test-audiorate test-version test-vmu all tools tools-asan app-asan app-local m0 clean FORCE
 
 # tests for RetroDS in ES-DE (tools/test_esde.c, issue #53): esde.c's edits, and its
 # copies of ES-DE's own systems against ES-DE's lists (ESDE_DIR: es_systems.xml and
