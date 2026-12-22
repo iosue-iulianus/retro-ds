@@ -236,18 +236,21 @@ def memory_check(run, chk):
     """the app's resident memory after each game it closed (main.c's
     log_memory, #166): taken a round at a time ("per_round" closes, every
     game once: their sizes differ), each round's lowest. After the first
-    "settle" rounds (caches filling) the last round's may be no more than
-    "allow_mb" over the first settled round's: memory that keeps growing
-    with every game opened fails"""
+    "settle" rounds (caches filling) the median of the last five rounds may
+    be no more than "allow_mb" over the first settled round's: memory that
+    keeps growing with every game opened fails, one high or low round at the
+    end doesn't decide it (#209)"""
     mb = [float(x) for x in re.findall(r"^memory: ([\d.]+) MB resident after \d+ game", run["log"], re.M)]
     per, settle, allow = chk["per_round"], chk.get("settle", 3), chk["allow_mb"]
     rounds = [min(mb[i:i + per]) for i in range(0, len(mb) - per + 1, per)]
-    if len(rounds) < settle + 2:
-        return False, "%d games closed, %d whole rounds (need %d)" % (len(mb), len(rounds), settle + 2)
-    rise = rounds[-1] - rounds[settle]
+    last = 5
+    if len(rounds) < settle + 1 + last:
+        return False, "%d games closed, %d whole rounds (need %d)" % (len(mb), len(rounds), settle + 1 + last)
+    end = sorted(rounds[-last:])[last // 2]
+    rise = end - rounds[settle]
     peak = max(rounds[settle:]) - rounds[settle]
-    return rise <= allow, "%d games closed in %d rounds: round %d's lowest %.1f MB, the last's %.1f MB, %+.1f MB (allowed %.1f; the highest %+.1f); each round's: %s" % (
-        len(mb), len(rounds), settle + 1, rounds[settle], rounds[-1], rise, allow, peak, " ".join("%.0f" % x for x in rounds))
+    return rise <= allow, "%d games closed in %d rounds: round %d's lowest %.1f MB, the last %d's median %.1f MB, %+.1f MB (allowed %.1f; the highest %+.1f); each round's: %s" % (
+        len(mb), len(rounds), settle + 1, rounds[settle], last, end, rise, allow, peak, " ".join("%.0f" % x for x in rounds))
 
 
 def run_ahead_check(run, chk):

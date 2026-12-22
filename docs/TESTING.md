@@ -731,12 +731,13 @@ closed` (`main.c`, on the Duo too); on the PC it first gives the memory
 the game freed back to the system (`give_back_memory`), which glibc would
 otherwise hold on to, about 200 MB of it. The `memory` check takes each
 round's lowest (the games differ), lets 3 rounds settle (caches filling),
-and fails when the last round's is more than `allow_mb` (20) over the
-fourth's. It prints every round's, so a slow climb shows. Measured Dec 22,
-2026, four runs: +12.0, +13.7, +11.9 and +14.5 MB (a round in the middle
-reached +20.2; the last round is what counts). Before #209's fixes, with the
-Dreamcast in the list, +104.4 MB. With 256 KB planted per game opened (Dec
-18, 2026), +54.4 MB, a failure. What's left levels off: over 60 rounds (420
+and fails when the median of the last five rounds is more than `allow_mb`
+(20) over the fourth's: single rounds jump by several MB, and one at the
+end doesn't decide it. It prints every round's, so a slow climb shows.
+Measured Dec 22, 2026, four runs: +9.6, +13.7, +11.7 and +14.4 MB (the
+highest single round +20.2). Before #209's fixes, with the Dreamcast in the
+list, +97.5 MB. With 256 KB planted per game opened (Dec 18, 2026, by the
+last round alone), +54.4 MB, a failure. What's left levels off: over 60 rounds (420
 games) it was 177 MB at first, 180 to 187 MB from the 84th game on, and
 181 MB at the last. It comes with the Dreamcast game (without it, +1.3 MB
 over 40 rounds): memory that's free but shares its pages with something
