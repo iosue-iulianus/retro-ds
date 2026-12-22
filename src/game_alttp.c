@@ -367,7 +367,9 @@ void alt_view_restore(const uint8_t* d, uint32_t n) {
 void alt_state_block(Blob* b) {
 	if (!alt || !altFile) return;
 	size_t n = 0;
-	uint8_t* z = alttp_seen_pack(alt, &n);
+	int made = 0;
+	uint8_t* z = alttp_seen_pack(alt, &n, &made);
+	if (b->log && made) fprintf(stderr, "bug log: %d piece(s) of the map compressed on the game's thread\n", made);
 	if (!z) return;
 	Blob m = { 0 };
 	blob_u32(&m, (uint32_t) altFile), blob_add(&m, z, n);

@@ -165,8 +165,9 @@ void alttp_save_end(Alttp* a, AltSaveJob* j, bool ok);
 bool alttp_dirty(const Alttp* a);
 /* The record packed for a save state (malloc'd, the file's format), and a
  * state's record merged into the file's: what it had seen added, nothing
- * taken away (ALTTP-2: seen parts stay seen) */
-void* alttp_seen_pack(Alttp* a, size_t* n);
+ * taken away (ALTTP-2: seen parts stay seen).
+ * made: how many pieces it had to compress for it (10 ms each on the Duo) */
+void* alttp_seen_pack(Alttp* a, size_t* n, int* made);
 /* Saving without a stall: a piece whose kept compressed copy is out of
  * date, its ground (ALTTP_PIECE squared words) copied into out, its
  * version in *ver (false if none); and its copy compressed (zlib, from

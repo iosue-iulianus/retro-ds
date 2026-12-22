@@ -307,7 +307,7 @@ void bug_reset(void) {
 }
 
 /* Between frames (the worker idle): a state a second for the bug log. */
-static void* screen_blob(size_t* n);
+static void* screen_blob(size_t* n, bool log);
 static uint32_t fb_hash(void);
 static void bug_tick(uint32_t nextKeys) {
 	if (!emu.core) return;
@@ -347,7 +347,7 @@ static void bug_tick(uint32_t nextKeys) {
 	bugSnap[oldest].frame = bugFrame;
 	bugSnap[oldest].turn = bugTurn;
 	free(bugSnap[oldest].blob);
-	bugSnap[oldest].blob = screen_blob(&bugSnap[oldest].blobN);
+	bugSnap[oldest].blob = screen_blob(&bugSnap[oldest].blobN, true);
 	if (big) {
 		/* (what the state costs the frame it's taken in: said the first few times) */
 		static int said;
@@ -1276,8 +1276,8 @@ void blob_section(Blob* b, const char* tag, const void* d, size_t n) {
 /* The second screen's block in a state: "SDS2", version 1, the game's
  * 8-character code, then tagged sections (blob_find) */
 #define SCREEN_BLOB_HEAD 16
-static void* screen_blob(size_t* n) {
-	Blob b = { 0 };
+static void* screen_blob(size_t* n, bool log) {
+	Blob b = { .log = log };
 	blob_add(&b, "SDS2", 4), blob_u32(&b, 1), blob_add(&b, subCode, 8);
 	if (mapShownIdx >= 0 && !snapProf && mapRes.ok && mapRes.frames[0] && mapRes.nFrames > 0 && mapRes.w > 0 && mapRes.h > 0) {
 		Blob m = { 0 };
@@ -1319,7 +1319,7 @@ static void state_thumbnail(const char* path) {
 }
 static bool state_file_save(const char* path) {
 	size_t n;
-	void* blob = screen_blob(&n);
+	void* blob = screen_blob(&n, false);
 	bool ra = state_is_retroarch(path);
 	StateFormat fmt = !ra ? STATE_FORMAT_OWN : gp.raCompress ? STATE_FORMAT_RETROARCH_RZIP : STATE_FORMAT_RETROARCH;
 	if (ra) mkdirs(gp.raDir);

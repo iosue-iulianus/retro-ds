@@ -1759,13 +1759,6 @@ static void job_give_back(Alttp* a, AltSaveJob* j) {
 	job_free(j);
 }
 
-static uint8_t* pack(Alttp* a, size_t* n) {
-	AltSaveJob* j = job_take(a);
-	uint8_t* out = j ? job_pack(j, n) : NULL;
-	job_give_back(a, j);
-	return out;
-}
-
 /* A packed record into seen and chunk (empty on entry; the caller frees
  * what's there when it fails too). zchunk / zlen (may be NULL): keep each
  * piece's compressed copy too. */
@@ -1845,8 +1838,15 @@ bool alttp_load_seen(Alttp* a, const char* path) {
 	return ok;
 }
 
-void* alttp_seen_pack(Alttp* a, size_t* n) {
-	return pack(a, n);
+void* alttp_seen_pack(Alttp* a, size_t* n, int* made) {
+	AltSaveJob* j = job_take(a);
+	uint8_t* out = j ? job_pack(j, n) : NULL;
+	*made = 0;
+	for (int w = 0; j && w < 2; ++w) {
+		for (int i = 0; i < CHUNKS * CHUNKS; ++i) *made += j->made[w][i];
+	}
+	job_give_back(a, j);
+	return out;
 }
 
 bool alttp_seen_merge(Alttp* a, const void* data, size_t n) {
