@@ -41,6 +41,9 @@
 # taken back (GET_AUDIO_VIDEO_ENABLE with the fast-savestates flag) sends
 # no sound to bsnes's resampler, which no state holds (so the real frames'
 # sound stays whole), and draws nothing when no picture is wanted either.
+# And scripts/cores/bsnes-threads.patch (#209, an exception written in
+# docs/DECISIONS.md): each chip's stack (32 KB, 3 or 4 a copy) freed as the
+# core is unloaded; it was lost with each game closed.
 #
 # SwanStation (GPLv3, its sources GPLv2 or later) is built with CMake and
 # scripts/cores/swanstation-vram.patch: its libretro port exposes no video
@@ -142,6 +145,7 @@ fi
 fetch bsnes "$BSNES_URL" "$BSNES_REV"
 git -C "$CORES/bsnes" checkout -q -- .
 git -C "$CORES/bsnes" apply "$HERE/scripts/cores/bsnes-memory.patch"
+git -C "$CORES/bsnes" apply "$HERE/scripts/cores/bsnes-threads.patch"
 fetch swanstation "$SWANSTATION_URL" "$SWANSTATION_REV"
 git -C "$CORES/swanstation" checkout -q -- .
 git -C "$CORES/swanstation" apply "$HERE/scripts/cores/swanstation-vram.patch"
@@ -167,6 +171,9 @@ if [ "${1:-}" = android ]; then
 	flycast android
 	exit 0
 fi
+# (all of it, every time: its makefile doesn't follow headers, so a patch to
+# one, bsnes-threads.patch, was left out of the objects already built)
+find "$CORES/bsnes/bsnes" "$CORES/bsnes/libco" -name '*.o' -not -path '*/obj/*' -delete
 make -C "$CORES/bsnes" -j"$JOBS" target=libretro binary=library
 linked bsnes
 echo "bsnes: $CORES/bsnes/bsnes_libretro.so"
