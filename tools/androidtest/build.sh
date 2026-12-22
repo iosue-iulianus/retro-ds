@@ -15,8 +15,9 @@ here=tools/androidtest
 for v in "$@"; do
 	case $v in plain | asan) ;; *) echo "usage: build.sh [plain] [asan]" >&2; exit 2 ;; esac
 done
-cmd=$(make -n -B build/host/retrods 2>/dev/null | grep -- "-o build/host/retrods" | head -1)
-[ -n "$cmd" ] || { echo "no link command from make (run scripts/setup-host.sh and make first)" >&2; exit 1; }
+# the app as one command, every source on it (the Makefile's app-command)
+cmd=$(make -s app-command 2>/dev/null | grep -- "-o build/host/retrods" | head -1)
+[ -n "$cmd" ] || { echo "no command from make app-command (run scripts/setup-host.sh and make first)" >&2; exit 1; }
 extra=""
 for f in src/http.c src/update.c src/sha256.c src/esde.c; do
 	case " $cmd " in *" $f "*) ;; *) extra="$extra $f" ;; esac
