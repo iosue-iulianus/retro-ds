@@ -8,6 +8,7 @@
  * never in the save. Nothing is written to the game. */
 #include "game_screens.h"
 #include "yi.h"
+#include "i18n.h"
 #ifdef __ANDROID__
 #include "android.h"
 #endif
@@ -28,7 +29,10 @@
 #include "stb_image_write.h"
 #pragma GCC diagnostic pop
 
-bool yiOn;                /* the game is Yoshi's Island */
+static bool yiOn;         /* the game is Yoshi's Island (its module is open) */
+static void yi_close(void);
+static void yi_tick(void);
+static bool yi_pause_cover(void);
 static Yi* yi;            /* the pieces, once the glyph sheet is made */
 static Yi* chalkYi;       /* YI-24: the chalk alone, from the run's first pictures, till then */
 static uint32_t* doneChalk; /* the run's first pictures, for the game's thread to take */
@@ -155,12 +159,12 @@ static void record_save(void) {
 	if (ok && rename(tmp, recordPath) == 0) runsDirty = false;
 	else remove(tmp);
 }
-void yi_state_block(Blob* b) {
+static void yi_state_block(Blob* b) {
 	if (yiOn) blob_section(b, "YIRB", runs, sizeof runs);
 }
 /* a state brings the runs kept when it was made; a run kept since that
  * scores higher stays */
-void yi_state_restore(const uint8_t* d, uint32_t n) {
+static void yi_state_restore(const uint8_t* d, uint32_t n) {
 	if (!yiOn || n != sizeof runs) return;
 	memcpy(runs, d, sizeof runs);
 	runsDirty = true;
@@ -372,9 +376,9 @@ static void cached_panels(void) {
 	free(p);
 }
 
-void yi_open(const char* rom) {
+static bool yi_open(const char* rom, const char* code) {
+	(void) code;
 	yi_close();
-	if (!yi_is(emu.gameCode)) return;
 	yiOn = true;
 	snprintf(rom_, sizeof rom_, "%s", rom);
 	snprintf(tmpDir, sizeof tmpDir, "%s/cache", cfg->stateDir);
@@ -400,9 +404,10 @@ void yi_open(const char* rom) {
 	}
 	view = (YiView) { .chalk = true, .world = 0, .card = -1, .hand = -1, .tab = -1 };
 	fprintf(stderr, "second screen: drawn by RetroDS (Yoshi's Island's pages)%s\n", yi ? "" : ", the art being made");
+	return true;
 }
 
-void yi_close(void) {
+static void yi_close(void) {
 	if (workerOn) {
 		cancel = true;
 		pthread_mutex_lock(&lock);
@@ -447,7 +452,7 @@ void yi_close(void) {
 	topMode = TOP_PAGE;
 }
 
-void yi_textures(void) {
+static void yi_textures(void) {
 	ui_free_image(pageTex);
 	ui_free_image(coverTex);
 	ui_free_image(liveTex);
@@ -470,7 +475,7 @@ static bool loading(void) {
 	/* (and on the map while the player's panels are first drawn: the page needs them) */
 	return st.map && !yi_has_panels(yi) && (panelsBusy || panelsWanted);
 }
-bool yi_shown(void) {
+static bool yi_shown(void) {
 	if (yiOn && yi && pagePx && nScreens == 2 && topMode == TOP_KID) return true;
 	if (loading()) return topMode != TOP_LOGO && topMode != TOP_KID;
 	return yiOn && yi && pagePx && nScreens == 2 && topMode != TOP_LOGO && (st.level || (st.map && yi_has_panels(yi)));
@@ -479,7 +484,7 @@ bool yi_shown(void) {
 /* Just before a frame, with its keys (game.c): the game's state for the
  * panels run, taken as the bug report's snapshots are (emu_state_save_live:
  * the game left exactly where it would have been) */
-void yi_before_frame(uint32_t keys) {
+static void yi_before_frame(uint32_t keys) {
 	if (!yiOn || !panelsWanted) return;
 	panelsWanted = false;
 	size_t sn = 0, n = emu_state_size(&emu);
@@ -502,12 +507,12 @@ void yi_before_frame(uint32_t keys) {
 	sync_wait(false);
 }
 
-bool yi_map_cover_on(void) {
+static bool yi_map_cover_on(void) {
 	/* (on the map, and while the game comes back to it and animates its panel: YI-14) */
 	return yi_shown() && !pageLevel && coverMade && ((st.mode >= 0x21 && st.mode <= 0x28) || (st.mode == 0x08 && st.map)); /* ($08 from the map: a world's end, the map fading out) */
 }
 /* YI-14: over the game's picture (img: where it is on screen s) */
-void yi_draw_map_cover(int s, SDL_Rect img) {
+static void yi_draw_map_cover(int s, SDL_Rect img) {
 	for (int i = 0; i < nViews; ++i) {
 		if (coverTex[i]) continue;
 		coverTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, YI_FW, YI_COVER_H);
@@ -527,7 +532,7 @@ void yi_draw_map_cover(int s, SDL_Rect img) {
 }
 
 /* the keys before the game gets them (game.c): START's A (YI-15) */
-uint32_t yi_keys(uint32_t keys) {
+static uint32_t yi_keys(uint32_t keys) {
 	if (pressA > 0) {
 		--pressA;
 		if (st.mode == 0x22) keys |= K_A;
@@ -639,18 +644,18 @@ static void item_tick(void) {
  * a wipe, a mask or the Toadies carried from the game's screen onto the
  * other are placed from the real frame, with the game's picture: the
  * game's screen shows that frame meanwhile. */
-bool yi_ahead_hold(void) {
+static bool yi_ahead_hold(void) {
 	return yiOn && yi && (!st.level || topMode != TOP_PAGE || yi_map_cover_on() || yi_pause_cover());
 }
 
-bool yi_pause_cover(void) {
+static bool yi_pause_cover(void) {
 	return yi && yi_shown() && pageLevel && yi_pause_screen(&st);
 }
 
 /* YI-18: a sound the player turned off: the game's code changed where it
  * starts it, as a Game Genie would (the core's cheat codes: the ROM as
  * read, never its file; each only where the ROM has the byte expected) */
-void yi_cheat_codes(Emu* e) {
+static void yi_cheat_codes(Emu* e) {
 	if (!yiOn) return;
 	codesOn = true;
 	if (!cfg->yiCrying) {
@@ -670,7 +675,7 @@ void yi_cheat_codes(Emu* e) {
 	fprintf(stderr, "YI-18: crying %s, beeps %s\n", cfg->yiCrying ? "on" : "off", cfg->yiBeeps ? "on" : "off");
 }
 
-void yi_settings_changed(void) {
+static void yi_settings_changed(void) {
 	game_cheats_apply();
 	pageHash = 0;
 	yi_tick();
@@ -807,7 +812,7 @@ static void win_mask(uint8_t sel, uint8_t logic) {
 }
 
 /* once a frame, after the game's */
-void yi_tick(void) {
+static void yi_tick(void) {
 	if (!yiOn) return;
 	if (!codesOn) game_cheats_apply(); /* (YI-18: once the game is up) */
 	/* what the thread made */
@@ -972,8 +977,7 @@ void yi_tick(void) {
 	if (!coverLogo && (frameCount % 120 == 0 || !coverMade)) {
 		/* (YI-13's logo, as the logo job made it; tried again now and then till it's there) */
 		char lp[1200];
-		const MapProfile* pr = profile_find(emu.gameCode);
-		snprintf(lp, sizeof lp, "%s/logos/%s-r%d.png", cfg->stateDir, emu.gameCode, pr ? pr->logo.rev : 0);
+		snprintf(lp, sizeof lp, "%s/logos/%s-r%d.png", cfg->stateDir, emu.gameCode, yiModule.logo->rev);
 		int ln = 0;
 		coverLogo = stbi_load(lp, &coverLogoW, &coverLogoH, &ln, 4);
 	}
@@ -1099,7 +1103,7 @@ void yi_tick(void) {
  * screen's top: the two screens in millimetres (each one's pixels per inch,
  * the gap between them, screen_gap_mm), as A Link to the Past's title
  * sword comes down (ALTTP-14) */
-bool yi_scene_below(void) {
+static bool yi_scene_below(void) {
 	return kidBelow;
 }
 
@@ -1135,7 +1139,7 @@ static void draw_kid(int s) {
 	ui_image_part(s, kidTex, (SDL_Rect) { 0, 0, p->w, p->h }, (SDL_Rect) { tx, ty, w, h });
 }
 
-void draw_yi(int s) {
+static void draw_yi(int s) {
 	if (!pagePx) return;
 	for (int i = 0; i < nViews; ++i) {
 		if (pageTex[i]) continue;
@@ -1224,7 +1228,7 @@ static bool in(const int r[4], int x, int y) {
 /* YI-3: a tap on a tab, SCORE (back), a level */
 static int downX, downY;
 static bool downOk;
-int yi_touch(const Pointer* p) {
+static int yi_touch(const Pointer* p) {
 	if (!yi_shown() || p->screen != other_screen()) return 0;
 	if (p->kind == 1) {
 		downX = p->x, downY = p->y, downOk = true;
@@ -1287,3 +1291,109 @@ int yi_touch(const Pointer* p) {
 	}
 	return 1;
 }
+
+/* ---- the module (modules.h) */
+
+/* the second screen: a page (YI-2, YI-6: the page is the screen's size); else the logo (YI-1) */
+static bool yi_draw(int s) {
+	if (!yi_shown()) return false;
+	draw_yi(s);
+	return true;
+}
+
+/* over the game's picture (img: where it is on screen s): the map without
+ * its panel (YI-14, a cover: not with covers off), and at the pause screen
+ * only its title (YI-12) */
+static void yi_over_game(int s, SDL_Rect img, bool covers) {
+	if (covers && yi_map_cover_on()) yi_draw_map_cover(s, img);
+	if (yi_pause_cover()) {
+		/* YI-12: the game's pause screen is the second screen's: here
+		 * only its PAUSE title, as the game draws it, in the middle */
+		ui_fill(s, img, (SDL_Color) { 0, 0, 0, 255 });
+		float kx = img.w / (float) picW, ky = img.h / (float) picH;
+		int dw = (int) lroundf(YI_TITLE_W * kx), dh = (int) lroundf(YI_TITLE_H * ky);
+		game_picture_part(s, (SDL_Rect) { YI_TITLE_X, YI_TITLE_Y, YI_TITLE_W, YI_TITLE_H },
+		                  (SDL_Rect) { img.x + (img.w - dw) / 2, img.y + (img.h - dh) / 2, dw, dh });
+	}
+}
+
+/* a tap on a page: the game's buttons (YI-3; nothing while the logo shows) */
+static int yi_page_touch(const Pointer* p) {
+	return yi_shown() ? yi_touch(p) : 0;
+}
+
+static void yi_state_load(const uint8_t* b, size_t n, bool replay) {
+	(void) replay;
+	uint32_t sz;
+	const uint8_t* d;
+	if ((d = blob_find(b, n, "YIRB", &sz))) yi_state_restore(d, sz);
+}
+
+/* YI-9, YI-18: the page's and the sounds' settings changed */
+static void yi_setting_changed(const char* key) {
+	if (!strncmp(key, "yi_", 3)) yi_settings_changed();
+}
+
+/* #135, on the Duo: it holds full speed at 2 frames in medium performance
+ * mode (15.0 ms a frame; 18.0 and 51 frames a second below it), and with
+ * Video clips on, a millisecond more a frame, only in high (13.7 ms; 16.1
+ * and 56 in medium); below that it lowers itself to 1 (the owner, Dec 17,
+ * 2026, from the Duo's runs and from playing) */
+static const char* yi_run_ahead_note(void) {
+	if (cfg->runAhead < 2) return NULL;
+	const bool clips = cfg->clipSeconds > 0;
+	static int said; /* (once each: for a test's log) */
+	int which = clips ? 2 : 1;
+	if (!(said & which)) {
+		said |= which;
+		fprintf(stderr, "menu: Run-ahead's note is Yoshi's Island's on the Duo (%s performance mode for 2 frames)\n", clips ? "clips on: high" : "medium");
+	}
+	return clips ? N_("With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.")
+	             : N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
+}
+
+/* YI-13: what the title's day and night pictures share */
+static uint8_t* yi_logo_picture(const char* rom, int* w, int* h, volatile bool* cancel, const char** from) {
+	*from = "from the title's day and night";
+	return yi_title_logo(rom, w, h, cancel);
+}
+
+/* (YI-13: the logo is src/yi.c's, what the title's day and night pictures
+ * share; the steps here only say the game has a logo to make, logo_request,
+ * and which one: rev) */
+static const LogoSteps yiLogo = { .wait = 400, .pressStart = true, .wait2 = 200, .minX = 30, .minY = 15, .maxX = 216, .maxY = 75, .rev = 5 };
+
+/* Super Mario World 2: Yoshi's Island (docs/games/yoshis-island.md): the
+ * pages put together from the game's own pictures */
+static const char* const yiSettings[] = { "yi_background", "yi_crying", "yi_beeps", NULL }; /* YI-9, YI-18 */
+const GameModule yiModule = {
+	.sys = SYS_SNES,
+	.ids = { "D138F224", "CF98DDAA" }, /* USA 1.0; USA and Asia Rev 1 */
+	.name = "Yoshi's Island",
+	.title = "Super Mario World 2: Yoshi's Island",
+	.helpTitle = "Super Mario World 2: Yoshi's Island",
+	.help = N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use."),
+	.secondScreen = true,
+	.logoScreen = true,
+	.settings = yiSettings,
+	.settingsOwn = true,
+	.logo = &yiLogo,
+	.scene = "the Toadies",
+	.open = yi_open,
+	.close = yi_close, /* (saves the best runs, YI-10) */
+	.textures = yi_textures,
+	.cheat_codes = yi_cheat_codes,
+	.before_frame = yi_before_frame, /* YI-7: the game's state for the panels' run */
+	.keys = yi_keys, /* YI-15: START presses the game's A */
+	.tick = yi_tick,
+	.draw = yi_draw,
+	.draw_over_game = yi_over_game,
+	.touch = yi_page_touch,
+	.ahead_hold = yi_ahead_hold,
+	.scene_below = yi_scene_below, /* #178: the Toadies' cutscene, and the retry question after it */
+	.state_save = yi_state_block,
+	.state_load = yi_state_load,
+	.setting_changed = yi_setting_changed,
+	.run_ahead_note = yi_run_ahead_note,
+	.logo_picture = yi_logo_picture,
+};

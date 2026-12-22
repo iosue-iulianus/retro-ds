@@ -179,9 +179,9 @@ static void norm(const char* s, char* out, size_t n) {
 	out[o] = 0;
 }
 
-void sgdb_query_name(const char* listName, const char* profileTitle, bool snes, char* out, size_t n) {
-	if (profileTitle && profileTitle[0]) {
-		snprintf(out, n, "%s", profileTitle);
+void sgdb_query_name(const char* listName, const char* title, bool snes, char* out, size_t n) {
+	if (title && title[0]) {
+		snprintf(out, n, "%s", title);
 		return;
 	}
 	char s[256];

@@ -2,6 +2,7 @@
  * the SAMUS page drawn by RetroDS (src/smmap.c), scrolled and tapped.
  * Moved out of game.c as it was (Nov 24, 2026). */
 #include "game_screens.h"
+#include "smmap.h"
 #include "android.h"
 #include "i18n.h"
 #include "ui.h"
@@ -14,9 +15,8 @@
  * The chrome (frame, name, plate) is a picture like a captured map; the
  * map's layer and the marker are textures of their own, placed at the
  * view in screen pixels, so it scrolls smoothly at the display's rate. */
-SmMap* nat;
-const MapProfile* natProf;
-bool natShown;  /* the second screen shows it (else the logo, SM-4) */
+static SmMap* nat;
+static bool natShown;  /* the second screen shows it (else the logo, SM-4) */
 static int natDirty;   /* pictures to upload again (SMMAP_CHROME, SMMAP_LAYER) */
 static SDL_Texture *natChromeTex[2], *natOverTex[2], *natLayerTex[2], *natMarkerTex[2], *natPageTex[2];
 static int natPage; /* 0 the map, 1 the equipment page (SM-10) */
@@ -31,12 +31,12 @@ static bool natTapOk; /* the finger came down on the shown map or page */
 static Uint64 natStepT, natPrevT;
 
 typedef struct { int32_t page; float vx, vy; uint8_t haveView, user; } NatView;
-void native_view_block(Blob* b) {
+static void native_view_block(Blob* b) {
 	if (!nat) return;
 	NatView v = { natPage, natVX, natVY, natHaveView, natUser };
 	blob_section(b, "VWSM", &v, sizeof(v));
 }
-void native_view_restore(const uint8_t* d, uint32_t n) {
+static void native_view_restore(const uint8_t* d, uint32_t n) {
 	NatView v;
 	if (!nat || n != sizeof(v)) return;
 	memcpy(&v, d, sizeof(v));
@@ -45,10 +45,9 @@ void native_view_restore(const uint8_t* d, uint32_t n) {
 	natDirty = ~0;
 }
 
-void native_free(void) {
+static void native_free(void) {
 	smmap_free(nat);
 	nat = NULL;
-	natProf = NULL;
 	natShown = natHaveView = natUser = natDrag = false;
 	natPage = 0;
 	for (int i = 0; i < 2; ++i) {
@@ -60,18 +59,16 @@ void native_free(void) {
 	}
 }
 
-/* The game's profile asks for it: the ROM as played, read again */
-
-void native_open(const char* rom, const MapProfile* p) {
+/* The ROM as played, read again. False: its tables aren't where they
+ * should be (a patched game): the capture then (the module's capture). */
+static bool native_open(const char* rom, const char* code) {
+	(void) code;
 	native_free();
-	alt_free();
-	if (p && p->native == NATIVE_ALTTP) alt_open(rom);
-	if (!p || p->native != NATIVE_SUPER_METROID) return;
 	size_t n = 0;
 	uint8_t* data = emu_rom_read_played(rom, &n, NULL, NULL, NULL);
 	nat = smmap_new(data, n);
-	natProf = nat ? p : NULL;
 	fprintf(stderr, "second screen: %s\n", nat ? "drawn by RetroDS (Super Metroid's map)" : "can't draw Super Metroid's map");
+	return nat != NULL;
 }
 
 SDL_Texture* native_texture(int v, int w, int h, SDL_BlendMode blend) {
@@ -80,7 +77,7 @@ SDL_Texture* native_texture(int v, int w, int h, SDL_BlendMode blend) {
 	return t;
 }
 
-void native_textures(void) {
+static void native_textures(void) {
 	if (!nat) return;
 	for (int i = 0; i < nViews; ++i) {
 		SDL_Texture** t[] = { &natChromeTex[i], &natOverTex[i], &natLayerTex[i], &natMarkerTex[i], &natPageTex[i] };
@@ -110,7 +107,7 @@ static void native_upload(void) {
 }
 
 /* After the frames of a pass of the loop: the game's RAM read again */
-void native_tick(void) {
+static void native_tick(void) {
 	size_t n = 0;
 	const uint8_t* w = emu_memory(&emu, EMU_MEM_WRAM, &n);
 	if (!w || n < 0x20000) return;
@@ -125,7 +122,7 @@ void native_tick(void) {
 	 * and the map back on the second screen */
 	if ((ch & SMMAP_SQUARE) && !natDrag) natUser = false, natVelX = natVelY = 0, natPage = 0;
 	/* SM-6, while the map is up */
-	hudHide = natShown && natProf->hide[0].w > 0 && memprobes_match(natProf->hideIf, 3, &emu);
+	hudHide = natShown && smCapture.hide[0].w > 0 && memprobes_match(smCapture.hideIf, 3, &emu);
 	native_upload();
 }
 
@@ -146,7 +143,7 @@ static void native_clamp(float* vx, float* vy, bool stopX[1], bool stopY[1]) {
 }
 
 /* Once a drawn frame: the view moves on (a glide home, a fling) */
-void native_step(void) {
+static void native_step(void) {
 	Uint64 now = ui_clock();
 	float dt = natStepT ? (float) ((double) (now - natStepT) / SDL_GetPerformanceFrequency()) : 0;
 	natStepT = now;
@@ -176,7 +173,7 @@ void native_step(void) {
 
 /* The second screen: the chrome, then through its window the map's layer
  * (repeated, as the SNES's is), the marker, and the frame's edge over them */
-void draw_native(int s) {
+static void draw_native(int s) {
 	if (natPage) {
 		ui_image_pixels(s, natPageTex, SMMAP_W, SMMAP_H, cfg->mapScale, SHADER_ON);
 		return;
@@ -239,7 +236,7 @@ static void native_tap(int x, int y) {
 
 /* A touch on the second screen (SM-7): a drag moves the map with the
  * finger, a fling carries on; a tap goes to native_tap. Never the menu. */
-int native_touch(const Pointer* p) {
+static int native_touch(const Pointer* p) {
 	if (nScreens != 2) return 0;
 	if (p->screen == game_screen() && !(natDrag && p->kind != 1)) return 0;
 	Uint64 now = ui_clock();
@@ -289,3 +286,54 @@ int native_touch(const Pointer* p) {
 }
 
 
+
+/* ---- the module (modules.h) */
+
+/* (the view's glide, once a drawing, while the map shows) */
+static void native_before_draw(void) {
+	if (natShown) native_step();
+}
+
+/* the second screen: the map or the SAMUS page; else the logo (SM-4) */
+static bool native_draw(int s) {
+	if (!natShown) return false;
+	ui_fill(s, (SDL_Rect) { 0, 0, screens[s].rect.w, screens[s].rect.h }, borderColor);
+	draw_native(s);
+	return true;
+}
+
+static void native_state_load(const uint8_t* b, size_t n, bool replay) {
+	uint32_t sz;
+	const uint8_t* d;
+	if (replay && (d = blob_find(b, n, "VWSM", &sz))) native_view_restore(d, sz);
+}
+
+/* the title screen, its lettering: its sprites alone (the game's main
+ * screen layers, $7E0069, set to sprites only for the frame taken), the
+ * black round it trimmed */
+static const LogoSteps smLogo = { .wait = 600, .pressStart = true, .wait2 = 126, .minX = 42, .minY = 15, .maxX = 226, .maxY = 82, .rev = 1,
+	                              .pokeAddr = 0x7E0069, .pokeVal = 0x10, .trimBlack = true };
+
+/* Super Metroid (docs/games/super-metroid.md): its pause screen's map and
+ * SAMUS page drawn from the cartridge and the RAM (SM-8) */
+const GameModule smModule = {
+	.sys = SYS_SNES,
+	.ids = { "D63ED5F8" }, /* Japan and USA (one ROM) */
+	.name = "Super Metroid",
+	.title = "Super Metroid",
+	.helpTitle = "Super Metroid",
+	.help = N_("The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it."),
+	.secondScreen = true,
+	.fitsScreen = true,
+	.logo = &smLogo,
+	.capture = &smCapture,
+	.open = native_open,
+	.close = native_free,
+	.textures = native_textures,
+	.tick = native_tick,
+	.before_draw = native_before_draw,
+	.draw = native_draw,
+	.touch = native_touch,
+	.state_save = native_view_block,
+	.state_load = native_state_load,
+};

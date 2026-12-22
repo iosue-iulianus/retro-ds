@@ -10,7 +10,8 @@ scripts/pr-check.sh runs it on every pull request.
 Fails when:
   games    a game in tools/games.py's GAMES has no rules page, a rules page
            in docs/games/ has no game, a game isn't on Help's Supported Games
-           list (src/library.c's supportedGames) or that list names one the
+           list (a row's helpTitle in the table of game modules, src/modules.h:
+           the rows are in src/game_<x>.c and src/modules.c) or that list names one the
            table hasn't (but those another app plays: PLAYED_ELSEWHERE), a game's system isn't one of src/system.c's, a
            game's second screen (src/game_<x>.c) isn't its game's own
   cases    a game has no tests/regress/<tag>.json, a rule of its (not
@@ -112,7 +113,10 @@ def collect():
         "ui": list(regress_changed.UI), "android": list(regress_changed.ANDROID), "checked": regress_changed.CHECKED,
         "files": git_files(*regress_changed.CHECKED), "all_files": git_files(),
         "systems": re.findall(r'\.key\s*=\s*"(\w+)"', system_c),
-        "supported": re.findall(r'\{\s*"([^"]+)",', block(lib, "supportedGames[] =")),
+        # (Help's Supported Games: the game modules' lines, each row's helpTitle,
+        # and the game another app plays, src/library.c's playedElsewhere)
+        "supported": [t for f in git_files("src") if f.endswith(".c") for t in re.findall(r'\.helpTitle\s*=\s*"([^"]+)"', read(f))] +
+                     re.findall(r'\{\s*"([^"]+)",', block(lib, "playedElsewhere[] =")),
         # (Settings' tiles: setPages, then System, the older panel)
         "settings_pages": re.findall(r'\{\s*N_\("([^"]+)"\)', block(lib, "setPages[SP_SYSTEM] =")) +
                           re.findall(r'i == SP_SYSTEM \? "([^"]+)"', lib)[:1],
@@ -186,17 +190,17 @@ def check_games(d, fail, warn):
     for tag in d["own"]:
         if tag not in G:
             fail("games: tools/regress_changed.py's OWN has %r, which isn't a game in tools/games.py's GAMES" % tag)
-    # Help's Supported Games list (src/library.c) and the table: each title has
+    # Help's Supported Games list (the game modules' helpTitle) and the table: each title has
     # a game whose name's words are all in it, and each game a title; a game
     # another app plays (PLAYED_ELSEWHERE) has nothing of RetroDS's to test
     for title in d["supported"]:
         if title in PLAYED_ELSEWHERE:
             continue
         if not any(words(g["name"]) <= words(title) for g in G.values()):
-            fail("games: Help's Supported Games lists %r (src/library.c's supportedGames), which no game in tools/games.py's GAMES is" % title)
+            fail("games: Help's Supported Games lists %r (a game module's helpTitle, src/modules.h), which no game in tools/games.py's GAMES is" % title)
     for tag, g in G.items():
         if not any(words(g["name"]) <= words(t) for t in d["supported"]):
-            fail("games: %s (%s) isn't on Help's Supported Games list (src/library.c's supportedGames)" % (tag, g["name"]))
+            fail("games: %s (%s) isn't on Help's Supported Games list (no game module's helpTitle names it: src/modules.h)" % (tag, g["name"]))
     # a game's second screen in a play session is its own file
     for f in d["files"]:
         if re.match(r"src/game_\w+\.c$", f) and not any(match(f, pats) for pats in d["own"].values()):

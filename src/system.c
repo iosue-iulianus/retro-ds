@@ -17,6 +17,7 @@ static const System systems[SYS_COUNT] = {
 		.id = SYS_SNES,
 		.key = "snes",
 		.name = "Super Nintendo",
+		.core = "bsnes",
 		.exts = snesExts,
 		.zip = true,
 		.coreCopies = 3,
@@ -28,6 +29,7 @@ static const System systems[SYS_COUNT] = {
 		.id = SYS_PSX,
 		.key = "psx",
 		.name = "PlayStation",
+		.core = "SwanStation",
 		.exts = psxExts,
 		.fullPath = true,
 		.coreCopies = 1,
@@ -40,6 +42,7 @@ static const System systems[SYS_COUNT] = {
 		.id = SYS_DC,
 		.key = "dreamcast",
 		.name = "Dreamcast",
+		.core = "Flycast",
 		.exts = dcExts,
 		.fullPath = true,
 		.coreCopies = 1,
@@ -47,6 +50,7 @@ static const System systems[SYS_COUNT] = {
 		.ramBase = 0x8C000000,
 		.ramMask = 0xFFFFFF,
 		.gpu = true,
+		.stick = true,
 	},
 };
 

@@ -1,7 +1,6 @@
 #include "logo.h"
-#include "sotn.h"
-#include "yi.h"
 #include "emu.h"
+#include "modules.h"
 #include "profiles.h"
 #ifdef __ANDROID__
 #include "android.h"
@@ -156,15 +155,15 @@ static void trim_black(uint8_t* rgba, int w, int h, uint32_t bg) {
 	free(mark), free(stack);
 }
 
-/* The profile's second picture (dropRects), the frame after the logo's */
-static void logo_drop(Emu* e, const MapProfile* p, const char* outPng) {
-	if (p->logo.dropPokeAddr) emu_write8(e, p->logo.dropPokeAddr, p->logo.dropPokeVal);
+/* The logo's second picture (dropRects), the frame after the logo's */
+static void logo_drop(Emu* e, const LogoSteps* lg, const char* gameCode, const char* outPng) {
+	if (lg->dropPokeAddr) emu_write8(e, lg->dropPokeAddr, lg->dropPokeVal);
 	emu_frame_blind(e, 0);
-	if (p->logo.dropPokeAddr) emu_write8(e, p->logo.dropPokeAddr, p->logo.dropPokeVal);
+	if (lg->dropPokeAddr) emu_write8(e, lg->dropPokeAddr, lg->dropPokeVal);
 	emu_frame(e, 0);
 	int x0 = e->w, y0 = e->h, x1 = 0, y1 = 0;
-	for (int r = 0; r < 4 && p->logo.dropRects[r][2] > 0; ++r) {
-		const int* q = p->logo.dropRects[r];
+	for (int r = 0; r < 4 && lg->dropRects[r][2] > 0; ++r) {
+		const int* q = lg->dropRects[r];
 		x0 = q[0] < x0 ? q[0] : x0, y0 = q[1] < y0 ? q[1] : y0, x1 = q[2] > x1 ? q[2] : x1, y1 = q[3] > y1 ? q[3] : y1;
 	}
 	x1 = x1 > e->w ? e->w : x1, y1 = y1 > e->h ? e->h : y1;
@@ -174,8 +173,8 @@ static void logo_drop(Emu* e, const MapProfile* p, const char* outPng) {
 	for (int y = y0; y < y1; ++y) {
 		for (int x = x0; x < x1; ++x) {
 			bool in = false;
-			for (int r = 0; r < 4 && p->logo.dropRects[r][2] > 0 && !in; ++r) {
-				const int* q = p->logo.dropRects[r];
+			for (int r = 0; r < 4 && lg->dropRects[r][2] > 0 && !in; ++r) {
+				const int* q = lg->dropRects[r];
 				in = x >= q[0] && x < q[2] && y >= q[1] && y < q[3];
 			}
 			uint32_t c = e->fb[y * e->w + x];
@@ -190,7 +189,7 @@ static void logo_drop(Emu* e, const MapProfile* p, const char* outPng) {
 	snprintf(tmp, sizeof tmp, "%s.tmp", path);
 	bool ok = stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, path) == 0;
 	free(rgba);
-	fprintf(stderr, "logo: %s's drop %dx%d at %d,%d -> %s\n", p->codes[0], w, h, x0, y0, ok ? path : "write failed");
+	fprintf(stderr, "logo: %s's drop %dx%d at %d,%d -> %s\n", gameCode, w, h, x0, y0, ok ? path : "write failed");
 }
 
 void logo_drop_path(const char* logoPng, char* out, size_t n) {
@@ -200,58 +199,49 @@ void logo_drop_path(const char* logoPng, char* out, size_t n) {
 }
 
 /* The logo from the game's own title screen: the ROM booted on a silent
- * core and run to its title (the profile's logo.wait, pressStart and wait2,
- * or its steps); the picture inside the profile's box is kept as a PNG. */
+ * core and run to its title (its module's logo: wait, pressStart and wait2,
+ * or its steps); the picture inside the logo's box is kept as a PNG. */
 bool logo_extract(const char* romPath, const char* gameCode, const char* outPng) {
-	if (sotn_is(gameCode)) {
-		/* SOTN-1: from the disc, no core needed */
+	const GameModule* m = module_own(NULL, gameCode);
+	if (m && m->logo_picture) {
+		/* (made its module's own way: SOTN-1, from the disc, no core needed; YI-13) */
 		int w = 0, h = 0;
-		uint8_t* rgba = sotn_disc_logo(romPath, &w, &h);
+		const char* from = "";
+		uint8_t* rgba = m->logo_picture(romPath, &w, &h, &cancelAll, &from);
 		char tmp[1100];
 		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
 		bool ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
 		free(rgba);
-		fprintf(stderr, "logo: %s %dx%d from the disc -> %s\n", gameCode, w, h, ok ? outPng : "not made");
+		fprintf(stderr, "logo: %s %dx%d %s -> %s\n", gameCode, w, h, from, ok ? outPng : "not made");
 		return ok;
 	}
-	if (yi_is(gameCode)) {
-		/* YI-13: what the title's day and night pictures share */
-		int w = 0, h = 0;
-		uint8_t* rgba = yi_title_logo(romPath, &w, &h, &cancelAll);
-		char tmp[1100];
-		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
-		bool ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
-		free(rgba);
-		fprintf(stderr, "logo: %s %dx%d from the title's day and night -> %s\n", gameCode, w, h, ok ? outPng : "not made");
-		return ok;
-	}
-	const MapProfile* p = profile_find(gameCode);
-	if (!p || (!p->logo.wait && !p->logo.steps[0].frames)) return false;
+	const LogoSteps* lg = m ? m->logo : NULL;
+	if (!lg || (!lg->wait && !lg->steps[0].frames)) return false;
 	Emu e = { 0 };
 	if (!emu_open(&e, romPath, NULL, false)) return false;
 	e.cancel = &cancelAll;
-	if (p->logo.steps[0].frames) {
-		for (const MacroStep* s = p->logo.steps; s < p->logo.steps + 24 && s->frames; ++s) {
+	if (lg->steps[0].frames) {
+		for (const MacroStep* s = lg->steps; s < lg->steps + 24 && s->frames; ++s) {
 			for (int f = 0; f < s->frames; ++f) emu_frame_blind(&e, s->keys);
 		}
 	} else {
-		for (int f = 0; f < p->logo.wait; ++f) emu_frame_blind(&e, 0);
-		if (p->logo.pressStart) {
+		for (int f = 0; f < lg->wait; ++f) emu_frame_blind(&e, 0);
+		if (lg->pressStart) {
 			for (int f = 0; f < 4; ++f) emu_frame_blind(&e, K_START);
-			for (int f = 0; f < p->logo.wait2; ++f) emu_frame_blind(&e, 0);
+			for (int f = 0; f < lg->wait2; ++f) emu_frame_blind(&e, 0);
 		}
 	}
-	if (p->logo.pokeAddr) {
+	if (lg->pokeAddr) {
 		/* (the game copies it to the PPU at the next frame's start) */
-		emu_write8(&e, p->logo.pokeAddr, p->logo.pokeVal);
+		emu_write8(&e, lg->pokeAddr, lg->pokeVal);
 		emu_frame_blind(&e, 0);
-		emu_write8(&e, p->logo.pokeAddr, p->logo.pokeVal);
+		emu_write8(&e, lg->pokeAddr, lg->pokeVal);
 	}
 	emu_frame(&e, 0); /* (drawn: the picture taken) */
 	bool ok = false;
 	if (!emu_cancelled(&e)) {
-		int x0 = p->logo.minX, y0 = p->logo.minY;
-		int x1 = p->logo.maxX > 0 ? p->logo.maxX : e.w, y1 = p->logo.maxY > 0 ? p->logo.maxY : e.h;
+		int x0 = lg->minX, y0 = lg->minY;
+		int x1 = lg->maxX > 0 ? lg->maxX : e.w, y1 = lg->maxY > 0 ? lg->maxY : e.h;
 		x1 = x1 > e.w ? e.w : x1, y1 = y1 > e.h ? e.h : y1;
 		int w = x1 - x0, h = y1 - y0;
 		uint8_t* rgba = w > 0 && h > 0 ? malloc((size_t) w * h * 4) : NULL;
@@ -262,15 +252,15 @@ bool logo_extract(const char* romPath, const char* gameCode, const char* outPng)
 				o[0] = c & 0xFF, o[1] = (c >> 8) & 0xFF, o[2] = (c >> 16) & 0xFF, o[3] = 255;
 			}
 		}
-		if (rgba && p->logo.cutOut) cut_out(rgba, w, h);
-		if (rgba && p->logo.trimBlack) trim_black(rgba, w, h, p->logo.trimRgb);
-		if (rgba && p->logo.cutOut && p->logo.trimBlack) drop_edge_specks(rgba, w, h);
+		if (rgba && lg->cutOut) cut_out(rgba, w, h);
+		if (rgba && lg->trimBlack) trim_black(rgba, w, h, lg->trimRgb);
+		if (rgba && lg->cutOut && lg->trimBlack) drop_edge_specks(rgba, w, h);
 		char tmp[1100];
 		snprintf(tmp, sizeof(tmp), "%s.tmp", outPng);
 		ok = rgba && stbi_write_png(tmp, w, h, 4, rgba, w * 4) && rename(tmp, outPng) == 0;
 		free(rgba);
 		fprintf(stderr, "logo: %s %dx%d -> %s\n", gameCode, w, h, ok ? outPng : "write failed");
-		if (ok && p->logo.dropRects[0][2] > 0) logo_drop(&e, p, outPng);
+		if (ok && lg->dropRects[0][2] > 0) logo_drop(&e, lg, gameCode, outPng);
 	}
 	emu_close(&e);
 	return ok;
@@ -408,8 +398,9 @@ static void enqueue(const char* romPath, const char* gameCode, const char* outPn
 
 void logo_request(const char* romPath, const char* gameCode, const char* outPng) {
 	if (exists(outPng)) return;
-	const MapProfile* p = profile_find(gameCode);
-	if (!sotn_is(gameCode) && (!p || (!p->logo.wait && !p->logo.steps[0].frames))) return;
+	const GameModule* m = module_own(NULL, gameCode);
+	const LogoSteps* lg = m ? m->logo : NULL;
+	if (!(m && m->logo_picture) && (!lg || (!lg->wait && !lg->steps[0].frames))) return;
 	enqueue(romPath, gameCode, outPng);
 }
 

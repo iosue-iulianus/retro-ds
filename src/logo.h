@@ -1,7 +1,8 @@
 /* Title-screen logos pulled out of the game itself (no image files needed).
  *
  * The ROM is booted in a silent emulator core and run to its title screen;
- * the part of the picture the profile names is cached as a PNG, so this
+ * the part of the picture its module names (its logo's steps, modules.h) is
+ * cached as a PNG, so this
  * only happens once per game. */
 #ifndef RETRODS_LOGO_H
 #define RETRODS_LOGO_H
@@ -10,8 +11,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Synchronous extraction. Returns false if the game has no logo profile or
- * the logo couldn't be found. */
+/* Synchronous extraction. Returns false if the game's module names no logo
+ * or the logo couldn't be found. */
 bool logo_extract(const char* romPath, const char* gameCode, const char* outPng);
 
 /* Background queue: extracts outPng if it doesn't exist yet. */
@@ -32,7 +33,7 @@ bool logo_busy(const char* gameCode);
 void logo_pause(bool on);
 void logo_shutdown(void);
 
-/* The path of a logo's second picture (the profile's drop) */
+/* The path of a logo's second picture (its steps' drop) */
 void logo_drop_path(const char* logoPng, char* out, size_t n);
 
 #endif

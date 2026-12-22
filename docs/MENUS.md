@@ -50,9 +50,13 @@ a game whose second screen RetroDS draws to fit, Rewind and Fast forward in
 PlayStation games (they use L2 and R2).
 
 **This game** holds Super Mario World's (Second screen backdrop, Second
-screen panels, Run meter, Game screen status bar: SMW-20) and Yoshi's
+screen panels, Run meter, Game screen status bar: SMW-20), Yoshi's
 Island's (Second screen backdrop, Baby Mario's crying, Countdown beeps:
-YI-9, YI-18). Each game's page in `docs/games/` says what they do.
+YI-9, YI-18), Final Fantasy VI's (Party list on the game screen: FF6-2)
+and a Dreamcast game's (Picture resolution, Anisotropic filtering,
+Widescreen, Cable, Region, VMU size, Controller window). Each game's page
+in `docs/games/` says what they do. The rows are its module's `settings`
+(`src/modules.h`).
 
 ### The Game page
 
@@ -176,8 +180,13 @@ This game pages, with no bar, they do nothing.
   the other games; this game keeps its own, and the note says so.
 - Pause menu is always for all games (the app's, not a game's): a change
   goes to all games whichever is lit, it never wears a Game tag, and its
-  note starts "Always for all games.". The This game page's rows are
-  always for this game.
+  note starts "Always for all games.".
+- On the This game page, Super Mario World's and Yoshi's Island's rows
+  are always saved for this game, whichever is lit (their module's
+  `settingsOwn`). Final Fantasy VI's Party list and a Dreamcast game's
+  rows follow the menu's scope like any other row: with All games lit,
+  a change is saved for all games (a Dreamcast game's rows: for every
+  Dreamcast game).
 - Video clips and Clip frame rate are a game's own like the rest (the
   owner, Dec 10, 2026, #66): each game can keep its own, and clips start
   with them when the game does.
@@ -546,7 +555,8 @@ The page's **Settings for this game** (`gamesettings.c`) opens the pause
 menu's settings pages for the game with no game running: This game (for a
 game that has some), Screens, Look, Controls, Fast forward, System, as
 tabs with L1 / R1 (they go round), their rows the pause menu's own
-(`game.c`'s `game_setting_rows`, shared), without its buttons (Overlay
+(`game.c`'s `game_setting_rows`, shared: This game's rows are the game's
+module's `settings`, `src/modules.h`), without its buttons (Overlay
 colors and logo, Submit a bug report) and without Pause menu, which is the
 app's. Everything changed here is for this game, kept in its file as the
 pause menu keeps it ([This game or all games](#this-game-or-all-games)): a

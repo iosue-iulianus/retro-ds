@@ -1,12 +1,14 @@
 /* RetroDS: Super Nintendo and PlayStation games on dual-screen handhelds,
  * with the second screen they never had, drawn from the game's own data.
  *
- *   emu.c      the libretro cores (bsnes, SwanStation); system.c per console
+ *   emu.c      the libretro cores (bsnes, SwanStation, Flycast); system.c per console
  *   library.c  game list (rescans the ROM folders every time it opens)
- *   game.c     play session, pause menu, auto save/resume; the second
- *              screens in game_sm.c, game_alttp.c, game_smw.c,
- *              game_sotn.c
- *   profiles.c per game; mapcap.c capture on a hidden copy (no game uses it)
+ *   game.c     play session, auto save/resume (pause_menu.c: its menu)
+ *   modules.c  the table of game modules: a row a game with a second
+ *              screen of its own (game_sm.c, game_alttp.c, game_sotn.c,
+ *              game_smw.c, game_yi.c, game_ff6.c), a row a system for the
+ *              rest (game_dc.c: a Dreamcast game's VMU)
+ *   mapcap.c   capture on a hidden copy (no game uses it), by profiles.c's profiles
  *   ui.c       windows, screens, touch/buttons, drawing
  */
 #include "android.h"
@@ -24,8 +26,7 @@
 #include "clocks.h"
 #include "i18n.h"
 #include "emu.h"
-#include "profiles.h"
-#include "sotn.h"
+#include "modules.h"
 
 #include <dirent.h>
 #include <libgen.h>
@@ -89,15 +90,27 @@ int main(int argc, char** argv) {
 			printf("RetroDS %s\n", RETRODS_VERSION);
 			return 0;
 		}
-		/* --supported ROM: exit 0 if RetroDS has second-screen support for the
-		 * game (a profile for its code, or a module of its own: Symphony of
-		 * the Night), 1 if not, 2 if it can't be read (library.c's test) */
+		/* --supported ROM: exit 0 if RetroDS has a second screen for the game
+		 * (its module's, modules.h: the game list's test), 1 if not, 2 if it
+		 * can't be read. --supported alone: the table of game modules, a line
+		 * each (its system and core, its name, its game codes). */
 		if (!strcmp(argv[i], "--supported") && i + 1 < argc) {
 			char code[GAME_CODE_N];
 			if (!emu_rom_code(argv[i + 1], code)) return 2;
-			bool yes = profile_find(code) != NULL || sotn_is(code);
+			const GameModule* m = module_for_path(argv[i + 1], code);
+			bool yes = m && m->secondScreen;
 			printf("%s: %s\n", code, yes ? "supported" : "not supported");
 			return yes ? 0 : 1;
+		}
+		if (!strcmp(argv[i], "--supported")) {
+			const GameModule* m;
+			for (int k = 0; (m = module_at(k)); ++k) {
+				const System* sys = system_get(m->sys);
+				printf("%s (%s): %s%s", sys->name, sys->core, m->ids[0] ? m->name : m->secondScreen ? "every game" : "its other games", m->ids[0] ? "," : "");
+				for (int j = 0; j < 4 && m->ids[j]; ++j) printf(" %s", m->ids[j]);
+				printf(": %s\n", m->secondScreen ? "second screen" : m->logoScreen ? "the logo" : "single screen");
+			}
+			return 0;
 		}
 	}
 #ifdef __ANDROID__

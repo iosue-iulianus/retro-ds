@@ -9,13 +9,10 @@
 #include "brand.h"
 #include "emu.h"
 #include "mapcap.h"
-#include "alttp.h"
 #include "game_screens.h"
 #include "pause_menu.h"
 #include "sgdb.h"
 #include <zlib.h>
-#include "smmap.h"
-#include "sotn.h"
 #include "hotkeys.h"
 #include "paths.h"
 #include "wipe.h"
@@ -292,12 +289,22 @@ static void bug_pointer(const Pointer* p) {
 	++bugPtrN;
 }
 uint64_t frameCount;
-static bool sotFrozen; /* SOTN-6: the game stopped for its menu page (reset each session) */
+static bool gameFrozen; /* the game stopped for its module's page (SOTN-6: its menu's; reset each session) */
+
+/* This session's module (modules.h): the game's own with what it leaves
+ * NULL filled in from its system's default (module_session), or, when its
+ * open() said no, its names over the default's hooks. Between sessions:
+ * one with nothing in it, so a hook is never called without a game. */
+static const GameModule gmNone;
+static GameModule gmNow;
+const GameModule* gm = &gmNone;
+static const GameModule* gmDef = &gmNone; /* its system's default */
+static bool gmOwn;                        /* its own second screen is up: its open() said yes */
 
 static void run_frame(uint32_t keys, int runAhead) {
 	frameKeys = keys;
-	if (emu.sys && emu.sys->id == SYS_DC) {
-		/* the Dreamcast pad's analog stick: the left stick, as it is */
+	if (emu.sys && emu.sys->stick) {
+		/* the pad's analog stick (the Dreamcast's): the left stick, as it is */
 		int x = 0, y = 0;
 		ui_left_stick(&x, &y);
 		emu_set_stick(&emu, x, y);
@@ -316,33 +323,10 @@ void bug_reset(void) {
 /* Between frames (the worker idle): a state a second for the bug log. */
 static void* screen_blob(size_t* n);
 static uint32_t fb_hash(void);
-/* The game screen's scale as it's drawn: the player's, but a Dreamcast game
- * shown wide (Flycast's widescreen) keeps its own shape where "4:3" would
- * press it back into a television's. */
+/* The game screen's scale as it's drawn: the player's, unless the module
+ * says (a Dreamcast game shown wide, game_dc.c) */
 static const char* game_scale(void) {
-	return emu.sys && emu.sys->id == SYS_DC && emu.aspect > 1.4 && !strcmp(cfg->scale, "4:3") ? "fit" : cfg->scale;
-}
-
-/* The player's Dreamcast settings, as Flycast's own options. */
-static void dc_options(void) {
-	static const struct {
-		int lines;
-		const char* value;
-	} res[] = { { 480, "640x480" }, { 720, "960x720" }, { 960, "1280x960" }, { 1080, "1440x1080" }, { 1440, "1920x1440" } };
-	const char* v = res[0].value;
-	for (size_t i = 0; i < sizeof(res) / sizeof(res[0]); ++i) {
-		if (res[i].lines == cfg->dcResolution) v = res[i].value;
-	}
-	emu_option_set("reicast_internal_resolution", v);
-	char n[8];
-	snprintf(n, sizeof(n), "%d", cfg->dcAniso);
-	emu_option_set("reicast_anisotropic_filtering", cfg->dcAniso >= 2 ? n : "off");
-	emu_option_set("reicast_cable_type", cfg->dcVga ? "VGA" : "TV (Composite)");
-	emu_option_set("reicast_region", cfg->dcRegion == 1 ? "Japan" : cfg->dcRegion == 2 ? "Europe" : "USA");
-	/* (Flycast's widescreen hack alone: with its per-game widescreen codes
-	 * on as well the picture came out widened twice, 2.37 to 1) */
-	emu_option_set("reicast_widescreen_hack", cfg->dcWide ? "enabled" : "disabled");
-	emu_option_set("reicast_widescreen_cheats", "disabled");
+	return gm->scale ? gm->scale() : cfg->scale;
 }
 
 static void bug_tick(uint32_t nextKeys) {
@@ -468,9 +452,9 @@ static MapCapture* mc;
  * cover that stands still needs none: Super Metroid's mini-map.) */
 static bool ahead_hold(void) {
 	if (nScreens != 2) return false; /* (one screen: nothing is placed by another) */
-	return (sot && sot_cover_game()) || (f6 && ff6_ahead_hold()) || (yiOn && yi_ahead_hold()) || (mw && mw_ahead_hold()) || (alt && alt_ahead_hold());
+	return gm->ahead_hold && gm->ahead_hold();
 }
-static char subCode[GAME_CODE_N];          /* the profile in use: the game's code */
+static char subCode[GAME_CODE_N];          /* the game's code, which its module goes by */
 /* what the ROM is, by its CRC32 (the log, bug reports) */
 static const char* dump_text(char* buf, size_t n) {
 	const char* name;
@@ -526,30 +510,10 @@ static void game_tex_fit(int w, int h) {
 		if (gameTex[i]) SDL_SetTextureBlendMode(gameTex[i], SDL_BLENDMODE_NONE);
 	}
 	texW = w, texH = h;
-	if (emu.sys && emu.sys->id == SYS_DC) {
-		/* (whatever resolution Flycast draws at, the console's picture: 4:3,
-		 * or as wide as the widescreen hack draws it) */
-		picH = 240;
-		picW = emu.aspect > 1.4 ? (int) lround(240.0 * emu.aspect) : 320;
-	} else if (emu.sys && emu.sys->id != SYS_SNES) {
-		picW = w >= 480 ? w / 2 : w;
-		picH = h > 288 ? h / 2 : h;
-	} else {
-		picW = SNES_W;
-		picH = h > 240 ? h / 2 : h;
-	}
+	/* (the size it's shown at: its system's, modules.c; a Dreamcast game's, game_dc.c) */
+	if (gm->picture) gm->picture(w, h, &picW, &picH);
+	else picW = SNES_W, picH = h > 240 ? h / 2 : h;
 	if (debug) fprintf(stderr, "frame %llu: picture %dx%d, shown as %dx%d\n", (unsigned long long) frameCount, w, h, picW, picH);
-}
-/* A w x h picture into an SNES_W x SNES_H one: hi-res and interlaced
- * pictures halved, a taller one cut, a smaller one black around */
-static void pic_copy(uint32_t* out, const uint32_t* fb, int w, int h) {
-	int sx = w > SNES_W ? w / SNES_W : 1, sy = h > 240 ? 2 : 1;
-	for (int y = 0; y < SNES_H; ++y) {
-		for (int x = 0; x < SNES_W; ++x) {
-			int fx = x * sx, fy = y * sy;
-			out[y * SNES_W + x] = fx < w && fy < h ? fb[fy * w + fx] : 0xFF000000u;
-		}
-	}
 }
 static SDL_Texture* mapTex[2];
 SDL_Texture* logoTex[2];
@@ -580,8 +544,6 @@ static bool stillValid;
 /* The map button did nothing at the last attempt (A Link to the Past indoors
  * without a map): keep showing the last map, dimmed. */
 static bool mapInactive;
-static bool logoOnly; /* the game has a profile but no map: logo on the second screen */
-static const MapProfile* snapProf; /* logo-only game with screens copied to the second screen */
 /* the profile's logoIf probes match: the logo, the map picture and HUD kept */
 static bool logoForced;
 bool hudHide; /* the profile's hide rectangles are covered now (SM-6) */
@@ -603,9 +565,6 @@ static void upload_map_frame(int idx);
 static const uint32_t* map_px(int idx);
 static bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha);
 static void logo_refresh(void);
-static int snapShow, snapRevert;   /* consecutive frames matching show / a revert screen */
-static uint32_t snapShown[SNES_W * SNES_H]; /* the copy on the second screen (kept with save states), SNES_W x SNES_H */
-
 static uint64_t mapAnimStart;
 /* which of the map's frames shows now (they turn every frameStep frames
  * from mapAnimStart); never out of range, even with mapAnimStart ahead of
@@ -1220,57 +1179,13 @@ static uint32_t fb_keys(bool faces) {
 
 /* ---------------------------------------------------------------- helpers */
 
-static int probes_hit(const uint32_t* fb, const Probe* p, int tol) {
-	int n = 0;
-	for (int i = 0; i < 8 && (p[i].x || p[i].y || p[i].rgb); ++i) {
-		uint32_t c = p[i].x < emu.w && p[i].y < emu.h ? fb[p[i].y * emu.w + p[i].x] : 0;
-		int dr = (int) (c & 0xFF) - (int) ((p[i].rgb >> 16) & 0xFF);
-		int dg = (int) ((c >> 8) & 0xFF) - (int) ((p[i].rgb >> 8) & 0xFF);
-		int db = (int) ((c >> 16) & 0xFF) - (int) (p[i].rgb & 0xFF);
-		n += abs(dr) <= tol && abs(dg) <= tol && abs(db) <= tol;
-	}
-	return n;
-}
-
 /* Renders the current frame again without these sprites (on top of the
  * ones already hidden: `kept`, put back afterwards) into out, then puts the
  * game back exactly as it was (state, picture, sound). */
 
-/* Logo-only games: copy a recognised screen (THPS2 goal sheet) to the second
- * screen; back to the logo at the menus. */
-/* The grabbed sky and scenery (the rows above the horizon), scaled up to
- * cover the canvas (centred), and dimmed well back. */
 static bool frame_is_dark(const uint32_t* fb);
 
 int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
-
-static void update_snapshot(void) {
-	const typeof(snapProf->snap)* sn = &snapProf->snap;
-	int tol = sn->tol ? sn->tol : 12;
-	if (probes_hit(emu.fb, sn->show, tol) >= sn->showMin) {
-		snapRevert = 0;
-		if (++snapShow >= SDL_max(1, sn->stable)) {
-			pic_copy(snapShown, emu.fb, emu.w, emu.h);
-			for (int i = 0; i < nViews; ++i) ui_update_texture(mapTex[i], snapShown, SNES_W * 4);
-			if (mapShownIdx < 0 && debug) fprintf(stderr, "frame %llu: screen copied to the second screen\n", (unsigned long long) frameCount);
-			mapShownIdx = 0;
-		}
-		return;
-	}
-	snapShow = 0;
-	if (mapShownIdx < 0) return;
-	bool menu = false;
-	for (int k = 0; k < 2; ++k) {
-		if (sn->revertMin[k] && probes_hit(emu.fb, sn->revert[k], tol) >= sn->revertMin[k]) menu = true;
-	}
-	if (!menu) {
-		snapRevert = 0;
-	} else if (++snapRevert >= SDL_max(1, sn->stable)) {
-		mapShownIdx = -1;
-		snapRevert = 0;
-		if (debug) fprintf(stderr, "frame %llu: back at the menus, logo\n", (unsigned long long) frameCount);
-	}
-}
 
 int game_screen(void);
 
@@ -1297,12 +1212,14 @@ static void map_show_new(bool fresh);
  * back at once. A block "GDS2", version, the game's code, then sections
  * (a 4-letter tag, a size, the data):
  *   MAP  the map or status pictures shown (w, h, frames, step, frames' pixels)
- *   SNAP the screen copied there (THPS2's goal sheet)
  *   TITL the level name kept above the HUD (Super Mario Advance 2)
  *   CARD the title card taken (Sonic Advance)
  * Put back at the next frame after the load (screen_restore_apply), where
  * the game's code is the same; anything else of the second screen comes
- * back from the loaded game as usual. */
+ * back from the loaded game as usual. A section nothing reads is passed
+ * over (blob_find): SNAP, a screen copied to the second screen, was GBA
+ * DS's and is no longer written or read (issue #14); a state that holds
+ * one loads as any other. */
 void blob_add(Blob* b, const void* d, size_t n) {
 	if (b->n + n > b->cap) {
 		size_t c = SDL_max(b->cap * 2, b->n + n + 4096);
@@ -1324,7 +1241,7 @@ void blob_section(Blob* b, const char* tag, const void* d, size_t n) {
 static void* screen_blob(size_t* n) {
 	Blob b = { 0 };
 	blob_add(&b, "SDS2", 4), blob_u32(&b, 1), blob_add(&b, subCode, 8);
-	if (mapShownIdx >= 0 && !snapProf && mapRes.ok && mapRes.frames[0] && mapRes.nFrames > 0 && mapRes.w > 0 && mapRes.h > 0) {
+	if (mapShownIdx >= 0 && mapRes.ok && mapRes.frames[0] && mapRes.nFrames > 0 && mapRes.w > 0 && mapRes.h > 0) {
 		Blob m = { 0 };
 		size_t px = (size_t) mapRes.w * mapRes.h * 4;
 		blob_u32(&m, (uint32_t) mapRes.w), blob_u32(&m, (uint32_t) mapRes.h), blob_u32(&m, (uint32_t) mapRes.nFrames), blob_u32(&m, (uint32_t) mapRes.frameStep);
@@ -1332,11 +1249,7 @@ static void* screen_blob(size_t* n) {
 		if (m.p) blob_section(&b, "MAP ", m.p, m.n);
 		free(m.p);
 	}
-	if (snapProf && mapShownIdx >= 0) blob_section(&b, "SNAP", snapShown, sizeof(snapShown));
-	alt_state_block(&b);
-	native_view_block(&b), alt_view_block(&b), sot_view_block(&b);
-	mw_state_block(&b);
-	yi_state_block(&b);
+	if (gm->state_save) gm->state_save(&b);
 	*n = b.n;
 	return b.p;
 }
@@ -1376,7 +1289,7 @@ static bool state_file_save(const char* path) {
 static uint8_t* screenRestore; /* a loaded state's block, put back at the next frame */
 static size_t screenRestoreN;
 static bool screenRestorePending;
-static const uint8_t* blob_find(const uint8_t* b, size_t n, const char* tag, uint32_t* size) {
+const uint8_t* blob_find(const uint8_t* b, size_t n, const char* tag, uint32_t* size) {
 	for (size_t at = SCREEN_BLOB_HEAD; at + 8 <= n;) {
 		uint32_t sz;
 		memcpy(&sz, b + at + 4, 4);
@@ -1425,22 +1338,9 @@ static void screen_restore_apply(void) {
 			}
 		}
 	}
-	if (snapProf && (d = blob_find(b, n, "SNAP", &sz)) && sz == sizeof(snapShown)) {
-		memcpy(snapShown, d, sz);
-		for (int i = 0; i < nViews; ++i) ui_update_texture(mapTex[i], snapShown, SNES_W * 4);
-		mapShownIdx = 0;
-	}
-	if ((d = blob_find(b, n, "ALTP", &sz))) alt_state_restore(d, sz);
-	if ((d = blob_find(b, n, "SMWE", &sz))) mw_state_restore(d, sz);
-	if ((d = blob_find(b, n, "YIRB", &sz))) yi_state_restore(d, sz);
-	if (cfg->replayStart) {
-		/* (a bug report's replay: the page, zoom and place the player had) */
-		if ((d = blob_find(b, n, "VWSM", &sz))) native_view_restore(d, sz);
-		if ((d = blob_find(b, n, "VWAL", &sz))) alt_view_restore(d, sz);
-		if ((d = blob_find(b, n, "VWSO", &sz))) sot_view_restore(d, sz);
-	}
-	if (debug) fprintf(stderr, "load state: the second screen from it (%s%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "",
-	                   blob_find(b, n, "SNAP", &sz) ? " copy" : "");
+	/* (the module's own blocks; replay: a bug report's replay starts from this state: the page, zoom and place the player had too) */
+	if (gm->state_load) gm->state_load(b, n, cfg->replayStart);
+	if (debug) fprintf(stderr, "load state: the second screen from it (%s)\n", blob_find(b, n, "MAP ", &sz) ? " map" : "");
 }
 /* Save states, with the RetroAchievements progress beside them (<state>.ra;
  * for one in RetroArch's folder, in RetroDS's own: <state_dir>/retroarch/) */
@@ -1916,16 +1816,23 @@ static void bug_info(Text* t, const char* date, uint64_t back) {
 	info_device(t, true);
 
 	text_add(t, "\n== Game\n");
-	const MapProfile* prof = profile_find(subCode);
+	/* (its module: the title, or the module's name; a system's default by its system) */
+	const GameModule* mod = module_for(emu.sys, subCode);
+	char modName[96];
+	if (mod && mod->ids[0]) snprintf(modName, sizeof(modName), "%s", mod->title ? mod->title : mod->name);
+	else snprintf(modName, sizeof(modName), "no module of its own (%s's default)", mod ? mod->name : "no system");
 	text_add(t, "ROM: %s (%s%s%s), %s\n", gp.base, emu.gameCode, strcmp(subCode, emu.gameCode) ? ", playing " : "",
-	         strcmp(subCode, emu.gameCode) ? subCode : "", prof ? prof->title : "no profile");
+	         strcmp(subCode, emu.gameCode) ? subCode : "", modName);
 	{
 		char d[640];
 		text_add(t, "ROM dump: %s\n", dump_text(d, sizeof(d)));
 	}
 	text_add(t, "Running %.1f minutes (%llu frames), %.1f FPS (%.0f%%) when the report was made\n", ui_clock_ms() / 60000.0,
 	         (unsigned long long) frameCount, fps, speedPct);
-	text_add(t, "Second screen: %s\n", mapShownIdx >= 0 ? "map / status picture" : logoOnly ? "logo (logo-only game)" : "logo");
+	/* (whose it is: the capture's picture, the module's own, its system's
+	 * default's, else the logo standing in, or nothing: one screen) */
+	text_add(t, "Second screen: %s%s\n", mapShownIdx >= 0 ? "map / status picture" : gmOwn ? "its module's own: " : gm->draw ? "its system's default's: " : gm->logoScreen ? "logo (logo-only game)" : "none",
+	         mapShownIdx < 0 && (gmOwn || gm->draw) ? gm->name : "");
 	if (mc) {
 		const char* why = NULL;
 		int fails = mapcap_failures(mc, &why);
@@ -2118,7 +2025,7 @@ bool bug_report(char* out, size_t outSize) {
 		text_add(&r, "# RetroDS replay 1\n");
 		text_add(&r, "game %s %s\n", emu.gameCode, gp.base);
 		text_add(&r, "version %s\n", version);
-		text_add(&r, "system %s\n", emu.sys->id == SYS_SNES ? "snes" : emu.sys->id == SYS_DC ? "dreamcast" : "psx");
+		text_add(&r, "system %s\n", emu.sys->key);
 		text_add(&r, "state %s\n", name[1]);
 		if (nScreens == 2) text_add(&r, "screens %dx%d,%dx%d\n", screens[0].rect.w, screens[0].rect.h, screens[1].rect.w, screens[1].rect.h);
 		else text_add(&r, "screens %dx%d\n", screens[0].rect.w, screens[0].rect.h);
@@ -2795,8 +2702,11 @@ void prefs_save(Config* cfg) {
 }
 
 static bool gameTexAll = true; /* upload the game's frame to every view next time */
-static bool dcScreen;        /* a Dreamcast game on two screens: its screen is dc_game_screen's, not swap's */
-static bool dcSwapChosenWas; /* (swapChosen before it, put back when the game ends) */
+/* On two screens, a game whose screen is a setting of its own (its module's
+ * screenKey: a Dreamcast game's dc_game_screen), not swap's: that setting, in
+ * cfg. NULL: swap's. */
+static bool* ownScreen;
+static bool ownSwapChosenWas; /* (swapChosen before it, put back when the game ends) */
 
 /* #178: the scene's swap (the owner's pick, Dec 20, 2026: A). The game
  * moves only while its own picture is black, so nobody sees it move: the
@@ -2818,14 +2728,14 @@ static bool scene_black(void) {
 	return true;
 }
 
-/* once a frame, after the profiles' ticks, before the frame's upload */
+/* once a frame, after the module's tick, before the frame's upload */
 static void scene_update(void) {
 	if (nScreens < 2 || cfg->swap) {
 		/* (the game below anyway; the player's own swap back up: at once) */
 		sceneBelow = false, sceneWait = 0, sceneNow = true;
 		return;
 	}
-	bool want = (alt && alttp_intro(alt)) || (yiOn && yi_scene_below());
+	bool want = gm->scene_below && gm->scene_below();
 	if (want == sceneBelow) {
 		sceneWait = 0, sceneNow = false;
 		return;
@@ -2833,7 +2743,7 @@ static void scene_update(void) {
 	if (!sceneNow && !scene_black() && ++sceneWait < SCENE_WAIT) return;
 	sceneWait = 0, sceneNow = false;
 	sceneBelow = want;
-	fprintf(stderr, "screens: the game on the %s screen for %s (#178)\n", want ? "lower" : "top", alt ? "the intro" : "the Toadies");
+	fprintf(stderr, "screens: the game on the %s screen for %s (#178)\n", want ? "lower" : "top", gm->scene ? gm->scene : "a scene");
 	/* (the frame goes to every view: the one the game moves to may be old) */
 	if (emu.fb) {
 		int w, h;
@@ -2859,9 +2769,9 @@ static void swap_screens(void) {
 	}
 	cfg->swap = !cfg->swap;
 	cfg->swapChosen = true;
-	if (dcScreen) {
-		cfg->dcBottom = cfg->swap;
-		commit_current("dc_game_screen"); /* (the Dreamcast's own: the other games' screen stays) */
+	if (ownScreen) {
+		*ownScreen = cfg->swap;
+		commit_current(gm->screenKey); /* (the Dreamcast's own: the other games' screen stays) */
 	} else {
 		commit_current("swap"); /* (the layer in force: this game's own, or all games') */
 	}
@@ -2892,7 +2802,7 @@ static void hotkeys_setup(void) {
 	fprintf(stderr, "%s\n", line);
 }
 
-static SDL_Color borderColor;
+SDL_Color borderColor;
 
 /* User overlay PNGs in <asset_dir>/overlays/, drawn over a whole screen
  * (transparent where the picture should show). A name is the parts that
@@ -3010,22 +2920,18 @@ static void map_reshow(void) {
  * Final Fantasy VI the game's (its second screen is the page being touched,
  * FF6-6) */
 static int ra_screen(void) {
-	return nScreens > 1 ? (f6 ? game_screen() : 1 - game_screen()) : 0;
+	return nScreens > 1 ? (gm->noticesOnGame ? game_screen() : 1 - game_screen()) : 0;
 }
 
 /* A touch on the second screen (SM-7): a drag scrolls the map, a tap on
  * the profile's plate switches the page; never the menu. 0: not the
  * second screen's; 1: taken; 2: taken, and the view changed (capture). */
 static int map_touch(const Pointer* p) {
-	if (nat) return native_touch(p);
-	if (alt) return alt_touch(p);
-	if (sot) return sot_touch(p);
-	if (f6) {
-		int t = ff6_touch(p);
+	if (gm->touch) {
+		/* (its module's; what it doesn't take goes on to the capture's) */
+		int t = gm->touch(p);
 		if (t) return t;
 	}
-	if (mw && mw_shown()) return mw_touch(p);
-	if (yiOn && yi_shown()) return yi_touch(p);
 	const MapProfile* tp = touch_prof();
 	if (!tp || (p->screen == game_screen() && !(mapDrag && p->kind != 1))) return 0;
 	if (p->kind == 1) {
@@ -3120,7 +3026,7 @@ static void pic_run(int a, int b, int size, int n, double spread, int* p0, int* 
 /* The profile's hide rectangles (SM-6), black over the game's picture:
  * every screen pixel any of them shows in, and no other */
 static void draw_hud_hide(int s) {
-	const MapProfile* p = mc ? mapcap_profile(mc) : natProf;
+	const MapProfile* p = mc ? mapcap_profile(mc) : gmOwn ? gm->capture : NULL;
 	if (!hudHide || !p || picW <= 0 || picH <= 0) return;
 	SDL_Rect img = ui_image_rect(s, picW, picH, game_scale());
 	double spread = ui_image_pixels_spread(s, picW, picH, game_scale(), SHADER_ON);
@@ -3423,9 +3329,9 @@ void draw_logo_at(int s, int dy) {
 		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
 		area.y += dy;
 		ui_image(s, logoTex, logoW, logoH, logoPixel ? "integer" : "fit", &area);
-	} else if (logoOnly) {
+	} else if (gm->logoScreen) {
 		/* no logo to show (none extracted for this game yet): its name */
-		const MapProfile* tp = profile_find(emu.gameCode);
+		const GameModule* tp = module_own(emu.sys, emu.gameCode);
 		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
 		int in = area.w / 10;
 		area = (SDL_Rect) { area.x + in, area.y + in + dy, area.w - in * 2, area.h - in * 2 };
@@ -3433,7 +3339,7 @@ void draw_logo_at(int s, int dy) {
 		snprintf(name, sizeof(name), "%s", gp.base);
 		char* tag = strstr(name, " (");
 		if (tag && tag > name) *tag = 0; /* ("(USA)" and the like off) */
-		ui_title_block(s, area, tp ? tp->title : name, (int) (ui_px(s) * 14), (SDL_Color) { 236, 236, 244, 255 });
+		ui_title_block(s, area, tp && tp->title ? tp->title : name, (int) (ui_px(s) * 14), (SDL_Color) { 236, 236, 244, 255 });
 	}
 }
 
@@ -3490,10 +3396,17 @@ void draw_logo_in(int s, SDL_Rect area) {
 	ui_image(s, logoTex, logoW, logoH, "fit", &area);
 }
 
+void game_picture_part(int s, SDL_Rect src, SDL_Rect dst) {
+	ui_image_part(s, gameTex, src, dst);
+}
+
 static void draw_game(void) {
-	bool mapOn = mc || nat || alt || logoOnly; /* logo-only games: the logo stands in for the map */
-	if (nat && natShown) native_step();
-	if (alt && altShown && !alttp_in_dungeon(alt)) alt_step(); /* (the map is under the items too: ALTTP-1) */
+	/* the second screen is in use: the capture's, the module's own, or its from the start (the logo stands in) */
+	/* (logoScreen: its module's from the start, the logo until it shows
+	 * something: a PlayStation or Dreamcast game without a module of its own
+	 * too; owner, Nov 25, 2026) */
+	bool mapOn = mc || gmOwn || gm->logoScreen;
+	if (gm->before_draw) gm->before_draw();
 	for (int s = 0; s < nScreens; ++s) {
 		bool showGame = nScreens == 1 ? !(singleShowsMap && mapOn) : (s == game_screen() || !mapOn);
 		SDL_Rect r = screens[s].rect;
@@ -3503,29 +3416,10 @@ static void draw_game(void) {
 				if (overlay_on(s)) draw_overlay(s, 1);
 				continue;
 			}
-			if ((sot && nScreens == 2 && sot_cover_game()) || ff6_cover_game()) {
-				/* SOTN-6, FF6-4: the game's menu is the second screen's: here, the logo */
-				draw_logo_at(s, 0);
-				if (f6) ff6_dim_logo(s);
-				continue;
-			}
+			if (gm->draw_game && gm->draw_game(s)) continue; /* (the module's, in the game's place: the logo while the game's own menu is the second screen's) */
 			ui_image_pixels(s, gameTex, picW, picH, game_scale(), SHADER_ON);
-			if (!covers_off()) {
-				draw_hud_hide(s);
-				if (f6) ff6_draw_game_cover(s, ui_image_rect(s, picW, picH, game_scale())); /* FF6-2 */
-				if (mw) mw_draw_over_game(s);
-				if (yiOn && yi_map_cover_on()) yi_draw_map_cover(s, ui_image_rect(s, picW, picH, game_scale()));
-			}
-			if (yiOn && yi_pause_cover()) {
-				/* YI-12: the game's pause screen is the second screen's: here
-				 * only its PAUSE title, as the game draws it, in the middle */
-				SDL_Rect img = ui_image_rect(s, picW, picH, game_scale());
-				ui_fill(s, img, (SDL_Color) { 0, 0, 0, 255 });
-				float kx = img.w / (float) picW, ky = img.h / (float) picH;
-				int dw = (int) lroundf(YI_TITLE_W * kx), dh = (int) lroundf(YI_TITLE_H * ky);
-				ui_image_part(s, gameTex, (SDL_Rect) { YI_TITLE_X, YI_TITLE_Y, YI_TITLE_W, YI_TITLE_H },
-				              (SDL_Rect) { img.x + (img.w - dw) / 2, img.y + (img.h - dh) / 2, dw, dh });
-			}
+			if (!covers_off()) draw_hud_hide(s);
+			if (gm->draw_over_game) gm->draw_over_game(s, ui_image_rect(s, picW, picH, game_scale()), !covers_off());
 			if (overlay_on(s)) draw_overlay(s, 0);
 			if (cfg->showFps) {
 				/* sized to sit in the empty band above the picture */
@@ -3541,37 +3435,16 @@ static void draw_game(void) {
 			}
 			continue;
 		}
-		/* the map screen */
-		if (nat && natShown) {
-			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			draw_native(s);
-		} else if (alt && alttp_title(alt) && nScreens == 2) {
-			alt_sword_load();
-			draw_alt_title(s);
-		} else if (alt && altShown) {
-			/* (ALTTP-7, ALTTP-12: where there's no map, draw_alt shows the logo) */
-			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
-			draw_alt(s);
-		} else if (sot && sot_screen_shown()) {
-			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-			draw_sot(s);
-		} else if (f6 && ff6_screen_shown()) {
-			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-			draw_ff6(s);
-		} else if (mw && mw_shown()) {
-			/* SMW-2: the page fills the screen; the few pixels a whole scale leaves at its edges, black */
-			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, (SDL_Color) { 0, 0, 0, 255 });
-			draw_mw(s);
-		} else if (yiOn && yi_shown()) {
-			draw_yi(s); /* (YI-2, YI-6: the page is the screen's size) */
+		/* the map screen: the module's own; else the capture's picture, its
+		 * system's default's, the logo */
+		if (gm->draw && gm->draw != gmDef->draw && gm->draw(s)) {
+			/* (its own) */
 		} else if (mapShownIdx >= 0 && !logoForced) {
 			ui_fill(s, (SDL_Rect) { 0, 0, r.w, r.h }, borderColor);
 			ui_image_pixels(s, mapTex, mapW, mapH, cfg->mapScale, SHADER_ON);
 			draw_drag_preview(s);
-		} else if (emu.sys && emu.sys->id == SYS_DC) {
-			/* (a Dreamcast game: what it draws on its VMU; black until it
-			 * has: no name, no logo. The owner, Dec 19, 2026) */
-			draw_dc_vmu(s);
+		} else if (gmDef->draw && gmDef->draw(s)) {
+			/* (a Dreamcast game: what it draws on its VMU, game_dc.c) */
 		} else {
 			draw_logo_at(s, 0);
 		}
@@ -3596,14 +3469,19 @@ void game_keys_reload(void) {
 }
 
 /* The pause menu's settings pages, row by row (a setting's key, or "@name" for a button that
- * opens something), for a game: Super Mario World's, Yoshi's Island's, Final Fantasy VI's and a
- * Dreamcast game's own on This game (a Dreamcast game's screen its own setting, #171). The play session's menu, and a game's page in the game list (Settings for this
- * game, #170: the same rows with no game running). n: how many each page has so far. */
-void game_setting_rows(bool smw, bool yi, bool ff6, bool dc, bool twoScreens, const char* keys[N_PAGES][ROW_MAX], int n[N_PAGES]) {
+ * opens something), for a game, by its module (modules.h): its own rows on This game (its
+ * settings: Super Mario World's, Yoshi's Island's, Final Fantasy VI's), then its system's
+ * default's (a Dreamcast game's), and the setting that says which screen the game is on (its
+ * screenKey: a Dreamcast game's own, #171). The play session's menu, and a game's page in the
+ * game list (Settings for this game, #170: the same rows with no game running). n: how many
+ * each page has so far. */
+void game_setting_rows(const GameModule* m, bool twoScreens, const char* keys[N_PAGES][ROW_MAX], int n[N_PAGES]) {
 #define ROW(pg, key) keys[pg][n[pg]++] = key
+	const GameModule* d = m ? module_default(m->sys) : NULL;
+	const char* screenKey = m && m->screenKey ? m->screenKey : d && d->screenKey ? d->screenKey : "swap";
 	/* (the pages, owner, Nov 24, 2026: Screens says where things go and how
 	 * big, Look how the pixels look, Fast forward and System the rest) */
-	if (twoScreens) ROW(PG_SCREENS, dc ? "dc_game_screen" : "swap");
+	if (twoScreens) ROW(PG_SCREENS, screenKey);
 	ROW(PG_SCREENS, "scale");
 	ROW(PG_SCREENS, "map_scale");
 	if (twoScreens) ROW(PG_SCREENS, "screen_gap_mm");
@@ -3614,27 +3492,9 @@ void game_setting_rows(bool smw, bool yi, bool ff6, bool dc, bool twoScreens, co
 	ROW(PG_LOOK, "overlays");
 	ROW(PG_LOOK, "overlay_style");
 	ROW(PG_LOOK, "@overlay");
-	if (smw) { /* SMW-20: Super Mario World's own, on This game */
-		ROW(PG_THISGAME, "smw_backdrop");
-		ROW(PG_THISGAME, "smw_panels");
-		ROW(PG_THISGAME, "smw_run_meter");
-		ROW(PG_THISGAME, "smw_hide_status");
-	}
-	if (yi) { /* YI-9, YI-18 */
-		ROW(PG_THISGAME, "yi_background");
-		ROW(PG_THISGAME, "yi_crying");
-		ROW(PG_THISGAME, "yi_beeps");
-	}
-	if (ff6) ROW(PG_THISGAME, "ff6_party_list"); /* FF6-2: the player's way out */
-	if (dc) { /* Flycast's options offered, the VMU's size, the controller window (#171) */
-		ROW(PG_THISGAME, "dc_resolution");
-		ROW(PG_THISGAME, "dc_anisotropic");
-		ROW(PG_THISGAME, "dc_widescreen");
-		ROW(PG_THISGAME, "dc_vga");
-		ROW(PG_THISGAME, "dc_region");
-		ROW(PG_THISGAME, "dc_vmu_size");
-		ROW(PG_THISGAME, "dc_controller");
-	}
+	/* This game: the module's own, then its system's default's */
+	for (const char* const* k = m ? m->settings : NULL; k && *k; ++k) ROW(PG_THISGAME, *k);
+	for (const char* const* k = d && (!m || d->settings != m->settings) ? d->settings : NULL; k && *k; ++k) ROW(PG_THISGAME, *k);
 	ROW(PG_CONTROLS, "left_stick_dpad");
 	ROW(PG_CONTROLS, "button_right");
 	ROW(PG_CONTROLS, "button_bottom");
@@ -3703,8 +3563,8 @@ void setting_applied(const Setting* st) {
 		rebuild_textures(); /* (every picture given again, through it or not) */
 	} else if (!strcmp(k, "lcd_ghosting")) {
 		ghostHave = false;
-	} else if (!strcmp(k, "swap") || !strcmp(k, "dc_game_screen")) {
-		if (k[0] == 'd') cfg->swap = cfg->dcBottom;
+	} else if (!strcmp(k, "swap") || (gm->screenKey && !strcmp(k, gm->screenKey))) {
+		if (strcmp(k, "swap")) cfg->swap = *(const bool*) ((const char*) cfg + st->off); /* (the module's own screen setting) */
 		cfg->swapChosen = true;
 		if (emu.fb) {
 			int w, h;
@@ -3718,9 +3578,6 @@ void setting_applied(const Setting* st) {
 		pacing_update();
 	} else if (!strcmp(k, "run_ahead")) {
 		aheadCut = 0; /* (the player's word: tried again from there) */
-	} else if (!strcmp(k, "dc_resolution") || !strcmp(k, "dc_anisotropic") || !strcmp(k, "dc_vga") || !strcmp(k, "dc_region") || !strcmp(k, "dc_widescreen")) {
-		dc_options();
-		emu_options_changed(&emu); /* (Flycast takes it at its next frame) */
 	} else if (!strcmp(k, "rewind") || !strcmp(k, "rewind_seconds")) {
 		rewind_setup();
 	} else if (!strcmp(k, "clip_seconds") || !strcmp(k, "clip_fps")) {
@@ -3730,10 +3587,8 @@ void setting_applied(const Setting* st) {
 		logo_refresh();
 	} else if (!strncmp(k, "button_", 7)) {
 		fb_default();
-	} else if (!strncmp(k, "smw_", 4)) {
-		mw_settings_changed();
-	} else if (!strncmp(k, "yi_", 3)) {
-		yi_settings_changed();
+	} else if (gm->setting_changed) {
+		gm->setting_changed(k); /* (the module's own settings) */
 	}
 }
 
@@ -3879,9 +3734,9 @@ static bool script_read(uint32_t addr, uint8_t* out, int n) {
 
 /* ---------------------------------------------------------------- session */
 
-/* The second screen's set-up for the profile with this code (the game's,
- * or for a compilation the game running in it: subCode): the map capture,
- * the HUD split, the fights' picture. */
+/* The second screen's set-up for the game with this code: its module
+ * (modules.h) opened, or the capture where it has a profile for one and
+ * its own drawing can't open; the game's screen where the module says. */
 static void ss_setup(const char* rom, const char* code) {
 	viewPage = viewDx = viewDy = 0, mapDrag = false, movedKey = 0;
 	mapW = SNES_W;
@@ -3891,49 +3746,46 @@ static void ss_setup(const char* rom, const char* code) {
 	stillValid = false;
 	mapInactive = false;
 	singleShowsMap = false;
-	logoOnly = false;
-	snapProf = NULL;
 	fb_load(); /* GEN-10 */
 	{ /* (the second screen: always on) */
 #ifdef __ANDROID__
 		android_set_pinning(cfg->pinCores);
 #endif
-		const MapProfile* lp = profile_find(code);
-		native_open(rom, lp);
-		sot_open(rom);
-		ff6_open(rom, code);
-		mw_open(rom);
-		yi_open(rom);
-		mc = nat || alt || f6 ? NULL : mapcap_create(rom, code, true);
-		if (nat) mapW = SMMAP_W, mapH = SMMAP_H;
-		if (alt) mapW = ALTTP_W, mapH = ALTTP_H;
-		logoOnly = lp && lp->logoOnly;
+		/* (the game's module, modules.h: its own, else its system's default;
+		 * for the session, with what it leaves to its system's default) */
+		const GameModule* lp = module_for(emu.sys, code);
+		if (!lp) lp = module_default(SYS_SNES);
+		gmDef = module_default(lp->sys);
+		if (!gmDef) gmDef = &gmNone;
+		/* (its hooks only once its open() has said yes; when it says no, its
+		 * names over its system's default's hooks) */
+		gmOwn = lp->open && lp->open(rom, code);
+		module_session(&gmNow, lp, !lp->open || gmOwn);
+		gm = &gmNow;
+		/* (the capture, where the module has a profile for it and its own drawing isn't up) */
+		mc = gmOwn ? NULL : mapcap_create(rom, lp->capture, true);
 		/* (FF6-6: the game on the first screen, unless the player chose) */
-		uiGameFirst = lp && lp->gameFirst;
+		uiGameFirst = lp->gameFirst;
 		if (uiGameFirst) ui_layout();
 		/* (a Dreamcast game: the television above, the VMU in the pad below,
 		 * as the console was, whatever screen the other games are on: its
 		 * screen is a setting of its own, dc_game_screen. The owner, Dec
 		 * 19, 2026: "games are launching on the bottom screen by default.
 		 * They should go to the top") */
-		dcScreen = emu.sys && emu.sys->id == SYS_DC && nScreens >= 2;
-		if (dcScreen) {
-			dcSwapChosenWas = cfg->swapChosen;
-			cfg->swap = cfg->dcBottom, cfg->swapChosen = true;
+		const Setting* own = gm->screenKey && nScreens >= 2 ? config_setting(gm->screenKey) : NULL;
+		ownScreen = own ? (bool*) ((char*) cfg + own->off) : NULL;
+		if (ownScreen) {
+			ownSwapChosenWas = cfg->swapChosen;
+			cfg->swap = *ownScreen, cfg->swapChosen = true;
 			ui_layout();
-			fprintf(stderr, "screens: a Dreamcast game, on the %s screen (its own Game screen setting)\n", cfg->dcBottom ? "bottom" : "top");
+			fprintf(stderr, "screens: a %s game, on the %s screen (its own Game screen setting)\n", emu.sys->name, *ownScreen ? "bottom" : "top");
 		}
-		/* (another system's games: the logo until their own second screen
-		 * exists; owner, Nov 25, 2026) */
-		if (!lp && emu.sys && emu.sys->id != SYS_SNES) logoOnly = true;
-		snapProf = logoOnly && lp && lp->snap.showMin ? lp : NULL;
-		snapShow = snapRevert = 0;
 		if (mc) mapcap_set_still(mc, !map_anim());
-		if (logoOnly) fprintf(stderr, "logo only: %s\n", lp ? lp->title : gp.base);
+		if (gm->logoScreen) fprintf(stderr, "logo only: %s\n", lp->title ? lp->title : gp.base);
 		if (mc) {
-			fprintf(stderr, "map profile: %s\n", mapcap_title(mc));
+			fprintf(stderr, "map profile: %s\n", lp->title);
 			mapcap_size(mc, &mapW, &mapH);
-		} else if (!logoOnly && !nat && !alt) {
+		} else if (!gm->logoScreen && !gmOwn) {
 			fprintf(stderr, "no map profile for %s\n", code);
 		}
 	}
@@ -3946,12 +3798,7 @@ static void ss_textures(void) {
 		mapTex[i] = SDL_CreateTexture(views[i].ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, mapW, mapH);
 		SDL_SetTextureBlendMode(mapTex[i], SDL_BLENDMODE_NONE);
 	}
-	native_textures();
-	alt_textures();
-	sot_textures();
-	ff6_textures();
-	mw_textures();
-	yi_textures();
+	if (gm->textures) gm->textures();
 }
 
 /* After the device sleeps (or the renderer is reset), the GPU's copies of
@@ -4099,7 +3946,12 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		ui_osd_long("%s games need the BIOS %s: put it in %s", sys->name, sys->bios, emu_bios_dir());
 		return notOpened;
 	}
-	dc_options(); /* (Flycast reads them as it starts) */
+	{
+		/* (the player's settings as the core's options, which it reads as it
+		 * starts: its system's default's, the game's code not known yet) */
+		const GameModule* d = module_default(sys->id);
+		if (d && d->core_options) d->core_options();
+	}
 	if (!wipe_emu_open(&emu, rom, gp.sav)) { /* (#95: the band moves on while the core opens) */
 		ui_osd_long("Couldn't open %s.", name);
 		return notOpened;
@@ -4127,7 +3979,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	gameTexAll = true;
 	sceneBelow = false, sceneNow = true; /* (#178: the game's first scene's screen at once) */
 	frameCount = 0;
-	sotFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
+	gameFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
 	aheadCut = 0, aheadMs = 0, aheadTimed = 0, aheadOffSaid = false; /* (run-ahead: each game starts with what the setting says) */
 	if (emu_gpu(&emu) && cfg->runAhead > 0) fprintf(stderr, "run-ahead: off for this game (its core draws with the GPU: a state costs more than a frame)\n");
 	else fprintf(stderr, "run-ahead: %s%s\n", cfg->runAhead <= 0 ? "off" : cfg->runAhead == 1 ? "1 frame" : "2 frames", cfg->runAhead > 0 && cfg->frameBuffer ? " (the frame buffer off with it)" : "");
@@ -4166,7 +4018,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	pages[PG_GAME][pageLen[PG_GAME]++] = M_EXIT;
 	ui_color_correction(cfg->colorCorrection); /* (Display > Color Correction, for this session's pictures) */
 	ui_shader(cfg->shader);
-	game_setting_rows(mw != NULL, yiOn, f6, emu.sys && emu.sys->id == SYS_DC, nScreens >= 2, rowKeys, rowN);
+	game_setting_rows(gm, nScreens >= 2, rowKeys, rowN);
 	set_page(0);
 	slot_pick_newest();
 
@@ -4366,7 +4218,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			lastLoop = ui_clock_ms();
 		}
 		/* (#57: off for the game only; a Dreamcast game has the stick to itself) */
-		ui_stick_dpad((cfg->leftStickDpad && !(emu.sys && emu.sys->id == SYS_DC)) || menuOpen || barShown > 0);
+		ui_stick_dpad((cfg->leftStickDpad && !(emu.sys && emu.sys->stick)) || menuOpen || barShown > 0);
 		if (!ui_events()) {
 			exitTo = GAME_QUIT_APP;
 			break;
@@ -4381,7 +4233,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			ra_test_note(raNoteKind);
 			fprintf(stderr, "script: RA_NOTE: on screen %d (the game's screen is %d)\n", ra_screen(), game_screen());
 		}
-		ui_set_pinch(((alt && altPage == 1 && altShown) || (sot && sot_map_shown())) && !menuOpen && nScreens == 2);
+		ui_set_pinch(gm->pinch && gm->pinch() && !menuOpen && nScreens == 2);
 		{
 			const char* ld = ui_script_load();
 			if (ld && !state_load(ld)) fprintf(stderr, "could not load %s\n", ld);
@@ -4663,21 +4515,17 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		if (modPulse > 0) keys |= modBtn == B_START ? K_START : K_SELECT, --modPulse;
 		if (comboPulse[0] > 0) keys |= K_SELECT, --comboPulse[0];
 		if (comboPulse[1] > 0) keys |= K_START, --comboPulse[1];
-		keys = alt_keys(keys); /* ALTTP-1: X is the second screen's */
-		if (sot && nScreens == 2) keys = sot_keys(keys); /* SOTN-6: Start is the pages' */
-		if (f6) keys = ff6_keys(keys); /* FF6-3: the presses a tap makes */
-		if (mw) keys = mw_keys(keys); /* SMW-11: Select waits while the item falls */
-		if (yiOn) keys = yi_keys(keys); /* YI-15: START presses the game's A */
+		if (gm->keys) keys = gm->keys(keys); /* (the module's: keys taken for its pages, a tap's presses added) */
 		{
 			/* SOTN-6: the game stopped for the menu page: no frames, no sound */
-			bool now = sot && sot_frozen();
-			if (now != sotFrozen && audio) {
+			bool now = gm->frozen && gm->frozen();
+			if (now != gameFrozen && audio) {
 				SDL_PauseAudioDevice(audio, now);
 				if (now) SDL_ClearQueuedAudio(audio);
 				else audioQuietUntil = frameCount + 150;
 			}
-			if (sotFrozen && !now) next = SDL_GetPerformanceCounter() / freq;
-			sotFrozen = now;
+			if (gameFrozen && !now) next = SDL_GetPerformanceCounter() / freq;
+			gameFrozen = now;
 			if (now) {
 				ra_idle();
 				ui_clear();
@@ -4829,7 +4677,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 		 * (emu_state_save_live). */
 		if (!rewinding && runs > 0) {
 			bug_tick(keys);
-			if (yiOn) yi_before_frame(keys);
+			if (gm->before_frame) gm->before_frame(keys);
 			if (mapWant && mc && !mapcap_busy(mc) && mapcap_request(mc, &emu, keys)) {
 				sinceMapRequest = 0;
 				lastRoomKey = mapWantKey;
@@ -5019,13 +4867,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			}
 		}
 
-		if (nat) native_tick();
-		if (alt) alt_tick();
-		if (sot) sot_tick();
-		if (f6) ff6_tick();
-		if (mw) mw_tick();
-		if (yiOn) yi_tick();
-		if (snapProf) update_snapshot();
+		if (gm->tick) gm->tick();
 		scene_update(); /* #178 */
 
 		Uint64 drawT0 = SDL_GetPerformanceCounter();
@@ -5244,19 +5086,15 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	if (audioConv) SDL_FreeAudioStream(audioConv);
 	mapcap_destroy(mc);
 	mc = NULL;
-	native_free();
-	alt_free(); /* (saves what each file has seen) */
-	sot_free();
-	ff6_free();
+	if (gm->close) gm->close(); /* (saves what it keeps beside the save) */
 	if (uiGameFirst) uiGameFirst = false, ui_layout(); /* (the screens as for every game again) */
-	if (dcScreen) {
+	if (ownScreen) {
 		/* (the other games' screen again: game_run puts swap itself back) */
-		dcScreen = false;
-		cfg->swap = uniCfg.swap, cfg->swapChosen = dcSwapChosenWas;
+		ownScreen = NULL;
+		cfg->swap = uniCfg.swap, cfg->swapChosen = ownSwapChosenWas;
 		ui_layout();
 	}
-	mw_free(); /* (saves which levels were entered) */
-	yi_close(); /* (and the best runs, YI-10) */
+	gm = gmDef = &gmNone, gmOwn = false;
 	emu_rewind_deinit();
 	emu_close(&emu); /* flushes the battery save */
 	for (int i = 0; i < MAP_MAX_FRAMES; ++i) {

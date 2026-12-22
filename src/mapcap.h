@@ -11,6 +11,7 @@
 #include "emu.h"
 
 typedef struct MapCapture MapCapture;
+struct MapProfile; /* (profiles.h) */
 
 #define MAP_MAX_FRAMES 16
 
@@ -34,11 +35,11 @@ typedef struct MapResult {
 	int bigW, bigH, bigX, bigY;
 } MapResult;
 
-/* Returns NULL when no profile matches gameCode. */
+/* The capture for a game, by the profile its module names (capture); NULL
+ * without one. */
 /* tight: use the profile's bezel-free crop and prompt masks when it has one. */
-MapCapture* mapcap_create(const char* romPath, const char* gameCode, bool tight);
+MapCapture* mapcap_create(const char* romPath, const struct MapProfile* prof, bool tight);
 void mapcap_destroy(MapCapture* mc);
-const char* mapcap_title(MapCapture* mc);
 
 /* Synchronous capture (used by tools). Result valid until next call. */
 MapResult mapcap_capture_sync(MapCapture* mc, Emu* live);

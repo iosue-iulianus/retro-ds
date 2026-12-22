@@ -24,6 +24,7 @@
  * colours the other way round), RETRODS_VMU_GRID=1 (a hairline between the
  * pixels), RETRODS_VMU_PAD=plain (the window alone, as the first drawing). */
 #include "game_screens.h"
+#include "i18n.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -34,11 +35,6 @@ static const SDL_Color GLASS = { 170, 204, 170, 255 };
 static const SDL_Color INK = { 8, 16, 74, 255 };
 /* a VMU pixel on the real thing, in mm: its screen is 37 mm for 48 of them */
 #define VMU_DOT_MM (37.0 / VMU_W)
-
-bool dc_vmu_shown(void) {
-	uint64_t writes = 0;
-	return emu.sys && emu.sys->id == SYS_DC && emu_vmu_screen(&emu, &writes) && writes > 0;
-}
 
 /* screen pixels to a VMU pixel: `times` the real VMU's size on this screen
  * (0: as large as fits), a whole number, never more than fits */
@@ -91,7 +87,7 @@ static void pad_face(int s, int w, int h, SDL_Rect win, int k, SDL_Color line, S
 	if (f > 0) ui_fill_quad(s, (SDL_FPoint[4]) { { cx - a * f, my - inR * f }, { cx + a * f, my - inR * f }, { cx, my + (startH - inR) * f }, { cx, my + (startH - inR) * f } }, shell);
 }
 
-void draw_dc_vmu(int s) {
+static void draw_dc_vmu(int s) {
 	uint64_t writes = 0;
 	const uint8_t* lcd = emu_vmu_screen(&emu, &writes);
 	SDL_Rect r = screens[s].rect;
@@ -153,3 +149,76 @@ void draw_dc_vmu(int s) {
 		}
 	}
 }
+
+/* ---- the module (modules.h): the Dreamcast's default, every one of its
+ * games (#171: each has the same second screen, its VMU) */
+
+/* (what the game draws on its VMU; black until it has: no name, no logo.
+ * The owner, Dec 19, 2026) */
+static bool dc_draw(int s) {
+	draw_dc_vmu(s);
+	return true;
+}
+
+/* The player's Dreamcast settings, as Flycast's own options (which it reads
+ * as it starts, and at its next frame after one changes). */
+static void dc_core_options(void) {
+	static const struct {
+		int lines;
+		const char* value;
+	} res[] = { { 480, "640x480" }, { 720, "960x720" }, { 960, "1280x960" }, { 1080, "1440x1080" }, { 1440, "1920x1440" } };
+	const char* v = res[0].value;
+	for (size_t i = 0; i < sizeof(res) / sizeof(res[0]); ++i) {
+		if (res[i].lines == cfg->dcResolution) v = res[i].value;
+	}
+	emu_option_set("reicast_internal_resolution", v);
+	char n[8];
+	snprintf(n, sizeof(n), "%d", cfg->dcAniso);
+	emu_option_set("reicast_anisotropic_filtering", cfg->dcAniso >= 2 ? n : "off");
+	emu_option_set("reicast_cable_type", cfg->dcVga ? "VGA" : "TV (Composite)");
+	emu_option_set("reicast_region", cfg->dcRegion == 1 ? "Japan" : cfg->dcRegion == 2 ? "Europe" : "USA");
+	/* (Flycast's widescreen hack alone: with its per-game widescreen codes
+	 * on as well the picture came out widened twice, 2.37 to 1) */
+	emu_option_set("reicast_widescreen_hack", cfg->dcWide ? "enabled" : "disabled");
+	emu_option_set("reicast_widescreen_cheats", "disabled");
+}
+
+static void dc_setting_changed(const char* k) {
+	if (!strcmp(k, "dc_resolution") || !strcmp(k, "dc_anisotropic") || !strcmp(k, "dc_vga") || !strcmp(k, "dc_region") || !strcmp(k, "dc_widescreen")) {
+		dc_core_options();
+		emu_options_changed(&emu); /* (Flycast takes it at its next frame) */
+	}
+}
+
+/* (whatever resolution Flycast draws at, the console's picture: 4:3, or as
+ * wide as the widescreen hack draws it) */
+static void dc_picture(int w, int h, int* picW, int* picH) {
+	(void) w, (void) h;
+	*picH = 240;
+	*picW = emu.aspect > 1.4 ? (int) lround(240.0 * emu.aspect) : 320;
+}
+
+/* The game screen's scale as it's drawn: the player's, but a game shown
+ * wide (Flycast's widescreen) keeps its own shape where "4:3" would press
+ * it back into a television's. */
+static const char* dc_scale(void) {
+	return emu.aspect > 1.4 && !strcmp(cfg->scale, "4:3") ? "fit" : cfg->scale;
+}
+
+/* Flycast's options offered, the VMU's size, the controller window (#171) */
+static const char* const dcSettings[] = { "dc_resolution", "dc_anisotropic", "dc_widescreen", "dc_vga", "dc_region", "dc_vmu_size", "dc_controller", NULL };
+const GameModule dcModule = {
+	.sys = SYS_DC,
+	.name = "Dreamcast",
+	.helpTitle = "Dreamcast games (Beta)",
+	.help = N_("Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size."),
+	.secondScreen = true,
+	.logoScreen = true,
+	.screenKey = "dc_game_screen", /* (its screen is a setting of its own: the top one until the player says) */
+	.settings = dcSettings,
+	.draw = dc_draw,
+	.setting_changed = dc_setting_changed,
+	.core_options = dc_core_options,
+	.picture = dc_picture,
+	.scale = dc_scale,
+};

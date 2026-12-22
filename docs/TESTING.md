@@ -451,7 +451,9 @@ into `../test-data/duo-backups/`), or from a bug report (`tools/replay.py`).
 
 ## Adding a game to the suite
 
-A new game follows the suite's patterns from its first pull request: its
+The code side of a new game (its module: its row of the table, its hooks)
+is [`docs/ARCHITECTURE.md`, Adding or changing a game](ARCHITECTURE.md#adding-or-changing-a-game).
+This is the suite's side. A new game follows the suite's patterns from its first pull request: its
 cases run side by side, `--changed` picks it from its own files, its soak
 is short on a pull request and whole before a release, its pages are in
 the theme check. `tools/suite_check.py` checks each step below and fails,
@@ -465,8 +467,11 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    `"yi": ("Yoshi's Island", ["Super Mario World 2*Yoshi*(USA).sfc"], "yoshis-island", "yoshis-island.md", "YI", "snes", "--yi")`.
 2. **Its rules page**, `docs/games/yoshis-island.md`, each rule
    `**YI-1. Title.**` (a rules page with no game in the table fails).
-3. **Help's Supported Games list** (`src/library.c`'s `supportedGames`)
-   names it: each of the table's games is on it, and nothing else.
+3. **Help's Supported Games list** names it: its module's `helpTitle`
+   and `help` (its row at the end of `src/game_yi.c`, listed in
+   `src/modules.c`'s table). Each of the suite's games is on the list, and
+   nothing else but the game another app plays (`src/library.c`'s
+   `playedElsewhere`).
 4. **Its files** on `tools/regress_changed.py`'s lists, so `--changed`
    runs it from them: `OWN["yi"]` has `src/yi.[ch]`, `src/game_yi.c`, the
    rules page, `tests/regress/yi.json` and `tools/yi_*.py`. Every file
@@ -474,7 +479,8 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    (every game runs it: a change to it runs them all), `NO_EFFECT`
    (nothing the suite runs) or `TOOLS` (a test tool: the cases that use
    it); the check warns about one that isn't. A game's `src/game_<x>.c` is
-   always its own.
+   always its own; a change to it also runs the case that pictures Help's
+   Supported Games list (`HELP_CASES`: its module's line is in that file).
 5. **Its cases**, `tests/regress/yi.json` with `"game": "yi"`: every rule
    that isn't retired named by a case's `rules`, or on the file's
    `by_hand` with why (`YI-10`, `YI-24`); a fresh boot (`yi-fresh-boot`:

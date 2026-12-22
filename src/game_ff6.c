@@ -4,6 +4,7 @@
  * is), touch on the battle commands done with the game's own buttons;
  * src/ff6.c reads the game. */
 #include "game_screens.h"
+#include "i18n.h"
 #include "ff6.h"
 #include "android.h"
 
@@ -11,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-bool f6; /* this game is Final Fantasy VI */
+static bool f6; /* this game is Final Fantasy VI (its module is open) */
 
 static Ff6Part part = FF6_OTHER;
 /* the pictures moved over: the battle strip, the whole menu screen */
@@ -74,8 +75,9 @@ static bool fieldOn;        /* and what its picture shows is known */
 static int fieldWhat = -1;  /* what to draw of it (FF6_FIELD_BG, FF6_FIELD_OBJS); 0: nothing; -1: not asked yet */
 static int fieldFrames;     /* frames of it so far (the log's) */
 
-void ff6_open(const char* rom, const char* code) {
-	f6 = ff6_is(code);
+static bool ff6_open(const char* rom, const char* code) {
+	(void) code;
+	f6 = true;
 	if (f6 && !rom6) rom6 = ff6_rom_load(rom);
 	if (f6 && !partyPx) partyPx = malloc(sizeof(uint32_t) * FF6_PIC_W * FF6_PIC_H);
 	if (f6 && !battlePx) battlePx = malloc(sizeof(uint32_t) * FF6_BATTLE_W * FF6_BATTLE_H);
@@ -93,6 +95,7 @@ void ff6_open(const char* rom, const char* code) {
 	memset(&title, 0, sizeof title), titleOn = false, titleFrames = 0;
 	memset(&bolts, 0, sizeof bolts);
 	if (f6) fprintf(stderr, "ff6: Final Fantasy VI (FF6-1 to 7)\n");
+	return true;
 }
 
 static void free_tex(SDL_Texture** t) {
@@ -102,7 +105,7 @@ static void free_tex(SDL_Texture** t) {
 	}
 }
 
-void ff6_free(void) {
+static void ff6_free(void) {
 	free_tex(partyTex);
 	ff6_rom_free(rom6), rom6 = NULL;
 	free(partyPx), partyPx = NULL;
@@ -124,7 +127,7 @@ void ff6_free(void) {
 	f6 = false;
 }
 
-void ff6_textures(void) {
+static void ff6_textures(void) {
 	free_tex(partyTex);
 	partyDirty = true;
 	free_tex(battleTex);
@@ -143,7 +146,7 @@ static bool title_shown(void);
 static bool carry_on(int s, float* top, float* left, float* sx, float* sy);
 
 /* After a frame, the core idle: where the game is, its battle menu */
-void ff6_tick(void) {
+static void ff6_tick(void) {
 	if (!f6 || !emu.fb) return;
 	part = ff6_part(&emu);
 	/* (FF6-4: the menu program running the ending's cinematics isn't a menu) */
@@ -314,11 +317,11 @@ static bool dark_shown(void) {
 	return f6 && nScreens == 2 && dark;
 }
 
-bool ff6_screen_shown(void) {
+static bool ff6_screen_shown(void) {
 	return battle_shown() || menu_shown() || party_shown() || march_shown() || title_shown() || narration_shown() || dark_shown();
 }
 
-bool ff6_cover_game(void) {
+static bool ff6_cover_game(void) {
 	return menu_shown();
 }
 
@@ -328,13 +331,13 @@ bool ff6_cover_game(void) {
  * screen (FF6-7 to 9): each placed from the real frame, with the game's
  * picture, so the game's screen shows that frame there. Walking the field
  * and the world, run-ahead is on. */
-bool ff6_ahead_hold(void) {
+static bool ff6_ahead_hold(void) {
 	return battle_shown() || menu_shown() || march_shown() || title_shown() || narration_shown();
 }
 
 /* FF6-4: the logo on the game screen comes up with the game's menu below
  * and goes with it */
-void ff6_dim_logo(int s) {
+static void ff6_dim_logo(int s) {
 	if (menu_shown() && logoBright < 15) ui_dim(s, (Uint8) (255 - logoBright * 17));
 }
 
@@ -342,7 +345,7 @@ static void make_tex(SDL_Texture** t, int w, int h);
 
 /* FF6-2: the strip covered on the game screen (img: where the game's
  * picture is) */
-void ff6_draw_game_cover(int s, SDL_Rect img) {
+static void ff6_draw_game_cover(int s, SDL_Rect img) {
 	if (!battle_shown() || picH <= 0) return;
 	/* (only while the game's picture shows there what RetroDS shows itself:
 	 * not as a battle starts, not over a boss speaking, not over anything
@@ -491,7 +494,7 @@ static void draw_narration(int s) {
 	ui_clip(s, NULL);
 }
 
-void draw_ff6(int s) {
+static void draw_ff6(int s) {
 	if (title_shown() && emu.fb && picW > 0 && picH > 0) {
 		draw_title(s);
 		return;
@@ -586,7 +589,7 @@ void draw_ff6(int s) {
 
 /* FF6-3: a tap on the drawn battle screen (on the moved windows, the
  * stopgap while one of the game's own is open: Slot's reels, a tap is A) */
-int ff6_touch(const Pointer* p) {
+static int ff6_touch(const Pointer* p) {
 	if (!f6 || nScreens != 2 || p->screen == game_screen()) return 0;
 	/* (FF6-6: the second screen never opens RetroDS's menu. Outside battle
 	 * a tap on it is the game's A while its dialogue waits for a button;
@@ -612,8 +615,65 @@ int ff6_touch(const Pointer* p) {
 
 /* The game's keys for the next frame: the queued presses while they play
  * (the player's own buttons held back meanwhile) */
-uint32_t ff6_keys(uint32_t keys) {
+static uint32_t ff6_keys(uint32_t keys) {
 	if (!f6) return keys;
 	keys = ff6_play_keys(&play, &emu, keys);
 	return ff6_out_keys(&out, &emu, part, keys);
 }
+
+/* ---- the module (modules.h) */
+
+/* the second screen: the battle pages, the game's own menu, the pictures
+ * carried past its screen (FF6-2 to 9), on black; else the logo (FF6-1) */
+static bool ff6_draw(int s) {
+	if (!ff6_screen_shown()) return false;
+	ui_fill(s, (SDL_Rect) { 0, 0, screens[s].rect.w, screens[s].rect.h }, (SDL_Color) { 0, 0, 0, 255 });
+	draw_ff6(s);
+	return true;
+}
+
+/* FF6-4: the game's menu is the second screen's: on the game's, the logo, as bright as the menu (its fades) */
+static bool ff6_draw_game(int s) {
+	if (!ff6_cover_game()) return false;
+	draw_logo_at(s, 0);
+	ff6_dim_logo(s);
+	return true;
+}
+
+/* FF6-2: the battle windows covered on the game's screen (a cover: not with covers off) */
+static void ff6_over_game(int s, SDL_Rect img, bool covers) {
+	if (covers) ff6_draw_game_cover(s, img);
+}
+
+/* FF6-1: the US splash's lettering (power-on to frame 500), its navy round
+ * it trimmed */
+static const LogoSteps ff6Logo = { .wait = 500, .minX = 24, .minY = 60, .maxX = 237, .maxY = 130, .rev = 1, .trimBlack = true, .trimRgb = 0x181821 };
+
+/* Final Fantasy VI, as Final Fantasy III in the USA
+ * (docs/games/final-fantasy-vi.md): its battle windows as touch pages and
+ * its main menu moved to the second screen, the logo elsewhere */
+static const char* const ff6Settings[] = { "ff6_party_list", NULL }; /* FF6-2: the player's way out */
+const GameModule ff6Module = {
+	.sys = SYS_SNES,
+	.ids = { "A27F1C7A", "C0FA0464" }, /* USA 1.0, 1.1 (Rev 1: its battle code moved, not what RetroDS reads) */
+	.name = "Final Fantasy VI",
+	.title = "Final Fantasy III",
+	.helpTitle = "Final Fantasy III (VI)",
+	.help = N_("Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen."),
+	.secondScreen = true,
+	.logoScreen = true,
+	.gameFirst = true, /* FF6-6: the game above, its windows below */
+	.noticesOnGame = true, /* FF6-6: its second screen is the page being touched */
+	.settings = ff6Settings,
+	.logo = &ff6Logo,
+	.open = ff6_open,
+	.close = ff6_free,
+	.textures = ff6_textures,
+	.keys = ff6_keys, /* FF6-3: the presses a tap makes */
+	.tick = ff6_tick,
+	.draw = ff6_draw,
+	.draw_game = ff6_draw_game,
+	.draw_over_game = ff6_over_game,
+	.touch = ff6_touch, /* FF6-3 */
+	.ahead_hold = ff6_ahead_hold,
+};

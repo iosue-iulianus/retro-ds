@@ -997,7 +997,9 @@ def main():
                   (["tools/update_mock.py", "docs/RELEASING.md"], (["app-update-*"], False)),
                   (["tools/xbox_disc.py", "src/smmap.c"], (["app-setup-xbox", "app-retrodx-*", "sm"], False)),
                   (["docs/TESTING.md", "CLAUDE.md", "wiki/Home.md"], ([], False)), (["tools/new_tool.py"], ([], False)),
-                  (["src/new_file.c"], ([], True)), (["src/ff6.c", "src/game.c"], (["ff6"], True))]
+                  (["src/new_file.c"], ([], True)), (["src/ff6.c", "src/game.c"], (["ff6"], True)),
+                  # (#14: a game's module's row is in its game_<x>.c, with its line on Help's list: the case that pictures it too; the table is shared)
+                  (["src/game_sm.c"], (["sm", "app-hints-follow-settings"], False)), (["src/modules.c"], ([], True))]
         misplaced = [(f, regress_changed.place(f)[::2]) for f, t in places if regress_changed.place(f)[::2] != t]
         # (the menu's cases: one opening it, and each game's fresh boot and soak)
         mc = regress_changed.menu_cases()

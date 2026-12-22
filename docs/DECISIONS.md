@@ -647,6 +647,22 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   memory map, not a matching decompilation, so RetroDS builds its own
   small tools (the harness, the suite, `look`, replays) and doesn't wait
   for decompilations to finish.
+- **One table of game modules** (Dec 21, 2026, #14): "one table of game
+  modules in place of the per-game flags (nat, alt, sot, mw, yiOn, f6) and
+  the chains that test them, with no change in behaviour"
+  (`src/modules.h`; `docs/ARCHITECTURE.md`, Adding or changing a game). A
+  system's default for its games without a module is a row too, "so Code:
+  Veronica can later get its own beside the Dreamcast default". When a
+  game's own `open` says no, "use its system's default module's hooks,
+  not none, so a Dreamcast game keeps its VMU, options and picture". A
+  game's own codes for the core are a hook that still runs "after the
+  player's cheats, and again when they change". The screen copy (GBA
+  DS's, unused) went in a commit of its own: "A state that holds a SNAP
+  block must still load". What the table found and didn't change: a
+  Super Nintendo game without a module leaves the other screen black
+  (#208: "Don't fix it in #14, even if it's a one-line change"), and
+  Symphony of the Night has no title of its own. NFL 2K5 and RetroDX's
+  code "stay exactly as they are".
 
 ## How RetroDS got here
 

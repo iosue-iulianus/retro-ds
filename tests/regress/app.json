@@ -182,6 +182,13 @@
    "never_log": []
   },
   {
+   "id": "app-state-old-block",
+   "rules": [],
+   "check": "statesnap",
+   "expect": "A save state that holds a block RetroDS no longer reads still loads (#14: SNAP, a screen copied to the second screen, neither written nor read any more): a state given a SNAP block of a whole screen loads, and both screens are as from the state without it.",
+   "never_log": []
+  },
+  {
    "id": "app-update-test-build",
    "heavy": true,
    "rules": [],

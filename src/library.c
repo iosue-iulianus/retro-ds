@@ -1,6 +1,7 @@
 #include "library.h"
 #include "android.h"
 #include "paths.h"
+#include "modules.h"
 #include "profiles.h"
 #include "retrodx.h"
 #include "patch.h"
@@ -15,7 +16,6 @@
 #include "emu.h"
 #include "system.h"
 #include "disc.h"
-#include "sotn.h"
 #include "cocoon.h"
 #include "esde.h"
 #include "hotkeys.h"
@@ -435,11 +435,12 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		memset(&g, 0, sizeof(g));
 		snprintf(g.path, sizeof(g.path), "%s", full);
 		if (!game_code(g.path, &st, g.code)) continue;
-		g.supported = profile_find(g.code) != NULL || sotn_is(g.code); /* (Symphony of the Night: its own module, no profile) */
 		{
-			/* (every Dreamcast game: the console's own second screen, its VMU, is the second screen) */
-			const System* gs = system_for_path(g.path);
-			if (gs && gs->id == SYS_DC) g.supported = true;
+			/* (its module's word, modules.h: a game with a second screen of its
+			 * own; every Dreamcast game: the console's own second screen, its
+			 * VMU, is the second screen) */
+			const GameModule* mod = module_for_path(g.path, g.code);
+			g.supported = mod && mod->secondScreen;
 		}
 #ifdef RETRODS_SIDE_CODES
 		/* a side build lists only its game's releases (the Makefile's SIDE_CODES) */
@@ -457,8 +458,6 @@ static void scan_dir(Config* cfg, const char* d, int depth) {
 		for (char* c = g.name; *c; ++c) {
 			if (*c == '_') *c = ' ';
 		}
-		const MapProfile* prof = profile_find(g.code);
-		if (prof && prof->listName) snprintf(g.name, sizeof(g.name), "%s", prof->listName);
 		if (!cfg->nameTags) strip_tags(g.name);
 		if (!cfg->nameTags && system_for_path(g.path) && system_for_path(g.path)->id == SYS_DC) strip_version(g.name);
 		if (nGames == capGames) {
@@ -1424,9 +1423,9 @@ static bool art_ready(const ArtPic* p) {
 
 /* the name SteamGridDB is searched for */
 static void art_query(int i, char* q, size_t n) {
-	const MapProfile* prof = profile_find(games[i].code);
 	const System* sys = system_for_path(games[i].path);
-	sgdb_query_name(games[i].name, prof ? prof->title : NULL, sys && sys->id == SYS_SNES, q, n);
+	const GameModule* mod = module_own(sys, games[i].code);
+	sgdb_query_name(games[i].name, mod ? mod->title : NULL, sys && sys->id == SYS_SNES, q, n);
 }
 
 /* the selected game's art: asked for if it's never been looked up, loaded
@@ -2330,14 +2329,14 @@ static void draw_preview_screen(Config* cfg, int scr, int sel, bool look) {
 		draw_logo_in(scr, NULL, (SDL_Rect) { r.w - m - w, m + (gameH - h) / 2, w, h }, now, 0);
 	} else {
 		/* (none coming: the old one goes by itself. Without this a game with no
-		 * logo and no profile kept the game before's on, waiting, #179) */
+		 * logo and no module kept the game before's on, waiting, #179) */
 		fade_begin(&logoF, false, false, now);
 		/* no logo for it yet (or none extracted for this game): its name in its place */
-		const MapProfile* prof = g->supported ? profile_find(g->code) : NULL;
+		const GameModule* mod = g->supported ? module_own(system_for_path(g->path), g->code) : NULL;
 		int maxW = r.w - ourW - m * 3;
-		if (prof && prof->title) ui_title_block(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, prof->title, px * 8, text);
+		if (mod && mod->title) ui_title_block(scr, (SDL_Rect) { r.w - m - maxW, m, maxW, gameH }, mod->title, px * 8, text);
 	}
-	/* (a game with no profile has no logo either: the note goes where a
+	/* (a game with no module has no logo either: the note goes where a
 	 * game's logo would, at the top right, beside ours) */
 	if (!g->supported) ui_font_text(scr, TF_BODY, r.w - m, m + headH / 2, px * 5, "Single screen only: plays normally", C_DIM, 1);
 	char line[400];
@@ -3004,7 +3003,7 @@ static void draw_list(Config* cfg, int scr, int sel, int scroll) {
 		} else if (games[i].supported && extracting) {
 			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 4, "Loading logo...", C_DIM);
 		} else {
-			/* no logo to be had (no map profile, or extraction failed): the name */
+			/* no logo to be had (no module with one, or extraction failed): the name */
 			char line[300];
 			fit_text(line, sizeof(line), TF_BOLD, px * 5, games[i].name, t.w - px * 10);
 			ui_label(scr, t.x + t.w / 2, t.y + t.h / 2, px * 5, line, C_TEXT);
@@ -3269,21 +3268,35 @@ static int draw_wrapped(int scr, int x, int y, int width, float px, const char* 
 }
 
 /* ------------------------------------------------- Supported Games
- * The games RetroDS gives a second screen, and what's on it: grows with
- * RetroDS (the owner keeps it current). Every other game plays on one
- * screen, its title logo on the other. */
-static const struct { const char* title; const char* what; } supportedGames[] = {
-	{ "Super Metroid", N_("The area map and the SAMUS page, drawn from the game: drag the map, tap an item to switch it.") },
-	{ "The Legend of Zelda: A Link to the Past", N_("The items screen (tap to choose), the world map as far as you've explored it, your own markers on it, and the dungeon maps.") },
-	{ "Castlevania: Symphony of the Night", N_("The castle map as far as you've explored it, where Alucard is, and the rooms and percentage explored. Start moves the game's own menu to the second screen.") },
-	{ "Super Mario World", N_("On the overworld, your exits and each world's paths as you find them; in a level, how far you've got, this visit's Dragon Coins, the run meter and the status bar.") },
-	{ "Super Mario World 2: Yoshi's Island", N_("On the world map, the level panel to tap (the game's cursor goes there), each level's best run, your lives and items; in a level, the pause screen's tally, your eggs, the countdown and items to tap and use.") },
-	{ "Final Fantasy III (VI)", N_("Battles drawn from the game on the second screen: the party's status, the commands and every list, tap to fight. Outside battle the game's own menus move to the second screen.") },
-	/* (#171: every Dreamcast game has the same second screen, its VMU) */
-	{ "Dreamcast games (Beta)", N_("Every Dreamcast game, with its VMU's screen on the second screen as the game draws it, in a Dreamcast controller's window. Each game's settings have the picture's resolution, widescreen and the VMU's size.") },
+ * The games RetroDS gives a second screen, and what's on it: the lines of
+ * the table of game modules (modules.h: a row's helpTitle and help), in the
+ * table's order, then the game another app plays. Every other game plays
+ * on one screen, its title logo on the other. */
+static const struct { const char* title; const char* what; } playedElsewhere[] = {
 	/* (the owner, Dec 14, 2026: through RetroDX, from the Xbox games folder; #128) */
 	{ "NFL 2K5 (Beta)", N_("Played in RetroDX, a separate app RetroDS installs and sets up the first time you start the game, from your Xbox games folder: the game on the top screen, its play-call page on the bottom screen to tap.") },
 };
+/* the list's i-th line; false past its end */
+static bool supported_game(int i, const char** title, const char** what) {
+	const GameModule* mod;
+	*title = *what = "";
+	for (int k = 0; (mod = module_at(k)); ++k) {
+		if (!mod->helpTitle) continue;
+		if (i-- == 0) {
+			*title = mod->helpTitle, *what = mod->help;
+			return true;
+		}
+	}
+	if (i < 0 || i >= (int) (sizeof(playedElsewhere) / sizeof(*playedElsewhere))) return false;
+	*title = playedElsewhere[i].title, *what = playedElsewhere[i].what;
+	return true;
+}
+static int supported_games(void) {
+	const char *t, *w;
+	int n = 0;
+	while (supported_game(n, &t, &w)) ++n;
+	return n;
+}
 /* ---- Help (SELECT, or the dock's pill): two tabs, General (how RetroDS is
  * used) and Supported Games (the games with a second screen, and whether
  * the list shows the others too); Back. The owner, Dec 7, 2026. */
@@ -3300,6 +3313,11 @@ static const struct { const char* title; const char* what; } helpTopics[] = {
 	{ N_("Your games and saves"), N_("Super Nintendo games go in ROMs/snes, PlayStation discs (.cue and .bin, .chd or .pbp) in ROMs/psx, with the BIOS (scph5501.bin) in RetroDS/bios, Dreamcast discs (.gdi) in ROMs/dreamcast. Saves are the standard kind: copy them to a cartridge or memory card and back.") },
 };
 static int helpTab; /* 0 General, 1 Supported Games */
+/* the shown tab's i-th entry: its title as drawn, its text to translate */
+static void help_line(int i, const char** title, const char** what) {
+	if (helpTab) supported_game(i, title, what);
+	else *title = tr(helpTopics[i].title), *what = helpTopics[i].what;
+}
 
 static SDL_Rect help_tab(int scr, int i) {
 	float px = ui_px(scr);
@@ -3342,22 +3360,26 @@ static void draw_help(const Config* cfg, int scr, int sel) {
 	}
 	draw_shoulders(scr, help_tab(scr, 0), help_tab(scr, 1));
 	int x = p.x + px * 10, w = p.w - px * 20, y = help_tab(scr, 0).y + help_tab(scr, 0).h + px * 8;
-	size_t n = helpTab ? sizeof(supportedGames) / sizeof(*supportedGames) : sizeof(helpTopics) / sizeof(*helpTopics);
+	size_t n = helpTab ? (size_t) supported_games() : sizeof(helpTopics) / sizeof(*helpTopics);
 	/* (set smaller, a little at a time, until it fits above the buttons: the
 	 * card doesn't scroll, and the text grows, translated too) */
 	int room = help_button(scr, 0).y - (int) (px * 4) - y;
 	float s = px;
 	for (;;) {
 		int h = 0;
-		for (size_t i = 0; i < n; ++i)
-			h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(helpTab ? supportedGames[i].what : helpTopics[i].what)) + (int) (s * 7);
+		for (size_t i = 0; i < n; ++i) {
+			const char *title, *what;
+			help_line((int) i, &title, &what);
+			h += (int) (s * 9) + ui_font_wrap_height(TF_BODY, w, s * 4, tr(what)) + (int) (s * 7);
+		}
 		if (h <= room || s < px * 0.6f) break;
 		s *= 0.97f;
 	}
 	for (size_t i = 0; i < n; ++i) {
-		const char* title = helpTab ? supportedGames[i].title : tr(helpTopics[i].title);
+		const char *title, *what;
+		help_line((int) i, &title, &what);
 		ui_font_text(scr, TF_BOLD, x, y + s * 3, fit_cap(TF_BOLD, s * 6, w, title), title, C_TEXT, -1);
-		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(helpTab ? supportedGames[i].what : helpTopics[i].what), C_DIM) + s * 7;
+		y = draw_wrapped(scr, x, y + s * 9, w, s, tr(what), C_DIM) + s * 7;
 	}
 	for (int i = helpTab ? 0 : 1; i < 2; ++i) {
 		SDL_Rect b = help_button(scr, i);
@@ -6215,12 +6237,13 @@ static void draw_setup(const Config* cfg, int scr) {
 	}
 	if (setupStep == SU_SUPPORTED) {
 		/* the supported games, as Help's list has them, a dot of the accent before each */
-		int lh = px * 9, room = g.back.y - px * 6 - y, n = (int) (sizeof(supportedGames) / sizeof(*supportedGames));
+		int lh = px * 9, room = g.back.y - px * 6 - y, n = supported_games();
 		if (n * lh > room) lh = room / SDL_max(1, n);
 		for (int i = 0; i < n; ++i) {
 			int cy = y + i * lh + lh / 2, d = px * 2;
 			ui_fill_round(scr, (SDL_Rect) { g.x + px, cy - d / 2, d, d }, ui_accent_color(AC_SEL_MID), d / 2);
-			const char* t = supportedGames[i].title;
+			const char *t, *what;
+			supported_game(i, &t, &what);
 			ui_font_text(scr, TF_BOLD, g.x + px * 6, cy, fit_cap(TF_BOLD, SDL_min(px * 9 / 2, lh * 6 / 10), g.w - px * 6, t), t, C_TEXT, -1);
 		}
 		y += n * lh;
@@ -6795,9 +6818,9 @@ static int pageStartItem = -1; /* the page's key the game was started with: the 
 static int pageGame = -1; /* the game whose page is open (its VMU card key: #175) */
 static void page_open_for(Config* cfg, int sel) {
 	pageGame = sel;
-	/* (its name as its profile has it, where it has one: the list's is the file's) */
-	const MapProfile* prof = games[sel].supported ? profile_find(games[sel].code) : NULL;
-	PageGame pgm = { games[sel].path, prof && prof->title ? prof->title : games[sel].name };
+	/* (its name as its module has it, where it has one: the list's is the file's) */
+	const GameModule* mod = games[sel].supported ? module_own(system_for_path(games[sel].path), games[sel].code) : NULL;
+	PageGame pgm = { games[sel].path, mod && mod->title ? mod->title : games[sel].name };
 	gamepage_open(cfg, &pgm);
 }
 
@@ -7014,10 +7037,10 @@ static void gallery_clip(int os, SDL_Rect area) {
  * for). The buttons open the game's achievements, its gallery or its settings. */
 /* the page's Settings for this game: the pause menu's settings pages for it, over the page */
 static void game_settings_open(Config* cfg, int sel) {
-	const MapProfile* prof = games[sel].supported ? profile_find(games[sel].code) : NULL;
+	const GameModule* mod = games[sel].supported ? module_own(system_for_path(games[sel].path), games[sel].code) : NULL;
 	int was = behindPage;
 	behindPage = BW_GAMEPAGE;
-	gamesettings_run(cfg, games[sel].path, games[sel].code, prof && prof->title ? prof->title : games[sel].name);
+	gamesettings_run(cfg, games[sel].path, games[sel].code, mod && mod->title ? mod->title : games[sel].name);
 	behindPage = was;
 }
 

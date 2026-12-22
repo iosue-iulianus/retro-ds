@@ -437,7 +437,7 @@ static void open_cheats(void) {
 /* the player's cheats, then a game's own codes (YI-18) */
 void game_cheats_apply(void) {
 	cheats_apply(&cheats, &emu);
-	yi_cheat_codes(&emu);
+	if (gm->cheat_codes) gm->cheat_codes(&emu);
 }
 
 static void toggle_cheat(int row) {
@@ -2005,7 +2005,7 @@ static bool rowTagOn[ROW_MAX + 1];
 
 /* why a row can't be changed here, or NULL */
 static const char* row_disabled(const char* key) {
-	if (!strcmp(key, "map_scale") && (nat || alt)) return N_("RetroDS draws this game's second screen to fit");
+	if (!strcmp(key, "map_scale") && gm->fitsScreen) return N_("RetroDS draws this game's second screen to fit");
 	if (!strcmp(key, "overlay_style") && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
@@ -2161,29 +2161,16 @@ static void draw_rows_page(int scr, const MenuGeom* mg) {
 				snprintf(both, sizeof(both), "%s %s", tr("Always for all games."), tr(st->note));
 				note = both;
 			}
-			/* On the Duo, Run-ahead at 2: the games that need more than its
-			 * lowest performance mode for it (the owner, Dec 17, 2026, from
-			 * the Duo's runs and from playing). Yoshi's Island holds full
-			 * speed in medium (15.0 ms a frame; 18.0 and 51 frames a second
-			 * below it), and with Video clips on, a millisecond more a frame,
-			 * only in high (13.7 ms; 16.1 and 56 in medium); below that it
-			 * lowers itself to 1. Symphony of the Night holds everywhere
-			 * without clips; with them it takes high at 1 frame as at 2 (most
-			 * of its cost is the state, whatever the frames), and below that
-			 * run-ahead turned itself off in the owner's play. */
+			/* On the Duo, Run-ahead: the games that need more than its lowest
+			 * performance mode for it say so themselves (the owner, Dec 17,
+			 * 2026, from the Duo's runs and from playing): their module's
+			 * run_ahead_note (Yoshi's Island's, Symphony of the Night's). */
 			const char* device;
 			int mm;
-			const bool clips = cfg->clipSeconds > 0;
-			if (!off && !strcmp(key, "run_ahead") && ((yiOn && cfg->runAhead >= 2) || (sot && clips && cfg->runAhead >= 1)) && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
-				static int said; /* (once each: for a test's log) */
-				int which = sot ? 4 : clips ? 2 : 1;
-				if (!(said & which)) {
-					said |= which;
-					fprintf(stderr, "menu: Run-ahead's note is %s's on the Duo (%s performance mode%s)\n", sot ? "Symphony of the Night" : "Yoshi's Island", clips ? "clips on: high" : "medium", sot ? "" : " for 2 frames");
-				}
-				note = sot ? N_("With Video clips on, Symphony of the Night requires high performance mode on the Duo for run-ahead. Otherwise run-ahead turns itself off.")
-				     : clips ? N_("With Video clips on, Yoshi's Island requires high performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.")
-				             : N_("Yoshi's Island requires medium performance mode on the Duo for 2 frames of run-ahead. Otherwise run-ahead defaults to 1.");
+			if (!off && !strcmp(key, "run_ahead") && gm->run_ahead_note && ui_known_gap(&device, &mm) && !strcmp(device, "Duo")) {
+				/* (the module's own note for the Duo, where it has one now) */
+				const char* own = gm->run_ahead_note();
+				if (own) note = own;
 			}
 		}
 	}
@@ -3036,7 +3023,10 @@ static void row_reset(const char* key);
 static void row_change(const char* key, int dir, bool all) {
 	menuNote[0] = 0;
 	haptics_tick(); /* (a value stepped: a tick, as a move, #109) */
-	if (!strncmp(key, "smw_", 4) || !strncmp(key, "yi_", 3)) all = false; /* (SMW-20, YI-9: one game's rows, kept for it) */
+	/* (SMW-20, YI-9: one game's rows, kept for it: its module's settingsOwn) */
+	for (const char* const* k = gm->settingsOwn ? gm->settings : NULL; k && *k; ++k) {
+		if (!strcmp(key, *k)) all = false;
+	}
 	if (row_all_games(key)) all = true;
 	if (!strcmp(key, "@overlay")) {
 		ovlOpen = true;
@@ -3272,7 +3262,7 @@ static bool activate(int item, enum GameExit* exitTo) {
 		bug_reset();
 		ra_reset();
 		mapShownIdx = -1; /* back to the logo until the next map */
-		if (sot) sot_restart(); /* (Symphony of the Night's own, the same) */
+		if (gm->restart) gm->restart(); /* (the module's own, the same) */
 		menuOpen = false;
 		ui_osd("Game restarted");
 		break;
