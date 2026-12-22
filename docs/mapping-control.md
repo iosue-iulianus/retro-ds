@@ -239,3 +239,35 @@ By the guide an address watched and never written is only likely.
 
 These come from reading, not from the kit: they aren't in the labels, and
 they still need proving.
+
+## Versions 1.1 and 1.2
+
+With the kit alone, no disassembly: 1.1 is `3EAA5697`, 1.2 is `762AF827`.
+The presses from a fresh boot that made each state of 1.0 were run again on
+the other two (1.0's repeats to the byte), and `ramkit.py carry` matched the
+names by their values over up to 41 snapshots. Then every name was written
+again, on states made in that version, and its pictures looked at beside
+1.0's.
+
+**Every one of 1.0's 35 names is at the same address in both, and each was
+proven again there,** the ridden animal and the held barrel for each Kong.
+The one thing that moved is what `7E001C` holds: places in the game's code,
+a value of its own for each screen and version, in the labels. And
+`7E056F` (the front Kong) is 1 before a game is started, not 0. The art of
+28 is in the same place in video memory: the letters and the banana to the
+byte; the first map too on 1.1, all but 982 bytes of the 65,536 on 1.2, not
+looked into.
+
+`carry` found 33 of the 35 by itself. What it needed, or was missing:
+
+- **One snapshot that went another way loses every name.** A level starts
+  14 frames later on 1.2 and now and then loses a frame, so long runs of
+  presses drift: with all of the first 37 snapshots it found 2 names
+  there and lost 27. Short runs, and three sets of snapshots so that one that had
+  drifted for one name still served the others, found them all. It should
+  say which snapshots don't fit instead.
+- **It can't follow a value that is an address in the game's code**
+  (`7E001C`): matched by hand, a screen at a time.
+- **It skips names in the battery's memory** (`sram+0008`): proven by
+  saving on each version and loading that save.
+- The file it writes has no title, and its names are in the order found.
