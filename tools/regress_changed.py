@@ -12,7 +12,7 @@ untracked files included. Each changed file is one of:
   Help's list, the case that pictures the list: HELP_CASES);
 - shared code (SHARED: the app's own code every game runs, the Makefile):
   the short set (#215), which has the app's own cases, the game page's,
-  RetroAchievements' and each game's fresh boot (SHORT);
+  RetroAchievements' and each game's fresh boot (SHORT), and SHORT_CASES;
 - what every game's cases stand on (EVERY: the cores, src/emu.c, the
   suite's own shared parts): every game;
 - a case file that is no game's, its hashes, and the checks only its cases
@@ -50,14 +50,18 @@ import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# (a file a second game uses is on both lists, #215: src/disc.[ch] reads the
+# Dreamcast's product numbers as well as the PlayStation's discs, and has
+# RetroAchievements' hash of one, GROUPS; game_alttp.c makes its textures
+# with game_sm.c's native_texture)
 OWN = {
     "sm": ["src/smmap.[ch]", "src/game_sm.c", "docs/games/super-metroid.md", "tests/regress/sm.json", "tools/sm_map.py", "tools/checks_sm.py", "tools/harness_sm.c"],
-    "alttp": ["src/alttp*.[ch]", "src/game_alttp.c", "docs/games/a-link-to-the-past.md", "tests/regress/alttp.json", "tools/alttp_*.py", "tools/checks_alttp.py", "tools/harness_alttp.c"],
+    "alttp": ["src/alttp*.[ch]", "src/game_alttp.c", "src/game_sm.c", "docs/games/a-link-to-the-past.md", "tests/regress/alttp.json", "tools/alttp_*.py", "tools/checks_alttp.py", "tools/harness_alttp.c"],
     "smw": ["src/smw.[ch]", "src/game_smw.c", "docs/games/super-mario-world.md", "tests/regress/smw.json", "tools/smw_*.py", "tools/checks_smw.py", "tools/harness_smw.c"],
     "yi": ["src/yi.[ch]", "src/game_yi.c", "docs/games/yoshis-island.md", "tests/regress/yi.json", "tools/yi_*.py", "tools/checks_yi.py", "tools/harness_yi.c"],
     "ff6": ["src/ff6.[ch]", "src/game_ff6.c", "docs/games/final-fantasy-vi.md", "docs/games/ff6-*.md", "tests/regress/ff6.json", "tools/ff6_*.py", "tools/checks_ff6.py", "tools/harness_ff6.c"],
     "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json", "tools/checks_sotn.py", "tools/harness_sotn.c"],
-    "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/retrodc_launch*.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
+    "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/disc.[ch]", "src/retrodc_launch*.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
 }
 # (each game's approved pictures' hashes, #147: re-approving one runs that game)
 for _tag in list(OWN):
@@ -71,7 +75,7 @@ GROUPS = {
     "app": ("app.json", ["tests/regress/app.json", "tests/golden/app.json", "tests/data/*", "tools/checks_app.py"]),
     "gamepage": ("gamepage.json", ["tests/regress/gamepage.json", "tests/golden/gamepage.json"]),
     "ra": ("retroachievements.json", ["tests/regress/retroachievements.json", "tests/golden/retroachievements.json", "tools/ra/*",
-                                      "tools/checks_ra.py", "tools/harness_ra.c"]),
+                                      "tools/checks_ra.py", "tools/harness_ra.c", "src/disc.[ch]"]),
 }
 
 # the short set, what a change to shared code runs (the owner, Dec 22, 2026,
@@ -80,6 +84,13 @@ GROUPS = {
 # to 18 minutes. What it gives up: a deep break in one game that its fresh
 # boot doesn't show is seen in the heavy run, about 30 minutes after the merge
 SHORT = ["app", "gamepage", "ra"]
+
+# with the quickest light case that catches each thing shared code does for
+# a game that none of those showed, by a fault planted in src/game.c (the
+# owner, Dec 22, 2026)
+SHORT_CASES = ["ff6-touch-outside-battle",    # touches reach a game's second screen
+               "yi-paused",                   # what the second screen takes over is covered on the game screen
+               "yi-world-tab-and-level"]      # a state brings its second screen back
 
 # test tools no game runs (#147): a change to one runs the cases that use
 # it (ids or globs), not every game (a docs-and-tool change once ran all of
@@ -317,7 +328,7 @@ def chosen(cases, tags, scope):
     for c in cases:
         light = not c.get("heavy")
         if ((scope == "all" and light) or (c["file"] in files and light) or
-                (scope == "short" and c["id"] == c["game"] + "-fresh-boot") or
+                (scope == "short" and (c["id"] == c["game"] + "-fresh-boot" or c["id"] in SHORT_CASES)) or
                 # (a game's: all of its own file, and what runs it in the app's, the game page's ...; those files' heavy cases are the app's)
                 (c["game"] in tags and (light or c["file"] not in shared_files)) or
                 c["id"] in menu or any(t not in OWN and t not in GROUPS and fnmatch.fnmatch(c["id"], t) for t in tags)):

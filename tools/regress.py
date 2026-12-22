@@ -975,7 +975,9 @@ def self_test():
     places = [
         # a game's own files, a game's module row with its line on Help's list (#14)
         (["src/smmap.c"], ["sm"], ""), (["tools/checks_ff6.py", "tools/harness_yi.c"], ["ff6", "yi"], ""), (["tests/golden/sm.json"], ["sm"], ""),
-        (["src/game_sm.c"], ["sm", "app-hints-follow-settings"], ""),
+        (["src/game_yi.c"], ["yi", "app-hints-follow-settings"], ""),
+        # one a second game uses: both
+        (["src/disc.c"], ["sotn", "dc", "ra"], ""), (["src/game_sm.c"], ["sm", "alttp", "app-hints-follow-settings"], ""),
         # shared code: the short set (#215), with a game's own file that game too; a new source is compiled in
         (["src/game.c"], [], "short"), (["src/library.c", "src/modules.c", "Makefile"], [], "short"), (["src/ff6.c", "src/game.c"], ["ff6"], "short"),
         (["src/ra.c"], [], "short"), (["src/new_file.c"], [], "short"), (["src/i18n_data.c", "assets/i18n/retrods.pot", "assets/i18n/fr.po"], [], "short"),
@@ -1005,7 +1007,7 @@ def self_test():
     for c in cases:
         of.setdefault(c["file"], set()).add(c["id"])
     boots = {"%s-fresh-boot" % g for g in rc.OWN}
-    short = ((of["app.json"] | of["gamepage.json"] | of["retroachievements.json"]) & light) | boots
+    short = ((of["app.json"] | of["gamepage.json"] | of["retroachievements.json"]) & light) | boots | set(rc.SHORT_CASES)
     runs = [("the short set", [], "short", short), ("the short set and a game", ["ff6"], "short", short | of["ff6.json"]),
             ("every game", [], "all", light), ("every game, one's heavy cases", ["sm"], "all", light | of["sm.json"]),
             ("a game with none of the app's", ["yi"], "", of["yi.json"]), ("the app's", ["app"], "", of["app.json"] & light),
@@ -1017,8 +1019,9 @@ def self_test():
     odd += ["smw: without %s" % i for i in sorted(of["smw.json"] - smw)] + ["smw: with %s" % i for i in sorted(smw & (of["app.json"] - light))]
     soaks = {"%s-soak" % g for g in rc.OWN if g != "ff6"} | {"ff6-check-soak"}
     odd += ["the menu's: without %s" % i for i in sorted(({"app-haptics-pause-menu"} | boots | soaks) - rc.chosen(cases, ["menu"], "short"))]
-    odd += ["no such case: %s" % i for i in sorted((boots | soaks) - ids)]
-    print("self-test: which cases that runs, %d cases, %s" % (len(runs) + 4, "ok" if not odd else "WRONG for %s" % odd))
+    odd += ["no such case: %s" % i for i in sorted((boots | soaks | set(rc.SHORT_CASES)) - ids)]
+    odd += ["on SHORT_CASES and heavy: %s" % i for i in rc.SHORT_CASES if i in ids - light]
+    print("self-test: which cases that runs, %d cases, %s" % (len(runs) + 5, "ok" if not odd else "WRONG for %s" % odd))
     return 1 if wrong or odd else 0
 
 

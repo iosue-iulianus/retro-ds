@@ -179,7 +179,10 @@ in the home folder, and nowhere else.
 
 What a change to shared code runs (the owner, Dec 22, 2026): the app's own
 cases, the game page's, RetroAchievements', and `<game>-fresh-boot` for each
-game, without the heavy ones; 91 cases when it was made, of 273. Of the 45
+game, without the heavy ones, and three cases of a game's own
+(`SHORT_CASES`: touches reach a second screen, covers are drawn on the game
+screen, a state brings its second screen back; each the quickest that
+failed on a fault planted there); 95 cases when it was made, of 274. Of the 45
 merges before it, 42 had run every game, 7 to 18 minutes each. **What it
 gives up:** a deep break in one game (its map, a menu page, a cover) from a
 change to shared code shows in the heavy run, about 30 minutes after the
@@ -502,8 +505,9 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    set](#the-short-set-215), so a game's fresh boot is named
    `<game>-fresh-boot`), `EVERY` (every game's cases stand on it),
    `GROUPS` (the app's cases' own and the like), `NO_EFFECT` (nothing a
-   case runs) or `TOOLS` (a test tool: the cases that use it); the check warns about one that isn't. A game's `src/game_<x>.c` is
-   always its own; a change to it also runs the case that pictures Help's
+   case runs) or `TOOLS` (a test tool: the cases that use it); the check
+   warns about one that isn't. One a second game uses is on both games'
+   lists (`src/disc.c`). A game's `src/game_<x>.c` is always its own; a change to it also runs the case that pictures Help's
    Supported Games list (`HELP_CASES`: its module's line is in that file).
 5. **Its cases**, `tests/regress/yi.json` with `"game": "yi"`: every rule
    that isn't retired named by a case's `rules`, or on the file's
