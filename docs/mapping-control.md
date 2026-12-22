@@ -201,7 +201,10 @@ By the guide an address watched and never written is only likely.
   (the Kong walked on into an enemy). It stays sure.
 - **10** (`7E0563`, the level) was only watched, following the place written
   256 times: it should have been **likely**. So should the left limit in
-  **27a** (`7E1B23`); the right one was written.
+  **27a** (`7E1B23`): my one write to it showed nothing, as the Kong had
+  walked out of the level. Both were written after the marking, and hold: a
+  beaten level's number in `7E0563` lets SELECT leave a level that isn't, and
+  the picture stopped at the limit put in `7E1B23`.
 
 ### Details put right
 

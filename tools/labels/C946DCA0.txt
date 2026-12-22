@@ -20,7 +20,7 @@
 7E0512 4 ridden_slot  2 bytes a Kong, Donkey then Diddy: the object slot of the animal he rides, 0 none; its kind is object_kind + slot
     29 left for Diddy's; 0 written while riding: A no longer gets off. Donkey's the same; the other's written, nothing changes
 7E0563 1 level  the level entered, kept in its bonus rooms and past the Star Barrel
-    followed the place written, 256 times; never written itself, so likely
+    followed the place written, 256 times; a beaten level's written, SELECT left one that isn't
 7E0565 1 exit_place  where the room's exit leads
     written: the exit led there
 7E056F 1 front_kong  1 Donkey, 2 Diddy
@@ -61,7 +61,7 @@
 7E1A62 2 camera_x
     written: the picture moved
 7E1B23 2 camera_x_min  how far left the camera is drawn in this level
-    1 left over five levels; the camera thrown past it, held there; never written itself, so likely
+    1 left over five levels; the camera thrown past it, held there; 0190 written: the picture stopped there
 7E1B25 2 camera_x_max  how far right
     1 left over five levels; 0100 written: the picture stopped there
 7EF9FC 230 level_start  a byte a level: the place it starts in, its own number until its Star Barrel is passed
