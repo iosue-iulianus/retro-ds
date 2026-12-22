@@ -368,7 +368,7 @@ void alt_state_block(Blob* b) {
 	if (!alt || !altFile) return;
 	size_t n = 0;
 	int made = 0;
-	uint8_t* z = alttp_seen_pack(alt, &n, &made);
+	uint8_t* z = alttp_seen_pack(alt, b->log, &n, &made);
 	if (b->log && made) fprintf(stderr, "bug log: %d piece(s) of the map compressed on the game's thread\n", made);
 	if (!z) return;
 	Blob m = { 0 };
