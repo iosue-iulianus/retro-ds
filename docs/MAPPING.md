@@ -21,7 +21,9 @@ uses them, is the kit's second part (#213).
   are the game's. It refuses to write them there (`build/` is fine).
   `tools/labels/` holds addresses, names and how each was proven.
 - **An address isn't found until it's proven:** a value that looks right in
-  five snapshots has company. Change it, and see the game follow.
+  five snapshots has company. Change it, and see the game follow. One
+  watched and never written is **likely**, not **sure**, however well it
+  followed.
 
 ## 1. Write the questions down
 
@@ -101,6 +103,14 @@ afterwards in both runs:
   has the player's place in the room at `800973F0`, which its map reads,
   and where he's drawn at `800733D8`.
 
+**Before you call it sure, repeat the search and the write with whatever
+never varied changed.** In Donkey Kong Country two answers marked sure were
+wrong: the animal ridden (`7E0514`) and the barrel held (`7E16F5`). Each was
+searched for and written with the same Kong in front every time, the write
+did just what it should, and it was that Kong's address only: the other
+Kong has his own, two bytes away. One repeat with the other Kong in front
+would have shown it.
+
 The size is how many digits are written: `05` a byte, `0005` two,
 `00000005` four. `sram+0012=05` writes the battery save's memory; a save
 file (`game.srm` in the run's folder, from `run --save`) searches like any
@@ -127,15 +137,34 @@ how. Every command prints the names beside what it finds, and takes a name
 where it takes an address.
 
 **Another version of the game is another file:** addresses move between
-versions. Run the same script on both, then
+versions. A state loads only in the version it was made in, so make the
+same ones in the other, from power-on:
 
 ```sh
+tools/ramkit.py remake ROM_1.0 build/ramkit/smw/*.state -o build/ramkit/v10
+tools/ramkit.py remake ROM_1.1 build/ramkit/smw/*.state -o build/ramkit/v11
 tools/ramkit.py carry build/ramkit/v10 build/ramkit/v11 --write
 ```
 
+`remake` plays every press and wait that led to each state, which it reads
+from the scripts `run` leaves beside them (`presses STATE` prints them), so
+a folder used for a second run loses the states of the first. `carry`
 matches each name by its values, says which are where they were, which
 moved and which it can't tell, and writes the new version's file, each name
-marked as not proven there. Prove them again.
+marked as not proven there. **Prove them again.**
+
+The same presses don't always play out the same: Donkey Kong Country 1.2
+takes 14 frames longer to load a level, and loses one now and then. `carry`
+goes by the snapshots that fit, more than half of them, and lists those
+that don't, with the names they don't fit for. A snapshot off for nearly
+every name went another way. One off for a name that fits elsewhere may be
+a real difference: that game's front Kong is 0 before a game starts, and 1
+in the later versions. If the clock or the camera is off in most of them,
+`remake --late 14` waits that much longer after each press that loads
+something.
+
+It can't follow a value that is itself a place in the game's code, and it
+leaves out names in the battery's memory: prove those by hand.
 
 ## The game's own art
 

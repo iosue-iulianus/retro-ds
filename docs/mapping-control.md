@@ -271,3 +271,20 @@ looked into.
 - **It skips names in the battery's memory** (`sram+0008`): proven by
   saving on each version and loading that save.
 - The file it writes has no title, and its names are in the order found.
+
+## The kit changed after the test
+
+The answers, the marking and the labels were all made with the kit as it
+was at `d074fdd3`. Since then (the owner, Dec 22, 2026), from what the
+control showed was missing:
+
+- **`carry` goes on without the snapshots that don't fit,** and says which
+  they are. On the same 37 snapshots of 1.2 that lost 27 of the 34 names,
+  22 are found, all where they are, 10 are "not told apart" (they never
+  change in the snapshots that fit) and 2 nowhere: the frame routine, and
+  the frames of the minute, which are 14 behind there. With `--late 14` that
+  one is found too. It writes no name it can't tell apart.
+- **`presses` and `remake`** make a state again from power-on, on any
+  version: my scripts for the last section, made general.
+
+The rest of what the kit was missing is #213's.

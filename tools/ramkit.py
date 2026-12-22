@@ -38,7 +38,20 @@ ROM's CRC32 or its disc's code). Every command prints them; any ADDR may be
 one:
   ramkit.py labels [CODE]                      a file's names, or every file
   ramkit.py carry OLD_DIR NEW_DIR [--write]    another version's addresses: the
-        same script's snapshots of both, each name matched by its values
+        same script's snapshots of both, each name matched by its values.
+        Where the other version played out differently a snapshot doesn't
+        fit: it says which, for which names, and goes by the others. A name
+        it can't tell apart is said and not written
+
+The same states on another version of the game (a state loads only in its own):
+  ramkit.py presses STATE                      every press and wait from
+        power-on to a state the kit made, from the script.txt beside it and
+        beside the state that one loaded, and so on: a script for `run`
+  ramkit.py remake GAME STATE... -o DIR [--late N [--long 250]] [-j JOBS]
+        the same presses in GAME: DIR/NAME.ram, .vram, .png and .state each,
+        for `carry` and `prove`. --late: N more frames after every press
+        followed by a wait of --long frames or more (a screen loading), for
+        a version that takes N longer to load one
 
 Pictures:
   ramkit.py tiles FILE.vram -o PIC.png [--bpp 2|4|8] [--at HEX] [--count N]
@@ -59,6 +72,7 @@ Everything the kit writes is the game's (memory, pictures, states): it
 stays out of the repository. tools/labels/ holds addresses and names only.
 """
 import argparse
+import concurrent.futures
 import os
 import re
 import shutil
@@ -394,7 +408,8 @@ class Game:
         os.makedirs(out, exist_ok=True)
         script = os.path.join(out, "script.txt")
         with open(script, "w") as f:
-            f.write("\n".join((["load " + self.state] if self.state else []) + list(lines)) + "\n")
+            f.write("\n".join((["# save " + os.path.abspath(save)] if save else []) +
+                              (["load " + self.state] if self.state else []) + list(lines)) + "\n")
         env = dict(os.environ, RETRODS_BIOS_DIR=games.BESIDE)
         env.pop("RETRODS_SAVE", None)
         if save:
@@ -444,6 +459,78 @@ def frames_of(lines):
         else:
             out.append((line, line))
     return out
+
+
+LOOKS = ("shot", "save", "dumpram", "dumpvram", "peek", "srampeek")   # (they change nothing in the game)
+
+
+def presses(state):
+    """(the lines from power-on to a state the kit made, the battery save it began with or None):
+    its folder's script as far as the state, after the same for the state that script loaded"""
+    folder, name = os.path.split(os.path.abspath(state[:-6] if state.endswith(".state") else state))
+    path = next((p for p in (os.path.join(folder, f) for f in (name + ".script", "script.txt")) if os.path.exists(p)), None)
+    if not path:
+        raise KitError("%s: no script beside it, so it isn't known how it was reached (the kit's own states only)" % state)
+    out, save = [], None
+    for line in (x.strip() for x in open(path)):
+        w = line.split()
+        if line.startswith("# save "):
+            save = line[7:]
+        elif not line or line[0] == "#":
+            continue
+        elif w[0] == "load":
+            before, was = presses(line[5:].strip())
+            out, save = out + before, save or was
+        elif line == "save " + name:
+            return out, save
+        elif w[0] not in LOOKS:
+            out.append(line)
+    raise KitError("%s: no `save %s` there: another run has been made in that folder since" % (path, name))
+
+
+def later(lines, more, long=250):
+    """the same presses for a version that loads slower: `more` frames after each press followed by a long wait"""
+    out, pressed = [], False
+    for line in lines:
+        w = line.split()
+        out.append(line)
+        if w[0] == "wait" and int(w[1]) >= long and pressed:
+            out.append("wait %d" % more)
+        pressed = w[0] in ("tap", "hold")
+    return out
+
+
+def names_of(states):
+    """a name for each state: its path below the folder they share, without a last `end`"""
+    full = [os.path.abspath(s[:-6] if s.endswith(".state") else s) for s in states]
+    top = os.path.commonpath([os.path.dirname(f) for f in full])
+    names = [re.sub(r"(?<=.)_end$", "", os.path.relpath(f, top).replace(os.sep, "_")) for f in full]
+    if len(set(names)) < len(names):
+        raise KitError("two of the states would have the same name: %s" % ", ".join(sorted(set(n for n in names if names.count(n) > 1))))
+    return names
+
+
+def cmd_remake(rom, states, out, more=0, long=250, jobs=4):
+    """yields (name, how many of its lines write to the game, what went wrong or None) as each is done"""
+    todo = [(name,) + presses(s) for name, s in zip(names_of(states), states)]
+
+    def one(name, lines, save):
+        run = os.path.join(out, name + ".run")
+        try:
+            log = Game(rom).run((later(lines, more, long) if more else lines) + script_lines("snap " + name), run, save)
+            for ext in ("ram", "vram", "png", "state"):
+                if os.path.exists(os.path.join(run, "%s.%s" % (name, ext))):
+                    os.replace(os.path.join(run, "%s.%s" % (name, ext)), os.path.join(out, "%s.%s" % (name, ext)))
+            os.replace(os.path.join(run, "script.txt"), os.path.join(out, name + ".script"))
+            open(os.path.join(out, "log.txt"), "w").write(log)   # (whose names: code_of)
+            shutil.rmtree(run)
+            return None
+        except KitError as e:
+            return str(e)
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        runs = [(name, sum(x.split()[0] in ("poke", "sram") for x in lines), pool.submit(one, name, lines, save)) for name, lines, save in todo]
+        for name, writes, f in runs:
+            yield name, writes, f.result()
 
 
 def parse_addr(text, labels=None, system=None):
@@ -597,34 +684,55 @@ def cmd_prove(game, writes, path, before="", after="wait 30", hold=False, save=N
 
 def carry(old, new, labels):
     """old, new: [Snap] of the same script on two versions. For each name:
-    (label, how it stands, [candidate addresses, the nearest first])"""
-    out = []
+    (label, how it stands, [candidate addresses, the likeliest first], [the snapshots that don't fit], sure enough to write).
+    A version can play out differently, so an address needs a name's values in
+    more than half of the snapshots, two different ones among them. Then some
+    address fits by chance too, so a name is only said to have moved to the
+    one that fits everywhere, or as far as another name moved."""
+    found, enough = [], len(old) // 2 + 1
     for x in labels.all:
         if x.sram or index_of(old[0], x.addr) is None:
             continue
         i = index_of(old[0], x.addr)
         want = [s.b[i:i + x.size].tobytes() for s in old]
-        same = all(s.b[i:i + x.size].tobytes() == w for s, w in zip(new, want))
-        if len(set(want)) < 2:
-            out.append((x, "never changes in these snapshots: not told apart", [i] if same else []))
-            continue
         n = len(new[0].b) - x.size + 1
-        ok = np.ones(n, bool)
-        for s, w in zip(new, want):
-            for k in range(x.size):
-                ok &= s.b[k:n + k] == w[k]
-        hits = sorted(np.nonzero(ok)[0].tolist(), key=lambda h: (abs(h - i), h))
-        how = "the same address" if same else "moved" if hits else "nowhere: no address has its values"
-        out.append((x, how, hits))
-    # (names that moved mostly move together: the shift most of them agree on goes first)
+        score, kinds = np.zeros(n, np.uint16), np.zeros(n, np.uint16)
+        for value in sorted(set(want)):
+            some = np.zeros(n, bool)
+            for s in (s for s, w in zip(new, want) if w == value):
+                ok = np.ones(n, bool)
+                for k in range(x.size):
+                    ok &= s.b[k:n + k] == value[k]
+                score += ok
+                some |= ok
+            kinds += some
+        here = int(score[i])   # (how many fit where it was)
+        score[(kinds < 2) | (score < enough)] = 0
+        best = np.nonzero(score == score.max())[0] if score.any() else []
+        found.append((x, i, want, score, here, sorted((int(h) for h in best), key=lambda h: (abs(h - i), h))))
+    # names mostly move together, or not at all: how many of them each distance would do for
     shifts = {}
-    for x, how, hits in out:
-        if how == "moved":
-            for h in hits[:50]:
-                d = h - index_of(old[0], x.addr)
-                shifts[d] = shifts.get(d, 0) + 1
-    out = [(x, how, sorted(hits, key=lambda h: (-shifts.get(h - index_of(old[0], x.addr), 0), abs(h - index_of(old[0], x.addr)))) if how == "moved" else hits)
-           for x, how, hits in out]
+    for _, i, _, _, _, hits in found:
+        for h in hits[:50]:
+            shifts[h - i] = shifts.get(h - i, 0) + 1
+    out = []
+    for x, i, want, score, here, hits in found:
+        whole = bool(hits) and int(score[hits[0]]) == len(old)
+        near = [d for d in set(shifts) | {0} if (d == 0 or shifts[d] > 1) and 0 <= i + d < len(score) and score[i + d]]
+        at = i + max(near, key=lambda d: (shifts.get(d, 0), int(score[i + d]), -abs(d))) if near else None
+        sure = True
+        if at is not None and (int(score[at]) == len(old) or not whole):
+            how, hits = "the same address" if at == i else "moved", [at] + [h for h in hits if h != at and score[h] == score[at]]
+        elif whole and at is None and len(hits) == 1 and here < enough:
+            how = "moved"
+        elif here >= enough and not score[i] and not whole:
+            how, hits, sure = "never changes in %s: not told apart" % ("these snapshots" if len(set(want)) < 2 else "the snapshots that fit"), [i], False
+        elif hits:
+            how, hits, sure = "not told apart", hits + [i] * (here >= enough), False
+        else:
+            how = "nowhere: no address has its values"
+        off = [s.name for s, w in zip(new, want) if s.b[hits[0]:hits[0] + x.size].tobytes() != w] if hits else []
+        out.append((x, how, hits, off, sure))
     return out
 
 
@@ -809,9 +917,53 @@ def self_test():
         lb = Labels("", tmp).read("7E0300 1 lives\n7E0304 1 coins\n7E0100 1 mode\n7E0500 1 still\n7E0600 1 gone\n")
         o = [snap("o%d" % n, _300=bytes([l]), _304=bytes([c]), _100=bytes([m]), _600=bytes([200 + n])) for n, (l, c, m) in enumerate(((5, 1, 7), (4, 2, 8), (3, 9, 7)))]
         w = [snap("w%d" % n, _320=bytes([l]), _324=bytes([c]), _100=bytes([m]), _301=bytes([l])) for n, (l, c, m) in enumerate(((5, 1, 7), (4, 2, 8), (3, 9, 7)))]
-        got = {x.name: (how.split(":")[0], hits[:1]) for x, how, hits in carry(o, w, lb)}
+        got = {x.name: (how.split(":")[0], hits[:1]) for x, how, hits, _, _ in carry(o, w, lb)}
         check("carry", got, {"lives": ("moved", [0x320]), "coins": ("moved", [0x324]), "mode": ("the same address", [0x100]),
                              "still": ("never changes in these snapshots", [0x500]), "gone": ("nowhere", [])})
+
+        # the same with a fourth and a fifth snapshot, the fifth gone another way (its coins and mode
+        # differ, its lives don't): the names keep their addresses, and it says which one didn't fit
+        o += [snap("o%d" % n, _300=bytes([l]), _304=bytes([c]), _100=bytes([m]), _600=bytes([200 + n])) for n, (l, c, m) in ((3, (2, 5, 9)), (4, (1, 6, 7)))]
+        w += [snap("w%d" % n, _320=bytes([l]), _324=bytes([c]), _100=bytes([m]), _301=bytes([l])) for n, (l, c, m) in ((3, (2, 5, 9)), (4, (1, 77, 88)))]
+        got = {x.name: (how.split(":")[0], hits[:1], off) for x, how, hits, off, _ in carry(o, w, lb)}
+        check("carry, a snapshot that went another way", got,
+              {"lives": ("moved", [0x320], []), "coins": ("moved", [0x324], ["w4"]), "mode": ("the same address", [0x100], ["w4"]),
+               "still": ("never changes in these snapshots", [0x500], []), "gone": ("nowhere", [], [])})
+        # what's left once it's out has one value: not found, however many fit
+        z = [[snap("%s%d" % (k, n), _100=bytes([v])) for n, v in enumerate(vs)] for k, vs in (("p", (0, 0, 0, 5)), ("q", (0, 0, 0, 6)))]
+        check("carry, only the one that differs told it apart", [(how, hits, off) for x, how, hits, off, _ in carry(z[0], z[1], Labels("", tmp).read("7E0100 1 mode\n"))],
+              [("never changes in the snapshots that fit: not told apart", [0x100], ["q3"])])
+
+        # one that fits a snapshot more by chance, nowhere near where another name went: where it was, not there
+        z = [[snap("%s%d" % (k, n), _100=bytes([v]), _9000=bytes([c])) for n, (v, c) in enumerate(vs)]
+             for k, vs in (("p", ((1, 0), (2, 0), (1, 0), (3, 0), (4, 0), (5, 0))), ("q", ((1, 1), (2, 2), (1, 1), (3, 3), (9, 4), (9, 0))))]
+        check("carry, a chance address", [(how, hits, off) for x, how, hits, off, _ in carry(z[0], z[1], Labels("", tmp).read("7E0100 1 mode\n"))],
+              [("the same address", [0x100], ["q4", "q5"])])
+
+        # everything moved by 0x20 and one snapshot gone another way; two of the names have a copy each, further
+        # off and the same way apart, that the drift missed: the distance the most names agree on
+        lb = Labels("", tmp).read("".join("7E%04X 1 n%d\n" % (0x100 + 4 * k, k) for k in range(5)))
+        z = [[snap("%s%d" % (k, n), **dict([("_%X" % (0x100 + d + 4 * j), bytes([(n + 1) * (j + 1) + (99 if k == "q" and n == 3 and j != 4 else 0)])) for j in range(5)] +
+                                           [("_%X" % (0x9000 + 4 * j), bytes([(n + 1) * (j + 1)])) for j in range(2)])) for n in range(4)] for k, d in (("p", 0), ("q", 0x20))]
+        check("carry, copies", [(how, hits[0], off, sure) for x, how, hits, off, sure in carry(z[0], z[1], lb)][2:],
+              [("moved", 0x120 + 4 * j, ["q3"] if j != 4 else [], True) for j in (2, 3, 4)])
+        check("carry, copies that fit better: said, not written", [(how, sure) for x, how, hits, off, sure in carry(z[0], z[1], lb)][:2], [("not told apart", False)] * 2)
+
+        # a state's presses, through the state it was made from; one with nothing beside it; a folder used again
+        for folder, lines in (("a", "# save /x/game.srm\nwait 900\ntap START\nshot t\nsave one\nwait 5\nsave two\n"),
+                              ("b", "load %s/a/one.state\nwait 300\npoke 7E0010 1 05\nwait 300\npeek 7E0010 1\nsave end\nwait 9\n" % tmp)):
+            os.makedirs(os.path.join(tmp, folder))
+            open(os.path.join(tmp, folder, "script.txt"), "w").write(lines)
+        check("presses", presses(os.path.join(tmp, "b", "end.state")), (["wait 900", "tap START", "wait 300", "poke 7E0010 1 05", "wait 300"], "/x/game.srm"))
+        for bad in ("a/three.state", "c/end.state"):
+            try:
+                presses(os.path.join(tmp, bad))
+                fails.append("presses: %s was taken" % bad)
+            except KitError:
+                pass
+        check("a version that loads slower", later(["wait 900", "tap START", "wait 300", "wait 300", "tap A", "wait 20"], 14),
+              ["wait 900", "tap START", "wait 300", "wait 14", "wait 300", "tap A", "wait 20"])
+        check("the states' names", (names_of(["x/a/end.state", "x/b/c.state"]), names_of(["x/end.state"])), (["a", "b_c"], ["end"]))
 
         # pictures: a tile whose rows are colour 1, 2, 4, 8..., and a palette held in a state after video memory
         tile = bytearray(32)
@@ -897,6 +1049,15 @@ def build_parser():
     p.add_argument("old")
     p.add_argument("new")
     p.add_argument("--write", action="store_true")
+    p = cmd("presses")
+    p.add_argument("state")
+    p = cmd("remake")
+    p.add_argument("game")
+    p.add_argument("states", nargs="+")
+    p.add_argument("-o", "--out", required=True)
+    p.add_argument("--late", type=int, default=0)
+    p.add_argument("--long", type=int, default=250)
+    p.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     p = cmd("tiles")
     p.add_argument("vram")
     p.add_argument("-o", "--out", required=True)
@@ -1056,17 +1217,40 @@ def main(argv=None):
         if not labels.all:
             raise KitError("no names for %s in %s" % (labels.code or "the old version", LABELS))
         out = Labels(code)
-        for x, how, hits in carry(old, new, labels):
-            print("%-24s %06X  %s%s" % (x.name, x.addr, how, ": " + " ".join(addr_text(new[0], h) for h in hits[:6]) + (" ... (%d)" % len(hits) if len(hits) > 6 else "") if hits else ""))
-            if hits and not out.named(x.name):
-                out.all.append(Label(new[0].base + hits[0], x.size, x.name, x.what, ["carried from %s (%s), not proven here yet" % (labels.code, how)]))
+        astray, unsure = {}, []
+        for x, how, hits, off, sure in carry(old, new, labels):
+            print("%-24s %06X  %s%s%s" % (x.name, x.addr, how, ": " + " ".join(addr_text(new[0], h) for h in hits[:6]) + (" ... (%d)" % len(hits) if len(hits) > 6 else "") if hits else "",
+                                          "  (in %d of %d snapshots)" % (len(both) - len(off), len(both)) if off else ""))
+            for s in off:
+                astray.setdefault(s, []).append(x.name)
+            if not sure or not hits:
+                unsure.append(x.name)
+            if hits and sure and not out.named(x.name):
+                out.all.append(Label(new[0].base + hits[0], x.size, x.name, x.what, ["carried from %s (%s%s), not proven here yet" % (labels.code, how, ", in %d of %d snapshots" % (len(both) - len(off), len(both)) if off else "")]))
+        if astray:
+            print("\nSnapshots that don't fit (the other version played out differently there, or keeps something else):")
+            for s in sorted(astray, key=lambda s: (-len(astray[s]), s)):
+                print("  %-22s %d name%s: %s" % (s, len(astray[s]), "s" * (len(astray[s]) > 1), ", ".join(astray[s])))
         if a.write:
             if not code or code == labels.code:
                 raise KitError("the new snapshots' log.txt doesn't name another version")
             with open(out.path, "w") as f:
                 f.write(out.text())
-            print(out.path)
+            print(out.path + ("; not in it: " + ", ".join(n for n in unsure if not out.named(n)) if any(not out.named(n) for n in unsure) else ""))
         return 0
+
+    if a.cmd == "presses":
+        lines, save = presses(a.state)
+        print("\n".join((["# save " + save] if save else []) + lines))
+        return 0
+
+    if a.cmd == "remake":
+        failed = 0
+        for name, writes, wrong in cmd_remake(a.game, a.states, a.out, a.late, a.long, a.jobs):
+            failed += bool(wrong)
+            print("%-22s %s" % (name, wrong or "made" + (" (its script writes to the game %d times, at the first version's addresses)" % writes if writes else "")), flush=True)
+        print("%d of %d in %s" % (len(a.states) - failed, len(a.states), a.out))
+        return 1 if failed else 0
 
     if a.cmd == "tiles":
         v = np.fromfile(a.vram, np.uint8)
