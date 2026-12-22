@@ -12,11 +12,13 @@
 # opened, and a check that only built it didn't see).
 #
 # The suite runs once: what the branch touches (tools/regress_changed.py
-# decides: a game's own files that game, shared code, the Makefile or the
-# suite's own tools every game, a test tool its own cases, docs nothing),
-# with short soaks. Cases marked "heavy" (the soaks, the longest checks)
-# are left to the heavy run unless the change names them (their own game's
-# files, the pause menu's cases, a test tool's).
+# decides: a game's own files that game; shared code the short set, which is
+# the app's, the game page's and RetroAchievements' cases and each game's
+# fresh boot, #215; the cores, src/emu.c and the suite's own shared parts
+# every game; a test tool its own cases; docs nothing), with short soaks.
+# Cases marked "heavy" (the soaks, the longest checks) are left to the heavy
+# run unless the change names them (their own game's files, the pause
+# menu's cases, a test tool's).
 #
 # Its budget is 5 minutes on an idle PC (the owner, Dec 15, 2026): it
 # prints its time, and when it's over, the slowest cases, which get the
@@ -54,20 +56,21 @@ suite_counts() {
     awk '{ s = 0; if (match($0, /[0-9]+ skipped/)) s = substr($0, RSTART, RLENGTH) + 0; print $1, $2, s, $NF }'
 }
 
-# which games the suite ran, from --changed's "games:" line (none: every case)
+# what the suite ran, from --changed's "games:" line (none: every case)
 suite_scope() {
   local g
   g=$(sed -n 's/^games: //p' | tail -n 1)
   case $g in
     "") echo "every case" ;;
-    all*) echo "every game (shared code changed)" ;;
+    all*) echo "every game" ;;
+    "the short set"*) echo "$g" ;;
     none) echo "changed: none" ;;
     *) echo "changed: $g" ;;
   esac
 }
 
-# how many heavy cases were left to the heavy run, from regress.py's "heavy:" line
-suite_heavy() { sed -n 's/^heavy: \([0-9]*\) left to the heavy run.*/\1/p' | tail -n 1; }
+# how many cases were left to the heavy run, from regress.py's "left to the heavy run:" line
+suite_left() { sed -n 's/^left to the heavy run: \([0-9]*\) cases.*/\1/p' | tail -n 1; }
 
 # the slowest cases of a run, from its "ok   id   12.3s" lines: "id 12s, id 9s ..."
 suite_slowest() {
@@ -134,12 +137,14 @@ selftest() {
   check "summary with skips" "$(printf '120 of 128 cases pass, 2 with pictures not approved yet, 6 skipped in 95 s (host). Report: r\n' | suite_counts)" "120 128 6 95"
   check "no summary" "$(printf 'Traceback\n' | suite_counts)" ""
   check "the games a branch touches" "$(printf 'changed since abc:\n  src/smmap.c: sm\ngames: sm ff6\n' | suite_scope)" "changed: sm ff6"
-  check "shared code" "$(printf 'games: all (shared code changed)\n' | suite_scope)" "every game (shared code changed)"
-  check "shared code and a game's own" "$(printf 'games: all (shared code changed); the heavy cases of: sm\n' | suite_scope)" "every game (shared code changed)"
+  check "shared code" "$(printf 'games: the short set\n' | suite_scope)" "the short set"
+  check "shared code and a game's own" "$(printf 'games: the short set and sm ff6\n' | suite_scope)" "the short set and sm ff6"
+  check "the cores" "$(printf 'games: all\n' | suite_scope)" "every game"
+  check "the cores and a game's own" "$(printf 'games: all (the heavy cases too of: sm)\n' | suite_scope)" "every game"
   check "nothing touched" "$(printf 'games: none\nNothing to run: no change touches a game.\n' | suite_scope)" "changed: none"
   check "--full" "$(printf '128 of 128 cases pass in 300 s (host)\n' | suite_scope)" "every case"
-  check "heavy cases left" "$(printf 'soaks: short\nheavy: 8 left to the heavy run (sm-soak yi-soak)\n' | suite_heavy)" "8"
-  check "no heavy line" "$(printf 'soaks: short\n' | suite_heavy)" ""
+  check "cases left" "$(printf 'soaks: short\nleft to the heavy run: 182 cases, 34 of them marked heavy\n' | suite_left)" "182"
+  check "none said to be left" "$(printf 'soaks: short\n' | suite_left)" ""
   check "the slowest cases" "$(printf 'ok   sm-map   12.3s  SM-1\nFAIL yi-x   40.0s  YI-2\n       picture a: 3 pixels\nskip ff6-y   0.0s\nok   smw-z   7.5s\n' | suite_slowest 2)" "yi-x 40 s, sm-map 12 s"
   check "minutes and seconds" "$(mmss 247)" "4 min 07 s"
   selftest_heavy
@@ -292,16 +297,16 @@ if [ "$games_on" = 0 ]; then
 else
   if [ "$full" = 1 ]; then sargs=(); else sargs=(--changed $since); fi
   RETRODS_JOBS=$jobs scripts/check-games.sh "${sargs[@]}" -j "$cj" > "$log/games.log" 2>&1; gc=$?
-  grep -E '^(changed since|games:|soaks:|heavy:|Nothing to run|FAIL|new |skip |       )|cases pass' "$log/games.log"
+  grep -E '^(changed since|games:|soaks:|left to|Nothing to run|FAIL|new |skip |       )|cases pass' "$log/games.log"
   scope=$(suite_scope < "$log/games.log")
   soaks=$(sed -n 's/^soaks: //p' "$log/games.log" | tail -n 1)
-  heavy=$(suite_heavy < "$log/games.log")
+  left=$(suite_left < "$log/games.log")
   slowest=$(suite_slowest 6 < "$log/games.log")
   read -r gp gt gs gsec < <(suite_counts < "$log/games.log") || true
   if [ "$gc" = 0 ] && grep -q '^Nothing to run' "$log/games.log"; then
     parts+=("check-games, $scope: nothing to run")
   elif [ "$gc" = 0 ] && [ -n "${gt:-}" ]; then
-    parts+=("check-games, $scope: $gp of $gt cases$([ "${gs:-0}" != 0 ] && echo " ($gs skipped: no ROM here)") in ${gsec} s, soaks: ${soaks:-?}$([ -n "$heavy" ] && echo ", $heavy heavy cases left to the heavy run")")
+    parts+=("check-games, $scope: $gp of $gt cases$([ "${gs:-0}" != 0 ] && echo " ($gs skipped: no ROM here)") in ${gsec} s, soaks: ${soaks:-?}$([ -n "$left" ] && echo ", $left cases left to the heavy run")")
   else
     # a case that fails on retrods too (the heavy run's kept result,
     # scripts/heavy-run.sh) isn't this branch's to fix and doesn't fail its

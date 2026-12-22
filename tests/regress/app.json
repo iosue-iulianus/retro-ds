@@ -691,6 +691,41 @@
    }
   },
   {
+   "id": "app-list-opens-chosen",
+   "rules": [],
+   "expect": "#215: with five games on the list, the one chosen is the one that opens. Down twice, then X: the third game starts, Super Mario World (the list is in its names' order), not the one before or after it. (Every other light case that opens a game from the list has that one game on it.)",
+   "state": "list",
+   "more_games": true,
+   "needs": [
+    "smw",
+    "sm",
+    "alttp",
+    "yi",
+    "ff6"
+   ],
+   "golden": [],
+   "script": [
+    "60 DOWN",
+    "+4 -",
+    "+10 DOWN",
+    "+4 -",
+    "+10 X",
+    "+4 -",
+    "+60 SHOT:game"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the third game opened, by the ROM's own CRC32",
+     "match": "^game .* \\(B19ED489\\), save "
+    }
+   ],
+   "never_log": [],
+   "settings": {
+    "library_view": "list"
+   }
+  },
+  {
    "id": "app-list-under-dock",
    "rules": [],
    "expect": "#140: a game list of 17 (Super Mario World and 16 placeholder games, tagged Single screen only) runs the whole bottom screen, under the dock: the round theme and list / grid buttons and the SELECT Help / START Settings pill float over the games in their glass, no black band. The grid and the names at the top: rows under the dock, the first selected above it. Down nine times: the tenth selected, kept above the dock. Down held to the end: the last game selected and the last row above the dock, the list scrolled as far as it goes. The grid at the end the same. (List and grid are switched with the dock's button, R2 then Left, Left, A: X starts a game now, #170.)",
