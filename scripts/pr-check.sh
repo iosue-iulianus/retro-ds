@@ -29,7 +29,8 @@
 # branch touches. It runs on retrods after each merge (scripts/heavy-run.sh)
 # and before a release; nobody waits on it, and it doesn't take the checks'
 # turn. A case that fails there too is reported as "fails on retrods too"
-# and doesn't fail a branch's check.
+# and doesn't fail a branch's check. The heavy run itself excuses nothing
+# (#210), and stops at once when a core isn't built.
 #
 # Prints the line for the pull request template's "Host:"; fails when
 # anything failed.
@@ -77,6 +78,55 @@ suite_slowest() {
 # minutes and seconds
 mmss() { printf '%d min %02d s' $(( $1 / 60 )) $(( $1 % 60 )); }
 
+# The heavy run and a branch's check, whole (#210): this script and
+# scripts/heavy-run.sh as they are, in a repository of their own where the
+# builds and the tools do nothing and the suite's result is what $w/suite
+# says. The heavy run once excused its own failures by its last result.
+selftest_heavy() {
+  local w r out
+  w=$(mktemp -d) r=$w/repo
+  mkdir -p "$w/bin" "$r/scripts/ci" "$r/tools/androidtest" "$w/cores/bsnes" "$w/cores/swanstation/build-host" "$w/cores/flycast/build-host"
+  touch "$w/cores/bsnes/bsnes_libretro.so" "$w/cores/swanstation/build-host/swanstation_libretro.so" "$w/cores/flycast/build-host/flycast_libretro.so"
+  cp "$root"/scripts/{pr-check,heavy-run,build-cores}.sh "$r/scripts/"
+  printf '#!/bin/sh\nexit 0\n' | tee "$w/bin/make" "$r/scripts/ci/no-game-data.sh" "$r/scripts/ci/needed.sh" "$r/scripts/issue-names.sh" \
+    "$r/tools/androidtest/build.sh" "$r/tools/androidtest/smoke.sh" > /dev/null
+  printf '#!/bin/sh\ncase "$*" in *regress_changed*) exit 1 ;; *theme_check*) echo "theme check: 1 of 1 pages passed" ;; esac\n' > "$w/bin/python3"
+  printf '#!/bin/sh\ncat "%s"\n! grep -q "^FAIL" "%s"\n' "$w/suite" "$w/suite" > "$r/scripts/check-games.sh"
+  chmod +x "$w/bin"/* "$r"/scripts/*.sh "$r"/tools/androidtest/*.sh
+  echo build/ > "$r/.gitignore"
+  git init -q "$r"
+  git -C "$r" add .
+  git -C "$r" -c user.name=test -c user.email=test@localhost -c commit.gpgsign=false commit -q -m test
+  git -C "$r" update-ref refs/remotes/origin/retrods HEAD
+  # (without what a heavy run around this self-test has set: it would run in that one's checkout)
+  in_repo() { (cd "$r" && env -u RETRODS_HEAVY_TREE RETRODS_CORES="$w/cores" RETRODS_SELFTEST=1 PATH="$w/bin:$PATH" "$@" 2>&1); }
+  first() { in_repo scripts/heavy-run.sh status | awk 'NR == 1 { print $1 }'; }
+  suite() { { printf 'ok   sm-map   1.0s\n'; [ $# = 0 ] || printf 'FAIL %s   1.0s\n' "$@"; echo "$((3 - $#)) of 3 cases pass in 3 s (host)."; } > "$w/suite"; }
+
+  suite yi-x
+  in_repo scripts/heavy-run.sh --run > /dev/null
+  check "heavy run: a failure" "$(first)" "FAILED"
+  in_repo scripts/heavy-run.sh --run > /dev/null; out=$?
+  check "heavy run: a failure the last one also had" "$out $(first)" "1 FAILED"
+  check "heavy run: its cases, in status" "$(in_repo scripts/heavy-run.sh status | sed -n 's/^  cases: //p')" "yi-x"
+  check "heavy run: its cases, in failed" "$(in_repo scripts/heavy-run.sh failed)" "yi-x"
+  check "heavy run: every core linked" "$(cd "$r/build/host" 2>/dev/null && for c in *_libretro.so; do [ -e "$c" ] && printf '%s ' "${c%_libretro.so}"; done)" "bsnes flycast swanstation "
+  out=$(in_repo scripts/pr-check.sh); check "a branch: a failure retrods has too" "$? $(grep -c '^fails on retrods too .*: yi-x$' <<< "$out")" "0 1"
+  suite yi-x sm-y
+  out=$(in_repo scripts/pr-check.sh); check "a branch: one of its own beside it" "$? $(grep -c '^FAILED: check-games' <<< "$out")" "1 1"
+  # a result kept before #210: "passed", with failing cases
+  sed -i 's/^result: .*/result: passed/; s/^failed: .*/failed: /' "$r/build/heavy-run/result.txt"
+  check "a kept result with cases never says passed" "$(first) $(in_repo scripts/heavy-run.sh failed)" "FAILED yi-x"
+  suite
+  in_repo scripts/heavy-run.sh --run > /dev/null
+  check "heavy run: nothing failing" "$(first) $(in_repo scripts/heavy-run.sh failed)" "passed "
+  rm "$w/cores/flycast/build-host/flycast_libretro.so"
+  in_repo scripts/heavy-run.sh --run > /dev/null
+  out=$(in_repo scripts/heavy-run.sh status)
+  check "heavy run: a missing core stops it, named" "$(awk 'NR == 1 { print $1 }' <<< "$out") $(grep -c 'FAILED: .*flycast_libretro.so' <<< "$out") $(grep -c 'the suite' "$r/build/heavy-run/log.txt")" "FAILED 1 0"
+  rm -rf "$w"
+}
+
 selftest() {
   local fails=0
   check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: got '$2', wanted '$3'"; fails=$((fails + 1)); fi; }
@@ -92,10 +142,12 @@ selftest() {
   check "no heavy line" "$(printf 'soaks: short\n' | suite_heavy)" ""
   check "the slowest cases" "$(printf 'ok   sm-map   12.3s  SM-1\nFAIL yi-x   40.0s  YI-2\n       picture a: 3 pixels\nskip ff6-y   0.0s\nok   smw-z   7.5s\n' | suite_slowest 2)" "yi-x 40 s, sm-map 12 s"
   check "minutes and seconds" "$(mmss 247)" "4 min 07 s"
+  selftest_heavy
   [ "$fails" = 0 ] && echo "self-test: all passed" || { echo "self-test: $fails failed"; return 1; }
 }
 
-[ "${1:-}" = test ] && { selftest; exit; }
+# (RETRODS_SELFTEST: the check its own self-test runs doesn't start another)
+[ "${1:-}" = test ] && { [ -n "${RETRODS_SELFTEST:-}" ] || selftest; exit; }
 
 games_on=1 full=0 jobs=$(nproc) since=""
 while [ $# -gt 0 ]; do
@@ -131,6 +183,14 @@ log=$(mktemp -d)
 failed=()
 parts=()
 step() { echo; echo "== $1   [$(( $(date +%s) - t0 )) s in]"; }
+
+# every core linked into this checkout (#210: one made before Flycast never
+# got its link, and each Dreamcast case failed on its own, run after run)
+if [ "$full" = 1 ] && [ "$games_on" = 1 ] && ! cores=$(scripts/build-cores.sh link 2>&1); then
+  echo "$cores"
+  echo "FAILED: a core is missing, nothing was run: $(tail -n 1 <<< "$cores")" >&2
+  exit 1
+fi
 
 step "self-tests"
 st=0 sn=0
@@ -245,9 +305,12 @@ else
   else
     # a case that fails on retrods too (the heavy run's kept result,
     # scripts/heavy-run.sh) isn't this branch's to fix and doesn't fail its
-    # check (#147): sessions spent 3 to 16 minutes each finding that out
+    # check (#147): sessions spent 3 to 16 minutes each finding that out.
+    # Never with --full: that result is the heavy run's own last one, and it
+    # said "passed" with 11 cases failing (#210)
     mine=$(awk '$1 == "FAIL" { print $2 }' "$log/games.log" | sort -u)
-    theirs=$(scripts/heavy-run.sh failed 2>/dev/null | sort -u)
+    theirs=""
+    [ "$full" = 1 ] || theirs=$(scripts/heavy-run.sh failed 2>/dev/null | sort -u)
     both=$(comm -12 <(echo "$mine") <(echo "$theirs") | sed '/^$/d' | tr '\n' ' ' | sed 's/ $//')
     only=$(comm -23 <(echo "$mine") <(echo "$theirs") | sed '/^$/d' | tr '\n' ' ' | sed 's/ $//')
     unapproved=$(grep -c '^new ' "$log/games.log")

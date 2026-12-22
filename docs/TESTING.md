@@ -240,6 +240,14 @@ scripts/heavy-run.sh status    # passed, FAILED (its cases, its log) or running;
 scripts/heavy-run.sh failed    # the failing cases, one a line
 ```
 
+**The heavy run excuses nothing (#210):** any failing case makes it FAILED,
+with its cases listed, however many runs it has failed in. (It is
+`pr-check.sh --full`, and it once read its own last result as a branch's
+check does: a failure was said once, then "passed" from the next run on.)
+Before anything else it links the built cores into its checkout
+(`scripts/build-cores.sh link`), and when one isn't built it stops and
+names it, rather than fail that console's cases one by one.
+
 A failure doesn't stop anyone: `scripts/status.sh` (and `/retrods-status`)
 says it, and a session or the coordinator files it. **A case that fails
 on `retrods` too** isn't a branch's to fix: `scripts/pr-check.sh` reads the

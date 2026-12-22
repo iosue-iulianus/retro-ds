@@ -3,7 +3,7 @@
 # <slug>-issue-<N> from the latest origin/retrods and its worktree
 # retrods-<slug>-issue-<N> beside the repository (scripts/issue-names.sh),
 # with deps/ linked as in the others and the cores linked into build/host/
-# as scripts/setup-host.sh does (the app, the harness and the suite read
+# by scripts/build-cores.sh link (the app, the harness and the suite read
 # them there: ${RETRODS_CORES:-../cores}). Run again for an issue already
 # started: prints its worktree (and makes any link missing there). Run from
 # any checkout of the repository.
@@ -22,13 +22,7 @@ cores=${RETRODS_CORES:-$ws/cores}
 # deps/ and the cores, as in the other worktrees (made only where missing)
 link_deps() {
   [ -e "$1/deps" ] || ln -s ../gba-ds/deps "$1/deps"
-  mkdir -p "$1/build/host"
-  [ -e "$1/build/host/bsnes_libretro.so" ] || ln -sf "$cores/bsnes/bsnes_libretro.so" "$1/build/host/bsnes_libretro.so"
-  [ -e "$1/build/host/swanstation_libretro.so" ] ||
-    ln -sf "$cores/swanstation/build-host/swanstation_libretro.so" "$1/build/host/swanstation_libretro.so"
-  [ -e "$1/build/host/flycast_libretro.so" ] ||
-    ln -sf "$cores/flycast/build-host/flycast_libretro.so" "$1/build/host/flycast_libretro.so"
-  [ -e "$cores/bsnes/bsnes_libretro.so" ] || echo "issue-start: no cores in $cores yet: scripts/build-cores.sh from the main checkout" >&2
+  RETRODS_CORES=$cores "$(dirname "$0")/build-cores.sh" link "$1" || true   # (it names a core that isn't built)
 }
 
 wt=$("${git[@]}" worktree list --porcelain | sed -n 's/^worktree //p' | issue_find "$n" || true)
