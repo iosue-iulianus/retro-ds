@@ -624,6 +624,15 @@ The menus as they are today are `docs/MENUS.md`; this is why.
   after each merge, in the background, and before a release. The merge
   lands first, so new worktrees can cut from it at once; `retrods` can be
   red between a merge and its fix, and that is accepted.
+- **A change to shared code runs a short set, not every game** (Dec 22,
+  2026, #215): the app's cases, the game page's, RetroAchievements' and
+  each game's fresh boot, with every case of a game the change names, and
+  three cases for what planted faults showed the rest missed. Of
+  the last 45 merges 42 had run every game, 7 to 18 minutes each against a
+  budget of 5. The cores, `src/emu.c` and the suite's own shared parts
+  still run every game. Given up, and accepted: a deep break in one game
+  can show in the heavy run, about 30 minutes after the merge, instead of
+  before the pull request.
 - **A picture's hash may be in the repository** (Dec 15, 2026, #147): it's
   a fingerprint, the pictures stay outside. Approved pictures are kept by
   hash, their hashes in the branch (`tests/golden/`), so one branch's

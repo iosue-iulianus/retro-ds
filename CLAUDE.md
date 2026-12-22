@@ -124,7 +124,10 @@ check, anything touching the owner's states, saves or settings.
   unsure, show less** (the logo, the last good picture) and say what you
   couldn't do: wrong is worse than nothing new.
 - **One check per pull request, on the whole PC:** while working, the cases
-  you're touching; `scripts/pr-check.sh` once, before the pull request,
+  you're touching; `scripts/pr-check.sh` once, before the pull request (a
+  game's own files run that game; shared code the short set: the app's
+  cases and each game's fresh boot; the cores, `emu.c` and the suite's own
+  parts every game: `docs/TESTING.md`),
   under 5 minutes on an idle PC (when it's over, its slowest cases get
   `"heavy": true`: no new rule is added instead); the heavy run (`--full`:
   whole soaks, the whole theme check) on `retrods` after a merge

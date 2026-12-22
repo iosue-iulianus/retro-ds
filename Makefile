@@ -86,17 +86,19 @@ $(CHDR_OBJ): $(CHDR_DIR)/retrods_unity.c $(wildcard $(CHDR_DIR)/src/*.c $(CHDR_D
 tools: build/host/retrods-harness
 
 # The harness (tools/retrods-harness.c): two copies of the core driven by a
-# script, for finding a game's addresses and timing captures. Needs libpng.
-build/host/retrods-harness: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/emu_gl.c src/emu_gl.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
+# script, for finding a game's addresses and timing captures; each game's
+# own commands in tools/harness_<game>.c. Needs libpng.
+HARNESS_SRC := tools/retrods-harness.c tools/harness_alttp.c tools/harness_ff6.c tools/harness_ra.c tools/harness_sm.c tools/harness_smw.c tools/harness_sotn.c tools/harness_yi.c tools/png.c
+build/host/retrods-harness: $(HARNESS_SRC) tools/harness.h src/emu.c src/emu.h src/emu_gl.c src/emu_gl.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
 	@mkdir -p build/host
-	$(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
+	$(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ $(HARNESS_SRC) src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
 
 # The harness with the address and undefined-behaviour sanitizers (the
 # soak runs: check_games.py's ff6soak uses it when it's built)
 tools-asan: build/host/retrods-harness-asan build/host/lsan-keep.so
-build/host/retrods-harness-asan: tools/retrods-harness.c tools/png.c src/emu.c src/emu.h src/emu_gl.c src/emu_gl.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
+build/host/retrods-harness-asan: $(HARNESS_SRC) tools/harness.h src/emu.c src/emu.h src/emu_gl.c src/emu_gl.h src/system.c src/system.h src/disc.c src/disc.h src/sotn.c src/sotn.h src/ff6.c src/ff6.h src/libretro.h src/patch.c src/smmap.c src/smmap.h src/alttp.c src/alttp.h src/alttp_dungeon.c src/alttp_dungeon.h src/smw.c src/smw.h src/yi.c src/yi.h src/ra_game.c src/ra_game.h $(RC_OBJ) build/host/libchdr.o
 	@mkdir -p build/host
-	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ tools/retrods-harness.c tools/png.c src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
+	$(CC) $(CFLAGS) -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include -o $@ $(HARNESS_SRC) src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
 
 # Preloaded into the sanitizers' runs so a leak's stack names its library
 # when the cores and the GPU driver have been closed by exit
