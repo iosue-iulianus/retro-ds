@@ -91,11 +91,11 @@ pictures is still the rule; no file can check it.)
 | `tools/regress.py` | the suite's runner |
 | `tools/suite_check.py` | every game, file and page in the suite (#99): fails, naming what's missing, when a game has no cases or soak, or a page RetroDS draws is left out of the theme check; it warns about a file under `src/` or `tools/` on no list for `--changed` (until it's placed, a source runs every game and a new tool nothing); `scripts/pr-check.sh` runs it on every pull request, in a second ([below](#adding-a-game-to-the-suite)) |
 | `tests/regress/<game>.json` | the cases, as data: one file a game (`retroachievements.json` for those checks) |
-| `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case |
+| `tools/check_games.py` | the comparisons with the games' own screens and the Python references, each run by the suite as a `check` case; each game's in `tools/checks_<game>.py`, what they share in `tools/check_lib.py` |
 | `scripts/look.sh`, `tools/look.py` | the real app without a screen at the Duo's two screen sizes: both screens in one picture, or a frame sheet |
 | `tools/theme_check.py` | the theme check: every UI page in the 14 Light/dark x Color combinations (below); `tests/theme-known.json` the findings left for an issue |
 | `tools/games.py` | the games' tags, where their ROMs are looked for, their test data and rule prefixes |
-| `build/host/retrods-harness` | two copies of the core driven by a script (`tools/retrods-harness.c`) |
+| `build/host/retrods-harness` | two copies of the core driven by a script (`tools/retrods-harness.c`; each game's own commands in `tools/harness_<game>.c`) |
 | `../test-data/<game>/` | test states and saves (never in the repo) |
 | `tests/golden/<cases file>.json` | the approved pictures' hashes, in the repository: `{case: {picture: hash}}`, a picture a line. A branch's approvals travel with it, merge like any file and show in its pull request |
 | `../test-data/golden-store/` | the approved pictures themselves, each named by the hash of its pixels (never in the repo; shared by every worktree; nothing is ever taken out) |
@@ -474,7 +474,11 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    `playedElsewhere`).
 4. **Its files** on `tools/regress_changed.py`'s lists, so `--changed`
    runs it from them: `OWN["yi"]` has `src/yi.[ch]`, `src/game_yi.c`, the
-   rules page, `tests/regress/yi.json` and `tools/yi_*.py`. Every file
+   rules page, `tests/regress/yi.json`, `tools/yi_*.py`, its checks
+   (`tools/checks_yi.py`, its table `CHECKS` taken up by
+   `tools/check_games.py`) and its commands in the harness
+   (`tools/harness_yi.c`, a `HarnessGame` listed in
+   `tools/retrods-harness.c`; both optional). Every file
    under `src/` and `tools/` is on one list: a game's `OWN`, `SHARED`
    (every game runs it: a change to it runs them all), `NO_EFFECT`
    (nothing the suite runs) or `TOOLS` (a test tool: the cases that use
@@ -489,7 +493,7 @@ failure on purpose and sees it found). Yoshi's Island as the example:
    `"heavy": true`. A branch's check runs its first 300 ticks (`short_ticks`
    to change that) when the branch changes the game's own files, the heavy run all of it, so `ticks` must be
    more than the short length. A soak written as a check
-   (`tools/check_games.py`'s `ff6soak`) reads `RETRODS_SOAKS` for its two
+   (`tools/checks_ff6.py`'s `ff6soak`) reads `RETRODS_SOAKS` for its two
    lengths and is on `tools/regress.py`'s `SOAK_CHECKS`.
 7. **Its pages.** A page RetroDS draws for it (a Settings tile, a pause
    menu page, a Help tab, an integration, a pause menu layout) is a run's
@@ -571,7 +575,8 @@ card stands for the clip card (clips are Android only).
 ## The harness, and the app by hand
 
 - The harness (`build/host/retrods-harness CORE ROM OUTDIR SCRIPT`, commands
-  at the top of `tools/retrods-harness.c`) runs two copies of the core frame
+  at the top of `tools/retrods-harness.c`, a game's own at the top of
+  `tools/harness_<game>.c`) runs two copies of the core frame
   by frame: `load/save`, `wait`, `hold`, `tap`, `shot`, `peek`, `poke`,
   `dumpram`, `copy`, `mapcap` (a capture on copy B, timed), `bench`,
   `runahead` (#135: the real frame with run-ahead at 1 and 2 against

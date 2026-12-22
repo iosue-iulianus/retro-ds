@@ -127,7 +127,7 @@ def collect():
         "pause_layouts": re.findall(r'\{\s*"\w+",\s*"([^"]+)"', block(config_c, "chPauseMenu[] =").split("\n")[0]),
         "theme_pages": [(p[0], p[1]) for r in theme_check.RUNS for p in r["pages"]],
         "marks": dict(theme_check.MARKS),
-        "check_games": read("tools/check_games.py"),
+        "check_games": "\n".join(read(f) for f in git_files("tools") if re.match(r"tools/check(_\w+|s_\w+)\.py$", f)),   # (check_games.py, check_lib.py, each game's checks_<game>.py)
         "soak_checks": list(regress.SOAK_CHECKS), "short_ticks": regress.SHORT_SOAK_TICKS,
         "scripts": scripts,
         "times": regress.recorded_times(),
@@ -240,7 +240,7 @@ def check_cases(d, fail, warn):
 
 
 def check_function_reads(text, check, var):
-    """True when tools/check_games.py's function for a check reads var"""
+    """True when a check's function (tools/checks_<game>.py) reads var"""
     m = re.search(r'"%s":\s*\("\w+",\s*(\w+)\)' % re.escape(check), text)
     if not m:
         return None
@@ -262,7 +262,7 @@ def check_soaks(d, fail, warn):
             else:
                 reads = check_function_reads(d["check_games"], c["check"], "RETRODS_SOAKS")
                 if reads is None:
-                    fail("soaks: %s's check %s isn't in tools/check_games.py's table" % (c["id"], c["check"]))
+                    fail("soaks: %s's check %s isn't in a CHECKS table of tools/checks_<game>.py" % (c["id"], c["check"]))
                 elif not reads:
                     fail("soaks: %s's check %s doesn't read RETRODS_SOAKS: no short length for a pull request's run" % (c["id"], c["check"]))
     for c in cases:
@@ -285,7 +285,7 @@ def check_parts(d, fail, warn):
                  % (check, " ".join(c["id"] for c in cs), " ".join("%d/%d" % tuple(c["part"]) for c in cs)))
         reads = check_function_reads(d["check_games"], check, "check_part()")
         if not reads:
-            fail("parts: %s is split into parts but its function in tools/check_games.py doesn't take its share (check_part()): each part would run every row" % check)
+            fail("parts: %s is split into parts but its function (tools/checks_<game>.py) doesn't take its share (check_part()): each part would run every row" % check)
 
 
 def check_files(d, fail, warn):

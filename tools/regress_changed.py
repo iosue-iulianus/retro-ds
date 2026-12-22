@@ -41,21 +41,21 @@ import subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 OWN = {
-    "sm": ["src/smmap.[ch]", "src/game_sm.c", "docs/games/super-metroid.md", "tests/regress/sm.json", "tools/sm_map.py"],
-    "alttp": ["src/alttp*.[ch]", "src/game_alttp.c", "docs/games/a-link-to-the-past.md", "tests/regress/alttp.json", "tools/alttp_*.py"],
-    "smw": ["src/smw.[ch]", "src/game_smw.c", "docs/games/super-mario-world.md", "tests/regress/smw.json", "tools/smw_*.py"],
-    "yi": ["src/yi.[ch]", "src/game_yi.c", "docs/games/yoshis-island.md", "tests/regress/yi.json", "tools/yi_*.py"],
-    "ff6": ["src/ff6.[ch]", "src/game_ff6.c", "docs/games/final-fantasy-vi.md", "docs/games/ff6-*.md", "tests/regress/ff6.json", "tools/ff6_*.py"],
-    "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json"],
+    "sm": ["src/smmap.[ch]", "src/game_sm.c", "docs/games/super-metroid.md", "tests/regress/sm.json", "tools/sm_map.py", "tools/checks_sm.py", "tools/harness_sm.c"],
+    "alttp": ["src/alttp*.[ch]", "src/game_alttp.c", "docs/games/a-link-to-the-past.md", "tests/regress/alttp.json", "tools/alttp_*.py", "tools/checks_alttp.py", "tools/harness_alttp.c"],
+    "smw": ["src/smw.[ch]", "src/game_smw.c", "docs/games/super-mario-world.md", "tests/regress/smw.json", "tools/smw_*.py", "tools/checks_smw.py", "tools/harness_smw.c"],
+    "yi": ["src/yi.[ch]", "src/game_yi.c", "docs/games/yoshis-island.md", "tests/regress/yi.json", "tools/yi_*.py", "tools/checks_yi.py", "tools/harness_yi.c"],
+    "ff6": ["src/ff6.[ch]", "src/game_ff6.c", "docs/games/final-fantasy-vi.md", "docs/games/ff6-*.md", "tests/regress/ff6.json", "tools/ff6_*.py", "tools/checks_ff6.py", "tools/harness_ff6.c"],
+    "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json", "tools/checks_sotn.py", "tools/harness_sotn.c"],
     "dc": ["src/game_dc.c", "src/emu_gl.[ch]", "src/retrodc_launch*.[ch]", "docs/games/dreamcast.md", "tests/regress/dc.json"],
 }
 # (RetroAchievements' cases are in smw's file's neighbour: its own sources pick smw's run, which has them)
-OWN["smw"] += ["src/ra.c", "src/ra_game.[ch]", "tools/ra/*", "tests/regress/retroachievements.json"]
+OWN["smw"] += ["src/ra.c", "src/ra_game.[ch]", "tools/ra/*", "tools/checks_ra.py", "tools/harness_ra.c", "tests/regress/retroachievements.json"]
 # (each game's approved pictures' hashes, #147: re-approving one runs that game.
 # The app's own cases are filed under Super Mario World, their hashes with them)
 for _tag in list(OWN):
     OWN[_tag].append("tests/golden/%s.json" % _tag)
-OWN["smw"] += ["tests/golden/retroachievements.json", "tests/golden/app.json"]
+OWN["smw"] += ["tests/golden/retroachievements.json", "tests/golden/app.json", "tools/checks_app.py"]
 
 # test tools no game runs (#147): a change to one runs the cases that use
 # it (ids or globs), not every game (a docs-and-tool change once ran all of
@@ -132,10 +132,10 @@ SHARED = ["Makefile",
           "src/menus.h", "src/menus_data.c", "src/menus_ra_data.c", "src/sound.[ch]", "src/sound_*.c", "assets/sounds/*", "tools/embed_sounds.py",
           "src/mapcap.[ch]", "src/mapper.[ch]", "src/modules.[ch]", "src/patch.[ch]", "src/paths.[ch]", "src/profiles.[ch]", "src/ra.h", "src/secret.[ch]", "src/sgdb.[ch]",
           "src/sgdb_ui.c", "src/sha256.[ch]", "src/json.[ch]", "src/retrodx.[ch]", "src/stb_image.h", "src/stb_image_write.h", "src/stb_truetype.h", "src/system.[ch]",
-          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmupro.[ch]", "src/vmusync.[ch]", "src/wipe.[ch]", "src/retrodx_launch*.[ch]", "src/writes.h",
+          "src/textfont.[ch]", "src/ui.[ch]", "src/update.[ch]", "src/version.[ch]", "src/vmucard.[ch]", "src/vmupro.[ch]", "src/vmusync.[ch]", "src/vmusync_page.[ch]", "src/wipe.[ch]", "src/retrodx_launch*.[ch]", "src/writes.h",
           # the harness, the test programs and the suite's tools
-          "tools/retrods-harness.c", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/test_audiorate.c", "tools/test_version.c", "tools/test_vmu.c", "tools/vmupro-link/main/sync_proto.[ch]", "tools/androidtest/*",
-          "tools/check_games.py", "tools/duo_run.py", "tools/games.py", "tools/look.py", "tools/regress.py", "tools/replay.py",
+          "tools/retrods-harness.c", "tools/harness.h", "tools/png.c", "tools/test_esde.c", "tools/test_i18n.c", "tools/test_audiorate.c", "tools/test_version.c", "tools/test_vmu.c", "tools/vmupro-link/main/sync_proto.[ch]", "tools/androidtest/*",
+          "tools/check_games.py", "tools/check_lib.py", "tools/duo_run.py", "tools/games.py", "tools/look.py", "tools/regress.py", "tools/replay.py",
           "tools/sheet.py", "tools/theme_check.py", "tools/lsan_keep.c", "tests/lsan.supp"]
 
 
