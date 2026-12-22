@@ -378,6 +378,36 @@
    ]
   },
   {
+   "id": "alttp-walk-bug-log",
+   "rules": [
+    "ALTTP-2"
+   ],
+   "expect": "Link walks left and right on the Eastern Palace's grounds with most of the world on the map, for 7 seconds. The state kept each second for a bug report never compresses the map on the game's thread (it did, 10 to 44 ms on the Duo: the game jumped once a second, #220). A bug report made while he walks replays to its picture.",
+   "state": "harness-eastern-palace-grounds-map-explored",
+   "script": [
+    "10 X",
+    "14 -",
+    "30 LEFT",
+    "160 RIGHT",
+    "290 LEFT",
+    "420 REPORT",
+    "450 -",
+    "470 SHOT:map"
+   ],
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing compressed on the game's thread for the bug log",
+     "match": "^bug log: \\d+ piece\\(s\\) of the map compressed on the game's thread"
+    },
+    {
+     "type": "report",
+     "what": "the report made while walking, and its replay",
+     "replay": true
+    }
+   ]
+  },
+  {
    "id": "alttp-into-a-house",
    "rules": [
     "ALTTP-8",
