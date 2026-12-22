@@ -148,3 +148,91 @@ in it, and not every kind has been named.
 - A harness `poke` of a bare address from `2000` up (`FC31`) goes to the
   cartridge and says nothing: `7EFC31` was meant. Its values are hex even
   without `0x`.
+
+## The marking (after the answers were committed, `f12a55dd`)
+
+The answers above stand as they were given; what's wrong in them is said
+here. Each was marked against a disassembly of the same version, kept
+outside the repository with nothing copied from it. **Right:** the address
+and the meaning both match a name there. **Not named there:** it has no name
+for it; then its code was read, which agrees or not, and that's weaker than
+a name.
+
+| | Right | Wrong | Not named there | |
+|---|---|---|---|---|
+| Found by the kit's searches | 8 | 3 | 5 | 1, 2, 3, 5, 8a, 8b, 14a, 17; wrong 7, 9, 11a; not named 6, 12, 13, 28a, 28b |
+| Found by my own scripts | 7 | 0 | 18 | 4a to 4d, 11b, 14b, 22; not named 10, 15, 16, 18, 19a, 19b, 20a to 20c, 21, 23, 24, 25a, 25b, 26, 27a, 27b, 28c |
+| **All 41** | **15** | **3** | **23** | two of the three wrong were marked sure |
+
+No answer was a copy of the real value. The code agrees with all 23 that
+aren't named, but for two details (below). My own scripts did the searching;
+the writes that proved their answers were mostly the kit's `prove`.
+
+### The wrong ones
+
+- **7, the animal ridden: marked sure, wrong.** `7E0514` is Diddy's only.
+  Donkey's is `7E0512`: a slot for each Kong, side by side. **Why the proof
+  fooled me:** Diddy was in front in every snapshot searched and in every
+  write. The write really did what it should, for him.
+- **9, the barrel held: marked sure, wrong.** `7E16F5` is Donkey's only,
+  Diddy's is `7E16F7`. The same mistake the other way round: Donkey held it
+  each time.
+- **11a, in a bonus room: marked likely, wrong.** `7E053C` is a byte of a
+  copy, kept while in a side room, of what has been taken in the level
+  left. It was 1 in the two rooms because something had been taken on the
+  way there.
+
+The snapshots to see all three were already on the disk. In mine, 496 have
+Diddy riding and 6 Donkey, never the same address; 65 have Donkey holding
+and 27 Diddy, the same; and rooms 06 and 1A entered straight have `7E053C`
+at 0. **What would have caught them:** before "sure", repeat the search and
+the write with what was the same all along changed (the other Kong, another
+way in), not only again. Both corrected addresses were then proven with the
+kit: 0 written to `7E0512` with Donkey riding took Rambi from under him and
+A no longer got him off, 0 to `7E16F7` with Diddy holding left the barrel
+behind; the other Kong's address written instead changed nothing.
+
+### Watched, not written
+
+By the guide an address watched and never written is only likely.
+
+- **13, paused,** was written, and its row doesn't say so: `40` in play
+  froze the game while RIGHT was held, `00` while paused set it going again
+  (the Kong walked on into an enemy). It stays sure.
+- **10** (`7E0563`, the level) was only watched, following the place written
+  256 times: it should have been **likely**. So should the left limit in
+  **27a** (`7E1B23`); the right one was written.
+
+### Details put right
+
+- **19:** the bits from 02 up aren't all rooms. Bit 80 says Diddy was in
+  front when the level was finished, and picks the icon on the map.
+- **21:** `A980` isn't "loading or fading". A level sets it while a frame is
+  still being worked out, and puts `80AB` back at the frame's end.
+
+### What was missed, and what would have found it
+
+- **11a.** The game keeps no flag: it follows from the place (11b), and a
+  table in the cartridge says which level a room belongs to. Entering the
+  rooms another way would have ruled `7E053C` out; then "the game doesn't
+  keep it" could have been shown as it was for 16.
+- **15, Queen B.** Her hits are counted at `7E1175`, 5 as the fight begins (a
+  snapshot of mine has the 5). One hit landed on her, with a snapshot each
+  side, would have found it.
+- **15, Boss Dumb Drum.** He has no hits left to count. `7E1503`, the
+  Gnawtys' address, counts his rounds up from 1, and he goes when the fifth
+  round's enemies are gone. Playing one round through would have shown it.
+- **15, the last boss.** No count either: each hit moves him on in a script
+  of steps. His ship can be reached by writing its place, 68, as the other
+  bosses were; I took it for out of reach.
+- **27, the five levels.** The camera is kept inside a list of boxes in the
+  cartridge, and `7E1E0F` says which box. It climbs by twos along my snapshots
+  of Coral Capers, 242 to 252, so it could be found: a filter in my own
+  search script, small numbers only, dropped it. The kit's `track --moves`
+  has no such filter, and over 14 of those snapshots it leaves this address
+  alone; but I picked them knowing the answer. The size of the
+  whole level is in no address: only the list has it, which takes reading
+  the game's code (part 2, #213).
+
+These come from reading, not from the kit: they aren't in the labels, and
+they still need proving.
