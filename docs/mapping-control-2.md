@@ -62,3 +62,72 @@ disassembly. The game: Donkey Kong Country (USA) 1.0, CRC32 `C946DCA0`.
 
 Where the disassembly has no name for something, it is counted apart: proven,
 not checked.
+
+## The answers (Dec 23, 2026, before the disassembly was opened)
+
+**22 sure, 3 sure in part (1, 8 and 14), none not found.** What is likely or
+missing in those three is said in each. All host. The kit changed once after
+the list: `trace` stopped on an option only `who` has, put right after
+question 21, and nothing was answered with it. One thing the kit lacks was
+felt: to prove a table in the ROM its bytes were replaced as they're read,
+with the harness's `cheat`, and compared by hand. `prove` can't do that.
+
+41 minutes by the clock for the 25, from the list's commit to this. Nearly
+all of what was read ran in one round: each of the 255 places loaded and
+played for ten seconds on the watched core (7 minutes, the program's), so
+the times aren't by question. Names in `code` are in
+`tools/labels/C946DCA0.txt`.
+
+| | Answer | | How it was proven |
+|---|---|---|---|
+| 1 | `enter_spot` (`80E84E`) copies the spot to `level`; `load_place` (`80827B`) loads it. By the place's number, 2 bytes an entry: `B983B6`, `B9801E`, `B981EA` routines (19, 31 and 23 different ones); `BFFD60` the routine that puts the Kongs in; `81D102` its flags; `BC8000` how far the camera goes; `BD8000` its list of things. `BCBABA`, a byte a place: the level it is part of | sure in part | read in 230 places, 319 loads. The flags written and the list followed in play (5, 6). **Likely** only: what each of the first three does (backgrounds, sprites' pictures, colors) |
+| 2 | `BCBEF0`, 4 bytes a place: across, up. Read at `B882F2`, once a Kong | sure | a byte replaced, in level `16` and in `01`: they began there |
+| 3 | `mark_star_barrel` (`BCB952`) writes `level_start`, from the barrel's code at `B6F74A` and `B6F6D9`. The barrel is a thing (kind `4A`) that holds a place's number (`1375` + slot): a second copy of the level that begins at the barrel | sure | run in many levels; the lists have one such barrel a level, each with a place of the same level |
+| 4 | `mark_level` (`BCB912`) with A 0, called at `B6C453` by the level's exit. It sets 01, and **80 when Diddy is in front** | sure | level `0D` left by Donkey: 01; `41` by Diddy: 81 |
+| 5 | The same with A 1 and up, called at `B6C60F` (doors) and `BFE5B5` (barrels). The number is in the entrance itself (`12D9` + slot), put there by its script in the level's list of things. Every level's, below | sure | level `24`'s first barrel, at the place the list says, gave 02; `16`'s two rooms are the first control's. The number of rooms agrees with the percentage's table (20) for all 34 levels |
+| 6 | `place_flags` (`7E1E15`) bit 0020, from `81D102` | sure | set in a level, falling cost no life and led out; cleared in rooms `06` and `33`, it cost one |
+| 7 | `object_state`, `7E1029` + slot (`7E102B` Donkey, `7E102D` Diddy); the routines at `BF84C5`, 2 bytes a state, 87 of them (00 to 56) | sure | the jump there followed to 55 of them, both Kongs through the same table |
+| 8 | 53 values seen, below | sure in part | watched every frame in 230 places, twice each, and photographed; those seen with one Kong or in one place only are **likely** |
+| 9 | `hit_kong` (`BFA17E`): `kong_flags` bit 01 set, he goes to state `0D` and the other to `0E`, then in front; clear, to `11`, then `0B` (`BE9937`) and `take_life`. Falling out is another: `fell_out` (`BFA697`), below FFD0 | sure | both watched in level `05`; the bit written by the first control |
+| 10 | `take_life` (`B6A856`); `808131`, as the place is left: `lives` below 0 goes to `80DE7B` | sure | lives 0 written, a fall in levels `16` and `42`: the game over |
+| 11 | `take_letter` (`BFD551`) ors in the letter's bit (`13E9` + slot); all four make it 90 (hex) and give a life. Cleared at `80837F` as a place is loaded whose flags have 0001, so on entering from a map and not on going into a room | sure | 0C written: kept into a bonus room, 0 after entering the level again |
+| 12 | `add_bananas` (`BFD8DE`), at most 999. The life is the counter's: `count_bananas` (`80A345`) goes up one at a time (`bananas_shown`) and at 100 takes 100 off and calls `give_life`. Not in an animal's bonus (flags 0400) | sure | 98 shown and 100 held, in two levels: one life, both 0 |
+| 13 | `take_token` (`B683D2`): which animal by its picture's number (`10D1`); at 3 the Kong goes to state `51` and the bonus begins; the next after 3 is 1 | sure | run for three animals; the third as the first control wrote it |
+| 14 | Bananas 60 frames from the last one counted (`7E052F`). Lives 120 (`145D` + the slot in `7E1E25`), letters 120 (`7E1B05`) | sure in part | the bananas' watched running out, twice. The other two **likely**: read in the code, not changed |
+| 15 | `BF8177`, 4 bytes a kind: its routine in bank `BF`, then flags (80: goes on while the others are stopped). `run_objects` (`BF8000`) goes through slots 02 to 32 (hex) | sure | followed to 88 routines |
+| 16 | `7E0D11` + slot, the picture's number; `BBCC9C` + it, where it is in the ROM (4 bytes). `draw_objects` (`BBA849`) queues it at `7E170F` when it isn't the one already sent (`7E0AE5` + slot), and `upload_sprites` (`818CB0`) sends the queue | sure | another's written for the Kong in levels `16` and `24` and for a boss: drawn with it |
+| 17 | **Queen B.** `7E1175`, 5 to begin. **Boss Dumb Drum** isn't hit: `7E1503` counts the pairs of enemies let out, and he blows up when the pair after 5 is gone. **King K. Rool** has no count: his fight is a script (`B6EB45`), `7E1175` the step he's on, and ten steps wait for a hit, the fake credits after the seventh | sure | Queen B.: a hit played, 5 to 4, and with 1 written it beat her. The drum: 5 written and the pair taken away. K. Rool: the last step written, the ending; the step after the seventh hit, the fake credits |
+| 18 | `save_file` (`B8953C`), called only at `80F261`, Candy's | sure | three files saved there, in two slots |
+| 19 | `check_record` (`B896D6`): both sums right, and the four bytes at `+04` not zero (it doesn't look that they say RARE). A bad one is shown as empty and left as it is | sure | one byte changed: empty; `+04` 0 with the sums right: empty; "KONG" there: taken. Nothing in the save's memory changed |
+| 20 | `work_out_percentage` (`B89905`): a count, not a share: bits 01 to 40 of `level_flags`, in the levels `BCC288` has a number for. That table adds up to 101 | sure | 10 and 3 worked out by hand for two made-up games, saved in files 1 and 2 |
+| 21 | `+0F` and `+110` to `+114` are always 0. `+10` on is 256 places, not 230. There are six records, not three: a contest's second player has his own, 0154 (hex) after the first's, made empty when there's none | sure | a contest saved: both records written |
+| 22 | `BCF44B` the map (0 the island, 1 to 6 the worlds' first halves... 13 maps), `BCF54B` across, `BCF64B` down: a byte a spot each | sure | each replaced: another map, another place on it |
+| 23 | `BCF74B` right, `BCF84B` left, `BCF94B` up, `BCFA4B` down: the spot each way leads to. It opens only if it's in `map_links` too: `open_ways` (`BCB963`) as a beaten level is left; all of them from `B89853` (59 of a level and the two spots it joins) as a file loads | sure | a neighbor replaced and its link written: walked there, and with the link alone to the usual one; a loaded file's links are the table's, and two pairs always there (`14` and `F0`, `42` and `F5`) |
+| 24 | `B8A07A` the name's number, a byte a spot; `B8A1E2` where each of the 50 is; letters in ASCII, 80 added to the last. Drawn by `B89F08` as sprites | sure | all 50 read out; a number replaced, another name shown |
+| 25 | Nothing is packed. By the map: `80E176` its tiles (7000 hex bytes), `80E1AA` its table (700), 4 bytes each; `80E1DE` its colors, 2 bytes, in bank `B9`. Sent as they are by `80E4AA` on | sure | seven of the 13 maps' video memory the same as the ROM, every byte |
+
+**5, every bonus room:** the level, then for bits 02, 04, 08... the room its
+door leads to, or a hidden barrel (b).
+`01` 02 b 04; `07` 97 b; `0A` 33 32; `0C` 1C b; `0D` 20 1F 1E 5B 5A;
+`12` 05 98; `14` C1 C3; `16` 06 1A; `17` 46 5D; `18` 9A 9B 9C; `24` b b b;
+`27` b b b; `2B` b b; `2F` b b b; `30` b; `31` 4B b; `36` b 37;
+`40` b 61, BE (from inside `61`), 60; `41` b A3; `42` b b 57; `43` 52 b;
+`6D` CA C5 b; `A4` b b; `A5` b B8 B9; `A7` b b; `CE` b b; `D0` b D4; `D9` b;
+none in `22`, `2E`, `3E`, `BF`, `DE`.
+
+**8, a Kong's states.** Sure: 00 on the ground; 01 in the air; 02 following
+on the ground; 03 04 changing places; 05 06 following in the air; 09 knocked
+away; 0A taking over; 0B beaten, alone; 0C not there; 0D hit, the other with
+him; 0E the other meanwhile; 0F thrown back off something too strong; 11
+stopped a moment (before 0B, or before changing places); 12 13 rolling; 17
+18 1A with a barrel: on the ground, lifting or throwing it, in the air; 1B
+1D 1E walking out at the end; 1F 20 24 walking back out of the beginning; 22
+ducking; 25 climbing a rope; 28 shot from a barrel; 29 in one; 2B swimming;
+2E in a mine cart, 2F jumping out of it; 31 coming out of a doorway; 37
+changing places in water; 39 3A hit in water; 3B fallen out; 3F fallen out
+of a bonus room; 44 50 a bonus room ending; 46 the place fading in; 47 48
+bursting out of the tree house; 52 slapping the ground. Likely: 14 15 16 an
+animal's bonus, on the ground, in the air, getting on; 26 swinging on a
+rope; 27 crawling; 2A 49 leaving; 30 4C 4D Enguarde's bonus, swimming and
+stabbing; 40 fallen out of a cart; 41 42 choosing a barrel; 4E 51 the third
+token; 54 thrown further.
