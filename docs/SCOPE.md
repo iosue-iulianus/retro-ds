@@ -108,18 +108,19 @@ name on the other.
 | **Symphony of the Night** | PSX | Both castles' maps with map %; the game's own menu, moved over and widened | Drag the map; the menu stays on the pad | 1.0.0 |
 | **Super Mario World** | SNES | Every world laid out as its paths with the exits found; the level's progress strip, Dragon Coins and status | Tap a level for its name; the reserve item falls from the second screen | 1.1.0 |
 | **Yoshi's Island** (1.0, Rev 1) | SNES | The world map's level panel with each level's best run; the pause screen's tally and items | Tap a level or a world; tap an item to use it | 1.2.0 |
+| **Final Fantasy VI** (Final Fantasy III, USA 1.0, Rev 1) | SNES | In battle, the commands, lists and targets in the game's own windows; the party while you walk; the title's sky and opening march across both screens; the game's menus, moved over | Tap commands, lists and targets in battle; the menus stay on the pad | 2.0.0 |
 
 Their rules: [Super Metroid](games/super-metroid.md),
 [A Link to the Past](games/a-link-to-the-past.md),
 [Symphony of the Night](games/symphony-of-the-night.md),
 [Super Mario World](games/super-mario-world.md),
-[Yoshi's Island](games/yoshis-island.md).
+[Yoshi's Island](games/yoshis-island.md),
+[Final Fantasy VI](games/final-fantasy-vi.md).
 
 ### In progress
 
 | Game | System | State |
 |---|---|---|
-| **Final Fantasy VI** (FF3 US 1.0, 1.1) | SNES | Branch `ff6`, for 1.3. Battle pages drawn in the DS Chrono Trigger layout (status, commands, every list, targets), touch and pad both drive the game's own cursor; outside battle the game's menus are moved over, pad only. RetroAchievements: Rev 1 only (their set refuses 1.0). Audited against the disassembly case by case ([rules](games/final-fantasy-vi.md), [coverage](games/ff6-coverage.md)). Source: [everything8215/ff6](https://github.com/everything8215/ff6) (disassembly, GPL-3.0). |
 | **Donkey Kong Country** (USA 1.0, 1.1, 1.2) | SNES | Picked by the owner, Dec 23, 2026 (#224). In a level, the counters the game shows only for a moment (KONG letters, bananas, lives, animal tokens) and the level's bonus rooms found. On a world's map, the levels reached, with the bonus rooms found in each. Look only. Mostly mapped: nearly everything the pages read from memory, and the save file, was found and proven with the reverse-engineering kit (#46), at the same addresses in all three versions (`tools/labels/`). Still to find: where the level names, the font and the art are in the ROM. On two screens already: no (Dec 15, 2026). |
 
 ### Candidates
