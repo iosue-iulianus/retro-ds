@@ -285,6 +285,20 @@
    ]
   },
   {
+   "id": "dkc-animal-bonus",
+   "rules": [
+    "DKC-2",
+    "DKC-7"
+   ],
+   "expect": "Rambi's bonus, begun with 35 bananas: on the game's screen its count of golden animals at the top left and its time stay, with Game screen counters on Hide; the page is still the level's, with the player's own 35 bananas and three Rambi tokens.",
+   "state": "level-rambi-bonus",
+   "script": [
+    "10 Y+RIGHT",
+    "140 SHOT:page",
+    "141 -"
+   ]
+  },
+  {
    "id": "dkc-this-game",
    "rules": [
     "DKC-7"

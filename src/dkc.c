@@ -57,6 +57,7 @@ static const Version VERSIONS[] = {
 #define RAM_ROUTINE 0x001C
 #define RAM_PLACE 0x003E
 #define RAM_BANANAS_SHOWN 0x0529 /* the counter's own, counting up to RAM_BANANAS */
+#define RAM_BANANAS_KEPT 0x0559 /* the player's own, set aside during an animal's bonus */
 #define RAM_LEVEL 0x0563
 #define RAM_WINKY 0x0571
 #define RAM_EXPRESSO 0x0572
@@ -78,6 +79,8 @@ static const Version VERSIONS[] = {
 #define KIND_TOKEN 0x45
 #define TOKEN_RISING 1        /* the same */
 #define TOKEN_ROW 2           /* the row of tokens at the top */
+#define RAM_PLACE_FLAGS 0x1E15
+#define PLACE_ANIMAL_BONUS 0x0400 /* its own count is on the bananas' counter */
 #define RAM_LIVES_OBJ 0x1E25  /* the lives' balloon's slot, 0 when it isn't there */
 
 #define SPOT_GALLEON 0x68     /* Gang-Plank Galleon: a boss, in no world */
@@ -416,6 +419,7 @@ void dkc_state(const Dkc* d, const uint8_t* w, DkcState* st) {
 		if (!d->isLevel[l]) return;
 		st->page = DKC_LEVEL;
 		st->level = l;
+		if (u16(w + RAM_PLACE_FLAGS) & PLACE_ANIMAL_BONUS) st->bananas = u16(w + RAM_BANANAS_KEPT);
 		int r = rooms_byte(d, l);
 		st->boss = !r;
 		st->rooms = r > 1 ? r - 1 : 0;
@@ -471,9 +475,12 @@ int dkc_hide(const Dkc* d, const uint8_t* w, int rules[DKC_HIDE][7]) {
 	/* the golden digits (tiles 66 to 7F, the counters' alone): the bananas'
 	 * and the lives'. Then the banana, the one just before a digit left out:
 	 * the bananas lying in the level have the same tiles */
-	RULE(0x66, 0x7F, 32, 48, 8, 16, 0);
 	RULE(0x66, 0x7F, 215, 225, -40, 18, 0);
-	RULE(0x1E0, 0x1EF, 16, 16, 8, 8, 3);
+	/* (in an animal's bonus what it counts is there instead: that stays) */
+	if (!(u16(w + RAM_PLACE_FLAGS) & PLACE_ANIMAL_BONUS)) {
+		RULE(0x66, 0x7F, 32, 48, 8, 16, 0);
+		RULE(0x1E0, 0x1EF, 16, 16, 8, 8, 3);
+	}
 	/* the lives' balloon: its object's own tiles */
 	int o = u16(w + RAM_LIVES_OBJ);
 	if (o > 0 && o < SLOTS * 2) {

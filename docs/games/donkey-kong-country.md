@@ -6,7 +6,7 @@
 | Dumps | `C946DCA0` "Donkey Kong Country (USA)"; `3EAA5697` "(USA) (Rev 1)"; `762AF827` "(USA) (Rev 2)" (4 MB, 2 KB battery RAM) |
 | Module | `dkcModule`, the row at the end of `src/game_dkc.c` (its setting on This game, its hooks) |
 | Code | `src/dkc.c` (the tables, the art, the pages laid out, the counters' sprites), `src/game_dkc.c` (a play session). `tools/dkc_save.py` makes test saves |
-| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 23 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
+| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 24 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
 | Status | Rules agreed with the owner Dec 23, 2026; built and checked on the PC the same day (#224), not yet on the Duo |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
@@ -24,7 +24,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 - **Bananas, bonus rooms, lives,** in a row. The bananas and lives are the game's own counters: its banana, its balloon, its golden digits. The bonus rooms are a barrel from the game's levels and a count, `0/2`: rooms found, ever, of the rooms the level has (DKC-5).
 - **The four animals' golden tokens** (Rambi, Enguarde, Expresso, Winky) with how many of each. One with none is grey, with a grey `0`.
 
-Every number is the one the game keeps, and changes as the game changes it. The page stays the same through the level's bonus rooms, caves and Kong's treehouse and hoard: they are part of the level. It stays while paused, and in the animals' token bonus.
+Every number is the one the game keeps, and changes as the game changes it. The page stays the same through the level's bonus rooms, caves and Kong's treehouse and hoard: they are part of the level. It stays while paused, and in the animals' token bonus, where it keeps the player's own bananas: the golden animals collected there are a count of that game's (DKC-7).
 
 - **A level with no bonus rooms** (Coral Capers, Mine Cart Carnage, Clam City, Croctopus Chase, Poison Pond) has no barrel, never `0/0`.
 - **At a boss,** Gang-Plank Galleon included, the page is the name, the bananas, the lives and the tokens. There are no letters or bonus rooms to find there, so neither is shown.
@@ -48,7 +48,7 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 
 - Only the picture changes: the game draws them as ever, and RetroDS's bsnes patch leaves those sprites out.
 - Nothing else is ever left out: not the letters, tokens, bananas and balloons lying in the level, nor an enemy passing where a counter would be.
-- The token bonus's own count and time stay: they are that game's rules, and aren't on the second screen.
+- The token bonus's own count and time stay: they are that game's rules, and aren't on the second screen. Its count is in the very place of the bananas', so there that place is left alone.
 - With one screen, or with the logo on the second, the counters are always there.
 
 **DKC-8. Two players.** The pages show the player whose turn it is. In a contest each player has their own lives, bananas and levels, and the game swaps them at each turn, so the pages change with it. A team shares them. Nothing shows both players at once.
@@ -100,6 +100,7 @@ The memory is in `tools/labels/` (`docs/mapping-control.md` says how each was pr
 - **The game's counters** are sprites: a banana at 16, 8 with its digits right of it; the letters around 84 to 172, 12; the balloon at 192, 9 with its digits from 215. The lives and letters slide in and out, and the balloon's tiles move about in video memory: a place alone doesn't name them, so they are told by the game's own object for them (kind 41 a letter of the row, state 5 the one rising; 45 a token, state 1 rising, 2 the row; `7E1E25` the balloon's slot). The objects are 58 slots, not 26: the letters are in the last 32. The game draws the whole row of tokens with the newest one's tiles, itself last.
 - **All four letters taken:** the game clears their bits and sets 10 till the level is left; the page keeps the four lit.
 - **Sprites** are kept as poses, `BBCC9C` + the pose's number: a header, where the pieces go, the tiles (`src/dkc.c`, `pose`).
+- **In an animal's bonus** (`7E1E15` bit 0400, the same in all three versions) the bananas' counter and `7E057B` hold what's collected there; the player's own are set aside at `7E0559` and put back at its end (Dec 24, 2026: the first build on the Duo left that count out and showed it as bananas).
 - **In a contest** the game keeps the other player's record aside and swaps the two at each turn (seen, Dec 23: a life lost, and the map and the page are the other player's).
 
 Bonus rooms, as the cartridge has them, for the tests to check against: Jungle Hijinxs 2, Ropey Rampage 2, Reptile Rumble 3, Coral Capers 0, Barrel Cannon Canyon 2; Winky's Walkway 1, Mine Cart Carnage 0, Bouncy Bonanza 2, Stop & Go Station 2, Millstone Mayhem 3; Vulture Culture 3, Tree Top Town 2, Forest Frenzy 2, Temple Tempest 2, Orang-utan Gang 5, Clam City 0; Snow Barrel Blast 3, Slipslide Ride 3, Ice Age Alley 2, Croctopus Chase 0, Torchlight Trouble 2, Rope Bridge Rumble 2; Oil Drum Alley 4, Trick Track Trek 3, Elevator Antics 3, Poison Pond 0, Mine Cart Madness 3, Blackout Basement 2; Tanked Up Trouble 1, Manic Mincers 2, Misty Mine 2, Loopy Lights 2, Platform Perils 2.
