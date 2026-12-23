@@ -255,6 +255,9 @@ This game rows; where its `draw` says false, the default's VMU is drawn.
 2. Its row at the end of `src/game_<game>.c`: `sys`, `ids`, the names, the
    set-up fields, and only the hooks it needs. Declare it in `modules.h`
    and list it in `modules.c`'s table, in Help's order.
+   Its files go on two lists of sources: the `Makefile`'s, and
+   Android's (`android/app/src/main/cpp/CMakeLists.txt`), which only an
+   APK build shows.
 3. Nothing in `game.c`. If the game needs something no hook gives, that is
    a new hook (declared in `modules.h`, inherited in `module_session`,
    called from one place), never a test for the game.
