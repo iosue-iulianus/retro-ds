@@ -54,6 +54,9 @@ the game's cartridge or disc and its memory, or the game's logo.
   And two that free memory the cores kept after each game closed (#209,
   there too): `flycast-close.patch`, and `bsnes-threads.patch`, one line
   that frees each chip's stack as bsnes is unloaded.
+  `bsnes-watch.patch` is in no build of RetroDS: it makes the mapping kit's
+  own bsnes (`docs/MAPPING.md`, #213), which tells the harness what the
+  processor reads, writes and runs. It too only looks.
 - **Game identity.** Super Nintendo: the CRC32 of the ROM with any
   512-byte copier header stripped (file size % 1024 == 512), not the
   internal header checksum. PlayStation: the disc's serial from its
@@ -166,6 +169,8 @@ screens' shapes (the one closer to 4:3 gets the game: the Duo's bottom
 screen). `top_screen` only says which display is physically on top.
 
 ## Adding or changing a game
+
+A new game's addresses come from the mapping kit: [MAPPING.md](MAPPING.md).
 
 Everything RetroDS knows about one game hangs off one row of one table:
 its **module** (`GameModule`, `src/modules.h`; the table is
@@ -491,6 +496,8 @@ its RAM, its stick): they are about the core, not about a second screen.
   `scripts/cores/swanstation-states.patch`, into `../cores` (or
   `RETRODS_CORES`); `snes9x` also
   builds snes9x for local experiments; `android` builds both with the NDK).
+  `watch` builds the mapping kit's bsnes in this checkout's `build/watched/`,
+  for its harness alone.
 - Desktop: `scripts/setup-host.sh` once (SDL2 into `deps/`, the cores, the
   app, the harness, and `build/host/bsnes_libretro.so` and
   `swanstation_libretro.so` linked to the cores),

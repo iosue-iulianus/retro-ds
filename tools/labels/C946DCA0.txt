@@ -19,6 +19,10 @@
     written, then saved: the file screen showed it
 7E0512 4 ridden_slot  2 bytes a Kong, Donkey then Diddy: the object slot of the animal he rides, 0 none; its kind is object_kind + slot
     29 left for Diddy's; 0 written while riding: A no longer gets off. Donkey's the same; the other's written, nothing changes
+7E0529 2 bananas_shown  the counter's own count: it follows bananas one at a time, and at 100 a life is given
+    0062 written with bananas 0064, in two levels: a life, both back to 0
+7E052F 2 bananas_timer  frames the banana counter stays, 60 from the last one counted
+    1E left 30 frames after one, gone at 0
 7E0563 1 level  the level entered, kept in its bonus rooms and past the Star Barrel
     followed the place written, 256 times; a beaten level's written, SELECT left one that isn't
 7E0565 1 exit_place  where the room's exit leads
@@ -40,19 +44,23 @@
     8 left; each bit written showed its letter
 7E0581 1 file  the file in use, 0 to 2
     3 left; written, the game saved into that file
-7E0583 230 level_flags  a byte a level: bit 01 beaten; 02, 04 and up, a bonus room found each; 80 not a room
-    a forged save with the bits rebuilds the whole map; level 1's rooms 06 and 1A are 02 and 04
+7E0583 230 level_flags  a byte a level: bit 01 beaten; 02, 04 and up, a bonus room found each; 80 beaten with Diddy in front
+    a forged save with the bits rebuilds the whole map; level 1's rooms 06 and 1A are 02 and 04; every room's bit: docs/mapping-control-2.md, 5
 7E088B 2 camera_x_drawn  the scroll drawn, held within camera_x_min and camera_x_max
 7E0895 2 camera_y_drawn  the scroll drawn, held within 0 and 0200 (hex)
-7E0B19 2 object_x  an array, 2 bytes a slot: slot 2 Donkey, slot 4 Diddy
+7E0B19 2x26 object_x  an array, 2 bytes a slot: slot 2 Donkey, slot 4 Diddy
     17 left for Donkey's; written, what's in the slot moves
-7E0BC1 2 object_y  the same, up is more
+7E0BC1 2x26 object_y  the same, up is more
     12 left for Donkey's; written for both Kongs and an enemy
-7E0D45 2 object_kind  the same: 1 Donkey, 2 Diddy, 5 Kritter, 9 Rambi, A Expresso, B Winky, C Enguarde, 26 barrel, 45 token, 6C and 70 a boss
+7E0D45 2x26 object_kind  the same: 1 Donkey, 2 Diddy, 5 Kritter, 9 Rambi, A Expresso, B Winky, C Enguarde, 26 barrel, 45 token, 6C and 70 a boss
     0 written: an enemy or a barrel is gone
+7E1029 2x26 object_state  the same: which of its kind's routines runs; a Kong's 00 ground, 01 air, 0B beaten, 0C not there, 12 13 rolling, 22 ducking, 2B swimming, 3B fallen... (docs/mapping-control-2.md, 8)
+    the Kongs' are at BF84C5, two bytes a state; watched in 230 places, with both Kongs
+7E1175 2 queen_b_hits_left  Queen B.'s; in King K. Rool's fight, the step of its script instead (B6EB45 + it)
+    5 as she begins, 4 after a hit played; 1 written: the next hit beat her
 7E1501 1 necky_hits_left  Master Necky and Master Necky Snr., slot 8's
     3 left; 1 written: the next hit beat him
-7E1503 1 gnawty_hits_left  Very Gnawty and Really Gnawty, slot A's
+7E1503 1 gnawty_hits_left  Very Gnawty and Really Gnawty, slot A's; in Boss Dumb Drum's fight, which of his five pairs of enemies is out, 1 to 5
     19 left; written, the next hit beat him; loads as 5, 4 as Very Gnawty's fight begins
 7E16F5 4 held_slot  2 bytes a Kong, Donkey then Diddy: the object slot of what he holds, 0 none
     6 left for Donkey's; 0 written: the barrel stays behind in the air. Diddy's the same; the other's written, nothing changes
@@ -60,13 +68,65 @@
     written: the picture moved, then eased back
 7E1A62 2 camera_x
     written: the picture moved
+7E170D 2 upload_next  the next free place in the queue of sprite pictures, 8 bytes each from 7E170F: size, video memory's word, where from, its bank
 7E1B23 2 camera_x_min  how far left the camera is drawn in this level
     1 left over five levels; the camera thrown past it, held there; 0190 written: the picture stopped there
 7E1B25 2 camera_x_max  how far right
     1 left over five levels; 0100 written: the picture stopped there
+7E1E15 2 place_flags  the place's own, from the ROM (place_flags_rom): 0020 a bonus room, 0001 a level as entered from its map, 0400 an animal's bonus
+    0020 written in a level: falling cost no life and led out; cleared in the rooms 06 and 33: it cost one
 7EF9FC 230 level_start  a byte a level: the place it starts in, its own number until its Star Barrel is passed
     82 left; written, the level began there
 7EFC00 1024 map_links  four a place: the spots it leads to on its map, 0 a way not open yet
     rebuilt from level_flags as a file loads; Cranky's, Funky's and Candy's written in: they could be walked to
-sram+0008 278 file_1  a file's record; file 2 at sram+02B0, file 3 at sram+0558
-    +00 all words from +04 on, exclusive or; +02 their sum; +04 "RARE"; +08 players; +09 minute_frames; +0B minutes; +0D the map's spot; +0E percentage; +10 on level_flags, a place each; +115 kong_flags
+sram+0008 278 file_1  a file's record; file 2 at sram+02B0, file 3 at sram+0558; a contest's second player 0154 (hex) further on
+    sums +00 = xor16 +04:+116; +02 = sum16 +04:+116
+    +00 all words from +04 on, exclusive or; +02 their sum; +04 "RARE"; +08 players; +09 minute_frames; +0B minutes; +0D the map's spot; +0E percentage; +0F and +110 to +114 always 0; +10 on level_flags, a place each; +115 kong_flags
+
+# code: the routine's first instruction (0 bytes); found with the watch, docs/mapping-control-2.md
+80827B 0 load_place  loads the place in 7E003E: a level or a room
+80A345 0 count_bananas  the banana counter, each frame
+80D199 0 walk_map  the pad on a map
+80E84E 0 enter_spot  B on a map: the spot stood on becomes the level
+818CB0 0 upload_sprites  sends the queue of sprite pictures to video memory
+B683D2 0 take_token
+B6A84B 0 give_life
+B6A856 0 take_life
+B8953C 0 save_file  A: the file, 0 to 2
+B896AC 0 sum_record
+B896D6 0 check_record  carry set when it's good
+B89905 0 work_out_percentage
+B897DE 0 rebuild_map
+BBA849 0 draw_objects
+BCB912 0 mark_level  A 0: beaten; 1 and up: that bonus room
+BCB952 0 mark_star_barrel
+BCB963 0 open_ways
+BCBAB1 0 level_of_place
+BF8000 0 run_objects
+BFA17E 0 hit_kong
+BFA697 0 fell_out
+BFD551 0 take_letter
+BFD8DE 0 add_bananas
+
+# tables in the ROM
+80E176 4x13 map_tiles  a map's 7000 (hex) bytes of tiles, as they are
+80E1AA 4x13 map_tables  its table, 700 (hex) bytes
+80E1DE 2x13 map_colors  its colours, in bank B9
+81D102 2x230 place_flags_rom
+B6EB45 640 k_rool_script
+B89853 3x59 ways  a level, and the two spots its beating joins
+B8A07A 1x256 name_of_place  the number of its name
+B8A1E2 2x50 names  each name, in bank B8: letters as ASCII, the last with 80
+BCBABA 1x256 levels_of_places  a room's or a barrel's start's level; a bonus room is its own
+BCBEF0 4x230 start_places  across, up
+BCC288 1x256 percentage_points  what a level is worth: 1, and 1 a bonus room; 101 in all
+BCF44B 1x256 map_of_spot
+BCF54B 1x256 spot_x
+BCF64B 1x256 spot_y
+BCF74B 1x256 spot_right
+BCF84B 1x256 spot_left
+BCF94B 1x256 spot_up
+BCFA4B 1x256 spot_down
+BD8000 2x230 place_things  a place's list of things, in bank BD: 8 bytes each, how it appears, across, up, its script in bank B5
+BF8177 4x121 kinds  a kind's routine in bank BF, its flags
+BF84C5 2x87 kong_states

@@ -28,9 +28,15 @@
  *   peek ADDR [LEN]        print LEN bytes (hex SNES address: 7E0998)
  *   hide LINES X Y         SNES (the bsnes patch): layer 3 left out of the
  *                          first LINES lines, the sprite at (X, Y) (hex) too
- *   poke ADDR LEN VAL      write 1 or 2 bytes
+ *   poke ADDR LEN VAL      write 1 or 2 bytes (all hex but LEN); an address
+ *                          that isn't work RAM (FC31, where 7EFC31 was
+ *                          meant) stops the script: nothing would be written
  *   (each game's own commands, ff6, sm..., alttp, smw, yi, sotn and disc,
- *   and ra: at the top of its part, tools/harness_<game>.c)
+ *   and ra: at the top of its part, tools/harness_<game>.c; the mapping
+ *   kit's watch and trace: tools/harness_watch.c)
+ *   sigs N KEYS            N frames (KEYS held), and after each a line for the
+ *                          frame's work RAM, video memory and picture: two
+ *                          cores that play the same print the same lines
  *   cheat CODE|off         give the core a cheat code as the app does
  *                          (emu_cheats_add: "06c64c=d0?80"); off: none
  *   sram OFFSET VAL        write a byte of the battery save's memory (hex), as
@@ -96,7 +102,7 @@ static const char* outDir;
 Emu inst[2];
 
 /* the games' parts (tools/harness_<game>.c) */
-static const HarnessGame* const games[] = { &harnessFf6, &harnessAlttp, &harnessDkc, &harnessRa, &harnessSm, &harnessSmw, &harnessSotn, &harnessYi };
+static const HarnessGame* const games[] = { &harnessFf6, &harnessAlttp, &harnessDkc, &harnessRa, &harnessSm, &harnessSmw, &harnessSotn, &harnessWatch, &harnessYi };
 #define N_GAMES (sizeof games / sizeof games[0])
 
 double now_ms(void) {
@@ -762,6 +768,19 @@ int main(int argc, char** argv) {
 		} else if (!strcmp(cmd, "poke")) {
 			unsigned addr = (unsigned) strtoul(s1, NULL, 16);
 			unsigned v = (unsigned) strtoul(s3, NULL, 16);
+			/* (is there memory to write? what isn't reads as 0 and stays 0) */
+			for (int i = 0; i < (atoi(s2) == 2 ? 2 : 1); ++i) {
+				uint8_t was = emu_read8(e, addr + i), other = was ^ 0xFF;
+				emu_write8(e, addr + i, other);
+				bool there = emu_read8(e, addr + i) == other;
+				emu_write8(e, addr + i, was);
+				if (there) continue;
+				printf("poke %X: FAILED: that isn't work RAM%s: the script stops here\n", addr + i, addr < 0x10000 ? " (7Exxxx is, on the Super Nintendo)" : "");
+				fclose(f);
+				emu_close(&inst[1]);
+				emu_close(&inst[0]);
+				return 1;
+			}
 			if (atoi(s2) == 2) emu_write16(e, addr, (uint16_t) v);
 			else emu_write8(e, addr, (uint8_t) v);
 		} else if (!strcmp(cmd, "pokefile")) {
@@ -816,6 +835,14 @@ int main(int argc, char** argv) {
 			rewind_cmd(e, atoi(s1), parse_keys(s2));
 		} else if (!strcmp(cmd, "bench")) {
 			bench(*s1 ? atoi(s1) : 600);
+		} else if (!strcmp(cmd, "sigs")) {
+			uint32_t k = parse_keys(s2);
+			for (int i = atoi(s1); i > 0; --i) {
+				AheadSig g;
+				frame(e, k);
+				ahead_sig(e, &g, NULL);
+				printf("sig %lu: %016llx %016llx %016llx\n", e->frames, (unsigned long long) g.mem, (unsigned long long) g.vram, (unsigned long long) g.pic);
+			}
 		} else if (!strcmp(cmd, "keysfirst")) {
 			keysFirst = atoi(s1) != 0;
 		} else if (!strcmp(cmd, "pattern")) {

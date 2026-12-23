@@ -12,6 +12,11 @@
 #   scripts/build-cores.sh android    all three for Android (arm64-v8a, with the NDK
 #                                     in ANDROID_NDK_HOME): ../cores/bsnes/android/libretro.so,
 #                                     ../cores/swanstation/android/libretro.so
+#   scripts/build-cores.sh watch      the mapping kit's bsnes (tools/ramkit.py,
+#                                     docs/MAPPING.md, #213): for this
+#                                     checkout's harness only, built whole in
+#                                     its build/watched/, never in ../cores,
+#                                     never for Android, never shipped
 #   scripts/build-cores.sh link [DIR] builds nothing: links the host cores
 #                                     already built into DIR's build/host/
 #                                     (this checkout's by default), where a
@@ -44,6 +49,12 @@
 # And scripts/cores/bsnes-threads.patch (#209, an exception written in
 # docs/DECISIONS.md): each chip's stack (32 KB, 3 or 4 a copy) freed as the
 # core is unloaded; it was lost with each game closed.
+#
+# The mapping kit's bsnes gets scripts/cores/bsnes-watch.patch as well (#213):
+# retrods_watch, a function called for every instruction the processor runs
+# and every byte it or DMA reads and writes. It only looks: the same input
+# gives the same memory and pictures (`tools/ramkit.py watched` checks). A
+# build of its own, as a call on every byte would slow the game's.
 #
 # SwanStation (GPLv3, its sources GPLv2 or later) is built with CMake and
 # scripts/cores/swanstation-vram.patch: its libretro port exposes no video
@@ -139,6 +150,23 @@ flycast() { # [android]
 }
 if [ "${1:-}" = flycast ]; then
 	flycast
+	exit 0
+fi
+if [ "${1:-}" = watch ]; then
+	# (its sources from ../cores when they're there, which only reads them)
+	W="$HERE/build/watched"
+	mkdir -p "$W" "$HERE/build/host"
+	if [ ! -d "$W/bsnes/.git" ]; then
+		from="$BSNES_URL"
+		[ ! -d "$CORES/bsnes/.git" ] || from="$CORES/bsnes"
+		git clone -q --no-hardlinks "$from" "$W/bsnes"
+	fi
+	git -C "$W/bsnes" checkout -q -f "$BSNES_REV"
+	for p in memory threads watch; do git -C "$W/bsnes" apply "$HERE/scripts/cores/bsnes-$p.patch"; done
+	find "$W/bsnes/bsnes" "$W/bsnes/libco" -name '*.o' -not -path '*/obj/*' -delete
+	make -C "$W/bsnes" -j"$JOBS" target=libretro binary=library > "$W/build.log" 2>&1 || { tail -40 "$W/build.log" >&2; exit 1; }
+	ln -sf ../watched/bsnes/bsnes_libretro.so "$HERE/build/host/bsnes-watch_libretro.so"
+	echo "bsnes, watched (the mapping kit's harness only): $W/bsnes/bsnes_libretro.so"
 	exit 0
 fi
 

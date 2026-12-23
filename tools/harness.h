@@ -34,4 +34,4 @@ typedef struct {
 	int (*closed)(void);                     /* the script has ended: the exit code */
 } HarnessGame;
 
-extern const HarnessGame harnessAlttp, harnessDkc, harnessFf6, harnessRa, harnessSm, harnessSmw, harnessSotn, harnessYi;
+extern const HarnessGame harnessAlttp, harnessDkc, harnessFf6, harnessRa, harnessSm, harnessSmw, harnessSotn, harnessWatch, harnessYi;
