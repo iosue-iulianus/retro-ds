@@ -164,6 +164,8 @@ struct Alttp {
 	uint8_t* zchunk[2][CHUNKS * CHUNKS];
 	uint32_t zlen[2][CHUNKS * CHUNKS];
 	bool zstale[2][CHUNKS * CHUNKS];
+	uint32_t zver[2][CHUNKS * CHUNKS]; /* the piece's pver when it was compressed */
+	int zturn; /* where alttp_stale_piece looks next */
 	uint8_t seen[2][CELLS * CELLS / 8];
 	/* each piece's last change (gen when it changed: odd, never 0) */
 	uint32_t pver[2][CHUNKS * CHUNKS];
@@ -397,7 +399,7 @@ Alttp* alttp_new(uint8_t* rom, size_t size) {
 static void changed_all(Alttp* a) {
 	a->gen += 2;
 	for (int w = 0; w < 2; ++w) {
-		for (int i = 0; i < CHUNKS * CHUNKS; ++i) a->pver[w][i] = a->gen;
+		for (int i = 0; i < CHUNKS * CHUNKS; ++i) a->pver[w][i] = a->zver[w][i] = a->gen;
 	}
 }
 
@@ -1631,26 +1633,31 @@ void alttp_clear_seen(Alttp* a) {
 	a->dirty = true;
 }
 
-bool alttp_stale_piece(const Alttp* a, int* world, int* piece, uint16_t* out, uint32_t* ver) {
-	for (int w = 0; w < 2; ++w) {
-		for (int i = 0; i < CHUNKS * CHUNKS; ++i) {
-			if (!a->chunk[w][i] || !(a->zstale[w][i] || !a->zchunk[w][i])) continue;
-			memcpy(out, a->chunk[w][i], CHUNK * CHUNK * 2);
-			*world = w, *piece = i, *ver = a->pver[w][i];
-			return true;
-		}
+bool alttp_stale_piece(Alttp* a, int* world, int* piece, uint16_t* out, uint32_t* ver) {
+	/* (in turn: up to four change at once while Link walks, and the first
+	 * would always be the one) */
+	for (int k = 0; k < 2 * CHUNKS * CHUNKS; ++k) {
+		int at = (a->zturn + k) % (2 * CHUNKS * CHUNKS), w = at / (CHUNKS * CHUNKS), i = at % (CHUNKS * CHUNKS);
+		if (!a->chunk[w][i] || !(a->zstale[w][i] || !a->zchunk[w][i])) continue;
+		memcpy(out, a->chunk[w][i], CHUNK * CHUNK * 2);
+		*world = w, *piece = i, *ver = a->pver[w][i];
+		a->zturn = at + 1;
+		return true;
 	}
 	return false;
 }
 
 void alttp_put_compressed(Alttp* a, int world, int piece, uint32_t ver, uint8_t* z, uint32_t n) {
 	world &= 1;
-	if (piece < 0 || piece >= CHUNKS * CHUNKS || !a->chunk[world][piece] || a->pver[world][piece] != ver) {
-		free(z); /* (changed since: made again later) */
+	/* (not over a newer copy, or from before the record was replaced) */
+	if (piece < 0 || piece >= CHUNKS * CHUNKS || !a->chunk[world][piece] || ver < a->zver[world][piece]) {
+		free(z);
 		return;
 	}
 	free(a->zchunk[world][piece]);
-	a->zchunk[world][piece] = z, a->zlen[world][piece] = n, a->zstale[world][piece] = false;
+	a->zchunk[world][piece] = z, a->zlen[world][piece] = n, a->zver[world][piece] = ver;
+	/* (changed since: kept for the bug log, made again later) */
+	a->zstale[world][piece] = a->pver[world][piece] != ver;
 }
 
 /* The record packed (the file's and the state section's format):
@@ -1681,15 +1688,17 @@ static void job_free(AltSaveJob* j) {
 	free(j);
 }
 
-static AltSaveJob* job_take(const Alttp* a) {
+/* kept: nothing left to compress. A changed piece goes as its last
+ * compressed copy, one that has none is left out. */
+static AltSaveJob* job_take(const Alttp* a, bool kept) {
 	AltSaveJob* j = calloc(1, sizeof *j);
 	if (!j) return NULL;
 	memcpy(j->seen, a->seen, sizeof j->seen);
 	for (int w = 0; w < 2; ++w) {
 		for (int i = 0; i < CHUNKS * CHUNKS; ++i) {
-			if (!a->chunk[w][i]) continue;
+			if (!a->chunk[w][i] || (kept && !a->zchunk[w][i])) continue;
 			j->has[w][i] = true;
-			if (a->zstale[w][i] || !a->zchunk[w][i]) {
+			if (!kept && (a->zstale[w][i] || !a->zchunk[w][i])) {
 				if (!(j->raw[w][i] = malloc(CHUNK * CHUNK * 2))) goto fail;
 				memcpy(j->raw[w][i], a->chunk[w][i], CHUNK * CHUNK * 2);
 				j->ver[w][i] = a->pver[w][i];
@@ -1751,19 +1760,11 @@ static void job_give_back(Alttp* a, AltSaveJob* j) {
 	for (int w = 0; w < 2; ++w) {
 		for (int i = 0; i < CHUNKS * CHUNKS; ++i) {
 			if (!j->made[w][i]) continue;
-			/* (kept if the piece hasn't changed since: alttp_put_compressed checks) */
 			alttp_put_compressed(a, w, i, j->ver[w][i], j->z[w][i], j->zl[w][i]);
 			j->z[w][i] = NULL;
 		}
 	}
 	job_free(j);
-}
-
-static uint8_t* pack(Alttp* a, size_t* n) {
-	AltSaveJob* j = job_take(a);
-	uint8_t* out = j ? job_pack(j, n) : NULL;
-	job_give_back(a, j);
-	return out;
 }
 
 /* A packed record into seen and chunk (empty on entry; the caller frees
@@ -1794,7 +1795,7 @@ static bool unpack(const uint8_t* z, size_t n, uint8_t seen[2][SEEN_BYTES], uint
 }
 
 AltSaveJob* alttp_save_begin(Alttp* a) {
-	AltSaveJob* j = job_take(a);
+	AltSaveJob* j = job_take(a, false);
 	if (j) a->dirty = false;
 	return j;
 }
@@ -1845,16 +1846,36 @@ bool alttp_load_seen(Alttp* a, const char* path) {
 	return ok;
 }
 
-void* alttp_seen_pack(Alttp* a, size_t* n) {
-	return pack(a, n);
+void* alttp_seen_pack(Alttp* a, bool kept, size_t* n, int* made) {
+	AltSaveJob* j = job_take(a, kept);
+	uint8_t* out = j ? job_pack(j, n) : NULL;
+	*made = 0;
+	for (int w = 0; j && w < 2; ++w) {
+		for (int i = 0; i < CHUNKS * CHUNKS; ++i) *made += j->made[w][i];
+	}
+	job_give_back(a, j);
+	return out;
+}
+
+/* The square at o in a piece, every pixel of it taken */
+static bool whole_square(const uint16_t* piece, int o) {
+	for (int y = 0; y < CELL; ++y) {
+		for (int x = 0; x < CELL; ++x) {
+			if (!(piece[o + y * CHUNK + x] & 0x8000)) return false;
+		}
+	}
+	return true;
 }
 
 bool alttp_seen_merge(Alttp* a, const void* data, size_t n) {
 	static uint8_t seen[2][SEEN_BYTES];
 	uint16_t* chunk[2][CHUNKS * CHUNKS];
+	uint8_t* z[2][CHUNKS * CHUNKS];
+	uint32_t zl[2][CHUNKS * CHUNKS];
 	memset(seen, 0, sizeof seen);
 	memset(chunk, 0, sizeof chunk);
-	bool ok = unpack(data, n, seen, chunk, NULL, NULL);
+	memset(z, 0, sizeof z);
+	bool ok = unpack(data, n, seen, chunk, z, zl);
 	int added = 0;
 	a->gen += 2;
 	for (int w = 0; w < 2 && ok; ++w) {
@@ -1864,19 +1885,26 @@ bool alttp_seen_merge(Alttp* a, const void* data, size_t n) {
 				if (!(seen[w][byte] & bit) || (a->seen[w][byte] & bit)) continue;
 				/* a square only the state had seen: its pixels, then seen */
 				const uint16_t* from = chunk[w][(gy * CELL / CHUNK) * CHUNKS + gx * CELL / CHUNK];
-				uint16_t* to = from ? chunk_for(a, w, gx * CELL, gy * CELL) : NULL;
+				int o = ((gy * CELL) % CHUNK) * CHUNK + (gx * CELL) % CHUNK;
+				/* (a bug log's pieces may be older than its seen squares) */
+				uint16_t* to = from && whole_square(from, o) ? chunk_for(a, w, gx * CELL, gy * CELL) : NULL;
 				if (!to) continue;
-				for (int y = 0; y < CELL; ++y) {
-					int o = ((gy * CELL + y) % CHUNK) * CHUNK + (gx * CELL) % CHUNK;
-					memcpy(to + o, from + o, CELL * 2);
-				}
+				for (int y = 0; y < CELL; ++y) memcpy(to + o + y * CHUNK, from + o + y * CHUNK, CELL * 2);
 				a->seen[w][byte] |= (uint8_t) bit;
 				++added;
 			}
 		}
 	}
 	for (int w = 0; w < 2; ++w) {
-		for (int i = 0; i < CHUNKS * CHUNKS; ++i) free(chunk[w][i]);
+		for (int i = 0; i < CHUNKS * CHUNKS; ++i) {
+			/* (a piece the record hadn't: the state's copy of it, so the bug
+			 * log has one now; still to be made again) */
+			if (ok && z[w][i] && a->chunk[w][i] && !a->zchunk[w][i]) {
+				a->zchunk[w][i] = z[w][i], a->zlen[w][i] = zl[w][i], a->zstale[w][i] = true;
+				z[w][i] = NULL;
+			}
+			free(chunk[w][i]), free(z[w][i]);
+		}
 	}
 	if (added) a->dirty = true;
 	return ok;

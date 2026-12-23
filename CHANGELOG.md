@@ -4,6 +4,15 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
+## v2.0.2 (December 23, 2026)
+
+- **A Link to the Past walks smoothly outdoors again** (#220): the game
+  jumped about once a second while Link walked around the overworld, more in
+  the larger areas. Each second RetroDS keeps what a bug report would need,
+  and the game was made to wait while the map was packed for it. It no
+  longer waits. Your save states still hold the whole map as you've seen it;
+  a bug report's map may be a few seconds behind.
+
 ## v2.0.1 (December 21, 2026)
 
 - **Run-ahead is off by default except on the Retroid Pocket Duo and the
