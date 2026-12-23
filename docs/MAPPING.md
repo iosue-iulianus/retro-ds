@@ -9,7 +9,7 @@ harness takes, for the Super Nintendo, the PlayStation and the Dreamcast.
 It ends with a list of proven addresses, which is where
 [Adding or changing a game](ARCHITECTURE.md#adding-or-changing-a-game)
 begins: what the game's module reads. What the values mean, and which code
-uses them, is the kit's second part (#213).
+uses them, is step 6 (issue #213), for the Super Nintendo so far.
 
 ## The rules
 
@@ -166,7 +166,77 @@ something.
 It can't follow a value that is itself a place in the game's code, and it
 leaves out names in the battery's memory: prove those by hand.
 
+An array is one name with a count: `7E0B19 2x26 object_x` is 26 values of
+two bytes. `slots FILE.ram` then shows the arrays of one length side by side,
+a row a slot: what's in the level, and where. A routine in the ROM is a name
+of 0 bytes.
+
+## 6. Which code, and what it means
+
+For the Super Nintendo. Once in a worktree: `scripts/build-cores.sh watch`. It
+builds a bsnes for the harness that says what the console's processor reads,
+writes and runs, into `build/watched/`; it is never shipped. It plays the same
+as the normal one: `ramkit.py watched` compares every frame.
+
+```sh
+tools/ramkit.py who smw harness-yi2-start "hold RIGHT 300; wait 400" 7E0DBE 7E0071 --reads
+```
+
+It says which instruction wrote (or read) each, on which frames, with what
+values, and who called it: `written by 00D0D8 dec $0DBE, frame 504: 4 to 3,
+called from 00C569 < 00A2DF < 008072`. Then, about any address of code:
+
+| The question | The command |
+|---|---|
+| What does this code do? | `code GAME 00D0D8`: its routine, with the names; `--around 20` for only what's near |
+| What else touches this address? | `uses GAME lives`, `--routines` by routine |
+| Who calls it? | `callers GAME 00F5B7` |
+| Which tables does it read? | `tables GAME 00F5B7` |
+| Where did this picture come from? | `dma GAME vram+2000,64` |
+
+These need no new run: all that `who` and `trace` have ever watched of a game
+is kept (`build/ramkit/code/`), and **the more has been watched, the more they
+know.** A line marked `?` was never run: it may be data, and the sizes of its
+numbers are a guess. So begin wide: `trace` a little play in every level.
+
+**What a value means is what is done with it.** In Donkey Kong Country `who`
+on the level's number, while one level loaded, gave every table the levels are
+made of. The usual path from a value: who writes it, `code` there, the `cmp`
+or the table (`lda $1234,x`, `jmp ($1234,x)`) it goes to, `tables`.
+
+**Then prove it as before,** in the game: a routine read isn't an address
+proven, and a count read as "0 to 5" was 1 to 5. A table in the ROM is proven
+by the harness's `cheat BCBF48=80` in a script (a byte replaced as the game
+reads it): the ROM is never changed or copied.
+
+## A save's records
+
+`sums A.srm B.srm sram+0000,143` finds how a record is checked, from two
+different ones, and prints a line for its name's notes: `sums +8D = 5A5A - sum8
++00:+8D`. With it, `record FILE.srm NAME --set +0E=65 -o OUT.srm` makes a
+changed save the game takes. `record A.srm B.srm NAME` shows where two differ.
+
+## Getting somewhere
+
+`reach` presses buttons at random from a state and goes on from the tries that
+got furthest by an address:
+
+```sh
+tools/ramkit.py reach smw harness-yi2-start --up 7E0094,2 --also 7E0096,32 --cells 24 \
+  --while 7E0100=14 7E0071=00 --until 7E1493=FF -o build/ramkit/goal
+```
+
+That beats Yoshi's Island 2 in two minutes. `--while` is what must stay true
+(in the level, alive), and `--also` a second address that makes places
+different (how high). It suits walking, jumping and hitting; a place that takes
+a plan (a key, a way round) it doesn't find.
+
 ## The game's own art
+
+`layer FILE.state 1 -o PIC.png` puts a whole background back together from its
+table, `sprites FILE.state -o PIC.png` the sprites where they stand (`--list`:
+each one's place in video memory). Both say how much of it the snapshot's
+picture shows the same.
 
 `tiles FILE.vram -o PIC.png` draws video memory. Super Nintendo: tiles of 2,
 4 or 8 bits, in the 256 colours the console held at that moment (from the
@@ -178,8 +248,9 @@ video memory.
 
 ## The self-test
 
-`tools/ramkit.py test` checks the kit on made-up memory, in a second
-(`scripts/pr-check.sh` runs it). `tools/ramkit.py selftest` checks it in the
+`tools/ramkit.py test` checks the kit on made-up memory, and on a cartridge of
+a few instructions of our own in the harness, in a few seconds
+(`scripts/pr-check.sh` runs it; the watched core's part only where it's built). `tools/ramkit.py selftest` checks it in the
 owner's games, in half a minute: thirteen searches, eleven of them for
 addresses RetroDS already reads in Super Metroid, Super Mario World, A Link
 to the Past and Symphony of the Night, and four writes seen on the screen.

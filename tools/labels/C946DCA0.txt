@@ -60,7 +60,7 @@
     5 as she begins, 4 after a hit played; 1 written: the next hit beat her
 7E1501 1 necky_hits_left  Master Necky and Master Necky Snr., slot 8's
     3 left; 1 written: the next hit beat him
-7E1503 1 gnawty_hits_left  Very Gnawty and Really Gnawty, slot A's
+7E1503 1 gnawty_hits_left  Very Gnawty and Really Gnawty, slot A's; in Boss Dumb Drum's fight, which of his five pairs of enemies is out, 1 to 5
     19 left; written, the next hit beat him; loads as 5, 4 as Very Gnawty's fight begins
 7E16F5 4 held_slot  2 bytes a Kong, Donkey then Diddy: the object slot of what he holds, 0 none
     6 left for Donkey's; 0 written: the barrel stays behind in the air. Diddy's the same; the other's written, nothing changes

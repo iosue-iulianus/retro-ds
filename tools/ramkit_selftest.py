@@ -12,6 +12,8 @@ Two on the Dreamcast stand apart: RetroDS reads none of its games' memory
 number RetroDS reads from the disc, and a menu's cursor nobody had looked
 up, which has to pass by moving on the screen when it's written.
 
+code_checks: the kit's second part, which code and what it means (#213).
+
 Not in the suite: it needs the games, and nothing RetroDS ships depends on
 it. Run it when tools/ramkit.py changes.
 """
@@ -21,8 +23,11 @@ import re
 import time
 
 import numpy as np
+from PIL import Image
 
 import ramkit as K
+import ramkit_data as D
+import ramkit_pics as P
 
 # one run of the harness each: (game, state, script)
 RUNS = {
@@ -99,6 +104,35 @@ PROOFS = [
 ]
 
 
+def code_checks(out):
+    """the second part (#213) on Super Mario World, each (what, right?, what was found): who takes a life, from
+    where; a layer and the sprites put together against the picture; its saves' check sum; its sprites' slots"""
+    game = K.Game("smw", "harness-yi2-start")
+    folder = os.path.join(out, "smw-code")
+    if not os.path.exists(os.path.join(K.REPO, "build", "host", "bsnes-watch_libretro.so")):
+        print("skipped who: the watched core isn't built (scripts/build-cores.sh watch)")
+    else:
+        labels = K.Labels("")
+        _, hits = K.watched_run(game, "wait 5; hold RIGHT 300; hold RIGHT+B 60; wait 200", folder, [K.parse_where("7E0DBE", labels)])
+        r = K.reader(game, labels)
+        got = [("%06X" % h.pc, r.text(r.ins(h.pc)), old, new, "%06X" % r.stack(h.pc, h.stack)[0]) for h, old, new in K.C.values_of(hits)]
+        yield "Super Mario World: which code takes a life", got == [("00D0D8", "dec $0DBE", 4, 3, "00C569")], got
+    game.run(K.script_lines("wait 5; hold RIGHT 200; snap b"), folder)
+    base = os.path.join(folder, "b")
+    con = P.Console(base + ".state", np.fromfile(base + ".vram", np.uint8))
+    shot, rgb = np.array(Image.open(base + ".png").convert("RGB")), K.rgb15(con.colours)
+    for what, idx, least in (("a layer whole, from its table", P.window(con, 1, P.layer(con, 1), 256, 224), 0.95), ("the sprites", P.sprites(con), 0.99)):
+        same, has = P.same_as_screen(idx, rgb[idx], shot)
+        yield "Super Mario World: " + what, has > 300 and same >= least * has, "%d of %d pixels as on the screen" % (same, has)
+    saves = [K.games.state("smw", n) for n in ("harness-saves.srm", "harness-saves-all-exits-placed.srm")]
+    if all(saves):
+        found = [s.text() for s in D.find_sums([open(s, "rb").read()[:143] for s in saves])]
+        yield "Super Mario World: how a file is checked (tools/smw_save.py)", found[:1] == ["+8D = 5A5A - sum8 +00:+8D"], found[:2]
+    s = K.Snap(base + ".ram")
+    rows = D.slot_rows(s, K.index_of, [K.Label(0x7E14C8, 1, "status", count=12), K.Label(0x7E009E, 1, "number", count=12)])
+    yield "Super Mario World: its sprites' slots", 0 < len(rows) < 12 and all(v[0] <= 12 for _, v in rows), rows
+
+
 def run(out, jobs, only):
     t0, fails, lines = time.time(), 0, []
     names = [n for n in RUNS if not only or n in only]
@@ -155,5 +189,8 @@ def run(out, jobs, only):
             ok = count > 0 and (not where or (box[0] >= where[0] and box[1] >= where[1] and box[2] <= where[2] and box[3] <= where[3]))
             fails += not ok
             print("%s %-52s %06X written: %s, box %s: %s" % ("ok  " if ok else "FAIL", what, addr, note, box, pic))
+    for what, ok, found in code_checks(out) if "smw" in names else []:
+        fails += not ok
+        print("%s %-52s %s" % ("ok  " if ok else "FAIL", what, found))
     print("ramkit selftest: %s, %.0f s (host)" % ("ok" if not fails else "%d failed" % fails, time.time() - t0))
     return 1 if fails else 0

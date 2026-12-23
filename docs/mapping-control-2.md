@@ -131,3 +131,60 @@ animal's bonus, on the ground, in the air, getting on; 26 swinging on a
 rope; 27 crawling; 2A 49 leaving; 30 4C 4D Enguarde's bonus, swimming and
 stabbing; 40 fallen out of a cart; 41 42 choosing a barrel; 4E 51 the third
 token; 54 thrown further.
+
+## The marking (after the answers were committed, `c5be5cfa`)
+
+The answers above stand as they were given; what's wrong in them is said
+here. Marked against a disassembly of the same version, kept outside the
+repository with nothing copied from it, and against the first control's
+marking, which read part of the same code. Every table and routine above
+begins where the disassembly has a label, so none was cut wrong. That says
+little about what they mean: it has a name for the thing in 11 of the 25.
+
+| | | |
+|---|---|---|
+| **Right,** by a name there | 11 | 1, 3, 5, 7, 12, 13, 14, 15, 16, 22, 23 |
+| **Wrong** | 0 whole, 1 detail | 17: Boss Dumb Drum's count goes from 1 to 5, not from 0: five pairs, not six |
+| **Not named there** | 14 | 2, 4, 6, 8, 9, 10, 11, 17, 18, 19, 20, 21, 24, 25 |
+
+- **5** was marked one by one, as the disassembly names every place: all 66
+  entrances found lead to a room of the right level, and 60 have the number
+  in the room's name. The other six (two each in `2F`, `A4` and `CE`) are
+  numbered the other way round: the names go along the level, the game's
+  bits don't. The code sends the entrance's own number to `mark_level`, so the
+  bits above are the game's; no one of the six was played.
+- **3:** the Star Barrel's place is named as that for every level.
+- **17:** the first control's marking read the same three in the code (`7E1175`
+  for Queen B., rounds for the drum, steps for K. Rool). Its reading of five
+  rounds is right and mine was wrong: I wrote the count and never watched it
+  begin. It is 0 until he lands and 1 with the first pair.
+- **7:** the disassembly calls the same array the state of five other kinds of
+  thing, and has no name for the Kongs'.
+- **22:** the row is badly put. Map 0 is the island, 1 to 12 are two a world.
+
+**What was missed:** the room a hidden barrel leads to, given above only as
+"b". It is in the barrel's script too, the low byte of `1561` + slot (the high
+one is where the player comes back out). Read out afterwards and marked with
+the rest. Every bonus room, for bits 02, 04, 08, 10 and 20 in turn:
+
+`01` 02 48 04; `07` 97 11; `0A` 33 32; `0C` 1C 1B; `0D` 20 1F 1E 5B 5A; `12`
+05 98; `14` C1 C3; `16` 06 1A; `17` 46 5D; `18` 9A 9B 9C; `22` none; `24` 67
+69 66; `27` 4D A0 A2; `2B` 4E 50; `2E` none; `2F` A1 9D 9E; `30` 9F; `31` 4B
+4A; `34` none; `36` 49 37; `3E` none; `40` 63 61 BE 60; `41` 64 A3; `42` 55
+56 57; `43` 52 53; `6D` CA C5 C6; `A4` B3 B4; `A5` B7 B8 B9; `A7` 6A 6B;
+`BF` none; `CE` D7 D5; `D0` DC D4; `D9` 4F; `DE` none.
+
+**Not checked by anyone but this session:** the 14 without a name. Each was
+proven in the game as its row says, but for the parts called likely.
+
+## What the kit was missing
+
+- **Proving a table in the ROM.** It was done by hand with the harness's
+  `cheat`, which replaces a byte as the game reads it.
+- **A thing's list and scripts.** This game puts its things in a level with
+  small programs of its own; reading them took a parser of 40 lines, of no use
+  to another game.
+- **Photographs of a value's every meaning** (8): a script of the session's.
+  It would suit any game with a state in one address.
+- `reach` got into level `24`'s hidden barrel and hit Queen B. by itself, and
+  couldn't reach a barrel out of the Kongs' way in `A4`.
