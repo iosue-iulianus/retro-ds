@@ -106,6 +106,7 @@ from PIL import Image, ImageDraw
 
 import games
 import ramkit_code as C
+import ramkit_more
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LABELS = os.path.join(REPO, "tools", "labels")
@@ -330,18 +331,22 @@ def find_text(snap, text, step=1):
 # ---- names ----
 
 class Label:
-    def __init__(self, addr, size, name, what="", how=None, sram=False):
-        self.addr, self.size, self.name, self.what, self.how, self.sram = addr, size, name, what, how or [], sram
+    """each: a value's size; count: how many there are in a row (an array, a slot each: `2x26`), 0 for one"""
+
+    def __init__(self, addr, size, name, what="", how=None, sram=False, count=0):
+        self.addr, self.size, self.name, self.what, self.how, self.sram = addr, size * max(count, 1), name, what, how or [], sram
+        self.each, self.count = size, count
 
     def text(self):
         a = ("sram+%04X" if self.sram else "%06X") % self.addr
-        lines = ["%s %d %s%s" % (a, self.size, self.name, "  " + self.what if self.what else "")]
+        lines = ["%s %d%s %s%s" % (a, self.each, "x%d" % self.count if self.count else "", self.name, "  " + self.what if self.what else "")]
         return "\n".join(lines + ["    " + h for h in self.how])
 
 
 class Labels:
-    """a game version's file: `ADDR SIZE NAME  what it is`, then indented lines
-    saying how it was found and proven; '#' a comment ("# title: the game's")"""
+    """a game version's file: `ADDR SIZE NAME  what it is` (SIZE 2x26: 26 of 2
+    bytes; a routine's: 0), then indented lines saying how it was found and
+    proven (`sums ...`: a record's check sums, ramkit_data.py); '#' a comment ("# title: the game's")"""
 
     def __init__(self, code, folder=None):
         self.code, self.title, self.all = code, "", []
@@ -360,12 +365,12 @@ class Labels:
                     raise KitError("%s:%d: how, before any address" % (self.path, n))
                 self.all[-1].how.append(line.strip())
             else:
-                m = re.match(r"(sram\+)?([0-9A-Fa-f]+)\s+(\d+)\s+(\S+)\s*(.*)$", line)
+                m = re.match(r"(sram\+)?([0-9A-Fa-f]+)\s+(\d+)(?:x(\d+))?\s+(\S+)\s*(.*)$", line)
                 if not m:
                     raise KitError("%s:%d: not `ADDR SIZE NAME  what`: %s" % (self.path, n, line))
-                if self.named(m[4]):
-                    raise KitError("%s:%d: %s is there twice" % (self.path, n, m[4]))
-                self.all.append(Label(int(m[2], 16), int(m[3]), m[4], m[5].strip(), sram=bool(m[1])))
+                if self.named(m[5]):
+                    raise KitError("%s:%d: %s is there twice" % (self.path, n, m[5]))
+                self.all.append(Label(int(m[2], 16), int(m[3]), m[5], m[6].strip(), sram=bool(m[1]), count=int(m[4] or 0)))
         return self
 
     def named(self, name):
@@ -500,12 +505,12 @@ def presses(state):
             save = line[7:]
         elif not line or line[0] == "#":
             continue
-        elif w[0] == "load":
+        elif w[0] == "load" and line != "load step":
             before, was = presses(line[5:].strip())
             out, save = out + before, save or was
         elif line == "save " + name:
             return out, save
-        elif w[0] not in LOOKS:
+        elif w[0] not in LOOKS or line == "save step":   # (reach's, each loaded again: that moves bsnes on a little, so it's part of the way there)
             out.append(line)
     raise KitError("%s: no `save %s` there: another run has been made in that folder since" % (path, name))
 
@@ -559,7 +564,7 @@ def parse_addr(text, labels=None, system=None):
     """(address, size or None) of hex, or a name in the labels"""
     x = labels.named(text) if labels else None
     if x:
-        return x.addr, x.size
+        return x.addr, x.each
     try:
         a = int(text, 16)
     except ValueError:
@@ -779,14 +784,14 @@ def carry(old, new, labels):
         if x.sram or index_of(old[0], x.addr) is None:
             continue
         i = index_of(old[0], x.addr)
-        want = [s.b[i:i + x.size].tobytes() for s in old]
-        n = len(new[0].b) - x.size + 1
+        want = [s.b[i:i + x.each].tobytes() for s in old]
+        n = len(new[0].b) - x.each + 1
         score, kinds = np.zeros(n, np.uint16), np.zeros(n, np.uint16)
         for value in sorted(set(want)):
             some = np.zeros(n, bool)
             for s in (s for s, w in zip(new, want) if w == value):
                 ok = np.ones(n, bool)
-                for k in range(x.size):
+                for k in range(x.each):
                     ok &= s.b[k:n + k] == value[k]
                 score += ok
                 some |= ok
@@ -816,7 +821,7 @@ def carry(old, new, labels):
             how, hits, sure = "not told apart", hits + [i] * (here >= enough), False
         else:
             how = "nowhere: no address has its values"
-        off = [s.name for s, w in zip(new, want) if s.b[hits[0]:hits[0] + x.size].tobytes() != w] if hits else []
+        off = [s.name for s, w in zip(new, want) if s.b[hits[0]:hits[0] + x.each].tobytes() != w] if hits else []
         out.append((x, how, hits, off, sure))
     return out
 
@@ -1027,7 +1032,7 @@ def self_test():
 
     def check(what, got, want):
         if got != want:
-            fails.append("%s: got %r, wanted %r" % (what, got, want))
+            fails.append("%s: got %s, wanted %s" % (what, repr(got)[:400], repr(want)[:400]))
 
     def mem(size=0x20000, **at):
         b = bytearray(size)
@@ -1183,12 +1188,14 @@ def self_test():
         pv = np.zeros(1024 * 512, np.uint16)
         pv[1024 * 10:1024 * 10 + 16] = np.arange(16)
         pv[0] = 0x4321
+        import ramkit_checks
+        left_out = ramkit_checks.run(sys.modules[__name__], check, tmp)
         check("a PlayStation picture by its palette", draw_psx(pv.view(np.uint8), (0, 0, 1, 1), 4, (0, 10))[0].tolist(), rgb15([1, 2, 3, 4]).tolist())
     finally:
         shutil.rmtree(tmp)
     for f in fails:
         print("FAIL", f)
-    print("ramkit self-test: %s" % ("ok" if not fails else "%d failed" % len(fails)))
+    print("ramkit self-test: %s%s" % ("ok" if not fails else "%d failed" % len(fails), " (%s)" % left_out if left_out else ""))
     return 1 if fails else 0
 
 
@@ -1196,7 +1203,7 @@ def self_test():
 
 def build_parser():
     ap = argparse.ArgumentParser(description="Find where a game keeps something, and prove it (docs/MAPPING.md).",
-                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1])
+                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1].replace("Pictures:\n", ramkit_more.HELP + "Pictures:\n" + ramkit_more.PICTURES))
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def cmd(name, *kinds):
@@ -1260,6 +1267,7 @@ def build_parser():
     p.add_argument("--late", type=int, default=0)
     p.add_argument("--long", type=int, default=250)
     p.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ramkit_more.parsers(cmd)
     p = cmd("who")
     p.add_argument("what", nargs="+", metavar="GAME [STATE] SCRIPT WHERE...")
     p.add_argument("--reads", action="store_true")
@@ -1432,6 +1440,9 @@ def main(argv=None):
         print(a.out)
         return 0
 
+    if a.cmd in ramkit_more.NAMES:
+        return ramkit_more.run(sys.modules[__name__], a)
+
     if a.cmd in ("who", "trace"):
         game, rest = split_state(a.what, 3 if a.cmd == "who" else 2)
         if a.cmd == "trace" and len(rest) != 1:
@@ -1460,9 +1471,14 @@ def main(argv=None):
 
     if a.cmd == "watched":
         bad = 0
-        for tag in a.games or [t for t in games.GAMES if games.GAMES[t][5] == "snes" and games.rom(t)]:
+        tags = a.games or [t for t in games.GAMES if games.GAMES[t][5] == "snes" and games.rom(t)]
+
+        def both(tag):
             with tempfile.TemporaryDirectory(prefix="ramkit-") as t:
-                n, wrong, first = same_play(tag, tag if os.path.exists(tag) else games.rom(tag), None, t)
+                return same_play(tag, tag if os.path.exists(tag) else games.rom(tag), None, t)
+        with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+            all_of = list(zip(tags, pool.map(both, tags)))
+        for tag, (n, wrong, first) in all_of:
             bad += bool(wrong)
             print("%-6s %s" % (tag, "%d frames, memory, video memory and picture the same" % n if not wrong else "DIFFERENT in %d of %d frames, the first %d" % (wrong, n, first)), flush=True)
         return 1 if bad else 0
@@ -1493,7 +1509,7 @@ def main(argv=None):
             if not sure or not hits:
                 unsure.append(x.name)
             if hits and sure and not out.named(x.name):
-                out.all.append(Label(new[0].base + hits[0], x.size, x.name, x.what, ["carried from %s (%s%s), not proven here yet" % (labels.code, how, ", in %d of %d snapshots" % (len(both) - len(off), len(both)) if off else "")]))
+                out.all.append(Label(new[0].base + hits[0], x.each, x.name, x.what, count=x.count, how=["carried from %s (%s%s), not proven here yet" % (labels.code, how, ", in %d of %d snapshots" % (len(both) - len(off), len(both)) if off else "")]))
         if astray:
             print("\nSnapshots that don't fit (the other version played out differently there, or keeps something else):")
             for s in sorted(astray, key=lambda s: (-len(astray[s]), s)):
