@@ -4,7 +4,8 @@ What RetroDS is for, which games get a second screen, and what it leaves to
 others. Rewritten Nov 29, 2026. It replaces the Nov 23 plan to grow RetroDS
 into the N64, the GameCube and more; that plan, with its research on cores and
 licences, is in git history (`git show b86e15d:docs/SCOPE.md`). The candidates
-(section 4) were checked again on Dec 15, 2026.
+(section 4) were checked again on Dec 15, 2026; Donkey Kong Country was picked
+from them on Dec 23.
 
 How the second screens are made, and why, is in
 [Philosophy](../wiki/Philosophy.md). This page is about what gets made.
@@ -119,39 +120,37 @@ Their rules: [Super Metroid](games/super-metroid.md),
 | Game | System | State |
 |---|---|---|
 | **Final Fantasy VI** (FF3 US 1.0, 1.1) | SNES | Branch `ff6`, for 1.3. Battle pages drawn in the DS Chrono Trigger layout (status, commands, every list, targets), touch and pad both drive the game's own cursor; outside battle the game's menus are moved over, pad only. RetroAchievements: Rev 1 only (their set refuses 1.0). Audited against the disassembly case by case ([rules](games/final-fantasy-vi.md), [coverage](games/ff6-coverage.md)). Source: [everything8215/ff6](https://github.com/everything8215/ff6) (disassembly, GPL-3.0). |
+| **Donkey Kong Country** (USA 1.0, 1.1, 1.2) | SNES | Picked by the owner, Dec 23, 2026 (#224). In a level, the counters the game shows only for a moment (KONG letters, bananas, lives, animal tokens) and the level's bonus rooms found. On a world's map, the levels reached, with the bonus rooms found in each. Look only. Mostly mapped: nearly everything the pages read from memory, and the save file, was found and proven with the reverse-engineering kit (#46), at the same addresses in all three versions (`tools/labels/`). Still to find: where the level names, the font and the art are in the ROM. On two screens already: no (Dec 15, 2026). |
 
 ### Candidates
 
-Checked Dec 15, 2026 (#55), in the order recommended. Each entry says which
-public sources map the game, what its second screen would show within
-[Philosophy](../wiki/Philosophy.md) (the game's own screens, nothing
-invented), what RetroDS would have to map itself, and whether the game is on
-two screens already. Sources are read for reference only; a source with no
-licence is read the same way. Before a game is started, check again for a
-dual-screen mod or port (section 3). The owner picks; the pick gets its own
-issue.
+For the game after Donkey Kong Country. Checked Dec 15, 2026 (#55), in the
+order recommended. Each entry says which public sources map the game, what
+its second screen would show within [Philosophy](../wiki/Philosophy.md) (the
+game's own screens, nothing invented), what RetroDS would have to map
+itself, and whether the game is on two screens already. Sources are read for
+reference only; a source with no licence is read the same way. Before a game
+is started, check again for a dual-screen mod or port (section 3). The owner
+picks; the pick gets its own issue.
 
 | | Game | System | Mapped by others | Ours to map |
 |---|---|---|---|---|
 | 1 | **Mega Man X** | SNES | Nearly all the second screen reads: three RAM maps that agree, 3,984 named RAM addresses | The pause screen's art; the 1.0 cartridge. The least |
 | 2 | **Donkey Kong Country 2** | SNES | Two disassemblies, the save file's layout | The map screens (their code has no names yet), each level's DK Coin and bonus flags |
-| 3 | **Donkey Kong Country** | SNES | One disassembly with 212 named RAM addresses | The save file, the map screens |
-| 4 | **Silent Hill** | PSX | All code matched; the save's structure laid out | The paper map's marks (unnamed code); the first 3D game |
-| 5 | **Parasite Eve II** | PSX | Complete decompilation, the map screen's code included | Each area's map, drawn by code; two discs |
-| 6 | **Legend of Mana** | PSX | Complete decompilation; pages on the save and the world map | Little to find, much to draw; a very large game |
-| 7 | **EarthBound** | SNES | A disassembly with RAM named; a RAM map | Little; the screen is look only |
-| 8 | **Metal Gear Solid** | PSX | The Japanese *Integral* only | On the US disc, every address |
-| 9 | **Tomba! / Tombi!** | PSX | Everything, and a second screen already | Nothing: recommended to leave to its port |
+| 3 | **Silent Hill** | PSX | All code matched; the save's structure laid out | The paper map's marks (unnamed code); the first 3D game |
+| 4 | **Parasite Eve II** | PSX | Complete decompilation, the map screen's code included | Each area's map, drawn by code; two discs |
+| 5 | **Legend of Mana** | PSX | Complete decompilation; pages on the save and the world map | Little to find, much to draw; a very large game |
+| 6 | **EarthBound** | SNES | A disassembly with RAM named; a RAM map | Little; the screen is look only |
+| 7 | **Metal Gear Solid** | PSX | The Japanese *Integral* only | On the US disc, every address |
+| 8 | **Tomba! / Tombi!** | PSX | Everything, and a second screen already | Nothing: recommended to leave to its port |
 
-**Recommendation: Mega Man X next.** It's the best mapped and the smallest:
-one page (the game's own pause screen, live) and one touch (the weapon,
-through the game's own L and R). A player asked for it (#139), and three
-public maps that agree make it the fairest trial for the
-reverse-engineering kit (#46): mapped blind, then checked. If the next game
-should be one the owner knows best (the order of Dec 9, 2026 names Donkey
-Kong Country), Donkey Kong Country 2 is the pick: more to show than the
-first game, and its save file is already written down, but its map screens
-are ours to work out.
+**Recommendation: Mega Man X after Donkey Kong Country.** It's the best
+mapped of these and the smallest: one page (the game's own pause screen,
+live) and one touch (the weapon, through the game's own L and R), and a
+player asked for it (#139). Donkey Kong Country 2 is second: it has more to
+show, but its map screens, and where each level's DK Coin and bonus rooms
+are kept, are ours to work out. Look at the order again once Donkey Kong
+Country is done: what its pages needed may make the second game cheaper.
 
 #### 1. Mega Man X (SNES, #139)
 
@@ -224,29 +223,7 @@ are ours to work out.
 - **On two screens already:** no. The recompiled port has an Android build
   (one screen).
 
-#### 3. Donkey Kong Country (SNES)
-
-The game the owner's order of Dec 9, 2026 names.
-
-- **Sources:**
-  [Yoshifanatic1's disassembly](https://github.com/Yoshifanatic1/Donkey-Kong-Country-1-Disassembly)
-  (GPL-3.0, USA 1.0, 2021): 212 named RAM addresses (bananas, lives, KONG
-  letters, animal tokens, which Kong); its save map is empty.
-  [DKC-Recomp/DKC-disassembly](https://github.com/DKC-Recomp/DKC-disassembly)
-  (GPL-3.0), unfinished.
-  [Data Crystal's RAM map](https://datacrystal.tcrf.net/wiki/Donkey_Kong_Country_(SNES)/RAM_map)
-  is a stub of four addresses.
-- **Second screen:** thinner than the second game's, by the game's own
-  design: the world's map with each level's name and the "!" the game
-  adds once its bonus rooms are found; KONG letters, bananas, lives and
-  animal tokens. Look only.
-- **Ours to map:** the save file (levels, bonus rooms, the percentage);
-  the map screens.
-- **On two screens already:** no. A recompiled port
-  ([DKC1Recomp](https://github.com/elliotttate/DKC1Recomp), PC and iOS) is
-  one screen.
-
-#### 4. Silent Hill (PSX, #59)
+#### 3. Silent Hill (PSX, #59)
 
 Dropped Nov 29, 2026 for TheYellowBee's dual-screen Android port; back
 since Dec 8, 2026: that port is an APK with no source, though built on
@@ -275,7 +252,7 @@ GPL-3.0 work, and RetroDS would do it in the open, with the original disc.
   (map, status, tap an item to use it; AYN Thor, RG DS, foldables). Still
   no source on Dec 15, 2026. To compare with on the Duo before starting.
 
-#### 5. Parasite Eve II (PSX)
+#### 4. Parasite Eve II (PSX)
 
 - **Sources:**
   [GabeRealB/parasite-eve-2-decomp](https://github.com/GabeRealB/parasite-eve-2-decomp)
@@ -289,9 +266,7 @@ GPL-3.0 work, and RetroDS would do it in the open, with the original disc.
 - **On two screens already:** no. A PC port
   ([pe2-pc-port](https://github.com/Snaity-CORE/pe2-pc-port)), one screen.
 
-#### 6. Legend of Mana (PSX)
-
-Suggested as the reverse-engineering kit's trial game (#46).
+#### 5. Legend of Mana (PSX)
 
 - **Sources:** [celophi/lom-decomp](https://github.com/celophi/lom-decomp)
   (MIT): all code matched for the USA (`SLUS-01013`) and Japanese discs;
@@ -305,7 +280,7 @@ Suggested as the reverse-engineering kit's trial game (#46).
   [lom-native](https://github.com/celophi/lom-native) is a PC port (one
   screen, experimental).
 
-#### 7. EarthBound (SNES)
+#### 6. EarthBound (SNES)
 
 Settled: stays a candidate, behind the games whose second screen does more.
 
@@ -324,7 +299,7 @@ Settled: stays a candidate, behind the games whose second screen does more.
   [EarthBound Companion](https://github.com/rages4calm/earthbound-companion)),
   one screen.
 
-#### 8. Metal Gear Solid (PSX)
+#### 7. Metal Gear Solid (PSX)
 
 Settled: parked until the owner says which disc.
 
@@ -336,7 +311,7 @@ Settled: parked until the owner says which disc.
   item, chosen by touch (what the quick-select does).
 - **Ours to map:** on the US disc, every address again.
 
-#### 9. Tomba! / Tombi! (PSX)
+#### 8. Tomba! / Tombi! (PSX)
 
 Recommended: leave it to its port (section 3, point 3). The owner's call:
 it's a port, not the real game.
@@ -404,8 +379,8 @@ Alongside the games, in rough order:
    save on a cartridge, and a Symphony of the Night card on a PlayStation?
    It's the one test only your hardware can do, and the best proof for the
    README.
-2. **The next game**: Mega Man X (recommended), or one you know best,
-   Donkey Kong Country 2 or the first game? Section 4 has the ranking.
+2. **The game after Donkey Kong Country**: Mega Man X (recommended), or
+   Donkey Kong Country 2? Section 4 has the ranking.
 3. **Tomba! / Tombi!**: leave it to its port, which has a second screen on
    Android already (recommended), or do the real game anyway, as with
    Silent Hill?
