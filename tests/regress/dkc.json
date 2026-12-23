@@ -9,7 +9,7 @@
     "DKC-4",
     "DKC-6"
    ],
-   "expect": "From power-on with no save: at the title the second screen shows the logo, the title screen's own picture; the same at the file select and the players' screen; a new game starts on the island's map, and the page is KONGO JUNGLE's with Jungle Hijinxs alone (the Kremling's head, 0/2), the bananas at 0 and 5 lives; into the world, the same page.",
+   "expect": "From power-on with no save: at the title the second screen shows the logo, the title screen's own picture, 4:3 and as tall as the screen, as the game screen shows it; the same at the file select and the players' screen; a new game starts on the island's map, and the page is KONGO JUNGLE's with Jungle Hijinxs alone (the Kremling's head, 0/2), the bananas at 0 and 5 lives; into the world, the same page.",
    "fresh_boot": true,
    "script": [
     "900 START",
@@ -184,6 +184,20 @@
    ]
   },
   {
+   "id": "dkc-reptile-rumble-first-spot",
+   "rules": [
+    "DKC-1",
+    "DKC-2"
+   ],
+   "expect": "Reptile Rumble has two spots on its map. B on the first, coming from Cranky's: the level page with Reptile Rumble's name and 3/3, not the logo (the owner, on the Duo, Dec 24, 2026).",
+   "state": "map-reptile-rumble-first-spot",
+   "script": [
+    "30 B",
+    "33 -",
+    "330 SHOT:level"
+   ]
+  },
+  {
    "id": "dkc-contest",
    "rules": [
     "DKC-8"
@@ -349,6 +363,62 @@
    ],
    "expect": "The \"!\" and the head on every level's row as the game's own map has them, for flags with none, some and all of its rooms.",
    "check": "dkcmap"
+  },
+  {
+   "id": "dkc-check-enter-1",
+   "rules": [
+    "DKC-1",
+    "DKC-2",
+    "DKC-6"
+   ],
+   "check": "dkcenter",
+   "part": [
+    1,
+    4
+   ],
+   "expect": "B on every spot of the maps, each level from each place it can begin at, each boss: the page is that level's, by the name the game's map shows; the logo at Cranky's, Funky's and Candy's (part 1 of 4)."
+  },
+  {
+   "id": "dkc-check-enter-2",
+   "rules": [
+    "DKC-1",
+    "DKC-2",
+    "DKC-6"
+   ],
+   "check": "dkcenter",
+   "part": [
+    2,
+    4
+   ],
+   "expect": "B on every spot of the maps, each level from each place it can begin at, each boss: the page is that level's, by the name the game's map shows; the logo at Cranky's, Funky's and Candy's (part 2 of 4)."
+  },
+  {
+   "id": "dkc-check-enter-3",
+   "rules": [
+    "DKC-1",
+    "DKC-2",
+    "DKC-6"
+   ],
+   "check": "dkcenter",
+   "part": [
+    3,
+    4
+   ],
+   "expect": "B on every spot of the maps, each level from each place it can begin at, each boss: the page is that level's, by the name the game's map shows; the logo at Cranky's, Funky's and Candy's (part 3 of 4)."
+  },
+  {
+   "id": "dkc-check-enter-4",
+   "rules": [
+    "DKC-1",
+    "DKC-2",
+    "DKC-6"
+   ],
+   "check": "dkcenter",
+   "part": [
+    4,
+    4
+   ],
+   "expect": "B on every spot of the maps, each level from each place it can begin at, each boss: the page is that level's, by the name the game's map shows; the logo at Cranky's, Funky's and Candy's (part 4 of 4)."
   },
   {
    "id": "dkc-check-hide",

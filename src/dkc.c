@@ -107,7 +107,8 @@ struct Dkc {
 		int n;
 	} world[WORLDS];
 	int8_t spotWorld[256];          /* each spot's world, on its own map or the island's; -1 none */
-	bool isLevel[256];              /* a level or a boss with a place on a map */
+	uint8_t levelOf[256];           /* the level or boss a map's spot begins; 0 none (a shop, a world). Reptile
+	                                 * Rumble has two spots: from the first the game calls it that, not 01 */
 };
 
 static const uint8_t* at(const Dkc* d, uint32_t cpu) {
@@ -306,13 +307,21 @@ static bool make_worlds(Dkc* d) {
 	for (int i = 0; i < 256; ++i) up[i] = i, d->spotWorld[i] = -1;
 	while (n < 128 && p[n * 3]) {
 		up[root(up, p[n * 3 + 1])] = root(up, p[n * 3 + 2]);
-		d->isLevel[p[n * 3]] = true;
+		d->levelOf[p[n * 3]] = p[n * 3];
 		++n;
 	}
 	/* the island's spots are joined to Gang-Plank Galleon's; each path there
 	 * is opened by a boss, and leads on from that boss's world */
 	int island = root(up, SPOT_GALLEON), w = 0;
-	d->isLevel[SPOT_GALLEON] = true;
+	d->levelOf[SPOT_GALLEON] = SPOT_GALLEON;
+	/* a level's other spot has its name */
+	const uint8_t* names = at(d, d->v->names);
+	for (int i = 0; i < n * 2; ++i) {
+		int s = p[i / 2 * 3 + 1 + i % 2];
+		for (int k = 0; k < n && !d->levelOf[s]; ++k) {
+			if (names[p[k * 3]] == names[s]) d->levelOf[s] = p[k * 3];
+		}
+	}
 	for (int i = 0; i < n; ++i) {
 		const uint8_t* q = p + i * 3;
 		if (root(up, q[1]) != island || rooms_byte(d, q[0])) continue; /* (Kongo Jungle's own first step is opened by a level) */
@@ -415,8 +424,8 @@ void dkc_state(const Dkc* d, const uint8_t* w, DkcState* st) {
 	if (st->lives < 0) st->lives = 0;
 	if (st->lives > 99) st->lives = 99;
 	if (routine == d->v->level || routine == d->v->busy) {
-		int l = w[RAM_LEVEL];
-		if (!d->isLevel[l]) return;
+		int l = d->levelOf[w[RAM_LEVEL]];
+		if (!l) return;
 		st->page = DKC_LEVEL;
 		st->level = l;
 		if (u16(w + RAM_PLACE_FLAGS) & PLACE_ANIMAL_BONUS) st->bananas = u16(w + RAM_BANANAS_KEPT);
@@ -442,7 +451,7 @@ void dkc_state(const Dkc* d, const uint8_t* w, DkcState* st) {
 		int l = d->world[k].level[i], f = w[RAM_FLAGS + l], r = rooms_byte(d, l);
 		/* DKC-4: a world's levels are one path: each is reached once the one
 		 * before is beaten (the first, once its world is) */
-		bool open = i == 0 || f & 1 || spot == l || w[RAM_FLAGS + d->world[k].level[i - 1]] & 1;
+		bool open = i == 0 || f & 1 || d->levelOf[spot] == l || w[RAM_FLAGS + d->world[k].level[i - 1]] & 1;
 		if (!open) continue;
 		DkcRow* q = &st->row[st->nRows++];
 		q->level = (uint8_t) l;

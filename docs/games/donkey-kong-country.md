@@ -6,7 +6,7 @@
 | Dumps | `C946DCA0` "Donkey Kong Country (USA)"; `3EAA5697` "(USA) (Rev 1)"; `762AF827` "(USA) (Rev 2)" (4 MB, 2 KB battery RAM) |
 | Module | `dkcModule`, the row at the end of `src/game_dkc.c` (its setting on This game, its hooks) |
 | Code | `src/dkc.c` (the tables, the art, the pages laid out, the counters' sprites), `src/game_dkc.c` (a play session). `tools/dkc_save.py` makes test saves |
-| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 24 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
+| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 29 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
 | Status | Rules agreed with the owner Dec 23, 2026; built and checked on the PC the same day (#224), not yet on the Duo |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
@@ -42,7 +42,7 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 
 **DKC-5. The bonus rooms and the "!" are the game's.** A room counts as found when the game marks it found: on going in, kept in the save. How many a level has comes from the cartridge, never from a table of RetroDS's. The "!" comes exactly when the game's map writes it: the level beaten and every bonus room found. A level with no bonus rooms has it once beaten. A boss never has it.
 
-**DKC-6. The logo everywhere else.** It is the title screen's picture, whole: the Kongs are drawn through its letters. Shown at the title, the opening, the file select, the players' screen, Cranky, Funky, Candy, the game over, the credits, and at Gang-Plank Galleon's place on the island's map, which is in no world. Also whenever RetroDS can't tell which level or world it is.
+**DKC-6. The logo everywhere else.** It is the title screen's picture, whole: the Kongs are drawn through its letters; shown 4:3, as the game's screen shows it (with Second screen scale on Pixel Perfect, its own square pixels). Shown at the title, the opening, the file select, the players' screen, Cranky, Funky, Candy, the game over, the credits, and at Gang-Plank Galleon's place on the island's map, which is in no world. Also whenever RetroDS can't tell which level or world it is.
 
 **DKC-7. The game's own counters, off the game's screen.** While the second screen shows the level page, the game's screen leaves out the bananas, the KONG letters and the lives that slide in at its top, and the row of tokens there after one is collected. A letter or token just picked up is still seen rising, and goes as it reaches its place; on the page it lights up at that moment. A row on This game brings them all back: **Game screen counters**, *Hide* (the default) or *Show*.
 
@@ -95,7 +95,7 @@ The memory is in `tools/labels/` (`docs/mapping-control.md` says how each was pr
 
 - **The "!":** the game counts the bits 01 to 40 of a level's flags (beaten, and each room) and compares the count with the byte above; equal, and not 0, is "!". Bit 80 isn't counted: it says Diddy was in front, and picks the head on the map (seen, Dec 23: a level flagged 01 has Donkey's head, 81 Diddy's).
 - **A world's levels** follow from the paths: the spots joined to each other. The six worlds have 5, 5, 6, 6, 6 and 5 levels and a boss each.
-- **Reptile Rumble has two spots** on its map (`EA`, `01`), one level: one row.
+- **Reptile Rumble has two spots** on its map (`EA`, `01`), one level: one row, one page. Entered from the first, `level` holds `EA`; a spot is matched to its level by its name. It's the only level like that (all 169 ways into the maps' spots tried, `dkcenter`; the owner found it on the Duo, Dec 24, 2026: the logo in its place).
 - **Gang-Plank Galleon** (`68`) is on the island, in no world.
 - **The game's counters** are sprites: a banana at 16, 8 with its digits right of it; the letters around 84 to 172, 12; the balloon at 192, 9 with its digits from 215. The lives and letters slide in and out, and the balloon's tiles move about in video memory: a place alone doesn't name them, so they are told by the game's own object for them (kind 41 a letter of the row, state 5 the one rising; 45 a token, state 1 rising, 2 the row; `7E1E25` the balloon's slot). The objects are 58 slots, not 26: the letters are in the last 32. The game draws the whole row of tokens with the newest one's tiles, itself last.
 - **All four letters taken:** the game clears their bits and sets 10 till the level is left; the page keeps the four lit.

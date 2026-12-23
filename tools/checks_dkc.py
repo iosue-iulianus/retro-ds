@@ -10,6 +10,10 @@ Donkey Kong Country (docs/games/donkey-kong-country.md; test-data/donkey-kong-co
              the counters, tokens, barrel, heads, a name, the logo
   dkcmap     DKC-5: the "!" and the head on every level's row as the game's own
              map has them, for flags with none, some and all of its rooms
+  dkcenter   DKC-1, 2: B on every spot of the maps, each level from each place
+             it can begin at (its Star Barrel, out of its bonus rooms) and each
+             boss: the page is that level's, by the name the game's map shows
+             (part k of n)
   dkchide    DKC-7: what's left out of the game's picture is its counters and
              nothing else, frame by frame, as a letter and a token are
              collected; the game itself runs the same
@@ -20,7 +24,7 @@ import re
 import numpy as np
 from PIL import Image
 
-from check_lib import REPO, harness, report
+from check_lib import REPO, check_part, harness, report
 
 DKC = "donkey-kong-country"
 VERSIONS = (("1.0", "(USA).sfc", 0xE6B1), ("1.1", "(USA) (Rev 1).sfc", 0xE6B2), ("1.2", "(USA) (Rev 2).sfc", 0xE677))
@@ -151,6 +155,41 @@ def dkc_map(rom, data, out):
     report("dkcmap", len(blocks) == len(want) and not bad and bangs > 30, "%d levels in %d ways, %d with the game's \"!\"%s" % (len(levels), len(want), bangs, "; unlike it: " + ", ".join(bad[:6]) if bad else ""))
 
 
+def dkc_enter(rom, data, out):
+    d = os.path.join(data, DKC)
+    r = open(rom, "rb").read()
+    names, levels_of, ways = r[0x38A07A:0x38A17A], r[0x3CBABA:0x3CBBBA], r[0x389853:]
+    ways = ways[:ways.index(0)]
+
+    def name(place):   # (as the game's map writes it)
+        at = 0x380000 | int.from_bytes(r[0x38A1E2 + 2 * names[place]:][:2], "little")
+        text = ""
+        while not r[at] & 0x80:
+            text, at = text + chr(r[at]), at + 1
+        return text + chr(r[at] & 0x7F)
+
+    # (every spot but the worlds' on the island)
+    spots = sorted({s for i in range(0, len(ways), 3) for s in ways[i + 1:i + 3]} - {0xE6, 0xE7, 0xE8, 0xE9, 0xEB, 0xEC, 0xED})
+    levels = {ways[i] for i in range(0, len(ways), 3)} | {0x68}
+    starts = [(s, None) for s in spots] + [(levels_of[p], p) for p in range(0xE6) if levels_of[p] in levels and p != levels_of[p]]
+    k, n = check_part()
+    mine = [x for i, x in enumerate(starts) if i % n == k - 1]
+    lines = []
+    for spot, start in mine:
+        lines += ["load %s/map-everything.state" % d, "wait 1", "poke 7E003E 1 0x%02X" % spot]
+        if start is not None:
+            lines.append("poke 7E%04X 1 0x%02X" % (0xF9FC + spot, start))
+        lines += ["tap B", "wait 330", "dkc state"]
+    got = [x for x in harness(rom, out, lines, "enter").splitlines() if re.match(r"dkc (level|logo|world)", x)]
+    bad = []
+    for (spot, start), g in zip(mine, got):
+        shop = spot in (0xEE, 0xEF) or spot >= 0xF0
+        want = "dkc logo" if shop else "dkc level %s " % name(spot)
+        if not g.startswith(want):
+            bad.append("%s (%02X%s): %s" % (name(spot), spot, "" if start is None else " from %02X" % start, g[4:30]))
+    report("dkcenter", len(got) == len(mine) and not bad, "%d ways into the maps' %d spots, each on its own page%s" % (len(mine), len(spots), "; not: " + "; ".join(bad) if bad else ""))
+
+
 def dkc_hide(rom, data, out):
     d = os.path.join(data, DKC)
     letter = ["hold RIGHT+Y 1", "hold RIGHT+Y+B 19", "hold RIGHT+Y 24"]
@@ -196,5 +235,6 @@ CHECKS = {
     "dkctables": ("dkc", dkc_tables),
     "dkcart": ("dkc", dkc_art),
     "dkcmap": ("dkc", dkc_map),
+    "dkcenter": ("dkc", dkc_enter),
     "dkchide": ("dkc", dkc_hide),
 }
