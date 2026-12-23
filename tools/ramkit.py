@@ -1450,7 +1450,7 @@ def main(argv=None):
         labels = Labels(a.code or game_code(game.rom))
         where = [parse_where(w, labels) for w in rest[1:]]
         with tempfile.TemporaryDirectory(prefix="ramkit-") as t:
-            log, hits = watched_run(game, rest[0], a.out or t, where, "w" + "r" * a.reads + "x" * a.runs, a.before, a.save)
+            log, hits = watched_run(game, rest[0], a.out or t, where, "w" + "r" * getattr(a, "reads", 0) + "x" * getattr(a, "runs", 0), getattr(a, "before", ""), a.save)
         print(re.sub(r"(?m)^(?!peek |until |trace |watch).*\n?", "", log), end="")
         if a.cmd == "who":
             show_who(reader(game, labels), hits, where, a.all, a.max)
