@@ -30,7 +30,11 @@ extern int picW, picH;       /* the game's picture as shown (256 x 224 or 239) *
 int game_screen(void);       /* the screen the game is on */
 
 /* save states' RetroDS block (game.c) */
-struct Blob { uint8_t* p; size_t n, cap; }; /* (Blob: modules.h) */
+struct Blob { /* (Blob: modules.h) */
+	uint8_t* p;
+	size_t n, cap;
+	bool log; /* for the bug log's state each second, on the game's thread: nothing slow (#220) */
+};
 void blob_add(Blob* b, const void* d, size_t n);
 void blob_u32(Blob* b, uint32_t v);
 void blob_section(Blob* b, const char* tag, const void* d, size_t n);

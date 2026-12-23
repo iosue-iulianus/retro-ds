@@ -44,5 +44,8 @@
  },
  "alttp-title-sword": {
   "after": "85ec43c11f071919d13793a39d30acdffdd0871107e7518ab710d2e3cd77ff0b"
+ },
+ "alttp-walk-bug-log": {
+  "map": "780e00ff0073f37b9f23e4748f1c99ec1f8af7836012ca178bc52734b5906eff"
  }
 }
