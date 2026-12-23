@@ -115,7 +115,7 @@ NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.m
              "scripts/pr-check.sh",
              "tools/regress_changed.py", "tools/social_clip.py", "tools/i18n.py", "tools/make_*.py", "tools/embed_*.py", "tools/hooks/*",
              # (tools the suite doesn't run: by hand, for research, on the Duo or for the owner's mockups)
-             "tools/ramkit*.py", "tools/labels/*", "tools/sharkport.py", "tools/logo_transparent.py", "tools/mockups.py", "tools/sheet.py", "tools/duo_run.py",
+             "tools/ramkit*.py", "tools/labels/*", "tools/harness_watch.c", "scripts/cores/bsnes-watch.patch", "tools/sharkport.py", "tools/logo_transparent.py", "tools/mockups.py", "tools/sheet.py", "tools/duo_run.py",
              "tools/suite_check.py", "tests/regress/unfix/*",
              # (the theme check's: it isn't the suite's, UI says when it's run)
              "tests/theme-known.json",

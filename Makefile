@@ -138,7 +138,7 @@ tools: build/host/retrods-harness
 # The harness (tools/retrods-harness.c): two copies of the core driven by a
 # script, for finding a game's addresses and timing captures; each game's
 # own commands in tools/harness_<game>.c. Needs libpng.
-HARNESS_SRC := tools/retrods-harness.c tools/harness_alttp.c tools/harness_ff6.c tools/harness_ra.c tools/harness_sm.c tools/harness_smw.c tools/harness_sotn.c tools/harness_yi.c tools/png.c \
+HARNESS_SRC := tools/retrods-harness.c tools/harness_alttp.c tools/harness_ff6.c tools/harness_ra.c tools/harness_sm.c tools/harness_smw.c tools/harness_sotn.c tools/harness_watch.c tools/harness_yi.c tools/png.c \
                src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c
 HARNESS_LIBS := $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
 HARNESS_CC   = $(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include
