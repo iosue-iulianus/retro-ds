@@ -1749,6 +1749,10 @@ msgid "Game screen"
 msgstr ""
 
 #: src/config.c
+msgid "Game screen counters"
+msgstr ""
+
+#: src/config.c
 msgid "Game screen scale"
 msgstr ""
 
@@ -1834,6 +1838,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Hide"
+msgstr ""
+
+#: src/config.c
+msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr ""
 
 #: src/config.c
@@ -1926,6 +1934,10 @@ msgstr ""
 
 #: src/library.c
 msgid "In a game, tap the game screen or press Home: save and load states, settings for one game or all of them, cheats and screenshots."
+msgstr ""
+
+#: src/game_dkc.c
+msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr ""
 
 #: src/library.c

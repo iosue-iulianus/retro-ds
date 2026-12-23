@@ -54,6 +54,7 @@ typedef struct EmuCore {
 	void* (*get_memory_data)(unsigned);
 	size_t (*get_memory_size)(unsigned);
 	void (*hide)(int, int, int); /* RetroDS's bsnes patch: retrods_hide (NULL in other cores) */
+	void (*hide_sprites)(const int*, int); /* the same: retrods_hide_sprites */
 	/* RetroDS's Flycast patch: the VMU's screen, 48 x 32 bytes (0: a lit
 	 * pixel), the last row first, and how often the game has written it */
 	const uint8_t* (*vmu_screen)(int, uint64_t*);
@@ -1143,6 +1144,8 @@ bool emu_open(Emu* e, const char* romPath, const char* savePath, bool audio) {
 	LOAD_SYM(c, get_memory_size);
 	*(void**) &c->hide = dlsym(c->handle, "retrods_hide"); /* (optional) */
 	if (c->hide) c->hide(0, -1, -1);
+	*(void**) &c->hide_sprites = dlsym(c->handle, "retrods_hide_sprites");
+	if (c->hide_sprites) c->hide_sprites(NULL, 0);
 	*(void**) &c->vmu_screen = dlsym(c->handle, "retrods_vmu_screen"); /* (optional: Flycast's) */
 	if (c->api_version() != RETRO_API_VERSION) {
 		fprintf(stderr, "emu: the core has libretro API %u, not %u\n", c->api_version(), RETRO_API_VERSION);
@@ -1804,6 +1807,12 @@ const uint8_t* emu_vmu_screen(Emu* e, uint64_t* writes) {
 bool emu_hide(Emu* e, int bg3Lines, int objX, int objY) {
 	if (!e || !e->core || !e->core->hide) return false;
 	e->core->hide(bg3Lines, objX, objY);
+	return true;
+}
+
+bool emu_hide_sprites(Emu* e, const int (*rules)[7], int n) {
+	if (!e || !e->core || !e->core->hide_sprites) return false;
+	e->core->hide_sprites(n > 0 ? rules[0] : NULL, n);
 	return true;
 }
 

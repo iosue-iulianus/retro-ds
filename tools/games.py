@@ -23,6 +23,7 @@ GAMES = {
     "sm": ("Super Metroid", ["Super Metroid*.smc", "Super Metroid*.sfc"], "super-metroid", "super-metroid.md", "SM", "snes", "--sm"),
     "alttp": ("A Link to the Past", ["Legend of Zelda*Link to the Past*(USA)*.sfc"], "a-link-to-the-past", "a-link-to-the-past.md", "ALTTP", "snes", "--alttp"),
     "smw": ("Super Mario World", ["Super Mario World (USA).sfc"], "super-mario-world", "super-mario-world.md", "SMW", "snes", "--smw"),
+    "dkc": ("Donkey Kong Country", ["Donkey Kong Country (USA).sfc"], "donkey-kong-country", "donkey-kong-country.md", "DKC", "snes", "--dkc"),
     "yi": ("Yoshi's Island", ["Super Mario World 2*Yoshi*(USA).sfc"], "yoshis-island", "yoshis-island.md", "YI", "snes", "--yi"),
     "ff6": ("Final Fantasy VI", ["Final Fantasy III (USA).sfc", "Final Fantasy III (USA) (Rev 1).sfc"], "final-fantasy-vi", "final-fantasy-vi.md", "FF6", "snes", "--ff6"),
     "sotn": ("Symphony of the Night", ["Castlevania - Symphony of the Night (USA)/*.cue", "Castlevania - Symphony of the Night (USA).cue"],

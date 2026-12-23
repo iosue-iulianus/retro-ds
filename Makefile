@@ -46,7 +46,7 @@ endif
 # (EGL: a GPU core's own context, src/emu_gl.c)
 LIBS       := -lSDL2 -lEGL -lz -ldl -lpthread -lm
 
-CORE_SRC   := src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/mapcap.c src/profiles.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c
+CORE_SRC   := src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/mapcap.c src/profiles.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/dkc.c src/yi.c
 # RetroAchievements: rcheevos (MIT), vendored in third_party/rcheevos
 RC_DIR     := third_party/rcheevos
 RC_SRC     := $(wildcard $(RC_DIR)/src/*.c $(RC_DIR)/src/rapi/*.c $(RC_DIR)/src/rcheevos/*.c) $(RC_DIR)/src/rhash/md5.c
@@ -62,7 +62,7 @@ CHDR_OBJ   := $(OUT)/libchdr.o
 CHDR_FLAGS := -fvisibility=hidden -DWANT_RAW_DATA_SECTOR=1 -DWANT_SUBCODE=1 -DVERIFY_BLOCK_CRC=1 -DCHDR_SYSTEM_ZLIB \
               -DZSTDLIB_VISIBLE= -DZSTDERRORLIB_VISIBLE=
 
-APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/page.c src/gamepage.c src/gamesettings.c src/game.c src/pause_menu.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_yi.c src/game_ff6.c src/game_dc.c src/modules.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/menus_data.c src/menus_ra_data.c src/haptics.c src/sound.c src/audiorate.c src/sound_green_common.c src/sound_green_rare.c src/sound_blue_common.c src/sound_blue_rare.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/json.c src/retrodx.c src/update.c src/version.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c src/secret.c src/cocoon.c src/esde.c src/wipe.c src/retrodx_launch.c src/retrodx_launch_data.c src/retrodc_launch.c src/retrodc_launch_data.c src/vmucard.c src/vmusync.c src/vmusync_page.c src/vmupro.c $(CORE_SRC)
+APP_SRC    := src/main.c src/config.c src/i18n.c src/i18n_data.c src/font.c src/ui.c src/library.c src/mapper.c src/hotkeys.c src/folderpick.c src/page.c src/gamepage.c src/gamesettings.c src/game.c src/pause_menu.c src/game_sm.c src/game_alttp.c src/game_sotn.c src/game_smw.c src/game_dkc.c src/game_yi.c src/game_ff6.c src/game_dc.c src/modules.c src/paths.c src/image.c src/brand_data.c src/icons_data.c src/menus_data.c src/menus_ra_data.c src/haptics.c src/sound.c src/audiorate.c src/sound_green_common.c src/sound_green_rare.c src/sound_blue_common.c src/sound_blue_rare.c src/bezel.c src/bezel_logo.c src/logo.c src/cheats.c src/textfont.c src/fonts_data.c src/ra.c src/ra_game.c src/http.c src/sha256.c src/json.c src/retrodx.c src/update.c src/version.c src/clocks.c src/clip.c src/sgdb.c src/sgdb_ui.c src/secret.c src/cocoon.c src/esde.c src/wipe.c src/retrodx_launch.c src/retrodx_launch_data.c src/retrodc_launch.c src/retrodc_launch_data.c src/vmucard.c src/vmusync.c src/vmusync_page.c src/vmupro.c $(CORE_SRC)
 # ANDROIDTEST=1: the desktop Android build (tools/androidtest/build.sh runs
 # it, OUT=build/androidtest): the app compiled as for Android, with the
 # stand-ins for src/android.c's Java glue, and stubs_clip.c for clip.c's
@@ -138,8 +138,8 @@ tools: build/host/retrods-harness
 # The harness (tools/retrods-harness.c): two copies of the core driven by a
 # script, for finding a game's addresses and timing captures; each game's
 # own commands in tools/harness_<game>.c. Needs libpng.
-HARNESS_SRC := tools/retrods-harness.c tools/harness_alttp.c tools/harness_ff6.c tools/harness_ra.c tools/harness_sm.c tools/harness_smw.c tools/harness_sotn.c tools/harness_yi.c tools/png.c \
-               src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/yi.c src/ra_game.c
+HARNESS_SRC := tools/retrods-harness.c tools/harness_alttp.c tools/harness_dkc.c tools/harness_ff6.c tools/harness_ra.c tools/harness_sm.c tools/harness_smw.c tools/harness_sotn.c tools/harness_yi.c tools/png.c \
+               src/emu.c src/emu_gl.c src/system.c src/disc.c src/sotn.c src/ff6.c src/patch.c src/smmap.c src/alttp.c src/alttp_dungeon.c src/smw.c src/dkc.c src/yi.c src/ra_game.c
 HARNESS_LIBS := $(RC_OBJ) build/host/libchdr.o -lpng -lEGL -lz -ldl -lpthread -lm
 HARNESS_CC   = $(CC) $(CFLAGS) -I$(RC_DIR)/include -I$(RC_DIR)/src -I$(CHDR_DIR)/include
 HARNESS_OBJ  := $(patsubst %.c,build/host/harness/%.o,$(HARNESS_SRC))

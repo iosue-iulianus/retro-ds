@@ -4347,3 +4347,12 @@ msgstr "Duo에서 Yoshi's Island의 런어헤드 2프레임에는 성능 모드 
 
 msgid "Your clips and screenshots of this game, newest first."
 msgstr "이 게임의 클립과 스크린샷, 최신순."
+
+msgid "Game screen counters"
+msgstr "게임 화면의 카운터"
+
+msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
+msgstr "숨기기: 바나나, KONG 글자, 토큰, 목숨은 두 번째 화면에만 표시합니다."
+
+msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
+msgstr "스테이지에서는 바나나, KONG 글자, 동물 토큰, 목숨, 찾은 보너스 방을, 지도에서는 그 월드의 스테이지와 아직 찾지 못한 보너스 방을 보여 줍니다."

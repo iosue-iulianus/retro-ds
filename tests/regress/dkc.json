@@ -1,0 +1,369 @@
+{
+ "game": "dkc",
+ "cases": [
+  {
+   "id": "dkc-fresh-boot",
+   "rules": [
+    "DKC-1",
+    "DKC-3",
+    "DKC-4",
+    "DKC-6"
+   ],
+   "expect": "From power-on with no save: at the title the second screen shows the logo, the title screen's own picture; the same at the file select and the players' screen; a new game starts on the island's map, and the page is KONGO JUNGLE's with Jungle Hijinxs alone (the Kremling's head, 0/2), the bananas at 0 and 5 lives; into the world, the same page.",
+   "fresh_boot": true,
+   "script": [
+    "900 START",
+    "903 -",
+    "1100 SHOT:title",
+    "1101 START",
+    "1104 -",
+    "1300 START",
+    "1303 -",
+    "1500 SHOT:files",
+    "1501 B",
+    "1504 -",
+    "1700 SHOT:players",
+    "1701 B",
+    "1704 -",
+    "2200 SHOT:island",
+    "2201 PEEK:7E003E,1",
+    "2202 B",
+    "2205 -",
+    "2600 SHOT:world",
+    "2601 PEEK:7E003E,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on the island, at Kongo Jungle",
+     "match": "script: peek 7E003E: EC"
+    },
+    {
+     "type": "log",
+     "what": "on Kongo Jungle's map, at Jungle Hijinxs",
+     "match": "script: peek 7E003E: 16"
+    }
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dkc-level-page",
+   "rules": [
+    "DKC-2",
+    "DKC-9"
+   ],
+   "expect": "In Barrel Cannon Canyon with K and O, 86 bananas, 7 lives and some tokens: the name; K and O in color, N and G grey; the banana with 86, the barrel with 0/2, the balloon with 7; Rambi 2, Enguarde 1, Expresso grey with a grey 0, Winky 1; all on the file select's green leaves, which fill the wide screen with no seam.",
+   "state": "level-part-collected",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-level-page-lower-screen",
+   "rules": [
+    "DKC-2",
+    "DKC-9"
+   ],
+   "expect": "The same with the game on the top screen: the page on the 4:3 screen below, as the mockup the owner picked.",
+   "state": "level-part-collected",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-level-nothing-collected",
+   "rules": [
+    "DKC-2"
+   ],
+   "expect": "Barrel Cannon Canyon just entered: four grey letters, 0 bananas, 0/2, 5 lives, four grey tokens each with a grey 0.",
+   "state": "level-barrel-cannon-canyon",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-level-no-rooms",
+   "rules": [
+    "DKC-2"
+   ],
+   "expect": "Coral Capers has no bonus rooms: no barrel and no 0/0, the bananas and the lives closer together in its place.",
+   "state": "level-coral-capers",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-boss",
+   "rules": [
+    "DKC-2"
+   ],
+   "expect": "Very Gnawty's Lair: the name, the bananas and lives, the tokens, a size bigger and spread evenly; no letters, no barrel, no hole where they'd be.",
+   "state": "boss-very-gnawty",
+   "script": [
+    "30 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-world-page",
+   "rules": [
+    "DKC-3",
+    "DKC-4",
+    "DKC-5"
+   ],
+   "expect": "Kongo Jungle partly played: five rows, Jungle Hijinxs! 2/2 with Donkey's head, Ropey Rampage 1/2, Reptile Rumble! 3/3 and Coral Capers! (no count: it has no rooms) with Diddy's, Barrel Cannon Canyon 0/2 with the Kremling's; nothing about Very Gnawty's Lair, not reached yet; the bananas and lives below.",
+   "state": "map-world-1",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-world-seven-rows",
+   "rules": [
+    "DKC-3"
+   ],
+   "expect": "Vine Valley with all seven rows, Bumble B Rumble the last with the Kremling's head and no count: all on the screen, none touching the counters below.",
+   "state": "map-world-3-seven",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-world-seven-rows-lower-screen",
+   "rules": [
+    "DKC-3",
+    "DKC-9"
+   ],
+   "expect": "The same on the 4:3 screen.",
+   "state": "map-world-3-seven",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-world-everything",
+   "rules": [
+    "DKC-3",
+    "DKC-5"
+   ],
+   "expect": "Chimp Caverns with everything found: a \"!\" on its five levels, none on Necky's Revenge, a beaten boss.",
+   "state": "map-everything",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-island",
+   "rules": [
+    "DKC-1",
+    "DKC-3"
+   ],
+   "expect": "On the island's map at Monkey Mines: Monkey Mines' page, not the logo.",
+   "state": "map-island-monkey-mines",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-map-to-level",
+   "rules": [
+    "DKC-1"
+   ],
+   "expect": "B on Barrel Cannon Canyon: the world page stays while the map fades, then the level page. The logo is never between the two.",
+   "state": "map-world-1",
+   "script": [
+    "30 B",
+    "33 -",
+    "34 SHEET:into,154,10",
+    "300 SHOT:level"
+   ]
+  },
+  {
+   "id": "dkc-contest",
+   "rules": [
+    "DKC-8"
+   ],
+   "expect": "A contest, the first player losing a life in Barrel Cannon Canyon: the first player's page before, then the map is the second player's turn and so is the page: Jungle Hijinxs 1/2 with Diddy's head and Ropey Rampage.",
+   "state": "level-contest",
+   "script": [
+    "30 SHOT:first",
+    "40 RIGHT",
+    "100 -",
+    "160 RIGHT",
+    "220 -",
+    "280 RIGHT",
+    "340 -",
+    "400 RIGHT",
+    "460 -",
+    "520 RIGHT",
+    "580 -",
+    "640 RIGHT",
+    "700 -",
+    "760 RIGHT",
+    "820 -",
+    "880 RIGHT",
+    "940 -",
+    "1240 SHOT:second",
+    "1241 PEEK:7E0044,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the second player's turn",
+     "match": "script: peek 7E0044: 01"
+    }
+   ]
+  },
+  {
+   "id": "dkc-team",
+   "rules": [
+    "DKC-8"
+   ],
+   "expect": "A team of two: Kongo Jungle's page as one player has it.",
+   "state": "map-team",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-letter-counters-hidden",
+   "rules": [
+    "DKC-7",
+    "DKC-2"
+   ],
+   "expect": "K picked up in Jungle Hijinxs: it's seen rising (its first picture), then gone from the game's screen, and K is in color on the page. The bananas' counter, on the game's screen at this moment, isn't there.",
+   "state": "level-jungle-hijinxs-before-k",
+   "script": [
+    "10 Y+RIGHT",
+    "11 Y+RIGHT+B",
+    "30 Y+RIGHT",
+    "42 SHOT:rising",
+    "54 -",
+    "66 SHOT:after"
+   ]
+  },
+  {
+   "id": "dkc-letter-counters-shown",
+   "rules": [
+    "DKC-7"
+   ],
+   "expect": "The same with Game screen counters on Show: the banana with 3 and the K stay on the game's screen as the game draws them; the page is the same.",
+   "state": "level-jungle-hijinxs-before-k",
+   "settings": {
+    "dkc_hide_counters": 0
+   },
+   "script": [
+    "10 Y+RIGHT",
+    "11 Y+RIGHT+B",
+    "30 Y+RIGHT",
+    "42 SHOT:rising",
+    "54 -",
+    "66 SHOT:after"
+   ]
+  },
+  {
+   "id": "dkc-letter-run-ahead",
+   "rules": [
+    "DKC-7"
+   ],
+   "expect": "The same with Run-ahead at 2 frames, the Duo's default: the K rising, then gone; no counter flashes up in between.",
+   "state": "level-jungle-hijinxs-before-k",
+   "settings": {
+    "run_ahead": 2
+   },
+   "script": [
+    "10 Y+RIGHT",
+    "11 Y+RIGHT+B",
+    "30 Y+RIGHT",
+    "38 SHEET:k,74,4",
+    "76 -"
+   ]
+  },
+  {
+   "id": "dkc-this-game",
+   "rules": [
+    "DKC-7"
+   ],
+   "expect": "The pause menu's This game page has Game screen counters, on Hide; the page stays on the second screen. The menu's time of day, top left, is left out of the comparison.",
+   "state": "level-part-collected",
+   "script": [
+    "30 HOME",
+    "34 -",
+    "50 R",
+    "54 -",
+    "70 SHOT:row"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "dkc-check-tables",
+   "rules": [
+    "DKC-3",
+    "DKC-5",
+    "DKC-11"
+   ],
+   "expect": "The worlds, their levels in order and their bonus rooms as the rules page has them, and the same tables, art and logo in 1.0, 1.1 and 1.2; from the same save, the same pages on the map and in a level, and the logo at the title.",
+   "check": "dkctables"
+  },
+  {
+   "id": "dkc-check-art",
+   "rules": [
+    "DKC-2",
+    "DKC-6",
+    "DKC-9"
+   ],
+   "expect": "Each picture on the pages, the logo and the background pixel for pixel as the game draws them.",
+   "check": "dkcart"
+  },
+  {
+   "id": "dkc-check-map",
+   "rules": [
+    "DKC-3",
+    "DKC-5"
+   ],
+   "expect": "The \"!\" and the head on every level's row as the game's own map has them, for flags with none, some and all of its rooms.",
+   "check": "dkcmap"
+  },
+  {
+   "id": "dkc-check-hide",
+   "rules": [
+    "DKC-7",
+    "DKC-10"
+   ],
+   "expect": "What's left out of the game's picture as a letter, a fourth letter and tokens are collected is its counters and nothing else, frame by frame; the game's memory the same as without.",
+   "check": "dkchide"
+  },
+  {
+   "id": "dkc-soak",
+   "rules": [
+    "DKC-10"
+   ],
+   "expect": "2500 ticks of seeded random taps, swipes and pad presses in a level, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
+   "heavy": true,
+   "state": "level-part-collected",
+   "soak": {
+    "ticks": 2500,
+    "seed": 7
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing written to the game (DKC-10)",
+     "match": "^write "
+    }
+   ]
+  }
+ ]
+}

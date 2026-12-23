@@ -66,6 +66,7 @@ void config_defaults(Config* c) {
 	snprintf(c->smwPanels, sizeof c->smwPanels, "black");
 	c->smwRunMeter = true;
 	c->smwHideStatus = true; /* (SMW-21: hidden by default, the owner, Dec 3, 2026) */
+	c->dkcHideCounters = true; /* (DKC-7: hidden by default, the owner, Dec 23, 2026) */
 	snprintf(c->yiBackground, sizeof c->yiBackground, "chalk"); /* (YI-9: the owner, Dec 6, 2026) */
 	c->dcAniso = 4; /* (Flycast's own) */
 	c->dcVmuSize = 1; /* (the real VMU's size: the owner, Dec 19, 2026) */
@@ -148,6 +149,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 	STR("smw_panels", smwPanels)
 	BOOL("smw_run_meter", smwRunMeter)
 	BOOL("smw_hide_status", smwHideStatus)
+	BOOL("dkc_hide_counters", dkcHideCounters)
 	STR("yi_background", yiBackground)
 	INT("dc_resolution", dcResolution)
 	INT("dc_anisotropic", dcAniso)
@@ -397,7 +399,7 @@ static const char* const perGameKeys[] = {
 	"fast_forward", "ff_speed", "show_fps", "audio_latency", "screen_gap_mm",
 	"save_on_quit", "auto_load", "left_stick_dpad", "turbo_rate", "button_right", "button_bottom", "button_top", "button_left",
 	"button_l", "button_r", "button_l2", "button_r2", "button_dpad_up", "button_dpad_down", "button_dpad_left", "button_dpad_right",
-	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "yi_background", "yi_crying", "yi_beeps", "dc_resolution", "dc_anisotropic", "dc_vga", "dc_region", "dc_widescreen", "dc_vmu_size", "dc_controller", "dc_game_screen",
+	"smw_backdrop", "smw_panels", "smw_run_meter", "smw_hide_status", "dkc_hide_counters", "yi_background", "yi_crying", "yi_beeps", "dc_resolution", "dc_anisotropic", "dc_vga", "dc_region", "dc_widescreen", "dc_vmu_size", "dc_controller", "dc_game_screen",
 	"ff6_party_list",
 	"clip_seconds", "clip_fps", /* (#66: the owner, Dec 10, 2026: each game its own) */
 };
@@ -654,6 +656,7 @@ static const Setting settingsTable[] = {
 	{ "smw_backdrop", "Second screen backdrop", SF_STR, OFFB(smwBackdrop), ARR(chSmwBackdrop), 0, 0, 0, NULL, "Behind the panels: the overworld border's pattern, the overworld's sea, or black." },
 	{ "smw_panels", "Second screen panels", SF_STR, OFFB(smwPanels), ARR(chSmwPanels), 0, 0, 0, NULL, "Inside the second screen's panels." },
 	{ "smw_hide_status", "Game screen status bar", SF_BOOL, OFFB(smwHideStatus), ARR(chShowHide), 0, 0, 0, NULL, "Hide: the score, time and lives only on the second screen, the level to the top." },
+	{ "dkc_hide_counters", "Game screen counters", SF_BOOL, OFFB(dkcHideCounters), ARR(chShowHide), 0, 0, 0, NULL, "Hide: bananas, KONG letters, tokens and lives only on the second screen." },
 	{ "yi_background", "Second screen backdrop", SF_STR, OFFB(yiBackground), ARR(chYiBackground), 0, 0, 0, NULL, "Behind the second screen's pages: the game's chalkboard in its wooden frame, or black." },
 	{ "dc_resolution", "Picture resolution", SF_INT, OFFB(dcResolution), ARR(chDcRes), 0, 0, 0, NULL, "How finely the game's 3D is drawn. Higher is sharper and more work for the device." },
 	{ "dc_anisotropic", "Anisotropic filtering", SF_INT, OFFB(dcAniso), ARR(chDcAniso), 0, 0, 0, NULL, "Sharper ground and walls seen at a slant. From the game's next start." },

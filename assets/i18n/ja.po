@@ -4347,3 +4347,12 @@ msgstr "Duo の Yoshi's Island でランアヘッド 2 フレームを使うに�
 
 msgid "Your clips and screenshots of this game, newest first."
 msgstr "このゲームのクリップとスクリーンショット (新しい順)。"
+
+msgid "Game screen counters"
+msgstr "ゲーム画面のカウンター"
+
+msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
+msgstr "非表示: バナナ、KONG の文字、トークン、残り人数は 2 画面目だけに表示します。"
+
+msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
+msgstr "ステージ中はバナナ、KONG の文字、アニマルトークン、残り人数、見つけたボーナスステージ。マップではそのワールドのステージと、まだ見つけていないボーナスステージ。"

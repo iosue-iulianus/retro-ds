@@ -118,6 +118,7 @@ Their rules: [Super Metroid](games/super-metroid.md),
 | Game | System | State |
 |---|---|---|
 | **Final Fantasy VI** (FF3 US 1.0, 1.1) | SNES | Branch `ff6`, for 1.3. Battle pages drawn in the DS Chrono Trigger layout (status, commands, every list, targets), touch and pad both drive the game's own cursor; outside battle the game's menus are moved over, pad only. RetroAchievements: Rev 1 only (their set refuses 1.0). Audited against the disassembly case by case ([rules](games/final-fantasy-vi.md), [coverage](games/ff6-coverage.md)). Source: [everything8215/ff6](https://github.com/everything8215/ff6) (disassembly, GPL-3.0). |
+| **Donkey Kong Country** (USA 1.0, 1.1, 1.2) | SNES | #224. In a level its counters always in view (KONG letters, bananas, bonus rooms, lives, animal tokens), off the game's screen; on the map, the world's levels with the bonus rooms still to find. Look only ([rules](games/donkey-kong-country.md)). Checked Dec 23, 2026: no version on two screens; an unofficial widescreen PC port, one screen. |
 
 ### Candidates
 

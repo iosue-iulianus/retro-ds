@@ -36,7 +36,9 @@ the game's cartridge or disc and its memory, or the game's logo.
   bsnes's patch go further, both written down in `docs/DECISIONS.md`:
   `retrods_hide` (`emu_hide`), which leaves layer 3 out of the picture's
   first lines and one sprite at a place, for Super Mario World's status
-  bar when the player hides it (SMW-21); and a fix to
+  bar when the player hides it (SMW-21), and `retrods_hide_sprites`
+  (`emu_hide_sprites`), the same for the sprites of Donkey Kong Country's
+  counters (DKC-7), told by their tiles and place; and a fix to
   `Interface::cheats`, which lost a kept code's undo and on-state each
   time a code was added, so cleared cheats stayed in the game. And for
   run-ahead (#135): a frame the frontend flags as run ahead
@@ -127,6 +129,15 @@ Each game's rules, addresses and data formats are its page in
   page (SMW-20). Read from the ROM and the game's memory; two hand tables
   (`USA_REGIONS`, `USA_PATHS`), checked against the ROM's exits walk.
   Retired: the reserve tap, boss hits, Yoshi's mouth (SMW-9, 19, 18).
+- **Donkey Kong Country** (USA 1.0, 1.1 and 1.2; `src/dkc.c`,
+  `game_dkc.c`; `docs/games/donkey-kong-country.md`). In a level its
+  counters: the KONG letters, bananas, bonus rooms, lives and animal
+  tokens; on a map that world's levels with the bonus rooms still to find.
+  All its art is in the cartridge uncompressed, so it's one picture made as
+  the game opens, and a page is a list of its pieces (`dkc_layout`): a
+  changed number costs no redraw and no upload. The game's own counters are
+  left out of its screen (DKC-7, `retrods_hide_sprites`). Look only,
+  nothing written.
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
   together from the game's own pictures taken on a hidden core copy (YI-7:
@@ -309,6 +320,10 @@ its RAM, its stick): they are about the core, not about a second screen.
   the game's memory (the collection page with each world's paths, the
   level page, the item falling into the game); `game_smw.c`'s show it in
   a play session, with its settings on the pause menu's This game page.
+- `dkc.c` / `dkc.h`: Donkey Kong Country's second screen from the ROM and
+  the game's memory: the three versions' tables, the art, the pages laid
+  out, the counters' sprites to leave out; `game_dkc.c` shows it in a play
+  session.
 - `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
   battery save read, the hidden copy's runs (the glyph sheet, the
   player's panels, the logo), the pages put together from the game's own
@@ -344,7 +359,7 @@ its RAM, its stick): they are about the core, not about a second screen.
   of each release's dumps.
 - `game.c`: a play session (the loop: emulation, pacing, input, states,
   bug reports, the quick bar; the drawn second screens in `game_sm.c`,
-  `game_alttp.c`, `game_smw.c`, `game_yi.c`, `game_ff6.c` and
+  `game_alttp.c`, `game_smw.c`, `game_dkc.c`, `game_yi.c`, `game_ff6.c` and
   `game_sotn.c`, each behind its module's row and called through `gm`,
   the session's module; what `game.c` gives them all in `game_screens.h`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x

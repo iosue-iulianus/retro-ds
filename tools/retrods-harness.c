@@ -96,7 +96,7 @@ static const char* outDir;
 Emu inst[2];
 
 /* the games' parts (tools/harness_<game>.c) */
-static const HarnessGame* const games[] = { &harnessFf6, &harnessAlttp, &harnessRa, &harnessSm, &harnessSmw, &harnessSotn, &harnessYi };
+static const HarnessGame* const games[] = { &harnessFf6, &harnessAlttp, &harnessDkc, &harnessRa, &harnessSm, &harnessSmw, &harnessSotn, &harnessYi };
 #define N_GAMES (sizeof games / sizeof games[0])
 
 double now_ms(void) {

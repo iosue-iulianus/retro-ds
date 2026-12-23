@@ -4,9 +4,10 @@
 |---|---|
 | Releases | USA 1.0, 1.1 (Rev 1) and 1.2 (Rev 2), all three on this page. Europe and Japan are other ROMs with other addresses: not handled |
 | Dumps | `C946DCA0` "Donkey Kong Country (USA)"; `3EAA5697` "(USA) (Rev 1)"; `762AF827` "(USA) (Rev 2)" (4 MB, 2 KB battery RAM) |
-| Module | none yet |
-| Tests | none yet |
-| Status | Rules agreed with the owner Dec 23, 2026; being built (#224) |
+| Module | `dkcModule`, the row at the end of `src/game_dkc.c` (its setting on This game, its hooks) |
+| Code | `src/dkc.c` (the tables, the art, the pages laid out, the counters' sprites), `src/game_dkc.c` (a play session). `tools/dkc_save.py` makes test saves |
+| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 23 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
+| Status | Rules agreed with the owner Dec 23, 2026; built and checked on the PC the same day (#224), not yet on the Duo |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -29,7 +30,7 @@ Every number is the one the game keeps, and changes as the game changes it. The 
 - **At a boss,** Gang-Plank Galleon included, the page is the name, the bananas, the lives and the tokens. There are no letters or bonus rooms to find there, so neither is shown.
 - **What's left out leaves no hole:** the rest of the page closes up and is spread evenly again.
 
-**DKC-3. The world page.** The world's name, then its levels, a row each, in the order of the path; the bananas and lives along the bottom, as on the level page. A row is:
+**DKC-3. The world page.** The world's name, then its levels, a row each, in the order of the path, the ones reached so far; the bananas and lives along the bottom, as on the level page. A row is:
 
 - **The head the game's own map shows there:** for a beaten level Donkey's or Diddy's, whichever Kong was in front at its end; for one not beaten, the Kremling's.
 - **The level's name,** with the game's "!" when the game gives it (DKC-5).
@@ -41,9 +42,9 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 
 **DKC-5. The bonus rooms and the "!" are the game's.** A room counts as found when the game marks it found: on going in, kept in the save. How many a level has comes from the cartridge, never from a table of RetroDS's. The "!" comes exactly when the game's map writes it: the level beaten and every bonus room found. A level with no bonus rooms has it once beaten. A boss never has it.
 
-**DKC-6. The logo everywhere else.** The title, the opening, the file select, the players' screen, Cranky, Funky, Candy, the game over, the credits, and Gang-Plank Galleon's place on the island's map, which is in no world. Also whenever RetroDS can't tell which level or world it is.
+**DKC-6. The logo everywhere else.** It is the title screen's picture, whole: the Kongs are drawn through its letters. Shown at the title, the opening, the file select, the players' screen, Cranky, Funky, Candy, the game over, the credits, and at Gang-Plank Galleon's place on the island's map, which is in no world. Also whenever RetroDS can't tell which level or world it is.
 
-**DKC-7. The game's own counters, off the game's screen.** While the second screen shows the level page, the game's screen leaves out the bananas, the KONG letters and the lives that slide in at its top, and the row of tokens there after one is collected. A letter or token just picked up is still seen rising, and goes as it reaches its place. A row on This game brings them all back: **Game screen counters**, *Hide* (the default) or *Show*.
+**DKC-7. The game's own counters, off the game's screen.** While the second screen shows the level page, the game's screen leaves out the bananas, the KONG letters and the lives that slide in at its top, and the row of tokens there after one is collected. A letter or token just picked up is still seen rising, and goes as it reaches its place; on the page it lights up at that moment. A row on This game brings them all back: **Game screen counters**, *Hide* (the default) or *Show*.
 
 - Only the picture changes: the game draws them as ever, and RetroDS's bsnes patch leaves those sprites out.
 - Nothing else is ever left out: not the letters, tokens, bananas and balloons lying in the level, nor an enemy passing where a counter would be.
@@ -52,7 +53,7 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 
 **DKC-8. Two players.** The pages show the player whose turn it is. In a contest each player has their own lives, bananas and levels, and the game swaps them at each turn, so the pages change with it. A team shares them. Nothing shows both players at once.
 
-**DKC-9. The look.** Everything is the game's own art and font at whole-pixel sizes, on the green background of its file select, the same behind both pages so nothing jumps between them. The pages are laid out for the screen they're on: the Duo's two screens and the Thor's.
+**DKC-9. The look.** Everything is the game's own art and font at whole-pixel sizes, on the green background of its file select, the same behind both pages so nothing jumps between them; it covers the screen and is never repeated, as its two sides don't meet. The pages are laid out for the screen they're on: the mockups' sizes on the lower screens of the Duo and the Thor, a quarter bigger on their wide top ones, where the page is unless the player swaps the screens. The balloon has Donkey's usual colors (the game darkens it with him in a cave).
 
 **DKC-10. Nothing written.** RetroDS writes nothing to this game: not its memory, not its save, no buttons pressed. It keeps no record of its own.
 
@@ -85,20 +86,25 @@ The memory is in `tools/labels/` (`docs/mapping-control.md` says how each was pr
 | Bonus rooms, a byte a level: **the rooms plus one**; 0 for a boss | `BCC288` | `BCC288` | `BCC2B8` |
 | The paths: three bytes each, a level, and the two spots its beating joins; 0 ends them | `B89853` | `B89856` | `B89986` |
 | The font, 2 bits a pixel, 16 bytes a letter in ASCII order, from "!" | `E9D6EC` | the same | the same |
-| The KONG letters' and golden digits' tiles, 4 bits a pixel | from `F9E465` | the same | the same |
+| The KONG letters' and golden digits' tiles, 4 bits a pixel | `F9E465`, `F9E825` | the same | the same |
 | The counter's banana | `F9EB65` | the same | the same |
+| The map's sprites (the heads), as in video memory from tile 40; their palettes | `C20A80`; `F9BF03` | the same | the same |
+| Sprite palettes, 15 colors each: the counters, tokens, barrel, Donkey | `BC86F2`, `BC89A4`, `BC872E`, `BC849A` | the same | the same |
+| The file select's background, 2 bits a pixel: tiles, map, colors | `C96A77`, `EF7FBE`, `F9D463` | the same | the map at `D20000` |
+| The title screen: tiles, map, colors | `EF0700`, `EF0000`, `F9B4A3` | the same | the same |
 
 - **The "!":** the game counts the bits 01 to 40 of a level's flags (beaten, and each room) and compares the count with the byte above; equal, and not 0, is "!". Bit 80 isn't counted: it says Diddy was in front, and picks the head on the map (seen, Dec 23: a level flagged 01 has Donkey's head, 81 Diddy's).
 - **A world's levels** follow from the paths: the spots joined to each other. The six worlds have 5, 5, 6, 6, 6 and 5 levels and a boss each.
 - **Reptile Rumble has two spots** on its map (`EA`, `01`), one level: one row.
 - **Gang-Plank Galleon** (`68`) is on the island, in no world.
-- **The game's counters** are sprites: a banana at 16, 8 with its digits right of it; the letters around 84 to 172, 12; the balloon at 192, 9 with its digits from 215. The lives and letters slide in and out, and the balloon's tiles move about in video memory: a place alone doesn't name them, so they are to be told by the game's own object for them.
-- **In a contest** the game keeps the other player's record aside and swaps the two at each turn (read in the code, not yet seen running).
+- **The game's counters** are sprites: a banana at 16, 8 with its digits right of it; the letters around 84 to 172, 12; the balloon at 192, 9 with its digits from 215. The lives and letters slide in and out, and the balloon's tiles move about in video memory: a place alone doesn't name them, so they are told by the game's own object for them (kind 41 a letter of the row, state 5 the one rising; 45 a token, state 1 rising, 2 the row; `7E1E25` the balloon's slot). The objects are 58 slots, not 26: the letters are in the last 32. The game draws the whole row of tokens with the newest one's tiles, itself last.
+- **All four letters taken:** the game clears their bits and sets 10 till the level is left; the page keeps the four lit.
+- **Sprites** are kept as poses, `BBCC9C` + the pose's number: a header, where the pieces go, the tiles (`src/dkc.c`, `pose`).
+- **In a contest** the game keeps the other player's record aside and swaps the two at each turn (seen, Dec 23: a life lost, and the map and the page are the other player's).
 
 Bonus rooms, as the cartridge has them, for the tests to check against: Jungle Hijinxs 2, Ropey Rampage 2, Reptile Rumble 3, Coral Capers 0, Barrel Cannon Canyon 2; Winky's Walkway 1, Mine Cart Carnage 0, Bouncy Bonanza 2, Stop & Go Station 2, Millstone Mayhem 3; Vulture Culture 3, Tree Top Town 2, Forest Frenzy 2, Temple Tempest 2, Orang-utan Gang 5, Clam City 0; Snow Barrel Blast 3, Slipslide Ride 3, Ice Age Alley 2, Croctopus Chase 0, Torchlight Trouble 2, Rope Bridge Rumble 2; Oil Drum Alley 4, Trick Track Trek 3, Elevator Antics 3, Poison Pond 0, Mine Cart Madness 3, Blackout Basement 2; Tanked Up Trouble 1, Manic Mincers 2, Misty Mine 2, Loopy Lights 2, Platform Perils 2.
 
-## Not found yet
+## Not seen yet
 
-- Where the cartridge has the tokens, the heads, the barrel, the balloon and the green background, and every palette. If one is only there compressed, the page's art is made on a hidden copy of the game, as Yoshi's Island's is.
-- Whether `level` keeps the level's number in the token bonus, as it does in bonus rooms.
-- A team, a contest and the credits, seen running with the pages.
+- The credits and the ending with the pages up, and Gang-Plank Galleon's fight played through.
+- Anything on the Duo.

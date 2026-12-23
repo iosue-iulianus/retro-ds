@@ -137,7 +137,10 @@ are any.
 - **One renderer patch, the owner's exception** (Dec 2, 2026):
   `retrods_hide` in bsnes's patch, for Super Mario World's status bar when
   the player hides it (SMW-21); hidden by default since Dec 3, 2026. The
-  game itself is untouched. No other renderer patches.
+  game itself is untouched. No other renderer patches. *Widened Dec 23,
+  2026 (#224):* `retrods_hide_sprites` leaves out the sprites Donkey Kong
+  Country's own counters are made of (DKC-7), hidden by default too; the
+  same exception for a second game, not a new one.
 - **One fix to SwanStation's state check, the owner's exception** (Dec 20,
   2026, #183): `scripts/cores/swanstation-states.patch` changes one bound
   in its check of a state's timing events, from a frame to the core's own

@@ -1,0 +1,64 @@
+{
+ "dkc-boss": {
+  "page": "97194a071489424316afb8e6aebfe2ea6459b36bb3b6917f80cc44590115ec16"
+ },
+ "dkc-contest": {
+  "first": "c5cc8412da58f09a2ba0b3d9a0e11f8694c99896c7b6aeefd89c16fc64cbb1ea",
+  "second": "1bdec467d85d58166dec7c70d470a9f599adcc4cd9e8904dd860ef705b74dfe5"
+ },
+ "dkc-fresh-boot": {
+  "files": "5f66df44ab33f44612d18c29ad1020788517fd7e3159dbb6f37f5d05d7b6d875",
+  "island": "1bc20a82d75ae09a54dfad4349c00187ce86255224404fcb278c44ab92c628d0",
+  "players": "1e34c3de33a012878f4127d7645a2dbdcab69f5ccd3fd8c44f8f2aa9a46eeb47",
+  "title": "d8c716309da255997be157dde640c208d1955e6176dcbe635c86611bb46fd47d",
+  "world": "c3955462766eb7690d53d9fb4765977737ba68528219455a6a36734f301d97b7"
+ },
+ "dkc-island": {
+  "page": "182953bfc20ea1aaf1560bf0ccef55749c078829341177281c0e25d97566e2da"
+ },
+ "dkc-letter-counters-hidden": {
+  "after": "5e064511ee3fe9820df3a32c81ab58e528317fd11fa8af37b45432d873cd7fa7",
+  "rising": "2e5c24601e820c02c0dba76f706a1d6f441f7ff05fc2a0e070c894815e1fed45"
+ },
+ "dkc-letter-counters-shown": {
+  "after": "b65f961ac7f9993ba164e39036e9c81915f68eee90f7d8f4817a58b720a44bb0",
+  "rising": "540f9ae477b0a148b45b6c311db43a7d15dad24b696f21d735b53b048e0bd695"
+ },
+ "dkc-letter-run-ahead": {
+  "k": "f60dfff4c022c876665878cb7d6b8bc508ac0d6469ecd9724a243fb82a915c18"
+ },
+ "dkc-level-no-rooms": {
+  "page": "beab0adaa461737add28b6b197726273384572af3fa17ab1740b41fc7138170c"
+ },
+ "dkc-level-nothing-collected": {
+  "page": "1f36cfc41320a69dd19189bd51f59364700c29c71dd62e046164a768f70c2ba2"
+ },
+ "dkc-level-page": {
+  "page": "1ddea5b98d9506855e8a1e860b892df6cd7f79bde2e085f8c347cb9586767a72"
+ },
+ "dkc-level-page-lower-screen": {
+  "page": "bf0a42a0b2c66dd0a8bfa5ae32ca72b61078998e0b8a4d88f972ba363eb674b1"
+ },
+ "dkc-map-to-level": {
+  "into": "d82c02142a0f82f678a6786e81bde208b6a7e79963a73a23dccede7f6daaf4e0",
+  "level": "945df71150002ce9a2026646c71f00efd783406e7979cf89d78b1088e09efc33"
+ },
+ "dkc-team": {
+  "page": "62652692cb03ea519e3595e72232ee028ac65779c90336d05c10f5a0fbe9af2d"
+ },
+ "dkc-this-game": {
+  "row": "f19a8813e7e6dc3d1475c36557e30e778730255eb017ce6e925859a66294160c"
+ },
+ "dkc-world-everything": {
+  "page": "68d41c11b08c6484b3af9967fa44a735634dc7ad8090a50d095f9c6ee4bbfcb8"
+ },
+ "dkc-world-page": {
+  "page": "b7ba44c511131016f3ed05bdfa6ba37b40827e650f296d2d7594a6cd6612bedf"
+ },
+ "dkc-world-seven-rows": {
+  "page": "01e2dd9fcb7ffb3d34697035129ff4aa4bd3856f9c20cad010ea0f95a77c2806"
+ },
+ "dkc-world-seven-rows-lower-screen": {
+  "page": "77e99d4cc4c44275f6a5e662401f262b9c2ae297dd3bd63ebdcde8ee372473d2"
+ }
+}
