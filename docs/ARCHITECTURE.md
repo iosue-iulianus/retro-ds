@@ -159,6 +159,8 @@ screen). `top_screen` only says which display is physically on top.
 
 ## Adding or changing a game
 
+A new game's addresses come from the mapping kit: [MAPPING.md](MAPPING.md).
+
 Everything RetroDS knows about one game hangs off one row of one table:
 its **module** (`GameModule`, `src/modules.h`; the table is
 `src/modules.c`, issue #14). Nothing tests for a game by name: `game.c`,

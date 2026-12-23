@@ -171,6 +171,27 @@ two bytes. `slots FILE.ram` then shows the arrays of one length side by side,
 a row a slot: what's in the level, and where. A routine in the ROM is a name
 of 0 bytes.
 
+## Starting from someone else's memory map
+
+Some games have one already, as Mega Man X does (#139). It saves the searching
+(step 3), not the proving: a map can be for another version, or wrong.
+
+1. **Put its addresses in a label file, as unproven.** The file is the version
+   the map was made for. Only what the second screen needs, in our own words,
+   each with a note of where it came from:
+
+   ```
+   7E0DBE 1 lives  stored one less than shown
+       from NAME's memory map, not proven yet
+   ```
+
+2. **Prove each one** (step 4). What was seen takes the note's place. One that
+   fails is searched for as if there were no map.
+3. **Repeat it with what stayed the same changed** (another level, another
+   character, another file) before calling it sure.
+4. **Then carry them to the other versions** (step 5) and prove them again
+   there. Not before: a wrong address carried is wrong in every file.
+
 ## 6. Which code, and what it means
 
 For the Super Nintendo. Once in a worktree: `scripts/build-cores.sh watch`. It
