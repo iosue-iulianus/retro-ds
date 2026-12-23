@@ -3,7 +3,9 @@
 What RetroDS is for, which games get a second screen, and what it leaves to
 others. Rewritten Nov 29, 2026. It replaces the Nov 23 plan to grow RetroDS
 into the N64, the GameCube and more; that plan, with its research on cores and
-licences, is in git history (`git show b86e15d:docs/SCOPE.md`).
+licences, is in git history (`git show b86e15d:docs/SCOPE.md`). The candidates
+(section 4) were checked again on Dec 15, 2026; Donkey Kong Country was picked
+from them on Dec 23.
 
 How the second screens are made, and why, is in
 [Philosophy](../wiki/Philosophy.md). This page is about what gets made.
@@ -75,7 +77,7 @@ A game gets a module when all four hold:
 3. **Nobody already gives it a good second screen.** Check first for a
    dual-screen port or mod on Android handhelds. If one exists and players
    are happy with it, leave the game to it; one whose source isn't published
-   doesn't rule a game out by itself (Silent Hill, section 5). A
+   doesn't rule a game out by itself (Silent Hill, section 4). A
    single-screen PC port doesn't count: Super Metroid
    and A Link to the Past have snesrev's `sm` and `zelda3`, and still got a
    module, because neither is the real game and neither has a second screen.
@@ -106,38 +108,234 @@ name on the other.
 | **Symphony of the Night** | PSX | Both castles' maps with map %; the game's own menu, moved over and widened | Drag the map; the menu stays on the pad | 1.0.0 |
 | **Super Mario World** | SNES | Every world laid out as its paths with the exits found; the level's progress strip, Dragon Coins and status | Tap a level for its name; the reserve item falls from the second screen | 1.1.0 |
 | **Yoshi's Island** (1.0, Rev 1) | SNES | The world map's level panel with each level's best run; the pause screen's tally and items | Tap a level or a world; tap an item to use it | 1.2.0 |
+| **Final Fantasy VI** (Final Fantasy III, USA 1.0, Rev 1) | SNES | In battle, the commands, lists and targets in the game's own windows; the party while you walk; the title's sky and opening march across both screens; the game's menus, moved over | Tap commands, lists and targets in battle; the menus stay on the pad | 2.0.0 |
 
 Their rules: [Super Metroid](games/super-metroid.md),
 [A Link to the Past](games/a-link-to-the-past.md),
 [Symphony of the Night](games/symphony-of-the-night.md),
 [Super Mario World](games/super-mario-world.md),
-[Yoshi's Island](games/yoshis-island.md).
+[Yoshi's Island](games/yoshis-island.md),
+[Final Fantasy VI](games/final-fantasy-vi.md).
 
 ### In progress
 
 | Game | System | State |
 |---|---|---|
-| **Final Fantasy VI** (FF3 US 1.0, 1.1) | SNES | Branch `ff6`, for 1.3. Battle pages drawn in the DS Chrono Trigger layout (status, commands, every list, targets), touch and pad both drive the game's own cursor; outside battle the game's menus are moved over, pad only. RetroAchievements: Rev 1 only (their set refuses 1.0). Audited against the disassembly case by case ([rules](games/final-fantasy-vi.md), [coverage](games/ff6-coverage.md)). Source: [everything8215/ff6](https://github.com/everything8215/ff6) (disassembly, GPL-3.0). |
+| **Donkey Kong Country** (USA 1.0, 1.1, 1.2) | SNES | Picked by the owner, Dec 23, 2026 (#224). In a level, the counters the game shows only for a moment (KONG letters, bananas, lives, animal tokens) and the level's bonus rooms found. On a world's map, the levels reached, with the bonus rooms found in each. Look only. Mostly mapped: nearly everything the pages read from memory, and the save file, was found and proven with the reverse-engineering kit (#46), at the same addresses in all three versions (`tools/labels/`). Still to find: where the level names, the font and the art are in the ROM. On two screens already: no (Dec 15, 2026). |
 
 ### Candidates
 
-Super Nintendo and PlayStation alike: a game with a full disassembly or a
-matching decompilation, a second screen the game itself suggests, data the
-game saves itself, and no dual-screen port already. Before a game is
-started, check for an existing dual-screen mod or port (section 3).
+For the game after Donkey Kong Country. Checked Dec 15, 2026 (#55), in the
+order recommended. Each entry says which public sources map the game, what
+its second screen would show within [Philosophy](../wiki/Philosophy.md) (the
+game's own screens, nothing invented), what RetroDS would have to map
+itself, and whether the game is on two screens already. Sources are read for
+reference only; a source with no licence is read the same way. Before a game
+is started, check again for a dual-screen mod or port (section 3). The owner
+picks; the pick gets its own issue.
 
-| Game | System | Source | Second screen | Touch |
+| | Game | System | Mapped by others | Ours to map |
 |---|---|---|---|---|
-| **Tomba! / Tombi!** | PSX | [afsenovilla/Tombi-Decomp](https://github.com/afsenovilla/Tombi-Decomp) (Europe, 96.5% matched), [hansbonini/psx_tomba](https://github.com/hansbonini/psx_tomba) (USA, 78.8%) | The game's own events list (130 quests, open and done) and its map | Look; perhaps page through events |
-| **Donkey Kong Country 2** | SNES | [p4plus2/DKC2-disassembly](https://github.com/p4plus2/DKC2-disassembly) (coverage and licence to check) | KONG letters, banana coins, lives, each level's bonus rooms and DK Coin; the world map with the game's own marks | Look; tap a world |
-| **Legend of Mana** | PSX | [celophi/lom-decomp](https://github.com/celophi/lom-decomp) (100% matched, USA and Japan) | The world map as you've built it by placing lands | Look; the game's menus moved over |
-| **Parasite Eve II** | PSX | [GabeRealB/parasite-eve-2-decomp](https://github.com/GabeRealB/parasite-eve-2-decomp) (100% matched) | The map, status and inventory | Look |
-| **EarthBound** | SNES | [Herringway/ebsrc](https://github.com/Herringway/ebsrc) (disassembly, no licence: reference only). A PC port exists ([Phase-Distorter](https://github.com/TheRunaway5/Phase-Distorter), v0.5, single screen) | The party with its rolling HP and PP meters always in view; the game's own town maps; money, status | Look only |
-| **Metal Gear Solid** | PSX | [FoxdieTeam/mgs_reversing](https://github.com/FoxdieTeam/mgs_reversing) (no licence: reference only), for the Japanese *Integral*, not the US disc | The Soliton radar; life and grip; the equipped weapon and item | Weapon and item select (what the quick-select writes) |
+| 1 | **Mega Man X** | SNES | Nearly all the second screen reads: three RAM maps that agree, 3,984 named RAM addresses | The pause screen's art; the 1.0 cartridge. The least |
+| 2 | **Donkey Kong Country 2** | SNES | Two disassemblies, the save file's layout | The map screens (their code has no names yet), each level's DK Coin and bonus flags |
+| 3 | **Silent Hill** | PSX | All code matched; the save's structure laid out | The paper map's marks (unnamed code); the first 3D game |
+| 4 | **Parasite Eve II** | PSX | Complete decompilation, the map screen's code included | Each area's map, drawn by code; two discs |
+| 5 | **Legend of Mana** | PSX | Complete decompilation; pages on the save and the world map | Little to find, much to draw; a very large game |
+| 6 | **EarthBound** | SNES | A disassembly with RAM named; a RAM map | Little; the screen is look only |
+| 7 | **Metal Gear Solid** | PSX | The Japanese *Integral* only | On the US disc, every address |
+| 8 | **Tomba! / Tombi!** | PSX | Everything, and a second screen already | Nothing: recommended to leave to its port |
 
-Bigger, and their decompilations not done yet (Dec 2026): Final Fantasy VII
-(about 56%), Final Fantasy VIII (65%), Vagrant Story (50%). Harvest Moon,
-either version, isn't wanted (the owner, Dec 8, 2026).
+**Recommendation: Mega Man X after Donkey Kong Country.** It's the best
+mapped of these and the smallest: one page (the game's own pause screen,
+live) and one touch (the weapon, through the game's own L and R), and a
+player asked for it (#139). Donkey Kong Country 2 is second: it has more to
+show, but its map screens, and where each level's DK Coin and bonus rooms
+are kept, are ours to work out. Look at the order again once Donkey Kong
+Country is done: what its pages needed may make the second game cheaper.
+
+#### 1. Mega Man X (SNES, #139)
+
+- **Sources:**
+  [bogaa/dizProjects](https://github.com/bogaa/dizProjects) (GoldS's and
+  bogaa's label project; no licence): 9,374 labels, 3,984 of them RAM, 95%
+  of the ROM's bytes classified, as counted in
+  [MegaManXSNESRecomp's `symbols/`](https://github.com/mstan/MegaManXSNESRecomp/tree/main/symbols),
+  which lists them. It names the pause screen's routines and what they
+  read: the weapon in use (`7E0BDB`), the eight weapons' slots
+  (`7E1F88` to `7E1F96`), the health cap (`7E1F9A`). RAM maps on
+  [Data Crystal](https://datacrystal.tcrf.net/wiki/Mega_Man_X/RAM_map)
+  and [TASVideos](https://tasvideos.org/GameResources/SNES/MegamanX/RAMMap)
+  (about 75 entries each). A
+  [technical reference for US 1.1](https://github.com/tjsander/megaman-x-bossrush/blob/main/docs/MEGA_MAN_X_US_V1.1_TECHNICAL_REFERENCE.md)
+  checks the progress block `7E1F70` to `7E1F9F` against the code: the
+  stage, lives, sub-tanks, upgrades (`7E1F99`), heart tanks (`7E1F9C`), and
+  bit `$40` of a weapon's slot as "boss beaten".
+  [FredYeye/Mega-Man-X-Disassembly](https://github.com/FredYeye/Mega-Man-X-Disassembly)
+  has all the code and no data (no licence).
+- **Second screen:** the game's pause screen, always in view and live: the
+  weapons with their energy bars, the sub-tanks, lives, X with the armor
+  parts he has. Drawn from the game's data, as Super Metroid's SAMUS page
+  is. Which bosses are beaten shows as the game shows it: their weapons in
+  the list. Tap a weapon to switch to it: RetroDS presses the game's L or R until
+  it's the one, and writes nothing. The boss-weakness mark #139 asks for
+  isn't a screen the game has: it would be a written exception to
+  Philosophy 3, and is left out.
+- **Ours to map:** the pause screen's tiles, palettes and layout in the ROM
+  (its routines are named; the graphics are compressed). The 1.0 cartridge:
+  every map above is for 1.1 (CRC32 `DED53C64`), and RetroDS knows a game
+  by its CRC, so 1.0, Europe and Japan are each checked or stay on the
+  logo.
+- **On two screens already:** not on Android. The recompiled port has an
+  Android build (one screen, touch controls); a New 3DS port
+  ([jzpgames/mmx-3ds](https://github.com/jzpgames/mmx-3ds)) has a live
+  weapons page on its bottom screen. Both are ports.
+- **The rest of the series:** Mega Man X2 and X3 have one label each in the
+  same project (4.6% and 7.6% of their bytes classified); the TASVideos
+  page says it covers them too. Nearly everything would be ours. Mega Man
+  7 has
+  [a disassembly](https://github.com/Yoshifanatic1/Mega-Man-7-Disassembly)
+  (GPL-3.0) of its code, with no RAM named. Mega Man X4 (PSX) has a
+  matching decompilation, [sozud/mmx4](https://github.com/sozud/mmx4)
+  (AGPL-3.0; US 99.7%): a candidate of its own later. Mega Man 8, X5 and
+  X6: no maps found (X5 and X6 have recompiled ports).
+
+#### 2. Donkey Kong Country 2 (SNES)
+
+- **Sources:**
+  [p4plus2/DKC2-disassembly](https://github.com/p4plus2/DKC2-disassembly)
+  (no licence; last change Aug 2024): the whole ROM as assembly, about 140
+  RAM names, the three save files' places, the compression. The bank with
+  the world map and the Kongs' kiosks (`B4`) has no names yet: 1,266
+  labels, all generated.
+  [Yoshifanatic1's disassembly](https://github.com/Yoshifanatic1/Donkey-Kong-Country-2-Disassembly)
+  (GPL-3.0, USA 1.0, 2021): about 150 named RAM addresses; its save map is
+  empty. [DKC2Recomp](https://github.com/elliotttate/DKC2Recomp) (MIT, a
+  PC port) writes the save file down in `scripts/dkc2_unlock_levels.py`:
+  three 680-byte files, their checksums, the cleared-level flags (a bit a
+  level), the Kremkoin count, the kiosks' state, each with the routine
+  that writes it. No RAM map on Data Crystal.
+- **Second screen:** the world's map as the game draws it, with the game's
+  own marks beside each level's name; the level's KONG letters; bananas,
+  banana coins, Kremkoins, DK Coins and lives in the HUD's own art, which
+  the game shows only for a moment. Look; tap a level for its name.
+- **Ours to map:** where each level's DK Coin and bonus rooms are kept;
+  the map screens (their pictures, each level's place and name), read out
+  of unnamed code; the HUD's art.
+- **On two screens already:** no. The recompiled port has an Android build
+  (one screen).
+
+#### 3. Silent Hill (PSX, #59)
+
+Dropped Nov 29, 2026 for TheYellowBee's dual-screen Android port; back
+since Dec 8, 2026: that port is an APK with no source, though built on
+GPL-3.0 work, and RetroDS would do it in the open, with the original disc.
+
+- **Sources:**
+  [shdecompilations/silent-hill-decomp](https://github.com/shdecompilations/silent-hill-decomp)
+  (GPL-3.0): all code matched (Nov 26, 2026) for the USA disc,
+  `SLUS-00707`, the disc to target; 52% of the data matched, and many
+  functions still unnamed. The save's structure is laid out (`s_Savegame`
+  in `include/bodyprog/savegame.h`): the item slots, the equipped weapon,
+  which paper map is open, the maps Harry has, his health, position and
+  facing. The paper map's code is matched; its marking structures have no
+  names yet.
+- **Second screen:** the paper map with the game's own red marks and
+  Harry's arrow, drawn from the disc's map pictures; drag and zoom. The
+  game's rule holds: no map where Harry has none, or can't read it.
+  Harry's condition as the item screen shows it. The item screen is 3D:
+  moved over and worked with the pad, as Symphony of the Night's menu is,
+  not redrawn.
+- **Ours to map:** when each mark appears and where (unnamed code); the
+  map pictures' format; where the running game keeps the save structure.
+  The first 3D game RetroDS would do.
+- **On two screens already:** yes,
+  [TheYellowBee/silent-hill-dualscreen](https://github.com/TheYellowBee/silent-hill-dualscreen)
+  (map, status, tap an item to use it; AYN Thor, RG DS, foldables). Still
+  no source on Dec 15, 2026. To compare with on the Duo before starting.
+
+#### 4. Parasite Eve II (PSX)
+
+- **Sources:**
+  [GabeRealB/parasite-eve-2-decomp](https://github.com/GabeRealB/parasite-eve-2-decomp)
+  (CC0): complete, for the USA discs (`SLUS-01042`, `SLUS-01055`), the
+  map screen's code for each area included (`src/mapui/`); naming still
+  going on.
+- **Second screen:** the area's map as the game's map screen draws it
+  (rooms, their names, where Aya is); her HP and MP. Look only.
+- **Ours to map:** the map is drawn by code, one module an area: each has
+  to be read. Two discs, so two serials.
+- **On two screens already:** no. A PC port
+  ([pe2-pc-port](https://github.com/Snaity-CORE/pe2-pc-port)), one screen.
+
+#### 5. Legend of Mana (PSX)
+
+- **Sources:** [celophi/lom-decomp](https://github.com/celophi/lom-decomp)
+  (MIT): all code matched for the USA (`SLUS-01013`) and Japanese discs;
+  17% of the data matched; reference pages on the save file, the world map's
+  and the menus' resources.
+- **Second screen:** the world map as you've built it by placing lands;
+  the game's menus moved over. Inside a land the world map says little.
+- **Ours to map:** little to find; the world map's drawing to rebuild. A
+  very large game to audit.
+- **On two screens already:** no.
+  [lom-native](https://github.com/celophi/lom-native) is a PC port (one
+  screen, experimental).
+
+#### 6. EarthBound (SNES)
+
+Settled: stays a candidate, behind the games whose second screen does more.
+
+- **Sources:** [Herringway/ebsrc](https://github.com/Herringway/ebsrc) (no
+  licence): US retail, the prototype and Mother 2, RAM and structures
+  named, still worked on.
+  [Yoshifanatic1's disassembly](https://github.com/Yoshifanatic1/EarthBound-Disassembly)
+  (GPL-3.0, 2021).
+  [Data Crystal's RAM map](https://datacrystal.tcrf.net/wiki/EarthBound/RAM_map):
+  about 150 entries (money, who's in the party, where the leader is).
+- **Second screen:** the party's HP and PP windows with their rolling
+  meters; the town map once you carry it; money. Look only.
+- **Ours to map:** little.
+- **On two screens already:** no. PC ports
+  ([Phase-Distorter](https://github.com/TheRunaway5/Phase-Distorter),
+  [EarthBound Companion](https://github.com/rages4calm/earthbound-companion)),
+  one screen.
+
+#### 7. Metal Gear Solid (PSX)
+
+Settled: parked until the owner says which disc.
+
+- **Sources:**
+  [FoxdieTeam/mgs_reversing](https://github.com/FoxdieTeam/mgs_reversing)
+  (no licence): the Japanese *Integral* (`SLPM-86247` to `86249`), main
+  executables done, stage code partly. Nothing for the US disc.
+- **Second screen:** the Soliton radar; life; the equipped weapon and
+  item, chosen by touch (what the quick-select does).
+- **Ours to map:** on the US disc, every address again.
+
+#### 8. Tomba! / Tombi! (PSX)
+
+Recommended: leave it to its port (section 3, point 3). The owner's call:
+it's a port, not the real game.
+
+- **Sources:**
+  [afsenovilla/Tombi-Decomp](https://github.com/afsenovilla/Tombi-Decomp)
+  (MIT): the three retail releases fully matched since Nov 9, 2026.
+  [hansbonini/psx_tomba](https://github.com/hansbonini/psx_tomba) (USA,
+  67%).
+- **On two screens already:** yes, and in the open. The same project's
+  native port has an Android build with a second-screen panel (status,
+  events, map, items) for dual-screen handhelds, the AYN Thor named: drawn
+  from the game's memory in the look of the game's own sub-screen, its art
+  read from your disc. Its save is a memory card file.
+
+**Also mapped now, not looked at closely:** Vagrant Story
+([ser-pounce/rood-reverse](https://github.com/ser-pounce/rood-reverse),
+CC0: all code matched, Dec 2026); Parasite Eve
+([khasinski/parasite-eve-decomp](https://github.com/khasinski/parasite-eve-decomp),
+USA, all code matched). Not done yet: Final Fantasy VIII
+([roengstrom/ff8-decomp](https://github.com/roengstrom/ff8-decomp), 78%),
+Final Fantasy VII (about two thirds). Harvest Moon, either version, isn't
+wanted (the owner, Dec 8, 2026).
 
 ## 5. What RetroDS leaves to others
 
@@ -150,11 +348,6 @@ either version, isn't wanted (the owner, Dec 8, 2026).
   HD GamePad screen on Android (ZeldaWWHDRecomp); Dolphin's libretro core
   needs GPU rendering too.
 - **Xbox**: a separate project, RetroDX (iosue-iulianus/retrodx), not RetroDS. RetroDS lists NFL 2K5 from an Xbox folder and starts it in RetroDX through RetroDX's handoff (#128, Beta in 2.0: `docs/ANDROID.md`, RetroDX); it never emulates the Xbox.
-- **Silent Hill**: dropped Nov 29, 2026: TheYellowBee's native Android port,
-  built from the decompilation, already has the map, status and items on a
-  second screen. Back on the list since Dec 8, 2026 (#59): that port's
-  source isn't published, and RetroDS would do it in the open, with the
-  original disc.
 - **Chrono Trigger**: already on dual screens, more than once (the DS
   version, and builds of it for dual-screen devices). It stays the design
   reference for FF6's battle pages.
@@ -187,7 +380,10 @@ Alongside the games, in rough order:
    save on a cartridge, and a Symphony of the Night card on a PlayStation?
    It's the one test only your hardware can do, and the best proof for the
    README.
-2. **After FF6**: Tomba! or Donkey Kong Country 2 as the next quick one, or
-   Legend of Mana?
-3. **Metal Gear Solid**: is it still wanted, and on which disc? The source is
+2. **The game after Donkey Kong Country**: Mega Man X (recommended), or
+   Donkey Kong Country 2? Section 4 has the ranking.
+3. **Tomba! / Tombi!**: leave it to its port, which has a second screen on
+   Android already (recommended), or do the real game anyway, as with
+   Silent Hill?
+4. **Metal Gear Solid**: is it still wanted, and on which disc? The source is
    for *Integral*; the US disc means finding every address again.
