@@ -6,7 +6,7 @@
 | Dumps | `C946DCA0` "Donkey Kong Country (USA)"; `3EAA5697` "(USA) (Rev 1)"; `762AF827` "(USA) (Rev 2)" (4 MB, 2 KB battery RAM) |
 | Module | none yet |
 | Tests | none yet |
-| Status | Rules written Dec 23, 2026, for the owner to read. Nothing is built |
+| Status | Rules agreed with the owner Dec 23, 2026; being built (#224) |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -14,7 +14,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 ## Rules
 
-**DKC-1. The second screen follows the game by itself.** In a level, the level page (DKC-2). On a world's map, the world page (DKC-3). Everywhere else, the logo (DKC-6). There are no tabs, and nothing to touch: both pages are for looking. While the game fades from one to the other, the last page stays until the next is ready.
+**DKC-1. The second screen follows the game by itself.** In a level, the level page (DKC-2). On a world's map, the world page (DKC-3); on the map of the whole island, the world page of the world the Kongs stand on, so walking over the island shows what each world still hides. Everywhere else, the logo (DKC-6). There are no tabs, and nothing to touch: both pages are for looking. While the game fades from one to the other, the last page stays until the next is ready.
 
 **DKC-2. The level page.** From top to bottom:
 
@@ -27,6 +27,7 @@ Every number is the one the game keeps, and changes as the game changes it. The 
 
 - **A level with no bonus rooms** (Coral Capers, Mine Cart Carnage, Clam City, Croctopus Chase, Poison Pond) has no barrel, never `0/0`.
 - **At a boss,** Gang-Plank Galleon included, the page is the name, the bananas, the lives and the tokens. There are no letters or bonus rooms to find there, so neither is shown.
+- **What's left out leaves no hole:** the rest of the page closes up and is spread evenly again.
 
 **DKC-3. The world page.** The world's name, then its levels, a row each, in the order of the path; the bananas and lives along the bottom, as on the level page. A row is:
 
@@ -40,7 +41,7 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 
 **DKC-5. The bonus rooms and the "!" are the game's.** A room counts as found when the game marks it found: on going in, kept in the save. How many a level has comes from the cartridge, never from a table of RetroDS's. The "!" comes exactly when the game's map writes it: the level beaten and every bonus room found. A level with no bonus rooms has it once beaten. A boss never has it.
 
-**DKC-6. The logo everywhere else.** The title, the opening, the file select, the players' screen, Cranky, Funky, Candy, the game over, the credits. Also whenever RetroDS can't tell which level or world it is.
+**DKC-6. The logo everywhere else.** The title, the opening, the file select, the players' screen, Cranky, Funky, Candy, the game over, the credits, and Gang-Plank Galleon's place on the island's map, which is in no world. Also whenever RetroDS can't tell which level or world it is.
 
 **DKC-7. The game's own counters, off the game's screen.** While the second screen shows the level page, the game's screen leaves out the bananas, the KONG letters and the lives that slide in at its top, and the row of tokens there after one is collected. A letter or token just picked up is still seen rising, and goes as it reaches its place. A row on This game brings them all back: **Game screen counters**, *Hide* (the default) or *Show*.
 
@@ -64,11 +65,12 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 - **DKC-2 (Philosophy 3): the barrel as the bonus rooms' picture, and grey** for the letters and tokens not collected. The game has neither.
 - **DKC-7 (Philosophy 1; `docs/DECISIONS.md`, one renderer patch): the counters left out of the game's picture.** `retrods_hide` leaves out one sprite today and has to take several.
 
-## For the owner to decide
+## Decided by the owner (Dec 23, 2026, on these rules)
 
-1. **The map of the whole island** (after a boss, and on leaving a world): **A, recommended,** the world page of the world the Kongs stand on, so walking over the island shows what each world still hides, and the logo at Gang-Plank Galleon. **B,** the logo.
-2. **The head on a beaten level:** **A, recommended,** and written above: Donkey's or Diddy's, as the game's map shows. **B,** always Diddy's, as in the mockup and the issue (the save made for the mockup had only his).
-3. **A letter or token just picked up** (DKC-7): **A, recommended,** and written above: still seen rising, gone at the top. **B,** gone the moment it's touched. **C,** the tokens' row stays on the game's screen, and only the bananas, letters and lives go.
+1. The island's map shows the world page of the world the Kongs stand on (DKC-1), not the logo.
+2. A beaten level has Donkey's or Diddy's head, as the game's map does (DKC-3), not always Diddy's as in the mockup.
+3. A letter or token just picked up is still seen rising, and is gone at the top (DKC-7).
+4. No barrel for a level without bonus rooms, no letters or barrel at a boss, and the layout closed up where they're out (DKC-2).
 
 ## How it's found (host)
 
