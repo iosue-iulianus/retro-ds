@@ -53,6 +53,25 @@ The same states on another version of the game (a state loads only in its own):
         followed by a wait of --long frames or more (a screen loading), for
         a version that takes N longer to load one
 
+Which code, and what it means (Super Nintendo; scripts/build-cores.sh watch, once):
+  ramkit.py who GAME [STATE] SCRIPT WHERE... [--reads] [--before SCRIPT] [--all]
+        the instructions that write (--reads: or read) it while SCRIPT runs:
+        the frames, the values, who called. WHERE: an address, a name,
+        sram+0016, rom+0123, vram+0500 or cgram+0100, with ,LEN if more than
+        its name says. --before: played first, unwatched. --all: every time
+  ramkit.py trace GAME [STATE] SCRIPT           only play it and keep what ran
+  ramkit.py uses GAME WHERE... [--routines]     every instruction that touched
+        it, in all the runs `who` and `trace` have kept (build/ramkit/code/)
+  ramkit.py code GAME WHERE [--around N] [--m 8|16 --x 8|16]
+        the routine an instruction is in, disassembled with the names; its
+        lines say how often each ran, what it read or wrote, `?` if not run
+  ramkit.py callers GAME WHERE                  what calls it: seen, or only
+        written in the ROM (it may be data), or kept in a table of pointers
+  ramkit.py tables GAME WHERE [--len N]         the ROM its routine reads
+  ramkit.py dma GAME [WHERE]                    what DMA put there, from where
+  ramkit.py watched [GAME...]                   the watched core plays as the
+        normal one: every frame's memory, video memory and picture
+
 Pictures:
   ramkit.py tiles FILE.vram -o PIC.png [--bpp 2|4|8] [--at HEX] [--count N]
         [--palette N|all] [--state FILE.state | --pal FILE.ram:ADDR]
@@ -86,6 +105,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import games
+import ramkit_code as C
+import ramkit_more
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LABELS = os.path.join(REPO, "tools", "labels")
@@ -310,18 +331,22 @@ def find_text(snap, text, step=1):
 # ---- names ----
 
 class Label:
-    def __init__(self, addr, size, name, what="", how=None, sram=False):
-        self.addr, self.size, self.name, self.what, self.how, self.sram = addr, size, name, what, how or [], sram
+    """each: a value's size; count: how many there are in a row (an array, a slot each: `2x26`), 0 for one"""
+
+    def __init__(self, addr, size, name, what="", how=None, sram=False, count=0):
+        self.addr, self.size, self.name, self.what, self.how, self.sram = addr, size * max(count, 1), name, what, how or [], sram
+        self.each, self.count = size, count
 
     def text(self):
         a = ("sram+%04X" if self.sram else "%06X") % self.addr
-        lines = ["%s %d %s%s" % (a, self.size, self.name, "  " + self.what if self.what else "")]
+        lines = ["%s %d%s %s%s" % (a, self.each, "x%d" % self.count if self.count else "", self.name, "  " + self.what if self.what else "")]
         return "\n".join(lines + ["    " + h for h in self.how])
 
 
 class Labels:
-    """a game version's file: `ADDR SIZE NAME  what it is`, then indented lines
-    saying how it was found and proven; '#' a comment ("# title: the game's")"""
+    """a game version's file: `ADDR SIZE NAME  what it is` (SIZE 2x26: 26 of 2
+    bytes; a routine's: 0), then indented lines saying how it was found and
+    proven (`sums ...`: a record's check sums, ramkit_data.py); '#' a comment ("# title: the game's")"""
 
     def __init__(self, code, folder=None):
         self.code, self.title, self.all = code, "", []
@@ -340,12 +365,12 @@ class Labels:
                     raise KitError("%s:%d: how, before any address" % (self.path, n))
                 self.all[-1].how.append(line.strip())
             else:
-                m = re.match(r"(sram\+)?([0-9A-Fa-f]+)\s+(\d+)\s+(\S+)\s*(.*)$", line)
+                m = re.match(r"(sram\+)?([0-9A-Fa-f]+)\s+(\d+)(?:x(\d+))?\s+(\S+)\s*(.*)$", line)
                 if not m:
                     raise KitError("%s:%d: not `ADDR SIZE NAME  what`: %s" % (self.path, n, line))
-                if self.named(m[4]):
-                    raise KitError("%s:%d: %s is there twice" % (self.path, n, m[4]))
-                self.all.append(Label(int(m[2], 16), int(m[3]), m[4], m[5].strip(), sram=bool(m[1])))
+                if self.named(m[5]):
+                    raise KitError("%s:%d: %s is there twice" % (self.path, n, m[5]))
+                self.all.append(Label(int(m[2], 16), int(m[3]), m[5], m[6].strip(), sram=bool(m[1]), count=int(m[4] or 0)))
         return self
 
     def named(self, name):
@@ -396,12 +421,14 @@ class Game:
             if not self.state:
                 raise KitError("no state %s" % state)
 
-    def run(self, lines, out, save=None, timeout=1800):
+    def run(self, lines, out, save=None, timeout=1800, watched=False):
         """the harness's lines from the state; its log kept as OUT/log.txt and returned"""
-        core = os.path.join(REPO, "build", "host", CORES[self.system] + "_libretro.so")
+        if watched and self.system != "snes":
+            raise KitError("only the Super Nintendo's core says which code reads and writes")
+        core = os.path.join(REPO, "build", "host", CORES[self.system] + ("-watch" if watched else "") + "_libretro.so")
         for f in (HARNESS, core):
             if not os.path.exists(f):
-                raise KitError("%s isn't built (make tools; scripts/build-cores.sh link)" % f)
+                raise KitError("%s isn't built (make tools; scripts/build-cores.sh %s)" % (f, "watch" if watched else "link"))
         out = os.path.abspath(out)
         if out.startswith(REPO + os.sep) and not out.startswith(os.path.join(REPO, "build") + os.sep):
             raise KitError("%s is in the repository: a game's memory and pictures stay out of it (build/ or elsewhere)" % out)
@@ -421,7 +448,7 @@ class Game:
             p = os.path.join(out, name)
             if re.match(r"(core-.*|rom-[0-9A-F]{8}\..*)$", name):
                 shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
-        bad = re.findall(r"^(?:unknown (?:command|key).*|load .*: FAILED|.*TIMED OUT.*)$", r.stdout, re.M)
+        bad = re.findall(r"^(?:unknown (?:command|key).*|load .*: FAILED|.*TIMED OUT.*|(?:poke|watch|trace) .*FAILED.*|sram .*: no such byte)$", r.stdout, re.M)
         if r.returncode or bad:
             raise KitError("the harness: %s (exit %d; %s/log.txt)" % ("; ".join(bad) or "failed", r.returncode, out))
         return r.stdout
@@ -478,12 +505,12 @@ def presses(state):
             save = line[7:]
         elif not line or line[0] == "#":
             continue
-        elif w[0] == "load":
+        elif w[0] == "load" and line != "load step":
             before, was = presses(line[5:].strip())
             out, save = out + before, save or was
         elif line == "save " + name:
             return out, save
-        elif w[0] not in LOOKS:
+        elif w[0] not in LOOKS or line == "save step":   # (reach's, each loaded again: that moves bsnes on a little, so it's part of the way there)
             out.append(line)
     raise KitError("%s: no `save %s` there: another run has been made in that folder since" % (path, name))
 
@@ -537,7 +564,7 @@ def parse_addr(text, labels=None, system=None):
     """(address, size or None) of hex, or a name in the labels"""
     x = labels.named(text) if labels else None
     if x:
-        return x.addr, x.size
+        return x.addr, x.each
     try:
         a = int(text, 16)
     except ValueError:
@@ -680,6 +707,69 @@ def cmd_prove(game, writes, path, before="", after="wait 30", hold=False, save=N
     return result
 
 
+# ---- which code (tools/ramkit_code.py) ----
+
+def parse_where(text, labels):
+    """(space, address, how many bytes, the harness's words for it): 7E0575, a name, sram+0016...; ,LEN"""
+    word, _, n = text.partition(",")
+    x = labels.named(word)
+    if x:
+        space, at, size = ("sram" if x.sram else "bus"), x.addr, max(x.size, 1)
+    else:
+        space, plus, at = word.rpartition("+")
+        space, size = space or "bus", 1
+        if space not in C.SPACES[:3] + C.SPACES[4:] or not re.fullmatch("[0-9A-Fa-f]+", at):
+            raise KitError("%s: not an address, a name%s, or sram+, rom+, vram+ or cgram+ and a place" % (text, " in " + labels.path))
+        at = int(at, 16)
+        if space == "bus" and at < 0x2000:
+            at += 0x7E0000
+    size = int(n, 0) if n else size
+    return space, at, size, "%s%X,%d" % ("" if space == "bus" else space + "+", at, size)
+
+
+def code_store(rom):
+    return os.path.join(REPO, "build", "ramkit", "code", game_code(rom) + ".npz")
+
+
+def reader(game, labels):
+    trace = C.Trace.load(code_store(game.rom))
+    if not len(trace.code):
+        raise KitError("nothing has been watched of this game yet (ramkit.py trace, or who)")
+    return C.Reader(C.Cart(game.rom), trace, labels)
+
+
+def watched_run(game, script, out, where=(), what="w", before="", save=None):
+    """plays it on the watched core, keeps what ran, and gives the watch's lines"""
+    lines = script_lines(before) + ["trace on"] + (["watch " + " ".join("%s=%s" % (w[3], what) for w in where)] if where else [])
+    log = game.run(lines + script_lines(script) + ["trace all"], out, save, watched=True)
+    path = os.path.join(out, "all.trace")
+    C.Trace.read(path).keep(code_store(game.rom))
+    os.remove(path)
+    return log, C.read_watch(os.path.join(out, "watch.txt")) if where else []
+
+
+def bus_uses(trace, space, at, n):
+    """the uses of a place given as the processor sees it, or in its space"""
+    if space == "bus" and at >> 17 == 0x7E0000 >> 17:
+        return trace.users(3, at - 0x7E0000, n)
+    return trace.users(C.SPACES.index(space), at, n)
+
+
+def same_play(name, rom, state, out):
+    """the normal core and the watched one, listening to everything: [the frames compared, how many differ, the first]"""
+    game = Game(rom, state)
+    if not game.state:   # (at power-on memory is random, as the console's: both go on from a few frames later)
+        game.run(["wait 5", "save start"], os.path.join(out, "start"))
+        game = Game(rom, os.path.join(out, "start", "start.state"))
+    play = ["sigs 5 -", "sigs 120 RIGHT", "sigs 60 RIGHT+B", "sigs 60 LEFT+A", "sigs 60 UP", "sigs 60 DOWN+Y"] + ["sigs 6 START", "sigs 200 -"] * 4 + ["sigs 100 RIGHT"]
+    got = []
+    for watched, first in ((False, []), (True, ["watch 7E0000,131072=rwx", "trace on"])):
+        log = game.run(first + play, os.path.join(out, "watched" if watched else "normal"), watched=watched)
+        got.append(re.findall(r"^sig (\d+: .*)$", log, re.M))
+    bad = [n for n, (a, b) in enumerate(zip(*got)) if a != b] + [0] * (len(got[0]) != len(got[1]))
+    return len(got[0]), len(bad), bad[0] if bad else None
+
+
 # ---- another version of the game ----
 
 def carry(old, new, labels):
@@ -694,14 +784,14 @@ def carry(old, new, labels):
         if x.sram or index_of(old[0], x.addr) is None:
             continue
         i = index_of(old[0], x.addr)
-        want = [s.b[i:i + x.size].tobytes() for s in old]
-        n = len(new[0].b) - x.size + 1
+        want = [s.b[i:i + x.each].tobytes() for s in old]
+        n = len(new[0].b) - x.each + 1
         score, kinds = np.zeros(n, np.uint16), np.zeros(n, np.uint16)
         for value in sorted(set(want)):
             some = np.zeros(n, bool)
             for s in (s for s, w in zip(new, want) if w == value):
                 ok = np.ones(n, bool)
-                for k in range(x.size):
+                for k in range(x.each):
                     ok &= s.b[k:n + k] == value[k]
                 score += ok
                 some |= ok
@@ -731,7 +821,7 @@ def carry(old, new, labels):
             how, hits, sure = "not told apart", hits + [i] * (here >= enough), False
         else:
             how = "nowhere: no address has its values"
-        off = [s.name for s, w in zip(new, want) if s.b[hits[0]:hits[0] + x.size].tobytes() != w] if hits else []
+        off = [s.name for s, w in zip(new, want) if s.b[hits[0]:hits[0] + x.each].tobytes() != w] if hits else []
         out.append((x, how, hits, off, sure))
     return out
 
@@ -818,6 +908,123 @@ def show(hits, snaps, labels, size, most, extra=None):
         print("... %d more (--max)" % (len(hits) - most))
 
 
+def show_who(r, hits, where, every, most):
+    """the watch's lines, an instruction at a time: how often, when, the values, who called"""
+    size = max(w[2] for w in where)
+    by = {}
+    for h, old, new in C.values_of(hits, size):
+        by.setdefault((h.who, h.pc if h.who == "c" else 0, h.what, h.space, h.offset), []).append((h, old, new))
+    if not by:
+        print("nothing did")
+    lines = []
+    for (who, pc, what, space, at), got in sorted(by.items(), key=lambda kv: (kv[0][3:], kv[1][0][0].frame)):
+        h = got[0][0]
+        i = r.ins(pc) if who == "c" else None
+        place = "%06X" % h.address if space in ("wram", "bus", "rom") else "%s+%04X" % (space, h.offset)
+        name = r.name(h.address) if space == "wram" else ""
+        changed = [(g, o, n) for g, o, n in got if o != n]
+        print("%s%s  %s %s  %s" % (place, " " + name if name else "", {"r": "read by", "w": "written by", "x": "run"}[what], "%06X" % pc if who == "c" else {"d": "DMA", "h": "HDMA"}[who],
+                                   r.text(i) if i else "from %06X" % h.source))
+        frames = [g.frame for g, _, _ in got]
+        told = "    %d time%s, frame%s %s" % (len(got), "s" * (len(got) > 1), "s" * (len(set(frames)) > 1), span(frames))
+        if what == "w":
+            told += "; %d changed it" % len(changed) if len(changed) < len(got) else ""
+            seen = collections_order((o, n) for _, o, n in changed)
+            told += ": " + ", ".join("%X to %X" % v for v in seen[:8]) + (" and %d more" % (len(seen) - 8) if len(seen) > 8 else "") if seen else ""
+        else:
+            seen = collections_order(n for _, _, n in got)
+            told += ": " + ", ".join("%X" % v for v in seen[:8]) + (" ..." if len(seen) > 8 else "")
+        print(told)
+        for chain in collections_order(tuple(r.stack(g.pc, g.stack)) for g, _, _ in got if g.who == "c")[:3]:
+            if chain:
+                print("    called from " + " < ".join("%06X%s" % (c, " (" + r.name(r.ins(c).target() or 0) + ")" if r.ins(c).target() and r.name(r.ins(c).target()) else "") for c in chain[:6]))
+        if every:
+            for g, o, n in got[:most]:
+                lines.append("frame %d line %d  %06X  %X to %X  A=%04X X=%04X Y=%04X D=%04X B=%02X" % (g.frame, g.line, g.pc, o, n, g.a, g.x, g.y, g.d, g.b))
+    if lines:
+        print("\n" + "\n".join(sorted(lines, key=lambda t: tuple(int(v) for v in re.findall(r"\d+", t)[:2]))[:most]))
+
+
+def collections_order(them):
+    """each once, in the order they came"""
+    return list(dict.fromkeys(them))
+
+
+def span(frames):
+    f = sorted(set(frames))
+    if len(f) <= 6:
+        return ", ".join(map(str, f))
+    return "%d to %d%s" % (f[0], f[-1], "" if len(f) == f[-1] - f[0] + 1 else " (%d of them)" % len(f))
+
+
+def show_uses(r, word, where, routines):
+    space, at, n, _ = where
+    u = bus_uses(r.trace, space, at, n)
+    if space == "bus" and at >> 17 != 0x3F:
+        off = r.cart.offset(at)
+        u = r.trace.users(1, off, n) if off is not None else u
+    print("%s: %d instructions" % (word, len(set(u["pc"].tolist()))))
+    groups = {}
+    for pc in sorted(set(u["pc"].tolist())):
+        groups.setdefault(r.entry_of(pc) if routines else None, []).append(pc)
+    for entry, pcs in sorted(groups.items(), key=lambda kv: kv[0] or 0):
+        if routines:
+            print("  in %s" % ("%06X %s" % (entry, r.name(entry)) if entry is not None else "no routine seen called"))
+        for pc in pcs:
+            mine = u[u["pc"] == pc]
+            what = "/".join(w for k, w in ((C.READ, "reads"), (C.WRITE, "writes")) if (mine["what"] == k).any())
+            i = r.ins(pc)
+            print("  %06X  %-32s %-12s x%d" % (pc, r.text(i) if i else "", what, mine["count"].max()))
+
+
+def show_dma(r, where):
+    d = r.trace.dmas
+    if where:
+        space, at, n, _ = where
+        k = 3 if space == "bus" else C.SPACES.index(space)
+        at = at & 0x1FFFF if space == "bus" else at
+        d = d[(d["space"] == k) & (d["to"] < at + n) & (d["to"] + d["len"] > at)]
+    for x in d[np.argsort(d[["space", "to", "from"]], order=["space", "to", "from"])]:
+        a, off = int(x["from"]), r.cart.offset(int(x["from"]))
+        print("%s+%04X %5d bytes from %06X%s%s  by %06X" % (C.SPACES[x["space"]], x["to"], x["len"], C.home(a), " (rom+%06X)" % off if off is not None else " " + r.name(a) if r.name(a) else "",
+                                                            ", one byte over and over" if x["fixed"] else "", x["pc"]))
+
+
+def show_code(r, cmd, at, a):
+    m, x = a.m == 8, a.x == 8
+    entry = at if at in r.entries or at not in r.trace.at else r.entry_of(at)
+    if cmd == "code" and a.around:
+        code, pcs = {}, sorted(p for p in r.trace.at if at - 4 * a.around <= p <= at + 4 * a.around)
+        k = pcs.index(at) if at in pcs else 0
+        code = {p: r.ins(p) for p in pcs[max(0, k - a.around):k + a.around + 1]}
+        print("\n".join(r.listing(code, (at,))))
+        return
+    if entry is None:
+        entry = at
+        print("(where its routine begins wasn't seen: from here on)")
+    if cmd == "callers":
+        seen, unseen, pointers = r.callers(entry)
+        print("%06X %s" % (entry, r.name(entry)))
+        for pc, how, n in seen:
+            e = r.entry_of(pc)
+            print("  %-4s at %06X, %d times%s" % (how, pc, n, ", in %06X %s" % (e, r.name(e)) if e is not None else ""))
+        for pc, how in unseen[:a.len]:
+            print("  %-4s written at %06X, not seen run" % (how, pc))
+        for pc, size in pointers[:a.len]:
+            print("  %d bytes the same as its address at %06X%s" % (size, pc, "" if size == 3 else " (its bank's)"))
+        return
+    code = r.routine(entry, m, x)
+    if cmd == "code":
+        print("\n".join(r.listing(code, (at,))))
+        return
+    for i, base, offs in r.tables(code):
+        start = base if base is not None and r.cart.offset(base) is not None else r.cart.address(offs[0], i.pc >> 16)
+        off = r.cart.offset(start)
+        print("%06X  %-28s %s: %d byte%s read, %s" % (i.pc, r.text(i), "table at %06X (rom+%06X)" % (start, off), len(offs), "s" * (len(offs) > 1),
+                                                     "%+d to %+d of it" % (offs[0] - off, offs[-1] - off)))
+        print("    " + r.cart.rom[off:off + a.len].hex(" ").upper())
+
+
 # ---- the self-test on made-up memory ----
 
 def self_test():
@@ -825,7 +1032,7 @@ def self_test():
 
     def check(what, got, want):
         if got != want:
-            fails.append("%s: got %r, wanted %r" % (what, got, want))
+            fails.append("%s: got %s, wanted %s" % (what, repr(got)[:400], repr(want)[:400]))
 
     def mem(size=0x20000, **at):
         b = bytearray(size)
@@ -981,12 +1188,14 @@ def self_test():
         pv = np.zeros(1024 * 512, np.uint16)
         pv[1024 * 10:1024 * 10 + 16] = np.arange(16)
         pv[0] = 0x4321
+        import ramkit_checks
+        left_out = ramkit_checks.run(sys.modules[__name__], check, tmp)
         check("a PlayStation picture by its palette", draw_psx(pv.view(np.uint8), (0, 0, 1, 1), 4, (0, 10))[0].tolist(), rgb15([1, 2, 3, 4]).tolist())
     finally:
         shutil.rmtree(tmp)
     for f in fails:
         print("FAIL", f)
-    print("ramkit self-test: %s" % ("ok" if not fails else "%d failed" % len(fails)))
+    print("ramkit self-test: %s%s" % ("ok" if not fails else "%d failed" % len(fails), " (%s)" % left_out if left_out else ""))
     return 1 if fails else 0
 
 
@@ -994,7 +1203,7 @@ def self_test():
 
 def build_parser():
     ap = argparse.ArgumentParser(description="Find where a game keeps something, and prove it (docs/MAPPING.md).",
-                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1])
+                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1].replace("Pictures:\n", ramkit_more.HELP + "Pictures:\n" + ramkit_more.PICTURES))
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def cmd(name, *kinds):
@@ -1058,6 +1267,37 @@ def build_parser():
     p.add_argument("--late", type=int, default=0)
     p.add_argument("--long", type=int, default=250)
     p.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ramkit_more.parsers(cmd)
+    p = cmd("who")
+    p.add_argument("what", nargs="+", metavar="GAME [STATE] SCRIPT WHERE...")
+    p.add_argument("--reads", action="store_true")
+    p.add_argument("--runs", action="store_true")
+    p.add_argument("--before", default="")
+    p.add_argument("--all", action="store_true")
+    p.add_argument("--max", type=int, default=60)
+    p.add_argument("--save")
+    p.add_argument("-o", "--out")
+    p = cmd("trace")
+    p.add_argument("what", nargs="+", metavar="GAME [STATE] SCRIPT")
+    p.add_argument("--save")
+    p.add_argument("-o", "--out")
+    p = cmd("uses")
+    p.add_argument("rom", metavar="GAME")
+    p.add_argument("where", nargs="+")
+    p.add_argument("--routines", action="store_true")
+    for name in ("code", "callers", "tables"):
+        p = cmd(name)
+        p.add_argument("rom", metavar="GAME")
+        p.add_argument("where")
+        p.add_argument("--around", type=int, default=0)
+        p.add_argument("--m", type=int, choices=(8, 16), default=8)
+        p.add_argument("--x", type=int, choices=(8, 16), default=8)
+        p.add_argument("--len", type=int, default=32)
+    p = cmd("dma")
+    p.add_argument("rom", metavar="GAME")
+    p.add_argument("where", nargs="?")
+    p = cmd("watched")
+    p.add_argument("games", nargs="*")
     p = cmd("tiles")
     p.add_argument("vram")
     p.add_argument("-o", "--out", required=True)
@@ -1200,6 +1440,49 @@ def main(argv=None):
         print(a.out)
         return 0
 
+    if a.cmd in ramkit_more.NAMES:
+        return ramkit_more.run(sys.modules[__name__], a)
+
+    if a.cmd in ("who", "trace"):
+        game, rest = split_state(a.what, 3 if a.cmd == "who" else 2)
+        if a.cmd == "trace" and len(rest) != 1:
+            raise KitError("one script: a file, or inline with ';'")
+        labels = Labels(a.code or game_code(game.rom))
+        where = [parse_where(w, labels) for w in rest[1:]]
+        with tempfile.TemporaryDirectory(prefix="ramkit-") as t:
+            log, hits = watched_run(game, rest[0], a.out or t, where, "w" + "r" * getattr(a, "reads", 0) + "x" * getattr(a, "runs", 0), getattr(a, "before", ""), a.save)
+        print(re.sub(r"(?m)^(?!peek |until |trace |watch).*\n?", "", log), end="")
+        if a.cmd == "who":
+            show_who(reader(game, labels), hits, where, a.all, a.max)
+        return 0
+
+    if a.cmd in ("uses", "code", "callers", "tables", "dma"):
+        game = Game(a.rom)
+        labels = Labels(a.code or game_code(game.rom))
+        r = reader(game, labels)
+        if a.cmd == "uses":
+            for w in a.where:
+                show_uses(r, w, parse_where(w, labels), a.routines)
+        elif a.cmd == "dma":
+            show_dma(r, parse_where(a.where, labels) if a.where else None)
+        else:
+            show_code(r, a.cmd, parse_where(a.where, labels)[1], a)
+        return 0
+
+    if a.cmd == "watched":
+        bad = 0
+        tags = a.games or [t for t in games.GAMES if games.GAMES[t][5] == "snes" and games.rom(t)]
+
+        def both(tag):
+            with tempfile.TemporaryDirectory(prefix="ramkit-") as t:
+                return same_play(tag, tag if os.path.exists(tag) else games.rom(tag), None, t)
+        with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+            all_of = list(zip(tags, pool.map(both, tags)))
+        for tag, (n, wrong, first) in all_of:
+            bad += bool(wrong)
+            print("%-6s %s" % (tag, "%d frames, memory, video memory and picture the same" % n if not wrong else "DIFFERENT in %d of %d frames, the first %d" % (wrong, n, first)), flush=True)
+        return 1 if bad else 0
+
     if a.cmd == "labels":
         for f in sorted(os.listdir(LABELS)) if os.path.isdir(LABELS) else []:
             code = f[:-4]
@@ -1226,7 +1509,7 @@ def main(argv=None):
             if not sure or not hits:
                 unsure.append(x.name)
             if hits and sure and not out.named(x.name):
-                out.all.append(Label(new[0].base + hits[0], x.size, x.name, x.what, ["carried from %s (%s%s), not proven here yet" % (labels.code, how, ", in %d of %d snapshots" % (len(both) - len(off), len(both)) if off else "")]))
+                out.all.append(Label(new[0].base + hits[0], x.each, x.name, x.what, count=x.count, how=["carried from %s (%s%s), not proven here yet" % (labels.code, how, ", in %d of %d snapshots" % (len(both) - len(off), len(both)) if off else "")]))
         if astray:
             print("\nSnapshots that don't fit (the other version played out differently there, or keeps something else):")
             for s in sorted(astray, key=lambda s: (-len(astray[s]), s)):
