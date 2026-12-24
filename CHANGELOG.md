@@ -23,6 +23,10 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   default; Scanlines stays as it was, named **Basic scanlines** now, last in
   the list. The hotkey is **Shader on/off** now,
   and turns on the last shader you chose, Basic scanlines if you haven't.
+- **Run-ahead lowers itself whatever makes a game slow** (#239): it only
+  counted the time spent emulating, so with a CRT shader or video clips on, a
+  game could stay a little slow with its sound breaking up. Now it goes by the
+  game's speed and its sound too, over about 15 seconds. Your setting stays.
 
 ## v2.0.2 (December 23, 2026)
 

@@ -832,8 +832,23 @@ mode on your device."); the setting stays,
 and changing it tries again. While a hidden copy of the core is at work
 (a logo or a game's art being made) nothing runs ahead at all: the game's
 speed comes first.
+**Full speed not held, whatever the cause** (#239): that line is the
+emulation's alone. When a shader, a clip or a heavy second screen is what
+makes the frame too long, the result is what counts: the game more than 1%
+slow, and the sound's queue under three quarters of the Sound delay, both
+on average over five seconds, three times in a row. Then the same step
+down, with the same notice. Measured on the Duo (**device**, Dec 24, 2026,
+high performance mode, Yoshi's Island at 2 with a 60 fps clip): without a
+shader 59.8 frames a second and about 75 ms of sound waiting, with CRT
+gdv-mini 58.1 and about 25. Not the two times added up: without a shader
+they came to 16.3 ms of 16.6, the drawing's having the wait for the
+display in it. Nor the sound running dry: it did in only one window of
+five. One bad moment (loading, the performance mode changing) lowers
+nothing, and a stall, the 2.5 s after the menu, and the time a hidden copy
+of the core works aren't counted.
 `RETRODS_RUN_AHEAD_KEEP=1` (measuring) never steps down and logs each five
-seconds' time.
+seconds' time. `RETRODS_RUN_AHEAD_TURNS="17.21/25*3 16.72/75"` (a case)
+gives each five seconds its turn's length and the sound waiting, in ms.
 
 **With Video clips on** (**device**, the Duo's medium performance mode,
 Dec 17, 2026, run-ahead at 2): a clip adds about 1.2 ms to a turn's

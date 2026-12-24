@@ -150,6 +150,10 @@ static bool ahead_hold(void);
 static int aheadCut;
 static double aheadMs; /* what the last aheadTimed turns with run-ahead took to emulate, all told (the frames, RetroAchievements, the sound and a clip's) */
 static int aheadTimed;
+/* The whole of each turn with run-ahead, from its top to the next one's (#239):
+ * what ahead_turn adds up, and the windows in a row that weren't held */
+static double aheadTurnMs, aheadQueueMs;
+static int aheadTurns, aheadLate;
 static bool aheadOffSaid; /* the player told that a state didn't load back (#183) */
 static int run_ahead_most(void) {
 	if (emu_gpu(&emu)) return 0; /* (a state costs more than a frame: emu.h) */
@@ -167,13 +171,81 @@ static int run_ahead(void) {
 	int n = run_ahead_most();
 	return n > 0 && !aheadWaits && !emu.aheadBroken && !ahead_hold() ? n : 0;
 }
+static void ahead_turns_forget(void) {
+	aheadTurnMs = aheadQueueMs = 0, aheadTurns = aheadLate = 0;
+}
+/* One frame fewer from here on, and the player told. */
+static void ahead_lower(const char* why) {
+	++aheadCut;
+	ahead_turns_forget();
+	aheadMs = 0, aheadTimed = 0;
+	int n = run_ahead_most();
+	fprintf(stderr, "frame %llu: run-ahead %d %s: %d from here on (this run)\n", (unsigned long long) frameCount, n + 1, why, n);
+	/* (what to do about it too: the owner, Dec 17, 2026. On the Duo the performance mode decides it) */
+	if (n > 0) ui_osd_long("Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device.");
+	else ui_osd_long("Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device.");
+}
+/* RETRODS_RUN_AHEAD_TURNS="17.2/25*5 16.7/75" (a case, #239): each five
+ * seconds' turns taken as this long and the sound's queue as this full (ms),
+ * *N for N of them, the last going on, paced or not. */
+static bool ahead_turns_given(double* turnMs, double* queueMs) {
+	static const char* at;
+	static int left = -1;
+	if (left < 0) at = getenv("RETRODS_RUN_AHEAD_TURNS"), left = 0;
+	if (!at) return false;
+	static double turn, queue;
+	if (!left) {
+		int n = 0, times = 1;
+		if (sscanf(at, " %lf/%lf%n", &turn, &queue, &n) == 2) {
+			at += n;
+			if (*at == '*') times = (int) strtol(at + 1, (char**) &at, 10);
+		}
+		left = SDL_max(1, times);
+	}
+	--left;
+	*turnMs = turn, *queueMs = queue;
+	return true;
+}
+/* A turn with run-ahead is over: it took ms, all told, with queueMs of sound
+ * waiting at its end (below 0: no sound) of the wantMs aimed at. Whatever
+ * made it long counts here: a shader, a clip, a heavy second screen (#239).
+ * Its parts can't be added up instead: the drawing's time has waiting for
+ * the display in it, and Yoshi's Island at 2 with a clip added up to 16.3 ms
+ * of 16.6 at full speed. What tells is the result, over 300 turns:
+ *  - the game more than 1% slow. On the Duo it held 59.8 frames a second
+ *    without a shader and 58.1 with CRT gdv-mini (Dec 24, 2026); and
+ *  - the sound's queue under three quarters of what it aims at: 75 ms of
+ *    64 there, against 25. A display that's only a little slower than it
+ *    says is learnt by the sound (audiorate.h) and the queue stays full.
+ *    (The queue running quite dry is too rare to go by: one window in five.)
+ * Three such windows in a row, so one bad moment, which can fall across two,
+ * lowers nothing. */
+#define AHEAD_LATE_WINDOWS 3
+static void ahead_turn(double ms, double frameMs, int queueMs, int wantMs) {
+	aheadTurnMs += ms, aheadQueueMs += queueMs;
+	if (++aheadTurns < 300) return;
+	double turn = aheadTurnMs / aheadTurns, queue = aheadQueueMs / aheadTurns;
+	aheadTurnMs = aheadQueueMs = 0, aheadTurns = 0;
+	bool given = ahead_turns_given(&turn, &queue);
+	bool late = turn > frameMs * 1.01 && (queue < 0 || queue < wantMs * 0.75);
+	aheadLate = late ? aheadLate + 1 : 0;
+	if (late || given) {
+		fprintf(stderr, "frame %llu: run-ahead %d: %.2f ms a turn of %.2f, the sound's queue at %.0f ms of %d: %s\n", (unsigned long long) frameCount, run_ahead_most(), turn,
+		        frameMs, queue, wantMs, late ? "full speed not held" : "held");
+	}
+	if (aheadLate < AHEAD_LATE_WINDOWS || run_ahead_most() <= 0 || getenv("RETRODS_RUN_AHEAD_KEEP")) return;
+	char why[96];
+	snprintf(why, sizeof why, "didn't hold full speed for %d windows of 5 s", aheadLate);
+	ahead_lower(why);
+}
 /* Once a turn, between frames. Every five seconds of play with run-ahead:
  * if a turn's emulation (the frames, RetroAchievements, the sound, a
  * clip's sound) took longer on average than the frame has for it beside
  * the drawing, one frame fewer from here on, and the player told. The line is
  * 92% of the frame: on the Duo full speed held at 90% (Super Metroid at 2)
  * and not at 95% (Yoshi's Island at 1 beside its art run: 53 to 56 frames
- * a second, the sound breaking up). Not in a run that isn't paced. */
+ * a second, the sound breaking up). Not in a run that isn't paced. That's
+ * the emulation alone; the whole turn is ahead_turn's, above. */
 static void ahead_keep_up(double frameMs, bool paced) {
 	static unsigned long hiddenAt;
 	static int quiet = 1 << 20; /* turns since a hidden copy last ran a frame */
@@ -181,6 +253,7 @@ static void ahead_keep_up(double frameMs, bool paced) {
 	if (hidden != hiddenAt) hiddenAt = hidden, quiet = 0;
 	else if (quiet < (1 << 20)) ++quiet;
 	aheadWaits = paced && quiet < 30;
+	if (aheadWaits) ahead_turns_forget(); /* (the windows in a row start again after it) */
 	/* #183: a frame run ahead the core couldn't take back (emu_frame_ahead)
 	 * ends run-ahead for the game; the player is told, as for the
 	 * lowering below. SwanStation resets the console when it refuses one
@@ -205,12 +278,9 @@ static void ahead_keep_up(double frameMs, bool paced) {
 	static int slow = -1;
 	if (slow < 0) slow = getenv("RETRODS_RUN_AHEAD_SLOW") != NULL;
 	if ((!slow && (!paced || ms <= most)) || run_ahead_most() <= 0) return;
-	++aheadCut;
-	int n = run_ahead_most();
-	fprintf(stderr, "frame %llu: run-ahead %d took %.1f ms a frame of %.1f: %d from here on (this run)\n", (unsigned long long) frameCount, n + 1, ms, frameMs, n);
-	/* (what to do about it too: the owner, Dec 17, 2026. On the Duo the performance mode decides it) */
-	if (n > 0) ui_osd_long("Run-ahead lowered to 1 frame: the game couldn't keep full speed with 2. Try a higher performance mode on your device.");
-	else ui_osd_long("Run-ahead is off for now: the game couldn't keep full speed with it. Try a higher performance mode on your device.");
+	char why[64];
+	snprintf(why, sizeof why, "took %.1f ms a frame of %.1f", ms, frameMs);
+	ahead_lower(why);
 }
 /* the picture the game's screen shows: the one run ahead when the last
  * frame had one, else the real frame's */
@@ -612,6 +682,7 @@ typedef struct {
 	unsigned long long frame;
 	int kept;          /* frames the keeper ran during the present */
 	bool valid;
+	bool ahead;        /* play with run-ahead, at the game's own pace: ahead_turn's */
 } LoopMarks;
 static LoopMarks loopCur;
 static int stallCount, stallLogged;
@@ -3593,6 +3664,7 @@ void setting_applied(const Setting* st) {
 		pacing_update();
 	} else if (!strcmp(k, "run_ahead")) {
 		aheadCut = 0; /* (the player's word: tried again from there) */
+		ahead_turns_forget();
 	} else if (!strcmp(k, "rewind") || !strcmp(k, "rewind_seconds")) {
 		rewind_setup();
 	} else if (!strcmp(k, "clip_seconds") || !strcmp(k, "clip_fps")) {
@@ -3995,7 +4067,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 	sceneBelow = false, sceneNow = true; /* (#178: the game's first scene's screen at once) */
 	frameCount = 0;
 	gameFrozen = false; /* (the last game's menu freeze: a new session's sound starts unpaused, #25) */
-	aheadCut = 0, aheadMs = 0, aheadTimed = 0, aheadOffSaid = false; /* (run-ahead: each game starts with what the setting says) */
+	aheadCut = 0, aheadMs = 0, aheadTimed = 0, aheadOffSaid = false;
+	ahead_turns_forget(); /* (run-ahead: each game starts with what the setting says) */
 	if (emu_gpu(&emu) && cfg->runAhead > 0) fprintf(stderr, "run-ahead: off for this game (its core draws with the GPU: a state costs more than a frame)\n");
 	else fprintf(stderr, "run-ahead: %s%s\n", cfg->runAhead <= 0 ? "off" : cfg->runAhead == 1 ? "1 frame" : "2 frames", cfg->runAhead > 0 && cfg->frameBuffer ? " (the frame buffer off with it)" : "");
 	mapAnimStart = 0; /* (the last game's count was further on) */
@@ -4205,6 +4278,8 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 					        thread_preemptions() - p->preempt, p->queueMs, queueMs, mono_seconds(), p->kept ? keptNote : "");
 				}
 			}
+			/* (a stall is one bad moment, whatever its length; after the menu the sound is still filling up) */
+			if (p->ahead && gap > 0 && gap <= STALL_MS && !wipedNow) ahead_turn(gap, frameSec * 1000.0, audio ? queueMs : -1, audioMs);
 			loopCur = (LoopMarks) { .top = t, .cpuMs = thread_cpu_ms(), .preempt = thread_preemptions(), .queueMs = queueMs, .frame = (unsigned long long) frameCount };
 			wipedNow = false;
 		}
@@ -4987,6 +5062,7 @@ static enum GameExit game_run_inner(Config* c, const char* rom, bool fromLibrary
 			loopCur.audio = (double) audT * msPer;
 			loopCur.presentTop = ui_last_present_ms(vTop);
 			loopCur.presentBottom = vBot != vTop ? ui_last_present_ms(vBot) : 0;
+			loopCur.ahead = emu.ahead > 0 && !ff && !rewinding && (getenv("RETRODS_RUN_AHEAD_TURNS") || (!noPace && frameCount >= audioQuietUntil));
 			loopCur.valid = !ff && !rewinding; /* (fast-forward and rewind run their own way) */
 		}
 		{
