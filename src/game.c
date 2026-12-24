@@ -1053,7 +1053,7 @@ static void draw_bar(void) {
 
 /* Display > Shader: the label and the note under the buttons, by SH_* */
 static const char* const shaderLabels[SH_COUNT] = {
-	N_("Shader: Off"), N_("Shader: LCD Grid"), N_("Shader: Scanlines"), N_("Shader: Soft Cells"),
+	N_("Shader: Off"), N_("Shader: LCD Grid"), N_("Shader: Basic scanlines"), N_("Shader: Soft Cells"),
 	N_("Shader: Subpixels (Light)"), N_("Shader: Subpixels"), N_("Shader: Subpixels (Strong)"),
 	N_("Shader: CRT gdv-mini"), N_("Shader: CRT pi"), N_("Shader: CRT zfast"),
 };

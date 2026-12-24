@@ -20,8 +20,9 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   Link to the Past's world map and the inside of Super Metroid's map.
 - **CRT shaders, a trial** (#229): under Look > Shader, three that draw the
   game's screen as an old television's: gdv-mini, pi and zfast. Off by
-  default; Scanlines stays as it was. The hotkey is **Shader on/off** now,
-  and turns on the last shader you chose, Scanlines if you haven't.
+  default; Scanlines stays as it was, named **Basic scanlines** now, last in
+  the list. The hotkey is **Shader on/off** now,
+  and turns on the last shader you chose, Basic scanlines if you haven't.
 
 ## v2.0.2 (December 23, 2026)
 

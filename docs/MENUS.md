@@ -50,7 +50,8 @@ Run-ahead on, Second screen scale for
 a game whose second screen RetroDS draws to fit, Rewind and Fast forward in
 PlayStation games (they use L2 and R2).
 
-**Shader** is off by default. **Scanlines** is a pattern over every pixel
+**Shader** is off by default. **Basic scanlines** (Scanlines until Dec 24, 2026;
+the owner's name, last in the list) is a pattern over every pixel
 the player sees as the game's, on both screens: a page drawn as one picture takes it with the picture
 (`ui_image_pixels`), one put together from pieces, or a cover over the
 game's screen, has it laid over once at the end (`ui_shader_over`; each
@@ -66,7 +67,7 @@ part of it included (`ui_crt_begin`, `ui_crt_end`), and `crt.c` draws that
 at the game's place, at either Game screen scale. The second screen, overlays and
 menus aren't touched. gdv-mini is first in the list after Off (the
 owner, Dec 24, 2026, from pictures). Shader still starts at Off, and the
-shader hotkey turns on the last one chosen, Scanlines until then. They need SDL's OpenGL ES 2 renderer (every Android
+shader hotkey turns on the last one chosen, Basic scanlines until then. They need SDL's OpenGL ES 2 renderer (every Android
 device; on the PC, `SDL_RENDER_DRIVER=opengles2`). Where one can't run or
 doesn't compile, the picture is drawn with no shader and the log says why.
 A Dreamcast picture of over 512 lines is drawn without.

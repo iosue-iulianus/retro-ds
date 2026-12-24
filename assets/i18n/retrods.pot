@@ -809,6 +809,14 @@ msgstr ""
 msgid "Banner style"
 msgstr ""
 
+#: src/config.c
+msgid "Basic scanlines"
+msgstr ""
+
+#: src/config.c
+msgid "Basic scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's."
+msgstr ""
+
 #: src/library.c
 #, c-format
 msgid "Battery saves are kept in %s."
@@ -2831,7 +2839,7 @@ msgid "One game on the other screen: its pause menu, Screens. Later: Settings > 
 msgstr ""
 
 #: src/gamesettings.c src/library.c src/pause_menu.c
-msgid "Only for Scanlines"
+msgid "Only for Basic scanlines"
 msgstr ""
 
 #: src/pause_menu.c
@@ -3679,14 +3687,6 @@ msgstr ""
 msgid "Saving, shader, overlays"
 msgstr ""
 
-#: src/config.c
-msgid "Scanlines"
-msgstr ""
-
-#: src/config.c
-msgid "Scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's."
-msgstr ""
-
 #: src/gamesettings.c src/pause_menu.c
 msgid "Screens"
 msgstr ""
@@ -3850,6 +3850,10 @@ msgid "Shader on/off"
 msgstr ""
 
 #: src/game.c
+msgid "Shader: Basic scanlines"
+msgstr ""
+
+#: src/game.c
 msgid "Shader: CRT gdv-mini"
 msgstr ""
 
@@ -3867,10 +3871,6 @@ msgstr ""
 
 #: src/game.c
 msgid "Shader: Off"
-msgstr ""
-
-#: src/game.c
-msgid "Shader: Scanlines"
 msgstr ""
 
 #: src/game.c

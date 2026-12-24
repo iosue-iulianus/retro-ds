@@ -591,7 +591,7 @@ static const SettingChoice chShader[] = {
 	/* (gdv-mini first: the owner's pick, Dec 24, 2026; the CRT ones a trial, #229) */
 	{ N_("off"), "Off", SH_OFF },
 	{ "crt-gdv-mini", "CRT gdv-mini", SH_CRT_GDV_MINI }, { "crt-pi", "CRT pi", SH_CRT_PI }, { "zfast-crt", "CRT zfast", SH_CRT_ZFAST },
-	{ "scanlines", "Scanlines", SH_SCANLINES },
+	{ "scanlines", "Basic scanlines", SH_SCANLINES },
 };
 static const SettingChoice chSwap[] = { { "0", "Top screen", 0 }, { "1", "Bottom screen", 1 } };
 static const SettingChoice chGap[] = { { "auto", "Automatic", -1 }, { "0", "None", 0 }, { "5", "5 mm", 5 }, { "10", "10 mm", 10 }, { "15", "15 mm", 15 },
@@ -646,7 +646,7 @@ static const Setting settingsTable[] = {
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "4:3: as on a TV. Pixel Perfect: square pixels at a whole size, the sharpest." },
 	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
-	{ "shader", "Shader", SF_INT, OFFB(shader), ARR(chShader), 0, 0, 0, NULL, "Scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's." },
+	{ "shader", "Shader", SF_INT, OFFB(shader), ARR(chShader), 0, 0, 0, NULL, "Basic scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's." },
 	{ "lcd_strength", "Pattern strength", SF_INT, OFFB(lcdStrength), NULL, 0, 0, 100, 5, "%", "How dark the scanlines are." },
 
 	{ "swap", "Game screen", SF_BOOL, OFFB(swap), ARR(chSwap), 0, 0, 0, NULL, "Which screen the game is on." },
