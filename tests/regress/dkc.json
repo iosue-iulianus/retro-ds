@@ -492,7 +492,7 @@
     "DKC-3",
     "DKC-5"
    ],
-   "expect": "Each of the 67 bonus rooms, found alone, lights its own barrel, in the order the rooms come along their level; the percentage is the one the game writes as it saves at Candy's, for three games.",
+   "expect": "Each of the 67 bonus rooms, found alone, lights its own barrel, in the order the rooms come along their level; an animal's third token is 3 on the page until its bonus is over, then 0; the percentage is the one the game writes as it saves at Candy's, for three games.",
    "check": "dkcprogress"
   },
   {

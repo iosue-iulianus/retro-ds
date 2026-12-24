@@ -11,8 +11,8 @@ Donkey Kong Country (docs/games/donkey-kong-country.md; test-data/donkey-kong-co
   dkcmap     DKC-5: the "!" and the head on every level's row as the game's own
              map has them, for flags with none, some and all of its rooms
   dkcprogress  DKC-2, 3, 5: each bonus room lights its own barrel, in the order
-             they come along the level; the percentage the game's own, saved
-             at Candy's
+             they come along the level; three tokens spent once their bonus is
+             over; the percentage the game's own, saved at Candy's
   dkcmoves   DKC-13: the heads, banana and balloon the picture the game shows
              at that moment; all four letters: the flash, the flight, the life
   dkcenter   DKC-1, 2: B on every spot of the maps, each level from each place
@@ -236,6 +236,19 @@ def dkc_progress(rom, data, out):
     got = [x for x in harness(rom, out, lines, "rooms").splitlines() if x.startswith("dkc level")]
     bad = [w for w, g in zip(want, got) if not g.startswith(w + " ")]
     report("dkcprogress", len(want) == len(got) == 67 and not bad, "%d bonus rooms, each its own barrel, in the order they come along their level%s" % (len(want), "; not: " + "; ".join(bad[:4]) if bad else ""))
+    # a third token, its bonus left to run out, and back: 2, then 3, then 0, each once
+    lines = ["load %s/level-tokens-rambi-enguarde.state" % d, "wait 1", "poke 7E0563 1 0x16", "poke 7E0573 1 2"]
+    for i in range(3400):
+        lines += ["hold RIGHT+B 1" if i < 14 else "wait 1", "dkc state", "peek 7E1E15 2"]
+    text = harness(rom, out, lines, "tokens")
+    runs = []
+    for n in re.findall(r"^dkc level .* tokens (\d) ", text, re.M):
+        if not runs or runs[-1][0] != n:
+            runs.append([n, 0])
+        runs[-1][1] += 1
+    flags = re.findall(r"^peek 7E1E15: (.*)$", text, re.M)   # (0402 the bonus, 0001 the level)
+    ran = "02 04" in flags and flags[-1].strip() == "01 00"
+    report("dkcprogress", ran and [r[0] for r in runs] == ["2", "3", "0"], "three of an animal's tokens: the count %s" % ", then ".join("%s for %d frames" % tuple(r) for r in runs))
     # the percentage: saved at Candy's, and the game's own in the record
     for what, pokes in (("everything but the last boss", []), ("some undone", ["poke 7E0588 1 0", "poke 7E0590 1 5", "poke 7E05EB 1 1", "poke 7E05A7 1 0"]), ("the last boss too", ["poke 7E05EB 1 1"])):
         o = os.path.join(out, what.replace(" ", "-"))

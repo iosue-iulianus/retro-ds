@@ -100,6 +100,8 @@ static const Version VERSIONS[] = {
 #define TOKEN_ROW 2           /* the row of tokens at the top */
 #define RAM_PLACE_FLAGS 0x1E15
 #define PLACE_ANIMAL_BONUS 0x0400 /* its own count is on the bananas' counter */
+#define RAM_TOKEN_OBJ 0x1E27  /* the token just picked up's slot, 0 when there's none */
+#define KONG_THIRD_TOKEN 0x4E /* a Kong's state, off to its bonus */
 #define RAM_LIVES_OBJ 0x1E25  /* the lives' balloon's slot, 0 when it isn't there */
 
 #define PLACE_CREDITS 0x5E    /* a room to the game, still in the level last entered */
@@ -598,6 +600,12 @@ void dkc_state(const Dkc* d, const uint8_t* w, int look, DkcState* st) {
 		}
 		st->tokens[DKC_RAMBI] = w[RAM_RAMBI], st->tokens[DKC_ENGUARDE] = w[RAM_ENGUARDE];
 		st->tokens[DKC_EXPRESSO] = w[RAM_EXPRESSO], st->tokens[DKC_WINKY] = w[RAM_WINKY];
+		/* (three are spent on the bonus: the game leaves the count at 3 after
+		 * it, and makes it 1 at the next) */
+		bool bonus = u16(w + RAM_PLACE_FLAGS) & PLACE_ANIMAL_BONUS || u16(w + RAM_TOKEN_OBJ) || u16(w + OBJ_STATE + 2) == KONG_THIRD_TOKEN || u16(w + OBJ_STATE + 4) == KONG_THIRD_TOKEN;
+		for (int i = 0; i < 4; ++i) {
+			if (st->tokens[i] >= 3 && !bonus) st->tokens[i] = 0;
+		}
 		st->which = which_of(d, l, w[RAM_FLAGS + l], st->rooms);
 		animate(w, st);
 		return;
