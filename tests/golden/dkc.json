@@ -1,73 +1,93 @@
 {
  "dkc-animal-bonus": {
-  "page": "e3b347fa252f7d4d4a2efb33f766681a019b95e9a609693f9a1c10e05788051e"
+  "page": "0a15e0dd8ac53f7e60e28a89d3780b42dec48576d3fc480e0d135f020c9ab816"
  },
  "dkc-boss": {
-  "page": "97194a071489424316afb8e6aebfe2ea6459b36bb3b6917f80cc44590115ec16"
+  "page": "11ed5de619b13418e77b9505471ca2d12ba26b10cc3fdca89beedec037da7ece"
  },
  "dkc-contest": {
-  "first": "c5cc8412da58f09a2ba0b3d9a0e11f8694c99896c7b6aeefd89c16fc64cbb1ea",
-  "second": "1bdec467d85d58166dec7c70d470a9f599adcc4cd9e8904dd860ef705b74dfe5"
+  "first": "45faeb128725219342308c19aefb0d6aa2bc13d73dc142d07627f3fc9a5a4aa3",
+  "second": "67ded328400839594cbc9a2a2bbd8a8fa4cf084139f7c0ade19465bb6c63c8c0"
+ },
+ "dkc-fourth-letter": {
+  "after": "5df522728928a540ce05272218c2256b243cc419f0c7d71496e3f7107b78e33a",
+  "row": "6e8c072a3ebb328ac227ec89351b382801c3bbb883f7fac3a8f06c27821e7f76"
  },
  "dkc-fresh-boot": {
-  "files": "5f66df44ab33f44612d18c29ad1020788517fd7e3159dbb6f37f5d05d7b6d875",
-  "island": "1bc20a82d75ae09a54dfad4349c00187ce86255224404fcb278c44ab92c628d0",
-  "players": "1e34c3de33a012878f4127d7645a2dbdcab69f5ccd3fd8c44f8f2aa9a46eeb47",
-  "title": "d8c716309da255997be157dde640c208d1955e6176dcbe635c86611bb46fd47d",
-  "world": "c3955462766eb7690d53d9fb4765977737ba68528219455a6a36734f301d97b7"
+  "files": "9c6533b4f2d9317606ec9f0bbb28e0942ec6de4d280e72a0dad8c7a3bf7b8ffa",
+  "island": "e2bdb74496073f0dfb166d717c1138febc3e0b373c62436ad4de266474fc5788",
+  "players": "d1159f15f6505d80fe620e7249a1ed254d0654b3c2980adaf965a35ae6154d52",
+  "title": "707f8bdd8875e9f5b8e7da2b6f1b46352fe7df395f80f455f6c96f27a8bc1161",
+  "world": "3c57fb931458cc34818f0678070c20536e003baab81a80ad97c3bfabd79dff01"
  },
  "dkc-island": {
-  "page": "182953bfc20ea1aaf1560bf0ccef55749c078829341177281c0e25d97566e2da"
+  "page": "f6faab7faa13acfb2c81d68bda9febbdf6bbd3c38b5f56df28578d46519b95e1"
  },
  "dkc-letter-counters-hidden": {
-  "after": "5e064511ee3fe9820df3a32c81ab58e528317fd11fa8af37b45432d873cd7fa7",
-  "rising": "2e5c24601e820c02c0dba76f706a1d6f441f7ff05fc2a0e070c894815e1fed45"
+  "after": "da871df203b29e13fbfd8a6149073237f95d712c38d1cf0e0a98b59c0c35c495",
+  "rising": "5bfbb71ee044cf2b0d6877f6bc2905311506e12b6d4de74ad6ecda910dde424c"
  },
  "dkc-letter-counters-shown": {
-  "after": "b65f961ac7f9993ba164e39036e9c81915f68eee90f7d8f4817a58b720a44bb0",
-  "rising": "540f9ae477b0a148b45b6c311db43a7d15dad24b696f21d735b53b048e0bd695"
+  "after": "ec64ab58405aabd001ddd3801ece3330a753214c5dd49cf82697c92e85330d5a",
+  "rising": "234f7ede32216aeef4597bba7ea0e51dbbb1f694a3a69a2b1f8ff0667f0e407d"
  },
  "dkc-letter-run-ahead": {
-  "k": "f60dfff4c022c876665878cb7d6b8bc508ac0d6469ecd9724a243fb82a915c18"
+  "k": "adb5bb97fbfc040c53c90390070a5ed6ac38c9b2af6456e737acaf4b564ed735"
+ },
+ "dkc-level-five-rooms": {
+  "page": "389ee69a21f7784da3277d23ef800638ce5da01134a1e1e773fa190cbc6536aa"
+ },
+ "dkc-level-five-rooms-lower-screen": {
+  "page": "5298e791dcc47c86c1db2f72d9623e92498de557cf91276e643cbf2316e6fb19"
  },
  "dkc-level-no-rooms": {
-  "page": "beab0adaa461737add28b6b197726273384572af3fa17ab1740b41fc7138170c"
+  "page": "f39de280d8520f321f2f533e76333d96696df3184f1ebcfb134f02cc9e14fcbf"
  },
  "dkc-level-nothing-collected": {
-  "page": "1f36cfc41320a69dd19189bd51f59364700c29c71dd62e046164a768f70c2ba2"
+  "page": "36c75ff902fc3e6f79fd277584375056bc9684f01737fec756272986f414ff5f"
  },
  "dkc-level-page": {
-  "page": "1ddea5b98d9506855e8a1e860b892df6cd7f79bde2e085f8c347cb9586767a72"
+  "page": "8ef581a0f4195cee79cd01b04af16042ea9c227ebc56eb49e1d8c5b4860f377c"
  },
  "dkc-level-page-lower-screen": {
-  "page": "bf0a42a0b2c66dd0a8bfa5ae32ca72b61078998e0b8a4d88f972ba363eb674b1"
+  "page": "a70c1997d89621ecd2a3b01aa2e1a09170873e9b4506b55467e508ef15b61551"
+ },
+ "dkc-life-lost": {
+  "burst": "537a7eadffcbcfbd5cac31150e8dbbe1d14c717ed325691a1c50eae68c1155c1"
  },
  "dkc-map-to-level": {
-  "into": "d82c02142a0f82f678a6786e81bde208b6a7e79963a73a23dccede7f6daaf4e0",
-  "level": "945df71150002ce9a2026646c71f00efd783406e7979cf89d78b1088e09efc33"
+  "into": "bab221325a9e43c4bcfc5349e5867f7825ef881757bbfef49899c82f368ecd0a",
+  "level": "478f8714997b7ab2152020f96e39bbb3d8e0cefbac3d81b55675a925303a2c7d"
  },
  "dkc-reptile-rumble-first-spot": {
-  "level": "8e72c9bec3baf466bdd27679cdd88642332776d32a8dd4d3ce63bbb2e877da81"
+  "level": "ca72d2b20554ec67e03e2d0cd4423791a22ece3e8711b3cd2c0ab6898207fb5e"
  },
  "dkc-scanlines": {
-  "page": "004a07d20df01bfe9c08187e2373ecc2abfaac09fa0d69fd0ef989c1863697d6"
+  "page": "986497ed2cfd7224915efa53dcc43801b1488073415a4511c296b78e3588021b"
+ },
+ "dkc-swipe": {
+  "back": "b5bb27edc71499bd61f9d28f0147d657150dff38db27bede441b24af8fc2a5aa",
+  "end": "37e81d566d45e8c99eb248b9132d8b870c3837885b3c7084f32a80b376919c34",
+  "held": "2b328dc7d863f78a7f631fe294a01b4dda536a2813cd5f0bb2c050ba098270f0",
+  "one": "52eae97ff71f4d29b5eb53cf6823483903c27bcd9e8b8ca02eb774ac6e77f773",
+  "two": "ca6e7636f54f8ff8d96578386b688c78581448adb3c0cd019caa0366567a5243"
  },
  "dkc-team": {
-  "page": "62652692cb03ea519e3595e72232ee028ac65779c90336d05c10f5a0fbe9af2d"
+  "page": "6fe0f493af8fb23e3a951ede3e0873d34d4406a6bd1fcecc4ea3010ac2da3e71"
  },
  "dkc-this-game": {
-  "row": "f19a8813e7e6dc3d1475c36557e30e778730255eb017ce6e925859a66294160c"
+  "row": "7d08f02e19e22441b55c1c286e18c2532518f3c89e3e5e3de2700eac978bf853"
  },
  "dkc-world-everything": {
-  "page": "68d41c11b08c6484b3af9967fa44a735634dc7ad8090a50d095f9c6ee4bbfcb8"
+  "page": "1f5ebe75a4fbb509199e69642d49c0283f7107b4aac7d3e250d938b0f9de5869"
  },
  "dkc-world-page": {
-  "page": "b7ba44c511131016f3ed05bdfa6ba37b40827e650f296d2d7594a6cd6612bedf"
+  "page": "ad1cbce3b443a3b4a535ba5d202d353d76503dfe2e778109fb85af3667a114ab"
  },
  "dkc-world-seven-rows": {
-  "page": "01e2dd9fcb7ffb3d34697035129ff4aa4bd3856f9c20cad010ea0f95a77c2806"
+  "page": "65ba3052bc57a0bb110fc5415feb272fae53b5e061f0ce198f8037b7016421e3"
  },
  "dkc-world-seven-rows-lower-screen": {
-  "page": "77e99d4cc4c44275f6a5e662401f262b9c2ae297dd3bd63ebdcde8ee372473d2"
+  "page": "1f282a9b9833682c2e76256a6f7e35e826e90b4cb00ae9dbbbf5c3745ce325a1"
  }
 }

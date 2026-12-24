@@ -6,31 +6,31 @@
 | Dumps | `C946DCA0` "Donkey Kong Country (USA)"; `3EAA5697` "(USA) (Rev 1)"; `762AF827` "(USA) (Rev 2)" (4 MB, 2 KB battery RAM) |
 | Module | `dkcModule`, the row at the end of `src/game_dkc.c` (its setting on This game, its hooks) |
 | Code | `src/dkc.c` (the tables, the art, the pages laid out, the counters' sprites), `src/game_dkc.c` (a play session). `tools/dkc_save.py` makes test saves |
-| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 34 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
+| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 41 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
 | Status | Rules agreed with the owner Dec 23, 2026; built the same day and played by the owner on the Duo since (#224) |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-*The owner's decisions, Dec 23, 2026, from two rounds of mockups (`ui-mockups/dkc-second-screen/`, beside the repository): in a level, counters only; on a world's map, that world's levels; the game's "!" and a count of bonus rooms; the green of the game's file select behind both pages; the bonus rooms on the level page too; the game's own counters off its screen; no map in a level and no level progress bar.*
+*The owner's decisions, Dec 23, 2026, from two rounds of mockups (`ui-mockups/dkc-second-screen/`, beside the repository): in a level, counters only; on a world's map, that world's levels; the game's "!" and a count of bonus rooms; the green of the game's file select behind both pages; the bonus rooms on the level page too; the game's own counters off its screen; no map in a level and no level progress bar. Dec 24, 2026, a third round (`round-3/` there): a barrel for each bonus room in a level and the count on the map's page; a swipe through the worlds reached; the completion percentage; the game's own animations, its sparkles on what's collected among them.*
 
 ## Rules
 
-**DKC-1. The second screen follows the game by itself.** In a level, the level page (DKC-2). On a world's map, the world page (DKC-3), standing or walking; on the map of the whole island, the world page of the world the Kongs stand on, so walking over the island shows what each world still hides. Everywhere else, the logo (DKC-6). There are no tabs, and nothing to touch: both pages are for looking. While the game fades from one to the other, the last page stays until the next is ready.
+**DKC-1. The second screen follows the game by itself.** In a level, the level page (DKC-2). On a world's map, the world page (DKC-3), standing or walking; on the map of the whole island, the world page of the world the Kongs stand on, so walking over the island shows what each world still hides. Everywhere else, the logo (DKC-6). There are no tabs. The one thing to touch is a swipe on the world page (DKC-12); the level page is for looking. While the game fades from one to the other, the last page stays until the next is ready.
 
 **DKC-2. The level page.** From top to bottom:
 
 - **The level's name,** as the game's map writes it.
 - **K O N G,** large: the letters collected in color, the others grey.
-- **Bananas, bonus rooms, lives,** in a row. The bananas and lives are the game's own counters: its banana, its balloon, its golden digits. The bonus rooms are a barrel from the game's levels and a count, `0/2`: rooms found, ever, of the rooms the level has (DKC-5).
+- **Bananas, bonus rooms, lives,** in a row. The bananas and lives are the game's own counters: its banana, its balloon, its golden digits. The bonus rooms are barrels from the game's levels, one a room: lit once the room was found, ever, else grey, in the order the rooms come along the level (DKC-5), so the grey one says which is missing. Four or five are drawn smaller where they wouldn't fit.
 - **The four animals' golden tokens** (Rambi, Enguarde, Expresso, Winky) with how many of each. One with none is grey, with a grey `0`.
 
 Every number is the one the game keeps, and changes as the game changes it. The page stays the same through the level's bonus rooms, caves and Kong's treehouse and hoard: they are part of the level. It stays while paused, and in the animals' token bonus, where it keeps the player's own bananas: the golden animals collected there are a count of that game's (DKC-7).
 
-- **A level with no bonus rooms** (Coral Capers, Mine Cart Carnage, Clam City, Croctopus Chase, Poison Pond) has no barrel, never `0/0`.
+- **A level with no bonus rooms** (Coral Capers, Mine Cart Carnage, Clam City, Croctopus Chase, Poison Pond) has no barrels.
 - **At a boss,** Gang-Plank Galleon included, the page is the name, the bananas, the lives and the tokens. There are no letters or bonus rooms to find there, so neither is shown.
 - **What's left out leaves no hole:** the rest of the page closes up and is spread evenly again.
 
-**DKC-3. The world page.** The world's name, then its levels, a row each, in the order of the path, the ones reached so far; the bananas and lives along the bottom, as on the level page. A row is:
+**DKC-3. The world page.** The world's name, then its levels, a row each, in the order of the path, the ones reached so far; the bananas and lives along the bottom, as on the level page, and between them how much of the game is done, `42%`: the game's own count, the one on its file select, up to 101. A row is:
 
 - **The head the game's own map shows there:** for a beaten level Donkey's or Diddy's, whichever Kong was in front at its end; for one not beaten, the Kremling's.
 - **The level's name,** with the game's "!" when the game gives it (DKC-5).
@@ -40,7 +40,7 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 
 **DKC-4. Never a level not reached yet.** A level has a row once the path to it is open on the game's map, or the Kongs stand on it. What isn't reached gives nothing away: no name, no empty row, no "and 3 more".
 
-**DKC-5. The bonus rooms and the "!" are the game's.** A room counts as found when the game marks it found: on going in, kept in the save. How many a level has comes from the cartridge, never from a table of RetroDS's. The "!" comes exactly when the game's map writes it: the level beaten and every bonus room found. A level with no bonus rooms has it once beaten. A boss never has it.
+**DKC-5. The bonus rooms and the "!" are the game's.** A room counts as found when the game marks it found: on going in, kept in the save. How many a level has comes from the cartridge, never from a table of RetroDS's. The "!" comes exactly when the game's map writes it: the level beaten and every bonus room found. A level with no bonus rooms has it once beaten. A boss never has it. Which room is which comes from the cartridge too: the order its doors and hidden barrels have in the level's own list, a room entered from inside another right after that one. (The game's marks are numbered the other way along in Tree Top Town, Rope Bridge Rumble and Trick Track Trek.) The percentage is counted as the game does: one for each level and boss beaten and each room found, of 101.
 
 **DKC-6. The logo everywhere else.** It is the title screen's picture, whole: the Kongs are drawn through its letters; shown 4:3, as the game's screen shows it (with Second screen scale on Pixel Perfect, its own square pixels). Shown at the title, the opening, the file select, the players' screen, Cranky, Funky, Candy, the game over, the credits, and at Gang-Plank Galleon's place on the island's map, which is in no world. Also whenever RetroDS can't tell which level or world it is.
 
@@ -59,11 +59,23 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 
 **DKC-11. The same in 1.0, 1.1 and 1.2.** The same moment gives the same page in all three.
 
+**DKC-12. A swipe looks at the other worlds.** While a world page is up, a swipe across it turns to the next world's or the one before; the list follows the finger, the background and what's along the bottom stay. Only worlds reached can be turned to: the first, those whose way was opened by a boss beaten, and the one the Kongs are in. A dot for each at the bottom, the one shown lit; no dots with one world. The page goes back to the world the Kongs are in as soon as they move to another spot, or go into a level. It only looks: the Kongs stay where they are.
+
+**DKC-13. What moves in the game moves here,** with the game's own pictures, at its own pace, and still while it's paused.
+
+- **The banana** turns and **the balloon** sways as on the game's counters; while the game's own balloon is out ours is in step with it, and bursts with it when a life is lost.
+- **The heads** on the world page move their mouths as on the map.
+- **All four letters:** the row flashes, then each letter flies to the balloon and the life is given, at the moment the game's own (hidden by DKC-7) do. After it the four stay lit.
+- **The golden sparkles** the game has over the letters and tokens lying in a level are over the ones collected.
+- The letters, tokens, barrels and digits themselves are still pictures in the game, and here.
+
 ## Exceptions
 
 - **DKC-2, DKC-3 (Philosophy 3): pages the game never had.** All their pieces are the game's own art, names and numbers; laying them out as pages is RetroDS's.
-- **DKC-2, DKC-3 (Philosophy 3): the count of bonus rooms.** The game only ever says when a level's are all found. The count says how many there are.
-- **DKC-2 (Philosophy 3): the barrel as the bonus rooms' picture, and grey** for the letters and tokens not collected. The game has neither.
+- **DKC-2, DKC-3 (Philosophy 3): the bonus rooms shown one by one.** The game only ever says when a level's are all found. The count says how many there are, the barrels which are missing.
+- **DKC-12 (Philosophy 3): the dots.** The game's own, from its maps' paths, but it never used them for pages.
+- **DKC-13 (Philosophy 3): the sparkles on what's collected.** The game has them on what still lies in the level, not on its counters.
+- **DKC-2 (Philosophy 3): the barrel as the bonus rooms' picture, and grey** for the rooms, letters and tokens not found. The game has neither.
 - **DKC-7 (Philosophy 1; `docs/DECISIONS.md`, one renderer patch): the counters left out of the game's picture.** `retrods_hide` leaves out one sprite today and has to take several.
 
 ## Decided by the owner (Dec 23, 2026, on these rules)
@@ -87,8 +99,11 @@ The memory is in `tools/labels/` (`docs/mapping-control.md` says how each was pr
 | The paths: three bytes each, a level, and the two spots its beating joins; 0 ends them | `B89853` | `B89856` | `B89986` |
 | The font, 2 bits a pixel, 16 bytes a letter in ASCII order, from "!" | `E9D6EC` | the same | the same |
 | The KONG letters' and golden digits' tiles, 4 bits a pixel | `F9E465`, `F9E825` | the same | the same |
-| The counter's banana | `F9EB65` | the same | the same |
-| The map's sprites (the heads), as in video memory from tile 40; their palettes | `C20A80`; `F9BF03` | the same | the same |
+| The counter's banana, 8 pictures | `F9EB65` | the same | the same |
+| The places' lists of things, their scripts | `BD8000`, bank `B5` | the same | the same |
+| The golden sparkles: 8 poses' headers, their tiles | `DEC62E` on, `DEA57C` | the same | the same |
+| The dot of the maps' paths, in the heads' palette | `F80A74` | the same | the same |
+| The map's heads: 8 sheets, 380 (hex) bytes each, as in video memory from tile 40; their palettes | `C20000`; `F9BF03` | the same | the same |
 | Sprite palettes, 15 colors each: the counters, tokens, barrel, Donkey | `BC86F2`, `BC89A4`, `BC872E`, `BC849A` | the same | the same |
 | The file select's background, 2 bits a pixel: tiles, map, colors | `C96A77`, `EF7FBE`, `F9D463` | the same | the map at `D20000` |
 | The title screen: tiles, map, colors | `EF0700`, `EF0000`, `F9B4A3` | the same | the same |
@@ -100,7 +115,9 @@ The memory is in `tools/labels/` (`docs/mapping-control.md` says how each was pr
 - **Three of Kongo Jungle's paths have a bend,** a place of its own where the Kongs are for a second or two as they walk: `72` between Jungle Hijinxs and Ropey Rampage, `70` and `71` between Cranky's and Reptile Rumble, `73` between Coral Capers and Funky's. No other map has any. A place's world is told by the map it's on (`BCF44B`, `BCF47B` in 1.2: a byte a place, 0 the island or none, then two a world). Found in the owner's clip from the Duo, Dec 24, 2026: the page had been tried standing on every spot and never walking (`dkcwalk` walks them all).
 - **Gang-Plank Galleon** (`68`) is on the island, in no world.
 - **The game's counters** are sprites: a banana at 16, 8 with its digits right of it; the letters around 84 to 172, 12; the balloon at 192, 9 with its digits from 215. The lives and letters slide in and out, and the balloon's tiles move about in video memory: a place alone doesn't name them, so they are told by the game's own object for them (kind 41 a letter of the row, state 5 the one rising; 45 a token, state 1 rising, 2 the row; `7E1E25` the balloon's slot). The objects are 58 slots, not 26: the letters are in the last 32. The game draws the whole row of tokens with the newest one's tiles, itself last.
-- **All four letters taken:** the game clears their bits and sets 10 till the level is left; the page keeps the four lit.
+- **All four letters taken:** the game clears their bits and sets 10 till the level is left; the page keeps the four lit. The row's letters go to state 6 (flashing: 8 frames off, 8 on, put at `F000` up while off), 7 (waiting their turn) and 8 (flying to 192 across).
+- **The animations' pace** (Dec 24, 2026, frame by frame): all but the balloon go by the frame counter `7E0028`. The banana: a picture every 4 frames. The heads: a sheet every 8, there and back in 128 (0 to 7, 7 to 0). The balloon: poses `0784` to `07A0`, 3 frames each, there and back in 42; bursting, `1840` to `1854`, one a frame. A sparkle: 8 pictures, 5 frames each.
+- **A bonus room's entrance** is a door (kind 14, the place it leads to at `1375`) or a barrel cannon (kind 38, at `1561`, the low byte), with the room's number at `12D9`, all set by its script. Every level runs left to right, and its list is in that order (Slipslide Ride, which climbs, too: read against each level's start and Star Barrel, Dec 24, 2026).
 - **Sprites** are kept as poses, `BBCC9C` + the pose's number: a header, where the pieces go, the tiles (`src/dkc.c`, `pose`).
 - **In an animal's bonus** (`7E1E15` bit 0400, the same in all three versions) the bananas' counter and `7E057B` hold what's collected there; the player's own are set aside at `7E0559` and put back at its end (Dec 24, 2026: the first build on the Duo left that count out and showed it as bananas).
 - **In a contest** the game keeps the other player's record aside and swaps the two at each turn (seen, Dec 23: a life lost, and the map and the page are the other player's).

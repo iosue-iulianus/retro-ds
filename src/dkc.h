@@ -11,7 +11,7 @@
 
 #define DKC_ROWS 8       /* a world's levels and its boss, at most (seven in the game) */
 #define DKC_NAME 32
-#define DKC_QUADS 512    /* a page's pieces, at most */
+#define DKC_QUADS 640    /* a page's pieces, at most */
 #define DKC_HIDE 32      /* rules for the core, at most (retrods_hide_sprites) */
 
 typedef struct Dkc Dkc;
@@ -24,6 +24,7 @@ typedef struct {
 	uint8_t level;
 	uint8_t head;
 	uint8_t found, rooms; /* bonus rooms */
+	uint8_t which;        /* those found, a bit each, 01 the first along the level */
 	bool full;            /* the game's "!" */
 } DkcRow;
 
@@ -37,8 +38,15 @@ typedef struct {
 	int letters;         /* K 8, O 4, N 2, G 1 */
 	int bananas, lives;
 	int tokens[4];
+	int which;           /* the level's rooms found, as a row's */
 	int nRows;
 	DkcRow row[DKC_ROWS];
+	int percent;         /* the world page's: the game's own count, 0 to 101 */
+	int worlds, kongs;   /* the worlds reached, a bit each; the one the Kongs are in */
+	/* the game's own animations: which picture each has now */
+	int bananaPic, balloonPic, headPic, sparkle;
+	int lettersOff;      /* all four taken: they flash; those off now, as `letters` */
+	int fly[4];          /* then each flies to the balloon: how far, 1 to 256; 0 it isn't */
 } DkcState;
 
 /* a piece of the atlas (sx, sy, sw, sh) and where it goes on the screen */
@@ -61,8 +69,9 @@ void dkc_pieces(const Dkc* d, void (*piece)(const char*, int, int, int, int, int
 /* the title screen's picture, as the game draws it (DKC-6): 256 x 224, to free */
 uint32_t* dkc_title(const Dkc* d, int* w, int* h);
 
-/* wram: the console's 128 KB */
-void dkc_state(const Dkc* d, const uint8_t* wram, DkcState* st);
+/* wram: the console's 128 KB. look: the world the player looks at on a map
+ * (-1: the one the Kongs are in) */
+void dkc_state(const Dkc* d, const uint8_t* wram, int look, DkcState* st);
 /* the name of a level or a boss, of a world */
 void dkc_level_name(const Dkc* d, int level, char out[DKC_NAME]);
 void dkc_world_name(const Dkc* d, int world, char out[DKC_NAME]);
@@ -71,8 +80,9 @@ void dkc_world_name(const Dkc* d, int world, char out[DKC_NAME]);
  * rooms each has (none found, none beaten); how many */
 int dkc_world_levels(const Dkc* d, int world, DkcRow out[DKC_ROWS]);
 
-/* the page for a screen of w x h: its pieces, back to front; how many */
-int dkc_layout(const Dkc* d, const DkcState* st, int w, int h, DkcQuad* out);
+/* the page for a screen of w x h: its pieces, back to front; how many. From
+ * `slides` on they're the world's list, which a swipe moves (DKC-12) */
+int dkc_layout(const Dkc* d, const DkcState* st, int w, int h, DkcQuad* out, int* slides);
 
 /* DKC-7: the game's own counters as rules for the core's
  * retrods_hide_sprites (7 numbers each); how many. In a level only. */

@@ -52,7 +52,7 @@
     "DKC-2",
     "DKC-9"
    ],
-   "expect": "In Barrel Cannon Canyon with K and O, 86 bananas, 7 lives and some tokens: the name; K and O in color, N and G grey; the banana with 86, the barrel with 0/2, the balloon with 7; Rambi 2, Enguarde 1, Expresso grey with a grey 0, Winky 1; all on the file select's green leaves, which fill the wide screen with no seam.",
+   "expect": "In Barrel Cannon Canyon with K and O, 86 bananas, 7 lives and some tokens: the name; K and O in color, N and G grey; the banana with 86, two grey barrels, the balloon with 7; Rambi 2, Enguarde 1, Expresso grey with a grey 0, Winky 1; all on the file select's green leaves, which fill the wide screen with no seam.",
    "state": "level-part-collected",
    "script": [
     "60 SHOT:page"
@@ -93,7 +93,7 @@
    "rules": [
     "DKC-2"
    ],
-   "expect": "Barrel Cannon Canyon just entered: four grey letters, 0 bananas, 0/2, 5 lives, four grey tokens each with a grey 0.",
+   "expect": "Barrel Cannon Canyon just entered: four grey letters, 0 bananas, two grey barrels, 5 lives, four grey tokens each with a grey 0.",
    "state": "level-barrel-cannon-canyon",
    "script": [
     "60 SHOT:page"
@@ -104,8 +104,35 @@
    "rules": [
     "DKC-2"
    ],
-   "expect": "Coral Capers has no bonus rooms: no barrel and no 0/0, the bananas and the lives closer together in its place.",
+   "expect": "Coral Capers has no bonus rooms: no barrels, the bananas and the lives closer together in its place.",
    "state": "level-coral-capers",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-level-five-rooms",
+   "rules": [
+    "DKC-2",
+    "DKC-5"
+   ],
+   "expect": "Orang-utan Gang, five bonus rooms, the most a level has: five barrels between the bananas and the balloon, touching neither, a size smaller than in other levels; the second, third and fifth in color, the first and fourth grey.",
+   "state": "level-five-rooms",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-level-five-rooms-lower-screen",
+   "rules": [
+    "DKC-2",
+    "DKC-5"
+   ],
+   "expect": "The same page on the lower screen: five barrels, touching nothing.",
+   "settings": {
+    "swap": 0
+   },
+   "state": "level-five-rooms",
    "script": [
     "60 SHOT:page"
    ]
@@ -115,7 +142,7 @@
    "rules": [
     "DKC-2"
    ],
-   "expect": "Very Gnawty's Lair: the name, the bananas and lives, the tokens, a size bigger and spread evenly; no letters, no barrel, no hole where they'd be.",
+   "expect": "Very Gnawty's Lair: the name, the bananas and lives, the tokens, a size bigger and spread evenly; no letters, no barrels, no hole where they'd be.",
    "state": "boss-very-gnawty",
    "script": [
     "30 SHOT:page"
@@ -128,7 +155,7 @@
     "DKC-4",
     "DKC-5"
    ],
-   "expect": "Kongo Jungle partly played: five rows, Jungle Hijinxs! 2/2 with Donkey's head, Ropey Rampage 1/2, Reptile Rumble! 3/3 and Coral Capers! (no count: it has no rooms) with Diddy's, Barrel Cannon Canyon 0/2 with the Kremling's; nothing about Very Gnawty's Lair, not reached yet; the bananas and lives below.",
+   "expect": "Kongo Jungle partly played: five rows, Jungle Hijinxs! 2/2 with Donkey's head, Ropey Rampage 1/2, Reptile Rumble! 3/3 and Coral Capers! (no count: it has no rooms) with Diddy's, Barrel Cannon Canyon 0/2 with the Kremling's; nothing about Very Gnawty's Lair, not reached yet; below, the bananas, 10% and the lives; no dots, as there is one world.",
    "state": "map-world-1",
    "script": [
     "60 SHOT:page"
@@ -139,7 +166,7 @@
    "rules": [
     "DKC-3"
    ],
-   "expect": "Vine Valley with all seven rows, Bumble B Rumble the last with the Kremling's head and no count: all on the screen, none touching the counters below.",
+   "expect": "Vine Valley with all seven rows, Bumble B Rumble the last with the Kremling's head and no count: all on the screen, none touching the row below: the bananas, 42%, the lives; under it three dots, the third lit.",
    "state": "map-world-3-seven",
    "script": [
     "60 SHOT:page"
@@ -170,6 +197,26 @@
    "state": "map-everything",
    "script": [
     "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc-swipe",
+   "rules": [
+    "DKC-12"
+   ],
+   "expect": "Vine Valley, a swipe to the right. held: its list has followed the finger part of the way, Monkey Mines' coming in from the left; the leaves and the row along the bottom haven't moved. two: Monkey Mines, the middle dot lit. one: another swipe, Kongo Jungle, the first dot lit. end: another, and it's still Kongo Jungle. back: the Kongs walked down their path: Vine Valley again, the third dot lit.",
+   "state": "map-world-3-seven",
+   "script": [
+    "60 SWIPE:top:0.3,0.5,0.7,0.5",
+    "63 SHOT:held",
+    "120 SHOT:two",
+    "130 SWIPE:top:0.3,0.5,0.7,0.5",
+    "190 SHOT:one",
+    "200 SWIPE:top:0.3,0.5,0.7,0.5",
+    "260 SHOT:end",
+    "270 DOWN",
+    "276 -",
+    "420 SHOT:back"
    ]
   },
   {
@@ -314,6 +361,39 @@
    ]
   },
   {
+   "id": "dkc-fourth-letter",
+   "rules": [
+    "DKC-13",
+    "DKC-2"
+   ],
+   "expect": "The K taken with O, N and G in hand, the counters hidden. The page's sheet: the four lit, the whole row grey and lit by turns, then K, O, N and G each fly from their place to the balloon, one behind the other, over whatever is between; the lives go from 5 to 6 as the G gets there. after: the four still lit, golden sparkles over them, nothing in the air.",
+   "state": "level-jungle-hijinxs-fourth-letter",
+   "script": [
+    "10 Y+RIGHT",
+    "11 Y+RIGHT+B",
+    "30 Y+RIGHT",
+    "44 -",
+    "60 SHEET:row,250,14",
+    "300 SHOT:after"
+   ]
+  },
+  {
+   "id": "dkc-life-lost",
+   "rules": [
+    "DKC-13",
+    "DKC-8"
+   ],
+   "expect": "Barrel Cannon Canyon, the Kong hit. The page's sheet: the balloon bursts, in a few pictures, and the lives go from 5 to 4 as it does; a balloon is there again after it.",
+   "state": "level-contest",
+   "script": [
+    "1 RIGHT",
+    "61 -",
+    "121 RIGHT",
+    "181 -",
+    "232 SHEET:burst,244,1"
+   ]
+  },
+  {
    "id": "dkc-animal-bonus",
    "rules": [
     "DKC-2",
@@ -404,6 +484,24 @@
    ],
    "expect": "The \"!\" and the head on every level's row as the game's own map has them, for flags with none, some and all of its rooms.",
    "check": "dkcmap"
+  },
+  {
+   "id": "dkc-check-progress",
+   "rules": [
+    "DKC-2",
+    "DKC-3",
+    "DKC-5"
+   ],
+   "expect": "Each of the 67 bonus rooms, found alone, lights its own barrel, in the order the rooms come along their level; the percentage is the one the game writes as it saves at Candy's, for three games.",
+   "check": "dkcprogress"
+  },
+  {
+   "id": "dkc-check-moves",
+   "rules": [
+    "DKC-13"
+   ],
+   "expect": "The heads on the map, the banana and the balloon have the picture the game's own have at that moment; with all four letters the row flashes as the game's does, each letter flies to the balloon, and the life comes as the last gets there.",
+   "check": "dkcmoves"
   },
   {
    "id": "dkc-check-enter-1",
