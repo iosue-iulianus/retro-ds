@@ -421,6 +421,42 @@
    "expect": "B on every spot of the maps, each level from each place it can begin at, each boss: the page is that level's, by the name the game's map shows; the logo at Cranky's, Funky's and Candy's (part 4 of 4)."
   },
   {
+   "id": "dkc-check-walk-1",
+   "rules": [
+    "DKC-1"
+   ],
+   "check": "dkcwalk",
+   "part": [
+    1,
+    3
+   ],
+   "expect": "Every path of the worlds' maps walked with the pad, there and back, the page read every four frames: always that world's, never the logo (the owner's clip from the Duo, Dec 24, 2026: the logo for a second or two on three of Kongo Jungle's paths; part 1 of 3, two worlds each)."
+  },
+  {
+   "id": "dkc-check-walk-2",
+   "rules": [
+    "DKC-1"
+   ],
+   "check": "dkcwalk",
+   "part": [
+    2,
+    3
+   ],
+   "expect": "Every path of the worlds' maps walked with the pad, there and back, the page read every four frames: always that world's, never the logo (the owner's clip from the Duo, Dec 24, 2026: the logo for a second or two on three of Kongo Jungle's paths; part 2 of 3, two worlds each)."
+  },
+  {
+   "id": "dkc-check-walk-3",
+   "rules": [
+    "DKC-1"
+   ],
+   "check": "dkcwalk",
+   "part": [
+    3,
+    3
+   ],
+   "expect": "Every path of the worlds' maps walked with the pad, there and back, the page read every four frames: always that world's, never the logo (the owner's clip from the Duo, Dec 24, 2026: the logo for a second or two on three of Kongo Jungle's paths; part 3 of 3, two worlds each)."
+  },
+  {
    "id": "dkc-check-hide",
    "rules": [
     "DKC-7",

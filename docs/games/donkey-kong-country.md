@@ -6,7 +6,7 @@
 | Dumps | `C946DCA0` "Donkey Kong Country (USA)"; `3EAA5697` "(USA) (Rev 1)"; `762AF827` "(USA) (Rev 2)" (4 MB, 2 KB battery RAM) |
 | Module | `dkcModule`, the row at the end of `src/game_dkc.c` (its setting on This game, its hooks) |
 | Code | `src/dkc.c` (the tables, the art, the pages laid out, the counters' sprites), `src/game_dkc.c` (a play session). `tools/dkc_save.py` makes test saves |
-| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 29 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
+| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 32 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
 | Status | Rules agreed with the owner Dec 23, 2026; built and checked on the PC the same day (#224), not yet on the Duo |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
@@ -15,7 +15,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 ## Rules
 
-**DKC-1. The second screen follows the game by itself.** In a level, the level page (DKC-2). On a world's map, the world page (DKC-3); on the map of the whole island, the world page of the world the Kongs stand on, so walking over the island shows what each world still hides. Everywhere else, the logo (DKC-6). There are no tabs, and nothing to touch: both pages are for looking. While the game fades from one to the other, the last page stays until the next is ready.
+**DKC-1. The second screen follows the game by itself.** In a level, the level page (DKC-2). On a world's map, the world page (DKC-3), standing or walking; on the map of the whole island, the world page of the world the Kongs stand on, so walking over the island shows what each world still hides. Everywhere else, the logo (DKC-6). There are no tabs, and nothing to touch: both pages are for looking. While the game fades from one to the other, the last page stays until the next is ready.
 
 **DKC-2. The level page.** From top to bottom:
 
@@ -96,6 +96,7 @@ The memory is in `tools/labels/` (`docs/mapping-control.md` says how each was pr
 - **The "!":** the game counts the bits 01 to 40 of a level's flags (beaten, and each room) and compares the count with the byte above; equal, and not 0, is "!". Bit 80 isn't counted: it says Diddy was in front, and picks the head on the map (seen, Dec 23: a level flagged 01 has Donkey's head, 81 Diddy's).
 - **A world's levels** follow from the paths: the spots joined to each other. The six worlds have 5, 5, 6, 6, 6 and 5 levels and a boss each.
 - **Reptile Rumble has two spots** on its map (`EA`, `01`), one level: one row, one page. Entered from the first, `level` holds `EA`; a spot is matched to its level by its name. It's the only level like that (all 169 ways into the maps' spots tried, `dkcenter`; the owner found it on the Duo, Dec 24, 2026: the logo in its place).
+- **Three of Kongo Jungle's paths have a bend,** a place of its own where the Kongs are for a second or two as they walk: `72` between Jungle Hijinxs and Ropey Rampage, `70` and `71` between Cranky's and Reptile Rumble, `73` between Coral Capers and Funky's. No other map has any. A place's world is told by the map it's on (`BCF44B`, `BCF47B` in 1.2: a byte a place, 0 the island or none, then two a world). Found in the owner's clip from the Duo, Dec 24, 2026: the page had been tried standing on every spot and never walking (`dkcwalk` walks them all).
 - **Gang-Plank Galleon** (`68`) is on the island, in no world.
 - **The game's counters** are sprites: a banana at 16, 8 with its digits right of it; the letters around 84 to 172, 12; the balloon at 192, 9 with its digits from 215. The lives and letters slide in and out, and the balloon's tiles move about in video memory: a place alone doesn't name them, so they are told by the game's own object for them (kind 41 a letter of the row, state 5 the one rising; 45 a token, state 1 rising, 2 the row; `7E1E25` the balloon's slot). The objects are 58 slots, not 26: the letters are in the last 32. The game draws the whole row of tokens with the newest one's tiles, itself last.
 - **All four letters taken:** the game clears their bits and sets 10 till the level is left; the page keeps the four lit.

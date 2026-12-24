@@ -14,6 +14,9 @@ Donkey Kong Country (docs/games/donkey-kong-country.md; test-data/donkey-kong-co
              it can begin at (its Star Barrel, out of its bonus rooms) and each
              boss: the page is that level's, by the name the game's map shows
              (part k of n)
+  dkcwalk    DKC-1: every path of the six worlds' maps walked with the pad, there
+             and back, the page read every four frames: always that world's
+             (part k of n, a world each)
   dkchide    DKC-7: what's left out of the game's picture is its counters and
              nothing else, frame by frame, as a letter and a token are
              collected; the game itself runs the same
@@ -190,6 +193,57 @@ def dkc_enter(rom, data, out):
     report("dkcenter", len(got) == len(mine) and not bad, "%d ways into the maps' %d spots, each on its own page%s" % (len(mine), len(spots), "; not: " + "; ".join(bad) if bad else ""))
 
 
+def dkc_walk(rom, data, out):
+    import dkc_save
+    r = open(rom, "rb").read()
+    ways = r[0x389853:]
+    ways = ways[:ways.index(0)]
+    ways = [ways[i:i + 3] for i in range(0, len(ways), 3)]
+    pad = [("RIGHT", 0x3CF74B), ("LEFT", 0x3CF84B), ("UP", 0x3CF94B), ("DOWN", 0x3CFA4B)]   # (where each way leads, a byte a spot)
+    beaten = {w[0]: 0x81 for w in ways}
+    k, n = check_part()
+    first = [(0x16, "Kongo Jungle"), (0xD9, "Monkey Mines"), (0xA5, "Vine Valley"), (0x24, "Gorilla Glacier"), (0x40, "Kremkroc Industries Inc."), (0x30, "Chimp Caverns")]
+    for start, world in [w for i, w in enumerate(first) if i % n == k - 1]:
+        # there and back over the whole map: down each way not walked yet, then back up it
+        route, seen, spots = [], set(), {start}
+
+        def go(s):
+            for key, table in pad:
+                t = r[table + s]
+                joined = any({s, t} == set(w[1:]) for w in ways)
+                if not joined or frozenset((s, t)) in seen:
+                    continue
+                back = next((b for b, tb in pad if r[tb + t] == s), None)
+                seen.add(frozenset((s, t)))
+                spots.add(t)
+                route.append((key, t))
+                go(t)
+                if back:
+                    route.append((back, s))
+        go(start)
+        o = os.path.join(out, "%02X" % start)
+        os.makedirs(o, exist_ok=True)
+        save = os.path.join(o, "walk.srm")
+        with open(save, "wb") as f:
+            f.write(dkc_save.save(start, beaten))
+        lines = ["wait 900", "tap START", "wait 120", "tap START", "wait 120", "tap START", "wait 320", "tap B", "wait 600"]
+        for key, t in route:
+            lines += ["hold %s 6" % key] + ["wait 4", "dkc state"] * 75 + ["peek 7E003E 1"]
+        text = harness(rom, o, lines, "walk", env={"RETRODS_SAVE": save})
+        blocks = re.split(r"^peek 7E003E: (..)$", text, flags=re.M)
+        bad, was = [], start
+        for i, (key, t) in enumerate(route):
+            pages = [x for x in blocks[2 * i].splitlines() if re.match(r"dkc (level|logo|world)", x)]
+            off = sum(not x.startswith("dkc world %s " % world) for x in pages)
+            if off or len(pages) != 75:
+                bad.append("%02X to %02X: another page for %d of %d" % (was, t, off, len(pages)))
+            if int(blocks[2 * i + 1], 16) != t:
+                bad.append("%02X to %02X: stopped at %s" % (was, t, blocks[2 * i + 1]))
+                break
+            was = t
+        report("dkcwalk", not bad and len(route) >= 12, "%s: %d walks over %d spots, its page all the way%s" % (world, len(route), len(spots), "; not: " + "; ".join(bad) if bad else ""))
+
+
 def dkc_hide(rom, data, out):
     d = os.path.join(data, DKC)
     letter = ["hold RIGHT+Y 1", "hold RIGHT+Y+B 19", "hold RIGHT+Y 24"]
@@ -236,5 +290,6 @@ CHECKS = {
     "dkcart": ("dkc", dkc_art),
     "dkcmap": ("dkc", dkc_map),
     "dkcenter": ("dkc", dkc_enter),
+    "dkcwalk": ("dkc", dkc_walk),
     "dkchide": ("dkc", dkc_hide),
 }

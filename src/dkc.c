@@ -43,12 +43,13 @@ typedef struct {
 	uint32_t names;    /* which name each place has, a byte a place; the names' pointers 0x168 on */
 	uint32_t rooms;    /* a byte a level: its bonus rooms plus one; 0 a boss, or no level */
 	uint32_t paths;    /* 3 bytes each: a level, the two spots its beating joins; 0 ends them */
+	uint32_t maps;     /* which map each place is on, a byte a place: 0 the island (or none), then two a world */
 	uint32_t menuMap;  /* the file select's background, 32 x 28 */
 } Version;
 static const Version VERSIONS[] = {
-	{ "1.0", 0xE6B1, 0x80AB, 0xA980, 0xB8A07A, 0xFCC288, 0xB89853, 0xEF7FBE },
-	{ "1.1", 0xE6B2, 0x80A9, 0xA977, 0xB8A07D, 0xFCC288, 0xB89856, 0xEF7FBE },
-	{ "1.2", 0xE677, 0x80A9, 0xA98E, 0xB8A19C, 0xFCC2B8, 0xB89986, 0xD20000 },
+	{ "1.0", 0xE6B1, 0x80AB, 0xA980, 0xB8A07A, 0xFCC288, 0xB89853, 0xFCF44B, 0xEF7FBE },
+	{ "1.1", 0xE6B2, 0x80A9, 0xA977, 0xB8A07D, 0xFCC288, 0xB89856, 0xFCF44B, 0xEF7FBE },
+	{ "1.2", 0xE677, 0x80A9, 0xA98E, 0xB8A19C, 0xFCC2B8, 0xB89986, 0xFCF47B, 0xD20000 },
 };
 #define NAME_POINTERS 0x168
 #define N_NAMES 50
@@ -345,6 +346,17 @@ static bool make_worlds(Dkc* d) {
 	/* (the spot before Kongo Jungle's on the island's map: the same world) */
 	for (int i = 0; i < n; ++i) {
 		if (root(up, p[i * 3 + 1]) == island && d->spotWorld[p[i * 3 + 1]] < 0) d->spotWorld[p[i * 3 + 1]] = d->spotWorld[p[i * 3 + 2]];
+	}
+	/* a map's other places: the bends of three of Kongo Jungle's paths (70 to
+	 * 73), where the Kongs are for a moment as they walk */
+	const uint8_t* maps = at(d, d->v->maps);
+	int8_t of[256];
+	memset(of, -1, sizeof of);
+	for (int s = 0; s < 256; ++s) {
+		if (maps[s] && d->spotWorld[s] >= 0) of[maps[s]] = d->spotWorld[s];
+	}
+	for (int s = 0; s < 256; ++s) {
+		if (maps[s] && d->spotWorld[s] < 0) d->spotWorld[s] = of[maps[s]];
 	}
 	return w == WORLDS;
 }
