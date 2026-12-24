@@ -1879,7 +1879,7 @@ static void font_text_raw(int screen, int font, int x, int cy, int capPx, const 
  * showing the last picture. The second screen is drawn by the GPU into the
  * second display's window (android_second_begin/_end) or, failing that, by
  * a software renderer into views[1].surf. */
-enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_PART, OP_QUAD };
+enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_PART, OP_QUAD, OP_SHADER };
 typedef struct {
 	int kind, screen;
 	SDL_Texture* const* tex; /* per-view array, as passed in: read again at playback, so it must
@@ -2027,6 +2027,7 @@ static bool sw_render(int v) {
 		case OP_CLIP: ui_clip(o->screen, &o->r); break;
 		case OP_NOCLIP: ui_clip(o->screen, NULL); break;
 		case OP_PART: ui_image_part(o->screen, o->tex, (SDL_Rect) { o->a, o->b, o->c, o->d }, o->r); break;
+		case OP_SHADER: ui_shader_over(o->screen, o->r, o->a); break;
 		case OP_QUAD: ui_fill_quad(o->screen, (const SDL_FPoint*) o->q, o->col); break;
 		}
 	}
@@ -2735,6 +2736,20 @@ void ui_image_pixels_to(int screen, SDL_Texture* const* texPerView, int w, int h
 	SDL_RenderSetClipRect(ren, &c);
 	draw_pixels(ren, v, texPerView[v], w, h, &dst, lcd);
 	SDL_RenderSetClipRect(ren, hadClip ? &prev : NULL);
+}
+
+void ui_shader_over(int screen, SDL_Rect r, int lines) {
+	if (cfg->shader <= SH_OFF || lines <= 0 || r.w <= 0 || r.h <= 0) return;
+	RECORD(screen, OP_SHADER) {
+		o->r = r, o->a = lines;
+		return;
+	}
+	Screen* s = &screens[screen];
+	/* (scanlines are the same all the way across: a strip of them, stretched) */
+	bool strip = cfg->shader == SH_SCANLINES;
+	SDL_Texture* mask = shader_mask(s->view, strip ? 1 : r.w, r.h, strip ? 1 : lines * r.w / r.h, lines, 0);
+	SDL_Rect dst = { r.x + s->rect.x, r.y + s->rect.y, r.w, r.h };
+	if (mask) SDL_RenderCopy(views[s->view].ren, mask, NULL, &dst);
 }
 
 /* ui_image_pixels' drawing, into dst on the current (screen) target. */

@@ -89,6 +89,9 @@ static bool dk_draw(int s) {
 		ui_image_part(s, art, (SDL_Rect) { q->sx, q->sy, q->sw, q->sh }, (SDL_Rect) { q->x, q->y, q->w, q->h });
 	}
 	ui_clip(s, NULL);
+	/* (the Shader setting, over the whole page: the lines of a picture the
+	 * console's height, as the logo has them) */
+	if (SHADER_ON) ui_shader_over(s, (SDL_Rect) { 0, 0, r.w, r.h }, SNES_H);
 	return true;
 }
 

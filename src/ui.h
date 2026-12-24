@@ -204,6 +204,10 @@ void ui_image_pixels_at(int screen, SDL_Texture* const* texPerView, int w, int h
 /* the same drawing into a place of the caller's (screen-local; clipped to
  * the screen): for a picture that carries the game's on, to look as it does */
 void ui_image_pixels_to(int screen, SDL_Texture* const* texPerView, int w, int h, SDL_Rect dstLocal, int lcd);
+/* the player's shader over what's drawn in r (screen-local), as over a
+ * picture `lines` high shown there: for a page put together from pieces of
+ * several sizes. Nothing with the shader off */
+void ui_shader_over(int screen, SDL_Rect r, int lines);
 /* Where ui_image_pixels puts a w x h image on a screen (screen-local coords). */
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode);
 /* How far ui_image_pixels' smoothing carries a pixel's colour past its

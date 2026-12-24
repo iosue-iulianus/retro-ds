@@ -6,7 +6,7 @@
 | Dumps | `C946DCA0` "Donkey Kong Country (USA)"; `3EAA5697` "(USA) (Rev 1)"; `762AF827` "(USA) (Rev 2)" (4 MB, 2 KB battery RAM) |
 | Module | `dkcModule`, the row at the end of `src/game_dkc.c` (its setting on This game, its hooks) |
 | Code | `src/dkc.c` (the tables, the art, the pages laid out, the counters' sprites), `src/game_dkc.c` (a play session). `tools/dkc_save.py` makes test saves |
-| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 33 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
+| Tests | `scripts/check-games.sh dkc` (`tests/regress/dkc.json`: 34 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country/`); the harness's `dkc` commands (`tools/harness_dkc.c`) |
 | Status | Rules agreed with the owner Dec 23, 2026; built the same day and played by the owner on the Duo since (#224) |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
@@ -53,7 +53,7 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 
 **DKC-8. Two players.** The pages show the player whose turn it is. In a contest each player has their own lives, bananas and levels, and the game swaps them at each turn, so the pages change with it. A team shares them. Nothing shows both players at once.
 
-**DKC-9. The look.** Everything is the game's own art and font at whole-pixel sizes, on the green background of its file select, the same behind both pages so nothing jumps between them; it covers the screen and is never repeated, as its two sides don't meet. The pages are laid out for the screen they're on: the mockups' sizes on the lower screens of the Duo and the Thor, a quarter bigger on their wide top ones, where the page is unless the player swaps the screens. The balloon has Donkey's usual colors (the game darkens it with him in a cave).
+**DKC-9. The look.** Everything is the game's own art and font at whole-pixel sizes, on the green background of its file select, the same behind both pages so nothing jumps between them; it covers the screen and is never repeated, as its two sides don't meet. The pages are laid out for the screen they're on: the mockups' sizes on the lower screens of the Duo and the Thor, a quarter bigger on their wide top ones, where the page is unless the player swaps the screens. The balloon has Donkey's usual colors (the game darkens it with him in a cave). The player's Shader (scanlines) is over the page as it is over the game: even lines all the way down, as many as the game's picture has, whatever size the pieces are (the owner, Dec 24, 2026).
 
 **DKC-10. Nothing written.** RetroDS writes nothing to this game: not its memory, not its save, no buttons pressed. It keeps no record of its own.
 

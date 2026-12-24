@@ -74,6 +74,21 @@
    ]
   },
   {
+   "id": "dkc-scanlines",
+   "rules": [
+    "DKC-9"
+   ],
+   "expect": "With Shader on Scanlines at 60%: dark lines across the whole page, even from top to bottom over the letters, the numbers and the leaves alike, as on the game's screen below.",
+   "state": "level-part-collected",
+   "settings": {
+    "shader": "scanlines",
+    "lcd_strength": 60
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
    "id": "dkc-level-nothing-collected",
    "rules": [
     "DKC-2"
