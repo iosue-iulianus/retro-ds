@@ -87,7 +87,7 @@ static void turn_to(int k) {
 	look = k == st.kongs ? -1 : k;
 	if (!w || st.page != DKC2_WORLD || to == from) return;
 	Dkc2State now;
-	dkc2_state(k2, w, look, &now);
+	dkc2_state(k2, w, look, st.page, &now);
 	if (now.page != DKC2_WORLD) return; /* (on its way out of the map) */
 	lookPlace = dkc2_spot(w);
 	other = from;
@@ -105,7 +105,7 @@ static void k2_tick(void) {
 	Dkc2State now;
 	int place = dkc2_spot(w);
 	if (look >= 0 && place != lookPlace) turn_to(-1); /* they moved: back to their world */
-	dkc2_state(k2, w, look, &now);
+	dkc2_state(k2, w, look, st.page, &now);
 	/* DKC2-8: loading a turn, the game puts the players' records back and forth
 	 * for a frame or two: the page waits for the one that stays */
 	static int turn, turnFor;
@@ -149,7 +149,7 @@ static bool k2_draw(int s) {
 		const uint8_t* w = wram();
 		Dkc2State b;
 		if (k >= 0 && w) {
-			dkc2_state(k2, w, k, &b);
+			dkc2_state(k2, w, k, st.page, &b);
 			if (b.page == DKC2_WORLD) nBeside = dkc2_layout(k2, &b, r.w, r.h, beside, &besideSlides);
 		}
 	} else other = -1;

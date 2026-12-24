@@ -15,7 +15,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 
 ## Rules
 
-**DKC2-1. The second screen follows the game by itself.** In a level, the level page (DKC2-2). On a world's map, the world page (DKC2-3), standing or walking; on the map of the whole island, the world page of the world the Kongs stand on. Everywhere else, the logo (DKC2-6). There are no tabs. The one thing to touch is a swipe on the world page (DKC2-11). While the game fades from one to the other, the last page stays until the next is ready.
+**DKC2-1. The second screen follows the game by itself.** In a level, the level page (DKC2-2). On a world's map, the world page (DKC2-3), standing or walking; on the map of the whole island, the world page of the world the Kongs stand on. Everywhere else, the logo (DKC2-6). There are no tabs. The one thing to touch is a swipe on the world page (DKC2-11). While the game fades from one to the other, the last page stays until the next is ready. A message over a map leaves the map's page up; after a level the logo comes with it, as in Cranky's speech once the Lost World's boss is beaten.
 
 **DKC2-2. The level page.** From top to bottom:
 
@@ -93,7 +93,7 @@ The memory, and how each was proven, is in `tools/labels/006364DB.txt` (1.0) and
 - **Which room comes first** (all 39 levels looked at): a level's record has the places it can begin at: the start, the Star Barrel, then the place one comes back to from each exit but the first. Along the way from the start to the last of them, the game's own numbering is in order in every level but Hot-Head Hop (`74` comes after `75` and `1C`). So a level that runs left to right (three times as far across as up or down) has its rooms sorted by those places, and the rest keep the game's order.
 - **A bonus room's entrance** is an object of the level's list: a door or a wall (kinds 94, 124) with the exit's number at its +42, or a barrel (kind 140, its +46 with bit 2000) with the exit at the high byte of its +26. Not used by the pages.
 - **The Lost World's levels** are marked reached (`spots_state`) by beating Mainbrace Mayhem: its record opens the paths behind all five gates. The toll is a bit of `tolls_paid`, by the number of the map Klubba is on (seen paid at Crocodile Cauldron's: bit 2, 15 Kremkoins less).
-- **Between two screens** `frame_routine` is the loading one, and `mode_routine` turns to 87E1 a frame before it: the page keeps the last one then.
+- **Between two screens** `frame_routine` is the loading one, and `mode_routine` turns to 87E1 a frame before it: the page keeps the last one then. The message's (8CAA; 1.1: 8CD9) is Cranky's speech and his Video Game Heroes: over a map (L and R together, once the game has been finished), and in both endings, straight after the level in the Lost World's.
 - **The heads on the map** are 16 sheets, one shown for four frames, and `heads_sheet` says which; a boss's are apart, in the same step. Tiles 0, 2 and E of a sheet: Diddy, Dixie, the Kremling; the others are the shops'.
 - **The coins** turn in eight pictures, four frames each. The banana the same, by `clock`, which stops while the game is paused.
 - **The letters lying in a level** turn in eight pictures, four frames each: poses 23B0 (K), 23D0 (O), 23F0 (N) and 2410 (G), 4 apart, the second the one facing us; their animations are at F9660E, F9663C, F9666A and F96698, the same in both versions.
@@ -106,5 +106,4 @@ Bonus rooms, as the cartridge has them, for the tests to check against: Pirate P
 
 ## Not seen yet
 
-- The ending and the credits.
 - The Lost World played into: its levels were entered, and one toll paid, from saves made for it.

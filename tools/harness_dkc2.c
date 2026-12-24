@@ -89,7 +89,7 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 		look = atoi(l->s2);
 		return 0;
 	}
-	dkc2_state(dkc2, w, look, &now);
+	dkc2_state(dkc2, w, look, st.page, &now);
 	if (now.page != DKC2_SAME) st = now;
 	if (!strcmp(l->s1, "state")) {
 		if (now.page == DKC2_SAME) printf("dkc2 as it was\n");
