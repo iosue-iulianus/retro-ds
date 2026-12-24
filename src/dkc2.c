@@ -20,6 +20,9 @@
 #define COIN_FACE 2           /* the pose with the face to us: what a grey one shows */
 #define KREMKOIN_FACE 1
 #define DK_COIN_FACE 4
+#define POSE_LETTERS 0x23B0   /* K O N G turning as they lie in a level, eight poses each, 0x20 apart */
+#define LETTER_FACE 1
+#define LETTER_REST 256       /* frames from one turn of the collected ones to the next (DKC2-12) */
 #define PAL_COUNTERS 0xFD6282 /* sprite palettes, 15 colours each */
 #define PAL_LIVES 0xFD6484    /* Diddy's (the game darkens it while Dixie leads) */
 #define PAL_MAP 0xFD6428      /* the map's lettering, Diddy's and Dixie's heads */
@@ -149,6 +152,7 @@ struct Dkc2 {
 	uint32_t atlas[ATLAS_W * ATLAS_H];
 	int penX, penY, penH; /* where the next picture goes */
 	Pic font[FONT_N], letter[2][4], digit[10], banana[8], lives, percent, dot[2], head[SHEETS][DKC2_HEADS], smallDk[8], smallKremkoin[8]; /* ([1]: grey) */
+	Pic letterTurn[4][8]; /* from the middle of the one facing us, as a coin's */
 	Coin coin, kremkoin, dkCoin;
 	struct {
 		int island;             /* its spot on the island, whose name is the world's */
@@ -432,6 +436,12 @@ static bool make_atlas(Dkc2* d) {
 		d->letter[0][i] = block(d, at(d, LETTERS + (uint32_t) i * 64), 2, 2, 0x100, pal);
 		d->letter[1][i] = greyed(d, d->letter[0][i], 38);
 		if (!d->letter[1][i].w) return false;
+		for (int k = 0; k < 8; ++k) {
+			d->letterTurn[i][k] = pose(d, POSE_LETTERS + i * 0x20 + k * 4, pal);
+			if (!d->letterTurn[i][k].w) return false;
+		}
+		Pic f = d->letterTurn[i][LETTER_FACE];
+		for (int k = 0; k < 8; ++k) d->letterTurn[i][k].dx -= f.dx + f.w / 2, d->letterTurn[i][k].dy -= f.dy + f.h / 2;
 	}
 	for (int i = 0; i < 10; ++i) d->digit[i] = block(d, at(d, DIGITS + (uint32_t) i * 32), 1, 2, 0x140, pal);
 	for (int i = 0; i < 8; ++i) d->banana[i] = block(d, at(d, BANANA + (uint32_t) i * 64), 2, 2, 0x200, pal);
@@ -639,6 +649,7 @@ void dkc2_pieces(const Dkc2* d, void (*piece)(const char*, int, int, int, int, i
 	for (int i = 0; i < (int) (sizeof(a) / sizeof(Pic)); ++i) piece(name, i, ((const Pic*) &(a))[i].x, ((const Pic*) &(a))[i].y, ((const Pic*) &(a))[i].w, ((const Pic*) &(a))[i].h)
 	PIECES("font", d->font);
 	PIECES("letter", d->letter[0]);
+	PIECES("letterturn", d->letterTurn); /* (K's eight, then the next's) */
 	PIECES("digit", d->digit);
 	PIECES("banana", d->banana);
 	PIECES("lives", d->lives);
@@ -706,7 +717,10 @@ static void animate(const uint8_t* w, Dkc2State* st) {
 	st->smallKremPic = (f + 2) >> 2 & 7; /* (a little behind the others, as on the file select) */
 	st->headPic = ((u16(w + RAM_HEADS) - (HEADS & 0xFFFF)) >> 10) & (SHEETS - 1);
 	int o = object(w, RAM_LETTERS_OBJ);
-	if (st->page != DKC2_LEVEL || !o || u16(w + o + OBJ_STATE) != LETTERS_ALL) return;
+	bool all = o && u16(w + o + OBJ_STATE) == LETTERS_ALL;
+	/* (one turn at the game's pace, then still, facing us; still too while all four flash and fly) */
+	if (st->letters && !all && f % LETTER_REST < 8 * 4) st->letterPic = f % LETTER_REST >> 2;
+	if (st->page != DKC2_LEVEL || !all) return;
 	if (w[o + OBJ_TILE + 1] & 0x80) st->lettersOff = 15;
 	for (int i = 0; i < 4; ++i) { /* from its place in the row, 5D and 12 (hex) on, to the lives */
 		int from = 0x5D + i * 0x12, x = w[o + OBJ_LETTERS + i * 2];
@@ -915,7 +929,13 @@ static void level_page(Page* p, const Dkc2State* st) {
 	/* the letters, then the level's DK Coin */
 	int a = size(p, 8), b = size(p, 4), step = 21 * a;
 	int x = (p->w - (4 * 16 + 3 * 5 + 11) * a - d->dkCoin.w * b) / 2, first = x, mid = (int) (p->h * .29);
-	for (int i = 0; i < 4; ++i, x += step) put_mid(p, d->letter[!(st->letters & ~st->lettersOff & 1 << i)][i], x + 8 * a, mid, a);
+	int face = d->letterTurn[0][LETTER_FACE].w, c = (16 * a + face / 2) / face; /* (the level's are drawn bigger: turning, as near the still ones' size as whole pixels go) */
+	for (int i = 0; i < 4; ++i, x += step) {
+		bool got = st->letters & ~st->lettersOff & 1 << i;
+		Pic t = d->letterTurn[i][(LETTER_FACE + st->letterPic) & 7];
+		if (got && st->letterPic) put(p, t, x + 8 * a + t.dx * c, mid + t.dy * c, c);
+		else put_mid(p, d->letter[!got][i], x + 8 * a, mid, a);
+	}
 	put_coin(p, &d->dkCoin, st->coinPic, st->dk, x - 5 * a + 11 * a + d->dkCoin.w * b / 2, mid, b);
 	/* a Kremkoin a room */
 	int gap = 6, w = (st->rooms * (d->kremkoin.w + gap) - gap) * b;

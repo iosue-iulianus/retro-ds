@@ -52,6 +52,7 @@ typedef struct {
 	int worlds, kongs;   /* the worlds reached, a bit each; the one the Kongs are in */
 	/* DKC2-12, the game's own animations: which picture each has now */
 	int bananaPic, coinPic, smallKremPic, headPic;
+	int letterPic;       /* how far the collected letters are in their turn, 1 to 7; 0 still, facing us */
 	int lettersOff;      /* all four taken: they flash; those off now, as `letters` */
 	int fly[4];          /* then each flies to the lives: how far, 1 to 256; 0 it isn't */
 } Dkc2State;

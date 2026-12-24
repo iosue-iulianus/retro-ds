@@ -106,7 +106,7 @@ static int script(Emu* e, const char* rom, const HarnessLine* l) {
 			}
 			printf(" bananas %d lives %d coins %d %d %d", st.bananas, st.lives, st.bananaCoins, st.kremkoins, st.dkCoins);
 			if (st.page == DKC2_WORLD) printf(" done %d%% worlds %02X", st.percent, st.worlds);
-			printf("\ndkc2 pics banana %d coin %d kremkoin %d head %d off %X flying %d %d %d %d\n", st.bananaPic, st.coinPic, st.smallKremPic, st.headPic, (unsigned) st.lettersOff, st.fly[0], st.fly[1], st.fly[2], st.fly[3]);
+			printf("\ndkc2 pics banana %d coin %d kremkoin %d head %d letter %d off %X flying %d %d %d %d\n", st.bananaPic, st.coinPic, st.smallKremPic, st.headPic, st.letterPic, (unsigned) st.lettersOff, st.fly[0], st.fly[1], st.fly[2], st.fly[3]);
 			for (int i = 0; i < st.nRows; ++i) {
 				dkc2_level_name(dkc2, st.row[i].level, st.french, name);
 				printf("dkc2 row %s %s%s%s", HEAD[st.row[i].head], name, st.row[i].full ? "!" : "", st.row[i].dk ? " DK" : "");

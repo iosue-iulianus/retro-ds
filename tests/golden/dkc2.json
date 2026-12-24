@@ -14,7 +14,7 @@
   "page": "522ba5608b48199bb5fd1797369ffc27c492c27a9f9b44ca3709f3682aade8ed"
  },
  "dkc2-crt-shader": {
-  "after": "df7db51fb6306915949c2a9e09bae7a14f585c46e4a8a5ba4cc80f5dc86845a6",
+  "after": "577d5820272962ccb749e1ade908c7d5eebe40665396caa4fa681d790103ea4b",
   "flash": "94700b05ef7be6d1ca1d455c3262b821fe220009483f7da3be756a0c5ab56b5f",
   "rising": "737fce7a661ef3c8bcc14dc8abd7c8dcf2210451180c26bc933223e1c56ac516"
  },
@@ -42,13 +42,18 @@
   "page": "094ff697f973b444a509e3041ff3c4207ebfb2acb64b0ee738ea01518ffaf66a"
  },
  "dkc2-letters-counters-hidden": {
-  "after": "a43b7fcb32ac077692fb3494a5dc1d0393525afbc6d90d3b7137ef19ed422962",
+  "after": "f77b20be493b50cc23dd650ec5d2ec53b97e1c71e5adb519974bb4518dccf1a4",
   "rising": "3b2b28535f2932df30fd3e5af5082168d1cadb9d8bd8462067b81831e872a10e",
   "row": "6b53a02acaa682406c24b53646b3305675c150a7d466c02583aba22b72545a88"
  },
  "dkc2-letters-counters-shown": {
   "flash": "9523cabde010a43d3e9a322b40555cc6d240943c40c53ad33df7b10c5f547a7b",
   "flight": "ba2c61046163b76a41baf6d8a349abeb4216a1909731fb5f2be41a4f32bd0722"
+ },
+ "dkc2-letters-turn": {
+  "again": "dcff10c1e95bd733a295d85fdbca375f3c27ab5d9766e0ea8c3b1302ba006246",
+  "still": "9163d07fc7cb01144e5ecbd94cdc11ca0d4c44aa3eafc2dd34a92f1be3026960",
+  "turn": "56291908b877b928eb0305b7afdbba638cd18bfa40f1f4858e0831fdf024e29b"
  },
  "dkc2-level-page": {
   "page": "9163d07fc7cb01144e5ecbd94cdc11ca0d4c44aa3eafc2dd34a92f1be3026960"

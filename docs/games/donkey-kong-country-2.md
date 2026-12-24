@@ -65,7 +65,7 @@ All the rows fit without scrolling: seven at most.
 
 **DKC2-11. A swipe looks at the other worlds.** As in the first game (DKC-12): only worlds reached, a dot for each at the bottom, and back to the Kongs' world as soon as they move to another spot or go into a level. It only looks: the Kongs stay where they are.
 
-**DKC2-12. What moves in the game moves here,** with the game's own pictures, at its own pace, and still while it's paused: the coins turn, those collected only; the banana turns as on the game's counter. With all four letters, the row flashes, then each letter flies to the lives and the life is given, at the moment the game's own (hidden by DKC2-7) do. After it the four stay lit until the level is left.
+**DKC2-12. What moves in the game moves here,** with the game's own pictures, at its own pace, and still while it's paused: the coins turn, those collected only; the banana turns as on the game's counter. The letters turn as they do lying in a level, those collected only, but not without a stop: one turn every four seconds or so, all of them together, and in between they face the player, so that KONG can be read (the owner, Dec 24, 2026: "every 3-5 seconds"). With all four letters, the row flashes, then each letter flies to the lives and the life is given, at the moment the game's own (hidden by DKC2-7) do. After it the four stay lit until the level is left.
 
 **DKC2-13. English and French.** The names are in the language the game is set to on its file select, with its own accents.
 
@@ -79,6 +79,7 @@ All the rows fit without scrolling: seven at most.
 - **DKC2-3 (Philosophy 3): Krazy Kremland's two maps and the Lost World's five** are a page each.
 - **DKC2-7 (Philosophy 1; `docs/DECISIONS.md`, one renderer patch): the counters left out of the game's picture,** by the first game's call, `retrods_hide_sprites`, as it is.
 - **DKC2-9 (Philosophy 3): the treasure map darkened,** to half its light, as the file select itself darkens what isn't chosen.
+- **DKC2-12 (Philosophy 3): the collected letters' turn.** The game turns those lying in a level, without a stop; on its counter they're still.
 - **DKC2-11 (Philosophy 3): the dots.** One from the file select's lettering.
 
 ## How it's found (host)
@@ -95,6 +96,7 @@ The memory, and how each was proven, is in `tools/labels/006364DB.txt` (1.0) and
 - **Between two screens** `frame_routine` is the loading one, and `mode_routine` turns to 87E1 a frame before it: the page keeps the last one then.
 - **The heads on the map** are 16 sheets, one shown for four frames, and `heads_sheet` says which; a boss's are apart, in the same step. Tiles 0, 2 and E of a sheet: Diddy, Dixie, the Kremling; the others are the shops'.
 - **The coins** turn in eight pictures, four frames each. The banana the same, by `clock`, which stops while the game is paused.
+- **The letters lying in a level** turn in eight pictures, four frames each: poses 23B0 (K), 23D0 (O), 23F0 (N) and 2410 (G), 4 apart, the second the one facing us; their animations are at F9660E, F9663C, F9666A and F96698, the same in both versions.
 - **All four letters:** the object `letters_object` holds the row (state 5): its sprite's bit 8000 while they're off (8 frames off, 8 on), then each letter's place, K first and the rest 28 frames apart, to E8 across, where the lives are.
 - **The game's counters** are sprites: golden digits (tiles 1CC to 1DF) and the lives' head (1C0 to 1C3), which nothing else uses; the banana, at 8, 8, whose tiles the level's bananas share, so it's told by the digit after it; the row of letters by its object's own tiles; a coin and its number by `coin_object`, in its place at states 2 and 6.
 - **In a room that counts stars** `bananas` holds the stars, and `bananas_kept` the player's own with bit 8000.

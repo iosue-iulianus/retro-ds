@@ -28,6 +28,7 @@ test-data/donkey-kong-country-2):
   dkc2hide    DKC2-7: what's left out of the game's picture is its counters and
               nothing else, frame by frame; the game itself runs the same
 """
+import itertools
 import os
 import re
 
@@ -168,6 +169,9 @@ def dkc2_art(rom, data, out):
     lines += ["hold RIGHT 60", "wait 60"] + [x for i in range(20) for x in ("wait 2", "shot dk%02d" % i)]
     # (the Kremkoin at the top of the screen: where it lies, ropes are in front)
     lines += ["load %s/level-bonus-kremkoin.state" % d, "hold RIGHT 60", "wait 30"] + [x for i in range(20) for x in ("wait 2", "shot q%02d" % i)]
+    # (the letter lying by the start, turning; then its animation K's, O's and N's own)
+    for i, script in enumerate((0x660E, 0x663C, 0x666A, 0x6698)):
+        lines += ["load %s/level-before-g.state" % d, "poke 7E0FF4 2 0x%X" % script, "wait 6"] + [x for j in range(12) for x in ("wait 3", "shot t%d%02d" % (i, j))]
     for st in ("map-world-1", "map-boss-reached", "map-krem-quay", "map-krazy-kremland", "map-lost-world"):
         lines += ["load %s/%s.state" % (d, st)] + [x for i in range(70 if st < "map-kr" or st == "map-world-1" else 1) for x in ("wait 1", "shot %s-%02d" % (st, i))]
     text = harness(rom, out, lines + ["dkc2 art art"], "art")
@@ -181,6 +185,7 @@ def dkc2_art(rom, data, out):
     bad, n = [], 0
     for (name, i), mine in piece.items():
         ch = chr(0x21 + i)
+        where["letterturn"] = "t%d" % (i // 8)
         if name in ("dot", "percent") or (name == "font" and ch not in written):
             continue
         n += 1
@@ -388,7 +393,7 @@ def dkc2_moves(rom, data, out):
     text = harness(rom, out, lines, "moves")
     piece = pieces(text, rgba(os.path.join(out, "art.png")))
     pics = [dict(banana=int(a), head=int(h), off=int(o, 16), fly=[int(z) for z in f.split()], lives=int(l)) for l, a, h, o, f in
-            re.findall(r"^dkc2 (?:world|level) .* lives (\d+).*\ndkc2 pics banana (\d+) coin \d+ kremkoin \d+ head (\d+) off (\w) flying (.*)$", text, re.M)]
+            re.findall(r"^dkc2 (?:world|level) .* lives (\d+).*\ndkc2 pics banana (\d+) coin \d+ kremkoin \d+ head (\d+) letter \d off (\w) flying (.*)$", text, re.M)]
     shots = {k: [rgb("%s/%s%03d.png" % (out, k, i)) for i in range(n)] for k, n in (("m", 140), ("k", 300))}
     page = {"m": pics[:140], "k": pics[140:]}
 
@@ -405,6 +410,16 @@ def dkc2_moves(rom, data, out):
         report("dkc2moves", seen >= least and good == seen, "%s: the page's picture the game's in %d of the %d frames it's seen in" % (what, good, seen))
     step("Diddy's head on the map", "m", "head", lambda p: ("head", p * 4), 16, (24, 60, 50, 92), 120)
     step("the banana", "k", "banana", lambda p: ("banana", p), 8, (4, 4, 28, 28), 60)
+    # the collected letters' turn: the game's pictures in the game's order, as long as each is up on the one lying in the level, then a rest
+    text = harness(rom, out, ["load %s/level-before-g.state" % d] + [x for i in range(300) for x in ("wait 1", "shot g%03d" % i if i < 80 else "", "dkc2 state") if x] + ["poke 7E0902 2 0"] + ["wait 1", "dkc2 state"] * 260, "turn")
+    turn = [int(x) for x in re.findall(r"^dkc2 pics .* letter (\d) off", text, re.M)]
+    runs = lambda l: [(v, len(list(g))) for v, g in itertools.groupby(l)]
+    ours, theirs = runs(turn[:300]), runs([next((p for p in range(8) if found(piece[("letterturn", 24 + p)], [rgb("%s/g%03d.png" % (out, i))])), None) for i in range(80)])
+    starts = [i for i in range(1, 300) if turn[i] == 1 and turn[i - 1] == 0]
+    full = [ours[i:i + 7] for i in range(len(ours) - 7) if ours[i][0] == 1 and i]
+    good = full and all(r == [(k, 4) for k in range(1, 8)] for r in full) and all(n == 4 for _, n in theirs[1:-1]) and all(b[0] == (a[0] + 1) % 8 for a, b in zip(theirs, theirs[1:]))
+    report("dkc2moves", bool(good), "the collected letters turn once, 4 frames a picture, as the game's own does lying in the level (from frame %s)" % starts)
+    report("dkc2moves", not any(turn[302:]), "with none collected, none turns")
     # all four letters: the row flashes, each flies, then the life
     ks = page["k"]
     offs = [i for i, p in enumerate(ks) if p["off"] == 15]

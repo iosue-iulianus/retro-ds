@@ -309,13 +309,26 @@
    ]
   },
   {
+   "id": "dkc2-letters-turn",
+   "rules": [
+    "DKC2-12"
+   ],
+   "expect": "Mainbrace Mayhem with K, O and G: the three turn once, together, all the way round, about the size they are when still and never touching; N stays grey and still. Then they face us, K, O and G easy to read, till the next turn some four seconds on.",
+   "state": "level-part-collected",
+   "script": [
+    "2 SHEET:turn,30,4",
+    "60 SHOT:still",
+    "250 SHEET:again,278,4"
+   ]
+  },
+  {
    "id": "dkc2-letters-counters-hidden",
    "rules": [
     "DKC2-7",
     "DKC2-12",
     "DKC2-2"
    ],
-   "expect": "The G taken with K, O and N in hand, the counters hidden. The game's screen: the G seen rising, no row, no lives. The page's sheet: the four lit, the row grey and lit by turns, then K, O, N and G each fly to the lives, one behind the other, and the lives go from 4 to 5. after: the four still lit, nothing in the air.",
+   "expect": "The G taken with K, O and N in hand, the counters hidden. The game's screen: the G seen rising, no row, no lives. The page's sheet: the four lit, the row grey and lit by turns, then K, O, N and G each fly to the lives, one behind the other, and the lives go from 4 to 5. after: the four still lit, caught in their turn, nothing in the air.",
    "state": "level-before-g",
    "script": [
     "10 RIGHT",
