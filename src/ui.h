@@ -206,8 +206,17 @@ void ui_image_pixels_at(int screen, SDL_Texture* const* texPerView, int w, int h
 void ui_image_pixels_to(int screen, SDL_Texture* const* texPerView, int w, int h, SDL_Rect dstLocal, int lcd);
 /* the player's shader over what's drawn in r (screen-local), as over a
  * picture `lines` high shown there: for a page put together from pieces of
- * several sizes. Nothing with the shader off */
+ * several sizes. Nothing with the shader off, or a CRT one on: those read
+ * the picture, below */
 void ui_shader_over(int screen, SDL_Rect r, int lines);
+/* The game's screen through a CRT shader (crt.h, #229): between the two
+ * calls the screen is a picture w x h, in the game's own pixels, and all
+ * that's drawn on it (the game's picture, whatever covers part of it) lands
+ * there: ui_image_rect gives the whole of it. ui_crt_end runs the shader
+ * over the finished picture, into dst (screen-local), or draws it plain
+ * where the shader can't run. False: no such picture here, draw as without. */
+bool ui_crt_begin(int screen, int w, int h, SDL_Rect dst);
+void ui_crt_end(int screen);
 /* Where ui_image_pixels puts a w x h image on a screen (screen-local coords). */
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode);
 /* How far ui_image_pixels' smoothing carries a pixel's colour past its
@@ -228,7 +237,8 @@ void ui_update_texture(SDL_Texture* t, const void* px, int pitch);
 void ui_color_correction(bool on);
 /* Display > Shader (config.h SH_*): the subpixel presets brighten every
  * picture given to ui_update_texture (their stripes darken it again); the
- * pattern itself is drawn by ui_image_pixels from cfg->shader. */
+ * pattern itself is drawn by ui_image_pixels from cfg->shader, a CRT
+ * shader by ui_crt_end. */
 void ui_shader(int sh);
 /* One colour through it (for tests and the second screen's own grey) */
 uint32_t ui_color_correct(uint32_t abgr);

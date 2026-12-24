@@ -61,6 +61,7 @@ static const char* row_off(const View_* v, const char* key) {
 	if (!strcmp(key, "map_scale") && v->fits) return N_("RetroDS draws this game's second screen to fit");
 	if (!strcmp(key, "overlay_style") && v->game.overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && v->game.shader == SH_OFF) return N_("The shader is off");
+	if (!strcmp(key, "lcd_strength") && !SHADER_IS_PATTERN(v->game.shader)) return N_("Only for Basic scanlines");
 	if (!strcmp(key, "clip_fps") && v->game.clipSeconds == 0) return N_("Video clips are off");
 	if (!strcmp(key, "frame_buffer") && v->game.runAhead > 0) return N_("Off while Run-ahead is on: it would add back a frame of delay");
 	if ((!strncmp(key, "rewind", 6) || !strcmp(key, "fast_forward") || !strcmp(key, "ff_speed")) && v->psx)

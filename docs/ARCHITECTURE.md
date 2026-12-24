@@ -403,6 +403,11 @@ its RAM, its stick): they are about the core, not about a second screen.
   30 s or a minute kept encoded in memory, Save Clip muxes them to
   Pictures/RetroDS (screenshots go there too) and tells the media store.
   The log's `clips:` line every 300 frames gives its cost.
+- `crt.c`: the CRT shaders (#229, `docs/MENUS.md`): one pass over the
+  game screen's finished picture, in SDL's own OpenGL ES context between
+  its draws, with the state SDL remembers put back. The shaders are in
+  `crt_data.c`, made from `third_party/crt-shaders/` by
+  `tools/embed_shaders.py`.
 - `gamepage.c`, `gamesettings.c` (#170): a game's page in the game list
   (Continue, its save states, achievements, gallery; `library.c` opens it
   in the list's place, draws the art beside it and starts the game from

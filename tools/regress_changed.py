@@ -108,8 +108,8 @@ TOOLS = {
 # what can't change what a case runs
 NO_EFFECT = ["wiki/*", "README.md", "CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "VERSION", "LICENSE", ".gitignore", "android/*", "src/android.[ch]", "docs/*",
              ".github/*",
-             # (the translations' and the art's sources: what's compiled in is generated from them, src/i18n_data.c, menus_data.c ...)
-             "assets/i18n/*", "assets/brand/*", "assets/menus/*", "assets/icons/*", "assets/fonts/*", "assets/overlays/*", "assets/sounds/*",
+             # (the translations' and the art's sources: what's compiled in is generated from them, src/i18n_data.c, crt_data.c, menus_data.c ...)
+             "third_party/crt-shaders/*", "assets/i18n/*", "assets/brand/*", "assets/menus/*", "assets/icons/*", "assets/fonts/*", "assets/overlays/*", "assets/sounds/*",
              "scripts/build-android.sh", "scripts/build-local.sh", "scripts/install-duo.sh", "scripts/duo-*.sh", "scripts/ci/*",
              "scripts/heavy-run.sh", "scripts/issue-start.sh", "scripts/issue-names.sh", "scripts/status.sh", "scripts/look.sh", "scripts/prove-fix.sh", "scripts/setup-host.sh",
              # (the check itself: it calls the suite, and has its own self-test)
@@ -184,7 +184,7 @@ EVERY = [
 # the short set (#215). Named one by one (#99): a new file goes on a game's
 # OWN list, here or on NO_EFFECT, or tools/suite_check.py warns.
 SHARED = ["Makefile",
-          "src/bezel.[ch]", "src/bezel_logo.c", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]",
+          "src/bezel.[ch]", "src/bezel_logo.c", "src/brand.h", "src/brand_data.c", "src/cheats.[ch]", "src/clip.[ch]", "src/clocks.[ch]", "src/crt.[ch]", "src/crt_data.c",
           "src/cocoon.[ch]", "src/config.[ch]", "src/dumps_data.h", "src/esde.[ch]", "src/folderpick.[ch]", "src/page.[ch]", "src/gamepage.[ch]", "src/gamesettings.[ch]", "src/font.[ch]",
           "src/fonts_data.[ch]", "src/game.[ch]", "src/pause_menu.h", "src/game_screens.h", "src/audiorate.[ch]", "src/haptics.[ch]", "src/hotkeys.[ch]", "src/http.[ch]", "src/i18n.[ch]", "src/i18n_data.[ch]",
           "src/icons.h", "src/icons_data.c", "src/image.c", "src/library.[ch]", "src/logo.[ch]", "src/main.c",

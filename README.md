@@ -257,6 +257,7 @@ GPLv3 only ([LICENSE](LICENSE)), as GBA DS. Third-party parts keep their own lic
 - rcheevos (`third_party/rcheevos`): MIT
 - libwebp (`third_party/libwebp`): BSD 3-clause
 - libchdr (`third_party/libchdr`): BSD 3-clause, with the LZMA SDK (public domain) and zstd (BSD)
+- the CRT shaders (`third_party/crt-shaders`): crt-gdv-mini by guest(r) and metallic77, crt-pi by davej, zfast-crt by Greg Hogan, each GPLv2 or later
 - Barlow and Noto Sans JP / KR / SC / TC subsets (`assets/fonts/`): SIL Open Font License 1.1
 - stb headers (`src/stb_*.h`): public domain or MIT
 - the libretro API header (`src/libretro.h`): MIT
