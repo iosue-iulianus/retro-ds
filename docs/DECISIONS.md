@@ -140,7 +140,8 @@ are any.
   game itself is untouched. No other renderer patches. *Widened Dec 23,
   2026 (#224):* `retrods_hide_sprites` leaves out the sprites Donkey Kong
   Country's own counters are made of (DKC-7), hidden by default too; the
-  same exception for a second game, not a new one.
+  same exception for a second game, not a new one. Donkey Kong Country 2's
+  counters go by the same call, as it is (DKC2-7, #232, Dec 24, 2026).
 - **One fix to SwanStation's state check, the owner's exception** (Dec 20,
   2026, #183): `scripts/cores/swanstation-states.patch` changes one bound
   in its check of a state's timing events, from a frame to the core's own

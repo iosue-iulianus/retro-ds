@@ -4365,8 +4365,8 @@ msgstr "Ausblenden: Bananen, KONG-Buchstaben, Tiermarken und Leben nur auf dem z
 msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
 msgstr "Ausblenden: Bananen, KONG-Buchstaben, Münzen und Leben nur auf dem zweiten Bildschirm."
 
-msgid "In a level, your KONG letters, bananas, Banana Coins and lives, its DK Coin and the bonus rooms won; on the map, the world's levels, what's still to find in each, and your coins."
-msgstr "Im Level deine KONG-Buchstaben, Bananen, Bananenmünzen und Leben, seine DK-Münze und die gewonnenen Bonusräume; auf der Karte die Level der Welt, was in jedem noch fehlt, und deine Münzen."
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
+msgstr "Im Level deine Buchstaben, Münzen, Leben und die gewonnenen Bonusräume; auf der Karte, was in jedem Level noch fehlt."
 
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "Im Level deine Bananen, KONG-Buchstaben, Tiermarken, Leben und die gefundenen Bonusräume; auf der Karte die Level der Welt und die Bonusräume, die noch fehlen."

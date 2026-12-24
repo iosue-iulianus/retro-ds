@@ -4,9 +4,10 @@
 |---|---|
 | Releases | USA 1.0 and 1.1 (Rev 1), both on this page; each has English and French. Europe and Japan are other ROMs with other addresses: not handled |
 | Dumps | `006364DB` "Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr)"; `4E2D90F4` "(USA) (En,Fr) (Rev 1)" (4 MB, 2 KB battery RAM) |
-| Module | not built yet (#232) |
-| Tests | not built yet |
-| Status | Rules agreed with the owner Dec 24, 2026; being built (#232) |
+| Module | `dkc2Module`, the row at the end of `src/game_dkc2.c` (its setting on This game, its hooks) |
+| Code | `src/dkc2.c` (the tables, the unpacking, the art, the pages laid out, the counters' sprites), `src/game_dkc2.c` (a play session). Files of its own beside the first game's: nearly every table and address differs. `tools/dkc2_save.py` makes test saves |
+| Tests | `scripts/check-games.sh dkc2` (`tests/regress/dkc2.json`: 40 cases, each naming the rules it checks; the states in `test-data/donkey-kong-country-2/`); the harness's `dkc2` commands (`tools/harness_dkc2.c`) |
+| Status | Rules agreed with the owner Dec 24, 2026; built the same day (#232), not on the Duo yet |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
@@ -21,7 +22,7 @@ What RetroDS does with this game. Each rule is a promise; change the rule here f
 - **The level's name,** as the game's map writes it, in the map's own lettering.
 - **K O N G,** large, and beside them **the level's DK Coin:** in color once collected, else grey. The letters are this visit's, as in the game; the DK Coin is the save's.
 - **Its bonus rooms:** a Kremkoin for each, in color once won, else grey, in the order the rooms come along the level (DKC2-5).
-- **Bananas, Banana Coins, lives,** in a row, as the game's own counters show them. The lives have the head of the Kong in front.
+- **Bananas, Banana Coins, lives,** in a row, as the game's own counters show them. The lives have Diddy's head whichever Kong leads: the game's own counter does.
 
 Every number is the one the game keeps, and changes as the game changes it. The page stays the same through the level's bonus rooms, their announcement ("Find the token!"), the rooms warp barrels lead to and K. Rool's cabins: they are part of the level. It stays while paused. In a bonus room that counts stars it keeps the player's own bananas: the stars are that room's count (DKC2-7).
 
@@ -30,7 +31,7 @@ Every number is the one the game keeps, and changes as the game changes it. The 
 
 **DKC2-3. The world page.** The world's name, then its levels, a row each, in the order of the path, the ones reached so far. A row is:
 
-- **The head the game's own map shows there:** Diddy's or Dixie's for a level beaten, whichever Kong was in front at its end; a Kremling's for one not beaten.
+- **The head the game's own map shows there:** Diddy's or Dixie's for a level beaten, whichever Kong was in front at its end; a Kremling's for one not beaten, and a boss's own.
 - **The level's name,** with the game's "!" and its DK mark when the game gives them (DKC2-5).
 - **Its bonus rooms,** a small Kremkoin and how many are won, `2/3`, at the right. Nothing there for a boss.
 
@@ -43,9 +44,9 @@ Along the bottom: the lives, the Banana Coins, the Kremkoins, the DK Coins, and 
 
 All the rows fit without scrolling: seven at most.
 
-**DKC2-4. Never a level not reached yet.** A level has a row once the game's map lets the Kongs go there. What isn't reached gives nothing away: no name, no empty row, no "and 3 more". The same for a world, the Lost World too.
+**DKC2-4. Never a level not reached yet.** A level has a row once the game's map lets the Kongs go there. What isn't reached gives nothing away: no name, no empty row, no "and 3 more". The same for a world. The Lost World's levels count as reached once their toll is paid, and the Lost World with the first: the game's own table already marks all five after the second level of the game.
 
-**DKC2-5. The bonus rooms, the "!" and the DK mark are the game's.** A room counts once it's won: when its Kremkoin is taken, not on going in. How many a level has, and which, come from the cartridge, never from a table of RetroDS's. The "!" comes exactly when the game's map writes it, every bonus room won, and the DK mark when its map does, the DK Coin taken. The order of the rooms along a level is the order of their entrances in the level's own list of things; where that doesn't tell, the game's own order.
+**DKC2-5. The bonus rooms, the "!" and the DK mark are the game's.** A room counts once it's won: when its Kremkoin is taken, not on going in. How many a level has, and which, come from the cartridge, never from a table of RetroDS's. The "!" comes exactly when the game's map writes it, every bonus room won, and the DK mark when its map does, the DK Coin taken. The order of the rooms along a level is the game's own, which follows the way through it; in Hot-Head Hop, the one level it doesn't, they are put in the order of the places one comes back to from them.
 
 **DKC2-6. The logo everywhere else.** It is the title screen's picture, whole. Shown at the title, the opening, the file select, the players' screen, the shops, the game over and the credits. Also whenever RetroDS can't tell which level or world it is.
 
@@ -77,18 +78,25 @@ All the rows fit without scrolling: seven at most.
 - **DKC2-2, DKC2-11 (Philosophy 3): grey** for the letters, coins and rooms not collected, and for the other worlds' dots. The game has none.
 - **DKC2-3 (Philosophy 3): Krazy Kremland's two maps and the Lost World's five** are a page each.
 - **DKC2-7 (Philosophy 1; `docs/DECISIONS.md`, one renderer patch): the counters left out of the game's picture,** by the first game's call, `retrods_hide_sprites`, as it is.
-- **DKC2-9 (Philosophy 3): the treasure map darkened.**
+- **DKC2-9 (Philosophy 3): the treasure map darkened,** to half its light, as the file select itself darkens what isn't chosen.
 - **DKC2-11 (Philosophy 3): the dots.** One from the file select's lettering.
 
 ## How it's found (host)
 
-The memory, and how each was proven, is in `tools/labels/006364DB.txt` (1.0) and `4E2D90F4.txt` (1.1): at the same addresses in both, but for what the screens' routines are. What the pages use: `frame_routine` and `mode_routine` (what is up), `level`, `room`, `map`, `spot`, `spots_state`, `rooms_won`, `dk_coins_got`, `percentage`, `lives`, `bananas`, `bananas_kept`, `banana_coins`, `kremkoins`, `dk_coins`, `kong_letters`, `front_kong`, `language`, `players`, `contest_turn`.
+The memory, and how each was proven, is in `tools/labels/006364DB.txt` (1.0) and `4E2D90F4.txt` (1.1): at the same addresses in both, but for what the screens' routines are. What the pages use: `frame_routine` and `mode_routine` (what is up), `level`, `map`, `spot`, `spots_state`, `tolls_paid`, `rooms_won`, `dk_coins_got`, `percentage`, `lives`, `bananas`, `bananas_kept`, `banana_coins`, `kremkoins`, `dk_coins`, `kong_letters`, `front_kong`, `language`, `players`, `contest_turn`.
 
 **In the cartridge** (Dec 24, 2026): the map's spots with their names, links and levels, the levels' records with their exits, and each world's levels say the same in both versions.
 
 - **A level's bonus rooms** are those of its exits (eight at most) that lead to a room of type 1 with a kind that isn't 0: 1, 2 or 3, what its announcement says. The game counts them so, for its "!".
 - **Animal Antics** is `9A` on the map and as the level; its bonus room is among `9B`'s exits, and the game itself looks there.
-- **A bonus room's entrance** is an object of the level's list: a door or a wall (kinds 94, 124) with the exit's number at its +42, or a barrel (kind 140, its +46 with bit 2000) with the exit at the high byte of its +26.
+- **Which room comes first** (all 39 levels looked at): a level's record has the places it can begin at: the start, the Star Barrel, then the place one comes back to from each exit but the first. Along the way from the start to the last of them, the game's own numbering is in order in every level but Hot-Head Hop (`74` comes after `75` and `1C`). So a level that runs left to right (three times as far across as up or down) has its rooms sorted by those places, and the rest keep the game's order.
+- **A bonus room's entrance** is an object of the level's list: a door or a wall (kinds 94, 124) with the exit's number at its +42, or a barrel (kind 140, its +46 with bit 2000) with the exit at the high byte of its +26. Not used by the pages.
+- **The Lost World's levels** are marked reached (`spots_state`) by beating Mainbrace Mayhem: its record opens the paths behind all five gates. The toll is a bit of `tolls_paid`, by the number of the map Klubba is on (seen paid at Crocodile Cauldron's: bit 2, 15 Kremkoins less).
+- **Between two screens** `frame_routine` is the loading one, and `mode_routine` turns to 87E1 a frame before it: the page keeps the last one then.
+- **The heads on the map** are 16 sheets, one shown for four frames, and `heads_sheet` says which; a boss's are apart, in the same step. Tiles 0, 2 and E of a sheet: Diddy, Dixie, the Kremling; the others are the shops'.
+- **The coins** turn in eight pictures, four frames each. The banana the same, by `clock`, which stops while the game is paused.
+- **All four letters:** the object `letters_object` holds the row (state 5): its sprite's bit 8000 while they're off (8 frames off, 8 on), then each letter's place, K first and the rest 28 frames apart, to E8 across, where the lives are.
+- **The game's counters** are sprites: golden digits (tiles 1CC to 1DF) and the lives' head (1C0 to 1C3), which nothing else uses; the banana, at 8, 8, whose tiles the level's bananas share, so it's told by the digit after it; the row of letters by its object's own tiles; a coin and its number by `coin_object`, in its place at states 2 and 6.
 - **In a room that counts stars** `bananas` holds the stars, and `bananas_kept` the player's own with bit 8000.
 - **Packed:** the backgrounds and the title, as a stream of 4-bit commands after a 39-byte header. Unpacked so, they are video memory's bytes, all of them, in both versions. The lettering, digits, letters, coins and heads aren't packed.
 
@@ -96,5 +104,5 @@ Bonus rooms, as the cartridge has them, for the tests to check against: Pirate P
 
 ## Not seen yet
 
-- The entrance of one bonus room or more in nine of the 39 levels (Mainbrace Mayhem, Hot-Head Hop, Barrel Bayou, Slime Climb, Mudhole Marsh, Gusty Glade, Chain Link Chamber, Screech's Sprint, Black Ice Battle): the order there.
-- The Lost World's maps with only some of the gates paid, the ending, and the credits.
+- The ending and the credits.
+- The Lost World played into: its levels were entered, and one toll paid, from saves made for it.

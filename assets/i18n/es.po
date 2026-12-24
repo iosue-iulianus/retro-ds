@@ -4365,8 +4365,8 @@ msgstr "Ocultar: los plátanos, las letras KONG, las fichas y las vidas solo en 
 msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
 msgstr "Ocultar: los plátanos, las letras KONG, las monedas y las vidas solo en la segunda pantalla."
 
-msgid "In a level, your KONG letters, bananas, Banana Coins and lives, its DK Coin and the bonus rooms won; on the map, the world's levels, what's still to find in each, and your coins."
-msgstr "En un nivel, tus letras KONG, plátanos, monedas de plátano y vidas, su moneda DK y las salas de bonus ganadas; en el mapa, los niveles del mundo, lo que falta en cada uno y tus monedas."
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
+msgstr "En un nivel, tus letras, monedas, vidas y las salas de bonus ganadas; en el mapa, lo que falta en cada nivel."
 
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "En un nivel, tus plátanos, las letras KONG, las fichas de animales, las vidas y las salas de bonus encontradas; en el mapa, los niveles del mundo y las salas de bonus que faltan."

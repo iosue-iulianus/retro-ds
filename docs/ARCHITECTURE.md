@@ -143,6 +143,14 @@ Each game's rules, addresses and data formats are its page in
   by the game's own frame counter (DKC-13); a swipe turns to another world
   (DKC-12). Read only,
   nothing written.
+- **Donkey Kong Country 2** (USA 1.0 and 1.1; `src/dkc2.c`,
+  `game_dkc2.c`; `docs/games/donkey-kong-country-2.md`). The same kind of
+  pages, from tables and addresses that are nearly all different, so files
+  of its own: in a level the KONG letters, its DK Coin, a Kremkoin for each
+  bonus room, bananas, Banana Coins and lives; on a map that world's levels
+  with what's still to find. Its backgrounds and title are packed in the
+  cartridge (`unpack`). Its counters are left out as the first game's
+  (DKC2-7). Read only, nothing written.
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put
   together from the game's own pictures taken on a hidden core copy (YI-7:
@@ -334,6 +342,9 @@ its RAM, its stick): they are about the core, not about a second screen.
   the game's memory: the three versions' tables, the art, the pages laid
   out, the counters' sprites to leave out; `game_dkc.c` shows it in a play
   session.
+- `dkc2.c` / `dkc2.h`, `game_dkc2.c`: the same for Donkey Kong Country 2,
+  apart from the first game's: what the two have in common is how a page is
+  made, not what it's made from.
 - `yi.c` / `yi.h`: Yoshi's Island's second screen: the game's state and
   battery save read, the hidden copy's runs (the glyph sheet, the
   player's panels, the logo), the pages put together from the game's own
@@ -369,8 +380,8 @@ its RAM, its stick): they are about the core, not about a second screen.
   of each release's dumps.
 - `game.c`: a play session (the loop: emulation, pacing, input, states,
   bug reports, the quick bar; the drawn second screens in `game_sm.c`,
-  `game_alttp.c`, `game_smw.c`, `game_dkc.c`, `game_yi.c`, `game_ff6.c` and
-  `game_sotn.c`, each behind its module's row and called through `gm`,
+  `game_alttp.c`, `game_smw.c`, `game_dkc.c`, `game_dkc2.c`, `game_yi.c`,
+  `game_ff6.c` and `game_sotn.c`, each behind its module's row and called through `gm`,
   the session's module; what `game.c` gives them all in `game_screens.h`). The
   game's picture is `texW` x `texH` as the core draws it, shown as `picW` x
   `picH` (256 x 224 or 239). The second screen is an SNES-sized picture
