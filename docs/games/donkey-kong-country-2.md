@@ -6,11 +6,11 @@
 | Dumps | `006364DB` "Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr)"; `4E2D90F4` "(USA) (En,Fr) (Rev 1)" (4 MB, 2 KB battery RAM) |
 | Module | not built yet (#232) |
 | Tests | not built yet |
-| Status | Rules written Dec 24, 2026, from the owner's picks; waiting for the owner's word before building |
+| Status | Rules agreed with the owner Dec 24, 2026; being built (#232) |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
-*The owner's decisions, Dec 24, 2026, from mockups (`ui-mockups/dkc2-second-screen/`, beside the repository): the file select's treasure map behind both pages; in a level, a Kremkoin for each bonus room, and Banana Coins the only coins counted; along the bottom of a world's page the lives, the three coins and the percentage. The rest follows the first game's (`donkey-kong-country.md`): counters only in a level, the world's levels while the game shows a map, the game's own counters off its screen, a swipe through the worlds, the game's own animations.*
+*The owner's decisions, Dec 24, 2026, from mockups (`ui-mockups/dkc2-second-screen/`, beside the repository): the file select's treasure map behind both pages; in a level, a Kremkoin for each bonus room, and Banana Coins the only coins counted; in the list of levels the count and the game's own DK mark; along the bottom of it the lives, the three coins and the percentage. The rest follows the first game's (`donkey-kong-country.md`): counters only in a level, the world's levels while the game shows a map, the game's own counters off its screen, a swipe through the worlds, the game's own animations.*
 
 ## Rules
 
@@ -32,7 +32,7 @@ Every number is the one the game keeps, and changes as the game changes it. The 
 
 - **The head the game's own map shows there:** Diddy's or Dixie's for a level beaten, whichever Kong was in front at its end; a Kremling's for one not beaten.
 - **The level's name,** with the game's "!" and its DK mark when the game gives them (DKC2-5).
-- **Its bonus rooms,** a small Kremkoin and how many are won, `2/3`, at the right. Nothing there for a boss. *(Open: the owner hasn't chosen between this, 4A, and a small coin for each, 4B.)*
+- **Its bonus rooms,** a small Kremkoin and how many are won, `2/3`, at the right. Nothing there for a boss.
 
 The boss is the world's last row. The shops, Kong Kollege, the Monkey Museum, Swanky's, Funky's and Klubba's aren't levels and have no row; the page stays up while the Kongs stand on one.
 
