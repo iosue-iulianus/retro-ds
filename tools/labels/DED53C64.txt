@@ -1,35 +1,46 @@
 # title: Mega Man X (USA) (Rev 1)
-# begun from three public memory maps, all for this version (#139, docs/SCOPE.md)
+# begun from three public memory maps, all for this version (#139, docs/SCOPE.md);
+# each name proven here with tools/ramkit.py, from states made with passwords
 
 7E00A7 2 pad_held  controller 1 as held: first byte A 80, X 40, L 20, R 10; second B 80, Y 40, SELECT 20, START 10, UP 8, DOWN 4, LEFT 2, RIGHT 1
-    from TASVideos' and the boss rush reference's memory maps, not proven yet
+    the code that turns the buttons into X's (80E545) reads it every frame; not written: it is filled from the console each frame
 7E00B3 1 brightness  the picture's brightness, 0 to 0F; 80 blank
-    from TASVideos' and the boss rush reference's memory maps, not proven yet
-7E00D1 1 mode  0 the title and its opening, 2 a game
-    from the boss rush reference, not proven yet
-7E00D2 1 game_step  in a game: 0 a new game or the stage select, 2 and 4 a stage loading and running
-    from the boss rush reference, not proven yet
-7E0BCF 1 health  X's
-    from Data Crystal's and TASVideos' memory maps, not proven yet
-7E0BDB 1 weapon  the weapon in use
-    from TASVideos' memory map, its numbers not given there, not proven yet
-7E0E1A 1 ride_state  the ride armor's state: 0 empty, 2 still, 14 X getting on, 16 off
-    from TASVideos' memory map, not proven yet
-7E1ED2 1 menu_cursor  the weapons screen's, 0 X.Buster to 9 Escape Unit, A to D the Sub Tanks
-    from TASVideos' memory map; the boss rush reference has two columns of five, not proven yet
-7E1F34 1 menu_open  the weapons screen is up
-    from Data Crystal's memory map, not proven yet
+    05 written in a stage: the picture went that dark
+7E00D1 1 mode  0 the title, its opening, the options and typing a password; 2 a game
+    0 written in a stage: the game began again
+7E00D2 1 game_step  in a game: 0 the stage select, 2 the boss's card, 4 a stage and what follows it
+    seen on each of those screens, in five stages; written in a stage it isn't read
+7E00D3 1 stage_step  in game_step 4: 0 and 2 loading, 4 played, 6 X lost, A over (the weapon won, then the password); in game_step 0: 1 the stage select up
+    0A written in a stage: You Get Rolling Shield
+7E0BAA 1 x_state  what X is doing, by twos
+    in states 18 and 42 (hex) the weapon isn't changed (the code at 8199E1); 18 held in 1.0: R did nothing
+7E0BCF 1 health  X's; the rest of the bits aside, 80 while it fills as a stage starts
+    09 written in Boomer Kuwanger's stage and 03 in Chill Penguin's: the weapons screen's bar that long. The bar on the game's own screen waits for the next change
+7E0BDB 1 weapon  the weapon in use, twice its number: 0 X.Buster, 2 Homing Torpedo, 4 Chameleon Sting, 6 Rolling Shield, 8 Fire Wave, A Storm Tornado, C Electric Spark, E Boomerang Cutter, 10 Shotgun Ice
+    0C written: R went on to the Boomerang Cutter; 0A with two weapons only: L went to the X.Buster; 06: the weapons screen opened on the Rolling Shield
+7E0BDD 1 shots  X's on the screen: L and R do nothing until it is 0
+    01 held: R did nothing
+7E1ED2 1 menu_cursor  the weapons screen's: 0 X.Buster, 1 to 8 the weapons as in weapon, 9 Escape Unit, A to D the Sub Tanks
+    07 and 0B written: that weapon lit, that tank lit. Filled from weapon as the screen opens
+7E1F23 1 stage_cleared  80 the boss beaten: L and R do nothing, and the stage ends
+    80 written: the weapon won, then the password
+7E1F24 1 menu_open  the weapons screen: 1 up, 80 more closing, 40 more a weapon chosen
+    01 written in a stage: the screen came up. Data Crystal's 7E1F34 is something else: 0 with the screen up
+7E1F31 1 scene  1 while the game moves X itself or somebody talks: L and R do nothing
+    read by the switching code (8199DC); 1 in Zero's talk at Sigma's gate, 0 in play in five stages
+7E1F3B 1 menu_off  not 0: START does nothing
+    read by the code that opens the weapons screen (809E68); 42 in Zero's talk
 7E1F7A 1 stage  0 the highway, 1 Launch Octopus, 2 Sting Chameleon, 3 Armored Armadillo, 4 Flame Mammoth, 5 Storm Eagle, 6 Spark Mandrill, 7 Boomer Kuwanger, 8 Chill Penguin, 9 to C Sigma's
-    from all three maps, not proven yet
-7E1F80 1 lives
-    from all three maps (Data Crystal gives 7E1FB4 too), not proven yet
+    05 written with Launch Octopus picked: Storm Eagle's card, then his stage
+7E1F80 1 lives  as shown
+    07 written in one stage and 05 in another: shown. Data Crystal's 7E1FB4 is something else
 7E1F83 1x4 sub_tanks  a byte a tank: bit 80 owned, the rest how full, 0E at most
-    from the boss rush reference; Data Crystal has three, not proven yet
-7E1F88 2x8 weapon_energy  2 bytes a weapon, in the order of the stages: bit 40 owned (and its boss beaten), the low bits its energy, 1C at most
-    from all three maps (TASVideos starts each a byte before), not proven yet
+    8E, 87 and 00 written with all four, 85 with one: a full one, a half one, one gone, a new one a third full
+7E1F88 2x8 weapon_energy  2 bytes a weapon, in the order of the stages, the second the parts of a unit: bit 40 owned (its boss beaten), 80 not used yet since it was filled, the low six its energy, 1C at most
+    00 written: gone from the screen; C7, a quarter of a bar; with different weapons owned in two stages. Every weapon is filled as a stage starts; on the stage select it is what was left, and 0 after a password
 7E1F99 1 upgrades  bit 1 head, 2 arm, 4 body, 8 legs, 10 to 80 the Sub Tanks of Storm Eagle, Armored Armadillo, Spark Mandrill and Flame Mammoth
-    from TASVideos' memory map, not proven yet
+    00 written with all of it, 05 with the legs only: X on the weapons screen without armor, then with the head and body
 7E1F9A 1 health_max  10 at the start, 2 more a Heart Tank, 20 at most
-    from all three maps, not proven yet
-7E1F9C 1 heart_tanks  a bit a Heart Tank
-    from all three maps, not proven yet
+    1A written: the weapons screen's bar that long
+7EFFC0 1x6 buttons  the options' buttons, a byte each: shot, jump, dash, Select L, Select R, menu; Y 40, B 80, A 20, X 10, L 08, R 04, SELECT 02, START 01, 0 none
+    40 written for Select R: Y stepped the weapon and R didn't; 02 for Select L: SELECT did. The options screen seen to change each

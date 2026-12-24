@@ -1,0 +1,46 @@
+# title: Mega Man X (USA)
+# carried from 1.1 (DED53C64) by tools/ramkit.py, every address the same, then
+# each name proven again in this version, from states made in it
+
+7E00A7 2 pad_held  controller 1 as held: first byte A 80, X 40, L 20, R 10; second B 80, Y 40, SELECT 20, START 10, UP 8, DOWN 4, LEFT 2, RIGHT 1
+    the same pictures as 1.1 after the same presses, 20 states; not written: filled from the console each frame
+7E00B3 1 brightness  the picture's brightness, 0 to 0F; 80 blank
+    04 written in a stage: the picture went that dark
+7E00D1 1 mode  0 the title, its opening, the options and typing a password; 2 a game
+    0 written in a stage: the game began again
+7E00D2 1 game_step  in a game: 0 the stage select, 2 the boss's card, 4 a stage and what follows it
+    holds what it does in 1.1 at the same 20 moments; not written
+7E00D3 1 stage_step  in game_step 4: 0 and 2 loading, 4 played, 6 X lost, A over (the weapon won, then the password); in game_step 0: 1 the stage select up
+    0A written in Chill Penguin's stage: the weapon won
+7E0BAA 1 x_state  what X is doing, by twos
+    18 held: R did nothing
+7E0BCF 1 health  X's; the rest of the bits aside, 80 while it fills as a stage starts
+    06 written with a cap of 18: the weapons screen's bar that long, that full
+7E0BDB 1 weapon  the weapon in use, twice its number: 0 X.Buster, 2 Homing Torpedo, 4 Chameleon Sting, 6 Rolling Shield, 8 Fire Wave, A Storm Tornado, C Electric Spark, E Boomerang Cutter, 10 Shotgun Ice
+    04 written: L went to the Homing Torpedo; 10 with two weapons only: the weapons screen opened on the Shotgun Ice
+7E0BDD 1 shots  X's on the screen: L and R do nothing until it is 0
+    02 held: R did nothing
+7E1ED2 1 menu_cursor  the weapons screen's: 0 X.Buster, 1 to 8 the weapons as in weapon, 9 Escape Unit, A to D the Sub Tanks
+    05 written: the Storm Tornado lit, and in use once the screen was closed
+7E1F23 1 stage_cleared  80 the boss beaten: L and R do nothing, and the stage ends
+    80 written in Launch Octopus's stage: the weapon won
+7E1F24 1 menu_open  the weapons screen: 1 up, 80 more closing, 40 more a weapon chosen
+    01 written in Chill Penguin's stage: the screen came up
+7E1F31 1 scene  1 while the game moves X itself or somebody talks: L and R do nothing
+    01 held: R did nothing
+7E1F3B 1 menu_off  not 0: START does nothing
+    01 held: START did nothing
+7E1F7A 1 stage  0 the highway, 1 Launch Octopus, 2 Sting Chameleon, 3 Armored Armadillo, 4 Flame Mammoth, 5 Storm Eagle, 6 Spark Mandrill, 7 Boomer Kuwanger, 8 Chill Penguin, 9 to C Sigma's
+    04 written with Boomer Kuwanger picked: Flame Mammoth's stage
+7E1F80 1 lives  as shown
+    09 written: shown
+7E1F83 1x4 sub_tanks  a byte a tank: bit 80 owned, the rest how full, 0E at most
+    88 and 8E written with none owned: a half one, a full one
+7E1F88 2x8 weapon_energy  2 bytes a weapon, in the order of the stages, the second the parts of a unit: bit 40 owned (its boss beaten), 80 not used yet since it was filled, the low six its energy, 1C at most
+    CE and C3 written with one weapon owned: a half bar, and Storm Tornado there with a little
+7E1F99 1 upgrades  bit 1 head, 2 arm, 4 body, 8 legs, 10 to 80 the Sub Tanks of Storm Eagle, Armored Armadillo, Spark Mandrill and Flame Mammoth
+    0A written: X on the weapons screen with the arm and legs
+7E1F9A 1 health_max  10 at the start, 2 more a Heart Tank, 20 at most
+    18 written: the bar that long
+7EFFC0 1x6 buttons  the options' buttons, a byte each: shot, jump, dash, Select L, Select R, menu; Y 40, B 80, A 20, X 10, L 08, R 04, SELECT 02, START 01, 0 none
+    10 written for Select R: X stepped the weapon and R didn't; 0 for Select L: L did nothing; 02 for menu: SELECT opened the weapons screen
