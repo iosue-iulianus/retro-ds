@@ -7,7 +7,7 @@
 | Module | `mmxModule`, the row at the end of `src/game_mmx.c` |
 | Code | `src/mmx.c` (the cartridge's art, the page laid out, the game's memory read), `src/game_mmx.c` (a play session, the taps) |
 | Tests | `scripts/check-games.sh mmx` (`tests/regress/mmx.json`, each case naming the rules it checks; the states in `test-data/mega-man-x/`); the harness's `mmx` commands (`tools/harness_mmx.c`) |
-| Status | Rules agreed with the owner Dec 24, 2026; built the same day (#243), not on the Duo yet |
+| Status | Rules agreed with the owner Dec 24, 2026; built the same day (#243); run on the Duo by a script, not played there yet |
 
 What RetroDS does with this game. Each rule is a promise; change the rule here first, then the code, then the tests. Rule numbers are never reused: a dropped rule stays, marked *retired*.
 
