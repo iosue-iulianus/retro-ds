@@ -2008,6 +2008,7 @@ static const char* row_disabled(const char* key) {
 	if (!strcmp(key, "map_scale") && gm->fitsScreen) return N_("RetroDS draws this game's second screen to fit");
 	if (!strcmp(key, "overlay_style") && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
+	if (!strcmp(key, "lcd_strength") && !SHADER_IS_PATTERN(cfg->shader)) return N_("Only for Scanlines");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
 	if (!strcmp(key, "frame_buffer") && cfg->runAhead > 0) return N_("Off while Run-ahead is on: it would add back a frame of delay");
 	/* (a system whose games use L2 and R2 themselves: rewind_on, ff_on) */

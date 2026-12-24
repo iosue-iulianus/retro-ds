@@ -526,10 +526,6 @@ msgstr ""
 msgid "A new game"
 msgstr ""
 
-#: src/config.c
-msgid "A pattern over every pixel, on both screens."
-msgstr ""
-
 #: src/library.c
 msgid "A scph5501.bin is there, but not the dump RetroDS is tested with: games may not start."
 msgstr ""
@@ -1401,6 +1397,18 @@ msgstr ""
 
 #: src/config.c
 msgid "Cream"
+msgstr ""
+
+#: src/config.c
+msgid "CRT gdv-mini"
+msgstr ""
+
+#: src/config.c
+msgid "CRT pi"
+msgstr ""
+
+#: src/config.c
+msgid "CRT zfast"
 msgstr ""
 
 #: src/config.c
@@ -2822,6 +2830,10 @@ msgstr ""
 msgid "One game on the other screen: its pause menu, Screens. Later: Settings > Dual Screens."
 msgstr ""
 
+#: src/gamesettings.c src/library.c src/pause_menu.c
+msgid "Only for Scanlines"
+msgstr ""
+
 #: src/pause_menu.c
 msgid "Only patches that are on have an order, and this is the only one"
 msgstr ""
@@ -3675,6 +3687,10 @@ msgstr ""
 msgid "Scanlines on/off"
 msgstr ""
 
+#: src/config.c
+msgid "Scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's."
+msgstr ""
+
 #: src/gamesettings.c src/pause_menu.c
 msgid "Screens"
 msgstr ""
@@ -3831,6 +3847,18 @@ msgstr ""
 
 #: src/config.c
 msgid "Shader"
+msgstr ""
+
+#: src/game.c
+msgid "Shader: CRT gdv-mini"
+msgstr ""
+
+#: src/game.c
+msgid "Shader: CRT pi"
+msgstr ""
+
+#: src/game.c
+msgid "Shader: CRT zfast"
 msgstr ""
 
 #: src/game.c

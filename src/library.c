@@ -3608,6 +3608,7 @@ static int page_settings(int page, const Setting** out, const char** ids) {
 static const char* set_row_off(const Config* cfg, const char* key) {
 	if ((!strcmp(key, "overlay_style") || !strcmp(key, "bezel_logo")) && cfg->overlays == OVL_OFF) return N_("Overlays are off");
 	if (!strcmp(key, "lcd_strength") && cfg->shader == SH_OFF) return N_("The shader is off");
+	if (!strcmp(key, "lcd_strength") && !SHADER_IS_PATTERN(cfg->shader)) return N_("Only for Scanlines");
 	if (!strncmp(key, "steamgriddb_", 12) && !cfg->sgdbOn) return N_("SteamGridDB art is off: switch it on in Settings > Integrations.");
 	if (!strcmp(key, "clip_fps") && cfg->clipSeconds == 0) return N_("Video clips are off");
 	if (!strcmp(key, "frame_buffer") && cfg->runAhead > 0) return N_("Off while Run-ahead is on: it would add back a frame of delay"); /* (as the pause menu's row, #135) */

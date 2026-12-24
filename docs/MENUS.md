@@ -43,18 +43,31 @@ Barlow Bold Italic, as L2 / R2 on the bar:
 The rows are the `ROW(page, key)` list in `game_run_inner`. A page shows
 eight rows and scrolls past that (the D-pad, or a finger dragged). A row
 that can't change now is greyed out, passed over, and says why on its
-note (`row_disabled`): Pattern strength with the shader off, Overlay style
+note (`row_disabled`): Pattern strength with the shader off
+or a CRT one, Overlay style
 with overlays off, Clip frame rate with clips off, Frame buffer with
 Run-ahead on, Second screen scale for
 a game whose second screen RetroDS draws to fit, Rewind and Fast forward in
 PlayStation games (they use L2 and R2).
 
-**Shader** is over every pixel the player sees as the game's, on both
-screens: a page drawn as one picture takes it with the picture
+**Shader** is off by default. **Scanlines** is a pattern over every pixel
+the player sees as the game's, on both screens: a page drawn as one picture takes it with the picture
 (`ui_image_pixels`), one put together from pieces, or a cover over the
 game's screen, has it laid over once at the end (`ui_shader_over`; each
 game has a `<game>-scanlines` case). Not the Dreamcast's VMU, an LCD of
 its own, nor RetroDS's menus.
+
+**The CRT shaders** (#229, a trial: CRT gdv-mini, CRT pi, CRT zfast) are
+kept apart from the patterns. A pattern only darkens what's already drawn; these read the
+finished picture and draw it anew, so they never go through
+`ui_shader_over`. They're on the game's screen only, whichever screen that
+is: `draw_game` makes its picture in the game's own pixels, what covers
+part of it included (`ui_crt_begin`, `ui_crt_end`), and `crt.c` draws that
+at the game's place, at either Game screen scale. The second screen, overlays and
+menus aren't touched. They need SDL's OpenGL ES 2 renderer (every Android
+device; on the PC, `SDL_RENDER_DRIVER=opengles2`). Where one can't run or
+doesn't compile, the picture is drawn with no shader and the log says why.
+A Dreamcast picture of over 512 lines is drawn without.
 
 **This game** holds Super Mario World's (Second screen backdrop, Second
 screen panels, Run meter, Game screen status bar: SMW-20), Donkey Kong

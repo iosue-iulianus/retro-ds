@@ -18,8 +18,14 @@ enum { OVL_OFF = 0, OVL_TOP = 1, OVL_BOTTOM = 2, OVL_BOTH = 3 };
 /* Display > Shader, in menu order. Each is a fixed pattern multiplied over
  * every GBA pixel (a texture built once, ui.c), so none costs more than the
  * LCD grid; the subpixel presets also brighten the colours to make up for
- * their stripes (the colour table, ui.c). */
-enum { SH_OFF, SH_GRID, SH_SCANLINES, SH_SOFT, SH_SUB_LIGHT, SH_SUB, SH_SUB_STRONG, SH_COUNT };
+ * their stripes (the colour table, ui.c). The CRT ones (#229) aren't
+ * patterns: real shaders over the game's finished screen (crt.h, in the
+ * order of its CRT_*). Ask which with the two below, never with a compare. */
+enum { SH_OFF, SH_GRID, SH_SCANLINES, SH_SOFT, SH_SUB_LIGHT, SH_SUB, SH_SUB_STRONG, SH_CRT_GDV_MINI, SH_CRT_PI, SH_CRT_ZFAST, SH_COUNT };
+#define SHADER_IS_CRT(sh) ((sh) >= SH_CRT_GDV_MINI && (sh) < SH_COUNT)
+#define SHADER_IS_PATTERN(sh) ((sh) > SH_OFF && (sh) < SH_CRT_GDV_MINI)
+/* the ones the menus offer: GBA DS's handheld patterns are gone */
+#define SHADER_OFFERED(sh) ((sh) == SH_SCANLINES || SHADER_IS_CRT(sh))
 extern const char* const shaderNames[SH_COUNT]; /* retrods.cfg's names: off, grid, ... */
 /* the fast-forward speeds the pause menu goes through (ff_speed) */
 #define FF_SPEED_MIN 2
@@ -48,7 +54,7 @@ typedef struct Config {
 	int overlays;      /* OVL_*: overlays, off or the screens that have them */
 	bool bezelLogo;    /* the RetroDS logo in the generated bezel */
 	char bezelInner[8], bezelOuter[8]; /* its colours, RRGGBB */
-	int shader;        /* SH_*: a pattern over every pixel on both screens (Display > Shader) */
+	int shader;        /* SH_*: a pattern over every pixel on both screens, or a CRT shader on the game's (Display > Shader) */
 	bool colorCorrection; /* the GBA's screen colours (mGBA's GBA Color shader) */
 	bool ghosting;     /* LCD ghosting: each frame of the game shown blended with the one before */
 	int lcdStrength;   /* grid, scanline and soft-cell darkness, 0..100 */

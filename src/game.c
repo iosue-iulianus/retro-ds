@@ -1052,10 +1052,10 @@ static void draw_bar(void) {
 }
 
 /* Display > Shader: the label and the note under the buttons, by SH_* */
-#define SHADER_ON (cfg->shader != SH_OFF)
 static const char* const shaderLabels[SH_COUNT] = {
 	N_("Shader: Off"), N_("Shader: LCD Grid"), N_("Shader: Scanlines"), N_("Shader: Soft Cells"),
 	N_("Shader: Subpixels (Light)"), N_("Shader: Subpixels"), N_("Shader: Subpixels (Strong)"),
+	N_("Shader: CRT gdv-mini"), N_("Shader: CRT pi"), N_("Shader: CRT zfast"),
 };
 static const char* shader_label(int sh) {
 	return shaderLabels[sh >= 0 && sh < SH_COUNT ? sh : 0];
@@ -2778,13 +2778,14 @@ static void swap_screens(void) {
 	pacing_update(); /* (paced by the game's screen's display: it moved, issue #21) */
 }
 
-/* Display > Shader, or the shader hotkey: the pattern over the pixels */
+/* Display > Shader, or the shader hotkey */
+#define SHADER_SUBPIXELS(sh) ((sh) >= SH_SUB_LIGHT && (sh) <= SH_SUB_STRONG)
 static void set_shader(int sh) {
-	bool subBefore = cfg->shader >= SH_SUB_LIGHT;
+	bool subBefore = SHADER_SUBPIXELS(cfg->shader);
 	cfg->shader = sh;
 	if (sh != SH_OFF) cfg->shaderLast = sh;
 	ui_shader(cfg->shader);
-	if (subBefore || cfg->shader >= SH_SUB_LIGHT) rebuild_textures(); /* (the subpixels' brightening is in the colour table) */
+	if (subBefore || SHADER_SUBPIXELS(cfg->shader)) rebuild_textures(); /* (the subpixels' brightening is in the colour table) */
 	commit_current("shader");
 	save_prefs();
 }
@@ -3426,9 +3427,14 @@ static void draw_game(void) {
 				continue;
 			}
 			if (gm->draw_game && gm->draw_game(s)) continue; /* (the module's, in the game's place: the logo while the game's own menu is the second screen's) */
+			/* a CRT shader reads the finished picture, what covers part of it
+			 * and all: made in the game's own pixels first. (Not a Dreamcast's
+			 * picture at more lines than a television's.) */
+			bool crt = SHADER_IS_CRT(cfg->shader) && texH <= 512 && ui_crt_begin(s, texW, texH, ui_image_rect(s, picW, picH, game_scale()));
 			ui_image_pixels(s, gameTex, picW, picH, game_scale(), SHADER_ON);
 			if (!covers_off()) draw_hud_hide(s);
 			if (gm->draw_over_game) gm->draw_over_game(s, ui_image_rect(s, picW, picH, game_scale()), !covers_off());
+			if (crt) ui_crt_end(s);
 			if (overlay_on(s)) draw_overlay(s, 0);
 			if (cfg->showFps) {
 				/* sized to sit in the empty band above the picture */
