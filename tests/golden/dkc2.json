@@ -13,6 +13,11 @@
  "dkc2-contest": {
   "page": "522ba5608b48199bb5fd1797369ffc27c492c27a9f9b44ca3709f3682aade8ed"
  },
+ "dkc2-crt-shader": {
+  "after": "df7db51fb6306915949c2a9e09bae7a14f585c46e4a8a5ba4cc80f5dc86845a6",
+  "flash": "94700b05ef7be6d1ca1d455c3262b821fe220009483f7da3be756a0c5ab56b5f",
+  "rising": "737fce7a661ef3c8bcc14dc8abd7c8dcf2210451180c26bc933223e1c56ac516"
+ },
  "dkc2-dixie": {
   "page": "523ef59cd3b95dd3e0b233621ef47ce80a6636ce5c26ecd086a49c9e4dc5167b"
  },

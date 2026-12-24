@@ -74,7 +74,7 @@
    "rules": [
     "DKC2-9"
    ],
-   "expect": "With Shader on Scanlines at 60%: dark lines across the whole page, even from top to bottom over the letters, the coins and the map alike.",
+   "expect": "With Shader on Basic scanlines at 60%: dark lines across the whole page, even from top to bottom over the letters, the coins and the map alike.",
    "state": "level-part-collected",
    "settings": {
     "shader": "scanlines",
@@ -322,6 +322,48 @@
     "36 -",
     "40 SHOT:rising",
     "50 SHEET:row,230,14",
+    "320 SHOT:after"
+   ]
+  },
+  {
+   "id": "dkc2-crt-shader",
+   "rules": [
+    "DKC2-7",
+    "DKC2-9"
+   ],
+   "expect": "The G taken with K, O and N in hand, the counters hidden and Shader on CRT gdv-mini, drawn by the PC's OpenGL ES 2 (#229). The game's screen has the shader's lines: the G seen rising, then no row of letters and no lives, as without it. The page has none: pixel for pixel the page with no shader.",
+   "state": "level-before-g",
+   "settings": {
+    "shader": "crt-gdv-mini"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden_mask": [
+    [
+     320,
+     1080,
+     1600,
+     2040
+    ]
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the shader compiled",
+     "match": "^shader crt-gdv-mini: compiled in "
+    },
+    {
+     "type": "no_log",
+     "what": "and was drawn",
+     "match": "^shader .*(not drawn|didn't)"
+    }
+   ],
+   "script": [
+    "10 RIGHT",
+    "36 -",
+    "40 SHOT:rising",
+    "110 SHOT:flash",
     "320 SHOT:after"
    ]
   },
