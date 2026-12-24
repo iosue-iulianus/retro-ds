@@ -54,6 +54,7 @@
 #define RAM_CLEARED 0x1F23
 #define RAM_MENU 0x1F24
 #define RAM_SCENE 0x1F31
+#define RAM_ENDING 0x1F7F     /* from Sigma's end through the credits: the game doesn't read the pad */
 #define RAM_LIVES 0x1F80
 #define RAM_TANKS 0x1F83
 #define RAM_ENERGY 0x1F88     /* 2 bytes each: the eight weapons, then the Escape Unit */
@@ -348,7 +349,7 @@ uint32_t* mmx_title(const Mmx* d, int* w, int* h) {
 void mmx_state(const uint8_t* w, MmxState* st) {
 	memset(st, 0, sizeof *st); /* (its gaps too: pages are compared whole) */
 	int step = w[RAM_GAME_STEP], in = w[RAM_STAGE_STEP];
-	if (w[RAM_MODE] != 2) return;
+	if (w[RAM_MODE] != 2 || w[RAM_ENDING]) return;
 	if (step == 0) { /* the stage select, once it's up */
 		if (in != 1) {
 			st->page = MMX_SAME;
@@ -384,7 +385,7 @@ void mmx_state(const uint8_t* w, MmxState* st) {
 }
 
 MmxSwitch mmx_can_switch(const uint8_t* w) {
-	if (w[RAM_MODE] != 2 || w[RAM_GAME_STEP] != 4 || w[RAM_STAGE_STEP] != 4 || w[RAM_MENU] || w[RAM_CLEARED] || w[RAM_SCENE] || !(w[RAM_HEALTH] & 127)) return MMX_CANT;
+	if (w[RAM_MODE] != 2 || w[RAM_GAME_STEP] != 4 || w[RAM_STAGE_STEP] != 4 || w[RAM_MENU] || w[RAM_CLEARED] || w[RAM_SCENE] || w[RAM_ENDING] || !(w[RAM_HEALTH] & 127)) return MMX_CANT;
 	/* (as the game's own switching code asks: 8199D3) */
 	return w[RAM_SHOTS] || w[RAM_X_STATE] == 0x18 || w[RAM_X_STATE] == 0x42 ? MMX_WAIT : MMX_CAN;
 }

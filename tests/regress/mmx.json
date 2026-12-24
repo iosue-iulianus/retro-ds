@@ -211,6 +211,67 @@
    ]
   },
   {
+   "id": "mmx-tap-charged",
+   "rules": [
+    "MMX-5"
+   ],
+   "expect": "A shot being charged: a tap switches, as the game's buttons do then. Let go, and with the charged shot on the screen another tap: nothing till it has gone, then the weapon changes.",
+   "state": "stage-all-weapons",
+   "script": [
+    "60 Y",
+    "200 TAP:top:0.75,0.19",
+    "240 PEEK:7E0BDB,1",
+    "241 TAP:top:0.25,0.19",
+    "270 PEEK:7E0BDB,1",
+    "271 SHOT:charging",
+    "272 -",
+    "278 TAP:top:0.75,0.39",
+    "286 PEEK:7E0BDB,1",
+    "420 PEEK:7E0BDB,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "Storm Tornado, the X.Buster, still it, the Boomerang Cutter",
+     "match": "peek 7E0BDB: 0A\\n(.*\\n)*.*peek 7E0BDB: 00\\n(.*\\n)*.*peek 7E0BDB: 00\\n(.*\\n)*.*peek 7E0BDB: 0E"
+    }
+   ]
+  },
+  {
+   "id": "mmx-tap-boss",
+   "rules": [
+    "MMX-5",
+    "MMX-7"
+   ],
+   "expect": "A tap just as Chill Penguin is beaten: the game stands still, and nothing is pressed then or after; the page stays while he goes down, then the logo with the new weapon.",
+   "state": "stage-boss-last-hit",
+   "script": [
+    "3 TAP:top:0.75,0.19",
+    "60 PEEK:7E0BDB,1",
+    "61 TAP:top:0.25,0.29",
+    "62 SHOT:down",
+    "120 PEEK:7E0BDB,1",
+    "1500 SHOT:after"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "still the X.Buster",
+     "match": "peek 7E0BDB: 00\\n(.*\\n)*.*peek 7E0BDB: 00"
+    },
+    {
+     "type": "log",
+     "what": "the tap given up",
+     "match": "MMX-5: stopped"
+    },
+    {
+     "type": "no_log",
+     "what": "no weapon changed",
+     "match": "MMX-5: weapon \\d in use"
+    }
+   ]
+  },
+  {
    "id": "mmx-tap-hurt",
    "rules": [
     "MMX-5"

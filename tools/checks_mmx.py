@@ -159,6 +159,7 @@ def mmx_screens(rom, data, out):
             ("a boss's introduction", ["tap UP", "wait 20", "tap RIGHT", "wait 20", "tap B", "wait 500", "shot boss"], "logo"),
             ("X lost", load("stage-no-weapons") + poke(0x1F80, 0) + ["until 7E00D3:06 max=1500 keys=RIGHT"], "stage weapon 0 energy 28 - - - - - - - - 28 tanks - - - - health 0/16 lives 0 armor F"),
             ("the game over", ["wait 900", "shot over"], "logo"),
+            ("the credits", load("select-all-weapons") + ["tap B", "wait 30"] + poke(0x1F7A, 2) + poke(0x1F7F, 1) + ["wait 1500", "shot credits"], "logo"),
         ]
         lines, said = [], []
         for _, moves, _ in steps:

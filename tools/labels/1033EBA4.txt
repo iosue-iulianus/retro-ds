@@ -32,6 +32,8 @@
     01 held: START did nothing
 7E1F7A 1 stage  0 the highway, 1 Launch Octopus, 2 Sting Chameleon, 3 Armored Armadillo, 4 Flame Mammoth, 5 Storm Eagle, 6 Spark Mandrill, 7 Boomer Kuwanger, 8 Chill Penguin, 9 to C Sigma's
     04 written with Boomer Kuwanger picked: Flame Mammoth's stage
+7E1F7F 1 ending  not 0 from Sigma's end through the credits; 80 more, his last words
+    01 written as a stage loaded: the credits, and after them Sigma's last words
 7E1F80 1 lives  as shown
     09 written: shown
 7E1F83 1x4 sub_tanks  a byte a tank: bit 80 owned, the rest how full, 0E at most

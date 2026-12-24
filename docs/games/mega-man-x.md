@@ -38,7 +38,7 @@ Everything on it is what the game has at that moment, and changes as the game ch
 
 **MMX-6. At the stage select, what the next stage starts with:** every weapon earned, full, the X.Buster lit, X at full health. The game fills them as a stage starts; until then its memory has what the last stage left, or nothing after a password. The Sub Tanks and the lives are as they are.
 
-**MMX-7. The logo everywhere else.** It is the title screen's, from the cartridge. Shown at the title, the options, the passwords, a boss's introduction, the screen for a new weapon, the game over and the ending.
+**MMX-7. The logo everywhere else.** It is the title screen's, from the cartridge. Shown at the title, the options, the passwords, a boss's introduction, the screen for a new weapon, the game over, the ending and the credits.
 
 **MMX-8. The game's screen stays as it is,** its health and weapon bars too.
 
@@ -57,7 +57,7 @@ Left out, each the owner's to decide later: using a Sub Tank by touch, a mark fo
 
 ## How it's found (host)
 
-The memory, and how each address was proven, is in `tools/labels/DED53C64.txt` (1.1) and `1033EBA4.txt` (1.0), the same in both. What the page uses: `mode`, `game_step`, `stage_step` (what is up), `weapon`, `weapon_energy`, `escape_unit`, `sub_tanks`, `lives`, `health`, `health_max`, `upgrades`; and for a tap `shots`, `x_state`, `stage_cleared`, `scene`, `menu_open`, `buttons`.
+The memory, and how each address was proven, is in `tools/labels/DED53C64.txt` (1.1) and `1033EBA4.txt` (1.0), the same in both. What the page uses: `mode`, `game_step`, `stage_step`, `ending` (what is up), `weapon`, `weapon_energy`, `escape_unit`, `sub_tanks`, `lives`, `health`, `health_max`, `upgrades`; and for a tap `shots`, `x_state`, `stage_cleared`, `scene`, `menu_open`, `buttons`.
 
 **The switch** is the code at `8199D3`: R goes on to the next weapon owned and from the last to the X.Buster, L back, both together straight to the X.Buster. It does nothing with a shot on the screen, in a scene, with the stage cleared, or with X in states 18 or 42 (hex).
 
@@ -74,4 +74,4 @@ The memory, and how each address was proven, is in `tools/labels/DED53C64.txt` (
 
 ## Not seen yet
 
-- The ending and the credits.
+- The scenes between Sigma's end and the credits (the credits, and his last words after them, were: the logo).

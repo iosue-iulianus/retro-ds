@@ -29,6 +29,13 @@
   "buster": "e13826921fcaf8284b9a4618aac4468aed0dcf5e1e88b617e9496740086e7d73",
   "torpedo": "36b5ef0e8443820e86667f6560a5ce7f0443f8e83688de6351d197407fd32bd2"
  },
+ "mmx-tap-boss": {
+  "after": "d1eff41d7a77aa81aec3423ab6250cfccf35d7943c0b57288f063f06b944ac40",
+  "down": "e5e1cac915346a29daf0b393629d20c7f4efd48e216e81c53ea2abf1a30c344d"
+ },
+ "mmx-tap-charged": {
+  "charging": "e55c8432766e80a01c5d6afe855fe8cb63f7c19bdb2059ea2b33f1a7022dfa3d"
+ },
  "mmx-tap-hurt": {
   "look": "c7f70ce8610382f3519dcf93fde4b2bf6ab7b958e0c89e435d6ef82055e458d0"
  },
