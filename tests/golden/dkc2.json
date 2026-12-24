@@ -21,6 +21,21 @@
  "dkc2-dixie": {
   "page": "523ef59cd3b95dd3e0b233621ef47ce80a6636ce5c26ecd086a49c9e4dc5167b"
  },
+ "dkc2-ending-credits": {
+  "cast": "e6b64513e684b92f0c66eecb0d5ddba1669debefb930686c0f45bfe5f0a17066",
+  "credits": "385341d04dba10f0fd414d93ddd8469d370953a9c59eed5f4f87efba5a7bef6e",
+  "end": "afb3b7641c501cfdb25150f9e0edc4c9ebeb84f570aec973eb26ff4cd1eaa377",
+  "fight": "b5f2d5959f49f7b6f133b5fed6fc7c643ffa963586fb1dca815252409d00e06f",
+  "sail": "efd4735515b97eeb3f56abfd9e2a645418190d3bafab47b34db59189ded22da2",
+  "speech": "c471dfbc62fba996eee2fdd49341e87c9e820c538212e24ecfa336da44e97606"
+ },
+ "dkc2-ending-lost-world": {
+  "fight": "17193f5129ddd5c15bafa16fcc55a241cfd3c4eedfbc7aa50437aef01d72ab0c",
+  "heroes": "376cb0c76b8eff62e2fd0f9cb31000174bd5078d4fc819270d9c8e1e00a7f4fb",
+  "island": "ee2ef68fa5cc7f18d5a0aff1ecae0346f1f6c59e0b21706223b45e97f957b83d",
+  "speech": "60d27c5588eea350b75d73790bf49c1337588e14a83e781f9b7490e308f70430",
+  "sunset": "47692cd9d2c9e157ab221dfa2ec87bba752519ee7c05c7fd4c4115a83a28eb77"
+ },
  "dkc2-french": {
   "page": "9ab3b297242695eded506c5a3446d28a1f097457d81d65a94a7a0baa3ae05bf1"
  },
@@ -34,6 +49,10 @@
   "players": "817b20b4683adfe872c8bb71c7db119068a5adc4d3353d5ec82b56a448315cd3",
   "title": "13aa29a3758ac14f1154a494dd46909de8bf1e020712df73b130c64aecbc3a1d",
   "world": "30467a1f7c6e2683002d15fcd46bdd6416edf237306795ba2cffbb8f0bda3b5e"
+ },
+ "dkc2-heroes-over-map": {
+  "back": "99d0f4ab9a8e0d9b543912b6476f5d9a54b4fdac899531e2e72c0bde38481bdc",
+  "heroes": "9a31c7c18db53a858db5f3d34c381757ba0eacfeac064cdbec2383e810dac31d"
  },
  "dkc2-island": {
   "page": "d69155dd5cd7197ef2c2b55768eecb0e6fcba8c5e96c7483f54a3923be0ab855"

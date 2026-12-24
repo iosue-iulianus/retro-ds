@@ -309,6 +309,56 @@
    ]
   },
   {
+   "id": "dkc2-ending-lost-world",
+   "rules": [
+    "DKC2-1",
+    "DKC2-6"
+   ],
+   "expect": "#241: K. Rool beaten in the Lost World. fight: Krocodile Kore's page, he's down. speech, heroes, island, sunset: the logo all along, from Cranky's first words.",
+   "state": "ending-lost-world",
+   "script": [
+    "300 SHOT:fight",
+    "1200 SHOT:speech",
+    "2700 SHOT:heroes",
+    "3600 SHOT:island",
+    "5000 SHOT:sunset"
+   ]
+  },
+  {
+   "id": "dkc2-ending-credits",
+   "heavy": true,
+   "rules": [
+    "DKC2-1",
+    "DKC2-6"
+   ],
+   "expect": "K. Rool beaten in his duel, the first ending whole. fight: K.Rool Duel's page. sail, speech, cast, credits, end: the logo all along.",
+   "state": "ending-duel",
+   "script": [
+    "300 SHOT:fight",
+    "1000 SHOT:sail",
+    "1800 SHOT:speech",
+    "9000 SHOT:cast",
+    "24500 SHOT:credits",
+    "31900 SHOT:end"
+   ]
+  },
+  {
+   "id": "dkc2-heroes-over-map",
+   "rules": [
+    "DKC2-1"
+   ],
+   "expect": "L and R together on Gangplank Galleon's map, the game finished once: Cranky's Video Game Heroes on the game's screen, the world's page still up; back on the map, the same page.",
+   "state": "map-finished-once",
+   "script": [
+    "60 L+R",
+    "70 -",
+    "400 SHOT:heroes",
+    "404 B",
+    "408 -",
+    "1000 SHOT:back"
+   ]
+  },
+  {
    "id": "dkc2-letters-turn",
    "rules": [
     "DKC2-12"
