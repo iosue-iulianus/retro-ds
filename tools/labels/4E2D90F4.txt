@@ -1,0 +1,102 @@
+# title: Donkey Kong Country 2: Diddy's Kong Quest (USA) (En,Fr) 1.1 (Rev 1)
+# found and proven for #232 (Dec 24, 2026) in this version and in 006364DB, where the
+# memory is at the same places; the screens' routines aren't. The first names came from
+# public notes on the game, taken as claims: each was written or played here
+
+7E0020 2 frame_routine  what the console runs each frame, so what kind of screen is up
+    8CE9 the island's map, 8CF1 a world's map, 8D0E a shop, 8608 a level (and the game over), 8CC9 a bonus room's announcement, F3E6 loading, A86C the file select, 99C3 the players
+    read in 92 places entered and each other screen
+7E002A 2 clock  a frame each, stopped while paused
+    read before, in and after a pause; the counter's banana goes by it
+7E0024 2 mode_routine  with frame_routine: 8819 in a level, FAC0 the game over
+    a game played to its game over
+7E00D3 2 room  the level's or room's number; on a map the last one's
+    written as a map hands it over: all 144 rooms entered so; a bonus room entered by its barrel has its own (6F) here
+7E0515 2 room_type  0 a level, 1 a bonus or warp room, 2 a cabin, 3 a boss, 4 and 5 none, 6 an animal's level
+    read in every room; set once the room is loaded
+7E060D 2 players  0 one player, 1 a team, 2 a contest
+    each chosen on the players' screen
+7E060F 2 contest_turn  whose turn in a contest, 0 or 1
+    a life lost in a contest: 0 to 1, and the counters the other player's
+7E0611 2 file  the file played, 0 to 2
+    the second chosen
+7E0617 2 language  0 English, 1 French
+    1 written: Pirate Panic is Panique à bord on the map
+7E0699 2 heads_sheet  the sheet of the map's heads shown now: FC14E0 and 400 on each, 16
+    read each frame over 66: every head's picture is that sheet's
+7E06AB 2 spot  the map's spot the Kongs stand on
+    saves made with each of 92 spots of the worlds: the game starts there; on the island a save always starts at the first
+7E06B1 2 map  0 the island, 1 to 9 a world (4 and 9 both Krazy Kremland), A to E the Lost World's five
+    the same saves
+7E08A4 2 front_kong  0 Diddy, 1 Dixie
+    a save with 1: Dixie starts the level; the head left on the map is 2 more than this
+7E08A8 2 level  the level the room is part of
+    stays 03 in bonus room 6F, entered by its barrel
+7E08BC 2 bananas  digits (0 to 99), a life at 100
+    written with bananas_going in two levels, each Kong: the counter shows it; 100: a life more, and 0
+7E08BE 2 lives  as shown
+    7 and 9 written with the counter out, in two levels, each Kong: it counts up to them
+7E08C0 2 lives_shown  the counter's own, going to lives one at a time
+    the same
+7E08CA 2 banana_coins  not in the save
+    7 and 53 (hex) written before Kong Kollege and Swanky's: 7 and 83 there; one picked up in two levels, each Kong
+7E08CC 2 kremkoins
+    7 and 2A written before two of Klubba's: 7 and 42 there; one picked up; the file select shows the save's
+7E08CE 2 dk_coins
+    one picked up in two levels, each Kong; the file select shows the save's
+7E08FA 1 tolls_paid  the Klubbas paid, a bit for each one's map (2 to 6)
+    15 Kremkoins paid at Crocodile Cauldron's: bit 2; the Lost World's map opens
+7E0902 2 kong_letters  K 1, O 2, N 4, G 8; 0 on entering a level
+    each picked up, in two levels, each Kong; all four stay F after the life they give, till the level is left
+7E0904 2 percentage  the game's count, up to 102, worked out again on a map and in a level
+    a level beaten with both rooms won: 2; the file select shows the save's
+7E096B 2 bananas_shown  the counter's own, going to bananas_going
+7E096D 2 bananas_going
+7E096F 2 bananas_timer  frames the counter stays
+    written: it comes out
+7E0973 2 lives_timer  frames the counter stays
+    written: it comes out
+7E19D8 2 bananas_kept  in a bonus room that counts stars, 8000 and the player's own bananas (bananas holds the stars there); else 0
+    34 in hand, a star bonus entered by a barrel: 8034 there, 60 stars in bananas; 34 again and 0 after
+7E097B 2 letters_object  the letter picked up last's object, 0 none
+    read with each picked up
+7E097D 2 coin_object  the coin picked up last's
+    read with each picked up
+7E0DE2 24x94 objects  number, order, x (+6), y (+A), sprite (+12), action (+2E), animation (+36)
+    the front Kong moved by writing his place; a letter is 174, a coin 15C
+7E5972 32 spots_state  2 bits a spot: 0 not reached, 1 reached, 2 beaten by Diddy, 3 by Dixie
+    saves made with each: a Kremling's head (or the shop's own), Diddy's, Dixie's
+7E5992 32 paths_open  a bit a path
+7E59B2 32 rooms_won  a bit a bonus room's number: its Kremkoin taken
+    one taken in room 03: bit 3; three bits written on the map: the level's name gets its "!"
+7E59D2 32 dk_coins_got  a bit a level
+    one taken in levels 03 and 0C: their bits; with it the map draws DK after the name
+7E59F2 32 levels_beaten  a bit a level
+    a save with it: the percentage counts it
+
+sram+0008 680 file_1  the sum (16 bits) and the exclusive or of the words from +6 on, "R" with the contest's turn, the players; at +6 a player's record, 14E long, then the contest's other
+    saves made so are loaded: spots, coins, percentage, time
+sram+02B0 680 file_2
+    from public notes, not proven
+sram+0558 680 file_3
+    from public notes, not proven
+
+FD0000 2x220 levels  each one's record: its type, a bonus room's kind, its exits
+    the bonus rooms read from it: "!" comes with exactly those won
+FE0000 2x196 level_things  each one's list: when, x, y, a script (by the table at FBE800)
+    entries replaced as they were read: the letters and coins put beside the start
+B4CF4B 3x120 map_spots  how a spot is drawn, its record: x, y, its links, its name, its level
+    the names on the maps
+B4CE29 2x7 world_levels  each world's levels, ended by 0
+B4C25E 2x15 maps  each map's spots
+FC0660 0 map_font  64 bytes a letter, 8 x 16
+    the letters' tiles in video memory
+BC8000 0 poses  4 bytes each: where a sprite's header, pieces and tiles are
+    the coins, eight each: 317C, 0FC8, 1118, in the game as the pages draw them
+C02401 0 row_letters  K O N G, 16 x 16
+    the letters' tiles in video memory
+FD88CD 0 counter_digits  0 to 9: the top halves, then the bottom ones, 8 x 8 each
+    the digits' tiles in video memory
+FB0000 0 dk_coin_small  8 pictures of 16 x 16, turning
+FB0400 0 kremkoin_small  the same
+    both in the file select's video memory

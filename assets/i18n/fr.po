@@ -4363,5 +4363,11 @@ msgstr "Compteurs de l'écran de jeu"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "Masquer : les bananes, les lettres KONG, les jetons et les vies seulement sur le deuxième écran."
 
+msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
+msgstr "Masquer : les bananes, les lettres KONG, les pièces et les vies seulement sur le deuxième écran."
+
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
+msgstr "Dans un niveau, vos lettres, pièces, vies et les salles bonus gagnées ; sur la carte, ce qu'il reste à trouver dans chaque niveau."
+
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "Dans un niveau, vos bananes, les lettres KONG, les jetons d'animaux, les vies et les salles bonus trouvées ; sur la carte, les niveaux du monde et les salles bonus encore à trouver."

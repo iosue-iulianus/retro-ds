@@ -4354,5 +4354,11 @@ msgstr "게임 화면의 카운터"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "숨기기: 바나나, KONG 글자, 토큰, 목숨은 두 번째 화면에만 표시합니다."
 
+msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
+msgstr "숨기기: 바나나, KONG 글자, 코인, 목숨은 두 번째 화면에만 표시합니다."
+
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
+msgstr "스테이지에서는 글자, 코인, 목숨, 이긴 보너스 방을, 지도에서는 각 스테이지에서 아직 찾지 못한 것을 보여 줍니다."
+
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "스테이지에서는 바나나, KONG 글자, 동물 토큰, 목숨, 찾은 보너스 방을, 지도에서는 그 월드의 스테이지와 아직 찾지 못한 보너스 방을 보여 줍니다."
