@@ -76,7 +76,7 @@ The boss is the world's last row. Cranky's, Funky's and Candy's places aren't le
 - **DKC-12 (Philosophy 3): the dots.** The game's own, from its maps' paths, but it never used them for pages.
 - **DKC-13 (Philosophy 3): the sparkles on what's collected.** The game has them on what still lies in the level, not on its counters.
 - **DKC-2 (Philosophy 3): the barrel as the bonus rooms' picture, and grey** for the rooms, letters and tokens not found. The game has neither.
-- **DKC-7 (Philosophy 1; `docs/DECISIONS.md`, one renderer patch): the counters left out of the game's picture.** `retrods_hide` leaves out one sprite today and has to take several.
+- **DKC-7 (Philosophy 1; `docs/DECISIONS.md`, one renderer patch): the counters left out of the game's picture.** A call of its own beside Super Mario World's, `retrods_hide_sprites`: up to 32 rules, each a run of sprite tiles and the box on the screen they're in, given again every frame from the game's own objects (`dkc_hide`). Only the drawing skips them; the game runs the same, checked frame by frame (`dkchide`).
 
 ## Decided by the owner (Dec 23, 2026, on these rules)
 
