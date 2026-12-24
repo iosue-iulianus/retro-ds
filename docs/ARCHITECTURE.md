@@ -139,7 +139,9 @@ Each game's rules, addresses and data formats are its page in
   All its art is in the cartridge uncompressed, so it's one picture made as
   the game opens, and a page is a list of its pieces (`dkc_layout`): a
   changed number costs no redraw and no upload. The game's own counters are
-  left out of its screen (DKC-7, `retrods_hide_sprites`). Look only,
+  left out of its screen (DKC-7, `retrods_hide_sprites`). Its pictures move
+  by the game's own frame counter (DKC-13); a swipe turns to another world
+  (DKC-12). Read only,
   nothing written.
 - **Super Mario World 2: Yoshi's Island** (USA 1.0 and Rev 1; `src/yi.c`,
   `game_yi.c`; YI-1 to 24). A Super FX game. The second screen is put

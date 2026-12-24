@@ -40,6 +40,7 @@ jobs:
               "The Legend of Zelda - A Link to the Past": "game: A Link to the Past",
               "Super Mario World": "game: Super Mario World",
               "Super Mario World 2 - Yoshi's Island": "game: Yoshi's Island",
+              "Donkey Kong Country": "game: Donkey Kong Country",
               "Final Fantasy VI": "game: Final Fantasy VI",
               "Castlevania - Symphony of the Night": "game: Symphony of the Night",
             };
