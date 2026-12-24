@@ -10,7 +10,7 @@
 #include <string.h>
 #include <strings.h>
 
-const char* const shaderNames[SH_COUNT] = { N_("off"), "grid", "scanlines", "soft", "subpixels-light", "subpixels", "subpixels-strong" };
+const char* const shaderNames[SH_COUNT] = { N_("off"), "grid", "scanlines", "soft", "subpixels-light", "subpixels", "subpixels-strong", "crt-gdv-mini", "crt-pi", "zfast-crt" };
 const char* const hotkeyNames[HK_COUNT] = { "quit", "save_state", "load_state", "quick_menu", "swap_screens", "shader" };
 static const char* const hotkeyDefaults[HK_COUNT] = { "start", "r", "l", "x", "y", "b" };
 
@@ -30,7 +30,7 @@ void config_defaults(Config* c) {
 	strcpy(c->raSoundRare, "green");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
-	c->shaderLast = SH_SCANLINES; /* (the one shader left) */
+	c->shaderLast = SH_SCANLINES;
 	strcpy(c->menuCombo, "none");
 	strcpy(c->romDir, "/storage/roms/snes");
 	strcpy(c->screenshotDir, "/storage/roms/screenshots");
@@ -188,7 +188,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 		for (int i = 0; i < SH_COUNT; ++i) {
 			if (!strcasecmp(val, shaderNames[i])) c->shader = i;
 		}
-		if (c->shader != SH_SCANLINES) c->shader = SH_OFF; /* (GBA DS's handheld patterns are gone) */
+		if (!SHADER_OFFERED(c->shader)) c->shader = SH_OFF; /* (GBA DS's handheld patterns are gone) */
 		return true;
 	}
 	if (!strcmp(key, "lcd_grid")) {
@@ -271,7 +271,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 		for (int i = 1; i < SH_COUNT; ++i) {
 			if (!strcasecmp(val, shaderNames[i])) c->shaderLast = i;
 		}
-		if (c->shaderLast != SH_SCANLINES) c->shaderLast = SH_SCANLINES;
+		if (!SHADER_OFFERED(c->shaderLast)) c->shaderLast = SH_SCANLINES;
 		return true;
 	}
 	STR("menu_combo", menuCombo)
@@ -526,9 +526,9 @@ void config_usage(const char* argv0) {
 	        "  --scale=integer|fit|stretch      game scaling (integer)\n"
 	        "  --map-scale=integer|fit|stretch  map scaling (integer)\n"
 	        "  --scale=fit            fill the screen width (keeps the aspect ratio)\n"
-	        "  --shader=NAME          a pattern over every pixel: off, grid, scanlines, soft,\n"
-	        "                         subpixels-light, subpixels, subpixels-strong\n"
-	        "                         (--lcd-strength=0..100 for the first three)\n"
+	        "  --shader=NAME          off, scanlines (a pattern over every pixel;\n"
+	        "                         --lcd-strength=0..100), or a CRT shader on the\n"
+	        "                         game's screen: crt-gdv-mini, crt-pi, zfast-crt\n"
 	        "  --smooth               plain linear filtering\n"
 	        "  --vsync                sync presentation to the display\n"
 	        "  --no-map               disable the map screen\n"
@@ -590,7 +590,10 @@ static const SettingChoice chTags[] = { { "0", "Plain", 0 }, { "1", "With tags, 
 static const SettingChoice chScale[] = { { "4:3", "4:3", 0 }, { "integer", "Pixel Perfect", 0 } };
 static const SettingChoice chMapScale[] = { { "integer", "Pixel Perfect", 0 }, { "fit", "Fit", 0 } };
 static const SettingChoice chShader[] = {
-	{ N_("off"), "Off", SH_OFF }, { "scanlines", "Scanlines", SH_SCANLINES },
+	/* (gdv-mini first: the owner's pick, Dec 24, 2026; the CRT ones a trial, #229) */
+	{ N_("off"), "Off", SH_OFF },
+	{ "crt-gdv-mini", "CRT gdv-mini", SH_CRT_GDV_MINI }, { "crt-pi", "CRT pi", SH_CRT_PI }, { "zfast-crt", "CRT zfast", SH_CRT_ZFAST },
+	{ "scanlines", "Basic scanlines", SH_SCANLINES },
 };
 static const SettingChoice chSwap[] = { { "0", "Top screen", 0 }, { "1", "Bottom screen", 1 } };
 static const SettingChoice chGap[] = { { "auto", "Automatic", -1 }, { "0", "None", 0 }, { "5", "5 mm", 5 }, { "10", "10 mm", 10 }, { "15", "15 mm", 15 },
@@ -645,7 +648,7 @@ static const Setting settingsTable[] = {
 
 	{ "scale", "Game screen scale", SF_STR, OFFB(scale), ARR(chScale), 0, 0, 0, NULL, "4:3: as on a TV. Pixel Perfect: square pixels at a whole size, the sharpest." },
 	{ "map_scale", "Second screen scale", SF_STR, OFFB(mapScale), ARR(chMapScale), 0, 0, 0, NULL, "How the map or logo fills its screen." },
-	{ "shader", "Shader", SF_INT, OFFB(shader), ARR(chShader), 0, 0, 0, NULL, "A pattern over every pixel, on both screens." },
+	{ "shader", "Shader", SF_INT, OFFB(shader), ARR(chShader), 0, 0, 0, NULL, "Basic scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's." },
 	{ "lcd_strength", "Pattern strength", SF_INT, OFFB(lcdStrength), NULL, 0, 0, 100, 5, "%", "How dark the scanlines are." },
 
 	{ "swap", "Game screen", SF_BOOL, OFFB(swap), ARR(chSwap), 0, 0, 0, NULL, "Which screen the game is on." },

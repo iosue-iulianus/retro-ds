@@ -26,7 +26,7 @@ extern GamePaths gp;
 extern bool hudHide;         /* the profile's hide rectangles are covered now (SM-6) */
 extern const char* romPath;  /* the game's ROM */
 extern int picW, picH;       /* the game's picture as shown (256 x 224 or 239) */
-#define SHADER_ON (cfg->shader != SH_OFF)
+#define SHADER_ON SHADER_IS_PATTERN(cfg->shader) /* a pattern is laid over the pictures; a CRT shader isn't one (game.c's draw_game runs it) */
 int game_screen(void);       /* the screen the game is on */
 
 /* save states' RetroDS block (game.c) */

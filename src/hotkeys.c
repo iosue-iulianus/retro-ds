@@ -21,7 +21,7 @@ const char* const hotkeyBtnNames[B_COUNT] = { "a", "b", "x", "y", "start", "sele
 static const char* const btnTitles[B_COUNT] = { "A", "B", "X", "Y", "Start", "Select", HOME_TITLE, "L1", "R1", "L2", "R2", "L3",
 	                                            N_("Up"), N_("Down"), N_("Left"), N_("Right")};
 static const char* const actionTitles[HK_COUNT] = { N_("Close RetroDS"), N_("Quick save state"), N_("Quick load state"), N_("Open the menu"), N_("Swap screens"),
-                                                    N_("Scanlines on/off")};
+                                                    N_("Shader on/off")};
 
 static int btn_by_name(const char* s) {
 	for (int b = 0; b < B_COUNT; ++b) {

@@ -14,6 +14,7 @@ void ui_stick_dpad(bool on) {
 }
 #include "android.h"
 #include "clip.h"
+#include "crt.h"
 #include "brand.h"
 #include "icons.h"
 #include "font.h"
@@ -84,6 +85,24 @@ typedef struct {
 	uint64_t used;
 } PipeEntry;
 static PipeEntry pipeTargets[2][PIPE_CACHE], pipeGrids[2][PIPE_CACHE];
+
+/* the picture being made for a CRT shader (ui_crt_begin, ui_crt_end) */
+static SDL_Texture* crtTex[2];
+static struct {
+	bool on;
+	int screen, w, h;
+	SDL_Rect dst;
+	Screen was;     /* the screen as it is */
+	bool clipped;
+	SDL_Rect clip;
+} crt;
+static void crt_free(void) {
+	for (int v = 0; v < 2; ++v) {
+		if (crtTex[v]) SDL_DestroyTexture(crtTex[v]);
+		crtTex[v] = NULL;
+	}
+	crt_drop();
+}
 static uint64_t pipeClock;
 
 #define PQ 64
@@ -841,9 +860,11 @@ void ui_textures_reset(void) {
 	disc_drop();
 	key_glass_drop();
 	icon_drop();
+	crt_free();
 }
 
 void ui_shutdown(void) {
+	crt_free();
 	for (int v = 0; v < 2; ++v) {
 		for (int i = 0; i < PIPE_CACHE; ++i) {
 			if (pipeTargets[v][i].tex) SDL_DestroyTexture(pipeTargets[v][i].tex);
@@ -1814,6 +1835,7 @@ void ui_color_correction(bool on) {
  * so the brightest can't be brightened much, and look a little darker
  * under the stripes than without them). */
 static int uiShader = SH_OFF;
+#define SUB_ON (uiShader >= SH_SUB_LIGHT && uiShader <= SH_SUB_STRONG)
 static const struct {
 	float other, gap, row; /* a stripe's other two colours, the gap column, the bottom row */
 	int gain;
@@ -1824,7 +1846,7 @@ static const struct {
 };
 void ui_shader(int sh) {
 	uiShader = sh >= 0 && sh < SH_COUNT ? sh : SH_OFF;
-	ccGain = uiShader >= SH_SUB_LIGHT ? subPresets[uiShader - SH_SUB_LIGHT].gain : 100;
+	ccGain = SUB_ON ? subPresets[uiShader - SH_SUB_LIGHT].gain : 100;
 	cc_refresh();
 }
 uint32_t ui_color_correct(uint32_t p) {
@@ -1879,7 +1901,7 @@ static void font_text_raw(int screen, int font, int x, int cy, int capPx, const 
  * showing the last picture. The second screen is drawn by the GPU into the
  * second display's window (android_second_begin/_end) or, failing that, by
  * a software renderer into views[1].surf. */
-enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_PART, OP_QUAD, OP_SHADER };
+enum { OP_IMAGE, OP_PIXELS, OP_FILL, OP_ROUND, OP_TEXT, OP_LABEL, OP_CLIP, OP_NOCLIP, OP_PART, OP_QUAD, OP_SHADER, OP_CRT, OP_CRT_END };
 typedef struct {
 	int kind, screen;
 	SDL_Texture* const* tex; /* per-view array, as passed in: read again at playback, so it must
@@ -2028,6 +2050,8 @@ static bool sw_render(int v) {
 		case OP_NOCLIP: ui_clip(o->screen, NULL); break;
 		case OP_PART: ui_image_part(o->screen, o->tex, (SDL_Rect) { o->a, o->b, o->c, o->d }, o->r); break;
 		case OP_SHADER: ui_shader_over(o->screen, o->r, o->a); break;
+		case OP_CRT: ui_crt_begin(o->screen, o->a, o->b, o->r); break;
+		case OP_CRT_END: ui_crt_end(o->screen); break;
 		case OP_QUAD: ui_fill_quad(o->screen, (const SDL_FPoint*) o->q, o->col); break;
 		}
 	}
@@ -2694,9 +2718,8 @@ void ui_image_pixels_at(int screen, SDL_Texture* const* texPerView, int w, int h
 	int v = s->view;
 	SDL_Renderer* ren = views[v].ren;
 	SDL_Texture* src = texPerView[v];
-	SDL_Rect dst, pic = { s->rect.x + s->pic.x, s->rect.y + s->pic.y, s->pic.w, s->pic.h };
-	fit_rect_at(&pic, w, h, mode, s->align, &dst);
-	dst.y += dy;
+	SDL_Rect dst = ui_image_rect(screen, w, h, mode);
+	dst.x += s->rect.x, dst.y += s->rect.y + dy;
 	/* (moved down, or bigger than the screen: kept off the other screen) */
 	bool clip = dst.x < s->rect.x || dst.y < s->rect.y || dst.x + dst.w > s->rect.x + s->rect.w ||
 	            dst.y + dst.h > s->rect.y + s->rect.h;
@@ -2739,7 +2762,7 @@ void ui_image_pixels_to(int screen, SDL_Texture* const* texPerView, int w, int h
 }
 
 void ui_shader_over(int screen, SDL_Rect r, int lines) {
-	if (cfg->shader <= SH_OFF || lines <= 0 || r.w <= 0 || r.h <= 0) return;
+	if (!SHADER_IS_PATTERN(cfg->shader) || lines <= 0 || r.w <= 0 || r.h <= 0) return;
 	RECORD(screen, OP_SHADER) {
 		o->r = r, o->a = lines;
 		return;
@@ -2758,9 +2781,69 @@ void ui_shader_over(int screen, SDL_Rect r, int lines) {
 	if (mask) SDL_RenderCopy(views[s->view].ren, mask, NULL, &dst);
 }
 
+/* The picture a CRT shader reads (ui.h). While it's made its screen is the
+ * picture: the screen's own rectangle is put away and given back at the end,
+ * so everything drawn in between, recorded (Android) or drawn, works out its
+ * place in the game's pixels by itself. */
+static SDL_Texture* crt_picture(int v, int w, int h) {
+	int tw = 0, th = 0;
+	if (crtTex[v] && SDL_QueryTexture(crtTex[v], NULL, NULL, &tw, &th) == 0 && tw == w && th == h) return crtTex[v];
+	if (crtTex[v]) SDL_DestroyTexture(crtTex[v]);
+	SDL_Renderer* ren = views[v].ren;
+	/* (RGBA in memory whatever the renderer: the shader reads it as it is) */
+	crtTex[v] = SDL_RenderTargetSupported(ren) ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_TARGET, w, h) : NULL;
+	if (crtTex[v]) SDL_SetTextureBlendMode(crtTex[v], SDL_BLENDMODE_NONE);
+	return crtTex[v];
+}
+
+bool ui_crt_begin(int screen, int w, int h, SDL_Rect dst) {
+	Screen* s = &screens[screen];
+	SDL_Texture* pic = crt.on || w <= 0 || h <= 0 || dst.w <= 0 || dst.h <= 0 ? NULL : crt_picture(s->view, w, h);
+	if (!pic) return false;
+	crt.on = true, crt.screen = screen, crt.w = w, crt.h = h, crt.dst = dst;
+	crt.was = *s;
+	s->rect = s->pic = (SDL_Rect) { 0, 0, w, h };
+	s->align = 0;
+	RECORD(screen, OP_CRT) {
+		o->a = w, o->b = h, o->r = dst;
+		return true;
+	}
+	SDL_Renderer* ren = views[s->view].ren;
+	crt.clipped = SDL_RenderIsClipEnabled(ren);
+	SDL_RenderGetClipRect(ren, &crt.clip);
+	SDL_RenderSetClipRect(ren, NULL);
+	SDL_SetRenderTarget(ren, pic);
+	SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+	SDL_RenderClear(ren);
+	return true;
+}
+
+void ui_crt_end(int screen) {
+	if (!crt.on || crt.screen != screen) return;
+	Screen* s = &screens[screen];
+	*s = crt.was;
+	crt.on = false;
+	RECORD(screen, OP_CRT_END) {
+		return;
+	}
+	int v = s->view;
+	SDL_Renderer* ren = views[v].ren;
+	SDL_SetRenderTarget(ren, NULL);
+	SDL_Rect dst = { crt.dst.x + s->rect.x, crt.dst.y + s->rect.y, crt.dst.w, crt.dst.h }, clip = s->rect;
+	if (crt.clipped) SDL_IntersectRect(&clip, &crt.clip, &clip);
+	SDL_RenderSetClipRect(ren, &clip); /* (kept off the other screen) */
+	if (!crt_draw(ren, crtTex[v], crt.w, crt.h, dst, clip, cfg->shader - SH_CRT_GDV_MINI)) draw_pixels(ren, v, crtTex[v], crt.w, crt.h, &dst, 0);
+	SDL_RenderSetClipRect(ren, crt.clipped ? &crt.clip : NULL);
+}
+
 /* ui_image_pixels' drawing, into dst on the current (screen) target. */
 static void draw_pixels(SDL_Renderer* ren, int v, SDL_Texture* src, int w, int h, const SDL_Rect* dstp, int lcd) {
 	SDL_Rect dst = *dstp;
+	if (crt.on) { /* (into the picture a CRT shader reads: pixel for pixel, the shader does the scaling) */
+		SDL_SetTextureScaleMode(src, SDL_ScaleModeNearest);
+		SDL_RenderCopy(ren, src, NULL, &dst);
+		return;
+	}
 	int k = SDL_max(1, SDL_min(dst.w / w, dst.h / h));
 	bool exact = dst.w == w * k && dst.h == h * k;
 	int c = lcd > 1 ? lcd : 1; /* source pixels per grid cell, each way */
@@ -2848,11 +2931,13 @@ static double pixels_spread(SDL_Renderer* ren, int w, int h, const SDL_Rect* dst
 }
 
 double ui_image_pixels_spread(int screen, int w, int h, const char* mode, int lcd) {
+	if (crt.on && crt.screen == screen) return 0;
 	SDL_Rect dst = ui_image_rect(screen, w, h, mode);
 	return w > 0 && h > 0 && dst.w > 0 && dst.h > 0 ? pixels_spread(views[screens[screen].view].ren, w, h, &dst, lcd) : 0;
 }
 
 SDL_Rect ui_image_rect(int screen, int w, int h, const char* mode) {
+	if (crt.on && crt.screen == screen) return (SDL_Rect) { 0, 0, crt.w, crt.h };
 	SDL_Rect area = screens[screen].pic, dst;
 	fit_rect_at(&area, w, h, mode, screens[screen].align, &dst);
 	return dst;
