@@ -120,6 +120,6 @@ const GameModule* module_for_path(const char* path, const char* code);
 void module_session(GameModule* out, const GameModule* m, bool ownHooks);
 
 /* The rows (each in its game's file; the two plain defaults in modules.c) */
-extern const GameModule smModule, alttpModule, sotnModule, smwModule, dkcModule, dkc2Module, yiModule, ff6Module, dcModule;
+extern const GameModule smModule, alttpModule, sotnModule, smwModule, dkcModule, dkc2Module, mmxModule, yiModule, ff6Module, dcModule;
 
 #endif

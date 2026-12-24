@@ -70,7 +70,7 @@ The memory, and how each address was proven, is in `tools/labels/DED53C64.txt` (
 - **A Sub Tank:** tile `89` and up over `92` and up, each with its mirror; the lower half fills first (6), then the upper (8). The game stops at the first one not found.
 - **X:** tiles from `AE8000`, not packed; his colors by the weapon, the pointers at `868233`.
 - **What isn't chosen** is 8 of the 31 steps darker in each color.
-- **The title:** set 13 its tiles, set 14 the front layer's table, `ACCCA0` the back one's.
+- **The title:** set 13 its tiles, set 14 the front layer's table, `ACCCA0` the back one's, the colors at `85D480`; the registered mark is in set 0F.
 
 ## Not seen yet
 
