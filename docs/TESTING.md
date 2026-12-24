@@ -196,7 +196,8 @@ feedback is in. What it runs:
 
 - the scripts' self-tests, `tools/suite_check.py`, no game data in the
   branch, the desktop build, ES-DE's files, the sound queue's rate, the
-  translations;
+  translations (the mapping kit's self-test asks Ghidra, 50 seconds, only
+  when the branch changes that part: `tools/regress_changed.py ghidra`);
 - **the suite, once**: `check-games.sh --changed`, what the branch touches
   (`tools/regress_changed.py` decides), with short soaks, and without the
   heavy cases the change doesn't name;
