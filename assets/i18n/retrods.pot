@@ -3683,10 +3683,6 @@ msgstr ""
 msgid "Scanlines"
 msgstr ""
 
-#: src/hotkeys.c
-msgid "Scanlines on/off"
-msgstr ""
-
 #: src/config.c
 msgid "Scanlines: a pattern over both screens. CRT: the game's screen drawn as an old television's."
 msgstr ""
@@ -3847,6 +3843,10 @@ msgstr ""
 
 #: src/config.c
 msgid "Shader"
+msgstr ""
+
+#: src/hotkeys.c
+msgid "Shader on/off"
 msgstr ""
 
 #: src/game.c

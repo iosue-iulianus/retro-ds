@@ -30,7 +30,7 @@ void config_defaults(Config* c) {
 	strcpy(c->raSoundRare, "green");
 	strcpy(c->hotkey, "home");
 	for (int i = 0; i < HK_COUNT; ++i) strcpy(c->hotkeyBtn[i], hotkeyDefaults[i]);
-	c->shaderLast = SH_SCANLINES;
+	c->shaderLast = SH_DEFAULT;
 	strcpy(c->menuCombo, "none");
 	strcpy(c->romDir, "/storage/roms/snes");
 	strcpy(c->screenshotDir, "/storage/roms/screenshots");
@@ -269,7 +269,7 @@ static bool set_option(Config* c, const char* key, const char* val) {
 		for (int i = 1; i < SH_COUNT; ++i) {
 			if (!strcasecmp(val, shaderNames[i])) c->shaderLast = i;
 		}
-		if (!SHADER_OFFERED(c->shaderLast)) c->shaderLast = SH_SCANLINES;
+		if (!SHADER_OFFERED(c->shaderLast)) c->shaderLast = SH_DEFAULT;
 		return true;
 	}
 	STR("menu_combo", menuCombo)
@@ -588,9 +588,10 @@ static const SettingChoice chTags[] = { { "0", "Plain", 0 }, { "1", "With tags, 
 static const SettingChoice chScale[] = { { "4:3", "4:3", 0 }, { "integer", "Pixel Perfect", 0 } };
 static const SettingChoice chMapScale[] = { { "integer", "Pixel Perfect", 0 }, { "fit", "Fit", 0 } };
 static const SettingChoice chShader[] = {
-	{ N_("off"), "Off", SH_OFF }, { "scanlines", "Scanlines", SH_SCANLINES },
-	/* (#229, a trial: by their own names until the owner picks) */
+	/* (gdv-mini first: the owner's pick, Dec 24, 2026; the CRT ones a trial, #229) */
+	{ N_("off"), "Off", SH_OFF },
 	{ "crt-gdv-mini", "CRT gdv-mini", SH_CRT_GDV_MINI }, { "crt-pi", "CRT pi", SH_CRT_PI }, { "zfast-crt", "CRT zfast", SH_CRT_ZFAST },
+	{ "scanlines", "Scanlines", SH_SCANLINES },
 };
 static const SettingChoice chSwap[] = { { "0", "Top screen", 0 }, { "1", "Bottom screen", 1 } };
 static const SettingChoice chGap[] = { { "auto", "Automatic", -1 }, { "0", "None", 0 }, { "5", "5 mm", 5 }, { "10", "10 mm", 10 }, { "15", "15 mm", 15 },
