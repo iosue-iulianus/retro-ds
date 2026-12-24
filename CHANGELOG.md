@@ -14,6 +14,14 @@ on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
   done; swipe for the other worlds you've reached. The icons move as the
   game's own do. The game's own counters are off its screen; **Game screen
   counters** on the This game page brings them back.
+- **Donkey Kong Country 2 (USA 1.0 and 1.1)** gets its second screen too
+  ([rules](docs/games/donkey-kong-country-2.md)) (#232): in a level, the KONG
+  letters, the level's DK Coin, a Kremkoin for each bonus room, lit once
+  you've won it, and your bananas, Banana Coins and lives. On the map, the
+  world's levels with what's still to find in each, your coins and how much
+  of the game is done; swipe for the other worlds you've reached. The names
+  are in French when the game is. The game's own counters are off its screen,
+  with the same setting to bring them back.
 - **Scanlines and the other shaders cover the second screen in every game**
   (#224): they were missing from Super Mario World's, Yoshi's Island's and
   Symphony of the Night's pages, Final Fantasy VI's battle and menu pages, A

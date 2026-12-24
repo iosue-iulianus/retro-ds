@@ -1,0 +1,643 @@
+{
+ "game": "dkc2",
+ "cases": [
+  {
+   "id": "dkc2-fresh-boot",
+   "rules": [
+    "DKC2-1",
+    "DKC2-3",
+    "DKC2-4",
+    "DKC2-6"
+   ],
+   "expect": "From power-on with no save: at the title the second screen shows the logo, the title screen's own picture, 4:3 and as tall as the screen; the same at the file select and the players' screen; a new game starts on the island's map, and the page is GANGPLANK GALLEON's with Pirate Panic alone (the Kremling's head, 0/2), 4 lives, no coins, 0%, no dots; into the world, the same page.",
+   "fresh_boot": true,
+   "script": [
+    "900 SHOT:title",
+    "901 START",
+    "904 -",
+    "1100 SHOT:files",
+    "1101 START",
+    "1104 -",
+    "1340 SHOT:players",
+    "1341 B",
+    "1344 -",
+    "1640 SHOT:island",
+    "1641 PEEK:7E06B1,1",
+    "1642 B",
+    "1645 -",
+    "2050 SHOT:world",
+    "2051 PEEK:7E06B1,1"
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "on the island's map",
+     "match": "script: peek 7E06B1: 00"
+    },
+    {
+     "type": "log",
+     "what": "on Gangplank Galleon's",
+     "match": "script: peek 7E06B1: 01"
+    }
+   ],
+   "sanitize": true
+  },
+  {
+   "id": "dkc2-level-page",
+   "rules": [
+    "DKC2-2",
+    "DKC2-9"
+   ],
+   "expect": "In Mainbrace Mayhem with K, O and G: the name in the map's yellow lettering; K, O and G in color, N grey, and beside them the DK Coin, grey; three Kremkoins, the second grey; the banana with 47, a Banana Coin with 5, Diddy's head with 12; all on the file select's treasure map, dark, filling the wide screen.",
+   "state": "level-part-collected",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-level-page-lower-screen",
+   "rules": [
+    "DKC2-2",
+    "DKC2-9"
+   ],
+   "expect": "The same with the game on the top screen: the page on the 4:3 screen below, as the mockup the owner picked.",
+   "state": "level-part-collected",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-scanlines",
+   "rules": [
+    "DKC2-9"
+   ],
+   "expect": "With Shader on Basic scanlines at 60%: dark lines across the whole page, even from top to bottom over the letters, the coins and the map alike.",
+   "state": "level-part-collected",
+   "settings": {
+    "shader": "scanlines",
+    "lcd_strength": 60
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-dixie",
+   "rules": [
+    "DKC2-2"
+   ],
+   "expect": "Dixie leads in Mainbrace Mayhem: the same page, nothing collected this visit; the lives still have Diddy's head, as the game's own counter does, in its usual colors.",
+   "state": "level-dixie",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-boss",
+   "rules": [
+    "DKC2-2"
+   ],
+   "expect": "Krow's Nest: the name, the bananas, the lives and the Banana Coins, bigger and spread out; no letters, no Kremkoins, no DK Coin, no hole where they'd be.",
+   "state": "level-boss",
+   "script": [
+    "30 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-star-bonus",
+   "rules": [
+    "DKC2-2",
+    "DKC2-7"
+   ],
+   "expect": "Hot-Head Hop's bonus room of stars, entered with 34 bananas: the page is still Hot-Head Hop's, with the 34; on the game's screen the count of 60 stars and the time stay, with Game screen counters on Hide.",
+   "state": "level-star-bonus",
+   "script": [
+    "30 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-world-page",
+   "rules": [
+    "DKC2-3",
+    "DKC2-4",
+    "DKC2-5"
+   ],
+   "expect": "Gangplank Galleon partly played: five rows, Pirate Panic! with the DK mark and 2/2, Mainbrace Mayhem 2/3 with Dixie's head, Gangplank Galley with the DK mark and 1/2, Lockjaw's Locker! 1/1, Topsail Trouble 0/2 with the Kremling's head; nothing about Krow's Nest, not reached yet; below, 4 lives, 0 Banana Coins, 6 Kremkoins, 2 DK Coins, 6%; no dots, as there is one world.",
+   "state": "map-world-1",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-world-page-lower-screen",
+   "rules": [
+    "DKC2-3",
+    "DKC2-9"
+   ],
+   "expect": "The same on the 4:3 screen.",
+   "state": "map-world-1",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-world-boss-reached",
+   "rules": [
+    "DKC2-3",
+    "DKC2-4"
+   ],
+   "expect": "All six rows of Gangplank Galleon, Krow's Nest the last with a boss's own head and no count; none touches the row along the bottom.",
+   "state": "map-boss-reached",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-world-seven-rows",
+   "rules": [
+    "DKC2-3"
+   ],
+   "expect": "Krem Quay with all seven rows, Kudgel's Kontest the last, no count: all on the screen, none touching the title or the row below; eight dots, the third lit.",
+   "state": "map-krem-quay",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-world-seven-rows-lower-screen",
+   "rules": [
+    "DKC2-3",
+    "DKC2-9"
+   ],
+   "expect": "The same on the 4:3 screen.",
+   "state": "map-krem-quay",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-krazy-kremland",
+   "rules": [
+    "DKC2-3"
+   ],
+   "expect": "Krazy Kremland, two maps in the game: one page, Hornet Hole, Target Terror, Bramble Scramble, Rickety Race, Mudhole Marsh, Rambi Rumble and King Zing Sting.",
+   "state": "map-krazy-kremland",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-lost-world",
+   "rules": [
+    "DKC2-3",
+    "DKC2-4"
+   ],
+   "expect": "The Lost World with two tolls paid: Jungle Jinx and Black Ice Battle, then Krocodile Kore; nothing about the other three.",
+   "state": "map-lost-world",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-lost-world-kept-secret",
+   "rules": [
+    "DKC2-4",
+    "DKC2-11"
+   ],
+   "expect": "Two levels beaten, when the game already marks the Lost World's levels reached: Gangplank Galleon's three rows, no dots, and a swipe turns to nothing.",
+   "state": "map-mainbrace-beaten",
+   "script": [
+    "60 SHOT:page",
+    "70 SWIPE:top:0.7,0.5,0.3,0.5",
+    "130 SHOT:still"
+   ]
+  },
+  {
+   "id": "dkc2-island",
+   "rules": [
+    "DKC2-1",
+    "DKC2-3"
+   ],
+   "expect": "On the island's map at Gangplank Galleon: its page, not the logo.",
+   "state": "map-island",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-french",
+   "rules": [
+    "DKC2-13",
+    "DKC2-3"
+   ],
+   "expect": "The game set to French, on CHAUDRON DU CROCODILE's map: PARCOURS DES TÊTES BRÛLÉES! with the DK mark, the longest name of all, clear of its count, 3/3; COMPLAINTE DE KANNON with the DK mark, LAGON DE LAVE!, TRAVERSÉE EMBRASÉE with the DK mark, PERCHOIR DE SQUAWK; every accent there.",
+   "state": "map-french",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-french-lower-screen",
+   "rules": [
+    "DKC2-13",
+    "DKC2-9"
+   ],
+   "expect": "The same on the 4:3 screen, smaller to fit; then B, the level page with COMPLAINTE DE KANNON.",
+   "state": "map-french",
+   "settings": {
+    "swap": 0
+   },
+   "script": [
+    "60 SHOT:page",
+    "70 B",
+    "73 -",
+    "330 SHOT:level"
+   ]
+  },
+  {
+   "id": "dkc2-swipe",
+   "rules": [
+    "DKC2-11"
+   ],
+   "expect": "Krem Quay, a swipe to the right. held: its list has followed the finger part of the way, Crocodile Cauldron's coming in from the left; the map and the row along the bottom haven't moved. two: Crocodile Cauldron, the second dot lit. one: another swipe, Gangplank Galleon. end: another, and it's still Gangplank Galleon. back: the Kongs walked on: Krem Quay again, the third dot lit.",
+   "state": "map-krem-quay",
+   "script": [
+    "60 SWIPE:top:0.3,0.5,0.7,0.5",
+    "63 SHOT:held",
+    "120 SHOT:two",
+    "130 SWIPE:top:0.3,0.5,0.7,0.5",
+    "190 SHOT:one",
+    "200 SWIPE:top:0.3,0.5,0.7,0.5",
+    "260 SHOT:end",
+    "270 UP",
+    "276 -",
+    "420 SHOT:back"
+   ]
+  },
+  {
+   "id": "dkc2-map-to-level",
+   "rules": [
+    "DKC2-1"
+   ],
+   "expect": "B on Topsail Trouble: the world page stays while the map fades and the level loads, then the level page. The logo is never between the two.",
+   "state": "map-world-1",
+   "script": [
+    "30 B",
+    "33 -",
+    "34 SHEET:into,154,10",
+    "300 SHOT:level"
+   ]
+  },
+  {
+   "id": "dkc2-contest",
+   "rules": [
+    "DKC2-8"
+   ],
+   "expect": "A contest, on the map: the page as one player has it, Pirate Panic alone.",
+   "state": "map-contest",
+   "script": [
+    "60 SHOT:page"
+   ]
+  },
+  {
+   "id": "dkc2-letters-turn",
+   "rules": [
+    "DKC2-12"
+   ],
+   "expect": "Mainbrace Mayhem with K, O and G: the three turn once, together, all the way round, about the size they are when still and never touching; N stays grey and still. Then they face us, K, O and G easy to read, till the next turn some four seconds on.",
+   "state": "level-part-collected",
+   "script": [
+    "2 SHEET:turn,30,4",
+    "60 SHOT:still",
+    "250 SHEET:again,278,4"
+   ]
+  },
+  {
+   "id": "dkc2-letters-counters-hidden",
+   "rules": [
+    "DKC2-7",
+    "DKC2-12",
+    "DKC2-2"
+   ],
+   "expect": "The G taken with K, O and N in hand, the counters hidden. The game's screen: the G seen rising, no row, no lives. The page's sheet: the four lit, the row grey and lit by turns, then K, O, N and G each fly to the lives, one behind the other, and the lives go from 4 to 5. after: the four still lit, caught in their turn, nothing in the air.",
+   "state": "level-before-g",
+   "script": [
+    "10 RIGHT",
+    "36 -",
+    "40 SHOT:rising",
+    "50 SHEET:row,230,14",
+    "320 SHOT:after"
+   ]
+  },
+  {
+   "id": "dkc2-crt-shader",
+   "rules": [
+    "DKC2-7",
+    "DKC2-9"
+   ],
+   "expect": "The G taken with K, O and N in hand, the counters hidden and Shader on CRT gdv-mini, drawn by the PC's OpenGL ES 2 (#229). The game's screen has the shader's lines: the G seen rising, then no row of letters and no lives, as without it. The page has none: pixel for pixel the page with no shader.",
+   "state": "level-before-g",
+   "settings": {
+    "shader": "crt-gdv-mini"
+   },
+   "env": {
+    "SDL_RENDER_DRIVER": "opengles2"
+   },
+   "golden_mask": [
+    [
+     320,
+     1080,
+     1600,
+     2040
+    ]
+   ],
+   "checks": [
+    {
+     "type": "log",
+     "what": "the shader compiled",
+     "match": "^shader crt-gdv-mini: compiled in "
+    },
+    {
+     "type": "no_log",
+     "what": "and was drawn",
+     "match": "^shader .*(not drawn|didn't)"
+    }
+   ],
+   "script": [
+    "10 RIGHT",
+    "36 -",
+    "40 SHOT:rising",
+    "110 SHOT:flash",
+    "320 SHOT:after"
+   ]
+  },
+  {
+   "id": "dkc2-letters-counters-shown",
+   "rules": [
+    "DKC2-7"
+   ],
+   "expect": "The same with Game screen counters on Show: the row, the flight and the lives stay on the game's screen as the game draws them; the page is the same.",
+   "state": "level-before-g",
+   "settings": {
+    "dkc2_hide_counters": 0
+   },
+   "script": [
+    "10 RIGHT",
+    "36 -",
+    "110 SHOT:flash",
+    "150 SHOT:flight"
+   ]
+  },
+  {
+   "id": "dkc2-coins",
+   "rules": [
+    "DKC2-7",
+    "DKC2-2"
+   ],
+   "expect": "A Banana Coin, then the DK Coin: each seen rising, then gone from the game's screen; on the page the Banana Coins go to 1, then the DK Coin is in color and turns.",
+   "state": "level-before-coins",
+   "script": [
+    "10 RIGHT",
+    "24 -",
+    "30 SHOT:rising",
+    "100 SHOT:one",
+    "110 RIGHT",
+    "170 -",
+    "240 SHOT:dk"
+   ]
+  },
+  {
+   "id": "dkc2-coins-run-ahead",
+   "rules": [
+    "DKC2-7"
+   ],
+   "expect": "The Banana Coin with Run-ahead at 2 frames, the Duo's default: rising, then gone; no counter flashes up in between.",
+   "state": "level-before-coins",
+   "settings": {
+    "run_ahead": 2
+   },
+   "script": [
+    "10 RIGHT",
+    "24 -",
+    "26 SHEET:coin,74,4"
+   ]
+  },
+  {
+   "id": "dkc2-this-game",
+   "rules": [
+    "DKC2-7"
+   ],
+   "expect": "The pause menu's This game page has Game screen counters, on Hide; the page stays on the second screen. The menu's time of day, top left, is left out of the comparison.",
+   "state": "level-part-collected",
+   "script": [
+    "30 HOME",
+    "34 -",
+    "50 R",
+    "54 -",
+    "70 SHOT:row"
+   ],
+   "golden_mask": [
+    [
+     0,
+     0,
+     160,
+     90
+    ]
+   ]
+  },
+  {
+   "id": "dkc2-check-tables",
+   "rules": [
+    "DKC2-3",
+    "DKC2-5",
+    "DKC2-14"
+   ],
+   "expect": "The worlds, their levels in order and their bonus rooms as the rules page and the cartridge's own records have them, and the same tables, art, logo and pages in 1.0 and 1.1.",
+   "check": "dkc2tables"
+  },
+  {
+   "id": "dkc2-check-art",
+   "heavy": true,
+   "rules": [
+    "DKC2-2",
+    "DKC2-6",
+    "DKC2-9"
+   ],
+   "expect": "Each picture on the pages and the logo pixel for pixel as the game draws them; the background the file select's.",
+   "check": "dkc2art"
+  },
+  {
+   "id": "dkc2-check-walk-1",
+   "heavy": true,
+   "rules": [
+    "DKC2-1",
+    "DKC2-3",
+    "DKC2-5",
+    "DKC2-13"
+   ],
+   "expect": "Every path of the worlds' maps walked with the pad, there and back, the page read every four frames: always that world's; at each level the game writes the name, \"!\" and DK mark its row has, in English and in French (part 1 of 3).",
+   "check": "dkc2walk",
+   "part": [
+    1,
+    3
+   ]
+  },
+  {
+   "id": "dkc2-check-walk-2",
+   "heavy": true,
+   "rules": [
+    "DKC2-1",
+    "DKC2-3",
+    "DKC2-5",
+    "DKC2-13"
+   ],
+   "expect": "Every path of the worlds' maps walked with the pad, there and back, the page read every four frames: always that world's; at each level the game writes the name, \"!\" and DK mark its row has, in English and in French (part 2 of 3).",
+   "check": "dkc2walk",
+   "part": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "dkc2-check-walk-3",
+   "heavy": true,
+   "rules": [
+    "DKC2-1",
+    "DKC2-3",
+    "DKC2-5",
+    "DKC2-13"
+   ],
+   "expect": "Every path of the worlds' maps walked with the pad, there and back, the page read every four frames: always that world's; at each level the game writes the name, \"!\" and DK mark its row has, in English and in French (part 3 of 3).",
+   "check": "dkc2walk",
+   "part": [
+    3,
+    3
+   ]
+  },
+  {
+   "id": "dkc2-check-enter-1",
+   "heavy": true,
+   "rules": [
+    "DKC2-1",
+    "DKC2-2",
+    "DKC2-6"
+   ],
+   "expect": "B on every spot of the maps, each level from each place it can begin at, each boss: the page is that level's; the logo in the shops (part 1 of 4).",
+   "check": "dkc2enter",
+   "part": [
+    1,
+    4
+   ]
+  },
+  {
+   "id": "dkc2-check-enter-2",
+   "heavy": true,
+   "rules": [
+    "DKC2-1",
+    "DKC2-2",
+    "DKC2-6"
+   ],
+   "expect": "B on every spot of the maps, each level from each place it can begin at, each boss: the page is that level's; the logo in the shops (part 2 of 4).",
+   "check": "dkc2enter",
+   "part": [
+    2,
+    4
+   ]
+  },
+  {
+   "id": "dkc2-check-enter-3",
+   "heavy": true,
+   "rules": [
+    "DKC2-1",
+    "DKC2-2",
+    "DKC2-6"
+   ],
+   "expect": "B on every spot of the maps, each level from each place it can begin at, each boss: the page is that level's; the logo in the shops (part 3 of 4).",
+   "check": "dkc2enter",
+   "part": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "dkc2-check-enter-4",
+   "heavy": true,
+   "rules": [
+    "DKC2-1",
+    "DKC2-2",
+    "DKC2-6"
+   ],
+   "expect": "B on every spot of the maps, each level from each place it can begin at, each boss: the page is that level's; the logo in the shops (part 4 of 4).",
+   "check": "dkc2enter",
+   "part": [
+    4,
+    4
+   ]
+  },
+  {
+   "id": "dkc2-check-rooms",
+   "rules": [
+    "DKC2-2",
+    "DKC2-5"
+   ],
+   "expect": "Each of the 73 bonus rooms, won alone, lights its own Kremkoin, in the order they come along their level; one won for real; a room of stars leaves the player's own bananas on the page.",
+   "check": "dkc2rooms"
+  },
+  {
+   "id": "dkc2-check-lost",
+   "rules": [
+    "DKC2-4"
+   ],
+   "expect": "The Lost World and its levels show only once their toll is paid, though the game marks them reached from its second level on.",
+   "check": "dkc2lost"
+  },
+  {
+   "id": "dkc2-check-moves",
+   "heavy": true,
+   "rules": [
+    "DKC2-12"
+   ],
+   "expect": "The heads on the map and the banana have the picture the game's own have at that moment; with all four letters the row flashes as the game's does, each flies to the lives, and the life comes.",
+   "check": "dkc2moves"
+  },
+  {
+   "id": "dkc2-check-hide",
+   "heavy": true,
+   "rules": [
+    "DKC2-7",
+    "DKC2-10"
+   ],
+   "expect": "What's left out of the game's picture as letters and coins are collected is its counters and nothing else, frame by frame; the game's memory the same as without.",
+   "check": "dkc2hide"
+  },
+  {
+   "id": "dkc2-soak",
+   "rules": [
+    "DKC2-10"
+   ],
+   "expect": "2500 ticks of seeded random taps, swipes and pad presses in a level, under the sanitizers: no crash, no sanitizer report, nothing written to the game.",
+   "heavy": true,
+   "state": "level-part-collected",
+   "soak": {
+    "ticks": 2500,
+    "seed": 7
+   },
+   "checks": [
+    {
+     "type": "no_log",
+     "what": "nothing written to the game (DKC2-10)",
+     "match": "^write "
+    }
+   ]
+  }
+ ]
+}

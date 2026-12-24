@@ -1,0 +1,106 @@
+{
+ "dkc2-boss": {
+  "page": "5d92605e21aa06ff30444d2fa396d1b3481c45bd5f919a5f37a4cedb7ebcd30e"
+ },
+ "dkc2-coins": {
+  "dk": "3917515f40d60e3f271894eed9a68fd64187d7561581a2524af450816fd92e9a",
+  "one": "e4537133127a4c964f3564744801b21b4c469de443aee195e5a044b627a90eda",
+  "rising": "0115d5dd96d0c35940bd46e8ddc0040fbfacbb6ef8066fd636edddb5936582ad"
+ },
+ "dkc2-coins-run-ahead": {
+  "coin": "0ee3bac9bed9706f77d21e10e6373b1374f9ad1579e5065c81713e195e6a43ca"
+ },
+ "dkc2-contest": {
+  "page": "522ba5608b48199bb5fd1797369ffc27c492c27a9f9b44ca3709f3682aade8ed"
+ },
+ "dkc2-crt-shader": {
+  "after": "577d5820272962ccb749e1ade908c7d5eebe40665396caa4fa681d790103ea4b",
+  "flash": "94700b05ef7be6d1ca1d455c3262b821fe220009483f7da3be756a0c5ab56b5f",
+  "rising": "737fce7a661ef3c8bcc14dc8abd7c8dcf2210451180c26bc933223e1c56ac516"
+ },
+ "dkc2-dixie": {
+  "page": "523ef59cd3b95dd3e0b233621ef47ce80a6636ce5c26ecd086a49c9e4dc5167b"
+ },
+ "dkc2-french": {
+  "page": "9ab3b297242695eded506c5a3446d28a1f097457d81d65a94a7a0baa3ae05bf1"
+ },
+ "dkc2-french-lower-screen": {
+  "level": "75b2b5f660405ad733bf35c111cce59b6deed7a3ab3b3156cac6e98adfd1c5f1",
+  "page": "b912874dd0ac6fb77885aaaafd1a25526b7317c4a016042755f38c96efd5f00e"
+ },
+ "dkc2-fresh-boot": {
+  "files": "c823d86f74b4e206624d4cf8e04d1046b018bd998c411bfc97de8d102cda3c7f",
+  "island": "5af06d161d684a6184a0da3a39a6af8d3903d26ccf3248001514e377d77a3df7",
+  "players": "817b20b4683adfe872c8bb71c7db119068a5adc4d3353d5ec82b56a448315cd3",
+  "title": "13aa29a3758ac14f1154a494dd46909de8bf1e020712df73b130c64aecbc3a1d",
+  "world": "30467a1f7c6e2683002d15fcd46bdd6416edf237306795ba2cffbb8f0bda3b5e"
+ },
+ "dkc2-island": {
+  "page": "d69155dd5cd7197ef2c2b55768eecb0e6fcba8c5e96c7483f54a3923be0ab855"
+ },
+ "dkc2-krazy-kremland": {
+  "page": "094ff697f973b444a509e3041ff3c4207ebfb2acb64b0ee738ea01518ffaf66a"
+ },
+ "dkc2-letters-counters-hidden": {
+  "after": "f77b20be493b50cc23dd650ec5d2ec53b97e1c71e5adb519974bb4518dccf1a4",
+  "rising": "3b2b28535f2932df30fd3e5af5082168d1cadb9d8bd8462067b81831e872a10e",
+  "row": "6b53a02acaa682406c24b53646b3305675c150a7d466c02583aba22b72545a88"
+ },
+ "dkc2-letters-counters-shown": {
+  "flash": "9523cabde010a43d3e9a322b40555cc6d240943c40c53ad33df7b10c5f547a7b",
+  "flight": "ba2c61046163b76a41baf6d8a349abeb4216a1909731fb5f2be41a4f32bd0722"
+ },
+ "dkc2-letters-turn": {
+  "again": "dcff10c1e95bd733a295d85fdbca375f3c27ab5d9766e0ea8c3b1302ba006246",
+  "still": "9163d07fc7cb01144e5ecbd94cdc11ca0d4c44aa3eafc2dd34a92f1be3026960",
+  "turn": "56291908b877b928eb0305b7afdbba638cd18bfa40f1f4858e0831fdf024e29b"
+ },
+ "dkc2-level-page": {
+  "page": "9163d07fc7cb01144e5ecbd94cdc11ca0d4c44aa3eafc2dd34a92f1be3026960"
+ },
+ "dkc2-level-page-lower-screen": {
+  "page": "72a237957dc10aebcd457036b2d7f479d60a49000635fcd23b44d1607bd4e858"
+ },
+ "dkc2-lost-world": {
+  "page": "69df3dd93cbd8bf9d4aa5444f0b79e513ea91dddd4335d3b9bf7bfcb82ac4ef7"
+ },
+ "dkc2-lost-world-kept-secret": {
+  "page": "dde5c7685ff03a1ad5eb4cbadb53882e9f1135dbf81cf3713d05fa20859480cf",
+  "still": "765dba9e831898d3e6d58736446a1d223555f13d9617d3c0b9833c316950930f"
+ },
+ "dkc2-map-to-level": {
+  "into": "10f041d9e0bb35af21a9aa8d40732d49fdca95986e39fa19906c9ef7c83407fb",
+  "level": "217990afda2f030180b29ace130660862ce6c73b5b44713b471e94723d6ae0f4"
+ },
+ "dkc2-scanlines": {
+  "page": "428bcee2f958010f64aca68afb3167bdbff097e9e42add96480ace420c15b8cd"
+ },
+ "dkc2-star-bonus": {
+  "page": "bb8d143c10127aff6650a5c20cccaebd72595a54e17383c6afe53cdc6b991a73"
+ },
+ "dkc2-swipe": {
+  "back": "45ba933db503be528639c02464582c054d3537ceddef0e5178fc7c8633392007",
+  "end": "90a5d4f00cee1e3ee974f6eef536c611a65a2575577a1f406ed82114a217d493",
+  "held": "97acc2ffe2d1bf94428bfeeef17cfe6046f62e649f5320db5397f66bc664f6e5",
+  "one": "429106dfb4b2ea07bf6204db23ea42bfb1504ee9ee5c0c282ff28e38d6d8f887",
+  "two": "ebe18eb17a3be7a14e66034b4cd64d1d90c513b7bf771d5bcfff2333179f81d3"
+ },
+ "dkc2-this-game": {
+  "row": "ef7b60499faa110bb539181f719d64187a67aa1cb52fef674bb35573ec87630e"
+ },
+ "dkc2-world-boss-reached": {
+  "page": "7328a50152113ea41811d87d8f4edc72314a801186de171863b45c88451bdadb"
+ },
+ "dkc2-world-page": {
+  "page": "ff321aa2a7adb35f73751b2aa5a07c6739082eb1a9c3d1c950008466d5a3bc5b"
+ },
+ "dkc2-world-page-lower-screen": {
+  "page": "ad992ab88de7c6096ff80b6c5e770702efbcdf9f4edd866a05d776c8c8c20b51"
+ },
+ "dkc2-world-seven-rows": {
+  "page": "41c3a9f4b93edb5c1b0850e200e385926f6bce69b4de5288bf3d3b61b76b0999"
+ },
+ "dkc2-world-seven-rows-lower-screen": {
+  "page": "99fb888754d284ae43072c0266a318e5e8a022a286701a070d38b2ecc31d354e"
+ }
+}

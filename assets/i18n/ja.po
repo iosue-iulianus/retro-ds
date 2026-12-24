@@ -4351,5 +4351,11 @@ msgstr "ゲーム画面のカウンター"
 msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
 msgstr "非表示: バナナ、KONG の文字、トークン、残り人数は 2 画面目だけに表示します。"
 
+msgid "Hide: bananas, KONG letters, coins and lives only on the second screen."
+msgstr "非表示: バナナ、KONG の文字、コイン、残り人数は 2 画面目だけに表示します。"
+
+msgid "In a level, your letters, coins, lives and the bonus rooms won; on the map, what's still to find in each level."
+msgstr "ステージ中は文字、コイン、残り人数、クリアしたボーナスステージ。マップでは各ステージでまだ見つけていないもの。"
+
 msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
 msgstr "ステージ中はバナナ、KONG の文字、アニマルトークン、残り人数、見つけたボーナスステージ。マップではそのワールドのステージと、まだ見つけていないボーナスステージ。"
