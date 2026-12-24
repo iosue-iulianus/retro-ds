@@ -822,6 +822,7 @@ static bool mw_draw(int s) {
 	if (!mw_shown()) return false;
 	ui_fill(s, (SDL_Rect) { 0, 0, screens[s].rect.w, screens[s].rect.h }, (SDL_Color) { 0, 0, 0, 255 });
 	draw_mw(s);
+	if (SHADER_ON) ui_shader_over(s, (SDL_Rect) { 0, (screens[s].rect.h - pageH * scale) / 2, screens[s].rect.w, pageH * scale }, pageH);
 	return true;
 }
 

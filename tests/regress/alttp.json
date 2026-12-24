@@ -528,6 +528,22 @@
     "ticks": 2500,
     "seed": 5
    }
+  },
+  {
+   "id": "alttp-scanlines",
+   "rules": [],
+   "settings": {
+    "shader": "scanlines",
+    "lcd_strength": 60
+   },
+   "expect": "The items over the world map, then the map alone with its markers' pane and zoom. Shader on Scanlines at 60%: dark lines, even and only once, over all of the second screen as over the game's (the owner, Dec 24, 2026: they were on the game's screen alone).",
+   "state": "harness-pendants-outside",
+   "script": [
+    "90 SHOT:items",
+    "91 X",
+    "95 -",
+    "200 SHOT:map"
+   ]
   }
  ]
 }

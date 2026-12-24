@@ -121,7 +121,7 @@ Their rules: [Super Metroid](games/super-metroid.md),
 
 | Game | System | State |
 |---|---|---|
-| **Donkey Kong Country** (USA 1.0, 1.1, 1.2) | SNES | Picked by the owner, Dec 23, 2026 (#224). In a level, the counters the game shows only for a moment (KONG letters, bananas, lives, animal tokens) and the level's bonus rooms found. On a world's map, the levels reached, with the bonus rooms found in each. Look only. Mostly mapped: nearly everything the pages read from memory, and the save file, was found and proven with the reverse-engineering kit (#46), at the same addresses in all three versions (`tools/labels/`). Still to find: where the level names, the font and the art are in the ROM. On two screens already: no (Dec 15, 2026). |
+| **Donkey Kong Country** (USA 1.0, 1.1, 1.2) | SNES | Picked by the owner, Dec 23, 2026 (#224). In a level, the counters the game shows only for a moment (KONG letters, bananas, lives, animal tokens), off the game's screen, and which of the level's bonus rooms are found. On a map, the world's levels reached, with the bonus rooms found in each, a swipe through the other worlds, and the percentage. Its icons move as the game's do ([rules](games/donkey-kong-country.md)). Mapped with the reverse-engineering kit (#46). On two screens already: no; an unofficial widescreen PC port, one screen (Dec 23, 2026). |
 
 ### Candidates
 

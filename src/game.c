@@ -3269,6 +3269,9 @@ static bool logo_draw(uint32_t* px, int cw, int ch, int k, int top, int alpha) {
  * 240x160 picture, at half strength (nothing live to show), drawn with the second screen's scaling and the LCD grid.
  * Logos extracted from the ROM are at GBA resolution; a user's own logo
  * that's bigger stays a high-resolution image (logoCanvasTex NULL). */
+/* a logo that is the console's whole picture (Donkey Kong Country's title
+ * screen, DKC-6): shown as a TV shows the game's, 4:3 (Pixel Perfect: as it is) */
+static bool logoWhole;
 static SDL_Texture* logoOverTex[2]; /* (draw_logo_over's, made when first drawn) */
 
 static void make_logo_canvas(void) {
@@ -3280,6 +3283,7 @@ static void make_logo_canvas(void) {
 	if (!lg) return;
 	logoSub = sub;
 	bool big = lg->w > SNES_W * sub || lg->h > SNES_H * sub;
+	logoWhole = lg->w == SNES_W && lg->h == SNES_H;
 	SDL_FreeSurface(lg);
 	if (big) return;
 	if (sub > 1) {
@@ -3311,24 +3315,29 @@ static void make_logo_canvas(void) {
 	}
 }
 
+static const char* logo_mode(void) {
+	return logoWhole && strcmp(cfg->mapScale, "integer") ? "4:3" : cfg->mapScale;
+}
+
 /* The game's logo on the second screen (or its name, without one), dy
  * pixels down from its place (A Link to the Past's slide: ALTTP-7, 12) */
 void draw_logo_at(int s, int dy) {
 	if ((logoCanvasTex[0] || logoCanvasTex[1]) && logoSub > 1) {
 		/* a scraped logo at full resolution (GEN-11): its picture made at
 		 * LOGO_SUB pixels per GBA pixel, onto where the GBA picture goes */
-		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
+		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, logo_mode());
 		area.y += dy;
 		ui_image(s, logoCanvasTex, SNES_W * logoSub, SNES_H * logoSub, "stretch", &area);
 	} else if (logoCanvasTex[0] || logoCanvasTex[1]) {
 		/* no map yet (title screen, intro...): the game's logo, as if the
 		 * game drew it on a second GBA screen */
-		ui_image_pixels_at(s, logoCanvasTex, SNES_W, SNES_H, cfg->mapScale, SHADER_ON, dy);
+		ui_image_pixels_at(s, logoCanvasTex, SNES_W, SNES_H, logo_mode(), SHADER_ON, dy);
 	} else if (logoTex[0] || logoTex[1]) {
 		/* a user's high-resolution logo: fitted to where the picture goes */
 		SDL_Rect area = ui_image_rect(s, SNES_W, SNES_H, cfg->mapScale);
 		area.y += dy;
 		ui_image(s, logoTex, logoW, logoH, logoPixel ? "integer" : "fit", &area);
+		if (SHADER_ON) ui_shader_over(s, area, SNES_H);
 	} else if (gm->logoScreen) {
 		/* no logo to show (none extracted for this game yet): its name */
 		const GameModule* tp = module_own(emu.sys, emu.gameCode);

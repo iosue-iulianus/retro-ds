@@ -301,6 +301,19 @@
     "ticks": 2500,
     "seed": 11
    }
+  },
+  {
+   "id": "sm-scanlines",
+   "rules": [],
+   "settings": {
+    "shader": "scanlines",
+    "lcd_strength": 60
+   },
+   "expect": "The map: inside its frame as well as on it. Shader on Scanlines at 60%: dark lines, even and only once, over all of the second screen as over the game's (the owner, Dec 24, 2026: they were on the game's screen alone).",
+   "state": "crateria-ship",
+   "script": [
+    "60 SHOT:map"
+   ]
   }
  ]
 }

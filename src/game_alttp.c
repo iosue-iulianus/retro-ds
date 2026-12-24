@@ -1140,7 +1140,12 @@ static void draw_alt(int s) {
 	shown:
 		ui_image_pixels_at(s, altDunFlip ? altDunWideTexB : altDunWideTex, W, H, cfg->mapScale, SHADER_ON, altAboveDy);
 	}
-	else draw_alt_map(s);
+	else {
+		draw_alt_map(s);
+		/* (the map fills the screen: lines as the items' picture has them) */
+		SDL_Rect r = screens[s].rect;
+		if (SHADER_ON) ui_shader_over(s, (SDL_Rect) { 0, 0, r.w, r.h }, slideImg.h > 0 ? r.h * ALTTP_H / slideImg.h : ALTTP_H);
+	}
 	if (altItemsUp > 0) ui_image_pixels_at(s, altItemsTex, ALTTP_W, ALTTP_H, cfg->mapScale, SHADER_ON, itemsDy);
 }
 

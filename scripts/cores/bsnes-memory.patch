@@ -94,20 +94,54 @@ index 51d3b9b1..b2ba8f64 100644
        }
      }
 diff --git a/bsnes/sfc/ppu-fast/line.cpp b/bsnes/sfc/ppu-fast/line.cpp
-index 7edf7e18..0a189a55 100644
+index 7edf7e18..c6a5cbc6 100644
 --- a/bsnes/sfc/ppu-fast/line.cpp
 +++ b/bsnes/sfc/ppu-fast/line.cpp
-@@ -1,3 +1,9 @@
+@@ -1,8 +1,43 @@
 +//SNES DS: what the frontend asks left out of the picture (retrods_hide): layer 3
 +//in the first lines (a game's status bar, on the second screen) and the one
 +//sprite at a place (the item in its box)
 +//(ppu.cpp includes this file inside namespace SuperFamicom)
 +int snesdsHideBG3Lines = 0, snesdsHideObjX = -1, snesdsHideObjY = -1;
++//and the sprites a game's own counters are made of (retrods_hide_sprites): each
++//rule is a run of tiles and a box they're in. Worked out once for the lines
++//drawn together (flush, before they're drawn side by side), as sprites only
++//change between those
++int retrodsHideRules = 0, retrodsHideRule[32][7];
++static bool retrodsHidden[128];
++static auto retrodsHideWork() -> void {
++  if(!retrodsHideRules) return;
++  for(bool& h : retrodsHidden) h = false;
++  for(int r = 0; r < retrodsHideRules; r++) {
++    const int* q = retrodsHideRule[r];  //tiles from, to; x from, to; y from, to; which
++    int last = -1;
++    if(q[6] == 2) for(int n = 0; n < 128; n++) {  //the last picture's first sprite
++      if((ppu.objects[n].character | ppu.objects[n].nameselect << 8) == q[0]) last = n;
++    }
++    for(int n = 0; n < 128; n++) {
++      const auto& o = ppu.objects[n];
++      int tile = o.character | o.nameselect << 8, x = o.x, y = int(o.y) - 1;  //(y kept one late)
++      if(x >= 256) x -= 512;
++      if(y >= 224) y -= 256;
++      if(tile < q[0] || tile > q[1] || x < q[2] || x > q[3] || y < q[4] || y > q[5]) continue;
++      if(q[6] == 2 && n >= last) break;
++      if(q[6] == 3 && (n == 127 || !retrodsHidden[n + 1])) continue;
++      retrodsHidden[n] = true;
++      if(q[6] == 1) break;
++    }
++  }
++}
 +
  uint PPU::Line::start = 0;
  uint PPU::Line::count = 0;
  
-@@ -73,7 +79,7 @@ auto PPU::Line::render(bool fieldID) -> void {
+ auto PPU::Line::flush() -> void {
+   if(Line::count) {
++    retrodsHideWork();  //RetroDS: the sprites left out of these lines
+     if(ppu.hdScale() > 1) cacheMode7HD();
+     #pragma omp parallel for if(Line::count >= 8)
+     for(uint y = 0; y < Line::count; y++) {
+@@ -73,7 +108,7 @@ auto PPU::Line::render(bool fieldID) -> void {
    //longer-term, we need to devise a better solution that can work for every game.
    renderBackground(io.bg1, Source::BG1);
    if(io.extbg == 0) renderBackground(io.bg2, Source::BG2);
@@ -117,14 +151,15 @@ index 7edf7e18..0a189a55 100644
    renderObject(io.obj);
    if(io.extbg == 1) renderBackground(io.bg2, Source::BG2);
 diff --git a/bsnes/sfc/ppu-fast/object.cpp b/bsnes/sfc/ppu-fast/object.cpp
-index c0456cf4..3eaea428 100644
+index c0456cf4..f45bddb7 100644
 --- a/bsnes/sfc/ppu-fast/object.cpp
 +++ b/bsnes/sfc/ppu-fast/object.cpp
-@@ -29,6 +29,7 @@ auto PPU::Line::renderObject(PPU::IO::Object& self) -> void {
+@@ -29,6 +29,8 @@ auto PPU::Line::renderObject(PPU::IO::Object& self) -> void {
      }
  
      if(object.x > 256 && object.x + item.width - 1 < 512) continue;
 +    if((int)object.x == snesdsHideObjX && (int)object.y == snesdsHideObjY + 1) continue;  //SNES DS: retrods_hide (y kept one late, as written + 1)
++    if(retrodsHideRules && retrodsHidden[item.index]) continue;  //RetroDS: retrods_hide_sprites
      uint height = item.height >> self.interlace;
      if((y >= object.y && y < object.y + height)
      || (object.y + height >= 256 && y < (object.y + height & 255))
@@ -147,7 +182,7 @@ index 718a6338..1c7cd081 100644
 +  auto snesdsVideoRAMSize() -> uint { return 64 * 1024; }
 +}
 diff --git a/bsnes/target-libretro/libretro.cpp b/bsnes/target-libretro/libretro.cpp
-index 80108162..4c38b8a2 100644
+index 80108162..e2c1d3e7 100644
 --- a/bsnes/target-libretro/libretro.cpp
 +++ b/bsnes/target-libretro/libretro.cpp
 @@ -624,27 +624,62 @@ static void run_with_runahead(const int frames)
@@ -215,7 +250,7 @@ index 80108162..4c38b8a2 100644
  	return true;
  }
  
-@@ -785,12 +820,48 @@ RETRO_API unsigned retro_get_region()
+@@ -785,12 +820,64 @@ RETRO_API unsigned retro_get_region()
  
  // Currently, there is no safe/sensible way to use the memory interface without severe hackery.
  // Rely on higan to load and save SRAM until there is really compelling reason not to.
@@ -263,6 +298,22 @@ index 80108162..4c38b8a2 100644
 +	SuperFamicom::snesdsHideBG3Lines = bg3Lines;
 +	SuperFamicom::snesdsHideObjX = objX;
 +	SuperFamicom::snesdsHideObjY = objY;
++}
++
++// RetroDS: the same for the sprites a game's own counters are made of
++// (Donkey Kong Country's, DKC-7): `n` rules of 7 numbers, each a run of tiles
++// (first, last; 256 on: the second page) and the box their sprites' top left
++// is in (x from, to; y from, to; above and left of the picture: negative),
++// then which of them: 0 all, 1 the first in the list, 2 all but the last
++// picture (one begins at a sprite with the first tile), 3 those right
++// before a sprite an earlier rule leaves out. 0 rules: none.
++namespace SuperFamicom { extern int retrodsHideRules, retrodsHideRule[32][7]; }
++extern "C" RETRO_API void retrods_hide_sprites(const int* rules, int n)
++{
++	n = rules ? n < 0 ? 0 : n > 32 ? 32 : n : 0;
++	for (int i = 0; i < n; ++i)
++		for (int j = 0; j < 7; ++j) SuperFamicom::retrodsHideRule[i][j] = rules[i * 7 + j];
++	SuperFamicom::retrodsHideRules = n;
 +}
 diff --git a/bsnes/target-libretro/link.T b/bsnes/target-libretro/link.T
 index 9e82b5dd..da6cc06d 100644

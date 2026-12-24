@@ -370,6 +370,7 @@ static void ff6_draw_game_cover(int s, SDL_Rect img) {
 	ui_image_part(s, partyStripTex, (SDL_Rect) { 0, 0, FF6_STRIP_W, FF6_STRIP_H }, to);
 	/* (FF6-2: paused, as dim as the game's own picture) */
 	if (bright < 15) ui_fill(s, to, (SDL_Color) { 0, 0, 0, (Uint8) (255 - bright * 17) });
+	if (SHADER_ON) ui_shader_over(s, to, FF6_STRIP_H);
 }
 
 static void make_tex(SDL_Texture** t, int w, int h) {
@@ -531,6 +532,7 @@ static void draw_ff6(int s) {
 		ui_image_part(s, partyTex, (SDL_Rect) { 0, 0, FF6_PIC_W, FF6_PIC_H }, pr);
 		/* (FF6-5: as bright as the game, through its fades to the menu and back) */
 		if (bright < 15) ui_fill(s, pr, (SDL_Color) { 0, 0, 0, (Uint8) (255 - bright * 17) });
+		if (SHADER_ON) ui_shader_over(s, pr, FF6_PIC_H);
 		return;
 	}
 	if (battle_shown() && !play.valid) {
@@ -549,6 +551,7 @@ static void draw_ff6(int s) {
 		SDL_Rect br = place(s, FF6_BATTLE_W, FF6_BATTLE_H);
 		ui_image_part(s, battleTex, (SDL_Rect) { 0, 0, FF6_BATTLE_W, FF6_BATTLE_H }, br);
 		if (bright < 15) ui_fill(s, br, (SDL_Color) { 0, 0, 0, (Uint8) (255 - bright * 17) }); /* (FF6-2: paused) */
+		if (SHADER_ON) ui_shader_over(s, br, FF6_BATTLE_H);
 		return;
 	}
 	if (battle_shown()) {
@@ -578,10 +581,12 @@ static void draw_ff6(int s) {
 			ui_image_part(s, hintTex, (SDL_Rect) { 0, 0, FF6_HINT_W, FF6_HINT_H },
 			              (SDL_Rect) { r.x + FF6_HINT_X * r.w / picW, r.y + (FF6_HINT_Y - FF6_STRIP_Y0) * r.h / rows, FF6_HINT_W * r.w / picW, FF6_HINT_H * r.h / rows });
 		}
+		if (SHADER_ON) ui_shader_over(s, r, rows);
 	} else if (menu_shown()) {
 		make_tex(menuTex, emu.w, emu.h);
 		if (menuDirty) upload_rows(menuTex, 0, picH), menuDirty = false;
 		ui_image_part(s, menuTex, (SDL_Rect) { 0, 0, emu.w, emu.h }, place(s, picW, picH));
+		if (SHADER_ON) ui_shader_over(s, place(s, picW, picH), picH);
 	} else {
 		draw_logo_at(s, 0);
 	}

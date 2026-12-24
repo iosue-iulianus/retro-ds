@@ -1,0 +1,93 @@
+{
+ "dkc-animal-bonus": {
+  "page": "0a15e0dd8ac53f7e60e28a89d3780b42dec48576d3fc480e0d135f020c9ab816"
+ },
+ "dkc-boss": {
+  "page": "11ed5de619b13418e77b9505471ca2d12ba26b10cc3fdca89beedec037da7ece"
+ },
+ "dkc-contest": {
+  "first": "45faeb128725219342308c19aefb0d6aa2bc13d73dc142d07627f3fc9a5a4aa3",
+  "second": "67ded328400839594cbc9a2a2bbd8a8fa4cf084139f7c0ade19465bb6c63c8c0"
+ },
+ "dkc-fourth-letter": {
+  "after": "5df522728928a540ce05272218c2256b243cc419f0c7d71496e3f7107b78e33a",
+  "row": "6e8c072a3ebb328ac227ec89351b382801c3bbb883f7fac3a8f06c27821e7f76"
+ },
+ "dkc-fresh-boot": {
+  "files": "9c6533b4f2d9317606ec9f0bbb28e0942ec6de4d280e72a0dad8c7a3bf7b8ffa",
+  "island": "e2bdb74496073f0dfb166d717c1138febc3e0b373c62436ad4de266474fc5788",
+  "players": "d1159f15f6505d80fe620e7249a1ed254d0654b3c2980adaf965a35ae6154d52",
+  "title": "707f8bdd8875e9f5b8e7da2b6f1b46352fe7df395f80f455f6c96f27a8bc1161",
+  "world": "3c57fb931458cc34818f0678070c20536e003baab81a80ad97c3bfabd79dff01"
+ },
+ "dkc-island": {
+  "page": "f6faab7faa13acfb2c81d68bda9febbdf6bbd3c38b5f56df28578d46519b95e1"
+ },
+ "dkc-letter-counters-hidden": {
+  "after": "da871df203b29e13fbfd8a6149073237f95d712c38d1cf0e0a98b59c0c35c495",
+  "rising": "5bfbb71ee044cf2b0d6877f6bc2905311506e12b6d4de74ad6ecda910dde424c"
+ },
+ "dkc-letter-counters-shown": {
+  "after": "ec64ab58405aabd001ddd3801ece3330a753214c5dd49cf82697c92e85330d5a",
+  "rising": "234f7ede32216aeef4597bba7ea0e51dbbb1f694a3a69a2b1f8ff0667f0e407d"
+ },
+ "dkc-letter-run-ahead": {
+  "k": "adb5bb97fbfc040c53c90390070a5ed6ac38c9b2af6456e737acaf4b564ed735"
+ },
+ "dkc-level-five-rooms": {
+  "page": "389ee69a21f7784da3277d23ef800638ce5da01134a1e1e773fa190cbc6536aa"
+ },
+ "dkc-level-five-rooms-lower-screen": {
+  "page": "5298e791dcc47c86c1db2f72d9623e92498de557cf91276e643cbf2316e6fb19"
+ },
+ "dkc-level-no-rooms": {
+  "page": "f39de280d8520f321f2f533e76333d96696df3184f1ebcfb134f02cc9e14fcbf"
+ },
+ "dkc-level-nothing-collected": {
+  "page": "36c75ff902fc3e6f79fd277584375056bc9684f01737fec756272986f414ff5f"
+ },
+ "dkc-level-page": {
+  "page": "8ef581a0f4195cee79cd01b04af16042ea9c227ebc56eb49e1d8c5b4860f377c"
+ },
+ "dkc-level-page-lower-screen": {
+  "page": "a70c1997d89621ecd2a3b01aa2e1a09170873e9b4506b55467e508ef15b61551"
+ },
+ "dkc-life-lost": {
+  "burst": "537a7eadffcbcfbd5cac31150e8dbbe1d14c717ed325691a1c50eae68c1155c1"
+ },
+ "dkc-map-to-level": {
+  "into": "bab221325a9e43c4bcfc5349e5867f7825ef881757bbfef49899c82f368ecd0a",
+  "level": "478f8714997b7ab2152020f96e39bbb3d8e0cefbac3d81b55675a925303a2c7d"
+ },
+ "dkc-reptile-rumble-first-spot": {
+  "level": "ca72d2b20554ec67e03e2d0cd4423791a22ece3e8711b3cd2c0ab6898207fb5e"
+ },
+ "dkc-scanlines": {
+  "page": "986497ed2cfd7224915efa53dcc43801b1488073415a4511c296b78e3588021b"
+ },
+ "dkc-swipe": {
+  "back": "b5bb27edc71499bd61f9d28f0147d657150dff38db27bede441b24af8fc2a5aa",
+  "end": "37e81d566d45e8c99eb248b9132d8b870c3837885b3c7084f32a80b376919c34",
+  "held": "2b328dc7d863f78a7f631fe294a01b4dda536a2813cd5f0bb2c050ba098270f0",
+  "one": "52eae97ff71f4d29b5eb53cf6823483903c27bcd9e8b8ca02eb774ac6e77f773",
+  "two": "ca6e7636f54f8ff8d96578386b688c78581448adb3c0cd019caa0366567a5243"
+ },
+ "dkc-team": {
+  "page": "6fe0f493af8fb23e3a951ede3e0873d34d4406a6bd1fcecc4ea3010ac2da3e71"
+ },
+ "dkc-this-game": {
+  "row": "7d08f02e19e22441b55c1c286e18c2532518f3c89e3e5e3de2700eac978bf853"
+ },
+ "dkc-world-everything": {
+  "page": "1f5ebe75a4fbb509199e69642d49c0283f7107b4aac7d3e250d938b0f9de5869"
+ },
+ "dkc-world-page": {
+  "page": "ad1cbce3b443a3b4a535ba5d202d353d76503dfe2e778109fb85af3667a114ab"
+ },
+ "dkc-world-seven-rows": {
+  "page": "65ba3052bc57a0bb110fc5415feb272fae53b5e061f0ce198f8037b7016421e3"
+ },
+ "dkc-world-seven-rows-lower-screen": {
+  "page": "1f282a9b9833682c2e76256a6f7e35e826e90b4cb00ae9dbbbf5c3745ce325a1"
+ }
+}

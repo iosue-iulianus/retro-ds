@@ -58,6 +58,7 @@ OWN = {
     "sm": ["src/smmap.[ch]", "src/game_sm.c", "docs/games/super-metroid.md", "tests/regress/sm.json", "tools/sm_map.py", "tools/checks_sm.py", "tools/harness_sm.c"],
     "alttp": ["src/alttp*.[ch]", "src/game_alttp.c", "src/game_sm.c", "docs/games/a-link-to-the-past.md", "tests/regress/alttp.json", "tools/alttp_*.py", "tools/checks_alttp.py", "tools/harness_alttp.c"],
     "smw": ["src/smw.[ch]", "src/game_smw.c", "docs/games/super-mario-world.md", "tests/regress/smw.json", "tools/smw_*.py", "tools/checks_smw.py", "tools/harness_smw.c"],
+    "dkc": ["src/dkc.[ch]", "src/game_dkc.c", "docs/games/donkey-kong-country.md", "tests/regress/dkc.json", "tools/dkc_*.py", "tools/checks_dkc.py", "tools/harness_dkc.c"],
     "yi": ["src/yi.[ch]", "src/game_yi.c", "docs/games/yoshis-island.md", "tests/regress/yi.json", "tools/yi_*.py", "tools/checks_yi.py", "tools/harness_yi.c"],
     "ff6": ["src/ff6.[ch]", "src/game_ff6.c", "docs/games/final-fantasy-vi.md", "docs/games/ff6-*.md", "tests/regress/ff6.json", "tools/ff6_*.py", "tools/checks_ff6.py", "tools/harness_ff6.c"],
     "sotn": ["src/sotn.[ch]", "src/game_sotn.c", "src/disc.[ch]", "docs/games/symphony-of-the-night.md", "tests/regress/sotn.json", "tools/checks_sotn.py", "tools/harness_sotn.c"],

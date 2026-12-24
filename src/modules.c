@@ -38,6 +38,7 @@ static const GameModule* const modules[] = {
 	&alttpModule,
 	&sotnModule,
 	&smwModule,
+	&dkcModule,
 	&yiModule,
 	&ff6Module,
 	&snesModule,

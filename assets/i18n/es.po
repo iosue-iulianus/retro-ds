@@ -4355,3 +4355,12 @@ msgstr "Yoshi's Island necesita el modo de rendimiento medio en el Duo para 2 fo
 
 msgid "Your clips and screenshots of this game, newest first."
 msgstr "Tus clips y capturas de este juego, primero los más recientes."
+
+msgid "Game screen counters"
+msgstr "Contadores de la pantalla del juego"
+
+msgid "Hide: bananas, KONG letters, tokens and lives only on the second screen."
+msgstr "Ocultar: los plátanos, las letras KONG, las fichas y las vidas solo en la segunda pantalla."
+
+msgid "In a level, your bananas, KONG letters, animal tokens, lives and the bonus rooms found; on the map, the world's levels and the bonus rooms still to find."
+msgstr "En un nivel, tus plátanos, las letras KONG, las fichas de animales, las vidas y las salas de bonus encontradas; en el mapa, los niveles del mundo y las salas de bonus que faltan."

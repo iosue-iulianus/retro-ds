@@ -49,8 +49,16 @@ Run-ahead on, Second screen scale for
 a game whose second screen RetroDS draws to fit, Rewind and Fast forward in
 PlayStation games (they use L2 and R2).
 
+**Shader** is over every pixel the player sees as the game's, on both
+screens: a page drawn as one picture takes it with the picture
+(`ui_image_pixels`), one put together from pieces, or a cover over the
+game's screen, has it laid over once at the end (`ui_shader_over`; each
+game has a `<game>-scanlines` case). Not the Dreamcast's VMU, an LCD of
+its own, nor RetroDS's menus.
+
 **This game** holds Super Mario World's (Second screen backdrop, Second
-screen panels, Run meter, Game screen status bar: SMW-20), Yoshi's
+screen panels, Run meter, Game screen status bar: SMW-20), Donkey Kong
+Country's (Game screen counters: DKC-7), Yoshi's
 Island's (Second screen backdrop, Baby Mario's crying, Countdown beeps:
 YI-9, YI-18), Final Fantasy VI's (Party list on the game screen: FF6-2)
 and a Dreamcast game's (Picture resolution, Anisotropic filtering,
@@ -181,7 +189,7 @@ This game pages, with no bar, they do nothing.
 - Pause menu is always for all games (the app's, not a game's): a change
   goes to all games whichever is lit, it never wears a Game tag, and its
   note starts "Always for all games.".
-- On the This game page, Super Mario World's and Yoshi's Island's rows
+- On the This game page, Super Mario World's, Donkey Kong Country's and Yoshi's Island's rows
   are always saved for this game, whichever is lit (their module's
   `settingsOwn`). Final Fantasy VI's Party list and a Dreamcast game's
   rows follow the menu's scope like any other row: with All games lit,

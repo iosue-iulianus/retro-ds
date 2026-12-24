@@ -243,6 +243,11 @@ uint8_t* emu_memory(Emu* e, int region, size_t* size);
  * own status bar shown on the second screen (SMW-21). 0, -1, -1: all
  * drawn. False: the core can't. Only the picture changes, never the game. */
 bool emu_hide(Emu* e, int bg3Lines, int objX, int objY);
+/* The same for the sprites a game's counters are made of (DKC-7): n rules,
+ * at most 32, of 7 numbers: tiles from, to; x from, to; y from, to; which of
+ * them (0 all, 1 the first, 2 all but the last picture, 3 those right before
+ * one an earlier rule leaves out). n 0: all drawn. */
+bool emu_hide_sprites(Emu* e, const int (*rules)[7], int n);
 /* A core option RetroDS sets from a setting of the player's (key as the
  * core names it, "reicast_internal_resolution"; value NULL: as RetroDS
  * sets it otherwise). For every Emu opened after; one open now reads it

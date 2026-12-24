@@ -4,6 +4,21 @@ RetroDS's history. It started as a fork of GBA DS v1.5.6, then SNES DS;
 GBA DS's own changelog up to then is `git show 3b452dc:CHANGELOG.md` (and
 on [GBA DS's GitHub](https://github.com/kyannon/gba-ds)).
 
+## Unreleased
+
+- **Donkey Kong Country (USA 1.0, 1.1 and 1.2)** gets its second screen
+  ([rules](docs/games/donkey-kong-country.md)) (#224): in a level, the KONG
+  letters, bananas, lives and animal tokens the game only shows for a moment,
+  and a barrel for each bonus room, lit once you've found it. On the map, the
+  world's levels with their bonus rooms, the "!" and how much of the game is
+  done; swipe for the other worlds you've reached. The icons move as the
+  game's own do. The game's own counters are off its screen; **Game screen
+  counters** on the This game page brings them back.
+- **Scanlines and the other shaders cover the second screen in every game**
+  (#224): they were missing from Super Mario World's, Yoshi's Island's and
+  Symphony of the Night's pages, Final Fantasy VI's battle and menu pages, A
+  Link to the Past's world map and the inside of Super Metroid's map.
+
 ## v2.0.2 (December 23, 2026)
 
 - **A Link to the Past walks smoothly outdoors again** (#220): the game

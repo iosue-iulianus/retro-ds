@@ -201,6 +201,7 @@ static void draw_native(int s) {
 	SDL_Rect md = { bx + (int) lroundf((mx - lx) * kx), by + (int) lroundf((my - ly) * ky), (int) lroundf(SMMAP_MARKER * kx), (int) lroundf(SMMAP_MARKER * ky) };
 	ui_image_part(s, natMarkerTex, (SDL_Rect) { 0, f * SMMAP_MARKER, SMMAP_MARKER, SMMAP_MARKER }, md);
 	ui_image_part(s, natOverTex, (SDL_Rect) { 0, 0, SMMAP_W, SMMAP_H }, img);
+	if (SHADER_ON) ui_shader_over(s, img, SMMAP_H); /* (in the window: the chrome has its own) */
 	ui_clip(s, NULL);
 }
 
