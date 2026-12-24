@@ -38,6 +38,8 @@
     88 and 8E written with none owned: a half one, a full one
 7E1F88 2x8 weapon_energy  2 bytes a weapon, in the order of the stages, the second the parts of a unit: bit 40 owned (its boss beaten), 80 not used yet since it was filled, the low six its energy, 1C at most
     CE and C3 written with one weapon owned: a half bar, and Storm Tornado there with a little
+7E1F98 1 escape_unit  the same byte as weapon_energy's, for the Escape Unit
+    DC in every stage, as in 1.1
 7E1F99 1 upgrades  bit 1 head, 2 arm, 4 body, 8 legs, 10 to 80 the Sub Tanks of Storm Eagle, Armored Armadillo, Spark Mandrill and Flame Mammoth
     0A written: X on the weapons screen with the arm and legs
 7E1F9A 1 health_max  10 at the start, 2 more a Heart Tank, 20 at most

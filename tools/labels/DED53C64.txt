@@ -38,6 +38,8 @@
     8E, 87 and 00 written with all four, 85 with one: a full one, a half one, one gone, a new one a third full
 7E1F88 2x8 weapon_energy  2 bytes a weapon, in the order of the stages, the second the parts of a unit: bit 40 owned (its boss beaten), 80 not used yet since it was filled, the low six its energy, 1C at most
     00 written: gone from the screen; C7, a quarter of a bar; with different weapons owned in two stages. Every weapon is filled as a stage starts; on the stage select it is what was left, and 0 after a password
+7E1F98 1 escape_unit  the same byte as weapon_energy's, for the Escape Unit
+    DC in every stage; the code that draws the ninth name and bar (80CA91, 80CB74) reads it: without bit 40 the Escape Unit isn't drawn
 7E1F99 1 upgrades  bit 1 head, 2 arm, 4 body, 8 legs, 10 to 80 the Sub Tanks of Storm Eagle, Armored Armadillo, Spark Mandrill and Flame Mammoth
     00 written with all of it, 05 with the legs only: X on the weapons screen without armor, then with the head and body
 7E1F9A 1 health_max  10 at the start, 2 more a Heart Tank, 20 at most
